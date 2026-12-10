@@ -1,0 +1,57 @@
+/* Rewrites the icon table in ui.js from the lucide icon set (ISC licence, see LICENSES/lucide.txt).
+   The names on the left are the system's own, the names on the right are lucide's.
+
+     node components/ui/tools/import-icons.mjs <path to node_modules/lucide>
+
+   The lucide files are read as text; nothing in that package is run or changed. */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const lucide = process.argv[2];
+if (!lucide) { console.error('usage: node import-icons.mjs <path to node_modules/lucide>'); process.exit(1); }
+
+/* system name: lucide name (the same when one word is given) */
+const MAP = `
+menu close:x chevron-down chevron-up chevron-right chevron-left chevrons-up-down
+arrow-up arrow-down arrow-right arrow-left arrow-up-right arrow-up-down corner-down-left
+search check plus minus more-vertical:ellipsis-vertical more-horizontal:ellipsis
+calendar clock upload download bell home:house folder folder-open file file-text user users
+star heart info alert:triangle-alert help:circle-question-mark image share copy link external-link
+trash edit:pencil bookmark undo:undo-2 redo:redo-2 refresh:refresh-cw rotate-ccw
+list grid:layout-grid filter:list-filter sliders:sliders-horizontal settings eye eye-off lock key
+mail send mic paperclip sparkle:sparkles thumb-up:thumbs-up thumb-down:thumbs-down
+cart:shopping-cart card:credit-card globe languages pin:map-pin play pause stop:square
+sidebar:panel-left panel-left panel-right hand:mouse-pointer-2 wifi wifi-off cloud-off
+qr:qr-code code check-circle:circle-check x-circle:circle-x circle sun moon
+branch:git-branch history:clock-fading layers box inbox archive tag hash at-sign message:message-square bot
+loader:loader-circle grip:grip-vertical maximize zoom-in zoom-out
+smile:face-slightly-smiling frown:face-slightly-frowning meh:face-neutral laugh:face-grinning angry:face-angry fingerprint:fingerprint-pattern scan-face log-in log-out
+package truck receipt gift trophy award flag banknote party-popper
+bold italic underline type align-left:text-align-start align-center:text-align-center align-right:text-align-end
+table columns:columns-2 rows:rows-2 kanban:square-kanban gallery:gallery-horizontal
+phone monitor tablet bell-off volume:volume-2 camera map shield:shield-check
+`.trim().split(/\s+/).map(s => s.split(':')).map(([a, b]) => [a, b || a]);
+
+const esc = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+const lines = [], missing = [];
+for (const [name, source] of MAP) {
+  const file = path.join(lucide, 'dist', 'esm', 'icons', source + '.mjs');
+  if (!fs.existsSync(file)) { missing.push(`${name} (${source})`); continue; }
+  const text = fs.readFileSync(file, 'utf8');
+  const m = text.match(/=\s*(\[[\s\S]*?\]);\s*\n\s*export/);
+  if (!m) { missing.push(`${name} (${source}: not understood)`); continue; }
+  const nodes = new Function('return ' + m[1])();   /* a plain array literal of [tag, attributes] */
+  const svg = nodes.map(([tag, a]) => `<${tag}${Object.entries(a).filter(([k]) => k !== 'key').map(([k, v]) => ` ${k}="${esc(v)}"`).join('')}/>`).join('');
+  lines.push(`    ${/^[a-z]+$/.test(name) ? name : `'${name}'`}: '${svg}'`);
+}
+
+const file = path.join(dir, 'ui.js');
+const src = fs.readFileSync(file, 'utf8');
+const a = src.indexOf('  const iconDefs = {'), b = src.indexOf('  };', a);
+if (a < 0 || b < 0) throw new Error('ui.js: the icon table was not found');
+fs.writeFileSync(file, src.slice(0, a) + '  const iconDefs = {\n' + lines.join(',\n') + '\n' + src.slice(b));
+console.log(`ui.js: ${lines.length} icons from lucide`);
+if (missing.length) console.log('not found: ' + missing.join(', '));

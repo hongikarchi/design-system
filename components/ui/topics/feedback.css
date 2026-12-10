@@ -1,0 +1,178 @@
+/* Topic: 알림과 피드백 (Feedback). One marked block per component. Semantic roles only.
+   Overlays (modal, alert dialog, bottom sheet) are <dialog class="ui-layer ..."> when live
+   and the same classes on a <div data-static> when drawn in place as a specimen.
+   A message sits near what it is about. A state colour always comes with a sign, and no message
+   carries a coloured bar on its left edge. */
+
+/* ===== toast · 토스트 =====
+   Figma: Feedback / Toast   Type=Neutral|Success|Danger */
+.ui-toast-region { position: fixed; z-index: 60; left: 50%; bottom: 2.375rem; transform: translateX(-50%); display: flex; flex-direction: column-reverse; align-items: center; gap: var(--space-2); pointer-events: none; }
+.ui-toast {
+  display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-3) 1.125rem;
+  background: var(--color-cta); color: var(--color-on-cta); border-radius: var(--radius-s); box-shadow: var(--shadow-float);
+  line-height: 1.4; white-space: nowrap; pointer-events: auto;
+  animation: ui-rise var(--motion-slow) var(--motion-ease);
+}
+.ui-toast > .ui-icon { width: 1rem; height: 1rem; }
+.ui-toast.is-leaving, .ui-snackbar.is-leaving { animation: ui-sink var(--motion-fast) ease-in forwards; }
+.ui-toast[data-static], .ui-snackbar[data-static] { animation: none; box-shadow: none; }
+
+/* ===== snackbar · 스낵바 =====
+   Figma: Feedback / Snackbar   Action=True|False */
+.ui-snackbar-region { position: fixed; z-index: 60; left: var(--space-5); bottom: 2.375rem; display: flex; flex-direction: column-reverse; gap: var(--space-2); }
+.ui-snackbar {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); min-width: 18rem; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  background: var(--color-cta); color: var(--color-on-cta); border-radius: var(--radius-s); box-shadow: var(--shadow-float);
+  line-height: 1.4; animation: ui-rise var(--motion-slow) var(--motion-ease);
+}
+.ui-snackbar[data-static] { min-width: 0; width: 100%; }
+.ui-snackbar__action { flex: none; min-height: var(--size-control-s); padding: 0 var(--space-2); border-radius: var(--radius-s); color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
+.ui-snackbar__action:hover { background: color-mix(in srgb, var(--color-on-cta) 16%, transparent); }
+.ui-snackbar__action:focus-visible { outline-offset: -2px; }
+
+/* ===== banner · 배너 =====
+   Figma: Feedback / Banner   Type=Info|Success|Danger  Action=True|False
+   A faint ground in the state colour and its sign. No bar on the left edge. */
+.ui-banner {
+  position: relative; display: flex; align-items: flex-start; gap: var(--space-2); width: 100%; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  background: var(--_ground); border-radius: var(--radius-s);
+  --_tone: var(--color-info); --_ground: var(--color-info-subtle);
+}
+.ui-banner[data-type="success"] { --_tone: var(--color-ok); --_ground: var(--color-ok-subtle); }
+.ui-banner[data-type="danger"] { --_tone: var(--color-danger); --_ground: var(--color-danger-subtle); }
+.ui-banner > .ui-icon { width: 1rem; height: 1rem; margin-top: 0.125rem; color: var(--_tone); }
+.ui-banner__text { flex: 1; min-width: 0; line-height: 1.45; }
+.ui-banner__text b { display: block; font-weight: 600; }
+.ui-banner__text span { color: var(--color-ink-2); }
+.ui-banner__action { font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; white-space: nowrap; }
+.ui-banner__close { flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: var(--radius-s); color: var(--color-ink-3); }
+.ui-banner__close .ui-icon { width: 0.875rem; height: 0.875rem; }
+.ui-banner__close:hover { background: var(--color-press); color: var(--color-ink); }
+
+/* ===== inline-error · 인라인 오류 =====
+   Figma: Feedback / Inline error   Type=Error|Success|Hint */
+.ui-inline-error { display: flex; align-items: center; gap: var(--space-1); min-height: 1rem; font-size: var(--type-small); line-height: 1.35; color: var(--color-danger); }
+.ui-inline-error .ui-icon { width: 0.75rem; height: 0.75rem; }
+.ui-inline-error[data-type="success"] { color: var(--color-ok); }
+.ui-inline-error[data-type="hint"] { color: var(--color-ink-3); }
+
+/* ===== badge · 뱃지 =====
+   Figma: Feedback / Badge   Type=Count|Dot  Tone=Strong|Neutral|Danger
+   A count is neutral or near-black. The point colour is not a notification colour. */
+.ui-badge {
+  display: inline-grid; place-items: center; min-width: 1rem; height: 1rem; padding: 0 0.3125rem;
+  background: var(--color-cta); color: var(--color-on-cta); border-radius: var(--radius-pill);
+  font-family: var(--font-mono); letter-spacing: 0; font-size: var(--type-small); line-height: 1;
+}
+.ui-badge[data-tone="neutral"] { background: var(--color-ground-2); color: var(--color-ink-2); box-shadow: inset 0 0 0 var(--line-hair) var(--color-line); }
+.ui-badge[data-tone="danger"] { background: var(--color-danger-subtle); color: var(--color-danger); }
+.ui-badge[data-type="dot"] { min-width: 0; width: 0.4375rem; height: 0.4375rem; padding: 0; }
+.ui-badge[data-type="dot"][data-tone="danger"] { background: var(--color-danger); }
+.ui-badge[data-type="dot"][data-tone="neutral"] { background: var(--color-ink-4); box-shadow: none; }
+/* a badge pinned to the corner of what it counts */
+.ui-badge-anchor { position: relative; display: inline-flex; }
+.ui-badge-anchor > .ui-badge { position: absolute; top: -0.375rem; right: -0.375rem; box-shadow: 0 0 0 0.125rem var(--color-surface); }
+.ui-badge-anchor > .ui-badge[data-type="dot"] { top: -0.125rem; right: -0.125rem; }
+
+/* ===== tooltip · 툴팁 =====
+   Figma: Feedback / Tooltip   Side=Top|Bottom|Right|Left */
+.ui-tooltip-anchor { position: relative; display: inline-flex; }
+.ui-tooltip {
+  position: absolute; z-index: 25; padding: 0.25rem var(--space-2);
+  background: var(--color-cta); color: var(--color-on-cta); border-radius: var(--radius-s);
+  font-size: var(--type-small); line-height: 1.4; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity var(--motion-fast);
+}
+.ui-tooltip::after { content: ""; position: absolute; border: 0.25rem solid transparent; }
+.ui-tooltip[data-side="top"] { left: 50%; bottom: calc(100% + 0.4375rem); transform: translateX(-50%); }
+.ui-tooltip[data-side="top"]::after { left: 50%; top: 100%; margin-left: -0.25rem; border-top-color: var(--color-cta); }
+.ui-tooltip[data-side="bottom"] { left: 50%; top: calc(100% + 0.4375rem); transform: translateX(-50%); }
+.ui-tooltip[data-side="bottom"]::after { left: 50%; bottom: 100%; margin-left: -0.25rem; border-bottom-color: var(--color-cta); }
+.ui-tooltip[data-side="right"] { left: calc(100% + 0.4375rem); top: 50%; transform: translateY(-50%); }
+.ui-tooltip[data-side="right"]::after { right: 100%; top: 50%; margin-top: -0.25rem; border-right-color: var(--color-cta); }
+.ui-tooltip[data-side="left"] { right: calc(100% + 0.4375rem); top: 50%; transform: translateY(-50%); }
+.ui-tooltip[data-side="left"]::after { left: 100%; top: 50%; margin-top: -0.25rem; border-left-color: var(--color-cta); }
+.ui-tooltip-anchor:hover > .ui-tooltip, .ui-tooltip-anchor:focus-within > .ui-tooltip, .ui-tooltip[data-show="true"] { opacity: 1; }
+.ui-tooltip-anchor[data-off="true"] > .ui-tooltip { opacity: 0; }
+.ui-tooltip[data-static] { position: relative; inset: auto; transform: none; opacity: 1; margin: 0.375rem; }
+
+/* ===== popover · 팝오버 =====
+   Figma: Feedback / Popover   Side=Bottom|Top
+   A floating card under its trigger: hairline, the middle radius, the one shadow. No arrow. */
+.ui-popover-anchor { position: relative; display: inline-flex; }
+.ui-popover { top: calc(100% + 0.375rem); min-width: 14.5rem; padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); }
+.ui-popover[hidden] { display: none; }
+.ui-popover[data-side="top"] { top: auto; bottom: calc(100% + 0.375rem); }
+.ui-popover__title { font-size: var(--type-label); font-weight: 600; }
+.ui-popover__row { display: flex; gap: var(--space-1); }
+.ui-popover__row .ui-input { font-family: var(--font-mono); letter-spacing: 0; font-size: var(--type-small); }
+
+/* ===== modal · 모달 =====
+   Figma: Feedback / Modal   Size=M|S
+   The largest radius is for dialogs only. Head, body and foot are spaced, not ruled. */
+.ui-modal { width: 26rem; }
+.ui-modal[data-size="s"] { width: 20rem; }
+dialog.ui-modal[open], dialog.ui-alert-dialog[open] { animation: ui-rise var(--motion-slow) var(--motion-ease); }
+.ui-modal[data-static], .ui-alert-dialog[data-static], .ui-bottom-sheet[data-static] { position: static; box-shadow: none; animation: none; }
+.ui-modal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-4) 0 1.25rem; }
+.ui-modal__head h2 { font-size: var(--type-title); font-weight: 600; }
+.ui-modal__body { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) 1.25rem 1.25rem; }
+.ui-modal__foot { display: flex; justify-content: flex-end; gap: var(--space-2); padding: 0 1.25rem 1.25rem; }
+
+/* ===== alert-dialog · 다이얼로그 =====
+   Figma: Feedback / Alert dialog   Tone=Neutral|Danger
+   Small and centred: one question, two answers. */
+.ui-alert-dialog { width: 21.875rem; padding: var(--space-5) 1.125rem 1.125rem; border-radius: var(--radius-m); text-align: center; }
+.ui-alert-dialog h2 { font-size: var(--type-title); font-weight: 600; }
+.ui-alert-dialog p { margin-top: var(--space-1); color: var(--color-ink-2); }
+.ui-alert-dialog__foot { display: flex; justify-content: center; gap: var(--space-2); margin-top: 1.125rem; }
+.ui-alert-dialog__foot .ui-button { flex: 1; }
+.ui-alert-dialog[data-tone="danger"] .ui-button[data-variant="primary"] { background: var(--color-danger); border-color: var(--color-danger); color: var(--color-surface); }
+
+/* ===== bottom-sheet · 바텀시트 =====
+   Figma: Feedback / Bottom sheet   Type=Actions|Content */
+.ui-bottom-sheet { width: 24rem; padding: 0 var(--space-2) var(--space-2); border-bottom: 0; border-radius: var(--radius-l) var(--radius-l) 0 0; }
+dialog.ui-bottom-sheet { position: fixed; inset: auto 0 0 0; margin: 0 auto; }
+dialog.ui-bottom-sheet[open] { animation: ui-sheet-up var(--motion-slow) var(--motion-ease); }
+dialog.ui-bottom-sheet.is-closing { animation: ui-sheet-up var(--motion-fast) ease-in reverse forwards; }
+@keyframes ui-sheet-up { from { transform: translateY(100%); } }
+.ui-bottom-sheet__handle { display: block; width: 2.25rem; height: 0.25rem; margin: var(--space-2) auto var(--space-1); border-radius: var(--radius-pill); background: var(--color-press); }
+.ui-bottom-sheet__title { padding: var(--space-2) var(--space-2); font-weight: 600; }
+.ui-bottom-sheet .ui-opt { min-height: var(--size-hit-touch); padding: 0 var(--space-2); }
+.ui-bottom-sheet__text { padding: 0 var(--space-2) var(--space-3); color: var(--color-ink-2); }
+
+/* ===== coach-mark · 코치마크 =====
+   Figma: Feedback / Coach mark   Side=Bottom|Top
+   The point colour marks "here, now": the ring around the target and the dot that invites. */
+.ui-coach-mark {
+  position: relative; width: 16rem; padding: var(--space-3) var(--space-4);
+  background: var(--color-surface); color: var(--color-ink); border: var(--line-hair) solid var(--color-line); border-radius: var(--radius-m); box-shadow: var(--shadow-float);
+}
+.ui-coach-mark__step { font-family: var(--font-mono); letter-spacing: 0; font-size: var(--type-small); color: var(--color-ink-3); }
+.ui-coach-mark__title { font-weight: 600; }
+.ui-coach-mark__text { margin-top: 0.125rem; color: var(--color-ink-2); }
+.ui-coach-mark__foot { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-3); }
+/* the live tour: a transparent full-window dialog, a hole around the target, and the card */
+dialog.ui-coach-tour { position: fixed; inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; overflow: hidden; }
+dialog.ui-coach-tour::backdrop { background: transparent; }
+.ui-coach-tour__hole { position: absolute; border-radius: var(--radius-s); box-shadow: 0 0 0 100vmax var(--color-scrim), 0 0 0 2px var(--color-accent); transition: all var(--motion-slow) var(--motion-ease); }
+.ui-coach-tour .ui-coach-mark { position: absolute; transition: left var(--motion-slow) var(--motion-ease), top var(--motion-slow) var(--motion-ease); }
+/* the dot that invites a first press: it pulses three times and then rests */
+.ui-coach-beacon { position: relative; display: inline-flex; }
+.ui-coach-beacon::after { content: ""; position: absolute; top: -0.1875rem; right: -0.1875rem; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 0 var(--color-accent-muted); animation: ui-beacon 1.6s ease-out 3; }
+@keyframes ui-beacon { from { box-shadow: 0 0 0 0 var(--color-accent); } to { box-shadow: 0 0 0 0.5rem transparent; } }
+
+/* frames for the samples of this topic: the tiny overlay diagrams */
+.demo-fb-row { display: flex; align-items: center; justify-content: center; gap: var(--space-3); }
+.demo-mini [data-at="toast"] { left: 50%; bottom: 0.5rem; width: 3rem; height: 0.5625rem; margin-left: -1.5rem; }
+.demo-mini [data-at="snackbar"] { left: 0.4375rem; bottom: 0.5rem; width: 4.25rem; height: 0.6875rem; }
+.demo-mini [data-at="snackbar-action"] { left: 3.5rem; bottom: 0.6875rem; width: 0.875rem; height: 0.1875rem; background: var(--color-on-cta); }
+.demo-mini [data-at="modal"] { left: 18%; top: 16%; width: 64%; height: 68%; }
+.demo-mini [data-at="modal-button"] { right: 22%; bottom: 22%; width: 1rem; height: 0.375rem; }
+.demo-mini [data-at="alert"] { left: 26%; top: 28%; width: 48%; height: 44%; }
+.demo-mini [data-at="alert-button"] { right: 30%; bottom: 33%; width: 0.75rem; height: 0.3125rem; }
+.demo-mini [data-at="sheet"] { left: 14%; bottom: -1px; width: 72%; height: 56%; border-radius: var(--radius-s) var(--radius-s) 0 0; }
+.demo-mini [data-at="sheet-handle"] { left: 50%; top: 50%; width: 1rem; height: 0.125rem; margin-left: -0.5rem; background: var(--color-press); }
+.demo-fb-coach { position: relative; display: flex; align-items: flex-start; gap: var(--space-3); }
+.demo-fb-coach .ui-coach-mark { width: 10.25rem; padding: var(--space-2) var(--space-3); }
+.demo-fb-coach .ui-coach-mark__foot { margin-top: var(--space-2); }

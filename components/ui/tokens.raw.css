@@ -1,0 +1,85 @@
+/* Level 1: raw values. Only tokens.semantic.css and the theme files read these names.
+   The values are the office application's own (README, "Where the look comes from"): warm neutral
+   greys, one fixed coral point colour, four state colours, three radii, one shadow, a 13 px body. */
+:root {
+  /* light: surfaces are brightness steps, not colours */
+  --raw-light-bg: #fafaf8;
+  --raw-light-bg-elevated: #ffffff;
+  --raw-light-bg-surface: #f5f4f0;
+  --raw-light-bg-hover: #eeedea;
+  --raw-light-bg-active: #e5e4e0;
+  --raw-light-bg-recessed: #f2f1ee;
+  --raw-light-bg-selected: #0000000a;
+  --raw-light-scrim: #12121247;
+  --raw-light-text-1: #121212;
+  --raw-light-text-2: #555555;
+  --raw-light-text-3: #737373;
+  --raw-light-text-4: #a0a0a0;
+  --raw-light-border: #dddcd8;
+  --raw-light-border-subtle: #e8e7e3;
+  --raw-light-cta-bg: #121212;
+  --raw-light-cta-bg-hover: #3a3a3a;
+  --raw-light-cta-text: #ffffff;
+  --raw-light-accent: #d0664a;
+  --raw-light-accent-strong: #b4532f;
+  --raw-light-ok: #2f7d4f;
+  --raw-light-warn: #a8660b;
+  --raw-light-ng: #b42323;
+  --raw-light-info: #2f5aa8;
+  --raw-light-na: #a0a0a0;
+  --raw-light-shadow: 0 4px 16px #00000014;
+
+  /* dark: one step lighter than pure black */
+  --raw-dark-bg: #1b1b1b;
+  --raw-dark-bg-elevated: #222222;
+  --raw-dark-bg-surface: #272727;
+  --raw-dark-bg-hover: #2e2e2e;
+  --raw-dark-bg-active: #363636;
+  --raw-dark-bg-recessed: #161616;
+  --raw-dark-bg-selected: #ffffff12;
+  --raw-dark-scrim: #0000008c;
+  --raw-dark-text-1: #f2f2f0;
+  --raw-dark-text-2: #b0b0ac;
+  --raw-dark-text-3: #8a8a86;
+  --raw-dark-text-4: #5e5e5b;
+  --raw-dark-border: #3a3a38;
+  --raw-dark-border-subtle: #2e2e2c;
+  --raw-dark-cta-bg: #f3f1ec;
+  --raw-dark-cta-bg-hover: #d8d6d0;
+  --raw-dark-cta-text: #121212;
+  --raw-dark-accent: #e48a6c;
+  --raw-dark-accent-strong: #eea086;
+  --raw-dark-ok: #5fbf85;
+  --raw-dark-warn: #e0b04a;
+  --raw-dark-ng: #f07a6e;
+  --raw-dark-info: #7fa6ea;
+  --raw-dark-na: #5e5e5b;
+  --raw-dark-shadow: 0 4px 16px #00000066;
+
+  /* shape */
+  --raw-hairline: 0.5px;
+  --raw-radius-sm: 6px;
+  --raw-radius-md: 10px;
+  --raw-radius-lg: 14px;
+
+  /* type: 11, 12, 13 (body), 15, 20; nothing at 10 px or below */
+  --raw-font-sans: 'Inter Variable', 'Noto Sans KR Variable', 'Malgun Gothic', sans-serif;
+  --raw-font-mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
+  --raw-fs-xs: 11px;
+  --raw-fs-sm: 12px;
+  --raw-fs-md: 13px;
+  --raw-fs-lg: 15px;
+  --raw-fs-xl: 20px;
+  --raw-tracking: -0.2px;
+
+  /* spacing and targets */
+  --raw-s1: 4px;
+  --raw-s2: 8px;
+  --raw-s3: 12px;
+  --raw-s4: 16px;
+  --raw-s6: 24px;
+  --raw-s8: 32px;
+  --raw-s12: 48px;
+  --raw-hit: 36px;
+  --raw-hit-touch: 44px;
+}

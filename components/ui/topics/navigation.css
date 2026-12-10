@@ -1,0 +1,219 @@
+/* Topic: 내비게이션 (Navigation). One marked block per component. Semantic roles only.
+   The drawer is a <dialog class="ui-layer ui-drawer"> when live and the same classes on a
+   <div data-static> when drawn in place as a specimen.
+   Where a person is now is never a colour: the current tab is ink, weight 600 and a strong
+   underline; the current place in a bar, a rail or a menu is the faint selected ground. */
+
+/* ===== tab-bar · 탭 바 =====
+   Figma: Navigation / Tab bar   Labels=True|False  Badge=False|True  Side=Bottom|Left
+   A finger-high row at the bottom of a phone, or a narrow rail at the left of a desktop window.
+   The current place is a faint rounded ground and weight 600: no bar, no filled icon, no colour. */
+.ui-tab-bar {
+  display: flex; gap: 0.3125rem; width: 100%; height: var(--size-hit-touch); padding: 0.3125rem;
+  background: var(--color-surface); border-top: var(--line-hair) solid var(--color-line);
+}
+.ui-tab-bar__item {
+  position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.0625rem;
+  border-radius: var(--radius-s); color: var(--color-ink-3); font-size: var(--type-small); line-height: 1.2; white-space: nowrap;
+  transition: background var(--motion-fast), color var(--motion-fast);
+}
+/* the target reaches the edges of the bar, the ground stays small */
+.ui-tab-bar__item::after { content: ""; position: absolute; inset: -0.3125rem -0.15625rem; }
+.ui-tab-bar__item > .ui-icon { width: 1rem; height: 1rem; }
+.ui-tab-bar[data-labels="false"] .ui-tab-bar__item > .ui-icon { width: var(--size-icon); height: var(--size-icon); }
+.ui-tab-bar__item:hover { background: var(--color-hover); color: var(--color-ink); }
+.ui-tab-bar__item:active { background: var(--color-press); }
+.ui-tab-bar__item:focus-visible { outline-offset: -2px; }
+.ui-tab-bar__item[aria-current] { background: var(--color-selected); color: var(--color-ink); font-weight: 600; }
+.ui-tab-bar__badge { position: absolute; top: 0.1875rem; left: calc(50% + 0.3125rem); box-shadow: 0 0 0 0.09375rem var(--color-surface); }
+.ui-tab-bar[data-side="left"] {
+  flex-direction: column; align-items: center; gap: var(--space-2); width: var(--layout-rail); height: auto; min-height: 100%; padding: var(--space-2) 0;
+  background: var(--color-ground-2); border-top: 0; border-right: var(--line-hair) solid var(--color-line-2);
+}
+.ui-tab-bar[data-side="left"] .ui-tab-bar__item { flex: none; width: 2.125rem; height: 2.125rem; }
+.ui-tab-bar[data-side="left"] .ui-tab-bar__item::after { inset: -0.25rem -0.4375rem; }
+.ui-tab-bar[data-side="left"] .ui-tab-bar__badge { box-shadow: 0 0 0 0.09375rem var(--color-ground-2); }
+
+/* ===== top-tabs · 탭 =====
+   Figma: Navigation / Tabs   Type=Underline|Boxed  State=Default|Hover|Focus (of the second tab)
+   One 32 px row on a hairline. Quiet text; the current tab is ink, weight 600 and a strong
+   underline in ink. */
+.ui-top-tabs { display: flex; flex-direction: column; width: 100%; min-width: 0; }
+.ui-top-tabs__list { flex: none; display: flex; align-items: stretch; gap: 0.125rem; padding: 0 var(--space-2); border-bottom: var(--line-hair) solid var(--color-line); }
+.ui-top-tabs [role="tab"] {
+  flex: none; display: inline-flex; align-items: center; gap: var(--space-1); height: 2rem; padding: 0 0.625rem;
+  color: var(--color-ink-3); font-size: var(--type-body); line-height: 1; white-space: nowrap;
+  transition: background var(--motion-fast), color var(--motion-fast);
+}
+.ui-top-tabs [role="tab"]:hover, .ui-top-tabs[data-state="hover"] [role="tab"]:nth-child(2) { background: var(--color-hover); }
+.ui-top-tabs [role="tab"]:active { background: var(--color-press); }
+.ui-top-tabs [role="tab"][aria-selected="true"] { color: var(--color-ink); font-weight: 600; box-shadow: inset 0 calc(-1 * var(--line-strong)) 0 var(--color-ink); } /* look: ok, the current-tab underline */
+.ui-top-tabs [role="tab"]:focus-visible, .ui-top-tabs[data-state="focus"] [role="tab"]:nth-child(2) { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.ui-top-tabs[data-state="focus"] { outline: 0; }
+/* boxed: the tabs stand on a quiet strip and the current one joins the panel below */
+.ui-top-tabs[data-type="boxed"] .ui-top-tabs__list { padding-top: var(--space-1); background: var(--color-ground-2); }
+.ui-top-tabs[data-type="boxed"] [role="tab"] { height: 1.75rem; margin-bottom: calc(-1 * var(--line-hair)); border: var(--line-hair) solid transparent; border-bottom: 0; border-radius: var(--radius-s) var(--radius-s) 0 0; }
+.ui-top-tabs[data-type="boxed"] [role="tab"][aria-selected="true"] { border-color: var(--color-line); background: var(--color-surface); box-shadow: none; }
+.ui-top-tabs__panel { flex: 1; min-height: 0; padding: var(--space-2) var(--space-3); }
+
+/* ===== drawer · 드로어 =====
+   Figma: Navigation / Drawer   Side=Left|Right
+   A floating panel fixed to one edge. Its menu rows are the rows of a settings list: rounded,
+   the current one a faint ground and weight 600, with no bar on the left. */
+.ui-drawer { --_from: -100%; width: 17rem; border-radius: 0 var(--radius-m) var(--radius-m) 0; box-shadow: var(--shadow-float); }
+.ui-drawer[data-side="right"] { --_from: 100%; border-radius: var(--radius-m) 0 0 var(--radius-m); }
+.ui-drawer[open], .ui-drawer[data-static] { display: flex; flex-direction: column; }
+dialog.ui-drawer { position: fixed; inset: 0 auto 0 0; height: 100vh; max-height: none; margin: 0; border-width: 0 var(--line-hair) 0 0; }
+dialog.ui-drawer[data-side="right"] { inset: 0 0 0 auto; border-width: 0 0 0 var(--line-hair); }
+dialog.ui-drawer[open] { animation: ui-drawer-in var(--motion-slow) var(--motion-ease); }
+dialog.ui-drawer.is-closing { animation: ui-drawer-in var(--motion-fast) ease-in reverse forwards; }
+@keyframes ui-drawer-in { from { transform: translateX(var(--_from)); } }
+.ui-drawer[data-static] { position: static; width: 13rem; box-shadow: none; animation: none; }
+.ui-drawer__head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-2) var(--space-4); }
+.ui-drawer__head h2 { font-size: var(--type-title); font-weight: 600; }
+.ui-drawer__nav { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 0.125rem; padding: var(--space-1) var(--space-2) var(--space-3); }
+.ui-drawer__nav .ui-opt { flex: none; min-height: var(--size-hit); padding: 0 var(--space-2); color: var(--color-ink-2); text-decoration: none; }
+.ui-drawer__nav .ui-opt[aria-current] { background: var(--color-selected); color: var(--color-ink); font-weight: 600; }
+.ui-drawer__nav .ui-opt[aria-current] > .ui-icon { color: var(--color-ink); }
+.ui-drawer__body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-1) var(--space-4) var(--space-3); }
+.ui-drawer__foot { flex: none; display: flex; justify-content: flex-end; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-4); }
+
+/* ===== breadcrumb · 브레드크럼 =====
+   Figma: Navigation / Breadcrumb   Type=Full|Collapsed  Separator=Chevron|Slash
+   Quiet steps and one heavy word for where you are. */
+.ui-breadcrumb { width: 100%; min-width: 0; font-size: var(--type-label); line-height: 1.25; }
+.ui-breadcrumb ol { display: flex; align-items: center; min-width: 0; min-height: var(--size-control-s); }
+.ui-breadcrumb li { flex: none; display: flex; align-items: center; min-width: 0; }
+.ui-breadcrumb li:last-child { flex: 0 1 auto; }
+.ui-breadcrumb li + li::before {
+  content: ""; flex: none; width: 0.3125rem; height: 0.3125rem; margin: 0 var(--space-2) 0 0.375rem;
+  border-top: 1.25px solid var(--color-ink-4); border-right: 1.25px solid var(--color-ink-4); transform: rotate(45deg); /* look: ok, chevron drawn by two borders */
+}
+.ui-breadcrumb[data-separator="slash"] li + li::before { content: "/"; width: auto; height: auto; margin: 0 var(--space-2); border: 0; transform: none; color: var(--color-ink-4); }
+.ui-breadcrumb a { border-radius: var(--radius-s); color: var(--color-ink-3); text-decoration: none; white-space: nowrap; }
+.ui-breadcrumb a:hover { color: var(--color-ink); text-decoration: underline; text-underline-offset: 0.2em; }
+.ui-breadcrumb [aria-current] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-ink); font-weight: 600; }
+.ui-breadcrumb__more { position: relative; display: inline-flex; }
+.ui-breadcrumb__more > button { display: grid; place-items: center; width: var(--size-control-s); height: var(--size-control-s); border-radius: var(--radius-s); color: var(--color-ink-3); }
+.ui-breadcrumb__more > button .ui-icon { width: 1rem; height: 1rem; }
+.ui-breadcrumb__more > button:hover { background: var(--color-hover); color: var(--color-ink); }
+.ui-breadcrumb__more > button[aria-expanded="true"] { background: var(--color-press); color: var(--color-ink); }
+.ui-breadcrumb__more > .ui-float { display: block; min-width: 7rem; }
+
+/* ===== sticky-header · 스티키 헤더 =====
+   Figma: Navigation / Sticky header   Scrolled=False|True
+   It lies on the page, so it gets no shadow: once the page has moved under it, a hairline. */
+.ui-sticky-header {
+  position: sticky; top: 0; z-index: 2; flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+  width: 100%; height: 2rem; padding: 0 var(--space-1) 0 var(--space-3);
+  background: var(--color-surface); border-bottom: var(--line-hair) solid transparent;
+  transition: border-color var(--motion-fast);
+}
+.ui-sticky-header[data-scrolled="true"] { border-bottom-color: var(--color-line); }
+.ui-sticky-header__title { font-weight: 600; white-space: nowrap; }
+
+/* ===== floating-action-button · 플로팅 버튼 =====
+   Figma: Navigation / Floating action button   Type=Icon|Extended  State=Default|Hover|Pressed|Focus
+   The one near-black action of the screen, lifted off the page: a finger-high pill with the one shadow. */
+.ui-floating-action-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-width: var(--size-hit-touch); height: var(--size-hit-touch); padding: 0;
+  border: var(--line-hair) solid var(--color-cta); border-radius: var(--radius-pill); background: var(--color-cta); color: var(--color-on-cta); box-shadow: var(--shadow-float);
+  font-size: var(--type-body); font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer;
+  transition: background var(--motion-fast), border-color var(--motion-fast);
+}
+.ui-floating-action-button[data-type="extended"] { padding: 0 var(--space-4) 0 var(--space-3); }
+.ui-floating-action-button:hover, .ui-floating-action-button[data-state="hover"],
+.ui-floating-action-button:active, .ui-floating-action-button[data-state="pressed"] { border-color: var(--color-cta-hover); background: var(--color-cta-hover); }
+.ui-floating-action-button:active, .ui-floating-action-button[data-state="pressed"] { box-shadow: none; }
+
+/* ===== pagination · 페이지네이션 =====
+   Figma: Navigation / Pagination   Type=Numbers|Simple  Position=First|Middle|Last
+   Small squares in tabular figures. The current page is a pressed ground and weight 600, as the
+   chosen segment is; the steps are the plain hairline button. */
+.ui-pagination { display: inline-flex; align-items: center; gap: 0.125rem; }
+.ui-pagination button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.125rem; min-width: var(--size-control-s); height: var(--size-control-s); padding: 0 var(--space-1);
+  border: var(--line-hair) solid transparent; border-radius: var(--radius-s); color: var(--color-ink-2);
+  font-family: var(--font-mono); letter-spacing: 0; font-size: var(--type-label); font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap;
+  transition: background var(--motion-fast);
+}
+.ui-pagination button:hover { background: var(--color-hover); color: var(--color-ink); }
+.ui-pagination button:active { background: var(--color-press); }
+.ui-pagination__step { border-color: var(--color-line); background: var(--color-surface); color: var(--color-ink); }
+.ui-pagination__step:first-child { margin-right: var(--space-1); }
+.ui-pagination__step:last-child { margin-left: var(--space-1); }
+.ui-pagination[data-type="simple"] .ui-pagination__step { padding: 0 var(--space-2); font-family: var(--font-sans); letter-spacing: inherit; } /* look: ok, inherits 0 */
+.ui-pagination__page[aria-current] { background: var(--color-press); color: var(--color-ink); font-weight: 600; }
+.ui-pagination button:disabled { opacity: 0.4; cursor: default; }
+.ui-pagination button:disabled:hover { background: var(--color-surface); }
+.ui-pagination__count { min-width: 3rem; text-align: center; font-family: var(--font-mono); letter-spacing: 0; font-size: var(--type-label); color: var(--color-ink-3); }
+.ui-pagination__count b { color: var(--color-ink); font-weight: 600; }
+
+/* ===== infinite-scroll · 무한 스크롤 =====
+   Figma: Navigation / Infinite scroll   State=Idle|Loading|End
+   A list that scrolls inside its own hairline frame; the last line says what is happening. */
+.ui-infinite-scroll {
+  width: 100%; max-height: var(--_max, 5.75rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--color-line) transparent;
+  background: var(--color-surface); border: var(--line-hair) solid var(--color-line); border-radius: var(--radius-s);
+}
+.ui-infinite-scroll:focus-visible { outline-offset: -2px; }
+.ui-infinite-scroll__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: 1.625rem; padding: 0 var(--space-2); border-bottom: var(--line-hair) solid var(--color-line); font-size: var(--type-label); white-space: nowrap; animation: ui-fade var(--motion-slow); }
+.ui-infinite-scroll__row span:last-child { font-family: var(--font-mono); letter-spacing: 0; font-size: var(--type-small); color: var(--color-ink-3); }
+.ui-infinite-scroll__status { display: flex; align-items: center; justify-content: center; min-height: 1.625rem; font-size: var(--type-small); color: var(--color-ink-3); }
+.ui-infinite-scroll__status > [data-when] { display: none; align-items: center; gap: 0.375rem; }
+.ui-infinite-scroll__status .ui-icon { width: 0.75rem; height: 0.75rem; }
+.ui-infinite-scroll[data-state="idle"] [data-when="idle"], .ui-infinite-scroll[data-state="loading"] [data-when="loading"], .ui-infinite-scroll[data-state="end"] [data-when="end"] { display: inline-flex; }
+.ui-infinite-scroll__spin { width: 0.75rem; height: 0.75rem; border: 1.5px solid var(--color-line); border-top-color: var(--color-ink-2); border-radius: 50%; animation: ui-spin 0.7s linear infinite; }
+.ui-infinite-scroll__again { color: var(--color-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; border-radius: var(--radius-s); }
+
+/* ===== back-navigation · 뒤로 가기 =====
+   Figma: Navigation / Back navigation   Type=Arrow|Arrow label|Close  State=Default|Hover|Pressed|Focus
+   A quiet square without a border; its target is finger-high even where the square is smaller. */
+.ui-back-navigation {
+  position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.125rem; min-width: var(--size-control); height: var(--size-control); padding: 0;
+  border-radius: var(--radius-s); color: var(--color-ink); font-size: var(--type-body); line-height: 1; white-space: nowrap; cursor: pointer;
+  transition: background var(--motion-fast);
+}
+.ui-back-navigation::after { content: ""; position: absolute; inset: calc((var(--size-control) - var(--size-hit-touch)) / 2) 0; }
+.ui-back-navigation[data-type="arrow-label"] { padding: 0 var(--space-2) 0 var(--space-1); color: var(--color-ink-2); }
+.ui-back-navigation[data-type="arrow-label"] > .ui-icon { width: 1rem; height: 1rem; }
+.ui-back-navigation:hover, .ui-back-navigation[data-state="hover"] { background: var(--color-hover); color: var(--color-ink); }
+.ui-back-navigation:active, .ui-back-navigation[data-state="pressed"] { background: var(--color-press); color: var(--color-ink); }
+
+/* frames for the samples of this topic */
+.demo-navigation-row { display: flex; align-items: center; justify-content: center; gap: var(--space-3); }
+.demo-navigation-col { display: flex; flex-direction: column; gap: var(--space-2); }
+.demo-navigation-col .ui-button { justify-content: flex-start; }
+.demo-navigation-stack-y { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 100%; }
+.demo-navigation-pane { display: flex; flex-direction: column; gap: 0.125rem; width: 100%; min-height: 5.5rem; }
+/* a phone wide enough for four finger-wide places */
+.demo-phone.demo-navigation-phone { width: 11.5rem; }
+.demo-navigation-view { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: var(--space-2); }
+.demo-navigation-view b { padding: 0 var(--space-3); font-weight: 600; }
+.demo-navigation-rows { width: 100%; font-size: var(--type-label); }
+.demo-navigation-rows li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: 1.625rem; padding: 0 var(--space-2); border-bottom: var(--line-hair) solid var(--color-line); white-space: nowrap; }
+.demo-navigation-rows li span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.demo-navigation-rows li span:last-child { font-family: var(--font-mono); letter-spacing: 0; font-size: var(--type-small); color: var(--color-ink-3); }
+.demo-navigation-rows li[data-new] { animation: ui-rise var(--motion-slow) var(--motion-ease); }
+.demo-navigation-stack-y > .demo-navigation-rows { border: var(--line-hair) solid var(--color-line); border-radius: var(--radius-s); background: var(--color-surface); }
+.demo-navigation-stack-y > .demo-navigation-rows li:last-child { border-bottom: 0; }
+.demo-navigation-scroller { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; }
+.demo-navigation-scroller:focus-visible { outline-offset: -2px; }
+.demo-navigation-corner { position: absolute; right: var(--space-2); bottom: var(--space-2); display: inline-flex; }
+.demo-navigation-sheet { display: flex; align-items: center; gap: var(--space-3); }
+.demo-navigation-sheet > i { flex: none; width: 4.25rem; height: 2.75rem; overflow: hidden; border: var(--line-hair) solid var(--color-line); border-radius: var(--radius-s); }
+.demo-navigation-sheet > span { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.demo-navigation-sheet b { font-weight: 600; white-space: nowrap; }
+.demo-navigation-sheet span span { font-family: var(--font-mono); letter-spacing: 0; font-size: var(--type-small); color: var(--color-ink-3); }
+.demo-navigation-appbar { flex: none; display: flex; align-items: center; gap: var(--space-1); height: var(--size-hit-touch); padding: 0 var(--space-2); border-bottom: var(--line-hair) solid var(--color-line); }
+.demo-navigation-appbar b { min-width: 0; padding: 0 var(--space-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.demo-navigation-stack { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.demo-navigation-stack > * { position: absolute; inset: 0; background: var(--color-surface); transition: transform var(--motion-slow) var(--motion-ease); }
+.demo-navigation-stack > .ui-list { padding: 0 var(--space-1); }
+[data-depth="0"] > .demo-navigation-stack > [data-screen="1"] { transform: translateX(100%); }
+[data-depth="1"] > .demo-navigation-stack > [data-screen="0"] { transform: translateX(-30%); }
+.demo-navigation-detail { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); }
+.demo-navigation-detail > i { flex: none; width: 3.75rem; height: 100%; overflow: hidden; border: var(--line-hair) solid var(--color-line); border-radius: var(--radius-s); }
+.demo-navigation-detail > span { font-family: var(--font-mono); letter-spacing: 0; font-size: var(--type-small); color: var(--color-ink-3); }
+.demo-mini [data-at="drawer"] { left: -1px; top: -1px; bottom: -1px; width: 46%; border-radius: 0 var(--radius-s) var(--radius-s) 0; }
+.demo-mini [data-at="drawer-lines"] { left: 0.5rem; top: 0.75rem; width: 1.5rem; height: 1.625rem; background: repeating-linear-gradient(180deg, var(--color-ink-3) 0 0.125rem, transparent 0.125rem 0.5rem); }

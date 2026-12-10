@@ -1,0 +1,46 @@
+/* draw.css: the sheet and the pieces every drawing mark shares. Values come from tokens.draw.css.
+   Inside .draw-sheet one user unit is one paper mm, so a length role is used as calc(n * 1px).
+   A line's weight is its pen tier x the sheet's pen factor (--_k, set by UI.draw.sheet from the
+   scale and the pen rule), kept between the floor and the cap roles. */
+
+:root { --draw-font: var(--raw-font-sans); }
+
+.draw-sheet {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--draw-paper);
+  font-family: var(--draw-font);
+}
+
+/* a line drawn with a pen tier: --_w is the tier's weight role, --_c its colour role */
+.draw-ln {
+  fill: none;
+  stroke: var(--_c, var(--draw-line-outline));
+  stroke-width: calc(clamp(var(--draw-weight-floor), var(--_w, var(--draw-weight-outline)) * var(--_k, 1), var(--draw-weight-cap)) * 1px);
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+.draw-fill { fill: var(--_f, var(--draw-ground)); stroke: none; }
+.draw-poche { fill: var(--draw-line-cut); stroke: none; }
+.draw-edge {
+  fill: none;
+  stroke: var(--draw-site-edge);
+  stroke-width: calc(var(--draw-dash-site-w) * 1px);
+  stroke-dasharray: calc(var(--draw-dash-site-on) * 1px) calc(var(--draw-dash-site-off) * 1px);
+}
+
+/* text on paper: the ink role, no halo or box behind it (the office rule: move the text instead) */
+.draw-tx {
+  fill: var(--draw-ink);
+  font-family: var(--draw-font);
+  font-weight: 400;
+  letter-spacing: 0;
+  dominant-baseline: alphabetic;
+}
+.draw-tx[data-anchor="middle"] { text-anchor: middle; }
+.draw-tx[data-anchor="end"] { text-anchor: end; }
+.draw-tx[data-w="bold"] { font-weight: 600; }
+
+/* marks share the mark ink; a mark's own stylesheet adds only its shape */
+.draw-sheet [data-mark] { color: var(--draw-mark-ink); }

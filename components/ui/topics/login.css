@@ -1,0 +1,169 @@
+/* Topic: 로그인 (Login). One marked block per component. Semantic roles only.
+   Fields reuse the atoms of the Form topic (.ui-label, .ui-input, .ui-help, .ui-checkbox), the
+   message line of Feedback (.ui-inline-error) and .ui-button, .ui-link, .ui-tag of Basics.
+   A piece here always adds its own class beside the borrowed one and styles only that. */
+
+/* ===== login-form · 로그인 폼 =====
+   Figma: Login / Login form   Density=Regular|Compact  State=Default|Error */
+.ui-login-form { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; min-width: 0; }
+.ui-login-form__field { position: relative; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.ui-login-form__input::-ms-reveal { display: none; }
+.ui-login-form__submit { width: 100%; }
+/* compact: no labels above, the two fields share an edge, a message sits inside its field */
+.ui-login-form[data-density="compact"] { gap: 0; }
+.ui-login-form[data-density="compact"] .ui-login-form__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ui-login-form[data-density="compact"] .ui-login-form__field + .ui-login-form__field { margin-top: calc(-1 * var(--line-hair)); }
+.ui-login-form[data-density="compact"] .ui-login-form__field:first-child .ui-login-form__input { border-radius: var(--radius-s) var(--radius-s) 0 0; }
+.ui-login-form[data-density="compact"] .ui-login-form__field + .ui-login-form__field .ui-login-form__input { border-radius: 0 0 var(--radius-s) var(--radius-s); }
+.ui-login-form[data-density="compact"] .ui-login-form__input:is(:hover, :focus, [aria-invalid="true"]) { position: relative; z-index: 1; }
+.ui-login-form[data-density="compact"] .ui-login-form__error {
+  position: absolute; z-index: 2; top: var(--line-strong); bottom: var(--line-strong); right: var(--space-2);
+  padding-left: var(--space-2); background: var(--color-surface); pointer-events: none; white-space: nowrap;
+}
+.ui-login-form[data-density="compact"] .ui-login-form__submit { margin-top: var(--space-2); }
+
+/* ===== social-login · 소셜 로그인 =====
+   Figma: Login / Social login   Layout=Stacked|Icons  State=Default|Hover|Connecting|Disabled
+   The button is a .ui-button; the mark is a letter in a circle, never a brand logo. */
+.ui-social-login-group { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; min-width: 0; }
+.ui-social-login-group[data-layout="icons"] { flex-direction: row; justify-content: center; }
+.ui-social-login { position: relative; }
+.ui-social-login[data-layout="stacked"] { width: 100%; }
+.ui-social-login[data-layout="icons"] { width: var(--size-control); padding: 0; }
+.ui-social-login__mark {
+  flex: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem;
+  border: var(--line-hair) solid currentColor; border-radius: var(--radius-pill);
+  font-family: var(--font-mono); font-size: var(--type-small); font-weight: 600; line-height: 1;
+}
+.ui-social-login[data-layout="stacked"] .ui-social-login__mark { position: absolute; left: var(--space-2); top: 50%; margin-top: -0.625rem; }
+.ui-social-login[data-mark="b"] .ui-social-login__mark { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-on-cta); }
+.ui-social-login[data-mark="c"] .ui-social-login__mark { border-radius: var(--radius-s); }
+.ui-social-login[data-state="connecting"] { cursor: progress; }
+.ui-social-login[data-state="connecting"] .ui-social-login__mark {
+  background: transparent; color: transparent; border: var(--line-strong) solid var(--color-line); border-top-color: var(--color-ink);
+  border-radius: var(--radius-pill); animation: ui-spin 0.7s linear infinite;
+}
+.ui-social-login:disabled .ui-social-login__mark, .ui-social-login[data-state="disabled"] .ui-social-login__mark { background: transparent; border-color: currentColor; color: inherit; }
+
+/* ===== password-field · 비밀번호 필드 =====
+   Figma: Login / Password field   Visible=False|True  State=Default|Focus|Error|Disabled */
+.ui-password-field { display: flex; flex-direction: column; gap: var(--space-1); width: 100%; min-width: 0; }
+.ui-password-field[data-state="focus"] { outline: 0; }
+.ui-password-field__box { position: relative; display: block; }
+.ui-password-field .ui-password-field__input { padding-right: var(--size-control); }
+.ui-password-field__input[type="password"] { letter-spacing: 0.1em; }
+.ui-password-field__input::-ms-reveal { display: none; }
+.ui-password-field__toggle {
+  position: absolute; z-index: 2; top: 50%; right: var(--space-1); display: grid; place-items: center;
+  width: var(--size-control-s); height: var(--size-control-s); margin-top: calc(var(--size-control-s) / -2);
+  border-radius: var(--radius-s); color: var(--color-ink-2); transition: background var(--motion-fast);
+}
+.ui-password-field__toggle:hover, .ui-password-field__toggle[data-state="hover"] { background: var(--color-hover); color: var(--color-ink); }
+.ui-password-field__toggle:active, .ui-password-field__toggle[data-state="pressed"] { background: var(--color-press); }
+.ui-password-field__toggle[aria-pressed="true"] { color: var(--color-ink); }
+.ui-password-field__toggle:disabled { background: transparent; color: var(--color-ink-4); cursor: not-allowed; }
+
+/* ===== password-strength · 비밀번호 강도 =====
+   Figma: Login / Password strength   Level=Empty|Weak|Fair|Good|Strong
+   Strength is the number of filled bars; only "weak" changes colour. */
+.ui-password-strength { --_tone: var(--color-ink); display: flex; flex-direction: column; gap: var(--space-1); width: 100%; min-width: 0; }
+.ui-password-strength[data-level="weak"] { --_tone: var(--color-danger); }
+.ui-password-strength__meter { display: flex; align-items: center; gap: var(--space-2); }
+.ui-password-strength__bars { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.1875rem; }
+.ui-password-strength__bars i { height: 0.25rem; background: var(--color-line); border-radius: var(--radius-s); transition: background var(--motion-fast); }
+.ui-password-strength[data-level="weak"] .ui-password-strength__bars i:nth-child(-n+1),
+.ui-password-strength[data-level="fair"] .ui-password-strength__bars i:nth-child(-n+2),
+.ui-password-strength[data-level="good"] .ui-password-strength__bars i:nth-child(-n+3),
+.ui-password-strength[data-level="strong"] .ui-password-strength__bars i { background: var(--_tone); }
+.ui-password-strength__word { flex: none; min-width: 2.25rem; text-align: right; font-size: var(--type-small); font-weight: 600; line-height: 1.3; color: var(--_tone); }
+.ui-password-strength[data-level="empty"] .ui-password-strength__word { color: var(--color-ink-3); font-weight: 400; }
+.ui-password-strength__rules { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--type-small); line-height: 1.3; color: var(--color-ink-3); }
+.ui-password-strength__rules li { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; transition: color var(--motion-fast); }
+.ui-password-strength__rules li::before { content: ""; flex: none; width: 0.4375rem; height: 0.4375rem; border: var(--line-hair) solid var(--color-line); border-radius: var(--radius-pill); }
+.ui-password-strength__rules li[data-met="true"] { color: var(--color-ink); }
+.ui-password-strength__rules li[data-met="true"]::before { width: 0.5rem; height: 0.25rem; border: 0; border-left: 1.5px solid; border-bottom: 1.5px solid; border-radius: 0; transform: translateY(-1px) rotate(-45deg); }
+
+/* ===== otp-input · 인증번호 입력 =====
+   Figma: Login / Otp input   State=Default|Focus|Filled|Error|Disabled */
+.ui-otp-input { display: inline-flex; gap: 0.375rem; }
+.ui-otp-input[data-state="focus"] { outline: 0; }
+.ui-otp-input .ui-otp-input__box { flex: none; width: 1.75rem; padding: 0; text-align: center; font-family: var(--font-mono); font-size: var(--type-body); font-weight: 600; caret-color: var(--color-ink); }
+.ui-otp-input .ui-otp-input__box:nth-child(4) { margin-left: var(--space-2); }
+/* the forced focus specimen shows one box focused, as the live row does */
+.ui-otp-input[data-state="focus"] > .ui-otp-input__box:not([data-state="focus"]) { border-color: var(--color-line); box-shadow: none; }
+
+/* ===== remember-me · 로그인 유지 =====
+   Figma: Login / Remember me   Checked=False|True  State=Default|Focus|Disabled */
+.ui-remember-me { display: inline-flex; flex-direction: column; min-width: 0; }
+.ui-remember-me[data-state="focus"] { outline: 0; }
+.ui-remember-me__note { padding-left: calc(1rem + var(--space-2)); }
+
+/* ===== forgot-password-link · 비밀번호 찾기 =====
+   Figma: Login / Forgot password link   State=Default|Hover|Focus
+   A .ui-link that sits beside the password field, one step quieter than the label it faces. */
+.ui-forgot-password-link { font-size: var(--type-small); font-weight: 400; line-height: 1.3; color: var(--color-ink-2); white-space: nowrap; }
+.ui-forgot-password-link:hover, .ui-forgot-password-link[data-state="hover"] { color: var(--color-ink); }
+
+/* ===== terms-consent · 약관 동의 =====
+   Figma: Login / Terms consent   State=Empty|Required-done|All-done */
+.ui-terms-consent { display: flex; flex-direction: column; width: 100%; min-width: 0; }
+.ui-terms-consent__all { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: 0.125rem; padding-bottom: 0.125rem; border-bottom: var(--line-hair) solid var(--color-line); font-weight: 600; }
+.ui-terms-consent__row { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
+.ui-terms-consent__check { flex: 1; min-width: 0; }
+.ui-terms-consent__name { flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); white-space: nowrap; }
+.ui-terms-consent__name em { font-style: normal; font-size: var(--type-small); color: var(--color-ink-3); }
+.ui-terms-consent__name em[data-required="true"] { color: var(--color-ink-2); font-weight: 600; }
+.ui-terms-consent__view { flex: none; display: grid; place-items: center; width: var(--size-control-s); height: var(--size-control-s); margin-right: calc(-1 * var(--space-1)); border-radius: var(--radius-s); color: var(--color-ink-3); }
+.ui-terms-consent__view:hover { background: var(--color-hover); color: var(--color-ink); }
+.ui-terms-consent__view:active { background: var(--color-press); }
+
+/* ===== biometric-prompt · 생체 인증 =====
+   Figma: Login / Biometric prompt   Type=Fingerprint|Face  State=Waiting|Scanning|Success|Failed
+   A small sheet the device raises near the lower edge. Live it is a <dialog class="ui-layer">. */
+.ui-biometric-prompt { width: 16rem; padding: var(--space-5) var(--space-4) var(--space-2); text-align: center; box-shadow: var(--shadow-float); }
+dialog.ui-biometric-prompt { position: fixed; inset: auto 0 var(--space-6) 0; margin: 0 auto; }
+dialog.ui-biometric-prompt[open] { animation: ui-rise var(--motion-slow) var(--motion-ease); }
+dialog.ui-biometric-prompt.is-closing { animation: ui-sink var(--motion-fast) ease-in forwards; }
+.ui-biometric-prompt[data-static] { position: static; box-shadow: none; animation: none; }
+.ui-biometric-prompt__title { font-size: var(--type-body); font-weight: 600; }
+.ui-biometric-prompt__sensor {
+  position: relative; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; margin: var(--space-4) auto var(--space-3);
+  border: var(--line-hair) solid var(--color-ink); border-radius: var(--radius-pill); color: var(--color-ink);
+  transition: background var(--motion-fast), color var(--motion-fast);
+}
+.ui-biometric-prompt__sensor::after { content: ""; position: absolute; inset: -0.375rem; border: var(--line-strong) solid transparent; border-radius: var(--radius-pill); }
+.ui-biometric-prompt__sensor:hover { background: var(--color-hover); }
+.ui-biometric-prompt__sensor:active { background: var(--color-press); }
+.ui-biometric-prompt__sensor:focus-visible { outline-offset: 0.5rem; }
+.ui-biometric-prompt__glyph { width: 2rem; height: 2rem; stroke-width: 1; }
+.ui-biometric-prompt[data-state="waiting"]:not([data-static]) .ui-biometric-prompt__sensor::after { animation: ui-biometric-prompt-wait 1.8s ease-out infinite; }
+.ui-biometric-prompt[data-state="scanning"] .ui-biometric-prompt__sensor { cursor: progress; background: transparent; }
+.ui-biometric-prompt[data-state="scanning"] .ui-biometric-prompt__sensor::after { border-color: var(--color-line); border-top-color: var(--color-ink); animation: ui-spin 0.8s linear infinite; }
+.ui-biometric-prompt[data-state="success"] .ui-biometric-prompt__sensor { background: var(--color-ink); color: var(--color-on-cta); cursor: default; }
+.ui-biometric-prompt[data-state="failed"] .ui-biometric-prompt__sensor { border-color: var(--color-danger); color: var(--color-danger); animation: ui-biometric-prompt-shake 0.32s; }
+.ui-biometric-prompt__text { min-height: 1.45em; color: var(--color-ink-2); }
+.ui-biometric-prompt[data-state="success"] .ui-biometric-prompt__text { color: var(--color-ink); font-weight: 500; }
+.ui-biometric-prompt[data-state="failed"] .ui-biometric-prompt__text { color: var(--color-danger); }
+.ui-biometric-prompt__foot { display: flex; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-4); padding-top: var(--space-2); border-top: var(--line-hair) solid var(--color-line); }
+@keyframes ui-biometric-prompt-wait { from { border-color: var(--color-line); transform: scale(0.86); } to { border-color: transparent; transform: scale(1.12); } }
+@keyframes ui-biometric-prompt-shake { 25% { transform: translateX(-0.25rem); } 50% { transform: translateX(0.25rem); } 75% { transform: translateX(-0.125rem); } }
+
+/* frames for the samples of this topic */
+.demo-login-stack { display: flex; flex-direction: column; gap: var(--space-1); width: 100%; min-width: 0; }
+.demo-login-stack[data-fit="content"] { width: auto; }
+.demo-login-stack[data-gap="2"] { gap: var(--space-2); }
+.demo-login-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.demo-login-split { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
+.demo-login-split > .ui-button { flex: none; }
+.demo-login-row { display: flex; align-items: center; justify-content: center; gap: var(--space-3); }
+.demo-login-pair { display: flex; gap: var(--space-2); }
+.demo-login-wide { width: 100%; margin-top: var(--space-1); }
+.demo-login-pw::-ms-reveal { display: none; }
+.demo-login-sent { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--space-2); align-items: start; width: 100%; line-height: 1.4; }
+.demo-login-sent > .ui-icon { margin-top: 0.1875rem; }
+.demo-login-sent b { font-weight: 600; }
+.demo-login-sent span { grid-column: 2; color: var(--color-ink-2); }
+.demo-login-sent .ui-forgot-password-link { grid-column: 2; justify-self: start; margin-top: var(--space-2); }
+.demo-mini .demo-login-bio-panel { left: 20%; bottom: 0.4375rem; width: 60%; height: 56%; }
+.demo-mini .demo-login-bio-dot { left: 50%; bottom: 1.375rem; width: 0.875rem; height: 0.875rem; margin-left: -0.4375rem; border-radius: var(--radius-pill); }
+.demo-mini .demo-login-bio-line { left: 36%; bottom: 0.875rem; width: 28%; height: 0.125rem; background: var(--color-ink-4); }
