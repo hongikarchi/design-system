@@ -1,0 +1,179 @@
+/* Topic: CAD 표시. Lengths are draw/* roles in paper mm, used as calc(n * 1px) inside the sheet.
+   Geometry that a role sets is a CSS geometry property, so editing the role redraws the mark.
+   Pens: --_k is the sheet's pen factor (UI.draw.sheet), each pen kept between floor and cap.
+   Values the draw roles do not hold yet are --_ locals with their source; they are listed in the
+   report of issue #8 as roles to add. No halo or white ground behind any text or mark. */
+
+.draw-dimension,
+.draw-level-mark,
+.draw-grid-bubble,
+.draw-section-mark,
+.draw-callout,
+.draw-hatch {
+  /* symbols and grid pen (firm 0.13 mm at 1:1200) and the hair/secondary pen, at the sheet's scale */
+  --_pen-mark: clamp(var(--draw-weight-floor), var(--draw-weight-mark) * var(--_k, 1), var(--draw-weight-cap));
+  --_pen-hair: clamp(var(--draw-weight-floor), var(--draw-weight-hair) * var(--_k, 1), var(--draw-weight-cap));
+}
+
+/* ---------- dimension ----------
+   Firm: architectural tick 0.75 mm, 1.0 mm at 1/200 and larger; text 1.4 mm (draw/text-dim)
+   with its baseline 0.6 mm above the line. The tick is a 45 deg slash whose own length is the
+   tick size (how the size is measured is inferred). Line and extension lines in the hair pen,
+   secondary colour; the tick in the symbols pen. */
+.draw-dimension {
+  --_tick: var(--draw-size-dim-tick);
+  --_tick-large: var(--draw-size-dim-tick-large);
+  --_dim-gap: var(--draw-size-dim-gap);
+}
+.draw-dimension[data-scale="200"] { --_tick: var(--_tick-large); }
+.draw-dimension__line,
+.draw-dimension__ext {
+  fill: none;
+  stroke: var(--draw-line-secondary);
+  stroke-width: calc(var(--_pen-hair) * 1px);
+}
+.draw-dimension__tick {
+  x: calc(var(--_tick) * -0.5px);
+  y: calc(var(--_pen-mark) * -0.5px);
+  width: calc(var(--_tick) * 1px);
+  height: calc(var(--_pen-mark) * 1px);
+  fill: var(--draw-mark-ink);
+  transform: rotate(-45deg);
+}
+.draw-dimension__text {
+  font-size: calc(var(--draw-text-dim) * 1px);
+  transform: translateY(calc(var(--_dim-gap) * -1px));
+}
+
+/* ---------- level mark ----------
+   The common form (the firm block's exact shape is not in the archive): a triangle as tall as
+   the level text, tip on the level, pointing down; text draw/text-level after it, its baseline
+   --_lv-gap above the level. Section: a level line 8 mm back to the building and 12 mm out
+   (lengths inferred). FL hollow, SL filled. */
+.draw-level-mark {
+  --_lv: var(--draw-text-level);   /* triangle height = level text height (inferred) */
+  --_lv-gap: var(--draw-size-dim-gap);                  /* as the dimension text gap (inferred) */
+}
+.draw-level-mark__line {
+  x: calc(1px * -8);
+  y: calc(var(--_pen-hair) * -0.5px);
+  width: calc(1px * 20);
+  height: calc(var(--_pen-hair) * 1px);
+  fill: var(--draw-line-secondary);
+}
+.draw-level-mark__tri-g { transform: scale(var(--_lv)); }
+.draw-level-mark__tri {
+  fill: none;
+  stroke: var(--draw-mark-ink);
+  stroke-width: calc(var(--_pen-mark) / var(--_lv) * 1px);
+  stroke-linejoin: miter;
+}
+.draw-level-mark[data-type="sl"] .draw-level-mark__tri { fill: var(--draw-mark-ink); }
+.draw-level-mark__text {
+  font-size: calc(var(--draw-text-level) * 1px);
+  transform: translate(calc((var(--_lv) * 0.577 + 0.6) * 1px), calc(var(--_lv-gap) * -1px));
+}
+
+/* ---------- grid bubble ----------
+   Firm block: circle 5 mm, text 2.0 mm, in the symbols and grid pen. The bubble's edge sits on
+   the axis end: the circle is moved out by its radius on the axis's own side. */
+.draw-grid-bubble {
+  --_d: var(--draw-size-grid-bubble);
+  --_t: var(--draw-text-grid);
+}
+.draw-grid-bubble__one[data-end="top"] > .draw-grid-bubble__at { transform: translateY(calc(var(--_d) * -0.5px)); }
+.draw-grid-bubble__one[data-end="bottom"] > .draw-grid-bubble__at { transform: translateY(calc(var(--_d) * 0.5px)); }
+.draw-grid-bubble__one[data-end="left"] > .draw-grid-bubble__at { transform: translateX(calc(var(--_d) * -0.5px)); }
+.draw-grid-bubble__one[data-end="right"] > .draw-grid-bubble__at { transform: translateX(calc(var(--_d) * 0.5px)); }
+.draw-grid-bubble__ring {
+  r: calc(var(--_d) * 0.5px);
+  fill: none;
+  stroke: var(--draw-mark-ink);
+  stroke-width: calc(var(--_pen-mark) * 1px);
+}
+.draw-grid-bubble__label {
+  fill: var(--draw-mark-ink);
+  font-size: calc(var(--_t) * 1px);
+  transform: translateY(calc(var(--_t) * 0.36px));
+}
+
+/* ---------- split circle: section mark and callout ----------
+   Firm callout circle 6 mm. The section mark takes the same circle (inferred). Number or letter
+   2.0 mm in the upper half (the firm "medium" height, inferred for this block), the sheet
+   reference at the note height 1.5 mm in the lower half, a little above the half's middle so
+   it fits the chord (inferred). The shape parts drawn on a 6 mm unit scale with the circle. */
+.draw-section-mark,
+.draw-callout {
+  --_d: var(--draw-size-callout);
+  --_t: var(--draw-text-grid);
+}
+.draw-cad-circle__ring {
+  r: calc(var(--_d) * 0.5px);
+  fill: none;
+  stroke: var(--draw-mark-ink);
+  stroke-width: calc(var(--_pen-mark) * 1px);
+}
+.draw-cad-circle__split {
+  x: calc(var(--_d) * -0.5px);
+  y: calc(var(--_pen-mark) * -0.5px);
+  width: calc(var(--_d) * 1px);
+  height: calc(var(--_pen-mark) * 1px);
+  fill: var(--draw-mark-ink);
+}
+.draw-cad-circle__top {
+  fill: var(--draw-mark-ink);
+  font-size: calc(var(--_t) * 1px);
+  transform: translateY(calc(var(--_d) * -0.25px + var(--_t) * 0.36px));
+}
+.draw-cad-circle__ref {
+  fill: var(--draw-mark-ink);
+  font-size: calc(var(--draw-text-note) * 1px);
+  transform: translateY(calc(var(--_d) * 0.22px + var(--draw-text-note) * 0.36px));
+}
+.draw-cad-circle__unit { transform: scale(calc(var(--_d) / 6)); }
+.draw-section-mark__pointer { fill: var(--draw-mark-ink); stroke: none; }
+/* the cut line: a long dash and dot chain in the hair pen, secondary colour (firm CENTER-like;
+   dash lengths inferred) */
+.draw-section-mark__cut {
+  fill: none;
+  stroke: var(--draw-line-secondary);
+  stroke-width: calc(var(--_pen-mark) * 1px);
+  stroke-dasharray: calc(1px * 4) 1px 1px 1px;
+}
+.draw-callout__area {
+  fill: none;
+  stroke: var(--draw-line-secondary);
+  stroke-width: calc(var(--_pen-mark) * 1px);
+  stroke-dasharray: 1px 0.6px;
+}
+.draw-callout__leader {
+  fill: none;
+  stroke: var(--draw-line-secondary);
+  stroke-width: calc(var(--_pen-mark) * 1px);
+}
+
+/* ---------- hatch ----------
+   Firm: hatches only for cut floors and materials, in faint pens. Plan earth: line 0.05 mm,
+   outline 0.13 mm, grey #808080, fixed on paper (no pen factor; shown no thinner than the floor).
+   The grey is the middle of the secondary and faint line colours (role to add: draw/line-hatch).
+   Section earth: solid grey 20 % of the cut ink. */
+.draw-hatch {
+  --_hatch-ink: color-mix(in srgb, var(--draw-line-secondary), var(--draw-line-faint));
+  --_hatch-w: var(--draw-weight-hatch);
+  --_hatch-edge: var(--draw-weight-hatch-edge);
+}
+.draw-hatch__stroke {
+  fill: none;
+  stroke: var(--_hatch-ink);
+  stroke-width: calc(max(var(--draw-weight-floor), var(--_hatch-w)) * 1px);
+}
+.draw-hatch__dot { fill: var(--_hatch-ink); }
+.draw-hatch__outline {
+  fill: none;
+  stroke: var(--_hatch-ink);
+  stroke-width: calc(var(--_hatch-edge) * 1px);
+}
+.draw-hatch__solid {
+  /* grey 20 % (role to add: draw/fill-earth) */
+  fill: color-mix(in srgb, var(--draw-line-cut) 20%, transparent);
+}
