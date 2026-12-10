@@ -1,0 +1,15 @@
+/* picture-row: the row on the content's top line, the table on its bottom line. Lengths by eye from page 30 of [A]
+   (pictures y 311 to 583, name 615, line 652, rule 674, key-value lines 694 and 723, table head 813). */
+.template-picture-row__body { display: flex; flex-direction: column; height: 100%; }
+.template-picture-row__body > .layout-pictures { flex: 1 1 0; min-height: 0; }
+.template-picture-row__item { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.template-picture-row__item > .layout-picture { flex: 1 1 0; min-height: 0; height: auto; }
+.template-picture-row__body[data-below] > .layout-pictures { flex: none; }
+.template-picture-row__body[data-below] .template-picture-row__item > .layout-picture { flex: none; height: 272px; }
+.template-picture-row__name { display: flex; align-items: center; gap: 19px; margin-top: 18px; font-size: var(--layout-type-lead); line-height: var(--layout-leading-lead); font-weight: var(--layout-weight-strong); }
+.template-picture-row__line { margin-top: 10px; color: var(--color-ink); }
+.template-picture-row__facts { margin-top: 8px; padding-top: 6px; border-top: var(--line-hair) solid var(--color-line); }
+.template-picture-row__facts .layout-facts__row { padding: 4.5px 0; }
+.template-picture-row__below { flex: none; margin-top: auto; }
+.template-picture-row__below .layout-block-head { padding-bottom: 8px; }
+.template-picture-row__below .layout-facts__row:first-of-type { border-top: 0; }

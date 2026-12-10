@@ -1,0 +1,7 @@
+/* phases: the map box on columns 1 to 5 over all rows; the pictures on columns 6 to 9 and the stages on columns
+   10 to 12, a stage of three on two rows (page 28). */
+/* the stage marks on the map: a leader's place, the mark, the stage's name, 56 apart, the marks 440 right of the
+   box's left edge and the first 278 under its top: by eye from page 28, where each name stands at its own place */
+.template-phases__marks { position: absolute; left: 298px; top: 268px; display: flex; flex-direction: column; gap: 35.7px; }
+.template-phases__mark { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.template-phases__mark .layout-draw { position: relative; flex: none; width: 129px; height: 0; border-width: var(--line-hair) 0 0; }   /* a level leader, 80 pt long */

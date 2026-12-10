@@ -1,0 +1,5 @@
+/* time-axis: one block over all twelve columns and six rows (page 29). The line stands 461 under the content's
+   top; pictures are 188 x 346 (117 x 215 pt), the upper row from 36 under the content's top, the lower row from 36
+   under the line: these lengths are the part's own (layout-axis in parts.a3.css), by eye from page 29.
+   The page sets them here when its pictures have another shape. */
+.template-time-axis .layout-axis { --_pw: 188px; --_ph: 346px; --_y: 461px; }
