@@ -1,0 +1,57 @@
+/* Theme "document": the shared roles of the UI system pointed at the values of the office's documents.
+   Use: <html data-theme="document">. It sets roles only, as every theme does (components/ui/README.md, "Themes").
+   One thing differs from an application theme: dark is a mode of one page (data-mode="dark" on .layout-page), not of
+   the whole document, because a document mixes light pages and dark pages. The A3 documents and the 16:9 deck have
+   different darks; both are kept. */
+:root[data-theme="document"] {
+  color-scheme: light;
+  --color-ground: var(--raw-doc-paper);
+  --color-surface: var(--raw-doc-paper);
+  --color-ground-2: var(--raw-doc-soft);
+  --color-recessed: var(--raw-doc-stage);
+  --color-scrim: var(--raw-doc-veil);
+  --color-ink: var(--raw-doc-text-1);
+  --color-ink-2: var(--raw-doc-text-2);
+  --color-ink-3: var(--raw-doc-text-3);
+  --color-ink-4: var(--raw-doc-text-4);
+  --color-line: var(--raw-doc-border);
+  --color-line-2: var(--raw-doc-border-subtle);
+  --color-cta: var(--raw-doc-text-1);
+  --color-on-cta: var(--raw-doc-paper);
+  --color-accent: var(--raw-doc-accent);
+  --color-accent-muted: var(--raw-doc-accent-soft);
+  --font-sans: var(--raw-doc-font-sans);
+  --font-mono: var(--raw-doc-font-mono);
+  --radius-pill: 999px;
+  --line-hair: var(--raw-doc-rule);
+  --line-strong: var(--raw-doc-rule-strong);
+  --layout-color-bar: var(--raw-doc-bar);
+}
+:root[data-theme="document"] .layout-page[data-mode="dark"] {
+  color-scheme: dark;
+  --color-ground: var(--raw-doc-dark-paper);
+  --color-surface: transparent;
+  --color-ground-2: var(--raw-doc-dark-soft);
+  --color-ink: var(--raw-doc-dark-text-1);
+  --color-ink-2: var(--raw-doc-dark-text-2);
+  --color-ink-3: var(--raw-doc-dark-text-3);
+  --color-ink-4: var(--raw-doc-dark-text-4);
+  --color-line: var(--raw-doc-dark-border);
+  --color-line-2: var(--raw-doc-dark-border-subtle);
+  --color-cta: var(--raw-doc-dark-text-1);
+  --color-on-cta: var(--raw-doc-text-1);
+  --layout-color-bar: var(--raw-doc-dark-bar);
+}
+:root[data-theme="document"] .layout-page[data-mode="dark"][data-frame="wide"] {
+  --color-ground: var(--raw-deck-dark-paper);
+  --color-ground-2: var(--raw-deck-dark-soft);
+  --color-ink: var(--raw-deck-dark-text-1);
+  --color-ink-2: var(--raw-deck-dark-text-2);
+  --color-ink-3: var(--raw-deck-dark-text-3);
+  --color-ink-4: var(--raw-deck-dark-text-4);
+  --color-line: var(--raw-deck-dark-border);
+  --color-line-2: var(--raw-deck-dark-border-subtle);
+  --color-cta: var(--raw-deck-dark-text-1);
+  --color-on-cta: var(--raw-deck-dark-paper);
+  --layout-color-bar: var(--raw-deck-dark-bar);
+}
