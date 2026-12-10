@@ -1,16 +1,16 @@
 /* Template "map-tiles": a map on the left and, on the right, small pictures of the places marked on it.
    Only the A3 document has it (page 02; printed as page 03 of the PDF, where the marks stand in one column with
-   level leaders). The map is a drawing: this page leaves the places of its marks, leaders, legend, north arrow and
+   level leaders). The map is a drawing: this page places its marks, leaders, legend, north arrow and
    scale bar, and draws none of the map.
    Source: page 02 (no CSS of its own: the page is drawn in Figma); DESIGN.md:76-90 (marks on drawings), :111 (numbers
    that tie pictures to a map take the outlined mark), :124 (the legend inside a whole-site map, at its lower right), :44.
-   Parts: layout-drawing with draw slots, layout-mark, layout-number, layout-tiles (parts.a3.css), layout-picture. */
+   Parts: layout-drawing with the drawing system's marks (layout-draw), layout-mark, layout-number, layout-tiles (parts.a3.css), layout-picture. */
 Layout.template({
   id: "map-tiles", name: "지도와 사진", documents: "a3", frames: ["a3"],
   slots: {
     title: "the page's title",
     lead: "one line",
-    map: "the map, a drawing that fills its box; north arrow, scale bar, legend and leaders are slots of the drawing system",
+    map: "the map, a drawing that fills its box; north arrow, scale bar, legend and leaders are marks of the drawing system (layout helpers)",
     numbers: "2 to 4 of { figure, note }: what the map adds up to, at its upper left",
     marks: "{ right: [n], left: [n] }: the tiles' numbers as marks on the map's two edges, each with a leader to its place",
     tiles: "16 pictures { src } in 4 x 4, numbered from 1 in reading order"
@@ -24,7 +24,7 @@ Layout.template({
   body: function (s, frame, h) {
     function marks(side) {
       return '<div class="template-map-tiles__marks" data-side="' + side + '" data-slot="marks-' + side + '">' + ((s.marks || {})[side] || []).map(function (n) {
-        return '<span class="template-map-tiles__mark">' + h.mark(n, "sequence") + h.draw("leader") + "</span>";
+        return '<span class="template-map-tiles__mark">' + h.mark(n, "sequence") + h.draw("leader", { dot: side === "right" ? "start" : "end" }) + "</span>";
       }).join("") + "</div>";
     }
     return '<div class="layout-grid">' +

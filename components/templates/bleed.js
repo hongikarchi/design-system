@@ -2,7 +2,7 @@
    Source: [A] pages 10, 11, 15 and 27 (build.py:443-447 for the dark page and its shade; DESIGN.md:22): title and lead
    in the frame's place, a key drawing and three numbered lines in the left three columns.
    [B] #hero, #heroCap (deck.css 667): a small line, the title and one line at the lower left, on a shade.
-   Parts: layout-bleed, layout-picture, layout-drawing with draw slots, layout-mark, layout-kicker. */
+   Parts: layout-bleed, layout-picture, layout-drawing with the drawing system's marks (layout-draw), layout-mark, layout-kicker. */
 Layout.template({
   id: "bleed", name: "사진 가득", documents: "both", frames: ["a3", "wide"], mode: "dark",
   header: function (frame) { return frame !== "wide"; },
@@ -11,7 +11,7 @@ Layout.template({
     title: "the page's title",
     lead: "one line",
     kicker: "16:9: a short line over the title",
-    drawing: "A3: true leaves the place of a key drawing in white lines; its numbered marks, north arrow and scale bar are slots of the drawing system",
+    drawing: "A3: true leaves the place of a key drawing in white lines; its numbered marks, north arrow and scale bar are marks of the drawing system (layout helpers)",
     marks: "A3: up to three of { n, name, line }: the numbered places of the drawing"
   },
   sample: function (frame, h) {
@@ -26,9 +26,9 @@ Layout.template({
   },
   body: function (s, frame, h) {
     if (frame === "wide") return "";
-    return '<div class="layout-grid">' + (s.drawing ? h.slot("drawing", "1 / 4", "1 / 5", h.drawing({})) : "") +
+    return '<div class="layout-grid">' + (s.drawing ? h.slot("drawing", "1 / 4", "1 / 5", h.drawing({ theme: "deck-dark" })) : "") +
       h.slot("marks", "1 / 4", "5 / 7", '<ol class="template-bleed__marks">' + (s.marks || []).map(function (m) {
-        return "<li>" + h.mark(m.n) + '<b class="layout-strong">' + h.esc(m.name) + "</b><span>" + h.esc(m.line) + "</span></li>";
+        return "<li>" + h.mark(m.n, null, null, "deck-dark") + '<b class="layout-strong">' + h.esc(m.name) + "</b><span>" + h.esc(m.line) + "</span></li>";
       }).join("") + "</ol>") + "</div>";
   }
 });

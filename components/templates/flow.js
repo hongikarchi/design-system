@@ -44,6 +44,7 @@ Layout.template({
     var area = page.querySelector(".template-flow__area"), sheet = page.querySelector(".template-flow__sheet"), svg = sheet && sheet.querySelector("svg");
     if (!svg) return;
     function draw() {
+      if (!sheet.offsetWidth || !sheet.offsetHeight || !area.clientWidth) return;   /* not laid out (a hidden cell): nothing to measure */
       sheet.style.setProperty("--_k", Math.min(1, area.clientHeight / sheet.offsetHeight, area.clientWidth / sheet.offsetWidth));
       var S = sheet.getBoundingClientRect(), k = S.width / sheet.offsetWidth, d = "";
       function box(el) { var r = el.getBoundingClientRect(); return { l: (r.left - S.left) / k, r: (r.right - S.left) / k, y: (r.top + r.height / 2 - S.top) / k }; }

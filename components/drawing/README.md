@@ -32,6 +32,10 @@ The Figma export writes the roles as their own collection: `components/ui/figma/
 
 The grid bubble, section mark and callout follow the firm's CAD blocks (`firm: true`, badge "CAD 블록"), drawn from the archived sizes.
 
+## On pages
+
+The page templates (`components/templates/`) use these marks through the layout helpers (`components/layout/README.md`, "Marks of the drawing system"): north arrow and scale bar, place and sequence marks, leader and key, read from `UI.draw.north`, `bar`, `mark`, `leader` and `key`.
+
 ## In the catalogue
 
 - A cell fits the item's `view` whole; a mark never crosses the cell edge (checked). Long marks take two columns (`wide`).

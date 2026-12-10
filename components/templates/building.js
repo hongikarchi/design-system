@@ -1,7 +1,7 @@
 /* Template "building": one building or place on a picture that fills the page. Only the A3 document has it (pages 16-26).
    Everything stands in the left four columns, on fixed lines, so that the pages do not move when they turn.
    Source: DESIGN.md:50-62 (the frame of the building pages), :22 (full-picture pages), :57 (the summary table).
-   Parts: layout-bleed, title, lead, layout-text, layout-facts, layout-drawing with draw slots, layout-figure. */
+   Parts: layout-bleed, title, lead, layout-text, layout-facts, layout-drawing with the drawing system's marks (layout-draw), layout-figure. */
 Layout.template({
   id: "building", name: "건물 쪽", documents: "a3", frames: ["a3"], mode: "dark",
   slots: {
@@ -11,7 +11,7 @@ Layout.template({
     text: "body of three lines",
     facts: "{ head, rows: [[key, value]] }: three rows; more rows push the plan down",
     keymap: "key plan of the site, the page's building filled: a drawing, no marks",
-    plan: "{ name }: the name line '<floor> 평면 · EL <level>' and the plan box; north arrow and scale bar are slots of the drawing system",
+    plan: "{ name }: the name line '<floor> 평면 · EL <level>' and the plan box; north arrow and scale bar are marks of the drawing system (layout helpers)",
     pictures: "two small pictures { src, caption }"
   },
   sample: function (frame, h) {
@@ -26,7 +26,7 @@ Layout.template({
       '<div class="template-building__facts">' + h.facts(s.facts.rows, { head: s.facts.head, slot: "facts" }) + "</div>" +
       '<div class="template-building__keymap">' + h.drawing({ slot: "keymap", north: false, scale: false }) + "</div>" +
       '<p class="layout-label template-building__plan-name" data-slot="plan-name">' + h.esc(s.plan.name) + "</p>" +
-      '<div class="template-building__plan">' + h.drawing({ slot: "plan" }) + "</div>" +
+      '<div class="template-building__plan">' + h.drawing({ slot: "plan", theme: "deck-dark" }) + "</div>" +
       '<div class="template-building__pictures" data-slot="pictures">' + s.pictures.map(function (p) { return h.figure(p); }).join("") + "</div>") + "</div>";
   }
 });

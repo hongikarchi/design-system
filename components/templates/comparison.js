@@ -6,7 +6,7 @@
    Source: pages 08 and 12 (no CSS of their own: the pages are drawn in Figma); DESIGN.md:18-19 (a page takes the
    column count its content divides into), :44 (a figure takes the head step beside its caption), :91 (a page that
    compares at one scale carries the scale bar alone), :124 (keys).
-   Parts: layout-heading, layout-label, layout-drawing with draw slots, layout-keys (parts.a3.css), layout-mark,
+   Parts: layout-heading, layout-label, layout-drawing with the drawing system's marks (layout-draw), layout-keys (parts.a3.css), layout-mark,
    layout-facts, layout-picture, layout-legend. */
 Layout.template({
   id: "comparison", name: "나란히 비교", documents: "a3", frames: ["a3"],

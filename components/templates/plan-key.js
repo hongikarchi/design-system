@@ -2,8 +2,8 @@
    Both documents have it.
    Source: [A] pages 3, 13 and 14 (drawing in columns 1-8, key in 9-12; legend rows and numbered marks DESIGN.md:111, 124);
    [B] the deck's plan screens (#rtPlan and the zone list: a filled mark, a name with a note, a line of figures).
-   The drawing and its marks belong to the drawing system (draw-): this page leaves their slots.
-   Parts: layout-drawing with draw slots, layout-legend, layout-mark, layout-facts. */
+   The drawing and its marks belong to the drawing system (draw-): this page places them through the layout helpers.
+   Parts: layout-drawing with the drawing system's marks (layout-draw), layout-legend, layout-mark, layout-facts. */
 Layout.template({
   id: "plan-key", name: "도면과 열쇠 단", documents: "both", frames: ["a3", "wide"],
   slots: {

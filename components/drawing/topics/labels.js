@@ -78,14 +78,14 @@
   };
   const KEY_SETS = { 5: ['site', 'edge', 'building', 'planting', 'water'], 3: ['edge', 'building', 'planting'], 6: ['site', 'edge', 'building', 'platform', 'planting', 'water'] };
   const swatch = r => {
-    if (r.kind === 'fill') return `<rect class="draw-key__swatch draw-key__fill" style="--_f:var(--draw-${r.role})"/>`;
-    if (r.kind === 'mark') return `<circle class="draw-key__mark" style="--_f:var(--draw-${r.role})"/>`;
+    if (r.kind === 'fill') return `<rect class="draw-key__swatch draw-key__fill" style="--_f:${r.color || `var(--draw-${r.role})`}"/>`;
+    if (r.kind === 'mark') return `<circle class="draw-key__mark" style="--_f:${r.color || `var(--draw-${r.role})`}"/>`;
     /* line and dash: a unit line stretched to the swatch width (labels.css) */
     return `<g class="draw-key__run"><path class="draw-key__${r.kind}" d="M0 0H1"/></g>`;
   };
-  const key = (p, x, y) => {
-    const rows = (KEY_SETS[p.rows] || KEY_SETS[5]).map((k, i) => {
-      const r = KEY_ROWS[k];
+  /* list: optional rows { kind, role | color, name } of a page's own key; without it the sample set p.rows */
+  const key = (p, x, y, list) => {
+    const rows = (list || (KEY_SETS[p.rows] || KEY_SETS[5]).map(k => KEY_ROWS[k])).map((r, i) => {
       return `<g class="draw-key__row" data-kind="${r.kind}" style="--_i:${(i % 3) + 1};--_c:${Math.floor(i / 3)}">${swatch(r)}<text class="draw-tx draw-key__text">${r.name}</text></g>`;
     }).join('');
     return `<g ${attrs('key', p)} data-mark transform="translate(${x} ${y})"><text class="draw-tx draw-key__head" data-w="bold">범례</text>${rows}</g>`;
@@ -195,4 +195,10 @@
       }
     ]
   });
+
+  /* for pages outside the catalogue (the layout helpers): the key, and one leader (the line d, a dot at [x, y]
+     or none) drawn with the leader label's own classes; p.medium firm or deck as in the item */
+  UI.draw.key = key;
+  UI.draw.leader = (p, d, dot) => `<g ${attrs('leader-label', p)} data-mark><path class="draw-leader-label__line" d="${d}"/>` +
+    (dot ? `<circle class="draw-leader-label__dot" cx="${D.f(dot[0])}" cy="${D.f(dot[1])}"/>` : '') + '</g>';
 })();

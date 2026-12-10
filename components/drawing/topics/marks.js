@@ -102,4 +102,8 @@
       }
     ]
   });
+
+  /* for pages outside the catalogue (the layout helpers): a place mark (filled) or a sequence mark (outlined),
+     centred on (x, y), drawn exactly as the items above */
+  UI.draw.mark = (kind, n, x = 0, y = 0, p = {}) => numbered(kind === 'sequence' ? 'sequence-mark' : 'place-mark', p, x, y, n);
 })();

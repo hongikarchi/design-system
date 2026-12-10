@@ -14,7 +14,7 @@ Layout.template({
     pictures: "1 to 3 of { src }: the first large, two small under it",
     facts: "[[key, value]]: laid in two columns; a row of { wide: true, 0: key, 1: value } takes the whole width",
     text: "paragraphs",
-    drawing: "A3: true leaves the place of a drawing under the text (north arrow and scale bar are slots of the drawing system)",
+    drawing: "A3: true leaves the place of a drawing under the text (north arrow and scale bar are marks of the drawing system (layout helpers))",
     foot: "16:9: { no, name }: where this page stands in a run of works"
   },
   sample: function (frame, h) {

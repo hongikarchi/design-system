@@ -32,6 +32,18 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function attrs(o) { var s = ""; for (var k in o) if (o[k] != null && o[k] !== false) s += " " + k + '="' + esc(o[k]) + '"'; return s; }
 
+  /* ---------- marks of the drawing system (components/drawing/: draw.js and the topics orient, marks, labels with their
+     CSS, loaded after ../ui/ui.js). A mark is an inline svg whose user unit is one paper mm, as on a drawing sheet,
+     without the sheet's paper or sample ground. Its box in mm goes to --_vw and --_vh; parts.css turns mm into px. */
+  function drawn() { var ok = root.UI && root.UI.draw && root.UI.draw.mark && root.UI.draw.key; if (!ok) console.error("Layout: the drawing system is not loaded (ui.js, drawing/draw.js, drawing/topics/orient.js, marks.js, labels.js)"); return ok; }
+  /* a draw/* role in mm as the page has it, else its default */
+  function role(n, d) { try { var v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--draw-" + n)); return isNaN(v) ? d : v; } catch (e) { return d; } }
+  function drawSvg(cls, kind, box, inner, o) {
+    var b = box.map(function (v) { return Math.round(v * 1000) / 1000; });
+    return '<svg class="' + cls + '"' + attrs({ "data-draw": kind, "data-draw-theme": o.theme, viewBox: b.join(" "), overflow: "visible",
+      role: o.label != null ? "img" : null, "aria-label": o.label, "aria-hidden": o.label != null ? null : "true", style: "--_vw:" + b[2] + ";--_vh:" + b[3] + (o.style ? ";" + o.style : "") }) + ">" + inner + "</svg>";
+  }
+
   /* ---------- helpers for templates ---------- */
   var h = L.h = {
     esc: esc,
@@ -58,13 +70,51 @@
         (o.head ? '<div class="layout-facts__head">' + esc(o.head) + "</div>" : "") +
         rows.map(function (r) { return '<div class="layout-facts__row"><dt class="layout-facts__key">' + esc(r[0]) + '</dt><dd class="layout-facts__value">' + esc(r[1]) + "</dd></div>"; }).join("") + "</dl>";
     },
-    mark: function (n, kind, color) { return '<i class="layout-mark"' + attrs({ "data-kind": kind, "data-draw": "numbered-mark", style: color ? "--_c:" + color : null }) + ">" + esc(n) + "</i>"; },
-    /* a slot for a mark of the drawing system */
-    draw: function (kind, style) { return '<span class="layout-draw" data-draw="' + kind + '"' + attrs({ style: style }) + "></span>"; },
-    /* the place of a drawing, with the north arrow and the scale bar at its lower left */
+    /* a numbered mark of the drawing system: kind "sequence" is the outlined sequence mark, any other the filled place
+       mark; color re-points its ink; theme "deck-dark" on a dark page (a helper cannot see the page's mode) */
+    mark: function (n, kind, color, theme) {
+      if (!drawn()) return esc(n);
+      var d = role("size-mark", 3.53), r = -d / 2;
+      return drawSvg("layout-mark", kind === "sequence" ? "sequence-mark" : "place-mark", [r, r, d, d], UI.draw.mark(kind, esc(n)),
+        { theme: theme, label: String(n), style: color ? "--draw-mark-ink:" + color : null });
+    },
+    /* one mark of the drawing system by name, o: { theme, style }
+         "leader"  a level leader o.length mm long (80 pt), its dot at o.dot "start" | "end" (the end on the thing)
+         "legend"  the drawing's key: o.rows [{ kind: fill | line | dash | mark, role | color, name }], or the sample's six
+         "north-scale-pair"  north arrow and scale bar, o.scale (1200), o.north false for the bar alone */
+    draw: function (kind, o) {
+      o = o || {};
+      if (!drawn()) return "";
+      var D = UI.draw;
+      if (kind === "north-arrow") {
+        var c = role("size-north-deck", 6);
+        return drawSvg("layout-draw", kind, [-c / 2, -c / 2, c, c], D.north({ form: "deck", letter: "false", rotation: "0" }, 0, 0), o);
+      }
+      if (kind === "leader") {
+        var L = o.length || 28.22;
+        return drawSvg("layout-draw", kind, [0, -1, L, 2], D.leader({ medium: "deck" }, "M0 0H" + L, o.dot ? [o.dot === "end" ? L : 0, 0] : null), o);
+      }
+      if (kind === "legend") {
+        var rows = o.rows || null, n = rows ? rows.length : 6, w = Math.ceil(n / 3) * 30 - 30 + 20, hgt = role("size-key-pitch", 5.64) * Math.min(3, n) + role("size-swatch-h", 3.53);
+        return drawSvg("layout-draw", kind, [0, 0, w, hgt], D.key({ rows: "6" }, 0, 0, rows), o);
+      }
+      if (kind === "north-scale-pair") {
+        var a = role("size-north-deck", 6), gap = role("size-pair-gap", 2.82), s = String(o.scale || 1200), bar = D.barLength(+s).mm, only = o.north === false;
+        return drawSvg("layout-draw", kind, [0, -a, (only ? 0 : a + gap) + bar, a],
+          '<g ' + UI.attrs("north-scale-pair", { corner: "bl", "bar-only": String(only), scale: s }) + " data-mark>" +
+          (only ? "" : '<g class="draw-north-scale-pair__arrow">' + D.north({ form: "deck", letter: "false", rotation: "0" }, 0, 0) + "</g>") +
+          '<g class="draw-north-scale-pair__bar">' + D.bar({ scale: s, medium: "deck" }, 0, 0) + "</g></g>", o);
+      }
+      console.error("Layout.h.draw: no mark named " + kind);
+      return "";
+    },
+    /* the place of a drawing, with the north arrow and the scale bar as one pair at its lower left; o.north false,
+       o.scale false (or a scale, 1200 by default), o.theme "deck-dark" on a dark page */
     drawing: function (o) {
       o = o || {};
-      return '<div class="layout-drawing"' + attrs({ "data-slot": o.slot, style: o.style }) + ">" + (o.north === false ? "" : h.draw("north-arrow")) + (o.scale === false ? "" : h.draw("scale-bar", o.north === false ? "left:16px" : null)) + (o.inner || "") + "</div>";
+      return '<div class="layout-drawing"' + attrs({ "data-slot": o.slot, style: o.style }) + ">" +
+        (o.scale === false ? (o.north === false ? "" : h.draw("north-arrow", { theme: o.theme })) : h.draw("north-scale-pair", { scale: o.scale === true ? null : o.scale, north: o.north, theme: o.theme })) +
+        (o.inner || "") + "</div>";
     },
     /* items of [name, { kind: "line" | "dot", color, width, style }] */
     legend: function (items, dir) {
