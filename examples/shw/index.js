@@ -11,7 +11,7 @@
     handover: "넘겨줌", forked: "접은 갈래", helped: "도움", key: "큰 날",
     result: "결과", made: "AI가 만든 것", problem: "문제", dropped: "접음", others: "그 밖의 일",
     routes: "자리", routesTitle: "AI와 코드가 끝까지 쓰인 자리", droppedTitle: "접음", figures: "숫자", next: "다음", nextTitle: "다음 작업",
-    wall: "사진", wallTitle: "사진 모음", wallLead: "내용 파일의 순서대로 모든 사진. 누르면 크게, 화살표로 넘겨 봅니다.", count: "장"
+    wall: "사진", wallTitle: "사진 모음", count: "장"
   };
   /* pictures that must keep their edges: drawings and sheets */
   var FIT = { ai_design_1125_1: 1, ai_design_1125_2: 1, ai_design_1127_3: 1, site_data_1: 1, site_data_2: 1, site_data_3: 1, site_model_1: 1, research_1: 1, research_3: 1, drawing_1: 1, proposal_1: 1, proposal_3: 1, panel_1: 1 };
@@ -97,7 +97,7 @@
       figures: D.figures.map(function (f) { return { value: f.value, name: f.what, note: f.note }; }) } },
     { id: "nx", name: WORDS.next, group: WORDS.groups[2], template: "roles", slots: { title: WORDS.nextTitle,
       groups: D.next_time.map(function (g) { return [{ name: g.title, note: g.sub, lines: g.items.map(function (it) { return { name: it.line, text: it.note }; }) }]; }) } },
-    { id: "ph", name: WORDS.wall, group: WORDS.groups[2], template: "picture-wall", slots: { title: WORDS.wallTitle, lead: keys.length + WORDS.count + ". " + WORDS.wallLead,
+    { id: "ph", name: WORDS.wall, group: WORDS.groups[2], template: "picture-wall", slots: { title: WORDS.wallTitle, lead: keys.length + WORDS.count,
       pictures: keys.map(function (k) { var p = picture(k); p.set = "all"; return p; }) } }
   );
 

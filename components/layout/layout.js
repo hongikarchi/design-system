@@ -5,7 +5,7 @@
      Layout.template({
        id        "building"                      file name; the page gets class template-<id>
        name      "건물 쪽"                         shown to people, short
-       documents "both" | "a3" | "wide"          which of the two source documents have this page type
+       documents "both" | "a3" | "wide" | "none" which of the two source documents have this page type; none: a new page type
        frames    ["a3", "wide"]                  the frames it is built for; the first is the default
        mode      "light" | "dark" | f(frame)     the page's ground
        inset     "document"                      16:9 only: the deeper side margin of the deck's document section (schedule, tables)

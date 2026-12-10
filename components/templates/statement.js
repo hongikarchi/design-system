@@ -7,7 +7,7 @@
    default; a page with a picture may be asked for with mode "dark" (Layout.page(id, { mode })).
    Parts: layout-bleed, layout-picture, layout-grid and its slot, type roles title, lead, label. */
 Layout.template({
-  id: "statement", name: "한 문장", documents: "both", frames: ["a3", "wide"], header: false,
+  id: "statement", name: "한 문장", documents: "none", frames: ["a3", "wide"], header: false,
   slots: {
     sentence: "the one sentence the page stands on",
     quote: "optional: a second line under it, what was said at the moment",

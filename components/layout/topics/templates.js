@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const L = Layout, { stage, labels } = UI.lay;
-  const DOC = { both: '두 문서 모두', a3: 'A3 문서', wide: '16:9 발표' };
+  const DOC = { both: '두 문서 모두', a3: 'A3 문서', wide: '16:9 발표', none: '원본 없음 (새 쪽)' };
   const MODE = { light: '밝은 쪽', dark: '어두운 쪽' };
   /* id: [English name, use, search words] */
   const ABOUT = {
