@@ -6,7 +6,7 @@
      [G] their Gantt page (GANTT_CSS)                               [T] their type scale (tokens.yaml)
      [D] their design rules (DESIGN.md: marks, leaders, captions)   [K] the 16:9 web deck (#tabs, .paper, .pnext)
    Sizes are px on a 1920 x 1080 stage that is scaled to the window, as [P] scales its 1920 x 1358 page.
-   Needs layout/fonts.css (the three families). Everything is scoped under .deck. */
+   Needs fonts/fonts.css (the three families). Everything is scoped under .deck. */
 
 .deck {
   /* [P] :root greys; [K] the same ink and accent */

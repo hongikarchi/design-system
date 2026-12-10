@@ -85,9 +85,9 @@
   --motion-slow: 240ms;
   --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
-  /* layout: the frame of a work screen */
-  --layout-rail: 48px;
-  --layout-side: 266px;
-  --layout-aside: 370px;
-  --layout-status: 28px;
+  /* screen: the frame of a work screen (the layout system of pages is --layout-*, components/layout/) */
+  --screen-rail: 48px;
+  --screen-side: 266px;
+  --screen-aside: 370px;
+  --screen-status: 28px;
 }

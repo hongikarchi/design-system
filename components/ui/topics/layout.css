@@ -114,10 +114,10 @@
    folds the side panel; the status bar carries the measures under the columns they measure. */
 .ui-sidebar-layout.demo-screen {
   --_k: 0.4;
-  display: grid; grid-template-columns: calc(var(--layout-rail) * var(--_k)) calc(var(--layout-side) * var(--_k)) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) calc(var(--layout-status) * var(--_k)); transition: grid-template-columns var(--motion-slow) var(--motion-ease);
+  display: grid; grid-template-columns: calc(var(--screen-rail) * var(--_k)) calc(var(--screen-side) * var(--_k)) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) calc(var(--screen-status) * var(--_k)); transition: grid-template-columns var(--motion-slow) var(--motion-ease);
 }
-.ui-sidebar-layout[data-side="closed"] { grid-template-columns: calc(var(--layout-rail) * var(--_k)) 0 minmax(0, 1fr); }
+.ui-sidebar-layout[data-side="closed"] { grid-template-columns: calc(var(--screen-rail) * var(--_k)) 0 minmax(0, 1fr); }
 .ui-sidebar-layout__rail {
   display: flex; flex-direction: column; align-items: center; gap: 0.125rem; padding-top: 0.125rem;
   background: var(--color-ground-2); border-right: var(--line-hair) solid var(--color-line-2); color: var(--color-ink-3);
@@ -248,7 +248,7 @@
   .ui-breakpoints__in > .demo-layout-work__aside { display: flex; }
 }
 @container (min-width: 12rem) {
-  .ui-breakpoints__in { grid-template-columns: calc(var(--layout-rail) * var(--_k)) calc(var(--layout-side) * var(--_k)) minmax(0, 1fr) calc(var(--layout-aside) * var(--_k)); }
+  .ui-breakpoints__in { grid-template-columns: calc(var(--screen-rail) * var(--_k)) calc(var(--screen-side) * var(--_k)) minmax(0, 1fr) calc(var(--screen-aside) * var(--_k)); }
   .ui-breakpoints__in > .demo-layout-work__rail, .ui-breakpoints__in > .demo-layout-work__side { display: flex; }
 }
 

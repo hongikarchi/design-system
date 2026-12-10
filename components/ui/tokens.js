@@ -77,10 +77,10 @@ UI.tokens([
     { path: "motion/slow", type: "time", ko: "열림, 닫힘" },
     { path: "motion/ease", type: "text", ko: "가속 곡선" }
   ] },
-  { group: "화면 틀", en: "layout", items: [
-    { path: "layout/rail", type: "size", ko: "아이콘 줄 폭" },
-    { path: "layout/side", type: "size", ko: "왼쪽 판 폭" },
-    { path: "layout/aside", type: "size", ko: "오른쪽 판 폭" },
-    { path: "layout/status", type: "size", ko: "상태 줄 높이" }
+  { group: "화면 틀", en: "screen", items: [
+    { path: "screen/rail", type: "size", ko: "아이콘 줄 폭" },
+    { path: "screen/side", type: "size", ko: "왼쪽 판 폭" },
+    { path: "screen/aside", type: "size", ko: "오른쪽 판 폭" },
+    { path: "screen/status", type: "size", ko: "상태 줄 높이" }
   ] }
 ]);

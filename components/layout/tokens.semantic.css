@@ -59,12 +59,17 @@
   --layout-facts-row: var(--raw-doc-facts-row);
   --layout-mark: var(--raw-doc-mark);
   --layout-radius-picture: var(--raw-doc-radius-picture);
-  --layout-radius-card: var(--raw-doc-radius-card);
-  --layout-color-bar: var(--color-ink-4);                /* names in the step bar; a theme may give it its own grey */
-  --layout-color-placeholder: var(--color-line-2);       /* a picture not given */
+  --layout-radius-card: var(--raw-radius-lg);
   /* layout/motion */
   --layout-motion-turn: var(--raw-doc-turn);
   --layout-motion-ease: var(--raw-doc-ease);
+}
+
+/* roles made of the shared colour roles. A var() resolves where it is declared, so these are declared on the page,
+   where the page's own colours are set (themes/document.css, a theme's page block) */
+:root, .layout-page {
+  --layout-color-bar: var(--color-ink-4);                /* names in the step bar; a theme may give it its own grey */
+  --layout-color-placeholder: var(--color-line-2);       /* a picture not given */
 }
 
 /* the 16:9 deck: what differs there */
@@ -81,7 +86,7 @@
   --layout-steps-top: var(--raw-deck-steps-top);
   --layout-steps-right: var(--raw-deck-steps-right);
   --layout-nav-x: var(--raw-deck-nav-x);
-  --layout-radius-picture: var(--raw-deck-radius-picture);
+  --layout-radius-picture: var(--raw-radius-md);
   --layout-radius-card: var(--raw-deck-radius-card);
   --layout-type-lead: var(--raw-deck-fs-lead);
   --layout-type-note: var(--raw-deck-fs-stepbar);

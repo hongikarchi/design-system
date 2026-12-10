@@ -4,7 +4,7 @@
    component hard-codes a value (README, "Three levels of value").
    A project theme is a file like this one: :root[data-theme="<project>"], :root[data-mode="<project>"] { roles }
    (data-mode is the attribute the office's figma-to-html tokens file uses for a variable mode).
-   In Figma this is the variable mode "sample". */
+   In Figma this is the variable mode "sample". Its last block re-skins the pages of the layout system. */
 :root[data-theme="sample"], :root[data-mode="sample"] {
   --color-ground: #f4f6f8;
   --color-surface: #ffffff;
@@ -37,4 +37,39 @@
   --radius-l: 8px;
 
   --shadow-float: 0 2px 10px #0f1b2b1f;
+}
+
+/* Pages of the layout system under this theme. A page is a document medium (components/layout/themes/document.css);
+   this block gives it the theme's own look: paper stays white, every other role is taken from the theme above
+   ("inherit" reads the value the theme set on the root). A dark page gets the theme's dark. */
+:root[data-theme="sample"] .layout-page, :root[data-mode="sample"] .layout-page {
+  --color-ground: #ffffff;
+  --color-surface: #ffffff;
+  --color-ground-2: inherit;
+  --color-recessed: inherit;
+  --color-ink: inherit;
+  --color-ink-2: inherit;
+  --color-ink-3: inherit;
+  --color-ink-4: inherit;
+  --color-line: inherit;
+  --color-line-2: inherit;
+  --color-cta: inherit;
+  --color-on-cta: inherit;
+  --color-accent: inherit;
+  --color-accent-muted: color-mix(in srgb, #2f6fdb 22%, transparent);
+  --layout-color-bar: var(--color-ink-4);
+  --font-sans: inherit;
+}
+:root[data-theme="sample"] .layout-page[data-mode="dark"], :root[data-mode="sample"] .layout-page[data-mode="dark"] {
+  --color-ground: #0f1b2b;
+  --color-surface: transparent;
+  --color-ground-2: #1a2a3f;
+  --color-ink: #eef2f7;
+  --color-ink-2: #c6cfda;
+  --color-ink-3: #8c99a8;
+  --color-ink-4: #6a7684;
+  --color-line: #ffffff33;
+  --color-line-2: #ffffff1f;
+  --color-cta: #eef2f7;
+  --color-on-cta: #0f1b2b;
 }
