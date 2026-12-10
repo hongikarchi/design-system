@@ -1,0 +1,22 @@
+# local settings and secrets
+.env*
+.claude/settings.local.json
+CLAUDE.local.md
+
+# installs and builds
+node_modules/
+dist/
+.venv/
+__pycache__/
+
+# pictures and other heavy files of an example stay on each PC
+examples/*/assets/
+*.psd
+*.3dm
+*.dwg
+*.mp4
+*.mov
+
+# checks and scratch
+_check*/
+_tools*/
