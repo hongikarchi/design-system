@@ -39,6 +39,20 @@ UI.tokens([
     { path: "color/danger-subtle", type: "color", ko: "오류 바탕", edit: false },
     { path: "color/info-subtle", type: "color", ko: "정보 바탕", edit: false }
   ] },
+  { group: "색: 범주", en: "color", items: [
+    { path: "color/category-1", type: "color", ko: "범주 1" },
+    { path: "color/category-2", type: "color", ko: "범주 2" },
+    { path: "color/category-3", type: "color", ko: "범주 3" },
+    { path: "color/category-4", type: "color", ko: "범주 4" },
+    { path: "color/category-5", type: "color", ko: "범주 5" },
+    { path: "color/category-6", type: "color", ko: "범주 6" },
+    { path: "color/category-7", type: "color", ko: "범주 7" },
+    { path: "color/category-8", type: "color", ko: "범주 8" },
+    { path: "color/category-9", type: "color", ko: "범주 9" },
+    { path: "color/category-10", type: "color", ko: "범주 10" },
+    { path: "color/category-11", type: "color", ko: "범주 11" },
+    { path: "color/category-12", type: "color", ko: "범주 12" }
+  ] },
   { group: "글자", en: "type", items: [
     { path: "type/display", type: "size", ko: "큰 제목" },
     { path: "type/title", type: "size", ko: "제목" },

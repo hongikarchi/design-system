@@ -6,17 +6,18 @@
 (function () {
   'use strict';
   const L = Layout, { stage, labels } = UI.lay;
-  const DOC = { both: '두 문서 모두', a3: 'A3 문서', wide: '16:9 발표' };
+  const DOC = { both: '두 문서 모두', a3: 'A3 문서', wide: '16:9 발표', none: '원본 없음 (새 쪽)' };
   const MODE = { light: '밝은 쪽', dark: '어두운 쪽' };
   /* id: [English name, use, search words] */
   const ABOUT = {
     cover: ['Cover', '문서의 첫 쪽. 이름, 문서 종류, 곳과 날짜, 사무소 마크를 가운데 한 덩어리로.', ['표지', '첫 쪽', '제목 쪽']],
     bleed: ['Full-bleed picture', '사진 한 장이 쪽 전체를 채우고 그 위에 짧은 글을 얹을 때.', ['전면 사진', '배경 사진', '풀 블리드']],
+    statement: ['Statement', '한 문장으로 서는 쪽. 문장, 그때 나온 말, 날짜와 사람, 흐리게 깐 바탕 사진.', ['한 문장', '결정', '인용', '선언']],
     'picture-text': ['Pictures and text', '왼쪽에 사진, 오른쪽에 요약 표와 본문을 둘 때.', ['사진 왼쪽 글 오른쪽', '개요와 본문', '두 단']],
     'plan-key': ['Plan and key', '왼쪽에 도면, 오른쪽에 범례와 번호 붙은 곳들을 풀어 적을 때.', ['도면 설명', '범례', '번호 풀이']],
     'picture-row': ['Row of pictures', '사진 여럿을 한 줄로 두고 사진마다 이름과 한 줄, 아래에 표를 둘 때.', ['사진 나열', '사례', '비교 사진']],
     terms: ['Terms', '몇 개의 낱말을 가로로 읽히게 펼쳐 둘 때.', ['키워드', '개념', '낱말']],
-    schedule: ['Schedule', '일정표 하나로 한 쪽을 채울 때.', ['일정', '공정', '간트']],
+    schedule: ['Schedule', '일정표 하나, 또는 갈래 그래프 하나로 한 쪽을 채울 때.', ['일정', '공정', '간트', '갈래 그래프']],
     'work-table': ['Work table', '단계, 할 일, 낼 것, 기간을 표로 적을 때.', ['업무 범위', '단계별 일', '산출물']],
     roles: ['Roles', '누가 무엇을 맡는지 단으로 나눠 적을 때.', ['조직', '역할 분담', '참여 회사']],
     profile: ['Office profile', '사무소의 마크, 말, 사실, 해마다 한 일을 한 쪽에 둘 때.', ['회사 소개', '실적', '사무소']],

@@ -30,7 +30,7 @@ const topics = process.argv.slice(2).length ? process.argv.slice(2)
    not for the page. A class draw-* is looked up in the drawing system's stylesheets (a mark the page borrows). */
 const rulesOf = file => [...fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
   .map(m => ({ subjects: m[1].split(',').map(x => x.trim().split(/\s+|>|~|\+/).filter(Boolean).reverse().find(c => /\.(layout|draw)-/.test(c)) || ''), body: m[2] }));
-const layoutRules = ['layout.css', 'parts.css', 'parts.a3.css', 'parts.deck.css', 'schedule.css'].flatMap(n => rulesOf(path.join(layoutRoot, n)))
+const layoutRules = ['layout.css', 'parts.css', 'parts.a3.css', 'parts.deck.css', 'schedule.css', 'lane-graph.css'].flatMap(n => rulesOf(path.join(layoutRoot, n)))
   .concat(['draw.css', ...fs.readdirSync(path.join(drawRoot, 'topics')).filter(n => n.endsWith('.css')).map(n => 'topics/' + n)].flatMap(n => rulesOf(path.join(drawRoot, n))));
 function syncLayout(t) {
   const jsFile = path.join(layoutRoot, 'topics', t + '.js');

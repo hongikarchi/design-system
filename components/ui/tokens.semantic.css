@@ -41,6 +41,21 @@
   --color-danger-subtle: color-mix(in srgb, var(--color-danger) 9%, transparent);
   --color-info-subtle: color-mix(in srgb, var(--color-info) 9%, transparent);
 
+  /* color: categories. Tell categories apart (a lane, a party, a kind); not a point colour, so the one-accent rule
+     does not cover them. The same in both themes; a project theme may re-point them. Always paired with a name. */
+  --color-category-1: var(--raw-cat-1);
+  --color-category-2: var(--raw-cat-2);
+  --color-category-3: var(--raw-cat-3);
+  --color-category-4: var(--raw-cat-4);
+  --color-category-5: var(--raw-cat-5);
+  --color-category-6: var(--raw-cat-6);
+  --color-category-7: var(--raw-cat-7);
+  --color-category-8: var(--raw-cat-8);
+  --color-category-9: var(--raw-cat-9);
+  --color-category-10: var(--raw-cat-10);
+  --color-category-11: var(--raw-cat-11);
+  --color-category-12: var(--raw-cat-12);
+
   /* font and type */
   --font-sans: var(--raw-font-sans);
   --font-mono: var(--raw-font-mono);                   /* numbers, codes, terms */

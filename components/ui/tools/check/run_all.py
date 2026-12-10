@@ -17,9 +17,9 @@ CHECK = "components/ui/tools/check"
 TPL = CHECK
 LOGS = ROOT / "_check_shots" / "logs"
 PY = ["uv", "run", "--no-project", "--with", "playwright", "python", "-X", "utf8"]
-TEMPLATES = ("cover cover/wide bleed bleed/wide picture-text picture-text/wide plan-key plan-key/wide picture-row picture-row/wide "
+TEMPLATES = ("cover cover/wide bleed bleed/wide statement statement/wide picture-text picture-text/wide plan-key plan-key/wide picture-row picture-row/wide "
              "terms terms/wide schedule schedule/wide work-table work-table/wide roles roles/wide profile profile/wide closing closing/wide "
-             "opener building map-tiles comparison phases time-axis contents big-number card-grid stage-card flow picture-wall").split()
+             "opener building map-tiles comparison comparison/wide phases phases/wide time-axis time-axis/wide contents big-number card-grid stage-card flow picture-wall").split()
 
 
 def last_ok(out):

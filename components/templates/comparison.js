@@ -1,6 +1,9 @@
 /* Template "comparison": three or four things side by side, each a column built the same way, drawn to one scale.
    Only the A3 document has it (page 08 with three columns and a picture each, page 12 with four; page 01's lower row
-   has the same heads; printed as page 09 of the PDF).
+   has the same heads; printed as page 09 of the PDF). The 16:9 variant is derived from the A3 page, not from a
+   source page of the deck: the same columns in the same order down a column on the deck's shorter content area
+   (744.5 high in place of 949.5), where the drawing and the picture share what the heads and rows leave, half
+   each, in place of A3's fixed picture height.
    A column, top down: name, sub-line, one line, the drawing with the names of its marks, key-value rows under a
    rule, a picture. The scale bar stands once, in the first drawing; the legend stands once, at the lead's right.
    Source: pages 08 and 12 (no CSS of their own: the pages are drawn in Figma); DESIGN.md:18-19 (a page takes the
@@ -9,7 +12,7 @@
    Parts: layout-heading, layout-label, layout-drawing with the drawing system's marks (layout-draw), layout-keys (parts.a3.css), layout-mark,
    layout-facts, layout-picture, layout-legend. */
 Layout.template({
-  id: "comparison", name: "나란히 비교", documents: "a3", frames: ["a3"],
+  id: "comparison", name: "나란히 비교", documents: "a3", frames: ["a3", "wide"],
   slots: {
     title: "the page's title",
     lead: "one line",

@@ -14,7 +14,9 @@
    PageUp and PageDown, Home and End, the wheel (one page a gesture), and the address (#id).
    Any element with data-go="<id>" inside a page leads to that page.
    A pressed picture opens whole with its alt text as caption (its larger file, if the picture has one: full);
-   Escape or a press closes it (o.viewer false: off). */
+   o.viewer false: off. When the picture has others (Layout.h.picture: more, or pictures of the page sharing its set),
+   they page by the arrow keys and by a press on the picture or on the arrows at its sides, with a count (2 / 3).
+   Escape, or a press beside the picture, closes it and returns to the page. */
 (function (root) {
   "use strict";
   var L = root.Layout;
@@ -41,7 +43,7 @@
           back: prev ? "← " + (o.back || "이전") : null, backId: prev && prev.id, next: next ? next.name + " →" : null, nextId: next && next.id
         }
       }) + "</div></div>";
-    }).join("") + (o.viewer === false ? "" : '<div class="layout-viewer" hidden><figure class="layout-viewer__figure"><img class="layout-viewer__picture" alt=""><figcaption class="layout-viewer__caption"></figcaption></figure></div>');
+    }).join("") + (o.viewer === false ? "" : '<div class="layout-viewer" hidden><button type="button" class="layout-viewer__turn" data-dir="back" aria-label="' + L.h.esc(o.back || "이전") + '">‹</button><figure class="layout-viewer__figure"><img class="layout-viewer__picture" alt=""><figcaption class="layout-viewer__caption"><span class="layout-viewer__count"></span><span class="layout-viewer__text"></span></figcaption></figure><button type="button" class="layout-viewer__turn" data-dir="next" aria-label="' + L.h.esc(o.forward || "다음") + '">›</button></div>');
 
     var cells = Array.prototype.slice.call(host.querySelectorAll(".layout-deck__cell")), viewer = host.querySelector(".layout-viewer");
     function indexOf(id) { return cells.map(function (c) { return c.id; }).indexOf(id); }
@@ -59,16 +61,38 @@
       var box = img.parentNode;
       box.setAttribute("role", "button"); box.tabIndex = 0;
     });
+    /* the pictures an opened picture pages through: its set on the page, or itself and its more */
+    var list = [], pos = 0;
+    function one(box) { var img = box.querySelector("img"); return { src: img.getAttribute("src"), alt: img.alt, full: img.dataset.full }; }
+    function setOf(box) {
+      if (box.dataset.set) {
+        var same = Array.prototype.filter.call(box.closest(".layout-page").querySelectorAll(".layout-picture[data-set]"), function (b) { return b.dataset.set === box.dataset.set && b.querySelector("img"); });
+        return { list: same.map(one), at: same.indexOf(box) };
+      }
+      var more = []; try { more = JSON.parse(box.dataset.more || "[]"); } catch (err) { more = []; }
+      return { list: [one(box)].concat(more), at: 0 };
+    }
+    function turn(i) {
+      pos = (i + list.length) % list.length;
+      var p = list[pos], img = viewer.querySelector("img");
+      img.src = p.full || p.src; img.alt = p.alt || "";
+      viewer.querySelector(".layout-viewer__text").textContent = p.alt || "";
+      viewer.querySelector(".layout-viewer__count").textContent = list.length > 1 ? (pos + 1) + " / " + list.length : "";
+    }
     function open(box) {
-      var img = box.querySelector("img");
-      viewer.querySelector("img").src = img.dataset.full || img.src;
-      viewer.querySelector("img").alt = img.alt;
-      viewer.querySelector("figcaption").textContent = img.alt;
+      var s = setOf(box);
+      list = s.list; viewer.dataset.count = list.length;
+      turn(Math.max(0, s.at));
       viewer.hidden = false;
     }
 
     host.addEventListener("click", function (ev) {
-      if (viewer && !viewer.hidden) { closeViewer(); return; }
+      if (viewer && !viewer.hidden) {
+        var dir = ev.target.closest(".layout-viewer__turn");
+        if (dir) { turn(pos + (dir.dataset.dir === "back" ? -1 : 1)); return; }
+        if (ev.target.closest(".layout-viewer__picture") && list.length > 1) { turn(pos + 1); return; }
+        closeViewer(); return;
+      }
       var go = ev.target.closest("[data-go]"), pic = viewer && ev.target.closest(".layout-picture");
       if (go) { var i = indexOf(go.dataset.go); if (i >= 0) show(i); return; }
       if (pic && pic.querySelector("img")) open(pic);
@@ -78,7 +102,11 @@
       var k = ev.key, open_ = viewer && !viewer.hidden;
       if (k === "Escape") { closeViewer(); return; }
       if ((k === "Enter" || k === " ") && viewer && ev.target.classList && ev.target.classList.contains("layout-picture")) { ev.preventDefault(); if (open_) closeViewer(); else open(ev.target); return; }
-      if (open_) return;
+      if (open_) {
+        if (list.length > 1 && (k === "ArrowRight" || k === "ArrowDown" || k === "PageDown" || k === " ")) { ev.preventDefault(); turn(pos + 1); }
+        else if (list.length > 1 && (k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp")) { ev.preventDefault(); turn(pos - 1); }
+        return;
+      }
       if (k === "ArrowRight" || k === "ArrowDown" || k === "PageDown") { ev.preventDefault(); show(at + 1); }
       else if (k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp") { ev.preventDefault(); show(at - 1); }
       else if (k === "Home") { ev.preventDefault(); show(0); }

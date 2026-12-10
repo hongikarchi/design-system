@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var L = window.Layout, esc = L.h.esc;
-  var GROUPS = [["both", "두 문서 모두"], ["a3", "A3 문서"], ["wide", "16:9 발표"]];
+  var GROUPS = [["both", "두 문서 모두"], ["a3", "A3 문서"], ["wide", "16:9 발표"], ["none", "원본 없음 (새 쪽)"]];
   var FRAME = { a3: "A3", wide: "16:9" };
 
   /* the furniture every sample page carries: the office's mark, a step bar of three groups, a page number, two buttons */

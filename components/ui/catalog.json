@@ -19637,6 +19637,123 @@
             "layout/leading-note",
             "layout/color-bar"
           ]
+        },
+        {
+          "id": "lane-graph",
+          "ko": "갈래 그래프",
+          "en": "Lane graph",
+          "also": [
+            "작업 그래프",
+            "git 그래프",
+            "갈래",
+            "누가 언제"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "갈래마다 한 줄",
+            "날짜 축 위의 점",
+            "넘겨줌 선",
+            "접은 갈래",
+            "시기 띠"
+          ],
+          "use": "누가 언제 무엇을 했는지, 누가 누구에게 넘겼는지, 무엇을 해 보고 접었는지를 날짜 축 위 갈래로 보일 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page parts / Lane graph",
+            "properties": {
+              "Lanes": [
+                "4",
+                "3"
+              ],
+              "Phases": [
+                "Shown",
+                "None"
+              ],
+              "Legend": [
+                "Shown",
+                "None"
+              ],
+              "Frame": [
+                "Wide",
+                "A3"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-lane-graph",
+            "attributes": {
+              "data-lanes": [
+                "4",
+                "3"
+              ],
+              "data-phases": [
+                "shown",
+                "none"
+              ],
+              "data-legend": [
+                "shown",
+                "none"
+              ],
+              "data-frame": [
+                "wide",
+                "a3"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "lanes": "4",
+            "phases": "shown",
+            "legend": "shown",
+            "frame": "wide",
+            "mode": "light"
+          },
+          "parts": {
+            "band": "시기 띠",
+            "lane": "갈래 선",
+            "mark": "점",
+            "handover": "넘겨줌 선",
+            "fork": "접은 갈래",
+            "helper": "도운 갈래",
+            "flag": "큰 날 상자",
+            "name": "짧은 이름",
+            "axis": "날짜 축",
+            "key": "범례"
+          },
+          "tokens": [
+            "color/ground",
+            "color/ground-2",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "color/ink-4",
+            "color/line",
+            "color/category-1",
+            "color/category-2",
+            "color/category-3",
+            "color/category-4",
+            "color/category-5",
+            "color/category-6",
+            "color/category-7",
+            "color/category-8",
+            "color/category-9",
+            "color/category-10",
+            "color/category-11",
+            "color/category-12",
+            "font/sans",
+            "layout/type-subhead",
+            "layout/type-label",
+            "layout/type-note",
+            "layout/type-fine"
+          ]
         }
       ]
     },
@@ -20520,6 +20637,47 @@
           "tokens": []
         },
         {
+          "id": "template-statement",
+          "ko": "한 문장",
+          "en": "Statement",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "한 문장",
+            "원본 없음 (새 쪽)",
+            "한 문장",
+            "결정",
+            "인용",
+            "선언"
+          ],
+          "use": "한 문장으로 서는 쪽. 문장, 그때 나온 말, 날짜와 사람, 흐리게 깐 바탕 사진.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Statement",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ]
+            }
+          },
+          "html": {
+            "class": "template-statement",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3"
+          },
+          "parts": {},
+          "tokens": []
+        },
+        {
           "id": "template-building",
           "ko": "건물 쪽",
           "en": "Building",
@@ -20713,13 +20871,25 @@
           "diff": {},
           "figma": {
             "component": "Page templates / Comparison",
-            "properties": {}
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ]
+            }
           },
           "html": {
             "class": "template-comparison",
-            "attributes": {}
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ]
+            }
           },
-          "defaults": {},
+          "defaults": {
+            "frame": "a3"
+          },
           "parts": {},
           "tokens": []
         },
@@ -20775,9 +20945,10 @@
             "두 문서 모두",
             "일정",
             "공정",
-            "간트"
+            "간트",
+            "갈래 그래프"
           ],
-          "use": "일정표 하나로 한 쪽을 채울 때.",
+          "use": "일정표 하나, 또는 갈래 그래프 하나로 한 쪽을 채울 때.",
           "diff": {},
           "figma": {
             "component": "Page templates / Schedule",
@@ -20901,13 +21072,25 @@
           "diff": {},
           "figma": {
             "component": "Page templates / Phases",
-            "properties": {}
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ]
+            }
           },
           "html": {
             "class": "template-phases",
-            "attributes": {}
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ]
+            }
           },
-          "defaults": {},
+          "defaults": {
+            "frame": "a3"
+          },
           "parts": {},
           "tokens": []
         },
@@ -20929,13 +21112,25 @@
           "diff": {},
           "figma": {
             "component": "Page templates / Time axis",
-            "properties": {}
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ]
+            }
           },
           "html": {
             "class": "template-time-axis",
-            "attributes": {}
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ]
+            }
           },
-          "defaults": {},
+          "defaults": {
+            "frame": "a3"
+          },
           "parts": {},
           "tokens": []
         },
@@ -21441,6 +21636,114 @@
       "system": "shared",
       "ko": "정보 바탕",
       "derived": true
+    },
+    {
+      "path": "color/category-1",
+      "css": "--color-category-1",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 1",
+      "derived": false
+    },
+    {
+      "path": "color/category-2",
+      "css": "--color-category-2",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 2",
+      "derived": false
+    },
+    {
+      "path": "color/category-3",
+      "css": "--color-category-3",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 3",
+      "derived": false
+    },
+    {
+      "path": "color/category-4",
+      "css": "--color-category-4",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 4",
+      "derived": false
+    },
+    {
+      "path": "color/category-5",
+      "css": "--color-category-5",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 5",
+      "derived": false
+    },
+    {
+      "path": "color/category-6",
+      "css": "--color-category-6",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 6",
+      "derived": false
+    },
+    {
+      "path": "color/category-7",
+      "css": "--color-category-7",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 7",
+      "derived": false
+    },
+    {
+      "path": "color/category-8",
+      "css": "--color-category-8",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 8",
+      "derived": false
+    },
+    {
+      "path": "color/category-9",
+      "css": "--color-category-9",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 9",
+      "derived": false
+    },
+    {
+      "path": "color/category-10",
+      "css": "--color-category-10",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 10",
+      "derived": false
+    },
+    {
+      "path": "color/category-11",
+      "css": "--color-category-11",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 11",
+      "derived": false
+    },
+    {
+      "path": "color/category-12",
+      "css": "--color-category-12",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "범주 12",
+      "derived": false
     },
     {
       "path": "type/display",

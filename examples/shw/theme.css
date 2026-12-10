@@ -1,0 +1,11 @@
+/* This project's theme: roles only. Loaded after the design system's values and the document theme.
+   Why: the page's lane graph tells four parties apart by colour, and the person who asked chose their colours
+   (issue #2, "갈래 색 A안": people near-black, code the office grey, AI the office's orange-red, the partner blue).
+   The first four category roles are re-pointed to those; the design system's own category order is left for the rest.
+   This file is the only place these four values are chosen. */
+:root, .layout-page {
+  --color-category-1: var(--raw-doc-text-1);   /* 사람: the document's ink */
+  --color-category-2: var(--raw-doc-bar);      /* 코드: the office grey of the step bar */
+  --color-category-3: var(--raw-doc-accent);   /* AI: the office's orange-red */
+  --color-category-4: #3d6889;                 /* the partner: blue, as on the example's earlier graph */
+}

@@ -1,14 +1,17 @@
 /* Template "schedule": the whole page is one schedule table. Both documents have it.
    Source: [A] perform_pages.py:331-367 (the roomy table) and :1324-1378 (the dense table, page 2 of the second A3
    document); [B] the deck's schedule screen, which is the roomy table unchanged.
-   Parts: title, lead, layout-schedule (schedule.css, Layout.h.schedule). */
+   Parts: title, lead, layout-schedule (schedule.css, Layout.h.schedule); or, by the graph slot, layout-lane-graph
+   (lane-graph.css, Layout.h.laneGraph): the same frame with lanes in place of rows, for work that was handed between
+   parties and attempts that were dropped, which a table of bars cannot show. */
 Layout.template({
   id: "schedule", name: "일정표", documents: "both", frames: ["a3", "wide"], inset: "document",
   slots: {
     title: "the page's title",
     lead: "one line: the dates that matter",
     density: "'dense' for a table of many rows (bar names at the note step), otherwise the roomy table of a few rows",
-    schedule: "the table's data, as Layout.h.schedule takes it: cols, years, quarters, months, rows (name, bars, lines, brackets, or a section name), legend, notes"
+    schedule: "the table's data, as Layout.h.schedule takes it: cols, years, quarters, months, rows (name, bars, lines, brackets, or a section name), legend, notes",
+    graph: "in place of the table: a lane graph, as Layout.h.laneGraph takes it (lane-graph.js): first, lanes, phases, events, legend. Lanes are rows, days are columns; it fills the content area"
   },
   sample: function (frame, h) {
     var months = function (from, n) { return h.times(n, function (i) { return String((from - 1 + i) % 12 + 1); }); };
@@ -35,5 +38,5 @@ Layout.template({
       rows: rows, notes: ["표 아래 붙이는 말이 놓이는 자리입니다.", "표 아래 붙이는 말이 놓이는 자리입니다."]
     } };
   },
-  body: function (s, frame, h) { return h.schedule(s.schedule, { density: s.density, slot: "schedule" }); }
+  body: function (s, frame, h) { return s.graph ? h.laneGraph(s.graph, { slot: "graph" }) : h.schedule(s.schedule, { density: s.density, slot: "schedule" }); }
 });

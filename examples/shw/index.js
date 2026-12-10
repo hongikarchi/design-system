@@ -1,19 +1,20 @@
 /* This project's page: content/content.js mapped to the slots of the design system's templates, one template a
    screen, shown as a deck (components/layout/deck.js). No layout and no look is written here.
    What is this page's own: which template shows what, the few words that name things (WORDS), which pictures must
-   keep their edges (FIT), and the levels of the labels on the overview. Facts come from the content file only. */
+   keep their edges (FIT) and the ground of the decision (SKETCH). Facts come from the content file only. */
 (function () {
   "use strict";
   var D = window.PROCESS, P = D.phases, E = D.events;
 
   var WORDS = {
     groups: ["전체", "시기", "정리"], overview: "그래프", month: "월",
-    work: "일", decision: "결정", key: "큰 날",
-    result: "결과", made: "AI가 만든 것", problem: "문제", dropped: "접음", forked: "접은 갈래", others: "그 밖의 일",
-    routes: "자리", routesTitle: "AI와 코드가 끝까지 쓰인 자리", droppedTitle: "접음", figures: "숫자", next: "다음", nextTitle: "다음 작업"
+    handover: "넘겨줌", forked: "접은 갈래", helped: "도움", key: "큰 날",
+    result: "결과", made: "AI가 만든 것", problem: "문제", dropped: "접음", others: "그 밖의 일",
+    routes: "자리", routesTitle: "AI와 코드가 끝까지 쓰인 자리", droppedTitle: "접음", figures: "숫자", next: "다음", nextTitle: "다음 작업",
+    wall: "사진", wallTitle: "사진 모음", count: "장"
   };
   /* pictures that must keep their edges: drawings and sheets */
-  var FIT = { ai_design_1125_1: 1, ai_design_1125_2: 1, ai_design_1127_3: 1, site_data_1: 1, site_data_2: 1, site_data_3: 1, site_model_1: 1, research_1: 1, drawing_1: 1, proposal_1: 1, proposal_3: 1, panel_1: 1 };
+  var FIT = { ai_design_1125_1: 1, ai_design_1125_2: 1, ai_design_1127_3: 1, site_data_1: 1, site_data_2: 1, site_data_3: 1, site_model_1: 1, research_1: 1, research_3: 1, drawing_1: 1, proposal_1: 1, proposal_3: 1, panel_1: 1 };
 
   function actor(key) { return D.actors.filter(function (a) { return a.key === key; })[0]; }
   /* "11.03" -> 0, the days counted from the first day of the content */
@@ -23,6 +24,8 @@
   function span(is) { return P[is[0]].from + " – " + P[is[is.length - 1]].to; }
   function quote(s) { return "“" + s + "”"; }
   function picture(key) { var p = D.pictures[key]; return { src: "assets/" + p.file, alt: p.caption, fit: FIT[key] ? "contain" : null }; }
+  /* an event's first picture, with the others to page through when it is opened */
+  function lead(keys) { var p = picture(keys[0]); p.more = keys.slice(1).map(picture); return p; }
 
   E.forEach(function (e, i) { e._n = i + 1; e._phase = phaseOf(e); });
   var decision = E.filter(function (e) { return e.largest && e.kind === "tag"; })[0];
@@ -30,40 +33,22 @@
 
   /* ---------- the screens: which phases stand on which page ---------- */
   var PHASES = [{ id: "p12", is: [0, 1] }, { id: "p3", is: [2] }, { id: "p4", is: [3] }, { id: "dc" }, { id: "p5", is: [4] }, { id: "p6", is: [5] }];
-  function pageOfEvent(e) {
-    if (e === decision) return "dc";
-    return PHASES.filter(function (s) { return s.is && s.is.indexOf(e._phase) >= 0; })[0].id;
-  }
+  function pageOfPhase(i) { return PHASES.filter(function (s) { return s.is && s.is.indexOf(i) >= 0; })[0].id; }
+  function pageOfEvent(e) { return e === decision ? "dc" : pageOfPhase(e._phase); }
 
-  /* ---------- 1. the whole period: the schedule template, a lane a row, an event a labelled line ---------- */
+  /* ---------- 1. the whole period: the schedule frame with the lane graph ---------- */
+  var KIND = { tag: "key", head: "head", fork: "fork", drop: "drop" };
   function overview() {
-    var days = day(P[P.length - 1].to) + 1, months = [], years = [];
-    for (var i = 0; i < days; i++) {
-      var d = new Date(first.getTime() + i * 864e5), m = d.getUTCMonth() + 1, dd = d.getUTCDate();
-      months.push((dd < 10 ? "0" : "") + dd);
-      if (!years.length || years[years.length - 1].m !== m) years.push({ m: m, name: m + WORDS.month, n: 0 });
-      years[years.length - 1].n++;
-    }
-    /* the levels of the labels: a label takes the highest line on which it does not run into the one before it.
-       Widths are estimated from the letters (the page is a fixed sheet: a day is 1506 / 36 px wide) */
-    var col = 1506 / days;
-    function width(s) { var w = 13; for (var k = 0; k < s.length; k++) w += s.charCodeAt(k) > 0x2e7f ? 15.2 : 8.4; return w; }
-    var rows = D.actors.map(function (a) {
-      var mine = E.filter(function (e) { return e.led_by === a.key; }), ends = [], lines = [];
-      mine.filter(function (e) { return e.tag || e.short_label; }).forEach(function (e) {
-        var name = e.tag || e.short_label, x = (day(e.date) + 0.5) * col, w = width(name), left = x + w > 1506, from = left ? x - w : x, to = left ? x : x + w, lv = 0;
-        while (ends[lv] != null && ends[lv] > from - 6) lv++;
-        ends[lv] = to;
-        lines.push({ x: day(e.date) + 0.5, name: name, level: lv, side: left ? "left" : null, go: pageOfEvent(e),
-          kind: e === decision ? "decision" : e.kind === "tag" || e.kind === "head" ? "key" : null });
-      });
-      mine.filter(function (e) { return !(e.tag || e.short_label); }).forEach(function (e) { lines.push({ x: day(e.date) + 0.5, level: ends.length }); });
-      return { name: a.name, lines: lines };
-    });
-    return { title: D.title, lead: D.lead, schedule: {
-      cols: days, years: years, quarters: P.map(function (p) { return { name: p.title, n: day(p.to) - day(p.from) + 1 }; }), months: months, rows: rows,
-      legend: [{ name: WORDS.work }, { kind: "decision", name: WORDS.decision }, { kind: "key", name: WORDS.key }],
-      notes: D.actors.map(function (a) { return a.name + ": " + a.does; })
+    return { title: D.title, lead: D.lead, graph: {
+      first: D.changes_per_day.first_day, month: WORDS.month,
+      lanes: D.actors.map(function (a) { return { key: a.key, name: a.name }; }),
+      phases: P.map(function (p, i) { return { from: p.from, to: p.to, name: p.short, go: pageOfPhase(i) }; }),
+      events: E.map(function (e) {
+        var label = e.tag || e.short_label;
+        return { date: e.date, lane: e.led_by, kind: KIND[e.kind] || "event", weight: e.largest ? 2 : e.large ? 1 : 0, label: label,
+          from: e.took_over_from, helpers: e.helped_by, go: label ? pageOfEvent(e) : null, title: e.message };
+      }),
+      legend: [{ kind: "handover", name: WORDS.handover }, { kind: "fork", name: WORDS.forked }, { kind: "helper", name: WORDS.helped }, { kind: "key", name: WORDS.key }]
     } };
   }
 
@@ -79,8 +64,8 @@
         if (e.parts) D.actors.forEach(function (a) { if (e.parts[a.key]) facts.push([a.name, e.parts[a.key]]); });
         if (fork) { if (e.ai_made) facts.push([WORDS.made, e.ai_made]); if (e.problem) facts.push([WORDS.problem, e.problem]); }
         if (e.result) facts.push([WORDS.result, e.result]);
-        var p = picture(e.pictures[0]);
-        return { src: p.src, alt: p.alt, fit: p.fit, name: name,
+        var p = lead(e.pictures);
+        return { src: p.src, alt: p.alt, fit: p.fit, more: p.more, name: name,
           line: (e.dates_shown || e.date) + "  " + (fork && e.quote ? quote(e.quote) : e.parts || fork ? (name !== e.message ? e.message : "") : e.body || (name !== e.message ? e.message : "")),
           facts: facts.length ? facts : null };
       }),
@@ -91,16 +76,18 @@
     };
   }
 
+  /* the decision the page turns on: the statement template on the pen sketch of that day (its caption says so) */
+  var SKETCH = "sketch_3";
   var pages = [{ id: "map", name: WORDS.overview, group: WORDS.groups[0], template: "schedule", slots: overview() }];
   PHASES.forEach(function (s) {
     if (s.is) pages.push({ id: s.id, name: s.is.map(function (i) { return P[i].short; }).join("·"), group: WORDS.groups[1], template: "picture-row", slots: phase(s.is) });
-    /* the decision the page turns on: the bleed template with no picture, the sentence alone */
-    else pages.push({ id: s.id, name: decision.tag, group: WORDS.groups[1], template: "bleed",
-      slots: { kicker: decision.date + " " + decision.tag, title: decision.message, lead: quote(decision.quote) } });
+    else pages.push({ id: s.id, name: decision.tag, group: WORDS.groups[1], template: "statement",
+      slots: { sentence: decision.message, quote: quote(decision.quote), small: decision.date + " · " + actor(decision.led_by).name, picture: picture(SKETCH) } });
   });
 
-  /* ---------- 3. what is kept: the four routes, the three dropped attempts, the figures, what comes next ---------- */
+  /* ---------- 3. what is kept: the four routes, the three dropped attempts, the figures, what comes next, every picture ---------- */
   var count = D.figures.filter(function (f) { return f.what.indexOf(WORDS.dropped) >= 0; })[0];
+  var keys = Object.keys(D.pictures);
   pages.push(
     { id: "rt", name: WORDS.routes, group: WORDS.groups[2], template: "roles", slots: { title: WORDS.routesTitle,
       groups: D.routes.map(function (r) { return [{ name: r.title, note: r.sub, lines: r.steps.map(function (st) { return { name: actor(st.by).name, text: st.what }; }) }]; }) } },
@@ -109,7 +96,9 @@
     { id: "fg", name: WORDS.figures, group: WORDS.groups[2], template: "big-number", slots: { title: WORDS.figures,
       figures: D.figures.map(function (f) { return { value: f.value, name: f.what, note: f.note }; }) } },
     { id: "nx", name: WORDS.next, group: WORDS.groups[2], template: "roles", slots: { title: WORDS.nextTitle,
-      groups: D.next_time.map(function (g) { return [{ name: g.title, note: g.sub, lines: g.items.map(function (it) { return { name: it.line, text: it.note }; }) }]; }) } }
+      groups: D.next_time.map(function (g) { return [{ name: g.title, note: g.sub, lines: g.items.map(function (it) { return { name: it.line, text: it.note }; }) }]; }) } },
+    { id: "ph", name: WORDS.wall, group: WORDS.groups[2], template: "picture-wall", slots: { title: WORDS.wallTitle, lead: keys.length + WORDS.count,
+      pictures: keys.map(function (k) { var p = picture(k); p.set = "all"; return p; }) } }
   );
 
   Layout.deck(document.getElementById("deck"), pages, {

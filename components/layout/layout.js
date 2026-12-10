@@ -5,7 +5,7 @@
      Layout.template({
        id        "building"                      file name; the page gets class template-<id>
        name      "건물 쪽"                         shown to people, short
-       documents "both" | "a3" | "wide"          which of the two source documents have this page type
+       documents "both" | "a3" | "wide" | "none" which of the two source documents have this page type; none: a new page type
        frames    ["a3", "wide"]                  the frames it is built for; the first is the default
        mode      "light" | "dark" | f(frame)     the page's ground
        inset     "document"                      16:9 only: the deeper side margin of the deck's document section (schedule, tables)
@@ -19,7 +19,7 @@
      })
 
    Layout.page(id, { frame, slots, mode, furniture }) -> html of one .layout-page
-   Layout.ready(root)   after pages are in the document: step-bar tracks, template mounts
+   Layout.ready(root)   after pages are in the document: step-bar tracks, template mounts, parts that draw (Layout.parts)
    Layout.fit(stage)    scales the page inside a .layout-stage to the stage's box
    Layout.h             the helpers a template's body is written with (below) */
 (function (root) {
@@ -53,10 +53,13 @@
       o = o || {};
       return '<div class="layout-slot' + (o.cls ? " " + o.cls : "") + '" data-slot="' + name + '" style="--_col:' + (cols || "1 / -1") + ";--_row:" + (rows || "1 / -1") + ";" + (o.style || "") + '">' + html + "</div>";
     },
-    /* a picture { src, alt, fit, full }; without src a grey box. full: the larger file a deck opens when the picture is pressed */
+    /* a picture { src, alt, fit, full, more, set }; without src a grey box. full: the larger file a deck opens when the
+       picture is pressed. When it is opened, the deck pages through more (the other pictures of the same thing, not on
+       the page: [{ src, alt, full }]) or, by set (a name), through the pictures of the page that share it */
     picture: function (p, o) {
       p = p || {}; o = o || {};
-      return '<div class="layout-picture' + (o.cls ? " " + o.cls : "") + '"' + attrs({ "data-fit": p.fit, "data-slot": o.slot, style: o.style }) + ">" + (p.src ? '<img src="' + esc(p.src) + '" alt="' + esc(p.alt || p.caption || "") + '"' + (p.full ? ' data-full="' + esc(p.full) + '"' : "") + ">" : "") + "</div>";
+      var more = p.more && p.more.length ? JSON.stringify(p.more.map(function (m) { return { src: m.src, alt: m.alt || m.caption || "", full: m.full }; })) : null;
+      return '<div class="layout-picture' + (o.cls ? " " + o.cls : "") + '"' + attrs({ "data-fit": p.fit, "data-slot": o.slot, "data-more": more, "data-set": p.set, style: o.style }) + ">" + (p.src ? '<img src="' + esc(p.src) + '" alt="' + esc(p.alt || p.caption || "") + '"' + (p.full ? ' data-full="' + esc(p.full) + '"' : "") + ">" : "") + "</div>";
     },
     /* a picture with its caption under it */
     figure: function (p, o) {
@@ -189,6 +192,11 @@
       L.track(page);
       var t = L.templates[page.dataset.template];
       if (t && t.mount && !page.dataset.mounted) { page.dataset.mounted = "1"; try { t.mount(page, page.dataset.frame); } catch (err) { console.error("mount of " + t.id + ": " + err.message); } }   /* one template's fault must not stop the others */
+      /* parts drawn once the page is in the document (data-part="<name>", Layout.parts[name]: lane-graph.js) */
+      page.querySelectorAll("[data-part]").forEach(function (el) {
+        var fn = L.parts && L.parts[el.dataset.part];
+        if (fn && !el.dataset.drawn) { el.dataset.drawn = "1"; try { fn(el); } catch (err) { console.error("part " + el.dataset.part + ": " + err.message); } }
+      });
     });
   };
 })(window);

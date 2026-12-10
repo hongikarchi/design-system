@@ -63,6 +63,15 @@ medium rather than a theme, because they must look like what they are inside any
 A role made of shared colour roles (`--layout-color-bar`) is declared on `.layout-page` too, because
 a `var()` resolves where it is declared.
 
+### Category colours are not accents
+
+`--color-category-1` to `-12` tell categories apart: the lanes of a graph, parties, kinds of a thing.
+They are a role group of their own beside the one point colour, and the one-accent rule does not cover
+them. Their values and order are VIDE's categorical overlay (its `Design.md` §02, `--ov-cat-1` to
+`-12`), the same in both themes and on pages. A category colour always stands with the category's
+name. A project may re-point them in its own theme file, roles only, with the reason at its head
+(`docs/making-a-page.md`, step 2).
+
 ### Kept different on purpose
 
 | | UI | Layout (documents) | Drawing | Why |
