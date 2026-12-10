@@ -1,20 +1,42 @@
 <!doctype html>
-<html lang="ko" class="deck">
+<html lang="ko" data-theme="document">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>36일의 작업 그래프</title>
-<!-- The 36 days of the project as nine pages in the office's page frame (components/deck.css): the work map, the
-     phases, the decision, the routes, the figures. Content comes from content/content.js (make-content.mjs). -->
+<!-- The 36 days of the project as a deck of 16:9 pages. Every page is a template of the design system
+     (components/templates/) filled from content/content.js; index.js only maps content to slots.
+     How the page was made, step by step: docs/making-a-page.md. -->
 <link rel="stylesheet" href="../../components/fonts/fonts.css">
-<link rel="stylesheet" href="../../components/deck.css">
+<link rel="stylesheet" href="../../components/ui/tokens.raw.css">
+<link rel="stylesheet" href="../../components/ui/tokens.semantic.css">
+<link rel="stylesheet" href="../../components/layout/tokens.raw.css">
+<link rel="stylesheet" href="../../components/layout/tokens.semantic.css">
+<link rel="stylesheet" href="../../components/layout/themes/document.css">
+<link rel="stylesheet" href="../../components/layout/layout.css">
+<link rel="stylesheet" href="../../components/layout/parts.css">
+<link rel="stylesheet" href="../../components/layout/parts.deck.css">
+<link rel="stylesheet" href="../../components/layout/schedule.css">
+<link rel="stylesheet" href="../../components/layout/deck.css">
+<link rel="stylesheet" href="../../components/templates/schedule.css">
+<link rel="stylesheet" href="../../components/templates/picture-row.css">
+<link rel="stylesheet" href="../../components/templates/bleed.css">
+<link rel="stylesheet" href="../../components/templates/roles.css">
+<link rel="stylesheet" href="../../components/templates/terms.css">
+<link rel="stylesheet" href="../../components/templates/big-number.css">
 </head>
 <body>
 <div id="deck"></div>
-<div class="lbx" id="lbx"><figure><img alt=""><figcaption></figcaption></figure></div>
+<script src="../../components/layout/layout.js"></script>
+<script src="../../components/layout/schedule.js"></script>
+<script src="../../components/layout/deck.js"></script>
+<script src="../../components/templates/schedule.js"></script>
+<script src="../../components/templates/picture-row.js"></script>
+<script src="../../components/templates/bleed.js"></script>
+<script src="../../components/templates/roles.js"></script>
+<script src="../../components/templates/terms.js"></script>
+<script src="../../components/templates/big-number.js"></script>
 <script src="content/content.js"></script>
-<script src="../../components/work-graph.js"></script>
-<script src="../../components/schedule.js"></script>
 <script src="index.js"></script>
 </body>
 </html>
