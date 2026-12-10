@@ -60,8 +60,8 @@
   "motion/fast": "120ms",
   "motion/slow": "240ms",
   "motion/ease": "cubic-bezier(0.2, 0.7, 0.2, 1)",
-  "layout/rail": "48",
-  "layout/side": "266",
-  "layout/aside": "370",
-  "layout/status": "28"
+  "screen/rail": "48",
+  "screen/side": "266",
+  "screen/aside": "370",
+  "screen/status": "28"
 }

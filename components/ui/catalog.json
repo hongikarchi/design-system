@@ -59,7 +59,15 @@
       "ko": "레이아웃 시스템",
       "en": "Layout",
       "prefix": "layout-",
-      "topics": []
+      "topics": [
+        "page-frame",
+        "type-roles",
+        "furniture",
+        "page-parts",
+        "a3-parts",
+        "deck-parts",
+        "templates"
+      ]
     }
   ],
   "topics": [
@@ -2721,12 +2729,15 @@
             "요일": "weekday"
           },
           "tokens": [
+            "color/surface",
             "color/ground-2",
             "color/press",
             "color/ink",
             "color/ink-3",
             "color/ink-4",
+            "color/line",
             "color/line-2",
+            "color/danger",
             "type/body",
             "type/label",
             "font/mono",
@@ -3864,12 +3875,12 @@
           },
           "tokens": [
             "color/ink",
-            "radius/pill",
-            "line/strong",
+            "type/label",
+            "type/small",
             "space/1",
             "space/2",
-            "type/label",
-            "type/small"
+            "radius/pill",
+            "line/strong"
           ]
         },
         {
@@ -3930,8 +3941,8 @@
           },
           "parts": {},
           "tokens": [
-            "color/line",
             "color/surface",
+            "color/line",
             "radius/s",
             "radius/pill"
           ]
@@ -3999,11 +4010,11 @@
             "color/ink",
             "color/ink-2",
             "color/line",
-            "radius/s",
-            "space/1",
-            "space/2",
             "type/small",
             "font/mono",
+            "space/1",
+            "space/2",
+            "radius/s",
             "motion/slow",
             "motion/ease"
           ]
@@ -4140,15 +4151,15 @@
             "color/ink",
             "color/ink-2",
             "color/ink-3",
+            "color/line",
             "color/cta",
             "color/on-cta",
-            "color/line",
+            "type/small",
+            "font/mono",
+            "space/1",
             "size/control-s",
             "radius/pill",
             "line/hair",
-            "space/1",
-            "type/small",
-            "font/mono",
             "motion/fast",
             "motion/slow"
           ]
@@ -4223,21 +4234,8 @@
             "체크": "check"
           },
           "tokens": [
-            "color/ink",
-            "color/cta",
-            "color/on-cta",
-            "color/surface",
-            "color/line",
-            "size/control",
-            "size/control-s",
-            "radius/s",
-            "radius/pill",
-            "line/hair",
             "space/1",
             "space/2",
-            "space/3",
-            "type/body",
-            "type/label",
             "motion/fast",
             "motion/ease"
           ]
@@ -4393,7 +4391,6 @@
             "채움": "fill"
           },
           "tokens": [
-            "color/accent",
             "color/ink",
             "motion/slow",
             "motion/ease"
@@ -6101,15 +6098,22 @@
           },
           "tokens": [
             "color/surface",
-            "color/ink",
-            "color/ink-3",
+            "color/ground-2",
             "color/hover",
             "color/press",
-            "color/accent",
-            "line/hair",
-            "line/strong",
+            "color/selected",
+            "color/ink",
+            "color/ink-3",
+            "color/line",
+            "color/line-2",
             "type/small",
-            "motion/fast"
+            "space/2",
+            "size/hit-touch",
+            "size/icon",
+            "radius/s",
+            "line/hair",
+            "motion/fast",
+            "screen/rail"
           ]
         },
         {
@@ -6174,24 +6178,22 @@
             "내용": "panel"
           },
           "tokens": [
+            "color/surface",
+            "color/ground-2",
+            "color/hover",
+            "color/press",
             "color/ink",
-            "color/ink-2",
             "color/ink-3",
             "color/line",
-            "color/hover",
-            "color/surface",
             "color/focus",
-            "size/control",
+            "type/body",
+            "space/1",
             "space/2",
             "space/3",
             "radius/s",
             "line/hair",
             "line/strong",
-            "type/label",
-            "type/small",
-            "font/mono",
-            "motion/fast",
-            "motion/ease"
+            "motion/fast"
           ]
         },
         {
@@ -6248,22 +6250,20 @@
             "닫기": "close"
           },
           "tokens": [
-            "color/surface",
+            "color/selected",
             "color/ink",
-            "color/line",
-            "color/hover",
-            "color/scrim",
-            "radius/m",
-            "shadow/float",
+            "color/ink-2",
+            "type/title",
             "space/1",
             "space/2",
             "space/3",
             "space/4",
-            "type/body",
+            "size/hit",
+            "radius/m",
             "line/hair",
-            "line/strong",
-            "motion/slow",
+            "shadow/float",
             "motion/fast",
+            "motion/slow",
             "motion/ease"
           ]
         },
@@ -6325,16 +6325,15 @@
             "지금 자리": "current"
           },
           "tokens": [
-            "color/ink",
-            "color/ink-2",
-            "color/ink-3",
             "color/hover",
             "color/press",
-            "size/control-s",
-            "space/1",
+            "color/ink",
+            "color/ink-3",
+            "color/ink-4",
+            "type/label",
             "space/2",
-            "radius/s",
-            "type/label"
+            "size/control-s",
+            "radius/s"
           ]
         },
         {
@@ -6384,12 +6383,11 @@
           },
           "tokens": [
             "color/surface",
-            "color/ink",
-            "shadow/float",
+            "color/line",
+            "space/1",
             "space/2",
             "space/3",
             "line/hair",
-            "type/label",
             "motion/fast"
           ]
         },
@@ -6454,15 +6452,16 @@
           },
           "tokens": [
             "color/cta",
-            "color/on-cta",
             "color/cta-hover",
-            "radius/pill",
-            "shadow/float",
+            "color/on-cta",
+            "type/body",
             "space/2",
             "space/3",
             "space/4",
+            "size/hit-touch",
+            "radius/pill",
             "line/hair",
-            "type/label",
+            "shadow/float",
             "motion/fast"
           ]
         },
@@ -6526,21 +6525,21 @@
             "다음": "next"
           },
           "tokens": [
-            "color/ink",
-            "color/cta",
-            "color/on-cta",
+            "color/surface",
             "color/hover",
             "color/press",
-            "color/ink-4",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
             "color/line",
-            "size/control-s",
+            "type/label",
+            "font/sans",
+            "font/mono",
             "space/1",
             "space/2",
+            "size/control-s",
             "radius/s",
             "line/hair",
-            "type/small",
-            "type/label",
-            "font/mono",
             "motion/fast"
           ]
         },
@@ -6597,15 +6596,15 @@
           "tokens": [
             "color/surface",
             "color/ink",
+            "color/ink-2",
             "color/ink-3",
             "color/line",
-            "space/1",
-            "space/2",
-            "space/3",
-            "radius/s",
-            "line/hair",
+            "type/label",
             "type/small",
             "font/mono",
+            "space/2",
+            "radius/s",
+            "line/hair",
             "motion/slow"
           ]
         },
@@ -6671,14 +6670,16 @@
             "앞 화면 이름": "label"
           },
           "tokens": [
-            "color/ink",
             "color/hover",
             "color/press",
-            "size/control",
+            "color/ink",
+            "color/ink-2",
+            "type/body",
             "space/1",
             "space/2",
+            "size/control",
+            "size/hit-touch",
             "radius/s",
-            "type/label",
             "motion/fast"
           ]
         }
@@ -9458,8 +9459,8 @@
             "상태 줄": "status-bar"
           },
           "tokens": [
-            "layout/rail",
-            "layout/side"
+            "screen/rail",
+            "screen/side"
           ]
         },
         {
@@ -10274,7 +10275,6 @@
             "버튼 둘": "cta-pair"
           },
           "tokens": [
-            "space/2",
             "space/3"
           ]
         },
@@ -10797,6 +10797,7 @@
             "color/surface",
             "type/label",
             "space/2",
+            "motion/slow",
             "motion/ease"
           ]
         },
@@ -10996,7 +10997,6 @@
             "font/mono",
             "space/1",
             "space/2",
-            "space/3",
             "radius/m",
             "line/hair",
             "shadow/float",
@@ -11070,7 +11070,6 @@
             "font/mono",
             "space/1",
             "space/2",
-            "space/3",
             "radius/s",
             "radius/m",
             "radius/pill",
@@ -11849,9 +11848,9 @@
             "color/hover",
             "color/press",
             "color/ink",
+            "color/ink-2",
             "color/ink-3",
             "color/line",
-            "color/accent",
             "type/small",
             "space/1",
             "space/2",
@@ -16137,7 +16136,7 @@
             "N 글자",
             "도면 방향"
           ],
-          "use": "평면도와 배치도에서 북쪽을 알려 줄 때. 축척 막대 왼쪽에 둔다. 단면도와 북쪽이 위인 키맵에는 두지 않는다.",
+          "use": "평면도와 배치도에서 북쪽을 알려 줄 때.",
           "diff": {
             "scale-bar": "방향을, 축척 막대는 크기를 알려 준다"
           },
@@ -16228,7 +16227,7 @@
             "양 끝 눈금",
             "도면 크기 가늠"
           ],
-          "use": "장표와 웹에 올리는 배치도, 평면도, 단면도에서 크기를 가늠하게 할 때. 0 과 길이(m)만 쓰고 1/1200 같은 비율 글자와 중간 눈금은 넣지 않는다. 길이는 축척에 맞춰 5 m 에서 200 m 사이의 딱 떨어지는 값으로 정한다. CAD 도면에는 막대를 그리지 않는다. CAD 도면은 도면 제목 아래 \"SCALE : 1/n\" 글자로 축척을 적는 것이 사무소 규칙이기 때문이다.",
+          "use": "장표와 웹에 올리는 도면에서 크기를 가늠하게 할 때.",
           "diff": {
             "north-arrow": "크기를, 방위표는 방향을 알려 준다",
             "north-scale-pair": "막대 하나만, 세트는 방위표와 함께 모서리에 둔다"
@@ -16315,7 +16314,7 @@
             "왼쪽 아래",
             "한 세트로"
           ],
-          "use": "장표나 웹의 도면 한 장에 방위표와 축척 막대를 한 덩어리로 둘 때. 왼쪽 아래 모서리가 먼저이고, 가려지면 오른쪽 아래, 왼쪽 위, 오른쪽 위 순서로 옮긴다. 축척과 방향이 같은 도면에는 한 세트만 둔다. 단면도에는 막대만 둔다(막대만). 북쪽이 위인 키맵에는 방위표를 두지 않고, 작은 겹친 지도에는 둘 다 두지 않는다.",
+          "use": "장표나 웹의 도면 한 장에 방위표와 축척 막대를 함께 둘 때.",
           "diff": {
             "scale-bar": "막대 하나가 아니라 방위표와 함께 모서리에 놓는 세트"
           },
@@ -16419,7 +16418,7 @@
             "본문과 짝지은 번호",
             "배치도 번호"
           ],
-          "use": "배치도나 평면도의 한 자리를 번호로 짚고, 본문이나 목록에서 같은 번호로 설명할 때. 건물을 검게 칠한 도면에서는 순서 번호를 쓴다. 기호 뒤에 흰 바탕을 깔지 않는다.",
+          "use": "도면의 한 자리를 번호로 짚고 본문에서 같은 번호로 설명할 때.",
           "diff": {
             "sequence-mark": "속이 채워진 원, 순서 번호는 속이 빈 원이다"
           },
@@ -16485,7 +16484,7 @@
             "순서대로",
             "동선 번호"
           ],
-          "use": "건물을 검게 칠한 도면 위에 번호를 둘 때. 그런 도면에서는 모든 번호를 이 모양으로 쓴다. 순서가 있으면 1 부터 차례로 둔다.",
+          "use": "건물을 검게 칠한 도면 위에 번호를 둘 때.",
           "diff": {
             "place-mark": "속이 빈 원이어서 검은 건물 위에서도 보인다"
           },
@@ -16553,7 +16552,7 @@
             "지금 단계",
             "다음 단계"
           ],
-          "use": "일의 진행이나 시간 순서를 한 줄로 보여 줄 때 단계마다 하나씩 둔다. 지금 단계만 크게, 지난 단계는 작게 진한 테두리로, 다음 단계는 작게 흐린 테두리로 둔다. 숫자는 넣지 않는다.",
+          "use": "일의 진행이나 시간 순서를 한 줄로 보여 줄 때.",
           "diff": {
             "sequence-mark": "숫자 없는 점이고 도면이 아니라 진행 선 위에 놓는다"
           },
@@ -16621,7 +16620,7 @@
             "주출입구는 채움",
             "부출입구는 빈 삼각형"
           ],
-          "use": "평면도나 배치도에서 건물에 들어가는 곳을 짚을 때. 삼각형 끝을 건물 외곽선 위에 두고 안쪽을 향하게 한다. 주출입구는 채운 삼각형, 부출입구는 빈 삼각형이다. 막대 꼬리를 달지 않고 흰 바탕도 깔지 않는다.",
+          "use": "평면도나 배치도에서 건물에 들어가는 곳을 짚을 때.",
           "diff": {
             "place-mark": "자리가 아니라 들어가는 방향을 알려 준다"
           },
@@ -16718,7 +16717,7 @@
             "꺾인 선",
             "상자 없는 이름"
           ],
-          "use": "도면 안에 이름을 넣을 자리가 없을 때 점으로 그 물건을 짚고 선을 끌어내 이름을 단다. 선은 곧게 또는 한 번만 직각으로 꺾고, 한 도면의 이름들은 한 줄(같은 세로선)에 맞춘다. 상자나 흰 테두리는 두지 않는다. 선은 18 mm를 넘지 않는다.",
+          "use": "도면 안에 이름을 넣을 자리가 없을 때 선을 끌어내 이름을 달 때.",
           "diff": {
             "room-name": "실명은 방 안에 바로 쓰고, 지시선 이름은 밖으로 끌어낸다"
           },
@@ -16815,7 +16814,7 @@
             "번호와 목록",
             "평면도 글자"
           ],
-          "use": "평면도의 방 이름. 방 한가운데에 실명을 쓰고, 필요하면 아래 줄에 면적을 쓴다. 1:600보다 작게 줄인 도면에서는 방에 번호만 쓰고 도면 옆에 번호와 이름 목록을 둔다.",
+          "use": "평면도에 방 이름을 쓸 때.",
           "diff": {
             "leader-label": "지시선 이름은 방이 좁을 때 밖으로 끌어낸다"
           },
@@ -16892,7 +16891,7 @@
             "점선은 대지 경계",
             "도면 옆 설명 상자"
           ],
-          "use": "도면에 쓴 색, 선, 기호가 무엇인지 알려 줄 때. 범례 하나는 한 덩어리로 두고, 도면의 범례와 그래프의 범례를 섞지 않는다. 줄은 도면에 실제로 쓴 것만 넣는다.",
+          "use": "도면에 쓴 색, 선, 기호가 무엇인지 알려 줄 때.",
           "diff": {},
           "figma": {
             "component": "Names and text / Key",
@@ -16970,7 +16969,7 @@
             "왼쪽 맞춤 설명",
             "이름표 크기 글자"
           ],
-          "use": "그림이나 도면 아래에 무엇인지 적을 때. 그림 아래 가장자리에서 조금 띄우고, 그림 왼쪽 끝에 맞춰 이름표 크기로 쓴다.",
+          "use": "그림이나 도면 아래에 무엇인지 적을 때.",
           "diff": {
             "view-title": "도면 제목은 도면 이름과 축척, 캡션은 그림에 대한 설명"
           },
@@ -17034,7 +17033,7 @@
             "오른쪽 아래 제목",
             "SCALE 글자"
           ],
-          "use": "도면마다 이름과 축척을 단다. 장표에서는 도면 위, 줄의 가장자리에 이름과 작은 축척 글자를 쓴다. 사무소 CAD 도면에서는 오른쪽 아래에 45 mm 선을 긋고 위에 이름, 왼쪽에 번호, 아래에 SCALE : 1/n을 쓴다. 이 형식에는 축척 막대를 두지 않는다. 건물 평면도는 1:1200이 기본이다.",
+          "use": "도면마다 이름과 축척을 달 때.",
           "diff": {
             "caption": "캡션은 그림 설명, 도면 제목은 이름과 축척"
           },
@@ -17135,7 +17134,7 @@
             "설계 검토 칸",
             "회사 표시 자리"
           ],
-          "use": "사무소 CAD 도면 한 장의 표제란. 도곽선은 0.5 mm, 칸 선은 0.18 mm, 항목 이름은 1.5 mm, 값은 2.0 mm, 프로젝트 이름은 3.0 mm 글자로 쓴다. A3 가로 도면에서 세로형은 오른쪽에 45 mm 폭의 세로 띠, 가로형은 아래에 26 mm 높이의 가로 띠다. 회사 표시 자리에는 실제 로고 대신 회색 상자를 둔다.",
+          "use": "사무소 CAD 도면 한 장에 표제란을 달 때.",
           "diff": {
             "sheet-frame": "표제란은 칸과 글자, 도면 틀은 종이 한 장 전체"
           },
@@ -17215,7 +17214,7 @@
             "표제란 띠",
             "A3 A2 A1"
           ],
-          "use": "도면 한 장 전체: 종이, 여백(왼쪽 철하는 쪽 20 mm, 나머지 10 mm), 도곽선, 도면 영역, 표제란 띠. 인쇄에서는 도곽선을 0.5 mm로 긋는다. 화면에서 종이 한 장을 작게 보이면 0.5 mm 선은 사라지므로, 화면용 도곽선은 2 px과 종이 높이의 0.25 % 가운데 굵은 쪽으로 긋는다.",
+          "use": "도면 한 장 전체(종이, 여백, 도곽선, 표제란)를 잡을 때.",
           "diff": {
             "title-block": "도면 틀은 종이 한 장 전체, 표제란은 그 안의 칸과 글자",
             "drawing-box": "도면 상자는 장표 위에 CAD 출력을 담는 상자"
@@ -17306,7 +17305,7 @@
             "흐린 배경 도면",
             "90도 돌리기"
           ],
-          "use": "장표나 피그마 페이지의 상자에 CAD 출력을 축척 그대로 1:1로 넣을 때. 상자 크기가 출력 종이 크기와 같다. 펜 굵기는 1:1200 기준 펜 표에서 축척에 따라 규칙 B(제곱근, 기본) 또는 규칙 A(비례)로 정하고, 0.02 mm보다 가늘거나 0.5 mm보다 굵게 하지 않는다. 페이지의 주인공이 아닌 도면은 흐린 펜으로 배경처럼 넣는다. CAD의 +x 가 북쪽이면 90도 돌려 북쪽을 위로 둔다.",
+          "use": "장표나 피그마 상자에 CAD 출력을 축척 그대로 넣을 때.",
           "diff": {
             "sheet-frame": "도면 틀은 CAD 도면 한 장, 도면 상자는 장표 위에 그 출력을 담는 칸"
           },
@@ -17424,7 +17423,7 @@
             "천 단위 쉼표",
             "축 사이 거리"
           ],
-          "use": "평면도와 단면도에서 두 점 사이의 실제 길이를 mm로 적을 때. 끝은 사선 눈금(축척 1/200보다 작으면 0.75 mm, 1/200과 그보다 크면 1.0 mm)이고, 글자는 1.4 mm로 선 위 0.6 mm에 쓴다. 숫자에는 천 단위 쉼표를 넣는다. 한 도면에는 축척마다 치수 모양을 하나만 쓴다.",
+          "use": "평면도와 단면도에서 두 점 사이의 실제 길이를 적을 때.",
           "diff": {},
           "figma": {
             "component": "CAD marks / Dimension line",
@@ -17509,7 +17508,7 @@
             "FL 과 SL",
             "층 높이"
           ],
-          "use": "단면도에서는 바닥선 끝에 삼각형을 얹고 그 옆에 FL+4,200 처럼 바닥 높이를 쓴다. 평면도에서는 방 안에 작은 삼각형과 높이 글자만 둔다. FL은 마감 바닥, SL은 구조체(슬래브) 윗면이다. 글자는 1.5 mm다.",
+          "use": "바닥 높이를 적을 때.",
           "diff": {},
           "figma": {
             "component": "CAD marks / Level mark",
@@ -17583,7 +17582,7 @@
             "1 2 3 과 A B C",
             "기둥 줄 번호"
           ],
-          "use": "평면도의 축선 끝에 원을 달고 축 이름을 쓴다. 원은 5 mm, 글자는 2.0 mm다. 가로 방향 축은 X1, X2 (또는 1, 2), 세로 방향 축은 아래부터 Y1, Y2 (또는 A, B)다. 사무소 CAD 블록을 따른 기호다. 예전 사무소 규칙에 남은 크기대로 다시 그렸다.",
+          "use": "평면도의 축선 끝에 축 이름을 달 때.",
           "diff": {},
           "figma": {
             "component": "CAD marks / Grid bubble",
@@ -17654,7 +17653,7 @@
             "단면 번호와 도면 번호",
             "평면도 위 기호"
           ],
-          "use": "평면도에서 단면도를 자른 자리와 보는 방향을 알려 줄 때. 자르는 선 양 끝에 원을 두고, 위에 단면 번호, 아래에 그 단면이 그려진 도면 번호를 쓴다. 채운 화살이 보는 쪽을 가리킨다. 사무소 CAD 블록을 따른 기호다. 예전 사무소 규칙에 남은 크기대로 다시 그렸다.",
+          "use": "평면도에서 단면도를 자른 자리와 보는 방향을 알려 줄 때.",
           "diff": {
             "callout": "단면 표시는 자른 자리, 상세 표시는 확대해 그린 부분을 가리킨다"
           },
@@ -17734,7 +17733,7 @@
             "도면 번호",
             "확대 도면 찾기"
           ],
-          "use": "도면의 한 부분을 다른 도면에서 크게 그렸을 때, 그 부분을 점선 원으로 두르고 지시선 끝의 6 mm 원에 상세 번호와 도면 번호를 쓴다. 사무소 CAD 블록을 따른 기호다. 예전 사무소 규칙에 남은 크기대로 다시 그렸다.",
+          "use": "도면의 한 부분을 다른 도면에서 크게 그렸음을 알릴 때.",
           "diff": {
             "section-mark": "상세 표시는 확대한 부분, 단면 표시는 자른 자리를 가리킨다"
           },
@@ -17814,7 +17813,7 @@
             "콘크리트 무늬",
             "잘린 바닥"
           ],
-          "use": "잘린 바닥과 흙, 재료를 무늬로 채울 때만 쓰고, 흐린 펜으로 그린다. 평면의 흙은 45° 빗금 1.5 mm 간격(선 0.05 mm, 테두리 0.13 mm), 단면의 흙은 지반선 아래 8 mm까지 회색 20 % 채움이다. 재료 무늬는 축척 구간마다 정하고, 1/50과 그보다 작은 도면의 콘크리트는 간단한 무늬로 쓴다. 종이 고정이면 어느 축척에서도 간격이 종이 위에서 같다.",
+          "use": "잘린 바닥, 흙, 재료를 무늬로 채울 때.",
           "diff": {},
           "figma": {
             "component": "CAD marks / Hatch",
@@ -17873,6 +17872,3292 @@
             "draw/weight-cut",
             "draw/weight-floor"
           ]
+        }
+      ]
+    },
+    {
+      "id": "page-frame",
+      "ko": "쪽의 틀",
+      "en": "Page frame",
+      "system": "layout",
+      "group": "frame",
+      "kind": "component",
+      "note": "쪽의 크기, 여백, 그리드, 제목 자리. 한 문서 안에서는 쪽마다 같다.",
+      "items": [
+        {
+          "id": "page",
+          "ko": "쪽",
+          "en": "Page",
+          "also": [
+            "페이지",
+            "장",
+            "프레임"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "A3 가로 쪽",
+            "16:9 발표 화면",
+            "고정된 크기를 통째로 줄이는 쪽",
+            "여백과 내용 영역"
+          ],
+          "use": "문서나 발표의 한 장을 만들 때, 모든 것이 이 틀 안에 놓인다.",
+          "diff": {},
+          "figma": {
+            "component": "Page frame / Page",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-page",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {
+            "bleed": "쪽 전체 사진",
+            "main": "제목과 내용",
+            "header": "제목 묶음",
+            "body": "내용 영역"
+          },
+          "tokens": [
+            "color/ground",
+            "color/ink",
+            "color/accent",
+            "font/sans",
+            "layout/type-body",
+            "layout/leading-body",
+            "layout/weight-text",
+            "layout/page-w",
+            "layout/page-h",
+            "layout/margin-x",
+            "layout/margin-top",
+            "layout/margin-bottom",
+            "layout/gutter"
+          ]
+        },
+        {
+          "id": "grid",
+          "ko": "그리드",
+          "en": "Grid",
+          "also": [
+            "칸",
+            "단",
+            "컬럼"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "12칸 6줄",
+            "칸 사이 간격",
+            "슬롯을 놓는 칸",
+            "내용 영역을 나누는 선"
+          ],
+          "use": "내용을 놓을 자리를 정할 때, 슬롯은 칸과 줄의 번호로 자리를 잡는다.",
+          "diff": {},
+          "figma": {
+            "component": "Page frame / Grid",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-grid",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {
+            "slot": "슬롯"
+          },
+          "tokens": [
+            "layout/columns",
+            "layout/rows",
+            "layout/gutter"
+          ]
+        },
+        {
+          "id": "header",
+          "ko": "제목 묶음",
+          "en": "Title block",
+          "also": [
+            "머리",
+            "쪽 제목과 한 줄",
+            "헤더"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "쪽 제목",
+            "제목 아래 한 줄",
+            "내용 위 같은 자리",
+            "리드"
+          ],
+          "use": "쪽마다 같은 자리에 제목과 그 아래 한 줄을 둘 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page frame / Title block",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-header",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {
+            "title": "쪽 제목",
+            "lead": "한 줄"
+          },
+          "tokens": [
+            "color/ink-2",
+            "layout/type-title",
+            "layout/type-lead",
+            "layout/leading-title",
+            "layout/leading-lead",
+            "layout/tracking-title",
+            "layout/weight-title",
+            "layout/head-h",
+            "layout/title-h",
+            "layout/lead-w",
+            "layout/lead-gap"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "type-roles",
+      "ko": "글자 역할",
+      "en": "Type roles",
+      "system": "layout",
+      "group": "frame",
+      "kind": "component",
+      "note": "문서의 글자 크기는 역할로만 정한다. 같은 창 크기로 보여 크기를 서로 견줄 수 있다.",
+      "items": [
+        {
+          "id": "title",
+          "ko": "쪽 제목",
+          "en": "Title",
+          "also": [
+            "제목",
+            "쪽 이름"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "가장 큰 글",
+            "쪽마다 하나",
+            "맨 위 같은 자리"
+          ],
+          "use": "쪽의 이름, 쪽마다 하나.",
+          "diff": {},
+          "figma": {
+            "component": "Type roles / Title",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-title",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "layout/type-title",
+            "layout/leading-title",
+            "layout/weight-title",
+            "layout/tracking-title"
+          ]
+        },
+        {
+          "id": "heading",
+          "ko": "묶음 이름",
+          "en": "Heading",
+          "also": [
+            "소제목",
+            "머리글"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "블록의 이름",
+            "내용 묶음 위",
+            "둘째 크기"
+          ],
+          "use": "내용 한 묶음의 이름.",
+          "diff": {},
+          "figma": {
+            "component": "Type roles / Heading",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-heading",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "layout/type-head",
+            "layout/leading-head",
+            "layout/weight-text"
+          ]
+        },
+        {
+          "id": "subhead",
+          "ko": "줄 이름",
+          "en": "Subhead",
+          "also": [
+            "행 이름",
+            "일정표 줄 이름"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "일정표의 줄",
+            "표 왼쪽 이름",
+            "셋째 크기"
+          ],
+          "use": "일정표처럼 큰 표의 줄 이름.",
+          "diff": {},
+          "figma": {
+            "component": "Type roles / Subhead",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-subhead",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "layout/type-subhead",
+            "layout/leading-subhead",
+            "layout/weight-text"
+          ]
+        },
+        {
+          "id": "lead",
+          "ko": "제목 아래 한 줄",
+          "en": "Lead",
+          "also": [
+            "리드",
+            "요약 한 줄"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "제목 바로 아래",
+            "쪽이 말하는 것",
+            "흐린 글"
+          ],
+          "use": "제목 아래, 이 쪽이 말하는 것을 한 문장으로.",
+          "diff": {},
+          "figma": {
+            "component": "Type roles / Lead",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-lead",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "layout/type-lead",
+            "layout/leading-lead",
+            "layout/weight-text",
+            "layout/lead-w",
+            "color/ink-2"
+          ]
+        },
+        {
+          "id": "small",
+          "ko": "표 칸 글",
+          "en": "Small text",
+          "also": [
+            "카드 글",
+            "표 글"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "표의 칸",
+            "카드 안 글",
+            "본문보다 조금 큰"
+          ],
+          "use": "표의 칸과 카드 안의 글.",
+          "diff": {},
+          "figma": {
+            "component": "Type roles / Small text",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-small",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "layout/type-small",
+            "layout/leading-small",
+            "layout/weight-text"
+          ]
+        },
+        {
+          "id": "text",
+          "ko": "본문",
+          "en": "Body text",
+          "also": [
+            "본문 글",
+            "문단"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "이어 읽는 글",
+            "문단",
+            "넓은 줄 간격"
+          ],
+          "use": "이어서 읽는 글.",
+          "diff": {},
+          "figma": {
+            "component": "Type roles / Body text",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-text",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "layout/type-body",
+            "layout/leading-body",
+            "layout/weight-text",
+            "color/ink-2"
+          ]
+        },
+        {
+          "id": "label",
+          "ko": "설명 글",
+          "en": "Label",
+          "also": [
+            "캡션",
+            "표 머리",
+            "범례 글"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "사진 설명",
+            "표의 머리",
+            "범례와 열쇠"
+          ],
+          "use": "사진 설명, 표의 머리, 범례처럼 무엇을 가리키는 짧은 글.",
+          "diff": {},
+          "figma": {
+            "component": "Type roles / Label",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-label",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "layout/type-label",
+            "layout/leading-label",
+            "layout/weight-text"
+          ]
+        },
+        {
+          "id": "note",
+          "ko": "주석",
+          "en": "Note",
+          "also": [
+            "단위",
+            "각주"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "가장 작은 글",
+            "단위와 주석",
+            "단계 막대 글"
+          ],
+          "use": "단위, 주석처럼 맨 나중에 읽어도 되는 글.",
+          "diff": {},
+          "figma": {
+            "component": "Type roles / Note",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-note",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "layout/type-note",
+            "layout/leading-note",
+            "layout/weight-note",
+            "color/ink-3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "furniture",
+      "ko": "쪽의 고정 요소",
+      "en": "Page furniture",
+      "system": "layout",
+      "group": "frame",
+      "kind": "component",
+      "note": "로고, 단계 막대, 쪽 번호, 이전과 다음. 표지와 닫는 쪽 말고는 모든 쪽의 같은 자리에 있다.",
+      "items": [
+        {
+          "id": "brand",
+          "ko": "로고 자리",
+          "en": "Logo slot",
+          "also": [
+            "마크",
+            "브랜드",
+            "사무소 로고"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "왼쪽 위 마크",
+            "사무소의 마크",
+            "어두운 쪽에서는 흰 마크"
+          ],
+          "use": "쪽 왼쪽 위에 사무소의 마크를 둘 때, 누르면 첫 쪽으로 간다.",
+          "diff": {},
+          "figma": {
+            "component": "Page furniture / Logo slot",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-brand",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {
+            "ink": "검은 마크",
+            "white": "흰 마크"
+          },
+          "tokens": [
+            "layout/brand-x",
+            "layout/brand-top",
+            "layout/brand-size"
+          ]
+        },
+        {
+          "id": "steps",
+          "ko": "단계 막대",
+          "en": "Step bar",
+          "also": [
+            "진행 막대",
+            "쪽 탭",
+            "목차 막대"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "오른쪽 위 점들",
+            "묶음 이름과 쪽마다 점",
+            "지금 쪽은 포인트 색",
+            "어디쯤인지"
+          ],
+          "use": "문서의 어디쯤인지 보여 줄 때, 묶음 이름 아래 쪽마다 점 하나.",
+          "diff": {},
+          "figma": {
+            "component": "Page furniture / Step bar",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ],
+              "Names": [
+                "All",
+                "Current"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-steps",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ],
+              "data-names": [
+                "all",
+                "current"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3",
+            "mode": "light",
+            "names": "all"
+          },
+          "parts": {
+            "track": "선",
+            "group": "묶음",
+            "name": "묶음 이름",
+            "item": "쪽 점"
+          },
+          "tokens": [
+            "color/ground",
+            "color/ink",
+            "color/line",
+            "color/accent",
+            "color/accent-muted",
+            "line/hair",
+            "layout/type-note",
+            "layout/leading-note",
+            "layout/weight-strong",
+            "layout/steps-top",
+            "layout/steps-right",
+            "layout/color-bar"
+          ]
+        },
+        {
+          "id": "page-number",
+          "ko": "쪽 번호",
+          "en": "Page number",
+          "also": [
+            "페이지 번호",
+            "쪽수"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "아래 가운데",
+            "지금 쪽과 전체 쪽",
+            "A3 문서에만"
+          ],
+          "use": "A3 문서의 쪽 아래 가운데에 지금 쪽과 전체 쪽 수를 적을 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page furniture / Page number",
+            "properties": {
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-page-number",
+            "attributes": {
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "color/ink-4",
+            "layout/type-label",
+            "layout/leading-label",
+            "layout/number-bottom"
+          ]
+        },
+        {
+          "id": "nav",
+          "ko": "이전, 다음",
+          "en": "Previous and next",
+          "also": [
+            "넘김 버튼",
+            "페이지 이동"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "아래 양 끝 알약",
+            "다음 쪽 이름",
+            "쪽 넘기기"
+          ],
+          "use": "쪽 아래 양 끝에서 앞뒤 쪽으로 넘길 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page furniture / Previous and next",
+            "properties": {
+              "Dir": [
+                "Next",
+                "Back"
+              ],
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-nav",
+            "attributes": {
+              "data-dir": [
+                "next",
+                "back"
+              ],
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "dir": "next",
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "color/surface",
+            "color/ink",
+            "color/line",
+            "color/cta",
+            "color/on-cta",
+            "radius/pill",
+            "line/hair",
+            "layout/type-nav",
+            "layout/leading-body",
+            "layout/weight-strong",
+            "layout/nav-bottom",
+            "layout/nav-x"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "page-parts",
+      "ko": "쪽 부품",
+      "en": "Page parts",
+      "system": "layout",
+      "group": "parts",
+      "kind": "component",
+      "note": "여러 템플릿이 함께 쓰는 부품. 사진이 없으면 회색 상자, 글은 일반적인 말로 둔다.",
+      "items": [
+        {
+          "id": "picture",
+          "ko": "사진 자리",
+          "en": "Picture",
+          "also": [
+            "이미지",
+            "사진 칸",
+            "회색 상자"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "사진이 놓이는 칸",
+            "사진이 없으면 회색",
+            "칸을 채우는 사진"
+          ],
+          "use": "사진이 놓일 자리. 사진이 없을 때는 회색 상자로 둔다.",
+          "diff": {},
+          "figma": {
+            "component": "Page parts / Picture",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-picture",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "color/ground",
+            "color/ground-2",
+            "color/line-2",
+            "line/hair",
+            "layout/radius-picture",
+            "layout/color-placeholder"
+          ]
+        },
+        {
+          "id": "figure",
+          "ko": "사진과 설명",
+          "en": "Figure with caption",
+          "also": [
+            "캡션 달린 사진",
+            "그림 설명"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "사진 아래 설명",
+            "사진 왼쪽 끝에서 시작하는 글",
+            "설명 글 크기"
+          ],
+          "use": "사진 아래에 그 사진이 무엇인지 한 줄로 적을 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page parts / Figure with caption",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-figure",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "color/ink-2",
+            "color/ink-3",
+            "layout/type-label",
+            "layout/leading-label",
+            "layout/caption-gap"
+          ]
+        },
+        {
+          "id": "pictures",
+          "ko": "사진 줄",
+          "en": "Row of pictures",
+          "also": [
+            "사진 나열",
+            "이미지 행"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "같은 크기 사진 여럿",
+            "가로 한 줄",
+            "칸 사이만큼 띄움"
+          ],
+          "use": "같은 무게의 사진 여럿을 한 줄로 나란히 둘 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page parts / Row of pictures",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-pictures",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "layout/gutter"
+          ]
+        },
+        {
+          "id": "facts",
+          "ko": "요약 표",
+          "en": "Key-value table",
+          "also": [
+            "개요 표",
+            "항목과 값"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "왼쪽 항목 오른쪽 값",
+            "줄마다 가는 선",
+            "개요"
+          ],
+          "use": "항목과 값을 줄마다 짝지어 적을 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page parts / Key-value table",
+            "properties": {
+              "Align": [
+                "End",
+                "Start"
+              ],
+              "Rules": [
+                "Ruled",
+                "None"
+              ],
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-facts",
+            "attributes": {
+              "data-align": [
+                "end",
+                "start"
+              ],
+              "data-rules": [
+                "ruled",
+                "none"
+              ],
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "align": "end",
+            "rules": "ruled",
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {
+            "head": "머리",
+            "row": "줄",
+            "key": "항목",
+            "value": "값"
+          },
+          "tokens": [
+            "color/ink-2",
+            "color/ink-3",
+            "color/line",
+            "line/hair",
+            "layout/type-label",
+            "layout/leading-label",
+            "layout/weight-strong",
+            "layout/facts-row"
+          ]
+        },
+        {
+          "id": "block-head",
+          "ko": "묶음 머리",
+          "en": "Block head",
+          "also": [
+            "표 제목",
+            "블록 머리"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "굵은 짧은 이름",
+            "아래 검은 선",
+            "표 위 이름"
+          ],
+          "use": "표나 목록 한 묶음 위에 그 이름을 적을 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page parts / Block head",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-block-head",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "color/ink",
+            "line/hair",
+            "layout/type-label",
+            "layout/leading-label",
+            "layout/weight-strong"
+          ]
+        },
+        {
+          "id": "drawing",
+          "ko": "도면 자리",
+          "en": "Place of a drawing",
+          "also": [
+            "도면 칸",
+            "도면 슬롯"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "도면이 놓이는 칸",
+            "방위표와 축척 자리",
+            "점선 표시"
+          ],
+          "use": "도면이 놓일 자리와 방위표, 축척 막대의 자리를 비워 둘 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page parts / Place of a drawing",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-drawing",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "color/ground",
+            "color/line",
+            "color/line-2",
+            "line/hair",
+            "draw/size-inset"
+          ]
+        },
+        {
+          "id": "mark",
+          "ko": "번호 원",
+          "en": "Numbered mark",
+          "also": [
+            "번호",
+            "자리 번호"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "작은 원 안 숫자",
+            "사진과 자리를 잇는 번호",
+            "채운 원과 테두리 원"
+          ],
+          "use": "사진, 줄, 목록을 도면 위 한 자리와 번호로 이을 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page parts / Numbered mark",
+            "properties": {
+              "Kind": [
+                "Place",
+                "Sequence"
+              ],
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-mark",
+            "attributes": {
+              "data-kind": [
+                "place",
+                "sequence"
+              ],
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "kind": "place",
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "draw/paper",
+            "draw/mark-ink",
+            "draw/mark-on-ink",
+            "draw/text-mark",
+            "draw/size-mark",
+            "draw/size-mark-edge"
+          ]
+        },
+        {
+          "id": "legend",
+          "ko": "범례",
+          "en": "Legend",
+          "also": [
+            "기호 설명",
+            "레전드"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "색 칩과 이름",
+            "선 종류 설명",
+            "표와 도면의 열쇠"
+          ],
+          "use": "도면이나 표의 색, 선, 점이 무엇인지 알려 줄 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page parts / Legend",
+            "properties": {
+              "Dir": [
+                "Row",
+                "Column"
+              ],
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-legend",
+            "attributes": {
+              "data-dir": [
+                "row",
+                "column"
+              ],
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "dir": "row",
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {
+            "item": "한 항목",
+            "swatch": "칩"
+          },
+          "tokens": [
+            "color/ink",
+            "color/ink-3",
+            "layout/type-label",
+            "layout/leading-label"
+          ]
+        },
+        {
+          "id": "lines",
+          "ko": "줄 목록",
+          "en": "Ruled list",
+          "also": [
+            "선으로 나눈 목록",
+            "항목 목록"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "이름과 그 아래 한 줄",
+            "줄 사이 가는 선",
+            "역할 목록"
+          ],
+          "use": "이름과 설명 한 줄로 된 항목을 가는 선으로 나눠 적을 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page parts / Ruled list",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-lines",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {
+            "item": "항목",
+            "name": "이름",
+            "text": "설명"
+          },
+          "tokens": [
+            "color/ink-3",
+            "color/line-2",
+            "line/hair",
+            "layout/type-lead",
+            "layout/type-label",
+            "layout/leading-lead",
+            "layout/weight-strong"
+          ]
+        },
+        {
+          "id": "layout-card",
+          "ko": "번호 카드",
+          "en": "Numbered card",
+          "also": [
+            "카드",
+            "항목 카드"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "번호, 이름, 한 줄",
+            "둥근 모서리 흰 상자",
+            "골라 펼치는 카드"
+          ],
+          "use": "번호가 붙은 항목을 카드로 늘어놓고 하나를 골라 펼칠 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page parts / Numbered card",
+            "properties": {
+              "State": [
+                "Off",
+                "On"
+              ],
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-card",
+            "attributes": {
+              "data-state": [
+                "off",
+                "on"
+              ],
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "state": "off",
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {
+            "no": "번호",
+            "name": "이름",
+            "text": "한 줄"
+          },
+          "tokens": [
+            "color/surface",
+            "color/ink",
+            "color/ink-3",
+            "color/ink-4",
+            "color/line-2",
+            "line/hair",
+            "layout/type-fine",
+            "layout/type-card",
+            "layout/leading-fine",
+            "layout/weight-strong",
+            "layout/radius-card"
+          ]
+        },
+        {
+          "id": "number",
+          "ko": "숫자",
+          "en": "Number",
+          "also": [
+            "큰 숫자",
+            "수치"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "숫자 하나와 그 아래 설명",
+            "수치 강조",
+            "16:9에서는 크고 굵게"
+          ],
+          "use": "숫자 하나를 그 자체로 보여 주고 아래에 무엇인지 적을 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page parts / Number",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-number",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {
+            "figure": "숫자",
+            "note": "설명"
+          },
+          "tokens": [
+            "color/ink-3",
+            "layout/type-fine",
+            "layout/type-number",
+            "layout/leading-number",
+            "layout/tracking-number",
+            "layout/weight-number"
+          ]
+        },
+        {
+          "id": "kicker",
+          "ko": "경로 줄",
+          "en": "Kicker",
+          "also": [
+            "킥커",
+            "위 작은 줄"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "제목 위 작은 글",
+            "어느 묶음인지",
+            "흐린 굵은 글"
+          ],
+          "use": "제목 위에 이 쪽이 어느 묶음에 있는지 작게 적을 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page parts / Kicker",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-kicker",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "color/ink-4",
+            "layout/type-fine",
+            "layout/leading-fine"
+          ]
+        },
+        {
+          "id": "schedule",
+          "ko": "일정표",
+          "en": "Schedule",
+          "also": [
+            "간트",
+            "공정표",
+            "일정 표"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "달마다 칸",
+            "막대와 이름",
+            "보고와 결정 선"
+          ],
+          "use": "일의 기간을 달 칸 위 막대로 보이고 보고, 결정 날짜를 선으로 적을 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page parts / Schedule",
+            "properties": {
+              "Density": [
+                "Roomy",
+                "Dense"
+              ],
+              "Frame": [
+                "A3",
+                "Wide"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-schedule",
+            "attributes": {
+              "data-density": [
+                "roomy",
+                "dense"
+              ],
+              "data-frame": [
+                "a3",
+                "wide"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "density": "roomy",
+            "frame": "a3",
+            "mode": "light"
+          },
+          "parts": {
+            "head": "머리",
+            "row": "줄",
+            "name": "줄 이름",
+            "bar": "막대",
+            "line": "날짜 선",
+            "bracket": "묶음 괄호",
+            "legend": "범례"
+          },
+          "tokens": [
+            "color/ground",
+            "color/ink",
+            "color/ink-3",
+            "color/ink-4",
+            "color/line",
+            "color/accent",
+            "line/hair",
+            "line/strong",
+            "layout/type-subhead",
+            "layout/type-small",
+            "layout/type-body",
+            "layout/type-label",
+            "layout/type-note",
+            "layout/leading-subhead",
+            "layout/leading-small",
+            "layout/leading-body",
+            "layout/leading-label",
+            "layout/leading-note",
+            "layout/color-bar"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a3-parts",
+      "ko": "A3 부품",
+      "en": "A3 parts",
+      "system": "layout",
+      "group": "parts",
+      "kind": "component",
+      "note": "A3 문서의 쪽에만 있는 부품.",
+      "items": [
+        {
+          "id": "history",
+          "ko": "연혁 줄",
+          "en": "History row",
+          "also": [
+            "타임라인",
+            "연도 줄"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "해마다 작은 사진",
+            "선 위의 점과 연도",
+            "앞으로 할 일은 빈 점"
+          ],
+          "use": "여러 해의 일을 작은 사진과 연도로 한 줄에 늘어놓을 때.",
+          "diff": {},
+          "figma": {
+            "component": "A3 parts / History row",
+            "properties": {
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-history",
+            "attributes": {
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "mode": "light"
+          },
+          "parts": {
+            "item": "한 해",
+            "tick": "점과 선",
+            "year": "연도",
+            "name": "이름"
+          },
+          "tokens": [
+            "color/ground",
+            "color/ink",
+            "color/ink-4",
+            "color/line",
+            "color/accent",
+            "color/accent-muted",
+            "layout/type-label",
+            "layout/leading-label",
+            "layout/weight-strong"
+          ]
+        },
+        {
+          "id": "tiles",
+          "ko": "번호 사진 칸",
+          "en": "Photo tiles",
+          "also": [
+            "사진 격자",
+            "타일"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "작은 사진 촘촘히",
+            "귀퉁이 번호",
+            "지도 번호와 짝"
+          ],
+          "use": "지도 위 번호와 같은 번호를 단 작은 사진을 촘촘히 늘어놓을 때.",
+          "diff": {},
+          "figma": {
+            "component": "A3 parts / Photo tiles",
+            "properties": {
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-tiles",
+            "attributes": {
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "color/ground",
+            "color/ground-2",
+            "color/line-2",
+            "line/hair",
+            "draw/paper",
+            "draw/mark-ink",
+            "draw/text-mark",
+            "draw/size-mark",
+            "draw/size-mark-edge",
+            "layout/radius-picture",
+            "layout/color-placeholder"
+          ]
+        },
+        {
+          "id": "keys",
+          "ko": "번호 목록",
+          "en": "Key list",
+          "also": [
+            "열쇠 목록",
+            "번호 설명"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "번호 원과 이름",
+            "도면 번호 풀이",
+            "세로로 쌓은 줄"
+          ],
+          "use": "도면 위 번호가 무엇인지 번호와 이름으로 풀어 적을 때.",
+          "diff": {},
+          "figma": {
+            "component": "A3 parts / Key list",
+            "properties": {
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-keys",
+            "attributes": {
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "draw/mark-ink",
+            "draw/mark-on-ink",
+            "draw/text-mark",
+            "draw/size-mark",
+            "layout/type-label",
+            "layout/leading-label"
+          ]
+        },
+        {
+          "id": "phase",
+          "ko": "단계",
+          "en": "Phase",
+          "also": [
+            "단계 설명",
+            "공정 단계"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "빈 점과 아래로 이어지는 선",
+            "단계 이름",
+            "줄글과 수치 한 줄"
+          ],
+          "use": "한 단계를 점, 이름, 설명, 수치로 적고 다음 단계로 선을 이을 때.",
+          "diff": {},
+          "figma": {
+            "component": "A3 parts / Phase",
+            "properties": {
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-phase",
+            "attributes": {
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "color/ground",
+            "color/ink",
+            "layout/type-head",
+            "layout/type-body",
+            "layout/leading-head",
+            "layout/leading-body",
+            "layout/gutter"
+          ]
+        },
+        {
+          "id": "axis",
+          "ko": "시간 축",
+          "en": "Time axis",
+          "also": [
+            "시간 선",
+            "하루 흐름"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "한 줄의 시각",
+            "선 위아래 사진",
+            "빈 점과 가는 선"
+          ],
+          "use": "하루나 한 행사의 시각을 한 줄에 두고 그때의 사진을 위아래에 걸 때.",
+          "diff": {},
+          "figma": {
+            "component": "A3 parts / Time axis",
+            "properties": {
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-axis",
+            "attributes": {
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "color/ground",
+            "color/ink",
+            "color/ink-3",
+            "layout/type-label",
+            "layout/leading-label",
+            "layout/weight-strong",
+            "layout/caption-gap"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deck-parts",
+      "ko": "16:9 부품",
+      "en": "Deck parts",
+      "system": "layout",
+      "group": "parts",
+      "kind": "component",
+      "note": "16:9 발표의 쪽에만 있는 부품.",
+      "items": [
+        {
+          "id": "tabs",
+          "ko": "알약 탭",
+          "en": "Tabs",
+          "also": [
+            "탭",
+            "토글 탭",
+            "필터 탭"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "둥근 알약 여럿",
+            "보이는 것은 채움",
+            "세 줄 상자 탭"
+          ],
+          "use": "같은 자리에 보일 것을 알약 모양 탭으로 바꿀 때.",
+          "diff": {},
+          "figma": {
+            "component": "Deck parts / Tabs",
+            "properties": {
+              "Kind": [
+                "Pill",
+                "Box"
+              ],
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-tabs",
+            "attributes": {
+              "data-kind": [
+                "pill",
+                "box"
+              ],
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "kind": "pill",
+            "mode": "light"
+          },
+          "parts": {
+            "item": "탭",
+            "name": "이름",
+            "line": "한 줄",
+            "items": "담긴 것",
+            "by": "곱하기"
+          },
+          "tokens": [
+            "color/surface",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "color/line",
+            "color/cta",
+            "color/on-cta",
+            "radius/pill",
+            "line/hair",
+            "layout/leading-label",
+            "layout/weight-text",
+            "layout/weight-number"
+          ]
+        },
+        {
+          "id": "threads",
+          "ko": "이어지는 줄",
+          "en": "Threads",
+          "also": [
+            "연결선",
+            "흐름 선"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "단과 단을 잇는 곡선",
+            "줄에서 줄로",
+            "흐름도"
+          ],
+          "use": "왼쪽 단의 줄들이 오른쪽 단의 어느 줄로 이어지는지 곡선으로 보일 때.",
+          "diff": {},
+          "figma": {
+            "component": "Deck parts / Threads",
+            "properties": {
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-threads",
+            "attributes": {
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "mode": "light"
+          },
+          "parts": {
+            "svg": "선",
+            "label": "단 이름",
+            "head": "머리",
+            "line": "줄",
+            "point": "요점",
+            "end": "끝 상자"
+          },
+          "tokens": [
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "color/line",
+            "color/accent",
+            "layout/leading-label",
+            "layout/weight-text",
+            "layout/weight-strong"
+          ]
+        },
+        {
+          "id": "footline",
+          "ko": "쪽 아래 한 줄",
+          "en": "Line under the page",
+          "also": [
+            "캡션 줄",
+            "아래 설명"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "두 버튼 사이 가운데",
+            "쪽 맨 아래 한 줄",
+            "작은 둘째 줄"
+          ],
+          "use": "16:9 쪽 맨 아래, 이전과 다음 버튼 사이에 한 줄을 둘 때.",
+          "diff": {},
+          "figma": {
+            "component": "Deck parts / Line under the page",
+            "properties": {
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-footline",
+            "attributes": {
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "color/ink",
+            "color/ink-4",
+            "layout/margin-bottom"
+          ]
+        },
+        {
+          "id": "chapters",
+          "ko": "부분 목록",
+          "en": "List of parts",
+          "also": [
+            "차례",
+            "장 목록"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "로마 숫자와 이름",
+            "흐린 한 줄",
+            "문서의 부분들"
+          ],
+          "use": "문서가 어떤 부분으로 되어 있는지 번호와 이름으로 늘어놓을 때.",
+          "diff": {},
+          "figma": {
+            "component": "Deck parts / List of parts",
+            "properties": {
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-chapters",
+            "attributes": {
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "mode": "light"
+          },
+          "parts": {
+            "item": "부분",
+            "name": "이름",
+            "line": "한 줄"
+          },
+          "tokens": [
+            "color/ink-4",
+            "layout/leading-label",
+            "layout/weight-strong"
+          ]
+        },
+        {
+          "id": "toc",
+          "ko": "쪽 찾아보기",
+          "en": "Index",
+          "also": [
+            "목차",
+            "인덱스"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "종류, 이름, 쪽 번호",
+            "세 단 표",
+            "찾아보기"
+          ],
+          "use": "종류별로 이름과 그 쪽 번호를 세 단으로 적을 때.",
+          "diff": {},
+          "figma": {
+            "component": "Deck parts / Index",
+            "properties": {
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-toc",
+            "attributes": {
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "mode": "light"
+          },
+          "parts": {
+            "kind": "종류",
+            "names": "이름",
+            "pages": "쪽"
+          },
+          "tokens": [
+            "layout/weight-text"
+          ]
+        },
+        {
+          "id": "pairs",
+          "ko": "짝 줄",
+          "en": "Key-text pairs",
+          "also": [
+            "물음과 답",
+            "항목 줄"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "작은 머리글과 한 줄",
+            "답하는 줄은 진하게",
+            "왜 줄"
+          ],
+          "use": "작은 머리글과 한 줄을 짝지어 쌓고, 답이 되는 줄을 진하게 둘 때.",
+          "diff": {},
+          "figma": {
+            "component": "Deck parts / Key-text pairs",
+            "properties": {
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-pairs",
+            "attributes": {
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "mode": "light"
+          },
+          "parts": {
+            "row": "줄",
+            "key": "머리글",
+            "text": "글"
+          },
+          "tokens": [
+            "color/ink",
+            "color/ink-3",
+            "color/ink-4"
+          ]
+        },
+        {
+          "id": "points",
+          "ko": "요점 줄",
+          "en": "Points",
+          "also": [
+            "글머리표",
+            "불릿"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "포인트 색 점",
+            "짧은 요점",
+            "세 줄 남짓"
+          ],
+          "use": "짧은 요점 몇 줄을 점 하나씩 앞에 두고 적을 때.",
+          "diff": {},
+          "figma": {
+            "component": "Deck parts / Points",
+            "properties": {
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-points",
+            "attributes": {
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "color/ink-2",
+            "color/accent"
+          ]
+        },
+        {
+          "id": "tagged",
+          "ko": "이름표 사진",
+          "en": "Tagged picture",
+          "also": [
+            "라벨 사진",
+            "태그 사진"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "왼쪽 아래 이름표",
+            "사진 위 흰 띠",
+            "참고 사진"
+          ],
+          "use": "사진 왼쪽 아래에 이름표를 붙여 무엇인지 적을 때.",
+          "diff": {},
+          "figma": {
+            "component": "Deck parts / Tagged picture",
+            "properties": {
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-tagged",
+            "attributes": {
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "mode": "light"
+          },
+          "parts": {
+            "tag": "이름표"
+          },
+          "tokens": [
+            "color/ground",
+            "color/ink",
+            "layout/leading-label",
+            "layout/radius-picture"
+          ]
+        },
+        {
+          "id": "wall",
+          "ko": "사진 벽",
+          "en": "Picture wall",
+          "also": [
+            "모자이크",
+            "사진 모음"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "작은 사진 빽빽이",
+            "한 줄에 열둘",
+            "두 칸 사진"
+          ],
+          "use": "많은 참고 사진을 작게 빽빽이 모아 한눈에 보일 때.",
+          "diff": {},
+          "figma": {
+            "component": "Deck parts / Picture wall",
+            "properties": {
+              "Mode": [
+                "Light",
+                "Dark"
+              ]
+            }
+          },
+          "html": {
+            "class": "layout-wall",
+            "attributes": {
+              "data-mode": [
+                "light",
+                "dark"
+              ]
+            }
+          },
+          "defaults": {
+            "mode": "light"
+          },
+          "parts": {},
+          "tokens": [
+            "color/ground",
+            "color/ground-2",
+            "color/line-2",
+            "line/hair",
+            "layout/radius-picture",
+            "layout/color-placeholder"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "templates",
+      "ko": "쪽 템플릿",
+      "en": "Page templates",
+      "system": "layout",
+      "group": "templates",
+      "kind": "template",
+      "note": "쪽의 종류마다 하나. 누르면 오른쪽에서 틀을 바꾸고, 크게 열어 그리드와 슬롯을 본다.",
+      "items": [
+        {
+          "id": "template-cover",
+          "ko": "표지",
+          "en": "Cover",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "표지",
+            "두 문서 모두",
+            "표지",
+            "첫 쪽",
+            "제목 쪽"
+          ],
+          "use": "문서의 첫 쪽. 이름, 문서 종류, 곳과 날짜, 사무소 마크를 가운데 한 덩어리로.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Cover",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ]
+            }
+          },
+          "html": {
+            "class": "template-cover",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3"
+          },
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "template-contents",
+          "ko": "차례",
+          "en": "Contents",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "차례",
+            "16:9 발표",
+            "차례",
+            "목차",
+            "부분"
+          ],
+          "use": "문서가 어떤 부분으로 되어 있는지 보일 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Contents",
+            "properties": {}
+          },
+          "html": {
+            "class": "template-contents",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "template-opener",
+          "ko": "여는 쪽",
+          "en": "Part opener",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "여는 쪽",
+            "A3 문서",
+            "간지",
+            "부분 시작",
+            "연혁"
+          ],
+          "use": "문서의 한 부분을 여는 쪽. 어두운 사진, 가운데 이름, 아래 연혁 줄.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Part opener",
+            "properties": {}
+          },
+          "html": {
+            "class": "template-opener",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "template-bleed",
+          "ko": "사진 가득",
+          "en": "Full-bleed picture",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "사진 가득",
+            "두 문서 모두",
+            "전면 사진",
+            "배경 사진",
+            "풀 블리드"
+          ],
+          "use": "사진 한 장이 쪽 전체를 채우고 그 위에 짧은 글을 얹을 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Full-bleed picture",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ]
+            }
+          },
+          "html": {
+            "class": "template-bleed",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3"
+          },
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "template-building",
+          "ko": "건물 쪽",
+          "en": "Building",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "건물 쪽",
+            "A3 문서",
+            "건물 소개",
+            "시설",
+            "평면"
+          ],
+          "use": "건물 하나를 큰 사진 위에 글, 표, 위치도, 평면, 사진 두 장으로 보일 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Building",
+            "properties": {}
+          },
+          "html": {
+            "class": "template-building",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "template-picture-text",
+          "ko": "사진과 글",
+          "en": "Pictures and text",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "사진과 글",
+            "두 문서 모두",
+            "사진 왼쪽 글 오른쪽",
+            "개요와 본문",
+            "두 단"
+          ],
+          "use": "왼쪽에 사진, 오른쪽에 요약 표와 본문을 둘 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Pictures and text",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ]
+            }
+          },
+          "html": {
+            "class": "template-picture-text",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3"
+          },
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "template-map-tiles",
+          "ko": "지도와 사진",
+          "en": "Map and tiles",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "지도와 사진",
+            "A3 문서",
+            "지도",
+            "사진 격자",
+            "위치"
+          ],
+          "use": "번호 붙은 지도와 같은 번호의 사진 격자를 나란히 둘 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Map and tiles",
+            "properties": {}
+          },
+          "html": {
+            "class": "template-map-tiles",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "template-plan-key",
+          "ko": "도면과 열쇠 단",
+          "en": "Plan and key",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "도면과 열쇠 단",
+            "두 문서 모두",
+            "도면 설명",
+            "범례",
+            "번호 풀이"
+          ],
+          "use": "왼쪽에 도면, 오른쪽에 범례와 번호 붙은 곳들을 풀어 적을 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Plan and key",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ]
+            }
+          },
+          "html": {
+            "class": "template-plan-key",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3"
+          },
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "template-picture-row",
+          "ko": "사진 줄",
+          "en": "Row of pictures",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "사진 줄",
+            "두 문서 모두",
+            "사진 나열",
+            "사례",
+            "비교 사진"
+          ],
+          "use": "사진 여럿을 한 줄로 두고 사진마다 이름과 한 줄, 아래에 표를 둘 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Row of pictures",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ]
+            }
+          },
+          "html": {
+            "class": "template-picture-row",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3"
+          },
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "template-comparison",
+          "ko": "나란히 비교",
+          "en": "Comparison",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "나란히 비교",
+            "A3 문서",
+            "비교",
+            "대안",
+            "사례 비교"
+          ],
+          "use": "서너 곳을 도면, 수치, 사진으로 나란히 견줄 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Comparison",
+            "properties": {}
+          },
+          "html": {
+            "class": "template-comparison",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "template-terms",
+          "ko": "낱말 표",
+          "en": "Terms",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "낱말 표",
+            "두 문서 모두",
+            "키워드",
+            "개념",
+            "낱말"
+          ],
+          "use": "몇 개의 낱말을 가로로 읽히게 펼쳐 둘 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Terms",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ]
+            }
+          },
+          "html": {
+            "class": "template-terms",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3"
+          },
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "template-schedule",
+          "ko": "일정표",
+          "en": "Schedule",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "일정표",
+            "두 문서 모두",
+            "일정",
+            "공정",
+            "간트"
+          ],
+          "use": "일정표 하나로 한 쪽을 채울 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Schedule",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ]
+            }
+          },
+          "html": {
+            "class": "template-schedule",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3"
+          },
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "template-work-table",
+          "ko": "업무 표",
+          "en": "Work table",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "업무 표",
+            "두 문서 모두",
+            "업무 범위",
+            "단계별 일",
+            "산출물"
+          ],
+          "use": "단계, 할 일, 낼 것, 기간을 표로 적을 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Work table",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ]
+            }
+          },
+          "html": {
+            "class": "template-work-table",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3"
+          },
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "template-roles",
+          "ko": "역할 단",
+          "en": "Roles",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "역할 단",
+            "두 문서 모두",
+            "조직",
+            "역할 분담",
+            "참여 회사"
+          ],
+          "use": "누가 무엇을 맡는지 단으로 나눠 적을 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Roles",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ]
+            }
+          },
+          "html": {
+            "class": "template-roles",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3"
+          },
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "template-phases",
+          "ko": "단계",
+          "en": "Phases",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "단계",
+            "A3 문서",
+            "단계",
+            "순서",
+            "공정"
+          ],
+          "use": "지도 위 단계 표시와 단계마다 사진과 몇 줄을 둘 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Phases",
+            "properties": {}
+          },
+          "html": {
+            "class": "template-phases",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "template-time-axis",
+          "ko": "시간 축",
+          "en": "Time axis",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "시간 축",
+            "A3 문서",
+            "하루",
+            "시간표",
+            "행사 흐름"
+          ],
+          "use": "시각을 한 줄에 두고 그 위아래에 사진을 걸 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Time axis",
+            "properties": {}
+          },
+          "html": {
+            "class": "template-time-axis",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "template-big-number",
+          "ko": "큰 숫자",
+          "en": "Big number",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "큰 숫자",
+            "16:9 발표",
+            "큰 숫자",
+            "수치 강조",
+            "핵심 수치"
+          ],
+          "use": "어두운 바탕에 그림 하나와 큰 숫자 하나를 보일 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Big number",
+            "properties": {}
+          },
+          "html": {
+            "class": "template-big-number",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "template-card-grid",
+          "ko": "카드 격자",
+          "en": "Card grid",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "카드 격자",
+            "16:9 발표",
+            "카드",
+            "격자",
+            "매트릭스"
+          ],
+          "use": "탭으로 고르는 번호 카드 격자와 펼친 카드 하나를 둘 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Card grid",
+            "properties": {}
+          },
+          "html": {
+            "class": "template-card-grid",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "template-stage-card",
+          "ko": "무대와 옆 카드",
+          "en": "Stage and card",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "무대와 옆 카드",
+            "16:9 발표",
+            "장면",
+            "옆 카드",
+            "쓰임"
+          ],
+          "use": "장면이 쪽을 채우고 오른쪽에 흰 카드를 둘 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Stage and card",
+            "properties": {}
+          },
+          "html": {
+            "class": "template-stage-card",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "template-flow",
+          "ko": "흐름",
+          "en": "Flow",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "흐름",
+            "16:9 발표",
+            "흐름",
+            "연결",
+            "논리"
+          ],
+          "use": "단마다 줄을 두고 줄과 줄을 곡선으로 이을 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Flow",
+            "properties": {}
+          },
+          "html": {
+            "class": "template-flow",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "template-picture-wall",
+          "ko": "사진 벽",
+          "en": "Picture wall",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "사진 벽",
+            "16:9 발표",
+            "사진 모음",
+            "모자이크",
+            "참고 사진"
+          ],
+          "use": "어두운 바탕에 작은 사진을 빽빽이 모을 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Picture wall",
+            "properties": {}
+          },
+          "html": {
+            "class": "template-picture-wall",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "template-profile",
+          "ko": "회사 소개",
+          "en": "Office profile",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "회사 소개",
+            "두 문서 모두",
+            "회사 소개",
+            "실적",
+            "사무소"
+          ],
+          "use": "사무소의 마크, 말, 사실, 해마다 한 일을 한 쪽에 둘 때.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Office profile",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ]
+            }
+          },
+          "html": {
+            "class": "template-profile",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3"
+          },
+          "parts": {},
+          "tokens": []
+        },
+        {
+          "id": "template-closing",
+          "ko": "닫는 쪽",
+          "en": "Closing",
+          "also": [],
+          "kind": "template",
+          "avoid": false,
+          "keywords": [
+            "닫는 쪽",
+            "두 문서 모두",
+            "끝 쪽",
+            "마무리",
+            "감사"
+          ],
+          "use": "문서의 끝 쪽. 표지 자리에 한마디만.",
+          "diff": {},
+          "figma": {
+            "component": "Page templates / Closing",
+            "properties": {
+              "Frame": [
+                "A3",
+                "Wide"
+              ]
+            }
+          },
+          "html": {
+            "class": "template-closing",
+            "attributes": {
+              "data-frame": [
+                "a3",
+                "wide"
+              ]
+            }
+          },
+          "defaults": {
+            "frame": "a3"
+          },
+          "parts": {},
+          "tokens": []
         }
       ]
     }
@@ -18428,37 +21713,37 @@
       "derived": false
     },
     {
-      "path": "layout/rail",
-      "css": "--layout-rail",
+      "path": "screen/rail",
+      "css": "--screen-rail",
       "type": "size",
-      "group": "layout",
+      "group": "screen",
       "system": "shared",
       "ko": "아이콘 줄 폭",
       "derived": false
     },
     {
-      "path": "layout/side",
-      "css": "--layout-side",
+      "path": "screen/side",
+      "css": "--screen-side",
       "type": "size",
-      "group": "layout",
+      "group": "screen",
       "system": "shared",
       "ko": "왼쪽 판 폭",
       "derived": false
     },
     {
-      "path": "layout/aside",
-      "css": "--layout-aside",
+      "path": "screen/aside",
+      "css": "--screen-aside",
       "type": "size",
-      "group": "layout",
+      "group": "screen",
       "system": "shared",
       "ko": "오른쪽 판 폭",
       "derived": false
     },
     {
-      "path": "layout/status",
-      "css": "--layout-status",
+      "path": "screen/status",
+      "css": "--screen-status",
       "type": "size",
-      "group": "layout",
+      "group": "screen",
       "system": "shared",
       "ko": "상태 줄 높이",
       "derived": false
@@ -19181,6 +22466,654 @@
       "group": "draw size",
       "system": "drawing",
       "ko": "대지 경계 빈 길이",
+      "derived": false
+    },
+    {
+      "path": "layout/type-title",
+      "css": "--layout-type-title",
+      "type": "size",
+      "group": "layout type",
+      "system": "layout",
+      "ko": "쪽 제목",
+      "derived": false
+    },
+    {
+      "path": "layout/type-head",
+      "css": "--layout-type-head",
+      "type": "size",
+      "group": "layout type",
+      "system": "layout",
+      "ko": "묶음 이름",
+      "derived": false
+    },
+    {
+      "path": "layout/type-subhead",
+      "css": "--layout-type-subhead",
+      "type": "size",
+      "group": "layout type",
+      "system": "layout",
+      "ko": "일정표 줄 이름",
+      "derived": false
+    },
+    {
+      "path": "layout/type-lead",
+      "css": "--layout-type-lead",
+      "type": "size",
+      "group": "layout type",
+      "system": "layout",
+      "ko": "제목 아래 한 줄",
+      "derived": false
+    },
+    {
+      "path": "layout/type-small",
+      "css": "--layout-type-small",
+      "type": "size",
+      "group": "layout type",
+      "system": "layout",
+      "ko": "표 칸, 카드 글",
+      "derived": false
+    },
+    {
+      "path": "layout/type-body",
+      "css": "--layout-type-body",
+      "type": "size",
+      "group": "layout type",
+      "system": "layout",
+      "ko": "본문",
+      "derived": false
+    },
+    {
+      "path": "layout/type-label",
+      "css": "--layout-type-label",
+      "type": "size",
+      "group": "layout type",
+      "system": "layout",
+      "ko": "사진 설명, 표 머리",
+      "derived": false
+    },
+    {
+      "path": "layout/type-remark",
+      "css": "--layout-type-remark",
+      "type": "size",
+      "group": "layout type",
+      "system": "layout",
+      "ko": "출처, 크레딧",
+      "derived": false
+    },
+    {
+      "path": "layout/type-note",
+      "css": "--layout-type-note",
+      "type": "size",
+      "group": "layout type",
+      "system": "layout",
+      "ko": "주석, 단계 막대",
+      "derived": false
+    },
+    {
+      "path": "layout/type-fine",
+      "css": "--layout-type-fine",
+      "type": "size",
+      "group": "layout type",
+      "system": "layout",
+      "ko": "카드, 숫자 아래 작은 줄",
+      "derived": false
+    },
+    {
+      "path": "layout/type-mark",
+      "css": "--layout-type-mark",
+      "type": "size",
+      "group": "layout type",
+      "system": "layout",
+      "ko": "번호 원 안 숫자",
+      "derived": false
+    },
+    {
+      "path": "layout/type-figure",
+      "css": "--layout-type-figure",
+      "type": "size",
+      "group": "layout type",
+      "system": "layout",
+      "ko": "표지 이름",
+      "derived": false
+    },
+    {
+      "path": "layout/type-display",
+      "css": "--layout-type-display",
+      "type": "size",
+      "group": "layout type",
+      "system": "layout",
+      "ko": "닫는 쪽 큰 글",
+      "derived": false
+    },
+    {
+      "path": "layout/type-display-s",
+      "css": "--layout-type-display-s",
+      "type": "size",
+      "group": "layout type",
+      "system": "layout",
+      "ko": "큰 글 (작게)",
+      "derived": false
+    },
+    {
+      "path": "layout/type-display-m",
+      "css": "--layout-type-display-m",
+      "type": "size",
+      "group": "layout type",
+      "system": "layout",
+      "ko": "큰 글 (보통)",
+      "derived": false
+    },
+    {
+      "path": "layout/type-number",
+      "css": "--layout-type-number",
+      "type": "size",
+      "group": "layout type",
+      "system": "layout",
+      "ko": "보여 주는 숫자",
+      "derived": false
+    },
+    {
+      "path": "layout/type-nav",
+      "css": "--layout-type-nav",
+      "type": "size",
+      "group": "layout type",
+      "system": "layout",
+      "ko": "이전, 다음 버튼",
+      "derived": false
+    },
+    {
+      "path": "layout/type-card",
+      "css": "--layout-type-card",
+      "type": "size",
+      "group": "layout type",
+      "system": "layout",
+      "ko": "카드 이름",
+      "derived": false
+    },
+    {
+      "path": "layout/leading-title",
+      "css": "--layout-leading-title",
+      "type": "number",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "쪽 제목 줄 간격",
+      "derived": false
+    },
+    {
+      "path": "layout/leading-head",
+      "css": "--layout-leading-head",
+      "type": "number",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "묶음 이름 줄 간격",
+      "derived": false
+    },
+    {
+      "path": "layout/leading-subhead",
+      "css": "--layout-leading-subhead",
+      "type": "number",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "일정표 줄 이름 줄 간격",
+      "derived": false
+    },
+    {
+      "path": "layout/leading-lead",
+      "css": "--layout-leading-lead",
+      "type": "number",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "제목 아래 한 줄 줄 간격",
+      "derived": false
+    },
+    {
+      "path": "layout/leading-small",
+      "css": "--layout-leading-small",
+      "type": "number",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "표 칸 줄 간격",
+      "derived": false
+    },
+    {
+      "path": "layout/leading-body",
+      "css": "--layout-leading-body",
+      "type": "number",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "본문 줄 간격",
+      "derived": false
+    },
+    {
+      "path": "layout/leading-label",
+      "css": "--layout-leading-label",
+      "type": "number",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "사진 설명 줄 간격",
+      "derived": false
+    },
+    {
+      "path": "layout/leading-remark",
+      "css": "--layout-leading-remark",
+      "type": "number",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "출처 줄 간격",
+      "derived": false
+    },
+    {
+      "path": "layout/leading-note",
+      "css": "--layout-leading-note",
+      "type": "number",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "주석 줄 간격",
+      "derived": false
+    },
+    {
+      "path": "layout/leading-fine",
+      "css": "--layout-leading-fine",
+      "type": "number",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "작은 줄 줄 간격",
+      "derived": false
+    },
+    {
+      "path": "layout/leading-mark",
+      "css": "--layout-leading-mark",
+      "type": "number",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "번호 원 줄 간격",
+      "derived": false
+    },
+    {
+      "path": "layout/leading-figure",
+      "css": "--layout-leading-figure",
+      "type": "number",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "표지 이름 줄 간격",
+      "derived": false
+    },
+    {
+      "path": "layout/leading-display",
+      "css": "--layout-leading-display",
+      "type": "number",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "큰 글 줄 간격",
+      "derived": false
+    },
+    {
+      "path": "layout/leading-display-s",
+      "css": "--layout-leading-display-s",
+      "type": "number",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "큰 글 (작게) 줄 간격",
+      "derived": false
+    },
+    {
+      "path": "layout/leading-display-m",
+      "css": "--layout-leading-display-m",
+      "type": "number",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "큰 글 (보통) 줄 간격",
+      "derived": false
+    },
+    {
+      "path": "layout/leading-number",
+      "css": "--layout-leading-number",
+      "type": "number",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "숫자 줄 간격",
+      "derived": false
+    },
+    {
+      "path": "layout/tracking-title",
+      "css": "--layout-tracking-title",
+      "type": "text",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "쪽 제목 자간",
+      "derived": false
+    },
+    {
+      "path": "layout/tracking-figure",
+      "css": "--layout-tracking-figure",
+      "type": "text",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "표지 이름 자간",
+      "derived": false
+    },
+    {
+      "path": "layout/tracking-display",
+      "css": "--layout-tracking-display",
+      "type": "text",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "큰 글 자간",
+      "derived": false
+    },
+    {
+      "path": "layout/tracking-number",
+      "css": "--layout-tracking-number",
+      "type": "text",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "숫자 자간",
+      "derived": false
+    },
+    {
+      "path": "layout/weight-title",
+      "css": "--layout-weight-title",
+      "type": "number",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "제목 굵기",
+      "derived": false
+    },
+    {
+      "path": "layout/weight-text",
+      "css": "--layout-weight-text",
+      "type": "number",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "글 굵기",
+      "derived": false
+    },
+    {
+      "path": "layout/weight-note",
+      "css": "--layout-weight-note",
+      "type": "number",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "주석 굵기",
+      "derived": false
+    },
+    {
+      "path": "layout/weight-strong",
+      "css": "--layout-weight-strong",
+      "type": "number",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "강조 굵기",
+      "derived": false
+    },
+    {
+      "path": "layout/weight-number",
+      "css": "--layout-weight-number",
+      "type": "number",
+      "group": "layout leading",
+      "system": "layout",
+      "ko": "숫자 굵기",
+      "derived": false
+    },
+    {
+      "path": "layout/page-w",
+      "css": "--layout-page-w",
+      "type": "size",
+      "group": "layout page",
+      "system": "layout",
+      "ko": "쪽 너비",
+      "derived": false
+    },
+    {
+      "path": "layout/page-h",
+      "css": "--layout-page-h",
+      "type": "size",
+      "group": "layout page",
+      "system": "layout",
+      "ko": "쪽 높이",
+      "derived": false
+    },
+    {
+      "path": "layout/margin-x",
+      "css": "--layout-margin-x",
+      "type": "size",
+      "group": "layout page",
+      "system": "layout",
+      "ko": "옆 여백",
+      "derived": false
+    },
+    {
+      "path": "layout/margin-top",
+      "css": "--layout-margin-top",
+      "type": "size",
+      "group": "layout page",
+      "system": "layout",
+      "ko": "제목 위",
+      "derived": false
+    },
+    {
+      "path": "layout/margin-bottom",
+      "css": "--layout-margin-bottom",
+      "type": "size",
+      "group": "layout page",
+      "system": "layout",
+      "ko": "내용 아래",
+      "derived": false
+    },
+    {
+      "path": "layout/head-h",
+      "css": "--layout-head-h",
+      "type": "size",
+      "group": "layout page",
+      "system": "layout",
+      "ko": "제목 묶음 높이",
+      "derived": false
+    },
+    {
+      "path": "layout/title-h",
+      "css": "--layout-title-h",
+      "type": "size",
+      "group": "layout page",
+      "system": "layout",
+      "ko": "제목 줄 높이",
+      "derived": false
+    },
+    {
+      "path": "layout/lead-w",
+      "css": "--layout-lead-w",
+      "type": "size",
+      "group": "layout page",
+      "system": "layout",
+      "ko": "한 줄 최대 너비",
+      "derived": false
+    },
+    {
+      "path": "layout/lead-gap",
+      "css": "--layout-lead-gap",
+      "type": "size",
+      "group": "layout page",
+      "system": "layout",
+      "ko": "제목과 한 줄 사이",
+      "derived": false
+    },
+    {
+      "path": "layout/columns",
+      "css": "--layout-columns",
+      "type": "number",
+      "group": "layout page",
+      "system": "layout",
+      "ko": "칸 수",
+      "derived": false
+    },
+    {
+      "path": "layout/rows",
+      "css": "--layout-rows",
+      "type": "number",
+      "group": "layout page",
+      "system": "layout",
+      "ko": "줄 수",
+      "derived": false
+    },
+    {
+      "path": "layout/gutter",
+      "css": "--layout-gutter",
+      "type": "size",
+      "group": "layout page",
+      "system": "layout",
+      "ko": "칸 사이",
+      "derived": false
+    },
+    {
+      "path": "layout/brand-x",
+      "css": "--layout-brand-x",
+      "type": "size",
+      "group": "layout furniture",
+      "system": "layout",
+      "ko": "로고 왼쪽",
+      "derived": false
+    },
+    {
+      "path": "layout/brand-top",
+      "css": "--layout-brand-top",
+      "type": "size",
+      "group": "layout furniture",
+      "system": "layout",
+      "ko": "로고 위",
+      "derived": false
+    },
+    {
+      "path": "layout/brand-size",
+      "css": "--layout-brand-size",
+      "type": "size",
+      "group": "layout furniture",
+      "system": "layout",
+      "ko": "로고 크기",
+      "derived": false
+    },
+    {
+      "path": "layout/steps-top",
+      "css": "--layout-steps-top",
+      "type": "size",
+      "group": "layout furniture",
+      "system": "layout",
+      "ko": "단계 막대 위",
+      "derived": false
+    },
+    {
+      "path": "layout/steps-right",
+      "css": "--layout-steps-right",
+      "type": "size",
+      "group": "layout furniture",
+      "system": "layout",
+      "ko": "단계 막대 오른쪽",
+      "derived": false
+    },
+    {
+      "path": "layout/number-bottom",
+      "css": "--layout-number-bottom",
+      "type": "size",
+      "group": "layout furniture",
+      "system": "layout",
+      "ko": "쪽 번호 아래",
+      "derived": false
+    },
+    {
+      "path": "layout/nav-bottom",
+      "css": "--layout-nav-bottom",
+      "type": "size",
+      "group": "layout furniture",
+      "system": "layout",
+      "ko": "이전, 다음 아래",
+      "derived": false
+    },
+    {
+      "path": "layout/nav-x",
+      "css": "--layout-nav-x",
+      "type": "size",
+      "group": "layout furniture",
+      "system": "layout",
+      "ko": "이전, 다음 옆",
+      "derived": false
+    },
+    {
+      "path": "layout/caption-gap",
+      "css": "--layout-caption-gap",
+      "type": "size",
+      "group": "layout part",
+      "system": "layout",
+      "ko": "사진과 설명 사이",
+      "derived": false
+    },
+    {
+      "path": "layout/facts-row",
+      "css": "--layout-facts-row",
+      "type": "size",
+      "group": "layout part",
+      "system": "layout",
+      "ko": "요약 표 줄 높이",
+      "derived": false
+    },
+    {
+      "path": "layout/mark",
+      "css": "--layout-mark",
+      "type": "size",
+      "group": "layout part",
+      "system": "layout",
+      "ko": "번호 원",
+      "derived": false
+    },
+    {
+      "path": "layout/radius-picture",
+      "css": "--layout-radius-picture",
+      "type": "size",
+      "group": "layout part",
+      "system": "layout",
+      "ko": "사진 모서리",
+      "derived": false
+    },
+    {
+      "path": "layout/radius-card",
+      "css": "--layout-radius-card",
+      "type": "size",
+      "group": "layout part",
+      "system": "layout",
+      "ko": "카드 모서리",
+      "derived": false
+    },
+    {
+      "path": "layout/color-bar",
+      "css": "--layout-color-bar",
+      "type": "color",
+      "group": "layout part",
+      "system": "layout",
+      "ko": "단계 막대 글자",
+      "derived": true
+    },
+    {
+      "path": "layout/color-placeholder",
+      "css": "--layout-color-placeholder",
+      "type": "color",
+      "group": "layout part",
+      "system": "layout",
+      "ko": "사진 없는 자리",
+      "derived": true
+    },
+    {
+      "path": "layout/motion-turn",
+      "css": "--layout-motion-turn",
+      "type": "time",
+      "group": "layout part",
+      "system": "layout",
+      "ko": "쪽 넘김 시간",
+      "derived": false
+    },
+    {
+      "path": "layout/motion-ease",
+      "css": "--layout-motion-ease",
+      "type": "text",
+      "group": "layout part",
+      "system": "layout",
+      "ko": "쪽 넘김 곡선",
       "derived": false
     }
   ]

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UI 시스템</title>
-<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="../fonts/fonts.css">
 <!-- level 1: raw values -->
 <link rel="stylesheet" href="tokens.raw.css">
 <!-- level 2: semantic roles, then the themes that re-point them -->
@@ -44,7 +44,38 @@
 <link rel="stylesheet" href="topics/design-styles.css">
 <link rel="stylesheet" href="topics/dark-patterns.css">
 <link rel="stylesheet" href="topics/psychology.css">
-<!-- the catalogue page itself -->
+<!-- layout system: its values, the document medium (scoped to .layout-page), the frame, parts, the templates -->
+<link rel="stylesheet" href="../layout/tokens.raw.css">
+<link rel="stylesheet" href="../layout/tokens.semantic.css">
+<link rel="stylesheet" href="../layout/themes/document.css">
+<link rel="stylesheet" href="../layout/layout.css">
+<link rel="stylesheet" href="../layout/parts.css">
+<link rel="stylesheet" href="../layout/parts.a3.css">
+<link rel="stylesheet" href="../layout/parts.deck.css">
+<link rel="stylesheet" href="../layout/schedule.css">
+<link rel="stylesheet" href="../templates/cover.css">
+<link rel="stylesheet" href="../templates/contents.css">
+<link rel="stylesheet" href="../templates/opener.css">
+<link rel="stylesheet" href="../templates/bleed.css">
+<link rel="stylesheet" href="../templates/building.css">
+<link rel="stylesheet" href="../templates/picture-text.css">
+<link rel="stylesheet" href="../templates/map-tiles.css">
+<link rel="stylesheet" href="../templates/plan-key.css">
+<link rel="stylesheet" href="../templates/picture-row.css">
+<link rel="stylesheet" href="../templates/comparison.css">
+<link rel="stylesheet" href="../templates/terms.css">
+<link rel="stylesheet" href="../templates/schedule.css">
+<link rel="stylesheet" href="../templates/work-table.css">
+<link rel="stylesheet" href="../templates/roles.css">
+<link rel="stylesheet" href="../templates/phases.css">
+<link rel="stylesheet" href="../templates/time-axis.css">
+<link rel="stylesheet" href="../templates/big-number.css">
+<link rel="stylesheet" href="../templates/card-grid.css">
+<link rel="stylesheet" href="../templates/stage-card.css">
+<link rel="stylesheet" href="../templates/flow.css">
+<link rel="stylesheet" href="../templates/picture-wall.css">
+<link rel="stylesheet" href="../templates/profile.css">
+<link rel="stylesheet" href="../templates/closing.css">
 <!-- drawing system: its values, shared sheet, topics -->
 <link rel="stylesheet" href="../drawing/tokens.draw.css">
 <link rel="stylesheet" href="../drawing/draw.css">
@@ -53,7 +84,7 @@
 <link rel="stylesheet" href="../drawing/topics/labels.css">
 <link rel="stylesheet" href="../drawing/topics/frames.css">
 <link rel="stylesheet" href="../drawing/topics/cad.css">
-
+<!-- the catalogue page itself -->
 <link rel="stylesheet" href="catalog.css">
 </head>
 <body>
@@ -112,6 +143,41 @@
 <script src="../drawing/topics/labels.js"></script>
 <script src="../drawing/topics/frames.js"></script>
 <script src="../drawing/topics/cad.js"></script>
+<script src="../layout/layout.js"></script>
+<script src="../layout/schedule.js"></script>
+<script src="../templates/cover.js"></script>
+<script src="../templates/contents.js"></script>
+<script src="../templates/opener.js"></script>
+<script src="../templates/bleed.js"></script>
+<script src="../templates/building.js"></script>
+<script src="../templates/picture-text.js"></script>
+<script src="../templates/map-tiles.js"></script>
+<script src="../templates/plan-key.js"></script>
+<script src="../templates/picture-row.js"></script>
+<script src="../templates/comparison.js"></script>
+<script src="../templates/terms.js"></script>
+<script src="../templates/schedule.js"></script>
+<script src="../templates/work-table.js"></script>
+<script src="../templates/roles.js"></script>
+<script src="../templates/phases.js"></script>
+<script src="../templates/time-axis.js"></script>
+<script src="../templates/big-number.js"></script>
+<script src="../templates/card-grid.js"></script>
+<script src="../templates/stage-card.js"></script>
+<script src="../templates/flow.js"></script>
+<script src="../templates/picture-wall.js"></script>
+<script src="../templates/profile.js"></script>
+<script src="../templates/closing.js"></script>
+<script src="../layout/overlay.js"></script>
+<script src="../layout/tokens.js"></script>
+<script src="../layout/topics/sample.js"></script>
+<script src="../layout/topics/page-frame.js"></script>
+<script src="../layout/topics/type-roles.js"></script>
+<script src="../layout/topics/furniture.js"></script>
+<script src="../layout/topics/page-parts.js"></script>
+<script src="../layout/topics/a3-parts.js"></script>
+<script src="../layout/topics/deck-parts.js"></script>
+<script src="../layout/topics/templates.js"></script>
 <script src="catalog.js"></script>
 </body>
 </html>

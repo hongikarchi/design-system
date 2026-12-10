@@ -27,24 +27,33 @@ const missing = [];
 for (const src of scripts) {
   const file = path.join(dir, src);
   if (!fs.existsSync(file)) { missing.push(src); continue; }
-  vm.runInContext(fs.readFileSync(file, 'utf8') + '\n;globalThis.UI = window.UI;', sandbox, { filename: src });
+  vm.runInContext(fs.readFileSync(file, 'utf8') + '\n;globalThis.UI = window.UI; globalThis.Layout = window.Layout;', sandbox, { filename: src });
 }
 
 /* each component's markup: the default, then one property changed at a time (as the page's
    "all variants" panel shows). Items drawn only in a browser are listed as such. */
 const UI = sandbox.window.UI;
-/* a drawing topic needs the drawing values and the shared sheet instead of the UI parts */
-const cssFor = t => (UI.topics.find(x => x.id === t) || {}).system === 'drawing'
-  ? ['tokens.raw.css', '../drawing/tokens.draw.css', '../drawing/draw.css', `../drawing/topics/${t}.css`].filter(c => fs.existsSync(path.join(dir, c)))
-  : ['tokens.raw.css', 'tokens.semantic.css', 'ui.css', `topics/${t}.css`].filter(c => fs.existsSync(path.join(dir, c)));
+/* a drawing topic needs the drawing values and the shared sheet instead of the UI parts; a layout topic needs the
+   page medium, the layout sheet and its parts, and a template its own sheet (the files index.html loads from layout/) */
+const layoutCss = [...html.matchAll(/<link rel="stylesheet" href="(\.\.\/(?:layout|templates)\/[^"]+)"/g)].map(m => m[1]);
+const have = list => list.filter(c => fs.existsSync(path.join(dir, c)));
+const cssFor = (t, it) => {
+  const sys = (UI.topics.find(x => x.id === t) || {}).system;
+  if (sys === 'drawing') return have(['tokens.raw.css', '../drawing/tokens.draw.css', '../drawing/draw.css', `../drawing/topics/${t}.css`]);
+  if (sys === 'layout') {
+    const own = it && it.template ? layoutCss.filter(c => c === `../templates/${it.template}.css`) : [];
+    return have(['tokens.raw.css', 'tokens.semantic.css', ...layoutCss.filter(c => c.startsWith('../layout/')), ...own, '../drawing/tokens.draw.css', '../drawing/draw.css']);
+  }
+  return have(['tokens.raw.css', 'tokens.semantic.css', 'ui.css', `topics/${t}.css`]);
+};
 const comps = []; const browserOnly = [];
 for (const it of UI.items.values()) {
-  if (it.kind !== 'component' || !it.render) continue;
+  if (!it.render || !(it.kind === 'component' || (it.kind === 'template' && it.system === 'layout'))) continue;
   const d = UI.defaults(it);
   const list = [{}];
   for (const [k, vals] of Object.entries(it.props)) for (const v of vals.slice(1)) list.push({ [k]: v });
   try {
-    comps.push({ id: it.id, component: it.figma, css: cssFor(it.topic),
+    comps.push({ id: it.id, component: it.figma, css: cssFor(it.topic, it),
       variants: list.map(ch => ({ figma: Object.entries({ ...d, ...ch }).map(([k, v]) => UI.figmaProp(k, v)).join(', '), changed: ch, html: it.render({ ...d, ...ch }) })) });
   } catch { browserOnly.push(it.id); }
 }

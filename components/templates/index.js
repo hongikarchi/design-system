@@ -29,22 +29,8 @@
   function fitAll() { document.querySelectorAll(".layout-stage").forEach(L.fit); L.ready(document); if (cur) slots(); }
   var cur = null, frame = null, show = { grid: false, slots: false };
 
-  /* the slots of the open page, drawn over it with their names */
-  function slots() {
-    var page = open.querySelector(".layout-page"), old = page.querySelector(".tv-slots");
-    if (old) old.remove();
-    page.dataset.show = show.grid ? "grid" : "";
-    if (!show.slots) return;
-    var k = page.getBoundingClientRect().width / page.offsetWidth, p = page.getBoundingClientRect(), html = "";
-    page.querySelectorAll("[data-slot]").forEach(function (el) {
-      var r = el.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      html += '<i style="left:' + (r.left - p.left) / k + "px;top:" + (r.top - p.top) / k + "px;width:" + r.width / k + "px;height:" + r.height / k + 'px"><b>' + esc(el.dataset.slot) + "</b></i>";
-    });
-    var box = document.createElement("div");
-    box.className = "tv-slots"; box.innerHTML = html;
-    page.appendChild(box);
-  }
+  /* the grid and the slots of the open page (layout/overlay.js, shared with the catalogue) */
+  function slots() { L.overlay(open.querySelector(".layout-page"), show); }
   function render() {
     var t = L.templates[cur];
     open.innerHTML = '<div class="tv-bar"><b>' + esc(t.name) + "</b>" +

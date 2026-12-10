@@ -6,7 +6,9 @@
    The page says each thing once; what explains an element sits on the right, not in the cell.
    Nothing here is needed to use a component elsewhere.
    Address parameters, after "?" or "#":
-     topic=<id>  q=<words>  open=<item id>  theme=<id>  view=list  side=changes  print=1 */
+     topic=<id>  q=<words>  open=<item id>  theme=<id>  view=list  side=changes  print=1  big=<template item id>[/<frame>]
+   A layout item is a real page in a .layout-stage (components/layout/topics/sample.js); UI.lay.watch fits every
+   stage once it has a size. A page template opens large in the dialog #big, with its frame, grid and slots. */
 
 (function () {
   'use strict';
@@ -25,10 +27,13 @@
   };
   if (params.get('print')) root.dataset.print = 'true';
 
+  /* a system shows only the groups it has topics in, in this order (layout: 틀, 부품, 템플릿) */
   const GROUPS = [
+    { id: 'frame', ko: '틀' },
     { id: 'parts', ko: '부품' },
     { id: 'screens', ko: '화면' },
-    { id: 'terms', ko: '용어' }
+    { id: 'terms', ko: '용어' },
+    { id: 'templates', ko: '템플릿' }
   ];
   /* a theme is a file under themes/ linked in index.html; one whose file is not there is left out */
   const THEMES = [
@@ -61,6 +66,7 @@
     catch (err) { console.error(`UI: "${it.id}" failed to draw`, err); return `<p class="cell__err">${esc(it.id)}: ${esc(err.message)}</p>`; }
   };
   const stage = it => { const d = UI.defaults(it); return it.stage ? draw(it, it.stage, d) : it.render ? draw(it, it.render, d) : ''; };
+  const bigBtn = it => (it.template ? `<button type="button" class="tb cell__big" data-big="${it.id}" title="크게 보기">${icon('maximize')}<span class="ui-vh">크게 보기</span></button>` : '');
   const mark = it => (it.avoid ? '<span class="mark" data-tone="avoid">피할 것</span>' : it.kind === 'term' ? '<span class="mark">용어</span>' : it.firm ? '<span class="mark" title="사무소 CAD 블록을 따른 기호">CAD 블록</span>' : '');
 
   /* ---------- the chrome ---------- */
@@ -128,6 +134,7 @@
       <button type="button" class="tb" id="inspBtn" aria-pressed="true" title="오른쪽 판">${icon('panel-right')}<span class="ui-vh">오른쪽 판</span></button>`;
 
     insp.innerHTML = `<div class="insp__head"><b>속성</b></div><div class="insp__body" id="props"></div>`;
+    document.body.insertAdjacentHTML('beforeend', '<dialog class="ui-layer big" id="big" aria-label="크게 보기"></dialog>');
   };
 
   /* ---------- canvas: frames of cells ---------- */
@@ -144,7 +151,7 @@
   UI.zoomNotes = zoomNotes;
   const cellHTML = it => `<article class="cell" id="${it.id}" data-id="${it.id}" data-topic="${it.topic}" data-kind="${it.kind}" data-system="${it.system || 'ui'}"${it.wide && it.system === 'drawing' ? ' data-wide' : ''}>
       <div class="cell__stage">${stage(it)}${zoomNote(it)}</div>
-      <div class="cell__cap"><button type="button" class="cell__pick"><b class="cell__name">${esc(it.ko)}</b><span class="cell__en">${esc(it.en)}</span></button>${mark(it)}</div>
+      <div class="cell__cap"><button type="button" class="cell__pick"><b class="cell__name">${esc(it.ko)}</b><span class="cell__en">${esc(it.en)}</span></button>${mark(it)}${bigBtn(it)}</div>
     </article>`;
   const frameHTML = t => `<section class="frame" data-frame="${t.id}">
       <h2 class="frame__label"><button type="button" data-topic="${t.id}"><b>${esc(t.ko)}</b></button><i class="ui-mono">${t.items.length}</i></h2>
@@ -161,6 +168,7 @@
       `<div class="none" id="none" hidden><b>맞는 것이 없습니다</b><p>생김새나 하는 일을 적어도 찾습니다.</p>${UI.button({ label: '찾기 지우기' }).replace('<button', '<button data-clear')}</div>`;
     UI.items.forEach(it => hay.set(it.id, [it.ko, it.en, it.id, ...(it.also || []), ...(it.keywords || []), it.use, topicOf(it).ko].join(' ').toLowerCase()));
     UI.init(sheet);
+    if (UI.lay) UI.lay.watch(sheet);
   };
 
   /* the same elements as a dense dictionary */
@@ -336,7 +344,8 @@
     [/^type\/tracking/, -1, 1, 0.1], [/^type\//, 9, 32, 1], [/^space\//, 0, 64, 1],
     [/^size\/icon/, 12, 28, 1], [/^size\/hit/, 24, 56, 1], [/^size\//, 20, 48, 1],
     [/^radius\/pill/, 0, 40, 1], [/^radius\//, 0, 24, 1], [/^line\/hair/, 0.5, 2, 0.5], [/^line\//, 0.5, 4, 0.5],
-    [/^motion\//, 0, 600, 10], [/^layout\/rail/, 40, 72, 1], [/^layout\/status/, 20, 40, 1], [/^layout\//, 200, 480, 2]
+    [/^motion\//, 0, 600, 10], [/^screen\/rail/, 40, 72, 1], [/^screen\/status/, 20, 40, 1], [/^screen\//, 200, 480, 2],
+    [/^layout\/type/, 8, 100, 0.1], [/^layout\/page/, 800, 2400, 1], [/^layout\/lead-w/, 400, 1800, 1], [/^layout\/motion/, 0, 2, 0.05], [/^layout\//, 0, 400, 0.1]
   ];
   const rangeOf = path => (RANGES.find(r => r[0].test(path)) || [0, 0, 100, 1]).slice(1);
   const valueRow = t => {
@@ -364,7 +373,8 @@
     }
     const props = it.render ? Object.entries(it.props).map(([k, vals]) =>
       `<div class="prop"><span class="prop__n">${esc(propKo(it, k))}</span>${control(it, k, vals)}</div>`).join('') : '';
-    const used = (it.tokens || []).map(token).filter(Boolean);
+    /* a page sets the shared roles to its medium, so of a layout element only its own layout/* sizes are edited here */
+    const used = (it.tokens || []).map(token).filter(Boolean).filter(t => it.system !== 'layout' || (/^layout\//.test(t.path) && t.type !== 'color'));
     const sizes = used.filter(t => (t.type === 'size' || t.type === 'time') && t.edit !== false);
     const colors = used.filter(t => t.type === 'color');
     /* colours are edited here, in place, like the sizes: no jump to the values page */
@@ -375,12 +385,14 @@
         <p class="insp__use">${esc(it.use || '')}${it.more ? ' ' + esc(it.more) : ''}</p>
       </header>
       <div class="insp__view" data-wide="${!!it.wide}"><div class="insp__box" id="pv">${preview(it)}</div></div>
+      ${it.template ? `<div class="insp__actual">${UI.button({ label: '크게 보기', size: 's', icon: 'start', glyph: 'maximize' }).replace('<button', `<button data-big="${it.id}"`)}</div>` : ''}
       ${it.system === 'drawing' ? `<div class="insp__actual">${seg('pvZoom', '미리보기 크기', [['fit', '맞춤'], ['big', '크게 ×' + (it.zoom || 2)], ['actual', '실제 크기']], state.pvZoom)}</div>` : ''}
       ${sec('속성', props)}
       ${sec('수치', spec(it))}
       ${sec('값', values)}
       ${sec('규칙', (it.rules || []).length ? '<ul class="rules">' + it.rules.map(r => '<li>' + esc(r) + '</li>').join('') + '</ul>' : '', false)}`;
     UI.init(box);
+    if (UI.lay) UI.lay.watch(box);
     refresh();
     requestAnimationFrame(() => zoomNotes(box));
   };
@@ -391,6 +403,7 @@
     const pv = byId('pv');
     pv.innerHTML = preview(it);
     UI.init(pv);
+    if (UI.lay) UI.lay.watch(pv);
     requestAnimationFrame(() => zoomNotes(pv));
     const sp = byId('props').querySelector('.spec');
     if (sp && typeof it.spec === 'function') sp.outerHTML = spec(it);
@@ -420,6 +433,49 @@
     c.scrollIntoView({ block: 'center' });
   };
   UI.goto = goto;
+
+  /* ---------- a page template, large ----------
+     The dialog fills the window but a margin: a bar (name, frame, grid, slots, previous and next template, close)
+     over a live page fitted to the rest. Escape and the backdrop close it (ui.js); G, S, F and the arrows as in the
+     template viewer. The grid and the slot boxes are Layout.overlay (components/layout/overlay.js). */
+  const big = { id: null, frame: null, grid: false, slots: false };
+  const bigPage = () => $('#big .layout-page');
+  const overlay = () => { const pg = bigPage(); if (pg && window.Layout && Layout.overlay) Layout.overlay(pg, { grid: big.grid, slots: big.slots }); };
+  const bigList = () => UI.topics.filter(t => t.system === 'layout').flatMap(t => t.items).filter(i => i.template);
+  const renderBig = () => {
+    const dlg = byId('big'), it = UI.items.get(big.id), t = Layout.templates[it.template], L = UI.lay.labels;
+    const chip = (k, ko, key) => `<button type="button" class="ui-chip" data-type="filter" data-toggle data-big-show="${k}" aria-pressed="${big[k]}" title="${ko} (${key})">${ko}</button>`;
+    dlg.innerHTML = `<header class="big__bar">
+        <b class="big__name">${esc(it.ko)}</b><span class="big__en ui-mono">${esc(it.en)}</span>
+        ${t.frames.length > 1 ? seg('bigFrame', '틀', t.frames.map(f => [f, L[f]]), big.frame) : `<span class="big__only ui-mono">${L[t.frames[0]]}</span>`}
+        <span class="big__gap"></span>
+        ${chip('grid', '그리드', 'G')}${chip('slots', '슬롯', 'S')}
+        <span class="bar__sep"></span>
+        <button type="button" class="tb" data-big-step="-1" title="앞 템플릿 (←)">${icon('chevron-left')}<span class="ui-vh">앞 템플릿</span></button>
+        <button type="button" class="tb" data-big-step="1" title="다음 템플릿 (→)">${icon('chevron-right')}<span class="ui-vh">다음 템플릿</span></button>
+        <button type="button" class="tb" data-close title="닫기 (Esc)">${icon('close')}<span class="ui-vh">닫기</span></button>
+      </header>
+      <div class="big__view">${UI.lay.stage(Layout.page(t.id, { frame: big.frame }), { live: true })}</div>`;
+    UI.init(dlg);
+    UI.lay.watch(dlg);
+    overlay();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(overlay);
+    const p = new URLSearchParams(location.hash.slice(1));
+    p.set('big', big.id + (big.frame !== t.frames[0] ? '/' + big.frame : ''));
+    history.replaceState(null, '', location.pathname + location.search + '#' + p);
+  };
+  const openBig = (id, frame) => {
+    const it = UI.items.get(id), t = it && it.template && Layout.templates[it.template];
+    if (!t) return;
+    big.id = id;
+    big.frame = frame && t.frames.includes(frame) ? frame : state.sel === id && t.frames.includes(state.p.frame) ? state.p.frame : t.frames[0];
+    const dlg = byId('big');
+    if (!dlg.open) UI.open(dlg);
+    renderBig();
+    if (state.sel !== id && byId(id)) select(id);
+  };
+  UI.openBig = openBig;
+  const stepBig = d => { const ids = bigList().map(i => i.id), i = ids.indexOf(big.id) + d; if (i >= 0 && i < ids.length) openBig(ids[i]); };
 
   /* ---------- values: read, edit, export ---------- */
 
@@ -467,6 +523,7 @@
     Object.entries(overrides).forEach(([p, v]) => root.style.setProperty(UI.cssVar(p), v));
     try { localStorage.setItem(KEY, JSON.stringify(overrides)); } catch (e) { /* private mode */ }
     refresh();
+    if (UI.lay) UI.lay.refit();
   };
 
   const swatch = text => (/^#/.test(text) ? `<i class="sw" style="background:${text.split(' ')[0]}"></i>` : '');
@@ -569,6 +626,14 @@
   on(document, 'click', e => {
     const t = e.target;
     if (!t.closest) return;
+    /* the large view: its bar works, a press on its page belongs to the page */
+    if (t.closest('#big')) {
+      const sh = t.closest('[data-big-show]');
+      if (sh) { big[sh.dataset.bigShow] = sh.getAttribute('aria-pressed') === 'true'; return overlay(); }
+      const st = t.closest('[data-big-step]'); if (st) return stepBig(+st.dataset.bigStep);
+      return;
+    }
+    const bg = t.closest('[data-big]'); if (bg) return openBig(bg.dataset.big);
     /* a press inside a sample belongs to the sample; the page only notes which cell it was in */
     if (t.closest('.cell__stage, .v__box, .insp__box')) {
       const c = t.closest('.cell[data-id]');
@@ -603,6 +668,7 @@
     const g = e.target, v = e.detail && e.detail.dataset.value;
     if (g.id === 'views') setView(v);
     else if (g.id === 'themes') setTheme(v);
+    else if (g.id === 'bigFrame') { big.frame = v; renderBig(); }
     else if (g.id === 'pvZoom') { state.pvZoom = v; const it = UI.items.get(state.sel), pv = byId('pv'); if (it && pv) { pv.innerHTML = preview(it); UI.init(pv); requestAnimationFrame(() => zoomNotes(pv)); } }
     else if (g.dataset.prop && insp.contains(g)) setProp(g.dataset.prop, v);
   });
@@ -630,7 +696,17 @@
       else { node.dataset.open = 'false'; if (state.topic !== node.dataset.node) { $('.tree__kids', node).hidden = true; row.setAttribute('aria-expanded', 'false'); } }
     }
   });
+  /* a template opens large with a double press on its page too */
+  on(sheet, 'dblclick', e => { const c = e.target.closest && e.target.closest('.cell[data-id]'); if (c && UI.items.get(c.dataset.id).template) openBig(c.dataset.id); });
   on(document, 'keydown', e => {
+    const dlg = byId('big');
+    if (dlg && dlg.open && !dlg.classList.contains('is-closing') && !e.defaultPrevented && !e.target.matches('input, textarea, select')) {
+      const k = e.key.toLowerCase();
+      if (k === 'arrowright' || k === 'arrowleft') { e.preventDefault(); return stepBig(k === 'arrowright' ? 1 : -1); }
+      if (k === 'g' || k === 's') { const w = k === 'g' ? 'grid' : 'slots'; big[w] = !big[w]; const b = $(`#big [data-big-show="${w}"]`); if (b) b.setAttribute('aria-pressed', String(big[w])); return overlay(); }
+      if (k === 'f') { const fr = Layout.templates[UI.items.get(big.id).template].frames; big.frame = fr[(fr.indexOf(big.frame) + 1) % fr.length]; return renderBig(); }
+      return;
+    }
     const typing = e.target.matches('input, textarea, select, [contenteditable]');
     const q = byId('q');
     if (e.key === '/' && !typing) { e.preventDefault(); setSide('tree'); q.focus(); q.select(); }
@@ -641,6 +717,11 @@
   /* ---------- start ---------- */
 
   buildChrome();
+  on(byId('big'), 'close', () => {
+    big.id = null; byId('big').innerHTML = '';
+    const p = new URLSearchParams(location.hash.slice(1)); p.delete('big');
+    history.replaceState(null, '', location.pathname + location.search + (p.toString() ? '#' + p : ''));
+  });
   buildSheet();
   UI.init(app);
   Object.assign(base, snapshot());
@@ -654,7 +735,8 @@
      named in the address */
   if (state.topic !== 'all' && state.topic !== 'values') openPath(state.topic);   /* a topic, a system or a group */
   apply();
-  if (params.get('open')) goto(params.get('open'));
+  if (params.get('big')) { const [id, fr] = params.get('big').split('/'); goto(id); openBig(id, fr); }
+  else if (params.get('open')) goto(params.get('open'));
   else if (UI.topics.length) {   /* at the start the right side is never empty: the first element of the view in the address */
     const first = UI.topics.find(t => t.items.length && inView(t.id)) || UI.topics[0];
     select(first.items[0].id);

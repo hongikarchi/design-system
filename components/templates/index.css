@@ -28,6 +28,3 @@ html, body { margin: 0; background: var(--color-ground-2); color: var(--color-in
 .tv-only { font-size: 13px; color: var(--color-ink-4); }
 .tv-close { color: var(--color-ink); }
 .tv-open .tv-stage { flex: 1; min-height: 0; aspect-ratio: auto; outline: 0; }
-.tv-slots { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
-.tv-slots i { position: absolute; outline: 1.5px solid var(--color-accent); outline-offset: -1px; }
-.tv-slots b { position: absolute; left: 0; top: 0; padding: 1px 6px; background: var(--color-accent); color: #fff; font: 600 12px/1.5 var(--font-mono); font-style: normal; white-space: nowrap; }
