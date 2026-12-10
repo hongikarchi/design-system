@@ -1,0 +1,37 @@
+/* Template "phases": what is built in which stage. Only the A3 document has it (page 28).
+   Left the site map with a mark for every stage; right of it one band per stage: a picture, and beside it the
+   stage's point on a line that runs down through all stages, its head, lines of text and one line of figures.
+   Source: page 28 (no CSS of its own: the page is drawn in Figma); DESIGN.md:21 (pictures start and end on row
+   edges), :111 (a step of a sequence is the outlined mark), :122 (stages on a progress line are hollow circles).
+   Parts: layout-drawing with draw slots, layout-mark, layout-picture, layout-phase and layout-phase-point
+   (parts.a3.css), layout-heading, layout-text. */
+Layout.template({
+  id: "phases", name: "단계", documents: "a3", frames: ["a3"],
+  slots: {
+    title: "the page's title",
+    lead: "one line",
+    map: "the site map, a drawing that fills its box; north arrow, scale bar and leaders are slots of the drawing system",
+    stages: "3 (two rows each) or 2 (three rows each) of { name, picture: { src }, lines: [text], figures }: each stage is also a numbered mark with its name on the map"
+  },
+  sample: function (frame, h) {
+    var w = h.words;
+    return { title: w.title, lead: w.lead, stages: h.times(3, function (i) {
+      return { name: (i + 1) + "단계 · " + w.name, picture: {}, lines: [w.body(1), w.body(1), w.body(1)], figures: w.key + " 0,000㎡ · " + w.key + " 0,000㎡" };
+    }) };
+  },
+  body: function (s, frame, h) {
+    var n = s.stages.length, span = Math.max(1, Math.floor(6 / n));
+    return '<div class="layout-grid">' +
+      h.slot("map", "1 / 6", "1 / 7", h.drawing({ inner: '<div class="template-phases__marks" data-slot="marks">' + s.stages.map(function (st, i) {
+        return '<span class="template-phases__mark">' + h.draw("leader") + h.mark(i + 1, "sequence") + '<b class="layout-label layout-strong">' + h.esc(st.name) + "</b></span>";
+      }).join("") + "</div>" })) +
+      s.stages.map(function (st, i) {
+        var rows = (i * span + 1) + " / " + (i * span + span + 1);
+        return h.slot("picture", "6 / 10", rows, h.picture(st.picture)) +
+          h.slot("stage", "10 / 13", rows, '<div class="layout-phase"' + (i === n - 1 ? " data-last" : "") + '><i class="layout-phase-point"></i>' +
+            '<h2 class="layout-heading" data-slot="name">' + h.esc(st.name) + "</h2>" +
+            '<p class="layout-text layout-phase__text" data-slot="lines">' + (st.lines || []).map(h.esc).join("<br>") + "</p>" +
+            (st.figures ? '<p class="layout-text layout-phase__figures" data-slot="figures">' + h.esc(st.figures) + "</p>" : "") + "</div>");
+      }).join("") + "</div>";
+  }
+});
