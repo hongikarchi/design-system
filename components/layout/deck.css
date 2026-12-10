@@ -19,3 +19,11 @@
 .layout-viewer__figure { max-width: 88vw; margin: 0; }
 .layout-viewer__picture { display: block; max-width: 88vw; max-height: 82vh; }
 .layout-viewer__caption { margin-top: 12px; font-family: var(--font-sans); font-size: var(--layout-type-small); line-height: var(--layout-leading-small); color: var(--color-ground); }
+/* paging: arrows at the sides and a count before the caption, only when there is more than one picture */
+.layout-viewer { grid-template-columns: 6vw minmax(0, 1fr) 6vw; }
+.layout-viewer__turn { align-self: stretch; border: 0; background: transparent; font-family: var(--font-sans); font-size: var(--layout-type-head); color: var(--color-ground); opacity: .6; cursor: pointer; }
+.layout-viewer__turn:hover, .layout-viewer__turn:focus-visible { opacity: 1; }
+.layout-viewer:not([data-count]) .layout-viewer__turn, .layout-viewer[data-count="1"] .layout-viewer__turn { visibility: hidden; }
+.layout-viewer[data-count]:not([data-count="1"]) .layout-viewer__picture { cursor: e-resize; }
+.layout-viewer__count { margin-right: 14px; font-variant-numeric: tabular-nums; opacity: .7; }
+.layout-viewer__count:empty { display: none; }

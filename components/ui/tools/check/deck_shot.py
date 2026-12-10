@@ -1,9 +1,13 @@
 """Checks a page made with Layout.deck (components/layout/deck.js): a run of template pages shown one at a time.
 usage: python components/ui/tools/check/deck_shot.py <page.html, from the repository root> [W H] [--allow-under N]
+       [--pictures <content.json>[#<key>]]
 Every page is shown, shot to _check_shots/deck_<W>_<n>_<id>.png and measured: what leaves the page or the content
 area, what lies under the previous and next buttons or the page number, pictures that did not load, text cut by its
 box. Then the presses: next, back, a step of the step bar, the first data-go inside a page, a picture opened and closed
-with Escape, the arrow keys. Ends with OK when nothing is wrong.
+with Escape, a picture with others paged by the arrow key, the arrow keys. With --pictures, every picture the content
+file lists (json[key], default "pictures": an object or a list of entries with a file or src) must be reachable from the
+page: on a page, or among the pictures an opened picture pages through. Compared by file name. Ends with OK when
+nothing is wrong.
 Past the content area is allowed where the layout README allows it (the 16:9 line under a page, legend, side panel):
 up to 66 px; --allow-under raises or lowers that."""
 import sys, pathlib
@@ -14,6 +18,9 @@ args = sys.argv[1:]
 allow = 66
 if "--allow-under" in args:
     i = args.index("--allow-under"); allow = int(args[i + 1]); del args[i:i + 2]
+pictures = None
+if "--pictures" in args:
+    i = args.index("--pictures"); pictures = args[i + 1]; del args[i:i + 2]
 page_path = args[0]
 w, h = (int(args[1]), int(args[2])) if len(args) > 2 else (1920, 1080)
 url = (root / page_path).as_uri()
@@ -91,6 +98,30 @@ with sync_playwright() as p:
             pg.screenshot(path=str(out / f"deck_{w}_viewer.png"))
             pg.keyboard.press("Escape"); step("Escape closes it", pg.evaluate("document.querySelector('.layout-viewer').hidden"))
             break
+    for cid in ids:   # the first picture that has others to page through
+        pg.evaluate(f"location.hash = '{cid}'"); pg.wait_for_timeout(150)
+        pic = pg.query_selector(f"{CUR} .layout-picture[data-more] img, {CUR} .layout-picture[data-set] img")
+        if pic:
+            pic.click(); pg.wait_for_timeout(200)
+            one = pg.evaluate("[document.querySelector('.layout-viewer img').src, document.querySelector('.layout-viewer__count').textContent]")
+            pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(200)
+            two = pg.evaluate("[document.querySelector('.layout-viewer img').src, document.querySelector('.layout-viewer__count').textContent]")
+            step(f"on page {cid} the arrow key pages to the next picture ({one[1]} -> {two[1]})", one[0] != two[0] and one[1].startswith("1 /") and two[1].startswith("2 /"))
+            pg.keyboard.press("Escape"); step("Escape returns to the page", pg.evaluate("document.querySelector('.layout-viewer').hidden") and cur() == cid)
+            break
+    if pictures:   # every picture of the content file reachable
+        import json
+        path, _, key = pictures.partition("#")
+        data = json.loads((root / path).read_text(encoding="utf-8"))[key or "pictures"]
+        listed = [(k, v) for k, v in (data.items() if isinstance(data, dict) else enumerate(data))]
+        name = lambda s: str(s).replace("\\", "/").split("/")[-1]
+        reach = set(pg.evaluate("""() => { const s = [];
+          document.querySelectorAll('.layout-deck__cell .layout-picture').forEach(b => { const i = b.querySelector('img'); if (i) s.push(i.getAttribute('src'));
+            try { JSON.parse(b.dataset.more || '[]').forEach(m => s.push(m.src)); } catch (e) {} });
+          return s.map(x => x.split('/').pop()); }"""))
+        missing = [str(k) for k, v in listed if name(v.get("file") or v.get("src")) not in reach]
+        print(f"pictures reachable: {len(listed) - len(missing)} of {len(listed)}" + (f" (missing: {', '.join(missing[:8])})" if missing else ""))
+        if missing: bad.append("pictures not reachable")
     print("errors:", errs)
     print("OK" if not errs and not bad else "FAIL: " + ", ".join(dict.fromkeys(bad)) + ("; script errors" if errs else ""))
     b.close()

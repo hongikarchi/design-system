@@ -7127,6 +7127,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -7166,6 +7167,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -7205,6 +7207,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -7244,6 +7247,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -7283,6 +7287,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -7322,6 +7327,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -7361,6 +7367,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -7400,6 +7407,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -7439,6 +7447,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -7478,6 +7487,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -7517,6 +7527,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -7556,6 +7567,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -7595,6 +7607,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -7641,6 +7654,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -7673,6 +7687,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -7719,6 +7734,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -7758,6 +7774,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -7797,6 +7814,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -7836,6 +7854,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -7889,6 +7908,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -7928,6 +7948,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -7967,6 +7988,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -8013,6 +8035,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -8059,6 +8082,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -8098,6 +8122,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -8144,6 +8169,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -8183,6 +8209,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -8222,6 +8249,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -8255,6 +8283,67 @@
    ]
   },
   {
+   "id": "lane-graph",
+   "component": "Page parts / Lane graph",
+   "css": [
+    "tokens.raw.css",
+    "tokens.semantic.css",
+    "../layout/tokens.raw.css",
+    "../layout/tokens.semantic.css",
+    "../layout/themes/document.css",
+    "../layout/layout.css",
+    "../layout/parts.css",
+    "../layout/parts.a3.css",
+    "../layout/parts.deck.css",
+    "../layout/schedule.css",
+    "../layout/lane-graph.css",
+    "../drawing/tokens.draw.css",
+    "../drawing/draw.css"
+   ],
+   "variants": [
+    {
+     "figma": "Lanes=4, Phases=Shown, Legend=Shown, Frame=Wide, Mode=Light",
+     "changed": {},
+     "html": "<div class=\"layout-stage\" inert data-crop=\".layout-body .layout-lane-graph\"><section class=\"layout-page template-specimen\" data-template=\"specimen\" data-frame=\"wide\" data-mode=\"light\" data-furniture=\"none\"><div class=\"layout-main\"><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"part\" style=\"--_col:1 / 13;--_row:1 / 5;\"><div class=\"layout-lane-graph\" data-part=\"lane-graph\" data-graph=\"{&quot;first&quot;:&quot;2027-01-01&quot;,&quot;month&quot;:&quot;월&quot;,&quot;lanes&quot;:[{&quot;key&quot;:&quot;a&quot;,&quot;name&quot;:&quot;갈래 1&quot;},{&quot;key&quot;:&quot;b&quot;,&quot;name&quot;:&quot;갈래 2&quot;},{&quot;key&quot;:&quot;c&quot;,&quot;name&quot;:&quot;갈래 3&quot;},{&quot;key&quot;:&quot;d&quot;,&quot;name&quot;:&quot;갈래 4&quot;}],&quot;phases&quot;:[{&quot;from&quot;:&quot;01.01&quot;,&quot;to&quot;:&quot;01.04&quot;,&quot;name&quot;:&quot;첫 시기&quot;},{&quot;from&quot;:&quot;01.05&quot;,&quot;to&quot;:&quot;01.09&quot;,&quot;name&quot;:&quot;둘째 시기&quot;},{&quot;from&quot;:&quot;01.10&quot;,&quot;to&quot;:&quot;01.14&quot;,&quot;name&quot;:&quot;셋째 시기&quot;}],&quot;events&quot;:[{&quot;date&quot;:&quot;01.02&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;kind&quot;:&quot;key&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;시작&quot;},{&quot;date&quot;:&quot;01.03&quot;,&quot;lane&quot;:&quot;b&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;첫 일&quot;,&quot;from&quot;:&quot;a&quot;,&quot;helpers&quot;:[&quot;c&quot;]},{&quot;date&quot;:&quot;01.05&quot;,&quot;lane&quot;:&quot;c&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;맡긴 일&quot;,&quot;from&quot;:&quot;b&quot;},{&quot;date&quot;:&quot;01.06&quot;,&quot;lane&quot;:&quot;c&quot;,&quot;kind&quot;:&quot;fork&quot;,&quot;label&quot;:&quot;접은 시도&quot;},{&quot;date&quot;:&quot;01.08&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;kind&quot;:&quot;key&quot;,&quot;weight&quot;:2,&quot;label&quot;:&quot;결정&quot;,&quot;from&quot;:&quot;c&quot;},{&quot;date&quot;:&quot;01.09&quot;,&quot;lane&quot;:&quot;b&quot;},{&quot;date&quot;:&quot;01.10&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;다음 일&quot;,&quot;helpers&quot;:[&quot;b&quot;]},{&quot;date&quot;:&quot;01.11&quot;,&quot;lane&quot;:&quot;d&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;넘긴 일&quot;,&quot;from&quot;:&quot;a&quot;},{&quot;date&quot;:&quot;01.12&quot;,&quot;lane&quot;:&quot;c&quot;,&quot;kind&quot;:&quot;drop&quot;},{&quot;date&quot;:&quot;01.14&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;kind&quot;:&quot;head&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;끝&quot;}],&quot;legend&quot;:[{&quot;kind&quot;:&quot;handover&quot;,&quot;name&quot;:&quot;넘겨줌&quot;},{&quot;kind&quot;:&quot;fork&quot;,&quot;name&quot;:&quot;접은 갈래&quot;},{&quot;kind&quot;:&quot;helper&quot;,&quot;name&quot;:&quot;도움&quot;},{&quot;kind&quot;:&quot;key&quot;,&quot;name&quot;:&quot;큰 날&quot;}]}\"></div></div></div></div></div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
+    },
+    {
+     "figma": "Lanes=3, Phases=Shown, Legend=Shown, Frame=Wide, Mode=Light",
+     "changed": {
+      "lanes": "3"
+     },
+     "html": "<div class=\"layout-stage\" inert data-crop=\".layout-body .layout-lane-graph\"><section class=\"layout-page template-specimen\" data-template=\"specimen\" data-frame=\"wide\" data-mode=\"light\" data-furniture=\"none\"><div class=\"layout-main\"><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"part\" style=\"--_col:1 / 13;--_row:1 / 5;\"><div class=\"layout-lane-graph\" data-part=\"lane-graph\" data-graph=\"{&quot;first&quot;:&quot;2027-01-01&quot;,&quot;month&quot;:&quot;월&quot;,&quot;lanes&quot;:[{&quot;key&quot;:&quot;a&quot;,&quot;name&quot;:&quot;갈래 1&quot;},{&quot;key&quot;:&quot;b&quot;,&quot;name&quot;:&quot;갈래 2&quot;},{&quot;key&quot;:&quot;c&quot;,&quot;name&quot;:&quot;갈래 3&quot;}],&quot;phases&quot;:[{&quot;from&quot;:&quot;01.01&quot;,&quot;to&quot;:&quot;01.04&quot;,&quot;name&quot;:&quot;첫 시기&quot;},{&quot;from&quot;:&quot;01.05&quot;,&quot;to&quot;:&quot;01.09&quot;,&quot;name&quot;:&quot;둘째 시기&quot;},{&quot;from&quot;:&quot;01.10&quot;,&quot;to&quot;:&quot;01.14&quot;,&quot;name&quot;:&quot;셋째 시기&quot;}],&quot;events&quot;:[{&quot;date&quot;:&quot;01.02&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;kind&quot;:&quot;key&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;시작&quot;},{&quot;date&quot;:&quot;01.03&quot;,&quot;lane&quot;:&quot;b&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;첫 일&quot;,&quot;from&quot;:&quot;a&quot;,&quot;helpers&quot;:[&quot;c&quot;]},{&quot;date&quot;:&quot;01.05&quot;,&quot;lane&quot;:&quot;c&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;맡긴 일&quot;,&quot;from&quot;:&quot;b&quot;},{&quot;date&quot;:&quot;01.06&quot;,&quot;lane&quot;:&quot;c&quot;,&quot;kind&quot;:&quot;fork&quot;,&quot;label&quot;:&quot;접은 시도&quot;},{&quot;date&quot;:&quot;01.08&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;kind&quot;:&quot;key&quot;,&quot;weight&quot;:2,&quot;label&quot;:&quot;결정&quot;,&quot;from&quot;:&quot;c&quot;},{&quot;date&quot;:&quot;01.09&quot;,&quot;lane&quot;:&quot;b&quot;},{&quot;date&quot;:&quot;01.10&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;다음 일&quot;,&quot;helpers&quot;:[&quot;b&quot;]},{&quot;date&quot;:&quot;01.11&quot;,&quot;lane&quot;:&quot;b&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;넘긴 일&quot;,&quot;from&quot;:&quot;a&quot;},{&quot;date&quot;:&quot;01.12&quot;,&quot;lane&quot;:&quot;c&quot;,&quot;kind&quot;:&quot;drop&quot;},{&quot;date&quot;:&quot;01.14&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;kind&quot;:&quot;head&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;끝&quot;}],&quot;legend&quot;:[{&quot;kind&quot;:&quot;handover&quot;,&quot;name&quot;:&quot;넘겨줌&quot;},{&quot;kind&quot;:&quot;fork&quot;,&quot;name&quot;:&quot;접은 갈래&quot;},{&quot;kind&quot;:&quot;helper&quot;,&quot;name&quot;:&quot;도움&quot;},{&quot;kind&quot;:&quot;key&quot;,&quot;name&quot;:&quot;큰 날&quot;}]}\"></div></div></div></div></div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
+    },
+    {
+     "figma": "Lanes=4, Phases=None, Legend=Shown, Frame=Wide, Mode=Light",
+     "changed": {
+      "phases": "none"
+     },
+     "html": "<div class=\"layout-stage\" inert data-crop=\".layout-body .layout-lane-graph\"><section class=\"layout-page template-specimen\" data-template=\"specimen\" data-frame=\"wide\" data-mode=\"light\" data-furniture=\"none\"><div class=\"layout-main\"><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"part\" style=\"--_col:1 / 13;--_row:1 / 5;\"><div class=\"layout-lane-graph\" data-part=\"lane-graph\" data-graph=\"{&quot;first&quot;:&quot;2027-01-01&quot;,&quot;month&quot;:&quot;월&quot;,&quot;lanes&quot;:[{&quot;key&quot;:&quot;a&quot;,&quot;name&quot;:&quot;갈래 1&quot;},{&quot;key&quot;:&quot;b&quot;,&quot;name&quot;:&quot;갈래 2&quot;},{&quot;key&quot;:&quot;c&quot;,&quot;name&quot;:&quot;갈래 3&quot;},{&quot;key&quot;:&quot;d&quot;,&quot;name&quot;:&quot;갈래 4&quot;}],&quot;phases&quot;:null,&quot;events&quot;:[{&quot;date&quot;:&quot;01.02&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;kind&quot;:&quot;key&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;시작&quot;},{&quot;date&quot;:&quot;01.03&quot;,&quot;lane&quot;:&quot;b&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;첫 일&quot;,&quot;from&quot;:&quot;a&quot;,&quot;helpers&quot;:[&quot;c&quot;]},{&quot;date&quot;:&quot;01.05&quot;,&quot;lane&quot;:&quot;c&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;맡긴 일&quot;,&quot;from&quot;:&quot;b&quot;},{&quot;date&quot;:&quot;01.06&quot;,&quot;lane&quot;:&quot;c&quot;,&quot;kind&quot;:&quot;fork&quot;,&quot;label&quot;:&quot;접은 시도&quot;},{&quot;date&quot;:&quot;01.08&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;kind&quot;:&quot;key&quot;,&quot;weight&quot;:2,&quot;label&quot;:&quot;결정&quot;,&quot;from&quot;:&quot;c&quot;},{&quot;date&quot;:&quot;01.09&quot;,&quot;lane&quot;:&quot;b&quot;},{&quot;date&quot;:&quot;01.10&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;다음 일&quot;,&quot;helpers&quot;:[&quot;b&quot;]},{&quot;date&quot;:&quot;01.11&quot;,&quot;lane&quot;:&quot;d&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;넘긴 일&quot;,&quot;from&quot;:&quot;a&quot;},{&quot;date&quot;:&quot;01.12&quot;,&quot;lane&quot;:&quot;c&quot;,&quot;kind&quot;:&quot;drop&quot;},{&quot;date&quot;:&quot;01.14&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;kind&quot;:&quot;head&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;끝&quot;}],&quot;legend&quot;:[{&quot;kind&quot;:&quot;handover&quot;,&quot;name&quot;:&quot;넘겨줌&quot;},{&quot;kind&quot;:&quot;fork&quot;,&quot;name&quot;:&quot;접은 갈래&quot;},{&quot;kind&quot;:&quot;helper&quot;,&quot;name&quot;:&quot;도움&quot;},{&quot;kind&quot;:&quot;key&quot;,&quot;name&quot;:&quot;큰 날&quot;}]}\"></div></div></div></div></div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
+    },
+    {
+     "figma": "Lanes=4, Phases=Shown, Legend=None, Frame=Wide, Mode=Light",
+     "changed": {
+      "legend": "none"
+     },
+     "html": "<div class=\"layout-stage\" inert data-crop=\".layout-body .layout-lane-graph\"><section class=\"layout-page template-specimen\" data-template=\"specimen\" data-frame=\"wide\" data-mode=\"light\" data-furniture=\"none\"><div class=\"layout-main\"><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"part\" style=\"--_col:1 / 13;--_row:1 / 5;\"><div class=\"layout-lane-graph\" data-part=\"lane-graph\" data-graph=\"{&quot;first&quot;:&quot;2027-01-01&quot;,&quot;month&quot;:&quot;월&quot;,&quot;lanes&quot;:[{&quot;key&quot;:&quot;a&quot;,&quot;name&quot;:&quot;갈래 1&quot;},{&quot;key&quot;:&quot;b&quot;,&quot;name&quot;:&quot;갈래 2&quot;},{&quot;key&quot;:&quot;c&quot;,&quot;name&quot;:&quot;갈래 3&quot;},{&quot;key&quot;:&quot;d&quot;,&quot;name&quot;:&quot;갈래 4&quot;}],&quot;phases&quot;:[{&quot;from&quot;:&quot;01.01&quot;,&quot;to&quot;:&quot;01.04&quot;,&quot;name&quot;:&quot;첫 시기&quot;},{&quot;from&quot;:&quot;01.05&quot;,&quot;to&quot;:&quot;01.09&quot;,&quot;name&quot;:&quot;둘째 시기&quot;},{&quot;from&quot;:&quot;01.10&quot;,&quot;to&quot;:&quot;01.14&quot;,&quot;name&quot;:&quot;셋째 시기&quot;}],&quot;events&quot;:[{&quot;date&quot;:&quot;01.02&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;kind&quot;:&quot;key&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;시작&quot;},{&quot;date&quot;:&quot;01.03&quot;,&quot;lane&quot;:&quot;b&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;첫 일&quot;,&quot;from&quot;:&quot;a&quot;,&quot;helpers&quot;:[&quot;c&quot;]},{&quot;date&quot;:&quot;01.05&quot;,&quot;lane&quot;:&quot;c&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;맡긴 일&quot;,&quot;from&quot;:&quot;b&quot;},{&quot;date&quot;:&quot;01.06&quot;,&quot;lane&quot;:&quot;c&quot;,&quot;kind&quot;:&quot;fork&quot;,&quot;label&quot;:&quot;접은 시도&quot;},{&quot;date&quot;:&quot;01.08&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;kind&quot;:&quot;key&quot;,&quot;weight&quot;:2,&quot;label&quot;:&quot;결정&quot;,&quot;from&quot;:&quot;c&quot;},{&quot;date&quot;:&quot;01.09&quot;,&quot;lane&quot;:&quot;b&quot;},{&quot;date&quot;:&quot;01.10&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;다음 일&quot;,&quot;helpers&quot;:[&quot;b&quot;]},{&quot;date&quot;:&quot;01.11&quot;,&quot;lane&quot;:&quot;d&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;넘긴 일&quot;,&quot;from&quot;:&quot;a&quot;},{&quot;date&quot;:&quot;01.12&quot;,&quot;lane&quot;:&quot;c&quot;,&quot;kind&quot;:&quot;drop&quot;},{&quot;date&quot;:&quot;01.14&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;kind&quot;:&quot;head&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;끝&quot;}],&quot;legend&quot;:null}\"></div></div></div></div></div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
+    },
+    {
+     "figma": "Lanes=4, Phases=Shown, Legend=Shown, Frame=A3, Mode=Light",
+     "changed": {
+      "frame": "a3"
+     },
+     "html": "<div class=\"layout-stage\" inert data-crop=\".layout-body .layout-lane-graph\"><section class=\"layout-page template-specimen\" data-template=\"specimen\" data-frame=\"a3\" data-mode=\"light\" data-furniture=\"none\"><div class=\"layout-main\"><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"part\" style=\"--_col:1 / 13;--_row:1 / 5;\"><div class=\"layout-lane-graph\" data-part=\"lane-graph\" data-graph=\"{&quot;first&quot;:&quot;2027-01-01&quot;,&quot;month&quot;:&quot;월&quot;,&quot;lanes&quot;:[{&quot;key&quot;:&quot;a&quot;,&quot;name&quot;:&quot;갈래 1&quot;},{&quot;key&quot;:&quot;b&quot;,&quot;name&quot;:&quot;갈래 2&quot;},{&quot;key&quot;:&quot;c&quot;,&quot;name&quot;:&quot;갈래 3&quot;},{&quot;key&quot;:&quot;d&quot;,&quot;name&quot;:&quot;갈래 4&quot;}],&quot;phases&quot;:[{&quot;from&quot;:&quot;01.01&quot;,&quot;to&quot;:&quot;01.04&quot;,&quot;name&quot;:&quot;첫 시기&quot;},{&quot;from&quot;:&quot;01.05&quot;,&quot;to&quot;:&quot;01.09&quot;,&quot;name&quot;:&quot;둘째 시기&quot;},{&quot;from&quot;:&quot;01.10&quot;,&quot;to&quot;:&quot;01.14&quot;,&quot;name&quot;:&quot;셋째 시기&quot;}],&quot;events&quot;:[{&quot;date&quot;:&quot;01.02&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;kind&quot;:&quot;key&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;시작&quot;},{&quot;date&quot;:&quot;01.03&quot;,&quot;lane&quot;:&quot;b&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;첫 일&quot;,&quot;from&quot;:&quot;a&quot;,&quot;helpers&quot;:[&quot;c&quot;]},{&quot;date&quot;:&quot;01.05&quot;,&quot;lane&quot;:&quot;c&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;맡긴 일&quot;,&quot;from&quot;:&quot;b&quot;},{&quot;date&quot;:&quot;01.06&quot;,&quot;lane&quot;:&quot;c&quot;,&quot;kind&quot;:&quot;fork&quot;,&quot;label&quot;:&quot;접은 시도&quot;},{&quot;date&quot;:&quot;01.08&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;kind&quot;:&quot;key&quot;,&quot;weight&quot;:2,&quot;label&quot;:&quot;결정&quot;,&quot;from&quot;:&quot;c&quot;},{&quot;date&quot;:&quot;01.09&quot;,&quot;lane&quot;:&quot;b&quot;},{&quot;date&quot;:&quot;01.10&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;다음 일&quot;,&quot;helpers&quot;:[&quot;b&quot;]},{&quot;date&quot;:&quot;01.11&quot;,&quot;lane&quot;:&quot;d&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;넘긴 일&quot;,&quot;from&quot;:&quot;a&quot;},{&quot;date&quot;:&quot;01.12&quot;,&quot;lane&quot;:&quot;c&quot;,&quot;kind&quot;:&quot;drop&quot;},{&quot;date&quot;:&quot;01.14&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;kind&quot;:&quot;head&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;끝&quot;}],&quot;legend&quot;:[{&quot;kind&quot;:&quot;handover&quot;,&quot;name&quot;:&quot;넘겨줌&quot;},{&quot;kind&quot;:&quot;fork&quot;,&quot;name&quot;:&quot;접은 갈래&quot;},{&quot;kind&quot;:&quot;helper&quot;,&quot;name&quot;:&quot;도움&quot;},{&quot;kind&quot;:&quot;key&quot;,&quot;name&quot;:&quot;큰 날&quot;}]}\"></div></div></div></div></div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
+    },
+    {
+     "figma": "Lanes=4, Phases=Shown, Legend=Shown, Frame=Wide, Mode=Dark",
+     "changed": {
+      "mode": "dark"
+     },
+     "html": "<div class=\"layout-stage\" inert data-crop=\".layout-body .layout-lane-graph\"><section class=\"layout-page template-specimen\" data-template=\"specimen\" data-frame=\"wide\" data-mode=\"dark\" data-furniture=\"none\"><div class=\"layout-main\"><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"part\" style=\"--_col:1 / 13;--_row:1 / 5;\"><div class=\"layout-lane-graph\" data-part=\"lane-graph\" data-graph=\"{&quot;first&quot;:&quot;2027-01-01&quot;,&quot;month&quot;:&quot;월&quot;,&quot;lanes&quot;:[{&quot;key&quot;:&quot;a&quot;,&quot;name&quot;:&quot;갈래 1&quot;},{&quot;key&quot;:&quot;b&quot;,&quot;name&quot;:&quot;갈래 2&quot;},{&quot;key&quot;:&quot;c&quot;,&quot;name&quot;:&quot;갈래 3&quot;},{&quot;key&quot;:&quot;d&quot;,&quot;name&quot;:&quot;갈래 4&quot;}],&quot;phases&quot;:[{&quot;from&quot;:&quot;01.01&quot;,&quot;to&quot;:&quot;01.04&quot;,&quot;name&quot;:&quot;첫 시기&quot;},{&quot;from&quot;:&quot;01.05&quot;,&quot;to&quot;:&quot;01.09&quot;,&quot;name&quot;:&quot;둘째 시기&quot;},{&quot;from&quot;:&quot;01.10&quot;,&quot;to&quot;:&quot;01.14&quot;,&quot;name&quot;:&quot;셋째 시기&quot;}],&quot;events&quot;:[{&quot;date&quot;:&quot;01.02&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;kind&quot;:&quot;key&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;시작&quot;},{&quot;date&quot;:&quot;01.03&quot;,&quot;lane&quot;:&quot;b&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;첫 일&quot;,&quot;from&quot;:&quot;a&quot;,&quot;helpers&quot;:[&quot;c&quot;]},{&quot;date&quot;:&quot;01.05&quot;,&quot;lane&quot;:&quot;c&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;맡긴 일&quot;,&quot;from&quot;:&quot;b&quot;},{&quot;date&quot;:&quot;01.06&quot;,&quot;lane&quot;:&quot;c&quot;,&quot;kind&quot;:&quot;fork&quot;,&quot;label&quot;:&quot;접은 시도&quot;},{&quot;date&quot;:&quot;01.08&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;kind&quot;:&quot;key&quot;,&quot;weight&quot;:2,&quot;label&quot;:&quot;결정&quot;,&quot;from&quot;:&quot;c&quot;},{&quot;date&quot;:&quot;01.09&quot;,&quot;lane&quot;:&quot;b&quot;},{&quot;date&quot;:&quot;01.10&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;다음 일&quot;,&quot;helpers&quot;:[&quot;b&quot;]},{&quot;date&quot;:&quot;01.11&quot;,&quot;lane&quot;:&quot;d&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;넘긴 일&quot;,&quot;from&quot;:&quot;a&quot;},{&quot;date&quot;:&quot;01.12&quot;,&quot;lane&quot;:&quot;c&quot;,&quot;kind&quot;:&quot;drop&quot;},{&quot;date&quot;:&quot;01.14&quot;,&quot;lane&quot;:&quot;a&quot;,&quot;kind&quot;:&quot;head&quot;,&quot;weight&quot;:1,&quot;label&quot;:&quot;끝&quot;}],&quot;legend&quot;:[{&quot;kind&quot;:&quot;handover&quot;,&quot;name&quot;:&quot;넘겨줌&quot;},{&quot;kind&quot;:&quot;fork&quot;,&quot;name&quot;:&quot;접은 갈래&quot;},{&quot;kind&quot;:&quot;helper&quot;,&quot;name&quot;:&quot;도움&quot;},{&quot;kind&quot;:&quot;key&quot;,&quot;name&quot;:&quot;큰 날&quot;}]}\"></div></div></div></div></div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
+    }
+   ]
+  },
+  {
    "id": "history",
    "component": "A3 parts / History row",
    "css": [
@@ -8268,6 +8357,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -8300,6 +8390,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -8332,6 +8423,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -8364,6 +8456,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -8396,6 +8489,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -8428,6 +8522,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -8467,6 +8562,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -8499,6 +8595,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -8531,6 +8628,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -8563,6 +8661,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -8595,6 +8694,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -8627,6 +8727,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -8659,6 +8760,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -8691,6 +8793,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
@@ -8723,6 +8826,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/cover.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
@@ -8756,6 +8860,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/contents.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
@@ -8782,6 +8887,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/opener.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
@@ -8808,6 +8914,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/bleed.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
@@ -8828,6 +8935,40 @@
    ]
   },
   {
+   "id": "template-statement",
+   "component": "Page templates / Statement",
+   "css": [
+    "tokens.raw.css",
+    "tokens.semantic.css",
+    "../layout/tokens.raw.css",
+    "../layout/tokens.semantic.css",
+    "../layout/themes/document.css",
+    "../layout/layout.css",
+    "../layout/parts.css",
+    "../layout/parts.a3.css",
+    "../layout/parts.deck.css",
+    "../layout/schedule.css",
+    "../layout/lane-graph.css",
+    "../templates/statement.css",
+    "../drawing/tokens.draw.css",
+    "../drawing/draw.css"
+   ],
+   "variants": [
+    {
+     "figma": "Frame=A3",
+     "changed": {},
+     "html": "<div class=\"layout-stage\" inert><section class=\"layout-page template-statement\" data-template=\"statement\" data-frame=\"a3\" data-mode=\"light\"><div class=\"layout-bleed\"></div><button type=\"button\" class=\"layout-brand\" data-slot=\"logo\" aria-label=\"사무소 마크\" style=\"--_inset:0.117\"><img class=\"layout-brand__ink\" src=\"../layout/brand/mark-ink.png\" alt=\"\"><img class=\"layout-brand__white\" src=\"../layout/brand/mark-white.png\" alt=\"\"></button><nav class=\"layout-steps\"><div class=\"layout-steps__track\"><b></b></div><div class=\"layout-steps__group\"><span class=\"layout-steps__name\">첫째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 1</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 2</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 3</span></button></div></div><div class=\"layout-steps__group\" data-state=\"current\"><span class=\"layout-steps__name\">둘째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 4</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"current\"><i></i><span>쪽 5</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 6</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 7</span></button></div></div><div class=\"layout-steps__group\"><span class=\"layout-steps__name\">셋째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 8</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 9</span></button></div></div></nav><div class=\"layout-main\"><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"statement\" style=\"--_col:1 / 9;--_row:1 / -1;\"><div class=\"template-statement__block\"><h1 class=\"layout-title template-statement__sentence\" data-slot=\"sentence\">이 쪽이 서 있는 한 문장이 놓이는 자리입니다.</h1><p class=\"layout-lead template-statement__quote\" data-slot=\"quote\">그 자리에서 나온 말 한 줄</p><p class=\"layout-label template-statement__small\" data-slot=\"small\">2026. 00. 00. · 말한 사람</p></div></div></div></div></div><div class=\"layout-page-number\" data-slot=\"page-number\">5/9</div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
+    },
+    {
+     "figma": "Frame=Wide",
+     "changed": {
+      "frame": "wide"
+     },
+     "html": "<div class=\"layout-stage\" inert><section class=\"layout-page template-statement\" data-template=\"statement\" data-frame=\"wide\" data-mode=\"light\"><div class=\"layout-bleed\"><div class=\"layout-picture\" data-slot=\"picture\"></div><div class=\"template-statement__shade\"></div></div><button type=\"button\" class=\"layout-brand\" data-slot=\"logo\" aria-label=\"사무소 마크\" style=\"--_inset:0.117\"><img class=\"layout-brand__ink\" src=\"../layout/brand/mark-ink.png\" alt=\"\"><img class=\"layout-brand__white\" src=\"../layout/brand/mark-white.png\" alt=\"\"></button><nav class=\"layout-steps\"><div class=\"layout-steps__track\"><b></b></div><div class=\"layout-steps__group\"><span class=\"layout-steps__name\">첫째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 1</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 2</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 3</span></button></div></div><div class=\"layout-steps__group\" data-state=\"current\"><span class=\"layout-steps__name\">둘째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 4</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"current\"><i></i><span>쪽 5</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 6</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 7</span></button></div></div><div class=\"layout-steps__group\"><span class=\"layout-steps__name\">셋째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 8</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 9</span></button></div></div></nav><div class=\"layout-main\"><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"statement\" style=\"--_col:1 / 9;--_row:1 / -1;\"><div class=\"template-statement__block\"><h1 class=\"layout-title template-statement__sentence\" data-slot=\"sentence\">이 쪽이 서 있는 한 문장이 놓이는 자리입니다.</h1><p class=\"layout-lead template-statement__quote\" data-slot=\"quote\">그 자리에서 나온 말 한 줄</p><p class=\"layout-label template-statement__small\" data-slot=\"small\">2026. 00. 00. · 말한 사람</p></div></div></div></div></div><div class=\"layout-page-number\" data-slot=\"page-number\">5/9</div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
+    }
+   ]
+  },
+  {
    "id": "template-building",
    "component": "Page templates / Building",
    "css": [
@@ -8841,6 +8982,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/building.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
@@ -8867,6 +9009,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/picture-text.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
@@ -8900,6 +9043,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/map-tiles.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
@@ -8926,6 +9070,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/plan-key.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
@@ -8959,6 +9104,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/picture-row.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
@@ -8992,15 +9138,23 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/comparison.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
    "variants": [
     {
-     "figma": "",
+     "figma": "Frame=A3",
      "changed": {},
      "html": "<div class=\"layout-stage\" inert><section class=\"layout-page template-comparison\" data-template=\"comparison\" data-frame=\"a3\" data-mode=\"light\"><button type=\"button\" class=\"layout-brand\" data-slot=\"logo\" aria-label=\"사무소 마크\" style=\"--_inset:0.117\"><img class=\"layout-brand__ink\" src=\"../layout/brand/mark-ink.png\" alt=\"\"><img class=\"layout-brand__white\" src=\"../layout/brand/mark-white.png\" alt=\"\"></button><nav class=\"layout-steps\"><div class=\"layout-steps__track\"><b></b></div><div class=\"layout-steps__group\"><span class=\"layout-steps__name\">첫째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 1</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 2</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 3</span></button></div></div><div class=\"layout-steps__group\" data-state=\"current\"><span class=\"layout-steps__name\">둘째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 4</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"current\"><i></i><span>쪽 5</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 6</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 7</span></button></div></div><div class=\"layout-steps__group\"><span class=\"layout-steps__name\">셋째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 8</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 9</span></button></div></div></nav><div class=\"layout-main\"><header class=\"layout-header\"><h1 class=\"layout-title\" data-slot=\"title\">쪽 제목</h1><p class=\"layout-lead\" data-slot=\"lead\">제목 아래 한 줄: 이 쪽이 말하는 것</p></header><div class=\"layout-body\"><div class=\"layout-grid template-comparison__grid\" data-n=\"3\" style=\"--_cols:3\"><div class=\"layout-slot template-comparison__column\" data-slot=\"column\" style=\"--_col:1 / 2;--_row:1 / 7;\"><h2 class=\"layout-heading\" data-slot=\"name\">이름</h2><p class=\"layout-label template-comparison__sub\" data-slot=\"sub\">곳 · 종류</p><p class=\"layout-label template-comparison__line\" data-slot=\"line\">한 줄 설명</p><div class=\"template-comparison__drawing\"><div class=\"layout-drawing\" data-slot=\"drawing\"><svg class=\"layout-draw\" data-draw=\"north-scale-pair\" viewBox=\"0 -6 16.67 6\" overflow=\"visible\" aria-hidden=\"true\" style=\"--_vw:16.67;--_vh:6\"><g class=\"draw-north-scale-pair\" data-corner=\"bl\" data-bar-only=\"true\" data-scale=\"1200\" data-mark><g class=\"draw-north-scale-pair__bar\"><g class=\"draw-scale-bar\" data-scale=\"1200\" data-medium=\"deck\" data-mark transform=\"translate(0 0)\" style=\"--_L:16.67\"><rect class=\"draw-scale-bar__line\"/><rect class=\"draw-scale-bar__tick\"/><rect class=\"draw-scale-bar__tick\" data-end=\"end\"/><text class=\"draw-tx draw-scale-bar__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">0</text><text class=\"draw-tx draw-scale-bar__fig\" data-anchor=\"middle\" data-end=\"end\" x=\"0\" y=\"0\">20 m</text></g></g></g></svg><ol class=\"layout-keys template-comparison__keys\" data-slot=\"keys\"><li class=\"layout-keys__item\"><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"1\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"1\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">1</text></g></svg>이름</li><li class=\"layout-keys__item\"><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"2\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"2\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">2</text></g></svg>이름</li><li class=\"layout-keys__item\"><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"3\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"3\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">3</text></g></svg>이름</li></ol></div></div><div class=\"template-comparison__rows\"><dl class=\"layout-facts\" data-align=\"start\" data-rules=\"none\" data-slot=\"rows\"><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">0,000㎡</dd></div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">0,000㎡</dd></div></dl></div><div class=\"template-comparison__picture\"><div class=\"layout-picture\" data-slot=\"picture\"></div></div></div><div class=\"layout-slot template-comparison__column\" data-slot=\"column\" style=\"--_col:2 / 3;--_row:1 / 7;\"><h2 class=\"layout-heading\" data-slot=\"name\">이름</h2><p class=\"layout-label template-comparison__sub\" data-slot=\"sub\">곳 · 종류</p><p class=\"layout-label template-comparison__line\" data-slot=\"line\">한 줄 설명</p><div class=\"template-comparison__drawing\"><div class=\"layout-drawing\" data-slot=\"drawing\"><ol class=\"layout-keys template-comparison__keys\" data-slot=\"keys\"><li class=\"layout-keys__item\"><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"1\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"1\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">1</text></g></svg>이름</li><li class=\"layout-keys__item\"><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"2\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"2\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">2</text></g></svg>이름</li><li class=\"layout-keys__item\"><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"3\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"3\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">3</text></g></svg>이름</li></ol></div></div><div class=\"template-comparison__rows\"><dl class=\"layout-facts\" data-align=\"start\" data-rules=\"none\" data-slot=\"rows\"><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">0,000㎡</dd></div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">0,000㎡</dd></div></dl></div><div class=\"template-comparison__picture\"><div class=\"layout-picture\" data-slot=\"picture\"></div></div></div><div class=\"layout-slot template-comparison__column\" data-slot=\"column\" style=\"--_col:3 / 4;--_row:1 / 7;\"><h2 class=\"layout-heading\" data-slot=\"name\">이름</h2><p class=\"layout-label template-comparison__sub\" data-slot=\"sub\">곳 · 종류</p><p class=\"layout-label template-comparison__line\" data-slot=\"line\">한 줄 설명</p><div class=\"template-comparison__drawing\"><div class=\"layout-drawing\" data-slot=\"drawing\"><ol class=\"layout-keys template-comparison__keys\" data-slot=\"keys\"><li class=\"layout-keys__item\"><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"1\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"1\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">1</text></g></svg>이름</li><li class=\"layout-keys__item\"><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"2\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"2\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">2</text></g></svg>이름</li><li class=\"layout-keys__item\"><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"3\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"3\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">3</text></g></svg>이름</li></ol></div></div><div class=\"template-comparison__rows\"><dl class=\"layout-facts\" data-align=\"start\" data-rules=\"none\" data-slot=\"rows\"><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">0,000㎡</dd></div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">0,000㎡</dd></div></dl></div><div class=\"template-comparison__picture\"><div class=\"layout-picture\" data-slot=\"picture\"></div></div></div></div><div class=\"template-comparison__legend\" data-slot=\"legend\"><div class=\"layout-legend\"><span class=\"layout-legend__item\"><i class=\"layout-legend__swatch\" data-kind=\"line\" style=\"--_s:dashed;\"></i>범례 이름</span></div></div></div></div><div class=\"layout-page-number\" data-slot=\"page-number\">5/9</div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
+    },
+    {
+     "figma": "Frame=Wide",
+     "changed": {
+      "frame": "wide"
+     },
+     "html": "<div class=\"layout-stage\" inert><section class=\"layout-page template-comparison\" data-template=\"comparison\" data-frame=\"wide\" data-mode=\"light\"><button type=\"button\" class=\"layout-brand\" data-slot=\"logo\" aria-label=\"사무소 마크\" style=\"--_inset:0.117\"><img class=\"layout-brand__ink\" src=\"../layout/brand/mark-ink.png\" alt=\"\"><img class=\"layout-brand__white\" src=\"../layout/brand/mark-white.png\" alt=\"\"></button><nav class=\"layout-steps\"><div class=\"layout-steps__track\"><b></b></div><div class=\"layout-steps__group\"><span class=\"layout-steps__name\">첫째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 1</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 2</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 3</span></button></div></div><div class=\"layout-steps__group\" data-state=\"current\"><span class=\"layout-steps__name\">둘째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 4</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"current\"><i></i><span>쪽 5</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 6</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 7</span></button></div></div><div class=\"layout-steps__group\"><span class=\"layout-steps__name\">셋째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 8</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 9</span></button></div></div></nav><div class=\"layout-main\"><header class=\"layout-header\"><h1 class=\"layout-title\" data-slot=\"title\">쪽 제목</h1><p class=\"layout-lead\" data-slot=\"lead\">제목 아래 한 줄: 이 쪽이 말하는 것</p></header><div class=\"layout-body\"><div class=\"layout-grid template-comparison__grid\" data-n=\"3\" style=\"--_cols:3\"><div class=\"layout-slot template-comparison__column\" data-slot=\"column\" style=\"--_col:1 / 2;--_row:1 / 7;\"><h2 class=\"layout-heading\" data-slot=\"name\">이름</h2><p class=\"layout-label template-comparison__sub\" data-slot=\"sub\">곳 · 종류</p><p class=\"layout-label template-comparison__line\" data-slot=\"line\">한 줄 설명</p><div class=\"template-comparison__drawing\"><div class=\"layout-drawing\" data-slot=\"drawing\"><svg class=\"layout-draw\" data-draw=\"north-scale-pair\" viewBox=\"0 -6 16.67 6\" overflow=\"visible\" aria-hidden=\"true\" style=\"--_vw:16.67;--_vh:6\"><g class=\"draw-north-scale-pair\" data-corner=\"bl\" data-bar-only=\"true\" data-scale=\"1200\" data-mark><g class=\"draw-north-scale-pair__bar\"><g class=\"draw-scale-bar\" data-scale=\"1200\" data-medium=\"deck\" data-mark transform=\"translate(0 0)\" style=\"--_L:16.67\"><rect class=\"draw-scale-bar__line\"/><rect class=\"draw-scale-bar__tick\"/><rect class=\"draw-scale-bar__tick\" data-end=\"end\"/><text class=\"draw-tx draw-scale-bar__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">0</text><text class=\"draw-tx draw-scale-bar__fig\" data-anchor=\"middle\" data-end=\"end\" x=\"0\" y=\"0\">20 m</text></g></g></g></svg><ol class=\"layout-keys template-comparison__keys\" data-slot=\"keys\"><li class=\"layout-keys__item\"><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"1\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"1\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">1</text></g></svg>이름</li><li class=\"layout-keys__item\"><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"2\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"2\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">2</text></g></svg>이름</li><li class=\"layout-keys__item\"><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"3\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"3\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">3</text></g></svg>이름</li></ol></div></div><div class=\"template-comparison__rows\"><dl class=\"layout-facts\" data-align=\"start\" data-rules=\"none\" data-slot=\"rows\"><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">0,000㎡</dd></div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">0,000㎡</dd></div></dl></div><div class=\"template-comparison__picture\"><div class=\"layout-picture\" data-slot=\"picture\"></div></div></div><div class=\"layout-slot template-comparison__column\" data-slot=\"column\" style=\"--_col:2 / 3;--_row:1 / 7;\"><h2 class=\"layout-heading\" data-slot=\"name\">이름</h2><p class=\"layout-label template-comparison__sub\" data-slot=\"sub\">곳 · 종류</p><p class=\"layout-label template-comparison__line\" data-slot=\"line\">한 줄 설명</p><div class=\"template-comparison__drawing\"><div class=\"layout-drawing\" data-slot=\"drawing\"><ol class=\"layout-keys template-comparison__keys\" data-slot=\"keys\"><li class=\"layout-keys__item\"><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"1\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"1\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">1</text></g></svg>이름</li><li class=\"layout-keys__item\"><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"2\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"2\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">2</text></g></svg>이름</li><li class=\"layout-keys__item\"><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"3\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"3\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">3</text></g></svg>이름</li></ol></div></div><div class=\"template-comparison__rows\"><dl class=\"layout-facts\" data-align=\"start\" data-rules=\"none\" data-slot=\"rows\"><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">0,000㎡</dd></div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">0,000㎡</dd></div></dl></div><div class=\"template-comparison__picture\"><div class=\"layout-picture\" data-slot=\"picture\"></div></div></div><div class=\"layout-slot template-comparison__column\" data-slot=\"column\" style=\"--_col:3 / 4;--_row:1 / 7;\"><h2 class=\"layout-heading\" data-slot=\"name\">이름</h2><p class=\"layout-label template-comparison__sub\" data-slot=\"sub\">곳 · 종류</p><p class=\"layout-label template-comparison__line\" data-slot=\"line\">한 줄 설명</p><div class=\"template-comparison__drawing\"><div class=\"layout-drawing\" data-slot=\"drawing\"><ol class=\"layout-keys template-comparison__keys\" data-slot=\"keys\"><li class=\"layout-keys__item\"><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"1\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"1\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">1</text></g></svg>이름</li><li class=\"layout-keys__item\"><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"2\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"2\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">2</text></g></svg>이름</li><li class=\"layout-keys__item\"><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"3\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"3\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">3</text></g></svg>이름</li></ol></div></div><div class=\"template-comparison__rows\"><dl class=\"layout-facts\" data-align=\"start\" data-rules=\"none\" data-slot=\"rows\"><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">0,000㎡</dd></div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">0,000㎡</dd></div></dl></div><div class=\"template-comparison__picture\"><div class=\"layout-picture\" data-slot=\"picture\"></div></div></div></div><div class=\"template-comparison__legend\" data-slot=\"legend\"><div class=\"layout-legend\"><span class=\"layout-legend__item\"><i class=\"layout-legend__swatch\" data-kind=\"line\" style=\"--_s:dashed;\"></i>범례 이름</span></div></div></div></div><div class=\"layout-page-number\" data-slot=\"page-number\">5/9</div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
     }
    ]
   },
@@ -9018,6 +9172,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/terms.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
@@ -9051,6 +9206,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/schedule.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
@@ -9084,6 +9240,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/work-table.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
@@ -9117,6 +9274,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/roles.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
@@ -9150,15 +9308,23 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/phases.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
    "variants": [
     {
-     "figma": "",
+     "figma": "Frame=A3",
      "changed": {},
      "html": "<div class=\"layout-stage\" inert><section class=\"layout-page template-phases\" data-template=\"phases\" data-frame=\"a3\" data-mode=\"light\"><button type=\"button\" class=\"layout-brand\" data-slot=\"logo\" aria-label=\"사무소 마크\" style=\"--_inset:0.117\"><img class=\"layout-brand__ink\" src=\"../layout/brand/mark-ink.png\" alt=\"\"><img class=\"layout-brand__white\" src=\"../layout/brand/mark-white.png\" alt=\"\"></button><nav class=\"layout-steps\"><div class=\"layout-steps__track\"><b></b></div><div class=\"layout-steps__group\"><span class=\"layout-steps__name\">첫째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 1</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 2</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 3</span></button></div></div><div class=\"layout-steps__group\" data-state=\"current\"><span class=\"layout-steps__name\">둘째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 4</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"current\"><i></i><span>쪽 5</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 6</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 7</span></button></div></div><div class=\"layout-steps__group\"><span class=\"layout-steps__name\">셋째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 8</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 9</span></button></div></div></nav><div class=\"layout-main\"><header class=\"layout-header\"><h1 class=\"layout-title\" data-slot=\"title\">쪽 제목</h1><p class=\"layout-lead\" data-slot=\"lead\">제목 아래 한 줄: 이 쪽이 말하는 것</p></header><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"map\" style=\"--_col:1 / 6;--_row:1 / 7;\"><div class=\"layout-drawing\"><svg class=\"layout-draw\" data-draw=\"north-scale-pair\" viewBox=\"0 -6 25.49 6\" overflow=\"visible\" aria-hidden=\"true\" style=\"--_vw:25.49;--_vh:6\"><g class=\"draw-north-scale-pair\" data-corner=\"bl\" data-bar-only=\"false\" data-scale=\"1200\" data-mark><g class=\"draw-north-scale-pair__arrow\"><g class=\"draw-north-arrow\" data-form=\"deck\" data-letter=\"false\" data-rotation=\"0\" data-mark transform=\"translate(0 0) rotate(0)\"><circle class=\"draw-north-arrow__ring\"/><rect class=\"draw-north-arrow__bar\"/></g></g><g class=\"draw-north-scale-pair__bar\"><g class=\"draw-scale-bar\" data-scale=\"1200\" data-medium=\"deck\" data-mark transform=\"translate(0 0)\" style=\"--_L:16.67\"><rect class=\"draw-scale-bar__line\"/><rect class=\"draw-scale-bar__tick\"/><rect class=\"draw-scale-bar__tick\" data-end=\"end\"/><text class=\"draw-tx draw-scale-bar__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">0</text><text class=\"draw-tx draw-scale-bar__fig\" data-anchor=\"middle\" data-end=\"end\" x=\"0\" y=\"0\">20 m</text></g></g></g></svg><div class=\"template-phases__marks\" data-slot=\"marks\"><span class=\"template-phases__mark\"><svg class=\"layout-draw\" data-draw=\"leader\" viewBox=\"0 -1 28.22 2\" overflow=\"visible\" aria-hidden=\"true\" style=\"--_vw:28.22;--_vh:2\"><g class=\"draw-leader-label\" data-medium=\"deck\" data-mark><path class=\"draw-leader-label__line\" d=\"M0 0H28.22\"/><circle class=\"draw-leader-label__dot\" cx=\"0\" cy=\"0\"/></g></svg><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"1\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"1\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">1</text></g></svg><b class=\"layout-label layout-strong\">1단계 · 이름</b></span><span class=\"template-phases__mark\"><svg class=\"layout-draw\" data-draw=\"leader\" viewBox=\"0 -1 28.22 2\" overflow=\"visible\" aria-hidden=\"true\" style=\"--_vw:28.22;--_vh:2\"><g class=\"draw-leader-label\" data-medium=\"deck\" data-mark><path class=\"draw-leader-label__line\" d=\"M0 0H28.22\"/><circle class=\"draw-leader-label__dot\" cx=\"0\" cy=\"0\"/></g></svg><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"2\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"2\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">2</text></g></svg><b class=\"layout-label layout-strong\">2단계 · 이름</b></span><span class=\"template-phases__mark\"><svg class=\"layout-draw\" data-draw=\"leader\" viewBox=\"0 -1 28.22 2\" overflow=\"visible\" aria-hidden=\"true\" style=\"--_vw:28.22;--_vh:2\"><g class=\"draw-leader-label\" data-medium=\"deck\" data-mark><path class=\"draw-leader-label__line\" d=\"M0 0H28.22\"/><circle class=\"draw-leader-label__dot\" cx=\"0\" cy=\"0\"/></g></svg><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"3\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"3\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">3</text></g></svg><b class=\"layout-label layout-strong\">3단계 · 이름</b></span></div></div></div><div class=\"layout-slot\" data-slot=\"picture\" style=\"--_col:6 / 10;--_row:1 / 3;\"><div class=\"layout-picture\"></div></div><div class=\"layout-slot\" data-slot=\"stage\" style=\"--_col:10 / 13;--_row:1 / 3;\"><div class=\"layout-phase\"><i class=\"layout-phase-point\"></i><h2 class=\"layout-heading\" data-slot=\"name\">1단계 · 이름</h2><p class=\"layout-text layout-phase__text\" data-slot=\"lines\">본문이 놓이는 자리입니다.<br>본문이 놓이는 자리입니다.<br>본문이 놓이는 자리입니다.</p><p class=\"layout-text layout-phase__figures\" data-slot=\"figures\">항목 0,000㎡ · 항목 0,000㎡</p></div></div><div class=\"layout-slot\" data-slot=\"picture\" style=\"--_col:6 / 10;--_row:3 / 5;\"><div class=\"layout-picture\"></div></div><div class=\"layout-slot\" data-slot=\"stage\" style=\"--_col:10 / 13;--_row:3 / 5;\"><div class=\"layout-phase\"><i class=\"layout-phase-point\"></i><h2 class=\"layout-heading\" data-slot=\"name\">2단계 · 이름</h2><p class=\"layout-text layout-phase__text\" data-slot=\"lines\">본문이 놓이는 자리입니다.<br>본문이 놓이는 자리입니다.<br>본문이 놓이는 자리입니다.</p><p class=\"layout-text layout-phase__figures\" data-slot=\"figures\">항목 0,000㎡ · 항목 0,000㎡</p></div></div><div class=\"layout-slot\" data-slot=\"picture\" style=\"--_col:6 / 10;--_row:5 / 7;\"><div class=\"layout-picture\"></div></div><div class=\"layout-slot\" data-slot=\"stage\" style=\"--_col:10 / 13;--_row:5 / 7;\"><div class=\"layout-phase\" data-last><i class=\"layout-phase-point\"></i><h2 class=\"layout-heading\" data-slot=\"name\">3단계 · 이름</h2><p class=\"layout-text layout-phase__text\" data-slot=\"lines\">본문이 놓이는 자리입니다.<br>본문이 놓이는 자리입니다.<br>본문이 놓이는 자리입니다.</p><p class=\"layout-text layout-phase__figures\" data-slot=\"figures\">항목 0,000㎡ · 항목 0,000㎡</p></div></div></div></div></div><div class=\"layout-page-number\" data-slot=\"page-number\">5/9</div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
+    },
+    {
+     "figma": "Frame=Wide",
+     "changed": {
+      "frame": "wide"
+     },
+     "html": "<div class=\"layout-stage\" inert><section class=\"layout-page template-phases\" data-template=\"phases\" data-frame=\"wide\" data-mode=\"light\"><button type=\"button\" class=\"layout-brand\" data-slot=\"logo\" aria-label=\"사무소 마크\" style=\"--_inset:0.117\"><img class=\"layout-brand__ink\" src=\"../layout/brand/mark-ink.png\" alt=\"\"><img class=\"layout-brand__white\" src=\"../layout/brand/mark-white.png\" alt=\"\"></button><nav class=\"layout-steps\"><div class=\"layout-steps__track\"><b></b></div><div class=\"layout-steps__group\"><span class=\"layout-steps__name\">첫째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 1</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 2</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 3</span></button></div></div><div class=\"layout-steps__group\" data-state=\"current\"><span class=\"layout-steps__name\">둘째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 4</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"current\"><i></i><span>쪽 5</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 6</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 7</span></button></div></div><div class=\"layout-steps__group\"><span class=\"layout-steps__name\">셋째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 8</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 9</span></button></div></div></nav><div class=\"layout-main\"><header class=\"layout-header\"><h1 class=\"layout-title\" data-slot=\"title\">쪽 제목</h1><p class=\"layout-lead\" data-slot=\"lead\">제목 아래 한 줄: 이 쪽이 말하는 것</p></header><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"map\" style=\"--_col:1 / 6;--_row:1 / 7;\"><div class=\"layout-drawing\"><svg class=\"layout-draw\" data-draw=\"north-scale-pair\" viewBox=\"0 -6 25.49 6\" overflow=\"visible\" aria-hidden=\"true\" style=\"--_vw:25.49;--_vh:6\"><g class=\"draw-north-scale-pair\" data-corner=\"bl\" data-bar-only=\"false\" data-scale=\"1200\" data-mark><g class=\"draw-north-scale-pair__arrow\"><g class=\"draw-north-arrow\" data-form=\"deck\" data-letter=\"false\" data-rotation=\"0\" data-mark transform=\"translate(0 0) rotate(0)\"><circle class=\"draw-north-arrow__ring\"/><rect class=\"draw-north-arrow__bar\"/></g></g><g class=\"draw-north-scale-pair__bar\"><g class=\"draw-scale-bar\" data-scale=\"1200\" data-medium=\"deck\" data-mark transform=\"translate(0 0)\" style=\"--_L:16.67\"><rect class=\"draw-scale-bar__line\"/><rect class=\"draw-scale-bar__tick\"/><rect class=\"draw-scale-bar__tick\" data-end=\"end\"/><text class=\"draw-tx draw-scale-bar__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">0</text><text class=\"draw-tx draw-scale-bar__fig\" data-anchor=\"middle\" data-end=\"end\" x=\"0\" y=\"0\">20 m</text></g></g></g></svg><div class=\"template-phases__marks\" data-slot=\"marks\"><span class=\"template-phases__mark\"><svg class=\"layout-draw\" data-draw=\"leader\" viewBox=\"0 -1 28.22 2\" overflow=\"visible\" aria-hidden=\"true\" style=\"--_vw:28.22;--_vh:2\"><g class=\"draw-leader-label\" data-medium=\"deck\" data-mark><path class=\"draw-leader-label__line\" d=\"M0 0H28.22\"/><circle class=\"draw-leader-label__dot\" cx=\"0\" cy=\"0\"/></g></svg><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"1\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"1\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">1</text></g></svg><b class=\"layout-label layout-strong\">1단계 · 이름</b></span><span class=\"template-phases__mark\"><svg class=\"layout-draw\" data-draw=\"leader\" viewBox=\"0 -1 28.22 2\" overflow=\"visible\" aria-hidden=\"true\" style=\"--_vw:28.22;--_vh:2\"><g class=\"draw-leader-label\" data-medium=\"deck\" data-mark><path class=\"draw-leader-label__line\" d=\"M0 0H28.22\"/><circle class=\"draw-leader-label__dot\" cx=\"0\" cy=\"0\"/></g></svg><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"2\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"2\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">2</text></g></svg><b class=\"layout-label layout-strong\">2단계 · 이름</b></span><span class=\"template-phases__mark\"><svg class=\"layout-draw\" data-draw=\"leader\" viewBox=\"0 -1 28.22 2\" overflow=\"visible\" aria-hidden=\"true\" style=\"--_vw:28.22;--_vh:2\"><g class=\"draw-leader-label\" data-medium=\"deck\" data-mark><path class=\"draw-leader-label__line\" d=\"M0 0H28.22\"/><circle class=\"draw-leader-label__dot\" cx=\"0\" cy=\"0\"/></g></svg><svg class=\"layout-mark\" data-draw=\"sequence-mark\" viewBox=\"-1.765 -1.765 3.53 3.53\" overflow=\"visible\" role=\"img\" aria-label=\"3\" style=\"--_vw:3.53;--_vh:3.53\"><g class=\"draw-sequence-mark\" data-number=\"3\" data-mark transform=\"translate(0 0)\"><circle class=\"draw-sequence-mark__dot\"/><text class=\"draw-tx draw-sequence-mark__fig\" data-anchor=\"middle\" x=\"0\" y=\"0\">3</text></g></svg><b class=\"layout-label layout-strong\">3단계 · 이름</b></span></div></div></div><div class=\"layout-slot\" data-slot=\"picture\" style=\"--_col:6 / 9;--_row:1 / 3;\"><div class=\"layout-picture\"></div></div><div class=\"layout-slot\" data-slot=\"stage\" style=\"--_col:9 / 13;--_row:1 / 3;\"><div class=\"layout-phase\"><i class=\"layout-phase-point\"></i><h2 class=\"layout-heading\" data-slot=\"name\">1단계 · 이름</h2><p class=\"layout-text layout-phase__text\" data-slot=\"lines\">본문이 놓이는 자리입니다.<br>본문이 놓이는 자리입니다.<br>본문이 놓이는 자리입니다.</p><p class=\"layout-text layout-phase__figures\" data-slot=\"figures\">항목 0,000㎡ · 항목 0,000㎡</p></div></div><div class=\"layout-slot\" data-slot=\"picture\" style=\"--_col:6 / 9;--_row:3 / 5;\"><div class=\"layout-picture\"></div></div><div class=\"layout-slot\" data-slot=\"stage\" style=\"--_col:9 / 13;--_row:3 / 5;\"><div class=\"layout-phase\"><i class=\"layout-phase-point\"></i><h2 class=\"layout-heading\" data-slot=\"name\">2단계 · 이름</h2><p class=\"layout-text layout-phase__text\" data-slot=\"lines\">본문이 놓이는 자리입니다.<br>본문이 놓이는 자리입니다.<br>본문이 놓이는 자리입니다.</p><p class=\"layout-text layout-phase__figures\" data-slot=\"figures\">항목 0,000㎡ · 항목 0,000㎡</p></div></div><div class=\"layout-slot\" data-slot=\"picture\" style=\"--_col:6 / 9;--_row:5 / 7;\"><div class=\"layout-picture\"></div></div><div class=\"layout-slot\" data-slot=\"stage\" style=\"--_col:9 / 13;--_row:5 / 7;\"><div class=\"layout-phase\" data-last><i class=\"layout-phase-point\"></i><h2 class=\"layout-heading\" data-slot=\"name\">3단계 · 이름</h2><p class=\"layout-text layout-phase__text\" data-slot=\"lines\">본문이 놓이는 자리입니다.<br>본문이 놓이는 자리입니다.<br>본문이 놓이는 자리입니다.</p><p class=\"layout-text layout-phase__figures\" data-slot=\"figures\">항목 0,000㎡ · 항목 0,000㎡</p></div></div></div></div></div><div class=\"layout-page-number\" data-slot=\"page-number\">5/9</div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
     }
    ]
   },
@@ -9176,15 +9342,23 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/time-axis.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
    ],
    "variants": [
     {
-     "figma": "",
+     "figma": "Frame=A3",
      "changed": {},
      "html": "<div class=\"layout-stage\" inert><section class=\"layout-page template-time-axis\" data-template=\"time-axis\" data-frame=\"a3\" data-mode=\"light\"><button type=\"button\" class=\"layout-brand\" data-slot=\"logo\" aria-label=\"사무소 마크\" style=\"--_inset:0.117\"><img class=\"layout-brand__ink\" src=\"../layout/brand/mark-ink.png\" alt=\"\"><img class=\"layout-brand__white\" src=\"../layout/brand/mark-white.png\" alt=\"\"></button><nav class=\"layout-steps\"><div class=\"layout-steps__track\"><b></b></div><div class=\"layout-steps__group\"><span class=\"layout-steps__name\">첫째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 1</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 2</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 3</span></button></div></div><div class=\"layout-steps__group\" data-state=\"current\"><span class=\"layout-steps__name\">둘째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 4</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"current\"><i></i><span>쪽 5</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 6</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 7</span></button></div></div><div class=\"layout-steps__group\"><span class=\"layout-steps__name\">셋째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 8</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 9</span></button></div></div></nav><div class=\"layout-main\"><header class=\"layout-header\"><h1 class=\"layout-title\" data-slot=\"title\">쪽 제목</h1><p class=\"layout-lead\" data-slot=\"lead\">제목 아래 한 줄: 이 쪽이 말하는 것</p></header><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"axis\" style=\"--_col:1 / 13;--_row:1 / 7;\"><div class=\"layout-axis\" style=\"--_n:8\"><div class=\"layout-axis__band\" data-side=\"above\" data-slot=\"above\"><figure class=\"layout-axis__event\" style=\"--_i:1\"><div class=\"layout-picture\"></div><b class=\"layout-axis__event-name\">이름</b><span class=\"layout-axis__event-line\">한 줄 설명</span></figure><figure class=\"layout-axis__event\" style=\"--_i:2\"><div class=\"layout-picture\"></div><b class=\"layout-axis__event-name\">이름</b><span class=\"layout-axis__event-line\">한 줄 설명</span></figure><figure class=\"layout-axis__event\" style=\"--_i:3\"><div class=\"layout-picture\"></div><b class=\"layout-axis__event-name\">이름</b><span class=\"layout-axis__event-line\">한 줄 설명</span></figure><figure class=\"layout-axis__event\" style=\"--_i:4\"><div class=\"layout-picture\"></div><b class=\"layout-axis__event-name\">이름</b><span class=\"layout-axis__event-line\">한 줄 설명</span></figure><figure class=\"layout-axis__event\" style=\"--_i:6\"><div class=\"layout-picture\"></div><b class=\"layout-axis__event-name\">이름</b><span class=\"layout-axis__event-line\">한 줄 설명</span></figure></div><div class=\"layout-axis__band\" data-side=\"below\" data-slot=\"below\"><figure class=\"layout-axis__event\" style=\"--_i:0\"><div class=\"layout-picture\"></div><b class=\"layout-axis__event-name\">이름</b><span class=\"layout-axis__event-line\">한 줄 설명</span></figure><figure class=\"layout-axis__event\" style=\"--_i:1\"><div class=\"layout-picture\"></div><b class=\"layout-axis__event-name\">이름</b><span class=\"layout-axis__event-line\">한 줄 설명</span></figure><figure class=\"layout-axis__event\" style=\"--_i:3\"><div class=\"layout-picture\"></div><b class=\"layout-axis__event-name\">이름</b><span class=\"layout-axis__event-line\">한 줄 설명</span></figure><figure class=\"layout-axis__event\" style=\"--_i:5\"><div class=\"layout-picture\"></div><b class=\"layout-axis__event-name\">이름</b><span class=\"layout-axis__event-line\">한 줄 설명</span></figure><figure class=\"layout-axis__event\" style=\"--_i:7\"><div class=\"layout-picture\"></div><b class=\"layout-axis__event-name\">이름</b><span class=\"layout-axis__event-line\">한 줄 설명</span></figure></div><div class=\"layout-axis__line\"></div><div class=\"layout-axis__hours\" data-slot=\"hours\"><div class=\"layout-axis__hour\" style=\"--_i:0\" data-tick=\"down\"><i class=\"layout-phase-point\"></i><span>08:00</span></div><div class=\"layout-axis__hour\" style=\"--_i:1\" data-tick=\"up down\"><i class=\"layout-phase-point\"></i><span>10:00</span></div><div class=\"layout-axis__hour\" style=\"--_i:2\" data-tick=\"up\"><i class=\"layout-phase-point\"></i><span>12:00</span></div><div class=\"layout-axis__hour\" style=\"--_i:3\" data-tick=\"up down\"><i class=\"layout-phase-point\"></i><span>14:00</span></div><div class=\"layout-axis__hour\" style=\"--_i:4\" data-tick=\"up\"><i class=\"layout-phase-point\"></i><span>16:00</span></div><div class=\"layout-axis__hour\" style=\"--_i:5\" data-tick=\"down\"><i class=\"layout-phase-point\"></i><span>18:00</span></div><div class=\"layout-axis__hour\" style=\"--_i:6\" data-tick=\"up\"><i class=\"layout-phase-point\"></i><span>20:00</span></div><div class=\"layout-axis__hour\" style=\"--_i:7\" data-tick=\"down\"><i class=\"layout-phase-point\"></i><span>22:00</span></div></div><b class=\"layout-axis__name\" data-side=\"above\" data-slot=\"above-name\">첫째 줄</b><b class=\"layout-axis__name\" data-side=\"below\" data-slot=\"below-name\">둘째 줄</b></div></div></div></div></div><div class=\"layout-page-number\" data-slot=\"page-number\">5/9</div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
+    },
+    {
+     "figma": "Frame=Wide",
+     "changed": {
+      "frame": "wide"
+     },
+     "html": "<div class=\"layout-stage\" inert><section class=\"layout-page template-time-axis\" data-template=\"time-axis\" data-frame=\"wide\" data-mode=\"light\"><button type=\"button\" class=\"layout-brand\" data-slot=\"logo\" aria-label=\"사무소 마크\" style=\"--_inset:0.117\"><img class=\"layout-brand__ink\" src=\"../layout/brand/mark-ink.png\" alt=\"\"><img class=\"layout-brand__white\" src=\"../layout/brand/mark-white.png\" alt=\"\"></button><nav class=\"layout-steps\"><div class=\"layout-steps__track\"><b></b></div><div class=\"layout-steps__group\"><span class=\"layout-steps__name\">첫째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 1</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 2</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 3</span></button></div></div><div class=\"layout-steps__group\" data-state=\"current\"><span class=\"layout-steps__name\">둘째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 4</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"current\"><i></i><span>쪽 5</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 6</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 7</span></button></div></div><div class=\"layout-steps__group\"><span class=\"layout-steps__name\">셋째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 8</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 9</span></button></div></div></nav><div class=\"layout-main\"><header class=\"layout-header\"><h1 class=\"layout-title\" data-slot=\"title\">쪽 제목</h1><p class=\"layout-lead\" data-slot=\"lead\">제목 아래 한 줄: 이 쪽이 말하는 것</p></header><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"axis\" style=\"--_col:1 / 13;--_row:1 / 7;\"><div class=\"layout-axis\" style=\"--_n:8\"><div class=\"layout-axis__band\" data-side=\"above\" data-slot=\"above\"><figure class=\"layout-axis__event\" style=\"--_i:1\"><div class=\"layout-picture\"></div><b class=\"layout-axis__event-name\">이름</b><span class=\"layout-axis__event-line\">한 줄 설명</span></figure><figure class=\"layout-axis__event\" style=\"--_i:2\"><div class=\"layout-picture\"></div><b class=\"layout-axis__event-name\">이름</b><span class=\"layout-axis__event-line\">한 줄 설명</span></figure><figure class=\"layout-axis__event\" style=\"--_i:3\"><div class=\"layout-picture\"></div><b class=\"layout-axis__event-name\">이름</b><span class=\"layout-axis__event-line\">한 줄 설명</span></figure><figure class=\"layout-axis__event\" style=\"--_i:4\"><div class=\"layout-picture\"></div><b class=\"layout-axis__event-name\">이름</b><span class=\"layout-axis__event-line\">한 줄 설명</span></figure><figure class=\"layout-axis__event\" style=\"--_i:6\"><div class=\"layout-picture\"></div><b class=\"layout-axis__event-name\">이름</b><span class=\"layout-axis__event-line\">한 줄 설명</span></figure></div><div class=\"layout-axis__band\" data-side=\"below\" data-slot=\"below\"><figure class=\"layout-axis__event\" style=\"--_i:0\"><div class=\"layout-picture\"></div><b class=\"layout-axis__event-name\">이름</b><span class=\"layout-axis__event-line\">한 줄 설명</span></figure><figure class=\"layout-axis__event\" style=\"--_i:1\"><div class=\"layout-picture\"></div><b class=\"layout-axis__event-name\">이름</b><span class=\"layout-axis__event-line\">한 줄 설명</span></figure><figure class=\"layout-axis__event\" style=\"--_i:3\"><div class=\"layout-picture\"></div><b class=\"layout-axis__event-name\">이름</b><span class=\"layout-axis__event-line\">한 줄 설명</span></figure><figure class=\"layout-axis__event\" style=\"--_i:5\"><div class=\"layout-picture\"></div><b class=\"layout-axis__event-name\">이름</b><span class=\"layout-axis__event-line\">한 줄 설명</span></figure><figure class=\"layout-axis__event\" style=\"--_i:7\"><div class=\"layout-picture\"></div><b class=\"layout-axis__event-name\">이름</b><span class=\"layout-axis__event-line\">한 줄 설명</span></figure></div><div class=\"layout-axis__line\"></div><div class=\"layout-axis__hours\" data-slot=\"hours\"><div class=\"layout-axis__hour\" style=\"--_i:0\" data-tick=\"down\"><i class=\"layout-phase-point\"></i><span>08:00</span></div><div class=\"layout-axis__hour\" style=\"--_i:1\" data-tick=\"up down\"><i class=\"layout-phase-point\"></i><span>10:00</span></div><div class=\"layout-axis__hour\" style=\"--_i:2\" data-tick=\"up\"><i class=\"layout-phase-point\"></i><span>12:00</span></div><div class=\"layout-axis__hour\" style=\"--_i:3\" data-tick=\"up down\"><i class=\"layout-phase-point\"></i><span>14:00</span></div><div class=\"layout-axis__hour\" style=\"--_i:4\" data-tick=\"up\"><i class=\"layout-phase-point\"></i><span>16:00</span></div><div class=\"layout-axis__hour\" style=\"--_i:5\" data-tick=\"down\"><i class=\"layout-phase-point\"></i><span>18:00</span></div><div class=\"layout-axis__hour\" style=\"--_i:6\" data-tick=\"up\"><i class=\"layout-phase-point\"></i><span>20:00</span></div><div class=\"layout-axis__hour\" style=\"--_i:7\" data-tick=\"down\"><i class=\"layout-phase-point\"></i><span>22:00</span></div></div><b class=\"layout-axis__name\" data-side=\"above\" data-slot=\"above-name\">첫째 줄</b><b class=\"layout-axis__name\" data-side=\"below\" data-slot=\"below-name\">둘째 줄</b></div></div></div></div></div><div class=\"layout-page-number\" data-slot=\"page-number\">5/9</div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
     }
    ]
   },
@@ -9202,6 +9376,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/big-number.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
@@ -9228,6 +9403,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/card-grid.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
@@ -9254,6 +9430,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/stage-card.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
@@ -9280,6 +9457,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/flow.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
@@ -9306,6 +9484,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/picture-wall.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
@@ -9332,6 +9511,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/profile.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"
@@ -9365,6 +9545,7 @@
     "../layout/parts.a3.css",
     "../layout/parts.deck.css",
     "../layout/schedule.css",
+    "../layout/lane-graph.css",
     "../templates/closing.css",
     "../drawing/tokens.draw.css",
     "../drawing/draw.css"

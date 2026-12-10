@@ -157,6 +157,37 @@
           ],
           legend: [{ name: '보고' }, { kind: 'decision', name: '결정' }, { kind: 'key', name: '중요한 날' }]
         }, { density: p.density === 'dense' ? 'dense' : null }), '.layout-schedule')
+      },
+      {
+        id: 'lane-graph', ko: '갈래 그래프', en: 'Lane graph', also: ['작업 그래프', 'git 그래프', '갈래', '누가 언제'],
+        keywords: ['갈래마다 한 줄', '날짜 축 위의 점', '넘겨줌 선', '접은 갈래', '시기 띠'],
+        use: '누가 언제 무엇을 했는지, 누가 누구에게 넘겼는지, 무엇을 해 보고 접었는지를 날짜 축 위 갈래로 보일 때.',
+        rules: ['갈래 색은 범주 색이다. 포인트 색이 아니며 늘 갈래 이름과 함께 쓴다.', '이름표는 서로 겹치지 않는다. 놓을 자리가 없는 이름은 빼고 점만 남긴다.', '큰 날은 상자 이름, 가장 큰 날은 채운 상자다.', '도운 갈래는 옅은 점으로만 보인다.'],
+        props: { lanes: ['4', '3'], phases: ['shown', 'none'], legend: ['shown', 'none'], frame: ['wide', 'a3'], mode: MODES },
+        labels: { ...labels, lanes: '갈래 수', phases: '시기 띠', legend: '범례', shown: '있음' },
+        parts: { band: '시기 띠', lane: '갈래 선', mark: '점', handover: '넘겨줌 선', fork: '접은 갈래', helper: '도운 갈래', flag: '큰 날 상자', name: '짧은 이름', axis: '날짜 축', key: '범례' },
+        tokens: ['color/ground', 'color/ground-2', 'color/ink', 'color/ink-2', 'color/ink-3', 'color/ink-4', 'color/line', 'color/category-1', 'color/category-2', 'color/category-3', 'color/category-4', 'color/category-5', 'color/category-6', 'color/category-7', 'color/category-8', 'color/category-9', 'color/category-10', 'color/category-11', 'color/category-12', 'font/sans', 'layout/type-subhead', 'layout/type-label', 'layout/type-note', 'layout/type-fine'],
+        render: p => {
+          const n = +(p.lanes || 4), keys = ['a', 'b', 'c', 'd'].slice(0, n);
+          const ev = [
+            { date: '01.02', lane: 'a', kind: 'key', weight: 1, label: '시작' },
+            { date: '01.03', lane: 'b', weight: 1, label: '첫 일', from: 'a', helpers: ['c'] },
+            { date: '01.05', lane: 'c', weight: 1, label: '맡긴 일', from: 'b' },
+            { date: '01.06', lane: 'c', kind: 'fork', label: '접은 시도' },
+            { date: '01.08', lane: 'a', kind: 'key', weight: 2, label: '결정', from: 'c' },
+            { date: '01.09', lane: 'b' }, { date: '01.10', lane: 'a', weight: 1, label: '다음 일', helpers: ['b'] },
+            { date: '01.11', lane: n > 3 ? 'd' : 'b', weight: 1, label: '넘긴 일', from: 'a' },
+            { date: '01.12', lane: 'c', kind: 'drop' },
+            { date: '01.14', lane: 'a', kind: 'head', weight: 1, label: '끝' }
+          ];
+          return on({ ...p, frame: p.frame || 'wide' }, '1 / 13', '1 / 5', h.laneGraph({
+            first: '2027-01-01', month: '월',
+            lanes: keys.map((k, i) => ({ key: k, name: '갈래 ' + (i + 1) })),
+            phases: p.phases === 'none' ? null : [{ from: '01.01', to: '01.04', name: '첫 시기' }, { from: '01.05', to: '01.09', name: '둘째 시기' }, { from: '01.10', to: '01.14', name: '셋째 시기' }],
+            events: ev,
+            legend: p.legend === 'none' ? null : [{ kind: 'handover', name: '넘겨줌' }, { kind: 'fork', name: '접은 갈래' }, { kind: 'helper', name: '도움' }, { kind: 'key', name: '큰 날' }]
+          }), '.layout-lane-graph');
+        }
       }
     ]
   });

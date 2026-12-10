@@ -30,6 +30,7 @@ A length given in pt in `DESIGN.md` is multiplied by 1920 / 1191 = 1.612 to give
 | `parts.css` | Parts more than one template uses |
 | `parts.a3.css`, `parts.deck.css` | Parts only A or only B has |
 | `schedule.css`, `schedule.js` | The schedule table and its markup (`Layout.h.schedule`) |
+| `lane-graph.css`, `lane-graph.js` | The lane graph (`Layout.h.laneGraph`): lanes as rows on a date axis, hand-overs, dropped attempts, phases as bands; drawn as SVG when the page is ready (`Layout.parts`) |
 | `deck.css`, `deck.js` | A run of pages shown one at a time, filling the window (`Layout.deck`): the page turns, the address, the pressed picture opened whole |
 | `layout.js` | `Layout.template`, `Layout.page`, `Layout.ready`, `Layout.fit`, and the helpers `Layout.h` |
 | `brand/` | The office's mark, in ink and in white. It is in the repository because the repository is private; leave it out when the system is published anywhere else |
@@ -129,6 +130,7 @@ The same on every page except cover and closing (`furniture: false`). Set once i
 | Numbered card | `layout-card` | `parts.css` |
 | Big number with its note | `layout-number` | `parts.css` |
 | Schedule table with bars, labelled lines, brackets | `layout-schedule` | `schedule.css` |
+| Lane graph: lanes coloured by category role, events on a date axis, hand-over lines with rounded bends, forked attempts ending in a cross, helpers as open dots, key events in boxes, phases as bands | `layout-lane-graph` | `lane-graph.css` |
 | History row, photo tiles, key list, phase, time axis | `layout-history`, `layout-tiles`, `layout-keys`, `layout-phase`, `layout-axis` | `parts.a3.css` |
 | Tabs, threads between columns, the line under a page, list of parts, index, key-text pairs, numbered points, tagged caption, picture wall | `layout-tabs`, `layout-threads`, `layout-footline`, `layout-chapters`, `layout-toc`, `layout-pairs`, `layout-points`, `layout-tagged`, `layout-wall` | `parts.deck.css` |
 
@@ -154,17 +156,18 @@ A page that uses the helpers loads `../ui/ui.js`, `../drawing/draw.js` and `../d
 
 ## Page types and templates
 
-Twenty-three page types cover both documents. One template each, in `../templates/<id>.js` and `<id>.css`.
+Twenty-three page types cover both documents, and one more stands on neither (`statement`). One template each, in `../templates/<id>.js` and `<id>.css`.
 
 | Template | Name shown | In | Frames | What the page is |
 |---|---|---|---|---|
 | `cover` | 표지 | both | a3, wide | One centred block: name, kind of document, place and date, the office's mark |
 | `bleed` | 사진 가득 | both | a3, wide | A picture fills the page; a small block of words on it |
+| `statement` | 한 문장 | neither | a3, wide | One sentence at the title step, the words said at the moment, a small line; an optional ground picture under an even veil. A new page type; its block follows bleed's 16:9 caption |
 | `picture-text` | 사진과 글 | both | a3, wide | Pictures left; fact table and running text right |
 | `plan-key` | 도면과 열쇠 단 | both | a3, wide | A drawing left; legend, numbered places and a small table right |
 | `picture-row` | 사진 줄 | both | a3, wide | A row of pictures with name, line and key-values; a table may stand under it, in two columns when it is long (`below.columns: 2`) |
 | `terms` | 낱말 표 | both | a3, wide | A few words set out to be read across |
-| `schedule` | 일정표 | both | a3, wide | One schedule table |
+| `schedule` | 일정표 | both | a3, wide | One schedule table; or, by the `graph` slot, one lane graph |
 | `work-table` | 업무 표 | both | a3, wide | Phase, work, outputs, period |
 | `roles` | 역할 단 | both | a3, wide | Who does what, in columns |
 | `profile` | 회사 소개 | both | a3, wide | The office: mark, statements, facts, record by year |
@@ -172,9 +175,9 @@ Twenty-three page types cover both documents. One template each, in `../template
 | `opener` | 여는 쪽 | A | a3 | Dark picture, a centred name, a history row at the foot |
 | `building` | 건물 쪽 | A | a3 | One building on a full picture: text, table, key plan, plan, two pictures in the left four columns |
 | `map-tiles` | 지도와 사진 | A | a3 | A map with numbered marks; a grid of pictures with the same numbers |
-| `comparison` | 나란히 비교 | A | a3 | Three or four columns of drawing, values and picture |
-| `phases` | 단계 | A | a3 | A map with stage marks; a picture and lines per stage |
-| `time-axis` | 시간 축 | A | a3 | Pictures above and below a line of hours |
+| `comparison` | 나란히 비교 | A | a3, wide | Three or four columns of drawing, values and picture |
+| `phases` | 단계 | A | a3, wide | A map with stage marks; a picture and lines per stage |
+| `time-axis` | 시간 축 | A | a3, wide | Pictures above and below a line of hours |
 | `contents` | 차례 | B | wide | The list of parts |
 | `big-number` | 큰 숫자 | B | wide | A dark stage with a diagram and one large figure; or a sheet of up to eight figures, four a row (`figures`) |
 | `card-grid` | 카드 격자 | B | wide | Tabs, a grid of numbered cards, one card opened |
@@ -202,6 +205,8 @@ Both are kept, as variants of one template, chosen by the frame or by a slot.
 | `closing` | Letters set tight | Letters spaced out |
 | Side margin of table pages | 96 | 132 (`inset: "document"`) |
 
+`comparison`, `phases` and `time-axis` have no page in B. Their 16:9 frame is derived from the A3 page, same slots, re-proportioned to the lower content area (744.5 against 949.5): `comparison` lets the drawing and the picture share what is left, half each; `time-axis` scales the line and the pictures; `phases` keeps the map on columns 1 to 5 and gives the pictures 6 to 8 and the stages 9 to 12. Each template's head says so.
+
 ## A page of pages: the deck
 
 A document shown on a screen is a run of template pages turned one at a time. `Layout.deck(host, pages, options)` (`deck.js`, `deck.css`) builds it from a list; the list is all a project writes:
@@ -216,10 +221,10 @@ Layout.deck(document.getElementById("deck"), [
 - The step bar, the page number and the previous and next buttons are made from the list: `group` is a group of the step bar, `name` stands in the step bar and on the button that leads to the page.
 - Pages turn by the buttons and the step bar, the arrow keys, PageUp and PageDown, Home and End, the wheel (one page a gesture), and the address (`#id`). The office's mark leads to the first page.
 - Any element with `data-go="<id>"` inside a page leads to that page. A schedule's line or bar takes `go: "<id>"` and is then a button.
-- A pressed picture opens whole, with its `alt` text as caption; Escape or a press closes it. Give every picture its `alt`.
+- A pressed picture opens whole, with its `alt` text as caption. Give every picture its `alt`. When it has others, they page by the arrow keys and by a press on it or on the arrows at its sides, with a count (2 / 3): the others of the same thing are the picture's `more` (`Layout.h.picture`, pictures that are not on the page), or the pictures of the page that share its `set` (a picture wall). Escape or a press beside it closes it and returns to the page.
 - Every page keeps its box while it is not shown, so a template's `mount` can measure.
 
-A page that is a deck loads, after the files every page needs: `schedule.css` and `schedule.js` if a schedule stands on it, `deck.css`, the CSS and JS of the templates it uses, then `deck.js`. The first page built this way is `examples/shw/`; how it was made is in `docs/making-a-page.md`.
+A page that is a deck loads, after the files every page needs: `schedule.css` and `schedule.js` if a schedule stands on it, `lane-graph.css` and `lane-graph.js` if a lane graph does, `deck.css`, the CSS and JS of the templates it uses, then `deck.js`. The first page built this way is `examples/shw/`; how it was made is in `docs/making-a-page.md`.
 
 ## Writing a template
 
@@ -277,7 +282,7 @@ The client's logo, the stitch and frame graphics, the gold accent and the brand 
 
 ## Open points
 
-- What the first page built from the templates showed to be missing is listed once, in `docs/making-a-page.md`, "What was missing": no chart part, no mark for a dropped item and no lines between rows on the schedule, the A3-only templates on a 16:9 page, no lane colours.
+- What the first page built from the templates showed to be missing is listed once, in `docs/making-a-page.md`, "What was missing"; among what is still open there: no chart part, and the label levels of a schedule written by hand.
 - The deck (`deck.js`) and the opened picture (`layout-viewer`) have no cell in the catalogue yet; `components/ui/tools/check/deck_shot.py` checks them on a real page.
 - The legends of `plan-key` (A3), `comparison` and `big-number` are still `layout-legend` (`h.legend`): their rows take any colour of the page, and the drawing key (`h.draw("legend")`) takes drawing roles and has a head and columns of three. `big-number`'s is a chart's and stays; whether the other two become the drawing key, and with which rows, is open.
 - The view title and the caption of the drawing system are not placed by any template yet: pictures carry `layout-caption`, and no page names a drawing with its scale.
