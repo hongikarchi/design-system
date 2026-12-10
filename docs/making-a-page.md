@@ -38,11 +38,11 @@ The skills are the office's shared ones, installed under the user's Claude skill
 
 **Done.** The page takes the default: `<html data-theme="document">` and the files listed in `components/layout/README.md`, "Files". A project theme file (`themes/<project>.css`, roles only) is written only when a value must differ, and the reason is written at its head.
 
-**Comes out.** Nothing, for the example: it uses the default unchanged. What it gave up for that: the four colours its earlier version gave the four parties. The system has one accent and no role for the colour of a category, so the parties are told apart by their row and their name.
+**Comes out.** For the example, one file: `examples/shw/theme.css`. Its lane graph tells four parties apart by colour, and the person who asked chose those colours, so the file re-points the first four category roles (`--color-category-*`, `components/ui/README.md`, "Category colours are not accents"). Nothing else differs from the default.
 
 **Outside this repository.** `code-manager` copies a design system into a project (`design-system add <source>`), led by a map file at the source's root (`design-system.map.json`). This repository has no such file yet, and the skill's web template is a Vite project, while the pages here are plain HTML that loads `components/` by a relative path. See "What was missing".
 
-**Checked.** The page sets no colour, font or size of its own.
+**Checked.** The page sets no colour, font or size of its own outside its theme file, and the theme file sets roles only.
 
 ## 3. Per-screen plan
 
@@ -53,8 +53,8 @@ The skills are the office's shared ones, installed under the user's Claude skill
 **Checked.**
 
 - One thing leads on every screen.
-- Every template is one the chosen frame has. A deck is one frame throughout; the A3-only templates (`comparison`, `time-axis`, `phases`, `opener`, `building`, `map-tiles`) cannot stand in a 16:9 deck.
-- "Left out" is filled in. In the example: the second and later pictures of an event (17 of 42 pictures are on a screen), the long text of most events, who helped, the changes per day.
+- Every template is one the chosen frame has. A deck is one frame throughout; the A3-only templates (`opener`, `building`, `map-tiles`) cannot stand in a 16:9 deck.
+- "Left out" is filled in, and nothing that is left out of a screen is out of reach. In the example: the second and later pictures of an event are not on the screens but page behind the first when it is opened, and every picture stands on the closing picture wall; still left out are the long text of most events and the changes per day.
 - Where no template fits, the row says so. That is a finding for the system, not a reason to hand-build a screen.
 
 ## 4. Build from templates
@@ -64,7 +64,7 @@ The skills are the office's shared ones, installed under the user's Claude skill
 - `index.html` loads the fonts, the shared and the layout values, the theme, `layout.css`, the part files and the CSS and JS of the templates in use, `content.js`, then `index.js` (the order is in `components/layout/README.md`).
 - `index.js` maps the content to slots: one function per kind of screen that returns the template's `slots`, a list of pages, and one call of `Layout.deck(host, pages, options)`. The deck makes the step bar, the page numbers and the buttons from the list, turns the pages and opens pressed pictures.
 
-What may stand in `index.js`: which template shows what; the few words the page itself needs (the names in the step bar, the keys of a table); choices about single pictures (seen whole or cropped); arithmetic on the content (a date to a column). What may not: lengths, colours, class names, markup. (The example breaks this once: it estimates the widths of the overview's labels to set their levels; finding 4 below.)
+What may stand in `index.js`: which template shows what; the few words the page itself needs (the names in the step bar, the keys of a table); choices about single pictures (seen whole or cropped, the ground of a screen); arithmetic on the content (a date to a column). What may not: lengths, colours, class names, markup.
 
 **When a template does not fit.** Take the nearest template and write down what was lost, or add a variant to the template, in `components/templates/`, generic and naming no project, with its slot described at the head of the file. The example added these:
 
@@ -77,10 +77,14 @@ What may stand in `index.js`: which template shows what; the few words the page 
 | `templates/big-number` | `figures`: up to eight figures, four a row, in place of the drawing | eight figures, no drawing |
 | `layout/layout.css` | space under a two-line lead | the second line touched the content |
 | `layout/deck.js`, `deck.css` | the deck and the opened picture | no page of pages existed |
+| `layout/lane-graph.js`, `templates/schedule` (`graph`) | the lane graph in the schedule frame | the overview had to show hand-overs and dropped attempts, which a table of bars cannot |
+| `templates/statement` | a new template: one sentence, what was said, a small line, a dimmed ground picture | the decision screen stood on a page type meant for a picture |
+| `templates/comparison`, `time-axis`, `phases` | a 16:9 frame each, derived from the A3 page | they existed on A3 only. The example uses none of them: `comparison` always draws a drawing, and the three dropped attempts have none |
+| `layout/layout.js` (`h.picture`: `more`, `set`), `deck.js` | the opened picture pages through the other pictures of the same thing, with a count | 17 of 42 pictures were on a screen and the rest out of reach |
 
-**Comes out.** The page (`examples/shw/index.html`: eleven screens from six templates: `schedule`, `picture-row`, `bleed`, `roles`, `terms`, `big-number`).
+**Comes out.** The page (`examples/shw/index.html`: twelve screens from seven templates: `schedule` with the lane graph, `picture-row`, `statement`, `roles`, `terms`, `big-number`, `picture-wall`).
 
-**Checked.** No `style` attribute, class or CSS file in the project folder; a changed template still passes its own check (step 5).
+**Checked.** No `style` attribute or class in the project folder, and no CSS file but the theme file of roles; a changed template still passes its own check (step 5).
 
 ## 5. Check
 
@@ -88,11 +92,11 @@ What may stand in `index.js`: which template shows what; the few words the page 
 
 ```
 uv run --no-project --with playwright python -X utf8 components/ui/tools/check/run_all.py
-uv run --no-project --with playwright python -X utf8 components/ui/tools/check/deck_shot.py examples/<project>/index.html 1920 1080
-uv run --no-project --with playwright python -X utf8 components/ui/tools/check/deck_shot.py examples/<project>/index.html 1600 900
+uv run --no-project --with playwright python -X utf8 components/ui/tools/check/deck_shot.py examples/<project>/index.html 1920 1080 --pictures examples/<project>/content/<name>.json
+uv run --no-project --with playwright python -X utf8 components/ui/tools/check/deck_shot.py examples/<project>/index.html 1600 900 --pictures examples/<project>/content/<name>.json
 ```
 
-`run_all.py` covers the system, the templates among them; run it whenever a template or a part was changed. `deck_shot.py` opens the page, shows every screen, shoots it to `_check_shots/deck_<W>_<n>_<id>.png` and measures it: nothing past the page, nothing past the content area, nothing under the previous and next buttons or the page number, no cut text, every picture loaded. Then it presses: next, back, a step, the mark, the address, a link inside a page, a picture opened and closed. It ends with `OK`.
+`run_all.py` covers the system, the templates among them; run it whenever a template or a part was changed. `deck_shot.py` opens the page, shows every screen, shoots it to `_check_shots/deck_<W>_<n>_<id>.png` and measures it: nothing past the page, nothing past the content area, nothing under the previous and next buttons or the page number, no cut text, every picture loaded. Then it presses: next, back, a step, the mark, the address, a link inside a page, a picture opened and closed, a picture paged to the next of its others. With `--pictures` it also counts the pictures of the content file that can be reached (on a screen, or by paging); all must be. It ends with `OK`.
 
 Then read the screenshots, every screen at both sizes. The measures do not see a picture cropped through its subject, a label over another label, a screen that is mostly empty, or a name broken over two lines.
 
@@ -123,19 +127,21 @@ Found while rebuilding `examples/shw/`. "Added" means it is now in the system; t
 | 1 | No page of pages: nothing turned pages, built a step bar from a list, or kept the address | Added: `Layout.deck` |
 | 2 | No opened picture | Added: `layout-viewer`, in the deck |
 | 3 | A schedule could not lead anywhere, and kept an empty bar lane in a row of dates | Added: `go`; rows without bars |
-| 4 | A schedule's label levels are written by hand. A row of many dates needs them worked out; the example estimates label widths in `index.js` | Open |
-| 5 | A schedule has no mark for an item that was dropped, no line between rows (who handed over to whom, who helped), and no amounts per column (changes per day). The earlier graph of the example showed all three | Open. The earlier graph is in git history (`components/work-graph.js`, last in commit `20ff2ff`) |
+| 4 | A schedule's label levels are written by hand. A row of many dates needs them worked out | Open for the schedule table. The example no longer needs it: its overview is the lane graph, which places its labels itself |
+| 5 | A schedule has no mark for an item that was dropped, no line between rows (who handed over to whom, who helped), and no amounts per column (changes per day). The earlier graph of the example showed all three | Added: the lane graph (`Layout.h.laneGraph`, restored from the earlier graph) has dropped attempts, hand-overs and helpers. The amounts per column are not in it: that is a chart (6) |
 | 6 | No chart part at all | Open |
-| 7 | One accent, no role for the colour of a category (a party, a kind) | Open; a decision about the look, not a gap to fill silently |
+| 7 | One accent, no role for the colour of a category (a party, a kind) | Added: twelve category roles from VIDE's categorical order; a project theme re-points them |
 | 8 | `picture-row`: unequal pictures under unequal texts; no table in columns; a fixed key width | Added |
-| 9 | `picture-row`: one picture an item, no place for a date. The example writes the date at the head of the line and shows the first picture of each event | Open |
+| 9 | `picture-row`: one picture an item, no place for a date. The example writes the date at the head of the line and shows the first picture of each event | The other pictures now page behind the first when it is opened (`more`); a place for a date is still open |
 | 10 | `big-number`: one figure only | Added: `figures` |
-| 11 | No template for a statement: a sentence, what was said, a short paragraph. `bleed` without a picture carries the sentence and leaves the page almost empty | Open |
-| 12 | The templates of one source document are missing in the other frame: `comparison`, `time-axis` and `phases` would have fitted three of the example's screens, and exist on A3 only | Open |
+| 11 | No template for a statement: a sentence, what was said, a short paragraph. `bleed` without a picture carries the sentence and leaves the page almost empty | Added: `statement` |
+| 12 | The templates of one source document are missing in the other frame: `comparison`, `time-axis` and `phases` exist on A3 only | Added: a 16:9 frame each. In the end none fitted the example: `comparison` always draws a drawing in each column, and has no form without one |
 | 13 | `roles` lines have no number or mark: a route of five steps reads as a list, not as a sequence | Open |
 | 14 | A slot does not say how much it holds (letters in a name, lines in a text, rows in a table). What fits is found by building and looking | Open |
 | 15 | A lead of two lines touched the content | Added: space under the head |
 | 16 | The deck and the opened picture have no cell in the catalogue, and `deck_shot.py` is not in `run_all.py` because a project's pictures are not in git | Open |
+| 17 | Two pictures of the content file belong to no event (`site_visit_3`, `research_3`); only the picture wall reaches them | Open: the content file should say which event they belong to |
+| 18 | The lane graph's short names are left out where no clear place is found; with many events a name can go missing without notice | Open: the deck check does not count them yet |
 
 ### In the procedure
 
