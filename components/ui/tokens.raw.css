@@ -56,6 +56,21 @@
   --raw-dark-na: #5e5e5b;
   --raw-dark-shadow: 0 4px 16px #00000066;
 
+  /* categories: twelve colours that tell categories apart (lanes, kinds, panel types), the same in both themes.
+     The order and values of VIDE's categorical overlay (Design.md §02, src/ui/tokens.css --ov-cat-1 to -12) */
+  --raw-cat-1: #4e79a7;
+  --raw-cat-2: #f28e2b;
+  --raw-cat-3: #59a14f;
+  --raw-cat-4: #b07aa1;
+  --raw-cat-5: #76b7b2;
+  --raw-cat-6: #edc948;
+  --raw-cat-7: #9c755f;
+  --raw-cat-8: #ff9da7;
+  --raw-cat-9: #86bcb6;
+  --raw-cat-10: #8cd17d;
+  --raw-cat-11: #a0cbe8;
+  --raw-cat-12: #d4a6c8;
+
   /* shape */
   --raw-hairline: 0.5px;
   --raw-radius-sm: 6px;
