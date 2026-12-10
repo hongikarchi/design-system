@@ -8,7 +8,7 @@
       "instructions": "The title says what the task is, in Korean, in a few words, and is never the branch name. When the message names a GitHub issue number, start with it: #<issue number> <short task>. Otherwise the short task alone. Example: #3 git 그래프 컴포넌트."
     },
     "branchName": {
-      "instructions": "studio-kit_<task>, where <task> is a short English name of the task in lowercase letters, digits and hyphens. Example: studio-kit_git-graph."
+      "instructions": "design-system_<task>, where <task> is a short English name of the task in lowercase letters, digits and hyphens. Example: design-system_git-graph."
     },
     "commitMessage": {
       "instructions": "English. One short line in the imperative saying what changed. Add a body only when the reason is not obvious."
