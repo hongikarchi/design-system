@@ -21,3 +21,11 @@
 .template-comparison__grid[data-n="4"] .layout-facts[data-rules="none"] .layout-facts__row { min-height: 42px; }
 /* the legend: one line at the right end of the lead's line, over the content (page 08) */
 .template-comparison__legend { position: absolute; right: 0; top: calc(var(--layout-title-h) - var(--layout-head-h)); height: calc(var(--layout-type-lead) * var(--layout-leading-lead)); display: flex; align-items: center; }
+/* 16:9, derived from the A3 page (no source page): on the shorter content area the picture gives up its fixed
+   height and shares what the heads and rows leave with the drawing, half each */
+.layout-page[data-frame="wide"] .template-comparison__picture { flex: 1 1 0; height: auto; min-height: 0; }
+/* the value on the head step, as on A3 (DESIGN.md:44): the deck's number role is a display figure and is not taken */
+.layout-page[data-frame="wide"] .template-comparison__rows .layout-facts__value { font-size: var(--layout-type-head); line-height: var(--layout-leading-head); letter-spacing: 0; font-weight: var(--layout-weight-text); }
+/* the legend on the lead's line: the deck's head has no title box (--layout-title-h 0); its lead line ends 31 over
+   the content (--raw-deck-head-h) */
+.layout-page[data-frame="wide"] .template-comparison__legend { top: auto; bottom: calc(100% + 31px); }

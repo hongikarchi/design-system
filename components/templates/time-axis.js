@@ -2,11 +2,14 @@
    The hours run across the page on one line; one row of pictures hangs over the line and one under it, every
    picture centred on its hour with a name and one line beneath. The two rows are two readings of the same time
    (two kinds of people, two places), each named at the line's left end.
+   The 16:9 variant is derived from the A3 page, not from a source page of the deck: the same axis, rows and names
+   on the deck's shorter content area (744.5 high in place of 949.5), the line and the pictures' height scaled by
+   that ratio; the pictures keep their width, so neighbours stay a gutter apart on the same hour spacing.
    Source: page 29 (drawn in Figma); [A] build.py:359-371 (.tl, .ev: points on a line, a strong word and a line
    under it) for the structure; DESIGN.md:122 (hours on a progress line are hollow circles).
    Parts: layout-axis and layout-phase-point (parts.a3.css), layout-picture. */
 Layout.template({
-  id: "time-axis", name: "시간 축", documents: "a3", frames: ["a3"],
+  id: "time-axis", name: "시간 축", documents: "a3", frames: ["a3", "wide"],
   slots: {
     title: "the page's title",
     lead: "one line",
