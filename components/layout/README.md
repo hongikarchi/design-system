@@ -13,7 +13,7 @@ Every value is taken from one of these, and comments in the code cite them by fi
 | A | The two A3 landscape documents of a competition entry: the proposal (32 pages) and the performance proposal (11 pages). Both are built by one generator and share one frame. | `DESIGN.md` (the written rules, in pt on a 1191 x 842 page), `tokens.yaml` (the type scale), `build.py` (the frame's CSS), `perform_pages.py` (the CSS of the table pages) |
 | B | The 16:9 web deck of a later proposal (89 screens), and its A3 print (93 pages) as a cross-check. | The style blocks of its `index.html`; cited as `deck.css` with the line numbers of the extracted copy |
 
-Where they are: A in the SHW_lifethings repository (`projects/seolhaewon-clubhouse/proposal/DESIGN.md` and `tokens.yaml`, `pipeline/proposal/build.py` and `perform_pages.py`); B in the 기아360 project folder (`06-1_AI/웹 페이지 261123/docs/explore/index.html`). The code and the pages of this folder name neither; only this paragraph does.
+Where they are: A in the office's repository of that competition entry (`DESIGN.md` and `tokens.yaml` beside the proposal, `build.py` and `perform_pages.py` of its pipeline); B in that later project's folder (the deck's `index.html`). Neither project is named in this repository.
 
 The source files are not in this repository. Each PC keeps line-numbered copies and a screenshot of every source page under `_check_refs/` (not in git): `_check_refs/src/` for the CSS, `_check_refs/own/` for the pages, `_check_refs/own/types_1.jpg` and `types_2.jpg` for the page types side by side.
 
@@ -26,7 +26,6 @@ A length given in pt in `DESIGN.md` is multiplied by 1920 / 1191 = 1.612 to give
 | `tokens.raw.css` | Level 1: raw values (`--raw-doc-*` from A, `--raw-deck-*` from B) |
 | `tokens.semantic.css` | Level 2: roles (`--layout-*`); the 16:9 frame re-points the ones that differ |
 | `themes/document.css` | The shared roles of the UI system (`--color-ink`, `--font-sans`, `--line-hair` ...) pointed at document values; the dark page |
-| `fonts.css` | The three bundled families (Noto Sans KR, Inter, JetBrains Mono) |
 | `layout.css` | The frame: stage, page, furniture, title and lead, type-role classes, grid and slots |
 | `parts.css` | Parts more than one template uses |
 | `parts.a3.css`, `parts.deck.css` | Parts only A or only B has |
@@ -34,24 +33,15 @@ A length given in pt in `DESIGN.md` is multiplied by 1920 / 1191 = 1.612 to give
 | `layout.js` | `Layout.template`, `Layout.page`, `Layout.ready`, `Layout.fit`, and the helpers `Layout.h` |
 | `brand/` | The office's mark, in ink and in white. It is in the repository because the repository is private; leave it out when the system is published anywhere else |
 
-A page needs, in this order: `fonts.css`, `tokens.raw.css`, `tokens.semantic.css`, `themes/document.css`, `layout.css`, `parts.css` (and the part files its templates use), then `layout.js`, and `<html data-theme="document">`.
+A page needs, in this order: `../fonts/fonts.css`, `../ui/tokens.raw.css`, `../ui/tokens.semantic.css` (the shared values), `tokens.raw.css`, `tokens.semantic.css`, `themes/document.css`, `layout.css`, `parts.css` (and the part files its templates use), then `layout.js`. `<html data-theme="document">` gives the page around the pages the document look too; the pages have it under any theme.
 
-## Values: the same three levels as the UI system
+## Values: one frame with the UI and drawing systems
 
-Same structure and naming as `components/ui/` (its README, "Systems"): raw values, then roles, then components that read roles only. Colours, fonts, radii and rules use the UI system's own role names, so a page and an application screen can share a theme file later. What only a document has is one group of its own, `--layout-*`.
+`components/ui/README.md`, "Systems", is the one place that says how the three systems share values: shared raw values and roles, what each system keeps, the page as a medium, what is kept different on purpose. Colours, fonts, radii and rules use the shared role names; `themes/document.css` points them at the documents' values on every `.layout-page`. What only a document has is one group of its own, `--layout-*`.
 
 Naming is the UI system's too: class prefix `layout-`, a piece is `layout-part__piece`, a variant is a `data-*` attribute, a state is `data-state`, a value private to one rule starts with `--_`. A template's own classes are `template-<id>__piece`.
 
-Where the document values differ from the UI system's, on purpose:
-
-| | UI system | Layout system | Why |
-|---|---|---|---|
-| Type scale | An application scale; body 13 px, nothing at 10 px or below | A document scale of its own role group: 46 / 25 / 17.6 / 15.2 / 14 / 11, and 10 inside a numbered mark | A page is read at arm's length or projected; the sizes are A's (`tokens.yaml:15-30`) |
-| Unit | rem | px on a fixed sheet that is scaled as a whole | Every length can be checked against its source |
-| Rules | 0.5 px hairline | 1 px rule, 2 px strong rule | A's tables; a half pixel does not survive scaling |
-| Dark | A theme of the whole application | A mode of one page: `data-mode="dark"` on `.layout-page` | A document mixes light and dark pages |
-| Accent | The UI system's own | `#ff4d1a`, the office's, from B | One accent only, for the current item and key dates |
-| Fonts | `components/ui/fonts/` | `components/fonts/` | The same three families, held twice for now (see "Open points") |
+Where the document values differ from the UI and drawing systems on purpose (type scale, unit, rules, colours, dark) is listed once, in `components/ui/README.md`, "Systems", "Kept different on purpose". The sources of the type scale: `tokens.yaml:15-30` of A.
 
 ## Frames
 
@@ -83,7 +73,7 @@ Under the content's bottom line the page belongs to the furniture: the page numb
 | Buttons | y 1279.4 to 1332 | y 1000 to 1054 |
 | Allowed in the strip | nothing | one centred line under the page, at most 900 wide (`layout-footline`), between the buttons |
 
-A caption under a picture that stands on the bottom line therefore ends on the line: the picture gives up the caption's height (`building`; A's own page hangs the caption under the line). `../templates/tools/tpl_shot.py` reports, for every template it opens, what lies under a button or the page number; it must say "nothing".
+A caption under a picture that stands on the bottom line therefore ends on the line: the picture gives up the caption's height (`building`; A's own page hangs the caption under the line). `components/ui/tools/check/tpl_shot.py` reports, for every template it opens, what lies under a button or the page number; it must say "nothing".
 
 ## Type roles
 
@@ -131,8 +121,8 @@ The same on every page except cover and closing (`furniture: false`). Set once i
 | Row of pictures | `layout-pictures` | `parts.css` |
 | Key-value table | `layout-facts` | `parts.css` |
 | Head of a block | `layout-block-head` | `parts.css` |
-| Place of a drawing, slots for its marks | `layout-drawing`, `layout-draw` | `parts.css` |
-| Numbered mark (stand-in) | `layout-mark` | `parts.css` |
+| Place of a drawing; a mark of the drawing system | `layout-drawing`, `layout-draw` | `parts.css` |
+| Numbered mark (the drawing system's place or sequence mark) | `layout-mark` | `parts.css` |
 | Legend row | `layout-legend` | `parts.css` |
 | List parted by hairlines | `layout-lines` | `parts.css` |
 | Numbered card | `layout-card` | `parts.css` |
@@ -145,7 +135,21 @@ A picture that is not given is a grey box. That is the rule for samples: grey bo
 
 ### Marks of the drawing system
 
-North arrow, scale bar, numbered mark, leader, legend, caption, view title and title block belong to the drawing system (class prefix `draw-`). A template never draws them. It leaves a slot: `<span class="layout-draw" data-draw="north-arrow">`, or `Layout.h.drawing()` for a drawing box with north arrow and scale bar at its lower left (10 pt in, `DESIGN.md:82-84`). Until that system is in, a slot shows as a dashed outline, and `layout-mark` stands in for the numbered mark (a circle of 10 pt, filled for a place, outlined for a step of a sequence, `DESIGN.md:111`).
+North arrow, scale bar, numbered mark, leader and legend belong to the drawing system (`../drawing/`, class prefix `draw-`). A template never draws them: it calls a helper of `layout.js`, and the helper puts in the drawing system's own mark (`UI.draw.north`, `UI.draw.bar`, `UI.draw.mark`, `UI.draw.leader`, `UI.draw.key`) as an inline svg in paper mm, without the sheet's paper or sample ground.
+
+| Helper | Gives | Options |
+|---|---|---|
+| `h.drawing(o)` | the drawing's box with the north arrow and scale bar as one pair at its lower left, `draw/size-inset` in (`DESIGN.md:82-84`) | `north: false` the bar alone; `scale: false` no bar; `scale: 300` (1200 by default); `theme`; `inner` |
+| `h.mark(n, kind, color, theme)` | the place mark (filled), or the sequence mark (outlined) with `kind "sequence"` (`DESIGN.md:111`) | `color` re-points the mark's ink |
+| `h.draw("leader", o)` | a level leader, `o.length` mm long (80 pt), the deck leader's line and dot | `dot: "start" \| "end"`, the end on the thing |
+| `h.draw("legend", o)` | the drawing's key, three rows to a column | `rows: [{ kind: fill \| line \| dash \| mark, role \| color, name }]`; without it the sample's six |
+| `h.draw("north-arrow" \| "north-scale-pair", o)` | the arrow alone, or the pair outside `h.drawing` | `scale`, `north` |
+
+Medium: both frames take the drawing system's deck forms and sizes (the deck north arrow, the deck scale bar, the deck leader). A3 is the printed sheet, 420 mm on 1920 px, so a paper mm is 4.57 px (`--_mm` in `parts.css`); the 16:9 page takes the same, as every pt length of the layout does in both frames. The CAD forms (the firm north block, `SCALE : 1/n` in place of the bar) belong to CAD sheets, not to these pages. A larger mark is the same svg drawn larger (`plan-key` on 16:9: marks of 26).
+
+Theme: drawing paper stays white. On a dark page the marks take the drawing theme `deck-dark` (`theme: "deck-dark"`), which the template passes: a helper sees neither the page's mode nor the frame (`bleed` and `building` are dark on A3).
+
+A page that uses the helpers loads `../ui/ui.js`, `../drawing/draw.js` and `../drawing/topics/orient.js`, `marks.js`, `labels.js`, with `tokens.draw.css`, `draw.css` and the three topics' CSS (the viewer `../templates/index.html` does). Without them a helper writes an error to the console and leaves the mark out.
 
 ## Page types and templates
 
@@ -216,8 +220,21 @@ Rules that have already cost time:
 
 - The page element itself carries the class `template-<id>`. Never style the bare class as a box; give every element a `template-<id>__piece` class.
 - Before naming a new `layout-` part, search this folder for the name. `layout-stage` is the box a page stands in.
-- Custom properties inherit. A private value set on a container reaches everything inside it, so private values of different parts need different names. A slot's columns were once written as `--_c`, the name a mark reads its colour from, and every mark inside a slot lost its fill; a slot now writes `--_col` and `--_row`.
+- Custom properties inherit. A private value set on a container reaches everything inside it, so private values of different parts need different names. A slot's columns were once written as `--_c`, the name the old stand-in mark read its colour from, and every mark inside a slot lost its fill; a slot now writes `--_col` and `--_row`.
 - Colours, fonts and type sizes come from roles. Lengths in px are fine with a comment saying where they come from: a source line, or "by eye from page N".
+
+## In the catalogue
+
+The UI catalogue (`../ui/index.html`) shows this system as 레이아웃 시스템, next to the UI and drawing systems.
+
+| File | What |
+|---|---|
+| `tokens.js` | The `--layout-*` roles under Korean names, for the values panel and the Figma variables |
+| `topics/sample.js` | Not a topic: the sample page every cell is cut from (`UI.lay.page`, `UI.lay.stage`), with a window on one element (`data-crop`) |
+| `topics/*.js` | One topic each: the frame, type roles, furniture, parts, A3 parts, 16:9 parts, and the templates, one cell per template |
+| `overlay.js` | `Layout.overlay(page, {grid, slots})`: the columns and the named slots drawn over a page |
+
+A template cell opens large with its corner button, a double click, or `#big=template-<id>` in the address: the frame switch shows only the frames the template has, and G and S switch the grid and the slots. A new template shows up there by itself once `index.html` loads its CSS and JS. A new part needs an item in its topic file; `tools/sync-tokens.mjs` fills in the roles it uses.
 
 ## Planning a screen before building it
 
@@ -240,9 +257,10 @@ The client's logo, the stitch and frame graphics, the gold accent and the brand 
 
 ## Open points
 
-- Fonts are held twice: `components/fonts/` (read by `fonts.css` here and by the example pages) and `components/ui/fonts/` (the UI system's). They are the same three families; one copy should go.
 - `components/deck.css`, `work-graph.js` and `schedule.js` are the earlier page frame and graph that `examples/shw/` still stands on. A page built from now on uses this folder; the example moves over when its screens are rebuilt.
-- `layout-mark` and the `layout-draw` outlines are stand-ins until the drawing system (`draw-`) is in.
+- The legends of `plan-key` (A3), `comparison` and `big-number` are still `layout-legend` (`h.legend`): their rows take any colour of the page, and the drawing key (`h.draw("legend")`) takes drawing roles and has a head and columns of three. `big-number`'s is a chart's and stays; whether the other two become the drawing key, and with which rows, is open.
+- The view title and the caption of the drawing system are not placed by any template yet: pictures carry `layout-caption`, and no page names a drawing with its scale.
+- The marks' theme comes from the template, not the page's mode: `Layout.page(id, { mode })` against the template's own mode gives paper marks on a dark page, or white marks on a light one.
 - B uses weights 600 and 700 beside its 800; they have no role yet and stand as numbers in `parts.deck.css`. The same holds for the two greys of B's stage ground and the grey of the threads, which take the nearest role.
 - Some source screens are not built as variants yet: the white card grid with a dots table, the tile screen with a large title at the lower left, the quote panel of the stage card, the reel of the picture wall, the second list on the big-number screen.
 - B has no written grid. Its templates stand on A's 12 columns where they fit and on measured positions where they do not; each template's CSS says which.

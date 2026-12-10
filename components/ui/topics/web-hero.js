@@ -55,7 +55,7 @@
         props: { align: ['center', 'left'] },
         labels: { align: '글 정렬', center: '가운데', left: '왼쪽' },
         parts: { '제목': 'headline', '부제': 'subhead', '버튼 둘': 'cta-pair' },
-        tokens: ['space/2', 'space/3'],
+        tokens: ['space/3'],
         wide: true,
         render: p => browser(site + hero(p, false)),
         stage: p => browser(site + hero(p, true) + next, { scroll: true, ui: 'web-hero-next' })

@@ -11,7 +11,7 @@ html, body { height: 100%; }
 body { overflow: hidden; background: var(--color-ground); }
 
 .app {
-  --_rail: var(--layout-rail); --_side: var(--layout-side); --_insp: var(--layout-aside); --_bar: 2.5rem; --_pad: var(--space-3);
+  --_rail: var(--screen-rail); --_side: var(--screen-side); --_insp: var(--screen-aside); --_bar: 2.5rem; --_pad: var(--space-3);
   display: grid; height: 100vh;
   grid-template-columns: var(--_rail) var(--_side) minmax(0, 1fr) var(--_insp);
   grid-template-rows: var(--_bar) minmax(0, 1fr);
@@ -307,3 +307,23 @@ html[data-print] .side, html[data-print] .insp, html[data-print] .rail { positio
 
 /* a topic heading stays at the top while its cells scroll, so the place in a long view is always known */
 .frame__label { position: sticky; top: calc(var(--space-3) * -1); z-index: 2; background: var(--color-ground-2); margin: 0 calc(var(--space-1) * -1); padding: 0 calc(0.125rem + var(--space-1)); }
+
+/* layout items: a real page in a .layout-stage that fills the well (components/layout/topics/sample.js). The stage
+   and the cell around it are the catalogue's, so they follow the UI theme; the page inside keeps its medium. */
+.cell[data-system="layout"] { height: 12.5rem; }
+.cell[data-system="layout"] .cell__stage { position: relative; display: block; padding: 0; }
+.cell__stage > .layout-stage, #pv > .layout-stage { width: 100%; height: 100%; border-radius: var(--radius-m); }
+.cell[data-kind="template"] .cell__stage > .layout-stage { cursor: zoom-in; }
+#pv:has(> .layout-stage) { display: block; width: 100%; height: 13rem; min-height: 0; }
+.cell__big { margin-left: auto; }
+.cell__big .ui-icon { width: 0.875rem; height: 0.875rem; }
+
+/* a page template, large: a bar over a live page fitted to the rest of the dialog */
+.big { width: calc(100vw - 2 * var(--space-6)); height: calc(100vh - 2 * var(--space-6)); max-width: none; max-height: none; flex-direction: column; overflow: hidden; }
+.big[open] { display: flex; }
+.big__bar { flex: none; display: flex; align-items: center; gap: var(--space-3); height: var(--_bar, 2.75rem); padding: 0 var(--space-3) 0 var(--space-4); border-bottom: var(--line-hair) solid var(--color-line); background: var(--color-ground); }
+.big__name { font-size: var(--type-title); font-weight: 600; white-space: nowrap; }
+.big__en, .big__only { font-size: var(--type-small); color: var(--color-ink-3); white-space: nowrap; }
+.big__gap { flex: 1; }
+.big__view { flex: 1; min-height: 0; padding: var(--space-3); background: var(--color-recessed); }
+.big__view > .layout-stage { width: 100%; height: 100%; }

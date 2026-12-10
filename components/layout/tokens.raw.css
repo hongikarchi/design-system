@@ -1,5 +1,6 @@
 /* Level 1 of the layout system: raw values, taken as they are from the office's two finished documents.
    Only tokens.semantic.css and themes/*.css read these names (the rule of components/ui/tokens.raw.css).
+   Only what differs from the shared raw values is here; the shared ones are in ../ui/tokens.raw.css (README "Systems").
    A = the A3 documents (README, "Sources"): build.py CSS block, tokens.yaml, DESIGN.md.
    B = the 16:9 web deck: the style blocks of its index.html.
    Lengths are px on a page 1920 wide. A3 lengths given in pt in DESIGN.md are multiplied by 1920 / 1191. */
@@ -41,9 +42,8 @@
   --raw-deck-dark-border-subtle: #2a3140;
   --raw-deck-dark-soft: #11151e;                  /* a card on the dark stage */
 
-  /* type: one family set for both (the user's rule for this repository; A sets Latin in a client face, left out) */
-  --raw-doc-font-sans: 'Inter Variable', 'Noto Sans KR Variable', 'Malgun Gothic', sans-serif;
-  --raw-doc-font-mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
+  /* type: the families are the shared ones (--raw-font-sans, --raw-font-mono in ../ui/tokens.raw.css);
+     A sets Latin in a client face, left out */
   /* A: the one type scale, tokens.yaml:15-30 (size, line height, letter spacing) */
   --raw-doc-fs-mark: 10px;        --raw-doc-lh-mark: 1.45;
   --raw-doc-fs-stepbar: 11px;     --raw-doc-lh-stepbar: 1.45;
@@ -98,7 +98,7 @@
   --raw-doc-facts-row: 35.5px;                    /* rows of a summary table 22 pt apart, DESIGN.md:57 */
   --raw-doc-mark: 16px;                           /* a numbered mark, circle of 10 pt, DESIGN.md:111 */
   --raw-doc-radius-picture: 0px;                  /* square corners everywhere, DESIGN.md:25 */
-  --raw-doc-radius-card: 14px;                    /* the web page's cards, build.py:330 */
+  /* cards of A: 14, the shared --raw-radius-lg (build.py:330) */
 
   /* B: the deck's stage. The deck fills the window; here it is a page 1920 x 1080, so these are its values at that size */
   --raw-deck-page-h: 1080px;
@@ -112,7 +112,7 @@
   --raw-deck-steps-top: 14px;                     /* #tabs: right 24, top 14 */
   --raw-deck-steps-right: 24px;
   --raw-deck-nav-x: 28px;                         /* .pnext: right 28, bottom 26 */
-  --raw-deck-radius-picture: 10px;                /* .rc figure */
+  /* pictures of B: 10, the shared --raw-radius-md (.rc figure) */
   --raw-deck-radius-card: 12px;                   /* .scard */
 
   /* rules and motion */

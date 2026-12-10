@@ -47,6 +47,8 @@ function resolve(value, scope, seen = new Set()) {
   });
   const mix = value.match(/^color-mix\(in srgb,\s*(#[0-9a-f]{6,8})\s+([\d.]+)%,\s*transparent\)$/i);
   if (mix) return withAlpha(mix[1], +mix[2] / 100);
+  const rgba = value.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/i);
+  if (rgba) return withAlpha('#' + hex(+rgba[1]) + hex(+rgba[2]) + hex(+rgba[3]), rgba[4] != null ? +rgba[4] : 1);
   return value;
 }
 
@@ -99,6 +101,31 @@ for (const mode of ['paper', 'deck-dark', 'cad']) {
     if (r.type === 'color' && !/^#[0-9a-f]{6,8}$|^transparent$/.test(defs[r.path] || '')) problems.push(`draw ${mode}: ${r.path}: colour could not be mixed (${defs[r.path]})`);
   }
   const file = mode === 'paper' ? 'variables_draw.json' : `variables_draw_${mode}.json`;
+  fs.writeFileSync(path.join(out, file), JSON.stringify(defs, null, 2) + '\n');
+  console.log(`figma/${file}: ${Object.keys(defs).length} variables`);
+}
+/* the layout roles of a fixed page are a third collection, one mode per frame and ground: a3 (default), wide, dark
+   and wide-dark. Lengths are page px as bare numbers. A block is read only where its selector is exactly the one
+   named, so `.layout-page[data-frame="wide"]` does not pick up `[data-frame="wide"][data-inset="document"]`. */
+const ldir = path.join(dir, '..', 'layout');
+const lread = f => fs.readFileSync(path.join(ldir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const exact = (css, sel) => Object.assign({}, ...[...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].filter(m => m[1].trim() === sel).map(m => decls(m[2])));
+const lraw = decls(lread('tokens.raw.css')), lsem = lread('tokens.semantic.css'), ldoc = lread('themes/document.css');
+const lroles = [...fs.readFileSync(path.join(ldir, 'tokens.js'), 'utf8').matchAll(/path:\s*"([^"]+)",\s*type:\s*"([a-z]+)"/g)].map(m => ({ path: m[1], type: m[2] }));
+const lbase = { ...raw, ...semantic, ...lraw, ...exact(lsem, ':root'), ...exact(lsem, ':root, .layout-page'), ...exact(ldoc, ':root[data-theme="document"], .layout-page') };
+const wide = exact(lsem, '.layout-page[data-frame="wide"]'), dark = exact(ldoc, '.layout-page[data-mode="dark"]');
+const lmodes = { a3: {}, wide, dark, 'wide-dark': { ...wide, ...dark, ...exact(ldoc, '.layout-page[data-mode="dark"][data-frame="wide"]') } };
+for (const [mode, over] of Object.entries(lmodes)) {
+  const scope = { ...lbase, ...over };
+  const defs = {};
+  for (const r of lroles) {
+    const css = '--' + r.path.replaceAll('/', '-');
+    if (!(css in scope)) { problems.push(`layout ${mode}: ${r.path} has no value`); continue; }
+    try { defs[r.path] = figmaValue(r, resolve(scope[css], scope)); }
+    catch (e) { problems.push(`layout ${mode}: ${r.path}: ${e.message}`); }
+    if (r.type === 'color' && !/^#[0-9a-f]{6,8}$/.test(defs[r.path] || '')) problems.push(`layout ${mode}: ${r.path}: colour could not be mixed (${defs[r.path]})`);
+  }
+  const file = mode === 'a3' ? 'variables_layout.json' : `variables_layout_${mode}.json`;
   fs.writeFileSync(path.join(out, file), JSON.stringify(defs, null, 2) + '\n');
   console.log(`figma/${file}: ${Object.keys(defs).length} variables`);
 }

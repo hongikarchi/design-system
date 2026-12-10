@@ -43,7 +43,7 @@
   UI.system({ id: 'drawing', ko: '도면 시스템', en: 'Drawing', prefix: 'draw-', issue: 8 });
   UI.system({ id: 'layout', ko: '레이아웃 시스템', en: 'Layout', prefix: 'layout-', issue: 9 });
   const systemOf = id => systems.find(s => s.id === id) || systems[0];
-  UI.prefix = id => (items.get(id) || {}).prefix || 'ui-';
+  UI.prefix = id => { const p = (items.get(id) || {}).prefix; return p != null ? p : 'ui-'; };
 
   UI.topic = def => {
     def.kind = def.kind || 'component';
@@ -51,7 +51,9 @@
     def.items.forEach(it => {
       it.topic = def.id;
       it.system = def.system;
-      it.prefix = systemOf(def.system).prefix;
+      /* the class is prefix + id. An item whose id is its whole class (a page template, template-<id>; a part
+         whose plain id is taken elsewhere, layout-card) sets prefix: '' on itself or on its topic */
+      it.prefix = it.prefix != null ? it.prefix : def.prefix != null ? def.prefix : systemOf(def.system).prefix;
       it.kind = it.kind || def.kind;
       it.figma = it.figma || `${def.en} / ${it.en}`;
       it.props = it.props || {};

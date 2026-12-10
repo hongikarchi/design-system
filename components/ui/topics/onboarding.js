@@ -74,7 +74,7 @@
         props: { mark: ['logo', 'logo-name'] },
         labels: { mark: '표지', logo: '로고만', 'logo-name': '로고와 이름' },
         parts: { '로고': 'logo', '이름': 'name' },
-        tokens: ['color/surface', 'type/label', 'space/2', 'motion/ease'],
+        tokens: ['color/surface', 'type/label', 'space/2', 'motion/slow', 'motion/ease'],
         render: p => phone(splash(p)),
         stage: p => phone(`<div class="demo-onboarding-home" aria-hidden="true"><b>도면함</b><span class="demo-onboarding-tiles"><i></i><i></i><i></i></span><span class="demo-lines"></span></div>${splash(p)}`, ' data-ui="onboarding-splash" data-demo-motion role="button" tabindex="0" aria-label="앱 열기"')
       },
@@ -109,7 +109,7 @@
         props: { state: ['running', 'done'] },
         labels: { running: '도는 중', done: '끝남' },
         parts: { '짚은 곳': 'target-ring', '말풍선': 'step-card', '차례': 'step-count', '다음': 'next-button' },
-        tokens: ['color/surface', 'color/ink-2', 'color/ink-3', 'color/line', 'color/scrim', 'color/accent', 'type/small', 'font/mono', 'space/1', 'space/2', 'space/3', 'radius/m', 'line/hair', 'shadow/float', 'motion/slow', 'motion/ease'],
+        tokens: ['color/surface', 'color/ink-2', 'color/ink-3', 'color/line', 'color/scrim', 'color/accent', 'type/small', 'font/mono', 'space/1', 'space/2', 'radius/m', 'line/hair', 'shadow/float', 'motion/slow', 'motion/ease'],
         wide: true,
         render: p => tour(p)
       },
@@ -121,7 +121,7 @@
         props: { state: ['in-progress', 'done'] },
         labels: { 'in-progress': '하는 중', done: '다 함' },
         parts: { '머리': 'header', '진행': 'progress', '단계': 'step', '지금 표시': 'current-mark' },
-        tokens: ['color/surface', 'color/ground-2', 'color/hover', 'color/selected', 'color/ink-2', 'color/ink-3', 'color/ink-4', 'color/line', 'color/accent', 'color/ok', 'type/label', 'type/small', 'font/mono', 'space/1', 'space/2', 'space/3', 'radius/s', 'radius/m', 'radius/pill', 'line/hair', 'motion/fast', 'motion/slow', 'motion/ease'],
+        tokens: ['color/surface', 'color/ground-2', 'color/hover', 'color/selected', 'color/ink-2', 'color/ink-3', 'color/ink-4', 'color/line', 'color/accent', 'color/ok', 'type/label', 'type/small', 'font/mono', 'space/1', 'space/2', 'radius/s', 'radius/m', 'radius/pill', 'line/hair', 'motion/fast', 'motion/slow', 'motion/ease'],
         wide: true,
         render: p => checklist(p)
       },

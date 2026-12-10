@@ -3,14 +3,14 @@
    stage's point on a line that runs down through all stages, its head, lines of text and one line of figures.
    Source: page 28 (no CSS of its own: the page is drawn in Figma); DESIGN.md:21 (pictures start and end on row
    edges), :111 (a step of a sequence is the outlined mark), :122 (stages on a progress line are hollow circles).
-   Parts: layout-drawing with draw slots, layout-mark, layout-picture, layout-phase and layout-phase-point
+   Parts: layout-drawing with the drawing system's marks (layout-draw), layout-mark, layout-picture, layout-phase and layout-phase-point
    (parts.a3.css), layout-heading, layout-text. */
 Layout.template({
   id: "phases", name: "단계", documents: "a3", frames: ["a3"],
   slots: {
     title: "the page's title",
     lead: "one line",
-    map: "the site map, a drawing that fills its box; north arrow, scale bar and leaders are slots of the drawing system",
+    map: "the site map, a drawing that fills its box; north arrow, scale bar and leaders are marks of the drawing system (layout helpers)",
     stages: "3 (two rows each) or 2 (three rows each) of { name, picture: { src }, lines: [text], figures }: each stage is also a numbered mark with its name on the map"
   },
   sample: function (frame, h) {
@@ -23,7 +23,7 @@ Layout.template({
     var n = s.stages.length, span = Math.max(1, Math.floor(6 / n));
     return '<div class="layout-grid">' +
       h.slot("map", "1 / 6", "1 / 7", h.drawing({ inner: '<div class="template-phases__marks" data-slot="marks">' + s.stages.map(function (st, i) {
-        return '<span class="template-phases__mark">' + h.draw("leader") + h.mark(i + 1, "sequence") + '<b class="layout-label layout-strong">' + h.esc(st.name) + "</b></span>";
+        return '<span class="template-phases__mark">' + h.draw("leader", { dot: "start" }) + h.mark(i + 1, "sequence") + '<b class="layout-label layout-strong">' + h.esc(st.name) + "</b></span>";
       }).join("") + "</div>" })) +
       s.stages.map(function (st, i) {
         var rows = (i * span + 1) + " / " + (i * span + span + 1);

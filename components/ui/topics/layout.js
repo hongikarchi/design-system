@@ -112,13 +112,13 @@
         use: '늘 쓰는 메뉴를 옆에 세워 둘 때.',
         diff: { 'split-view': '옆 판은 메뉴, 본문이 주인', 'master-detail': '옆 판이 본문을 고르지 않는다' },
         parts: { '아이콘 줄': 'rail', '옆 판': 'side-panel', '본문': 'main', '상태 줄': 'status-bar' },
-        tokens: ['layout/rail', 'layout/side'],
+        tokens: ['screen/rail', 'screen/side'],
         wide: true,
         stage: () => `<div class="demo-screen ui-sidebar-layout" data-ui="layout-values sidebar-layout" data-side="open">
           <span class="ui-sidebar-layout__rail"><button type="button" class="ui-sidebar-layout__toggle" aria-pressed="true" aria-label="옆 판 접기">${icon('panel-left')}</button><i>${icon('layers')}</i><i>${icon('history')}</i></span>
           <span class="ui-sidebar-layout__side"><b>도면</b><i class="demo-lines"></i></span>
           <span class="ui-sidebar-layout__main">${pic('plan')}</span>
-          <span class="ui-sidebar-layout__status"><span>${val('--layout-rail')}</span><span>${val('--layout-side')}</span><span>본문</span></span>
+          <span class="ui-sidebar-layout__status"><span>${val('--screen-rail')}</span><span>${val('--screen-side')}</span><span>본문</span></span>
         </div>`
       },
       {

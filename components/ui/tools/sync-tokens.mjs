@@ -1,5 +1,5 @@
 // Writes each item's `tokens: [...]` list from what its stylesheet block really uses.
-//   node components/ui/tools/sync-tokens.mjs [topic ...]      (no topic: every topic with both files)
+//   node components/ui/tools/sync-tokens.mjs [topic ...]      (no topic: every topic with both files, and every layout topic)
 // A block starts at the marked comment "/* ===== <id> · <name> =====" and runs to the next one.
 // Roles come from tokens.js; a custom property that is not a role (a private --_x) is left out.
 // Shared pieces styled before the first marked block (.ui-input, .ui-label ...) count for every
@@ -10,7 +10,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const drawRoot = path.join(path.dirname(root), 'drawing');
-const roles = [path.join(root, 'tokens.js'), path.join(drawRoot, 'tokens.js')].filter(f => fs.existsSync(f))
+const layoutRoot = path.join(path.dirname(root), 'layout');
+const roles = [path.join(root, 'tokens.js'), path.join(drawRoot, 'tokens.js'), path.join(layoutRoot, 'tokens.js')].filter(f => fs.existsSync(f))
   .flatMap(f => [...fs.readFileSync(f, 'utf8').matchAll(/path:\s*"([^"]+)"/g)].map(m => m[1]));
 const byVar = new Map(roles.map(r => ['--' + r.replaceAll('/', '-'), r]));
 const dir = path.join(root, 'topics');
@@ -18,10 +19,42 @@ const dir = path.join(root, 'topics');
    sample's furniture uses are not its values, so terms are left alone here */
 const catFile = path.join(root, 'catalog.json');
 const kinds = new Map(fs.existsSync(catFile) ? JSON.parse(fs.readFileSync(catFile, 'utf8')).topics.flatMap(t => t.items.map(i => [i.id, i.kind])) : []);
+const layoutTopics = fs.readdirSync(path.join(layoutRoot, 'topics')).filter(f => f.endsWith('.js') && /UI\.topic\(/.test(fs.readFileSync(path.join(layoutRoot, 'topics', f), 'utf8'))).map(f => f.slice(0, -3));
 const topics = process.argv.slice(2).length ? process.argv.slice(2)
-  : fs.readdirSync(dir).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3));
+  : [...fs.readdirSync(dir).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)), ...layoutTopics];
+
+/* A layout topic has no stylesheet of its own: its parts are styled in the layout system's files. An item's roles
+   are those of every rule whose subject carries the item's class, one of its __pieces, or a class named in the item's
+   `classes: [...]`. The subject is the last compound of a selector that names a layout- (or draw-) class, so
+   ".layout-toc__names b" counts for the index and ".layout-page[data-mode=dark] .layout-caption" for the caption,
+   not for the page. A class draw-* is looked up in the drawing system's stylesheets (a mark the page borrows). */
+const rulesOf = file => [...fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  .map(m => ({ subjects: m[1].split(',').map(x => x.trim().split(/\s+|>|~|\+/).filter(Boolean).reverse().find(c => /\.(layout|draw)-/.test(c)) || ''), body: m[2] }));
+const layoutRules = ['layout.css', 'parts.css', 'parts.a3.css', 'parts.deck.css', 'schedule.css'].flatMap(n => rulesOf(path.join(layoutRoot, n)))
+  .concat(['draw.css', ...fs.readdirSync(path.join(drawRoot, 'topics')).filter(n => n.endsWith('.css')).map(n => 'topics/' + n)].flatMap(n => rulesOf(path.join(drawRoot, n))));
+function syncLayout(t) {
+  const jsFile = path.join(layoutRoot, 'topics', t + '.js');
+  let js = fs.readFileSync(jsFile, 'utf8'), changed = 0, n = 0;
+  for (const m of [...js.matchAll(/\n(\s*)\{\s*\n\s*id:\s*'([a-z0-9-]+)'/g)].reverse()) {
+    const at = m.index, rest = js.slice(at + 1), next = rest.search(/\n\s*\{\s*\n\s*id:\s*'/), scope = next < 0 ? rest : rest.slice(0, next);
+    const tm = scope.match(/tokens:\s*\[[^\]]*\]/);
+    if (!tm) continue;
+    n++;
+    const id = m[2], own = id.startsWith('layout-') ? id : 'layout-' + id;
+    const extra = ((scope.match(/classes:\s*\[([^\]]*)\]/) || [])[1] || '').match(/[a-z0-9_-]+/g) || [];
+    const hit = c => new RegExp(`\\.${c}(?![a-z0-9-])`);
+    const mine = r => r.subjects.some(sub => [own, ...extra].some(c => hit(c).test(sub) || new RegExp(`\\.${c}__`).test(sub)));
+    const used = [...new Set(layoutRules.filter(mine).flatMap(r => [...r.body.matchAll(/var\((--[a-z0-9-]+)/g)].map(x => byVar.get(x[1])).filter(Boolean)))];
+    used.sort((a, b) => roles.indexOf(a) - roles.indexOf(b));
+    const line = `tokens: [${used.map(r => `'${r}'`).join(', ')}]`;
+    if (tm[0] !== line) { js = js.slice(0, at + 1 + tm.index) + line + js.slice(at + 1 + tm.index + tm[0].length); changed++; }
+  }
+  fs.writeFileSync(jsFile, js);
+  console.log(`${t} (layout): ${n} items, ${changed} lists rewritten`);
+}
 
 for (const t of topics) {
+  if (layoutTopics.includes(t)) { syncLayout(t); continue; }
   const tdir = fs.existsSync(path.join(dir, t + '.js')) ? dir : path.join(drawRoot, 'topics');   // a drawing topic
   const cssFile = path.join(tdir, t + '.css'), jsFile = path.join(tdir, t + '.js');
   if (!fs.existsSync(cssFile) || !fs.existsSync(jsFile)) { console.log(`${t}: skipped (needs both files)`); continue; }

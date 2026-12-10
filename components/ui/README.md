@@ -24,14 +24,54 @@ window 1600 to 1920 wide.
 
 ## Systems
 
-The design system has three systems that share one set of values (`tokens.*`) and one theme
-mechanism (`themes/`). Templates sit on top of them.
+The design system has three systems that share one set of values and one theme mechanism.
+Templates (`components/templates/`) sit on top of them. This section is the one place that says how
+they fit; each system's README says only what is its own.
 
-| System | Class prefix | Where | State |
+| System | Class prefix | Role prefix | Where |
 |---|---|---|---|
-| UI | `ui-` | `components/ui/topics/` | 31 topics |
-| Drawing (marks and rules on drawings) | `draw-` | `components/drawing/` (its own README) | 5 topics, 21 marks (issue #8) |
-| Layout (frame, grid, type roles of a page or deck) | `layout-` | `components/layout/` | not started (issue #9) |
+| UI | `ui-` | the shared roles (`--color-*`, `--font-*`, `--type-*`, `--space-*`, `--radius-*`, `--line-*`, `--screen-*` ...) | `components/ui/` |
+| Drawing (marks and rules on drawings) | `draw-` | `--draw-*`, lengths in paper mm | `components/drawing/` |
+| Layout (frame, grid, type roles, parts of a page or deck) | `layout-` | `--layout-*`, px on a 1920-wide page | `components/layout/` |
+
+### One value frame
+
+- **Level 1, raw values.** The shared ones are in `tokens.raw.css` here. A system keeps a raw file of
+  its own only for values that are not the shared ones: `../layout/tokens.raw.css` (`--raw-doc-*`,
+  `--raw-deck-*`), `../drawing/tokens.draw.css` (`--raw-draw-*`). A value that is the same thing as a
+  shared one is not repeated: the layout system reads `--raw-font-sans`, `--raw-font-mono`,
+  `--raw-radius-lg` (cards of A) and `--raw-radius-md` (pictures of B) from here.
+- **Level 2, roles.** The shared roles are in `tokens.semantic.css`. A system adds one role group of
+  its own, only for what has no shared role: the document type scale and the page frame
+  (`--layout-*`), the drawing pens, text heights and colours in paper mm (`--draw-*`).
+- **Level 3, components** read roles only, of the shared group and of their own system's group.
+- Every page loads, in this order: `../fonts/fonts.css`, `../ui/tokens.raw.css`,
+  `../ui/tokens.semantic.css`, then the system's own raw and role files, then its medium and parts.
+  The fonts are one set, `components/fonts/`.
+
+### One theme mechanism, three media
+
+A theme is `data-theme` on the root and a file in `themes/` that re-points roles. Two things are a
+medium rather than a theme, because they must look like what they are inside any screen:
+
+| Medium | Set on | What it fixes | Under a UI theme |
+|---|---|---|---|
+| A drawing sheet | `[data-draw-theme]` on the sheet (`paper` by default) | Paper stays white; pens and text in mm | Never changes: no `draw/*` role points at a `color/*` role |
+| A document page | `.layout-page` (`../layout/themes/document.css`), `data-mode="dark"` for a dark page | The shared colour and font roles at the documents' values; light and dark per page | Unchanged unless the theme has a page block; `themes/sample.css` has one (paper stays white, the rest from the theme), `themes/dark.css` has none |
+| The application | `:root` | The shared roles | The theme |
+
+A role made of shared colour roles (`--layout-color-bar`) is declared on `.layout-page` too, because
+a `var()` resolves where it is declared.
+
+### Kept different on purpose
+
+| | UI | Layout (documents) | Drawing | Why |
+|---|---|---|---|---|
+| Type sizes | 11 / 12 / 13 body / 15 / 20 | 46 / 25 / 17.6 / 15.2 / 14 / 11 (`--layout-type-*`) | text heights in mm (`--draw-text-*`) | An application, a page read at arm's length or projected, a drawing on paper |
+| Unit | rem, px | px on a fixed page scaled as a whole | paper mm | Each is checked against its source in its own unit |
+| Lines | 0.5 px hairline | 1 px rule, 2 px strong rule | pen weights per scale | A half pixel does not survive scaling a page |
+| Colours | warm greys, coral `#d0664a` | white paper, ink `#16181d`, the office's accent `#ff4d1a` | white paper, ink `#231f20` | The documents' and the firm's own values; same roles, another medium |
+| Dark | a theme of the whole screen | a mode of one page | no dark paper (`deck-dark` is a sheet theme) | A document mixes light and dark pages |
 
 - The systems are listed once, in `ui.js` (`UI.system(...)`). A topic says which one it belongs to:
   `UI.topic({ system: 'drawing', ... })`. Without `system` it belongs to `ui`.
@@ -39,8 +79,14 @@ mechanism (`themes/`). Templates sit on top of them.
   `class="draw-north-arrow"`, never `ui-`.
 - A token group may name its system (`system: 'drawing'` for `draw/*` roles). Without it, the group
   is shared. A theme file sets roles of any system the same way.
-- The catalogue shows the systems as the top level of its tree. A system without topics is listed
-  as not started.
+- The catalogue shows the systems as the top level of its tree.
+
+- The systems are listed once, in `ui.js` (`UI.system(...)`). A topic says which one it belongs to:
+  `UI.topic({ system: 'drawing', ... })`. Without `system` it belongs to `ui`.
+- `UI.attrs(id, p)` and `catalog.json` use the item's own prefix, so a drawing mark is
+  `class="draw-north-arrow"`, never `ui-`.
+- A token group may name its system (`system: 'drawing'` for `draw/*` roles). Without it, the group
+  is shared. A theme file sets roles of any system the same way.
 
 ## Names: one rule for HTML and Figma
 

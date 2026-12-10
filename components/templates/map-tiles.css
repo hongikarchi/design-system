@@ -8,8 +8,6 @@
 .template-map-tiles__marks[data-side="left"] { left: 16px; top: 332px; }                                                    /* first mark's middle 340 under the box's top */
 .template-map-tiles__mark { display: flex; align-items: center; gap: 6px; }
 .template-map-tiles__marks[data-side="right"] .template-map-tiles__mark { flex-direction: row-reverse; }
-/* a leader's place: a level line from the mark toward the map, 80 pt long */
-.template-map-tiles__mark .layout-draw { position: relative; flex: none; width: 129px; height: 0; border-width: var(--line-hair) 0 0; }
-/* the legend inside the map at its lower right (DESIGN.md:124): two columns of three rows, 258 x 77 on page 02 */
+/* a leader: a level line from the mark toward the map, 80 pt long, its dot on the map's side (h.draw "leader") */
+/* the legend inside the map at its lower right (DESIGN.md:124): the drawing's key, three rows to a column (258 x 77 on page 02) */
 .template-map-tiles__legend { position: absolute; right: 16px; bottom: 16px; }
-.template-map-tiles__legend .layout-draw { display: block; width: 258px; height: 77px; }

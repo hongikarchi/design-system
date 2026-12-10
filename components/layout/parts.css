@@ -32,24 +32,22 @@
 /* ---------- the head of a block: label size, bold, over a rule (the tables of the printed proposal) ---------- */
 .layout-block-head { padding-bottom: 6px; border-bottom: var(--line-hair) solid var(--color-ink); font-size: var(--layout-type-label); line-height: var(--layout-leading-label); font-weight: var(--layout-weight-strong); }
 
-/* ---------- the place of a drawing. The drawing system (draw-) brings the marks; a template only leaves their slots ---------- */
+/* ---------- the place of a drawing. The drawing system (draw-) brings the marks (Layout.h.drawing, h.draw, h.mark) ---------- */
 .layout-drawing { position: relative; width: 100%; height: 100%; background: var(--color-ground); border: var(--line-hair) solid var(--color-line-2); }
 .layout-page[data-mode="dark"] .layout-drawing { background: transparent; border-color: var(--color-line); }
 .layout-drawing::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - .5px), var(--color-line-2) calc(50% - .5px), var(--color-line-2) calc(50% + .5px), transparent calc(50% + .5px)); }
-/* a slot for one mark of the drawing system, named by data-draw: north-arrow, scale-bar, numbered-mark, leader,
-   legend, caption, view-title. Until that system is in, a slot shows its place as a quiet outline. */
-.layout-draw { position: absolute; border: var(--line-hair) dashed var(--color-ink-4); }
-.layout-draw[data-draw="north-arrow"] { width: 27.4px; height: 27.4px; border-radius: 50%; }      /* a circle of 17 pt (DESIGN.md:89) */
-.layout-draw[data-draw="scale-bar"] { width: 97px; height: 22px; }                                  /* 40 to 80 pt long (DESIGN.md:90) */
-.layout-draw[data-draw="legend"], .layout-draw[data-draw="caption"], .layout-draw[data-draw="view-title"] { position: relative; }
-/* north arrow and scale bar as one pair at the drawing's lower left, 10 pt in (DESIGN.md:82-84) */
-.layout-drawing > .layout-draw[data-draw="north-arrow"] { left: 16px; bottom: 16px; }
-.layout-drawing > .layout-draw[data-draw="scale-bar"] { left: 56px; bottom: 16px; }
+/* a mark of the drawing system, named by data-draw: an inline svg in paper mm (layout.js, drawSvg), its box in mm
+   in --_vw and --_vh. --_mm is px per paper mm: an A3 page is 420 mm on 1920 px. The 16:9 page takes the same: the deck's
+   sizes are in pt, and the layout writes a pt as 1920 / 1191 px in both frames (the deck's 1600 stage x 1.2 gives
+   1.6 px per CSS pt, within 1 %). Marks keep the drawing system's look; only their size on the page is set here. --_k is the sheet's pen
+   factor (draw.css); the page's own --_k (its zoom, Layout.fit) must not reach it. */
+.layout-draw, .layout-mark { --_mm: 4.5714; --_k: 1; display: block; flex: none; overflow: visible; width: calc(var(--_vw) * var(--_mm) * 1px); height: calc(var(--_vh) * var(--_mm) * 1px); font-family: var(--draw-font); }
+/* north arrow and scale bar as one pair at the drawing's lower left, draw/size-inset (10 pt) in (DESIGN.md:82-84) */
+.layout-drawing > .layout-draw[data-draw="north-scale-pair"], .layout-drawing > .layout-draw[data-draw="north-arrow"] { position: absolute; left: calc(var(--draw-size-inset) * var(--_mm) * 1px); bottom: calc(var(--draw-size-inset) * var(--_mm) * 1px); }
 
-/* a numbered mark that ties a picture, a row or a list line to a place: a circle of 10 pt with the figure on the mark
-   step; a place is filled, a step of a sequence is outlined 0.8 pt (DESIGN.md:111). Stand-in for draw-numbered-mark. */
-.layout-mark { flex: none; display: inline-grid; place-items: center; width: var(--layout-mark); height: var(--layout-mark); border-radius: 50%; background: var(--_c, var(--color-ink)); color: var(--color-ground); font-style: normal; font-size: var(--layout-type-mark); line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
-.layout-mark[data-kind="sequence"] { background: var(--color-ground); color: var(--color-ink); box-shadow: inset 0 0 0 1.3px var(--_c, var(--color-ink)); }
+/* a numbered mark that ties a picture, a row or a list line to a place: the drawing system's place mark (filled) or
+   sequence mark (outlined, kind "sequence"), a circle of draw/size-mark (10 pt, DESIGN.md:111) */
+.layout-mark { display: inline-block; vertical-align: middle; }
 
 /* ---------- a legend of a chart or a table: rows 16 pt apart, a swatch 20 x 10 pt, 8 pt, the name (DESIGN.md:124) ---------- */
 .layout-legend { display: flex; flex-wrap: wrap; gap: 8px 34px; font-size: var(--layout-type-label); line-height: var(--layout-leading-label); color: var(--color-ink-3); }

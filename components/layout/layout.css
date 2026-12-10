@@ -4,7 +4,7 @@
    A page is a fixed sheet that is scaled as a whole to the box it stands in, so every length is px on the sheet and
    can be checked against its source. Values come from roles only (tokens.semantic.css, themes/document.css).
    Class prefix layout-; a piece of a part is layout-part__piece; a variant is a data- attribute; a value private to
-   one rule starts with --_. Needs fonts.css, tokens.raw.css, tokens.semantic.css and a theme. */
+   one rule starts with --_. Needs ../fonts/fonts.css, tokens.raw.css, tokens.semantic.css and a theme. */
 
 /* ---------- the box a page stands in, and the page [A] build.py:289-291 ---------- */
 .layout-stage { position: relative; overflow: hidden; background: var(--color-recessed); }
