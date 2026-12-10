@@ -36,12 +36,15 @@
 
 /* a labelled line at one date: a report (quiet), a decision (ink), a key date (accent) */
 .layout-schedule__line { position: absolute; width: 0; left: calc(100% * var(--_x) / var(--_cols)); border-left: var(--line-hair) solid var(--color-ink-4); }
-.layout-schedule__line em { position: absolute; z-index: 4; left: 0; top: -1px; padding: 0 7px 0 6px; background: var(--color-ground); font-style: normal; font-size: var(--layout-type-small); line-height: var(--layout-leading-small); color: var(--color-ink-3); white-space: nowrap; }
-.layout-schedule__line[data-side="left"] em { left: auto; right: 0; padding: 0 6px 0 7px; }
+.layout-schedule__line > :is(em, button) { position: absolute; z-index: 4; left: 0; top: -1px; padding: 0 7px 0 6px; background: var(--color-ground); font-style: normal; font-size: var(--layout-type-small); line-height: var(--layout-leading-small); color: var(--color-ink-3); white-space: nowrap; }
+.layout-schedule__line[data-side="left"] > :is(em, button) { left: auto; right: 0; padding: 0 6px 0 7px; }
 .layout-schedule__line[data-kind="decision"] { border-left-color: var(--color-ink-3); }
-.layout-schedule__line[data-kind="decision"] em { color: var(--color-ink); }
+.layout-schedule__line[data-kind="decision"] > :is(em, button) { color: var(--color-ink); }
 .layout-schedule__line[data-kind="key"] { border-left: 1.5px solid var(--color-accent); }
-.layout-schedule__line[data-kind="key"] em { color: var(--color-accent); }
+.layout-schedule__line[data-kind="key"] > :is(em, button) { color: var(--color-accent); }
+/* a label or a bar that leads to a page (go) is a button */
+.layout-schedule__line > button, button.layout-schedule__bar { border: 0; font-family: inherit; text-align: left; cursor: pointer; }
+.layout-schedule__line > button:hover { color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; }
 
 /* a bracket over a run of bars, with its name in the gap */
 .layout-schedule__bracket { position: absolute; z-index: 2; height: 12px; left: calc(100% * var(--_a) / var(--_cols) + 5px); width: calc(100% * var(--_n) / var(--_cols) - 11px); border: var(--line-hair) solid var(--color-ink-3); border-bottom: 0; text-align: center; }
@@ -69,6 +72,6 @@
 .layout-schedule[data-density="dense"] .layout-schedule__bar { left: calc(100% * var(--_a) / var(--_cols) + 1px); width: calc(100% * var(--_n) / var(--_cols) - 2px); display: flex; align-items: center; justify-content: center; padding: 0 4px; border-radius: 1px; }
 .layout-schedule[data-density="dense"] .layout-schedule__bar b { font-size: var(--layout-type-note); line-height: 1; }
 .layout-schedule[data-density="dense"] .layout-schedule__bar small { display: none; }
-.layout-schedule[data-density="dense"] .layout-schedule__line em { left: 4px; top: 0; padding: 0; background: none; font-size: var(--layout-type-note); line-height: 1.2; }
+.layout-schedule[data-density="dense"] .layout-schedule__line > :is(em, button) { left: 4px; top: 0; padding: 0; background: none; font-size: var(--layout-type-note); line-height: 1.2; }
 .layout-schedule[data-density="dense"] .layout-schedule__line[data-kind="key"] { border-left-width: 2px; }
 .layout-schedule[data-density="dense"] .layout-schedule__notes { margin-top: 10px; font-size: var(--layout-type-note); line-height: 1.3; }

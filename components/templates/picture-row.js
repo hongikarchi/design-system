@@ -9,7 +9,8 @@ Layout.template({
     title: "the page's title",
     lead: "one line",
     pictures: "2 to 6 of { src, mark, name, line, facts: [[key, value]] }; mark is the number that ties the picture to the table below",
-    below: "optional { head, rows: [[key, value]] }: a table under the row. With it the pictures take a fixed height; without it they fill the page. A schedule (Layout.h.schedule) may stand here instead"
+    keys: "optional: 'long' widens the key column under the pictures, for keys of more than three letters",
+    below: "optional { head, rows: [[key, value]], columns }: a table under the row; columns 2 sets a long list in two columns, read down the first, then the second. On A3 the pictures then take a fixed height; on 16:9, and without a table, they fill what is left"
   },
   sample: function (frame, h) {
     var w = h.words, n = frame === "wide" ? 4 : 5;
@@ -23,8 +24,8 @@ Layout.template({
         return '<div class="template-picture-row__item">' + h.picture(p) +
           '<p class="template-picture-row__name">' + (p.mark != null ? h.mark(p.mark) : "") + "<span>" + h.esc(p.name) + "</span></p>" +
           (p.line ? '<p class="layout-text template-picture-row__line">' + h.esc(p.line) + "</p>" : "") +
-          (p.facts ? '<div class="template-picture-row__facts">' + h.facts(p.facts, { align: "start", rules: "none", key: "47px" }) + "</div>" : "") + "</div>";
+          (p.facts ? '<div class="template-picture-row__facts">' + h.facts(p.facts, { align: "start", rules: "none", key: s.keys === "long" ? "84px" : "47px" }) + "</div>" : "") + "</div>";
       }).join("") + "</div>" +
-      (s.below ? '<div class="template-picture-row__below" data-slot="below"><div class="layout-block-head">' + h.esc(s.below.head) + "</div>" + h.facts(s.below.rows, { align: "start", key: "261px" }) + "</div>" : "") + "</div>";
+      (s.below ? '<div class="template-picture-row__below" data-slot="below"' + (s.below.columns === 2 ? ' data-columns="2" style="--_rows:' + Math.ceil(s.below.rows.length / 2) + '"' : "") + '><div class="layout-block-head">' + h.esc(s.below.head) + "</div>" + h.facts(s.below.rows, { align: "start", key: "261px" }) + "</div>" : "") + "</div>";
   }
 });
