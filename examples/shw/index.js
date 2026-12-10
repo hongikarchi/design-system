@@ -1,238 +1,118 @@
-/* This project's page in the office's page system (components/deck.css): the work map, the phases, the decision,
-   the routes and the figures. Everything shown comes from content/content.js. What is this page's own is here:
-   the lane colours, the few words that name things, the names in the step bar, and the fit of a few pictures. */
+/* This project's page: content/content.js mapped to the slots of the design system's templates, one template a
+   screen, shown as a deck (components/layout/deck.js). No layout and no look is written here.
+   What is this page's own: which template shows what, the few words that name things (WORDS), which pictures must
+   keep their edges (FIT), and the levels of the labels on the overview. Facts come from the content file only. */
 (function () {
   "use strict";
-  var D = window.PROCESS, Schedule = window.Schedule, WG = window.WorkGraph;
-  var model = WG.prepare(D, {}), P = D.phases;
+  var D = window.PROCESS, P = D.phases, E = D.events;
 
-  /* lanes as decided (people ink, code grey, AI the accent, the partner blue), on the office's ink, grey and accent */
-  var LANES = { hum: { color: "#16181d" }, auto: { color: "#8c929b" }, ai: { color: "#ff4d1a" }, opt: { color: "#3d6889" } };
-  var LANES_DARK = { hum: { color: "#f3efe8" }, auto: { color: "#8c929b" }, ai: { color: "#ff4d1a" }, opt: { color: "#7fa6c4" } };
-  var WORDS = { month: "월", dropped: "접음", forked: "접은 갈래", made: "AI가 만든 것", problem: "문제", result: "결과", back: "← 이전", more: "이 화면 보기" };
-  var HEADS = { routes: "AI와 코드가 끝까지 쓰인 자리", figures: "숫자" };
-  var LEGEND = [["large", "큰 일"], ["step", "일"], ["helper", "도움"], ["handover", "넘겨받음"], ["drop", "접음"], ["fork", "접은 갈래"]];
+  var WORDS = {
+    groups: ["전체", "시기", "정리"], overview: "그래프", month: "월",
+    work: "일", decision: "결정", key: "큰 날",
+    result: "결과", made: "AI가 만든 것", problem: "문제", dropped: "접음", forked: "접은 갈래", others: "그 밖의 일",
+    routes: "자리", routesTitle: "AI와 코드가 끝까지 쓰인 자리", droppedTitle: "접음", figures: "숫자", next: "다음", nextTitle: "다음 작업"
+  };
   /* pictures that must keep their edges: drawings and sheets */
-  var FIT = { ai_design_1125_1: "contain", ai_design_1125_2: "contain", ai_design_1127_3: "contain", site_data_1: "contain", site_data_2: "contain", site_data_3: "contain", research_1: "contain", drawing_1: "contain", proposal_1: "contain", panel_1: "contain" };
+  var FIT = { ai_design_1125_1: 1, ai_design_1125_2: 1, ai_design_1127_3: 1, site_data_1: 1, site_data_2: 1, site_data_3: 1, site_model_1: 1, research_1: 1, drawing_1: 1, proposal_1: 1, proposal_3: 1, panel_1: 1 };
 
-  var decision = model.events.filter(function (e) { return e.largest && e.src.kind === "tag"; })[0];
-  var STEPS = [
-    { name: "전체", items: [{ id: "map", kind: "map", name: "그래프" }] },
-    { name: "시기", items: [
-      { id: "p12", kind: "phase", phases: [0, 1] }, { id: "p3", kind: "phase", phases: [2] }, { id: "p4", kind: "phase", phases: [3] },
-      { id: "dc", kind: "decision", phases: [3, 4], name: decision.tag },
-      { id: "p5", kind: "phase", phases: [4] }, { id: "p6", kind: "phase", phases: [5] }] },
-    { name: "정리", items: [{ id: "rt", kind: "routes", name: "자리" }, { id: "fg", kind: "figures", name: "숫자" }] }
-  ];
-  var FLAT = [];
-  STEPS.forEach(function (g) {
-    g.items.forEach(function (it) {
-      it.group = g; it.no = FLAT.length;
-      if (!it.name) it.name = it.phases.map(function (i) { return P[i].short; }).join("·");
-      FLAT.push(it);
-    });
-  });
-
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function pad2(n) { return (n < 10 ? "0" : "") + n; }
-  function laneColor(key) { return LANES[key].color; }
   function actor(key) { return D.actors.filter(function (a) { return a.key === key; })[0]; }
+  /* "11.03" -> 0, the days counted from the first day of the content */
+  var first = new Date(D.changes_per_day.first_day + "T00:00:00Z"), year = first.getUTCFullYear();
+  function day(md) { var p = md.split("."); return Math.round((Date.UTC(year, +p[0] - 1, +p[1]) - first) / 864e5); }
+  function phaseOf(e) { var d = day(e.date); for (var i = 0; i < P.length; i++) if (d >= day(P[i].from) && d <= day(P[i].to)) return i; return -1; }
   function span(is) { return P[is[0]].from + " – " + P[is[is.length - 1]].to; }
+  function quote(s) { return "“" + s + "”"; }
+  function picture(key) { var p = D.pictures[key]; return { src: "assets/" + p.file, alt: p.caption, fit: FIT[key] ? "contain" : null }; }
 
-  /* ---------- furniture ---------- */
-  function steps(cur) {
-    return '<nav class="steps"><div class="trk"><b></b></div>' + STEPS.map(function (g) {
-      return '<div class="grp' + (cur.group === g ? " cur" : "") + '"><span class="gname">' + esc(g.name) + '</span><div class="items">' + g.items.map(function (it) {
-        return '<button type="button" class="it' + (it === cur ? " cur" : it.no < cur.no ? " done" : "") + '" data-go="' + it.id + '"><i></i><span>' + esc(it.name) + "</span></button>";
-      }).join("") + "</div></div>";
-    }).join("") + "</nav>";
-  }
-  function page(it, title, lead, body, o) {
-    o = o || {};
-    var prev = FLAT[it.no - 1], next = FLAT[it.no + 1];
-    return '<div class="cell" id="' + it.id + '"><section class="sl' + (o.dark ? " dark" : "") + '">' + steps(it) +
-      '<div class="main"><div class="hd"><h1>' + esc(title) + '</h1><p class="lead">' + esc(lead) + '</p></div><div class="bd' + (o.foot ? " is-foot" : "") + '">' + body + "</div></div>" +
-      '<div class="pno">' + (it.no + 1) + "/" + FLAT.length + "</div>" +
-      (prev ? '<button type="button" class="pback" data-go="' + prev.id + '">' + WORDS.back + "</button>" : "") +
-      (next ? '<button type="button" class="pnext" data-go="' + next.id + '">' + esc(next.name) + " →</button>" : "") + "</section></div>";
+  E.forEach(function (e, i) { e._n = i + 1; e._phase = phaseOf(e); });
+  var decision = E.filter(function (e) { return e.largest && e.kind === "tag"; })[0];
+  var forks = E.filter(function (e) { return e.kind === "fork"; });
+
+  /* ---------- the screens: which phases stand on which page ---------- */
+  var PHASES = [{ id: "p12", is: [0, 1] }, { id: "p3", is: [2] }, { id: "p4", is: [3] }, { id: "dc" }, { id: "p5", is: [4] }, { id: "p6", is: [5] }];
+  function pageOfEvent(e) {
+    if (e === decision) return "dc";
+    return PHASES.filter(function (s) { return s.is && s.is.indexOf(e._phase) >= 0; })[0].id;
   }
 
-  /* ---------- the pages ---------- */
-  /* a phase, or two that follow each other: the pictures of its events in a row, each with its event under it;
-     then the days of the phase as a schedule */
-  function phasePage(it) {
-    var is = it.phases, evs = model.events.filter(function (e) { return is.indexOf(e.phase) >= 0; });
-    var pictured = evs.filter(function (e) { return e.src.pictures && e.src.pictures.length; });
-    var all = pictured.reduce(function (s, e) { return s + e.src.pictures.length; }, 0) <= 5;   // a row holds five
-    var col = 1, figs = "", groups = "";
-    pictured.forEach(function (e) {
-      var s = e.src, fork = e.kind === "fork", keys = all ? s.pictures : s.pictures.slice(0, 1);
-      keys.forEach(function (k, j) {
-        var p = D.pictures[k];
-        figs += '<figure><button type="button" class="im' + (FIT[k] === "contain" ? " contain" : "") + '" data-n="' + e.n + '" data-i="' + j + '"><img src="assets/' + esc(p.file) + '" alt="' + esc(p.caption) + '"></button><figcaption>' + esc(p.caption) +
-          (!all && s.pictures.length > 1 ? '<span class="cnt">1/' + s.pictures.length + "</span>" : "") + "</figcaption></figure>";
-      });
-      var title = fork ? s.message : s.short_label || e.tag || s.message;
-      groups += '<div class="pgrp" style="grid-column:' + col + " / span " + keys.length + '"><h3><i class="pm" style="--c:' + laneColor(s.led_by) + '">' + e.n + "</i>" + esc(title) +
-        "<small>" + esc(s.dates_shown || s.date) + "</small>" + (fork ? '<small class="is-acc">' + esc(WORDS.forked) + "</small>" : "") + "</h3>" +
-        (fork && s.quote ? '<p class="say">' + esc(s.quote) + "</p>" : "") + (!fork && title !== s.message ? '<p class="what">' + esc(s.message) + "</p>" : "") +
-        (fork ? "<dl>" + (s.ai_made ? "<div><dt>" + WORDS.made + "</dt><dd>" + esc(s.ai_made) + "</dd></div>" : "") + (s.problem ? "<div><dt>" + WORDS.problem + "</dt><dd>" + esc(s.problem) + "</dd></div>" : "") + "</dl>" :
-          s.result ? "<dl><div><dt>" + WORDS.result + "</dt><dd>" + esc(s.result) + "</dd></div></dl>" : "") + "</div>";
-      col += keys.length;
-    });
-    return page(it, is.map(function (i) { return P[i].title; }).join(", "), is.map(function (i) { return P[i].lead; }).join(" "),
-      '<div class="prow" style="--n:' + (col - 1) + ';--ph:200px">' + figs + groups + "</div>" +
-      '<h2 class="bhead" style="margin-top:22px">' + esc(span(is)) + '</h2><div class="strip" data-phases="' + is.join(",") + '"></div>');
-  }
-  /* the decision the page turns on: a dark page, the sentence, what was said, and the days before and after it */
-  function decisionPage(it) {
-    var s = decision.src;
-    return page(it, s.message, s.quote ? "“" + s.quote + "”" : "",
-      '<h2 class="bhead">' + esc(span(it.phases)) + '</h2><div class="strip" data-phases="' + it.phases.join(",") + '" data-mode="dark"></div>', { dark: true, foot: true });
-  }
-  function routesPage(it) {
-    return page(it, HEADS.routes, "", '<div class="cols" style="--n:' + D.routes.length + '">' + D.routes.map(function (r) {
-      return '<div class="col"><h3>' + esc(r.title) + "<small>" + esc(r.sub) + "</small></h3><ol>" + r.steps.map(function (st, i) {
-        return '<li><b><i class="pm is-seq" style="--c:' + laneColor(st.by) + '">' + (i + 1) + "</i>" + esc(actor(st.by).name) + "</b><span>" + esc(st.what) + "</span></li>";
-      }).join("") + "</ol></div>";
-    }).join("") + "</div>");
-  }
-  function figuresPage(it) {
-    var half = Math.ceil(D.figures.length / 2);
-    function col(list) {
-      return "<div><dl>" + list.map(function (f) { return "<div><dt>" + esc(f.what) + "</dt><dd>" + esc(f.value) + '</dd><dd class="note">' + esc(f.note) + "</dd></div>"; }).join("") + "</dl></div>";
+  /* ---------- 1. the whole period: the schedule template, a lane a row, an event a labelled line ---------- */
+  function overview() {
+    var days = day(P[P.length - 1].to) + 1, months = [], years = [];
+    for (var i = 0; i < days; i++) {
+      var d = new Date(first.getTime() + i * 864e5), m = d.getUTCMonth() + 1, dd = d.getUTCDate();
+      months.push((dd < 10 ? "0" : "") + dd);
+      if (!years.length || years[years.length - 1].m !== m) years.push({ m: m, name: m + WORDS.month, n: 0 });
+      years[years.length - 1].n++;
     }
-    return page(it, HEADS.figures, "", '<div class="facts">' + col(D.figures.slice(0, half)) + col(D.figures.slice(half)) + "</div>");
-  }
-
-  var year = D.changes_per_day.first_day.slice(0, 4);
-  document.getElementById("deck").innerHTML = FLAT.map(function (it) {
-    return it.kind === "map" ? page(it, D.title, year + "." + span([0, P.length - 1]), '<div id="mapHost"></div>') :
-      it.kind === "phase" ? phasePage(it) : it.kind === "decision" ? decisionPage(it) : it.kind === "routes" ? routesPage(it) : figuresPage(it);
-  }).join("");
-
-  /* ---------- a pressed mark ---------- */
-  var pop = null;
-  function closePop() { if (pop) { pop.remove(); pop = null; } document.querySelectorAll(".mk.is-on").forEach(function (m) { m.classList.remove("is-on"); }); }
-  function pageOf(e, here) {
-    if (e.n === decision.n && here !== "dc") return FLAT.filter(function (it) { return it.kind === "decision"; })[0];
-    return FLAT.filter(function (it) { return it.kind === "phase" && it.phases.indexOf(e.phase) >= 0; })[0];
-  }
-  function openPop(n, mark) {
-    var was = pop && pop.dataset.n === String(n);
-    closePop();
-    if (was) return;
-    var e = model.events[n - 1], s = e.src, sl = mark.closest(".sl"), a = sl.getBoundingClientRect(), k = a.width / 1920;
-    var b = mark.getBoundingClientRect(), x = (b.left + b.width / 2 - a.left) / k, y = (b.top + b.height / 2 - a.top) / k;
-    var colors = sl.classList.contains("dark") ? LANES_DARK : LANES;
-    var who = '<span><i style="--c:' + colors[s.led_by].color + '"></i>' + esc(actor(s.led_by).name) + "</span>" +
-      (s.helped_by || []).map(function (h) { return '<span class="is-help"><i style="--c:' + colors[h].color + '"></i>' + esc(actor(h).name) + "</span>"; }).join("");
-    var here = mark.closest(".cell").id, target = pageOf(e, here);
-    var parts = s.parts ? D.actors.filter(function (ac) { return s.parts[ac.key]; }).map(function (ac) { return '<div><dt><i style="--c:' + colors[ac.key].color + '"></i>' + esc(ac.name) + "</dt><dd>" + esc(s.parts[ac.key]) + "</dd></div>"; }).join("") : "";
-    if (s.result) parts += '<div class="is-res"><dt>' + WORDS.result + "</dt><dd>" + esc(s.result) + "</dd></div>";
-    if (s.ai_made) parts += "<div><dt>" + WORDS.made + "</dt><dd>" + esc(s.ai_made) + "</dd></div>";
-    if (s.problem) parts += "<div><dt>" + WORDS.problem + "</dt><dd>" + esc(s.problem) + "</dd></div>";
-    pop = document.createElement("div");
-    pop.className = "pop"; pop.dataset.n = n;
-    pop.innerHTML = '<div class="pk"><span>' + pad2(n) + "</span><span>" + esc(s.dates_shown || s.date) + "</span>" + who + "</div><b>" + esc(s.message) + "</b>" +
-      (s.quote ? '<p class="is-say">' + esc(s.quote) + "</p>" : "") + (s.body ? "<p>" + esc(s.body) + "</p>" : "") + (parts ? "<dl>" + parts + "</dl>" : "") +
-      (target && target.id !== here ? '<button type="button" class="pgo" data-go="' + target.id + '">' + WORDS.more + "</button>" : "");
-    sl.appendChild(pop);
-    pop.style.left = (x + 18 + 420 > 1920 - 96 ? x - 18 - 420 : x + 18) + "px";
-    pop.style.top = Math.max(110, Math.min(1080 - 100 - pop.offsetHeight, y - 30)) + "px";
-    mark.classList.add("is-on");
-  }
-
-  /* ---------- draw ---------- */
-  function drawAll() {
-    closePop();
-    Schedule.draw(document.getElementById("mapHost"), D, {
-      lanes: LANES, words: WORDS, legend: LEGEND, onMark: openPop,
-      changes: { title: "저장소에 남은 변경", ours: "삶것 쪽", partner: "opticon", colors: [LANES.hum.color, LANES.opt.color], values: [D.changes_per_day.ours, D.changes_per_day.partner] }
-    });
-    document.querySelectorAll(".strip").forEach(function (host) {
-      var is = host.dataset.phases.split(",").map(Number), range = [P[is[0]].from, P[is[is.length - 1]].to];
-      if (host.dataset.mode === "dark") return Schedule.draw(host, D, { lanes: LANES_DARK, words: WORDS, range: range, onMark: openPop });
-      var fork = model.events.some(function (e) { return is.indexOf(e.phase) >= 0 && e.kind === "fork"; });
-      Schedule.draw(host, D, {
-        lanes: LANES, words: WORDS, range: range, head: is.length > 1 ? ["phase", "day"] : ["day"], small: true, names: "all", onMark: openPop,
-        rows: [{ h: 58, y: 32 }, { h: 58, y: 32 }, { h: fork ? 94 : 58, y: 32, fork: 40 }, { h: 58, y: 32 }]
+    /* the levels of the labels: a label takes the highest line on which it does not run into the one before it.
+       Widths are estimated from the letters (the page is a fixed sheet: a day is 1506 / 36 px wide) */
+    var col = 1506 / days;
+    function width(s) { var w = 13; for (var k = 0; k < s.length; k++) w += s.charCodeAt(k) > 0x2e7f ? 15.2 : 8.4; return w; }
+    var rows = D.actors.map(function (a) {
+      var mine = E.filter(function (e) { return e.led_by === a.key; }), ends = [], lines = [];
+      mine.filter(function (e) { return e.tag || e.short_label; }).forEach(function (e) {
+        var name = e.tag || e.short_label, x = (day(e.date) + 0.5) * col, w = width(name), left = x + w > 1506, from = left ? x - w : x, to = left ? x : x + w, lv = 0;
+        while (ends[lv] != null && ends[lv] > from - 6) lv++;
+        ends[lv] = to;
+        lines.push({ x: day(e.date) + 0.5, name: name, level: lv, side: left ? "left" : null, go: pageOfEvent(e),
+          kind: e === decision ? "decision" : e.kind === "tag" || e.kind === "head" ? "key" : null });
       });
+      mine.filter(function (e) { return !(e.tag || e.short_label); }).forEach(function (e) { lines.push({ x: day(e.date) + 0.5, level: ends.length }); });
+      return { name: a.name, lines: lines };
     });
-    // the pictures take the height that is left, so the lowest thing on a page ends on the bottom line
-    document.querySelectorAll(".prow").forEach(function (row) {
-      var bd = row.closest(".bd"), last = bd.lastElementChild;
-      row.style.setProperty("--ph", "200px");
-      var left = bd.clientHeight - (last.offsetTop + last.offsetHeight);
-      row.style.setProperty("--ph", Math.max(150, Math.min(340, 200 + left)) + "px");
-    });
+    return { title: D.title, lead: D.lead, schedule: {
+      cols: days, years: years, quarters: P.map(function (p) { return { name: p.title, n: day(p.to) - day(p.from) + 1 }; }), months: months, rows: rows,
+      legend: [{ name: WORDS.work }, { kind: "decision", name: WORDS.decision }, { kind: "key", name: WORDS.key }],
+      notes: D.actors.map(function (a) { return a.name + ": " + a.does; })
+    } };
   }
 
-  /* ---------- turn the pages ---------- */
-  var cells = Array.prototype.slice.call(document.querySelectorAll(".cell")), at = 0;
-  function fit() { var k = Math.min(innerWidth / 1920, innerHeight / 1080); document.querySelectorAll(".sl").forEach(function (s) { s.style.setProperty("--k", k); }); }
-  function track(cell) {
-    // [K] the track runs from the first dot to the last; its ink part ends at the current dot
-    var nav = cell.querySelector(".steps"), dots = nav.querySelectorAll(".it i"), trk = nav.querySelector(".trk"), k = cell.querySelector(".sl").getBoundingClientRect().width / 1920;
-    var n0 = nav.getBoundingClientRect(), a = dots[0].getBoundingClientRect(), z = dots[dots.length - 1].getBoundingClientRect(), c = nav.querySelector(".it.cur i").getBoundingClientRect();
-    trk.style.left = (a.left + a.width / 2 - n0.left) / k + "px";
-    trk.style.top = (a.top + a.height / 2 - n0.top) / k - 1 + "px";
-    trk.style.width = (z.left - a.left) / k + "px";
-    trk.firstChild.style.width = (c.left - a.left) / k + "px";
-  }
-  function show(i) {
-    at = Math.max(0, Math.min(cells.length - 1, i));
-    closePop();
-    cells.forEach(function (c, k) { c.classList.toggle("on", k === at); c.inert = k !== at; c.style.setProperty("--d", k - at); });
-    fit(); cells.forEach(track);
-    if (history.replaceState) history.replaceState(null, "", "#" + cells[at].id);
-  }
-  function indexOfId(id) { return cells.map(function (c) { return c.id; }).indexOf(id); }
-  fit(); drawAll();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { drawAll(); show(at); });
-  show(Math.max(0, indexOfId(location.hash.slice(1))));
-  requestAnimationFrame(function () { requestAnimationFrame(function () { document.getElementById("deck").classList.add("is-ready"); }); });
-
-  /* ---------- pictures ---------- */
-  var lbx = document.getElementById("lbx"), lb = { keys: [], i: 0 };
-  function showPic() {
-    var p = D.pictures[lb.keys[lb.i]];
-    lbx.querySelector("img").src = "assets/" + p.file;
-    lbx.querySelector("figcaption").textContent = p.caption + (lb.keys.length > 1 ? "   " + (lb.i + 1) + "/" + lb.keys.length : "");
+  /* ---------- 2. a phase, or two that follow each other: the picture-row template ---------- */
+  function phase(is) {
+    var evs = E.filter(function (e) { return is.indexOf(e._phase) >= 0 && e !== decision; });
+    var shown = evs.filter(function (e) { return e.pictures && e.pictures.length; });
+    var rest = evs.filter(function (e) { return shown.indexOf(e) < 0; });
+    return {
+      title: is.map(function (i) { return P[i].title; }).join(", "), lead: is.map(function (i) { return P[i].lead; }).join(" "), keys: "long",
+      pictures: shown.map(function (e) {
+        var fork = e.kind === "fork", name = e.short_label || e.tag || e.message, facts = [];
+        if (e.parts) D.actors.forEach(function (a) { if (e.parts[a.key]) facts.push([a.name, e.parts[a.key]]); });
+        if (fork) { if (e.ai_made) facts.push([WORDS.made, e.ai_made]); if (e.problem) facts.push([WORDS.problem, e.problem]); }
+        if (e.result) facts.push([WORDS.result, e.result]);
+        var p = picture(e.pictures[0]);
+        return { src: p.src, alt: p.alt, fit: p.fit, name: name,
+          line: (e.dates_shown || e.date) + "  " + (fork && e.quote ? quote(e.quote) : e.parts || fork ? (name !== e.message ? e.message : "") : e.body || (name !== e.message ? e.message : "")),
+          facts: facts.length ? facts : null };
+      }),
+      below: rest.length ? { head: span(is) + " " + WORDS.others, columns: rest.length > 3 ? 2 : 1, rows: rest.map(function (e) {
+        var how = e.kind === "drop" ? " (" + WORDS.dropped + ")" : e.kind === "fork" ? " (" + WORDS.forked + ")" : "";
+        return [e.date + "  " + actor(e.led_by).name, (e.tag && e.message.indexOf(e.tag) !== 0 ? e.tag + ". " : "") + e.message + how];
+      }) } : null
+    };
   }
 
-  document.addEventListener("click", function (ev) {
-    var go = ev.target.closest("[data-go]"), pic = ev.target.closest(".im[data-n]");
-    if (go) { var i = indexOfId(go.dataset.go); if (i >= 0) show(i); return; }
-    if (pic) { lb.keys = model.events[+pic.dataset.n - 1].src.pictures; lb.i = +pic.dataset.i; showPic(); lbx.classList.add("on"); return; }
-    if (lbx.classList.contains("on")) { lbx.classList.remove("on"); return; }
-    if (!ev.target.closest(".pop")) closePop();
+  var pages = [{ id: "map", name: WORDS.overview, group: WORDS.groups[0], template: "schedule", slots: overview() }];
+  PHASES.forEach(function (s) {
+    if (s.is) pages.push({ id: s.id, name: s.is.map(function (i) { return P[i].short; }).join("·"), group: WORDS.groups[1], template: "picture-row", slots: phase(s.is) });
+    /* the decision the page turns on: the bleed template with no picture, the sentence alone */
+    else pages.push({ id: s.id, name: decision.tag, group: WORDS.groups[1], template: "bleed",
+      slots: { kicker: decision.date + " " + decision.tag, title: decision.message, lead: quote(decision.quote) } });
   });
-  document.addEventListener("keydown", function (ev) {
-    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
-    var fwd = ev.key === "ArrowRight" || ev.key === "ArrowDown" || ev.key === "PageDown", back = ev.key === "ArrowLeft" || ev.key === "ArrowUp" || ev.key === "PageUp";
-    if (ev.key === "Escape") { lbx.classList.remove("on"); closePop(); return; }
-    if (lbx.classList.contains("on")) {
-      // in the viewer the arrows turn the pictures of the event
-      if (fwd || back) { ev.preventDefault(); lb.i = (lb.i + (fwd ? 1 : lb.keys.length - 1)) % lb.keys.length; showPic(); }
-      return;
-    }
-    if (fwd) { ev.preventDefault(); show(at + 1); }
-    else if (back) { ev.preventDefault(); show(at - 1); }
-    else if (ev.key === "Home") { ev.preventDefault(); show(0); }
-    else if (ev.key === "End") { ev.preventDefault(); show(cells.length - 1); }
+
+  /* ---------- 3. what is kept: the four routes, the three dropped attempts, the figures, what comes next ---------- */
+  var count = D.figures.filter(function (f) { return f.what.indexOf(WORDS.dropped) >= 0; })[0];
+  pages.push(
+    { id: "rt", name: WORDS.routes, group: WORDS.groups[2], template: "roles", slots: { title: WORDS.routesTitle,
+      groups: D.routes.map(function (r) { return [{ name: r.title, note: r.sub, lines: r.steps.map(function (st) { return { name: actor(st.by).name, text: st.what }; }) }]; }) } },
+    { id: "dr", name: WORDS.droppedTitle, group: WORDS.groups[2], template: "terms", slots: { title: count.what, lead: count.value + ". " + count.note,
+      terms: forks.map(function (e) { return { name: e.short_label, sub: quote(e.quote), items: [[e.date, e.message], [WORDS.made, e.ai_made], [WORDS.problem, e.problem]] }; }) } },
+    { id: "fg", name: WORDS.figures, group: WORDS.groups[2], template: "big-number", slots: { title: WORDS.figures,
+      figures: D.figures.map(function (f) { return { value: f.value, name: f.what, note: f.note }; }) } },
+    { id: "nx", name: WORDS.next, group: WORDS.groups[2], template: "roles", slots: { title: WORDS.nextTitle,
+      groups: D.next_time.map(function (g) { return [{ name: g.title, note: g.sub, lines: g.items.map(function (it) { return { name: it.line, text: it.note }; }) }]; }) } }
+  );
+
+  Layout.deck(document.getElementById("deck"), pages, {
+    frame: "wide", brand: { ink: "../../components/layout/brand/mark-ink.png", white: "../../components/layout/brand/mark-white.png", label: "처음으로", inset: 0.117 }
   });
-  /* the wheel turns one page per gesture */
-  var wSum = 0, wAt = 0, wLock = 0;
-  window.addEventListener("wheel", function (ev) {
-    if (ev.ctrlKey || lbx.classList.contains("on")) return;
-    ev.preventDefault();
-    var now = Date.now(), d = Math.abs(ev.deltaY) >= Math.abs(ev.deltaX) ? ev.deltaY : ev.deltaX;
-    if (now < wLock) { wLock = Math.max(wLock, now + 140); return; }
-    if (now - wAt > 200) wSum = 0;
-    wAt = now; wSum += ev.deltaMode === 1 ? d * 40 : d;
-    if (Math.abs(wSum) < 40) return;
-    show(at + (wSum > 0 ? 1 : -1)); wSum = 0; wLock = now + 620;
-  }, { passive: false });
-  window.addEventListener("resize", function () { fit(); cells.forEach(track); });
 })();

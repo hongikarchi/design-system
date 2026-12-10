@@ -53,10 +53,10 @@
       o = o || {};
       return '<div class="layout-slot' + (o.cls ? " " + o.cls : "") + '" data-slot="' + name + '" style="--_col:' + (cols || "1 / -1") + ";--_row:" + (rows || "1 / -1") + ";" + (o.style || "") + '">' + html + "</div>";
     },
-    /* a picture { src, alt, fit }; without src a grey box */
+    /* a picture { src, alt, fit, full }; without src a grey box. full: the larger file a deck opens when the picture is pressed */
     picture: function (p, o) {
       p = p || {}; o = o || {};
-      return '<div class="layout-picture' + (o.cls ? " " + o.cls : "") + '"' + attrs({ "data-fit": p.fit, "data-slot": o.slot, style: o.style }) + ">" + (p.src ? '<img src="' + esc(p.src) + '" alt="' + esc(p.alt || p.caption || "") + '">' : "") + "</div>";
+      return '<div class="layout-picture' + (o.cls ? " " + o.cls : "") + '"' + attrs({ "data-fit": p.fit, "data-slot": o.slot, style: o.style }) + ">" + (p.src ? '<img src="' + esc(p.src) + '" alt="' + esc(p.alt || p.caption || "") + '"' + (p.full ? ' data-full="' + esc(p.full) + '"' : "") + ">" : "") + "</div>";
     },
     /* a picture with its caption under it */
     figure: function (p, o) {

@@ -11,3 +11,8 @@
 /* [B] #legend: right 96, bottom 84 (12 under the content area), its lines ending on the right margin */
 .template-big-number__legend { position: absolute; right: 0; bottom: calc(84px - var(--layout-margin-bottom)); }
 .template-big-number__legend .layout-legend { align-items: flex-end; }
+/* a sheet of figures in place of the drawing: four a row on the page's columns, a rule over each as over the
+   columns of "terms" on the same dark page; the rows start 101 under the content's top as those columns do */
+.template-big-number__figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--layout-gutter); row-gap: 64px; padding-top: 101px; }
+.template-big-number__figures .layout-number { padding-top: 22px; border-top: var(--line-hair) solid var(--color-ink-4); }
+.template-big-number__name { display: block; margin-top: 14px; font-size: var(--layout-type-lead); line-height: var(--layout-leading-lead); font-weight: var(--layout-weight-strong); }

@@ -58,7 +58,8 @@
 
 /* title, lead, content [A] build.py:308-321, DESIGN.md:72-73; [B] #lead, .scH, .scL */
 .layout-main { position: absolute; z-index: 1; left: var(--layout-margin-x); right: var(--layout-margin-x); top: var(--layout-margin-top); bottom: var(--layout-margin-bottom); display: flex; flex-direction: column; }
-.layout-header { flex: none; min-height: var(--layout-head-h); }
+/* a lead of two lines makes the head taller; the space under it keeps the content off the lead */
+.layout-header { flex: none; min-height: var(--layout-head-h); padding-bottom: 14px; }
 .layout-header .layout-title { min-height: var(--layout-title-h); }
 .layout-header .layout-lead { margin-top: var(--layout-lead-gap); }
 .layout-body { position: relative; flex: 1; min-height: 0; }

@@ -1,0 +1,151 @@
+# Making a page from the design system
+
+How a document page (a report, a deck, a record of how something was made) is built from this repository's design system, step by step. It was written while rebuilding the first example, `examples/shw/`, from the templates; "What was missing" lists where the procedure or the system fell short on the way.
+
+For agents and developers. The person who asked sees two things on the way: the per-screen plan (step 3) and the finished screens.
+
+| Step | Comes out | Skill or tool |
+|---|---|---|
+| 1. Content apart from look | one content file, one picture folder | none yet |
+| 2. Design system and theme | the default theme, or one theme file | `code-manager` (bringing the system into a project outside this repository) |
+| 3. Per-screen plan | one table, agreed before building | none yet; the table's form is in `components/layout/README.md` |
+| 4. Build from templates | `index.html`, `index.js` | `Layout.page`, `Layout.deck` |
+| 5. Check | screenshots, a clean run | `run_all.py`, `deck_shot.py`; `ui-review` for a product's screens |
+| 6. Pack and hand over | pictures at web weight, the page on the server | `media-to-web`, `output-to-server` |
+| Figma, either way | frames from the page, or the page from frames | `html-to-figma`, `figma-to-html` |
+
+The skills are the office's shared ones, installed under the user's Claude skills folder; each one's `SKILL.md` has its commands.
+
+## 1. Content apart from look
+
+**Done.** Everything the page says is written into one file before any screen exists: facts, dates, numbers, sentences, and a table of the pictures. The file belongs to the project and is the only source of facts; the page's code selects from it and joins fields, and never rewrites a sentence.
+
+**Comes out.** `examples/<project>/content/<name>.json`, and `examples/<project>/assets/` with the pictures (not in git). `make-content.mjs` writes the JSON as `content.js`, so that the page opens from disk without a server.
+
+**What the file must hold for the templates to be filled.**
+
+- For every screen: a title and, where the template has one, a lead of one line. (The example's file has them for the phases only; the titles of its four closing screens are words in `index.js`.)
+- For every item that is shown (an event, a work, a step): a short name of about twelve letters, one line, and the longer text apart from them. A template shows the name large and the line under it; a name that is a sentence breaks the row.
+- Dates in one format, and for a span both ends.
+- Who did it, as a key into one table of the parties (key, name, one line on what the party is).
+- The pictures as a table: key, file, width and height, and a caption. The caption is the picture's `alt` text and the line under it when it is opened. Which pictures must be seen whole (drawings, sheets) belongs here too; in the example it is a list in `index.js` (`FIT`).
+- Figures as value, what it counts, and one line.
+- No layout: no column counts, no sizes, no order of screens. That is the plan (step 3).
+
+**Checked.** Every fact has a source the project can name. Nothing in the file is addressed to a layout ("left column").
+
+## 2. Design system and theme
+
+**Done.** The page takes the default: `<html data-theme="document">` and the files listed in `components/layout/README.md`, "Files". A project theme file (`themes/<project>.css`, roles only) is written only when a value must differ, and the reason is written at its head.
+
+**Comes out.** Nothing, for the example: it uses the default unchanged. What it gave up for that: the four colours its earlier version gave the four parties. The system has one accent and no role for the colour of a category, so the parties are told apart by their row and their name.
+
+**Outside this repository.** `code-manager` copies a design system into a project (`design-system add <source>`), led by a map file at the source's root (`design-system.map.json`). This repository has no such file yet, and the skill's web template is a Vite project, while the pages here are plain HTML that loads `components/` by a relative path. See "What was missing".
+
+**Checked.** The page sets no colour, font or size of its own.
+
+## 3. Per-screen plan
+
+**Done.** Before anything is built, one row per screen: the template (by id), what leads, the second level, the small print, what a press opens, what is left out, and why this template. The table's form and its rules are in `components/layout/README.md`, "Planning a screen before building it". To fill it, read the content file against the template list of that README ("Page types and templates") and each template's `slots` in `components/templates/<id>.js`: the slots say what a page can hold.
+
+**Comes out.** The table, shown to the person who asked, in plain language, where the project's work is tracked. The example's is a comment on its issue (#3, "화면별 계획"). Building starts from the table; `index.js` then says what was built.
+
+**Checked.**
+
+- One thing leads on every screen.
+- Every template is one the chosen frame has. A deck is one frame throughout; the A3-only templates (`comparison`, `time-axis`, `phases`, `opener`, `building`, `map-tiles`) cannot stand in a 16:9 deck.
+- "Left out" is filled in. In the example: the second and later pictures of an event (17 of 42 pictures are on a screen), the long text of most events, who helped, the changes per day.
+- Where no template fits, the row says so. That is a finding for the system, not a reason to hand-build a screen.
+
+## 4. Build from templates
+
+**Done.** Each screen is a template filled with content. The project writes two files and no CSS:
+
+- `index.html` loads the fonts, the shared and the layout values, the theme, `layout.css`, the part files and the CSS and JS of the templates in use, `content.js`, then `index.js` (the order is in `components/layout/README.md`).
+- `index.js` maps the content to slots: one function per kind of screen that returns the template's `slots`, a list of pages, and one call of `Layout.deck(host, pages, options)`. The deck makes the step bar, the page numbers and the buttons from the list, turns the pages and opens pressed pictures.
+
+What may stand in `index.js`: which template shows what; the few words the page itself needs (the names in the step bar, the keys of a table); choices about single pictures (seen whole or cropped); arithmetic on the content (a date to a column). What may not: lengths, colours, class names, markup. (The example breaks this once: it estimates the widths of the overview's labels to set their levels; finding 4 below.)
+
+**When a template does not fit.** Take the nearest template and write down what was lost, or add a variant to the template, in `components/templates/`, generic and naming no project, with its slot described at the head of the file. The example added these:
+
+| Where | Variant | Why |
+|---|---|---|
+| `layout/schedule.js` | `go` on a line or a bar: the label is a button that leads to a page | the overview leads to the phases |
+| `layout/schedule.js` | a row without bars keeps no bar lane | four rows of dated events fit one 16:9 page |
+| `templates/picture-row` | the items share their rows, so pictures keep one height | texts of unequal length made pictures of unequal height |
+| `templates/picture-row` | on 16:9 the pictures take the height the table leaves; `below.columns: 2`; `keys: "long"` | a row over a table on the shorter page; a long table; keys longer than two letters |
+| `templates/big-number` | `figures`: up to eight figures, four a row, in place of the drawing | eight figures, no drawing |
+| `layout/layout.css` | space under a two-line lead | the second line touched the content |
+| `layout/deck.js`, `deck.css` | the deck and the opened picture | no page of pages existed |
+
+**Comes out.** The page (`examples/shw/index.html`: eleven screens from six templates: `schedule`, `picture-row`, `bleed`, `roles`, `terms`, `big-number`).
+
+**Checked.** No `style` attribute, class or CSS file in the project folder; a changed template still passes its own check (step 5).
+
+## 5. Check
+
+**Done.** From the repository root:
+
+```
+uv run --no-project --with playwright python -X utf8 components/ui/tools/check/run_all.py
+uv run --no-project --with playwright python -X utf8 components/ui/tools/check/deck_shot.py examples/<project>/index.html 1920 1080
+uv run --no-project --with playwright python -X utf8 components/ui/tools/check/deck_shot.py examples/<project>/index.html 1600 900
+```
+
+`run_all.py` covers the system, the templates among them; run it whenever a template or a part was changed. `deck_shot.py` opens the page, shows every screen, shoots it to `_check_shots/deck_<W>_<n>_<id>.png` and measures it: nothing past the page, nothing past the content area, nothing under the previous and next buttons or the page number, no cut text, every picture loaded. Then it presses: next, back, a step, the mark, the address, a link inside a page, a picture opened and closed. It ends with `OK`.
+
+Then read the screenshots, every screen at both sizes. The measures do not see a picture cropped through its subject, a label over another label, a screen that is mostly empty, or a name broken over two lines.
+
+**Comes out.** The two runs' last lines, and the screenshots.
+
+**`ui-review`.** That skill reviews a product's screens (code first, then captures at 390 and 1280 from a started dev server) and writes a report outside the repository. A fixed 16:9 sheet is not what it measures; it was not run for the example. It fits once a page is a responsive web page.
+
+## 6. Pack and hand over
+
+Nothing is uploaded without the user's word. For the example nothing was packed or uploaded; this is how it would go.
+
+1. **Pictures.** `media-to-web` makes, per picture, `<name>.thumb.webp` (long edge 480) and `<name>.full.webp` (long edge 2400), and a `manifest.json` with sizes; drawings with few colours stay lossless; originals stay out of the published folder. The page then gives every picture `src` (the small file) and `full` (the large one): `Layout.h.picture` writes `full` as `data-full`, and the deck opens that file when the picture is pressed. A row of four pictures on a 1920 page is 408 px wide, so on a large screen the 480 px file is the lower limit; check sharpness on the real screen.
+2. **One folder, not yet one file.** The page is `index.html`, `index.js`, `content/content.js`, the files it loads from `components/`, the fonts, and the pictures. Copy those into one folder with the same relative paths. No tool here packs them into a single HTML file (see "What was missing").
+3. **Upload.** `output-to-server` copies the files a YAML table lists to the office's server, with dated names and no overwriting; the table is in the project, the server's root stays out of git. It shows the list first; the user says go.
+
+## Figma, either way
+
+Not part of this build. `html-to-figma` puts built screens on a Figma canvas and names their layers from a `figma-map.json` that the build writes; the template build writes none yet (every slot already carries `data-slot`, which is what such a map would be made from). `figma-to-html` goes the other way and starts from frames, not from templates.
+
+## What was missing
+
+Found while rebuilding `examples/shw/`. "Added" means it is now in the system; the rest is open.
+
+### In the system
+
+| # | What | State |
+|---|---|---|
+| 1 | No page of pages: nothing turned pages, built a step bar from a list, or kept the address | Added: `Layout.deck` |
+| 2 | No opened picture | Added: `layout-viewer`, in the deck |
+| 3 | A schedule could not lead anywhere, and kept an empty bar lane in a row of dates | Added: `go`; rows without bars |
+| 4 | A schedule's label levels are written by hand. A row of many dates needs them worked out; the example estimates label widths in `index.js` | Open |
+| 5 | A schedule has no mark for an item that was dropped, no line between rows (who handed over to whom, who helped), and no amounts per column (changes per day). The earlier graph of the example showed all three | Open. The earlier graph is in git history (`components/work-graph.js`, last in commit `20ff2ff`) |
+| 6 | No chart part at all | Open |
+| 7 | One accent, no role for the colour of a category (a party, a kind) | Open; a decision about the look, not a gap to fill silently |
+| 8 | `picture-row`: unequal pictures under unequal texts; no table in columns; a fixed key width | Added |
+| 9 | `picture-row`: one picture an item, no place for a date. The example writes the date at the head of the line and shows the first picture of each event | Open |
+| 10 | `big-number`: one figure only | Added: `figures` |
+| 11 | No template for a statement: a sentence, what was said, a short paragraph. `bleed` without a picture carries the sentence and leaves the page almost empty | Open |
+| 12 | The templates of one source document are missing in the other frame: `comparison`, `time-axis` and `phases` would have fitted three of the example's screens, and exist on A3 only | Open |
+| 13 | `roles` lines have no number or mark: a route of five steps reads as a list, not as a sequence | Open |
+| 14 | A slot does not say how much it holds (letters in a name, lines in a text, rows in a table). What fits is found by building and looking | Open |
+| 15 | A lead of two lines touched the content | Added: space under the head |
+| 16 | The deck and the opened picture have no cell in the catalogue, and `deck_shot.py` is not in `run_all.py` because a project's pictures are not in git | Open |
+
+### In the procedure
+
+| # | What | State |
+|---|---|---|
+| 1 | The per-screen plan is made by reading every template's slots. A table of the templates by what each can hold (how many pictures, how much text, which frame) would make it a lookup | Open |
+| 2 | The content file had no titles for the closing screens and did not say which pictures must be seen whole; both ended up as words and lists in the page's code | Open: add them to the content file's form (step 1) |
+| 3 | The mapping from content to slots is code written per project. It is the one place where a fact can be bent (two fields joined, a sentence cut). The rule "select and join, never rewrite" is checked by reading only | Open |
+| 4 | "Two screens first" (build the two hardest screens with real pictures and show them before the rest) was a step of the first draft of this procedure and was skipped here, because the templates already existed. With a new template it is still the cheapest way to find out | Open: decide whether it stays a step |
+| 5 | No tool packs a page into one HTML file. `output-to-server` copies files as they are; the fonts are more than a hundred subset files | Open |
+| 6 | `code-manager` cannot bring this design system into another project yet: no `design-system.map.json` here, and its web template (Vite, `src/tokens`, `src/components`) is not how these pages load `components/` | Open |
+| 7 | The build writes no `figma-map.json`, so `html-to-figma` cannot name the layers | Open |
+| 8 | `ui-review` measures responsive product screens, not fixed sheets | Open: a sheet's review is step 5's reading of screenshots |

@@ -30,6 +30,7 @@ A length given in pt in `DESIGN.md` is multiplied by 1920 / 1191 = 1.612 to give
 | `parts.css` | Parts more than one template uses |
 | `parts.a3.css`, `parts.deck.css` | Parts only A or only B has |
 | `schedule.css`, `schedule.js` | The schedule table and its markup (`Layout.h.schedule`) |
+| `deck.css`, `deck.js` | A run of pages shown one at a time, filling the window (`Layout.deck`): the page turns, the address, the pressed picture opened whole |
 | `layout.js` | `Layout.template`, `Layout.page`, `Layout.ready`, `Layout.fit`, and the helpers `Layout.h` |
 | `brand/` | The office's mark, in ink and in white. It is in the repository because the repository is private; leave it out when the system is published anywhere else |
 
@@ -161,7 +162,7 @@ Twenty-three page types cover both documents. One template each, in `../template
 | `bleed` | 사진 가득 | both | a3, wide | A picture fills the page; a small block of words on it |
 | `picture-text` | 사진과 글 | both | a3, wide | Pictures left; fact table and running text right |
 | `plan-key` | 도면과 열쇠 단 | both | a3, wide | A drawing left; legend, numbered places and a small table right |
-| `picture-row` | 사진 줄 | both | a3, wide | A row of pictures with name, line and key-values; a table may stand under it |
+| `picture-row` | 사진 줄 | both | a3, wide | A row of pictures with name, line and key-values; a table may stand under it, in two columns when it is long (`below.columns: 2`) |
 | `terms` | 낱말 표 | both | a3, wide | A few words set out to be read across |
 | `schedule` | 일정표 | both | a3, wide | One schedule table |
 | `work-table` | 업무 표 | both | a3, wide | Phase, work, outputs, period |
@@ -175,7 +176,7 @@ Twenty-three page types cover both documents. One template each, in `../template
 | `phases` | 단계 | A | a3 | A map with stage marks; a picture and lines per stage |
 | `time-axis` | 시간 축 | A | a3 | Pictures above and below a line of hours |
 | `contents` | 차례 | B | wide | The list of parts |
-| `big-number` | 큰 숫자 | B | wide | A dark stage with a diagram and one large figure |
+| `big-number` | 큰 숫자 | B | wide | A dark stage with a diagram and one large figure; or a sheet of up to eight figures, four a row (`figures`) |
 | `card-grid` | 카드 격자 | B | wide | Tabs, a grid of numbered cards, one card opened |
 | `stage-card` | 무대와 옆 카드 | B | wide | A view fills the page; a white card at its right |
 | `flow` | 흐름 | B | wide | Columns of lines joined by threads |
@@ -200,6 +201,25 @@ Both are kept, as variants of one template, chosen by the frame or by a slot.
 | `profile` | Lists parted by hairlines | Lists close-set, no rules |
 | `closing` | Letters set tight | Letters spaced out |
 | Side margin of table pages | 96 | 132 (`inset: "document"`) |
+
+## A page of pages: the deck
+
+A document shown on a screen is a run of template pages turned one at a time. `Layout.deck(host, pages, options)` (`deck.js`, `deck.css`) builds it from a list; the list is all a project writes:
+
+```js
+Layout.deck(document.getElementById("deck"), [
+  { id: "map", name: "전체", group: "첫째 묶음", template: "schedule", slots: { ... } },
+  { id: "p1", name: "첫 시기", group: "둘째 묶음", template: "picture-row", slots: { ... } }
+], { frame: "wide", brand: { ink: ".../brand/mark-ink.png", white: ".../brand/mark-white.png", label: "처음으로", inset: 0.117 } });
+```
+
+- The step bar, the page number and the previous and next buttons are made from the list: `group` is a group of the step bar, `name` stands in the step bar and on the button that leads to the page.
+- Pages turn by the buttons and the step bar, the arrow keys, PageUp and PageDown, Home and End, the wheel (one page a gesture), and the address (`#id`). The office's mark leads to the first page.
+- Any element with `data-go="<id>"` inside a page leads to that page. A schedule's line or bar takes `go: "<id>"` and is then a button.
+- A pressed picture opens whole, with its `alt` text as caption; Escape or a press closes it. Give every picture its `alt`.
+- Every page keeps its box while it is not shown, so a template's `mount` can measure.
+
+A page that is a deck loads, after the files every page needs: `schedule.css` and `schedule.js` if a schedule stands on it, `deck.css`, the CSS and JS of the templates it uses, then `deck.js`. The first page built this way is `examples/shw/`; how it was made is in `docs/making-a-page.md`.
 
 ## Writing a template
 
@@ -257,7 +277,8 @@ The client's logo, the stitch and frame graphics, the gold accent and the brand 
 
 ## Open points
 
-- `components/deck.css`, `work-graph.js` and `schedule.js` are the earlier page frame and graph that `examples/shw/` still stands on. A page built from now on uses this folder; the example moves over when its screens are rebuilt.
+- What the first page built from the templates showed to be missing is listed once, in `docs/making-a-page.md`, "What was missing": no chart part, no mark for a dropped item and no lines between rows on the schedule, the A3-only templates on a 16:9 page, no lane colours.
+- The deck (`deck.js`) and the opened picture (`layout-viewer`) have no cell in the catalogue yet; `components/ui/tools/check/deck_shot.py` checks them on a real page.
 - The legends of `plan-key` (A3), `comparison` and `big-number` are still `layout-legend` (`h.legend`): their rows take any colour of the page, and the drawing key (`h.draw("legend")`) takes drawing roles and has a head and columns of three. `big-number`'s is a chart's and stays; whether the other two become the drawing key, and with which rows, is open.
 - The view title and the caption of the drawing system are not placed by any template yet: pictures carry `layout-caption`, and no page names a drawing with its scale.
 - The marks' theme comes from the template, not the page's mode: `Layout.page(id, { mode })` against the template's own mode gives paper marks on a dark page, or white marks on a light one.

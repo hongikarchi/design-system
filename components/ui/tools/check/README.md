@@ -30,6 +30,9 @@ uv run --no-project --with playwright python -X utf8 components/ui/tools/check/<
 | `pv_scroll_probe.py` | a large drawing preview (A1, true size) scrolls to its top and left edges | | both edges `True` |
 | `tpl_shot.py` | the template viewer (`components/templates/index.html`): without ids the overview; with ids each template at full size. Prints how far anything leaves the page or the content area and what lies under the previous and next buttons or the page number | `W H [id[/frame] ...]` | `errors: []`, "past the page 0", "under a button or the page number: nothing"; past the content area 0 except where the layout README allows it |
 | `tpl_act.py` | drives the viewer: opens a template by press, switches the frame, grid and slots, a tab inside a page, the keys, close | | every line shows its state, `errors: []` |
+| `deck_shot.py` | a page made with `Layout.deck` (a run of template pages): every page shown, shot and measured (past the page, past the content area, under the buttons, cut text, pictures not loaded), then the presses: next, back, step bar, mark, address, a link inside a page, a picture opened and closed | `<page.html> [W H]`, the page's path from the repository root | `OK` |
 | `tpl_sheet.py` | puts `tpl_shot.py` screenshots side by side on one sheet | `<out> W <id>_<frame> ...` (with `--with pillow`) | |
 
 The template ids with their frames, for `tpl_shot.py`, are listed once in `run_all.py` (`TEMPLATES`).
+
+`deck_shot.py` is not part of `run_all.py`: the page it checks is a project's (`examples/<project>/index.html`), and a project's pictures are not in git, so it runs only on a PC that has them. Run it at 1920 x 1080 and at 1600 x 900 after a change to the page, to `components/layout/deck.js` or to a template the page uses.
