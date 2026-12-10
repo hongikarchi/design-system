@@ -81,7 +81,7 @@
         props: { labels: ['true', 'false'], badge: ['false', 'true'], side: ['bottom', 'left'] },
         labels: { labels: '글자', badge: '알림 점', side: '자리', bottom: '아래 줄', left: '옆 레일' },
         parts: { '항목': 'item', '아이콘': 'icon', '글자': 'label', '지금 표시': 'active-indicator', '알림 점': 'badge' },
-        tokens: ['color/surface', 'color/ink', 'color/ink-3', 'color/hover', 'color/press', 'color/accent', 'line/hair', 'line/strong', 'type/small', 'motion/fast'],
+        tokens: ['color/surface', 'color/ground-2', 'color/hover', 'color/press', 'color/selected', 'color/ink', 'color/ink-3', 'color/line', 'color/line-2', 'type/small', 'space/2', 'size/hit-touch', 'size/icon', 'radius/s', 'line/hair', 'motion/fast', 'screen/rail'],
         wide: true,
         render: p => p.side === 'left' ? `<div class="demo-navigation-railbox">${tabBar(p)}</div>` : tabBar(p),
         stage: p => `<div class="demo-phone demo-navigation-phone" data-edge="bottom" data-ui="navigation-screens"><div class="demo-navigation-view"><b>홈</b><div class="demo-lines"></div></div>${tabBar({ ...p, badge: 'true' })}</div>`
@@ -94,7 +94,7 @@
         props: { type: ['underline', 'boxed'], state: ['default', 'hover', 'focus'] },
         labels: { underline: '밑줄', boxed: '상자' },
         parts: { '탭 줄': 'tab-list', '탭': 'tab', '지금 표시': 'indicator', '내용': 'panel' },
-        tokens: ['color/ink', 'color/ink-2', 'color/ink-3', 'color/line', 'color/hover', 'color/surface', 'color/focus', 'size/control', 'space/2', 'space/3', 'radius/s', 'line/hair', 'line/strong', 'type/label', 'type/small', 'font/mono', 'motion/fast', 'motion/ease'],
+        tokens: ['color/surface', 'color/ground-2', 'color/hover', 'color/press', 'color/ink', 'color/ink-3', 'color/line', 'color/focus', 'type/body', 'space/1', 'space/2', 'space/3', 'radius/s', 'line/hair', 'line/strong', 'motion/fast'],
         wide: true,
         render: p => topTabs(p),
         stage: p => `<div class="demo-screen">${topTabs(p)}</div>`
@@ -106,7 +106,7 @@
         diff: { 'bottom-sheet': '아래가 아니라 옆에서 나온다', 'mobile-menu': '화면 한쪽만 덮는다', modal: '가운데가 아니라 옆에 붙는다' },
         props: { side: ['left', 'right'] },
         parts: { '막': 'scrim', '머리': 'header', '메뉴': 'nav', '몸': 'body', '발': 'footer', '닫기': 'close' },
-        tokens: ['color/surface', 'color/ink', 'color/line', 'color/hover', 'color/scrim', 'radius/m', 'shadow/float', 'space/1', 'space/2', 'space/3', 'space/4', 'type/body', 'line/hair', 'line/strong', 'motion/slow', 'motion/fast', 'motion/ease'],
+        tokens: ['color/selected', 'color/ink', 'color/ink-2', 'type/title', 'space/1', 'space/2', 'space/3', 'space/4', 'size/hit', 'radius/m', 'line/hair', 'shadow/float', 'motion/fast', 'motion/slow', 'motion/ease'],
         render: p => `<div ${attrs('drawer', p, 'ui-layer')} data-static role="dialog" aria-label="${p.side === 'right' ? '필터' : '메뉴'}">${drawerInner(p, true)}</div>`,
         stage: () => {
           const a = UI.uid('drawer'), b = UI.uid('drawer');
@@ -123,7 +123,7 @@
         props: { type: ['full', 'collapsed'], separator: ['chevron', 'slash'] },
         labels: { full: '다 보이기', collapsed: '가운데 접기', separator: '사이 표시', chevron: '꺾쇠', slash: '빗금' },
         parts: { '단계': 'crumb', '사이 표시': 'separator', '접힌 단계': 'overflow', '지금 자리': 'current' },
-        tokens: ['color/ink', 'color/ink-2', 'color/ink-3', 'color/hover', 'color/press', 'size/control-s', 'space/1', 'space/2', 'radius/s', 'type/label'],
+        tokens: ['color/hover', 'color/press', 'color/ink', 'color/ink-3', 'color/ink-4', 'type/label', 'space/2', 'size/control-s', 'radius/s'],
         wide: true,
         render: p => crumbs(['홈', '공모', '도면', '평면도'], p),
         stage: () => `<div class="demo-navigation-pane" data-ui="navigation-path"></div>`
@@ -136,7 +136,7 @@
         props: { scrolled: ['false', 'true'] },
         labels: { scrolled: '스크롤', false: '맨 위', true: '내린 뒤' },
         parts: { '제목': 'title', '도구': 'action' },
-        tokens: ['color/surface', 'color/ink', 'shadow/float', 'space/2', 'space/3', 'line/hair', 'type/label', 'motion/fast'],
+        tokens: ['color/surface', 'color/line', 'space/1', 'space/2', 'space/3', 'line/hair', 'motion/fast'],
         wide: true,
         render: p => `<header ${attrs('sticky-header', p)} data-ui="sticky-header"><b class="ui-sticky-header__title">도면 목록</b><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="찾기">${icon('search')}</button></header>`,
         stage: p => `<div class="demo-screen"><div class="demo-navigation-scroller" tabindex="0" role="region" aria-label="도면 목록">${UI.items.get('sticky-header').render(p)}<ul class="demo-navigation-rows">${sheets.map(row).join('')}</ul></div></div>`
@@ -149,7 +149,7 @@
         props: { type: ['icon', 'extended'], state: ['default', 'hover', 'pressed', 'focus'] },
         labels: { icon: '아이콘만', extended: '글과 함께' },
         parts: { '아이콘': 'icon', '글': 'label' },
-        tokens: ['color/cta', 'color/on-cta', 'color/cta-hover', 'radius/pill', 'shadow/float', 'space/2', 'space/3', 'space/4', 'line/hair', 'type/label', 'motion/fast'],
+        tokens: ['color/cta', 'color/cta-hover', 'color/on-cta', 'type/body', 'space/2', 'space/3', 'space/4', 'size/hit-touch', 'radius/pill', 'line/hair', 'shadow/float', 'motion/fast'],
         render: p => `<button type="button" ${attrs('floating-action-button', p)}${p.type === 'extended' ? '' : ' aria-label="새 도면"'}>${icon('plus')}${p.type === 'extended' ? '<span>새 도면</span>' : ''}</button>`,
         stage: p => `<div class="demo-phone" data-edge="bottom" data-ui="navigation-add"><ul class="demo-navigation-rows" aria-live="polite">${sheets.slice(1, 4).map(row).join('')}</ul><span class="demo-navigation-corner">${UI.items.get('floating-action-button').render(p)}</span></div>`
       },
@@ -161,7 +161,7 @@
         props: { type: ['numbers', 'simple'], position: ['first', 'middle', 'last'] },
         labels: { numbers: '번호', simple: '앞뒤만', first: '첫 쪽', middle: '가운데', last: '끝 쪽' },
         parts: { '이전': 'previous', '번호': 'page', '지금 쪽': 'current', '다음': 'next' },
-        tokens: ['color/ink', 'color/cta', 'color/on-cta', 'color/hover', 'color/press', 'color/ink-4', 'color/line', 'size/control-s', 'space/1', 'space/2', 'radius/s', 'line/hair', 'type/small', 'type/label', 'font/mono', 'motion/fast'],
+        tokens: ['color/surface', 'color/hover', 'color/press', 'color/ink', 'color/ink-2', 'color/ink-3', 'color/line', 'type/label', 'font/sans', 'font/mono', 'space/1', 'space/2', 'size/control-s', 'radius/s', 'line/hair', 'motion/fast'],
         wide: true,
         render: p => pagination(p, { first: 1, middle: 3, last: 5 }[p.position]),
         stage: p => `<div class="demo-navigation-stack-y" data-ui="navigation-pages"><ul class="demo-navigation-rows" aria-live="polite">${sheets.slice(0, 2).map(row).join('')}</ul>${pagination(p, 1)}</div>`
@@ -174,7 +174,7 @@
         props: { state: ['idle', 'loading', 'end'] },
         labels: { idle: '기다림', loading: '불러오는 중', end: '끝' },
         parts: { '목록': 'list', '줄': 'row', '상태 줄': 'status', '도는 표시': 'spinner' },
-        tokens: ['color/surface', 'color/ink', 'color/ink-3', 'color/line', 'space/1', 'space/2', 'space/3', 'radius/s', 'line/hair', 'type/small', 'font/mono', 'motion/slow'],
+        tokens: ['color/surface', 'color/ink', 'color/ink-2', 'color/ink-3', 'color/line', 'type/label', 'type/small', 'font/mono', 'space/2', 'radius/s', 'line/hair', 'motion/slow'],
         wide: true,
         render: p => feed(p)
       },
@@ -186,7 +186,7 @@
         props: { type: ['arrow', 'arrow-label', 'close'], state: ['default', 'hover', 'pressed', 'focus'] },
         labels: { arrow: '화살표', 'arrow-label': '앞 화면 이름', close: '닫기' },
         parts: { '아이콘': 'icon', '앞 화면 이름': 'label' },
-        tokens: ['color/ink', 'color/hover', 'color/press', 'size/control', 'space/1', 'space/2', 'radius/s', 'type/label', 'motion/fast'],
+        tokens: ['color/hover', 'color/press', 'color/ink', 'color/ink-2', 'type/body', 'space/1', 'space/2', 'size/control', 'size/hit-touch', 'radius/s', 'motion/fast'],
         render: p => back(p),
         stage: () => `<div class="demo-phone" data-edge="top" data-ui="navigation-stack" data-depth="0"><header class="demo-navigation-appbar">${back({ type: 'arrow-label' }, ' hidden')}<b>도면</b></header><div class="demo-navigation-stack"><ul class="ui-list" data-density="compact" data-screen="0">${[['1층 평면도', 'plan', 'A-101 / 1:200'], ['종단면도', 'section', 'A-201 / 1:200']].map(([t, g, m]) => `<li><button type="button" class="ui-list__row" data-go="${t}" data-pic="${g}" data-meta="${m}"><span class="ui-list__title">${t}</span>${icon('chevron-right', 's')}</button></li>`).join('')}</ul><div class="demo-navigation-detail" data-screen="1" inert><i></i><span></span></div></div></div>`
       }

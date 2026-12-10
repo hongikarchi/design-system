@@ -84,7 +84,7 @@
         props: { size: ['m', 's', 'l'], label: ['false', 'true'] },
         labels: { label: '글' },
         parts: { '고리': 'ring', '글': 'label' },
-        tokens: ['color/ink', 'radius/pill', 'line/strong', 'space/1', 'space/2', 'type/label', 'type/small'],
+        tokens: ['color/ink', 'type/label', 'type/small', 'space/1', 'space/2', 'radius/pill', 'line/strong'],
         render: p => spinner(p),
         stage: () => `<div class="demo-screen demo-loading-panel" data-ui="loading-panel" data-state="loading" data-demo-motion><header>도면<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="다시 불러오기">${icon('refresh')}</button></header><div class="demo-loading-panel__body" aria-live="polite">${spinner({ label: 'true' })}<ul class="ui-list" data-density="compact" data-ui="pick" data-current="true" hidden>${[['배치도', 'A-001'], ['1층 평면도', 'A-101']].map(([t, m]) => `<li><button type="button" class="ui-list__row" data-pick><span class="ui-list__title">${t}</span><span class="ui-list__meta">${m}</span></button></li>`).join('')}</ul></div></div>`
       },
@@ -95,7 +95,7 @@
         diff: { spinner: '들어올 내용의 모양을 보인다', 'progressive-image': '그림이 아니라 회색 덩어리' },
         props: { shape: ['text', 'block', 'circle'], motion: ['shimmer', 'pulse', 'none'] },
         labels: { text: '글 한 줄', block: '덩어리', circle: '동그라미', motion: '움직임', shimmer: '빛이 스침', pulse: '깜박임', none: '가만히' },
-        tokens: ['color/line', 'color/surface', 'radius/s', 'radius/pill'],
+        tokens: ['color/surface', 'color/line', 'radius/s', 'radius/pill'],
         wide: true,
         render: p => `<span ${attrs('skeleton', p)} role="status" aria-label="불러오는 중"></span>`,
         stage: () => `<div class="demo-loading-skel" data-ui="loading-skeleton" data-state="loading" data-demo-motion><div class="demo-loading-skel__bones" role="status" aria-label="불러오는 중">${bone('block')}<span>${bone('text')}${bone('text')}</span></div><div hidden>${card()}</div>${btn({ size: 's', icon: 'start', glyph: 'download', label: '내용 채우기' })}</div>`
@@ -108,7 +108,7 @@
         props: { type: ['determinate', 'indeterminate'], size: ['m', 's'] },
         labels: { determinate: '얼마인지 앎', indeterminate: '얼마인지 모름' },
         parts: { '길': 'track', '채움': 'fill', '이름': 'label', '값': 'value' },
-        tokens: ['color/ink', 'color/ink-2', 'color/line', 'radius/s', 'space/1', 'space/2', 'type/small', 'font/mono', 'motion/slow', 'motion/ease'],
+        tokens: ['color/ink', 'color/ink-2', 'color/line', 'type/small', 'font/mono', 'space/1', 'space/2', 'radius/s', 'motion/slow', 'motion/ease'],
         wide: true,
         render: p => bar(p, p.type === 'determinate' ? '평면도.pdf' : '서버 답 기다리는 중', 60),
         stage: () => `<div class="demo-loading-stack" data-ui="loading-upload" data-demo-motion>${bar({ type: 'determinate' }, '평면도.pdf 올리는 중', 60)}${bar({ type: 'indeterminate' }, '서버 답 기다리는 중')}${btn({ size: 's', icon: 'start', glyph: 'upload', label: '다시 올리기' })}</div>`
@@ -133,7 +133,7 @@
         props: { step: ['2', '1', '3'], label: ['true', 'false'] },
         labels: { label: '이름' },
         parts: { '번호': 'marker', '이름': 'label', '잇는 줄': 'connector' },
-        tokens: ['color/ink', 'color/ink-2', 'color/ink-3', 'color/cta', 'color/on-cta', 'color/line', 'size/control-s', 'radius/pill', 'line/hair', 'space/1', 'type/small', 'font/mono', 'motion/fast', 'motion/slow'],
+        tokens: ['color/ink', 'color/ink-2', 'color/ink-3', 'color/line', 'color/cta', 'color/on-cta', 'type/small', 'font/mono', 'space/1', 'size/control-s', 'radius/pill', 'line/hair', 'motion/fast', 'motion/slow'],
         wide: true,
         render: p => steps(p),
         stage: () => `<div class="demo-loading-steps" data-ui="loading-steps">${steps({ step: '2' })}<div class="demo-loading-steps__foot">${btn({ variant: 'ghost', size: 's', label: '이전' })}<span aria-live="polite">2 / 3 단계</span>${btn({ variant: 'primary', size: 's', label: '다음' })}</div></div>`
@@ -146,7 +146,7 @@
         props: { type: ['replace', 'inline'], state: ['default', 'loading', 'success'], variant: ['primary', 'secondary'] },
         labels: { replace: '글자 대신', inline: '글자와 함께', loading: '기다림', success: '끝남' },
         parts: { '글': 'label', '도는 고리': 'spinner', '체크': 'check' },
-        tokens: ['color/ink', 'color/cta', 'color/on-cta', 'color/surface', 'color/line', 'size/control', 'size/control-s', 'radius/s', 'radius/pill', 'line/hair', 'space/1', 'space/2', 'space/3', 'type/body', 'type/label', 'motion/fast', 'motion/ease'],
+        tokens: ['space/1', 'space/2', 'motion/fast', 'motion/ease'],
         render: p => busyButton(p),
         stage: () => `<div class="demo-loading-form" data-ui="loading-save" data-demo-motion><label class="ui-text-field"><span class="ui-label">이름</span><input class="ui-input" type="text" value="1층 평면도" autocomplete="off"></label><div class="demo-loading-form__foot">${btn({ label: '취소' })}${busyButton({ variant: 'primary' })}</div></div>`
       },
@@ -179,7 +179,7 @@
         props: { state: ['loading', 'done'], tone: ['accent', 'ink'] },
         labels: { loading: '불러오는 중', done: '다 불러옴', accent: '강조', ink: '먹' },
         parts: { '채움': 'fill' },
-        tokens: ['color/accent', 'color/ink', 'motion/slow', 'motion/ease'],
+        tokens: ['color/ink', 'motion/slow', 'motion/ease'],
         wide: true,
         render: p => topBar(p, 60, ' data-static'),
         stage: () => `<div class="demo-screen demo-loading-nav" data-ui="pick loading-nav" data-busy="false" data-demo-motion>${topBar({ state: 'loading' }, 62)}<nav class="demo-loading-nav__menu" aria-label="쪽">${[['도면', '도면 12장'], ['모형', '모형 3점'], ['사진', '사진 48장']].map(([t, title], i) => `<button type="button" data-pick data-title="${title}"${i === 0 ? ' aria-current="page"' : ''}>${t}</button>`).join('')}</nav><div class="demo-loading-nav__page" aria-live="polite"><b>도면 12장</b><div class="demo-lines"></div></div></div>`

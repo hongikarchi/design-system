@@ -118,7 +118,7 @@
         diff: { 'date-picker': '달력 없이 숫자로 친다', 'text-field': '연월일 칸이 나뉜다' },
         props: { state: ['default', 'error', 'disabled'] },
         parts: { '연': 'year', '월': 'month', '일': 'day', '요일': 'weekday' },
-        tokens: ['color/ground-2', 'color/press', 'color/ink', 'color/ink-3', 'color/ink-4', 'color/line-2', 'type/body', 'type/label', 'font/mono', 'space/1'],
+        tokens: ['color/surface', 'color/ground-2', 'color/press', 'color/ink', 'color/ink-3', 'color/ink-4', 'color/line', 'color/line-2', 'color/danger', 'type/body', 'type/label', 'font/mono', 'space/1'],
         wide: true,
         render: p => dateField(p)
       },

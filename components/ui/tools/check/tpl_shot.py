@@ -1,9 +1,9 @@
-"""Screenshots of the template viewer. usage: python components/templates/tools/tpl_shot.py [W H] [id[/frame] ...]
+"""Screenshots of the template viewer. usage: python components/ui/tools/check/tpl_shot.py [W H] [id[/frame] ...]
 Without ids: the overview. With ids: each opened at full size -> _check_shots/tpl_<W>_<id>_<frame>.png. Reports script errors
 and, for an opened template, what leaves the page or the content area."""
 import sys, pathlib
 from playwright.sync_api import sync_playwright
-root = pathlib.Path(__file__).resolve().parents[3]   # the repository
+root = pathlib.Path(__file__).resolve().parents[4]   # the repository
 out = root / "_check_shots"; out.mkdir(exist_ok=True)
 args = sys.argv[1:]
 w, h = (int(args[0]), int(args[1])) if len(args) > 1 and args[0].isdigit() else (1920, 1080)

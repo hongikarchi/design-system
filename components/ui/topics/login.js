@@ -202,7 +202,7 @@
         props: { state: ['empty', 'required-done', 'all-done'] },
         labels: { empty: '빈 칸', 'required-done': '필수만', 'all-done': '모두' },
         parts: { '전체 동의': 'agree-to-all', '약관 줄': 'term-row', '필수 선택 표시': 'required-mark', '전문 보기': 'view-link', '남은 수': 'status' },
-        tokens: ['color/hover', 'color/press', 'color/ink', 'color/ink-3', 'color/line', 'color/accent', 'type/small', 'space/1', 'space/2', 'size/control-s', 'radius/s', 'line/hair'],
+        tokens: ['color/hover', 'color/press', 'color/ink', 'color/ink-2', 'color/ink-3', 'color/line', 'type/small', 'space/1', 'space/2', 'size/control-s', 'radius/s', 'line/hair'],
         wide: true,
         render: p => terms(p)
       },

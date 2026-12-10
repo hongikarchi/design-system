@@ -1,7 +1,7 @@
 """Drives the template viewer: open by press, frame switch, grid, slots, a press inside a page, keys, close."""
 import pathlib
 from playwright.sync_api import sync_playwright
-root = pathlib.Path(__file__).resolve().parents[3]   # the repository
+root = pathlib.Path(__file__).resolve().parents[4]   # the repository
 url = (root / "components/templates/index.html").as_uri()
 with sync_playwright() as p:
     b = p.chromium.launch(channel="msedge")
@@ -10,7 +10,7 @@ with sync_playwright() as p:
     pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
     pg.on("pageerror", lambda e: errs.append("PAGEERROR " + str(e)))
     pg.goto(url); pg.wait_for_timeout(900)
-    st = lambda: pg.evaluate("(() => { const o = document.getElementById('open'), pgE = o.querySelector('.layout-page'); return o.hidden ? 'closed' : pgE.dataset.template + '/' + pgE.dataset.frame + ' show=' + (pgE.dataset.show || '-') + ' slots=' + o.querySelectorAll('.tv-slots i').length + ' hash=' + location.hash })()")
+    st = lambda: pg.evaluate("(() => { const o = document.getElementById('open'), pgE = o.querySelector('.layout-page'); return o.hidden ? 'closed' : pgE.dataset.template + '/' + pgE.dataset.frame + ' show=' + (pgE.dataset.show || '-') + ' slots=' + o.querySelectorAll('.layout-overlay__slot').length + ' hash=' + location.hash })()")
     print("items", pg.locator(".tv-item").count(), "| pages in overview", pg.locator("#tv .layout-page").count(), "| pages inside their item", pg.locator(".tv-item .layout-page").count())
     pg.click('.tv-item[data-id="picture-row"]'); pg.wait_for_timeout(300); print("press thumbnail ->", st())
     pg.click('.tv-bar [data-frame="wide"]'); pg.wait_for_timeout(300); print("press 16:9 ->", st())
