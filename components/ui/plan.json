@@ -1,0 +1,570 @@
+{
+  "note": "The agreed list of topics and element ids, in page order. A topic whose topics/<id>.js exists is described by the registry (catalog.json); this file is only the list still to be written and the fixed ids. Ids never change once a project uses them.",
+  "topics": [
+    {
+      "id": "basics",
+      "ko": "기본 부품",
+      "en": "Basics",
+      "group": "parts",
+      "kind": "component",
+      "items": [
+        "button",
+        "link",
+        "card",
+        "list",
+        "table",
+        "accordion",
+        "chip",
+        "tag",
+        "avatar",
+        "divider"
+      ]
+    },
+    {
+      "id": "button-states",
+      "ko": "버튼 상태",
+      "en": "Button states",
+      "group": "parts",
+      "kind": "term",
+      "items": [
+        "state-default",
+        "state-hover",
+        "state-pressed",
+        "state-focus",
+        "state-disabled",
+        "state-loading",
+        "state-selected",
+        "state-success",
+        "state-destructive"
+      ]
+    },
+    {
+      "id": "form",
+      "ko": "입력 폼",
+      "en": "Form",
+      "group": "parts",
+      "kind": "component",
+      "items": [
+        "text-field",
+        "text-area",
+        "select",
+        "checkbox",
+        "radio",
+        "switch",
+        "segmented-control",
+        "slider",
+        "number-stepper",
+        "file-upload"
+      ]
+    },
+    {
+      "id": "search",
+      "ko": "검색",
+      "en": "Search",
+      "group": "parts",
+      "kind": "component",
+      "items": [
+        "search-bar",
+        "autocomplete",
+        "recent-searches",
+        "suggested-searches",
+        "filter-chips",
+        "sort-control",
+        "match-highlight",
+        "command-palette",
+        "search-scope"
+      ]
+    },
+    {
+      "id": "date",
+      "ko": "날짜와 시간",
+      "en": "Date and time",
+      "group": "parts",
+      "kind": "component",
+      "items": [
+        "date-picker",
+        "date-field",
+        "date-range-picker",
+        "month-picker",
+        "time-picker",
+        "wheel-picker",
+        "date-presets",
+        "week-strip",
+        "inline-calendar"
+      ]
+    },
+    {
+      "id": "feedback",
+      "ko": "알림과 피드백",
+      "en": "Feedback",
+      "group": "parts",
+      "kind": "component",
+      "items": [
+        "toast",
+        "snackbar",
+        "banner",
+        "inline-error",
+        "badge",
+        "tooltip",
+        "popover",
+        "modal",
+        "alert-dialog",
+        "bottom-sheet",
+        "coach-mark"
+      ]
+    },
+    {
+      "id": "loading",
+      "ko": "로딩",
+      "en": "Loading",
+      "group": "parts",
+      "kind": "component",
+      "items": [
+        "spinner",
+        "skeleton",
+        "progress-bar",
+        "progress-ring",
+        "step-indicator",
+        "button-loading",
+        "progressive-image",
+        "optimistic-update",
+        "top-loading-bar"
+      ]
+    },
+    {
+      "id": "indicators",
+      "ko": "상태 표시",
+      "en": "Indicators",
+      "group": "parts",
+      "kind": "component",
+      "items": [
+        "page-dots",
+        "status-dot",
+        "typing-indicator",
+        "live-indicator",
+        "gauge",
+        "scroll-progress",
+        "active-indicator",
+        "sort-indicator",
+        "required-mark"
+      ]
+    },
+    {
+      "id": "empty",
+      "ko": "빈 화면",
+      "en": "Empty states",
+      "group": "parts",
+      "kind": "component",
+      "items": [
+        "first-use-empty",
+        "no-search-results",
+        "no-filter-results",
+        "offline-state",
+        "permission-request",
+        "all-done",
+        "after-delete",
+        "error-state",
+        "locked-state"
+      ]
+    },
+    {
+      "id": "completion",
+      "ko": "완료와 성공",
+      "en": "Completion",
+      "group": "parts",
+      "kind": "component",
+      "items": [
+        "success-check",
+        "success-screen",
+        "confetti",
+        "saved-indicator",
+        "done-button",
+        "strikethrough-done",
+        "completion-meter",
+        "achievement-badge",
+        "receipt-summary"
+      ]
+    },
+    {
+      "id": "navigation",
+      "ko": "내비게이션",
+      "en": "Navigation",
+      "group": "parts",
+      "kind": "component",
+      "items": [
+        "tab-bar",
+        "top-tabs",
+        "drawer",
+        "breadcrumb",
+        "sticky-header",
+        "floating-action-button",
+        "pagination",
+        "infinite-scroll",
+        "back-navigation"
+      ]
+    },
+    {
+      "id": "menu-icons",
+      "ko": "메뉴 아이콘",
+      "en": "Menu icons",
+      "group": "parts",
+      "kind": "component",
+      "items": [
+        "hamburger",
+        "kebab",
+        "meatballs",
+        "waffle",
+        "bento",
+        "doner",
+        "veggie-burger",
+        "stairs",
+        "sliders-icon"
+      ]
+    },
+    {
+      "id": "list-views",
+      "ko": "목록 보기",
+      "en": "List views",
+      "group": "parts",
+      "kind": "component",
+      "items": [
+        "list-view",
+        "grid-view",
+        "masonry",
+        "carousel",
+        "kanban-board",
+        "timeline",
+        "tree-view",
+        "grouped-list",
+        "checklist"
+      ]
+    },
+    {
+      "id": "rating",
+      "ko": "평가",
+      "en": "Rating",
+      "group": "parts",
+      "kind": "component",
+      "items": [
+        "star-rating",
+        "rating-display",
+        "rating-distribution",
+        "thumbs-rating",
+        "like-button",
+        "emoji-reactions",
+        "nps-scale",
+        "review-card",
+        "rating-prompt"
+      ]
+    },
+    {
+      "id": "share",
+      "ko": "공유",
+      "en": "Share",
+      "group": "parts",
+      "kind": "component",
+      "items": [
+        "share-button",
+        "share-sheet",
+        "copy-link",
+        "qr-code",
+        "invite-field",
+        "access-level",
+        "embed-code",
+        "export-menu",
+        "collaborator-avatars"
+      ]
+    },
+    {
+      "id": "layout",
+      "ko": "화면 배치",
+      "en": "Layout",
+      "group": "screens",
+      "kind": "term",
+      "items": [
+        "layout-grid",
+        "column-splits",
+        "spacing-scale",
+        "single-column",
+        "sidebar-layout",
+        "split-view",
+        "master-detail",
+        "bento-grid",
+        "holy-grail-layout",
+        "breakpoints"
+      ]
+    },
+    {
+      "id": "web-nav",
+      "ko": "웹 메뉴",
+      "en": "Web navigation",
+      "group": "screens",
+      "kind": "component",
+      "items": [
+        "gnb",
+        "mega-menu",
+        "dropdown-menu",
+        "utility-nav",
+        "announcement-bar",
+        "sub-navigation",
+        "language-switcher",
+        "header-cta",
+        "mobile-menu"
+      ]
+    },
+    {
+      "id": "web-hero",
+      "ko": "웹 첫 화면",
+      "en": "Hero",
+      "group": "screens",
+      "kind": "component",
+      "items": [
+        "hero-section",
+        "headline",
+        "cta-pair",
+        "key-visual",
+        "split-hero",
+        "full-bleed-hero",
+        "scroll-cue",
+        "logo-strip",
+        "fold-line"
+      ]
+    },
+    {
+      "id": "onboarding",
+      "ko": "온보딩",
+      "en": "Onboarding",
+      "group": "screens",
+      "kind": "component",
+      "items": [
+        "splash-screen",
+        "walkthrough",
+        "welcome-modal",
+        "product-tour",
+        "setup-checklist",
+        "permission-priming",
+        "personalization",
+        "template-picker",
+        "hotspot"
+      ]
+    },
+    {
+      "id": "login",
+      "ko": "로그인",
+      "en": "Login",
+      "group": "screens",
+      "kind": "component",
+      "items": [
+        "login-form",
+        "social-login",
+        "password-field",
+        "password-strength",
+        "otp-input",
+        "remember-me",
+        "forgot-password-link",
+        "terms-consent",
+        "biometric-prompt"
+      ]
+    },
+    {
+      "id": "checkout",
+      "ko": "구매와 결제",
+      "en": "Checkout",
+      "group": "screens",
+      "kind": "component",
+      "items": [
+        "product-card",
+        "option-picker",
+        "add-to-cart",
+        "cart-item",
+        "price-summary",
+        "coupon-field",
+        "checkout-steps",
+        "payment-method",
+        "order-confirmation"
+      ]
+    },
+    {
+      "id": "ai",
+      "ko": "AI 화면",
+      "en": "AI",
+      "group": "screens",
+      "kind": "component",
+      "items": [
+        "prompt-input",
+        "thinking-indicator",
+        "streaming-response",
+        "suggested-prompts",
+        "regenerate",
+        "citations",
+        "response-feedback",
+        "edit-prompt",
+        "file-attachment",
+        "agent-steps"
+      ]
+    },
+    {
+      "id": "gestures",
+      "ko": "제스처",
+      "en": "Gestures",
+      "group": "terms",
+      "kind": "term",
+      "items": [
+        "tap",
+        "long-press",
+        "swipe",
+        "swipe-to-delete",
+        "drag",
+        "pinch",
+        "double-tap",
+        "pull-to-refresh",
+        "edge-swipe"
+      ]
+    },
+    {
+      "id": "motion",
+      "ko": "움직임",
+      "en": "Motion",
+      "group": "terms",
+      "kind": "term",
+      "items": [
+        "ease-in",
+        "ease-out",
+        "spring",
+        "bounce",
+        "stagger",
+        "fade",
+        "slide",
+        "zoom-transition",
+        "shared-element-transition"
+      ]
+    },
+    {
+      "id": "transitions",
+      "ko": "화면 전환",
+      "en": "Transitions",
+      "group": "terms",
+      "kind": "term",
+      "items": [
+        "push-transition",
+        "present-modally",
+        "cross-fade",
+        "cover-transition",
+        "reveal-transition",
+        "flip-transition",
+        "container-transform",
+        "shared-axis",
+        "wipe-transition"
+      ]
+    },
+    {
+      "id": "type-styles",
+      "ko": "글자 다루기",
+      "en": "Type styles",
+      "group": "terms",
+      "kind": "term",
+      "items": [
+        "font-weight",
+        "letter-spacing",
+        "line-height",
+        "text-align",
+        "truncation",
+        "text-decoration",
+        "highlight",
+        "tabular-numbers",
+        "type-hierarchy",
+        "line-length"
+      ]
+    },
+    {
+      "id": "type-motion",
+      "ko": "글자 움직임",
+      "en": "Type motion",
+      "group": "terms",
+      "kind": "term",
+      "items": [
+        "typewriter",
+        "word-stagger",
+        "count-up",
+        "marquee",
+        "text-scramble",
+        "highlight-sweep",
+        "mask-reveal",
+        "blur-in",
+        "rolling-number"
+      ]
+    },
+    {
+      "id": "scroll-effects",
+      "ko": "스크롤 효과",
+      "en": "Scroll effects",
+      "group": "terms",
+      "kind": "term",
+      "items": [
+        "parallax",
+        "sticky-element",
+        "scroll-reveal",
+        "scroll-snap",
+        "scrollytelling",
+        "horizontal-scroll",
+        "shrinking-header",
+        "back-to-top",
+        "scroll-scrub"
+      ]
+    },
+    {
+      "id": "design-styles",
+      "ko": "디자인 스타일",
+      "en": "Design styles",
+      "group": "terms",
+      "kind": "term",
+      "items": [
+        "flat-design",
+        "material-design",
+        "skeuomorphism",
+        "neumorphism",
+        "glassmorphism",
+        "claymorphism",
+        "brutalism",
+        "minimalism",
+        "bento-style"
+      ]
+    },
+    {
+      "id": "dark-patterns",
+      "ko": "다크 패턴",
+      "en": "Dark patterns",
+      "group": "terms",
+      "kind": "term",
+      "items": [
+        "roach-motel",
+        "pre-checked-consent",
+        "fake-countdown",
+        "confirmshaming",
+        "sneak-into-basket",
+        "fake-scarcity",
+        "hidden-costs",
+        "forced-continuity",
+        "nagging"
+      ]
+    },
+    {
+      "id": "psychology",
+      "ko": "UX 심리",
+      "en": "UX psychology",
+      "group": "terms",
+      "kind": "term",
+      "items": [
+        "hicks-law",
+        "fitts-law",
+        "anchoring",
+        "decoy-effect",
+        "default-effect",
+        "loss-aversion",
+        "social-proof",
+        "goal-gradient",
+        "von-restorff"
+      ]
+    }
+  ]
+}

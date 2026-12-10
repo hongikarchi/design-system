@@ -1,0 +1,93 @@
+/* Level 2: semantic roles. A role says what a value is for; components read roles only.
+   The name of a role is its path with "/" written as "-": color/ink is --color-ink.
+   These are the Figma variables. A theme (themes/<name>.css) re-points roles and nothing else. */
+:root {
+  /* color: surfaces */
+  --color-ground: var(--raw-light-bg);                 /* the page */
+  --color-surface: var(--raw-light-bg-elevated);       /* cards, fields, popovers, dialogs */
+  --color-ground-2: var(--raw-light-bg-surface);       /* quiet fill: table heads, chips, rails */
+  --color-recessed: var(--raw-light-bg-recessed);      /* a canvas behind things */
+  --color-hover: var(--raw-light-bg-hover);            /* a row or a button under the pointer */
+  --color-press: var(--raw-light-bg-active);           /* pressed, and the chosen segment */
+  --color-selected: var(--raw-light-bg-selected);      /* the selected row: ground only, no side bar */
+  --color-scrim: var(--raw-light-scrim);               /* the veil behind a dialog */
+  /* color: text, four grey steps carry the hierarchy */
+  --color-ink: var(--raw-light-text-1);
+  --color-ink-2: var(--raw-light-text-2);
+  --color-ink-3: var(--raw-light-text-3);
+  --color-ink-4: var(--raw-light-text-4);              /* disabled marks only, never running text */
+  /* color: lines */
+  --color-line: var(--raw-light-border);
+  --color-line-2: var(--raw-light-border-subtle);
+  /* color: the primary action, near black */
+  --color-cta: var(--raw-light-cta-bg);
+  --color-cta-hover: var(--raw-light-cta-bg-hover);
+  --color-on-cta: var(--raw-light-cta-text);
+  /* color: the one point colour. Allowed for: the focus ring, the current step dot, an activity
+     dot, a target chip, text selection. Never for selection of rows, tabs, or the primary button. */
+  --color-accent: var(--raw-light-accent);
+  --color-accent-strong: var(--raw-light-accent-strong);   /* when small text must carry it */
+  --color-accent-muted: color-mix(in srgb, var(--color-accent) 20%, transparent);
+  --color-accent-subtle: color-mix(in srgb, var(--color-accent) 8%, transparent);
+  --color-focus: var(--color-accent);
+  /* color: state, kept apart from the point colour and always paired with a sign */
+  --color-ok: var(--raw-light-ok);
+  --color-warn: var(--raw-light-warn);
+  --color-danger: var(--raw-light-ng);
+  --color-info: var(--raw-light-info);
+  --color-na: var(--raw-light-na);
+  --color-ok-subtle: color-mix(in srgb, var(--color-ok) 10%, transparent);
+  --color-warn-subtle: color-mix(in srgb, var(--color-warn) 10%, transparent);
+  --color-danger-subtle: color-mix(in srgb, var(--color-danger) 9%, transparent);
+  --color-info-subtle: color-mix(in srgb, var(--color-info) 9%, transparent);
+
+  /* font and type */
+  --font-sans: var(--raw-font-sans);
+  --font-mono: var(--raw-font-mono);                   /* numbers, codes, terms */
+  --type-display: var(--raw-fs-xl);                    /* the title of a screen or a dialog */
+  --type-title: var(--raw-fs-lg);                      /* the title of a card or a panel */
+  --type-body: var(--raw-fs-md);                       /* running text and text in controls */
+  --type-label: var(--raw-fs-sm);                      /* secondary text, table text */
+  --type-small: var(--raw-fs-xs);                      /* small marks; nothing is smaller */
+  --type-tracking: var(--raw-tracking);
+
+  /* space: 4, 8, 12, 16, 24 and the two large steps */
+  --space-1: var(--raw-s1);
+  --space-2: var(--raw-s2);
+  --space-3: var(--raw-s3);
+  --space-4: var(--raw-s4);
+  --space-5: var(--raw-s6);
+  --space-6: var(--raw-s8);
+  --space-7: var(--raw-s12);
+
+  /* size */
+  --size-control: 30px;                                /* height of a button, a field, a select */
+  --size-control-s: 26px;                              /* small controls: segments, steppers */
+  --size-hit: var(--raw-hit);                          /* the least target for a pointer */
+  --size-hit-touch: var(--raw-hit-touch);              /* the least target for a finger */
+  --size-icon: 18px;
+
+  /* radius: three values only */
+  --radius-s: var(--raw-radius-sm);                    /* rows, buttons, fields */
+  --radius-m: var(--raw-radius-md);                    /* cards, popovers */
+  --radius-l: var(--raw-radius-lg);                    /* dialogs */
+  --radius-pill: 999px;
+
+  /* line */
+  --line-hair: var(--raw-hairline);                    /* every border */
+  --line-strong: 1.5px;                                /* the underline of the current tab */
+
+  /* shadow: one, and only for things that float */
+  --shadow-float: var(--raw-light-shadow);
+
+  /* motion */
+  --motion-fast: 120ms;
+  --motion-slow: 240ms;
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* layout: the frame of a work screen */
+  --layout-rail: 48px;
+  --layout-side: 266px;
+  --layout-aside: 370px;
+  --layout-status: 28px;
+}
