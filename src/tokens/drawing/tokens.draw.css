@@ -43,6 +43,8 @@
   --draw-mark-on-ink: var(--raw-draw-white);       /* a figure inside a filled mark */
 
   /* ---- line weights, mm, at the base scale 1:1200 (the firm's A3 pen table) ---- */
+  /* "prettier-ignore" keeps a number as written for Figma (scripts/export-figma-variables.ts) */
+  /* prettier-ignore */
   --draw-weight-cut: 0.30;
   --draw-weight-outline: 0.25;
   --draw-weight-opening: 0.18;
@@ -51,12 +53,14 @@
   --draw-weight-grey: 0.06;
   --draw-weight-faint: 0.02;
   --draw-weight-hair: 0.01;
+  /* prettier-ignore */
   --draw-weight-frame: 0.50;
   --draw-weight-cell: 0.18;
   --draw-weight-floor: 0.06;          /* on screen no line is drawn thinner than this; 0 on a CAD plot */
 
   /* ---- text heights on paper, mm ---- */
   --draw-text-title: 3.5;
+  /* prettier-ignore */
   --draw-text-number: 6.0;
   --draw-text-scale: 1.5;
   --draw-text-room: 1.8;
@@ -67,12 +71,15 @@
   --draw-text-note-head: 2.5;
   --draw-text-north: 3.6;
   --draw-text-label: 3.07;            /* deck label, 8.7 pt */
+  /* prettier-ignore */
   --draw-text-deck-note: 2.40;        /* deck note, 6.8 pt */
   --draw-text-mark: 2.19;             /* figure inside a deck mark, 6.2 pt */
   --draw-text-bar: 2.65;              /* scale bar figures on a deck, 7.5 pt */
 
   /* ---- mark sizes and spacing, mm ---- */
+  /* prettier-ignore */
   --draw-size-north-deck: 6.0;        /* circle 17 pt */
+  /* prettier-ignore */
   --draw-size-north-firm: 12.0;       /* the firm block's circle; unit inferred */
   --draw-size-bar-line: 0.35;         /* scale bar line, 1 pt */
   --draw-size-bar-tick: 1.41;         /* scale bar end ticks, 4 pt */
@@ -85,6 +92,7 @@
   --draw-size-entry-base: 2.6;        /* firm entry triangle */
   --draw-size-entry-height: 1.6;
   --draw-size-entry-edge: 0.13;       /* hollow (secondary) entry edge */
+  /* prettier-ignore */
   --draw-size-leader-line: 0.10;      /* firm leader */
   --draw-size-leader-max: 18;
   --draw-size-leader-dot: 1.41;       /* deck dot, 4 pt */
@@ -96,22 +104,28 @@
   --draw-size-deck-k: 1.2;            /* deck size = firm mm x this (entry 2.6 mm -> 3.1 mm = 9 pt) */
   --draw-size-title-line: 45;         /* firm view title: the line under the name */
   /* firm CAD marks (groups 4 and 5) */
+  /* prettier-ignore */
   --draw-text-grid: 2.0;              /* grid bubble and circle symbol figures ("medium" text) */
   --draw-text-tb-label: 1.5;          /* title block: field names */
+  /* prettier-ignore */
   --draw-text-tb-value: 2.0;          /* title block: values */
+  /* prettier-ignore */
   --draw-text-tb-project: 3.0;        /* title block: project name */
   --draw-size-grid-bubble: 5;
   --draw-size-callout: 6;             /* callout circle; the section mark uses it too (inferred) */
   --draw-size-dim-tick: 0.75;         /* architectural tick */
+  /* prettier-ignore */
   --draw-size-dim-tick-large: 1.0;    /* tick from 1/200 and larger */
   --draw-size-dim-gap: 0.6;           /* dimension text baseline above the line */
   --draw-weight-hatch: 0.05;          /* earth hatch line */
   --draw-weight-hatch-edge: 0.13;     /* earth hatch outline */
+  /* prettier-ignore */
   --draw-weight-cap: 0.50;            /* no pen is thicker than this at any scale */
 
   /* ---- dashes, mm (deck site edge: 0.9 pt wide, 3.6 on, 1.98 off) ---- */
   --draw-dash-site-w: 0.32;
   --draw-dash-site-on: 1.27;
+  /* prettier-ignore */
   --draw-dash-site-off: 0.70;
 }
 

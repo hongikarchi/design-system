@@ -14,6 +14,9 @@
 //   - a font role as its first family name only (a variable holds one family)
 //   - shadow/float as Effect(...), motion/ease as plain text: fth_tokens does not convert either
 //     and lists them, so a project sets those two by hand (README, "Figma").
+// A value goes to Figma as its text in the value file ("0.30", ".55s"). Prettier would rewrite such numbers ("0.3",
+// "0.55s"), so each declaration whose number Prettier would change, and that reaches a file here, carries a
+// `/* prettier-ignore */` above it (tokens.draw.css, layout/tokens.raw.css); a new one needs the same.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

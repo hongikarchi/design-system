@@ -17,7 +17,8 @@
   --raw-doc-border: #d6d9de;
   --raw-doc-border-subtle: #e3e5e9;
   --raw-doc-accent: #ff4d1a;
-  --raw-doc-accent-soft: rgba(255, 77, 26, .22);  /* the halo of the current dot, B #tabs .it.cur i */
+  /* the halo of the current dot, B #tabs .it.cur i */
+  --raw-doc-accent-soft: rgba(255, 77, 26, .22);
   --raw-doc-veil: rgba(10, 11, 14, .92);          /* behind an enlarged picture, B #lightbox */
 
   /* A: the dark page (build.py:443) */
@@ -115,9 +116,11 @@
   /* pictures of B: 10, the shared --raw-radius-md (.rc figure) */
   --raw-deck-radius-card: 12px;                   /* .scard */
 
-  /* rules and motion */
+  /* rules and motion; "prettier-ignore" keeps a number as written for Figma (scripts/export-figma-variables.ts) */
   --raw-doc-rule: 1px;
   --raw-doc-rule-strong: 2px;                     /* over a table's head, perform_pages.py:333 */
+  /* prettier-ignore */
   --raw-doc-turn: .55s;
+  /* prettier-ignore */
   --raw-doc-ease: cubic-bezier(.6, 0, .2, 1);     /* B #tabs .fill */
 }
