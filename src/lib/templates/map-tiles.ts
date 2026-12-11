@@ -5,7 +5,12 @@
    Source: page 02 (no CSS of its own: the page is drawn in Figma); DESIGN.md:76-90 (marks on drawings), :111 (numbers
    that tie pictures to a map take the outlined mark), :124 (the legend inside a whole-site map, at its lower right), :44.
    Parts: layout-drawing with the drawing system's marks (layout-draw), layout-mark, layout-number, layout-tiles (parts.a3.css), layout-picture. */
-Layout.template({
+import { Layout, type Picture, type Template } from '../layout/layout';
+
+/** One figure at the map's upper left. */
+interface MapNumber { figure: string; note: string }
+
+export const mapTiles = {
   id: "map-tiles", name: "지도와 사진", documents: "a3", frames: ["a3"],
   slots: {
     title: "the page's title",
@@ -22,19 +27,19 @@ Layout.template({
       tiles: h.times(16, function () { return {}; }) };
   },
   body: function (s, frame, h) {
-    function marks(side) {
-      return '<div class="template-map-tiles__marks" data-side="' + side + '" data-slot="marks-' + side + '">' + ((s.marks || {})[side] || []).map(function (n) {
+    function marks(side: string) {
+      return '<div class="template-map-tiles__marks" data-side="' + side + '" data-slot="marks-' + side + '">' + ((s.marks || {})[side] || []).map(function (n: number) {
         return '<span class="template-map-tiles__mark">' + h.mark(n, "sequence") + h.draw("leader", { dot: side === "right" ? "start" : "end" }) + "</span>";
       }).join("") + "</div>";
     }
     return '<div class="layout-grid">' +
       h.slot("map", "1 / 7", "1 / 7", h.drawing({ inner:
-        '<div class="template-map-tiles__numbers" data-slot="numbers">' + (s.numbers || []).map(function (n) {
+        '<div class="template-map-tiles__numbers" data-slot="numbers">' + (s.numbers || []).map(function (n: MapNumber) {
           return '<div><b class="layout-number__figure">' + h.esc(n.figure) + '</b><span class="layout-label template-map-tiles__note">' + h.esc(n.note) + "</span></div>";
         }).join("") + "</div>" + marks("right") + marks("left") +
         '<div class="template-map-tiles__legend" data-slot="legend">' + h.draw("legend") + "</div>" })) +
-      h.slot("tiles", "7 / 13", "1 / 7", '<div class="layout-tiles" style="--_n:4">' + s.tiles.map(function (p, i) {
+      h.slot("tiles", "7 / 13", "1 / 7", '<div class="layout-tiles" style="--_n:4">' + s.tiles.map(function (p: Picture, i: number) {
         return '<div class="layout-tiles__item">' + h.picture(p) + h.mark(i + 1, "sequence") + "</div>";
       }).join("") + "</div>") + "</div>";
   }
-});
+} satisfies Template;

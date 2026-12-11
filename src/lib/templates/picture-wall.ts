@@ -4,7 +4,11 @@
    Source: that printed page: twelve pictures a row, some of the first row two columns wide, square corners.
    No rule of the deck's style blocks draws the wall, so its counts and its gap are read from the page.
    Parts: the frame's title and lead, layout-wall, layout-picture. */
-Layout.template({
+import { Layout, type Picture, type Template } from '../layout/layout';
+
+interface WallPicture extends Picture { wide?: boolean }
+
+export const pictureWall = {
   id: "picture-wall", name: "사진 벽", documents: "wide", frames: ["wide"], mode: "dark",
   slots: {
     title: "the page's title, one line",
@@ -15,6 +19,6 @@ Layout.template({
     return { title: h.words.title, lead: "사진의 갈래와 수를 적는 한 줄", pictures: h.times(92, function (i) { return { wide: i < 4 }; }) };
   },
   body: function (s, frame, h) {
-    return '<div class="layout-wall" data-slot="pictures">' + s.pictures.map(function (p) { return h.picture(p, { cls: p.wide ? "layout-wall__wide" : "" }); }).join("") + "</div>";
+    return '<div class="layout-wall" data-slot="pictures">' + s.pictures.map(function (p: WallPicture) { return h.picture(p, { cls: p.wide ? "layout-wall__wide" : "" }); }).join("") + "</div>";
   }
-});
+} satisfies Template;

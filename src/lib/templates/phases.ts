@@ -9,7 +9,12 @@
    edges), :111 (a step of a sequence is the outlined mark), :122 (stages on a progress line are hollow circles).
    Parts: layout-drawing with the drawing system's marks (layout-draw), layout-mark, layout-picture, layout-phase and layout-phase-point
    (parts.a3.css), layout-heading, layout-text. */
-Layout.template({
+import { Layout, type Picture, type Template } from '../layout/layout';
+
+/** One stage: a band beside the map and a numbered mark on it. */
+interface Stage { name: string; picture?: Picture; lines?: string[]; figures?: string }
+
+export const phases = {
   id: "phases", name: "단계", documents: "a3", frames: ["a3", "wide"],
   slots: {
     title: "the page's title",
@@ -27,10 +32,10 @@ Layout.template({
     var n = s.stages.length, span = Math.max(1, Math.floor(6 / n)), wide = frame === "wide";
     var pic = wide ? "6 / 9" : "6 / 10", stage = wide ? "9 / 13" : "10 / 13";
     return '<div class="layout-grid">' +
-      h.slot("map", "1 / 6", "1 / 7", h.drawing({ inner: '<div class="template-phases__marks" data-slot="marks">' + s.stages.map(function (st, i) {
+      h.slot("map", "1 / 6", "1 / 7", h.drawing({ inner: '<div class="template-phases__marks" data-slot="marks">' + s.stages.map(function (st: Stage, i: number) {
         return '<span class="template-phases__mark">' + h.draw("leader", { dot: "start" }) + h.mark(i + 1, "sequence") + '<b class="layout-label layout-strong">' + h.esc(st.name) + "</b></span>";
       }).join("") + "</div>" })) +
-      s.stages.map(function (st, i) {
+      s.stages.map(function (st: Stage, i: number) {
         var rows = (i * span + 1) + " / " + (i * span + span + 1);
         return h.slot("picture", pic, rows, h.picture(st.picture)) +
           h.slot("stage", stage, rows, '<div class="layout-phase"' + (i === n - 1 ? " data-last" : "") + '><i class="layout-phase-point"></i>' +
@@ -39,4 +44,4 @@ Layout.template({
             (st.figures ? '<p class="layout-text layout-phase__figures" data-slot="figures">' + h.esc(st.figures) + "</p>" : "") + "</div>");
       }).join("") + "</div>";
   }
-});
+} satisfies Template;

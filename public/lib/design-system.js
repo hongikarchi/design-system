@@ -326,7 +326,7 @@
 			return "<" + g[0] + " class=\"layout-schedule__bar\"" + (b.tone ? " data-tone=\"" + b.tone + "\"" : "") + " style=\"--_a:" + b.a + ";--_n:" + b.n + ";top:" + (top + (b.lane || 0) * (z.bar + z.gap)) + "px\"><b>" + esc(b.name) + "</b>" + (b.note ? "<small>" + esc(b.note) + "</small>" : "") + "</" + g[1] + ">";
 		}).join("") + "</div></div></div>";
 	}
-	function schedule(d, o = {}) {
+	function schedule$1(d, o = {}) {
 		const z = SIZE[o.density === "dense" ? "dense" : "roomy"], firsts = [];
 		let x = 0;
 		(d.years || []).forEach((y, i) => {
@@ -335,7 +335,7 @@
 		});
 		return "<div class=\"layout-schedule\"" + (o.density ? " data-density=\"" + o.density + "\"" : "") + (o.slot ? " data-slot=\"" + o.slot + "\"" : "") + " style=\"--_cols:" + d.cols + (d.nameWidth ? ";--_namew:" + d.nameWidth : "") + "\"><div class=\"layout-schedule__head\"><div></div><div>" + spans(d.years || [], "years") + (d.quarters ? spans(d.quarters, "quarters") : "") + "<div class=\"layout-schedule__months\">" + d.months.map((m, i) => "<span" + (firsts.indexOf(i) >= 0 ? " data-first" : "") + ">" + esc(m) + "</span>").join("") + "</div></div></div>" + d.rows.map((r) => row(r, z, firsts)).join("") + (d.legend ? "<div class=\"layout-schedule__legend\">" + d.legend.map((g) => "<span" + (g.kind ? " data-kind=\"" + g.kind + "\"" : "") + (g.tone != null ? " data-tone=\"" + g.tone + "\"" : "") + "><i></i>" + esc(g.name) + "</span>").join("") + "</div>" : "") + (d.notes ? "<ul class=\"layout-schedule__notes\">" + d.notes.map((n) => "<li>" + esc(n) + "</li>").join("") + "</ul>" : "") + "</div>";
 	}
-	h$1.schedule = schedule;
+	h$1.schedule = schedule$1;
 	// src/lib/layout/lane-graph.ts
 	var L = Layout;
 	var h = L.h;
@@ -1127,6 +1127,1483 @@
 		};
 	}
 	Layout.deck = deck;
+	[
+		{
+			id: "cover",
+			name: "표지",
+			documents: "both",
+			frames: ["a3", "wide"],
+			furniture: false,
+			header: false,
+			slots: {
+				kicker: "16:9 only: a short line over the title",
+				title: "the document's name, one line",
+				subtitle: "what kind of document it is",
+				meta: "one or two short lines: place, date",
+				logo: "the office's mark { src }; a client's mark never goes here"
+			},
+			sample: function(frame) {
+				return {
+					kicker: frame === "wide" ? "덧붙이는 제안" : null,
+					title: "문서의 이름",
+					subtitle: "문서의 종류",
+					meta: ["곳 · 일의 이름", "2026. 00. 00."],
+					logo: { src: (Layout.furniture.brand || {}).ink }
+				};
+			},
+			bleed: function(s, frame, h) {
+				return "<div class=\"template-cover__box\">" + (s.kicker ? "<p class=\"template-cover__kicker\" data-slot=\"kicker\">" + h.esc(s.kicker) + "</p>" : "") + "<h1 class=\"template-cover__title\" data-slot=\"title\">" + h.esc(s.title) + "</h1><p class=\"template-cover__subtitle\" data-slot=\"subtitle\">" + h.esc(s.subtitle) + "</p><div class=\"template-cover__meta\" data-slot=\"meta\">" + (s.meta || []).map(function(m) {
+					return "<p>" + h.esc(m) + "</p>";
+				}).join("") + "</div>" + (s.logo && s.logo.src ? "<img class=\"template-cover__logo\" data-slot=\"logo\" src=\"" + h.esc(s.logo.src) + "\" alt=\"\">" : "") + "</div>";
+			},
+			body: function() {
+				return "";
+			}
+		},
+		{
+			id: "contents",
+			name: "차례",
+			documents: "wide",
+			frames: ["wide"],
+			header: false,
+			slots: {
+				parts: "three to seven of { no, name, line }: a numeral, the part's name, one grey line",
+				index: "instead of parts: groups of { kind, items: [[name, page]] }",
+				note: "{ text, small }: one line under the page, with a smaller line if needed"
+			},
+			sample: function(frame, h) {
+				var w = h.words;
+				return {
+					parts: [
+						"I",
+						"II",
+						"III",
+						"IV",
+						"V"
+					].map(function(no) {
+						return {
+							no,
+							name: "부분의 " + w.name,
+							line: w.line
+						};
+					}),
+					note: { text: "쪽 아래 한 줄: 이 문서의 다섯 부분" }
+				};
+			},
+			body: function(s, frame, h) {
+				return (s.index ? "<div class=\"layout-toc template-contents__index\" data-slot=\"index\">" + s.index.map(function(g) {
+					return "<span class=\"layout-toc__kind\">" + h.esc(g.kind) + "</span><span class=\"layout-toc__names\">" + g.items.map(function(it) {
+						return "<b>" + h.esc(it[0]) + "</b>";
+					}).join("") + "</span><span class=\"layout-toc__pages\">" + g.items.map(function(it) {
+						return "<b>" + h.esc(it[1]) + "</b>";
+					}).join("") + "</span>";
+				}).join("") + "</div>" : "<ol class=\"layout-chapters template-contents__parts\" data-slot=\"parts\">" + (s.parts || []).map(function(p) {
+					return "<li class=\"layout-chapters__item\"><b class=\"layout-chapters__name\"><span>" + h.esc(p.no) + "</span>" + h.esc(p.name) + "</b>" + (p.line ? "<small class=\"layout-chapters__line\">" + h.esc(p.line) + "</small>" : "") + "</li>";
+				}).join("") + "</ol>") + (s.note ? "<p class=\"layout-footline\" data-slot=\"note\">" + h.esc(s.note.text) + (s.note.small ? "<small>" + h.esc(s.note.small) + "</small>" : "") + "</p>" : "");
+			}
+		},
+		{
+			id: "opener",
+			name: "여는 쪽",
+			documents: "a3",
+			frames: ["a3"],
+			mode: "dark",
+			header: false,
+			slots: {
+				picture: "the picture behind the whole page { src }",
+				name: "the name of what this part is about, one line, centred",
+				line: "one line under the name",
+				history: "up to 10 of { src, year, name, state }: state 'planned' for what is still to come, 'current' for the one the document is about"
+			},
+			sample: function(frame, h) {
+				var w = h.words;
+				return {
+					picture: {},
+					name: w.name,
+					line: w.line,
+					history: h.times(10, function(i) {
+						return {
+							year: i < 7 ? String(2008 + i * 2) : "예정",
+							name: w.name,
+							state: i === 9 ? "current" : i >= 7 ? "planned" : null
+						};
+					})
+				};
+			},
+			bleed: function(s, frame, h) {
+				return h.picture(s.picture, { slot: "picture" }) + "<div class=\"template-opener__shade\"></div>";
+			},
+			body: function(s, frame, h) {
+				return "<div class=\"layout-grid\">" + h.slot("centre", "1 / 13", "1 / 5", "<div class=\"template-opener__centre\"><h1 class=\"layout-title\" data-slot=\"name\">" + h.esc(s.name) + "</h1><p class=\"layout-lead template-opener__line\" data-slot=\"line\">" + h.esc(s.line) + "</p></div>") + h.slot("history", "1 / 13", "5 / 7", "<div class=\"layout-history\" style=\"--_n:" + s.history.length + "\">" + s.history.map(function(ev) {
+					return "<div class=\"layout-history__item\"" + (ev.state ? " data-state=\"" + h.esc(ev.state) + "\"" : "") + ">" + h.picture(ev) + "<div class=\"layout-history__tick\"><i></i></div><b class=\"layout-history__year\">" + h.esc(ev.year) + "</b><span class=\"layout-history__name\">" + h.esc(ev.name) + "</span></div>";
+				}).join("") + "</div>", { cls: "template-opener__history" }) + "</div>";
+			}
+		},
+		{
+			id: "bleed",
+			name: "사진 가득",
+			documents: "both",
+			frames: ["a3", "wide"],
+			mode: "dark",
+			header: function(frame) {
+				return frame !== "wide";
+			},
+			slots: {
+				picture: "the picture behind the whole page { src }",
+				title: "the page's title",
+				lead: "one line",
+				kicker: "16:9: a short line over the title",
+				drawing: "A3: true leaves the place of a key drawing in white lines; its numbered marks, north arrow and scale bar are marks of the drawing system (layout helpers)",
+				marks: "A3: up to three of { n, name, line }: the numbered places of the drawing"
+			},
+			sample: function(frame, h) {
+				var w = h.words;
+				return {
+					picture: {},
+					title: w.title,
+					lead: w.lead,
+					kicker: frame === "wide" ? "쪽의 종류" : null,
+					drawing: true,
+					marks: h.times(3, function(i) {
+						return {
+							n: i + 1,
+							name: "곳의 이름",
+							line: w.line
+						};
+					})
+				};
+			},
+			bleed: function(s, frame, h) {
+				return h.picture(s.picture, { slot: "picture" }) + "<div class=\"template-bleed__shade\"></div>" + (frame === "wide" ? "<div class=\"template-bleed__caption\">" + (s.kicker ? "<p class=\"layout-kicker\" data-slot=\"kicker\">" + h.esc(s.kicker) + "</p>" : "") + "<h1 class=\"layout-title\" data-slot=\"title\">" + h.esc(s.title) + "</h1>" + (s.lead ? "<p class=\"layout-lead\" data-slot=\"lead\">" + h.esc(s.lead) + "</p>" : "") + "</div>" : "");
+			},
+			body: function(s, frame, h) {
+				if (frame === "wide") return "";
+				return "<div class=\"layout-grid\">" + (s.drawing ? h.slot("drawing", "1 / 4", "1 / 5", h.drawing({ theme: "deck-dark" })) : "") + h.slot("marks", "1 / 4", "5 / 7", "<ol class=\"template-bleed__marks\">" + (s.marks || []).map(function(m) {
+					return "<li>" + h.mark(m.n, null, null, "deck-dark") + "<b class=\"layout-strong\">" + h.esc(m.name) + "</b><span>" + h.esc(m.line) + "</span></li>";
+				}).join("") + "</ol>") + "</div>";
+			}
+		},
+		{
+			id: "statement",
+			name: "한 문장",
+			documents: "none",
+			frames: ["a3", "wide"],
+			header: false,
+			slots: {
+				sentence: "the one sentence the page stands on",
+				quote: "optional: a second line under it, what was said at the moment",
+				small: "optional: small print, one short line (date, who)",
+				picture: "optional: a picture behind the whole page { src, alt, fit }, dimmed by a shade of the page's ground"
+			},
+			sample: function(frame) {
+				return {
+					sentence: "이 쪽이 서 있는 한 문장이 놓이는 자리입니다.",
+					quote: "그 자리에서 나온 말 한 줄",
+					small: "2026. 00. 00. · 말한 사람",
+					picture: frame === "wide" ? {} : null
+				};
+			},
+			bleed: function(s, frame, h) {
+				return s.picture ? h.picture(s.picture, { slot: "picture" }) + "<div class=\"template-statement__shade\"></div>" : "";
+			},
+			body: function(s, frame, h) {
+				return "<div class=\"layout-grid\">" + h.slot("statement", "1 / 9", "1 / -1", "<div class=\"template-statement__block\"><h1 class=\"layout-title template-statement__sentence\" data-slot=\"sentence\">" + h.esc(s.sentence) + "</h1>" + (s.quote ? "<p class=\"layout-lead template-statement__quote\" data-slot=\"quote\">" + h.esc(s.quote) + "</p>" : "") + (s.small ? "<p class=\"layout-label template-statement__small\" data-slot=\"small\">" + h.esc(s.small) + "</p>" : "") + "</div>") + "</div>";
+			}
+		},
+		{
+			id: "building",
+			name: "건물 쪽",
+			documents: "a3",
+			frames: ["a3"],
+			mode: "dark",
+			slots: {
+				picture: "the picture behind the whole page { src }",
+				title: "the building's name and what it is, one line",
+				lead: "one line",
+				text: "body of three lines",
+				facts: "{ head, rows: [[key, value]] }: three rows; more rows push the plan down",
+				keymap: "key plan of the site, the page's building filled: a drawing, no marks",
+				plan: "{ name }: the name line '<floor> 평면 · EL <level>' and the plan box; north arrow and scale bar are marks of the drawing system (layout helpers)",
+				pictures: "two small pictures { src, caption }"
+			},
+			sample: function(frame, h) {
+				var w = h.words;
+				return {
+					picture: {},
+					title: "건물 이름 : 이 건물이 하는 일",
+					lead: w.lead,
+					text: w.body(3),
+					facts: {
+						head: "건물 개요",
+						rows: [
+							["규모", "지상 0층"],
+							["연면적", "0,000㎡"],
+							["용도", w.value]
+						]
+					},
+					plan: { name: "1층 평면 · EL 000" },
+					pictures: [{ caption: w.caption }, { caption: w.caption }]
+				};
+			},
+			bleed: function(s, frame, h) {
+				return h.picture(s.picture, { slot: "picture" }) + "<div class=\"template-building__shade\"></div>";
+			},
+			body: function(s, frame, h) {
+				return "<div class=\"layout-grid\">" + h.slot("column", "1 / 5", "1 / 7", "<p class=\"layout-text template-building__text\" data-slot=\"text\">" + h.esc(s.text) + "</p><div class=\"template-building__facts\">" + h.facts(s.facts.rows, {
+					head: s.facts.head,
+					slot: "facts"
+				}) + "</div><div class=\"template-building__keymap\">" + h.drawing({
+					slot: "keymap",
+					north: false,
+					scale: false
+				}) + "</div><p class=\"layout-label template-building__plan-name\" data-slot=\"plan-name\">" + h.esc(s.plan.name) + "</p><div class=\"template-building__plan\">" + h.drawing({
+					slot: "plan",
+					theme: "deck-dark"
+				}) + "</div><div class=\"template-building__pictures\" data-slot=\"pictures\">" + s.pictures.map(function(p) {
+					return h.figure(p);
+				}).join("") + "</div>") + "</div>";
+			}
+		},
+		{
+			id: "picture-text",
+			name: "사진과 글",
+			documents: "both",
+			frames: ["a3", "wide"],
+			inset: "document",
+			header: function(frame) {
+				return frame !== "wide";
+			},
+			slots: {
+				title: "the name of the work",
+				lead: "A3: one line under the title",
+				sub: "16:9: one line under the name (the name in a second language)",
+				pictures: "1 to 3 of { src }: the first large, two small under it",
+				facts: "[[key, value]]: laid in two columns; a row of { wide: true, 0: key, 1: value } takes the whole width",
+				text: "paragraphs",
+				drawing: "A3: true leaves the place of a drawing under the text (north arrow and scale bar are marks of the drawing system (layout helpers))",
+				foot: "16:9: { no, name }: where this page stands in a run of works"
+			},
+			sample: function(frame, h) {
+				var w = h.words, wideRow = [w.key, w.value + " · " + w.value + " · " + w.value];
+				wideRow.wide = true;
+				return {
+					title: "작업의 이름",
+					lead: w.lead,
+					sub: "둘째 줄 이름",
+					pictures: [
+						{},
+						{},
+						{}
+					],
+					facts: [
+						[w.key, w.value],
+						[w.key, w.value],
+						[w.key, w.value],
+						[w.key, w.value],
+						wideRow
+					],
+					text: frame === "wide" ? [
+						w.body(5),
+						w.body(4),
+						w.body(4)
+					] : [w.body(6)],
+					drawing: frame !== "wide",
+					foot: {
+						no: "01",
+						name: "작업의 이름"
+					}
+				};
+			},
+			body: function(s, frame, h) {
+				var wide = frame === "wide";
+				return "<div class=\"template-picture-text__body\"><div class=\"template-picture-text__pictures\" data-slot=\"pictures\" data-count=\"" + s.pictures.length + "\">" + s.pictures.map(function(p) {
+					return h.picture(p);
+				}).join("") + "</div><div class=\"template-picture-text__column\">" + (wide ? "<h1 class=\"template-picture-text__title\" data-slot=\"title\">" + h.esc(s.title) + "</h1>" + (s.sub ? "<p class=\"template-picture-text__sub\" data-slot=\"sub\">" + h.esc(s.sub) + "</p>" : "") : "") + "<dl class=\"template-picture-text__facts\" data-slot=\"facts\">" + s.facts.map(function(r) {
+					return "<dt>" + h.esc(r[0]) + "</dt><dd" + (r.wide ? " data-wide" : "") + ">" + h.esc(r[1]) + "</dd>";
+				}).join("") + "</dl><div class=\"template-picture-text__text\" data-slot=\"text\">" + s.text.map(function(p) {
+					return "<p class=\"layout-text\">" + h.esc(p) + "</p>";
+				}).join("") + "</div>" + (s.drawing && !wide ? "<div class=\"template-picture-text__drawing\">" + h.drawing({ slot: "drawing" }) + "</div>" : "") + (wide && s.foot ? "<p class=\"template-picture-text__foot\" data-slot=\"foot\"><b>" + h.esc(s.foot.no) + "</b>" + h.esc(s.foot.name) + "</p>" : "") + "</div></div>";
+			}
+		},
+		{
+			id: "map-tiles",
+			name: "지도와 사진",
+			documents: "a3",
+			frames: ["a3"],
+			slots: {
+				title: "the page's title",
+				lead: "one line",
+				map: "the map, a drawing that fills its box; north arrow, scale bar, legend and leaders are marks of the drawing system (layout helpers)",
+				numbers: "2 to 4 of { figure, note }: what the map adds up to, at its upper left",
+				marks: "{ right: [n], left: [n] }: the tiles' numbers as marks on the map's two edges, each with a leader to its place",
+				tiles: "16 pictures { src } in 4 x 4, numbered from 1 in reading order"
+			},
+			sample: function(frame, h) {
+				var w = h.words;
+				return {
+					title: w.title,
+					lead: w.lead,
+					numbers: h.times(4, function(i) {
+						return {
+							figure: i === 2 ? "00.0%" : "0,000㎡",
+							note: w.key
+						};
+					}),
+					marks: {
+						right: h.times(10, function(i) {
+							return i + 1;
+						}),
+						left: h.times(6, function(i) {
+							return i + 11;
+						})
+					},
+					tiles: h.times(16, function() {
+						return {};
+					})
+				};
+			},
+			body: function(s, frame, h) {
+				function marks(side) {
+					return "<div class=\"template-map-tiles__marks\" data-side=\"" + side + "\" data-slot=\"marks-" + side + "\">" + ((s.marks || {})[side] || []).map(function(n) {
+						return "<span class=\"template-map-tiles__mark\">" + h.mark(n, "sequence") + h.draw("leader", { dot: side === "right" ? "start" : "end" }) + "</span>";
+					}).join("") + "</div>";
+				}
+				return "<div class=\"layout-grid\">" + h.slot("map", "1 / 7", "1 / 7", h.drawing({ inner: "<div class=\"template-map-tiles__numbers\" data-slot=\"numbers\">" + (s.numbers || []).map(function(n) {
+					return "<div><b class=\"layout-number__figure\">" + h.esc(n.figure) + "</b><span class=\"layout-label template-map-tiles__note\">" + h.esc(n.note) + "</span></div>";
+				}).join("") + "</div>" + marks("right") + marks("left") + "<div class=\"template-map-tiles__legend\" data-slot=\"legend\">" + h.draw("legend") + "</div>" })) + h.slot("tiles", "7 / 13", "1 / 7", "<div class=\"layout-tiles\" style=\"--_n:4\">" + s.tiles.map(function(p, i) {
+					return "<div class=\"layout-tiles__item\">" + h.picture(p) + h.mark(i + 1, "sequence") + "</div>";
+				}).join("") + "</div>") + "</div>";
+			}
+		},
+		{
+			id: "plan-key",
+			name: "도면과 열쇠 단",
+			documents: "both",
+			frames: ["a3", "wide"],
+			slots: {
+				title: "the page's title",
+				lead: "one line",
+				drawing: "the drawing { src }; north arrow, scale bar, numbered marks and leaders come from the drawing system",
+				legend: "[[name, { kind: 'line' | 'dot', color, style }]]: what the fills and lines of the drawing mean",
+				marks: "[{ n, name, note, line, color }]: the numbered places of the drawing; the same numbers stand in the drawing",
+				facts: "optional { head, rows: [[key, value]] }"
+			},
+			sample: function(frame, h) {
+				var w = h.words, wide = frame === "wide";
+				return {
+					title: w.title,
+					lead: w.lead,
+					drawing: {},
+					legend: wide ? null : [
+						["면의 이름", { color: "var(--color-line)" }],
+						["면의 이름", { color: "var(--layout-color-bar)" }],
+						["선의 이름", {
+							kind: "line",
+							style: "dashed"
+						}]
+					],
+					marks: h.times(wide ? 5 : 4, function(i) {
+						return {
+							n: i + 1,
+							name: "곳의 이름",
+							note: wide ? "하는 일" : null,
+							line: wide ? "000㎡" : w.line
+						};
+					}),
+					facts: wide ? null : {
+						head: "개요",
+						rows: [[w.key, w.value], [w.key, w.value]]
+					}
+				};
+			},
+			body: function(s, frame, h) {
+				var wide = frame === "wide";
+				return "<div class=\"layout-grid\">" + h.slot("drawing", "1 / 9", "1 / 7", h.drawing({})) + h.slot("key", "9 / 13", "1 / 7", (s.legend ? "<div class=\"template-plan-key__legend\" data-slot=\"legend\">" + h.legend(s.legend, "column") + "</div>" : "") + "<ol class=\"template-plan-key__marks\" data-slot=\"marks\">" + s.marks.map(function(m) {
+					return "<li>" + h.mark(m.n, wide ? null : "sequence", m.color) + "<span class=\"template-plan-key__name\">" + h.esc(m.name) + (m.note ? " <small>" + h.esc(m.note) + "</small>" : "") + "</span>" + (m.line ? "<span class=\"template-plan-key__line\">" + h.esc(m.line) + "</span>" : "") + "</li>";
+				}).join("") + "</ol>" + (s.facts ? "<div class=\"template-plan-key__facts\">" + h.facts(s.facts.rows, {
+					head: s.facts.head,
+					align: "start",
+					key: "58px",
+					slot: "facts"
+				}) + "</div>" : ""), { cls: "template-plan-key__key" }) + "</div>";
+			}
+		},
+		{
+			id: "picture-row",
+			name: "사진 줄",
+			documents: "both",
+			frames: ["a3", "wide"],
+			slots: {
+				title: "the page's title",
+				lead: "one line",
+				pictures: "2 to 6 of { src, mark, name, line, facts: [[key, value]] }; mark is the number that ties the picture to the table below",
+				keys: "optional: 'long' widens the key column under the pictures, for keys of more than three letters",
+				below: "optional { head, rows: [[key, value]], columns }: a table under the row; columns 2 sets a long list in two columns, read down the first, then the second. On A3 the pictures then take a fixed height; on 16:9, and without a table, they fill what is left"
+			},
+			sample: function(frame, h) {
+				var w = h.words, n = frame === "wide" ? 4 : 5;
+				return {
+					title: w.title,
+					lead: w.lead,
+					pictures: h.times(n, function(i) {
+						return {
+							mark: i + 1,
+							name: w.name,
+							line: w.line,
+							facts: [[w.key, w.value], [w.key, w.value]]
+						};
+					}),
+					below: frame === "wide" ? null : {
+						head: w.head,
+						rows: h.times(4, function() {
+							return [w.key, w.value];
+						})
+					}
+				};
+			},
+			body: function(s, frame, h) {
+				return "<div class=\"template-picture-row__body\"" + (s.below ? " data-below" : "") + "><div class=\"layout-pictures\" data-slot=\"pictures\" style=\"--_n:" + s.pictures.length + "\">" + s.pictures.map(function(p) {
+					return "<div class=\"template-picture-row__item\">" + h.picture(p) + "<p class=\"template-picture-row__name\">" + (p.mark != null ? h.mark(p.mark) : "") + "<span>" + h.esc(p.name) + "</span></p>" + (p.line ? "<p class=\"layout-text template-picture-row__line\">" + h.esc(p.line) + "</p>" : "") + (p.facts ? "<div class=\"template-picture-row__facts\">" + h.facts(p.facts, {
+						align: "start",
+						rules: "none",
+						key: s.keys === "long" ? "84px" : "47px"
+					}) + "</div>" : "") + "</div>";
+				}).join("") + "</div>" + (s.below ? "<div class=\"template-picture-row__below\" data-slot=\"below\"" + (s.below.columns === 2 ? " data-columns=\"2\" style=\"--_rows:" + Math.ceil(s.below.rows.length / 2) + "\"" : "") + "><div class=\"layout-block-head\">" + h.esc(s.below.head) + "</div>" + h.facts(s.below.rows, {
+					align: "start",
+					key: "261px"
+				}) + "</div>" : "") + "</div>";
+			}
+		},
+		{
+			id: "comparison",
+			name: "나란히 비교",
+			documents: "a3",
+			frames: ["a3", "wide"],
+			slots: {
+				title: "the page's title",
+				lead: "one line",
+				legend: "one line for all drawings: items of [name, { kind, color, width, style }]",
+				columns: "3 or 4 of { name, sub, line, keys: [name], rows: [[key, value]], note, picture: { src } }; line, keys, note and picture may be left out, and a column without a picture gives its room to the drawing"
+			},
+			sample: function(frame, h) {
+				var w = h.words;
+				return {
+					title: w.title,
+					lead: w.lead,
+					legend: [["범례 이름", {
+						kind: "line",
+						style: "dashed"
+					}]],
+					columns: h.times(3, function() {
+						return {
+							name: w.name,
+							sub: "곳 · 종류",
+							line: w.line,
+							keys: [
+								w.name,
+								w.name,
+								w.name
+							],
+							rows: [[w.key, "0,000㎡"], [w.key, "0,000㎡"]],
+							picture: {}
+						};
+					})
+				};
+			},
+			body: function(s, frame, h) {
+				var n = s.columns.length;
+				return "<div class=\"layout-grid template-comparison__grid\" data-n=\"" + n + "\" style=\"--_cols:" + n + "\">" + s.columns.map(function(c, i) {
+					return h.slot("column", i + 1 + " / " + (i + 2), "1 / 7", "<h2 class=\"layout-heading\" data-slot=\"name\">" + h.esc(c.name) + "</h2><p class=\"layout-label template-comparison__sub\" data-slot=\"sub\">" + h.esc(c.sub) + "</p>" + (c.line ? "<p class=\"layout-label template-comparison__line\" data-slot=\"line\">" + h.esc(c.line) + "</p>" : "") + "<div class=\"template-comparison__drawing\">" + h.drawing({
+						slot: "drawing",
+						north: false,
+						scale: i === 0,
+						inner: c.keys && c.keys.length ? "<ol class=\"layout-keys template-comparison__keys\" data-slot=\"keys\">" + c.keys.map(function(k, j) {
+							return "<li class=\"layout-keys__item\">" + h.mark(j + 1, "sequence") + h.esc(k) + "</li>";
+						}).join("") + "</ol>" : ""
+					}) + "</div><div class=\"template-comparison__rows\">" + h.facts(c.rows || [], {
+						align: "start",
+						rules: "none",
+						slot: "rows"
+					}) + (c.note ? "<p class=\"layout-label template-comparison__note\" data-slot=\"note\">" + h.esc(c.note) + "</p>" : "") + "</div>" + (c.picture ? "<div class=\"template-comparison__picture\">" + h.picture(c.picture, { slot: "picture" }) + "</div>" : ""), { cls: "template-comparison__column" });
+				}).join("") + "</div>" + (s.legend && s.legend.length ? "<div class=\"template-comparison__legend\" data-slot=\"legend\">" + h.legend(s.legend) + "</div>" : "");
+			}
+		},
+		{
+			id: "terms",
+			name: "낱말 표",
+			documents: "both",
+			frames: ["a3", "wide"],
+			mode: function(frame) {
+				return frame === "wide" ? "dark" : "light";
+			},
+			slots: {
+				title: "the page's title",
+				lead: "one line",
+				heads: "A3: the small names over the cells of the first row",
+				terms: "three of { name, note, sub, line, more: [{ name, note, sub, line }], picture: { src } } for A3 (a row), or { name, sub, items: [[key, text, example]] } for 16:9 (a column)",
+				joiner: "16:9: a sign between the columns, such as ×"
+			},
+			sample: function(frame, h) {
+				var w = h.words, cell = function() {
+					return {
+						name: "낱말",
+						note: "뜻풀이",
+						sub: "한마디",
+						line: w.line
+					};
+				};
+				if (frame === "wide") return {
+					title: w.title,
+					joiner: "×",
+					terms: h.times(3, function() {
+						return {
+							name: "낱말",
+							sub: "낱말의 다섯 갈래",
+							items: h.times(5, function() {
+								return [
+									"갈래",
+									w.line,
+									"예: 보기"
+								];
+							})
+						};
+					})
+				};
+				return {
+					title: w.title,
+					lead: w.lead,
+					heads: [
+						"바탕",
+						"원칙",
+						"뜻"
+					],
+					terms: h.times(3, function() {
+						var t = cell();
+						t.more = [cell(), cell()];
+						t.picture = {};
+						return t;
+					})
+				};
+			},
+			body: function(s, frame, h) {
+				var e = h.esc;
+				if (frame === "wide") return "<div class=\"template-terms__columns\" data-slot=\"terms\">" + s.terms.map(function(t, i) {
+					return "<section class=\"template-terms__column\"" + (i && s.joiner ? " data-joiner=\"" + e(s.joiner) + "\"" : "") + "><h2 class=\"layout-title\">" + e(t.name) + "</h2><p class=\"template-terms__accent\">" + e(t.sub) + "</p><dl>" + (t.items || []).map(function(it) {
+						return "<dt>" + e(it[0]) + "</dt><dd>" + e(it[1]) + (it[2] ? "<small>" + e(it[2]) + "</small>" : "") + "</dd>";
+					}).join("") + "</dl></section>";
+				}).join("") + "</div>";
+				var cell = function(c, head) {
+					return "<div class=\"template-terms__cell\">" + (head ? "<p class=\"template-terms__head\">" + e(head) + "</p>" : "") + "<p class=\"layout-heading\">" + e(c.name) + (c.note ? " <small>" + e(c.note) + "</small>" : "") + "</p>" + (c.sub ? "<p class=\"template-terms__sub\">" + e(c.sub) + "</p>" : "") + (c.line ? "<p class=\"layout-text\">" + e(c.line) + "</p>" : "") + "</div>";
+				};
+				return "<div class=\"layout-grid\">" + s.terms.map(function(t, i) {
+					var rows = 2 * i + 1 + " / " + (2 * i + 3);
+					return h.slot("term", "1 / 9", rows, [t].concat(t.more || []).map(function(c, j) {
+						return cell(c, i === 0 && s.heads ? s.heads[j] : null);
+					}).join(""), { cls: "template-terms__row" }) + (t.picture ? h.slot("picture", "9 / 13", rows, h.picture(t.picture)) : "");
+				}).join("") + "</div>";
+			}
+		},
+		{
+			id: "schedule",
+			name: "일정표",
+			documents: "both",
+			frames: ["a3", "wide"],
+			inset: "document",
+			slots: {
+				title: "the page's title",
+				lead: "one line: the dates that matter",
+				density: "'dense' for a table of many rows (bar names at the note step), otherwise the roomy table of a few rows",
+				schedule: "the table's data, as Layout.h.schedule takes it: cols, years, quarters, months, rows (name, bars, lines, brackets, or a section name), legend, notes",
+				graph: "in place of the table: a lane graph, as Layout.h.laneGraph takes it (src/lib/layout/lane-graph.ts): first, lanes, phases, events, legend. Lanes are rows, days are columns; it fills the content area"
+			},
+			sample: function(frame, h) {
+				var months = function(from, n) {
+					return h.times(n, function(i) {
+						return String((from - 1 + i) % 12 + 1);
+					});
+				};
+				if (frame === "wide") return {
+					title: "전체 일정",
+					lead: h.words.lead,
+					schedule: {
+						cols: 14,
+						years: [{
+							name: "첫 해",
+							n: 2
+						}, {
+							name: "둘째 해",
+							n: 12
+						}],
+						months: months(11, 14).map(function(m) {
+							return m + "월";
+						}),
+						rows: [{
+							name: "설계",
+							bars: [
+								{
+									a: 1,
+									n: 1,
+									name: "단계 1",
+									note: "1개월"
+								},
+								{
+									a: 2,
+									n: 2,
+									name: "단계 2",
+									note: "2개월",
+									tone: 1
+								},
+								{
+									a: 4,
+									n: 2,
+									name: "단계 3",
+									note: "2개월",
+									tone: 2
+								},
+								{
+									a: 6,
+									n: 1,
+									name: "단계 4",
+									note: "1개월",
+									tone: 3
+								}
+							],
+							lines: [
+								{
+									x: .8,
+									name: "시작",
+									kind: "key"
+								},
+								{
+									x: 2,
+									name: "보고",
+									level: 1
+								},
+								{
+									x: 4,
+									name: "결정",
+									kind: "decision",
+									level: 1
+								},
+								{
+									x: 6,
+									name: "보고",
+									level: 1
+								}
+							],
+							brackets: [{
+								a: 1,
+								n: 3,
+								name: "앞 묶음"
+							}, {
+								a: 4,
+								n: 2,
+								name: "뒤 묶음"
+							}]
+						}, {
+							name: "감리",
+							bars: [{
+								a: 7,
+								n: 4,
+								name: "단계 5",
+								note: "4개월",
+								tone: 3
+							}],
+							lines: [{
+								x: 7,
+								name: "착수",
+								kind: "key"
+							}, {
+								x: 11,
+								name: "마침",
+								kind: "key"
+							}]
+						}],
+						legend: [
+							{ name: "보고" },
+							{
+								kind: "decision",
+								name: "결정"
+							},
+							{
+								kind: "key",
+								name: "중요한 날"
+							}
+						]
+					}
+				};
+				var q = [
+					"1분기",
+					"2분기",
+					"3분기",
+					"4분기"
+				], rows = [{ section: "주요 일정" }];
+				[
+					[
+						0,
+						6,
+						6,
+						8
+					],
+					[
+						3,
+						5,
+						8,
+						6
+					],
+					[
+						6,
+						4,
+						10,
+						8
+					],
+					[
+						12,
+						12,
+						0,
+						0
+					]
+				].forEach(function(r, i) {
+					rows.push({
+						name: "일의 이름 " + (i + 1),
+						bars: [{
+							a: r[0],
+							n: r[1],
+							name: "단계",
+							tone: i % 2 ? 1 : 0
+						}].concat(r[3] ? [{
+							a: r[2] + (i ? 4 : 0),
+							n: r[3],
+							name: "단계",
+							tone: 3
+						}] : []),
+						lines: i === 2 ? [{
+							x: 18,
+							name: "중요한 날",
+							kind: "key"
+						}] : []
+					});
+				});
+				rows.push({ section: "허가와 심의" });
+				h.times(6, function(i) {
+					rows.push({
+						name: "절차의 이름 " + (i + 1),
+						state: i > 3 ? "outside" : null,
+						bars: [{
+							a: 7 + i * 2,
+							n: 2,
+							name: "작성"
+						}, {
+							a: 9 + i * 2,
+							n: 3,
+							name: "협의",
+							tone: 3
+						}],
+						lines: [{
+							x: 12 + i * 2,
+							name: "완료"
+						}]
+					});
+				});
+				return {
+					title: "일정 계획",
+					lead: h.words.lead,
+					density: "dense",
+					schedule: {
+						cols: 24,
+						years: [{
+							name: "첫 해",
+							n: 12
+						}, {
+							name: "둘째 해",
+							n: 12
+						}],
+						quarters: q.concat(q).map(function(n) {
+							return {
+								name: n,
+								n: 3
+							};
+						}),
+						months: months(1, 24),
+						rows,
+						notes: ["표 아래 붙이는 말이 놓이는 자리입니다.", "표 아래 붙이는 말이 놓이는 자리입니다."]
+					}
+				};
+			},
+			body: function(s, frame, h) {
+				return s.graph ? h.laneGraph(s.graph, { slot: "graph" }) : h.schedule(s.schedule, {
+					density: s.density,
+					slot: "schedule"
+				});
+			}
+		},
+		{
+			id: "work-table",
+			name: "업무 표",
+			documents: "both",
+			frames: ["a3", "wide"],
+			inset: "document",
+			slots: {
+				title: "the page's title",
+				lead: "one line",
+				head: "the names of the columns: phase, work, outputs, period",
+				blocks: "[{ phase, name, work: [..], out: [..], when: [[name, length, period]] }]: one row a phase",
+				columns: "2 sets two tables side by side for a long list (A3): smaller type, the period under the phase's name"
+			},
+			sample: function(frame, h) {
+				var n = frame === "wide" ? 3 : 4;
+				return {
+					title: h.words.title,
+					lead: h.words.lead,
+					head: [
+						"구분",
+						"주요 업무",
+						"주요 산출물",
+						"기간"
+					],
+					columns: frame === "wide" ? 1 : 2,
+					blocks: h.times(n, function(i) {
+						return {
+							phase: "단계 " + (i + 1),
+							name: "단계의 이름",
+							work: h.times(3, function() {
+								return "하는 일 한 줄";
+							}),
+							out: ["내는 것", "내는 것"],
+							when: [[
+								"단계의 이름",
+								"0개월",
+								"0000.00 – 0000.00"
+							]]
+						};
+					})
+				};
+			},
+			body: function(s, frame, h) {
+				var e = h.esc, two = s.columns === 2, li = function(x) {
+					return "<li>" + e(x) + "</li>";
+				};
+				var table = function(blocks) {
+					return "<table class=\"template-work-table__table\"><thead><tr>" + s.head.slice(0, two ? 3 : 4).map(function(x) {
+						return "<th>" + e(x) + "</th>";
+					}).join("") + "</tr></thead><tbody>" + blocks.map(function(b) {
+						var when = (b.when || []).map(function(w) {
+							return two ? "<span class=\"template-work-table__when\">" + e(w[1]) + "<br>" + e(w[2]) + "</span>" : "<p><b>" + e(w[0]) + "</b>" + e(w[1]) + "<br>" + e(w[2]) + "</p>";
+						}).join("");
+						return "<tr><th><small>" + e(b.phase) + "</small>" + e(b.name) + (two ? when : "") + "</th><td><ul>" + b.work.map(li).join("") + "</ul></td><td><ul data-kind=\"out\">" + b.out.map(li).join("") + "</ul></td>" + (two ? "" : "<td>" + when + "</td>") + "</tr>";
+					}).join("") + "</tbody></table>";
+				};
+				var half = Math.ceil(s.blocks.length / 2);
+				return "<div class=\"template-work-table__body\" data-slot=\"blocks\"" + (two ? " data-columns=\"2\"" : "") + ">" + (two ? table(s.blocks.slice(0, half)) + table(s.blocks.slice(half)) : table(s.blocks)) + "</div>";
+			}
+		},
+		{
+			id: "roles",
+			name: "역할 단",
+			documents: "both",
+			frames: ["a3", "wide"],
+			inset: "document",
+			slots: {
+				title: "the page's title",
+				lead: "one line",
+				groups: "columns of groups: [[{ name, note, own: true, lines: [{ name, text }] }]]",
+				people: "instead of groups: [{ no, name, sub, items: [..], table: { head, line, rows: [[key, value]] } }]"
+			},
+			sample: function(frame, h) {
+				var w = h.words, lines = function(n) {
+					return h.times(n, function() {
+						return {
+							name: "맡는 곳",
+							text: w.line
+						};
+					});
+				};
+				if (frame === "wide") return {
+					title: w.title,
+					lead: w.lead,
+					people: h.times(4, function(i) {
+						return {
+							no: "0" + (i + 1),
+							name: "역할의 이름",
+							sub: "맡는 일",
+							items: h.times(3, function() {
+								return "하는 일 한 줄";
+							}),
+							table: {
+								head: "참여 기간",
+								line: "0000.00 – 0000.00",
+								rows: [["맡은 사람", "00%"], ["맡은 사람", "00%"]]
+							}
+						};
+					})
+				};
+				return {
+					title: w.title,
+					lead: w.lead,
+					groups: [
+						[{
+							name: "묶음 이름",
+							note: "설명",
+							own: true,
+							lines: lines(4)
+						}],
+						[{
+							name: "묶음 이름",
+							note: "설명",
+							lines: lines(2)
+						}, {
+							name: "묶음 이름",
+							lines: lines(2)
+						}],
+						[{
+							name: "묶음 이름",
+							note: "설명",
+							lines: lines(3)
+						}]
+					]
+				};
+			},
+			body: function(s, frame, h) {
+				var e = h.esc;
+				if (s.people) return "<div class=\"template-roles__people\" data-slot=\"people\" style=\"--_n:" + s.people.length + "\">" + s.people.map(function(p, i) {
+					return "<section class=\"template-roles__person\"" + (i === 0 ? " data-own" : "") + ">" + (p.no ? "<span class=\"template-roles__no\">" + e(p.no) + "</span>" : "") + "<b class=\"template-roles__role\">" + e(p.name) + "</b>" + (p.sub ? "<span class=\"template-roles__sub\">" + e(p.sub) + "</span>" : "") + "<ul>" + (p.items || []).map(function(x) {
+						return "<li>" + e(x) + "</li>";
+					}).join("") + "</ul>" + (p.table ? "<div class=\"template-roles__table\"><h3>" + e(p.table.head) + "</h3><p>" + e(p.table.line) + "</p>" + h.facts(p.table.rows, { rules: "none" }) + "</div>" : "") + "</section>";
+				}).join("") + "</div>";
+				return "<div class=\"template-roles__groups\" data-slot=\"groups\" style=\"--_n:" + s.groups.length + "\">" + s.groups.map(function(col) {
+					return "<div class=\"template-roles__column\">" + col.map(function(g) {
+						return "<section class=\"template-roles__group\"" + (g.own ? " data-own" : "") + "><h3 class=\"layout-heading\">" + e(g.name) + (g.note ? "<small>" + e(g.note) + "</small>" : "") + "</h3><div class=\"layout-lines\">" + g.lines.map(function(l) {
+							return "<div class=\"layout-lines__item\"><b class=\"layout-lines__name\">" + e(l.name) + "</b><span class=\"layout-lines__text\">" + e(l.text) + "</span></div>";
+						}).join("") + "</div></section>";
+					}).join("") + "</div>";
+				}).join("") + "</div>";
+			}
+		},
+		{
+			id: "phases",
+			name: "단계",
+			documents: "a3",
+			frames: ["a3", "wide"],
+			slots: {
+				title: "the page's title",
+				lead: "one line",
+				map: "the site map, a drawing that fills its box; north arrow, scale bar and leaders are marks of the drawing system (layout helpers)",
+				stages: "3 (two rows each) or 2 (three rows each) of { name, picture: { src }, lines: [text], figures }: each stage is also a numbered mark with its name on the map"
+			},
+			sample: function(frame, h) {
+				var w = h.words;
+				return {
+					title: w.title,
+					lead: w.lead,
+					stages: h.times(3, function(i) {
+						return {
+							name: i + 1 + "단계 · " + w.name,
+							picture: {},
+							lines: [
+								w.body(1),
+								w.body(1),
+								w.body(1)
+							],
+							figures: w.key + " 0,000㎡ · " + w.key + " 0,000㎡"
+						};
+					})
+				};
+			},
+			body: function(s, frame, h) {
+				var n = s.stages.length, span = Math.max(1, Math.floor(6 / n)), wide = frame === "wide";
+				var pic = wide ? "6 / 9" : "6 / 10", stage = wide ? "9 / 13" : "10 / 13";
+				return "<div class=\"layout-grid\">" + h.slot("map", "1 / 6", "1 / 7", h.drawing({ inner: "<div class=\"template-phases__marks\" data-slot=\"marks\">" + s.stages.map(function(st, i) {
+					return "<span class=\"template-phases__mark\">" + h.draw("leader", { dot: "start" }) + h.mark(i + 1, "sequence") + "<b class=\"layout-label layout-strong\">" + h.esc(st.name) + "</b></span>";
+				}).join("") + "</div>" })) + s.stages.map(function(st, i) {
+					var rows = i * span + 1 + " / " + (i * span + span + 1);
+					return h.slot("picture", pic, rows, h.picture(st.picture)) + h.slot("stage", stage, rows, "<div class=\"layout-phase\"" + (i === n - 1 ? " data-last" : "") + "><i class=\"layout-phase-point\"></i><h2 class=\"layout-heading\" data-slot=\"name\">" + h.esc(st.name) + "</h2><p class=\"layout-text layout-phase__text\" data-slot=\"lines\">" + (st.lines || []).map(h.esc).join("<br>") + "</p>" + (st.figures ? "<p class=\"layout-text layout-phase__figures\" data-slot=\"figures\">" + h.esc(st.figures) + "</p>" : "") + "</div>");
+				}).join("") + "</div>";
+			}
+		},
+		{
+			id: "time-axis",
+			name: "시간 축",
+			documents: "a3",
+			frames: ["a3", "wide"],
+			slots: {
+				title: "the page's title",
+				lead: "one line",
+				hours: "5 to 8 short labels along the axis, evenly apart",
+				above: "{ name, pictures: [{ at, src, name, line }] }: the row over the line; at is the index of the hour a picture stands on, one picture an hour",
+				below: "the same for the row under the line"
+			},
+			sample: function(frame, h) {
+				var w = h.words;
+				function row(name, at) {
+					return {
+						name,
+						pictures: at.map(function(i) {
+							return {
+								at: i,
+								name: w.name,
+								line: w.line
+							};
+						})
+					};
+				}
+				return {
+					title: w.title,
+					lead: w.lead,
+					hours: [
+						"08:00",
+						"10:00",
+						"12:00",
+						"14:00",
+						"16:00",
+						"18:00",
+						"20:00",
+						"22:00"
+					],
+					above: row("첫째 줄", [
+						1,
+						2,
+						3,
+						4,
+						6
+					]),
+					below: row("둘째 줄", [
+						0,
+						1,
+						3,
+						5,
+						7
+					])
+				};
+			},
+			body: function(s, frame, h) {
+				var rows = {
+					above: s.above || { pictures: [] },
+					below: s.below || { pictures: [] }
+				};
+				function has(side, i) {
+					return rows[side].pictures.some(function(p) {
+						return p.at === i;
+					});
+				}
+				function band(side) {
+					return "<div class=\"layout-axis__band\" data-side=\"" + side + "\" data-slot=\"" + side + "\">" + rows[side].pictures.map(function(p) {
+						return "<figure class=\"layout-axis__event\" style=\"--_i:" + p.at + "\">" + h.picture(p) + "<b class=\"layout-axis__event-name\">" + h.esc(p.name) + "</b><span class=\"layout-axis__event-line\">" + h.esc(p.line) + "</span></figure>";
+					}).join("") + "</div>";
+				}
+				function name(side) {
+					return rows[side].name ? "<b class=\"layout-axis__name\" data-side=\"" + side + "\" data-slot=\"" + side + "-name\">" + h.esc(rows[side].name) + "</b>" : "";
+				}
+				return "<div class=\"layout-grid\">" + h.slot("axis", "1 / 13", "1 / 7", "<div class=\"layout-axis\" style=\"--_n:" + s.hours.length + "\">" + band("above") + band("below") + "<div class=\"layout-axis__line\"></div><div class=\"layout-axis__hours\" data-slot=\"hours\">" + s.hours.map(function(t, i) {
+					var tick = (has("above", i) ? "up " : "") + (has("below", i) ? "down" : "");
+					return "<div class=\"layout-axis__hour\" style=\"--_i:" + i + "\"" + (tick ? " data-tick=\"" + tick.trim() + "\"" : "") + "><i class=\"layout-phase-point\"></i><span>" + h.esc(t) + "</span></div>";
+				}).join("") + "</div>" + name("above") + name("below") + "</div>") + "</div>";
+			}
+		},
+		{
+			id: "big-number",
+			name: "큰 숫자",
+			documents: "wide",
+			frames: ["wide"],
+			mode: "dark",
+			slots: {
+				title: "the page's title, one line",
+				diagram: "the drawing the page is about (a ring, a chart): given as html; without it a circle marks its place",
+				figure: "{ value, note, size }: the figure, one or two lines under it; size 'large' for a figure that is the page's subject",
+				figures: "instead of the drawing and the one figure: 2 to 8 of { value, name, note }, four a row; the page is then a sheet of figures, each a number, what it counts and one line",
+				legend: "up to five of [name, { kind: 'dot' | 'line', color }]: what the marks of the drawing mean"
+			},
+			sample: function(frame, h) {
+				return {
+					title: h.words.title,
+					figure: {
+						value: "00",
+						note: "숫자가 세는 것 한 줄\n덧붙이는 둘째 줄"
+					},
+					legend: [
+						["범례 하나", { kind: "dot" }],
+						["범례 둘", {
+							kind: "dot",
+							color: "var(--color-ink-3)"
+						}],
+						["범례 셋", {
+							kind: "dot",
+							color: "var(--color-accent)"
+						}]
+					]
+				};
+			},
+			body: function(s, frame, h) {
+				if (s.figures) return "<div class=\"template-big-number__figures\" data-slot=\"figures\">" + s.figures.map(function(f) {
+					return "<div class=\"layout-number\"><strong class=\"layout-number__figure\">" + h.esc(f.value) + "</strong>" + (f.name ? "<b class=\"template-big-number__name\">" + h.esc(f.name) + "</b>" : "") + (f.note ? "<span class=\"layout-number__note\">" + h.esc(f.note) + "</span>" : "") + "</div>";
+				}).join("") + "</div>";
+				return "<div class=\"template-big-number__diagram\" data-slot=\"diagram\">" + (s.diagram || "<i class=\"template-big-number__ring\"></i>") + "</div><div class=\"layout-number template-big-number__figure\" data-slot=\"figure\"" + (s.figure.size ? " data-size=\"" + h.esc(s.figure.size) + "\"" : "") + "><strong class=\"layout-number__figure\">" + h.esc(s.figure.value) + "</strong><span class=\"layout-number__note\">" + h.esc(s.figure.note) + "</span></div>" + (s.legend ? "<div class=\"template-big-number__legend\" data-slot=\"legend\">" + h.legend(s.legend, "column") + "</div>" : "");
+			}
+		},
+		{
+			id: "card-grid",
+			name: "카드 격자",
+			documents: "wide",
+			frames: ["wide"],
+			mode: "dark",
+			slots: {
+				title: "the page's title, one line",
+				tabs: "two or three of { name, line, items, on }: an axis, what it is, what it holds; on marks the ones in use",
+				columns: "names over the columns, as many as cards in a row (five); leave out for a plain grid",
+				rows: "{ name, line } beside each row; leave out for a plain grid",
+				cards: "{ no, name, on }, row by row, five a row, up to five rows; on marks the opened one",
+				open: "{ kicker, name, text, pictures: up to four of { src, caption } }: the opened card"
+			},
+			sample: function(frame, h) {
+				var w = h.words;
+				return {
+					title: w.title,
+					tabs: [
+						{
+							name: "첫째 축",
+							line: w.line,
+							items: "하나 · 둘 · 셋",
+							on: true
+						},
+						{
+							name: "둘째 축",
+							line: w.line,
+							items: "하나 · 둘 · 셋",
+							on: true
+						},
+						{
+							name: "셋째 축",
+							line: w.line,
+							items: "하나 · 둘 · 셋"
+						}
+					],
+					columns: h.times(5, function(i) {
+						return "열 " + (i + 1);
+					}),
+					rows: h.times(5, function(i) {
+						return {
+							name: "행 " + (i + 1),
+							line: w.line
+						};
+					}),
+					cards: h.times(25, function(i) {
+						return {
+							no: (i < 9 ? "0" : "") + (i + 1),
+							name: w.name,
+							on: i === 0
+						};
+					}),
+					open: {
+						kicker: "열 1 × 행 1",
+						name: "펼친 카드의 " + w.name,
+						text: w.body(2),
+						pictures: h.times(4, function() {
+							return { caption: w.caption };
+						})
+					}
+				};
+			},
+			body: function(s, frame, h) {
+				return "<div class=\"layout-tabs template-card-grid__tabs\" data-kind=\"box\" data-slot=\"tabs\">" + (s.tabs || []).map(function(t) {
+					return "<span class=\"layout-tabs__item\"" + (t.on ? " data-state=\"on\"" : "") + "><b class=\"layout-tabs__name\">" + h.esc(t.name) + "</b><small class=\"layout-tabs__line\">" + h.esc(t.line) + "</small><em class=\"layout-tabs__items\">" + h.esc(t.items) + "</em></span>";
+				}).join("<i class=\"layout-tabs__by\">×</i>") + "</div>" + (s.columns ? "<div class=\"template-card-grid__columns\" data-slot=\"columns\">" + s.columns.map(function(c) {
+					return "<b class=\"layout-note layout-strong\">" + h.esc(c) + "</b>";
+				}).join("") + "</div>" : "") + (s.rows ? "<div class=\"template-card-grid__rows\" data-slot=\"rows\">" + s.rows.map(function(r) {
+					return "<p><b class=\"layout-small layout-strong\">" + h.esc(r.name) + "</b><span class=\"layout-note\">" + h.esc(r.line) + "</span></p>";
+				}).join("") + "</div>" : "") + "<div class=\"template-card-grid__cards\" data-slot=\"cards\">" + s.cards.map(function(c) {
+					return "<div class=\"layout-card\"" + (c.on ? " data-state=\"on\"" : "") + "><span class=\"layout-card__no\">" + h.esc(c.no) + "</span><b class=\"layout-card__name\">" + h.esc(c.name) + "</b></div>";
+				}).join("") + "</div>" + (s.open ? "<div class=\"template-card-grid__open\" data-slot=\"open\"><p class=\"template-card-grid__kicker\">" + h.esc(s.open.kicker) + "</p><h2 class=\"template-card-grid__name\">" + h.esc(s.open.name) + "</h2><p class=\"template-card-grid__text\">" + h.esc(s.open.text) + "</p><div class=\"template-card-grid__pictures\">" + (s.open.pictures || []).map(function(p) {
+					return h.figure(p);
+				}).join("") + "</div></div>" : "");
+			}
+		},
+		{
+			id: "stage-card",
+			name: "무대와 옆 카드",
+			documents: "wide",
+			frames: ["wide"],
+			header: false,
+			slots: {
+				stage: "what fills the page: a 3D view or a plan { src }; without one, the part the view keeps free of text is outlined",
+				title: "the page's title, one line",
+				lines: "two of [key, text]: a short key and one line; the last one is the answer and is set strong",
+				cards: "one per tab, up to four: { tab, name, line, points: [text], pictures: [{ src, caption }] }; two pictures fit under three points"
+			},
+			sample: function(frame, h) {
+				var w = h.words;
+				return {
+					stage: {},
+					title: w.title,
+					lines: [["문제", "지금 어려운 점 한 줄"], ["해결", "그것을 푸는 방법 한 줄"]],
+					cards: [
+						"첫째",
+						"둘째",
+						"셋째"
+					].map(function(t) {
+						return {
+							tab: t + " 쓰임",
+							name: t + " 쓰임의 " + w.name,
+							line: w.line,
+							points: h.times(3, function() {
+								return "짧게 적은 요점 한 줄";
+							}),
+							pictures: [{ caption: w.caption }, { caption: w.caption }]
+						};
+					})
+				};
+			},
+			bleed: function(s, frame, h) {
+				return "<div class=\"template-stage-card__stage\" data-slot=\"stage\">" + (s.stage && s.stage.src ? h.picture(s.stage) : "<div class=\"template-stage-card__view\">" + h.drawing({
+					north: false,
+					scale: false
+				}) + "</div>") + "</div>";
+			},
+			body: function(s, frame, h) {
+				return "<div class=\"template-stage-card__head\"><h1 class=\"layout-title\" data-slot=\"title\">" + h.esc(s.title) + "</h1><div class=\"layout-pairs template-stage-card__lines\" data-slot=\"lines\">" + (s.lines || []).map(function(l, i, all) {
+					return "<p class=\"layout-pairs__row\"" + (i === all.length - 1 ? " data-state=\"on\"" : "") + "><i class=\"layout-pairs__key\">" + h.esc(l[0]) + "</i><span class=\"layout-pairs__text\">" + h.esc(l[1]) + "</span></p>";
+				}).join("") + "</div></div><div class=\"template-stage-card__panel\" data-slot=\"cards\"><div class=\"layout-tabs template-stage-card__tabs\">" + s.cards.map(function(c, i) {
+					return "<button type=\"button\" class=\"layout-tabs__item\" aria-pressed=\"" + (i === 0) + "\"" + (i === 0 ? " data-state=\"on\"" : "") + ">" + h.esc(c.tab) + "</button>";
+				}).join("") + "</div><div class=\"template-stage-card__cards\">" + s.cards.map(function(c, i) {
+					return "<article class=\"template-stage-card__card\"" + (i === 0 ? "" : " hidden") + "><div class=\"template-stage-card__text\"><h2 class=\"template-stage-card__name\">" + h.esc(c.name) + "</h2><p class=\"template-stage-card__line\">" + h.esc(c.line) + "</p><ul class=\"layout-points\">" + (c.points || []).map(function(p) {
+						return "<li class=\"layout-points__item\">" + h.esc(p) + "</li>";
+					}).join("") + "</ul></div>" + (c.pictures || []).map(function(p) {
+						return "<figure class=\"layout-tagged\">" + h.picture(p) + (p.caption ? "<figcaption class=\"layout-tagged__tag\">" + h.esc(p.caption) + "</figcaption>" : "") + "</figure>";
+					}).join("") + "</article>";
+				}).join("") + "</div></div>";
+			},
+			mount: function(page) {
+				var tabs = page.querySelectorAll(".template-stage-card__tabs .layout-tabs__item"), cards = page.querySelectorAll(".template-stage-card__card");
+				tabs.forEach(function(tab, i) {
+					tab.addEventListener("click", function() {
+						tabs.forEach(function(t, j) {
+							t.setAttribute("aria-pressed", String(j === i));
+							if (j === i) t.dataset.state = "on";
+							else delete t.dataset.state;
+						});
+						cards.forEach(function(c, j) {
+							c.hidden = j !== i;
+						});
+					});
+				});
+			}
+		},
+		{
+			id: "flow",
+			name: "흐름",
+			documents: "wide",
+			frames: ["wide"],
+			header: false,
+			slots: {
+				lines: "the left column: groups of { label, head, lines: [text] }; label is optional; a text may hold one line break",
+				points: "the middle column: { text, from: [numbers of left lines, counted down the column from 1], to: number of the end }, in the order of their ends; they are numbered as they stand",
+				ends: "the right column: one to three of { kicker, name, line }",
+				note: "{ text, small }: one line under the page, with a smaller line if needed"
+			},
+			sample: function() {
+				return {
+					lines: [{
+						label: "첫째 갈래",
+						head: "묶음 이름",
+						lines: [
+							"살펴서 얻은 결론 한 줄",
+							"두 줄에 걸친 결론은\n뜻에 맞춰 줄을 바꾼다",
+							"살펴서 얻은 결론 한 줄"
+						]
+					}, {
+						label: "둘째 갈래",
+						head: "묶음 이름",
+						lines: [
+							"살펴서 얻은 결론 한 줄",
+							"두 줄에 걸친 결론은\n뜻에 맞춰 줄을 바꾼다",
+							"살펴서 얻은 결론 한 줄"
+						]
+					}],
+					points: [
+						[1, 2],
+						[1],
+						[2, 3],
+						[3],
+						[2, 4],
+						[4, 5],
+						[5],
+						[4, 6],
+						[6],
+						[5, 6]
+					].map(function(f, i) {
+						return {
+							text: "결론에서 나온 물음 한 줄",
+							from: f,
+							to: i < 5 ? 1 : 2
+						};
+					}),
+					ends: [{
+						kicker: "물음 1",
+						name: "첫째 큰 물음",
+						line: "한 줄 설명"
+					}, {
+						kicker: "물음 2",
+						name: "둘째 큰 물음",
+						line: "한 줄 설명"
+					}],
+					note: {
+						text: "쪽 아래 한 줄: 이 쪽이 말하는 것",
+						small: "덧붙이는 작은 줄"
+					}
+				};
+			},
+			body: function(s, frame, h) {
+				var n = 0, lines = "<div class=\"template-flow__lines\" data-slot=\"lines\" style=\"grid-row: 1 / span " + s.ends.length + "\">" + s.lines.map(function(g) {
+					return "<div class=\"template-flow__group\">" + (g.label ? "<p class=\"layout-threads__label\">" + h.esc(g.label) + "</p>" : "") + (g.head ? "<p class=\"layout-threads__head\">" + h.esc(g.head) + "</p>" : "") + g.lines.map(function(t) {
+						n++;
+						return "<p class=\"layout-threads__line\" data-to=\"" + s.points.map(function(p, i) {
+							return (p.from || []).indexOf(n) >= 0 ? "b" + (i + 1) : "";
+						}).filter(Boolean).join(" ") + "\">" + h.esc(t) + "</p>";
+					}).join("") + "</div>";
+				}).join("") + "</div>";
+				var rows = s.ends.map(function(e, ei) {
+					return "<div class=\"template-flow__points\" data-slot=\"points\">" + s.points.map(function(p, i) {
+						return p.to === ei + 1 ? "<p class=\"layout-threads__point\" data-id=\"b" + (i + 1) + "\" data-to=\"c" + (ei + 1) + "\"><i>" + (i + 1) + "</i>" + h.esc(p.text) + "</p>" : "";
+					}).join("") + "</div><div class=\"layout-threads__end template-flow__end\" data-slot=\"ends\" data-id=\"c" + (ei + 1) + "\">" + (e.kicker ? "<small>" + h.esc(e.kicker) + "</small>" : "") + "<b>" + h.esc(e.name) + "</b>" + (e.line ? "<span>" + h.esc(e.line) + "</span>" : "") + "</div>";
+				}).join("");
+				return "<div class=\"template-flow__area\"><div class=\"layout-threads template-flow__sheet\"><svg class=\"layout-threads__svg\" aria-hidden=\"true\"></svg>" + lines + rows + "</div></div>" + (s.note ? "<p class=\"layout-footline\" data-slot=\"note\">" + h.esc(s.note.text) + (s.note.small ? "<small>" + h.esc(s.note.small) + "</small>" : "") + "</p>" : "");
+			},
+			mount: function(page) {
+				const area = page.querySelector(".template-flow__area"), sheet = page.querySelector(".template-flow__sheet"), svg = sheet && sheet.querySelector("svg");
+				if (!sheet || !svg) return;
+				const draw = function() {
+					if (!sheet.offsetWidth || !sheet.offsetHeight || !area.clientWidth) return;
+					sheet.style.setProperty("--_k", String(Math.min(1, area.clientHeight / sheet.offsetHeight, area.clientWidth / sheet.offsetWidth)));
+					var S = sheet.getBoundingClientRect(), k = S.width / sheet.offsetWidth, d = "";
+					function box(el) {
+						var r = el.getBoundingClientRect();
+						return {
+							l: (r.left - S.left) / k,
+							r: (r.right - S.left) / k,
+							y: (r.top + r.height / 2 - S.top) / k
+						};
+					}
+					sheet.querySelectorAll("[data-to]").forEach(function(el) {
+						var a = box(el);
+						el.dataset.to.split(" ").filter(Boolean).forEach(function(id) {
+							var to = sheet.querySelector("[data-id=\"" + id + "\"]");
+							if (!to) return;
+							var b = box(to), x1 = a.r + 8, x2 = b.l - 10, m = (x1 + x2) / 2;
+							d += "<path d=\"M" + x1 + " " + a.y + "C" + m + " " + a.y + " " + m + " " + b.y + " " + x2 + " " + b.y + "\"/>";
+						});
+					});
+					svg.innerHTML = d;
+				};
+				draw();
+				if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+			}
+		},
+		{
+			id: "picture-wall",
+			name: "사진 벽",
+			documents: "wide",
+			frames: ["wide"],
+			mode: "dark",
+			slots: {
+				title: "the page's title, one line",
+				lead: "one small line under the title: what the pictures are, how many of each kind",
+				pictures: "up to 96 of { src, alt, wide }: twelve a row in eight rows; wide takes two columns"
+			},
+			sample: function(frame, h) {
+				return {
+					title: h.words.title,
+					lead: "사진의 갈래와 수를 적는 한 줄",
+					pictures: h.times(92, function(i) {
+						return { wide: i < 4 };
+					})
+				};
+			},
+			body: function(s, frame, h) {
+				return "<div class=\"layout-wall\" data-slot=\"pictures\">" + s.pictures.map(function(p) {
+					return h.picture(p, { cls: p.wide ? "layout-wall__wide" : "" });
+				}).join("") + "</div>";
+			}
+		},
+		{
+			id: "profile",
+			name: "회사 소개",
+			documents: "both",
+			frames: ["a3", "wide"],
+			inset: "document",
+			slots: {
+				title: "the page's title",
+				lead: "A3: one line",
+				mark: "the office's mark { src }",
+				statements: "one to three sentences",
+				facts: "[[key, value]]",
+				address: "one line",
+				lists: "columns of lists: [[{ head, rows: [[year, text]] }]]"
+			},
+			sample: function(frame, h) {
+				var w = h.words, list = function(n) {
+					return {
+						head: w.head,
+						rows: h.times(n, function(i) {
+							return ["20" + String(26 - i).padStart(2, "0"), "한 일의 이름"];
+						})
+					};
+				};
+				return {
+					title: "회사 소개",
+					lead: frame === "wide" ? null : w.lead,
+					mark: { src: (Layout.furniture.brand || {}).ink },
+					statements: ["사무소가 하는 일을 말하는 한 문장.", "사무소가 일하는 방식을 말하는 한 문장."],
+					facts: [
+						[w.key, w.value],
+						[w.key, w.value],
+						[w.key, w.value]
+					],
+					address: "주소 한 줄",
+					lists: [
+						[list(5), list(4)],
+						[list(10)],
+						[list(6), list(3)]
+					]
+				};
+			},
+			body: function(s, frame, h) {
+				var e = h.esc;
+				return "<div class=\"layout-grid\">" + h.slot("about", "1 / 5", "1 / 7", (s.mark && s.mark.src ? "<img class=\"template-profile__mark\" data-slot=\"mark\" src=\"" + e(s.mark.src) + "\" alt=\"\">" : "") + "<div class=\"template-profile__statements\" data-slot=\"statements\">" + (s.statements || []).map(function(x) {
+					return "<p>" + e(x) + "</p>";
+				}).join("") + "</div>" + (s.facts ? "<dl class=\"template-profile__facts\" data-slot=\"facts\">" + s.facts.map(function(r) {
+					return "<dt>" + e(r[0]) + "</dt><dd>" + e(r[1]) + "</dd>";
+				}).join("") + "</dl>" : "") + (s.address ? "<p class=\"template-profile__address\" data-slot=\"address\">" + e(s.address) + "</p>" : "")) + h.slot("lists", "5 / 13", "1 / 7", s.lists.map(function(col) {
+					return "<div class=\"template-profile__column\">" + col.map(function(l) {
+						return "<h3>" + e(l.head) + "</h3><dl class=\"template-profile__list\">" + l.rows.map(function(r) {
+							return "<dt>" + e(r[0]) + "</dt><dd>" + e(r[1]) + "</dd>";
+						}).join("") + "</dl>";
+					}).join("") + "</div>";
+				}).join(""), {
+					cls: "template-profile__lists",
+					style: "--_n:" + s.lists.length
+				}) + "</div>";
+			}
+		},
+		{
+			id: "closing",
+			name: "닫는 쪽",
+			documents: "both",
+			frames: ["a3", "wide"],
+			furniture: false,
+			header: false,
+			slots: {
+				word: "one word or a short line",
+				picture: "optional: a picture behind the whole page { src }"
+			},
+			sample: function() {
+				return { word: "끝" };
+			},
+			bleed: function(s, frame, h) {
+				return (s.picture ? h.picture(s.picture, { slot: "picture" }) : "") + "<div class=\"template-closing__box\"><h1 class=\"template-closing__word\" data-slot=\"word\">" + h.esc(s.word) + "</h1></div>";
+			},
+			body: function() {
+				return "";
+			}
+		}
+	].forEach((t) => Layout.template(t));
 	// src/lib/browser.ts
 	window.Layout = Layout;
 })();

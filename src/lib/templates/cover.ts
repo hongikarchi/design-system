@@ -1,7 +1,9 @@
 /* Template "cover": the first page. Both documents have it, built alike: one centred block, no furniture.
    Source: [A] build.py:345-351 (.t-cover); [B] #cover (.cvBox, h1, .cvSub, .cvMeta, .cvLogo).
    Parts: type roles display, figure, lead; the logo slot's mark. */
-Layout.template({
+import { Layout, type Template } from '../layout/layout';
+
+export const cover = {
   id: "cover", name: "표지", documents: "both", frames: ["a3", "wide"], furniture: false, header: false,
   slots: {
     kicker: "16:9 only: a short line over the title",
@@ -19,8 +21,8 @@ Layout.template({
       (s.kicker ? '<p class="template-cover__kicker" data-slot="kicker">' + h.esc(s.kicker) + "</p>" : "") +
       '<h1 class="template-cover__title" data-slot="title">' + h.esc(s.title) + "</h1>" +
       '<p class="template-cover__subtitle" data-slot="subtitle">' + h.esc(s.subtitle) + "</p>" +
-      '<div class="template-cover__meta" data-slot="meta">' + (s.meta || []).map(function (m) { return "<p>" + h.esc(m) + "</p>"; }).join("") + "</div>" +
+      '<div class="template-cover__meta" data-slot="meta">' + (s.meta || []).map(function (m: string) { return "<p>" + h.esc(m) + "</p>"; }).join("") + "</div>" +
       (s.logo && s.logo.src ? '<img class="template-cover__logo" data-slot="logo" src="' + h.esc(s.logo.src) + '" alt="">' : "") + "</div>";
   },
   body: function () { return ""; }
-});
+} satisfies Template;
