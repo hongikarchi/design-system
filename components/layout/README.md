@@ -33,6 +33,7 @@ A length given in pt in `DESIGN.md` is multiplied by 1920 / 1191 = 1.612 to give
 | `lane-graph.css`, `lane-graph.js` | The lane graph (`Layout.h.laneGraph`): lanes as rows on a date axis, hand-overs, dropped attempts, phases as bands; drawn as SVG when the page is ready (`Layout.parts`) |
 | `deck.css`, `deck.js` | A run of pages shown one at a time, filling the window (`Layout.deck`): the page turns, the address, the pressed picture opened whole |
 | `layout.js` | `Layout.template`, `Layout.page`, `Layout.ready`, `Layout.fit`, and the helpers `Layout.h` |
+| `tools/pack/` | `pack.py` packs a page into one HTML file; `check_packed.py` checks the result opened alone; `sample-deck.html` is the check's page. Commands: `docs/making-a-page.md`, step 6 |
 | `brand/` | The office's mark, in ink and in white. It is in the repository because the repository is private; leave it out when the system is published anywhere else |
 
 A page needs, in this order: `../fonts/fonts.css`, `../ui/tokens.raw.css`, `../ui/tokens.semantic.css` (the shared values), `tokens.raw.css`, `tokens.semantic.css`, `themes/document.css`, `layout.css`, `parts.css` (and the part files its templates use), then `layout.js`. `<html data-theme="document">` gives the page around the pages the document look too; the pages have it under any theme.

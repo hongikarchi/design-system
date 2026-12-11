@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko" data-theme="document">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>묶기 시험</title>
+<!-- The fixture of check_packed.py: a small deck of template pages with their neutral samples, loading the design
+     system by relative path the way a project's page does. Its pictures are the office's mark (the only pictures in
+     git), one with others to page through, so that the packed file's opened view is checked too. Not a template. -->
+<link rel="stylesheet" href="../../../fonts/fonts.css">
+<link rel="stylesheet" href="../../../ui/tokens.raw.css">
+<link rel="stylesheet" href="../../../ui/tokens.semantic.css">
+<link rel="stylesheet" href="../../tokens.raw.css">
+<link rel="stylesheet" href="../../tokens.semantic.css">
+<link rel="stylesheet" href="../../themes/document.css">
+<link rel="stylesheet" href="../../layout.css">
+<link rel="stylesheet" href="../../parts.css">
+<link rel="stylesheet" href="../../parts.deck.css">
+<link rel="stylesheet" href="../../lane-graph.css">
+<link rel="stylesheet" href="../../deck.css">
+<link rel="stylesheet" href="../../../templates/statement.css">
+<link rel="stylesheet" href="../../../templates/schedule.css">
+<link rel="stylesheet" href="../../../templates/picture-row.css">
+</head>
+<body>
+<div id="deck"></div>
+<script src="../../layout.js"></script>
+<script src="../../lane-graph.js"></script>
+<script src="../../deck.js"></script>
+<script src="../../../templates/statement.js"></script>
+<script src="../../../templates/schedule.js"></script>
+<script src="../../../templates/picture-row.js"></script>
+<script>
+  (function () {
+    var w = Layout.h.words, ink = "../../brand/mark-ink.png", white = "../../brand/mark-white.png";
+    function pic(src, i) { return { src: src, alt: "사진 설명 " + i, fit: "contain", name: w.name, line: w.line, more: i === 1 ? [{ src: white, alt: "둘째 사진의 설명" }] : null }; }
+    Layout.deck(document.getElementById("deck"), [
+      { id: "statement", name: "한 문장", group: "시험", template: "statement" },
+      { id: "graph", name: "그래프", group: "시험", template: "schedule", slots: { title: w.title, lead: w.lead, graph: {
+        first: "2027-01-01", month: "월", lanes: [{ key: "a", name: "갈래 1" }, { key: "b", name: "갈래 2" }],
+        phases: [{ from: "01.01", to: "01.04", name: "첫 시기" }, { from: "01.05", to: "01.08", name: "둘째 시기" }],
+        events: [{ date: "01.02", lane: "a", kind: "key", weight: 1, label: "시작" }, { date: "01.04", lane: "b", weight: 1, label: "넘긴 일", from: "a" },
+          { date: "01.05", lane: "b", kind: "fork", label: "접은 시도" }, { date: "01.08", lane: "a", kind: "head", weight: 1, label: "끝", from: "b" }] } } },
+      { id: "row", name: "사진 줄", group: "시험", template: "picture-row", slots: { title: w.title, lead: w.lead, pictures: [pic(ink, 1), pic(ink, 2), pic(ink, 3)] } }
+    ], { frame: "wide", brand: { ink: ink, white: white, label: "처음으로", inset: 0.117 } });
+  })();
+</script>
+</body>
+</html>

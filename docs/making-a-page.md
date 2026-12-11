@@ -11,8 +11,8 @@ For agents and developers. The person who asked sees two things on the way: the 
 | 3. Per-screen plan | one table, agreed before building | none yet; the table's form is in `components/layout/README.md` |
 | 4. Build from templates | `index.html`, `index.js` | `Layout.page`, `Layout.deck` |
 | 5. Check | screenshots, a clean run | `run_all.py`, `deck_shot.py`; `ui-review` for a product's screens |
-| 6. Pack and hand over | pictures at web weight, the page on the server | `media-to-web`, `output-to-server` |
-| Figma, either way | frames from the page, or the page from frames | `html-to-figma`, `figma-to-html` |
+| 6. Pack and hand over | pictures at web weight, the deck as one HTML file, on the server | `media-to-web`, `components/layout/tools/pack/pack.py`, `output-to-server` |
+| Figma, either way | frames from the page, or the page from frames | `html-to-figma`, `figma-to-html`; the trial of the round trip is `docs/figma-round-trip.md` |
 
 The skills are the office's shared ones, installed under the user's Claude skills folder; each one's `SKILL.md` has its commands.
 
@@ -109,8 +109,29 @@ Then read the screenshots, every screen at both sizes. The measures do not see a
 Nothing is uploaded without the user's word. For the example nothing was packed or uploaded; this is how it would go.
 
 1. **Pictures.** `media-to-web` makes, per picture, `<name>.thumb.webp` (long edge 480) and `<name>.full.webp` (long edge 2400), and a `manifest.json` with sizes; drawings with few colours stay lossless; originals stay out of the published folder. The page then gives every picture `src` (the small file) and `full` (the large one): `Layout.h.picture` writes `full` as `data-full`, and the deck opens that file when the picture is pressed. A row of four pictures on a 1920 page is 408 px wide, so on a large screen the 480 px file is the lower limit; check sharpness on the real screen.
-2. **One folder, not yet one file.** The page is `index.html`, `index.js`, `content/content.js`, the files it loads from `components/`, the fonts, and the pictures. Copy those into one folder with the same relative paths. No tool here packs them into a single HTML file (see "What was missing").
-3. **Upload.** `output-to-server` copies the files a YAML table lists to the office's server, with dated names and no overwriting; the table is in the project, the server's root stays out of git. It shows the list first; the user says go.
+2. **One file.** `components/layout/tools/pack/pack.py` turns the page into one HTML file. The file opens by double-click from any folder, on any PC, with every press working.
+   - It inlines every stylesheet and script.
+   - It embeds only the font files the page asks for, counting the letters of every caption.
+   - It embeds each picture from the `media-to-web` folder: the small version in a box up to its width, the large one in a larger box and as the opened view.
+   - The page's own files are not changed. `<ds>` below is a checkout of this repository; `<media-to-web>` is that skill's folder.
+
+   ```
+   uv run --no-project --with pillow --with imageio-ffmpeg --with pyyaml python -X utf8 "<media-to-web>/scripts/media_to_web.py" <pictures folder> --out <scratch>/media
+   uv run --no-project --with playwright python -X utf8 "<ds>/components/layout/tools/pack/pack.py" <page.html> --out <scratch>/<name>.html --media <scratch>/media
+   uv run --no-project --with playwright python -X utf8 "<ds>/components/layout/tools/pack/check_packed.py" <page.html> --media <scratch>/media
+   ```
+
+   `check_packed.py` packs the page and copies the file alone into an empty folder. It then opens it, turns every page and pages an opened picture. It passes when there is no error and no request outside the file. Measured for the example (twelve screens, 42 pictures, originals 2000 px), with the large version's long edge set in a `media-to-web` config (`image: {full: <px>}`):
+
+   | Large version | Packed file |
+   |---|---|
+   | 2400 (the default; these originals stop at 2000) | 16.4 MB |
+   | 1600 | 12.2 MB |
+   | 1200 | 8.2 MB |
+   | none (`--small-only`: the opened view shows the 480 px version) | 1.7 MB |
+
+   Code is 0.2 MB of it and the fonts 0.6 MB; the rest is pictures. The opened view is at most 88% of the screen's width, about 1700 px on a 1920 screen, so 1600 is the proposal for a file that is sent. When even that is too heavy, the split is two files: the deck with small versions only (1.7 MB), and the pictures' large versions as a folder beside it. No tool writes that yet.
+3. **Upload.** For a deck, the packed file is what goes up. `output-to-server` copies the files a YAML table lists to the office's server, with dated names and no overwriting; the table is in the project, the server's root stays out of git. It shows the list first; the user says go.
 
 ## Figma, either way
 
@@ -151,7 +172,24 @@ Found while rebuilding `examples/shw/`. "Added" means it is now in the system; t
 | 2 | The content file had no titles for the closing screens and did not say which pictures must be seen whole; both ended up as words and lists in the page's code | Open: add them to the content file's form (step 1) |
 | 3 | The mapping from content to slots is code written per project. It is the one place where a fact can be bent (two fields joined, a sentence cut). The rule "select and join, never rewrite" is checked by reading only | Open |
 | 4 | "Two screens first" (build the two hardest screens with real pictures and show them before the rest) was a step of the first draft of this procedure and was skipped here, because the templates already existed. With a new template it is still the cheapest way to find out | Open: decide whether it stays a step |
-| 5 | No tool packs a page into one HTML file. `output-to-server` copies files as they are; the fonts are more than a hundred subset files | Open |
+| 5 | No tool packs a page into one HTML file. `output-to-server` copies files as they are; the fonts are more than a hundred subset files | Added: `components/layout/tools/pack/pack.py` and its check (step 6). Open: the split into a light deck and a folder of large pictures |
 | 6 | `code-manager` cannot bring this design system into another project yet: no `design-system.map.json` here, and its web template (Vite, `src/tokens`, `src/components`) is not how these pages load `components/` | Open |
 | 7 | The build writes no `figma-map.json`, so `html-to-figma` cannot name the layers | Open |
 | 8 | `ui-review` measures responsive product screens, not fixed sheets | Open: a sheet's review is step 5's reading of screenshots |
+
+### What the skills would need
+
+For the owner of the office's shared skills (the AccountSwitch repository; it is public, so nothing of a project goes there). Found on 2026-12-11 while packing the example.
+
+**media-to-web**
+
+1. It says how a published page asks for the two weights, but not what a page sent as one file does. Add a short section:
+   - a packed deck embeds the pictures;
+   - the small version goes in boxes up to its width, and the large one in larger boxes and the opened view;
+   - give the sizes measured here (step 6) and the proposal of 1600 px for the large version.
+   - Or point to `components/layout/tools/pack/` of the design system.
+2. A budget for the whole set would help: the sum of the large versions decides whether one file can be sent (`budget_kb.total`).
+
+**output-to-server**
+
+1. Say that for a deck the packed HTML file is the item to upload, not the page's folder: the folder holds more than a hundred font files and the design system's files.
