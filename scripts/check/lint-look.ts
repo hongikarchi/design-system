@@ -42,30 +42,89 @@ const RULES: [RegExp, string][] = [
 
 const stem = (f: string) => path.basename(f, path.extname(f));
 
+// One declaration of a rule: the rule's selector, the declaration with its white space folded to one
+// space (Prettier spreads a long value over lines), and the line it starts on.
+interface Decl {
+  sel: string;
+  text: string;
+  line: number;
+}
+
+const fold = (s: string) =>
+  s.replace(/\s+/g, ' ').replace(/\(\s/g, '(').replace(/\s\)/g, ')').trim();
+
+// Splits a stylesheet into declarations, rule by rule. A rule reviewed by a person carries the comment
+// /* look: ok, <reason> */ inside it or after its closing brace on the same line; its declarations are left out.
+function declarations(text: string): Decl[] {
+  const okLines = new Set<number>();
+  const lineOf = (at: number) => text.slice(0, at).split('\n').length;
+  // comments become spaces, so the offsets and lines stay those of the file
+  const body = text.replace(/\/\*[\s\S]*?\*\//g, (m, at: number) => {
+    if (m.includes('look: ok')) okLines.add(lineOf(at));
+    return m.replace(/[^\n]/g, ' ');
+  });
+  const out: Decl[] = [];
+  const stack: { sel: string; from: number; decls: Decl[] }[] = [];
+  let start = 0;
+  let parens = 0;
+  let quote = '';
+  const take = (to: number) => {
+    const raw = body.slice(start, to);
+    const frame = stack[stack.length - 1];
+    if (frame && raw.trim())
+      frame.decls.push({
+        sel: frame.sel,
+        text: fold(raw),
+        line: lineOf(start + raw.length - raw.trimStart().length),
+      });
+    start = to + 1;
+  };
+  for (let i = 0; i < body.length; i++) {
+    const c = body[i];
+    if (quote) {
+      if (c === '\\') i++;
+      else if (c === quote) quote = '';
+    } else if (c === '"' || c === "'") quote = c;
+    else if (c === '(') parens++;
+    else if (c === ')') parens--;
+    else if (parens) continue;
+    else if (c === '{') {
+      stack.push({ sel: fold(body.slice(start, i)), from: lineOf(i), decls: [] });
+      start = i + 1;
+    } else if (c === ';') take(i);
+    else if (c === '}') {
+      take(i);
+      const frame = stack.pop()!;
+      const to = lineOf(i);
+      let ok = false;
+      for (let n = frame.from; n <= to && !ok; n++) ok = okLines.has(n);
+      if (!ok) out.push(...frame.decls);
+    }
+  }
+  return out;
+}
+
 function lint(file: string): [string[], string[]] {
   const text = fs.readFileSync(file, 'utf8');
   if (text.includes('lint: raw-values-allowed')) return [[], []];
-  const body = text.replace(/\/\*[\s\S]*?\*\//g, (m) => '\n'.repeat(m.split('\n').length - 1));
   const errs: string[] = [];
   const accent: string[] = [];
-  const raw = text.split('\n');
-  body.split('\n').forEach((line, i) => {
-    const n = i + 1;
-    // a line reviewed by a person carries the comment /* look: ok, <reason> */
-    if (raw[n - 1]!.includes('look: ok')) return;
+  for (const { sel, text: decl, line } of declarations(text)) {
+    const where = `${stem(file)}.css:${line}`;
+    const shown = `${sel} { ${decl} }`;
     for (const [pat, msg] of RULES) {
-      if (pat.test(line)) {
+      if (pat.test(decl)) {
         // a gradient used only to draw a demo prop is allowed if the selector is a demo- one
-        if (msg.includes('gradient') && /^\s*\.demo-/.test(line)) continue;
-        errs.push(`${stem(file)}.css:${n}: ${msg}: ${line.trim().slice(0, 100)}`);
+        if (msg.includes('gradient') && /^\.demo-/.test(sel)) continue;
+        errs.push(`${where}: ${msg}: ${shown.slice(0, 140)}`);
       }
     }
     if (
-      line.includes('--color-accent') ||
-      (line.includes('--color-focus') && !line.includes('outline'))
+      decl.includes('--color-accent') ||
+      (decl.includes('--color-focus') && !decl.startsWith('outline'))
     )
-      accent.push(`${stem(file)}.css:${n}: ${line.trim().slice(0, 110)}`);
-  });
+      accent.push(`${where}: ${shown.slice(0, 140)}`);
+  }
   return [errs, accent];
 }
 
