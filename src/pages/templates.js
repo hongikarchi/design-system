@@ -29,7 +29,7 @@
   function fitAll() { document.querySelectorAll(".layout-stage").forEach(L.fit); L.ready(document); if (cur) slots(); }
   var cur = null, frame = null, show = { grid: false, slots: false };
 
-  /* the grid and the slots of the open page (layout/overlay.js, shared with the catalogue) */
+  /* the grid and the slots of the open page (Layout.overlay, src/lib/layout/overlay.ts, shared with the catalogue) */
   function slots() { L.overlay(open.querySelector(".layout-page"), show); }
   function render() {
     var t = L.templates[cur];

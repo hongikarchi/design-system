@@ -70,17 +70,17 @@ What may stand in `index.js`: which template shows what; the few words the page 
 
 | Where | Variant | Why |
 |---|---|---|
-| `layout/schedule.js` | `go` on a line or a bar: the label is a button that leads to a page | the overview leads to the phases |
-| `layout/schedule.js` | a row without bars keeps no bar lane | four rows of dated events fit one 16:9 page |
+| `layout/schedule.ts` | `go` on a line or a bar: the label is a button that leads to a page | the overview leads to the phases |
+| `layout/schedule.ts` | a row without bars keeps no bar lane | four rows of dated events fit one 16:9 page |
 | `templates/picture-row` | the items share their rows, so pictures keep one height | texts of unequal length made pictures of unequal height |
 | `templates/picture-row` | on 16:9 the pictures take the height the table leaves; `below.columns: 2`; `keys: "long"` | a row over a table on the shorter page; a long table; keys longer than two letters |
 | `templates/big-number` | `figures`: up to eight figures, four a row, in place of the drawing | eight figures, no drawing |
 | `layout/layout.css` | space under a two-line lead | the second line touched the content |
-| `layout/deck.js`, `deck.css` | the deck and the opened picture | no page of pages existed |
-| `layout/lane-graph.js`, `templates/schedule` (`graph`) | the lane graph in the schedule frame | the overview had to show hand-overs and dropped attempts, which a table of bars cannot |
+| `layout/deck.ts`, `deck.css` | the deck and the opened picture | no page of pages existed |
+| `layout/lane-graph.ts`, `templates/schedule` (`graph`) | the lane graph in the schedule frame | the overview had to show hand-overs and dropped attempts, which a table of bars cannot |
 | `templates/statement` | a new template: one sentence, what was said, a small line, a dimmed ground picture | the decision screen stood on a page type meant for a picture |
 | `templates/comparison`, `time-axis`, `phases` | a 16:9 frame each, derived from the A3 page | they existed on A3 only. The example uses none of them: `comparison` always draws a drawing, and the three dropped attempts have none |
-| `layout/layout.js` (`h.picture`: `more`, `set`), `deck.js` | the opened picture pages through the other pictures of the same thing, with a count | 17 of 42 pictures were on a screen and the rest out of reach |
+| `layout/layout.ts` (`h.picture`: `more`, `set`), `deck.ts` | the opened picture pages through the other pictures of the same thing, with a count | 17 of 42 pictures were on a screen and the rest out of reach |
 
 **Comes out.** The page (`examples/shw/index.html`: twelve screens from seven templates: `schedule` with the lane graph, `picture-row`, `statement`, `roles`, `terms`, `big-number`, `picture-wall`).
 

@@ -437,7 +437,7 @@
   /* ---------- a page template, large ----------
      The dialog fills the window but a margin: a bar (name, frame, grid, slots, previous and next template, close)
      over a live page fitted to the rest. Escape and the backdrop close it (ui.js); G, S, F and the arrows as in the
-     template viewer. The grid and the slot boxes are Layout.overlay (src/lib/layout/overlay.js). */
+     template viewer. The grid and the slot boxes are Layout.overlay (src/lib/layout/overlay.ts). */
   const big = { id: null, frame: null, grid: false, slots: false };
   const bigPage = () => $('#big .layout-page');
   const overlay = () => { const pg = bigPage(); if (pg && window.Layout && Layout.overlay) Layout.overlay(pg, { grid: big.grid, slots: big.slots }); };

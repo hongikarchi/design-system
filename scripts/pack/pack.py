@@ -24,9 +24,10 @@ own code computes (which pictures, which letters) is known. Then:
     page never asked for (with every caption written out, so letters that appear only when a picture is opened count)
     is left out: the Korean font is split into a hundred small files and a page needs a few dozen.
   - each <script src> becomes an inline <script>.
-  - after layout.js, a small script gives Layout.h.picture the embedded files: a picture shown in a box wider than its
-    small version gets the large one as its source; every picture opens on its large one (data-full), and the others it
-    pages through (more) get theirs. Other images the page writes (the office's mark) are swapped in Layout.page's html.
+  - after the browser build (public/lib/design-system.js), one line gives Layout.media the embedded files: a picture
+    shown in a box wider than its small version gets the large one as its source; every picture opens on its large one
+    (data-full), and the others it pages through (more) get theirs. Other images the page writes (the office's mark)
+    are swapped in Layout.page's html.
 The page's own files are not changed. The result is checked by check_packed.py beside this file."""
 import argparse, base64, json, mimetypes, os, pathlib, re, subprocess, sys, tempfile, urllib.parse
 from playwright.sync_api import sync_playwright
@@ -67,14 +68,11 @@ PROBE = r"""async () => {
   return { pics, other: [...other] };
 }"""
 
+# Layout.media (src/lib/layout/layout.ts) takes the embedded files: h.picture writes them for the pictures, Layout.page
+# for the other images. Set right after the browser build, before any page code runs.
 HOOK = """<script>
 /* packed (scripts/pack/pack.py): the files the page's pictures stand for, embedded */
-(function () {
-  var M = %s, L = window.Layout, h = L.h, picture = h.picture, page = L.page;
-  function swap(p) { var m = p && p.src && M.pictures[p.src]; return m ? Object.assign({}, p, { src: m.big ? m.full : m.small, full: m.full || m.small }) : p; }
-  h.picture = function (p, o) { p = swap(p); if (p && p.more) p = Object.assign({}, p, { more: p.more.map(swap) }); return picture.call(this, p, o); };
-  L.page = function () { var s = page.apply(this, arguments); for (var k in M.other) s = s.split('src="' + k + '"').join('src="' + M.other[k] + '"'); return s; };
-})();
+window.Layout.media = %s;
 </script>"""
 
 
@@ -159,10 +157,10 @@ def main():
     def script(m):
         src = m.group(1); path = (base / src).resolve(); js = path.read_text(encoding="utf-8").replace("</script", "<\\/script")
         tag = f"<script>/* {src} */\n{js}\n</script>"
-        if path.name == "layout.js" and path.parent.name == "layout": found.append(src); tag += "\n" + hook
+        if path.name == "design-system.js" and path.parent.name == "lib": found.append(src); tag += "\n" + hook
         return tag
     html = re.sub(r'<script\s+src="([^"]+)"\s*>\s*</script>', script, html)
-    if not found: sys.exit("the page does not load layout/layout.js: it is not a page of the layout system")
+    if not found: sys.exit("the page does not load lib/design-system.js (the browser build): it is not a page of the layout system")
 
     out.parent.mkdir(parents=True, exist_ok=True); out.write_text(html, encoding="utf-8")
     total = out.stat().st_size
