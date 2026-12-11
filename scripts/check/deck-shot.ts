@@ -1,4 +1,4 @@
-// Checks a page made with Layout.deck (src/lib/layout/deck.js): a run of template pages shown one at a time.
+// Checks a page made with Layout.deck (src/lib/layout/deck.ts): a run of template pages shown one at a time.
 // usage: node scripts/check/deck-shot.ts <page.html, from the repository root> [W H] [--allow-under N]
 //        [--pictures <content.json>[#<key>]]
 // Every page is shown, shot to _check_shots/deck_<W>_<n>_<id>.png and measured: what leaves the page or the content

@@ -1,5 +1,5 @@
 /* Topic: CAD 표시 (CAD marks). Registry and drawing; the look is in cad.css.
-   Same pattern as orient.js: a mark function returns a <g ${attrs(id, p)} data-mark> at a paper
+   Same pattern as orient.ts: a mark function returns a <g ${attrs(id, p)} data-mark> at a paper
    position (mm) on the shared sample (UI.draw.sheet), and geometry a role or local sets (tick,
    circle size, text offsets) is CSS, so editing it redraws the mark. Positions on the sample are
    here. The plan and section samples are 1:300: one paper mm is 300 model mm, so a value written

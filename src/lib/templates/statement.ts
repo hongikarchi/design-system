@@ -1,7 +1,7 @@
 /* Template "statement": a screen that stands on one sentence, with what was said at the moment under it and a short
    line of small print. An optional picture may lie behind the whole page, dimmed so that the sentence reads.
    A new page type: neither source document has it. Its precedent is bleed's wide caption block (kicker, title, line
-   on a shade) in src/lib/templates/bleed.js; here the sentence takes the title's place and the block stands
+   on a shade) in src/lib/templates/bleed.ts; here the sentence takes the title's place and the block stands
    at the lower left of the content area, on the grid, with or without a picture.
    The frame's title and lead are not drawn (header: false): the sentence is the page's lead. The page is light by
    default; a page with a picture may be asked for with mode "dark" (Layout.page(id, { mode })).

@@ -153,7 +153,7 @@ export function startCatalog(): void {
   };
   const propKo = (it: Item, k: string): string =>
     (it.labels && it.labels[k]) || PROPS[k] || UI.figmaWord(k);
-  /* drawing items share their property words (draw.js) */
+  /* drawing items share their property words (draw.ts) */
   if (UI.draw) {
     Object.assign(PROPS, UI.draw.labels);
     Object.assign(VALUES, UI.draw.labels);
@@ -766,7 +766,7 @@ export function startCatalog(): void {
 
   /* ---------- a page template, large ----------
      The dialog fills the window but a margin: a bar (name, frame, grid, slots, previous and next template, close)
-     over a live page fitted to the rest. Escape and the backdrop close it (ui.js); G, S, F and the arrows as in the
+     over a live page fitted to the rest. Escape and the backdrop close it (behaviours.ts); G, S, F and the arrows as in the
      template viewer. The grid and the slot boxes are Layout.overlay (src/lib/layout/overlay.ts). */
   const big: {
     id: string | null;

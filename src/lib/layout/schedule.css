@@ -2,7 +2,7 @@
    bars, labelled lines and brackets. Both documents have it and build it alike.
    Source: [A] perform_pages.py:331-367 (SCHEDULE_CSS: the roomy table, a few rows) and :1324-1378 (GANTT_CSS: the dense
    table, many rows; data-density="dense"). [B] the deck's schedule screen is the roomy table of [A], unchanged.
-   Markup comes from Layout.h.schedule (schedule.js), which also works out where the lanes of a row stand.
+   Markup comes from Layout.h.schedule (schedule.ts), which also works out where the lanes of a row stand.
    The source draws key dates in the accent; here that is the office's accent. Roles only. */
 .layout-schedule {
   display: flex;

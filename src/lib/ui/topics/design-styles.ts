@@ -172,7 +172,7 @@ UI.part('design-styles-press', (el) =>
       word.textContent =
         el.getAttribute('aria-pressed') === 'true'
           ? '켜기'
-          : '끄기'; /* ui.js flips aria-pressed after this runs */
+          : '끄기'; /* behaviours.ts flips aria-pressed after this runs */
     if (!el.closest('.ui-material-design')) return;
     const r = el.getBoundingClientRect(),
       d = Math.max(r.width, r.height) * 2;

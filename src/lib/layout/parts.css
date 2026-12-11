@@ -134,7 +134,7 @@
     transparent calc(50% + 0.5px)
   );
 }
-/* a mark of the drawing system, named by data-draw: an inline svg in paper mm (layout.js, drawSvg), its box in mm
+/* a mark of the drawing system, named by data-draw: an inline svg in paper mm (layout.ts, drawSvg), its box in mm
    in --_vw and --_vh. --_mm is px per paper mm: an A3 page is 420 mm on 1920 px. The 16:9 page takes the same: the deck's
    sizes are in pt, and the layout writes a pt as 1920 / 1191 px in both frames (the deck's 1600 stage x 1.2 gives
    1.6 px per CSS pt, within 1 %). Marks keep the drawing system's look; only their size on the page is set here. --_k is the sheet's pen

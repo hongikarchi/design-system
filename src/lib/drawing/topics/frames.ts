@@ -1,5 +1,5 @@
 /* Topic: 도면의 틀 (Sheet and frame). Registry and drawing; the look is in frames.css.
-   Same pattern as orient.js: a mark function returns a <g ${attrs(id, p)} data-mark>, render(p)
+   Same pattern as orient.ts: a mark function returns a <g ${attrs(id, p)} data-mark>, render(p)
    puts it on UI.draw.sheet. A catalogue cell fits the item's view whole; the item's zoom is used
    only by the right panel's preview. Line weights and text heights are roles or locals in CSS.
 

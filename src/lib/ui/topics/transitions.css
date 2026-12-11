@@ -1,8 +1,8 @@
 /* Topic: 화면 전환 (Transitions). One marked block per term. Semantic roles only.
    Every sample is the same pair of small screens (a list and its detail) in one viewport; the
-   movement itself is run from transitions.js (Web Animations), the blocks below hold only what a
+   movement itself is run from transitions.ts (Web Animations), the blocks below hold only what a
    term needs drawn differently. Ink only; each run ends, nothing loops. At rest each frame stands
-   part-way into its next run (transitions.js), so its own movement can be read before a press.
+   part-way into its next run (transitions.ts), so its own movement can be read before a press.
    The cell shows only the movement and the way it goes; distances, times and curves are the item's
    spec, shown in the panel. */
 

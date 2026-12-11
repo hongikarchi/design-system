@@ -1356,7 +1356,7 @@ html[data-print] .rail {
   padding: 0 calc(0.125rem + var(--space-1));
 }
 
-/* layout items: a real page in a .layout-stage that fills the well (src/lib/catalog/layout/sample.js). The stage
+/* layout items: a real page in a .layout-stage that fills the well (src/lib/catalog/layout/sample.ts). The stage
    and the cell around it are the catalogue's, so they follow the UI theme; the page inside keeps its medium. */
 .cell[data-system='layout'] {
   height: 12.5rem;

@@ -16,7 +16,7 @@
 
 /* ---------- shared: paper edge and frame line ----------
    The paper edge is a screen picture of the trim, one screen px (--_zpx: screen px per mm, set
-   by frames.js). The frame line is draw/weight-frame on paper; on screen see the sheet frame. */
+   by frames.ts). The frame line is draw/weight-frame on paper; on screen see the sheet frame. */
 .draw-frame__edge {
   fill: none;
   stroke: var(--draw-line-faint);

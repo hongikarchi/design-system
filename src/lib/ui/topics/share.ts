@@ -7,7 +7,7 @@ import { UI, type Topic, type El, type Props } from '../ui';
 
 const { icon, attrs, esc, pic, $, $$, on } = UI;
 
-/* icons this topic adds, on the 24 unit grid of ui.js (they belong in the shared set) */
+/* icons this topic adds, on the 24 unit grid of icons.ts (they belong in the shared set) */
 UI.icons({
   'share-nodes':
     '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/>',

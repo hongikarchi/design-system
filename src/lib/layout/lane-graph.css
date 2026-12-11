@@ -1,6 +1,6 @@
-/* lane-graph.css: the lane graph (lane-graph.js). Lanes take the category roles by their number (data-cat), so a
+/* lane-graph.css: the lane graph (lane-graph.ts). Lanes take the category roles by their number (data-cat), so a
    project theme that re-points --color-category-* recolours them; everything else is ink, greys and the quiet fill.
-   Type comes from the layout type roles; lane-graph.js reads the same roles to lay the marks out. Roles only. */
+   Type comes from the layout type roles; lane-graph.ts reads the same roles to lay the marks out. Roles only. */
 .layout-lane-graph {
   position: relative;
   min-height: 0;

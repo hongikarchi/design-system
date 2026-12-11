@@ -24,7 +24,7 @@
    Layout.h             the helpers a template's body is written with (below)
    Layout.media         optional: the files a page's pictures and images stand for, by the address the page wrote
                         ({ pictures: { <src>: { small, full, big } }, other: { <src>: <src> } }). A page packed into one
-                        file sets it (scripts/pack/pack.py); h.picture and Layout.page then write the files it names.
+                        file sets it (scripts/pack/pack.ts); h.picture and Layout.page then write the files it names.
 
    The browser build (src/lib/browser.ts) puts this object on window.Layout, where the templates still written in
    plain JavaScript find it. */

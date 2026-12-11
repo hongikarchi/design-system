@@ -1,4 +1,4 @@
-/* deck.css: a run of pages shown one at a time, filling the window (deck.js, Layout.deck).
+/* deck.css: a run of pages shown one at a time, filling the window (deck.ts, Layout.deck).
    Source: [B] the deck's own stage: one page in view, the others out of the way, switched at once; a pressed picture
    opens whole on a dark ground and closes on the next press.
    Roles only. Needs layout.css and a theme on the root (data-theme="document"). */

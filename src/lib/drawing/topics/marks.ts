@@ -1,5 +1,5 @@
 /* Topic: 번호와 표시 (Numbers and marks). Registry and drawing; the look is in marks.css.
-   Same pattern as orient.js: a mark function returns a <g ${attrs(id, p)} data-mark> at a paper
+   Same pattern as orient.ts: a mark function returns a <g ${attrs(id, p)} data-mark> at a paper
    position (mm), render(p) puts it on the shared sample (UI.draw.sheet) cropped about 2:1 so the
    mark reads at cell size, and every geometry a role sets is CSS (r, x, y, width, height,
    transform), so editing the role in the right panel redraws the mark. */
