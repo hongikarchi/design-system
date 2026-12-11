@@ -13,7 +13,7 @@ Status: accepted, 2026-12-11 (the user, issue #22).
 
 - `npm run build:lib` (`vite-lib.config.ts`) writes `public/lib/design-system.js`. It is one classic script, unminified, that puts `Layout` and `UI` on `window`.
 - That file is tracked in git, so that a deck, and a project that takes the system, open it with no build step.
-- `npm run check:lib` (`scripts/check-lib.mjs`, part of `npm run check`) builds into a temporary folder and fails when the tracked file differs. A change to `src/lib` is therefore committed together with its build.
+- `npm run check:lib` (`scripts/check-lib.ts`, part of `npm run check`) builds into a temporary folder and fails when the tracked file differs. A change to `src/lib` is therefore committed together with its build.
 
 ## Consequences
 

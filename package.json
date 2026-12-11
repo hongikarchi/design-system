@@ -4,25 +4,26 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "test": "vitest run",
     "format": "prettier --write \"{src,tests,scripts}/**/*.{ts,tsx,css,mjs,json}\" \"*.{json,ts,html}\"",
     "format:check": "prettier --check \"{src,tests,scripts}/**/*.{ts,tsx,css,mjs,json}\" \"*.{json,ts,html}\"",
     "check:structure": "node scripts/check-structure.mjs",
     "check": "npm run typecheck && npm test && npm run format:check && npm run check:lib && npm run check:structure",
     "build:lib": "vite build --config vite-lib.config.ts",
-    "check:lib": "node scripts/check-lib.mjs"
+    "check:lib": "node scripts/check-lib.ts"
   },
   "dependencies": {
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@types/node": "22.20.8",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",

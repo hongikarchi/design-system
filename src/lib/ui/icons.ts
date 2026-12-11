@@ -1,5 +1,5 @@
 /* icons.ts: the line icons on a 24 unit grid (lucide, ISC licence, see LICENSES/lucide.txt). The table is rewritten by
-   scripts/import-icons.mjs; a topic adds its own with UI.icons({ name: '<path .../>' }). */
+   scripts/import-icons.ts; a topic adds its own with UI.icons({ name: '<path .../>' }). */
 
 export const iconDefs: Record<string, string> = {
   menu: '<path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/>',

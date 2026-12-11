@@ -49,7 +49,7 @@ const screen = (name: string, inner: string) => `<div class="demo-empty-screen" 
 
 /* the roles of the shared layout, then what an item's own block adds, in the order of the token registry (ui tokens.js).
    The order is written here because the registry loads after the browser build that holds this topic. A list made
-   by roles() is left alone by scripts/sync-tokens.mjs: this topic's roles are those of its shared layout. */
+   by roles() is left alone by scripts/sync-tokens.ts: this topic's roles are those of its shared layout. */
 const ORDER = ['color/ink', 'color/ink-2', 'color/ink-3', 'color/ink-4', 'color/danger', 'type/body', 'type/small', 'font/mono', 'space/1', 'space/2', 'motion/slow'];
 const roles = (...own: string[]): string[] => {
   const all = ['color/ink', 'color/ink-2', 'color/ink-3', 'type/body', 'type/small', 'space/1', 'space/2', ...own];
