@@ -216,7 +216,7 @@ UI.figmaWord = (s) => {
 UI.figmaProp = (k, v) => `${UI.figmaWord(k)}=${UI.figmaWord(v)}`;
 
 UI.catalog = () => ({
-  note: 'Generated from src/lib/ui/topics/*.js and the tokens.js registries. Do not edit; run scripts/export-catalog.mjs.',
+  note: 'Generated from the topics of src/lib/ui, src/lib/drawing and src/lib/catalog/layout and the role registries of src/tokens/tokens.ts. Do not edit; run scripts/export-catalog.ts.',
   rule: 'Figma component "<Topic> / <Name>" = HTML class "<prefix><id>" (the prefix is the system\'s: ui-, draw-, layout-). Figma property "Prop=Value" = HTML attribute data-prop="value" (kebab-case). Token path "color/ink" = CSS custom property --color-ink.',
   systems: systems.map((s) => ({
     id: s.id,
