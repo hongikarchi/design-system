@@ -24,7 +24,7 @@ Sizes are lines today. "Rewritten as TS" means the same logic: `(function (root)
 | `components/layout/*.css` (layout, parts, parts.a3, parts.deck, schedule, lane-graph, deck) | `src/lib/layout/` beside their modules | moved as is | 717 | low |
 | `components/templates/<id>.js` (25) | `src/lib/templates/<id>.ts`, and `src/lib/templates/index.ts` registers them all | rewritten as TS: `Layout.template({...})` becomes `export default {...} satisfies Template` | 857 | low, mechanical |
 | `components/templates/<id>.css` (25) | `src/lib/templates/<id>.css` | moved as is | 372 | low |
-| `components/templates/index.html`, `index.js`, `index.css` (the template viewer) | `src/pages/Templates.tsx`, a thin shell over `src/lib/templates/viewer.ts` | split: the viewer logic rewritten as TS, the page as a React page | 190 | medium: `tpl_shot.py` and `tpl_act.py` drive it |
+| `components/templates/index.html`, `index.js`, `index.css` (the template viewer) | `src/pages/Templates.tsx`, a thin shell over `src/lib/templates/viewer.ts` (since #39 `src/pages/template-viewer.ts`) | split: the viewer logic rewritten as TS, the page as a React page | 190 | medium: `tpl_shot.py` and `tpl_act.py` drive it |
 | `components/drawing/draw.js`, `topics/*.js` | `src/lib/drawing/*.ts` | rewritten as TS | 1,116 | medium: `UI.draw` is used by the layout helpers |
 | `components/drawing/*.css`, `topics/*.css` | `src/lib/drawing/` | moved as is | 786 | low |
 | `components/ui/ui.js` (registry, icons, behaviours) | `src/lib/ui/ui.ts`, `icons.ts`, `behaviours.ts` | split and rewritten as TS | 460 | medium |
@@ -209,7 +209,7 @@ What changed in the draft map, because of steps 5 to 7: the UI and drawing syste
 | Check of the new project | Result | Cause of a failure | Waits on |
 |---|---|---|---|
 | `tsc --noEmit` | **fails**, 3 errors | `ui.ts` imports `../../tokens/tokens`: under `src/components/design-system/` the modules sit one folder deeper than under `src/lib/`, so the path misses `src/tokens` (and a parameter typed from it becomes an implicit `any`) | AccountSwitch #157 (a `lib` kind keeps `src/lib/ui` at `src/lib/ui`) |
-| | | `viewer.ts` imports `../browser`: the template viewer, a page of this repository, lives in `src/lib/templates/` and comes with the folder; `browser.ts` does not | this repository (the viewer is not part of the system; move it out of `src/lib/templates/`) |
+| | | `viewer.ts` imports `../browser`: the template viewer, a page of this repository, lives in `src/lib/templates/` and comes with the folder; `browser.ts` does not | this repository (the viewer is not part of the system; move it out of `src/lib/templates/`). Done in #39: `src/pages/template-viewer.ts` and `.css`, beside `Templates.tsx` |
 | | | With both worked around by hand (path fixed, viewer left out), `tsc` passes | |
 | `npm test` | passes (the system's `tokens.test.ts` included) | | |
 | `npm run build` | passes | | |

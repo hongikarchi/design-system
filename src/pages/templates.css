@@ -40,4 +40,4 @@
 @import '../lib/templates/picture-wall.css';
 @import '../lib/templates/profile.css';
 @import '../lib/templates/closing.css';
-@import '../lib/templates/viewer.css';
+@import './template-viewer.css';
