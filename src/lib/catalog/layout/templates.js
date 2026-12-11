@@ -1,7 +1,7 @@
 /* Topic: 쪽 템플릿 (Page templates). One cell per template registered with Layout.template (src/lib/templates/),
    in the order they are loaded; the name, frames, documents and slots are the template's own. A cell is the whole
    page, live; the right panel switches its frame and opens it large (catalog.js) with the grid and the slots over it
-   (Layout.overlay, ../overlay.js). An item's id is its page's class, template-<id>.
+   (Layout.overlay, src/lib/layout/overlay.ts). An item's id is its page's class, template-<id>.
    Only what the template does not say is here: an English name, one plain line of use, a few search words. */
 (function () {
   'use strict';

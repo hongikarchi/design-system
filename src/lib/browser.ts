@@ -1,0 +1,17 @@
+/* browser.ts: the entry of the browser build, public/lib/design-system.js (npm run build:lib).
+   A page without a build step (a deck, the catalogue, the template viewer) loads that one file; it puts Layout on
+   window, where the parts still written in plain JavaScript (the templates, the catalogue) find it. A React page
+   imports the same modules instead and does not need this file. */
+import { Layout } from './layout/layout';
+import './layout/schedule';
+import './layout/lane-graph';
+import './layout/overlay';
+import './layout/deck';
+
+declare global {
+  interface Window {
+    Layout: typeof Layout;
+  }
+}
+
+window.Layout = Layout;

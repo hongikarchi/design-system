@@ -14,7 +14,9 @@
     "format": "prettier --write \"{src,tests,scripts}/**/*.{ts,tsx,css,mjs,json}\" \"*.{json,ts,html}\"",
     "format:check": "prettier --check \"{src,tests,scripts}/**/*.{ts,tsx,css,mjs,json}\" \"*.{json,ts,html}\"",
     "check:structure": "node scripts/check-structure.mjs",
-    "check": "npm run typecheck && npm test && npm run format:check && npm run check:structure"
+    "check": "npm run typecheck && npm test && npm run format:check && npm run check:lib && npm run check:structure",
+    "build:lib": "vite build --config vite-lib.config.ts",
+    "check:lib": "node scripts/check-lib.mjs"
   },
   "dependencies": {
     "react": "19.3.1",

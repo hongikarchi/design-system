@@ -23,20 +23,22 @@ A length given in pt in `DESIGN.md` is multiplied by 1920 / 1191 = 1.612 to give
 
 | File | What |
 |---|---|
-| `tokens.raw.css` | Level 1: raw values (`--raw-doc-*` from A, `--raw-deck-*` from B) |
-| `tokens.semantic.css` | Level 2: roles (`--layout-*`); the 16:9 frame re-points the ones that differ |
-| `themes/document.css` | The shared roles of the UI system (`--color-ink`, `--font-sans`, `--line-hair` ...) pointed at document values; the dark page |
-| `layout.css` | The frame: stage, page, furniture, title and lead, type-role classes, grid and slots |
-| `parts.css` | Parts more than one template uses |
-| `parts.a3.css`, `parts.deck.css` | Parts only A or only B has |
-| `schedule.css`, `schedule.js` | The schedule table and its markup (`Layout.h.schedule`) |
-| `lane-graph.css`, `lane-graph.js` | The lane graph (`Layout.h.laneGraph`): lanes as rows on a date axis, hand-overs, dropped attempts, phases as bands; drawn as SVG when the page is ready (`Layout.parts`) |
-| `deck.css`, `deck.js` | A run of pages shown one at a time, filling the window (`Layout.deck`): the page turns, the address, the pressed picture opened whole |
-| `layout.js` | `Layout.template`, `Layout.page`, `Layout.ready`, `Layout.fit`, and the helpers `Layout.h` |
-| `tools/pack/` | `pack.py` packs a page into one HTML file; `check_packed.py` checks the result opened alone; `sample-deck.html` is the check's page. Commands: `docs/making-a-page.md`, step 6 |
-| `brand/` | The office's mark, in ink and in white. It is in the repository because the repository is private; leave it out when the system is published anywhere else |
+| `src/tokens/layout/tokens.raw.css` | Level 1: raw values (`--raw-doc-*` from A, `--raw-deck-*` from B) |
+| `src/tokens/layout/tokens.semantic.css` | Level 2: roles (`--layout-*`); the 16:9 frame re-points the ones that differ |
+| `src/tokens/layout/themes/document.css` | The shared roles of the UI system (`--color-ink`, `--font-sans`, `--line-hair` ...) pointed at document values; the dark page |
+| `src/lib/layout/layout.css` | The frame: stage, page, furniture, title and lead, type-role classes, grid and slots |
+| `src/lib/layout/parts.css` | Parts more than one template uses |
+| `src/lib/layout/parts.a3.css`, `parts.deck.css` | Parts only A or only B has |
+| `src/lib/layout/schedule.css`, `schedule.ts` | The schedule table and its markup (`Layout.h.schedule`) |
+| `src/lib/layout/lane-graph.css`, `lane-graph.ts` | The lane graph (`Layout.h.laneGraph`): lanes as rows on a date axis, hand-overs, dropped attempts, phases as bands; drawn as SVG when the page is ready (`Layout.parts`) |
+| `src/lib/layout/deck.css`, `deck.ts` | A run of pages shown one at a time, filling the window (`Layout.deck`): the page turns, the address, the pressed picture opened whole |
+| `src/lib/layout/layout.ts` | `Layout.template`, `Layout.page`, `Layout.ready`, `Layout.fit`, the helpers `Layout.h`, and `Layout.media` (the files a packed page embeds); the types of a template, its slots and a page |
+| `src/lib/layout/overlay.ts` | `Layout.overlay`: the grid and the named slots drawn over a page |
+| `public/lib/design-system.js` | The browser build of the modules above (`npm run build:lib`, from `src/lib/browser.ts`): one classic script that puts `Layout` on `window`, so a page opened by double-click needs no build. Tracked in git (`docs/adr/ADR-002-browser-build-in-git.md`); `npm run check:lib` fails when it is not the build of the sources. A React page imports the modules instead |
+| `scripts/pack/` | `pack.py` packs a page into one HTML file; `check_packed.py` checks the result opened alone; `sample-deck.html` is the check's page. Commands: `docs/making-a-page.md`, step 6 |
+| `public/images/brand/` | The office's mark, in ink and in white. It is in the repository because the repository is private; leave it out when the system is published anywhere else |
 
-A page needs, in this order: `../fonts/fonts.css`, `../ui/tokens.raw.css`, `../ui/tokens.semantic.css` (the shared values), `tokens.raw.css`, `tokens.semantic.css`, `themes/document.css`, `layout.css`, `parts.css` (and the part files its templates use), then `layout.js`. `<html data-theme="document">` gives the page around the pages the document look too; the pages have it under any theme.
+A page needs, in this order: `public/fonts/fonts.css`, `src/tokens/ui/tokens.raw.css`, `src/tokens/ui/tokens.semantic.css` (the shared values), `src/tokens/layout/tokens.raw.css`, `tokens.semantic.css`, `themes/document.css`, `src/lib/layout/layout.css`, `parts.css` (and the part files its templates use), then `public/lib/design-system.js`, then the templates' scripts (`src/lib/templates/<id>.js`). Each by its relative path from the page. `<html data-theme="document">` gives the page around the pages the document look too; the pages have it under any theme.
 
 ## Values: one frame with the UI and drawing systems
 
@@ -210,7 +212,7 @@ Both are kept, as variants of one template, chosen by the frame or by a slot.
 
 ## A page of pages: the deck
 
-A document shown on a screen is a run of template pages turned one at a time. `Layout.deck(host, pages, options)` (`deck.js`, `deck.css`) builds it from a list; the list is all a project writes:
+A document shown on a screen is a run of template pages turned one at a time. `Layout.deck(host, pages, options)` (`deck.ts`, `deck.css`) builds it from a list; the list is all a project writes:
 
 ```js
 Layout.deck(document.getElementById("deck"), [
@@ -225,11 +227,11 @@ Layout.deck(document.getElementById("deck"), [
 - A pressed picture opens whole, with its `alt` text as caption. Give every picture its `alt`. When it has others, they page by the arrow keys and by a press on it or on the arrows at its sides, with a count (2 / 3): the others of the same thing are the picture's `more` (`Layout.h.picture`, pictures that are not on the page), or the pictures of the page that share its `set` (a picture wall). Escape or a press beside it closes it and returns to the page.
 - Every page keeps its box while it is not shown, so a template's `mount` can measure.
 
-A page that is a deck loads, after the files every page needs: `schedule.css` and `schedule.js` if a schedule stands on it, `lane-graph.css` and `lane-graph.js` if a lane graph does, `deck.css`, the CSS and JS of the templates it uses, then `deck.js`. The first page built this way is `examples/shw/`; how it was made is in `docs/making-a-page.md`.
+A page that is a deck loads, after the files every page needs: `schedule.css` if a schedule stands on it, `lane-graph.css` if a lane graph does, `deck.css`, then `public/lib/design-system.js` (which holds the schedule, the lane graph and the deck), then the CSS and JS of the templates it uses. The first page built this way is `examples/shw/`; how it was made is in `docs/making-a-page.md`.
 
 ## Writing a template
 
-The contract is at the head of `layout.js`. In short:
+The contract is at the head of `src/lib/layout/layout.ts`. In short:
 
 ```js
 Layout.template({
@@ -258,7 +260,7 @@ The UI catalogue (`../ui/index.html`) shows this system as 레이아웃 시스�
 | `tokens.js` | The `--layout-*` roles under Korean names, for the values panel and the Figma variables |
 | `topics/sample.js` | Not a topic: the sample page every cell is cut from (`UI.lay.page`, `UI.lay.stage`), with a window on one element (`data-crop`) |
 | `topics/*.js` | One topic each: the frame, type roles, furniture, parts, A3 parts, 16:9 parts, and the templates, one cell per template |
-| `overlay.js` | `Layout.overlay(page, {grid, slots})`: the columns and the named slots drawn over a page |
+| `overlay.ts` | `Layout.overlay(page, {grid, slots})`: the columns and the named slots drawn over a page |
 
 A template cell opens large with its corner button, a double click, or `#big=template-<id>` in the address: the frame switch shows only the frames the template has, and G and S switch the grid and the slots. A new template shows up there by itself once `index.html` loads its CSS and JS. A new part needs an item in its topic file; `tools/sync-tokens.mjs` fills in the roles it uses.
 
@@ -284,7 +286,7 @@ The client's logo, the stitch and frame graphics, the gold accent and the brand 
 ## Open points
 
 - What the first page built from the templates showed to be missing is listed once, in `docs/making-a-page.md`, "What was missing"; among what is still open there: no chart part, and the label levels of a schedule written by hand.
-- The deck (`deck.js`) and the opened picture (`layout-viewer`) have no cell in the catalogue yet; `scripts/check/deck_shot.py` checks them on a real page.
+- The deck (`deck.ts`) and the opened picture (`layout-viewer`) have no cell in the catalogue yet; `scripts/check/deck_shot.py` checks them on a real page.
 - The legends of `plan-key` (A3), `comparison` and `big-number` are still `layout-legend` (`h.legend`): their rows take any colour of the page, and the drawing key (`h.draw("legend")`) takes drawing roles and has a head and columns of three. `big-number`'s is a chart's and stays; whether the other two become the drawing key, and with which rows, is open.
 - The view title and the caption of the drawing system are not placed by any template yet: pictures carry `layout-caption`, and no page names a drawing with its scale.
 - The marks' theme comes from the template, not the page's mode: `Layout.page(id, { mode })` against the template's own mode gives paper marks on a dark page, or white marks on a light one.

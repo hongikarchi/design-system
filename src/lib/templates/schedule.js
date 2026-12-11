@@ -11,7 +11,7 @@ Layout.template({
     lead: "one line: the dates that matter",
     density: "'dense' for a table of many rows (bar names at the note step), otherwise the roomy table of a few rows",
     schedule: "the table's data, as Layout.h.schedule takes it: cols, years, quarters, months, rows (name, bars, lines, brackets, or a section name), legend, notes",
-    graph: "in place of the table: a lane graph, as Layout.h.laneGraph takes it (lane-graph.js): first, lanes, phases, events, legend. Lanes are rows, days are columns; it fills the content area"
+    graph: "in place of the table: a lane graph, as Layout.h.laneGraph takes it (src/lib/layout/lane-graph.ts): first, lanes, phases, events, legend. Lanes are rows, days are columns; it fills the content area"
   },
   sample: function (frame, h) {
     var months = function (from, n) { return h.times(n, function (i) { return String((from - 1 + i) % 12 + 1); }); };
