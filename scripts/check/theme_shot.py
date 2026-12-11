@@ -72,7 +72,7 @@ def main():
     with_templates = not asked or "templates" in asked
     asked = [a for a in asked if a != "templates"]
     only_templates = sys.argv[2:] == ["templates"]
-    topics = [] if only_templates else asked or sorted({p.stem for d in ("ui/topics", "drawing/topics", "catalog/layout") for p in (LIB / d).glob("*.js")})
+    topics = [] if only_templates else asked or sorted({p.stem for d in ("ui/topics", "drawing/topics", "catalog/layout") for p in [*(LIB / d).glob("*.ts"), *(LIB / d).glob("*.js")] if p.stem != "index"})
     OUT.mkdir(exist_ok=True)
     bad = 0
     with sync_playwright() as p:

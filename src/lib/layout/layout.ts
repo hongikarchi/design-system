@@ -1,7 +1,7 @@
 /* layout.ts: puts a page together from a template and its slots, and keeps the registry of templates.
    Names no project. Needs layout.css and parts.css.
 
-   A template (src/lib/templates/<id>.js) registers itself:
+   A template (src/lib/templates/<id>.ts) registers itself:
      Layout.template({
        id        "building"                      file name; the page gets class template-<id>
        name      "건물 쪽"                         shown to people, short
@@ -136,8 +136,8 @@ export interface LayoutApi {
   [more: string]: any;
 }
 
-/* the UI registry (src/lib/ui/ui.js) and the drawing system: present on the catalogue and the template pages, absent
-   on a deck that has no drawing marks */
+/* the UI registry (src/lib/ui/ui.ts) and the drawing system: on window in the browser build (src/lib/browser.ts);
+   a React page that uses the marks imports src/lib/drawing/topics */
 const ui = (): any => (globalThis as any).UI;
 
 function esc(s: unknown): string {
@@ -160,13 +160,13 @@ L.template = function (def) {
   if (L.order.indexOf(def.id) < 0) L.order.push(def.id);
 };
 
-/* ---------- marks of the drawing system (src/lib/drawing/: draw.js and the topics orient, marks, labels with their
-   CSS, loaded after ../ui/ui.js). A mark is an inline svg whose user unit is one paper mm, as on a drawing sheet,
+/* ---------- marks of the drawing system (src/lib/drawing/: draw.ts and the topics orient, marks, labels, with their
+   CSS). A mark is an inline svg whose user unit is one paper mm, as on a drawing sheet,
    without the sheet's paper or sample ground. Its box in mm goes to --_vw and --_vh; parts.css turns mm into px. */
 function drawn(): boolean {
   const U = ui();
   const ok = !!(U && U.draw && U.draw.mark && U.draw.key);
-  if (!ok) console.error('Layout: the drawing system is not loaded (ui.js, drawing/draw.js, drawing/topics/orient.js, marks.js, labels.js)');
+  if (!ok) console.error('Layout: the drawing system is not loaded (src/lib/drawing/topics: draw.ts, orient.ts, marks.ts, labels.ts)');
   return ok;
 }
 /* a draw/* role in mm as the page has it, else its default */

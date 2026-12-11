@@ -32,7 +32,7 @@
 
 /* nodes: filled in the lane's colour; a dropped thing open and struck; the last ringed */
 .layout-lane-graph__mark { fill: var(--_c); stroke: var(--_c); stroke-width: 0; }
-.layout-lane-graph__mark[data-open] { fill: var(--color-ground); stroke-width: 1.5; }
+.layout-lane-graph__mark[data-hollow] { fill: var(--color-ground); stroke-width: 1.5; }
 .layout-lane-graph__ring { fill: var(--color-ground); stroke: var(--_c); stroke-width: 1.25; }
 .layout-lane-graph__strike, .layout-lane-graph__cross { stroke: var(--_c); stroke-width: 1.5; fill: none; }
 .layout-lane-graph__node[data-go] { cursor: pointer; }

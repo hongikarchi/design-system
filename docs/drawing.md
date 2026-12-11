@@ -14,8 +14,8 @@ rules in pt (1 pt = 0.3528 mm). Client items (the client's colours, logo and typ
 |---|---|
 | `tokens.draw.css` | Level 1 raw drawing values and level 2 `draw/*` roles; the drawing themes `deck-dark` and `cad`. |
 | `tokens.js` | The `draw/*` roles with Korean names, for the values editor and the exports. |
-| `draw.css`, `draw.js` | The sheet every mark sits on (`UI.draw.sheet`), pen tiers, text, the pen rule, the neutral sample drawings (site 1:1200, plan 1:300, section 1:300). |
-| `topics/<topic>.css`, `topics/<topic>.js` | Level 3: the marks of one topic and their registry entries. |
+| `draw.css`, `draw.ts` | The sheet every mark sits on (`UI.draw.sheet`), pen tiers, text, the pen rule, the neutral sample drawings (site 1:1200, plan 1:300, section 1:300). |
+| `topics/<topic>.css`, `topics/<topic>.ts` | Level 3: the marks of one topic and their registry entries. `topics/index.ts` registers them after the UI topics. |
 
 The Figma export writes the roles as their own collection: `public/figma/variables-draw.json`
 (paper) and `variables-draw_<theme>.json`.

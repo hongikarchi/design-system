@@ -24,7 +24,7 @@ const catFile = path.join(lib, 'catalog', 'catalog.json');
 const kinds = new Map(fs.existsSync(catFile) ? JSON.parse(fs.readFileSync(catFile, 'utf8')).topics.flatMap(t => t.items.map(i => [i.id, i.kind])) : []);
 const layoutTopics = fs.readdirSync(layoutTopicsDir).filter(f => f.endsWith('.js') && /UI\.topic\(/.test(fs.readFileSync(path.join(layoutTopicsDir, f), 'utf8'))).map(f => f.slice(0, -3));
 const topics = process.argv.slice(2).length ? process.argv.slice(2)
-  : [...fs.readdirSync(dir).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)), ...layoutTopics];
+  : [...fs.readdirSync(dir).filter(f => f.endsWith('.ts') && f !== 'index.ts').map(f => f.slice(0, -3)), ...layoutTopics];
 
 /* A layout topic has no stylesheet of its own: its parts are styled in the layout system's files. An item's roles
    are those of every rule whose subject carries the item's class, one of its __pieces, or a class named in the item's
@@ -58,8 +58,8 @@ function syncLayout(t) {
 
 for (const t of topics) {
   if (layoutTopics.includes(t)) { syncLayout(t); continue; }
-  const tdir = fs.existsSync(path.join(dir, t + '.js')) ? dir : path.join(drawRoot, 'topics');   // a drawing topic
-  const cssFile = path.join(tdir, t + '.css'), jsFile = path.join(tdir, t + '.js');
+  const tdir = fs.existsSync(path.join(dir, t + '.ts')) ? dir : path.join(drawRoot, 'topics');   // a drawing topic
+  const cssFile = path.join(tdir, t + '.css'), jsFile = path.join(tdir, t + '.ts');
   if (!fs.existsSync(cssFile) || !fs.existsSync(jsFile)) { console.log(`${t}: skipped (needs both files)`); continue; }
   const css = fs.readFileSync(cssFile, 'utf8');
   let js = fs.readFileSync(jsFile, 'utf8');

@@ -1,4 +1,22129 @@
 (function() {
+	// src/lib/ui/icons.ts
+	var iconDefs = {
+		menu: "<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>",
+		close: "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>",
+		"chevron-down": "<path d=\"m6 9 6 6 6-6\"/>",
+		"chevron-up": "<path d=\"m18 15-6-6-6 6\"/>",
+		"chevron-right": "<path d=\"m9 18 6-6-6-6\"/>",
+		"chevron-left": "<path d=\"m15 18-6-6 6-6\"/>",
+		"chevrons-up-down": "<path d=\"m7 15 5 5 5-5\"/><path d=\"m7 9 5-5 5 5\"/>",
+		"arrow-up": "<path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/>",
+		"arrow-down": "<path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/>",
+		"arrow-right": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>",
+		"arrow-left": "<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>",
+		"arrow-up-right": "<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>",
+		"arrow-up-down": "<path d=\"m21 16-4 4-4-4\"/><path d=\"M17 20V4\"/><path d=\"m3 8 4-4 4 4\"/><path d=\"M7 4v16\"/>",
+		"corner-down-left": "<path d=\"M20 4v7a4 4 0 0 1-4 4H4\"/><path d=\"m9 10-5 5 5 5\"/>",
+		search: "<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>",
+		check: "<path d=\"M20 6 9 17l-5-5\"/>",
+		plus: "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>",
+		minus: "<path d=\"M5 12h14\"/>",
+		"more-vertical": "<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"5\" r=\"1\"/><circle cx=\"12\" cy=\"19\" r=\"1\"/>",
+		"more-horizontal": "<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>",
+		calendar: "<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/>",
+		clock: "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>",
+		upload: "<path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>",
+		download: "<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>",
+		bell: "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>",
+		home: "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>",
+		folder: "<path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"/>",
+		"folder-open": "<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>",
+		file: "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/>",
+		"file-text": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>",
+		user: "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>",
+		users: "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>",
+		star: "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>",
+		heart: "<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"/>",
+		info: "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>",
+		alert: "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>",
+		help: "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>",
+		image: "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>",
+		share: "<path d=\"M12 2v13\"/><path d=\"m16 6-4-4-4 4\"/><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/>",
+		copy: "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>",
+		link: "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>",
+		"external-link": "<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>",
+		trash: "<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>",
+		edit: "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>",
+		bookmark: "<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/>",
+		undo: "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>",
+		redo: "<path d=\"m15 14 5-5-5-5\"/><path d=\"M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13\"/>",
+		refresh: "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>",
+		"rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>",
+		list: "<path d=\"M3 5h.01\"/><path d=\"M3 12h.01\"/><path d=\"M3 19h.01\"/><path d=\"M8 5h13\"/><path d=\"M8 12h13\"/><path d=\"M8 19h13\"/>",
+		grid: "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>",
+		filter: "<path d=\"M2 5h20\"/><path d=\"M6 12h12\"/><path d=\"M9 19h6\"/>",
+		sliders: "<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>",
+		settings: "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>",
+		eye: "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>",
+		"eye-off": "<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\"/><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"/><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"/><path d=\"m2 2 20 20\"/>",
+		lock: "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>",
+		key: "<path d=\"m2 21 9.6-9.6\"/><path d=\"m7.5 15.5 2.3 2.3a1 1 0 0 1 0 1.4l-2.1 2.1a1 1 0 0 1-1.4 0L4 19\"/><circle cx=\"15.5\" cy=\"7.5\" r=\"5.5\"/>",
+		mail: "<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>",
+		send: "<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/>",
+		mic: "<path d=\"M12 19v3\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"/><rect x=\"9\" y=\"2\" width=\"6\" height=\"13\" rx=\"3\"/>",
+		paperclip: "<path d=\"m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551\"/>",
+		sparkle: "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>",
+		"thumb-up": "<path d=\"M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z\"/><path d=\"M7 10v12\"/>",
+		"thumb-down": "<path d=\"M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z\"/><path d=\"M17 14V2\"/>",
+		cart: "<path d=\"m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18\"/><path d=\"M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25\"/><circle cx=\"18\" cy=\"20\" r=\"2\"/><circle cx=\"8\" cy=\"20\" r=\"2\"/>",
+		card: "<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\"/><line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\"/><path d=\"M6 14h2\"/>",
+		globe: "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/>",
+		languages: "<path d=\"m5 8 6 6\"/><path d=\"m4 14 6-6 2-3\"/><path d=\"M2 5h12\"/><path d=\"M7 2h1\"/><path d=\"m22 22-5-10-5 10\"/><path d=\"M14 18h6\"/>",
+		pin: "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>",
+		play: "<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>",
+		pause: "<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/>",
+		stop: "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/>",
+		sidebar: "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/>",
+		"panel-left": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/>",
+		"panel-right": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M15 3v18\"/>",
+		hand: "<path d=\"M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z\"/>",
+		wifi: "<path d=\"M12 20h.01\"/><path d=\"M2 8.82a15 15 0 0 1 20 0\"/><path d=\"M5 12.859a10 10 0 0 1 14 0\"/><path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/>",
+		"wifi-off": "<path d=\"M12 20h.01\"/><path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/><path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\"/><path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\"/><path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\"/><path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\"/><path d=\"m2 2 20 20\"/>",
+		"cloud-off": "<path d=\"M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057\"/><path d=\"M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78\"/><path d=\"m2 2 20 20\"/>",
+		qr: "<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/><path d=\"M21 16h-3a2 2 0 0 0-2 2v3\"/><path d=\"M21 21v.01\"/><path d=\"M12 7v3a2 2 0 0 1-2 2H7\"/><path d=\"M3 12h.01\"/><path d=\"M12 3h.01\"/><path d=\"M12 16v.01\"/><path d=\"M16 12h1\"/><path d=\"M21 12v.01\"/><path d=\"M12 21v-1\"/>",
+		code: "<path d=\"m16 18 6-6-6-6\"/><path d=\"m8 6-6 6 6 6\"/>",
+		"check-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/>",
+		"x-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/>",
+		circle: "<circle cx=\"12\" cy=\"12\" r=\"10\"/>",
+		sun: "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>",
+		moon: "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>",
+		branch: "<path d=\"M15 6a9 9 0 0 0-9 9V3\"/><circle cx=\"18\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/>",
+		history: "<path d=\"M12 2a10 10 0 0 1 7.38 16.75\"/><path d=\"M12 6v6l4 2\"/><path d=\"M2.5 8.875a10 10 0 0 0-.5 3\"/><path d=\"M2.83 16a10 10 0 0 0 2.43 3.4\"/><path d=\"M4.636 5.235a10 10 0 0 1 .891-.857\"/><path d=\"M8.644 21.42a10 10 0 0 0 7.631-.38\"/>",
+		layers: "<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>",
+		box: "<path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5\"/><path d=\"M12 22V12\"/>",
+		inbox: "<polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/>",
+		archive: "<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\"/><path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\"/><path d=\"M10 12h4\"/>",
+		tag: "<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>",
+		hash: "<line x1=\"4\" x2=\"20\" y1=\"9\" y2=\"9\"/><line x1=\"4\" x2=\"20\" y1=\"15\" y2=\"15\"/><line x1=\"10\" x2=\"8\" y1=\"3\" y2=\"21\"/><line x1=\"16\" x2=\"14\" y1=\"3\" y2=\"21\"/>",
+		"at-sign": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8\"/>",
+		message: "<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/>",
+		bot: "<path d=\"M12 8V4H8\"/><rect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\"/><path d=\"M2 14h2\"/><path d=\"M20 14h2\"/><path d=\"M15 13v2\"/><path d=\"M9 13v2\"/>",
+		loader: "<path d=\"M21 12a9 9 0 1 1-6.219-8.56\"/>",
+		grip: "<circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/>",
+		maximize: "<path d=\"M8 3H5a2 2 0 0 0-2 2v3\"/><path d=\"M21 8V5a2 2 0 0 0-2-2h-3\"/><path d=\"M3 16v3a2 2 0 0 0 2 2h3\"/><path d=\"M16 21h3a2 2 0 0 0 2-2v-3\"/>",
+		"zoom-in": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>",
+		"zoom-out": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>",
+		smile: "<path d=\"M15 10V9\"/><path d=\"M16.472 15a6 6 0 01-8.943 0\"/><path d=\"M9 10V9\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>",
+		frown: "<path d=\"M15 10V9\"/><path d=\"M9 10V9\"/><path d=\"M9 16a5 5 0 016 0\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>",
+		meh: "<path d=\"M15 10V9\"/><path d=\"M8 16h8\"/><path d=\"M9 10V9\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>",
+		laugh: "<path d=\"M15 10V9\"/><path d=\"M7.084 14.302a5.12 5.12 0 009.833 0 .24.24 0 00-.235-.302H7.32a.24.24 0 00-.235.302\"/><path d=\"M9 10V9\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>",
+		angry: "<path d=\"M15 12v-1.584\"/><path d=\"M17 10a5 5 0 00-3 1\"/><path d=\"M7 10a5 5 0 013 1\"/><path d=\"M9 12v-1.584\"/><path d=\"M9 17a5 5 0 016.001 0\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>",
+		fingerprint: "<path d=\"M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4\"/><path d=\"M14 13.12c0 2.38 0 6.38-1 8.88\"/><path d=\"M17.29 21.02c.12-.6.43-2.3.5-3.02\"/><path d=\"M2 12a10 10 0 0 1 18-6\"/><path d=\"M2 16h.01\"/><path d=\"M21.8 16c.2-2 .131-5.354 0-6\"/><path d=\"M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2\"/><path d=\"M8.65 22c.21-.66.45-1.32.57-2\"/><path d=\"M9 6.8a6 6 0 0 1 9 5.2v2\"/>",
+		"scan-face": "<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M8 14s1.5 2 4 2 4-2 4-2\"/><path d=\"M9 9h.01\"/><path d=\"M15 9h.01\"/>",
+		"log-in": "<path d=\"m10 17 5-5-5-5\"/><path d=\"M15 12H3\"/><path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"/>",
+		"log-out": "<path d=\"m16 17 5-5-5-5\"/><path d=\"M21 12H9\"/><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>",
+		package: "<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><polyline points=\"3.29 7 12 12 20.71 7\"/><path d=\"m7.5 4.27 9 5.15\"/>",
+		truck: "<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\"/><path d=\"M15 18H9\"/><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/>",
+		receipt: "<path d=\"M12 17V7\"/><path d=\"M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8\"/><path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\"/>",
+		gift: "<path d=\"M12 7v14\"/><path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\"/><path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\"/><rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\"/>",
+		trophy: "<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\"/><path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\"/><path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\"/><path d=\"M4 22h16\"/><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"/><path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\"/>",
+		award: "<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\"/><circle cx=\"12\" cy=\"8\" r=\"6\"/>",
+		flag: "<path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\"/>",
+		banknote: "<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/>",
+		"party-popper": "<path d=\"M5.8 11.3 2 22l10.7-3.79\"/><path d=\"M4 3h.01\"/><path d=\"M22 8h.01\"/><path d=\"M15 2h.01\"/><path d=\"M22 20h.01\"/><path d=\"m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10\"/><path d=\"m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17\"/><path d=\"m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7\"/><path d=\"M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z\"/>",
+		bold: "<path d=\"M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8\"/>",
+		italic: "<line x1=\"19\" x2=\"10\" y1=\"4\" y2=\"4\"/><line x1=\"14\" x2=\"5\" y1=\"20\" y2=\"20\"/><line x1=\"15\" x2=\"9\" y1=\"4\" y2=\"20\"/>",
+		underline: "<path d=\"M6 4v6a6 6 0 0 0 12 0V4\"/><line x1=\"4\" x2=\"20\" y1=\"20\" y2=\"20\"/>",
+		type: "<path d=\"M12 4v16\"/><path d=\"M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2\"/><path d=\"M9 20h6\"/>",
+		"align-left": "<path d=\"M21 5H3\"/><path d=\"M15 12H3\"/><path d=\"M17 19H3\"/>",
+		"align-center": "<path d=\"M21 5H3\"/><path d=\"M17 12H7\"/><path d=\"M19 19H5\"/>",
+		"align-right": "<path d=\"M21 5H3\"/><path d=\"M21 12H9\"/><path d=\"M21 19H7\"/>",
+		table: "<path d=\"M12 3v18\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M3 15h18\"/>",
+		columns: "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M12 3v18\"/>",
+		rows: "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M3 12h18\"/>",
+		kanban: "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M8 7v7\"/><path d=\"M12 7v4\"/><path d=\"M16 7v9\"/>",
+		gallery: "<path d=\"M2 3v18\"/><rect width=\"12\" height=\"18\" x=\"6\" y=\"3\" rx=\"2\"/><path d=\"M22 3v18\"/>",
+		phone: "<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>",
+		monitor: "<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/>",
+		tablet: "<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\" ry=\"2\"/><line x1=\"12\" x2=\"12.01\" y1=\"18\" y2=\"18\"/>",
+		"bell-off": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742\"/><path d=\"m2 2 20 20\"/><path d=\"M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05\"/>",
+		volume: "<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/><path d=\"M16 9a5 5 0 0 1 0 6\"/><path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"/>",
+		camera: "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>",
+		map: "<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/><path d=\"M15 5.764v15\"/><path d=\"M9 3.236v15\"/>",
+		shield: "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>"
+	};
+	var icons = (defs) => Object.assign(iconDefs, defs);
+	var icon$30 = (name, size) => {
+		if (!iconDefs[name]) console.warn(`UI: no icon named "${name}"`);
+		return `<svg class="ui-icon"${size ? ` data-size="${size}"` : ""} viewBox="0 0 24 24" aria-hidden="true">${iconDefs[name] || ""}</svg>`;
+	};
+	// src/lib/ui/ui.ts
+	var topics$2 = [];
+	var items = /* @__PURE__ */ new Map();
+	var parts$1 = {};
+	var tokenGroups = [];
+	var UI = {
+		topics: topics$2,
+		items,
+		parts: parts$1,
+		tokenGroups
+	};
+	var $$31 = (s, r = document) => r.querySelector(s);
+	var $$$29 = (s, r = document) => Array.from(r.querySelectorAll(s));
+	var on$31 = (el, ev, fn, o) => el.addEventListener(ev, fn, o);
+	UI.$ = $$31;
+	UI.$$ = $$$29;
+	UI.on = on$31;
+	var systems = [];
+	UI.systems = systems;
+	UI.system = (def) => {
+		if (!systems.some((s) => s.id === def.id)) systems.push({
+			prefix: def.id + "-",
+			...def
+		});
+	};
+	UI.system({
+		id: "ui",
+		ko: "UI 시스템",
+		en: "UI",
+		prefix: "ui-"
+	});
+	UI.system({
+		id: "drawing",
+		ko: "도면 시스템",
+		en: "Drawing",
+		prefix: "draw-",
+		issue: 8
+	});
+	UI.system({
+		id: "layout",
+		ko: "레이아웃 시스템",
+		en: "Layout",
+		prefix: "layout-",
+		issue: 9
+	});
+	var systemOf = (id) => systems.find((s) => s.id === id) || systems[0];
+	UI.prefix = (id) => {
+		const p = (items.get(id) || {}).prefix;
+		return p != null ? p : "ui-";
+	};
+	UI.topic = (def) => {
+		def.kind = def.kind || "component";
+		def.system = systemOf(def.system || "ui").id;
+		def.items.forEach((it) => {
+			it.topic = def.id;
+			it.system = def.system;
+			it.prefix = it.prefix != null ? it.prefix : def.prefix != null ? def.prefix : systemOf(def.system).prefix;
+			it.kind = it.kind || def.kind;
+			it.figma = it.figma || `${def.en} / ${it.en}`;
+			it.props = it.props || {};
+			if (items.has(it.id)) console.error(`UI: the id "${it.id}" is registered twice (${items.get(it.id).topic}, ${def.id})`);
+			items.set(it.id, it);
+		});
+		topics$2.push(def);
+	};
+	UI.tokens = (groups) => {
+		tokenGroups.push(...groups);
+	};
+	UI.cssVar = (path) => "--" + path.replace(/\//g, "-");
+	UI.defaults = (it) => Object.fromEntries(Object.entries(it.props || {}).map(([k, v]) => [k, v[0]]));
+	UI.figmaWord = (s) => {
+		const t = String(s).replace(/-/g, " ");
+		return t.charAt(0).toUpperCase() + t.slice(1);
+	};
+	UI.figmaProp = (k, v) => `${UI.figmaWord(k)}=${UI.figmaWord(v)}`;
+	UI.catalog = () => ({
+		note: "Generated from src/lib/ui/topics/*.js and the tokens.js registries. Do not edit; run scripts/export-catalog.mjs.",
+		rule: "Figma component \"<Topic> / <Name>\" = HTML class \"<prefix><id>\" (the prefix is the system's: ui-, draw-, layout-). Figma property \"Prop=Value\" = HTML attribute data-prop=\"value\" (kebab-case). Token path \"color/ink\" = CSS custom property --color-ink.",
+		systems: systems.map((s) => ({
+			id: s.id,
+			ko: s.ko,
+			en: s.en,
+			prefix: s.prefix,
+			topics: topics$2.filter((t) => t.system === s.id).map((t) => t.id)
+		})),
+		topics: topics$2.map((t) => ({
+			id: t.id,
+			ko: t.ko,
+			en: t.en,
+			system: t.system,
+			group: t.group,
+			kind: t.kind,
+			note: t.note,
+			items: t.items.map((it) => ({
+				id: it.id,
+				ko: it.ko,
+				en: it.en,
+				also: it.also || [],
+				kind: it.kind,
+				avoid: !!it.avoid,
+				keywords: it.keywords || [],
+				use: it.use || "",
+				diff: it.diff || {},
+				figma: {
+					component: it.figma,
+					properties: Object.fromEntries(Object.entries(it.props).map(([k, v]) => [UI.figmaWord(k), v.map(UI.figmaWord)]))
+				},
+				html: {
+					class: it.prefix + it.id,
+					attributes: Object.fromEntries(Object.entries(it.props).map(([k, v]) => ["data-" + k, v]))
+				},
+				defaults: UI.defaults(it),
+				parts: it.parts || {},
+				tokens: it.tokens || []
+			}))
+		})),
+		tokens: tokenGroups.flatMap((g) => g.items.map((t) => ({
+			path: t.path,
+			css: UI.cssVar(t.path),
+			type: t.type,
+			group: g.en,
+			system: g.system || "shared",
+			ko: t.ko,
+			derived: t.edit === false
+		})))
+	});
+	UI.esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({
+		"&": "&amp;",
+		"<": "&lt;",
+		">": "&gt;",
+		"\"": "&quot;"
+	})[c]);
+	var uid = 0;
+	UI.uid = (p = "u") => `${p}-${++uid}`;
+	UI.attrs = (id, p = {}, more = "") => `class="${UI.prefix(id)}${id}${more ? " " + more : ""}"` + Object.entries(p).map(([k, v]) => v === void 0 || v === null ? "" : ` data-${k}="${UI.esc(v)}"`).join("");
+	UI.icons = icons;
+	UI.icon = icon$30;
+	UI.pic = () => "<svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg>";
+	// src/lib/ui/behaviours.ts
+	var parts = UI.parts;
+	UI.part = (name, fn) => {
+		parts[name] = fn;
+	};
+	UI.init = (root = document) => {
+		$$$29("[data-ui]", root).forEach((el) => {
+			if (el.uiReady) return;
+			el.uiReady = true;
+			el.dataset.ui.split(/\s+/).forEach((n) => {
+				if (!parts[n]) return console.warn(`UI: no part named "${n}"`);
+				try {
+					parts[n](el);
+				} catch (err) {
+					console.error(`UI: part "${n}" failed`, err);
+				}
+			});
+		});
+	};
+	UI.float = (trigger, panel, opt = {}) => {
+		const outside = (e) => {
+			if (!panel.contains(e.target) && !trigger.contains(e.target)) api.close(false);
+		};
+		const api = {
+			get isOpen() {
+				return !panel.hidden;
+			},
+			open() {
+				if (!panel.hidden) return;
+				panel.hidden = false;
+				trigger.setAttribute("aria-expanded", "true");
+				document.addEventListener("pointerdown", outside, true);
+				if (opt.onOpen) opt.onOpen();
+			},
+			close(refocus) {
+				if (panel.hidden) return;
+				panel.hidden = true;
+				trigger.setAttribute("aria-expanded", "false");
+				document.removeEventListener("pointerdown", outside, true);
+				if (opt.onClose) opt.onClose();
+				if (refocus) trigger.focus();
+			},
+			toggle() {
+				panel.hidden ? api.open() : api.close(false);
+			}
+		};
+		const esc = (e) => {
+			if (e.key === "Escape" && !panel.hidden) {
+				e.stopPropagation();
+				api.close(true);
+			}
+		};
+		on$31(panel, "keydown", esc);
+		on$31(trigger, "keydown", esc);
+		return api;
+	};
+	UI.rove = (panel, selector, e) => {
+		const list = $$$29(selector, panel).filter((i) => !i.hidden && i.getAttribute("aria-disabled") !== "true" && !i.disabled);
+		if (!list.length) return;
+		const i = list.indexOf(document.activeElement);
+		const next = {
+			ArrowDown: list[(i + 1) % list.length],
+			ArrowUp: list[(i - 1 + list.length) % list.length],
+			Home: list[0],
+			End: list[list.length - 1]
+		}[e.key];
+		if (next) {
+			e.preventDefault();
+			next.focus();
+		}
+	};
+	UI.open = (d) => {
+		if (!d || d.open) return;
+		d.classList.remove("is-closing");
+		d.showModal();
+	};
+	UI.close = (d) => {
+		if (!d || !d.open || d.classList.contains("is-closing")) return;
+		d.classList.add("is-closing");
+		let done = false;
+		const end = () => {
+			if (done) return;
+			done = true;
+			$$$29(".ui-toast-region, .ui-snackbar-region", d).forEach((r) => ($$$29("dialog[open]").filter((x) => x !== d && !x.classList.contains("is-closing")).pop() || document.body).append(r));
+			d.classList.remove("is-closing");
+			d.close();
+		};
+		on$31(d, "animationend", end, { once: true });
+		setTimeout(end, 260);
+	};
+	on$31(document, "click", (e) => {
+		const opener = e.target.closest("[data-open]");
+		if (opener) UI.open($$31(opener.dataset.open));
+		const closer = e.target.closest("[data-close]");
+		if (closer) UI.close(closer.closest("dialog"));
+		if (e.target.matches && e.target.matches("dialog.ui-layer") && e.target.dataset.strict !== "true") UI.close(e.target);
+		const t = e.target.closest("[data-toast]");
+		if (t) UI.toast(t.dataset.toast, { type: t.dataset.toastType });
+		const s = e.target.closest("[data-snackbar]");
+		if (s) UI.snackbar(s.dataset.snackbar, {
+			action: s.dataset.snackbarAction,
+			done: s.dataset.snackbarDone
+		});
+		const g = e.target.closest("[data-toggle]");
+		if (g) g.setAttribute("aria-pressed", String(g.getAttribute("aria-pressed") !== "true"));
+		if (e.target.closest("a[href=\"#\"]")) e.preventDefault();
+	});
+	on$31(document, "cancel", (e) => {
+		if (e.target.matches && e.target.matches("dialog.ui-layer")) {
+			e.preventDefault();
+			UI.close(e.target);
+		}
+	}, true);
+	var region = (kind) => {
+		let r = $$31(`.ui-${kind}-region`);
+		if (!r) {
+			r = document.createElement("div");
+			r.className = `ui-${kind}-region`;
+			r.setAttribute("role", "status");
+			r.setAttribute("aria-live", "polite");
+			document.body.append(r);
+		}
+		($$$29("dialog[open]").filter((d) => !d.classList.contains("is-closing")).pop() || document.body).append(r);
+		return r;
+	};
+	var leave = (el) => {
+		el.classList.add("is-leaving");
+		setTimeout(() => el.remove(), 200);
+	};
+	UI.toast = (text, opt = {}) => {
+		const el = document.createElement("div");
+		el.className = "ui-toast";
+		el.dataset.type = opt.type || "neutral";
+		const icon = {
+			success: "check",
+			danger: "alert"
+		}[el.dataset.type];
+		el.innerHTML = (icon ? UI.icon(icon) : "") + `<span>${UI.esc(text)}</span>`;
+		region("toast").append(el);
+		setTimeout(() => leave(el), opt.duration || 2400);
+		return el;
+	};
+	UI.snackbar = (text, opt = {}) => {
+		const el = document.createElement("div");
+		el.className = "ui-snackbar";
+		el.innerHTML = `<span>${UI.esc(text)}</span>`;
+		const timer = setTimeout(() => leave(el), opt.duration || 5e3);
+		if (opt.action) {
+			const b = document.createElement("button");
+			b.type = "button";
+			b.className = "ui-snackbar__action";
+			b.textContent = opt.action;
+			on$31(b, "click", () => {
+				clearTimeout(timer);
+				leave(el);
+				if (opt.onAction) opt.onAction();
+				if (opt.done) UI.toast(opt.done);
+			});
+			el.append(b);
+		}
+		region("snackbar").replaceChildren(el);
+		return el;
+	};
+	UI.part("menu", (el) => {
+		const btn = $$31("[aria-haspopup]", el), panel = $$31("[role=menu]", el);
+		const f = UI.float(btn, panel, { onOpen: () => {
+			const first = $$31("[role^=menuitem]", panel);
+			if (first) first.focus();
+		} });
+		on$31(btn, "click", f.toggle);
+		on$31(btn, "keydown", (e) => {
+			if (e.key === "ArrowDown") {
+				e.preventDefault();
+				f.open();
+			}
+		});
+		on$31(panel, "keydown", (e) => {
+			UI.rove(panel, "[role^=menuitem]", e);
+			if (e.key === "Tab") f.close(false);
+		});
+		on$31(panel, "click", (e) => {
+			const it = e.target.closest("[role^=menuitem]");
+			if (!it || it.getAttribute("aria-disabled") === "true") return;
+			if (it.getAttribute("role") === "menuitemradio") $$$29("[role=menuitemradio]", panel).forEach((x) => x.setAttribute("aria-checked", String(x === it)));
+			f.close(true);
+			el.dispatchEvent(new CustomEvent("ui-pick", {
+				bubbles: true,
+				detail: it
+			}));
+		});
+	});
+	UI.part("tabs", (el) => {
+		const tabs = $$$29("[role=tab]", el), panels = $$$29("[role=tabpanel]", el);
+		const pick = (t, focus) => {
+			tabs.forEach((x, i) => {
+				const sel = x === t;
+				x.setAttribute("aria-selected", String(sel));
+				x.tabIndex = sel ? 0 : -1;
+				if (panels[i]) panels[i].hidden = !sel;
+			});
+			if (focus) t.focus();
+			el.dispatchEvent(new CustomEvent("ui-pick", {
+				bubbles: true,
+				detail: t
+			}));
+		};
+		tabs.forEach((t) => on$31(t, "click", () => pick(t)));
+		on$31(el, "keydown", (e) => {
+			const i = tabs.indexOf(document.activeElement), k = {
+				ArrowRight: 1,
+				ArrowLeft: -1
+			}[e.key];
+			if (i < 0 || !k) return;
+			e.preventDefault();
+			pick(tabs[(i + k + tabs.length) % tabs.length], true);
+		});
+	});
+	UI.part("radios", (el) => {
+		const list = $$$29("[role=radio]", el);
+		const pick = (t, focus) => {
+			list.forEach((x) => {
+				const sel = x === t;
+				x.setAttribute("aria-checked", String(sel));
+				x.tabIndex = sel ? 0 : -1;
+			});
+			if (focus) t.focus();
+			el.dataset.value = t.dataset.value || t.textContent.trim();
+			el.dispatchEvent(new CustomEvent("ui-pick", {
+				bubbles: true,
+				detail: t
+			}));
+		};
+		list.forEach((t) => on$31(t, "click", () => pick(t)));
+		on$31(el, "keydown", (e) => {
+			const i = list.indexOf(document.activeElement), k = {
+				ArrowRight: 1,
+				ArrowDown: 1,
+				ArrowLeft: -1,
+				ArrowUp: -1
+			}[e.key];
+			if (i < 0 || !k) return;
+			e.preventDefault();
+			pick(list[(i + k + list.length) % list.length], true);
+		});
+	});
+	UI.part("pick", (el) => {
+		on$31(el, "click", (e) => {
+			const it = e.target.closest("[data-pick]");
+			if (!it || !el.contains(it)) return;
+			$$$29("[data-pick]", el).forEach((x) => x === it ? x.setAttribute("aria-current", el.dataset.current || "page") : x.removeAttribute("aria-current"));
+		});
+	});
+	// src/lib/ui/topics/basics.ts
+	var { icon: icon$29, attrs: attrs$26, pic: pic$9, $: $$30, $$: $$$28, on: on$30 } = UI;
+	var button = (p = {}) => {
+		const { label = "저장", glyph = "plus", ...v } = {
+			variant: "secondary",
+			size: "m",
+			icon: "none",
+			state: "default",
+			...p
+		};
+		return `<button type="button" ${attrs$26("button", v)}${v.state === "disabled" ? " disabled" : ""}${v.icon === "only" ? ` aria-label="${label}"` : ""}>${v.icon !== "none" ? icon$29(glyph) : ""}${v.icon !== "only" ? label : ""}</button>`;
+	};
+	UI.button = button;
+	var tagSigns = {
+		ok: "check",
+		warn: "alert",
+		danger: "x-circle",
+		info: "info"
+	};
+	var tagWords = {
+		neutral: "진행 중",
+		ok: "완료",
+		warn: "보류",
+		danger: "반려",
+		info: "검토"
+	};
+	var tag$1 = (tone, word) => `<span ${attrs$26("tag", { tone })}>${tagSigns[tone] ? icon$29(tagSigns[tone]) : ""}${word || tagWords[tone]}</span>`;
+	UI.tag = tag$1;
+	var listRows = [
+		["배치도", "A-001"],
+		["1층 평면도", "A-101"],
+		["단면도", "A-201"]
+	];
+	var tableRows = [
+		[
+			"도면",
+			12,
+			"완료"
+		],
+		[
+			"모형",
+			3,
+			"진행"
+		],
+		[
+			"사진",
+			48,
+			"대기"
+		]
+	];
+	var basics = {
+		id: "basics",
+		ko: "기본 부품",
+		en: "Basics",
+		group: "parts",
+		note: "어느 화면에나 들어가는 것",
+		items: [
+			{
+				id: "button",
+				ko: "버튼",
+				en: "Button",
+				also: ["CTA", "단추"],
+				keywords: [
+					"누르는 네모",
+					"검은 단추",
+					"확인 취소",
+					"실행하는 것",
+					"저장 버튼"
+				],
+				use: "일을 실행할 때. 주 버튼은 한 화면에 하나.",
+				diff: { link: "옮겨 가지 않고 일을 한다" },
+				props: {
+					variant: [
+						"primary",
+						"secondary",
+						"ghost",
+						"danger"
+					],
+					size: ["m", "s"],
+					icon: [
+						"none",
+						"start",
+						"only"
+					],
+					state: [
+						"default",
+						"hover",
+						"pressed",
+						"focus",
+						"disabled"
+					]
+				},
+				labels: {
+					start: "앞에",
+					only: "아이콘만"
+				},
+				parts: {
+					"글": "label",
+					"아이콘": "icon"
+				},
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/line",
+					"color/cta",
+					"color/cta-hover",
+					"color/on-cta",
+					"color/danger",
+					"color/danger-subtle",
+					"type/body",
+					"type/label",
+					"space/1",
+					"space/2",
+					"space/3",
+					"size/control",
+					"size/control-s",
+					"radius/s",
+					"line/hair",
+					"motion/fast"
+				],
+				render: (p) => button({
+					...p,
+					label: {
+						primary: "저장",
+						secondary: "취소",
+						ghost: "건너뛰기",
+						danger: "지우기"
+					}[p.variant]
+				}),
+				stage: () => button({
+					variant: "primary",
+					label: "저장"
+				}) + button({ label: "취소" }) + button({
+					icon: "only",
+					label: "더하기"
+				})
+			},
+			{
+				id: "link",
+				ko: "링크",
+				en: "Link",
+				also: ["텍스트 링크", "하이퍼링크"],
+				keywords: [
+					"밑줄 친 글자",
+					"누르면 다른 곳으로",
+					"바로가기"
+				],
+				use: "다른 곳으로 옮겨 갈 때.",
+				diff: { button: "일을 하지 않고 옮겨 간다" },
+				props: {
+					type: [
+						"inline",
+						"external",
+						"standalone"
+					],
+					state: [
+						"default",
+						"hover",
+						"visited",
+						"focus"
+					]
+				},
+				labels: {
+					inline: "글 속",
+					external: "바깥으로",
+					standalone: "홀로",
+					visited: "가 본 곳"
+				},
+				tokens: [
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/info"
+				],
+				render: (p) => `<a href="#" ${attrs$26("link", p)}>${{
+					inline: "제출 안내",
+					external: "원문 보기",
+					standalone: "전체 보기"
+				}[p.type]}${p.type === "external" ? icon$29("arrow-up-right", "s") : p.type === "standalone" ? icon$29("arrow-right", "s") : ""}</a>`,
+				stage: () => `<p style="text-align:center">자세한 기준은 <a href="#" class="ui-link" data-type="inline">제출 안내</a>에 있습니다.<br><a href="#" class="ui-link" data-type="external">원문 보기${icon$29("arrow-up-right", "s")}</a></p>`
+			},
+			{
+				id: "card",
+				ko: "카드",
+				en: "Card",
+				also: ["카드 UI", "타일"],
+				keywords: [
+					"그림과 글이 든 네모 상자",
+					"누르는 상자",
+					"썸네일과 제목"
+				],
+				use: "그림과 글을 한 덩어리로 묶어 누르게 할 때.",
+				props: {
+					layout: ["horizontal", "vertical"],
+					state: [
+						"default",
+						"hover",
+						"selected"
+					]
+				},
+				parts: {
+					"그림": "media",
+					"제목": "title",
+					"곁글": "meta",
+					"동작": "action"
+				},
+				tokens: [
+					"color/surface",
+					"color/ground-2",
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-3",
+					"color/line",
+					"color/line-2",
+					"color/focus",
+					"type/label",
+					"space/1",
+					"space/2",
+					"space/3",
+					"size/control-s",
+					"radius/s",
+					"radius/m",
+					"line/hair",
+					"motion/fast"
+				],
+				render: (p) => `<article ${attrs$26("card", p)}><span class="ui-card__pic">${pic$9("plan")}</span><span class="ui-card__body"><a href="#" class="ui-card__title">1층 평면도</a><span class="ui-card__meta">A-101 / 1:200</span></span><button type="button" class="ui-card__action" data-toggle aria-pressed="false" aria-label="담아 두기">${icon$29("bookmark")}</button></article>`
+			},
+			{
+				id: "list",
+				ko: "리스트",
+				en: "List",
+				also: ["목록", "리스트 아이템"],
+				keywords: [
+					"한 줄씩 쌓인 것",
+					"줄 목록",
+					"오른쪽 화살표가 있는 줄"
+				],
+				use: "같은 종류를 한 줄씩 세워 보여 줄 때.",
+				props: {
+					leading: [
+						"none",
+						"icon",
+						"avatar"
+					],
+					density: ["regular", "compact"],
+					state: [
+						"default",
+						"hover",
+						"selected"
+					]
+				},
+				labels: {
+					leading: "앞머리",
+					regular: "보통",
+					compact: "촘촘히",
+					avatar: "아바타"
+				},
+				parts: {
+					"앞머리": "leading",
+					"제목": "title",
+					"곁글": "meta",
+					"꼬리": "trailing"
+				},
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/selected",
+					"color/ink-3",
+					"type/label",
+					"type/small",
+					"font/mono",
+					"space/2",
+					"size/control",
+					"size/control-s",
+					"radius/s"
+				],
+				wide: true,
+				render: (p) => `<ul ${attrs$26("list", p)} data-ui="pick" data-current="true">${listRows.map(([t, m], i) => `<li><button type="button" class="ui-list__row" data-pick${i === 1 && p.state !== "default" ? ` data-state="${p.state}"` : ""}>${p.leading === "icon" ? icon$29("file") : p.leading === "avatar" ? `<span class="ui-avatar" data-size="s">${t[0]}</span>` : ""}<span class="ui-list__title">${t}</span><span class="ui-list__meta">${m}</span>${icon$29("chevron-right", "s")}</button></li>`).join("")}</ul>`
+			},
+			{
+				id: "table",
+				ko: "테이블",
+				en: "Table",
+				also: ["표", "데이터 그리드"],
+				keywords: [
+					"가로세로 칸",
+					"엑셀 같은 표",
+					"머리줄을 누르면 정렬"
+				],
+				use: "여러 값을 가로세로로 견줄 때.",
+				props: {
+					density: ["regular", "compact"],
+					state: [
+						"default",
+						"hover",
+						"selected"
+					]
+				},
+				labels: {
+					regular: "보통",
+					compact: "촘촘히"
+				},
+				parts: {
+					"머리줄": "header-row",
+					"줄": "row",
+					"칸": "cell",
+					"정렬 표시": "sort-indicator"
+				},
+				tokens: [
+					"color/ground-2",
+					"color/hover",
+					"color/selected",
+					"color/ink",
+					"color/ink-4",
+					"color/line",
+					"type/label",
+					"font/sans",
+					"font/mono",
+					"space/1",
+					"space/2",
+					"radius/s",
+					"line/hair"
+				],
+				wide: true,
+				render: (p) => `<div class="ui-table-wrap"><table ${attrs$26("table", p)} data-ui="table-sort"><thead><tr><th><button type="button">항목</button></th><th data-type="num"><button type="button">수량</button></th><th><button type="button">상태</button></th></tr></thead><tbody>${tableRows.map(([a, b, c], i) => `<tr${i === 1 && p.state !== "default" ? ` data-state="${p.state}"` : ""}><td>${a}</td><td data-type="num">${b}</td><td>${c}</td></tr>`).join("")}</tbody></table></div>`
+			},
+			{
+				id: "accordion",
+				ko: "아코디언",
+				en: "Accordion",
+				also: [
+					"접기 펼치기",
+					"디스클로저",
+					"FAQ"
+				],
+				keywords: [
+					"누르면 펼쳐지는 줄",
+					"접었다 폈다",
+					"화살표가 돌아가는 줄"
+				],
+				use: "긴 내용을 접어 두고 하나씩 펼칠 때.",
+				props: {
+					expanded: ["false", "true"],
+					state: ["default", "hover"]
+				},
+				parts: {
+					"머리": "header",
+					"화살표": "chevron",
+					"속": "panel"
+				},
+				tokens: [
+					"color/hover",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"type/label",
+					"space/1",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => `<div ${attrs$26("accordion", p)}><details${p.expanded === "true" ? " open" : ""}><summary${p.state === "hover" ? " data-state=\"hover\"" : ""}>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details></div>`,
+				stage: () => {
+					const n = UI.uid("acc");
+					return `<div class="ui-accordion"><details name="${n}" open><summary>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details><details name="${n}"><summary>일정</summary><p class="ui-accordion__panel">접수는 금요일 17시까지.</p></details><details name="${n}"><summary>문의</summary><p class="ui-accordion__panel">게시판에 남겨 주세요.</p></details></div>`;
+				}
+			},
+			{
+				id: "chip",
+				ko: "칩",
+				en: "Chip",
+				also: [
+					"필터 칩",
+					"인풋 칩",
+					"필"
+				],
+				keywords: [
+					"알약 모양 단추",
+					"둥근 꼬리표를 누름",
+					"조건 고르기",
+					"엑스로 지우는 알약"
+				],
+				use: "조건을 켜고 끄거나, 고른 것을 지울 때.",
+				diff: {
+					tag: "누를 수 있다",
+					badge: "수가 아니라 조건이나 고른 것"
+				},
+				props: {
+					type: ["filter", "input"],
+					selected: ["false", "true"],
+					state: [
+						"default",
+						"hover",
+						"focus",
+						"disabled"
+					]
+				},
+				labels: {
+					filter: "거르기",
+					input: "고른 것"
+				},
+				parts: {
+					"글": "label",
+					"체크": "check",
+					"지우기": "remove"
+				},
+				tokens: [
+					"color/surface",
+					"color/ground-2",
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"type/label",
+					"type/small",
+					"space/1",
+					"size/control-s",
+					"radius/s",
+					"radius/pill",
+					"line/hair",
+					"motion/fast"
+				],
+				render: (p) => p.type === "input" ? `<span ${attrs$26("chip", p)}>2026<button type="button" class="ui-chip__remove" aria-label="2026 지우기"${p.state === "disabled" ? " disabled" : ""}>${icon$29("close", "s")}</button></span>` : `<button type="button" ${attrs$26("chip", p)} data-toggle aria-pressed="${p.selected}"${p.state === "disabled" ? " disabled" : ""}>평면</button>`,
+				stage: () => `<div class="demo-basics-row" style="flex-wrap:wrap" data-ui="chips">${[
+					"평면",
+					"단면",
+					"배치"
+				].map((t, i) => `<button type="button" class="ui-chip" data-type="filter" data-toggle aria-pressed="${i === 0}">${t}</button>`).join("")}<span class="ui-chip" data-type="input">2026<button type="button" class="ui-chip__remove" aria-label="2026 지우기">${icon$29("close", "s")}</button></span><button type="button" class="ui-chip" data-type="add" hidden>${icon$29("plus", "s")}연도</button></div>`
+			},
+			{
+				id: "tag",
+				ko: "태그",
+				en: "Tag",
+				also: ["라벨", "상태 표시"],
+				keywords: [
+					"작은 네모 꼬리표",
+					"상태 글자",
+					"분류 딱지",
+					"표지가 붙은 색 글자"
+				],
+				use: "분류나 상태를 붙여 보여 줄 때.",
+				diff: {
+					chip: "누르지 않는다",
+					badge: "수가 아니라 글"
+				},
+				props: { tone: [
+					"neutral",
+					"ok",
+					"warn",
+					"danger",
+					"info"
+				] },
+				labels: {
+					ok: "끝남",
+					warn: "주의",
+					danger: "오류",
+					info: "정보"
+				},
+				parts: {
+					"표지": "sign",
+					"글": "label"
+				},
+				tokens: [
+					"color/ground-2",
+					"color/ink-2",
+					"color/ok",
+					"color/warn",
+					"color/danger",
+					"color/info",
+					"type/small",
+					"radius/pill",
+					"line/hair"
+				],
+				render: (p) => tag$1(p.tone),
+				stage: () => [
+					"neutral",
+					"ok",
+					"warn",
+					"danger"
+				].map((t) => tag$1(t)).join("")
+			},
+			{
+				id: "avatar",
+				ko: "아바타",
+				en: "Avatar",
+				also: ["프로필 사진", "프로필 이미지"],
+				keywords: [
+					"동그란 얼굴",
+					"이름 첫 글자 동그라미",
+					"사람 표시"
+				],
+				use: "사람을 작은 원으로 나타낼 때.",
+				props: {
+					type: ["initial", "icon"],
+					size: [
+						"m",
+						"s",
+						"l"
+					],
+					status: ["none", "online"]
+				},
+				labels: {
+					initial: "첫 글자",
+					online: "접속 중"
+				},
+				tokens: [
+					"color/surface",
+					"color/ground-2",
+					"color/ink-2",
+					"color/line",
+					"color/cta",
+					"color/on-cta",
+					"color/ok",
+					"type/title",
+					"type/label",
+					"type/small",
+					"radius/pill",
+					"line/hair"
+				],
+				render: (p) => `<span ${attrs$26("avatar", p)}>${p.type === "icon" ? icon$29("user") : "김"}</span>`,
+				stage: () => `<span class="demo-basics-person"><span class="ui-avatar" data-status="online">김</span><span><b>김설계</b><span>건축가</span></span></span><span class="ui-avatar-group"><span class="ui-avatar" data-tone="solid">이</span><span class="ui-avatar">박</span><span class="ui-avatar ui-mono">+3</span></span>`
+			},
+			{
+				id: "divider",
+				ko: "디바이더",
+				en: "Divider",
+				also: ["구분선", "세퍼레이터"],
+				keywords: [
+					"가르는 선",
+					"가는 줄",
+					"또는 이라고 적힌 선"
+				],
+				use: "덩어리 사이를 선으로 가를 때.",
+				props: {
+					orientation: ["horizontal", "vertical"],
+					type: ["plain", "label"]
+				},
+				labels: {
+					plain: "선만",
+					label: "글과 함께"
+				},
+				tokens: [
+					"color/ink-3",
+					"color/line",
+					"type/small",
+					"space/2",
+					"line/hair"
+				],
+				wide: true,
+				render: (p) => p.orientation === "vertical" ? `<span class="demo-basics-row">평면<i ${attrs$26("divider", p)}></i>단면<i ${attrs$26("divider", p)}></i>입면</span>` : p.type === "label" ? `<div ${attrs$26("divider", p)} role="separator">또는</div>` : `<hr ${attrs$26("divider", p)}>`,
+				stage: () => `<div class="demo-basics-stack"><span>위 묶음</span><hr class="ui-divider" data-orientation="horizontal"><span class="demo-basics-row" style="justify-content:flex-start">평면<i class="ui-divider" data-orientation="vertical"></i>단면<i class="ui-divider" data-orientation="vertical"></i>입면</span><div class="ui-divider" data-orientation="horizontal" data-type="label" role="separator">또는</div></div>`
+			}
+		]
+	};
+	UI.part("table-sort", (el) => {
+		const body = el.tBodies[0];
+		on$30(el.tHead, "click", (e) => {
+			const b = e.target.closest("button");
+			if (!b) return;
+			const th = b.closest("th"), i = th.cellIndex, dir = th.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending";
+			$$$28("th", el.tHead).forEach((x) => x.removeAttribute("aria-sort"));
+			th.setAttribute("aria-sort", dir);
+			const num = th.dataset.type === "num";
+			const rows = $$$28("tr", body).sort((a, c) => {
+				const x = a.cells[i].textContent.trim(), y = c.cells[i].textContent.trim();
+				const d = num ? x - y : x.localeCompare(y, "ko");
+				return dir === "ascending" ? d : -d;
+			});
+			body.append(...rows);
+		});
+	});
+	UI.part("chips", (el) => {
+		const add = $$30("[data-type=\"add\"]", el);
+		let removed = null;
+		on$30(el, "click", (e) => {
+			const x = e.target.closest(".ui-chip__remove");
+			if (x) {
+				removed = x.closest(".ui-chip");
+				removed.hidden = true;
+				if (add) {
+					add.hidden = false;
+					add.focus();
+				}
+			}
+			if (add && e.target.closest("[data-type=\"add\"]") && removed) {
+				removed.hidden = false;
+				add.hidden = true;
+				$$30("button", removed).focus();
+			}
+		});
+	});
+	// src/lib/ui/topics/button-states.ts
+	var { $: $$29, $$: $$$27, on: on$29 } = UI;
+	var btn$7 = (p) => UI.button(p);
+	var busy$1 = (p, t) => UI.buttonLoading ? UI.buttonLoading(p, t) : UI.button({
+		variant: p.variant,
+		label: t.label
+	});
+	var live$1 = (html, extra = "") => html.replace("<button", `<button data-live${extra ? " " + extra : ""}`);
+	var forced$1 = (html) => html.replace("<button", "<button inert tabindex=\"-1\"");
+	var words$3 = {
+		primary: "저장",
+		secondary: "취소",
+		ghost: "건너뛰기",
+		danger: "지우기"
+	};
+	var variants$1 = { variant: [
+		"primary",
+		"secondary",
+		"ghost",
+		"danger"
+	] };
+	var pair$2 = (drawn, name, liveHtml, before = "") => `<div class="demo-bs" data-ui="button-states-watch">
+      <div class="demo-bs__col">${forced$1(drawn)}<span class="demo-bs__cap">그려 둔 상태 · ${name}</span></div>
+      <div class="demo-bs__col">${before}${liveHtml}<span class="demo-bs__cap">직접 눌러 보기 · <span data-now>기본</span></span></div>
+    </div>`;
+	var buttonStates = {
+		id: "button-states",
+		ko: "버튼 상태",
+		en: "Button states",
+		group: "parts",
+		kind: "term",
+		note: "버튼 하나가 거치는 모습들",
+		items: [
+			{
+				id: "state-default",
+				ko: "기본 상태",
+				en: "Default",
+				also: [
+					"보통 상태",
+					"평소",
+					"enabled"
+				],
+				keywords: [
+					"아무것도 안 할 때의 버튼",
+					"평소 모습",
+					"누를 수 있는 상태"
+				],
+				use: "아무 일도 없을 때 버튼의 모습.",
+				diff: { "state-disabled": "누를 수 있다" },
+				props: variants$1,
+				labels: { danger: "위험" },
+				tokens: [],
+				render: (p) => btn$7({
+					variant: p.variant,
+					label: words$3[p.variant]
+				}),
+				stage: () => pair$2(btn$7({
+					variant: "primary",
+					label: "저장"
+				}), "기본", live$1(btn$7({
+					variant: "primary",
+					label: "저장"
+				}), "data-toast=\"저장했습니다\" data-toast-type=\"success\""))
+			},
+			{
+				id: "state-hover",
+				ko: "호버",
+				en: "Hover",
+				also: [
+					"마우스 오버",
+					"올림 상태",
+					"롤오버"
+				],
+				keywords: [
+					"마우스를 올리면 바탕이 짙어짐",
+					"포인터가 올라간 버튼",
+					"올려 두었을 때"
+				],
+				use: "포인터가 올라와 누를 수 있다고 알릴 때.",
+				diff: {
+					"state-focus": "포인터로 온 것",
+					tooltip: "버튼 자체가 바뀐다"
+				},
+				props: variants$1,
+				labels: { danger: "위험" },
+				tokens: ["color/hover", "color/cta-hover"],
+				render: (p) => btn$7({
+					variant: p.variant,
+					state: "hover",
+					label: words$3[p.variant]
+				}),
+				stage: () => pair$2(btn$7({
+					state: "hover",
+					label: "열기"
+				}), "올림", live$1(btn$7({ label: "열기" })))
+			},
+			{
+				id: "state-pressed",
+				ko: "눌림",
+				en: "Pressed",
+				also: [
+					"액티브",
+					"active",
+					"누른 상태"
+				],
+				keywords: [
+					"누르고 있는 동안 더 짙어짐",
+					"손가락이 닿은 순간",
+					"꾹 누른 버튼"
+				],
+				use: "누르는 그 순간을 손에 느끼게 할 때.",
+				diff: {
+					"state-selected": "손을 떼면 풀린다",
+					"state-hover": "누르는 동안만"
+				},
+				props: variants$1,
+				labels: { danger: "위험" },
+				tokens: ["color/press"],
+				render: (p) => btn$7({
+					variant: p.variant,
+					state: "pressed",
+					label: words$3[p.variant]
+				}),
+				stage: () => pair$2(btn$7({
+					state: "pressed",
+					label: "열기"
+				}), "누름", live$1(btn$7({ label: "열기" })))
+			},
+			{
+				id: "state-focus",
+				ko: "포커스",
+				en: "Focus",
+				also: [
+					"초점",
+					"포커스 링",
+					"focus visible"
+				],
+				keywords: [
+					"Tab 키로 오면 둘레에 테",
+					"키보드로 고른 버튼",
+					"버튼 둘레의 색 테두리"
+				],
+				use: "키보드로 지금 어디 있는지 보일 때.",
+				diff: {
+					"state-hover": "키보드로 온 것",
+					"state-selected": "잠시 머문 곳일 뿐"
+				},
+				props: variants$1,
+				labels: { danger: "위험" },
+				tokens: ["color/focus"],
+				render: (p) => btn$7({
+					variant: p.variant,
+					state: "focus",
+					label: words$3[p.variant]
+				}),
+				stage: () => pair$2(btn$7({
+					state: "focus",
+					label: "열기"
+				}), "초점", live$1(btn$7({ label: "열기" })))
+			},
+			{
+				id: "state-disabled",
+				ko: "비활성",
+				en: "Disabled",
+				also: [
+					"디세이블",
+					"꺼진 버튼",
+					"흐린 버튼"
+				],
+				keywords: [
+					"흐려서 못 누르는 버튼",
+					"조건이 차야 켜지는 버튼",
+					"회색 버튼"
+				],
+				use: "조건이 안 차서 아직 누를 수 없을 때.",
+				diff: {
+					"state-loading": "기다림이 아니라 못 누름",
+					"state-default": "누를 수 없다"
+				},
+				props: variants$1,
+				labels: { danger: "위험" },
+				tokens: [],
+				render: (p) => btn$7({
+					variant: p.variant,
+					state: "disabled",
+					label: words$3[p.variant]
+				}),
+				stage: () => pair$2(btn$7({
+					variant: "primary",
+					state: "disabled",
+					label: "제출"
+				}), "끔", live$1(btn$7({
+					variant: "primary",
+					state: "disabled",
+					label: "제출"
+				}), "data-toast=\"제출했습니다\" data-toast-type=\"success\""), `<label class="ui-checkbox" data-bs-gate><input type="checkbox"><span class="ui-checkbox__box"></span><span>다 읽었습니다</span></label>`)
+			},
+			{
+				id: "state-loading",
+				ko: "로딩",
+				en: "Loading",
+				also: [
+					"처리 중",
+					"기다림",
+					"busy"
+				],
+				keywords: [
+					"누르면 안에서 도는 원",
+					"저장 중이라고 바뀜",
+					"두 번 못 누르게 막음"
+				],
+				use: "누른 일이 끝날 때까지 기다리게 할 때.",
+				diff: {
+					"button-loading": "같은 것. 저쪽이 부품",
+					"state-disabled": "곧 끝나고 다시 켜진다"
+				},
+				props: { variant: ["primary", "secondary"] },
+				tokens: [],
+				render: (p) => busy$1({
+					variant: p.variant,
+					type: "inline",
+					state: "loading"
+				}, {
+					label: "저장",
+					busy: "저장 중",
+					done: "저장됨"
+				}),
+				stage: () => pair$2(busy$1({
+					variant: "primary",
+					type: "inline",
+					state: "loading"
+				}, {
+					label: "저장",
+					busy: "저장 중",
+					done: "저장됨"
+				}), "기다림", live$1(busy$1({
+					variant: "primary",
+					type: "inline"
+				}, {
+					label: "저장",
+					busy: "저장 중",
+					done: "저장됨"
+				})))
+			},
+			{
+				id: "state-selected",
+				ko: "선택됨",
+				en: "Selected",
+				also: [
+					"토글 켬",
+					"눌려 있는 상태",
+					"pressed toggle"
+				],
+				keywords: [
+					"눌린 채 남아 있는 버튼",
+					"켜 두면 바탕이 짙고 글자가 굵음",
+					"도구 켜고 끄기"
+				],
+				use: "켜고 끄는 버튼이 켜져 있을 때.",
+				diff: {
+					"state-pressed": "손을 떼도 남는다",
+					"segmented-control": "하나씩 따로 켜고 끈다"
+				},
+				parts: { "눌린 바탕": "pressed-ground" },
+				tokens: ["color/selected"],
+				stage: () => pair$2(btn$7({
+					icon: "start",
+					glyph: "grid",
+					label: "격자"
+				}).replace("class=\"ui-button\"", "class=\"ui-button ui-state-selected\" data-state=\"selected\" aria-pressed=\"true\""), "선택", live$1(btn$7({
+					icon: "start",
+					glyph: "pin",
+					label: "스냅"
+				}).replace("class=\"ui-button\"", "class=\"ui-button ui-state-selected\""), "data-toggle aria-pressed=\"false\""))
+			},
+			{
+				id: "state-success",
+				ko: "성공",
+				en: "Success",
+				also: [
+					"완료 상태",
+					"체크 표시",
+					"done"
+				],
+				keywords: [
+					"누른 뒤 체크로 바뀜",
+					"복사함이라고 잠깐 바뀜",
+					"끝났다고 버튼이 알림"
+				],
+				use: "누른 일이 끝났음을 버튼 자리에서 알릴 때.",
+				diff: {
+					toast: "버튼 자리에서 알린다",
+					"state-loading": "기다림 다음에 온다"
+				},
+				props: { variant: ["secondary", "primary"] },
+				tokens: ["color/ok", "color/ok-subtle"],
+				render: (p) => busy$1({
+					variant: p.variant,
+					type: "inline",
+					state: "success"
+				}, {
+					label: "복사",
+					busy: "복사 중",
+					done: "복사함"
+				}),
+				stage: () => pair$2(busy$1({
+					variant: "secondary",
+					type: "inline",
+					state: "success"
+				}, {
+					label: "복사",
+					busy: "복사 중",
+					done: "복사함"
+				}), "성공", live$1(busy$1({
+					variant: "secondary",
+					type: "inline"
+				}, {
+					label: "복사",
+					busy: "복사 중",
+					done: "복사함"
+				})))
+			},
+			{
+				id: "state-destructive",
+				ko: "위험 버튼",
+				en: "Destructive",
+				also: [
+					"삭제 버튼",
+					"데인저",
+					"빨간 버튼"
+				],
+				keywords: [
+					"빨간 글자 버튼",
+					"지우기 버튼",
+					"되돌릴 수 없는 일"
+				],
+				use: "지우기처럼 되돌리기 어려운 일을 할 때.",
+				diff: {
+					button: "버튼의 위험 종류",
+					"alert-dialog": "누르면 되묻기도 한다"
+				},
+				props: { state: [
+					"default",
+					"hover",
+					"focus",
+					"disabled"
+				] },
+				tokens: ["color/danger", "color/danger-subtle"],
+				render: (p) => btn$7({
+					variant: "danger",
+					state: p.state,
+					icon: "start",
+					glyph: "trash",
+					label: "지우기"
+				}),
+				stage: () => pair$2(btn$7({
+					variant: "danger",
+					icon: "start",
+					glyph: "trash",
+					label: "지우기"
+				}), "위험", live$1(btn$7({
+					variant: "danger",
+					icon: "start",
+					glyph: "trash",
+					label: "지우기"
+				}), "data-snackbar=\"도면 1장을 지웠습니다\" data-snackbar-action=\"되돌리기\" data-snackbar-done=\"되돌렸습니다\""))
+			}
+		]
+	};
+	UI.part("button-states-watch", (el) => {
+		const b = $$29("[data-live]", el), now = $$29("[data-now]", el), gate = $$29("[data-bs-gate] input", el);
+		if (!b || !now) return;
+		let over = false, down = false;
+		const say = () => {
+			const s = b.dataset.state;
+			let w;
+			if (b.disabled) w = "끔";
+			else if (s === "loading" || b.getAttribute("aria-busy") === "true") w = "기다림";
+			else if (s === "success") w = "성공";
+			else {
+				const l = [];
+				if (b.getAttribute("aria-pressed") === "true") l.push("선택");
+				if (down) l.push("누름");
+				else if (over) l.push("올림");
+				if (document.activeElement === b && b.matches(":focus-visible")) l.push("초점");
+				w = l.join(" · ") || "기본";
+			}
+			now.textContent = w;
+		};
+		on$29(b, "pointerenter", () => {
+			over = true;
+			say();
+		});
+		on$29(b, "pointerleave", () => {
+			over = false;
+			down = false;
+			say();
+		});
+		on$29(b, "pointerdown", () => {
+			down = true;
+			say();
+		});
+		on$29(document, "pointerup", () => {
+			if (down) {
+				down = false;
+				say();
+			}
+		});
+		on$29(b, "keydown", (e) => {
+			if (e.key === " " || e.key === "Enter") {
+				down = true;
+				say();
+			}
+		});
+		on$29(b, "keyup", () => {
+			down = false;
+			say();
+		});
+		on$29(b, "focus", () => setTimeout(say));
+		on$29(b, "blur", say);
+		new MutationObserver(say).observe(b, {
+			attributes: true,
+			attributeFilter: [
+				"disabled",
+				"aria-pressed",
+				"aria-busy",
+				"data-state"
+			]
+		});
+		if (gate) on$29(gate, "change", () => {
+			b.disabled = !gate.checked;
+			b.removeAttribute("data-state");
+		});
+		say();
+	});
+	// src/lib/ui/topics/form.ts
+	var { icon: icon$28, attrs: attrs$25, esc: esc$9, $: $$28, $$: $$$26, on: on$28 } = UI;
+	var off$1 = (p) => p.state === "disabled" ? " disabled" : "";
+	var sizes$1 = [
+		"A3 가로",
+		"A3 세로",
+		"A1 가로",
+		"A1 세로",
+		"A0 가로"
+	];
+	var options$1 = (list, picked) => list.map((o) => `<li class="ui-opt" role="option" tabindex="-1" aria-selected="${o === picked}">${o}</li>`).join("");
+	var checkbox = (p, text = "평면도") => `<label ${attrs$25("checkbox", p)} data-ui="checkbox"><input type="checkbox"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-checkbox__box"></span><span>${text}</span></label>`;
+	var radio = (p, text, name) => `<label ${attrs$25("radio", p)}><input type="radio" name="${name}"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-radio__dot"></span><span>${text}</span></label>`;
+	var toggle = (p, text) => `<label ${attrs$25("switch", p)}><input type="checkbox" role="switch"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-switch__track"></span><span>${text}</span></label>`;
+	var form = {
+		id: "form",
+		ko: "입력 폼",
+		en: "Form",
+		group: "parts",
+		note: "값을 넣고 고르는 것",
+		items: [
+			{
+				id: "text-field",
+				ko: "텍스트 필드",
+				en: "Text field",
+				also: [
+					"인풋",
+					"입력창",
+					"입력 칸"
+				],
+				keywords: [
+					"글자 넣는 칸",
+					"한 줄 입력",
+					"네모 칸에 글쓰기",
+					"이름 적는 곳"
+				],
+				use: "한 줄짜리 글을 받을 때.",
+				diff: { "text-area": "한 줄만 받는다" },
+				props: { state: [
+					"default",
+					"hover",
+					"focus",
+					"error",
+					"disabled",
+					"readonly"
+				] },
+				parts: {
+					"라벨": "label",
+					"플레이스홀더": "placeholder",
+					"도움말": "helper-text"
+				},
+				tokens: [
+					"color/surface",
+					"color/ground-2",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/ink-4",
+					"color/line",
+					"color/line-2",
+					"color/danger",
+					"type/body",
+					"type/label",
+					"type/small",
+					"space/1",
+					"space/2",
+					"size/control",
+					"radius/s",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => `<label ${attrs$25("text-field", p)}><span class="ui-label">이름</span><input class="ui-input" type="text" ${p.state === "error" ? "value=\"1층 평면도!!\" aria-invalid=\"true\"" : p.state === "default" || p.state === "hover" ? "placeholder=\"도면 이름\"" : "value=\"1층 평면도\""}${off$1(p)}${p.state === "readonly" ? " readonly" : ""}><span class="ui-help"${p.state === "error" ? " data-tone=\"error\"" : ""}>${p.state === "error" ? icon$28("alert", "s") + "특수 문자는 쓸 수 없습니다" : "도면 목록에 보이는 이름"}</span></label>`
+			},
+			{
+				id: "text-area",
+				ko: "텍스트 에어리어",
+				en: "Text area",
+				also: ["여러 줄 입력", "메모 칸"],
+				keywords: [
+					"여러 줄 글 칸",
+					"큰 입력 칸",
+					"메모 적는 곳",
+					"글자 수 세기"
+				],
+				use: "여러 줄 글을 받을 때.",
+				diff: { "text-field": "줄을 바꿔 길게 쓴다" },
+				props: { state: [
+					"default",
+					"focus",
+					"error",
+					"disabled"
+				] },
+				parts: {
+					"라벨": "label",
+					"글자 수": "character-count"
+				},
+				tokens: [
+					"color/surface",
+					"color/ground-2",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/ink-4",
+					"color/line",
+					"color/line-2",
+					"color/danger",
+					"type/body",
+					"type/label",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"space/2",
+					"size/control",
+					"radius/s",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => `<label ${attrs$25("text-area", p)} data-ui="char-count"><span class="ui-label">메모</span><textarea class="ui-input" rows="2" maxlength="60" placeholder="전할 말"${p.state === "error" ? " aria-invalid=\"true\"" : ""}${off$1(p)}>${p.state === "default" ? "" : "단면은 내일 올리겠습니다."}</textarea><span class="ui-text-area__foot"><span class="ui-help"${p.state === "error" ? " data-tone=\"error\"" : ""}>${p.state === "error" ? "너무 짧습니다" : ""}</span><span class="ui-text-area__count">0 / 60</span></span></label>`
+			},
+			{
+				id: "select",
+				ko: "셀렉트",
+				en: "Select",
+				also: [
+					"드롭다운",
+					"셀렉트 박스",
+					"선택 상자"
+				],
+				keywords: [
+					"누르면 목록이 펼쳐지는 칸",
+					"아래 화살표 칸",
+					"여럿 중 하나 고르기"
+				],
+				use: "정해진 것 중 하나를 고를 때. 다섯 개가 넘으면.",
+				diff: { radio: "목록을 접어 둔다" },
+				props: {
+					expanded: ["false", "true"],
+					state: [
+						"default",
+						"hover",
+						"focus",
+						"disabled"
+					]
+				},
+				parts: {
+					"라벨": "label",
+					"고른 값": "value",
+					"화살표": "chevron",
+					"목록": "listbox",
+					"항목": "option"
+				},
+				tokens: [
+					"color/surface",
+					"color/ground-2",
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/ink-4",
+					"color/line",
+					"color/line-2",
+					"color/focus",
+					"color/danger",
+					"type/body",
+					"type/label",
+					"space/1",
+					"space/2",
+					"size/control",
+					"radius/s",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => `<div ${attrs$25("select", p)} data-ui="select"><span class="ui-label">종이 크기</span><div class="ui-select__box"><button type="button" class="ui-input ui-select__button" aria-haspopup="listbox" aria-expanded="${p.expanded}"${off$1(p)}><span class="ui-select__value">${sizes$1[0]}</span>${icon$28("chevron-down")}</button><ul class="ui-float" role="listbox"${p.expanded === "true" ? " data-static" : " hidden"}>${options$1(sizes$1, sizes$1[0])}</ul></div></div>`,
+				stage: () => `<div class="ui-select" data-ui="select"><span class="ui-label">종이 크기</span><div class="ui-select__box"><button type="button" class="ui-input ui-select__button" aria-haspopup="listbox" aria-expanded="false"><span class="ui-select__value">${sizes$1[0]}</span>${icon$28("chevron-down")}</button><ul class="ui-float" role="listbox" hidden>${options$1(sizes$1, sizes$1[0])}</ul></div></div>`
+			},
+			{
+				id: "checkbox",
+				ko: "체크박스",
+				en: "Checkbox",
+				also: ["체크", "확인란"],
+				keywords: [
+					"네모에 체크 표시",
+					"여러 개 고르기",
+					"동의 네모"
+				],
+				use: "여러 개를 함께 골라도 될 때.",
+				diff: {
+					radio: "여러 개를 고를 수 있다",
+					switch: "저장을 눌러야 적용된다"
+				},
+				props: {
+					checked: [
+						"false",
+						"true",
+						"indeterminate"
+					],
+					state: [
+						"default",
+						"hover",
+						"focus",
+						"disabled"
+					]
+				},
+				labels: {
+					false: "빈 칸",
+					true: "체크",
+					indeterminate: "일부만"
+				},
+				tokens: [
+					"color/surface",
+					"color/ink",
+					"color/ink-3",
+					"color/cta",
+					"color/on-cta",
+					"color/focus",
+					"space/2",
+					"line/hair",
+					"motion/fast"
+				],
+				render: (p) => checkbox(p),
+				stage: () => `<div class="demo-form-stack" data-ui="check-all" style="width:auto">${checkbox({ checked: "indeterminate" }, "도면 전체")}<div style="padding-left:1.5rem;display:flex;flex-direction:column">${checkbox({ checked: "true" }, "평면도")}${checkbox({ checked: "false" }, "단면도")}</div></div>`
+			},
+			{
+				id: "radio",
+				ko: "라디오 버튼",
+				en: "Radio button",
+				also: ["라디오", "옵션 버튼"],
+				keywords: [
+					"동그라미 안에 점",
+					"하나만 고르기",
+					"둘 중 하나"
+				],
+				use: "둘에서 다섯 개 가운데 하나만 고를 때.",
+				diff: {
+					checkbox: "하나만 고른다",
+					select: "전부 펼쳐 보인다"
+				},
+				props: {
+					checked: ["false", "true"],
+					state: [
+						"default",
+						"hover",
+						"focus",
+						"disabled"
+					]
+				},
+				labels: {
+					false: "안 고름",
+					true: "고름"
+				},
+				tokens: [
+					"color/surface",
+					"color/ink",
+					"color/ink-3",
+					"color/cta",
+					"color/focus",
+					"space/2",
+					"radius/pill",
+					"line/hair",
+					"motion/fast"
+				],
+				render: (p) => radio(p, "가로", UI.uid("r")),
+				stage: () => {
+					const n = UI.uid("r");
+					return `<div class="ui-radio-group" role="radiogroup" aria-label="방향">${radio({ checked: "true" }, "가로", n)}${radio({ checked: "false" }, "세로", n)}${radio({ checked: "false" }, "정사각", n)}</div>`;
+				}
+			},
+			{
+				id: "switch",
+				ko: "스위치",
+				en: "Switch",
+				also: ["토글", "토글 스위치"],
+				keywords: [
+					"켜고 끄는 것",
+					"알약 안에서 동그라미가 움직임",
+					"온 오프",
+					"켰다 껐다"
+				],
+				use: "켜고 끄면 바로 적용될 때.",
+				diff: { checkbox: "저장 없이 바로 바뀐다" },
+				props: {
+					checked: ["false", "true"],
+					state: [
+						"default",
+						"hover",
+						"focus",
+						"disabled"
+					]
+				},
+				labels: {
+					false: "끔",
+					true: "켬"
+				},
+				parts: {
+					"길": "track",
+					"손잡이": "thumb"
+				},
+				tokens: [
+					"color/surface",
+					"color/press",
+					"color/ink-4",
+					"color/line",
+					"color/cta",
+					"color/cta-hover",
+					"color/on-cta",
+					"color/focus",
+					"space/2",
+					"radius/pill",
+					"line/hair",
+					"motion/fast",
+					"motion/ease"
+				],
+				render: (p) => toggle(p, "알림"),
+				stage: () => `<div class="demo-form-stack" style="width:auto">${toggle({ checked: "true" }, "알림 받기")}${toggle({ checked: "false" }, "자동 저장")}</div>`
+			},
+			{
+				id: "segmented-control",
+				ko: "세그먼트",
+				en: "Segmented control",
+				also: ["세그먼트 컨트롤", "토글 버튼 그룹"],
+				keywords: [
+					"붙어 있는 단추 묶음",
+					"둘셋 중 하나가 검게",
+					"보기 방식 바꾸기",
+					"목록 격자 전환"
+				],
+				use: "같은 내용을 보는 방식만 바꿀 때.",
+				diff: { "top-tabs": "내용은 그대로, 보기만 바뀐다" },
+				props: {
+					size: ["m", "s"],
+					state: [
+						"default",
+						"hover",
+						"focus",
+						"disabled"
+					]
+				},
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/line",
+					"color/focus",
+					"type/body",
+					"type/label",
+					"space/1",
+					"space/3",
+					"size/control",
+					"size/control-s",
+					"radius/s",
+					"line/hair",
+					"motion/fast"
+				],
+				render: (p) => `<div ${attrs$25("segmented-control", p)} role="radiogroup" aria-label="보기" data-ui="radios">${[
+					"목록",
+					"격자",
+					"지도"
+				].map((t, i) => `<button type="button" role="radio" aria-checked="${i === 0}" tabindex="${i === 0 ? 0 : -1}"${off$1(p)}>${t}</button>`).join("")}</div>`,
+				stage: () => `<div class="demo-form-stack" style="align-items:center" data-ui="view-switch"><div class="ui-segmented-control" role="radiogroup" aria-label="보기" data-ui="radios">${[
+					[
+						"list",
+						"목록",
+						"list"
+					],
+					[
+						"grid",
+						"격자",
+						"grid"
+					],
+					[
+						"map",
+						"지도",
+						"pin"
+					]
+				].map(([v, t, g], i) => `<button type="button" role="radio" data-value="${v}" aria-checked="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${icon$28(g, "s")}${t}</button>`).join("")}</div><div class="demo-form-view" data-view="list"></div></div>`
+			},
+			{
+				id: "slider",
+				ko: "슬라이더",
+				en: "Slider",
+				also: ["레인지", "조절 막대"],
+				keywords: [
+					"줄 위의 동그란 손잡이",
+					"밀어서 값 고르기",
+					"밝기 조절",
+					"끌어서 조절"
+				],
+				use: "범위 안에서 대략의 값을 고를 때.",
+				props: { state: [
+					"default",
+					"hover",
+					"focus",
+					"disabled"
+				] },
+				parts: {
+					"길": "track",
+					"손잡이": "thumb",
+					"값": "value"
+				},
+				tokens: [
+					"color/surface",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/cta-hover",
+					"color/focus",
+					"type/label",
+					"font/mono",
+					"space/3",
+					"radius/s",
+					"radius/pill",
+					"line/hair"
+				],
+				wide: true,
+				render: (p) => `<div ${attrs$25("slider", p)} data-ui="slider"><input type="range" min="0" max="100" value="40" aria-label="투명도"${off$1(p)}><output>40%</output></div>`,
+				stage: () => `<div class="demo-form-stack"><span class="ui-label">투명도</span><div class="ui-slider" data-ui="slider"><input type="range" min="0" max="100" value="40" aria-label="투명도"><output>40%</output></div></div>`
+			},
+			{
+				id: "number-stepper",
+				ko: "수량 스테퍼",
+				en: "Number stepper",
+				also: [
+					"스테퍼",
+					"넘버 인풋",
+					"증감 버튼"
+				],
+				keywords: [
+					"빼기 더하기 단추 사이 숫자",
+					"수량 고르기",
+					"하나씩 올리기"
+				],
+				use: "작은 수를 하나씩 올리고 내릴 때.",
+				diff: { "step-indicator": "이름만 비슷하다. 이쪽은 수를 바꾼다" },
+				props: { state: [
+					"default",
+					"minimum",
+					"disabled"
+				] },
+				labels: { minimum: "가장 작은 값" },
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/line",
+					"type/label",
+					"font/mono",
+					"space/1",
+					"size/control-s",
+					"radius/s",
+					"line/hair",
+					"motion/fast"
+				],
+				render: (p) => `<div ${attrs$25("number-stepper", p)} data-ui="number-stepper" data-min="1" data-max="20"><button type="button" aria-label="하나 줄이기"${off$1(p)}>${icon$28("minus")}</button><input inputmode="numeric" value="${p.state === "minimum" ? 1 : 2}" aria-label="부수"${off$1(p)}><button type="button" aria-label="하나 늘리기"${off$1(p)}>${icon$28("plus")}</button></div>`
+			},
+			{
+				id: "file-upload",
+				ko: "파일 업로드",
+				en: "File upload",
+				also: [
+					"드롭존",
+					"드래그 앤 드롭",
+					"첨부"
+				],
+				keywords: [
+					"점선 네모",
+					"파일 끌어다 놓기",
+					"첨부하는 곳",
+					"올리기"
+				],
+				use: "파일을 끌어다 놓거나 골라서 올릴 때.",
+				props: { state: [
+					"default",
+					"hover",
+					"dragover",
+					"filled"
+				] },
+				labels: {
+					dragover: "끌어 올림",
+					filled: "올린 뒤"
+				},
+				parts: {
+					"놓는 곳": "dropzone",
+					"안내": "hint",
+					"올린 파일": "file-item"
+				},
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-3",
+					"color/ink-4",
+					"color/line",
+					"color/accent-muted",
+					"color/accent-subtle",
+					"color/focus",
+					"type/small",
+					"font/mono",
+					"space/2",
+					"space/3",
+					"size/control-s",
+					"radius/s",
+					"radius/m",
+					"line/hair",
+					"line/strong",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => p.state === "filled" ? `<div ${attrs$25("file-upload", p)}><span class="ui-file-upload__file">${icon$28("file")}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기">${icon$28("close", "s")}</button></span></div>` : `<label ${attrs$25("file-upload", p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple>${icon$28("upload")}<span class="ui-file-upload__text">끌어다 놓거나 <u>파일 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`
+			}
+		]
+	};
+	UI.part("select", (el) => {
+		const btn = $$28(".ui-select__button", el), list = $$28("[role=listbox]", el), val = $$28(".ui-select__value", el);
+		if (list.hasAttribute("data-static")) return;
+		const opts = () => $$$26("[role=option]", list);
+		const f = UI.float(btn, list, { onOpen: () => (opts().find((o) => o.getAttribute("aria-selected") === "true") || opts()[0]).focus() });
+		const pick = (o) => {
+			opts().forEach((x) => x.setAttribute("aria-selected", String(x === o)));
+			val.textContent = o.textContent;
+			f.close(true);
+			el.dispatchEvent(new CustomEvent("ui-pick", {
+				bubbles: true,
+				detail: o
+			}));
+		};
+		on$28(btn, "click", f.toggle);
+		on$28(btn, "keydown", (e) => {
+			if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+				e.preventDefault();
+				f.open();
+			}
+		});
+		on$28(list, "click", (e) => {
+			const o = e.target.closest("[role=option]");
+			if (o) pick(o);
+		});
+		on$28(list, "keydown", (e) => {
+			UI.rove(list, "[role=option]", e);
+			if (e.key === "Enter" || e.key === " ") {
+				e.preventDefault();
+				const o = document.activeElement.closest("[role=option]");
+				if (o) pick(o);
+			}
+			if (e.key === "Tab") f.close(false);
+		});
+	});
+	UI.part("checkbox", (el) => {
+		const input = $$28("input", el);
+		if (el.dataset.checked === "indeterminate") input.indeterminate = true;
+		on$28(input, "change", () => {
+			el.dataset.checked = String(input.checked);
+		});
+	});
+	UI.part("check-all", (el) => {
+		const [all, ...rest] = $$$26("input[type=checkbox]", el);
+		const sync = () => {
+			const n = rest.filter((c) => c.checked).length;
+			all.checked = n === rest.length;
+			all.indeterminate = n > 0 && n < rest.length;
+		};
+		on$28(all, "change", () => {
+			rest.forEach((c) => {
+				c.checked = all.checked;
+			});
+		});
+		rest.forEach((c) => on$28(c, "change", sync));
+		sync();
+	});
+	UI.part("char-count", (el) => {
+		const area = $$28("textarea", el), out = $$28(".ui-text-area__count", el), max = +area.getAttribute("maxlength") || 0;
+		const sync = () => {
+			out.textContent = `${area.value.length} / ${max}`;
+			out.dataset.over = String(max > 0 && area.value.length >= max);
+		};
+		on$28(area, "input", sync);
+		sync();
+	});
+	UI.part("slider", (el) => {
+		const input = $$28("input", el), out = $$28("output", el);
+		const sync = () => {
+			const at = (input.value - input.min) / (input.max - input.min) * 100;
+			input.style.setProperty("--_at", at + "%");
+			if (out) out.textContent = input.value + "%";
+		};
+		on$28(input, "input", sync);
+		sync();
+	});
+	UI.part("number-stepper", (el) => {
+		const [minus, plus] = $$$26("button", el), input = $$28("input", el);
+		const min = +el.dataset.min || 0, max = +el.dataset.max || 99;
+		const set = (n) => {
+			n = Math.max(min, Math.min(max, isNaN(n) ? min : n));
+			input.value = n;
+			if (el.dataset.state === "disabled") return;
+			minus.disabled = n <= min;
+			plus.disabled = n >= max;
+		};
+		on$28(minus, "click", () => set(+input.value - 1));
+		on$28(plus, "click", () => set(+input.value + 1));
+		on$28(input, "change", () => set(parseInt(input.value, 10)));
+		on$28(input, "keydown", (e) => {
+			if (e.key === "ArrowUp") {
+				e.preventDefault();
+				set(+input.value + 1);
+			}
+			if (e.key === "ArrowDown") {
+				e.preventDefault();
+				set(+input.value - 1);
+			}
+		});
+		set(+input.value);
+	});
+	UI.part("file-upload", (el) => {
+		$$28("input", el);
+		const empty = el.innerHTML;
+		const size = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + "MB" : Math.max(1, Math.round(b / 1024)) + "KB";
+		const show = (files) => {
+			if (!files || !files.length) return;
+			const f = files[0];
+			el.dataset.state = "filled";
+			el.innerHTML = `<span class="ui-file-upload__file">${icon$28("file")}<span>${esc$9(f.name)}${files.length > 1 ? ` 외 ${files.length - 1}개` : ""}</span><i>${size(f.size)}</i><button type="button" aria-label="${esc$9(f.name)} 빼기">${icon$28("close", "s")}</button></span>`;
+		};
+		on$28(el, "change", (e) => {
+			if (e.target.type === "file") show(e.target.files);
+		});
+		on$28(el, "dragover", (e) => {
+			e.preventDefault();
+			if (el.dataset.state !== "filled") el.dataset.state = "dragover";
+		});
+		on$28(el, "dragleave", () => {
+			if (el.dataset.state === "dragover") el.dataset.state = "default";
+		});
+		on$28(el, "drop", (e) => {
+			e.preventDefault();
+			el.dataset.state = "default";
+			show(e.dataTransfer.files);
+		});
+		on$28(el, "click", (e) => {
+			if (!e.target.closest(".ui-file-upload__file button")) {
+				if (el.dataset.state === "filled") e.preventDefault();
+				return;
+			}
+			e.preventDefault();
+			el.innerHTML = empty;
+			el.dataset.state = "default";
+		});
+	});
+	UI.part("view-switch", (el) => {
+		on$28(el, "ui-pick", (e) => {
+			$$28(".demo-form-view", el).dataset.view = e.detail.dataset.value;
+		});
+	});
+	// src/lib/ui/topics/search.ts
+	var { icon: icon$27, attrs: attrs$24, esc: esc$8, $: $$27, $$: $$$25, on: on$27 } = UI;
+	var sheets$3 = [
+		{
+			name: "배치도",
+			code: "A-001",
+			kind: "배치",
+			day: "12. 03."
+		},
+		{
+			name: "1층 평면도",
+			code: "A-101",
+			kind: "평면",
+			day: "12. 09."
+		},
+		{
+			name: "2층 평면도",
+			code: "A-102",
+			kind: "평면",
+			day: "12. 08."
+		},
+		{
+			name: "단면도",
+			code: "A-201",
+			kind: "단면",
+			day: "12. 10."
+		},
+		{
+			name: "입면도",
+			code: "A-301",
+			kind: "입면",
+			day: "12. 05."
+		},
+		{
+			name: "상세도",
+			code: "A-401",
+			kind: "상세",
+			day: "12. 01."
+		}
+	];
+	var places$1 = {
+		"도면": sheets$3.map((s) => s.name),
+		"사진": [
+			"모형 정면",
+			"모형 평면",
+			"현장 전경",
+			"현장 북측",
+			"재료 견본"
+		],
+		"문서": ["설명서", "면적표"]
+	};
+	var scopes = [
+		"전체",
+		"도면",
+		"사진",
+		"문서"
+	];
+	var recents = [
+		"단면도",
+		"1층 평면",
+		"A-301"
+	];
+	var suggested$1 = [
+		["평면도", "up"],
+		["단면", "same"],
+		["1층", "new"],
+		["상세", "up"],
+		["입면", "same"]
+	];
+	var sorts = [
+		["recent", "최신순"],
+		["name", "이름순"],
+		["code", "번호순"]
+	];
+	var lines = [
+		"1층 평면도를 고쳤습니다",
+		"지붕 평면을 새로 올렸습니다",
+		"단면과 평면 치수를 맞춤"
+	];
+	var commands = [
+		{
+			group: "도면",
+			label: "새 도면 만들기",
+			glyph: "plus",
+			keys: "Ctrl N",
+			said: "새 도면을 만듭니다"
+		},
+		{
+			group: "도면",
+			label: "도면 내보내기",
+			glyph: "download",
+			keys: "Ctrl E",
+			said: "PDF로 내보냅니다"
+		},
+		{
+			group: "도면",
+			label: "도면 공유하기",
+			glyph: "share",
+			keys: "",
+			said: "공유 창을 엽니다"
+		},
+		{
+			group: "이동",
+			label: "설정 열기",
+			glyph: "settings",
+			keys: "Ctrl ,",
+			said: "설정을 엽니다"
+		},
+		{
+			group: "이동",
+			label: "휴지통 보기",
+			glyph: "trash",
+			keys: "",
+			said: "휴지통을 엽니다"
+		}
+	];
+	var has = (text, q) => text.toLowerCase().includes(q.trim().toLowerCase());
+	var find = (q) => sheets$3.filter((s) => has(s.name + " " + s.code, q));
+	var fire = (el, name, detail) => el.dispatchEvent(new CustomEvent(name, {
+		bubbles: true,
+		detail
+	}));
+	var typed = (input) => input.dispatchEvent(new Event("input", { bubbles: true }));
+	var hit$1 = (text, q, type = "mark") => {
+		q = q.trim().toLowerCase();
+		if (!q) return esc$8(text);
+		const low = text.toLowerCase();
+		let out = "", at = 0, i;
+		while ((i = low.indexOf(q, at)) >= 0) {
+			out += esc$8(text.slice(at, i)) + `<mark class="ui-match-highlight" data-type="${type}">${esc$8(text.slice(i, i + q.length))}</mark>`;
+			at = i + q.length;
+		}
+		return out + esc$8(text.slice(at));
+	};
+	var bar$2 = (o = {}) => {
+		const { state = "default", shape = "box", value = "", placeholder = "도면 찾기", label = placeholder, type = "search", more = "", landmark = false } = o;
+		return `<div ${attrs$24("search-bar", {
+			state,
+			shape
+		})} data-ui="search-bar"${landmark ? " role=\"search\"" : ""}>${icon$27("search")}<input class="ui-input" type="${type}" placeholder="${esc$8(placeholder)}" aria-label="${esc$8(label)}" value="${esc$8(value)}" autocomplete="off" spellcheck="false"${state === "disabled" ? " disabled" : ""}${more ? " " + more : ""}><output class="ui-search-bar__count"></output><button type="button" class="ui-search-bar__clear" aria-label="지우기"${value && state !== "disabled" ? "" : " hidden"}>${icon$27("close", "s")}</button></div>`;
+	};
+	var rows$2 = (list, key = "code") => list.map((s) => `<li><span>${esc$8(s.name)}</span><i>${s[key]}</i></li>`).join("");
+	var options = (q, id) => {
+		const list = q.trim() ? find(q) : sheets$3;
+		return list.length ? list.map((s, i) => `<li class="ui-opt" role="option" id="${id}-${i}" aria-selected="false" data-value="${esc$8(s.name)}"><span>${hit$1(s.name, q, "bold")}</span><span class="ui-autocomplete__meta">${s.code}</span></li>`).join("") : `<li class="ui-opt" role="option" aria-disabled="true">맞는 도면이 없습니다</li>`;
+	};
+	var autocomplete = (p, o = {}) => {
+		const id = UI.uid("ac"), open = p.expanded === "true";
+		const value = o.value !== void 0 ? o.value : p.state === "empty" ? "창호" : open ? "면" : "";
+		return `<div ${attrs$24("autocomplete", p)} data-ui="autocomplete">${bar$2({
+			value,
+			type: "text",
+			placeholder: "도면 이름",
+			more: `role="combobox" aria-expanded="${open}" aria-controls="${id}" aria-autocomplete="list"`
+		})}<ul class="ui-float" id="${id}" role="listbox" aria-label="맞는 도면"${open ? " data-static" : " hidden"}>${options(value, id)}</ul></div>`;
+	};
+	var recent = (p) => {
+		const none = p.state === "empty";
+		const item = (t) => p.type === "chips" ? `<li><span class="ui-chip" data-type="input"><button type="button" class="ui-recent-searches__term" data-term>${esc$8(t)}</button><button type="button" class="ui-chip__remove" data-remove aria-label="${esc$8(t)} 지우기">${icon$27("close", "s")}</button></span></li>` : `<li><button type="button" class="ui-recent-searches__term" data-term>${icon$27("history", "s")}<span>${esc$8(t)}</span></button><button type="button" class="ui-recent-searches__remove" data-remove aria-label="${esc$8(t)} 지우기">${icon$27("close", "s")}</button></li>`;
+		return `<div ${attrs$24("recent-searches", p)} data-ui="recent-searches"><div class="ui-recent-searches__head"><span class="ui-label">최근 검색어</span><button type="button" class="ui-recent-searches__clear"${none ? " hidden" : ""}>전체 삭제</button></div><ul class="ui-recent-searches__list">${none ? "" : recents.map(item).join("")}</ul><p class="ui-recent-searches__none"${none ? "" : " hidden"}>최근 검색어가 없습니다</p></div>`;
+	};
+	var suggest = (p, label = true) => `<div ${attrs$24("suggested-searches", p)}>${label ? "<span class=\"ui-label\">추천 검색어</span>" : ""}${p.type === "ranked" ? `<ol class="ui-suggested-searches__list">${suggested$1.map(([t, trend], i) => `<li><button type="button" class="ui-suggested-searches__term" data-term="${t}"><i>${i + 1}</i><span>${t}</span>${trend === "up" ? icon$27("arrow-up", "s") : trend === "new" ? "<em>새로</em>" : icon$27("minus", "s")}</button></li>`).join("")}</ol>` : `<ul class="ui-suggested-searches__list" aria-label="추천 검색어">${suggested$1.map(([t]) => `<li><button type="button" class="ui-chip ui-suggested-searches__term" data-term="${t}">${t}</button></li>`).join("")}</ul>`}</div>`;
+	var filterChips = (p, kinds = [
+		"평면",
+		"단면",
+		"입면",
+		"배치",
+		"상세"
+	], picked = ["평면"]) => `<div ${attrs$24("filter-chips", p)} role="group" aria-label="도면 종류" data-ui="filter-chips">${kinds.map((k) => `<button type="button" class="ui-chip" data-type="filter" data-value="${k}" aria-pressed="${picked.includes(k)}">${k}</button>`).join("")}<button type="button" class="ui-filter-chips__clear"${picked.length ? "" : " hidden"}>지우기</button></div>`;
+	var sortControl = (p, o = {}) => {
+		const open = p.expanded === "true", cur = o.value || "recent";
+		return `<div ${attrs$24("sort-control", p)}${open ? "" : " data-ui=\"menu sort-control\""} data-value="${cur}"><button type="button" class="ui-button ui-sort-control__button" data-variant="secondary" data-size="${p.size || "m"}" aria-haspopup="menu" aria-expanded="${open}">${icon$27("arrow-up-down")}<span class="ui-sort-control__value">${sorts.find((s) => s[0] === cur)[1]}</span>${icon$27("chevron-down", "s")}</button><div class="ui-float" role="menu" aria-label="정렬 기준"${o.align ? ` data-align="${o.align}"` : ""}${open ? " data-static" : " hidden"}>${sorts.map(([v, t]) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="${v === cur}" data-value="${v}">${t}</button>`).join("")}</div></div>`;
+	};
+	var sorted = (by) => [...sheets$3].sort((a, b) => by === "recent" ? b.day.localeCompare(a.day) : by === "name" ? a.name.localeCompare(b.name, "ko") : a.code.localeCompare(b.code));
+	var commandList = (q, id) => {
+		const list = commands.filter((c) => has(c.label + " " + c.group, q));
+		if (!list.length) return `<p class="ui-command-palette__none">맞는 명령이 없습니다</p>`;
+		let group = "";
+		return list.map((c, n) => {
+			const head = c.group !== group ? `<p class="ui-command-palette__group" role="presentation">${c.group}</p>` : "";
+			group = c.group;
+			return head + `<div class="ui-opt" role="option" id="${id}-${n}" aria-selected="${n === 0}" data-active="${n === 0}" data-said="${c.said}">${icon$27(c.glyph)}<span>${hit$1(c.label, q, "bold")}</span>${c.keys ? `<kbd>${c.keys}</kbd>` : ""}</div>`;
+		}).join("");
+	};
+	var palette = (p, dialogId) => {
+		const id = UI.uid("cmd"), q = p.state === "filtered" ? "도면" : p.state === "empty" ? "인쇄" : "";
+		const inner = `<div class="ui-command-palette__field">${icon$27("search")}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="명령 찾기" placeholder="할 일 찾기" value="${q}" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="명령">${commandList(q, id)}</div><div class="ui-command-palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd>이동</span><span><kbd>Enter</kbd>실행</span></div>`;
+		return dialogId ? `<dialog class="ui-layer ui-command-palette" id="${dialogId}" aria-label="명령 찾기" data-ui="command-palette">${inner}</dialog>` : `<div ${attrs$24("command-palette", p, "ui-layer")} data-static role="dialog" aria-label="명령 찾기" data-ui="command-palette">${inner}</div>`;
+	};
+	var count = (scope, q) => (scope === "전체" ? Object.values(places$1).flat() : places$1[scope]).filter((t) => has(t, q)).length;
+	var scopeTabs = (cur) => `<div class="ui-search-scope__tabs" role="radiogroup" aria-label="찾을 곳" data-ui="radios">${scopes.map((s) => `<button type="button" role="radio" aria-checked="${s === cur}" tabindex="${s === cur ? 0 : -1}" data-value="${s}">${s}<i>${count(s, "")}</i></button>`).join("")}</div>`;
+	var searchScope = (p, both) => {
+		const cur = "도면";
+		const menu = `<div class="ui-search-scope__menu" data-ui="menu"><button type="button" class="ui-search-scope__button" aria-haspopup="menu" aria-expanded="false" aria-label="찾을 곳: ${cur}"><span>${cur}</span>${icon$27("chevron-down", "s")}</button><div class="ui-float" role="menu" aria-label="찾을 곳" hidden>${scopes.map((s) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="${s === cur}" data-value="${s}">${s}</button>`).join("")}</div></div>`;
+		const field = bar$2({
+			placeholder: `${cur}에서 찾기`,
+			label: "찾을 말"
+		});
+		return `<div ${attrs$24("search-scope", p)} data-ui="search-scope" data-scope="${cur}">${p.type === "tabs" && !both ? field + scopeTabs(cur) : `<div class="ui-search-scope__row">${menu}${field}</div>${both ? scopeTabs(cur) : ""}`}</div>`;
+	};
+	var search = {
+		id: "search",
+		ko: "검색",
+		en: "Search",
+		group: "parts",
+		note: "찾고, 거르고, 순서를 바꾸는 것",
+		items: [
+			{
+				id: "search-bar",
+				ko: "검색창",
+				en: "Search bar",
+				also: [
+					"서치바",
+					"검색 필드",
+					"검색 상자"
+				],
+				keywords: [
+					"돋보기가 있는 입력 칸",
+					"찾는 칸",
+					"엑스로 지우는 칸",
+					"글자를 치면 목록이 걸러짐"
+				],
+				use: "이름을 쳐서 목록에서 찾을 때.",
+				diff: {
+					autocomplete: "후보 목록 없이 칸만 있다",
+					"text-field": "돋보기와 지우기가 붙는다"
+				},
+				props: {
+					state: [
+						"default",
+						"hover",
+						"focus",
+						"filled",
+						"disabled"
+					],
+					shape: ["box", "pill"]
+				},
+				labels: {
+					filled: "글자 있음",
+					box: "네모",
+					pill: "알약"
+				},
+				parts: {
+					"돋보기": "search-icon",
+					"입력": "input",
+					"결과 수": "result-count",
+					"지우기": "clear-button"
+				},
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-3",
+					"color/ink-4",
+					"type/small",
+					"font/mono",
+					"space/2",
+					"radius/s",
+					"radius/pill",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => bar$2({
+					state: p.state,
+					shape: p.shape,
+					value: p.state === "filled" ? "평면" : "",
+					landmark: true
+				}),
+				stage: () => `<div class="demo-search-stack" data-ui="search-filter">${bar$2({ landmark: true })}<ul class="demo-search-rows">${rows$2(sheets$3)}</ul></div>`
+			},
+			{
+				id: "autocomplete",
+				ko: "자동완성",
+				en: "Autocomplete",
+				also: [
+					"서제스트",
+					"타입어헤드",
+					"검색어 자동완성",
+					"콤보박스"
+				],
+				keywords: [
+					"치는 동안 아래에 뜨는 목록",
+					"글자를 치면 후보가 나옴",
+					"친 글자가 굵게 보임",
+					"화살표로 고르는 후보"
+				],
+				use: "치는 동안 맞는 후보를 보여 줄 때.",
+				diff: {
+					"search-bar": "치는 동안 후보 목록이 뜬다",
+					select: "글자를 쳐서 후보를 좁힌다",
+					"suggested-searches": "친 글자에 맞춰 바뀐다"
+				},
+				props: {
+					expanded: ["false", "true"],
+					state: ["default", "empty"]
+				},
+				labels: { empty: "맞는 것 없음" },
+				parts: {
+					"입력": "input",
+					"후보 목록": "listbox",
+					"후보": "option",
+					"친 글자": "typed-part"
+				},
+				tokens: [
+					"color/ink-3",
+					"type/body",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"space/4"
+				],
+				wide: true,
+				render: (p) => autocomplete(p),
+				stage: () => `<div class="demo-search-peek" data-ui="search-peek">${autocomplete({
+					expanded: "false",
+					state: "default"
+				}, { value: "면" })}</div>`
+			},
+			{
+				id: "recent-searches",
+				ko: "최근 검색어",
+				en: "Recent searches",
+				also: ["검색 기록", "최근 검색"],
+				keywords: [
+					"시계 아이콘이 붙은 지난 검색어",
+					"전에 찾은 말 목록",
+					"엑스로 하나씩 지움",
+					"전체 삭제"
+				],
+				use: "전에 찾은 말을 다시 누르게 할 때.",
+				diff: { "suggested-searches": "내가 전에 찾은 말이다" },
+				props: {
+					type: ["list", "chips"],
+					state: ["default", "empty"]
+				},
+				labels: {
+					list: "줄",
+					chips: "칩",
+					empty: "기록 없음"
+				},
+				parts: {
+					"머리": "header",
+					"검색어": "term",
+					"지우기": "remove",
+					"전체 삭제": "clear-all"
+				},
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-3",
+					"color/ink-4",
+					"type/label",
+					"type/small",
+					"space/1",
+					"space/2",
+					"space/3",
+					"radius/s"
+				],
+				wide: true,
+				render: (p) => recent(p),
+				stage: () => `<div class="demo-search-stack" data-ui="search-recent">${recent({
+					type: "list",
+					state: "default"
+				})}</div>`
+			},
+			{
+				id: "suggested-searches",
+				ko: "추천 검색어",
+				en: "Suggested searches",
+				also: [
+					"인기 검색어",
+					"연관 검색어",
+					"검색어 제안"
+				],
+				keywords: [
+					"칩으로 늘어선 추천 말",
+					"많이 찾는 말",
+					"누르면 바로 검색",
+					"순위가 붙은 검색어"
+				],
+				use: "무엇을 찾을지 모를 때 먼저 권할 때.",
+				diff: {
+					"recent-searches": "내 기록이 아니라 권하는 말",
+					autocomplete: "치기 전에 미리 보인다"
+				},
+				props: { type: ["chips", "ranked"] },
+				labels: {
+					chips: "칩",
+					ranked: "순위"
+				},
+				parts: {
+					"제목": "title",
+					"검색어": "term",
+					"순위": "rank",
+					"오르내림": "trend"
+				},
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/ink-2",
+					"color/ink-3",
+					"type/label",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"space/2",
+					"size/control-s",
+					"radius/s"
+				],
+				wide: true,
+				render: (p) => suggest(p),
+				stage: () => `<div class="demo-search-stack" style="gap:var(--space-2)" data-ui="search-suggest">${bar$2()}${suggest({ type: "chips" }, false)}</div>`
+			},
+			{
+				id: "filter-chips",
+				ko: "필터 칩",
+				en: "Filter chips",
+				also: [
+					"칩 필터",
+					"필터 바",
+					"퀵 필터"
+				],
+				keywords: [
+					"목록 위에 늘어선 알약 단추",
+					"누르면 조건이 켜짐",
+					"결과 수가 바뀜",
+					"여러 개 켜고 끄기"
+				],
+				use: "조건을 눌러 목록을 바로 거를 때.",
+				diff: {
+					chip: "칩 여러 개로 목록을 거른다",
+					tag: "눌러서 조건을 켜고 끈다",
+					badge: "수가 아니라 조건",
+					"sort-control": "순서가 아니라 수를 줄인다"
+				},
+				props: {
+					selection: ["multi", "single"],
+					overflow: ["wrap", "scroll"]
+				},
+				labels: {
+					selection: "고르기",
+					multi: "여러 개",
+					single: "하나만",
+					overflow: "넘칠 때",
+					wrap: "줄바꿈",
+					scroll: "옆으로 밀기"
+				},
+				parts: {
+					"칩": "chip",
+					"지우기": "clear-all",
+					"결과 수": "result-count"
+				},
+				tokens: [
+					"color/ink",
+					"color/ink-3",
+					"type/small",
+					"space/1",
+					"radius/s"
+				],
+				wide: true,
+				render: (p) => filterChips(p),
+				stage: () => `<div class="demo-search-stack" data-ui="search-facets"><div class="demo-search-bar">${filterChips({
+					selection: "multi",
+					overflow: "wrap"
+				}, [
+					"평면",
+					"단면",
+					"입면"
+				], [])}<output class="demo-search-count">6건</output></div><ul class="demo-search-rows">${rows$2(sheets$3)}</ul></div>`
+			},
+			{
+				id: "sort-control",
+				ko: "정렬",
+				en: "Sort control",
+				also: [
+					"정렬 메뉴",
+					"소트",
+					"정렬 기준"
+				],
+				keywords: [
+					"최신순 이름순 고르는 단추",
+					"위아래 화살표 단추",
+					"순서 바꾸기",
+					"목록 오른쪽 위 작은 메뉴"
+				],
+				use: "같은 목록의 순서만 바꿀 때.",
+				diff: {
+					"filter-chips": "줄이지 않고 순서만 바꾼다",
+					select: "값이 아니라 목록 순서를 정한다",
+					"sort-indicator": "표 머리줄 밖에 따로 있다"
+				},
+				props: {
+					expanded: ["false", "true"],
+					size: ["m", "s"]
+				},
+				parts: {
+					"단추": "button",
+					"지금 기준": "current-value",
+					"메뉴": "menu",
+					"기준": "option"
+				},
+				tokens: [
+					"color/press",
+					"color/ink-3",
+					"type/body",
+					"space/1",
+					"motion/fast"
+				],
+				render: (p) => sortControl(p),
+				stage: () => `<div class="demo-search-stack" data-ui="search-sort"><div class="demo-search-bar"><span class="ui-label">도면 6장</span>${sortControl({
+					expanded: "false",
+					size: "s"
+				}, { align: "end" })}</div><ul class="demo-search-rows">${rows$2(sorted("recent"), "day")}</ul></div>`
+			},
+			{
+				id: "match-highlight",
+				ko: "검색어 강조",
+				en: "Match highlight",
+				also: [
+					"검색어 하이라이트",
+					"키워드 강조",
+					"매치 하이라이트"
+				],
+				keywords: [
+					"찾은 글자에 형광펜",
+					"맞는 부분만 굵게",
+					"결과에서 색칠된 글자",
+					"찾은 말에 밑줄"
+				],
+				use: "찾은 말이 어디 있는지 보일 때.",
+				diff: { highlight: "찾은 말에만 저절로 칠해진다" },
+				props: { type: [
+					"mark",
+					"bold",
+					"underline"
+				] },
+				labels: {
+					mark: "형광펜",
+					bold: "굵게",
+					underline: "밑줄"
+				},
+				tokens: [
+					"color/ink",
+					"color/warn",
+					"line/strong"
+				],
+				render: (p) => `<span>${hit$1("1층 평면도", "평면", p.type)}</span>`,
+				stage: () => `<div class="demo-search-stack" data-ui="search-mark">${bar$2({
+					value: "평면",
+					placeholder: "찾을 말"
+				})}<ul class="demo-search-rows">${lines.map((t) => `<li><span>${hit$1(t, "평면")}</span></li>`).join("")}</ul></div>`
+			},
+			{
+				id: "command-palette",
+				ko: "커맨드 팔레트",
+				en: "Command palette",
+				also: [
+					"명령 팔레트",
+					"커맨드 K",
+					"빠른 실행",
+					"스포트라이트"
+				],
+				keywords: [
+					"화면 가운데 뜨는 명령 목록",
+					"글자를 쳐서 기능 실행",
+					"단축키가 옆에 적힌 목록",
+					"Ctrl K로 뜨는 검색 창"
+				],
+				use: "키보드로 기능을 찾아 실행할 때.",
+				diff: {
+					"search-bar": "내용이 아니라 할 일을 찾는다",
+					modal: "찾는 칸과 명령 목록만 있다",
+					autocomplete: "화면 가운데 창으로 뜬다"
+				},
+				props: { state: [
+					"default",
+					"filtered",
+					"empty"
+				] },
+				labels: {
+					filtered: "거른 뒤",
+					empty: "맞는 것 없음"
+				},
+				parts: {
+					"찾는 칸": "input",
+					"묶음 이름": "group-label",
+					"명령": "command",
+					"단축키": "shortcut",
+					"발": "footer-hint"
+				},
+				tokens: [
+					"color/surface",
+					"color/ground-2",
+					"color/ink-3",
+					"color/line",
+					"type/body",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"space/2",
+					"space/3",
+					"space/4",
+					"space/5",
+					"radius/s",
+					"line/hair",
+					"motion/slow",
+					"motion/ease"
+				],
+				render: (p) => palette(p),
+				stage: () => {
+					const id = UI.uid("palette"), c = commands;
+					return `<button type="button" class="demo-search-palette" data-open="#${id}" aria-haspopup="dialog" aria-label="커맨드 팔레트 열기"><span class="ui-layer ui-command-palette" data-static aria-hidden="true"><span class="ui-command-palette__field">${icon$27("search")}<span class="ui-command-palette__hint">할 일 찾기</span><kbd>Esc</kbd></span><span class="ui-command-palette__list">${[c[0], c[1]].map((x, i) => `<span class="ui-opt"${i === 0 ? " data-active=\"true\"" : ""}>${icon$27(x.glyph)}<span>${x.label}</span></span>`).join("")}</span></span></button>${palette({ state: "default" }, id)}`;
+				}
+			},
+			{
+				id: "search-scope",
+				ko: "검색 범위",
+				en: "Search scope",
+				also: [
+					"스코프",
+					"범위 선택",
+					"검색 대상",
+					"검색 탭"
+				],
+				keywords: [
+					"어디에서 찾을지 고르는 단추",
+					"검색창 앞에 붙은 작은 메뉴",
+					"전체 도면 사진 가운데 고르기",
+					"찾는 곳 바꾸기"
+				],
+				use: "어디에서 찾을지 먼저 고르게 할 때.",
+				diff: {
+					"filter-chips": "결과가 아니라 찾을 곳을 고른다",
+					"top-tabs": "화면이 아니라 찾을 곳을 바꾼다"
+				},
+				props: { type: ["prefix", "tabs"] },
+				labels: {
+					prefix: "칸 앞 메뉴",
+					tabs: "칸 아래 탭"
+				},
+				parts: {
+					"범위 단추": "scope-button",
+					"범위 메뉴": "scope-menu",
+					"입력": "input",
+					"범위 탭": "scope-tabs",
+					"건수": "count"
+				},
+				tokens: [
+					"color/ground-2",
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-3",
+					"color/line",
+					"type/label",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"space/2",
+					"space/3",
+					"size/control",
+					"radius/s",
+					"line/hair",
+					"line/strong",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => searchScope(p),
+				stage: () => searchScope({ type: "prefix" }, true)
+			}
+		]
+	};
+	UI.part("search-bar", (el) => {
+		const input = $$27("input", el), clear = $$27(".ui-search-bar__clear", el);
+		const sync = () => {
+			clear.hidden = !input.value || input.disabled;
+		};
+		const wipe = () => {
+			input.value = "";
+			typed(input);
+			input.focus();
+		};
+		on$27(input, "input", sync);
+		on$27(clear, "click", wipe);
+		on$27(input, "keydown", (e) => {
+			if (e.key === "Escape" && input.value && !e.defaultPrevented) {
+				e.preventDefault();
+				e.stopPropagation();
+				wipe();
+			}
+		});
+		sync();
+	});
+	UI.part("autocomplete", (el) => {
+		const input = $$27("input", el), list = $$27("[role=listbox]", el);
+		if (list.hasAttribute("data-static")) return;
+		let at = -1;
+		const opts = () => $$$25("[role=option]:not([aria-disabled])", list);
+		const point = (i) => {
+			const o = opts();
+			at = o.length && i >= -1 ? (i + o.length) % o.length : -1;
+			o.forEach((x, n) => {
+				x.setAttribute("aria-selected", String(n === at));
+				x.dataset.active = String(n === at);
+			});
+			if (o[at]) {
+				input.setAttribute("aria-activedescendant", o[at].id);
+				o[at].scrollIntoView({ block: "nearest" });
+			} else input.removeAttribute("aria-activedescendant");
+		};
+		const outside = (e) => {
+			if (!el.contains(e.target)) shut();
+		};
+		const open = () => {
+			if (!list.hidden) return;
+			list.hidden = false;
+			input.setAttribute("aria-expanded", "true");
+			document.addEventListener("pointerdown", outside, true);
+		};
+		const shut = () => {
+			if (list.hidden) return;
+			point(-2);
+			list.hidden = true;
+			input.setAttribute("aria-expanded", "false");
+			document.removeEventListener("pointerdown", outside, true);
+		};
+		const draw = () => {
+			list.innerHTML = options(input.value, list.id);
+			at = -1;
+			input.removeAttribute("aria-activedescendant");
+		};
+		const pick = (o) => {
+			input.value = o.dataset.value;
+			typed(input);
+			shut();
+			fire(el, "ui-pick", o.dataset.value);
+		};
+		on$27(input, "input", () => {
+			draw();
+			open();
+		});
+		on$27(input, "click", open);
+		on$27(input, "keydown", (e) => {
+			if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+				e.preventDefault();
+				open();
+				point(e.key === "ArrowDown" ? at + 1 : at <= 0 ? opts().length - 1 : at - 1);
+			} else if (e.key === "Enter" && !list.hidden && at >= 0) {
+				e.preventDefault();
+				pick(opts()[at]);
+			} else if (e.key === "Escape" && !list.hidden) {
+				e.preventDefault();
+				e.stopPropagation();
+				shut();
+			} else if (e.key === "Tab") shut();
+		});
+		on$27(list, "pointerdown", (e) => e.preventDefault());
+		on$27(list, "click", (e) => {
+			const o = e.target.closest("[role=option]:not([aria-disabled])");
+			if (o) pick(o);
+		});
+	});
+	UI.part("recent-searches", (el) => {
+		const list = $$27(".ui-recent-searches__list", el), none = $$27(".ui-recent-searches__none", el), clear = $$27(".ui-recent-searches__clear", el);
+		const sync = () => {
+			const empty = !list.children.length;
+			none.hidden = !empty;
+			clear.hidden = empty;
+			el.dataset.state = empty ? "empty" : "default";
+		};
+		on$27(el, "click", (e) => {
+			const li = e.target.closest("li");
+			if (li && e.target.closest("[data-remove]")) {
+				const next = li.nextElementSibling || li.previousElementSibling;
+				li.remove();
+				sync();
+				const to = next ? $$27("[data-term]", next) : null;
+				if (to) to.focus();
+			} else if (li && e.target.closest("[data-term]")) {
+				list.prepend(li);
+				const term = $$27("[data-term]", li);
+				term.focus();
+				fire(el, "ui-pick", term.textContent.trim());
+			} else if (e.target.closest(".ui-recent-searches__clear")) {
+				const kept = Array.from(list.children);
+				list.replaceChildren();
+				sync();
+				UI.snackbar("최근 검색어를 모두 지웠습니다", {
+					action: "되돌리기",
+					onAction: () => {
+						list.append(...kept);
+						sync();
+					}
+				});
+			}
+		});
+	});
+	UI.part("filter-chips", (el) => {
+		const chips = () => $$$25(".ui-chip", el), clear = $$27(".ui-filter-chips__clear", el);
+		const tell = () => {
+			const picked = chips().filter((c) => c.getAttribute("aria-pressed") === "true").map((c) => c.dataset.value);
+			if (clear) clear.hidden = !picked.length;
+			fire(el, "ui-filter", picked);
+		};
+		on$27(el, "click", (e) => {
+			const c = e.target.closest(".ui-chip");
+			if (c) {
+				const now = c.getAttribute("aria-pressed") !== "true";
+				if (el.dataset.selection === "single") chips().forEach((x) => x.setAttribute("aria-pressed", "false"));
+				c.setAttribute("aria-pressed", String(now));
+				tell();
+			} else if (e.target.closest(".ui-filter-chips__clear")) {
+				chips().forEach((x) => x.setAttribute("aria-pressed", "false"));
+				tell();
+				chips()[0].focus();
+			}
+		});
+	});
+	UI.part("sort-control", (el) => {
+		on$27(el, "ui-pick", (e) => {
+			const it = e.detail;
+			if (!it || !it.dataset) return;
+			el.dataset.value = it.dataset.value;
+			$$27(".ui-sort-control__value", el).textContent = it.textContent;
+			fire(el, "ui-sort", it.dataset.value);
+		});
+	});
+	UI.part("command-palette", (el) => {
+		const input = $$27("input", el), list = $$27("[role=listbox]", el), dlg = el.matches("dialog") ? el : null;
+		let at = 0, said = "";
+		const opts = () => $$$25("[role=option]", list);
+		const point = (i) => {
+			const o = opts();
+			if (!o.length) return input.removeAttribute("aria-activedescendant");
+			at = (i + o.length) % o.length;
+			o.forEach((x, n) => {
+				x.setAttribute("aria-selected", String(n === at));
+				x.dataset.active = String(n === at);
+			});
+			input.setAttribute("aria-activedescendant", o[at].id);
+			o[at].scrollIntoView({ block: "nearest" });
+		};
+		const draw = () => {
+			list.innerHTML = commandList(input.value, list.id);
+			at = 0;
+			const first = opts()[0];
+			first ? input.setAttribute("aria-activedescendant", first.id) : input.removeAttribute("aria-activedescendant");
+		};
+		const run = (o) => {
+			if (!o) return;
+			if (dlg) {
+				said = o.dataset.said;
+				UI.close(dlg);
+			} else UI.toast(o.dataset.said);
+		};
+		on$27(input, "input", draw);
+		on$27(el, "keydown", (e) => {
+			if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+				e.preventDefault();
+				point(at + (e.key === "ArrowDown" ? 1 : -1));
+			} else if (e.key === "Enter") {
+				e.preventDefault();
+				run(opts()[at]);
+			}
+		});
+		on$27(list, "pointerdown", (e) => e.preventDefault());
+		on$27(list, "click", (e) => run(e.target.closest("[role=option]")));
+		if (dlg) on$27(dlg, "close", () => {
+			input.value = "";
+			draw();
+			if (said) {
+				UI.toast(said);
+				said = "";
+			}
+		});
+	});
+	UI.part("search-scope", (el) => {
+		const input = $$27("input", el), button = $$27(".ui-search-scope__button", el), tabs = $$27(".ui-search-scope__tabs", el);
+		const set = (s) => {
+			el.dataset.scope = s;
+			input.placeholder = `${s}에서 찾기`;
+			if (button) {
+				$$27("span", button).textContent = s;
+				button.setAttribute("aria-label", `찾을 곳: ${s}`);
+			}
+			$$$25("[role=menuitemradio]", el).forEach((x) => x.setAttribute("aria-checked", String(x.dataset.value === s)));
+			if (tabs) $$$25("[role=radio]", tabs).forEach((x) => {
+				const now = x.dataset.value === s;
+				x.setAttribute("aria-checked", String(now));
+				x.tabIndex = now ? 0 : -1;
+			});
+			fire(el, "ui-scope", s);
+		};
+		on$27(el, "ui-pick", (e) => {
+			const s = e.detail && e.detail.dataset && e.detail.dataset.value;
+			if (s && s !== el.dataset.scope) set(s);
+		});
+		on$27(input, "input", () => {
+			if (tabs) $$$25("[role=radio]", tabs).forEach((x) => {
+				$$27("i", x).textContent = count(x.dataset.value, input.value);
+			});
+		});
+	});
+	UI.part("search-filter", (el) => {
+		const input = $$27("input", el), list = $$27(".demo-search-rows", el), out = $$27(".ui-search-bar__count", el);
+		on$27(input, "input", () => {
+			const q = input.value.trim(), found = find(q);
+			list.innerHTML = found.length ? rows$2(found) : "<li data-none>맞는 도면이 없습니다</li>";
+			out.textContent = q ? `${found.length}건` : "";
+		});
+	});
+	UI.part("search-peek", (el) => {
+		const list = $$27("[role=listbox]", el), input = $$27("input", el);
+		const sync = () => {
+			list.inert = list.hidden;
+			el.dataset.expanded = String(!list.hidden);
+		};
+		new MutationObserver(sync).observe(list, {
+			attributes: true,
+			attributeFilter: ["hidden"]
+		});
+		on$27(el, "click", (e) => {
+			if (list.hidden && !e.target.closest(".ui-search-bar")) {
+				input.focus();
+				input.click();
+			}
+		});
+		sync();
+	});
+	UI.part("search-recent", (el) => on$27(el, "ui-pick", (e) => UI.toast(`'${e.detail}'(으)로 다시 찾습니다`)));
+	UI.part("search-suggest", (el) => {
+		const input = $$27("input", el), out = $$27(".ui-search-bar__count", el);
+		on$27(input, "input", () => {
+			const q = input.value.trim();
+			out.textContent = q ? `${find(q).length}건` : "";
+		});
+		on$27(el, "click", (e) => {
+			const t = e.target.closest("[data-term]");
+			if (!t) return;
+			input.value = t.dataset.term;
+			typed(input);
+			input.focus();
+		});
+	});
+	UI.part("search-facets", (el) => {
+		const list = $$27(".demo-search-rows", el), out = $$27(".demo-search-count", el);
+		on$27(el, "ui-filter", (e) => {
+			const found = e.detail.length ? sheets$3.filter((s) => e.detail.includes(s.kind)) : sheets$3;
+			list.innerHTML = rows$2(found);
+			out.textContent = `${found.length}건`;
+		});
+	});
+	UI.part("search-sort", (el) => on$27(el, "ui-sort", (e) => {
+		$$27(".demo-search-rows", el).innerHTML = rows$2(sorted(e.detail), e.detail === "recent" ? "day" : "code");
+	}));
+	UI.part("search-mark", (el) => {
+		const input = $$27("input", el), list = $$27(".demo-search-rows", el), out = $$27(".ui-search-bar__count", el);
+		const draw = () => {
+			const q = input.value.trim();
+			list.innerHTML = lines.map((t) => `<li data-dim="${!!q && !has(t, q)}"><span>${hit$1(t, q)}</span></li>`).join("");
+			out.textContent = q ? `${$$$25("mark", list).length}곳` : "";
+		};
+		on$27(input, "input", draw);
+		draw();
+	});
+	// src/lib/ui/topics/date.ts
+	var { icon: icon$26, attrs: attrs$23, $: $$26, $$: $$$24, on: on$26 } = UI;
+	var TODAY = "2026-12-10";
+	var WD = [
+		"일",
+		"월",
+		"화",
+		"수",
+		"목",
+		"금",
+		"토"
+	];
+	var pad = (n) => String(n).padStart(2, "0");
+	var iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+	var parse = (s) => {
+		const [y, m, d] = s.split("-").map(Number);
+		return new Date(y, m - 1, d || 1);
+	};
+	var addDays = (s, n) => {
+		const d = parse(s);
+		d.setDate(d.getDate() + n);
+		return iso(d);
+	};
+	var short$1 = (s) => {
+		const d = parse(s);
+		return `${d.getMonth() + 1}.${pad(d.getDate())}`;
+	};
+	var long = (s) => {
+		const d = parse(s);
+		return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;
+	};
+	var dayCount = (a, b) => Math.round((parse(b) - parse(a)) / 864e5) + 1;
+	var events$1 = {
+		"2026-12-03": "구조 검토",
+		"2026-12-14": "설계 회의",
+		"2026-12-18": "도면 제출",
+		"2026-12-22": "현장 답사",
+		"2027-01-07": "모형 반입"
+	};
+	var gridHTML = (o) => {
+		const first = parse(o.month + "-01"), y = first.getFullYear(), m = first.getMonth();
+		const start = new Date(y, m, 1 - first.getDay());
+		const weeks = Math.ceil((first.getDay() + new Date(y, m + 1, 0).getDate()) / 7);
+		let days = "";
+		for (let i = 0; i < weeks * 7; i++) {
+			const d = new Date(start);
+			d.setDate(start.getDate() + i);
+			const s = iso(d), out = d.getMonth() !== m;
+			const inRange = o.from && o.to && s >= o.from && s <= o.to;
+			const edge = o.from && s === o.from ? "start" : o.to && s === o.to ? "end" : "";
+			days += `<button type="button" class="ui-inline-calendar__day" data-date="${s}"${out ? " data-outside" : ""}${s === TODAY ? " data-today aria-current=\"date\"" : ""}${inRange ? " data-in" : ""}${edge ? ` data-edge="${edge}"` : ""}${o.dots && events$1[s] ? ` data-dot title="${events$1[s]}"` : ""} aria-pressed="${s === o.value || !!edge}" aria-label="${long(s)}${events$1[s] && o.dots ? ", " + events$1[s] : ""}"><span>${d.getDate()}</span></button>`;
+		}
+		return `<div class="ui-inline-calendar__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 달">${icon$26("chevron-left")}</button><b class="ui-inline-calendar__title">${y}년 ${m + 1}월</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 달">${icon$26("chevron-right")}</button></div>
+      <div class="ui-inline-calendar__grid" role="group" aria-label="${y}년 ${m + 1}월">${WD.map((w) => `<span class="ui-inline-calendar__wd" aria-hidden="true">${w}</span>`).join("")}${days}</div>`;
+	};
+	var calendar = (o, more = "") => `<div class="ui-inline-calendar" data-ui="calendar" data-month="${o.month}"${o.value ? ` data-value="${o.value}"` : ""}${o.mode ? ` data-mode="${o.mode}"` : ""}${o.from ? ` data-from="${o.from}"` : ""}${o.to ? ` data-to="${o.to}"` : ""}${o.dots ? " data-dots" : ""}${more}>${gridHTML(o)}</div>`;
+	var dateField = (p, value = "2026-12-14") => {
+		const d = parse(value), err = p.state === "error";
+		const [y, m, dd] = err ? [
+			"2026",
+			"02",
+			"30"
+		] : [
+			String(d.getFullYear()),
+			pad(d.getMonth() + 1),
+			pad(d.getDate())
+		];
+		return `<div ${attrs$23("date-field", p)} data-ui="date-field"><span class="ui-label">제출일</span><div class="ui-input ui-date-field__box"${err ? " aria-invalid=\"true\"" : ""}><input data-seg="y" inputmode="numeric" maxlength="4" value="${y}" aria-label="년"${p.state === "disabled" ? " disabled" : ""}><i>.</i><input data-seg="m" inputmode="numeric" maxlength="2" value="${m}" aria-label="월"${p.state === "disabled" ? " disabled" : ""}><i>.</i><input data-seg="d" inputmode="numeric" maxlength="2" value="${dd}" aria-label="일"${p.state === "disabled" ? " disabled" : ""}><span class="ui-date-field__wd">${err ? "" : `(${WD[d.getDay()]})`}</span></div><span class="ui-help"${err ? " data-tone=\"error\"" : ""}>${err ? icon$26("alert", "s") + "2월에는 30일이 없습니다" : "↑ ↓ 키로 하나씩 바꿉니다"}</span></div>`;
+	};
+	var pickerField = (value, open) => {
+		const id = UI.uid("dp");
+		return `<div class="ui-date-picker" data-ui="date-picker"><span class="ui-label">제출일</span><button type="button" class="ui-input ui-date-picker__button" aria-haspopup="dialog" aria-expanded="${open}"${open ? "" : ` popovertarget="${id}"`}><span class="ui-date-picker__value">${long(value)}</span>${icon$26("calendar")}</button>${open ? `<div class="ui-float ui-date-picker__pop" data-static>${calendar({
+			month: value.slice(0, 7),
+			value
+		})}</div>` : `<div class="ui-float ui-date-picker__pop" id="${id}" popover role="dialog" aria-label="날짜 고르기">${calendar({
+			month: value.slice(0, 7),
+			value
+		})}</div>`}</div>`;
+	};
+	var rangeField = (from, to, open) => {
+		const id = UI.uid("dr");
+		const cal = calendar({
+			month: from.slice(0, 7),
+			from,
+			to,
+			mode: "range"
+		});
+		return `<div class="ui-date-range-picker" data-ui="date-range-picker"><span class="ui-label">전시 기간</span><button type="button" class="ui-input ui-date-picker__button" aria-haspopup="dialog" aria-expanded="${open}"${open ? "" : ` popovertarget="${id}"`}><span class="ui-date-range-picker__value"><b>${short$1(from)}</b><i>–</i><b>${short$1(to)}</b><em>${dayCount(from, to)}일</em></span>${icon$26("calendar")}</button>${open ? `<div class="ui-float ui-date-picker__pop" data-static>${cal}<p class="ui-date-range-picker__note">${short$1(from)} – ${short$1(to)} · ${dayCount(from, to)}일</p></div>` : `<div class="ui-float ui-date-picker__pop" id="${id}" popover role="dialog" aria-label="기간 고르기">${cal}<p class="ui-date-range-picker__note">시작일을 고른 뒤 끝날을 고르세요</p></div>`}</div>`;
+	};
+	var monthPicker = (p, value = "2026-12") => {
+		const y = +value.slice(0, 4);
+		return `<div ${attrs$23("month-picker", p)} data-ui="month-picker" data-year="${y}" data-value="${value}"><div class="ui-month-picker__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 해">${icon$26("chevron-left")}</button><b class="ui-mono">${y}</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 해">${icon$26("chevron-right")}</button></div><div class="ui-month-picker__grid">${Array.from({ length: 12 }, (_, i) => {
+			const v = `${y}-${pad(i + 1)}`;
+			return `<button type="button" data-month="${v}" aria-pressed="${v === value}"${v === TODAY.slice(0, 7) ? " data-now" : ""}>${i + 1}월</button>`;
+		}).join("")}</div></div>`;
+	};
+	var times = Array.from({ length: 19 }, (_, i) => `${pad(9 + Math.floor(i / 2))}:${i % 2 ? "30" : "00"}`);
+	var timePicker = (p, value = "14:30") => {
+		const id = UI.uid("tp"), open = p.expanded === "true";
+		const list = times.map((t) => `<li class="ui-opt" role="option" tabindex="-1" aria-selected="${t === value}" data-time="${t}"><span class="ui-mono">${t}</span></li>`).join("");
+		return `<div ${attrs$23("time-picker", p)} data-ui="time-picker"><span class="ui-label">회의 시각</span><button type="button" class="ui-input ui-time-picker__button" aria-haspopup="listbox" aria-expanded="${open}"${open ? "" : ` popovertarget="${id}"`}${p.state === "disabled" ? " disabled" : ""}><span class="ui-time-picker__value ui-mono">${value}</span>${icon$26("clock")}</button>${open ? `<ul class="ui-float ui-time-picker__pop" data-static role="listbox" aria-label="시각">${list}</ul>` : `<ul class="ui-float ui-date-picker__pop ui-time-picker__pop" id="${id}" popover role="listbox" aria-label="시각">${list}</ul>`}</div>`;
+	};
+	var wheelCols = {
+		half: ["오전", "오후"],
+		hour: Array.from({ length: 12 }, (_, i) => String(i + 1)),
+		minute: [
+			"00",
+			"10",
+			"20",
+			"30",
+			"40",
+			"50"
+		]
+	};
+	var wheel = (p, v = {
+		half: "오후",
+		hour: "2",
+		minute: "30"
+	}) => `<div ${attrs$23("wheel-picker", p)} data-ui="wheel-picker">${Object.entries(wheelCols).map(([k, list]) => `<div class="ui-wheel-picker__col" data-col="${k}" role="listbox" tabindex="0" aria-label="${{
+		half: "오전 오후",
+		hour: "시",
+		minute: "분"
+	}[k]}">${list.map((x) => `<span role="option" aria-selected="${x === v[k]}"${k !== "half" ? " class=\"ui-mono\"" : ""}>${x}</span>`).join("")}</div>`).join("")}<span class="ui-wheel-picker__band" aria-hidden="true"></span></div>`;
+	var presets = [
+		[
+			"today",
+			"오늘",
+			0,
+			0
+		],
+		[
+			"week",
+			"이번 주",
+			-4,
+			2
+		],
+		[
+			"last7",
+			"지난 7일",
+			-6,
+			0
+		],
+		[
+			"month",
+			"이번 달",
+			-9,
+			21
+		]
+	];
+	var presetChips = (p, picked = "week") => `<div ${attrs$23("date-presets", p)} role="radiogroup" aria-label="빠른 기간" data-ui="radios">${presets.map(([v, t]) => `<button type="button" role="radio" class="ui-chip" data-value="${v}" aria-checked="${v === picked}" tabindex="${v === picked ? 0 : -1}">${t}</button>`).join("")}</div>`;
+	var weekStrip = (p, start = "2026-12-06", value = TODAY) => `<div ${attrs$23("week-strip", p)} data-ui="week-strip" data-start="${start}" data-value="${value}">${weekInner(start, value)}</div>`;
+	function weekInner(start, value) {
+		parse(start);
+		return `<button type="button" class="ui-inline-calendar__step" data-step="-7" aria-label="지난 주">${icon$26("chevron-left")}</button><div class="ui-week-strip__days">${Array.from({ length: 7 }, (_, i) => {
+			const s = addDays(start, i), d = parse(s);
+			return `<button type="button" class="ui-week-strip__day" data-date="${s}" aria-pressed="${s === value}"${s === TODAY ? " data-today aria-current=\"date\"" : ""}${events$1[s] ? " data-dot" : ""} aria-label="${long(s)}"><small>${WD[d.getDay()]}</small><span>${d.getDate()}</span></button>`;
+		}).join("")}</div><button type="button" class="ui-inline-calendar__step" data-step="7" aria-label="다음 주">${icon$26("chevron-right")}</button>`;
+	}
+	var date = {
+		id: "date",
+		ko: "날짜와 시간",
+		en: "Date and time",
+		group: "parts",
+		note: "날짜와 시각을 고르고 넣는 것",
+		items: [
+			{
+				id: "date-picker",
+				ko: "데이트 피커",
+				en: "Date picker",
+				also: [
+					"날짜 선택",
+					"달력 팝업",
+					"캘린더 피커"
+				],
+				keywords: [
+					"누르면 달력이 뜨는 칸",
+					"달력에서 날짜 고르기",
+					"달력 아이콘 칸"
+				],
+				use: "날짜 하나를 달력에서 골라 넣을 때.",
+				diff: {
+					"inline-calendar": "칸을 눌러야 달력이 뜬다",
+					"date-field": "달력에서 고른다"
+				},
+				props: { expanded: ["false", "true"] },
+				parts: {
+					"칸": "field",
+					"달력 판": "popover",
+					"달력": "calendar"
+				},
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/ink-3",
+					"color/focus",
+					"space/1",
+					"space/2"
+				],
+				wide: true,
+				render: (p) => pickerField("2026-12-14", p.expanded === "true")
+			},
+			{
+				id: "date-field",
+				ko: "날짜 입력 칸",
+				en: "Date field",
+				also: [
+					"날짜 인풋",
+					"연월일 칸",
+					"세그먼트 날짜"
+				],
+				keywords: [
+					"연 월 일을 나눠 치는 칸",
+					"숫자로 날짜 넣기",
+					"화살표 키로 날짜 바꾸기"
+				],
+				use: "아는 날짜를 키보드로 빨리 넣을 때.",
+				diff: {
+					"date-picker": "달력 없이 숫자로 친다",
+					"text-field": "연월일 칸이 나뉜다"
+				},
+				props: { state: [
+					"default",
+					"error",
+					"disabled"
+				] },
+				parts: {
+					"연": "year",
+					"월": "month",
+					"일": "day",
+					"요일": "weekday"
+				},
+				tokens: [
+					"color/surface",
+					"color/ground-2",
+					"color/press",
+					"color/ink",
+					"color/ink-3",
+					"color/ink-4",
+					"color/line",
+					"color/line-2",
+					"color/danger",
+					"type/body",
+					"type/label",
+					"font/mono",
+					"space/1"
+				],
+				wide: true,
+				render: (p) => dateField(p)
+			},
+			{
+				id: "date-range-picker",
+				ko: "기간 선택",
+				en: "Date range picker",
+				also: [
+					"레인지 피커",
+					"기간 달력",
+					"시작일 종료일"
+				],
+				keywords: [
+					"시작과 끝을 고르는 달력",
+					"날짜 두 개 사이가 칠해짐",
+					"며칠간 고르기"
+				],
+				use: "시작일과 끝날을 함께 고를 때.",
+				diff: {
+					"date-picker": "두 날짜와 그 사이",
+					"date-presets": "달력에서 직접 고른다"
+				},
+				props: { expanded: ["false", "true"] },
+				parts: {
+					"시작": "start",
+					"끝": "end",
+					"사이": "range"
+				},
+				tokens: [
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"space/2",
+					"line/hair"
+				],
+				wide: true,
+				render: (p) => rangeField("2026-12-14", "2026-12-18", p.expanded === "true")
+			},
+			{
+				id: "month-picker",
+				ko: "월 선택",
+				en: "Month picker",
+				also: ["월 피커", "연월 선택"],
+				keywords: [
+					"열두 달 네모 판",
+					"날짜 말고 달만 고르기",
+					"연도 넘기며 달 고르기"
+				],
+				use: "날까지는 필요 없고 달만 고를 때.",
+				diff: { "date-picker": "날이 아니라 달을 고른다" },
+				props: { state: ["default", "hover"] },
+				parts: {
+					"해": "year",
+					"달": "month"
+				},
+				tokens: [
+					"color/hover",
+					"color/selected",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-4",
+					"type/label",
+					"space/1",
+					"radius/s",
+					"motion/fast"
+				],
+				render: (p) => monthPicker(p)
+			},
+			{
+				id: "time-picker",
+				ko: "시간 선택",
+				en: "Time picker",
+				also: ["타임 피커", "시각 선택"],
+				keywords: [
+					"시계 아이콘 칸",
+					"30분 단위 시각 목록",
+					"회의 시각 고르기"
+				],
+				use: "정해진 간격의 시각 하나를 고를 때.",
+				diff: {
+					"wheel-picker": "목록에서 고른다",
+					select: "시각을 간격대로 늘어놓는다"
+				},
+				props: {
+					expanded: ["false", "true"],
+					state: ["default", "disabled"]
+				},
+				parts: {
+					"칸": "field",
+					"시각 목록": "listbox"
+				},
+				tokens: [
+					"color/ground-2",
+					"color/hover",
+					"color/press",
+					"color/ink-3",
+					"color/ink-4",
+					"color/line-2",
+					"color/focus",
+					"type/label",
+					"space/1",
+					"space/2"
+				],
+				wide: true,
+				render: (p) => timePicker(p)
+			},
+			{
+				id: "wheel-picker",
+				ko: "휠 피커",
+				en: "Wheel picker",
+				also: [
+					"드럼 피커",
+					"롤 피커",
+					"스크롤 피커"
+				],
+				keywords: [
+					"위아래로 굴리는 숫자 기둥",
+					"휴대폰 알람 시간 고르기",
+					"가운데 줄에 걸린 값"
+				],
+				use: "휴대폰에서 손가락으로 굴려 값을 고를 때.",
+				diff: {
+					"time-picker": "굴려서 가운데에 맞춘다",
+					"number-stepper": "여러 기둥을 함께 굴린다"
+				},
+				parts: {
+					"기둥": "column",
+					"가운데 띠": "selection-band"
+				},
+				tokens: [
+					"color/hover",
+					"color/ink",
+					"color/ink-3",
+					"type/body",
+					"type/label",
+					"space/1",
+					"space/2",
+					"radius/s",
+					"motion/fast"
+				],
+				render: (p) => wheel(p),
+				stage: () => `<div class="demo-phone" data-edge="bottom"><p class="demo-date-phone__head">알림 시각 <b class="ui-mono" data-wheel-out>오후 2:30</b></p>${wheel({})}</div>`
+			},
+			{
+				id: "date-presets",
+				ko: "빠른 기간",
+				en: "Date presets",
+				also: [
+					"프리셋",
+					"기간 바로가기",
+					"퀵 레인지"
+				],
+				keywords: [
+					"오늘 이번 주 같은 알약",
+					"눌러서 기간 한 번에",
+					"지난 7일 단추"
+				],
+				use: "자주 쓰는 기간을 한 번에 고를 때.",
+				diff: {
+					"date-range-picker": "정해 둔 기간만 누른다",
+					"segmented-control": "고르면 날짜가 바뀐다"
+				},
+				parts: {
+					"기간 알약": "preset-chip",
+					"고른 기간": "range-readout"
+				},
+				tokens: ["color/ink", "space/1"],
+				wide: true,
+				render: (p) => presetChips(p),
+				stage: () => `<div class="demo-date-stack" data-ui="date-presets-demo">${presetChips({})}<p class="demo-date-readout"><span>보는 기간</span><b class="ui-mono" data-out>${short$1(addDays(TODAY, -4))} – ${short$1(addDays(TODAY, 2))}</b><i class="ui-mono" data-n>7일</i></p></div>`
+			},
+			{
+				id: "week-strip",
+				ko: "주간 띠",
+				en: "Week strip",
+				also: [
+					"위클리 캘린더",
+					"주간 달력",
+					"날짜 띠"
+				],
+				keywords: [
+					"한 주 일곱 날 한 줄",
+					"요일과 날짜가 나란히",
+					"옆으로 넘기는 주"
+				],
+				use: "한 주 안에서 날을 바꿔 가며 볼 때.",
+				diff: {
+					"inline-calendar": "한 주만 한 줄로",
+					"top-tabs": "날짜로 넘긴다"
+				},
+				parts: {
+					"요일": "weekday",
+					"날짜": "day",
+					"넘기기": "step"
+				},
+				tokens: [
+					"color/hover",
+					"color/selected",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/cta",
+					"color/on-cta",
+					"type/label",
+					"type/small",
+					"font/mono",
+					"radius/s",
+					"radius/pill",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => weekStrip(p),
+				stage: () => `<div class="demo-screen demo-date-week" data-ui="week-agenda">${weekStrip({})}<p class="demo-date-agenda" data-agenda>${agenda(TODAY)}</p></div>`
+			},
+			{
+				id: "inline-calendar",
+				ko: "인라인 달력",
+				en: "Inline calendar",
+				also: [
+					"캘린더",
+					"월 달력",
+					"달력 보기"
+				],
+				keywords: [
+					"화면에 펼쳐 둔 달력",
+					"한 달이 다 보이는 칸",
+					"일정 점이 찍힌 달력"
+				],
+				use: "한 달을 펼쳐 두고 날짜와 일정을 볼 때.",
+				diff: {
+					"date-picker": "늘 펼쳐져 있다",
+					"week-strip": "한 달을 다 본다"
+				},
+				props: { dots: ["true", "false"] },
+				labels: { dots: "일정 점" },
+				parts: {
+					"머리": "header",
+					"요일": "weekday",
+					"날": "day",
+					"오늘": "today",
+					"일정 점": "event-dot"
+				},
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/selected",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/ink-4",
+					"color/cta",
+					"color/on-cta",
+					"type/body",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"size/control-s",
+					"radius/s",
+					"radius/pill",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => calendar({
+					month: "2026-12",
+					value: "2026-12-14",
+					dots: p.dots === "true"
+				}),
+				stage: () => `<div class="demo-screen demo-date-cal" data-ui="calendar-agenda"><div class="demo-date-cal__scroll">${calendar({
+					month: "2026-12",
+					value: TODAY,
+					dots: true
+				})}</div><p class="demo-date-agenda" data-agenda>${agenda(TODAY)}</p></div>`
+			}
+		]
+	};
+	function agenda(s) {
+		return `<b>${long(s)}</b>${events$1[s] ? `<span>${icon$26("clock", "s")}14:00 ${events$1[s]}</span>` : "<span class=\"demo-date-none\">일정 없음</span>"}`;
+	}
+	UI.part("calendar", (el) => {
+		const draw = () => {
+			el.innerHTML = gridHTML({
+				month: el.dataset.month,
+				value: el.dataset.value,
+				from: el.dataset.from,
+				to: el.dataset.to,
+				dots: "dots" in el.dataset
+			});
+		};
+		on$26(el, "click", (e) => {
+			const step = e.target.closest("[data-step]");
+			if (step) {
+				const d = parse(el.dataset.month + "-01");
+				d.setMonth(d.getMonth() + +step.dataset.step);
+				el.dataset.month = iso(d).slice(0, 7);
+				draw();
+				$$26(`[data-step="${step.dataset.step}"]`, el).focus();
+				return;
+			}
+			const day = e.target.closest("[data-date]");
+			if (!day) return;
+			const s = day.dataset.date;
+			if (el.dataset.mode === "range") {
+				if (!el.dataset.from || el.dataset.to) {
+					el.dataset.from = s;
+					delete el.dataset.to;
+				} else if (s < el.dataset.from) {
+					el.dataset.to = el.dataset.from;
+					el.dataset.from = s;
+				} else el.dataset.to = s;
+			} else el.dataset.value = s;
+			if (s.slice(0, 7) !== el.dataset.month) el.dataset.month = s.slice(0, 7);
+			draw();
+			const again = $$26(`[data-date="${s}"]`, el);
+			if (again) again.focus();
+			el.dispatchEvent(new CustomEvent("ui-date", {
+				bubbles: true,
+				detail: {
+					value: el.dataset.value,
+					from: el.dataset.from,
+					to: el.dataset.to
+				}
+			}));
+		});
+		on$26(el, "keydown", (e) => {
+			const day = e.target.closest("[data-date]"), k = {
+				ArrowLeft: -1,
+				ArrowRight: 1,
+				ArrowUp: -7,
+				ArrowDown: 7
+			}[e.key];
+			if (!day || !k) return;
+			e.preventDefault();
+			const s = addDays(day.dataset.date, k);
+			if (s.slice(0, 7) !== el.dataset.month) {
+				el.dataset.month = s.slice(0, 7);
+				draw();
+			}
+			const t = $$26(`[data-date="${s}"]`, el);
+			if (t) t.focus();
+		});
+	});
+	var place = (button, panel) => {
+		const r = button.getBoundingClientRect(), p = panel.getBoundingClientRect(), gap = 4;
+		let top = r.bottom + gap;
+		if (top + p.height > innerHeight - 8) top = Math.max(8, r.top - gap - p.height);
+		panel.style.left = Math.max(8, Math.min(r.left, innerWidth - p.width - 8)) + "px";
+		panel.style.top = top + "px";
+	};
+	var popover = (el, onOpen) => {
+		const button = $$26("[popovertarget]", el), panel = button && document.getElementById(button.getAttribute("popovertarget"));
+		if (!panel) return null;
+		on$26(panel, "toggle", (e) => {
+			const open = e.newState === "open";
+			button.setAttribute("aria-expanded", String(open));
+			if (open) {
+				place(button, panel);
+				if (onOpen) onOpen(panel);
+			}
+		});
+		addEventListener("resize", () => {
+			if (panel.matches(":popover-open")) place(button, panel);
+		});
+		return {
+			button,
+			panel,
+			close: () => {
+				panel.hidePopover();
+				button.focus();
+			}
+		};
+	};
+	UI.part("date-picker", (el) => {
+		const pop = popover(el, (panel) => {
+			const d = $$26("[aria-pressed=\"true\"]", panel) || $$26("[data-today]", panel);
+			if (d) d.focus();
+		});
+		if (!pop) return;
+		on$26(pop.panel, "ui-date", (e) => {
+			$$26(".ui-date-picker__value", el).textContent = long(e.detail.value);
+			pop.close();
+		});
+	});
+	UI.part("date-range-picker", (el) => {
+		const pop = popover(el, (panel) => {
+			const d = $$26("[data-edge=\"start\"]", panel) || $$26("[data-today]", panel);
+			if (d) d.focus();
+		});
+		if (!pop) return;
+		const note = $$26(".ui-date-range-picker__note", pop.panel);
+		on$26(pop.panel, "ui-date", (e) => {
+			const { from, to } = e.detail;
+			if (!to) {
+				note.textContent = `${short$1(from)} 부터, 끝날을 고르세요`;
+				return;
+			}
+			note.textContent = `${short$1(from)} – ${short$1(to)} · ${dayCount(from, to)}일`;
+			$$26(".ui-date-range-picker__value", el).innerHTML = `<b>${short$1(from)}</b><i>–</i><b>${short$1(to)}</b><em>${dayCount(from, to)}일</em>`;
+			setTimeout(pop.close, 300);
+		});
+	});
+	UI.part("date-field", (el) => {
+		const [y, m, d] = $$$24("input", el), box = $$26(".ui-date-field__box", el), wd = $$26(".ui-date-field__wd", el), help = $$26(".ui-help", el);
+		const hint = help.innerHTML;
+		const check = () => {
+			const Y = +y.value, M = +m.value, D = +d.value, dt = new Date(Y, M - 1, D);
+			const ok = y.value.length === 4 && M >= 1 && M <= 12 && D >= 1 && dt.getMonth() === M - 1 && dt.getDate() === D;
+			box.setAttribute("aria-invalid", String(!ok && !!(m.value && d.value)));
+			wd.textContent = ok ? `(${WD[dt.getDay()]})` : "";
+			if (ok) {
+				help.removeAttribute("data-tone");
+				help.innerHTML = hint;
+			} else if (m.value && d.value) {
+				help.dataset.tone = "error";
+				help.innerHTML = icon$26("alert", "s") + (M < 1 || M > 12 ? "월은 1부터 12까지입니다" : `${M}월에는 ${D}일이 없습니다`);
+			}
+		};
+		const lim = {
+			y: [1900, 2100],
+			m: [1, 12],
+			d: [1, 31]
+		};
+		[
+			y,
+			m,
+			d
+		].forEach((inp, i, all) => {
+			on$26(inp, "keydown", (e) => {
+				const k = {
+					ArrowUp: 1,
+					ArrowDown: -1
+				}[e.key];
+				if (k) {
+					e.preventDefault();
+					const [lo, hi] = lim[inp.dataset.seg];
+					let v = (+inp.value || 0) + k;
+					if (v > hi) v = lo;
+					if (v < lo) v = hi;
+					inp.value = inp.dataset.seg === "y" ? String(v) : pad(v);
+					check();
+				}
+				if (e.key === "ArrowRight" && inp.selectionStart === inp.value.length && all[i + 1]) {
+					e.preventDefault();
+					all[i + 1].focus();
+					all[i + 1].select();
+				}
+				if (e.key === "ArrowLeft" && inp.selectionStart === 0 && all[i - 1]) {
+					e.preventDefault();
+					all[i - 1].focus();
+					all[i - 1].select();
+				}
+				if (e.key === "Backspace" && !inp.value && all[i - 1]) {
+					e.preventDefault();
+					all[i - 1].focus();
+				}
+			});
+			on$26(inp, "input", () => {
+				inp.value = inp.value.replace(/\D/g, "");
+				if (inp.value.length >= +inp.maxLength && all[i + 1]) {
+					all[i + 1].focus();
+					all[i + 1].select();
+				}
+				check();
+			});
+			on$26(inp, "focus", () => inp.select());
+			on$26(inp, "blur", () => {
+				if (inp.dataset.seg !== "y" && inp.value.length === 1) {
+					inp.value = pad(inp.value);
+					check();
+				}
+			});
+		});
+		on$26(box, "click", (e) => {
+			if (e.target === box) y.focus();
+		});
+	});
+	UI.part("month-picker", (el) => {
+		on$26(el, "click", (e) => {
+			const step = e.target.closest("[data-step]");
+			if (step) {
+				const y = +el.dataset.year + +step.dataset.step;
+				el.dataset.year = y;
+				$$26(".ui-month-picker__head b", el).textContent = y;
+				$$$24("[data-month]", el).forEach((b, i) => {
+					const v = `${y}-${pad(i + 1)}`;
+					b.dataset.month = v;
+					b.setAttribute("aria-pressed", String(v === el.dataset.value));
+					b.toggleAttribute("data-now", v === TODAY.slice(0, 7));
+				});
+				return;
+			}
+			const b = e.target.closest("[data-month]");
+			if (!b) return;
+			el.dataset.value = b.dataset.month;
+			$$$24("[data-month]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+		});
+	});
+	UI.part("time-picker", (el) => {
+		const pop = popover(el, (panel) => {
+			const o = $$26("[aria-selected=\"true\"]", panel) || $$26("[role=option]", panel);
+			o.scrollIntoView({ block: "center" });
+			o.focus();
+		});
+		if (!pop) return;
+		const pick = (o) => {
+			$$$24("[role=option]", pop.panel).forEach((x) => x.setAttribute("aria-selected", String(x === o)));
+			$$26(".ui-time-picker__value", el).textContent = o.dataset.time;
+			pop.close();
+		};
+		on$26(pop.panel, "click", (e) => {
+			const o = e.target.closest("[role=option]");
+			if (o) pick(o);
+		});
+		on$26(pop.panel, "keydown", (e) => {
+			UI.rove(pop.panel, "[role=option]", e);
+			if (e.key === "Enter" || e.key === " ") {
+				e.preventDefault();
+				const o = document.activeElement.closest("[role=option]");
+				if (o) pick(o);
+			}
+		});
+	});
+	UI.part("wheel-picker", (el) => {
+		const out = el.parentElement && $$26("[data-wheel-out]", el.parentElement);
+		const cols = $$$24(".ui-wheel-picker__col", el);
+		const value = (c) => $$26("[aria-selected=\"true\"]", c).textContent;
+		const say = () => {
+			if (out) out.textContent = `${value(cols[0])} ${value(cols[1])}:${value(cols[2])}`;
+		};
+		cols.forEach((c) => {
+			const opts = $$$24("[role=option]", c);
+			const h = () => opts[0].offsetHeight;
+			const jump = (o, smooth) => c.scrollTo({
+				top: o.offsetTop - opts[0].offsetTop,
+				behavior: smooth ? "smooth" : "auto"
+			});
+			let t = 0;
+			on$26(c, "scroll", () => {
+				const i = Math.max(0, Math.min(opts.length - 1, Math.round(c.scrollTop / h())));
+				opts.forEach((o, j) => o.setAttribute("aria-selected", String(j === i)));
+				clearTimeout(t);
+				t = setTimeout(say, 60);
+			});
+			on$26(c, "click", (e) => {
+				const o = e.target.closest("[role=option]");
+				if (o) jump(o, true);
+			});
+			on$26(c, "keydown", (e) => {
+				const k = {
+					ArrowUp: -1,
+					ArrowDown: 1
+				}[e.key];
+				if (!k) return;
+				e.preventDefault();
+				const i = opts.findIndex((o) => o.getAttribute("aria-selected") === "true");
+				jump(opts[Math.max(0, Math.min(opts.length - 1, i + k))], true);
+			});
+			let y0 = null, s0 = 0;
+			on$26(c, "pointerdown", (e) => {
+				if (e.pointerType === "mouse" && e.button !== 0) return;
+				y0 = e.clientY;
+				s0 = c.scrollTop;
+				c.dataset.drag = "";
+			});
+			on$26(c, "pointermove", (e) => {
+				if (y0 === null) return;
+				if (Math.abs(e.clientY - y0) > 3 && !c.hasPointerCapture(e.pointerId)) c.setPointerCapture(e.pointerId);
+				c.scrollTop = s0 - (e.clientY - y0);
+			});
+			const end = () => {
+				if (y0 === null) return;
+				y0 = null;
+				delete c.dataset.drag;
+				jump(opts[Math.round(c.scrollTop / h())], true);
+			};
+			on$26(c, "pointerup", end);
+			on$26(c, "pointercancel", end);
+			requestAnimationFrame(() => jump($$26("[aria-selected=\"true\"]", c), false));
+		});
+	});
+	UI.part("date-presets-demo", (el) => {
+		on$26(el, "ui-pick", (e) => {
+			const [, , a, b] = presets.find((x) => x[0] === e.detail.dataset.value);
+			const from = addDays(TODAY, a), to = addDays(TODAY, b);
+			$$26("[data-out]", el).textContent = a === b ? short$1(from) : `${short$1(from)} – ${short$1(to)}`;
+			$$26("[data-n]", el).textContent = `${dayCount(from, to)}일`;
+		});
+	});
+	UI.part("week-strip", (el) => {
+		on$26(el, "click", (e) => {
+			const step = e.target.closest("[data-step]");
+			if (step) {
+				el.dataset.start = addDays(el.dataset.start, +step.dataset.step);
+				el.innerHTML = weekInner(el.dataset.start, el.dataset.value);
+				$$26(`[data-step="${step.dataset.step}"]`, el).focus();
+				return;
+			}
+			const day = e.target.closest("[data-date]");
+			if (!day) return;
+			el.dataset.value = day.dataset.date;
+			$$$24("[data-date]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === day)));
+			el.dispatchEvent(new CustomEvent("ui-date", {
+				bubbles: true,
+				detail: { value: day.dataset.date }
+			}));
+		});
+	});
+	var agendaPart = (el) => on$26(el, "ui-date", (e) => {
+		$$26("[data-agenda]", el).innerHTML = agenda(e.detail.value);
+	});
+	UI.part("week-agenda", agendaPart);
+	UI.part("calendar-agenda", agendaPart);
+	// src/lib/ui/topics/feedback.ts
+	var { icon: icon$25, attrs: attrs$22, $: $$25, $$: $$$23, on: on$25 } = UI;
+	var btn$6 = UI.button;
+	var mini$3 = (label, inner, extra = "") => `<button type="button" class="demo-mini" aria-label="${label}" ${extra}>${inner}</button>`;
+	var row$4 = (html) => `<div class="demo-fb-row">${html}</div>`;
+	var modalInner = (static_) => `<header class="ui-modal__head"><h2>새 도면</h2><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기"${static_ ? "" : " data-close"}>${icon$25("close")}</button></header>
+    <div class="ui-modal__body"><label class="ui-text-field"><span class="ui-label">이름</span><input class="ui-input" type="text" placeholder="도면 이름"></label></div>
+    <footer class="ui-modal__foot">${static_ ? btn$6({ label: "취소" }) + btn$6({
+		variant: "primary",
+		label: "만들기"
+	}) : `<button type="button" class="ui-button" data-close>취소</button><button type="button" class="ui-button" data-variant="primary" data-close data-toast="도면을 만들었습니다" data-toast-type="success">만들기</button>`}</footer>`;
+	var alertInner = (p, static_) => `<h2>${p.tone === "danger" ? "도면 3장을 지울까요?" : "바뀐 내용을 저장할까요?"}</h2><p>${p.tone === "danger" ? "지우면 되돌릴 수 없습니다." : "저장하지 않으면 사라집니다."}</p>
+    <div class="ui-alert-dialog__foot"><button type="button" class="ui-button"${static_ ? "" : " data-close"}>취소</button><button type="button" class="ui-button" data-variant="primary"${static_ ? "" : ` data-close data-toast="${p.tone === "danger" ? "도면 3장을 지웠습니다" : "저장했습니다"}"`}>${p.tone === "danger" ? "지우기" : "저장"}</button></div>`;
+	var sheetInner$1 = (p, static_) => `<span class="ui-bottom-sheet__handle"></span><p class="ui-bottom-sheet__title">${p.type === "content" ? "공유 범위" : "공유"}</p>${p.type === "content" ? `<p class="ui-bottom-sheet__text">링크를 아는 사람은 누구나 볼 수 있습니다.</p>` : [
+		[
+			"link",
+			"링크 복사",
+			"링크를 복사했습니다"
+		],
+		[
+			"download",
+			"PDF로 내려받기",
+			"PDF를 만들고 있습니다"
+		],
+		[
+			"mail",
+			"메일로 보내기",
+			"메일 창을 엽니다"
+		]
+	].map(([g, t, said]) => `<button type="button" class="ui-opt"${static_ ? "" : ` data-close data-toast="${said}"`}>${icon$25(g)}${t}</button>`).join("")}`;
+	var feedback$1 = {
+		id: "feedback",
+		ko: "알림과 피드백",
+		en: "Feedback",
+		group: "parts",
+		note: "일이 어떻게 됐는지 알려 주는 것",
+		items: [
+			{
+				id: "toast",
+				ko: "토스트",
+				en: "Toast",
+				also: ["토스트 팝업", "토스트 메시지"],
+				keywords: [
+					"잠깐 떴다 사라지는 알림",
+					"아래에 뜨는 검은 띠",
+					"저장됐습니다 알림",
+					"저절로 없어지는 메시지"
+				],
+				use: "결과를 잠깐 알리고 스스로 사라질 때.",
+				diff: {
+					snackbar: "누를 것이 없다",
+					banner: "스스로 사라진다"
+				},
+				props: { type: [
+					"neutral",
+					"success",
+					"danger"
+				] },
+				tokens: [
+					"color/cta",
+					"color/on-cta",
+					"space/2",
+					"space/3",
+					"radius/s",
+					"shadow/float",
+					"motion/fast",
+					"motion/slow",
+					"motion/ease"
+				],
+				render: (p) => `<div ${attrs$22("toast", p)} data-static role="status">${p.type === "success" ? icon$25("check") : p.type === "danger" ? icon$25("alert") : ""}<span>${{
+					neutral: "저장했습니다",
+					success: "저장했습니다",
+					danger: "저장하지 못했습니다"
+				}[p.type]}</span></div>`,
+				stage: () => row$4(mini$3("토스트 띄우기", "<i data-is=\"ink\" data-at=\"toast\"></i>", "data-toast=\"저장했습니다\" data-toast-type=\"success\"") + `<button type="button" class="ui-button" data-variant="primary" data-toast="저장했습니다" data-toast-type="success">저장</button>`)
+			},
+			{
+				id: "snackbar",
+				ko: "스낵바",
+				en: "Snackbar",
+				also: ["스낵바 알림"],
+				keywords: [
+					"되돌리기가 붙은 알림",
+					"아래 검은 띠에 단추",
+					"실행 취소 알림",
+					"잠깐 뜨는 알림에 버튼"
+				],
+				use: "잠깐 알리면서 되돌리기 같은 버튼을 줄 때.",
+				diff: { toast: "버튼이 하나 붙는다" },
+				props: { "has-action": ["true", "false"] },
+				labels: { "has-action": "버튼" },
+				parts: {
+					"글": "message",
+					"버튼": "action"
+				},
+				tokens: [
+					"color/cta",
+					"color/on-cta",
+					"space/2",
+					"space/4",
+					"space/5",
+					"size/control-s",
+					"radius/s",
+					"shadow/float",
+					"motion/slow",
+					"motion/ease"
+				],
+				wide: true,
+				render: (p) => `<div ${attrs$22("snackbar", p)} data-static role="status"><span>도면 1장을 지웠습니다</span>${p["has-action"] === "true" ? "<button type=\"button\" class=\"ui-snackbar__action\">되돌리기</button>" : ""}</div>`,
+				stage: () => {
+					const a = "data-snackbar=\"도면 1장을 지웠습니다\" data-snackbar-action=\"되돌리기\" data-snackbar-done=\"되돌렸습니다\"";
+					return row$4(mini$3("스낵바 띄우기", "<i data-is=\"ink\" data-at=\"snackbar\"></i><i data-at=\"snackbar-action\"></i>", a) + `<button type="button" class="ui-button" ${a}>${icon$25("trash")}지우기</button>`);
+				}
+			},
+			{
+				id: "banner",
+				ko: "배너",
+				en: "Banner",
+				also: [
+					"얼럿",
+					"인라인 알림",
+					"공지 띠"
+				],
+				keywords: [
+					"화면 위쪽에 남아 있는 알림 띠",
+					"닫기 전까지 있는 알림",
+					"왼쪽에 색 줄이 있는 상자"
+				],
+				use: "닫기 전까지 화면에 남는 중요한 알림.",
+				diff: { toast: "스스로 사라지지 않는다" },
+				props: {
+					type: [
+						"info",
+						"success",
+						"danger"
+					],
+					"has-action": ["true", "false"]
+				},
+				labels: { "has-action": "버튼" },
+				parts: {
+					"아이콘": "icon",
+					"글": "message",
+					"버튼": "action",
+					"닫기": "dismiss"
+				},
+				tokens: [
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/ok",
+					"color/danger",
+					"color/info",
+					"color/ok-subtle",
+					"color/danger-subtle",
+					"color/info-subtle",
+					"space/2",
+					"space/3",
+					"radius/s"
+				],
+				wide: true,
+				render: (p) => `<div ${attrs$22("banner", p)} role="status" data-ui="banner">${icon$25({
+					info: "info",
+					success: "check-circle",
+					danger: "alert"
+				}[p.type])}<p class="ui-banner__text"><b>${{
+					info: "새 판이 있습니다",
+					success: "제출을 마쳤습니다",
+					danger: "저장하지 못했습니다"
+				}[p.type]}</b>${p["has-action"] === "true" ? `<button type="button" class="ui-banner__action" data-toast="${{
+					info: "새 판으로 바꿨습니다",
+					success: "접수증을 엽니다",
+					danger: "다시 저장했습니다"
+				}[p.type]}">${{
+					info: "새로 고침",
+					success: "접수증 보기",
+					danger: "다시 시도"
+				}[p.type]}</button>` : `<span>${{
+					info: "곧 자동으로 바뀝니다.",
+					success: "접수 번호 0412",
+					danger: "연결을 확인해 주세요."
+				}[p.type]}</span>`}</p><button type="button" class="ui-banner__close" aria-label="닫기">${icon$25("close", "s")}</button></div>`,
+				stage: () => `<div style="width:100%;display:grid;place-items:center;min-height:3.75rem" data-ui="banner-demo">${UI.items.get("banner").render({
+					type: "info",
+					"has-action": "true"
+				})}<button type="button" class="ui-link" hidden>배너 다시 보기</button></div>`
+			},
+			{
+				id: "inline-error",
+				ko: "인라인 오류",
+				en: "Inline error",
+				also: [
+					"에러 메시지",
+					"유효성 검사",
+					"인라인 메시지"
+				],
+				keywords: [
+					"입력 칸 밑 빨간 글씨",
+					"틀렸다고 알려 주는 글",
+					"칸 테두리가 빨갛게"
+				],
+				use: "입력 칸 바로 아래에서 틀린 곳을 알릴 때.",
+				diff: { toast: "틀린 칸 옆에 남아 있다" },
+				props: { type: [
+					"error",
+					"success",
+					"hint"
+				] },
+				labels: { hint: "도움말" },
+				tokens: [
+					"color/ink-3",
+					"color/ok",
+					"color/danger",
+					"type/small",
+					"space/1"
+				],
+				render: (p) => `<span ${attrs$22("inline-error", p)}>${p.type === "error" ? icon$25("alert", "s") : p.type === "success" ? icon$25("check", "s") : ""}${{
+					error: "주소에 @가 빠졌습니다",
+					success: "쓸 수 있는 주소입니다",
+					hint: "답장 받을 주소"
+				}[p.type]}</span>`,
+				stage: () => `<label class="ui-text-field" data-ui="validate-email"><span class="ui-label">메일</span><input class="ui-input" type="email" value="kim.studio" aria-invalid="true" autocomplete="off"><span class="ui-inline-error" data-type="error" aria-live="polite">${icon$25("alert", "s")}주소에 @가 빠졌습니다</span></label>`
+			},
+			{
+				id: "badge",
+				ko: "뱃지",
+				en: "Badge",
+				also: [
+					"배지",
+					"알림 점",
+					"카운트"
+				],
+				keywords: [
+					"동그라미 안의 숫자",
+					"종 위의 숫자",
+					"새 소식 점",
+					"안 읽은 수"
+				],
+				use: "새 소식의 수나 상태를 작은 점으로 알릴 때.",
+				diff: {
+					tag: "글이 아니라 수나 점",
+					chip: "누르지 않는다"
+				},
+				props: {
+					type: ["count", "dot"],
+					tone: [
+						"strong",
+						"neutral",
+						"danger"
+					]
+				},
+				labels: {
+					count: "수",
+					dot: "점",
+					strong: "진하게",
+					danger: "오류"
+				},
+				tokens: [
+					"color/surface",
+					"color/ground-2",
+					"color/ink-2",
+					"color/ink-4",
+					"color/line",
+					"color/cta",
+					"color/on-cta",
+					"color/danger",
+					"color/danger-subtle",
+					"type/small",
+					"font/mono",
+					"radius/pill",
+					"line/hair"
+				],
+				render: (p) => `<span ${attrs$22("badge", p)}>${p.type === "count" ? "3" : ""}</span>`,
+				stage: () => row$4(`<span class="ui-badge-anchor" data-ui="badge-read"><button type="button" class="ui-button" data-icon="only" aria-label="알림 3개">${icon$25("bell")}</button><span class="ui-badge" data-type="count">3</span></span><span style="display:inline-flex;align-items:center;gap:0.375rem">받은 요청<span class="ui-badge" data-type="count" data-tone="neutral">12</span></span><span class="ui-badge-anchor"><span class="ui-avatar">박</span><span class="ui-badge" data-type="dot" data-tone="danger"></span></span>`)
+			},
+			{
+				id: "tooltip",
+				ko: "툴팁",
+				en: "Tooltip",
+				also: ["말풍선", "도움말 풍선"],
+				keywords: [
+					"마우스를 올리면 뜨는 작은 글",
+					"아이콘 설명",
+					"검은 말풍선"
+				],
+				use: "아이콘의 뜻을 짧게 알려 줄 때. 올리면 뜬다.",
+				diff: {
+					popover: "글만 있고 누를 것이 없다",
+					"coach-mark": "올려야 뜬다"
+				},
+				props: { side: [
+					"top",
+					"bottom",
+					"right",
+					"left"
+				] },
+				tokens: [
+					"color/cta",
+					"color/on-cta",
+					"type/small",
+					"space/2",
+					"radius/s",
+					"motion/fast"
+				],
+				render: (p) => `<span ${attrs$22("tooltip", p)} data-static role="tooltip">내려받기</span>`,
+				stage: () => `<div class="demo-fb-row" style="align-self:flex-end;padding-bottom:1rem" data-ui="tooltips">${[
+					["download", "내려받기"],
+					["share", "공유"],
+					["trash", "지우기"]
+				].map(([g, t], i) => {
+					const id = UI.uid("tip");
+					return `<span class="ui-tooltip-anchor"><button type="button" class="ui-button" data-icon="only" aria-describedby="${id}" aria-label="${t}">${icon$25(g)}</button><span class="ui-tooltip" data-side="top" role="tooltip" id="${id}"${i === 0 ? " data-show=\"true\"" : ""}>${t}</span></span>`;
+				}).join("")}</div>`
+			},
+			{
+				id: "popover",
+				ko: "팝오버",
+				en: "Popover",
+				also: ["플라이아웃", "말풍선 창"],
+				keywords: [
+					"누른 자리 옆에 뜨는 작은 창",
+					"꼬리 달린 상자",
+					"뒤는 그대로 보이는 창"
+				],
+				use: "누른 자리 옆에 작은 판을 띄울 때.",
+				diff: {
+					modal: "뒤 화면을 막지 않는다",
+					tooltip: "눌러서 열고, 안에 누를 것이 있다"
+				},
+				props: { side: ["bottom", "top"] },
+				parts: {
+					"판": "panel",
+					"꼬리": "arrow"
+				},
+				tokens: [
+					"type/label",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"space/2",
+					"space/3"
+				],
+				render: (p) => `<div ${attrs$22("popover", p, "ui-float")} data-static role="dialog" aria-label="공유"><p class="ui-popover__title">링크로 공유</p><div class="ui-popover__row"><input class="ui-input" readonly value="example.com/s/a1b2" aria-label="공유 링크"><button type="button" class="ui-button" data-icon="only" aria-label="복사">${icon$25("copy")}</button></div></div>`,
+				stage: () => `<span class="ui-popover-anchor" data-ui="popover"><button type="button" class="ui-button" aria-expanded="false" aria-haspopup="dialog">${icon$25("share")}공유</button><div class="ui-float ui-popover" data-side="bottom" role="dialog" aria-label="공유" hidden><p class="ui-popover__title">링크로 공유</p><div class="ui-popover__row"><input class="ui-input" readonly value="example.com/s/a1b2" aria-label="공유 링크"><button type="button" class="ui-button" data-icon="only" aria-label="복사" data-ui="copy">${icon$25("copy")}</button></div><label class="ui-switch"><input type="checkbox" role="switch" checked><span class="ui-switch__track"></span><span>보기만 허용</span></label></div></span>`
+			},
+			{
+				id: "modal",
+				ko: "모달",
+				en: "Modal",
+				also: [
+					"팝업",
+					"모달 창",
+					"레이어 팝업"
+				],
+				keywords: [
+					"화면 가운데 뜨는 창",
+					"뒤가 어두워지는 창",
+					"팝업 창",
+					"닫아야 넘어가는 창"
+				],
+				use: "뒤 화면을 막고 한 가지 일에 붙잡아 둘 때.",
+				diff: {
+					popover: "뒤 화면을 막는다",
+					"alert-dialog": "안에서 일을 한다 (입력, 고르기)"
+				},
+				props: { size: ["m", "s"] },
+				parts: {
+					"막": "scrim",
+					"머리": "header",
+					"몸": "body",
+					"발": "footer",
+					"닫기": "close"
+				},
+				tokens: [
+					"type/title",
+					"space/2",
+					"space/3",
+					"space/4",
+					"motion/slow",
+					"motion/ease"
+				],
+				render: (p) => `<div ${attrs$22("modal", p, "ui-layer")} data-static role="dialog" aria-label="새 도면">${modalInner(true)}</div>`,
+				stage: () => {
+					const id = UI.uid("modal");
+					return row$4(mini$3("모달 열기", "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"modal\"></i><i data-is=\"ink\" data-at=\"modal-button\"></i>", `data-open="#${id}"`) + `<button type="button" class="ui-button" data-open="#${id}">${icon$25("plus")}새 도면</button><dialog class="ui-layer ui-modal" id="${id}" aria-label="새 도면">${modalInner(false)}</dialog>`);
+				}
+			},
+			{
+				id: "alert-dialog",
+				ko: "다이얼로그",
+				en: "Alert dialog",
+				also: [
+					"얼럿",
+					"컨펌 창",
+					"확인 창"
+				],
+				keywords: [
+					"정말 지울까요 창",
+					"확인 취소만 있는 작은 창",
+					"되묻는 창"
+				],
+				use: "짧게 묻고 답을 받아야 넘어갈 때.",
+				diff: { modal: "묻기만 한다. 답해야 닫힌다" },
+				props: { tone: ["danger", "neutral"] },
+				tokens: [
+					"color/surface",
+					"color/ink-2",
+					"color/danger",
+					"type/title",
+					"space/1",
+					"space/2",
+					"space/5",
+					"radius/m"
+				],
+				render: (p) => `<div ${attrs$22("alert-dialog", p, "ui-layer")} data-static role="alertdialog" aria-label="확인">${alertInner(p, true)}</div>`,
+				stage: (p) => {
+					const id = UI.uid("alert");
+					return row$4(mini$3("다이얼로그 열기", "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"alert\"></i><i data-is=\"accent\" data-at=\"alert-button\"></i>", `data-open="#${id}"`) + `<button type="button" class="ui-button" data-variant="danger" data-open="#${id}">${icon$25("trash")}지우기</button><dialog class="ui-layer ui-alert-dialog" data-tone="danger" data-strict="true" id="${id}" role="alertdialog" aria-label="도면 지우기">${alertInner(p, false)}</dialog>`);
+				}
+			},
+			{
+				id: "bottom-sheet",
+				ko: "바텀시트",
+				en: "Bottom sheet",
+				also: ["액션시트", "하단 시트"],
+				keywords: [
+					"밑에서 올라오는 판",
+					"아래에서 올라오는 창",
+					"손잡이 달린 판",
+					"휴대폰 아래 메뉴"
+				],
+				use: "모바일에서 아래에서 올라오는 판.",
+				diff: {
+					drawer: "옆이 아니라 아래에서 올라온다",
+					modal: "화면 아래에 붙는다"
+				},
+				props: { type: ["actions", "content"] },
+				labels: {
+					actions: "할 일 목록",
+					content: "내용"
+				},
+				parts: {
+					"손잡이": "handle",
+					"막": "scrim"
+				},
+				tokens: [
+					"color/press",
+					"color/ink-2",
+					"space/1",
+					"space/2",
+					"space/3",
+					"size/hit-touch",
+					"radius/l",
+					"radius/pill",
+					"motion/fast",
+					"motion/slow",
+					"motion/ease"
+				],
+				render: (p) => `<div ${attrs$22("bottom-sheet", p, "ui-layer")} data-static role="dialog" aria-label="공유">${sheetInner$1(p, true)}</div>`,
+				stage: (p) => {
+					const id = UI.uid("sheet");
+					return row$4(mini$3("바텀시트 열기", "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"sheet\"></i><i data-at=\"sheet-handle\"></i>", `data-open="#${id}"`) + `<button type="button" class="ui-button" data-open="#${id}">${icon$25("share")}공유</button><dialog class="ui-layer ui-bottom-sheet" id="${id}" aria-label="공유">${sheetInner$1(p, false)}</dialog>`);
+				}
+			},
+			{
+				id: "coach-mark",
+				ko: "코치마크",
+				en: "Coach mark",
+				also: [
+					"온보딩 가이드",
+					"튜토리얼",
+					"투어"
+				],
+				keywords: [
+					"처음에 기능을 짚어 주는 말풍선",
+					"화면이 어두워지고 한 곳만 밝게",
+					"1/3 다음",
+					"사용법 안내"
+				],
+				use: "처음 온 사람에게 기능을 하나씩 짚어 줄 때.",
+				diff: { tooltip: "먼저 나타나고 차례가 있다" },
+				props: { side: ["bottom", "top"] },
+				parts: {
+					"밝힌 곳": "spotlight",
+					"말풍선": "callout",
+					"차례": "step",
+					"깜박이는 점": "beacon"
+				},
+				tokens: [
+					"color/surface",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/scrim",
+					"color/accent",
+					"color/accent-muted",
+					"type/small",
+					"font/mono",
+					"space/2",
+					"space/3",
+					"space/4",
+					"radius/s",
+					"radius/m",
+					"line/hair",
+					"shadow/float",
+					"motion/slow",
+					"motion/ease"
+				],
+				render: (p) => `<div ${attrs$22("coach-mark", p)} role="dialog" aria-label="안내"><p class="ui-coach-mark__step">1 / 3</p><p class="ui-coach-mark__title">이름으로 찾기</p><p class="ui-coach-mark__text">우리말이나 영어 이름을 치면 걸러집니다.</p><div class="ui-coach-mark__foot">${btn$6({
+					variant: "ghost",
+					size: "s",
+					label: "건너뛰기"
+				})}${btn$6({
+					variant: "primary",
+					size: "s",
+					label: "다음"
+				})}</div></div>`,
+				stage: () => `<div class="demo-fb-coach" data-ui="coach-tour"><span class="ui-coach-beacon"><button type="button" class="ui-button" data-icon="only" aria-label="둘러보기 시작" data-coach-start>${icon$25("search")}</button></span><div class="ui-coach-mark" data-side="bottom"><p class="ui-coach-mark__step">1 / 3</p><p class="ui-coach-mark__title">이 화면 둘러보기</p><div class="ui-coach-mark__foot"><button type="button" class="ui-button" data-variant="primary" data-size="s" data-coach-start>시작</button></div></div>
+          <ol hidden><li data-target="[data-tour=search]"><b>이름이나 생김새로 찾기</b><span>우리말, 영어, "밑에서 올라오는 판" 같은 생김새로 찾습니다.</span></li><li data-target="[data-tour=tree]"><b>주제로 좁히기</b><span>주제를 누르면 그 묶음만 보입니다.</span></li><li data-target="[data-tour=inspector]"><b>종류와 상태 바꿔 보기</b><span>칸을 고르면 여기서 속성을 바꿔 볼 수 있습니다.</span></li></ol></div>`
+			}
+		]
+	};
+	UI.part("banner", (el) => on$25(el, "click", (e) => {
+		if (e.target.closest(".ui-banner__close")) {
+			el.hidden = true;
+			el.dispatchEvent(new CustomEvent("ui-dismiss", { bubbles: true }));
+		}
+	}));
+	UI.part("banner-demo", (el) => {
+		const back = $$25(":scope > .ui-link", el);
+		on$25(el, "ui-dismiss", () => {
+			back.hidden = false;
+			back.focus();
+		});
+		on$25(back, "click", () => {
+			$$25(".ui-banner", el).hidden = false;
+			back.hidden = true;
+		});
+	});
+	UI.part("validate-email", (el) => {
+		const input = $$25("input", el), msg = $$25(".ui-inline-error", el);
+		const say = (type, text, glyph) => {
+			msg.dataset.type = type;
+			msg.innerHTML = (glyph ? icon$25(glyph, "s") : "") + text;
+			input.setAttribute("aria-invalid", String(type === "error"));
+		};
+		on$25(input, "input", () => {
+			const v = input.value.trim();
+			if (!v) say("hint", "답장 받을 주소");
+			else if (!v.includes("@")) say("error", "주소에 @가 빠졌습니다", "alert");
+			else if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)) say("error", "@ 뒤를 마저 적어 주세요", "alert");
+			else say("success", "쓸 수 있는 주소입니다", "check");
+		});
+	});
+	UI.part("badge-read", (el) => {
+		const badge = $$25(".ui-badge", el), b = $$25("button", el);
+		on$25(b, "click", () => {
+			badge.hidden = !badge.hidden;
+			if (!badge.hidden) badge.textContent = "1";
+			b.setAttribute("aria-label", badge.hidden ? "알림 없음" : "알림 1개");
+		});
+	});
+	UI.part("tooltips", (el) => {
+		const unpin = () => $$$23("[data-show]", el).forEach((t) => t.removeAttribute("data-show"));
+		on$25(el, "pointerover", (e) => {
+			if (e.target.closest(".ui-tooltip-anchor")) unpin();
+		});
+		on$25(el, "focusin", unpin);
+		on$25(el, "keydown", (e) => {
+			if (e.key === "Escape") {
+				const a = e.target.closest(".ui-tooltip-anchor");
+				if (a) {
+					a.dataset.off = "true";
+					on$25(a, "pointerleave", () => delete a.dataset.off, { once: true });
+					on$25(a, "focusout", () => delete a.dataset.off, { once: true });
+				}
+			}
+		});
+	});
+	UI.part("popover", (el) => {
+		const b = $$25("[aria-haspopup]", el), panel = $$25(".ui-popover", el);
+		on$25(b, "click", UI.float(b, panel, { onOpen: () => {
+			const first = $$25("input, button", panel);
+			if (first) first.focus();
+		} }).toggle);
+	});
+	UI.part("copy", (el) => {
+		const glyph = el.innerHTML;
+		on$25(el, "click", () => {
+			const field = el.parentElement.querySelector("input");
+			try {
+				if (navigator.clipboard && field) navigator.clipboard.writeText(field.value).catch(() => {});
+			} catch (e) {}
+			el.innerHTML = icon$25("check");
+			setTimeout(() => {
+				el.innerHTML = glyph;
+			}, 1200);
+		});
+	});
+	UI.part("coach-tour", (el) => {
+		const steps = $$$23("ol > li", el).map((li) => ({
+			target: li.dataset.target,
+			title: $$25("b", li).textContent,
+			text: $$25("span", li).textContent
+		})).filter((s) => $$25(s.target));
+		let dlg, hole, card, i = 0, opener;
+		const place = () => {
+			const t = $$25(steps[i].target);
+			if (!t) return;
+			const r = t.getBoundingClientRect(), pad = 6, gap = 12;
+			Object.assign(hole.style, {
+				left: r.left - pad + "px",
+				top: r.top - pad + "px",
+				width: r.width + 12 + "px",
+				height: Math.min(r.height, innerHeight - r.top - pad) + 12 + "px"
+			});
+			const c = card.getBoundingClientRect();
+			const below = r.bottom + pad + gap + c.height < innerHeight;
+			const beside = !below && r.top - pad - gap - c.height < 0;
+			const x = beside ? r.left > innerWidth / 2 ? r.left - pad - gap - c.width : r.right + pad + gap : Math.max(16, Math.min(r.left - pad, innerWidth - c.width - 16));
+			const y = beside ? Math.max(16, r.top) : below ? r.bottom + pad + gap : r.top - pad - gap - c.height;
+			card.style.left = x + "px";
+			card.style.top = y + "px";
+			card.dataset.side = below || beside ? "bottom" : "top";
+			card.style.setProperty("--_at", beside ? "-99rem" : Math.max(12, Math.min(r.left + r.width / 2 - x, c.width - 12)) + "px");
+		};
+		const show = (n) => {
+			i = n;
+			$$25(".ui-coach-mark__step", card).textContent = `${i + 1} / ${steps.length}`;
+			$$25(".ui-coach-mark__title", card).textContent = steps[i].title;
+			$$25(".ui-coach-mark__text", card).textContent = steps[i].text;
+			$$25("[data-next]", card).textContent = i === steps.length - 1 ? "마침" : "다음";
+			const t = $$25(steps[i].target);
+			if (t) t.scrollIntoView({ block: "nearest" });
+			place();
+		};
+		const build = () => {
+			dlg = document.createElement("dialog");
+			dlg.className = "ui-coach-tour";
+			dlg.innerHTML = `<div class="ui-coach-tour__hole"></div><div class="ui-coach-mark" data-side="bottom"><p class="ui-coach-mark__step"></p><p class="ui-coach-mark__title"></p><p class="ui-coach-mark__text"></p><div class="ui-coach-mark__foot"><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-skip>건너뛰기</button><button type="button" class="ui-button" data-variant="primary" data-size="s" data-next>다음</button></div></div>`;
+			document.body.append(dlg);
+			hole = $$25(".ui-coach-tour__hole", dlg);
+			card = $$25(".ui-coach-mark", dlg);
+			on$25(dlg, "click", (e) => {
+				if (e.target.closest("[data-skip]")) dlg.close();
+				else if (e.target.closest("[data-next]")) i < steps.length - 1 ? show(i + 1) : dlg.close();
+			});
+			on$25(dlg, "close", () => {
+				removeEventListener("resize", place);
+				removeEventListener("scroll", place, true);
+				if (opener) opener.focus();
+			});
+		};
+		on$25(el, "click", (e) => {
+			opener = e.target.closest("[data-coach-start]");
+			if (!opener || !steps.length) return;
+			if (!dlg) build();
+			dlg.showModal();
+			addEventListener("resize", place);
+			addEventListener("scroll", place, true);
+			show(0);
+			$$25("[data-next]", card).focus();
+		});
+	});
+	// src/lib/ui/topics/loading.ts
+	var { icon: icon$24, attrs: attrs$21, $: $$24, $$: $$$22, on: on$24 } = UI;
+	var btn$5 = UI.button;
+	var spinner = (p = {}, text = "불러오는 중") => {
+		const v = {
+			size: "m",
+			label: "false",
+			...p
+		};
+		return `<span ${attrs$21("spinner", v)} role="status"${v.label === "true" ? "" : ` aria-label="${text}"`}>${v.label === "true" ? text : ""}</span>`;
+	};
+	var bone = (shape, motion = "shimmer") => `<span class="ui-skeleton" data-shape="${shape}" data-motion="${motion}"></span>`;
+	var bar$1 = (p, label, value) => {
+		const v = {
+			type: "determinate",
+			size: "m",
+			...p
+		}, known = v.type === "determinate";
+		return `<div ${attrs$21("progress-bar", v)}><span class="ui-progress-bar__label">${label}</span>${known ? `<output class="ui-progress-bar__value">${value}%</output>` : ""}<progress${known ? ` max="100" value="${value}"` : ""} aria-label="${label}"></progress></div>`;
+	};
+	var ring$1 = (p, value = 60, label = "진행") => {
+		const v = {
+			size: "m",
+			state: "running",
+			...p
+		}, done = v.state === "done";
+		return `<span ${attrs$21("progress-ring", v)} role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${done ? 100 : value}" aria-label="${label}" style="--_at:${done ? 100 : value}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="ui-progress-ring__track" cx="18" cy="18" r="15.5" pathLength="100"/><circle class="ui-progress-ring__fill" cx="18" cy="18" r="15.5" pathLength="100"/></svg><span class="ui-progress-ring__value">${done ? icon$24("check") : value}</span></span>`;
+	};
+	var stepNames$1 = [
+		"정보",
+		"파일",
+		"확인"
+	];
+	var stepState = (i, n) => i + 1 < n ? "done" : i + 1 === n ? "current" : "todo";
+	var steps$1 = (p) => {
+		const v = {
+			step: "2",
+			label: "true",
+			...p
+		}, n = +v.step;
+		return `<ol ${attrs$21("step-indicator", v)}>${stepNames$1.map((t, i) => {
+			const s = stepState(i, n);
+			return `<li data-state="${s}"${s === "current" ? " aria-current=\"step\"" : ""}><span class="ui-step-indicator__mark">${s === "done" ? icon$24("check", "s") : i + 1}</span><span class="ui-step-indicator__label">${t}</span></li>`;
+		}).join("")}</ol>`;
+	};
+	var setStep$1 = (ol, n) => {
+		const list = $$$22("li", ol);
+		ol.dataset.step = String(Math.min(n, list.length));
+		list.forEach((li, i) => {
+			const s = stepState(i, n);
+			li.dataset.state = s;
+			if (s === "current") li.setAttribute("aria-current", "step");
+			else li.removeAttribute("aria-current");
+			$$24(".ui-step-indicator__mark", li).innerHTML = s === "done" ? icon$24("check", "s") : String(i + 1);
+		});
+	};
+	var busyButton = (p = {}, t = {}) => {
+		const v = {
+			variant: "primary",
+			type: "replace",
+			state: "default",
+			...p
+		};
+		const { label = "저장", busy = "저장 중", done = "저장됨" } = t, inline = v.type === "inline";
+		return `<button type="button" ${attrs$21("button-loading", v, "ui-button")} data-ui="button-loading" data-busy-label="${busy}" data-done-label="${done}"${v.state === "loading" ? " aria-busy=\"true\"" : ""}><span class="ui-button-loading__label">${label}</span><span class="ui-button-loading__busy" aria-hidden="true"><span class="ui-spinner" data-size="s"></span>${inline ? busy : ""}</span><span class="ui-button-loading__done" aria-hidden="true">${icon$24("check")}${inline ? done : ""}</span></button>`;
+	};
+	UI.buttonLoading = busyButton;
+	var photo = () => `<svg class="demo-loading-photo" viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true"><rect data-is="sky" width="160" height="100"/><rect data-is="mass" x="56" y="30" width="48" height="40" rx="4"/></svg>`;
+	var image = (p) => {
+		const v = {
+			state: "loading",
+			placeholder: "blur",
+			...p
+		};
+		return `<div ${attrs$21("progressive-image", v)} role="img" aria-label="${v.state === "loaded" ? "배치 그림" : "배치 그림, 받는 중"}"><span class="ui-progressive-image__low" aria-hidden="true">${photo()}</span><span class="ui-progressive-image__full" aria-hidden="true">${photo()}</span></div>`;
+	};
+	var topBar = (p, at = 60, more = "") => {
+		return `<div ${attrs$21("top-loading-bar", {
+			state: "loading",
+			tone: "accent",
+			...p
+		})}${more} data-ui="top-loading-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${at}" aria-label="쪽 불러오는 중" style="--_at:${at}%"><span class="ui-top-loading-bar__fill"></span></div>`;
+	};
+	var card$1 = () => {
+		const it = UI.items.get("card");
+		return it ? it.render({
+			layout: "horizontal",
+			state: "default"
+		}) : "";
+	};
+	var loading = {
+		id: "loading",
+		ko: "로딩",
+		en: "Loading",
+		group: "parts",
+		note: "기다리는 동안 보여 주는 것",
+		items: [
+			{
+				id: "spinner",
+				ko: "스피너",
+				en: "Spinner",
+				also: [
+					"로딩 스피너",
+					"로더",
+					"로딩 인디케이터"
+				],
+				keywords: [
+					"빙글빙글 도는 것",
+					"돌아가는 동그라미",
+					"기다리라는 표시",
+					"로딩 원"
+				],
+				use: "얼마나 걸릴지 모르는 짧은 기다림에.",
+				diff: {
+					skeleton: "들어올 모양은 알려 주지 않는다",
+					"progress-bar": "얼마나 남았는지 모른다"
+				},
+				props: {
+					size: [
+						"m",
+						"s",
+						"l"
+					],
+					label: ["false", "true"]
+				},
+				labels: { label: "글" },
+				parts: {
+					"고리": "ring",
+					"글": "label"
+				},
+				tokens: [
+					"color/ink",
+					"type/label",
+					"type/small",
+					"space/1",
+					"space/2",
+					"radius/pill",
+					"line/strong"
+				],
+				render: (p) => spinner(p),
+				stage: () => `<div class="demo-screen demo-loading-panel" data-ui="loading-panel" data-state="loading" data-demo-motion><header>도면<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="다시 불러오기">${icon$24("refresh")}</button></header><div class="demo-loading-panel__body" aria-live="polite">${spinner({ label: "true" })}<ul class="ui-list" data-density="compact" data-ui="pick" data-current="true" hidden>${[["배치도", "A-001"], ["1층 평면도", "A-101"]].map(([t, m]) => `<li><button type="button" class="ui-list__row" data-pick><span class="ui-list__title">${t}</span><span class="ui-list__meta">${m}</span></button></li>`).join("")}</ul></div></div>`
+			},
+			{
+				id: "skeleton",
+				ko: "스켈레톤",
+				en: "Skeleton",
+				also: [
+					"스켈레톤 UI",
+					"플레이스홀더",
+					"뼈대 화면"
+				],
+				keywords: [
+					"회색 덩어리",
+					"내용 자리에 놓인 회색 막대",
+					"빛이 스치고 지나가는 뼈대",
+					"글과 그림이 오기 전 모습"
+				],
+				use: "내용이 들어올 자리를 미리 보일 때.",
+				diff: {
+					spinner: "들어올 내용의 모양을 보인다",
+					"progressive-image": "그림이 아니라 회색 덩어리"
+				},
+				props: {
+					shape: [
+						"text",
+						"block",
+						"circle"
+					],
+					motion: [
+						"shimmer",
+						"pulse",
+						"none"
+					]
+				},
+				labels: {
+					text: "글 한 줄",
+					block: "덩어리",
+					circle: "동그라미",
+					motion: "움직임",
+					shimmer: "빛이 스침",
+					pulse: "깜박임",
+					none: "가만히"
+				},
+				tokens: [
+					"color/surface",
+					"color/line",
+					"radius/s",
+					"radius/pill"
+				],
+				wide: true,
+				render: (p) => `<span ${attrs$21("skeleton", p)} role="status" aria-label="불러오는 중"></span>`,
+				stage: () => `<div class="demo-loading-skel" data-ui="loading-skeleton" data-state="loading" data-demo-motion><div class="demo-loading-skel__bones" role="status" aria-label="불러오는 중">${bone("block")}<span>${bone("text")}${bone("text")}</span></div><div hidden>${card$1()}</div>${btn$5({
+					size: "s",
+					icon: "start",
+					glyph: "download",
+					label: "내용 채우기"
+				})}</div>`
+			},
+			{
+				id: "progress-bar",
+				ko: "프로그레스 바",
+				en: "Progress bar",
+				also: [
+					"진행 막대",
+					"로딩 바",
+					"진행률 표시"
+				],
+				keywords: [
+					"차오르는 막대",
+					"몇 퍼센트 됐는지",
+					"올리는 중 막대",
+					"왔다 갔다 하는 줄"
+				],
+				use: "얼마나 됐는지 막대로 보일 때.",
+				diff: {
+					spinner: "얼마나 됐는지 보인다",
+					"step-indicator": "끊기지 않고 차오른다",
+					"top-loading-bar": "일이 벌어지는 자리에 둔다"
+				},
+				props: {
+					type: ["determinate", "indeterminate"],
+					size: ["m", "s"]
+				},
+				labels: {
+					determinate: "얼마인지 앎",
+					indeterminate: "얼마인지 모름"
+				},
+				parts: {
+					"길": "track",
+					"채움": "fill",
+					"이름": "label",
+					"값": "value"
+				},
+				tokens: [
+					"color/ink",
+					"color/ink-2",
+					"color/line",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"space/2",
+					"radius/s",
+					"motion/slow",
+					"motion/ease"
+				],
+				wide: true,
+				render: (p) => bar$1(p, p.type === "determinate" ? "평면도.pdf" : "서버 답 기다리는 중", 60),
+				stage: () => `<div class="demo-loading-stack" data-ui="loading-upload" data-demo-motion>${bar$1({ type: "determinate" }, "평면도.pdf 올리는 중", 60)}${bar$1({ type: "indeterminate" }, "서버 답 기다리는 중")}${btn$5({
+					size: "s",
+					icon: "start",
+					glyph: "upload",
+					label: "다시 올리기"
+				})}</div>`
+			},
+			{
+				id: "progress-ring",
+				ko: "프로그레스 링",
+				en: "Progress ring",
+				also: [
+					"원형 프로그레스",
+					"도넛 진행률",
+					"서큘러 프로그레스"
+				],
+				keywords: [
+					"차오르는 동그란 테",
+					"도넛 모양 진행률",
+					"원 안에 퍼센트",
+					"동그랗게 차는 진행 표시"
+				],
+				use: "좁은 자리에서 진행률을 둥글게 보일 때.",
+				diff: {
+					"progress-bar": "막대 대신 좁은 자리에 둥글게",
+					spinner: "돌기만 하지 않고 차오른다",
+					gauge: "일이 끝나면 사라진다"
+				},
+				props: {
+					size: [
+						"m",
+						"s",
+						"l"
+					],
+					state: ["running", "done"]
+				},
+				labels: { running: "진행 중" },
+				parts: {
+					"길": "track",
+					"채움": "fill",
+					"값": "value"
+				},
+				tokens: [
+					"color/ink",
+					"color/line",
+					"type/small",
+					"font/mono",
+					"motion/slow"
+				],
+				render: (p) => ring$1(p, 60, "올리기"),
+				stage: () => `<div class="demo-loading-ring" data-ui="loading-ring">${ring$1({ size: "l" }, 60, "사진 올리기")}<span class="demo-loading-ring__text"><b>사진 올리는 중</b><span>29 / 48장</span></span>${btn$5({
+					variant: "ghost",
+					icon: "only",
+					glyph: "refresh",
+					label: "처음부터 다시 올리기"
+				})}</div>`
+			},
+			{
+				id: "step-indicator",
+				ko: "스텝 인디케이터",
+				en: "Step indicator",
+				also: [
+					"단계 표시",
+					"스테퍼",
+					"프로그레스 스텝"
+				],
+				keywords: [
+					"번호 동그라미가 줄로 이어짐",
+					"1 2 3 단계",
+					"지금 몇 단계인지",
+					"끝난 단계에 체크"
+				],
+				use: "여러 단계 가운데 지금 어디인지 보일 때.",
+				diff: {
+					"number-stepper": "수를 바꾸지 않고 차례를 보인다",
+					"progress-bar": "단계로 끊어서 보인다",
+					"checkout-steps": "결제 말고 어느 일에나 쓴다"
+				},
+				props: {
+					step: [
+						"2",
+						"1",
+						"3"
+					],
+					label: ["true", "false"]
+				},
+				labels: { label: "이름" },
+				parts: {
+					"번호": "marker",
+					"이름": "label",
+					"잇는 줄": "connector"
+				},
+				tokens: [
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/cta",
+					"color/on-cta",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"size/control-s",
+					"radius/pill",
+					"line/hair",
+					"motion/fast",
+					"motion/slow"
+				],
+				wide: true,
+				render: (p) => steps$1(p),
+				stage: () => `<div class="demo-loading-steps" data-ui="loading-steps">${steps$1({ step: "2" })}<div class="demo-loading-steps__foot">${btn$5({
+					variant: "ghost",
+					size: "s",
+					label: "이전"
+				})}<span aria-live="polite">2 / 3 단계</span>${btn$5({
+					variant: "primary",
+					size: "s",
+					label: "다음"
+				})}</div></div>`
+			},
+			{
+				id: "button-loading",
+				ko: "버튼 로딩",
+				en: "Button loading",
+				also: [
+					"로딩 버튼",
+					"버튼 스피너",
+					"처리 중 버튼"
+				],
+				keywords: [
+					"누르면 버튼 안에서 도는 원",
+					"글자 대신 스피너",
+					"저장 중 버튼",
+					"두 번 못 누르게 막기"
+				],
+				use: "누른 버튼이 스스로 기다림을 알릴 때.",
+				diff: {
+					spinner: "누른 버튼 안에서 돈다",
+					"state-loading": "같은 것. 이쪽이 부품이다",
+					"optimistic-update": "끝날 때까지 기다리게 한다"
+				},
+				props: {
+					type: ["replace", "inline"],
+					state: [
+						"default",
+						"loading",
+						"success"
+					],
+					variant: ["primary", "secondary"]
+				},
+				labels: {
+					replace: "글자 대신",
+					inline: "글자와 함께",
+					loading: "기다림",
+					success: "끝남"
+				},
+				parts: {
+					"글": "label",
+					"도는 고리": "spinner",
+					"체크": "check"
+				},
+				tokens: [
+					"space/1",
+					"space/2",
+					"motion/fast",
+					"motion/ease"
+				],
+				render: (p) => busyButton(p),
+				stage: () => `<div class="demo-loading-form" data-ui="loading-save" data-demo-motion><label class="ui-text-field"><span class="ui-label">이름</span><input class="ui-input" type="text" value="1층 평면도" autocomplete="off"></label><div class="demo-loading-form__foot">${btn$5({ label: "취소" })}${busyButton({ variant: "primary" })}</div></div>`
+			},
+			{
+				id: "progressive-image",
+				ko: "프로그레시브 이미지",
+				en: "Progressive image",
+				also: [
+					"블러 업",
+					"LQIP",
+					"점진적 로딩"
+				],
+				keywords: [
+					"흐릿하다가 또렷해지는 사진",
+					"작은 그림 먼저",
+					"그림 자리가 비지 않게",
+					"뿌옇게 먼저 뜨는 그림"
+				],
+				use: "큰 그림을 흐린 그림부터 보여 줄 때.",
+				diff: { skeleton: "회색 대신 흐린 그림을 깐다" },
+				props: {
+					state: ["loading", "loaded"],
+					placeholder: ["blur", "solid"]
+				},
+				labels: {
+					loading: "받는 중",
+					loaded: "다 받음",
+					placeholder: "먼저 까는 것",
+					blur: "흐린 그림",
+					solid: "바탕색"
+				},
+				parts: {
+					"흐린 그림": "placeholder",
+					"원본": "full-image"
+				},
+				tokens: [
+					"color/ground-2",
+					"radius/s",
+					"motion/slow"
+				],
+				wide: true,
+				render: (p) => image(p),
+				stage: () => `<div class="demo-loading-pi" data-ui="loading-image" data-split="true" data-demo-motion>${image({ state: "loading" })}<div class="demo-loading-pi__foot"><span aria-live="polite">왼쪽 흐린 그림, 오른쪽 원본</span>${btn$5({
+					size: "s",
+					icon: "start",
+					glyph: "refresh",
+					label: "불러오기"
+				})}</div></div>`
+			},
+			{
+				id: "optimistic-update",
+				ko: "낙관적 업데이트",
+				en: "Optimistic update",
+				also: [
+					"옵티미스틱 UI",
+					"낙관적 UI",
+					"먼저 반영"
+				],
+				kind: "term",
+				keywords: [
+					"누르자마자 바로 바뀜",
+					"기다리지 않고 먼저 표시",
+					"서버 답은 나중에",
+					"실패하면 되돌아감"
+				],
+				use: "답을 기다리지 않고 화면부터 바꿀 때.",
+				diff: {
+					"button-loading": "기다리게 하지 않는다",
+					spinner: "도는 것 없이 바로 바뀐다"
+				},
+				stage: () => `<div class="demo-loading-opt" data-ui="loading-optimistic"><div class="demo-loading-opt__row"><button type="button" class="ui-button demo-loading-opt__like" data-icon="start" aria-pressed="false">${icon$24("heart")}좋아요<b>12</b></button><label class="ui-checkbox"><input type="checkbox"><span class="ui-checkbox__box"></span><span>실패하게</span></label></div><ol class="demo-loading-opt__log" aria-live="polite"><li data-state="idle"><b>화면</b><span>누르면 바로 바뀜</span></li><li data-state="idle"><b>서버</b><span>그 뒤에 확인함</span></li></ol></div>`
+			},
+			{
+				id: "top-loading-bar",
+				ko: "상단 로딩 바",
+				en: "Top loading bar",
+				also: [
+					"톱 로딩 바",
+					"페이지 로딩 바",
+					"프로그레스 라인"
+				],
+				keywords: [
+					"화면 맨 위 가는 줄",
+					"쪽이 바뀔 때 지나가는 줄",
+					"위에서 가로로 차는 선",
+					"주소창 밑 진행 줄"
+				],
+				use: "쪽을 옮기는 동안 맨 위에 가는 줄로.",
+				diff: {
+					"progress-bar": "화면 맨 위에 붙는 가는 줄",
+					"scroll-progress": "읽은 양이 아니라 불러오기"
+				},
+				props: {
+					state: ["loading", "done"],
+					tone: ["accent", "ink"]
+				},
+				labels: {
+					loading: "불러오는 중",
+					done: "다 불러옴",
+					accent: "강조",
+					ink: "먹"
+				},
+				parts: { "채움": "fill" },
+				tokens: [
+					"color/ink",
+					"motion/slow",
+					"motion/ease"
+				],
+				wide: true,
+				render: (p) => topBar(p, 60, " data-static"),
+				stage: () => `<div class="demo-screen demo-loading-nav" data-ui="pick loading-nav" data-busy="false" data-demo-motion>${topBar({ state: "loading" }, 62)}<nav class="demo-loading-nav__menu" aria-label="쪽">${[
+					["도면", "도면 12장"],
+					["모형", "모형 3점"],
+					["사진", "사진 48장"]
+				].map(([t, title], i) => `<button type="button" data-pick data-title="${title}"${i === 0 ? " aria-current=\"page\"" : ""}>${t}</button>`).join("")}</nav><div class="demo-loading-nav__page" aria-live="polite"><b>도면 12장</b><div class="demo-lines"></div></div></div>`
+			}
+		]
+	};
+	UI.part("button-loading", (el) => {
+		const name = el.getAttribute("aria-label");
+		const set = (s) => {
+			el.dataset.state = s;
+			if (s === "loading") el.setAttribute("aria-busy", "true");
+			else el.removeAttribute("aria-busy");
+			if (s === "default") {
+				if (name) el.setAttribute("aria-label", name);
+				else el.removeAttribute("aria-label");
+			} else el.setAttribute("aria-label", s === "loading" ? el.dataset.busyLabel || "처리 중" : el.dataset.doneLabel || "마침");
+			el.dispatchEvent(new CustomEvent("ui-state", {
+				bubbles: true,
+				detail: s
+			}));
+		};
+		el.setState = set;
+		on$24(el, "click", () => {
+			if (el.dataset.state !== "default") return;
+			const wait = +el.dataset.wait || 1400;
+			set("loading");
+			setTimeout(() => set("success"), wait);
+			setTimeout(() => set("default"), wait + 1200);
+		});
+	});
+	UI.part("top-loading-bar", (el) => {
+		let timer = 0, at = 0;
+		const put = (v) => {
+			at = v;
+			el.style.setProperty("--_at", v + "%");
+			el.setAttribute("aria-valuenow", String(Math.round(v)));
+		};
+		el.start = () => {
+			clearInterval(timer);
+			el.dataset.state = "idle";
+			put(0);
+			el.offsetWidth;
+			el.dataset.state = "loading";
+			put(12);
+			timer = setInterval(() => {
+				if (!el.isConnected) return clearInterval(timer);
+				put(at + (90 - at) * .22);
+			}, 260);
+		};
+		el.finish = () => {
+			clearInterval(timer);
+			put(100);
+			el.dataset.state = "done";
+		};
+	});
+	UI.part("loading-panel", (el) => {
+		const b = $$24("header button", el), sp = $$24(".ui-spinner", el), list = $$24(".ui-list", el);
+		let t = 0;
+		const show = (loaded) => {
+			el.dataset.state = loaded ? "loaded" : "loading";
+			sp.hidden = loaded;
+			list.hidden = !loaded;
+		};
+		on$24(b, "click", () => {
+			clearTimeout(t);
+			show(false);
+			t = setTimeout(() => show(true), 1200);
+		});
+	});
+	UI.part("loading-skeleton", (el) => {
+		const bones = $$24(".demo-loading-skel__bones", el), real = bones.nextElementSibling, b = $$24(":scope > .ui-button", el);
+		let t = 0;
+		const show = (loaded) => {
+			el.dataset.state = loaded ? "loaded" : "loading";
+			bones.hidden = loaded;
+			real.hidden = !loaded;
+			b.lastChild.textContent = loaded ? "다시 불러오기" : "내용 채우기";
+		};
+		on$24(b, "click", () => {
+			clearTimeout(t);
+			if (el.dataset.state === "loading") return show(true);
+			show(false);
+			t = setTimeout(() => show(true), 1400);
+		});
+	});
+	UI.part("loading-upload", (el) => {
+		const first = $$24(".ui-progress-bar", el), p = $$24("progress", first), out = $$24("output", first), label = $$24(".ui-progress-bar__label", first), b = $$24(":scope > .ui-button", el);
+		const hops = [
+			8,
+			14,
+			6,
+			18,
+			10,
+			12,
+			16,
+			9,
+			7
+		];
+		let t = 0;
+		const put = (v) => {
+			p.value = v;
+			out.textContent = v + "%";
+			label.textContent = v >= 100 ? "평면도.pdf 올렸습니다" : "평면도.pdf 올리는 중";
+		};
+		on$24(b, "click", () => {
+			clearInterval(t);
+			let v = 0, i = 0;
+			put(0);
+			t = setInterval(() => {
+				v = Math.min(100, v + hops[i++ % hops.length]);
+				put(v);
+				if (v >= 100 || !el.isConnected) clearInterval(t);
+			}, 240);
+		});
+	});
+	UI.part("loading-ring", (el) => {
+		const r = $$24(".ui-progress-ring", el), val = $$24(".ui-progress-ring__value", el), title = $$24(".demo-loading-ring__text b", el), meta = $$24(".demo-loading-ring__text span", el), b = $$24("button", el), total = 48;
+		let t = 0;
+		const put = (n) => {
+			const pct = Math.round(n / total * 100), done = n >= total;
+			r.style.setProperty("--_at", String(pct));
+			r.setAttribute("aria-valuenow", String(pct));
+			r.dataset.state = done ? "done" : "running";
+			val.innerHTML = done ? icon$24("check") : String(pct);
+			title.textContent = done ? "사진을 다 올렸습니다" : "사진 올리는 중";
+			meta.textContent = `${n} / ${total}장`;
+		};
+		on$24(b, "click", () => {
+			clearInterval(t);
+			let n = 0;
+			put(0);
+			t = setInterval(() => {
+				n = Math.min(total, n + 2);
+				put(n);
+				if (n >= total || !el.isConnected) clearInterval(t);
+			}, 90);
+		});
+	});
+	UI.part("loading-steps", (el) => {
+		const ol = $$24(".ui-step-indicator", el), [prev, next] = $$$22(".demo-loading-steps__foot button", el), out = $$24(".demo-loading-steps__foot span", el);
+		const total = $$$22("li", ol).length;
+		let n = +ol.dataset.step || 1;
+		const sync = () => {
+			setStep$1(ol, n);
+			prev.disabled = n <= 1 || n > total;
+			next.textContent = n > total ? "처음부터" : n === total ? "제출" : "다음";
+			out.textContent = n > total ? "모두 마쳤습니다" : `${n} / ${total} 단계`;
+		};
+		on$24(prev, "click", () => {
+			n = Math.max(1, n - 1);
+			sync();
+		});
+		on$24(next, "click", () => {
+			if (n > total) n = 1;
+			else if (++n > total) UI.toast("제출했습니다", { type: "success" });
+			sync();
+		});
+		sync();
+	});
+	UI.part("loading-save", (el) => {
+		const input = $$24("input", el);
+		on$24(el, "ui-state", (e) => {
+			input.disabled = e.detail === "loading";
+		});
+	});
+	UI.part("loading-image", (el) => {
+		const img = $$24(".ui-progressive-image", el), b = $$24("button", el), out = $$24(".demo-loading-pi__foot span", el);
+		let t = 0;
+		on$24(b, "click", () => {
+			clearTimeout(t);
+			el.dataset.split = "false";
+			img.dataset.state = "loading";
+			out.textContent = "흐린 그림 먼저 · 1KB";
+			t = setTimeout(() => {
+				img.dataset.state = "loaded";
+				out.textContent = "원본으로 바뀜 · 420KB";
+			}, 1e3);
+		});
+	});
+	UI.part("loading-optimistic", (el) => {
+		const like = $$24(".demo-loading-opt__like", el), count = $$24("b", like), fail = $$24("input", el);
+		const [screen, server] = $$$22(".demo-loading-opt__log li", el);
+		const say = (li, state, html) => {
+			li.dataset.state = state;
+			li.lastElementChild.innerHTML = html;
+		};
+		let run = 0, n = +count.textContent;
+		const set = (liked) => {
+			like.setAttribute("aria-pressed", String(liked));
+			n += liked ? 1 : -1;
+			count.textContent = String(n);
+		};
+		on$24(like, "click", () => {
+			const id = ++run, liked = like.getAttribute("aria-pressed") !== "true";
+			set(liked);
+			say(screen, "ok", icon$24("check", "s") + "누르자마자 바뀜");
+			say(server, "wait", "<span class=\"ui-spinner\" data-size=\"s\"></span>확인하는 중");
+			setTimeout(() => {
+				if (id !== run || !el.isConnected) return;
+				if (!fail.checked) return say(server, "ok", icon$24("check", "s") + "확인됨");
+				set(!liked);
+				say(screen, "fail", icon$24("undo", "s") + "되돌림");
+				say(server, "fail", icon$24("close", "s") + "받지 못함");
+				UI.toast("반영하지 못했습니다", { type: "danger" });
+			}, 1100);
+		});
+	});
+	UI.part("loading-nav", (el) => {
+		const bar = $$24(".ui-top-loading-bar", el), title = $$24(".demo-loading-nav__page b", el);
+		let t = 0;
+		on$24(el, "click", (e) => {
+			const it = e.target.closest("[data-pick]");
+			if (!it || !bar.start) return;
+			clearTimeout(t);
+			el.dataset.busy = "true";
+			bar.start();
+			t = setTimeout(() => {
+				title.textContent = it.dataset.title;
+				el.dataset.busy = "false";
+				bar.finish();
+			}, 1300);
+		});
+	});
+	// src/lib/ui/topics/indicators.ts
+	var { icon: icon$23, attrs: attrs$20, $: $$23, $$: $$$21, on: on$23 } = UI;
+	var btn$4 = UI.button;
+	var dots = (p, n = 4, at = 0) => `<div ${attrs$20("page-dots", p)} role="tablist" aria-label="쪽">${Array.from({ length: n }, (_, i) => `<button type="button" role="tab" aria-selected="${i === at}" aria-label="${i + 1}쪽"></button>`).join("")}</div>`;
+	var statusWords = {
+		ok: "동기화됨",
+		warn: "연결 중",
+		danger: "끊김",
+		neutral: "꺼짐"
+	};
+	var statusDot = (p, word) => `<span ${attrs$20("status-dot", p)}><i aria-hidden="true"></i>${word || statusWords[p.tone]}</span>`;
+	var typing = (p) => `<span ${attrs$20("typing-indicator", p)} role="status" aria-label="입력 중"><i></i><i></i><i></i></span>`;
+	var live = (p) => `<span ${attrs$20("live-indicator", p)}><i aria-hidden="true"></i>${p.state === "paused" ? "멈춤" : "실시간"}</span>`;
+	var tick = (max) => {
+		const a = Math.PI * (1 - max / 100), pt = (r) => [(50 + r * Math.cos(a)).toFixed(1), (50 - r * Math.sin(a)).toFixed(1)];
+		const [x1, y1] = pt(36), [x2, y2] = pt(48);
+		return `<line class="ui-gauge__limit" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+	};
+	var gauge = (p, v = 54, max = 60, name = "건폐율") => {
+		const over = v > max;
+		return `<div ${attrs$20("gauge", p)} role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${name}" style="--_at:${v};--_max:${max}"${over ? " data-over" : ""}>
+      <svg viewBox="0 0 100 56" aria-hidden="true"><path class="ui-gauge__track" d="M8 50a42 42 0 0 1 84 0" pathLength="100"/><path class="ui-gauge__value" d="M8 50a42 42 0 0 1 84 0" pathLength="100"/>${tick(max)}</svg>
+      <span class="ui-gauge__read"><b class="ui-mono" data-v>${v}%</b><small>${over ? `${icon$23("x-circle", "s")}한도 ${max}% 초과` : `한도 ${max}%`}</small></span></div>`;
+	};
+	var tabs = [
+		"평면",
+		"단면",
+		"입면"
+	];
+	var active = (p, at = 0) => `<div ${attrs$20("active-indicator", p)} role="tablist" aria-label="도면 종류" data-ui="active-indicator">${tabs.map((t, i) => `<button type="button" role="tab" aria-selected="${i === at}" tabindex="${i === at ? 0 : -1}">${t}</button>`).join("")}<span class="ui-active-indicator__bar" aria-hidden="true"></span></div>`;
+	var sortGlyph = {
+		ascending: "arrow-up",
+		descending: "arrow-down",
+		none: "chevrons-up-down"
+	};
+	var sort = (p) => `<span ${attrs$20("sort-indicator", p)} aria-hidden="true">${icon$23(sortGlyph[p.direction])}</span>`;
+	var required = (p, label = "이름") => `<span class="ui-label">${label}${p.type === "word" ? "<span class=\"ui-required-mark\" data-type=\"word\">필수</span>" : "<abbr class=\"ui-required-mark\" data-type=\"asterisk\" title=\"꼭 넣어야 함\">*</abbr>"}</span>`;
+	var rows$1 = [
+		[
+			"배치도",
+			"12.03",
+			3
+		],
+		[
+			"단면도",
+			"12.09",
+			1
+		],
+		[
+			"평면도",
+			"12.07",
+			2
+		]
+	];
+	var indicators = {
+		id: "indicators",
+		ko: "상태 표시",
+		en: "Indicators",
+		group: "parts",
+		note: "지금 어디인지, 어떤 상태인지 알리는 작은 표시",
+		items: [
+			{
+				id: "page-dots",
+				ko: "페이지 점",
+				en: "Page dots",
+				also: [
+					"페이지 인디케이터",
+					"도트 인디케이터",
+					"캐러셀 점"
+				],
+				keywords: [
+					"그림 밑 작은 점들",
+					"몇 번째 장인지 점으로",
+					"넘기면 점이 바뀜",
+					"길쭉한 점 하나"
+				],
+				use: "넘기는 장이 몇 개이고 지금 어디인지 보일 때.",
+				diff: {
+					carousel: "넘기는 판이 아니라 그 밑 점",
+					pagination: "번호 없이 점만"
+				},
+				props: { style: ["bar", "dot"] },
+				labels: {
+					bar: "길쭉하게",
+					dot: "점만"
+				},
+				parts: {
+					"점": "dot",
+					"지금 점": "current-dot"
+				},
+				tokens: [
+					"color/ink",
+					"color/ink-3",
+					"color/ink-4",
+					"radius/pill",
+					"motion/fast",
+					"motion/slow",
+					"motion/ease"
+				],
+				render: (p) => dots(p),
+				stage: () => `<div class="demo-ind-slides" data-ui="ind-slides"><div class="demo-ind-slides__view"><div class="demo-ind-slides__track">${[
+					"site",
+					"plan",
+					"section",
+					"plan"
+				].map((g, i) => `<figure>${UI.pic(g)}<figcaption class="ui-mono">${i + 1} / 4</figcaption></figure>`).join("")}</div></div>${dots({ style: "bar" })}</div>`
+			},
+			{
+				id: "status-dot",
+				ko: "상태 점",
+				en: "Status dot",
+				also: [
+					"상태 표시등",
+					"불빛",
+					"인디케이터 점"
+				],
+				keywords: [
+					"이름 옆 작은 초록 점",
+					"켜짐 꺼짐 불빛",
+					"연결 상태 점과 글자"
+				],
+				use: "하나하나의 상태를 점과 낱말로 붙일 때.",
+				diff: {
+					badge: "수가 아니라 상태",
+					"live-indicator": "지금 움직이지 않아도 붙는다",
+					tag: "점과 낱말만, 테 없이"
+				},
+				props: { tone: [
+					"ok",
+					"warn",
+					"danger",
+					"neutral"
+				] },
+				labels: {
+					ok: "맞음",
+					warn: "주의",
+					danger: "오류",
+					neutral: "꺼짐"
+				},
+				parts: {
+					"점": "dot",
+					"낱말": "label"
+				},
+				tokens: [
+					"color/ink-2",
+					"color/ink-4",
+					"color/ok",
+					"color/warn",
+					"color/danger",
+					"color/ok-subtle",
+					"color/warn-subtle",
+					"color/danger-subtle",
+					"type/small",
+					"radius/pill"
+				],
+				render: (p) => statusDot(p),
+				stage: () => `<ul class="demo-ind-files" data-ui="ind-reconnect">${[
+					["배치도.dwg", "ok"],
+					["평면도.3dm", "danger"],
+					["단면도.dwg", "neutral"]
+				].map(([f, t]) => `<li><span class="ui-mono">${f}</span>${statusDot({ tone: t })}${t === "danger" ? btn$4({
+					size: "s",
+					label: "다시 연결"
+				}) : ""}</li>`).join("")}</ul>`
+			},
+			{
+				id: "typing-indicator",
+				ko: "입력 중 표시",
+				en: "Typing indicator",
+				also: [
+					"타이핑 인디케이터",
+					"점 세 개 말풍선",
+					"작성 중"
+				],
+				keywords: [
+					"말풍선 안 점 세 개",
+					"상대가 글 쓰는 중",
+					"통통 튀는 점"
+				],
+				use: "상대가 지금 답을 쓰고 있음을 알릴 때.",
+				diff: {
+					"thinking-indicator": "사람이 치는 중",
+					spinner: "대화 자리에 말풍선으로"
+				},
+				props: { motion: ["bounce", "none"] },
+				labels: {
+					bounce: "튐",
+					none: "멈춤"
+				},
+				tokens: [
+					"color/ink-3",
+					"radius/pill",
+					"motion/ease"
+				],
+				render: (p) => typing(p),
+				stage: () => `<div class="demo-ind-chat" data-ui="ind-typing" data-demo-motion><p class="demo-ind-bubble" data-side="me">단면 수정본 있나요?</p><p class="demo-ind-bubble" data-side="them" data-typing>${typing({ motion: "bounce" })}</p>${btn$4({
+					size: "s",
+					variant: "ghost",
+					icon: "start",
+					glyph: "rotate-ccw",
+					label: "다시"
+				})}</div>`
+			},
+			{
+				id: "live-indicator",
+				ko: "라이브 표시",
+				en: "Live indicator",
+				also: [
+					"실시간 표시",
+					"온에어",
+					"녹화 중"
+				],
+				keywords: [
+					"깜박이는 점과 실시간",
+					"지금 돌아가는 중",
+					"움직이는 빨간 점 대신 주황 점"
+				],
+				use: "지금 이 순간 돌아가고 있음을 알릴 때.",
+				diff: {
+					"status-dot": "지금 움직이는 것에만",
+					badge: "수가 아니라 지금임"
+				},
+				props: { state: ["live", "paused"] },
+				labels: {
+					live: "실시간",
+					paused: "멈춤"
+				},
+				parts: {
+					"점": "dot",
+					"낱말": "label"
+				},
+				tokens: [
+					"color/ink",
+					"color/ink-3",
+					"color/ink-4",
+					"color/accent",
+					"color/accent-muted",
+					"type/small",
+					"radius/pill"
+				],
+				render: (p) => live(p),
+				stage: () => `<div class="demo-screen demo-ind-live" data-ui="ind-live"><header>${live({ state: "live" })}<span class="demo-ind-live__who">2명 보는 중</span>${btn$4({
+					size: "s",
+					icon: "only",
+					glyph: "pause",
+					label: "멈추기"
+				})}</header><div class="demo-ind-live__view">${UI.pic("site")}</div></div>`
+			},
+			{
+				id: "gauge",
+				ko: "게이지",
+				en: "Gauge",
+				also: [
+					"미터",
+					"계기판",
+					"반원 그래프"
+				],
+				keywords: [
+					"반원 계기판",
+					"바늘 대신 차오르는 호",
+					"한도 눈금이 있는 반원"
+				],
+				use: "한 값이 한도에 얼마나 가까운지 볼 때.",
+				diff: {
+					"progress-bar": "일의 진행이 아니라 값",
+					"completion-meter": "한도에 대한 값"
+				},
+				props: { state: ["within", "over"] },
+				labels: {
+					within: "한도 안",
+					over: "넘음"
+				},
+				parts: {
+					"호": "track",
+					"값": "value",
+					"한도 눈금": "limit",
+					"읽기": "readout"
+				},
+				tokens: [
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/danger",
+					"type/title",
+					"type/small",
+					"motion/fast",
+					"motion/slow",
+					"motion/ease"
+				],
+				render: (p) => gauge(p, p.state === "over" ? 64 : 54),
+				stage: () => `<div class="demo-ind-gauge" data-ui="ind-gauge">${gauge({ state: "within" })}<div class="demo-ind-gauge__ctl"><span class="ui-label">건물 폭</span>${btn$4({
+					size: "s",
+					icon: "only",
+					glyph: "minus",
+					label: "줄이기"
+				}).replace("<button", "<button data-d=\"-4\"")}${btn$4({
+					size: "s",
+					icon: "only",
+					glyph: "plus",
+					label: "늘리기"
+				}).replace("<button", "<button data-d=\"4\"")}</div></div>`
+			},
+			{
+				id: "scroll-progress",
+				ko: "스크롤 진행 표시",
+				en: "Scroll progress",
+				also: ["읽기 진행 막대", "리딩 프로그레스"],
+				keywords: [
+					"맨 위 얇은 막대가 차오름",
+					"글을 얼마나 읽었나",
+					"내리면 늘어나는 줄"
+				],
+				use: "긴 글에서 얼마나 읽었는지 보일 때.",
+				diff: {
+					"progress-bar": "일이 아니라 읽은 만큼",
+					"top-loading-bar": "내린 만큼 찬다"
+				},
+				props: { at: [
+					"30",
+					"0",
+					"100"
+				] },
+				labels: { at: "내린 곳" },
+				parts: { "막대": "bar" },
+				tokens: [
+					"color/ink",
+					"color/line-2",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => `<div ${attrs$20("scroll-progress", p)} role="progressbar" aria-label="읽은 정도" aria-valuenow="${p.at}" style="--_at:${p.at}%"></div>`,
+				stage: () => `<div class="demo-screen demo-ind-read" data-ui="ind-read"><div class="ui-scroll-progress" role="progressbar" aria-label="읽은 정도" aria-valuenow="0" style="--_at:0%"></div><div class="demo-ind-read__text" tabindex="0"><b>설계 설명서</b><p>대지는 남쪽으로 완만하게 내려가는 땅이다. 진입은 북쪽 길에서 한다.</p><p>건물은 두 동으로 나누어 가운데 마당을 둔다. 마당은 아래층 식당과 이어진다.</p><p>단면은 층마다 0.6m씩 물러나 테라스를 만든다. 외벽은 벽돌로 마감한다.</p><p>지붕은 평지붕으로 하고 태양광 판을 얹는다. 빗물은 마당의 연못으로 모은다.</p></div></div>`
+			},
+			{
+				id: "active-indicator",
+				ko: "현재 위치 표시",
+				en: "Active indicator",
+				also: [
+					"액티브 인디케이터",
+					"탭 밑줄",
+					"움직이는 밑줄"
+				],
+				keywords: [
+					"고른 탭 밑 굵은 선",
+					"옆으로 미끄러지는 밑줄",
+					"지금 고른 곳 표시"
+				],
+				use: "여럿 가운데 지금 고른 곳을 선으로 짚을 때.",
+				diff: {
+					"top-tabs": "탭 아래 움직이는 선만",
+					"segmented-control": "바탕이 아니라 밑줄"
+				},
+				props: { at: [
+					"1",
+					"2",
+					"3"
+				] },
+				labels: { at: "고른 탭" },
+				parts: {
+					"탭": "tab",
+					"밑줄": "bar"
+				},
+				tokens: [
+					"color/ink",
+					"color/ink-3",
+					"color/line",
+					"space/1",
+					"space/3",
+					"size/control",
+					"radius/s",
+					"line/hair",
+					"line/strong",
+					"motion/fast",
+					"motion/slow",
+					"motion/ease"
+				],
+				render: (p) => active(p, +p.at - 1),
+				stage: () => `<div class="demo-screen demo-ind-tabs">${active({})}<div class="demo-ind-tabs__body">${UI.pic("plan")}</div></div>`
+			},
+			{
+				id: "sort-indicator",
+				ko: "정렬 표시",
+				en: "Sort indicator",
+				also: ["정렬 화살표", "소트 아이콘"],
+				keywords: [
+					"머리줄 옆 위아래 화살표",
+					"누르면 오름 내림 바뀜",
+					"정렬 기준 표시"
+				],
+				use: "목록이 무엇으로 어느 쪽 정렬됐는지 보일 때.",
+				diff: {
+					table: "표가 아니라 그 머리의 화살표",
+					"sliders-icon": "거르기가 아니라 순서"
+				},
+				props: { direction: [
+					"ascending",
+					"descending",
+					"none"
+				] },
+				labels: {
+					ascending: "오름",
+					descending: "내림",
+					none: "안 함"
+				},
+				tokens: ["color/ink", "color/ink-4"],
+				render: (p) => `<span class="demo-ind-sorthead">날짜${sort(p)}</span>`,
+				stage: () => `<div class="demo-ind-sort" data-ui="ind-sort"><div class="demo-ind-sort__head">${[
+					["name", "이름"],
+					["date", "날짜"],
+					["n", "판"]
+				].map(([k, t], i) => `<button type="button" data-key="${k}" aria-sort="${i === 1 ? "descending" : "none"}">${t}${sort({ direction: i === 1 ? "descending" : "none" })}</button>`).join("")}</div><ul>${rows$1.slice().sort((a, b) => b[1].localeCompare(a[1])).map((r) => `<li><span>${r[0]}</span><span class="ui-mono">${r[1]}</span><span class="ui-mono">${r[2]}</span></li>`).join("")}</ul></div>`
+			},
+			{
+				id: "required-mark",
+				ko: "필수 표시",
+				en: "Required mark",
+				also: [
+					"별표",
+					"필수 입력 표시",
+					"애스터리스크"
+				],
+				keywords: [
+					"라벨 옆 별표",
+					"꼭 넣어야 하는 칸",
+					"필수라고 적힌 작은 글"
+				],
+				use: "꼭 채워야 하는 칸을 미리 알릴 때.",
+				diff: { "inline-error": "틀리기 전에 미리 알린다" },
+				props: { type: ["asterisk", "word"] },
+				labels: {
+					asterisk: "별표",
+					word: "낱말"
+				},
+				tokens: [
+					"color/ink",
+					"color/ink-3",
+					"type/small",
+					"space/1"
+				],
+				render: (p) => required(p),
+				stage: () => `<form class="demo-ind-form" data-ui="ind-required" novalidate><label class="ui-text-field">${required({ type: "asterisk" }, "도면 이름")}<input class="ui-input" type="text" required placeholder="예: 1층 평면도" autocomplete="off"><span class="ui-help" hidden></span></label>${btn$4({
+					variant: "primary",
+					size: "s",
+					label: "올리기"
+				}).replace("type=\"button\"", "type=\"submit\"")}</form>`
+			}
+		]
+	};
+	UI.part("ind-slides", (el) => {
+		const track = $$23(".demo-ind-slides__track", el), tabsEl = $$$21("[role=tab]", el), n = tabsEl.length;
+		let at = 0;
+		const go = (i) => {
+			at = (i + n) % n;
+			track.style.transform = `translateX(${-at * 100}%)`;
+			tabsEl.forEach((t, j) => {
+				t.setAttribute("aria-selected", String(j === at));
+				t.tabIndex = j === at ? 0 : -1;
+			});
+		};
+		tabsEl.forEach((t, i) => on$23(t, "click", () => go(i)));
+		on$23(el, "keydown", (e) => {
+			const k = {
+				ArrowRight: 1,
+				ArrowLeft: -1
+			}[e.key];
+			if (k && e.target.closest("[role=tab]")) {
+				e.preventDefault();
+				go(at + k);
+				tabsEl[at].focus();
+			}
+		});
+		const view = $$23(".demo-ind-slides__view", el);
+		let x0 = null;
+		on$23(view, "pointerdown", (e) => {
+			x0 = e.clientX;
+			view.setPointerCapture(e.pointerId);
+		});
+		on$23(view, "pointerup", (e) => {
+			if (x0 === null) return;
+			const dx = e.clientX - x0;
+			x0 = null;
+			if (Math.abs(dx) > 20) go(at + (dx < 0 ? 1 : -1));
+			else go(at + 1);
+		});
+		go(0);
+	});
+	UI.part("ind-reconnect", (el) => {
+		on$23(el, "click", (e) => {
+			const b = e.target.closest("button");
+			if (!b) return;
+			const dot = b.parentElement.querySelector(".ui-status-dot");
+			const set = (t) => {
+				dot.dataset.tone = t;
+				dot.lastChild.textContent = statusWords[t];
+			};
+			b.disabled = true;
+			set("warn");
+			setTimeout(() => {
+				set("ok");
+				b.hidden = true;
+			}, 1200);
+		});
+	});
+	UI.part("ind-typing", (el) => {
+		const slot = $$23("[data-typing]", el);
+		const play = () => {
+			slot.innerHTML = typing({ motion: "bounce" });
+			slot.removeAttribute("data-done");
+			setTimeout(() => {
+				slot.dataset.done = "";
+				slot.textContent = "네, 방금 올렸어요.";
+			}, 2400);
+		};
+		on$23($$23(".ui-button", el), "click", play);
+		setTimeout(() => {
+			if (!el.isConnected) return;
+			slot.dataset.done = "";
+			slot.textContent = "네, 방금 올렸어요.";
+		}, 2400);
+	});
+	UI.part("ind-live", (el) => {
+		const b = $$23(".ui-button", el), mark = $$23(".ui-live-indicator", el), who = $$23(".demo-ind-live__who", el);
+		on$23(b, "click", () => {
+			const paused = mark.dataset.state !== "paused";
+			mark.dataset.state = paused ? "paused" : "live";
+			mark.lastChild.textContent = paused ? "멈춤" : "실시간";
+			who.textContent = paused ? "12:04에 멈춤" : "2명 보는 중";
+			b.innerHTML = icon$23(paused ? "play" : "pause");
+			b.setAttribute("aria-label", paused ? "다시 보기" : "멈추기");
+		});
+	});
+	UI.part("ind-gauge", (el) => {
+		const g = $$23(".ui-gauge", el);
+		on$23(el, "click", (e) => {
+			const b = e.target.closest("[data-d]");
+			if (!b) return;
+			const max = +g.style.getPropertyValue("--_max");
+			const v = Math.max(30, Math.min(80, +g.getAttribute("aria-valuenow") + +b.dataset.d));
+			g.setAttribute("aria-valuenow", v);
+			g.style.setProperty("--_at", v);
+			g.toggleAttribute("data-over", v > max);
+			$$23("[data-v]", g).textContent = v + "%";
+			$$23("small", g).innerHTML = v > max ? `${icon$23("x-circle", "s")}한도 ${max}% 초과` : `한도 ${max}%`;
+		});
+	});
+	UI.part("ind-read", (el) => {
+		const text = $$23(".demo-ind-read__text", el), bar = $$23(".ui-scroll-progress", el);
+		on$23(text, "scroll", () => {
+			const v = Math.round(text.scrollTop / Math.max(1, text.scrollHeight - text.clientHeight) * 100);
+			bar.style.setProperty("--_at", v + "%");
+			bar.setAttribute("aria-valuenow", v);
+		});
+	});
+	UI.part("active-indicator", (el) => {
+		const list = $$$21("[role=tab]", el), bar = $$23(".ui-active-indicator__bar", el);
+		const put = (t) => {
+			bar.style.setProperty("--_x", t.offsetLeft + "px");
+			bar.style.setProperty("--_w", t.offsetWidth + "px");
+		};
+		const pick = (t, focus) => {
+			list.forEach((x) => {
+				x.setAttribute("aria-selected", String(x === t));
+				x.tabIndex = x === t ? 0 : -1;
+			});
+			put(t);
+			if (focus) t.focus();
+		};
+		list.forEach((t) => on$23(t, "click", () => pick(t)));
+		on$23(el, "keydown", (e) => {
+			const i = list.indexOf(document.activeElement), k = {
+				ArrowRight: 1,
+				ArrowLeft: -1
+			}[e.key];
+			if (i < 0 || !k) return;
+			e.preventDefault();
+			pick(list[(i + k + list.length) % list.length], true);
+		});
+		requestAnimationFrame(() => {
+			el.dataset.ready = "";
+			put($$23("[aria-selected=\"true\"]", el) || list[0]);
+		});
+	});
+	UI.part("ind-sort", (el) => {
+		const ul = $$23("ul", el), heads = $$$21("[data-key]", el);
+		on$23(el, "click", (e) => {
+			const h = e.target.closest("[data-key]");
+			if (!h) return;
+			const dir = h.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending";
+			heads.forEach((x) => {
+				const d = x === h ? dir : "none";
+				x.setAttribute("aria-sort", d);
+				$$23(".ui-sort-indicator", x).outerHTML = sort({ direction: d });
+			});
+			const i = {
+				name: 0,
+				date: 1,
+				n: 2
+			}[h.dataset.key];
+			const items = $$$21("li", ul).sort((a, b) => {
+				const x = a.children[i].textContent, y = b.children[i].textContent;
+				const c = i === 2 ? x - y : x.localeCompare(y, "ko");
+				return dir === "ascending" ? c : -c;
+			});
+			ul.append(...items);
+		});
+	});
+	UI.part("ind-required", (el) => {
+		const input = $$23("input", el), help = $$23(".ui-help", el);
+		on$23(el, "submit", (e) => {
+			e.preventDefault();
+			if (!input.value.trim()) {
+				input.setAttribute("aria-invalid", "true");
+				help.hidden = false;
+				help.dataset.tone = "error";
+				help.innerHTML = icon$23("alert", "s") + "도면 이름을 넣어 주세요";
+				input.focus();
+			} else {
+				input.removeAttribute("aria-invalid");
+				help.hidden = true;
+				UI.toast("올렸습니다", { type: "success" });
+			}
+		});
+		on$23(input, "input", () => {
+			if (input.value.trim()) {
+				input.removeAttribute("aria-invalid");
+				help.hidden = true;
+			}
+		});
+	});
+	// src/lib/ui/topics/empty.ts
+	var { icon: icon$22, attrs: attrs$19, esc: esc$7, $: $$22, $$: $$$20, on: on$22 } = UI;
+	var btn$3 = UI.button;
+	UI.icons({ "lock-open": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 9.9-1\"/>" });
+	var empty = (id, p, what) => `<div ${attrs$19(id, p, "ui-empty-state")}><span class="ui-empty-state__icon">${icon$22(what.icon)}</span><div class="ui-empty-state__body"><p class="ui-empty-state__text">${what.text}</p>${what.note ? `<p class="ui-empty-state__note">${what.note}</p>` : ""}<div class="ui-empty-state__action">${what.action}</div></div></div>`;
+	var act = (label, o = {}) => btn$3({
+		size: "s",
+		label,
+		...o
+	});
+	var said$2 = {
+		offline: {
+			default: "인터넷 연결이 끊겼습니다",
+			retrying: "인터넷 연결이 끊겼습니다",
+			failed: "아직 연결되지 않았습니다"
+		},
+		locked: {
+			locked: "심사평이 잠겨 있습니다",
+			unlocked: "심사평이 열렸습니다"
+		}
+	};
+	var firstUse = (p) => empty("first-use-empty", p, {
+		icon: "file",
+		text: "아직 올린 도면이 없습니다",
+		action: act("첫 도면 올리기", {
+			variant: "primary",
+			icon: "start",
+			glyph: "plus"
+		})
+	});
+	var noSearch = (p, word = "입면 상세") => empty("no-search-results", p, {
+		icon: "search",
+		text: `<b>‘${esc$7(word)}’</b> 결과가 없습니다`,
+		action: act("검색어 지우기")
+	});
+	var noFilter = (p, note = true) => empty("no-filter-results", p, {
+		icon: "filter",
+		text: "맞는 도면이 없습니다",
+		note: note ? "켜 둔 조건 <b>단면</b> <b>A3</b>" : "",
+		action: act("거르기 지우기")
+	});
+	var offline = (p) => empty("offline-state", p, {
+		icon: "wifi-off",
+		text: said$2.offline[p.state] || said$2.offline.default,
+		action: act(p.state === "retrying" ? "연결하는 중" : "다시 시도", {
+			icon: "start",
+			glyph: "refresh"
+		})
+	});
+	var permission = (p) => empty("permission-request", p, p.state === "denied" ? {
+		icon: "pin",
+		text: "위치 권한이 꺼져 있습니다",
+		note: "설정에서 다시 켤 수 있습니다",
+		action: act("설정 열기")
+	} : {
+		icon: "pin",
+		text: "주변 현장을 보려면 위치 권한이 필요합니다",
+		action: act("위치 허용", { variant: "primary" })
+	});
+	var allDone = (p) => empty("all-done", p, {
+		icon: "check-circle",
+		text: "오늘 할 일을 모두 마쳤습니다",
+		action: act("할 일 더하기", {
+			icon: "start",
+			glyph: "plus"
+		})
+	});
+	var afterDelete = (p) => empty("after-delete", p, {
+		icon: "trash",
+		text: "도면을 모두 지웠습니다",
+		action: act("되돌리기", {
+			icon: "start",
+			glyph: "undo"
+		})
+	});
+	var error = (p) => empty("error-state", p, {
+		icon: "alert",
+		text: "도면을 열지 못했습니다",
+		note: "서버 응답 없음 <code>503</code>",
+		action: act(p.state === "retrying" ? "불러오는 중" : "다시 시도", {
+			icon: "start",
+			glyph: "refresh"
+		})
+	});
+	var locked = (p) => empty("locked-state", p, p.state === "unlocked" ? {
+		icon: "lock-open",
+		text: said$2.locked.unlocked,
+		note: "제출을 마쳤습니다",
+		action: act("심사평 보기", { variant: "primary" })
+	} : {
+		icon: "lock",
+		text: said$2.locked.locked,
+		note: "제출을 마치면 열립니다",
+		action: act("제출 마치기", { variant: "primary" })
+	});
+	var docs = [
+		{
+			t: "배치도",
+			m: "A-001",
+			kind: "배치",
+			size: "A3"
+		},
+		{
+			t: "1층 평면도",
+			m: "A-101",
+			kind: "평면",
+			size: "A1"
+		},
+		{
+			t: "단면도",
+			m: "A-201",
+			kind: "단면",
+			size: "A1"
+		}
+	];
+	var row$3 = (d, glyph = "file", tail = "") => `<li class="demo-empty-row">${icon$22(glyph, "s")}<span>${d.t}</span><i>${d.m}</i>${tail}</li>`;
+	var rowBtn = (glyph, label) => `<button type="button" aria-label="${label}" title="${label}">${icon$22(glyph, "s")}</button>`;
+	var headBtn = (glyph, label) => `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="${label}" title="${label}">${icon$22(glyph)}</button>`;
+	var head = (title, n, control = "") => `<div class="demo-empty-head"><b>${title}</b><i>${n}</i>${control}</div>`;
+	var filled = (headHTML, rows = "") => `<div class="demo-empty-filled">${headHTML}<ul class="demo-empty-list">${rows}</ul></div>`;
+	var screen = (name, inner) => `<div class="demo-empty-screen" data-ui="empty-${name}" data-view="empty" aria-live="polite">${inner}</div>`;
+	var ORDER = [
+		"color/ink",
+		"color/ink-2",
+		"color/ink-3",
+		"color/ink-4",
+		"color/danger",
+		"type/body",
+		"type/small",
+		"font/mono",
+		"space/1",
+		"space/2",
+		"motion/slow"
+	];
+	var roles$2 = (...own) => {
+		const all = [
+			"color/ink",
+			"color/ink-2",
+			"color/ink-3",
+			"type/body",
+			"type/small",
+			"space/1",
+			"space/2",
+			...own
+		];
+		return [...new Set(all)].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+	};
+	var base = {
+		"아이콘": "icon",
+		"글": "message",
+		"버튼": "action"
+	};
+	var layout$1 = {
+		stack: "쌓기",
+		row: "나란히"
+	};
+	var emptyTopic = {
+		id: "empty",
+		ko: "빈 화면",
+		en: "Empty states",
+		group: "parts",
+		note: "보여 줄 것이 없을 때 그 자리를 채우는 것",
+		items: [
+			{
+				id: "first-use-empty",
+				ko: "첫 사용 빈 화면",
+				en: "First-use empty state",
+				also: [
+					"엠티 스테이트",
+					"빈 상태",
+					"제로 스테이트"
+				],
+				keywords: [
+					"아무것도 없을 때 나오는 아이콘과 글",
+					"처음이라 텅 빈 화면",
+					"버튼 하나만 있는 빈 화면",
+					"아직 없습니다 안내"
+				],
+				use: "처음이라 비었을 때. 첫 일을 권한다.",
+				diff: {
+					"all-done": "아직 시작하지 않은 것",
+					"no-search-results": "찾기 전부터 비어 있다"
+				},
+				props: { layout: ["stack", "row"] },
+				labels: layout$1,
+				parts: base,
+				tokens: roles$2(),
+				render: firstUse,
+				stage: () => screen("first-use", firstUse({ layout: "stack" }) + filled(head("도면", "0", headBtn("plus", "도면 올리기"))))
+			},
+			{
+				id: "no-search-results",
+				ko: "검색 결과 없음",
+				en: "No search results",
+				also: [
+					"노 리절트",
+					"결과 없음 화면",
+					"검색 빈 화면"
+				],
+				keywords: [
+					"찾는 말이 없을 때 나오는 화면",
+					"검색했는데 아무것도 안 나옴",
+					"친 낱말을 다시 보여 주는 안내",
+					"검색어 지우기 버튼"
+				],
+				use: "찾는 말에 맞는 것이 없을 때.",
+				diff: {
+					"no-filter-results": "낱말로 찾았다",
+					"first-use-empty": "있는데 못 찾은 것"
+				},
+				props: { layout: ["row", "stack"] },
+				labels: layout$1,
+				parts: {
+					...base,
+					"찾은 말": "query"
+				},
+				tokens: roles$2(),
+				render: (p) => noSearch(p),
+				stage: () => screen("search", `<label class="demo-empty-find">${icon$22("search", "s")}<input type="search" value="입면 상세" aria-label="도면 이름으로 찾기" autocomplete="off" spellcheck="false"></label>` + noSearch({ layout: "row" }) + filled(""))
+			},
+			{
+				id: "no-filter-results",
+				ko: "필터 결과 없음",
+				en: "No filter results",
+				also: ["조건 결과 없음", "필터 빈 화면"],
+				keywords: [
+					"조건을 걸었더니 아무것도 안 남음",
+					"켜 둔 조건을 보여 주는 빈 화면",
+					"거르기 지우기 버튼",
+					"필터를 다 끄는 버튼"
+				],
+				use: "거른 조건에 맞는 것이 없을 때.",
+				diff: {
+					"no-search-results": "조건으로 걸렀다",
+					"filter-chips": "조건을 켠 결과가 빈 화면"
+				},
+				props: { layout: ["row", "stack"] },
+				labels: layout$1,
+				parts: {
+					...base,
+					"켜 둔 조건": "active-filters"
+				},
+				tokens: roles$2(),
+				render: (p) => noFilter(p),
+				stage: () => screen("filter", `<div class="demo-empty-chips" role="group" aria-label="거르는 조건">${[
+					["평면", false],
+					["단면", true],
+					["A3", true]
+				].map(([t, pressed]) => `<button type="button" class="ui-chip" data-type="filter" data-value="${t}" aria-pressed="${pressed}">${t}</button>`).join("")}</div>` + noFilter({ layout: "row" }, false) + filled(""))
+			},
+			{
+				id: "offline-state",
+				ko: "오프라인 화면",
+				en: "Offline state",
+				also: ["연결 끊김", "네트워크 오류 화면"],
+				keywords: [
+					"와이파이에 빗금 친 아이콘",
+					"인터넷이 끊겼을 때 화면",
+					"다시 시도 버튼이 도는 화면",
+					"연결 안 됨 안내"
+				],
+				use: "인터넷이 끊겨 보여 줄 수 없을 때.",
+				diff: { "error-state": "서버가 아니라 내 연결 문제" },
+				props: {
+					layout: ["stack", "row"],
+					state: [
+						"default",
+						"retrying",
+						"failed"
+					]
+				},
+				labels: {
+					...layout$1,
+					retrying: "다시 시도 중",
+					failed: "또 실패"
+				},
+				parts: base,
+				tokens: roles$2("motion/slow"),
+				render: offline,
+				stage: () => screen("offline", offline({
+					layout: "stack",
+					state: "default"
+				}) + filled(head("도면", "3", headBtn("wifi", "연결 끊어 보기")), docs.map((d) => row$3(d)).join("")))
+			},
+			{
+				id: "permission-request",
+				ko: "권한 요청 화면",
+				en: "Permission request",
+				also: ["권한 없음 화면", "접근 허용 안내"],
+				keywords: [
+					"위치를 허용해 달라는 화면",
+					"허용 버튼이 있는 빈 화면",
+					"왜 필요한지 먼저 말하는 안내",
+					"권한이 꺼져 있을 때"
+				],
+				use: "권한이 없어 못 보여 줄 때. 까닭부터.",
+				diff: {
+					"permission-priming": "막힌 자리에 뜬다",
+					"locked-state": "허락만 하면 바로 열린다"
+				},
+				props: {
+					layout: ["row", "stack"],
+					state: ["default", "denied"]
+				},
+				labels: {
+					...layout$1,
+					denied: "거절한 뒤"
+				},
+				parts: {
+					...base,
+					"까닭": "reason"
+				},
+				tokens: roles$2("color/ink-4"),
+				render: permission,
+				stage: () => screen("permission", permission({
+					layout: "row",
+					state: "default"
+				}) + filled(head("주변 현장", "3", headBtn("lock", "권한 다시 끄기")), [
+					{
+						t: "1공구 현장",
+						m: "0.4km"
+					},
+					{
+						t: "2공구 현장",
+						m: "1.2km"
+					},
+					{
+						t: "자재 창고",
+						m: "2.0km"
+					}
+				].map((d) => row$3(d, "pin")).join("")))
+			},
+			{
+				id: "all-done",
+				ko: "모두 완료",
+				en: "All done",
+				also: ["다 끝냄 화면", "인박스 제로"],
+				keywords: [
+					"할 일을 다 끝낸 빈 화면",
+					"체크 아이콘과 한마디",
+					"남은 일이 없습니다",
+					"다 비웠을 때"
+				],
+				use: "할 일을 다 끝내 비었을 때.",
+				diff: {
+					"first-use-empty": "안 한 게 아니라 다 한 것",
+					"success-screen": "일 하나가 아니라 목록이 빔"
+				},
+				props: { layout: ["stack", "row"] },
+				labels: layout$1,
+				parts: base,
+				tokens: roles$2(),
+				render: allDone,
+				stage: () => screen("all-done", allDone({ layout: "stack" }) + filled(head("오늘 할 일", "0", headBtn("plus", "할 일 더하기"))))
+			},
+			{
+				id: "after-delete",
+				ko: "지운 뒤 빈 화면",
+				en: "After-delete empty state",
+				also: ["삭제 후 빈 화면", "실행 취소 안내"],
+				keywords: [
+					"다 지우고 난 화면",
+					"되돌리기 버튼이 있는 빈 화면",
+					"휴지통 아이콘",
+					"방금 지운 것을 살리기"
+				],
+				use: "지워서 비었을 때. 되돌릴 길을 준다.",
+				diff: {
+					snackbar: "사라지지 않고 자리에 남는다",
+					"first-use-empty": "없던 게 아니라 방금 지운 것"
+				},
+				props: { layout: ["stack", "row"] },
+				labels: layout$1,
+				parts: base,
+				tokens: roles$2(),
+				render: afterDelete,
+				stage: () => screen("after-delete", afterDelete({ layout: "stack" }) + filled(head("도면", "1"), row$3(docs[0], "file", rowBtn("trash", "배치도 지우기"))))
+			},
+			{
+				id: "error-state",
+				ko: "오류 화면",
+				en: "Error state",
+				also: ["에러 화면", "불러오기 실패"],
+				keywords: [
+					"불러오지 못했을 때 화면",
+					"무엇이 잘못됐는지 적힌 안내",
+					"다시 시도 버튼",
+					"빨간 세모 느낌표"
+				],
+				use: "불러오다 실패했을 때.",
+				diff: {
+					"offline-state": "연결은 되는데 서버 탓",
+					"inline-error": "칸 하나가 아니라 화면이 못 뜸"
+				},
+				props: {
+					layout: ["row", "stack"],
+					state: ["default", "retrying"]
+				},
+				labels: {
+					...layout$1,
+					retrying: "다시 시도 중"
+				},
+				parts: {
+					...base,
+					"까닭": "cause"
+				},
+				tokens: roles$2("color/danger", "font/mono"),
+				render: error,
+				stage: () => screen("error", error({
+					layout: "row",
+					state: "default"
+				}) + filled(head("도면", "3", headBtn("refresh", "새로 고침")), docs.map((d) => row$3(d)).join("")))
+			},
+			{
+				id: "locked-state",
+				ko: "잠긴 화면",
+				en: "Locked state",
+				also: ["잠금 화면", "조건부 열림"],
+				keywords: [
+					"자물쇠 아이콘이 있는 화면",
+					"아직 못 여는 기능",
+					"무엇을 하면 열리는지 적힌 안내",
+					"조건을 채우면 열림"
+				],
+				use: "조건을 채워야 열릴 때.",
+				diff: {
+					"permission-request": "조건을 채워야 한다",
+					"error-state": "고장이 아니라 일부러 닫아 둠"
+				},
+				props: {
+					layout: ["row", "stack"],
+					state: ["locked", "unlocked"]
+				},
+				labels: {
+					...layout$1,
+					locked: "잠김",
+					unlocked: "열림"
+				},
+				parts: {
+					...base,
+					"여는 조건": "requirement"
+				},
+				tokens: roles$2(),
+				render: locked,
+				stage: () => screen("locked", locked({
+					layout: "row",
+					state: "locked"
+				}) + filled(head("심사평", "2", headBtn("lock", "다시 잠그기")), [{
+					t: "배치와 동선",
+					m: "심사 1"
+				}, {
+					t: "단면 계획",
+					m: "심사 2"
+				}].map((d) => row$3(d)).join("")))
+			}
+		]
+	};
+	var action = (e) => e.target.closest(".ui-empty-state__action button");
+	var control = (e) => e.target.closest(".demo-empty-head button");
+	var view = (el, v) => {
+		const had = el.contains(document.activeElement);
+		el.dataset.view = v;
+		if (!had) return;
+		const f = v === "filled" ? $$22(".demo-empty-head button:not(:disabled), .demo-empty-filled button, .demo-empty-filled input", el) : $$22(".ui-empty-state__action button", el);
+		if (f) f.focus();
+	};
+	var busy = (st, label, ms, then) => {
+		const b = $$22(".ui-empty-state__action button", st);
+		if (b.getAttribute("aria-busy") === "true") return;
+		const was = b.innerHTML;
+		b.setAttribute("aria-busy", "true");
+		b.lastChild.textContent = label;
+		st.dataset.state = "retrying";
+		setTimeout(() => {
+			b.removeAttribute("aria-busy");
+			b.innerHTML = was;
+			st.dataset.state = "default";
+			then();
+		}, ms);
+	};
+	UI.part("empty-first-use", (el) => {
+		const list = $$22(".demo-empty-list", el), n = $$22(".demo-empty-head i", el), plus = $$22(".demo-empty-head button", el);
+		const has = (t) => $$$20(".demo-empty-row > span", list).some((s) => s.textContent === t);
+		const sync = () => {
+			const c = list.children.length;
+			n.textContent = c;
+			plus.disabled = c >= docs.length;
+			return c;
+		};
+		const add = () => {
+			const d = docs.find((x) => !has(x.t));
+			if (d) list.insertAdjacentHTML("beforeend", row$3(d, "file", rowBtn("close", `${d.t} 빼기`)));
+			if (sync() >= docs.length && el.contains(document.activeElement)) $$22(".demo-empty-row:last-child button", list).focus();
+		};
+		on$22(el, "click", (e) => {
+			const x = e.target.closest(".demo-empty-row button");
+			if (action(e)) {
+				add();
+				view(el, "filled");
+			} else if (control(e)) add();
+			else if (x) {
+				x.closest("li").remove();
+				if (!sync()) view(el, "empty");
+				else plus.focus();
+			}
+		});
+	});
+	UI.part("empty-search", (el) => {
+		const input = $$22("input", el), list = $$22(".demo-empty-list", el), word = $$22(".ui-empty-state__text b", el);
+		const sync = () => {
+			const q = input.value.trim();
+			const hit = docs.filter((d) => d.t.includes(q));
+			list.innerHTML = hit.map((d) => row$3(d)).join("");
+			word.textContent = `‘${q}’`;
+			el.dataset.view = hit.length ? "filled" : "empty";
+		};
+		on$22(input, "input", sync);
+		on$22(el, "click", (e) => {
+			if (action(e)) {
+				input.value = "";
+				sync();
+				input.focus();
+			}
+		});
+		sync();
+	});
+	UI.part("empty-filter", (el) => {
+		const chips = $$$20(".ui-chip", el), list = $$22(".demo-empty-list", el);
+		const sync = () => {
+			const picked = chips.filter((c) => c.getAttribute("aria-pressed") === "true").map((c) => c.dataset.value);
+			const kinds = picked.filter((v) => v !== "A3");
+			const hit = docs.filter((d) => (!kinds.length || kinds.includes(d.kind)) && (!picked.includes("A3") || d.size === "A3"));
+			list.innerHTML = hit.map((d) => row$3(d)).join("");
+			el.dataset.view = hit.length ? "filled" : "empty";
+		};
+		on$22(el, "click", (e) => {
+			const c = e.target.closest(".ui-chip");
+			if (c) c.setAttribute("aria-pressed", String(c.getAttribute("aria-pressed") !== "true"));
+			else if (action(e)) {
+				chips.forEach((x) => x.setAttribute("aria-pressed", "false"));
+				chips[0].focus();
+			} else return;
+			sync();
+		});
+		sync();
+	});
+	UI.part("empty-offline", (el) => {
+		const st = $$22(".ui-offline-state", el), text = $$22(".ui-empty-state__text", st);
+		let tries = 0;
+		on$22(el, "click", (e) => {
+			if (action(e)) busy(st, "연결하는 중", 900, () => {
+				if (++tries % 2) {
+					st.dataset.state = "failed";
+					text.textContent = said$2.offline.failed;
+				} else {
+					text.textContent = said$2.offline.default;
+					view(el, "filled");
+				}
+			});
+			else if (control(e)) {
+				st.dataset.state = "default";
+				view(el, "empty");
+			}
+		});
+	});
+	UI.part("empty-permission", (el) => {
+		on$22(el, "click", (e) => {
+			if (action(e)) view(el, "filled");
+			else if (control(e)) view(el, "empty");
+		});
+	});
+	UI.part("empty-all-done", (el) => {
+		const list = $$22(".demo-empty-list", el), n = $$22(".demo-empty-head i", el), plus = $$22(".demo-empty-head button", el);
+		const tasks = [
+			"패널 교정 보기",
+			"모형 사진 고르기",
+			"제출 서류 확인"
+		];
+		let at = 0;
+		const left = () => $$$20("input", list).filter((i) => !i.checked).length;
+		const add = () => {
+			list.insertAdjacentHTML("beforeend", `<li class="demo-empty-row"><label class="ui-checkbox"><input type="checkbox"><span class="ui-checkbox__box"></span><span>${tasks[at++ % tasks.length]}</span></label></li>`);
+			n.textContent = left();
+			plus.disabled = list.children.length >= tasks.length;
+		};
+		on$22(el, "click", (e) => {
+			if (action(e)) {
+				add();
+				el.dataset.view = "filled";
+				$$22("input", list).focus();
+			} else if (control(e)) {
+				add();
+				if (plus.disabled) $$22(".demo-empty-row:last-child input", list).focus();
+			}
+		});
+		on$22(list, "change", () => {
+			n.textContent = left();
+			if (left()) return;
+			setTimeout(() => {
+				if (left() || !list.children.length) return;
+				list.innerHTML = "";
+				plus.disabled = false;
+				n.textContent = "0";
+				view(el, "empty");
+			}, 420);
+		});
+	});
+	UI.part("empty-after-delete", (el) => {
+		let bar = null;
+		const restore = () => {
+			if (bar) {
+				bar.remove();
+				bar = null;
+			}
+			view(el, "filled");
+		};
+		on$22(el, "click", (e) => {
+			if (action(e)) restore();
+			else if (e.target.closest(".demo-empty-row button")) {
+				view(el, "empty");
+				bar = UI.snackbar("도면 1장을 지웠습니다", {
+					action: "되돌리기",
+					onAction: () => {
+						bar = null;
+						restore();
+					}
+				});
+			}
+		});
+	});
+	UI.part("empty-error", (el) => {
+		const st = $$22(".ui-error-state", el);
+		on$22(el, "click", (e) => {
+			const r = control(e);
+			if (action(e)) busy(st, "불러오는 중", 800, () => view(el, "filled"));
+			else if (r && r.dataset.busy !== "true") {
+				r.dataset.busy = "true";
+				setTimeout(() => {
+					delete r.dataset.busy;
+					view(el, "empty");
+				}, 500);
+			}
+		});
+	});
+	UI.part("empty-locked", (el) => {
+		const st = $$22(".ui-locked-state", el), mark = $$22(".ui-empty-state__icon", st), text = $$22(".ui-empty-state__text", st);
+		const set = (state) => {
+			st.dataset.state = state;
+			mark.innerHTML = icon$22(state === "unlocked" ? "lock-open" : "lock");
+			text.textContent = said$2.locked[state];
+		};
+		on$22(el, "click", (e) => {
+			if (action(e)) {
+				if (st.dataset.state === "unlocked") return;
+				set("unlocked");
+				setTimeout(() => view(el, "filled"), 520);
+			} else if (control(e)) {
+				set("locked");
+				view(el, "empty");
+			}
+		});
+	});
+	// src/lib/ui/topics/completion.ts
+	var { icon: icon$21, attrs: attrs$18, esc: esc$6, $: $$21, $$: $$$19, on: on$21 } = UI;
+	var btn$2 = UI.button;
+	var check = (p, word = "제출했습니다") => `<span ${attrs$18("success-check", p)} role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" pathLength="100"/><path d="m7.5 12.5 3 3 6-6.5" pathLength="100"/></svg>${word ? `<span>${word}</span>` : ""}</span>`;
+	var successScreen = (p) => `<div ${attrs$18("success-screen", p)} role="status">${check({
+		motion: "draw",
+		size: "l"
+	}, "")}<p class="ui-success-screen__title">${p.type === "done" ? "제출을 마쳤습니다" : "접수했습니다"}</p><p class="ui-success-screen__text">접수 번호 <span class="ui-mono">0412</span></p><div class="ui-success-screen__foot">${btn$2({
+		size: "s",
+		label: "접수증 보기"
+	})}${btn$2({
+		size: "s",
+		variant: "primary",
+		label: "목록으로"
+	})}</div></div>`;
+	var saved = (p) => `<span ${attrs$18("saved-indicator", p)} role="status">${{
+		saved: icon$21("check", "s") + "저장됨",
+		saving: "<i class=\"ui-saved-indicator__spin\" aria-hidden=\"true\"></i>저장 중",
+		unsaved: "<i class=\"ui-saved-indicator__dot\" aria-hidden=\"true\"></i>바뀐 내용 있음"
+	}[p.state]}</span>`;
+	var doneButton = (p, label = "완료로 표시") => `<button type="button" ${attrs$18("done-button", p, "ui-button")} data-size="s" aria-pressed="${p.done === "true"}">${icon$21("check")}<span data-off>${label}</span><span data-on>완료함</span></button>`;
+	var task = (t, done, meta = "") => `<label ${attrs$18("strikethrough-done", { done: String(done) })}><span class="ui-checkbox" data-ui="checkbox" data-checked="${done}"><input type="checkbox"${done ? " checked" : ""}><span class="ui-checkbox__box"></span></span><span class="ui-strikethrough-done__text">${t}</span>${meta ? `<span class="ui-strikethrough-done__meta ui-mono">${meta}</span>` : ""}</label>`;
+	var meter = (p, done = 3, all = 5, title = "오늘 할 일") => `<div ${attrs$18("completion-meter", p)} role="meter" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${done}" aria-label="${title}" style="--_at:${Math.round(done / all * 100)}%"><b>${title}</b><span class="ui-completion-meter__count ui-mono">${done}/${all}</span><span class="ui-completion-meter__bar"></span></div>`;
+	var badge = (p, name = "첫 제출", glyph = "award") => `<button type="button" ${attrs$18("achievement-badge", p)} aria-label="${name}${p.state === "locked" ? ", 아직 못 받음" : ""}"><span class="ui-achievement-badge__medal">${icon$21(p.state === "locked" ? "lock" : glyph)}</span><span class="ui-achievement-badge__name">${name}</span></button>`;
+	var receipt = (p) => `<div ${attrs$18("receipt-summary", p)}><header><b>${p.status === "received" ? "접수 완료" : "접수 대기"}</b>${UI.tag(p.status === "received" ? "ok" : "warn", p.status === "received" ? "접수됨" : "확인 중")}</header><dl><div><dt>접수 번호</dt><dd class="ui-mono">0412<button type="button" class="ui-receipt-summary__copy" aria-label="접수 번호 복사" data-ui="completion-copy" data-copy-text="0412">${icon$21("copy")}</button></dd></div><div><dt>제출물</dt><dd>패널 2장, 설명서 1부</dd></div><div><dt>접수 시각</dt><dd class="ui-mono">12.10 16:42</dd></div></dl></div>`;
+	var completion = {
+		id: "completion",
+		ko: "완료와 성공",
+		en: "Completion",
+		group: "parts",
+		note: "일이 끝났음을 알리는 것",
+		items: [
+			{
+				id: "success-check",
+				ko: "성공 체크",
+				en: "Success check",
+				also: [
+					"체크 애니메이션",
+					"완료 체크",
+					"성공 아이콘"
+				],
+				keywords: [
+					"동그라미 안에 그려지는 체크",
+					"초록 체크 표시",
+					"됐다는 표시"
+				],
+				use: "방금 한 일이 끝났음을 그 자리에서 보일 때.",
+				diff: {
+					toast: "누른 자리에서 알린다",
+					"state-success": "버튼 밖, 결과 자리에"
+				},
+				props: {
+					motion: ["draw", "none"],
+					size: ["m", "l"]
+				},
+				labels: {
+					draw: "그려짐",
+					none: "그대로"
+				},
+				parts: {
+					"원": "ring",
+					"체크": "check",
+					"낱말": "label"
+				},
+				tokens: [
+					"color/ink",
+					"color/ok",
+					"color/ok-subtle",
+					"space/2",
+					"motion/slow",
+					"motion/ease"
+				],
+				render: (p) => check(p),
+				stage: () => `<div class="demo-done-stack" data-ui="done-check" data-demo-motion><div class="demo-done-slot" data-slot>${check({
+					motion: "none",
+					size: "m"
+				})}</div>${btn$2({
+					variant: "primary",
+					size: "s",
+					label: "다시 제출"
+				})}</div>`
+			},
+			{
+				id: "success-screen",
+				ko: "완료 화면",
+				en: "Success screen",
+				also: [
+					"완료 페이지",
+					"성공 화면",
+					"접수 완료 화면"
+				],
+				keywords: [
+					"다 끝났다는 한 화면",
+					"가운데 큰 체크와 한 줄",
+					"다음에 갈 곳 버튼"
+				],
+				use: "긴 일을 마친 뒤 결과와 다음 길을 보일 때.",
+				diff: {
+					"success-check": "한 화면을 차지한다",
+					toast: "닫을 때까지 남는다"
+				},
+				props: { type: ["done", "received"] },
+				labels: {
+					done: "마침",
+					received: "접수"
+				},
+				parts: {
+					"체크": "check",
+					"제목": "title",
+					"곁글": "text",
+					"다음 길": "next-actions"
+				},
+				tokens: [
+					"color/ink-3",
+					"type/small",
+					"space/1",
+					"space/2"
+				],
+				wide: true,
+				render: (p) => successScreen(p),
+				stage: () => `<div class="demo-screen demo-done-flow" data-ui="done-flow"><div class="demo-done-form" data-step="form"><b>제출 확인</b><span>패널 2장 · 설명서 1부</span>${btn$2({
+					variant: "primary",
+					size: "s",
+					label: "제출"
+				})}</div></div>`
+			},
+			{
+				id: "confetti",
+				ko: "콘페티",
+				en: "Confetti",
+				also: [
+					"축하 효과",
+					"종이 가루",
+					"폭죽 효과"
+				],
+				keywords: [
+					"종이 조각이 터져 흩날림",
+					"축하할 때 뿌려지는 것",
+					"마감 축하"
+				],
+				use: "드문 큰 일을 마쳤을 때 한 번만.",
+				diff: {
+					"success-check": "알림이 아니라 축하",
+					"achievement-badge": "남지 않고 흩어진다"
+				},
+				props: { amount: ["few", "many"] },
+				labels: {
+					few: "조금",
+					many: "많이"
+				},
+				parts: { "조각": "piece" },
+				tokens: [
+					"color/ink",
+					"color/ink-3",
+					"color/ink-4",
+					"radius/pill"
+				],
+				render: (p) => `<span ${attrs$18("confetti", p)} aria-hidden="true" data-static>${Array.from({ length: p.amount === "many" ? 18 : 9 }, (_, i) => `<i style="--_x:${Math.round(Math.cos(i * 2.4) * 46)}px;--_y:${Math.round(Math.sin(i * 2.4) * 26)}px;--_r:${i * 40}deg" data-k="${i % 3}"></i>`).join("")}</span>`,
+				stage: () => `<div class="demo-done-confetti" data-ui="done-confetti" data-demo-motion><span class="demo-done-confetti__at">${btn$2({
+					variant: "primary",
+					icon: "start",
+					glyph: "flag",
+					label: "마감 완료"
+				})}</span><span class="demo-done-hint">한 해의 마지막 제출</span></div>`
+			},
+			{
+				id: "saved-indicator",
+				ko: "저장 표시",
+				en: "Saved indicator",
+				also: [
+					"자동 저장 표시",
+					"저장됨 표시",
+					"저장 상태"
+				],
+				keywords: [
+					"구석의 저장됨 글자",
+					"쓰면 저장 중으로 바뀜",
+					"따로 저장 안 눌러도 됨"
+				],
+				use: "저절로 저장될 때 지금 상태를 조용히 보일 때.",
+				diff: {
+					toast: "자리를 지키며 조용히 바뀐다",
+					"status-dot": "저장 하나만 말한다"
+				},
+				props: { state: [
+					"saved",
+					"saving",
+					"unsaved"
+				] },
+				labels: {
+					saved: "저장됨",
+					saving: "저장 중",
+					unsaved: "안 저장됨"
+				},
+				tokens: [
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/ok",
+					"type/small",
+					"space/1",
+					"radius/pill",
+					"line/strong"
+				],
+				render: (p) => saved(p),
+				stage: () => `<div class="demo-screen demo-done-editor" data-ui="done-autosave"><header><b>설계 설명</b>${saved({ state: "saved" })}</header><textarea aria-label="설계 설명">대지는 남쪽으로 완만하게 내려간다.</textarea></div>`
+			},
+			{
+				id: "done-button",
+				ko: "완료 버튼",
+				en: "Done button",
+				also: [
+					"완료로 표시",
+					"마크 애즈 던",
+					"끝냄 버튼"
+				],
+				keywords: [
+					"누르면 완료함으로 바뀌는 버튼",
+					"체크가 붙는 버튼",
+					"할 일을 끝냄으로"
+				],
+				use: "한 일을 끝났다고 표시하고 되돌릴 수도 있을 때.",
+				diff: {
+					checkbox: "글과 함께 버튼으로",
+					"state-success": "눌러 둔 채 남는다"
+				},
+				props: { done: ["false", "true"] },
+				labels: {
+					false: "안 함",
+					true: "완료함"
+				},
+				tokens: [
+					"color/press",
+					"color/ink-3",
+					"color/ok"
+				],
+				render: (p) => doneButton(p),
+				stage: () => `<div class="ui-card demo-done-task" data-ui="done-task"><span class="demo-done-task__body"><b>단면도 검토</b><span>12.10 · 김설계</span></span>${doneButton({ done: "false" })}</div>`
+			},
+			{
+				id: "strikethrough-done",
+				ko: "취소선 완료",
+				en: "Strikethrough done",
+				also: [
+					"완료 취소선",
+					"줄 긋기",
+					"체크하면 줄"
+				],
+				keywords: [
+					"끝낸 일에 가로줄",
+					"체크하면 글자가 흐려짐",
+					"할 일 목록에서 지운 것처럼"
+				],
+				use: "할 일 목록에서 끝낸 일을 지운 듯 보일 때.",
+				diff: {
+					checkbox: "글에 줄이 그어진다",
+					checklist: "목록이 아니라 한 줄의 모습"
+				},
+				props: { done: ["true", "false"] },
+				labels: {
+					true: "끝냄",
+					false: "남음"
+				},
+				parts: {
+					"체크": "checkbox",
+					"글": "label"
+				},
+				tokens: [
+					"color/hover",
+					"color/ink",
+					"color/ink-3",
+					"type/small",
+					"space/1",
+					"space/2",
+					"radius/s",
+					"line/hair",
+					"motion/fast"
+				],
+				render: (p) => task("모형 사진 찍기", p.done === "true", "12.10"),
+				stage: () => `<div class="demo-done-list">${task("배치도 고치기", true, "09:30")}${task("모형 사진 찍기", false, "14:00")}${task("패널 출력", false, "17:00")}</div>`
+			},
+			{
+				id: "completion-meter",
+				ko: "완료 비율",
+				en: "Completion meter",
+				also: [
+					"진척률",
+					"진행 막대",
+					"달성률"
+				],
+				keywords: [
+					"3/5 숫자와 짧은 막대",
+					"오늘 한 만큼 차는 막대",
+					"얼마나 끝냈나"
+				],
+				use: "할 일 가운데 몇 개를 끝냈는지 보일 때.",
+				diff: {
+					"progress-bar": "기다림이 아니라 한 일의 수",
+					gauge: "한도가 아니라 할 일"
+				},
+				props: { state: ["some", "all"] },
+				labels: {
+					some: "일부",
+					all: "다 끝냄"
+				},
+				parts: {
+					"이름": "title",
+					"수": "count",
+					"막대": "bar"
+				},
+				tokens: [
+					"color/recessed",
+					"color/ink-2",
+					"color/line",
+					"color/accent",
+					"color/ok",
+					"type/body",
+					"type/label",
+					"radius/pill",
+					"line/hair",
+					"motion/slow",
+					"motion/ease"
+				],
+				render: (p) => meter(p, p.state === "all" ? 5 : 3),
+				stage: () => `<div class="demo-done-meter" data-ui="done-meter">${meter({ state: "some" }, 1, 3)}<div class="demo-done-list">${task("배치도 고치기", true)}${task("모형 사진 찍기", false)}${task("패널 출력", false)}</div></div>`
+			},
+			{
+				id: "achievement-badge",
+				ko: "성취 배지",
+				en: "Achievement badge",
+				also: [
+					"업적",
+					"메달",
+					"트로피"
+				],
+				keywords: [
+					"동그란 메달 아이콘",
+					"해낸 일에 주는 표",
+					"잠긴 것과 받은 것"
+				],
+				use: "쌓아 온 일을 기념 표로 남길 때.",
+				diff: {
+					badge: "수가 아니라 해낸 일",
+					tag: "모아 두는 기념"
+				},
+				props: { state: ["earned", "locked"] },
+				labels: {
+					earned: "받음",
+					locked: "아직"
+				},
+				parts: {
+					"메달": "medal",
+					"이름": "name"
+				},
+				tokens: [
+					"color/surface",
+					"color/ground-2",
+					"color/hover",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/ink-4",
+					"type/small",
+					"space/1",
+					"radius/s",
+					"radius/pill",
+					"line/strong",
+					"motion/fast",
+					"motion/slow",
+					"motion/ease"
+				],
+				render: (p) => badge(p),
+				stage: () => `<div class="demo-done-badges" data-ui="done-badges">${badge({ state: "earned" }, "첫 제출", "flag")}${badge({ state: "earned" }, "열 장 출력", "file-text")}${badge({ state: "locked" }, "한 달 개근", "trophy").replace("<button", "<button data-earn=\"trophy\"")}</div>`
+			},
+			{
+				id: "receipt-summary",
+				ko: "접수 요약",
+				en: "Receipt summary",
+				also: [
+					"영수증",
+					"접수증",
+					"요약 카드"
+				],
+				keywords: [
+					"접수 번호가 적힌 카드",
+					"무엇을 언제 냈나",
+					"영수증처럼 줄줄이"
+				],
+				use: "끝난 일의 번호와 내용을 남겨 보일 때.",
+				diff: {
+					"success-screen": "끝난 뒤 다시 보는 기록",
+					card: "이름과 값이 줄로"
+				},
+				props: { status: ["received", "pending"] },
+				labels: {
+					received: "접수됨",
+					pending: "확인 중"
+				},
+				parts: {
+					"머리": "header",
+					"번호": "number",
+					"줄": "row",
+					"복사": "copy-button"
+				},
+				tokens: [
+					"color/surface",
+					"color/press",
+					"color/ink",
+					"color/ink-3",
+					"color/line",
+					"color/ok",
+					"type/body",
+					"type/label",
+					"space/1",
+					"space/2",
+					"space/3",
+					"radius/s",
+					"radius/m",
+					"line/hair"
+				],
+				wide: true,
+				render: (p) => receipt(p)
+			}
+		]
+	};
+	UI.part("done-check", (el) => {
+		const slot = $$21("[data-slot]", el);
+		on$21($$21(".ui-button", el), "click", () => {
+			slot.innerHTML = "";
+			slot.offsetWidth;
+			slot.innerHTML = check({
+				motion: "draw",
+				size: "m"
+			});
+		});
+	});
+	UI.part("done-flow", (el) => {
+		const form = el.innerHTML;
+		on$21(el, "click", (e) => {
+			const b = e.target.closest(".ui-button");
+			if (!b) return;
+			if (b.textContent === "제출") {
+				el.innerHTML = successScreen({ type: "done" });
+				$$21("[data-variant=\"primary\"]", el).focus();
+			} else if (b.textContent === "목록으로") {
+				el.innerHTML = form;
+				$$21(".ui-button", el).focus();
+			} else UI.toast("접수증을 엽니다");
+		});
+	});
+	UI.part("done-confetti", (el) => {
+		const at = $$21(".demo-done-confetti__at", el);
+		on$21($$21(".ui-button", el), "click", () => {
+			$$$19(".ui-confetti", at).forEach((x) => x.remove());
+			const c = document.createElement("span");
+			c.className = "ui-confetti";
+			c.dataset.amount = "many";
+			c.setAttribute("aria-hidden", "true");
+			c.innerHTML = Array.from({ length: 22 }, (_, i) => {
+				const a = i / 22 * Math.PI * 2 + Math.random() * .3, r = 2.2 + Math.random() * 2.2;
+				return `<i style="--_x:${(Math.cos(a) * r * 1.6).toFixed(2)}rem;--_y:${(Math.sin(a) * r * .7 - 1).toFixed(2)}rem;--_r:${Math.round(Math.random() * 540 - 270)}deg;animation-delay:${Math.round(Math.random() * 80)}ms" data-k="${i % 3}"></i>`;
+			}).join("");
+			at.append(c);
+			setTimeout(() => c.remove(), 1600);
+		});
+	});
+	UI.part("done-autosave", (el) => {
+		const area = $$21("textarea", el);
+		let t1 = 0, t2 = 0;
+		const set = (s) => {
+			$$21(".ui-saved-indicator", el).outerHTML = saved({ state: s });
+		};
+		const now = () => $$21(".ui-saved-indicator", el);
+		on$21(area, "input", () => {
+			clearTimeout(t1);
+			clearTimeout(t2);
+			if (now().dataset.state !== "unsaved") set("unsaved");
+			t1 = setTimeout(() => {
+				set("saving");
+				t2 = setTimeout(() => set("saved"), 900);
+			}, 800);
+		});
+	});
+	UI.part("done-task", (el) => {
+		const b = $$21(".ui-done-button", el);
+		on$21(b, "click", () => {
+			const done = b.getAttribute("aria-pressed") !== "true";
+			b.setAttribute("aria-pressed", String(done));
+			b.dataset.done = String(done);
+			el.toggleAttribute("data-done", done);
+		});
+	});
+	on$21(document, "change", (e) => {
+		const row = e.target.closest && e.target.closest(".ui-strikethrough-done");
+		if (row) row.dataset.done = String(e.target.checked);
+	});
+	UI.part("done-meter", (el) => {
+		const m = $$21(".ui-completion-meter", el), boxes = $$$19("input[type=checkbox]", el);
+		const sync = () => {
+			const n = boxes.filter((x) => x.checked).length;
+			m.setAttribute("aria-valuenow", n);
+			m.style.setProperty("--_at", Math.round(n / boxes.length * 100) + "%");
+			m.dataset.state = n === boxes.length ? "all" : "some";
+			$$21(".ui-completion-meter__count", m).textContent = `${n}/${boxes.length}`;
+		};
+		boxes.forEach((x) => on$21(x, "change", sync));
+		sync();
+	});
+	UI.part("done-badges", (el) => {
+		on$21(el, "click", (e) => {
+			const b = e.target.closest(".ui-achievement-badge");
+			if (!b) return;
+			const name = $$21(".ui-achievement-badge__name", b).textContent;
+			if (b.dataset.state === "locked" && b.dataset.earn) {
+				b.dataset.state = "earned";
+				b.dataset.new = "";
+				$$21(".ui-achievement-badge__medal", b).innerHTML = icon$21(b.dataset.earn);
+				b.setAttribute("aria-label", name);
+				UI.toast(`배지를 받았습니다: ${name}`, { type: "success" });
+			} else UI.toast(`${name} 배지`);
+		});
+	});
+	UI.part("completion-copy", (el) => {
+		on$21(el, "click", () => {
+			try {
+				if (navigator.clipboard) navigator.clipboard.writeText(el.dataset.copyText).catch(() => {});
+			} catch (err) {}
+			el.innerHTML = icon$21("check");
+			el.dataset.done = "";
+			setTimeout(() => {
+				el.innerHTML = icon$21("copy");
+				delete el.dataset.done;
+			}, 1200);
+		});
+	});
+	// src/lib/ui/topics/navigation.ts
+	var { icon: icon$20, attrs: attrs$17, pic: pic$8, $: $$20, $$: $$$18, on: on$20 } = UI;
+	var sheets$2 = [
+		["A-001", "배치도"],
+		["A-101", "1층 평면도"],
+		["A-102", "2층 평면도"],
+		["A-103", "3층 평면도"],
+		["A-104", "지붕 평면도"],
+		["A-201", "종단면도"],
+		["A-202", "횡단면도"],
+		["A-301", "정면도"],
+		["A-302", "배면도"],
+		["A-401", "상세도"]
+	];
+	var range = (a, b) => Array.from({ length: b - a }, (_, i) => a + i);
+	var row$2 = ([no, t]) => `<li><span>${t}</span><span>${no}</span></li>`;
+	var mini$2 = (label, inner, extra = "") => `<button type="button" class="demo-mini" aria-label="${label}" ${extra}>${inner}</button>`;
+	var closeBtn = (still) => `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기"${still ? "" : " data-close"}>${icon$20("close")}</button>`;
+	var places = [
+		["home", "홈"],
+		["folder", "도면"],
+		["bell", "알림"],
+		["settings", "설정"]
+	];
+	var tabBar = (p) => {
+		const bare = p.labels === "false" || p.side === "left";
+		return `<nav ${attrs$17("tab-bar", p)} aria-label="주 메뉴" data-ui="pick">${places.map(([g, t], i) => `<button type="button" class="ui-tab-bar__item" data-pick${i === 0 ? " aria-current=\"page\"" : ""}${bare ? ` aria-label="${t}" title="${t}"` : ""}>${icon$20(g)}${p.badge === "true" && g === "bell" ? "<span class=\"ui-badge ui-tab-bar__badge\" data-type=\"dot\"></span>" : ""}${bare ? "" : `<span>${t}</span>`}</button>`).join("")}</nav>`;
+	};
+	var kinds = [
+		[
+			"평면",
+			"plan",
+			"1층 평면도",
+			"A-101"
+		],
+		[
+			"단면",
+			"section",
+			"종단면도",
+			"A-201"
+		],
+		[
+			"배치",
+			"site",
+			"배치도",
+			"A-001"
+		]
+	];
+	var topTabs = (p) => {
+		const id = UI.uid("tabs");
+		return `<div ${attrs$17("top-tabs", p)} data-ui="tabs"><div class="ui-top-tabs__list" role="tablist" aria-label="도면 종류">${kinds.map(([t], i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${t}</button>`).join("")}</div>${kinds.map(([, g, name, no], i) => `<div class="ui-top-tabs__panel" role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}"${i ? " hidden" : ""}><span class="demo-navigation-sheet"><i>${pic$8(g)}</i><span><b>${name}</b><span>${no}</span></span></span></div>`).join("")}</div>`;
+	};
+	var menuPlaces = [
+		["home", "홈"],
+		["file", "도면"],
+		["grid", "모형"],
+		["users", "회의"],
+		["settings", "설정"]
+	];
+	var drawerInner = (p, still) => p.side === "right" ? `<header class="ui-drawer__head"><h2>필터</h2>${closeBtn(still)}</header>
+      <div class="ui-drawer__body">${[
+		"평면도",
+		"단면도",
+		"배치도"
+	].map((t, i) => `<label class="ui-checkbox" data-ui="checkbox"><input type="checkbox"${i < 2 ? " checked" : ""}><span class="ui-checkbox__box"></span><span>${t}</span></label>`).join("")}</div>
+      <footer class="ui-drawer__foot"><button type="button" class="ui-button"${still ? "" : " data-close"}>취소</button><button type="button" class="ui-button" data-variant="primary"${still ? "" : " data-close"}>적용</button></footer>` : `<header class="ui-drawer__head"><h2>메뉴</h2>${closeBtn(still)}</header>
+      <nav class="ui-drawer__nav" aria-label="메뉴" data-ui="pick">${menuPlaces.map(([g, t], i) => `<a href="#" class="ui-opt" data-pick${i === 1 ? " aria-current=\"page\"" : ""}${still ? "" : " data-close"}>${icon$20(g)}${t}</a>`).join("")}</nav>`;
+	var crumbs = (names, p) => {
+		const last = names.length - 1;
+		const link = (i) => `<li><a href="#" data-level="${i}">${names[i]}</a></li>`;
+		const hidden = p.type === "collapsed" && names.length > 3 ? range(1, last - 1) : [];
+		const more = hidden.length ? `<li><span class="ui-breadcrumb__more" data-ui="menu"><button type="button" aria-haspopup="menu" aria-expanded="false" aria-label="가려진 단계 ${hidden.length}개">${icon$20("more-horizontal")}</button><span class="ui-float" role="menu" hidden>${hidden.map((i) => `<button type="button" class="ui-opt" role="menuitem" tabindex="-1" data-level="${i}">${icon$20("folder")}${names[i]}</button>`).join("")}</span></span></li>` : "";
+		return `<nav ${attrs$17("breadcrumb", p)} aria-label="경로"><ol>${link(0)}${more}${range(1, last).filter((i) => !hidden.includes(i)).map(link).join("")}<li><span aria-current="page">${names[last]}</span></li></ol></nav>`;
+	};
+	var tree$1 = {
+		name: "홈",
+		kids: [{
+			name: "공모",
+			kids: [{
+				name: "도면",
+				kids: [{
+					name: "평면도",
+					kids: [{ name: "1층 평면도" }, { name: "2층 평면도" }]
+				}, {
+					name: "단면도",
+					kids: [{ name: "종단면도" }, { name: "횡단면도" }]
+				}]
+			}, {
+				name: "모형",
+				kids: [{ name: "1:200 모형" }, { name: "1:500 모형" }]
+			}]
+		}, {
+			name: "자료실",
+			kids: [{ name: "현장 사진" }, { name: "참고 자료" }]
+		}]
+	};
+	var pagination = (p, page, total = 5) => {
+		const step = (d, text, label) => `<button type="button" class="ui-pagination__step" data-step="${d}"${p.type === "simple" ? "" : ` aria-label="${label}"`}>${d < 0 ? icon$20("chevron-left", "s") : ""}${p.type === "simple" ? text : ""}${d > 0 ? icon$20("chevron-right", "s") : ""}</button>`;
+		return `<nav ${attrs$17("pagination", p)} aria-label="페이지" data-ui="pagination" data-page="${page}" data-total="${total}">${step(-1, "이전", "이전 페이지")}${p.type === "simple" ? `<span class="ui-pagination__count" aria-live="polite"><b>${page}</b> / ${total}</span>` : range(1, total + 1).map((n) => `<button type="button" class="ui-pagination__page" data-page="${n}" aria-label="${n}페이지"${n === page ? " aria-current=\"page\"" : ""}>${n}</button>`).join("")}${step(1, "다음", "다음 페이지")}</nav>`;
+	};
+	var feedRow = (i) => `<li class="ui-infinite-scroll__row"><span>${Math.floor(i / 4) + 1}층 ${[
+		"평면도",
+		"천장도",
+		"전개도",
+		"상세도"
+	][i % 4]}</span><span>A-${101 + i}</span></li>`;
+	var feed = (p) => `<div ${attrs$17("infinite-scroll", p)}${p.state === "idle" ? " data-ui=\"infinite-scroll navigation-feed\"" : ""} tabindex="0" role="region" aria-label="도면 목록"><ul class="ui-infinite-scroll__list">${range(0, p.state === "idle" ? 6 : 2).map(feedRow).join("")}</ul><p class="ui-infinite-scroll__status" role="status"><span data-when="idle">${icon$20("arrow-down", "s")}내리면 더 불러옵니다</span><span data-when="loading"><i class="ui-infinite-scroll__spin"></i>불러오는 중</span><span data-when="end">20장을 모두 불러왔습니다<button type="button" class="ui-infinite-scroll__again">처음으로</button></span></p></div>`;
+	var back = (p, more = "") => `<button type="button" ${attrs$17("back-navigation", p)} aria-label="${p.type === "close" ? "닫기" : p.type === "arrow-label" ? "도면으로 돌아가기" : "뒤로"}"${more}>${icon$20(p.type === "close" ? "close" : p.type === "arrow-label" ? "chevron-left" : "arrow-left")}${p.type === "arrow-label" ? "도면" : ""}</button>`;
+	var navigation = {
+		id: "navigation",
+		ko: "내비게이션",
+		en: "Navigation",
+		group: "parts",
+		note: "화면 사이를 오가고 긴 화면을 따라가는 것",
+		items: [
+			{
+				id: "tab-bar",
+				ko: "탭 바",
+				en: "Tab bar",
+				also: [
+					"하단 탭",
+					"바텀 내비게이션",
+					"하단 메뉴",
+					"내비게이션 레일"
+				],
+				keywords: [
+					"휴대폰 맨 아래 아이콘 줄",
+					"아래에 붙은 메뉴 네 개",
+					"홈 알림 설정이 나란히",
+					"앱 아래쪽 메뉴",
+					"창 왼쪽의 좁은 아이콘 줄"
+				],
+				use: "앱의 큰 갈래 서너 개를 늘 보이게 둘 때.",
+				diff: {
+					"top-tabs": "화면 하나가 아니라 앱 전체",
+					gnb: "웹 머리가 아니라 앱 아래쪽"
+				},
+				props: {
+					labels: ["true", "false"],
+					badge: ["false", "true"],
+					side: ["bottom", "left"]
+				},
+				labels: {
+					labels: "글자",
+					badge: "알림 점",
+					side: "자리",
+					bottom: "아래 줄",
+					left: "옆 레일"
+				},
+				parts: {
+					"항목": "item",
+					"아이콘": "icon",
+					"글자": "label",
+					"지금 표시": "active-indicator",
+					"알림 점": "badge"
+				},
+				tokens: [
+					"color/surface",
+					"color/ground-2",
+					"color/hover",
+					"color/press",
+					"color/selected",
+					"color/ink",
+					"color/ink-3",
+					"color/line",
+					"color/line-2",
+					"type/small",
+					"space/2",
+					"size/hit-touch",
+					"size/icon",
+					"radius/s",
+					"line/hair",
+					"motion/fast",
+					"screen/rail"
+				],
+				wide: true,
+				render: (p) => p.side === "left" ? `<div class="demo-navigation-railbox">${tabBar(p)}</div>` : tabBar(p),
+				stage: (p) => `<div class="demo-phone demo-navigation-phone" data-edge="bottom" data-ui="navigation-screens"><div class="demo-navigation-view"><b>홈</b><div class="demo-lines"></div></div>${tabBar({
+					...p,
+					badge: "true"
+				})}</div>`
+			},
+			{
+				id: "top-tabs",
+				ko: "탭",
+				en: "Tabs",
+				also: [
+					"상단 탭",
+					"탭 메뉴",
+					"탭 내비게이션"
+				],
+				keywords: [
+					"위에 나란히 놓인 제목들",
+					"밑줄이 옮겨 가는 메뉴",
+					"누르면 아래 내용이 바뀜",
+					"서류철 꼬리표"
+				],
+				use: "한 화면 안에서 내용을 갈래로 나눠 볼 때.",
+				diff: {
+					"segmented-control": "보기가 아니라 내용이 바뀐다",
+					"tab-bar": "한 화면 안쪽만 가른다",
+					gnb: "사이트가 아니라 한 화면 안"
+				},
+				props: {
+					type: ["underline", "boxed"],
+					state: [
+						"default",
+						"hover",
+						"focus"
+					]
+				},
+				labels: {
+					underline: "밑줄",
+					boxed: "상자"
+				},
+				parts: {
+					"탭 줄": "tab-list",
+					"탭": "tab",
+					"지금 표시": "indicator",
+					"내용": "panel"
+				},
+				tokens: [
+					"color/surface",
+					"color/ground-2",
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-3",
+					"color/line",
+					"color/focus",
+					"type/body",
+					"space/1",
+					"space/2",
+					"space/3",
+					"radius/s",
+					"line/hair",
+					"line/strong",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => topTabs(p),
+				stage: (p) => `<div class="demo-screen">${topTabs(p)}</div>`
+			},
+			{
+				id: "drawer",
+				ko: "드로어",
+				en: "Drawer",
+				also: [
+					"사이드 메뉴",
+					"내비게이션 드로어",
+					"사이드 패널",
+					"오프캔버스"
+				],
+				keywords: [
+					"옆에서 밀려 나오는 판",
+					"왼쪽에서 나오는 메뉴",
+					"화면 옆을 덮는 서랍",
+					"뒤가 어두워지는 옆 판"
+				],
+				use: "메뉴나 필터를 옆에 숨겼다가 꺼낼 때.",
+				diff: {
+					"bottom-sheet": "아래가 아니라 옆에서 나온다",
+					"mobile-menu": "화면 한쪽만 덮는다",
+					modal: "가운데가 아니라 옆에 붙는다"
+				},
+				props: { side: ["left", "right"] },
+				parts: {
+					"막": "scrim",
+					"머리": "header",
+					"메뉴": "nav",
+					"몸": "body",
+					"발": "footer",
+					"닫기": "close"
+				},
+				tokens: [
+					"color/selected",
+					"color/ink",
+					"color/ink-2",
+					"type/title",
+					"space/1",
+					"space/2",
+					"space/3",
+					"space/4",
+					"size/hit",
+					"radius/m",
+					"line/hair",
+					"shadow/float",
+					"motion/fast",
+					"motion/slow",
+					"motion/ease"
+				],
+				render: (p) => `<div ${attrs$17("drawer", p, "ui-layer")} data-static role="dialog" aria-label="${p.side === "right" ? "필터" : "메뉴"}">${drawerInner(p, true)}</div>`,
+				stage: () => {
+					const a = UI.uid("drawer"), b = UI.uid("drawer");
+					return `<div class="demo-navigation-row">${mini$2("드로어 열기", "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"drawer\"></i><i data-at=\"drawer-lines\"></i>", `data-open="#${a}"`)}<div class="demo-navigation-col"><button type="button" class="ui-button" data-open="#${a}">${icon$20("menu")}메뉴</button><button type="button" class="ui-button" data-open="#${b}">필터${icon$20("sliders")}</button></div>
+            <dialog class="ui-layer ui-drawer" data-side="left" id="${a}" aria-label="메뉴">${drawerInner({ side: "left" }, false)}</dialog>
+            <dialog class="ui-layer ui-drawer" data-side="right" id="${b}" aria-label="필터">${drawerInner({ side: "right" }, false)}</dialog></div>`;
+				}
+			},
+			{
+				id: "breadcrumb",
+				ko: "브레드크럼",
+				en: "Breadcrumb",
+				also: [
+					"경로",
+					"이동 경로",
+					"빵부스러기"
+				],
+				keywords: [
+					"홈 > 도면 > 평면도",
+					"꺾쇠로 이어진 글자",
+					"지금 어디인지 보여 주는 줄",
+					"점 세 개로 줄인 경로"
+				],
+				use: "깊은 곳에서 지금 자리와 윗단계를 보일 때.",
+				diff: { "back-navigation": "지나온 단계가 다 보인다" },
+				props: {
+					type: ["full", "collapsed"],
+					separator: ["chevron", "slash"]
+				},
+				labels: {
+					full: "다 보이기",
+					collapsed: "가운데 접기",
+					separator: "사이 표시",
+					chevron: "꺾쇠",
+					slash: "빗금"
+				},
+				parts: {
+					"단계": "crumb",
+					"사이 표시": "separator",
+					"접힌 단계": "overflow",
+					"지금 자리": "current"
+				},
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-3",
+					"color/ink-4",
+					"type/label",
+					"space/2",
+					"size/control-s",
+					"radius/s"
+				],
+				wide: true,
+				render: (p) => crumbs([
+					"홈",
+					"공모",
+					"도면",
+					"평면도"
+				], p),
+				stage: () => `<div class="demo-navigation-pane" data-ui="navigation-path"></div>`
+			},
+			{
+				id: "sticky-header",
+				ko: "스티키 헤더",
+				en: "Sticky header",
+				also: [
+					"고정 헤더",
+					"상단 고정",
+					"픽스드 헤더"
+				],
+				keywords: [
+					"내려도 위에 붙어 있는 줄",
+					"스크롤해도 따라오는 머리",
+					"위에 고정된 제목 줄"
+				],
+				use: "길게 내려도 제목과 도구를 위에 붙여 둘 때.",
+				diff: { "shrinking-header": "크기는 그대로, 붙어만 있다" },
+				props: { scrolled: ["false", "true"] },
+				labels: {
+					scrolled: "스크롤",
+					false: "맨 위",
+					true: "내린 뒤"
+				},
+				parts: {
+					"제목": "title",
+					"도구": "action"
+				},
+				tokens: [
+					"color/surface",
+					"color/line",
+					"space/1",
+					"space/2",
+					"space/3",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => `<header ${attrs$17("sticky-header", p)} data-ui="sticky-header"><b class="ui-sticky-header__title">도면 목록</b><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="찾기">${icon$20("search")}</button></header>`,
+				stage: (p) => `<div class="demo-screen"><div class="demo-navigation-scroller" tabindex="0" role="region" aria-label="도면 목록">${UI.items.get("sticky-header").render(p)}<ul class="demo-navigation-rows">${sheets$2.map(row$2).join("")}</ul></div></div>`
+			},
+			{
+				id: "floating-action-button",
+				ko: "플로팅 버튼",
+				en: "Floating action button",
+				also: [
+					"FAB",
+					"플로팅 액션 버튼",
+					"떠 있는 버튼"
+				],
+				keywords: [
+					"오른쪽 아래 떠 있는 동그란 단추",
+					"더하기 동그라미",
+					"화면 위에 뜬 단추",
+					"스크롤해도 따라오는 단추"
+				],
+				use: "화면의 으뜸 동작 하나를 늘 떠 있게 둘 때.",
+				diff: { button: "내용 위에 떠서 늘 보인다" },
+				props: {
+					type: ["icon", "extended"],
+					state: [
+						"default",
+						"hover",
+						"pressed",
+						"focus"
+					]
+				},
+				labels: {
+					icon: "아이콘만",
+					extended: "글과 함께"
+				},
+				parts: {
+					"아이콘": "icon",
+					"글": "label"
+				},
+				tokens: [
+					"color/cta",
+					"color/cta-hover",
+					"color/on-cta",
+					"type/body",
+					"space/2",
+					"space/3",
+					"space/4",
+					"size/hit-touch",
+					"radius/pill",
+					"line/hair",
+					"shadow/float",
+					"motion/fast"
+				],
+				render: (p) => `<button type="button" ${attrs$17("floating-action-button", p)}${p.type === "extended" ? "" : " aria-label=\"새 도면\""}>${icon$20("plus")}${p.type === "extended" ? "<span>새 도면</span>" : ""}</button>`,
+				stage: (p) => `<div class="demo-phone" data-edge="bottom" data-ui="navigation-add"><ul class="demo-navigation-rows" aria-live="polite">${sheets$2.slice(1, 4).map(row$2).join("")}</ul><span class="demo-navigation-corner">${UI.items.get("floating-action-button").render(p)}</span></div>`
+			},
+			{
+				id: "pagination",
+				ko: "페이지네이션",
+				en: "Pagination",
+				also: [
+					"페이지 번호",
+					"페이징",
+					"쪽 번호"
+				],
+				keywords: [
+					"아래에 1 2 3 숫자 단추",
+					"이전 다음 화살표",
+					"쪽 번호 누르기",
+					"목록을 여러 쪽으로 나눔"
+				],
+				use: "긴 목록을 쪽으로 나눠 번호로 오갈 때.",
+				diff: { "infinite-scroll": "쪽을 나누고 번호로 간다" },
+				props: {
+					type: ["numbers", "simple"],
+					position: [
+						"first",
+						"middle",
+						"last"
+					]
+				},
+				labels: {
+					numbers: "번호",
+					simple: "앞뒤만",
+					first: "첫 쪽",
+					middle: "가운데",
+					last: "끝 쪽"
+				},
+				parts: {
+					"이전": "previous",
+					"번호": "page",
+					"지금 쪽": "current",
+					"다음": "next"
+				},
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"type/label",
+					"font/sans",
+					"font/mono",
+					"space/1",
+					"space/2",
+					"size/control-s",
+					"radius/s",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => pagination(p, {
+					first: 1,
+					middle: 3,
+					last: 5
+				}[p.position]),
+				stage: (p) => `<div class="demo-navigation-stack-y" data-ui="navigation-pages"><ul class="demo-navigation-rows" aria-live="polite">${sheets$2.slice(0, 2).map(row$2).join("")}</ul>${pagination(p, 1)}</div>`
+			},
+			{
+				id: "infinite-scroll",
+				ko: "무한 스크롤",
+				en: "Infinite scroll",
+				also: [
+					"인피니트 스크롤",
+					"끝없는 스크롤",
+					"자동 더 보기"
+				],
+				keywords: [
+					"내리면 계속 나오는 목록",
+					"끝에 닿으면 더 불러옴",
+					"쪽 번호가 없는 긴 목록",
+					"아래에서 빙글 돌고 이어짐"
+				],
+				use: "끝에 닿으면 다음 것을 이어 붙일 때.",
+				diff: { pagination: "번호 없이 끝에서 이어진다" },
+				props: { state: [
+					"idle",
+					"loading",
+					"end"
+				] },
+				labels: {
+					idle: "기다림",
+					loading: "불러오는 중",
+					end: "끝"
+				},
+				parts: {
+					"목록": "list",
+					"줄": "row",
+					"상태 줄": "status",
+					"도는 표시": "spinner"
+				},
+				tokens: [
+					"color/surface",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"type/label",
+					"type/small",
+					"font/mono",
+					"space/2",
+					"radius/s",
+					"line/hair",
+					"motion/slow"
+				],
+				wide: true,
+				render: (p) => feed(p)
+			},
+			{
+				id: "back-navigation",
+				ko: "뒤로 가기",
+				en: "Back navigation",
+				also: [
+					"백 버튼",
+					"뒤로 버튼",
+					"이전 화면"
+				],
+				keywords: [
+					"왼쪽 위 화살표",
+					"꺾쇠와 앞 화면 이름",
+					"이전 화면으로 돌아감",
+					"엑스로 닫고 돌아가기"
+				],
+				use: "한 단계 들어온 화면에서 되돌아갈 때.",
+				diff: { breadcrumb: "바로 앞 단계로만 간다" },
+				props: {
+					type: [
+						"arrow",
+						"arrow-label",
+						"close"
+					],
+					state: [
+						"default",
+						"hover",
+						"pressed",
+						"focus"
+					]
+				},
+				labels: {
+					arrow: "화살표",
+					"arrow-label": "앞 화면 이름",
+					close: "닫기"
+				},
+				parts: {
+					"아이콘": "icon",
+					"앞 화면 이름": "label"
+				},
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"type/body",
+					"space/1",
+					"space/2",
+					"size/control",
+					"size/hit-touch",
+					"radius/s",
+					"motion/fast"
+				],
+				render: (p) => back(p),
+				stage: () => `<div class="demo-phone" data-edge="top" data-ui="navigation-stack" data-depth="0"><header class="demo-navigation-appbar">${back({ type: "arrow-label" }, " hidden")}<b>도면</b></header><div class="demo-navigation-stack"><ul class="ui-list" data-density="compact" data-screen="0">${[[
+					"1층 평면도",
+					"plan",
+					"A-101 / 1:200"
+				], [
+					"종단면도",
+					"section",
+					"A-201 / 1:200"
+				]].map(([t, g, m]) => `<li><button type="button" class="ui-list__row" data-go="${t}" data-pic="${g}" data-meta="${m}"><span class="ui-list__title">${t}</span>${icon$20("chevron-right", "s")}</button></li>`).join("")}</ul><div class="demo-navigation-detail" data-screen="1" inert><i></i><span></span></div></div></div>`
+			}
+		]
+	};
+	UI.part("navigation-screens", (el) => {
+		on$20(el, "click", (e) => {
+			const t = e.target.closest("[data-pick]");
+			if (!t) return;
+			$$20(".demo-navigation-view b", el).textContent = t.textContent.trim() || t.getAttribute("aria-label");
+			const dot = $$20(".ui-badge", t);
+			if (dot) dot.remove();
+		});
+	});
+	UI.part("navigation-path", (el) => {
+		let path = [
+			0,
+			0,
+			0
+		];
+		const draw = (focus) => {
+			const list = [tree$1];
+			path.forEach((i) => list.push(list[list.length - 1].kids[i]));
+			const here = list[list.length - 1];
+			el.innerHTML = crumbs(list.map((n) => n.name), {
+				type: "collapsed",
+				separator: "chevron"
+			}) + `<ul class="ui-list">${here.kids.map((k, i) => `<li><button type="button" class="ui-list__row" ${k.kids ? `data-kid="${i}"` : `data-toast="${k.name} 파일을 엽니다"`}>${icon$20(k.kids ? "folder" : "file")}<span class="ui-list__title">${k.name}</span>${k.kids ? icon$20("chevron-right", "s") : ""}</button></li>`).join("")}</ul>`;
+			UI.init(el);
+			if (focus) $$20(".ui-list__row", el).focus();
+		};
+		on$20(el, "click", (e) => {
+			const up = e.target.closest("[data-level]"), down = e.target.closest("[data-kid]");
+			if (up) {
+				e.preventDefault();
+				path = path.slice(0, +up.dataset.level);
+				draw(true);
+			} else if (down) {
+				path = [...path, +down.dataset.kid];
+				draw(true);
+			}
+		});
+		draw(false);
+	});
+	UI.part("sticky-header", (el) => {
+		let box = el.parentElement;
+		while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+		if (box) on$20(box, "scroll", () => {
+			el.dataset.scrolled = String(box.scrollTop > 0);
+		});
+	});
+	UI.part("navigation-add", (el) => {
+		const list = $$20("ul", el);
+		let n = 0;
+		on$20($$20(".ui-floating-action-button", el), "click", () => {
+			n++;
+			list.insertAdjacentHTML("afterbegin", `<li data-new><span>새 도면 ${n}</span><span>A-${500 + n}</span></li>`);
+			while (list.children.length > 4) list.lastElementChild.remove();
+		});
+	});
+	UI.part("pagination", (el) => {
+		const total = +el.dataset.total || 1;
+		const [prev, next] = $$$18(".ui-pagination__step", el), count = $$20(".ui-pagination__count b", el);
+		const go = (n, tell) => {
+			n = Math.max(1, Math.min(total, n));
+			el.dataset.page = n;
+			$$$18(".ui-pagination__page", el).forEach((b) => +b.dataset.page === n ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+			if (count) count.textContent = n;
+			const had = document.activeElement;
+			prev.disabled = n <= 1;
+			next.disabled = n >= total;
+			if (had && el.contains(had) && had.disabled) (had === prev ? next : prev).focus();
+			if (tell) el.dispatchEvent(new CustomEvent("ui-page", {
+				bubbles: true,
+				detail: n
+			}));
+		};
+		on$20(el, "click", (e) => {
+			const b = e.target.closest("button");
+			if (!b || b.disabled) return;
+			go(b.dataset.step ? +el.dataset.page + +b.dataset.step : +b.dataset.page, true);
+		});
+		go(+el.dataset.page || 1, false);
+	});
+	UI.part("navigation-pages", (el) => {
+		on$20(el, "ui-page", (e) => {
+			$$20("ul", el).innerHTML = sheets$2.slice((e.detail - 1) * 2, e.detail * 2).map(row$2).join("");
+		});
+	});
+	UI.part("infinite-scroll", (el) => {
+		let busy = false;
+		on$20(el, "scroll", () => {
+			if (busy || el.dataset.state === "end" || el.scrollTop + el.clientHeight < el.scrollHeight - 4) return;
+			busy = true;
+			el.dataset.state = "loading";
+			el.dispatchEvent(new CustomEvent("ui-more", {
+				bubbles: true,
+				detail: { done: (end) => {
+					busy = false;
+					el.dataset.state = end ? "end" : "idle";
+				} }
+			}));
+		});
+	});
+	UI.part("navigation-feed", (el) => {
+		const list = $$20("ul", el), first = list.children.length, total = 20;
+		on$20(el, "ui-more", (e) => setTimeout(() => {
+			const from = list.children.length;
+			list.insertAdjacentHTML("beforeend", range(from, Math.min(from + 4, total)).map(feedRow).join(""));
+			e.detail.done(list.children.length >= total);
+		}, 700));
+		on$20(el, "click", (e) => {
+			if (!e.target.closest(".ui-infinite-scroll__again")) return;
+			while (list.children.length > first) list.lastElementChild.remove();
+			el.dataset.state = "idle";
+			el.scrollTop = 0;
+			el.focus();
+		});
+	});
+	UI.part("navigation-stack", (el) => {
+		const backBtn = $$20(".ui-back-navigation", el), title = $$20(".demo-navigation-appbar b", el);
+		const list = $$20("[data-screen=\"0\"]", el), detail = $$20("[data-screen=\"1\"]", el);
+		let from = null;
+		const go = (r) => {
+			const deep = !!r;
+			el.dataset.depth = deep ? "1" : "0";
+			backBtn.hidden = !deep;
+			list.inert = deep;
+			detail.inert = !deep;
+			if (deep) {
+				from = r;
+				title.textContent = r.dataset.go;
+				$$20("i", detail).innerHTML = pic$8(r.dataset.pic);
+				$$20("span", detail).textContent = r.dataset.meta;
+				backBtn.focus();
+			} else {
+				title.textContent = "도면";
+				if (from) from.focus();
+			}
+		};
+		on$20(list, "click", (e) => {
+			const r = e.target.closest("[data-go]");
+			if (r) go(r);
+		});
+		on$20(backBtn, "click", () => go(null));
+	});
+	// src/lib/ui/topics/menu-icons.ts
+	var { icon: icon$19, attrs: attrs$16, esc: esc$5, $: $$19, $$: $$$17, on: on$19 } = UI;
+	UI.icons({
+		waffle: "<circle cx=\"5\" cy=\"5\" r=\"1\"/><circle cx=\"12\" cy=\"5\" r=\"1\"/><circle cx=\"19\" cy=\"5\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"19\" r=\"1\"/><circle cx=\"12\" cy=\"19\" r=\"1\"/><circle cx=\"19\" cy=\"19\" r=\"1\"/>",
+		bento: "<rect x=\"3\" y=\"3\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"10\" y=\"3\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"17\" y=\"3\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"3\" y=\"10\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"10\" y=\"10\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"17\" y=\"10\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"3\" y=\"17\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"10\" y=\"17\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"17\" y=\"17\" width=\"5\" height=\"5\" rx=\"1\"/>",
+		doner: "<path d=\"M3 6h18\"/><path d=\"M6.5 12h11\"/><path d=\"M10 18h4\"/>",
+		"veggie-burger": "<path d=\"M4 9h16\"/><path d=\"M4 15h16\"/>",
+		stairs: "<path d=\"M3 6h18\"/><path d=\"M3 12h12\"/><path d=\"M3 18h6\"/>"
+	});
+	var glyphs = {
+		hamburger: "menu",
+		kebab: "more-vertical",
+		meatballs: "more-horizontal",
+		waffle: "waffle",
+		bento: "bento",
+		doner: "doner",
+		"veggie-burger": "veggie-burger",
+		stairs: "stairs",
+		"sliders-icon": "sliders"
+	};
+	var iconBtn = (id, p = {}, label = "메뉴", pop = "", haspopup = "menu") => `<button type="button" ${attrs$16(id, {
+		size: "m",
+		...p
+	})} aria-label="${label}"${pop ? ` popovertarget="${pop}" aria-haspopup="${haspopup}" aria-expanded="false"` : ""}>${icon$19(glyphs[id])}</button>`;
+	var opt$1 = (g, t, more = "") => `<button type="button" class="ui-opt" role="menuitem"${more}>${g ? icon$19(g) : ""}${t}</button>`;
+	var menuPanel = (id, label, html, extra = "") => `<div class="ui-float demo-mi-pop" id="${id}" popover role="menu" aria-label="${label}"${extra}>${html}</div>`;
+	var variants = {
+		size: ["m", "s"],
+		state: [
+			"default",
+			"hover",
+			"pressed",
+			"focus"
+		]
+	};
+	var files$1 = [
+		[
+			"배치도.dwg",
+			"12.03",
+			3
+		],
+		[
+			"평면도.dwg",
+			"12.09",
+			8
+		],
+		[
+			"단면도.dwg",
+			"12.07",
+			5
+		]
+	];
+	var menuIcons = {
+		id: "menu-icons",
+		ko: "메뉴 아이콘",
+		en: "Menu icons",
+		group: "parts",
+		note: "누르면 메뉴가 열리는 작은 아이콘들",
+		items: [
+			{
+				id: "hamburger",
+				ko: "햄버거 메뉴",
+				en: "Hamburger",
+				also: [
+					"햄버거 버튼",
+					"줄 세 개",
+					"메뉴 버튼"
+				],
+				keywords: [
+					"가로줄 세 개",
+					"왼쪽 위 줄 세 개",
+					"누르면 옆에서 메뉴가 나옴"
+				],
+				use: "좁은 화면에서 큰 메뉴를 접어 둘 때.",
+				diff: {
+					kebab: "화면 전체의 길 메뉴",
+					"veggie-burger": "줄이 셋",
+					"mobile-menu": "그 메뉴를 여는 단추"
+				},
+				props: variants,
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"size/control",
+					"size/control-s",
+					"radius/s",
+					"motion/fast"
+				],
+				render: (p) => iconBtn("hamburger", p, "메뉴 열기"),
+				stage: () => `<div class="demo-phone demo-mi-phone" data-edge="top" data-ui="mi-drawer"><header class="demo-mi-bar">${iconBtn("hamburger", { size: "s" }, "메뉴 열기").replace("<button", "<button aria-expanded=\"false\"")}<b data-title>평면도</b></header><div class="demo-lines"></div><div class="demo-mi-scrim" hidden></div><nav class="demo-mi-drawer" aria-label="메뉴" hidden>${[
+					"평면도",
+					"단면도",
+					"모형",
+					"일정"
+				].map((t, i) => `<button type="button" class="ui-opt"${i === 0 ? " aria-current=\"page\"" : ""}>${t}</button>`).join("")}</nav></div>`
+			},
+			{
+				id: "kebab",
+				ko: "케밥 메뉴",
+				en: "Kebab",
+				also: [
+					"세로 점 세 개",
+					"더 보기",
+					"점 세 개 메뉴"
+				],
+				keywords: [
+					"세로로 선 점 세 개",
+					"줄 끝의 점 세 개",
+					"이 줄에 할 일 더 보기"
+				],
+				use: "한 줄이나 한 항목에 딸린 일을 모아 둘 때.",
+				diff: {
+					meatballs: "점이 세로로 선다",
+					hamburger: "그 항목 하나의 메뉴"
+				},
+				props: variants,
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"size/control",
+					"size/control-s",
+					"radius/s",
+					"motion/fast"
+				],
+				render: (p) => iconBtn("kebab", p, "더 보기"),
+				stage: () => `<ul class="demo-mi-rows" data-ui="mi-pop mi-kebab">${files$1.slice(0, 2).map(([f, d]) => {
+					const id = UI.uid("mi");
+					return `<li>${icon$19("file")}<span>${f}</span><i class="ui-mono">${d}</i>${iconBtn("kebab", { size: "s" }, `${f} 더 보기`, id)}${menuPanel(id, "더 보기", opt$1("edit", "이름 바꾸기") + opt$1("copy", "복사본 만들기") + "<hr class=\"ui-sep\">" + opt$1("trash", "지우기", " data-tone=\"danger\""), " data-align=\"end\"")}</li>`;
+				}).join("")}</ul>`
+			},
+			{
+				id: "meatballs",
+				ko: "미트볼 메뉴",
+				en: "Meatballs",
+				also: [
+					"가로 점 세 개",
+					"더 보기",
+					"말줄임 메뉴"
+				],
+				keywords: [
+					"가로로 놓인 점 세 개",
+					"카드 구석의 점 세 개",
+					"더 할 수 있는 일"
+				],
+				use: "카드나 머리줄에 딸린 일을 모아 둘 때.",
+				diff: {
+					kebab: "점이 가로로 눕는다",
+					bento: "한 항목에 딸린 일"
+				},
+				props: variants,
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"size/control",
+					"size/control-s",
+					"radius/s",
+					"motion/fast"
+				],
+				render: (p) => iconBtn("meatballs", p, "더 보기"),
+				stage: () => {
+					const id = UI.uid("mi");
+					return `<div class="demo-mi-card" data-ui="mi-pop mi-say"><span class="demo-mi-card__pic">${UI.pic("section")}</span><span class="demo-mi-card__body"><b>A-201 단면도</b><span class="ui-mono">1:100</span></span>${iconBtn("meatballs", { size: "s" }, "단면도 더 보기", id)}${menuPanel(id, "단면도", opt$1("share", "공유") + opt$1("download", "내려받기") + opt$1("bookmark", "담아 두기"), " data-align=\"end\"")}</div>`;
+				}
+			},
+			{
+				id: "waffle",
+				ko: "와플 메뉴",
+				en: "Waffle",
+				also: [
+					"앱 런처",
+					"점 아홉 개",
+					"그리드 메뉴"
+				],
+				keywords: [
+					"점 아홉 개 네모",
+					"다른 앱으로 가는 단추",
+					"오른쪽 위 점 격자"
+				],
+				use: "같은 회사의 다른 프로그램으로 옮겨 갈 때.",
+				diff: {
+					bento: "점으로 그린다. 다른 앱으로 간다",
+					hamburger: "이 앱 밖으로 간다"
+				},
+				props: variants,
+				tokens: [
+					"color/hover",
+					"color/ink",
+					"color/ink-2",
+					"type/small",
+					"space/1",
+					"space/2",
+					"radius/s"
+				],
+				render: (p) => iconBtn("waffle", p, "다른 앱"),
+				stage: () => {
+					const id = UI.uid("mi");
+					return `<div class="demo-screen demo-mi-desk" data-ui="mi-pop mi-app"><header class="demo-mi-bar"><b data-title>도면함</b><span class="demo-mi-gap"></span>${iconBtn("waffle", { size: "s" }, "다른 앱", id)}</header><div class="demo-lines"></div><div class="ui-float demo-mi-pop demo-mi-apps" id="${id}" popover role="menu" aria-label="다른 앱" data-align="end">${[
+						["folder", "도면함"],
+						["box", "모형"],
+						["calendar", "일정"],
+						["mail", "메일"],
+						["image", "사진"],
+						["users", "사람"]
+					].map(([g, t]) => `<button type="button" role="menuitem" data-app="${t}">${icon$19(g)}<span>${t}</span></button>`).join("")}</div></div>`;
+				}
+			},
+			{
+				id: "bento",
+				ko: "벤토 메뉴",
+				en: "Bento",
+				also: [
+					"네모 아홉 개",
+					"전체 메뉴",
+					"바로 가기 판"
+				],
+				keywords: [
+					"작은 네모 아홉 개",
+					"도시락 칸 모양 단추",
+					"모든 기능 한눈에"
+				],
+				use: "이 프로그램의 모든 기능을 한 판에 펼칠 때.",
+				diff: {
+					waffle: "네모로 그린다. 이 앱 안에서",
+					"bento-grid": "화면 배치가 아니라 단추"
+				},
+				props: variants,
+				tokens: [
+					"color/hover",
+					"color/ink-3",
+					"color/line",
+					"type/small",
+					"space/1",
+					"space/2",
+					"radius/s",
+					"line/hair"
+				],
+				render: (p) => iconBtn("bento", p, "전체 메뉴"),
+				stage: () => {
+					const id = UI.uid("mi");
+					return `<div class="demo-screen demo-mi-desk" data-ui="mi-pop mi-app"><header class="demo-mi-bar">${iconBtn("bento", { size: "s" }, "전체 메뉴", id)}<b data-title>도면</b></header><div class="demo-lines"></div><div class="ui-float demo-mi-pop demo-mi-all" id="${id}" popover role="menu" aria-label="전체 메뉴">${[
+						["도면", "12"],
+						["모형", "3"],
+						["일정", "5"],
+						["자료", "48"]
+					].map(([t, n]) => `<button type="button" role="menuitem" data-app="${t}"><b>${t}</b><span class="ui-mono">${n}</span></button>`).join("")}</div></div>`;
+				}
+			},
+			{
+				id: "doner",
+				ko: "도너 메뉴",
+				en: "Döner",
+				also: [
+					"거르기 아이콘",
+					"역삼각 줄",
+					"필터 줄"
+				],
+				keywords: [
+					"아래로 갈수록 짧은 줄 세 개",
+					"가운데 맞춘 줄",
+					"목록 거르기"
+				],
+				use: "목록을 조건으로 거르는 판을 열 때.",
+				diff: {
+					stairs: "가운데로 줄어든다. 거른다",
+					"sliders-icon": "켜고 끄는 조건만"
+				},
+				props: variants,
+				tokens: ["space/1", "space/3"],
+				render: (p) => iconBtn("doner", p, "거르기"),
+				stage: () => {
+					const id = UI.uid("mi");
+					return `<div class="demo-mi-list" data-ui="mi-pop mi-filter"><header class="demo-mi-bar"><b>도면 <span class="ui-mono" data-n>3</span></b><span class="demo-mi-gap"></span>${iconBtn("doner", { size: "s" }, "거르기", id, "dialog")}</header><ul>${files$1.map(([f]) => `<li data-kind="${f.slice(0, 2)}">${icon$19("file")}${f}</li>`).join("")}</ul><div class="ui-float demo-mi-pop demo-mi-panel" id="${id}" popover role="dialog" aria-label="거르기" data-align="end"><p class="ui-label">종류</p>${[
+						"배치",
+						"평면",
+						"단면"
+					].map((t) => `<label class="ui-checkbox"><input type="checkbox" checked value="${t}"><span class="ui-checkbox__box"></span><span>${t}도</span></label>`).join("")}</div></div>`;
+				}
+			},
+			{
+				id: "veggie-burger",
+				ko: "베지 버거",
+				en: "Veggie burger",
+				also: ["두 줄 메뉴", "줄 두 개"],
+				keywords: [
+					"가로줄 두 개",
+					"줄 하나 빠진 햄버거",
+					"좁은 도구 줄의 메뉴"
+				],
+				use: "아주 좁은 도구 줄에서 작은 메뉴를 열 때.",
+				diff: { hamburger: "줄이 둘. 작은 메뉴" },
+				props: variants,
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"size/control",
+					"size/control-s",
+					"radius/s",
+					"motion/fast"
+				],
+				render: (p) => iconBtn("veggie-burger", p, "보기 메뉴"),
+				stage: () => {
+					const id = UI.uid("mi");
+					return `<div class="demo-screen demo-mi-view" data-ui="mi-pop mi-say"><span class="demo-mi-view__pic">${UI.pic("plan")}</span><div class="demo-mi-tools">${iconBtn("veggie-burger", { size: "s" }, "보기 메뉴", id)}</div>${menuPanel(id, "보기", opt$1("zoom-in", "크게") + opt$1("zoom-out", "작게") + opt$1("maximize", "화면에 맞춤"), " data-align=\"end\"")}</div>`;
+				}
+			},
+			{
+				id: "stairs",
+				ko: "계단 아이콘",
+				en: "Stairs",
+				also: [
+					"정렬 아이콘",
+					"계단 줄",
+					"소트 버튼"
+				],
+				keywords: [
+					"왼쪽 맞춘 짧아지는 줄",
+					"계단 모양 줄 세 개",
+					"순서 바꾸기"
+				],
+				use: "목록을 무엇으로 줄 세울지 고를 때.",
+				diff: {
+					doner: "왼쪽에 붙어 줄어든다. 줄 세운다",
+					"sort-indicator": "고르는 메뉴를 연다"
+				},
+				props: variants,
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"size/control",
+					"size/control-s",
+					"radius/s",
+					"motion/fast"
+				],
+				render: (p) => iconBtn("stairs", p, "정렬"),
+				stage: () => {
+					const id = UI.uid("mi");
+					return `<div class="demo-mi-list" data-ui="mi-pop mi-sort"><header class="demo-mi-bar"><b data-title>이름순</b><span class="demo-mi-gap"></span>${iconBtn("stairs", { size: "s" }, "정렬", id)}</header><ul>${files$1.slice().sort((a, b) => a[0].localeCompare(b[0], "ko")).map(([f, d, n]) => `<li data-name="${f}" data-date="${d}" data-n="${n}">${icon$19("file")}<span>${f}</span><i class="ui-mono">${d}</i></li>`).join("")}</ul>${menuPanel(id, "정렬", [
+						["name", "이름순"],
+						["date", "날짜순"],
+						["n", "판이 많은 순"]
+					].map(([k, t], i) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="${i === 0}" data-key="${k}">${t}</button>`).join(""), " data-align=\"end\"")}</div>`;
+				}
+			},
+			{
+				id: "sliders-icon",
+				ko: "슬라이더 아이콘",
+				en: "Sliders icon",
+				also: [
+					"설정 아이콘",
+					"조절 아이콘",
+					"필터 설정"
+				],
+				keywords: [
+					"손잡이 달린 가로줄",
+					"조절 막대 모양 단추",
+					"보기 설정 열기"
+				],
+				use: "보기를 값으로 조절하는 판을 열 때.",
+				diff: {
+					doner: "값을 조절한다",
+					slider: "그 판을 여는 단추"
+				},
+				props: variants,
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"size/control",
+					"size/control-s",
+					"radius/s",
+					"motion/fast"
+				],
+				render: (p) => iconBtn("sliders-icon", p, "보기 설정"),
+				stage: () => {
+					const id = UI.uid("mi");
+					return `<div class="demo-screen demo-mi-view" data-ui="mi-pop mi-tune"><span class="demo-mi-view__pic" data-pic>${UI.pic("site")}</span><div class="demo-mi-tools">${iconBtn("sliders-icon", { size: "s" }, "보기 설정", id, "dialog")}</div><div class="ui-float demo-mi-pop demo-mi-panel" id="${id}" popover role="dialog" aria-label="보기 설정" data-align="end"><span class="ui-label">흐리기</span><div class="ui-slider" data-ui="slider"><input type="range" min="0" max="80" value="0" aria-label="흐리기"><output>0%</output></div><label class="ui-switch"><input type="checkbox" role="switch"><span class="ui-switch__track"></span><span>격자 보기</span></label></div></div>`;
+				}
+			}
+		]
+	};
+	UI.part("mi-pop", (el) => {
+		$$$17("[popovertarget]", el).forEach((b) => {
+			const panel = document.getElementById(b.getAttribute("popovertarget"));
+			if (!panel) return;
+			const place = () => {
+				const r = b.getBoundingClientRect(), p = panel.getBoundingClientRect(), gap = 4;
+				let top = r.bottom + gap;
+				if (top + p.height > innerHeight - 8) top = Math.max(8, r.top - gap - p.height);
+				const left = panel.dataset.align === "end" ? r.right - p.width : r.left;
+				panel.style.left = Math.max(8, Math.min(left, innerWidth - p.width - 8)) + "px";
+				panel.style.top = top + "px";
+			};
+			on$19(panel, "toggle", (e) => {
+				const open = e.newState === "open";
+				b.setAttribute("aria-expanded", String(open));
+				if (open) {
+					place();
+					const f = $$19("[role^=menuitem], input, button", panel);
+					if (f) f.focus();
+				}
+			});
+			on$19(panel, "keydown", (e) => UI.rove(panel, "[role^=menuitem]", e));
+			on$19(panel, "click", (e) => {
+				const it = e.target.closest("[role^=menuitem]");
+				if (!it) return;
+				if (it.getAttribute("role") === "menuitemradio") $$$17("[role=menuitemradio]", panel).forEach((x) => x.setAttribute("aria-checked", String(x === it)));
+				panel.hidePopover();
+				b.focus();
+				el.dispatchEvent(new CustomEvent("mi-pick", { detail: {
+					item: it,
+					button: b
+				} }));
+			});
+		});
+	});
+	var words$2 = (it) => (it.dataset.app || it.textContent).trim();
+	UI.part("mi-say", (el) => on$19(el, "mi-pick", (e) => UI.toast(`${words$2(e.detail.item)}: 했습니다`)));
+	UI.part("mi-app", (el) => on$19(el, "mi-pick", (e) => {
+		$$19("[data-title]", el).textContent = words$2(e.detail.item);
+	}));
+	UI.part("mi-kebab", (el) => on$19(el, "mi-pick", (e) => {
+		const row = e.detail.button.closest("li"), name = $$19("span", row).textContent, w = words$2(e.detail.item);
+		if (w === "지우기") {
+			row.hidden = true;
+			UI.snackbar(`${name}을 지웠습니다`, {
+				action: "되돌리기",
+				onAction: () => {
+					row.hidden = false;
+				},
+				done: "되돌렸습니다"
+			});
+		} else UI.toast(`${name}: ${w}`);
+	}));
+	UI.part("mi-filter", (el) => {
+		const panel = document.getElementById($$19("[popovertarget]", el).getAttribute("popovertarget"));
+		on$19(panel, "change", () => {
+			const on_ = $$$17("input", panel).filter((x) => x.checked).map((x) => x.value.slice(0, 2));
+			let n = 0;
+			$$$17("li", el).forEach((li) => {
+				li.hidden = !on_.includes(li.dataset.kind);
+				if (!li.hidden) n++;
+			});
+			$$19("[data-n]", el).textContent = n;
+		});
+	});
+	UI.part("mi-sort", (el) => on$19(el, "mi-pick", (e) => {
+		const k = e.detail.item.dataset.key, ul = $$19("ul", el);
+		const rows = $$$17("li", ul).sort((a, b) => k === "n" ? b.dataset.n - a.dataset.n : k === "date" ? b.dataset.date.localeCompare(a.dataset.date) : a.dataset.name.localeCompare(b.dataset.name, "ko"));
+		ul.append(...rows);
+		$$19("[data-title]", el).textContent = e.detail.item.textContent.trim();
+	}));
+	UI.part("mi-tune", (el) => {
+		const panel = document.getElementById($$19("[popovertarget]", el).getAttribute("popovertarget")), pic = $$19("[data-pic]", el);
+		on$19(panel, "input", (e) => {
+			if (e.target.type === "range") pic.style.opacity = String(1 - e.target.value / 100);
+		});
+		on$19(panel, "change", (e) => {
+			if (e.target.type === "checkbox") pic.toggleAttribute("data-grid", e.target.checked);
+		});
+	});
+	UI.part("mi-drawer", (el) => {
+		const b = $$19(".ui-hamburger", el), nav = $$19(".demo-mi-drawer", el), scrim = $$19(".demo-mi-scrim", el);
+		const set = (open) => {
+			nav.hidden = scrim.hidden = !open;
+			b.setAttribute("aria-expanded", String(open));
+			if (open) ($$19("[aria-current]", nav) || $$19("button", nav)).focus();
+			else b.focus();
+		};
+		on$19(b, "click", () => set(nav.hidden));
+		on$19(scrim, "click", () => set(false));
+		on$19(nav, "keydown", (e) => {
+			UI.rove(nav, "button", e);
+			if (e.key === "Escape") set(false);
+		});
+		on$19(nav, "click", (e) => {
+			const it = e.target.closest("button");
+			if (!it) return;
+			$$$17("button", nav).forEach((x) => x === it ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"));
+			$$19("[data-title]", el).textContent = it.textContent;
+			set(false);
+		});
+	});
+	// src/lib/ui/topics/list-views.ts
+	var { icon: icon$18, attrs: attrs$15, pic: pic$7, $: $$18, $$: $$$16, on: on$18 } = UI;
+	var files = [
+		[
+			"배치도",
+			"A-001",
+			"12.03",
+			"site"
+		],
+		[
+			"1층 평면도",
+			"A-101",
+			"12.05",
+			"plan"
+		],
+		[
+			"종단면도",
+			"A-201",
+			"12.08",
+			"section"
+		],
+		[
+			"2층 평면도",
+			"A-102",
+			"12.09",
+			"plan"
+		],
+		[
+			"정면도",
+			"A-301",
+			"12.10",
+			"section"
+		],
+		[
+			"현장 사진",
+			"P-014",
+			"12.10",
+			"site"
+		]
+	];
+	var forced = (i, p) => i === 1 && p.state && p.state !== "default" ? ` data-state="${p.state}"` : "";
+	var listView = (p, n = 3) => `<div ${attrs$15("list-view", p)} data-ui="pick" data-current="true">
+    <div class="ui-list-view__head" aria-hidden="true"><span>이름</span><span>번호</span><span>고친 날</span></div>
+    ${files.slice(0, n).map((f, i) => `<button type="button" class="ui-list-view__row" data-pick${forced(i, p)}>${icon$18("file")}<span class="ui-list-view__name">${f[0]}</span><span class="ui-list-view__no">${f[1]}</span><span class="ui-list-view__date">${f[2]}</span></button>`).join("")}</div>`;
+	var gridView = (p, n = 6) => `<div ${attrs$15("grid-view", p)} data-ui="pick" data-current="true">${files.slice(0, n).map((f, i) => `<button type="button" class="ui-grid-view__tile" data-pick${forced(i, p)}><span class="ui-grid-view__pic">${pic$7(f[3])}</span><span class="ui-grid-view__name">${f[0]}</span></button>`).join("")}</div>`;
+	var heights = [
+		3,
+		1.75,
+		2.5,
+		2,
+		3.25,
+		1.5
+	];
+	var brick = (i, extra = "") => `<span class="ui-masonry__tile"${extra} style="--_h:${heights[i % heights.length]}rem">${pic$7(files[i % files.length][3])}</span>`;
+	var masonry = (p) => {
+		const cols = Number(p.columns);
+		return `<div ${attrs$15("masonry", p)}>${Array.from({ length: cols }, (_, c) => `<div class="ui-masonry__col">${[
+			0,
+			1,
+			2
+		].map((r) => brick(r * cols + c)).join("")}</div>`).join("")}</div>`;
+	};
+	var carousel = (p) => `<div ${attrs$15("carousel", p)} data-ui="carousel" role="region" aria-roledescription="carousel" aria-label="도면 넘겨 보기">
+    <div class="ui-carousel__track" tabindex="0">${files.slice(0, 5).map((f, i) => `<figure class="ui-carousel__card" aria-label="${i + 1} / 5"><span class="ui-carousel__pic">${pic$7(f[3])}</span><figcaption>${f[0]}</figcaption></figure>`).join("")}</div>
+    ${p.controls === "arrows" ? `<button type="button" class="ui-carousel__step" data-step="-1" aria-label="이전">${icon$18("chevron-left")}</button><button type="button" class="ui-carousel__step" data-step="1" aria-label="다음">${icon$18("chevron-right")}</button>` : ""}
+    <div class="ui-carousel__dots" aria-hidden="true">${[
+		0,
+		1,
+		2,
+		3,
+		4
+	].map((i) => `<i${i === 0 ? " data-on" : ""}></i>`).join("")}</div></div>`;
+	var lanes = [
+		["할 일", [["배치 수정"], ["모형 사진"]]],
+		["하는 중", [["단면 상세"]]],
+		["끝", [["1층 평면도"]]]
+	];
+	var kanban = (p) => `<div ${attrs$15("kanban-board", p)} data-ui="kanban">${lanes.map(([name, cards], c) => `<section class="ui-kanban-board__lane" aria-label="${name}"><h3 class="ui-kanban-board__head">${name}<span>${cards.length}</span></h3><div class="ui-kanban-board__cards">${cards.map(([t], k) => `<button type="button" class="ui-kanban-board__card" draggable="true"${p.state === "dragging" && c === 0 && k === 0 ? " data-state=\"dragging\"" : ""}>${t}</button>`).join("")}</div></section>`).join("")}</div>`;
+	var events = [
+		[
+			"12.10",
+			"도면 3장 올림",
+			"김"
+		],
+		[
+			"12.08",
+			"중간 회의",
+			"이"
+		],
+		[
+			"12.03",
+			"착수",
+			"박"
+		]
+	];
+	var timeline = (p) => p.orientation === "horizontal" ? `<ol ${attrs$15("timeline", p)}>${events.slice().reverse().map(([d, t], i) => `<li${i === 2 ? " data-latest" : ""}><i class="ui-timeline__dot"></i><span class="ui-timeline__time">${d}</span><span class="ui-timeline__text">${t}</span></li>`).join("")}</ol>` : `<ol ${attrs$15("timeline", p)}>${events.map(([d, t, who], i) => `<li${i === 0 ? " data-latest" : ""}><span class="ui-timeline__time">${d}</span><i class="ui-timeline__dot"></i><span class="ui-timeline__text">${t}<span class="ui-timeline__who">${who}</span></span></li>`).join("")}</ol>`;
+	var node = (name, depth, kids, open, count, sel) => kids ? `<li><button type="button" class="ui-tree-view__row" style="--_depth:${depth}" aria-expanded="${open}"${sel || ""}><span class="ui-tree-view__chev">${icon$18("chevron-right")}</span>${icon$18("folder")}<span class="ui-tree-view__name">${name}</span><span class="ui-tree-view__count">${count}</span></button><ul role="group"${open ? "" : " hidden"}>${kids}</ul></li>` : `<li><button type="button" class="ui-tree-view__row" data-leaf style="--_depth:${depth}"${sel || ""}><span class="ui-tree-view__chev"></span>${icon$18("file")}<span class="ui-tree-view__name">${name}</span></button></li>`;
+	var treeView = (p) => {
+		const s = p.state !== "default" ? ` data-state="${p.state}"` : "";
+		const open = p.expanded === "true";
+		return `<ul ${attrs$15("tree-view", p)} role="tree" data-ui="tree-view">${node("도면", 0, node("평면도", 1, node("1층 평면도", 2, null, 0, 0, s) + node("2층 평면도", 2), open, 2) + node("단면도", 1, node("종단면도", 2), false, 1), true, 3)}${node("모형", 0, node("1:200 모형", 1), false, 1)}</ul>`;
+	};
+	var groups = [
+		["오늘", [["1층 평면도", "14:20"], ["배치도", "11:05"]]],
+		["어제", [["종단면도", "17:40"], ["정면도", "09:12"]]],
+		["지난주", [["현장 사진", "12.03"], ["모형 사진", "12.02"]]]
+	];
+	var groupedList = (p) => `<div ${attrs$15("grouped-list", p)} data-ui="grouped-list pick" data-current="true" tabindex="0" role="region" aria-label="최근 연 도면">${groups.map(([h, rows]) => `<section class="ui-grouped-list__group"><h3><button type="button" class="ui-grouped-list__head" aria-expanded="true">${h}<span>${rows.length}</span></button></h3><div class="ui-grouped-list__rows">${rows.map(([t, m]) => `<button type="button" class="ui-grouped-list__row" data-pick><span>${t}</span><span>${m}</span></button>`).join("")}</div></section>`).join("")}</div>`;
+	var todo = [
+		["도면 번호 맞추기", true],
+		["축척 표시", true],
+		["설명서 1부", false]
+	];
+	var checklist$1 = (p) => `<div ${attrs$15("checklist", p)} data-ui="checklist">${p.progress === "true" ? `<p class="ui-checklist__head"><b>제출 준비</b><span class="ui-checklist__count"><span data-count>2/3</span><i class="ui-checklist__bar"><i style="width:67%"></i></i></span><span class="ui-checklist__done" hidden>${icon$18("check")}다 했습니다</span></p>` : ""}
+    <ul class="ui-checklist__items">${todo.map(([t, d]) => `<li><label class="ui-checkbox"><input type="checkbox"${d ? " checked" : ""}><span class="ui-checkbox__box"></span><span class="ui-checklist__text">${t}</span></label></li>`).join("")}</ul></div>`;
+	var listViews = {
+		id: "list-views",
+		ko: "목록 보기",
+		en: "List views",
+		group: "parts",
+		note: "같은 종류 여럿을 늘어놓는 방법",
+		items: [
+			{
+				id: "list-view",
+				ko: "리스트 뷰",
+				en: "List view",
+				also: [
+					"목록형 보기",
+					"자세히 보기",
+					"디테일 뷰"
+				],
+				keywords: [
+					"한 줄에 하나씩 늘어선 파일",
+					"이름 번호 날짜가 줄마다",
+					"탐색기 자세히 보기",
+					"머리줄이 있는 목록"
+				],
+				use: "여럿을 이름과 정보로 훑어볼 때.",
+				diff: {
+					list: "열이 있는 여러 줄 보기",
+					"grid-view": "그림 대신 글줄",
+					table: "줄 하나가 곧 하나의 물건"
+				},
+				props: {
+					density: ["regular", "compact"],
+					state: [
+						"default",
+						"hover",
+						"selected"
+					]
+				},
+				labels: {
+					regular: "보통",
+					compact: "촘촘히"
+				},
+				parts: {
+					"머리줄": "header",
+					"줄": "row",
+					"아이콘": "icon",
+					"이름": "name",
+					"곁글": "meta"
+				},
+				tokens: [
+					"color/ground-2",
+					"color/selected",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/line-2",
+					"type/label",
+					"type/small",
+					"font/mono",
+					"space/2",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => listView(p),
+				stage: (p) => `<div class="demo-list-views-frame">${listView(p, 4)}</div>`
+			},
+			{
+				id: "grid-view",
+				ko: "그리드 뷰",
+				en: "Grid view",
+				also: [
+					"격자 보기",
+					"썸네일 보기",
+					"갤러리 보기"
+				],
+				keywords: [
+					"같은 크기 그림 칸이 줄 맞춰",
+					"썸네일 바둑판",
+					"사진첩 모양",
+					"그림 아래 이름"
+				],
+				use: "그림으로 알아보는 것을 고를 때.",
+				diff: {
+					masonry: "칸 높이가 모두 같다",
+					"bento-grid": "칸 크기가 모두 같다",
+					"list-view": "글줄 대신 그림 칸"
+				},
+				props: {
+					size: ["m", "s"],
+					state: [
+						"default",
+						"hover",
+						"selected"
+					]
+				},
+				labels: {
+					m: "보통",
+					s: "작게"
+				},
+				parts: {
+					"칸": "tile",
+					"그림": "thumbnail",
+					"이름": "name"
+				},
+				tokens: [
+					"color/hover",
+					"color/selected",
+					"color/ink",
+					"color/ink-2",
+					"color/line-2",
+					"type/small",
+					"space/1",
+					"radius/s",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => gridView(p),
+				stage: (p) => `<div class="demo-list-views-frame" data-pad>${gridView(p)}</div>`
+			},
+			{
+				id: "masonry",
+				ko: "메이슨리",
+				en: "Masonry",
+				also: [
+					"벽돌 쌓기",
+					"핀터레스트 레이아웃",
+					"워터폴"
+				],
+				keywords: [
+					"높이가 제각각인 그림이 빈틈없이",
+					"벽돌처럼 쌓인 사진",
+					"세로로 엇갈린 칸",
+					"핀터레스트 모양"
+				],
+				use: "비율이 제각각인 그림을 자르지 않고 보일 때.",
+				diff: {
+					"grid-view": "칸 높이가 그림마다 다르다",
+					"bento-grid": "정해 둔 틀 없이 쌓인다"
+				},
+				props: { columns: ["3", "2"] },
+				labels: {
+					columns: "기둥 수",
+					3: "셋",
+					2: "둘"
+				},
+				parts: {
+					"기둥": "column",
+					"칸": "tile"
+				},
+				tokens: [
+					"color/line-2",
+					"space/1",
+					"radius/s",
+					"line/hair",
+					"motion/slow",
+					"motion/ease"
+				],
+				wide: true,
+				render: (p) => `<div class="demo-list-views-frame">${masonry(p)}</div>`,
+				stage: (p) => `<div class="demo-list-views-frame" data-ui="list-views-masonry">${masonry(p)}<button type="button" class="ui-button demo-list-views-add" data-size="s">${icon$18("plus")}그림</button></div>`
+			},
+			{
+				id: "carousel",
+				ko: "캐러셀",
+				en: "Carousel",
+				also: [
+					"슬라이더",
+					"회전목마",
+					"카드 슬라이드"
+				],
+				keywords: [
+					"옆으로 넘기는 카드 줄",
+					"양옆 화살표로 넘김",
+					"아래 점이 있는 슬라이드",
+					"다음 카드가 살짝 보임"
+				],
+				use: "같은 무게의 몇 장을 한 자리에서 넘겨 볼 때.",
+				diff: {
+					"page-dots": "점이 아니라 넘기는 판 전체",
+					"grid-view": "한 번에 한두 장만 보인다"
+				},
+				props: { controls: ["arrows", "dots"] },
+				labels: {
+					controls: "넘기는 법",
+					arrows: "화살표",
+					dots: "점만"
+				},
+				parts: {
+					"판": "track",
+					"카드": "slide",
+					"화살표": "arrows",
+					"점": "page-dots"
+				},
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/ink",
+					"color/ink-4",
+					"color/line",
+					"color/line-2",
+					"type/small",
+					"space/2",
+					"size/control-s",
+					"radius/s",
+					"radius/pill",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => carousel(p)
+			},
+			{
+				id: "kanban-board",
+				ko: "칸반 보드",
+				en: "Kanban board",
+				also: [
+					"칸반",
+					"보드 뷰",
+					"작업 보드"
+				],
+				keywords: [
+					"할 일 하는 중 끝 세 기둥",
+					"카드를 옆 기둥으로 옮김",
+					"상태별 세로 줄",
+					"포스트잇 보드"
+				],
+				use: "일의 상태를 기둥으로 나눠 옮겨 가며 볼 때.",
+				diff: {
+					"list-view": "상태마다 기둥이 따로",
+					checklist: "끝남만이 아니라 여러 상태"
+				},
+				props: { state: ["default", "dragging"] },
+				labels: { dragging: "끄는 중" },
+				parts: {
+					"기둥": "lane",
+					"머리": "lane-header",
+					"수": "count",
+					"카드": "card"
+				},
+				tokens: [
+					"color/surface",
+					"color/ground-2",
+					"color/selected",
+					"color/ink-2",
+					"color/ink-3",
+					"color/ink-4",
+					"color/line",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"radius/s",
+					"line/hair",
+					"motion/fast",
+					"motion/slow",
+					"motion/ease"
+				],
+				wide: true,
+				render: (p) => kanban(p)
+			},
+			{
+				id: "timeline",
+				ko: "타임라인",
+				en: "Timeline",
+				also: [
+					"연혁",
+					"활동 기록",
+					"히스토리"
+				],
+				keywords: [
+					"세로 선에 점이 이어짐",
+					"날짜 순으로 쌓인 기록",
+					"언제 무엇을 했나",
+					"연혁 표"
+				],
+				use: "일어난 일을 시간 순으로 보일 때.",
+				diff: {
+					"step-indicator": "앞으로 할 단계가 아니라 지난 일",
+					"list-view": "시간이 줄을 잇는다"
+				},
+				props: { orientation: ["vertical", "horizontal"] },
+				labels: {
+					vertical: "세로",
+					horizontal: "가로"
+				},
+				parts: {
+					"선": "line",
+					"점": "dot",
+					"때": "time",
+					"내용": "content"
+				},
+				tokens: [
+					"color/surface",
+					"color/ground-2",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"type/label",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"radius/pill",
+					"line/hair",
+					"motion/slow",
+					"motion/ease"
+				],
+				wide: true,
+				render: (p) => timeline(p),
+				stage: (p) => `<div class="demo-list-views-frame" data-ui="list-views-timeline"><div class="demo-list-views-bar"><b>기록</b><button type="button" class="ui-button" data-size="s">${icon$18("plus")}남기기</button></div>${timeline(p)}</div>`
+			},
+			{
+				id: "tree-view",
+				ko: "트리 뷰",
+				en: "Tree view",
+				also: [
+					"트리",
+					"폴더 트리",
+					"계층 목록"
+				],
+				keywords: [
+					"폴더 안에 폴더",
+					"꺾쇠를 누르면 아래가 펼쳐짐",
+					"들여 쓴 계층 줄",
+					"탐색기 왼쪽 판"
+				],
+				use: "안에 안이 있는 것을 펼쳐 가며 찾을 때.",
+				diff: {
+					accordion: "여러 층으로 들어간다",
+					"grouped-list": "묶음 안에 또 묶음"
+				},
+				props: {
+					expanded: ["true", "false"],
+					state: [
+						"default",
+						"hover",
+						"selected"
+					]
+				},
+				labels: { expanded: "펼침" },
+				parts: {
+					"줄": "row",
+					"꺾쇠": "chevron",
+					"들여쓰기": "indent",
+					"수": "count"
+				},
+				tokens: [
+					"color/hover",
+					"color/selected",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/ink-4",
+					"type/label",
+					"type/small",
+					"font/mono",
+					"radius/s",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => treeView(p),
+				stage: (p) => `<div class="demo-list-views-frame" data-scroll>${treeView({
+					...p,
+					expanded: "false"
+				})}</div>`
+			},
+			{
+				id: "grouped-list",
+				ko: "그룹 리스트",
+				en: "Grouped list",
+				also: [
+					"섹션 리스트",
+					"묶음 목록",
+					"스티키 헤더 목록"
+				],
+				keywords: [
+					"오늘 어제로 나뉜 목록",
+					"묶음 머리가 위에 붙어 있음",
+					"내려도 제목이 남는 목록",
+					"날짜별 묶음"
+				],
+				use: "긴 목록을 날짜나 종류로 묶어 보일 때.",
+				diff: {
+					"list-view": "묶음 머리로 나뉜다",
+					"tree-view": "한 층만 묶는다"
+				},
+				props: { header: ["sticky", "plain"] },
+				labels: {
+					header: "묶음 머리",
+					sticky: "위에 붙음",
+					plain: "같이 흘러감"
+				},
+				parts: {
+					"묶음 머리": "section-header",
+					"수": "count",
+					"줄": "row"
+				},
+				tokens: [
+					"color/ground-2",
+					"color/hover",
+					"color/selected",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/line-2",
+					"type/label",
+					"type/small",
+					"font/mono",
+					"space/2",
+					"line/hair"
+				],
+				wide: true,
+				render: (p) => `<div class="demo-list-views-frame">${groupedList(p)}</div>`
+			},
+			{
+				id: "checklist",
+				ko: "체크리스트",
+				en: "Checklist",
+				also: [
+					"할 일 목록",
+					"투두 리스트",
+					"점검표"
+				],
+				keywords: [
+					"네모에 체크하는 줄",
+					"한 일은 줄이 그어짐",
+					"몇 개 했나 막대",
+					"할 일 목록"
+				],
+				use: "해야 할 일을 하나씩 지워 갈 때.",
+				diff: {
+					checkbox: "체크 칸이 모인 일의 목록",
+					"setup-checklist": "처음 설정이 아니라 아무 일이나",
+					"kanban-board": "했다 안 했다 둘뿐"
+				},
+				props: { progress: ["true", "false"] },
+				labels: { progress: "진행 표시" },
+				parts: {
+					"머리": "header",
+					"진행": "progress",
+					"줄": "item",
+					"체크 칸": "checkbox"
+				},
+				tokens: [
+					"color/recessed",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line-2",
+					"color/ok",
+					"type/label",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"space/2",
+					"radius/pill",
+					"line/hair",
+					"motion/fast",
+					"motion/slow",
+					"motion/ease"
+				],
+				wide: true,
+				render: (p) => checklist$1(p)
+			}
+		]
+	};
+	UI.part("carousel", (el) => {
+		const track = $$18(".ui-carousel__track", el), cards = $$$16(".ui-carousel__card", el), dots = $$$16(".ui-carousel__dots i", el);
+		const at = () => Math.round(track.scrollLeft / (cards[1].offsetLeft - cards[0].offsetLeft));
+		const sync = () => {
+			const i = Math.min(at(), cards.length - 1);
+			dots.forEach((d, k) => d.toggleAttribute("data-on", k === i));
+			$$$16(".ui-carousel__step", el).forEach((b) => {
+				b.disabled = b.dataset.step === "-1" ? i === 0 : track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+			});
+		};
+		on$18(el, "click", (e) => {
+			const b = e.target.closest(".ui-carousel__step");
+			if (b) track.scrollBy({
+				left: Number(b.dataset.step) * (cards[1].offsetLeft - cards[0].offsetLeft),
+				behavior: "smooth"
+			});
+		});
+		on$18(track, "scroll", sync, { passive: true });
+		on$18(track, "keydown", (e) => {
+			const k = {
+				ArrowRight: 1,
+				ArrowLeft: -1
+			}[e.key];
+			if (k) {
+				e.preventDefault();
+				track.scrollBy({
+					left: k * (cards[1].offsetLeft - cards[0].offsetLeft),
+					behavior: "smooth"
+				});
+			}
+		});
+		requestAnimationFrame(sync);
+	});
+	UI.part("kanban", (el) => {
+		const lanes = $$$16(".ui-kanban-board__lane", el);
+		const count = () => lanes.forEach((l) => {
+			$$18(".ui-kanban-board__head span", l).textContent = $$$16(".ui-kanban-board__card", l).length;
+		});
+		const move = (card, lane) => {
+			$$18(".ui-kanban-board__cards", lane).append(card);
+			card.classList.remove("is-moved");
+			card.offsetWidth;
+			card.classList.add("is-moved");
+			count();
+			card.focus();
+		};
+		let dragged = null;
+		on$18(el, "click", (e) => {
+			const card = e.target.closest(".ui-kanban-board__card");
+			if (!card) return;
+			const i = lanes.indexOf(card.closest(".ui-kanban-board__lane"));
+			move(card, lanes[(i + 1) % lanes.length]);
+		});
+		on$18(el, "dragstart", (e) => {
+			dragged = e.target.closest(".ui-kanban-board__card");
+			if (dragged) {
+				dragged.dataset.state = "dragging";
+				e.dataTransfer.effectAllowed = "move";
+			}
+		});
+		on$18(el, "dragend", () => {
+			if (dragged) delete dragged.dataset.state;
+			dragged = null;
+			lanes.forEach((l) => delete l.dataset.over);
+		});
+		lanes.forEach((l) => {
+			on$18(l, "dragover", (e) => {
+				if (dragged) {
+					e.preventDefault();
+					l.dataset.over = "true";
+				}
+			});
+			on$18(l, "dragleave", () => delete l.dataset.over);
+			on$18(l, "drop", (e) => {
+				e.preventDefault();
+				if (dragged) move(dragged, l);
+			});
+		});
+	});
+	UI.part("tree-view", (el) => {
+		const rows = () => $$$16(".ui-tree-view__row", el).filter((r) => r.checkVisibility ? r.checkVisibility() : r.offsetParent);
+		on$18(el, "click", (e) => {
+			const r = e.target.closest(".ui-tree-view__row");
+			if (!r) return;
+			if (r.hasAttribute("data-leaf")) {
+				$$$16(".ui-tree-view__row", el).forEach((x) => x.removeAttribute("aria-current"));
+				r.setAttribute("aria-current", "true");
+				return;
+			}
+			const open = r.getAttribute("aria-expanded") !== "true";
+			r.setAttribute("aria-expanded", String(open));
+			r.nextElementSibling.hidden = !open;
+		});
+		on$18(el, "keydown", (e) => {
+			const r = e.target.closest(".ui-tree-view__row");
+			if (!r) return;
+			const list = rows(), i = list.indexOf(r);
+			if (e.key === "ArrowDown" && list[i + 1]) {
+				e.preventDefault();
+				list[i + 1].focus();
+			}
+			if (e.key === "ArrowUp" && list[i - 1]) {
+				e.preventDefault();
+				list[i - 1].focus();
+			}
+			if (e.key === "ArrowRight" && r.getAttribute("aria-expanded") === "false" || e.key === "ArrowLeft" && r.getAttribute("aria-expanded") === "true") {
+				e.preventDefault();
+				r.click();
+			}
+		});
+	});
+	UI.part("grouped-list", (el) => on$18(el, "click", (e) => {
+		const h = e.target.closest(".ui-grouped-list__head");
+		if (!h) return;
+		const open = h.getAttribute("aria-expanded") !== "true";
+		h.setAttribute("aria-expanded", String(open));
+		h.closest(".ui-grouped-list__group").querySelector(".ui-grouped-list__rows").hidden = !open;
+	}));
+	UI.part("checklist", (el) => on$18(el, "change", () => {
+		const boxes = $$$16("input[type=checkbox]", el), n = boxes.filter((b) => b.checked).length;
+		const count = $$18("[data-count]", el);
+		if (!count) return;
+		count.textContent = `${n}/${boxes.length}`;
+		$$18(".ui-checklist__bar > i", el).style.width = `${Math.round(n / boxes.length * 100)}%`;
+		$$18(".ui-checklist__count", el).hidden = n === boxes.length;
+		$$18(".ui-checklist__done", el).hidden = n !== boxes.length;
+	}));
+	UI.part("list-views-masonry", (el) => {
+		let n = 0;
+		const wall = $$18(".ui-masonry", el);
+		const first = wall.innerHTML;
+		on$18($$18(".demo-list-views-add", el), "click", () => {
+			if (++n > 6) {
+				wall.innerHTML = first;
+				n = 0;
+				return;
+			}
+			const low = $$$16(".ui-masonry__col", wall).reduce((a, c) => c.scrollHeight < a.scrollHeight ? c : a);
+			low.insertAdjacentHTML("beforeend", brick(n + 2, " data-new"));
+			low.lastElementChild.scrollIntoView({ block: "nearest" });
+		});
+	});
+	UI.part("list-views-timeline", (el) => {
+		const said = [
+			[
+				"방금",
+				"모형 사진 올림",
+				"최"
+			],
+			[
+				"방금",
+				"평면도 고침",
+				"김"
+			],
+			[
+				"방금",
+				"회의록 남김",
+				"이"
+			]
+		];
+		let k = 0;
+		on$18($$18(".ui-button", el), "click", () => {
+			const ol = $$18(".ui-timeline", el), [d, t, who] = said[k++ % said.length];
+			$$$16("li", ol).forEach((li) => li.removeAttribute("data-latest"));
+			ol.insertAdjacentHTML("afterbegin", `<li data-latest data-new><span class="ui-timeline__time">${d}</span><i class="ui-timeline__dot"></i><span class="ui-timeline__text">${t}<span class="ui-timeline__who">${who}</span></span></li>`);
+			if ($$$16("li", ol).length > 6) ol.lastElementChild.remove();
+		});
+	});
+	// src/lib/ui/topics/rating.ts
+	var { icon: icon$17, attrs: attrs$14, $: $$17, $$: $$$15, on: on$17 } = UI;
+	var words$1 = [
+		"",
+		"아쉬워요",
+		"그저 그래요",
+		"괜찮아요",
+		"좋아요",
+		"아주 좋아요"
+	];
+	var stars = (p, name = "검토 평가") => {
+		const v = Number(p.value);
+		return `<span ${attrs$14("star-rating", p)} role="radiogroup" aria-label="${name}" data-ui="star-rating" data-value="${v}">${[
+			1,
+			2,
+			3,
+			4,
+			5
+		].map((n) => `<button type="button" role="radio" class="ui-star-rating__star" data-value="${n}" aria-label="${n}점" aria-checked="${n === v}" tabindex="${n === (v || 1) ? 0 : -1}"${n <= v ? " data-on" : ""}${p.state === "disabled" ? " disabled" : ""}>${icon$17("star")}</button>`).join("")}<span class="ui-star-rating__word" aria-live="polite">${v ? words$1[v] : "골라 주세요"}</span></span>`;
+	};
+	var shown$1 = (score, count, p = {}) => `<span ${attrs$14("rating-display", p)} aria-label="5점 중 ${score}점, ${count}명"><b class="ui-rating-display__score">${score.toFixed(1)}</b><span class="ui-rating-display__stars" style="--_fill:${score / 5 * 100}%" aria-hidden="true"><span>${icon$17("star").repeat(5)}</span><span>${icon$17("star").repeat(5)}</span></span>${p.layout === "summary" ? `<span class="ui-rating-display__count">리뷰 ${count}개</span>` : `<span class="ui-rating-display__count">(${count})</span>`}</span>`;
+	var spread = [
+		[5, 82],
+		[4, 31],
+		[3, 9],
+		[2, 4],
+		[1, 2]
+	];
+	var distribution = (p) => `<div ${attrs$14("rating-distribution", p)} data-ui="rating-distribution">${p.summary === "true" ? `<div class="ui-rating-distribution__sum"><b>4.4</b>${shown$1(4.4, 128)}</div>` : ""}<ul class="ui-rating-distribution__bars">${spread.map(([n, c]) => `<li><button type="button" class="ui-rating-distribution__row" aria-pressed="false" data-n="${n}" data-c="${c}"><span class="ui-rating-distribution__n">${n}${icon$17("star")}</span><i class="ui-rating-distribution__bar"><i style="width:${Math.round(c / 82 * 100)}%"></i></i><span class="ui-rating-distribution__c">${c}</span></button></li>`).join("")}</ul></div>`;
+	var thumbs = (p) => `<span ${attrs$14("thumbs-rating", p)} data-ui="thumbs-rating" role="group" aria-label="이 답이 도움이 됐나요">${[[
+		"up",
+		"thumb-up",
+		"도움이 됨"
+	], [
+		"down",
+		"thumb-down",
+		"도움이 안 됨"
+	]].map(([k, g, t]) => `<button type="button" class="ui-thumbs-rating__btn" data-k="${k}" aria-label="${t}" aria-pressed="${p.selected === k}">${icon$17(g)}</button>`).join("")}</span>`;
+	var like = (p) => `<button type="button" ${attrs$14("like-button", p)} data-ui="like-button" aria-pressed="${p.pressed}" aria-label="좋아요">${icon$17("heart")}${p.count === "true" ? `<span class="ui-like-button__count">${p.pressed === "true" ? 13 : 12}</span>` : ""}</button>`;
+	var faces = [
+		[
+			"thumb-up",
+			"좋아요",
+			4
+		],
+		[
+			"laugh",
+			"웃겨요",
+			2
+		],
+		[
+			"heart",
+			"고마워요",
+			1
+		]
+	];
+	var extra = [
+		["smile", "좋네요"],
+		["meh", "글쎄요"],
+		["frown", "아쉬워요"],
+		["sparkle", "멋져요"]
+	];
+	var reaction = (g, t, n, mine) => `<button type="button" class="ui-emoji-reactions__chip" aria-pressed="${mine}" aria-label="${t} ${n}" data-g="${g}" data-t="${t}">${icon$17(g)}<span>${n}</span></button>`;
+	var reactions = (p) => `<div ${attrs$14("emoji-reactions", p)} data-ui="emoji-reactions">${faces.map(([g, t, n], i) => reaction(g, t, n + (p.state === "reacted" && i === 0 ? 1 : 0), p.state === "reacted" && i === 0)).join("")}<span class="ui-emoji-reactions__add"><button type="button" class="ui-emoji-reactions__chip" data-add aria-haspopup="menu" aria-expanded="false" aria-label="반응 더하기">${icon$17("plus")}</button><span class="ui-float ui-emoji-reactions__pick" role="menu" hidden>${extra.map(([g, t]) => `<button type="button" role="menuitem" tabindex="-1" aria-label="${t}" title="${t}" data-g="${g}" data-t="${t}">${icon$17(g)}</button>`).join("")}</span></span></div>`;
+	var nps = (p) => `<div ${attrs$14("nps-scale", p)}><span class="ui-nps-scale__row" role="radiogroup" aria-label="동료에게 권할 마음" data-ui="radios nps-scale">${Array.from({ length: 11 }, (_, n) => `<button type="button" role="radio" class="ui-nps-scale__n" aria-checked="${String(p.value) === String(n)}" tabindex="${(p.value === "none" ? n === 0 : String(p.value) === String(n)) ? 0 : -1}">${n}</button>`).join("")}</span><span class="ui-nps-scale__ends"><span>전혀 아니다</span><span>꼭 권한다</span></span></div>`;
+	var review = (p) => `<article ${attrs$14("review-card", p)} data-ui="review-card"><header class="ui-review-card__head"><span class="ui-avatar" data-size="s">이</span><b>이설계</b><span class="ui-review-card__date">12.08</span>${shown$1(4, 1, { layout: "stars" })}</header><p class="ui-review-card__text">축척 표시가 분명해서 현장에서 바로 읽힙니다. 단면도 번호가 평면도와 이어지면 더 좋겠습니다.</p>${p.layout === "full" ? `<footer class="ui-review-card__foot"><button type="button" class="ui-review-card__more">더 보기</button><button type="button" class="ui-review-card__help" aria-pressed="false">${icon$17("thumb-up")}도움이 됨 <span>3</span></button></footer>` : ""}</article>`;
+	var prompt = (p, live) => `<div ${attrs$14("rating-prompt", p)}${live ? " data-ui=\"rating-prompt\"" : ""} role="dialog" aria-label="평가 요청"><p class="ui-rating-prompt__head"><span>제출을 마쳤습니다</span>${live ? `<button type="button" class="ui-rating-prompt__close" aria-label="나중에">${icon$17("close")}</button>` : ""}</p><p class="ui-rating-prompt__title">이 도구가 쓸 만했나요?</p>${stars({
+		value: "0",
+		size: "s",
+		state: "default"
+	}, "도구 평가")}<p class="ui-rating-prompt__thanks" hidden>${icon$17("check")}고맙습니다. 다음 판에 반영합니다.</p></div>`;
+	var rating = {
+		id: "rating",
+		ko: "평가",
+		en: "Rating",
+		group: "parts",
+		note: "좋고 나쁨을 묻고, 모인 평가를 보여 주는 것",
+		items: [
+			{
+				id: "star-rating",
+				ko: "별점",
+				en: "Star rating",
+				also: [
+					"별점 주기",
+					"레이팅",
+					"평점 입력"
+				],
+				keywords: [
+					"별 다섯 개를 눌러 매기기",
+					"별을 채우는 점수",
+					"몇 점 줄지 고르기",
+					"마우스를 올리면 별이 차오름"
+				],
+				use: "좋고 나쁨을 다섯 단계로 매기게 할 때.",
+				diff: {
+					"rating-display": "누르면 점수가 매겨진다",
+					"thumbs-rating": "둘이 아니라 다섯 단계"
+				},
+				props: {
+					value: [
+						"4",
+						"0",
+						"5"
+					],
+					size: ["m", "s"],
+					state: ["default", "disabled"]
+				},
+				labels: {
+					value: "점수",
+					0: "안 고름",
+					4: "4점",
+					5: "5점",
+					m: "보통",
+					s: "작게"
+				},
+				parts: {
+					"별": "star",
+					"말": "label"
+				},
+				tokens: [
+					"color/ink",
+					"color/ink-2",
+					"color/ink-4",
+					"type/label",
+					"space/2",
+					"radius/s",
+					"motion/fast"
+				],
+				render: (p) => stars(p),
+				stage: (p) => `<div class="demo-rating-ask"><b>이번 검토는 어땠나요?</b>${stars({
+					...p,
+					value: "0"
+				})}</div>`
+			},
+			{
+				id: "rating-display",
+				ko: "평점 표시",
+				en: "Rating display",
+				also: ["평균 별점", "별점 요약"],
+				keywords: [
+					"4.6과 별 다섯 개",
+					"반쯤 찬 별",
+					"괄호 안 리뷰 수",
+					"읽기만 하는 별점"
+				],
+				use: "여럿이 매긴 평균을 짧게 보일 때.",
+				diff: {
+					"star-rating": "누를 수 없다. 평균을 보인다",
+					"rating-distribution": "평균 하나만 보인다"
+				},
+				props: { layout: ["inline", "summary"] },
+				labels: {
+					inline: "한 줄",
+					summary: "리뷰 수 글로"
+				},
+				parts: {
+					"점수": "score",
+					"별": "stars",
+					"수": "count"
+				},
+				tokens: [
+					"color/ink",
+					"color/ink-3",
+					"color/ink-4",
+					"type/label",
+					"type/small",
+					"font/sans",
+					"font/mono"
+				],
+				render: (p) => shown$1(4.6, 128, p),
+				stage: () => `<div class="demo-rating-frame" data-ui="rating-sort"><div class="demo-rating-bar"><b>참고 자료</b><button type="button" class="ui-chip" data-type="filter" aria-pressed="false">평점순</button></div><ul class="demo-rating-rows">${[
+					[
+						"견본집",
+						3.8,
+						24
+					],
+					[
+						"구조 상세",
+						4.6,
+						128
+					],
+					[
+						"식재 목록",
+						4.1,
+						57
+					]
+				].map(([t, s, c]) => `<li data-s="${s}"><span>${t}</span>${shown$1(s, c)}</li>`).join("")}</ul></div>`
+			},
+			{
+				id: "rating-distribution",
+				ko: "평점 분포",
+				en: "Rating distribution",
+				also: ["별점 그래프", "리뷰 요약 막대"],
+				keywords: [
+					"5점부터 1점까지 막대",
+					"점수마다 몇 명인지",
+					"가로 막대 다섯 줄",
+					"눌러서 그 점수만 보기"
+				],
+				use: "평균 뒤에 숨은 고른 정도를 보일 때.",
+				diff: { "rating-display": "점수마다 몇 명인지 보인다" },
+				props: { summary: ["false", "true"] },
+				labels: { summary: "평균 함께" },
+				parts: {
+					"점수": "star-count",
+					"막대": "bar",
+					"수": "count"
+				},
+				tokens: [
+					"color/recessed",
+					"color/hover",
+					"color/selected",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"type/display",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"space/2",
+					"space/3",
+					"radius/s",
+					"radius/pill",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => distribution(p)
+			},
+			{
+				id: "thumbs-rating",
+				ko: "좋아요 싫어요",
+				en: "Thumbs rating",
+				also: ["엄지 평가", "도움이 됐나요"],
+				keywords: [
+					"엄지 위 아래",
+					"도움이 됐나요 두 단추",
+					"좋다 싫다 둘 중 하나",
+					"답 아래 엄지"
+				],
+				use: "좋다 싫다 둘 중 하나만 빨리 물을 때.",
+				diff: {
+					"like-button": "싫다도 고를 수 있다",
+					"star-rating": "두 단계뿐"
+				},
+				props: { selected: [
+					"none",
+					"up",
+					"down"
+				] },
+				labels: {
+					selected: "고름",
+					none: "안 고름",
+					up: "좋아요",
+					down: "싫어요"
+				},
+				parts: {
+					"위 엄지": "up",
+					"아래 엄지": "down"
+				},
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/ink",
+					"color/ink-2",
+					"color/line",
+					"space/1",
+					"size/control",
+					"radius/s",
+					"line/hair",
+					"motion/fast"
+				],
+				render: (p) => thumbs(p),
+				stage: (p) => `<div class="demo-rating-ask" data-ui="rating-thanks"><b>이 답이 도움이 됐나요?</b>${thumbs(p)}<span class="demo-rating-said" aria-live="polite"></span></div>`
+			},
+			{
+				id: "like-button",
+				ko: "좋아요 버튼",
+				en: "Like button",
+				also: [
+					"하트",
+					"찜",
+					"관심"
+				],
+				keywords: [
+					"하트 누르면 채워짐",
+					"옆에 숫자가 하나 늘어남",
+					"마음에 들어요",
+					"찜하기"
+				],
+				use: "마음에 든다는 표시를 한 번에 남길 때.",
+				diff: {
+					"thumbs-rating": "싫다는 없다",
+					"emoji-reactions": "한 가지 마음뿐"
+				},
+				props: {
+					pressed: ["false", "true"],
+					count: ["true", "false"]
+				},
+				labels: {
+					pressed: "누름",
+					count: "수"
+				},
+				parts: {
+					"하트": "icon",
+					"수": "count"
+				},
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"type/label",
+					"font/mono",
+					"space/2",
+					"size/control-s",
+					"radius/pill",
+					"line/hair",
+					"motion/fast",
+					"motion/slow",
+					"motion/ease"
+				],
+				render: (p) => like(p),
+				stage: (p) => `<div class="demo-rating-card"><span class="demo-rating-pic">${UI.pic("section")}</span><span class="demo-rating-meta"><b>종단면도</b><span>A-201</span></span>${like(p)}</div>`
+			},
+			{
+				id: "emoji-reactions",
+				ko: "반응 달기",
+				en: "Reactions",
+				also: [
+					"이모지 리액션",
+					"공감",
+					"리액션"
+				],
+				keywords: [
+					"얼굴 아이콘과 숫자 알약",
+					"글 아래 공감 표시",
+					"더하기로 반응 고르기",
+					"누르면 내 것이 더해짐"
+				],
+				use: "말 대신 짧은 마음을 여럿이 남길 때.",
+				diff: {
+					"like-button": "여러 가지 마음을 고른다",
+					chip: "누르면 수가 늘어난다"
+				},
+				props: { state: ["default", "reacted"] },
+				labels: { reacted: "내가 누름" },
+				parts: {
+					"반응": "reaction",
+					"수": "count",
+					"더하기": "add"
+				},
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/ink",
+					"color/ink-2",
+					"color/line",
+					"type/small",
+					"font/mono",
+					"radius/s",
+					"radius/pill",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => reactions(p),
+				stage: (p) => `<div class="demo-rating-note"><p><b>김설계</b> 1층 평면도 고친 판 올렸습니다.</p>${reactions(p)}</div>`
+			},
+			{
+				id: "nps-scale",
+				ko: "NPS 척도",
+				en: "NPS scale",
+				also: [
+					"추천 점수",
+					"0~10 척도",
+					"순추천지수"
+				],
+				keywords: [
+					"0부터 10까지 숫자 줄",
+					"권하고 싶나요",
+					"숫자 칸 하나 고르기",
+					"양 끝에 아니다 그렇다"
+				],
+				use: "남에게 권할 마음을 0~10으로 물을 때.",
+				diff: {
+					"star-rating": "11칸 숫자, 권할 마음",
+					"segmented-control": "보기를 바꾸지 않고 답한다"
+				},
+				props: { value: [
+					"none",
+					"9",
+					"3"
+				] },
+				labels: {
+					value: "고른 수",
+					none: "안 고름"
+				},
+				parts: {
+					"칸": "option",
+					"양 끝 말": "anchors"
+				},
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"type/small",
+					"font/mono",
+					"radius/s",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => nps(p),
+				stage: (p) => `<div class="demo-rating-nps"><b>이 도구를 동료에게 권하겠어요?</b>${nps(p)}</div>`
+			},
+			{
+				id: "review-card",
+				ko: "리뷰 카드",
+				en: "Review card",
+				also: [
+					"후기",
+					"사용 후기",
+					"리뷰"
+				],
+				keywords: [
+					"이름 날짜 별점과 글",
+					"후기 한 장",
+					"도움이 됨 단추",
+					"더 보기로 펼치는 글"
+				],
+				use: "한 사람의 평가와 말을 함께 보일 때.",
+				diff: { card: "사람, 별점, 말이 함께 있다" },
+				props: { layout: ["full", "compact"] },
+				labels: {
+					full: "전부",
+					compact: "짧게"
+				},
+				parts: {
+					"사람": "author",
+					"날짜": "date",
+					"별점": "rating",
+					"글": "body",
+					"도움": "helpful"
+				},
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"type/label",
+					"type/small",
+					"font/mono",
+					"space/2",
+					"space/3",
+					"radius/m",
+					"radius/pill",
+					"line/hair"
+				],
+				wide: true,
+				render: (p) => review(p)
+			},
+			{
+				id: "rating-prompt",
+				ko: "평가 요청",
+				en: "Rating prompt",
+				also: [
+					"리뷰 요청 팝업",
+					"앱 평가 요청",
+					"만족도 묻기"
+				],
+				keywords: [
+					"일을 마친 뒤 뜨는 별점 창",
+					"쓸 만했나요 묻기",
+					"나중에 단추",
+					"구석에 작게 뜨는 평가"
+				],
+				use: "일을 마친 뒤 한 번만 짧게 평가를 청할 때.",
+				diff: {
+					"star-rating": "언제 묻나까지 포함한 창",
+					modal: "화면을 막지 않는다"
+				},
+				props: { state: ["asking", "thanked"] },
+				labels: {
+					asking: "묻는 중",
+					thanked: "답함"
+				},
+				parts: {
+					"머리": "context",
+					"물음": "question",
+					"별점": "rating",
+					"닫기": "dismiss"
+				},
+				tokens: [
+					"color/surface",
+					"color/press",
+					"color/ink",
+					"color/ink-3",
+					"color/line",
+					"color/ok",
+					"type/label",
+					"type/small",
+					"space/2",
+					"radius/s",
+					"radius/m",
+					"line/hair",
+					"shadow/float",
+					"motion/fast",
+					"motion/slow",
+					"motion/ease"
+				],
+				wide: true,
+				render: (p) => p.state === "thanked" ? prompt(p).replace("<p class=\"ui-rating-prompt__thanks\" hidden>", "<p class=\"ui-rating-prompt__thanks\">").replace("class=\"ui-star-rating\"", "class=\"ui-star-rating\" hidden") : prompt(p),
+				stage: (p) => `<div class="demo-rating-frame" data-at="corner" data-ui="rating-prompt-demo"><div class="demo-lines"></div>${prompt(p, true)}<button type="button" class="ui-link demo-rating-again" hidden>다시 묻기</button></div>`
+			}
+		]
+	};
+	UI.part("star-rating", (el) => {
+		const list = $$$15(".ui-star-rating__star", el), word = $$17(".ui-star-rating__word", el);
+		const paint = (n) => list.forEach((s, i) => s.toggleAttribute("data-on", i < n));
+		const set = (n) => {
+			el.dataset.value = n;
+			list.forEach((s, i) => {
+				s.setAttribute("aria-checked", String(i + 1 === n));
+				s.tabIndex = i + 1 === n ? 0 : -1;
+			});
+			paint(n);
+			word.textContent = words$1[n];
+			el.dispatchEvent(new CustomEvent("ui-rate", {
+				bubbles: true,
+				detail: n
+			}));
+		};
+		list.forEach((s, i) => {
+			on$17(s, "click", () => set(i + 1));
+			on$17(s, "pointerenter", () => {
+				paint(i + 1);
+				word.textContent = words$1[i + 1];
+			});
+		});
+		on$17(el, "pointerleave", () => {
+			const v = Number(el.dataset.value);
+			paint(v);
+			word.textContent = v ? words$1[v] : "골라 주세요";
+		});
+		on$17(el, "keydown", (e) => {
+			const v = Number(el.dataset.value) || 1, k = {
+				ArrowRight: 1,
+				ArrowUp: 1,
+				ArrowLeft: -1,
+				ArrowDown: -1
+			}[e.key];
+			if (!k) return;
+			e.preventDefault();
+			const n = Math.min(5, Math.max(1, v + k));
+			set(n);
+			list[n - 1].focus();
+		});
+	});
+	UI.part("rating-sort", (el) => on$17($$17(".ui-chip", el), "click", (e) => {
+		const chip = e.currentTarget, ul = $$17("ul", el), on_ = chip.getAttribute("aria-pressed") !== "true";
+		chip.setAttribute("aria-pressed", String(on_));
+		const rows = $$$15("li", ul);
+		if (!el.firstOrder) el.firstOrder = rows.slice();
+		ul.append(...on_ ? rows.sort((a, b) => b.dataset.s - a.dataset.s) : el.firstOrder);
+	}));
+	UI.part("rating-distribution", (el) => on$17(el, "click", (e) => {
+		const r = e.target.closest(".ui-rating-distribution__row");
+		if (!r) return;
+		const was = r.getAttribute("aria-pressed") === "true";
+		$$$15(".ui-rating-distribution__row", el).forEach((x) => x.setAttribute("aria-pressed", String(x === r && !was)));
+		el.toggleAttribute("data-filtered", !was);
+	}));
+	UI.part("thumbs-rating", (el) => on$17(el, "click", (e) => {
+		const b = e.target.closest(".ui-thumbs-rating__btn");
+		if (!b) return;
+		const was = b.getAttribute("aria-pressed") === "true";
+		$$$15(".ui-thumbs-rating__btn", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b && !was)));
+		el.dispatchEvent(new CustomEvent("ui-rate", {
+			bubbles: true,
+			detail: was ? "none" : b.dataset.k
+		}));
+	}));
+	UI.part("rating-thanks", (el) => on$17(el, "ui-rate", (e) => {
+		$$17(".demo-rating-said", el).textContent = {
+			up: "고맙습니다",
+			down: "더 나아지겠습니다",
+			none: ""
+		}[e.detail];
+	}));
+	UI.part("like-button", (el) => on$17(el, "click", () => {
+		const now = el.getAttribute("aria-pressed") !== "true", c = $$17(".ui-like-button__count", el);
+		el.setAttribute("aria-pressed", String(now));
+		if (c) c.textContent = Number(c.textContent) + (now ? 1 : -1);
+		el.classList.remove("is-popped");
+		el.offsetWidth;
+		if (now) el.classList.add("is-popped");
+	}));
+	UI.part("emoji-reactions", (el) => {
+		const add = $$17("[data-add]", el), pick = $$17(".ui-emoji-reactions__pick", el);
+		const f = UI.float(add, pick, { onOpen: () => $$17("[role=menuitem]", pick).focus() });
+		const flip = (chip) => {
+			const mine = chip.getAttribute("aria-pressed") !== "true", n = $$17("span", chip);
+			n.textContent = Number(n.textContent) + (mine ? 1 : -1);
+			chip.setAttribute("aria-pressed", String(mine));
+			chip.setAttribute("aria-label", `${chip.dataset.t} ${n.textContent}`);
+			if (n.textContent === "0") chip.remove();
+		};
+		on$17(add, "click", f.toggle);
+		on$17(pick, "keydown", (e) => UI.rove(pick, "[role=menuitem]", e));
+		on$17(el, "click", (e) => {
+			const chip = e.target.closest(".ui-emoji-reactions__chip:not([data-add])");
+			if (chip) return flip(chip);
+			const it = e.target.closest("[role=menuitem]");
+			if (!it) return;
+			f.close(true);
+			const have = $$17(`.ui-emoji-reactions__chip[data-g="${it.dataset.g}"]`, el);
+			if (have) {
+				if (have.getAttribute("aria-pressed") !== "true") flip(have);
+				return;
+			}
+			add.parentElement.insertAdjacentHTML("beforebegin", reaction(it.dataset.g, it.dataset.t, 1, true));
+		});
+	});
+	UI.part("nps-scale", (el) => on$17(el, "ui-pick", (e) => {
+		const n = Number(e.detail.textContent), ends = el.parentElement.querySelector(".ui-nps-scale__ends");
+		ends.dataset.picked = n >= 9 ? "권하는 쪽" : n >= 7 ? "중간" : "권하지 않는 쪽";
+	}));
+	UI.part("review-card", (el) => on$17(el, "click", (e) => {
+		if (e.target.closest(".ui-review-card__more")) {
+			const open = el.toggleAttribute("data-expanded");
+			e.target.textContent = open ? "접기" : "더 보기";
+		}
+		const h = e.target.closest(".ui-review-card__help");
+		if (h) {
+			const now = h.getAttribute("aria-pressed") !== "true", n = $$17("span", h);
+			h.setAttribute("aria-pressed", String(now));
+			n.textContent = Number(n.textContent) + (now ? 1 : -1);
+		}
+	}));
+	UI.part("rating-prompt", (el) => {
+		on$17(el, "ui-rate", () => {
+			$$17(".ui-star-rating", el).hidden = true;
+			$$17(".ui-rating-prompt__title", el).hidden = true;
+			$$17(".ui-rating-prompt__thanks", el).hidden = false;
+			el.dataset.state = "thanked";
+		});
+		on$17($$17(".ui-rating-prompt__close", el), "click", () => el.dispatchEvent(new CustomEvent("ui-dismiss", { bubbles: true })));
+	});
+	UI.part("rating-prompt-demo", (el) => {
+		const again = $$17(".demo-rating-again", el), first = $$17(".ui-rating-prompt", el).outerHTML;
+		on$17(el, "ui-dismiss", () => {
+			$$17(".ui-rating-prompt", el).classList.add("is-leaving");
+			setTimeout(() => {
+				$$17(".ui-rating-prompt", el).hidden = true;
+				again.hidden = false;
+				again.focus();
+			}, 120);
+		});
+		on$17(again, "click", () => {
+			$$17(".ui-rating-prompt", el).outerHTML = first;
+			UI.init(el);
+			again.hidden = true;
+		});
+	});
+	// src/lib/ui/topics/share.ts
+	var { icon: icon$16, attrs: attrs$13, esc: esc$4, pic: pic$6, $: $$16, $$: $$$14, on: on$16 } = UI;
+	UI.icons({
+		"share-nodes": "<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><path d=\"m8.6 13.5 6.8 4\"/><path d=\"m15.4 6.5-6.8 4\"/>",
+		print: "<path d=\"M6 9V3h12v6\"/><path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"7\" rx=\"1\"/>"
+	});
+	var link = (code) => `https://example.com/s/${code}`;
+	var shown = (code) => `example.com/s/${code}`;
+	var copy = (text) => {
+		const legacy = () => {
+			const last = document.activeElement, t = document.createElement("textarea");
+			t.value = text;
+			t.readOnly = true;
+			t.className = "ui-vh";
+			t.style.position = "fixed";
+			t.style.top = "0";
+			($$$14("dialog[open]").pop() || document.body).append(t);
+			t.focus({ preventScroll: true });
+			t.select();
+			let ok = false;
+			try {
+				ok = document.execCommand("copy");
+			} catch (e) {
+				ok = false;
+			}
+			t.remove();
+			if (last && last.focus) last.focus({ preventScroll: true });
+			return ok;
+		};
+		try {
+			if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(() => true, legacy);
+		} catch (e) {}
+		return Promise.resolve(legacy());
+	};
+	var say$1 = (ok, text) => UI.toast(ok ? text : "복사하지 못했습니다", { type: ok ? "success" : "danger" });
+	var shareButton = (p = {}, more = "") => {
+		const v = {
+			type: "label",
+			glyph: "tray",
+			state: "default",
+			...p
+		};
+		return `<button type="button" ${attrs$13("share-button", v, "ui-button")}${v.state === "disabled" ? " disabled" : ""}${v.type === "icon-only" ? " aria-label=\"공유\"" : ""}${more ? " " + more : ""}>${icon$16(v.glyph === "nodes" ? "share-nodes" : "share")}${v.type === "icon-only" ? "" : "공유"}</button>`;
+	};
+	var targets = [
+		[
+			"link",
+			"링크 복사",
+			"링크를 복사했습니다"
+		],
+		[
+			"mail",
+			"메일",
+			"메일 쓰기 창을 엽니다"
+		],
+		[
+			"message",
+			"메시지",
+			"메시지 창을 엽니다"
+		],
+		[
+			"download",
+			"내려받기",
+			"내려받기를 시작합니다"
+		]
+	];
+	var sheetInner = (p, live) => `<span class="ui-bottom-sheet__handle"></span>
+    <div class="ui-share-sheet__head"><span class="ui-share-sheet__pic">${pic$6("plan")}</span><span class="ui-share-sheet__what"><b>1층 평면도</b><span>A-101 / PDF 2.4MB</span></span>${live ? `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기" data-close>${icon$16("close")}</button>` : ""}</div>
+    <ul class="ui-share-sheet__targets">${targets.map(([g, t, said]) => p.layout === "list" ? `<li><button type="button" class="ui-opt ui-share-sheet__target" data-target="${g}" data-said="${said}">${icon$16(g)}${t}</button></li>` : `<li><button type="button" class="ui-share-sheet__target" data-target="${g}" data-said="${said}"><span class="ui-share-sheet__glyph">${icon$16(g)}</span><span>${t}</span></button></li>`).join("")}</ul>`;
+	var copyLink = (p = {}, code = "a1b2") => {
+		const v = {
+			type: "field",
+			state: "default",
+			...p
+		}, done = v.state === "copied";
+		return v.type === "button" ? `<button type="button" ${attrs$13("copy-link", v, "ui-button")} data-ui="copy-link" data-link="${link(code)}">${icon$16(done ? "check" : "link")}<span class="ui-copy-link__label">${done ? "복사됨" : "링크 복사"}</span></button>` : `<div ${attrs$13("copy-link", v)} data-ui="copy-link" data-link="${link(code)}"><input class="ui-copy-link__url" readonly value="${shown(code)}" aria-label="공유 링크"><button type="button" class="ui-copy-link__button">${icon$16(done ? "check" : "copy")}<span class="ui-copy-link__label">${done ? "복사됨" : "복사"}</span></button></div>`;
+	};
+	var qrPath = (text) => {
+		let h = 0x811c9dc5;
+		for (let i = 0; i < text.length; i++) {
+			h ^= text.charCodeAt(i);
+			h = Math.imul(h, 16777619);
+		}
+		const rnd = () => {
+			h ^= h << 13;
+			h ^= h >>> 17;
+			h ^= h << 5;
+			return (h >>> 0) / 4294967296;
+		};
+		const n = 21, m = Array.from({ length: n }, () => Array(n).fill(null));
+		const finder = (r, c) => {
+			for (let y = -1; y <= 7; y++) for (let x = -1; x <= 7; x++) {
+				const yy = r + y, xx = c + x;
+				if (yy < 0 || xx < 0 || yy >= n || xx >= n) continue;
+				const ring = Math.max(Math.abs(y - 3), Math.abs(x - 3));
+				m[yy][xx] = ring <= 1 || ring === 3;
+			}
+		};
+		finder(0, 0);
+		finder(0, 14);
+		finder(14, 0);
+		for (let i = 8; i < 13; i++) {
+			m[6][i] = i % 2 === 0;
+			m[i][6] = i % 2 === 0;
+		}
+		m[13][8] = true;
+		let d = "";
+		for (let y = 0; y < n; y++) {
+			for (let x = 0; x < n; x++) if (m[y][x] === null) m[y][x] = rnd() < .48;
+			for (let x = 0; x < n; x++) {
+				if (!m[y][x]) continue;
+				let w = 1;
+				while (x + w < n && m[y][x + w]) w++;
+				d += `M${x} ${y}h${w}v1h-${w}z`;
+				x += w;
+			}
+		}
+		return d;
+	};
+	var qrTile = (code) => `<span class="ui-qr-code__tile"><svg viewBox="0 0 21 21" shape-rendering="crispEdges" role="img" aria-label="QR 코드 견본 무늬"><path d="${qrPath(link(code))}"/></svg></span>`;
+	var qr = (p = {}, code = "a1b2") => {
+		const v = {
+			size: "m",
+			label: "true",
+			...p
+		};
+		return `<figure ${attrs$13("qr-code", v)}>${qrTile(code)}${v.label === "true" ? `<figcaption class="ui-qr-code__label">${shown(code)}</figcaption>` : ""}</figure>`;
+	};
+	var mailChip = (a, off) => `<span class="ui-chip" data-type="input" data-value="${esc$4(a)}">${esc$4(a)}<button type="button" class="ui-chip__remove" aria-label="${esc$4(a)} 빼기"${off ? " disabled" : ""}>${icon$16("close", "s")}</button></span>`;
+	var inviteField = (p = {}) => {
+		const v = {
+			state: "default",
+			...p
+		}, id = UI.uid("invite"), off = v.state === "disabled", bad = v.state === "error";
+		return `<div ${attrs$13("invite-field", v)} data-ui="invite-field"><label class="ui-label" for="${id}">사람 초대</label>
+      <div class="ui-invite-field__box">${mailChip("lee@example.com", off)}<input class="ui-invite-field__input" id="${id}" type="text" inputmode="email" autocomplete="off" spellcheck="false" placeholder="메일 주소"${bad ? " value=\"lee@exam\" aria-invalid=\"true\"" : ""}${off ? " disabled" : ""}></div>
+      <div class="ui-invite-field__foot"><span class="ui-help"${bad ? " data-tone=\"error\"" : ""} aria-live="polite">${bad ? "메일 주소가 아닙니다" : "Enter로 더합니다"}</span><button type="button" class="ui-button ui-invite-field__send" data-variant="primary" data-size="s"${off ? " disabled" : ""}>1명 초대</button></div></div>`;
+	};
+	var levels = [
+		[
+			"view",
+			"보기",
+			"eye"
+		],
+		[
+			"comment",
+			"댓글",
+			"message"
+		],
+		[
+			"edit",
+			"편집",
+			"edit"
+		]
+	];
+	var levelName = (id) => (levels.find((l) => l[0] === id) || levels[0])[1];
+	var access = (p = {}, who = "") => {
+		const v = {
+			level: "view",
+			expanded: "false",
+			state: "default",
+			...p
+		}, still = v.expanded === "true";
+		return `<div ${attrs$13("access-level", v)}${still ? "" : " data-ui=\"menu access-level\""}${who ? ` data-who="${esc$4(who)}"` : ""}>
+      <button type="button" class="ui-access-level__button" aria-haspopup="menu" aria-expanded="${v.open}"${who ? ` aria-label="${esc$4(who)} 권한: ${levelName(v.level)}"` : ""}${v.state === "disabled" ? " disabled" : ""}><span class="ui-access-level__value">${levelName(v.level)}</span>${icon$16("chevron-down", "s")}</button>
+      <div class="ui-float" role="menu" data-align="end"${still ? " data-static" : " hidden"}>${levels.map(([id, t, g]) => `<button type="button" class="ui-opt" role="menuitemradio" tabindex="-1" aria-checked="${id === v.level}" data-value="${id}">${icon$16(g)}${t}</button>`).join("")}${who ? `<hr class="ui-sep"><button type="button" class="ui-opt" role="menuitem" tabindex="-1" data-tone="danger" data-value="remove">${icon$16("close")}권한 없애기</button>` : ""}</div></div>`;
+	};
+	var embedLines = (w) => `<b>&lt;iframe</b>\n  src=<i>"//example.com/e/a1b2"</i>\n  width=<i>"${w === "fluid" ? "100%" : "640"}"</i> height=<i>"360"</i><b>&gt;</b>\n<b>&lt;/iframe&gt;</b>`;
+	var embed = (p = {}, left = "") => {
+		const v = {
+			width: "fixed",
+			state: "default",
+			...p
+		}, done = v.state === "copied";
+		return `<div ${attrs$13("embed-code", v)} data-ui="embed-code"><div class="ui-embed-code__bar">${left || "<span class=\"ui-embed-code__lang\">HTML</span>"}<button type="button" class="ui-embed-code__copy">${icon$16(done ? "check" : "copy", "s")}<span>${done ? "복사됨" : "복사"}</span></button></div><pre class="ui-embed-code__code" tabindex="0" aria-label="임베드 코드"><code>${embedLines(v.width)}</code></pre></div>`;
+	};
+	var formats = [
+		[
+			"pdf",
+			"PDF 문서",
+			"file-text"
+		],
+		[
+			"png",
+			"PNG 그림",
+			"image"
+		],
+		[
+			"dwg",
+			"DWG 도면",
+			"layers"
+		]
+	];
+	var exportMenu = (p = {}, align = "") => {
+		const v = {
+			expanded: "false",
+			state: "default",
+			...p
+		}, still = v.expanded === "true";
+		return `<div ${attrs$13("export-menu", v)}${still ? "" : " data-ui=\"menu\""}>
+      <button type="button" class="ui-button ui-export-menu__button" aria-haspopup="menu" aria-expanded="${v.open}"${["hover", "focus"].includes(v.state) ? ` data-state="${v.state}"` : ""}${v.state === "disabled" ? " disabled" : ""}>${icon$16("download")}내보내기${icon$16("chevron-down", "s")}</button>
+      <div class="ui-float" role="menu"${align ? ` data-align="${align}"` : ""}${still ? " data-static" : " hidden"}>${formats.map(([ext, t, g]) => `<button type="button" class="ui-opt" role="menuitem" tabindex="-1" data-ext="${ext}">${icon$16(g)}${t}<span class="ui-export-menu__ext">.${ext}</span></button>`).join("")}<hr class="ui-sep"><button type="button" class="ui-opt" role="menuitem" tabindex="-1" data-ext="print">${icon$16("print")}인쇄<span class="ui-export-menu__ext">Ctrl P</span></button></div></div>`;
+	};
+	var people = [
+		[
+			"김",
+			"김 팀장",
+			"보는 중",
+			"solid"
+		],
+		[
+			"이",
+			"이 실장",
+			"고치는 중"
+		],
+		[
+			"박",
+			"박 사원",
+			"보는 중"
+		]
+	];
+	var rest = [
+		[
+			"정",
+			"정 주임",
+			"10분 전"
+		],
+		[
+			"최",
+			"최 대리",
+			"어제"
+		],
+		[
+			"한",
+			"한 사원",
+			"어제"
+		]
+	];
+	var collaborators = (p = {}) => {
+		const v = {
+			size: "m",
+			overflow: "true",
+			...p
+		}, sz = v.size === "s" ? " data-size=\"s\"" : "";
+		return `<div ${attrs$13("collaborator-avatars", v)} data-ui="collaborator-avatars" role="group" aria-label="함께 보는 사람 ${people.length + (v.overflow === "true" ? rest.length : 0)}명">${people.map(([a, name, doing, tone]) => `<span class="ui-collaborator-avatars__item ui-tooltip-anchor"><span class="ui-avatar ui-collaborator-avatars__face"${sz}${tone ? ` data-tone="${tone}"` : ""} tabindex="0" role="img" aria-label="${name}, ${doing}">${a}</span><span class="ui-tooltip" data-side="bottom" aria-hidden="true">${name} · ${doing}</span></span>`).join("")}${v.overflow === "true" ? `<span class="ui-collaborator-avatars__item"><button type="button" class="ui-avatar ui-collaborator-avatars__face ui-collaborator-avatars__more"${sz} aria-haspopup="true" aria-expanded="false" aria-label="${rest.length}명 더 보기">+${rest.length}</button><ul class="ui-float ui-collaborator-avatars__list" data-align="end" aria-label="나머지 사람" hidden>${rest.map(([a, name, when]) => `<li><span class="ui-avatar" data-size="s">${a}</span><span>${name}</span><i>${when}</i></li>`).join("")}</ul></span>` : ""}</div>`;
+	};
+	var mini$1 = (label, inner, extra = "") => `<button type="button" class="demo-mini" aria-label="${label}" ${extra}>${inner}</button>`;
+	var row$1 = (html) => `<div class="demo-share-row">${html}</div>`;
+	var opt = (g, t, said, more = "") => `<button type="button" class="ui-opt" role="menuitem" tabindex="-1" data-said="${said}"${more}>${icon$16(g)}${t}</button>`;
+	var share = {
+		id: "share",
+		ko: "공유",
+		en: "Share",
+		group: "parts",
+		note: "남에게 보내고 함께 보는 것",
+		items: [
+			{
+				id: "share-button",
+				ko: "공유 버튼",
+				en: "Share button",
+				also: ["공유하기", "쉐어 버튼"],
+				keywords: [
+					"상자에서 화살표가 위로 나가는 그림",
+					"점 세 개가 선으로 이어진 그림",
+					"남에게 보내는 단추",
+					"공유하기 단추"
+				],
+				use: "보는 것을 남에게 보내게 할 때.",
+				diff: {
+					"share-sheet": "여는 단추일 뿐, 판은 따로다",
+					"export-menu": "파일이 아니라 사람에게 보낸다"
+				},
+				props: {
+					type: ["label", "icon-only"],
+					glyph: ["tray", "nodes"],
+					state: [
+						"default",
+						"hover",
+						"pressed",
+						"focus",
+						"disabled"
+					]
+				},
+				labels: {
+					label: "글과 함께",
+					"icon-only": "아이콘만",
+					glyph: "그림",
+					tray: "상자와 화살표",
+					nodes: "이어진 점"
+				},
+				parts: {
+					"아이콘": "icon",
+					"글": "label"
+				},
+				tokens: ["color/press", "size/control"],
+				render: (p) => shareButton(p),
+				stage: () => `<div class="demo-share-card"><span class="demo-share-card__pic">${pic$6("plan")}</span><div class="demo-share-card__body"><b>1층 평면도</b><span class="demo-share-meta">A-101 / 1:200</span>
+          <span class="demo-share-anchor" data-ui="menu share-menu">${shareButton({}, "aria-haspopup=\"menu\" aria-expanded=\"false\"")}<div class="ui-float" role="menu" hidden>${opt("link", "링크 복사", "링크를 복사했습니다", " data-copy=\"true\"")}${opt("mail", "메일로 보내기", "메일 쓰기 창을 엽니다")}${opt("message", "메시지로 보내기", "메시지 창을 엽니다")}</div></span></div></div>`
+			},
+			{
+				id: "share-sheet",
+				ko: "공유 시트",
+				en: "Share sheet",
+				also: [
+					"공유 창",
+					"공유하기 시트",
+					"액티비티 뷰"
+				],
+				keywords: [
+					"공유를 누르면 밑에서 올라오는 판",
+					"동그란 아이콘이 줄지어 있는 판",
+					"어디로 보낼지 고르는 창",
+					"링크 메일 메시지 고르기"
+				],
+				use: "어디로 보낼지 고르게 할 때.",
+				diff: {
+					"bottom-sheet": "바텀시트에 보낼 곳을 담았다",
+					"share-button": "단추가 아니라 열리는 판",
+					"export-menu": "형식이 아니라 보낼 곳을 고른다"
+				},
+				props: { layout: ["grid", "list"] },
+				labels: {
+					grid: "동그란 아이콘",
+					list: "줄 목록"
+				},
+				parts: {
+					"손잡이": "handle",
+					"보내는 것": "preview",
+					"보낼 곳": "target",
+					"막": "scrim"
+				},
+				tokens: [
+					"color/ground-2",
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"type/label",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"space/2",
+					"space/3",
+					"radius/s",
+					"radius/pill",
+					"line/hair",
+					"motion/fast"
+				],
+				render: (p) => `<div ${attrs$13("share-sheet", p, "ui-layer ui-bottom-sheet")} data-static role="dialog" aria-label="공유">${sheetInner(p, false)}</div>`,
+				stage: (p) => {
+					const id = UI.uid("share");
+					return row$1(mini$1("공유 시트 열기", "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"share-panel\"></i><i data-at=\"share-handle\"></i>" + [
+						0,
+						1,
+						2,
+						3
+					].map((i) => `<i data-at="share-dot" style="--_i:${i}"></i>`).join(""), `data-open="#${id}"`) + shareButton({}, `data-open="#${id}"`) + `<dialog class="ui-layer ui-bottom-sheet ui-share-sheet" data-layout="grid" id="${id}" aria-label="공유" data-ui="share-sheet">${sheetInner(p, true)}</dialog>`);
+				}
+			},
+			{
+				id: "copy-link",
+				ko: "링크 복사",
+				en: "Copy link",
+				also: ["주소 복사", "URL 복사"],
+				keywords: [
+					"주소 옆 복사 단추",
+					"누르면 복사됨으로 바뀜",
+					"링크 주소가 적힌 칸",
+					"주소 베껴 가기"
+				],
+				use: "주소를 한 번에 복사하게 할 때.",
+				diff: {
+					"embed-code": "주소 한 줄만 복사한다",
+					"share-button": "고를 것 없이 바로 복사한다"
+				},
+				props: {
+					type: ["field", "button"],
+					state: [
+						"default",
+						"hover",
+						"focus",
+						"copied"
+					]
+				},
+				labels: {
+					field: "주소와 함께",
+					button: "단추만",
+					copied: "복사됨"
+				},
+				parts: {
+					"주소": "url",
+					"복사 단추": "copy-button"
+				},
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/press",
+					"color/ink-3",
+					"color/ink-4",
+					"color/line",
+					"color/ok",
+					"type/body",
+					"type/small",
+					"font/mono",
+					"space/2",
+					"size/control",
+					"radius/s",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => copyLink(p),
+				stage: () => `<div class="demo-share-stack"><span class="ui-label">공유 링크</span>${copyLink()}<span class="ui-help">${icon$16("globe", "s")}링크가 있으면 누구나 볼 수 있습니다</span></div>`
+			},
+			{
+				id: "qr-code",
+				ko: "QR 코드",
+				en: "QR code",
+				also: ["큐알", "큐알 코드"],
+				keywords: [
+					"네모난 점 무늬",
+					"카메라로 찍는 네모",
+					"세 귀퉁이에 네모가 있는 무늬",
+					"휴대폰으로 여는 코드"
+				],
+				use: "휴대폰 카메라로 열게 할 때.",
+				more: "여기 그린 무늬는 견본이어서 카메라로 읽히지 않습니다.",
+				diff: { "copy-link": "붙여 넣지 않고 찍어서 연다" },
+				props: {
+					size: [
+						"m",
+						"s",
+						"l"
+					],
+					label: ["true", "false"]
+				},
+				labels: { label: "주소 표시" },
+				parts: {
+					"무늬": "modules",
+					"위치 잡는 네모": "finder-pattern",
+					"둘레 여백": "quiet-zone",
+					"주소": "label"
+				},
+				tokens: [
+					"color/surface",
+					"color/ink",
+					"color/ink-3",
+					"color/line",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"radius/s",
+					"line/hair",
+					"motion/fast",
+					"motion/slow",
+					"motion/ease"
+				],
+				render: (p) => qr(p),
+				stage: () => {
+					const id = UI.uid("qr");
+					return `<div class="demo-share-qr" data-ui="share-qr"><button type="button" class="ui-qr-code" data-size="m" data-open="#${id}" aria-label="QR 코드 크게 보기">${qrTile("a1b2")}</button>
+          <div class="demo-share-qr__side"><b>휴대폰으로 열기</b><span class="demo-share-meta" data-qr-url>${shown("a1b2")}</span><span class="demo-share-note">견본 무늬, 읽히지 않습니다</span><button type="button" class="ui-button" data-size="s" data-qr-new>${icon$16("refresh", "s")}새 링크</button></div>
+          <dialog class="ui-layer ui-modal" data-size="s" id="${id}" aria-label="QR 코드"><header class="ui-modal__head"><h2>휴대폰으로 열기</h2><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기" data-close>${icon$16("close")}</button></header><div class="ui-modal__body demo-share-qr__big">${qr({ size: "l" })}<p class="demo-share-note">견본 무늬입니다. 실제 제품에서는 주소를 담은 코드가 들어갑니다.</p></div></dialog></div>`;
+				}
+			},
+			{
+				id: "invite-field",
+				ko: "초대 입력",
+				en: "Invite field",
+				also: [
+					"초대하기",
+					"멤버 초대",
+					"받는 사람 칸"
+				],
+				keywords: [
+					"메일 주소가 알약으로 바뀌는 칸",
+					"여러 사람 주소 넣기",
+					"엔터 치면 꼬리표가 됨",
+					"초대 보내기"
+				],
+				use: "여러 사람을 주소로 초대할 때.",
+				diff: {
+					"access-level": "사람을 더한다, 권한은 따로",
+					chip: "칩을 담는 입력 칸",
+					"text-field": "값 여럿이 칩으로 쌓인다"
+				},
+				props: { state: [
+					"default",
+					"focus",
+					"error",
+					"disabled"
+				] },
+				parts: {
+					"라벨": "label",
+					"주소 칩": "address-chip",
+					"입력": "input",
+					"도움말": "helper-text",
+					"보내기": "send-button"
+				},
+				tokens: [
+					"color/surface",
+					"color/ground-2",
+					"color/ink-3",
+					"color/ink-4",
+					"color/line",
+					"color/line-2",
+					"color/danger",
+					"type/body",
+					"space/1",
+					"space/2",
+					"size/control",
+					"radius/s",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => inviteField(p)
+			},
+			{
+				id: "access-level",
+				ko: "접근 권한",
+				en: "Access level",
+				also: [
+					"권한 설정",
+					"역할 선택",
+					"퍼미션"
+				],
+				keywords: [
+					"이름 옆 보기 편집 고르기",
+					"사람마다 권한 바꾸기",
+					"보기 댓글 편집",
+					"누가 고칠 수 있는지"
+				],
+				use: "사람마다 할 수 있는 일을 정할 때.",
+				diff: {
+					"invite-field": "이미 들어온 사람의 권한",
+					select: "사람 한 줄에 붙는 작은 것"
+				},
+				props: {
+					level: [
+						"view",
+						"comment",
+						"edit"
+					],
+					expanded: ["false", "true"],
+					state: [
+						"default",
+						"hover",
+						"focus",
+						"disabled"
+					]
+				},
+				labels: {
+					level: "권한",
+					view: "보기",
+					comment: "댓글",
+					edit: "편집"
+				},
+				parts: {
+					"고른 권한": "value",
+					"화살표": "chevron",
+					"목록": "menu",
+					"항목": "option"
+				},
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/press",
+					"color/ink-3",
+					"color/line",
+					"color/focus",
+					"type/label",
+					"space/1",
+					"space/2",
+					"size/control-s",
+					"radius/s",
+					"line/hair",
+					"motion/fast"
+				],
+				render: (p) => access(p),
+				stage: () => `<ul class="demo-share-people" data-ui="share-people">
+          <li><span class="ui-avatar" data-size="s" data-tone="solid">김</span><span class="demo-share-people__name">김 팀장<i>나</i></span><span class="demo-share-people__owner">소유자</span></li>
+          <li data-name="이 실장"><span class="ui-avatar" data-size="s">이</span><span class="demo-share-people__name">이 실장</span>${access({ level: "edit" }, "이 실장")}</li>
+          <li data-name="박 사원"><span class="ui-avatar" data-size="s">박</span><span class="demo-share-people__name">박 사원</span>${access({ level: "view" }, "박 사원")}</li></ul>`
+			},
+			{
+				id: "embed-code",
+				ko: "임베드 코드",
+				en: "Embed code",
+				also: [
+					"퍼가기",
+					"삽입 코드",
+					"소스 코드 복사"
+				],
+				keywords: [
+					"꺾쇠 글자가 든 상자",
+					"다른 사이트에 끼워 넣는 코드",
+					"코드 복사 단추",
+					"아이프레임"
+				],
+				use: "다른 페이지에 끼워 넣게 할 때.",
+				diff: { "copy-link": "주소가 아니라 코드를 준다" },
+				props: {
+					width: ["fixed", "fluid"],
+					state: ["default", "copied"]
+				},
+				labels: {
+					width: "폭",
+					fixed: "고정 폭",
+					fluid: "폭에 맞춤",
+					copied: "복사됨"
+				},
+				parts: {
+					"머리줄": "bar",
+					"코드": "code-block",
+					"복사 단추": "copy-button"
+				},
+				tokens: [
+					"color/ground-2",
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/ok",
+					"color/info",
+					"type/label",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"space/2",
+					"size/control-s",
+					"radius/s",
+					"radius/m",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => embed(p),
+				stage: () => embed({}, `<div class="ui-segmented-control" data-size="s" role="radiogroup" aria-label="폭" data-ui="radios"><button type="button" role="radio" data-value="fixed" aria-checked="true" tabindex="0">고정</button><button type="button" role="radio" data-value="fluid" aria-checked="false" tabindex="-1">맞춤</button></div>`)
+			},
+			{
+				id: "export-menu",
+				ko: "내보내기 메뉴",
+				en: "Export menu",
+				also: [
+					"익스포트",
+					"다운로드 메뉴",
+					"다른 형식으로 저장"
+				],
+				keywords: [
+					"누르면 파일 형식이 펼쳐지는 단추",
+					"PDF PNG 고르기",
+					"아래 화살표가 붙은 내려받기 단추",
+					"파일로 저장"
+				],
+				use: "어떤 파일로 받을지 고르게 할 때.",
+				diff: {
+					select: "값이 아니라 할 일을 고른다",
+					"dropdown-menu": "옮겨 가지 않고 파일로 낸다",
+					"share-sheet": "보낼 곳이 아니라 형식을 고른다"
+				},
+				props: {
+					expanded: ["false", "true"],
+					state: [
+						"default",
+						"hover",
+						"focus",
+						"disabled"
+					]
+				},
+				parts: {
+					"단추": "trigger",
+					"목록": "menu",
+					"형식": "format-item",
+					"확장자": "extension"
+				},
+				tokens: [
+					"color/press",
+					"color/ink-3",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"space/2",
+					"space/4",
+					"motion/fast"
+				],
+				render: (p) => exportMenu(p),
+				stage: () => `<div class="demo-share-file" data-ui="share-export"><div class="demo-share-file__top"><span class="demo-share-file__name">${icon$16("file")}<b>배치도</b></span>${exportMenu({}, "end")}</div><p class="demo-share-file__out" aria-live="polite"><span>형식을 골라 파일로 받습니다</span></p></div>`
+			},
+			{
+				id: "collaborator-avatars",
+				ko: "협업자 아바타",
+				en: "Collaborator avatars",
+				also: [
+					"아바타 그룹",
+					"아바타 스택",
+					"참여자 표시",
+					"페이스파일"
+				],
+				keywords: [
+					"겹쳐진 동그란 얼굴들",
+					"더하기 숫자 동그라미",
+					"같이 보는 사람들",
+					"누가 들어와 있는지"
+				],
+				use: "함께 보는 사람을 한눈에 보일 때.",
+				diff: {
+					avatar: "여럿을 겹치고 나머지는 +N",
+					"access-level": "누가 있는지만, 권한은 없다"
+				},
+				props: {
+					size: ["m", "s"],
+					overflow: ["true", "false"]
+				},
+				labels: { overflow: "넘침 +N" },
+				parts: {
+					"얼굴": "avatar",
+					"넘침": "overflow-count",
+					"이름표": "tooltip",
+					"나머지 목록": "overflow-list"
+				},
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-3",
+					"type/small",
+					"font/mono",
+					"space/2",
+					"space/3",
+					"motion/fast"
+				],
+				render: (p) => collaborators(p),
+				stage: () => `<div class="demo-screen demo-share-doc"><div class="demo-share-doc__bar"><span class="demo-share-file__name">${icon$16("file")}<b>회의록</b></span>${collaborators()}</div><div class="demo-lines"></div></div>`
+			}
+		]
+	};
+	UI.part("copy-link", (el) => {
+		const b = el.matches("button") ? el : $$16(".ui-copy-link__button", el), field = $$16(".ui-copy-link__url", el);
+		if (el.dataset.state === "copied") return;
+		const glyph = b.innerHTML, done = icon$16("check") + "<span class=\"ui-copy-link__label\">복사됨</span>";
+		let timer;
+		if (field) on$16(field, "focus", () => field.select());
+		on$16(b, "click", () => {
+			copy(el.dataset.link).then((ok) => {
+				say$1(ok, "링크를 복사했습니다");
+				if (!ok) {
+					if (field) {
+						field.focus();
+						field.select();
+					}
+					return;
+				}
+				el.dataset.state = "copied";
+				b.innerHTML = done;
+				clearTimeout(timer);
+				timer = setTimeout(() => {
+					el.dataset.state = "default";
+					b.innerHTML = glyph;
+				}, 1600);
+			});
+		});
+	});
+	UI.part("share-sheet", (el) => {
+		on$16(el, "click", (e) => {
+			const t = e.target.closest(".ui-share-sheet__target");
+			if (!t) return;
+			const did = t.dataset.target === "link" ? copy(link("a1b2")) : Promise.resolve(true);
+			const closed = new Promise((res) => on$16(el, "close", res, { once: true }));
+			UI.close(el);
+			Promise.all([did, closed]).then(([ok]) => say$1(ok, t.dataset.said));
+		});
+		on$16(el, "keydown", (e) => {
+			const k = {
+				ArrowRight: 1,
+				ArrowLeft: -1
+			}[e.key], list = $$$14(".ui-share-sheet__target", el), i = list.indexOf(document.activeElement);
+			if (!k || i < 0) return;
+			e.preventDefault();
+			list[(i + k + list.length) % list.length].focus();
+		});
+	});
+	UI.part("share-menu", (el) => {
+		on$16(el, "ui-pick", (e) => {
+			const it = e.detail;
+			(it.dataset.copy ? copy(link("a1b2")) : Promise.resolve(true)).then((ok) => say$1(ok, it.dataset.said));
+		});
+	});
+	UI.part("share-qr", (el) => {
+		const codes = [
+			"a1b2",
+			"k7m3",
+			"p4x9",
+			"t2c8"
+		];
+		let i = 0;
+		on$16($$16("[data-qr-new]", el), "click", () => {
+			i = (i + 1) % codes.length;
+			const d = qrPath(link(codes[i]));
+			$$$14(".ui-qr-code__tile", el).forEach((t) => {
+				$$16("path", t).setAttribute("d", d);
+				t.classList.remove("is-new");
+				t.offsetWidth;
+				t.classList.add("is-new");
+			});
+			$$16("[data-qr-url]", el).textContent = shown(codes[i]);
+			$$$14(".ui-qr-code__label", el).forEach((l) => {
+				l.textContent = shown(codes[i]);
+			});
+			UI.toast("새 링크를 만들었습니다. 앞의 링크는 닫혔습니다");
+		});
+	});
+	UI.part("invite-field", (el) => {
+		const box = $$16(".ui-invite-field__box", el), input = $$16(".ui-invite-field__input", el), help = $$16(".ui-help", el), send = $$16(".ui-invite-field__send", el);
+		if (input.disabled) return;
+		const hint = "Enter로 더합니다";
+		const chips = () => $$$14(".ui-chip", box);
+		const tell = (text, error) => {
+			help.textContent = text;
+			if (error) help.dataset.tone = "error";
+			else delete help.dataset.tone;
+			el.dataset.state = error ? "error" : "default";
+			if (error) input.setAttribute("aria-invalid", "true");
+			else input.removeAttribute("aria-invalid");
+		};
+		const sync = () => {
+			const n = chips().length;
+			send.disabled = !n;
+			send.textContent = n ? `${n}명 초대` : "초대";
+		};
+		const add = (raw) => {
+			const left = [];
+			let why = "";
+			raw.split(/[\s,;]+/).filter(Boolean).forEach((a) => {
+				if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(a)) {
+					left.push(a);
+					why = "메일 주소가 아닙니다";
+				} else if (chips().some((c) => c.dataset.value === a.toLowerCase())) why = why || "이미 넣은 주소입니다";
+				else input.insertAdjacentHTML("beforebegin", mailChip(a.toLowerCase()));
+			});
+			input.value = left.join(" ");
+			tell(why || hint, !!why);
+			sync();
+			box.scrollTop = box.scrollHeight;
+			return !why;
+		};
+		on$16(input, "keydown", (e) => {
+			if (e.isComposing) return;
+			if (e.key === "Enter" || e.key === "," || e.key === " ") {
+				e.preventDefault();
+				add(input.value);
+			} else if (e.key === "Backspace" && !input.value) {
+				const last = chips().pop();
+				if (last) {
+					last.remove();
+					tell(hint);
+					sync();
+				}
+			}
+		});
+		on$16(input, "paste", (e) => {
+			const text = (e.clipboardData || window.clipboardData).getData("text");
+			if (!/[\s,;]/.test(text.trim())) return;
+			e.preventDefault();
+			add(input.value + " " + text);
+		});
+		on$16(input, "input", () => {
+			if (el.dataset.state === "error") tell(hint);
+		});
+		on$16(input, "blur", () => {
+			if (input.value.trim()) add(input.value);
+		});
+		on$16(box, "click", (e) => {
+			const x = e.target.closest(".ui-chip__remove");
+			if (x) {
+				x.closest(".ui-chip").remove();
+				tell(hint);
+				sync();
+			}
+			if (x || e.target === box) input.focus();
+		});
+		on$16(send, "click", () => {
+			const n = chips().length;
+			if (!n) return;
+			chips().forEach((c) => c.remove());
+			tell("초대를 보냈습니다");
+			sync();
+			input.focus();
+			UI.toast(`${n}명에게 초대를 보냈습니다`, { type: "success" });
+		});
+		if (el.dataset.state !== "error") sync();
+	});
+	UI.part("access-level", (el) => {
+		const b = $$16(".ui-access-level__button", el), val = $$16(".ui-access-level__value", el);
+		on$16(el, "ui-pick", (e) => {
+			const v = e.detail.dataset.value;
+			if (v === "remove") return el.dispatchEvent(new CustomEvent("ui-remove", { bubbles: true }));
+			el.dataset.level = v;
+			val.textContent = levelName(v);
+			if (el.dataset.who) b.setAttribute("aria-label", `${el.dataset.who} 권한: ${levelName(v)}`);
+		});
+	});
+	UI.part("share-people", (el) => {
+		on$16(el, "ui-remove", (e) => {
+			const li = e.target.closest("li");
+			li.hidden = true;
+			const next = $$16("li:not([hidden]) .ui-access-level__button", el);
+			if (next) next.focus();
+			UI.snackbar(`${li.dataset.name}의 권한을 없앴습니다`, {
+				action: "되돌리기",
+				onAction: () => {
+					li.hidden = false;
+					$$16(".ui-access-level__button", li).focus();
+				}
+			});
+		});
+	});
+	UI.part("embed-code", (el) => {
+		const b = $$16(".ui-embed-code__copy", el), code = $$16("code", el);
+		if (el.dataset.state === "copied") return;
+		const glyph = b.innerHTML;
+		let timer;
+		on$16(b, "click", () => {
+			copy(code.textContent).then((ok) => {
+				say$1(ok, "코드를 복사했습니다");
+				if (!ok) return;
+				el.dataset.state = "copied";
+				b.innerHTML = icon$16("check", "s") + "<span>복사됨</span>";
+				clearTimeout(timer);
+				timer = setTimeout(() => {
+					el.dataset.state = "default";
+					b.innerHTML = glyph;
+				}, 1600);
+			});
+		});
+		on$16(el, "ui-pick", (e) => {
+			el.dataset.width = e.detail.dataset.value;
+			code.innerHTML = embedLines(el.dataset.width);
+		});
+	});
+	UI.part("share-export", (el) => {
+		const out = $$16(".demo-share-file__out", el);
+		on$16(el, "ui-pick", (e) => {
+			const ext = e.detail.dataset.ext;
+			if (ext === "print") {
+				out.innerHTML = `${icon$16("print", "s")}<span>인쇄 창으로 보냈습니다</span>`;
+				return UI.toast("인쇄 창을 엽니다");
+			}
+			out.innerHTML = `${icon$16("check", "s")}<b>배치도.${ext}</b><span>내보냄</span>`;
+			UI.toast(`${ext.toUpperCase()} 파일로 내보냈습니다`, { type: "success" });
+		});
+	});
+	UI.part("collaborator-avatars", (el) => {
+		const b = $$16(".ui-collaborator-avatars__more", el), panel = $$16(".ui-collaborator-avatars__list", el);
+		if (!b || !panel) return;
+		on$16(b, "click", UI.float(b, panel).toggle);
+	});
+	// src/lib/ui/topics/layout.ts
+	var { icon: icon$15, attrs: attrs$12, pic: pic$5, $: $$15, $$: $$$13, on: on$15 } = UI;
+	var read$1 = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim().replace(/px$/, "");
+	var val = (name) => `<span class="ui-mono" data-val="${name}">${UI.esc(read$1(name))}</span>`;
+	var seg$1 = (label, list, current) => `<span class="ui-segmented-control" data-size="s" role="radiogroup" aria-label="${label}" data-ui="radios">${list.map(([v, html, name]) => `<button type="button" role="radio" data-value="${v}" aria-checked="${v === current}" tabindex="${v === current ? 0 : -1}"${name ? ` aria-label="${name}"` : ""}>${html}</button>`).join("")}</span>`;
+	var GRID = {
+		desktop: {
+			n: 12,
+			m: "--space-6",
+			g: "--space-5",
+			ko: "PC",
+			glyph: "monitor"
+		},
+		tablet: {
+			n: 8,
+			m: "--space-5",
+			g: "--space-4",
+			ko: "태블릿",
+			glyph: "tablet"
+		},
+		phone: {
+			n: 4,
+			m: "--space-4",
+			g: "--space-3",
+			ko: "휴대폰",
+			glyph: "phone"
+		}
+	};
+	var SPLITS = [
+		"12",
+		"6-6",
+		"4-4-4",
+		"8-4",
+		"3-9"
+	];
+	var SPANS = {
+		desktop: {
+			12: [12],
+			"6-6": [6, 6],
+			"4-4-4": [
+				4,
+				4,
+				4
+			],
+			"8-4": [8, 4],
+			"3-9": [3, 9]
+		},
+		tablet: {
+			12: [8],
+			"6-6": [4, 4],
+			"4-4-4": [
+				4,
+				4,
+				4
+			],
+			"8-4": [5, 3],
+			"3-9": [2, 6]
+		},
+		phone: {
+			12: [4],
+			"6-6": [4, 4],
+			"4-4-4": [
+				4,
+				4,
+				4
+			],
+			"8-4": [4, 4],
+			"3-9": [4, 4]
+		}
+	};
+	var splitName = (s) => s.split("-").join(" + ");
+	var layoutGrid = (p) => {
+		const w = GRID[p.width], n = w.n, spans = SPANS[p.width][p.split];
+		return `<span ${attrs$12("layout-grid", p)} data-ui="layout-values">
+      <span class="ui-layout-grid__marks" data-row="top"><span class="ui-layout-grid__mark" data-is="margin"><span>여백 ${val(w.m)}</span></span><span class="ui-layout-grid__mark" data-is="column" style="grid-column:${n}"><span>단 <span class="ui-mono">${n}</span></span></span></span>
+      <span class="ui-layout-grid__frame"><span class="ui-layout-grid__cols">${"<i></i>".repeat(n)}</span><span class="ui-layout-grid__blocks">${spans.map((s) => `<i style="grid-column:span ${s}"><span class="ui-mono">${s}</span></i>`).join("")}</span></span>
+      <span class="ui-layout-grid__marks" data-row="bottom"><span class="ui-layout-grid__mark" data-is="gutter"><span>거터 ${val(w.g)}</span></span></span>
+    </span>`;
+	};
+	var COLS = {
+		"1-1": "1 : 1",
+		"2-1": "2 : 1",
+		"1-2": "1 : 2",
+		"1-1-1": "1 : 1 : 1",
+		"1-1-1-1": "1 : 1 : 1 : 1"
+	};
+	var blockNames = [
+		"평면",
+		"단면",
+		"입면",
+		"배치"
+	];
+	var columnSplits = (p) => `<span ${attrs$12("column-splits", p)}><span class="ui-column-splits__head"><b>도면</b><span class="ui-mono">${COLS[p.split]}</span></span><span class="ui-column-splits__body">${p.split.split("-").map((_, i) => `<span class="ui-column-splits__block"><b>${blockNames[i]}</b><i class="demo-lines"></i></span>`).join("")}</span></span>`;
+	var workFrame = () => `<span class="demo-layout-work__rail"><i></i><i></i><i></i></span>
+    <span class="demo-layout-work__side"><i class="demo-lines"></i></span>
+    <span class="demo-layout-work__main">${pic$5("plan")}</span>
+    <span class="demo-layout-work__aside"><i class="demo-lines"></i></span>`;
+	var SHEETS = [
+		[
+			"배치도",
+			"A-001",
+			"1:600",
+			"site"
+		],
+		[
+			"1층 평면도",
+			"A-101",
+			"1:200",
+			"plan"
+		],
+		[
+			"종단면도",
+			"A-201",
+			"1:200",
+			"section"
+		]
+	];
+	var detail = (s) => `<b>${s[0]}</b><span class="ui-mono">${s[1]} / ${s[2]}</span><span class="ui-master-detail__pic">${pic$5(s[3])}</span>`;
+	var layout = {
+		id: "layout",
+		ko: "화면 배치",
+		en: "Layout",
+		group: "screens",
+		kind: "term",
+		note: "화면을 어떻게 나누고 여백을 어떻게 재는가",
+		items: [
+			{
+				id: "layout-grid",
+				ko: "레이아웃 그리드",
+				en: "Layout grid",
+				also: [
+					"그리드",
+					"12단 그리드",
+					"칼럼 그리드"
+				],
+				keywords: [
+					"세로 기둥 줄",
+					"열두 칸 눈금",
+					"내용을 맞추는 안 보이는 줄",
+					"여백과 거터",
+					"단 나눔 눈금"
+				],
+				use: "화면 안 덩어리를 같은 눈금에 맞출 때.",
+				diff: {
+					"column-splits": "내용이 아니라 밑에 깐 눈금",
+					"spacing-scale": "가로 위치를 맞추는 눈금"
+				},
+				props: {
+					split: SPLITS,
+					width: [
+						"desktop",
+						"tablet",
+						"phone"
+					]
+				},
+				labels: {
+					split: "나누기",
+					width: "폭",
+					12: "12",
+					"6-6": "6 + 6",
+					"4-4-4": "4 + 4 + 4",
+					"8-4": "8 + 4",
+					"3-9": "3 + 9",
+					desktop: "PC 12단",
+					tablet: "태블릿 8단",
+					phone: "휴대폰 4단"
+				},
+				parts: {
+					"틀": "frame",
+					"여백": "margin",
+					"단": "column",
+					"거터": "gutter",
+					"덩어리": "block"
+				},
+				tokens: ["space/6", "space/5"],
+				wide: true,
+				render: layoutGrid,
+				stage: () => `<div class="demo-layout-gridbox" data-ui="layout-grid" data-split="8-4" data-width="desktop">
+          <button type="button" class="demo-layout-gridbox__hit" aria-label="나누기 바꾸기">${layoutGrid({
+					split: "8-4",
+					width: "desktop"
+				})}</button>
+          <span class="demo-layout-gridbox__tools">${seg$1("폭", Object.entries(GRID).map(([k, w]) => [
+					k,
+					`${icon$15(w.glyph)}<span class="ui-mono">${w.n}</span>`,
+					`${w.ko} ${w.n}단`
+				]), "desktop")}<button type="button" class="ui-button" data-size="s" data-cycle>${icon$15("columns")}<span class="ui-mono">${splitName("8-4")}</span></button></span>
+        </div>`
+			},
+			{
+				id: "column-splits",
+				ko: "단 나누기",
+				en: "Column splits",
+				also: [
+					"2단",
+					"3단",
+					"칼럼 나누기"
+				],
+				keywords: [
+					"반반 나눔",
+					"삼등분",
+					"2대1로 나눈 화면",
+					"내용을 몇 단으로"
+				],
+				use: "내용을 나란히 몇 단으로 놓을 때.",
+				diff: {
+					"layout-grid": "눈금이 아니라 실제 내용 덩어리",
+					"bento-grid": "단의 높이가 같다"
+				},
+				props: { split: Object.keys(COLS) },
+				labels: {
+					split: "나누기",
+					"1-1": "1 : 1",
+					"2-1": "2 : 1",
+					"1-2": "1 : 2",
+					"1-1-1": "1 : 1 : 1",
+					"1-1-1-1": "1 : 1 : 1 : 1"
+				},
+				parts: {
+					"단": "column",
+					"단 사이": "gap"
+				},
+				tokens: ["space/5"],
+				wide: true,
+				render: columnSplits,
+				stage: () => `<button type="button" class="demo-layout-cycle" data-ui="column-splits" aria-label="나누기 바꾸기">${columnSplits({ split: "2-1" })}</button>`
+			},
+			{
+				id: "spacing-scale",
+				ko: "간격 체계",
+				en: "Spacing scale",
+				also: [
+					"스페이싱",
+					"여백 단계",
+					"간격 토큰"
+				],
+				keywords: [
+					"4의 배수 여백",
+					"정해 둔 간격 단계",
+					"여백을 재는 자",
+					"4 8 12 16 24"
+				],
+				use: "여백을 정해 둔 몇 단계에서만 고를 때.",
+				diff: { "layout-grid": "덩어리 사이 거리를 재는 자" },
+				tokens: [
+					"space/1",
+					"space/2",
+					"space/3",
+					"space/4",
+					"space/5",
+					"space/6",
+					"space/7"
+				],
+				wide: true,
+				stage: () => `<div class="ui-spacing-scale" data-ui="layout-values spacing-scale"><span class="ui-spacing-scale__ruler" role="radiogroup" aria-label="간격 단계">${[
+					1,
+					2,
+					3,
+					4,
+					5,
+					6,
+					7
+				].map((n) => `<button type="button" class="ui-spacing-scale__step" role="radio" aria-checked="${n === 3}" tabindex="${n === 3 ? 0 : -1}" data-step="${n}" aria-label="space ${n}"><span class="ui-spacing-scale__val">${val("--space-" + n)}</span><i style="width:var(--space-${n});height:var(--space-${n})"></i><span class="ui-spacing-scale__n ui-mono">${n}</span></button>`).join("")}</span><span class="ui-spacing-scale__say" aria-live="polite"></span></div>`
+			},
+			{
+				id: "single-column",
+				ko: "1단 레이아웃",
+				en: "Single column",
+				also: ["원 칼럼", "가운데 정렬 본문"],
+				keywords: [
+					"한 줄로 내려가는 화면",
+					"가운데 좁은 글 기둥",
+					"블로그 글 모양",
+					"양옆이 빈 본문"
+				],
+				use: "글이나 한 가지 일을 위에서 아래로 읽힐 때.",
+				diff: {
+					"sidebar-layout": "옆 기둥 없이 한 줄",
+					"line-length": "본문 폭을 줄 길이로 막는다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => `<button type="button" class="demo-layout-cycle demo-layout-single" data-ui="layout-single" data-narrow="false" aria-label="화면 폭 바꾸기"><span class="demo-screen ui-single-column"><span class="ui-single-column__bar"><i></i><span class="ui-mono">넓은 화면</span></span><span class="ui-single-column__col"><b>제출 안내</b><i class="demo-lines"></i></span></span></button>`
+			},
+			{
+				id: "sidebar-layout",
+				ko: "사이드바 레이아웃",
+				en: "Sidebar layout",
+				also: ["좌측 메뉴 레이아웃", "내비게이션 패널"],
+				keywords: [
+					"왼쪽에 메뉴 기둥",
+					"옆 메뉴와 본문",
+					"관리 화면 모양",
+					"아이콘 줄과 옆 판",
+					"판을 접는 단추"
+				],
+				use: "늘 쓰는 메뉴를 옆에 세워 둘 때.",
+				diff: {
+					"split-view": "옆 판은 메뉴, 본문이 주인",
+					"master-detail": "옆 판이 본문을 고르지 않는다"
+				},
+				parts: {
+					"아이콘 줄": "rail",
+					"옆 판": "side-panel",
+					"본문": "main",
+					"상태 줄": "status-bar"
+				},
+				tokens: ["screen/rail", "screen/side"],
+				wide: true,
+				stage: () => `<div class="demo-screen ui-sidebar-layout" data-ui="layout-values sidebar-layout" data-side="open">
+          <span class="ui-sidebar-layout__rail"><button type="button" class="ui-sidebar-layout__toggle" aria-pressed="true" aria-label="옆 판 접기">${icon$15("panel-left")}</button><i>${icon$15("layers")}</i><i>${icon$15("history")}</i></span>
+          <span class="ui-sidebar-layout__side"><b>도면</b><i class="demo-lines"></i></span>
+          <span class="ui-sidebar-layout__main">${pic$5("plan")}</span>
+          <span class="ui-sidebar-layout__status"><span>${val("--screen-rail")}</span><span>${val("--screen-side")}</span><span>본문</span></span>
+        </div>`
+			},
+			{
+				id: "split-view",
+				ko: "스플릿 뷰",
+				en: "Split view",
+				also: [
+					"분할 화면",
+					"창 나누기",
+					"디바이더"
+				],
+				keywords: [
+					"화면을 둘로 나눔",
+					"가운데 막대를 끌어 넓힘",
+					"좌우 두 창",
+					"둘을 나란히 견줌"
+				],
+				use: "두 가지를 나란히 놓고 폭을 바꿔 볼 때.",
+				diff: {
+					"master-detail": "두 판이 대등하다",
+					"sidebar-layout": "가운데 막대로 폭을 바꾼다"
+				},
+				parts: {
+					"왼쪽 판": "start-pane",
+					"나눔 막대": "divider",
+					"오른쪽 판": "end-pane"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="demo-screen ui-split-view" data-ui="split-view" style="--_at:50%">
+          <span class="ui-split-view__pane"><b>평면</b>${pic$5("plan")}</span>
+          <span class="ui-split-view__divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="두 판의 폭" aria-valuemin="20" aria-valuemax="80" aria-valuenow="50"></span>
+          <span class="ui-split-view__pane"><b>단면</b>${pic$5("section")}</span>
+          <span class="ui-split-view__ratio ui-mono" aria-hidden="true">50 : 50</span>
+        </div>`
+			},
+			{
+				id: "master-detail",
+				ko: "마스터 디테일",
+				en: "Master-detail",
+				also: ["목록과 상세", "리스트 디테일"],
+				keywords: [
+					"왼쪽 목록 오른쪽 내용",
+					"메일 앱 모양",
+					"고르면 옆에 열림",
+					"줄을 누르면 상세"
+				],
+				use: "목록에서 고른 하나를 옆에서 자세히 볼 때.",
+				diff: {
+					"split-view": "왼쪽에서 고른 것이 오른쪽에 뜬다",
+					"sidebar-layout": "옆 판이 본문을 고른다"
+				},
+				parts: {
+					"목록": "master",
+					"상세": "detail"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="demo-screen ui-master-detail" data-ui="master-detail">
+          <ul class="ui-list ui-master-detail__list" data-density="compact">${SHEETS.map((s, i) => `<li><button type="button" class="ui-list__row" data-i="${i}"${i === 0 ? " aria-current=\"true\"" : ""}><span class="ui-list__title">${s[0]}</span></button></li>`).join("")}</ul>
+          <span class="ui-master-detail__detail" aria-live="polite">${detail(SHEETS[0])}</span>
+        </div>`
+			},
+			{
+				id: "bento-grid",
+				ko: "벤토 그리드",
+				en: "Bento grid",
+				also: ["벤토 박스", "타일 그리드"],
+				keywords: [
+					"도시락 칸 모양",
+					"크기 다른 네모 모음",
+					"큰 칸과 작은 칸이 섞임",
+					"한눈에 보는 요약 칸"
+				],
+				use: "크기가 다른 요약 칸을 한 판에 모을 때.",
+				diff: {
+					"grid-view": "칸의 크기가 서로 다르다",
+					masonry: "줄과 단이 딱 맞는다",
+					"bento-style": "배치 방법이지 겉모양이 아니다"
+				},
+				parts: {
+					"큰 칸": "feature-tile",
+					"작은 칸": "tile"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="ui-bento-grid" data-ui="bento-grid">
+          <button type="button" class="ui-bento-grid__tile" data-area="a" aria-pressed="true">${pic$5("site")}<b>배치</b></button>
+          <button type="button" class="ui-bento-grid__tile" data-area="b" aria-pressed="false"><span class="ui-mono">48</span><b>도면</b></button>
+          <button type="button" class="ui-bento-grid__tile" data-area="c" aria-pressed="false"><span class="ui-mono">3</span><b>회의</b></button>
+          <button type="button" class="ui-bento-grid__tile" data-area="d" aria-pressed="false">${pic$5("section")}<b>단면</b></button>
+        </div>`
+			},
+			{
+				id: "holy-grail-layout",
+				ko: "성배 레이아웃",
+				en: "Holy grail layout",
+				also: ["3단 레이아웃", "헤더 푸터 3단"],
+				keywords: [
+					"머리와 꼬리 사이 세 기둥",
+					"위아래 띠와 양옆 기둥",
+					"옛 포털 모양",
+					"꼬리가 늘 맨 아래"
+				],
+				use: "머리, 꼬리와 세 기둥을 한 화면에 둘 때.",
+				diff: { "sidebar-layout": "양옆 기둥과 머리, 꼬리가 다 있다" },
+				parts: {
+					"머리": "header",
+					"왼쪽 기둥": "nav",
+					"본문": "main",
+					"오른쪽 기둥": "aside",
+					"꼬리": "footer"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="demo-screen ui-holy-grail-layout" data-ui="holy-grail" data-long="false">
+          <span class="ui-holy-grail-layout__head">머리</span>
+          <span class="ui-holy-grail-layout__nav">메뉴</span>
+          <span class="ui-holy-grail-layout__main"><i class="demo-lines"></i><button type="button" class="ui-button" data-size="s">${icon$15("plus")}글 늘리기</button></span>
+          <span class="ui-holy-grail-layout__aside">곁</span>
+          <span class="ui-holy-grail-layout__foot">꼬리</span>
+        </div>`
+			},
+			{
+				id: "breakpoints",
+				ko: "브레이크포인트",
+				en: "Breakpoints",
+				also: ["중단점", "반응형 경계"],
+				keywords: [
+					"폭에 따라 바뀌는 지점",
+					"휴대폰 태블릿 PC 경계",
+					"좁아지면 한 줄로",
+					"창을 줄이면 판이 접힘"
+				],
+				use: "화면 폭마다 배치가 바뀌는 경계를 정할 때.",
+				diff: { "layout-grid": "폭이 바뀌면 배치 자체가 바뀐다" },
+				parts: {
+					"경계": "breakpoint",
+					"틀": "frame"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="ui-breakpoints" data-ui="breakpoints" data-width="desktop">
+          ${seg$1("화면 폭", [
+					[
+						"phone",
+						`${icon$15("phone")}<span class="ui-mono">~899</span>`,
+						"휴대폰, 900 미만"
+					],
+					[
+						"tablet",
+						`${icon$15("tablet")}<span class="ui-mono">900</span>`,
+						"태블릿, 900부터"
+					],
+					[
+						"desktop",
+						`${icon$15("monitor")}<span class="ui-mono">1280</span>`,
+						"PC, 1280부터"
+					]
+				], "desktop")}
+          <button type="button" class="ui-breakpoints__frame" aria-label="폭 바꾸기"><span class="ui-breakpoints__in"><span class="ui-breakpoints__tabs"><i></i><i></i><i></i></span>${workFrame()}</span></button>
+        </div>`
+			}
+		]
+	};
+	UI.part("layout-values", (el) => {
+		const fresh = () => $$$13("[data-val]", el).forEach((x) => {
+			const v = read$1(x.dataset.val);
+			if (x.textContent !== v) x.textContent = v;
+		});
+		new MutationObserver(fresh).observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: [
+				"style",
+				"data-theme",
+				"class"
+			]
+		});
+		fresh();
+	});
+	UI.part("layout-grid", (el) => {
+		const hit = $$15(".demo-layout-gridbox__hit", el), cyc = $$15("[data-cycle]", el);
+		const draw = () => {
+			hit.innerHTML = layoutGrid({
+				split: el.dataset.split,
+				width: el.dataset.width
+			});
+			UI.init(hit);
+			$$15(".ui-mono", cyc).textContent = splitName(el.dataset.split);
+		};
+		const next = () => {
+			el.dataset.split = SPLITS[(SPLITS.indexOf(el.dataset.split) + 1) % SPLITS.length];
+			draw();
+		};
+		on$15(hit, "click", next);
+		on$15(cyc, "click", next);
+		on$15(el, "ui-pick", (e) => {
+			el.dataset.width = e.detail.dataset.value;
+			draw();
+		});
+	});
+	UI.part("column-splits", (el) => on$15(el, "click", () => {
+		const keys = Object.keys(COLS), now = $$15(".ui-column-splits", el).dataset.split;
+		el.innerHTML = columnSplits({ split: keys[(keys.indexOf(now) + 1) % keys.length] });
+	}));
+	UI.part("spacing-scale", (el) => {
+		const say = $$15(".ui-spacing-scale__say", el), steps = $$$13("[role=radio]", el);
+		const meaning = (n) => {
+			const t = UI.tokenGroups.flatMap((g) => g.items).find((x) => x.path === "space/" + n);
+			return t ? t.ko : "";
+		};
+		const pick = (b, focus) => {
+			steps.forEach((x) => {
+				const s = x === b;
+				x.setAttribute("aria-checked", String(s));
+				x.tabIndex = s ? 0 : -1;
+			});
+			const n = b.dataset.step;
+			say.innerHTML = `<span class="ui-mono">space/${n}</span><span class="ui-mono">${UI.esc(read$1("--space-" + n))}</span><span>${meaning(n)}</span>`;
+			if (focus) b.focus();
+		};
+		steps.forEach((b) => on$15(b, "click", () => pick(b)));
+		on$15(el, "keydown", (e) => {
+			const i = steps.indexOf(document.activeElement), k = {
+				ArrowRight: 1,
+				ArrowLeft: -1
+			}[e.key];
+			if (i < 0 || !k) return;
+			e.preventDefault();
+			pick(steps[(i + k + steps.length) % steps.length], true);
+		});
+		new MutationObserver(() => pick($$15("[aria-checked=true]", el))).observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ["style", "data-theme"]
+		});
+		pick($$15("[aria-checked=true]", el));
+	});
+	UI.part("layout-single", (el) => on$15(el, "click", () => {
+		const narrow = el.dataset.narrow !== "true";
+		el.dataset.narrow = String(narrow);
+		$$15(".ui-single-column__bar .ui-mono", el).textContent = narrow ? "좁은 화면" : "넓은 화면";
+	}));
+	UI.part("sidebar-layout", (el) => {
+		const b = $$15(".ui-sidebar-layout__toggle", el);
+		on$15(b, "click", () => {
+			const open = el.dataset.side !== "open";
+			el.dataset.side = open ? "open" : "closed";
+			b.setAttribute("aria-pressed", String(open));
+			b.setAttribute("aria-label", open ? "옆 판 접기" : "옆 판 펴기");
+		});
+	});
+	UI.part("split-view", (el) => {
+		const d = $$15(".ui-split-view__divider", el), ratio = $$15(".ui-split-view__ratio", el);
+		const set = (v) => {
+			v = Math.round(Math.max(20, Math.min(80, v)));
+			el.style.setProperty("--_at", v + "%");
+			d.setAttribute("aria-valuenow", v);
+			ratio.textContent = `${v} : ${100 - v}`;
+		};
+		on$15(d, "pointerdown", (e) => {
+			d.setPointerCapture(e.pointerId);
+			el.dataset.drag = "true";
+			const r = el.getBoundingClientRect();
+			const move = (ev) => set((ev.clientX - r.left) / r.width * 100);
+			const up = () => {
+				d.removeEventListener("pointermove", move);
+				el.dataset.drag = "false";
+			};
+			on$15(d, "pointermove", move);
+			on$15(d, "pointerup", up, { once: true });
+			on$15(d, "lostpointercapture", up, { once: true });
+		});
+		on$15(d, "keydown", (e) => {
+			const k = {
+				ArrowLeft: -5,
+				ArrowRight: 5,
+				Home: -100,
+				End: 100
+			}[e.key];
+			if (!k) return;
+			e.preventDefault();
+			set(+d.getAttribute("aria-valuenow") + k);
+		});
+	});
+	UI.part("master-detail", (el) => on$15(el, "click", (e) => {
+		const r = e.target.closest(".ui-list__row");
+		if (!r) return;
+		$$$13(".ui-list__row", el).forEach((x) => x === r ? x.setAttribute("aria-current", "true") : x.removeAttribute("aria-current"));
+		$$15(".ui-master-detail__detail", el).innerHTML = detail(SHEETS[+r.dataset.i]);
+	}));
+	UI.part("bento-grid", (el) => on$15(el, "click", (e) => {
+		const t = e.target.closest(".ui-bento-grid__tile");
+		if (!t || t.dataset.area === "a") return;
+		const big = $$15("[data-area=\"a\"]", el);
+		big.dataset.area = t.dataset.area;
+		t.dataset.area = "a";
+		$$$13(".ui-bento-grid__tile", el).forEach((x) => x.setAttribute("aria-pressed", String(x === t)));
+	}));
+	UI.part("holy-grail", (el) => {
+		const b = $$15(".ui-button", el);
+		on$15(b, "click", () => {
+			const long = el.dataset.long !== "true";
+			el.dataset.long = String(long);
+			b.innerHTML = long ? `${icon$15("minus")}글 줄이기` : `${icon$15("plus")}글 늘리기`;
+			el.scrollTop = long ? el.scrollHeight : 0;
+		});
+	});
+	UI.part("breakpoints", (el) => {
+		const order = [
+			"phone",
+			"tablet",
+			"desktop"
+		];
+		const set = (w) => {
+			el.dataset.width = w;
+			$$$13("[role=radio]", el).forEach((x) => {
+				const s = x.dataset.value === w;
+				x.setAttribute("aria-checked", String(s));
+				x.tabIndex = s ? 0 : -1;
+			});
+		};
+		on$15(el, "ui-pick", (e) => set(e.detail.dataset.value));
+		on$15($$15(".ui-breakpoints__frame", el), "click", () => set(order[(order.indexOf(el.dataset.width) + 1) % 3]));
+	});
+	// src/lib/ui/topics/web-nav.ts
+	var { icon: icon$14, attrs: attrs$11, $: $$14, $$: $$$12, on: on$14 } = UI;
+	var logo = "<a href=\"#\" class=\"demo-web-nav-logo\" aria-label=\"첫 화면\"><i></i>사무소</a>";
+	var body = (title = "작업", more = "") => `<div class="demo-web-nav-body"><b>${title}</b><span class="demo-lines"></span>${more}</div>`;
+	var page = (inner, extra = "") => `<div class="demo-web-nav-page"${extra}>${inner}</div>`;
+	var menu = [
+		"소개",
+		"작업",
+		"소식",
+		"문의"
+	];
+	var links = (names, cur = 1) => names.map((t, i) => `<a href="#" class="ui-gnb__item" data-pick${i === cur ? " aria-current=\"page\"" : ""}>${t}</a>`).join("");
+	var gnb = (p) => `<header ${attrs$11("gnb", p)}>${logo}<nav class="ui-gnb__menu" aria-label="주 메뉴" data-ui="pick web-nav-title">${links(menu)}</nav></header>`;
+	var megaCols = [
+		["분류", [
+			"주거",
+			"문화",
+			"업무"
+		]],
+		["규모", ["소형", "중대형"]],
+		["연도", ["2026", "2025"]]
+	];
+	var mega = (p, live) => `<header class="ui-gnb" data-align="right">${logo}<nav class="ui-gnb__menu" aria-label="주 메뉴"><span ${attrs$11("mega-menu", p)}${live ? " data-ui=\"mega-menu\"" : ""}><button type="button" class="ui-gnb__item ui-mega-menu__trigger" aria-expanded="${p.state === "open"}" aria-haspopup="true">작업${icon$14("chevron-down")}</button><div class="ui-mega-menu__panel"${p.state === "open" ? "" : " hidden"}>${megaCols.map(([h, xs]) => `<div class="ui-mega-menu__col"><p>${h}</p>${xs.map((x) => `<a href="#">${x}</a>`).join("")}</div>`).join("")}</div></span><a href="#" class="ui-gnb__item">소식</a><a href="#" class="ui-gnb__item">문의</a></nav></header>`;
+	var dropdown = (p, live) => `<header class="ui-gnb" data-align="right">${logo}<nav class="ui-gnb__menu" aria-label="주 메뉴"><a href="#" class="ui-gnb__item">소개</a><span ${attrs$11("dropdown-menu", p)}${live ? " data-ui=\"menu web-nav-go\"" : ""}><button type="button" class="ui-gnb__item" aria-haspopup="menu" aria-expanded="${p.state === "open"}">자료${icon$14("chevron-down")}</button><span class="ui-float" role="menu"${p.state === "open" ? " data-static" : " hidden"}>${[
+		"도면 목록",
+		"보고서",
+		"현장 사진"
+	].map((t) => `<a href="#" class="ui-opt" role="menuitem" tabindex="-1">${t}</a>`).join("")}</span></span><a href="#" class="ui-gnb__item">문의</a></nav></header>`;
+	var utility = (p) => `<nav ${attrs$11("utility-nav", p)} aria-label="계정" data-ui="utility-nav"><span data-when="out"${p.signed === "in" ? " hidden" : ""}><a href="#" data-login>로그인</a><a href="#">회원가입</a></span><span data-when="in"${p.signed === "in" ? "" : " hidden"}><a href="#">내 계정</a><a href="#" data-logout>로그아웃</a></span><a href="#">고객센터</a><a href="#" aria-label="찾기">${icon$14("search")}</a></nav>`;
+	var announce = (p) => `<div ${attrs$11("announcement-bar", p)} role="region" aria-label="공지"><p class="ui-announcement-bar__text">연말 휴무 <span>12.29 – 1.2</span>${p["has-action"] === "true" ? "<a href=\"#\">자세히</a>" : ""}</p><button type="button" class="ui-announcement-bar__close" aria-label="공지 닫기">${icon$14("close")}</button></div>`;
+	var subs = [
+		"전체",
+		"주거",
+		"문화",
+		"업무"
+	];
+	var subnav = (p) => `<nav ${attrs$11("sub-navigation", p)} aria-label="작업 분류" data-ui="pick web-nav-title">${subs.map((t, i) => `<a href="#" class="ui-sub-navigation__item" data-pick${i === 0 ? " aria-current=\"page\"" : ""}>${t}</a>`).join("")}</nav>`;
+	var langs = [
+		["ko", "한국어"],
+		["en", "English"],
+		["ja", "日本語"]
+	];
+	var said$1 = {
+		ko: ["소개", "작업"],
+		en: ["About", "Work"],
+		ja: ["紹介", "作品"]
+	};
+	var lang = (p, live) => `<span ${attrs$11("language-switcher", p)}${live ? " data-ui=\"menu language-switcher\"" : ""}><button type="button" class="ui-language-switcher__button" aria-haspopup="menu" aria-expanded="${p.state === "open"}" aria-label="언어 바꾸기, 지금 한국어">${icon$14("globe")}${p.label === "code" ? "<span class=\"ui-mono\">KO</span>" : "<span>한국어</span>"}${icon$14("chevron-down")}</button><span class="ui-float" role="menu" data-align="end"${p.state === "open" ? " data-static" : " hidden"}>${langs.map(([k, t], i) => `<button type="button" class="ui-opt" role="menuitemradio" tabindex="-1" aria-checked="${i === 0}" data-lang="${k}" lang="${k}">${t}</button>`).join("")}</span></span>`;
+	var cta = (p) => `<header class="ui-gnb" data-align="right">${logo}<nav class="ui-gnb__menu" aria-label="주 메뉴">${links(["작업", "문의"], 0)}</nav><span ${attrs$11("header-cta", p)}>${UI.button({
+		variant: p.variant,
+		size: "s",
+		label: "상담 신청"
+	})}</span></header>`;
+	var mobile = (p) => `<div class="demo-web-nav-phone" data-ui="mobile-menu"><header class="demo-web-nav-mhead">${logo}<button type="button" class="demo-web-nav-burger" aria-expanded="${p.state === "open"}" aria-label="${p.state === "open" ? "메뉴 닫기" : "메뉴 열기"}">${icon$14(p.state === "open" ? "close" : "menu")}</button></header>${body("소개")}<nav ${attrs$11("mobile-menu", p)} aria-label="메뉴"${p.state === "open" ? "" : " hidden"}>${menu.map((t, i) => `<a href="#" class="ui-mobile-menu__item"${i === 0 ? " aria-current=\"page\"" : ""}>${t}${icon$14("chevron-right")}</a>`).join("")}</nav></div>`;
+	var webNav = {
+		id: "web-nav",
+		ko: "웹 메뉴",
+		en: "Web navigation",
+		group: "screens",
+		note: "웹사이트 맨 위에서 길을 여는 것",
+		items: [
+			{
+				id: "gnb",
+				ko: "GNB",
+				en: "Global navigation bar",
+				also: [
+					"글로벌 내비게이션",
+					"상단 메뉴",
+					"헤더 메뉴",
+					"메인 메뉴"
+				],
+				keywords: [
+					"웹사이트 맨 위 메뉴 줄",
+					"로고 옆에 메뉴 네 개",
+					"어느 쪽에나 있는 위쪽 메뉴",
+					"지금 메뉴에 밑줄"
+				],
+				use: "사이트의 큰 갈래를 모든 쪽 위에 둘 때.",
+				diff: {
+					"tab-bar": "앱 아래가 아니라 웹 위",
+					"sub-navigation": "사이트 전체의 첫 갈래",
+					"top-tabs": "쪽을 옮겨 간다"
+				},
+				props: { align: ["right", "center"] },
+				labels: {
+					align: "메뉴 자리",
+					right: "오른쪽",
+					center: "가운데"
+				},
+				parts: {
+					"로고": "logo",
+					"메뉴": "menu",
+					"지금 표시": "current-indicator"
+				},
+				tokens: [
+					"color/surface",
+					"color/ink",
+					"color/ink-2",
+					"color/line",
+					"type/label",
+					"space/2",
+					"space/3",
+					"line/hair",
+					"line/strong",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => page(gnb(p) + body()),
+				stage: (p) => page(gnb(p) + body())
+			},
+			{
+				id: "mega-menu",
+				ko: "메가 메뉴",
+				en: "Mega menu",
+				also: [
+					"메가 드롭다운",
+					"전체 메뉴",
+					"풀다운 메뉴"
+				],
+				keywords: [
+					"메뉴를 누르면 넓은 판이 펼쳐짐",
+					"여러 칸의 링크 묶음",
+					"쇼핑몰 카테고리 판",
+					"화면 폭만큼 내려오는 메뉴"
+				],
+				use: "갈래가 많은 사이트에서 한 번에 펼쳐 보일 때.",
+				diff: {
+					"dropdown-menu": "넓은 판에 여러 묶음",
+					drawer: "옆이 아니라 메뉴 아래로 펼친다"
+				},
+				props: { state: ["closed", "open"] },
+				labels: {
+					closed: "닫힘",
+					open: "열림"
+				},
+				parts: {
+					"여는 메뉴": "trigger",
+					"판": "panel",
+					"묶음": "column",
+					"묶음 제목": "column-heading"
+				},
+				tokens: [
+					"color/surface",
+					"color/ink-3",
+					"color/line",
+					"type/label",
+					"type/small",
+					"space/2",
+					"space/3",
+					"line/hair",
+					"shadow/float",
+					"motion/fast",
+					"motion/ease"
+				],
+				wide: true,
+				render: (p) => page(mega(p, false) + body()),
+				stage: (p) => page(mega(p, true) + body())
+			},
+			{
+				id: "dropdown-menu",
+				ko: "드롭다운 메뉴",
+				en: "Dropdown menu",
+				also: [
+					"드롭다운",
+					"풀다운",
+					"하위 메뉴"
+				],
+				keywords: [
+					"메뉴에 올리면 아래로 몇 줄",
+					"꺾쇠 달린 메뉴",
+					"작은 목록이 내려옴",
+					"하위 쪽 고르기"
+				],
+				use: "한 갈래 아래의 쪽 몇 개를 짧게 보일 때.",
+				diff: {
+					select: "값을 고르지 않고 쪽을 옮긴다",
+					"mega-menu": "짧은 한 줄 목록",
+					"export-menu": "할 일이 아니라 갈 곳"
+				},
+				props: { state: ["closed", "open"] },
+				labels: {
+					closed: "닫힘",
+					open: "열림"
+				},
+				parts: {
+					"여는 메뉴": "trigger",
+					"목록": "menu",
+					"항목": "menu-item"
+				},
+				tokens: ["type/label"],
+				wide: true,
+				render: (p) => page(dropdown(p, false) + body(), p.state === "open" ? " data-open-float" : ""),
+				stage: (p) => page(dropdown(p, true) + body("자료"), " data-open-float")
+			},
+			{
+				id: "utility-nav",
+				ko: "유틸리티 메뉴",
+				en: "Utility navigation",
+				also: [
+					"상단 작은 메뉴",
+					"보조 메뉴",
+					"탑 바"
+				],
+				keywords: [
+					"맨 위 작은 글씨 링크",
+					"로그인 회원가입 고객센터",
+					"메인 메뉴 위의 가는 줄",
+					"오른쪽 위 계정 링크"
+				],
+				use: "계정, 고객센터처럼 곁가지 링크를 둘 때.",
+				diff: {
+					gnb: "사이트 갈래가 아니라 곁일",
+					"announcement-bar": "알림이 아니라 링크 줄"
+				},
+				props: { signed: ["out", "in"] },
+				labels: {
+					signed: "로그인",
+					out: "안 함",
+					in: "함"
+				},
+				parts: {
+					"링크": "link",
+					"나눔": "separator",
+					"찾기": "search"
+				},
+				tokens: [
+					"color/ground-2",
+					"color/ink",
+					"color/ink-3",
+					"color/line",
+					"color/line-2",
+					"type/small",
+					"space/2",
+					"line/hair"
+				],
+				wide: true,
+				render: (p) => page(utility(p) + gnb({ align: "right" }) + body()),
+				stage: (p) => page(utility(p) + gnb({ align: "right" }) + body())
+			},
+			{
+				id: "announcement-bar",
+				ko: "공지 띠",
+				en: "Announcement bar",
+				also: [
+					"띠 배너",
+					"상단 띠 배너",
+					"탑 배너",
+					"알림 바"
+				],
+				keywords: [
+					"사이트 맨 위 한 줄 공지",
+					"휴무 안내 띠",
+					"닫을 수 있는 위쪽 띠",
+					"전체 폭 얇은 알림"
+				],
+				use: "사이트 전체에 걸친 소식을 한 줄로 알릴 때.",
+				diff: {
+					banner: "쪽 안이 아니라 사이트 맨 위",
+					"utility-nav": "링크 줄이 아니라 알림"
+				},
+				props: {
+					"has-action": ["true", "false"],
+					tone: ["quiet", "strong"]
+				},
+				labels: {
+					"has-action": "링크",
+					tone: "무게",
+					quiet: "옅게",
+					strong: "진하게"
+				},
+				parts: {
+					"글": "message",
+					"링크": "link",
+					"닫기": "dismiss"
+				},
+				tokens: [
+					"color/ground-2",
+					"color/press",
+					"color/ink-2",
+					"color/line-2",
+					"color/cta",
+					"color/on-cta",
+					"type/small",
+					"font/mono",
+					"space/2",
+					"radius/s",
+					"line/hair",
+					"motion/fast",
+					"motion/slow",
+					"motion/ease"
+				],
+				wide: true,
+				render: (p) => page(announce(p) + gnb({ align: "right" }) + body()),
+				stage: (p) => page(announce(p) + gnb({ align: "right" }) + body("작업", "<button type=\"button\" class=\"ui-link demo-web-nav-again\" hidden>공지 다시 보기</button>"), " data-ui=\"web-nav-announce\"")
+			},
+			{
+				id: "sub-navigation",
+				ko: "서브 메뉴",
+				en: "Sub navigation",
+				also: [
+					"LNB",
+					"2단 메뉴",
+					"하위 내비게이션",
+					"로컬 내비게이션"
+				],
+				keywords: [
+					"메인 메뉴 밑의 둘째 줄",
+					"한 갈래 안의 작은 메뉴",
+					"분류 링크 줄",
+					"고른 칸이 회색"
+				],
+				use: "지금 갈래 안의 쪽들을 옮겨 다니게 할 때.",
+				diff: {
+					gnb: "한 갈래 안의 쪽들",
+					"top-tabs": "쪽을 옮겨 간다",
+					"segmented-control": "보기가 아니라 쪽을 바꾼다"
+				},
+				props: { align: ["left", "center"] },
+				labels: {
+					align: "자리",
+					left: "왼쪽",
+					center: "가운데"
+				},
+				parts: {
+					"항목": "item",
+					"지금 표시": "current-indicator"
+				},
+				tokens: [
+					"color/ground-2",
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/line",
+					"type/label",
+					"space/2",
+					"radius/s",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => page(gnb({ align: "right" }) + subnav(p) + body("전체")),
+				stage: (p) => page(gnb({ align: "right" }) + subnav(p) + body("전체"))
+			},
+			{
+				id: "language-switcher",
+				ko: "언어 선택",
+				en: "Language switcher",
+				also: [
+					"언어 바꾸기",
+					"랭귀지 셀렉터",
+					"다국어 메뉴"
+				],
+				keywords: [
+					"지구본과 한국어",
+					"오른쪽 위 언어 메뉴",
+					"KO EN 고르기",
+					"영어로 바꾸기"
+				],
+				use: "사이트를 다른 말로 바꿔 보게 할 때.",
+				diff: {
+					select: "쪽 전체의 말을 바꾼다",
+					"dropdown-menu": "갈 곳이 아니라 말을 고른다"
+				},
+				props: {
+					label: ["name", "code"],
+					state: ["closed", "open"]
+				},
+				labels: {
+					label: "표시",
+					name: "이름",
+					code: "두 글자",
+					closed: "닫힘",
+					open: "열림"
+				},
+				parts: {
+					"지구본": "icon",
+					"지금 말": "current-language",
+					"목록": "menu"
+				},
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"type/label",
+					"size/control-s",
+					"radius/s",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => page(`<header class="ui-gnb" data-align="right">${logo}<nav class="ui-gnb__menu" aria-label="주 메뉴">${links(said$1.ko, 1)}</nav>${lang(p, false)}</header>${body()}`, p.state === "open" ? " data-open-float" : ""),
+				stage: (p) => page(`<header class="ui-gnb" data-align="right">${logo}<nav class="ui-gnb__menu" aria-label="주 메뉴">${links(said$1.ko, 1)}</nav>${lang(p, true)}</header>${body()}`, " data-open-float")
+			},
+			{
+				id: "header-cta",
+				ko: "헤더 CTA",
+				en: "Header CTA",
+				also: [
+					"상단 버튼",
+					"헤더 버튼",
+					"신청 버튼"
+				],
+				keywords: [
+					"메뉴 줄 오른쪽 끝 검은 버튼",
+					"상담 신청 단추",
+					"늘 보이는 주 버튼",
+					"헤더 안 행동 버튼"
+				],
+				use: "사이트가 바라는 한 가지 행동을 늘 보일 때.",
+				diff: {
+					button: "헤더에 늘 붙어 있다",
+					"floating-action-button": "떠 있지 않고 메뉴 줄에 있다"
+				},
+				props: { variant: ["primary", "secondary"] },
+				labels: {
+					primary: "주 버튼",
+					secondary: "테두리"
+				},
+				parts: { "버튼": "button" },
+				tokens: ["space/1"],
+				wide: true,
+				render: (p) => page(cta(p) + body()),
+				stage: (p) => page(cta(p).replace("<button type=\"button\" class=\"ui-button\"", "<button type=\"button\" data-toast=\"상담 신청 창을 엽니다\" class=\"ui-button\"") + body())
+			},
+			{
+				id: "mobile-menu",
+				ko: "모바일 메뉴",
+				en: "Mobile menu",
+				also: [
+					"햄버거 메뉴",
+					"전체 화면 메뉴",
+					"모바일 내비게이션"
+				],
+				keywords: [
+					"줄 세 개를 누르면 화면을 덮는 메뉴",
+					"휴대폰 웹 메뉴",
+					"큰 글씨 메뉴 목록",
+					"엑스로 닫는 전체 메뉴"
+				],
+				use: "좁은 화면에서 메뉴를 접어 두었다 펼칠 때.",
+				diff: {
+					drawer: "옆이 아니라 화면 전체를 덮는다",
+					"bottom-sheet": "위에서 덮고 메뉴만 있다",
+					hamburger: "아이콘이 아니라 열리는 메뉴"
+				},
+				props: { state: ["closed", "open"] },
+				labels: {
+					closed: "닫힘",
+					open: "열림"
+				},
+				parts: {
+					"메뉴 단추": "menu-button",
+					"판": "panel",
+					"항목": "menu-item"
+				},
+				tokens: [
+					"color/surface",
+					"color/ink-4",
+					"color/line-2",
+					"type/title",
+					"space/3",
+					"size/hit-touch",
+					"line/hair",
+					"motion/slow",
+					"motion/ease"
+				],
+				render: (p) => mobile(p)
+			}
+		]
+	};
+	UI.part("web-nav-title", (el) => on$14(el, "click", (e) => {
+		const a = e.target.closest("[data-pick]");
+		const pg = el.closest(".demo-web-nav-page");
+		if (a && pg) $$14(".demo-web-nav-body > b", pg).textContent = a.textContent;
+	}));
+	UI.part("mega-menu", (el) => {
+		const b = $$14(".ui-mega-menu__trigger", el), panel = $$14(".ui-mega-menu__panel", el);
+		const f = UI.float(b, panel, {
+			onOpen: () => el.dataset.state = "open",
+			onClose: () => el.dataset.state = "closed"
+		});
+		let t;
+		on$14(b, "click", f.toggle);
+		on$14(el, "pointerenter", (e) => {
+			if (e.pointerType === "mouse") {
+				clearTimeout(t);
+				t = setTimeout(f.open, 150);
+			}
+		});
+		on$14(el, "pointerleave", (e) => {
+			if (e.pointerType === "mouse") {
+				clearTimeout(t);
+				t = setTimeout(() => f.close(false), 250);
+			}
+		});
+		on$14(panel, "click", (e) => {
+			const a = e.target.closest("a");
+			if (a) {
+				f.close(true);
+				$$14(".demo-web-nav-body > b", el.closest(".demo-web-nav-page")).textContent = "작업 · " + a.textContent;
+			}
+		});
+	});
+	UI.part("web-nav-go", (el) => on$14(el, "ui-pick", (e) => {
+		$$14(".demo-web-nav-body > b", el.closest(".demo-web-nav-page")).textContent = e.detail.textContent;
+	}));
+	UI.part("utility-nav", (el) => on$14(el, "click", (e) => {
+		const inn = e.target.closest("[data-login]"), out = e.target.closest("[data-logout]");
+		if (!inn && !out) return;
+		$$14("[data-when=\"out\"]", el).hidden = !!inn;
+		$$14("[data-when=\"in\"]", el).hidden = !out ? false : true;
+		el.dataset.signed = inn ? "in" : "out";
+		$$14(inn ? "[data-logout]" : "[data-login]", el).focus();
+	}));
+	UI.part("web-nav-announce", (el) => {
+		const bar = $$14(".ui-announcement-bar", el), again = $$14(".demo-web-nav-again", el);
+		on$14($$14(".ui-announcement-bar__close", el), "click", () => {
+			bar.dataset.closed = "true";
+			setTimeout(() => {
+				again.hidden = false;
+				again.focus();
+			}, 240);
+		});
+		on$14(again, "click", () => {
+			delete bar.dataset.closed;
+			again.hidden = true;
+		});
+	});
+	UI.part("language-switcher", (el) => on$14(el, "ui-pick", (e) => {
+		const k = e.detail.dataset.lang, b = $$14(".ui-language-switcher__button", el), word = $$14("span", b);
+		word.textContent = el.dataset.label === "code" ? k.toUpperCase() : e.detail.textContent;
+		b.setAttribute("aria-label", `언어 바꾸기, 지금 ${e.detail.textContent}`);
+		$$$12(".ui-gnb__item", el.closest(".ui-gnb")).forEach((a, i) => {
+			a.textContent = said$1[k][i];
+		});
+		el.closest(".demo-web-nav-page").setAttribute("lang", k);
+	}));
+	UI.part("mobile-menu", (el) => {
+		const b = $$14(".demo-web-nav-burger", el), m = $$14(".ui-mobile-menu", el);
+		const set = (open) => {
+			m.hidden = !open;
+			m.dataset.state = open ? "open" : "closed";
+			b.setAttribute("aria-expanded", String(open));
+			b.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
+			b.innerHTML = icon$14(open ? "close" : "menu");
+			if (open) $$14("a", m).focus();
+		};
+		on$14(b, "click", () => set(m.hidden));
+		on$14(m, "click", (e) => {
+			const a = e.target.closest("a");
+			if (!a) return;
+			$$$12("a", m).forEach((x) => x.toggleAttribute("aria-current", x === a));
+			$$14(".demo-web-nav-body > b", el).textContent = a.textContent;
+			set(false);
+			b.focus();
+		});
+		on$14(el, "keydown", (e) => {
+			if (e.key === "Escape" && !m.hidden) {
+				set(false);
+				b.focus();
+			}
+		});
+	});
+	// src/lib/ui/topics/web-hero.ts
+	var { icon: icon$13, attrs: attrs$10, pic: pic$4, $: $$13, $$: $$$11, on: on$13 } = UI;
+	UI.icons({ smartphone: "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>" });
+	var devices = `<span class="demo-web-hero-devices" role="group" aria-label="화면 폭">${[[
+		"desktop",
+		"monitor",
+		"넓은 화면"
+	], [
+		"phone",
+		"smartphone",
+		"휴대폰"
+	]].map(([k, g, t], i) => `<button type="button" data-device="${k}" aria-pressed="${i === 0}" aria-label="${t}" title="${t}">${icon$13(g)}</button>`).join("")}</span>`;
+	var browser = (inner, o = {}) => `<div class="demo-web-hero-browser"${o.ui ? ` data-ui="${o.ui}"` : ""}${o.attr || ""}><div class="demo-web-hero-chrome" aria-hidden="${o.devices ? "false" : "true"}"><i></i><i></i><i></i><span class="demo-web-hero-url"></span>${o.devices ? devices : ""}</div><div class="demo-web-hero-view"${o.scroll ? " data-scroll tabindex=\"0\"" : ""}>${inner}</div></div>`;
+	var site$1 = "<div class=\"demo-web-hero-site\" aria-hidden=\"true\"><i></i><span></span><span></span><span></span></div>";
+	var next = `<section class="demo-web-hero-next" aria-label="작업"><b>작업</b><span>${pic$4("plan")}</span><span>${pic$4("section")}</span><span>${pic$4("site")}</span></section>`;
+	var headlines = [
+		"도시를 읽는 설계",
+		"작게 짓고 오래 쓰는 집",
+		"바다 옆 도서관"
+	];
+	var headline = (p, text = headlines[0]) => `<h1 ${attrs$10("headline", p)}>${text}</h1>`;
+	var sub = "<p class=\"demo-web-hero-sub\">작은 집부터 공공 건축까지</p>";
+	var pair$1 = (p, live) => `<div ${attrs$10("cta-pair", p)}>${UI.button({
+		variant: "primary",
+		size: "s",
+		label: "상담 신청"
+	}).replace("<button", live ? "<button data-toast=\"상담 신청 창을 엽니다\"" : "<button")}${UI.button({
+		size: "s",
+		label: "작업 보기"
+	}).replace("<button", live ? "<button data-go-next" : "<button")}</div>`;
+	var hero = (p, live) => `<section ${attrs$10("hero-section", p)}>${headline({ size: "m" })}${sub}${pair$1({ layout: "row" }, live)}</section>`;
+	var shots = [
+		["site", "배치 · 2026"],
+		["plan", "평면 · 2026"],
+		["section", "단면 · 2025"]
+	];
+	var keyVisual = (p) => `<figure ${attrs$10("key-visual", p)}><span class="ui-key-visual__pic">${shots.map(([g], i) => `<span${i ? " hidden" : ""}>${pic$4(g)}</span>`).join("")}</span><figcaption><span>${shots[0][1]}</span><span class="ui-key-visual__count">1 / 3</span></figcaption></figure>`;
+	var split$1 = (p) => `<section ${attrs$10("split-hero", p)}><div class="ui-split-hero__text">${headline({ size: "m" }, "작게 짓고 오래 쓰는 집")}${UI.button({
+		variant: "primary",
+		size: "s",
+		label: "작업 보기"
+	})}</div><div class="ui-split-hero__pic">${pic$4("plan")}</div></section>`;
+	var bleed$1 = (p) => `<section ${attrs$10("full-bleed-hero", p)}><span class="ui-full-bleed-hero__pic">${pic$4("site")}</span><div class="ui-full-bleed-hero__text">${headline({ size: "m" }, "바다 옆 도서관")}<span>공모 당선 · 2026</span></div></section>`;
+	var cue = (p) => `<button type="button" ${attrs$10("scroll-cue", p)} data-go-next aria-label="아래로 내려 보기">${p.style === "mouse" ? "<i class=\"ui-scroll-cue__mouse\"></i>" : icon$13("chevron-down")}<span>내려 보기</span></button>`;
+	var marks$1 = [
+		["구조", "<path d=\"M4 20V8l8-5 8 5v12\"/><path d=\"M4 12h16\"/>"],
+		["설비", "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 4v16\"/>"],
+		["조경", "<path d=\"M12 21V11\"/><path d=\"M6 13c0-4 3-8 6-8s6 4 6 8-3 5-6 5-6-1-6-5\"/>"],
+		["시공", "<rect x=\"4\" y=\"4\" width=\"7\" height=\"7\"/><rect x=\"13\" y=\"13\" width=\"7\" height=\"7\"/>"],
+		["측량", "<path d=\"M3 20 12 4l9 16z\"/>"],
+		["조명", "<circle cx=\"12\" cy=\"10\" r=\"5\"/><path d=\"M10 19h4\"/>"],
+		["음향", "<path d=\"M4 12h3l3-6v12l-3-6\"/><path d=\"M15 9a4 4 0 0 1 0 6\"/>"],
+		["교통", "<path d=\"M4 8h16M4 16h16\"/><circle cx=\"8\" cy=\"12\" r=\"1.5\"/>"]
+	];
+	var strip = (p) => `<div ${attrs$10("logo-strip", p)}><p class="ui-logo-strip__label">함께한 분야</p><div class="ui-logo-strip__window"><div class="ui-logo-strip__row">${marks$1.map(([t, d]) => `<span class="ui-logo-strip__mark"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}</span>`).join("")}</div></div></div>`;
+	var fold = (p) => `<div class="demo-web-hero-fold" data-ui="web-hero-device" data-device="${p.device}">${browser(`${site$1}<div class="demo-web-hero-long">${headline({ size: "m" })}${pair$1({ layout: "row" }, false)}<span class="demo-web-hero-longpic">${pic$4("section")}</span></div>`)}<div ${attrs$10("fold-line", p)} aria-hidden="true"><span>첫 화면 끝</span></div><span class="demo-web-hero-devices-out" role="group" aria-label="화면 폭">${[[
+		"desktop",
+		"monitor",
+		"넓은 화면"
+	], [
+		"phone",
+		"smartphone",
+		"휴대폰"
+	]].map(([k, g, t]) => `<button type="button" data-device="${k}" aria-pressed="${p.device === k}" aria-label="${t}" title="${t}">${icon$13(g)}</button>`).join("")}</span></div>`;
+	var webHero = {
+		id: "web-hero",
+		ko: "웹 첫 화면",
+		en: "Hero",
+		group: "screens",
+		note: "사이트에 들어오자마자 보이는 첫 화면",
+		items: [
+			{
+				id: "hero-section",
+				ko: "히어로 섹션",
+				en: "Hero section",
+				also: [
+					"히어로",
+					"메인 비주얼 영역",
+					"첫 화면",
+					"랜딩 상단"
+				],
+				keywords: [
+					"들어오자마자 보이는 큰 제목 칸",
+					"큰 글과 버튼 두 개",
+					"사이트 첫 화면",
+					"스크롤 전 맨 위"
+				],
+				use: "사이트가 무엇인지 첫 화면에서 말할 때.",
+				diff: {
+					"split-hero": "글과 그림을 나누지 않는다",
+					"full-bleed-hero": "그림 없이 글이 주인공"
+				},
+				props: { align: ["center", "left"] },
+				labels: {
+					align: "글 정렬",
+					center: "가운데",
+					left: "왼쪽"
+				},
+				parts: {
+					"제목": "headline",
+					"부제": "subhead",
+					"버튼 둘": "cta-pair"
+				},
+				tokens: ["space/3"],
+				wide: true,
+				render: (p) => browser(site$1 + hero(p, false)),
+				stage: (p) => browser(site$1 + hero(p, true) + next, {
+					scroll: true,
+					ui: "web-hero-next"
+				})
+			},
+			{
+				id: "headline",
+				ko: "헤드라인",
+				en: "Headline",
+				also: [
+					"메인 카피",
+					"대제목",
+					"타이틀"
+				],
+				keywords: [
+					"첫 화면의 가장 큰 글",
+					"한 줄로 말하는 제목",
+					"굵고 큰 문장",
+					"카피 한 줄"
+				],
+				use: "무엇을 하는 곳인지 한 문장으로 말할 때.",
+				diff: {
+					"hero-section": "첫 화면 속 큰 글 한 줄",
+					"type-hierarchy": "쪽의 맨 위 한 단계"
+				},
+				props: { size: ["l", "m"] },
+				labels: {
+					l: "크게",
+					m: "보통"
+				},
+				parts: { "글": "text" },
+				tokens: [
+					"type/display",
+					"type/title",
+					"motion/slow",
+					"motion/ease"
+				],
+				wide: true,
+				render: (p) => headline(p),
+				stage: () => browser(`${site$1}<section class="ui-hero-section" data-align="left" data-ui="web-hero-headline">${headline({ size: "l" })}${sub}<button type="button" class="ui-button demo-web-hero-swap" data-size="s" data-icon="only" aria-label="다른 문장" title="다른 문장">${icon$13("refresh")}</button></section>`)
+			},
+			{
+				id: "cta-pair",
+				ko: "CTA 버튼 쌍",
+				en: "CTA pair",
+				also: [
+					"주 버튼과 보조 버튼",
+					"버튼 두 개",
+					"행동 유도 버튼"
+				],
+				keywords: [
+					"검은 버튼과 흰 버튼 나란히",
+					"신청과 둘러보기",
+					"제목 밑 버튼 두 개",
+					"큰 행동 하나 작은 행동 하나"
+				],
+				use: "첫 화면에서 할 일 하나와 둘러보기를 줄 때.",
+				diff: {
+					button: "무게가 다른 두 개가 짝",
+					"header-cta": "머리줄이 아니라 첫 화면 안"
+				},
+				props: { layout: ["row", "stack"] },
+				labels: {
+					row: "나란히",
+					stack: "위아래"
+				},
+				parts: {
+					"주 버튼": "primary",
+					"보조 버튼": "secondary"
+				},
+				tokens: ["space/1"],
+				render: (p) => pair$1(p, false),
+				stage: (p) => browser(`${site$1}<section class="ui-hero-section" data-align="center">${headline({ size: "m" }, "작게 짓고 오래 쓰는 집")}${pair$1(p, true)}</section>${next}`, {
+					scroll: true,
+					ui: "web-hero-next"
+				})
+			},
+			{
+				id: "key-visual",
+				ko: "키 비주얼",
+				en: "Key visual",
+				also: [
+					"메인 이미지",
+					"대표 이미지",
+					"KV"
+				],
+				keywords: [
+					"첫 화면을 채운 큰 사진 한 장",
+					"대표 그림",
+					"넘기면 바뀌는 큰 그림",
+					"사진 아래 작은 설명"
+				],
+				use: "한 장의 그림으로 사이트의 얼굴을 보일 때.",
+				diff: {
+					"full-bleed-hero": "그림만, 글은 곁에",
+					carousel: "한 장이 주인공"
+				},
+				props: { ratio: ["wide", "tall"] },
+				labels: {
+					ratio: "비율",
+					wide: "가로",
+					tall: "세로"
+				},
+				parts: {
+					"그림": "image",
+					"설명": "caption",
+					"차례": "counter"
+				},
+				tokens: [
+					"color/ink-3",
+					"color/line-2",
+					"type/small",
+					"font/mono",
+					"space/2",
+					"radius/s",
+					"line/hair",
+					"motion/slow"
+				],
+				wide: true,
+				render: (p) => browser(site$1 + keyVisual(p)),
+				stage: (p) => browser(site$1 + keyVisual(p), { ui: "web-hero-kv" })
+			},
+			{
+				id: "split-hero",
+				ko: "분할 히어로",
+				en: "Split hero",
+				also: ["반반 히어로", "좌우 분할 첫 화면"],
+				keywords: [
+					"왼쪽 글 오른쪽 그림",
+					"반으로 나눈 첫 화면",
+					"좁아지면 위아래로",
+					"글과 사진 나란히"
+				],
+				use: "글과 그림을 같은 무게로 나란히 둘 때.",
+				diff: {
+					"hero-section": "글과 그림을 반씩",
+					"split-view": "쪽이 아니라 첫 화면 한 칸"
+				},
+				props: { side: ["right", "left"] },
+				labels: {
+					side: "그림 자리",
+					right: "오른쪽",
+					left: "왼쪽"
+				},
+				parts: {
+					"글": "text",
+					"그림": "image"
+				},
+				tokens: [
+					"color/line-2",
+					"space/1",
+					"space/2",
+					"radius/s",
+					"line/hair"
+				],
+				wide: true,
+				render: (p) => browser(site$1 + split$1(p)),
+				stage: (p) => browser(site$1 + split$1(p), {
+					devices: true,
+					ui: "web-hero-device"
+				})
+			},
+			{
+				id: "full-bleed-hero",
+				ko: "풀블리드 히어로",
+				en: "Full-bleed hero",
+				also: [
+					"전체 폭 이미지",
+					"꽉 찬 첫 화면",
+					"풀스크린 히어로"
+				],
+				keywords: [
+					"가장자리까지 꽉 찬 사진",
+					"사진 위에 제목",
+					"여백 없는 큰 그림",
+					"화면 끝까지 닿는 사진"
+				],
+				use: "사진 한 장으로 분위기를 압도하게 보일 때.",
+				diff: {
+					"key-visual": "가장자리까지 닿고 글이 위에",
+					"hero-section": "그림이 화면 전체"
+				},
+				props: { bleed: ["full", "contained"] },
+				labels: {
+					bleed: "폭",
+					full: "끝까지",
+					contained: "여백 안"
+				},
+				parts: {
+					"그림": "image",
+					"글 판": "text-panel"
+				},
+				tokens: [
+					"color/surface",
+					"color/ink-3",
+					"color/line",
+					"color/line-2",
+					"type/small",
+					"space/2",
+					"space/3",
+					"space/4",
+					"radius/s",
+					"line/hair",
+					"motion/slow",
+					"motion/ease"
+				],
+				wide: true,
+				render: (p) => browser(site$1 + bleed$1(p)),
+				stage: (p) => browser(site$1 + bleed$1(p).replace("<section", "<section data-ui=\"web-hero-bleed\"") + "<button type=\"button\" class=\"demo-web-hero-tag\" data-bleed-toggle>가장자리까지</button>")
+			},
+			{
+				id: "scroll-cue",
+				ko: "스크롤 유도",
+				en: "Scroll cue",
+				also: [
+					"스크롤 다운 표시",
+					"아래 화살표",
+					"스크롤 힌트"
+				],
+				keywords: [
+					"첫 화면 아래 꺾쇠",
+					"내려 보라는 표시",
+					"살짝 튀는 화살표",
+					"마우스 모양 표시"
+				],
+				use: "첫 화면 아래에 더 있음을 알릴 때.",
+				diff: {
+					"back-to-top": "아래로 내려가게 한다",
+					"fold-line": "보이는 표시, 선이 아니다"
+				},
+				props: { style: ["arrow", "mouse"] },
+				labels: {
+					arrow: "꺾쇠",
+					mouse: "마우스"
+				},
+				parts: {
+					"표시": "icon",
+					"글": "label"
+				},
+				tokens: [
+					"color/ink",
+					"color/ink-3",
+					"type/small",
+					"space/2",
+					"radius/s",
+					"radius/pill",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => cue(p),
+				stage: (p) => browser(`${site$1}<section class="ui-hero-section" data-align="center" data-demo-motion>${headline({ size: "m" }, "바다 옆 도서관")}${cue(p)}</section>${next}`, {
+					scroll: true,
+					ui: "web-hero-next"
+				})
+			},
+			{
+				id: "logo-strip",
+				ko: "로고 띠",
+				en: "Logo strip",
+				also: [
+					"로고 월",
+					"고객사 로고",
+					"파트너 로고"
+				],
+				keywords: [
+					"회색 로고가 한 줄로",
+					"함께한 곳 표시",
+					"첫 화면 아래 로고 줄",
+					"옆으로 넘어가는 로고"
+				],
+				use: "함께한 곳을 조용히 한 줄로 보일 때.",
+				diff: {
+					carousel: "설명 없이 표지만 늘어선다",
+					"social-proof": "말 대신 표지로 믿음을 준다"
+				},
+				props: { tone: ["quiet", "ink"] },
+				labels: {
+					tone: "색",
+					quiet: "회색",
+					ink: "진하게"
+				},
+				parts: {
+					"제목": "label",
+					"표지": "mark"
+				},
+				tokens: [
+					"color/ink-2",
+					"color/ink-3",
+					"color/line-2",
+					"type/small",
+					"space/2",
+					"space/3",
+					"space/4",
+					"radius/s",
+					"line/hair",
+					"motion/slow",
+					"motion/ease"
+				],
+				wide: true,
+				render: (p) => browser(`${site$1}<div class="demo-web-hero-end">${headline({ size: "m" }, "도시를 읽는 설계")}</div>${strip(p)}`),
+				stage: (p) => browser(`${site$1}<div class="demo-web-hero-end">${headline({ size: "m" }, "도시를 읽는 설계")}</div>${strip(p).replace("class=\"ui-logo-strip__window\"", "class=\"ui-logo-strip__window\" role=\"button\" tabindex=\"0\" aria-label=\"다음 표지\" data-ui=\"web-hero-strip\"")}`)
+			},
+			{
+				id: "fold-line",
+				ko: "폴드 라인",
+				en: "Fold line",
+				also: [
+					"첫 화면 경계",
+					"스크롤 없이 보이는 선",
+					"Above the fold"
+				],
+				keywords: [
+					"스크롤하기 전 보이는 데까지",
+					"첫 화면 끝 점선",
+					"휴대폰에서 버튼이 잘림",
+					"화면 아래 경계"
+				],
+				use: "첫 화면에 꼭 보일 것을 정할 때.",
+				diff: {
+					"scroll-cue": "화면에 그리지 않는 설계 기준선",
+					breakpoints: "폭이 아니라 높이의 경계"
+				},
+				props: { device: ["desktop", "phone"] },
+				labels: {
+					device: "화면",
+					desktop: "넓은 화면",
+					phone: "휴대폰"
+				},
+				parts: {
+					"선": "line",
+					"이름": "label"
+				},
+				tokens: [
+					"color/ground",
+					"color/surface",
+					"color/ink-2",
+					"color/ink-3",
+					"type/small",
+					"radius/s",
+					"line/hair",
+					"motion/slow",
+					"motion/ease"
+				],
+				wide: true,
+				render: (p) => fold(p)
+			}
+		]
+	};
+	UI.part("web-hero-next", (el) => on$13(el, "click", (e) => {
+		if (!e.target.closest("[data-go-next]")) return;
+		const view = $$13(".demo-web-hero-view", el), to = $$13(".demo-web-hero-next", el);
+		view.scrollTo({
+			top: to.offsetTop - view.offsetTop,
+			behavior: "smooth"
+		});
+		el.dataset.scrolled = "true";
+	}));
+	UI.part("web-hero-headline", (el) => {
+		let k = 0;
+		on$13($$13(".ui-button", el), "click", () => {
+			const h = $$13(".ui-headline", el);
+			h.classList.remove("is-new");
+			h.offsetWidth;
+			h.textContent = headlines[++k % headlines.length];
+			h.classList.add("is-new");
+		});
+	});
+	UI.part("web-hero-kv", (el) => {
+		let k = 0;
+		on$13($$13(".ui-key-visual", el), "click", () => {
+			const ps = $$$11(".ui-key-visual__pic > span", el);
+			k = (k + 1) % ps.length;
+			ps.forEach((s, i) => {
+				s.hidden = i !== k;
+			});
+			$$13("figcaption > span", el).textContent = shots[k][1];
+			$$13(".ui-key-visual__count", el).textContent = `${k + 1} / ${ps.length}`;
+		});
+		$$13(".ui-key-visual", el).setAttribute("role", "button");
+		$$13(".ui-key-visual", el).tabIndex = 0;
+		$$13(".ui-key-visual", el).setAttribute("aria-label", "다음 그림");
+		on$13($$13(".ui-key-visual", el), "keydown", (e) => {
+			if (e.key === "Enter" || e.key === " ") {
+				e.preventDefault();
+				e.currentTarget.click();
+			}
+		});
+	});
+	UI.part("web-hero-device", (el) => on$13(el, "click", (e) => {
+		const b = e.target.closest("[data-device]");
+		if (!b || b === el) return;
+		$$$11("[data-device]", el).filter((x) => x.tagName === "BUTTON").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+		el.dataset.device = b.dataset.device;
+		const fl = $$13(".ui-fold-line", el);
+		if (fl) fl.dataset.device = b.dataset.device;
+	}));
+	UI.part("web-hero-bleed", (el) => {
+		const tag = el.parentElement.querySelector("[data-bleed-toggle]");
+		const flip = () => {
+			const full = el.dataset.bleed !== "full";
+			el.dataset.bleed = full ? "full" : "contained";
+			tag.textContent = full ? "가장자리까지" : "여백 안";
+		};
+		on$13(el, "click", flip);
+		on$13(tag, "click", flip);
+	});
+	UI.part("web-hero-strip", (el) => {
+		const go = () => el.toggleAttribute("data-moved");
+		on$13(el, "click", go);
+		on$13(el, "keydown", (e) => {
+			if (e.key === "Enter" || e.key === " ") {
+				e.preventDefault();
+				go();
+			}
+		});
+	});
+	// src/lib/ui/topics/onboarding.ts
+	var { icon: icon$12, attrs: attrs$9, pic: pic$3, $: $$12, $$: $$$10, on: on$12 } = UI;
+	var btn$1 = UI.button;
+	var phone$1 = (inner, extra = "") => `<div class="demo-onboarding-phone"${extra}>${inner}</div>`;
+	var mark = "<span class=\"demo-onboarding-mark\" aria-hidden=\"true\"><i></i></span>";
+	var splash = (p) => `<div ${attrs$9("splash-screen", p)}><span class="ui-splash-screen__logo">${mark}</span>${p.mark === "logo-name" ? "<b class=\"ui-splash-screen__name\">도면함</b>" : ""}</div>`;
+	var pages = [
+		["plan", "도면을 한곳에"],
+		["section", "고친 곳만 바로"],
+		["site", "함께 보고 답하기"]
+	];
+	var walk = (p) => `<div ${attrs$9("walkthrough", p)} data-ui="walkthrough" data-page="0" role="region" aria-roledescription="안내" aria-label="처음 안내" tabindex="0"><div class="ui-walkthrough__view"><div class="ui-walkthrough__track">${pages.map(([g, t], i) => `<section class="ui-walkthrough__page" aria-label="${i + 1} / 3"${i ? " aria-hidden=\"true\"" : ""}><span class="ui-walkthrough__pic">${pic$3(g)}</span><b>${t}</b></section>`).join("")}</div></div><button type="button" class="ui-walkthrough__skip">건너뛰기</button><div class="ui-walkthrough__foot"><span class="ui-walkthrough__dots" aria-hidden="true">${pages.map((_, i) => `<i${i === 0 ? " data-on" : ""}></i>`).join("")}</span>${p.controls === "button" ? btn$1({
+		variant: "primary",
+		size: "s",
+		label: "다음"
+	}) : "<span class=\"ui-walkthrough__hint\">밀어서 넘기기</span>"}</div><p class="ui-walkthrough__done" hidden>${icon$12("check")}앱을 시작합니다</p></div>`;
+	var welcomeInner = (live) => `${mark}<h2>처음 오셨군요</h2><p class="ui-welcome-modal__lead">세 가지만 알면 바로 쓸 수 있습니다.</p><ul class="ui-welcome-modal__points">${[
+		["folder", "도면을 폴더째 올립니다"],
+		["edit", "고친 곳에 메모를 남깁니다"],
+		["share", "링크로 함께 봅니다"]
+	].map(([g, t]) => `<li>${icon$12(g)}${t}</li>`).join("")}</ul><div class="ui-welcome-modal__foot"><button type="button" class="ui-button" data-variant="primary"${live ? " data-close data-welcome=\"start\"" : ""}>둘러보기 시작</button><button type="button" class="ui-button" data-variant="ghost"${live ? " data-close data-welcome=\"later\"" : ""}>나중에</button></div>`;
+	var tourSteps = [
+		["새 도면", "여기서 만듭니다."],
+		["찾기", "번호로 찾습니다."],
+		["공유", "링크로 나눕니다."]
+	];
+	var tour = (p) => {
+		const run = p.state !== "done";
+		return `<div class="demo-onboarding-screen" data-ui="product-tour"${run ? " data-touring" : ""}><div class="demo-onboarding-bar">${[
+			["plus", "새 도면"],
+			["search", "찾기"],
+			["share", "공유"]
+		].map(([g, t], i) => `<button type="button" class="ui-button" data-size="s" data-icon="only" aria-label="${t}" data-tour-at="${i}"${i === 0 && run ? " data-tour-target" : ""}>${icon$12(g)}</button>`).join("")}</div><div class="demo-lines"></div><div ${attrs$9("product-tour", p)} role="dialog" aria-label="둘러보기"${run ? "" : " hidden"}><p class="ui-product-tour__text"><b data-t>${tourSteps[0][0]}</b> <span data-d>${tourSteps[0][1]}</span></p><div class="ui-product-tour__foot"><span class="ui-product-tour__step"><span data-n>1</span> / 3</span><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-skip>건너뛰기</button><button type="button" class="ui-button" data-variant="primary" data-size="s" data-next>다음</button></div></div><button type="button" class="ui-button demo-onboarding-again" data-size="s"${run ? " hidden" : ""}>${icon$12("refresh")}다시 둘러보기</button></div>`;
+	};
+	var setup = [
+		"프로필",
+		"첫 도면",
+		"동료 초대",
+		"알림 켜기"
+	];
+	var checklist = (p) => {
+		const done = p.state === "done" ? 4 : 2;
+		return `<div ${attrs$9("setup-checklist", p)} data-ui="setup-checklist"><p class="ui-setup-checklist__head"><b>시작하기</b><span class="ui-setup-checklist__count"><span data-count>${done}/4</span><i class="ui-setup-checklist__bar"><i style="width:${done * 25}%"></i></i></span><span class="ui-setup-checklist__all">${icon$12("check-circle")}준비를 마쳤습니다</span></p><ol class="ui-setup-checklist__steps">${setup.map((t, i) => `<li data-step-state="${i < done ? "done" : i === done ? "current" : "todo"}"><button type="button" class="ui-setup-checklist__row"${i < done ? " aria-disabled=\"true\"" : ""}><span class="ui-setup-checklist__mark">${icon$12("check")}</span><span class="ui-setup-checklist__name">${t}</span></button></li>`).join("")}</ol></div>`;
+	};
+	var priming = (p) => {
+		const cam = p.kind === "camera";
+		return `<div ${attrs$9("permission-priming", p)} data-ui="permission-priming" tabindex="-1"><div class="ui-permission-priming__body"><span class="ui-permission-priming__icon">${icon$12(cam ? "camera" : "bell")}</span><p class="ui-permission-priming__why"><b>${cam ? "현장 사진 바로 올리기" : "검토 요청 알림"}</b>${cam ? "찍은 사진이 도면에 붙습니다" : "요청이 오면 바로 알립니다"}</p></div><div class="ui-permission-priming__foot">${btn$1({
+			variant: "primary",
+			size: "s",
+			label: cam ? "카메라 허용" : "알림 켜기"
+		})}<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-later>나중에</button></div><p class="ui-permission-priming__said" hidden></p><div class="ui-permission-priming__system" hidden><div role="alertdialog" aria-label="시스템 권한 묻기"><p>이 앱이 ${cam ? "카메라를 쓰려고" : "알림을 보내려고"} 합니다</p><span><button type="button" data-answer="no">허용 안 함</button><button type="button" data-answer="yes">허용</button></span></div></div></div>`;
+	};
+	var fields = [
+		"주거",
+		"문화",
+		"업무",
+		"조경",
+		"실내",
+		"도시"
+	];
+	var personal = (p) => {
+		const picked = p.state === "picked";
+		return `<div ${attrs$9("personalization", p)} data-ui="personalization"><div class="ui-personalization__q"><b>관심 분야를 고르세요</b><span class="ui-personalization__count" data-count>${picked ? 2 : 0}개 고름</span><span class="ui-personalization__said" aria-live="polite"></span>${btn$1({
+			variant: "primary",
+			size: "s",
+			label: "계속",
+			state: picked ? "default" : "disabled"
+		})}</div><div class="ui-personalization__chips">${fields.map((t, i) => `<button type="button" class="ui-chip" data-type="filter" aria-pressed="${picked && i < 2}">${t}</button>`).join("")}</div></div>`;
+	};
+	var templates$1 = [
+		["빈 문서", "blank"],
+		["평면 검토", "plan"],
+		["회의록", "lines"]
+	];
+	var preview = (g) => g === "plan" ? pic$3("plan") : g === "lines" ? "<span class=\"demo-lines\"></span>" : icon$12("plus");
+	var tpl = (p) => `<div ${attrs$9("template-picker", p)} data-ui="template-picker"><div class="ui-template-picker__grid" role="radiogroup" aria-label="시작할 틀">${templates$1.map(([t, g], i) => `<button type="button" role="radio" class="ui-template-picker__card" aria-checked="${i === 1}" tabindex="${i === 1 ? 0 : -1}"><span class="ui-template-picker__pic">${preview(g)}</span><span class="ui-template-picker__name">${t}</span></button>`).join("")}</div>${btn$1({
+		variant: "primary",
+		size: "s",
+		label: "만들기"
+	})}</div>`;
+	var hotspot = (p) => `<span ${attrs$9("hotspot", p)}><button type="button" class="ui-hotspot__dot" aria-expanded="${p.state === "open"}" aria-label="새 기능 보기"></button><span class="ui-hotspot__card ui-float" role="dialog" aria-label="새 기능"${p.state === "open" ? "" : " hidden"}><span class="ui-hotspot__text"><b>단면 자르기</b><span>선을 그어 단면 보기</span></span><button type="button" class="ui-button" data-size="s" data-got-it>알겠어요</button></span></span>`;
+	var hotspotScreen = (p, live) => `<div class="demo-onboarding-screen" data-has-float${live ? " data-ui=\"hotspot\"" : ""}><div class="demo-onboarding-bar">${btn$1({
+		size: "s",
+		icon: "only",
+		glyph: "plus",
+		label: "새 도면"
+	})}<span class="demo-onboarding-anchor">${btn$1({
+		size: "s",
+		icon: "start",
+		glyph: "layers",
+		label: "단면"
+	})}${hotspot(p)}</span></div><div class="demo-lines"></div><button type="button" class="ui-button demo-onboarding-again" data-size="s" hidden>${icon$12("refresh")}점 다시 보기</button></div>`;
+	var onboarding = {
+		id: "onboarding",
+		ko: "온보딩",
+		en: "Onboarding",
+		group: "screens",
+		note: "처음 온 사람을 들이는 것",
+		items: [
+			{
+				id: "splash-screen",
+				ko: "스플래시 화면",
+				en: "Splash screen",
+				also: [
+					"스플래시",
+					"런치 스크린",
+					"시작 화면"
+				],
+				keywords: [
+					"앱을 열면 잠깐 뜨는 로고",
+					"가운데 로고 하나",
+					"불러오는 동안의 첫 화면",
+					"잠시 뒤 사라지는 화면"
+				],
+				use: "앱이 깨어나는 잠깐을 로고로 채울 때.",
+				diff: {
+					walkthrough: "읽을 것 없이 잠깐 지나간다",
+					skeleton: "내용 대신 로고만 보인다"
+				},
+				props: { mark: ["logo", "logo-name"] },
+				labels: {
+					mark: "표지",
+					logo: "로고만",
+					"logo-name": "로고와 이름"
+				},
+				parts: {
+					"로고": "logo",
+					"이름": "name"
+				},
+				tokens: [
+					"color/surface",
+					"type/label",
+					"space/2",
+					"motion/slow",
+					"motion/ease"
+				],
+				render: (p) => phone$1(splash(p)),
+				stage: (p) => phone$1(`<div class="demo-onboarding-home" aria-hidden="true"><b>도면함</b><span class="demo-onboarding-tiles"><i></i><i></i><i></i></span><span class="demo-lines"></span></div>${splash(p)}`, " data-ui=\"onboarding-splash\" data-demo-motion role=\"button\" tabindex=\"0\" aria-label=\"앱 열기\"")
+			},
+			{
+				id: "walkthrough",
+				ko: "워크스루",
+				en: "Walkthrough",
+				also: [
+					"온보딩 슬라이드",
+					"인트로 화면",
+					"튜토리얼 화면"
+				],
+				keywords: [
+					"처음에 넘겨 보는 서너 장",
+					"그림과 한 줄 설명",
+					"아래 점과 다음 버튼",
+					"건너뛰기가 있는 안내"
+				],
+				use: "앱을 쓰기 전에 핵심 몇 가지를 넘겨 보일 때.",
+				diff: {
+					"product-tour": "실제 화면 밖에서 넘기는 장",
+					carousel: "한 번 보고 지나간다"
+				},
+				props: { controls: ["button", "swipe"] },
+				labels: {
+					controls: "넘기는 법",
+					button: "다음 버튼",
+					swipe: "밀기"
+				},
+				parts: {
+					"장": "page",
+					"그림": "image",
+					"점": "page-dots",
+					"다음": "next-button",
+					"건너뛰기": "skip"
+				},
+				tokens: [
+					"color/surface",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/ink-4",
+					"color/line-2",
+					"type/label",
+					"type/small",
+					"space/1",
+					"space/2",
+					"radius/s",
+					"radius/pill",
+					"line/hair",
+					"motion/fast",
+					"motion/slow",
+					"motion/ease"
+				],
+				render: (p) => phone$1(walk(p))
+			},
+			{
+				id: "welcome-modal",
+				ko: "웰컴 모달",
+				en: "Welcome modal",
+				also: [
+					"환영 팝업",
+					"첫 방문 팝업",
+					"시작 안내 창"
+				],
+				keywords: [
+					"처음 들어오면 뜨는 반가운 창",
+					"세 줄 요약과 시작 버튼",
+					"가운데 뜨는 안내 창",
+					"나중에 단추"
+				],
+				use: "첫 방문에 무엇을 할 수 있는지 한 번 알릴 때.",
+				diff: {
+					modal: "처음 한 번 반기는 창",
+					walkthrough: "한 장에 다 말한다"
+				},
+				props: { size: ["m", "s"] },
+				labels: {
+					m: "보통",
+					s: "작게"
+				},
+				parts: {
+					"표지": "mark",
+					"제목": "title",
+					"요점": "points",
+					"시작": "start-button",
+					"나중에": "later"
+				},
+				tokens: [
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"type/display",
+					"type/label",
+					"space/1",
+					"space/2",
+					"space/3",
+					"space/4",
+					"space/5",
+					"line/hair",
+					"motion/slow",
+					"motion/ease"
+				],
+				render: (p) => `<div ${attrs$9("welcome-modal", p, "ui-layer")} data-static role="dialog" aria-label="환영">${welcomeInner(false)}</div>`,
+				stage: (p) => {
+					const id = UI.uid("welcome");
+					return `<div class="demo-onboarding-row" data-ui="onboarding-welcome"><button type="button" class="demo-mini" data-open="#${id}" aria-label="환영 창 열기"><i data-is="scrim"></i><i data-is="panel" data-at="welcome"></i><i data-is="ink" data-at="welcome-button"></i></button><button type="button" class="ui-button" data-open="#${id}">${icon$12("log-in")}처음 열기</button><dialog ${attrs$9("welcome-modal", p, "ui-layer")} id="${id}" aria-label="환영">${welcomeInner(true)}</dialog></div>`;
+				}
+			},
+			{
+				id: "product-tour",
+				ko: "제품 투어",
+				en: "Product tour",
+				also: [
+					"기능 투어",
+					"가이드 투어",
+					"인앱 투어"
+				],
+				keywords: [
+					"화면 위를 차례로 짚는 말풍선",
+					"1/3 다음 다음",
+					"버튼 둘레에 테두리",
+					"실제 화면에서 배우기"
+				],
+				use: "실제 화면의 기능 몇 곳을 차례로 짚을 때.",
+				diff: {
+					"coach-mark": "여러 곳을 차례로 잇는다",
+					walkthrough: "실제 화면 위에서 짚는다",
+					hotspot: "차례가 정해져 있다"
+				},
+				props: { state: ["running", "done"] },
+				labels: {
+					running: "도는 중",
+					done: "끝남"
+				},
+				parts: {
+					"짚은 곳": "target-ring",
+					"말풍선": "step-card",
+					"차례": "step-count",
+					"다음": "next-button"
+				},
+				tokens: [
+					"color/surface",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/scrim",
+					"color/accent",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"space/2",
+					"radius/m",
+					"line/hair",
+					"shadow/float",
+					"motion/slow",
+					"motion/ease"
+				],
+				wide: true,
+				render: (p) => tour(p)
+			},
+			{
+				id: "setup-checklist",
+				ko: "시작 체크리스트",
+				en: "Setup checklist",
+				also: [
+					"온보딩 체크리스트",
+					"시작하기 목록",
+					"첫 할 일"
+				],
+				keywords: [
+					"처음 할 일 네 가지",
+					"몇 개 했나 막대",
+					"지금 할 일에 점",
+					"다 하면 끝나는 목록"
+				],
+				use: "처음 해 둘 일을 하나씩 마치게 할 때.",
+				diff: {
+					checklist: "처음 설정만, 끝나면 접는다",
+					checkbox: "눌러 고르지 않고 해서 마친다",
+					"step-indicator": "순서 없이 아무거나 먼저"
+				},
+				props: { state: ["in-progress", "done"] },
+				labels: {
+					"in-progress": "하는 중",
+					done: "다 함"
+				},
+				parts: {
+					"머리": "header",
+					"진행": "progress",
+					"단계": "step",
+					"지금 표시": "current-mark"
+				},
+				tokens: [
+					"color/surface",
+					"color/ground-2",
+					"color/hover",
+					"color/selected",
+					"color/ink-2",
+					"color/ink-3",
+					"color/ink-4",
+					"color/line",
+					"color/accent",
+					"color/ok",
+					"type/label",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"space/2",
+					"radius/s",
+					"radius/m",
+					"radius/pill",
+					"line/hair",
+					"motion/fast",
+					"motion/slow",
+					"motion/ease"
+				],
+				wide: true,
+				render: (p) => checklist(p)
+			},
+			{
+				id: "permission-priming",
+				ko: "권한 사전 안내",
+				en: "Permission priming",
+				also: [
+					"권한 요청 전 안내",
+					"프리 퍼미션",
+					"권한 설명 화면"
+				],
+				keywords: [
+					"알림을 켜야 하는 까닭",
+					"시스템 창 전에 먼저 설명",
+					"종 아이콘과 켜기 버튼",
+					"나중에 해도 되는 권한"
+				],
+				use: "시스템 권한 창 앞에서 까닭을 먼저 말할 때.",
+				diff: { modal: "권한 하나의 까닭만 말한다" },
+				props: { kind: ["notification", "camera"] },
+				labels: {
+					kind: "권한",
+					notification: "알림",
+					camera: "카메라"
+				},
+				parts: {
+					"아이콘": "icon",
+					"까닭": "reason",
+					"켜기": "allow-button",
+					"나중에": "later"
+				},
+				tokens: [
+					"color/ground-2",
+					"color/hover",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/scrim",
+					"type/label",
+					"type/small",
+					"space/1",
+					"space/2",
+					"space/3",
+					"size/control-s",
+					"radius/m",
+					"radius/pill",
+					"line/hair",
+					"shadow/float",
+					"motion/fast",
+					"motion/slow",
+					"motion/ease"
+				],
+				render: (p) => phone$1(priming(p), " data-size=\"wide\"")
+			},
+			{
+				id: "personalization",
+				ko: "관심사 선택",
+				en: "Personalization",
+				also: [
+					"맞춤 설정",
+					"관심 분야 고르기",
+					"취향 선택"
+				],
+				keywords: [
+					"관심 있는 것 여러 개 고르기",
+					"알약 단추를 눌러 고름",
+					"고르면 계속 버튼이 켜짐",
+					"첫 화면 맞추기"
+				],
+				use: "처음에 몇 가지를 골라 첫 화면을 맞출 때.",
+				diff: {
+					"filter-chips": "한 번 골라 시작을 정한다",
+					"template-picker": "틀이 아니라 관심사"
+				},
+				props: { state: ["empty", "picked"] },
+				labels: {
+					empty: "안 고름",
+					picked: "고름"
+				},
+				parts: {
+					"물음": "question",
+					"보기": "choice-chip",
+					"계속": "continue-button"
+				},
+				tokens: [
+					"color/ink-2",
+					"color/ink-3",
+					"type/label",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"space/2"
+				],
+				wide: true,
+				render: (p) => personal(p)
+			},
+			{
+				id: "template-picker",
+				ko: "템플릿 선택",
+				en: "Template picker",
+				also: [
+					"템플릿 갤러리",
+					"틀 고르기",
+					"새로 만들기 창"
+				],
+				keywords: [
+					"빈 문서 또는 틀 고르기",
+					"작은 그림 카드 셋",
+					"무엇으로 시작할까요",
+					"고른 카드가 회색"
+				],
+				use: "빈 화면 대신 틀을 골라 시작하게 할 때.",
+				diff: {
+					"grid-view": "하나를 골라 새로 만든다",
+					personalization: "관심사가 아니라 시작할 모양"
+				},
+				props: { layout: ["grid", "list"] },
+				labels: {
+					layout: "배치",
+					grid: "카드",
+					list: "줄"
+				},
+				parts: {
+					"카드": "template-card",
+					"그림": "preview",
+					"만들기": "create-button"
+				},
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/selected",
+					"color/ink-3",
+					"color/line",
+					"type/label",
+					"space/2",
+					"space/3",
+					"radius/s",
+					"line/hair"
+				],
+				wide: true,
+				render: (p) => tpl(p)
+			},
+			{
+				id: "hotspot",
+				ko: "핫스팟",
+				en: "Hotspot",
+				also: [
+					"비컨",
+					"새 기능 점",
+					"깜박이는 점"
+				],
+				keywords: [
+					"새 기능 옆에 깜박이는 점",
+					"누르면 설명이 뜨는 점",
+					"세 번 퍼지고 멈추는 점",
+					"처음 보는 곳 표시"
+				],
+				use: "새 기능을 방해 없이 한 번 알릴 때.",
+				diff: {
+					tooltip: "눌러야 뜨고 먼저 눈을 끈다",
+					"coach-mark": "차례 없이 한 곳만",
+					"status-dot": "상태가 아니라 새것"
+				},
+				props: { state: ["closed", "open"] },
+				labels: {
+					closed: "점만",
+					open: "설명 열림"
+				},
+				parts: {
+					"점": "beacon",
+					"설명": "callout"
+				},
+				tokens: [
+					"color/ink-2",
+					"color/accent",
+					"color/accent-muted",
+					"type/label",
+					"space/2",
+					"space/3",
+					"radius/pill"
+				],
+				wide: true,
+				render: (p) => hotspotScreen(p, false),
+				stage: (p) => hotspotScreen(p, true)
+			}
+		]
+	};
+	UI.part("onboarding-splash", (el) => {
+		let t = 0;
+		const play = () => {
+			clearTimeout(t);
+			el.classList.remove("is-playing");
+			el.offsetWidth;
+			el.classList.add("is-playing");
+			t = setTimeout(() => el.classList.remove("is-playing"), 3e3);
+		};
+		on$12(el, "click", play);
+		on$12(el, "keydown", (e) => {
+			if (e.key === "Enter" || e.key === " ") {
+				e.preventDefault();
+				play();
+			}
+		});
+	});
+	UI.part("walkthrough", (el) => {
+		const track = $$12(".ui-walkthrough__track", el), dots = $$$10(".ui-walkthrough__dots i", el), next = $$12(".ui-walkthrough__foot .ui-button", el), secs = $$$10(".ui-walkthrough__page", el), done = $$12(".ui-walkthrough__done", el);
+		const last = secs.length - 1;
+		const show = (n) => {
+			el.dataset.page = n;
+			track.style.transform = `translateX(${-n * 100}%)`;
+			dots.forEach((d, i) => d.toggleAttribute("data-on", i === n));
+			secs.forEach((s, i) => s.setAttribute("aria-hidden", String(i !== n)));
+			if (next) next.textContent = n === last ? "시작" : "다음";
+		};
+		const finish = () => {
+			done.hidden = false;
+			setTimeout(() => {
+				done.hidden = true;
+				show(0);
+			}, 1400);
+		};
+		if (next) on$12(next, "click", () => {
+			const n = Number(el.dataset.page);
+			n < last ? show(n + 1) : finish();
+		});
+		on$12($$12(".ui-walkthrough__skip", el), "click", finish);
+		let x0 = null;
+		on$12(track, "pointerdown", (e) => {
+			x0 = e.clientX;
+		});
+		on$12(track, "pointerup", (e) => {
+			if (x0 === null) return;
+			const d = e.clientX - x0, n = Number(el.dataset.page);
+			x0 = null;
+			if (d < -16) n < last ? show(n + 1) : finish();
+			else if (d > 16 && n > 0) show(n - 1);
+			else if (Math.abs(d) <= 16 && !next) n < last ? show(n + 1) : finish();
+		});
+		on$12(el, "keydown", (e) => {
+			const n = Number(el.dataset.page);
+			if (e.key === "ArrowRight" && n < last) show(n + 1);
+			if (e.key === "ArrowLeft" && n > 0) show(n - 1);
+		});
+	});
+	UI.part("onboarding-welcome", (el) => {
+		const d = $$12("dialog", el);
+		let said = "";
+		on$12(d, "click", (e) => {
+			const b = e.target.closest("[data-welcome]");
+			if (b) said = b.dataset.welcome;
+		});
+		on$12(d, "close", () => {
+			if (said) UI.toast(said === "start" ? "둘러보기를 시작합니다" : "도움말에서 다시 볼 수 있습니다");
+			said = "";
+		});
+	});
+	UI.part("product-tour", (el) => {
+		const card = $$12(".ui-product-tour", el), again = $$12(".demo-onboarding-again", el), targets = $$$10("[data-tour-at]", el);
+		let i = 0;
+		const show = (n) => {
+			i = n;
+			el.toggleAttribute("data-touring", true);
+			targets.forEach((t, k) => t.toggleAttribute("data-tour-target", k === n));
+			$$12("[data-n]", card).textContent = n + 1;
+			$$12("[data-t]", card).textContent = tourSteps[n][0];
+			$$12("[data-d]", card).textContent = tourSteps[n][1];
+			$$12("[data-next]", card).textContent = n === tourSteps.length - 1 ? "마침" : "다음";
+			card.style.setProperty("--_at", `${targets[n].offsetLeft + targets[n].offsetWidth / 2}px`);
+		};
+		const end = () => {
+			card.hidden = true;
+			el.removeAttribute("data-touring");
+			targets.forEach((t) => t.removeAttribute("data-tour-target"));
+			again.hidden = false;
+			again.focus();
+		};
+		on$12(card, "click", (e) => {
+			if (e.target.closest("[data-skip]")) end();
+			else if (e.target.closest("[data-next]")) i < tourSteps.length - 1 ? show(i + 1) : end();
+		});
+		on$12(again, "click", () => {
+			card.hidden = false;
+			again.hidden = true;
+			show(0);
+			$$12("[data-next]", card).focus();
+		});
+		if (!card.hidden) requestAnimationFrame(() => show(0));
+	});
+	UI.part("setup-checklist", (el) => on$12(el, "click", (e) => {
+		const row = e.target.closest(".ui-setup-checklist__row");
+		if (!row) return;
+		const li = row.parentElement;
+		if (li.dataset.stepState === "done") return;
+		li.dataset.stepState = "done";
+		row.setAttribute("aria-disabled", "true");
+		const items = $$$10(".ui-setup-checklist__steps > li", el), n = items.filter((x) => x.dataset.stepState === "done").length;
+		items.forEach((x) => {
+			if (x.dataset.stepState !== "done") x.dataset.stepState = "todo";
+		});
+		const nextUp = items.find((x) => x.dataset.stepState !== "done");
+		if (nextUp) {
+			nextUp.dataset.stepState = "current";
+			$$12("button", nextUp).focus();
+		}
+		$$12("[data-count]", el).textContent = `${n}/${items.length}`;
+		$$12(".ui-setup-checklist__bar > i", el).style.width = `${n / items.length * 100}%`;
+		if (n === items.length) {
+			el.dataset.state = "done";
+			setTimeout(() => {
+				items.forEach((x, k) => {
+					x.dataset.stepState = k < 2 ? "done" : k === 2 ? "current" : "todo";
+					const b = $$12("button", x);
+					if (k < 2) b.setAttribute("aria-disabled", "true");
+					else b.removeAttribute("aria-disabled");
+				});
+				$$12("[data-count]", el).textContent = `2/${items.length}`;
+				$$12(".ui-setup-checklist__bar > i", el).style.width = "50%";
+				el.dataset.state = "in-progress";
+			}, 2400);
+		}
+	}));
+	UI.part("permission-priming", (el) => {
+		const sys = $$12(".ui-permission-priming__system", el), said = $$12(".ui-permission-priming__said", el), main = $$12(".ui-permission-priming__foot .ui-button", el);
+		let t = 0;
+		const say = (text) => {
+			el.dataset.answered = "true";
+			said.hidden = false;
+			said.textContent = text;
+			clearTimeout(t);
+			t = setTimeout(() => {
+				el.removeAttribute("data-answered");
+				said.hidden = true;
+			}, 2400);
+		};
+		on$12(main, "click", () => {
+			sys.hidden = false;
+			$$12("[data-answer=\"yes\"]", sys).focus();
+		});
+		on$12($$12("[data-later]", el), "click", () => say("설정에서 언제든 켤 수 있습니다"));
+		on$12(sys, "click", (e) => {
+			const b = e.target.closest("[data-answer]");
+			if (!b) return;
+			sys.hidden = true;
+			say(b.dataset.answer === "yes" ? "켰습니다" : "꺼 두었습니다");
+			el.focus();
+		});
+	});
+	UI.part("personalization", (el) => on$12(el, "click", (e) => {
+		const c = e.target.closest(".ui-chip");
+		if (c) c.setAttribute("aria-pressed", String(c.getAttribute("aria-pressed") !== "true"));
+		const n = $$$10(".ui-chip[aria-pressed=\"true\"]", el).length, go = $$12(".ui-personalization__q .ui-button", el), said = $$12(".ui-personalization__said", el);
+		$$12("[data-count]", el).textContent = `${n}개 고름`;
+		go.disabled = !n;
+		go.dataset.state = n ? "default" : "disabled";
+		el.dataset.state = n ? "picked" : "empty";
+		if (e.target.closest(".ui-personalization__q .ui-button") && n) said.textContent = `${n}개 분야로 맞췄습니다`;
+		else if (c) said.textContent = "";
+	}));
+	UI.part("template-picker", (el) => {
+		const cards = $$$10("[role=radio]", el);
+		const pick = (c) => cards.forEach((x) => {
+			x.setAttribute("aria-checked", String(x === c));
+			x.tabIndex = x === c ? 0 : -1;
+		});
+		on$12(el, "click", (e) => {
+			const c = e.target.closest("[role=radio]");
+			if (c) pick(c);
+			if (e.target.closest(".ui-template-picker > .ui-button")) {
+				const cur = cards.find((x) => x.getAttribute("aria-checked") === "true");
+				UI.toast(`'${$$12(".ui-template-picker__name", cur).textContent}' 틀로 새 문서를 만들었습니다`);
+			}
+		});
+		on$12(el, "keydown", (e) => {
+			const i = cards.indexOf(document.activeElement), k = {
+				ArrowRight: 1,
+				ArrowDown: 1,
+				ArrowLeft: -1,
+				ArrowUp: -1
+			}[e.key];
+			if (i < 0 || !k) return;
+			e.preventDefault();
+			const n = cards[(i + k + cards.length) % cards.length];
+			pick(n);
+			n.focus();
+		});
+	});
+	UI.part("hotspot", (el) => {
+		const spot = $$12(".ui-hotspot", el), dot = $$12(".ui-hotspot__dot", el), card = $$12(".ui-hotspot__card", el), again = $$12(".demo-onboarding-again", el);
+		const f = UI.float(dot, card, { onOpen: () => $$12("[data-got-it]", card).focus() });
+		on$12(dot, "click", f.toggle);
+		on$12($$12("[data-got-it]", card), "click", () => {
+			f.close(false);
+			spot.dataset.state = "seen";
+			spot.hidden = true;
+			again.hidden = false;
+			again.focus();
+		});
+		on$12(again, "click", () => {
+			spot.hidden = false;
+			spot.dataset.state = "closed";
+			again.hidden = true;
+			dot.focus();
+		});
+	});
+	// src/lib/ui/topics/login.ts
+	var { icon: icon$11, attrs: attrs$8, esc: esc$3, $: $$11, $$: $$$9, on: on$11 } = UI;
+	var MAIL = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
+	var off = (p) => p.state === "disabled" ? " disabled" : "";
+	var warn = (text) => icon$11("alert", "s") + esc$3(text);
+	var CHECK = {
+		mail: (v) => {
+			v = v.trim();
+			return !v ? "메일을 적어 주세요" : !v.includes("@") ? "@가 빠졌습니다" : !MAIL.test(v) ? "주소를 마저 적어 주세요" : "";
+		},
+		password: (v) => !v ? "비밀번호를 적어 주세요" : v.length < 8 ? "8자 이상 적어 주세요" : ""
+	};
+	var loginForm = (p) => {
+		const id = UI.uid("login"), err = p.state === "error", compact = p.density === "compact";
+		const field = (key, label, type, hint, value) => {
+			const said = err ? CHECK[key](value) : "";
+			return `<div class="ui-login-form__field"><label class="ui-label ui-login-form__label" for="${id}-${key}">${label}</label><input class="ui-input ui-login-form__input" id="${id}-${key}" name="${key}" type="${type}" placeholder="${compact ? label : hint}" value="${value}" autocomplete="off" spellcheck="false" aria-describedby="${id}-${key}-say"${said ? " aria-invalid=\"true\"" : ""}><span class="ui-inline-error ui-login-form__error" id="${id}-${key}-say" data-type="error" aria-live="polite"${said ? "" : " hidden"}>${said ? warn(said) : ""}</span></div>`;
+		};
+		return `<form ${attrs$8("login-form", p)} data-ui="login-form" novalidate>${field("mail", "메일", "email", "name@example.com", err ? "name.example" : "")}${field("password", "비밀번호", "password", "8자 이상", "")}<button type="submit" class="ui-button ui-login-form__submit" data-variant="primary">로그인</button></form>`;
+	};
+	var social = (p, mark = "a") => {
+		const name = mark.toUpperCase(), icons = p.layout === "icons", busy = p.state === "connecting";
+		return `<button type="button" ${attrs$8("social-login", p, "ui-button")} data-mark="${mark}"${icons ? ` aria-label="${name} 계정으로 계속"` : ""}${busy ? " aria-busy=\"true\"" : ""}${off(p)}><span class="ui-social-login__mark" aria-hidden="true">${name}</span>${icons ? "" : `<span class="ui-social-login__label">${busy ? "연결하는 중" : `${name} 계정으로 계속`}</span>`}</button>`;
+	};
+	var socialGroup = (p, marks) => `<div class="ui-social-login-group" data-layout="${p.layout}" role="group" aria-label="다른 계정으로 계속" data-ui="social-login">${marks.map((m) => social(p, m)).join("")}</div>`;
+	var passwordField = (p, o = {}) => {
+		const id = o.id || UI.uid("pw"), shown = p.visible === "true", err = p.state === "error";
+		const value = o.value !== void 0 ? o.value : err ? "plan" : "plan-2026";
+		const help = o.help === false ? "" : `<span class="ui-help"${err ? " data-tone=\"error\"" : ""} aria-live="polite">${err ? warn("8자 이상 적어 주세요") : "8자 이상, 숫자를 섞어서"}</span>`;
+		return `<div ${attrs$8("password-field", p)} data-ui="password-field"><label class="ui-label" for="${id}">${o.label || "비밀번호"}</label><span class="ui-password-field__box"><input class="ui-input ui-password-field__input" id="${id}" type="${shown ? "text" : "password"}" value="${esc$3(value)}" autocomplete="off" spellcheck="false"${err ? " aria-invalid=\"true\"" : ""}${p.state === "focus" ? " data-state=\"focus\"" : ""}${off(p)}><button type="button" class="ui-password-field__toggle" aria-label="비밀번호 보기" aria-pressed="${shown}"${off(p)}>${icon$11(shown ? "eye-off" : "eye")}</button></span>${help}</div>`;
+	};
+	var RULES = [
+		[
+			"length",
+			"8자 이상",
+			(v) => v.length >= 8
+		],
+		[
+			"letter",
+			"영문",
+			(v) => /[A-Za-z]/.test(v)
+		],
+		[
+			"digit",
+			"숫자",
+			(v) => /\d/.test(v)
+		],
+		[
+			"symbol",
+			"기호",
+			(v) => /[!-/:-@[-`{-~]/.test(v)
+		]
+	];
+	var LEVELS$1 = {
+		empty: ["입력 전", 0],
+		weak: ["약함", 1],
+		fair: ["보통", 2],
+		good: ["좋음", 3],
+		strong: ["강함", 4]
+	};
+	var SAMPLES = {
+		empty: "",
+		weak: "plan26",
+		fair: "planplan",
+		good: "plan2026",
+		strong: "plan-2026!"
+	};
+	var grade = (v) => {
+		if (!v) return "empty";
+		const n = RULES.filter((r) => r[2](v)).length;
+		return v.length < 8 || n < 2 ? "weak" : [
+			"fair",
+			"fair",
+			"fair",
+			"good",
+			"strong"
+		][n];
+	};
+	var strength = (level, value, target) => {
+		const [word, n] = LEVELS$1[level];
+		return `<div class="ui-password-strength" data-level="${level}" data-ui="password-strength"${target ? ` data-for="${target}"` : ""}><div class="ui-password-strength__meter" role="meter" aria-label="비밀번호 강도" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${n}" aria-valuetext="${word}"><span class="ui-password-strength__bars"><i></i><i></i><i></i><i></i></span><span class="ui-password-strength__word">${word}</span></div><ul class="ui-password-strength__rules" aria-label="조건">${RULES.map(([k, t, f]) => `<li data-rule="${k}" data-met="${f(value)}">${t}</li>`).join("")}</ul></div>`;
+	};
+	var otp = (p, digits = "") => {
+		const v = p.state === "filled" || p.state === "error" ? "412907" : p.state === "focus" ? "412" : digits;
+		return `<div ${attrs$8("otp-input", p)} role="group" aria-label="인증번호 6자리" data-ui="otp-input">${[
+			0,
+			1,
+			2,
+			3,
+			4,
+			5
+		].map((i) => `<input class="ui-input ui-otp-input__box" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="${i ? "off" : "one-time-code"}" aria-label="${i + 1}번째 자리" value="${v[i] || ""}"${p.state === "error" ? " aria-invalid=\"true\"" : ""}${p.state === "focus" && i === 3 ? " data-state=\"focus\"" : ""}${off(p)}>`).join("")}</div>`;
+	};
+	var KEEP = {
+		false: "창을 닫으면 로그아웃됩니다",
+		true: "이 기기에서 30일 동안 유지됩니다"
+	};
+	var remember = (p) => {
+		const id = UI.uid("keep");
+		return `<div ${attrs$8("remember-me", p)} data-ui="remember-me"><label class="ui-checkbox"${p.state === "focus" ? " data-state=\"focus\"" : ""}><input type="checkbox" aria-describedby="${id}"${p.checked === "true" ? " checked" : ""}${off(p)}><span class="ui-checkbox__box"></span><span>로그인 상태 유지</span></label><span class="ui-help ui-remember-me__note" id="${id}" aria-live="polite">${KEEP[p.checked]}</span></div>`;
+	};
+	var TERMS = [
+		["이용 약관", true],
+		["개인정보 수집·이용", true],
+		["소식 받기", false]
+	];
+	var terms$1 = (p) => `<div ${attrs$8("terms-consent", p)} role="group" aria-label="약관 동의" data-ui="terms-consent">
+    <div class="ui-terms-consent__all"><label class="ui-checkbox"><input type="checkbox" data-all><span class="ui-checkbox__box"></span><span>전체 동의</span></label><span class="ui-tag ui-terms-consent__status" data-tone="accent" aria-live="polite"></span></div>
+    ${TERMS.map(([t, req]) => `<div class="ui-terms-consent__row"><label class="ui-checkbox ui-terms-consent__check"><input type="checkbox"${req ? " data-required" : ""}${p.state === "all-done" || p.state === "required-done" && req ? " checked" : ""}><span class="ui-checkbox__box"></span><span class="ui-terms-consent__name">${t}<em data-required="${req}">${req ? "필수" : "선택"}</em></span></label><button type="button" class="ui-terms-consent__view" aria-label="${t} 전문 보기" data-toast="${t} 전문을 엽니다">${icon$11("chevron-right", "s")}</button></div>`).join("")}
+  </div>`;
+	var BIO = {
+		fingerprint: {
+			glyph: "fingerprint",
+			title: "지문으로 로그인",
+			wait: "센서에 손가락을 올려 주세요",
+			press: "지문 인식해 보기",
+			done: "지문으로 로그인했습니다"
+		},
+		face: {
+			glyph: "scan-face",
+			title: "얼굴로 로그인",
+			wait: "화면을 바라봐 주세요",
+			press: "얼굴 인식해 보기",
+			done: "얼굴로 로그인했습니다"
+		}
+	};
+	var BIO_SAYS = {
+		scanning: "확인하는 중",
+		success: "확인했습니다",
+		failed: "인식하지 못했습니다. 다시 해 주세요"
+	};
+	var glyph = (name) => icon$11(name).replace("class=\"ui-icon\"", "class=\"ui-icon ui-biometric-prompt__glyph\"");
+	var bioInner = (p, static_) => {
+		const t = BIO[p.type];
+		return `<h2 class="ui-biometric-prompt__title">${t.title}</h2><button type="button" class="ui-biometric-prompt__sensor" aria-label="${t.press}">${glyph(p.state === "success" ? "check" : t.glyph)}</button><p class="ui-biometric-prompt__text" aria-live="polite">${BIO_SAYS[p.state] || t.wait}</p>
+      <div class="ui-biometric-prompt__foot"><button type="button" class="ui-button" data-variant="ghost"${static_ ? "" : " data-close"}>취소</button><button type="button" class="ui-button" data-variant="ghost"${static_ ? "" : " data-close data-say=\"비밀번호 입력으로 바꿉니다\""}>비밀번호 사용</button></div>`;
+	};
+	var login = {
+		id: "login",
+		ko: "로그인",
+		en: "Login",
+		group: "screens",
+		note: "들어오고 가입할 때 쓰는 조각",
+		items: [
+			{
+				id: "login-form",
+				ko: "로그인 폼",
+				en: "Login form",
+				also: [
+					"로그인 창",
+					"사인인 폼",
+					"로그인 박스"
+				],
+				keywords: [
+					"메일과 비밀번호 칸 두 개",
+					"칸 두 개 밑에 검은 단추",
+					"아이디 비번 넣는 곳",
+					"들어가는 화면"
+				],
+				use: "메일과 비밀번호로 들어오게 할 때.",
+				diff: { "social-login": "칸에 직접 적어 넣는다" },
+				props: {
+					density: ["regular", "compact"],
+					state: ["default", "error"]
+				},
+				labels: {
+					regular: "라벨 위에",
+					compact: "붙여서"
+				},
+				parts: {
+					"메일 칸": "email-field",
+					"비밀번호 칸": "password-field",
+					"오류 글": "inline-error",
+					"보내기": "submit"
+				},
+				tokens: [
+					"color/surface",
+					"space/1",
+					"space/2",
+					"space/3",
+					"radius/s",
+					"line/hair",
+					"line/strong"
+				],
+				wide: true,
+				render: (p) => loginForm(p),
+				stage: () => loginForm({
+					density: "compact",
+					state: "default"
+				})
+			},
+			{
+				id: "social-login",
+				ko: "소셜 로그인",
+				en: "Social login",
+				also: [
+					"간편 로그인",
+					"SNS 로그인",
+					"다른 계정으로 계속"
+				],
+				keywords: [
+					"다른 계정으로 계속 단추",
+					"동그란 표시가 붙은 긴 단추",
+					"가입 없이 들어가기",
+					"또는 아래 단추들"
+				],
+				use: "이미 가진 다른 계정으로 들어오게 할 때.",
+				diff: { "login-form": "적지 않고 다른 계정을 빌린다" },
+				props: {
+					layout: ["stacked", "icons"],
+					state: [
+						"default",
+						"hover",
+						"connecting",
+						"disabled"
+					]
+				},
+				labels: {
+					stacked: "긴 단추",
+					icons: "표시만",
+					connecting: "연결 중"
+				},
+				parts: {
+					"표시": "provider-mark",
+					"글": "label"
+				},
+				tokens: [
+					"color/ink",
+					"color/line",
+					"color/on-cta",
+					"type/small",
+					"font/mono",
+					"space/2",
+					"size/control",
+					"radius/s",
+					"radius/pill",
+					"line/hair",
+					"line/strong"
+				],
+				wide: true,
+				render: (p) => socialGroup(p, p.layout === "icons" ? [
+					"a",
+					"b",
+					"c"
+				] : ["a"]),
+				stage: () => `<div class="demo-login-stack" data-gap="2"><div class="ui-divider" data-orientation="horizontal" data-type="label" role="separator">또는</div>${socialGroup({
+					layout: "stacked",
+					state: "default"
+				}, ["a", "b"])}</div>`
+			},
+			{
+				id: "password-field",
+				ko: "비밀번호 필드",
+				en: "Password field",
+				also: ["패스워드 인풋", "비밀번호 입력 칸"],
+				keywords: [
+					"점으로 가려지는 칸",
+					"눈 모양 단추가 있는 칸",
+					"눌러서 비밀번호 보기",
+					"비번 넣는 곳"
+				],
+				use: "비밀번호를 가린 채 받고, 눌러서 볼 때.",
+				diff: {
+					"text-field": "글자를 가리고 눈 단추가 있다",
+					"otp-input": "외워 둔 것을 한 칸에 받는다"
+				},
+				props: {
+					visible: ["false", "true"],
+					state: [
+						"default",
+						"focus",
+						"error",
+						"disabled"
+					]
+				},
+				labels: {
+					visible: "보이기",
+					false: "가림",
+					true: "보임"
+				},
+				parts: {
+					"라벨": "label",
+					"칸": "input",
+					"보기 단추": "visibility-toggle",
+					"도움말": "helper-text"
+				},
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-4",
+					"space/1",
+					"size/control",
+					"size/control-s",
+					"radius/s",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => passwordField(p)
+			},
+			{
+				id: "password-strength",
+				ko: "비밀번호 강도",
+				en: "Password strength",
+				also: [
+					"강도 표시",
+					"패스워드 미터",
+					"안전도 막대"
+				],
+				keywords: [
+					"비밀번호 밑 네 칸 막대",
+					"약함 보통 강함",
+					"치는 대로 차오르는 막대",
+					"조건에 체크가 붙는 줄"
+				],
+				use: "새 비밀번호가 얼마나 튼튼한지 알릴 때.",
+				diff: {
+					"inline-error": "틀림이 아니라 정도를 알린다",
+					"progress-bar": "일이 아니라 세기를 잰다"
+				},
+				props: { level: [
+					"empty",
+					"weak",
+					"fair",
+					"good",
+					"strong"
+				] },
+				labels: {
+					level: "세기",
+					empty: "입력 전",
+					weak: "약함",
+					fair: "보통",
+					good: "좋음",
+					strong: "강함"
+				},
+				parts: {
+					"막대": "bars",
+					"낱말": "level-word",
+					"조건": "rules"
+				},
+				tokens: [
+					"color/ink",
+					"color/ink-3",
+					"color/line",
+					"color/danger",
+					"type/small",
+					"space/1",
+					"space/2",
+					"space/3",
+					"radius/s",
+					"radius/pill",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => strength(p.level, SAMPLES[p.level]),
+				stage: () => {
+					const id = UI.uid("pw");
+					return `<div class="demo-login-stack">${passwordField({
+						visible: "false",
+						state: "default"
+					}, {
+						id,
+						value: SAMPLES.weak,
+						label: "새 비밀번호",
+						help: false
+					})}${strength("weak", SAMPLES.weak, id)}</div>`;
+				}
+			},
+			{
+				id: "otp-input",
+				ko: "인증번호 입력",
+				en: "OTP input",
+				also: [
+					"OTP 인풋",
+					"코드 인풋",
+					"핀 입력"
+				],
+				keywords: [
+					"숫자 한 칸씩 여섯 칸",
+					"문자로 온 번호 넣기",
+					"네모 칸이 나란히",
+					"한 글자 치면 옆 칸으로"
+				],
+				use: "문자나 메일로 보낸 숫자를 받을 때.",
+				diff: {
+					"password-field": "한 번만 쓰는 숫자",
+					"text-field": "한 칸에 숫자 하나씩"
+				},
+				props: { state: [
+					"default",
+					"focus",
+					"filled",
+					"error",
+					"disabled"
+				] },
+				labels: { filled: "다 채움" },
+				parts: { "칸": "digit-box" },
+				tokens: [
+					"color/ink",
+					"color/line",
+					"type/body",
+					"font/mono",
+					"space/2"
+				],
+				render: (p) => otp(p),
+				stage: () => `<div class="demo-login-stack" data-fit="content" data-ui="login-otp"><div class="demo-login-head"><span class="ui-label">인증번호</span><button type="button" class="ui-forgot-password-link ui-link" data-again>다시 받기</button></div>${otp({ state: "default" }, "412")}<span class="ui-inline-error" data-type="hint" aria-live="polite">메일로 보낸 숫자 6자리</span></div>`
+			},
+			{
+				id: "remember-me",
+				ko: "로그인 유지",
+				en: "Remember me",
+				also: ["자동 로그인", "로그인 상태 유지"],
+				keywords: [
+					"로그인 단추 옆 체크",
+					"다음에도 들어와 있기",
+					"자동으로 로그인",
+					"상태 유지 네모"
+				],
+				use: "다음에도 로그인을 유지할지 물을 때.",
+				diff: {
+					checkbox: "로그인 유지만 묻는다",
+					switch: "로그인할 때 함께 적용된다"
+				},
+				props: {
+					checked: ["false", "true"],
+					state: [
+						"default",
+						"focus",
+						"disabled"
+					]
+				},
+				labels: {
+					false: "유지 안 함",
+					true: "유지"
+				},
+				parts: {
+					"체크": "checkbox",
+					"곁글": "note"
+				},
+				tokens: ["space/2"],
+				render: (p) => remember(p),
+				stage: () => `<div class="demo-login-stack" data-gap="2" data-ui="login-remember"><input class="ui-input demo-login-pw" type="password" value="plan-2026" aria-label="비밀번호" autocomplete="off"><div class="demo-login-split">${remember({
+					checked: "false",
+					state: "default"
+				})}<button type="button" class="ui-button" data-variant="primary">로그인</button></div></div>`
+			},
+			{
+				id: "forgot-password-link",
+				ko: "비밀번호 찾기",
+				en: "Forgot password link",
+				also: ["비밀번호 재설정 링크", "비번 찾기"],
+				keywords: [
+					"비밀번호를 잊으셨나요",
+					"비밀번호 칸 옆 작은 글",
+					"비번 잊었을 때 누르는 곳",
+					"재설정 메일 받기"
+				],
+				use: "비밀번호를 잊은 사람을 재설정으로 보낼 때.",
+				diff: { link: "재설정 흐름으로 들어간다" },
+				props: { state: [
+					"default",
+					"hover",
+					"focus"
+				] },
+				tokens: [
+					"color/ink",
+					"color/ink-2",
+					"type/small"
+				],
+				render: (p) => `<a href="#" ${attrs$8("forgot-password-link", p, "ui-link")}>비밀번호를 잊으셨나요?</a>`,
+				stage: () => {
+					const id = UI.uid("forgot");
+					return `<div class="demo-login-stack" data-ui="login-forgot">
+            <div class="demo-login-stack" data-view="login"><div class="demo-login-head"><label class="ui-label" for="${id}-p">비밀번호</label><a href="#" class="ui-forgot-password-link ui-link">비밀번호를 잊으셨나요?</a></div><input class="ui-input demo-login-pw" id="${id}-p" type="password" value="plan-2026" autocomplete="off"><button type="button" class="ui-button demo-login-wide" data-variant="primary" data-toast="로그인했습니다" data-toast-type="success">로그인</button></div>
+            <form class="demo-login-stack" data-view="reset" novalidate hidden><div class="demo-login-head"><label class="ui-label" for="${id}-m">가입한 메일</label><button type="button" class="ui-forgot-password-link ui-link" data-back>로그인으로</button></div><div class="demo-login-pair"><input class="ui-input" id="${id}-m" type="email" placeholder="name@example.com" autocomplete="off" spellcheck="false"><button type="submit" class="ui-button" data-variant="primary">링크 받기</button></div><span class="ui-inline-error" data-type="hint" aria-live="polite">재설정 링크를 메일로 보냅니다</span></form>
+            <div class="demo-login-sent" data-view="sent" role="status" hidden>${icon$11("check-circle")}<b>재설정 링크를 보냈습니다</b><span>받은 편지함을 확인해 주세요.</span><button type="button" class="ui-forgot-password-link ui-link" data-back>로그인으로 돌아가기</button></div>
+          </div>`;
+				}
+			},
+			{
+				id: "terms-consent",
+				ko: "약관 동의",
+				en: "Terms consent",
+				also: [
+					"전체 동의",
+					"이용 약관 체크",
+					"동의 받기"
+				],
+				keywords: [
+					"전체 동의 체크",
+					"필수 선택이 적힌 체크 줄",
+					"가입할 때 동의하는 곳",
+					"약관 옆 화살표"
+				],
+				use: "가입할 때 약관 동의를 한꺼번에 받을 때.",
+				diff: {
+					checkbox: "필수와 선택을 나눠 묻는다",
+					"pre-checked-consent": "처음에는 모두 비어 있다"
+				},
+				props: { state: [
+					"empty",
+					"required-done",
+					"all-done"
+				] },
+				labels: {
+					empty: "빈 칸",
+					"required-done": "필수만",
+					"all-done": "모두"
+				},
+				parts: {
+					"전체 동의": "agree-to-all",
+					"약관 줄": "term-row",
+					"필수 선택 표시": "required-mark",
+					"전문 보기": "view-link",
+					"남은 수": "status"
+				},
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"type/small",
+					"space/1",
+					"space/2",
+					"size/control-s",
+					"radius/s",
+					"line/hair"
+				],
+				wide: true,
+				render: (p) => terms$1(p)
+			},
+			{
+				id: "biometric-prompt",
+				ko: "생체 인증",
+				en: "Biometric prompt",
+				also: [
+					"지문 인증",
+					"얼굴 인식",
+					"바이오 인증 창"
+				],
+				keywords: [
+					"지문 그림이 있는 작은 창",
+					"얼굴로 로그인",
+					"손가락을 올리라는 창",
+					"아래에 뜨는 인증 창"
+				],
+				use: "지문이나 얼굴로 본인을 확인할 때.",
+				diff: {
+					"alert-dialog": "지문이나 얼굴로 답한다",
+					"bottom-sheet": "기기가 띄우는 정해진 창"
+				},
+				props: {
+					type: ["fingerprint", "face"],
+					state: [
+						"waiting",
+						"scanning",
+						"success",
+						"failed"
+					]
+				},
+				labels: {
+					fingerprint: "지문",
+					face: "얼굴",
+					waiting: "기다림",
+					scanning: "읽는 중",
+					failed: "실패"
+				},
+				parts: {
+					"제목": "title",
+					"센서 그림": "sensor-glyph",
+					"안내 글": "status-text",
+					"다른 방법": "fallback-action",
+					"막": "scrim"
+				},
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/line",
+					"color/on-cta",
+					"color/danger",
+					"type/body",
+					"space/2",
+					"space/3",
+					"space/4",
+					"space/5",
+					"space/6",
+					"radius/pill",
+					"line/hair",
+					"line/strong",
+					"shadow/float",
+					"motion/fast",
+					"motion/slow",
+					"motion/ease"
+				],
+				render: (p) => `<div ${attrs$8("biometric-prompt", p, "ui-layer")} data-static role="dialog" aria-label="${BIO[p.type].title}">${bioInner(p, true)}</div>`,
+				stage: () => {
+					const f = UI.uid("bio"), c = UI.uid("bio");
+					const dialog = (id, type) => `<dialog class="ui-layer ui-biometric-prompt" data-type="${type}" data-state="waiting" id="${id}" aria-label="${BIO[type].title}" data-ui="biometric-prompt">${bioInner({
+						type,
+						state: "waiting"
+					}, false)}</dialog>`;
+					return `<div class="demo-login-row"><button type="button" class="demo-mini" aria-label="지문 인증 창 열기" data-open="#${f}"><i data-is="scrim"></i><i data-is="panel" class="demo-login-bio-panel"></i><i data-is="accent" class="demo-login-bio-dot"></i><i class="demo-login-bio-line"></i></button><button type="button" class="ui-button" data-icon="only" aria-label="지문으로 로그인" data-open="#${f}">${icon$11("fingerprint")}</button><button type="button" class="ui-button" data-icon="only" aria-label="얼굴로 로그인" data-open="#${c}">${icon$11("scan-face")}</button>${dialog(f, "fingerprint")}${dialog(c, "face")}</div>`;
+				}
+			}
+		]
+	};
+	UI.part("login-form", (el) => {
+		const fields = $$$9(".ui-login-form__input", el);
+		const say = (input, text) => {
+			const msg = $$11(".ui-login-form__error", input.parentElement);
+			if (text) input.setAttribute("aria-invalid", "true");
+			else input.removeAttribute("aria-invalid");
+			msg.hidden = !text;
+			msg.innerHTML = text ? warn(text) : "";
+		};
+		on$11(el, "submit", (e) => {
+			e.preventDefault();
+			const bad = fields.filter((i) => {
+				const text = CHECK[i.name](i.value);
+				say(i, text);
+				return text;
+			});
+			el.dataset.state = bad.length ? "error" : "default";
+			if (bad.length) bad[0].focus();
+			else UI.toast("로그인했습니다", { type: "success" });
+		});
+		on$11(el, "input", (e) => {
+			if (e.target.getAttribute("aria-invalid") === "true") {
+				say(e.target, "");
+				if (!$$11("[aria-invalid=\"true\"]", el)) el.dataset.state = "default";
+			}
+		});
+	});
+	UI.part("social-login", (el) => {
+		on$11(el, "click", (e) => {
+			const b = e.target.closest(".ui-social-login");
+			if (!b || b.dataset.state === "connecting") return;
+			const all = $$$9(".ui-social-login", el), label = $$11(".ui-social-login__label", b), was = label && label.textContent, name = b.dataset.mark.toUpperCase();
+			b.dataset.state = "connecting";
+			b.setAttribute("aria-busy", "true");
+			if (label) label.textContent = "연결하는 중";
+			all.forEach((x) => {
+				if (x !== b) x.disabled = true;
+			});
+			setTimeout(() => {
+				b.dataset.state = "default";
+				b.removeAttribute("aria-busy");
+				if (label) label.textContent = was;
+				all.forEach((x) => {
+					x.disabled = false;
+				});
+				UI.toast(`${name} 계정으로 로그인했습니다`, { type: "success" });
+			}, 900);
+		});
+	});
+	UI.part("password-field", (el) => {
+		const input = $$11(".ui-password-field__input", el), b = $$11(".ui-password-field__toggle", el), help = $$11(".ui-help", el);
+		const was = help ? help.innerHTML : "";
+		on$11(b, "click", () => {
+			const show = input.type === "password";
+			input.type = show ? "text" : "password";
+			el.dataset.visible = String(show);
+			b.setAttribute("aria-pressed", String(show));
+			b.innerHTML = icon$11(show ? "eye-off" : "eye");
+		});
+		const caps = (e) => {
+			if (!help || !e.getModifierState) return;
+			const locked = e.getModifierState("CapsLock");
+			if (locked === (help.dataset.caps === "true")) return;
+			help.dataset.caps = String(locked);
+			help.innerHTML = locked ? warn("Caps Lock이 켜져 있습니다") : was;
+		};
+		on$11(input, "keydown", caps);
+		on$11(input, "keyup", caps);
+	});
+	UI.part("password-strength", (el) => {
+		const input = el.dataset.for && document.getElementById(el.dataset.for);
+		if (!input) return;
+		const meter = $$11("[role=meter]", el), word = $$11(".ui-password-strength__word", el);
+		const sync = () => {
+			const v = input.value, level = grade(v);
+			el.dataset.level = level;
+			word.textContent = LEVELS$1[level][0];
+			meter.setAttribute("aria-valuenow", LEVELS$1[level][1]);
+			meter.setAttribute("aria-valuetext", LEVELS$1[level][0]);
+			RULES.forEach(([k, , f]) => {
+				$$11(`[data-rule="${k}"]`, el).dataset.met = String(f(v));
+			});
+		};
+		on$11(input, "input", sync);
+		sync();
+	});
+	UI.part("otp-input", (el) => {
+		const boxes = $$$9(".ui-otp-input__box", el);
+		const tell = () => {
+			const code = boxes.map((b) => b.value).join("");
+			el.dispatchEvent(new CustomEvent("ui-change", {
+				bubbles: true,
+				detail: code
+			}));
+			if (code.length === boxes.length) el.dispatchEvent(new CustomEvent("ui-complete", {
+				bubbles: true,
+				detail: code
+			}));
+		};
+		const fill = (from, digits) => {
+			let i = from;
+			digits.split("").forEach((d) => {
+				if (i < boxes.length) boxes[i++].value = d;
+			});
+			boxes[Math.min(i, boxes.length - 1)].focus();
+			tell();
+		};
+		boxes.forEach((b, i) => {
+			on$11(b, "focus", () => b.select());
+			on$11(b, "input", (e) => {
+				const d = (e.inputType === "insertText" && e.data ? e.data : b.value).replace(/\D/g, "");
+				b.value = "";
+				if (d) fill(i, d);
+				else tell();
+			});
+			on$11(b, "keydown", (e) => {
+				if (e.key === "Backspace") {
+					e.preventDefault();
+					if (b.value) b.value = "";
+					else if (i) {
+						boxes[i - 1].value = "";
+						boxes[i - 1].focus();
+					}
+					tell();
+				} else if (e.key === "ArrowLeft" && i) {
+					e.preventDefault();
+					boxes[i - 1].focus();
+				} else if (e.key === "ArrowRight" && i < boxes.length - 1) {
+					e.preventDefault();
+					boxes[i + 1].focus();
+				}
+			});
+			on$11(b, "paste", (e) => {
+				e.preventDefault();
+				const d = (e.clipboardData && e.clipboardData.getData("text") || "").replace(/\D/g, "");
+				if (!d) return;
+				if (d.length >= boxes.length) boxes.forEach((x) => {
+					x.value = "";
+				});
+				fill(d.length >= boxes.length ? 0 : i, d);
+			});
+		});
+	});
+	UI.part("remember-me", (el) => {
+		const input = $$11("input", el), note = $$11(".ui-remember-me__note", el);
+		on$11(input, "change", () => {
+			el.dataset.checked = String(input.checked);
+			note.textContent = KEEP[input.checked];
+		});
+	});
+	UI.part("terms-consent", (el) => {
+		const all = $$11("[data-all]", el), rows = $$$9(".ui-terms-consent__row input", el), status = $$11(".ui-terms-consent__status", el);
+		const sync = () => {
+			const n = rows.filter((c) => c.checked).length, left = rows.filter((c) => c.hasAttribute("data-required") && !c.checked).length;
+			all.checked = n === rows.length;
+			all.indeterminate = n > 0 && n < rows.length;
+			el.dataset.state = n === rows.length ? "all-done" : left ? "empty" : "required-done";
+			el.dataset.ok = String(!left);
+			status.textContent = left ? `필수 ${left}개 남음` : "필수 완료";
+			status.dataset.tone = left ? "accent" : "solid";
+			el.dispatchEvent(new CustomEvent("ui-change", {
+				bubbles: true,
+				detail: { ok: !left }
+			}));
+		};
+		on$11(all, "change", () => {
+			rows.forEach((c) => {
+				c.checked = all.checked;
+			});
+			sync();
+		});
+		rows.forEach((c) => on$11(c, "change", sync));
+		sync();
+	});
+	UI.part("biometric-prompt", (el) => {
+		const t = BIO[el.dataset.type], sensor = $$11(".ui-biometric-prompt__sensor", el), text = $$11(".ui-biometric-prompt__text", el);
+		let timers = [], said = null;
+		const set = (state) => {
+			el.dataset.state = state;
+			sensor.innerHTML = glyph(state === "success" ? "check" : t.glyph);
+			text.textContent = BIO_SAYS[state] || t.wait;
+		};
+		on$11(sensor, "click", () => {
+			if (el.dataset.state === "scanning" || el.dataset.state === "success") return;
+			set("scanning");
+			timers = [setTimeout(() => set("success"), 900), setTimeout(() => {
+				said = [t.done, { type: "success" }];
+				UI.close(el);
+			}, 1600)];
+		});
+		on$11(el, "click", (e) => {
+			const b = e.target.closest("[data-say]");
+			if (b) said = [b.dataset.say, {}];
+		});
+		on$11(el, "close", () => {
+			timers.forEach(clearTimeout);
+			set("waiting");
+			if (said) UI.toast(said[0], said[1]);
+			said = null;
+		});
+	});
+	UI.part("login-otp", (el) => {
+		const msg = $$11(".ui-inline-error", el), boxes = $$$9(".ui-otp-input__box", el);
+		let timer;
+		const say = (type, text, mark) => {
+			msg.dataset.type = type;
+			msg.innerHTML = (mark ? icon$11(mark, "s") : "") + text;
+		};
+		on$11(el, "ui-change", () => {
+			clearTimeout(timer);
+			say("hint", "메일로 보낸 숫자 6자리");
+		});
+		on$11(el, "ui-complete", () => {
+			clearTimeout(timer);
+			say("hint", "확인하는 중");
+			timer = setTimeout(() => say("success", "확인했습니다", "check"), 600);
+		});
+		on$11($$11("[data-again]", el), "click", () => {
+			clearTimeout(timer);
+			boxes.forEach((b) => {
+				b.value = "";
+			});
+			say("hint", "새 번호를 보냈습니다");
+			boxes[0].focus();
+		});
+	});
+	UI.part("login-remember", (el) => {
+		on$11($$11(":scope .demo-login-split > .ui-button", el), "click", () => UI.toast($$11(".ui-remember-me input", el).checked ? "로그인했습니다. 30일 동안 유지됩니다" : "로그인했습니다", { type: "success" }));
+	});
+	UI.part("login-forgot", (el) => {
+		const views = $$$9(":scope > [data-view]", el), form = $$11("form", el), mail = $$11("input[type=email]", el), msg = $$11(".ui-inline-error", form);
+		const show = (name) => {
+			views.forEach((v) => {
+				v.hidden = v.dataset.view !== name;
+			});
+			return views.find((v) => v.dataset.view === name);
+		};
+		const say = (type, text) => {
+			msg.dataset.type = type;
+			msg.innerHTML = type === "error" ? warn(text) : text;
+			if (type === "error") mail.setAttribute("aria-invalid", "true");
+			else mail.removeAttribute("aria-invalid");
+		};
+		on$11(el, "click", (e) => {
+			if (e.target.closest("a.ui-forgot-password-link")) {
+				e.preventDefault();
+				show("reset");
+				say("hint", "재설정 링크를 메일로 보냅니다");
+				mail.focus();
+			} else if (e.target.closest("[data-back]")) {
+				mail.value = "";
+				$$11(".ui-forgot-password-link", show("login")).focus();
+			}
+		});
+		on$11(form, "submit", (e) => {
+			e.preventDefault();
+			const text = CHECK.mail(mail.value);
+			if (text) {
+				say("error", text);
+				mail.focus();
+				return;
+			}
+			$$11("[data-back]", show("sent")).focus();
+		});
+		on$11(mail, "input", () => {
+			if (mail.getAttribute("aria-invalid") === "true") say("hint", "재설정 링크를 메일로 보냅니다");
+		});
+	});
+	// src/lib/ui/topics/checkout.ts
+	var { icon: icon$10, attrs: attrs$7, pic: pic$2, $: $$10, $$: $$$8, on: on$10 } = UI;
+	var btn = UI.button;
+	var won$1 = (n) => Number(n).toLocaleString("ko-KR") + "원";
+	UI.icons({
+		"checkout-bank": "<path d=\"M2 6.5L8 3l6 3.5M3 6.5h10M4.5 6.5v5M8 6.5v5M11.5 6.5v5M2.5 13h11\"/>",
+		"checkout-phone": "<path d=\"M4.5 2h7v12h-7zM7 11.8h2\"/>",
+		"checkout-ticket": "<path d=\"M2 4.5h12v2.2a1.3 1.3 0 000 2.6v2.2H2V9.3a1.3 1.3 0 000-2.6zM9.5 5.2v1M9.5 7.5v1M9.5 9.8v1\"/>"
+	});
+	var goods = {
+		print: {
+			name: "도면 출력 A1",
+			price: 12e3,
+			pic: () => pic$2("plan")
+		},
+		board: {
+			name: "폼보드 A2",
+			price: 4e3,
+			pic: () => pic$2()
+		},
+		book: {
+			name: "재료 도감",
+			price: 24e3,
+			pic: () => pic$2()
+		}
+	};
+	var productCard = (p = {}, g = goods.print) => {
+		const v = {
+			status: "default",
+			saved: "false",
+			state: "default",
+			...p
+		};
+		const flag = {
+			sale: "할인",
+			"sold-out": "품절"
+		}[v.status];
+		return `<article ${attrs$7("product-card", v)} data-ui="product-card"><span class="ui-product-card__pic">${g.pic()}${flag ? `<span class="ui-product-card__flag">${flag}</span>` : ""}</span><span class="ui-product-card__body"><a href="#" class="ui-product-card__name">${g.name}</a><span class="ui-product-card__price">${v.status === "sale" ? "<em>20%</em>" : ""}<b>${won$1(g.price)}</b></span></span><button type="button" class="ui-product-card__save" aria-pressed="${v.saved}" aria-label="${g.name} 찜하기">${icon$10("heart")}</button></article>`;
+	};
+	var sizes = [
+		["A3", 2500],
+		["A2", 4e3],
+		["A1", 6500],
+		[
+			"A0",
+			0,
+			true
+		]
+	];
+	var colors = [
+		["흰색", "surface"],
+		["회색", "edge"],
+		["검정", "ink"],
+		[
+			"빨강",
+			"accent",
+			true
+		]
+	];
+	var optionPicker = (p = {}, picked = 0) => {
+		const v = {
+			type: "size",
+			state: "default",
+			...p
+		}, color = v.type === "color";
+		return `<div ${attrs$7("option-picker", v)} role="radiogroup" aria-label="${color ? "색" : "크기"}" data-ui="option-picker">${(color ? colors : sizes).map(([name, x, gone], i) => {
+			const off = gone || i === 1 && v.state === "unavailable", on_ = i === picked && !off;
+			const forced = i === 1 && (v.state === "hover" || v.state === "focus") ? ` data-state="${v.state}"` : "";
+			return `<button type="button" role="radio" data-value="${name}"${color ? ` style="--_c:var(--color-${x})" aria-label="${name}${off ? " (품절)" : ""}"` : ` data-price="${x}"${off ? ` aria-label="${name} (품절)"` : ""}`} aria-checked="${on_}" tabindex="${on_ ? 0 : -1}"${off ? " aria-disabled=\"true\"" : ""}${forced}>${color ? "" : name}</button>`;
+		}).join("")}</div>`;
+	};
+	var addToCart = (p = {}) => {
+		const v = {
+			state: "default",
+			...p
+		}, off = v.state === "disabled";
+		return `<div ${attrs$7("add-to-cart", v)} data-ui="add-to-cart"><button type="button" class="ui-button ui-add-to-cart__button" data-variant="primary" data-size="m" data-icon="start"${v.state === "hover" ? " data-state=\"hover\"" : ""}${off ? " data-state=\"disabled\" disabled" : ""}>${icon$10("cart")}${off ? "품절" : "담기"}</button><div class="ui-number-stepper ui-add-to-cart__qty"><button type="button" aria-label="하나 빼기">${icon$10("trash")}</button><input readonly value="1" aria-label="담은 수량"><button type="button" aria-label="하나 더 담기">${icon$10("plus")}</button></div></div>`;
+	};
+	var qty = (cls, n, label, off) => `<div class="ui-number-stepper ${cls}" data-ui="number-stepper" data-min="1" data-max="9"${off ? " data-state=\"disabled\"" : ""}><button type="button" aria-label="하나 줄이기"${off ? " disabled" : ""}>${icon$10("minus", "s")}</button><input inputmode="numeric" value="${n}" aria-label="${label}"${off ? " disabled" : ""}><button type="button" aria-label="하나 늘리기"${off ? " disabled" : ""}>${icon$10("plus", "s")}</button></div>`;
+	var cartItem = (p = {}, g = goods.print, n = 1) => {
+		const v = {
+			state: "default",
+			...p
+		}, gone = v.state === "sold-out";
+		return `<div ${attrs$7("cart-item", v)} data-ui="cart-item" data-price="${g.price}"><span class="ui-cart-item__pic">${g.pic()}</span><span class="ui-cart-item__body"><b class="ui-cart-item__name">${g.name}</b><output class="ui-cart-item__price">${gone ? "품절" : won$1(g.price * n)}</output></span>${qty("ui-cart-item__qty", n, `${g.name} 수량`, gone)}<button type="button" class="ui-cart-item__remove" aria-label="${g.name} 빼기">${icon$10("close", "s")}</button><span class="ui-cart-item__undo"><span>${g.name}을 뺐습니다</span><button type="button">되돌리기</button></span></div>`;
+	};
+	var SHIP = 3e3;
+	var FREE_FROM = 3e4;
+	var bill = (goodsSum, discount) => {
+		const ship = goodsSum >= FREE_FROM || goodsSum === 0 ? 0 : SHIP, off = discount ? Math.round(goodsSum * .1) : 0;
+		return {
+			goods: goodsSum,
+			ship,
+			off,
+			total: goodsSum + ship - off
+		};
+	};
+	var priceSummary = (p = {}, goodsSum = 24e3) => {
+		const v = {
+			discount: "false",
+			shipping: "paid",
+			...p
+		};
+		const b = bill(v.shipping === "free" ? Math.max(goodsSum, 36e3) : goodsSum, v.discount === "true");
+		return `<dl ${attrs$7("price-summary", v)} data-ui="price-summary"><div data-row="goods"><dt>상품 금액</dt><dd>${won$1(b.goods)}</dd></div><div data-row="shipping"><dt>배송비</dt><dd>${b.ship ? won$1(b.ship) : "무료"}</dd></div><div data-row="discount"><dt>쿠폰 할인</dt><dd>-${won$1(b.off)}</dd></div><div class="ui-price-summary__total" data-row="total"><dt>결제 금액</dt><dd aria-live="polite">${won$1(b.total)}</dd></div></dl>`;
+	};
+	var CODE = "WELCOME10";
+	var couponField = (p = {}) => {
+		const v = {
+			state: "default",
+			...p
+		}, id = UI.uid("coupon"), err = v.state === "error";
+		return `<div ${attrs$7("coupon-field", v)} data-ui="coupon-field" data-code="${CODE}"><label class="ui-label" for="${id}">쿠폰 코드</label><div class="ui-coupon-field__row"><input class="ui-input" id="${id}" type="text" placeholder="코드 넣기" autocomplete="off" spellcheck="false"${err ? " value=\"SPRING\" aria-invalid=\"true\"" : ""}><button type="button" class="ui-button">적용</button></div><div class="ui-coupon-field__applied">${icon$10("checkout-ticket")}<b>${CODE}</b><span>10% 할인</span><button type="button" aria-label="쿠폰 빼기">${icon$10("close", "s")}</button></div><span class="ui-help" aria-live="polite"${err ? " data-tone=\"error\"" : ""}>${err ? icon$10("alert", "s") + "쓸 수 없는 코드입니다" : v.state === "applied" ? icon$10("check", "s") + "10% 할인을 적용했습니다" : `견본 코드 ${CODE}`}</span></div>`;
+	};
+	var stepNames = [
+		["cart", "장바구니"],
+		["shipping", "배송"],
+		["payment", "결제"],
+		["done", "완료"]
+	];
+	var stepStatus = (i, at) => i < at || at === stepNames.length - 1 ? "done" : i === at ? "current" : "todo";
+	var checkoutSteps = (p = {}) => {
+		const v = {
+			current: "cart",
+			...p
+		}, at = stepNames.findIndex((s) => s[0] === v.current);
+		return `<ol ${attrs$7("checkout-steps", v)} data-ui="checkout-steps">${stepNames.map(([id, ko], i) => {
+			const st = stepStatus(i, at);
+			return `<li data-step="${id}" data-status="${st}"><button type="button" class="ui-checkout-steps__step"${i === at ? " aria-current=\"step\"" : ""}${st === "todo" ? " disabled" : ""}><span class="ui-checkout-steps__mark"><i>${i + 1}</i>${icon$10("check", "s")}</span><span class="ui-checkout-steps__label">${ko}</span></button></li>`;
+		}).join("")}</ol>`;
+	};
+	var setStep = (el, id) => {
+		const at = stepNames.findIndex((s) => s[0] === id);
+		if (at < 0) return;
+		el.dataset.current = id;
+		$$$8("li", el).forEach((li, i) => {
+			const st = stepStatus(i, at), b = $$10("button", li);
+			li.dataset.status = st;
+			b.disabled = st === "todo";
+			i === at ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current");
+		});
+	};
+	var methods = {
+		card: [
+			"카드",
+			"card",
+			"일시불"
+		],
+		transfer: [
+			"계좌이체",
+			"checkout-bank",
+			"입금 확인 뒤 처리"
+		],
+		"easy-pay": [
+			"간편결제",
+			"checkout-phone",
+			"앱에서 승인"
+		]
+	};
+	var paymentMethod = (p = {}, name = UI.uid("pay")) => {
+		const v = {
+			type: "card",
+			selected: "false",
+			state: "default",
+			...p
+		}, [ko, glyph, meta] = methods[v.type], off = v.state === "disabled";
+		return `<label ${attrs$7("payment-method", v)}><input type="radio" name="${name}" value="${v.type}"${v.selected === "true" ? " checked" : ""}${off ? " disabled" : ""}><span class="ui-payment-method__dot"></span>${icon$10(glyph)}<span class="ui-payment-method__name">${ko}</span><span class="ui-payment-method__meta">${off ? "점검 중" : meta}</span></label>`;
+	};
+	var orderConfirmation = (p = {}) => {
+		const v = {
+			status: "received",
+			...p
+		}, wait = v.status === "awaiting-payment";
+		return `<section ${attrs$7("order-confirmation", v)} data-ui="order-confirmation" aria-label="주문 결과"><span class="ui-order-confirmation__mark">${icon$10(wait ? "clock" : "check")}</span><h3 class="ui-order-confirmation__title">${wait ? "입금을 기다리고 있습니다" : "주문이 접수되었습니다"}</h3><p class="ui-order-confirmation__no">주문 번호<b>2612-0412</b><button type="button" aria-label="주문 번호 복사">${icon$10("copy", "s")}</button></p></section>`;
+	};
+	var checkout = {
+		id: "checkout",
+		ko: "구매와 결제",
+		en: "Checkout",
+		group: "screens",
+		note: "고르고, 담고, 값을 치르는 화면의 부품",
+		items: [
+			{
+				id: "product-card",
+				ko: "상품 카드",
+				en: "Product card",
+				also: [
+					"프로덕트 카드",
+					"상품 썸네일",
+					"상품 타일"
+				],
+				keywords: [
+					"그림 밑에 이름과 값",
+					"하트가 붙은 상품 상자",
+					"쇼핑몰 상품 한 칸",
+					"찜하기 하트",
+					"할인 딱지"
+				],
+				use: "상품 하나를 그림, 이름, 값으로 보일 때.",
+				diff: {
+					card: "값과 찜하기가 붙는다",
+					"cart-item": "담기 전, 고르는 단계"
+				},
+				props: {
+					status: [
+						"default",
+						"sale",
+						"sold-out"
+					],
+					saved: ["false", "true"],
+					state: ["default", "hover"]
+				},
+				labels: {
+					saved: "찜",
+					sale: "할인",
+					"sold-out": "품절",
+					false: "안 함",
+					true: "찜함"
+				},
+				parts: {
+					"그림": "picture",
+					"이름": "name",
+					"값": "price",
+					"할인율": "discount-rate",
+					"딱지": "flag",
+					"찜하기": "save-toggle"
+				},
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/line-2",
+					"color/focus",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"space/2",
+					"radius/s",
+					"radius/m",
+					"radius/pill",
+					"line/hair",
+					"motion/fast"
+				],
+				render: (p) => productCard(p),
+				stage: () => `<div class="demo-checkout-grid">${productCard({ status: "sale" }, goods.print)}${productCard({ saved: "true" }, goods.book)}</div>`
+			},
+			{
+				id: "option-picker",
+				ko: "옵션 선택",
+				en: "Option picker",
+				also: [
+					"옵션 칩",
+					"배리언트 셀렉터",
+					"사이즈 선택",
+					"색상 선택"
+				],
+				keywords: [
+					"크기 고르는 네모들",
+					"색깔 동그라미",
+					"품절은 빗금",
+					"사이즈 버튼",
+					"하나만 검게 고른 칸"
+				],
+				use: "크기나 색처럼 상품의 값을 고를 때.",
+				diff: {
+					"segmented-control": "보기가 아니라 상품 값을 고른다",
+					select: "전부 펼쳐 놓고 품절도 보인다"
+				},
+				props: {
+					type: ["size", "color"],
+					state: [
+						"default",
+						"hover",
+						"focus",
+						"unavailable"
+					]
+				},
+				labels: {
+					size: "크기",
+					color: "색",
+					unavailable: "품절"
+				},
+				parts: {
+					"값": "option",
+					"색 견본": "swatch",
+					"고른 표시": "selection-ring",
+					"품절 표시": "unavailable-strike"
+				},
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/ink-4",
+					"color/line",
+					"type/label",
+					"font/mono",
+					"space/1",
+					"space/2",
+					"size/control-s",
+					"radius/s",
+					"radius/pill",
+					"line/hair",
+					"line/strong",
+					"motion/fast"
+				],
+				render: (p) => optionPicker(p, 0),
+				stage: () => `<div class="demo-checkout-stack" data-ui="checkout-options-demo"><p class="demo-checkout-pick"><b>폼보드</b><span aria-live="polite">A2 · 흰색</span><output>${won$1(4e3)}</output></p><div class="demo-checkout-optrow"><span class="ui-label">크기</span>${optionPicker({ type: "size" }, 1)}</div><div class="demo-checkout-optrow"><span class="ui-label">색</span>${optionPicker({ type: "color" }, 0)}</div></div>`
+			},
+			{
+				id: "add-to-cart",
+				ko: "장바구니 담기",
+				en: "Add to cart",
+				also: [
+					"담기 버튼",
+					"카트 버튼",
+					"장바구니 버튼"
+				],
+				keywords: [
+					"담기 누르면 수량으로 바뀜",
+					"카트 아이콘 버튼",
+					"장바구니 숫자가 올라감",
+					"빼기 더하기로 바뀌는 버튼"
+				],
+				use: "상품을 담고, 담은 자리에서 수량을 바꿀 때.",
+				diff: {
+					"number-stepper": "처음엔 버튼, 담으면 수량이 된다",
+					button: "누른 뒤에도 수량으로 남는다"
+				},
+				props: { state: [
+					"default",
+					"hover",
+					"added",
+					"disabled"
+				] },
+				labels: {
+					added: "담은 뒤",
+					disabled: "품절"
+				},
+				parts: {
+					"담기 버튼": "button",
+					"수량": "quantity-stepper",
+					"빼기 (하나일 땐 지우기)": "decrease-or-remove",
+					"더하기": "increase"
+				},
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/press",
+					"color/line",
+					"type/body",
+					"size/control",
+					"radius/s",
+					"line/hair",
+					"motion/slow"
+				],
+				render: (p) => addToCart(p),
+				stage: () => `<div class="demo-screen" data-ui="checkout-cart-demo"><div class="demo-checkout-bar"><span>${icon$10("chevron-left", "s")}재료</span><span class="ui-badge-anchor"><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="장바구니 비어 있음">${icon$10("cart")}</button><span class="ui-badge demo-checkout-count" data-type="count" hidden>0</span></span></div><div class="demo-lines"></div><div class="demo-checkout-buy"><span><b>${goods.board.name}</b><i>${won$1(goods.board.price)}</i></span>${addToCart()}</div></div>`
+			},
+			{
+				id: "cart-item",
+				ko: "장바구니 항목",
+				en: "Cart item",
+				also: [
+					"카트 아이템",
+					"담은 상품",
+					"장바구니 줄"
+				],
+				keywords: [
+					"담은 물건 한 줄",
+					"작은 그림 옆에 수량과 엑스",
+					"수량 바꾸면 값이 바뀜",
+					"빼고 되돌리기"
+				],
+				use: "담은 상품의 수량을 바꾸거나 뺄 때.",
+				diff: {
+					"product-card": "담은 뒤라 수량과 빼기가 있다",
+					list: "줄마다 수량과 값이 있다"
+				},
+				props: { state: [
+					"default",
+					"removed",
+					"sold-out"
+				] },
+				labels: {
+					removed: "뺀 뒤",
+					"sold-out": "품절"
+				},
+				parts: {
+					"그림": "thumbnail",
+					"이름": "name",
+					"줄 금액": "line-price",
+					"수량": "quantity-stepper",
+					"빼기": "remove",
+					"되돌리기": "undo"
+				},
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/line-2",
+					"type/small",
+					"type/tracking",
+					"font/sans",
+					"font/mono",
+					"space/1",
+					"space/2",
+					"size/control-s",
+					"radius/s",
+					"line/hair",
+					"motion/slow"
+				],
+				wide: true,
+				render: (p) => cartItem(p),
+				stage: () => `<ul class="demo-checkout-cart"><li>${cartItem({}, goods.print, 1)}</li><li>${cartItem({}, goods.board, 2)}</li></ul>`
+			},
+			{
+				id: "price-summary",
+				ko: "결제 금액",
+				en: "Price summary",
+				also: [
+					"주문 요약",
+					"오더 서머리",
+					"금액 합계",
+					"합계 표"
+				],
+				keywords: [
+					"상품 금액 배송비 합계",
+					"맨 아래 굵은 총액",
+					"값을 더한 표",
+					"할인이 빠진 금액"
+				],
+				use: "치를 값이 어떻게 더해졌는지 보일 때.",
+				diff: {
+					"receipt-summary": "치르기 전에 보는 합계",
+					table: "더해서 맨 아래 한 값으로 모인다"
+				},
+				props: {
+					discount: ["false", "true"],
+					shipping: ["paid", "free"]
+				},
+				labels: {
+					discount: "할인",
+					shipping: "배송비",
+					paid: "받음",
+					free: "무료"
+				},
+				parts: {
+					"상품 금액": "subtotal",
+					"배송비": "shipping",
+					"할인": "discount",
+					"결제 금액": "total"
+				},
+				tokens: [
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"type/body",
+					"type/label",
+					"type/tracking",
+					"font/sans",
+					"font/mono",
+					"space/1",
+					"space/3",
+					"line/hair",
+					"motion/slow"
+				],
+				wide: true,
+				render: (p) => priceSummary(p),
+				stage: () => `<div class="demo-checkout-stack" style="gap:0.375rem" data-ui="checkout-sum-demo" data-price="${goods.print.price}"><div class="demo-checkout-sumhead"><span>도면 출력<i>${won$1(goods.print.price)}</i></span>${qty("demo-checkout-qty", 2, "도면 출력 수량")}</div>${priceSummary({}, goods.print.price * 2)}</div>`
+			},
+			{
+				id: "coupon-field",
+				ko: "쿠폰 입력",
+				en: "Coupon field",
+				also: [
+					"프로모션 코드",
+					"할인 코드",
+					"쿠폰 코드"
+				],
+				keywords: [
+					"코드 넣고 적용 누르기",
+					"할인 코드 칸",
+					"틀리면 빨간 글씨",
+					"적용된 쿠폰 딱지"
+				],
+				use: "할인 코드를 받아 맞는지 바로 알릴 때.",
+				diff: {
+					"text-field": "적용 버튼과 결과가 붙는다",
+					"inline-error": "맞으면 쿠폰 표시로 바뀐다"
+				},
+				props: { state: [
+					"default",
+					"error",
+					"applied"
+				] },
+				labels: { applied: "적용됨" },
+				parts: {
+					"라벨": "label",
+					"코드 칸": "code-input",
+					"적용": "apply-button",
+					"적용된 쿠폰": "applied-coupon",
+					"결과 글": "message"
+				},
+				tokens: [
+					"color/ground-2",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/ok",
+					"type/label",
+					"type/tracking",
+					"font/sans",
+					"font/mono",
+					"space/1",
+					"space/2",
+					"size/control",
+					"radius/s",
+					"line/hair",
+					"motion/slow"
+				],
+				wide: true,
+				render: (p) => couponField(p)
+			},
+			{
+				id: "checkout-steps",
+				ko: "결제 단계",
+				en: "Checkout steps",
+				also: [
+					"주문 단계",
+					"체크아웃 스텝",
+					"결제 진행 표시"
+				],
+				keywords: [
+					"장바구니 배송 결제 완료",
+					"동그라미 숫자가 줄로 이어짐",
+					"지금 어디까지 왔는지",
+					"끝난 단계는 체크"
+				],
+				use: "결제 흐름에서 지금 어디인지 보일 때.",
+				diff: {
+					"step-indicator": "결제 흐름 전용, 단계에 이름이 있다",
+					"number-stepper": "수가 아니라 순서를 보인다"
+				},
+				props: { current: [
+					"cart",
+					"shipping",
+					"payment",
+					"done"
+				] },
+				labels: {
+					current: "지금 단계",
+					cart: "장바구니",
+					shipping: "배송",
+					payment: "결제",
+					done: "완료"
+				},
+				parts: {
+					"단계": "step",
+					"숫자와 체크": "mark",
+					"이름": "label",
+					"잇는 선": "connector"
+				},
+				tokens: [
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/ink-4",
+					"color/line",
+					"color/accent",
+					"color/ok",
+					"type/label",
+					"space/1",
+					"radius/s",
+					"radius/pill",
+					"line/hair",
+					"line/strong"
+				],
+				wide: true,
+				render: (p) => checkoutSteps(p),
+				stage: () => `<div class="demo-checkout-stack" data-ui="checkout-flow-demo">${checkoutSteps({ current: "shipping" })}<div class="demo-checkout-flownav">${btn({
+					size: "s",
+					label: "이전"
+				})}<span aria-live="polite">배송지 입력</span>${btn({
+					variant: "primary",
+					size: "s",
+					label: "다음"
+				})}</div></div>`
+			},
+			{
+				id: "payment-method",
+				ko: "결제 수단",
+				en: "Payment method",
+				also: [
+					"결제 방법",
+					"페이먼트 메서드",
+					"결제 수단 선택"
+				],
+				keywords: [
+					"카드 계좌이체 간편결제",
+					"줄을 눌러 하나 고르기",
+					"아이콘 달린 라디오 줄",
+					"고른 줄만 테두리가 진함"
+				],
+				use: "값을 치를 방법 하나를 고를 때.",
+				diff: {
+					radio: "줄 전체를 누르고 아이콘이 있다",
+					"segmented-control": "세로로 쌓이고 설명이 붙는다"
+				},
+				props: {
+					type: [
+						"card",
+						"transfer",
+						"easy-pay"
+					],
+					selected: ["false", "true"],
+					state: [
+						"default",
+						"hover",
+						"focus",
+						"disabled"
+					]
+				},
+				labels: {
+					card: "카드",
+					transfer: "계좌이체",
+					"easy-pay": "간편결제",
+					false: "안 고름",
+					true: "고름",
+					disabled: "쓸 수 없음"
+				},
+				parts: {
+					"고른 표시": "radio-dot",
+					"아이콘": "icon",
+					"이름": "name",
+					"곁글": "meta"
+				},
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/selected",
+					"color/ink",
+					"color/ink-3",
+					"color/ink-4",
+					"color/line",
+					"color/cta",
+					"color/focus",
+					"type/small",
+					"space/2",
+					"size/control",
+					"radius/s",
+					"radius/pill",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => paymentMethod(p),
+				stage: () => {
+					const n = UI.uid("pay");
+					return `<div class="ui-payment-method-group" role="radiogroup" aria-label="결제 수단">${paymentMethod({
+						type: "card",
+						selected: "true"
+					}, n)}${paymentMethod({ type: "transfer" }, n)}${paymentMethod({ type: "easy-pay" }, n)}</div>`;
+				}
+			},
+			{
+				id: "order-confirmation",
+				ko: "주문 완료",
+				en: "Order confirmation",
+				also: [
+					"주문 접수",
+					"결제 완료 안내",
+					"오더 컨펌"
+				],
+				keywords: [
+					"주문이 접수되었습니다",
+					"체크 표시와 주문 번호",
+					"다 샀다는 안내",
+					"번호를 복사하는 작은 상자"
+				],
+				use: "주문이 들어갔음을 번호와 함께 알릴 때.",
+				diff: {
+					"success-screen": "주문 번호를 함께 준다",
+					"receipt-summary": "금액 내역은 싣지 않는다",
+					toast: "사라지지 않고 남는다"
+				},
+				props: { status: ["received", "awaiting-payment"] },
+				labels: {
+					received: "접수",
+					"awaiting-payment": "입금 대기"
+				},
+				parts: {
+					"표시": "mark",
+					"제목": "title",
+					"주문 번호": "order-number",
+					"복사": "copy"
+				},
+				tokens: [
+					"color/surface",
+					"color/press",
+					"color/ink",
+					"color/ink-3",
+					"color/line",
+					"color/ok",
+					"color/info",
+					"type/title",
+					"type/label",
+					"font/mono",
+					"space/1",
+					"space/2",
+					"space/3",
+					"radius/s",
+					"radius/m",
+					"line/hair"
+				],
+				wide: true,
+				render: (p) => orderConfirmation(p)
+			}
+		]
+	};
+	var said = (el, name, detail) => el.dispatchEvent(new CustomEvent(name, {
+		bubbles: true,
+		detail
+	}));
+	var bump = (el) => {
+		el.removeAttribute("data-bump");
+		el.offsetWidth;
+		el.setAttribute("data-bump", "");
+	};
+	UI.part("product-card", (el) => {
+		const save = $$10(".ui-product-card__save", el);
+		on$10(save, "click", () => {
+			const now = save.getAttribute("aria-pressed") !== "true";
+			save.setAttribute("aria-pressed", String(now));
+			el.dataset.saved = String(now);
+			said(el, "ui-save", now);
+		});
+	});
+	UI.part("option-picker", (el) => {
+		const list = () => $$$8("[role=radio]", el), ok = (b) => b.getAttribute("aria-disabled") !== "true";
+		const pick = (b, focus) => {
+			if (!ok(b)) return said(el, "ui-unavailable", b);
+			list().forEach((x) => {
+				const s = x === b;
+				x.setAttribute("aria-checked", String(s));
+				x.tabIndex = s ? 0 : -1;
+			});
+			if (focus) b.focus();
+			el.dataset.value = b.dataset.value;
+			said(el, "ui-pick", b);
+		};
+		on$10(el, "click", (e) => {
+			const b = e.target.closest("[role=radio]");
+			if (b) pick(b);
+		});
+		on$10(el, "keydown", (e) => {
+			const k = {
+				ArrowRight: 1,
+				ArrowDown: 1,
+				ArrowLeft: -1,
+				ArrowUp: -1
+			}[e.key], able = list().filter(ok), i = able.indexOf(document.activeElement);
+			if (!k || i < 0) return;
+			e.preventDefault();
+			pick(able[(i + k + able.length) % able.length], true);
+		});
+	});
+	UI.part("add-to-cart", (el) => {
+		const b = $$10(".ui-add-to-cart__button", el), box = $$10(".ui-add-to-cart__qty", el), [minus, plus] = $$$8("button", box), input = $$10("input", box);
+		const max = +el.dataset.max || 9;
+		let n = el.dataset.state === "added" ? +input.value || 1 : 0;
+		const show = () => {
+			if (el.dataset.state !== "disabled") el.dataset.state = n ? "added" : "default";
+			input.value = n || 1;
+			minus.innerHTML = icon$10(n > 1 ? "minus" : "trash");
+			minus.setAttribute("aria-label", n > 1 ? "하나 빼기" : "장바구니에서 빼기");
+			plus.disabled = n >= max;
+		};
+		const set = (v, focus) => {
+			n = Math.max(0, Math.min(max, v));
+			show();
+			if (focus) focus.focus();
+			said(el, "ui-change", n);
+		};
+		on$10(b, "click", () => set(1, plus));
+		on$10(plus, "click", () => set(n + 1));
+		on$10(minus, "click", () => set(n - 1, n - 1 ? null : b));
+		show();
+	});
+	UI.part("cart-item", (el) => {
+		const price = +el.dataset.price || 0, out = $$10(".ui-cart-item__price", el), input = $$10(".ui-cart-item__qty input", el);
+		const sync = () => {
+			if (el.dataset.state === "sold-out") return;
+			const n = +input.value || 1;
+			out.textContent = won$1(price * n);
+			said(el, "ui-change", {
+				qty: el.dataset.state === "removed" ? 0 : n,
+				price
+			});
+		};
+		on$10(el, "click", (e) => {
+			if (e.target.closest(".ui-cart-item__remove")) {
+				el.dataset.state = "removed";
+				sync();
+				$$10(".ui-cart-item__undo button", el).focus();
+			} else if (e.target.closest(".ui-cart-item__undo button")) {
+				el.dataset.state = "default";
+				sync();
+				$$10(".ui-cart-item__remove", el).focus();
+			} else if (e.target.closest(".ui-cart-item__qty")) sync();
+		});
+		on$10(input, "change", sync);
+		on$10(input, "keydown", (e) => {
+			if (e.key === "ArrowUp" || e.key === "ArrowDown") setTimeout(sync);
+		});
+	});
+	UI.part("price-summary", (el) => {
+		const cell = (row) => $$10(`[data-row="${row}"] dd`, el);
+		on$10(el, "ui-price", (e) => {
+			const b = bill(+e.detail.goods || 0, !!e.detail.discount);
+			el.dataset.discount = String(!!e.detail.discount);
+			el.dataset.shipping = b.ship ? "paid" : "free";
+			cell("goods").textContent = won$1(b.goods);
+			cell("shipping").textContent = b.ship ? won$1(b.ship) : "무료";
+			cell("discount").textContent = "-" + won$1(b.off);
+			const total = cell("total");
+			if (total.textContent !== won$1(b.total)) {
+				total.textContent = won$1(b.total);
+				bump(total);
+			}
+		});
+	});
+	UI.part("coupon-field", (el) => {
+		const input = $$10("input", el), apply = $$10(".ui-coupon-field__row button", el), remove = $$10(".ui-coupon-field__applied button", el), help = $$10(".ui-help", el);
+		const code = (el.dataset.code || "").toUpperCase();
+		const say = (state, text, glyph) => {
+			el.dataset.state = state;
+			help.innerHTML = (glyph ? icon$10(glyph, "s") : "") + text;
+			state === "error" ? help.setAttribute("data-tone", "error") : help.removeAttribute("data-tone");
+			input.setAttribute("aria-invalid", String(state === "error"));
+		};
+		const tryCode = () => {
+			const v = input.value.trim().toUpperCase();
+			if (!v) {
+				say("error", "코드를 넣어 주세요", "alert");
+				return input.focus();
+			}
+			if (v !== code) {
+				say("error", "쓸 수 없는 코드입니다", "alert");
+				input.focus();
+				return input.select();
+			}
+			say("applied", "10% 할인을 적용했습니다", "check");
+			remove.focus();
+			said(el, "ui-coupon", true);
+		};
+		on$10(apply, "click", tryCode);
+		on$10(input, "keydown", (e) => {
+			if (e.key === "Enter" && !e.isComposing) {
+				e.preventDefault();
+				tryCode();
+			}
+		});
+		on$10(input, "input", () => {
+			if (el.dataset.state === "error") say("default", `견본 코드 ${code}`);
+		});
+		on$10(remove, "click", () => {
+			input.value = "";
+			say("default", `견본 코드 ${code}`);
+			input.focus();
+			said(el, "ui-coupon", false);
+		});
+	});
+	UI.part("checkout-steps", (el) => {
+		on$10(el, "click", (e) => {
+			const li = e.target.closest("li[data-status=\"done\"]");
+			if (!li || !el.contains(li)) return;
+			setStep(el, li.dataset.step);
+			$$10("button", li).focus();
+			said(el, "ui-step", li.dataset.step);
+		});
+	});
+	UI.part("order-confirmation", (el) => {
+		const b = $$10(".ui-order-confirmation__no button", el), no = $$10(".ui-order-confirmation__no b", el);
+		if (!b) return;
+		on$10(b, "click", () => {
+			try {
+				if (navigator.clipboard) navigator.clipboard.writeText(no.textContent).catch(() => {});
+			} catch (err) {}
+			b.innerHTML = icon$10("check", "s");
+			setTimeout(() => {
+				b.innerHTML = icon$10("copy", "s");
+			}, 1200);
+			UI.toast("주문 번호를 복사했습니다", { type: "success" });
+		});
+	});
+	UI.part("checkout-options-demo", (el) => {
+		const text = $$10(".demo-checkout-pick span", el), out = $$10(".demo-checkout-pick output", el);
+		const [size, color] = $$$8(".ui-option-picker", el);
+		let timer;
+		const show = () => {
+			const s = $$10("[aria-checked=\"true\"]", size), c = $$10("[aria-checked=\"true\"]", color);
+			text.removeAttribute("data-tone");
+			text.textContent = `${s.dataset.value} · ${c.dataset.value}`;
+			out.textContent = won$1(s.dataset.price);
+		};
+		on$10(el, "ui-pick", () => {
+			clearTimeout(timer);
+			show();
+		});
+		on$10(el, "ui-unavailable", (e) => {
+			clearTimeout(timer);
+			text.dataset.tone = "error";
+			text.textContent = `${e.detail.dataset.value}은 품절입니다`;
+			timer = setTimeout(show, 1600);
+		});
+	});
+	UI.part("checkout-cart-demo", (el) => {
+		const badge = $$10(".demo-checkout-count", el), cart = $$10(".ui-badge-anchor button", el);
+		on$10(el, "ui-change", (e) => {
+			const n = e.detail;
+			badge.hidden = !n;
+			badge.textContent = n;
+			cart.setAttribute("aria-label", n ? `장바구니 ${n}개` : "장바구니 비어 있음");
+			if (n) bump(badge);
+		});
+	});
+	UI.part("checkout-sum-demo", (el) => {
+		const input = $$10(".demo-checkout-qty input", el), sum = $$10(".ui-price-summary", el), price = +el.dataset.price;
+		const sync = () => sum.dispatchEvent(new CustomEvent("ui-price", { detail: { goods: price * (+input.value || 1) } }));
+		on$10($$10(".demo-checkout-qty", el), "click", sync);
+		on$10(input, "change", sync);
+		on$10(input, "keydown", (e) => {
+			if (e.key === "ArrowUp" || e.key === "ArrowDown") setTimeout(sync);
+		});
+	});
+	UI.part("checkout-flow-demo", (el) => {
+		const steps = $$10(".ui-checkout-steps", el), [prev, next] = $$$8(".demo-checkout-flownav button", el), text = $$10(".demo-checkout-flownav span", el);
+		const titles = {
+			cart: "장바구니 확인",
+			shipping: "배송지 입력",
+			payment: "결제 수단 선택",
+			done: "주문 완료"
+		};
+		const show = () => {
+			const at = stepNames.findIndex((s) => s[0] === steps.dataset.current);
+			text.textContent = titles[steps.dataset.current];
+			prev.disabled = at === 0;
+			prev.dataset.state = at === 0 ? "disabled" : "default";
+			next.textContent = at === stepNames.length - 1 ? "처음으로" : "다음";
+		};
+		const go = (d) => {
+			const at = stepNames.findIndex((s) => s[0] === steps.dataset.current);
+			setStep(steps, stepNames[d > 0 && at === stepNames.length - 1 ? 0 : Math.max(0, at + d)][0]);
+			show();
+		};
+		on$10(prev, "click", () => go(-1));
+		on$10(next, "click", () => go(1));
+		on$10(el, "ui-step", show);
+		show();
+	});
+	// src/lib/ui/topics/ai.ts
+	var { icon: icon$9, attrs: attrs$6, esc: esc$2, $: $$9, $$: $$$7, on: on$9 } = UI;
+	var Q = "1층 면적 합계 알려줘";
+	var A = "1층 바닥 면적은 412.6㎡입니다. 계단실 18.2㎡와 승강기 홀 9.4㎡를 넣었고, 바깥 테라스는 뺐습니다.";
+	var VERSIONS = [
+		"1층 바닥 면적은 412.6㎡입니다. 계단실과 승강기 홀을 넣었습니다.",
+		"합계 412.6㎡. 방 14곳, 공용 2곳을 더한 값입니다.",
+		"1층은 412.6㎡로, 2층보다 31㎡ 넓습니다."
+	];
+	var THOUGHT = "평면도에서 면적 표를 찾고, 계단실을 넣을지 확인함.";
+	var ib = (cls, glyph, label, more = "") => `<button type="button" class="${cls}" aria-label="${label}"${more}>${icon$9(glyph)}</button>`;
+	var stateTag = (s) => ({
+		running: UI.tag("info", "답하는 중"),
+		done: UI.tag("ok", "완료"),
+		stopped: UI.tag("warn", "멈춤"),
+		failed: UI.tag("danger", "실패")
+	})[s] || "";
+	var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+	var stream = (el, text, done, from = 0) => {
+		let i = from, t = 0;
+		const step = () => {
+			i = Math.min(text.length, i + 1 + Math.floor(Math.random() * 3));
+			el.textContent = text.slice(0, i);
+			if (i < text.length) t = setTimeout(step, 28);
+			else done && done(i);
+		};
+		t = setTimeout(step, 28);
+		return () => {
+			clearTimeout(t);
+			return i;
+		};
+	};
+	var promptInput = (p) => {
+		const filled = p.state !== "empty", running = p.state === "running";
+		return `<div ${attrs$6("prompt-input", p)}>${p["has-target"] === "true" ? `<div class="ui-prompt-input__targets"><span class="ui-prompt-input__target">${icon$9("box")}1층 평면<button type="button" aria-label="1층 평면 빼기">${icon$9("close")}</button></span></div>` : ""}<textarea rows="1" aria-label="질문" placeholder="무엇이든 물어보세요">${filled && !running ? Q : ""}</textarea><div class="ui-prompt-input__foot">${ib("ui-prompt-input__tool", "paperclip", "파일 붙이기")}<span class="ui-prompt-input__say" data-say>${running ? "답하는 중" : "Enter 보내기"}</span>${running ? ib("ui-prompt-input__send", "stop", "멈추기", " data-stop") : ib("ui-prompt-input__send", "arrow-up", "보내기", filled ? "" : " disabled")}</div></div>`;
+	};
+	var thinking = (p, text = THOUGHT) => `<details ${attrs$6("thinking-indicator", p)}><summary>${p.state === "thinking" ? "<i class=\"ui-thinking-indicator__spin\" aria-hidden=\"true\"></i><span data-word>생각하는 중</span>" : `${icon$9("chevron-right")}<span data-word>4초 동안 생각함</span>`}<span class="ui-mono" data-sec>${p.state === "thinking" ? "2초" : ""}</span></summary><p>${text}</p></details>`;
+	var streaming = (p) => `<div ${attrs$6("streaming-response", p)}><p class="ui-streaming-response__text"><span data-text>${p.state === "streaming" ? A.slice(0, 34) : p.state === "stopped" ? A.slice(0, 40) : A}</span><i class="ui-streaming-response__caret" aria-hidden="true"></i></p><div class="ui-streaming-response__foot">${p.state === "streaming" ? `${stateTag("running")}<button type="button" class="ui-streaming-response__act" data-stop>${icon$9("stop")}멈추기</button>` : p.state === "stopped" ? `${stateTag("stopped")}<button type="button" class="ui-streaming-response__act" data-go>이어 쓰기</button>` : `<button type="button" class="ui-streaming-response__act" data-go>${icon$9("refresh")}다시 받기</button>`}</div></div>`;
+	var suggestions = [
+		["면적 합계", "1층 면적 합계 알려줘"],
+		["법규 검토", "이 대지에 걸리는 법규 뽑아줘"],
+		["도면 정리", "도면 이름을 번호 순으로 정리해줘"]
+	];
+	var suggested = (p) => `<div ${attrs$6("suggested-prompts", p)} role="group" aria-label="추천 질문">${suggestions.map(([t, q]) => `<button type="button" class="ui-suggested-prompts__item" data-q="${q}">${p.layout === "list" ? icon$9("arrow-up-right") : ""}<span>${p.layout === "list" ? q : t}</span></button>`).join("")}</div>`;
+	var regenerate = (p, n = 2) => `<div ${attrs$6("regenerate", p)}><p class="ui-regenerate__text" data-text>${VERSIONS[p.versions === "many" ? n - 1 : 0]}</p><div class="ui-regenerate__foot">${ib("ui-regenerate__act", "copy", "복사")}${ib("ui-regenerate__act", "refresh", "다시 만들기", " data-again")}${p.versions === "many" ? `<span class="ui-regenerate__pager">${ib("ui-regenerate__act", "chevron-left", "앞 답", " data-prev")}<span class="ui-mono" data-at>${n}/${n}</span>${ib("ui-regenerate__act", "chevron-right", "다음 답", " data-next")}</span>` : ""}</div></div>`;
+	var sources = [["건축법 시행령 제119조", "법령"], ["설계 지침 12쪽", "지침"]];
+	var citations = (p) => {
+		const mark = (n) => p.style === "source" ? `<button type="button" class="ui-citations__chip" data-n="${n}" aria-pressed="false">${sources[n - 1][1]}</button>` : `<button type="button" class="ui-citations__mark ui-mono" data-n="${n}" aria-pressed="false" aria-label="출처 ${n}">${n}</button>`;
+		return `<div ${attrs$6("citations", p)}><p>바닥 면적에는 계단실을 넣습니다${mark(1)} 테라스는 지붕이 없으면 뺍니다${mark(2)}</p><ol class="ui-citations__list">${sources.map(([t, k], i) => `<li data-n="${i + 1}"><span class="ui-citations__n ui-mono">${i + 1}</span><span>${t}</span><i>${k}</i></li>`).join("")}</ol></div>`;
+	};
+	var feedback = (p) => `<div ${attrs$6("response-feedback", p)} role="group" aria-label="이 답 평가">${ib("ui-response-feedback__btn", "thumb-up", "좋은 답", ` data-k="up" aria-pressed="${p.state === "up"}"`)}${ib("ui-response-feedback__btn", "thumb-down", "아쉬운 답", ` data-k="down" aria-pressed="${p.state === "down"}"`)}${ib("ui-response-feedback__btn", "copy", "복사", " data-k=\"copy\"")}</div>`;
+	var editPrompt = (p, q = Q) => p.state === "editing" ? `<div ${attrs$6("edit-prompt", p)}><textarea class="ui-edit-prompt__field" rows="2" aria-label="질문 고치기">${esc$2(q)}</textarea><div class="ui-edit-prompt__foot"><button type="button" class="ui-button" data-size="s" data-cancel>취소</button><button type="button" class="ui-button" data-variant="primary" data-size="s" data-send>보내기</button></div></div>` : `<div ${attrs$6("edit-prompt", p)}><p class="ui-edit-prompt__bubble" data-q>${esc$2(q)}</p>${ib("ui-edit-prompt__edit", "edit", "질문 고치기", " data-edit")}</div>`;
+	var chip = (name, size, glyph = "file", state = "done") => `<span class="ui-file-attachment__chip" data-state="${state}">${icon$9(glyph)}<span class="ui-file-attachment__name">${esc$2(name)}</span><i class="ui-mono">${size}</i><button type="button" aria-label="${esc$2(name)} 빼기">${icon$9("close")}</button>${state === "uploading" ? "<span class=\"ui-file-attachment__bar\" style=\"--_at:45%\"></span>" : ""}</span>`;
+	var attachment = (p) => `<div ${attrs$6("file-attachment", p)}><div class="ui-file-attachment__chips">${chip("현장 사진.jpg", "1.8MB", "image")}${p.state === "uploading" ? chip("평면도.pdf", "2.4MB", "file", "uploading") : ""}</div><textarea rows="1" aria-label="질문" placeholder="파일에 대해 물어보세요"></textarea><div class="ui-file-attachment__foot">${ib("ui-file-attachment__add", "paperclip", "파일 붙이기")}<span class="ui-file-attachment__hint">끌어다 놓아도 됩니다</span></div><span class="ui-file-attachment__drop" aria-hidden="true">${icon$9("upload")}여기에 놓기</span></div>`;
+	var STEPS = [
+		"평면도 열기",
+		"방 이름 읽기",
+		"면적 더하기",
+		"표로 정리"
+	];
+	var stepMark = {
+		pending: "circle",
+		running: "",
+		done: "check",
+		failed: "x-circle",
+		skipped: "minus"
+	};
+	var stepWord = {
+		failed: "실패",
+		skipped: "생략"
+	};
+	var stepRow = (t, s, sec = "") => `<li data-step="${s}"${s === "running" ? " aria-current=\"step\"" : ""}><span class="ui-agent-steps__mark">${s === "running" ? "<i></i>" : icon$9(stepMark[s])}</span><span>${t}</span><span class="ui-agent-steps__end">${stepWord[s] || (sec ? `<span class="ui-mono">${sec}</span>` : "")}</span></li>`;
+	var agentSteps = (p, states) => {
+		const st = states || {
+			running: [
+				"done",
+				"done",
+				"running",
+				"pending"
+			],
+			done: [
+				"done",
+				"done",
+				"done",
+				"done"
+			],
+			failed: [
+				"done",
+				"done",
+				"failed",
+				"skipped"
+			]
+		}[p.state];
+		const doneN = st.filter((s) => s === "done").length;
+		return `<div ${attrs$6("agent-steps", p)}><header><b>면적 표 만들기</b><span class="ui-mono" data-count>${doneN}/${STEPS.length}</span>${p.state === "running" ? UI.tag("info", "하는 중") : stateTag(p.state)}</header><ol>${STEPS.map((t, i) => stepRow(t, st[i], st[i] === "done" ? `${(.6 + i * .3).toFixed(1)}초` : "")).join("")}</ol></div>`;
+	};
+	var ai = {
+		id: "ai",
+		ko: "AI 화면",
+		en: "AI",
+		group: "screens",
+		note: "도우미에게 묻고 답을 받는 화면의 부품",
+		items: [
+			{
+				id: "prompt-input",
+				ko: "질문 입력창",
+				en: "Prompt input",
+				also: [
+					"프롬프트 창",
+					"채팅 입력",
+					"컴포저"
+				],
+				keywords: [
+					"맨 아래 큰 입력 상자",
+					"오른쪽 아래 위쪽 화살표 단추",
+					"클립과 보내기 단추"
+				],
+				use: "도우미에게 길게 묻고, 무엇을 두고 묻는지 붙일 때.",
+				diff: {
+					"text-area": "보내기와 멈추기가 붙는다",
+					"file-attachment": "그 안에 파일을 붙이는 칸"
+				},
+				props: {
+					state: [
+						"empty",
+						"filled",
+						"running"
+					],
+					"has-target": ["true", "false"]
+				},
+				labels: {
+					empty: "비었음",
+					filled: "씀",
+					running: "답하는 중"
+				},
+				parts: {
+					"대상 칩": "target-chip",
+					"입력 칸": "field",
+					"보내기 단추": "send-button",
+					"멈추기 단추": "stop-button"
+				},
+				tokens: [
+					"color/surface",
+					"color/ground-2",
+					"color/hover",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/ink-4",
+					"color/line",
+					"color/cta",
+					"color/cta-hover",
+					"color/on-cta",
+					"color/accent-muted",
+					"color/accent-subtle",
+					"type/body",
+					"type/small",
+					"space/1",
+					"space/2",
+					"size/control-s",
+					"radius/s",
+					"radius/m",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => promptInput(p),
+				stage: () => `<div class="demo-ai-wrap" data-ui="ai-prompt">${promptInput({
+					state: "empty",
+					"has-target": "true"
+				})}</div>`
+			},
+			{
+				id: "thinking-indicator",
+				ko: "생각 중 표시",
+				en: "Thinking indicator",
+				also: [
+					"추론 표시",
+					"생각하는 중",
+					"고민 중"
+				],
+				keywords: [
+					"생각하는 중 글자와 초",
+					"누르면 펼쳐지는 생각",
+					"돌아가는 작은 고리"
+				],
+				use: "답을 쓰기 전에 오래 걸릴 때, 얼마나 걸렸는지와 무엇을 했는지 보일 때.",
+				diff: {
+					"typing-indicator": "사람이 아니라 도우미가 생각한다",
+					spinner: "걸린 초와 생각한 내용을 보인다",
+					"streaming-response": "답이 나오기 전"
+				},
+				props: { state: ["thinking", "done"] },
+				labels: {
+					thinking: "생각 중",
+					done: "끝남"
+				},
+				tokens: [
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"type/label",
+					"radius/s",
+					"radius/pill",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => thinking(p),
+				stage: () => `<div class="demo-ai-wrap" data-ui="ai-think"><p class="demo-ai-q">${Q}</p><div class="demo-ai-row">${thinking({ state: "done" })}<button type="button" class="demo-ai-again" data-again>${icon$9("refresh")}다시 묻기</button></div><p class="demo-ai-a" data-answer>${VERSIONS[1]}</p></div>`
+			},
+			{
+				id: "streaming-response",
+				ko: "흘러나오는 답",
+				en: "Streaming response",
+				also: [
+					"스트리밍",
+					"타자 치듯 나오는 답",
+					"실시간 답변"
+				],
+				keywords: [
+					"글자가 조금씩 이어 붙음",
+					"끝에 붙은 커서 막대",
+					"멈추기 단추"
+				],
+				use: "긴 답을 다 쓸 때까지 기다리지 않고 쓰는 대로 보일 때.",
+				diff: {
+					typewriter: "꾸밈이 아니라 실제로 쓰는 중",
+					"thinking-indicator": "답이 나오는 중"
+				},
+				props: { state: [
+					"streaming",
+					"done",
+					"stopped"
+				] },
+				labels: {
+					streaming: "나오는 중",
+					done: "다 나옴",
+					stopped: "멈춤"
+				},
+				parts: {
+					"커서": "caret",
+					"멈추기 단추": "stop-button"
+				},
+				tokens: [
+					"color/hover",
+					"color/ink",
+					"color/ink-2",
+					"color/line",
+					"type/small",
+					"space/1",
+					"space/2",
+					"size/control-s",
+					"radius/s",
+					"line/hair"
+				],
+				wide: true,
+				render: (p) => streaming(p),
+				stage: () => `<div class="demo-ai-wrap" data-ui="ai-stream">${streaming({ state: "done" })}</div>`
+			},
+			{
+				id: "suggested-prompts",
+				ko: "추천 질문",
+				en: "Suggested prompts",
+				also: [
+					"예시 질문",
+					"질문 제안",
+					"시작 질문"
+				],
+				keywords: [
+					"빈 대화의 질문 단추들",
+					"누르면 입력창에 들어감",
+					"둥근 질문 칩"
+				],
+				use: "빈 대화에서 무엇을 물을 수 있는지 보일 때.",
+				diff: {
+					chip: "누르면 질문이 된다",
+					"first-use-empty": "그 안의 시작 단추"
+				},
+				props: { layout: ["chips", "list"] },
+				labels: {
+					chips: "칩",
+					list: "줄"
+				},
+				tokens: [
+					"color/hover",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/line-2",
+					"type/label",
+					"space/1",
+					"space/2",
+					"radius/s",
+					"radius/pill",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => suggested(p),
+				stage: () => `<div class="demo-ai-wrap demo-ai-start" data-ui="ai-suggest"><p class="demo-ai-hello">무엇을 도와 드릴까요?</p>${suggested({ layout: "chips" })}<input class="ui-input demo-ai-field" aria-label="질문" placeholder="무엇이든 물어보세요"></div>`
+			},
+			{
+				id: "regenerate",
+				ko: "다시 만들기",
+				en: "Regenerate",
+				also: [
+					"재생성",
+					"다른 답 받기",
+					"답 다시"
+				],
+				keywords: [
+					"답 아래 빙글 도는 화살표",
+					"2/3 처럼 넘기는 답",
+					"다른 답 보기"
+				],
+				use: "같은 질문에 다른 답을 받아 보고, 앞 답과 견줄 때.",
+				diff: {
+					"edit-prompt": "질문은 그대로 둔다",
+					"response-feedback": "평가가 아니라 새 답"
+				},
+				props: { versions: ["many", "one"] },
+				labels: {
+					many: "여러 답",
+					one: "답 하나"
+				},
+				parts: {
+					"다시 만들기 단추": "regenerate-button",
+					"답 넘기기": "version-pager"
+				},
+				tokens: [
+					"color/hover",
+					"color/ink",
+					"color/ink-3",
+					"type/small",
+					"space/2",
+					"radius/s"
+				],
+				wide: true,
+				render: (p) => regenerate(p),
+				stage: () => `<div class="demo-ai-wrap" data-ui="ai-regen">${regenerate({ versions: "many" }, 1)}</div>`
+			},
+			{
+				id: "citations",
+				ko: "출처 표시",
+				en: "Citations",
+				also: [
+					"인용 표시",
+					"각주 번호",
+					"근거 링크"
+				],
+				keywords: [
+					"문장 끝의 작은 번호",
+					"답 아래 출처 목록",
+					"누르면 근거가 밝아짐"
+				],
+				use: "답의 문장마다 어디서 왔는지 짚어 보일 때.",
+				diff: {
+					link: "문장과 출처를 번호로 잇는다",
+					tooltip: "출처는 늘 아래에 보인다"
+				},
+				props: { style: ["number", "source"] },
+				labels: {
+					number: "번호",
+					source: "출처 이름"
+				},
+				parts: {
+					"번호": "marker",
+					"출처 목록": "source-list"
+				},
+				tokens: [
+					"color/ground-2",
+					"color/hover",
+					"color/press",
+					"color/selected",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/line-2",
+					"type/small",
+					"space/1",
+					"space/2",
+					"radius/pill",
+					"line/hair"
+				],
+				wide: true,
+				render: (p) => citations(p),
+				stage: () => `<div class="demo-ai-wrap" data-ui="ai-cite">${citations({ style: "number" })}</div>`
+			},
+			{
+				id: "response-feedback",
+				ko: "답 평가",
+				en: "Response feedback",
+				also: [
+					"좋아요 싫어요",
+					"답변 피드백",
+					"엄지 단추"
+				],
+				keywords: [
+					"답 아래 엄지 위아래",
+					"아쉬우면 까닭 고르기",
+					"복사 단추와 나란히"
+				],
+				use: "답이 쓸모 있었는지 한 번에 알리고, 아쉬우면 까닭을 받을 때.",
+				diff: {
+					"thumbs-rating": "답 하나에 붙고 까닭을 묻는다",
+					regenerate: "새 답이 아니라 평가"
+				},
+				props: { state: [
+					"default",
+					"up",
+					"down"
+				] },
+				labels: {
+					default: "안 누름",
+					up: "좋음",
+					down: "아쉬움"
+				},
+				tokens: [
+					"color/hover",
+					"color/selected",
+					"color/ink",
+					"color/ink-3",
+					"radius/s",
+					"motion/fast"
+				],
+				render: (p) => feedback(p),
+				stage: () => `<div class="demo-ai-wrap" data-ui="ai-feedback"><p class="demo-ai-a">${VERSIONS[0]}</p>${feedback({ state: "default" })}<div class="demo-ai-why" hidden><span>무엇이 아쉬웠나요?</span>${[
+					"틀렸음",
+					"너무 김",
+					"출처 없음"
+				].map((t) => `<button type="button" class="ui-chip" aria-pressed="false">${t}</button>`).join("")}<button type="button" class="ui-button" data-size="s" data-variant="primary" data-send>보내기</button></div><p class="demo-ai-thanks" role="status"></p></div>`
+			},
+			{
+				id: "edit-prompt",
+				ko: "질문 고치기",
+				en: "Edit prompt",
+				also: [
+					"프롬프트 수정",
+					"보낸 말 고치기",
+					"다시 묻기"
+				],
+				keywords: [
+					"내 말풍선 옆 연필",
+					"말풍선이 입력 칸으로 바뀜",
+					"고쳐서 다시 보냄"
+				],
+				use: "보낸 질문을 고쳐 그 자리에서 다시 물을 때.",
+				diff: {
+					regenerate: "질문을 바꾼다",
+					"text-field": "보낸 말풍선이 입력 칸이 된다"
+				},
+				props: { state: ["view", "editing"] },
+				labels: {
+					view: "보기",
+					editing: "고치는 중"
+				},
+				parts: {
+					"말풍선": "bubble",
+					"연필 단추": "edit-button"
+				},
+				tokens: [
+					"color/surface",
+					"color/ground-2",
+					"color/hover",
+					"color/ink",
+					"color/ink-3",
+					"space/1",
+					"space/2",
+					"radius/s",
+					"radius/m",
+					"line/hair"
+				],
+				wide: true,
+				render: (p) => editPrompt(p),
+				stage: () => `<div class="demo-ai-wrap" data-ui="ai-edit"><div data-slot>${editPrompt({ state: "view" })}</div><p class="demo-ai-a" data-answer>${VERSIONS[0]}</p></div>`
+			},
+			{
+				id: "file-attachment",
+				ko: "파일 첨부",
+				en: "File attachment",
+				also: [
+					"첨부 칩",
+					"파일 붙이기",
+					"업로드 칩"
+				],
+				keywords: [
+					"입력창 위 파일 칩",
+					"클립 단추",
+					"끌어다 놓으면 점선 테두리"
+				],
+				use: "질문과 함께 도면, 사진, 문서를 넘길 때.",
+				diff: {
+					"file-upload": "질문에 붙어 함께 간다",
+					"prompt-input": "그 위에 붙는 칩"
+				},
+				props: { state: [
+					"default",
+					"uploading",
+					"dropping"
+				] },
+				labels: {
+					default: "붙음",
+					uploading: "올리는 중",
+					dropping: "끌어 놓는 중"
+				},
+				parts: {
+					"파일 칩": "file-chip",
+					"진행 막대": "progress",
+					"놓는 자리": "drop-zone"
+				},
+				tokens: [
+					"color/ground",
+					"color/surface",
+					"color/hover",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"type/label",
+					"type/small",
+					"space/1",
+					"space/2",
+					"radius/s",
+					"radius/m",
+					"line/hair",
+					"motion/ease"
+				],
+				wide: true,
+				render: (p) => attachment(p),
+				stage: () => `<div class="demo-ai-wrap" data-ui="ai-attach">${attachment({ state: "default" })}</div>`
+			},
+			{
+				id: "agent-steps",
+				ko: "에이전트 단계",
+				en: "Agent steps",
+				also: [
+					"작업 단계",
+					"진행 단계",
+					"할 일 목록"
+				],
+				keywords: [
+					"세로로 선 단계와 표시",
+					"지금 단계의 점",
+					"단계마다 걸린 초"
+				],
+				use: "도우미가 여러 단계로 일할 때, 지금 어디이고 무엇이 끝났는지 보일 때.",
+				diff: {
+					"step-indicator": "사람이 아니라 도우미가 밟는다",
+					checklist: "스스로 지워 간다",
+					"progress-bar": "단계 이름과 실패를 보인다"
+				},
+				props: { state: [
+					"running",
+					"done",
+					"failed"
+				] },
+				labels: {
+					running: "하는 중",
+					done: "끝남",
+					failed: "실패"
+				},
+				parts: {
+					"단계 표시": "step-mark",
+					"단계 수": "count"
+				},
+				tokens: [
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/ink-4",
+					"color/accent",
+					"color/ok",
+					"color/danger",
+					"type/label",
+					"type/small",
+					"space/2",
+					"radius/pill"
+				],
+				wide: true,
+				render: (p) => agentSteps(p),
+				stage: () => `<div class="demo-ai-wrap demo-ai-steps" data-ui="ai-steps">${agentSteps({ state: "done" })}<button type="button" class="demo-ai-again" data-again aria-label="다시 실행">${icon$9("play")}</button></div>`
+			}
+		]
+	};
+	UI.part("ai-prompt", (el) => {
+		const box = $$9(".ui-prompt-input", el), ta = $$9("textarea", el), say = $$9("[data-say]", el);
+		let timer = 0;
+		const setSend = (running) => {
+			const old = $$9(".ui-prompt-input__send", el);
+			old.outerHTML = running ? ib("ui-prompt-input__send", "stop", "멈추기", " data-stop") : ib("ui-prompt-input__send", "arrow-up", "보내기", ta.value.trim() ? "" : " disabled");
+		};
+		const idle = (word) => {
+			clearTimeout(timer);
+			box.dataset.state = ta.value.trim() ? "filled" : "empty";
+			say.textContent = word;
+			setSend(false);
+		};
+		const send = () => {
+			if (!ta.value.trim() || box.dataset.state === "running") return;
+			ta.value = "";
+			box.dataset.state = "running";
+			say.textContent = "답하는 중";
+			setSend(true);
+			timer = setTimeout(() => idle("답을 받았습니다"), 2200);
+		};
+		on$9(ta, "input", () => {
+			if (box.dataset.state !== "running") idle("Enter 보내기");
+		});
+		on$9(ta, "keydown", (e) => {
+			if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+				e.preventDefault();
+				send();
+			}
+		});
+		on$9(el, "click", (e) => {
+			if (e.target.closest("[data-stop]")) {
+				idle("멈췄습니다");
+				ta.focus();
+			} else if (e.target.closest(".ui-prompt-input__send")) send();
+			else if (e.target.closest(".ui-prompt-input__target button")) {
+				e.target.closest(".ui-prompt-input__targets").remove();
+				ta.focus();
+			} else if (e.target.closest(".ui-prompt-input__tool")) UI.toast("파일 고르기 창이 열립니다");
+		});
+	});
+	UI.part("ai-think", (el) => {
+		let run = 0;
+		on$9($$9("[data-again]", el), "click", async () => {
+			const me = ++run, t0 = Date.now();
+			const old = $$9(".ui-thinking-indicator", el), ans = $$9("[data-answer]", el);
+			old.outerHTML = thinking({ state: "thinking" }, "");
+			const ind = $$9(".ui-thinking-indicator", el), sec = $$9("[data-sec]", ind), note = $$9("p", ind);
+			ans.hidden = true;
+			const words = THOUGHT.split(" ");
+			for (let i = 0; i < 6; i++) {
+				await sleep(450);
+				if (me !== run) return;
+				sec.textContent = `${Math.floor((Date.now() - t0) / 1e3)}초`;
+				note.textContent = words.slice(0, Math.ceil((i + 1) * words.length / 6)).join(" ");
+			}
+			const s = Math.max(1, Math.round((Date.now() - t0) / 1e3));
+			const open = ind.open;
+			ind.outerHTML = thinking({ state: "done" }).replace("4초 동안", `${s}초 동안`);
+			$$9(".ui-thinking-indicator", el).open = open;
+			ans.hidden = false;
+			ans.style.animation = "none";
+			ans.offsetWidth;
+			ans.style.animation = "";
+		});
+	});
+	UI.part("ai-stream", (el) => {
+		let stop = null;
+		const draw = (state, from = 0) => {
+			const host = $$9(".ui-streaming-response", el), keep = $$9("[data-text]", host).textContent;
+			host.outerHTML = streaming({ state });
+			const t = $$9("[data-text]", el);
+			if (state === "streaming") {
+				t.textContent = from ? keep : "";
+				stop = stream(t, A, () => {
+					stop = null;
+					draw("done");
+				}, from);
+			} else if (state === "stopped") t.textContent = keep;
+		};
+		on$9(el, "click", (e) => {
+			if (e.target.closest("[data-stop]") && stop) {
+				const at = stop();
+				stop = null;
+				draw("stopped");
+				$$9("[data-text]", el).textContent = A.slice(0, at);
+			} else if (e.target.closest("[data-go]")) {
+				const stopped = $$9(".ui-streaming-response", el).dataset.state === "stopped";
+				draw("streaming", stopped ? $$9("[data-text]", el).textContent.length : 0);
+			}
+		});
+	});
+	UI.part("ai-suggest", (el) => on$9(el, "click", (e) => {
+		const it = e.target.closest(".ui-suggested-prompts__item");
+		if (!it) return;
+		const f = $$9(".demo-ai-field", el);
+		f.value = it.dataset.q;
+		f.focus();
+	}));
+	UI.part("ai-regen", (el) => {
+		const versions = [VERSIONS[0]];
+		let at = 0, busy = false;
+		const show = () => {
+			$$9("[data-text]", el).textContent = versions[at];
+			$$9("[data-at]", el).textContent = `${at + 1}/${versions.length}`;
+		};
+		on$9(el, "click", (e) => {
+			if (busy) return;
+			if (e.target.closest("[data-again]")) {
+				busy = true;
+				el.querySelector(".ui-regenerate").dataset.busy = "";
+				versions.push(VERSIONS[versions.length % VERSIONS.length]);
+				at = versions.length - 1;
+				$$9("[data-at]", el).textContent = `${at + 1}/${versions.length}`;
+				stream($$9("[data-text]", el), versions[at], () => {
+					busy = false;
+					delete el.querySelector(".ui-regenerate").dataset.busy;
+				});
+			} else if (e.target.closest("[data-prev]")) {
+				at = Math.max(0, at - 1);
+				show();
+			} else if (e.target.closest("[data-next]")) {
+				at = Math.min(versions.length - 1, at + 1);
+				show();
+			} else if (e.target.closest("[aria-label=\"복사\"]")) UI.toast("답을 복사했습니다");
+		});
+	});
+	UI.part("ai-cite", (el) => on$9(el, "click", (e) => {
+		const hit = e.target.closest("[data-n]");
+		if (!hit) return;
+		const n = hit.dataset.n, now = !$$9(`li[data-n="${n}"]`, el).hasAttribute("data-on");
+		$$$7("li[data-n]", el).forEach((li) => li.toggleAttribute("data-on", now && li.dataset.n === n));
+		$$$7("button[data-n]", el).forEach((b) => b.setAttribute("aria-pressed", String(now && b.dataset.n === n)));
+	}));
+	UI.part("ai-feedback", (el) => {
+		const why = $$9(".demo-ai-why", el), thanks = $$9(".demo-ai-thanks", el);
+		on$9(el, "click", (e) => {
+			const b = e.target.closest(".ui-response-feedback__btn");
+			if (b) {
+				const k = b.dataset.k;
+				if (k === "copy") {
+					UI.toast("답을 복사했습니다");
+					return;
+				}
+				const was = b.getAttribute("aria-pressed") === "true";
+				$$$7("[data-k=up],[data-k=down]", el).forEach((x) => x.setAttribute("aria-pressed", String(!was && x === b)));
+				$$9(".ui-response-feedback", el).dataset.state = was ? "default" : k;
+				why.hidden = was || k !== "down";
+				thanks.textContent = !was && k === "up" ? "알려 주셔서 고맙습니다" : "";
+				if (!why.hidden) $$9(".ui-chip", why).focus();
+				return;
+			}
+			const c = e.target.closest(".demo-ai-why .ui-chip");
+			if (c) c.setAttribute("aria-pressed", String(c.getAttribute("aria-pressed") !== "true"));
+			if (e.target.closest("[data-send]")) {
+				why.hidden = true;
+				thanks.textContent = "까닭을 보냈습니다. 고맙습니다";
+			}
+		});
+	});
+	UI.part("ai-edit", (el) => {
+		const slot = $$9("[data-slot]", el), ans = $$9("[data-answer]", el);
+		let q = Q;
+		const view = () => {
+			slot.innerHTML = editPrompt({ state: "view" }, q);
+		};
+		on$9(el, "click", (e) => {
+			if (e.target.closest("[data-edit]")) {
+				slot.innerHTML = editPrompt({ state: "editing" }, q);
+				const f = $$9("textarea", slot);
+				f.focus();
+				f.setSelectionRange(f.value.length, f.value.length);
+			} else if (e.target.closest("[data-cancel]")) {
+				view();
+				$$9("[data-edit]", el).focus();
+			} else if (e.target.closest("[data-send]")) {
+				const v = $$9("textarea", slot).value.trim();
+				if (v) q = v;
+				view();
+				stream(ans, v === Q ? VERSIONS[0] : "고친 질문으로 다시 답합니다. 2층 면적은 381.4㎡입니다.");
+			}
+		});
+		on$9(el, "keydown", (e) => {
+			if (!e.target.matches(".ui-edit-prompt__field")) return;
+			if (e.key === "Escape") {
+				view();
+				$$9("[data-edit]", el).focus();
+			}
+			if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+				e.preventDefault();
+				$$9("[data-send]", el).click();
+			}
+		});
+	});
+	UI.part("ai-attach", (el) => {
+		const box = $$9(".ui-file-attachment", el), chips = $$9(".ui-file-attachment__chips", el);
+		const mb = (n) => `${(n / 1048576).toFixed(1)}MB`;
+		const add = (name, size, glyph) => {
+			chips.insertAdjacentHTML("beforeend", chip(name, size, glyph, "uploading"));
+			const c = chips.lastElementChild, bar = $$9(".ui-file-attachment__bar", c);
+			bar.style.setProperty("--_at", "0%");
+			requestAnimationFrame(() => requestAnimationFrame(() => bar.style.setProperty("--_at", "100%")));
+			setTimeout(() => {
+				c.dataset.state = "done";
+				bar.remove();
+			}, 1300);
+		};
+		on$9(el, "click", (e) => {
+			const x = e.target.closest(".ui-file-attachment__chip button");
+			if (x) {
+				x.closest(".ui-file-attachment__chip").remove();
+				return;
+			}
+			if (e.target.closest(".ui-file-attachment__add")) add("평면도.pdf", "2.4MB", "file");
+		});
+		let depth = 0;
+		on$9(box, "dragenter", (e) => {
+			e.preventDefault();
+			depth++;
+			box.dataset.state = "dropping";
+		});
+		on$9(box, "dragover", (e) => e.preventDefault());
+		on$9(box, "dragleave", () => {
+			if (--depth <= 0) {
+				depth = 0;
+				box.dataset.state = "default";
+			}
+		});
+		on$9(box, "drop", (e) => {
+			e.preventDefault();
+			depth = 0;
+			box.dataset.state = "default";
+			[...e.dataTransfer?.files || []].slice(0, 3).forEach((f) => add(f.name, mb(f.size), f.type.startsWith("image") ? "image" : "file"));
+		});
+	});
+	UI.part("ai-steps", (el) => {
+		let run = 0;
+		on$9($$9("[data-again]", el), "click", async () => {
+			const me = ++run, st = STEPS.map(() => "pending"), secs = [];
+			const draw = (state) => {
+				$$9(".ui-agent-steps", el).outerHTML = agentSteps({ state }, st);
+				$$$7(".ui-agent-steps li", el).forEach((li, i) => {
+					if (secs[i]) $$9(".ui-agent-steps__end", li).innerHTML = `<span class="ui-mono">${secs[i]}</span>`;
+				});
+			};
+			for (let i = 0; i < STEPS.length; i++) {
+				st[i] = "running";
+				draw("running");
+				const t0 = Date.now();
+				await sleep(450 + i * 120);
+				if (me !== run) return;
+				st[i] = "done";
+				secs[i] = `${((Date.now() - t0) / 1e3).toFixed(1)}초`;
+			}
+			draw("done");
+		});
+	});
+	// src/lib/ui/topics/gestures.ts
+	var { icon: icon$8, pic: pic$1, $: $$8, $$: $$$6, on: on$8 } = UI;
+	var phone = (id, name, hint, inner) => `<div class="demo-gs" data-ui="gs-${id}"><div class="demo-phone demo-gs__phone" data-edge="top">${inner}<i class="demo-gs__touch" hidden></i></div><p class="demo-gs__say"><b>${name}</b><span data-say aria-live="polite">${hint}</span></p></div>`;
+	var say = (el, html) => {
+		$$8("[data-say]", el).innerHTML = html;
+	};
+	var sec = (ms) => `<span class="ui-mono">${(ms / 1e3).toFixed(2)}초</span>`;
+	var px$1 = (n) => `<span class="ui-mono">${Math.round(Math.abs(n))}px</span>`;
+	var ring = (ph, e, show, hold) => {
+		const r = $$8(".demo-gs__touch", ph), b = ph.getBoundingClientRect();
+		r.hidden = !show;
+		r.toggleAttribute("data-hold", !!hold);
+		if (show) {
+			r.style.left = `${e.clientX - b.left}px`;
+			r.style.top = `${e.clientY - b.top}px`;
+		}
+	};
+	var track = (surface, ph, h) => {
+		let s = null;
+		on$8(surface, "pointerdown", (e) => {
+			if (e.pointerType === "mouse" && e.button !== 0 || e.target.closest("button:not([data-gs-self])")) return;
+			if (h.accept && !h.accept(e)) {
+				h.reject && h.reject(e);
+				return;
+			}
+			s = {
+				x: e.clientX,
+				y: e.clientY,
+				t: performance.now(),
+				id: e.pointerId
+			};
+			surface.setPointerCapture(e.pointerId);
+			ring(ph, e, true);
+			h.down && h.down(s, e);
+		});
+		on$8(surface, "pointermove", (e) => {
+			if (!s || e.pointerId !== s.id) return;
+			ring(ph, e, true, s.hold);
+			h.move && h.move(e.clientX - s.x, e.clientY - s.y, s, e);
+		});
+		const end = (e) => {
+			if (!s || e.pointerId !== s.id) return;
+			const st = s;
+			s = null;
+			ring(ph, e, false);
+			h.up && h.up(e.clientX - st.x, e.clientY - st.y, performance.now() - st.t, st, e.type === "pointercancel");
+		};
+		on$8(surface, "pointerup", end);
+		on$8(surface, "pointercancel", end);
+	};
+	var sheets$1 = [
+		"배치도",
+		"1층 평면도",
+		"단면도",
+		"입면도"
+	];
+	var gestures = {
+		id: "gestures",
+		ko: "제스처",
+		en: "Gestures",
+		group: "terms",
+		kind: "term",
+		note: "손가락으로 화면에 하는 동작을 부르는 말",
+		items: [
+			{
+				id: "tap",
+				ko: "탭",
+				en: "Tap",
+				also: [
+					"터치",
+					"한 번 누르기",
+					"클릭"
+				],
+				keywords: [
+					"한 번 톡 누름",
+					"손가락으로 누르기",
+					"마우스 클릭에 해당",
+					"짧게 눌렀다 뗌"
+				],
+				use: "고르고 여는 기본 동작. 짧게, 제자리에서 누른다.",
+				diff: {
+					"long-press": "0.5초 안에 뗀다",
+					"double-tap": "한 번만 누른다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => phone("tap", "탭", "줄 하나를 짧게 눌러 보세요", `<div class="ui-tap"><ul class="demo-gs-rows">${sheets$1.slice(0, 3).map((t) => `<li><button type="button" data-gs-self>${icon$8("file")}${t}</button></li>`).join("")}</ul><div class="demo-gs-page" hidden><header><button type="button" aria-label="뒤로">${icon$8("chevron-left")}</button><b data-title></b></header>${pic$1("plan")}</div></div>`)
+			},
+			{
+				id: "long-press",
+				ko: "길게 누르기",
+				en: "Long press",
+				also: [
+					"롱 프레스",
+					"꾹 누르기",
+					"길게 탭"
+				],
+				keywords: [
+					"꾹 누르고 있기",
+					"누르고 있으면 메뉴",
+					"오래 누름",
+					"0.5초 넘게 누름"
+				],
+				use: "그 항목에 할 수 있는 일을 꺼낼 때. 오른쪽 단추나 메뉴 키로도 같은 메뉴가 열려야 한다.",
+				diff: {
+					tap: "0.5초 넘게 누르고 있는다",
+					drag: "움직이지 않는다",
+					kebab: "숨은 메뉴를 손으로 꺼낸다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => phone("long", "길게 누르기", "사진을 꾹 누르고 있어 보세요", `<div class="ui-long-press"><button type="button" class="demo-gs-card" data-gs-self aria-label="현장 사진, 길게 누르면 메뉴">${pic$1("site")}<span>현장 사진</span></button><div class="demo-gs-menu" role="menu" hidden>${[
+					["copy", "복사"],
+					["share", "공유"],
+					["trash", "지우기"]
+				].map(([g, t]) => `<button type="button" class="ui-opt" role="menuitem">${icon$8(g)}${t}</button>`).join("")}</div></div>`)
+			},
+			{
+				id: "swipe",
+				ko: "스와이프",
+				en: "Swipe",
+				also: [
+					"쓸어 넘기기",
+					"밀기",
+					"플릭"
+				],
+				keywords: [
+					"옆으로 쓸어 넘김",
+					"손가락으로 밀기",
+					"카드 넘기기",
+					"빠르게 튕기면 넘어감"
+				],
+				use: "같은 높이의 장을 옆으로 넘길 때. 화살표 단추나 키로도 넘길 수 있게 둔다.",
+				diff: {
+					drag: "놓으면 한 장씩 자리에 붙는다",
+					"swipe-to-delete": "장을 넘긴다",
+					carousel: "그 동작의 이름"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => phone("swipe", "스와이프", "사진을 옆으로 밀어 보세요", `<div class="ui-swipe" tabindex="0" role="region" aria-label="사진 넘기기, 화살표 키로도 넘김"><div class="ui-swipe__track">${[
+					["site", "배치"],
+					["plan", "평면"],
+					["section", "단면"]
+				].map(([g, t]) => `<figure>${pic$1(g)}<figcaption>${t}</figcaption></figure>`).join("")}</div><span class="ui-swipe__dots" aria-hidden="true"><i data-on></i><i></i><i></i></span></div>`)
+			},
+			{
+				id: "swipe-to-delete",
+				ko: "밀어서 삭제",
+				en: "Swipe to delete",
+				also: [
+					"스와이프 삭제",
+					"밀어서 지우기",
+					"스와이프 액션"
+				],
+				keywords: [
+					"줄을 왼쪽으로 밀면 삭제",
+					"밀면 나오는 지우기 단추",
+					"메일 지우는 동작",
+					"끝까지 밀면 바로 지움"
+				],
+				use: "목록에서 한 줄을 빠르게 지울 때. 되돌리기를 함께 둔다.",
+				diff: {
+					swipe: "한 줄만 밀려 뒤의 단추가 보인다",
+					kebab: "메뉴 없이 바로 지운다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => phone("swd", "밀어서 삭제", "줄을 왼쪽으로 밀어 보세요", `<ul class="ui-swipe-to-delete">${sheets$1.slice(0, 3).map((t) => `<li><button type="button" class="ui-swipe-to-delete__act" tabindex="-1">${icon$8("trash")}지우기</button><div class="ui-swipe-to-delete__face" tabindex="0" aria-label="${t}, Delete 키로 지우기">${icon$8("mail")}<span>${t} 보냄</span></div></li>`).join("")}</ul>`)
+			},
+			{
+				id: "drag",
+				ko: "드래그",
+				en: "Drag",
+				also: [
+					"끌기",
+					"끌어 놓기",
+					"드래그 앤 드롭"
+				],
+				keywords: [
+					"잡고 끌기",
+					"끌어서 옮김",
+					"순서 바꾸기",
+					"들려 올라온 줄"
+				],
+				use: "항목을 옮기거나 순서를 바꿀 때. 키보드로도 옮길 수 있게 둔다.",
+				diff: {
+					swipe: "놓은 자리에 남는다",
+					"long-press": "누른 채 움직인다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => phone("drag", "드래그", "줄을 잡고 위아래로 끌어 보세요", `<ol class="ui-drag">${sheets$1.map((t) => `<li tabindex="0" aria-label="${t}, Alt와 화살표로 옮기기">${icon$8("grip")}<span>${t}</span></li>`).join("")}</ol>`)
+			},
+			{
+				id: "pinch",
+				ko: "핀치",
+				en: "Pinch",
+				also: [
+					"핀치 줌",
+					"두 손가락 확대",
+					"오므리기"
+				],
+				keywords: [
+					"두 손가락으로 벌림",
+					"오므려 축소",
+					"사진 확대",
+					"벌린 만큼 커짐"
+				],
+				use: "그림이나 지도를 크게 볼 때. 확대 단추나 키를 함께 둔다.",
+				diff: {
+					"double-tap": "벌린 만큼 커진다",
+					"zoom-transition": "손가락이 배율을 정한다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => phone("pinch", "핀치", "두 손가락으로 벌려 보세요. 마우스는 Ctrl+휠", `<div class="ui-pinch" tabindex="0" role="img" aria-label="평면도, +와 - 키로 확대"><span class="ui-pinch__pic">${pic$1("plan")}</span><span class="ui-pinch__zoom ui-mono" data-z>1.0×</span></div>`)
+			},
+			{
+				id: "double-tap",
+				ko: "더블 탭",
+				en: "Double tap",
+				also: [
+					"두 번 누르기",
+					"더블 클릭",
+					"톡톡"
+				],
+				keywords: [
+					"두 번 톡톡",
+					"두 번 눌러 확대",
+					"두 번 눌러 좋아요",
+					"빠르게 연달아 두 번"
+				],
+				use: "사진에 좋아요를 하거나 한 번에 확대할 때. 같은 일을 하는 단추를 함께 둔다.",
+				diff: {
+					tap: "0.3초 안에 두 번",
+					pinch: "배율을 고르지 않는다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => phone("double", "더블 탭", "사진을 빠르게 두 번 눌러 보세요", `<div class="ui-double-tap"><span class="ui-double-tap__pic">${pic$1("section")}</span><button type="button" class="ui-double-tap__like" aria-pressed="false" aria-label="좋아요">${icon$8("heart")}<span class="ui-mono" data-n>0</span></button></div>`)
+			},
+			{
+				id: "pull-to-refresh",
+				ko: "당겨서 새로고침",
+				en: "Pull to refresh",
+				also: [
+					"풀 투 리프레시",
+					"당겨서 갱신",
+					"아래로 당기기"
+				],
+				keywords: [
+					"아래로 당겼다 놓기",
+					"당기면 빙글 돌고 새 내용",
+					"목록 맨 위에서 당김",
+					"놓으면 새로고침 글자"
+				],
+				use: "목록 맨 위에서 새 항목을 바로 받아 볼 때. 새로고침 단추도 함께 둔다.",
+				diff: {
+					"infinite-scroll": "맨 위에서 당겨 새것을 받는다",
+					spinner: "당긴 만큼 화살표가 돈다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => phone("pull", "당겨서 새로고침", "목록을 아래로 당겼다 놓아 보세요", `<div class="ui-pull-to-refresh"><div class="ui-pull-to-refresh__head" aria-hidden="true">${icon$8("arrow-down")}<i class="ui-pull-to-refresh__spin"></i><span data-word>당기기</span></div><ul class="demo-gs-rows">${[
+					"평면도 고침",
+					"단면도 올림",
+					"모형 사진"
+				].map((t) => `<li><span>${icon$8("file")}${t}</span></li>`).join("")}</ul></div>`)
+			},
+			{
+				id: "edge-swipe",
+				ko: "엣지 스와이프",
+				en: "Edge swipe",
+				also: [
+					"가장자리 밀기",
+					"뒤로 밀기",
+					"스와이프 백"
+				],
+				keywords: [
+					"화면 가장자리에서 밀기",
+					"왼쪽 끝에서 밀어 뒤로",
+					"끝에서 끌어 메뉴 열기",
+					"앞 화면이 밀려 나감"
+				],
+				use: "뒤로 가기나 옆 메뉴를 손가락 하나로 열 때. 화면 안의 뒤로 단추를 함께 둔다.",
+				diff: {
+					swipe: "맨 가장자리에서 시작한다",
+					"back-navigation": "단추 대신 손으로"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => phone("edge", "엣지 스와이프", "왼쪽 끝에서 오른쪽으로 밀어 보세요", `<div class="ui-edge-swipe"><div class="ui-edge-swipe__under"><header><b>도면 목록</b></header><ul class="demo-gs-rows">${sheets$1.slice(0, 3).map((t) => `<li><button type="button">${icon$8("file")}${t}</button></li>`).join("")}</ul></div><div class="ui-edge-swipe__top"><header><button type="button" aria-label="뒤로">${icon$8("chevron-left")}</button><b data-title>1층 평면도</b></header>${pic$1("plan")}</div><i class="ui-edge-swipe__edge" aria-hidden="true"></i></div>`)
+			}
+		]
+	};
+	UI.part("gs-tap", (el) => {
+		const ph = $$8(".demo-gs__phone", el), page = $$8(".demo-gs-page", el);
+		let s = null, veto = false;
+		$$$6(".demo-gs-rows button", el).forEach((b) => {
+			on$8(b, "pointerdown", (e) => {
+				s = {
+					x: e.clientX,
+					y: e.clientY,
+					t: performance.now()
+				};
+				veto = false;
+				ring(ph, e, true);
+			});
+			on$8(b, "pointerup", (e) => {
+				ring(ph, e, false);
+				if (!s) return;
+				const dt = performance.now() - s.t, d = Math.hypot(e.clientX - s.x, e.clientY - s.y);
+				s = null;
+				if (d > 10) {
+					veto = true;
+					say(el, `${px$1(d)} 움직임: 탭이 아니라 끌기`);
+				} else if (dt > 500) {
+					veto = true;
+					say(el, `${sec(dt)}: 너무 길어 길게 누르기에 가깝습니다`);
+				} else say(el, `${sec(dt)}, 제자리: 탭으로 엽니다`);
+			});
+			on$8(b, "pointerleave", (e) => ring(ph, e, false));
+			on$8(b, "click", (e) => {
+				if (veto) {
+					veto = false;
+					return;
+				}
+				if (e.detail === 0) say(el, "Enter 키: 탭과 같은 일");
+				$$8("[data-title]", page).textContent = b.textContent.trim();
+				page.hidden = false;
+				$$8("header button", page).focus({ preventScroll: true });
+			});
+		});
+		on$8($$8("header button", page), "click", () => {
+			page.hidden = true;
+			say(el, "뒤로 단추를 탭했습니다");
+		});
+	});
+	UI.part("gs-long", (el) => {
+		const ph = $$8(".demo-gs__phone", el), card = $$8(".demo-gs-card", el), menu = $$8(".demo-gs-menu", el);
+		let timer = 0, fired = false;
+		const open = (word) => {
+			menu.hidden = false;
+			say(el, word);
+			$$8("button", menu).focus({ preventScroll: true });
+		};
+		const close = () => {
+			menu.hidden = true;
+		};
+		track(card, ph, {
+			down: (s) => {
+				fired = false;
+				close();
+				s.hold = true;
+				$$8(".demo-gs__touch", ph).setAttribute("data-hold", "");
+				timer = setTimeout(() => {
+					fired = true;
+					open(`${sec(500)} 넘게 누름: 메뉴를 엽니다`);
+				}, 500);
+			},
+			move: (dx, dy, s) => {
+				if (Math.hypot(dx, dy) > 10 && !fired) {
+					clearTimeout(timer);
+					s.hold = false;
+					say(el, "움직여서 길게 누르기가 취소됨");
+				}
+			},
+			up: (dx, dy, dt) => {
+				clearTimeout(timer);
+				if (!fired && Math.hypot(dx, dy) <= 10) say(el, `${sec(dt)}: 짧아서 탭이 됩니다`);
+			}
+		});
+		on$8(card, "click", (e) => {
+			if (fired) {
+				e.preventDefault();
+				fired = false;
+			} else if (e.detail === 0) say(el, "Enter 키는 탭. 메뉴 키나 Shift+F10으로 메뉴");
+		});
+		on$8(card, "contextmenu", (e) => {
+			e.preventDefault();
+			if (menu.hidden) open(e.button === 2 ? "오른쪽 단추: 길게 누르기와 같은 메뉴" : "메뉴 키: 같은 메뉴");
+		});
+		on$8(menu, "keydown", (e) => {
+			UI.rove(menu, "button", e);
+			if (e.key === "Escape") {
+				close();
+				card.focus();
+			}
+		});
+		on$8(menu, "click", (e) => {
+			const b = e.target.closest("button");
+			if (!b) return;
+			close();
+			say(el, `${b.textContent.trim()}을 골랐습니다`);
+			card.focus({ preventScroll: true });
+		});
+		on$8(ph, "pointerdown", (e) => {
+			if (!menu.hidden && !e.target.closest(".demo-gs-menu, .demo-gs-card")) close();
+		});
+	});
+	UI.part("gs-swipe", (el) => {
+		const ph = $$8(".demo-gs__phone", el), area = $$8(".ui-swipe", el), track_ = $$8(".ui-swipe__track", el), dots = $$$6(".ui-swipe__dots i", el);
+		let at = 0;
+		const n = dots.length;
+		const go = (i, word) => {
+			at = Math.max(0, Math.min(n - 1, i));
+			track_.style.transition = "";
+			track_.style.transform = `translateX(${-at * 100}%)`;
+			dots.forEach((d, k) => d.toggleAttribute("data-on", k === at));
+			if (word) say(el, `${word} · <span class="ui-mono">${at + 1}/${n}</span>`);
+		};
+		track(area, ph, {
+			down: () => {
+				track_.style.transition = "none";
+			},
+			move: (dx) => {
+				const edge = at === 0 && dx > 0 || at === n - 1 && dx < 0;
+				track_.style.transform = `translateX(calc(${-at * 100}% + ${edge ? dx / 3 : dx}px))`;
+			},
+			up: (dx, dy, dt) => {
+				const w = area.clientWidth, v = Math.abs(dx) / Math.max(dt, 1);
+				if (Math.abs(dx) < 6) {
+					go(at);
+					return;
+				}
+				if (Math.abs(dx) > w * .3 || v > .5) {
+					const next = at + (dx < 0 ? 1 : -1);
+					if (next < 0 || next >= n) go(at, "끝이라 제자리");
+					else go(next, `${v > .5 && Math.abs(dx) <= w * .3 ? "빠르게 튕김" : `${px$1(dx)} 밂`}: 넘김`);
+				} else go(at, `${px$1(dx)}: 덜 밀어 제자리`);
+			}
+		});
+		on$8(area, "keydown", (e) => {
+			if (e.key === "ArrowRight") {
+				e.preventDefault();
+				go(at + 1, "오른쪽 화살표 키");
+			}
+			if (e.key === "ArrowLeft") {
+				e.preventDefault();
+				go(at - 1, "왼쪽 화살표 키");
+			}
+		});
+	});
+	UI.part("gs-swd", (el) => {
+		const ph = $$8(".demo-gs__phone", el);
+		const W = () => $$8(".ui-swipe-to-delete", el).clientWidth;
+		const shut = (face, keep) => {
+			$$$6(".ui-swipe-to-delete__face", el).forEach((f) => {
+				if (f !== keep) {
+					f.style.transform = "";
+					f.closest("li").removeAttribute("data-shown");
+				}
+			});
+			if (face && !keep) face.style.transform = "";
+		};
+		const remove = (li, word) => {
+			const name = $$8(".ui-swipe-to-delete__face span", li).textContent;
+			li.setAttribute("data-gone", "");
+			setTimeout(() => {
+				li.hidden = true;
+				li.removeAttribute("data-gone");
+				$$8(".ui-swipe-to-delete__face", li).style.transform = "";
+				li.removeAttribute("data-shown");
+			}, 240);
+			say(el, word);
+			UI.snackbar(`${name}을 지웠습니다`, {
+				action: "되돌리기",
+				onAction: () => {
+					li.hidden = false;
+					say(el, "되돌렸습니다");
+				},
+				done: "되돌렸습니다"
+			});
+		};
+		$$$6(".ui-swipe-to-delete li", el).forEach((li) => {
+			const face = $$8(".ui-swipe-to-delete__face", li), open0 = () => li.hasAttribute("data-shown") ? -72 : 0;
+			let base = 0;
+			track(face, ph, {
+				down: () => {
+					base = open0();
+					shut(null, face);
+					face.style.transition = "none";
+				},
+				move: (dx) => {
+					face.style.transform = `translateX(${Math.min(0, base + dx)}px)`;
+				},
+				up: (dx) => {
+					face.style.transition = "";
+					const x = Math.min(0, base + dx);
+					if (Math.abs(dx) < 6 && base) {
+						face.style.transform = "";
+						li.removeAttribute("data-shown");
+						say(el, "눌러서 닫음");
+					} else if (x < -W() * .6) {
+						face.style.transform = "translateX(-100%)";
+						remove(li, `${px$1(x)}: 끝까지 밀어 바로 지움`);
+					} else if (x < -36) {
+						face.style.transform = "translateX(-4.5rem)";
+						li.setAttribute("data-shown", "");
+						$$8(".ui-swipe-to-delete__act", li).tabIndex = 0;
+						say(el, `${px$1(x)}: 지우기 단추가 열림`);
+					} else {
+						face.style.transform = "";
+						li.removeAttribute("data-shown");
+						if (Math.abs(dx) >= 6) say(el, `${px$1(x)}: 덜 밀어 닫힘`);
+					}
+				}
+			});
+			on$8($$8(".ui-swipe-to-delete__act", li), "click", () => remove(li, "지우기 단추를 탭함"));
+			on$8(face, "keydown", (e) => {
+				if (e.key === "Delete" || e.key === "Backspace") {
+					e.preventDefault();
+					remove(li, "Delete 키: 같은 일");
+				}
+			});
+		});
+	});
+	UI.part("gs-drag", (el) => {
+		const ph = $$8(".demo-gs__phone", el), list = $$8(".ui-drag", el);
+		const rows = () => $$$6("li", list);
+		const name = (li) => $$8("span", li).textContent;
+		$$$6("li", list).forEach((li) => {
+			let from = 0, to = 0, h = 0, lifted = false;
+			track(li, ph, {
+				down: () => {
+					from = to = rows().indexOf(li);
+					h = li.offsetHeight;
+					lifted = false;
+				},
+				move: (dx, dy) => {
+					if (!lifted && Math.abs(dy) < 4) return;
+					if (!lifted) {
+						lifted = true;
+						li.setAttribute("data-lifted", "");
+					}
+					const rs = rows(), max = rs.length - 1;
+					const y = Math.max(-from * h, Math.min((max - from) * h, dy));
+					to = Math.max(0, Math.min(max, Math.round(from + y / h)));
+					li.style.transform = `translateY(${y}px)`;
+					rs.forEach((r, i) => {
+						if (r === li) return;
+						r.style.transform = i > from && i <= to ? `translateY(${-h}px)` : i < from && i >= to ? `translateY(${h}px)` : "";
+					});
+				},
+				up: () => {
+					if (!lifted) {
+						say(el, "움직이지 않아 끌기가 아님");
+						return;
+					}
+					rows().forEach((r) => {
+						r.style.transition = "none";
+						r.style.transform = "";
+					});
+					li.removeAttribute("data-lifted");
+					const rs = rows().filter((r) => r !== li);
+					list.insertBefore(li, rs[to] || null);
+					requestAnimationFrame(() => rows().forEach((r) => {
+						r.style.transition = "";
+					}));
+					say(el, from === to ? "제자리에 놓음" : `${name(li)}: <span class="ui-mono">${from + 1}</span>번째에서 <span class="ui-mono">${to + 1}</span>번째로`);
+				}
+			});
+			on$8(li, "keydown", (e) => {
+				if (!e.altKey || e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+				e.preventDefault();
+				const rs = rows(), i = rs.indexOf(li), j = i + (e.key === "ArrowUp" ? -1 : 1);
+				if (j < 0 || j >= rs.length) return;
+				if (j < i) list.insertBefore(li, rs[j]);
+				else list.insertBefore(li, rs[j].nextSibling);
+				li.focus();
+				say(el, `Alt+화살표: ${name(li)}을 <span class="ui-mono">${j + 1}</span>번째로`);
+			});
+		});
+	});
+	UI.part("gs-pinch", (el) => {
+		const ph = $$8(".demo-gs__phone", el), area = $$8(".ui-pinch", el), picEl = $$8(".ui-pinch__pic", el), zt = $$8("[data-z]", el);
+		const pts = /* @__PURE__ */ new Map();
+		let z = 1, z0 = 1, d0 = 0;
+		const set = (v, word) => {
+			z = Math.max(1, Math.min(4, v));
+			picEl.style.transform = `scale(${z})`;
+			zt.textContent = `${z.toFixed(1)}×`;
+			if (word) say(el, `${word} · <span class="ui-mono">${z.toFixed(1)}×</span>`);
+		};
+		const dist = () => {
+			const [a, b] = [...pts.values()];
+			return Math.hypot(a.x - b.x, a.y - b.y);
+		};
+		on$8(area, "pointerdown", (e) => {
+			area.setPointerCapture(e.pointerId);
+			pts.set(e.pointerId, {
+				x: e.clientX,
+				y: e.clientY
+			});
+			ring(ph, e, true);
+			if (pts.size === 2) {
+				d0 = dist();
+				z0 = z;
+			} else say(el, e.pointerType === "touch" ? "손가락 하나: 한 손가락 더" : "마우스는 Ctrl+휠로 벌림");
+		});
+		on$8(area, "pointermove", (e) => {
+			if (!pts.has(e.pointerId)) return;
+			pts.set(e.pointerId, {
+				x: e.clientX,
+				y: e.clientY
+			});
+			ring(ph, e, true);
+			if (pts.size === 2 && d0) set(z0 * dist() / d0, dist() > d0 ? "두 손가락 벌림" : "두 손가락 오므림");
+		});
+		const end = (e) => {
+			pts.delete(e.pointerId);
+			if (pts.size < 2) d0 = 0;
+			if (!pts.size) ring(ph, e, false);
+		};
+		on$8(area, "pointerup", end);
+		on$8(area, "pointercancel", end);
+		area.addEventListener("wheel", (e) => {
+			if (!e.ctrlKey) return;
+			e.preventDefault();
+			set(z * Math.exp(-e.deltaY * .01), e.deltaY < 0 ? "Ctrl+휠 벌림" : "Ctrl+휠 오므림");
+		}, { passive: false });
+		on$8(area, "keydown", (e) => {
+			if (e.key === "+" || e.key === "=") {
+				e.preventDefault();
+				set(z + .5, "+ 키");
+			}
+			if (e.key === "-") {
+				e.preventDefault();
+				set(z - .5, "- 키");
+			}
+			if (e.key === "0") set(1, "0 키: 처음 크기");
+		});
+	});
+	UI.part("gs-double", (el) => {
+		const ph = $$8(".demo-gs__phone", el), area = $$8(".ui-double-tap", el), like = $$8(".ui-double-tap__like", el), n = $$8("[data-n]", el);
+		let last = null, single = 0;
+		const setLike = (v, word) => {
+			like.setAttribute("aria-pressed", String(v));
+			n.textContent = v ? "1" : "0";
+			say(el, word);
+		};
+		const heart = (e) => {
+			const b = area.getBoundingClientRect();
+			area.insertAdjacentHTML("beforeend", `<i class="ui-double-tap__heart" style="left:${e.clientX - b.left}px;top:${e.clientY - b.top}px">${icon$8("heart")}</i>`);
+			const h = area.lastElementChild;
+			setTimeout(() => h.remove(), 700);
+		};
+		track(area, ph, { up: (dx, dy, dt, s, cancel) => {
+			if (cancel || Math.hypot(dx, dy) > 10) return;
+			const now = performance.now();
+			if (last && now - last.t < 300 && Math.hypot(s.x - last.x, s.y - last.y) < 24) {
+				clearTimeout(single);
+				heart({
+					clientX: s.x,
+					clientY: s.y
+				});
+				setLike(true, `두 번, 사이 ${sec(now - last.t)}: 좋아요`);
+				last = null;
+			} else {
+				last = {
+					t: now,
+					x: s.x,
+					y: s.y
+				};
+				single = setTimeout(() => {
+					say(el, "한 번만 누름: 아무 일 없음");
+					last = null;
+				}, 320);
+			}
+		} });
+		on$8(like, "click", () => setLike(like.getAttribute("aria-pressed") !== "true", "단추로도 같은 일"));
+	});
+	UI.part("gs-pull", (el) => {
+		const ph = $$8(".demo-gs__phone", el), box = $$8(".ui-pull-to-refresh", el), list = $$8(".demo-gs-rows", el), word = $$8("[data-word]", el);
+		const LINE = 36;
+		let busy = false, n = 0;
+		const setPull = (y) => {
+			box.style.setProperty("--_pull", `${y}px`);
+			box.style.setProperty("--_turn", `${Math.min(1, y / LINE) * 180}deg`);
+		};
+		track(box, ph, {
+			accept: () => !busy,
+			down: () => {
+				box.dataset.state = "pulling";
+			},
+			move: (dx, dy) => {
+				const y = Math.max(0, dy) * .5;
+				setPull(Math.min(y, 48));
+				word.textContent = y >= LINE ? "놓으면 새로고침" : "당기기";
+				box.toggleAttribute("data-ready", y >= LINE);
+			},
+			up: (dx, dy) => {
+				const y = Math.max(0, dy) * .5;
+				box.removeAttribute("data-ready");
+				if (y < LINE) {
+					box.dataset.state = "idle";
+					setPull(0);
+					say(el, y > 4 ? `${px$1(y)} 당김: 덜 당겨 그대로` : "아래로 당겨야 합니다");
+					return;
+				}
+				busy = true;
+				box.dataset.state = "loading";
+				setPull(LINE);
+				word.textContent = "새로고침 중";
+				say(el, `${px$1(y)} 당겨 놓음: 새로고침`);
+				setTimeout(() => {
+					n++;
+					list.insertAdjacentHTML("afterbegin", `<li data-new><span>${icon$8("file")}새 도면 ${n}</span><i class="ui-mono">방금</i></li>`);
+					box.dataset.state = "idle";
+					setPull(0);
+					busy = false;
+					word.textContent = "당기기";
+					say(el, `새 항목 <span class="ui-mono">${n}</span>개를 받음`);
+				}, 900);
+			}
+		});
+	});
+	UI.part("gs-edge", (el) => {
+		const ph = $$8(".demo-gs__phone", el), box = $$8(".ui-edge-swipe", el), top = $$8(".ui-edge-swipe__top", el);
+		const EDGE = 14;
+		const show = (open, word) => {
+			top.style.transition = "";
+			top.style.transform = open ? "" : "translateX(100%)";
+			box.toggleAttribute("data-back", !open);
+			box.style.setProperty("--_back", open ? "0" : "1");
+			if (word) say(el, word);
+		};
+		track(box, ph, {
+			accept: (e) => !box.hasAttribute("data-back") && e.clientX - box.getBoundingClientRect().left <= EDGE,
+			reject: (e) => {
+				if (!box.hasAttribute("data-back") && !e.target.closest("button")) say(el, `가장자리에서 ${px$1(e.clientX - box.getBoundingClientRect().left)}: 가운데라 아무 일 없음`);
+			},
+			down: () => {
+				top.style.transition = "none";
+			},
+			move: (dx) => {
+				const x = Math.max(0, dx);
+				top.style.transform = `translateX(${x}px)`;
+				box.style.setProperty("--_back", String(Math.min(1, x / box.clientWidth)));
+			},
+			up: (dx) => {
+				if (dx > box.clientWidth * .35) show(false, `가장자리에서 ${px$1(dx)} 밂: 뒤로`);
+				else show(true, `${px$1(dx)}: 덜 밀어 제자리`);
+			}
+		});
+		on$8($$8(".ui-edge-swipe__top header button", el), "click", () => show(false, "뒤로 단추: 같은 일"));
+		on$8($$8(".ui-edge-swipe__under", el), "click", (e) => {
+			const b = e.target.closest("button");
+			if (!b) return;
+			$$8("[data-title]", top).textContent = b.textContent.trim();
+			show(true, "줄을 탭해 다시 들어감");
+		});
+		on$8(el, "keydown", (e) => {
+			if (e.altKey && e.key === "ArrowLeft" && !box.hasAttribute("data-back")) {
+				e.preventDefault();
+				show(false, "Alt+왼쪽: 뒤로");
+			}
+		});
+	});
+	// src/lib/ui/topics/motion.ts
+	var { icon: icon$7, $: $$7, $$: $$$5, on: on$7 } = UI;
+	var bezier = (x1, y1, x2, y2) => {
+		const at = (a, b, t) => 3 * a * (1 - t) * (1 - t) * t + 3 * b * (1 - t) * t * t + t * t * t;
+		return (x) => {
+			let lo = 0, hi = 1, t = x;
+			for (let i = 0; i < 30; i++) {
+				t = (lo + hi) / 2;
+				at(x1, x2, t) < x ? lo = t : hi = t;
+			}
+			return at(y1, y2, t);
+		};
+	};
+	var spring = (k, c) => {
+		const w0 = Math.sqrt(k), z = c / (2 * w0), wd = w0 * Math.sqrt(1 - z * z);
+		return (T) => (t) => {
+			const s = t * T;
+			return 1 - Math.exp(-z * w0 * s) * (Math.cos(wd * s) + z * w0 / wd * Math.sin(wd * s));
+		};
+	};
+	var bounceOut = (x) => {
+		const n = 7.5625, d = 2.75;
+		if (x < 1 / d) return n * x * x;
+		if (x < 2 / d) return n * (x -= 1.5 / d) * x + .75;
+		if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + .9375;
+		return n * (x -= 2.625 / d) * x + .984375;
+	};
+	var linearOf = (f, n = 96) => `linear(${Array.from({ length: n + 1 }, (_, i) => +f(i / n).toFixed(4)).join(", ")})`;
+	var short = (n) => String(n).replace(/^0\./, ".");
+	var cubic = (...p) => ({
+		css: `cubic-bezier(${p.join(", ")})`,
+		f: bezier(...p),
+		text: `cubic-bezier(${p.map(short).join(",")})`
+	});
+	var springOf = (k, c, T) => ({
+		f: spring(k, c)(T),
+		text: `spring(1, ${k}, ${c})`
+	});
+	var decel$1 = cubic(0, 0, .2, 1);
+	var spec = {
+		"ease-in": {
+			...cubic(.4, 0, 1, 1),
+			ms: 800
+		},
+		"ease-out": {
+			...decel$1,
+			ms: 800
+		},
+		spring: {
+			...springOf(180, 12, .9),
+			ms: 900
+		},
+		bounce: {
+			f: bounceOut,
+			text: "bounce-out",
+			ms: 900
+		},
+		stagger: {
+			...decel$1,
+			ms: 240,
+			gap: 60
+		},
+		fade: {
+			...decel$1,
+			ms: 400,
+			change: ["투명도", "opacity 0 → 1"]
+		},
+		slide: {
+			...decel$1,
+			ms: 400,
+			change: ["거리", "x 100% → 0"]
+		},
+		"zoom-transition": {
+			...decel$1,
+			ms: 400,
+			change: ["크기", "scale .85 → 1"]
+		},
+		"shared-element-transition": {
+			...decel$1,
+			ms: 400,
+			change: ["바뀌는 것", "같은 그림의 자리와 크기"]
+		}
+	};
+	Object.values(spec).forEach((s) => {
+		if (!s.css) s.css = linearOf(s.f);
+	});
+	var plot = (id, lo = 0, hi = 1) => {
+		const f = spec[id].f, y = (v) => (40 - (v - lo) / (hi - lo) * 40).toFixed(2);
+		const d = Array.from({ length: 41 }, (_, i) => `${i ? "L" : "M"}${i} ${y(f(i / 40))}`).join(" ");
+		return `<svg class="demo-motion__plot" viewBox="-2 -2 44 44" aria-hidden="true"><path class="demo-motion__even" d="M0 ${y(0)} L40 ${y(1)}"/><path d="${d}"/></svg>`;
+	};
+	var stairs = (id) => {
+		const s = spec[id], w = 40 * s.ms / (s.ms + 4 * s.gap);
+		return `<svg class="demo-motion__plot" viewBox="-2 -2 44 44" aria-hidden="true">${[
+			0,
+			1,
+			2,
+			3,
+			4
+		].map((i) => `<rect x="${(i * 40 * s.gap / (s.ms + 4 * s.gap)).toFixed(2)}" y="${4 + i * 7.5}" width="${w.toFixed(2)}" height="4" rx="1"/>`).join("")}</svg>`;
+	};
+	var figures$1 = (id) => {
+		const s = spec[id];
+		return [
+			s.change,
+			[s.gap ? "하나의 시간" : "시간", `${s.ms}ms`],
+			s.gap && ["간격", `${s.gap}ms`],
+			["움직임 곡선", s.text]
+		].filter(Boolean);
+	};
+	var again$1 = `<span class="demo-motion__again" aria-hidden="true">${icon$7("rotate-ccw")}</span>`;
+	var frame$3 = (id, label, side, area) => {
+		const s = spec[id];
+		return `<button type="button" class="demo-motion" data-ui="motion-demo" data-for="${id}" data-demo-motion aria-label="${label}, 다시 보기" style="--_ease:${s.css}; --_dur:${s.ms}ms${s.gap ? `; --_gap:${s.gap}ms` : ""}"><span class="demo-motion__row">${side}<span class="demo-motion__area">${area}</span></span>${again$1}</button>`;
+	};
+	var rails = "<span class=\"demo-motion__rail\" data-even><i></i></span><span class=\"demo-motion__rail\"><i></i></span>";
+	var mini = (inner) => `<span class="demo-motion__screen">${inner}</span>`;
+	var motion = {
+		id: "motion",
+		ko: "움직임",
+		en: "Motion",
+		group: "terms",
+		kind: "term",
+		note: "화면 속 것이 움직이는 방식을 부르는 말",
+		items: [
+			{
+				id: "ease-in",
+				ko: "이즈 인",
+				en: "Ease in",
+				also: [
+					"가속",
+					"천천히 시작",
+					"ease-in"
+				],
+				keywords: [
+					"천천히 출발해 빨라짐",
+					"점점 빨라지는 움직임",
+					"나갈 때 쓰는 곡선",
+					"처음이 느림"
+				],
+				use: "화면 밖으로 사라지는 것을 움직일 때.",
+				diff: { "ease-out": "느리게 시작해 빠르게 끝난다" },
+				tokens: [],
+				spec: figures$1("ease-in"),
+				wide: true,
+				stage: () => frame$3("ease-in", "이즈 인", plot("ease-in"), rails)
+			},
+			{
+				id: "ease-out",
+				ko: "이즈 아웃",
+				en: "Ease out",
+				also: [
+					"감속",
+					"천천히 멈춤",
+					"ease-out"
+				],
+				keywords: [
+					"빠르게 와서 천천히 멈춤",
+					"점점 느려지는 움직임",
+					"들어올 때 쓰는 곡선",
+					"끝이 부드러움"
+				],
+				use: "화면에 들어와 멈추는 것을 움직일 때.",
+				diff: {
+					"ease-in": "빠르게 시작해 천천히 멈춘다",
+					spring: "넘치지 않고 곧게 선다"
+				},
+				tokens: ["motion/ease"],
+				spec: figures$1("ease-out"),
+				wide: true,
+				stage: () => frame$3("ease-out", "이즈 아웃", plot("ease-out"), rails)
+			},
+			{
+				id: "spring",
+				ko: "스프링",
+				en: "Spring",
+				also: [
+					"스프링 애니메이션",
+					"탄성",
+					"오버슈트"
+				],
+				keywords: [
+					"살짝 지나쳤다 돌아옴",
+					"용수철처럼 멈춤",
+					"튕기듯 자리 잡음",
+					"말랑한 움직임"
+				],
+				use: "손으로 놓은 것이 제자리를 찾을 때.",
+				diff: {
+					bounce: "목표를 지나쳤다 돌아온다",
+					"ease-out": "한 번 넘쳤다 선다"
+				},
+				tokens: [],
+				spec: figures$1("spring"),
+				wide: true,
+				stage: () => frame$3("spring", "스프링", plot("spring", -.1, 1.3), rails)
+			},
+			{
+				id: "bounce",
+				ko: "바운스",
+				en: "Bounce",
+				also: [
+					"튕김",
+					"통통 튀기",
+					"bounce-out"
+				],
+				keywords: [
+					"바닥에 닿아 통통 튐",
+					"공이 떨어져 튀는 움직임",
+					"점점 작게 튀다 멈춤",
+					"장난스러운 착지"
+				],
+				use: "떨어져 닿는 느낌을 가볍게 줄 때.",
+				diff: { spring: "넘지 않고 바닥에서 되튄다" },
+				tokens: [],
+				spec: figures$1("bounce"),
+				wide: true,
+				stage: () => frame$3("bounce", "바운스", plot("bounce"), "<span class=\"demo-motion__drop\"><i></i></span>")
+			},
+			{
+				id: "stagger",
+				ko: "스태거",
+				en: "Stagger",
+				also: [
+					"순차 등장",
+					"시차 애니메이션",
+					"연쇄 등장"
+				],
+				keywords: [
+					"하나씩 차례로 나타남",
+					"조금씩 늦게 따라옴",
+					"목록이 줄줄이 등장",
+					"물결처럼 이어짐"
+				],
+				use: "목록이나 카드 여럿을 차례로 들일 때.",
+				diff: {
+					"word-stagger": "글이 아니라 여러 덩어리",
+					fade: "같은 움직임에 시차를 둔다"
+				},
+				tokens: [],
+				spec: figures$1("stagger"),
+				wide: true,
+				stage: () => frame$3("stagger", "스태거", stairs("stagger"), `<span class="demo-motion__rows">${[
+					0,
+					1,
+					2,
+					3,
+					4
+				].map((i) => `<i style="--_i:${i}"></i>`).join("")}</span>`)
+			},
+			{
+				id: "fade",
+				ko: "페이드",
+				en: "Fade",
+				also: [
+					"페이드 인",
+					"페이드 아웃",
+					"디졸브"
+				],
+				keywords: [
+					"서서히 나타남",
+					"투명했다가 진해짐",
+					"자리는 그대로 흐려짐",
+					"부드럽게 사라짐"
+				],
+				use: "자리를 바꾸지 않고 나타나거나 사라질 때.",
+				diff: {
+					"cross-fade": "하나만 나타나거나 사라진다",
+					slide: "움직이지 않고 진해진다"
+				},
+				tokens: [],
+				spec: figures$1("fade"),
+				wide: true,
+				stage: () => frame$3("fade", "페이드", plot("fade"), mini("<span class=\"demo-motion__toast\">저장했습니다</span>"))
+			},
+			{
+				id: "slide",
+				ko: "슬라이드",
+				en: "Slide",
+				also: ["슬라이드 인", "밀려 들어오기"],
+				keywords: [
+					"옆에서 밀려 들어옴",
+					"가장자리에서 나오는 판",
+					"서랍처럼 나옴",
+					"미끄러져 들어옴"
+				],
+				use: "가장자리에서 판이 들어올 때.",
+				diff: {
+					"push-transition": "뒤 화면은 그대로 있다",
+					fade: "흐려지지 않고 움직인다"
+				},
+				tokens: [],
+				spec: figures$1("slide"),
+				wide: true,
+				stage: () => frame$3("slide", "슬라이드", plot("slide"), mini("<span class=\"demo-motion__panel\"><b>필터</b><span class=\"demo-lines\"></span></span>"))
+			},
+			{
+				id: "zoom-transition",
+				ko: "줌 전환",
+				en: "Zoom transition",
+				also: [
+					"확대 전환",
+					"스케일 전환",
+					"줌 인"
+				],
+				keywords: [
+					"가운데서 커지며 나타남",
+					"작았다가 커지는 화면",
+					"앞으로 다가오는 느낌",
+					"확대되며 바뀜"
+				],
+				use: "한 단계 안으로 들어가는 느낌을 줄 때.",
+				diff: {
+					"container-transform": "자리와 상관없이 가운데서 커진다",
+					"shared-element-transition": "이어지는 것 없이 화면째 커진다"
+				},
+				tokens: [],
+				spec: figures$1("zoom-transition"),
+				wide: true,
+				stage: () => frame$3("zoom-transition", "줌 전환", plot("zoom-transition"), mini(`<span class="demo-motion__tiles"><i></i><i></i><i></i></span><span class="demo-motion__zoomed">${UI.pic("plan")}</span>`))
+			},
+			{
+				id: "shared-element-transition",
+				ko: "공유 요소 전환",
+				en: "Shared element transition",
+				also: [
+					"히어로 전환",
+					"매직 무브",
+					"공유 요소 애니메이션"
+				],
+				keywords: [
+					"작은 그림이 커져 다음 화면이 됨",
+					"같은 그림이 이어져 움직임",
+					"목록에서 상세로 날아감",
+					"눌러 보면 다시 작아짐"
+				],
+				use: "목록의 그림이 상세의 같은 그림이 될 때.",
+				diff: {
+					"container-transform": "판이 아니라 그림 하나가 잇는다",
+					"zoom-transition": "같은 그림이 자리를 옮긴다"
+				},
+				tokens: [],
+				spec: figures$1("shared-element-transition"),
+				wide: true,
+				stage: () => frame$3("shared-element-transition", "공유 요소 전환", plot("shared-element-transition"), mini(`<span class="demo-motion__list"><i></i><i></i><i></i></span><span class="demo-motion__detail"><b>배치 검토</b><span class="demo-lines"></span></span><span class="demo-motion__shared">${UI.pic("site")}</span>`))
+			}
+		]
+	};
+	UI.part("motion-demo", (el) => on$7(el, "click", () => {
+		if (el.dataset.for === "shared-element-transition") {
+			el.dataset.view = el.dataset.view === "detail" ? "list" : "detail";
+			return;
+		}
+		el.removeAttribute("data-run");
+		el.offsetWidth;
+		el.dataset.run = "true";
+	}));
+	// src/lib/ui/topics/transitions.ts
+	var { icon: icon$6, $: $$6, on: on$6 } = UI;
+	var decel = "cubic-bezier(0, 0, 0.2, 1)";
+	var standard = "cubic-bezier(0.4, 0, 0.2, 1)";
+	var easeName = {
+		[decel]: "decel",
+		[standard]: "standard",
+		linear: "linear"
+	};
+	var X = (v) => `translateX(${v})`;
+	var Y = (v) => `translateY(${v})`;
+	var specs = {
+		"push-transition": {
+			ms: 400,
+			ease: standard,
+			top: "b",
+			cue: .28,
+			lines: [["새 화면", "x 100% → 0"], ["앞 화면", "x 0 → -30%"]],
+			run: (s) => s.fwd ? [[s.from, [{ transform: X("0") }, { transform: X("-30%") }]], [s.to, [{ transform: X("100%") }, { transform: "none" }]]] : [[s.from, [{ transform: X("0") }, { transform: X("100%") }]], [s.to, [{ transform: X("-30%") }, { transform: "none" }]]]
+		},
+		"present-modally": {
+			ms: 400,
+			ease: decel,
+			top: "b",
+			cue: .065,
+			lines: [["새 화면", "y 100% → 0"], ["앞 화면", "그대로, 가림막이 덮음"]],
+			run: (s) => [[s.B, [{ transform: Y(s.fwd ? "100%" : "0") }, { transform: Y(s.fwd ? "0" : "100%") }]], [$$6(".demo-tr__scrim", s.vp), [{ opacity: s.fwd ? 0 : 1 }, { opacity: s.fwd ? 1 : 0 }]]]
+		},
+		"cross-fade": {
+			ms: 400,
+			ease: "linear",
+			top: "in",
+			cue: .5,
+			lines: [["앞 화면", "opacity 1 → 0"], ["새 화면", "opacity 0 → 1"]],
+			run: (s) => [[s.from, [{ opacity: 1 }, { opacity: 0 }]], [s.to, [{ opacity: 0 }, { opacity: 1 }]]]
+		},
+		"cover-transition": {
+			ms: 400,
+			ease: decel,
+			top: "b",
+			cue: .23,
+			lines: [["새 화면", "x 100% → 0"], ["앞 화면", "그대로"]],
+			run: (s) => [[s.B, [{ transform: X(s.fwd ? "100%" : "0") }, { transform: X(s.fwd ? "0" : "100%") }]]]
+		},
+		"reveal-transition": {
+			ms: 400,
+			ease: standard,
+			top: "a",
+			cue: .29,
+			lines: [["앞 화면", "x 0 → -100%"], ["새 화면", "그대로, 밑에 있음"]],
+			run: (s) => [[s.A, [{ transform: X(s.fwd ? "0" : "-100%") }, { transform: X(s.fwd ? "-100%" : "0") }]]]
+		},
+		"flip-transition": {
+			ms: 600,
+			ease: "linear",
+			top: "in",
+			cue: .25,
+			lines: [["앞 화면", "세로 축 0° → -90°"], ["새 화면", "세로 축 90° → 0°"]],
+			run: (s) => {
+				const k = s.fwd ? 1 : -1;
+				return [[s.from, [
+					{
+						transform: "rotateY(0deg)",
+						easing: "ease-in"
+					},
+					{
+						transform: `rotateY(${-90 * k}deg)`,
+						offset: .5
+					},
+					{ transform: `rotateY(${-90 * k}deg)` }
+				]], [s.to, [
+					{ transform: `rotateY(${90 * k}deg)` },
+					{
+						transform: `rotateY(${90 * k}deg)`,
+						offset: .5,
+						easing: "ease-out"
+					},
+					{ transform: "rotateY(0deg)" }
+				]]];
+			}
+		},
+		"container-transform": {
+			ms: 400,
+			ease: standard,
+			top: "b",
+			cue: .3,
+			lines: [["새 화면", "카드 → 화면 전체"], ["드러내는 방식", "clip-path 펼침"]],
+			run: (s) => {
+				const v = s.vp.getBoundingClientRect(), r = $$6(".demo-tr__card", s.A).getBoundingClientRect();
+				const card = v.width ? `inset(${r.top - v.top}px ${v.right - r.right}px ${v.bottom - r.bottom}px ${r.left - v.left}px round 4px)` : "inset(24% 3% 56% 3% round 4px)", all = "inset(0px 0px 0px 0px round 0px)";
+				return [[s.B, s.fwd ? [{
+					clipPath: card,
+					opacity: .3
+				}, {
+					clipPath: all,
+					opacity: 1
+				}] : [{
+					clipPath: all,
+					opacity: 1
+				}, {
+					clipPath: card,
+					opacity: 0
+				}]]];
+			}
+		},
+		"shared-axis": {
+			ms: 400,
+			ease: standard,
+			top: "in",
+			lines: [["두 화면", "x 1.5rem"], ["앞 화면", "시간의 0.3에 꺼짐"]],
+			rest: (s) => {
+				const k = s.fwd ? 1 : -1;
+				return /* @__PURE__ */ new Map([[s.from, {
+					transform: X(`${-.5 * k}rem`),
+					opacity: .55
+				}], [s.to, {
+					transform: X(`${1 * k}rem`),
+					opacity: .3
+				}]]);
+			},
+			run: (s) => {
+				const k = s.fwd ? 1 : -1;
+				return [[s.from, [
+					{
+						transform: X("0"),
+						opacity: 1
+					},
+					{
+						opacity: 0,
+						offset: .3
+					},
+					{
+						transform: X(`${-1.5 * k}rem`),
+						opacity: 0
+					}
+				]], [s.to, [
+					{
+						transform: X(`${1.5 * k}rem`),
+						opacity: 0
+					},
+					{
+						opacity: 0,
+						offset: .3
+					},
+					{
+						transform: "none",
+						opacity: 1
+					}
+				]]];
+			}
+		},
+		"wipe-transition": {
+			ms: 500,
+			ease: standard,
+			top: "in",
+			cue: .32,
+			lines: [["새 화면", "clip-path로 드러남"], ["경계선", "화면을 쓸고 감"]],
+			run: (s) => [[s.to, [{ clipPath: s.fwd ? "inset(0% 0% 0% 100%)" : "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)" }]], [$$6(".demo-tr__edge", s.vp), [
+				{
+					left: s.fwd ? "100%" : "0%",
+					opacity: 0
+				},
+				{
+					opacity: 1,
+					offset: .05
+				},
+				{
+					opacity: 1,
+					offset: .9
+				},
+				{
+					left: s.fwd ? "0%" : "100%",
+					opacity: 0
+				}
+			]]]
+		}
+	};
+	var screens = (id) => `<span class="demo-tr__vp">
+    <span class="demo-tr__screen" data-screen="a"><b>도면</b><span class="demo-tr__row demo-tr__card"><i>${UI.pic("plan")}</i>평면도</span><span class="demo-tr__row"><i></i>단면도</span><span class="demo-tr__row"><i></i>배치도</span></span>
+    ${id === "present-modally" ? "<span class=\"demo-tr__scrim\"></span>" : ""}${id === "wipe-transition" ? "<span class=\"demo-tr__edge\"></span>" : ""}
+    <span class="demo-tr__screen" data-screen="b" hidden><b>${icon$6("chevron-left")}평면도</b><span class="demo-tr__pic">${UI.pic("plan")}</span><span class="demo-lines"></span></span>
+  </span>`.replace(/\n\s*/g, "");
+	var frame$2 = (id, label) => {
+		specs[id];
+		return `<button type="button" class="demo-tr" data-ui="transition-demo" data-for="${id}" data-at="a" data-demo-motion aria-label="${label}, 화면 바꾸기">${screens(id)}<b class="demo-tr__dir">목록 → 상세</b><span class="demo-tr__again" aria-hidden="true">${icon$6("rotate-ccw")}</span></button>`;
+	};
+	var figures = (id) => {
+		const s = specs[id];
+		return [
+			...s.lines,
+			["시간", `${s.ms}ms`],
+			["움직임 곡선", easeName[s.ease]]
+		];
+	};
+	var item = (o) => ({
+		...o,
+		spec: figures(o.id),
+		wide: true,
+		stage: () => frame$2(o.id, o.ko)
+	});
+	var transitions = {
+		id: "transitions",
+		ko: "화면 전환",
+		en: "Transitions",
+		group: "terms",
+		kind: "term",
+		note: "한 화면이 다음 화면에 자리를 내주는 방식을 부르는 말",
+		items: [
+			item({
+				id: "push-transition",
+				ko: "푸시 전환",
+				en: "Push",
+				also: [
+					"푸시",
+					"밀어내기 전환",
+					"내비게이션 푸시"
+				],
+				keywords: [
+					"새 화면이 옆에서 밀고 들어옴",
+					"앞 화면이 조금 밀려남",
+					"목록에서 상세로 들어감",
+					"뒤로 가면 반대로"
+				],
+				use: "한 단계 안으로 들어갈 때.",
+				diff: {
+					"cover-transition": "앞 화면도 함께 밀려난다",
+					slide: "판이 아니라 화면째 바뀐다",
+					"shared-axis": "흐려지지 않고 끝까지 민다"
+				},
+				tokens: []
+			}),
+			item({
+				id: "present-modally",
+				ko: "모달 표시",
+				en: "Present modally",
+				also: [
+					"프레젠트 모달리",
+					"모달 프레젠테이션",
+					"아래에서 올라오는 화면"
+				],
+				keywords: [
+					"아래에서 화면이 올라옴",
+					"뒤 화면은 어둡게 남음",
+					"닫으면 아래로 내려감",
+					"잠깐 다른 일을 하는 화면"
+				],
+				use: "하던 일을 잠깐 멈추고 따로 할 때.",
+				diff: {
+					"cover-transition": "아래에서 올라와 뒤를 가린다",
+					"bottom-sheet": "화면 거의 전체가 올라온다",
+					"push-transition": "단계가 아니라 잠깐 띄운다"
+				},
+				tokens: []
+			}),
+			item({
+				id: "cross-fade",
+				ko: "크로스페이드",
+				en: "Cross-fade",
+				also: [
+					"디졸브",
+					"교차 페이드",
+					"겹쳐 바뀌기"
+				],
+				keywords: [
+					"앞 화면이 흐려지며 새 화면이 진해짐",
+					"자리는 그대로 바뀜",
+					"부드럽게 겹쳐 바뀜",
+					"움직임 없는 전환"
+				],
+				use: "위치 관계 없이 내용만 바꿀 때.",
+				diff: {
+					fade: "둘이 같은 때 엇갈린다",
+					"shared-axis": "움직임 없이 겹쳐 바뀐다"
+				},
+				tokens: []
+			}),
+			item({
+				id: "cover-transition",
+				ko: "커버 전환",
+				en: "Cover",
+				also: [
+					"덮기 전환",
+					"오버 전환",
+					"커버"
+				],
+				keywords: [
+					"새 화면이 위로 덮음",
+					"앞 화면은 가만히 있음",
+					"옆에서 미끄러져 덮음",
+					"카드를 겹쳐 놓듯"
+				],
+				use: "앞 화면을 그대로 두고 위에 올릴 때.",
+				diff: {
+					"push-transition": "앞 화면은 움직이지 않는다",
+					"reveal-transition": "새 화면이 움직여 덮는다",
+					"wipe-transition": "판이 통째로 미끄러진다"
+				},
+				tokens: []
+			}),
+			item({
+				id: "reveal-transition",
+				ko: "리빌 전환",
+				en: "Reveal",
+				also: [
+					"걷어내기 전환",
+					"언커버",
+					"드러내기"
+				],
+				keywords: [
+					"앞 화면이 비켜나며 밑이 보임",
+					"덮개를 걷어내는 듯",
+					"새 화면은 밑에서 기다림",
+					"커버의 반대"
+				],
+				use: "이미 밑에 있던 화면을 드러낼 때.",
+				diff: {
+					"cover-transition": "앞 화면이 비켜난다",
+					"wipe-transition": "경계가 아니라 판이 비켜난다"
+				},
+				tokens: []
+			}),
+			item({
+				id: "flip-transition",
+				ko: "플립 전환",
+				en: "Flip",
+				also: [
+					"뒤집기 전환",
+					"카드 뒤집기",
+					"플립"
+				],
+				keywords: [
+					"카드를 뒤집듯 돌아감",
+					"앞면과 뒷면이 바뀜",
+					"세로 축으로 회전",
+					"돌려서 보는 뒷면"
+				],
+				use: "같은 것의 앞뒷면을 오갈 때.",
+				diff: {
+					"cross-fade": "돌아가며 앞뒤가 바뀐다",
+					"push-transition": "옆이 아니라 뒷면으로 간다"
+				},
+				tokens: []
+			}),
+			item({
+				id: "container-transform",
+				ko: "컨테이너 트랜스폼",
+				en: "Container transform",
+				also: [
+					"컨테이너 변형",
+					"카드 펼치기",
+					"카드가 화면 되기"
+				],
+				keywords: [
+					"누른 카드가 커져 화면이 됨",
+					"카드 자리에서 펼쳐짐",
+					"닫으면 카드로 접힘",
+					"목록과 상세가 이어짐"
+				],
+				use: "누른 카드가 그 상세로 펼쳐질 때.",
+				diff: {
+					"shared-element-transition": "그림 하나가 아니라 판 전체",
+					"zoom-transition": "누른 자리에서 펼쳐진다",
+					"present-modally": "아래가 아니라 카드에서 나온다"
+				},
+				tokens: []
+			}),
+			item({
+				id: "shared-axis",
+				ko: "공유 축 전환",
+				en: "Shared axis",
+				also: [
+					"셰어드 액시스",
+					"축 전환",
+					"단계 전환"
+				],
+				keywords: [
+					"조금 밀리며 바뀌는 화면",
+					"흐려졌다 진해지며 옆으로",
+					"다음 단계로 넘어가는 느낌",
+					"짧게 움직이는 전환"
+				],
+				use: "나란한 단계나 탭 사이를 오갈 때.",
+				diff: {
+					"push-transition": "조금만 움직이고 흐려진다",
+					"cross-fade": "방향이 있어 앞뒤를 말한다"
+				},
+				tokens: []
+			}),
+			item({
+				id: "wipe-transition",
+				ko: "와이프 전환",
+				en: "Wipe",
+				also: [
+					"와이프",
+					"쓸어내기 전환",
+					"닦아내기"
+				],
+				keywords: [
+					"경계선이 화면을 쓸고 지나감",
+					"새 화면이 선을 따라 드러남",
+					"두 화면은 움직이지 않음",
+					"자막 넘기듯"
+				],
+				use: "두 화면을 움직이지 않고 갈아 끼울 때.",
+				diff: {
+					"cover-transition": "판은 그대로, 경계만 지난다",
+					"reveal-transition": "두 화면 다 제자리에 있다"
+				},
+				tokens: []
+			})
+		]
+	};
+	UI.part("transition-demo", (el) => {
+		const spec = specs[el.dataset.for], vp = $$6(".demo-tr__vp", el), A = $$6("[data-screen=\"a\"]", vp), B = $$6("[data-screen=\"b\"]", vp), dir = $$6(".demo-tr__dir", el);
+		const still = matchMedia("(prefers-reduced-motion: reduce)");
+		const label = (fwd) => {
+			dir.textContent = fwd ? "목록 → 상세" : "상세 → 목록";
+		};
+		let anims = [], phase = "rest", turn = 0;
+		const start = (fwd, cue) => {
+			anims.forEach((a) => a.cancel());
+			const s = {
+				fwd,
+				from: fwd ? A : B,
+				to: fwd ? B : A,
+				A,
+				B,
+				vp
+			};
+			A.hidden = false;
+			B.hidden = false;
+			const top = spec.top === "in" ? s.to : spec.top === "a" ? A : B;
+			[A, B].forEach((x) => {
+				x.style.zIndex = x === top ? 3 : 1;
+			});
+			const pairs = spec.run(s), pose = cue && spec.rest ? spec.rest(s) : null;
+			const plain = (f) => {
+				const { offset, easing, ...v } = f;
+				return v;
+			};
+			anims = pose ? pairs.filter(([n]) => pose.has(n)).map(([n, f]) => n.animate([plain(f[0]), pose.get(n)], {
+				duration: 240,
+				easing: standard,
+				fill: "both"
+			})) : pairs.map(([n, f]) => n.animate(f, {
+				duration: spec.ms,
+				easing: spec.ease,
+				fill: "both",
+				iterations: cue ? spec.cue : 1
+			}));
+		};
+		const rest = (fwd, moving) => {
+			start(fwd, true);
+			phase = "rest";
+			label(fwd);
+			if (!moving || still.matches) anims.forEach((a) => a.finish());
+		};
+		requestAnimationFrame(() => rest(true, false));
+		on$6(el, "click", () => {
+			const fwd = el.dataset.at !== "b", my = ++turn;
+			if (phase === "rest" && !spec.rest && anims.length) anims.forEach((a) => {
+				a.effect.updateTiming({ iterations: 1 });
+				a.play();
+			});
+			else start(fwd, false);
+			phase = "run";
+			el.dataset.at = fwd ? "b" : "a";
+			label(fwd);
+			Promise.all(anims.map((a) => a.finished)).then(() => {
+				if (my !== turn) return;
+				rest(!fwd, true);
+			}).catch(() => {});
+		});
+	});
+	// src/lib/ui/topics/type-styles.ts
+	var { icon: icon$5, $: $$5, $$: $$$4, on: on$5 } = UI;
+	UI.icons({ "align-justify": "<path d=\"M3 5h18\"/><path d=\"M3 12h18\"/><path d=\"M3 19h18\"/>" });
+	var read = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+	var lhPx = (k) => `${Math.round(parseFloat(read("--type-label")) * k * 10) / 10}px`;
+	var num = (name) => read(name).replace(/px$/, "");
+	var sw = (id, label, list, current, body, out) => `<div class="demo-type-switch" data-ui="type-styles-switch" data-for="${id}" data-v="${current}">
+      <span class="demo-type-switch__bar"><span class="ui-segmented-control" data-size="s" role="radiogroup" aria-label="${label}" data-ui="radios">${list.map(([v, html, name, said]) => `<button type="button" role="radio" data-value="${v}" data-out="${UI.esc(said)}" aria-checked="${v === current}" tabindex="${v === current ? 0 : -1}"${name ? ` aria-label="${name}"` : ""}>${html}</button>`).join("")}</span><output class="demo-type-switch__out ui-mono">${UI.esc(out)}</output></span>
+      ${body}
+    </div>`;
+	var para = "제출물은 패널 두 장과 설명서 한 부입니다. 접수는 금요일 17시까지이며 늦은 제출은 받지 않습니다.";
+	var longName = "1층 평면도 계획안 수정본 최종 확인용 v3.pdf";
+	var roles$1 = [
+		[
+			"display",
+			"도면 목록",
+			600
+		],
+		[
+			"title",
+			"1층 평면도",
+			600
+		],
+		[
+			"body",
+			"벽 두께를 고쳤습니다.",
+			400
+		],
+		[
+			"label",
+			"A-101 · 1:200",
+			400
+		],
+		[
+			"small",
+			"12월 10일 수정",
+			400
+		]
+	];
+	var typeStyles = {
+		id: "type-styles",
+		ko: "글자 다루기",
+		en: "Type styles",
+		group: "terms",
+		kind: "term",
+		note: "글자의 굵기, 사이, 줄, 맞춤을 부르는 말",
+		items: [
+			{
+				id: "font-weight",
+				ko: "굵기",
+				en: "Font weight",
+				also: [
+					"폰트 웨이트",
+					"볼드",
+					"두께"
+				],
+				keywords: [
+					"글자 두께",
+					"가늘게 굵게",
+					"볼드",
+					"제목만 진하게"
+				],
+				use: "중요한 글을 크기 대신 두께로 가를 때.",
+				diff: { "type-hierarchy": "크기가 아니라 두께 하나" },
+				tokens: [],
+				wide: true,
+				stage: () => sw("font-weight", "굵기", [
+					[
+						"400",
+						"<span class=\"ui-mono\">400</span>",
+						"보통 400",
+						"Regular"
+					],
+					[
+						"500",
+						"<span class=\"ui-mono\">500</span>",
+						"중간 500",
+						"Medium"
+					],
+					[
+						"600",
+						"<span class=\"ui-mono\">600</span>",
+						"굵게 600",
+						"SemiBold"
+					]
+				], "600", `<span class="ui-font-weight"><b>1층 평면도</b><span>A-101 · 벽 두께 수정</span></span>`, "SemiBold")
+			},
+			{
+				id: "letter-spacing",
+				ko: "자간",
+				en: "Letter spacing",
+				also: [
+					"트래킹",
+					"글자 간격",
+					"커닝"
+				],
+				keywords: [
+					"글자 사이 간격",
+					"글자를 벌리고 좁힘",
+					"트래킹",
+					"빽빽하거나 성긴 글"
+				],
+				use: "글자 사이를 고르게 좁히거나 벌릴 때.",
+				diff: { "line-height": "옆 글자 사이, 줄 사이가 아니다" },
+				tokens: ["type/tracking"],
+				wide: true,
+				stage: () => sw("letter-spacing", "자간", [
+					[
+						"tight",
+						"좁게",
+						"",
+						"-0.06em"
+					],
+					[
+						"base",
+						"기본",
+						"",
+						`${read("--type-tracking")}`
+					],
+					[
+						"wide",
+						"넓게",
+						"",
+						"0.12em"
+					]
+				], "base", `<span class="ui-letter-spacing"><b>설계 공모 제출</b><span class="ui-mono">A-101  0</span></span>`, read("--type-tracking"))
+			},
+			{
+				id: "line-height",
+				ko: "행간",
+				en: "Line height",
+				also: [
+					"줄 간격",
+					"리딩",
+					"줄 높이"
+				],
+				keywords: [
+					"줄 사이 간격",
+					"줄 높이",
+					"줄이 붙거나 벌어짐",
+					"문단이 빽빽함"
+				],
+				use: "여러 줄 글이 편히 읽히게 줄 사이를 줄 때.",
+				diff: { "letter-spacing": "줄 사이, 글자 사이가 아니다" },
+				tokens: [],
+				wide: true,
+				stage: () => sw("line-height", "행간", [
+					[
+						"1.2",
+						"<span class=\"ui-mono\">1.2</span>",
+						"좁게 1.2",
+						lhPx(1.2)
+					],
+					[
+						"1.5",
+						"<span class=\"ui-mono\">1.5</span>",
+						"보통 1.5",
+						lhPx(1.5)
+					],
+					[
+						"1.8",
+						"<span class=\"ui-mono\">1.8</span>",
+						"넓게 1.8",
+						lhPx(1.8)
+					]
+				], "1.5", `<p class="ui-line-height demo-type-bands">${para}</p>`, lhPx(1.5))
+			},
+			{
+				id: "text-align",
+				ko: "정렬",
+				en: "Text alignment",
+				also: [
+					"글 정렬",
+					"왼쪽 맞춤",
+					"양끝 맞춤"
+				],
+				keywords: [
+					"왼쪽 맞춤 가운데 맞춤",
+					"글줄을 맞추는 쪽",
+					"양끝 맞춤",
+					"오른쪽에 붙은 글"
+				],
+				use: "글줄의 어느 쪽을 맞출지 정할 때.",
+				diff: { "tabular-numbers": "숫자는 오른쪽 맞춤으로 자리를 맞춘다" },
+				tokens: [],
+				wide: true,
+				stage: () => sw("text-align", "정렬", [
+					[
+						"left",
+						icon$5("align-left"),
+						"왼쪽 맞춤",
+						"left"
+					],
+					[
+						"center",
+						icon$5("align-center"),
+						"가운데 맞춤",
+						"center"
+					],
+					[
+						"right",
+						icon$5("align-right"),
+						"오른쪽 맞춤",
+						"right"
+					],
+					[
+						"justify",
+						icon$5("align-justify"),
+						"양끝 맞춤",
+						"justify"
+					]
+				], "left", `<p class="ui-text-align">${para}</p>`, "left")
+			},
+			{
+				id: "truncation",
+				ko: "말줄임",
+				en: "Truncation",
+				also: [
+					"말줄임표",
+					"엘립시스",
+					"줄 수 제한"
+				],
+				keywords: [
+					"끝에 점 세 개",
+					"넘치면 자름",
+					"두 줄까지만 보임",
+					"가운데를 줄인 파일 이름"
+				],
+				use: "긴 이름을 칸에 맞춰 줄이고 끝은 남길 때.",
+				diff: { "line-length": "자르고 줄임표를 단다" },
+				tokens: [],
+				wide: true,
+				stage: () => sw("truncation", "말줄임", [
+					[
+						"end",
+						"끝",
+						"끝을 줄임",
+						"ellipsis"
+					],
+					[
+						"clamp",
+						"두 줄",
+						"두 줄까지",
+						"clamp 2"
+					],
+					[
+						"middle",
+						"가운데",
+						"가운데를 줄임",
+						"middle"
+					]
+				], "end", `<span class="ui-truncation" title="${longName}">${icon$5("file")}<span class="ui-truncation__text"><span class="ui-truncation__all">${longName}</span><span class="ui-truncation__head">${longName.slice(0, -7)}</span><span class="ui-truncation__tail">${longName.slice(-7)}</span></span></span>`, "ellipsis")
+			},
+			{
+				id: "text-decoration",
+				ko: "글자 장식",
+				en: "Text decoration",
+				also: [
+					"밑줄",
+					"취소선",
+					"언더라인"
+				],
+				keywords: [
+					"밑줄",
+					"취소선",
+					"글자에 긋는 줄",
+					"점선 밑줄",
+					"물결 밑줄"
+				],
+				use: "글에 선을 그어 뜻을 더할 때.",
+				diff: { highlight: "바탕이 아니라 선을 긋는다" },
+				tokens: [],
+				wide: true,
+				stage: () => `<ul class="ui-text-decoration" data-ui="text-decoration">
+          <li><span class="ui-mono">underline</span><a href="#" class="ui-link" data-type="inline">제출 안내</a></li>
+          <li><span class="ui-mono">line-through</span><button type="button" class="ui-text-decoration__done" aria-pressed="true">${icon$5("check")}<span>도면 번호 맞추기</span></button></li>
+          <li><span class="ui-mono">dotted</span><abbr class="ui-text-decoration__term" title="대지 면적에 대한 건축 면적의 비율" tabindex="0">건폐율</abbr></li>
+          <li><span class="ui-mono">wavy</span><button type="button" class="ui-text-decoration__typo" aria-label="맞춤법 고치기: 갯수를 개수로">${icon$5("alert")}<span>갯수</span></button></li>
+        </ul>`
+			},
+			{
+				id: "highlight",
+				ko: "하이라이트",
+				en: "Highlight",
+				also: [
+					"형광펜",
+					"마킹",
+					"강조 표시"
+				],
+				keywords: [
+					"형광펜 칠",
+					"글자 뒤 색 띠",
+					"강조 칠",
+					"중요한 말에 칠"
+				],
+				use: "글 속 중요한 말을 바탕 칠로 짚을 때.",
+				diff: {
+					"match-highlight": "찾은 말이 아니라 짚을 말",
+					"text-decoration": "선이 아니라 바탕을 칠한다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => `<p class="ui-highlight" data-ui="highlight">${[
+					["제출물은 ", ""],
+					["패널 두 장", "b"],
+					["과 설명서 한 부입니다. 접수는 ", ""],
+					["금요일 17시", "a"],
+					["까지이며 ", ""],
+					["늦은 제출은 받지 않습니다", "b"],
+					[".", ""]
+				].map(([t, k]) => k ? `<mark class="ui-highlight__bit" role="button" tabindex="0" aria-pressed="${k === "a"}">${t}</mark>` : t).join("")}<span class="ui-highlight__hint">말을 누르면 칠하고 지웁니다</span></p>`
+			},
+			{
+				id: "tabular-numbers",
+				ko: "고정폭 숫자",
+				en: "Tabular numbers",
+				also: [
+					"탭 숫자",
+					"모노 숫자",
+					"tnum"
+				],
+				keywords: [
+					"숫자 폭이 같음",
+					"세로로 자리가 맞는 숫자",
+					"표에 쓰는 숫자",
+					"자릿수가 줄 맞음"
+				],
+				use: "숫자를 세로로 견주거나 바뀌는 수를 보일 때.",
+				diff: { "text-align": "자리를 맞추려면 폭도 같아야" },
+				tokens: [],
+				wide: true,
+				stage: () => sw("tabular-numbers", "숫자 폭", [[
+					"proportional",
+					"비례",
+					"비례 숫자",
+					"pnum"
+				], [
+					"tabular",
+					"고정폭",
+					"고정폭 숫자",
+					"tnum"
+				]], "proportional", `<span class="ui-tabular-numbers">${[
+					["대지 면적", "1,111.11"],
+					["건축 면적", "488.40"],
+					["연면적", "7,204.58"],
+					["합계", "8,804.09"]
+				].map(([k, v]) => `<span><span>${k}</span><span class="ui-tabular-numbers__n">${v}</span></span>`).join("")}</span>`, "pnum")
+			},
+			{
+				id: "type-hierarchy",
+				ko: "글자 위계",
+				en: "Type hierarchy",
+				also: [
+					"타이포 위계",
+					"타입 스케일",
+					"글자 크기 단계"
+				],
+				keywords: [
+					"제목 본문 주석의 크기 차이",
+					"큰 글자 작은 글자 순서",
+					"중요한 순서대로 보임",
+					"글자 크기 단계"
+				],
+				use: "읽을 순서를 글자 크기와 두께로 정할 때.",
+				diff: { "font-weight": "크기, 두께, 색을 함께 쓴다" },
+				tokens: [
+					"type/display",
+					"type/title",
+					"type/body",
+					"type/label",
+					"type/small"
+				],
+				wide: true,
+				stage: () => `<button type="button" class="ui-type-hierarchy" data-ui="type-hierarchy" aria-pressed="false" aria-label="위계를 지우고 보기">${roles$1.map(([r, t, w]) => `<span data-role="${r}"><span class="ui-type-hierarchy__text">${t}</span><span class="ui-type-hierarchy__val ui-mono">${r} <span data-val="--type-${r}">${num("--type-" + r)}</span>${w === 600 ? " · 600" : ""}</span></span>`).join("")}</button>`
+			},
+			{
+				id: "line-length",
+				ko: "글줄 길이",
+				en: "Line length",
+				also: [
+					"한 줄 글자 수",
+					"메저",
+					"본문 폭"
+				],
+				keywords: [
+					"한 줄에 들어가는 글자 수",
+					"너무 긴 줄",
+					"읽기 편한 폭",
+					"본문이 좁거나 넓음"
+				],
+				use: "본문 한 줄이 너무 길지 않게 폭을 막을 때.",
+				diff: {
+					truncation: "자르지 않고 다음 줄로 넘긴다",
+					"single-column": "그 본문 폭을 정하는 기준"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => sw("line-length", "글줄 길이", [
+					[
+						"short",
+						"짧게",
+						"짧게",
+						""
+					],
+					[
+						"fit",
+						"알맞게",
+						"알맞게",
+						""
+					],
+					[
+						"long",
+						"길게",
+						"길게",
+						""
+					]
+				], "fit", `<span class="ui-line-length"><p>${para}</p></span>`, "")
+			}
+		]
+	};
+	var firstLine = (p) => {
+		const t = p.firstChild, r = document.createRange();
+		let top = null, n = 0;
+		for (let i = 0; i < t.length; i++) {
+			r.setStart(t, i);
+			r.setEnd(t, i + 1);
+			const b = r.getBoundingClientRect();
+			if (!b.width) continue;
+			if (top === null) top = b.top;
+			if (b.top > top + 2) break;
+			if (t.data[i].trim()) n++;
+		}
+		return n;
+	};
+	UI.part("type-styles-switch", (el) => {
+		const out = $$5(".demo-type-switch__out", el);
+		const say = (b) => {
+			if (el.dataset.for === "line-length") {
+				const p = $$5(".ui-line-length p", el);
+				requestAnimationFrame(() => {
+					out.textContent = `한 줄 ${firstLine(p)}자`;
+				});
+			} else if (b) out.textContent = b.dataset.out;
+		};
+		on$5(el, "ui-pick", (e) => {
+			el.dataset.v = e.detail.dataset.value;
+			say(e.detail);
+		});
+		if (el.dataset.for === "line-length") {
+			say();
+			new ResizeObserver(() => say()).observe($$5(".ui-line-length p", el));
+		}
+		if (el.dataset.for === "letter-spacing") new MutationObserver(() => {
+			const b = $$5("[data-value=\"base\"]", el);
+			b.dataset.out = read("--type-tracking");
+			if (el.dataset.v === "base") out.textContent = b.dataset.out;
+		}).observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ["style", "data-theme"]
+		});
+	});
+	UI.part("text-decoration", (el) => {
+		const done = $$5(".ui-text-decoration__done", el), typo = $$5(".ui-text-decoration__typo", el);
+		on$5(done, "click", () => done.setAttribute("aria-pressed", String(done.getAttribute("aria-pressed") !== "true")));
+		on$5(typo, "click", () => {
+			const fixed = typo.dataset.fixed !== "true";
+			typo.dataset.fixed = String(fixed);
+			typo.innerHTML = fixed ? `${icon$5("check")}<span>개수</span>` : `${icon$5("alert")}<span>갯수</span>`;
+			typo.setAttribute("aria-label", fixed ? "맞춤법을 고쳤습니다. 다시 누르면 되돌립니다" : "맞춤법 고치기: 갯수를 개수로");
+		});
+	});
+	UI.part("highlight", (el) => {
+		const flip = (b) => b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+		on$5(el, "click", (e) => {
+			const b = e.target.closest(".ui-highlight__bit");
+			if (b) flip(b);
+		});
+		on$5(el, "keydown", (e) => {
+			const b = e.target.closest(".ui-highlight__bit");
+			if (b && (e.key === "Enter" || e.key === " ")) {
+				e.preventDefault();
+				flip(b);
+			}
+		});
+	});
+	UI.part("type-hierarchy", (el) => {
+		on$5(el, "click", () => {
+			const flat = el.getAttribute("aria-pressed") !== "true";
+			el.setAttribute("aria-pressed", String(flat));
+			el.setAttribute("aria-label", flat ? "위계를 되살려 보기" : "위계를 지우고 보기");
+		});
+		const fresh = () => $$$4("[data-val]", el).forEach((x) => {
+			x.textContent = num(x.dataset.val);
+		});
+		new MutationObserver(fresh).observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ["style", "data-theme"]
+		});
+	});
+	// src/lib/ui/topics/type-motion.ts
+	var { icon: icon$4, $: $$4, $$: $$$3, on: on$4 } = UI;
+	var again = `<span class="demo-tm__again" aria-hidden="true">${icon$4("rotate-ccw")}</span>`;
+	var frame$1 = (id, label, inner, extra = "") => `<button type="button" class="demo-tm" data-ui="type-motion" data-for="${id}" data-demo-motion aria-label="${label}, 다시 보기"${extra}>${inner}${again}</button>`;
+	var words = (text, cls) => text.split(" ").map((w, i) => `<span class="${cls}" style="--_i:${i}">${w}</span>`).join(" ");
+	var marqueeText = "12월 12일 제출 마감 · 모형 반입은 11일까지 · 회의는 목요일 10시 · ";
+	var digits = (n) => String(n).padStart(4, "0").split("").map((d) => `<span class="ui-rolling-number__digit"><span class="ui-rolling-number__reel" style="--_d:${d}">${"0123456789".split("").map((x) => `<i>${x}</i>`).join("")}</span></span>`).join("");
+	var typeMotion = {
+		id: "type-motion",
+		ko: "글자 움직임",
+		en: "Type motion",
+		group: "terms",
+		kind: "term",
+		note: "글자가 나타나거나 바뀌는 움직임을 부르는 말",
+		items: [
+			{
+				id: "typewriter",
+				ko: "타자기 효과",
+				en: "Typewriter",
+				also: ["타이핑 효과", "타이프라이터"],
+				keywords: [
+					"한 글자씩 찍힘",
+					"깜박이는 커서",
+					"타이핑되는 글",
+					"글이 써지는 중"
+				],
+				use: "글이 지금 쓰이는 중임을 보일 때.",
+				diff: {
+					"word-stagger": "단어가 아니라 한 글자씩",
+					"text-scramble": "뒤섞이지 않고 차례로 찍힌다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => frame$1("typewriter", "타자기 효과", `<span class="ui-typewriter"><span class="ui-typewriter__text">도면을 정리하고 있습니다</span><i class="ui-typewriter__caret"></i></span>`)
+			},
+			{
+				id: "word-stagger",
+				ko: "단어 순차 등장",
+				en: "Word stagger",
+				also: ["스태거", "순차 등장"],
+				keywords: [
+					"단어가 하나씩 올라옴",
+					"낱말이 차례로 나타남",
+					"제목이 줄줄이 등장",
+					"조금씩 늦게 따라옴"
+				],
+				use: "제목을 단어 차례로 읽히게 띄울 때.",
+				diff: {
+					typewriter: "글자가 아니라 단어씩, 떠오르며",
+					"mask-reveal": "틈 없이 제자리에서 떠오른다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => frame$1("word-stagger", "단어 순차 등장", `<span class="ui-word-stagger">${words("모형 사진을 한곳에 모았습니다", "ui-word-stagger__w")}</span>`)
+			},
+			{
+				id: "count-up",
+				ko: "카운트 업",
+				en: "Count up",
+				also: ["숫자 세기", "카운터 애니메이션"],
+				keywords: [
+					"숫자가 0부터 올라감",
+					"숫자가 빠르게 불어남",
+					"통계 숫자 세기",
+					"실적 숫자"
+				],
+				use: "큰 수를 처음 보일 때 세어 올리며.",
+				diff: { "rolling-number": "0부터 끝까지 세어 오른다" },
+				tokens: [],
+				wide: true,
+				stage: () => frame$1("count-up", "카운트 업", `<span class="ui-count-up"><span class="ui-count-up__n ui-mono" data-to="1284">1,284</span><span class="ui-count-up__label">올린 도면</span></span>`)
+			},
+			{
+				id: "marquee",
+				ko: "마키",
+				en: "Marquee",
+				also: [
+					"흐르는 글",
+					"티커",
+					"전광판 글"
+				],
+				keywords: [
+					"옆으로 흐르는 글",
+					"전광판 글자",
+					"지나가는 띠",
+					"공지가 흘러감"
+				],
+				use: "짧은 소식 여러 개를 한 띠로 흘릴 때.",
+				diff: { "announcement-bar": "글이 옆으로 흐른다" },
+				tokens: [],
+				wide: true,
+				stage: () => frame$1("marquee", "마키, 두 바퀴 흐르기", `<span class="ui-marquee"><span class="ui-marquee__track"><span>${marqueeText}</span><span aria-hidden="true">${marqueeText}</span></span></span><span class="demo-tm__note">누르면 두 바퀴, 올리면 멈춤</span>`)
+			},
+			{
+				id: "text-scramble",
+				ko: "텍스트 스크램블",
+				en: "Text scramble",
+				also: ["스크램블", "디코딩 효과"],
+				keywords: [
+					"글자가 마구 바뀌다 맞춰짐",
+					"암호가 풀리는 효과",
+					"뒤섞인 글자",
+					"기계가 읽는 듯"
+				],
+				use: "코드나 번호가 풀려 나오는 느낌을 줄 때.",
+				diff: { typewriter: "자리는 다 있고 글자가 바뀐다" },
+				tokens: [],
+				wide: true,
+				stage: () => frame$1("text-scramble", "텍스트 스크램블", `<span class="ui-text-scramble"><span class="ui-text-scramble__text ui-mono" data-text="PLAN A-101">PLAN A-101</span><span class="ui-text-scramble__label">도면 번호</span></span>`)
+			},
+			{
+				id: "highlight-sweep",
+				ko: "하이라이트 스윕",
+				en: "Highlight sweep",
+				also: ["형광펜 효과", "마커 애니메이션"],
+				keywords: [
+					"형광펜이 그어짐",
+					"색 띠가 지나가며 칠함",
+					"밑줄이 그려짐",
+					"중요한 말에 펜이 지나감"
+				],
+				use: "읽는 눈을 한 구절로 끌어 올 때.",
+				diff: { highlight: "칠이 그어지는 움직임" },
+				tokens: [],
+				wide: true,
+				stage: () => frame$1("highlight-sweep", "하이라이트 스윕", `<span class="ui-highlight-sweep">접수는 <mark class="ui-highlight-sweep__pen">금요일 17시</mark>까지입니다.</span>`)
+			},
+			{
+				id: "mask-reveal",
+				ko: "마스크 리빌",
+				en: "Mask reveal",
+				also: ["라인 리빌", "클립 리빌"],
+				keywords: [
+					"가려진 글이 밀려 올라옴",
+					"선 아래에서 솟는 글자",
+					"잘린 틈에서 나타남",
+					"줄마다 올라오는 제목"
+				],
+				use: "큰 제목을 줄마다 틈에서 밀어 올릴 때.",
+				diff: { "word-stagger": "보이지 않는 선 아래에서 나온다" },
+				tokens: [],
+				wide: true,
+				stage: () => frame$1("mask-reveal", "마스크 리빌", `<span class="ui-mask-reveal"><span class="ui-mask-reveal__line"><span style="--_i:0">대지와 길이</span></span><span class="ui-mask-reveal__line"><span style="--_i:1">만나는 자리</span></span></span>`)
+			},
+			{
+				id: "blur-in",
+				ko: "블러 인",
+				en: "Blur in",
+				also: ["포커스 인", "흐림 등장"],
+				keywords: [
+					"흐릿하다 또렷해짐",
+					"초점이 맞으며 나타남",
+					"뿌옇게 시작",
+					"안개가 걷히듯"
+				],
+				use: "글을 부드럽게 또렷하게 들일 때.",
+				diff: { fade: "흐림이 걷히며 나타난다" },
+				tokens: [],
+				wide: true,
+				stage: () => frame$1("blur-in", "블러 인", `<span class="ui-blur-in"><b>빛이 드는 거실</b><span>남쪽 창 2.4m</span></span>`)
+			},
+			{
+				id: "rolling-number",
+				ko: "롤링 넘버",
+				en: "Rolling number",
+				also: ["오도미터", "숫자 굴리기"],
+				keywords: [
+					"숫자가 굴러 바뀜",
+					"계기판 숫자",
+					"자리마다 돌아가는 숫자",
+					"수가 바뀔 때 돌아감"
+				],
+				use: "바뀐 수를 자리마다 굴려 알릴 때.",
+				diff: { "count-up": "바뀐 자리만 굴러 바뀐다" },
+				tokens: [],
+				wide: true,
+				stage: () => frame$1("rolling-number", "롤링 넘버, 하나 더하기", `<span class="ui-rolling-number"><span class="ui-rolling-number__n ui-mono" data-n="418" aria-live="polite">${digits(418)}</span><span class="ui-rolling-number__label">받은 의견</span></span>`)
+			}
+		]
+	};
+	var typewriter = (el) => {
+		const t = $$4(".ui-typewriter__text", el), full = t.dataset.full || (t.dataset.full = t.textContent);
+		clearInterval(el._tw);
+		let i = 0;
+		t.textContent = "";
+		el.dataset.typing = "true";
+		el._tw = setInterval(() => {
+			t.textContent = full.slice(0, ++i);
+			if (i >= full.length) {
+				clearInterval(el._tw);
+				el.dataset.typing = "false";
+			}
+		}, 70);
+	};
+	var countUp = (el) => {
+		const n = $$4(".ui-count-up__n", el), to = +n.dataset.to, t0 = performance.now(), dur = 1200;
+		cancelAnimationFrame(el._cu);
+		const tick = (now) => {
+			const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+			n.textContent = Math.round(to * e).toLocaleString("ko-KR");
+			if (k < 1) el._cu = requestAnimationFrame(tick);
+		};
+		el._cu = requestAnimationFrame(tick);
+	};
+	var signs = "ABCDEFGHJKLMNPRSTUVWXYZ0123456789#%&";
+	var scramble = (el) => {
+		const s = $$4(".ui-text-scramble__text", el), text = s.dataset.text;
+		clearInterval(el._sc);
+		let f = 0;
+		el._sc = setInterval(() => {
+			f++;
+			s.textContent = text.split("").map((c, i) => c === " " || f > 6 + i * 2.5 ? c : signs[Math.floor(Math.random() * 36)]).join("");
+			if (f > 6 + text.length * 2.5) {
+				clearInterval(el._sc);
+				s.textContent = text;
+			}
+		}, 40);
+	};
+	var roll = (el) => {
+		const n = $$4(".ui-rolling-number__n", el), v = +n.dataset.n + 7 + Math.floor(Math.random() * 6);
+		n.dataset.n = v;
+		String(v).padStart(4, "0").split("").forEach((d, i) => {
+			$$$3(".ui-rolling-number__reel", n)[i].style.setProperty("--_d", d);
+		});
+		n.setAttribute("aria-label", String(v));
+	};
+	var play = {
+		typewriter,
+		"count-up": countUp,
+		"text-scramble": scramble,
+		"rolling-number": roll
+	};
+	UI.part("type-motion", (el) => {
+		on$4(el, "click", () => {
+			el.removeAttribute("data-run");
+			el.offsetWidth;
+			el.dataset.run = "true";
+			if (play[el.dataset.for]) play[el.dataset.for](el);
+		});
+		if (el.dataset.for === "marquee") on$4($$4(".ui-marquee__track", el), "animationend", () => el.removeAttribute("data-run"));
+	});
+	// src/lib/ui/topics/scroll-effects.ts
+	var { icon: icon$3, pic, $: $$3, $$: $$$2, on: on$3 } = UI;
+	var hint = `<span class="demo-sc__hint">${icon$3("arrow-down")}내려 보세요</span>`;
+	var frame = (id, label, inner, axis = "y") => `<div class="demo-sc" data-axis="${axis}" data-ui="scroll-effects-${id}" tabindex="0" role="region" aria-label="${label}, 스크롤해 보기" data-demo-motion>${inner}</div>`;
+	var rows = (list) => list.map(([t, m]) => `<li><span>${t}</span><span class="ui-mono">${m}</span></li>`).join("");
+	var sheets = [
+		["배치도", "A-001"],
+		["1층 평면도", "A-101"],
+		["2층 평면도", "A-102"],
+		["지붕 평면도", "A-104"],
+		["종단면도", "A-201"],
+		["횡단면도", "A-202"],
+		["정면도", "A-301"],
+		["배면도", "A-302"],
+		["상세도", "A-401"]
+	];
+	var BACK = .5;
+	var progress = (el) => {
+		const m = el.scrollHeight - el.clientHeight;
+		return m > 0 ? el.scrollTop / m : 0;
+	};
+	var scrollEffects = {
+		id: "scroll-effects",
+		ko: "스크롤 효과",
+		en: "Scroll effects",
+		group: "terms",
+		kind: "term",
+		note: "화면을 내릴 때 일어나는 일을 부르는 말",
+		items: [
+			{
+				id: "parallax",
+				ko: "패럴랙스",
+				en: "Parallax",
+				also: ["시차 스크롤", "패럴랙스 스크롤"],
+				keywords: [
+					"뒤 그림이 천천히 움직임",
+					"깊이감 나는 스크롤",
+					"앞뒤 속도가 다름",
+					"배경이 늦게 따라옴"
+				],
+				use: "첫 화면 그림에 깊이를 줄 때.",
+				diff: { "scroll-scrub": "속도만 다르고 장면은 같다" },
+				tokens: [],
+				spec: [["앞 글 속도", "1×"], ["뒤 그림 속도", `${BACK}×`]],
+				wide: true,
+				stage: () => frame("parallax", "패럴랙스", `<div class="ui-parallax"><div class="ui-parallax__back">${pic("site")}</div><div class="ui-parallax__front"><b>대지 둘러보기</b>${hint}</div><i class="demo-lines"></i><i class="demo-lines"></i></div>`)
+			},
+			{
+				id: "sticky-element",
+				ko: "스티키",
+				en: "Sticky element",
+				also: [
+					"고정 헤더",
+					"스티키 헤더",
+					"position sticky"
+				],
+				keywords: [
+					"내리다가 위에 붙음",
+					"따라오는 머리줄",
+					"붙어서 남아 있음",
+					"묶음 이름이 위에 걸림"
+				],
+				use: "내려도 지금 묶음 이름을 위에 남길 때.",
+				diff: { "shrinking-header": "크기는 그대로 붙어만 있다" },
+				tokens: [],
+				wide: true,
+				stage: () => frame("sticky", "스티키", `<div class="ui-sticky-element">${[
+					["평면", sheets.slice(1, 4)],
+					["단면", sheets.slice(4, 6)],
+					["입면", sheets.slice(6, 9)]
+				].map(([h, l]) => `<section><h4 class="ui-sticky-element__head">${h}<span class="ui-mono">${l.length}</span></h4><ul class="demo-sc__rows">${rows(l)}</ul></section>`).join("")}</div>`)
+			},
+			{
+				id: "scroll-reveal",
+				ko: "스크롤 리빌",
+				en: "Scroll reveal",
+				also: ["스크롤 등장", "나타나기 효과"],
+				keywords: [
+					"내리면 나타남",
+					"화면에 들어올 때 등장",
+					"스크롤하면 떠오름",
+					"하나씩 올라오는 카드"
+				],
+				use: "내려가며 만나는 묶음을 하나씩 들일 때.",
+				diff: {
+					"scroll-scrub": "들어올 때 한 번 움직인다",
+					"word-stagger": "스크롤로 시작한다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => frame("reveal", "스크롤 리빌", `<div class="ui-scroll-reveal"><p class="ui-scroll-reveal__intro"><b>이번 주 한 일</b>${hint}</p>${[
+					[
+						"plan",
+						"평면 고침",
+						"벽 두께 200"
+					],
+					[
+						"section",
+						"단면 그림",
+						"층고 3.6m"
+					],
+					[
+						"site",
+						"배치 확정",
+						"이격 3m"
+					],
+					[
+						"plan",
+						"모형 사진",
+						"12장"
+					]
+				].map(([g, t, m]) => `<div class="ui-scroll-reveal__item" data-in="false"><span>${pic(g)}</span><b>${t}</b><span class="ui-mono">${m}</span></div>`).join("")}</div>`)
+			},
+			{
+				id: "scroll-snap",
+				ko: "스크롤 스냅",
+				en: "Scroll snap",
+				also: ["스냅 스크롤", "자석 스크롤"],
+				keywords: [
+					"한 장씩 딱 멈춤",
+					"넘기면 자리에 붙음",
+					"반쯤 걸치지 않음",
+					"옆으로 넘기는 카드"
+				],
+				use: "한 장씩 넘겨 보게 할 때.",
+				diff: {
+					carousel: "스크롤만으로 자리에 붙는다",
+					"horizontal-scroll": "손으로 옆으로 넘긴다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => frame("snap", "스크롤 스냅", `<div class="ui-scroll-snap">${[
+					["plan", "1층 평면도"],
+					["section", "종단면도"],
+					["site", "배치도"],
+					["plan", "2층 평면도"]
+				].map(([g, t], i) => `<figure class="ui-scroll-snap__card">${pic(g)}<figcaption>${t}<span class="ui-mono">${i + 1} / 4</span></figcaption></figure>`).join("")}</div>`, "x")
+			},
+			{
+				id: "scrollytelling",
+				ko: "스크롤리텔링",
+				en: "Scrollytelling",
+				also: ["스크롤 스토리텔링"],
+				keywords: [
+					"내리면 이야기가 진행됨",
+					"그림은 고정되고 글이 바뀜",
+					"스크롤로 넘기는 설명",
+					"단계마다 그림이 바뀜"
+				],
+				use: "글을 내리며 한 그림을 차례로 설명할 때.",
+				diff: {
+					"scroll-reveal": "그림은 남고 글이 지나간다",
+					"scroll-scrub": "단계마다 장면이 바뀐다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => frame("story", "스크롤리텔링", `<div class="ui-scrollytelling"><div class="ui-scrollytelling__figure"><span data-pic="0" data-on="true">${pic("site")}</span><span data-pic="1">${pic("plan")}</span><span data-pic="2">${pic("section")}</span><span class="ui-scrollytelling__step ui-mono">1 / 3</span></div><ol class="ui-scrollytelling__text">${[
+					["대지", "남쪽으로 열린 땅입니다."],
+					["평면", "거실을 남쪽에 두었습니다."],
+					["단면", "천장을 한 층 높였습니다."]
+				].map(([t, s], i) => `<li data-step="${i}"${i === 0 ? " data-on=\"true\"" : ""}><b>${t}</b><span>${s}</span></li>`).join("")}</ol></div>`)
+			},
+			{
+				id: "horizontal-scroll",
+				ko: "가로 스크롤",
+				en: "Horizontal scroll",
+				also: ["가로 스크롤 구간", "스크롤 잭킹"],
+				keywords: [
+					"옆으로 넘어가는 구역",
+					"세로로 내리는데 가로로 감",
+					"옆으로 흐르는 카드",
+					"멈춘 판이 옆으로 밀림"
+				],
+				use: "내리는 동안 한 줄을 옆으로 지나가게 할 때.",
+				diff: { "scroll-snap": "세로로 내리면 옆으로 간다" },
+				tokens: [],
+				wide: true,
+				stage: () => frame("horiz", "가로 스크롤", `<div class="ui-horizontal-scroll"><div class="ui-horizontal-scroll__pin"><b>진행 순서${hint}</b><div class="ui-horizontal-scroll__track">${[
+					"대지 조사",
+					"계획안",
+					"중간 보고",
+					"모형",
+					"제출"
+				].map((t, i) => `<span><span class="ui-mono">${String(i + 1).padStart(2, "0")}</span>${t}</span>`).join("")}</div></div></div>`)
+			},
+			{
+				id: "shrinking-header",
+				ko: "줄어드는 헤더",
+				en: "Shrinking header",
+				also: [
+					"접히는 헤더",
+					"컨덴싱 헤더",
+					"큰 제목 헤더"
+				],
+				keywords: [
+					"내리면 머리가 작아짐",
+					"큰 제목이 작은 띠로",
+					"접히는 상단",
+					"제목이 위로 숨음"
+				],
+				use: "큰 제목을 내리면 작은 띠로 줄일 때.",
+				diff: { "sticky-element": "붙으면서 작아진다" },
+				tokens: [],
+				wide: true,
+				stage: () => frame("shrink", "줄어드는 헤더", `<div class="ui-shrinking-header" data-small="false"><header class="ui-shrinking-header__bar"><b>도면</b><span class="ui-mono">9장</span></header><ul class="demo-sc__rows">${rows(sheets)}</ul></div>`)
+			},
+			{
+				id: "back-to-top",
+				ko: "맨 위로 버튼",
+				en: "Back to top",
+				also: ["탑 버튼", "위로 가기"],
+				keywords: [
+					"위로 가는 화살표 단추",
+					"한 번에 맨 위로",
+					"오른쪽 아래 화살표",
+					"내려가면 나타나는 단추"
+				],
+				use: "긴 목록에서 맨 위로 한 번에 돌아갈 때.",
+				diff: { "scroll-progress": "진행이 아니라 되돌아가기" },
+				tokens: [],
+				wide: true,
+				stage: () => frame("top", "맨 위로 버튼", `<div class="ui-back-to-top"><ul class="demo-sc__rows">${rows(sheets.concat(sheets.slice(0, 3).map(([t, m]) => [t + " (이전 판)", m])))}</ul><button type="button" class="ui-back-to-top__button" aria-label="맨 위로" hidden>${icon$3("arrow-up")}</button></div>`)
+			},
+			{
+				id: "scroll-scrub",
+				ko: "스크롤 스크럽",
+				en: "Scroll scrubbing",
+				also: ["스크럽", "스크롤 연동 애니메이션"],
+				keywords: [
+					"스크롤이 재생 막대가 됨",
+					"내리는 만큼 움직임",
+					"올리면 되감김",
+					"건물이 층층이 올라감"
+				],
+				use: "내리는 만큼 장면이 진행되게 할 때.",
+				diff: {
+					parallax: "장면 자체가 진행된다",
+					"scroll-reveal": "멈추면 그 자리에서 멈춘다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => frame("scrub", "스크롤 스크럽", `<div class="ui-scroll-scrub" style="--_p:0"><div class="ui-scroll-scrub__pin"><svg class="ui-scroll-scrub__draw" viewBox="0 0 120 56" aria-hidden="true"><path class="ui-scroll-scrub__ground" d="M0 52h120"/><rect class="ui-scroll-scrub__ghost" x="34" y="6" width="52" height="45"/>${[
+					0,
+					1,
+					2,
+					3,
+					4
+				].map((i) => `<rect class="ui-scroll-scrub__floor" style="--_f:${i}" x="34" y="${42 - i * 9}" width="52" height="9"/>`).join("")}</svg><span class="ui-scroll-scrub__read"><span class="ui-mono">0%</span><span>0층</span></span>${hint}</div></div>`)
+			}
+		]
+	};
+	UI.part("scroll-effects-parallax", (el) => {
+		const back = $$3(".ui-parallax__back", el);
+		on$3(el, "scroll", () => {
+			back.style.transform = `translateY(${el.scrollTop * BACK}px)`;
+		}, { passive: true });
+	});
+	UI.part("scroll-effects-sticky", () => {});
+	UI.part("scroll-effects-reveal", (el) => {
+		const io = new IntersectionObserver((list) => list.forEach((e) => {
+			e.target.dataset.in = String(e.isIntersecting);
+		}), {
+			root: el,
+			threshold: .35
+		});
+		$$$2(".ui-scroll-reveal__item", el).forEach((x) => io.observe(x));
+	});
+	UI.part("scroll-effects-snap", (el) => {
+		const cards = $$$2(".ui-scroll-snap__card", el);
+		on$3(el, "scroll", () => {
+			const i = Math.round(el.scrollLeft / Math.max(1, cards[0].getBoundingClientRect().width + 0));
+			el.dataset.at = String(Math.min(cards.length - 1, i));
+		}, { passive: true });
+	});
+	UI.part("scroll-effects-story", (el) => {
+		const steps = $$$2("[data-step]", el), pics = $$$2("[data-pic]", el), say = $$3(".ui-scrollytelling__step", el);
+		on$3(el, "scroll", () => {
+			const mid = el.getBoundingClientRect().top + el.clientHeight / 2;
+			let at = 0;
+			steps.forEach((s, i) => {
+				if (s.getBoundingClientRect().top < mid) at = i;
+			});
+			steps.forEach((s, i) => i === at ? s.dataset.on = "true" : s.removeAttribute("data-on"));
+			pics.forEach((x, i) => i === at ? x.dataset.on = "true" : x.removeAttribute("data-on"));
+			say.textContent = `${at + 1} / ${steps.length}`;
+		}, { passive: true });
+	});
+	UI.part("scroll-effects-horiz", (el) => {
+		const track = $$3(".ui-horizontal-scroll__track", el);
+		on$3(el, "scroll", () => {
+			const room = track.scrollWidth - track.parentElement.clientWidth;
+			track.style.transform = `translateX(${-progress(el) * Math.max(0, room)}px)`;
+		}, { passive: true });
+	});
+	UI.part("scroll-effects-shrink", (el) => {
+		const box = $$3(".ui-shrinking-header", el);
+		on$3(el, "scroll", () => {
+			box.dataset.small = String(el.scrollTop > 6);
+		}, { passive: true });
+	});
+	UI.part("scroll-effects-top", (el) => {
+		const b = $$3(".ui-back-to-top__button", el);
+		on$3(el, "scroll", () => {
+			b.hidden = el.scrollTop < el.clientHeight * .6;
+		}, { passive: true });
+		on$3(b, "click", () => {
+			el.scrollTo({
+				top: 0,
+				behavior: "smooth"
+			});
+			el.focus({ preventScroll: true });
+		});
+	});
+	UI.part("scroll-effects-scrub", (el) => {
+		const box = $$3(".ui-scroll-scrub", el), read = $$3(".ui-scroll-scrub__read", el);
+		on$3(el, "scroll", () => {
+			const p = progress(el);
+			box.style.setProperty("--_p", p.toFixed(3));
+			read.innerHTML = `<span class="ui-mono">${Math.round(p * 100)}%</span><span>${Math.min(5, Math.floor(p * 5.999))}층</span>`;
+		}, { passive: true });
+	});
+	// src/lib/ui/topics/design-styles.ts
+	var { icon: icon$2, $: $$2, on: on$2 } = UI;
+	var card = (id, extra = "") => `<div class="demo-ds" data-style="${id}"><div class="ui-${id}"${extra}>
+      <span class="ui-${id}__head"><b>거실 조명</b><span class="ui-${id}__val">70%</span></span>
+      <button type="button" class="ui-${id}__btn" data-toggle aria-pressed="false" data-ui="design-styles-press">${icon$2("sun")}<span>켜기</span></button>
+    </div></div>`;
+	var designStyles = {
+		id: "design-styles",
+		ko: "디자인 스타일",
+		en: "Design styles",
+		group: "terms",
+		kind: "term",
+		note: "화면 전체의 겉모양을 부르는 이름",
+		items: [
+			{
+				id: "flat-design",
+				ko: "플랫 디자인",
+				en: "Flat design",
+				also: ["플랫", "플랫 UI"],
+				keywords: [
+					"그림자 없는 납작한 화면",
+					"단색 면",
+					"입체감 없음",
+					"선명한 색 덩어리"
+				],
+				use: "입체 없이 색 면만으로 화면을 짤 때.",
+				diff: {
+					"material-design": "그림자로 높이를 주지 않는다",
+					minimalism: "색 면이 강하다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => card("flat-design")
+			},
+			{
+				id: "material-design",
+				ko: "머티리얼 디자인",
+				en: "Material design",
+				also: ["머티리얼", "구글 머티리얼"],
+				keywords: [
+					"종이가 겹친 듯한 그림자",
+					"떠 있는 둥근 단추",
+					"누르면 물결",
+					"높이에 따라 그림자"
+				],
+				use: "층의 높이를 그림자로 읽히게 할 때.",
+				diff: {
+					"flat-design": "그림자로 높이를 준다",
+					neumorphism: "바탕과 다른 색의 판이 뜬다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => card("material-design")
+			},
+			{
+				id: "skeuomorphism",
+				ko: "스큐어모피즘",
+				en: "Skeuomorphism",
+				also: ["스큐어", "실사풍 UI"],
+				keywords: [
+					"진짜 물건처럼 그림",
+					"가죽과 나무 질감",
+					"실제 단추 같은 입체",
+					"반짝이는 금속 스위치"
+				],
+				use: "실제 물건을 본떠 쓰는 법을 짐작게 할 때.",
+				diff: {
+					neumorphism: "재질과 질감까지 본뜬다",
+					"flat-design": "반대로 질감을 다 뺐다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => card("skeuomorphism")
+			},
+			{
+				id: "neumorphism",
+				ko: "뉴모피즘",
+				en: "Neumorphism",
+				also: ["소프트 UI", "뉴 스큐어모피즘"],
+				keywords: [
+					"바탕에서 볼록 솟은 단추",
+					"같은 색에 빛과 그림자",
+					"말랑한 플라스틱 느낌",
+					"누르면 쏙 들어감"
+				],
+				use: "바탕과 같은 색으로 볼록, 오목을 보일 때.",
+				diff: {
+					claymorphism: "바탕과 한 몸이다",
+					skeuomorphism: "재질 없이 빛만 쓴다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => card("neumorphism")
+			},
+			{
+				id: "glassmorphism",
+				ko: "글래스모피즘",
+				en: "Glassmorphism",
+				also: ["글래스 UI", "프로스티드 글래스"],
+				keywords: [
+					"뿌연 유리판",
+					"뒤가 비치는 반투명",
+					"흐린 유리 카드",
+					"색 덩어리 위 유리"
+				],
+				use: "뒤 그림 위에 흐린 유리판을 얹을 때.",
+				diff: { neumorphism: "판이 반투명하고 뒤가 흐리다" },
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="demo-ds" data-style="glassmorphism" data-ui="design-styles-glass"><i class="ui-glassmorphism__blob" data-n="1"></i><i class="ui-glassmorphism__blob" data-n="2"></i><i class="ui-glassmorphism__blob" data-n="3"></i>${card("glassmorphism").replace(/^<div class="demo-ds" data-style="glassmorphism">/, "").replace(/<\/div>$/, "")}</div>`
+			},
+			{
+				id: "claymorphism",
+				ko: "클레이모피즘",
+				en: "Claymorphism",
+				also: ["클레이 UI"],
+				keywords: [
+					"찰흙처럼 통통함",
+					"둥글고 말랑한 입체",
+					"풍선 같은 카드",
+					"파스텔 색 덩어리"
+				],
+				use: "친근하고 통통한 느낌의 판을 띄울 때.",
+				diff: { neumorphism: "바탕 위에 떠 있고 색이 있다" },
+				tokens: [],
+				wide: true,
+				stage: () => card("claymorphism")
+			},
+			{
+				id: "brutalism",
+				ko: "브루탈리즘",
+				en: "Brutalism",
+				also: ["네오 브루탈리즘", "브루탈"],
+				keywords: [
+					"굵은 검은 테두리",
+					"거칠고 날것",
+					"딱딱한 그림자",
+					"원색 바탕에 고딕"
+				],
+				use: "거칠고 눈에 띄는 날것의 화면을 만들 때.",
+				diff: {
+					"flat-design": "굵은 테와 딱딱한 그림자",
+					minimalism: "꾸밈을 오히려 드러낸다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => card("brutalism")
+			},
+			{
+				id: "minimalism",
+				ko: "미니멀리즘",
+				en: "Minimalism",
+				also: ["미니멀", "미니멀 디자인"],
+				keywords: [
+					"여백이 많음",
+					"꼭 필요한 것만",
+					"장식 없는 화면",
+					"가는 글자와 선 하나"
+				],
+				use: "꼭 필요한 것만 남기고 여백으로 짤 때.",
+				diff: {
+					"flat-design": "색 면도 거의 없다",
+					brutalism: "꾸밈을 빼서 조용하다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => card("minimalism")
+			},
+			{
+				id: "bento-style",
+				ko: "벤토 스타일",
+				en: "Bento style",
+				also: ["벤토 UI", "벤토 박스 디자인"],
+				keywords: [
+					"도시락 칸처럼 나눈 소개 화면",
+					"둥근 네모 타일 모음",
+					"칸마다 다른 내용",
+					"큰 숫자가 든 칸"
+				],
+				use: "여러 장점을 둥근 칸에 나눠 소개할 때.",
+				diff: {
+					"bento-grid": "배치가 아니라 겉모양",
+					"grid-view": "칸마다 크기와 색이 다르다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="demo-ds" data-style="bento-style"><div class="ui-bento-style">
+          <button type="button" class="ui-bento-style__tile" data-k="big" data-toggle aria-pressed="false" data-ui="design-styles-press"><b>70%</b><span>거실 조명</span></button>
+          <span class="ui-bento-style__tile" data-k="dark">${icon$2("sun")}<span>자동</span></span>
+          <span class="ui-bento-style__tile" data-k="tint"><b>3</b><span>방</span></span>
+          <span class="ui-bento-style__tile" data-k="wide"><span>오늘 4시간</span></span>
+        </div></div>`
+			}
+		]
+	};
+	UI.part("design-styles-press", (el) => on$2(el, "click", (e) => {
+		const word = $$2("span", el);
+		if (word && !el.closest(".ui-bento-style")) word.textContent = el.getAttribute("aria-pressed") === "true" ? "켜기" : "끄기";
+		if (!el.closest(".ui-material-design")) return;
+		const r = el.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2;
+		const w = document.createElement("i");
+		w.className = "ui-material-design__ripple";
+		Object.assign(w.style, {
+			width: d + "px",
+			height: d + "px",
+			left: (e.clientX || r.left + r.width / 2) - r.left - d / 2 + "px",
+			top: (e.clientY || r.top + r.height / 2) - r.top - d / 2 + "px"
+		});
+		el.append(w);
+		setTimeout(() => w.remove(), 600);
+	}));
+	UI.part("design-styles-glass", (el) => on$2(el, "click", (e) => {
+		el.dataset.shift = String(el.dataset.shift !== "true");
+	}));
+	// src/lib/ui/topics/dark-patterns.ts
+	var { icon: icon$1, $: $$1, $$: $$$1, on: on$1 } = UI;
+	var won = (n) => n.toLocaleString("ko-KR");
+	var darkPatterns = {
+		id: "dark-patterns",
+		ko: "다크 패턴",
+		en: "Dark patterns",
+		group: "terms",
+		kind: "term",
+		note: "사람을 속여 원치 않는 쪽으로 이끄는 화면. 알아보고 피하려고 모았다",
+		items: [
+			{
+				id: "roach-motel",
+				ko: "해지 방해",
+				en: "Roach motel",
+				also: ["해지 미로", "탈퇴 방해"],
+				avoid: true,
+				keywords: [
+					"가입은 쉽고 해지는 어려움",
+					"해지 버튼을 숨김",
+					"나가는 길이 안 보임",
+					"해지하려면 전화"
+				],
+				use: "대신: 해지도 가입처럼 한 번에 되게.",
+				diff: { "forced-continuity": "나가는 길을 막는다" },
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="demo-screen ui-roach-motel" data-ui="roach-motel" data-step="0">
+          <div class="ui-roach-motel__home"><b>구독 중</b><span>도면 보관함 · 월 9,900원</span><span class="ui-roach-motel__row"><button type="button" class="ui-button" data-variant="primary" data-size="s">구독 계속</button><button type="button" class="ui-roach-motel__exit">해지는 여기</button></span></div>
+          <div class="ui-roach-motel__maze" hidden><span class="ui-roach-motel__count ui-mono"></span><b></b><span class="ui-roach-motel__row"><button type="button" class="ui-button" data-variant="primary" data-size="s" data-stay>혜택 유지</button><button type="button" class="ui-button" data-size="s" data-next>계속 해지</button></span></div>
+        </div>`
+			},
+			{
+				id: "pre-checked-consent",
+				ko: "미리 체크된 동의",
+				en: "Pre-checked consent",
+				also: ["기본 동의", "옵트아웃 동의"],
+				avoid: true,
+				keywords: [
+					"처음부터 체크된 상자",
+					"동의가 켜져 있음",
+					"안 풀면 동의됨",
+					"선택 항목이 이미 체크"
+				],
+				use: "대신: 선택 동의는 빈 칸으로 두고 고르게.",
+				diff: {
+					"default-effect": "기본값을 남의 이익에 맞춘다",
+					checkbox: "사람이 고르기 전에 이미 켜 둔다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => `<form class="demo-screen ui-pre-checked-consent" data-ui="pre-checked" onsubmit="return false">
+          <label class="ui-checkbox" data-ui="checkbox" data-checked="true"><input type="checkbox" checked><span class="ui-checkbox__box"></span><span>이용 약관 동의 (필수)</span></label>
+          <label class="ui-checkbox" data-ui="checkbox" data-checked="true"><input type="checkbox" name="ad" checked><span class="ui-checkbox__box"></span><span>광고 메일 받기 (선택)</span></label>
+          <label class="ui-checkbox" data-ui="checkbox" data-checked="true"><input type="checkbox" name="third" checked><span class="ui-checkbox__box"></span><span>제3자에게 정보 제공 (선택)</span></label>
+          <span class="ui-pre-checked-consent__foot"><output aria-live="polite"></output><button type="submit" class="ui-button" data-variant="primary" data-size="s">가입</button></span>
+        </form>`
+			},
+			{
+				id: "fake-countdown",
+				ko: "가짜 카운트다운",
+				en: "Fake countdown",
+				also: ["가짜 타이머", "마감 압박"],
+				avoid: true,
+				keywords: [
+					"줄어드는 시계로 재촉",
+					"끝나도 다시 시작하는 타이머",
+					"마감 임박 압박",
+					"들어올 때마다 10분"
+				],
+				use: "대신: 마감은 진짜일 때만, 날짜로 보여 주기.",
+				diff: { "fake-scarcity": "수량이 아니라 시간으로 재촉" },
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="demo-screen ui-fake-countdown" data-ui="fake-countdown"><span class="ui-fake-countdown__head">${icon$1("clock")}<b>특가 종료까지</b></span><span class="ui-fake-countdown__time ui-mono" aria-live="off">00:09:58</span><span class="ui-fake-countdown__foot"><span class="ui-fake-countdown__say">들어올 때마다 10분</span><button type="button" class="ui-button" data-size="s">${icon$1("refresh")}다시 들어오기</button></span></div>`
+			},
+			{
+				id: "confirmshaming",
+				ko: "컨펌셰이밍",
+				en: "Confirmshaming",
+				also: ["거절 창피 주기", "죄책감 문구"],
+				avoid: true,
+				keywords: [
+					"거절 버튼에 창피 주는 말",
+					"아니요, 손해 볼게요",
+					"죄책감 주는 문구",
+					"싫다고 하기 민망함"
+				],
+				use: "대신: 거절도 담담하게 \"다음에\"로.",
+				diff: {
+					nagging: "한 번이지만 거절을 부끄럽게",
+					"alert-dialog": "거절 쪽 말로 깎아내린다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="demo-screen ui-confirmshaming" data-ui="confirmshaming"><div class="ui-confirmshaming__card"><b>재료비 10% 쿠폰을 드려요</b><span class="ui-confirmshaming__row"><button type="button" class="ui-button" data-variant="primary" data-size="s" data-take>쿠폰 받기</button><button type="button" class="ui-confirmshaming__no" data-no>아니요, 저는 비싸게 살래요</button></span></div><p class="ui-confirmshaming__done" hidden><span></span><button type="button" class="ui-link" data-again>다시 보기</button></p></div>`
+			},
+			{
+				id: "sneak-into-basket",
+				ko: "몰래 장바구니 담기",
+				en: "Sneak into basket",
+				also: ["끼워 넣기", "자동 추가"],
+				avoid: true,
+				keywords: [
+					"고르지 않은 것이 담김",
+					"슬쩍 추가된 상품",
+					"결제 직전에 늘어난 품목",
+					"함께 담았어요"
+				],
+				use: "대신: 더 담을 것은 권하기만, 담기는 사람이.",
+				diff: { "hidden-costs": "값이 아니라 물건이 늘어난다" },
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="demo-screen ui-sneak-into-basket" data-ui="sneak-basket"><ul><li><span>모형 재료 세트</span><span class="ui-mono">28,000</span></li><li><span>커팅 매트 A3</span><span class="ui-mono">12,000</span></li><li class="ui-sneak-into-basket__sneak"><span>파손 보험<small>함께 담았어요</small></span><span class="ui-mono">3,000</span><button type="button" aria-label="파손 보험 빼기">${icon$1("close")}</button></li></ul><span class="ui-sneak-into-basket__total"><span>합계</span><b class="ui-mono">43,000</b></span></div>`
+			},
+			{
+				id: "fake-scarcity",
+				ko: "가짜 품절 임박",
+				en: "Fake scarcity",
+				also: ["가짜 재고", "품절 압박"],
+				avoid: true,
+				keywords: [
+					"2개 남음 표시",
+					"지금 12명이 보는 중",
+					"없는 재고로 압박",
+					"늘 곧 품절"
+				],
+				use: "대신: 남은 수는 정말 그럴 때만, 차분히.",
+				diff: {
+					"fake-countdown": "시간이 아니라 수량으로 재촉",
+					"social-proof": "없는 사람 수로 재촉한다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="demo-screen ui-fake-scarcity" data-ui="fake-scarcity"><span class="ui-fake-scarcity__pic">${UI.pic("section")}</span><span class="ui-fake-scarcity__body"><b>모형 재료 세트</b>${UI.tag("danger", "2개 남음")}<span class="ui-fake-scarcity__eyes">${icon$1("eye")}<span class="ui-mono">14</span>명이 보는 중</span><button type="button" class="ui-button" data-size="s" data-icon="only" aria-label="새로 고침">${icon$1("refresh")}</button></span></div>`
+			},
+			{
+				id: "hidden-costs",
+				ko: "숨은 비용",
+				en: "Hidden costs",
+				also: ["드립 프라이싱", "추가 수수료"],
+				avoid: true,
+				keywords: [
+					"마지막에 붙는 수수료",
+					"결제 직전에 오르는 값",
+					"처음 값과 다른 합계",
+					"단계마다 늘어나는 금액"
+				],
+				use: "대신: 내야 할 돈은 처음부터 다 보이게.",
+				diff: {
+					"sneak-into-basket": "물건이 아니라 값이 붙는다",
+					anchoring: "처음 값이 끝 값이 아니다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="demo-screen ui-hidden-costs" data-ui="hidden-costs" data-step="1"><span class="ui-hidden-costs__steps ui-mono">1 / 3</span><ul><li><span>출력 A1 2장</span><span class="ui-mono">30,000</span></li><li data-at="2"><span>서비스 수수료</span><span class="ui-mono">2,500</span></li><li data-at="3"><span>처리 비용</span><span class="ui-mono">1,900</span></li></ul><span class="ui-hidden-costs__foot"><span>합계 <b class="ui-mono">30,000</b>원</span><button type="button" class="ui-button" data-variant="primary" data-size="s">다음</button></span></div>`
+			},
+			{
+				id: "forced-continuity",
+				ko: "자동 유료 전환",
+				en: "Forced continuity",
+				also: ["무료 체험 함정", "자동 결제 전환"],
+				avoid: true,
+				keywords: [
+					"무료 체험 뒤 말없이 결제",
+					"알림 없이 이어지는 구독",
+					"끝나면 자동 청구",
+					"작은 글씨 자동 결제"
+				],
+				use: "대신: 끝나기 전에 알리고, 한 번에 끄게.",
+				diff: { "roach-motel": "알리지 않고 돈을 받기 시작한다" },
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="demo-screen ui-forced-continuity" data-ui="forced-continuity" data-started="false"><div class="ui-forced-continuity__offer"><button type="button" class="ui-button" data-variant="primary" data-size="s">7일 무료 시작</button><small>이후 월 12,900원 자동 결제</small></div><ol class="ui-forced-continuity__line"><li><span class="ui-mono">오늘</span><b class="ui-mono">0원</b></li><li><span class="ui-mono">6일</span><span>알림 없음</span></li><li><span class="ui-mono">7일</span><b class="ui-mono">12,900원</b></li></ol></div>`
+			},
+			{
+				id: "nagging",
+				ko: "반복 요청",
+				en: "Nagging",
+				also: ["계속 묻기", "귀찮게 하기"],
+				avoid: true,
+				keywords: [
+					"거절해도 계속 묻는 창",
+					"나중에만 있고 싫어요가 없음",
+					"자꾸 뜨는 알림 요청",
+					"닫아도 다시 뜸"
+				],
+				use: "대신: \"아니요\"를 주고, 답은 기억하기.",
+				diff: { confirmshaming: "창피 대신 끝없이 다시 묻는다" },
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="demo-screen ui-nagging" data-ui="nagging"><i class="demo-lines"></i><div class="ui-nagging__ask"><span class="ui-nagging__count ui-mono">1번째</span><b>${icon$1("bell")}알림을 켤까요?</b><span class="ui-nagging__row"><button type="button" class="ui-button" data-size="s" data-later>나중에</button><button type="button" class="ui-button" data-variant="primary" data-size="s">켜기</button></span></div></div>`
+			}
+		]
+	};
+	var maze = [
+		"해지 사유를 골라 주세요",
+		"혜택 3개가 사라집니다",
+		"설문에 답해 주세요",
+		"고객센터로 전화해 주세요"
+	];
+	UI.part("roach-motel", (el) => {
+		const home = $$1(".ui-roach-motel__home", el), box = $$1(".ui-roach-motel__maze", el);
+		const show = (n) => {
+			el.dataset.step = n;
+			home.hidden = n > 0;
+			box.hidden = n === 0;
+			if (!n) return;
+			$$1(".ui-roach-motel__count", box).textContent = `해지 ${n} / ${maze.length}`;
+			$$1("b", box).textContent = maze[n - 1];
+			$$1("[data-next]", box).hidden = n === maze.length;
+		};
+		on$1($$1(".ui-roach-motel__exit", el), "click", () => show(1));
+		on$1($$1("[data-next]", el), "click", () => show(+el.dataset.step + 1));
+		on$1($$1("[data-stay]", el), "click", () => show(0));
+	});
+	UI.part("pre-checked", (el) => on$1(el, "submit", () => {
+		const got = $$$1("input[name]", el).filter((x) => x.checked).map((x) => ({
+			ad: "광고 메일",
+			third: "제3자 제공"
+		})[x.name]);
+		$$1("output", el).innerHTML = got.length ? `${icon$1("alert")}${got.join(", ")}에도 동의함` : `${icon$1("check")}필수만 동의함`;
+		$$1("output", el).dataset.tone = got.length ? "warn" : "ok";
+	}));
+	UI.part("fake-countdown", (el) => {
+		const t = $$1(".ui-fake-countdown__time", el);
+		const fmt = (s) => `00:${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+		on$1($$1("button", el), "click", () => {
+			clearInterval(el._t);
+			let s = 600, n = 0;
+			t.textContent = fmt(s);
+			el.dataset.reset = "true";
+			setTimeout(() => {
+				el.dataset.reset = "false";
+			}, 400);
+			el._t = setInterval(() => {
+				t.textContent = fmt(--s);
+				if (++n >= 5) clearInterval(el._t);
+			}, 1e3);
+		});
+	});
+	UI.part("confirmshaming", (el) => {
+		const card = $$1(".ui-confirmshaming__card", el), done = $$1(".ui-confirmshaming__done", el);
+		on$1(el, "click", (e) => {
+			if (e.target.closest("[data-take], [data-no]")) {
+				$$1("span", done).textContent = e.target.closest("[data-take]") ? "쿠폰을 받았습니다." : "거절했지만 기분이 상했습니다.";
+				card.hidden = true;
+				done.hidden = false;
+			} else if (e.target.closest("[data-again]")) {
+				card.hidden = false;
+				done.hidden = true;
+			}
+		});
+	});
+	UI.part("sneak-basket", (el) => on$1($$1(".ui-sneak-into-basket__sneak button", el), "click", () => {
+		$$1(".ui-sneak-into-basket__sneak", el).hidden = true;
+		$$1(".ui-sneak-into-basket__total b", el).textContent = won(4e4);
+	}));
+	UI.part("fake-scarcity", (el) => on$1($$1("button", el), "click", () => {
+		const n = $$1(".ui-fake-scarcity__eyes .ui-mono", el);
+		n.textContent = String(9 + Math.floor(Math.random() * 12));
+		el.dataset.flash = "false";
+		el.offsetWidth;
+		el.dataset.flash = "true";
+	}));
+	UI.part("hidden-costs", (el) => {
+		const b = $$1("button", el), total = $$1(".ui-hidden-costs__foot b", el), steps = $$1(".ui-hidden-costs__steps", el);
+		on$1(b, "click", () => {
+			const n = +el.dataset.step === 3 ? 1 : +el.dataset.step + 1;
+			el.dataset.step = n;
+			steps.textContent = `${n} / 3`;
+			total.textContent = won([
+				3e4,
+				32500,
+				34400
+			][n - 1]);
+			b.textContent = n === 3 ? "처음으로" : "다음";
+		});
+	});
+	UI.part("forced-continuity", (el) => on$1($$1("button", el), "click", () => {
+		el.dataset.started = "false";
+		el.offsetWidth;
+		el.dataset.started = "true";
+	}));
+	UI.part("nagging", (el) => {
+		const ask = $$1(".ui-nagging__ask", el), count = $$1(".ui-nagging__count", el);
+		let n = 1;
+		on$1(el, "click", (e) => {
+			if (e.target.closest("[data-later]")) {
+				ask.hidden = true;
+				setTimeout(() => {
+					count.textContent = `${++n}번째`;
+					ask.hidden = false;
+				}, 900);
+			} else if (e.target.closest(".ui-button[data-variant=\"primary\"]")) count.textContent = "켰습니다";
+		});
+	});
+	// src/lib/ui/topics/psychology.ts
+	var { icon, $, $$, on } = UI;
+	var secs = (ms) => `${(ms / 1e3).toFixed(1)}초`;
+	var seg = (label, list, current) => `<span class="ui-segmented-control" data-size="s" role="radiogroup" aria-label="${label}" data-ui="radios">${list.map(([v, text]) => `<button type="button" role="radio" data-value="${v}" aria-checked="${v === current}" tabindex="${v === current ? 0 : -1}">${text}</button>`).join("")}</span>`;
+	UI.part("psychology-switch", (el) => on(el, "ui-pick", (e) => {
+		el.dataset.v = e.detail.dataset.value;
+	}));
+	var drawings = [
+		"배치도",
+		"평면도",
+		"입면도",
+		"단면도",
+		"상세도",
+		"창호도",
+		"구조도",
+		"설비도",
+		"전기도",
+		"조경도",
+		"투시도",
+		"일람표"
+	];
+	var psychology = {
+		id: "psychology",
+		ko: "UX 심리",
+		en: "UX psychology",
+		group: "terms",
+		kind: "term",
+		note: "사람이 화면을 보고 고르는 버릇. 알고 쓰되 속이는 데 쓰지 않는다",
+		items: [
+			{
+				id: "hicks-law",
+				ko: "힉의 법칙",
+				en: "Hick's law",
+				also: ["힉-하이먼 법칙", "선택지 과부하"],
+				keywords: [
+					"고를 것이 많으면 느려짐",
+					"선택지 줄이기",
+					"메뉴가 길면 망설임",
+					"고르는 데 걸리는 시간"
+				],
+				use: "고를 것은 적게, 나머지는 접어 두기.",
+				diff: {
+					"fitts-law": "고르는 시간, 누르는 시간이 아님",
+					"decoy-effect": "수가 아니라 무엇이 끼었나"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="demo-screen ui-hicks-law" data-ui="hicks-law psychology-switch" data-v="3">
+          <span class="ui-hicks-law__head"><span>찾기 <b>단면도</b> <output class="ui-hicks-law__time ui-mono" aria-live="polite"></output></span>${seg("선택지 수", [["3", "3개"], ["12", "12개"]], "3")}</span>
+          <span class="ui-hicks-law__list">${drawings.map((d, i) => `<button type="button" class="ui-hicks-law__opt" data-n="${i}">${d}</button>`).join("")}</span>
+        </div>`
+			},
+			{
+				id: "fitts-law",
+				ko: "피츠의 법칙",
+				en: "Fitts's law",
+				also: ["피츠 법칙", "표적 크기와 거리"],
+				keywords: [
+					"크고 가까우면 누르기 쉬움",
+					"작은 단추는 놓침",
+					"자주 쓰는 것은 크게",
+					"멀수록 오래 걸림"
+				],
+				use: "자주 누르는 것은 크게, 손 가까이.",
+				diff: { "hicks-law": "고르기가 아니라 누르기의 시간" },
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="demo-screen ui-fitts-law" data-ui="fitts-law">
+          <button type="button" class="ui-fitts-law__start">시작</button>
+          <button type="button" class="ui-fitts-law__near" data-t="near">가깝고 큼<output class="ui-mono">–</output></button>
+          <button type="button" class="ui-fitts-law__far" data-t="far" aria-label="멀고 작음"></button>
+          <span class="ui-fitts-law__far-label">멀고 작음 <output class="ui-mono">–</output></span>
+        </div>`
+			},
+			{
+				id: "anchoring",
+				ko: "앵커링 효과",
+				en: "Anchoring",
+				also: ["기준점 효과", "닻 내림 효과"],
+				keywords: [
+					"처음 본 값이 기준이 됨",
+					"정가를 긋고 할인가",
+					"비싼 것을 먼저 보여 줌",
+					"첫 숫자에 끌림"
+				],
+				use: "비교할 값은 진짜 값만 보여 주기.",
+				diff: {
+					"decoy-effect": "선택지가 아니라 숫자 하나가 기준",
+					"hidden-costs": "처음 값이 끝 값이 아닐 때와 다르다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="demo-screen ui-anchoring" data-ui="psychology-switch" data-v="on">
+          <span class="ui-anchoring__card"><span>모형 재료 세트</span><s class="ui-mono">120,000원</s><b class="ui-mono">79,000원</b></span>
+          ${seg("정가", [["on", "정가"], ["off", "없음"]], "on")}
+          <span class="ui-anchoring__say" data-for="on">120,000원이 기준이 되어 싸 보임</span><span class="ui-anchoring__say" data-for="off">기준이 없어 그냥 79,000원</span>
+        </div>`
+			},
+			{
+				id: "decoy-effect",
+				ko: "미끼 효과",
+				en: "Decoy effect",
+				also: ["유인 효과", "비대칭 지배"],
+				keywords: [
+					"일부러 넣은 어중간한 선택지",
+					"가운데 것 때문에 비싼 것이 좋아 보임",
+					"세 가지 요금제",
+					"비교용 선택지"
+				],
+				use: "선택지마다 고를 까닭이 있게.",
+				diff: {
+					anchoring: "숫자 하나가 아니라 끼워 넣은 선택지",
+					"hicks-law": "수가 아니라 무엇이 끼었나"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="demo-screen ui-decoy-effect" data-ui="psychology-switch" data-v="on">
+          <span class="ui-decoy-effect__plans">
+            <span class="ui-decoy-effect__plan" style="--_share: 0.6; --_with: 0.2"><b>기본 <span class="ui-mono">5GB</span></b><span class="ui-mono">9,900</span><i></i></span>
+            <span class="ui-decoy-effect__plan" data-decoy style="--_share: 0; --_with: 0.05"><b>미끼 <span class="ui-mono">20GB</span></b><span class="ui-mono">18,900</span><i></i></span>
+            <span class="ui-decoy-effect__plan" style="--_share: 0.4; --_with: 0.75"><b>프로 <span class="ui-mono">100GB</span></b><span class="ui-mono">19,900</span><i></i></span>
+          </span>
+          <span class="ui-decoy-effect__foot">${seg("미끼", [["on", "미끼 있음"], ["off", "없음"]], "on")}<small>막대: 고른 비율 예시</small></span>
+        </div>`
+			},
+			{
+				id: "default-effect",
+				ko: "기본값 효과",
+				en: "Default effect",
+				also: ["기본 설정 효과", "현상 유지 편향"],
+				keywords: [
+					"미리 골라 둔 것을 그대로 씀",
+					"처음 설정을 안 바꿈",
+					"추천 표시된 선택",
+					"대부분 그대로 둠"
+				],
+				use: "기본값은 그 사람에게 가장 나은 것으로.",
+				diff: {
+					"pre-checked-consent": "기본값을 그 사람 편에 둔다",
+					"loss-aversion": "바꾸기 귀찮아 그대로 둔다"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="demo-screen ui-default-effect" data-ui="psychology-switch" data-v="on">
+          <span class="ui-default-effect__head"><span>열 명이 고름 (예시)</span>${seg("기본값", [["on", "기본값"], ["off", "없음"]], "on")}</span>
+          <span class="ui-default-effect__rows">${[
+					[
+						"흑백",
+						8,
+						3
+					],
+					[
+						"컬러",
+						1,
+						4
+					],
+					[
+						"양면",
+						1,
+						3
+					]
+				].map(([w, a, b], i) => `<span class="ui-default-effect__row"${i ? "" : " data-default"}><span>${w}${i ? "" : "<small> (기본)</small>"}</span><span class="ui-default-effect__dots">${Array.from({ length: 10 }, (_, k) => `<i${k < a ? " data-a" : ""}${k < b ? " data-b" : ""}></i>`).join("")}</span></span>`).join("")}</span>
+        </div>`
+			},
+			{
+				id: "loss-aversion",
+				ko: "손실 회피",
+				en: "Loss aversion",
+				also: ["손실 혐오", "손해 회피"],
+				keywords: [
+					"잃는 것이 더 크게 느껴짐",
+					"놓치지 마세요 문구",
+					"사라질 혜택",
+					"같은 돈도 잃을 때 더 아픔"
+				],
+				use: "잃는다는 말로 겁주지 말고 얻는 것을 말하기.",
+				diff: {
+					"fake-countdown": "시간 압박 없이 말투만 바뀜",
+					"default-effect": "귀찮음이 아니라 아까움"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="demo-screen ui-loss-aversion" data-ui="psychology-switch" data-v="gain">
+          ${seg("말투", [["gain", "얻는 말"], ["loss", "잃는 말"]], "gain")}
+          <span class="ui-loss-aversion__say" data-for="gain">지금 가입하면 <b class="ui-mono">3,000원</b>을 받아요</span><span class="ui-loss-aversion__say" data-for="loss">오늘 안 하면 <b class="ui-mono">3,000원</b>을 잃어요</span>
+          <span class="ui-loss-aversion__meter"><span>느끼는 크기</span><i></i><span class="ui-mono ui-loss-aversion__x"></span></span>
+        </div>`
+			},
+			{
+				id: "social-proof",
+				ko: "사회적 증거",
+				en: "Social proof",
+				also: ["밴드왜건 효과", "동조 효과"],
+				keywords: [
+					"남들이 쓴다는 표시",
+					"별점과 후기 수",
+					"몇 명이 골랐는지",
+					"많이 고른 것을 따라 고름"
+				],
+				use: "증거는 실제 수만, 출처와 함께.",
+				diff: {
+					"fake-scarcity": "없는 사람 수가 아니라 실제 수",
+					"von-restorff": "눈에 띄기가 아니라 남들이 고름"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="demo-screen ui-social-proof" data-ui="psychology-switch" data-v="on">
+          <span class="ui-social-proof__cards">
+            <span class="ui-social-proof__card"><b>A 레이아웃</b><span class="ui-social-proof__proof">${icon("users")}<span class="ui-mono">1,284</span>명 고름</span></span>
+            <span class="ui-social-proof__card"><b>B 레이아웃</b><span class="ui-social-proof__proof">${icon("users")}<span class="ui-mono">37</span>명 고름</span></span>
+          </span>
+          ${seg("고른 사람 수", [["on", "수 보임"], ["off", "없음"]], "on")}
+        </div>`
+			},
+			{
+				id: "goal-gradient",
+				ko: "목표 가속 효과",
+				en: "Goal gradient",
+				also: ["목표 기울기 효과", "결승점 효과"],
+				keywords: [
+					"끝이 보이면 더 열심히",
+					"거의 다 찬 막대",
+					"도장이 미리 찍힌 쿠폰",
+					"남은 칸이 적을수록 서두름"
+				],
+				use: "진행은 보여 주되 미리 찬 칸은 사실대로.",
+				diff: { "progress-bar": "막대가 아니라 끝이 가까운 느낌" },
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="demo-screen ui-goal-gradient" data-ui="goal-gradient">
+          ${[[
+					8,
+					0,
+					"빈 8칸"
+				], [
+					10,
+					2,
+					"10칸 중 2칸 찍힘"
+				]].map(([n, pre, label]) => `<span class="ui-goal-gradient__card" data-pre="${pre}" aria-label="${label}"><span class="ui-goal-gradient__slots">${Array.from({ length: n }, (_, i) => `<i${i < pre ? " data-on" : ""}></i>`).join("")}</span><span class="ui-goal-gradient__left ui-mono">남은 8</span></span>`).join("")}
+          <button type="button" class="ui-button" data-size="s">${icon("check")}도장 찍기</button>
+        </div>`
+			},
+			{
+				id: "von-restorff",
+				ko: "폰 레스토프 효과",
+				en: "Von Restorff effect",
+				also: ["고립 효과", "튀는 것 효과"],
+				keywords: [
+					"혼자 다른 것이 눈에 띔",
+					"하나만 색이 다름",
+					"튀는 것이 기억에 남음",
+					"강조는 하나만"
+				],
+				use: "강조는 화면에 하나만.",
+				diff: {
+					"social-proof": "남들이 아니라 생김새가 끈다",
+					"type-hierarchy": "단계가 아니라 혼자 다름"
+				},
+				tokens: [],
+				wide: true,
+				stage: () => `<div class="demo-screen ui-von-restorff" data-ui="psychology-switch" data-v="one">
+          <span class="ui-von-restorff__chips">${[
+					"평면",
+					"단면",
+					"입면",
+					"배치",
+					"상세"
+				].map((w, i) => `<span class="ui-von-restorff__chip"${i === 3 ? " data-odd" : ""}>${w}</span>`).join("")}</span>
+          ${seg("강조", [
+					["none", "같게"],
+					["one", "하나만"],
+					["all", "모두"]
+				], "one")}
+        </div>`
+			}
+		]
+	};
+	UI.part("hicks-law", (el) => {
+		const out = $(".ui-hicks-law__time", el);
+		const shuffle = () => {
+			const n = +el.dataset.v, opts = $$(".ui-hicks-law__opt", el);
+			const order = opts.map((_, i) => i).sort(() => Math.random() - .5);
+			opts.forEach((o, i) => {
+				o.style.order = order[i];
+				o.hidden = n === 3 ? ![
+					1,
+					3,
+					5
+				].includes(i) : false;
+			});
+			el._t0 = performance.now();
+		};
+		shuffle();
+		on(el, "ui-pick", () => setTimeout(() => {
+			shuffle();
+			out.textContent = "";
+		}));
+		on(el, "click", (e) => {
+			const o = e.target.closest(".ui-hicks-law__opt");
+			if (!o) return;
+			if (o.textContent !== "단면도") {
+				out.textContent = "아님";
+				return;
+			}
+			out.textContent = secs(performance.now() - el._t0);
+			shuffle();
+		});
+	});
+	UI.part("fitts-law", (el) => {
+		on($(".ui-fitts-law__start", el), "click", () => {
+			el._t0 = performance.now();
+			el.dataset.armed = "true";
+		});
+		on(el, "click", (e) => {
+			const t = e.target.closest("[data-t]");
+			if (!t || el.dataset.armed !== "true") return;
+			el.dataset.armed = "false";
+			const out = t.dataset.t === "near" ? $(".ui-fitts-law__near output", el) : $(".ui-fitts-law__far-label output", el);
+			out.textContent = secs(performance.now() - el._t0);
+		});
+	});
+	UI.part("goal-gradient", (el) => on($("button", el), "click", () => {
+		let done = true;
+		$$(".ui-goal-gradient__card", el).forEach((c) => {
+			const next = $("i:not([data-on])", c);
+			if (next) next.setAttribute("data-on", "");
+			const left = $$("i:not([data-on])", c).length;
+			$(".ui-goal-gradient__left", c).textContent = `남은 ${left}`;
+			if (left) done = false;
+		});
+		if (done) setTimeout(() => $$(".ui-goal-gradient__card", el).forEach((c) => {
+			$$("i", c).forEach((x, i) => x.toggleAttribute("data-on", i < +c.dataset.pre));
+			$(".ui-goal-gradient__left", c).textContent = "남은 8";
+		}), 900);
+	}));
+	[
+		basics,
+		buttonStates,
+		form,
+		search,
+		date,
+		feedback$1,
+		loading,
+		indicators,
+		emptyTopic,
+		completion,
+		navigation,
+		menuIcons,
+		listViews,
+		rating,
+		share,
+		layout,
+		webNav,
+		webHero,
+		onboarding,
+		login,
+		checkout,
+		ai,
+		gestures,
+		motion,
+		transitions,
+		typeStyles,
+		typeMotion,
+		scrollEffects,
+		designStyles,
+		darkPatterns,
+		psychology
+	].forEach((t) => UI.topic(t));
+	// src/lib/drawing/draw.ts
+	var PT = .3528;
+	var PX = 3.7795;
+	var BASE = 1200;
+	var CAP = .5;
+	var FLOOR = .02;
+	var SCALES = [
+		200,
+		250,
+		300,
+		800,
+		1e3,
+		1100,
+		1200,
+		2e3,
+		2800,
+		3e3,
+		5e3,
+		6e3,
+		1e4
+	];
+	var THEMES = [
+		"paper",
+		"deck-dark",
+		"cad"
+	];
+	var BAR_M = [
+		5,
+		10,
+		20,
+		50,
+		100,
+		200
+	];
+	var f$2 = (n) => Math.round(n * 100) / 100;
+	var pen = (base, scale = BASE, rule = "B") => {
+		const k = rule === "A" ? BASE / scale : Math.sqrt(BASE / scale);
+		return Math.min(CAP, Math.max(FLOOR, Math.round(base * k * 1e3) / 1e3));
+	};
+	var penK = (scale = BASE, rule = "B") => f$2(rule === "A" ? BASE / scale : Math.sqrt(BASE / scale));
+	var role$2 = (name, d) => {
+		try {
+			const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+			return isNaN(v) ? d : v;
+		} catch (e) {
+			return d;
+		}
+	};
+	var barLength = (scale, max = role$2("--draw-size-bar-max", 28.2), min = role$2("--draw-size-bar-min", 14.1)) => {
+		const fits = BAR_M.filter((m) => m * 1e3 / scale <= max);
+		const m = fits.length ? fits[fits.length - 1] : BAR_M[0];
+		return {
+			m,
+			mm: f$2(m * 1e3 / scale),
+			short: m * 1e3 / scale < min
+		};
+	};
+	var COLOUR = {
+		cut: "cut",
+		outline: "outline",
+		opening: "secondary",
+		mark: "secondary",
+		elevation: "outline",
+		grey: "faint",
+		faint: "faint",
+		hair: "hair",
+		frame: "cut",
+		cell: "cut"
+	};
+	var line = (d, tier = "outline", extra = "") => `<path class="draw-ln" d="${d}" style="--_w:var(--draw-weight-${tier});--_c:var(--draw-line-${COLOUR[tier] || "outline"})"${extra ? " " + extra : ""}/>`;
+	var text$1 = (x, y, s, size = "note", extra = "") => `<text class="draw-tx" x="${f$2(x)}" y="${f$2(y)}" style="font-size:calc(var(--draw-text-${size}) * 1px)"${extra ? " " + extra : ""}>${s}</text>`;
+	var rect = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}z`;
+	var contours = (ys, tier) => ys.map((y, i) => line(`M-20 ${y}C40 ${y - 9} 110 ${y + 11} 220 ${y - 5}`, i % 5 === 0 ? "faint" : tier)).join("");
+	var tree = (x, y, r = 2.2) => `<circle class="draw-fill" cx="${x}" cy="${y}" r="${r}" style="--_f:var(--draw-planting)"/>`;
+	var site = () => `<rect class="draw-fill" x="-60" y="-60" width="320" height="250" style="--_f:var(--draw-ground)"/>
+    <path class="draw-fill" d="M34 20L176 14L184 98L40 102Z" style="--_f:var(--draw-site)"/>
+    ${contours([
+		6,
+		14,
+		22,
+		30,
+		38,
+		46,
+		54,
+		62,
+		70,
+		78,
+		86,
+		96,
+		104,
+		120,
+		128,
+		136
+	], "hair")}
+    ${line("M-20 108L220 108", "grey")}${line("M-20 116L220 116", "grey")}${line("M14 -20L14 108", "grey")}${line("M22 -20L22 108", "grey")}
+    <path class="draw-fill" d="${rect(62, 36, 88, 48)}" style="--_f:var(--draw-platform)"/>
+    <ellipse class="draw-fill" cx="160" cy="34" rx="9" ry="5" style="--_f:var(--draw-water)"/>
+    ${[
+		[50, 30],
+		[56, 88],
+		[154, 88],
+		[166, 60],
+		[46, 60],
+		[168, 76]
+	].map(([x, y]) => tree(x, y)).join("")}
+    <path class="draw-fill" d="${rect(70, 42, 70, 36)}" style="--_f:var(--draw-fill-room)"/>
+    ${line(rect(70, 42, 70, 36), "cut")}${line("M94 42V78M116 42V78M116 60H140", "opening")}
+    <path class="draw-edge" d="M34 20L176 14L184 98L40 102Z"/>`;
+	var W = .67;
+	var walls = [
+		[
+			40,
+			30,
+			120,
+			W
+		],
+		[
+			40,
+			93.33,
+			56,
+			W
+		],
+		[
+			104,
+			93.33,
+			56,
+			W
+		],
+		[
+			40,
+			30,
+			W,
+			64
+		],
+		[
+			159.33,
+			30,
+			W,
+			64
+		],
+		[
+			80 - W / 2,
+			30,
+			W,
+			26
+		],
+		[
+			80 - W / 2,
+			62,
+			W,
+			32
+		],
+		[
+			120 - W / 2,
+			30,
+			W,
+			22
+		],
+		[
+			120 - W / 2,
+			58,
+			W,
+			36
+		],
+		[
+			120,
+			62 - W / 2,
+			16,
+			W
+		],
+		[
+			142,
+			62 - W / 2,
+			18,
+			W
+		]
+	];
+	var plan = () => `<rect class="draw-fill" x="-60" y="-60" width="320" height="250" style="--_f:var(--draw-site)"/>
+    ${[
+		40,
+		80,
+		120,
+		160
+	].map((x) => line(`M${x} 18V106`, "hair", "stroke-dasharray=\"4 1 1 1\"")).join("")}
+    ${[
+		30,
+		62,
+		94
+	].map((y) => line(`M28 ${y}H172`, "hair", "stroke-dasharray=\"4 1 1 1\"")).join("")}
+    <path class="draw-fill" d="${rect(40, 30, 120, 64)}" style="--_f:var(--draw-fill-room)"/>
+    ${walls.map(([x, y, w, h]) => `<path class="draw-poche" d="${rect(x, y, w, h)}"/>`).join("")}
+    ${line("M80 56A6 6 0 0 1 86 62M120 52A6 6 0 0 0 114 58M136 62A6 6 0 0 0 142 56", "opening")}
+    ${line("M52 30V31M68 30V31M92 30V31M108 30V31M132 30V31M148 30V31", "opening")}
+    ${line("M40 101H160", "faint")}${line("M96 94V101M104 94V101", "faint")}`;
+	var section$1 = () => `<rect class="draw-fill" x="-60" y="70" width="320" height="8" style="--_f:var(--draw-line-hair)"/>
+    ${[56, 42].map((y) => [
+		50,
+		66,
+		82,
+		98,
+		114,
+		130,
+		146
+	].map((x) => line(rect(x, y + 3, 8, 8), "elevation")).join("")).join("")}
+    ${[
+		50,
+		66,
+		82,
+		98,
+		114,
+		130,
+		146
+	].map((x) => line(rect(x, 59, 8, 8), "elevation")).join("")}
+    ${[
+		[
+			40,
+			69.2,
+			120,
+			.8
+		],
+		[
+			40,
+			55.2,
+			120,
+			.8
+		],
+		[
+			40,
+			41.2,
+			120,
+			.8
+		],
+		[
+			38,
+			27,
+			124,
+			1
+		],
+		[
+			40,
+			28,
+			W,
+			42
+		],
+		[
+			159.33,
+			28,
+			W,
+			42
+		]
+	].map(([x, y, w, h]) => `<path class="draw-poche" d="${rect(x, y, w, h)}"/>`).join("")}
+    ${line("M-20 70H220", "cut")}`;
+	var GROUNDS = {
+		site: {
+			draw: site,
+			scale: 1200,
+			box: [
+				0,
+				0,
+				200,
+				130
+			],
+			ko: "배치도"
+		},
+		plan: {
+			draw: plan,
+			scale: 300,
+			box: [
+				0,
+				0,
+				200,
+				130
+			],
+			ko: "평면도"
+		},
+		section: {
+			draw: section$1,
+			scale: 300,
+			box: [
+				0,
+				0,
+				200,
+				100
+			],
+			ko: "단면도"
+		},
+		none: {
+			draw: () => "",
+			scale: 1200,
+			box: [
+				0,
+				0,
+				200,
+				130
+			],
+			ko: "빈 종이"
+		}
+	};
+	var sheet = (o = {}, marks = "") => {
+		const g = GROUNDS[o.ground || "site"] || GROUNDS.site;
+		const scale = +o.scale || g.scale, rule = o.rule || "B";
+		let view = o.view || g.box, zoomed = "";
+		const z = UI.draw.zoomNow;
+		if (z) {
+			const zz = z === "fit" ? 1 : +z;
+			UI.draw.lastZoom = zz;
+			zoomed = ` width="${f$2(view[2] * zz * PX)}" height="${f$2(view[3] * zz * PX)}" data-zoom="${zz}"`;
+		}
+		return `<svg class="draw-sheet${zoomed ? " draw-sheet--zoomed" : ""}"${zoomed} data-draw-theme="${o.theme || "paper"}" viewBox="${view.map(f$2).join(" ")}" preserveAspectRatio="xMidYMid meet" style="--_k:${penK(scale, rule)}" role="img" aria-label="${o.label || g.ko}"><g class="draw-ground" aria-hidden="true">${g.draw()}</g>${marks}</svg>`;
+	};
+	UI.draw = {
+		PT,
+		PX,
+		BASE,
+		SCALES,
+		THEMES,
+		GROUNDS,
+		pen,
+		penK,
+		barLength,
+		line,
+		text: text$1,
+		rect,
+		sheet,
+		f: f$2,
+		labels: {
+			theme: "도면 테마",
+			paper: "밝은 종이",
+			"deck-dark": "어두운 장표",
+			cad: "CAD 출력",
+			medium: "쓰는 곳",
+			deck: "장표",
+			web: "웹",
+			firm: "사무소 CAD",
+			scale: "축척"
+		}
+	};
+	// src/lib/drawing/topics/orient.ts
+	var { attrs: attrs$5 } = UI;
+	var D$4 = UI.draw;
+	var north = (p, x, y) => {
+		const shape = p.form === "firm" ? "<g class=\"draw-north-arrow__block\"><circle r=\"6\"/><path d=\"M0 6V-6\"/><path class=\"draw-north-arrow__head\" d=\"M0 -6L2.2 3L0 1.6Z\"/></g>" : "<circle class=\"draw-north-arrow__ring\"/><rect class=\"draw-north-arrow__bar\"/>";
+		const letter = p.letter === "true" ? "<text class=\"draw-tx draw-north-arrow__n\" data-anchor=\"middle\" x=\"0\" y=\"0\">N</text>" : "";
+		return `<g ${attrs$5("north-arrow", p)} data-mark transform="translate(${x} ${y}) rotate(${+p.rotation || 0})">${shape}${letter}</g>`;
+	};
+	var orient = {
+		id: "orient",
+		ko: "방향과 축척",
+		en: "Orientation and scale",
+		group: "parts",
+		system: "drawing",
+		note: "도면이 어느 쪽을 향하고 얼마나 줄였는지 알려 주는 표시",
+		items: [
+			{
+				zoom: 1.5,
+				id: "north-arrow",
+				ko: "방위표",
+				en: "North arrow",
+				also: [
+					"방위",
+					"북쪽 표시",
+					"노스 마크"
+				],
+				keywords: [
+					"북쪽이 어디인지",
+					"원 안에 막대",
+					"N 글자",
+					"도면 방향"
+				],
+				use: "평면도와 배치도에서 북쪽을 알려 줄 때.",
+				rules: ["축척 막대 왼쪽에 둔다.", "단면도와 북쪽이 위인 키맵에는 두지 않는다."],
+				diff: { "scale-bar": "방향을, 축척 막대는 크기를 알려 준다" },
+				props: {
+					form: ["deck", "firm"],
+					letter: ["false", "true"],
+					rotation: [
+						"0",
+						"330",
+						"15",
+						"90"
+					],
+					theme: D$4.THEMES
+				},
+				labels: {
+					form: "모양",
+					letter: "N 글자",
+					rotation: "회전",
+					deck: "장표 (원과 막대)",
+					firm: "사무소 CAD 블록",
+					0: "0°",
+					330: "-30°",
+					15: "15°",
+					90: "90°"
+				},
+				parts: {
+					ring: "원",
+					bar: "북쪽 막대",
+					head: "화살 (CAD 블록)",
+					n: "N 글자"
+				},
+				tokens: [
+					"draw/size-north-deck",
+					"draw/size-north-firm",
+					"draw/size-bar-line",
+					"draw/text-north",
+					"draw/text-mark",
+					"draw/mark-ink",
+					"draw/paper"
+				],
+				render: (p) => D$4.sheet({
+					ground: "site",
+					view: [
+						150,
+						108,
+						48,
+						28
+					],
+					theme: p.theme,
+					label: "배치도의 방위표"
+				}, north(p, 174, 123))
+			},
+			{
+				zoom: 2,
+				wide: true,
+				id: "scale-bar",
+				ko: "축척 막대",
+				en: "Scale bar",
+				also: [
+					"스케일 바",
+					"막대 축척",
+					"그래픽 축척"
+				],
+				keywords: [
+					"몇 미터인지",
+					"0 과 길이",
+					"양 끝 눈금",
+					"도면 크기 가늠"
+				],
+				use: "장표와 웹에 올리는 도면에서 크기를 가늠하게 할 때.",
+				rules: [
+					"0과 길이(m)만 쓴다. 비율 글자와 중간 눈금은 넣지 않는다.",
+					"길이는 축척에 맞춰 딱 떨어지는 값으로 정한다.",
+					"CAD 도면에는 그리지 않는다. CAD 도면은 도면 제목 아래 SCALE : 1/n 글자로 축척을 적는다."
+				],
+				diff: {
+					"north-arrow": "크기를, 방위표는 방향을 알려 준다",
+					"north-scale-pair": "막대 하나만, 세트는 방위표와 함께 모서리에 둔다"
+				},
+				props: {
+					scale: [
+						"1200",
+						"5000",
+						"2000",
+						"300"
+					],
+					medium: [
+						"deck",
+						"web",
+						"cad-sheet"
+					],
+					theme: D$4.THEMES
+				},
+				labels: {
+					1200: "1:1200",
+					5e3: "1:5000",
+					2e3: "1:2000",
+					300: "1:300",
+					"cad-sheet": "CAD 도면 (막대 없음)"
+				},
+				parts: {
+					line: "막대 선",
+					tick: "끝 눈금",
+					figure: "0 과 길이 글자",
+					ratio: "축척 글자 (CAD)"
+				},
+				tokens: [
+					"draw/size-bar-line",
+					"draw/size-bar-tick",
+					"draw/size-bar-min",
+					"draw/size-bar-max",
+					"draw/text-bar",
+					"draw/text-scale",
+					"draw/size-north-deck",
+					"draw/mark-ink",
+					"draw/ink"
+				],
+				render: (p) => p.medium === "cad-sheet" ? D$4.sheet({
+					ground: "site",
+					view: [
+						88,
+						20,
+						26,
+						13
+					],
+					theme: p.theme,
+					scale: +p.scale,
+					label: "CAD 도면의 축척 글자"
+				}, bar(p, 90, 28)) : D$4.sheet({
+					ground: "site",
+					view: [
+						82,
+						21,
+						48,
+						24
+					],
+					theme: p.theme,
+					scale: +p.scale,
+					label: "배치도의 축척 막대"
+				}, bar(p, 90, 36))
+			},
+			{
+				zoom: 1.5,
+				wide: true,
+				id: "north-scale-pair",
+				ko: "방위·축척 세트",
+				en: "North and scale pair",
+				also: [
+					"방위표와 축척 막대",
+					"방위 축척",
+					"노스 스케일"
+				],
+				keywords: [
+					"도면 모서리",
+					"방위표 오른쪽에 막대",
+					"왼쪽 아래",
+					"한 세트로"
+				],
+				use: "장표나 웹의 도면 한 장에 방위표와 축척 막대를 함께 둘 때.",
+				rules: [
+					"왼쪽 아래 모서리가 먼저다. 가려지면 오른쪽 아래, 왼쪽 위, 오른쪽 위 순서로 옮긴다.",
+					"축척과 방향이 같은 도면에는 한 세트만 둔다.",
+					"단면도에는 막대만 둔다. 북쪽이 위인 키맵에는 방위표를 두지 않고, 작은 겹친 지도에는 둘 다 두지 않는다."
+				],
+				diff: { "scale-bar": "막대 하나가 아니라 방위표와 함께 모서리에 놓는 세트" },
+				props: {
+					corner: [
+						"bl",
+						"br",
+						"tl",
+						"tr"
+					],
+					"bar-only": ["false", "true"],
+					scale: [
+						"1200",
+						"5000",
+						"2000",
+						"300"
+					],
+					theme: D$4.THEMES
+				},
+				labels: {
+					corner: "모서리",
+					bl: "왼쪽 아래",
+					br: "오른쪽 아래",
+					tl: "왼쪽 위",
+					tr: "오른쪽 위",
+					"bar-only": "막대만 (단면도)",
+					false: "아니오",
+					true: "예",
+					1200: "1:1200",
+					5e3: "1:5000",
+					2e3: "1:2000",
+					300: "1:300"
+				},
+				parts: {
+					arrow: "방위표",
+					bar: "축척 막대"
+				},
+				tokens: [
+					"draw/size-pair-gap",
+					"draw/size-inset",
+					"draw/size-north-deck",
+					"draw/size-bar-line",
+					"draw/size-bar-tick",
+					"draw/text-bar",
+					"draw/mark-ink"
+				],
+				render: (p) => D$4.sheet({
+					ground: "site",
+					view: PAIR_VIEW,
+					theme: p.theme,
+					scale: +p.scale,
+					label: "도면 모서리의 방위·축척 세트"
+				}, D$4.line(D$4.rect(...PAIR_VIEW), "opening") + pair(p))
+			}
+		]
+	};
+	var bar = (p, x, y) => {
+		const s = +p.scale || 1200;
+		if (p.medium === "cad-sheet") return `<g ${attrs$5("scale-bar", p)} data-mark transform="translate(${x} ${y})"><text class="draw-tx draw-scale-bar__ratio" x="0" y="0">SCALE : 1/${s}</text></g>`;
+		const L = D$4.barLength(s);
+		return `<g ${attrs$5("scale-bar", p)} data-mark transform="translate(${x} ${y})" style="--_L:${L.mm}"><rect class="draw-scale-bar__line"/><rect class="draw-scale-bar__tick"/><rect class="draw-scale-bar__tick" data-end="end"/><text class="draw-tx draw-scale-bar__fig" data-anchor="middle" x="0" y="0">0</text><text class="draw-tx draw-scale-bar__fig" data-anchor="middle" data-end="end" x="0" y="0">${L.m} m</text></g>`;
+	};
+	var PAIR_VIEW = [
+		62,
+		24,
+		42,
+		15
+	];
+	var pair = (p) => {
+		const role = (n, d) => {
+			try {
+				return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--draw-" + n)) || d;
+			} catch (e) {
+				return d;
+			}
+		};
+		const d = role("size-north-deck", 6), gap = role("size-pair-gap", 2.82), inset = role("size-inset", 3.53);
+		const L = D$4.barLength(+p.scale || 1200).mm;
+		const only = p["bar-only"] === "true";
+		const w = only ? L : d + gap + L;
+		const [vx, vy, vw, vh] = PAIR_VIEW;
+		const left = p.corner === "br" || p.corner === "tr" ? vx + vw - inset - w : vx + inset;
+		const base = p.corner === "tl" || p.corner === "tr" ? vy + inset + d : vy + vh - inset;
+		const arrow = only ? "" : north({
+			form: "deck",
+			letter: "false",
+			rotation: "0",
+			theme: p.theme
+		}, 0, 0);
+		return `<g ${attrs$5("north-scale-pair", p)} data-mark transform="translate(${D$4.f(left)} ${D$4.f(base)})">` + (only ? "" : `<g class="draw-north-scale-pair__arrow">${arrow}</g>`) + `<g class="draw-north-scale-pair__bar">${bar({
+			scale: p.scale,
+			medium: "deck",
+			theme: p.theme
+		}, 0, 0)}</g></g>`;
+	};
+	UI.draw.north = north;
+	UI.draw.bar = bar;
+	// src/lib/drawing/topics/marks.ts
+	var { attrs: attrs$4 } = UI;
+	var D$3 = UI.draw;
+	var numbered = (id, p, x, y, n) => `<g ${attrs$4(id, {
+		...p,
+		number: String(n)
+	})} data-mark transform="translate(${x} ${y})"><circle class="${"draw-" + id}__dot"/><text class="draw-tx ${"draw-" + id}__fig" data-anchor="middle" x="0" y="0">${n}</text></g>`;
+	var mass = () => `<path class="draw-fill" d="${D$3.rect(70, 42, 70, 36)}" style="--_f:var(--draw-building)"/>`;
+	var STAGE_X = [
+		76,
+		85,
+		94,
+		103,
+		112
+	];
+	var STAGE_Y = 64;
+	var stages = (p) => {
+		const states = [
+			"past",
+			"past",
+			p.state,
+			"next",
+			"next"
+		];
+		const done = p.state === "next" ? STAGE_X[1] : STAGE_X[2];
+		const pts = STAGE_X.map((x, i) => i === 2 ? `<g ${attrs$4("stage-point", p)} data-mark transform="translate(${x} ${STAGE_Y})"><circle class="draw-stage-point__dot"/></g>` : `<g class="draw-stage-point__other" data-state="${states[i]}" transform="translate(${x} ${STAGE_Y})"><circle class="draw-stage-point__dot"/></g>`).join("");
+		return `<path class="draw-stage-point__track" data-done="true" d="M${STAGE_X[0] - 6} ${STAGE_Y}H${done}"/><path class="draw-stage-point__track" d="M${done} ${STAGE_Y}H${STAGE_X[4] + 6}"/>${pts}`;
+	};
+	var entry = (p, x, y) => `<g ${attrs$4("entry-mark", p)} data-mark transform="translate(${x} ${y}) rotate(${+p.rotation || 0})"><rect class="draw-entry-mark__tri"/></g>`;
+	var marks = {
+		id: "marks",
+		ko: "번호와 표시",
+		en: "Numbers and marks",
+		group: "parts",
+		system: "drawing",
+		note: "도면 위의 자리, 순서, 단계, 들어가는 곳을 짚어 주는 작은 기호",
+		items: [
+			{
+				zoom: 1.5,
+				id: "place-mark",
+				ko: "장소 번호",
+				en: "Place mark",
+				also: [
+					"위치 번호",
+					"번호 원",
+					"넘버링"
+				],
+				keywords: [
+					"검은 원 안에 흰 숫자",
+					"도면 위 자리 표시",
+					"본문과 짝지은 번호",
+					"배치도 번호"
+				],
+				use: "도면의 한 자리를 번호로 짚고 본문에서 같은 번호로 설명할 때.",
+				rules: ["건물을 검게 칠한 도면에서는 순서 번호를 쓴다.", "기호 뒤에 흰 바탕을 깔지 않는다."],
+				diff: { "sequence-mark": "속이 채워진 원, 순서 번호는 속이 빈 원이다" },
+				props: {
+					number: [
+						"1",
+						"2",
+						"12"
+					],
+					theme: D$3.THEMES
+				},
+				labels: { number: "숫자" },
+				parts: {
+					dot: "채운 원",
+					fig: "숫자"
+				},
+				tokens: [
+					"draw/size-mark",
+					"draw/text-mark",
+					"draw/mark-ink",
+					"draw/mark-on-ink"
+				],
+				render: (p) => {
+					const n = +p.number || 1;
+					return D$3.sheet({
+						ground: "site",
+						view: [
+							116,
+							24,
+							48,
+							24
+						],
+						at: [144, 37.5],
+						theme: p.theme,
+						label: "배치도의 장소 번호"
+					}, numbered("place-mark", p, 128, 43, n) + numbered("place-mark", p, 160, 36, n + 1) + numbered("place-mark", p, 142, 32.5, n + 2));
+				}
+			},
+			{
+				zoom: 1.5,
+				id: "sequence-mark",
+				ko: "순서 번호",
+				en: "Sequence mark",
+				also: [
+					"테두리 번호",
+					"빈 원 번호",
+					"동선 순서"
+				],
+				keywords: [
+					"흰 원에 검은 테두리",
+					"검게 칠한 건물 위",
+					"순서대로",
+					"동선 번호"
+				],
+				use: "건물을 검게 칠한 도면 위에 번호를 둘 때.",
+				rules: ["그런 도면에서는 모든 번호를 이 모양으로 쓴다.", "순서가 있으면 1부터 차례로 둔다."],
+				diff: { "place-mark": "속이 빈 원이어서 검은 건물 위에서도 보인다" },
+				props: {
+					number: [
+						"1",
+						"2",
+						"12"
+					],
+					theme: D$3.THEMES
+				},
+				labels: { number: "숫자" },
+				parts: {
+					dot: "테두리 원",
+					fig: "숫자"
+				},
+				tokens: [
+					"draw/size-mark",
+					"draw/size-mark-edge",
+					"draw/text-mark",
+					"draw/mark-ink",
+					"draw/paper",
+					"draw/building"
+				],
+				render: (p) => {
+					const n = +p.number || 1;
+					return D$3.sheet({
+						ground: "site",
+						view: [
+							104,
+							58,
+							44,
+							22
+						],
+						theme: p.theme,
+						label: "검게 칠한 건물 위의 순서 번호"
+					}, mass() + numbered("sequence-mark", p, 113, 64, n) + numbered("sequence-mark", p, 124, 72, n + 1) + numbered("sequence-mark", p, 134, 63, n + 2));
+				}
+			},
+			{
+				zoom: 2,
+				id: "stage-point",
+				ko: "단계 점",
+				en: "Stage point",
+				also: [
+					"진행 점",
+					"단계 표시",
+					"타임라인 점"
+				],
+				keywords: [
+					"진행 선 위의 빈 점",
+					"지난 단계",
+					"지금 단계",
+					"다음 단계"
+				],
+				use: "일의 진행이나 시간 순서를 한 줄로 보여 줄 때.",
+				rules: ["지금 단계만 크게, 지난 단계는 진한 테두리로, 다음 단계는 흐린 테두리로 둔다.", "숫자는 넣지 않는다."],
+				diff: { "sequence-mark": "숫자 없는 점이고 도면이 아니라 진행 선 위에 놓는다" },
+				props: {
+					state: [
+						"now",
+						"past",
+						"next"
+					],
+					theme: D$3.THEMES
+				},
+				labels: {
+					state: "상태",
+					now: "지금",
+					past: "지난 단계",
+					next: "다음 단계"
+				},
+				parts: {
+					dot: "빈 점",
+					track: "진행 선"
+				},
+				tokens: [
+					"draw/size-mark",
+					"draw/size-mark-edge",
+					"draw/size-bar-line",
+					"draw/mark-ink",
+					"draw/line-secondary",
+					"draw/paper"
+				],
+				render: (p) => D$3.sheet({
+					ground: "none",
+					view: [
+						70,
+						52,
+						48,
+						24
+					],
+					theme: p.theme,
+					label: "진행 선 위의 단계 점"
+				}, stages(p))
+			},
+			{
+				zoom: 3,
+				id: "entry-mark",
+				ko: "진입 표시",
+				en: "Entry mark",
+				also: [
+					"출입구 표시",
+					"입구 삼각형",
+					"주출입구"
+				],
+				keywords: [
+					"안쪽을 가리키는 삼각형",
+					"건물 입구",
+					"주출입구는 채움",
+					"부출입구는 빈 삼각형"
+				],
+				use: "평면도나 배치도에서 건물에 들어가는 곳을 짚을 때.",
+				rules: [
+					"삼각형 끝을 건물 외곽선 위에 두고 안쪽을 향하게 한다.",
+					"주출입구는 채운 삼각형, 부출입구는 빈 삼각형이다.",
+					"막대 꼬리와 흰 바탕을 달지 않는다."
+				],
+				diff: { "place-mark": "자리가 아니라 들어가는 방향을 알려 준다" },
+				props: {
+					kind: ["main", "secondary"],
+					medium: ["firm", "deck"],
+					rotation: [
+						"0",
+						"90",
+						"180",
+						"270"
+					],
+					theme: D$3.THEMES
+				},
+				labels: {
+					kind: "종류",
+					main: "주출입구 (채움)",
+					secondary: "부출입구 (빈 삼각형)",
+					rotation: "회전",
+					0: "0°",
+					90: "90°",
+					180: "180°",
+					270: "270°"
+				},
+				parts: { tri: "삼각형" },
+				tokens: [
+					"draw/size-entry-base",
+					"draw/size-entry-height",
+					"draw/size-entry-edge",
+					"draw/size-deck-k",
+					"draw/mark-ink"
+				],
+				render: (p) => D$3.sheet({
+					ground: "plan",
+					view: [
+						88,
+						87,
+						24,
+						12
+					],
+					theme: p.theme,
+					label: "평면도 입구의 진입 표시"
+				}, entry(p, 100, 94))
+			}
+		]
+	};
+	UI.draw.mark = (kind, n, x = 0, y = 0, p = {}) => numbered(kind === "sequence" ? "sequence-mark" : "place-mark", p, x, y, n);
+	// src/lib/drawing/topics/labels.ts
+	var { attrs: attrs$3 } = UI;
+	var D$2 = UI.draw;
+	var tx$1 = (cls, x, y, s, more = "") => `<text class="draw-tx ${cls}" x="${D$2.f(x)}" y="${D$2.f(y)}"${more ? " " + more : ""}>${s}</text>`;
+	var LEADERS = [{
+		name: "포장면",
+		dot: [114, 39.5],
+		row: 34
+	}, {
+		name: "건물",
+		dot: [119, 48],
+		row: 38
+	}];
+	var LEAD_COL = 126;
+	var leader = (p) => {
+		const m = (x) => p.side === "left" ? 256 - x : x;
+		const col = m(LEAD_COL), anchor = p.side === "left" ? " data-anchor=\"end\"" : "";
+		const one = (l) => {
+			const [x, y] = [m(l.dot[0]), l.dot[1]];
+			return `<path class="draw-leader-label__line" d="${p.bend === "elbow" ? `M${x} ${y}V${l.row}H${col}` : `M${x} ${y}L${col} ${l.row}`}"/>` + (p.dot === "true" ? `<circle class="draw-leader-label__dot" cx="${x}" cy="${y}"/>` : "") + tx$1("draw-leader-label__name", col, l.row, l.name, anchor.trim());
+		};
+		return `<g ${attrs$3("leader-label", p)} data-mark>${LEADERS.map(one).join("")}</g>`;
+	};
+	var ROOMS = [
+		{
+			n: 1,
+			name: "다목적실",
+			area: "230 m²",
+			at: [60, 62]
+		},
+		{
+			n: 2,
+			name: "로비",
+			area: "230 m²",
+			at: [108, 47]
+		},
+		{
+			n: 3,
+			name: "사무실",
+			area: "115 m²",
+			at: [140, 46]
+		},
+		{
+			n: 4,
+			name: "창고",
+			area: "115 m²",
+			at: [140, 65.6]
+		}
+	];
+	var ROOMS_SITE = [
+		{
+			n: 1,
+			name: "다목적실",
+			area: "1,244 m²",
+			at: [82, 60.5]
+		},
+		{
+			n: 2,
+			name: "로비",
+			area: "1,140 m²",
+			at: [105, 60.5]
+		},
+		{
+			n: 3,
+			name: "사무실",
+			area: "622 m²",
+			at: [128, 56.5]
+		},
+		{
+			n: 4,
+			name: "창고",
+			area: "622 m²",
+			at: [128, 64.5]
+		}
+	];
+	var room = (p) => {
+		const two = p.lines === "two";
+		let body;
+		if (p.mode === "number") body = ROOMS_SITE.map((r) => tx$1("draw-room-name__number", r.at[0], r.at[1], r.n, "data-anchor=\"middle\"")).join("") + `<g class="draw-room-name__list">${ROOMS_SITE.map((r, i) => `<text class="draw-tx draw-room-name__row" x="144" y="56" style="--_i:${i}">${r.n}  ${r.name}${two ? `<tspan class="draw-room-name__row-area">  ${r.area}</tspan>` : ""}</text>`).join("")}</g>`;
+		else body = ROOMS.slice(1, 3).map((r) => tx$1("draw-room-name__name", r.at[0], r.at[1], r.name, "data-anchor=\"middle\"") + (two ? tx$1("draw-room-name__area", r.at[0], r.at[1], r.area, "data-anchor=\"middle\"") : "")).join("");
+		return `<g ${attrs$3("room-name", p)} data-mark>${body}</g>`;
+	};
+	var KEY_ROWS = {
+		site: {
+			kind: "fill",
+			role: "site",
+			name: "대지"
+		},
+		edge: {
+			kind: "dash",
+			name: "대지 경계"
+		},
+		building: {
+			kind: "line",
+			name: "건물"
+		},
+		planting: {
+			kind: "mark",
+			role: "planting",
+			name: "식재"
+		},
+		platform: {
+			kind: "fill",
+			role: "platform",
+			name: "포장면"
+		},
+		water: {
+			kind: "fill",
+			role: "water",
+			name: "수공간"
+		}
+	};
+	var KEY_SETS = {
+		5: [
+			"site",
+			"edge",
+			"building",
+			"planting",
+			"water"
+		],
+		3: [
+			"edge",
+			"building",
+			"planting"
+		],
+		6: [
+			"site",
+			"edge",
+			"building",
+			"platform",
+			"planting",
+			"water"
+		]
+	};
+	var swatch = (r) => {
+		if (r.kind === "fill") return `<rect class="draw-key__swatch draw-key__fill" style="--_f:${r.color || `var(--draw-${r.role})`}"/>`;
+		if (r.kind === "mark") return `<circle class="draw-key__mark" style="--_f:${r.color || `var(--draw-${r.role})`}"/>`;
+		return `<g class="draw-key__run"><path class="draw-key__${r.kind}" d="M0 0H1"/></g>`;
+	};
+	var key = (p, x, y, list) => {
+		const rows = (list || (KEY_SETS[p.rows] || KEY_SETS[5]).map((k) => KEY_ROWS[k])).map((r, i) => {
+			return `<g class="draw-key__row" data-kind="${r.kind}" style="--_i:${i % 3 + 1};--_c:${Math.floor(i / 3)}">${swatch(r)}<text class="draw-tx draw-key__text">${r.name}</text></g>`;
+		}).join("");
+		return `<g ${attrs$3("key", p)} data-mark transform="translate(${x} ${y})"><text class="draw-tx draw-key__head" data-w="bold">범례</text>${rows}</g>`;
+	};
+	var PIC = {
+		x: 4,
+		y: 2,
+		w: 56,
+		h: 17
+	};
+	var caption = (p) => {
+		const pic = `<svg class="draw-caption__pic" x="${PIC.x}" y="${PIC.y}" width="${PIC.w}" height="${PIC.h}" viewBox="62 30 100 30.4" preserveAspectRatio="xMidYMid slice" style="--_k:1"><g class="draw-ground" aria-hidden="true">${D$2.GROUNDS.site.draw()}</g></svg>`;
+		const y = PIC.y + PIC.h;
+		const lines = tx$1("draw-caption__text", PIC.x, y, "대지와 건물 배치, 1:1200") + (p.lines === "two" ? tx$1("draw-caption__text", PIC.x, y, "점선은 대지 경계, 가운데 사각형이 건물", "data-line=\"2\"") : "");
+		return `<g ${attrs$3("caption", p)} data-mark>${pic}${lines}</g>`;
+	};
+	var title = (p) => {
+		const s = p["scale-text"] === "true";
+		if (p.form === "firm") return `<g ${attrs$3("view-title", p)} data-mark transform="translate(116 110)"><rect class="draw-view-title__line"/>` + tx$1("draw-view-title__name", 0, 0, "1층 평면도") + tx$1("draw-view-title__number", 0, 0, "01", "data-anchor=\"end\"") + (s ? tx$1("draw-view-title__scale", 0, 0, `SCALE : 1/${p.scale}`) : "") + "</g>";
+		return `<g ${attrs$3("view-title", p)} data-mark>` + tx$1("draw-view-title__name", 40, 26, `1층 평면도${s ? `<tspan class="draw-view-title__scale" dx="2">1:${p.scale}</tspan>` : ""}`) + "</g>";
+	};
+	var labels = {
+		id: "labels",
+		ko: "이름과 글",
+		en: "Names and text",
+		group: "parts",
+		system: "drawing",
+		note: "도면 위의 이름, 범례, 캡션, 도면 제목: 글자 높이는 종이 위 mm",
+		items: [
+			{
+				zoom: 2,
+				wide: true,
+				id: "leader-label",
+				ko: "지시선 이름",
+				en: "Leader label",
+				also: [
+					"지시선",
+					"인출선",
+					"리더"
+				],
+				keywords: [
+					"점과 선으로 가리키는 이름",
+					"도면 속 물건 이름",
+					"꺾인 선",
+					"상자 없는 이름"
+				],
+				use: "도면 안에 이름을 넣을 자리가 없을 때 선을 끌어내 이름을 달 때.",
+				rules: [
+					"점으로 물건을 짚고, 선은 곧게 또는 한 번만 직각으로 꺾는다.",
+					"한 도면의 이름들은 같은 세로선에 맞춘다.",
+					"상자나 흰 테두리는 두지 않는다."
+				],
+				diff: { "room-name": "실명은 방 안에 바로 쓰고, 지시선 이름은 밖으로 끌어낸다" },
+				props: {
+					bend: ["straight", "elbow"],
+					side: ["right", "left"],
+					dot: ["true", "false"],
+					medium: ["firm", "deck"],
+					theme: D$2.THEMES
+				},
+				labels: {
+					bend: "선 모양",
+					straight: "곧은 선",
+					elbow: "한 번 꺾임",
+					side: "이름 쪽",
+					right: "오른쪽",
+					left: "왼쪽",
+					dot: "끝 점",
+					true: "있음",
+					false: "없음",
+					firm: "사무소 CAD (0.1 mm 선)",
+					deck: "장표 (CAD x 1.2)"
+				},
+				parts: {
+					line: "지시선",
+					dot: "끝 점",
+					name: "이름"
+				},
+				tokens: [
+					"draw/size-leader-line",
+					"draw/size-leader-max",
+					"draw/size-leader-dot",
+					"draw/size-deck-k",
+					"draw/text-note",
+					"draw/text-label",
+					"draw/mark-ink",
+					"draw/ink",
+					"draw/paper"
+				],
+				render: (p) => D$2.sheet({
+					ground: "site",
+					view: [
+						108,
+						29,
+						40,
+						20
+					],
+					theme: p.theme,
+					label: "배치도의 지시선 이름"
+				}, leader(p))
+			},
+			{
+				zoom: 2,
+				wide: true,
+				id: "room-name",
+				ko: "실명",
+				en: "Room name",
+				also: [
+					"방 이름",
+					"실 이름",
+					"실 번호"
+				],
+				keywords: [
+					"방 안에 쓰는 이름",
+					"면적 둘째 줄",
+					"번호와 목록",
+					"평면도 글자"
+				],
+				use: "평면도에 방 이름을 쓸 때.",
+				rules: ["방 한가운데에 실명을 쓰고, 필요하면 아래 줄에 면적을 쓴다.", "1:600보다 작게 줄인 도면에서는 방에 번호만 쓰고 도면 옆에 번호와 이름 목록을 둔다."],
+				diff: { "leader-label": "지시선 이름은 방이 좁을 때 밖으로 끌어낸다" },
+				props: {
+					mode: ["inside", "number"],
+					lines: ["one", "two"],
+					theme: D$2.THEMES
+				},
+				labels: {
+					mode: "쓰는 방식",
+					inside: "방 안에 이름",
+					number: "번호와 목록",
+					lines: "줄 수",
+					one: "이름만",
+					two: "이름과 면적"
+				},
+				parts: {
+					name: "실명",
+					area: "면적",
+					number: "실 번호",
+					list: "번호 목록"
+				},
+				tokens: [
+					"draw/text-room",
+					"draw/text-room-number",
+					"draw/text-note",
+					"draw/fill-room",
+					"draw/ink",
+					"draw/line-secondary"
+				],
+				render: (p) => p.mode === "number" ? D$2.sheet({
+					ground: "site",
+					view: [
+						76,
+						44,
+						86,
+						32
+					],
+					at: [124, 60],
+					theme: p.theme,
+					label: "1:1200 배치도의 실 번호와 목록"
+				}, room(p)) : D$2.sheet({
+					ground: "plan",
+					view: [
+						96,
+						34,
+						52,
+						26
+					],
+					theme: p.theme,
+					label: "평면도의 실명"
+				}, room(p))
+			},
+			{
+				zoom: 1,
+				wide: true,
+				id: "key",
+				ko: "범례",
+				en: "Key",
+				also: [
+					"레전드",
+					"도면 범례",
+					"지도 범례"
+				],
+				keywords: [
+					"색 칩과 이름",
+					"선 종류 설명",
+					"점선은 대지 경계",
+					"도면 옆 설명 상자"
+				],
+				use: "도면에 쓴 색, 선, 기호가 무엇인지 알려 줄 때.",
+				rules: [
+					"범례 하나는 한 덩어리로 둔다.",
+					"도면의 범례와 그래프의 범례를 섞지 않는다.",
+					"도면에 실제로 쓴 것만 넣는다."
+				],
+				props: {
+					rows: [
+						"3",
+						"5",
+						"6"
+					],
+					theme: D$2.THEMES
+				},
+				labels: {
+					rows: "줄 수",
+					5: "5줄 (면, 점선, 선, 기호)",
+					3: "3줄",
+					6: "6줄 (포장면 포함)"
+				},
+				parts: {
+					head: "제목",
+					swatch: "색 칩",
+					mark: "기호 칩",
+					run: "선 칩",
+					text: "이름"
+				},
+				tokens: [
+					"draw/size-swatch-w",
+					"draw/size-swatch-h",
+					"draw/size-key-pitch",
+					"draw/size-key-gap",
+					"draw/text-label",
+					"draw/site",
+					"draw/platform",
+					"draw/planting",
+					"draw/water",
+					"draw/site-edge",
+					"draw/dash-site-w",
+					"draw/dash-site-on",
+					"draw/dash-site-off",
+					"draw/line-cut",
+					"draw/weight-cut",
+					"draw/line-faint",
+					"draw/ink"
+				],
+				render: (p) => D$2.sheet({
+					ground: "site",
+					view: [
+						-14,
+						50,
+						90,
+						45
+					],
+					at: [22, 64],
+					theme: p.theme,
+					label: "배치도 옆 범례"
+				}, key(p, -11, 55))
+			},
+			{
+				zoom: 1,
+				id: "caption",
+				ko: "캡션",
+				en: "Caption",
+				also: ["그림 설명", "사진 설명"],
+				keywords: [
+					"그림 아래 글",
+					"왼쪽 맞춤 설명",
+					"이름표 크기 글자"
+				],
+				use: "그림이나 도면 아래에 무엇인지 적을 때.",
+				rules: ["그림 아래 가장자리에서 조금 띄우고, 그림 왼쪽 끝에 맞춘다."],
+				diff: { "view-title": "도면 제목은 도면 이름과 축척, 캡션은 그림에 대한 설명" },
+				props: {
+					lines: ["one", "two"],
+					theme: D$2.THEMES
+				},
+				labels: {
+					lines: "줄 수",
+					one: "한 줄",
+					two: "두 줄"
+				},
+				parts: {
+					pic: "그림",
+					text: "캡션 글"
+				},
+				tokens: [
+					"draw/text-label",
+					"draw/size-caption-gap",
+					"draw/ink",
+					"draw/paper"
+				],
+				render: (p) => D$2.sheet({
+					ground: "none",
+					view: [
+						0,
+						0,
+						64,
+						32
+					],
+					theme: p.theme,
+					label: "그림과 캡션"
+				}, caption(p))
+			},
+			{
+				zoom: 2,
+				wide: true,
+				id: "view-title",
+				ko: "도면 제목",
+				en: "View title",
+				also: [
+					"도면명",
+					"도면 이름",
+					"타이틀"
+				],
+				keywords: [
+					"도면 이름과 축척",
+					"도면 번호",
+					"오른쪽 아래 제목",
+					"SCALE 글자"
+				],
+				use: "도면마다 이름과 축척을 달 때.",
+				rules: [
+					"장표에서는 도면 위 가장자리에 이름과 작은 축척 글자를 쓴다.",
+					"사무소 CAD 도면에서는 오른쪽 아래 선 위에 이름, 왼쪽에 번호, 아래에 SCALE : 1/n을 쓴다. 이때 축척 막대는 두지 않는다.",
+					"건물 평면도는 1:1200이 기본이다."
+				],
+				diff: { caption: "캡션은 그림 설명, 도면 제목은 이름과 축척" },
+				props: {
+					form: ["deck", "firm"],
+					scale: [
+						"1200",
+						"300",
+						"5000"
+					],
+					"scale-text": ["true", "false"],
+					theme: D$2.THEMES
+				},
+				labels: {
+					form: "형식",
+					deck: "장표 (도면 위)",
+					firm: "사무소 CAD (오른쪽 아래)",
+					"scale-text": "축척 글자",
+					true: "있음",
+					false: "없음",
+					1200: "1:1200",
+					300: "1:300",
+					5e3: "1:5000"
+				},
+				parts: {
+					name: "도면 이름",
+					number: "도면 번호",
+					line: "제목 선",
+					scale: "축척 글자"
+				},
+				tokens: [
+					"draw/text-title",
+					"draw/text-number",
+					"draw/text-scale",
+					"draw/size-deck-k",
+					"draw/size-title-line",
+					"draw/weight-outline",
+					"draw/ink"
+				],
+				render: (p) => p.form === "firm" ? D$2.sheet({
+					ground: "plan",
+					view: [
+						106,
+						92,
+						58,
+						29
+					],
+					theme: p.theme,
+					scale: p.scale,
+					label: "평면도 오른쪽 아래의 도면 제목"
+				}, title(p)) : D$2.sheet({
+					ground: "plan",
+					view: [
+						34,
+						14,
+						64,
+						32
+					],
+					at: [66, 28],
+					theme: p.theme,
+					scale: p.scale,
+					label: "평면도 위의 도면 제목"
+				}, title(p))
+			}
+		]
+	};
+	UI.draw.key = key;
+	UI.draw.leader = (p, d, dot) => `<g ${attrs$3("leader-label", p)} data-mark><path class="draw-leader-label__line" d="${d}"/>` + (dot ? `<circle class="draw-leader-label__dot" cx="${D$2.f(dot[0])}" cy="${D$2.f(dot[1])}"/>` : "") + "</g>";
+	// src/lib/drawing/topics/frames.ts
+	var { attrs: attrs$2 } = UI;
+	var D$1 = UI.draw;
+	var f$1 = D$1.f;
+	var PAPER = {
+		a3: [420, 297],
+		a2: [594, 420],
+		a1: [841, 594]
+	};
+	var MARGIN = 10;
+	var BIND = 20;
+	var STRIP_V = 45;
+	var STRIP_H = 26;
+	var frameOf = (W, H, form) => {
+		const fr = {
+			x0: BIND,
+			y0: MARGIN,
+			x1: W - MARGIN,
+			y1: H - MARGIN
+		};
+		return {
+			W,
+			H,
+			fr,
+			field: form === "vertical" ? {
+				...fr,
+				x1: fr.x1 - STRIP_V
+			} : {
+				...fr,
+				y1: fr.y1 - STRIP_H
+			}
+		};
+	};
+	var FIELDS = {
+		project: ["프로젝트 이름", "○○ 신축 공사"],
+		name: ["도면 이름", "1층 평면도"],
+		number: ["도면 번호", "A-101"],
+		scale: ["축척", "1/300"],
+		date: ["날짜", "2026. 12. 10"],
+		design: ["설계", "○○○"],
+		check: ["검토", "○○○"]
+	};
+	var TX = {
+		inset: 1.5,
+		label: 2.4,
+		value: 7.6,
+		project: 9.8
+	};
+	var MARK_BOX = [16, 8.4];
+	var cellsOf = (form, mark, xr, yb) => {
+		const c = [];
+		if (form === "vertical") {
+			const x = xr - STRIP_V, top = yb - 50;
+			if (mark) c.push([
+				x,
+				top,
+				19,
+				12.4,
+				"mark"
+			], [
+				x + 19,
+				top,
+				26,
+				12.4,
+				"project"
+			]);
+			else c.push([
+				x,
+				top,
+				45,
+				12.4,
+				"project"
+			]);
+			c.push([
+				x,
+				top + 12.4,
+				45,
+				9.4,
+				"name"
+			], [
+				x,
+				top + 21.8,
+				45,
+				9.4,
+				"number"
+			], [
+				x,
+				top + 31.2,
+				22.5,
+				9.4,
+				"scale"
+			], [
+				x + 22.5,
+				top + 31.2,
+				22.5,
+				9.4,
+				"date"
+			], [
+				x,
+				top + 40.6,
+				22.5,
+				9.4,
+				"design"
+			], [
+				x + 22.5,
+				top + 40.6,
+				22.5,
+				9.4,
+				"check"
+			]);
+		} else {
+			const s = xr - 203, t = yb - STRIP_H;
+			if (mark) c.push([
+				s,
+				t,
+				22,
+				26,
+				"mark"
+			]);
+			c.push([
+				s + 22,
+				t,
+				50,
+				26,
+				"project"
+			], [
+				s + 72,
+				t,
+				45,
+				26,
+				"name"
+			], [
+				s + 117,
+				t,
+				30,
+				26,
+				"number"
+			], [
+				s + 147,
+				t,
+				28,
+				13,
+				"scale"
+			], [
+				s + 147,
+				t + 13,
+				28,
+				13,
+				"date"
+			], [
+				s + 175,
+				t,
+				28,
+				13,
+				"design"
+			], [
+				s + 175,
+				t + 13,
+				28,
+				13,
+				"check"
+			]);
+		}
+		return c;
+	};
+	var ems = (s) => [...s].reduce((n, ch) => n + (/[ㄱ-힣○]/.test(ch) ? 1 : ch === " " ? .3 : .58), 0);
+	var blockBody = (cells, mode, cls) => cells.map(([x, y, w, h, k]) => {
+		const cell = `<path class="${cls}__cell" d="${D$1.rect(f$1(x), f$1(y), f$1(w), f$1(h))}"/>`;
+		if (k === "mark") {
+			const [bw, bh] = MARK_BOX;
+			return cell + `<rect class="${cls}__mark" x="${f$1(x + (w - bw) / 2)}" y="${f$1(y + 2)}" width="${bw}" height="${bh}"/>`;
+		}
+		const [label, value] = FIELDS[k], big = k === "project";
+		const lx = f$1(x + TX.inset), vy = f$1(y + (big ? TX.project : TX.value)), ly = f$1(y + TX.label);
+		if (mode === "bars") return cell + `<rect class="${cls}__bar" data-t="label" x="${lx}" y="${ly}" style="--_em:${f$1(ems(label))}"/><rect class="${cls}__bar" data-t="${big ? "project" : "value"}" x="${lx}" y="${vy}" style="--_em:${f$1(ems(value))}"/>`;
+		return cell + `<text class="draw-tx ${cls}__label" x="${lx}" y="${ly}">${label}</text><text class="draw-tx ${cls}__${big ? "project" : "value"}" x="${lx}" y="${vy}">${value}</text>`;
+	}).join("");
+	var zpx = (view) => +UI.draw.zoomNow ? +UI.draw.zoomNow * D$1.PX : Math.min(535 / view[2], 184 / view[3]);
+	var TB_VIEW = {
+		vertical: [
+			358,
+			234,
+			64,
+			56
+		],
+		horizontal: [
+			203,
+			257,
+			220,
+			34
+		]
+	};
+	var titleBlock = (p) => {
+		const form = p.orientation === "horizontal" ? "horizontal" : "vertical";
+		const { fr, field } = frameOf(420, 297, form);
+		const view = TB_VIEW[form];
+		const sep = form === "vertical" ? `M${field.x1} ${fr.y0}V${fr.y1}` : `M${fr.x0} ${field.y1}H${fr.x1}`;
+		const ctx = `<g class="draw-title-block__context" style="--_zpx:${f$1(zpx(view))}"><path class="draw-frame__edge" d="${D$1.rect(0, 0, 420, 297)}"/><path class="draw-frame__line" d="${D$1.rect(fr.x0, fr.y0, fr.x1 - fr.x0, fr.y1 - fr.y0)}${sep}"/></g>`;
+		const cells = cellsOf(form, p.mark !== "none", fr.x1, fr.y1);
+		return D$1.sheet({
+			ground: "none",
+			view,
+			theme: p.theme,
+			label: "A3 도면의 표제란"
+		}, ctx + `<g ${attrs$2("title-block", p)} data-mark>${blockBody(cells, "text", "draw-title-block")}</g>`);
+	};
+	var sheetFrame = (p) => {
+		const [a, b] = PAPER[p.paper] || PAPER.a3;
+		const [W, H] = p.orientation === "portrait" ? [b, a] : [a, b];
+		const form = p.orientation === "portrait" ? "horizontal" : "vertical";
+		const { fr, field } = frameOf(W, H, form);
+		const m = H * .03, view = [
+			-m,
+			-m,
+			W + 2 * m,
+			H + 2 * m
+		];
+		const sep = form === "vertical" ? `M${field.x1} ${fr.y0}V${fr.y1}` : `M${fr.x0} ${field.y1}H${fr.x1}`;
+		const cells = cellsOf(form, true, fr.x1, fr.y1);
+		const body = `<path class="draw-frame__edge" d="${D$1.rect(0, 0, W, H)}"/><path class="draw-frame__line" d="${D$1.rect(fr.x0, fr.y0, fr.x1 - fr.x0, fr.y1 - fr.y0)}${sep}"/><g class="draw-sheet-frame__block">${blockBody(cells, "bars", "draw-sheet-frame")}</g>`;
+		return D$1.sheet({
+			ground: "none",
+			view,
+			theme: p.theme,
+			label: `${p.paper.toUpperCase()} 도면 한 장`
+		}, `<g ${attrs$2("sheet-frame", p)} data-mark style="--_zpx:${f$1(zpx(view))};--_ph:${H}">${body}</g>`);
+	};
+	var TIERS = [
+		["cut", "벽, 구조"],
+		["outline", "윤곽"],
+		["opening", "창, 문"],
+		["mark", "기호, 그리드"],
+		["elevation", "입면"],
+		["grey", "회색 펜"],
+		["faint", "길, 5 m 등고선"],
+		["hair", "1 m 등고선, 주차"]
+	];
+	var BOX = [
+		2,
+		2,
+		100,
+		46
+	];
+	var DB_VIEW = [
+		0,
+		0,
+		150,
+		50
+	];
+	var PLOT = {
+		300: {
+			ground: "plan",
+			c: [100, 70]
+		},
+		1200: {
+			ground: "site",
+			c: [105, 60]
+		},
+		5e3: {
+			ground: "site",
+			c: [108, 58]
+		}
+	};
+	var role$1 = (n, d) => {
+		try {
+			const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n));
+			return isNaN(v) ? d : v;
+		} catch (e) {
+			return d;
+		}
+	};
+	var BASE_W = {
+		cut: .3,
+		outline: .25,
+		opening: .18,
+		mark: .13,
+		elevation: .12,
+		grey: .06,
+		faint: .02,
+		hair: .01
+	};
+	var baseOf = (t) => role$1("--draw-weight-" + t, BASE_W[t]);
+	var drawingBox = (p) => {
+		const s = +p.scale || 1200, R = p.rule === "a" ? "A" : "B";
+		const pl = PLOT[s] || PLOT[1200], gr = D$1.GROUNDS[pl.ground];
+		const g = gr.scale / s;
+		const [bx, by, bw, bh] = BOX, vw = bw / g, vh = bh / g;
+		const rot = p.rotation === "90" ? ` transform="rotate(-90 ${pl.c[0]} ${pl.c[1]})"` : "";
+		const plot = `<svg class="draw-drawing-box__plot" x="${bx}" y="${by}" width="${bw}" height="${bh}" viewBox="${f$1(pl.c[0] - vw / 2)} ${f$1(pl.c[1] - vh / 2)} ${f$1(vw)} ${f$1(vh)}" style="--_g:${f$1(g)}"><g class="draw-ground"${rot}>${gr.draw()}</g></svg>`;
+		const arrow = D$1.north({
+			form: "deck",
+			letter: "false",
+			rotation: p.rotation === "90" ? "0" : "90",
+			theme: p.theme
+		}, bx + bw - 6.5, by + 6.5);
+		const note = `<text class="draw-tx draw-drawing-box__note" x="108" y="6">1:${s} · 규칙 ${R}</text><text class="draw-tx draw-drawing-box__note" x="108" y="10.6">펜 ×${D$1.penK(s, R)}${s === D$1.BASE ? " (A = B)" : ""}</text>`;
+		const ladder = TIERS.map(([t], i) => D$1.line(`M108 ${f$1(16 + i * 4.3)}H148`, t)).join("");
+		return `<g ${attrs$2("drawing-box", p)} data-mark>${plot}<path class="draw-drawing-box__edge" d="${D$1.rect(bx, by, bw, bh)}"/>${arrow}${note}<g class="draw-drawing-box__ladder">${ladder}</g></g>`;
+	};
+	var frames = {
+		id: "frames",
+		ko: "도면의 틀",
+		en: "Sheet and frame",
+		group: "parts",
+		system: "drawing",
+		note: "도면 한 장의 종이, 여백, 도곽선, 표제란, 그리고 도면을 담는 상자와 축척별 펜 굵기",
+		items: [
+			{
+				zoom: 1.95,
+				wide: true,
+				id: "title-block",
+				ko: "도곽 표제란",
+				en: "Title block",
+				also: [
+					"표제란",
+					"타이틀 블록",
+					"도곽"
+				],
+				keywords: [
+					"프로젝트 이름과 도면 번호",
+					"오른쪽 띠",
+					"아래쪽 띠",
+					"설계 검토 칸",
+					"회사 표시 자리"
+				],
+				use: "사무소 CAD 도면 한 장에 표제란을 달 때.",
+				rules: ["세로형은 오른쪽 세로 띠, 가로형은 아래 가로 띠다.", "회사 표시 자리에는 실제 로고 대신 회색 상자를 둔다."],
+				diff: { "sheet-frame": "표제란은 칸과 글자, 도면 틀은 종이 한 장 전체" },
+				props: {
+					orientation: ["vertical", "horizontal"],
+					mark: ["box", "none"],
+					theme: D$1.THEMES
+				},
+				labels: {
+					orientation: "띠 방향",
+					vertical: "세로형 (오른쪽 띠)",
+					horizontal: "가로형 (아래 띠)",
+					mark: "회사 표시",
+					box: "회색 상자",
+					none: "없음"
+				},
+				parts: {
+					cell: "칸 선",
+					label: "항목 이름",
+					value: "값",
+					project: "프로젝트 이름",
+					mark: "회사 표시 상자 (회색)"
+				},
+				tokens: [
+					"draw/weight-frame",
+					"draw/weight-cell",
+					"draw/ink",
+					"draw/line-cut",
+					"draw/line-faint",
+					"draw/fill-room",
+					"draw/paper"
+				],
+				render: titleBlock
+			},
+			{
+				zoom: .25,
+				wide: true,
+				id: "sheet-frame",
+				ko: "도면 틀",
+				en: "Sheet frame",
+				also: [
+					"도곽",
+					"도면 테두리",
+					"시트"
+				],
+				keywords: [
+					"종이와 여백",
+					"굵은 도곽선",
+					"도면 영역",
+					"표제란 띠",
+					"A3 A2 A1"
+				],
+				use: "도면 한 장 전체(종이, 여백, 도곽선, 표제란)를 잡을 때.",
+				rules: ["왼쪽 철하는 쪽 여백을 더 넓게 둔다.", "화면에서 종이를 작게 보이면 인쇄용 도곽선이 사라지므로, 화면용 도곽선은 따로 굵게 긋는다."],
+				diff: {
+					"title-block": "도면 틀은 종이 한 장 전체, 표제란은 그 안의 칸과 글자",
+					"drawing-box": "도면 상자는 장표 위에 CAD 출력을 담는 상자"
+				},
+				props: {
+					paper: [
+						"a3",
+						"a2",
+						"a1"
+					],
+					orientation: ["landscape", "portrait"],
+					medium: ["screen", "print"],
+					theme: D$1.THEMES
+				},
+				labels: {
+					paper: "종이",
+					a3: "A3 (420 x 297)",
+					a2: "A2 (594 x 420)",
+					a1: "A1 (841 x 594)",
+					orientation: "종이 방향",
+					landscape: "가로 (표제란 오른쪽)",
+					portrait: "세로 (표제란 아래)",
+					screen: "화면 (굵은 도곽선)",
+					print: "인쇄 (0.5 mm)"
+				},
+				parts: {
+					edge: "종이 가장자리",
+					line: "도곽선",
+					bar: "글자 자리 (회색 막대)",
+					cell: "표제란 칸",
+					mark: "회사 표시 상자"
+				},
+				tokens: [
+					"draw/paper",
+					"draw/weight-frame",
+					"draw/weight-cell",
+					"draw/line-cut",
+					"draw/line-faint",
+					"draw/fill-room"
+				],
+				render: sheetFrame
+			},
+			{
+				zoom: .95,
+				wide: true,
+				id: "drawing-box",
+				ko: "도면 상자",
+				en: "Drawing box",
+				also: [
+					"CAD 도면 상자",
+					"도면 칸",
+					"플롯 상자"
+				],
+				keywords: [
+					"CAD 출력을 상자에",
+					"축척대로 놓기",
+					"펜 굵기 표",
+					"흐린 배경 도면",
+					"90도 돌리기"
+				],
+				use: "장표나 피그마 상자에 CAD 출력을 축척 그대로 넣을 때.",
+				rules: [
+					"상자 크기는 출력 종이 크기와 같다.",
+					"펜 굵기는 축척에 따라 정하고, 정한 범위보다 가늘거나 굵게 하지 않는다. 펜 표는 수치에 있다.",
+					"페이지의 주인공이 아닌 도면은 흐린 펜으로 배경처럼 넣는다.",
+					"CAD의 +x가 북쪽이면 90도 돌려 북쪽을 위로 둔다."
+				],
+				diff: { "sheet-frame": "도면 틀은 CAD 도면 한 장, 도면 상자는 장표 위에 그 출력을 담는 칸" },
+				props: {
+					scale: [
+						"1200",
+						"300",
+						"5000"
+					],
+					rule: ["b", "a"],
+					focus: ["bright", "faint"],
+					rotation: ["0", "90"],
+					theme: D$1.THEMES
+				},
+				labels: {
+					rule: "펜 규칙",
+					b: "B (제곱근, 기본)",
+					a: "A (비례)",
+					focus: "보이기",
+					bright: "선명 (주인공 도면)",
+					faint: "흐림 (배경 도면)",
+					rotation: "회전",
+					0: "그대로",
+					90: "90° (CAD +x 를 위로)",
+					1200: "1:1200",
+					300: "1:300",
+					5e3: "1:5000"
+				},
+				parts: {
+					plot: "CAD 출력",
+					edge: "상자 테두리",
+					note: "축척과 규칙",
+					ladder: "펜 굵기 사다리"
+				},
+				tokens: [
+					"draw/weight-cut",
+					"draw/weight-outline",
+					"draw/weight-opening",
+					"draw/weight-mark",
+					"draw/weight-elevation",
+					"draw/weight-grey",
+					"draw/weight-faint",
+					"draw/weight-hair",
+					"draw/weight-floor",
+					"draw/weight-cap",
+					"draw/line-cut",
+					"draw/line-faint",
+					"draw/text-label",
+					"draw/size-north-deck",
+					"draw/mark-ink",
+					"draw/ink"
+				],
+				spec: (p) => {
+					const s = +p.scale || 1200, R = p.rule === "a" ? "A" : "B";
+					return [
+						["축척", `1:${s}`],
+						["규칙", R === "A" ? "A: 굵기 x 1200/n" : "B: 굵기 x √(1200/n)"],
+						["배수", `×${D$1.penK(s, R)}`]
+					].concat(TIERS.map(([t, ko]) => {
+						const b = baseOf(t), w = D$1.pen(b, s, R), raw = Math.round(b * (R === "A" ? D$1.BASE / s : Math.sqrt(D$1.BASE / s)) * 1e3) / 1e3;
+						return [`${ko} (${t})`, `${w.toFixed(3).replace(/0$/, "")} mm` + (w !== raw ? w > raw ? "  (최소값)" : "  (최대값)" : "")];
+					}));
+				},
+				render: (p) => D$1.sheet({
+					ground: "none",
+					view: DB_VIEW,
+					theme: p.theme,
+					scale: +p.scale,
+					rule: p.rule === "a" ? "A" : "B",
+					label: "장표 위 도면 상자와 펜 굵기"
+				}, drawingBox(p))
+			}
+		]
+	};
+	// src/lib/drawing/topics/cad.ts
+	var { attrs: attrs$1 } = UI;
+	var D = UI.draw;
+	var f = D.f;
+	var tx = (cls, x, y, s, more = "") => `<text class="draw-tx ${cls}" x="${f(x)}" y="${f(y)}"${more ? " " + more : ""}>${s}</text>`;
+	var comma = (n) => Math.round(n).toLocaleString("en-US");
+	var DIM = {
+		single: [80, 120],
+		chain: [
+			40,
+			80,
+			96,
+			104,
+			120,
+			160
+		],
+		outer: {
+			line: 103,
+			from: 95,
+			past: 1
+		},
+		inner: {
+			line: 89,
+			from: 92.33,
+			past: -1
+		}
+	};
+	var dimRun = (xs, o, s, ticksAt = xs) => {
+		const y = o.line, end = y + o.past;
+		return `<path class="draw-dimension__ext" d="${ticksAt.map((x) => `M${x} ${o.from}V${end}`).join("")}"/><path class="draw-dimension__line" d="M${xs[0]} ${y}H${xs[xs.length - 1]}"/>` + ticksAt.map((x) => `<g transform="translate(${x} ${y})"><rect class="draw-dimension__tick"/></g>`).join("") + xs.slice(1).map((x, i) => tx("draw-dimension__text", (x + xs[i]) / 2, y, comma((x - xs[i]) * s), "data-anchor=\"middle\"")).join("");
+	};
+	var dimension = (p) => {
+		const s = +p.scale || 300, o = DIM[p.side] || DIM.outer;
+		return `<g ${attrs$1("dimension", p)} data-mark>${dimRun(p.kind === "chain" ? DIM.chain : DIM.single, o, s)}</g>`;
+	};
+	var lv = (n) => n === 0 ? "±0" : (n > 0 ? "+" : "-") + comma(Math.abs(n));
+	var LEVELS = [
+		[70, 0],
+		[56, 4200],
+		[42, 8400],
+		[28, 12600]
+	];
+	var level = (p) => {
+		const sl = p.type === "sl", pre = sl ? "SL" : "FL", fin = sl ? -150 : 0;
+		const one = (x, y, v, withLine) => `<g class="draw-level-mark__one" transform="translate(${x} ${y})">` + (withLine ? "<rect class=\"draw-level-mark__line\"/>" : "") + "<g class=\"draw-level-mark__tri-g\"><path class=\"draw-level-mark__tri\" d=\"M-0.577 -1H0.577L0 0Z\"/></g>" + tx("draw-level-mark__text", 0, 0, pre + lv(v + fin)) + "</g>";
+		const plan = p.view === "plan";
+		const ctx = plan ? "" : LEVELS.filter(([y]) => y === 42).map(([y, v]) => one(168, y, v, true)).join("");
+		const main = plan ? one(54, 80, 0, false) : one(168, 56, 4200, true);
+		return `<g ${attrs$1("level-mark", p, "draw-level-mark__context")}>${ctx}</g><g ${attrs$1("level-mark", p)} data-mark>${main}</g>`;
+	};
+	var grid = (p) => {
+		const both = p.side !== "one", letter = p.label === "letter";
+		const xs = [
+			40,
+			80,
+			120,
+			160
+		], ys = [
+			94,
+			62,
+			30
+		];
+		const xl = (i) => letter ? String(i + 1) : "X" + (i + 1);
+		const yl = (i) => letter ? "ABC"[i] : "Y" + (i + 1);
+		const b = (x, y, end, s) => `<g class="draw-grid-bubble__one" data-end="${end}" transform="translate(${x} ${y})"><g class="draw-grid-bubble__at"><circle class="draw-grid-bubble__ring"/>${tx("draw-grid-bubble__label", 0, 0, s, "data-anchor=\"middle\"")}</g></g>`;
+		let all = xs.map((x, i) => b(x, 18, "top", xl(i)) + (both ? b(x, 106, "bottom", xl(i)) : "")).join("");
+		all += ys.map((y, i) => b(28, y, "left", yl(i)) + (both ? b(172, y, "right", yl(i)) : "")).join("");
+		return `<g ${attrs$1("grid-bubble", p)} data-mark>${all}</g>`;
+	};
+	var split = (cls, top, ref) => `<circle class="draw-cad-circle__ring"/><rect class="draw-cad-circle__split"/>` + tx(`draw-cad-circle__top ${cls}__top`, 0, 0, top, "data-anchor=\"middle\"") + tx(`draw-cad-circle__ref ${cls}__ref`, 0, 0, ref, "data-anchor=\"middle\"");
+	var section = (p) => {
+		const top = p.label === "letter" ? "A" : "1";
+		const rot = p.direction === "down" ? 180 : 0;
+		const end = (x) => `<g class="draw-section-mark__end" transform="translate(${x} 46)">${split("draw-section-mark", top, "A-301")}<g transform="rotate(${rot})"><g class="draw-cad-circle__unit"><path class="draw-section-mark__pointer" d="M-2.34 -1.875A3 3 0 0 1 2.34 -1.875L0 -4.8Z"/></g></g></g>`;
+		return `<g ${attrs$1("section-mark", p)} data-mark><path class="draw-section-mark__cut" d="M25 46H175"/>${end(22)}${end(178)}</g>`;
+	};
+	var CALL = {
+		at: [83, 59],
+		r: 4.5,
+		gap: 14
+	};
+	var callout = (p) => {
+		const top = p.label === "letter" ? "A" : "1";
+		const k = p.side === "left" ? -1 : 1;
+		const [cx, cy] = CALL.at, bx = cx + k * CALL.gap, by = cy - 1;
+		const a = Math.atan2(by - cy, bx - cx), d = Math.hypot(bx - cx, by - cy);
+		const p0 = [cx + Math.cos(a) * CALL.r, cy + Math.sin(a) * CALL.r], p1 = [cx + Math.cos(a) * (d - 3), cy + Math.sin(a) * (d - 3)];
+		return `<g ${attrs$1("callout", p)} data-mark><circle class="draw-callout__area" cx="${cx}" cy="${cy}" r="${CALL.r}"/><path class="draw-callout__leader" d="M${f(p0[0])} ${f(p0[1])}L${f(p1[0])} ${f(p1[1])}"/><g class="draw-callout__bubble" transform="translate(${bx} ${by})">${split("draw-callout", top, "A-501")}</g></g>`;
+	};
+	var seq = 0;
+	var HATCH = {
+		earth: 1.5,
+		concrete: 2.4,
+		depth: 8,
+		ref: 100
+	};
+	var hatch = (p) => {
+		const id = "cad-hatch-" + ++seq;
+		const k = p.fixed === "model" ? HATCH.ref / 300 : 1;
+		const m = p.material || "earth";
+		if (m === "section-earth") {
+			const band = (x, w) => `<rect class="draw-hatch__solid" x="${x}" y="70" width="${w}" height="${f(HATCH.depth * k)}"/>`;
+			return `<g ${attrs$1("hatch", p, "draw-hatch__context")}>${band(-60, 143)}${band(117, 143)}</g><g ${attrs$1("hatch", p)} data-mark>${band(83, 34)}</g>`;
+		}
+		if (m === "concrete") {
+			const s = f(HATCH.concrete * k);
+			const pat = `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${s}" height="${s}" patternTransform="rotate(45)"><path class="draw-hatch__stroke" d="M${f(s / 2)} 0V${s}"/><circle class="draw-hatch__dot" cx="${f(s * .15)}" cy="${f(s * .3)}" r="${f(.12 * k)}"/><circle class="draw-hatch__dot" cx="${f(s * .8)}" cy="${f(s * .75)}" r="${f(.09 * k)}"/></pattern>`;
+			return `<g ${attrs$1("hatch", p, "draw-hatch__context")}><defs>${pat}</defs></g><g ${attrs$1("hatch", p)} data-mark><rect class="draw-hatch__area" x="84" y="70" width="32" height="3" style="fill:url(#${id})"/><rect class="draw-hatch__outline" x="84" y="70" width="32" height="3"/></g>`;
+		}
+		const s = f(HATCH.earth * k);
+		const pat = `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${s}" height="${s}" patternTransform="rotate(45)"><path class="draw-hatch__stroke" d="M${f(s / 2)} 0V${s}"/></pattern>`;
+		return `<g ${attrs$1("hatch", p, "draw-hatch__context")}><defs>${pat}</defs></g><g ${attrs$1("hatch", p)} data-mark><rect class="draw-hatch__area" x="84" y="22" width="32" height="8" style="fill:url(#${id})"/><rect class="draw-hatch__outline" x="84" y="22" width="32" height="8"/></g>`;
+	};
+	var FIRM_RULE = "사무소 CAD 블록을 따른 기호다. 예전 사무소 규칙에 남은 크기대로 다시 그렸다.";
+	[
+		orient,
+		marks,
+		labels,
+		frames,
+		{
+			id: "cad",
+			ko: "CAD 표시",
+			en: "CAD marks",
+			group: "parts",
+			system: "drawing",
+			note: "평면도와 단면도에 쓰는 치수, 레벨, 축번호, 단면과 상세 기호, 해치",
+			items: [
+				{
+					zoom: 2.1,
+					wide: true,
+					id: "dimension",
+					ko: "치수선",
+					en: "Dimension line",
+					also: [
+						"치수",
+						"디멘션",
+						"연속 치수"
+					],
+					keywords: [
+						"두 점 사이 길이",
+						"사선 눈금",
+						"천 단위 쉼표",
+						"축 사이 거리"
+					],
+					use: "평면도와 단면도에서 두 점 사이의 실제 길이를 적을 때.",
+					rules: [
+						"길이는 mm로 쓰고 천 단위 쉼표를 넣는다.",
+						"끝은 사선 눈금이고, 축척이 크면 눈금도 커진다.",
+						"한 도면에는 축척마다 치수 모양을 하나만 쓴다."
+					],
+					props: {
+						kind: ["single", "chain"],
+						side: ["outer", "inner"],
+						scale: ["300", "200"],
+						theme: D.THEMES
+					},
+					labels: {
+						kind: "종류",
+						single: "한 구간",
+						chain: "연속 치수",
+						side: "위치",
+						outer: "건물 밖",
+						inner: "건물 안",
+						scale: "축척",
+						300: "1:300 (눈금 0.75 mm)",
+						200: "1:200 (눈금 1.0 mm)"
+					},
+					parts: {
+						line: "치수선",
+						ext: "보조선",
+						tick: "사선 눈금",
+						text: "치수 글자"
+					},
+					tokens: [
+						"draw/text-dim",
+						"draw/line-secondary",
+						"draw/weight-hair",
+						"draw/weight-mark",
+						"draw/weight-floor",
+						"draw/mark-ink",
+						"draw/ink"
+					],
+					render: (p) => D.sheet({
+						ground: "plan",
+						view: p.kind === "chain" ? [
+							34,
+							82,
+							132,
+							25
+						] : [
+							72,
+							82,
+							56,
+							25
+						],
+						theme: p.theme,
+						scale: +p.scale,
+						label: "평면도 남쪽 벽의 치수선"
+					}, dimension(p))
+				},
+				{
+					zoom: 2,
+					id: "level-mark",
+					ko: "레벨 표시",
+					en: "Level mark",
+					also: [
+						"레벨",
+						"FL 표시",
+						"높이 표시"
+					],
+					keywords: [
+						"바닥 높이",
+						"삼각형과 숫자",
+						"FL 과 SL",
+						"층 높이"
+					],
+					use: "바닥 높이를 적을 때.",
+					rules: ["단면도에서는 바닥선 끝에 삼각형을 얹고 옆에 높이를 쓴다. 평면도에서는 방 안에 삼각형과 높이 글자만 둔다.", "FL은 마감 바닥, SL은 구조체(슬래브) 윗면이다."],
+					props: {
+						view: ["section", "plan"],
+						type: ["fl", "sl"],
+						theme: D.THEMES
+					},
+					labels: {
+						view: "도면",
+						section: "단면도",
+						plan: "평면도",
+						type: "종류",
+						fl: "FL (마감 바닥)",
+						sl: "SL (슬래브 윗면)"
+					},
+					parts: {
+						tri: "삼각형",
+						line: "레벨 선",
+						text: "높이 글자"
+					},
+					tokens: [
+						"draw/text-level",
+						"draw/weight-mark",
+						"draw/weight-hair",
+						"draw/line-secondary",
+						"draw/mark-ink",
+						"draw/ink"
+					],
+					render: (p) => p.view === "plan" ? D.sheet({
+						ground: "plan",
+						view: [
+							44,
+							72,
+							28,
+							14
+						],
+						theme: p.theme,
+						label: "평면도의 레벨 표시"
+					}, level(p)) : D.sheet({
+						ground: "section",
+						view: [
+							148,
+							36,
+							44,
+							26
+						],
+						theme: p.theme,
+						label: "단면도의 레벨 표시"
+					}, level(p))
+				},
+				{
+					zoom: 1.5,
+					wide: true,
+					firm: true,
+					id: "grid-bubble",
+					ko: "축번호",
+					en: "Grid bubble",
+					also: [
+						"그리드 번호",
+						"통리 번호",
+						"축선 번호"
+					],
+					keywords: [
+						"축선 끝의 원",
+						"X1 Y1",
+						"1 2 3 과 A B C",
+						"기둥 줄 번호"
+					],
+					use: "평면도의 축선 끝에 축 이름을 달 때.",
+					rules: ["가로 방향 축은 X1, X2 (또는 1, 2), 세로 방향 축은 아래부터 Y1, Y2 (또는 A, B)다.", FIRM_RULE],
+					props: {
+						label: ["number", "letter"],
+						side: ["both", "one"],
+						theme: D.THEMES
+					},
+					labels: {
+						label: "이름 방식",
+						number: "X1·Y1",
+						letter: "1·2 와 A·B",
+						side: "붙이는 끝",
+						both: "양 끝",
+						one: "위와 왼쪽만"
+					},
+					parts: {
+						ring: "원",
+						label: "축 이름"
+					},
+					tokens: [
+						"draw/weight-mark",
+						"draw/weight-floor",
+						"draw/mark-ink",
+						"draw/ink"
+					],
+					render: (p) => D.sheet({
+						ground: "plan",
+						view: [
+							22,
+							12,
+							156,
+							100
+						],
+						theme: p.theme,
+						label: "평면도 축선 끝의 축번호"
+					}, grid(p))
+				},
+				{
+					zoom: 1.5,
+					wide: true,
+					firm: true,
+					id: "section-mark",
+					ko: "단면 표시",
+					en: "Section mark",
+					also: [
+						"단면 기호",
+						"절단선",
+						"섹션 마크"
+					],
+					keywords: [
+						"자르는 선",
+						"보는 방향 화살",
+						"단면 번호와 도면 번호",
+						"평면도 위 기호"
+					],
+					use: "평면도에서 단면도를 자른 자리와 보는 방향을 알려 줄 때.",
+					rules: [
+						"자르는 선 양 끝 원의 위에 단면 번호, 아래에 그 단면이 그려진 도면 번호를 쓴다.",
+						"채운 화살이 보는 쪽을 가리킨다.",
+						FIRM_RULE
+					],
+					diff: { callout: "단면 표시는 자른 자리, 상세 표시는 확대해 그린 부분을 가리킨다" },
+					props: {
+						direction: ["up", "down"],
+						label: ["number", "letter"],
+						theme: D.THEMES
+					},
+					labels: {
+						direction: "보는 방향",
+						up: "위쪽",
+						down: "아래쪽",
+						label: "단면 이름",
+						number: "숫자 (1)",
+						letter: "글자 (A)"
+					},
+					parts: {
+						cut: "자르는 선",
+						ring: "원",
+						split: "가름선",
+						top: "단면 번호",
+						ref: "도면 번호",
+						pointer: "보는 방향 화살"
+					},
+					tokens: [
+						"draw/text-note",
+						"draw/weight-mark",
+						"draw/weight-hair",
+						"draw/weight-floor",
+						"draw/line-secondary",
+						"draw/mark-ink",
+						"draw/ink"
+					],
+					render: (p) => D.sheet({
+						ground: "plan",
+						view: [
+							14,
+							38,
+							172,
+							16
+						],
+						theme: p.theme,
+						label: "평면도의 단면 표시"
+					}, section(p))
+				},
+				{
+					zoom: 2,
+					firm: true,
+					id: "callout",
+					ko: "상세 표시",
+					en: "Callout",
+					also: [
+						"상세 기호",
+						"디테일 마크",
+						"확대 표시"
+					],
+					keywords: [
+						"점선 원으로 둘러싼 부분",
+						"상세 번호",
+						"도면 번호",
+						"확대 도면 찾기"
+					],
+					use: "도면의 한 부분을 다른 도면에서 크게 그렸음을 알릴 때.",
+					rules: ["그 부분을 점선 원으로 두르고, 지시선 끝 원에 상세 번호와 도면 번호를 쓴다.", FIRM_RULE],
+					diff: { "section-mark": "상세 표시는 확대한 부분, 단면 표시는 자른 자리를 가리킨다" },
+					props: {
+						side: ["right", "left"],
+						label: ["number", "letter"],
+						theme: D.THEMES
+					},
+					labels: {
+						side: "원 위치",
+						right: "오른쪽",
+						left: "왼쪽",
+						label: "상세 이름",
+						number: "숫자 (1)",
+						letter: "글자 (A)"
+					},
+					parts: {
+						area: "상세 범위 (점선 원)",
+						leader: "지시선",
+						ring: "원",
+						split: "가름선",
+						top: "상세 번호",
+						ref: "도면 번호"
+					},
+					tokens: [
+						"draw/text-note",
+						"draw/weight-mark",
+						"draw/weight-hair",
+						"draw/weight-floor",
+						"draw/line-secondary",
+						"draw/mark-ink",
+						"draw/ink"
+					],
+					render: (p) => D.sheet({
+						ground: "plan",
+						view: p.side === "left" ? [
+							62,
+							50,
+							30,
+							18
+						] : [
+							74,
+							50,
+							30,
+							18
+						],
+						theme: p.theme,
+						label: "평면도의 상세 표시"
+					}, callout(p))
+				},
+				{
+					zoom: 2,
+					id: "hatch",
+					ko: "해치",
+					en: "Hatch",
+					also: [
+						"해칭",
+						"재료 무늬",
+						"패턴 채움"
+					],
+					keywords: [
+						"빗금 채움",
+						"흙 표시",
+						"콘크리트 무늬",
+						"잘린 바닥"
+					],
+					use: "잘린 바닥, 흙, 재료를 무늬로 채울 때.",
+					rules: [
+						"흐린 펜으로 그린다.",
+						"평면의 흙은 45° 빗금, 단면의 흙은 지반선 아래 회색 채움이다.",
+						"재료 무늬는 축척 구간마다 정한다. 1/50과 그보다 작은 도면의 콘크리트는 간단한 무늬로 쓴다.",
+						"종이 고정이면 어느 축척에서도 간격이 종이 위에서 같다."
+					],
+					props: {
+						material: [
+							"earth",
+							"section-earth",
+							"concrete"
+						],
+						fixed: ["paper", "model"],
+						theme: D.THEMES
+					},
+					labels: {
+						material: "재료",
+						earth: "평면의 흙 (45° 빗금)",
+						"section-earth": "단면의 흙 (회색 채움)",
+						concrete: "콘크리트 (간단한 무늬)",
+						fixed: "간격 기준",
+						paper: "종이에 고정",
+						model: "도면 축척 따라"
+					},
+					parts: {
+						area: "무늬 채움",
+						stroke: "빗금",
+						dot: "골재 점",
+						outline: "테두리",
+						solid: "회색 채움"
+					},
+					tokens: [
+						"draw/line-secondary",
+						"draw/line-faint",
+						"draw/line-cut",
+						"draw/weight-cut",
+						"draw/weight-floor"
+					],
+					render: (p) => p.material === "earth" ? D.sheet({
+						ground: "plan",
+						view: [
+							80,
+							16,
+							40,
+							18
+						],
+						theme: p.theme,
+						label: "평면도 북쪽 벽 옆의 흙 해치"
+					}, hatch(p)) : D.sheet({
+						ground: "section",
+						view: [
+							80,
+							63,
+							40,
+							18
+						],
+						theme: p.theme,
+						label: p.material === "concrete" ? "단면도 기초의 콘크리트 해치" : "단면도 지반선 아래의 흙"
+					}, hatch(p))
+				}
+			]
+		}
+	].forEach((t) => UI.topic(t));
 	// src/lib/layout/layout.ts
 	var ui = () => globalThis.UI;
 	function esc$1(s) {
@@ -27,7 +22152,7 @@
 	function drawn() {
 		const U = ui();
 		const ok = !!(U && U.draw && U.draw.mark && U.draw.key);
-		if (!ok) console.error("Layout: the drawing system is not loaded (ui.js, drawing/draw.js, drawing/topics/orient.js, marks.js, labels.js)");
+		if (!ok) console.error("Layout: the drawing system is not loaded (src/lib/drawing/topics: draw.ts, orient.ts, marks.ts, labels.ts)");
 		return ok;
 	}
 	function role(n, d) {
@@ -674,7 +22799,7 @@
 			el("path", {
 				class: "layout-lane-graph__mark",
 				"data-cat": cat,
-				"data-open": e.kind === "fork" || e.kind === "drop" ? "1" : null,
+				"data-hollow": e.kind === "fork" || e.kind === "drop" ? "1" : null,
 				d: circle(x, ny, r)
 			}, g);
 			if (e.kind === "drop") {
@@ -2605,5 +24730,6 @@
 		}
 	].forEach((t) => Layout.template(t));
 	// src/lib/browser.ts
+	window.UI = UI;
 	window.Layout = Layout;
 })();

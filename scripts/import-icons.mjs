@@ -1,4 +1,4 @@
-/* Rewrites the icon table in ui.js from the lucide icon set (ISC licence, see LICENSES/lucide.txt).
+/* Rewrites the icon table in icons.ts from the lucide icon set (ISC licence, see LICENSES/lucide.txt).
    The names on the left are the system's own, the names on the right are lucide's.
 
      node scripts/import-icons.mjs <path to node_modules/lucide>
@@ -45,13 +45,14 @@ for (const [name, source] of MAP) {
   if (!m) { missing.push(`${name} (${source}: not understood)`); continue; }
   const nodes = new Function('return ' + m[1])();   /* a plain array literal of [tag, attributes] */
   const svg = nodes.map(([tag, a]) => `<${tag}${Object.entries(a).filter(([k]) => k !== 'key').map(([k, v]) => ` ${k}="${esc(v)}"`).join('')}/>`).join('');
-  lines.push(`    ${/^[a-z]+$/.test(name) ? name : `'${name}'`}: '${svg}'`);
+  lines.push(`  ${/^[a-z]+$/.test(name) ? name : `'${name}'`}: '${svg}'`);
 }
 
-const file = path.join(dir, 'ui.js');
+const file = path.join(dir, 'icons.ts');
 const src = fs.readFileSync(file, 'utf8');
-const a = src.indexOf('  const iconDefs = {'), b = src.indexOf('  };', a);
-if (a < 0 || b < 0) throw new Error('ui.js: the icon table was not found');
-fs.writeFileSync(file, src.slice(0, a) + '  const iconDefs = {\n' + lines.join(',\n') + '\n' + src.slice(b));
-console.log(`ui.js: ${lines.length} icons from lucide`);
+const open = 'export const iconDefs: Record<string, string> = {';
+const a = src.indexOf(open), b = src.indexOf('\n};', a);
+if (a < 0 || b < 0) throw new Error('icons.ts: the icon table was not found');
+fs.writeFileSync(file, src.slice(0, a) + open + '\n' + lines.join(',\n') + src.slice(b));
+console.log(`icons.ts: ${lines.length} icons from lucide`);
 if (missing.length) console.log('not found: ' + missing.join(', '));
