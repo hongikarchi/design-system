@@ -3,8 +3,9 @@
    single-property variant, plus the CSS files it needs. Together with figma/variables*.json
    this is enough to build the Figma component set without opening the page.
    The registry is what the catalogue page registers (src/lib/catalog/registry.ts: the UI and drawing systems, the
-   layout runtime and the templates, the tokens.js registries, the layout catalogue topics). This bundles that module
-   with Vite into one script in memory, runs it without a browser and saves what UI.catalog() returns.
+   layout runtime and the templates, the layout catalogue topics, the role registries of src/tokens/tokens.ts). This
+   bundles that module with Vite into one script in memory, runs it without a browser and saves what UI.catalog()
+   returns.
 
      node scripts/export-catalog.ts */
 
@@ -55,7 +56,7 @@ const document = {
   body: nothing,
   documentElement: nothing,
 };
-/* the page's global object is its window, so the tokens.js registries find UI as a global once the bundle sets window.UI */
+/* the page's global object is its window, so code that finds UI as a global does so once the bundle sets window.UI */
 const sandbox: Record<string, any> = {
   document,
   addEventListener() {},

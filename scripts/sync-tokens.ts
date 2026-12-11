@@ -1,12 +1,13 @@
 // Writes each item's `tokens: [...]` list from what its stylesheet block really uses.
 //   node scripts/sync-tokens.ts [topic ...]      (no topic: every topic with both files, and every layout topic)
 // A block starts at the marked comment "/* ===== <id> · <name> =====" and runs to the next one.
-// Roles come from tokens.js; a custom property that is not a role (a private --_x) is left out.
+// Roles come from src/tokens/tokens.ts; a custom property that is not a role (a private --_x) is left out.
 // Shared pieces styled before the first marked block (.ui-input, .ui-label ...) count for every
 // item of the file whose markup uses their class.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { drawing, layout, ui } from '../src/tokens/tokens.ts';
 
 /** a CSS rule of the layout or drawing stylesheets: the subject of each selector, and the declarations */
 interface Rule {
@@ -19,19 +20,13 @@ interface Catalog {
 }
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const lib = path.join(repo, 'src', 'lib'),
-  tokens = path.join(repo, 'src', 'tokens');
+const lib = path.join(repo, 'src', 'lib');
 const root = path.join(lib, 'ui'); // the UI topics
 const drawRoot = path.join(lib, 'drawing');
 const layoutRoot = path.join(lib, 'layout');
 const layoutTopicsDir = path.join(lib, 'catalog', 'layout'); // the layout system's catalogue topics
-const roles = [
-  path.join(tokens, 'ui', 'tokens.js'),
-  path.join(tokens, 'drawing', 'tokens.js'),
-  path.join(tokens, 'layout', 'tokens.js'),
-]
-  .filter((f) => fs.existsSync(f))
-  .flatMap((f) => [...fs.readFileSync(f, 'utf8').matchAll(/path:\s*"([^"]+)"/g)].map((m) => m[1]!));
+/** every role path, in the registries' order: ui, drawing, layout */
+const roles = [...ui, ...drawing, ...layout].flatMap((g) => g.items.map((t) => t.path));
 const byVar = new Map(roles.map((r) => ['--' + r.replaceAll('/', '-'), r]));
 const rolesUsed = (body: string): string[] =>
   [...body.matchAll(/var\((--[a-z0-9-]+)/g)]

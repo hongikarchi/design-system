@@ -3,7 +3,7 @@
 
    Registry
      UI.topic({ id, ko, en, group, note, items: [...] })   one definition per topics/<topic>.ts, registered by topics/index.ts
-     UI.tokens([...])                                      the semantic roles (tokens.js)
+     UI.tokens([...])                                      the roles (src/tokens/tokens.ts)
      UI.catalog()                                          the registry as plain data (catalog.json)
    Markup helpers, for an item's render(p) and stage(p)
      UI.attrs(id, p)     -> class="ui-<id>" data-<prop>="<value>" ...   (the HTML side of a Figma variant)
@@ -21,6 +21,7 @@
    A page without a build step gets UI on window from the browser build (src/lib/browser.ts). */
 import { icon, icons } from './icons';
 import type { DrawApi } from '../drawing/draw';
+import type { TokenGroup } from '../../tokens/tokens';
 
 /** An element as the topics use it: any HTML element, which may also carry a sample's own state (el._t, el.uiReady). */
 export type El = HTMLElement & { [key: string]: any };
@@ -74,12 +75,8 @@ export interface System {
   issue?: number;
 }
 
-export interface TokenGroup {
-  en: string;
-  system?: string;
-  items: { path: string; type: string; ko?: string; edit?: boolean; [more: string]: any }[];
-  [more: string]: any;
-}
+/** A group of roles; the registries are src/tokens/tokens.ts. */
+export type { TokenGroup };
 
 export interface FloatApi {
   readonly isOpen: boolean;
