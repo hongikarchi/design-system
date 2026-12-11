@@ -5,7 +5,8 @@
    :root[data-theme="document"] also sets it on a whole page of pages (the template viewer, a document).
    It sets roles only. Dark is a mode of one page (data-mode="dark" on .layout-page), not of the whole document,
    because a document mixes light pages and dark pages. The A3 documents and the 16:9 deck have different darks. */
-:root[data-theme="document"], .layout-page {
+:root[data-theme='document'],
+.layout-page {
   color-scheme: light;
   --color-ground: var(--raw-doc-paper);
   --color-surface: var(--raw-doc-paper);
@@ -29,7 +30,7 @@
   --line-strong: var(--raw-doc-rule-strong);
   --layout-color-bar: var(--raw-doc-bar);
 }
-.layout-page[data-mode="dark"] {
+.layout-page[data-mode='dark'] {
   color-scheme: dark;
   --color-ground: var(--raw-doc-dark-paper);
   --color-surface: transparent;
@@ -44,7 +45,7 @@
   --color-on-cta: var(--raw-doc-text-1);
   --layout-color-bar: var(--raw-doc-dark-bar);
 }
-.layout-page[data-mode="dark"][data-frame="wide"] {
+.layout-page[data-mode='dark'][data-frame='wide'] {
   --color-ground: var(--raw-deck-dark-paper);
   --color-ground-2: var(--raw-deck-dark-soft);
   --color-ink: var(--raw-deck-dark-text-1);

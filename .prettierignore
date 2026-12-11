@@ -2,9 +2,3 @@
 # arrays onto one line, and the next export would undo it; they must stay byte-for-byte what the tools write.
 src/lib/catalog/catalog.json
 src/lib/catalog/plan.json
-# The value files. export-figma-variables.ts reads them as text and writes their values to public/figma/ as written:
-# Prettier would turn pen widths such as 0.30 into 0.3, undo the drawing table's columns, and change the quote marks
-# of the selectors the tool looks for.
-src/tokens/ui/
-src/tokens/layout/
-src/tokens/drawing/

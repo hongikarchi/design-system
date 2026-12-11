@@ -5,7 +5,8 @@
    A project theme is a file like this one: :root[data-theme="<project>"], :root[data-mode="<project>"] { roles }
    (data-mode is the attribute the office's figma-to-html tokens file uses for a variable mode).
    In Figma this is the variable mode "sample". Its last block re-skins the pages of the layout system. */
-:root[data-theme="sample"], :root[data-mode="sample"] {
+:root[data-theme='sample'],
+:root[data-mode='sample'] {
   --color-ground: #f4f6f8;
   --color-surface: #ffffff;
   --color-ground-2: #eceff3;
@@ -42,7 +43,8 @@
 /* Pages of the layout system under this theme. A page is a document medium (src/tokens/layout/themes/document.css);
    this block gives it the theme's own look: paper stays white, every other role is taken from the theme above
    ("inherit" reads the value the theme set on the root). A dark page gets the theme's dark. */
-:root[data-theme="sample"] .layout-page, :root[data-mode="sample"] .layout-page {
+:root[data-theme='sample'] .layout-page,
+:root[data-mode='sample'] .layout-page {
   --color-ground: #ffffff;
   --color-surface: #ffffff;
   --color-ground-2: inherit;
@@ -60,7 +62,8 @@
   --layout-color-bar: var(--color-ink-4);
   --font-sans: inherit;
 }
-:root[data-theme="sample"] .layout-page[data-mode="dark"], :root[data-mode="sample"] .layout-page[data-mode="dark"] {
+:root[data-theme='sample'] .layout-page[data-mode='dark'],
+:root[data-mode='sample'] .layout-page[data-mode='dark'] {
   --color-ground: #0f1b2b;
   --color-surface: transparent;
   --color-ground-2: #1a2a3f;
