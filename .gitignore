@@ -20,3 +20,6 @@ examples/*/assets/
 # checks and scratch
 _check*/
 _tools*/
+
+# code-manager's scratch folder
+.scratch/

@@ -112,25 +112,25 @@ Nothing is uploaded without the user's word. For the example nothing was packed 
 2. **One file.** `components/layout/tools/pack/pack.py` turns the page into one HTML file. The file opens by double-click from any folder, on any PC, with every press working.
    - It inlines every stylesheet and script.
    - It embeds only the font files the page asks for, counting the letters of every caption.
-   - It embeds each picture from the `media-to-web` folder: the small version in a box up to its width, the large one in a larger box and as the opened view.
-   - The page's own files are not changed. `<ds>` below is a checkout of this repository; `<media-to-web>` is that skill's folder.
+   - It prepares the pictures the page shows with `media-to-web`, with the large version's long side at 1600 px (the user's choice, 2026-12-11; `--large <px>` changes it, `--media <folder>` takes pictures already prepared).
+   - It embeds each picture in two weights: the small version in a box up to its width, the large one in a larger box and as the opened view.
+   - The page's own files are not changed. `<ds>` below is a checkout of this repository.
 
    ```
-   uv run --no-project --with pillow --with imageio-ffmpeg --with pyyaml python -X utf8 "<media-to-web>/scripts/media_to_web.py" <pictures folder> --out <scratch>/media
-   uv run --no-project --with playwright python -X utf8 "<ds>/components/layout/tools/pack/pack.py" <page.html> --out <scratch>/<name>.html --media <scratch>/media
-   uv run --no-project --with playwright python -X utf8 "<ds>/components/layout/tools/pack/check_packed.py" <page.html> --media <scratch>/media
+   uv run --no-project --with playwright python -X utf8 "<ds>/components/layout/tools/pack/pack.py" <page.html> --out <scratch>/<name>.html
+   uv run --no-project --with playwright python -X utf8 "<ds>/components/layout/tools/pack/check_packed.py" <page.html>
    ```
 
-   `check_packed.py` packs the page and copies the file alone into an empty folder. It then opens it, turns every page and pages an opened picture. It passes when there is no error and no request outside the file. Measured for the example (twelve screens, 42 pictures, originals 2000 px), with the large version's long edge set in a `media-to-web` config (`image: {full: <px>}`):
+   `check_packed.py` packs the page and copies the file alone into an empty folder. It then opens it, turns every page and pages an opened picture. It passes when there is no error and no request outside the file. Measured for the example (twelve screens, 42 pictures, originals 2000 px), by the large version's long side:
 
    | Large version | Packed file |
    |---|---|
-   | 2400 (the default; these originals stop at 2000) | 16.4 MB |
-   | 1600 | 12.2 MB |
+   | 2400 (`media-to-web`'s own default; these originals stop at 2000) | 16.4 MB |
+   | 1600 (the default here) | 12.2 MB |
    | 1200 | 8.2 MB |
    | none (`--small-only`: the opened view shows the 480 px version) | 1.7 MB |
 
-   Code is 0.2 MB of it and the fonts 0.6 MB; the rest is pictures. The opened view is at most 88% of the screen's width, about 1700 px on a 1920 screen, so 1600 is the proposal for a file that is sent. When even that is too heavy, the split is two files: the deck with small versions only (1.7 MB), and the pictures' large versions as a folder beside it. No tool writes that yet.
+   Code is 0.2 MB of it and the fonts 0.6 MB; the rest is pictures. The opened view is at most 88% of the screen's width, about 1700 px on a 1920 screen, so 1600 is the default for a file that is sent. When even that is too heavy, the split is two files: the deck with small versions only (1.7 MB), and the pictures' large versions as a folder beside it. No tool writes that yet.
 3. **Upload.** For a deck, the packed file is what goes up. `output-to-server` copies the files a YAML table lists to the office's server, with dated names and no overwriting; the table is in the project, the server's root stays out of git. It shows the list first; the user says go.
 
 ## Figma, either way
