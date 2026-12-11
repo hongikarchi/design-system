@@ -159,6 +159,7 @@ The Figma trial (#4) has an unmerged change to `export-figma-variables.mjs` and 
 | 8 | #36 | nothing moved: `npm run format` over `src`, `scripts`, `tests` and the root files in one mechanical commit (172 files), then the follow-ups in their own commits. `.prettierignore` keeps only what must stay as it is: `catalog.json` and `plan.json` (written by `export-catalog.ts` and `sync-plan.ts`; Prettier would fold their arrays) and the value files `src/tokens/{ui,layout,drawing}/` (`export-figma-variables.ts` reads them as text: formatted, the dark and sample modes came out with the default values, because the selectors it looks for changed their quote marks, and pen widths such as `0.30` became `0.3`; they stay as they were). `lint-look.ts` reads a stylesheet declaration by declaration instead of line by line; with every `look: ok` removed, the old check on the old CSS and the new check on the old and on the formatted CSS find the same 13 errors (the old check on the formatted CSS finds 25). `sync-tokens.ts` and `import-icons.ts` write their files in Prettier's form; emptying every `tokens` list and letting the old tool (then Prettier) and the new one rewrite them gives the same files. `layout.css` needed a second Prettier pass (its first was not stable). `public/lib/design-system.js` rebuilt (only quotes around keys changed). Comments that named removed `.js`, `.py` and `.mjs` files name the `.ts` ones (`layout.ts` names `pack.ts`). The notes in the exports name `export-catalog.ts`, the three systems' topics and `src/tokens/tokens.ts`: `catalog.json`, `components.json` and the browser build differ in that note line only; the 13 `public/figma/variables*.json` are byte-for-byte unchanged. `import-icons.ts` was not run (the lucide package is not installed on this PC) |
 | 9 | #35 | nothing moved: the Markdown files name the files and commands as they are now. `docs/ui.md`, `docs/layout.md` and `docs/drawing.md` give repository paths instead of the paths relative to their old folders; `docs/ui.md` loses a repeated block and points to `scripts/check/README.md` for the checks instead of listing them again; `docs/DESIGN.md` says where the design system is; `docs/making-a-page.md` says what a project can take until #157; `AGENTS.md` names `npm run check:all` and about four and a half minutes; `README.md` points to `AGENTS.md`, counts 24 templates and no longer calls the repository private. Left on purpose: this plan's table, its Progress rows and "Time", the ADRs and `docs/figma-round-trip.md` (records of their time); `src/components/` where it names the web template's folder; the `.py` names of the office's skills. **Deviations:** stale names in code comments and generated notes are left for a code change: `src/lib/layout/layout.ts` (`pack.py`), `scripts/pack/sample-deck.html` (`check_packed.py`), `scripts/export-figma-variables.ts` (`figma/variables.json`), the `note` of `catalog.json`, `components.json` and `ui.ts` (`export-catalog.mjs`, `topics/*.js`, `tokens.js`); `docs/layout.md` still says the brand marks are tracked because the repository is private, which is the user's call |
 | 10 | #29 | nothing moved: the trial below, recorded |
+| 10 again | #37 | nothing moved: the trial repeated after steps 5 to 9 ("Step 10 again"); `docs/layout.md` gives the true reason the office's mark is tracked |
 
 ## Step 10: the empty web project trial (2026-12-11)
 
@@ -188,3 +189,46 @@ What remains for the second run:
 - steps 5 (the UI and drawing systems to TypeScript), 6 (the catalogue and the template viewer as React pages, with a double-click launcher), 7 (tools; the language of the checks decided first), 8 (Prettier), 9 (doc paths);
 - the map file in this repository once #157 adds a `lib` kind (and `images`);
 - then this trial again, expected to pass whole.
+
+## Step 10 again (after steps 5-9)
+
+Done on 2026-12-11 in a temporary folder outside the repository (deleted afterwards), from `main` after #36, the same way as above: `git init`, `code-manager init --template web --lang ko`, `npm install`, this repository's `.prettierrc.json` (item 5), then `design-system add`. The page imported the value CSS, the layout and template CSS, `Layout` and the templates' `index.ts`, and showed `statement` and `schedule` with `Layout.page`, `Layout.fit` and `Layout.ready`.
+
+What changed in the draft map, because of steps 5 to 7: the UI and drawing systems are modules now, so `src/lib/ui` and `src/lib/drawing` go to `design-system/ui` and `design-system/drawing`; the three `tokens.js` registries are one `src/tokens/tokens.ts`, mapped with `tokens.css` and `tokens.test.ts` (both replace the scaffold's placeholders; the scaffold's own test does not fit the system's `tokens.ts`). 288 files came in.
+
+```json
+{ "tokens": { "src/tokens/ui": "ui", "src/tokens/layout": "layout", "src/tokens/drawing/tokens.draw.css": "drawing/tokens.draw.css",
+              "src/tokens/tokens.ts": "tokens.ts", "src/tokens/tokens.css": "tokens.css", "src/tokens/tokens.test.ts": "tokens.test.ts" },
+  "components": { "src/lib/ui": "design-system/ui", "src/lib/drawing": "design-system/drawing",
+                  "src/lib/layout": "design-system/layout", "src/lib/templates": "design-system/templates" },
+  "fonts": { "public/fonts": "." } }
+```
+
+### The modules route (the map above)
+
+| Check of the new project | Result | Cause of a failure | Waits on |
+|---|---|---|---|
+| `tsc --noEmit` | **fails**, 3 errors | `ui.ts` imports `../../tokens/tokens`: under `src/components/design-system/` the modules sit one folder deeper than under `src/lib/`, so the path misses `src/tokens` (and a parameter typed from it becomes an implicit `any`) | AccountSwitch #157 (a `lib` kind keeps `src/lib/ui` at `src/lib/ui`) |
+| | | `viewer.ts` imports `../browser`: the template viewer, a page of this repository, lives in `src/lib/templates/` and comes with the folder; `browser.ts` does not | this repository (the viewer is not part of the system; move it out of `src/lib/templates/`) |
+| | | With both worked around by hand (path fixed, viewer left out), `tsc` passes | |
+| `npm test` | passes (the system's `tokens.test.ts` included) | | |
+| `npm run build` | passes | | |
+| The page in a browser (`vite preview`) | both templates shown, the fonts and roles applied, no failed request (the fonts linked in `index.html` by hand) | | |
+| `prettier --check` | **fails**: 7 brought files | the value files `src/tokens/{ui,layout,drawing}/` are kept out of Prettier on purpose (step 8: `export-figma-variables.ts` reads them as text) | this repository (make the export read formatted CSS, then format them) |
+| Structure check | **1 error**: `src/components/design-system/` has no `DesignSystem.tsx` (the unit rule). Warning: the scaffold's `public/fonts/.gitkeep` | no `lib` kind to send modules to `src/lib` | AccountSwitch #157 |
+
+### The bundle-only route (item 4)
+
+`design-system add` with only the `tokens` and `fonts` of the map above (144 files). A map with a `lib` kind is refused ("takes only tokens, components, fonts"), so `public/lib/design-system.js` and the CSS of the layout and the two templates were copied into `public/lib/` by hand and linked in `index.html`; the page used `window.Layout`, typed by three lines of its own (the bundle ships no types).
+
+| Check of the new project | Result | Cause of a failure | Waits on |
+|---|---|---|---|
+| `tsc --noEmit` | passes | | |
+| `npm test` | passes | | |
+| `npm run build` | passes (`public/lib/` copied as it is) | | |
+| The page in a browser (`vite preview`) | both templates shown, `Layout` and `UI` on `window`, no failed request | | |
+| `prettier --check` | **fails**: the same 7 value files | as above | this repository |
+| Structure check | passes (0 errors; the `.gitkeep` warning) | | |
+| Bringing the bundle | by hand, outside `design-system.json`, so `design-system update` will not follow it | no `lib` (or other) kind for `public/lib` | AccountSwitch #157 |
+
+Result: neither route passes whole yet. Left for this repository: the value files in Prettier's form, and the template viewer out of `src/lib/templates/`. Left for AccountSwitch #157: a `lib` kind (and one for `public/lib`). With the two of this repository done, the bundle-only route is expected to pass whole.

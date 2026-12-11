@@ -36,7 +36,7 @@ A length given in pt in `DESIGN.md` is multiplied by 1920 / 1191 = 1.612 to give
 | `src/lib/layout/overlay.ts` | `Layout.overlay`: the grid and the named slots drawn over a page |
 | `public/lib/design-system.js` | The browser build of the modules above (`npm run build:lib`, from `src/lib/browser.ts`): one classic script that puts `Layout` on `window`, so a page opened by double-click needs no build. Tracked in git (`docs/adr/ADR-002-browser-build-in-git.md`); `npm run check:lib` fails when it is not the build of the sources. A React page imports the modules instead |
 | `scripts/pack/` | `pack.ts` packs a page into one HTML file; `check-packed.ts` checks the result opened alone; `sample-deck.html` is the check's page. Commands: `docs/making-a-page.md`, step 6 |
-| `public/images/brand/` | The office's mark, in ink and in white. It is in the repository because the repository is private; leave it out when the system is published anywhere else |
+| `public/images/brand/` | The office's mark, in ink and in white. It is the office's own public mark, and stays in this public repository by the user's choice (2026-12-11) |
 
 A page needs, in this order: `public/fonts/fonts.css`, `src/tokens/ui/tokens.raw.css`, `src/tokens/ui/tokens.semantic.css` (the shared values), `src/tokens/layout/tokens.raw.css`, `tokens.semantic.css`, `themes/document.css`, `src/lib/layout/layout.css`, `parts.css` (and the part files its templates use), then `public/lib/design-system.js`, which holds every template's code; the page loads the CSS of the templates it uses (`src/lib/templates/<id>.css`). Each by its relative path from the page. `<html data-theme="document">` gives the page around the pages the document look too; the pages have it under any theme.
 
