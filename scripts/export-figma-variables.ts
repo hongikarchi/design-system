@@ -14,6 +14,9 @@
 //   - a font role as its first family name only (a variable holds one family)
 //   - shadow/float as Effect(...), motion/ease as plain text: fth_tokens does not convert either
 //     and lists them, so a project sets those two by hand (README, "Figma").
+// A value goes to Figma as its text in the value file ("0.30", ".55s"). Prettier would rewrite such numbers ("0.3",
+// "0.55s"), so each declaration whose number Prettier would change, and that reaches a file here, carries a
+// `/* prettier-ignore */` above it (tokens.draw.css, layout/tokens.raw.css); a new one needs the same.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,13 +31,23 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); /
 const dir = path.join(root, 'src', 'tokens', 'ui');
 const uncomment = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, '');
 const read = (f: string): string => uncomment(fs.readFileSync(path.join(dir, f), 'utf8'));
+/* The value files are read the same however they are laid out (Prettier's form or a hand-aligned one): a value or a
+   selector list may span lines, and a selector's quotes may be single or double. Numbers are taken as written. */
+const oneLine = (s: string): string =>
+  s.replace(/\s+/g, ' ').replace(/\(\s/g, '(').replace(/\s\)/g, ')').trim();
+/** a selector list in one form: double quotes, one space after each comma */
+const selector = (s: string): string => s.replaceAll("'", '"').split(',').map(oneLine).join(', ');
 const decls = (css: string): Decls =>
   Object.fromEntries(
-    [...css.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1]!, m[2]!.trim()]),
+    [...css.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1]!, oneLine(m[2]!)]),
   );
+/** the rules of a stylesheet with no at-rules: [selector list in one form, body] */
+const rules = (css: string): [string, string][] =>
+  [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map((m) => [selector(m[1]!), m[2]!]);
+/** the declarations of the first rule whose selector list has `sel` among its selectors */
 const block = (css: string, sel: string): Decls => {
-  const m = css.match(new RegExp(sel.replace(/[[\]"]/g, '\\$&') + '[^{]*\\{([^}]*)\\}'));
-  return m ? decls(m[1]!) : {};
+  const r = rules(css).find(([s]) => s.split(', ').includes(selector(sel)));
+  return r ? decls(r[1]) : {};
 };
 /** the roles of a registry of src/tokens/tokens.ts, in its order */
 const rolesOf = (groups: TokenGroup[]): TokenRole[] => groups.flatMap((g) => g.items);
@@ -57,12 +70,13 @@ for (const f of fs
    to bind its colours to. */
 const ldir = path.join(root, 'src', 'tokens', 'layout');
 const lread = (f: string): string => uncomment(fs.readFileSync(path.join(ldir, f), 'utf8'));
+/** the declarations of every rule whose selector list is exactly `sel`, later ones winning */
 const exact = (css: string, sel: string): Decls =>
   Object.assign(
     {},
-    ...[...css.matchAll(/([^{}]+)\{([^}]*)\}/g)]
-      .filter((m) => m[1]!.trim() === sel)
-      .map((m) => decls(m[2]!)),
+    ...rules(css)
+      .filter(([s]) => s === selector(sel))
+      .map(([, body]) => decls(body)),
   ) as Decls;
 const lraw = decls(lread('tokens.raw.css')),
   ldoc = lread('themes/document.css');

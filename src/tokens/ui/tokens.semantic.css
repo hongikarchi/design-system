@@ -3,19 +3,19 @@
    These are the Figma variables. A theme (themes/<name>.css) re-points roles and nothing else. */
 :root {
   /* color: surfaces */
-  --color-ground: var(--raw-light-bg);                 /* the page */
-  --color-surface: var(--raw-light-bg-elevated);       /* cards, fields, popovers, dialogs */
-  --color-ground-2: var(--raw-light-bg-surface);       /* quiet fill: table heads, chips, rails */
-  --color-recessed: var(--raw-light-bg-recessed);      /* a canvas behind things */
-  --color-hover: var(--raw-light-bg-hover);            /* a row or a button under the pointer */
-  --color-press: var(--raw-light-bg-active);           /* pressed, and the chosen segment */
-  --color-selected: var(--raw-light-bg-selected);      /* the selected row: ground only, no side bar */
-  --color-scrim: var(--raw-light-scrim);               /* the veil behind a dialog */
+  --color-ground: var(--raw-light-bg); /* the page */
+  --color-surface: var(--raw-light-bg-elevated); /* cards, fields, popovers, dialogs */
+  --color-ground-2: var(--raw-light-bg-surface); /* quiet fill: table heads, chips, rails */
+  --color-recessed: var(--raw-light-bg-recessed); /* a canvas behind things */
+  --color-hover: var(--raw-light-bg-hover); /* a row or a button under the pointer */
+  --color-press: var(--raw-light-bg-active); /* pressed, and the chosen segment */
+  --color-selected: var(--raw-light-bg-selected); /* the selected row: ground only, no side bar */
+  --color-scrim: var(--raw-light-scrim); /* the veil behind a dialog */
   /* color: text, four grey steps carry the hierarchy */
   --color-ink: var(--raw-light-text-1);
   --color-ink-2: var(--raw-light-text-2);
   --color-ink-3: var(--raw-light-text-3);
-  --color-ink-4: var(--raw-light-text-4);              /* disabled marks only, never running text */
+  --color-ink-4: var(--raw-light-text-4); /* disabled marks only, never running text */
   /* color: lines */
   --color-line: var(--raw-light-border);
   --color-line-2: var(--raw-light-border-subtle);
@@ -26,7 +26,7 @@
   /* color: the one point colour. Allowed for: the focus ring, the current step dot, an activity
      dot, a target chip, text selection. Never for selection of rows, tabs, or the primary button. */
   --color-accent: var(--raw-light-accent);
-  --color-accent-strong: var(--raw-light-accent-strong);   /* when small text must carry it */
+  --color-accent-strong: var(--raw-light-accent-strong); /* when small text must carry it */
   --color-accent-muted: color-mix(in srgb, var(--color-accent) 20%, transparent);
   --color-accent-subtle: color-mix(in srgb, var(--color-accent) 8%, transparent);
   --color-focus: var(--color-accent);
@@ -58,12 +58,12 @@
 
   /* font and type */
   --font-sans: var(--raw-font-sans);
-  --font-mono: var(--raw-font-mono);                   /* numbers, codes, terms */
-  --type-display: var(--raw-fs-xl);                    /* the title of a screen or a dialog */
-  --type-title: var(--raw-fs-lg);                      /* the title of a card or a panel */
-  --type-body: var(--raw-fs-md);                       /* running text and text in controls */
-  --type-label: var(--raw-fs-sm);                      /* secondary text, table text */
-  --type-small: var(--raw-fs-xs);                      /* small marks; nothing is smaller */
+  --font-mono: var(--raw-font-mono); /* numbers, codes, terms */
+  --type-display: var(--raw-fs-xl); /* the title of a screen or a dialog */
+  --type-title: var(--raw-fs-lg); /* the title of a card or a panel */
+  --type-body: var(--raw-fs-md); /* running text and text in controls */
+  --type-label: var(--raw-fs-sm); /* secondary text, table text */
+  --type-small: var(--raw-fs-xs); /* small marks; nothing is smaller */
   --type-tracking: var(--raw-tracking);
 
   /* space: 4, 8, 12, 16, 24 and the two large steps */
@@ -76,21 +76,21 @@
   --space-7: var(--raw-s12);
 
   /* size */
-  --size-control: 30px;                                /* height of a button, a field, a select */
-  --size-control-s: 26px;                              /* small controls: segments, steppers */
-  --size-hit: var(--raw-hit);                          /* the least target for a pointer */
-  --size-hit-touch: var(--raw-hit-touch);              /* the least target for a finger */
+  --size-control: 30px; /* height of a button, a field, a select */
+  --size-control-s: 26px; /* small controls: segments, steppers */
+  --size-hit: var(--raw-hit); /* the least target for a pointer */
+  --size-hit-touch: var(--raw-hit-touch); /* the least target for a finger */
   --size-icon: 18px;
 
   /* radius: three values only */
-  --radius-s: var(--raw-radius-sm);                    /* rows, buttons, fields */
-  --radius-m: var(--raw-radius-md);                    /* cards, popovers */
-  --radius-l: var(--raw-radius-lg);                    /* dialogs */
+  --radius-s: var(--raw-radius-sm); /* rows, buttons, fields */
+  --radius-m: var(--raw-radius-md); /* cards, popovers */
+  --radius-l: var(--raw-radius-lg); /* dialogs */
   --radius-pill: 999px;
 
   /* line */
-  --line-hair: var(--raw-hairline);                    /* every border */
-  --line-strong: 1.5px;                                /* the underline of the current tab */
+  --line-hair: var(--raw-hairline); /* every border */
+  --line-strong: 1.5px; /* the underline of the current tab */
 
   /* shadow: one, and only for things that float */
   --shadow-float: var(--raw-light-shadow);

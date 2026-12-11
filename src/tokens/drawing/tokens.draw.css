@@ -8,10 +8,10 @@
 
 :root {
   /* ---- level 1: raw ---- */
-  --raw-draw-ink: #231f20;            /* the office's drawing ink */
-  --raw-draw-black: #000000;          /* CAD plot pens */
+  --raw-draw-ink: #231f20; /* the office's drawing ink */
+  --raw-draw-black: #000000; /* CAD plot pens */
   --raw-draw-white: #ffffff;
-  --raw-draw-grey-dark: #656263;      /* the ink thinned on white */
+  --raw-draw-grey-dark: #656263; /* the ink thinned on white */
   --raw-draw-grey: #9c9a9b;
   --raw-draw-grey-light: #deddde;
   --raw-draw-outline: #4d4d4d;
@@ -25,24 +25,26 @@
 
   /* ---- level 2: colour roles (theme "paper": light paper, print) ---- */
   --draw-paper: var(--raw-draw-white);
-  --draw-ink: var(--raw-draw-ink);                 /* text on drawings */
-  --draw-line-cut: var(--raw-draw-ink);            /* walls and structure cut by the plane */
-  --draw-line-outline: var(--raw-draw-outline);    /* outlines seen beyond, building edges */
-  --draw-line-secondary: var(--raw-draw-grey-dark);/* openings, leaders, secondary lines */
-  --draw-line-faint: var(--raw-draw-grey);         /* contours, roads, context */
-  --draw-line-hair: var(--raw-draw-grey-light);    /* the faintest: 1 m contours, parking */
-  --draw-ground: var(--raw-draw-ground);           /* land outside the site */
-  --draw-site: var(--raw-draw-site-ground);        /* the site itself */
-  --draw-platform: var(--raw-draw-platform);       /* paved and level ground */
+  --draw-ink: var(--raw-draw-ink); /* text on drawings */
+  --draw-line-cut: var(--raw-draw-ink); /* walls and structure cut by the plane */
+  --draw-line-outline: var(--raw-draw-outline); /* outlines seen beyond, building edges */
+  --draw-line-secondary: var(--raw-draw-grey-dark); /* openings, leaders, secondary lines */
+  --draw-line-faint: var(--raw-draw-grey); /* contours, roads, context */
+  --draw-line-hair: var(--raw-draw-grey-light); /* the faintest: 1 m contours, parking */
+  --draw-ground: var(--raw-draw-ground); /* land outside the site */
+  --draw-site: var(--raw-draw-site-ground); /* the site itself */
+  --draw-platform: var(--raw-draw-platform); /* paved and level ground */
   --draw-planting: var(--raw-draw-garden);
   --draw-water: var(--raw-draw-water);
-  --draw-building: var(--raw-draw-building);       /* a building drawn as a solid mass */
+  --draw-building: var(--raw-draw-building); /* a building drawn as a solid mass */
   --draw-fill-room: color-mix(in srgb, var(--raw-draw-ink) 10%, transparent);
   --draw-site-edge: var(--raw-draw-site-edge);
-  --draw-mark-ink: var(--raw-draw-ink);            /* marks: arrows, numbers, symbols */
-  --draw-mark-on-ink: var(--raw-draw-white);       /* a figure inside a filled mark */
+  --draw-mark-ink: var(--raw-draw-ink); /* marks: arrows, numbers, symbols */
+  --draw-mark-on-ink: var(--raw-draw-white); /* a figure inside a filled mark */
 
   /* ---- line weights, mm, at the base scale 1:1200 (the firm's A3 pen table) ---- */
+  /* "prettier-ignore" keeps a number as written for Figma (scripts/export-figma-variables.ts) */
+  /* prettier-ignore */
   --draw-weight-cut: 0.30;
   --draw-weight-outline: 0.25;
   --draw-weight-opening: 0.18;
@@ -51,12 +53,14 @@
   --draw-weight-grey: 0.06;
   --draw-weight-faint: 0.02;
   --draw-weight-hair: 0.01;
+  /* prettier-ignore */
   --draw-weight-frame: 0.50;
   --draw-weight-cell: 0.18;
-  --draw-weight-floor: 0.06;          /* on screen no line is drawn thinner than this; 0 on a CAD plot */
+  --draw-weight-floor: 0.06; /* on screen no line is drawn thinner than this; 0 on a CAD plot */
 
   /* ---- text heights on paper, mm ---- */
   --draw-text-title: 3.5;
+  /* prettier-ignore */
   --draw-text-number: 6.0;
   --draw-text-scale: 1.5;
   --draw-text-room: 1.8;
@@ -66,58 +70,68 @@
   --draw-text-note: 1.5;
   --draw-text-note-head: 2.5;
   --draw-text-north: 3.6;
-  --draw-text-label: 3.07;            /* deck label, 8.7 pt */
-  --draw-text-deck-note: 2.40;        /* deck note, 6.8 pt */
-  --draw-text-mark: 2.19;             /* figure inside a deck mark, 6.2 pt */
-  --draw-text-bar: 2.65;              /* scale bar figures on a deck, 7.5 pt */
+  --draw-text-label: 3.07; /* deck label, 8.7 pt */
+  /* prettier-ignore */
+  --draw-text-deck-note: 2.40; /* deck note, 6.8 pt */
+  --draw-text-mark: 2.19; /* figure inside a deck mark, 6.2 pt */
+  --draw-text-bar: 2.65; /* scale bar figures on a deck, 7.5 pt */
 
   /* ---- mark sizes and spacing, mm ---- */
-  --draw-size-north-deck: 6.0;        /* circle 17 pt */
-  --draw-size-north-firm: 12.0;       /* the firm block's circle; unit inferred */
-  --draw-size-bar-line: 0.35;         /* scale bar line, 1 pt */
-  --draw-size-bar-tick: 1.41;         /* scale bar end ticks, 4 pt */
-  --draw-size-bar-min: 14.1;          /* a bar is 40 to 80 pt long */
+  /* prettier-ignore */
+  --draw-size-north-deck: 6.0; /* circle 17 pt */
+  /* prettier-ignore */
+  --draw-size-north-firm: 12.0; /* the firm block's circle; unit inferred */
+  --draw-size-bar-line: 0.35; /* scale bar line, 1 pt */
+  --draw-size-bar-tick: 1.41; /* scale bar end ticks, 4 pt */
+  --draw-size-bar-min: 14.1; /* a bar is 40 to 80 pt long */
   --draw-size-bar-max: 28.2;
-  --draw-size-pair-gap: 2.82;         /* north arrow to scale bar, 8 pt */
-  --draw-size-inset: 3.53;            /* the pair's inset from the drawing edge, 10 pt */
-  --draw-size-mark: 3.53;             /* place and sequence marks, circle 10 pt */
-  --draw-size-mark-edge: 0.28;        /* sequence mark edge, 0.8 pt */
-  --draw-size-entry-base: 2.6;        /* firm entry triangle */
+  --draw-size-pair-gap: 2.82; /* north arrow to scale bar, 8 pt */
+  --draw-size-inset: 3.53; /* the pair's inset from the drawing edge, 10 pt */
+  --draw-size-mark: 3.53; /* place and sequence marks, circle 10 pt */
+  --draw-size-mark-edge: 0.28; /* sequence mark edge, 0.8 pt */
+  --draw-size-entry-base: 2.6; /* firm entry triangle */
   --draw-size-entry-height: 1.6;
-  --draw-size-entry-edge: 0.13;       /* hollow (secondary) entry edge */
-  --draw-size-leader-line: 0.10;      /* firm leader */
+  --draw-size-entry-edge: 0.13; /* hollow (secondary) entry edge */
+  /* prettier-ignore */
+  --draw-size-leader-line: 0.10; /* firm leader */
   --draw-size-leader-max: 18;
-  --draw-size-leader-dot: 1.41;       /* deck dot, 4 pt */
-  --draw-size-swatch-w: 7.06;         /* key swatch 20 x 10 pt */
+  --draw-size-leader-dot: 1.41; /* deck dot, 4 pt */
+  --draw-size-swatch-w: 7.06; /* key swatch 20 x 10 pt */
   --draw-size-swatch-h: 3.53;
-  --draw-size-key-pitch: 5.64;        /* key rows 16 pt apart */
-  --draw-size-key-gap: 2.82;          /* swatch to text, 8 pt */
-  --draw-size-caption-gap: 2.12;      /* caption top under the picture, 6 pt */
-  --draw-size-deck-k: 1.2;            /* deck size = firm mm x this (entry 2.6 mm -> 3.1 mm = 9 pt) */
-  --draw-size-title-line: 45;         /* firm view title: the line under the name */
+  --draw-size-key-pitch: 5.64; /* key rows 16 pt apart */
+  --draw-size-key-gap: 2.82; /* swatch to text, 8 pt */
+  --draw-size-caption-gap: 2.12; /* caption top under the picture, 6 pt */
+  --draw-size-deck-k: 1.2; /* deck size = firm mm x this (entry 2.6 mm -> 3.1 mm = 9 pt) */
+  --draw-size-title-line: 45; /* firm view title: the line under the name */
   /* firm CAD marks (groups 4 and 5) */
-  --draw-text-grid: 2.0;              /* grid bubble and circle symbol figures ("medium" text) */
-  --draw-text-tb-label: 1.5;          /* title block: field names */
-  --draw-text-tb-value: 2.0;          /* title block: values */
-  --draw-text-tb-project: 3.0;        /* title block: project name */
+  /* prettier-ignore */
+  --draw-text-grid: 2.0; /* grid bubble and circle symbol figures ("medium" text) */
+  --draw-text-tb-label: 1.5; /* title block: field names */
+  /* prettier-ignore */
+  --draw-text-tb-value: 2.0; /* title block: values */
+  /* prettier-ignore */
+  --draw-text-tb-project: 3.0; /* title block: project name */
   --draw-size-grid-bubble: 5;
-  --draw-size-callout: 6;             /* callout circle; the section mark uses it too (inferred) */
-  --draw-size-dim-tick: 0.75;         /* architectural tick */
-  --draw-size-dim-tick-large: 1.0;    /* tick from 1/200 and larger */
-  --draw-size-dim-gap: 0.6;           /* dimension text baseline above the line */
-  --draw-weight-hatch: 0.05;          /* earth hatch line */
-  --draw-weight-hatch-edge: 0.13;     /* earth hatch outline */
-  --draw-weight-cap: 0.50;            /* no pen is thicker than this at any scale */
+  --draw-size-callout: 6; /* callout circle; the section mark uses it too (inferred) */
+  --draw-size-dim-tick: 0.75; /* architectural tick */
+  /* prettier-ignore */
+  --draw-size-dim-tick-large: 1.0; /* tick from 1/200 and larger */
+  --draw-size-dim-gap: 0.6; /* dimension text baseline above the line */
+  --draw-weight-hatch: 0.05; /* earth hatch line */
+  --draw-weight-hatch-edge: 0.13; /* earth hatch outline */
+  /* prettier-ignore */
+  --draw-weight-cap: 0.50; /* no pen is thicker than this at any scale */
 
   /* ---- dashes, mm (deck site edge: 0.9 pt wide, 3.6 on, 1.98 off) ---- */
   --draw-dash-site-w: 0.32;
   --draw-dash-site-on: 1.27;
+  /* prettier-ignore */
   --draw-dash-site-off: 0.70;
 }
 
 /* Theme "deck-dark": a drawing on a dark deck page. The plotted greys become white with opacity
    (#5a5a5a 40 %, #4a4a4a 30 %, #3a3a3a 21 %); marks turn white. */
-[data-draw-theme="deck-dark"] {
+[data-draw-theme='deck-dark'] {
   --draw-paper: var(--raw-draw-ink);
   --draw-ink: var(--raw-draw-white);
   --draw-line-cut: var(--raw-draw-white);
@@ -139,7 +153,7 @@
 
 /* Theme "cad": a monochrome CAD plot. Every pen is black; weight alone gives the order.
    Fills drop out. On screen the weight floor still holds; a real plot uses the pen table (cad topic). */
-[data-draw-theme="cad"] {
+[data-draw-theme='cad'] {
   --draw-paper: var(--raw-draw-white);
   --draw-ink: var(--raw-draw-black);
   --draw-line-cut: var(--raw-draw-black);
