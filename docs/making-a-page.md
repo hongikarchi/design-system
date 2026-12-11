@@ -8,10 +8,10 @@ For agents and developers. The person who asked sees two things on the way: the 
 |---|---|---|
 | 1. Content apart from look | one content file, one picture folder | none yet |
 | 2. Design system and theme | the default theme, or one theme file | `code-manager` (bringing the system into a project outside this repository) |
-| 3. Per-screen plan | one table, agreed before building | none yet; the table's form is in `components/layout/README.md` |
+| 3. Per-screen plan | one table, agreed before building | none yet; the table's form is in `docs/layout.md` |
 | 4. Build from templates | `index.html`, `index.js` | `Layout.page`, `Layout.deck` |
 | 5. Check | screenshots, a clean run | `run_all.py`, `deck_shot.py`; `ui-review` for a product's screens |
-| 6. Pack and hand over | pictures at web weight, the deck as one HTML file, on the server | `media-to-web`, `components/layout/tools/pack/pack.py`, `output-to-server` |
+| 6. Pack and hand over | pictures at web weight, the deck as one HTML file, on the server | `media-to-web`, `scripts/pack/pack.py`, `output-to-server` |
 | Figma, either way | frames from the page, or the page from frames | `html-to-figma`, `figma-to-html`; the trial of the round trip is `docs/figma-round-trip.md` |
 
 The skills are the office's shared ones, installed under the user's Claude skills folder; each one's `SKILL.md` has its commands.
@@ -36,9 +36,9 @@ The skills are the office's shared ones, installed under the user's Claude skill
 
 ## 2. Design system and theme
 
-**Done.** The page takes the default: `<html data-theme="document">` and the files listed in `components/layout/README.md`, "Files". A project theme file (`themes/<project>.css`, roles only) is written only when a value must differ, and the reason is written at its head.
+**Done.** The page takes the default: `<html data-theme="document">` and the files listed in `docs/layout.md`, "Files". A project theme file (`themes/<project>.css`, roles only) is written only when a value must differ, and the reason is written at its head.
 
-**Comes out.** For the example, one file: `examples/shw/theme.css`. Its lane graph tells four parties apart by colour, and the person who asked chose those colours, so the file re-points the first four category roles (`--color-category-*`, `components/ui/README.md`, "Category colours are not accents"). Nothing else differs from the default.
+**Comes out.** For the example, one file: `examples/shw/theme.css`. Its lane graph tells four parties apart by colour, and the person who asked chose those colours, so the file re-points the first four category roles (`--color-category-*`, `docs/ui.md`, "Category colours are not accents"). Nothing else differs from the default.
 
 **Outside this repository.** `code-manager` copies a design system into a project (`design-system add <source>`), led by a map file at the source's root (`design-system.map.json`). This repository has no such file yet, and the skill's web template is a Vite project, while the pages here are plain HTML that loads `components/` by a relative path. See "What was missing".
 
@@ -46,7 +46,7 @@ The skills are the office's shared ones, installed under the user's Claude skill
 
 ## 3. Per-screen plan
 
-**Done.** Before anything is built, one row per screen: the template (by id), what leads, the second level, the small print, what a press opens, what is left out, and why this template. The table's form and its rules are in `components/layout/README.md`, "Planning a screen before building it". To fill it, read the content file against the template list of that README ("Page types and templates") and each template's `slots` in `components/templates/<id>.js`: the slots say what a page can hold.
+**Done.** Before anything is built, one row per screen: the template (by id), what leads, the second level, the small print, what a press opens, what is left out, and why this template. The table's form and its rules are in `docs/layout.md`, "Planning a screen before building it". To fill it, read the content file against the template list of that README ("Page types and templates") and each template's `slots` in `src/lib/templates/<id>.js`: the slots say what a page can hold.
 
 **Comes out.** The table, shown to the person who asked, in plain language, where the project's work is tracked. The example's is a comment on its issue (#3, "화면별 계획"). Building starts from the table; `index.js` then says what was built.
 
@@ -61,12 +61,12 @@ The skills are the office's shared ones, installed under the user's Claude skill
 
 **Done.** Each screen is a template filled with content. The project writes two files and no CSS:
 
-- `index.html` loads the fonts, the shared and the layout values, the theme, `layout.css`, the part files and the CSS and JS of the templates in use, `content.js`, then `index.js` (the order is in `components/layout/README.md`).
+- `index.html` loads the fonts, the shared and the layout values, the theme, `layout.css`, the part files and the CSS and JS of the templates in use, `content.js`, then `index.js` (the order is in `docs/layout.md`).
 - `index.js` maps the content to slots: one function per kind of screen that returns the template's `slots`, a list of pages, and one call of `Layout.deck(host, pages, options)`. The deck makes the step bar, the page numbers and the buttons from the list, turns the pages and opens pressed pictures.
 
 What may stand in `index.js`: which template shows what; the few words the page itself needs (the names in the step bar, the keys of a table); choices about single pictures (seen whole or cropped, the ground of a screen); arithmetic on the content (a date to a column). What may not: lengths, colours, class names, markup.
 
-**When a template does not fit.** Take the nearest template and write down what was lost, or add a variant to the template, in `components/templates/`, generic and naming no project, with its slot described at the head of the file. The example added these:
+**When a template does not fit.** Take the nearest template and write down what was lost, or add a variant to the template, in `src/lib/templates/`, generic and naming no project, with its slot described at the head of the file. The example added these:
 
 | Where | Variant | Why |
 |---|---|---|
@@ -91,9 +91,9 @@ What may stand in `index.js`: which template shows what; the few words the page 
 **Done.** From the repository root:
 
 ```
-uv run --no-project --with playwright python -X utf8 components/ui/tools/check/run_all.py
-uv run --no-project --with playwright python -X utf8 components/ui/tools/check/deck_shot.py examples/<project>/index.html 1920 1080 --pictures examples/<project>/content/<name>.json
-uv run --no-project --with playwright python -X utf8 components/ui/tools/check/deck_shot.py examples/<project>/index.html 1600 900 --pictures examples/<project>/content/<name>.json
+uv run --no-project --with playwright python -X utf8 scripts/check/run_all.py
+uv run --no-project --with playwright python -X utf8 scripts/check/deck_shot.py examples/<project>/index.html 1920 1080 --pictures examples/<project>/content/<name>.json
+uv run --no-project --with playwright python -X utf8 scripts/check/deck_shot.py examples/<project>/index.html 1600 900 --pictures examples/<project>/content/<name>.json
 ```
 
 `run_all.py` covers the system, the templates among them; run it whenever a template or a part was changed. `deck_shot.py` opens the page, shows every screen, shoots it to `_check_shots/deck_<W>_<n>_<id>.png` and measures it: nothing past the page, nothing past the content area, nothing under the previous and next buttons or the page number, no cut text, every picture loaded. Then it presses: next, back, a step, the mark, the address, a link inside a page, a picture opened and closed, a picture paged to the next of its others. With `--pictures` it also counts the pictures of the content file that can be reached (on a screen, or by paging); all must be. It ends with `OK`.
@@ -109,7 +109,7 @@ Then read the screenshots, every screen at both sizes. The measures do not see a
 Nothing is uploaded without the user's word. For the example nothing was packed or uploaded; this is how it would go.
 
 1. **Pictures.** `media-to-web` makes, per picture, `<name>.thumb.webp` (long edge 480) and `<name>.full.webp` (long edge 2400), and a `manifest.json` with sizes; drawings with few colours stay lossless; originals stay out of the published folder. The page then gives every picture `src` (the small file) and `full` (the large one): `Layout.h.picture` writes `full` as `data-full`, and the deck opens that file when the picture is pressed. A row of four pictures on a 1920 page is 408 px wide, so on a large screen the 480 px file is the lower limit; check sharpness on the real screen.
-2. **One file.** `components/layout/tools/pack/pack.py` turns the page into one HTML file. The file opens by double-click from any folder, on any PC, with every press working.
+2. **One file.** `scripts/pack/pack.py` turns the page into one HTML file. The file opens by double-click from any folder, on any PC, with every press working.
    - It inlines every stylesheet and script.
    - It embeds only the font files the page asks for, counting the letters of every caption.
    - It prepares the pictures the page shows with `media-to-web`, with the large version's long side at 1600 px (the user's choice, 2026-12-11; `--large <px>` changes it, `--media <folder>` takes pictures already prepared).
@@ -117,8 +117,8 @@ Nothing is uploaded without the user's word. For the example nothing was packed 
    - The page's own files are not changed. `<ds>` below is a checkout of this repository.
 
    ```
-   uv run --no-project --with playwright python -X utf8 "<ds>/components/layout/tools/pack/pack.py" <page.html> --out <scratch>/<name>.html
-   uv run --no-project --with playwright python -X utf8 "<ds>/components/layout/tools/pack/check_packed.py" <page.html>
+   uv run --no-project --with playwright python -X utf8 "<ds>/scripts/pack/pack.py" <page.html> --out <scratch>/<name>.html
+   uv run --no-project --with playwright python -X utf8 "<ds>/scripts/pack/check_packed.py" <page.html>
    ```
 
    `check_packed.py` packs the page and copies the file alone into an empty folder. It then opens it, turns every page and pages an opened picture. It passes when there is no error and no request outside the file. Measured for the example (twelve screens, 42 pictures, originals 2000 px), by the large version's long side:
@@ -172,7 +172,7 @@ Found while rebuilding `examples/shw/`. "Added" means it is now in the system; t
 | 2 | The content file had no titles for the closing screens and did not say which pictures must be seen whole; both ended up as words and lists in the page's code | Open: add them to the content file's form (step 1) |
 | 3 | The mapping from content to slots is code written per project. It is the one place where a fact can be bent (two fields joined, a sentence cut). The rule "select and join, never rewrite" is checked by reading only | Open |
 | 4 | "Two screens first" (build the two hardest screens with real pictures and show them before the rest) was a step of the first draft of this procedure and was skipped here, because the templates already existed. With a new template it is still the cheapest way to find out | Open: decide whether it stays a step |
-| 5 | No tool packs a page into one HTML file. `output-to-server` copies files as they are; the fonts are more than a hundred subset files | Added: `components/layout/tools/pack/pack.py` and its check (step 6). Open: the split into a light deck and a folder of large pictures |
+| 5 | No tool packs a page into one HTML file. `output-to-server` copies files as they are; the fonts are more than a hundred subset files | Added: `scripts/pack/pack.py` and its check (step 6). Open: the split into a light deck and a folder of large pictures |
 | 6 | `code-manager` cannot bring this design system into another project yet: no `design-system.map.json` here, and its web template (Vite, `src/tokens`, `src/components`) is not how these pages load `components/` | Open |
 | 7 | The build writes no `figma-map.json`, so `html-to-figma` cannot name the layers | Open |
 | 8 | `ui-review` measures responsive product screens, not fixed sheets | Open: a sheet's review is step 5's reading of screenshots |
@@ -187,7 +187,7 @@ For the owner of the office's shared skills (the AccountSwitch repository; it is
    - a packed deck embeds the pictures;
    - the small version goes in boxes up to its width, and the large one in larger boxes and the opened view;
    - give the sizes measured here (step 6) and the proposal of 1600 px for the large version.
-   - Or point to `components/layout/tools/pack/` of the design system.
+   - Or point to `scripts/pack/` of the design system.
 2. A budget for the whole set would help: the sum of the large versions decides whether one file can be sent (`budget_kb.total`).
 
 **output-to-server**

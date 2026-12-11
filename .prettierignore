@@ -1,0 +1,12 @@
+# The design system as it was moved in step 2 of docs/restructure-plan.md (issue #22). Step 8 formats it in one
+# mechanical commit and removes these lines; until then the format check covers only the scaffold's own files.
+src/lib/
+src/tokens/ui/
+src/tokens/layout/
+src/tokens/drawing/
+src/pages/catalog.html
+src/pages/templates.*
+scripts/*.mjs
+!scripts/check-structure.mjs
+scripts/check/
+scripts/pack/
