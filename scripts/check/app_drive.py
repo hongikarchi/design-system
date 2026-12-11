@@ -5,7 +5,7 @@ import argparse, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-PAGE = ROOT / "src" / "pages" / "catalog.html"
+from served import page as served
 ap = argparse.ArgumentParser(); ap.add_argument("--size", default="1920x1080"); ap.add_argument("--theme", default="")
 a = ap.parse_args()
 w, h = (int(x) for x in a.size.split("x"))
@@ -24,7 +24,7 @@ with sync_playwright() as p:
     logs = []
     page.on("console", lambda m: logs.append(f"{m.type}: {m.text}") if m.type == "error" and "ERR_FILE_NOT_FOUND" not in m.text else None)
     page.on("pageerror", lambda e: logs.append(f"pageerror: {e}"))
-    page.goto(PAGE.as_uri() + (f"?theme={a.theme}" if a.theme else ""))
+    page.goto(served("catalog", f"?theme={a.theme}" if a.theme else ""))
     page.wait_for_timeout(600)
     page.evaluate("localStorage.removeItem('ui-system.overrides')")
     page.reload(); page.wait_for_timeout(600)
@@ -55,11 +55,11 @@ with sync_playwright() as p:
     page.fill("#q", ""); page.wait_for_timeout(200)
     page.keyboard.press("Escape")
     # a link to an element opens only the path to it
-    page.goto(PAGE.as_uri() + "?visit=link#open=bottom-sheet"); page.wait_for_timeout(700)
+    page.goto(served("catalog", "?visit=link#open=bottom-sheet")); page.wait_for_timeout(700)
     ok(page.locator('.tree__row[data-leaf="bottom-sheet"]').is_visible(), "a link opens the path to its element")
     ok(not page.locator('.tree__row[data-topic="basics"]').is_visible() or page.locator('.tree__node[data-node="basics"] .tree__kids').is_hidden(), "and no other topic opens")
     ok(not page.locator('[data-system="ui"] [data-group-toggle="terms"]').is_visible() or page.locator('[data-system="ui"] [data-group-toggle="terms"]').get_attribute("aria-expanded") == "false", "nor another group")
-    page.goto(PAGE.as_uri() + (f"?theme={a.theme}" if a.theme else "?visit=new")); page.wait_for_timeout(700)
+    page.goto(served("catalog", f"?theme={a.theme}" if a.theme else "?visit=new")); page.wait_for_timeout(700)
     ok(not page.locator('[data-system="ui"] [data-group-toggle="parts"]').is_visible(), "a new visit starts closed again (nothing is remembered)")
     page.click('[data-sys-toggle="ui"]'); page.click('[data-system="ui"] [data-group-toggle="parts"]'); page.wait_for_timeout(150)
     page.click('.cell[data-id="button"] .cell__pick'); page.wait_for_timeout(200)

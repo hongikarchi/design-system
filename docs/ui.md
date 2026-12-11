@@ -3,7 +3,7 @@
 The office's UI parts as working HTML, CSS and JavaScript, sorted by the names the industry uses.
 A person names what they want ("여기는 스낵바 말고 토스트로") and an agent builds exactly that.
 
-Open `index.html` from disk. There is no build step and no framework. The page is made for a desktop
+Open the catalogue with `open-catalog.cmd` (double-click) or `npm run dev`; it is the React page `src/pages/Catalog.tsx` over `src/lib/catalog/catalog.ts`. The page is made for a desktop
 window 1600 to 1920 wide.
 
 ## Files
@@ -15,11 +15,11 @@ window 1600 to 1920 wide.
 | `tokens.js` | The list of roles with their Korean names; the on-screen editor and the Figma export read it. |
 | `themes/<name>.css` | One theme: a small file that points roles at other values. `dark` is the default look's own dark mode; `sample` is a neutral second look that proves the re-skin. |
 | `figma/variables.json`, `figma/variables-<mode>.json` | The roles as Figma variables, one file per mode (default, then each theme), written by `scripts/export-figma-variables.ts`. Never edited by hand. |
-| `figma/components.json` | Every component's HTML: the default and each single-property variant, with its Figma variant name and the CSS files it needs. Written by `tools/export-catalog.mjs`. |
+| `figma/components.json` | Every component's HTML: the default and each single-property variant, with its Figma variant name and the CSS files it needs. Written by `scripts/export-catalog.ts`. |
 | `ui.css`, `ui.ts`, `icons.ts`, `behaviours.ts` | What every component shares: focus, the registry and markup helpers (`ui.ts`), icons (`icons.ts`), floating surfaces, layers and the shared parts (`behaviours.ts`). |
 | `topics/<topic>.css`, `topics/<topic>.ts` | Level 3, the components of one topic, and their registry entries. `topics/index.ts` registers them in the catalogue's order. |
-| `catalog.css`, `catalog.js`, `index.html` | The catalogue page. Not part of the system; nothing else may depend on it. |
-| `catalog.json` | The registry as data, written by `tools/export-catalog.mjs`. Never edited by hand. |
+| `catalog.css`, `catalog.ts`, `registry.ts`, `src/pages/Catalog.tsx` | The catalogue page. Not part of the system; nothing else may depend on it. |
+| `catalog.json` | The registry as data, written by `scripts/export-catalog.ts`. Never edited by hand. |
 | `plan.json` | The agreed topics and element ids in page order, including topics not written yet. |
 
 ## Systems
@@ -236,7 +236,7 @@ No Figma library file is kept. Figma is built on demand from the data here, with
 `figma/variables*.json` give the variables, `figma/components.json` gives every component's
 variants as HTML with their Figma names, and `catalog.json` gives the properties, parts and roles.
 A project that changes only its theme re-uses all of it and exports only its own variable mode; a
-project with an override runs `tools/export-catalog.mjs` on its own copy, and only that entry differs.
+project with an override runs `scripts/export-catalog.ts` on its own copy, and only that entry differs.
 
 
 The rules for moving a design between Figma and code are the office's skills `figma-to-html` and
@@ -263,7 +263,7 @@ Extensions (not in the skills; this system adds them):
 ## Checks
 
 ```
-node scripts/export-catalog.mjs                                         writes catalog.json, figma/components.json
+node scripts/export-catalog.ts                                          writes catalog.json, figma/components.json
 node scripts/export-figma-variables.ts                                  writes figma/variables.json, variables-<mode>.json
 uv run --no-project --with playwright python -X utf8 scripts/check/check.py --app --topic <topic> --size 1920x1080
 python -X utf8 scripts/check/lint_look.py [topic]                      look rules per stylesheet

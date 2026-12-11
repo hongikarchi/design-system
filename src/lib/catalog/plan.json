@@ -1,5 +1,5 @@
 {
-  "note": "The agreed list of topics and element ids, in page order, each with its Korean name, term and appearance keywords. written: true means the registry (catalog.json) describes it and this entry is a copy; written: false is a draft to start from. Ids never change once a project uses them. Refreshed by tools/sync-plan.mjs.",
+  "note": "The agreed list of topics and element ids, in page order, each with its Korean name, term and appearance keywords. written: true means the registry (catalog.json) describes it and this entry is a copy; written: false is a draft to start from. Ids never change once a project uses them. Refreshed by scripts/sync-plan.ts.",
   "topics": [
     {
       "id": "basics",

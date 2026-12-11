@@ -3,6 +3,8 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react()],
+  // the catalogue carries every system and topic in one chunk (about 640 kB); that is expected
+  build: { chunkSizeWarningLimit: 1000 },
   test: {
     // tokens.test.ts reads tokens.css as text; without this a test sees every CSS file as empty.
     css: true,

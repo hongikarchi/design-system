@@ -3,7 +3,7 @@ up, the sheet's left and top edges must be inside the preview box."""
 import pathlib
 from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-PAGE = ROOT / "src" / "pages" / "catalog.html"
+from served import page as served
 OUT = ROOT / "_check_shots"
 
 def edges(page):
@@ -18,7 +18,7 @@ with sync_playwright() as p:
     page = b.new_page(viewport={"width": 1600, "height": 900})
     errs = []
     page.on("pageerror", lambda e: errs.append(str(e)))
-    page.goto(PAGE.as_uri() + "?visit=link&topic=frames")
+    page.goto(served("catalog", "?visit=link&topic=frames"))
     page.wait_for_timeout(600)
     page.evaluate("UI.goto('sheet-frame')")
     page.wait_for_timeout(300)

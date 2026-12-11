@@ -14,7 +14,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-PAGE = ROOT / "src" / "pages" / "catalog.html"
+from served import page as served
 OUT = ROOT / "_check_shots"
 
 CHECK = r"""
@@ -113,7 +113,7 @@ def main():
     ap.add_argument("--full", action="store_true", help="capture the whole page, not one window")
     ap.add_argument("--all", action="store_true", help="no topic filter")
     ap.add_argument("--out", default="")
-    ap.add_argument("--app", action="store_true", help="open the real page (src/pages/catalog.html) instead of the test sheet")
+    ap.add_argument("--app", action="store_true", help="open the real page (the served catalogue, src/pages/Catalog.tsx) instead of the test sheet")
     a = ap.parse_args()
 
     w, h = (int(x) for x in a.size.split("x"))
@@ -128,7 +128,7 @@ def main():
         q.append(f"q={a.q}")
     if a.dock:
         q.append("dock=1")
-    url = PAGE.as_uri() + ("?" + "&".join(q) if q else "")
+    url = served("catalog", "?" + "&".join(q) if q else "")
     name = (a.out or "_".join(x for x in [a.topic or "all", a.theme, a.open, str(w)] if x)).replace(":", "-")   # no ':' in a Windows file name
     OUT.mkdir(exist_ok=True)
 

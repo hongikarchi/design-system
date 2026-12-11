@@ -4,8 +4,6 @@ src/lib/
 src/tokens/ui/
 src/tokens/layout/
 src/tokens/drawing/
-src/pages/catalog.html
-src/pages/templates.*
 scripts/*.mjs
 !scripts/check-structure.mjs
 scripts/check/

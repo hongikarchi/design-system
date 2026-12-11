@@ -2,7 +2,8 @@
 import pathlib
 from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).resolve().parents[2]   # the repository
-url = (root / "src/pages/templates.html").as_uri()
+from served import page as served
+url = served("templates")
 with sync_playwright() as p:
     b = p.chromium.launch(channel="msedge")
     pg = b.new_page(viewport={"width": 1600, "height": 900})
