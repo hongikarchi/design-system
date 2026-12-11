@@ -6,7 +6,8 @@
 //
 //   node scripts/export-figma-variables.mjs        writes public/figma/variables.json (default) and variables-<mode>.json
 //
-// Modes: "default" (tokens.semantic.css) and one per themes/<name>.css. Values are resolved here,
+// Modes: "default" (tokens.semantic.css), one per themes/<name>.css, and the document look of pages (document,
+// document-dark, document-wide-dark from src/tokens/layout/themes/document.css). Values are resolved here,
 // without a browser: var() chains, and color-mix(in srgb, X n%, transparent) as X at n% alpha.
 // What Figma variables cannot hold the same way is written as the skill expects or listed:
 //   - lengths in px as bare numbers ("13"), times with their unit ("120ms")
@@ -32,6 +33,17 @@ for (const f of fs.readdirSync(path.join(dir, 'themes')).filter(f => f.endsWith(
   const name = f.slice(0, -4);
   modes[name] = block(read('themes/' + f), `:root[data-theme="${name}"]`);
 }
+/* The document look (src/tokens/layout/themes/document.css) is a medium, not a theme, but in Figma it is the same
+   shared roles at other values, so it is three more modes of this collection: document (a light page), document-dark
+   (a dark A3 page) and document-wide-dark (a dark 16:9 page). Without them a page put on the canvas has no variable
+   to bind its colours to. */
+const ldir = path.join(root, 'src', 'tokens', 'layout');
+const lread = f => fs.readFileSync(path.join(ldir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const exact = (css, sel) => Object.assign({}, ...[...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].filter(m => m[1].trim() === sel).map(m => decls(m[2])));
+const lraw = decls(lread('tokens.raw.css')), ldoc = lread('themes/document.css');
+modes.document = { ...lraw, ...exact(ldoc, ':root[data-theme="document"], .layout-page') };
+modes['document-dark'] = { ...modes.document, ...exact(ldoc, '.layout-page[data-mode="dark"]') };
+modes['document-wide-dark'] = { ...modes['document-dark'], ...exact(ldoc, '.layout-page[data-mode="dark"][data-frame="wide"]') };
 
 const hex = n => Math.round(n).toString(16).padStart(2, '0');
 const withAlpha = (color, a) => {
@@ -108,10 +120,7 @@ for (const mode of ['paper', 'deck-dark', 'cad']) {
 /* the layout roles of a fixed page are a third collection, one mode per frame and ground: a3 (default), wide, dark
    and wide-dark. Lengths are page px as bare numbers. A block is read only where its selector is exactly the one
    named, so `.layout-page[data-frame="wide"]` does not pick up `[data-frame="wide"][data-inset="document"]`. */
-const ldir = path.join(root, 'src', 'tokens', 'layout');
-const lread = f => fs.readFileSync(path.join(ldir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-const exact = (css, sel) => Object.assign({}, ...[...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].filter(m => m[1].trim() === sel).map(m => decls(m[2])));
-const lraw = decls(lread('tokens.raw.css')), lsem = lread('tokens.semantic.css'), ldoc = lread('themes/document.css');
+const lsem = lread('tokens.semantic.css');   // ldir, lread, exact, lraw, ldoc: above, with the document modes
 const lroles = [...fs.readFileSync(path.join(ldir, 'tokens.js'), 'utf8').matchAll(/path:\s*"([^"]+)",\s*type:\s*"([a-z]+)"/g)].map(m => ({ path: m[1], type: m[2] }));
 const lbase = { ...raw, ...semantic, ...lraw, ...exact(lsem, ':root'), ...exact(lsem, ':root, .layout-page'), ...exact(ldoc, ':root[data-theme="document"], .layout-page') };
 const wide = exact(lsem, '.layout-page[data-frame="wide"]'), dark = exact(ldoc, '.layout-page[data-mode="dark"]');
