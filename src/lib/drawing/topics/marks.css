@@ -14,7 +14,9 @@
   r: calc(var(--draw-size-mark) * 0.5px);
   fill: var(--draw-mark-ink);
 }
-.draw-place-mark__fig { fill: var(--draw-mark-on-ink); }
+.draw-place-mark__fig {
+  fill: var(--draw-mark-on-ink);
+}
 
 /* sequence mark: paper inside, ink edge 0.8 pt, ink figure; outer size is the mark role */
 .draw-sequence-mark__dot {
@@ -23,7 +25,9 @@
   stroke: var(--draw-mark-ink);
   stroke-width: calc(var(--draw-size-mark-edge) * 1px);
 }
-.draw-sequence-mark__fig { fill: var(--draw-mark-ink); }
+.draw-sequence-mark__fig {
+  fill: var(--draw-mark-ink);
+}
 
 /* stage point: the source gives no size. Inferred here: "now" is a hollow circle as large as the
    number marks (draw/size-mark) with their edge (draw/size-mark-edge); "past" and "next" are half
@@ -34,7 +38,7 @@
   stroke: var(--draw-line-secondary);
   stroke-width: calc(var(--draw-size-mark-edge) * 1px);
 }
-.draw-stage-point__track[data-done="true"] {
+.draw-stage-point__track[data-done='true'] {
   stroke: var(--draw-mark-ink);
   stroke-width: calc(var(--draw-size-bar-line) * 1px);
 }
@@ -44,9 +48,13 @@
   stroke: var(--draw-mark-ink);
   stroke-width: calc(var(--draw-size-mark-edge) * 1px);
 }
-[data-state="past"] > .draw-stage-point__dot,
-[data-state="next"] > .draw-stage-point__dot { r: calc(var(--draw-size-mark) * 0.25px); }
-[data-state="next"] > .draw-stage-point__dot { stroke: var(--draw-line-secondary); }
+[data-state='past'] > .draw-stage-point__dot,
+[data-state='next'] > .draw-stage-point__dot {
+  r: calc(var(--draw-size-mark) * 0.25px);
+}
+[data-state='next'] > .draw-stage-point__dot {
+  stroke: var(--draw-line-secondary);
+}
 
 /* entry mark: firm triangle, base x height (mm), tip at the origin pointing up, base below.
    A rect of that size clipped to the triangle, so the roles redraw it. Main: filled. Secondary:
@@ -65,15 +73,24 @@
   fill: var(--draw-mark-ink);
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
-.draw-entry-mark[data-kind="secondary"] .draw-entry-mark__tri {
+.draw-entry-mark[data-kind='secondary'] .draw-entry-mark__tri {
   --_ay: calc(2 * var(--_e) * var(--_s) / var(--_b));
   --_by: calc(var(--_h) - var(--_e));
-  --_hw: calc(var(--_b) * 0.5 * (var(--_h) - var(--_e)) / var(--_h) - var(--_e) * var(--_s) / var(--_h));
-  clip-path: polygon(evenodd,
-    50% 0, 100% 100%, 0 100%, 50% 0,
+  --_hw: calc(
+    var(--_b) * 0.5 * (var(--_h) - var(--_e)) / var(--_h) - var(--_e) * var(--_s) / var(--_h)
+  );
+  clip-path: polygon(
+    evenodd,
+    50% 0,
+    100% 100%,
+    0 100%,
+    50% 0,
     50% calc(var(--_ay) * 1px),
     calc(50% - var(--_hw) * 1px) calc(var(--_by) * 1px),
     calc(50% + var(--_hw) * 1px) calc(var(--_by) * 1px),
-    50% calc(var(--_ay) * 1px));
+    50% calc(var(--_ay) * 1px)
+  );
 }
-.draw-entry-mark[data-medium="deck"] .draw-entry-mark__tri { transform: scale(var(--draw-size-deck-k)); }
+.draw-entry-mark[data-medium='deck'] .draw-entry-mark__tri {
+  transform: scale(var(--draw-size-deck-k));
+}

@@ -12,9 +12,13 @@
 import { Layout } from './layout';
 
 const BOX = 'position:absolute;outline:1.5px solid var(--color-accent);outline-offset:-1px;';
-const NAME = 'position:absolute;left:0;top:0;padding:1px 6px;background:var(--color-accent);color:var(--color-on-cta);font:600 12px/1.5 var(--font-mono);font-style:normal;white-space:nowrap;';
+const NAME =
+  'position:absolute;left:0;top:0;padding:1px 6px;background:var(--color-accent);color:var(--color-on-cta);font:600 12px/1.5 var(--font-mono);font-style:normal;white-space:nowrap;';
 
-export function overlay(page: HTMLElement | null, o: { grid?: boolean; slots?: boolean } = {}): void {
+export function overlay(
+  page: HTMLElement | null,
+  o: { grid?: boolean; slots?: boolean } = {},
+): void {
   if (!page) return;
   const show = (page.dataset.show || '').split(/\s+/).filter((x) => x && x !== 'grid');
   if (o.grid) show.push('grid');
@@ -24,13 +28,29 @@ export function overlay(page: HTMLElement | null, o: { grid?: boolean; slots?: b
   const old = page.querySelector(':scope > .layout-overlay');
   if (old) old.remove();
   if (!o.slots) return;
-  const P = page.getBoundingClientRect(), k = P.width / page.offsetWidth;
+  const P = page.getBoundingClientRect(),
+    k = P.width / page.offsetWidth;
   if (!k || !isFinite(k)) return;
   let html = '';
   page.querySelectorAll<HTMLElement>('[data-slot]').forEach((el) => {
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    html += '<i class="layout-overlay__slot" style="' + BOX + 'left:' + (r.left - P.left) / k + 'px;top:' + (r.top - P.top) / k + 'px;width:' + r.width / k + 'px;height:' + r.height / k + 'px"><b class="layout-overlay__name" style="' + NAME + '">' + Layout.h.esc(el.dataset.slot) + '</b></i>';
+    html +=
+      '<i class="layout-overlay__slot" style="' +
+      BOX +
+      'left:' +
+      (r.left - P.left) / k +
+      'px;top:' +
+      (r.top - P.top) / k +
+      'px;width:' +
+      r.width / k +
+      'px;height:' +
+      r.height / k +
+      'px"><b class="layout-overlay__name" style="' +
+      NAME +
+      '">' +
+      Layout.h.esc(el.dataset.slot) +
+      '</b></i>';
   });
   const box = document.createElement('div');
   box.className = 'layout-overlay';

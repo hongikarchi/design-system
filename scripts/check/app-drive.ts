@@ -58,7 +58,10 @@ ok(
     !(await page.locator('.tree__row[data-topic="basics"]').isVisible()),
   'no group or topic shows at first',
 );
-ok(await page.locator('.tree__row[data-topic="values"]').isVisible(), 'the values row is a top row');
+ok(
+  await page.locator('.tree__row[data-topic="values"]').isVisible(),
+  'the values row is a top row',
+);
 await page.click('[data-sys-toggle="ui"]');
 await page.waitForTimeout(150);
 ok(
@@ -156,16 +159,10 @@ ok(
 );
 await page.click('#views [data-value="list"]');
 await page.waitForTimeout(200);
-ok(
-  (await vis('#dict .dict__t')) && !(await vis('#sheet')),
-  'the list view replaces the cells',
-);
+ok((await vis('#dict .dict__t')) && !(await vis('#sheet')), 'the list view replaces the cells');
 await page.click('#dict tr[data-row="toast"]');
 await page.waitForTimeout(150);
-ok(
-  (await page.innerText('#props .insp__id h2')).includes('토스트'),
-  'a row of the list selects',
-);
+ok((await page.innerText('#props .insp__id h2')).includes('토스트'), 'a row of the list selects');
 await page.click('#views [data-value="cells"]');
 await page.waitForTimeout(200);
 await page.click('#sideBtn');
@@ -348,7 +345,8 @@ await page.waitForTimeout(200);
 ok((await shown()) === nUi + nDr + nLay, '전체 shows every system together');
 await page.click('.cell[data-id="button"] .cell__pick');
 await page.waitForTimeout(200);
-const radius = "getComputedStyle(document.querySelector('.cell[data-id=button] .ui-button')).borderRadius";
+const radius =
+  "getComputedStyle(document.querySelector('.cell[data-id=button] .ui-button')).borderRadius";
 const own = page.locator('#props .scrub[data-path="radius/s"]');
 ok((await own.count()) === 1, 'the pressed element shows the values it follows as sliders');
 await own
@@ -486,8 +484,10 @@ await stage('switch').locator('label').nth(1).click();
 ok(await sw.isChecked(), 'switch: turns on');
 await stage('segmented-control').locator('[role="radio"]').nth(1).click();
 ok(
-  (await stage('segmented-control').locator('[role="radio"]').nth(1).getAttribute('aria-checked')) ===
-    'true',
+  (await stage('segmented-control')
+    .locator('[role="radio"]')
+    .nth(1)
+    .getAttribute('aria-checked')) === 'true',
   'segmented control: picks one',
 );
 await stage('slider').locator('input').fill('70');

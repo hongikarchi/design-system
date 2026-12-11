@@ -6,14 +6,28 @@
 import { Layout, type Template } from '../layout/layout';
 
 export const closing = {
-  id: "closing", name: "닫는 쪽", documents: "both", frames: ["a3", "wide"], furniture: false, header: false,
+  id: 'closing',
+  name: '닫는 쪽',
+  documents: 'both',
+  frames: ['a3', 'wide'],
+  furniture: false,
+  header: false,
   slots: {
-    word: "one word or a short line",
-    picture: "optional: a picture behind the whole page { src }"
+    word: 'one word or a short line',
+    picture: 'optional: a picture behind the whole page { src }',
   },
-  sample: function () { return { word: "끝" }; },
+  sample: function () {
+    return { word: '끝' };
+  },
   bleed: function (s, frame, h) {
-    return (s.picture ? h.picture(s.picture, { slot: "picture" }) : "") + '<div class="template-closing__box"><h1 class="template-closing__word" data-slot="word">' + h.esc(s.word) + "</h1></div>";
+    return (
+      (s.picture ? h.picture(s.picture, { slot: 'picture' }) : '') +
+      '<div class="template-closing__box"><h1 class="template-closing__word" data-slot="word">' +
+      h.esc(s.word) +
+      '</h1></div>'
+    );
   },
-  body: function () { return ""; }
+  body: function () {
+    return '';
+  },
 } satisfies Template;

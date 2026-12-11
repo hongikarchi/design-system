@@ -212,7 +212,12 @@ try {
 }
 const pageArg = a.positionals[0];
 const large = Number(a.values.large);
-if (pageArg === undefined || a.positionals.length > 1 || !a.values.out || !Number.isInteger(large)) {
+if (
+  pageArg === undefined ||
+  a.positionals.length > 1 ||
+  !a.values.out ||
+  !Number.isInteger(large)
+) {
   console.error(
     'usage: pack.ts <page.html> --out <file.html> [--large <px>] [--media <folder>] [--small-only]',
   );
@@ -224,7 +229,9 @@ const page = path.resolve(pageArg);
 const out = path.resolve(a.values.out);
 const base = path.dirname(page);
 let media = a.values.media ? path.resolve(a.values.media) : null;
-let manifest: Manifest = media ? (JSON.parse(readText(path.join(media, 'manifest.json'))) as Manifest) : {};
+let manifest: Manifest = media
+  ? (JSON.parse(readText(path.join(media, 'manifest.json'))) as Manifest)
+  : {};
 let html = readText(page);
 
 const b = await launch();

@@ -62,7 +62,8 @@ const z = await page.getAttribute('#pv svg.draw-sheet', 'data-zoom');
 if (!z || parseFloat(z) <= 1) bad.push('크게 does not zoom');
 await page.click('#pvZoom [data-value="actual"]');
 await page.waitForTimeout(200);
-if ((await page.getAttribute('#pv svg.draw-sheet', 'data-zoom')) !== '1') bad.push('실제 크기 is not 1');
+if ((await page.getAttribute('#pv svg.draw-sheet', 'data-zoom')) !== '1')
+  bad.push('실제 크기 is not 1');
 await page.click('#pvZoom [data-value="fit"]');
 await page.waitForTimeout(200);
 if (await page.locator('#pv svg.draw-sheet--zoomed').count())

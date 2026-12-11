@@ -93,7 +93,12 @@ export interface UiApi {
   systems: System[];
   $: <E extends Element = El>(s: string, r?: ParentNode) => E;
   $$: <E extends Element = El>(s: string, r?: ParentNode) => E[];
-  on: (el: EventTarget, ev: string, fn: (e: any) => void, o?: boolean | AddEventListenerOptions) => void;
+  on: (
+    el: EventTarget,
+    ev: string,
+    fn: (e: any) => void,
+    o?: boolean | AddEventListenerOptions,
+  ) => void;
   system(def: Omit<System, 'prefix'> & { prefix?: string }): void;
   prefix(id: string): string;
   topic(def: Topic): void;
@@ -112,12 +117,19 @@ export interface UiApi {
   /* behaviours.ts */
   part(name: string, fn: (el: El) => void): void;
   init(root?: ParentNode): void;
-  float(trigger: HTMLElement, panel: HTMLElement, opt?: { onOpen?: () => void; onClose?: () => void }): FloatApi;
+  float(
+    trigger: HTMLElement,
+    panel: HTMLElement,
+    opt?: { onOpen?: () => void; onClose?: () => void },
+  ): FloatApi;
   rove(panel: ParentNode, selector: string, e: KeyboardEvent): void;
   open(d: HTMLDialogElement | null | undefined): void;
   close(d: HTMLDialogElement | null | undefined): void;
   toast(text: string, opt?: { type?: string; duration?: number }): HTMLElement;
-  snackbar(text: string, opt?: { action?: string; done?: string; duration?: number; onAction?: () => void }): HTMLElement;
+  snackbar(
+    text: string,
+    opt?: { action?: string; done?: string; duration?: number; onAction?: () => void },
+  ): HTMLElement;
   /** The drawing system, set by src/lib/drawing/draw.ts. */
   draw: DrawApi;
   /** Whatever a topic shares with the others (UI.button, UI.tag ...). */
@@ -130,10 +142,19 @@ const parts: Record<string, (el: El) => void> = {};
 const tokenGroups: TokenGroup[] = [];
 export const UI = { topics, items, parts, tokenGroups } as UiApi;
 
-export const $ = <E extends Element = El>(s: string, r: ParentNode = document): E => r.querySelector(s) as E;
-export const $$ = <E extends Element = El>(s: string, r: ParentNode = document): E[] => Array.from(r.querySelectorAll(s)) as E[];
-export const on = (el: EventTarget, ev: string, fn: (e: any) => void, o?: boolean | AddEventListenerOptions): void => el.addEventListener(ev, fn, o);
-UI.$ = $; UI.$$ = $$; UI.on = on;
+export const $ = <E extends Element = El>(s: string, r: ParentNode = document): E =>
+  r.querySelector(s) as E;
+export const $$ = <E extends Element = El>(s: string, r: ParentNode = document): E[] =>
+  Array.from(r.querySelectorAll(s)) as E[];
+export const on = (
+  el: EventTarget,
+  ev: string,
+  fn: (e: any) => void,
+  o?: boolean | AddEventListenerOptions,
+): void => el.addEventListener(ev, fn, o);
+UI.$ = $;
+UI.$$ = $$;
+UI.on = on;
 
 /* ---------- registry ---------- */
 
@@ -142,69 +163,133 @@ UI.$ = $; UI.$$ = $$; UI.on = on;
    A system with no topics yet is still listed (the catalogue shows it as not started). */
 const systems: System[] = [];
 UI.systems = systems;
-UI.system = def => { if (!systems.some(s => s.id === def.id)) systems.push({ prefix: def.id + '-', ...def }); };
+UI.system = (def) => {
+  if (!systems.some((s) => s.id === def.id)) systems.push({ prefix: def.id + '-', ...def });
+};
 UI.system({ id: 'ui', ko: 'UI 시스템', en: 'UI', prefix: 'ui-' });
 UI.system({ id: 'drawing', ko: '도면 시스템', en: 'Drawing', prefix: 'draw-', issue: 8 });
 UI.system({ id: 'layout', ko: '레이아웃 시스템', en: 'Layout', prefix: 'layout-', issue: 9 });
-const systemOf = (id: string): System => systems.find(s => s.id === id) || systems[0]!;
-UI.prefix = id => { const p = (items.get(id) || {} as Partial<Item>).prefix; return p != null ? p : 'ui-'; };
+const systemOf = (id: string): System => systems.find((s) => s.id === id) || systems[0]!;
+UI.prefix = (id) => {
+  const p = (items.get(id) || ({} as Partial<Item>)).prefix;
+  return p != null ? p : 'ui-';
+};
 
-UI.topic = def => {
+UI.topic = (def) => {
   def.kind = def.kind || 'component';
   def.system = systemOf(def.system || 'ui').id;
-  def.items.forEach(it => {
+  def.items.forEach((it) => {
     it.topic = def.id;
     it.system = def.system;
     /* the class is prefix + id. An item whose id is its whole class (a page template, template-<id>; a part
        whose plain id is taken elsewhere, layout-card) sets prefix: '' on itself or on its topic */
-    it.prefix = it.prefix != null ? it.prefix : def.prefix != null ? def.prefix : systemOf(def.system!).prefix;
+    it.prefix =
+      it.prefix != null
+        ? it.prefix
+        : def.prefix != null
+          ? def.prefix
+          : systemOf(def.system!).prefix;
     it.kind = it.kind || def.kind;
     it.figma = it.figma || `${def.en} / ${it.en}`;
     it.props = it.props || {};
-    if (items.has(it.id)) console.error(`UI: the id "${it.id}" is registered twice (${items.get(it.id)!.topic}, ${def.id})`);
+    if (items.has(it.id))
+      console.error(
+        `UI: the id "${it.id}" is registered twice (${items.get(it.id)!.topic}, ${def.id})`,
+      );
     items.set(it.id, it);
   });
   topics.push(def);
 };
-UI.tokens = groups => { tokenGroups.push(...groups); };
-UI.cssVar = path => '--' + path.replace(/\//g, '-');
+UI.tokens = (groups) => {
+  tokenGroups.push(...groups);
+};
+UI.cssVar = (path) => '--' + path.replace(/\//g, '-');
 
 /* first value of every property is its default */
-UI.defaults = it => Object.fromEntries(Object.entries(it.props || {}).map(([k, v]) => [k, v[0]]));
+UI.defaults = (it) => Object.fromEntries(Object.entries(it.props || {}).map(([k, v]) => [k, v[0]]));
 
 /* "has-icon" -> "Has icon": how a property or a value is written in Figma */
-UI.figmaWord = s => { const t = String(s).replace(/-/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
+UI.figmaWord = (s) => {
+  const t = String(s).replace(/-/g, ' ');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
 UI.figmaProp = (k, v) => `${UI.figmaWord(k)}=${UI.figmaWord(v)}`;
 
 UI.catalog = () => ({
-  note: 'Generated from src/lib/ui/topics/*.js and the tokens.js registries. Do not edit; run scripts/export-catalog.mjs.',
+  note: 'Generated from the topics of src/lib/ui, src/lib/drawing and src/lib/catalog/layout and the role registries of src/tokens/tokens.ts. Do not edit; run scripts/export-catalog.ts.',
   rule: 'Figma component "<Topic> / <Name>" = HTML class "<prefix><id>" (the prefix is the system\'s: ui-, draw-, layout-). Figma property "Prop=Value" = HTML attribute data-prop="value" (kebab-case). Token path "color/ink" = CSS custom property --color-ink.',
-  systems: systems.map(s => ({ id: s.id, ko: s.ko, en: s.en, prefix: s.prefix, topics: topics.filter(t => t.system === s.id).map(t => t.id) })),
-  topics: topics.map(t => ({
-    id: t.id, ko: t.ko, en: t.en, system: t.system, group: t.group, kind: t.kind, note: t.note,
-    items: t.items.map(it => ({
-      id: it.id, ko: it.ko, en: it.en, also: it.also || [], kind: it.kind, avoid: !!it.avoid,
-      keywords: it.keywords || [], use: it.use || '', diff: it.diff || {},
-      figma: { component: it.figma, properties: Object.fromEntries(Object.entries(it.props!).map(([k, v]) => [UI.figmaWord(k), v.map(UI.figmaWord)])) },
-      html: { class: it.prefix + it.id, attributes: Object.fromEntries(Object.entries(it.props!).map(([k, v]) => ['data-' + k, v])) },
-      defaults: UI.defaults(it), parts: it.parts || {}, tokens: it.tokens || []
-    }))
+  systems: systems.map((s) => ({
+    id: s.id,
+    ko: s.ko,
+    en: s.en,
+    prefix: s.prefix,
+    topics: topics.filter((t) => t.system === s.id).map((t) => t.id),
   })),
-  tokens: tokenGroups.flatMap(g => g.items.map(t => ({ path: t.path, css: UI.cssVar(t.path), type: t.type, group: g.en, system: g.system || 'shared', ko: t.ko, derived: t.edit === false })))
+  topics: topics.map((t) => ({
+    id: t.id,
+    ko: t.ko,
+    en: t.en,
+    system: t.system,
+    group: t.group,
+    kind: t.kind,
+    note: t.note,
+    items: t.items.map((it) => ({
+      id: it.id,
+      ko: it.ko,
+      en: it.en,
+      also: it.also || [],
+      kind: it.kind,
+      avoid: !!it.avoid,
+      keywords: it.keywords || [],
+      use: it.use || '',
+      diff: it.diff || {},
+      figma: {
+        component: it.figma,
+        properties: Object.fromEntries(
+          Object.entries(it.props!).map(([k, v]) => [UI.figmaWord(k), v.map(UI.figmaWord)]),
+        ),
+      },
+      html: {
+        class: it.prefix + it.id,
+        attributes: Object.fromEntries(Object.entries(it.props!).map(([k, v]) => ['data-' + k, v])),
+      },
+      defaults: UI.defaults(it),
+      parts: it.parts || {},
+      tokens: it.tokens || [],
+    })),
+  })),
+  tokens: tokenGroups.flatMap((g) =>
+    g.items.map((t) => ({
+      path: t.path,
+      css: UI.cssVar(t.path),
+      type: t.type,
+      group: g.en,
+      system: g.system || 'shared',
+      ko: t.ko,
+      derived: t.edit === false,
+    })),
+  ),
 });
 
 /* ---------- markup helpers ---------- */
 
-UI.esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+UI.esc = (s) =>
+  String(s).replace(
+    /[&<>"]/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!,
+  );
 let uid = 0;
 UI.uid = (p = 'u') => `${p}-${++uid}`;
 
 UI.attrs = (id, p = {}, more = '') =>
   `class="${UI.prefix(id)}${id}${more ? ' ' + more : ''}"` +
-  Object.entries(p).map(([k, v]) => (v === undefined || v === null ? '' : ` data-${k}="${UI.esc(v)}"`)).join('');
+  Object.entries(p)
+    .map(([k, v]) => (v === undefined || v === null ? '' : ` data-${k}="${UI.esc(v)}"`))
+    .join('');
 
 UI.icons = icons;
 UI.icon = icon;
 
 /* a picture is shown as a plain grey box: the sample is about the part around it, not the picture */
-UI.pic = () => '<svg class="ui-pic" viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true"></svg>';
+UI.pic = () =>
+  '<svg class="ui-pic" viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true"></svg>';

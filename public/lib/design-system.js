@@ -224,7 +224,7 @@
 	};
 	UI.figmaProp = (k, v) => `${UI.figmaWord(k)}=${UI.figmaWord(v)}`;
 	UI.catalog = () => ({
-		note: "Generated from src/lib/ui/topics/*.js and the tokens.js registries. Do not edit; run scripts/export-catalog.mjs.",
+		note: "Generated from the topics of src/lib/ui, src/lib/drawing and src/lib/catalog/layout and the role registries of src/tokens/tokens.ts. Do not edit; run scripts/export-catalog.ts.",
 		rule: "Figma component \"<Topic> / <Name>\" = HTML class \"<prefix><id>\" (the prefix is the system's: ui-, draw-, layout-). Figma property \"Prop=Value\" = HTML attribute data-prop=\"value\" (kebab-case). Token path \"color/ink\" = CSS custom property --color-ink.",
 		systems: systems.map((s) => ({
 			id: s.id,
@@ -635,8 +635,8 @@
 					only: "아이콘만"
 				},
 				parts: {
-					"글": "label",
-					"아이콘": "icon"
+					글: "label",
+					아이콘: "icon"
 				},
 				tokens: [
 					"color/surface",
@@ -741,10 +741,10 @@
 					]
 				},
 				parts: {
-					"그림": "media",
-					"제목": "title",
-					"곁글": "meta",
-					"동작": "action"
+					그림: "media",
+					제목: "title",
+					곁글: "meta",
+					동작: "action"
 				},
 				tokens: [
 					"color/surface",
@@ -799,10 +799,10 @@
 					avatar: "아바타"
 				},
 				parts: {
-					"앞머리": "leading",
-					"제목": "title",
-					"곁글": "meta",
-					"꼬리": "trailing"
+					앞머리: "leading",
+					제목: "title",
+					곁글: "meta",
+					꼬리: "trailing"
 				},
 				tokens: [
 					"color/hover",
@@ -844,9 +844,9 @@
 					compact: "촘촘히"
 				},
 				parts: {
-					"머리줄": "header-row",
-					"줄": "row",
-					"칸": "cell",
+					머리줄: "header-row",
+					줄: "row",
+					칸: "cell",
 					"정렬 표시": "sort-indicator"
 				},
 				tokens: [
@@ -887,9 +887,9 @@
 					state: ["default", "hover"]
 				},
 				parts: {
-					"머리": "header",
-					"화살표": "chevron",
-					"속": "panel"
+					머리: "header",
+					화살표: "chevron",
+					속: "panel"
 				},
 				tokens: [
 					"color/hover",
@@ -944,9 +944,9 @@
 					input: "고른 것"
 				},
 				parts: {
-					"글": "label",
-					"체크": "check",
-					"지우기": "remove"
+					글: "label",
+					체크: "check",
+					지우기: "remove"
 				},
 				tokens: [
 					"color/surface",
@@ -1003,8 +1003,8 @@
 					info: "정보"
 				},
 				parts: {
-					"표지": "sign",
-					"글": "label"
+					표지: "sign",
+					글: "label"
 				},
 				tokens: [
 					"color/ground-2",
@@ -1617,9 +1617,9 @@
 					"readonly"
 				] },
 				parts: {
-					"라벨": "label",
-					"플레이스홀더": "placeholder",
-					"도움말": "helper-text"
+					라벨: "label",
+					플레이스홀더: "placeholder",
+					도움말: "helper-text"
 				},
 				tokens: [
 					"color/surface",
@@ -1664,7 +1664,7 @@
 					"disabled"
 				] },
 				parts: {
-					"라벨": "label",
+					라벨: "label",
 					"글자 수": "character-count"
 				},
 				tokens: [
@@ -1717,11 +1717,11 @@
 					]
 				},
 				parts: {
-					"라벨": "label",
+					라벨: "label",
 					"고른 값": "value",
-					"화살표": "chevron",
-					"목록": "listbox",
-					"항목": "option"
+					화살표: "chevron",
+					목록: "listbox",
+					항목: "option"
 				},
 				tokens: [
 					"color/surface",
@@ -1868,8 +1868,8 @@
 					true: "켬"
 				},
 				parts: {
-					"길": "track",
-					"손잡이": "thumb"
+					길: "track",
+					손잡이: "thumb"
 				},
 				tokens: [
 					"color/surface",
@@ -1971,9 +1971,9 @@
 					"disabled"
 				] },
 				parts: {
-					"길": "track",
-					"손잡이": "thumb",
-					"값": "value"
+					길: "track",
+					손잡이: "thumb",
+					값: "value"
 				},
 				tokens: [
 					"color/surface",
@@ -2060,7 +2060,7 @@
 				},
 				parts: {
 					"놓는 곳": "dropzone",
-					"안내": "hint",
+					안내: "hint",
 					"올린 파일": "file-item"
 				},
 				tokens: [
@@ -2272,15 +2272,15 @@
 		}
 	];
 	var places$1 = {
-		"도면": sheets$3.map((s) => s.name),
-		"사진": [
+		도면: sheets$3.map((s) => s.name),
+		사진: [
 			"모형 정면",
 			"모형 평면",
 			"현장 전경",
 			"현장 북측",
 			"재료 견본"
 		],
-		"문서": ["설명서", "면적표"]
+		문서: ["설명서", "면적표"]
 	};
 	var scopes = [
 		"전체",
@@ -2474,10 +2474,10 @@
 					pill: "알약"
 				},
 				parts: {
-					"돋보기": "search-icon",
-					"입력": "input",
+					돋보기: "search-icon",
+					입력: "input",
 					"결과 수": "result-count",
-					"지우기": "clear-button"
+					지우기: "clear-button"
 				},
 				tokens: [
 					"color/hover",
@@ -2529,9 +2529,9 @@
 				},
 				labels: { empty: "맞는 것 없음" },
 				parts: {
-					"입력": "input",
+					입력: "input",
 					"후보 목록": "listbox",
-					"후보": "option",
+					후보: "option",
 					"친 글자": "typed-part"
 				},
 				tokens: [
@@ -2572,9 +2572,9 @@
 					empty: "기록 없음"
 				},
 				parts: {
-					"머리": "header",
-					"검색어": "term",
-					"지우기": "remove",
+					머리: "header",
+					검색어: "term",
+					지우기: "remove",
 					"전체 삭제": "clear-all"
 				},
 				tokens: [
@@ -2623,10 +2623,10 @@
 					ranked: "순위"
 				},
 				parts: {
-					"제목": "title",
-					"검색어": "term",
-					"순위": "rank",
-					"오르내림": "trend"
+					제목: "title",
+					검색어: "term",
+					순위: "rank",
+					오르내림: "trend"
 				},
 				tokens: [
 					"color/hover",
@@ -2680,8 +2680,8 @@
 					scroll: "옆으로 밀기"
 				},
 				parts: {
-					"칩": "chip",
-					"지우기": "clear-all",
+					칩: "chip",
+					지우기: "clear-all",
 					"결과 수": "result-count"
 				},
 				tokens: [
@@ -2728,10 +2728,10 @@
 					size: ["m", "s"]
 				},
 				parts: {
-					"단추": "button",
+					단추: "button",
 					"지금 기준": "current-value",
-					"메뉴": "menu",
-					"기준": "option"
+					메뉴: "menu",
+					기준: "option"
 				},
 				tokens: [
 					"color/press",
@@ -2818,9 +2818,9 @@
 				parts: {
 					"찾는 칸": "input",
 					"묶음 이름": "group-label",
-					"명령": "command",
-					"단축키": "shortcut",
-					"발": "footer-hint"
+					명령: "command",
+					단축키: "shortcut",
+					발: "footer-hint"
 				},
 				tokens: [
 					"color/surface",
@@ -2875,9 +2875,9 @@
 				parts: {
 					"범위 단추": "scope-button",
 					"범위 메뉴": "scope-menu",
-					"입력": "input",
+					입력: "input",
 					"범위 탭": "scope-tabs",
-					"건수": "count"
+					건수: "count"
 				},
 				tokens: [
 					"color/ground-2",
@@ -3383,9 +3383,9 @@
 				},
 				props: { expanded: ["false", "true"] },
 				parts: {
-					"칸": "field",
+					칸: "field",
 					"달력 판": "popover",
-					"달력": "calendar"
+					달력: "calendar"
 				},
 				tokens: [
 					"color/hover",
@@ -3423,10 +3423,10 @@
 					"disabled"
 				] },
 				parts: {
-					"연": "year",
-					"월": "month",
-					"일": "day",
-					"요일": "weekday"
+					연: "year",
+					월: "month",
+					일: "day",
+					요일: "weekday"
 				},
 				tokens: [
 					"color/surface",
@@ -3467,9 +3467,9 @@
 				},
 				props: { expanded: ["false", "true"] },
 				parts: {
-					"시작": "start",
-					"끝": "end",
-					"사이": "range"
+					시작: "start",
+					끝: "end",
+					사이: "range"
 				},
 				tokens: [
 					"color/ink-2",
@@ -3498,8 +3498,8 @@
 				diff: { "date-picker": "날이 아니라 달을 고른다" },
 				props: { state: ["default", "hover"] },
 				parts: {
-					"해": "year",
-					"달": "month"
+					해: "year",
+					달: "month"
 				},
 				tokens: [
 					"color/hover",
@@ -3534,7 +3534,7 @@
 					state: ["default", "disabled"]
 				},
 				parts: {
-					"칸": "field",
+					칸: "field",
 					"시각 목록": "listbox"
 				},
 				tokens: [
@@ -3572,7 +3572,7 @@
 					"number-stepper": "여러 기둥을 함께 굴린다"
 				},
 				parts: {
-					"기둥": "column",
+					기둥: "column",
 					"가운데 띠": "selection-band"
 				},
 				tokens: [
@@ -3637,9 +3637,9 @@
 					"top-tabs": "날짜로 넘긴다"
 				},
 				parts: {
-					"요일": "weekday",
-					"날짜": "day",
-					"넘기기": "step"
+					요일: "weekday",
+					날짜: "day",
+					넘기기: "step"
 				},
 				tokens: [
 					"color/hover",
@@ -3682,10 +3682,10 @@
 				props: { dots: ["true", "false"] },
 				labels: { dots: "일정 점" },
 				parts: {
-					"머리": "header",
-					"요일": "weekday",
-					"날": "day",
-					"오늘": "today",
+					머리: "header",
+					요일: "weekday",
+					날: "day",
+					오늘: "today",
 					"일정 점": "event-dot"
 				},
 				tokens: [
@@ -4150,8 +4150,8 @@
 				props: { "has-action": ["true", "false"] },
 				labels: { "has-action": "버튼" },
 				parts: {
-					"글": "message",
-					"버튼": "action"
+					글: "message",
+					버튼: "action"
 				},
 				tokens: [
 					"color/cta",
@@ -4198,10 +4198,10 @@
 				},
 				labels: { "has-action": "버튼" },
 				parts: {
-					"아이콘": "icon",
-					"글": "message",
-					"버튼": "action",
-					"닫기": "dismiss"
+					아이콘: "icon",
+					글: "message",
+					버튼: "action",
+					닫기: "dismiss"
 				},
 				tokens: [
 					"color/press",
@@ -4389,8 +4389,8 @@
 				},
 				props: { side: ["bottom", "top"] },
 				parts: {
-					"판": "panel",
-					"꼬리": "arrow"
+					판: "panel",
+					꼬리: "arrow"
 				},
 				tokens: [
 					"type/label",
@@ -4425,11 +4425,11 @@
 				},
 				props: { size: ["m", "s"] },
 				parts: {
-					"막": "scrim",
-					"머리": "header",
-					"몸": "body",
-					"발": "footer",
-					"닫기": "close"
+					막: "scrim",
+					머리: "header",
+					몸: "body",
+					발: "footer",
+					닫기: "close"
 				},
 				tokens: [
 					"type/title",
@@ -4500,8 +4500,8 @@
 					content: "내용"
 				},
 				parts: {
-					"손잡이": "handle",
-					"막": "scrim"
+					손잡이: "handle",
+					막: "scrim"
 				},
 				tokens: [
 					"color/press",
@@ -4542,8 +4542,8 @@
 				props: { side: ["bottom", "top"] },
 				parts: {
 					"밝힌 곳": "spotlight",
-					"말풍선": "callout",
-					"차례": "step",
+					말풍선: "callout",
+					차례: "step",
 					"깜박이는 점": "beacon"
 				},
 				tokens: [
@@ -4850,8 +4850,8 @@
 				},
 				labels: { label: "글" },
 				parts: {
-					"고리": "ring",
-					"글": "label"
+					고리: "ring",
+					글: "label"
 				},
 				tokens: [
 					"color/ink",
@@ -4951,10 +4951,10 @@
 					indeterminate: "얼마인지 모름"
 				},
 				parts: {
-					"길": "track",
-					"채움": "fill",
-					"이름": "label",
-					"값": "value"
+					길: "track",
+					채움: "fill",
+					이름: "label",
+					값: "value"
 				},
 				tokens: [
 					"color/ink",
@@ -5008,9 +5008,9 @@
 				},
 				labels: { running: "진행 중" },
 				parts: {
-					"길": "track",
-					"채움": "fill",
-					"값": "value"
+					길: "track",
+					채움: "fill",
+					값: "value"
 				},
 				tokens: [
 					"color/ink",
@@ -5058,8 +5058,8 @@
 				},
 				labels: { label: "이름" },
 				parts: {
-					"번호": "marker",
-					"이름": "label",
+					번호: "marker",
+					이름: "label",
 					"잇는 줄": "connector"
 				},
 				tokens: [
@@ -5127,9 +5127,9 @@
 					success: "끝남"
 				},
 				parts: {
-					"글": "label",
+					글: "label",
 					"도는 고리": "spinner",
-					"체크": "check"
+					체크: "check"
 				},
 				tokens: [
 					"space/1",
@@ -5170,7 +5170,7 @@
 				},
 				parts: {
 					"흐린 그림": "placeholder",
-					"원본": "full-image"
+					원본: "full-image"
 				},
 				tokens: [
 					"color/ground-2",
@@ -5239,7 +5239,7 @@
 					accent: "강조",
 					ink: "먹"
 				},
-				parts: { "채움": "fill" },
+				parts: { 채움: "fill" },
 				tokens: [
 					"color/ink",
 					"motion/slow",
@@ -5559,7 +5559,7 @@
 					dot: "점만"
 				},
 				parts: {
-					"점": "dot",
+					점: "dot",
 					"지금 점": "current-dot"
 				},
 				tokens: [
@@ -5612,8 +5612,8 @@
 					neutral: "꺼짐"
 				},
 				parts: {
-					"점": "dot",
-					"낱말": "label"
+					점: "dot",
+					낱말: "label"
 				},
 				tokens: [
 					"color/ink-2",
@@ -5700,8 +5700,8 @@
 					paused: "멈춤"
 				},
 				parts: {
-					"점": "dot",
-					"낱말": "label"
+					점: "dot",
+					낱말: "label"
 				},
 				tokens: [
 					"color/ink",
@@ -5745,10 +5745,10 @@
 					over: "넘음"
 				},
 				parts: {
-					"호": "track",
-					"값": "value",
+					호: "track",
+					값: "value",
 					"한도 눈금": "limit",
-					"읽기": "readout"
+					읽기: "readout"
 				},
 				tokens: [
 					"color/press",
@@ -5796,7 +5796,7 @@
 					"100"
 				] },
 				labels: { at: "내린 곳" },
-				parts: { "막대": "bar" },
+				parts: { 막대: "bar" },
 				tokens: [
 					"color/ink",
 					"color/line-2",
@@ -5832,8 +5832,8 @@
 				] },
 				labels: { at: "고른 탭" },
 				parts: {
-					"탭": "tab",
-					"밑줄": "bar"
+					탭: "tab",
+					밑줄: "bar"
 				},
 				tokens: [
 					"color/ink",
@@ -6250,9 +6250,9 @@
 		return [...new Set(all)].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
 	};
 	var base = {
-		"아이콘": "icon",
-		"글": "message",
-		"버튼": "action"
+		아이콘: "icon",
+		글: "message",
+		버튼: "action"
 	};
 	var layout$1 = {
 		stack: "쌓기",
@@ -6412,7 +6412,7 @@
 				},
 				parts: {
 					...base,
-					"까닭": "reason"
+					까닭: "reason"
 				},
 				tokens: roles$2("color/ink-4"),
 				render: permission,
@@ -6506,7 +6506,7 @@
 				},
 				parts: {
 					...base,
-					"까닭": "cause"
+					까닭: "cause"
 				},
 				tokens: roles$2("color/danger", "font/mono"),
 				render: error,
@@ -6824,9 +6824,9 @@
 					none: "그대로"
 				},
 				parts: {
-					"원": "ring",
-					"체크": "check",
-					"낱말": "label"
+					원: "ring",
+					체크: "check",
+					낱말: "label"
 				},
 				tokens: [
 					"color/ink",
@@ -6871,9 +6871,9 @@
 					received: "접수"
 				},
 				parts: {
-					"체크": "check",
-					"제목": "title",
-					"곁글": "text",
+					체크: "check",
+					제목: "title",
+					곁글: "text",
 					"다음 길": "next-actions"
 				},
 				tokens: [
@@ -6914,7 +6914,7 @@
 					few: "조금",
 					many: "많이"
 				},
-				parts: { "조각": "piece" },
+				parts: { 조각: "piece" },
 				tokens: [
 					"color/ink",
 					"color/ink-3",
@@ -7028,8 +7028,8 @@
 					false: "남음"
 				},
 				parts: {
-					"체크": "checkbox",
-					"글": "label"
+					체크: "checkbox",
+					글: "label"
 				},
 				tokens: [
 					"color/hover",
@@ -7070,9 +7070,9 @@
 					all: "다 끝냄"
 				},
 				parts: {
-					"이름": "title",
-					"수": "count",
-					"막대": "bar"
+					이름: "title",
+					수: "count",
+					막대: "bar"
 				},
 				tokens: [
 					"color/recessed",
@@ -7115,8 +7115,8 @@
 					locked: "아직"
 				},
 				parts: {
-					"메달": "medal",
-					"이름": "name"
+					메달: "medal",
+					이름: "name"
 				},
 				tokens: [
 					"color/surface",
@@ -7163,10 +7163,10 @@
 					pending: "확인 중"
 				},
 				parts: {
-					"머리": "header",
-					"번호": "number",
-					"줄": "row",
-					"복사": "copy-button"
+					머리: "header",
+					번호: "number",
+					줄: "row",
+					복사: "copy-button"
 				},
 				tokens: [
 					"color/surface",
@@ -7449,9 +7449,9 @@
 					left: "옆 레일"
 				},
 				parts: {
-					"항목": "item",
-					"아이콘": "icon",
-					"글자": "label",
+					항목: "item",
+					아이콘: "icon",
+					글자: "label",
 					"지금 표시": "active-indicator",
 					"알림 점": "badge"
 				},
@@ -7516,9 +7516,9 @@
 				},
 				parts: {
 					"탭 줄": "tab-list",
-					"탭": "tab",
+					탭: "tab",
 					"지금 표시": "indicator",
-					"내용": "panel"
+					내용: "panel"
 				},
 				tokens: [
 					"color/surface",
@@ -7566,12 +7566,12 @@
 				},
 				props: { side: ["left", "right"] },
 				parts: {
-					"막": "scrim",
-					"머리": "header",
-					"메뉴": "nav",
-					"몸": "body",
-					"발": "footer",
-					"닫기": "close"
+					막: "scrim",
+					머리: "header",
+					메뉴: "nav",
+					몸: "body",
+					발: "footer",
+					닫기: "close"
 				},
 				tokens: [
 					"color/selected",
@@ -7627,7 +7627,7 @@
 					slash: "빗금"
 				},
 				parts: {
-					"단계": "crumb",
+					단계: "crumb",
 					"사이 표시": "separator",
 					"접힌 단계": "overflow",
 					"지금 자리": "current"
@@ -7675,8 +7675,8 @@
 					true: "내린 뒤"
 				},
 				parts: {
-					"제목": "title",
-					"도구": "action"
+					제목: "title",
+					도구: "action"
 				},
 				tokens: [
 					"color/surface",
@@ -7722,8 +7722,8 @@
 					extended: "글과 함께"
 				},
 				parts: {
-					"아이콘": "icon",
-					"글": "label"
+					아이콘: "icon",
+					글: "label"
 				},
 				tokens: [
 					"color/cta",
@@ -7775,10 +7775,10 @@
 					last: "끝 쪽"
 				},
 				parts: {
-					"이전": "previous",
-					"번호": "page",
+					이전: "previous",
+					번호: "page",
 					"지금 쪽": "current",
-					"다음": "next"
+					다음: "next"
 				},
 				tokens: [
 					"color/surface",
@@ -7834,8 +7834,8 @@
 					end: "끝"
 				},
 				parts: {
-					"목록": "list",
-					"줄": "row",
+					목록: "list",
+					줄: "row",
 					"상태 줄": "status",
 					"도는 표시": "spinner"
 				},
@@ -7892,7 +7892,7 @@
 					close: "닫기"
 				},
 				parts: {
-					"아이콘": "icon",
+					아이콘: "icon",
 					"앞 화면 이름": "label"
 				},
 				tokens: [
@@ -8713,11 +8713,11 @@
 					compact: "촘촘히"
 				},
 				parts: {
-					"머리줄": "header",
-					"줄": "row",
-					"아이콘": "icon",
-					"이름": "name",
-					"곁글": "meta"
+					머리줄: "header",
+					줄: "row",
+					아이콘: "icon",
+					이름: "name",
+					곁글: "meta"
 				},
 				tokens: [
 					"color/ground-2",
@@ -8771,9 +8771,9 @@
 					s: "작게"
 				},
 				parts: {
-					"칸": "tile",
-					"그림": "thumbnail",
-					"이름": "name"
+					칸: "tile",
+					그림: "thumbnail",
+					이름: "name"
 				},
 				tokens: [
 					"color/hover",
@@ -8818,8 +8818,8 @@
 					2: "둘"
 				},
 				parts: {
-					"기둥": "column",
-					"칸": "tile"
+					기둥: "column",
+					칸: "tile"
 				},
 				tokens: [
 					"color/line-2",
@@ -8860,10 +8860,10 @@
 					dots: "점만"
 				},
 				parts: {
-					"판": "track",
-					"카드": "slide",
-					"화살표": "arrows",
-					"점": "page-dots"
+					판: "track",
+					카드: "slide",
+					화살표: "arrows",
+					점: "page-dots"
 				},
 				tokens: [
 					"color/surface",
@@ -8906,10 +8906,10 @@
 				props: { state: ["default", "dragging"] },
 				labels: { dragging: "끄는 중" },
 				parts: {
-					"기둥": "lane",
-					"머리": "lane-header",
-					"수": "count",
-					"카드": "card"
+					기둥: "lane",
+					머리: "lane-header",
+					수: "count",
+					카드: "card"
 				},
 				tokens: [
 					"color/surface",
@@ -8957,10 +8957,10 @@
 					horizontal: "가로"
 				},
 				parts: {
-					"선": "line",
-					"점": "dot",
-					"때": "time",
-					"내용": "content"
+					선: "line",
+					점: "dot",
+					때: "time",
+					내용: "content"
 				},
 				tokens: [
 					"color/surface",
@@ -9012,10 +9012,10 @@
 				},
 				labels: { expanded: "펼침" },
 				parts: {
-					"줄": "row",
-					"꺾쇠": "chevron",
-					"들여쓰기": "indent",
-					"수": "count"
+					줄: "row",
+					꺾쇠: "chevron",
+					들여쓰기: "indent",
+					수: "count"
 				},
 				tokens: [
 					"color/hover",
@@ -9065,8 +9065,8 @@
 				},
 				parts: {
 					"묶음 머리": "section-header",
-					"수": "count",
-					"줄": "row"
+					수: "count",
+					줄: "row"
 				},
 				tokens: [
 					"color/ground-2",
@@ -9109,9 +9109,9 @@
 				props: { progress: ["true", "false"] },
 				labels: { progress: "진행 표시" },
 				parts: {
-					"머리": "header",
-					"진행": "progress",
-					"줄": "item",
+					머리: "header",
+					진행: "progress",
+					줄: "item",
 					"체크 칸": "checkbox"
 				},
 				tokens: [
@@ -9420,8 +9420,8 @@
 					s: "작게"
 				},
 				parts: {
-					"별": "star",
-					"말": "label"
+					별: "star",
+					말: "label"
 				},
 				tokens: [
 					"color/ink",
@@ -9460,9 +9460,9 @@
 					summary: "리뷰 수 글로"
 				},
 				parts: {
-					"점수": "score",
-					"별": "stars",
-					"수": "count"
+					점수: "score",
+					별: "stars",
+					수: "count"
 				},
 				tokens: [
 					"color/ink",
@@ -9508,9 +9508,9 @@
 				props: { summary: ["false", "true"] },
 				labels: { summary: "평균 함께" },
 				parts: {
-					"점수": "star-count",
-					"막대": "bar",
-					"수": "count"
+					점수: "star-count",
+					막대: "bar",
+					수: "count"
 				},
 				tokens: [
 					"color/recessed",
@@ -9607,8 +9607,8 @@
 					count: "수"
 				},
 				parts: {
-					"하트": "icon",
-					"수": "count"
+					하트: "icon",
+					수: "count"
 				},
 				tokens: [
 					"color/surface",
@@ -9653,9 +9653,9 @@
 				props: { state: ["default", "reacted"] },
 				labels: { reacted: "내가 누름" },
 				parts: {
-					"반응": "reaction",
-					"수": "count",
-					"더하기": "add"
+					반응: "reaction",
+					수: "count",
+					더하기: "add"
 				},
 				tokens: [
 					"color/surface",
@@ -9704,7 +9704,7 @@
 					none: "안 고름"
 				},
 				parts: {
-					"칸": "option",
+					칸: "option",
 					"양 끝 말": "anchors"
 				},
 				tokens: [
@@ -9748,11 +9748,11 @@
 					compact: "짧게"
 				},
 				parts: {
-					"사람": "author",
-					"날짜": "date",
-					"별점": "rating",
-					"글": "body",
-					"도움": "helpful"
+					사람: "author",
+					날짜: "date",
+					별점: "rating",
+					글: "body",
+					도움: "helpful"
 				},
 				tokens: [
 					"color/surface",
@@ -9799,10 +9799,10 @@
 					thanked: "답함"
 				},
 				parts: {
-					"머리": "context",
-					"물음": "question",
-					"별점": "rating",
-					"닫기": "dismiss"
+					머리: "context",
+					물음: "question",
+					별점: "rating",
+					닫기: "dismiss"
 				},
 				tokens: [
 					"color/surface",
@@ -10267,8 +10267,8 @@
 					nodes: "이어진 점"
 				},
 				parts: {
-					"아이콘": "icon",
-					"글": "label"
+					아이콘: "icon",
+					글: "label"
 				},
 				tokens: ["color/press", "size/control"],
 				render: (p) => shareButton(p),
@@ -10302,10 +10302,10 @@
 					list: "줄 목록"
 				},
 				parts: {
-					"손잡이": "handle",
+					손잡이: "handle",
 					"보내는 것": "preview",
 					"보낼 곳": "target",
-					"막": "scrim"
+					막: "scrim"
 				},
 				tokens: [
 					"color/ground-2",
@@ -10368,7 +10368,7 @@
 					copied: "복사됨"
 				},
 				parts: {
-					"주소": "url",
+					주소: "url",
 					"복사 단추": "copy-button"
 				},
 				tokens: [
@@ -10416,10 +10416,10 @@
 				},
 				labels: { label: "주소 표시" },
 				parts: {
-					"무늬": "modules",
+					무늬: "modules",
 					"위치 잡는 네모": "finder-pattern",
 					"둘레 여백": "quiet-zone",
-					"주소": "label"
+					주소: "label"
 				},
 				tokens: [
 					"color/surface",
@@ -10471,11 +10471,11 @@
 					"disabled"
 				] },
 				parts: {
-					"라벨": "label",
+					라벨: "label",
 					"주소 칩": "address-chip",
-					"입력": "input",
-					"도움말": "helper-text",
-					"보내기": "send-button"
+					입력: "input",
+					도움말: "helper-text",
+					보내기: "send-button"
 				},
 				tokens: [
 					"color/surface",
@@ -10538,9 +10538,9 @@
 				},
 				parts: {
 					"고른 권한": "value",
-					"화살표": "chevron",
-					"목록": "menu",
-					"항목": "option"
+					화살표: "chevron",
+					목록: "menu",
+					항목: "option"
 				},
 				tokens: [
 					"color/surface",
@@ -10591,8 +10591,8 @@
 					copied: "복사됨"
 				},
 				parts: {
-					"머리줄": "bar",
-					"코드": "code-block",
+					머리줄: "bar",
+					코드: "code-block",
 					"복사 단추": "copy-button"
 				},
 				tokens: [
@@ -10651,10 +10651,10 @@
 					]
 				},
 				parts: {
-					"단추": "trigger",
-					"목록": "menu",
-					"형식": "format-item",
-					"확장자": "extension"
+					단추: "trigger",
+					목록: "menu",
+					형식: "format-item",
+					확장자: "extension"
 				},
 				tokens: [
 					"color/press",
@@ -10696,9 +10696,9 @@
 				},
 				labels: { overflow: "넘침 +N" },
 				parts: {
-					"얼굴": "avatar",
-					"넘침": "overflow-count",
-					"이름표": "tooltip",
+					얼굴: "avatar",
+					넘침: "overflow-count",
+					이름표: "tooltip",
 					"나머지 목록": "overflow-list"
 				},
 				tokens: [
@@ -11106,11 +11106,11 @@
 					phone: "휴대폰 4단"
 				},
 				parts: {
-					"틀": "frame",
-					"여백": "margin",
-					"단": "column",
-					"거터": "gutter",
-					"덩어리": "block"
+					틀: "frame",
+					여백: "margin",
+					단: "column",
+					거터: "gutter",
+					덩어리: "block"
 				},
 				tokens: ["space/6", "space/5"],
 				wide: true,
@@ -11157,7 +11157,7 @@
 					"1-1-1-1": "1 : 1 : 1 : 1"
 				},
 				parts: {
-					"단": "column",
+					단: "column",
 					"단 사이": "gap"
 				},
 				tokens: ["space/5"],
@@ -11242,7 +11242,7 @@
 				parts: {
 					"아이콘 줄": "rail",
 					"옆 판": "side-panel",
-					"본문": "main",
+					본문: "main",
 					"상태 줄": "status-bar"
 				},
 				tokens: ["screen/rail", "screen/side"],
@@ -11305,8 +11305,8 @@
 					"sidebar-layout": "옆 판이 본문을 고른다"
 				},
 				parts: {
-					"목록": "master",
-					"상세": "detail"
+					목록: "master",
+					상세: "detail"
 				},
 				tokens: [],
 				wide: true,
@@ -11359,11 +11359,11 @@
 				use: "머리, 꼬리와 세 기둥을 한 화면에 둘 때.",
 				diff: { "sidebar-layout": "양옆 기둥과 머리, 꼬리가 다 있다" },
 				parts: {
-					"머리": "header",
+					머리: "header",
 					"왼쪽 기둥": "nav",
-					"본문": "main",
+					본문: "main",
 					"오른쪽 기둥": "aside",
-					"꼬리": "footer"
+					꼬리: "footer"
 				},
 				tokens: [],
 				wide: true,
@@ -11389,8 +11389,8 @@
 				use: "화면 폭마다 배치가 바뀌는 경계를 정할 때.",
 				diff: { "layout-grid": "폭이 바뀌면 배치 자체가 바뀐다" },
 				parts: {
-					"경계": "breakpoint",
-					"틀": "frame"
+					경계: "breakpoint",
+					틀: "frame"
 				},
 				tokens: [],
 				wide: true,
@@ -11666,8 +11666,8 @@
 					center: "가운데"
 				},
 				parts: {
-					"로고": "logo",
-					"메뉴": "menu",
+					로고: "logo",
+					메뉴: "menu",
 					"지금 표시": "current-indicator"
 				},
 				tokens: [
@@ -11713,8 +11713,8 @@
 				},
 				parts: {
 					"여는 메뉴": "trigger",
-					"판": "panel",
-					"묶음": "column",
+					판: "panel",
+					묶음: "column",
 					"묶음 제목": "column-heading"
 				},
 				tokens: [
@@ -11762,8 +11762,8 @@
 				},
 				parts: {
 					"여는 메뉴": "trigger",
-					"목록": "menu",
-					"항목": "menu-item"
+					목록: "menu",
+					항목: "menu-item"
 				},
 				tokens: ["type/label"],
 				wide: true,
@@ -11797,9 +11797,9 @@
 					in: "함"
 				},
 				parts: {
-					"링크": "link",
-					"나눔": "separator",
-					"찾기": "search"
+					링크: "link",
+					나눔: "separator",
+					찾기: "search"
 				},
 				tokens: [
 					"color/ground-2",
@@ -11847,9 +11847,9 @@
 					strong: "진하게"
 				},
 				parts: {
-					"글": "message",
-					"링크": "link",
-					"닫기": "dismiss"
+					글: "message",
+					링크: "link",
+					닫기: "dismiss"
 				},
 				tokens: [
 					"color/ground-2",
@@ -11900,7 +11900,7 @@
 					center: "가운데"
 				},
 				parts: {
-					"항목": "item",
+					항목: "item",
 					"지금 표시": "current-indicator"
 				},
 				tokens: [
@@ -11952,9 +11952,9 @@
 					open: "열림"
 				},
 				parts: {
-					"지구본": "icon",
+					지구본: "icon",
 					"지금 말": "current-language",
-					"목록": "menu"
+					목록: "menu"
 				},
 				tokens: [
 					"color/hover",
@@ -11996,7 +11996,7 @@
 					primary: "주 버튼",
 					secondary: "테두리"
 				},
-				parts: { "버튼": "button" },
+				parts: { 버튼: "button" },
 				tokens: ["space/1"],
 				wide: true,
 				render: (p) => page(cta(p) + body()),
@@ -12030,8 +12030,8 @@
 				},
 				parts: {
 					"메뉴 단추": "menu-button",
-					"판": "panel",
-					"항목": "menu-item"
+					판: "panel",
+					항목: "menu-item"
 				},
 				tokens: [
 					"color/surface",
@@ -12240,8 +12240,8 @@
 					left: "왼쪽"
 				},
 				parts: {
-					"제목": "headline",
-					"부제": "subhead",
+					제목: "headline",
+					부제: "subhead",
 					"버튼 둘": "cta-pair"
 				},
 				tokens: ["space/3"],
@@ -12277,7 +12277,7 @@
 					l: "크게",
 					m: "보통"
 				},
-				parts: { "글": "text" },
+				parts: { 글: "text" },
 				tokens: [
 					"type/display",
 					"type/title",
@@ -12351,9 +12351,9 @@
 					tall: "세로"
 				},
 				parts: {
-					"그림": "image",
-					"설명": "caption",
-					"차례": "counter"
+					그림: "image",
+					설명: "caption",
+					차례: "counter"
 				},
 				tokens: [
 					"color/ink-3",
@@ -12392,8 +12392,8 @@
 					left: "왼쪽"
 				},
 				parts: {
-					"글": "text",
-					"그림": "image"
+					글: "text",
+					그림: "image"
 				},
 				tokens: [
 					"color/line-2",
@@ -12436,7 +12436,7 @@
 					contained: "여백 안"
 				},
 				parts: {
-					"그림": "image",
+					그림: "image",
 					"글 판": "text-panel"
 				},
 				tokens: [
@@ -12483,8 +12483,8 @@
 					mouse: "마우스"
 				},
 				parts: {
-					"표시": "icon",
-					"글": "label"
+					표시: "icon",
+					글: "label"
 				},
 				tokens: [
 					"color/ink",
@@ -12530,8 +12530,8 @@
 					ink: "진하게"
 				},
 				parts: {
-					"제목": "label",
-					"표지": "mark"
+					제목: "label",
+					표지: "mark"
 				},
 				tokens: [
 					"color/ink-2",
@@ -12577,8 +12577,8 @@
 					phone: "휴대폰"
 				},
 				parts: {
-					"선": "line",
-					"이름": "label"
+					선: "line",
+					이름: "label"
 				},
 				tokens: [
 					"color/ground",
@@ -12790,8 +12790,8 @@
 					"logo-name": "로고와 이름"
 				},
 				parts: {
-					"로고": "logo",
-					"이름": "name"
+					로고: "logo",
+					이름: "name"
 				},
 				tokens: [
 					"color/surface",
@@ -12830,11 +12830,11 @@
 					swipe: "밀기"
 				},
 				parts: {
-					"장": "page",
-					"그림": "image",
-					"점": "page-dots",
-					"다음": "next-button",
-					"건너뛰기": "skip"
+					장: "page",
+					그림: "image",
+					점: "page-dots",
+					다음: "next-button",
+					건너뛰기: "skip"
 				},
 				tokens: [
 					"color/surface",
@@ -12882,11 +12882,11 @@
 					s: "작게"
 				},
 				parts: {
-					"표지": "mark",
-					"제목": "title",
-					"요점": "points",
-					"시작": "start-button",
-					"나중에": "later"
+					표지: "mark",
+					제목: "title",
+					요점: "points",
+					시작: "start-button",
+					나중에: "later"
 				},
 				tokens: [
 					"color/ink-2",
@@ -12937,9 +12937,9 @@
 				},
 				parts: {
 					"짚은 곳": "target-ring",
-					"말풍선": "step-card",
-					"차례": "step-count",
-					"다음": "next-button"
+					말풍선: "step-card",
+					차례: "step-count",
+					다음: "next-button"
 				},
 				tokens: [
 					"color/surface",
@@ -12988,9 +12988,9 @@
 					done: "다 함"
 				},
 				parts: {
-					"머리": "header",
-					"진행": "progress",
-					"단계": "step",
+					머리: "header",
+					진행: "progress",
+					단계: "step",
 					"지금 표시": "current-mark"
 				},
 				tokens: [
@@ -13044,10 +13044,10 @@
 					camera: "카메라"
 				},
 				parts: {
-					"아이콘": "icon",
-					"까닭": "reason",
-					"켜기": "allow-button",
-					"나중에": "later"
+					아이콘: "icon",
+					까닭: "reason",
+					켜기: "allow-button",
+					나중에: "later"
 				},
 				tokens: [
 					"color/ground-2",
@@ -13099,9 +13099,9 @@
 					picked: "고름"
 				},
 				parts: {
-					"물음": "question",
-					"보기": "choice-chip",
-					"계속": "continue-button"
+					물음: "question",
+					보기: "choice-chip",
+					계속: "continue-button"
 				},
 				tokens: [
 					"color/ink-2",
@@ -13142,9 +13142,9 @@
 					list: "줄"
 				},
 				parts: {
-					"카드": "template-card",
-					"그림": "preview",
-					"만들기": "create-button"
+					카드: "template-card",
+					그림: "preview",
+					만들기: "create-button"
 				},
 				tokens: [
 					"color/surface",
@@ -13188,8 +13188,8 @@
 					open: "설명 열림"
 				},
 				parts: {
-					"점": "beacon",
-					"설명": "callout"
+					점: "beacon",
+					설명: "callout"
 				},
 				tokens: [
 					"color/ink-2",
@@ -13596,7 +13596,7 @@
 					"메일 칸": "email-field",
 					"비밀번호 칸": "password-field",
 					"오류 글": "inline-error",
-					"보내기": "submit"
+					보내기: "submit"
 				},
 				tokens: [
 					"color/surface",
@@ -13646,8 +13646,8 @@
 					connecting: "연결 중"
 				},
 				parts: {
-					"표시": "provider-mark",
-					"글": "label"
+					표시: "provider-mark",
+					글: "label"
 				},
 				tokens: [
 					"color/ink",
@@ -13704,10 +13704,10 @@
 					true: "보임"
 				},
 				parts: {
-					"라벨": "label",
-					"칸": "input",
+					라벨: "label",
+					칸: "input",
 					"보기 단추": "visibility-toggle",
-					"도움말": "helper-text"
+					도움말: "helper-text"
 				},
 				tokens: [
 					"color/hover",
@@ -13760,9 +13760,9 @@
 					strong: "강함"
 				},
 				parts: {
-					"막대": "bars",
-					"낱말": "level-word",
-					"조건": "rules"
+					막대: "bars",
+					낱말: "level-word",
+					조건: "rules"
 				},
 				tokens: [
 					"color/ink",
@@ -13821,7 +13821,7 @@
 					"disabled"
 				] },
 				labels: { filled: "다 채움" },
-				parts: { "칸": "digit-box" },
+				parts: { 칸: "digit-box" },
 				tokens: [
 					"color/ink",
 					"color/line",
@@ -13861,8 +13861,8 @@
 					true: "유지"
 				},
 				parts: {
-					"체크": "checkbox",
-					"곁글": "note"
+					체크: "checkbox",
+					곁글: "note"
 				},
 				tokens: ["space/2"],
 				render: (p) => remember(p),
@@ -13995,11 +13995,11 @@
 					failed: "실패"
 				},
 				parts: {
-					"제목": "title",
+					제목: "title",
 					"센서 그림": "sensor-glyph",
 					"안내 글": "status-text",
 					"다른 방법": "fallback-action",
-					"막": "scrim"
+					막: "scrim"
 				},
 				tokens: [
 					"color/hover",
@@ -14523,12 +14523,12 @@
 					true: "찜함"
 				},
 				parts: {
-					"그림": "picture",
-					"이름": "name",
-					"값": "price",
-					"할인율": "discount-rate",
-					"딱지": "flag",
-					"찜하기": "save-toggle"
+					그림: "picture",
+					이름: "name",
+					값: "price",
+					할인율: "discount-rate",
+					딱지: "flag",
+					찜하기: "save-toggle"
 				},
 				tokens: [
 					"color/surface",
@@ -14590,7 +14590,7 @@
 					unavailable: "품절"
 				},
 				parts: {
-					"값": "option",
+					값: "option",
 					"색 견본": "swatch",
 					"고른 표시": "selection-ring",
 					"품절 표시": "unavailable-strike"
@@ -14650,9 +14650,9 @@
 				},
 				parts: {
 					"담기 버튼": "button",
-					"수량": "quantity-stepper",
+					수량: "quantity-stepper",
 					"빼기 (하나일 땐 지우기)": "decrease-or-remove",
-					"더하기": "increase"
+					더하기: "increase"
 				},
 				tokens: [
 					"color/surface",
@@ -14698,12 +14698,12 @@
 					"sold-out": "품절"
 				},
 				parts: {
-					"그림": "thumbnail",
-					"이름": "name",
+					그림: "thumbnail",
+					이름: "name",
 					"줄 금액": "line-price",
-					"수량": "quantity-stepper",
-					"빼기": "remove",
-					"되돌리기": "undo"
+					수량: "quantity-stepper",
+					빼기: "remove",
+					되돌리기: "undo"
 				},
 				tokens: [
 					"color/surface",
@@ -14762,8 +14762,8 @@
 				},
 				parts: {
 					"상품 금액": "subtotal",
-					"배송비": "shipping",
-					"할인": "discount",
+					배송비: "shipping",
+					할인: "discount",
 					"결제 금액": "total"
 				},
 				tokens: [
@@ -14811,9 +14811,9 @@
 				] },
 				labels: { applied: "적용됨" },
 				parts: {
-					"라벨": "label",
+					라벨: "label",
 					"코드 칸": "code-input",
-					"적용": "apply-button",
+					적용: "apply-button",
 					"적용된 쿠폰": "applied-coupon",
 					"결과 글": "message"
 				},
@@ -14873,9 +14873,9 @@
 					done: "완료"
 				},
 				parts: {
-					"단계": "step",
+					단계: "step",
 					"숫자와 체크": "mark",
-					"이름": "label",
+					이름: "label",
 					"잇는 선": "connector"
 				},
 				tokens: [
@@ -14948,9 +14948,9 @@
 				},
 				parts: {
 					"고른 표시": "radio-dot",
-					"아이콘": "icon",
-					"이름": "name",
-					"곁글": "meta"
+					아이콘: "icon",
+					이름: "name",
+					곁글: "meta"
 				},
 				tokens: [
 					"color/surface",
@@ -15007,10 +15007,10 @@
 					"awaiting-payment": "입금 대기"
 				},
 				parts: {
-					"표시": "mark",
-					"제목": "title",
+					표시: "mark",
+					제목: "title",
 					"주문 번호": "order-number",
-					"복사": "copy"
+					복사: "copy"
 				},
 				tokens: [
 					"color/surface",
@@ -15517,7 +15517,7 @@
 					stopped: "멈춤"
 				},
 				parts: {
-					"커서": "caret",
+					커서: "caret",
 					"멈추기 단추": "stop-button"
 				},
 				tokens: [
@@ -15644,7 +15644,7 @@
 					source: "출처 이름"
 				},
 				parts: {
-					"번호": "marker",
+					번호: "marker",
 					"출처 목록": "source-list"
 				},
 				tokens: [
@@ -15736,7 +15736,7 @@
 					editing: "고치는 중"
 				},
 				parts: {
-					"말풍선": "bubble",
+					말풍선: "bubble",
 					"연필 단추": "edit-button"
 				},
 				tokens: [

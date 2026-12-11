@@ -1,7 +1,7 @@
 // Writes the semantic roles as Figma variables, one file per variable mode, in the form the office's
 // figma-to-html skill reads: the saved answer of the Figma MCP tool `get_variable_defs`, a flat JSON
 // object of name -> value string (references/rules.md F8; scripts/fth_tokens.py). So
-//   figma_to_html.py tokens figma/variables.json --out <dir> --mode dark=figma/variables-dark.json
+//   figma_to_html.py tokens public/figma/variables.json --out <dir> --mode dark=public/figma/variables-dark.json
 // gives back tokens.css with the same names as tokens.semantic.css (`color/ink` -> `--color-ink`).
 //
 //   node scripts/export-figma-variables.ts        writes public/figma/variables.json (default) and variables-<mode>.json

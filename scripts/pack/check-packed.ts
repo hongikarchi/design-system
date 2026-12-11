@@ -120,7 +120,8 @@ try {
       await pg.screenshot({ path: path.join(out, `packed_${w}_viewer.png`) });
       await pg.keyboard.press('Escape');
       await pg.waitForTimeout(150);
-      if (!(await pg.evaluate("document.querySelector('.layout-viewer').hidden"))) bad.push('Escape');
+      if (!(await pg.evaluate("document.querySelector('.layout-viewer').hidden")))
+        bad.push('Escape');
       break;
     }
   }
@@ -131,10 +132,7 @@ try {
 if (asked.length)
   bad.push(
     `${asked.length} requests outside the file: ` +
-      [...new Set(asked.map((u) => u.split('/').pop()!))]
-        .sort()
-        .join(', ')
-        .slice(0, 300),
+      [...new Set(asked.map((u) => u.split('/').pop()!))].sort().join(', ').slice(0, 300),
   );
 console.log(
   `packed file: ${(fs.statSync(packed).size / 1e6).toFixed(1)} MB, requests outside it: ${asked.length}`,

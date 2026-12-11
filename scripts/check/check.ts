@@ -203,9 +203,7 @@ async function main(): Promise<number> {
         }
       }
       files.push(
-        ...(LAYOUT_CSS[t] ?? [])
-          .map((n) => path.join(layout, n))
-          .filter((p) => !files.includes(p)),
+        ...(LAYOUT_CSS[t] ?? []).map((n) => path.join(layout, n)).filter((p) => !files.includes(p)),
       );
     }
     for (const f of files) css = css.concat(checkCss(f, drawing, layout));

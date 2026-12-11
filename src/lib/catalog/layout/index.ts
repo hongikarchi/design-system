@@ -12,6 +12,14 @@ import { a3Parts } from './a3-parts';
 import { deckParts } from './deck-parts';
 import { templatesTopic } from './templates';
 
-export const layoutTopics: Topic[] = [pageFrame, typeRoles, furnitureTopic, pageParts, a3Parts, deckParts, templatesTopic];
+export const layoutTopics: Topic[] = [
+  pageFrame,
+  typeRoles,
+  furnitureTopic,
+  pageParts,
+  a3Parts,
+  deckParts,
+  templatesTopic,
+];
 
 layoutTopics.forEach((t) => UI.topic(t));

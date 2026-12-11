@@ -4,185 +4,702 @@
    A text field shows its caret when focused and no ring; choices and switches show the focus ring. */
 
 /* ===== shared atoms ===== */
-.ui-label { font-size: var(--type-label); line-height: 1.35; color: var(--color-ink-2); }
-.ui-help { display: flex; align-items: center; gap: var(--space-1); font-size: var(--type-small); line-height: 1.35; color: var(--color-ink-3); }
-.ui-help[data-tone="error"] { color: var(--color-danger); }
-.ui-input {
-  display: block; width: 100%; height: var(--size-control); padding: 0 var(--space-2);
-  background: var(--color-surface); color: var(--color-ink);
-  border: var(--line-hair) solid var(--color-line); border-radius: var(--radius-s); outline: 0;
-  font-size: var(--type-body); line-height: 1.4; text-align: left;
-  transition: border-color var(--motion-fast), background var(--motion-fast);
+.ui-label {
+  font-size: var(--type-label);
+  line-height: 1.35;
+  color: var(--color-ink-2);
 }
-.ui-input::placeholder { color: var(--color-ink-4); }
-.ui-input:hover, .ui-input[data-state="hover"], [data-state="hover"] > .ui-input { border-color: var(--color-ink-4); }
-.ui-input[aria-invalid="true"], [data-state="error"] > .ui-input { border-color: var(--color-danger); }
-.ui-input:disabled, .ui-input[data-state="disabled"], [data-state="disabled"] > .ui-input { background: var(--color-ground-2); border-color: var(--color-line-2); color: var(--color-ink-4); cursor: default; }
-.ui-input:read-only:not(button), [data-state="readonly"] > .ui-input { background: var(--color-ground-2); border-color: var(--color-line-2); }
+.ui-help {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--type-small);
+  line-height: 1.35;
+  color: var(--color-ink-3);
+}
+.ui-help[data-tone='error'] {
+  color: var(--color-danger);
+}
+.ui-input {
+  display: block;
+  width: 100%;
+  height: var(--size-control);
+  padding: 0 var(--space-2);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-s);
+  outline: 0;
+  font-size: var(--type-body);
+  line-height: 1.4;
+  text-align: left;
+  transition:
+    border-color var(--motion-fast),
+    background var(--motion-fast);
+}
+.ui-input::placeholder {
+  color: var(--color-ink-4);
+}
+.ui-input:hover,
+.ui-input[data-state='hover'],
+[data-state='hover'] > .ui-input {
+  border-color: var(--color-ink-4);
+}
+.ui-input[aria-invalid='true'],
+[data-state='error'] > .ui-input {
+  border-color: var(--color-danger);
+}
+.ui-input:disabled,
+.ui-input[data-state='disabled'],
+[data-state='disabled'] > .ui-input {
+  background: var(--color-ground-2);
+  border-color: var(--color-line-2);
+  color: var(--color-ink-4);
+  cursor: default;
+}
+.ui-input:read-only:not(button),
+[data-state='readonly'] > .ui-input {
+  background: var(--color-ground-2);
+  border-color: var(--color-line-2);
+}
 
 /* ===== text-field · 텍스트 필드 =====
    Figma: Form / Text field   State=Default|Hover|Focus|Error|Disabled|Readonly */
-.ui-text-field { display: flex; flex-direction: column; gap: var(--space-1); width: 100%; min-width: 0; }
+.ui-text-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  min-width: 0;
+}
 
 /* ===== text-area · 텍스트 에어리어 =====
    Figma: Form / Text area   State=Default|Focus|Error|Disabled */
-.ui-text-area { display: flex; flex-direction: column; gap: var(--space-1); width: 100%; min-width: 0; }
-.ui-text-area > textarea.ui-input { height: auto; padding: 0.375rem var(--space-2); line-height: 1.6; resize: none; }
-.ui-text-area__foot { display: flex; justify-content: space-between; gap: var(--space-2); }
-.ui-text-area__count { font-family: var(--font-mono); letter-spacing: 0; font-size: var(--type-small); color: var(--color-ink-3); }
-.ui-text-area__count[data-over="true"] { color: var(--color-danger); }
+.ui-text-area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  min-width: 0;
+}
+.ui-text-area > textarea.ui-input {
+  height: auto;
+  padding: 0.375rem var(--space-2);
+  line-height: 1.6;
+  resize: none;
+}
+.ui-text-area__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.ui-text-area__count {
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}
+.ui-text-area__count[data-over='true'] {
+  color: var(--color-danger);
+}
 
 /* ===== select · 셀렉트 =====
    Figma: Form / Select   Open=False|True  State=Default|Hover|Focus|Disabled */
-.ui-select { display: flex; flex-direction: column; gap: var(--space-1); width: 100%; min-width: 0; }
-.ui-select__box { position: relative; }
-.ui-select__button { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); cursor: pointer; }
-.ui-select__button .ui-icon { width: 0.875rem; height: 0.875rem; color: var(--color-ink-3); transition: transform var(--motion-fast); }
-.ui-select__button:hover { background: var(--color-hover); }
-.ui-select__button[aria-expanded="true"] { background: var(--color-press); }
-.ui-select__button[aria-expanded="true"] .ui-icon { transform: rotate(180deg); }
-.ui-select[data-state="hover"] .ui-select__button { background: var(--color-hover); border-color: var(--color-ink-4); }
-.ui-select[data-state="focus"] .ui-select__button { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.ui-select[data-state="focus"] { outline: 0; }
-.ui-select[data-state="disabled"] .ui-select__button { background: var(--color-ground-2); border-color: var(--color-line-2); color: var(--color-ink-4); cursor: default; }
-.ui-select .ui-float { max-height: 12rem; overflow: auto; }
+.ui-select {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  min-width: 0;
+}
+.ui-select__box {
+  position: relative;
+}
+.ui-select__button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+.ui-select__button .ui-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--color-ink-3);
+  transition: transform var(--motion-fast);
+}
+.ui-select__button:hover {
+  background: var(--color-hover);
+}
+.ui-select__button[aria-expanded='true'] {
+  background: var(--color-press);
+}
+.ui-select__button[aria-expanded='true'] .ui-icon {
+  transform: rotate(180deg);
+}
+.ui-select[data-state='hover'] .ui-select__button {
+  background: var(--color-hover);
+  border-color: var(--color-ink-4);
+}
+.ui-select[data-state='focus'] .ui-select__button {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.ui-select[data-state='focus'] {
+  outline: 0;
+}
+.ui-select[data-state='disabled'] .ui-select__button {
+  background: var(--color-ground-2);
+  border-color: var(--color-line-2);
+  color: var(--color-ink-4);
+  cursor: default;
+}
+.ui-select .ui-float {
+  max-height: 12rem;
+  overflow: auto;
+}
 
 /* ===== checkbox · 체크박스 =====
    Figma: Form / Checkbox   Checked=False|True|Indeterminate  State=Default|Hover|Focus|Disabled
    Checked is the near-black of the primary action, not the point colour. */
-.ui-checkbox { position: relative; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 1.5rem; cursor: pointer; }
-.ui-checkbox input { position: absolute; left: 0; top: 50%; width: 0.9375rem; height: 0.9375rem; margin: -0.46875rem 0 0; opacity: 0; cursor: inherit; }
-.ui-checkbox__box {
-  flex: none; display: grid; place-items: center; width: 0.9375rem; height: 0.9375rem;
-  background: var(--color-surface); border: var(--line-hair) solid var(--color-ink-3); border-radius: 0.25rem;
-  transition: background var(--motion-fast), border-color var(--motion-fast);
+.ui-checkbox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 1.5rem;
+  cursor: pointer;
 }
-.ui-checkbox__box::after { content: ""; width: 0.5rem; height: 0.28rem; border-left: 1.5px solid var(--color-on-cta); border-bottom: 1.5px solid var(--color-on-cta); transform: translateY(-1px) rotate(-45deg) scale(0); transition: transform var(--motion-fast); }
-.ui-checkbox:hover .ui-checkbox__box, .ui-checkbox[data-state="hover"] .ui-checkbox__box { border-color: var(--color-ink); }
-.ui-checkbox input:checked + .ui-checkbox__box, .ui-checkbox input:indeterminate + .ui-checkbox__box { background: var(--color-cta); border-color: var(--color-cta); }
-.ui-checkbox input:checked + .ui-checkbox__box::after { transform: translateY(-1px) rotate(-45deg) scale(1); }
-.ui-checkbox input:indeterminate + .ui-checkbox__box::after { width: 0.5rem; height: 0; border-left: 0; transform: none; }
-.ui-checkbox input:focus-visible + .ui-checkbox__box, .ui-checkbox[data-state="focus"] .ui-checkbox__box { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.ui-checkbox[data-state="focus"] { outline: 0; }
-.ui-checkbox:has(input:disabled) { opacity: 0.45; cursor: default; }
+.ui-checkbox input {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 0.9375rem;
+  height: 0.9375rem;
+  margin: -0.46875rem 0 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.ui-checkbox__box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 0.9375rem;
+  height: 0.9375rem;
+  background: var(--color-surface);
+  border: var(--line-hair) solid var(--color-ink-3);
+  border-radius: 0.25rem;
+  transition:
+    background var(--motion-fast),
+    border-color var(--motion-fast);
+}
+.ui-checkbox__box::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.28rem;
+  border-left: 1.5px solid var(--color-on-cta);
+  border-bottom: 1.5px solid var(--color-on-cta);
+  transform: translateY(-1px) rotate(-45deg) scale(0);
+  transition: transform var(--motion-fast);
+}
+.ui-checkbox:hover .ui-checkbox__box,
+.ui-checkbox[data-state='hover'] .ui-checkbox__box {
+  border-color: var(--color-ink);
+}
+.ui-checkbox input:checked + .ui-checkbox__box,
+.ui-checkbox input:indeterminate + .ui-checkbox__box {
+  background: var(--color-cta);
+  border-color: var(--color-cta);
+}
+.ui-checkbox input:checked + .ui-checkbox__box::after {
+  transform: translateY(-1px) rotate(-45deg) scale(1);
+}
+.ui-checkbox input:indeterminate + .ui-checkbox__box::after {
+  width: 0.5rem;
+  height: 0;
+  border-left: 0;
+  transform: none;
+}
+.ui-checkbox input:focus-visible + .ui-checkbox__box,
+.ui-checkbox[data-state='focus'] .ui-checkbox__box {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.ui-checkbox[data-state='focus'] {
+  outline: 0;
+}
+.ui-checkbox:has(input:disabled) {
+  opacity: 0.45;
+  cursor: default;
+}
 
 /* ===== radio · 라디오 버튼 =====
    Figma: Form / Radio   Checked=False|True  State=Default|Hover|Focus|Disabled */
-.ui-radio { position: relative; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 1.5rem; cursor: pointer; }
-.ui-radio input { position: absolute; left: 0; top: 50%; width: 0.9375rem; height: 0.9375rem; margin: -0.46875rem 0 0; opacity: 0; cursor: inherit; }
+.ui-radio {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 1.5rem;
+  cursor: pointer;
+}
+.ui-radio input {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 0.9375rem;
+  height: 0.9375rem;
+  margin: -0.46875rem 0 0;
+  opacity: 0;
+  cursor: inherit;
+}
 .ui-radio__dot {
-  flex: none; display: grid; place-items: center; width: 0.9375rem; height: 0.9375rem;
-  background: var(--color-surface); border: var(--line-hair) solid var(--color-ink-3); border-radius: var(--radius-pill);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 0.9375rem;
+  height: 0.9375rem;
+  background: var(--color-surface);
+  border: var(--line-hair) solid var(--color-ink-3);
+  border-radius: var(--radius-pill);
   transition: border-color var(--motion-fast);
 }
-.ui-radio__dot::after { content: ""; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: var(--color-cta); transform: scale(0); transition: transform var(--motion-fast); }
-.ui-radio:hover .ui-radio__dot, .ui-radio[data-state="hover"] .ui-radio__dot { border-color: var(--color-ink); }
-.ui-radio input:checked + .ui-radio__dot { border-color: var(--color-cta); }
-.ui-radio input:checked + .ui-radio__dot::after { transform: scale(1); }
-.ui-radio input:focus-visible + .ui-radio__dot, .ui-radio[data-state="focus"] .ui-radio__dot { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.ui-radio[data-state="focus"] { outline: 0; }
-.ui-radio:has(input:disabled) { opacity: 0.45; cursor: default; }
-.ui-radio-group { display: flex; flex-direction: column; }
+.ui-radio__dot::after {
+  content: '';
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--color-cta);
+  transform: scale(0);
+  transition: transform var(--motion-fast);
+}
+.ui-radio:hover .ui-radio__dot,
+.ui-radio[data-state='hover'] .ui-radio__dot {
+  border-color: var(--color-ink);
+}
+.ui-radio input:checked + .ui-radio__dot {
+  border-color: var(--color-cta);
+}
+.ui-radio input:checked + .ui-radio__dot::after {
+  transform: scale(1);
+}
+.ui-radio input:focus-visible + .ui-radio__dot,
+.ui-radio[data-state='focus'] .ui-radio__dot {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.ui-radio[data-state='focus'] {
+  outline: 0;
+}
+.ui-radio:has(input:disabled) {
+  opacity: 0.45;
+  cursor: default;
+}
+.ui-radio-group {
+  display: flex;
+  flex-direction: column;
+}
 
 /* ===== switch · 스위치 =====
    Figma: Form / Switch   Checked=False|True  State=Default|Hover|Focus|Disabled */
-.ui-switch { position: relative; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 1.5rem; cursor: pointer; }
-.ui-switch input { position: absolute; left: 0; top: 50%; width: 1.75rem; height: 1rem; margin: -0.5rem 0 0; opacity: 0; cursor: inherit; }
+.ui-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 1.5rem;
+  cursor: pointer;
+}
+.ui-switch input {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1.75rem;
+  height: 1rem;
+  margin: -0.5rem 0 0;
+  opacity: 0;
+  cursor: inherit;
+}
 .ui-switch__track {
-  position: relative; flex: none; width: 1.75rem; height: 1rem;
-  background: var(--color-press); border-radius: var(--radius-pill); box-shadow: inset 0 0 0 var(--line-hair) var(--color-line);
+  position: relative;
+  flex: none;
+  width: 1.75rem;
+  height: 1rem;
+  background: var(--color-press);
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 var(--line-hair) var(--color-line);
   transition: background var(--motion-fast);
 }
-.ui-switch__track::after { content: ""; position: absolute; top: 0.125rem; left: 0.125rem; width: 0.75rem; height: 0.75rem; border-radius: var(--radius-pill); background: var(--color-surface); box-shadow: 0 0 0 var(--line-hair) var(--color-line); transition: transform var(--motion-fast) var(--motion-ease); }
-.ui-switch:hover .ui-switch__track, .ui-switch[data-state="hover"] .ui-switch__track { background: var(--color-ink-4); }
-.ui-switch input:checked + .ui-switch__track { background: var(--color-cta); box-shadow: none; }
-.ui-switch:hover input:checked + .ui-switch__track { background: var(--color-cta-hover); }
-.ui-switch input:checked + .ui-switch__track::after { background: var(--color-on-cta); box-shadow: none; transform: translateX(0.75rem); }
-.ui-switch input:focus-visible + .ui-switch__track, .ui-switch[data-state="focus"] .ui-switch__track { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.ui-switch[data-state="focus"] { outline: 0; }
-.ui-switch:has(input:disabled) { opacity: 0.45; cursor: default; }
+.ui-switch__track::after {
+  content: '';
+  position: absolute;
+  top: 0.125rem;
+  left: 0.125rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 var(--line-hair) var(--color-line);
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+.ui-switch:hover .ui-switch__track,
+.ui-switch[data-state='hover'] .ui-switch__track {
+  background: var(--color-ink-4);
+}
+.ui-switch input:checked + .ui-switch__track {
+  background: var(--color-cta);
+  box-shadow: none;
+}
+.ui-switch:hover input:checked + .ui-switch__track {
+  background: var(--color-cta-hover);
+}
+.ui-switch input:checked + .ui-switch__track::after {
+  background: var(--color-on-cta);
+  box-shadow: none;
+  transform: translateX(0.75rem);
+}
+.ui-switch input:focus-visible + .ui-switch__track,
+.ui-switch[data-state='focus'] .ui-switch__track {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.ui-switch[data-state='focus'] {
+  outline: 0;
+}
+.ui-switch:has(input:disabled) {
+  opacity: 0.45;
+  cursor: default;
+}
 
 /* ===== segmented-control · 세그먼트 컨트롤 =====
    Figma: Form / Segmented control   Size=M|S  State=Default|Hover|Focus|Disabled
    One hairline frame; the chosen segment is a pressed ground and weight 600. */
-.ui-segmented-control { display: inline-flex; border: var(--line-hair) solid var(--color-line); border-radius: var(--radius-s); background: var(--color-surface); }
-.ui-segmented-control [role="radio"] {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); min-height: calc(var(--size-control) - 2 * var(--line-hair)); padding: 0 var(--space-3);
-  color: var(--color-ink-2); font-size: var(--type-body); line-height: 1; white-space: nowrap;
+.ui-segmented-control {
+  display: inline-flex;
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+}
+.ui-segmented-control [role='radio'] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: calc(var(--size-control) - 2 * var(--line-hair));
+  padding: 0 var(--space-3);
+  color: var(--color-ink-2);
+  font-size: var(--type-body);
+  line-height: 1;
+  white-space: nowrap;
   transition: background var(--motion-fast);
 }
-.ui-segmented-control [role="radio"] > .ui-icon { width: 0.875rem; height: 0.875rem; }
-.ui-segmented-control[data-size="s"] [role="radio"] { min-height: calc(var(--size-control-s) - 2 * var(--line-hair)); padding: 0 0.625rem; font-size: var(--type-label); }
-.ui-segmented-control [role="radio"] + [role="radio"] { border-left: var(--line-hair) solid var(--color-line); }
-.ui-segmented-control [role="radio"]:first-child { border-radius: calc(var(--radius-s) - 1px) 0 0 calc(var(--radius-s) - 1px); }
-.ui-segmented-control [role="radio"]:last-child { border-radius: 0 calc(var(--radius-s) - 1px) calc(var(--radius-s) - 1px) 0; }
-.ui-segmented-control [role="radio"]:hover, .ui-segmented-control[data-state="hover"] [role="radio"]:nth-child(2) { background: var(--color-hover); }
-.ui-segmented-control [role="radio"][aria-checked="true"] { background: var(--color-press); color: var(--color-ink); font-weight: 600; }
-.ui-segmented-control [role="radio"]:focus-visible, .ui-segmented-control[data-state="focus"] [role="radio"]:nth-child(2) { position: relative; z-index: 1; outline: 2px solid var(--color-focus); outline-offset: 1px; }
-.ui-segmented-control[data-state="focus"] { outline: 0; }
-.ui-segmented-control[data-state="disabled"] { opacity: 0.45; }
-.ui-segmented-control[data-state="disabled"] [role="radio"] { cursor: default; background: transparent; }
-.ui-segmented-control[data-state="disabled"] [role="radio"][aria-checked="true"] { background: var(--color-press); }
+.ui-segmented-control [role='radio'] > .ui-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.ui-segmented-control[data-size='s'] [role='radio'] {
+  min-height: calc(var(--size-control-s) - 2 * var(--line-hair));
+  padding: 0 0.625rem;
+  font-size: var(--type-label);
+}
+.ui-segmented-control [role='radio'] + [role='radio'] {
+  border-left: var(--line-hair) solid var(--color-line);
+}
+.ui-segmented-control [role='radio']:first-child {
+  border-radius: calc(var(--radius-s) - 1px) 0 0 calc(var(--radius-s) - 1px);
+}
+.ui-segmented-control [role='radio']:last-child {
+  border-radius: 0 calc(var(--radius-s) - 1px) calc(var(--radius-s) - 1px) 0;
+}
+.ui-segmented-control [role='radio']:hover,
+.ui-segmented-control[data-state='hover'] [role='radio']:nth-child(2) {
+  background: var(--color-hover);
+}
+.ui-segmented-control [role='radio'][aria-checked='true'] {
+  background: var(--color-press);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.ui-segmented-control [role='radio']:focus-visible,
+.ui-segmented-control[data-state='focus'] [role='radio']:nth-child(2) {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.ui-segmented-control[data-state='focus'] {
+  outline: 0;
+}
+.ui-segmented-control[data-state='disabled'] {
+  opacity: 0.45;
+}
+.ui-segmented-control[data-state='disabled'] [role='radio'] {
+  cursor: default;
+  background: transparent;
+}
+.ui-segmented-control[data-state='disabled'] [role='radio'][aria-checked='true'] {
+  background: var(--color-press);
+}
 
 /* ===== slider · 슬라이더 =====
    Figma: Form / Slider   State=Default|Hover|Focus|Disabled
    The filled part and the thumb are ink, not the point colour. The value is always written beside it. */
-.ui-slider { display: flex; align-items: center; gap: var(--space-3); width: 100%; }
-.ui-slider input { --_at: 40%; flex: 1; min-width: 0; height: 1.5rem; margin: 0; background: transparent; appearance: none; -webkit-appearance: none; cursor: pointer; border-radius: var(--radius-s); }
-.ui-slider input::-webkit-slider-runnable-track { height: 0.1875rem; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--color-ink) var(--_at), var(--color-press) var(--_at)); } /* look: ok, the filled part of the track */
-.ui-slider input::-moz-range-track { height: 0.1875rem; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--color-ink) var(--_at), var(--color-press) var(--_at)); } /* look: ok, the filled part of the track */
-.ui-slider input::-webkit-slider-thumb { -webkit-appearance: none; width: 0.875rem; height: 0.875rem; margin-top: -0.34375rem; border: 0.125rem solid var(--color-surface); border-radius: var(--radius-pill); background: var(--color-ink); box-shadow: 0 0 0 var(--line-hair) var(--color-ink-3); }
-.ui-slider input::-moz-range-thumb { width: 0.625rem; height: 0.625rem; border: 0.125rem solid var(--color-surface); border-radius: var(--radius-pill); background: var(--color-ink); box-shadow: 0 0 0 var(--line-hair) var(--color-ink-3); }
-.ui-slider input:hover::-webkit-slider-thumb, .ui-slider[data-state="hover"] input::-webkit-slider-thumb { background: var(--color-cta-hover); }
-.ui-slider input:focus-visible, .ui-slider[data-state="focus"] input { outline: 2px solid var(--color-focus); outline-offset: 0; }
-.ui-slider[data-state="focus"] { outline: 0; }
-.ui-slider:has(input:disabled) { opacity: 0.45; }
-.ui-slider input:disabled { cursor: default; }
-.ui-slider output { flex: none; min-width: 2.25rem; text-align: right; font-family: var(--font-mono); letter-spacing: 0; font-size: var(--type-label); color: var(--color-ink-2); }
+.ui-slider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+.ui-slider input {
+  --_at: 40%;
+  flex: 1;
+  min-width: 0;
+  height: 1.5rem;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  border-radius: var(--radius-s);
+}
+.ui-slider input::-webkit-slider-runnable-track {
+  height: 0.1875rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--color-ink) var(--_at), var(--color-press) var(--_at));
+} /* look: ok, the filled part of the track */
+.ui-slider input::-moz-range-track {
+  height: 0.1875rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--color-ink) var(--_at), var(--color-press) var(--_at));
+} /* look: ok, the filled part of the track */
+.ui-slider input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-top: -0.34375rem;
+  border: 0.125rem solid var(--color-surface);
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  box-shadow: 0 0 0 var(--line-hair) var(--color-ink-3);
+}
+.ui-slider input::-moz-range-thumb {
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 0.125rem solid var(--color-surface);
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  box-shadow: 0 0 0 var(--line-hair) var(--color-ink-3);
+}
+.ui-slider input:hover::-webkit-slider-thumb,
+.ui-slider[data-state='hover'] input::-webkit-slider-thumb {
+  background: var(--color-cta-hover);
+}
+.ui-slider input:focus-visible,
+.ui-slider[data-state='focus'] input {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 0;
+}
+.ui-slider[data-state='focus'] {
+  outline: 0;
+}
+.ui-slider:has(input:disabled) {
+  opacity: 0.45;
+}
+.ui-slider input:disabled {
+  cursor: default;
+}
+.ui-slider output {
+  flex: none;
+  min-width: 2.25rem;
+  text-align: right;
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  font-size: var(--type-label);
+  color: var(--color-ink-2);
+}
 
 /* ===== number-stepper · 수량 스테퍼 =====
    Figma: Form / Number stepper   State=Default|Minimum|Disabled
    Two small squares beside a right-aligned number in tabular figures. */
-.ui-number-stepper { display: inline-flex; align-items: center; gap: var(--space-1); }
+.ui-number-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
 .ui-number-stepper button {
-  display: grid; place-items: center; width: var(--size-control-s); height: var(--size-control-s);
-  border: var(--line-hair) solid var(--color-line); border-radius: var(--radius-s); background: var(--color-surface); color: var(--color-ink);
+  display: grid;
+  place-items: center;
+  width: var(--size-control-s);
+  height: var(--size-control-s);
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  color: var(--color-ink);
   transition: background var(--motion-fast);
 }
-.ui-number-stepper button .ui-icon { width: 0.875rem; height: 0.875rem; }
-.ui-number-stepper button:hover { background: var(--color-hover); }
-.ui-number-stepper button:active { background: var(--color-press); }
-.ui-number-stepper button:disabled { opacity: 0.45; cursor: default; background: var(--color-surface); }
-.ui-number-stepper input { width: 3.5rem; height: var(--size-control-s); padding: 0 0.375rem; background: var(--color-surface); border: var(--line-hair) solid var(--color-line); border-radius: var(--radius-s); outline: 0; font-family: var(--font-mono); letter-spacing: 0; font-size: var(--type-label); font-variant-numeric: tabular-nums; text-align: right; }
-.ui-number-stepper[data-state="disabled"] { opacity: 0.45; }
+.ui-number-stepper button .ui-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.ui-number-stepper button:hover {
+  background: var(--color-hover);
+}
+.ui-number-stepper button:active {
+  background: var(--color-press);
+}
+.ui-number-stepper button:disabled {
+  opacity: 0.45;
+  cursor: default;
+  background: var(--color-surface);
+}
+.ui-number-stepper input {
+  width: 3.5rem;
+  height: var(--size-control-s);
+  padding: 0 0.375rem;
+  background: var(--color-surface);
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-s);
+  outline: 0;
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  font-size: var(--type-label);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.ui-number-stepper[data-state='disabled'] {
+  opacity: 0.45;
+}
 
 /* ===== file-upload · 파일 업로드 =====
    Figma: Form / File upload   State=Default|Hover|Dragover|Filled
    While a file is held over it, the point colour marks the target. */
 .ui-file-upload {
-  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.125rem;
-  width: 100%; min-height: 4.75rem; padding: var(--space-2) var(--space-3);
-  border: var(--line-strong) dashed var(--color-line); border-radius: var(--radius-m); background: var(--color-surface); text-align: center; cursor: pointer;
-  transition: background var(--motion-fast), border-color var(--motion-fast);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  width: 100%;
+  min-height: 4.75rem;
+  padding: var(--space-2) var(--space-3);
+  border: var(--line-strong) dashed var(--color-line);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background var(--motion-fast),
+    border-color var(--motion-fast);
 }
-.ui-file-upload > .ui-icon { color: var(--color-ink-3); }
-.ui-file-upload:hover, .ui-file-upload[data-state="hover"] { border-color: var(--color-ink-4); background: var(--color-hover); }
-.ui-file-upload[data-state="dragover"] { border-style: solid; border-color: var(--color-accent-muted); background: var(--color-accent-subtle); }
-.ui-file-upload:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.ui-file-upload__text u { text-underline-offset: 0.2em; text-decoration-color: var(--color-ink-4); }
-.ui-file-upload__hint { font-size: var(--type-small); color: var(--color-ink-3); }
-.ui-file-upload__file { display: flex; align-items: center; gap: var(--space-2); width: 100%; text-align: left; }
-.ui-file-upload__file .ui-icon { width: 1rem; height: 1rem; }
-.ui-file-upload__file span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
-.ui-file-upload__file i { font-style: normal; font-family: var(--font-mono); letter-spacing: 0; font-size: var(--type-small); color: var(--color-ink-3); }
-.ui-file-upload__file button { position: relative; z-index: 1; display: grid; place-items: center; width: var(--size-control-s); height: var(--size-control-s); border-radius: var(--radius-s); color: var(--color-ink-3); }
-.ui-file-upload__file button:hover { background: var(--color-press); color: var(--color-ink); }
-.ui-file-upload[data-state="filled"] { border: var(--line-hair) solid var(--color-line); cursor: default; }
-.ui-file-upload[data-state="filled"]:hover { background: var(--color-surface); }
+.ui-file-upload > .ui-icon {
+  color: var(--color-ink-3);
+}
+.ui-file-upload:hover,
+.ui-file-upload[data-state='hover'] {
+  border-color: var(--color-ink-4);
+  background: var(--color-hover);
+}
+.ui-file-upload[data-state='dragover'] {
+  border-style: solid;
+  border-color: var(--color-accent-muted);
+  background: var(--color-accent-subtle);
+}
+.ui-file-upload:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.ui-file-upload__text u {
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--color-ink-4);
+}
+.ui-file-upload__hint {
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}
+.ui-file-upload__file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  text-align: left;
+}
+.ui-file-upload__file .ui-icon {
+  width: 1rem;
+  height: 1rem;
+}
+.ui-file-upload__file span {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+.ui-file-upload__file i {
+  font-style: normal;
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}
+.ui-file-upload__file button {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--size-control-s);
+  height: var(--size-control-s);
+  border-radius: var(--radius-s);
+  color: var(--color-ink-3);
+}
+.ui-file-upload__file button:hover {
+  background: var(--color-press);
+  color: var(--color-ink);
+}
+.ui-file-upload[data-state='filled'] {
+  border: var(--line-hair) solid var(--color-line);
+  cursor: default;
+}
+.ui-file-upload[data-state='filled']:hover {
+  background: var(--color-surface);
+}
 
 /* frames for the samples of this topic */
-.demo-form-stack { display: flex; flex-direction: column; width: 100%; }
-.demo-form-view { width: 100%; height: 2.25rem; margin-top: var(--space-2); border: var(--line-hair) solid var(--color-line); border-radius: var(--radius-s); background-color: var(--color-surface); background-origin: content-box; background-clip: content-box; background-repeat: repeat; padding: var(--space-2); }
-.demo-form-view[data-view="list"] { background-image: repeating-linear-gradient(180deg, var(--color-press) 0 0.1875rem, transparent 0.1875rem 0.5rem); }
-.demo-form-view[data-view="grid"] { background-image: repeating-linear-gradient(90deg, var(--color-press) 0 1.25rem, transparent 1.25rem 1.625rem); }
-.demo-form-view[data-view="map"] { background-image: radial-gradient(circle at 30% 40%, var(--color-ink-3) 0 0.1875rem, transparent 0.2rem), radial-gradient(circle at 70% 65%, var(--color-ink-3) 0 0.1875rem, transparent 0.2rem), repeating-linear-gradient(135deg, var(--color-line) 0 1px, transparent 1px 0.5rem); }
+.demo-form-stack {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+.demo-form-view {
+  width: 100%;
+  height: 2.25rem;
+  margin-top: var(--space-2);
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-s);
+  background-color: var(--color-surface);
+  background-origin: content-box;
+  background-clip: content-box;
+  background-repeat: repeat;
+  padding: var(--space-2);
+}
+.demo-form-view[data-view='list'] {
+  background-image: repeating-linear-gradient(
+    180deg,
+    var(--color-press) 0 0.1875rem,
+    transparent 0.1875rem 0.5rem
+  );
+}
+.demo-form-view[data-view='grid'] {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--color-press) 0 1.25rem,
+    transparent 1.25rem 1.625rem
+  );
+}
+.demo-form-view[data-view='map'] {
+  background-image:
+    radial-gradient(circle at 30% 40%, var(--color-ink-3) 0 0.1875rem, transparent 0.2rem),
+    radial-gradient(circle at 70% 65%, var(--color-ink-3) 0 0.1875rem, transparent 0.2rem),
+    repeating-linear-gradient(135deg, var(--color-line) 0 1px, transparent 1px 0.5rem);
+}
