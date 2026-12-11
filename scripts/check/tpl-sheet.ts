@@ -29,7 +29,7 @@ const pg = await b.newPage({ viewport: { width: W, height: H } });
 await pg.setContent(
   `<body style="margin:0;background:#888;position:relative;width:${W}px;height:${H}px">${cells}</body>`,
 );
-await pg.evaluate("Promise.all([...document.images].map(i => i.decode()))");
+await pg.evaluate('Promise.all([...document.images].map(i => i.decode()))');
 await pg.screenshot({ path: path.join(root, `${out}.jpg`), type: 'jpeg', quality: 88 });
 await b.close();
 console.log(out, `(${W}, ${H})`);

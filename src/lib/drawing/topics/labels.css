@@ -4,7 +4,9 @@
 
 .draw-leader-label .draw-tx,
 .draw-room-name .draw-tx,
-.draw-key .draw-tx { dominant-baseline: central; }
+.draw-key .draw-tx {
+  dominant-baseline: central;
+}
 
 /* ---------- leader label ----------
    firm: line draw/size-leader-line, name at the firm note height (the survey gives no firm label
@@ -17,7 +19,7 @@
   --_t: var(--draw-text-note);
   --_gap: calc(1.06 / var(--draw-size-deck-k));
 }
-.draw-leader-label[data-medium="deck"] {
+.draw-leader-label[data-medium='deck'] {
   --_lw: calc(var(--draw-size-leader-line) * var(--draw-size-deck-k));
   --_dot: var(--draw-size-leader-dot);
   --_t: var(--draw-text-label);
@@ -34,7 +36,7 @@
   fill: var(--draw-mark-ink);
   stroke: none;
 }
-.draw-leader-label[data-medium="deck"] .draw-leader-label__dot {
+.draw-leader-label[data-medium='deck'] .draw-leader-label__dot {
   fill: var(--draw-paper);
   stroke: var(--draw-mark-ink);
   stroke-width: calc(var(--_lw) * 1px);
@@ -43,13 +45,19 @@
   font-size: calc(var(--_t) * 1px);
   transform: translateX(calc(var(--_gap) * 1px));
 }
-.draw-leader-label[data-side="left"] .draw-leader-label__name { transform: translateX(calc(var(--_gap) * -1px)); }
+.draw-leader-label[data-side='left'] .draw-leader-label__name {
+  transform: translateX(calc(var(--_gap) * -1px));
+}
 
 /* ---------- room name ----------
    Name draw/text-room in the room's middle; the second line (area) at the note height. The
    second line sits 8.8 / 8.7 of the name height below (the deck room labels' pitch). */
-.draw-room-name__name { font-size: calc(var(--draw-text-room) * 1px); }
-.draw-room-name[data-lines="two"] .draw-room-name__name { transform: translateY(calc(var(--draw-text-room) * -0.5px)); }
+.draw-room-name__name {
+  font-size: calc(var(--draw-text-room) * 1px);
+}
+.draw-room-name[data-lines='two'] .draw-room-name__name {
+  transform: translateY(calc(var(--draw-text-room) * -0.5px));
+}
 .draw-room-name__area {
   font-size: calc(var(--draw-text-note) * 1px);
   fill: var(--draw-line-secondary);
@@ -57,22 +65,42 @@
 }
 /* number mode: a number in the room, the list beside the drawing; row pitch 1.6 x the
    number height (inferred: the firm gives the height only) */
-.draw-room-name__number { font-size: calc(var(--draw-text-room-number) * 1px); }
+.draw-room-name__number {
+  font-size: calc(var(--draw-text-room-number) * 1px);
+}
 .draw-room-name__row {
   font-size: calc(var(--draw-text-room-number) * 1px);
   transform: translateY(calc(var(--draw-text-room-number) * var(--_i) * 1.6px));
 }
-.draw-room-name__row-area { fill: var(--draw-line-secondary); }
+.draw-room-name__row-area {
+  fill: var(--draw-line-secondary);
+}
 
 /* ---------- key ----------
    Head in the label size, bold; rows draw/size-key-pitch apart; swatch w x h; text gap after it. */
-.draw-key .draw-tx { font-size: calc(var(--draw-text-label) * 1px); }
-.draw-key__head { transform: translateY(calc(var(--draw-size-swatch-h) * 0.5px)); }
+.draw-key .draw-tx {
+  font-size: calc(var(--draw-text-label) * 1px);
+}
+.draw-key__head {
+  transform: translateY(calc(var(--draw-size-swatch-h) * 0.5px));
+}
 /* three rows to a column, columns --_col mm apart (no source value: a swatch, its gap and a short
    name, inferred) so a key of five or six rows stays as low as a key of three */
-.draw-key { --_col: 30; }
-.draw-key__row { transform: translate(calc(var(--_c, 0) * var(--_col) * 1px), calc(var(--draw-size-key-pitch) * var(--_i) * 1px)); }
-.draw-key__text { transform: translate(calc((var(--draw-size-swatch-w) + var(--draw-size-key-gap)) * 1px), calc(var(--draw-size-swatch-h) * 0.5px)); }
+.draw-key {
+  --_col: 30;
+}
+.draw-key__row {
+  transform: translate(
+    calc(var(--_c, 0) * var(--_col) * 1px),
+    calc(var(--draw-size-key-pitch) * var(--_i) * 1px)
+  );
+}
+.draw-key__text {
+  transform: translate(
+    calc((var(--draw-size-swatch-w) + var(--draw-size-key-gap)) * 1px),
+    calc(var(--draw-size-swatch-h) * 0.5px)
+  );
+}
 .draw-key__swatch {
   width: calc(var(--draw-size-swatch-w) * 1px);
   height: calc(var(--draw-size-swatch-h) * 1px);
@@ -91,7 +119,9 @@
 }
 /* line and dash: a unit line moved to the swatch's middle and stretched to its width; the
    dash lengths are divided by the stretch so they stay the site edge's own */
-.draw-key__run { transform: translateY(calc(var(--draw-size-swatch-h) * 0.5px)) scaleX(var(--draw-size-swatch-w)); }
+.draw-key__run {
+  transform: translateY(calc(var(--draw-size-swatch-h) * 0.5px)) scaleX(var(--draw-size-swatch-w));
+}
 .draw-key__line {
   fill: none;
   stroke: var(--draw-line-cut);
@@ -101,7 +131,8 @@
   fill: none;
   stroke: var(--draw-site-edge);
   stroke-width: calc(var(--draw-dash-site-w) * 1px);
-  stroke-dasharray: calc(var(--draw-dash-site-on) / var(--draw-size-swatch-w) * 1px) calc(var(--draw-dash-site-off) / var(--draw-size-swatch-w) * 1px);
+  stroke-dasharray: calc(var(--draw-dash-site-on) / var(--draw-size-swatch-w) * 1px)
+    calc(var(--draw-dash-site-off) / var(--draw-size-swatch-w) * 1px);
 }
 
 /* ---------- caption ----------
@@ -112,21 +143,25 @@
   dominant-baseline: text-before-edge;
   transform: translateY(calc(var(--draw-size-caption-gap) * 1px));
 }
-.draw-caption__text[data-line="2"] { transform: translateY(calc((var(--draw-size-caption-gap) + var(--draw-text-label) * 1.3) * 1px)); }
+.draw-caption__text[data-line='2'] {
+  transform: translateY(calc((var(--draw-size-caption-gap) + var(--draw-text-label) * 1.3) * 1px));
+}
 
 /* ---------- view title ----------
    firm: the 45 mm line (draw/size-title-line), the name
    draw/text-title above it, the number draw/text-number to its left, the scale draw/text-scale
    below it. Gaps 1 mm (inferred). deck: name = firm title x deck-k, scale = firm scale x deck-k,
    semibold name, the scale after it on the same baseline. */
-.draw-view-title { --_line: var(--draw-size-title-line); }
+.draw-view-title {
+  --_line: var(--draw-size-title-line);
+}
 .draw-view-title__line {
   width: calc(var(--_line) * 1px);
   height: calc(var(--draw-weight-outline) * 1px);
   y: calc(var(--draw-weight-outline) * -0.5px);
   fill: var(--draw-ink);
 }
-.draw-view-title[data-form="firm"] .draw-view-title__name {
+.draw-view-title[data-form='firm'] .draw-view-title__name {
   font-size: calc(var(--draw-text-title) * 1px);
   transform: translateY(-1px);
 }
@@ -135,16 +170,16 @@
   dominant-baseline: central;
   transform: translateX(-1.5px);
 }
-.draw-view-title[data-form="firm"] .draw-view-title__scale {
+.draw-view-title[data-form='firm'] .draw-view-title__scale {
   font-size: calc(var(--draw-text-scale) * 1px);
   dominant-baseline: text-before-edge;
   transform: translateY(1px);
 }
-.draw-view-title[data-form="deck"] .draw-view-title__name {
+.draw-view-title[data-form='deck'] .draw-view-title__name {
   font-size: calc(var(--draw-text-title) * var(--draw-size-deck-k) * 1px);
   font-weight: 600;
 }
-.draw-view-title[data-form="deck"] .draw-view-title__scale {
+.draw-view-title[data-form='deck'] .draw-view-title__scale {
   font-size: calc(var(--draw-text-scale) * var(--draw-size-deck-k) * 1px);
   font-weight: 400;
 }

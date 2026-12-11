@@ -27,7 +27,11 @@ const TEMPLATES = (
 type Ok = (out: string) => boolean;
 type System = 'ui' | 'drawing' | 'layout';
 
-const lines = (out: string) => out.trim().split(/\r?\n/).filter((l) => l.trim());
+const lines = (out: string) =>
+  out
+    .trim()
+    .split(/\r?\n/)
+    .filter((l) => l.trim());
 
 function lastOk(out: string): boolean {
   const last = lines(out).at(-1)?.trim();
@@ -96,17 +100,26 @@ function plan(fast: boolean, only: System | undefined): [string, string[], Ok][]
     (o) =>
       count(o, '"leftOk":true') >= 2 && count(o, '"topOk":true') >= 2 && o.includes('errors: []'),
   );
-  add('layout', 'templates 1920', [...NODE, `${TPL}/tpl-shot.ts`, '1920', '1080', ...TEMPLATES], tplOk);
+  add(
+    'layout',
+    'templates 1920',
+    [...NODE, `${TPL}/tpl-shot.ts`, '1920', '1080', ...TEMPLATES],
+    tplOk,
+  );
   if (!fast)
-    add('layout', 'templates 1600', [...NODE, `${TPL}/tpl-shot.ts`, '1600', '900', ...TEMPLATES], tplOk);
+    add(
+      'layout',
+      'templates 1600',
+      [...NODE, `${TPL}/tpl-shot.ts`, '1600', '900', ...TEMPLATES],
+      tplOk,
+    );
   add('layout', 'template viewer presses', [...NODE, `${TPL}/tpl-act.ts`], (o) =>
     o.includes('errors: []'),
   );
   add('layout', 'packed deck opens alone', [...NODE, 'scripts/pack/check-packed.ts']);
   add(null, 'sample theme, templates', [...NODE, `${CHECK}/theme-shot.ts`, 'sample', 'templates']);
   add(null, 'dark theme, templates', [...NODE, `${CHECK}/theme-shot.ts`, 'dark', 'templates']);
-  if (!fast)
-    add(null, 'sample theme, every topic', [...NODE, `${CHECK}/theme-shot.ts`, 'sample']);
+  if (!fast) add(null, 'sample theme, every topic', [...NODE, `${CHECK}/theme-shot.ts`, 'sample']);
   return c;
 }
 
@@ -121,7 +134,11 @@ function run(checks: [string, string[], Ok][], failed: string[]): void {
         ? spawnSync(cmd.join(' '), { ...opts, shell: true })
         : spawnSync(exe, args, opts);
     const out = (r.stdout ?? '') + (r.stderr ?? '') + (r.error ? String(r.error) : '');
-    const log = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') + '.txt';
+    const log =
+      name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') + '.txt';
     fs.writeFileSync(path.join(LOGS, log), out, 'utf8');
     const good = r.status === 0 && ok(out);
     const tail = lines(out).at(-1)?.trim() ?? '';

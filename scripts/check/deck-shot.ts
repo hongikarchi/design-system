@@ -172,7 +172,9 @@ for (const cid of ids) {
   // the first picture that has others to page through
   await pg.evaluate(`location.hash = '${cid}'`);
   await pg.waitForTimeout(150);
-  const pic = await pg.$(`${CUR} .layout-picture[data-more] img, ${CUR} .layout-picture[data-set] img`);
+  const pic = await pg.$(
+    `${CUR} .layout-picture[data-more] img, ${CUR} .layout-picture[data-set] img`,
+  );
   if (pic) {
     await pic.click();
     await pg.waitForTimeout(200);

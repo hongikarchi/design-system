@@ -72,9 +72,7 @@ const PAGE_BLOCK = new Set(['sample']); // themes that carry a block for .layout
 
 function judge(theme: string, r: Probe): [number, number, number] {
   const staleUi =
-    theme === 'sample'
-      ? r.ui.filter((x) => x.some((c) => DEFAULT_ONLY.includes(c))).length
-      : 0;
+    theme === 'sample' ? r.ui.filter((x) => x.some((c) => DEFAULT_ONLY.includes(c))).length : 0;
   const stalePage = PAGE_BLOCK.has(theme)
     ? r.page.filter((x) => x.some((c) => DOCUMENT_ONLY.includes(c))).length
     : r.papers.filter(([m, bg]) => m === 'light' && bg !== WHITE).length;

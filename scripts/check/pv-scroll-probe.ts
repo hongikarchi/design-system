@@ -11,7 +11,8 @@ async function edges(page: Page): Promise<string> {
     "const pv = document.querySelector('#pv'); pv.scrollLeft = 0; pv.scrollTop = 0;",
   );
   await page.waitForTimeout(150);
-  const r = await page.evaluate(`(() => { const pv = document.querySelector('#pv').getBoundingClientRect(),
+  const r =
+    await page.evaluate(`(() => { const pv = document.querySelector('#pv').getBoundingClientRect(),
       s = document.querySelector('#pv svg.draw-sheet').getBoundingClientRect();
       return { leftOk: s.left >= pv.left - 0.5, topOk: s.top >= pv.top - 0.5, sheetW: Math.round(s.width), pvW: Math.round(pv.width), st: Math.round(s.top), pt: Math.round(pv.top), sh: Math.round(s.height), ph: Math.round(pv.height), kids: [...document.querySelector('#pv').children].map(k => k.tagName + '.' + k.getAttribute('class')).join(' '), cs: getComputedStyle(document.querySelector('#pv')).cssText.length, pi: getComputedStyle(document.querySelector('#pv')).placeItems, disp: getComputedStyle(document.querySelector('#pv')).display }; })()`);
   return JSON.stringify(r);

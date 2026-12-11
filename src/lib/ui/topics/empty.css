@@ -8,19 +8,61 @@
    Figma: Empty states / <Item>   Layout=Stack|Row
    Everything is grey text; the line is one step darker than the icon and the note. */
 .ui-empty-state {
-  display: grid; grid-template-columns: minmax(0, auto); justify-content: center; justify-items: center; align-content: center; gap: var(--space-1);
-  min-width: 0; color: var(--color-ink-3); text-align: center;
+  display: grid;
+  grid-template-columns: minmax(0, auto);
+  justify-content: center;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  color: var(--color-ink-3);
+  text-align: center;
 }
-.ui-empty-state__icon { display: grid; place-items: center; height: calc(var(--type-body) * 1.4); }
-.ui-empty-state__body { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; }
-.ui-empty-state__text { font-size: var(--type-body); line-height: 1.4; color: var(--color-ink-2); text-wrap: balance; }
-.ui-empty-state__text b { font-weight: 600; color: var(--color-ink); }
-.ui-empty-state__note { font-size: var(--type-small); line-height: 1.4; }
-.ui-empty-state__action { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
-.ui-empty-state[data-layout="row"] { grid-template-columns: auto minmax(0, auto); justify-items: start; align-items: start; gap: var(--space-2); text-align: left; }
-.ui-empty-state[data-layout="row"] > .ui-empty-state__body { align-items: flex-start; }
+.ui-empty-state__icon {
+  display: grid;
+  place-items: center;
+  height: calc(var(--type-body) * 1.4);
+}
+.ui-empty-state__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+.ui-empty-state__text {
+  font-size: var(--type-body);
+  line-height: 1.4;
+  color: var(--color-ink-2);
+  text-wrap: balance;
+}
+.ui-empty-state__text b {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.ui-empty-state__note {
+  font-size: var(--type-small);
+  line-height: 1.4;
+}
+.ui-empty-state__action {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.ui-empty-state[data-layout='row'] {
+  grid-template-columns: auto minmax(0, auto);
+  justify-items: start;
+  align-items: start;
+  gap: var(--space-2);
+  text-align: left;
+}
+.ui-empty-state[data-layout='row'] > .ui-empty-state__body {
+  align-items: flex-start;
+}
 /* the action while it is working: its icon turns */
-.ui-empty-state[data-state="retrying"] .ui-empty-state__action .ui-icon { animation: ui-spin 0.8s linear infinite; }
+.ui-empty-state[data-state='retrying'] .ui-empty-state__action .ui-icon {
+  animation: ui-spin 0.8s linear infinite;
+}
 
 /* ===== first-use-empty · 첫 사용 빈 화면 =====
    Figma: Empty states / First-use empty state   Layout=Stack|Row
@@ -29,26 +71,42 @@
 /* ===== no-search-results · 검색 결과 없음 =====
    Figma: Empty states / No search results   Layout=Row|Stack
    The searched word comes back in the line, cut short when it is long. */
-.ui-no-search-results .ui-empty-state__text b { display: inline-block; max-width: 6.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.ui-no-search-results .ui-empty-state__text b {
+  display: inline-block;
+  max-width: 6.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
 
 /* ===== no-filter-results · 필터 결과 없음 =====
    Figma: Empty states / No filter results   Layout=Row|Stack
    The note names the filters that are on. */
-.ui-no-filter-results .ui-empty-state__note b { font-weight: 500; color: var(--color-ink-2); }
+.ui-no-filter-results .ui-empty-state__note b {
+  font-weight: 500;
+  color: var(--color-ink-2);
+}
 
 /* ===== offline-state · 오프라인 화면 =====
    Figma: Empty states / Offline state   Layout=Stack|Row  State=Default|Retrying|Failed
    A retry that fails says so in the line; nothing shakes. */
-.ui-offline-state[data-state="failed"] .ui-empty-state__text { animation: ui-fade var(--motion-slow); }
+.ui-offline-state[data-state='failed'] .ui-empty-state__text {
+  animation: ui-fade var(--motion-slow);
+}
 
 /* ===== permission-request · 권한 요청 화면 =====
    Figma: Empty states / Permission request   Layout=Row|Stack  State=Default|Denied */
-.ui-permission-request[data-state="denied"] .ui-empty-state__icon { color: var(--color-ink-4); }
+.ui-permission-request[data-state='denied'] .ui-empty-state__icon {
+  color: var(--color-ink-4);
+}
 
 /* ===== all-done · 모두 완료 =====
    Figma: Empty states / All done   Layout=Stack|Row
    Calm: a check, the line, how many were done. No celebration. */
-.ui-all-done .ui-empty-state__note { font-variant-numeric: tabular-nums; }
+.ui-all-done .ui-empty-state__note {
+  font-variant-numeric: tabular-nums;
+}
 
 /* ===== after-delete · 지운 뒤 빈 화면 =====
    Figma: Empty states / After-delete empty state   Layout=Stack|Row
@@ -58,39 +116,174 @@
    Figma: Empty states / Error state   Layout=Row|Stack  State=Default|Retrying
    The only item with a state colour, and it comes with its sign. The note says what went wrong;
    the code is in the words of the machine. */
-.ui-error-state .ui-empty-state__icon { color: var(--color-danger); }
-.ui-error-state .ui-empty-state__note code { font-family: var(--font-mono); letter-spacing: 0; font-size: var(--type-small); }
+.ui-error-state .ui-empty-state__icon {
+  color: var(--color-danger);
+}
+.ui-error-state .ui-empty-state__note code {
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  font-size: var(--type-small);
+}
 
 /* ===== locked-state · 잠긴 화면 =====
    Figma: Empty states / Locked state   Layout=Row|Stack  State=Locked|Unlocked
    The note says what opens it. Unlocked swaps the icon; the line follows. */
-.ui-locked-state[data-state="unlocked"] .ui-empty-state__icon { color: var(--color-ink-2); }
+.ui-locked-state[data-state='unlocked'] .ui-empty-state__icon {
+  color: var(--color-ink-2);
+}
 
 /* frames for the samples of this topic: a piece of a screen that is either empty or filled */
-.demo-empty-screen { position: relative; display: flex; flex-direction: column; width: 100%; height: 6.375rem; overflow: hidden; border: var(--line-hair) solid var(--color-line); border-radius: var(--radius-s); background: var(--color-surface); }
-.demo-empty-screen > .ui-empty-state { flex: 1; min-height: 0; padding: 0 var(--space-2); animation: ui-fade var(--motion-slow); }
-.demo-empty-screen[data-view="filled"] > .ui-empty-state, .demo-empty-screen[data-view="empty"] > .demo-empty-filled { display: none; }
-.demo-empty-filled { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.demo-empty-head { flex: none; display: flex; align-items: center; gap: var(--space-2); height: 1.625rem; padding: 0 0 0 var(--space-2); border-bottom: var(--line-hair) solid var(--color-line); background: var(--color-ground-2); font-size: var(--type-label); white-space: nowrap; }
-.demo-empty-head b { font-weight: 600; }
-.demo-empty-head i { font-style: normal; font-family: var(--font-mono); letter-spacing: 0; font-size: var(--type-small); color: var(--color-ink-3); }
-.demo-empty-head .ui-button { margin-left: auto; }
-.demo-empty-head .ui-button:focus-visible, .demo-empty-row button:focus-visible { outline-offset: -2px; }
-.demo-empty-head .ui-button[data-busy="true"] .ui-icon { animation: ui-spin 0.7s linear infinite; }
-.demo-empty-list { padding: 0 var(--space-1); }
-.demo-empty-row { display: flex; align-items: center; gap: var(--space-2); height: 1.5625rem; padding: 0 var(--space-1); border-bottom: var(--line-hair) solid var(--color-line-2); font-size: var(--type-label); animation: ui-rise var(--motion-slow) var(--motion-ease) backwards; }
-.demo-empty-row:last-child { border-bottom: 0; }
-.demo-empty-row:nth-child(2) { animation-delay: 50ms; }
-.demo-empty-row:nth-child(3) { animation-delay: 100ms; }
-.demo-empty-row > .ui-icon { color: var(--color-ink-3); }
-.demo-empty-row > span, .demo-empty-row > label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.demo-empty-row > i { font-style: normal; font-family: var(--font-mono); letter-spacing: 0; font-size: var(--type-small); color: var(--color-ink-3); }
-.demo-empty-row button { flex: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: var(--radius-s); color: var(--color-ink-3); }
-.demo-empty-row button:hover { background: var(--color-hover); color: var(--color-ink); }
+.demo-empty-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 6.375rem;
+  overflow: hidden;
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+}
+.demo-empty-screen > .ui-empty-state {
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--space-2);
+  animation: ui-fade var(--motion-slow);
+}
+.demo-empty-screen[data-view='filled'] > .ui-empty-state,
+.demo-empty-screen[data-view='empty'] > .demo-empty-filled {
+  display: none;
+}
+.demo-empty-filled {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.demo-empty-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 1.625rem;
+  padding: 0 0 0 var(--space-2);
+  border-bottom: var(--line-hair) solid var(--color-line);
+  background: var(--color-ground-2);
+  font-size: var(--type-label);
+  white-space: nowrap;
+}
+.demo-empty-head b {
+  font-weight: 600;
+}
+.demo-empty-head i {
+  font-style: normal;
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}
+.demo-empty-head .ui-button {
+  margin-left: auto;
+}
+.demo-empty-head .ui-button:focus-visible,
+.demo-empty-row button:focus-visible {
+  outline-offset: -2px;
+}
+.demo-empty-head .ui-button[data-busy='true'] .ui-icon {
+  animation: ui-spin 0.7s linear infinite;
+}
+.demo-empty-list {
+  padding: 0 var(--space-1);
+}
+.demo-empty-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 1.5625rem;
+  padding: 0 var(--space-1);
+  border-bottom: var(--line-hair) solid var(--color-line-2);
+  font-size: var(--type-label);
+  animation: ui-rise var(--motion-slow) var(--motion-ease) backwards;
+}
+.demo-empty-row:last-child {
+  border-bottom: 0;
+}
+.demo-empty-row:nth-child(2) {
+  animation-delay: 50ms;
+}
+.demo-empty-row:nth-child(3) {
+  animation-delay: 100ms;
+}
+.demo-empty-row > .ui-icon {
+  color: var(--color-ink-3);
+}
+.demo-empty-row > span,
+.demo-empty-row > label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.demo-empty-row > i {
+  font-style: normal;
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}
+.demo-empty-row button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: var(--radius-s);
+  color: var(--color-ink-3);
+}
+.demo-empty-row button:hover {
+  background: var(--color-hover);
+  color: var(--color-ink);
+}
 /* the head of the search sample: a small field that stays while the body changes; caret only, no ring */
-.demo-empty-find { flex: none; display: flex; align-items: center; gap: var(--space-2); height: 1.625rem; padding: 0 var(--space-2); border-bottom: var(--line-hair) solid var(--color-line); color: var(--color-ink-3); font-size: var(--type-label); cursor: text; transition: border-color var(--motion-fast); }
-.demo-empty-find input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: var(--color-ink); appearance: none; -webkit-appearance: none; }
-.demo-empty-find input::-webkit-search-cancel-button { display: none; }
-.demo-empty-find:focus-within { border-bottom-color: var(--color-ink-4); }
+.demo-empty-find {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 1.625rem;
+  padding: 0 var(--space-2);
+  border-bottom: var(--line-hair) solid var(--color-line);
+  color: var(--color-ink-3);
+  font-size: var(--type-label);
+  cursor: text;
+  transition: border-color var(--motion-fast);
+}
+.demo-empty-find input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-ink);
+  appearance: none;
+  -webkit-appearance: none;
+}
+.demo-empty-find input::-webkit-search-cancel-button {
+  display: none;
+}
+.demo-empty-find:focus-within {
+  border-bottom-color: var(--color-ink-4);
+}
 /* the head of the filter sample: the filters that are on */
-.demo-empty-chips { flex: none; display: flex; align-items: center; gap: var(--space-1); height: 2rem; padding: 0 var(--space-1); border-bottom: var(--line-hair) solid var(--color-line); }
+.demo-empty-chips {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 2rem;
+  padding: 0 var(--space-1);
+  border-bottom: var(--line-hair) solid var(--color-line);
+}

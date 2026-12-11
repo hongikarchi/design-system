@@ -31,7 +31,10 @@ function freePort(): Promise<number> {
 
 /** Build the app and start `vite preview` on a free port. */
 export async function start(): Promise<{ proc: ChildProcess; url: string }> {
-  execFileSync(process.execPath, [...VITE, 'build', '--logLevel', 'error'], { cwd: ROOT, stdio: 'inherit' });
+  execFileSync(process.execPath, [...VITE, 'build', '--logLevel', 'error'], {
+    cwd: ROOT,
+    stdio: 'inherit',
+  });
   const port = await freePort();
   const proc = spawn(
     process.execPath,

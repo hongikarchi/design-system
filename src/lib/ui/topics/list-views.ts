@@ -6,272 +6,648 @@ import { UI, type Topic, type El, type Props } from '../ui';
 
 const { icon, attrs, pic, $, $$, on } = UI;
 
-const files: [string, string, string, string][] = [['배치도', 'A-001', '12.03', 'site'], ['1층 평면도', 'A-101', '12.05', 'plan'], ['종단면도', 'A-201', '12.08', 'section'], ['2층 평면도', 'A-102', '12.09', 'plan'], ['정면도', 'A-301', '12.10', 'section'], ['현장 사진', 'P-014', '12.10', 'site']];
-const forced = (i: number, p: Props) => (i === 1 && p.state && p.state !== 'default' ? ` data-state="${p.state}"` : '');
+const files: [string, string, string, string][] = [
+  ['배치도', 'A-001', '12.03', 'site'],
+  ['1층 평면도', 'A-101', '12.05', 'plan'],
+  ['종단면도', 'A-201', '12.08', 'section'],
+  ['2층 평면도', 'A-102', '12.09', 'plan'],
+  ['정면도', 'A-301', '12.10', 'section'],
+  ['현장 사진', 'P-014', '12.10', 'site'],
+];
+const forced = (i: number, p: Props) =>
+  i === 1 && p.state && p.state !== 'default' ? ` data-state="${p.state}"` : '';
 
 /* list view: a head of column names, then one row per thing */
-const listView = (p: Props, n = 3) => `<div ${attrs('list-view', p)} data-ui="pick" data-current="true">
+const listView = (
+  p: Props,
+  n = 3,
+) => `<div ${attrs('list-view', p)} data-ui="pick" data-current="true">
     <div class="ui-list-view__head" aria-hidden="true"><span>이름</span><span>번호</span><span>고친 날</span></div>
-    ${files.slice(0, n).map((f, i) => `<button type="button" class="ui-list-view__row" data-pick${forced(i, p)}>${icon('file')}<span class="ui-list-view__name">${f[0]}</span><span class="ui-list-view__no">${f[1]}</span><span class="ui-list-view__date">${f[2]}</span></button>`).join('')}</div>`;
+    ${files
+      .slice(0, n)
+      .map(
+        (f, i) =>
+          `<button type="button" class="ui-list-view__row" data-pick${forced(i, p)}>${icon('file')}<span class="ui-list-view__name">${f[0]}</span><span class="ui-list-view__no">${f[1]}</span><span class="ui-list-view__date">${f[2]}</span></button>`,
+      )
+      .join('')}</div>`;
 
 /* grid view: the same things as tiles of one size */
-const gridView = (p: Props, n = 6) => `<div ${attrs('grid-view', p)} data-ui="pick" data-current="true">${files.slice(0, n).map((f, i) =>
-  `<button type="button" class="ui-grid-view__tile" data-pick${forced(i, p)}><span class="ui-grid-view__pic">${pic(f[3])}</span><span class="ui-grid-view__name">${f[0]}</span></button>`).join('')}</div>`;
+const gridView = (p: Props, n = 6) =>
+  `<div ${attrs('grid-view', p)} data-ui="pick" data-current="true">${files
+    .slice(0, n)
+    .map(
+      (f, i) =>
+        `<button type="button" class="ui-grid-view__tile" data-pick${forced(i, p)}><span class="ui-grid-view__pic">${pic(f[3])}</span><span class="ui-grid-view__name">${f[0]}</span></button>`,
+    )
+    .join('')}</div>`;
 
 /* masonry: tiles of their own height in columns; a new tile goes to the shortest column */
 const heights = [3, 1.75, 2.5, 2, 3.25, 1.5];
-const brick = (i: number, extra = '') => `<span class="ui-masonry__tile"${extra} style="--_h:${heights[i % heights.length]}rem">${pic(files[i % files.length]![3])}</span>`;
-const masonry = (p: Props) => { const cols = Number(p.columns); return `<div ${attrs('masonry', p)}>${Array.from({ length: cols }, (_, c) =>
-  `<div class="ui-masonry__col">${[0, 1, 2].map(r => brick(r * cols + c)).join('')}</div>`).join('')}</div>`; };
+const brick = (i: number, extra = '') =>
+  `<span class="ui-masonry__tile"${extra} style="--_h:${heights[i % heights.length]}rem">${pic(files[i % files.length]![3])}</span>`;
+const masonry = (p: Props) => {
+  const cols = Number(p.columns);
+  return `<div ${attrs('masonry', p)}>${Array.from(
+    { length: cols },
+    (_, c) =>
+      `<div class="ui-masonry__col">${[0, 1, 2].map((r) => brick(r * cols + c)).join('')}</div>`,
+  ).join('')}</div>`;
+};
 
 /* carousel: a strip of cards that turns one card at a time */
-const carousel = (p: Props) => `<div ${attrs('carousel', p)} data-ui="carousel" role="region" aria-roledescription="carousel" aria-label="도면 넘겨 보기">
-    <div class="ui-carousel__track" tabindex="0">${files.slice(0, 5).map((f, i) => `<figure class="ui-carousel__card" aria-label="${i + 1} / 5"><span class="ui-carousel__pic">${pic(f[3])}</span><figcaption>${f[0]}</figcaption></figure>`).join('')}</div>
+const carousel = (
+  p: Props,
+) => `<div ${attrs('carousel', p)} data-ui="carousel" role="region" aria-roledescription="carousel" aria-label="도면 넘겨 보기">
+    <div class="ui-carousel__track" tabindex="0">${files
+      .slice(0, 5)
+      .map(
+        (f, i) =>
+          `<figure class="ui-carousel__card" aria-label="${i + 1} / 5"><span class="ui-carousel__pic">${pic(f[3])}</span><figcaption>${f[0]}</figcaption></figure>`,
+      )
+      .join('')}</div>
     ${p.controls === 'arrows' ? `<button type="button" class="ui-carousel__step" data-step="-1" aria-label="이전">${icon('chevron-left')}</button><button type="button" class="ui-carousel__step" data-step="1" aria-label="다음">${icon('chevron-right')}</button>` : ''}
-    <div class="ui-carousel__dots" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<i${i === 0 ? ' data-on' : ''}></i>`).join('')}</div></div>`;
+    <div class="ui-carousel__dots" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => `<i${i === 0 ? ' data-on' : ''}></i>`).join('')}</div></div>`;
 
 /* kanban board: one column per state; a card moves to the next column */
-const lanes: [string, [string][]][] = [['할 일', [['배치 수정'], ['모형 사진']]], ['하는 중', [['단면 상세']]], ['끝', [['1층 평면도']]]];
-const kanban = (p: Props) => `<div ${attrs('kanban-board', p)} data-ui="kanban">${lanes.map(([name, cards], c) =>
-  `<section class="ui-kanban-board__lane" aria-label="${name}"><h3 class="ui-kanban-board__head">${name}<span>${cards.length}</span></h3><div class="ui-kanban-board__cards">${cards.map(([t], k) =>
-    `<button type="button" class="ui-kanban-board__card" draggable="true"${p.state === 'dragging' && c === 0 && k === 0 ? ' data-state="dragging"' : ''}>${t}</button>`).join('')}</div></section>`).join('')}</div>`;
+const lanes: [string, [string][]][] = [
+  ['할 일', [['배치 수정'], ['모형 사진']]],
+  ['하는 중', [['단면 상세']]],
+  ['끝', [['1층 평면도']]],
+];
+const kanban = (p: Props) =>
+  `<div ${attrs('kanban-board', p)} data-ui="kanban">${lanes
+    .map(
+      ([name, cards], c) =>
+        `<section class="ui-kanban-board__lane" aria-label="${name}"><h3 class="ui-kanban-board__head">${name}<span>${cards.length}</span></h3><div class="ui-kanban-board__cards">${cards
+          .map(
+            ([t], k) =>
+              `<button type="button" class="ui-kanban-board__card" draggable="true"${p.state === 'dragging' && c === 0 && k === 0 ? ' data-state="dragging"' : ''}>${t}</button>`,
+          )
+          .join('')}</div></section>`,
+    )
+    .join('')}</div>`;
 
 /* timeline: what happened, newest first, on one line */
-const events = [['12.10', '도면 3장 올림', '김'], ['12.08', '중간 회의', '이'], ['12.03', '착수', '박']];
-const timeline = (p: Props) => p.orientation === 'horizontal'
-  ? `<ol ${attrs('timeline', p)}>${events.slice().reverse().map(([d, t], i) => `<li${i === 2 ? ' data-latest' : ''}><i class="ui-timeline__dot"></i><span class="ui-timeline__time">${d}</span><span class="ui-timeline__text">${t}</span></li>`).join('')}</ol>`
-  : `<ol ${attrs('timeline', p)}>${events.map(([d, t, who], i) => `<li${i === 0 ? ' data-latest' : ''}><span class="ui-timeline__time">${d}</span><i class="ui-timeline__dot"></i><span class="ui-timeline__text">${t}<span class="ui-timeline__who">${who}</span></span></li>`).join('')}</ol>`;
+const events = [
+  ['12.10', '도면 3장 올림', '김'],
+  ['12.08', '중간 회의', '이'],
+  ['12.03', '착수', '박'],
+];
+const timeline = (p: Props) =>
+  p.orientation === 'horizontal'
+    ? `<ol ${attrs('timeline', p)}>${events
+        .slice()
+        .reverse()
+        .map(
+          ([d, t], i) =>
+            `<li${i === 2 ? ' data-latest' : ''}><i class="ui-timeline__dot"></i><span class="ui-timeline__time">${d}</span><span class="ui-timeline__text">${t}</span></li>`,
+        )
+        .join('')}</ol>`
+    : `<ol ${attrs('timeline', p)}>${events.map(([d, t, who], i) => `<li${i === 0 ? ' data-latest' : ''}><span class="ui-timeline__time">${d}</span><i class="ui-timeline__dot"></i><span class="ui-timeline__text">${t}<span class="ui-timeline__who">${who}</span></span></li>`).join('')}</ol>`;
 
 /* tree view: rows that open the rows under them, indented one step per level */
-const node = (name: string, depth: number, kids?: string | null, open?: boolean | number, count?: number, sel?: string) => kids
-  ? `<li><button type="button" class="ui-tree-view__row" style="--_depth:${depth}" aria-expanded="${open}"${sel || ''}><span class="ui-tree-view__chev">${icon('chevron-right')}</span>${icon('folder')}<span class="ui-tree-view__name">${name}</span><span class="ui-tree-view__count">${count}</span></button><ul role="group"${open ? '' : ' hidden'}>${kids}</ul></li>`
-  : `<li><button type="button" class="ui-tree-view__row" data-leaf style="--_depth:${depth}"${sel || ''}><span class="ui-tree-view__chev"></span>${icon('file')}<span class="ui-tree-view__name">${name}</span></button></li>`;
+const node = (
+  name: string,
+  depth: number,
+  kids?: string | null,
+  open?: boolean | number,
+  count?: number,
+  sel?: string,
+) =>
+  kids
+    ? `<li><button type="button" class="ui-tree-view__row" style="--_depth:${depth}" aria-expanded="${open}"${sel || ''}><span class="ui-tree-view__chev">${icon('chevron-right')}</span>${icon('folder')}<span class="ui-tree-view__name">${name}</span><span class="ui-tree-view__count">${count}</span></button><ul role="group"${open ? '' : ' hidden'}>${kids}</ul></li>`
+    : `<li><button type="button" class="ui-tree-view__row" data-leaf style="--_depth:${depth}"${sel || ''}><span class="ui-tree-view__chev"></span>${icon('file')}<span class="ui-tree-view__name">${name}</span></button></li>`;
 const treeView = (p: Props) => {
   const s = p.state !== 'default' ? ` data-state="${p.state}"` : '';
   const open = p.expanded === 'true';
-  return `<ul ${attrs('tree-view', p)} role="tree" data-ui="tree-view">${node('도면', 0,
-    node('평면도', 1, node('1층 평면도', 2, null, 0, 0, s) + node('2층 평면도', 2), open, 2) + node('단면도', 1, node('종단면도', 2), false, 1), true, 3)}${node('모형', 0, node('1:200 모형', 1), false, 1)}</ul>`;
+  return `<ul ${attrs('tree-view', p)} role="tree" data-ui="tree-view">${node(
+    '도면',
+    0,
+    node('평면도', 1, node('1층 평면도', 2, null, 0, 0, s) + node('2층 평면도', 2), open, 2) +
+      node('단면도', 1, node('종단면도', 2), false, 1),
+    true,
+    3,
+  )}${node('모형', 0, node('1:200 모형', 1), false, 1)}</ul>`;
 };
 
 /* grouped list: rows under headings that stay on top while their rows scroll */
-const groups: [string, [string, string][]][] = [['오늘', [['1층 평면도', '14:20'], ['배치도', '11:05']]], ['어제', [['종단면도', '17:40'], ['정면도', '09:12']]], ['지난주', [['현장 사진', '12.03'], ['모형 사진', '12.02']]]];
-const groupedList = (p: Props) => `<div ${attrs('grouped-list', p)} data-ui="grouped-list pick" data-current="true" tabindex="0" role="region" aria-label="최근 연 도면">${groups.map(([h, rows]) =>
-  `<section class="ui-grouped-list__group"><h3><button type="button" class="ui-grouped-list__head" aria-expanded="true">${h}<span>${rows.length}</span></button></h3><div class="ui-grouped-list__rows">${rows.map(([t, m]) => `<button type="button" class="ui-grouped-list__row" data-pick><span>${t}</span><span>${m}</span></button>`).join('')}</div></section>`).join('')}</div>`;
+const groups: [string, [string, string][]][] = [
+  [
+    '오늘',
+    [
+      ['1층 평면도', '14:20'],
+      ['배치도', '11:05'],
+    ],
+  ],
+  [
+    '어제',
+    [
+      ['종단면도', '17:40'],
+      ['정면도', '09:12'],
+    ],
+  ],
+  [
+    '지난주',
+    [
+      ['현장 사진', '12.03'],
+      ['모형 사진', '12.02'],
+    ],
+  ],
+];
+const groupedList = (p: Props) =>
+  `<div ${attrs('grouped-list', p)} data-ui="grouped-list pick" data-current="true" tabindex="0" role="region" aria-label="최근 연 도면">${groups
+    .map(
+      ([h, rows]) =>
+        `<section class="ui-grouped-list__group"><h3><button type="button" class="ui-grouped-list__head" aria-expanded="true">${h}<span>${rows.length}</span></button></h3><div class="ui-grouped-list__rows">${rows.map(([t, m]) => `<button type="button" class="ui-grouped-list__row" data-pick><span>${t}</span><span>${m}</span></button>`).join('')}</div></section>`,
+    )
+    .join('')}</div>`;
 
 /* checklist: things to tick off, and how many are done */
-const todo = [['도면 번호 맞추기', true], ['축척 표시', true], ['설명서 1부', false]];
-const checklist = (p: Props) => `<div ${attrs('checklist', p)} data-ui="checklist">${p.progress === 'true' ? `<p class="ui-checklist__head"><b>제출 준비</b><span class="ui-checklist__count"><span data-count>2/3</span><i class="ui-checklist__bar"><i style="width:67%"></i></i></span><span class="ui-checklist__done" hidden>${icon('check')}다 했습니다</span></p>` : ''}
+const todo = [
+  ['도면 번호 맞추기', true],
+  ['축척 표시', true],
+  ['설명서 1부', false],
+];
+const checklist = (
+  p: Props,
+) => `<div ${attrs('checklist', p)} data-ui="checklist">${p.progress === 'true' ? `<p class="ui-checklist__head"><b>제출 준비</b><span class="ui-checklist__count"><span data-count>2/3</span><i class="ui-checklist__bar"><i style="width:67%"></i></i></span><span class="ui-checklist__done" hidden>${icon('check')}다 했습니다</span></p>` : ''}
     <ul class="ui-checklist__items">${todo.map(([t, d]) => `<li><label class="ui-checkbox"><input type="checkbox"${d ? ' checked' : ''}><span class="ui-checkbox__box"></span><span class="ui-checklist__text">${t}</span></label></li>`).join('')}</ul></div>`;
 
 export const listViews: Topic = {
-  id: 'list-views', ko: '목록 보기', en: 'List views', group: 'parts',
+  id: 'list-views',
+  ko: '목록 보기',
+  en: 'List views',
+  group: 'parts',
   note: '같은 종류 여럿을 늘어놓는 방법',
   items: [
     {
-      id: 'list-view', ko: '리스트 뷰', en: 'List view', also: ['목록형 보기', '자세히 보기', '디테일 뷰'],
-      keywords: ['한 줄에 하나씩 늘어선 파일', '이름 번호 날짜가 줄마다', '탐색기 자세히 보기', '머리줄이 있는 목록'],
+      id: 'list-view',
+      ko: '리스트 뷰',
+      en: 'List view',
+      also: ['목록형 보기', '자세히 보기', '디테일 뷰'],
+      keywords: [
+        '한 줄에 하나씩 늘어선 파일',
+        '이름 번호 날짜가 줄마다',
+        '탐색기 자세히 보기',
+        '머리줄이 있는 목록',
+      ],
       use: '여럿을 이름과 정보로 훑어볼 때.',
-      diff: { list: '열이 있는 여러 줄 보기', 'grid-view': '그림 대신 글줄', table: '줄 하나가 곧 하나의 물건' },
+      diff: {
+        list: '열이 있는 여러 줄 보기',
+        'grid-view': '그림 대신 글줄',
+        table: '줄 하나가 곧 하나의 물건',
+      },
       props: { density: ['regular', 'compact'], state: ['default', 'hover', 'selected'] },
       labels: { regular: '보통', compact: '촘촘히' },
-      parts: { '머리줄': 'header', '줄': 'row', '아이콘': 'icon', '이름': 'name', '곁글': 'meta' },
-      tokens: ['color/ground-2', 'color/selected', 'color/ink-2', 'color/ink-3', 'color/line', 'color/line-2', 'type/label', 'type/small', 'font/mono', 'space/2', 'line/hair', 'motion/fast'],
+      parts: { 머리줄: 'header', 줄: 'row', 아이콘: 'icon', 이름: 'name', 곁글: 'meta' },
+      tokens: [
+        'color/ground-2',
+        'color/selected',
+        'color/ink-2',
+        'color/ink-3',
+        'color/line',
+        'color/line-2',
+        'type/label',
+        'type/small',
+        'font/mono',
+        'space/2',
+        'line/hair',
+        'motion/fast',
+      ],
       wide: true,
-      render: p => listView(p),
-      stage: p => `<div class="demo-list-views-frame">${listView(p, 4)}</div>`
+      render: (p) => listView(p),
+      stage: (p) => `<div class="demo-list-views-frame">${listView(p, 4)}</div>`,
     },
     {
-      id: 'grid-view', ko: '그리드 뷰', en: 'Grid view', also: ['격자 보기', '썸네일 보기', '갤러리 보기'],
+      id: 'grid-view',
+      ko: '그리드 뷰',
+      en: 'Grid view',
+      also: ['격자 보기', '썸네일 보기', '갤러리 보기'],
       keywords: ['같은 크기 그림 칸이 줄 맞춰', '썸네일 바둑판', '사진첩 모양', '그림 아래 이름'],
       use: '그림으로 알아보는 것을 고를 때.',
-      diff: { masonry: '칸 높이가 모두 같다', 'bento-grid': '칸 크기가 모두 같다', 'list-view': '글줄 대신 그림 칸' },
+      diff: {
+        masonry: '칸 높이가 모두 같다',
+        'bento-grid': '칸 크기가 모두 같다',
+        'list-view': '글줄 대신 그림 칸',
+      },
       props: { size: ['m', 's'], state: ['default', 'hover', 'selected'] },
       labels: { m: '보통', s: '작게' },
-      parts: { '칸': 'tile', '그림': 'thumbnail', '이름': 'name' },
-      tokens: ['color/hover', 'color/selected', 'color/ink', 'color/ink-2', 'color/line-2', 'type/small', 'space/1', 'radius/s', 'line/hair', 'motion/fast'],
+      parts: { 칸: 'tile', 그림: 'thumbnail', 이름: 'name' },
+      tokens: [
+        'color/hover',
+        'color/selected',
+        'color/ink',
+        'color/ink-2',
+        'color/line-2',
+        'type/small',
+        'space/1',
+        'radius/s',
+        'line/hair',
+        'motion/fast',
+      ],
       wide: true,
-      render: p => gridView(p),
-      stage: p => `<div class="demo-list-views-frame" data-pad>${gridView(p)}</div>`
+      render: (p) => gridView(p),
+      stage: (p) => `<div class="demo-list-views-frame" data-pad>${gridView(p)}</div>`,
     },
     {
-      id: 'masonry', ko: '메이슨리', en: 'Masonry', also: ['벽돌 쌓기', '핀터레스트 레이아웃', '워터폴'],
-      keywords: ['높이가 제각각인 그림이 빈틈없이', '벽돌처럼 쌓인 사진', '세로로 엇갈린 칸', '핀터레스트 모양'],
+      id: 'masonry',
+      ko: '메이슨리',
+      en: 'Masonry',
+      also: ['벽돌 쌓기', '핀터레스트 레이아웃', '워터폴'],
+      keywords: [
+        '높이가 제각각인 그림이 빈틈없이',
+        '벽돌처럼 쌓인 사진',
+        '세로로 엇갈린 칸',
+        '핀터레스트 모양',
+      ],
       use: '비율이 제각각인 그림을 자르지 않고 보일 때.',
       diff: { 'grid-view': '칸 높이가 그림마다 다르다', 'bento-grid': '정해 둔 틀 없이 쌓인다' },
       props: { columns: ['3', '2'] },
       labels: { columns: '기둥 수', 3: '셋', 2: '둘' },
-      parts: { '기둥': 'column', '칸': 'tile' },
+      parts: { 기둥: 'column', 칸: 'tile' },
       tokens: ['color/line-2', 'space/1', 'radius/s', 'line/hair', 'motion/slow', 'motion/ease'],
       wide: true,
-      render: p => `<div class="demo-list-views-frame">${masonry(p)}</div>`,
-      stage: p => `<div class="demo-list-views-frame" data-ui="list-views-masonry">${masonry(p)}<button type="button" class="ui-button demo-list-views-add" data-size="s">${icon('plus')}그림</button></div>`
+      render: (p) => `<div class="demo-list-views-frame">${masonry(p)}</div>`,
+      stage: (p) =>
+        `<div class="demo-list-views-frame" data-ui="list-views-masonry">${masonry(p)}<button type="button" class="ui-button demo-list-views-add" data-size="s">${icon('plus')}그림</button></div>`,
     },
     {
-      id: 'carousel', ko: '캐러셀', en: 'Carousel', also: ['슬라이더', '회전목마', '카드 슬라이드'],
-      keywords: ['옆으로 넘기는 카드 줄', '양옆 화살표로 넘김', '아래 점이 있는 슬라이드', '다음 카드가 살짝 보임'],
+      id: 'carousel',
+      ko: '캐러셀',
+      en: 'Carousel',
+      also: ['슬라이더', '회전목마', '카드 슬라이드'],
+      keywords: [
+        '옆으로 넘기는 카드 줄',
+        '양옆 화살표로 넘김',
+        '아래 점이 있는 슬라이드',
+        '다음 카드가 살짝 보임',
+      ],
       use: '같은 무게의 몇 장을 한 자리에서 넘겨 볼 때.',
       diff: { 'page-dots': '점이 아니라 넘기는 판 전체', 'grid-view': '한 번에 한두 장만 보인다' },
       props: { controls: ['arrows', 'dots'] },
       labels: { controls: '넘기는 법', arrows: '화살표', dots: '점만' },
-      parts: { '판': 'track', '카드': 'slide', '화살표': 'arrows', '점': 'page-dots' },
-      tokens: ['color/surface', 'color/hover', 'color/ink', 'color/ink-4', 'color/line', 'color/line-2', 'type/small', 'space/2', 'size/control-s', 'radius/s', 'radius/pill', 'line/hair', 'motion/fast'],
+      parts: { 판: 'track', 카드: 'slide', 화살표: 'arrows', 점: 'page-dots' },
+      tokens: [
+        'color/surface',
+        'color/hover',
+        'color/ink',
+        'color/ink-4',
+        'color/line',
+        'color/line-2',
+        'type/small',
+        'space/2',
+        'size/control-s',
+        'radius/s',
+        'radius/pill',
+        'line/hair',
+        'motion/fast',
+      ],
       wide: true,
-      render: p => carousel(p)
+      render: (p) => carousel(p),
     },
     {
-      id: 'kanban-board', ko: '칸반 보드', en: 'Kanban board', also: ['칸반', '보드 뷰', '작업 보드'],
-      keywords: ['할 일 하는 중 끝 세 기둥', '카드를 옆 기둥으로 옮김', '상태별 세로 줄', '포스트잇 보드'],
+      id: 'kanban-board',
+      ko: '칸반 보드',
+      en: 'Kanban board',
+      also: ['칸반', '보드 뷰', '작업 보드'],
+      keywords: [
+        '할 일 하는 중 끝 세 기둥',
+        '카드를 옆 기둥으로 옮김',
+        '상태별 세로 줄',
+        '포스트잇 보드',
+      ],
       use: '일의 상태를 기둥으로 나눠 옮겨 가며 볼 때.',
       diff: { 'list-view': '상태마다 기둥이 따로', checklist: '끝남만이 아니라 여러 상태' },
       props: { state: ['default', 'dragging'] },
       labels: { dragging: '끄는 중' },
-      parts: { '기둥': 'lane', '머리': 'lane-header', '수': 'count', '카드': 'card' },
-      tokens: ['color/surface', 'color/ground-2', 'color/selected', 'color/ink-2', 'color/ink-3', 'color/ink-4', 'color/line', 'type/small', 'font/mono', 'space/1', 'radius/s', 'line/hair', 'motion/fast', 'motion/slow', 'motion/ease'],
+      parts: { 기둥: 'lane', 머리: 'lane-header', 수: 'count', 카드: 'card' },
+      tokens: [
+        'color/surface',
+        'color/ground-2',
+        'color/selected',
+        'color/ink-2',
+        'color/ink-3',
+        'color/ink-4',
+        'color/line',
+        'type/small',
+        'font/mono',
+        'space/1',
+        'radius/s',
+        'line/hair',
+        'motion/fast',
+        'motion/slow',
+        'motion/ease',
+      ],
       wide: true,
-      render: p => kanban(p)
+      render: (p) => kanban(p),
     },
     {
-      id: 'timeline', ko: '타임라인', en: 'Timeline', also: ['연혁', '활동 기록', '히스토리'],
+      id: 'timeline',
+      ko: '타임라인',
+      en: 'Timeline',
+      also: ['연혁', '활동 기록', '히스토리'],
       keywords: ['세로 선에 점이 이어짐', '날짜 순으로 쌓인 기록', '언제 무엇을 했나', '연혁 표'],
       use: '일어난 일을 시간 순으로 보일 때.',
-      diff: { 'step-indicator': '앞으로 할 단계가 아니라 지난 일', 'list-view': '시간이 줄을 잇는다' },
+      diff: {
+        'step-indicator': '앞으로 할 단계가 아니라 지난 일',
+        'list-view': '시간이 줄을 잇는다',
+      },
       props: { orientation: ['vertical', 'horizontal'] },
       labels: { vertical: '세로', horizontal: '가로' },
-      parts: { '선': 'line', '점': 'dot', '때': 'time', '내용': 'content' },
-      tokens: ['color/surface', 'color/ground-2', 'color/ink', 'color/ink-2', 'color/ink-3', 'color/line', 'type/label', 'type/small', 'font/mono', 'space/1', 'radius/pill', 'line/hair', 'motion/slow', 'motion/ease'],
+      parts: { 선: 'line', 점: 'dot', 때: 'time', 내용: 'content' },
+      tokens: [
+        'color/surface',
+        'color/ground-2',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'color/line',
+        'type/label',
+        'type/small',
+        'font/mono',
+        'space/1',
+        'radius/pill',
+        'line/hair',
+        'motion/slow',
+        'motion/ease',
+      ],
       wide: true,
-      render: p => timeline(p),
-      stage: p => `<div class="demo-list-views-frame" data-ui="list-views-timeline"><div class="demo-list-views-bar"><b>기록</b><button type="button" class="ui-button" data-size="s">${icon('plus')}남기기</button></div>${timeline(p)}</div>`
+      render: (p) => timeline(p),
+      stage: (p) =>
+        `<div class="demo-list-views-frame" data-ui="list-views-timeline"><div class="demo-list-views-bar"><b>기록</b><button type="button" class="ui-button" data-size="s">${icon('plus')}남기기</button></div>${timeline(p)}</div>`,
     },
     {
-      id: 'tree-view', ko: '트리 뷰', en: 'Tree view', also: ['트리', '폴더 트리', '계층 목록'],
-      keywords: ['폴더 안에 폴더', '꺾쇠를 누르면 아래가 펼쳐짐', '들여 쓴 계층 줄', '탐색기 왼쪽 판'],
+      id: 'tree-view',
+      ko: '트리 뷰',
+      en: 'Tree view',
+      also: ['트리', '폴더 트리', '계층 목록'],
+      keywords: [
+        '폴더 안에 폴더',
+        '꺾쇠를 누르면 아래가 펼쳐짐',
+        '들여 쓴 계층 줄',
+        '탐색기 왼쪽 판',
+      ],
       use: '안에 안이 있는 것을 펼쳐 가며 찾을 때.',
       diff: { accordion: '여러 층으로 들어간다', 'grouped-list': '묶음 안에 또 묶음' },
       props: { expanded: ['true', 'false'], state: ['default', 'hover', 'selected'] },
       labels: { expanded: '펼침' },
-      parts: { '줄': 'row', '꺾쇠': 'chevron', '들여쓰기': 'indent', '수': 'count' },
-      tokens: ['color/hover', 'color/selected', 'color/ink', 'color/ink-2', 'color/ink-3', 'color/ink-4', 'type/label', 'type/small', 'font/mono', 'radius/s', 'motion/fast'],
+      parts: { 줄: 'row', 꺾쇠: 'chevron', 들여쓰기: 'indent', 수: 'count' },
+      tokens: [
+        'color/hover',
+        'color/selected',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'color/ink-4',
+        'type/label',
+        'type/small',
+        'font/mono',
+        'radius/s',
+        'motion/fast',
+      ],
       wide: true,
-      render: p => treeView(p),
-      stage: p => `<div class="demo-list-views-frame" data-scroll>${treeView({ ...p, expanded: 'false' })}</div>`
+      render: (p) => treeView(p),
+      stage: (p) =>
+        `<div class="demo-list-views-frame" data-scroll>${treeView({ ...p, expanded: 'false' })}</div>`,
     },
     {
-      id: 'grouped-list', ko: '그룹 리스트', en: 'Grouped list', also: ['섹션 리스트', '묶음 목록', '스티키 헤더 목록'],
-      keywords: ['오늘 어제로 나뉜 목록', '묶음 머리가 위에 붙어 있음', '내려도 제목이 남는 목록', '날짜별 묶음'],
+      id: 'grouped-list',
+      ko: '그룹 리스트',
+      en: 'Grouped list',
+      also: ['섹션 리스트', '묶음 목록', '스티키 헤더 목록'],
+      keywords: [
+        '오늘 어제로 나뉜 목록',
+        '묶음 머리가 위에 붙어 있음',
+        '내려도 제목이 남는 목록',
+        '날짜별 묶음',
+      ],
       use: '긴 목록을 날짜나 종류로 묶어 보일 때.',
       diff: { 'list-view': '묶음 머리로 나뉜다', 'tree-view': '한 층만 묶는다' },
       props: { header: ['sticky', 'plain'] },
       labels: { header: '묶음 머리', sticky: '위에 붙음', plain: '같이 흘러감' },
-      parts: { '묶음 머리': 'section-header', '수': 'count', '줄': 'row' },
-      tokens: ['color/ground-2', 'color/hover', 'color/selected', 'color/ink-2', 'color/ink-3', 'color/line', 'color/line-2', 'type/label', 'type/small', 'font/mono', 'space/2', 'line/hair'],
+      parts: { '묶음 머리': 'section-header', 수: 'count', 줄: 'row' },
+      tokens: [
+        'color/ground-2',
+        'color/hover',
+        'color/selected',
+        'color/ink-2',
+        'color/ink-3',
+        'color/line',
+        'color/line-2',
+        'type/label',
+        'type/small',
+        'font/mono',
+        'space/2',
+        'line/hair',
+      ],
       wide: true,
-      render: p => `<div class="demo-list-views-frame">${groupedList(p)}</div>`
+      render: (p) => `<div class="demo-list-views-frame">${groupedList(p)}</div>`,
     },
     {
-      id: 'checklist', ko: '체크리스트', en: 'Checklist', also: ['할 일 목록', '투두 리스트', '점검표'],
+      id: 'checklist',
+      ko: '체크리스트',
+      en: 'Checklist',
+      also: ['할 일 목록', '투두 리스트', '점검표'],
       keywords: ['네모에 체크하는 줄', '한 일은 줄이 그어짐', '몇 개 했나 막대', '할 일 목록'],
       use: '해야 할 일을 하나씩 지워 갈 때.',
-      diff: { checkbox: '체크 칸이 모인 일의 목록', 'setup-checklist': '처음 설정이 아니라 아무 일이나', 'kanban-board': '했다 안 했다 둘뿐' },
+      diff: {
+        checkbox: '체크 칸이 모인 일의 목록',
+        'setup-checklist': '처음 설정이 아니라 아무 일이나',
+        'kanban-board': '했다 안 했다 둘뿐',
+      },
       props: { progress: ['true', 'false'] },
       labels: { progress: '진행 표시' },
-      parts: { '머리': 'header', '진행': 'progress', '줄': 'item', '체크 칸': 'checkbox' },
-      tokens: ['color/recessed', 'color/ink-2', 'color/ink-3', 'color/line-2', 'color/ok', 'type/label', 'type/small', 'font/mono', 'space/1', 'space/2', 'radius/pill', 'line/hair', 'motion/fast', 'motion/slow', 'motion/ease'],
+      parts: { 머리: 'header', 진행: 'progress', 줄: 'item', '체크 칸': 'checkbox' },
+      tokens: [
+        'color/recessed',
+        'color/ink-2',
+        'color/ink-3',
+        'color/line-2',
+        'color/ok',
+        'type/label',
+        'type/small',
+        'font/mono',
+        'space/1',
+        'space/2',
+        'radius/pill',
+        'line/hair',
+        'motion/fast',
+        'motion/slow',
+        'motion/ease',
+      ],
       wide: true,
-      render: p => checklist(p)
-    }
-  ]
+      render: (p) => checklist(p),
+    },
+  ],
 };
 
 /* carousel: the arrows turn one card; the dots follow the scroll */
-UI.part('carousel', el => {
-  const track = $('.ui-carousel__track', el), cards = $$('.ui-carousel__card', el), dots = $$('.ui-carousel__dots i', el);
+UI.part('carousel', (el) => {
+  const track = $('.ui-carousel__track', el),
+    cards = $$('.ui-carousel__card', el),
+    dots = $$('.ui-carousel__dots i', el);
   const at = () => Math.round(track.scrollLeft / (cards[1]!.offsetLeft - cards[0]!.offsetLeft));
   const sync = () => {
     const i = Math.min(at(), cards.length - 1);
     dots.forEach((d, k) => d.toggleAttribute('data-on', k === i));
-    $$('.ui-carousel__step', el).forEach(b => { b.disabled = b.dataset.step === '-1' ? i === 0 : track.scrollLeft + track.clientWidth >= track.scrollWidth - 2; });
+    $$('.ui-carousel__step', el).forEach((b) => {
+      b.disabled =
+        b.dataset.step === '-1'
+          ? i === 0
+          : track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+    });
   };
-  on(el, 'click', e => {
+  on(el, 'click', (e) => {
     const b = e.target.closest('.ui-carousel__step');
-    if (b) track.scrollBy({ left: Number(b.dataset.step) * (cards[1]!.offsetLeft - cards[0]!.offsetLeft), behavior: 'smooth' });
+    if (b)
+      track.scrollBy({
+        left: Number(b.dataset.step) * (cards[1]!.offsetLeft - cards[0]!.offsetLeft),
+        behavior: 'smooth',
+      });
   });
   on(track, 'scroll', sync, { passive: true });
-  on(track, 'keydown', e => { const k = ({ ArrowRight: 1, ArrowLeft: -1 } as Record<string, number>)[e.key]; if (k) { e.preventDefault(); track.scrollBy({ left: k * (cards[1]!.offsetLeft - cards[0]!.offsetLeft), behavior: 'smooth' }); } });
+  on(track, 'keydown', (e) => {
+    const k = ({ ArrowRight: 1, ArrowLeft: -1 } as Record<string, number>)[e.key];
+    if (k) {
+      e.preventDefault();
+      track.scrollBy({
+        left: k * (cards[1]!.offsetLeft - cards[0]!.offsetLeft),
+        behavior: 'smooth',
+      });
+    }
+  });
   requestAnimationFrame(sync);
 });
 
 /* kanban: a press moves a card to the next lane (the last lane sends it back to the first);
    a card can also be dragged onto a lane */
-UI.part('kanban', el => {
+UI.part('kanban', (el) => {
   const lanes = $$('.ui-kanban-board__lane', el);
-  const count = () => lanes.forEach(l => { $('.ui-kanban-board__head span', l).textContent = $$('.ui-kanban-board__card', l).length as any; });
-  const move = (card: El, lane: El) => { $('.ui-kanban-board__cards', lane).append(card); card.classList.remove('is-moved'); void card.offsetWidth; card.classList.add('is-moved'); count(); card.focus(); };
+  const count = () =>
+    lanes.forEach((l) => {
+      $('.ui-kanban-board__head span', l).textContent = $$('.ui-kanban-board__card', l)
+        .length as any;
+    });
+  const move = (card: El, lane: El) => {
+    $('.ui-kanban-board__cards', lane).append(card);
+    card.classList.remove('is-moved');
+    void card.offsetWidth;
+    card.classList.add('is-moved');
+    count();
+    card.focus();
+  };
   let dragged: El | null = null;
-  on(el, 'click', e => {
+  on(el, 'click', (e) => {
     const card = e.target.closest('.ui-kanban-board__card');
     if (!card) return;
     const i = lanes.indexOf(card.closest('.ui-kanban-board__lane'));
     move(card, lanes[(i + 1) % lanes.length]!);
   });
-  on(el, 'dragstart', e => { dragged = e.target.closest('.ui-kanban-board__card'); if (dragged) { dragged.dataset.state = 'dragging'; e.dataTransfer.effectAllowed = 'move'; } });
-  on(el, 'dragend', () => { if (dragged) delete dragged.dataset.state; dragged = null; lanes.forEach(l => delete l.dataset.over); });
-  lanes.forEach(l => {
-    on(l, 'dragover', e => { if (dragged) { e.preventDefault(); l.dataset.over = 'true'; } });
+  on(el, 'dragstart', (e) => {
+    dragged = e.target.closest('.ui-kanban-board__card');
+    if (dragged) {
+      dragged.dataset.state = 'dragging';
+      e.dataTransfer.effectAllowed = 'move';
+    }
+  });
+  on(el, 'dragend', () => {
+    if (dragged) delete dragged.dataset.state;
+    dragged = null;
+    lanes.forEach((l) => delete l.dataset.over);
+  });
+  lanes.forEach((l) => {
+    on(l, 'dragover', (e) => {
+      if (dragged) {
+        e.preventDefault();
+        l.dataset.over = 'true';
+      }
+    });
     on(l, 'dragleave', () => delete l.dataset.over);
-    on(l, 'drop', e => { e.preventDefault(); if (dragged) move(dragged, l); });
+    on(l, 'drop', (e) => {
+      e.preventDefault();
+      if (dragged) move(dragged, l);
+    });
   });
 });
 
 /* tree view: a press on a row with rows under it opens or closes them; a press on a leaf picks it.
    Arrow keys: right opens, left closes, up and down move between visible rows. */
-UI.part('tree-view', el => {
-  const rows = () => $$('.ui-tree-view__row', el).filter(r => r.checkVisibility ? r.checkVisibility() : r.offsetParent);
-  on(el, 'click', e => {
+UI.part('tree-view', (el) => {
+  const rows = () =>
+    $$('.ui-tree-view__row', el).filter((r) =>
+      r.checkVisibility ? r.checkVisibility() : r.offsetParent,
+    );
+  on(el, 'click', (e) => {
     const r = e.target.closest('.ui-tree-view__row');
     if (!r) return;
-    if (r.hasAttribute('data-leaf')) { $$('.ui-tree-view__row', el).forEach(x => x.removeAttribute('aria-current')); r.setAttribute('aria-current', 'true'); return; }
+    if (r.hasAttribute('data-leaf')) {
+      $$('.ui-tree-view__row', el).forEach((x) => x.removeAttribute('aria-current'));
+      r.setAttribute('aria-current', 'true');
+      return;
+    }
     const open = r.getAttribute('aria-expanded') !== 'true';
     r.setAttribute('aria-expanded', String(open));
     r.nextElementSibling.hidden = !open;
   });
-  on(el, 'keydown', e => {
+  on(el, 'keydown', (e) => {
     const r = e.target.closest('.ui-tree-view__row');
     if (!r) return;
-    const list = rows(), i = list.indexOf(r);
-    if (e.key === 'ArrowDown' && list[i + 1]) { e.preventDefault(); list[i + 1]!.focus(); }
-    if (e.key === 'ArrowUp' && list[i - 1]) { e.preventDefault(); list[i - 1]!.focus(); }
-    if ((e.key === 'ArrowRight' && r.getAttribute('aria-expanded') === 'false') || (e.key === 'ArrowLeft' && r.getAttribute('aria-expanded') === 'true')) { e.preventDefault(); r.click(); }
+    const list = rows(),
+      i = list.indexOf(r);
+    if (e.key === 'ArrowDown' && list[i + 1]) {
+      e.preventDefault();
+      list[i + 1]!.focus();
+    }
+    if (e.key === 'ArrowUp' && list[i - 1]) {
+      e.preventDefault();
+      list[i - 1]!.focus();
+    }
+    if (
+      (e.key === 'ArrowRight' && r.getAttribute('aria-expanded') === 'false') ||
+      (e.key === 'ArrowLeft' && r.getAttribute('aria-expanded') === 'true')
+    ) {
+      e.preventDefault();
+      r.click();
+    }
   });
 });
 
 /* grouped list: the heading closes and opens its group */
-UI.part('grouped-list', el => on(el, 'click', e => {
-  const h = e.target.closest('.ui-grouped-list__head');
-  if (!h) return;
-  const open = h.getAttribute('aria-expanded') !== 'true';
-  h.setAttribute('aria-expanded', String(open));
-  h.closest('.ui-grouped-list__group').querySelector('.ui-grouped-list__rows').hidden = !open;
-}));
+UI.part('grouped-list', (el) =>
+  on(el, 'click', (e) => {
+    const h = e.target.closest('.ui-grouped-list__head');
+    if (!h) return;
+    const open = h.getAttribute('aria-expanded') !== 'true';
+    h.setAttribute('aria-expanded', String(open));
+    h.closest('.ui-grouped-list__group').querySelector('.ui-grouped-list__rows').hidden = !open;
+  }),
+);
 
 /* checklist: the count and the bar follow the ticks; all ticked says so with a sign */
-UI.part('checklist', el => on(el, 'change', () => {
-  const boxes = $$('input[type=checkbox]', el), n = boxes.filter(b => b.checked).length;
-  const count = $('[data-count]', el);
-  if (!count) return;
-  count.textContent = `${n}/${boxes.length}`;
-  $('.ui-checklist__bar > i', el).style.width = `${Math.round((n / boxes.length) * 100)}%`;
-  $('.ui-checklist__count', el).hidden = n === boxes.length;
-  $('.ui-checklist__done', el).hidden = n !== boxes.length;
-}));
+UI.part('checklist', (el) =>
+  on(el, 'change', () => {
+    const boxes = $$('input[type=checkbox]', el),
+      n = boxes.filter((b) => b.checked).length;
+    const count = $('[data-count]', el);
+    if (!count) return;
+    count.textContent = `${n}/${boxes.length}`;
+    $('.ui-checklist__bar > i', el).style.width = `${Math.round((n / boxes.length) * 100)}%`;
+    $('.ui-checklist__count', el).hidden = n === boxes.length;
+    $('.ui-checklist__done', el).hidden = n !== boxes.length;
+  }),
+);
 
 /* sample: a new picture lands in whichever column is shortest; after a few the wall starts over */
-UI.part('list-views-masonry', el => {
+UI.part('list-views-masonry', (el) => {
   let n = 0;
   const wall = $('.ui-masonry', el);
   const first = wall.innerHTML;
   on($('.demo-list-views-add', el), 'click', () => {
-    if (++n > 6) { wall.innerHTML = first; n = 0; return; }
+    if (++n > 6) {
+      wall.innerHTML = first;
+      n = 0;
+      return;
+    }
     const cols = $$('.ui-masonry__col', wall);
     const low = cols.reduce((a, c) => (c.scrollHeight < a.scrollHeight ? c : a));
     low.insertAdjacentHTML('beforeend', brick(n + 2, ' data-new'));
@@ -280,13 +656,21 @@ UI.part('list-views-masonry', el => {
 });
 
 /* sample: a new entry goes on top of the line, marked as the latest */
-UI.part('list-views-timeline', el => {
-  const said = [['방금', '모형 사진 올림', '최'], ['방금', '평면도 고침', '김'], ['방금', '회의록 남김', '이']];
+UI.part('list-views-timeline', (el) => {
+  const said = [
+    ['방금', '모형 사진 올림', '최'],
+    ['방금', '평면도 고침', '김'],
+    ['방금', '회의록 남김', '이'],
+  ];
   let k = 0;
   on($('.ui-button', el), 'click', () => {
-    const ol = $('.ui-timeline', el), [d, t, who] = said[k++ % said.length]!;
-    $$('li', ol).forEach(li => li.removeAttribute('data-latest'));
-    ol.insertAdjacentHTML('afterbegin', `<li data-latest data-new><span class="ui-timeline__time">${d}</span><i class="ui-timeline__dot"></i><span class="ui-timeline__text">${t}<span class="ui-timeline__who">${who}</span></span></li>`);
+    const ol = $('.ui-timeline', el),
+      [d, t, who] = said[k++ % said.length]!;
+    $$('li', ol).forEach((li) => li.removeAttribute('data-latest'));
+    ol.insertAdjacentHTML(
+      'afterbegin',
+      `<li data-latest data-new><span class="ui-timeline__time">${d}</span><i class="ui-timeline__dot"></i><span class="ui-timeline__text">${t}<span class="ui-timeline__who">${who}</span></span></li>`,
+    );
     if ($$('li', ol).length > 6) ol.lastElementChild!.remove();
   });
 });

@@ -21,155 +21,384 @@ import { UI, type Topic, type El } from '../ui';
 const { icon, attrs, pic, $, $$, on } = UI;
 
 const button = (p = {}) => {
-  const { label = '저장', glyph = 'plus', ...v } = { variant: 'secondary', size: 'm', icon: 'none', state: 'default', ...p };
+  const {
+    label = '저장',
+    glyph = 'plus',
+    ...v
+  } = { variant: 'secondary', size: 'm', icon: 'none', state: 'default', ...p };
   return `<button type="button" ${attrs('button', v)}${v.state === 'disabled' ? ' disabled' : ''}${v.icon === 'only' ? ` aria-label="${label}"` : ''}>${v.icon !== 'none' ? icon(glyph) : ''}${v.icon !== 'only' ? label : ''}</button>`;
 };
-UI.button = button;   /* other topics may call UI.button({ variant: 'primary', label: '...' }) */
+UI.button = button; /* other topics may call UI.button({ variant: 'primary', label: '...' }) */
 
 /* a state colour never comes alone: each tone carries its sign */
-const tagSigns: Record<string, string> = { ok: 'check', warn: 'alert', danger: 'x-circle', info: 'info' };
-const tagWords: Record<string, string> = { neutral: '진행 중', ok: '완료', warn: '보류', danger: '반려', info: '검토' };
-const tag = (tone: string, word?: string) => `<span ${attrs('tag', { tone })}>${tagSigns[tone] ? icon(tagSigns[tone]) : ''}${word || tagWords[tone]}</span>`;
+const tagSigns: Record<string, string> = {
+  ok: 'check',
+  warn: 'alert',
+  danger: 'x-circle',
+  info: 'info',
+};
+const tagWords: Record<string, string> = {
+  neutral: '진행 중',
+  ok: '완료',
+  warn: '보류',
+  danger: '반려',
+  info: '검토',
+};
+const tag = (tone: string, word?: string) =>
+  `<span ${attrs('tag', { tone })}>${tagSigns[tone] ? icon(tagSigns[tone]) : ''}${word || tagWords[tone]}</span>`;
 UI.tag = tag;
 
-const listRows: [string, string][] = [['배치도', 'A-001'], ['1층 평면도', 'A-101'], ['단면도', 'A-201']];
-const tableRows = [['도면', 12, '완료'], ['모형', 3, '진행'], ['사진', 48, '대기']];
+const listRows: [string, string][] = [
+  ['배치도', 'A-001'],
+  ['1층 평면도', 'A-101'],
+  ['단면도', 'A-201'],
+];
+const tableRows = [
+  ['도면', 12, '완료'],
+  ['모형', 3, '진행'],
+  ['사진', 48, '대기'],
+];
 
 export const basics: Topic = {
-  id: 'basics', ko: '기본 부품', en: 'Basics', group: 'parts',
+  id: 'basics',
+  ko: '기본 부품',
+  en: 'Basics',
+  group: 'parts',
   note: '어느 화면에나 들어가는 것',
   items: [
     {
-      id: 'button', ko: '버튼', en: 'Button', also: ['CTA', '단추'],
+      id: 'button',
+      ko: '버튼',
+      en: 'Button',
+      also: ['CTA', '단추'],
       keywords: ['누르는 네모', '검은 단추', '확인 취소', '실행하는 것', '저장 버튼'],
       use: '일을 실행할 때. 주 버튼은 한 화면에 하나.',
       diff: { link: '옮겨 가지 않고 일을 한다' },
-      props: { variant: ['primary', 'secondary', 'ghost', 'danger'], size: ['m', 's'], icon: ['none', 'start', 'only'], state: ['default', 'hover', 'pressed', 'focus', 'disabled'] },
+      props: {
+        variant: ['primary', 'secondary', 'ghost', 'danger'],
+        size: ['m', 's'],
+        icon: ['none', 'start', 'only'],
+        state: ['default', 'hover', 'pressed', 'focus', 'disabled'],
+      },
       labels: { start: '앞에', only: '아이콘만' },
-      parts: { '글': 'label', '아이콘': 'icon' },
-      tokens: ['color/surface', 'color/hover', 'color/press', 'color/ink', 'color/line', 'color/cta', 'color/cta-hover', 'color/on-cta', 'color/danger', 'color/danger-subtle', 'type/body', 'type/label', 'space/1', 'space/2', 'space/3', 'size/control', 'size/control-s', 'radius/s', 'line/hair', 'motion/fast'],
-      render: p => button({ ...p, label: ({ primary: '저장', secondary: '취소', ghost: '건너뛰기', danger: '지우기' } as Record<string, string>)[p.variant] }),
-      stage: () => button({ variant: 'primary', label: '저장' }) + button({ label: '취소' }) + button({ icon: 'only', label: '더하기' })
+      parts: { 글: 'label', 아이콘: 'icon' },
+      tokens: [
+        'color/surface',
+        'color/hover',
+        'color/press',
+        'color/ink',
+        'color/line',
+        'color/cta',
+        'color/cta-hover',
+        'color/on-cta',
+        'color/danger',
+        'color/danger-subtle',
+        'type/body',
+        'type/label',
+        'space/1',
+        'space/2',
+        'space/3',
+        'size/control',
+        'size/control-s',
+        'radius/s',
+        'line/hair',
+        'motion/fast',
+      ],
+      render: (p) =>
+        button({
+          ...p,
+          label: (
+            { primary: '저장', secondary: '취소', ghost: '건너뛰기', danger: '지우기' } as Record<
+              string,
+              string
+            >
+          )[p.variant],
+        }),
+      stage: () =>
+        button({ variant: 'primary', label: '저장' }) +
+        button({ label: '취소' }) +
+        button({ icon: 'only', label: '더하기' }),
     },
     {
-      id: 'link', ko: '링크', en: 'Link', also: ['텍스트 링크', '하이퍼링크'],
+      id: 'link',
+      ko: '링크',
+      en: 'Link',
+      also: ['텍스트 링크', '하이퍼링크'],
       keywords: ['밑줄 친 글자', '누르면 다른 곳으로', '바로가기'],
       use: '다른 곳으로 옮겨 갈 때.',
       diff: { button: '일을 하지 않고 옮겨 간다' },
-      props: { type: ['inline', 'external', 'standalone'], state: ['default', 'hover', 'visited', 'focus'] },
+      props: {
+        type: ['inline', 'external', 'standalone'],
+        state: ['default', 'hover', 'visited', 'focus'],
+      },
       labels: { inline: '글 속', external: '바깥으로', standalone: '홀로', visited: '가 본 곳' },
       tokens: ['color/ink', 'color/ink-2', 'color/ink-3', 'color/info'],
-      render: p => `<a href="#" ${attrs('link', p)}>${({ inline: '제출 안내', external: '원문 보기', standalone: '전체 보기' } as Record<string, string>)[p.type]}${p.type === 'external' ? icon('arrow-up-right', 's') : p.type === 'standalone' ? icon('arrow-right', 's') : ''}</a>`,
-      stage: () => `<p style="text-align:center">자세한 기준은 <a href="#" class="ui-link" data-type="inline">제출 안내</a>에 있습니다.<br><a href="#" class="ui-link" data-type="external">원문 보기${icon('arrow-up-right', 's')}</a></p>`
+      render: (p) =>
+        `<a href="#" ${attrs('link', p)}>${({ inline: '제출 안내', external: '원문 보기', standalone: '전체 보기' } as Record<string, string>)[p.type]}${p.type === 'external' ? icon('arrow-up-right', 's') : p.type === 'standalone' ? icon('arrow-right', 's') : ''}</a>`,
+      stage: () =>
+        `<p style="text-align:center">자세한 기준은 <a href="#" class="ui-link" data-type="inline">제출 안내</a>에 있습니다.<br><a href="#" class="ui-link" data-type="external">원문 보기${icon('arrow-up-right', 's')}</a></p>`,
     },
     {
-      id: 'card', ko: '카드', en: 'Card', also: ['카드 UI', '타일'],
+      id: 'card',
+      ko: '카드',
+      en: 'Card',
+      also: ['카드 UI', '타일'],
       keywords: ['그림과 글이 든 네모 상자', '누르는 상자', '썸네일과 제목'],
       use: '그림과 글을 한 덩어리로 묶어 누르게 할 때.',
       props: { layout: ['horizontal', 'vertical'], state: ['default', 'hover', 'selected'] },
-      parts: { '그림': 'media', '제목': 'title', '곁글': 'meta', '동작': 'action' },
-      tokens: ['color/surface', 'color/ground-2', 'color/hover', 'color/press', 'color/ink', 'color/ink-3', 'color/line', 'color/line-2', 'color/focus', 'type/label', 'space/1', 'space/2', 'space/3', 'size/control-s', 'radius/s', 'radius/m', 'line/hair', 'motion/fast'],
-      render: p => `<article ${attrs('card', p)}><span class="ui-card__pic">${pic('plan')}</span><span class="ui-card__body"><a href="#" class="ui-card__title">1층 평면도</a><span class="ui-card__meta">A-101 / 1:200</span></span><button type="button" class="ui-card__action" data-toggle aria-pressed="false" aria-label="담아 두기">${icon('bookmark')}</button></article>`
+      parts: { 그림: 'media', 제목: 'title', 곁글: 'meta', 동작: 'action' },
+      tokens: [
+        'color/surface',
+        'color/ground-2',
+        'color/hover',
+        'color/press',
+        'color/ink',
+        'color/ink-3',
+        'color/line',
+        'color/line-2',
+        'color/focus',
+        'type/label',
+        'space/1',
+        'space/2',
+        'space/3',
+        'size/control-s',
+        'radius/s',
+        'radius/m',
+        'line/hair',
+        'motion/fast',
+      ],
+      render: (p) =>
+        `<article ${attrs('card', p)}><span class="ui-card__pic">${pic('plan')}</span><span class="ui-card__body"><a href="#" class="ui-card__title">1층 평면도</a><span class="ui-card__meta">A-101 / 1:200</span></span><button type="button" class="ui-card__action" data-toggle aria-pressed="false" aria-label="담아 두기">${icon('bookmark')}</button></article>`,
     },
     {
-      id: 'list', ko: '리스트', en: 'List', also: ['목록', '리스트 아이템'],
+      id: 'list',
+      ko: '리스트',
+      en: 'List',
+      also: ['목록', '리스트 아이템'],
       keywords: ['한 줄씩 쌓인 것', '줄 목록', '오른쪽 화살표가 있는 줄'],
       use: '같은 종류를 한 줄씩 세워 보여 줄 때.',
-      props: { leading: ['none', 'icon', 'avatar'], density: ['regular', 'compact'], state: ['default', 'hover', 'selected'] },
+      props: {
+        leading: ['none', 'icon', 'avatar'],
+        density: ['regular', 'compact'],
+        state: ['default', 'hover', 'selected'],
+      },
       labels: { leading: '앞머리', regular: '보통', compact: '촘촘히', avatar: '아바타' },
-      parts: { '앞머리': 'leading', '제목': 'title', '곁글': 'meta', '꼬리': 'trailing' },
-      tokens: ['color/hover', 'color/press', 'color/selected', 'color/ink-3', 'type/label', 'type/small', 'font/mono', 'space/2', 'size/control', 'size/control-s', 'radius/s'],
+      parts: { 앞머리: 'leading', 제목: 'title', 곁글: 'meta', 꼬리: 'trailing' },
+      tokens: [
+        'color/hover',
+        'color/press',
+        'color/selected',
+        'color/ink-3',
+        'type/label',
+        'type/small',
+        'font/mono',
+        'space/2',
+        'size/control',
+        'size/control-s',
+        'radius/s',
+      ],
       wide: true,
-      render: p => `<ul ${attrs('list', p)} data-ui="pick" data-current="true">${listRows.map(([t, m], i) =>
-        `<li><button type="button" class="ui-list__row" data-pick${i === 1 && p.state !== 'default' ? ` data-state="${p.state}"` : ''}>${p.leading === 'icon' ? icon('file') : p.leading === 'avatar' ? `<span class="ui-avatar" data-size="s">${t[0]}</span>` : ''}<span class="ui-list__title">${t}</span><span class="ui-list__meta">${m}</span>${icon('chevron-right', 's')}</button></li>`).join('')}</ul>`
+      render: (p) =>
+        `<ul ${attrs('list', p)} data-ui="pick" data-current="true">${listRows
+          .map(
+            ([t, m], i) =>
+              `<li><button type="button" class="ui-list__row" data-pick${i === 1 && p.state !== 'default' ? ` data-state="${p.state}"` : ''}>${p.leading === 'icon' ? icon('file') : p.leading === 'avatar' ? `<span class="ui-avatar" data-size="s">${t[0]}</span>` : ''}<span class="ui-list__title">${t}</span><span class="ui-list__meta">${m}</span>${icon('chevron-right', 's')}</button></li>`,
+          )
+          .join('')}</ul>`,
     },
     {
-      id: 'table', ko: '테이블', en: 'Table', also: ['표', '데이터 그리드'],
+      id: 'table',
+      ko: '테이블',
+      en: 'Table',
+      also: ['표', '데이터 그리드'],
       keywords: ['가로세로 칸', '엑셀 같은 표', '머리줄을 누르면 정렬'],
       use: '여러 값을 가로세로로 견줄 때.',
       props: { density: ['regular', 'compact'], state: ['default', 'hover', 'selected'] },
       labels: { regular: '보통', compact: '촘촘히' },
-      parts: { '머리줄': 'header-row', '줄': 'row', '칸': 'cell', '정렬 표시': 'sort-indicator' },
-      tokens: ['color/ground-2', 'color/hover', 'color/selected', 'color/ink', 'color/ink-4', 'color/line', 'type/label', 'font/sans', 'font/mono', 'space/1', 'space/2', 'radius/s', 'line/hair'],
+      parts: { 머리줄: 'header-row', 줄: 'row', 칸: 'cell', '정렬 표시': 'sort-indicator' },
+      tokens: [
+        'color/ground-2',
+        'color/hover',
+        'color/selected',
+        'color/ink',
+        'color/ink-4',
+        'color/line',
+        'type/label',
+        'font/sans',
+        'font/mono',
+        'space/1',
+        'space/2',
+        'radius/s',
+        'line/hair',
+      ],
       wide: true,
-      render: p => `<div class="ui-table-wrap"><table ${attrs('table', p)} data-ui="table-sort"><thead><tr><th><button type="button">항목</button></th><th data-type="num"><button type="button">수량</button></th><th><button type="button">상태</button></th></tr></thead><tbody>${tableRows.map(([a, b, c], i) =>
-        `<tr${i === 1 && p.state !== 'default' ? ` data-state="${p.state}"` : ''}><td>${a}</td><td data-type="num">${b}</td><td>${c}</td></tr>`).join('')}</tbody></table></div>`
+      render: (p) =>
+        `<div class="ui-table-wrap"><table ${attrs('table', p)} data-ui="table-sort"><thead><tr><th><button type="button">항목</button></th><th data-type="num"><button type="button">수량</button></th><th><button type="button">상태</button></th></tr></thead><tbody>${tableRows
+          .map(
+            ([a, b, c], i) =>
+              `<tr${i === 1 && p.state !== 'default' ? ` data-state="${p.state}"` : ''}><td>${a}</td><td data-type="num">${b}</td><td>${c}</td></tr>`,
+          )
+          .join('')}</tbody></table></div>`,
     },
     {
-      id: 'accordion', ko: '아코디언', en: 'Accordion', also: ['접기 펼치기', '디스클로저', 'FAQ'],
+      id: 'accordion',
+      ko: '아코디언',
+      en: 'Accordion',
+      also: ['접기 펼치기', '디스클로저', 'FAQ'],
       keywords: ['누르면 펼쳐지는 줄', '접었다 폈다', '화살표가 돌아가는 줄'],
       use: '긴 내용을 접어 두고 하나씩 펼칠 때.',
       props: { expanded: ['false', 'true'], state: ['default', 'hover'] },
-      parts: { '머리': 'header', '화살표': 'chevron', '속': 'panel' },
-      tokens: ['color/hover', 'color/ink', 'color/ink-2', 'color/ink-3', 'color/line', 'type/label', 'space/1', 'line/hair', 'motion/fast'],
+      parts: { 머리: 'header', 화살표: 'chevron', 속: 'panel' },
+      tokens: [
+        'color/hover',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'color/line',
+        'type/label',
+        'space/1',
+        'line/hair',
+        'motion/fast',
+      ],
       wide: true,
-      render: p => `<div ${attrs('accordion', p)}><details${p.expanded === 'true' ? ' open' : ''}><summary${p.state === 'hover' ? ' data-state="hover"' : ''}>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details></div>`,
-      stage: () => { const n = UI.uid('acc'); return `<div class="ui-accordion"><details name="${n}" open><summary>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details><details name="${n}"><summary>일정</summary><p class="ui-accordion__panel">접수는 금요일 17시까지.</p></details><details name="${n}"><summary>문의</summary><p class="ui-accordion__panel">게시판에 남겨 주세요.</p></details></div>`; }
+      render: (p) =>
+        `<div ${attrs('accordion', p)}><details${p.expanded === 'true' ? ' open' : ''}><summary${p.state === 'hover' ? ' data-state="hover"' : ''}>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details></div>`,
+      stage: () => {
+        const n = UI.uid('acc');
+        return `<div class="ui-accordion"><details name="${n}" open><summary>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details><details name="${n}"><summary>일정</summary><p class="ui-accordion__panel">접수는 금요일 17시까지.</p></details><details name="${n}"><summary>문의</summary><p class="ui-accordion__panel">게시판에 남겨 주세요.</p></details></div>`;
+      },
     },
     {
-      id: 'chip', ko: '칩', en: 'Chip', also: ['필터 칩', '인풋 칩', '필'],
+      id: 'chip',
+      ko: '칩',
+      en: 'Chip',
+      also: ['필터 칩', '인풋 칩', '필'],
       keywords: ['알약 모양 단추', '둥근 꼬리표를 누름', '조건 고르기', '엑스로 지우는 알약'],
       use: '조건을 켜고 끄거나, 고른 것을 지울 때.',
       diff: { tag: '누를 수 있다', badge: '수가 아니라 조건이나 고른 것' },
-      props: { type: ['filter', 'input'], selected: ['false', 'true'], state: ['default', 'hover', 'focus', 'disabled'] },
+      props: {
+        type: ['filter', 'input'],
+        selected: ['false', 'true'],
+        state: ['default', 'hover', 'focus', 'disabled'],
+      },
       labels: { filter: '거르기', input: '고른 것' },
-      parts: { '글': 'label', '체크': 'check', '지우기': 'remove' },
-      tokens: ['color/surface', 'color/ground-2', 'color/hover', 'color/press', 'color/ink', 'color/ink-2', 'color/ink-3', 'color/line', 'type/label', 'type/small', 'space/1', 'size/control-s', 'radius/s', 'radius/pill', 'line/hair', 'motion/fast'],
-      render: p => p.type === 'input'
-        ? `<span ${attrs('chip', p)}>2026<button type="button" class="ui-chip__remove" aria-label="2026 지우기"${p.state === 'disabled' ? ' disabled' : ''}>${icon('close', 's')}</button></span>`
-        : `<button type="button" ${attrs('chip', p)} data-toggle aria-pressed="${p.selected}"${p.state === 'disabled' ? ' disabled' : ''}>평면</button>`,
-      stage: () => `<div class="demo-basics-row" style="flex-wrap:wrap" data-ui="chips">${['평면', '단면', '배치'].map((t, i) => `<button type="button" class="ui-chip" data-type="filter" data-toggle aria-pressed="${i === 0}">${t}</button>`).join('')}<span class="ui-chip" data-type="input">2026<button type="button" class="ui-chip__remove" aria-label="2026 지우기">${icon('close', 's')}</button></span><button type="button" class="ui-chip" data-type="add" hidden>${icon('plus', 's')}연도</button></div>`
+      parts: { 글: 'label', 체크: 'check', 지우기: 'remove' },
+      tokens: [
+        'color/surface',
+        'color/ground-2',
+        'color/hover',
+        'color/press',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'color/line',
+        'type/label',
+        'type/small',
+        'space/1',
+        'size/control-s',
+        'radius/s',
+        'radius/pill',
+        'line/hair',
+        'motion/fast',
+      ],
+      render: (p) =>
+        p.type === 'input'
+          ? `<span ${attrs('chip', p)}>2026<button type="button" class="ui-chip__remove" aria-label="2026 지우기"${p.state === 'disabled' ? ' disabled' : ''}>${icon('close', 's')}</button></span>`
+          : `<button type="button" ${attrs('chip', p)} data-toggle aria-pressed="${p.selected}"${p.state === 'disabled' ? ' disabled' : ''}>평면</button>`,
+      stage: () =>
+        `<div class="demo-basics-row" style="flex-wrap:wrap" data-ui="chips">${['평면', '단면', '배치'].map((t, i) => `<button type="button" class="ui-chip" data-type="filter" data-toggle aria-pressed="${i === 0}">${t}</button>`).join('')}<span class="ui-chip" data-type="input">2026<button type="button" class="ui-chip__remove" aria-label="2026 지우기">${icon('close', 's')}</button></span><button type="button" class="ui-chip" data-type="add" hidden>${icon('plus', 's')}연도</button></div>`,
     },
     {
-      id: 'tag', ko: '태그', en: 'Tag', also: ['라벨', '상태 표시'],
+      id: 'tag',
+      ko: '태그',
+      en: 'Tag',
+      also: ['라벨', '상태 표시'],
       keywords: ['작은 네모 꼬리표', '상태 글자', '분류 딱지', '표지가 붙은 색 글자'],
       use: '분류나 상태를 붙여 보여 줄 때.',
       diff: { chip: '누르지 않는다', badge: '수가 아니라 글' },
       props: { tone: ['neutral', 'ok', 'warn', 'danger', 'info'] },
       labels: { ok: '끝남', warn: '주의', danger: '오류', info: '정보' },
-      parts: { '표지': 'sign', '글': 'label' },
-      tokens: ['color/ground-2', 'color/ink-2', 'color/ok', 'color/warn', 'color/danger', 'color/info', 'type/small', 'radius/pill', 'line/hair'],
-      render: p => tag(p.tone),
-      stage: () => ['neutral', 'ok', 'warn', 'danger'].map(t => tag(t)).join('')
+      parts: { 표지: 'sign', 글: 'label' },
+      tokens: [
+        'color/ground-2',
+        'color/ink-2',
+        'color/ok',
+        'color/warn',
+        'color/danger',
+        'color/info',
+        'type/small',
+        'radius/pill',
+        'line/hair',
+      ],
+      render: (p) => tag(p.tone),
+      stage: () => ['neutral', 'ok', 'warn', 'danger'].map((t) => tag(t)).join(''),
     },
     {
-      id: 'avatar', ko: '아바타', en: 'Avatar', also: ['프로필 사진', '프로필 이미지'],
+      id: 'avatar',
+      ko: '아바타',
+      en: 'Avatar',
+      also: ['프로필 사진', '프로필 이미지'],
       keywords: ['동그란 얼굴', '이름 첫 글자 동그라미', '사람 표시'],
       use: '사람을 작은 원으로 나타낼 때.',
       props: { type: ['initial', 'icon'], size: ['m', 's', 'l'], status: ['none', 'online'] },
       labels: { initial: '첫 글자', online: '접속 중' },
-      tokens: ['color/surface', 'color/ground-2', 'color/ink-2', 'color/line', 'color/cta', 'color/on-cta', 'color/ok', 'type/title', 'type/label', 'type/small', 'radius/pill', 'line/hair'],
-      render: p => `<span ${attrs('avatar', p)}>${p.type === 'icon' ? icon('user') : '김'}</span>`,
-      stage: () => `<span class="demo-basics-person"><span class="ui-avatar" data-status="online">김</span><span><b>김설계</b><span>건축가</span></span></span><span class="ui-avatar-group"><span class="ui-avatar" data-tone="solid">이</span><span class="ui-avatar">박</span><span class="ui-avatar ui-mono">+3</span></span>`
+      tokens: [
+        'color/surface',
+        'color/ground-2',
+        'color/ink-2',
+        'color/line',
+        'color/cta',
+        'color/on-cta',
+        'color/ok',
+        'type/title',
+        'type/label',
+        'type/small',
+        'radius/pill',
+        'line/hair',
+      ],
+      render: (p) =>
+        `<span ${attrs('avatar', p)}>${p.type === 'icon' ? icon('user') : '김'}</span>`,
+      stage: () =>
+        `<span class="demo-basics-person"><span class="ui-avatar" data-status="online">김</span><span><b>김설계</b><span>건축가</span></span></span><span class="ui-avatar-group"><span class="ui-avatar" data-tone="solid">이</span><span class="ui-avatar">박</span><span class="ui-avatar ui-mono">+3</span></span>`,
     },
     {
-      id: 'divider', ko: '디바이더', en: 'Divider', also: ['구분선', '세퍼레이터'],
+      id: 'divider',
+      ko: '디바이더',
+      en: 'Divider',
+      also: ['구분선', '세퍼레이터'],
       keywords: ['가르는 선', '가는 줄', '또는 이라고 적힌 선'],
       use: '덩어리 사이를 선으로 가를 때.',
       props: { orientation: ['horizontal', 'vertical'], type: ['plain', 'label'] },
       labels: { plain: '선만', label: '글과 함께' },
       tokens: ['color/ink-3', 'color/line', 'type/small', 'space/2', 'line/hair'],
       wide: true,
-      render: p => p.orientation === 'vertical'
-        ? `<span class="demo-basics-row">평면<i ${attrs('divider', p)}></i>단면<i ${attrs('divider', p)}></i>입면</span>`
-        : p.type === 'label' ? `<div ${attrs('divider', p)} role="separator">또는</div>` : `<hr ${attrs('divider', p)}>`,
-      stage: () => `<div class="demo-basics-stack"><span>위 묶음</span><hr class="ui-divider" data-orientation="horizontal"><span class="demo-basics-row" style="justify-content:flex-start">평면<i class="ui-divider" data-orientation="vertical"></i>단면<i class="ui-divider" data-orientation="vertical"></i>입면</span><div class="ui-divider" data-orientation="horizontal" data-type="label" role="separator">또는</div></div>`
-    }
-  ]
+      render: (p) =>
+        p.orientation === 'vertical'
+          ? `<span class="demo-basics-row">평면<i ${attrs('divider', p)}></i>단면<i ${attrs('divider', p)}></i>입면</span>`
+          : p.type === 'label'
+            ? `<div ${attrs('divider', p)} role="separator">또는</div>`
+            : `<hr ${attrs('divider', p)}>`,
+      stage: () =>
+        `<div class="demo-basics-stack"><span>위 묶음</span><hr class="ui-divider" data-orientation="horizontal"><span class="demo-basics-row" style="justify-content:flex-start">평면<i class="ui-divider" data-orientation="vertical"></i>단면<i class="ui-divider" data-orientation="vertical"></i>입면</span><div class="ui-divider" data-orientation="horizontal" data-type="label" role="separator">또는</div></div>`,
+    },
+  ],
 };
 
 /* table-sort: a press on a header button sorts by that column; a second press reverses */
-UI.part('table-sort', el => {
+UI.part('table-sort', (el) => {
   const body = el.tBodies[0];
-  on(el.tHead, 'click', e => {
+  on(el.tHead, 'click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    const th = b.closest('th'), i = th.cellIndex, dir = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
-    $$('th', el.tHead).forEach(x => x.removeAttribute('aria-sort'));
+    const th = b.closest('th'),
+      i = th.cellIndex,
+      dir = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+    $$('th', el.tHead).forEach((x) => x.removeAttribute('aria-sort'));
     th.setAttribute('aria-sort', dir);
     const num = th.dataset.type === 'num';
     const rows = $$('tr', body).sort((a, c) => {
-      const x = a.cells[i].textContent.trim(), y = c.cells[i].textContent.trim();
+      const x = a.cells[i].textContent.trim(),
+        y = c.cells[i].textContent.trim();
       const d = num ? x - y : x.localeCompare(y, 'ko');
       return dir === 'ascending' ? d : -d;
     });
@@ -178,12 +407,23 @@ UI.part('table-sort', el => {
 });
 
 /* chips: the cross removes an input chip; the dashed chip puts it back */
-UI.part('chips', el => {
+UI.part('chips', (el) => {
   const add = $('[data-type="add"]', el);
   let removed: El | null = null;
-  on(el, 'click', e => {
+  on(el, 'click', (e) => {
     const x = e.target.closest('.ui-chip__remove');
-    if (x) { removed = x.closest('.ui-chip') as El; removed.hidden = true; if (add) { add.hidden = false; add.focus(); } }
-    if (add && e.target.closest('[data-type="add"]') && removed) { removed.hidden = false; add.hidden = true; $('button', removed).focus(); }
+    if (x) {
+      removed = x.closest('.ui-chip') as El;
+      removed.hidden = true;
+      if (add) {
+        add.hidden = false;
+        add.focus();
+      }
+    }
+    if (add && e.target.closest('[data-type="add"]') && removed) {
+      removed.hidden = false;
+      add.hidden = true;
+      $('button', removed).focus();
+    }
   });
 });

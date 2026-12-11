@@ -3,7 +3,9 @@
    A line's weight is its pen tier x the sheet's pen factor (--_k, set by UI.draw.sheet from the
    scale and the pen rule), kept between the floor and the cap roles. */
 
-:root { --draw-font: var(--raw-font-sans); }
+:root {
+  --draw-font: var(--raw-font-sans);
+}
 
 .draw-sheet {
   display: block;
@@ -17,12 +19,25 @@
 .draw-ln {
   fill: none;
   stroke: var(--_c, var(--draw-line-outline));
-  stroke-width: calc(clamp(var(--draw-weight-floor), var(--_w, var(--draw-weight-outline)) * var(--_k, 1), var(--draw-weight-cap)) * 1px);
+  stroke-width: calc(
+    clamp(
+        var(--draw-weight-floor),
+        var(--_w, var(--draw-weight-outline)) * var(--_k, 1),
+        var(--draw-weight-cap)
+      ) *
+      1px
+  );
   stroke-linecap: butt;
   stroke-linejoin: miter;
 }
-.draw-fill { fill: var(--_f, var(--draw-ground)); stroke: none; }
-.draw-poche { fill: var(--draw-line-cut); stroke: none; }
+.draw-fill {
+  fill: var(--_f, var(--draw-ground));
+  stroke: none;
+}
+.draw-poche {
+  fill: var(--draw-line-cut);
+  stroke: none;
+}
 .draw-edge {
   fill: none;
   stroke: var(--draw-site-edge);
@@ -38,9 +53,17 @@
   letter-spacing: 0;
   dominant-baseline: alphabetic;
 }
-.draw-tx[data-anchor="middle"] { text-anchor: middle; }
-.draw-tx[data-anchor="end"] { text-anchor: end; }
-.draw-tx[data-w="bold"] { font-weight: 600; }
+.draw-tx[data-anchor='middle'] {
+  text-anchor: middle;
+}
+.draw-tx[data-anchor='end'] {
+  text-anchor: end;
+}
+.draw-tx[data-w='bold'] {
+  font-weight: 600;
+}
 
 /* marks share the mark ink; a mark's own stylesheet adds only its shape */
-.draw-sheet [data-mark] { color: var(--draw-mark-ink); }
+.draw-sheet [data-mark] {
+  color: var(--draw-mark-ink);
+}

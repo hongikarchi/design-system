@@ -104,15 +104,45 @@ interface DrawOptions {
 
 export interface Helpers {
   esc(s: unknown): string;
-  slot(name: string, cols: string | null, rows: string | null, html: string, o?: { cls?: string; style?: string }): string;
+  slot(
+    name: string,
+    cols: string | null,
+    rows: string | null,
+    html: string,
+    o?: { cls?: string; style?: string },
+  ): string;
   picture(p?: Picture, o?: { cls?: string; slot?: string; style?: string }): string;
-  figure(p?: Picture, o?: { slot?: string; style?: string; mark?: number | string; kind?: string }): string;
-  facts(rows: [string, string][], o?: { head?: string; align?: string; rules?: string; slot?: string; key?: string }): string;
-  mark(n: number | string, kind?: string | null, color?: string | null, theme?: string | null): string;
+  figure(
+    p?: Picture,
+    o?: { slot?: string; style?: string; mark?: number | string; kind?: string },
+  ): string;
+  facts(
+    rows: [string, string][],
+    o?: { head?: string; align?: string; rules?: string; slot?: string; key?: string },
+  ): string;
+  mark(
+    n: number | string,
+    kind?: string | null,
+    color?: string | null,
+    theme?: string | null,
+  ): string;
   draw(kind: string, o?: DrawOptions): string;
   drawing(o?: DrawOptions): string;
-  legend(items: [string, { kind?: string; color?: string; width?: string; style?: string }?][], dir?: string): string;
-  words: { title: string; lead: string; head: string; name: string; line: string; caption: string; key: string; value: string; body(n?: number): string };
+  legend(
+    items: [string, { kind?: string; color?: string; width?: string; style?: string }?][],
+    dir?: string,
+  ): string;
+  words: {
+    title: string;
+    lead: string;
+    head: string;
+    name: string;
+    line: string;
+    caption: string;
+    key: string;
+    value: string;
+    body(n?: number): string;
+  };
   times<T>(n: number, f: (i: number) => T): T[];
   /** Added by schedule.ts and lane-graph.ts. */
   schedule?(d: any, o?: { density?: string | null; slot?: string }): string;
@@ -141,7 +171,10 @@ export interface LayoutApi {
 const ui = (): any => (globalThis as any).UI;
 
 function esc(s: unknown): string {
-  return String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
+  return String(s == null ? '' : s).replace(
+    /[&<>"]/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c,
+  );
 }
 function attrs(o: Record<string, unknown>): string {
   let s = '';
@@ -166,13 +199,18 @@ L.template = function (def) {
 function drawn(): boolean {
   const U = ui();
   const ok = !!(U && U.draw && U.draw.mark && U.draw.key);
-  if (!ok) console.error('Layout: the drawing system is not loaded (src/lib/drawing/topics: draw.ts, orient.ts, marks.ts, labels.ts)');
+  if (!ok)
+    console.error(
+      'Layout: the drawing system is not loaded (src/lib/drawing/topics: draw.ts, orient.ts, marks.ts, labels.ts)',
+    );
   return ok;
 }
 /* a draw/* role in mm as the page has it, else its default */
 function role(n: string, d: number): number {
   try {
-    const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--draw-' + n));
+    const v = parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue('--draw-' + n),
+    );
     return isNaN(v) ? d : v;
   } catch {
     return d;
@@ -181,12 +219,22 @@ function role(n: string, d: number): number {
 function drawSvg(cls: string, kind: string, box: number[], inner: string, o: DrawOptions): string {
   const b = box.map((v) => Math.round(v * 1000) / 1000);
   return (
-    '<svg class="' + cls + '"' +
+    '<svg class="' +
+    cls +
+    '"' +
     attrs({
-      'data-draw': kind, 'data-draw-theme': o.theme, viewBox: b.join(' '), overflow: 'visible',
-      role: o.label != null ? 'img' : null, 'aria-label': o.label, 'aria-hidden': o.label != null ? null : 'true',
+      'data-draw': kind,
+      'data-draw-theme': o.theme,
+      viewBox: b.join(' '),
+      overflow: 'visible',
+      role: o.label != null ? 'img' : null,
+      'aria-label': o.label,
+      'aria-hidden': o.label != null ? null : 'true',
       style: '--_vw:' + b[2] + ';--_vh:' + b[3] + (o.style ? ';' + o.style : ''),
-    }) + '>' + inner + '</svg>'
+    }) +
+    '>' +
+    inner +
+    '</svg>'
   );
 }
 
@@ -202,35 +250,117 @@ const h: Helpers = {
   /* a place on the grid: cols and rows as grid lines, "1 / 5" = columns 1 to 4. Both are always written, so that a
      slot inside a slot never takes its parent's place by inheritance */
   slot(name, cols, rows, html, o = {}) {
-    return '<div class="layout-slot' + (o.cls ? ' ' + o.cls : '') + '" data-slot="' + name + '" style="--_col:' + (cols || '1 / -1') + ';--_row:' + (rows || '1 / -1') + ';' + (o.style || '') + '">' + html + '</div>';
+    return (
+      '<div class="layout-slot' +
+      (o.cls ? ' ' + o.cls : '') +
+      '" data-slot="' +
+      name +
+      '" style="--_col:' +
+      (cols || '1 / -1') +
+      ';--_row:' +
+      (rows || '1 / -1') +
+      ';' +
+      (o.style || '') +
+      '">' +
+      html +
+      '</div>'
+    );
   },
   /* a picture { src, alt, fit, full, more, set }; without src a grey box. full: the larger file a deck opens when the
      picture is pressed. When it is opened, the deck pages through more (the other pictures of the same thing, not on
      the page: [{ src, alt, full }]) or, by set (a name), through the pictures of the page that share it */
   picture(p = {}, o = {}) {
     p = embedded(p);
-    const more = p.more && p.more.length ? JSON.stringify(p.more.map(embedded).map((m) => ({ src: m.src, alt: m.alt || m.caption || '', full: m.full }))) : null;
-    return '<div class="layout-picture' + (o.cls ? ' ' + o.cls : '') + '"' + attrs({ 'data-fit': p.fit, 'data-slot': o.slot, 'data-more': more, 'data-set': p.set, style: o.style }) + '>' +
-      (p.src ? '<img src="' + esc(p.src) + '" alt="' + esc(p.alt || p.caption || '') + '"' + (p.full ? ' data-full="' + esc(p.full) + '"' : '') + '>' : '') + '</div>';
+    const more =
+      p.more && p.more.length
+        ? JSON.stringify(
+            p.more
+              .map(embedded)
+              .map((m) => ({ src: m.src, alt: m.alt || m.caption || '', full: m.full })),
+          )
+        : null;
+    return (
+      '<div class="layout-picture' +
+      (o.cls ? ' ' + o.cls : '') +
+      '"' +
+      attrs({
+        'data-fit': p.fit,
+        'data-slot': o.slot,
+        'data-more': more,
+        'data-set': p.set,
+        style: o.style,
+      }) +
+      '>' +
+      (p.src
+        ? '<img src="' +
+          esc(p.src) +
+          '" alt="' +
+          esc(p.alt || p.caption || '') +
+          '"' +
+          (p.full ? ' data-full="' + esc(p.full) + '"' : '') +
+          '>'
+        : '') +
+      '</div>'
+    );
   },
   /* a picture with its caption under it */
   figure(p = {}, o = {}) {
-    return '<figure class="layout-figure"' + attrs({ 'data-slot': o.slot, style: o.style }) + '>' + h.picture(p) +
-      (p.caption != null ? '<figcaption class="layout-caption">' + (o.mark != null ? h.mark(o.mark, o.kind) + ' ' : '') + esc(p.caption) + '</figcaption>' : '') + '</figure>';
+    return (
+      '<figure class="layout-figure"' +
+      attrs({ 'data-slot': o.slot, style: o.style }) +
+      '>' +
+      h.picture(p) +
+      (p.caption != null
+        ? '<figcaption class="layout-caption">' +
+          (o.mark != null ? h.mark(o.mark, o.kind) + ' ' : '') +
+          esc(p.caption) +
+          '</figcaption>'
+        : '') +
+      '</figure>'
+    );
   },
   /* the summary table: rows of [key, value]; o.head, o.align "start", o.rules "none", o.key (width of the key column) */
   facts(rows, o = {}) {
-    return '<dl class="layout-facts"' + attrs({ 'data-align': o.align, 'data-rules': o.rules, 'data-slot': o.slot, style: o.key ? '--_key:' + o.key : null }) + '>' +
+    return (
+      '<dl class="layout-facts"' +
+      attrs({
+        'data-align': o.align,
+        'data-rules': o.rules,
+        'data-slot': o.slot,
+        style: o.key ? '--_key:' + o.key : null,
+      }) +
+      '>' +
       (o.head ? '<div class="layout-facts__head">' + esc(o.head) + '</div>' : '') +
-      rows.map((r) => '<div class="layout-facts__row"><dt class="layout-facts__key">' + esc(r[0]) + '</dt><dd class="layout-facts__value">' + esc(r[1]) + '</dd></div>').join('') + '</dl>';
+      rows
+        .map(
+          (r) =>
+            '<div class="layout-facts__row"><dt class="layout-facts__key">' +
+            esc(r[0]) +
+            '</dt><dd class="layout-facts__value">' +
+            esc(r[1]) +
+            '</dd></div>',
+        )
+        .join('') +
+      '</dl>'
+    );
   },
   /* a numbered mark of the drawing system: kind "sequence" is the outlined sequence mark, any other the filled place
      mark; color re-points its ink; theme "deck-dark" on a dark page (a helper cannot see the page's mode) */
   mark(n, kind, color, theme) {
     if (!drawn()) return esc(n);
-    const d = role('size-mark', 3.53), r = -d / 2;
-    return drawSvg('layout-mark', kind === 'sequence' ? 'sequence-mark' : 'place-mark', [r, r, d, d], ui().draw.mark(kind, esc(n)),
-      { theme: theme ?? undefined, label: String(n), style: color ? '--draw-mark-ink:' + color : null });
+    const d = role('size-mark', 3.53),
+      r = -d / 2;
+    return drawSvg(
+      'layout-mark',
+      kind === 'sequence' ? 'sequence-mark' : 'place-mark',
+      [r, r, d, d],
+      ui().draw.mark(kind, esc(n)),
+      {
+        theme: theme ?? undefined,
+        label: String(n),
+        style: color ? '--draw-mark-ink:' + color : null,
+      },
+    );
   },
   /* one mark of the drawing system by name, o: { theme, style }
        "leader"  a level leader o.length mm long (80 pt), its dot at o.dot "start" | "end" (the end on the thing)
@@ -241,22 +371,54 @@ const h: Helpers = {
     const D = ui().draw;
     if (kind === 'north-arrow') {
       const c = role('size-north-deck', 6);
-      return drawSvg('layout-draw', kind, [-c / 2, -c / 2, c, c], D.north({ form: 'deck', letter: 'false', rotation: '0' }, 0, 0), o);
+      return drawSvg(
+        'layout-draw',
+        kind,
+        [-c / 2, -c / 2, c, c],
+        D.north({ form: 'deck', letter: 'false', rotation: '0' }, 0, 0),
+        o,
+      );
     }
     if (kind === 'leader') {
       const len = o.length || 28.22;
-      return drawSvg('layout-draw', kind, [0, -1, len, 2], D.leader({ medium: 'deck' }, 'M0 0H' + len, o.dot ? [o.dot === 'end' ? len : 0, 0] : null), o);
+      return drawSvg(
+        'layout-draw',
+        kind,
+        [0, -1, len, 2],
+        D.leader({ medium: 'deck' }, 'M0 0H' + len, o.dot ? [o.dot === 'end' ? len : 0, 0] : null),
+        o,
+      );
     }
     if (kind === 'legend') {
-      const rows = o.rows || null, n = rows ? rows.length : 6, w = Math.ceil(n / 3) * 30 - 30 + 20, hgt = role('size-key-pitch', 5.64) * Math.min(3, n) + role('size-swatch-h', 3.53);
+      const rows = o.rows || null,
+        n = rows ? rows.length : 6,
+        w = Math.ceil(n / 3) * 30 - 30 + 20,
+        hgt = role('size-key-pitch', 5.64) * Math.min(3, n) + role('size-swatch-h', 3.53);
       return drawSvg('layout-draw', kind, [0, 0, w, hgt], D.key({ rows: '6' }, 0, 0, rows), o);
     }
     if (kind === 'north-scale-pair') {
-      const a = role('size-north-deck', 6), gap = role('size-pair-gap', 2.82), s = String(o.scale || 1200), bar = D.barLength(+s).mm, only = o.north === false;
-      return drawSvg('layout-draw', kind, [0, -a, (only ? 0 : a + gap) + bar, a],
-        '<g ' + ui().attrs('north-scale-pair', { corner: 'bl', 'bar-only': String(only), scale: s }) + ' data-mark>' +
-        (only ? '' : '<g class="draw-north-scale-pair__arrow">' + D.north({ form: 'deck', letter: 'false', rotation: '0' }, 0, 0) + '</g>') +
-        '<g class="draw-north-scale-pair__bar">' + D.bar({ scale: s, medium: 'deck' }, 0, 0) + '</g></g>', o);
+      const a = role('size-north-deck', 6),
+        gap = role('size-pair-gap', 2.82),
+        s = String(o.scale || 1200),
+        bar = D.barLength(+s).mm,
+        only = o.north === false;
+      return drawSvg(
+        'layout-draw',
+        kind,
+        [0, -a, (only ? 0 : a + gap) + bar, a],
+        '<g ' +
+          ui().attrs('north-scale-pair', { corner: 'bl', 'bar-only': String(only), scale: s }) +
+          ' data-mark>' +
+          (only
+            ? ''
+            : '<g class="draw-north-scale-pair__arrow">' +
+              D.north({ form: 'deck', letter: 'false', rotation: '0' }, 0, 0) +
+              '</g>') +
+          '<g class="draw-north-scale-pair__bar">' +
+          D.bar({ scale: s, medium: 'deck' }, 0, 0) +
+          '</g></g>',
+        o,
+      );
     }
     console.error('Layout.h.draw: no mark named ' + kind);
     return '';
@@ -264,23 +426,71 @@ const h: Helpers = {
   /* the place of a drawing, with the north arrow and the scale bar as one pair at its lower left; o.north false,
      o.scale false (or a scale, 1200 by default), o.theme "deck-dark" on a dark page */
   drawing(o = {}) {
-    return '<div class="layout-drawing"' + attrs({ 'data-slot': o.slot, style: o.style }) + '>' +
-      (o.scale === false ? (o.north === false ? '' : h.draw('north-arrow', { theme: o.theme })) : h.draw('north-scale-pair', { scale: o.scale === true ? null : o.scale, north: o.north, theme: o.theme })) +
-      (o.inner || '') + '</div>';
+    return (
+      '<div class="layout-drawing"' +
+      attrs({ 'data-slot': o.slot, style: o.style }) +
+      '>' +
+      (o.scale === false
+        ? o.north === false
+          ? ''
+          : h.draw('north-arrow', { theme: o.theme })
+        : h.draw('north-scale-pair', {
+            scale: o.scale === true ? null : o.scale,
+            north: o.north,
+            theme: o.theme,
+          })) +
+      (o.inner || '') +
+      '</div>'
+    );
   },
   /* items of [name, { kind: "line" | "dot", color, width, style }] */
   legend(items, dir) {
-    return '<div class="layout-legend"' + attrs({ 'data-dir': dir }) + '>' + items.map((it) => {
-      const s = it[1] || {};
-      return '<span class="layout-legend__item"><i class="layout-legend__swatch"' + attrs({ 'data-kind': s.kind, style: (s.color ? '--_c:' + s.color + ';' : '') + (s.width ? '--_w:' + s.width + ';' : '') + (s.style ? '--_s:' + s.style + ';' : '') || null }) + '></i>' + esc(it[0]) + '</span>';
-    }).join('') + '</div>';
+    return (
+      '<div class="layout-legend"' +
+      attrs({ 'data-dir': dir }) +
+      '>' +
+      items
+        .map((it) => {
+          const s = it[1] || {};
+          return (
+            '<span class="layout-legend__item"><i class="layout-legend__swatch"' +
+            attrs({
+              'data-kind': s.kind,
+              style:
+                (s.color ? '--_c:' + s.color + ';' : '') +
+                  (s.width ? '--_w:' + s.width + ';' : '') +
+                  (s.style ? '--_s:' + s.style + ';' : '') || null,
+            }) +
+            '></i>' +
+            esc(it[0]) +
+            '</span>'
+          );
+        })
+        .join('') +
+      '</div>'
+    );
   },
   /* neutral words for samples */
   words: {
-    title: '쪽 제목', lead: '제목 아래 한 줄: 이 쪽이 말하는 것', head: '묶음 이름', name: '이름', line: '한 줄 설명', caption: '사진 설명', key: '항목', value: '값',
-    body(n) { const s: string[] = []; for (let i = 0; i < (n || 2); i++) s.push('본문이 놓이는 자리입니다.'); return s.join(' '); },
+    title: '쪽 제목',
+    lead: '제목 아래 한 줄: 이 쪽이 말하는 것',
+    head: '묶음 이름',
+    name: '이름',
+    line: '한 줄 설명',
+    caption: '사진 설명',
+    key: '항목',
+    value: '값',
+    body(n) {
+      const s: string[] = [];
+      for (let i = 0; i < (n || 2); i++) s.push('본문이 놓이는 자리입니다.');
+      return s.join(' ');
+    },
   },
-  times(n, f) { const out = []; for (let i = 0; i < n; i++) out.push(f(i)); return out; },
+  times(n, f) {
+    const out = [];
+    for (let i = 0; i < n; i++) out.push(f(i));
+    return out;
+  },
 };
 L.h = h;
 
@@ -290,18 +500,58 @@ L.h = h;
 function steps(f: Furniture): string {
   if (!f.steps) return '';
   const cur = f.at || [0, 0];
-  return '<nav class="layout-steps"' + attrs({ 'data-names': f.names }) + '><div class="layout-steps__track"><b></b></div>' + f.steps.map((g, gi) =>
-    '<div class="layout-steps__group"' + (gi === cur[0] ? ' data-state="current"' : '') + '><span class="layout-steps__name">' + esc(g.name) + '</span><div class="layout-steps__items">' + g.pages.map((p, pi) => {
-      const st = gi === cur[0] && pi === cur[1] ? 'current' : gi < cur[0] || (gi === cur[0] && pi < cur[1]) ? 'done' : null;
-      const page = typeof p === 'string' ? { name: p } : p;
-      return '<button type="button" class="layout-steps__item"' + attrs({ 'data-state': st, 'data-go': page.id }) + '><i></i><span>' + esc(page.name || p) + '</span></button>';
-    }).join('') + '</div></div>').join('') + '</nav>';
+  return (
+    '<nav class="layout-steps"' +
+    attrs({ 'data-names': f.names }) +
+    '><div class="layout-steps__track"><b></b></div>' +
+    f.steps
+      .map(
+        (g, gi) =>
+          '<div class="layout-steps__group"' +
+          (gi === cur[0] ? ' data-state="current"' : '') +
+          '><span class="layout-steps__name">' +
+          esc(g.name) +
+          '</span><div class="layout-steps__items">' +
+          g.pages
+            .map((p, pi) => {
+              const st =
+                gi === cur[0] && pi === cur[1]
+                  ? 'current'
+                  : gi < cur[0] || (gi === cur[0] && pi < cur[1])
+                    ? 'done'
+                    : null;
+              const page = typeof p === 'string' ? { name: p } : p;
+              return (
+                '<button type="button" class="layout-steps__item"' +
+                attrs({ 'data-state': st, 'data-go': page.id }) +
+                '><i></i><span>' +
+                esc(page.name || p) +
+                '</span></button>'
+              );
+            })
+            .join('') +
+          '</div></div>',
+      )
+      .join('') +
+    '</nav>'
+  );
 }
 function brand(f: Furniture): string {
   const b = f.brand;
   if (!b) return '';
-  return '<button type="button" class="layout-brand" data-slot="logo"' + attrs({ 'aria-label': b.label, 'data-go': b.go, style: b.inset ? '--_inset:' + b.inset : null }) +
-    '><img class="layout-brand__ink" src="' + esc(b.ink) + '" alt=""><img class="layout-brand__white" src="' + esc(b.white || b.ink) + '" alt=""></button>';
+  return (
+    '<button type="button" class="layout-brand" data-slot="logo"' +
+    attrs({
+      'aria-label': b.label,
+      'data-go': b.go,
+      style: b.inset ? '--_inset:' + b.inset : null,
+    }) +
+    '><img class="layout-brand__ink" src="' +
+    esc(b.ink) +
+    '" alt=""><img class="layout-brand__white" src="' +
+    esc(b.white || b.ink) +
+    '" alt=""></button>'
+  );
 }
 /* images the page writes outside its pictures (the office's mark), swapped for the files Layout.media gives */
 function other(html: string): string {
@@ -316,27 +566,72 @@ L.page = function (id, o = {}) {
   const t = L.templates[id];
   if (!t) throw new Error('Layout.page: no template named ' + id);
   const frame: Frame = o.frame && t.frames.indexOf(o.frame) >= 0 ? o.frame : (t.frames[0] ?? 'a3');
-  const s = o.slots || t.sample(frame, h), f: Furniture = { ...L.furniture, ...(o.furniture || {}) };
-  const mode = o.mode || (typeof t.mode === 'function' ? t.mode(frame) : t.mode) || 'light', bare = t.furniture === false;
-  return other('<section class="layout-page template-' + id + '" data-template="' + id + '" data-frame="' + frame + '" data-mode="' + mode + '"' + (bare ? ' data-furniture="none"' : '') + (t.inset ? ' data-inset="' + t.inset + '"' : '') + '>' +
-    (t.bleed ? '<div class="layout-bleed">' + t.bleed(s, frame, h) + '</div>' : '') +
-    (bare ? '' : brand(f) + steps(f)) +
-    '<div class="layout-main">' +
-    ((typeof t.header === 'function' ? t.header(frame) : t.header) === false ? '' : '<header class="layout-header"><h1 class="layout-title" data-slot="title">' + esc(s.title) + '</h1>' + (s.lead ? '<p class="layout-lead" data-slot="lead">' + esc(s.lead) + '</p>' : '') + '</header>') +
-    '<div class="layout-body">' + t.body(s, frame, h) + '</div></div>' +
-    (bare || !f.number ? '' : '<div class="layout-page-number" data-slot="page-number">' + esc(f.number) + '</div>') +
-    (f.back ? '<button type="button" class="layout-nav" data-dir="back"' + attrs({ 'data-go': f.backId }) + '>' + esc(f.back) + '</button>' : '') +
-    (f.next ? '<button type="button" class="layout-nav" data-dir="next"' + attrs({ 'data-go': f.nextId }) + '>' + esc(f.next) + '</button>' : '') + '</section>');
+  const s = o.slots || t.sample(frame, h),
+    f: Furniture = { ...L.furniture, ...(o.furniture || {}) };
+  const mode = o.mode || (typeof t.mode === 'function' ? t.mode(frame) : t.mode) || 'light',
+    bare = t.furniture === false;
+  return other(
+    '<section class="layout-page template-' +
+      id +
+      '" data-template="' +
+      id +
+      '" data-frame="' +
+      frame +
+      '" data-mode="' +
+      mode +
+      '"' +
+      (bare ? ' data-furniture="none"' : '') +
+      (t.inset ? ' data-inset="' + t.inset + '"' : '') +
+      '>' +
+      (t.bleed ? '<div class="layout-bleed">' + t.bleed(s, frame, h) + '</div>' : '') +
+      (bare ? '' : brand(f) + steps(f)) +
+      '<div class="layout-main">' +
+      ((typeof t.header === 'function' ? t.header(frame) : t.header) === false
+        ? ''
+        : '<header class="layout-header"><h1 class="layout-title" data-slot="title">' +
+          esc(s.title) +
+          '</h1>' +
+          (s.lead ? '<p class="layout-lead" data-slot="lead">' + esc(s.lead) + '</p>' : '') +
+          '</header>') +
+      '<div class="layout-body">' +
+      t.body(s, frame, h) +
+      '</div></div>' +
+      (bare || !f.number
+        ? ''
+        : '<div class="layout-page-number" data-slot="page-number">' + esc(f.number) + '</div>') +
+      (f.back
+        ? '<button type="button" class="layout-nav" data-dir="back"' +
+          attrs({ 'data-go': f.backId }) +
+          '>' +
+          esc(f.back) +
+          '</button>'
+        : '') +
+      (f.next
+        ? '<button type="button" class="layout-nav" data-dir="next"' +
+          attrs({ 'data-go': f.nextId }) +
+          '>' +
+          esc(f.next) +
+          '</button>'
+        : '') +
+      '</section>',
+  );
 };
 
 /* the track of the step bar runs from the first dot to the last; its ink part ends at the current dot */
 L.track = function (page) {
   const nav = page.querySelector('.layout-steps');
   if (!nav) return;
-  const dots = nav.querySelectorAll('.layout-steps__item i'), trk = nav.querySelector<HTMLElement>('.layout-steps__track'), cur = nav.querySelector('.layout-steps__item[data-state="current"] i');
-  const first = dots[0], lastDot = dots[dots.length - 1];
+  const dots = nav.querySelectorAll('.layout-steps__item i'),
+    trk = nav.querySelector<HTMLElement>('.layout-steps__track'),
+    cur = nav.querySelector('.layout-steps__item[data-state="current"] i');
+  const first = dots[0],
+    lastDot = dots[dots.length - 1];
   if (!first || !lastDot || !trk) return;
-  const k = page.getBoundingClientRect().width / page.offsetWidth || 1, n = nav.getBoundingClientRect(), a = first.getBoundingClientRect(), z = lastDot.getBoundingClientRect(), c = (cur || first).getBoundingClientRect();
+  const k = page.getBoundingClientRect().width / page.offsetWidth || 1,
+    n = nav.getBoundingClientRect(),
+    a = first.getBoundingClientRect(),
+    z = lastDot.getBoundingClientRect(),
+    c = (cur || first).getBoundingClientRect();
   trk.style.left = (a.left + a.width / 2 - n.left) / k + 'px';
   trk.style.top = (a.top + a.height / 2 - n.top) / k - 1 + 'px';
   trk.style.width = (z.left - a.left) / k + 'px';
@@ -345,7 +640,10 @@ L.track = function (page) {
 L.fit = function (stage) {
   const page = stage.querySelector<HTMLElement>('.layout-page');
   if (!page) return;
-  page.style.setProperty('--_k', String(Math.min(stage.clientWidth / page.offsetWidth, stage.clientHeight / page.offsetHeight)));
+  page.style.setProperty(
+    '--_k',
+    String(Math.min(stage.clientWidth / page.offsetWidth, stage.clientHeight / page.offsetHeight)),
+  );
 };
 L.ready = function (rootEl) {
   (rootEl || document).querySelectorAll<HTMLElement>('.layout-page').forEach((page) => {
@@ -353,14 +651,22 @@ L.ready = function (rootEl) {
     const t = L.templates[page.dataset.template ?? ''];
     if (t && t.mount && !page.dataset.mounted) {
       page.dataset.mounted = '1';
-      try { t.mount(page, page.dataset.frame as Frame); } catch (err) { console.error('mount of ' + t.id + ': ' + (err as Error).message); }   /* one template's fault must not stop the others */
+      try {
+        t.mount(page, page.dataset.frame as Frame);
+      } catch (err) {
+        console.error('mount of ' + t.id + ': ' + (err as Error).message);
+      } /* one template's fault must not stop the others */
     }
     /* parts drawn once the page is in the document (data-part="<name>", Layout.parts[name]: lane-graph.ts) */
     page.querySelectorAll<HTMLElement>('[data-part]').forEach((el) => {
       const fn = L.parts[el.dataset.part ?? ''];
       if (fn && !el.dataset.drawn) {
         el.dataset.drawn = '1';
-        try { fn(el); } catch (err) { console.error('part ' + el.dataset.part + ': ' + (err as Error).message); }
+        try {
+          fn(el);
+        } catch (err) {
+          console.error('part ' + el.dataset.part + ': ' + (err as Error).message);
+        }
       }
     });
   });

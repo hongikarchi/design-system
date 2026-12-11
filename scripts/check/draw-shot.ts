@@ -69,7 +69,9 @@ page.on('pageerror', (e) => logs.push(`pageerror: ${e.message}`));
 await page.goto(await served('catalog', q));
 await page.waitForTimeout(700);
 await page.screenshot({ path: path.join(OUT, `draw_${topic}_page${suffix}.png`) });
-const res: { error?: string; errors: string[]; h: number } = await page.evaluate(call(SHEET, topic));
+const res: { error?: string; errors: string[]; h: number } = await page.evaluate(
+  call(SHEET, topic),
+);
 if (res.error) {
   console.log(res.error);
   await b.close();

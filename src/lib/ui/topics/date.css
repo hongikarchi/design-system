@@ -6,161 +6,622 @@
 
 /* ===== shared: the step buttons (‹ ›) and the floating panel in the top layer ===== */
 .ui-inline-calendar__step {
-  flex: none; display: grid; place-items: center; width: var(--size-control-s); height: var(--size-control-s);
-  border-radius: var(--radius-s); color: var(--color-ink-2); transition: background var(--motion-fast);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--size-control-s);
+  height: var(--size-control-s);
+  border-radius: var(--radius-s);
+  color: var(--color-ink-2);
+  transition: background var(--motion-fast);
 }
-.ui-inline-calendar__step .ui-icon { width: 0.875rem; height: 0.875rem; }
-.ui-inline-calendar__step:hover { background: var(--color-hover); color: var(--color-ink); }
-.ui-inline-calendar__step:active { background: var(--color-press); }
-.ui-date-picker__pop[popover] { position: fixed; inset: auto; margin: 0; min-width: 0; }
-.ui-date-picker__pop:not([popover]) { position: static; margin-top: var(--space-1); }
+.ui-inline-calendar__step .ui-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.ui-inline-calendar__step:hover {
+  background: var(--color-hover);
+  color: var(--color-ink);
+}
+.ui-inline-calendar__step:active {
+  background: var(--color-press);
+}
+.ui-date-picker__pop[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  min-width: 0;
+}
+.ui-date-picker__pop:not([popover]) {
+  position: static;
+  margin-top: var(--space-1);
+}
 
 /* ===== inline-calendar · 인라인 달력 =====
    Figma: Date and time / Inline calendar   Dots=True|False
    Head (‹ month ›), a row of weekdays, then the days. */
-.ui-inline-calendar { --_cell: 1.75rem; --_row: 1.625rem; display: flex; flex-direction: column; gap: var(--space-1); width: max-content; color: var(--color-ink); }
-.ui-inline-calendar__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); }
-.ui-inline-calendar__title { font-size: var(--type-body); font-weight: 600; }
-.ui-inline-calendar__grid { display: grid; grid-template-columns: repeat(7, var(--_cell)); }
-.ui-inline-calendar__wd { display: grid; place-items: center; height: 1.25rem; font-size: var(--type-small); color: var(--color-ink-3); }
+.ui-inline-calendar {
+  --_cell: 1.75rem;
+  --_row: 1.625rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: max-content;
+  color: var(--color-ink);
+}
+.ui-inline-calendar__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+.ui-inline-calendar__title {
+  font-size: var(--type-body);
+  font-weight: 600;
+}
+.ui-inline-calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, var(--_cell));
+}
+.ui-inline-calendar__wd {
+  display: grid;
+  place-items: center;
+  height: 1.25rem;
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}
 .ui-inline-calendar__day {
-  position: relative; display: grid; place-items: center; height: var(--_row); border-radius: var(--radius-s);
-  font-family: var(--font-mono); letter-spacing: 0; font-size: var(--type-small); color: var(--color-ink-2);
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: var(--_row);
+  border-radius: var(--radius-s);
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  font-size: var(--type-small);
+  color: var(--color-ink-2);
   transition: background var(--motion-fast);
 }
-.ui-inline-calendar__day > span { display: grid; place-items: center; min-width: 1.25rem; height: 1.25rem; border-radius: var(--radius-pill); }
-.ui-inline-calendar__day:hover { background: var(--color-hover); }
-.ui-inline-calendar__day:focus-visible { outline-offset: -2px; }
-.ui-inline-calendar__day[data-outside] { color: var(--color-ink-4); }
-.ui-inline-calendar__day[data-today] > span { background: var(--color-cta); color: var(--color-on-cta); }
-.ui-inline-calendar__day[aria-pressed="true"] { background: var(--color-selected); color: var(--color-ink); font-weight: 600; }
-.ui-inline-calendar__day[data-in] { background: var(--color-selected); border-radius: 0; color: var(--color-ink); }
-.ui-inline-calendar__day[data-edge="start"] { border-radius: var(--radius-s) 0 0 var(--radius-s); }
-.ui-inline-calendar__day[data-edge="end"] { border-radius: 0 var(--radius-s) var(--radius-s) 0; }
-.ui-inline-calendar__day[data-edge="start"]:not([data-in]) { border-radius: var(--radius-s); }
-.ui-inline-calendar__day[data-edge] > span { box-shadow: 0 0 0 var(--line-hair) var(--color-ink-3); }
-.ui-inline-calendar__day[data-dot]::after { content: ""; position: absolute; bottom: 0.0625rem; left: 50%; width: 0.25rem; height: 0.25rem; margin-left: -0.125rem; border-radius: var(--radius-pill); background: var(--color-ink-3); }
+.ui-inline-calendar__day > span {
+  display: grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  border-radius: var(--radius-pill);
+}
+.ui-inline-calendar__day:hover {
+  background: var(--color-hover);
+}
+.ui-inline-calendar__day:focus-visible {
+  outline-offset: -2px;
+}
+.ui-inline-calendar__day[data-outside] {
+  color: var(--color-ink-4);
+}
+.ui-inline-calendar__day[data-today] > span {
+  background: var(--color-cta);
+  color: var(--color-on-cta);
+}
+.ui-inline-calendar__day[aria-pressed='true'] {
+  background: var(--color-selected);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.ui-inline-calendar__day[data-in] {
+  background: var(--color-selected);
+  border-radius: 0;
+  color: var(--color-ink);
+}
+.ui-inline-calendar__day[data-edge='start'] {
+  border-radius: var(--radius-s) 0 0 var(--radius-s);
+}
+.ui-inline-calendar__day[data-edge='end'] {
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+}
+.ui-inline-calendar__day[data-edge='start']:not([data-in]) {
+  border-radius: var(--radius-s);
+}
+.ui-inline-calendar__day[data-edge] > span {
+  box-shadow: 0 0 0 var(--line-hair) var(--color-ink-3);
+}
+.ui-inline-calendar__day[data-dot]::after {
+  content: '';
+  position: absolute;
+  bottom: 0.0625rem;
+  left: 50%;
+  width: 0.25rem;
+  height: 0.25rem;
+  margin-left: -0.125rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink-3);
+}
 
 /* ===== date-picker · 데이트 피커 =====
    Figma: Date and time / Date picker   Expanded=False|True
    A field that opens the month grid in a floating panel; a pick fills the field and closes it. */
-.ui-date-picker { position: relative; display: flex; flex-direction: column; gap: var(--space-1); width: 100%; min-width: 0; }
-.ui-date-picker__button { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); cursor: pointer; }
-.ui-date-picker__button .ui-icon { width: 1rem; height: 1rem; color: var(--color-ink-3); }
-.ui-date-picker__button:hover { background: var(--color-hover); }
-.ui-date-picker__button[aria-expanded="true"] { background: var(--color-press); }
-.ui-date-picker__button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.ui-date-picker__pop { padding: var(--space-2); }
+.ui-date-picker {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  min-width: 0;
+}
+.ui-date-picker__button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+.ui-date-picker__button .ui-icon {
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-ink-3);
+}
+.ui-date-picker__button:hover {
+  background: var(--color-hover);
+}
+.ui-date-picker__button[aria-expanded='true'] {
+  background: var(--color-press);
+}
+.ui-date-picker__button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.ui-date-picker__pop {
+  padding: var(--space-2);
+}
 
 /* ===== date-field · 날짜 입력 칸 =====
    Figma: Date and time / Date field   State=Default|Error|Disabled
    One well with three number boxes; the weekday follows what is typed. */
-.ui-date-field { display: flex; flex-direction: column; gap: var(--space-1); width: 100%; min-width: 0; }
-.ui-date-field__box { display: flex; align-items: center; gap: 0.0625rem; cursor: text; }
-.ui-date-field__box.ui-input:read-only { background: var(--color-surface); border-color: var(--color-line); }   /* a div is read-only to CSS; this well is not */
-.ui-date-field__box.ui-input:focus-within { border-color: var(--color-ink-3); }
-.ui-date-field__box.ui-input[aria-invalid="true"] { border-color: var(--color-danger); }
-.ui-date-field__box input {
-  width: 1.375rem; height: 1.375rem; padding: 0; border: 0; border-radius: 0.25rem; background: transparent; outline: 0;
-  font-family: var(--font-mono); letter-spacing: 0; font-size: var(--type-body); text-align: center; color: var(--color-ink);
+.ui-date-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  min-width: 0;
 }
-.ui-date-field__box input[data-seg="y"] { width: 2.5rem; }
-.ui-date-field__box input:focus { background: var(--color-press); }
-.ui-date-field__box input:disabled { color: var(--color-ink-4); }
-.ui-date-field__box i { font-style: normal; color: var(--color-ink-3); }
-.ui-date-field__wd { margin-left: var(--space-1); font-size: var(--type-label); color: var(--color-ink-3); }
-.ui-date-field[data-state="disabled"] .ui-date-field__box.ui-input { background: var(--color-ground-2); border-color: var(--color-line-2); }
+.ui-date-field__box {
+  display: flex;
+  align-items: center;
+  gap: 0.0625rem;
+  cursor: text;
+}
+.ui-date-field__box.ui-input:read-only {
+  background: var(--color-surface);
+  border-color: var(--color-line);
+} /* a div is read-only to CSS; this well is not */
+.ui-date-field__box.ui-input:focus-within {
+  border-color: var(--color-ink-3);
+}
+.ui-date-field__box.ui-input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+.ui-date-field__box input {
+  width: 1.375rem;
+  height: 1.375rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.25rem;
+  background: transparent;
+  outline: 0;
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  font-size: var(--type-body);
+  text-align: center;
+  color: var(--color-ink);
+}
+.ui-date-field__box input[data-seg='y'] {
+  width: 2.5rem;
+}
+.ui-date-field__box input:focus {
+  background: var(--color-press);
+}
+.ui-date-field__box input:disabled {
+  color: var(--color-ink-4);
+}
+.ui-date-field__box i {
+  font-style: normal;
+  color: var(--color-ink-3);
+}
+.ui-date-field__wd {
+  margin-left: var(--space-1);
+  font-size: var(--type-label);
+  color: var(--color-ink-3);
+}
+.ui-date-field[data-state='disabled'] .ui-date-field__box.ui-input {
+  background: var(--color-ground-2);
+  border-color: var(--color-line-2);
+}
 
 /* ===== date-range-picker · 기간 선택 =====
    Figma: Date and time / Date range picker   Expanded=False|True
    The same field and grid: the days between the two ends share the selected ground. */
-.ui-date-range-picker { position: relative; display: flex; flex-direction: column; gap: var(--space-1); width: 100%; min-width: 0; }
-.ui-date-range-picker__value { display: flex; align-items: baseline; gap: var(--space-1); font-family: var(--font-mono); letter-spacing: 0; }
-.ui-date-range-picker__value b { font-weight: 500; }
-.ui-date-range-picker__value i { font-style: normal; color: var(--color-ink-3); }
-.ui-date-range-picker__value em { margin-left: var(--space-1); font-style: normal; font-size: var(--type-small); color: var(--color-ink-3); }
-.ui-date-range-picker__note { margin-top: var(--space-1); padding-top: var(--space-2); border-top: var(--line-hair) solid var(--color-line); font-size: var(--type-small); color: var(--color-ink-2); }
+.ui-date-range-picker {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  min-width: 0;
+}
+.ui-date-range-picker__value {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+}
+.ui-date-range-picker__value b {
+  font-weight: 500;
+}
+.ui-date-range-picker__value i {
+  font-style: normal;
+  color: var(--color-ink-3);
+}
+.ui-date-range-picker__value em {
+  margin-left: var(--space-1);
+  font-style: normal;
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}
+.ui-date-range-picker__note {
+  margin-top: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: var(--line-hair) solid var(--color-line);
+  font-size: var(--type-small);
+  color: var(--color-ink-2);
+}
 
 /* ===== month-picker · 월 선택 =====
    Figma: Date and time / Month picker   State=Default|Hover
    Twelve months in four columns; the picked month is the selected ground and weight 600. */
-.ui-month-picker { display: flex; flex-direction: column; gap: var(--space-1); width: 12rem; }
-.ui-month-picker__head { display: flex; align-items: center; justify-content: space-between; }
-.ui-month-picker__head b { font-weight: 600; }
-.ui-month-picker__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.125rem; }
-.ui-month-picker__grid button { height: 1.375rem; border-radius: var(--radius-s); font-size: var(--type-label); color: var(--color-ink-2); transition: background var(--motion-fast); }
-.ui-month-picker__grid button:hover, .ui-month-picker[data-state="hover"] .ui-month-picker__grid button:nth-child(6) { background: var(--color-hover); }
-.ui-month-picker__grid button:focus-visible { outline-offset: -2px; }
-.ui-month-picker__grid button[data-now] { color: var(--color-ink); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: var(--color-ink-4); }
-.ui-month-picker__grid button[aria-pressed="true"] { background: var(--color-selected); color: var(--color-ink); font-weight: 600; }
+.ui-month-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 12rem;
+}
+.ui-month-picker__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ui-month-picker__head b {
+  font-weight: 600;
+}
+.ui-month-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.125rem;
+}
+.ui-month-picker__grid button {
+  height: 1.375rem;
+  border-radius: var(--radius-s);
+  font-size: var(--type-label);
+  color: var(--color-ink-2);
+  transition: background var(--motion-fast);
+}
+.ui-month-picker__grid button:hover,
+.ui-month-picker[data-state='hover'] .ui-month-picker__grid button:nth-child(6) {
+  background: var(--color-hover);
+}
+.ui-month-picker__grid button:focus-visible {
+  outline-offset: -2px;
+}
+.ui-month-picker__grid button[data-now] {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--color-ink-4);
+}
+.ui-month-picker__grid button[aria-pressed='true'] {
+  background: var(--color-selected);
+  color: var(--color-ink);
+  font-weight: 600;
+}
 
 /* ===== time-picker · 시간 선택 =====
    Figma: Date and time / Time picker   Expanded=False|True  State=Default|Disabled
    A field with a clock; times in steps of 30 minutes in a floating list. */
-.ui-time-picker { position: relative; display: flex; flex-direction: column; gap: var(--space-1); width: 100%; min-width: 0; }
-.ui-time-picker__button { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); cursor: pointer; }
-.ui-time-picker__button .ui-icon { width: 1rem; height: 1rem; color: var(--color-ink-3); }
-.ui-time-picker__button:hover { background: var(--color-hover); }
-.ui-time-picker__button[aria-expanded="true"] { background: var(--color-press); }
-.ui-time-picker__button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-.ui-time-picker__button:disabled { background: var(--color-ground-2); border-color: var(--color-line-2); color: var(--color-ink-4); cursor: default; }
-.ui-time-picker__pop { width: 8rem; max-height: 10.5rem; overflow: auto; }
-.ui-time-picker__pop .ui-mono { font-size: var(--type-label); }
+.ui-time-picker {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  min-width: 0;
+}
+.ui-time-picker__button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+.ui-time-picker__button .ui-icon {
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-ink-3);
+}
+.ui-time-picker__button:hover {
+  background: var(--color-hover);
+}
+.ui-time-picker__button[aria-expanded='true'] {
+  background: var(--color-press);
+}
+.ui-time-picker__button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.ui-time-picker__button:disabled {
+  background: var(--color-ground-2);
+  border-color: var(--color-line-2);
+  color: var(--color-ink-4);
+  cursor: default;
+}
+.ui-time-picker__pop {
+  width: 8rem;
+  max-height: 10.5rem;
+  overflow: auto;
+}
+.ui-time-picker__pop .ui-mono {
+  font-size: var(--type-label);
+}
 
 /* ===== wheel-picker · 휠 피커 =====
    Figma: Date and time / Wheel picker
    Columns that scroll and snap; the row in the band is the value, in ink and weight 600. */
-.ui-wheel-picker { position: relative; display: flex; justify-content: center; gap: var(--space-1); height: 4.5rem; padding: 0 var(--space-2); }
-.ui-wheel-picker__band { position: absolute; z-index: 0; left: var(--space-2); right: var(--space-2); top: 50%; height: 1.5rem; margin-top: -0.75rem; border-radius: var(--radius-s); background: var(--color-hover); pointer-events: none; }
-.ui-wheel-picker__col {
-  position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; height: 100%; padding: 1.5rem 0; overflow-y: auto;
-  scroll-snap-type: y mandatory; scrollbar-width: none; touch-action: none; cursor: grab; border-radius: var(--radius-s);
+.ui-wheel-picker {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: var(--space-1);
+  height: 4.5rem;
+  padding: 0 var(--space-2);
 }
-.ui-wheel-picker__col::-webkit-scrollbar { display: none; }
-.ui-wheel-picker__col[data-drag] { scroll-snap-type: none; cursor: grabbing; }
-.ui-wheel-picker__col:focus-visible { outline-offset: -2px; }
-.ui-wheel-picker__col [role="option"] { flex: none; display: grid; place-items: center; height: 1.5rem; scroll-snap-align: center; font-size: var(--type-label); color: var(--color-ink-3); user-select: none; transition: color var(--motion-fast); }
-.ui-wheel-picker__col [role="option"][aria-selected="true"] { font-size: var(--type-body); font-weight: 600; color: var(--color-ink); }
+.ui-wheel-picker__band {
+  position: absolute;
+  z-index: 0;
+  left: var(--space-2);
+  right: var(--space-2);
+  top: 50%;
+  height: 1.5rem;
+  margin-top: -0.75rem;
+  border-radius: var(--radius-s);
+  background: var(--color-hover);
+  pointer-events: none;
+}
+.ui-wheel-picker__col {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.5rem 0;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  touch-action: none;
+  cursor: grab;
+  border-radius: var(--radius-s);
+}
+.ui-wheel-picker__col::-webkit-scrollbar {
+  display: none;
+}
+.ui-wheel-picker__col[data-drag] {
+  scroll-snap-type: none;
+  cursor: grabbing;
+}
+.ui-wheel-picker__col:focus-visible {
+  outline-offset: -2px;
+}
+.ui-wheel-picker__col [role='option'] {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 1.5rem;
+  scroll-snap-align: center;
+  font-size: var(--type-label);
+  color: var(--color-ink-3);
+  user-select: none;
+  transition: color var(--motion-fast);
+}
+.ui-wheel-picker__col [role='option'][aria-selected='true'] {
+  font-size: var(--type-body);
+  font-weight: 600;
+  color: var(--color-ink);
+}
 
 /* ===== date-presets · 빠른 기간 =====
    Figma: Date and time / Date presets
    Filter chips of which one is on: ink hairline and weight 600, as a pressed chip. */
-.ui-date-presets { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-.ui-date-presets .ui-chip[aria-checked="true"] { border-color: var(--color-ink); font-weight: 600; }
-.ui-date-presets .ui-chip:focus-visible { outline-offset: 1px; }
+.ui-date-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.ui-date-presets .ui-chip[aria-checked='true'] {
+  border-color: var(--color-ink);
+  font-weight: 600;
+}
+.ui-date-presets .ui-chip:focus-visible {
+  outline-offset: 1px;
+}
 
 /* ===== week-strip · 주간 띠 =====
    Figma: Date and time / Week strip
    Seven days in a row between two steps; weekday over date, today the filled circle. */
-.ui-week-strip { display: flex; align-items: center; gap: 0.125rem; width: 100%; }
-.ui-week-strip__days { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(7, 1fr); }
-.ui-week-strip__day { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.0625rem; padding: 0.125rem 0 0.25rem; border-radius: var(--radius-s); transition: background var(--motion-fast); }
-.ui-week-strip__day small { font-size: var(--type-small); line-height: 1.2; color: var(--color-ink-3); }
-.ui-week-strip__day > span { display: grid; place-items: center; min-width: 1.375rem; height: 1.375rem; border-radius: var(--radius-pill); font-family: var(--font-mono); letter-spacing: 0; font-size: var(--type-label); color: var(--color-ink-2); }
-.ui-week-strip__day:hover { background: var(--color-hover); }
-.ui-week-strip__day:focus-visible { outline-offset: -2px; }
-.ui-week-strip__day[aria-pressed="true"] { background: var(--color-selected); }
-.ui-week-strip__day[aria-pressed="true"] > span { color: var(--color-ink); font-weight: 600; }
-.ui-week-strip__day[data-today] > span { background: var(--color-cta); color: var(--color-on-cta); }
-.ui-week-strip__day[data-dot]::after { content: ""; position: absolute; bottom: 0.0625rem; width: 0.25rem; height: 0.25rem; border-radius: var(--radius-pill); background: var(--color-ink-3); }
+.ui-week-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  width: 100%;
+}
+.ui-week-strip__days {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.ui-week-strip__day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.0625rem;
+  padding: 0.125rem 0 0.25rem;
+  border-radius: var(--radius-s);
+  transition: background var(--motion-fast);
+}
+.ui-week-strip__day small {
+  font-size: var(--type-small);
+  line-height: 1.2;
+  color: var(--color-ink-3);
+}
+.ui-week-strip__day > span {
+  display: grid;
+  place-items: center;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  font-size: var(--type-label);
+  color: var(--color-ink-2);
+}
+.ui-week-strip__day:hover {
+  background: var(--color-hover);
+}
+.ui-week-strip__day:focus-visible {
+  outline-offset: -2px;
+}
+.ui-week-strip__day[aria-pressed='true'] {
+  background: var(--color-selected);
+}
+.ui-week-strip__day[aria-pressed='true'] > span {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.ui-week-strip__day[data-today] > span {
+  background: var(--color-cta);
+  color: var(--color-on-cta);
+}
+.ui-week-strip__day[data-dot]::after {
+  content: '';
+  position: absolute;
+  bottom: 0.0625rem;
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink-3);
+}
 
 /* frames for the samples of this topic */
-.demo-date-stack { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; }
-.demo-date-readout { display: flex; align-items: baseline; gap: var(--space-2); padding-top: var(--space-2); border-top: var(--line-hair) solid var(--color-line); font-size: var(--type-label); color: var(--color-ink-3); }
-.demo-date-readout b { font-weight: 500; color: var(--color-ink); }
-.demo-date-readout i { margin-left: auto; font-style: normal; }
-.demo-date-phone__head { display: flex; justify-content: space-between; align-items: baseline; padding: var(--space-1) var(--space-2) 0; font-size: var(--type-small); color: var(--color-ink-3); }
-.demo-date-phone__head b { font-size: var(--type-label); color: var(--color-ink); }
-.demo-date-week { justify-content: space-between; padding: var(--space-1); }
-.demo-date-agenda { display: flex; align-items: center; gap: var(--space-2); min-width: 0; padding: var(--space-1) var(--space-2); font-size: var(--type-small); color: var(--color-ink-2); white-space: nowrap; }
-.demo-date-agenda b { font-weight: 600; color: var(--color-ink); }
-.demo-date-agenda span { display: inline-flex; align-items: center; gap: var(--space-1); overflow: hidden; text-overflow: ellipsis; }
-.demo-date-agenda .ui-icon { width: 0.75rem; height: 0.75rem; }
-.demo-date-none { color: var(--color-ink-3); }
-.demo-date-cal { flex-direction: row; }
-.demo-date-cal__scroll { flex: none; height: 100%; overflow-y: auto; padding: 0 var(--space-1); scrollbar-width: thin; }
-.demo-date-cal .ui-inline-calendar { --_cell: 1.25rem; --_row: 1.375rem; gap: 0; }
-.demo-date-cal .ui-inline-calendar__head, .demo-date-cal .ui-inline-calendar__wd { position: sticky; z-index: 1; background: var(--color-surface); }
-.demo-date-cal .ui-inline-calendar__head { top: 0; }
-.demo-date-cal .ui-inline-calendar__wd { top: var(--size-control-s); height: 1rem; }
-.demo-date-cal .demo-date-agenda { flex: 1; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-1); border-left: var(--line-hair) solid var(--color-line); white-space: normal; }
+.demo-date-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+.demo-date-readout {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: var(--line-hair) solid var(--color-line);
+  font-size: var(--type-label);
+  color: var(--color-ink-3);
+}
+.demo-date-readout b {
+  font-weight: 500;
+  color: var(--color-ink);
+}
+.demo-date-readout i {
+  margin-left: auto;
+  font-style: normal;
+}
+.demo-date-phone__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: var(--space-1) var(--space-2) 0;
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}
+.demo-date-phone__head b {
+  font-size: var(--type-label);
+  color: var(--color-ink);
+}
+.demo-date-week {
+  justify-content: space-between;
+  padding: var(--space-1);
+}
+.demo-date-agenda {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--type-small);
+  color: var(--color-ink-2);
+  white-space: nowrap;
+}
+.demo-date-agenda b {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.demo-date-agenda span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.demo-date-agenda .ui-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+.demo-date-none {
+  color: var(--color-ink-3);
+}
+.demo-date-cal {
+  flex-direction: row;
+}
+.demo-date-cal__scroll {
+  flex: none;
+  height: 100%;
+  overflow-y: auto;
+  padding: 0 var(--space-1);
+  scrollbar-width: thin;
+}
+.demo-date-cal .ui-inline-calendar {
+  --_cell: 1.25rem;
+  --_row: 1.375rem;
+  gap: 0;
+}
+.demo-date-cal .ui-inline-calendar__head,
+.demo-date-cal .ui-inline-calendar__wd {
+  position: sticky;
+  z-index: 1;
+  background: var(--color-surface);
+}
+.demo-date-cal .ui-inline-calendar__head {
+  top: 0;
+}
+.demo-date-cal .ui-inline-calendar__wd {
+  top: var(--size-control-s);
+  height: 1rem;
+}
+.demo-date-cal .demo-date-agenda {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-1);
+  border-left: var(--line-hair) solid var(--color-line);
+  white-space: normal;
+}

@@ -11,8 +11,16 @@
 .draw-callout,
 .draw-hatch {
   /* symbols and grid pen (firm 0.13 mm at 1:1200) and the hair/secondary pen, at the sheet's scale */
-  --_pen-mark: clamp(var(--draw-weight-floor), var(--draw-weight-mark) * var(--_k, 1), var(--draw-weight-cap));
-  --_pen-hair: clamp(var(--draw-weight-floor), var(--draw-weight-hair) * var(--_k, 1), var(--draw-weight-cap));
+  --_pen-mark: clamp(
+    var(--draw-weight-floor),
+    var(--draw-weight-mark) * var(--_k, 1),
+    var(--draw-weight-cap)
+  );
+  --_pen-hair: clamp(
+    var(--draw-weight-floor),
+    var(--draw-weight-hair) * var(--_k, 1),
+    var(--draw-weight-cap)
+  );
 }
 
 /* ---------- dimension ----------
@@ -25,7 +33,9 @@
   --_tick-large: var(--draw-size-dim-tick-large);
   --_dim-gap: var(--draw-size-dim-gap);
 }
-.draw-dimension[data-scale="200"] { --_tick: var(--_tick-large); }
+.draw-dimension[data-scale='200'] {
+  --_tick: var(--_tick-large);
+}
 .draw-dimension__line,
 .draw-dimension__ext {
   fill: none;
@@ -51,8 +61,8 @@
    --_lv-gap above the level. Section: a level line 8 mm back to the building and 12 mm out
    (lengths inferred). FL hollow, SL filled. */
 .draw-level-mark {
-  --_lv: var(--draw-text-level);   /* triangle height = level text height (inferred) */
-  --_lv-gap: var(--draw-size-dim-gap);                  /* as the dimension text gap (inferred) */
+  --_lv: var(--draw-text-level); /* triangle height = level text height (inferred) */
+  --_lv-gap: var(--draw-size-dim-gap); /* as the dimension text gap (inferred) */
 }
 .draw-level-mark__line {
   x: calc(1px * -8);
@@ -61,14 +71,18 @@
   height: calc(var(--_pen-hair) * 1px);
   fill: var(--draw-line-secondary);
 }
-.draw-level-mark__tri-g { transform: scale(var(--_lv)); }
+.draw-level-mark__tri-g {
+  transform: scale(var(--_lv));
+}
 .draw-level-mark__tri {
   fill: none;
   stroke: var(--draw-mark-ink);
   stroke-width: calc(var(--_pen-mark) / var(--_lv) * 1px);
   stroke-linejoin: miter;
 }
-.draw-level-mark[data-type="sl"] .draw-level-mark__tri { fill: var(--draw-mark-ink); }
+.draw-level-mark[data-type='sl'] .draw-level-mark__tri {
+  fill: var(--draw-mark-ink);
+}
 .draw-level-mark__text {
   font-size: calc(var(--draw-text-level) * 1px);
   transform: translate(calc((var(--_lv) * 0.577 + 0.6) * 1px), calc(var(--_lv-gap) * -1px));
@@ -81,10 +95,18 @@
   --_d: var(--draw-size-grid-bubble);
   --_t: var(--draw-text-grid);
 }
-.draw-grid-bubble__one[data-end="top"] > .draw-grid-bubble__at { transform: translateY(calc(var(--_d) * -0.5px)); }
-.draw-grid-bubble__one[data-end="bottom"] > .draw-grid-bubble__at { transform: translateY(calc(var(--_d) * 0.5px)); }
-.draw-grid-bubble__one[data-end="left"] > .draw-grid-bubble__at { transform: translateX(calc(var(--_d) * -0.5px)); }
-.draw-grid-bubble__one[data-end="right"] > .draw-grid-bubble__at { transform: translateX(calc(var(--_d) * 0.5px)); }
+.draw-grid-bubble__one[data-end='top'] > .draw-grid-bubble__at {
+  transform: translateY(calc(var(--_d) * -0.5px));
+}
+.draw-grid-bubble__one[data-end='bottom'] > .draw-grid-bubble__at {
+  transform: translateY(calc(var(--_d) * 0.5px));
+}
+.draw-grid-bubble__one[data-end='left'] > .draw-grid-bubble__at {
+  transform: translateX(calc(var(--_d) * -0.5px));
+}
+.draw-grid-bubble__one[data-end='right'] > .draw-grid-bubble__at {
+  transform: translateX(calc(var(--_d) * 0.5px));
+}
 .draw-grid-bubble__ring {
   r: calc(var(--_d) * 0.5px);
   fill: none;
@@ -130,8 +152,13 @@
   font-size: calc(var(--draw-text-note) * 1px);
   transform: translateY(calc(var(--_d) * 0.22px + var(--draw-text-note) * 0.36px));
 }
-.draw-cad-circle__unit { transform: scale(calc(var(--_d) / 6)); }
-.draw-section-mark__pointer { fill: var(--draw-mark-ink); stroke: none; }
+.draw-cad-circle__unit {
+  transform: scale(calc(var(--_d) / 6));
+}
+.draw-section-mark__pointer {
+  fill: var(--draw-mark-ink);
+  stroke: none;
+}
 /* the cut line: a long dash and dot chain in the hair pen, secondary colour (firm CENTER-like;
    dash lengths inferred) */
 .draw-section-mark__cut {
@@ -167,7 +194,9 @@
   stroke: var(--_hatch-ink);
   stroke-width: calc(max(var(--draw-weight-floor), var(--_hatch-w)) * 1px);
 }
-.draw-hatch__dot { fill: var(--_hatch-ink); }
+.draw-hatch__dot {
+  fill: var(--_hatch-ink);
+}
 .draw-hatch__outline {
   fill: none;
   stroke: var(--_hatch-ink);

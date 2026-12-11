@@ -19,10 +19,16 @@ const RULES: [RegExp, string][] = [
     /border-(left|right)\s*:(?!\s*(var\(--line-hair\)|0\b|none))[^;]*\b(\d*\.?\d+)(px|rem)\s+solid\s+var\(--color-(accent|ink|cta|ok|warn|danger|info)/,
     'a bar on one side (selection is a faint ground, never a side bar)',
   ],
-  [/border(-[a-z]+)?\s*:\s*[12]px/, 'a 1px/2px border (use var(--line-hair) or var(--line-strong))'],
+  [
+    /border(-[a-z]+)?\s*:\s*[12]px/,
+    'a 1px/2px border (use var(--line-hair) or var(--line-strong))',
+  ],
   [/border-(left|right)-width\s*:\s*(?!var\(--line-hair\))/, 'a bar on one side'],
   [/text-transform\s*:\s*uppercase/, 'all-caps text'],
-  [/letter-spacing\s*:(?!\s*(0\b|var\(--type-tracking\)|normal))/, 'letter spacing (only 0 or the tracking role)'],
+  [
+    /letter-spacing\s*:(?!\s*(0\b|var\(--type-tracking\)|normal))/,
+    'letter spacing (only 0 or the tracking role)',
+  ],
   [
     /(linear|radial|conic)-gradient\(/,
     'a gradient (only for a sample of a foreign look, inside demo- classes)',

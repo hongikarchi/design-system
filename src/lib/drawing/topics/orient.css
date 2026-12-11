@@ -3,8 +3,14 @@
    the right panel redraws the mark. */
 
 /* north arrow: --_d is the circle's diameter, --_t the letter height, per form */
-.draw-north-arrow { --_d: var(--draw-size-north-deck); --_t: var(--draw-text-mark); }
-.draw-north-arrow[data-form="firm"] { --_d: var(--draw-size-north-firm); --_t: var(--draw-text-north); }
+.draw-north-arrow {
+  --_d: var(--draw-size-north-deck);
+  --_t: var(--draw-text-mark);
+}
+.draw-north-arrow[data-form='firm'] {
+  --_d: var(--draw-size-north-firm);
+  --_t: var(--draw-text-north);
+}
 .draw-north-arrow__ring {
   r: calc(var(--_d) * 0.5px);
   fill: none;
@@ -19,14 +25,25 @@
   fill: var(--draw-mark-ink);
 }
 /* the CAD block is drawn on a 12 mm circle and scaled to the role */
-.draw-north-arrow__block { transform: scale(calc(var(--_d) / 12)); }
+.draw-north-arrow__block {
+  transform: scale(calc(var(--_d) / 12));
+}
 .draw-north-arrow__block circle,
 .draw-north-arrow__block path {
   fill: none;
   stroke: var(--draw-mark-ink);
-  stroke-width: calc(clamp(var(--draw-weight-floor), var(--draw-weight-mark) * var(--_k, 1), var(--draw-weight-cap)) * 1px * 12 / var(--_d));
+  stroke-width: calc(
+    clamp(
+        var(--draw-weight-floor),
+        var(--draw-weight-mark) * var(--_k, 1),
+        var(--draw-weight-cap)
+      ) *
+      1px * 12 / var(--_d)
+  );
 }
-.draw-north-arrow__block .draw-north-arrow__head { fill: var(--draw-mark-ink); }
+.draw-north-arrow__block .draw-north-arrow__head {
+  fill: var(--draw-mark-ink);
+}
 .draw-north-arrow__n {
   fill: var(--draw-mark-ink);
   font-size: calc(var(--_t) * 1px);
@@ -38,10 +55,14 @@
    arrow (the source: "as tall as the scale bar"); the source gives no tick-to-figure gap, so this
    gap is inferred. 0.72 is the sans typeface's cap height per em. */
 .draw-scale-bar {
-  --_gap: calc(var(--draw-size-north-deck) - var(--draw-size-bar-tick) - var(--draw-text-bar) * 0.72);
+  --_gap: calc(
+    var(--draw-size-north-deck) - var(--draw-size-bar-tick) - var(--draw-text-bar) * 0.72
+  );
 }
 .draw-scale-bar__line,
-.draw-scale-bar__tick { fill: var(--draw-mark-ink); }
+.draw-scale-bar__tick {
+  fill: var(--draw-mark-ink);
+}
 .draw-scale-bar__line {
   x: 0;
   y: calc(var(--draw-size-bar-line) * -1px);
@@ -54,22 +75,36 @@
   width: calc(var(--draw-size-bar-line) * 1px);
   height: calc(var(--draw-size-bar-tick) * 1px);
 }
-.draw-scale-bar__tick[data-end="end"] { x: calc((var(--_L) - var(--draw-size-bar-line)) * 1px); }
+.draw-scale-bar__tick[data-end='end'] {
+  x: calc((var(--_L) - var(--draw-size-bar-line)) * 1px);
+}
 .draw-scale-bar__fig {
   fill: var(--draw-mark-ink);
   font-size: calc(var(--draw-text-bar) * 1px);
-  transform: translate(calc(var(--draw-size-bar-line) * 0.5px), calc((var(--draw-size-bar-tick) + var(--_gap)) * -1px));
+  transform: translate(
+    calc(var(--draw-size-bar-line) * 0.5px),
+    calc((var(--draw-size-bar-tick) + var(--_gap)) * -1px)
+  );
 }
-.draw-scale-bar__fig[data-end="end"] {
-  transform: translate(calc((var(--_L) - var(--draw-size-bar-line) * 0.5) * 1px), calc((var(--draw-size-bar-tick) + var(--_gap)) * -1px));
+.draw-scale-bar__fig[data-end='end'] {
+  transform: translate(
+    calc((var(--_L) - var(--draw-size-bar-line) * 0.5) * 1px),
+    calc((var(--draw-size-bar-tick) + var(--_gap)) * -1px)
+  );
 }
 /* CAD sheet: no bar, the scale as text in the scale text role */
-.draw-scale-bar__ratio { fill: var(--draw-ink); font-size: calc(var(--draw-text-scale) * 1px); }
+.draw-scale-bar__ratio {
+  fill: var(--draw-ink);
+  font-size: calc(var(--draw-text-scale) * 1px);
+}
 
 /* north/scale pair: origin at the pair's left end on the bar line. The arrow keeps its own role
    size and stands on the bar line; the bar starts a pair-gap to its right. */
 .draw-north-scale-pair__arrow {
-  transform: translate(calc(var(--draw-size-north-deck) * 0.5px), calc(var(--draw-size-north-deck) * -0.5px));
+  transform: translate(
+    calc(var(--draw-size-north-deck) * 0.5px),
+    calc(var(--draw-size-north-deck) * -0.5px)
+  );
 }
 .draw-north-scale-pair__arrow + .draw-north-scale-pair__bar {
   transform: translateX(calc((var(--draw-size-north-deck) + var(--draw-size-pair-gap)) * 1px));
