@@ -17,14 +17,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { drawing, layout, ui, type TokenGroup, type TokenRole } from '../src/tokens/tokens.ts';
 
 /** custom property (`--color-ink`) -> its value as written */
 type Decls = Record<string, string>;
-/** a role of a tokens.js registry */
-interface Role {
-  path: string;
-  type: string;
-}
 /** role path -> the value Figma gets; null where a colour could not be mixed */
 type Defs = Record<string, string | null>;
 
@@ -40,14 +36,12 @@ const block = (css: string, sel: string): Decls => {
   const m = css.match(new RegExp(sel.replace(/[[\]"]/g, '\\$&') + '[^{]*\\{([^}]*)\\}'));
   return m ? decls(m[1]!) : {};
 };
-const rolesOf = (file: string): Role[] =>
-  [...fs.readFileSync(file, 'utf8').matchAll(/path:\s*"([^"]+)",\s*type:\s*"([a-z]+)"/g)].map(
-    (m) => ({ path: m[1]!, type: m[2]! }),
-  );
+/** the roles of a registry of src/tokens/tokens.ts, in its order */
+const rolesOf = (groups: TokenGroup[]): TokenRole[] => groups.flatMap((g) => g.items);
 
 const raw = decls(read('tokens.raw.css'));
 const semantic = block(read('tokens.semantic.css'), ':root');
-const roles = rolesOf(path.join(dir, 'tokens.js'));
+const roles = rolesOf(ui);
 
 const modes: Record<string, Decls> = { default: {} };
 for (const f of fs
@@ -104,7 +98,7 @@ function resolve(value: string, scope: Decls, seen: Set<string> = new Set()): st
 }
 
 /* v is null where resolve() could not mix a colour: every branch that reads it then throws, and the caller lists it */
-function figmaValue(role: Role, v: string | null): string | null {
+function figmaValue(role: TokenRole, v: string | null): string | null {
   if (role.path === 'shadow/float') {
     const m = v!.match(
       /^(-?[\d.]+)(?:px)?\s+(-?[\d.]+)(?:px)?\s+([\d.]+)(?:px)?\s+(#[0-9a-f]{6,8})$/i,
@@ -155,7 +149,7 @@ for (const [mode, over] of Object.entries(modes)) {
 const ddir = path.join(root, 'src', 'tokens', 'drawing');
 const dread = (f: string): string => uncomment(fs.readFileSync(path.join(ddir, f), 'utf8'));
 const dcss = dread('tokens.draw.css');
-const droles = rolesOf(path.join(ddir, 'tokens.js'));
+const droles = rolesOf(drawing);
 const dbase = block(dcss, ':root');
 for (const mode of ['paper', 'deck-dark', 'cad']) {
   const scope: Decls = {
@@ -189,7 +183,7 @@ for (const mode of ['paper', 'deck-dark', 'cad']) {
    and wide-dark. Lengths are page px as bare numbers. A block is read only where its selector is exactly the one
    named, so `.layout-page[data-frame="wide"]` does not pick up `[data-frame="wide"][data-inset="document"]`. */
 const lsem = lread('tokens.semantic.css'); // ldir, lread, exact, lraw, ldoc: above, with the document modes
-const lroles = rolesOf(path.join(ldir, 'tokens.js'));
+const lroles = rolesOf(layout);
 const lbase: Decls = {
   ...raw,
   ...semantic,

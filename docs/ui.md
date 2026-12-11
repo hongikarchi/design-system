@@ -12,7 +12,7 @@ window 1600 to 1920 wide.
 |---|---|
 | `tokens.raw.css` | Level 1, raw values: the palette (light and dark), the type scale, the spacing steps. |
 | `tokens.semantic.css` | Level 2, semantic roles: what a value is for (`color/ink`, `size/control`). |
-| `tokens.js` | The list of roles with their Korean names; the on-screen editor and the Figma export read it. |
+| `src/tokens/tokens.ts` (`ui`) | The list of roles with their Korean names; the on-screen editor and the Figma export read it. The drawing and layout roles are its two other lists. |
 | `themes/<name>.css` | One theme: a small file that points roles at other values. `dark` is the default look's own dark mode; `sample` is a neutral second look that proves the re-skin. |
 | `figma/variables.json`, `figma/variables-<mode>.json` | The roles as Figma variables, one file per mode (default, then each theme), written by `scripts/export-figma-variables.ts`. Never edited by hand. |
 | `figma/components.json` | Every component's HTML: the default and each single-property variant, with its Figma variant name and the CSS files it needs. Written by `scripts/export-catalog.ts`. |
@@ -245,7 +245,7 @@ They are followed here, not restated:
 
 | What | The skill's rule | Here |
 |---|---|---|
-| Variable names | F8: `color/text/primary` is `--color-text-primary` | Every role in `tokens.js` is a Figma variable under its path. |
+| Variable names | F8: `color/text/primary` is `--color-text-primary` | Every role in `src/tokens/tokens.ts` is a Figma variable under its path. |
 | Variable file | the saved answer of `get_variable_defs`: flat JSON, name to value string | `figma/variables.json` and `figma/variables_<mode>.json`; `figma_to_html.py tokens figma/variables.json --mode dark=figma/variables-dark.json` gives back the same custom properties. |
 | Another mode | `:root[data-mode="<name>"]` | Every theme file also answers to `data-mode`, so a page built by the skill switches it unchanged. |
 | Which side leads | `link-figma-and-html` holds the switch | The values start in CSS here; once a project's Figma file exists, that skill's switch says whether Figma or HTML leads, and the files here follow it. |

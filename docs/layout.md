@@ -261,7 +261,7 @@ The UI catalogue (`../ui/index.html`) shows this system as 레이아웃 시스�
 
 | File | What |
 |---|---|
-| `tokens.js` | The `--layout-*` roles under Korean names, for the values panel and the Figma variables |
+| `src/tokens/tokens.ts` (`layout`) | The `--layout-*` roles under Korean names, for the values panel and the Figma variables |
 | `topics/sample.js` | Not a topic: the sample page every cell is cut from (`UI.lay.page`, `UI.lay.stage`), with a window on one element (`data-crop`) |
 | `topics/*.js` | One topic each: the frame, type roles, furniture, parts, A3 parts, 16:9 parts, and the templates, one cell per template |
 | `overlay.ts` | `Layout.overlay(page, {grid, slots})`: the columns and the named slots drawn over a page |
