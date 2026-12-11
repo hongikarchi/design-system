@@ -51,6 +51,8 @@ def plan(fast, only):
     if not fast:
         add("layout", "templates 1600", PY + [f"{TPL}/tpl_shot.py", "1600", "900"] + TEMPLATES, tpl_ok)
     add("layout", "template viewer presses", PY + [f"{TPL}/tpl_act.py"], lambda o: "errors: []" in o)
+    add("layout", "map for other projects", ["python", "-X", "utf8", "components/layout/tools/check_map.py"])
+    add("layout", "packed deck opens alone", PY + ["components/layout/tools/pack/check_packed.py"])
     add(None, "sample theme, templates", PY + [f"{CHECK}/theme_shot.py", "sample", "templates"])
     add(None, "dark theme, templates", PY + [f"{CHECK}/theme_shot.py", "dark", "templates"])
     if not fast:
