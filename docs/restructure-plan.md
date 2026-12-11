@@ -144,3 +144,5 @@ The Figma trial (#4) has an unmerged change to `export-figma-variables.mjs` and 
 
 | Step | Pull request | What moved |
 |---|---|---|
+| 0 | #23 | nothing moved: pack default 1600 px, this plan, `.scratch/` ignored |
+| 1 | (this) | nothing of the system moved: the web scaffold (`package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/main.tsx`, `src/pages/Home.tsx`, placeholder `src/tokens`, `tests/`, `structure.json`, `scripts/check-structure.mjs`, `docs/` set, `SKILLS.md`); `CLAUDE.md` to `AGENTS.md`; `npm run check` in `run_all.py`; `components/` a temporary exception until step 2 |

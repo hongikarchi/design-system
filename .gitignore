@@ -23,3 +23,4 @@ _tools*/
 
 # code-manager's scratch folder
 .scratch/
+coverage/

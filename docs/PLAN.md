@@ -1,0 +1,11 @@
+# design-system plan
+
+The order of the work and how each step is verified. Tasks and their status are not kept here when the project tracks work in issues.
+
+## Before a pull request
+
+`npm run check` passes.
+
+## Milestones
+
+None yet.
