@@ -10,23 +10,25 @@ window 1600 to 1920 wide.
 
 | File | What it holds |
 |---|---|
-| `tokens.raw.css` | Level 1, raw values: the palette (light and dark), the type scale, the spacing steps. |
-| `tokens.semantic.css` | Level 2, semantic roles: what a value is for (`color/ink`, `size/control`). |
+| `src/tokens/ui/tokens.raw.css` | Level 1, raw values: the palette (light and dark), the type scale, the spacing steps. |
+| `src/tokens/ui/tokens.semantic.css` | Level 2, semantic roles: what a value is for (`color/ink`, `size/control`). |
 | `src/tokens/tokens.ts` (`ui`) | The list of roles with their Korean names; the on-screen editor and the Figma export read it. The drawing and layout roles are its two other lists. |
-| `themes/<name>.css` | One theme: a small file that points roles at other values. `dark` is the default look's own dark mode; `sample` is a neutral second look that proves the re-skin. |
-| `figma/variables.json`, `figma/variables-<mode>.json` | The roles as Figma variables, one file per mode (default, then each theme), written by `scripts/export-figma-variables.ts`. Never edited by hand. |
-| `figma/components.json` | Every component's HTML: the default and each single-property variant, with its Figma variant name and the CSS files it needs. Written by `scripts/export-catalog.ts`. |
-| `ui.css`, `ui.ts`, `icons.ts`, `behaviours.ts` | What every component shares: focus, the registry and markup helpers (`ui.ts`), icons (`icons.ts`), floating surfaces, layers and the shared parts (`behaviours.ts`). |
-| `topics/<topic>.css`, `topics/<topic>.ts` | Level 3, the components of one topic, and their registry entries. `topics/index.ts` registers them in the catalogue's order. |
-| `catalog.css`, `catalog.ts`, `registry.ts`, `src/pages/Catalog.tsx` | The catalogue page. Not part of the system; nothing else may depend on it. |
-| `catalog.json` | The registry as data, written by `scripts/export-catalog.ts`. Never edited by hand. |
-| `plan.json` | The agreed topics and element ids in page order, including topics not written yet. |
+| `src/tokens/tokens.css` | The one `@import` list of every value file of the three systems, for a new page that imports its values in one line. |
+| `src/tokens/ui/themes/<name>.css` | One theme: a small file that points roles at other values. `dark` is the default look's own dark mode; `sample` is a neutral second look that proves the re-skin. |
+| `public/figma/variables.json`, `public/figma/variables-<mode>.json` | The roles as Figma variables, one file per mode (default, then each theme), written by `scripts/export-figma-variables.ts`. Never edited by hand. |
+| `public/figma/components.json` | Every component's HTML: the default and each single-property variant, with its Figma variant name and the CSS files it needs. Written by `scripts/export-catalog.ts`. |
+| `src/lib/ui/ui.css`, `ui.ts`, `icons.ts`, `behaviours.ts` | What every component shares: focus, the registry and markup helpers (`ui.ts`), icons (`icons.ts`), floating surfaces, layers and the shared parts (`behaviours.ts`). |
+| `src/lib/ui/topics/<topic>.css`, `<topic>.ts` | Level 3, the components of one topic, and their registry entries. `topics/index.ts` registers them in the catalogue's order. |
+| `public/lib/design-system.js` | The browser build that carries the UI system with the drawing and layout systems (`docs/layout.md`, "Files"). |
+| `src/lib/catalog/catalog.css`, `catalog.ts`, `registry.ts`, `src/pages/Catalog.tsx` | The catalogue page. Not part of the system; nothing else may depend on it. |
+| `src/lib/catalog/catalog.json` | The registry as data, written by `scripts/export-catalog.ts`. Never edited by hand. |
+| `src/lib/catalog/plan.json` | The agreed topics and element ids in page order, including topics not written yet. |
 
 ## Systems
 
 The design system has three systems that share one set of values and one theme mechanism.
 Templates (`src/lib/templates/`) sit on top of them. This section is the one place that says how
-they fit; each system's README says only what is its own.
+they fit; each system's doc (`docs/layout.md`, `docs/drawing.md`) says only what is its own.
 
 | System | Class prefix | Role prefix | Where |
 |---|---|---|---|
@@ -36,28 +38,29 @@ they fit; each system's README says only what is its own.
 
 ### One value frame
 
-- **Level 1, raw values.** The shared ones are in `tokens.raw.css` here. A system keeps a raw file of
-  its own only for values that are not the shared ones: `../layout/tokens.raw.css` (`--raw-doc-*`,
-  `--raw-deck-*`), `../drawing/tokens.draw.css` (`--raw-draw-*`). A value that is the same thing as a
-  shared one is not repeated: the layout system reads `--raw-font-sans`, `--raw-font-mono`,
-  `--raw-radius-lg` (cards of A) and `--raw-radius-md` (pictures of B) from here.
-- **Level 2, roles.** The shared roles are in `tokens.semantic.css`. A system adds one role group of
+- **Level 1, raw values.** The shared ones are in `src/tokens/ui/tokens.raw.css`. A system keeps a raw
+  file of its own only for values that are not the shared ones: `src/tokens/layout/tokens.raw.css`
+  (`--raw-doc-*`, `--raw-deck-*`), `src/tokens/drawing/tokens.draw.css` (`--raw-draw-*`). A value that
+  is the same thing as a shared one is not repeated: the layout system reads `--raw-font-sans`,
+  `--raw-font-mono`, `--raw-radius-lg` (cards of A) and `--raw-radius-md` (pictures of B) from the
+  shared file.
+- **Level 2, roles.** The shared roles are in `src/tokens/ui/tokens.semantic.css`. A system adds one role group of
   its own, only for what has no shared role: the document type scale and the page frame
   (`--layout-*`), the drawing pens, text heights and colours in paper mm (`--draw-*`).
 - **Level 3, components** read roles only, of the shared group and of their own system's group.
-- Every page loads, in this order: `../fonts/fonts.css`, `../ui/tokens.raw.css`,
-  `../ui/tokens.semantic.css`, then the system's own raw and role files, then its medium and parts.
-  The fonts are one set, `public/fonts/`.
+- Every page loads, in this order: `public/fonts/fonts.css`, `src/tokens/ui/tokens.raw.css`,
+  `src/tokens/ui/tokens.semantic.css`, then the system's own raw and role files, then its medium and
+  parts. The fonts are one set, `public/fonts/`.
 
 ### One theme mechanism, three media
 
-A theme is `data-theme` on the root and a file in `themes/` that re-points roles. Two things are a
+A theme is `data-theme` on the root and a file in `src/tokens/ui/themes/` that re-points roles. Two things are a
 medium rather than a theme, because they must look like what they are inside any screen:
 
 | Medium | Set on | What it fixes | Under a UI theme |
 |---|---|---|---|
 | A drawing sheet | `[data-draw-theme]` on the sheet (`paper` by default) | Paper stays white; pens and text in mm | Never changes: no `draw/*` role points at a `color/*` role |
-| A document page | `.layout-page` (`../layout/themes/document.css`), `data-mode="dark"` for a dark page | The shared colour and font roles at the documents' values; light and dark per page | Unchanged unless the theme has a page block; `themes/sample.css` has one (paper stays white, the rest from the theme), `themes/dark.css` has none |
+| A document page | `.layout-page` (`src/tokens/layout/themes/document.css`), `data-mode="dark"` for a dark page | The shared colour and font roles at the documents' values; light and dark per page | Unchanged unless the theme has a page block; `themes/sample.css` has one (paper stays white, the rest from the theme), `themes/dark.css` has none |
 | The application | `:root` | The shared roles | The theme |
 
 A role made of shared colour roles (`--layout-color-bar`) is declared on `.layout-page` too, because
@@ -89,13 +92,6 @@ name. A project may re-point them in its own theme file, roles only, with the re
 - A token group may name its system (`system: 'drawing'` for `draw/*` roles). Without it, the group
   is shared. A theme file sets roles of any system the same way.
 - The catalogue shows the systems as the top level of its tree.
-
-- The systems are listed once, in `ui.ts` (`UI.system(...)`). A topic says which one it belongs to:
-  `UI.topic({ system: 'drawing', ... })`. Without `system` it belongs to `ui`.
-- `UI.attrs(id, p)` and `catalog.json` use the item's own prefix, so a drawing mark is
-  `class="draw-north-arrow"`, never `ui-`.
-- A token group may name its system (`system: 'drawing'` for `draw/*` roles). Without it, the group
-  is shared. A theme file sets roles of any system the same way.
 
 ## Names: one rule for HTML and Figma
 
@@ -141,7 +137,7 @@ a sign. The component files never name the application.
 
 ## An item
 
-The fields are listed once, in the comment at the top of `topics/basics.ts`. Three topics are the
+The fields are listed once, in the comment at the top of `src/lib/ui/topics/basics.ts`. Three topics are the
 standard every other topic is held to: `basics` (plain parts), `form` (controls with state),
 `feedback` (things that open over the page).
 
@@ -196,7 +192,7 @@ a phone, three rows of a list), not the whole screen.
 
 ## Themes
 
-A theme is one file, `themes/<name>.css`, with one rule:
+A theme is one file, `src/tokens/ui/themes/<name>.css`, with one rule:
 
 ```css
 :root[data-theme="name"], :root[data-mode="name"] { --color-ground: …; --color-ink: …; --radius-s: …; }
@@ -209,18 +205,19 @@ writes this file ("테마 파일로 받기"). Figma variables come from `scripts
 
 | What | Where it lives in the project | Rule |
 |---|---|---|
-| The system | a copy of `src/lib/ui/` (without `catalog.*`, `index.html`) | Not edited in the project. A fix goes back here. |
+| The system | a copy of `src/tokens/`, `public/fonts/`, `public/lib/design-system.js` and the CSS of `src/lib/ui/` (what a project can take today: `docs/restructure-plan.md`, "Where the code-manager rules will still fail") | Not edited in the project. A fix goes back here. |
 | The project's look | `ui/themes/<project>.css` | Roles only. Loaded after `tokens.semantic.css`. |
 | A part only this project has | `ui/project/<name>.css` and `.js` | Class `ui-<project>-<name>`; registered with `UI.topic` so it shows in the catalogue. |
 | A part the project wants different | first a theme value; if that is not enough, `ui/project/overrides.js` and `.css` | The override replaces that one entry and nothing else (below). |
 
-What a project must not fork: `ui.js`, `ui.css`, `tokens.semantic.css` role names, and any
-`topics/*` file. Renaming a role or an id breaks the link to that project's Figma file.
+What a project must not fork: the browser build and any file of `src/lib/ui/` (`ui.ts`, `ui.css`, the
+topics), and the role names of `tokens.semantic.css`. Renaming a role or an id breaks the link to
+that project's Figma file.
 
 A project override is written after the topics are loaded, one entry at a time:
 
 ```js
-// ui/project/overrides.js: loaded after topics/*.js
+// ui/project/overrides.js: loaded after public/lib/design-system.js
 Object.assign(UI.items.get('button'), {
   props: { ...UI.items.get('button').props, variant: ['primary', 'secondary', 'ghost', 'danger', 'outline'] },
   render: p => `<button type="button" ${UI.attrs('button', p)}>…</button>`
@@ -233,8 +230,9 @@ Its CSS (`ui/project/overrides.css`, loaded after `topics/*.css`) styles only th
 ## Figma
 
 No Figma library file is kept. Figma is built on demand from the data here, with the skills below:
-`figma/variables*.json` give the variables, `figma/components.json` gives every component's
-variants as HTML with their Figma names, and `catalog.json` gives the properties, parts and roles.
+`public/figma/variables*.json` give the variables, `public/figma/components.json` gives every
+component's variants as HTML with their Figma names, and `src/lib/catalog/catalog.json` gives the
+properties, parts and roles.
 A project that changes only its theme re-uses all of it and exports only its own variable mode; a
 project with an override runs `scripts/export-catalog.ts` on its own copy, and only that entry differs.
 
@@ -246,7 +244,7 @@ They are followed here, not restated:
 | What | The skill's rule | Here |
 |---|---|---|
 | Variable names | F8: `color/text/primary` is `--color-text-primary` | Every role in `src/tokens/tokens.ts` is a Figma variable under its path. |
-| Variable file | the saved answer of `get_variable_defs`: flat JSON, name to value string | `figma/variables.json` and `figma/variables_<mode>.json`; `figma_to_html.py tokens figma/variables.json --mode dark=figma/variables-dark.json` gives back the same custom properties. |
+| Variable file | the saved answer of `get_variable_defs`: flat JSON, name to value string | `public/figma/variables.json` and `public/figma/variables-<mode>.json`; `figma_to_html.py tokens public/figma/variables.json --mode dark=public/figma/variables-dark.json` gives back the same custom properties. |
 | Another mode | `:root[data-mode="<name>"]` | Every theme file also answers to `data-mode`, so a page built by the skill switches it unchanged. |
 | Which side leads | `link-figma-and-html` holds the switch | The values start in CSS here; once a project's Figma file exists, that skill's switch says whether Figma or HTML leads, and the files here follow it. |
 | Role layers in a frame | `<role>:<name>` (section 2) | Not used inside components; they apply to the pages a project builds from them. |
@@ -262,17 +260,13 @@ Extensions (not in the skills; this system adds them):
 
 ## Checks
 
+After a change to the registry or the values, write the exports again:
+
 ```
-node scripts/export-catalog.ts                                          writes catalog.json, figma/components.json
-node scripts/export-figma-variables.ts                                  writes figma/variables.json, variables-<mode>.json
-node scripts/check/check.ts --app --topic <topic> --size 1920x1080
-node scripts/check/lint-look.ts [topic]                                look rules per stylesheet
-node scripts/check/theme-shot.ts sample
+node scripts/export-catalog.ts            writes src/lib/catalog/catalog.json, public/figma/components.json
+node scripts/export-figma-variables.ts    writes public/figma/variables.json, variables-<mode>.json
 ```
 
-`check.ts` prints script errors, registry mistakes (names, missing fields, unknown roles), raw values in
-a topic's stylesheet, and samples that overflow their cell, then saves a screenshot. `lint-look.ts`
-catches side bars, thick borders, all-caps, letter spacing, gradients and extra shadows, and lists
-every use of the point colour for a person to judge; a line judged acceptable carries
-`/* look: ok, <reason> */`. `theme-shot.ts` counts elements still drawn in default colours under
-another theme: anything above 0 is a hard-coded value. The full list of checks, the drawing probes among them, is in `tools/check/README.md`.
+The checks (registry and cell fit, the look rules, themes, the drawing probes) and how to run them
+are listed once, in `scripts/check/README.md`. A look line judged acceptable carries
+`/* look: ok, <reason> */`.

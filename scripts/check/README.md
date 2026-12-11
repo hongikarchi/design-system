@@ -10,7 +10,7 @@ The catalogue and the template viewer are React pages, so the checks open them s
 npm run check:all
 ```
 
-It prints one line per check (`ok` or `FAIL`, the time, the check's last line) and `all passed` at the end; the full output of each check is in `_check_shots/logs/`. About five minutes. `npm run check:all -- --fast` leaves out the 1600 x 900 and dark repeats and the theme pass over every topic (about two minutes); `-- --only ui|drawing|layout` runs the checks of one system and the shared ones.
+It prints one line per check (`ok` or `FAIL`, the time, the check's last line) and `all passed` at the end; the full output of each check is in `_check_shots/logs/`. About four and a half minutes. `npm run check:all -- --fast` leaves out the 1600 x 900 and dark repeats and the theme pass over every topic (about two minutes); `-- --only ui|drawing|layout` runs the checks of one system and the shared ones.
 
 Before a pull request run what covers the change: `--only <system>` for one system's files; the whole run when the shared values, the catalogue (`src/lib/catalog/catalog.ts`, `catalog.css`, `src/pages/`, `src/lib/ui/ui.ts`, `behaviours.ts`) or a theme changed.
 

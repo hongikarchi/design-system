@@ -2,6 +2,14 @@
 
 How the project looks. This repository is the design system itself: its look is taken from the office's own finished work, never invented (`AGENTS.md`).
 
-Design system: this repository. The values and the three systems are described in `docs/ui.md` ("Systems"), `docs/layout.md` and `docs/drawing.md`; the move into `src/tokens` and `src/lib` runs by `docs/restructure-plan.md`.
+Design system: this repository. How the three systems share one value frame, and what each keeps on purpose, is in `docs/ui.md`, "Systems"; each system's own rules are in `docs/ui.md`, `docs/layout.md` and `docs/drawing.md`.
 
-- `src/tokens` holds the real values (`ui/`, `layout/`, `drawing/`); the scaffold's placeholder `tokens.css` and `tokens.ts` stay until step 3 of that plan replaces them. Nothing uses the placeholders.
+| What | Where |
+|---|---|
+| Values: raw values and roles per system | `src/tokens/ui/`, `src/tokens/layout/`, `src/tokens/drawing/`; `src/tokens/tokens.css` imports them all, `src/tokens/tokens.ts` lists the roles with their Korean names |
+| The UI, drawing and layout systems | `src/lib/ui/`, `src/lib/drawing/`, `src/lib/layout/` |
+| Page templates | `src/lib/templates/` |
+| Fonts | `public/fonts/` |
+| The browser build for pages opened from disk | `public/lib/design-system.js` (`docs/layout.md`, "Files") |
+| Figma variables and components, generated | `public/figma/` |
+| The catalogue and the template viewer | `src/pages/` over `src/lib/catalog/` and `src/lib/templates/viewer.ts` |

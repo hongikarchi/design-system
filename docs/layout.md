@@ -1,6 +1,6 @@
 # Layout system
 
-The frame of a page and the parts pages are made of, taken from the office's two finished documents. Page templates built on it are in `../templates/`; open `../templates/index.html` to see them.
+The frame of a page and the parts pages are made of, taken from the office's two finished documents. Page templates built on it are in `src/lib/templates/`; the template viewer shows them (`/templates` of `npm run dev`, `src/pages/Templates.tsx`).
 
 Nothing here names a project. Nothing here carries a client's identity: no client logo, no brand graphics, no brand palette or accent, no brand typeface. The logo slot holds the office's own mark.
 
@@ -141,7 +141,7 @@ A picture that is not given is a grey box. That is the rule for samples: grey bo
 
 ### Marks of the drawing system
 
-North arrow, scale bar, numbered mark, leader and legend belong to the drawing system (`../drawing/`, class prefix `draw-`). A template never draws them: it calls a helper of `layout.js`, and the helper puts in the drawing system's own mark (`UI.draw.north`, `UI.draw.bar`, `UI.draw.mark`, `UI.draw.leader`, `UI.draw.key`) as an inline svg in paper mm, without the sheet's paper or sample ground.
+North arrow, scale bar, numbered mark, leader and legend belong to the drawing system (`src/lib/drawing/`, `docs/drawing.md`, class prefix `draw-`). A template never draws them: it calls a helper of `layout.ts`, and the helper puts in the drawing system's own mark (`UI.draw.north`, `UI.draw.bar`, `UI.draw.mark`, `UI.draw.leader`, `UI.draw.key`) as an inline svg in paper mm, without the sheet's paper or sample ground.
 
 | Helper | Gives | Options |
 |---|---|---|
@@ -244,7 +244,7 @@ export const pictureRow = {
 } satisfies Template;
 ```
 
-A new template is added to `src/lib/templates/index.ts`, and `npm run build:lib` puts it into the browser build.
+A new template is added to `src/lib/templates/index.ts`, its CSS to the two page lists (`src/pages/catalog.css`, `templates.css`), and `npm run build:lib` puts it into the browser build.
 
 `Layout.page("picture-row", { frame: "a3", slots: { ... } })` returns the page's HTML; call `Layout.ready()` once pages are in the document.
 
@@ -257,16 +257,16 @@ Rules that have already cost time:
 
 ## In the catalogue
 
-The UI catalogue (`../ui/index.html`) shows this system as 레이아웃 시스템, next to the UI and drawing systems.
+The catalogue (`src/pages/Catalog.tsx`; how to open it: `docs/ui.md`) shows this system as 레이아웃 시스템, next to the UI and drawing systems.
 
 | File | What |
 |---|---|
 | `src/tokens/tokens.ts` (`layout`) | The `--layout-*` roles under Korean names, for the values panel and the Figma variables |
-| `topics/sample.js` | Not a topic: the sample page every cell is cut from (`UI.lay.page`, `UI.lay.stage`), with a window on one element (`data-crop`) |
-| `topics/*.js` | One topic each: the frame, type roles, furniture, parts, A3 parts, 16:9 parts, and the templates, one cell per template |
-| `overlay.ts` | `Layout.overlay(page, {grid, slots})`: the columns and the named slots drawn over a page |
+| `src/lib/catalog/layout/sample.ts` | Not a topic: the sample page every cell is cut from (`UI.lay.page`, `UI.lay.stage`), with a window on one element (`data-crop`) |
+| `src/lib/catalog/layout/*.ts` | One topic each: the frame, type roles, furniture, parts, A3 parts, 16:9 parts, and the templates, one cell per template; `index.ts` registers them |
+| `src/lib/layout/overlay.ts` | `Layout.overlay(page, {grid, slots})`: the columns and the named slots drawn over a page |
 
-A template cell opens large with its corner button, a double click, or `#big=template-<id>` in the address: the frame switch shows only the frames the template has, and G and S switch the grid and the slots. A new template shows up there by itself once `index.html` loads its CSS and JS. A new part needs an item in its topic file; `scripts/sync-tokens.ts` fills in the roles it uses.
+A template cell opens large with its corner button, a double click, or `#big=template-<id>` in the address: the frame switch shows only the frames the template has, and G and S switch the grid and the slots. A new template shows up there by itself once it is added as "Writing a template" says. A new part needs an item in its topic file; `scripts/sync-tokens.ts` fills in the roles it uses.
 
 ## Planning a screen before building it
 
