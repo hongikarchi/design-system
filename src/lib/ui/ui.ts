@@ -7,7 +7,7 @@
      UI.catalog()                                          the registry as plain data (catalog.json)
    Markup helpers, for an item's render(p) and stage(p)
      UI.attrs(id, p)     -> class="ui-<id>" data-<prop>="<value>" ...   (the HTML side of a Figma variant)
-     UI.icon(name)       -> a line icon on a 24 unit grid (lucide; scripts/import-icons.mjs)   UI.icons({ name: "<path .../>" }) adds more
+     UI.icon(name)       -> a line icon on a 24 unit grid (lucide; scripts/import-icons.ts)   UI.icons({ name: "<path .../>" }) adds more
      UI.pic()            -> a plain grey box that stands for a picture (any name argument is ignored)
      UI.esc(text)        UI.uid(prefix)
    Behaviour (behaviours.ts)

@@ -30,7 +30,7 @@ tracked. The ones worth keeping are listed under "For the office's skills" and "
 
 ### 1. Registry to Figma
 
-1. Variables: `node scripts/export-figma-variables.mjs` writes the JSON per mode to `public/figma/` (this change adds
+1. Variables: `node scripts/export-figma-variables.ts` writes the JSON per mode to `public/figma/` (this change adds
    the modes `document`, `document-dark`, `document-wide-dark`, read from `src/tokens/layout/themes/document.css`; before
    it no mode held the deck's colours). One `use_figma` per collection creates or updates `ds-trial · UI` (light,
    dark, sample, document, document-dark, document-wide-dark), `ds-trial · Layout` (a3, wide, dark, wide-dark) and

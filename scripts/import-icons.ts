@@ -1,7 +1,7 @@
 /* Rewrites the icon table in icons.ts from the lucide icon set (ISC licence, see LICENSES/lucide.txt).
    The names on the left are the system's own, the names on the right are lucide's.
 
-     node scripts/import-icons.mjs <path to node_modules/lucide>
+     node scripts/import-icons.ts <path to node_modules/lucide>
 
    The lucide files are read as text; nothing in that package is run or changed. */
 
@@ -9,12 +9,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+/** one node of a lucide icon: its tag and attributes (`key` is lucide's own and left out) */
+type IconNode = [tag: string, attributes: Record<string, string | number>];
+
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'lib', 'ui');
 const lucide = process.argv[2];
-if (!lucide) { console.error('usage: node import-icons.mjs <path to node_modules/lucide>'); process.exit(1); }
+if (!lucide) {
+  console.error('usage: node import-icons.ts <path to node_modules/lucide>');
+  process.exit(1);
+}
 
 /* system name: lucide name (the same when one word is given) */
-const MAP = `
+const MAP: [name: string, source: string][] = `
 menu close:x chevron-down chevron-up chevron-right chevron-left chevrons-up-down
 arrow-up arrow-down arrow-right arrow-left arrow-up-right arrow-up-down corner-down-left
 search check plus minus more-vertical:ellipsis-vertical more-horizontal:ellipsis
@@ -33,25 +39,48 @@ package truck receipt gift trophy award flag banknote party-popper
 bold italic underline type align-left:text-align-start align-center:text-align-center align-right:text-align-end
 table columns:columns-2 rows:rows-2 kanban:square-kanban gallery:gallery-horizontal
 phone monitor tablet bell-off volume:volume-2 camera map shield:shield-check
-`.trim().split(/\s+/).map(s => s.split(':')).map(([a, b]) => [a, b || a]);
+`
+  .trim()
+  .split(/\s+/)
+  .map((s) => s.split(':'))
+  .map(([a, b]) => [a!, b || a!]);
 
-const esc = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-const lines = [], missing = [];
+const esc = (v: string | number): string =>
+  String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+const lines: string[] = [],
+  missing: string[] = [];
 for (const [name, source] of MAP) {
   const file = path.join(lucide, 'dist', 'esm', 'icons', source + '.mjs');
-  if (!fs.existsSync(file)) { missing.push(`${name} (${source})`); continue; }
+  if (!fs.existsSync(file)) {
+    missing.push(`${name} (${source})`);
+    continue;
+  }
   const text = fs.readFileSync(file, 'utf8');
   const m = text.match(/=\s*(\[[\s\S]*?\]);\s*\n\s*export/);
-  if (!m) { missing.push(`${name} (${source}: not understood)`); continue; }
-  const nodes = new Function('return ' + m[1])();   /* a plain array literal of [tag, attributes] */
-  const svg = nodes.map(([tag, a]) => `<${tag}${Object.entries(a).filter(([k]) => k !== 'key').map(([k, v]) => ` ${k}="${esc(v)}"`).join('')}/>`).join('');
+  if (!m) {
+    missing.push(`${name} (${source}: not understood)`);
+    continue;
+  }
+  const nodes = new Function(
+    'return ' + m[1],
+  )() as IconNode[]; /* a plain array literal of [tag, attributes] */
+  const svg = nodes
+    .map(
+      ([tag, a]) =>
+        `<${tag}${Object.entries(a)
+          .filter(([k]) => k !== 'key')
+          .map(([k, v]) => ` ${k}="${esc(v)}"`)
+          .join('')}/>`,
+    )
+    .join('');
   lines.push(`  ${/^[a-z]+$/.test(name) ? name : `'${name}'`}: '${svg}'`);
 }
 
 const file = path.join(dir, 'icons.ts');
 const src = fs.readFileSync(file, 'utf8');
 const open = 'export const iconDefs: Record<string, string> = {';
-const a = src.indexOf(open), b = src.indexOf('\n};', a);
+const a = src.indexOf(open),
+  b = src.indexOf('\n};', a);
 if (a < 0 || b < 0) throw new Error('icons.ts: the icon table was not found');
 fs.writeFileSync(file, src.slice(0, a) + open + '\n' + lines.join(',\n') + src.slice(b));
 console.log(`icons.ts: ${lines.length} icons from lucide`);

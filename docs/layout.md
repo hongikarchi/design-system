@@ -266,7 +266,7 @@ The UI catalogue (`../ui/index.html`) shows this system as 레이아웃 시스�
 | `topics/*.js` | One topic each: the frame, type roles, furniture, parts, A3 parts, 16:9 parts, and the templates, one cell per template |
 | `overlay.ts` | `Layout.overlay(page, {grid, slots})`: the columns and the named slots drawn over a page |
 
-A template cell opens large with its corner button, a double click, or `#big=template-<id>` in the address: the frame switch shows only the frames the template has, and G and S switch the grid and the slots. A new template shows up there by itself once `index.html` loads its CSS and JS. A new part needs an item in its topic file; `tools/sync-tokens.mjs` fills in the roles it uses.
+A template cell opens large with its corner button, a double click, or `#big=template-<id>` in the address: the frame switch shows only the frames the template has, and G and S switch the grid and the slots. A new template shows up there by itself once `index.html` loads its CSS and JS. A new part needs an item in its topic file; `scripts/sync-tokens.ts` fills in the roles it uses.
 
 ## Planning a screen before building it
 

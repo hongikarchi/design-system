@@ -14,7 +14,7 @@ window 1600 to 1920 wide.
 | `tokens.semantic.css` | Level 2, semantic roles: what a value is for (`color/ink`, `size/control`). |
 | `tokens.js` | The list of roles with their Korean names; the on-screen editor and the Figma export read it. |
 | `themes/<name>.css` | One theme: a small file that points roles at other values. `dark` is the default look's own dark mode; `sample` is a neutral second look that proves the re-skin. |
-| `figma/variables.json`, `figma/variables_<mode>.json` | The roles as Figma variables, one file per mode (default, then each theme), written by `tools/export-figma-variables.mjs`. Never edited by hand. |
+| `figma/variables.json`, `figma/variables-<mode>.json` | The roles as Figma variables, one file per mode (default, then each theme), written by `scripts/export-figma-variables.ts`. Never edited by hand. |
 | `figma/components.json` | Every component's HTML: the default and each single-property variant, with its Figma variant name and the CSS files it needs. Written by `tools/export-catalog.mjs`. |
 | `ui.css`, `ui.ts`, `icons.ts`, `behaviours.ts` | What every component shares: focus, the registry and markup helpers (`ui.ts`), icons (`icons.ts`), floating surfaces, layers and the shared parts (`behaviours.ts`). |
 | `topics/<topic>.css`, `topics/<topic>.ts` | Level 3, the components of one topic, and their registry entries. `topics/index.ts` registers them in the catalogue's order. |
@@ -203,7 +203,7 @@ A theme is one file, `themes/<name>.css`, with one rule:
 ```
 
 It may set roles only, never a component's class. The editor on the page changes roles live and
-writes this file ("테마 파일로 받기"). Figma variables come from `tools/export-figma-variables.mjs` (see Figma).
+writes this file ("테마 파일로 받기"). Figma variables come from `scripts/export-figma-variables.ts` (see Figma).
 
 ## Using it in a project
 
@@ -264,7 +264,7 @@ Extensions (not in the skills; this system adds them):
 
 ```
 node scripts/export-catalog.mjs                                         writes catalog.json, figma/components.json
-node scripts/export-figma-variables.mjs                                 writes figma/variables.json, variables_<mode>.json
+node scripts/export-figma-variables.ts                                  writes figma/variables.json, variables-<mode>.json
 uv run --no-project --with playwright python -X utf8 scripts/check/check.py --app --topic <topic> --size 1920x1080
 python -X utf8 scripts/check/lint_look.py [topic]                      look rules per stylesheet
 uv run --no-project --with playwright python -X utf8 scripts/check/theme_shot.py sample

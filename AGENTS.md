@@ -45,7 +45,7 @@ Each line is its own track with its own issues and branches.
 
 ## Environment
 
-Node 22 or newer. `npm install`, then `npm run dev`. The commands are the `scripts` of `package.json`. The pages of the systems still open from disk by double-click, with no install.
+Node 22.18 or newer (the tools in `scripts/` are TypeScript that Node runs directly). `npm install`, then `npm run dev`. The commands are the `scripts` of `package.json`. The pages of the systems still open from disk by double-click, with no install.
 
 ## Language
 
