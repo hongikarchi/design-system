@@ -243,7 +243,7 @@ export function draw(host: HTMLElement): void {
     const g = el('g', { class: 'layout-lane-graph__node', 'data-kind': e.kind, 'data-weight': e.weight }, gNode);
     go(g, e.src.go);
     if (e.kind === 'head') el('path', { class: 'layout-lane-graph__ring', 'data-cat': cat, d: circle(x, ny, r + 3.5 * K) }, g);
-    el('path', { class: 'layout-lane-graph__mark', 'data-cat': cat, 'data-open': e.kind === 'fork' || e.kind === 'drop' ? '1' : null, d: circle(x, ny, r) }, g);
+    el('path', { class: 'layout-lane-graph__mark', 'data-cat': cat, 'data-hollow': e.kind === 'fork' || e.kind === 'drop' ? '1' : null, d: circle(x, ny, r) }, g);
     if (e.kind === 'drop') { const dd = r + 2.5 * K; el('path', { class: 'layout-lane-graph__strike', 'data-cat': cat, d: 'M' + (x - dd) + ',' + (ny + dd) + 'L' + (x + dd) + ',' + (ny - dd) }, g); }
     if (e.src.title) el('title', {}, g).textContent = e.src.date + '  ' + e.src.title;
     taken.push({ x0: x - r - 2, x1: x + r + 2, y0: ny - r - 2, y1: ny + r + 2 });

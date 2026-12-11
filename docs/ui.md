@@ -16,8 +16,8 @@ window 1600 to 1920 wide.
 | `themes/<name>.css` | One theme: a small file that points roles at other values. `dark` is the default look's own dark mode; `sample` is a neutral second look that proves the re-skin. |
 | `figma/variables.json`, `figma/variables_<mode>.json` | The roles as Figma variables, one file per mode (default, then each theme), written by `tools/export-figma-variables.mjs`. Never edited by hand. |
 | `figma/components.json` | Every component's HTML: the default and each single-property variant, with its Figma variant name and the CSS files it needs. Written by `tools/export-catalog.mjs`. |
-| `ui.css`, `ui.js` | What every component shares: focus, icons, floating surfaces, layers, the registry. |
-| `topics/<topic>.css`, `topics/<topic>.js` | Level 3, the components of one topic, and their registry entries. |
+| `ui.css`, `ui.ts`, `icons.ts`, `behaviours.ts` | What every component shares: focus, the registry and markup helpers (`ui.ts`), icons (`icons.ts`), floating surfaces, layers and the shared parts (`behaviours.ts`). |
+| `topics/<topic>.css`, `topics/<topic>.ts` | Level 3, the components of one topic, and their registry entries. `topics/index.ts` registers them in the catalogue's order. |
 | `catalog.css`, `catalog.js`, `index.html` | The catalogue page. Not part of the system; nothing else may depend on it. |
 | `catalog.json` | The registry as data, written by `tools/export-catalog.mjs`. Never edited by hand. |
 | `plan.json` | The agreed topics and element ids in page order, including topics not written yet. |
@@ -82,7 +82,7 @@ name. A project may re-point them in its own theme file, roles only, with the re
 | Colours | warm greys, coral `#d0664a` | white paper, ink `#16181d`, the office's accent `#ff4d1a` | white paper, ink `#231f20` | The documents' and the firm's own values; same roles, another medium |
 | Dark | a theme of the whole screen | a mode of one page | no dark paper (`deck-dark` is a sheet theme) | A document mixes light and dark pages |
 
-- The systems are listed once, in `ui.js` (`UI.system(...)`). A topic says which one it belongs to:
+- The systems are listed once, in `ui.ts` (`UI.system(...)`). A topic says which one it belongs to:
   `UI.topic({ system: 'drawing', ... })`. Without `system` it belongs to `ui`.
 - `UI.attrs(id, p)` and `catalog.json` use the item's own prefix, so a drawing mark is
   `class="draw-north-arrow"`, never `ui-`.
@@ -90,7 +90,7 @@ name. A project may re-point them in its own theme file, roles only, with the re
   is shared. A theme file sets roles of any system the same way.
 - The catalogue shows the systems as the top level of its tree.
 
-- The systems are listed once, in `ui.js` (`UI.system(...)`). A topic says which one it belongs to:
+- The systems are listed once, in `ui.ts` (`UI.system(...)`). A topic says which one it belongs to:
   `UI.topic({ system: 'drawing', ... })`. Without `system` it belongs to `ui`.
 - `UI.attrs(id, p)` and `catalog.json` use the item's own prefix, so a drawing mark is
   `class="draw-north-arrow"`, never `ui-`.
@@ -141,7 +141,7 @@ a sign. The component files never name the application.
 
 ## An item
 
-The fields are listed once, in the comment at the top of `topics/basics.js`. Three topics are the
+The fields are listed once, in the comment at the top of `topics/basics.ts`. Three topics are the
 standard every other topic is held to: `basics` (plain parts), `form` (controls with state),
 `feedback` (things that open over the page).
 
@@ -170,7 +170,7 @@ Focus is drawn once in `ui.css` for `:focus-visible` and `[data-state="focus"]`.
 
 - `data-ui="name"` on an element runs the part registered with `UI.part('name', el => { ... })`.
   A part name is the item id, or `<topic>-<what>` for a sample-only behaviour.
-- Shared parts and attributes are listed at the top of `ui.js` (menu, tabs, radios, pick,
+- Shared parts and attributes are listed at the top of `ui.ts` and live in `behaviours.ts` (menu, tabs, radios, pick,
   `data-toggle`, `data-open`, `data-close`, `data-toast`, `data-snackbar`).
 - Everything works from the keyboard: real `<button>`, `<input>`, `<a>`, `<details>`, `<dialog>`
   first; ARIA roles only where no element exists.

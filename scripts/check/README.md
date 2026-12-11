@@ -10,7 +10,7 @@ uv run --no-project --with playwright python -X utf8 scripts/check/run_all.py
 
 It prints one line per check (`ok` or `FAIL`, the time, the check's last line) and `all passed` at the end; the full output of each check is in `_check_shots/logs/`. About five minutes. `--fast` leaves out the 1600 x 900 and dark repeats and the theme pass over every topic (about two minutes); `--only ui|drawing|layout` runs the checks of one system and the shared ones.
 
-Before a pull request run what covers the change: `--only <system>` for one system's files; the whole run when the shared values, the catalogue (`catalog.js`, `catalog.css`, `ui.js`) or a theme changed.
+Before a pull request run what covers the change: `--only <system>` for one system's files; the whole run when the shared values, the catalogue (`catalog.js`, `catalog.css`, `src/lib/ui/ui.ts`, `behaviours.ts`) or a theme changed.
 
 ## One check at a time
 
@@ -35,4 +35,4 @@ uv run --no-project --with playwright python -X utf8 scripts/check/<script> [opt
 
 The template ids with their frames, for `tpl_shot.py`, are listed once in `run_all.py` (`TEMPLATES`).
 
-`deck_shot.py` is not part of `run_all.py`: the page it checks is a project's (`examples/<project>/index.html`), and a project's pictures are not in git, so it runs only on a PC that has them. Run it at 1920 x 1080 and at 1600 x 900 after a change to the page, to `src/lib/layout/deck.js` or to a template the page uses.
+`deck_shot.py` is not part of `run_all.py`: the page it checks is a project's (`examples/<project>/index.html`), and a project's pictures are not in git, so it runs only on a PC that has them. Run it at 1920 x 1080 and at 1600 x 900 after a change to the page, to `src/lib/layout/deck.ts` or to a template the page uses.

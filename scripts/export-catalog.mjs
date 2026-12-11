@@ -2,8 +2,9 @@
    and figma/components.json: for every component, the HTML of its default and of each
    single-property variant, plus the CSS files it needs. Together with figma/variables*.json
    this is enough to build the Figma component set without opening the page.
-   The registry lives in ui.js, tokens.js and topics/*.js; this runs them without a browser and
-   saves what UI.catalog() returns. Topics are read in the order index.html loads them.
+   The registry lives in the browser build (public/lib/design-system.js: src/lib/ui, src/lib/drawing), the tokens.js
+   registries and the layout catalogue topics; this runs the scripts catalog.html loads, in its order, without a browser
+   and saves what UI.catalog() returns.
 
      node scripts/export-catalog.mjs */
 
