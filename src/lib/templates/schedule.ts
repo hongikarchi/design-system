@@ -4,7 +4,10 @@
    Parts: title, lead, layout-schedule (schedule.css, Layout.h.schedule); or, by the graph slot, layout-lane-graph
    (lane-graph.css, Layout.h.laneGraph): the same frame with lanes in place of rows, for work that was handed between
    parties and attempts that were dropped, which a table of bars cannot show. */
-Layout.template({
+import { Layout, type Template } from '../layout/layout';
+import type { Row } from '../layout/schedule';
+
+export const schedule = {
   id: "schedule", name: "일정표", documents: "both", frames: ["a3", "wide"], inset: "document",
   slots: {
     title: "the page's title",
@@ -14,7 +17,7 @@ Layout.template({
     graph: "in place of the table: a lane graph, as Layout.h.laneGraph takes it (src/lib/layout/lane-graph.ts): first, lanes, phases, events, legend. Lanes are rows, days are columns; it fills the content area"
   },
   sample: function (frame, h) {
-    var months = function (from, n) { return h.times(n, function (i) { return String((from - 1 + i) % 12 + 1); }); };
+    var months = function (from: number, n: number) { return h.times(n, function (i) { return String((from - 1 + i) % 12 + 1); }); };
     if (frame === "wide") return { title: "전체 일정", lead: h.words.lead, schedule: {
       cols: 14, years: [{ name: "첫 해", n: 2 }, { name: "둘째 해", n: 12 }], months: months(11, 14).map(function (m) { return m + "월"; }),
       rows: [
@@ -25,8 +28,8 @@ Layout.template({
       ],
       legend: [{ name: "보고" }, { kind: "decision", name: "결정" }, { kind: "key", name: "중요한 날" }]
     } };
-    var q = ["1분기", "2분기", "3분기", "4분기"], rows = [{ section: "주요 일정" }];
-    [[0, 6, 6, 8], [3, 5, 8, 6], [6, 4, 10, 8], [12, 12, 0, 0]].forEach(function (r, i) {
+    var q = ["1분기", "2분기", "3분기", "4분기"], rows: Row[] = [{ section: "주요 일정" }];
+    ([[0, 6, 6, 8], [3, 5, 8, 6], [6, 4, 10, 8], [12, 12, 0, 0]] satisfies [number, number, number, number][]).forEach(function (r, i) {
       rows.push({ name: "일의 이름 " + (i + 1), bars: [{ a: r[0], n: r[1], name: "단계", tone: i % 2 ? 1 : 0 }].concat(r[3] ? [{ a: r[2] + (i ? 4 : 0), n: r[3], name: "단계", tone: 3 }] : []), lines: i === 2 ? [{ x: 18, name: "중요한 날", kind: "key" }] : [] });
     });
     rows.push({ section: "허가와 심의" });
@@ -38,5 +41,5 @@ Layout.template({
       rows: rows, notes: ["표 아래 붙이는 말이 놓이는 자리입니다.", "표 아래 붙이는 말이 놓이는 자리입니다."]
     } };
   },
-  body: function (s, frame, h) { return s.graph ? h.laneGraph(s.graph, { slot: "graph" }) : h.schedule(s.schedule, { density: s.density, slot: "schedule" }); }
-});
+  body: function (s, frame, h) { return s.graph ? h.laneGraph!(s.graph, { slot: "graph" }) : h.schedule!(s.schedule, { density: s.density, slot: "schedule" }); }
+} satisfies Template;

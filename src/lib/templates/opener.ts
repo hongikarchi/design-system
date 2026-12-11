@@ -4,7 +4,11 @@
    Source: [A] build.py:449-460 (.hst, .hrow, .hev), :443-447 (the dark page and the shade over its picture); page 05
    for where the name stands.
    Parts: layout-bleed, layout-picture, layout-history (parts.a3.css), type roles title, lead, label. */
-Layout.template({
+import { Layout, type Picture, type Template } from '../layout/layout';
+
+interface HistoryItem extends Picture { year?: string; name?: string; state?: string | null }
+
+export const opener = {
   id: "opener", name: "여는 쪽", documents: "a3", frames: ["a3"], mode: "dark", header: false,
   slots: {
     picture: "the picture behind the whole page { src }",
@@ -24,9 +28,9 @@ Layout.template({
         '<div class="template-opener__centre"><h1 class="layout-title" data-slot="name">' + h.esc(s.name) + "</h1>" +
         '<p class="layout-lead template-opener__line" data-slot="line">' + h.esc(s.line) + "</p></div>") +
       h.slot("history", "1 / 13", "5 / 7",
-        '<div class="layout-history" style="--_n:' + s.history.length + '">' + s.history.map(function (ev) {
+        '<div class="layout-history" style="--_n:' + s.history.length + '">' + s.history.map(function (ev: HistoryItem) {
           return '<div class="layout-history__item"' + (ev.state ? ' data-state="' + h.esc(ev.state) + '"' : "") + ">" + h.picture(ev) +
             '<div class="layout-history__tick"><i></i></div><b class="layout-history__year">' + h.esc(ev.year) + '</b><span class="layout-history__name">' + h.esc(ev.name) + "</span></div>";
         }).join("") + "</div>", { cls: "template-opener__history" }) + "</div>";
   }
-});
+} satisfies Template;

@@ -3,7 +3,11 @@
    Source: [A] build.py:398-407 and page 30 (five pictures over a table), pages 4 and 7 (two large pictures);
    [B] the deck's four-picture screens (.rc figures with a numbered name and lines under them).
    Parts: layout-pictures, layout-picture, layout-mark, layout-facts, layout-block-head. */
-Layout.template({
+import { Layout, type Picture, type Template } from '../layout/layout';
+
+interface RowPicture extends Picture { mark?: number | string | null; name?: string; line?: string; facts?: [string, string][] }
+
+export const pictureRow = {
   id: "picture-row", name: "사진 줄", documents: "both", frames: ["a3", "wide"],
   slots: {
     title: "the page's title",
@@ -20,7 +24,7 @@ Layout.template({
   },
   body: function (s, frame, h) {
     return '<div class="template-picture-row__body"' + (s.below ? " data-below" : "") + '><div class="layout-pictures" data-slot="pictures" style="--_n:' + s.pictures.length + '">' +
-      s.pictures.map(function (p) {
+      s.pictures.map(function (p: RowPicture) {
         return '<div class="template-picture-row__item">' + h.picture(p) +
           '<p class="template-picture-row__name">' + (p.mark != null ? h.mark(p.mark) : "") + "<span>" + h.esc(p.name) + "</span></p>" +
           (p.line ? '<p class="layout-text template-picture-row__line">' + h.esc(p.line) + "</p>" : "") +
@@ -28,4 +32,4 @@ Layout.template({
       }).join("") + "</div>" +
       (s.below ? '<div class="template-picture-row__below" data-slot="below"' + (s.below.columns === 2 ? ' data-columns="2" style="--_rows:' + Math.ceil(s.below.rows.length / 2) + '"' : "") + '><div class="layout-block-head">' + h.esc(s.below.head) + "</div>" + h.facts(s.below.rows, { align: "start", key: "261px" }) + "</div>" : "") + "</div>";
   }
-});
+} satisfies Template;

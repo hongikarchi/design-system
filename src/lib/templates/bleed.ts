@@ -3,7 +3,12 @@
    in the frame's place, a key drawing and three numbered lines in the left three columns.
    [B] #hero, #heroCap (deck.css 667): a small line, the title and one line at the lower left, on a shade.
    Parts: layout-bleed, layout-picture, layout-drawing with the drawing system's marks (layout-draw), layout-mark, layout-kicker. */
-Layout.template({
+import { Layout, type Template } from '../layout/layout';
+
+/** A numbered place of the key drawing. */
+interface BleedMark { n: number; name: string; line: string }
+
+export const bleed = {
   id: "bleed", name: "사진 가득", documents: "both", frames: ["a3", "wide"], mode: "dark",
   header: function (frame) { return frame !== "wide"; },
   slots: {
@@ -27,8 +32,8 @@ Layout.template({
   body: function (s, frame, h) {
     if (frame === "wide") return "";
     return '<div class="layout-grid">' + (s.drawing ? h.slot("drawing", "1 / 4", "1 / 5", h.drawing({ theme: "deck-dark" })) : "") +
-      h.slot("marks", "1 / 4", "5 / 7", '<ol class="template-bleed__marks">' + (s.marks || []).map(function (m) {
+      h.slot("marks", "1 / 4", "5 / 7", '<ol class="template-bleed__marks">' + (s.marks || []).map(function (m: BleedMark) {
         return "<li>" + h.mark(m.n, null, null, "deck-dark") + '<b class="layout-strong">' + h.esc(m.name) + "</b><span>" + h.esc(m.line) + "</span></li>";
       }).join("") + "</ol>") + "</div>";
   }
-});
+} satisfies Template;

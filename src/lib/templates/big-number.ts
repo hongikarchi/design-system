@@ -3,7 +3,12 @@
    Source: [B] #title, #counts, #counts strong, #legend, #legend span::before, and their places on a wide window
    (#counts left 96, bottom 100; #legend right 96, bottom 84). The larger figure of screens 25 and 26 is #mxNum strong.
    Parts: the frame's title, layout-number, layout-legend. The drawing is content: the template keeps its place only. */
-Layout.template({
+import { Layout, type Template } from '../layout/layout';
+
+/** One figure of a sheet of figures. */
+interface Figure { value: string; name?: string; note?: string }
+
+export const bigNumber = {
   id: "big-number", name: "큰 숫자", documents: "wide", frames: ["wide"], mode: "dark",
   slots: {
     title: "the page's title, one line",
@@ -18,11 +23,11 @@ Layout.template({
       legend: [["범례 하나", { kind: "dot" }], ["범례 둘", { kind: "dot", color: "var(--color-ink-3)" }], ["범례 셋", { kind: "dot", color: "var(--color-accent)" }]] };
   },
   body: function (s, frame, h) {
-    if (s.figures) return '<div class="template-big-number__figures" data-slot="figures">' + s.figures.map(function (f) {
+    if (s.figures) return '<div class="template-big-number__figures" data-slot="figures">' + s.figures.map(function (f: Figure) {
       return '<div class="layout-number"><strong class="layout-number__figure">' + h.esc(f.value) + "</strong>" + (f.name ? '<b class="template-big-number__name">' + h.esc(f.name) + "</b>" : "") + (f.note ? '<span class="layout-number__note">' + h.esc(f.note) + "</span>" : "") + "</div>";
     }).join("") + "</div>";
     return '<div class="template-big-number__diagram" data-slot="diagram">' + (s.diagram || '<i class="template-big-number__ring"></i>') + "</div>" +
       '<div class="layout-number template-big-number__figure" data-slot="figure"' + (s.figure.size ? ' data-size="' + h.esc(s.figure.size) + '"' : "") + '><strong class="layout-number__figure">' + h.esc(s.figure.value) + '</strong><span class="layout-number__note">' + h.esc(s.figure.note) + "</span></div>" +
       (s.legend ? '<div class="template-big-number__legend" data-slot="legend">' + h.legend(s.legend, "column") + "</div>" : "");
   }
-});
+} satisfies Template;

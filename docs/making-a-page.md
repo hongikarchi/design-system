@@ -46,7 +46,7 @@ The skills are the office's shared ones, installed under the user's Claude skill
 
 ## 3. Per-screen plan
 
-**Done.** Before anything is built, one row per screen: the template (by id), what leads, the second level, the small print, what a press opens, what is left out, and why this template. The table's form and its rules are in `docs/layout.md`, "Planning a screen before building it". To fill it, read the content file against the template list of that README ("Page types and templates") and each template's `slots` in `src/lib/templates/<id>.js`: the slots say what a page can hold.
+**Done.** Before anything is built, one row per screen: the template (by id), what leads, the second level, the small print, what a press opens, what is left out, and why this template. The table's form and its rules are in `docs/layout.md`, "Planning a screen before building it". To fill it, read the content file against the template list of that README ("Page types and templates") and each template's `slots` in `src/lib/templates/<id>.ts`: the slots say what a page can hold.
 
 **Comes out.** The table, shown to the person who asked, in plain language, where the project's work is tracked. The example's is a comment on its issue (#3, "화면별 계획"). Building starts from the table; `index.js` then says what was built.
 
@@ -61,7 +61,7 @@ The skills are the office's shared ones, installed under the user's Claude skill
 
 **Done.** Each screen is a template filled with content. The project writes two files and no CSS:
 
-- `index.html` loads the fonts, the shared and the layout values, the theme, `layout.css`, the part files and the CSS and JS of the templates in use, `content.js`, then `index.js` (the order is in `docs/layout.md`).
+- `index.html` loads the fonts, the shared and the layout values, the theme, `layout.css`, the part files and the CSS of the templates in use, the browser build `public/lib/design-system.js` (every template's code), `content.js`, then `index.js` (the order is in `docs/layout.md`).
 - `index.js` maps the content to slots: one function per kind of screen that returns the template's `slots`, a list of pages, and one call of `Layout.deck(host, pages, options)`. The deck makes the step bar, the page numbers and the buttons from the list, turns the pages and opens pressed pictures.
 
 What may stand in `index.js`: which template shows what; the few words the page itself needs (the names in the step bar, the keys of a table); choices about single pictures (seen whole or cropped, the ground of a screen); arithmetic on the content (a date to a column). What may not: lengths, colours, class names, markup.

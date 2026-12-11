@@ -5,7 +5,13 @@
    The deck's script places the lines and scales the sheet to the window; here the columns are a grid, the threads are
    drawn once the page is built, and the sheet is made smaller only when it does not fit.
    Parts: layout-threads, layout-footline. No title: the line under the page is the page's sentence. */
-Layout.template({
+import { Layout, type Template } from '../layout/layout';
+
+interface LineGroup { label?: string; head?: string; lines: string[] }
+interface Point { text: string; from?: number[]; to: number }
+interface End { kicker?: string; name: string; line?: string }
+
+export const flow = {
   id: "flow", name: "흐름", documents: "wide", frames: ["wide"], header: false,
   slots: {
     lines: "the left column: groups of { label, head, lines: [text] }; label is optional; a text may hold one line break",
@@ -24,15 +30,15 @@ Layout.template({
     };
   },
   body: function (s, frame, h) {
-    var n = 0, lines = '<div class="template-flow__lines" data-slot="lines" style="grid-row: 1 / span ' + s.ends.length + '">' + s.lines.map(function (g) {
-      return '<div class="template-flow__group">' + (g.label ? '<p class="layout-threads__label">' + h.esc(g.label) + "</p>" : "") + (g.head ? '<p class="layout-threads__head">' + h.esc(g.head) + "</p>" : "") + g.lines.map(function (t) {
+    var n = 0, lines = '<div class="template-flow__lines" data-slot="lines" style="grid-row: 1 / span ' + s.ends.length + '">' + s.lines.map(function (g: LineGroup) {
+      return '<div class="template-flow__group">' + (g.label ? '<p class="layout-threads__label">' + h.esc(g.label) + "</p>" : "") + (g.head ? '<p class="layout-threads__head">' + h.esc(g.head) + "</p>" : "") + g.lines.map(function (t: string) {
         n++;
-        var to = s.points.map(function (p, i) { return (p.from || []).indexOf(n) >= 0 ? "b" + (i + 1) : ""; }).filter(Boolean).join(" ");
+        var to = s.points.map(function (p: Point, i: number) { return (p.from || []).indexOf(n) >= 0 ? "b" + (i + 1) : ""; }).filter(Boolean).join(" ");
         return '<p class="layout-threads__line" data-to="' + to + '">' + h.esc(t) + "</p>";
       }).join("") + "</div>";
     }).join("") + "</div>";
-    var rows = s.ends.map(function (e, ei) {
-      return '<div class="template-flow__points" data-slot="points">' + s.points.map(function (p, i) {
+    var rows = s.ends.map(function (e: End, ei: number) {
+      return '<div class="template-flow__points" data-slot="points">' + s.points.map(function (p: Point, i: number) {
         return p.to === ei + 1 ? '<p class="layout-threads__point" data-id="b' + (i + 1) + '" data-to="c' + (ei + 1) + '"><i>' + (i + 1) + "</i>" + h.esc(p.text) + "</p>" : "";
       }).join("") + '</div><div class="layout-threads__end template-flow__end" data-slot="ends" data-id="c' + (ei + 1) + '">' + (e.kicker ? "<small>" + h.esc(e.kicker) + "</small>" : "") + "<b>" + h.esc(e.name) + "</b>" + (e.line ? "<span>" + h.esc(e.line) + "</span>" : "") + "</div>";
     }).join("");
@@ -41,16 +47,16 @@ Layout.template({
   },
   /* fits the sheet into the content area, then draws a thread from the end of every line to the start of each line it leads to */
   mount: function (page) {
-    var area = page.querySelector(".template-flow__area"), sheet = page.querySelector(".template-flow__sheet"), svg = sheet && sheet.querySelector("svg");
-    if (!svg) return;
-    function draw() {
-      if (!sheet.offsetWidth || !sheet.offsetHeight || !area.clientWidth) return;   /* not laid out (a hidden cell): nothing to measure */
-      sheet.style.setProperty("--_k", Math.min(1, area.clientHeight / sheet.offsetHeight, area.clientWidth / sheet.offsetWidth));
+    const area = page.querySelector<HTMLElement>(".template-flow__area"), sheet = page.querySelector<HTMLElement>(".template-flow__sheet"), svg = sheet && sheet.querySelector("svg");
+    if (!sheet || !svg) return;
+    const draw = function () {
+      if (!sheet.offsetWidth || !sheet.offsetHeight || !area!.clientWidth) return;   /* not laid out (a hidden cell): nothing to measure */
+      sheet.style.setProperty("--_k", String(Math.min(1, area!.clientHeight / sheet.offsetHeight, area!.clientWidth / sheet.offsetWidth)));
       var S = sheet.getBoundingClientRect(), k = S.width / sheet.offsetWidth, d = "";
-      function box(el) { var r = el.getBoundingClientRect(); return { l: (r.left - S.left) / k, r: (r.right - S.left) / k, y: (r.top + r.height / 2 - S.top) / k }; }
-      sheet.querySelectorAll("[data-to]").forEach(function (el) {
+      function box(el: Element) { var r = el.getBoundingClientRect(); return { l: (r.left - S.left) / k, r: (r.right - S.left) / k, y: (r.top + r.height / 2 - S.top) / k }; }
+      sheet.querySelectorAll<HTMLElement>("[data-to]").forEach(function (el) {
         var a = box(el);
-        el.dataset.to.split(" ").filter(Boolean).forEach(function (id) {
+        el.dataset.to!.split(" ").filter(Boolean).forEach(function (id) {
           var to = sheet.querySelector('[data-id="' + id + '"]');
           if (!to) return;
           var b = box(to), x1 = a.r + 8, x2 = b.l - 10, m = (x1 + x2) / 2;
@@ -58,8 +64,8 @@ Layout.template({
         });
       });
       svg.innerHTML = d;
-    }
+    };
     draw();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
   }
-});
+} satisfies Template;

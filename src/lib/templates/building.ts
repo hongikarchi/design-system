@@ -2,7 +2,9 @@
    Everything stands in the left four columns, on fixed lines, so that the pages do not move when they turn.
    Source: DESIGN.md:50-62 (the frame of the building pages), :22 (full-picture pages), :57 (the summary table).
    Parts: layout-bleed, title, lead, layout-text, layout-facts, layout-drawing with the drawing system's marks (layout-draw), layout-figure. */
-Layout.template({
+import { Layout, type Template, type Picture } from '../layout/layout';
+
+export const building = {
   id: "building", name: "건물 쪽", documents: "a3", frames: ["a3"], mode: "dark",
   slots: {
     picture: "the picture behind the whole page { src }",
@@ -27,6 +29,6 @@ Layout.template({
       '<div class="template-building__keymap">' + h.drawing({ slot: "keymap", north: false, scale: false }) + "</div>" +
       '<p class="layout-label template-building__plan-name" data-slot="plan-name">' + h.esc(s.plan.name) + "</p>" +
       '<div class="template-building__plan">' + h.drawing({ slot: "plan", theme: "deck-dark" }) + "</div>" +
-      '<div class="template-building__pictures" data-slot="pictures">' + s.pictures.map(function (p) { return h.figure(p); }).join("") + "</div>") + "</div>";
+      '<div class="template-building__pictures" data-slot="pictures">' + s.pictures.map(function (p: Picture) { return h.figure(p); }).join("") + "</div>") + "</div>";
   }
-});
+} satisfies Template;

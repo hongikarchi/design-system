@@ -11,7 +11,7 @@ design-system is the office's design system: three systems that share one value 
 | Which common skills the project uses, and their values | `SKILLS.md` |
 | What it is, for people | `README.md` |
 
-This repository is private. On 2026-12-10 the user decided that the look and the components are taken from the office's own finished work (its application for the UI system; its proposal documents and its deck for the layout and drawing systems), not invented here. Nothing of a client's identity is carried in.
+This repository is public: the user made it public on 2026-12-11 to share it, and chose to keep it so with `main` unprotected. On 2026-12-10 the user decided that the look and the components are taken from the office's own finished work (its application for the UI system; its proposal documents and its deck for the layout and drawing systems), not invented here. Nothing of a client's identity is carried in.
 
 ## What is worked on here
 
@@ -41,6 +41,7 @@ Each line is its own track with its own issues and branches.
 - Throwaway probes and notes go into `.scratch/` and are deleted when the task ends.
 - A procedure that proves itself here becomes a common skill on the side that keeps the office's shared skills. That side is public, so nothing from `examples/` goes there.
 - Commit and push only when asked. No secrets in the repository, issues or commit messages.
+- Commits, tracked files and issues are public text: no local paths, account names, file keys or personal data in them. A source is named as "the X repository, `path`". Before a commit, scan what it adds for local paths (`C:\Users`, `Z:\`), account names and Figma file keys.
 
 ## Environment
 

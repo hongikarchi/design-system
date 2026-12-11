@@ -38,7 +38,7 @@ A length given in pt in `DESIGN.md` is multiplied by 1920 / 1191 = 1.612 to give
 | `scripts/pack/` | `pack.py` packs a page into one HTML file; `check_packed.py` checks the result opened alone; `sample-deck.html` is the check's page. Commands: `docs/making-a-page.md`, step 6 |
 | `public/images/brand/` | The office's mark, in ink and in white. It is in the repository because the repository is private; leave it out when the system is published anywhere else |
 
-A page needs, in this order: `public/fonts/fonts.css`, `src/tokens/ui/tokens.raw.css`, `src/tokens/ui/tokens.semantic.css` (the shared values), `src/tokens/layout/tokens.raw.css`, `tokens.semantic.css`, `themes/document.css`, `src/lib/layout/layout.css`, `parts.css` (and the part files its templates use), then `public/lib/design-system.js`, then the templates' scripts (`src/lib/templates/<id>.js`). Each by its relative path from the page. `<html data-theme="document">` gives the page around the pages the document look too; the pages have it under any theme.
+A page needs, in this order: `public/fonts/fonts.css`, `src/tokens/ui/tokens.raw.css`, `src/tokens/ui/tokens.semantic.css` (the shared values), `src/tokens/layout/tokens.raw.css`, `tokens.semantic.css`, `themes/document.css`, `src/lib/layout/layout.css`, `parts.css` (and the part files its templates use), then `public/lib/design-system.js`, which holds every template's code; the page loads the CSS of the templates it uses (`src/lib/templates/<id>.css`). Each by its relative path from the page. `<html data-theme="document">` gives the page around the pages the document look too; the pages have it under any theme.
 
 ## Values: one frame with the UI and drawing systems
 
@@ -159,7 +159,7 @@ A page that uses the helpers loads `../ui/ui.js`, `../drawing/draw.js` and `../d
 
 ## Page types and templates
 
-Twenty-three page types cover both documents, and one more stands on neither (`statement`). One template each, in `../templates/<id>.js` and `<id>.css`.
+Twenty-three page types cover both documents, and one more stands on neither (`statement`). One template each, in `src/lib/templates/<id>.ts` and `<id>.css`; `src/lib/templates/index.ts` registers them in the order the catalogue lists them.
 
 | Template | Name shown | In | Frames | What the page is |
 |---|---|---|---|---|
@@ -227,20 +227,24 @@ Layout.deck(document.getElementById("deck"), [
 - A pressed picture opens whole, with its `alt` text as caption. Give every picture its `alt`. When it has others, they page by the arrow keys and by a press on it or on the arrows at its sides, with a count (2 / 3): the others of the same thing are the picture's `more` (`Layout.h.picture`, pictures that are not on the page), or the pictures of the page that share its `set` (a picture wall). Escape or a press beside it closes it and returns to the page.
 - Every page keeps its box while it is not shown, so a template's `mount` can measure.
 
-A page that is a deck loads, after the files every page needs: `schedule.css` if a schedule stands on it, `lane-graph.css` if a lane graph does, `deck.css`, then `public/lib/design-system.js` (which holds the schedule, the lane graph and the deck), then the CSS and JS of the templates it uses. The first page built this way is `examples/shw/`; how it was made is in `docs/making-a-page.md`.
+A page that is a deck loads, after the files every page needs: `schedule.css` if a schedule stands on it, `lane-graph.css` if a lane graph does, `deck.css`, and the CSS of the templates it uses, then `public/lib/design-system.js` (which holds the schedule, the lane graph, the deck and every template). The first page built this way is `examples/shw/`; how it was made is in `docs/making-a-page.md`.
 
 ## Writing a template
 
 The contract is at the head of `src/lib/layout/layout.ts`. In short:
 
-```js
-Layout.template({
+```ts
+import { type Template } from '../layout/layout';
+
+export const pictureRow = {
   id: "picture-row", name: "사진 줄", documents: "both", frames: ["a3", "wide"],
   slots: { title: "...", pictures: "2 to 6 of { src, name, line }" },
   sample: function (frame, h) { return { title: h.words.title, pictures: [{}, {}] }; },
   body: function (s, frame, h) { return '<div class="layout-grid">' + h.slot("pictures", "1 / 13", "1 / 5", "...") + "</div>"; }
-});
+} satisfies Template;
 ```
+
+A new template is added to `src/lib/templates/index.ts`, and `npm run build:lib` puts it into the browser build.
 
 `Layout.page("picture-row", { frame: "a3", slots: { ... } })` returns the page's HTML; call `Layout.ready()` once pages are in the document.
 

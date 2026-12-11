@@ -3,7 +3,9 @@
    A picture may lie behind the word (the last page of the first A3 document is a picture alone); then the page is
    asked for with mode "dark".
    Parts: layout-bleed, layout-picture, the display role. */
-Layout.template({
+import { Layout, type Template } from '../layout/layout';
+
+export const closing = {
   id: "closing", name: "닫는 쪽", documents: "both", frames: ["a3", "wide"], furniture: false, header: false,
   slots: {
     word: "one word or a short line",
@@ -14,4 +16,4 @@ Layout.template({
     return (s.picture ? h.picture(s.picture, { slot: "picture" }) : "") + '<div class="template-closing__box"><h1 class="template-closing__word" data-slot="word">' + h.esc(s.word) + "</h1></div>";
   },
   body: function () { return ""; }
-});
+} satisfies Template;
