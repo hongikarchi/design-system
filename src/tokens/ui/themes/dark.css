@@ -1,7 +1,6 @@
 /* Theme "dark": the same roles pointed at the dark values. No component has a dark rule of its own.
    In Figma this is the variable mode "dark". */
-:root[data-theme='dark'],
-:root[data-mode='dark'] {
+:root[data-theme="dark"], :root[data-mode="dark"] {
   color-scheme: dark;
   --color-ground: var(--raw-dark-bg);
   --color-surface: var(--raw-dark-bg-elevated);

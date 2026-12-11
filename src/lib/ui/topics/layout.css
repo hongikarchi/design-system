@@ -348,9 +348,9 @@
 .ui-sidebar-layout.demo-screen {
   --_k: 0.4;
   display: grid;
-  grid-template-columns: calc(var(--screen-rail) * var(--_k)) calc(
-      var(--screen-side) * var(--_k)
-    ) minmax(0, 1fr);
+  grid-template-columns:
+    calc(var(--screen-rail) * var(--_k)) calc(var(--screen-side) * var(--_k))
+    minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) calc(var(--screen-status) * var(--_k));
   transition: grid-template-columns var(--motion-slow) var(--motion-ease);
 }
@@ -796,9 +796,9 @@
 }
 @container (min-width: 12rem) {
   .ui-breakpoints__in {
-    grid-template-columns: calc(var(--screen-rail) * var(--_k)) calc(
-        var(--screen-side) * var(--_k)
-      ) minmax(0, 1fr) calc(var(--screen-aside) * var(--_k));
+    grid-template-columns:
+      calc(var(--screen-rail) * var(--_k)) calc(var(--screen-side) * var(--_k))
+      minmax(0, 1fr) calc(var(--screen-aside) * var(--_k));
   }
   .ui-breakpoints__in > .demo-layout-work__rail,
   .ui-breakpoints__in > .demo-layout-work__side {
