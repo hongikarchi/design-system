@@ -12,4 +12,4 @@ Design system: this repository. How the three systems share one value frame, and
 | Fonts | `public/fonts/` |
 | The browser build for pages opened from disk | `public/lib/design-system.js` (`docs/layout.md`, "Files") |
 | Figma variables and components, generated | `public/figma/` |
-| The catalogue and the template viewer | `src/pages/` over `src/lib/catalog/` and `src/lib/templates/viewer.ts` |
+| The catalogue and the template viewer | `src/pages/` over `src/lib/catalog/` and `src/pages/template-viewer.ts` |

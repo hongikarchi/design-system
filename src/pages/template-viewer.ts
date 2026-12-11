@@ -1,10 +1,10 @@
-/* viewer.ts: the viewer of the templates: every template as a small page, by which of the two source documents has
+/* template-viewer.ts: the viewer of the templates: every template as a small page, by which of the two source documents has
    it; a press opens one at full size, where the frame can be switched and the grid and the slots shown.
    Words on screen are few on purpose. Not part of the system: src/pages/Templates.tsx renders #tv and #open and calls
    startViewer(); its stylesheets are listed in src/pages/templates.css. */
-import { Layout as L, type Frame, type Template } from '../layout/layout';
+import { Layout as L, type Frame, type Template } from '../lib/layout/layout';
 /* everything the browser build holds (the UI and drawing systems, the layout runtime, the templates), as a deck has it */
-import '../browser';
+import '../lib/browser';
 
 let started = false;
 

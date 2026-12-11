@@ -1,7 +1,7 @@
-/* The template viewer: a thin shell over src/lib/templates/viewer.ts. Its stylesheets are listed in templates.css. */
+/* The template viewer: a thin shell over src/pages/template-viewer.ts. Its stylesheets are listed in templates.css. */
 import { useEffect } from 'react';
 import './templates.css';
-import { startViewer } from '../lib/templates/viewer';
+import { startViewer } from './template-viewer';
 
 document.documentElement.dataset.theme = 'document';
 document.title = '템플릿';
