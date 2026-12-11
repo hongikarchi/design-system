@@ -148,4 +148,34 @@ The Figma trial (#4) has an unmerged change to `export-figma-variables.mjs` and 
 | 1 | #24 | nothing of the system moved: the web scaffold (`package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/main.tsx`, `src/pages/Home.tsx`, placeholder `src/tokens`, `tests/`, `structure.json`, `scripts/check-structure.mjs`, `docs/` set, `SKILLS.md`); `CLAUDE.md` to `AGENTS.md`; `npm run check` in `run_all.py`; `components/` a temporary exception until step 2 |
 | 2 | #26 | every file of `components/` with `git mv`, unchanged but for paths: fonts to `public/fonts/`, brand to `public/images/brand/`, value CSS and the `tokens.js` registries to `src/tokens/{ui,layout,drawing}/`, the systems and templates to `src/lib/{ui,layout,drawing,templates}/`, the catalogue to `src/pages/catalog.html` with `src/lib/catalog/` (logic, data, the layout catalogue topics), the template viewer to `src/pages/templates.*`, Figma exports to `public/figma/` (`variables-*.json`), tools to `scripts/`, `scripts/check/`, `scripts/pack/`, the system READMEs to `docs/ui.md`, `layout.md`, `drawing.md`. `.prettierignore` keeps the moved files out of the format check until step 8 |
 | 3 | #27 | the layout runtime to TypeScript: `src/lib/layout/{layout,schedule,lane-graph,deck,overlay}.ts` (same logic, types for a template, its slots, a page and the furniture; `Layout.media` added for the pack tool). The browser build `public/lib/design-system.js` (`npm run build:lib`, `vite-lib.config.ts`, entry `src/lib/browser.ts`) replaces the five scripts on every page, the example and the pack fixture included; `npm run check:lib` guards it (ADR-002). The pack tool finds the build and sets `Layout.media`. **Deviation:** the drawing runtime (`draw.js`) waits for step 5: it writes into the UI registry (`UI.draw`), which converts there, and decks load without the UI system. The catalogue exports are byte-for-byte unchanged |
-| 4 | (this) | the 24 page templates to TypeScript: `src/lib/templates/<id>.ts` (`export const <name> = {...} satisfies Template`, with small interfaces for each template's slot items) and `index.ts`, which registers them in the catalogue's order; all in the browser build, so pages load no template script, only the templates' CSS. The catalogue exports are byte-for-byte unchanged. `AGENTS.md` says the repository is public (since 2026-12-11) and adds the rule on public text |
+| 4 | #28 | the 24 page templates to TypeScript: `src/lib/templates/<id>.ts` (`export const <name> = {...} satisfies Template`, with small interfaces for each template's slot items) and `index.ts`, which registers them in the catalogue's order; all in the browser build, so pages load no template script, only the templates' CSS. The catalogue exports are byte-for-byte unchanged. `AGENTS.md` says the repository is public (since 2026-12-11) and adds the rule on public text |
+| 10 | (this) | nothing moved: the trial below, recorded |
+
+## Step 10: the empty web project trial (2026-12-11)
+
+Done in a temporary folder outside the repository, from `main` after step 4.
+
+1. `git init app`, `node "<code-manager>/scripts/code-manager.mjs" init app --template web --lang ko`, `npm install`.
+2. `design-system add "<this checkout>" --map <draft map>`, with the draft map below. It is kept out of the repository until #157 lets a map send modules to `src/lib`. 204 files came in.
+
+   ```json
+   { "tokens": { "src/tokens/ui": "ui", "src/tokens/layout": "layout", "src/tokens/drawing/tokens.draw.css": "drawing/tokens.draw.css" },
+     "components": { "src/lib/layout": "design-system/layout", "src/lib/templates": "design-system/templates" },
+     "fonts": { "public/fonts": "." } }
+   ```
+
+3. A React page imported the value CSS, the layout and template CSS, `Layout` from `layout/layout.ts` and the templates' `index.ts`. It showed the `statement` and `schedule` pages with `Layout.page`, `Layout.fit` and `Layout.ready`.
+
+| Check of the new project | Result |
+|---|---|
+| `tsc --noEmit` (strict, the brought TypeScript included) | passes |
+| `npm test` | passes |
+| `npm run build` | passes |
+| The page in a browser (`vite preview`) | both templates shown, the fonts and roles applied; one 404, the browser asking for a favicon |
+| `prettier --check` | **fails**: 67 brought files are not in Prettier's form yet. Step 8 formats them here, and they then come in formatted |
+| Structure check | **1 error**: `src/components/design-system/` has no `DesignSystem.tsx` (the unit rule). The map has no `lib` kind to send modules to `src/lib` (AccountSwitch #157). Warnings: the `tokens.js` registries came with the folder mapping (a map naming the CSS files one by one leaves them out); the scaffold's own `public/fonts/.gitkeep` |
+
+What remains for the second run:
+- steps 5 (the UI and drawing systems to TypeScript), 6 (the catalogue and the template viewer as React pages, with a double-click launcher), 7 (tools; the language of the checks decided first), 8 (Prettier), 9 (doc paths);
+- the map file in this repository once #157 adds a `lib` kind (and `images`);
+- then this trial again, expected to pass whole.
