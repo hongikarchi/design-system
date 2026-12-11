@@ -1,5 +1,5 @@
 /* This project's page: content/content.js mapped to the slots of the design system's templates, one template a
-   screen, shown as a deck (components/layout/deck.js). No layout and no look is written here.
+   screen, shown as a deck (src/lib/layout/deck.js). No layout and no look is written here.
    What is this page's own: which template shows what, the few words that name things (WORDS), which pictures must
    keep their edges (FIT) and the ground of the decision (SKETCH). Facts come from the content file only. */
 (function () {
@@ -102,6 +102,6 @@
   );
 
   Layout.deck(document.getElementById("deck"), pages, {
-    frame: "wide", brand: { ink: "../../components/layout/brand/mark-ink.png", white: "../../components/layout/brand/mark-white.png", label: "처음으로", inset: 0.117 }
+    frame: "wide", brand: { ink: "../../public/images/brand/mark-ink.png", white: "../../public/images/brand/mark-white.png", label: "처음으로", inset: 0.117 }
   });
 })();

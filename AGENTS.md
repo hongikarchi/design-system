@@ -1,6 +1,6 @@
 # Working notes
 
-design-system is the office's design system: three systems that share one value frame, the way of making pages from them, the examples built that way, and trials of the office's common procedures. How the three systems share values, and what each keeps on purpose, is stated once in `components/ui/README.md`, "Systems".
+design-system is the office's design system: three systems that share one value frame, the way of making pages from them, the examples built that way, and trials of the office's common procedures. How the three systems share values, and what each keeps on purpose, is stated once in `docs/ui.md`, "Systems".
 
 | Need | Read |
 |---|---|
@@ -19,10 +19,10 @@ Each line is its own track with its own issues and branches.
 
 | Track | Where |
 |---|---|
-| UI system: the parts of a screen | `components/ui/` |
-| Drawing system: marks and rules on drawings | `components/drawing/` |
-| Layout system: frames, grid, type roles and parts of a page or deck, and the page templates built on it | `components/layout/`, `components/templates/` |
-| The one set of fonts | `components/fonts/` |
+| UI system: the parts of a screen | `src/lib/ui/` |
+| Drawing system: marks and rules on drawings | `src/lib/drawing/` |
+| Layout system: frames, grid, type roles and parts of a page or deck, and the page templates built on it | `src/lib/layout/`, `src/lib/templates/` |
+| The one set of fonts | `public/fonts/` |
 | The way of making a page from the systems | `docs/making-a-page.md` |
 | Examples: real pages built that way. Their content comes from the project's own repository and session; this repository does not invent it | `examples/<project>/` |
 | Trials of the office's common procedures on real pages (the Figma round trip). What works is handed on as a common skill | |
@@ -33,10 +33,10 @@ Each line is its own track with its own issues and branches.
 - Concept and references come before building. Show the user a screen only with its real pictures in place.
 - Every text on a screen needs a reason; what each screen shows at which level is agreed with references before building (the per-screen table in `docs/making-a-page.md`).
 - A page is built from templates and components only, with no page-specific layout code; a gap is fixed in the system.
-- No Figma library file is kept; Figma is generated on demand from the registry (`components/ui/catalog.json`, `components/ui/figma/`).
+- No Figma library file is kept; Figma is generated on demand from the registry (`src/lib/catalog/catalog.json`, `public/figma/`).
 - A project's content (its name, client, pictures, facts) lives only under `examples/<project>/`. Components and the reference name no project.
 - Pictures and other heavy files stay out of git (`.gitignore`); `examples/<project>/assets/` is filled on each PC from the project's own folder.
-- The full check set (`components/ui/tools/check/run_all.py`) takes about five minutes: run it once on the final content of a change; while working, run only the checks that cover the files touched (`components/ui/tools/check/README.md` says which script covers what).
+- The full check set (`scripts/check/run_all.py`) takes about five minutes: run it once on the final content of a change; while working, run only the checks that cover the files touched (`scripts/check/README.md` says which script covers what).
 - **Structure.** Folders, file names and where tests live follow the `code-manager` skill (`references/structure.md`), web template; this project's exceptions are in `structure.json`. The move into that tree runs step by step (`docs/restructure-plan.md`). Before a pull request: `npm run check` (types, tests, format, structure), besides the checks above.
 - Throwaway probes and notes go into `.scratch/` and are deleted when the task ends.
 - A procedure that proves itself here becomes a common skill on the side that keeps the office's shared skills. That side is public, so nothing from `examples/` goes there.
