@@ -6,7 +6,7 @@ zoomed, scrolling preview.
 import argparse, pathlib, re
 from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-PAGE = ROOT / "src" / "pages" / "catalog.html"
+from served import page as served
 ap = argparse.ArgumentParser(); ap.add_argument("--size", default="1600x900"); a = ap.parse_args()
 w, h = (int(x) for x in a.size.split("x"))
 
@@ -34,7 +34,7 @@ with sync_playwright() as p:
     page = br.new_page(viewport={"width": w, "height": h})
     errs = []
     page.on("pageerror", lambda e: errs.append(str(e)))
-    page.goto(PAGE.as_uri() + "?visit=link&topic=sys:drawing")
+    page.goto(served("catalog", "?visit=link&topic=sys:drawing"))
     page.wait_for_timeout(800)
     ids = page.evaluate("[...UI.items.values()].filter(i => i.system === 'drawing').map(i => i.id)")
     bad = []

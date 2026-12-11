@@ -1,30 +1,43 @@
-/* The viewer page of the templates. Not part of the system. It reads the same roles as the pages it shows. */
-html, body { margin: 0; background: var(--color-ground-2); color: var(--color-ink); font-family: var(--font-sans); font-weight: 500; -webkit-font-smoothing: antialiased; }
-.tv { padding: 40px 56px 96px; }
-.tv-top { display: flex; align-items: baseline; gap: 12px; }
-.tv-top h1 { margin: 0; font-size: 25px; font-weight: 400; letter-spacing: -0.02em; }
-.tv-top span, .tv-group h2 small { font-size: 14px; color: var(--color-ink-4); font-variant-numeric: tabular-nums; }
-.tv-group { margin-top: 44px; }
-.tv-group h2 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--color-ink); font-size: 14px; font-weight: 700; }
-.tv-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 24px; align-items: start; }
-.tv-item { display: block; cursor: pointer; }
-.tv-stage { width: 100%; outline: 1px solid var(--color-line); }
-.tv-stage[data-frame="a3"] { aspect-ratio: 1920 / 1358; }
-.tv-stage[data-frame="wide"] { aspect-ratio: 16 / 9; }
-.tv-item .tv-stage { pointer-events: none; }
-.tv-item:hover .tv-stage, .tv-item:focus-visible .tv-stage { outline-color: var(--color-ink); }
-.tv-item:focus-visible { outline: 0; }
-.tv-name { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 9px; font-size: 15px; }
-.tv-name small { font-size: 12.5px; color: var(--color-ink-4); white-space: nowrap; }
-
-/* one template at full size */
-.tv-open { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; background: var(--color-recessed); }
-.tv-open[hidden] { display: none; }
-.tv-bar { flex: none; display: flex; align-items: center; gap: 16px; height: 48px; padding: 0 20px; background: var(--color-ground); border-bottom: 1px solid var(--color-line); font-size: 14px; }
-.tv-bar b { margin-right: auto; font-weight: 700; }
-.tv-seg { display: inline-flex; border: 1px solid var(--color-line); border-radius: 999px; overflow: hidden; }
-.tv-seg button, .tv-close { padding: 6px 14px; border: 0; background: none; font: inherit; font-size: 13px; color: var(--color-ink-3); cursor: pointer; }
-.tv-seg button[aria-pressed="true"] { background: var(--color-ink); color: var(--color-ground); }
-.tv-only { font-size: 13px; color: var(--color-ink-4); }
-.tv-close { color: var(--color-ink); }
-.tv-open .tv-stage { flex: 1; min-height: 0; aspect-ratio: auto; outline: 0; }
+/* The template viewer's stylesheets, in the order they apply (src/pages/Templates.tsx imports this one file). The fonts
+   are linked in index.html. */
+@import '../tokens/ui/tokens.raw.css';
+@import '../tokens/ui/tokens.semantic.css';
+@import '../tokens/layout/tokens.raw.css';
+@import '../tokens/layout/tokens.semantic.css';
+@import '../tokens/layout/themes/document.css';
+@import '../tokens/drawing/tokens.draw.css';
+@import '../lib/drawing/draw.css';
+@import '../lib/drawing/topics/orient.css';
+@import '../lib/drawing/topics/marks.css';
+@import '../lib/drawing/topics/labels.css';
+@import '../lib/layout/layout.css';
+@import '../lib/layout/parts.css';
+@import '../lib/layout/parts.a3.css';
+@import '../lib/layout/parts.deck.css';
+@import '../lib/layout/schedule.css';
+@import '../lib/layout/lane-graph.css';
+@import '../lib/templates/cover.css';
+@import '../lib/templates/contents.css';
+@import '../lib/templates/opener.css';
+@import '../lib/templates/bleed.css';
+@import '../lib/templates/statement.css';
+@import '../lib/templates/building.css';
+@import '../lib/templates/picture-text.css';
+@import '../lib/templates/map-tiles.css';
+@import '../lib/templates/plan-key.css';
+@import '../lib/templates/picture-row.css';
+@import '../lib/templates/comparison.css';
+@import '../lib/templates/terms.css';
+@import '../lib/templates/schedule.css';
+@import '../lib/templates/work-table.css';
+@import '../lib/templates/roles.css';
+@import '../lib/templates/phases.css';
+@import '../lib/templates/time-axis.css';
+@import '../lib/templates/big-number.css';
+@import '../lib/templates/card-grid.css';
+@import '../lib/templates/stage-card.css';
+@import '../lib/templates/flow.css';
+@import '../lib/templates/picture-wall.css';
+@import '../lib/templates/profile.css';
+@import '../lib/templates/closing.css';
+@import '../lib/templates/viewer.css';

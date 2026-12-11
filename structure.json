@@ -12,5 +12,10 @@
       }
     }
   ],
-  "allow": []
+  "allow": [
+    {
+      "path": "open-catalog.cmd",
+      "why": "the double-click launcher of the catalogue, at the root so that it is found (docs/restructure-plan.md, decision 3)"
+    }
+  ]
 }

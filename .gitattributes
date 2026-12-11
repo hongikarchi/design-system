@@ -1,1 +1,2 @@
-* text=auto eol=lf
+# a Windows batch file keeps CRLF line ends on every checkout
+*.cmd text eol=crlf

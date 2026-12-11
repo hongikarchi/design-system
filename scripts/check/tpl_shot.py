@@ -1,4 +1,4 @@
-"""Screenshots of the template viewer. usage: python scripts/check/tpl_shot.py [W H] [id[/frame] ...]
+"""Screenshots of the template viewer (served). usage: python scripts/check/tpl_shot.py [W H] [id[/frame] ...]
 Without ids: the overview. With ids: each opened at full size -> _check_shots/tpl_<W>_<id>_<frame>.png. Reports script errors
 and, for an opened template, what leaves the page or the content area."""
 import sys, pathlib
@@ -8,7 +8,8 @@ out = root / "_check_shots"; out.mkdir(exist_ok=True)
 args = sys.argv[1:]
 w, h = (int(args[0]), int(args[1])) if len(args) > 1 and args[0].isdigit() else (1920, 1080)
 ids = [a for a in args if not a.isdigit()]
-url = (root / "src/pages/templates.html").as_uri()
+from served import page as served
+url = served("templates")
 # What lies under the previous and next buttons or the page number: text (by the box of its glyph lines) and painted boxes
 # (a fill, a picture, a border). A backdrop is not content: the page-filling picture, its shade, a stage behind the page.
 UNDER = r"""() => { const page = document.querySelector('#open .layout-page'), P = page.getBoundingClientRect(), k = P.width / page.offsetWidth;

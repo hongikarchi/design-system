@@ -18,8 +18,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LIB = ROOT / "src" / "lib"
-CATALOG = ROOT / "src" / "pages" / "catalog.html"
-VIEWER = ROOT / "src" / "pages" / "templates.html"
+from served import page as served
 THEMES = ROOT / "src" / "tokens" / "ui" / "themes"
 OUT = ROOT / "_check_shots"
 
@@ -61,7 +60,9 @@ def judge(theme, r):
 
 
 def themed(page, theme):
-    page.evaluate("""(href) => { if (!document.querySelector('link[data-probe]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.dataset.probe = '1'; document.head.append(l); } }""", (THEMES / f"{theme}.css").as_uri())
+    # the theme's text as a style element: a served page may not load a stylesheet from file://
+    if not page.evaluate("() => !!document.querySelector('style[data-probe]')"):
+        page.add_style_tag(content=(THEMES / f"{theme}.css").read_text(encoding="utf-8")).evaluate("s => { s.dataset.probe = '1'; }")
     page.evaluate(f"() => {{ document.documentElement.dataset.theme = '{theme}'; }}")
     page.wait_for_timeout(500)
 
@@ -81,7 +82,7 @@ def main():
         errs = []
         page.on("pageerror", lambda e: errs.append(str(e)))
         for t in topics:
-            page.goto(CATALOG.as_uri() + f"?topic={t}")
+            page.goto(served("catalog", f"?topic={t}"))
             page.wait_for_timeout(500)
             themed(page, theme)
             r = page.evaluate(PROBE, ".cell[data-id] .cell__stage, .cell[data-id] .cell__stage *")
@@ -91,7 +92,7 @@ def main():
             page.screenshot(path=str(shot))
             print(f"{t}: {len(r['ui'])} ui, {len(r['page'])} page elements | not following the theme: ui {s_ui}, pages {s_page}, drawing paper {s_paper}  -> {shot.name}")
         if with_templates:
-            page.goto(VIEWER.as_uri())
+            page.goto(served("templates"))
             page.wait_for_timeout(800)
             themed(page, theme)
             r = page.evaluate(PROBE, ".layout-page, .layout-page *")

@@ -13,7 +13,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-PAGE = ROOT / "src" / "pages" / "catalog.html"
+from served import page as served
 OUT = ROOT / "_check_shots"
 
 SHEET = r"""
@@ -63,7 +63,7 @@ def main():
         logs = []
         page.on("console", lambda m: logs.append(f"{m.type}: {m.text}") if m.type in ("error", "warning") and "ERR_FILE_NOT_FOUND" not in m.text else None)
         page.on("pageerror", lambda e: logs.append(f"pageerror: {e}"))
-        page.goto(PAGE.as_uri() + q)
+        page.goto(served("catalog", q))
         page.wait_for_timeout(700)
         page.screenshot(path=str(OUT / f"draw_{a.topic}_page{suffix}.png"))
         res = page.evaluate(SHEET, a.topic)

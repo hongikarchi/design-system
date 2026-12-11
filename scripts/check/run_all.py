@@ -4,6 +4,8 @@
 
 --fast leaves out the 1600 x 900 and dark repeats and the full theme pass (about two minutes instead of
 five). Full output of each check goes to _check_shots/logs/<name>.txt. Exit code 0 when all passed.
+The catalogue and the template viewer are served: the app is built once and one `vite preview` serves it to every
+check (served.py, DESIGN_SYSTEM_URL); it stops when the run ends.
 """
 import argparse
 import pathlib
@@ -12,6 +14,9 @@ import shutil
 import subprocess
 import sys
 import time
+import os
+
+import served
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CHECK = "scripts/check"
@@ -69,7 +74,19 @@ def main():
     a = ap.parse_args()
     LOGS.mkdir(parents=True, exist_ok=True)
     failed = []
-    for name, cmd, ok in plan(a.fast, a.only):
+    t = time.time()
+    server, os.environ[served.ENV] = served.start()
+    print(f"ok   {'build and serve the pages':32s} {time.time() - t:5.0f}s  {os.environ[served.ENV]}", flush=True)
+    try:
+        run(plan(a.fast, a.only), failed)
+    finally:
+        served.stop(server)
+    print("all passed" if not failed else f"{len(failed)} failed: " + ", ".join(failed))
+    sys.exit(1 if failed else 0)
+
+
+def run(checks, failed):
+    for name, cmd, ok in checks:
         t = time.time()
         r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
         out = r.stdout + r.stderr
@@ -79,8 +96,6 @@ def main():
         print(f"{'ok  ' if good else 'FAIL'} {name:32s} {time.time() - t:5.0f}s  {tail[:90]}", flush=True)
         if not good:
             failed.append(name)
-    print("all passed" if not failed else f"{len(failed)} failed: " + ", ".join(failed))
-    sys.exit(1 if failed else 0)
 
 
 if __name__ == "__main__":

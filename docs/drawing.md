@@ -3,7 +3,7 @@
 The marks and rules that go on architectural drawings: north arrow, scale bar, numbers, entry
 marks, leaders, room names, keys, captions, view titles, and later the sheet frame and the CAD
 marks. Prefix `draw-`. Tracked in issue #8. Shown in the same catalogue as the UI system
-(`src/pages/catalog.html`, tree "도면 시스템").
+(`src/pages/Catalog.tsx`, tree "도면 시스템").
 
 Values come from the office's earlier drawing rules: the firm's CAD rules in paper mm and the deck
 rules in pt (1 pt = 0.3528 mm). Client items (the client's colours, logo and typeface) are left out.

@@ -5,7 +5,7 @@ report any text or data-mark shape that falls outside the sheet's view.
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-PAGE = Path(__file__).resolve().parents[2] / "src" / "pages" / "catalog.html"
+from served import page as served
 
 JS = r"""
 () => {
@@ -44,7 +44,7 @@ JS = r"""
 with sync_playwright() as pw:
     br = pw.chromium.launch(channel="msedge")
     pg = br.new_page(viewport={"width": 1600, "height": 900})
-    pg.goto(PAGE.as_uri()); pg.wait_for_timeout(800)
+    pg.goto(served("catalog")); pg.wait_for_timeout(800)
     r = pg.evaluate(JS)
     br.close()
 print("renders:", r["n"])

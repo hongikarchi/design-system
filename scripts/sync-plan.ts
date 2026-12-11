@@ -1,5 +1,5 @@
 // Keeps plan.json in step with the registry.
-//   node scripts/sync-plan.ts            (run export-catalog.mjs first)
+//   node scripts/sync-plan.ts            (run export-catalog.ts first)
 // plan.json is the agreed list of topics and element ids in page order. Every element has its
 // Korean name, its term and its appearance keywords there, also before it is built:
 //   written: true   the element is in the registry; name and keywords are copied from catalog.json
@@ -94,10 +94,8 @@ for (const t of plan.topics) {
       if (!items.some((x) => x.id === i.id)) console.log(`not in the plan: ${t.id} / ${i.id}`);
     });
 }
-/* The note keeps naming tools/sync-plan.mjs: plan.json is the catalogue's data and changes with the catalogue's step
-   of the restructure (docs/restructure-plan.md), not here, so this tool's output stays the same. */
 plan.note =
-  'The agreed list of topics and element ids, in page order, each with its Korean name, term and appearance keywords. written: true means the registry (catalog.json) describes it and this entry is a copy; written: false is a draft to start from. Ids never change once a project uses them. Refreshed by tools/sync-plan.mjs.';
+  'The agreed list of topics and element ids, in page order, each with its Korean name, term and appearance keywords. written: true means the registry (catalog.json) describes it and this entry is a copy; written: false is a draft to start from. Ids never change once a project uses them. Refreshed by scripts/sync-plan.ts.';
 fs.writeFileSync(planFile, JSON.stringify(plan, null, 2) + '\n');
 console.log(
   `plan.json: ${plan.topics.length} topics, ${written} elements written, ${draft} with a draft name${bare.length ? ', without a name: ' + bare.join(', ') : ''}`,
