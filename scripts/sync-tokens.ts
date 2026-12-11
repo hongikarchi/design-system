@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import * as prettier from 'prettier';
 import { drawing, layout, ui } from '../src/tokens/tokens.ts';
 
 /** a CSS rule of the layout or drawing stylesheets: the subject of each selector, and the declarations */
@@ -27,6 +28,11 @@ const layoutRoot = path.join(lib, 'layout');
 const layoutTopicsDir = path.join(lib, 'catalog', 'layout'); // the layout system's catalogue topics
 /** every role path, in the registries' order: ui, drawing, layout */
 const roles = [...ui, ...drawing, ...layout].flatMap((g) => g.items.map((t) => t.path));
+/** a list as the tool writes it and as Prettier spreads it are the same list */
+const sameList = (a: string, b: string): boolean =>
+  a.replace(/\s+|,(?=\s*\])/g, '') === b.replace(/\s+|,(?=\s*\])/g, '');
+/** the topic files to write, written at the end in Prettier's form (the same .prettierrc.json as npm run format) */
+const pending: [string, string][] = [];
 const byVar = new Map(roles.map((r) => ['--' + r.replaceAll('/', '-'), r]));
 const rolesUsed = (body: string): string[] =>
   [...body.matchAll(/var\((--[a-z0-9-]+)/g)]
@@ -133,12 +139,12 @@ function syncLayout(t: string): void {
     const used = [...new Set(layoutRules.filter(mine).flatMap((r) => rolesUsed(r.body)))];
     used.sort((a, b) => roles.indexOf(a) - roles.indexOf(b));
     const line = `tokens: [${used.map((r) => `'${r}'`).join(', ')}]`;
-    if (tm[0] !== line) {
+    if (!sameList(tm[0], line)) {
       js = js.slice(0, at + 1 + tm.index!) + line + js.slice(at + 1 + tm.index! + tm[0].length);
       changed++;
     }
   }
-  fs.writeFileSync(jsFile, js);
+  pending.push([jsFile, js]);
   console.log(`${t} (layout): ${n} items, ${changed} lists rewritten`);
 }
 
@@ -197,13 +203,18 @@ for (const t of topics) {
     const tm = scope.match(/tokens:\s*\[[^\]]*\]/);
     if (!tm) return;
     const line = `tokens: [${used.map((r) => `'${r}'`).join(', ')}]`;
-    if (tm[0] !== line) {
+    if (!sameList(tm[0], line)) {
       js = js.slice(0, at + 1 + tm.index!) + line + js.slice(at + 1 + tm.index! + tm[0].length);
       changed++;
     }
   });
-  fs.writeFileSync(jsFile, js);
+  pending.push([jsFile, js]);
   console.log(
     `${t}: ${marks.length} blocks, ${changed} lists rewritten${missing.length ? ', no item for: ' + missing.join(', ') : ''}`,
   );
 }
+for (const [file, text] of pending)
+  fs.writeFileSync(
+    file,
+    await prettier.format(text, { ...(await prettier.resolveConfig(file)), filepath: file }),
+  );

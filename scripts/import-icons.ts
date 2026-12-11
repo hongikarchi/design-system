@@ -7,6 +7,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import * as prettier from 'prettier';
 import { fileURLToPath } from 'node:url';
 
 /** one node of a lucide icon: its tag and attributes (`key` is lucide's own and left out) */
@@ -82,6 +83,11 @@ const open = 'export const iconDefs: Record<string, string> = {';
 const a = src.indexOf(open),
   b = src.indexOf('\n};', a);
 if (a < 0 || b < 0) throw new Error('icons.ts: the icon table was not found');
-fs.writeFileSync(file, src.slice(0, a) + open + '\n' + lines.join(',\n') + src.slice(b));
+// written in Prettier's form (the same .prettierrc.json as npm run format), so the table stays formatted
+const text = src.slice(0, a) + open + '\n' + lines.join(',\n') + src.slice(b);
+fs.writeFileSync(
+  file,
+  await prettier.format(text, { ...(await prettier.resolveConfig(file)), filepath: file }),
+);
 console.log(`icons.ts: ${lines.length} icons from lucide`);
 if (missing.length) console.log('not found: ' + missing.join(', '));
