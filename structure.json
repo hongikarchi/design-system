@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "parts": [
+    {
+      "root": ".",
+      "template": "web",
+      "rules": {
+        "rootFolders": ["examples"],
+        "rootFoldersWhy": {
+          "examples": "the first example deck; it moves to its own deck project (issue #22)"
+        }
+      }
+    }
+  ],
+  "allow": [
+    {
+      "path": "components",
+      "why": "the design system before the move; it moves into src/ and public/ in step 2 of docs/restructure-plan.md (issue #22), which removes this line"
+    }
+  ]
+}
