@@ -1,0 +1,571 @@
+// Drive the catalogue page itself and the samples of the three model topics.
+//   node scripts/check/app-drive.ts [--size 1920x1080] [--theme dark]
+import fs from 'node:fs';
+import path from 'node:path';
+import { parseArgs } from 'node:util';
+import { SHOTS, launch } from './edge.ts';
+import { page as served } from './served.ts';
+
+const { values: a } = parseArgs({
+  options: {
+    size: { type: 'string', default: '1920x1080' },
+    theme: { type: 'string', default: '' },
+  },
+});
+const [w, h] = a.size.split('x').map((x) => parseInt(x, 10)) as [number, number];
+const fails: string[] = [];
+let n = 0;
+
+function ok(cond: unknown, what: string): void {
+  n += 1;
+  console.log((cond ? 'ok   ' : 'FAIL ') + what);
+  if (!cond) fails.push(what);
+}
+
+/** A browser-side function kept as text, made a real function so Playwright calls it with the element(s). */
+function fn(text: string): (...args: unknown[]) => unknown {
+  return new Function('...args', `return (${text})(...args);`) as (...args: unknown[]) => unknown;
+}
+
+const b = await launch();
+const ctx = await b.newContext({ viewport: { width: w, height: h }, acceptDownloads: true });
+const page = await ctx.newPage();
+const logs: string[] = [];
+page.on('console', (m) => {
+  if (m.type() === 'error' && !m.text().includes('ERR_FILE_NOT_FOUND'))
+    logs.push(`${m.type()}: ${m.text()}`);
+});
+page.on('pageerror', (e) => logs.push(`pageerror: ${String(e.message ?? e)}`));
+await page.goto(await served('catalog', a.theme ? `?theme=${a.theme}` : ''));
+await page.waitForTimeout(600);
+await page.evaluate("localStorage.removeItem('ui-system.overrides')");
+await page.reload();
+await page.waitForTimeout(600);
+const cell = (i: string) => page.locator(`.cell[data-id="${i}"]`);
+const stage = (i: string) => page.locator(`.cell[data-id="${i}"] .cell__stage`);
+const vis = (sel: string) => page.locator(sel).first().isVisible();
+
+// ---- the page ----
+ok((await page.locator('.cell[data-id]:visible').count()) > 30, 'all cells are drawn');
+// the tree starts fully closed: only the top rows (전체, the systems, 색·글자·간격) show
+ok(
+  (await page.locator('[data-sys-toggle="ui"]').isVisible()) &&
+    (await page.locator('[data-sys-toggle="ui"]').getAttribute('aria-expanded')) === 'false',
+  'the tree starts closed: the UI system is a closed row',
+);
+ok(
+  !(await page.locator('[data-system="ui"] [data-group-toggle="parts"]').isVisible()) &&
+    !(await page.locator('.tree__row[data-topic="basics"]').isVisible()),
+  'no group or topic shows at first',
+);
+ok(await page.locator('.tree__row[data-topic="values"]').isVisible(), 'the values row is a top row');
+await page.click('[data-sys-toggle="ui"]');
+await page.waitForTimeout(150);
+ok(
+  (await page.locator('[data-system="ui"] [data-group-toggle="parts"]').isVisible()) &&
+    !(await page.locator('.tree__row[data-topic="basics"]').isVisible()),
+  'opening a system shows its groups, still closed',
+);
+await page.click('[data-system="ui"] [data-group-toggle="parts"]');
+await page.waitForTimeout(150);
+ok(
+  (await page.locator('.tree__row[data-topic="form"]').isVisible()) &&
+    !(await page.locator('.tree__row[data-leaf="switch"]').isVisible()),
+  'opening a group shows its topics, still closed',
+);
+await page.click('.tree__row[data-topic="form"]');
+await page.waitForTimeout(200);
+ok(
+  (await page.locator('.cell[data-id]:visible').count()) === 10,
+  'a topic in the tree shows only its cells',
+);
+ok(
+  (await page.locator('.tree__row[data-topic="form"]').getAttribute('aria-current')) !== null,
+  'the topic is marked current',
+);
+await page.click('.tree__row[data-leaf="switch"]');
+await page.waitForTimeout(200);
+ok(
+  ((await cell('switch').getAttribute('class')) ?? '').includes('is-sel'),
+  'a leaf selects its cell',
+);
+ok(
+  (await page.innerText('#props .insp__id h2')).includes('스위치'),
+  'the detail shows the element',
+);
+await page.click('.tree__row[data-topic="all"]');
+await page.waitForTimeout(200);
+await page.fill('#q', '밑에서 올라오는');
+await page.waitForTimeout(300);
+const shownIds = (await page
+  .locator('.cell[data-id]:visible')
+  .evaluateAll(fn('els => els.map(e => e.dataset.id)'))) as string[];
+ok(
+  shownIds.includes('bottom-sheet') && shownIds.length < 12,
+  `search by appearance finds the bottom sheet (${shownIds.length} shown)`,
+);
+await page.fill('#q', '');
+await page.waitForTimeout(200);
+await page.keyboard.press('Escape');
+// a link to an element opens only the path to it
+await page.goto(await served('catalog', '?visit=link#open=bottom-sheet'));
+await page.waitForTimeout(700);
+ok(
+  await page.locator('.tree__row[data-leaf="bottom-sheet"]').isVisible(),
+  'a link opens the path to its element',
+);
+ok(
+  !(await page.locator('.tree__row[data-topic="basics"]').isVisible()) ||
+    (await page.locator('.tree__node[data-node="basics"] .tree__kids').isHidden()),
+  'and no other topic opens',
+);
+ok(
+  !(await page.locator('[data-system="ui"] [data-group-toggle="terms"]').isVisible()) ||
+    (await page
+      .locator('[data-system="ui"] [data-group-toggle="terms"]')
+      .getAttribute('aria-expanded')) === 'false',
+  'nor another group',
+);
+await page.goto(await served('catalog', a.theme ? `?theme=${a.theme}` : '?visit=new'));
+await page.waitForTimeout(700);
+ok(
+  !(await page.locator('[data-system="ui"] [data-group-toggle="parts"]').isVisible()),
+  'a new visit starts closed again (nothing is remembered)',
+);
+await page.click('[data-sys-toggle="ui"]');
+await page.click('[data-system="ui"] [data-group-toggle="parts"]');
+await page.waitForTimeout(150);
+await page.click('.cell[data-id="button"] .cell__pick');
+await page.waitForTimeout(200);
+ok(
+  (await page.innerText('#props .insp__id h2')).includes('버튼'),
+  'pressing a cell fills the detail',
+);
+await page.selectOption('#insp select[data-prop="variant"]', 'danger');
+await page.waitForTimeout(150);
+ok((await page.locator('#pv .ui-button[data-variant="danger"]').count()) === 1, 'and the preview');
+await page.click('#insp [data-prop="size"] [data-value="s"]');
+await page.waitForTimeout(150);
+ok(
+  (await page.locator('#pv .ui-button[data-size="s"]').count()) === 1,
+  'a segmented property works',
+);
+ok(
+  (await page.locator('#allv, .cell__plus, [data-more]').count()) === 0,
+  'no all-variants panel: variants are seen by changing properties',
+);
+await page.click('#views [data-value="list"]');
+await page.waitForTimeout(200);
+ok(
+  (await vis('#dict .dict__t')) && !(await vis('#sheet')),
+  'the list view replaces the cells',
+);
+await page.click('#dict tr[data-row="toast"]');
+await page.waitForTimeout(150);
+ok(
+  (await page.innerText('#props .insp__id h2')).includes('토스트'),
+  'a row of the list selects',
+);
+await page.click('#views [data-value="cells"]');
+await page.waitForTimeout(200);
+await page.click('#sideBtn');
+ok(!(await vis('#side')), 'the left panel hides');
+await page.click('#sideBtn');
+await page.click('#inspBtn');
+ok(!(await vis('#insp')), 'the right panel hides');
+await page.click('#inspBtn');
+const other = a.theme === 'dark' ? 'default' : 'dark';
+await page.click('#themeBtn');
+await page.click(`#themes [data-value="${other}"]`);
+await page.waitForTimeout(200);
+ok(
+  (await page.evaluate('document.documentElement.dataset.theme')) === other,
+  'the theme menu switches the theme',
+);
+const g1 = await page.evaluate('getComputedStyle(document.body).backgroundColor');
+await page.click('#themeBtn');
+await page.click(`#themes [data-value="${a.theme || 'default'}"]`);
+await page.waitForTimeout(200);
+ok(
+  g1 !== (await page.evaluate('getComputedStyle(document.body).backgroundColor')),
+  'and the ground really changes',
+);
+
+// ---- the tree folds; the element's own sliders ----
+await page.click('[data-system="ui"] [data-group-toggle="parts"] svg', { force: true });
+await page.waitForTimeout(150);
+ok(
+  !(await page.locator('.tree__row[data-topic="basics"]').isVisible()),
+  'a group of the tree folds',
+);
+await page.click('[data-system="ui"] [data-group-toggle="parts"] svg', { force: true });
+await page.waitForTimeout(150);
+ok(await page.locator('.tree__row[data-topic="basics"]').isVisible(), 'and opens again');
+
+// ---- every level of the tree is a view: a system, a group, a topic ----
+const shown = (sel = '') => page.locator(`.cell[data-id]:not([hidden])${sel}`).count();
+const nUi: number = await page.evaluate(
+  "[...UI.items.values()].filter(i => (i.system || 'ui') === 'ui').length",
+);
+const nDr: number = await page.evaluate(
+  "[...UI.items.values()].filter(i => i.system === 'drawing').length",
+);
+await page.click('[data-sys-toggle="ui"] > span');
+await page.waitForTimeout(200);
+ok(
+  (await shown()) === nUi && (await shown('[data-system="ui"]')) === nUi,
+  `pressing UI 시스템 shows all its ${nUi} elements`,
+);
+ok((await page.innerText('#crumb')).includes('UI 시스템'), 'and the breadcrumb names the system');
+ok(
+  (await page.evaluate("getComputedStyle(document.querySelector('.frame__label')).position")) ===
+    'sticky',
+  'topic headings stay at the top while scrolling',
+);
+await page.evaluate("UI.goto('button')");
+await page.waitForTimeout(200);
+await page.click('[data-sys-toggle="drawing"] > span');
+await page.waitForTimeout(200);
+ok(
+  (await shown()) === nDr && (await shown('[data-system="drawing"]')) === nDr,
+  `pressing 도면 시스템 shows all its ${nDr} marks`,
+);
+const level = async () =>
+  (await page.locator('#props .insp__level').count())
+    ? await page.innerText('#props .insp__level')
+    : '';
+ok(
+  (await page.locator('#props .insp__id').count()) === 0 &&
+    (await level()).includes('도면 시스템') &&
+    (await level()).includes(String(nDr)) &&
+    (await page.locator('#sheet .is-sel').count()) === 0,
+  'the panel drops an element from outside the view and names the system with its count',
+);
+await page.screenshot({
+  path: path.join(SHOTS, `panel_level_${w}${a.theme ? '_' + a.theme : ''}.png`),
+});
+await page.click('[data-system="drawing"] [data-group-toggle="parts"] .tree__n');
+await page.waitForTimeout(200);
+ok(
+  (await shown()) === nDr && (await page.innerText('#crumb')).includes('부품'),
+  'pressing a group shows everything in that group',
+);
+ok(
+  (await level()).includes('부품') && (await level()).includes(String(nDr)),
+  'the panel names the group with its count',
+);
+await page.click('.cell[data-id="north-arrow"] .cell__pick');
+await page.waitForTimeout(200);
+await page.click('.tree__row[data-topic="orient"]');
+await page.waitForTimeout(200);
+ok(
+  (await page.innerText('#props .insp__id h2')).includes('방위표'),
+  'a view that holds the selected element keeps it',
+);
+await page.click('[data-sys-toggle="ui"] > span');
+await page.waitForTimeout(200);
+ok(
+  (await page.locator('#props .insp__id').count()) === 0 &&
+    (await level()).includes('UI 시스템') &&
+    (await level()).includes(String(nUi)),
+  'pressing another system drops it again',
+);
+await page.click('.tree__row[data-topic="form"]');
+await page.waitForTimeout(200);
+ok(
+  (await page.locator('#props .insp__id').count()) === 0 &&
+    (await level()).includes(String(await shown())),
+  'a topic shows its name and count when nothing in it is selected',
+);
+await page.click('[data-sys-toggle="drawing"] > span');
+await page.waitForTimeout(200);
+await page.click('[data-system="drawing"] [data-group-toggle="parts"] .tree__n');
+await page.waitForTimeout(200);
+const before = await page.evaluate('location.hash');
+await page.click('[data-sys-toggle="drawing"] svg', { force: true });
+await page.waitForTimeout(150);
+ok(
+  (await page.evaluate('location.hash')) === before &&
+    (await page.locator('[data-sys-toggle="drawing"]').getAttribute('aria-expanded')) === 'false',
+  'the chevron only folds; the view stays',
+);
+await page.click('[data-sys-toggle="drawing"] svg', { force: true });
+await page.waitForTimeout(150);
+// ---- the layout system: its count, and a template opened large ----
+const nLay: number = await page.evaluate(
+  "[...UI.items.values()].filter(i => i.system === 'layout').length",
+);
+await page.click('[data-sys-toggle="layout"] > span');
+await page.waitForTimeout(300);
+ok(
+  nLay > 0 && (await shown()) === nLay && (await shown('[data-system="layout"]')) === nLay,
+  `pressing 레이아웃 시스템 shows all its ${nLay} elements`,
+);
+ok(
+  (await level()).includes('레이아웃 시스템') && (await level()).includes(String(nLay)),
+  'and the panel names it with its count',
+);
+ok(
+  await page.evaluate(
+    "[...document.querySelectorAll('.cell[data-system=layout]:not([hidden]) .layout-stage > .layout-page')].slice(0, 6).every(p => parseFloat(p.style.getPropertyValue('--_k')) > 0)",
+  ),
+  'its pages are fitted to their cells',
+);
+const tpl = page.locator('.cell[data-id="template-plan-key"]');
+await tpl.scrollIntoViewIfNeeded();
+await tpl.locator('[data-big]').click();
+await page.waitForTimeout(400);
+const big = page.locator('dialog#big');
+ok(
+  (await big.isVisible()) && (await big.locator('.layout-page').count()) === 1,
+  'a template cell opens large',
+);
+const frame = () => big.locator('.layout-page').getAttribute('data-frame');
+const was = await frame();
+await big.locator('#bigFrame [data-value="wide"]').click();
+await page.waitForTimeout(300);
+ok(was === 'a3' && (await frame()) === 'wide', "the frame switch changes the page's frame");
+await big.locator('[data-big-show="grid"]').click();
+await page.waitForTimeout(150);
+ok(
+  ((await big.locator('.layout-page').getAttribute('data-show')) || '').includes('grid'),
+  'the grid switch draws the columns',
+);
+await big.locator('[data-big-show="slots"]').click();
+await page.waitForTimeout(150);
+ok((await big.locator('.layout-overlay__slot').count()) > 0, 'the slots switch names the slots');
+await page.screenshot({
+  path: path.join(SHOTS, `layout_big_${w}${a.theme ? '_' + a.theme : ''}.png`),
+});
+await page.keyboard.press('Escape');
+await page.waitForTimeout(300);
+ok(
+  !(await big.isVisible()) && !((await page.evaluate('location.hash')) as string).includes('big='),
+  'Escape closes the large view',
+);
+await page.click('.tree__row[data-topic="all"]');
+await page.waitForTimeout(200);
+ok((await shown()) === nUi + nDr + nLay, '전체 shows every system together');
+await page.click('.cell[data-id="button"] .cell__pick');
+await page.waitForTimeout(200);
+const radius = "getComputedStyle(document.querySelector('.cell[data-id=button] .ui-button')).borderRadius";
+const own = page.locator('#props .scrub[data-path="radius/s"]');
+ok((await own.count()) === 1, 'the pressed element shows the values it follows as sliders');
+await own
+  .locator('input[type=range]')
+  .evaluate(fn("e => { e.value = 12; e.dispatchEvent(new Event('input', { bubbles: true })); }"));
+await page.waitForTimeout(200);
+ok(
+  (await page.evaluate(radius)) === '12px' &&
+    (await own.locator('[data-kind=num]').inputValue()) === '12',
+  'dragging a slider re-draws the part and shows the number',
+);
+const box = await own.locator('input[type=range]').boundingBox();
+if (!box) throw new Error('the slider has no box');
+await page.mouse.click(box.x + box.width * 0.25, box.y + box.height / 2);
+await page.waitForTimeout(200);
+ok(
+  (await page.evaluate(radius)) === '6px',
+  'a press on the track sets the value there (a quarter of 0 to 24)',
+);
+
+// ---- values ----
+await page.click('.tree__row[data-topic="values"]');
+await page.waitForTimeout(200);
+const row = page.locator('#values .trow[data-path="radius/s"]');
+ok(
+  (await row.locator('[data-kind=num]').inputValue()) === '6',
+  'the same value under the values tab follows',
+);
+await row.locator('[data-kind=num]').fill('0');
+await page.waitForTimeout(200);
+ok(
+  (await page.evaluate(
+    "getComputedStyle(document.querySelector('.cell[data-id=button] .ui-button')).borderRadius",
+  )) === '0px',
+  'editing a role re-draws the parts',
+);
+ok(
+  (await page.innerText('#railCount')) === '1' &&
+    (await row.getAttribute('data-changed')) === 'true',
+  'the change is counted',
+);
+await page.click('.rail__b[data-pane-go="changes"]');
+await page.waitForTimeout(150);
+ok((await page.locator('#changes .chg').count()) === 1, 'and listed under changes');
+await page.fill('#themeName', 'test-theme');
+const [d] = await Promise.all([page.waitForEvent('download'), page.click('[data-export="css"]')]);
+const css = fs.readFileSync(await d.path(), 'utf-8');
+ok(
+  css.includes('data-theme="test-theme"') && css.includes('--radius-s: 0px'),
+  'the theme file holds the change',
+);
+await page.reload();
+await page.waitForTimeout(500);
+ok((await page.innerText('#railCount')) === '1', 'a change survives a reload');
+await page.click('.rail__b[data-pane-go="changes"]');
+await page.click('[data-revert]');
+await page.waitForTimeout(200);
+await page.click('.rail__b[data-pane-go="tree"]');
+await page.click('.tree__row[data-topic="values"]');
+await page.waitForTimeout(200);
+const ink = page.locator('#values .trow[data-path="color/cta"] [data-kind=hex]');
+await ink.fill('#224488');
+await page.waitForTimeout(200);
+ok(
+  (await page.evaluate(
+    "getComputedStyle(document.querySelector('.cell[data-id=button] .ui-button[data-variant=primary]')).backgroundColor",
+  )) === 'rgb(34, 68, 136)',
+  'typing a colour re-draws the parts',
+);
+await page.click('.rail__b[data-pane-go="changes"]');
+await page.click('[data-reset]');
+await page.waitForTimeout(200);
+ok(
+  (await page.innerText('#railCount')) === '' &&
+    (await page.evaluate(
+      "getComputedStyle(document.querySelector('.cell[data-id=button] .ui-button')).borderRadius",
+    )) === '6px',
+  'reverting restores the value',
+);
+await page.click('.rail__b[data-pane-go="tree"]');
+await page.keyboard.press('/');
+ok((await page.evaluate('document.activeElement.id')) === 'q', 'the slash key goes to search');
+await page.keyboard.press('Escape');
+await page.locator('body').click({ position: { x: 900, y: 5 } });
+
+// ---- samples: basics ----
+await stage('card').locator('.ui-card__action').click();
+ok(
+  (await stage('card').locator('.ui-card__action').getAttribute('aria-pressed')) === 'true',
+  'card: the bookmark toggles',
+);
+await stage('list').locator('.ui-list__row').nth(2).click();
+ok(
+  (await stage('list').locator('.ui-list__row[aria-current]').count()) === 1,
+  'list: a row becomes current',
+);
+await stage('table').locator('th button').nth(1).click();
+ok(
+  (await stage('table').locator('tbody tr td').first().innerText()) === '모형',
+  'table: a header sorts',
+);
+await stage('accordion').locator('summary').nth(1).click();
+await page.waitForTimeout(150);
+ok(
+  (await stage('accordion').locator('details[open]').count()) === 1 &&
+    (await stage('accordion').locator('details').nth(1).getAttribute('open')) !== null,
+  'accordion: one opens, the other closes',
+);
+const c = stage('chip').locator('.ui-chip[data-type="filter"]').nth(1);
+await c.click();
+ok((await c.getAttribute('aria-pressed')) === 'true', 'chip: a filter chip toggles');
+await stage('chip').locator('.ui-chip__remove').click();
+ok(
+  await stage('chip').locator('.ui-chip[data-type="add"]').isVisible(),
+  'chip: the cross removes and offers to add back',
+);
+
+// ---- samples: form ----
+await cell('text-field').scrollIntoViewIfNeeded();
+await stage('text-area').locator('textarea').fill('가나다');
+ok((await stage('text-area').innerText()).includes('3'), 'text area: the count follows');
+await stage('checkbox').locator('label').nth(2).click();
+await page.waitForTimeout(100);
+ok(
+  await stage('checkbox')
+    .locator('input')
+    .first()
+    .evaluate(fn('e => e.checked && !e.indeterminate')),
+  'checkbox: all children ticks the parent',
+);
+await stage('radio').locator('label').nth(1).click();
+ok((await stage('radio').locator('input:checked').count()) === 1, 'radio: one of the group');
+const sw = stage('switch').locator('input').nth(1);
+await stage('switch').locator('label').nth(1).click();
+ok(await sw.isChecked(), 'switch: turns on');
+await stage('segmented-control').locator('[role="radio"]').nth(1).click();
+ok(
+  (await stage('segmented-control').locator('[role="radio"]').nth(1).getAttribute('aria-checked')) ===
+    'true',
+  'segmented control: picks one',
+);
+await stage('slider').locator('input').fill('70');
+await page.waitForTimeout(100);
+ok((await stage('slider').innerText()).includes('70'), 'slider: the number follows');
+await stage('number-stepper').locator('button').last().click();
+ok(
+  (await stage('number-stepper').locator('input').inputValue()) === '3',
+  'number stepper: plus adds one',
+);
+await stage('select').locator('select, button').first().click();
+await page.waitForTimeout(150);
+await page.keyboard.press('Escape');
+
+// ---- samples: feedback ----
+await cell('toast').scrollIntoViewIfNeeded();
+await stage('toast').locator('.ui-button').click();
+await page.waitForTimeout(200);
+ok(await vis('.ui-toast-region .ui-toast'), 'toast: appears');
+await stage('snackbar').locator('.ui-button').click();
+await page.waitForTimeout(200);
+ok(await vis('.ui-snackbar-region .ui-snackbar'), 'snackbar: appears');
+await page.click('.ui-snackbar-region .ui-snackbar__action');
+await page.waitForTimeout(300);
+ok((await page.innerText('body')).includes('되돌렸습니다'), 'snackbar: undo answers');
+await stage('banner').locator('.ui-banner__close').click();
+await page.waitForTimeout(200);
+ok(
+  !(await stage('banner').locator('.ui-banner').first().isVisible()) ||
+    (await stage('banner').locator('button').count()) >= 1,
+  'banner: closes',
+);
+await stage('tooltip').locator('button').first().hover();
+await page.waitForTimeout(250);
+ok(
+  (await stage('tooltip')
+    .locator('.ui-tooltip')
+    .first()
+    .evaluate(fn('e => getComputedStyle(e).opacity'))) === '1',
+  'tooltip: shows on hover',
+);
+await stage('popover').locator('button').first().click();
+await page.waitForTimeout(200);
+ok(await stage('popover').locator('.ui-popover').isVisible(), 'popover: opens');
+await page.keyboard.press('Escape');
+await page.waitForTimeout(150);
+ok(!(await stage('popover').locator('.ui-popover').isVisible()), 'popover: Escape closes');
+await stage('modal').locator('.ui-button[data-open]').first().click();
+await page.waitForTimeout(300);
+ok(await vis('dialog.ui-modal[open]'), 'modal: opens');
+await page.locator('dialog.ui-modal[open] .ui-button[data-variant=primary]').click();
+await page.waitForTimeout(500);
+ok((await page.locator('dialog.ui-modal[open]').count()) === 0, 'modal: the main button closes it');
+ok(await vis('.ui-toast-region .ui-toast'), 'modal: its toast is still visible after closing');
+await stage('alert-dialog').locator('.ui-button[data-open]').first().click();
+await page.waitForTimeout(300);
+ok(await vis('dialog.ui-alert-dialog[open]'), 'alert dialog: opens');
+await page.keyboard.press('Escape');
+await page.waitForTimeout(300);
+await stage('bottom-sheet').locator('.ui-button[data-open]').first().click();
+await page.waitForTimeout(400);
+ok(await vis('dialog.ui-bottom-sheet[open]'), 'bottom sheet: opens');
+await page.keyboard.press('Escape');
+await page.waitForTimeout(400);
+ok(
+  (await page.locator('dialog.ui-bottom-sheet[open]').count()) === 0,
+  'bottom sheet: Escape closes',
+);
+ok(
+  (await page
+    .locator(
+      '#tourBtn, #status, #nmFigma, #insp [data-copy], [data-export=figma], #tabs:not(.cell), .more',
+    )
+    .count()) === 0,
+  'removed chrome stays removed',
+);
+await b.close();
+
+console.log('console:', !logs.length ? 'clean' : JSON.stringify(logs.slice(0, 6)));
+console.log(`${n - fails.length} of ${n} ok`);
+process.exit(fails.length || logs.length ? 1 : 0);

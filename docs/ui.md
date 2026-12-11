@@ -118,7 +118,7 @@ name. A project may re-point them in its own theme file, roles only, with the re
 1. `tokens.raw.css` holds raw values. Only `tokens.semantic.css` and themes read it.
 2. `tokens.semantic.css` names roles. These are the Figma variables.
 3. Components read roles only. A colour, a font or a size written directly in `ui.css` or
-   `topics/*.css` is a defect, because a theme could not change it. The check in `tools/check/check.py`
+   `topics/*.css` is a defect, because a theme could not change it. The check in `scripts/check/check.ts`
    reports them. A value private to one component is a custom property that starts with `--_`.
 
 Sizes that belong to one component's own geometry (a 0.5rem dot, a 2.25rem track) are written in
@@ -265,14 +265,14 @@ Extensions (not in the skills; this system adds them):
 ```
 node scripts/export-catalog.ts                                          writes catalog.json, figma/components.json
 node scripts/export-figma-variables.ts                                  writes figma/variables.json, variables-<mode>.json
-uv run --no-project --with playwright python -X utf8 scripts/check/check.py --app --topic <topic> --size 1920x1080
-python -X utf8 scripts/check/lint_look.py [topic]                      look rules per stylesheet
-uv run --no-project --with playwright python -X utf8 scripts/check/theme_shot.py sample
+node scripts/check/check.ts --app --topic <topic> --size 1920x1080
+node scripts/check/lint-look.ts [topic]                                look rules per stylesheet
+node scripts/check/theme-shot.ts sample
 ```
 
-`check.py` prints script errors, registry mistakes (names, missing fields, unknown roles), raw values in
-a topic's stylesheet, and samples that overflow their cell, then saves a screenshot. `lint_look.py`
+`check.ts` prints script errors, registry mistakes (names, missing fields, unknown roles), raw values in
+a topic's stylesheet, and samples that overflow their cell, then saves a screenshot. `lint-look.ts`
 catches side bars, thick borders, all-caps, letter spacing, gradients and extra shadows, and lists
 every use of the point colour for a person to judge; a line judged acceptable carries
-`/* look: ok, <reason> */`. `theme_shot.py` counts elements still drawn in default colours under
+`/* look: ok, <reason> */`. `theme-shot.ts` counts elements still drawn in default colours under
 another theme: anything above 0 is a hard-coded value. The full list of checks, the drawing probes among them, is in `tools/check/README.md`.

@@ -16,7 +16,8 @@
     "check:structure": "node scripts/check-structure.mjs",
     "check": "npm run typecheck && npm test && npm run format:check && npm run check:lib && npm run check:structure",
     "build:lib": "vite build --config vite-lib.config.ts",
-    "check:lib": "node scripts/check-lib.ts"
+    "check:lib": "node scripts/check-lib.ts",
+    "check:all": "node scripts/check/run-all.ts"
   },
   "dependencies": {
     "react": "19.3.1",
@@ -27,6 +28,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
+    "playwright": "1.66.0",
     "prettier": "3.10.2",
     "typescript": "7.0.2",
     "vite": "8.4.2",

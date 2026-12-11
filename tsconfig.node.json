@@ -13,5 +13,11 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "vite-lib.config.ts", "scripts/*.ts"]
+  "include": [
+    "vite.config.ts",
+    "vite-lib.config.ts",
+    "scripts/*.ts",
+    "scripts/check/*.ts",
+    "scripts/pack/*.ts"
+  ]
 }
