@@ -160,6 +160,7 @@ The Figma trial (#4) has an unmerged change to `export-figma-variables.mjs` and 
 | 9 | #35 | nothing moved: the Markdown files name the files and commands as they are now. `docs/ui.md`, `docs/layout.md` and `docs/drawing.md` give repository paths instead of the paths relative to their old folders; `docs/ui.md` loses a repeated block and points to `scripts/check/README.md` for the checks instead of listing them again; `docs/DESIGN.md` says where the design system is; `docs/making-a-page.md` says what a project can take until #157; `AGENTS.md` names `npm run check:all` and about four and a half minutes; `README.md` points to `AGENTS.md`, counts 24 templates and no longer calls the repository private. Left on purpose: this plan's table, its Progress rows and "Time", the ADRs and `docs/figma-round-trip.md` (records of their time); `src/components/` where it names the web template's folder; the `.py` names of the office's skills. **Deviations:** stale names in code comments and generated notes are left for a code change: `src/lib/layout/layout.ts` (`pack.py`), `scripts/pack/sample-deck.html` (`check_packed.py`), `scripts/export-figma-variables.ts` (`figma/variables.json`), the `note` of `catalog.json`, `components.json` and `ui.ts` (`export-catalog.mjs`, `topics/*.js`, `tokens.js`); `docs/layout.md` still says the brand marks are tracked because the repository is private, which is the user's call |
 | 10 | #29 | nothing moved: the trial below, recorded |
 | 10 again | #37 | nothing moved: the trial repeated after steps 5 to 9 ("Step 10 again"); `docs/layout.md` gives the true reason the office's mark is tracked |
+| 10, third run | (this PR) | nothing moved: the trial after #38 and #39 ("Step 10, third run") |
 
 ## Step 10: the empty web project trial (2026-12-11)
 
@@ -232,3 +233,32 @@ What changed in the draft map, because of steps 5 to 7: the UI and drawing syste
 | Bringing the bundle | by hand, outside `design-system.json`, so `design-system update` will not follow it | no `lib` (or other) kind for `public/lib` | AccountSwitch #157 |
 
 Result: neither route passes whole yet. Left for this repository: the value files in Prettier's form, and the template viewer out of `src/lib/templates/`. Left for AccountSwitch #157: a `lib` kind (and one for `public/lib`). With the two of this repository done, the bundle-only route is expected to pass whole.
+
+## Step 10, third run (after #38, #39)
+
+Done on 2026-12-11 the same way as "Step 10 again", in a temporary folder outside the repository (deleted afterwards), from `main` after #41, with the same two maps. 286 files came in by the modules route (the template viewer's two files no longer come with `src/lib/templates/`), 144 by the bundle-only route. The page now also imports `layout/schedule` (the `schedule` template draws with `Layout.schedule`, which `browser.ts` imports for the bundle) and gives its `.layout-stage` a width and a 16:9 ratio (`Layout.fit` scales the page to the stage's box; the template viewer sizes its stages in its own CSS).
+
+### The modules route
+
+| Check of the new project | Result | Cause of a failure | Waits on |
+|---|---|---|---|
+| `tsc --noEmit` | **fails**, 2 errors | `ui.ts` imports `../../tokens/tokens`, one folder short under `src/components/design-system/` (and a parameter typed from it becomes an implicit `any`). The `viewer.ts` error is gone. With the path fixed by hand, `tsc` passes | AccountSwitch #157 |
+| `npm test` | passes | | |
+| `npm run build` | passes | | |
+| The page in a browser (`vite preview`) | both templates shown, the fonts and roles applied, no failed request, no page error | | |
+| `prettier --check` | passes (the 7 value files are in Prettier's form now) | | |
+| Structure check | **1 error**: `src/components/design-system/` has no `DesignSystem.tsx` (the unit rule). Warning: the scaffold's `public/fonts/.gitkeep` | no `lib` kind to send modules to `src/lib` | AccountSwitch #157 |
+
+### The bundle-only route
+
+| Check of the new project | Result | Cause of a failure | Waits on |
+|---|---|---|---|
+| `tsc --noEmit` | passes | | |
+| `npm test` | passes | | |
+| `npm run build` | passes | | |
+| The page in a browser (`vite preview`) | both templates shown, the same as the modules route, `Layout` and `UI` on `window`, no failed request | | |
+| `prettier --check` | passes | | |
+| Structure check | passes (0 errors; the `.gitkeep` warning) | | |
+| Bringing the bundle | by hand, outside `design-system.json` | no `lib` (or other) kind for `public/lib` | AccountSwitch #157 |
+
+Result: the bundle-only route passes every check whole (`npm run check` of the new project passes); bringing the bundle is still by hand. The modules route fails only where it waits on AccountSwitch #157: the `ui.ts` path to `src/tokens` and the unit rule. Nothing is left for this repository.
