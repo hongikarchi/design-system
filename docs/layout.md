@@ -35,7 +35,7 @@ A length given in pt in `DESIGN.md` is multiplied by 1920 / 1191 = 1.612 to give
 | `src/lib/layout/layout.ts` | `Layout.template`, `Layout.page`, `Layout.ready`, `Layout.fit`, the helpers `Layout.h`, and `Layout.media` (the files a packed page embeds); the types of a template, its slots and a page |
 | `src/lib/layout/overlay.ts` | `Layout.overlay`: the grid and the named slots drawn over a page |
 | `public/lib/design-system.js` | The browser build of the modules above (`npm run build:lib`, from `src/lib/browser.ts`): one classic script that puts `Layout` on `window`, so a page opened by double-click needs no build. Tracked in git (`docs/adr/ADR-002-browser-build-in-git.md`); `npm run check:lib` fails when it is not the build of the sources. A React page imports the modules instead |
-| `scripts/pack/` | `pack.py` packs a page into one HTML file; `check_packed.py` checks the result opened alone; `sample-deck.html` is the check's page. Commands: `docs/making-a-page.md`, step 6 |
+| `scripts/pack/` | `pack.ts` packs a page into one HTML file; `check-packed.ts` checks the result opened alone; `sample-deck.html` is the check's page. Commands: `docs/making-a-page.md`, step 6 |
 | `public/images/brand/` | The office's mark, in ink and in white. It is in the repository because the repository is private; leave it out when the system is published anywhere else |
 
 A page needs, in this order: `public/fonts/fonts.css`, `src/tokens/ui/tokens.raw.css`, `src/tokens/ui/tokens.semantic.css` (the shared values), `src/tokens/layout/tokens.raw.css`, `tokens.semantic.css`, `themes/document.css`, `src/lib/layout/layout.css`, `parts.css` (and the part files its templates use), then `public/lib/design-system.js`, which holds every template's code; the page loads the CSS of the templates it uses (`src/lib/templates/<id>.css`). Each by its relative path from the page. `<html data-theme="document">` gives the page around the pages the document look too; the pages have it under any theme.
@@ -78,7 +78,7 @@ Under the content's bottom line the page belongs to the furniture: the page numb
 | Buttons | y 1279.4 to 1332 | y 1000 to 1054 |
 | Allowed in the strip | nothing | one centred line under the page, at most 900 wide (`layout-footline`), between the buttons |
 
-A caption under a picture that stands on the bottom line therefore ends on the line: the picture gives up the caption's height (`building`; A's own page hangs the caption under the line). `scripts/check/tpl_shot.py` reports, for every template it opens, what lies under a button or the page number; it must say "nothing".
+A caption under a picture that stands on the bottom line therefore ends on the line: the picture gives up the caption's height (`building`; A's own page hangs the caption under the line). `scripts/check/tpl-shot.ts` reports, for every template it opens, what lies under a button or the page number; it must say "nothing".
 
 ## Type roles
 
@@ -290,7 +290,7 @@ The client's logo, the stitch and frame graphics, the gold accent and the brand 
 ## Open points
 
 - What the first page built from the templates showed to be missing is listed once, in `docs/making-a-page.md`, "What was missing"; among what is still open there: no chart part, and the label levels of a schedule written by hand.
-- The deck (`deck.ts`) and the opened picture (`layout-viewer`) have no cell in the catalogue yet; `scripts/check/deck_shot.py` checks them on a real page.
+- The deck (`deck.ts`) and the opened picture (`layout-viewer`) have no cell in the catalogue yet; `scripts/check/deck-shot.ts` checks them on a real page.
 - The legends of `plan-key` (A3), `comparison` and `big-number` are still `layout-legend` (`h.legend`): their rows take any colour of the page, and the drawing key (`h.draw("legend")`) takes drawing roles and has a head and columns of three. `big-number`'s is a chart's and stays; whether the other two become the drawing key, and with which rows, is open.
 - The view title and the caption of the drawing system are not placed by any template yet: pictures carry `layout-caption`, and no page names a drawing with its scale.
 - The marks' theme comes from the template, not the page's mode: `Layout.page(id, { mode })` against the template's own mode gives paper marks on a dark page, or white marks on a light one.

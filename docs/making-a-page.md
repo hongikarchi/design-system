@@ -10,8 +10,8 @@ For agents and developers. The person who asked sees two things on the way: the 
 | 2. Design system and theme | the default theme, or one theme file | `code-manager` (bringing the system into a project outside this repository) |
 | 3. Per-screen plan | one table, agreed before building | none yet; the table's form is in `docs/layout.md` |
 | 4. Build from templates | `index.html`, `index.js` | `Layout.page`, `Layout.deck` |
-| 5. Check | screenshots, a clean run | `run_all.py`, `deck_shot.py`; `ui-review` for a product's screens |
-| 6. Pack and hand over | pictures at web weight, the deck as one HTML file, on the server | `media-to-web`, `scripts/pack/pack.py`, `output-to-server` |
+| 5. Check | screenshots, a clean run | `run-all.ts`, `deck-shot.ts`; `ui-review` for a product's screens |
+| 6. Pack and hand over | pictures at web weight, the deck as one HTML file, on the server | `media-to-web`, `scripts/pack/pack.ts`, `output-to-server` |
 | Figma, either way | frames from the page, or the page from frames | `html-to-figma`, `figma-to-html`; the trial of the round trip is `docs/figma-round-trip.md` |
 
 The skills are the office's shared ones, installed under the user's Claude skills folder; each one's `SKILL.md` has its commands.
@@ -91,12 +91,12 @@ What may stand in `index.js`: which template shows what; the few words the page 
 **Done.** From the repository root:
 
 ```
-uv run --no-project --with playwright python -X utf8 scripts/check/run_all.py
-uv run --no-project --with playwright python -X utf8 scripts/check/deck_shot.py examples/<project>/index.html 1920 1080 --pictures examples/<project>/content/<name>.json
-uv run --no-project --with playwright python -X utf8 scripts/check/deck_shot.py examples/<project>/index.html 1600 900 --pictures examples/<project>/content/<name>.json
+npm run check:all
+node scripts/check/deck-shot.ts examples/<project>/index.html 1920 1080 --pictures examples/<project>/content/<name>.json
+node scripts/check/deck-shot.ts examples/<project>/index.html 1600 900 --pictures examples/<project>/content/<name>.json
 ```
 
-`run_all.py` covers the system, the templates among them; run it whenever a template or a part was changed. `deck_shot.py` opens the page, shows every screen, shoots it to `_check_shots/deck_<W>_<n>_<id>.png` and measures it: nothing past the page, nothing past the content area, nothing under the previous and next buttons or the page number, no cut text, every picture loaded. Then it presses: next, back, a step, the mark, the address, a link inside a page, a picture opened and closed, a picture paged to the next of its others. With `--pictures` it also counts the pictures of the content file that can be reached (on a screen, or by paging); all must be. It ends with `OK`.
+`run-all.ts` covers the system, the templates among them; run it whenever a template or a part was changed. `deck-shot.ts` opens the page, shows every screen, shoots it to `_check_shots/deck_<W>_<n>_<id>.png` and measures it: nothing past the page, nothing past the content area, nothing under the previous and next buttons or the page number, no cut text, every picture loaded. Then it presses: next, back, a step, the mark, the address, a link inside a page, a picture opened and closed, a picture paged to the next of its others. With `--pictures` it also counts the pictures of the content file that can be reached (on a screen, or by paging); all must be. It ends with `OK`.
 
 Then read the screenshots, every screen at both sizes. The measures do not see a picture cropped through its subject, a label over another label, a screen that is mostly empty, or a name broken over two lines.
 
@@ -109,7 +109,7 @@ Then read the screenshots, every screen at both sizes. The measures do not see a
 Nothing is uploaded without the user's word. For the example nothing was packed or uploaded; this is how it would go.
 
 1. **Pictures.** `media-to-web` makes, per picture, `<name>.thumb.webp` (long edge 480) and `<name>.full.webp` (long edge 2400), and a `manifest.json` with sizes; drawings with few colours stay lossless; originals stay out of the published folder. The page then gives every picture `src` (the small file) and `full` (the large one): `Layout.h.picture` writes `full` as `data-full`, and the deck opens that file when the picture is pressed. A row of four pictures on a 1920 page is 408 px wide, so on a large screen the 480 px file is the lower limit; check sharpness on the real screen.
-2. **One file.** `scripts/pack/pack.py` turns the page into one HTML file. The file opens by double-click from any folder, on any PC, with every press working.
+2. **One file.** `scripts/pack/pack.ts` turns the page into one HTML file. The file opens by double-click from any folder, on any PC, with every press working.
    - It inlines every stylesheet and script.
    - It embeds only the font files the page asks for, counting the letters of every caption.
    - It prepares the pictures the page shows with `media-to-web`, with the large version's long side at 1600 px (the user's choice, 2026-12-11; `--large <px>` changes it, `--media <folder>` takes pictures already prepared).
@@ -117,11 +117,11 @@ Nothing is uploaded without the user's word. For the example nothing was packed 
    - The page's own files are not changed. `<ds>` below is a checkout of this repository.
 
    ```
-   uv run --no-project --with playwright python -X utf8 "<ds>/scripts/pack/pack.py" <page.html> --out <scratch>/<name>.html
-   uv run --no-project --with playwright python -X utf8 "<ds>/scripts/pack/check_packed.py" <page.html>
+   node "<ds>/scripts/pack/pack.ts" <page.html> --out <scratch>/<name>.html
+   node "<ds>/scripts/pack/check-packed.ts" <page.html>
    ```
 
-   `check_packed.py` packs the page and copies the file alone into an empty folder. It then opens it, turns every page and pages an opened picture. It passes when there is no error and no request outside the file. Measured for the example (twelve screens, 42 pictures, originals 2000 px), by the large version's long side:
+   `check-packed.ts` packs the page and copies the file alone into an empty folder. It then opens it, turns every page and pages an opened picture. It passes when there is no error and no request outside the file. Measured for the example (twelve screens, 42 pictures, originals 2000 px), by the large version's long side:
 
    | Large version | Packed file |
    |---|---|
@@ -160,7 +160,7 @@ Found while rebuilding `examples/shw/`. "Added" means it is now in the system; t
 | 13 | `roles` lines have no number or mark: a route of five steps reads as a list, not as a sequence | Open |
 | 14 | A slot does not say how much it holds (letters in a name, lines in a text, rows in a table). What fits is found by building and looking | Open |
 | 15 | A lead of two lines touched the content | Added: space under the head |
-| 16 | The deck and the opened picture have no cell in the catalogue, and `deck_shot.py` is not in `run_all.py` because a project's pictures are not in git | Open |
+| 16 | The deck and the opened picture have no cell in the catalogue, and `deck-shot.ts` is not in `run-all.ts` because a project's pictures are not in git | Open |
 | 17 | Two pictures of the content file belong to no event (`site_visit_3`, `research_3`); only the picture wall reaches them | Open: the content file should say which event they belong to |
 | 18 | The lane graph's short names are left out where no clear place is found; with many events a name can go missing without notice | Open: the deck check does not count them yet |
 
@@ -172,7 +172,7 @@ Found while rebuilding `examples/shw/`. "Added" means it is now in the system; t
 | 2 | The content file had no titles for the closing screens and did not say which pictures must be seen whole; both ended up as words and lists in the page's code | Open: add them to the content file's form (step 1) |
 | 3 | The mapping from content to slots is code written per project. It is the one place where a fact can be bent (two fields joined, a sentence cut). The rule "select and join, never rewrite" is checked by reading only | Open |
 | 4 | "Two screens first" (build the two hardest screens with real pictures and show them before the rest) was a step of the first draft of this procedure and was skipped here, because the templates already existed. With a new template it is still the cheapest way to find out | Open: decide whether it stays a step |
-| 5 | No tool packs a page into one HTML file. `output-to-server` copies files as they are; the fonts are more than a hundred subset files | Added: `scripts/pack/pack.py` and its check (step 6). Open: the split into a light deck and a folder of large pictures |
+| 5 | No tool packs a page into one HTML file. `output-to-server` copies files as they are; the fonts are more than a hundred subset files | Added: `scripts/pack/pack.ts` and its check (step 6). Open: the split into a light deck and a folder of large pictures |
 | 6 | `code-manager` cannot bring this design system into another project yet: no `design-system.map.json` here, and its web template (Vite, `src/tokens`, `src/components`) is not how these pages load `components/` | Open |
 | 7 | The build writes no `figma-map.json`, so `html-to-figma` cannot name the layers | Open |
 | 8 | `ui-review` measures responsive product screens, not fixed sheets | Open: a sheet's review is step 5's reading of screenshots |

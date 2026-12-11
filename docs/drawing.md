@@ -39,7 +39,7 @@ The page templates (`src/lib/templates/`) use these marks through the layout hel
 ## In the catalogue
 
 - A cell fits the item's `view` whole; a mark never crosses the cell edge (checked). Long marks take two columns (`wide`).
-- The right panel's preview opens fitted like the cell. "크게" draws the view at `item.zoom` (chosen so the smallest paper text is at least 11 px) and "실제 크기" at 1; both scroll. Checked by `scripts/check/pv_fit_probe.py`.
+- The right panel's preview opens fitted like the cell. "크게" draws the view at `item.zoom` (chosen so the smallest paper text is at least 11 px) and "실제 크기" at 1; both scroll. Checked by `scripts/check/pv-fit-probe.ts`.
 - `use` is one plain line saying when to use the mark; measurements live in the 값 rows. Rules that are not values go in `rules`, shown in a folded "규칙" section.
 
 ## Rules

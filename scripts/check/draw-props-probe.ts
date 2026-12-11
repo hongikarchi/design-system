@@ -1,13 +1,10 @@
-"""Render every drawing item once per prop value (others at default) in a cell-sized box and
-report any text or data-mark shape that falls outside the sheet's view.
-  uv run --no-project --with playwright python -X utf8 scripts/check/draw_props_probe.py
-"""
-from pathlib import Path
-from playwright.sync_api import sync_playwright
+// Render every drawing item once per prop value (others at default) in a cell-sized box and
+// report any text or data-mark shape that falls outside the sheet's view.
+//   node scripts/check/draw-props-probe.ts
+import { call, launch } from './edge.ts';
+import { page as served } from './served.ts';
 
-from served import page as served
-
-JS = r"""
+const JS = String.raw`
 () => {
   const bad = []; let n = 0;
   const host = document.createElement('div');
@@ -39,15 +36,14 @@ JS = r"""
   host.remove();
   return { n, bad: [...new Set(bad)] };
 }
-"""
+`;
 
-with sync_playwright() as pw:
-    br = pw.chromium.launch(channel="msedge")
-    pg = br.new_page(viewport={"width": 1600, "height": 900})
-    pg.goto(served("catalog")); pg.wait_for_timeout(800)
-    r = pg.evaluate(JS)
-    br.close()
-print("renders:", r["n"])
-for b in r["bad"]:
-    print("  ", b)
-print("OK" if not r["bad"] else f'{len(r["bad"])} problem(s)')
+const br = await launch();
+const pg = await br.newPage({ viewport: { width: 1600, height: 900 } });
+await pg.goto(await served('catalog'));
+await pg.waitForTimeout(800);
+const r: { n: number; bad: string[] } = await pg.evaluate(call(JS));
+await br.close();
+console.log('renders:', r.n);
+for (const b of r.bad) console.log('  ', b);
+console.log(!r.bad.length ? 'OK' : `${r.bad.length} problem(s)`);

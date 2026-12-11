@@ -1,0 +1,156 @@
+// Run every check of the design system once and say, per check, whether it passed.
+//
+//   npm run check:all [-- --fast] [-- --only ui|drawing|layout]
+//   node scripts/check/run-all.ts [--fast] [--only ui|drawing|layout]
+//
+// --fast leaves out the 1600 x 900 and dark repeats and the full theme pass (about two minutes instead of
+// five). Full output of each check goes to _check_shots/logs/<name>.txt. Exit code 0 when all passed.
+// The catalogue and the template viewer are served: the app is built once and one `vite preview` serves it to every
+// check (served.ts, DESIGN_SYSTEM_URL); it stops when the run ends.
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { parseArgs } from 'node:util';
+import { ROOT, SHOTS } from './edge.ts';
+import * as served from './served.ts';
+
+const CHECK = 'scripts/check';
+const TPL = CHECK;
+const LOGS = path.join(SHOTS, 'logs');
+const NODE = [process.execPath];
+const TEMPLATES = (
+  'cover cover/wide bleed bleed/wide statement statement/wide picture-text picture-text/wide plan-key plan-key/wide picture-row picture-row/wide ' +
+  'terms terms/wide schedule schedule/wide work-table work-table/wide roles roles/wide profile profile/wide closing closing/wide ' +
+  'opener building map-tiles comparison comparison/wide phases phases/wide time-axis time-axis/wide contents big-number card-grid stage-card flow picture-wall'
+).split(' ');
+
+type Ok = (out: string) => boolean;
+type System = 'ui' | 'drawing' | 'layout';
+
+const lines = (out: string) => out.trim().split(/\r?\n/).filter((l) => l.trim());
+
+function lastOk(out: string): boolean {
+  const last = lines(out).at(-1)?.trim();
+  return last !== undefined && (last === 'OK' || /^(\d+) of \1 ok$/.test(last));
+}
+
+function tplOk(out: string): boolean {
+  const rows = out.split(/\r?\n/).filter((l) => l.includes('| past the page'));
+  return (
+    rows.length > 0 &&
+    out.includes('errors: []') &&
+    rows.every((l) => l.includes('past the page 0') && l.includes('nothing'))
+  );
+}
+
+const count = (s: string, part: string) => s.split(part).length - 1;
+
+function plan(fast: boolean, only: System | undefined): [string, string[], Ok][] {
+  const c: [string, string[], Ok][] = [];
+  const add = (sys: System | null, name: string, cmd: string[], ok: Ok = lastOk) => {
+    if (only === undefined || only === sys) c.push([name, cmd, ok]);
+  };
+  add(null, 'npm run check (types, tests, format, structure)', ['npm', 'run', 'check'], (o) =>
+    o.includes('structure: 0 errors'),
+  );
+  add(null, 'look rules', [...NODE, `${CHECK}/lint-look.ts`]);
+  for (const s of ['ui', 'drawing', 'layout'] as const) {
+    add(s, `cells ${s} 1920`, [
+      ...NODE,
+      `${CHECK}/check.ts`,
+      '--app',
+      '--topic',
+      `sys:${s}`,
+      '--size',
+      '1920x1080',
+    ]);
+    if (!fast)
+      add(s, `cells ${s} 1600 dark`, [
+        ...NODE,
+        `${CHECK}/check.ts`,
+        '--app',
+        '--topic',
+        `sys:${s}`,
+        '--size',
+        '1600x900',
+        '--theme',
+        'dark',
+      ]);
+  }
+  add(null, 'catalogue presses 1920', [...NODE, `${CHECK}/app-drive.ts`]);
+  if (!fast)
+    add(null, 'catalogue presses 1600 dark', [
+      ...NODE,
+      `${CHECK}/app-drive.ts`,
+      '--size',
+      '1600x900',
+      '--theme',
+      'dark',
+    ]);
+  add('drawing', 'drawing marks per property', [...NODE, `${CHECK}/draw-props-probe.ts`]);
+  add('drawing', 'drawing preview fits', [...NODE, `${CHECK}/pv-fit-probe.ts`]);
+  add(
+    'drawing',
+    'drawing preview scrolls',
+    [...NODE, `${CHECK}/pv-scroll-probe.ts`],
+    (o) =>
+      count(o, '"leftOk":true') >= 2 && count(o, '"topOk":true') >= 2 && o.includes('errors: []'),
+  );
+  add('layout', 'templates 1920', [...NODE, `${TPL}/tpl-shot.ts`, '1920', '1080', ...TEMPLATES], tplOk);
+  if (!fast)
+    add('layout', 'templates 1600', [...NODE, `${TPL}/tpl-shot.ts`, '1600', '900', ...TEMPLATES], tplOk);
+  add('layout', 'template viewer presses', [...NODE, `${TPL}/tpl-act.ts`], (o) =>
+    o.includes('errors: []'),
+  );
+  add('layout', 'packed deck opens alone', [...NODE, 'scripts/pack/check-packed.ts']);
+  add(null, 'sample theme, templates', [...NODE, `${CHECK}/theme-shot.ts`, 'sample', 'templates']);
+  add(null, 'dark theme, templates', [...NODE, `${CHECK}/theme-shot.ts`, 'dark', 'templates']);
+  if (!fast)
+    add(null, 'sample theme, every topic', [...NODE, `${CHECK}/theme-shot.ts`, 'sample']);
+  return c;
+}
+
+function run(checks: [string, string[], Ok][], failed: string[]): void {
+  for (const [name, cmd, ok] of checks) {
+    const t = Date.now();
+    const [exe, ...args] = cmd as [string, ...string[]];
+    const opts = { cwd: ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 } as const;
+    // npm is npm.cmd on Windows, which only a shell starts (given as one line: its words need no quoting)
+    const r =
+      exe === 'npm'
+        ? spawnSync(cmd.join(' '), { ...opts, shell: true })
+        : spawnSync(exe, args, opts);
+    const out = (r.stdout ?? '') + (r.stderr ?? '') + (r.error ? String(r.error) : '');
+    const log = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') + '.txt';
+    fs.writeFileSync(path.join(LOGS, log), out, 'utf8');
+    const good = r.status === 0 && ok(out);
+    const tail = lines(out).at(-1)?.trim() ?? '';
+    console.log(
+      `${good ? 'ok  ' : 'FAIL'} ${name.padEnd(32)} ${((Date.now() - t) / 1000).toFixed(0).padStart(5)}s  ${tail.slice(0, 90)}`,
+    );
+    if (!good) failed.push(name);
+  }
+}
+
+const { values: a } = parseArgs({
+  options: { fast: { type: 'boolean', default: false }, only: { type: 'string' } },
+});
+if (a.only !== undefined && !['ui', 'drawing', 'layout'].includes(a.only)) {
+  console.log('--only: one of ui, drawing, layout');
+  process.exit(2);
+}
+fs.mkdirSync(LOGS, { recursive: true });
+const failed: string[] = [];
+const t = Date.now();
+const server = await served.start();
+process.env[served.ENV] = server.url;
+console.log(
+  `ok   ${'build and serve the pages'.padEnd(32)} ${((Date.now() - t) / 1000).toFixed(0).padStart(5)}s  ${server.url}`,
+);
+try {
+  run(plan(a.fast, a.only as System | undefined), failed);
+} finally {
+  served.stop(server.proc);
+}
+console.log(!failed.length ? 'all passed' : `${failed.length} failed: ` + failed.join(', '));
+process.exitCode = failed.length ? 1 : 0;

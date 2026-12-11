@@ -36,7 +36,7 @@ Each line is its own track with its own issues and branches.
 - No Figma library file is kept; Figma is generated on demand from the registry (`src/lib/catalog/catalog.json`, `public/figma/`).
 - A project's content (its name, client, pictures, facts) lives only under `examples/<project>/`. Components and the reference name no project.
 - Pictures and other heavy files stay out of git (`.gitignore`); `examples/<project>/assets/` is filled on each PC from the project's own folder.
-- The full check set (`scripts/check/run_all.py`) takes about five minutes: run it once on the final content of a change; while working, run only the checks that cover the files touched (`scripts/check/README.md` says which script covers what).
+- The full check set (`scripts/check/run-all.ts`) takes about five minutes: run it once on the final content of a change; while working, run only the checks that cover the files touched (`scripts/check/README.md` says which script covers what).
 - **Structure.** Folders, file names and where tests live follow the `code-manager` skill (`references/structure.md`), web template; this project's exceptions are in `structure.json`. The move into that tree runs step by step (`docs/restructure-plan.md`). Before a pull request: `npm run check` (types, tests, format, structure), besides the checks above.
 - Throwaway probes and notes go into `.scratch/` and are deleted when the task ends.
 - A procedure that proves itself here becomes a common skill on the side that keeps the office's shared skills. That side is public, so nothing from `examples/` goes there.
