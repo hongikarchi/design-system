@@ -4,12 +4,17 @@ embedded at web weight. Names no project.
 
 usage (from anywhere; paths as on this PC):
   uv run --no-project --with playwright python -X utf8 components/layout/tools/pack/pack.py <page.html> --out <file.html>
-         [--media <folder>] [--small-only]
+         [--large <px>] [--media <folder>] [--small-only]
 
   <page.html>  the page as it opens from disk, loading the design system by relative path
-  --media      the folder the media-to-web skill wrote for the page's pictures (<name>.thumb.webp, <name>.full.webp and
-               manifest.json). Every picture the page shows is looked up there by its file name. A picture with no entry
-               is embedded as it is and listed, so a forgotten media run shows.
+  --large      the long side of the large version of each picture, the one a picture opens on: 1600 by default (the user's
+               choice, 2026-12-11: an opened picture is at most 88% of the screen, about 1700 px on a 1920 screen). The
+               small version is media-to-web's own, 480. Without --media the pictures the page shows are prepared with
+               the media-to-web skill (its script is found in the Claude skills folder of this PC, or at $MEDIA_TO_WEB)
+               into a temporary folder, with these sizes.
+  --media      a folder the media-to-web skill already wrote for the page's pictures (<name>.thumb.webp, <name>.full.webp
+               and manifest.json), used as it is: --large then does not apply. Every picture the page shows is looked up
+               there by its file name. A picture with no entry is embedded as it is and listed, so a forgotten run shows.
   --small-only embed only the small version of each picture: the opened view shows the small one too. For a file that
                must stay light; the size it saves is printed either way.
 
@@ -23,7 +28,7 @@ own code computes (which pictures, which letters) is known. Then:
     small version gets the large one as its source; every picture opens on its large one (data-full), and the others it
     pages through (more) get theirs. Other images the page writes (the office's mark) are swapped in Layout.page's html.
 The page's own files are not changed. The result is checked by check_packed.py beside this file."""
-import argparse, base64, json, mimetypes, pathlib, re, sys, urllib.parse
+import argparse, base64, json, mimetypes, os, pathlib, re, subprocess, sys, tempfile, urllib.parse
 from playwright.sync_api import sync_playwright
 
 MIME = {".woff2": "font/woff2", ".woff": "font/woff", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg",
@@ -73,14 +78,27 @@ HOOK = """<script>
 </script>"""
 
 
+def prepare(files, large, folder):
+    """The two weights of the given pictures, made by the media-to-web skill with the large side at `large`."""
+    tool = pathlib.Path(os.environ.get("MEDIA_TO_WEB") or pathlib.Path.home() / ".claude" / "skills" / "media-to-web" / "scripts" / "media_to_web.py")
+    if not tool.exists(): sys.exit(f"the media-to-web skill is not on this PC ({tool}); install it, set MEDIA_TO_WEB, or give --media")
+    config = folder / "media.yaml"; config.write_text(f"image:\n  full: {large}\n", encoding="utf-8")
+    r = subprocess.run(["uv", "run", "--no-project", "--with", "pillow", "--with", "imageio-ffmpeg", "--with", "pyyaml", "python", "-X", "utf8",
+                        str(tool), *map(str, files), "--out", str(folder), "--config", str(config)], capture_output=True, text=True, encoding="utf-8")
+    if r.returncode: sys.exit("media-to-web stopped:\n" + (r.stdout + r.stderr).strip()[-1500:])
+    return json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("page"); ap.add_argument("--out", required=True); ap.add_argument("--media"); ap.add_argument("--small-only", action="store_true")
+    ap.add_argument("--large", type=int, default=1600)
     a = ap.parse_args()
     page = pathlib.Path(a.page).resolve(); out = pathlib.Path(a.out).resolve(); base = page.parent
     media = pathlib.Path(a.media).resolve() if a.media else None
     manifest = json.loads((media / "manifest.json").read_text(encoding="utf-8")) if media else {}
     html = page.read_text(encoding="utf-8")
+    scratch = tempfile.TemporaryDirectory()
 
     with sync_playwright() as p:
         b = p.chromium.launch(channel="msedge"); pg = b.new_page(viewport={"width": 1920, "height": 1080}); errs = []; asked = []
@@ -113,6 +131,12 @@ def main():
         return f"<style>/* {href} */\n{css}</style>"
     html = re.sub(r'<link\s+rel="stylesheet"\s+href="[^"]+"\s*/?>', link, html)
 
+    if not media and seen["pics"]:
+        files = sorted({(base / raw).resolve() for raw in seen["pics"]})
+        missing = [str(f) for f in files if not f.exists()]
+        if missing: sys.exit("a picture is not there: " + ", ".join(missing))
+        media = pathlib.Path(scratch.name); manifest = prepare(files, a.large, media)
+        print(f"pictures prepared with media-to-web: small 480, large {a.large}")
     pictures, other, listed = {}, {}, []
     for raw, box in seen["pics"].items():
         f = (base / raw).resolve(); row = manifest.get(f.name)
@@ -148,6 +172,7 @@ def main():
     print("  " + ", ".join(f"{k} {v / 1e6:.2f} MB" for k, v in sizes.items()))
     print(f"  {len(pictures)} pictures ({sum(1 for v in pictures.values() if v['big'])} shown large), {len(used_fonts)} font files")
     if listed: print("  embedded as they are (no media entry): " + ", ".join(listed))
+    scratch.cleanup()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,146 @@
+# Restructure plan: design-system by the code-manager rules (issue #22)
+
+Status: **approved by the user on 2026-12-11** (issue #22). One pull request per step, branch `design-system_restructure-<n>` from the latest `main`. Done so far is listed under "Progress" at the end.
+
+Decided (user, 2026-12-11, issue #22): option 1.
+- Templates, the layout and drawing runtime and the UI parts become TypeScript modules: the same logic, with the IIFE globals turned into ES modules with types. They are framework-free and live in `src/lib/`, so the web template's one-`.tsx`-per-component rule does not apply. CSS stays CSS.
+- No React components now. The ones Project Manager uses come later, as thin wrappers.
+- `examples/shw` is not moved.
+- The pack tool's default for large pictures is a long side of 1600 px.
+
+## The table
+
+Sizes are lines today. "Rewritten as TS" means the same logic: `(function (root) { ... })(window)` becomes `export`, the globals (`Layout`, `UI`) become imports, and the public shapes get types (template, slots, page options, item, token). Nothing is re-designed.
+
+| From | To | What happens | Size | Risk |
+|---|---|---|---|---|
+| `components/fonts/` (fonts.css, 3 families, licences, README) | `public/fonts/` | moved as is (fonts.css's relative `url()`s travel with it) | 4.0 MB, 131 files | low |
+| `components/layout/brand/*.png` | `public/images/brand/` | moved as is | 2 files | low |
+| `components/ui/tokens.raw.css`, `tokens.semantic.css`, `themes/` | `src/tokens/ui/` | moved as is | 319 | low |
+| `components/layout/tokens.raw.css`, `tokens.semantic.css`, `themes/document.css` | `src/tokens/layout/` | moved as is | 282 | low |
+| `components/drawing/tokens.draw.css` | `src/tokens/drawing/` | moved as is | 160 | low |
+| `components/ui/tokens.js`, `drawing/tokens.js`, `layout/tokens.js` (role registries) | `src/tokens/tokens.ts` (one file, three exported groups); the scaffold's `tokens.css` becomes the one `@import` entry of the value files | rewritten as TS, merged | 282 | low |
+| `components/layout/layout.js`, `schedule.js`, `lane-graph.js`, `deck.js`, `overlay.js` | `src/lib/layout/*.ts` | rewritten as TS with types; adds `Layout.media`, the hook the pack tool uses today by patching `h.picture` and `Layout.page` | 728 | medium: every template and the deck depend on it |
+| `components/layout/*.css` (layout, parts, parts.a3, parts.deck, schedule, lane-graph, deck) | `src/lib/layout/` beside their modules | moved as is | 717 | low |
+| `components/templates/<id>.js` (25) | `src/lib/templates/<id>.ts`, and `src/lib/templates/index.ts` registers them all | rewritten as TS: `Layout.template({...})` becomes `export default {...} satisfies Template` | 857 | low, mechanical |
+| `components/templates/<id>.css` (25) | `src/lib/templates/<id>.css` | moved as is | 372 | low |
+| `components/templates/index.html`, `index.js`, `index.css` (the template viewer) | `src/pages/Templates.tsx`, a thin shell over `src/lib/templates/viewer.ts` | split: the viewer logic rewritten as TS, the page as a React page | 190 | medium: `tpl_shot.py` and `tpl_act.py` drive it |
+| `components/drawing/draw.js`, `topics/*.js` | `src/lib/drawing/*.ts` | rewritten as TS | 1,116 | medium: `UI.draw` is used by the layout helpers |
+| `components/drawing/*.css`, `topics/*.css` | `src/lib/drawing/` | moved as is | 786 | low |
+| `components/ui/ui.js` (registry, icons, behaviours) | `src/lib/ui/ui.ts`, `icons.ts`, `behaviours.ts` | split and rewritten as TS | 460 | medium |
+| `components/ui/ui.css` | `src/lib/ui/ui.css` | moved as is | 156 | low |
+| `components/ui/topics/<topic>.js` (31) | `src/lib/ui/topics/<topic>.ts` | rewritten as TS: each `UI.topic({...})` becomes an exported definition | 8,786 | medium by size, low per file: mostly samples and words |
+| `components/ui/topics/<topic>.css` (31) | `src/lib/ui/topics/<topic>.css` | moved as is | 4,623 | low |
+| `components/ui/LICENSES/lucide.txt` | `src/lib/ui/LICENSES/` | moved as is | 1 file | low |
+| `components/ui/catalog.js`, `catalog.css`, `index.html` (the catalogue) | `src/pages/Catalog.tsx`, a thin shell over `src/lib/catalog/catalog.ts` and `catalog.css`; `index.html` and `src/main.tsx` from the web template | split; logic rewritten as TS | 1,260 | high: 86 presses of `app_drive.py`; it opens by a double-click launcher file (decision 3) |
+| `components/layout/topics/*.js` (layout catalogue topics) | `src/lib/catalog/layout/*.ts` | rewritten as TS | 708 | medium |
+| `components/ui/catalog.json`, `plan.json`, `tools/plan-drafts.json` | `src/lib/catalog/` | moved as is (data the tools write and read) | 3 files | low |
+| `components/ui/figma/*.json` (11 exports) | `public/figma/`, `variables_<mode>.json` renamed `variables-<mode>.json` (the naming rule; `figma-to-html` takes any name) | moved and renamed | 1.7 MB | low; the Figma tab (#4) must hear of the new place and names |
+| `components/ui/tools/*.mjs` (export-catalog, export-figma-variables, import-icons, sync-plan, sync-tokens) | `scripts/*.ts`, run by Node 24 directly (type stripping) | rewritten as TS; the vm-evaluation of the registry becomes plain imports | 385 | medium: exports must give the same JSON |
+| `components/ui/tools/check/*.py` (13 checks, run_all) | `scripts/check/` | moved, the page addresses changed (see Checks); language: decision below | 1,202 | medium |
+| `components/layout/tools/pack/` | `scripts/pack/` | moved; default large side 1600 px; finds `Layout` in the bundle | 275 | low |
+| `components/*/README.md` (ui, layout, drawing) | `docs/ui.md`, `docs/layout.md`, `docs/drawing.md` | moved, paths in them corrected | 662 | low |
+| `components/fonts/README.md` | `public/fonts/README.md` | moved with the fonts | small | low |
+| `CLAUDE.md` | `AGENTS.md` (the content); `CLAUDE.md` becomes the scaffold's one-line import | renamed and split | 45 | low |
+| none | `package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`, `vite.lib.config.ts`, `index.html`, `src/main.tsx`, `structure.json`, `scripts/check-structure.mjs`, `docs/DESIGN.md`, `SPEC.md`, `PLAN.md`, `adr/`, `SKILLS.md`, `.prettierrc.json` | added by `code-manager init --template web --add`; placeholders the system replaces are not added (`src/components/button/`) | new | low |
+| none | `public/lib/design-system.js` | added: the browser build of `src/lib` (below), tracked, with a check that it matches the sources | about 60 KB | medium: a generated file in git |
+| `docs/making-a-page.md`, root `README.md`, `.gitignore` | same | paths corrected; `.gitignore` gets `.scratch/` | 195 + 40 | low |
+| `examples/shw/` | stays | not moved; two lines change, see "Decks" | 3,343 | low |
+| `paseo.json`, `.worktreeinclude` | stay | none | | |
+
+## Decks without a build step
+
+A browser cannot load `.ts`, and does not load ES modules from a page opened by double-click (`file://`). So a deck cannot import `src/lib` directly.
+
+- The plan: `npm run build:lib` (Vite, library mode, IIFE format, `vite.lib.config.ts`) writes `public/lib/design-system.js`.
+  - It holds every module of `src/lib` and sets `window.Layout` and `window.UI` as today.
+  - It is tracked, so a deck, and a project that takes the system, need no build.
+  - `npm run check:lib` builds into a temporary folder and fails when the tracked file differs from it.
+- The React app imports the same modules (`import { page } from "../lib/layout/layout"`), so one source serves both.
+- A deck loads three things:
+  - `public/fonts/fonts.css`;
+  - the CSS it uses, from `src/tokens/` and `src/lib/` (as today, file by file);
+  - `public/lib/design-system.js`, in place of today's list of scripts.
+- The alternative is to leave the build out of git: a deck would then open only after `npm run build:lib` on that PC. Not proposed.
+
+**`examples/shw`** keeps opening with these changes:
+- the load list in its `index.html`: the fonts from `../../public/fonts/`, the CSS from `../../src/tokens/` and `../../src/lib/`, and one script, `../../public/lib/design-system.js`;
+- the brand path in its `index.js`: `../../public/images/brand/`.
+
+Nothing else changes in it.
+
+**The pack tool** needs:
+- to find the bundle as the script that defines `Layout`, instead of `layout/layout.js`;
+- to give the embedded pictures through `Layout.media`, instead of patching `h.picture` and `Layout.page`. Patching would miss calls that the ES modules make by direct import.
+
+## Order of the moves
+
+Each step is one pull request that leaves every check passing.
+
+| Step | What | Checks after it |
+|---|---|---|
+| 0 | Pack tool: large side 1600 by default (it runs `media-to-web` with that config when no `--media` is given); `.scratch/` into `.gitignore` | `check_packed.py`, deck check of the example |
+| 1 | Scaffold: `code-manager init --template web --add`, `structure.json` (web part), `npm install`; `CLAUDE.md` to `AGENTS.md`; nothing of the system moved | `run_all.py` unchanged; `npm run check` (types pass on the scaffold) |
+| 2 | Pure moves with `git mv`: fonts, brand, value CSS, every `.js` and `.css` into its new folder **as `.js`**, the two pages to `src/pages/catalog.html` and `templates.html` as plain pages. Every load list and every check's path corrected in the same commit. Still opens by double-click | `run_all.py`, deck check; the structure check shows `.js` warnings only |
+| 3 | Layout and drawing runtime to TS, and the browser build. The plain pages load `public/lib/design-system.js` in place of those scripts; the rest are still `.js` | `run_all.py`, deck check, `check_packed.py`, `check:lib` |
+| 4 | Templates to TS (25 files), into the bundle | same |
+| 5 | `ui.js` and the 31 UI topics to TS. Files are independent, so up to three helpers can take a third each | same |
+| 6 | Catalogue and template viewer to React pages (`npm run dev`). The checks open them through `vite preview`, started once by `run_all.py`, instead of `file://` | `run_all.py` against the served pages; `app_drive.py` 86 presses |
+| 7 | Tools to `scripts/` (TS for the `.mjs`); Python checks per the decision below; the Figma exports to `public/figma/` with the new names | exports give the same JSON (diff), `run_all.py` |
+| 8 | `prettier --write` over `src`, `scripts`, `tests`: one mechanical commit, then `lint_look.py` is checked against the multi-line CSS | `npm run check`, `run_all.py` |
+| 9 | Docs: system READMEs to `docs/`, paths in every doc; `docs/DESIGN.md` says where the design system is | link check by `git grep components/` returning nothing |
+| 10 | Take it into an empty web project with `design-system add` and run its checks. Record what still fails | its `npm run check` |
+
+## What checks change
+
+| Check | Change |
+|---|---|
+| All Playwright checks | The page path in each script. From step 6 they open a served address: `run_all.py` starts `vite preview` once and passes its URL. One helper replaces the thirteen `PAGE = ...index.html` lines |
+| `tpl_shot.py`, `tpl_act.py` | The viewer is a React page from step 6. The presses stay the same |
+| `deck_shot.py`, `check_packed.py` | Unchanged except paths; decks still open from `file://` |
+| New | `npm run check` (types, tests, prettier, structure) and `npm run check:lib`, both in `run_all.py` |
+| `lint_look.py` | Reads CSS from `src/lib` and `src/tokens`; it must hold after prettier splits rules over lines (step 8) |
+
+## Time
+
+About 16 to 22 hours of agent work in ten pull requests, plus the full check set (5 minutes) on each.
+
+| Steps | Time | Note |
+|---|---|---|
+| 5 | about 5 h | can run as three helpers in parallel |
+| 3, 4 | about 6 h together | |
+| 6 | about 3 h | |
+| All the others | 1 h or less each | |
+| Python checks rewritten in TypeScript, if chosen | add 4 to 6 h | |
+
+## Where the code-manager rules will still fail (AccountSwitch #157 not fixed)
+
+In this repository after the move:
+
+1. `examples/` is a root folder the web template does not allow (`strictRoot`). Meanwhile: state `examples` under `rules.rootFolders` of the part in `structure.json`, with the reason "leaves for its own project" (the user's call), until it moves out.
+2. Python tools in `scripts/`. The rule is that a tool is in the language of the part it serves, and none of Python's three reasons fits: Playwright exists for Node with the same Edge channel. **Decision for the user:**
+   - (a) rewrite the checks in TypeScript (4 to 6 h; the recommendation, in step 7 or after it);
+   - (b) keep Python under a decision record naming it an off-table choice.
+3. `public/lib/design-system.js` is a generated file in git. The checker may not flag it; the code-manager rules say built output stays out of git. Recorded as a decision (ADR) with the reason: decks open without a build.
+
+In an empty web project that takes the system:
+
+4. `design-system add` places files only under `src/tokens`, `src/components` and `public/fonts`. There is no `lib` kind and no `images` kind (#157). The modules would land under `src/components/`, where every folder must hold a `<Name>.tsx`, so that project's check fails on the unit rule. Meanwhile: take only `src/tokens`, the fonts and `public/lib/design-system.js` with its CSS. Load the bundle; import nothing from `src/lib` until #157 adds `lib`.
+5. Prettier in that project checks the brought files with its own settings. Meanwhile: the same `.prettierrc.json` as here, so formatted files stay formatted.
+
+## Decisions (user, 2026-12-11, issue #22)
+
+1. **Order: the import path first.** Steps 0 to 4, then 10, in a first run. Steps 5 to 9 in a second run.
+2. **The browser build is tracked:** `public/lib/design-system.js` stays in git, with an ADR giving the reason (decks open without a build step), and `check:lib` guards it.
+3. **The catalogue (step 6) opens by a double-click launcher file** in the repository, not only by `npm run dev`.
+4. **`examples/` stays at the root** until it moves to the new deck project, as an exception in `structure.json` `rules.rootFolders` with a one-line reason.
+5. **The language of the check tools is still open** (TypeScript recommended). It is decided before step 7. Until then they stay Python: moved only as far as steps 0 to 4 need, and kept running.
+
+Between steps 2 and 4 every page keeps opening as before: the catalogue by double-click, the template viewer, and `examples/shw`. A step that changes where decks load from changes `examples/shw` and the pack tool in the same pull request.
+
+The Figma trial (#4) has an unmerged change to `export-figma-variables.mjs` and three new `variables_document*.json`. Step 2 moves and renames those. After it merges, the coordinator is told the new paths, and that tab re-applies its change there.
+
+## Progress
+
+| Step | Pull request | What moved |
+|---|---|---|
