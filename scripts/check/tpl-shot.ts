@@ -45,12 +45,14 @@ pg.on('console', (m) => {
   if (m.type() === 'error') errs.push(m.text());
 });
 pg.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
-/* a request the page itself dropped (net::ERR_ABORTED) is no fault: the reload between templates cancels what is
-   still on its way, such as Chrome's request for the page icon. A file that is not there answers 404, which the
-   console line above reports. */
+/* The page icon (index.html's <link rel="icon">) is not a fault when its request is cancelled: Chrome asks for it
+   late, and the reload between templates cancels it (net::ERR_ABORTED). Any other failed request still counts.
+   A missing file is not caught here: the preview server answers every unknown address with the app page. */
 pg.on('requestfailed', (r) => {
   const why = r.failure()?.errorText ?? '';
-  if (why !== 'net::ERR_ABORTED') errs.push('FAILED ' + r.url().split('/').pop() + ' ' + why);
+  const icon = r.resourceType() === 'other' && new URL(r.url()).pathname.endsWith('/logo.svg');
+  if (!(icon && why === 'net::ERR_ABORTED'))
+    errs.push('FAILED ' + r.url().split('/').pop() + ' ' + why);
 });
 await pg.goto(url);
 await pg.evaluate('document.fonts.ready');
