@@ -21,12 +21,13 @@ export interface PhotoAttachmentProps extends Omit<HTMLAttributes<HTMLDivElement
   /** The file name; it also names the field and the buttons. */
   name: string;
   /** The file size, as it is shown (`1.8MB`). */
-  size?: string;
+  fileSize?: string;
   /** How far it has gone up, 0 to 100, while `state` is `uploading`. */
   progress?: number;
   /** The caption written so far. */
   captionContent?: string;
   onCaptionChange?: (caption: string) => void;
+  /** The host takes the photo away and moves the focus (to the next photo's remove button, or the field). */
   onRemove?: () => void;
   onRetry?: () => void;
 }
@@ -36,7 +37,7 @@ export function PhotoAttachment({
   caption,
   children,
   name,
-  size,
+  fileSize,
   progress = 0,
   captionContent,
   onCaptionChange,
@@ -73,14 +74,21 @@ export function PhotoAttachment({
                 size="s"
                 icon="start"
                 iconContent={uiIcon('refresh')}
+                aria-label={`${name} 다시 올리기`}
                 onClick={onRetry}
               >
                 다시 올리기
               </Button>
             </>
           ) : (
-            size != null && <span className="ui-photo-attachment__size ui-mono">{size}</span>
+            fileSize != null && (
+              <span className="ui-photo-attachment__size ui-mono">{fileSize}</span>
+            )
           )}
+          {/* says when the photo went up or failed; empty while it goes up */}
+          <span className="ui-vh" role="status">
+            {state === 'done' ? '올렸습니다' : state === 'failed' ? '올리지 못했습니다' : ''}
+          </span>
         </div>
         <input
           className="ui-input ui-photo-attachment__caption"

@@ -10829,6 +10829,7 @@
             "작은 그림": "thumbnail",
             "이름": "name",
             "진행": "progress",
+            "크기": "file-size",
             "설명 칸": "caption",
             "빼기": "remove"
           },
@@ -10836,12 +10837,15 @@
             "children": "thumbnail",
             "props": [
               "name",
+              "file-size",
+              "progress",
               "caption"
             ]
           },
           "tokens": [
             "color/surface",
             "color/ink",
+            "color/ink-2",
             "color/ink-3",
             "color/line",
             "color/line-2",
@@ -10853,9 +10857,11 @@
             "space/1",
             "space/2",
             "size/control",
+            "size/control-s",
             "radius/s",
             "radius/m",
-            "line/hair"
+            "line/hair",
+            "motion/slow"
           ]
         }
       ]

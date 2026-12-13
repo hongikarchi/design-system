@@ -482,7 +482,9 @@
   min-height: var(--size-control-s);
 }
 .ui-photo-attachment__name {
+  flex: 0 1 auto;
   min-width: 0;
+  max-width: 50%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -495,8 +497,7 @@
   color: var(--color-ink-3);
 }
 .ui-photo-attachment__head > .ui-progress-bar {
-  flex: 1;
-  min-width: 4rem;
+  flex: 1 0 6rem;
 }
 .ui-photo-attachment__head > .ui-help {
   flex: none;
@@ -504,7 +505,4 @@
 .ui-photo-attachment__head > .ui-button {
   flex: none;
   margin-left: auto;
-}
-.ui-photo-attachment__caption {
-  font-size: var(--type-label);
 }

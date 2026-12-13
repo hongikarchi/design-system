@@ -97,14 +97,19 @@ UI.filePath = filePath;
 /* photo-attachment: one photo being put up with a text, before it is sent. The thumbnail, then the name and size;
    while it goes up the small progress-bar of 로딩 instead; when it failed the inline error of the form with its sign
    and a button to try again. Under them the caption field (the form's input), and the remove button at the end. */
-const photoAttachment = (p: Props, name = '남쪽 입면.jpg', size = '1.8MB', at = 45) => {
+const attachSaid: Record<string, string> = {
+  done: '올렸습니다',
+  uploading: '',
+  failed: '올리지 못했습니다',
+};
+const photoAttachment = (p: Props, name = '남쪽 입면.jpg', fileSize = '1.8MB', at = 45) => {
   const up = p.state === 'uploading',
     failed = p.state === 'failed';
   const line = up
     ? `<div class="ui-progress-bar" data-type="determinate" data-size="s"><span class="ui-progress-bar__label">올리는 중</span><output class="ui-progress-bar__value">${at}%</output><progress max="100" value="${at}" aria-label="${esc(name)} 올리는 중"></progress></div>`
     : failed
       ? `<span class="ui-help" data-tone="error">${icon('alert', 's')}올리지 못했습니다</span>`
-      : `<span class="ui-photo-attachment__size ui-mono">${size}</span>`;
+      : `<span class="ui-photo-attachment__size ui-mono">${esc(fileSize)}</span>`;
   const retry = failed
     ? UI.button({
         variant: 'ghost',
@@ -112,10 +117,11 @@ const photoAttachment = (p: Props, name = '남쪽 입면.jpg', size = '1.8MB', a
         icon: 'start',
         glyph: 'refresh',
         label: '다시 올리기',
-      })
+      }).replace('<button ', `<button aria-label="${esc(name)} 다시 올리기" `)
     : '';
   const caption = p.caption === 'filled' ? ' value="둘째 층 창 위치"' : '';
-  return `<div ${attrs('photo-attachment', p)} data-ui="photo-attachment"><span class="ui-photo-attachment__thumb">${pic()}</span><div class="ui-photo-attachment__body"><div class="ui-photo-attachment__head"><span class="ui-photo-attachment__name" title="${esc(name)}">${esc(name)}</span>${line}${retry}</div><input class="ui-input ui-photo-attachment__caption" type="text" placeholder="사진 설명"${caption} aria-label="${esc(name)} 설명"></div>${UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'close', label: esc(`${name} 빼기`) })}</div>`;
+  /* the status line says when a photo went up or failed; it is empty while it goes up */
+  return `<div ${attrs('photo-attachment', p)} data-ui="photo-attachment" data-file-size="${esc(fileSize)}"><span class="ui-photo-attachment__thumb">${pic()}</span><div class="ui-photo-attachment__body"><div class="ui-photo-attachment__head"><span class="ui-photo-attachment__name" title="${esc(name)}">${esc(name)}</span>${line}${retry}<span class="ui-vh" role="status"></span></div><input class="ui-input ui-photo-attachment__caption" type="text" placeholder="사진 설명"${caption} aria-label="${esc(name)} 설명"></div>${UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'close', label: esc(`${name} 빼기`) })}</div>`;
 };
 UI.photoAttachment = photoAttachment;
 
@@ -323,13 +329,15 @@ export const content: Topic = {
         '작은 그림': 'thumbnail',
         이름: 'name',
         진행: 'progress',
+        크기: 'file-size',
         '설명 칸': 'caption',
         빼기: 'remove',
       },
-      slots: { children: 'thumbnail', props: ['name', 'caption'] },
+      slots: { children: 'thumbnail', props: ['name', 'file-size', 'progress', 'caption'] },
       tokens: [
         'color/surface',
         'color/ink',
+        'color/ink-2',
         'color/ink-3',
         'color/line',
         'color/line-2',
@@ -341,9 +349,11 @@ export const content: Topic = {
         'space/1',
         'space/2',
         'size/control',
+        'size/control-s',
         'radius/s',
         'radius/m',
         'line/hair',
+        'motion/slow',
       ],
       wide: true,
       render: (p) => photoAttachment(p),
@@ -402,17 +412,12 @@ UI.part('file-path', (el) => {
   });
 });
 
-/* photo-attachment: the remove button takes the photo away, says so and sends "photo-attachment:remove"; the
-   try-again button sends "photo-attachment:retry" for the host to upload again. The catalogue's sample
-   (data-demo-climb) climbs to 100% once instead and then shows its size; no file leaves the page. */
+/* photo-attachment: the remove button takes the photo away, moves the focus to the next photo's remove button (or
+   the previous one's), says so and sends "photo-attachment:remove"; the try-again button sends
+   "photo-attachment:retry" for the host to upload again. The catalogue's sample (data-demo-climb) climbs to 100%
+   once and then shows its size; no file leaves the page. */
 UI.part('photo-attachment', (el) => {
   const name = $('.ui-photo-attachment__name', el)?.textContent || '사진';
-  const goUp = () => {
-    el.dataset.state = 'uploading';
-    const head = $('.ui-photo-attachment__head', el)!;
-    head.innerHTML = `<span class="ui-photo-attachment__name" title="${esc(name)}">${esc(name)}</span><div class="ui-progress-bar" data-type="determinate" data-size="s"><span class="ui-progress-bar__label">올리는 중</span><output class="ui-progress-bar__value">0%</output><progress max="100" value="0" aria-label="${esc(name)} 올리는 중"></progress></div>`;
-    climb();
-  };
   const climb = () => {
     const bar = $('progress', el) as HTMLProgressElement | null,
       out = $('.ui-progress-bar__value', el);
@@ -426,7 +431,9 @@ UI.part('photo-attachment', (el) => {
       if (at < 100) return void setTimeout(step, 300);
       el.dataset.state = 'done';
       bar.closest('.ui-progress-bar')!.outerHTML =
-        '<span class="ui-photo-attachment__size ui-mono">1.8MB</span>';
+        `<span class="ui-photo-attachment__size ui-mono">${esc(el.dataset.fileSize || '')}</span>`;
+      const said = $('[role="status"]', el);
+      if (said) said.textContent = attachSaid.done!;
     };
     setTimeout(step, 300);
   };
@@ -434,11 +441,15 @@ UI.part('photo-attachment', (el) => {
     const b = e.target.closest('.ui-button');
     if (!b) return;
     if (b.dataset.icon === 'only') {
+      const others = $$('.ui-photo-attachment', el.parentElement!).filter(
+        (x) => x !== el && !x.hidden,
+      );
+      const next = others.find((x) => el.compareDocumentPosition(x) & 4) || others.pop();
       el.hidden = true;
+      ($('.ui-button[data-icon="only"]', next) as HTMLElement | null)?.focus();
       UI.toast(`사진을 뺐습니다: ${name}`);
       el.dispatchEvent(new CustomEvent('photo-attachment:remove', { bubbles: true }));
-    } else if (el.hasAttribute('data-demo-climb')) goUp();
-    else el.dispatchEvent(new CustomEvent('photo-attachment:retry', { bubbles: true }));
+    } else el.dispatchEvent(new CustomEvent('photo-attachment:retry', { bubbles: true }));
   });
   if (el.dataset.state === 'uploading' && el.hasAttribute('data-demo-climb')) climb();
 });
