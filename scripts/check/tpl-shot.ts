@@ -45,7 +45,13 @@ pg.on('console', (m) => {
   if (m.type() === 'error') errs.push(m.text());
 });
 pg.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
-pg.on('requestfailed', (r) => errs.push('FAILED ' + r.url().split('/').pop()));
+/* a request the page itself dropped (net::ERR_ABORTED) is no fault: the reload between templates cancels what is
+   still on its way, such as Chrome's request for the page icon. A file that is not there answers 404, which the
+   console line above reports. */
+pg.on('requestfailed', (r) => {
+  const why = r.failure()?.errorText ?? '';
+  if (why !== 'net::ERR_ABORTED') errs.push('FAILED ' + r.url().split('/').pop() + ' ' + why);
+});
 await pg.goto(url);
 await pg.evaluate('document.fonts.ready');
 await pg.waitForTimeout(1200);
