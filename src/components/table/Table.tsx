@@ -79,6 +79,7 @@ export function Table({
     <div
       ref={frame}
       className={cx('ui-table-wrap', className)}
+      {...(pin === 'first' ? { 'data-pin': 'first' } : {})}
       {...(more ? { 'data-more': more } : {})}
     >
       <table className="ui-table" {...dataProps({ density, state, total: footed, pin })} {...rest}>

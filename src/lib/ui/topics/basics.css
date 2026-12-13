@@ -463,13 +463,17 @@
    names, stays while the rest scroll under it, held to 7.5rem (a longer name ends in an ellipsis), on the surface so
    nothing shows through, and a line parts it from what is under it. The frame says where it has more to scroll to
    (data-more="start end", set by its script as it scrolls and changes size), and each such edge shows a strip with a
-   chevron over the table's end (Part: more cue); a pinned table shows no start strip, its line is the cue there. The
-   strips stand in the frame's one grid cell with the table, held at the edge with sticky. */
+   chevron over the table's end (Part: more cue); a pinned table (its frame says so too) shows no start strip, its line
+   is the cue there. The strips stand in the frame's one grid cell with the table, held at the edge with sticky. The
+   frame is a surface, so the strips and the pinned cells match the rows on any ground. */
 .ui-table-wrap {
+  isolation: isolate; /* its pinned cells and strips stand above each other, not above the page */
   display: grid;
   grid-template-columns: minmax(max-content, 1fr);
   width: 100%;
   overflow: auto;
+  scroll-padding-inline: 1rem; /* a control brought into view by focus clears the strips */
+  background: var(--color-surface);
   border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-s);
 }
@@ -490,18 +494,23 @@
   pointer-events: none;
 }
 .ui-table-wrap[data-more~='start']::before {
+  content: '‹';
   content: '‹' / '';
   justify-self: start;
   left: 0;
-  box-shadow: inset -1px 0 0 var(--color-line);
+  border-right: var(--line-hair) solid var(--color-line);
 }
 .ui-table-wrap[data-more~='end']::after {
+  content: '›';
   content: '›' / '';
   justify-self: end;
   right: 0;
-  box-shadow: inset 1px 0 0 var(--color-line);
+  border-left: var(--line-hair) solid var(--color-line);
 }
-.ui-table-wrap:has(> .ui-table[data-pin='first'])::before {
+.ui-table-wrap[data-pin='first'] {
+  scroll-padding-inline-start: 7.5rem;
+}
+.ui-table-wrap[data-pin='first']::before {
   content: none;
 }
 .ui-table {
@@ -601,9 +610,6 @@
   height: 1.375rem;
 }
 
-.ui-table[data-pin='first'] {
-  background: var(--color-surface);
-}
 .ui-table[data-pin='first'] :is(th, td):first-child {
   position: sticky;
   left: 0;
@@ -617,23 +623,27 @@
   z-index: 2;
   background: var(--color-ground-2);
 }
+/* a long head wraps inside the held width, keeping its sort mark */
+.ui-table[data-pin='first'] thead th:first-child button {
+  white-space: normal;
+  text-align: left;
+}
+.ui-table[data-pin='first'] thead th:first-child button::after {
+  flex: none;
+}
 .ui-table[data-pin='first'] tbody tr:is(:hover, [data-state='hover']) > :first-child {
-  background: var(--color-hover);
+  background: var(--color-ground-2);
 }
 /* the row's see-through tint over the surface, drawn as a fill inside the cell */
 .ui-table[data-pin='first'] tr[data-state='selected'] > :first-child {
   box-shadow: inset 0 0 0 100vmax var(--color-selected);
 }
-.ui-table-wrap[data-more~='start'] .ui-table[data-pin='first'] :is(th, td):first-child {
-  box-shadow: inset -1px 0 0 var(--color-ink-4);
-}
-.ui-table-wrap[data-more~='start']
-  .ui-table[data-pin='first']
-  tr[data-state='selected']
-  > :first-child {
-  box-shadow:
-    inset -1px 0 0 var(--color-ink-4),
-    inset 0 0 0 100vmax var(--color-selected);
+.ui-table-wrap[data-more~='start'] .ui-table[data-pin='first'] :is(th, td):first-child::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--line-hair);
+  background: var(--color-ink-4);
 }
 
 /* ===== key-value-list · 이름-값 목록 =====

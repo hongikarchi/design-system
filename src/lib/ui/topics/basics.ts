@@ -476,7 +476,7 @@ export const basics: Topic = {
       ],
       wide: true,
       render: (p) =>
-        `<div class="ui-table-wrap" data-ui="table-scroll"><table ${attrs('table', p)} data-ui="table-sort"><thead><tr><th><button type="button">항목</button></th><th data-type="num"><button type="button">수량</button></th><th><button type="button">상태</button></th></tr></thead><tbody>${tableRows
+        `<div class="ui-table-wrap"${p.pin === 'first' ? ' data-pin="first"' : ''} data-ui="table-scroll"><table ${attrs('table', p)} data-ui="table-sort"><thead><tr><th><button type="button">항목</button></th><th data-type="num"><button type="button">수량</button></th><th><button type="button">상태</button></th></tr></thead><tbody>${tableRows
           .map(
             ([a, b, c], i) =>
               `<tr${i === 1 && p.state !== 'default' ? ` data-state="${p.state}"` : ''}><td>${a}</td><td data-type="num">${b}</td><td>${c}</td></tr>`,
@@ -486,7 +486,7 @@ export const basics: Topic = {
           )}</tbody>${p.total === 'true' ? `<tfoot><tr><th scope="row">합계</th><td data-type="num">${tableRows.reduce((n, r) => n + (r[1] as number), 0)}</td><td></td></tr></tfoot>` : ''}</table></div>`,
       /* on a phone: the first column stays while the rest scroll under it, and the edge that has more shows it */
       stage: () =>
-        `<div class="demo-basics-narrow"><div class="ui-table-wrap" data-ui="table-scroll"><table ${attrs('table', { pin: 'first' })} data-ui="table-sort"><thead><tr>${['항목', '수량', '상태', '담당', '마감'].map((h, i) => `<th${i === 1 ? ' data-type="num"' : ''}><button type="button">${h}</button></th>`).join('')}</tr></thead><tbody>${tableWide
+        `<div class="demo-basics-narrow"><div class="ui-table-wrap" data-pin="first" data-ui="table-scroll"><table ${attrs('table', { pin: 'first' })} data-ui="table-sort"><thead><tr>${['항목', '수량', '상태', '담당', '마감'].map((h, i) => `<th${i === 1 ? ' data-type="num"' : ''}><button type="button">${h}</button></th>`).join('')}</tr></thead><tbody>${tableWide
           .map(
             (r) =>
               `<tr>${r.map((v, i) => `<td${i === 1 ? ' data-type="num"' : ''}>${v}</td>`).join('')}</tr>`,
