@@ -649,6 +649,22 @@
   justify-content: center;
   gap: var(--space-2);
 }
+.demo-basics-work {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  font-size: var(--type-label);
+}
+.demo-basics-work > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+}
 .demo-basics-person {
   display: flex;
   align-items: center;

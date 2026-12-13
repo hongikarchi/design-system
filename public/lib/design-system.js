@@ -558,11 +558,11 @@
 		info: "info"
 	};
 	var tagWords = {
-		neutral: "진행 중",
-		ok: "완료",
-		warn: "보류",
+		neutral: "초안",
+		ok: "승인",
+		warn: "주의",
 		danger: "반려",
-		info: "검토"
+		info: "안내"
 	};
 	var tag$1 = (tone, word) => `<span ${attrs$26("tag", { tone })}>${tagSigns[tone] ? icon$29(tagSigns[tone]) : ""}${word || tagWords[tone]}</span>`;
 	UI.tag = tag$1;
@@ -1047,7 +1047,7 @@
 				ko: "작업 상태 태그",
 				en: "Status tag",
 				also: [
-					"상태 배지",
+					"작업 상태",
 					"이슈 상태",
 					"진행 상태"
 				],
@@ -1057,7 +1057,7 @@
 					"열림 닫힘 표시",
 					"일감 상태 글자"
 				],
-				use: "작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 넷과 닫힘.",
+				use: "작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 넷과, 끝내고 닫은 닫힘.",
 				diff: {
 					tag: "다섯 상태가 정해져 있고 상태마다 표지가 다르다",
 					"status-dot": "작업 항목의 상태, 테 안의 표지와 낱말"
@@ -1093,13 +1093,12 @@
 					"line/hair"
 				],
 				render: (p) => statusTag(p.status),
-				stage: () => `<div class="demo-basics-row" style="flex-wrap:wrap">${[
-					"todo",
-					"doing",
-					"review",
-					"blocked",
-					"closed"
-				].map((s) => statusTag(s)).join("")}</div>`
+				stage: () => `<ul class="demo-basics-work">${[
+					["배치 수정", "doing"],
+					["모형 사진", "review"],
+					["단면 상세", "blocked"],
+					["1층 평면도", "closed"]
+				].map(([t, st]) => `<li><span>${t}</span>${statusTag(st)}</li>`).join("")}</ul>`
 			},
 			{
 				id: "avatar",
@@ -5673,7 +5672,8 @@
 				diff: {
 					badge: "수가 아니라 상태",
 					"live-indicator": "지금 움직이지 않아도 붙는다",
-					tag: "점과 낱말만, 테 없이"
+					tag: "점과 낱말만, 테 없이",
+					"status-tag": "작업 항목이 아니라 기기나 연결의 상태"
 				},
 				props: { tone: [
 					"ok",
@@ -8977,7 +8977,8 @@
 				use: "일의 상태를 기둥으로 나눠 옮겨 가며 볼 때.",
 				diff: {
 					"list-view": "상태마다 기둥이 따로",
-					checklist: "끝남만이 아니라 여러 상태"
+					checklist: "끝남만이 아니라 여러 상태",
+					"status-tag": "항목 하나에 붙는 상태 표가 아니라 상태별 기둥"
 				},
 				props: { state: ["default", "dragging"] },
 				labels: { dragging: "끄는 중" },

@@ -37,12 +37,13 @@ const tagSigns: Record<string, string> = {
   danger: 'x-circle',
   info: 'info',
 };
+/* sample words that are not a work item's status: those belong to status-tag alone */
 const tagWords: Record<string, string> = {
-  neutral: '진행 중',
-  ok: '완료',
-  warn: '보류',
+  neutral: '초안',
+  ok: '승인',
+  warn: '주의',
   danger: '반려',
-  info: '검토',
+  info: '안내',
 };
 const tag = (tone: string, word?: string) =>
   `<span ${attrs('tag', { tone })}>${tagSigns[tone] ? icon(tagSigns[tone]) : ''}${word || tagWords[tone]}</span>`;
@@ -363,9 +364,9 @@ export const basics: Topic = {
       id: 'status-tag',
       ko: '작업 상태 태그',
       en: 'Status tag',
-      also: ['상태 배지', '이슈 상태', '진행 상태'],
+      also: ['작업 상태', '이슈 상태', '진행 상태'],
       keywords: ['할 일 진행 중 닫힘', '작업 상태 꼬리표', '열림 닫힘 표시', '일감 상태 글자'],
-      use: '작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 넷과 닫힘.',
+      use: '작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 넷과, 끝내고 닫은 닫힘.',
       diff: {
         tag: '다섯 상태가 정해져 있고 상태마다 표지가 다르다',
         'status-dot': '작업 항목의 상태, 테 안의 표지와 낱말',
@@ -393,7 +394,14 @@ export const basics: Topic = {
       ],
       render: (p) => statusTag(p.status),
       stage: () =>
-        `<div class="demo-basics-row" style="flex-wrap:wrap">${['todo', 'doing', 'review', 'blocked', 'closed'].map((s) => statusTag(s)).join('')}</div>`,
+        `<ul class="demo-basics-work">${[
+          ['배치 수정', 'doing'],
+          ['모형 사진', 'review'],
+          ['단면 상세', 'blocked'],
+          ['1층 평면도', 'closed'],
+        ]
+          .map(([t, st]) => `<li><span>${t}</span>${statusTag(st!)}</li>`)
+          .join('')}</ul>`,
     },
     {
       id: 'avatar',

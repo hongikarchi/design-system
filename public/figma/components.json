@@ -365,21 +365,21 @@
     {
      "figma": "Tone=Neutral",
      "changed": {},
-     "html": "<span class=\"ui-tag\" data-tone=\"neutral\">진행 중</span>"
+     "html": "<span class=\"ui-tag\" data-tone=\"neutral\">초안</span>"
     },
     {
      "figma": "Tone=Ok",
      "changed": {
       "tone": "ok"
      },
-     "html": "<span class=\"ui-tag\" data-tone=\"ok\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>완료</span>"
+     "html": "<span class=\"ui-tag\" data-tone=\"ok\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>승인</span>"
     },
     {
      "figma": "Tone=Warn",
      "changed": {
       "tone": "warn"
      },
-     "html": "<span class=\"ui-tag\" data-tone=\"warn\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg>보류</span>"
+     "html": "<span class=\"ui-tag\" data-tone=\"warn\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg>주의</span>"
     },
     {
      "figma": "Tone=Danger",
@@ -393,7 +393,7 @@
      "changed": {
       "tone": "info"
      },
-     "html": "<span class=\"ui-tag\" data-tone=\"info\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/></svg>검토</span>"
+     "html": "<span class=\"ui-tag\" data-tone=\"info\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/></svg>안내</span>"
     }
    ]
   },
