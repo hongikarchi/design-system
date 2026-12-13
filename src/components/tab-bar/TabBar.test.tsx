@@ -72,3 +72,21 @@ test("a place's own props never undo the bar's: its name, the current place, and
   expect(html).not.toContain('target=');
   expect(html).toContain('aria-label="새 알림 2"');
 });
+
+test('the rail shows no words unless asked; asked, a short name under each icon and no stand-in name', () => {
+  const plain = renderToStaticMarkup(<TabBar items={items} side="left" />);
+  expect(plain).toContain('data-labels="auto"');
+  expect(plain).toContain('aria-label="홈" title="홈"');
+  expect(plain).not.toContain('<span>홈</span>');
+  const named = renderToStaticMarkup(
+    <TabBar items={items} side="left" labels="true" badge="true" />,
+  );
+  expect(named).toContain('data-labels="true"');
+  expect(named).not.toMatch(/aria-label="홈"|title="홈"/);
+  expect(named).toMatch(
+    /<button type="button" class="ui-tab-bar__item" aria-current="page"><svg class="ui-icon"[^]*?<\/svg><span>홈<\/span><\/button>/,
+  );
+  expect(named).toMatch(
+    /<span>도면<\/span><span class="ui-badge ui-tab-bar__badge" data-type="count">3<\/span>/,
+  );
+});
