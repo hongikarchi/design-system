@@ -226,7 +226,7 @@ export function startCatalog(): void {
   const buildChrome = () => {
     rail.innerHTML = `<span class="rail__logo" aria-hidden="true">UI</span>
       <button type="button" class="rail__b" data-pane-go="tree" aria-pressed="true" title="탐색: 주제와 요소">${icon('folder')}<span class="ui-vh">탐색</span></button>
-      <button type="button" class="rail__b" data-pane-go="changes" aria-pressed="false" title="변경: 고친 값">${icon('branch')}<b class="count" id="railCount"></b><span class="ui-vh">변경</span></button>
+      <button type="button" class="rail__b" data-pane-go="changes" aria-pressed="false" title="변경: 고친 값">${icon('branch')}<span class="ui-vh">변경</span><b class="count" id="railCount"></b></button>
       <span class="rail__gap"></span>
       <span class="themes" id="themes" data-ui="menu" data-part="dropdown-menu"><button type="button" class="rail__b" id="themeBtn" aria-haspopup="menu" aria-expanded="false" title="테마"></button>
         <div class="ui-float" role="menu" aria-label="테마" data-side="top" hidden>${THEMES.map((t) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="false" data-value="${t.id}">${icon(t.glyph)}${t.ko}</button>`).join('')}</div></span>`;
@@ -951,7 +951,10 @@ export function startCatalog(): void {
       if (t) el.textContent = display(t);
     });
     const n = Object.keys(overrides).length;
-    byId('railCount').textContent = n ? String(n) : '';
+    // shown as digits, read with its words after the button's name (변경 3개); empty, it is hidden
+    byId('railCount').innerHTML = n
+      ? `<span class="ui-vh"> ${n}개</span><span aria-hidden="true">${n}</span>`
+      : '';
     renderChanges();
     $$('.trow').forEach((row) => {
       const t = token(row.dataset.path!)!;
