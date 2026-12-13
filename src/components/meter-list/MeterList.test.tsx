@@ -8,7 +8,6 @@ const items: MeterRow[] = [
   { label: '건폐율', value: 54, max: 60, unit: '%', scale: 100 },
   { label: '용적률', value: 212, max: 250, unit: '%', scale: 300 },
   { label: '높이', value: 31, max: 28, unit: 'm', scale: 40 },
-  { label: '연면적', value: 12480, max: 15000, unit: '㎡', scale: 18000 },
 ];
 
 test('the root matches the registry for the defaults and every single-prop variant', () => {

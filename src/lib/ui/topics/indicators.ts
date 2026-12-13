@@ -62,7 +62,6 @@ const meterRows: [string, number, number, string, number][] = [
   ['건폐율', 54, 60, '%', 100],
   ['용적률', 212, 250, '%', 300],
   ['높이', 31, 28, 'm', 40],
-  ['연면적', 12480, 15000, '㎡', 18000],
 ];
 /* the rows are not pressed here; a row the caller makes a link is an <a class="ui-meter-list__link"> around its
    meter, inside the <li>, which also takes the row's data-* (the React component) */
