@@ -9,6 +9,7 @@ import {
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/list-views.css';
 import { uiCountWords, cx, dataProps, uiIcon } from '../../lib/ui/react';
+import { treeMove } from '../../lib/ui/tree-keys';
 
 /** One row of a tree: a leaf, or a branch when it has children. */
 export interface TreeNode {
@@ -71,7 +72,10 @@ export function TreeView({
   ...rest
 }: TreeViewProps) {
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  // the row that is the tree's one Tab stop: the one last reached, else the first
+  const [stop, setStop] = useState<string>();
   const marked = state !== 'default' ? stateRow(items) : undefined;
+  const first = items[0] ? keyOf(items[0], '') : undefined;
 
   const rows = (list: TreeNode[], depth: number, at: string, path: TreeNode[]): ReactNode =>
     list.map((n) => {
@@ -79,18 +83,27 @@ export function TreeView({
       const branch = !!n.children?.length;
       const isOpen = open[key] ?? n.expanded ?? expanded === 'true';
       return (
-        <li key={key}>
+        <li key={key} role="none">
           <button
             type="button"
             className="ui-tree-view__row"
+            role="treeitem"
+            aria-level={depth + 1}
+            tabIndex={key === (stop ?? first) ? 0 : -1}
             style={{ '--_depth': depth } as CSSProperties}
             {...(branch ? { 'aria-expanded': isOpen } : { 'data-leaf': '' })}
             {...(n.selected ? { 'aria-current': 'true' as const } : {})}
             {...(n === marked ? { 'data-state': state } : {})}
             {...n.rowProps}
+            onFocus={(e) => {
+              n.rowProps?.onFocus?.(e);
+              setStop(key);
+            }}
             onClick={(e) => {
               n.rowProps?.onClick?.(e);
               if (branch) setOpen((o) => ({ ...o, [key]: !isOpen }));
+              // closing a branch can hide the Tab stop; the branch takes it
+              if (branch && isOpen) setStop(key);
               onRowPress?.(n, path);
             }}
           >
@@ -112,7 +125,7 @@ export function TreeView({
       );
     });
 
-  /* arrow keys: down and up move between the rows that show, right opens a branch, left closes it */
+  /* the keys of a tree (tree-keys.ts): down and up, home and end, right opens or goes in, left closes or goes up */
   const keys = (e: KeyboardEvent<HTMLUListElement>) => {
     onKeyDown?.(e);
     const r = (e.target as HTMLElement).closest<HTMLButtonElement>('.ui-tree-view__row');
@@ -120,20 +133,11 @@ export function TreeView({
     const shown = [
       ...e.currentTarget.querySelectorAll<HTMLButtonElement>('.ui-tree-view__row'),
     ].filter((x) => !x.closest('[hidden]'));
-    const i = shown.indexOf(r);
-    const was = r.getAttribute('aria-expanded');
-    const to =
-      e.key === 'ArrowDown'
-        ? shown[i + 1]
-        : e.key === 'ArrowUp'
-          ? shown[i - 1]
-          : (e.key === 'ArrowRight' && was === 'false') || (e.key === 'ArrowLeft' && was === 'true')
-            ? r
-            : undefined;
-    if (!to) return;
+    const move = treeMove(e.key, r, shown);
+    if (!move) return;
     e.preventDefault();
-    if (to === r) r.click();
-    else to.focus();
+    if (move.toggle) r.click();
+    else move.to?.focus();
   };
 
   return (

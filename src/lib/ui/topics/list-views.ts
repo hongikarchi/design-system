@@ -3,6 +3,7 @@
    The rows, the table head and the tree are drawn the way the office's desktop tool draws its file
    list, its tables and its layer tree. Every sample is a piece of a screen and works when pressed. */
 import { UI, type Topic, type El, type Props } from '../ui';
+import { treeMove } from '../tree-keys';
 
 const { icon, attrs, pic, $, $$, on } = UI;
 
@@ -153,7 +154,9 @@ const changeEntry = (
   return `<details ${attrs('change-entry', v)}${v.expanded === 'true' ? ' open' : ''}><summary class="ui-change-entry__head"${v.state === 'hover' ? ' data-state="hover"' : ''}><span class="ui-change-entry__who" aria-hidden="true">${who}</span><b>${name}</b><span class="ui-change-entry__count">필드 ${rows.length}개</span><time class="ui-change-entry__time" datetime="${at}">${time}</time>${icon('chevron-down', 's')}</summary><dl class="ui-change-entry__fields">${rows.map(field).join('')}</dl></details>`;
 };
 
-/* tree view: rows that open the rows under them, indented one step per level */
+/* tree view: rows that open the rows under them, indented one step per level. Each row is a treeitem (a button with
+   its aria-level; a branch says aria-expanded and is followed by its role="group"); the li around it is no list item.
+   One row is the tree's Tab stop (tabindex 0, the first at the start); the arrow keys move among the rows. */
 const node = (
   name: string,
   depth: number,
@@ -163,19 +166,21 @@ const node = (
   sel?: string,
 ) =>
   kids
-    ? `<li><button type="button" class="ui-tree-view__row" style="--_depth:${depth}" aria-expanded="${open}"${sel || ''}><span class="ui-tree-view__chev">${icon('chevron-right')}</span>${icon('folder')}<span class="ui-tree-view__name">${name}</span><span class="ui-tree-view__count">${UI.countWords(count!)}</span></button><ul role="group"${open ? '' : ' hidden'}>${kids}</ul></li>`
-    : `<li><button type="button" class="ui-tree-view__row" data-leaf style="--_depth:${depth}"${sel || ''}><span class="ui-tree-view__chev"></span>${icon('file')}<span class="ui-tree-view__name">${name}</span></button></li>`;
+    ? `<li role="none"><button type="button" class="ui-tree-view__row" role="treeitem" aria-level="${depth + 1}" tabindex="-1" style="--_depth:${depth}" aria-expanded="${open}"${sel || ''}><span class="ui-tree-view__chev">${icon('chevron-right')}</span>${icon('folder')}<span class="ui-tree-view__name">${name}</span><span class="ui-tree-view__count">${UI.countWords(count!)}</span></button><ul role="group"${open ? '' : ' hidden'}>${kids}</ul></li>`
+    : `<li role="none"><button type="button" class="ui-tree-view__row" role="treeitem" aria-level="${depth + 1}" tabindex="-1" data-leaf style="--_depth:${depth}"${sel || ''}><span class="ui-tree-view__chev"></span>${icon('file')}<span class="ui-tree-view__name">${name}</span></button></li>`;
 const treeView = (p: Props) => {
   const s = p.state !== 'default' ? ` data-state="${p.state}"` : '';
   const open = p.expanded === 'true';
-  return `<ul ${attrs('tree-view', p)} role="tree" data-ui="tree-view">${node(
-    '도면',
-    0,
-    node('평면도', 1, node('1층 평면도', 2, null, 0, 0, s) + node('2층 평면도', 2), open, 2) +
-      node('단면도', 1, node('종단면도', 2), false, 1),
-    true,
-    3,
-  )}${node('모형', 0, node('1:200 모형', 1), false, 1)}</ul>`;
+  return `<ul ${attrs('tree-view', p)} role="tree" data-ui="tree-view">${(
+    node(
+      '도면',
+      0,
+      node('평면도', 1, node('1층 평면도', 2, null, 0, 0, s) + node('2층 평면도', 2), open, 2) +
+        node('단면도', 1, node('종단면도', 2), false, 1),
+      true,
+      3,
+    ) + node('모형', 0, node('1:200 모형', 1), false, 1)
+  ).replace('tabindex="-1"', 'tabindex="0"')}</ul>`;
 };
 
 /* grouped list: rows under headings that stay on top while their rows scroll */
@@ -902,6 +907,13 @@ UI.part('tree-view', (el) => {
     $$('.ui-tree-view__row', el).filter((r) =>
       r.checkVisibility ? r.checkVisibility() : r.offsetParent,
     );
+  /* the row last reached is the tree's one Tab stop */
+  const stop = (r: El) =>
+    $$('.ui-tree-view__row', el).forEach((x) => x.setAttribute('tabindex', x === r ? '0' : '-1'));
+  on(el, 'focusin', (e) => {
+    const r = e.target.closest('.ui-tree-view__row');
+    if (r) stop(r);
+  });
   on(el, 'click', (e) => {
     const r = e.target.closest('.ui-tree-view__row');
     if (!r) return;
@@ -913,27 +925,16 @@ UI.part('tree-view', (el) => {
     const open = r.getAttribute('aria-expanded') !== 'true';
     r.setAttribute('aria-expanded', String(open));
     r.nextElementSibling.hidden = !open;
+    // closing a branch can hide the Tab stop; the branch takes it
+    if (!open) stop(r);
   });
   on(el, 'keydown', (e) => {
     const r = e.target.closest('.ui-tree-view__row');
-    if (!r) return;
-    const list = rows(),
-      i = list.indexOf(r);
-    if (e.key === 'ArrowDown' && list[i + 1]) {
-      e.preventDefault();
-      list[i + 1]!.focus();
-    }
-    if (e.key === 'ArrowUp' && list[i - 1]) {
-      e.preventDefault();
-      list[i - 1]!.focus();
-    }
-    if (
-      (e.key === 'ArrowRight' && r.getAttribute('aria-expanded') === 'false') ||
-      (e.key === 'ArrowLeft' && r.getAttribute('aria-expanded') === 'true')
-    ) {
-      e.preventDefault();
-      r.click();
-    }
+    const move = r && treeMove(e.key, r, rows());
+    if (!move) return;
+    e.preventDefault();
+    if (move.toggle) r.click();
+    else move.to?.focus();
   });
 });
 
