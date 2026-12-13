@@ -44,10 +44,14 @@ export interface KanbanCard {
   'aria-label'?: string;
 }
 
-/** One lane (column): its key, its name (which also names the lane for a screen reader) and its cards. */
+/** One lane (column): its key, its name and its cards. */
 export interface KanbanLane {
   id: string;
-  title: string;
+  /** The lane's head: words, or a part such as a `StatusTag`. Words also name the lane for a screen reader. */
+  title: ReactNode;
+  /** The lane's name in words, for a screen reader and for what is read out when a card moves into it; needed when
+      `title` is not words alone. */
+  label?: string;
   cards: KanbanCard[];
 }
 
@@ -98,6 +102,9 @@ export const laneStep = (
         ? 1
         : 0;
 
+const laneName = (l: KanbanLane) =>
+  l.label ??
+  (typeof l.title === 'string' || typeof l.title === 'number' ? String(l.title) : undefined);
 const nameOf = (c: KanbanCard) =>
   c['aria-label'] ??
   (typeof c.title === 'string' || typeof c.title === 'number' ? String(c.title) : '카드');
@@ -131,7 +138,7 @@ export function KanbanBoard({
     pending.current = null;
     const card = lane.cards.find((c) => c.id === p.card)!;
     setLast(card.id);
-    setSaid(`${nameOf(card)}: ${lane.title}(으)로 옮김`);
+    setSaid(`${nameOf(card)}: ${laneName(lane)}(으)로 옮김`);
     opens.current.get(card.id)?.focus();
   });
   const move = (cardId: string, laneId: string) => {
@@ -146,7 +153,7 @@ export function KanbanBoard({
         <section
           key={lane.id}
           className="ui-kanban-board__lane"
-          aria-label={lane.title}
+          aria-label={laneName(lane)}
           {...(over === lane.id ? { 'data-over': 'true' } : {})}
           onDragOver={(e: DragEvent<HTMLElement>) => {
             if (!dragged) return;

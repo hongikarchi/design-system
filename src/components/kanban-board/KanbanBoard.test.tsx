@@ -146,3 +146,18 @@ test('only Shift with the left or right arrow asks for a step', () => {
   expect(k('ArrowRight', { shiftKey: true, metaKey: true })).toBe(0);
   expect(k('ArrowUp', { shiftKey: true })).toBe(0);
 });
+
+test('a lane head can be a part, with its name in words for a screen reader', () => {
+  const html = renderToStaticMarkup(
+    <KanbanBoard
+      defaultLanes={[
+        { id: 'todo', title: <span className="tag">할 일</span>, label: '할 일', cards: [] },
+        { id: 'done', title: '끝', cards: [] },
+      ]}
+    />,
+  );
+  expect(html).toContain(
+    '<section class="ui-kanban-board__lane" aria-label="할 일"><h3 class="ui-kanban-board__head"><span class="tag">할 일</span><span>0</span></h3>',
+  );
+  expect(html).toContain('<section class="ui-kanban-board__lane" aria-label="끝">');
+});
