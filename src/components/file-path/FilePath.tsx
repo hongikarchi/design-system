@@ -1,48 +1,31 @@
-import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/content.css';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
+import {
+  copiedLabel,
+  copyLabel,
+  copySaid,
+  copyText,
+  splitPath,
+} from '../../lib/ui/topics/content-path';
 import { Button } from '../button/Button';
 
-/** Copies a text: the clipboard API where the page may use it, else the old copy command (a page opened from disk).
-    Resolves to true only when something was copied. The same steps as the registry's (content.ts). */
-async function copyText(text: string): Promise<boolean> {
-  const legacy = () => {
-    const last = document.activeElement as HTMLElement | null;
-    const area = document.createElement('textarea');
-    area.value = text;
-    area.readOnly = true;
-    area.className = 'ui-vh';
-    area.style.position = 'fixed';
-    area.style.top = '0';
-    document.body.append(area);
-    area.focus({ preventScroll: true });
-    area.select();
-    let ok = false;
-    try {
-      ok = document.execCommand('copy');
-    } catch {
-      ok = false;
-    }
-    area.parentNode?.removeChild(area);
-    last?.focus({ preventScroll: true });
-    return ok;
-  };
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    /* not allowed here: the old command below */
-  }
-  return legacy();
-}
-
 /** 파일 경로 줄 (File path): where a file or a folder is, in mono, with a copy button and a short note. A long path
-    keeps its last name and cuts its folders in the middle. Registry: `file-path` in src/lib/ui/topics/content.ts. */
-export interface FilePathProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onCopy'> {
+    cuts its folders first, then its last name's head, and keeps the extension. Registry: `file-path` in src/lib/ui/topics/content.ts. */
+export interface FilePathProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'children' | 'type'
+> {
   kind?: 'file' | 'folder';
   /** A shown state, for pictures: hover and focus are the copy button's; copied shows the check. */
   state?: 'default' | 'hover' | 'focus' | 'copied';
@@ -50,8 +33,12 @@ export interface FilePathProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
   children: string;
   /** A short note under the path. */
   note?: ReactNode;
-  /** Called after a press on the copy button, with whether the path was copied; the host shows its toast. */
-  onCopy?: (copied: boolean) => void;
+  /** Called after a press on the copy button, with whether the path was copied. The component says it in its own
+      status line; a host may show its Toast too. */
+  onCopied?: (copied: boolean) => void;
+  /** The class of the line's box; every other element prop (ref, aria-*, handlers) goes to the copy button, the
+      element a person acts on. */
+  className?: string;
 }
 
 export function FilePath({
@@ -59,30 +46,42 @@ export function FilePath({
   state = 'default',
   children: path,
   note,
-  onCopy,
+  onCopied,
   className,
+  onClick,
   ...rest
 }: FilePathProps) {
   const [copied, setCopied] = useState(false);
+  const [said, setSaid] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const pathId = useId();
   useEffect(() => () => clearTimeout(timer.current), []);
   const shown = copied ? 'copied' : state;
-  const cut = path.replace(/\/$/, '').lastIndexOf('/') + 1;
-  const press = async () => {
-    const ok = await copyText(path);
-    onCopy?.(ok);
+  const { dir, head, tail, last } = splitPath(path);
+  const press = async (e: MouseEvent<HTMLButtonElement>) => {
+    onClick?.(e);
+    if (e.defaultPrevented || state === 'copied') return;
+    const ok = await copyText(path, e.currentTarget);
+    setSaid(copySaid(ok));
+    onCopied?.(ok);
     if (!ok) return;
     setCopied(true);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCopied(false), 1600);
+    timer.current = setTimeout(() => {
+      setCopied(false);
+      setSaid('');
+    }, 1600);
   };
   const done = shown === 'copied';
   return (
-    <div className={cx('ui-file-path', className)} {...dataProps({ kind, state: shown })} {...rest}>
+    <div className={cx('ui-file-path', className)} {...dataProps({ kind, state: shown })}>
       {uiIcon(kind === 'folder' ? 'folder' : 'file')}
-      <code className="ui-file-path__path" title={path}>
-        <span className="ui-file-path__dir">{path.slice(0, cut)}</span>
-        <span className="ui-file-path__name">{path.slice(cut)}</span>
+      <code className="ui-file-path__path" id={pathId} title={path}>
+        <span className="ui-file-path__dir">{dir}</span>
+        <span className="ui-file-path__name">
+          <span className="ui-file-path__head">{head}</span>
+          <span className="ui-file-path__tail">{tail}</span>
+        </span>
       </code>
       <Button
         variant="ghost"
@@ -90,10 +89,15 @@ export function FilePath({
         icon="only"
         state={state === 'hover' || state === 'focus' ? state : 'default'}
         iconContent={uiIcon(done ? 'check' : 'copy')}
-        aria-label={done ? '복사됨' : '경로 복사'}
-        onClick={state === 'copied' ? undefined : press}
+        aria-label={done ? copiedLabel : copyLabel(last)}
+        aria-describedby={pathId}
+        {...rest}
+        onClick={press}
       />
       {note != null && <span className="ui-file-path__note">{note}</span>}
+      <span className="ui-vh" role="status">
+        {said}
+      </span>
     </div>
   );
 }

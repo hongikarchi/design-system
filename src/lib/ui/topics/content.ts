@@ -12,6 +12,7 @@
    text in a <label> around it (the samples); the part markdown-view below names a bare one (GitHub's
    "<input> text") from its item's text, and a React host does the same. */
 import { UI, type Topic, type Props } from '../ui';
+import { copiedLabel, copyLabel, copySaid, copyText, splitPath } from './content-path';
 
 const { attrs, icon, pic, esc, $, $$, on } = UI;
 
@@ -70,13 +71,14 @@ const commentItem = (
 UI.commentItem = commentItem;
 
 /* file-path: the kind's sign, the path in mono, the copy button (the ghost icon button of the basics), and a
-   short note under the path. A long path keeps its last name and cuts its folders in the middle (the middle
-   truncation of 글자 다루기); the whole path is in the title and is what is copied. */
+   short note under the path. A long path is cut as the middle truncation of 글자 다루기 cuts a name (content-path.ts):
+   its folders first, then its last name's head, never the extension. The whole path is in the title and is
+   what is copied; the button is named after the last name, so several paths in a list are told apart. */
 const filePath = (p: Props, path?: string, note?: string) => {
   const folder = p.kind === 'folder';
   const full =
     path ?? (folder ? '자료/2026-12/현장 사진/' : '자료/2026-12/현장 사진/남쪽 입면.jpg');
-  const cut = full.replace(/\/$/, '').lastIndexOf('/') + 1;
+  const { dir, head, tail, last } = splitPath(full);
   const copied = p.state === 'copied';
   const bState = p.state === 'hover' || p.state === 'focus' ? p.state : 'default';
   const button = UI.button({
@@ -84,46 +86,13 @@ const filePath = (p: Props, path?: string, note?: string) => {
     size: 's',
     icon: 'only',
     glyph: copied ? 'check' : 'copy',
-    label: copied ? '복사됨' : '경로 복사',
+    label: copied ? copiedLabel : copyLabel(last),
     state: bState,
   });
   const noteText = note ?? (folder ? '현장에서 찍은 사진을 모아 두는 곳' : '현장에서 찍은 원본');
-  return `<div ${attrs('file-path', p)} data-ui="file-path" data-path="${esc(full)}">${icon(folder ? 'folder' : 'file')}<code class="ui-file-path__path" title="${esc(full)}"><span class="ui-file-path__dir">${esc(full.slice(0, cut))}</span><span class="ui-file-path__name">${esc(full.slice(cut))}</span></code>${button}<span class="ui-file-path__note">${noteText}</span></div>`;
+  return `<div ${attrs('file-path', p)} data-ui="file-path" data-path="${esc(full)}">${icon(folder ? 'folder' : 'file')}<code class="ui-file-path__path" title="${esc(full)}"><span class="ui-file-path__dir">${esc(dir)}</span><span class="ui-file-path__name"><span class="ui-file-path__head">${esc(head)}</span><span class="ui-file-path__tail">${esc(tail)}</span></span></code>${button}<span class="ui-file-path__note">${esc(noteText)}</span></div>`;
 };
 UI.filePath = filePath;
-
-/* copyText: the clipboard API where the page may use it, the old copy command where it may not (a page opened
-   from disk); resolves to true only when something was copied. The same steps as copy-link's (share.ts). */
-const copyText = (text: string): Promise<boolean> => {
-  const legacy = () => {
-    const last = document.activeElement as HTMLElement | null;
-    const area = document.createElement('textarea');
-    area.value = text;
-    area.readOnly = true;
-    area.className = 'ui-vh';
-    area.style.position = 'fixed';
-    area.style.top = '0';
-    ($$('dialog[open]').pop() || document.body).append(area);
-    area.focus({ preventScroll: true });
-    area.select();
-    let ok = false;
-    try {
-      ok = document.execCommand('copy');
-    } catch {
-      ok = false;
-    }
-    area.parentNode?.removeChild(area);
-    last?.focus({ preventScroll: true });
-    return ok;
-  };
-  try {
-    if (navigator.clipboard?.writeText)
-      return navigator.clipboard.writeText(text).then(() => true, legacy);
-  } catch {
-    /* not allowed here: fall through */
-  }
-  return Promise.resolve(legacy());
-};
 
 export const content: Topic = {
   id: 'content',
@@ -325,22 +294,23 @@ UI.part('file-path', (el) => {
   if (el.dataset.state === 'copied') return; /* a still specimen */
   const b = $('.ui-button', el);
   if (!b) return;
-  const glyph = b.innerHTML;
+  const glyph = b.innerHTML,
+    name = b.getAttribute('aria-label') || '';
   let timer: ReturnType<typeof setTimeout> | undefined;
   on(b, 'click', () => {
-    copyText(el.dataset.path!).then((ok) => {
-      UI.toast(ok ? '경로를 복사했습니다' : '복사하지 못했습니다', {
+    copyText(el.dataset.path!, b).then((ok) => {
+      UI.toast(copySaid(ok), {
         type: ok ? 'success' : 'danger',
       });
       if (!ok) return;
       el.dataset.state = 'copied';
       b.innerHTML = icon('check');
-      b.setAttribute('aria-label', '복사됨');
+      b.setAttribute('aria-label', copiedLabel);
       clearTimeout(timer);
       timer = setTimeout(() => {
         el.dataset.state = 'default';
         b.innerHTML = glyph;
-        b.setAttribute('aria-label', '경로 복사');
+        b.setAttribute('aria-label', name);
       }, 1600);
     });
   });

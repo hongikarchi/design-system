@@ -11979,6 +11979,60 @@
 		if (!b || !panel) return;
 		on$18(b, "click", UI.float(b, panel).toggle);
 	});
+	// src/lib/ui/topics/content-path.ts
+	/** The button's name: what it copies, by the path's last name, so several paths in a list are told apart. */
+	var copyLabel = (last) => `경로 복사: ${last}`;
+	var copiedLabel = "복사됨";
+	/** What is said when a press copied the path, or could not. */
+	var copySaid = (ok) => ok ? "경로를 복사했습니다" : "복사하지 못했습니다";
+	/** A path cut for the line: the folders (they shrink first, to an ellipsis), the last name's head (it shrinks
+	next), and its tail, kept whole: the extension, or the closing slash of a folder. "/" and "\" both divide. */
+	function splitPath(full) {
+		const trimmed = full.replace(/[\\/]$/, "");
+		const cut = Math.max(trimmed.lastIndexOf("/"), trimmed.lastIndexOf("\\")) + 1;
+		const last = full.slice(cut);
+		const m = /(\.[^.\\/]{1,8}|[\\/])$/.exec(last);
+		const tail = m && m.index > 0 ? m[0] : "";
+		return {
+			dir: full.slice(0, cut),
+			head: last.slice(0, last.length - tail.length),
+			tail,
+			last
+		};
+	}
+	/** Copies a text: the clipboard API where the page may use it, else the old copy command (a page opened from disk),
+	whose hidden field goes into the open dialog around `from`, since all outside a modal dialog is inert. Resolves to
+	true only when something was copied. The same steps as copy-link's (share.ts). */
+	async function copyText(text, from) {
+		const legacy = () => {
+			const last = document.activeElement;
+			const area = document.createElement("textarea");
+			area.value = text;
+			area.readOnly = true;
+			area.className = "ui-vh";
+			area.style.position = "fixed";
+			area.style.top = "0";
+			(from?.closest("dialog[open]") ?? document.body).append(area);
+			area.focus({ preventScroll: true });
+			area.select();
+			let ok = false;
+			try {
+				ok = document.execCommand("copy");
+			} catch {
+				ok = false;
+			}
+			area.parentNode?.removeChild(area);
+			last?.focus({ preventScroll: true });
+			return ok;
+		};
+		try {
+			if (navigator.clipboard?.writeText) {
+				await navigator.clipboard.writeText(text);
+				return true;
+			}
+		} catch {}
+		return legacy();
+	}
 	// src/lib/ui/topics/content.ts
 	var { attrs: attrs$14, icon: icon$17, pic: pic$6, esc: esc$5, $: $$16, $$: $$$14, on: on$17 } = UI;
 	var task = (text, checked, p, first) => {
@@ -12016,7 +12070,7 @@
 	var filePath = (p, path, note) => {
 		const folder = p.kind === "folder";
 		const full = path ?? (folder ? "자료/2026-12/현장 사진/" : "자료/2026-12/현장 사진/남쪽 입면.jpg");
-		const cut = full.replace(/\/$/, "").lastIndexOf("/") + 1;
+		const { dir, head, tail, last } = splitPath(full);
 		const copied = p.state === "copied";
 		const bState = p.state === "hover" || p.state === "focus" ? p.state : "default";
 		const button = UI.button({
@@ -12024,40 +12078,13 @@
 			size: "s",
 			icon: "only",
 			glyph: copied ? "check" : "copy",
-			label: copied ? "복사됨" : "경로 복사",
+			label: copied ? copiedLabel : copyLabel(last),
 			state: bState
 		});
 		const noteText = note ?? (folder ? "현장에서 찍은 사진을 모아 두는 곳" : "현장에서 찍은 원본");
-		return `<div ${attrs$14("file-path", p)} data-ui="file-path" data-path="${esc$5(full)}">${icon$17(folder ? "folder" : "file")}<code class="ui-file-path__path" title="${esc$5(full)}"><span class="ui-file-path__dir">${esc$5(full.slice(0, cut))}</span><span class="ui-file-path__name">${esc$5(full.slice(cut))}</span></code>${button}<span class="ui-file-path__note">${noteText}</span></div>`;
+		return `<div ${attrs$14("file-path", p)} data-ui="file-path" data-path="${esc$5(full)}">${icon$17(folder ? "folder" : "file")}<code class="ui-file-path__path" title="${esc$5(full)}"><span class="ui-file-path__dir">${esc$5(dir)}</span><span class="ui-file-path__name"><span class="ui-file-path__head">${esc$5(head)}</span><span class="ui-file-path__tail">${esc$5(tail)}</span></span></code>${button}<span class="ui-file-path__note">${esc$5(noteText)}</span></div>`;
 	};
 	UI.filePath = filePath;
-	var copyText = (text) => {
-		const legacy = () => {
-			const last = document.activeElement;
-			const area = document.createElement("textarea");
-			area.value = text;
-			area.readOnly = true;
-			area.className = "ui-vh";
-			area.style.position = "fixed";
-			area.style.top = "0";
-			($$$14("dialog[open]").pop() || document.body).append(area);
-			area.focus({ preventScroll: true });
-			area.select();
-			let ok = false;
-			try {
-				ok = document.execCommand("copy");
-			} catch {
-				ok = false;
-			}
-			area.parentNode?.removeChild(area);
-			last?.focus({ preventScroll: true });
-			return ok;
-		};
-		try {
-			if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text).then(() => true, legacy);
-		} catch {}
-		return Promise.resolve(legacy());
-	};
 	var content = {
 		id: "content",
 		ko: "글과 사진",
@@ -12297,20 +12324,20 @@
 		if (el.dataset.state === "copied") return;
 		const b = $$16(".ui-button", el);
 		if (!b) return;
-		const glyph = b.innerHTML;
+		const glyph = b.innerHTML, name = b.getAttribute("aria-label") || "";
 		let timer;
 		on$17(b, "click", () => {
-			copyText(el.dataset.path).then((ok) => {
-				UI.toast(ok ? "경로를 복사했습니다" : "복사하지 못했습니다", { type: ok ? "success" : "danger" });
+			copyText(el.dataset.path, b).then((ok) => {
+				UI.toast(copySaid(ok), { type: ok ? "success" : "danger" });
 				if (!ok) return;
 				el.dataset.state = "copied";
 				b.innerHTML = icon$17("check");
-				b.setAttribute("aria-label", "복사됨");
+				b.setAttribute("aria-label", copiedLabel);
 				clearTimeout(timer);
 				timer = setTimeout(() => {
 					el.dataset.state = "default";
 					b.innerHTML = glyph;
-					b.setAttribute("aria-label", "경로 복사");
+					b.setAttribute("aria-label", name);
 				}, 1600);
 			});
 		});

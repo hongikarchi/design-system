@@ -368,7 +368,7 @@
 /* ===== file-path · 파일 경로 줄 =====
    Figma: Text and photos / File path   Kind=File|Folder  State=Default|Hover|Focus|Copied
    The sign in the third grey, the path in mono at the label size, the ghost icon button of the basics at the
-   small size, the note under the path in the third grey. A long path cuts its folders, never its last name.
+   small size, the note under the path in the third grey. A long path cuts its folders, then its name, never the extension.
    Hover and focus are the copy button's; copied shows the check in the state colour of success. */
 .ui-file-path {
   display: grid;
@@ -392,16 +392,32 @@
   letter-spacing: 0;
   white-space: nowrap;
 }
+/* the folders shrink first, down to an ellipsis that says some are hidden; the last name keeps its width until the
+   folders are gone, then its head shrinks; its tail (the extension, a folder's slash) stays whole */
 .ui-file-path__dir {
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .ui-file-path__name {
   flex: none;
+  display: flex;
   max-width: 100%;
+}
+.ui-file-path__dir:not(:empty) {
+  min-width: 2ch;
+}
+.ui-file-path__dir:not(:empty) + .ui-file-path__name {
+  max-width: calc(100% - 2ch);
+}
+.ui-file-path__head {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.ui-file-path__tail {
+  flex: none;
 }
 .ui-file-path__note {
   grid-column: 2 / 4;
