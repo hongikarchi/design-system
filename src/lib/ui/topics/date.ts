@@ -368,6 +368,7 @@ export const date: Topic = {
         'type/label',
         'type/small',
         'font/mono',
+        'size/hit-touch',
         'radius/s',
         'radius/pill',
         'motion/fast',

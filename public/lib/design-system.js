@@ -1148,6 +1148,7 @@
 					"font/mono",
 					"space/1",
 					"space/2",
+					"size/hit-touch",
 					"radius/s",
 					"line/hair"
 				],
@@ -4649,6 +4650,7 @@
 					"type/label",
 					"type/small",
 					"font/mono",
+					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
 					"motion/fast"
@@ -14817,6 +14819,7 @@
 					"type/label",
 					"space/2",
 					"space/3",
+					"size/hit-touch",
 					"line/hair",
 					"line/strong",
 					"motion/fast"

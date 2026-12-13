@@ -428,6 +428,137 @@ button.demo-mini:hover {
   border-radius: 0.1875rem;
 }
 
+/* ---------- touch: a finger's hit area ----------
+   Under a coarse pointer (a phone, a tablet) a control's hit area reaches --size-hit-touch both ways: an empty ::after,
+   centred on it and as large as the control where the control is larger. Nothing seen moves or grows, and a fine
+   pointer gets none of it. The control becomes the containing block (position: relative; the whole selector is
+   inside :where(), so any part's own position wins). Parts whose own ::after draws something (the current menu item's bar, the sort button's chevron, a
+   week day's dot)
+   take it on ::before instead. Left out:
+   - links whose ::after already covers their card (card, product card), and controls with a mark placed against an
+     outer box (checkout steps, a markdown task's tick), which a relative position would move;
+   - controls that touch their neighbours (rows of a list, tree or menu, calendar days, stars, page numbers, stacked
+     ticks): an invisible area there would take taps from the next control's visible box. They reach a finger's size
+     only by growing, which is a change of look decided apart (scripts/check/touch-targets.ts, WAITING).
+   scripts/check/touch-targets.ts measures it at phone width. */
+@media (pointer: coarse) {
+  :where(
+    :is(
+      button,
+      a[href],
+      summary,
+      label:has(> input[type='checkbox'], > input[type='radio']),
+      [role='button'],
+      [role='tab'],
+      [role='radio'],
+      [role='option'],
+      [role='menuitem'],
+      [role='menuitemradio'],
+      [role='switch'],
+      [role='checkbox']
+    ):not(
+      :disabled,
+      .ui-card__title,
+      .ui-product-card__name,
+      .ui-checkout-steps__step,
+      .ui-markdown-view label,
+      .ui-checkbox,
+      .ui-radio,
+      .ui-switch,
+      .ui-opt,
+      .ui-list__row,
+      .ui-accordion *,
+      .ui-recent-searches *,
+      .ui-month-picker *,
+      .ui-inline-calendar *,
+      .ui-wheel-picker *,
+      .ui-page-dots *,
+      .ui-pagination *,
+      .ui-list-view *,
+      .ui-kanban-board *,
+      .ui-tree-view *,
+      .ui-grouped-list *,
+      .ui-checklist *,
+      .ui-star-rating *,
+      .ui-rating-distribution *,
+      .ui-git-graph *,
+      .ui-spacing-scale *,
+      .ui-terms-consent *,
+      .ui-regenerate *,
+      .ui-response-feedback *,
+      .ui-hotspot__dot,
+      .ui-forgot-password-link,
+      .ui-number-stepper *,
+      .ui-tap *,
+      .ui-text-decoration *,
+      .ui-fitts-law *
+    )
+  ) {
+    position: relative;
+  }
+  :where(
+    :is(
+      button,
+      a[href],
+      summary,
+      label:has(> input[type='checkbox'], > input[type='radio']),
+      [role='button'],
+      [role='tab'],
+      [role='radio'],
+      [role='option'],
+      [role='menuitem'],
+      [role='menuitemradio'],
+      [role='switch'],
+      [role='checkbox']
+    ):not(
+      :disabled,
+      .ui-card__title,
+      .ui-product-card__name,
+      .ui-checkout-steps__step,
+      .ui-markdown-view label,
+      .ui-checkbox,
+      .ui-radio,
+      .ui-switch,
+      .ui-opt,
+      .ui-list__row,
+      .ui-accordion *,
+      .ui-recent-searches *,
+      .ui-month-picker *,
+      .ui-inline-calendar *,
+      .ui-wheel-picker *,
+      .ui-page-dots *,
+      .ui-pagination *,
+      .ui-list-view *,
+      .ui-kanban-board *,
+      .ui-tree-view *,
+      .ui-grouped-list *,
+      .ui-checklist *,
+      .ui-star-rating *,
+      .ui-rating-distribution *,
+      .ui-git-graph *,
+      .ui-spacing-scale *,
+      .ui-terms-consent *,
+      .ui-regenerate *,
+      .ui-response-feedback *,
+      .ui-hotspot__dot,
+      .ui-forgot-password-link,
+      .ui-number-stepper *,
+      .ui-tap *,
+      .ui-text-decoration *,
+      .ui-fitts-law *,
+      .ui-week-strip__day,
+      .ui-gnb__item,
+      .ui-table th button,
+      .ui-option-picker [role='radio']
+    )
+  )::after,
+  :where(.ui-week-strip__day, .ui-gnb__item, .ui-table th button)::before {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc((100% - var(--size-hit-touch)) / 2));
+  }
+}
+
 /* A sample whose subject is the movement itself sits inside [data-demo-motion] and keeps moving. */
 @media (prefers-reduced-motion: reduce) {
   *:not([data-demo-motion], [data-demo-motion] *),

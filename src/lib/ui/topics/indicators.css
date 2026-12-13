@@ -427,6 +427,7 @@
 }
 .ui-active-indicator__bar {
   position: absolute;
+  pointer-events: none; /* a mark under the tabs: a tap goes through it to the tab */
   left: 0;
   bottom: calc(-1 * var(--line-hair));
   width: var(--_w);

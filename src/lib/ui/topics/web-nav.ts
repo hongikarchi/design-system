@@ -109,6 +109,7 @@ export const webNav: Topic = {
         'type/label',
         'space/2',
         'space/3',
+        'size/hit-touch',
         'line/hair',
         'line/strong',
         'motion/fast',

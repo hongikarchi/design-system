@@ -471,6 +471,7 @@ export const basics: Topic = {
         'font/mono',
         'space/1',
         'space/2',
+        'size/hit-touch',
         'radius/s',
         'line/hair',
       ],

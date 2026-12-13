@@ -111,16 +111,20 @@ const uiCss = [
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .matchAll(/([^{}]+)\{([^{}]*)\}/g),
 ].map((m) => [m[1]!, m[2]!] as const);
+/* a class named inside :not() is one the rule leaves out (ui.css's touch block), not one it styles */
 const ownInUi = (id: string): string[] =>
   uiCss
     .filter(([sel]) =>
-      sel.split(',').some((one) => {
-        const classes = [...one.matchAll(/\.ui-[a-z0-9_-]+/g)].map((c) => c[0]);
-        return (
-          classes.length > 0 &&
-          classes.every((c) => c === `.ui-${id}` || c.startsWith(`.ui-${id}__`))
-        );
-      }),
+      sel
+        .replace(/:not\([^()]*\)/g, '')
+        .split(',')
+        .some((one) => {
+          const classes = [...one.matchAll(/\.ui-[a-z0-9_-]+/g)].map((c) => c[0]);
+          return (
+            classes.length > 0 &&
+            classes.every((c) => c === `.ui-${id}` || c.startsWith(`.ui-${id}__`))
+          );
+        }),
     )
     .flatMap(([, body]) => rolesUsed(body));
 /** the rules of a block whose selector names the item's class or one of its pieces, as one text */
