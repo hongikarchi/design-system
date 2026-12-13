@@ -10916,6 +10916,10 @@
 			const open = $$19(".ui-kanban-board__open", card);
 			if (said) said.textContent = `${open.textContent}: ${lane.getAttribute("aria-label")}(으)로 옮김`;
 			open.focus();
+			lane.scrollIntoView({
+				block: "nearest",
+				inline: "nearest"
+			});
 		};
 		let dragged = null;
 		on$20(el, "click", (e) => {

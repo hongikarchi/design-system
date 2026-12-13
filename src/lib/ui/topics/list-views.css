@@ -262,7 +262,7 @@
 .ui-kanban-board {
   position: relative;
   width: 100%;
-  container-type: inline-size;
+  container-type: inline-size; /* its width comes from where it stands, never from its lanes: give it one */
 }
 .ui-kanban-board__lanes {
   display: flex;
@@ -282,11 +282,11 @@
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
-  /* a scrolling row clips both ways: while a popover is open in a card, the row makes room under itself so the
-     popover is not cut; the room takes no space on the page and lets presses through to what is under it */
+  /* a scrolling row clips both ways: while a popover is open in a card, the row makes room above and under itself
+     so the popover is not cut; the room takes no space on the page and lets presses through to what is under it */
   .ui-kanban-board__lanes:has(.ui-kanban-board__action .ui-float:not([hidden], [popover])) {
-    padding-bottom: 16rem;
-    margin-bottom: -16rem;
+    padding-block: 16rem;
+    margin-block: -16rem;
     pointer-events: none;
   }
   .ui-kanban-board__lanes:has(.ui-kanban-board__action .ui-float:not([hidden], [popover]))
@@ -391,6 +391,11 @@
   align-self: stretch;
   align-items: center;
   margin-block: -0.125rem; /* a small icon button (1.625rem) leaves the card its own height */
+}
+/* what opens from the corner lines up with the card's end, so it stays over the card's own lane */
+.ui-kanban-board__action .ui-float:not([popover]) {
+  left: auto;
+  right: 0;
 }
 /* a small icon button there keeps the card's quiet look */
 .ui-kanban-board__action :is(.ui-kebab, .ui-button) {

@@ -839,6 +839,10 @@ UI.part('kanban', (el) => {
     if (said)
       said.textContent = `${open.textContent}: ${lane.getAttribute('aria-label')}(으)로 옮김`;
     open.focus();
+    lane.scrollIntoView({
+      block: 'nearest',
+      inline: 'nearest',
+    }); /* a narrow board's lane at the edge */
   };
   let dragged: El | null = null;
   on(el, 'click', (e) => {

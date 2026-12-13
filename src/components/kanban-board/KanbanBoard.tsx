@@ -142,7 +142,13 @@ export function KanbanBoard({
     const card = lane.cards.find((c) => c.id === p.card)!;
     setLast(card.id);
     setSaid(movedText(card, lane, li));
-    opens.current.get(card.id)?.focus();
+    const el = opens.current.get(card.id);
+    el?.focus();
+    /* on a narrow board the new lane may stand at the edge, only partly in sight: bring it in */
+    el?.closest('.ui-kanban-board__lane')?.scrollIntoView?.({
+      block: 'nearest',
+      inline: 'nearest',
+    });
   });
   const move = (cardId: string, laneId: string) => {
     if (moved(shown, cardId, laneId) === shown) return; /* already there, or no such card or lane */
