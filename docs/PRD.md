@@ -25,14 +25,16 @@ Beyond that, the program applies a preset to a project, builds a design system b
 
 ## Success
 
-- A team member opens a project's repository in the program and sees its colours, type, spacing and parts at a glance within 1 minute, without reading code.
-- The point colour, a type size, a spacing or a margin changed in the program lands in the project's own code, and the project's own page shows the change, with no hand edit of code.
-- A part from a preset is added to a project in one action, and the project's own check passes.
-- The office preset is applied to an empty project in one action, and the project's own check passes without a hand edit.
-- For a repository with no design system, at least 9 in 10 of the colours and type sizes used in its code are found and offered as the start of its design system.
-- A value changed in the program shows in the project's code and in its Figma file the same way, with nothing copied by hand.
-- An agent in Claude does everything a person does in the program (change a value, add a part, apply a preset) through the program, and every change is shown to the user before it is written.
-- The program installs and runs on Windows and on macOS.
+One item per promised feature. Other documents name an item by its bold word.
+
+- **See.** Success when a team member opens a project's repository in the program and sees its colours, type, spacing and parts at a glance within 1 minute, without reading code.
+- **Change.** Success when the point colour, a type size, a spacing or a margin changed in the program lands in the project's own code, and the project's own page shows the change, with no hand edit of code.
+- **Add a part.** Success when a part from a preset is added to a project in one action, and the project's own check passes.
+- **Apply a preset.** Success when the office preset is applied to an empty project in one action, and the project's own check passes without a hand edit.
+- **Build back.** Success when, for a repository with no design system, at least 9 in 10 of the colours and type sizes used in its code are found and offered as the start of its design system.
+- **Figma.** Success when a value changed in the program shows in the project's code and in its Figma file the same way, with nothing copied by hand.
+- **Agents.** Success when an agent in Claude does everything a person does in the program (change a value, add a part, apply a preset) through the program, and every change is shown to the user before it is written.
+- **Install.** Success when the program installs and runs on Windows and on macOS.
 
 ## Not in scope
 
