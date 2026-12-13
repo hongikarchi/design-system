@@ -144,6 +144,13 @@ const tableRows = [
   ['사진', 48, '대기'],
 ];
 
+/* the same rows with the columns a phone cannot hold */
+const tableWide = [
+  ['도면 1차 묶음', 12, '완료', '설계팀', '12월 20일'],
+  ['모형', 3, '진행', '모형팀', '12월 22일'],
+  ['현장 사진', 48, '대기', '감리팀', '12월 27일'],
+];
+
 /* tabular: a short list of counts, right-aligned, with or without the class */
 const tabularList = (on: boolean) =>
   `<ul ${on ? attrs('tabular', {}, 'demo-basics-counts') : 'class="demo-basics-counts"'}>${[
@@ -427,26 +434,36 @@ export const basics: Topic = {
       en: 'Table',
       also: ['표', '데이터 그리드'],
       keywords: ['가로세로 칸', '엑셀 같은 표', '머리줄을 누르면 정렬'],
-      use: '여러 값을 가로세로로 견줄 때. 금액 표의 마지막 합계는 합계 줄(tfoot)로 둔다. 줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다.',
+      use: '여러 값을 가로세로로 견줄 때. 금액 표의 마지막 합계는 합계 줄(tfoot)로 둔다. 줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다. 휴대폰처럼 좁아 옆으로 밀리는 표는 첫 열(줄 이름)을 고정하고, 옆으로 더 있는 쪽 끝에 표시가 선다.',
       props: {
         density: ['regular', 'compact'],
         state: ['default', 'hover', 'selected'],
         total: ['false', 'true'],
+        pin: ['none', 'first'],
       },
-      labels: { regular: '보통', compact: '촘촘히', total: '합계 줄' },
+      labels: {
+        regular: '보통',
+        compact: '촘촘히',
+        total: '합계 줄',
+        pin: '고정 열',
+        first: '첫 열',
+      },
       parts: {
         머리줄: 'header-row',
         줄: 'row',
         칸: 'cell',
         '정렬 표시': 'sort-indicator',
         '합계 줄': 'total-row',
+        '더 있음 표시': 'more-cue',
       },
       slots: { children: 'row', props: ['header-row', 'total-row'] },
       tokens: [
+        'color/surface',
         'color/ground-2',
         'color/hover',
         'color/selected',
         'color/ink',
+        'color/ink-3',
         'color/ink-4',
         'color/line',
         'type/label',
@@ -459,7 +476,7 @@ export const basics: Topic = {
       ],
       wide: true,
       render: (p) =>
-        `<div class="ui-table-wrap"><table ${attrs('table', p)} data-ui="table-sort"><thead><tr><th><button type="button">항목</button></th><th data-type="num"><button type="button">수량</button></th><th><button type="button">상태</button></th></tr></thead><tbody>${tableRows
+        `<div class="ui-table-wrap" data-ui="table-scroll"><table ${attrs('table', p)} data-ui="table-sort"><thead><tr><th><button type="button">항목</button></th><th data-type="num"><button type="button">수량</button></th><th><button type="button">상태</button></th></tr></thead><tbody>${tableRows
           .map(
             ([a, b, c], i) =>
               `<tr${i === 1 && p.state !== 'default' ? ` data-state="${p.state}"` : ''}><td>${a}</td><td data-type="num">${b}</td><td>${c}</td></tr>`,
@@ -467,6 +484,14 @@ export const basics: Topic = {
           .join(
             '',
           )}</tbody>${p.total === 'true' ? `<tfoot><tr><th scope="row">합계</th><td data-type="num">${tableRows.reduce((n, r) => n + (r[1] as number), 0)}</td><td></td></tr></tfoot>` : ''}</table></div>`,
+      /* on a phone: the first column stays while the rest scroll under it, and the edge that has more shows it */
+      stage: () =>
+        `<div class="demo-basics-narrow"><div class="ui-table-wrap" data-ui="table-scroll"><table ${attrs('table', { pin: 'first' })} data-ui="table-sort"><thead><tr>${['항목', '수량', '상태', '담당', '마감'].map((h, i) => `<th${i === 1 ? ' data-type="num"' : ''}><button type="button">${h}</button></th>`).join('')}</tr></thead><tbody>${tableWide
+          .map(
+            (r) =>
+              `<tr>${r.map((v, i) => `<td${i === 1 ? ' data-type="num"' : ''}>${v}</td>`).join('')}</tr>`,
+          )
+          .join('')}</tbody></table></div></div>`,
     },
     {
       id: 'key-value-list',
@@ -841,6 +866,29 @@ UI.part('table-sort', (el) => {
     });
     body.append(...rows);
   });
+});
+
+/* table-scroll: the frame says on which sides it has more to scroll to (data-more="start end"), for the cue; it
+   is read again as the frame scrolls and as it or its table changes size */
+UI.part('table-scroll', (el) => {
+  const read = () => {
+    const more = [
+      el.scrollLeft > 1 ? 'start' : '',
+      el.scrollLeft + el.clientWidth < el.scrollWidth - 1 ? 'end' : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+    if (more) {
+      if (el.dataset.more !== more) el.dataset.more = more;
+    } else delete el.dataset.more;
+  };
+  on(el, 'scroll', read, { passive: true });
+  if (typeof ResizeObserver !== 'undefined') {
+    const seen = new ResizeObserver(read);
+    seen.observe(el);
+    if (el.firstElementChild) seen.observe(el.firstElementChild);
+  }
+  read();
 });
 
 /* chips: the cross removes an input chip; the dashed chip puts it back */

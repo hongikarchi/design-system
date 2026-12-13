@@ -39,19 +39,22 @@ const sample = (p: Record<string, any>) => (
 );
 
 test('the root matches the registry for the defaults and every single-prop variant', () => {
-  expect(matchRegistry('table', sample)).toEqual([]);
+  expect(matchRegistry('table', sample, { ignoreData: ['ui'] })).toEqual([]);
 });
 
 test('the table inside the frame matches the registry, and so does the whole markup', () => {
   // The registry's root is the frame (div.ui-table-wrap), which carries no data-*, so matchRegistry alone would not
-  // see density or state: the table element is compared here. data-ui="table-sort" is the registry's hook for
-  // UI.init; in React the caller sorts its rows (TableHead's `sort` and `onSort`).
+  // see density or state: the table element is compared here. data-ui="table-sort" and "table-scroll" are the
+  // registry's hooks for UI.init; in React the caller sorts its rows (TableHead's `sort` and `onSort`) and the frame
+  // works out its own data-more.
   for (const v of registryVariants('table')) {
     const got = renderToStaticMarkup(sample(v.changed));
     const want = rootOf(v.html.slice(v.html.indexOf('<table')));
     delete want.data['data-ui'];
     expect(rootOf(got.slice(got.indexOf('<table')))).toEqual(want);
-    expect(got).toBe(v.html.replace(' data-ui="table-sort"', ''));
+    expect(got).toBe(
+      v.html.replace(' data-ui="table-sort"', '').replace(' data-ui="table-scroll"', ''),
+    );
   }
 });
 
@@ -79,4 +82,11 @@ test('a total row is the tfoot, named by a row header, and the table says it has
   expect(html).toContain('data-total="true"');
   expect(html).toContain('<tfoot><tr><th scope="row">합계</th></tr></tfoot>');
   expect(renderToStaticMarkup(<Table />)).toContain('data-total="false"');
+});
+
+test('a pinned table says so, and the frame marks no side before it is laid out', () => {
+  const html = renderToStaticMarkup(<Table pin="first" />);
+  expect(html).toContain('data-pin="first"');
+  expect(html).not.toContain('data-more');
+  expect(renderToStaticMarkup(<Table />)).toContain('data-pin="none"');
 });

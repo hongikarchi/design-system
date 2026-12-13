@@ -249,31 +249,37 @@
    "variants": [
     {
      "changed": {},
-     "html": "<div class=\"ui-table-wrap\"><table class=\"ui-table\" data-density=\"regular\" data-state=\"default\" data-total=\"false\" data-ui=\"table-sort\"><thead><tr><th><button type=\"button\">항목</button></th><th data-type=\"num\"><button type=\"button\">수량</button></th><th><button type=\"button\">상태</button></th></tr></thead><tbody><tr><td>도면</td><td data-type=\"num\">12</td><td>완료</td></tr><tr><td>모형</td><td data-type=\"num\">3</td><td>진행</td></tr><tr><td>사진</td><td data-type=\"num\">48</td><td>대기</td></tr></tbody></table></div>"
+     "html": "<div class=\"ui-table-wrap\" data-ui=\"table-scroll\"><table class=\"ui-table\" data-density=\"regular\" data-state=\"default\" data-total=\"false\" data-pin=\"none\" data-ui=\"table-sort\"><thead><tr><th><button type=\"button\">항목</button></th><th data-type=\"num\"><button type=\"button\">수량</button></th><th><button type=\"button\">상태</button></th></tr></thead><tbody><tr><td>도면</td><td data-type=\"num\">12</td><td>완료</td></tr><tr><td>모형</td><td data-type=\"num\">3</td><td>진행</td></tr><tr><td>사진</td><td data-type=\"num\">48</td><td>대기</td></tr></tbody></table></div>"
     },
     {
      "changed": {
       "density": "compact"
      },
-     "html": "<div class=\"ui-table-wrap\"><table class=\"ui-table\" data-density=\"compact\" data-state=\"default\" data-total=\"false\" data-ui=\"table-sort\"><thead><tr><th><button type=\"button\">항목</button></th><th data-type=\"num\"><button type=\"button\">수량</button></th><th><button type=\"button\">상태</button></th></tr></thead><tbody><tr><td>도면</td><td data-type=\"num\">12</td><td>완료</td></tr><tr><td>모형</td><td data-type=\"num\">3</td><td>진행</td></tr><tr><td>사진</td><td data-type=\"num\">48</td><td>대기</td></tr></tbody></table></div>"
+     "html": "<div class=\"ui-table-wrap\" data-ui=\"table-scroll\"><table class=\"ui-table\" data-density=\"compact\" data-state=\"default\" data-total=\"false\" data-pin=\"none\" data-ui=\"table-sort\"><thead><tr><th><button type=\"button\">항목</button></th><th data-type=\"num\"><button type=\"button\">수량</button></th><th><button type=\"button\">상태</button></th></tr></thead><tbody><tr><td>도면</td><td data-type=\"num\">12</td><td>완료</td></tr><tr><td>모형</td><td data-type=\"num\">3</td><td>진행</td></tr><tr><td>사진</td><td data-type=\"num\">48</td><td>대기</td></tr></tbody></table></div>"
     },
     {
      "changed": {
       "state": "hover"
      },
-     "html": "<div class=\"ui-table-wrap\"><table class=\"ui-table\" data-density=\"regular\" data-state=\"hover\" data-total=\"false\" data-ui=\"table-sort\"><thead><tr><th><button type=\"button\">항목</button></th><th data-type=\"num\"><button type=\"button\">수량</button></th><th><button type=\"button\">상태</button></th></tr></thead><tbody><tr><td>도면</td><td data-type=\"num\">12</td><td>완료</td></tr><tr data-state=\"hover\"><td>모형</td><td data-type=\"num\">3</td><td>진행</td></tr><tr><td>사진</td><td data-type=\"num\">48</td><td>대기</td></tr></tbody></table></div>"
+     "html": "<div class=\"ui-table-wrap\" data-ui=\"table-scroll\"><table class=\"ui-table\" data-density=\"regular\" data-state=\"hover\" data-total=\"false\" data-pin=\"none\" data-ui=\"table-sort\"><thead><tr><th><button type=\"button\">항목</button></th><th data-type=\"num\"><button type=\"button\">수량</button></th><th><button type=\"button\">상태</button></th></tr></thead><tbody><tr><td>도면</td><td data-type=\"num\">12</td><td>완료</td></tr><tr data-state=\"hover\"><td>모형</td><td data-type=\"num\">3</td><td>진행</td></tr><tr><td>사진</td><td data-type=\"num\">48</td><td>대기</td></tr></tbody></table></div>"
     },
     {
      "changed": {
       "state": "selected"
      },
-     "html": "<div class=\"ui-table-wrap\"><table class=\"ui-table\" data-density=\"regular\" data-state=\"selected\" data-total=\"false\" data-ui=\"table-sort\"><thead><tr><th><button type=\"button\">항목</button></th><th data-type=\"num\"><button type=\"button\">수량</button></th><th><button type=\"button\">상태</button></th></tr></thead><tbody><tr><td>도면</td><td data-type=\"num\">12</td><td>완료</td></tr><tr data-state=\"selected\"><td>모형</td><td data-type=\"num\">3</td><td>진행</td></tr><tr><td>사진</td><td data-type=\"num\">48</td><td>대기</td></tr></tbody></table></div>"
+     "html": "<div class=\"ui-table-wrap\" data-ui=\"table-scroll\"><table class=\"ui-table\" data-density=\"regular\" data-state=\"selected\" data-total=\"false\" data-pin=\"none\" data-ui=\"table-sort\"><thead><tr><th><button type=\"button\">항목</button></th><th data-type=\"num\"><button type=\"button\">수량</button></th><th><button type=\"button\">상태</button></th></tr></thead><tbody><tr><td>도면</td><td data-type=\"num\">12</td><td>완료</td></tr><tr data-state=\"selected\"><td>모형</td><td data-type=\"num\">3</td><td>진행</td></tr><tr><td>사진</td><td data-type=\"num\">48</td><td>대기</td></tr></tbody></table></div>"
     },
     {
      "changed": {
       "total": "true"
      },
-     "html": "<div class=\"ui-table-wrap\"><table class=\"ui-table\" data-density=\"regular\" data-state=\"default\" data-total=\"true\" data-ui=\"table-sort\"><thead><tr><th><button type=\"button\">항목</button></th><th data-type=\"num\"><button type=\"button\">수량</button></th><th><button type=\"button\">상태</button></th></tr></thead><tbody><tr><td>도면</td><td data-type=\"num\">12</td><td>완료</td></tr><tr><td>모형</td><td data-type=\"num\">3</td><td>진행</td></tr><tr><td>사진</td><td data-type=\"num\">48</td><td>대기</td></tr></tbody><tfoot><tr><th scope=\"row\">합계</th><td data-type=\"num\">63</td><td></td></tr></tfoot></table></div>"
+     "html": "<div class=\"ui-table-wrap\" data-ui=\"table-scroll\"><table class=\"ui-table\" data-density=\"regular\" data-state=\"default\" data-total=\"true\" data-pin=\"none\" data-ui=\"table-sort\"><thead><tr><th><button type=\"button\">항목</button></th><th data-type=\"num\"><button type=\"button\">수량</button></th><th><button type=\"button\">상태</button></th></tr></thead><tbody><tr><td>도면</td><td data-type=\"num\">12</td><td>완료</td></tr><tr><td>모형</td><td data-type=\"num\">3</td><td>진행</td></tr><tr><td>사진</td><td data-type=\"num\">48</td><td>대기</td></tr></tbody><tfoot><tr><th scope=\"row\">합계</th><td data-type=\"num\">63</td><td></td></tr></tfoot></table></div>"
+    },
+    {
+     "changed": {
+      "pin": "first"
+     },
+     "html": "<div class=\"ui-table-wrap\" data-ui=\"table-scroll\"><table class=\"ui-table\" data-density=\"regular\" data-state=\"default\" data-total=\"false\" data-pin=\"first\" data-ui=\"table-sort\"><thead><tr><th><button type=\"button\">항목</button></th><th data-type=\"num\"><button type=\"button\">수량</button></th><th><button type=\"button\">상태</button></th></tr></thead><tbody><tr><td>도면</td><td data-type=\"num\">12</td><td>완료</td></tr><tr><td>모형</td><td data-type=\"num\">3</td><td>진행</td></tr><tr><td>사진</td><td data-type=\"num\">48</td><td>대기</td></tr></tbody></table></div>"
     }
    ]
   },
