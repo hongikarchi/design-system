@@ -12,7 +12,7 @@ const empty = (id: string, p: Props, what: Props) =>
   `<div ${attrs(id, p, 'ui-empty-state')}><span class="ui-empty-state__icon">${icon(what.icon)}</span><div class="ui-empty-state__body"><p class="ui-empty-state__text">${what.text}</p>${what.note ? `<p class="ui-empty-state__note">${what.note}</p>` : ''}<div class="ui-empty-state__action">${what.action}</div></div></div>`;
 const act = (label: string, o = {}) => btn({ size: 's', label, ...o });
 
-/* the nine situations */
+/* the situations */
 const said: { offline: Record<string, string>; locked: Record<string, string> } = {
   offline: {
     default: '인터넷 연결이 끊겼습니다',
@@ -88,16 +88,26 @@ const error = (p: Props) =>
       glyph: 'refresh',
     }),
   });
-/* gone: what was asked for is no longer there, on purpose and for good: it was deleted, its time ended, or the
-   address no longer leads to it. Trying again does not help, and nothing is undone here; the action leads
-   elsewhere. */
-const goneSaid: Record<string, { icon: string; text: string; note: string }> = {
-  deleted: { icon: 'trash', text: '이 도면은 지워졌습니다', note: '12.12에 지워졌습니다' },
-  ended: { icon: 'clock', text: '접수가 끝났습니다', note: '12.10 17:00에 마감했습니다' },
+/* gone: what was asked for is no longer there: it was deleted, its time ended, or the address no longer leads to
+   it. Trying again does not help, and nothing is undone here; the action leads elsewhere. */
+const goneSaid: Record<string, { icon: string; text: string; note: string; go: string }> = {
   'broken-link': {
     icon: 'link',
     text: '이 주소로는 찾을 수 없습니다',
     note: '옮겨졌거나 주소가 바뀌었을 수 있습니다',
+    go: '도면 목록으로',
+  },
+  deleted: {
+    icon: 'file-x',
+    text: '이 도면은 지워졌습니다',
+    note: '12.12에 지워졌습니다',
+    go: '도면 목록으로',
+  },
+  ended: {
+    icon: 'clock',
+    text: '접수가 끝났습니다',
+    note: '12.10 17:00에 마감했습니다',
+    go: '다른 접수 보기',
   },
 };
 const gone = (p: Props) => {
@@ -106,7 +116,7 @@ const gone = (p: Props) => {
     icon: s.icon,
     text: s.text,
     note: s.note,
-    action: act('도면 목록으로', { icon: 'start', glyph: 'arrow-left' }),
+    action: act(s.go, { icon: 'start', glyph: 'arrow-left' }),
   });
 };
 const locked = (p: Props) =>
@@ -199,7 +209,11 @@ export const emptyTopic: Topic = {
         '아직 없습니다 안내',
       ],
       use: '처음이라 비었을 때. 첫 일을 권한다.',
-      diff: { 'all-done': '아직 시작하지 않은 것', 'no-search-results': '찾기 전부터 비어 있다' },
+      diff: {
+        'all-done': '아직 시작하지 않은 것',
+        'no-search-results': '찾기 전부터 비어 있다',
+        'gone-state': '있다가 없어진 게 아니라 처음부터 없음',
+      },
       props: { layout: ['stack', 'row'] },
       labels: layout,
       parts: base,
@@ -408,7 +422,7 @@ export const emptyTopic: Topic = {
       diff: {
         'offline-state': '연결은 되는데 서버 탓',
         'inline-error': '칸 하나가 아니라 화면이 못 뜸',
-        'gone-state': '없어진 게 아니라 잠깐 못 불러옴, 다시 하면 된다',
+        'gone-state': '없어진 게 아니라 못 불러옴, 다시 하면 된다',
       },
       props: { layout: ['row', 'stack'], state: ['default', 'retrying'] },
       labels: { ...layout, retrying: '다시 시도 중' },
@@ -437,16 +451,17 @@ export const emptyTopic: Topic = {
         '주소가 맞지 않을 때',
         '다른 곳으로 가는 버튼',
       ],
-      use: '찾는 것이 일부러, 아주 없어졌을 때: 지워졌거나, 끝났거나, 주소가 맞지 않음. 다시 해도 같으니 다른 곳으로 가는 길을 준다.',
+      use: '찾는 것이 더는 없을 때. 다른 곳으로 가는 길을 준다.',
       diff: {
-        'error-state': '잠깐 못 불러온 게 아니라 아주 없어짐, 다시 해도 같다',
+        'error-state': '못 불러온 게 아니라 더는 없음, 다시 해도 같다',
         'after-delete': '방금 내가 지운 게 아니라 이미 없어짐, 되돌리지 않는다',
         'locked-state': '조건을 채워도 열리지 않는다',
         'first-use-empty': '처음부터 없던 게 아니라 있다가 없어짐',
+        'no-search-results': '찾아서 없는 게 아니라 가리킨 것이 없어짐',
       },
       props: { reason: ['broken-link', 'deleted', 'ended'], layout: ['stack', 'row'] },
       labels: {
-        reason: '까닭',
+        reason: '사라진 까닭',
         deleted: '지워짐',
         ended: '끝남',
         'broken-link': '주소가 맞지 않음',
@@ -481,6 +496,7 @@ export const emptyTopic: Topic = {
       diff: {
         'permission-request': '조건을 채워야 한다',
         'error-state': '고장이 아니라 일부러 닫아 둠',
+        'gone-state': '없어진 게 아니라 조건을 채우면 열린다',
       },
       props: { layout: ['row', 'stack'], state: ['locked', 'unlocked'] },
       labels: { ...layout, locked: '잠김', unlocked: '열림' },

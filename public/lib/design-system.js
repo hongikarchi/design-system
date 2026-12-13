@@ -146,7 +146,8 @@
 		print: "<path d=\"M6 9V3h12v6\"/><path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"7\" rx=\"1\"/>",
 		smartphone: "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>",
 		"align-justify": "<path d=\"M3 5h18\"/><path d=\"M3 12h18\"/><path d=\"M3 19h18\"/>",
-		"lock-open": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 9.9-1\"/>"
+		"lock-open": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 9.9-1\"/>",
+		"file-x": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"m14.5 12.5-5 5\"/><path d=\"m9.5 12.5 5 5\"/>"
 	};
 	var icons = (defs) => Object.assign(iconDefs, defs);
 	var icon$32 = (name, size) => {
@@ -7307,20 +7308,23 @@
 		})
 	});
 	var goneSaid = {
+		"broken-link": {
+			icon: "link",
+			text: "이 주소로는 찾을 수 없습니다",
+			note: "옮겨졌거나 주소가 바뀌었을 수 있습니다",
+			go: "도면 목록으로"
+		},
 		deleted: {
-			icon: "trash",
+			icon: "file-x",
 			text: "이 도면은 지워졌습니다",
-			note: "12.12에 지워졌습니다"
+			note: "12.12에 지워졌습니다",
+			go: "도면 목록으로"
 		},
 		ended: {
 			icon: "clock",
 			text: "접수가 끝났습니다",
-			note: "12.10 17:00에 마감했습니다"
-		},
-		"broken-link": {
-			icon: "link",
-			text: "이 주소로는 찾을 수 없습니다",
-			note: "옮겨졌거나 주소가 바뀌었을 수 있습니다"
+			note: "12.10 17:00에 마감했습니다",
+			go: "다른 접수 보기"
 		}
 	};
 	var gone = (p) => {
@@ -7329,7 +7333,7 @@
 			icon: s.icon,
 			text: s.text,
 			note: s.note,
-			action: act("도면 목록으로", {
+			action: act(s.go, {
 				icon: "start",
 				glyph: "arrow-left"
 			})
@@ -7432,7 +7436,8 @@
 				use: "처음이라 비었을 때. 첫 일을 권한다.",
 				diff: {
 					"all-done": "아직 시작하지 않은 것",
-					"no-search-results": "찾기 전부터 비어 있다"
+					"no-search-results": "찾기 전부터 비어 있다",
+					"gone-state": "있다가 없어진 게 아니라 처음부터 없음"
 				},
 				props: { layout: ["stack", "row"] },
 				labels: layout$2,
@@ -7653,7 +7658,7 @@
 				diff: {
 					"offline-state": "연결은 되는데 서버 탓",
 					"inline-error": "칸 하나가 아니라 화면이 못 뜸",
-					"gone-state": "없어진 게 아니라 잠깐 못 불러옴, 다시 하면 된다"
+					"gone-state": "없어진 게 아니라 못 불러옴, 다시 하면 된다"
 				},
 				props: {
 					layout: ["row", "stack"],
@@ -7695,12 +7700,13 @@
 					"주소가 맞지 않을 때",
 					"다른 곳으로 가는 버튼"
 				],
-				use: "찾는 것이 일부러, 아주 없어졌을 때: 지워졌거나, 끝났거나, 주소가 맞지 않음. 다시 해도 같으니 다른 곳으로 가는 길을 준다.",
+				use: "찾는 것이 더는 없을 때. 다른 곳으로 가는 길을 준다.",
 				diff: {
-					"error-state": "잠깐 못 불러온 게 아니라 아주 없어짐, 다시 해도 같다",
+					"error-state": "못 불러온 게 아니라 더는 없음, 다시 해도 같다",
 					"after-delete": "방금 내가 지운 게 아니라 이미 없어짐, 되돌리지 않는다",
 					"locked-state": "조건을 채워도 열리지 않는다",
-					"first-use-empty": "처음부터 없던 게 아니라 있다가 없어짐"
+					"first-use-empty": "처음부터 없던 게 아니라 있다가 없어짐",
+					"no-search-results": "찾아서 없는 게 아니라 가리킨 것이 없어짐"
 				},
 				props: {
 					reason: [
@@ -7711,7 +7717,7 @@
 					layout: ["stack", "row"]
 				},
 				labels: {
-					reason: "까닭",
+					reason: "사라진 까닭",
 					deleted: "지워짐",
 					ended: "끝남",
 					"broken-link": "주소가 맞지 않음",
@@ -7746,7 +7752,8 @@
 				use: "조건을 채워야 열릴 때.",
 				diff: {
 					"permission-request": "조건을 채워야 한다",
-					"error-state": "고장이 아니라 일부러 닫아 둠"
+					"error-state": "고장이 아니라 일부러 닫아 둠",
+					"gone-state": "없어진 게 아니라 조건을 채우면 열린다"
 				},
 				props: {
 					layout: ["row", "stack"],
