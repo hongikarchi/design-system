@@ -211,3 +211,26 @@ The review's findings and what was done:
 | An open accordion's chevron pointed the wrong way | The drawing keeps the turn |
 | A path cut by two pixels on the activity screen | Not fixed: Figma measures the mono font a little narrower |
 
+
+### What the skills' fixes of 2026-12-14 change
+
+The office's `html-to-figma` and `figma-to-html` were changed after this trial (AccountSwitch #158). The SVG route of
+`html-to-figma` (`prepare --svg`, `upload --urls`, `text-js`) now does what `scripts/figma-screens.ts` and
+`scripts/figma-screens-fixup.js` were written for: a session with only `upload_assets` and `use_figma`, text drawn in
+its own weight, and frames kept by the project's own names (`figma.frameName`, per-page `frameNames`, a width dropped
+with `widths.<w>: null`). It does not set prototype links, so the fix-up's links and flow starts stay this
+repository's. Still open with the skill's SVG route: gradients, and what lies below the window (issue #146).
+
+## Recheck of 2026-12-14: items 2, 4 and 7 against the changed skills
+
+Run in the same session as the trial above: claude.ai Figma connector, Mac. Items 2 and 4 are about the capture
+(`generate_figma_design`), which this session does not have, so only their offline parts could run.
+
+| Item | Result | How |
+|---|---|---|
+| 2. Capture with `bindVariables=false` | Not confirmed live | `capture-url --url` adds `bindVariables=false` to the endpoint, inside `figmaendpoint` (checked on a sample address). Whether the capture then leaves colours unbound needs a session with `generate_figma_design` |
+| 4. A wrapper merged with its only child, named by place | Not confirmed live | `name-js --by-order`: the skill's own tests pass (6). A live capture is needed to see a merged wrapper found |
+| 7. `convert` writes a bound colour as `var(--token, value)` | Pass | A temporary page with one document frame, a text bound to `color/ink` and a box bound to `color/accent` (WEB code syntax `var(--color-…)`); `figma-js`, `preflight`, `get_design_context`, `take`, `convert`, `tokens`. The page has `var(--color-ink, #121212)` and `var(--color-accent, #d1664a)`, and `tokens.css` names them `--color-ink` and `--color-accent` (item 6 also passes). The page and its collection were removed afterwards |
+
+Note on the way: `preflight` stopped the frame for a layer named `shape:…` (not a role of the scheme); a plain name
+or a role from the scheme passes.
