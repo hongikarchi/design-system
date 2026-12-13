@@ -56,14 +56,13 @@
   --color-category-11: var(--raw-cat-11);
   --color-category-12: var(--raw-cat-12);
 
-  /* color: chart scales, for magnitude and polarity (the category colours are for identity). Step 1 is always the
-     least: palest here, darkest in the dark theme, so a chart never flips the order. Sequential is one blue hue;
-     diverging is blue (low) and orange (high) around a neutral grey. Always with a legend or labels, never alone;
-     the reserved state and point colours stay apart (docs/DESIGN.md, "Chart colours"). */
+  /* color: chart scales, for magnitude (sequential) and polarity around a neutral middle (diverging); step 1 is the
+     least in every theme. Sources, use and checks: docs/DESIGN.md, "Chart colours". Document pages repeat these
+     (src/tokens/layout/themes/document.css); tokens.test.ts holds the copies in step. */
   --color-sequential-1: var(--raw-cat-11);
   --color-sequential-2: var(--raw-blue-69);
   --color-sequential-3: var(--raw-cat-1);
-  --color-sequential-4: var(--raw-blue-49);
+  --color-sequential-4: var(--raw-blue-45);
   --color-sequential-5: var(--raw-blue-35);
   --color-diverging-low-2: var(--raw-blue-49);
   --color-diverging-low-1: var(--raw-cat-11);
