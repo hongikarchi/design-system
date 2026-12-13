@@ -2112,6 +2112,8 @@
 	}
 	/** A number of places the field can use: a whole number from 0 to 20. */
 	var places$2 = (decimals) => Math.min(20, Math.max(0, Math.trunc(Number(decimals)) || 0));
+	/** Any number with its whole part grouped by threes, the decimals as they are: `12480.5` as `12,480.5`. */
+	var groupNumber = (n) => groupDigits(String(n));
 	/** The text as it is left when the field loses focus: a point with nothing after it goes, and a text with no
 	digit is emptied. */
 	function settleNumber(text) {
@@ -2119,11 +2121,6 @@
 		const settled = text.endsWith(".") ? text.slice(0, -1) : text;
 		return plainNumber(settled) === 0 ? settled.replace(/^-/, "") : settled;
 	}
-	/** Any number with its whole part grouped by threes, the decimals as they are: `12480.5` as `12,480.5`. */
-	var groupNumber = (n) => {
-		const [whole = "", part] = String(n).split(".");
-		return groupDigits(whole) + (part ? `.${part}` : "");
-	};
 	/** What is wrong with the text against the limits, or ''. */
 	function rangeError(text, min, max) {
 		const n = plainNumber(text);
