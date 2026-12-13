@@ -574,6 +574,7 @@ export const basics: Topic = {
         closed: '닫힘',
       },
       parts: { 표지: 'sign', 글: 'label' },
+      slots: { children: 'label' },
       tokens: [
         'color/ground-2',
         'color/ink-2',
@@ -622,6 +623,7 @@ export const basics: Topic = {
         closed: '닫힘',
       },
       parts: { 표지: 'sign', 글: 'label', 개수: 'count' },
+      slots: { children: 'label', props: ['count'] },
       tokens: [
         'color/surface',
         'color/hover',

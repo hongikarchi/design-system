@@ -380,6 +380,96 @@
    ]
   },
   {
+   "id": "status-tag",
+   "variants": [
+    {
+     "changed": {},
+     "html": "<span class=\"ui-status-tag\" data-status=\"todo\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg>할 일</span>"
+    },
+    {
+     "changed": {
+      "status": "doing"
+     },
+     "html": "<span class=\"ui-status-tag\" data-status=\"doing\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg>진행 중</span>"
+    },
+    {
+     "changed": {
+      "status": "review"
+     },
+     "html": "<span class=\"ui-status-tag\" data-status=\"review\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>검토 중</span>"
+    },
+    {
+     "changed": {
+      "status": "blocked"
+     },
+     "html": "<span class=\"ui-status-tag\" data-status=\"blocked\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/></svg>막힘</span>"
+    },
+    {
+     "changed": {
+      "status": "closed"
+     },
+     "html": "<span class=\"ui-status-tag\" data-status=\"closed\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/></svg>닫힘</span>"
+    }
+   ]
+  },
+  {
+   "id": "status-count",
+   "variants": [
+    {
+     "changed": {},
+     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"false\" data-state=\"default\" data-value=\"todo\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\">3</span></button>"
+    },
+    {
+     "changed": {
+      "status": "doing"
+     },
+     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"doing\" data-selected=\"false\" data-state=\"default\" data-value=\"doing\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg><span class=\"ui-status-count__label\">진행 중</span><span class=\"ui-status-count__count\">3</span></button>"
+    },
+    {
+     "changed": {
+      "status": "review"
+     },
+     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"review\" data-selected=\"false\" data-state=\"default\" data-value=\"review\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg><span class=\"ui-status-count__label\">검토 중</span><span class=\"ui-status-count__count\">3</span></button>"
+    },
+    {
+     "changed": {
+      "status": "blocked"
+     },
+     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"blocked\" data-selected=\"false\" data-state=\"default\" data-value=\"blocked\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/></svg><span class=\"ui-status-count__label\">막힘</span><span class=\"ui-status-count__count\">3</span></button>"
+    },
+    {
+     "changed": {
+      "status": "closed"
+     },
+     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"closed\" data-selected=\"false\" data-state=\"default\" data-value=\"closed\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/></svg><span class=\"ui-status-count__label\">닫힘</span><span class=\"ui-status-count__count\">3</span></button>"
+    },
+    {
+     "changed": {
+      "selected": "true"
+     },
+     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"true\" data-state=\"default\" data-value=\"todo\" aria-pressed=\"true\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\">3</span></button>"
+    },
+    {
+     "changed": {
+      "state": "hover"
+     },
+     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"false\" data-state=\"hover\" data-value=\"todo\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\">3</span></button>"
+    },
+    {
+     "changed": {
+      "state": "focus"
+     },
+     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"false\" data-state=\"focus\" data-value=\"todo\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\">3</span></button>"
+    },
+    {
+     "changed": {
+      "state": "disabled"
+     },
+     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"false\" data-state=\"disabled\" data-value=\"todo\" aria-pressed=\"false\" disabled><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\">3</span></button>"
+    }
+   ]
+  },
+  {
    "id": "avatar",
    "variants": [
     {
@@ -1798,6 +1888,66 @@
       "state": "copied"
      },
      "html": "<div class=\"ui-copy-link\" data-type=\"field\" data-state=\"copied\" data-ui=\"copy-link\" data-link=\"https://example.com/s/a1b2\"><input class=\"ui-copy-link__url\" readonly value=\"example.com/s/a1b2\" aria-label=\"공유 링크\"><button type=\"button\" class=\"ui-copy-link__button\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg><span class=\"ui-copy-link__label\">복사됨</span></button></div>"
+    }
+   ]
+  },
+  {
+   "id": "markdown-view",
+   "variants": [
+    {
+     "changed": {},
+     "html": "<div class=\"ui-markdown-view\" data-density=\"regular\" data-tasks=\"checkable\" data-ui=\"markdown-view\"><h2>회의 정리</h2>\n<p>다음 검토 전에 <a href=\"#\">공유 폴더</a>의 자료를 확인해 주세요. 파일 이름은 <code>2026-12-검토</code>로 맞춥니다.</p>\n<h3>할 일</h3>\n<ul><li><label><input type=\"checkbox\" checked> 자료 모으기</label></li><li><label><input type=\"checkbox\"> 사진 고르기</label></li><li><label><input type=\"checkbox\"> 설명 쓰기</label></li></ul>\n<h3>순서</h3>\n<ol><li>초안을 올린다</li><li>의견을 받는다<ul><li>사진</li><li>도면</li></ul></li></ol>\n<blockquote><p>사진은 원본으로 올려 주세요.</p></blockquote>\n<table><thead><tr><th>자료</th><th>수량</th></tr></thead><tbody><tr><td>사진</td><td>12</td></tr><tr><td>도면</td><td>3</td></tr></tbody></table>\n<p><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></p></div>"
+    },
+    {
+     "changed": {
+      "density": "compact"
+     },
+     "html": "<div class=\"ui-markdown-view\" data-density=\"compact\" data-tasks=\"checkable\" data-ui=\"markdown-view\"><h2>회의 정리</h2>\n<p>다음 검토 전에 <a href=\"#\">공유 폴더</a>의 자료를 확인해 주세요. 파일 이름은 <code>2026-12-검토</code>로 맞춥니다.</p>\n<h3>할 일</h3>\n<ul><li><label><input type=\"checkbox\" checked> 자료 모으기</label></li><li><label><input type=\"checkbox\"> 사진 고르기</label></li><li><label><input type=\"checkbox\"> 설명 쓰기</label></li></ul>\n<h3>순서</h3>\n<ol><li>초안을 올린다</li><li>의견을 받는다<ul><li>사진</li><li>도면</li></ul></li></ol>\n<blockquote><p>사진은 원본으로 올려 주세요.</p></blockquote>\n<table><thead><tr><th>자료</th><th>수량</th></tr></thead><tbody><tr><td>사진</td><td>12</td></tr><tr><td>도면</td><td>3</td></tr></tbody></table>\n<p><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></p></div>"
+    },
+    {
+     "changed": {
+      "tasks": "read-only"
+     },
+     "html": "<div class=\"ui-markdown-view\" data-density=\"regular\" data-tasks=\"read-only\" data-ui=\"markdown-view\"><h2>회의 정리</h2>\n<p>다음 검토 전에 <a href=\"#\">공유 폴더</a>의 자료를 확인해 주세요. 파일 이름은 <code>2026-12-검토</code>로 맞춥니다.</p>\n<h3>할 일</h3>\n<ul><li><label><input type=\"checkbox\" checked disabled> 자료 모으기</label></li><li><label><input type=\"checkbox\" disabled> 사진 고르기</label></li><li><label><input type=\"checkbox\" disabled> 설명 쓰기</label></li></ul>\n<h3>순서</h3>\n<ol><li>초안을 올린다</li><li>의견을 받는다<ul><li>사진</li><li>도면</li></ul></li></ol>\n<blockquote><p>사진은 원본으로 올려 주세요.</p></blockquote>\n<table><thead><tr><th>자료</th><th>수량</th></tr></thead><tbody><tr><td>사진</td><td>12</td></tr><tr><td>도면</td><td>3</td></tr></tbody></table>\n<p><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></p></div>"
+    },
+    {
+     "changed": {
+      "state": "hover"
+     },
+     "html": "<div class=\"ui-markdown-view\" data-density=\"regular\" data-tasks=\"checkable\" data-ui=\"markdown-view\"><h2>회의 정리</h2>\n<p>다음 검토 전에 <a href=\"#\">공유 폴더</a>의 자료를 확인해 주세요. 파일 이름은 <code>2026-12-검토</code>로 맞춥니다.</p>\n<h3>할 일</h3>\n<ul><li><label><input type=\"checkbox\" checked data-state=\"hover\"> 자료 모으기</label></li><li><label><input type=\"checkbox\"> 사진 고르기</label></li><li><label><input type=\"checkbox\"> 설명 쓰기</label></li></ul>\n<h3>순서</h3>\n<ol><li>초안을 올린다</li><li>의견을 받는다<ul><li>사진</li><li>도면</li></ul></li></ol>\n<blockquote><p>사진은 원본으로 올려 주세요.</p></blockquote>\n<table><thead><tr><th>자료</th><th>수량</th></tr></thead><tbody><tr><td>사진</td><td>12</td></tr><tr><td>도면</td><td>3</td></tr></tbody></table>\n<p><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></p></div>"
+    },
+    {
+     "changed": {
+      "state": "focus"
+     },
+     "html": "<div class=\"ui-markdown-view\" data-density=\"regular\" data-tasks=\"checkable\" data-ui=\"markdown-view\"><h2>회의 정리</h2>\n<p>다음 검토 전에 <a href=\"#\">공유 폴더</a>의 자료를 확인해 주세요. 파일 이름은 <code>2026-12-검토</code>로 맞춥니다.</p>\n<h3>할 일</h3>\n<ul><li><label><input type=\"checkbox\" checked data-state=\"focus\"> 자료 모으기</label></li><li><label><input type=\"checkbox\"> 사진 고르기</label></li><li><label><input type=\"checkbox\"> 설명 쓰기</label></li></ul>\n<h3>순서</h3>\n<ol><li>초안을 올린다</li><li>의견을 받는다<ul><li>사진</li><li>도면</li></ul></li></ol>\n<blockquote><p>사진은 원본으로 올려 주세요.</p></blockquote>\n<table><thead><tr><th>자료</th><th>수량</th></tr></thead><tbody><tr><td>사진</td><td>12</td></tr><tr><td>도면</td><td>3</td></tr></tbody></table>\n<p><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></p></div>"
+    }
+   ]
+  },
+  {
+   "id": "comment-item",
+   "variants": [
+    {
+     "changed": {},
+     "html": "<article class=\"ui-comment-item\" data-media=\"none\" data-state=\"default\"><span class=\"ui-avatar\" data-size=\"m\" aria-hidden=\"true\">김</span><div class=\"ui-comment-item__main\"><header class=\"ui-comment-item__head\"><b class=\"ui-comment-item__author\">김설계</b><time class=\"ui-comment-item__time\" datetime=\"2026-12-14T09:20\">2시간 전</time></header><div class=\"ui-markdown-view\" data-density=\"compact\" data-tasks=\"read-only\" data-ui=\"markdown-view\"><p>내일 회의는 <strong>오후 두 시</strong>로 옮깁니다.</p></div></div></article>"
+    },
+    {
+     "changed": {
+      "media": "photos"
+     },
+     "html": "<article class=\"ui-comment-item\" data-media=\"photos\" data-state=\"default\"><span class=\"ui-avatar\" data-size=\"m\" aria-hidden=\"true\">김</span><div class=\"ui-comment-item__main\"><header class=\"ui-comment-item__head\"><b class=\"ui-comment-item__author\">김설계</b><time class=\"ui-comment-item__time\" datetime=\"2026-12-14T09:20\">2시간 전</time></header><div class=\"ui-markdown-view\" data-density=\"compact\" data-tasks=\"read-only\" data-ui=\"markdown-view\"><p>현장 사진 세 장입니다. 둘째 사진의 <strong>창 위치</strong>를 봐 주세요.</p></div><div class=\"ui-comment-item__photos\"><button type=\"button\" class=\"ui-comment-item__photo\" aria-label=\"사진 1 크게 보기\" data-toast=\"사진 1 크게 보기\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></button><button type=\"button\" class=\"ui-comment-item__photo\" aria-label=\"사진 2 크게 보기\" data-toast=\"사진 2 크게 보기\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></button><button type=\"button\" class=\"ui-comment-item__photo\" aria-label=\"사진 3 크게 보기\" data-toast=\"사진 3 크게 보기\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></button></div></div></article>"
+    },
+    {
+     "changed": {
+      "media": "file"
+     },
+     "html": "<article class=\"ui-comment-item\" data-media=\"file\" data-state=\"default\"><span class=\"ui-avatar\" data-size=\"m\" aria-hidden=\"true\">김</span><div class=\"ui-comment-item__main\"><header class=\"ui-comment-item__head\"><b class=\"ui-comment-item__author\">김설계</b><time class=\"ui-comment-item__time\" datetime=\"2026-12-14T09:20\">2시간 전</time></header><div class=\"ui-markdown-view\" data-density=\"compact\" data-tasks=\"read-only\" data-ui=\"markdown-view\"><p>검토 자료를 올립니다. 고칠 곳은 <a href=\"#\">회의 기록</a>에 적었습니다.</p></div><a href=\"#\" class=\"ui-comment-item__file\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/></svg><span class=\"ui-comment-item__file-name\">검토 자료.pdf</span><i class=\"ui-mono\">2.4MB</i></a></div></article>"
+    },
+    {
+     "changed": {
+      "state": "selected"
+     },
+     "html": "<article class=\"ui-comment-item\" data-media=\"none\" data-state=\"selected\"><span class=\"ui-avatar\" data-size=\"m\" aria-hidden=\"true\">김</span><div class=\"ui-comment-item__main\"><header class=\"ui-comment-item__head\"><b class=\"ui-comment-item__author\">김설계</b><time class=\"ui-comment-item__time\" datetime=\"2026-12-14T09:20\">2시간 전</time></header><div class=\"ui-markdown-view\" data-density=\"compact\" data-tasks=\"read-only\" data-ui=\"markdown-view\"><p>내일 회의는 <strong>오후 두 시</strong>로 옮깁니다.</p></div></div></article>"
     }
    ]
   },
