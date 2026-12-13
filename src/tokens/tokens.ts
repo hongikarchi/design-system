@@ -143,6 +143,7 @@ export const ui: TokenGroup[] = [
       { path: 'size/hit', type: 'size', ko: '누르는 곳 (마우스)' },
       { path: 'size/hit-touch', type: 'size', ko: '누르는 곳 (손가락)' },
       { path: 'size/icon', type: 'size', ko: '아이콘' },
+      { path: 'size/logo', type: 'size', ko: '제품 로고 (로그인·첫 화면)' },
       { path: 'radius/s', type: 'size', ko: '줄, 버튼, 입력 칸' },
       { path: 'radius/m', type: 'size', ko: '카드, 떠 있는 판' },
       { path: 'radius/l', type: 'size', ko: '창' },
