@@ -1698,7 +1698,8 @@
           ],
           "use": "한 줄짜리 글을 받을 때.",
           "diff": {
-            "text-area": "한 줄만 받는다"
+            "text-area": "한 줄만 받는다",
+            "number-field": "아무 글이나 받는다"
           },
           "figma": {
             "component": "Form / Text field",
@@ -2300,7 +2301,8 @@
           ],
           "use": "작은 수를 하나씩 올리고 내릴 때.",
           "diff": {
-            "step-indicator": "이름만 비슷하다. 이쪽은 수를 바꾼다"
+            "step-indicator": "이름만 비슷하다. 이쪽은 수를 바꾼다",
+            "number-field": "작은 수를 단추로 하나씩 바꾼다"
           },
           "figma": {
             "component": "Form / Number stepper",
@@ -2336,6 +2338,91 @@
             "font/mono",
             "space/1",
             "size/control-s",
+            "radius/s",
+            "line/hair",
+            "motion/fast"
+          ]
+        },
+        {
+          "id": "number-field",
+          "ko": "숫자 필드",
+          "en": "Number field",
+          "also": [
+            "숫자 입력 칸",
+            "단위 입력 칸",
+            "금액 입력 칸"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "단위가 붙은 숫자 칸",
+            "세 자리마다 쉼표",
+            "면적 적는 칸",
+            "금액 적는 곳"
+          ],
+          "use": "정수를 받을 때. 세 자리마다 쉼표를 찍고 뒤에 단위를 붙인다.",
+          "diff": {
+            "text-field": "숫자만 받고 단위가 붙는다",
+            "number-stepper": "큰 수를 바로 적는다"
+          },
+          "figma": {
+            "component": "Form / Number field",
+            "properties": {
+              "State": [
+                "Default",
+                "Hover",
+                "Focus",
+                "Error",
+                "Disabled",
+                "Readonly"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-number-field",
+            "attributes": {
+              "data-state": [
+                "default",
+                "hover",
+                "focus",
+                "error",
+                "disabled",
+                "readonly"
+              ]
+            }
+          },
+          "defaults": {
+            "state": "default"
+          },
+          "parts": {
+            "라벨": "label",
+            "값": "value",
+            "단위": "unit",
+            "도움말": "helper-text"
+          },
+          "slots": {
+            "props": [
+              "label",
+              "unit",
+              "helper-text"
+            ]
+          },
+          "tokens": [
+            "color/surface",
+            "color/ground-2",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "color/ink-4",
+            "color/line",
+            "color/line-2",
+            "color/danger",
+            "type/body",
+            "type/label",
+            "type/small",
+            "space/1",
+            "space/2",
+            "size/control",
             "radius/s",
             "line/hair",
             "motion/fast"

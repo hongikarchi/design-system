@@ -1962,6 +1962,58 @@
 		});
 		say();
 	});
+	// src/lib/ui/number-text.ts
+	/** `12480` as `12,480`; a leading minus is kept. */
+	var groupDigits = (s) => s.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+	var ascii = (s) => s.replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 65248)).replace(/－/g, "-");
+	var digitsOf = (s) => s.replace(/\D/g, "");
+	/** Why an entry is refused, or '' when it is a whole number (digits, commas, spaces, and a leading minus if taken). */
+	function refusal(raw, min) {
+		const text = ascii(raw);
+		const rest = (min < 0 ? text.replace(/^\s*-/, "") : text).replace(/[\d,\s]/g, "");
+		if (!rest) return "";
+		if (rest.includes(".")) return "정수만 쓸 수 있습니다";
+		if (min >= 0 && /^-+$/.test(rest)) return `${groupDigits(String(min))}보다 작을 수 없습니다`;
+		return "숫자만 쓸 수 있습니다";
+	}
+	/** The field's text after an edit: `raw` as the input holds it, `at` its caret, `before` the text before the edit. */
+	function tidyNumber(raw, at, min, before) {
+		const text = ascii(raw);
+		const why = refusal(text, min);
+		if (why) return {
+			text: before,
+			caret: Math.max(0, at - (text.length - before.length)),
+			refused: why
+		};
+		const minus = min < 0 && /^\s*-/.test(text) ? "-" : "";
+		const all = digitsOf(text), kept = all.replace(/^0+(?=\d)/, ""), value = minus + groupDigits(kept), left = digitsOf(text.slice(0, at)).length, keep = left - Math.min(all.length - kept.length, left);
+		let caret = minus ? 1 : 0;
+		for (let seen = 0; seen < keep && caret < value.length; caret++) if (/\d/.test(value[caret])) seen++;
+		return {
+			text: value,
+			caret,
+			refused: ""
+		};
+	}
+	/** The number a text shows, or null when it shows none. */
+	function plainNumber(text) {
+		return /\d/.test(text) ? Number(text.replace(/[^\d-]/g, "")) : null;
+	}
+	/** What is wrong with the text against the limits, or ''. */
+	function rangeError(text, min, max) {
+		const n = plainNumber(text);
+		if (n === null) return "";
+		if (n > max) return `${groupDigits(String(max))}보다 클 수 없습니다`;
+		if (n < min) return `${groupDigits(String(min))}보다 작을 수 없습니다`;
+		return "";
+	}
+	/** Backspace or Delete beside a comma: the caret to move to first, so the key removes the digit beyond the comma
+	(grouping would only put a removed comma back); null when the key needs no help. */
+	function pastComma(text, at, key) {
+		if (key === "Backspace" && text[at - 1] === ",") return at - 1;
+		if (key === "Delete" && text[at] === ",") return at + 1;
+		return null;
+	}
 	// src/lib/ui/topics/form.ts
 	var { icon: icon$30, attrs: attrs$27, esc: esc$11, $: $$29, $$: $$$27, on: on$30 } = UI;
 	var off$1 = (p) => p.state === "disabled" ? " disabled" : "";
@@ -1976,6 +2028,10 @@
 	var checkbox = (p, text = "평면도") => `<label ${attrs$27("checkbox", p)} data-ui="checkbox"><input type="checkbox"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-checkbox__box"></span><span>${text}</span></label>`;
 	var radio = (p, text, name) => `<label ${attrs$27("radio", p)}><input type="radio" name="${name}"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-radio__dot"></span><span>${text}</span></label>`;
 	var toggle = (p, text) => `<label ${attrs$27("switch", p)}><input type="checkbox" role="switch"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-switch__track"></span><span>${text}</span></label>`;
+	var numberField = (p) => {
+		const error = p.state === "error", note = "건축물대장에 적힌 연면적";
+		return `<label ${attrs$27("number-field", p)} data-ui="number-field" data-max="1000000"><span class="ui-label">연면적</span><span class="ui-number-field__box"><input class="ui-input" type="text" inputmode="numeric" autocomplete="off" value="${error ? "1,250,000" : "12,480"}"${error ? " aria-invalid=\"true\"" : ""}${off$1(p)}${p.state === "readonly" ? " readonly" : ""}><span class="ui-number-field__unit">㎡</span></span><span class="ui-help"${error ? ` data-tone="error" data-note="${note}"` : ""}>${error ? icon$30("alert", "s") + "1,000,000보다 클 수 없습니다" : note}</span></label>`;
+	};
 	var form = {
 		id: "form",
 		ko: "입력 폼",
@@ -1999,7 +2055,10 @@
 					"이름 적는 곳"
 				],
 				use: "한 줄짜리 글을 받을 때.",
-				diff: { "text-area": "한 줄만 받는다" },
+				diff: {
+					"text-area": "한 줄만 받는다",
+					"number-field": "아무 글이나 받는다"
+				},
 				props: { state: [
 					"default",
 					"hover",
@@ -2414,7 +2473,10 @@
 					"하나씩 올리기"
 				],
 				use: "작은 수를 하나씩 올리고 내릴 때.",
-				diff: { "step-indicator": "이름만 비슷하다. 이쪽은 수를 바꾼다" },
+				diff: {
+					"step-indicator": "이름만 비슷하다. 이쪽은 수를 바꾼다",
+					"number-field": "작은 수를 단추로 하나씩 바꾼다"
+				},
 				props: { state: [
 					"default",
 					"minimum",
@@ -2436,6 +2498,68 @@
 					"motion/fast"
 				],
 				render: (p) => `<div ${attrs$27("number-stepper", p)} data-ui="number-stepper" data-min="1" data-max="20"><button type="button" aria-label="하나 줄이기"${off$1(p)}>${icon$30("minus")}</button><input inputmode="numeric" value="${p.state === "minimum" ? 1 : 2}" aria-label="부수"${off$1(p)}><button type="button" aria-label="하나 늘리기"${off$1(p)}>${icon$30("plus")}</button></div>`
+			},
+			{
+				id: "number-field",
+				ko: "숫자 필드",
+				en: "Number field",
+				also: [
+					"숫자 입력 칸",
+					"단위 입력 칸",
+					"금액 입력 칸"
+				],
+				keywords: [
+					"단위가 붙은 숫자 칸",
+					"세 자리마다 쉼표",
+					"면적 적는 칸",
+					"금액 적는 곳"
+				],
+				use: "정수를 받을 때. 세 자리마다 쉼표를 찍고 뒤에 단위를 붙인다.",
+				diff: {
+					"text-field": "숫자만 받고 단위가 붙는다",
+					"number-stepper": "큰 수를 바로 적는다"
+				},
+				props: { state: [
+					"default",
+					"hover",
+					"focus",
+					"error",
+					"disabled",
+					"readonly"
+				] },
+				parts: {
+					라벨: "label",
+					값: "value",
+					단위: "unit",
+					도움말: "helper-text"
+				},
+				slots: { props: [
+					"label",
+					"unit",
+					"helper-text"
+				] },
+				tokens: [
+					"color/surface",
+					"color/ground-2",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/ink-4",
+					"color/line",
+					"color/line-2",
+					"color/danger",
+					"type/body",
+					"type/label",
+					"type/small",
+					"space/1",
+					"space/2",
+					"size/control",
+					"radius/s",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => numberField(p)
 			},
 			{
 				id: "file-upload",
@@ -2688,6 +2812,69 @@
 			}
 		});
 		set(+input.value);
+	});
+	UI.part("number-field", (el) => {
+		const input = $$29("input", el), unit = $$29(".ui-number-field__unit", el);
+		let help = $$29(".ui-help", el);
+		if (!help) {
+			help = document.createElement("span");
+			help.className = "ui-help";
+			el.append(help);
+		}
+		help.setAttribute("aria-live", "polite");
+		const min = el.dataset.min ? Number(el.dataset.min) : 0, max = el.dataset.max ? Number(el.dataset.max) : 1e400, note = help.dataset.tone === "error" ? help.dataset.note ?? "" : help.innerHTML;
+		const say = (text) => {
+			help.dataset.tone = "error";
+			help.innerHTML = icon$30("alert", "s") + text;
+		};
+		const quiet = () => {
+			delete help.dataset.tone;
+			help.innerHTML = note;
+		};
+		const check = () => {
+			if (plainNumber(input.value) === null) input.value = "";
+			const wrong = rangeError(input.value, min, max);
+			if (wrong) {
+				input.setAttribute("aria-invalid", "true");
+				say(wrong);
+			} else {
+				input.removeAttribute("aria-invalid");
+				quiet();
+				if (el.dataset.state === "error") el.dataset.state = "default";
+			}
+		};
+		let last = input.value;
+		const sync = () => {
+			const raw = input.value;
+			const r = tidyNumber(raw, input.selectionStart ?? raw.length, min, last);
+			input.value = last = r.text;
+			input.dataset.value = r.text.replace(/,/g, "");
+			if (document.activeElement === input) input.setSelectionRange(r.caret, r.caret);
+			if (r.refused) say(r.refused);
+			else if (input.getAttribute("aria-invalid") === "true") check();
+			else quiet();
+		};
+		on$30(input, "input", (e) => {
+			if (!e.isComposing) sync();
+		});
+		on$30(input, "compositionend", sync);
+		on$30(input, "keydown", (e) => {
+			const at = input.selectionStart;
+			if (at === null || at !== input.selectionEnd) return;
+			const to = pastComma(input.value, at, e.key);
+			if (to !== null) input.setSelectionRange(to, to);
+		});
+		on$30(input, "change", check);
+		sync();
+		if (input.value) check();
+		if (unit) {
+			const fit = () => {
+				const w = unit.getBoundingClientRect().width;
+				if (w) el.style.setProperty("--_unit", w + "px");
+			};
+			new ResizeObserver(fit).observe(unit);
+			fit();
+		}
 	});
 	UI.part("file-upload", (el) => {
 		$$29("input", el);
