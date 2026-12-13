@@ -819,6 +819,11 @@ ok(
   /button "별 \d개, 리뷰 \d+개"/.test(await spreadRow.ariaSnapshot()),
   'rating distribution: a row reads its stars and its reviews',
 );
+await cell('review-card').scrollIntoViewIfNeeded();
+ok(
+  (await stage('review-card').ariaSnapshot()).includes('img "5점 중 4점"'),
+  'review card: its head reads the score',
+);
 
 // ---- a reaction chip reads its word and count; a press moves both, a second takes it back ----
 const reactions = stage('emoji-reactions');
