@@ -606,7 +606,7 @@ UI.part('loading-optimistic', (el) => {
     li.lastElementChild!.innerHTML = html;
   };
   let run = 0,
-    n = +$('[aria-hidden]', count).textContent;
+    n = +($('[aria-hidden]', count) ?? count).textContent;
   const set = (liked: boolean) => {
     like.setAttribute('aria-pressed', String(liked));
     n += liked ? 1 : -1;

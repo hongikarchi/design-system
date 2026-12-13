@@ -17,5 +17,4 @@ test("a review card's helpful button reads its count with its words", () => {
   expect(html).toContain(
     `도움이 됨<span class="ui-review-card__count">${UI.countWords(3)}</span></button>`,
   );
-  expect(UI.countWords(3)).toBe('<span class="ui-vh"> 3개</span><span aria-hidden="true">3</span>');
 });

@@ -595,7 +595,9 @@ UI.part('review-card', (el) =>
         c = $('.ui-review-card__count', h);
       h.setAttribute('aria-pressed', String(now));
       if (c)
-        c.innerHTML = UI.countWords(Number($('[aria-hidden]', c).textContent) + (now ? 1 : -1));
+        c.innerHTML = UI.countWords(
+          Number(($('[aria-hidden]', c) ?? c).textContent) + (now ? 1 : -1),
+        );
       else {
         // a card drawn before the hidden words: a plain count
         const n = $('span', h);

@@ -6505,7 +6505,7 @@
 			li.dataset.state = state;
 			li.lastElementChild.innerHTML = html;
 		};
-		let run = 0, n = +$$25("[aria-hidden]", count).textContent;
+		let run = 0, n = +($$25("[aria-hidden]", count) ?? count).textContent;
 		const set = (liked) => {
 			like.setAttribute("aria-pressed", String(liked));
 			n += liked ? 1 : -1;
@@ -11903,7 +11903,7 @@
 		if (h) {
 			const now = h.getAttribute("aria-pressed") !== "true", c = $$18(".ui-review-card__count", h);
 			h.setAttribute("aria-pressed", String(now));
-			if (c) c.innerHTML = UI.countWords(Number($$18("[aria-hidden]", c).textContent) + (now ? 1 : -1));
+			if (c) c.innerHTML = UI.countWords(Number(($$18("[aria-hidden]", c) ?? c).textContent) + (now ? 1 : -1));
 			else {
 				const n = $$18("span", h);
 				n.textContent = Number(n.textContent) + (now ? 1 : -1);
