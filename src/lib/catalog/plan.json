@@ -1578,6 +1578,18 @@
           "written": true
         },
         {
+          "id": "change-entry",
+          "ko": "변경 기록 한 줄",
+          "en": "Change entry",
+          "keywords": [
+            "바뀌기 전과 후가 화살표로",
+            "지운 값에 줄 긋고 새 값",
+            "이름과 시각 아래 접히는 줄들",
+            "필드마다 전후"
+          ],
+          "written": true
+        },
+        {
           "id": "tree-view",
           "ko": "트리 뷰",
           "en": "Tree view",

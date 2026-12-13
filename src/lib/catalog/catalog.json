@@ -417,7 +417,6 @@
             "color/ink",
             "color/ink-2",
             "color/ink-3",
-            "color/ink-4",
             "color/line",
             "color/ok",
             "color/danger",
@@ -660,7 +659,6 @@
           "tokens": [
             "color/ink",
             "color/ink-3",
-            "color/ink-4",
             "color/line",
             "type/label",
             "font/mono",
@@ -8105,6 +8103,96 @@
             "line/hair",
             "motion/slow",
             "motion/ease"
+          ]
+        },
+        {
+          "id": "change-entry",
+          "ko": "변경 기록 한 줄",
+          "en": "Change entry",
+          "also": [
+            "변경 이력",
+            "수정 기록",
+            "감사 기록"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "바뀌기 전과 후가 화살표로",
+            "지운 값에 줄 긋고 새 값",
+            "이름과 시각 아래 접히는 줄들",
+            "필드마다 전후"
+          ],
+          "use": "한 가지를 한 번 고친 내용을 필드마다 전후로 보일 때.",
+          "diff": {
+            "timeline": "일이 아니라 값이 어떻게 바뀌었나",
+            "key-value-list": "지금 값이 아니라 전과 후"
+          },
+          "figma": {
+            "component": "List views / Change entry",
+            "properties": {
+              "Layout": [
+                "Inline",
+                "Stacked"
+              ],
+              "Expanded": [
+                "True",
+                "False"
+              ],
+              "State": [
+                "Default",
+                "Hover"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-change-entry",
+            "attributes": {
+              "data-layout": [
+                "inline",
+                "stacked"
+              ],
+              "data-expanded": [
+                "true",
+                "false"
+              ],
+              "data-state": [
+                "default",
+                "hover"
+              ]
+            }
+          },
+          "defaults": {
+            "layout": "inline",
+            "expanded": "true",
+            "state": "default"
+          },
+          "parts": {
+            "머리": "head",
+            "누가": "who",
+            "때": "time",
+            "필드": "field",
+            "전": "before",
+            "후": "after"
+          },
+          "tokens": [
+            "color/ground-2",
+            "color/hover",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "color/line",
+            "color/ok-subtle",
+            "color/danger-subtle",
+            "type/label",
+            "type/small",
+            "font/mono",
+            "space/1",
+            "space/4",
+            "space/5",
+            "radius/s",
+            "radius/pill",
+            "line/hair",
+            "motion/fast"
           ]
         },
         {

@@ -282,7 +282,7 @@
   color: var(--color-ink-2);
 }
 .ui-stat-tile[data-state='empty'] .ui-stat-tile__figure {
-  color: var(--color-ink-4);
+  color: var(--color-ink-3);
 }
 .ui-stat-tile__delta {
   --_c: var(--color-ink-2);
@@ -501,7 +501,7 @@
    The document's facts list in the UI's roles: a <dl> whose keys share one column, so every value starts
    (or, aligned to the end, ends) on one line; keys in the quiet ink, values in ink with tabular figures,
    hairlines between the rows. Keys take at most 40% and wrap; a key sits on its value's first line.
-   An empty value is a dash in the faintest ink, written in the markup. */
+   An empty value is a dash in the quiet ink, written in the markup (ink-4 is for disabled marks only). */
 .ui-key-value-list {
   display: grid;
   grid-template-columns: fit-content(40%) minmax(0, 1fr);
@@ -544,7 +544,7 @@
   text-align: right;
 }
 .ui-key-value-list__value[data-empty] {
-  color: var(--color-ink-4);
+  color: var(--color-ink-3);
 }
 
 /* ===== accordion · 아코디언 =====
