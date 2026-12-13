@@ -10099,7 +10099,14 @@
 		["하는 중", [["단면 상세"]]],
 		["끝", [["1층 평면도"]]]
 	];
-	var kanban = (p) => `<div ${attrs$17("kanban-board", p)} data-ui="kanban">${lanes.map(([name, cards], c) => `<section class="ui-kanban-board__lane" aria-label="${name}"><h3 class="ui-kanban-board__head">${name}<span>${cards.length}</span></h3><div class="ui-kanban-board__cards">${cards.map(([t], k) => `<button type="button" class="ui-kanban-board__card" draggable="true"${p.state === "dragging" && c === 0 && k === 0 ? " data-state=\"dragging\"" : ""}>${t}</button>`).join("")}</div></section>`).join("")}</div>`;
+	var kanbanMenu = (t, c, id = UI.uid("kanban-menu")) => `<span data-ui="mi-pop"><button type="button" ${attrs$17("kebab", {
+		size: "s",
+		state: "default"
+	})} aria-label="${t}: 칸 옮기기" popovertarget="${id}" aria-haspopup="menu" aria-expanded="false">${icon$20("more-vertical")}</button><div class="ui-float demo-mi-pop" id="${id}" popover role="menu" aria-label="칸" data-align="end">${lanes.map(([name], i) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="${i === c}" data-lane="${i}">${name}</button>`).join("")}</div></span>`;
+	var kanban = (p) => {
+		const hint = UI.uid("kanban-hint");
+		return `<div ${attrs$17("kanban-board", p)} data-ui="kanban">${lanes.map(([name, cards], c) => `<section class="ui-kanban-board__lane" aria-label="${name}"><h3 class="ui-kanban-board__head">${name}<span>${cards.length}</span></h3><div class="ui-kanban-board__cards">${cards.map(([t], k) => `<div class="ui-kanban-board__card" draggable="true"${p.state === "dragging" && c === 0 && k === 0 ? " data-state=\"dragging\"" : ""}><button type="button" class="ui-kanban-board__open" draggable="false" aria-describedby="${hint}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight">${t}</button><span class="ui-kanban-board__action">${kanbanMenu(t, c)}</span></div>`).join("")}</div></section>`).join("")}<p class="ui-vh" id="${hint}">Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.</p><p class="ui-vh" aria-live="polite"></p></div>`;
+	};
 	var events = [
 		[
 			"12.10",
@@ -10431,11 +10438,13 @@
 				],
 				keywords: [
 					"할 일 하는 중 끝 세 기둥",
-					"카드를 옆 기둥으로 옮김",
+					"카드를 끌어 옆 기둥으로 옮김",
+					"카드를 누르면 열림",
 					"상태별 세로 줄",
 					"포스트잇 보드"
 				],
-				use: "일의 상태를 기둥으로 나눠 옮겨 가며 볼 때.",
+				use: "일의 상태를 기둥으로 나눠 옮겨 가며 볼 때. 카드를 누르면 그 일이 열리고, 옮기기는 끌기, 키보드(Shift와 왼쪽, 오른쪽 화살표), 카드 끝 메뉴로 한다.",
+				rules: ["카드를 누르면 연다. 누르기로 옮기지 않는다.", "카드 끝 버튼은 카드의 주 버튼 옆에 둔다. 버튼 안에 버튼을 넣지 않는다."],
 				diff: {
 					"list-view": "상태마다 기둥이 따로",
 					checklist: "끝남만이 아니라 여러 상태",
@@ -10447,9 +10456,12 @@
 					기둥: "lane",
 					머리: "lane-header",
 					수: "count",
-					카드: "card"
+					카드: "card",
+					"카드 제목": "title",
+					"카드 끝 버튼": "action"
 				},
 				slots: {},
+				needs: ["menu-icons"],
 				tokens: [
 					"color/surface",
 					"color/ground-2",
@@ -10458,6 +10470,7 @@
 					"color/ink-3",
 					"color/ink-4",
 					"color/line",
+					"color/focus",
 					"type/small",
 					"font/mono",
 					"space/1",
@@ -10888,6 +10901,7 @@
 	});
 	UI.part("kanban", (el) => {
 		const lanes = $$$18(".ui-kanban-board__lane", el);
+		const said = $$19(":scope > [aria-live]", el);
 		const count = () => lanes.forEach((l) => {
 			$$19(".ui-kanban-board__head span", l).textContent = $$$18(".ui-kanban-board__card", l).length;
 		});
@@ -10897,15 +10911,35 @@
 			card.offsetWidth;
 			card.classList.add("is-moved");
 			count();
-			card.focus();
+			const to = String(lanes.indexOf(lane));
+			$$$18("[role=menuitemradio]", card).forEach((x) => x.setAttribute("aria-checked", String(x.dataset.lane === to)));
+			const open = $$19(".ui-kanban-board__open", card);
+			if (said) said.textContent = `${open.textContent}: ${lane.getAttribute("aria-label")}(으)로 옮김`;
+			open.focus();
 		};
 		let dragged = null;
 		on$20(el, "click", (e) => {
-			const card = e.target.closest(".ui-kanban-board__card");
-			if (!card) return;
-			const i = lanes.indexOf(card.closest(".ui-kanban-board__lane"));
-			move(card, lanes[(i + 1) % lanes.length]);
+			const open = e.target.closest(".ui-kanban-board__open");
+			if (open) UI.toast(`${open.textContent} 열기`);
 		});
+		on$20(el, "keydown", (e) => {
+			const open = e.target.closest(".ui-kanban-board__open");
+			if (!open || !e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+			const step = {
+				ArrowLeft: -1,
+				ArrowRight: 1
+			}[e.key];
+			if (!step) return;
+			e.preventDefault();
+			const card = open.closest(".ui-kanban-board__card");
+			const to = lanes[lanes.indexOf(card.closest(".ui-kanban-board__lane")) + step];
+			if (to) move(card, to);
+		});
+		$$$18("[data-ui~=\"mi-pop\"]", el).forEach((m) => on$20(m, "mi-pick", (e) => {
+			const to = lanes[Number(e.detail.item.dataset.lane)];
+			const card = e.detail.button.closest(".ui-kanban-board__card");
+			if (to && card && to !== card.closest(".ui-kanban-board__lane")) move(card, to);
+		}));
 		on$20(el, "dragstart", (e) => {
 			dragged = e.target.closest(".ui-kanban-board__card");
 			if (dragged) {
@@ -10928,7 +10962,8 @@
 			on$20(l, "dragleave", () => delete l.dataset.over);
 			on$20(l, "drop", (e) => {
 				e.preventDefault();
-				if (dragged) move(dragged, l);
+				delete l.dataset.over;
+				if (dragged && dragged.closest(".ui-kanban-board__lane") !== l) move(dragged, l);
 			});
 		});
 	});
