@@ -582,6 +582,28 @@
 	};
 	var statusTag = (status, word) => `<span ${attrs$26("status-tag", { status })}>${icon$29(statusSigns[status] ?? "circle")}${word || statusWords$1[status]}</span>`;
 	UI.statusTag = statusTag;
+	var deltaSigns = {
+		up: "arrow-up",
+		down: "arrow-down",
+		flat: "minus"
+	};
+	var deltaWords = {
+		up: "+12",
+		down: "−12",
+		flat: "0"
+	};
+	var statTile = (p, { label = "진행 중인 일", figure = "128", unit = "건", by = "", since = "지난주보다", time = "12.14 기준" } = {}) => {
+		const v = {
+			delta: "up",
+			tone: "neutral",
+			size: "m",
+			state: "default",
+			...p
+		};
+		const empty = v.state === "empty";
+		const delta = v.delta !== "none" && !empty ? `<span class="ui-stat-tile__delta">${icon$29(deltaSigns[v.delta])}<b class="ui-mono">${by || deltaWords[v.delta]}</b> <span class="ui-stat-tile__since">${since}</span></span>` : "";
+		return `<div ${attrs$26("stat-tile", v)}><span class="ui-stat-tile__label">${label}</span><span class="ui-stat-tile__value"><b class="ui-stat-tile__figure">${empty ? "–" : figure}</b>${empty ? "" : `<span class="ui-stat-tile__unit">${unit}</span>`}</span>${delta}<span class="ui-stat-tile__time">${empty ? "아직 센 값 없음" : time}</span></div>`;
+	};
 	var listRows = [
 		["배치도", "A-001"],
 		["1층 평면도", "A-101"],
@@ -783,6 +805,96 @@
 					"motion/fast"
 				],
 				render: (p) => `<article ${attrs$26("card", p)}><span class="ui-card__pic">${pic$9("plan")}</span><span class="ui-card__body"><a href="#" class="ui-card__title">1층 평면도</a><span class="ui-card__meta">A-101 / 1:200</span></span><button type="button" class="ui-card__action" data-toggle aria-pressed="false" aria-label="담아 두기">${icon$29("bookmark")}</button></article>`
+			},
+			{
+				id: "stat-tile",
+				ko: "큰 숫자 칸",
+				en: "Stat tile",
+				also: [
+					"KPI 카드",
+					"지표 칸",
+					"통계 카드"
+				],
+				keywords: [
+					"큰 숫자 하나와 이름",
+					"지난주보다 몇 늘었나",
+					"현황판 맨 위 숫자 칸",
+					"숫자 요약 상자"
+				],
+				use: "한 화면의 핵심 수치를 크게 보일 때.",
+				diff: {
+					card: "그림 대신 숫자가 주인",
+					gauge: "한도 없이 수와 변화",
+					number: "문서 쪽이 아니라 앱 화면의 숫자"
+				},
+				props: {
+					delta: [
+						"up",
+						"down",
+						"flat",
+						"none"
+					],
+					tone: [
+						"neutral",
+						"ok",
+						"danger"
+					],
+					size: ["m", "s"],
+					state: ["default", "empty"]
+				},
+				labels: {
+					delta: "변화",
+					up: "늘어남",
+					down: "줄어듦",
+					flat: "그대로",
+					ok: "좋음",
+					tone: "변화의 뜻",
+					danger: "나쁨"
+				},
+				parts: {
+					이름: "label",
+					숫자: "figure",
+					단위: "unit",
+					변화: "delta",
+					기준: "time"
+				},
+				tokens: [
+					"color/surface",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/ink-4",
+					"color/line",
+					"color/ok",
+					"color/danger",
+					"font/mono",
+					"type/display",
+					"type/title",
+					"type/body",
+					"type/label",
+					"type/small",
+					"space/1",
+					"space/2",
+					"space/3",
+					"radius/m",
+					"line/hair"
+				],
+				render: (p) => statTile(p),
+				stage: () => `<div class="demo-basics-stats">${statTile({
+					size: "s",
+					delta: "up",
+					tone: "neutral"
+				})}${statTile({
+					size: "s",
+					delta: "up",
+					tone: "danger"
+				}, {
+					label: "마감 지난 일",
+					figure: "3",
+					by: "+2",
+					since: "어제보다",
+					time: "오늘 09:00"
+				})}</div>`
 			},
 			{
 				id: "list",
