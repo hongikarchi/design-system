@@ -324,7 +324,10 @@
    A row that cannot be chosen is drawn like a menu's unavailable option (.ui-opt): marks in ink-4, no ground,
    a lock where the chevron was; its reason is one small line under the title in ink-3, so it stays readable.
    Such a row: aria-disabled="true" on .ui-list__row, the title and .ui-list__reason inside .ui-list__text, the
-   lock as the trailing icon. */
+   lock as the trailing icon.
+   Row=Plain: the row is not a button (a div); what is pressed is the button in .ui-list__action at its end, so no
+   button sits inside another. Lines=Two: the meta goes under the title, inside .ui-list__text, so a long meta never
+   narrows the title. */
 .ui-list {
   display: flex;
   flex-direction: column;
@@ -377,6 +380,27 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.ui-list[data-row='plain'] .ui-list__row {
+  cursor: default;
+}
+.ui-list[data-row='plain'] .ui-list__row:hover,
+.ui-list[data-row='plain'] .ui-list__row:active {
+  background: none;
+}
+.ui-list__action {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.ui-list[data-lines='two'] .ui-list__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
 }
 .ui-list__meta {
   font-family: var(--font-mono);
