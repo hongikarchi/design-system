@@ -113,7 +113,7 @@ test('a closed group hides its rows; the current row is marked', () => {
     <GroupedList groups={[{ ...groups[0]!, expanded: false }, groups[1]!]} defaultSelected="s1" />,
   );
   expect(html).toMatch(
-    /aria-expanded="false">오늘<span class="ui-grouped-list__count">2<\/span><\/button><\/h3><div class="ui-grouped-list__rows" hidden="">/,
+    /aria-expanded="false">오늘<span class="ui-grouped-list__count"><span class="ui-vh"> 2개<\/span><span aria-hidden="true">2<\/span><\/span><\/button><\/h3><div class="ui-grouped-list__rows" hidden="">/,
   );
   expect(html).toMatch(/aria-current="true"><span class="ui-grouped-list__title">종단면도<\/span>/);
 });
@@ -178,10 +178,10 @@ test('a head that does not fold is a plain heading, may hold a tag, and its grou
   expect(html).toContain('data-fold="false"');
   expect(html).toContain('data-has-note="true"');
   expect(html).toContain(
-    '<section class="ui-grouped-list__group" data-stage="done"><h3><span class="ui-grouped-list__head">평면도<span class="ui-tag">승인</span><span class="ui-grouped-list__count">1</span></span></h3><p class="ui-grouped-list__note" id="ID">구조 검토를 마친 판</p><div class="ui-grouped-list__rows">',
+    '<section class="ui-grouped-list__group" data-stage="done"><h3><span class="ui-grouped-list__head">평면도<span class="ui-tag">승인</span><span class="ui-grouped-list__count"><span class="ui-vh"> 1개</span><span aria-hidden="true">1</span></span></span></h3><p class="ui-grouped-list__note" id="ID">구조 검토를 마친 판</p><div class="ui-grouped-list__rows">',
   );
   // nothing folds it, so it is open even when asked to start closed
-  expect(html).not.toContain('hidden');
+  expect(html).not.toContain(' hidden=');
   expect(html).not.toContain('aria-expanded');
 });
 
@@ -229,4 +229,14 @@ test('the catalogue cell is what React draws: a static head with a tag and a not
     .replace(/ data-ui="grouped-list"/, '')
     .replace(/<\/div>$/, '');
   expect(normalizeMarkup(idless(got))).toBe(normalizeMarkup(idless(want)));
+});
+
+test('a count is shown as digits and read with its words, which the caller may change', () => {
+  const count = (words: string, digits: number) =>
+    `<span class="ui-grouped-list__count"><span class="ui-vh"> ${words}</span><span aria-hidden="true">${digits}</span></span>`;
+  const label = (n: number) => `도면 ${n}장`;
+  for (const fold of ['true', 'false'] as const)
+    expect(
+      renderToStaticMarkup(<GroupedList groups={[groups[0]!]} fold={fold} countLabel={label} />),
+    ).toContain(count('도면 2장', 2));
 });
