@@ -18,6 +18,7 @@
     "src/components/card": "card",
     "src/components/checkbox": "checkbox",
     "src/components/chip": "chip",
+    "src/components/consent-list": "consent-list",
     "src/components/color-picker": "color-picker",
     "src/components/diff-view": "diff-view",
     "src/components/divider": "divider",

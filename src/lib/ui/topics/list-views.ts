@@ -558,6 +558,7 @@ export const listViews: Topic = {
         'consent-list': '허용할 것이 아니라 할 일',
       },
       props: { progress: ['true', 'false'] },
+      needs: ['form'],
       labels: { progress: '진행 표시' },
       parts: { 머리: 'header', 진행: 'progress', 줄: 'item', '체크 칸': 'checkbox' },
       tokens: [
@@ -591,12 +592,17 @@ export const listViews: Topic = {
         '모두 허용',
         '권한마다 왜 쓰는지',
       ],
-      use: '무엇을 허용할지 하나씩 고르게 할 때. 줄마다 왜 쓰는지 한 줄로 적고, 처음엔 비워 둔다.',
+      use: '무엇을 허용할지 하나씩 고르게 할 때. 줄마다 왜 쓰는지 한 줄로 적고, 처음엔 비워 둔다. 모두 선택 사항이다; 필수가 섞이면 terms-consent.',
       diff: {
         checkbox: '체크 칸마다 이름과 까닭 한 줄',
         checklist: '한 일이 아니라 허용할 것',
         'pre-checked-consent': '미리 체크하지 않는다',
+        'terms-consent': '약관이 아니라 권한, 줄마다 까닭',
+        'permission-priming': '권한 여럿을 한 번에',
       },
+      needs: ['form'],
+      /* the rows come from a data prop, each with its name and why; the caller names the group */
+      slots: { props: ['head'] },
       props: { all: ['true', 'false'] },
       labels: { all: '모두 허용 줄' },
       parts: {
@@ -610,10 +616,10 @@ export const listViews: Topic = {
       tokens: [
         'color/ink',
         'color/ink-3',
+        'color/line',
         'color/line-2',
         'type/label',
         'type/small',
-        'space/1',
         'space/2',
         'line/hair',
       ],

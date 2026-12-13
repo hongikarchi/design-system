@@ -9643,7 +9643,7 @@
 		["알림", "검토가 끝나면 알려 드립니다"],
 		["위치", "현장 사진에 찍은 곳을 적습니다"]
 	];
-	var consentList = (p, rows = consents, head = true) => `<fieldset ${attrs$16("consent-list", p)}${p.all === "true" ? " data-ui=\"check-all\"" : ""}${head ? "><legend class=\"ui-consent-list__head\">권한 허용</legend>" : " aria-label=\"권한 허용\">"}${p.all === "true" ? `<label class="ui-checkbox ui-consent-list__all"><input type="checkbox"><span class="ui-checkbox__box"></span><span>모두 허용</span></label>` : ""}<ul class="ui-consent-list__items">${rows.map(([t, d]) => `<li><label class="ui-checkbox ui-consent-list__item"><input type="checkbox"><span class="ui-checkbox__box"></span><span class="ui-consent-list__text"><span class="ui-consent-list__title">${t}</span><span class="ui-consent-list__desc">${d}</span></span></label></li>`).join("")}</ul></fieldset>`;
+	var consentList = (p, rows = consents, head = true) => `<fieldset ${attrs$17("consent-list", p)}${p.all === "true" ? " data-ui=\"check-all\"" : ""}${head ? "><legend class=\"ui-consent-list__head\">권한 허용</legend>" : " aria-label=\"권한 허용\">"}${p.all === "true" ? `<label class="ui-checkbox ui-consent-list__all"><input type="checkbox"><span class="ui-checkbox__box"></span><span>모두 허용</span></label>` : ""}<ul class="ui-consent-list__items">${rows.map(([t, d]) => `<li><label class="ui-checkbox ui-consent-list__item"><input type="checkbox"><span class="ui-checkbox__box"></span><span class="ui-consent-list__text"><span class="ui-consent-list__title">${t}</span><span class="ui-consent-list__desc">${d}</span></span></label></li>`).join("")}</ul></fieldset>`;
 	var listViews = {
 		id: "list-views",
 		ko: "목록 보기",
@@ -10156,6 +10156,7 @@
 					"consent-list": "허용할 것이 아니라 할 일"
 				},
 				props: { progress: ["true", "false"] },
+				needs: ["form"],
 				labels: { progress: "진행 표시" },
 				parts: {
 					머리: "header",
@@ -10198,12 +10199,16 @@
 					"모두 허용",
 					"권한마다 왜 쓰는지"
 				],
-				use: "무엇을 허용할지 하나씩 고르게 할 때. 줄마다 왜 쓰는지 한 줄로 적고, 처음엔 비워 둔다.",
+				use: "무엇을 허용할지 하나씩 고르게 할 때. 줄마다 왜 쓰는지 한 줄로 적고, 처음엔 비워 둔다. 모두 선택 사항이다; 필수가 섞이면 terms-consent.",
 				diff: {
 					checkbox: "체크 칸마다 이름과 까닭 한 줄",
 					checklist: "한 일이 아니라 허용할 것",
-					"pre-checked-consent": "미리 체크하지 않는다"
+					"pre-checked-consent": "미리 체크하지 않는다",
+					"terms-consent": "약관이 아니라 권한, 줄마다 까닭",
+					"permission-priming": "권한 여럿을 한 번에"
 				},
+				needs: ["form"],
+				slots: { props: ["head"] },
 				props: { all: ["true", "false"] },
 				labels: { all: "모두 허용 줄" },
 				parts: {
@@ -10217,10 +10222,10 @@
 				tokens: [
 					"color/ink",
 					"color/ink-3",
+					"color/line",
 					"color/line-2",
 					"type/label",
 					"type/small",
-					"space/1",
 					"space/2",
 					"line/hair"
 				],
@@ -15557,8 +15562,10 @@
 				use: "가입할 때 약관 동의를 한꺼번에 받을 때.",
 				diff: {
 					checkbox: "필수와 선택을 나눠 묻는다",
-					"pre-checked-consent": "처음에는 모두 비어 있다"
+					"pre-checked-consent": "처음에는 모두 비어 있다",
+					"consent-list": "권한이 아니라 약관, 필수와 선택을 나눈다"
 				},
+				needs: ["form", "basics"],
 				props: { state: [
 					"empty",
 					"required-done",

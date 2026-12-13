@@ -1,0 +1,38 @@
+import { expect, test } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { matchRegistry, registryVariants } from '../../lib/catalog/markup';
+import { ConsentList } from './ConsentList';
+
+const items = [
+  { value: 'files', title: '사진과 파일', desc: '도면과 사진을 올릴 때 씁니다' },
+  { value: 'alerts', title: '알림', desc: '검토가 끝나면 알려 드립니다' },
+  { value: 'place', title: '위치', desc: '현장 사진에 찍은 곳을 적습니다' },
+];
+
+test('the root matches the registry for the defaults and every single-prop variant', () => {
+  // data-ui="check-all" is the registry's hook for UI.init; in React the "allow all" row is the component's own state.
+  expect(
+    matchRegistry('consent-list', (p) => <ConsentList {...p} head="권한 허용" items={items} />, {
+      ignoreData: ['ui'],
+    }),
+  ).toEqual([]);
+});
+
+test('the markup inside is the registry render, the hooks and the values aside', () => {
+  const want = registryVariants('consent-list')[0]!.html.replace(' data-ui="check-all"', '');
+  const got = renderToStaticMarkup(<ConsentList head="권한 허용" items={items} />)
+    .replace(/ value="[^"]*"/g, '')
+    .replace(/ checked=""/g, '')
+    .replace(/\/>/g, '>'); // React closes a void element with "/>", the registry string does not
+  expect(got).toBe(want);
+});
+
+test('nothing is ticked unless asked; allowing every row ticks the first row', () => {
+  expect(renderToStaticMarkup(<ConsentList items={items} aria-label="권한 허용" />)).not.toContain(
+    'checked',
+  );
+  const html = renderToStaticMarkup(
+    <ConsentList items={items} value={['files', 'alerts', 'place']} onChange={() => {}} />,
+  );
+  expect(html.match(/checked=""/g)).toHaveLength(4);
+});

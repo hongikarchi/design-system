@@ -770,7 +770,8 @@
 /* ===== consent-list · 동의 목록 =====
    Figma: List views / Consent list   All=True|False
    The rows of the checklist (hairline rules) holding the form's checkbox; each row a name and one small line of
-   why in ink-3. The box sits on the name's line. */
+   why in ink-3. The box sits on the name's line. The "allow all" row is drawn as terms-consent's: weight 600 and a
+   line under it. Needs form.css for the checkbox. */
 .ui-consent-list {
   width: 100%;
   font-size: var(--type-label);
@@ -780,7 +781,11 @@
 }
 .ui-consent-list .ui-consent-list__all {
   display: flex;
-  padding: 0 0.25rem;
+  padding: 0 0.25rem 0.125rem;
+  font-weight: 600;
+}
+.ui-consent-list__all + .ui-consent-list__items {
+  border-top-color: var(--color-line);
 }
 .ui-consent-list__items {
   border-top: var(--line-hair) solid var(--color-line-2);
@@ -795,6 +800,9 @@
 }
 .ui-consent-list__item > .ui-checkbox__box {
   margin-top: 0.125rem;
+}
+.ui-consent-list .ui-consent-list__item > input {
+  top: 0.78125rem; /* the box's middle: row padding, the box's margin and half the box */
 }
 .ui-consent-list__text {
   display: flex;

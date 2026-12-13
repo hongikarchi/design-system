@@ -8951,11 +8951,13 @@
             "모두 허용",
             "권한마다 왜 쓰는지"
           ],
-          "use": "무엇을 허용할지 하나씩 고르게 할 때. 줄마다 왜 쓰는지 한 줄로 적고, 처음엔 비워 둔다.",
+          "use": "무엇을 허용할지 하나씩 고르게 할 때. 줄마다 왜 쓰는지 한 줄로 적고, 처음엔 비워 둔다. 모두 선택 사항이다; 필수가 섞이면 terms-consent.",
           "diff": {
             "checkbox": "체크 칸마다 이름과 까닭 한 줄",
             "checklist": "한 일이 아니라 허용할 것",
-            "pre-checked-consent": "미리 체크하지 않는다"
+            "pre-checked-consent": "미리 체크하지 않는다",
+            "terms-consent": "약관이 아니라 권한, 줄마다 까닭",
+            "permission-priming": "권한 여럿을 한 번에"
           },
           "figma": {
             "component": "List views / Consent list",
@@ -8986,13 +8988,18 @@
             "이름": "title",
             "설명": "desc"
           },
+          "slots": {
+            "props": [
+              "head"
+            ]
+          },
           "tokens": [
             "color/ink",
             "color/ink-3",
+            "color/line",
             "color/line-2",
             "type/label",
             "type/small",
-            "space/1",
             "space/2",
             "line/hair"
           ]
@@ -13270,7 +13277,8 @@
           "use": "가입할 때 약관 동의를 한꺼번에 받을 때.",
           "diff": {
             "checkbox": "필수와 선택을 나눠 묻는다",
-            "pre-checked-consent": "처음에는 모두 비어 있다"
+            "pre-checked-consent": "처음에는 모두 비어 있다",
+            "consent-list": "권한이 아니라 약관, 필수와 선택을 나눈다"
           },
           "figma": {
             "component": "Login / Terms consent",
