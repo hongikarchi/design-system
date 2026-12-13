@@ -10,6 +10,7 @@
    A hairline card that lies on the page: no shadow, hover is the hover ground. */
 .ui-product-card {
   position: relative;
+  isolation: isolate; /* its lifted controls stay in its own layer, under a sticky header the card scrolls under */
   display: flex;
   flex-direction: column;
   width: 6.75rem;
@@ -61,6 +62,30 @@
   position: absolute;
   inset: 0;
 } /* the whole card is the link */
+/* any other control in the card lies above that link, so it presses on its own; a press anywhere else still opens
+   the name. Inside :where(), so a part's own position and layer win (as basics' card does) */
+:where(
+  .ui-product-card
+    :is(
+      a[href],
+      button,
+      input,
+      select,
+      textarea,
+      summary,
+      label,
+      [role='button'],
+      [role='tab'],
+      [role='radio'],
+      [role='option'],
+      [role='switch'],
+      [role='checkbox'],
+      [tabindex]:not([tabindex='-1'])
+    ):not(.ui-product-card__name, .ui-markdown-view label)
+) {
+  position: relative;
+  z-index: 1;
+}
 .ui-product-card__price {
   display: flex;
   align-items: baseline;
