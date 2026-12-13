@@ -294,6 +294,13 @@
       "state": "selected"
      },
      "html": "<ul class=\"ui-list\" data-leading=\"none\" data-density=\"regular\" data-state=\"selected\" data-ui=\"pick\" data-current=\"true\"><li><button type=\"button\" class=\"ui-list__row\" data-pick><span class=\"ui-list__title\">배치도</span><span class=\"ui-list__meta\">A-001</span><svg class=\"ui-icon\" data-size=\"s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></button></li><li><button type=\"button\" class=\"ui-list__row\" data-pick data-state=\"selected\"><span class=\"ui-list__title\">1층 평면도</span><span class=\"ui-list__meta\">A-101</span><svg class=\"ui-icon\" data-size=\"s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></button></li><li><button type=\"button\" class=\"ui-list__row\" data-pick><span class=\"ui-list__title\">단면도</span><span class=\"ui-list__meta\">A-201</span><svg class=\"ui-icon\" data-size=\"s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></button></li></ul>"
+    },
+    {
+     "figma": "Leading=None, Density=Regular, State=Disabled",
+     "changed": {
+      "state": "disabled"
+     },
+     "html": "<ul class=\"ui-list\" data-leading=\"none\" data-density=\"regular\" data-state=\"disabled\" data-ui=\"pick\" data-current=\"true\"><li><button type=\"button\" class=\"ui-list__row\" data-pick><span class=\"ui-list__title\">배치도</span><span class=\"ui-list__meta\">A-001</span><svg class=\"ui-icon\" data-size=\"s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></button></li><li><button type=\"button\" class=\"ui-list__row\" data-pick data-state=\"disabled\" aria-disabled=\"true\"><span class=\"ui-list__text\"><span class=\"ui-list__title\">1층 평면도</span><span class=\"ui-list__reason\">다른 사람이 고치는 중</span></span><span class=\"ui-list__meta\">A-101</span><svg class=\"ui-icon\" data-size=\"s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/></svg></button></li><li><button type=\"button\" class=\"ui-list__row\" data-pick><span class=\"ui-list__title\">단면도</span><span class=\"ui-list__meta\">A-201</span><svg class=\"ui-icon\" data-size=\"s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></button></li></ul>"
     }
    ]
   },
