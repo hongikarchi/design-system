@@ -9223,7 +9223,7 @@
             "내려도 제목이 남는 목록",
             "날짜별 묶음"
           ],
-          "use": "긴 목록을 날짜나 종류로 묶어 보일 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로.",
+          "use": "긴 목록을 날짜나 종류로 묶어 보일 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로; 그 단추는 아이콘 단추나 글자 단추(ghost, s). 접을 까닭이 없는 묶음은 접지 않는 머리(fold=false)로. 제목이 길거나 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 묶음마다 머리 아래 짧은 설명(note)을 둘 수 있다.",
           "diff": {
             "list-view": "묶음 머리로 나뉜다",
             "tree-view": "한 층만 묶는다"
@@ -9238,6 +9238,18 @@
               "Row": [
                 "Button",
                 "Plain"
+              ],
+              "Fold": [
+                "True",
+                "False"
+              ],
+              "Lines": [
+                "One",
+                "Two"
+              ],
+              "Note": [
+                "False",
+                "True"
               ]
             }
           },
@@ -9251,23 +9263,41 @@
               "data-row": [
                 "button",
                 "plain"
+              ],
+              "data-fold": [
+                "true",
+                "false"
+              ],
+              "data-lines": [
+                "one",
+                "two"
+              ],
+              "data-note": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
             "header": "sticky",
-            "row": "button"
+            "row": "button",
+            "fold": "true",
+            "lines": "one",
+            "note": "false"
           },
           "parts": {
             "묶음 머리": "section-header",
             "수": "count",
+            "묶음 설명": "note",
             "줄": "row",
+            "글 묶음": "text",
             "제목": "title",
             "곁글": "meta",
             "동작": "action"
           },
           "slots": {},
           "tokens": [
+            "color/surface",
             "color/ground-2",
             "color/hover",
             "color/selected",

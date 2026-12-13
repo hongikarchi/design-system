@@ -3,7 +3,7 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/list-views.css';
 import { cx, dataProps } from '../../lib/ui/react';
 
-/** One row: its key, its title and what stands at its right (a time, a date, the only text in mono). */
+/** One row: its key, its title and its meta (a time, a date, in mono; with `lines="two"` under the title). */
 export interface GroupedListRow {
   id: string;
   title: ReactNode;
@@ -11,7 +11,8 @@ export interface GroupedListRow {
   /** Where the row goes. In a `button` list the row is then a link (<a>) and not a button; in a `plain` list the
       title is the link. */
   href?: string;
-  /** In a `plain` list: what is pressed at the row's end, a button part (an icon-only ghost `Button`, a `Kebab`). */
+  /** In a `plain` list: what is pressed at the row's end, a button part (an icon-only or a text ghost `Button` of size
+      `s`, a `Kebab`). */
   action?: ReactNode;
   /** The row's own data attributes (`'data-id': 'a101'`), written on the row element. */
   [data: `data-${string}`]: string | number | boolean | undefined;
@@ -20,10 +21,19 @@ export interface GroupedListRow {
 /** One group: its heading and its rows. `expanded: false` starts it closed. */
 export interface GroupedListGroup {
   id: string;
+  /** The heading; it may hold a `Tag` after its words, drawn in the text face. */
   title: ReactNode;
+  /** A short note under the heading (the registry's part `note`). */
+  note?: ReactNode;
   rows: GroupedListRow[];
   expanded?: boolean;
+  /** The group's own data attributes (`'data-stage': 'review'`), written on its section. */
+  [data: `data-${string}`]: string | number | boolean | undefined;
 }
+
+/** only the data-* of a loosely typed object */
+const dataOf = (o: object) =>
+  Object.fromEntries(Object.entries(o).filter(([k]) => k.startsWith('data-')));
 
 /** 그룹 리스트 (Grouped list): a long list in groups (today, yesterday), each under a heading with its count that
     closes and opens it. Registry: `grouped-list` in src/lib/ui/topics/list-views.ts. The caller gives it a height to
@@ -34,6 +44,15 @@ export interface GroupedListProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /** `button`: each row is pressed (a button, or a link with `href`). `plain`: a row is not pressed; what is pressed is
       its own `action` at the end (and its title, when it has `href`), so no button sits inside another. */
   row?: 'button' | 'plain';
+  /** `true`: each heading is a button that closes and opens its group. `false`: a plain heading; every group stays
+      open. */
+  fold?: 'true' | 'false';
+  /** `one`: the meta beside the title. `two`: the meta under the title, in the text face, up to two lines, so a long
+      title or meta is not cut short at once. */
+  lines?: 'one' | 'two';
+  /** Whether the groups have notes, written as data-note. It is worked out from the groups' `note`; a value given
+      here only changes the attribute, for pictures. */
+  note?: 'false' | 'true';
   /** The groups, in order. */
   groups: GroupedListGroup[];
   /** The current row's id, written as aria-current="true". Given, the selection is controlled; left out, the list
@@ -48,6 +67,9 @@ export interface GroupedListProps extends Omit<HTMLAttributes<HTMLDivElement>, '
 export function GroupedList({
   header = 'sticky',
   row = 'button',
+  fold = 'true',
+  lines = 'one',
+  note,
   groups,
   selected,
   defaultSelected,
@@ -73,56 +95,79 @@ export function GroupedList({
   return (
     <div
       className={cx('ui-grouped-list', className)}
-      {...dataProps({ header, row })}
+      {...dataProps({
+        header,
+        row,
+        fold,
+        lines,
+        note: note ?? String(groups.some((g) => g.note != null)),
+      })}
       tabIndex={0}
       role="region"
       {...rest}
     >
       {groups.map((g) => {
-        const open = !closed.has(g.id);
+        const folds = fold !== 'false';
+        const open = !folds || !closed.has(g.id);
+        const count = <span className="ui-grouped-list__count">{g.rows.length}</span>;
         return (
-          <section key={g.id} className="ui-grouped-list__group">
+          <section key={g.id} className="ui-grouped-list__group" {...dataOf(g)}>
             <h3>
-              <button
-                type="button"
-                className="ui-grouped-list__head"
-                aria-expanded={open}
-                onClick={() => toggle(g.id)}
-              >
-                {g.title}
-                <span>{g.rows.length}</span>
-              </button>
+              {folds ? (
+                <button
+                  type="button"
+                  className="ui-grouped-list__head"
+                  aria-expanded={open}
+                  onClick={() => toggle(g.id)}
+                >
+                  {g.title}
+                  {count}
+                </button>
+              ) : (
+                <span className="ui-grouped-list__head">
+                  {g.title}
+                  {count}
+                </span>
+              )}
             </h3>
+            {g.note != null && <p className="ui-grouped-list__note">{g.note}</p>}
             <div className="ui-grouped-list__rows" hidden={!open}>
               {g.rows.map(({ id, title, meta, href, action, ...more }) => {
                 // only the row's data-* go on it; any other key of a loosely typed row is left
-                const data = Object.fromEntries(
-                  Object.entries(more).filter(([k]) => k.startsWith('data-')),
-                );
+                const data = dataOf(more);
                 const at = id === current ? { 'aria-current': true } : {};
                 const metaEl = meta !== undefined && (
                   <span className="ui-grouped-list__meta">{meta}</span>
                 );
+                // with two lines the meta goes under the title, inside the text
+                const text = (titleEl: ReactNode) =>
+                  lines === 'two' ? (
+                    <span className="ui-grouped-list__text">
+                      {titleEl}
+                      {metaEl}
+                    </span>
+                  ) : (
+                    <>
+                      {titleEl}
+                      {metaEl}
+                    </>
+                  );
                 if (row === 'plain')
                   return (
                     <div key={id} className="ui-grouped-list__row" {...data} {...at}>
-                      {href !== undefined ? (
-                        <a className="ui-grouped-list__title" href={href}>
-                          {title}
-                        </a>
-                      ) : (
-                        <span className="ui-grouped-list__title">{title}</span>
+                      {text(
+                        href !== undefined ? (
+                          <a className="ui-grouped-list__title" href={href}>
+                            {title}
+                          </a>
+                        ) : (
+                          <span className="ui-grouped-list__title">{title}</span>
+                        ),
                       )}
-                      {metaEl}
                       {action != null && <span className="ui-grouped-list__action">{action}</span>}
                     </div>
                   );
-                const inner = (
-                  <>
-                    <span className="ui-grouped-list__title">{title}</span>
-                    {metaEl}
-                  </>
-                );
+                const inner = text(<span className="ui-grouped-list__title">{title}</span>);
                 return href !== undefined ? (
                   <a
                     key={id}

@@ -653,7 +653,7 @@
 	];
 	var listWho = [
 		"설계팀 이서연이 오늘 고침",
-		"구조팀 박도윤이 3일 전 고침",
+		"구조팀 박도윤이 3일 전 고침, 기둥 위치를 옮기고 계단 폭을 넓힘",
 		"설계팀 이서연이 지난주 고침"
 	];
 	var tableRows = [
@@ -10158,11 +10158,21 @@
 		["어제", [["종단면도", "17:40"], ["정면도", "09:12"]]],
 		["지난주", [["현장 사진", "12.03"], ["모형 사진", "12.02"]]]
 	];
-	var groupedList = (p) => {
+	var groupNotes = {
+		오늘: "12월 14일에 연 것",
+		어제: "12월 13일에 연 것",
+		지난주: "12월 1일부터 7일까지"
+	};
+	var groupWho = ["구조팀 박도윤이 고침", "설계팀 이서연이 고침"];
+	var groupedList = (p, data = groups, opt = {}) => {
 		const plain = p.row === "plain";
-		const row = (t, m) => {
-			const text = `<span class="ui-grouped-list__title">${t}</span><span class="ui-grouped-list__meta">${m}</span>`;
-			return plain ? `<div class="ui-grouped-list__row">${text}<span class="ui-grouped-list__action">${UI.button({
+		const two = p.lines === "two";
+		const fold = p.fold !== "false";
+		const notes = opt.notes || (p.note === "true" ? groupNotes : {});
+		const row = (t, m, k) => {
+			const meta = `<span class="ui-grouped-list__meta">${two ? `${m} · ${groupWho[k % 2]}` : m}</span>`;
+			const text = two ? `<span class="ui-grouped-list__text"><span class="ui-grouped-list__title">${t}</span>${meta}</span>` : `<span class="ui-grouped-list__title">${t}</span>${meta}`;
+			return plain ? `<div class="ui-grouped-list__row">${text}<span class="ui-grouped-list__action">${opt.action ? opt.action(t) : UI.button({
 				variant: "ghost",
 				size: "s",
 				icon: "only",
@@ -10170,7 +10180,11 @@
 				label: `${t} 더 보기`
 			})}</span></div>` : `<button type="button" class="ui-grouped-list__row" data-pick>${text}</button>`;
 		};
-		return `<div ${attrs$17("grouped-list", p)} data-ui="grouped-list${plain ? "" : " pick"}"${plain ? "" : " data-current=\"true\""} tabindex="0" role="region" aria-label="최근 연 도면">${groups.map(([h, rows]) => `<section class="ui-grouped-list__group"><h3><button type="button" class="ui-grouped-list__head" aria-expanded="true">${h}<span>${rows.length}</span></button></h3><div class="ui-grouped-list__rows">${rows.map(([t, m]) => row(t, m)).join("")}</div></section>`).join("")}</div>`;
+		const head = (h, n) => {
+			const inner = `${h}${opt.heads?.[h] || ""}<span class="ui-grouped-list__count">${n}</span>`;
+			return fold ? `<button type="button" class="ui-grouped-list__head" aria-expanded="true">${inner}</button>` : `<span class="ui-grouped-list__head">${inner}</span>`;
+		};
+		return `<div ${attrs$17("grouped-list", p)} data-ui="grouped-list${plain ? "" : " pick"}"${plain ? "" : " data-current=\"true\""} tabindex="0" role="region" aria-label="최근 연 도면">${data.map(([h, rows]) => `<section class="ui-grouped-list__group"><h3>${head(h, rows.length)}</h3>${notes[h] ? `<p class="ui-grouped-list__note">${notes[h]}</p>` : ""}<div class="ui-grouped-list__rows">${rows.map(([t, m], k) => row(t, m, k)).join("")}</div></section>`).join("")}</div>`;
 	};
 	var todo = [
 		["도면 번호 맞추기", true],
@@ -10642,14 +10656,17 @@
 					"내려도 제목이 남는 목록",
 					"날짜별 묶음"
 				],
-				use: "긴 목록을 날짜나 종류로 묶어 보일 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로.",
+				use: "긴 목록을 날짜나 종류로 묶어 보일 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로; 그 단추는 아이콘 단추나 글자 단추(ghost, s). 접을 까닭이 없는 묶음은 접지 않는 머리(fold=false)로. 제목이 길거나 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 묶음마다 머리 아래 짧은 설명(note)을 둘 수 있다.",
 				diff: {
 					"list-view": "묶음 머리로 나뉜다",
 					"tree-view": "한 층만 묶는다"
 				},
 				props: {
 					header: ["sticky", "plain"],
-					row: ["button", "plain"]
+					row: ["button", "plain"],
+					fold: ["true", "false"],
+					lines: ["one", "two"],
+					note: ["false", "true"]
 				},
 				needs: ["basics"],
 				labels: {
@@ -10658,18 +10675,30 @@
 					"header.plain": "같이 흘러감",
 					row: "줄",
 					button: "누르는 줄",
-					"row.plain": "누르지 않는 줄"
+					"row.plain": "누르지 않는 줄",
+					fold: "머리로 접기",
+					"fold.true": "접음",
+					"fold.false": "접지 않음",
+					lines: "곁글 자리",
+					one: "제목 옆",
+					two: "제목 아래",
+					note: "묶음 설명",
+					"note.true": "있음",
+					"note.false": "없음"
 				},
 				parts: {
 					"묶음 머리": "section-header",
 					수: "count",
+					"묶음 설명": "note",
 					줄: "row",
+					"글 묶음": "text",
 					제목: "title",
 					곁글: "meta",
 					동작: "action"
 				},
 				slots: {},
 				tokens: [
+					"color/surface",
 					"color/ground-2",
 					"color/hover",
 					"color/selected",
@@ -10685,7 +10714,28 @@
 					"line/hair"
 				],
 				wide: true,
-				render: (p) => `<div class="demo-list-views-frame">${groupedList(p)}</div>`
+				render: (p) => `<div class="demo-list-views-frame">${groupedList(p)}</div>`,
+				stage: () => `<div class="demo-list-views-frame" data-scroll>${groupedList({
+					header: "sticky",
+					row: "plain",
+					fold: "false",
+					lines: "two",
+					note: "false"
+				}, [["평면도", [["1층 평면도", "A-101"], ["2층 평면도", "A-102"]]], ["단면도", [["종단면도", "A-201"]]]], {
+					heads: {
+						평면도: UI.tag("ok", "승인"),
+						단면도: UI.tag("neutral", "초안")
+					},
+					notes: {
+						평면도: "구조 검토를 마친 판",
+						단면도: "아직 검토 전"
+					},
+					action: (t) => UI.button({
+						variant: "ghost",
+						size: "s",
+						label: "열기"
+					}).replace("<button", `<button aria-label="${t} 열기"`)
+				})}</div>`
 			},
 			{
 				id: "checklist",
@@ -10915,7 +10965,7 @@
 		});
 	});
 	UI.part("grouped-list", (el) => on$20(el, "click", (e) => {
-		const h = e.target.closest(".ui-grouped-list__head");
+		const h = e.target.closest("button.ui-grouped-list__head");
 		if (!h) return;
 		const open = h.getAttribute("aria-expanded") !== "true";
 		h.setAttribute("aria-expanded", String(open));

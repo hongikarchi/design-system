@@ -41,16 +41,24 @@ const more = (t: string) => (
     aria-label={`${t} 더 보기`}
   />
 );
+/** The registry's notes (note=true) and the longer meta of its two-line rows. */
+const notes: Record<string, string> = {
+  today: '12월 14일에 연 것',
+  yesterday: '12월 13일에 연 것',
+  week: '12월 1일부터 7일까지',
+};
+const who = ['구조팀 박도윤이 고침', '설계팀 이서연이 고침'];
 const sample = (p: Record<string, any>) => (
   <GroupedList
-    groups={
-      p.row === 'plain'
-        ? groups.map((g) => ({
-            ...g,
-            rows: g.rows.map((r) => ({ ...r, action: more(String(r.title)) })),
-          }))
-        : groups
-    }
+    groups={groups.map((g) => ({
+      ...g,
+      ...(p.note === 'true' ? { note: notes[g.id] } : {}),
+      rows: g.rows.map((r, k) => ({
+        ...r,
+        ...(p.lines === 'two' ? { meta: `${r.meta} · ${who[k % 2]}` } : {}),
+        ...(p.row === 'plain' ? { action: more(String(r.title)) } : {}),
+      })),
+    }))}
     aria-label="최근 연 도면"
     {...p}
   />
@@ -89,7 +97,7 @@ test('a closed group hides its rows; the current row is marked', () => {
     <GroupedList groups={[{ ...groups[0]!, expanded: false }, groups[1]!]} defaultSelected="s1" />,
   );
   expect(html).toMatch(
-    /aria-expanded="false">오늘<span>2<\/span><\/button><\/h3><div class="ui-grouped-list__rows" hidden="">/,
+    /aria-expanded="false">오늘<span class="ui-grouped-list__count">2<\/span><\/button><\/h3><div class="ui-grouped-list__rows" hidden="">/,
   );
   expect(html).toMatch(/aria-current="true"><span class="ui-grouped-list__title">종단면도<\/span>/);
 });
@@ -127,4 +135,34 @@ test('a row may be a link with its own data attributes; a plain row ends with it
   // the group head is one button, the row's action the other; neither holds a button
   expect(plain.match(/<button/g)).toHaveLength(2);
   expect(plain).not.toMatch(/<button[^>]*>(?:(?!<\/button>).)*<button/);
+});
+
+test('a head that does not fold is a plain heading, may hold a tag, and its group has a note and data-*', () => {
+  const html = renderToStaticMarkup(
+    <GroupedList
+      fold="false"
+      groups={[
+        {
+          id: 'g',
+          title: (
+            <>
+              평면도<span className="ui-tag">승인</span>
+            </>
+          ),
+          note: '구조 검토를 마친 판',
+          'data-stage': 'done',
+          expanded: false,
+          rows: [{ id: 'a', title: '1층 평면도', meta: 'A-101' }],
+        },
+      ]}
+    />,
+  );
+  expect(html).toContain('data-fold="false"');
+  expect(html).toContain('data-note="true"');
+  expect(html).toContain(
+    '<section class="ui-grouped-list__group" data-stage="done"><h3><span class="ui-grouped-list__head">평면도<span class="ui-tag">승인</span><span class="ui-grouped-list__count">1</span></span></h3><p class="ui-grouped-list__note">구조 검토를 마친 판</p><div class="ui-grouped-list__rows">',
+  );
+  // nothing folds it, so it is open even when asked to start closed
+  expect(html).not.toContain('hidden');
+  expect(html).not.toContain('aria-expanded');
 });
