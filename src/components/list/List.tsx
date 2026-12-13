@@ -1,8 +1,14 @@
 import {
+  cloneElement,
   createContext,
+  isValidElement,
   useContext,
+  useId,
+  useMemo,
   type ButtonHTMLAttributes,
   type HTMLAttributes,
+  type MouseEvent,
+  type ReactElement,
   type ReactNode,
 } from 'react';
 import '../../lib/ui/ui.css';
@@ -44,24 +50,28 @@ export function List({
   className,
   ...rest
 }: ListProps) {
+  const form = useMemo(() => ({ row, lines }), [row, lines]);
   return (
     <ul
       className={cx('ui-list', className)}
       {...dataProps({ leading, density, state, row, lines })}
       {...rest}
     >
-      <Form.Provider value={{ row, lines }}>{children}</Form.Provider>
+      <Form.Provider value={form}>{children}</Form.Provider>
     </ul>
   );
 }
 
 /** One row of a List: a button that leads with an icon or avatar, then the title, the meta and a trailing mark. In a
-    List with `row="plain"` the row is not a button, and ends with its `action`; with `lines="two"` the meta is under
-    the title. */
+    List with `row="plain"` the row is not a button but a div that ends with its `action`: the button's own attributes
+    and onClick are not passed to it (what is pressed is the action). With `lines="two"` the meta is under the
+    title. */
 export interface ListItemProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** The row cannot be chosen. Written as aria-disabled="true", not the button's own disabled: the row stays
       focusable so its `reason` is reached and read with it (the registry's state `disabled`). A press calls no
-      onClick. Its trailing mark is a lock unless `trailing` is given. */
+      onClick and goes no further, as a disabled button's would not. Its trailing mark is a lock unless `trailing` is
+      given. In a plain row it is the `action` that is unavailable: it gets aria-disabled="true", is described by the
+      reason, and a press on it does nothing. */
   disabled?: boolean;
   /** One line under the title saying why the row cannot be chosen (the registry's part `reason`). */
   reason?: ReactNode;
@@ -84,10 +94,16 @@ export interface ListItemProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 export function ListItem(props: ListItemProps) {
-  return listRow(props, useContext(Form));
+  return listRow(props, useContext(Form), useId());
 }
 
-/** A row drawn for the list's form; apart from ListItem so a test can call it without rendering. */
+/** A press on something unavailable: nothing happens, and it goes no further. */
+const stop = (e: MouseEvent) => {
+  e.preventDefault();
+  e.stopPropagation();
+};
+
+/** @internal A row drawn for the list's form, apart from ListItem so a test can press it without a DOM. */
 export function listRow(
   {
     leadingContent,
@@ -106,8 +122,11 @@ export function listRow(
     ...rest
   }: ListItemProps,
   { row, lines }: { row: 'button' | 'plain'; lines: 'one' | 'two' },
+  id: string,
 ) {
   const off = disabled || state === 'disabled';
+  const plain = row === 'plain';
+  const why = plain && off && reason != null ? `${id}-why` : undefined;
   const title = <span className="ui-list__title">{children}</span>;
   const metaEl = meta != null && <span className="ui-list__meta">{meta}</span>;
   const two = lines === 'two';
@@ -116,28 +135,54 @@ export function listRow(
     <span className="ui-list__text">
       {title}
       {two && metaEl}
-      {reason != null && <span className="ui-list__reason">{reason}</span>}
+      {reason != null && (
+        <span className="ui-list__reason" id={why}>
+          {reason}
+        </span>
+      )}
     </span>
   ) : (
     title
   );
-  if (row === 'plain')
+  if (plain) {
+    // what only a button has is left off the div
+    const {
+      autoFocus,
+      form,
+      formAction,
+      formEncType,
+      formMethod,
+      formNoValidate,
+      formTarget,
+      name,
+      value,
+      ...own
+    } = rest;
+    const act =
+      off && isValidElement(action)
+        ? cloneElement(action as ReactElement<Record<string, unknown>>, {
+            'aria-disabled': true,
+            ...(why ? { 'aria-describedby': why } : {}),
+            onClick: stop,
+          })
+        : action;
     return (
       <li>
         <div
-          {...(rest as HTMLAttributes<HTMLDivElement>)}
+          {...(own as HTMLAttributes<HTMLDivElement>)}
           className={cx('ui-list__row', className)}
           {...(state !== 'default' ? { 'data-state': state } : {})}
-          {...(off ? { 'aria-disabled': true } : {})}
+          {...(selected ? { 'aria-current': true } : {})}
         >
           {leadingContent}
           {text}
           {!two && metaEl}
-          {action != null && <span className="ui-list__action">{action}</span>}
+          {act != null && <span className="ui-list__action">{act}</span>}
           {trailing}
         </div>
       </li>
     );
+  }
   /* rest first, so nothing the caller passes undoes an unavailable row: it is always a plain button, says
      aria-disabled, and a press does nothing (not even submit a form) */
   return (
@@ -149,7 +194,7 @@ export function listRow(
         {...(state !== 'default' ? { 'data-state': state } : {})}
         {...(off ? { 'aria-disabled': true } : {})}
         {...(selected ? { 'aria-current': true } : {})}
-        onClick={off ? (e) => e.preventDefault() : onClick}
+        onClick={off ? stop : onClick}
         onClickCapture={off ? undefined : onClickCapture}
       >
         {leadingContent}

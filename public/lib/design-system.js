@@ -651,6 +651,11 @@
 		["1층 평면도", "A-101"],
 		["단면도", "A-201"]
 	];
+	var listWho = [
+		"설계팀 이서연이 오늘 고침",
+		"구조팀 박도윤이 3일 전 고침",
+		"설계팀 이서연이 지난주 고침"
+	];
 	var tableRows = [
 		[
 			"도면",
@@ -1046,16 +1051,17 @@
 					return `<ul ${attrs$28("list", p)}${plain ? "" : " data-ui=\"pick\" data-current=\"true\""}>${listRows.map(([t, m], i) => {
 						const off = i === 1 && p.state === "disabled";
 						const lead = p.leading === "icon" ? icon$31("file") : p.leading === "avatar" ? `<span class="ui-avatar" data-size="s">${t[0]}</span>` : "";
-						const meta = `<span class="ui-list__meta">${m}</span>`;
 						const two = p.lines === "two";
-						const under = (two ? meta : "") + (off ? "<span class=\"ui-list__reason\">다른 사람이 고치는 중</span>" : "");
+						const meta = `<span class="ui-list__meta">${two ? `${m} · ${listWho[i]}` : m}</span>`;
+						const why = off && plain ? UI.uid("list-why") : "";
+						const under = (two ? meta : "") + (off ? `<span class="ui-list__reason"${why ? ` id="${why}"` : ""}>다른 사람이 고치는 중</span>` : "");
 						const inner = `${lead}${under ? `<span class="ui-list__text"><span class="ui-list__title">${t}</span>${under}</span>` : `<span class="ui-list__title">${t}</span>`}${two ? "" : meta}`;
 						const st = i === 1 && p.state !== "default" ? ` data-state="${p.state}"` : "";
-						return plain ? `<li><div class="ui-list__row"${st}${off ? ` aria-disabled="true"` : ""}>${inner}<span class="ui-list__action">${button({
+						return plain ? `<li><div class="ui-list__row"${st}>${inner}<span class="ui-list__action">${button({
 							variant: "ghost",
 							size: "s",
-							label: "열기"
-						}).replace("<button", `<button aria-label="${t} 열기"`)}</span></div></li>` : `<li><button type="button" class="ui-list__row" data-pick${st}${off ? ` aria-disabled="true"` : ""}>${inner}${icon$31(off ? "lock" : "chevron-right", "s")}</button></li>`;
+							label: "연결"
+						}).replace("<button", `<button aria-label="${t} 연결"${why ? ` aria-disabled="true" aria-describedby="${why}"` : ""}`)}</span></div></li>` : `<li><button type="button" class="ui-list__row" data-pick${st}${off ? ` aria-disabled="true"` : ""}>${inner}${icon$31(off ? "lock" : "chevron-right", "s")}</button></li>`;
 					}).join("")}</ul>`;
 				}
 			},

@@ -131,6 +131,12 @@ const listRows: [string, string][] = [
   ['1층 평면도', 'A-101'],
   ['단면도', 'A-201'],
 ];
+/* the longer meta of a two-line list: who last changed the drawing, and when */
+const listWho = [
+  '설계팀 이서연이 오늘 고침',
+  '구조팀 박도윤이 3일 전 고침',
+  '설계팀 이서연이 지난주 고침',
+];
 const tableRows = [
   ['도면', 12, '완료'],
   ['모형', 3, '진행'],
@@ -370,7 +376,9 @@ export const basics: Topic = {
       wide: true,
       /* a row that cannot be chosen stays focusable (aria-disabled, not disabled); its reason is inside the row, so it
          is read with it. A plain row is not a button, so the action at its end is a button of its own, never one
-         inside another. With two lines the meta goes under the title, inside the text with the reason. */
+         inside another; when that row cannot be chosen, its action is what says so (aria-disabled, described by the
+         reason), since a div is not something that can be unavailable. With two lines the meta goes under the title,
+         inside the text with the reason, and may be long (who changed it, when). */
       render: (p) => {
         const plain = p.row === 'plain';
         return `<ul ${attrs('list', p)}${plain ? '' : ' data-ui="pick" data-current="true"'}>${listRows
@@ -382,18 +390,21 @@ export const basics: Topic = {
                 : p.leading === 'avatar'
                   ? `<span class="ui-avatar" data-size="s">${t[0]}</span>`
                   : '';
-            const meta = `<span class="ui-list__meta">${m}</span>`;
             const two = p.lines === 'two';
+            const meta = `<span class="ui-list__meta">${two ? `${m} · ${listWho[i]}` : m}</span>`;
+            const why = off && plain ? UI.uid('list-why') : '';
             const under =
               (two ? meta : '') +
-              (off ? '<span class="ui-list__reason">다른 사람이 고치는 중</span>' : '');
+              (off
+                ? `<span class="ui-list__reason"${why ? ` id="${why}"` : ''}>다른 사람이 고치는 중</span>`
+                : '');
             const text = under
               ? `<span class="ui-list__text"><span class="ui-list__title">${t}</span>${under}</span>`
               : `<span class="ui-list__title">${t}</span>`;
             const inner = `${lead}${text}${two ? '' : meta}`;
             const st = i === 1 && p.state !== 'default' ? ` data-state="${p.state}"` : '';
             return plain
-              ? `<li><div class="ui-list__row"${st}${off ? ` aria-disabled="true"` : ''}>${inner}<span class="ui-list__action">${button({ variant: 'ghost', size: 's', label: '열기' }).replace('<button', `<button aria-label="${t} 열기"`)}</span></div></li>`
+              ? `<li><div class="ui-list__row"${st}>${inner}<span class="ui-list__action">${button({ variant: 'ghost', size: 's', label: '연결' }).replace('<button', `<button aria-label="${t} 연결"${why ? ` aria-disabled="true" aria-describedby="${why}"` : ''}`)}</span></div></li>`
               : `<li><button type="button" class="ui-list__row" data-pick${st}${off ? ` aria-disabled="true"` : ''}>${inner}${icon(off ? 'lock' : 'chevron-right', 's')}</button></li>`;
           })
           .join('')}</ul>`;
