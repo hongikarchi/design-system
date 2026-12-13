@@ -432,15 +432,16 @@ button.demo-mini:hover {
    Under a coarse pointer (a phone, a tablet) a control of a UI part gets a hit area of --size-hit-touch both ways: an
    empty ::after, centred on it and as large as the control where the control is larger. Nothing seen moves or grows,
    and a fine pointer gets none of it. The control becomes the containing block (position: relative); the whole
-   selector is inside :where(), so a part's own position wins. Markup that is not a UI part's is left alone. A part
-   whose own ::after draws something (the sort button's chevron) takes it on ::before. Left out:
+   selector is inside :where(), so a part's own position wins. Markup that is not a UI part's is left alone. Left
+   out:
    - links whose ::after already covers their card (card, product card), and controls with a mark placed against an
      outer box (checkout steps, a markdown task's tick), which a relative position would move; links in
      running text;
    - controls that touch their neighbours (rows of a list, tree or menu, calendar days, stars, scale numbers, page
-     numbers, stacked ticks, the items of a menu bar) and buttons inside a field: the later one is drawn above the
-     earlier, so its invisible area would take taps from the earlier one's visible box. They reach a finger's size
-     only by growing, a change of look decided apart (issue #191; scripts/check/touch-targets.ts, WAITING).
+     numbers, stacked ticks, the items of a menu bar, the controls in a table's rows, and its sort buttons while a
+     row holds one) and buttons inside a field: the later one is drawn above the earlier, so its invisible area
+     would take taps from the earlier one's visible box. They reach a finger's size only by growing, a change of
+     look decided apart (issue #191; scripts/check/touch-targets.ts, WAITING).
    scripts/check/touch-targets.ts measures it at phone width, steals included. */
 @media (pointer: coarse) {
   :where(
@@ -511,12 +512,41 @@ button.demo-mini:hover {
         .ui-text-align *,
         .ui-edge-swipe *,
         .ui-fitts-law *,
+        .ui-table :is(th, td) *,
         .ui-search-bar__clear,
         .ui-password-field__toggle,
         .ui-color-picker__swatch,
         .ui-chip__remove,
         .ui-suggested-searches *
       )
+  ),
+  :where(
+    .ui-table:not(
+        :has(
+          :is(tbody, tfoot)
+            :is(
+              button,
+              a[href],
+              input,
+              select,
+              textarea,
+              summary,
+              label,
+              [role='button'],
+              [role='tab'],
+              [role='radio'],
+              [role='option'],
+              [role='menuitem'],
+              [role='menuitemradio'],
+              [role='switch'],
+              [role='checkbox'],
+              [tabindex]:not([tabindex='-1'])
+            )
+        )
+      )
+      thead
+      th
+      button:not(:disabled, [aria-disabled='true'])
   ) {
     position: relative;
   }
@@ -588,16 +618,20 @@ button.demo-mini:hover {
         .ui-text-align *,
         .ui-edge-swipe *,
         .ui-fitts-law *,
+        .ui-table :is(th, td) *,
         .ui-search-bar__clear,
         .ui-password-field__toggle,
         .ui-color-picker__swatch,
         .ui-chip__remove,
         .ui-suggested-searches *,
-        .ui-table th button,
         .ui-option-picker [role='radio']
       )
   )::after,
-  :where(.ui-table th button:not(:disabled, [aria-disabled='true']))::before {
+  /* a table's sort button draws its chevron on ::after, so it takes the area on ::before; only while no row (a row's
+     name in a th included) holds a control of its own, which the area would reach */
+  :where(
+      .ui-table:not(:has(:is(tbody, tfoot) :is(button, a[href], input, select, textarea, summary, label, [role='button'], [role='tab'], [role='radio'], [role='option'], [role='menuitem'], [role='menuitemradio'], [role='switch'], [role='checkbox'], [tabindex]:not([tabindex='-1'])))) thead th button:not(:disabled, [aria-disabled='true'])
+    )::before {
     content: '';
     position: absolute;
     inset: min(0px, calc((100% - var(--size-hit-touch)) / 2));

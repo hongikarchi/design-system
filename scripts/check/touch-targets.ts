@@ -2,12 +2,13 @@
 // "touch" block gives them a hit area of --size-hit-touch.
 //   node scripts/check/touch-targets.ts [--width 390] [--list]
 // The samples of the UI system are taken out of the catalogue's cells and laid one under another in a column as
-// wide as the phone, so nothing of the catalogue's own panes lies over them. For each target:
+// wide as the phone, so nothing of the catalogue's own panes lies over them; a compact and a regular table with two
+// buttons in every row are added, as a page's tables hold them and the table's own sample does not. For each target:
 // - from its centre, each of the four rays reaches half of --size-hit-touch on the target's own hit area, stops on
 //   another target's (two controls side by side share the room between them), or leaves the box that clips the part
 //   (a phone frame, a scrolling list: the edge of the screen); a ray that stops on dead space fails;
-// - the middle of its own box, and the points halfway from there to each edge, are its own (no neighbour's enlarged
-//   hit area takes them).
+// - the middle of its own box, the points halfway from there to each edge, and the points just inside each edge are
+//   its own (no neighbour's enlarged hit area takes them).
 // Not measured, each for its reason: catalogue frames (a .demo-* class, or no .ui-* part around it), links in running
 // text, disabled controls, scroll regions (they take focus, not taps). A target whose centre lies under something else
 // on purpose (a row's actions under its sliding face) is listed with --list, not failed. A text input counts its
@@ -99,6 +100,13 @@ const WAITING: Record<string, 'touching' | 'field' | 'covered'> = {
   // chips and counts that wrap onto a second row on a narrow screen (measured at 320px too)
   'status-count|button.ui-status-count': 'touching',
   'personalization|button.ui-chip': 'touching',
+  // a table whose rows hold controls: its sort buttons and its rows' controls lie a row apart (issue #229)
+  'table (compact table, buttons in cells)|button': 'touching',
+  'table (compact table, buttons in cells)|button.ui-button': 'touching',
+  'table (regular table, buttons in cells)|button': 'touching',
+  'table (regular table, buttons in cells)|button.ui-button': 'touching',
+  'table (regular table, links naming rows)|button': 'touching',
+  'table (regular table, links naming rows)|a': 'touching',
   // buttons inside or right against a field: their area would take the field's own edge
   'chip|button.ui-chip__remove': 'touching',
   'color-picker|button.ui-color-picker__swatch': 'touching',
@@ -175,6 +183,30 @@ const MEASURE = `(w) => {
     box.append(stage);
     host.append(box);
   }
+  // a table's own sample holds no control in its cells; a page's table often does (a row's buttons), so a compact
+  // and a regular one are laid out here with two buttons in every row
+  const table = [...UI.items.values()].find((it) => it.id === 'table');
+  for (const density of ['compact', 'regular']) {
+    const box = document.createElement('section');
+    box.dataset.id = 'table';
+    box.dataset.extra = density + ' table, buttons in cells';
+    box.style.cssText = 'display:block;padding:1rem';
+    box.innerHTML = table.render({ density, state: 'default', total: 'false', pin: 'none' });
+    for (const td of box.querySelectorAll('tbody tr > td:last-child'))
+      td.insertAdjacentHTML('beforeend',
+        UI.button({ variant: 'ghost', size: 's', label: '보기' }) +
+        UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'bookmark', label: '담기' }));
+    host.append(box);
+  }
+  // and one whose rows are named by links in a th, the first column, with no other control
+  const named = document.createElement('section');
+  named.dataset.id = 'table';
+  named.dataset.extra = 'regular table, links naming rows';
+  named.style.cssText = 'display:block;padding:1rem';
+  named.innerHTML = table.render({ density: 'regular', state: 'default', total: 'false', pin: 'none' });
+  for (const td of named.querySelectorAll('tbody tr > td:first-child'))
+    td.outerHTML = '<th scope="row"><a href="#">' + td.textContent + '</a></th>';
+  host.append(named);
   document.body.append(host);
   // moving a sample restarts its entry animations; a box half faded in stacks over its neighbours for a moment,
   // so the samples are measured settled (an endless animation cannot finish and is left running)
@@ -214,7 +246,7 @@ const MEASURE = `(w) => {
       if (!r.width || !r.height) continue;
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       const mine = (x, y) => { const h = document.elementFromPoint(x, y); return !!h && (h === owner || owner.contains(h)); };
-      const f = { id: sec.dataset.id, what: desc(owner), reach: [0, 0, 0, 0], short: [], stolen: false, covered: false };
+      const f = { id: sec.dataset.id + (sec.dataset.extra ? ' (' + sec.dataset.extra + ')' : ''), what: desc(owner), reach: [0, 0, 0, 0], short: [], stolen: false, covered: false };
       out.push(f);
       if (!mine(cx, cy)) {
         const by = document.elementFromPoint(cx, cy);
