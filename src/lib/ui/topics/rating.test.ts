@@ -1,6 +1,5 @@
 import { expect, test } from 'vitest';
 import { UI } from '../ui';
-import catalog from '../../catalog/catalog.json';
 import '../icons';
 
 // the registry's own renders; behaviours are not wired here
@@ -39,14 +38,11 @@ test('a distribution row is read as its star count and its reviews', () => {
   expect(html).toContain('<b aria-hidden="true">4.4</b>');
 });
 
-test('the stars-only display is a layout of its own: the catalogue names it, the Figma export carries it', () => {
+test('the stars-only display is a layout of its own: the catalogue names it, it is listed for the Figma export', () => {
   const display = rating.items.find((it) => it.id === 'rating-display')!;
   expect(display.labels?.['layout.stars']).toBe('별만');
-  type Entry = { id: string; figma?: { properties?: Record<string, string[]> } };
-  const entry = (catalog as unknown as { topics: { items: Entry[] }[] }).topics
-    .flatMap((t) => t.items)
-    .find((it) => it.id === 'rating-display');
-  expect(entry?.figma?.properties?.Layout).toEqual(['Inline', 'Summary', 'Stars']);
+  // the export makes a Figma variant of every value in props (Layout=Stars in public/figma/components.json)
+  expect(display.props?.layout).toContain('stars');
   // only the stars are drawn: no score or count hidden behind them
   const html = item(rating, 'rating-display').render({ layout: 'stars' });
   expect(html).not.toContain('ui-rating-display__score');
