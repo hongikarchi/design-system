@@ -24,20 +24,30 @@ const mini = (label: string, inner: string, extra = '') =>
 const closeBtn = (still: boolean) =>
   `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="닫기"${still ? '' : ' data-close'}>${icon('close')}</button>`;
 
-/* tab bar */
-const places: [string, string][] = [
+/* tab bar: with badge on, a place carries the dot (something new) or a count (how many wait) */
+const places: [string, string, (true | number)?][] = [
   ['home', '홈'],
-  ['folder', '도면'],
-  ['bell', '알림'],
+  ['folder', '도면', 3],
+  ['bell', '알림', true],
   ['settings', '설정'],
 ];
 const tabBar = (p: Props) => {
   const bare = p.labels === 'false' || p.side === 'left'; /* a rail has no room for words */
   return `<nav ${attrs('tab-bar', p)} aria-label="주 메뉴" data-ui="pick">${places
-    .map(
-      ([g, t], i) =>
-        `<button type="button" class="ui-tab-bar__item" data-pick${i === 0 ? ' aria-current="page"' : ''}${bare ? ` aria-label="${t}" title="${t}"` : ''}>${icon(g)}${p.badge === 'true' && g === 'bell' ? '<span class="ui-badge ui-tab-bar__badge" data-type="dot"></span>' : ''}${bare ? '' : `<span>${t}</span>`}</button>`,
-    )
+    .map(([g, t, mark], i) => {
+      const on = p.badge === 'true' ? mark : undefined;
+      const count = typeof on === 'number' && on > 0 ? (on > 99 ? '99+' : String(on)) : '';
+      /* the mark comes after the words, so a reader hears the name first; it is placed over the icon by CSS */
+      const sign =
+        on === true
+          ? '<span class="ui-badge ui-tab-bar__badge" data-type="dot"></span>'
+          : count
+            ? `<span class="ui-badge ui-tab-bar__badge" data-type="count">${count}</span>`
+            : '';
+      /* without words the count is said in the place's name */
+      const name = count ? `${t} ${count}` : t;
+      return `<button type="button" class="ui-tab-bar__item" data-pick${i === 0 ? ' aria-current="page"' : ''}${bare ? ` aria-label="${name}" title="${t}"` : ''}>${icon(g)}${bare ? '' : `<span>${t}</span>`}${sign}</button>`;
+    })
     .join('')}</nav>`;
 };
 
@@ -180,7 +190,7 @@ export const navigation: Topic = {
       props: { labels: ['true', 'false'], badge: ['false', 'true'], side: ['bottom', 'left'] },
       labels: {
         labels: '글자',
-        badge: '알림 점',
+        badge: '알림 표시',
         side: '자리',
         bottom: '아래 줄',
         left: '옆 레일',
@@ -191,8 +201,9 @@ export const navigation: Topic = {
         글자: 'label',
         '지금 표시': 'active-indicator',
         '알림 점': 'badge',
+        '알림 수': 'count',
       },
-      /* slots: none; the items come from a data prop, each with its icon, label and badge */
+      /* slots: none; the items come from a data prop, each with its icon, label, dot or count, and own props */
       slots: {},
       tokens: [
         'color/surface',
@@ -610,7 +621,7 @@ UI.part('navigation-screens', (el) => {
     const t = e.target.closest('[data-pick]');
     if (!t) return;
     $('.demo-navigation-view b', el).textContent =
-      t.textContent.trim() || t.getAttribute('aria-label');
+      t.getAttribute('title') || $('span:not(.ui-badge)', t)?.textContent || '';
     const dot = $('.ui-badge', t);
     if (dot) dot.remove();
   });

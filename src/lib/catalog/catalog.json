@@ -7293,7 +7293,8 @@
             "아이콘": "icon",
             "글자": "label",
             "지금 표시": "active-indicator",
-            "알림 점": "badge"
+            "알림 점": "badge",
+            "알림 수": "count"
           },
           "slots": {},
           "tokens": [

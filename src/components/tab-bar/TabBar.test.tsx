@@ -5,7 +5,7 @@ import { TabBar, type TabBarItem } from './TabBar';
 
 const items: TabBarItem[] = [
   { id: 'home', label: '홈', icon: 'home' },
-  { id: 'drawings', label: '도면', icon: 'folder' },
+  { id: 'drawings', label: '도면', icon: 'folder', badge: 3 },
   { id: 'news', label: '알림', icon: 'bell', badge: true },
   { id: 'settings', label: '설정', icon: 'settings' },
 ];
@@ -31,4 +31,44 @@ test('with badge the dot is on the places marked, and a chosen place is current'
   const html = renderToStaticMarkup(<TabBar items={items} badge="true" defaultSelected="news" />);
   expect(html).toContain('data-badge="true"');
   expect(html).toMatch(/aria-current="page">.*?<span class="ui-badge ui-tab-bar__badge"/);
+});
+
+test('a count is drawn on its place, and said in the name of a place without words', () => {
+  const html = renderToStaticMarkup(<TabBar items={items} badge="true" labels="false" />);
+  expect(html).toContain('aria-label="도면 3" title="도면"><svg class="ui-icon"');
+  expect(html).toContain('<span class="ui-badge ui-tab-bar__badge" data-type="count">3</span>');
+});
+
+test('each place takes its own props: a link with href, its own onClick, data-* and className', () => {
+  const html = renderToStaticMarkup(
+    <TabBar
+      items={[
+        { id: 'home', label: '홈', icon: 'home', href: '/home', 'data-place': 'home' },
+        { id: 'news', label: '알림', icon: 'bell', onClick: () => {}, className: 'wide' },
+      ]}
+    />,
+  );
+  expect(html).toMatch(
+    /<a href="\/home" data-place="home" class="ui-tab-bar__item" aria-current="page">/,
+  );
+  expect(html).toMatch(/<button type="button" class="ui-tab-bar__item wide">/);
+});
+
+test("a place's own props never undo the bar's: its name, the current place, and target only on a link", () => {
+  const html = renderToStaticMarkup(
+    <TabBar
+      labels="false"
+      badge="true"
+      items={[
+        { id: 'a', label: '홈', icon: 'home', 'aria-label': undefined, title: undefined },
+        { id: 'b', label: '도면', icon: 'folder', badge: 120, target: '_blank', rel: 'x' },
+        { id: 'c', label: '알림', icon: 'bell', badge: 2, 'aria-label': '새 알림' },
+      ]}
+    />,
+  );
+  expect(html).toContain('aria-current="page" aria-label="홈" title="홈"');
+  expect(html).toContain('aria-label="도면 99+"');
+  expect(html).toContain('data-type="count">99+</span>');
+  expect(html).not.toContain('target=');
+  expect(html).toContain('aria-label="새 알림 2"');
 });
