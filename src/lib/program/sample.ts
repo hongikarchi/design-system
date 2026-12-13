@@ -218,13 +218,14 @@ export const preset = {
   parts: items.filter((i) => i.kind === 'component').length,
 };
 
-/** What 코드에서 찾기 found in the competition page's code: literals outside its value files. */
+/** What 코드에서 찾기 found in the office website's code (its pages and styles, as 부품 names them): literals outside
+    its value files. */
 export const codeValues = [
   {
     kind: 'color',
     value: '#1a1a1a',
     count: 23,
-    where: ['src/styles/home.css:12', 'src/styles/news.css:4', 'src/pages/Entry.tsx:88'],
+    where: ['src/styles/home.css:12', 'src/styles/news.css:4', 'src/pages/Contact.tsx:88'],
   },
   {
     kind: 'color',
@@ -239,7 +240,7 @@ export const codeValues = [
     count: 31,
     where: ['src/styles/home.css:20', 'src/styles/news.css:9'],
   },
-  { kind: 'type', value: '28px', count: 4, where: ['src/pages/Entry.tsx:41'] },
+  { kind: 'type', value: '28px', count: 4, where: ['src/pages/Contact.tsx:41'] },
   {
     kind: 'space',
     value: '24px',
@@ -253,13 +254,13 @@ export const codeKinds: Record<string, string> = { color: '색', type: '글자 �
 export const codeParts = [
   { name: 'Hero', file: 'src/components/Hero.tsx', usedBy: ['src/pages/Home.tsx'] },
   {
-    name: 'EntryCard',
-    file: 'src/components/EntryCard.tsx',
-    usedBy: ['src/pages/Entries.tsx', 'src/pages/Home.tsx'],
+    name: 'NewsCard',
+    file: 'src/components/NewsCard.tsx',
+    usedBy: ['src/pages/News.tsx', 'src/pages/Home.tsx'],
   },
   { name: 'Footer', file: 'src/components/Footer.tsx', usedBy: ['src/App.tsx'] },
 ];
-export const skippedFiles = ['public/data/entries.json (2.4 MB)'];
+export const skippedFiles = ['public/data/news.json (2.4 MB)'];
 
 /** The map of the competition page, which keeps its values in its own files. */
 export const mapRows: Record<string, [string, string][]> = {
