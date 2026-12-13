@@ -40,6 +40,7 @@ node scripts/check/<script> [options]
 | `app-drive.ts` | presses through the catalogue: tree and views, search, the right panel, values, every interactive sample, the large template view | `--size 1600x900 --theme dark` | `N of N ok`, console clean |
 | `theme-shot.ts` | under a theme: UI elements still in default colours, pages that did not follow (sample) or lost their paper (dark), drawing paper not white; topics of all three systems and the template viewer | `<theme> [topic ... \| templates]` | `OK` |
 | `frame-sticky.ts` | the app frame's screen with a sticky header first in it, in the PC form at 1440 and the phone form at 390, with and without a top bar: the header stands at the screen's top before and after scrolling, edge to edge, and the next part follows a role gap below | | `OK` |
+| `touch-fields.ts` | under a finger (a phone with touch, so `pointer: coarse`), every field one types into in a UI item (its defaults, each single-prop variant, its stage) is set at `--type-input-touch` (16px) or more, since iOS Safari zooms into a smaller field; disabled and read-only fields are left out | | `OK` |
 | `draw-shot.ts` | a picture of every drawing item and each single-property variant | `<topic> [--theme dark]` | `OK` |
 | `draw-props-probe.ts` | every drawing item once per property value: no text or mark outside the sheet's view | | `OK` |
 | `pv-fit-probe.ts` | the right panel's drawing preview opens fitted with the whole mark inside; 크게 / 실제 크기 / 맞춤 work; each drawing description is one short line | `--size 1920x1080` | `OK` |

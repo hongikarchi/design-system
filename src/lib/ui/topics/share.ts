@@ -426,6 +426,7 @@ export const share: Topic = {
         'color/line-2',
         'color/danger',
         'type/body',
+        'type/input-touch',
         'space/1',
         'space/2',
         'size/control',

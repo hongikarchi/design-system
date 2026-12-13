@@ -484,6 +484,12 @@ dialog.ui-command-palette[open] {
   outline: 0;
   font-size: var(--type-body);
 }
+/* under a finger: the field's touch size (form.css, .ui-input), so iOS Safari does not zoom into it */
+@media (pointer: coarse) {
+  .ui-command-palette__field input {
+    font-size: var(--type-input-touch);
+  }
+}
 .ui-command-palette__field input::placeholder,
 .ui-command-palette__hint {
   color: var(--color-ink-3);

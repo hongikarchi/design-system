@@ -291,6 +291,12 @@ button.ui-qr-code:hover .ui-qr-code__tile {
   background: transparent;
   font-size: var(--type-body);
 }
+/* under a finger: the field's touch size (form.css, .ui-input), so iOS Safari does not zoom into it */
+@media (pointer: coarse) {
+  .ui-invite-field__input {
+    font-size: var(--type-input-touch);
+  }
+}
 .ui-invite-field__input::placeholder {
   color: var(--color-ink-4);
 }
