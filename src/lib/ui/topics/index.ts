@@ -18,6 +18,7 @@ import { menuIcons } from './menu-icons';
 import { listViews } from './list-views';
 import { rating } from './rating';
 import { share } from './share';
+import { content } from './content';
 import { layout } from './layout';
 import { webNav } from './web-nav';
 import { webHero } from './web-hero';
@@ -51,6 +52,7 @@ export const topics: Topic[] = [
   listViews,
   rating,
   share,
+  content,
   layout,
   webNav,
   webHero,

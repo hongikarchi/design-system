@@ -1818,6 +1818,72 @@
       "written": true
     },
     {
+      "id": "content",
+      "ko": "글과 사진",
+      "en": "Text and photos",
+      "group": "parts",
+      "kind": "component",
+      "written": true,
+      "items": [
+        {
+          "id": "markdown-view",
+          "ko": "마크다운 보기",
+          "en": "Markdown view",
+          "keywords": [
+            "제목과 목록이 있는 글",
+            "체크박스 할 일 목록",
+            "글 속 링크와 그림",
+            "메모 본문"
+          ],
+          "written": true
+        },
+        {
+          "id": "comment-item",
+          "ko": "댓글 한 개",
+          "en": "Comment item",
+          "keywords": [
+            "프로필과 이름과 시간",
+            "댓글 본문",
+            "사진이 붙은 댓글"
+          ],
+          "written": false
+        },
+        {
+          "id": "file-path",
+          "ko": "파일 경로 줄",
+          "en": "File path",
+          "keywords": [
+            "고정폭 글자 경로",
+            "복사 단추가 붙은 경로",
+            "폴더 위치 한 줄"
+          ],
+          "written": false
+        },
+        {
+          "id": "photo-attachment",
+          "ko": "사진 첨부",
+          "en": "Photo attachment",
+          "keywords": [
+            "작은 사진과 빼기 단추",
+            "올리는 중 막대",
+            "사진 설명 칸"
+          ],
+          "written": false
+        },
+        {
+          "id": "photo-viewer",
+          "ko": "사진 크게 보기",
+          "en": "Photo viewer",
+          "keywords": [
+            "사진 한 장을 크게",
+            "검은 바탕 위 사진",
+            "설명과 올린 사람"
+          ],
+          "written": false
+        }
+      ]
+    },
+    {
       "id": "code",
       "ko": "코드 보기",
       "en": "Code",
