@@ -277,6 +277,7 @@ export const indicators: Topic = {
         over: '기준 넘음',
       },
       parts: { 이름: 'label', 길: 'track', 채움: 'fill', 눈금: 'limit', 값: 'value', 기준: 'note' },
+      slots: { children: 'label' },
       tokens: [
         'color/ink',
         'color/ink-2',
@@ -325,6 +326,8 @@ export const indicators: Topic = {
       props: { density: ['regular', 'compact'] },
       labels: { regular: '보통', compact: '촘촘히' },
       parts: { 줄: 'row', '가로 막대 측정기': 'linear-meter' },
+      /* slots: none; the rows come from a data prop, each a linear meter's name and values */
+      slots: {},
       tokens: ['color/line', 'space/1', 'space/2', 'space/3', 'line/hair'],
       wide: true,
       render: (p) => meterList(p),

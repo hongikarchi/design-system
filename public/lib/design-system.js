@@ -909,7 +909,18 @@
 					숫자: "figure",
 					단위: "unit",
 					변화: "delta",
+					"비교 대상": "since",
 					기준: "time"
+				},
+				slots: {
+					children: "figure",
+					props: [
+						"label",
+						"unit",
+						"delta",
+						"since",
+						"time"
+					]
 				},
 				tokens: [
 					"color/surface",
@@ -1107,6 +1118,7 @@
 					이름: "key",
 					값: "value"
 				},
+				slots: {},
 				tokens: [
 					"color/ink",
 					"color/ink-3",
@@ -6742,6 +6754,7 @@
 					값: "value",
 					기준: "note"
 				},
+				slots: { children: "label" },
 				tokens: [
 					"color/ink",
 					"color/ink-2",
@@ -6809,6 +6822,7 @@
 					줄: "row",
 					"가로 막대 측정기": "linear-meter"
 				},
+				slots: {},
 				tokens: [
 					"color/line",
 					"space/1",
@@ -10256,6 +10270,7 @@
 					전: "before",
 					후: "after"
 				},
+				slots: { props: ["who", "time"] },
 				tokens: [
 					"color/ground-2",
 					"color/hover",
