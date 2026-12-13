@@ -156,7 +156,8 @@ const changeEntry = (
 
 /* tree view: rows that open the rows under them, indented one step per level. Each row is a treeitem (a button with
    its aria-level; a branch says aria-expanded and is followed by its role="group"); the li around it is no list item.
-   One row is the tree's Tab stop (tabindex 0, the first at the start); the arrow keys move among the rows. */
+   One row is the tree's Tab stop (tabindex 0, the first at the start); the arrow keys move among the rows. A tree is
+   named (aria-label). It navigates rather than selects: the picked leaf is aria-current. */
 const node = (
   name: string,
   depth: number,
@@ -164,14 +165,15 @@ const node = (
   open?: boolean | number,
   count?: number,
   sel?: string,
+  tab?: boolean,
 ) =>
   kids
-    ? `<li role="none"><button type="button" class="ui-tree-view__row" role="treeitem" aria-level="${depth + 1}" tabindex="-1" style="--_depth:${depth}" aria-expanded="${open}"${sel || ''}><span class="ui-tree-view__chev">${icon('chevron-right')}</span>${icon('folder')}<span class="ui-tree-view__name">${name}</span><span class="ui-tree-view__count">${UI.countWords(count!)}</span></button><ul role="group"${open ? '' : ' hidden'}>${kids}</ul></li>`
+    ? `<li role="none"><button type="button" class="ui-tree-view__row" role="treeitem" aria-level="${depth + 1}" tabindex="${tab ? 0 : -1}" style="--_depth:${depth}" aria-expanded="${open}"${sel || ''}><span class="ui-tree-view__chev">${icon('chevron-right')}</span>${icon('folder')}<span class="ui-tree-view__name">${name}</span><span class="ui-tree-view__count">${UI.countWords(count!)}</span></button><ul role="group"${open ? '' : ' hidden'}>${kids}</ul></li>`
     : `<li role="none"><button type="button" class="ui-tree-view__row" role="treeitem" aria-level="${depth + 1}" tabindex="-1" data-leaf style="--_depth:${depth}"${sel || ''}><span class="ui-tree-view__chev"></span>${icon('file')}<span class="ui-tree-view__name">${name}</span></button></li>`;
 const treeView = (p: Props) => {
   const s = p.state !== 'default' ? ` data-state="${p.state}"` : '';
   const open = p.expanded === 'true';
-  return `<ul ${attrs('tree-view', p)} role="tree" data-ui="tree-view">${(
+  return `<ul ${attrs('tree-view', p)} role="tree" aria-label="파일" data-ui="tree-view">${
     node(
       '도면',
       0,
@@ -179,8 +181,10 @@ const treeView = (p: Props) => {
         node('단면도', 1, node('종단면도', 2), false, 1),
       true,
       3,
+      '',
+      true,
     ) + node('모형', 0, node('1:200 모형', 1), false, 1)
-  ).replace('tabindex="-1"', 'tabindex="0"')}</ul>`;
+  }</ul>`;
 };
 
 /* grouped list: rows under headings that stay on top while their rows scroll */
@@ -903,10 +907,8 @@ UI.part('kanban', (el) => {
 /* tree view: a press on a row with rows under it opens or closes them; a press on a leaf picks it.
    Arrow keys: right opens, left closes, up and down move between visible rows. */
 UI.part('tree-view', (el) => {
-  const rows = () =>
-    $$('.ui-tree-view__row', el).filter((r) =>
-      r.checkVisibility ? r.checkVisibility() : r.offsetParent,
-    );
+  // the rows shown: none under a closed branch's hidden group
+  const rows = () => $$('.ui-tree-view__row', el).filter((r) => !r.closest('[hidden]'));
   /* the row last reached is the tree's one Tab stop */
   const stop = (r: El) =>
     $$('.ui-tree-view__row', el).forEach((x) => x.setAttribute('tabindex', x === r ? '0' : '-1'));
@@ -917,6 +919,8 @@ UI.part('tree-view', (el) => {
   on(el, 'click', (e) => {
     const r = e.target.closest('.ui-tree-view__row');
     if (!r) return;
+    // the row pressed is the Tab stop, also where a click does not focus (Safari); a closed branch keeps it too
+    stop(r);
     if (r.hasAttribute('data-leaf')) {
       $$('.ui-tree-view__row', el).forEach((x) => x.removeAttribute('aria-current'));
       r.setAttribute('aria-current', 'true');
@@ -925,12 +929,10 @@ UI.part('tree-view', (el) => {
     const open = r.getAttribute('aria-expanded') !== 'true';
     r.setAttribute('aria-expanded', String(open));
     r.nextElementSibling.hidden = !open;
-    // closing a branch can hide the Tab stop; the branch takes it
-    if (!open) stop(r);
   });
   on(el, 'keydown', (e) => {
     const r = e.target.closest('.ui-tree-view__row');
-    const move = r && treeMove(e.key, r, rows());
+    const move = r && !e.defaultPrevented && treeMove(e, r, rows());
     if (!move) return;
     e.preventDefault();
     if (move.toggle) r.click();

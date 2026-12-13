@@ -10,11 +10,25 @@ export interface TreeMove {
 
 const level = (r: HTMLElement) => Number(r.getAttribute('aria-level')) || 1;
 
-/** What `key` does on `row` among the rows shown: null when it is not a key of the tree; an empty move when it is one
+/** The parts of a key event the tree reads; a DOM KeyboardEvent and a React one both fit. */
+export interface TreeKey {
+  key: string;
+  altKey?: boolean;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+}
+
+/** What `key` does on `row` among the rows shown: null when it is not a key of the tree (a key held with Alt, Ctrl or
+    Cmd is the browser's, such as Alt+Left for Back); an empty move when it is one
     with nothing to do (the first row and ArrowUp), so the page does not scroll. Down and Up move one row; Home and End
     go to the first and last; Right opens a closed branch or moves into an open one; Left closes an open branch or moves
     to the row above it in the tree. */
-export function treeMove(key: string, row: HTMLElement, shown: HTMLElement[]): TreeMove | null {
+export function treeMove(
+  { key, altKey, ctrlKey, metaKey }: TreeKey,
+  row: HTMLElement,
+  shown: HTMLElement[],
+): TreeMove | null {
+  if (altKey || ctrlKey || metaKey) return null;
   const i = shown.indexOf(row);
   const open = row.getAttribute('aria-expanded');
   switch (key) {

@@ -10083,11 +10083,13 @@
 	});
 	// src/lib/ui/tree-keys.ts
 	var level$1 = (r) => Number(r.getAttribute("aria-level")) || 1;
-	/** What `key` does on `row` among the rows shown: null when it is not a key of the tree; an empty move when it is one
+	/** What `key` does on `row` among the rows shown: null when it is not a key of the tree (a key held with Alt, Ctrl or
+	Cmd is the browser's, such as Alt+Left for Back); an empty move when it is one
 	with nothing to do (the first row and ArrowUp), so the page does not scroll. Down and Up move one row; Home and End
 	go to the first and last; Right opens a closed branch or moves into an open one; Left closes an open branch or moves
 	to the row above it in the tree. */
-	function treeMove(key, row, shown) {
+	function treeMove({ key, altKey, ctrlKey, metaKey }, row, shown) {
+		if (altKey || ctrlKey || metaKey) return null;
 		const i = shown.indexOf(row);
 		const open = row.getAttribute("aria-expanded");
 		switch (key) {
@@ -10240,11 +10242,11 @@
 		const field = ([k, a, b, mono]) => `<div class="ui-change-entry__field"><dt>${k}</dt><dd>${v.layout === "stacked" ? `<span class="ui-change-entry__line"><i aria-hidden="true">−</i>${val("before", a, mono)}</span><span class="ui-change-entry__line"><i aria-hidden="true">+</i>${val("after", b, mono)}</span>` : `${val("before", a, mono)}${icon$20("arrow-right", "s")}${val("after", b, mono)}`}</dd></div>`;
 		return `<details ${attrs$17("change-entry", v)}${v.expanded === "true" ? " open" : ""}><summary class="ui-change-entry__head"${v.state === "hover" ? " data-state=\"hover\"" : ""}><span class="ui-change-entry__who" aria-hidden="true">${who}</span><b>${name}</b><span class="ui-change-entry__count">필드 ${rows.length}개</span><time class="ui-change-entry__time" datetime="${at}">${time}</time>${icon$20("chevron-down", "s")}</summary><dl class="ui-change-entry__fields">${rows.map(field).join("")}</dl></details>`;
 	};
-	var node = (name, depth, kids, open, count, sel) => kids ? `<li role="none"><button type="button" class="ui-tree-view__row" role="treeitem" aria-level="${depth + 1}" tabindex="-1" style="--_depth:${depth}" aria-expanded="${open}"${sel || ""}><span class="ui-tree-view__chev">${icon$20("chevron-right")}</span>${icon$20("folder")}<span class="ui-tree-view__name">${name}</span><span class="ui-tree-view__count">${UI.countWords(count)}</span></button><ul role="group"${open ? "" : " hidden"}>${kids}</ul></li>` : `<li role="none"><button type="button" class="ui-tree-view__row" role="treeitem" aria-level="${depth + 1}" tabindex="-1" data-leaf style="--_depth:${depth}"${sel || ""}><span class="ui-tree-view__chev"></span>${icon$20("file")}<span class="ui-tree-view__name">${name}</span></button></li>`;
+	var node = (name, depth, kids, open, count, sel, tab) => kids ? `<li role="none"><button type="button" class="ui-tree-view__row" role="treeitem" aria-level="${depth + 1}" tabindex="${tab ? 0 : -1}" style="--_depth:${depth}" aria-expanded="${open}"${sel || ""}><span class="ui-tree-view__chev">${icon$20("chevron-right")}</span>${icon$20("folder")}<span class="ui-tree-view__name">${name}</span><span class="ui-tree-view__count">${UI.countWords(count)}</span></button><ul role="group"${open ? "" : " hidden"}>${kids}</ul></li>` : `<li role="none"><button type="button" class="ui-tree-view__row" role="treeitem" aria-level="${depth + 1}" tabindex="-1" data-leaf style="--_depth:${depth}"${sel || ""}><span class="ui-tree-view__chev"></span>${icon$20("file")}<span class="ui-tree-view__name">${name}</span></button></li>`;
 	var treeView = (p) => {
 		const s = p.state !== "default" ? ` data-state="${p.state}"` : "";
 		const open = p.expanded === "true";
-		return `<ul ${attrs$17("tree-view", p)} role="tree" data-ui="tree-view">${(node("도면", 0, node("평면도", 1, node("1층 평면도", 2, null, 0, 0, s) + node("2층 평면도", 2), open, 2) + node("단면도", 1, node("종단면도", 2), false, 1), true, 3) + node("모형", 0, node("1:200 모형", 1), false, 1)).replace("tabindex=\"-1\"", "tabindex=\"0\"")}</ul>`;
+		return `<ul ${attrs$17("tree-view", p)} role="tree" aria-label="파일" data-ui="tree-view">${node("도면", 0, node("평면도", 1, node("1층 평면도", 2, null, 0, 0, s) + node("2층 평면도", 2), open, 2) + node("단면도", 1, node("종단면도", 2), false, 1), true, 3, "", true) + node("모형", 0, node("1:200 모형", 1), false, 1)}</ul>`;
 	};
 	var groups = [
 		["오늘", [["1층 평면도", "14:20"], ["배치도", "11:05"]]],
@@ -11058,7 +11060,7 @@
 		});
 	});
 	UI.part("tree-view", (el) => {
-		const rows = () => $$$18(".ui-tree-view__row", el).filter((r) => r.checkVisibility ? r.checkVisibility() : r.offsetParent);
+		const rows = () => $$$18(".ui-tree-view__row", el).filter((r) => !r.closest("[hidden]"));
 		const stop = (r) => $$$18(".ui-tree-view__row", el).forEach((x) => x.setAttribute("tabindex", x === r ? "0" : "-1"));
 		on$20(el, "focusin", (e) => {
 			const r = e.target.closest(".ui-tree-view__row");
@@ -11067,6 +11069,7 @@
 		on$20(el, "click", (e) => {
 			const r = e.target.closest(".ui-tree-view__row");
 			if (!r) return;
+			stop(r);
 			if (r.hasAttribute("data-leaf")) {
 				$$$18(".ui-tree-view__row", el).forEach((x) => x.removeAttribute("aria-current"));
 				r.setAttribute("aria-current", "true");
@@ -11075,11 +11078,10 @@
 			const open = r.getAttribute("aria-expanded") !== "true";
 			r.setAttribute("aria-expanded", String(open));
 			r.nextElementSibling.hidden = !open;
-			if (!open) stop(r);
 		});
 		on$20(el, "keydown", (e) => {
 			const r = e.target.closest(".ui-tree-view__row");
-			const move = r && treeMove(e.key, r, rows());
+			const move = r && !e.defaultPrevented && treeMove(e, r, rows());
 			if (!move) return;
 			e.preventDefault();
 			if (move.toggle) r.click();

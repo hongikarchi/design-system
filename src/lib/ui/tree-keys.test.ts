@@ -21,7 +21,7 @@ const plans = row('도면', 1, true),
   model = row('모형', 1);
 const shown = [plans, floor, first, section, model];
 const to = (key: string, r: HTMLElement) =>
-  (treeMove(key, r, shown)?.to as { name?: string } | undefined)?.name;
+  (treeMove({ key }, r, shown)?.to as { name?: string } | undefined)?.name;
 
 test('down and up move one shown row; home and end go to the ends', () => {
   expect(to('ArrowDown', floor)).toBe('1층 평면도');
@@ -29,23 +29,30 @@ test('down and up move one shown row; home and end go to the ends', () => {
   expect(to('Home', section)).toBe('도면');
   expect(to('End', plans)).toBe('모형');
   // at an end there is nothing to do, but the key is still the tree's (the page does not scroll)
-  expect(treeMove('ArrowUp', plans, shown)).toEqual({ to: undefined });
+  expect(treeMove({ key: 'ArrowUp' }, plans, shown)).toEqual({ to: undefined });
 });
 
 test('right opens a closed branch or goes into an open one; on a leaf it does nothing', () => {
-  expect(treeMove('ArrowRight', section, shown)).toEqual({ toggle: true });
+  expect(treeMove({ key: 'ArrowRight' }, section, shown)).toEqual({ toggle: true });
   expect(to('ArrowRight', plans)).toBe('평면도');
-  expect(treeMove('ArrowRight', first, shown)).toEqual({});
+  expect(treeMove({ key: 'ArrowRight' }, first, shown)).toEqual({});
 });
 
 test('left closes an open branch, or goes up to the row above in the tree', () => {
-  expect(treeMove('ArrowLeft', floor, shown)).toEqual({ toggle: true });
+  expect(treeMove({ key: 'ArrowLeft' }, floor, shown)).toEqual({ toggle: true });
   expect(to('ArrowLeft', first)).toBe('평면도');
   expect(to('ArrowLeft', section)).toBe('도면');
   expect(to('ArrowLeft', plans)).toBeUndefined();
 });
 
 test("any other key is not the tree's", () => {
-  expect(treeMove('Enter', plans, shown)).toBeNull();
-  expect(treeMove('a', plans, shown)).toBeNull();
+  expect(treeMove({ key: 'Enter' }, plans, shown)).toBeNull();
+  expect(treeMove({ key: 'a' }, plans, shown)).toBeNull();
+});
+
+test("a key held with Alt, Ctrl or Cmd is the browser's (Alt+Left goes back)", () => {
+  expect(treeMove({ key: 'ArrowLeft', altKey: true }, floor, shown)).toBeNull();
+  expect(treeMove({ key: 'ArrowDown', ctrlKey: true }, floor, shown)).toBeNull();
+  expect(treeMove({ key: 'End', metaKey: true }, floor, shown)).toBeNull();
+  expect(treeMove({ key: 'ArrowDown', altKey: false }, floor, shown)).not.toBeNull();
 });
