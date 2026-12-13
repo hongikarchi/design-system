@@ -394,6 +394,18 @@
           "written": true
         },
         {
+          "id": "number-field",
+          "ko": "숫자 필드",
+          "en": "Number field",
+          "keywords": [
+            "단위가 붙은 숫자 칸",
+            "세 자리마다 쉼표",
+            "면적 적는 칸",
+            "금액 적는 곳"
+          ],
+          "written": true
+        },
+        {
           "id": "file-upload",
           "ko": "파일 업로드",
           "en": "File upload",

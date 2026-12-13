@@ -1094,6 +1094,58 @@
    ]
   },
   {
+   "id": "number-field",
+   "component": "Form / Number field",
+   "css": [
+    "src/tokens/ui/tokens.raw.css",
+    "src/tokens/ui/tokens.semantic.css",
+    "src/lib/ui/ui.css",
+    "src/lib/ui/topics/form.css"
+   ],
+   "variants": [
+    {
+     "figma": "State=Default",
+     "changed": {},
+     "html": "<label class=\"ui-number-field\" data-state=\"default\" data-ui=\"number-field\" data-max=\"1000000\"><span class=\"ui-label\">연면적</span><span class=\"ui-number-field__box\"><input class=\"ui-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" value=\"12,480\"><span class=\"ui-number-field__unit\">㎡</span></span><span class=\"ui-help\">건축물대장에 적힌 연면적</span></label>"
+    },
+    {
+     "figma": "State=Hover",
+     "changed": {
+      "state": "hover"
+     },
+     "html": "<label class=\"ui-number-field\" data-state=\"hover\" data-ui=\"number-field\" data-max=\"1000000\"><span class=\"ui-label\">연면적</span><span class=\"ui-number-field__box\"><input class=\"ui-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" value=\"12,480\"><span class=\"ui-number-field__unit\">㎡</span></span><span class=\"ui-help\">건축물대장에 적힌 연면적</span></label>"
+    },
+    {
+     "figma": "State=Focus",
+     "changed": {
+      "state": "focus"
+     },
+     "html": "<label class=\"ui-number-field\" data-state=\"focus\" data-ui=\"number-field\" data-max=\"1000000\"><span class=\"ui-label\">연면적</span><span class=\"ui-number-field__box\"><input class=\"ui-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" value=\"12,480\"><span class=\"ui-number-field__unit\">㎡</span></span><span class=\"ui-help\">건축물대장에 적힌 연면적</span></label>"
+    },
+    {
+     "figma": "State=Error",
+     "changed": {
+      "state": "error"
+     },
+     "html": "<label class=\"ui-number-field\" data-state=\"error\" data-ui=\"number-field\" data-max=\"1000000\"><span class=\"ui-label\">연면적</span><span class=\"ui-number-field__box\"><input class=\"ui-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" value=\"1,250,000\" aria-invalid=\"true\"><span class=\"ui-number-field__unit\">㎡</span></span><span class=\"ui-help\" data-tone=\"error\" data-note=\"건축물대장에 적힌 연면적\"><svg class=\"ui-icon\" data-size=\"s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg>1,000,000보다 클 수 없습니다</span></label>"
+    },
+    {
+     "figma": "State=Disabled",
+     "changed": {
+      "state": "disabled"
+     },
+     "html": "<label class=\"ui-number-field\" data-state=\"disabled\" data-ui=\"number-field\" data-max=\"1000000\"><span class=\"ui-label\">연면적</span><span class=\"ui-number-field__box\"><input class=\"ui-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" value=\"12,480\" disabled><span class=\"ui-number-field__unit\">㎡</span></span><span class=\"ui-help\">건축물대장에 적힌 연면적</span></label>"
+    },
+    {
+     "figma": "State=Readonly",
+     "changed": {
+      "state": "readonly"
+     },
+     "html": "<label class=\"ui-number-field\" data-state=\"readonly\" data-ui=\"number-field\" data-max=\"1000000\"><span class=\"ui-label\">연면적</span><span class=\"ui-number-field__box\"><input class=\"ui-input\" type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" value=\"12,480\" readonly><span class=\"ui-number-field__unit\">㎡</span></span><span class=\"ui-help\">건축물대장에 적힌 연면적</span></label>"
+    }
+   ]
+  },
+  {
    "id": "file-upload",
    "component": "Form / File upload",
    "css": [

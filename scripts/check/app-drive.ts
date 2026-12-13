@@ -79,7 +79,8 @@ ok(
 await page.click('.tree__row[data-topic="form"]');
 await page.waitForTimeout(200);
 ok(
-  (await page.locator('.cell[data-id]:visible').count()) === 10,
+  (await page.locator('.cell[data-id]:visible').count()) ===
+    Number(await page.locator('.tree__row[data-topic="form"] > i').textContent()),
   'a topic in the tree shows only its cells',
 );
 ok(
