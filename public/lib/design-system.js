@@ -9966,9 +9966,15 @@
 				panel.style.left = Math.max(8, Math.min(left, innerWidth - p.width - 8)) + "px";
 				panel.style.top = top + "px";
 			};
-			const moved = (e) => {
-				if (!(e.target instanceof Node && panel.contains(e.target))) panel.hidePopover();
+			const stop = () => {
+				removeEventListener("scroll", moved, true);
+				removeEventListener("resize", moved);
 			};
+			function moved(e) {
+				if (!panel.isConnected) return stop();
+				const t = e.target;
+				if (e.type === "resize" || t === document || t instanceof Node && t.contains(b)) panel.hidePopover();
+			}
 			on$21(panel, "toggle", (e) => {
 				const open = e.newState === "open";
 				b.setAttribute("aria-expanded", String(open));
@@ -9978,10 +9984,7 @@
 					if (f) f.focus();
 					addEventListener("scroll", moved, true);
 					addEventListener("resize", moved);
-				} else {
-					removeEventListener("scroll", moved, true);
-					removeEventListener("resize", moved);
-				}
+				} else stop();
 			});
 			on$21(panel, "keydown", (e) => UI.rove(panel, "[role^=menuitem]", e));
 			on$21(panel, "click", (e) => {
