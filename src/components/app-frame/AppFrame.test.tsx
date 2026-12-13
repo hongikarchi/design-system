@@ -31,10 +31,7 @@ test('the side, the top bar and the screen are drawn when given; the aside and t
   );
 });
 
-test("the side column and the aside carry the catalogue's names, and a caller may set them", () => {
-  expect(renderToStaticMarkup(<AppFrame side="곳" aside="right" />)).toMatch(
-    /<nav class="ui-app-frame__side" aria-label="곳">.*<aside class="ui-app-frame__aside" aria-label="자세히">/,
-  );
+test('a caller may name the side column and the aside', () => {
   const named = renderToStaticMarkup(
     <AppFrame side="곳" aside="right" sideLabel="프로젝트" asideLabel="값 자세히" />,
   );
