@@ -13,8 +13,9 @@ test('the root matches the registry for the defaults and every single-prop varia
           {...p}
           label="연면적"
           unit="㎡"
+          decimals={2}
           max={1000000}
-          defaultValue={12480}
+          defaultValue={12480.25}
           helperText="건축물대장에 적힌 연면적"
         />
       ),
@@ -45,4 +46,19 @@ test('className and handlers go to the input, not the label', () => {
   expect(html).toMatch(
     /<label class="ui-number-field"[^>]*><span class="ui-number-field__box"><input[^>]*class="ui-input wide"[^>]*name="area"/,
   );
+});
+
+test('decimals: the number is shown with its places and the keypad has a point', () => {
+  const html = renderToStaticMarkup(<NumberField decimals={1} defaultValue={4.5} unit="%" />);
+  expect(html).toContain('value="4.5"');
+  expect(html).toContain('data-value="4.5"');
+  expect(html).toContain('inputMode="decimal"');
+  expect(html).toContain('data-decimals="1"');
+});
+
+test('a negative number is shown with -', () => {
+  const html = renderToStaticMarkup(
+    <NumberField min={-5000} defaultValue={-1250.5} decimals={1} />,
+  );
+  expect(html).toContain('value="-1,250.5"');
 });

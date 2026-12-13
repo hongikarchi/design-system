@@ -13,14 +13,18 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/form.css';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import {
+  fitNumber,
   pastComma,
+  places,
   plainNumber,
   rangeError,
+  settleNumber,
   showNumber,
   tidyNumber,
 } from '../../lib/ui/number-text';
 
-/** 숫자 필드 (Number field): takes a whole number, grouped by threes as it is typed, with its unit after it.
+/** 숫자 필드 (Number field): takes a number, grouped by threes as it is typed, with its unit after it; a whole number
+    unless `decimals` allows places after the point.
     Registry: `number-field` in src/lib/ui/topics/form.ts; what is taken and refused is src/lib/ui/number-text.ts.
     The root is a label around the input: `className`, `ref`, handlers and `aria-*` go to the input; the component's
     own (`value`, `aria-invalid`, `inputMode`) win over the same ones given. `onChange` is called after the text is
@@ -40,7 +44,9 @@ export interface NumberFieldProps extends Omit<
   defaultValue?: number | null;
   /** Called with the number (null when empty) each time an edit changes it. */
   onValueChange?: (value: number | null) => void;
-  /** The smallest number taken; 0 when left out. A minus can be typed only when it is below zero. */
+  /** How many places may follow the point; 0, the default, takes whole numbers only. */
+  decimals?: number;
+  /** The smallest number taken; 0 when left out. A minus, `-` or `−`, can be typed only when it is below zero. */
   min?: number;
   /** The largest number taken. */
   max?: number;
@@ -59,6 +65,7 @@ export function NumberField({
   onValueChange,
   onChange,
   ref,
+  decimals: wantedPlaces = 0,
   min,
   max,
   label,
@@ -73,9 +80,12 @@ export function NumberField({
   onCompositionEnd,
   ...rest
 }: NumberFieldProps) {
-  const lo = min ?? 0,
+  const decimals = places(wantedPlaces),
+    lo = min ?? 0,
     hi = max ?? Infinity;
-  const [text, setText] = useState(() => showNumber(value !== undefined ? value : defaultValue));
+  const [text, setText] = useState(() =>
+    showNumber(value !== undefined ? value : defaultValue, decimals),
+  );
   const [refused, setRefused] = useState('');
   const [range, setRange] = useState(() => rangeError(text, lo, hi));
   const input = useRef<HTMLInputElement>(null),
@@ -86,12 +96,12 @@ export function NumberField({
   const [unitWidth, setUnitWidth] = useState(0);
   /* every edit renders again, even when the text comes out the same, so the caret is always put back */
   const [, setEdits] = useState(0);
-  const wanted = value === undefined || value === null ? value : Math.trunc(value);
+  const wanted = value === undefined || value === null ? value : fitNumber(value, decimals);
 
   /* a controlled field shows its value: one changed from outside, or the old one when the parent did not take an edit */
   useEffect(() => {
     if (wanted !== undefined && !composing.current && wanted !== plainNumber(accepted.current)) {
-      const shown = showNumber(wanted);
+      const shown = showNumber(wanted, decimals);
       accepted.current = shown;
       setText(shown);
       setRange((r) => (r ? rangeError(shown, lo, hi) : r));
@@ -125,7 +135,7 @@ export function NumberField({
   }, [unit !== undefined]);
 
   const take = (raw: string, at: number) => {
-    const r = tidyNumber(raw, at, lo, accepted.current);
+    const r = tidyNumber(raw, at, lo, accepted.current, decimals);
     caret.current = r.caret;
     setEdits((n) => n + 1);
     setText(r.text);
@@ -145,6 +155,7 @@ export function NumberField({
       className="ui-number-field"
       {...dataProps({
         state,
+        decimals: decimals ? String(decimals) : undefined,
         min: min === undefined ? undefined : String(min),
         max: max === undefined ? undefined : String(max),
       })}
@@ -161,7 +172,7 @@ export function NumberField({
           }}
           className={cx('ui-input', className)}
           type="text"
-          inputMode={lo < 0 ? 'text' : 'numeric'}
+          inputMode={lo < 0 ? 'text' : decimals ? 'decimal' : 'numeric'}
           autoComplete="off"
           value={text}
           data-value={accepted.current.replace(/,/g, '')}
@@ -193,11 +204,12 @@ export function NumberField({
             }
           }}
           onBlur={(e) => {
-            if (plainNumber(text) === null && text !== '') {
-              accepted.current = '';
-              setText('');
+            const settled = settleNumber(text);
+            if (settled !== text) {
+              accepted.current = settled;
+              setText(settled);
             }
-            setRange(rangeError(text, lo, hi));
+            setRange(rangeError(settled, lo, hi));
             setRefused('');
             onBlur?.(e);
           }}
