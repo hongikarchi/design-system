@@ -94,7 +94,7 @@ The references give the structure of the screens and the flow between them. The 
 - The window is made for a desktop screen 1280 to 1920 wide, inside the frame `app-frame` ("Missing parts"). That is the program's own minimum, above `--screen-pc-from`, where any web screen takes its PC form.
 - One thing leads on each screen (SPEC). The screen's main action is the one primary button; in the change dialog it is 쓰기, and a delete's 쓰기 is the danger button. Category colours are not used: nothing on these screens is a category.
 - Names of values, paths, branches, values and diffs are set in `--font-mono`; everything else in `--font-sans` with the UI type roles (`--type-title` for a screen's title, `--type-body`, `--type-label` for small print).
-- A change made outside the program is marked with `--color-info-subtle` behind the row; an uncommitted file in a preview with a `warn` tag.
+- A change made outside the program is marked with an `info` tag (밖에서 바뀜) beside the row's name, since a table row has no tone of its own; an uncommitted file in a preview with a `warn` tag.
 
 ### Parts of each screen
 
@@ -107,13 +107,13 @@ Ids are the catalogue's (`src/lib/catalog/catalog.json`); a part in *italics* is
 | Change dialog | `modal` at *size `l`*, *`diff-view`*, `tag` (`warn`: uncommitted; branch), `list` (what else changes; what uses it), `banner` (`danger`: stale, expired), `button` (primary 쓰기, danger 쓰기 for a delete, secondary 취소), `button-loading` (`primary`, and *`danger`* for a delete), `skeleton` (making the preview) |
 | 프로젝트 | `table`, `status-dot` (missing root), `tag`, `kebab` with `dropdown-menu` (연결 끊기), `alert-dialog` (`neutral`: unlink), `first-use-empty`, `button` |
 | 프로젝트 연결 | `modal`, `text-field` with a `button` (폴더 고르기), `radio` (a web part), `inline-error`, `button`, `button-loading` |
-| 개요 | `card` per group, *`value-swatch`* (`color`, `type`, `space`), `list` (parts, fonts), `badge` (counts), `tag` (layout, preset version), `locked-state` with four `button`s (the ways in), `link` |
+| 개요 | `accordion` per group (a `card` is one small item, too small for a group of forty values), `grid-view` of *`value-swatch`* tiles (colours), `list` with *`value-swatch`* (`type`, `space`; parts, fonts), `badge` (counts), `tag` (layout, preset version), `locked-state` with four `button`s (the ways in), `link` |
 | 값 | `top-tabs` with `badge` (groups and counts; a group's values shown one at a time), `search-bar`, `table` (`compact`), *`value-swatch`*, *`color-picker`*, `text-field`, `select` (theme, group, value file), `chip` (`input`: a reference), `kebab` with `dropdown-menu`, `modal` (값 추가), `inline-error`, `no-search-results`, `first-use-empty`, `locked-state` (no design system) |
 | 부품 | `list` with a detail beside it (master and detail), `tag` (used, not used), `badge`, `link` (a value), `first-use-empty`, `locked-state` (no design system), `button` |
 | 코드에서 찾기 | `top-tabs`, `filter-chips` (kind), `sort-control`, `table` with `checkbox`, *`value-swatch`*, `badge` (count), `accordion` (where used), `button` (디자인 시스템에 넣기), `modal` (name, group and value file per entry) with `text-field` and `select`, `progress-bar` (`indeterminate`, reading), `first-use-empty`, `banner` (`info`: the agent's work) |
 | 대응 파일 | `table` per kind, `text-field`, `button` (`ghost`: add a row, remove), `accordion` (what a kind is), `first-use-empty` |
 | Figma 변수 | `accordion` per collection, `table` (`compact`), *`value-swatch`*, `tag` (type, alias), `button` (`secondary`: 복사), `toast` (copied), `banner` (`info`: an agent writes them), `first-use-empty` |
-| 프리셋 | `card` per preset, `grid-view` (items), the catalogue's item view, `select` (target project), `button` (이 프로젝트에 추가, 전체 적용), `tag` (version; the part that brings an item) |
+| 프리셋 | `card` per preset, `table` (items: each drawn by its own component, then its name and the part that brings it; a `grid-view` tile is a button and cannot hold an item's own controls), `select` (target project), `button` (이 프로젝트에 추가, 전체 적용), `tag` (version; the part that brings an item) |
 | 활동 | `timeline`, `tag` (state, where from), *`diff-view`*, `first-use-empty` |
 
 ### Missing parts
@@ -134,3 +134,5 @@ The side column is made of existing parts (`tree-view`, `list`, `divider`): a pa
 ### React components the screens use
 
 By ADR-005. A React component exists for every part named in "Parts of each screen", the missing ones included, and `popover`, which `color-picker` opens: one folder each under `src/components/`, listed under `components` in `design-system.map.json`, each with its test against the registry (`src/lib/catalog/markup.ts`). They were built with the mockups (issue #53) so that the screens stage (issue #60) composes them.
+
+The mockups are those screens with sample content (an office web site), under `/app` (`src/pages/App.tsx` and a file per screen). Each screen, state and dialog opens by its own address and is one Figma frame by its name (`src/lib/program/nav.ts`); `src/lib/program/frames.ts` lists them, and `/sitemap` draws the list with the flow.

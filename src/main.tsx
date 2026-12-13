@@ -11,6 +11,7 @@ const pages = {
   templates: () => import('./pages/Templates'),
   wireframes: () => import('./pages/Wireframes'),
   app: () => import('./pages/App'),
+  sitemap: () => import('./pages/Sitemap'),
 };
 const load = pages[pageFor(location.pathname)]();
 void load.then(({ default: Page }) => {

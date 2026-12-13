@@ -464,6 +464,18 @@
   display: block;
   flex: none;
 }
+/* as a grid tile's picture, the sample fills the picture; the picture's hairline is the chip's edge */
+.ui-grid-view__pic > .ui-value-swatch {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+.ui-grid-view__pic > .ui-value-swatch[data-kind='color'] .ui-value-swatch__mark {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
 /* colour: a chip with a hairline, so a value as light as the ground still shows its edge */
 .ui-value-swatch[data-kind='color'] .ui-value-swatch__mark {
   width: var(--_box);

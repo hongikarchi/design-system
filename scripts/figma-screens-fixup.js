@@ -2,11 +2,12 @@
    Fill in the four constants, then send the whole text. On the page: sets each `w<weight>` text's style (Figma's SVG
    import rounds weights) and names it by its words; lays the `page:` frames out in rows; sets a prototype link from each
    [frame, layer, target frame] of LINKS (a press navigates; a target equal to its own frame is skipped, since Figma
-   refuses it); names the flow's start. Safe to run again. */
+   refuses it); names the flows' starts. Safe to run again, and LINKS may be sent in parts, one run each, when the
+   whole list is longer than use_figma takes. */
 const PAGE_ID = '0:1';
 const LINKS = []; // [[frameName, layerName, targetFrameName], ...]
-const ORDER = []; // frame names in reading order; frames not listed follow
-const START = ''; // the frame the prototype starts on
+const ORDER = []; // frame names in reading order, '|' to start a new row; frames not listed follow
+const START = []; // [[frameName, flowName], ...]: the frames the prototype's flows start on
 const COLS = 4;
 const GAP = 160;
 
@@ -52,25 +53,31 @@ for (const fr of frames) {
 }
 
 const ordered = [
-  ...ORDER.map((n) => byName.get(n)).filter(Boolean),
+  ...ORDER.map((n) => (n === '|' ? n : byName.get(n))).filter(Boolean),
   ...frames.filter((f) => !ORDER.includes(f.name)),
 ];
-const left = 0;
-let x = left,
+let x = 0,
   y = 0,
-  rowH = 0;
-ordered.forEach((f, i) => {
-  if (i > 0 && i % COLS === 0) {
-    x = left;
-    y += rowH + GAP;
-    rowH = 0;
+  rowH = 0,
+  inRow = 0;
+for (const f of ordered) {
+  if (f === '|' || inRow === COLS) {
+    if (inRow) {
+      x = 0;
+      y += rowH + GAP;
+      rowH = 0;
+      inRow = 0;
+    }
+    if (f === '|') continue;
   }
   f.x = x;
   f.y = y;
   x += f.width + GAP;
   rowH = Math.max(rowH, f.height);
-});
+  inRow++;
+}
 
+const layers = new Map(); // frame -> its layers by name
 const linked = [];
 const notFound = [];
 for (const [frameName, layerName, to] of LINKS) {
@@ -81,7 +88,8 @@ for (const [frameName, layerName, to] of LINKS) {
     continue;
   }
   if (fr === target) continue;
-  const layer = fr.findOne((n) => n.name === layerName);
+  if (!layers.has(fr)) layers.set(fr, new Map(fr.findAll(() => true).map((n) => [n.name, n])));
+  const layer = layers.get(fr).get(layerName);
   if (!layer) {
     notFound.push([frameName, layerName, to, 'layer']);
     continue;
@@ -102,13 +110,15 @@ for (const [frameName, layerName, to] of LINKS) {
   ]);
   linked.push(layer.id);
 }
-const start = byName.get(START);
-if (start) page.flowStartingPoints = [{ nodeId: start.id, name: '처음' }];
+const starts = START.map(([n, name]) => byName.get(n) && { nodeId: byName.get(n).id, name }).filter(
+  Boolean,
+);
+if (starts.length) page.flowStartingPoints = starts;
 return {
   frames: frames.length,
   restyled,
   missing: [...new Set(missing)],
   linked: linked.length,
   notFound,
-  start: start ? start.id : null,
+  starts: starts.length,
 };

@@ -54,6 +54,7 @@ function drawPage(frameName: string) {
   const later: Element[] = [];
   const links: { layer: string; to: string }[] = [];
   const used = new Map<string, number>();
+  let gradients = 0;
   const esc = (s: string) =>
     s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const uniq = (name: string) => {
@@ -215,6 +216,59 @@ function drawPage(frameName: string) {
       out.push(
         `${shape(0)} fill="${bg[0]}"${bg[1] * o < 0.999 ? ` fill-opacity="${r2(bg[1] * o)}"` : ''}/>`,
       );
+    // linear gradients over the ground colour, the last layer lowest; stops without positions, spread evenly
+    const topLevel = (t: string) => {
+      const parts: string[] = [];
+      let depth = 0,
+        from = 0;
+      for (let i = 0; i < t.length; i++) {
+        if (t[i] === '(') depth++;
+        else if (t[i] === ')') depth--;
+        else if (t[i] === ',' && depth === 0) {
+          parts.push(t.slice(from, i).trim());
+          from = i + 1;
+        }
+      }
+      parts.push(t.slice(from).trim());
+      return parts;
+    };
+    if (s.backgroundImage && s.backgroundImage !== 'none')
+      for (const layer of topLevel(s.backgroundImage).reverse()) {
+        const m = /^linear-gradient\((.*)\)$/.exec(layer);
+        if (!m) continue;
+        const args = topLevel(m[1]!);
+        let deg = 180;
+        const dir = args[0]!;
+        if (/^to /.test(dir) || /deg$/.test(dir)) {
+          args.shift();
+          deg = /deg$/.test(dir)
+            ? parseFloat(dir)
+            : ((
+                { 'to top': 0, 'to right': 90, 'to bottom': 180, 'to left': 270 } as Record<
+                  string,
+                  number
+                >
+              )[dir] ?? 180);
+        }
+        // a transparent stop takes its neighbour's colour at no opacity, as CSS mixes it
+        const raw = args.map((a) => col(a.replace(/\s+[\d.]+(%|px)$/, '')));
+        const stops = raw.map(
+          (c, i): [string, number] => c || [(raw[i - 1] || raw[i + 1] || ['#000000'])[0], 0],
+        );
+        if (stops.length < 2) continue;
+        const a = (deg * Math.PI) / 180;
+        const id = `grad${gradients++}`;
+        const [sx, sy] = [Math.sin(a) / 2, Math.cos(a) / 2];
+        out.push(
+          `<defs><linearGradient id="${id}" x1="${r2(0.5 - sx)}" y1="${r2(0.5 + sy)}" x2="${r2(0.5 + sx)}" y2="${r2(0.5 - sy)}">${stops
+            .map(
+              (c, i) =>
+                `<stop offset="${r2(i / (stops.length - 1))}" stop-color="${c[0]}" stop-opacity="${r2(c[1] * o)}"/>`,
+            )
+            .join('')}</linearGradient></defs>`,
+          `${shape(0)} fill="url(#${id})"/>`,
+        );
+      }
     const sides = (['Top', 'Right', 'Bottom', 'Left'] as const).map((k) => ({
       w:
         s[`border${k}Style`] === 'none' || s[`border${k}Style`] === 'hidden'
@@ -258,9 +312,21 @@ function drawPage(frameName: string) {
     const fill =
       s.fill === 'none' ? 'none' : col(s.fill === 'currentcolor' ? color : s.fill)?.[0] || 'none';
     const vb = el.getAttribute('viewBox') || `0 0 ${r.width} ${r.height}`;
+    // a turned icon (an open tree row's chevron, turned by its holder) keeps its turn, about its centre
+    let turn = 0;
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const m = /^matrix\(([-\d.e]+), ([-\d.e]+),/.exec(getComputedStyle(e).transform);
+      if (m) turn += (Math.atan2(+m[2]!, +m[1]!) * 180) / Math.PI;
+    }
+    turn = Math.round(turn) % 360;
+    if (turn)
+      out.push(
+        `<g transform="rotate(${turn} ${r2(r.left + r.width / 2)} ${r2(r.top + r.height / 2)})">`,
+      );
     out.push(
       `<svg x="${r2(r.left)}" y="${r2(r.top)}" width="${r2(r.width)}" height="${r2(r.height)}" viewBox="${vb}" preserveAspectRatio="${el.getAttribute('preserveAspectRatio') || 'xMidYMid meet'}" fill="${fill}" stroke="${stroke}" stroke-width="${parseFloat(s.strokeWidth) || 2}" stroke-linecap="${s.strokeLinecap}" stroke-linejoin="${s.strokeLinejoin}"${o < 0.999 ? ` opacity="${r2(o)}"` : ''}>${inner}</svg>`,
     );
+    if (turn) out.push('</g>');
   };
   const drawField = (el: any, s: CSSStyleDeclaration, r: DOMRect, o: number) => {
     const isSel = el instanceof HTMLSelectElement;
@@ -302,11 +368,13 @@ function drawPage(frameName: string) {
     const clip = clipOf(el);
     const o = opacityOf(el);
     if (o < 0.01) return;
-    const name = el.getAttribute('data-figma');
+    // a link with no name of its own is named after where it leads
+    const to = el.getAttribute('data-to');
+    const name =
+      el.getAttribute('data-figma') || (to ? 'link:' + to.replace(/^page:|@pc$/g, '') : null);
     if (name) {
       const id = uniq(name);
       out.push(`<g id="${esc(id)}">`);
-      const to = el.getAttribute('data-to');
       if (to) links.push({ layer: id, to });
     }
     if (el instanceof SVGSVGElement) {
@@ -364,6 +432,8 @@ async function shoot() {
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await page.goto(base + shot.path, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
+    // a dialog focuses its first control on open; a picture shows the screen at rest, without that ring
+    await page.evaluate(() => (document.activeElement as { blur?: () => void } | null)?.blur?.());
     await page.waitForTimeout(150);
     const { svg, links } = await page.evaluate(drawPage, shot.name);
     fs.writeFileSync(path.join(out, `${n}.svg`), svg);
