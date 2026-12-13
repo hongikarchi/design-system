@@ -16,14 +16,14 @@ const mount = (form: string, top: boolean): string => `(() => {
     '<nav class="ui-app-frame__side" aria-label="곳">목록</nav>' +
     ${top ? `'<header class="ui-app-frame__top"><b>막대</b></header>' +` : ''}
     '<main class="ui-app-frame__screen"><header class="ui-sticky-header"><b class="ui-sticky-header__title">제목</b></header>' +
-    Array.from({ length: 60 }, (_, i) => '<p>줄 ' + (i + 1) + '</p>').join('') + '</main></div>';
+    Array.from({ length: 60 }, (_, i) => '<div>줄 ' + (i + 1) + '</div>').join('') + '</main></div>';
   document.body.append(host);
 })()`;
 
 const measure = `(() => {
   const screen = document.querySelector('#probe-frame .ui-app-frame__screen');
   const head = screen.querySelector('.ui-sticky-header');
-  const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--space-4'));
+  const gap = parseFloat(getComputedStyle(screen).rowGap);
   const at = () => {
     const s = screen.getBoundingClientRect(), h = head.getBoundingClientRect();
     return { top: Math.round(h.top - s.top), left: Math.round(h.left - s.left), right: Math.round(s.right - h.right) };
@@ -77,5 +77,10 @@ for (const [w, h, form] of [
 }
 await b.close();
 for (const line of bad) console.log('FAIL ' + line);
-console.log(bad.length || errs.length ? `errors: ${JSON.stringify(errs)}` : 'OK');
+if (errs.length) console.log(`errors: ${JSON.stringify(errs)}`);
+console.log(
+  bad.length || errs.length
+    ? `FAIL ${bad.length} measurements, ${errs.length} script errors`
+    : 'OK',
+);
 process.exit(bad.length || errs.length ? 1 : 0);
