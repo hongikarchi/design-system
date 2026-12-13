@@ -540,13 +540,8 @@ export const basics: Topic = {
         'color/ink-2',
         'color/ink-3',
         'color/line',
-        'color/ok',
-        'color/warn',
-        'color/danger',
-        'color/info',
         'type/label',
         'type/small',
-        'font/mono',
         'space/1',
         'size/control-s',
         'radius/s',
@@ -764,7 +759,7 @@ export const basics: Topic = {
       /* slots: none; the drawing is chosen by its name (UI.icon(name, size); the React Icon's `name`), one of the
          `icons` of catalog.json */
       slots: {},
-      tokens: ['color/ink-2', 'color/danger', 'size/icon'],
+      tokens: ['size/icon'],
       wide: true,
       render: (p) => icon('file', p.size),
       /* every icon with its name, in a frame that scrolls */

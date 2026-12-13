@@ -882,13 +882,8 @@
             "color/ink-2",
             "color/ink-3",
             "color/line",
-            "color/ok",
-            "color/warn",
-            "color/danger",
-            "color/info",
             "type/label",
             "type/small",
-            "font/mono",
             "space/1",
             "size/control-s",
             "radius/s",
@@ -1322,8 +1317,6 @@
           "parts": {},
           "slots": {},
           "tokens": [
-            "color/ink-2",
-            "color/danger",
             "size/icon"
           ]
         }

@@ -84,7 +84,7 @@ const topics = named.length
    `classes: [...]`. The subject is the last compound of a selector that names a layout- (or draw-) class, so
    ".layout-toc__names b" counts for the index and ".layout-page[data-mode=dark] .layout-caption" for the caption,
    not for the page. A class draw-* is looked up in the drawing system's stylesheets (a mark the page borrows). */
-const rulesOf = (file: string, prefix = '(layout|draw)'): Rule[] =>
+const rulesOf = (file: string): Rule[] =>
   [
     ...fs
       .readFileSync(file, 'utf8')
@@ -98,18 +98,37 @@ const rulesOf = (file: string, prefix = '(layout|draw)'): Rule[] =>
           .split(/\s+|>|~|\+/)
           .filter(Boolean)
           .reverse()
-          .find((c) => new RegExp(`\\.${prefix}-`).test(c)) || '',
+          .find((c) => /\.(layout|draw)-/.test(c)) || '',
     ),
     body: m[2]!,
   }));
 /* ui.css holds the pieces every topic shares (.ui-mono, .ui-layer, .ui-float ...); like any other component's, their
    roles are theirs, not those of an item that uses them. Only an item styled there itself (.ui-icon, the icon) takes
-   the roles of the rules whose subject is its own class. */
-const uiRules = rulesOf(path.join(root, 'ui.css'), 'ui');
+   the roles of the rules that name only its own class and pieces (not `.ui-opt > .ui-icon`, which is the row's). */
+const uiCss = [
+  ...fs
+    .readFileSync(path.join(root, 'ui.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .matchAll(/([^{}]+)\{([^{}]*)\}/g),
+].map((m) => [m[1]!, m[2]!] as const);
 const ownInUi = (id: string): string[] =>
-  uiRules
-    .filter((r) => r.subjects.some((sub) => new RegExp(`\\.ui-${id}(?![a-z0-9_-])`).test(sub)))
-    .flatMap((r) => rolesUsed(r.body));
+  uiCss
+    .filter(([sel]) =>
+      sel.split(',').some((one) => {
+        const classes = [...one.matchAll(/\.ui-[a-z0-9_-]+/g)].map((c) => c[0]);
+        return (
+          classes.length > 0 &&
+          classes.every((c) => c === `.ui-${id}` || c.startsWith(`.ui-${id}__`))
+        );
+      }),
+    )
+    .flatMap(([, body]) => rolesUsed(body));
+/** the rules of a block whose selector names the item's class or one of its pieces, as one text */
+const rulesNaming = (block: string, id: string): string =>
+  [...block.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter((r) => new RegExp(`\\.ui-${id}(?![a-z0-9-])`).test(r[1]!))
+    .map((r) => r[0])
+    .join('\n');
 const layoutRules = [
   'layout.css',
   'parts.css',
@@ -191,13 +210,20 @@ for (const t of topics) {
       shared.set(c[1]!, new Set([...(shared.get(c[1]!) || []), ...rs]));
   }
   marks.forEach((m, i) => {
-    if (kinds.get(m[1]!) === 'term') return;
     const samples = css.indexOf('/* frames for the samples', m.index);
-    const id = m[1]!,
-      block = css.slice(
-        m.index,
-        i + 1 < marks.length ? marks[i + 1]!.index : samples > 0 ? samples : css.length,
-      );
+    const whole = css.slice(
+      m.index,
+      i + 1 < marks.length ? marks[i + 1]!.index : samples > 0 ? samples : css.length,
+    );
+    /* a mark may name several items ("chip · 칩, status-count · 상태별 개수"): each then takes the rules of the block
+       whose selector names its class or one of its pieces */
+    const ids = [...whole.slice(0, whole.indexOf('\n')).matchAll(/([a-z0-9-]+)\s*·/g)].map(
+      (x) => x[1]!,
+    );
+    for (const id of ids) syncItem(id, ids.length === 1 ? whole : rulesNaming(whole, id));
+  });
+  function syncItem(id: string, block: string): void {
+    if (kinds.get(id) === 'term') return;
     const at = js.search(new RegExp(`\\bid:\\s*'${id}'`));
     if (at < 0) {
       missing.push(id);
@@ -221,7 +247,7 @@ for (const t of topics) {
       js = js.slice(0, at + 1 + tm.index!) + line + js.slice(at + 1 + tm.index! + tm[0].length);
       changed++;
     }
-  });
+  }
   pending.push([jsFile, js]);
   say(
     `${t}: ${marks.length} blocks, ${changed} lists rewritten${missing.length ? ', no item for: ' + missing.join(', ') : ''}`,
@@ -234,11 +260,13 @@ for (const [file, text] of pending) {
     filepath: file,
   });
   if (out === fs.readFileSync(file, 'utf8')) continue;
-  stale.push(path.relative(repo, file));
+  stale.push(path.relative(repo, file).split(path.sep).join('/'));
   if (!check) fs.writeFileSync(file, out);
 }
 if (check && stale.length) {
-  console.log(`tokens lists out of step with their stylesheets: ${stale.join(', ')}`);
+  console.log(
+    `tokens lists out of step with their stylesheets (or not in Prettier's form): ${stale.join(', ')}`,
+  );
   console.log('run `node scripts/sync-tokens.ts` and commit what it writes');
   process.exit(1);
 }

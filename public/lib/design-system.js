@@ -1261,13 +1261,8 @@
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
-					"color/ok",
-					"color/warn",
-					"color/danger",
-					"color/info",
 					"type/label",
 					"type/small",
-					"font/mono",
 					"space/1",
 					"size/control-s",
 					"radius/s",
@@ -1583,11 +1578,7 @@
 					l: "크게"
 				},
 				slots: {},
-				tokens: [
-					"color/ink-2",
-					"color/danger",
-					"size/icon"
-				],
+				tokens: ["size/icon"],
 				wide: true,
 				render: (p) => icon$31("file", p.size),
 				stage: () => `<ul class="demo-basics-icons" tabindex="0" aria-label="아이콘 ${Object.keys(UI.icons({})).length}개">${Object.keys(UI.icons({})).map((n) => `<li title="${n}">${icon$31(n)}<span>${n}</span></li>`).join("")}</ul>`
