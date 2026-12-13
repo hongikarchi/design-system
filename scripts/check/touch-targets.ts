@@ -105,6 +105,8 @@ const WAITING: Record<string, 'touching' | 'field' | 'covered'> = {
   'table (compact table, buttons in cells)|button.ui-button': 'touching',
   'table (regular table, buttons in cells)|button': 'touching',
   'table (regular table, buttons in cells)|button.ui-button': 'touching',
+  'table (regular table, links naming rows)|button': 'touching',
+  'table (regular table, links naming rows)|a': 'touching',
   // buttons inside or right against a field: their area would take the field's own edge
   'chip|button.ui-chip__remove': 'touching',
   'color-picker|button.ui-color-picker__swatch': 'touching',
@@ -196,6 +198,15 @@ const MEASURE = `(w) => {
         UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'bookmark', label: '담기' }));
     host.append(box);
   }
+  // and one whose rows are named by links in a th, the first column, with no other control
+  const named = document.createElement('section');
+  named.dataset.id = 'table';
+  named.dataset.extra = 'regular table, links naming rows';
+  named.style.cssText = 'display:block;padding:1rem';
+  named.innerHTML = table.render({ density: 'regular', state: 'default', total: 'false', pin: 'none' });
+  for (const td of named.querySelectorAll('tbody tr > td:first-child'))
+    td.outerHTML = '<th scope="row"><a href="#">' + td.textContent + '</a></th>';
+  host.append(named);
   document.body.append(host);
   // moving a sample restarts its entry animations; a box half faded in stacks over its neighbours for a moment,
   // so the samples are measured settled (an endless animation cannot finish and is left running)
