@@ -428,6 +428,182 @@ button.demo-mini:hover {
   border-radius: 0.1875rem;
 }
 
+/* ---------- touch: a finger's hit area ----------
+   Under a coarse pointer (a phone, a tablet) a control of a UI part gets a hit area of --size-hit-touch both ways: an
+   empty ::after, centred on it and as large as the control where the control is larger. Nothing seen moves or grows,
+   and a fine pointer gets none of it. The control becomes the containing block (position: relative); the whole
+   selector is inside :where(), so a part's own position wins. Markup that is not a UI part's is left alone. A part
+   whose own ::after draws something (the sort button's chevron) takes it on ::before. Left out:
+   - links whose ::after already covers their card (card, product card), and controls with a mark placed against an
+     outer box (checkout steps, a markdown task's tick), which a relative position would move; links in
+     running text;
+   - controls that touch their neighbours (rows of a list, tree or menu, calendar days, stars, scale numbers, page
+     numbers, stacked ticks, the items of a menu bar) and buttons inside a field: the later one is drawn above the
+     earlier, so its invisible area would take taps from the earlier one's visible box. They reach a finger's size
+     only by growing, a change of look decided apart (issue #191; scripts/check/touch-targets.ts, WAITING).
+   scripts/check/touch-targets.ts measures it at phone width, steals included. */
+@media (pointer: coarse) {
+  :where(
+    :is(
+        button,
+        a[href],
+        summary,
+        label:has(> input[type='checkbox'], > input[type='radio']),
+        [role='button'],
+        [role='tab'],
+        [role='radio'],
+        [role='option'],
+        [role='menuitem'],
+        [role='menuitemradio'],
+        [role='switch'],
+        [role='checkbox']
+      ):is([class^='ui-'] *, [class*=' ui-'] *, [class^='ui-'], [class*=' ui-']):not(
+        :disabled,
+        [aria-disabled='true'],
+        .ui-card__title,
+        .ui-product-card__name,
+        .ui-checkout-steps__step,
+        :is(p, .ui-text, .ui-markdown-view) a[href],
+        .ui-markdown-view label,
+        .ui-checkbox,
+        .ui-radio,
+        .ui-switch,
+        .ui-opt,
+        .ui-list__row,
+        .ui-gnb__item,
+        .ui-kebab,
+        .ui-payment-method,
+        .ui-hotspot__dot,
+        .ui-forgot-password-link,
+        .ui-accordion *,
+        .ui-recent-searches *,
+        .ui-month-picker *,
+        .ui-inline-calendar *,
+        .ui-week-strip *,
+        .ui-wheel-picker *,
+        .ui-page-dots *,
+        .ui-pagination *,
+        .ui-list-view *,
+        .ui-kanban-board *,
+        .ui-tree-view *,
+        .ui-grouped-list *,
+        .ui-checklist *,
+        .ui-star-rating *,
+        .ui-nps-scale *,
+        .ui-thumbs-rating *,
+        .ui-emoji-reactions *,
+        .ui-rating-distribution *,
+        .ui-access-level *,
+        .ui-git-graph *,
+        .ui-spacing-scale *,
+        .ui-terms-consent *,
+        .ui-regenerate *,
+        .ui-response-feedback *,
+        .ui-number-stepper *,
+        .ui-cart-item *,
+        .ui-utility-nav *,
+        .ui-sub-navigation *,
+        .ui-gauge *,
+        .ui-status-count,
+        .ui-personalization *,
+        .ui-tap *,
+        .ui-text-decoration *,
+        .ui-text-align *,
+        .ui-edge-swipe *,
+        .ui-fitts-law *,
+        .ui-search-bar__clear,
+        .ui-password-field__toggle,
+        .ui-color-picker__swatch,
+        .ui-chip__remove,
+        .ui-suggested-searches *
+      )
+  ) {
+    position: relative;
+  }
+  :where(
+    :is(
+        button,
+        a[href],
+        summary,
+        label:has(> input[type='checkbox'], > input[type='radio']),
+        [role='button'],
+        [role='tab'],
+        [role='radio'],
+        [role='option'],
+        [role='menuitem'],
+        [role='menuitemradio'],
+        [role='switch'],
+        [role='checkbox']
+      ):is([class^='ui-'] *, [class*=' ui-'] *, [class^='ui-'], [class*=' ui-']):not(
+        :disabled,
+        [aria-disabled='true'],
+        .ui-card__title,
+        .ui-product-card__name,
+        .ui-checkout-steps__step,
+        :is(p, .ui-text, .ui-markdown-view) a[href],
+        .ui-markdown-view label,
+        .ui-checkbox,
+        .ui-radio,
+        .ui-switch,
+        .ui-opt,
+        .ui-list__row,
+        .ui-gnb__item,
+        .ui-kebab,
+        .ui-payment-method,
+        .ui-hotspot__dot,
+        .ui-forgot-password-link,
+        .ui-accordion *,
+        .ui-recent-searches *,
+        .ui-month-picker *,
+        .ui-inline-calendar *,
+        .ui-week-strip *,
+        .ui-wheel-picker *,
+        .ui-page-dots *,
+        .ui-pagination *,
+        .ui-list-view *,
+        .ui-kanban-board *,
+        .ui-tree-view *,
+        .ui-grouped-list *,
+        .ui-checklist *,
+        .ui-star-rating *,
+        .ui-nps-scale *,
+        .ui-thumbs-rating *,
+        .ui-emoji-reactions *,
+        .ui-rating-distribution *,
+        .ui-access-level *,
+        .ui-git-graph *,
+        .ui-spacing-scale *,
+        .ui-terms-consent *,
+        .ui-regenerate *,
+        .ui-response-feedback *,
+        .ui-number-stepper *,
+        .ui-cart-item *,
+        .ui-utility-nav *,
+        .ui-sub-navigation *,
+        .ui-gauge *,
+        .ui-status-count,
+        .ui-personalization *,
+        .ui-tap *,
+        .ui-text-decoration *,
+        .ui-text-align *,
+        .ui-edge-swipe *,
+        .ui-fitts-law *,
+        .ui-search-bar__clear,
+        .ui-password-field__toggle,
+        .ui-color-picker__swatch,
+        .ui-chip__remove,
+        .ui-suggested-searches *,
+        .ui-table th button,
+        .ui-option-picker [role='radio']
+      )
+  )::after,
+  :where(.ui-table th button:not(:disabled, [aria-disabled='true']))::before {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc((100% - var(--size-hit-touch)) / 2));
+  }
+}
+
 /* A sample whose subject is the movement itself sits inside [data-demo-motion] and keeps moving. */
 @media (prefers-reduced-motion: reduce) {
   *:not([data-demo-motion], [data-demo-motion] *),

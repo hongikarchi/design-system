@@ -1,0 +1,328 @@
+// Measures every tap target of the UI samples at phone width under a coarse pointer (a finger), as ui.css's
+// "touch" block gives them a hit area of --size-hit-touch.
+//   node scripts/check/touch-targets.ts [--width 390] [--list]
+// The samples of the UI system are taken out of the catalogue's cells and laid one under another in a column as
+// wide as the phone, so nothing of the catalogue's own panes lies over them. For each target:
+// - from its centre, each of the four rays reaches half of --size-hit-touch on the target's own hit area, stops on
+//   another target's (two controls side by side share the room between them), or leaves the box that clips the part
+//   (a phone frame, a scrolling list: the edge of the screen); a ray that stops on dead space fails;
+// - the middle of its own box, and the points halfway from there to each edge, are its own (no neighbour's enlarged
+//   hit area takes them).
+// Not measured, each for its reason: catalogue frames (a .demo-* class, or no .ui-* part around it), links in running
+// text, disabled controls, scroll regions (they take focus, not taps). A target whose centre lies under something else
+// on purpose (a row's actions under its sliding face) is listed with --list, not failed. A text input counts its
+// label as its own: a tap on the label focuses it. `--list` also prints every target's measured reach.
+// Passes when it prints OK.
+import { parseArgs } from 'node:util';
+import { call, launch } from './edge.ts';
+import { page as served } from './served.ts';
+
+const { values: a } = parseArgs({
+  options: {
+    width: { type: 'string', default: '390' },
+    list: { type: 'boolean', default: false },
+    // measure without ui.css's touch block, to see where a part stood before it
+    'no-rule': { type: 'boolean', default: false },
+  },
+});
+const width = parseInt(a.width, 10);
+
+/** Targets that fall short and wait for the decision of issue #191 (growing them under a coarse pointer is a change
+    of look, decided apart), as `item|target`. The check fails on any other short target, and on one of these once it
+    passes. */
+const WAITING: Record<string, 'touching' | 'field' | 'covered'> = {
+  // controls that touch their neighbours; ui.css leaves them out (an invisible area would take the next one's taps)
+  'list|button.ui-list__row': 'touching',
+  'accordion|summary': 'touching',
+  'checkbox|label.ui-checkbox': 'touching',
+  'radio|label.ui-radio': 'touching',
+  'switch|label.ui-switch': 'touching',
+  'number-stepper|button': 'touching',
+  'recent-searches|button.ui-recent-searches__clear': 'touching',
+  'recent-searches|button.ui-recent-searches__term': 'touching',
+  'recent-searches|button.ui-recent-searches__remove': 'touching',
+  'month-picker|button.ui-inline-calendar__step': 'touching',
+  'month-picker|button': 'touching',
+  'wheel-picker|span[option]': 'touching',
+  'wheel-picker|span.ui-mono[option]': 'touching',
+  'inline-calendar|button.ui-inline-calendar__step': 'touching',
+  'inline-calendar|button.ui-inline-calendar__day': 'touching',
+  'page-dots|button[tab]': 'touching',
+  'strikethrough-done|label.ui-strikethrough-done': 'touching',
+  'completion-meter|label.ui-strikethrough-done': 'touching',
+  'breadcrumb|button.ui-list__row': 'touching',
+  'pagination|button.ui-pagination__page': 'touching',
+  'pagination|button.ui-pagination__step': 'touching',
+  'back-navigation|button.ui-list__row': 'touching',
+  'app-frame|button.ui-opt': 'touching',
+  'list-view|button.ui-list-view__row': 'touching',
+  'kanban-board|button.ui-kanban-board__open': 'touching',
+  'kanban-board|button.ui-kebab': 'touching',
+  'grouped-list|button.ui-button': 'touching',
+  'tree-view|button.ui-tree-view__row[treeitem]': 'touching',
+  'checklist|label.ui-checkbox': 'touching',
+  'consent-list|label.ui-checkbox': 'touching',
+  'star-rating|button.ui-star-rating__star[radio]': 'touching',
+  'rating-distribution|button.ui-rating-distribution__row': 'touching',
+  'rating-prompt|button.ui-star-rating__star[radio]': 'touching',
+  'hotspot|button.ui-hotspot__dot': 'touching',
+  'otp-input|button.ui-forgot-password-link': 'touching',
+  'remember-me|label.ui-checkbox': 'touching',
+  'forgot-password-link|a.ui-forgot-password-link': 'touching',
+  'terms-consent|label.ui-checkbox': 'touching',
+  'terms-consent|button.ui-terms-consent__view': 'touching',
+  'option-picker|button[radio]': 'touching',
+  'cart-item|button': 'touching',
+  'price-summary|button': 'touching',
+  'checkout-steps|button.ui-checkout-steps__step': 'touching',
+  'regenerate|button.ui-regenerate__act': 'touching',
+  'response-feedback|button.ui-response-feedback__btn': 'touching',
+  'access-level|button.ui-access-level__button': 'touching',
+  'announcement-bar|a.ui-gnb__item': 'touching',
+  'cart-item|button.ui-cart-item__remove': 'touching',
+  'dropdown-menu|a.ui-gnb__item': 'touching',
+  'dropdown-menu|button.ui-gnb__item': 'touching',
+  'emoji-reactions|button.ui-emoji-reactions__chip': 'touching',
+  'gnb|a.ui-gnb__item': 'touching',
+  'header-cta|a.ui-gnb__item': 'touching',
+  'kebab|button.ui-kebab': 'touching',
+  'language-switcher|a.ui-gnb__item': 'touching',
+  'mega-menu|a.ui-gnb__item': 'touching',
+  'mega-menu|button.ui-gnb__item': 'touching',
+  'nps-scale|button.ui-nps-scale__n[radio]': 'touching',
+  'payment-method|label.ui-payment-method': 'touching',
+  'sub-navigation|a.ui-gnb__item': 'touching',
+  'thumbs-rating|button.ui-thumbs-rating__btn': 'touching',
+  'utility-nav|a.ui-gnb__item': 'touching',
+  'week-strip|button.ui-inline-calendar__step': 'touching',
+  'week-strip|button.ui-week-strip__day': 'touching',
+  // chips and counts that wrap onto a second row on a narrow screen (measured at 320px too)
+  'status-count|button.ui-status-count': 'touching',
+  'personalization|button.ui-chip': 'touching',
+  // buttons inside or right against a field: their area would take the field's own edge
+  'chip|button.ui-chip__remove': 'touching',
+  'color-picker|button.ui-color-picker__swatch': 'touching',
+  'invite-field|button.ui-chip__remove': 'touching',
+  'suggested-searches|button.ui-chip': 'touching',
+  // text fields: an <input> or <textarea> carries no ::after and is not inside a <label>
+  'slider|input': 'field',
+  'number-stepper|input': 'field',
+  'color-picker|input.ui-color-picker__value': 'field',
+  'search-bar|input.ui-input': 'field',
+  'autocomplete|input.ui-input[combobox]': 'field',
+  'suggested-searches|input.ui-input': 'field',
+  'match-highlight|input.ui-input': 'field',
+  'search-scope|input.ui-input': 'field',
+  'date-field|input': 'field',
+  'copy-link|input.ui-copy-link__url': 'field',
+  'invite-field|input.ui-invite-field__input': 'field',
+  'photo-attachment|input.ui-input': 'field',
+  'login-form|input.ui-input': 'field',
+  'password-field|input.ui-input': 'field',
+  'password-strength|input.ui-input': 'field',
+  'otp-input|input.ui-input': 'field',
+  'cart-item|input': 'field',
+  'price-summary|input': 'field',
+  'coupon-field|input.ui-input': 'field',
+  'prompt-input|textarea': 'field',
+  'file-attachment|textarea': 'field',
+  // the hit area lies under a neighbouring box that is drawn above it (the next crumb, the bar above or below, the
+  // tour's own card); lifting the control would draw it over its neighbours, so only a visibly larger control helps
+  'breadcrumb|a': 'covered',
+  'breadcrumb|button': 'covered',
+  'timeline|button.ui-button': 'covered',
+  'utility-nav|a': 'covered',
+  'sub-navigation|a.ui-sub-navigation__item': 'covered',
+  'product-tour|button.ui-button': 'covered',
+};
+
+interface Found {
+  id: string;
+  what: string;
+  /** how far each ray reached on the target's own hit area, left, right, up, down, in px */
+  reach: [number, number, number, number];
+  /** a ray that stopped on dead space, by name */
+  short: string[];
+  /** a point of its own box that another target takes */
+  stolen: boolean;
+  /** its centre lies under something that is not a target */
+  covered: boolean;
+}
+
+/* in the page: take ui.css's touch block out (for --no-rule) */
+const DROP_RULE = `() => {
+  for (const sh of document.styleSheets) {
+    let rules;
+    try { rules = sh.cssRules; } catch { continue; }
+    for (let i = rules.length - 1; i >= 0; i--) {
+      const r = rules[i];
+      if (r instanceof CSSMediaRule && r.conditionText.includes('pointer: coarse') && r.cssText.includes('size-hit-touch'))
+        sh.deleteRule(i);
+    }
+  }
+}`;
+
+/* in the page: lay the samples in a column as wide as the phone and measure every target (see the head of this file) */
+const MEASURE = `(w) => {
+  const host = document.createElement('main');
+  host.style.cssText = 'position:absolute;left:0;top:0;width:' + w + 'px;z-index:2147483647;background:var(--color-ground)';
+  for (const c of document.querySelectorAll('.cell[data-id]:not([hidden])')) {
+    const box = document.createElement('section');
+    box.dataset.id = c.dataset.id;
+    box.style.cssText = 'display:block;padding:1rem';
+    const stage = c.querySelector('.cell__stage');
+    stage.style.overflow = 'visible'; // the cell clips its corners; a part's hit area may reach past them
+    box.append(stage);
+    host.append(box);
+  }
+  document.body.append(host);
+  // moving a sample restarts its entry animations; a box half faded in stacks over its neighbours for a moment,
+  // so the samples are measured settled (an endless animation cannot finish and is left running)
+  for (const an of document.getAnimations()) {
+    try { an.finish(); } catch {}
+  }
+
+  const TARGET = 'button, a[href], summary, select, input:not([type=hidden]), textarea, [role=button], [role=tab], ' +
+    '[role=radio], [role=checkbox], [role=switch], [role=option], [role=menuitem], [role=menuitemradio], [role=slider]';
+  const probe = document.createElement('i');
+  probe.style.cssText = 'position:absolute;width:var(--size-hit-touch)';
+  host.append(probe);
+  const half = probe.getBoundingClientRect().width / 2 - 2; // two pixels less: the centre and the edges fall between pixels
+  probe.remove();
+  const desc = (e) =>
+    e.tagName.toLowerCase() +
+    (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\\s+/)[0] : '') +
+    (e.getAttribute('role') ? '[' + e.getAttribute('role') + ']' : '');
+  // what is pressed when the element is tapped: a form field's label, or the element
+  const ownerOf = (e) => (e.matches('input, textarea, select') && e.closest('label')) || e;
+  const skip = (e) =>
+    !!e.closest('[hidden], dialog:not([open]), [inert]') ||
+    !e.checkVisibility() ||
+    e.matches(':disabled, [aria-disabled="true"]') ||
+    [...e.classList].some((k) => k.startsWith('demo-')) ||
+    !e.closest('[class^="ui-"], [class*=" ui-"]') ||
+    e.matches(':is(p, .ui-text, .ui-markdown-view) a[href], .ui-markdown-view :is(label, input)');
+  const kinds = new Map([...UI.items.values()].map((it) => [it.id, it.kind || 'component']));
+  const out = [];
+  for (const sec of host.children) {
+    if (kinds.get(sec.dataset.id) !== 'component') continue; // a term's sample illustrates a word, not a part
+    const owners = new Set([...sec.querySelectorAll(TARGET)].filter((e) => !skip(e)).map(ownerOf));
+    const isTarget = (h) => !!h && [...owners].some((o) => o === h || o.contains(h));
+    for (const owner of owners) {
+      owner.scrollIntoView({ block: 'center', inline: 'center' });
+      const r = owner.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const mine = (x, y) => { const h = document.elementFromPoint(x, y); return !!h && (h === owner || owner.contains(h)); };
+      const f = { id: sec.dataset.id, what: desc(owner), reach: [0, 0, 0, 0], short: [], stolen: false, covered: false };
+      out.push(f);
+      if (!mine(cx, cy)) {
+        const by = document.elementFromPoint(cx, cy);
+        f.covered = !isTarget(by);
+        if (!f.covered) { f.stolen = true; f.short.push('centre taken by ' + (by ? desc(by) : 'nothing')); }
+        continue;
+      }
+      // the nearest box that clips the part (a phone frame, a scrolling list): past its edge is past the screen's;
+      // a box clips at the inside of its border
+      let clip = null;
+      for (let p = owner.parentElement; p && p !== sec; p = p.parentElement) {
+        const o = getComputedStyle(p);
+        if (o.overflowX !== 'visible' || o.overflowY !== 'visible') {
+          const q = p.getBoundingClientRect();
+          const [t, rt, bt, l] = [o.borderTopWidth, o.borderRightWidth, o.borderBottomWidth, o.borderLeftWidth].map(parseFloat);
+          clip = { left: q.left + l, top: q.top + t, right: q.right - rt, bottom: q.bottom - bt };
+          break;
+        }
+      }
+      const outside = (x, y) => !!clip && (x < clip.left || x >= clip.right || y < clip.top || y >= clip.bottom);
+      [[-1, 0, 'left'], [1, 0, 'right'], [0, -1, 'up'], [0, 1, 'down']].forEach(([dx, dy, name], i) => {
+        let n = 0;
+        while (n < half && mine(cx + dx * (n + 1), cy + dy * (n + 1))) n++;
+        f.reach[i] = n;
+        const x = cx + dx * (n + 1), y = cy + dy * (n + 1);
+        const there = document.elementFromPoint(x, y);
+        if (n < half && !isTarget(there) && !outside(x, y)) f.short.push(name + ' (' + (there ? desc(there) : 'nothing') + ')');
+      });
+      // its own box must stay its own: a quarter in from each side, and just inside each edge, where a neighbour's
+      // hit area drawn above it would reach first
+      const edge = 1.5;
+      for (const [x, y] of [
+        [r.left + r.width * 0.25, cy], [r.left + r.width * 0.75, cy], [cx, r.top + r.height * 0.25], [cx, r.top + r.height * 0.75],
+        [r.left + edge, cy], [r.right - edge, cy], [cx, r.top + edge], [cx, r.bottom - edge],
+      ]) {
+        if (mine(x, y)) continue;
+        const by = document.elementFromPoint(x, y);
+        if (!isTarget(by)) continue; // lying under a part of the sample that is not pressed is its layout, not a steal
+        // under the other control's own visible box (a card's button over the card's link) the overlap is drawn on
+        // purpose; a steal is a point the other one takes with its invisible area only
+        // the innermost control that holds the point: a button inside a link card is the thief, not the card
+        const holders = [...owners].filter((o) => o === by || o.contains(by));
+        const thief = holders.find((o) => !holders.some((h) => h !== o && o.contains(h))).getBoundingClientRect();
+        if (x >= thief.left && x < thief.right && y >= thief.top && y < thief.bottom) continue;
+        f.stolen = true;
+        f.short.push('taken by ' + desc(by));
+      }
+    }
+  }
+  return { half, out };
+}`;
+
+const b = await launch();
+const ctx = await b.newContext({ viewport: { width, height: 844 }, hasTouch: true });
+const page = await ctx.newPage();
+await page.goto(await served('catalog', '?topic=sys:ui'));
+await page.waitForTimeout(800);
+const coarse = await page.evaluate("matchMedia('(pointer: coarse)').matches");
+if (!coarse) {
+  console.log('the page does not see a coarse pointer; nothing measured');
+  process.exit(1);
+}
+if (a['no-rule']) await page.evaluate(call(DROP_RULE));
+const { half, out: found }: { half: number; out: Found[] } = await page.evaluate(
+  call(MEASURE, width),
+);
+await b.close();
+
+// nothing measured is no pass: the samples did not draw, or the hit size did not resolve
+if (!found.length || !(half > 0)) {
+  console.log(`FAIL nothing measured (${found.length} targets, half the hit size ${half}px)`);
+  process.exit(1);
+}
+const shortOf = (f: Found) => !f.covered && (f.short.length > 0 || f.stolen);
+const keyOf = (f: Found) => `${f.id}|${f.what}`;
+// a target whose taps a neighbour takes fails even when it waits: waiting is for one too small, not one robbed
+const bad = found.filter((f) => f.stolen || (shortOf(f) && !(keyOf(f) in WAITING)));
+const waiting = found.filter((f) => !f.stolen && shortOf(f) && keyOf(f) in WAITING);
+const healed = Object.keys(WAITING).filter(
+  (k) =>
+    found.some((f) => keyOf(f) === k) &&
+    !waiting.some((f) => keyOf(f) === k) &&
+    !found.some((f) => keyOf(f) === k && f.stolen), // a robbed one is reported as such
+);
+const stale = Object.keys(WAITING).filter((k) => !found.some((f) => keyOf(f) === k));
+const covered = found.filter((f) => f.covered);
+if (a.list)
+  for (const f of found)
+    console.log(
+      `${f.id}\t${f.what}\t${f.reach.join(' ')}${f.covered ? '\tcentre under another element' : ''}${f.short.length ? `\t${f.short.join(', ')}` : ''}${f.stolen ? '\tstolen' : ''}`,
+    );
+const count = (g: string) =>
+  new Set(waiting.filter((f) => WAITING[keyOf(f)] === g).map(keyOf)).size;
+console.log(
+  `${found.length} targets at ${width}px; ${found.filter(shortOf).length} short, of which ${waiting.length} wait (${count('touching')} kinds touching, ${count('field')} fields, ${count('covered')} covered); ${covered.length} with their centre covered on purpose`,
+);
+for (const k of healed)
+  console.log(`FAIL ${k} now reaches a finger's size: take it out of WAITING`);
+for (const k of stale) console.log(`FAIL ${k} is in WAITING but no sample has it: take it out`);
+const by = new Map<string, Found[]>();
+for (const f of bad) by.set(keyOf(f), [...(by.get(keyOf(f)) ?? []), f]);
+for (const [k, v] of by)
+  console.log(
+    `FAIL ${k} x${v.length}: ${[...new Set(v.flatMap((f) => f.short))].join(', ')} (reach ${v[0]!.reach.join(' ')})`,
+  );
+if (!by.size && !healed.length && !stale.length) {
+  console.log('OK');
+  process.exit(0);
+}
+console.log(`${by.size + healed.length + stale.length} problem(s)`);
+process.exit(1);

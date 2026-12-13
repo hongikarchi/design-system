@@ -427,6 +427,7 @@
 }
 .ui-active-indicator__bar {
   position: absolute;
+  pointer-events: none; /* a mark under the tabs: a tap goes through it to the tab */
   left: 0;
   bottom: calc(-1 * var(--line-hair));
   width: var(--_w);
@@ -673,6 +674,12 @@
 }
 .demo-ind-gauge__ctl .ui-button + .ui-button {
   margin-top: 0;
+}
+/* under a finger, far enough apart that neither button's hit area reaches the other (ui.css, touch) */
+@media (pointer: coarse) {
+  .demo-ind-gauge__ctl .ui-button + .ui-button {
+    margin-top: var(--space-2);
+  }
 }
 .demo-ind-read .ui-scroll-progress {
   position: absolute;

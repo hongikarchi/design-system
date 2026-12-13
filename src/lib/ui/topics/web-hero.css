@@ -259,6 +259,13 @@
 .ui-logo-strip__window:focus-visible {
   outline-offset: -2px;
 }
+/* the window clips the moving row sideways only, so its finger-sized hit area (ui.css, touch) reaches past its top
+   and bottom */
+@media (pointer: coarse) {
+  .ui-logo-strip__window {
+    overflow: clip visible;
+  }
+}
 .ui-logo-strip__row {
   display: flex;
   gap: var(--space-4);
