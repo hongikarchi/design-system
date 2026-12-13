@@ -6,11 +6,6 @@ import { UI, type Topic, type Props } from '../ui';
 
 const { icon, attrs, pic, $, $$, on } = UI;
 
-/* smartphone: lucide "smartphone" (24 grid, stroke), not in the shared table */
-UI.icons({
-  smartphone: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
-});
-
 const devices = `<span class="demo-web-hero-devices" role="group" aria-label="화면 폭">${[
   ['desktop', 'monitor', '넓은 화면'],
   ['phone', 'smartphone', '휴대폰'],

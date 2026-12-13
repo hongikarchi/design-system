@@ -141,7 +141,12 @@
 		volume: "<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/><path d=\"M16 9a5 5 0 0 1 0 6\"/><path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"/>",
 		camera: "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>",
 		map: "<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/><path d=\"M15 5.764v15\"/><path d=\"M9 3.236v15\"/>",
-		shield: "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>"
+		shield: "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>",
+		"share-nodes": "<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><path d=\"m8.6 13.5 6.8 4\"/><path d=\"m15.4 6.5-6.8 4\"/>",
+		print: "<path d=\"M6 9V3h12v6\"/><path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"7\" rx=\"1\"/>",
+		smartphone: "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>",
+		"align-justify": "<path d=\"M3 5h18\"/><path d=\"M3 12h18\"/><path d=\"M3 19h18\"/>",
+		"lock-open": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 9.9-1\"/>"
 	};
 	var icons = (defs) => Object.assign(iconDefs, defs);
 	var icon$32 = (name, size) => {
@@ -1490,6 +1495,43 @@
 				wide: true,
 				render: (p) => p.orientation === "vertical" ? `<span class="demo-basics-row">평면<i ${attrs$28("divider", p)}></i>단면<i ${attrs$28("divider", p)}></i>입면</span>` : p.type === "label" ? `<div ${attrs$28("divider", p)} role="separator">또는</div>` : `<hr ${attrs$28("divider", p)}>`,
 				stage: () => `<div class="demo-basics-stack"><span>위 묶음</span><hr class="ui-divider" data-orientation="horizontal"><span class="demo-basics-row" style="justify-content:flex-start">평면<i class="ui-divider" data-orientation="vertical"></i>단면<i class="ui-divider" data-orientation="vertical"></i>입면</span><div class="ui-divider" data-orientation="horizontal" data-type="label" role="separator">또는</div></div>`
+			},
+			{
+				id: "icon",
+				ko: "아이콘",
+				en: "Icon",
+				also: [
+					"선 아이콘",
+					"픽토그램",
+					"심볼"
+				],
+				keywords: [
+					"작은 선 그림",
+					"이름으로 찾는 그림",
+					"돋보기 화살표 같은 표시",
+					"글 옆 작은 그림"
+				],
+				use: "글이나 단추에 뜻을 더하는 작은 선 그림. 그림은 이름(name)으로 고르고, 이름과 Figma 이름은 catalog.json의 icons에서 찾는다.",
+				diff: {
+					avatar: "사람이 아니라 뜻",
+					"status-dot": "상태가 아니라 뜻, 색 없이"
+				},
+				props: { size: [
+					"m",
+					"s",
+					"l"
+				] },
+				labels: {
+					size: "크기",
+					m: "보통",
+					s: "작게",
+					l: "크게"
+				},
+				slots: {},
+				tokens: ["size/icon"],
+				wide: true,
+				render: (p) => icon$31("file", p.size),
+				stage: () => `<ul class="demo-basics-icons" tabindex="0" aria-label="아이콘 ${Object.keys(UI.icons({})).length}개">${Object.keys(UI.icons({})).map((n) => `<li title="${n}">${icon$31(n)}<span>${n}</span></li>`).join("")}</ul>`
 			}
 		]
 	};
@@ -7170,7 +7212,6 @@
 	// src/lib/ui/topics/empty.ts
 	var { icon: icon$24, attrs: attrs$21, esc: esc$9, $: $$23, $$: $$$22, on: on$24 } = UI;
 	var btn$3 = UI.button;
-	UI.icons({ "lock-open": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 9.9-1\"/>" });
 	var empty = (id, p, what) => `<div ${attrs$21(id, p, "ui-empty-state")}><span class="ui-empty-state__icon">${icon$24(what.icon)}</span><div class="ui-empty-state__body"><p class="ui-empty-state__text">${what.text}</p>${what.note ? `<p class="ui-empty-state__note">${what.note}</p>` : ""}<div class="ui-empty-state__action">${what.action}</div></div></div>`;
 	var act = (label, o = {}) => btn$3({
 		size: "s",
@@ -11299,10 +11340,6 @@
 	});
 	// src/lib/ui/topics/share.ts
 	var { icon: icon$18, attrs: attrs$15, esc: esc$6, pic: pic$7, $: $$17, $$: $$$16, on: on$18 } = UI;
-	UI.icons({
-		"share-nodes": "<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><path d=\"m8.6 13.5 6.8 4\"/><path d=\"m15.4 6.5-6.8 4\"/>",
-		print: "<path d=\"M6 9V3h12v6\"/><path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"7\" rx=\"1\"/>"
-	});
 	var link = (code) => `https://example.com/s/${code}`;
 	var shown = (code) => `example.com/s/${code}`;
 	var copy = (text) => {
@@ -14338,7 +14375,6 @@
 	});
 	// src/lib/ui/topics/web-hero.ts
 	var { icon: icon$13, attrs: attrs$10, pic: pic$4, $: $$13, $$: $$$11, on: on$13 } = UI;
-	UI.icons({ smartphone: "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>" });
 	var devices = `<span class="demo-web-hero-devices" role="group" aria-label="화면 폭">${[[
 		"desktop",
 		"monitor",
@@ -19911,7 +19947,6 @@
 	});
 	// src/lib/ui/topics/type-styles.ts
 	var { icon: icon$5, $: $$5, $$: $$$4, on: on$5 } = UI;
-	UI.icons({ "align-justify": "<path d=\"M3 5h18\"/><path d=\"M3 12h18\"/><path d=\"M3 19h18\"/>" });
 	var read = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 	var lhPx = (k) => `${Math.round(parseFloat(read("--type-label")) * k * 10) / 10}px`;
 	var num = (name) => read(name).replace(/px$/, "");

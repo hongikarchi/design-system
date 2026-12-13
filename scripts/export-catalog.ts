@@ -17,6 +17,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
+import { iconDefs } from '../src/lib/ui/icons.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); // the repository
 const pageDir = path.join(root, 'src', 'pages'); // the catalogue page; its stylesheet list is relative to it
@@ -178,14 +179,32 @@ fs.writeFileSync(
     1,
   ) + '\n',
 );
-const catalog = vm.runInContext('JSON.stringify(window.UI.catalog(), null, 2)', sandbox);
+/* the line icons, by name: the shared table of icons.ts (lucide), the one UI.icon and the React Icon draw from.
+   Icons a topic adds for itself with UI.icons are its own and stay out. Added after the other sections, so they
+   stay as they were. */
+const figmaWord = vm.runInContext('window.UI.figmaWord', sandbox) as (s: string) => string;
+const icons = {
+  note: 'The shared line icons by name: lucide icons on a 24 unit grid, stroke 2 in currentColor, under the licence below. HTML: UI.icon(name, size) writes "svg" with the body; React: <Icon name size> (src/components/icon). Sizes m (size/icon), s, l (src/lib/ui/ui.css). In Figma each is a component named by "figma" (Icons / <Name>); Basics / Icon is the frame of its sizes.',
+  svg: '<svg class="ui-icon" data-size="<size>" viewBox="0 0 24 24" aria-hidden="true"><body></svg>',
+  licence: fs.readFileSync(path.join(root, 'src', 'lib', 'ui', 'LICENSES', 'lucide.txt'), 'utf8'),
+  items: Object.fromEntries(
+    Object.entries(iconDefs).map(([name, body]) => [
+      name,
+      { figma: `Icons / ${figmaWord(name)}`, body },
+    ]),
+  ),
+};
+const catalog = vm.runInContext(
+  `JSON.stringify({ ...window.UI.catalog(), icons: ${JSON.stringify(icons)} }, null, 2)`,
+  sandbox,
+);
 fs.writeFileSync(path.join(root, 'src', 'lib', 'catalog', 'catalog.json'), catalog + '\n');
 const data = JSON.parse(catalog) as {
   topics: { id: string; ko: string; items: unknown[] }[];
   tokens: unknown[];
 };
 console.log(
-  `catalog.json: ${data.topics.length} topics, ${data.topics.reduce((n, t) => n + t.items.length, 0)} items, ${data.tokens.length} tokens`,
+  `catalog.json: ${data.topics.length} topics, ${data.topics.reduce((n, t) => n + t.items.length, 0)} items, ${data.tokens.length} tokens, ${Object.keys(icons.items).length} icons`,
 );
 data.topics.forEach((t) =>
   console.log(`  ${t.id.padEnd(16)} ${String(t.items.length).padStart(3)}  ${t.ko}`),

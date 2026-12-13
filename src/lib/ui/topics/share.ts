@@ -7,14 +7,6 @@ import { UI, type Topic, type El, type Props } from '../ui';
 
 const { icon, attrs, esc, pic, $, $$, on } = UI;
 
-/* icons this topic adds, on the 24 unit grid of icons.ts (they belong in the shared set) */
-UI.icons({
-  'share-nodes':
-    '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/>',
-  print:
-    '<path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/>',
-});
-
 const link = (code: string) => `https://example.com/s/${code}`;
 const shown = (code: string) => `example.com/s/${code}`;
 

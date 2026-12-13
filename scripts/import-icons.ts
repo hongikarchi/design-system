@@ -40,6 +40,7 @@ package truck receipt gift trophy award flag banknote party-popper
 bold italic underline type align-left:text-align-start align-center:text-align-center align-right:text-align-end
 table columns:columns-2 rows:rows-2 kanban:square-kanban gallery:gallery-horizontal
 phone monitor tablet bell-off volume:volume-2 camera map shield:shield-check
+share-nodes:share-2 print:printer smartphone align-justify:text-align-justify lock-open
 `
   .trim()
   .split(/\s+/)
