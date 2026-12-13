@@ -1329,7 +1329,7 @@
             "tabular-nums",
             "tnum"
           ],
-          "kind": "component",
+          "kind": "term",
           "avoid": false,
           "keywords": [
             "숫자 줄 맞춤",
@@ -1352,14 +1352,7 @@
           },
           "defaults": {},
           "parts": {},
-          "slots": {},
-          "tokens": [
-            "color/ink-3",
-            "type/small",
-            "space/1",
-            "space/3",
-            "space/5"
-          ]
+          "tokens": []
         }
       ]
     },
@@ -16832,7 +16825,8 @@
           ],
           "use": "숫자를 세로로 견주거나 바뀌는 수를 보일 때.",
           "diff": {
-            "text-align": "자리를 맞추려면 폭도 같아야"
+            "text-align": "자리를 맞추려면 폭도 같아야",
+            "tabular": "견본일 뿐, 실제로 붙이는 것은 ui-tabular"
           },
           "figma": {
             "component": "Type styles / Tabular numbers",

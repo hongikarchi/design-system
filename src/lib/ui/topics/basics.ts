@@ -798,10 +798,10 @@ export const basics: Topic = {
         'tabular-numbers': '견본이 아니라 어느 요소에나 붙이는 클래스',
         table: '표가 아닌 곳의 숫자에도',
       },
-      /* slots: none; a class any element carries, with no component of its own (React: className="ui-tabular") */
-      slots: {},
-      tokens: ['color/ink-3', 'type/small', 'space/1', 'space/3', 'space/5'],
-      render: () => tabularList(true),
+      /* a usage, not a drawn part: a class any element carries, with no component of its own (React:
+         className="ui-tabular"), and no role of its own to list */
+      kind: 'term',
+      tokens: [],
       /* the same figures without the class and with it, right-aligned, so the columns of digits can be compared */
       stage: () =>
         `<div class="demo-basics-figures"><figure><figcaption>그대로</figcaption>${tabularList(false)}</figure><figure><figcaption>ui-tabular</figcaption>${tabularList(true)}</figure></div>`,

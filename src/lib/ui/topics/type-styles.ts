@@ -227,7 +227,10 @@ export const typeStyles: Topic = {
       also: ['탭 숫자', '모노 숫자', 'tnum'],
       keywords: ['숫자 폭이 같음', '세로로 자리가 맞는 숫자', '표에 쓰는 숫자', '자릿수가 줄 맞음'],
       use: '숫자를 세로로 견주거나 바뀌는 수를 보일 때.',
-      diff: { 'text-align': '자리를 맞추려면 폭도 같아야' },
+      diff: {
+        'text-align': '자리를 맞추려면 폭도 같아야',
+        tabular: '견본일 뿐, 실제로 붙이는 것은 ui-tabular',
+      },
       tokens: [],
       wide: true,
       stage: () =>

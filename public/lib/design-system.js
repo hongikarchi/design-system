@@ -1610,15 +1610,8 @@
 					"tabular-numbers": "견본이 아니라 어느 요소에나 붙이는 클래스",
 					table: "표가 아닌 곳의 숫자에도"
 				},
-				slots: {},
-				tokens: [
-					"color/ink-3",
-					"type/small",
-					"space/1",
-					"space/3",
-					"space/5"
-				],
-				render: () => tabularList(true),
+				kind: "term",
+				tokens: [],
 				stage: () => `<div class="demo-basics-figures"><figure><figcaption>그대로</figcaption>${tabularList(false)}</figure><figure><figcaption>ui-tabular</figcaption>${tabularList(true)}</figure></div>`
 			}
 		]
@@ -21027,7 +21020,10 @@
 					"자릿수가 줄 맞음"
 				],
 				use: "숫자를 세로로 견주거나 바뀌는 수를 보일 때.",
-				diff: { "text-align": "자리를 맞추려면 폭도 같아야" },
+				diff: {
+					"text-align": "자리를 맞추려면 폭도 같아야",
+					tabular: "견본일 뿐, 실제로 붙이는 것은 ui-tabular"
+				},
 				tokens: [],
 				wide: true,
 				stage: () => sw("tabular-numbers", "숫자 폭", [[

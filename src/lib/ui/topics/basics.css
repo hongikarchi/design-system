@@ -891,37 +891,7 @@
 /* ===== tabular · 숫자 폭 맞춤 =====
    Figma: Basics / Tabular figures
    A class of ui.css (.ui-tabular) that any element holding numbers carries; this topic adds only the sample's
-   frames: two lists of right-aligned counts, without the class and with it. */
-.demo-basics-figures {
-  display: flex;
-  gap: var(--space-5);
-}
-.demo-basics-figures > figure {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin: 0;
-}
-.demo-basics-figures figcaption {
-  color: var(--color-ink-3);
-  font-size: var(--type-small);
-}
-.demo-basics-counts {
-  display: flex;
-  flex-direction: column;
-  min-width: 7rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.demo-basics-counts > li {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-.demo-basics-counts > li > span:first-child {
-  color: var(--color-ink-3);
-}
+   frames (.demo-basics-figures, .demo-basics-counts, with the other frames below). */
 
 /* ===== icon · 아이콘 =====
    Figma: Icons / <Name>, and Basics / Icon   Size=M|S|L
@@ -1005,4 +975,34 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
   width: 100%;
+}
+.demo-basics-figures {
+  display: flex;
+  gap: var(--space-5);
+}
+.demo-basics-figures > figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+}
+.demo-basics-figures figcaption {
+  color: var(--color-ink-3);
+  font-size: var(--type-small);
+}
+.demo-basics-counts {
+  display: flex;
+  flex-direction: column;
+  min-width: 7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.demo-basics-counts > li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.demo-basics-counts > li > span:first-child {
+  color: var(--color-ink-3);
 }

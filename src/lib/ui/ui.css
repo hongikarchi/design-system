@@ -108,7 +108,8 @@ svg {
 }
 /* tabular figures: every digit one width, so numbers in stacked lines keep their places and a changing number does
    not shift; any element that holds numbers may carry it (a list, a line of details, a counter). Where the
-   numbers stand (right-aligned or not) stays with the layout. */
+   numbers stand (right-aligned or not) stays with the layout. Unlike .ui-mono, the face stays the text face; only
+   the digits take one width. */
 .ui-tabular {
   font-variant-numeric: tabular-nums;
 }
