@@ -48,6 +48,28 @@ const tag = (tone: string, word?: string) =>
   `<span ${attrs('tag', { tone })}>${tagSigns[tone] ? icon(tagSigns[tone]) : ''}${word || tagWords[tone]}</span>`;
 UI.tag = tag;
 
+/* status tag: the status of a work item, four open and closed. The hue follows what the item asks of a person:
+   nothing yet (neutral), it is moving (info), someone must look (warn), it is stuck (danger), it is done (ok).
+   These are the state roles of tag, with a sign of their own per status, so the word, the sign and the hue
+   always come together. */
+const statusSigns: Record<string, string> = {
+  todo: 'circle',
+  doing: 'clock',
+  review: 'eye',
+  blocked: 'x-circle',
+  closed: 'check-circle',
+};
+const statusWords: Record<string, string> = {
+  todo: '할 일',
+  doing: '진행 중',
+  review: '검토 중',
+  blocked: '막힘',
+  closed: '닫힘',
+};
+const statusTag = (status: string, word?: string) =>
+  `<span ${attrs('status-tag', { status })}>${icon(statusSigns[status] ?? 'circle')}${word || statusWords[status]}</span>`;
+UI.statusTag = statusTag;
+
 const listRows: [string, string][] = [
   ['배치도', 'A-001'],
   ['1층 평면도', 'A-101'],
@@ -315,7 +337,11 @@ export const basics: Topic = {
       also: ['라벨', '상태 표시'],
       keywords: ['작은 네모 꼬리표', '상태 글자', '분류 딱지', '표지가 붙은 색 글자'],
       use: '분류나 상태를 붙여 보여 줄 때.',
-      diff: { chip: '누르지 않는다', badge: '수가 아니라 글' },
+      diff: {
+        chip: '누르지 않는다',
+        badge: '수가 아니라 글',
+        'status-tag': '상태를 마음대로 고른다',
+      },
       props: { tone: ['neutral', 'ok', 'warn', 'danger', 'info'] },
       labels: { ok: '끝남', warn: '주의', danger: '오류', info: '정보' },
       parts: { 표지: 'sign', 글: 'label' },
@@ -332,6 +358,42 @@ export const basics: Topic = {
       ],
       render: (p) => tag(p.tone),
       stage: () => ['neutral', 'ok', 'warn', 'danger'].map((t) => tag(t)).join(''),
+    },
+    {
+      id: 'status-tag',
+      ko: '작업 상태 태그',
+      en: 'Status tag',
+      also: ['상태 배지', '이슈 상태', '진행 상태'],
+      keywords: ['할 일 진행 중 닫힘', '작업 상태 꼬리표', '열림 닫힘 표시', '일감 상태 글자'],
+      use: '작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 넷과 닫힘.',
+      diff: {
+        tag: '다섯 상태가 정해져 있고 상태마다 표지가 다르다',
+        'status-dot': '작업 항목의 상태, 테 안의 표지와 낱말',
+      },
+      props: { status: ['todo', 'doing', 'review', 'blocked', 'closed'] },
+      labels: {
+        status: '상태',
+        todo: '할 일',
+        doing: '진행 중',
+        review: '검토 중',
+        blocked: '막힘',
+        closed: '닫힘',
+      },
+      parts: { 표지: 'sign', 글: 'label' },
+      tokens: [
+        'color/ground-2',
+        'color/ink-2',
+        'color/ok',
+        'color/warn',
+        'color/danger',
+        'color/info',
+        'type/small',
+        'radius/pill',
+        'line/hair',
+      ],
+      render: (p) => statusTag(p.status),
+      stage: () =>
+        `<div class="demo-basics-row" style="flex-wrap:wrap">${['todo', 'doing', 'review', 'blocked', 'closed'].map((s) => statusTag(s)).join('')}</div>`,
     },
     {
       id: 'avatar',

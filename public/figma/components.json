@@ -398,6 +398,51 @@
    ]
   },
   {
+   "id": "status-tag",
+   "component": "Basics / Status tag",
+   "css": [
+    "src/tokens/ui/tokens.raw.css",
+    "src/tokens/ui/tokens.semantic.css",
+    "src/lib/ui/ui.css",
+    "src/lib/ui/topics/basics.css"
+   ],
+   "variants": [
+    {
+     "figma": "Status=Todo",
+     "changed": {},
+     "html": "<span class=\"ui-status-tag\" data-status=\"todo\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg>할 일</span>"
+    },
+    {
+     "figma": "Status=Doing",
+     "changed": {
+      "status": "doing"
+     },
+     "html": "<span class=\"ui-status-tag\" data-status=\"doing\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg>진행 중</span>"
+    },
+    {
+     "figma": "Status=Review",
+     "changed": {
+      "status": "review"
+     },
+     "html": "<span class=\"ui-status-tag\" data-status=\"review\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>검토 중</span>"
+    },
+    {
+     "figma": "Status=Blocked",
+     "changed": {
+      "status": "blocked"
+     },
+     "html": "<span class=\"ui-status-tag\" data-status=\"blocked\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/></svg>막힘</span>"
+    },
+    {
+     "figma": "Status=Closed",
+     "changed": {
+      "status": "closed"
+     },
+     "html": "<span class=\"ui-status-tag\" data-status=\"closed\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/></svg>닫힘</span>"
+    }
+   ]
+  },
+  {
    "id": "avatar",
    "component": "Basics / Avatar",
    "css": [
