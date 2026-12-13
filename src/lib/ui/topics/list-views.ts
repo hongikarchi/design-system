@@ -68,24 +68,39 @@ const carousel = (
     ${p.controls === 'arrows' ? `<button type="button" class="ui-carousel__step" data-step="-1" aria-label="이전">${icon('chevron-left')}</button><button type="button" class="ui-carousel__step" data-step="1" aria-label="다음">${icon('chevron-right')}</button>` : ''}
     <div class="ui-carousel__dots" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => `<i${i === 0 ? ' data-on' : ''}></i>`).join('')}</div></div>`;
 
-/* kanban board: one column per state; a card moves to the next column */
+/* kanban board: one column per state. A card is a box (div, draggable) holding its open control, a button or a link
+   stretched over the box, and beside it, never inside it, its action corner: here a kebab whose menu moves the card to
+   a lane. A press opens the card; Shift with the left or right arrow on it moves it a lane (the hint each card is
+   described by says so), and the move is read out in the polite line at the end. */
 const lanes: [string, [string][]][] = [
   ['할 일', [['배치 수정'], ['모형 사진']]],
   ['하는 중', [['단면 상세']]],
   ['끝', [['1층 평면도']]],
 ];
-const kanban = (p: Props) =>
-  `<div ${attrs('kanban-board', p)} data-ui="kanban">${lanes
+/* the menu opens in the top layer (mi-pop, menu-icons.ts), so the cell it stands in does not cut it */
+const kanbanMenu = (t: string, c: number, id = UI.uid('kanban-menu')) =>
+  `<span data-ui="mi-pop"><button type="button" ${attrs('kebab', { size: 's', state: 'default' })} aria-label="${t}: 칸 옮기기" popovertarget="${id}" aria-haspopup="menu" aria-expanded="false">${icon('more-vertical')}</button><div class="ui-float demo-mi-pop" id="${id}" popover role="menu" aria-label="칸" data-align="end">${lanes
+    .map(
+      ([name], i) =>
+        `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="${i === c}" data-lane="${i}">${name}</button>`,
+    )
+    .join('')}</div></span>`;
+const kanban = (p: Props) => {
+  const hint = UI.uid('kanban-hint');
+  return `<div ${attrs('kanban-board', p)} data-ui="kanban">${lanes
     .map(
       ([name, cards], c) =>
         `<section class="ui-kanban-board__lane" aria-label="${name}"><h3 class="ui-kanban-board__head">${name}<span>${cards.length}</span></h3><div class="ui-kanban-board__cards">${cards
           .map(
             ([t], k) =>
-              `<button type="button" class="ui-kanban-board__card" draggable="true"${p.state === 'dragging' && c === 0 && k === 0 ? ' data-state="dragging"' : ''}>${t}</button>`,
+              `<div class="ui-kanban-board__card" draggable="true"${p.state === 'dragging' && c === 0 && k === 0 ? ' data-state="dragging"' : ''}><button type="button" class="ui-kanban-board__open" draggable="false" aria-describedby="${hint}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight">${t}</button><span class="ui-kanban-board__action">${kanbanMenu(t, c)}</span></div>`,
           )
           .join('')}</div></section>`,
     )
-    .join('')}</div>`;
+    .join(
+      '',
+    )}<p class="ui-vh" id="${hint}">Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.</p><p class="ui-vh" aria-live="polite"></p></div>`;
+};
 
 /* timeline: what happened, newest first, on one line */
 const events = [
@@ -409,11 +424,16 @@ export const listViews: Topic = {
       also: ['칸반', '보드 뷰', '작업 보드'],
       keywords: [
         '할 일 하는 중 끝 세 기둥',
-        '카드를 옆 기둥으로 옮김',
+        '카드를 끌어 옆 기둥으로 옮김',
+        '카드를 누르면 열림',
         '상태별 세로 줄',
         '포스트잇 보드',
       ],
-      use: '일의 상태를 기둥으로 나눠 옮겨 가며 볼 때.',
+      use: '일의 상태를 기둥으로 나눠 옮겨 가며 볼 때. 카드를 누르면 그 일이 열리고, 옮기기는 끌기, 키보드(Shift와 왼쪽, 오른쪽 화살표), 카드 끝 메뉴로 한다.',
+      rules: [
+        '카드를 누르면 연다. 누르기로 옮기지 않는다.',
+        '카드 끝 버튼은 카드의 주 버튼 옆에 둔다. 버튼 안에 버튼을 넣지 않는다.',
+      ],
       diff: {
         'list-view': '상태마다 기둥이 따로',
         checklist: '끝남만이 아니라 여러 상태',
@@ -421,8 +441,15 @@ export const listViews: Topic = {
       },
       props: { state: ['default', 'dragging'] },
       labels: { dragging: '끄는 중' },
-      parts: { 기둥: 'lane', 머리: 'lane-header', 수: 'count', 카드: 'card' },
-      /* slots: none; the lanes come from a data prop, each with its title and cards */
+      parts: {
+        기둥: 'lane',
+        머리: 'lane-header',
+        수: 'count',
+        카드: 'card',
+        '카드 제목': 'title',
+        '카드 끝 버튼': 'action',
+      },
+      /* slots: none on the board; the lanes come from a data prop, each card with its title and its action */
       slots: {},
       tokens: [
         'color/surface',
@@ -432,6 +459,7 @@ export const listViews: Topic = {
         'color/ink-3',
         'color/ink-4',
         'color/line',
+        'color/focus',
         'type/small',
         'font/mono',
         'space/1',
@@ -782,10 +810,12 @@ UI.part('carousel', (el) => {
   requestAnimationFrame(sync);
 });
 
-/* kanban: a press moves a card to the next lane (the last lane sends it back to the first);
-   a card can also be dragged onto a lane */
+/* kanban: a press on a card opens it (here a toast says so); Shift with the left or right arrow moves it a lane, as
+   does its menu; a card can also be dragged onto a lane. The moved card's control keeps the focus, and the move is
+   read out. */
 UI.part('kanban', (el) => {
   const lanes = $$('.ui-kanban-board__lane', el);
+  const said = $('[aria-live]', el);
   const count = () =>
     lanes.forEach((l) => {
       $('.ui-kanban-board__head span', l).textContent = $$('.ui-kanban-board__card', l)
@@ -797,15 +827,38 @@ UI.part('kanban', (el) => {
     void card.offsetWidth;
     card.classList.add('is-moved');
     count();
-    card.focus();
+    const to = String(lanes.indexOf(lane));
+    $$('[role=menuitemradio]', card).forEach((x) =>
+      x.setAttribute('aria-checked', String(x.dataset.lane === to)),
+    );
+    const open = $('.ui-kanban-board__open', card);
+    if (said)
+      said.textContent = `${open.textContent}: ${lane.getAttribute('aria-label')}(으)로 옮김`;
+    open.focus();
   };
   let dragged: El | null = null;
   on(el, 'click', (e) => {
-    const card = e.target.closest('.ui-kanban-board__card');
-    if (!card) return;
-    const i = lanes.indexOf(card.closest('.ui-kanban-board__lane'));
-    move(card, lanes[(i + 1) % lanes.length]!);
+    const open = e.target.closest('.ui-kanban-board__open');
+    if (open) UI.toast(`${open.textContent} 열기`);
   });
+  on(el, 'keydown', (e) => {
+    const open = e.target.closest('.ui-kanban-board__open');
+    if (!open || !e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+    const step = ({ ArrowLeft: -1, ArrowRight: 1 } as Record<string, number>)[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const card = open.closest('.ui-kanban-board__card');
+    const to = lanes[lanes.indexOf(card.closest('.ui-kanban-board__lane')) + step];
+    if (to) move(card, to);
+  });
+  /* mi-pick does not bubble: it is heard on each card's menu */
+  $$('[data-ui~="mi-pop"]', el).forEach((m) =>
+    on(m, 'mi-pick', (e) => {
+      const to = lanes[Number(e.detail.item.dataset.lane)];
+      const card = e.detail.button.closest('.ui-kanban-board__card');
+      if (to && card && to !== card.closest('.ui-kanban-board__lane')) move(card, to);
+    }),
+  );
   on(el, 'dragstart', (e) => {
     dragged = e.target.closest('.ui-kanban-board__card');
     if (dragged) {

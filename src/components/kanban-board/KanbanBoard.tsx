@@ -1,9 +1,11 @@
 import {
   useEffect,
+  useId,
   useRef,
   useState,
   type DragEvent,
   type HTMLAttributes,
+  type KeyboardEvent,
   type ReactNode,
   type Ref,
 } from 'react';
@@ -11,10 +13,21 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/list-views.css';
 import { cx, dataProps } from '../../lib/ui/react';
 
-/** One card: its key and its words. */
+/** One card: its key, its words, how it opens, and its action corner. */
 export interface KanbanCard {
   id: string;
   title: ReactNode;
+  /** Where the card leads: its open control is a link (`<a>`, which also takes `target` and `rel`). */
+  href?: string;
+  target?: string;
+  rel?: string;
+  /** Called when the card is pressed (Enter and Space too), before the board's `onOpen`. */
+  onOpen?: () => void;
+  /** The card's action corner, beside its open control and never inside it: a button part given whole (a `Kebab`
+      as the trigger of a `DropdownMenu`, an icon-only ghost `Button`). */
+  action?: ReactNode;
+  /** Names the card for a screen reader when its `title` is not words alone. */
+  'aria-label'?: string;
 }
 
 /** One lane (column): its key, its name (which also names the lane for a screen reader) and its cards. */
@@ -25,9 +38,14 @@ export interface KanbanLane {
 }
 
 /** 칸반 보드 (Kanban board): one lane per state, cards that move between them. Registry: `kanban-board` in
-    src/lib/ui/topics/list-views.ts. Pressing a card (or Enter and Space on it) moves it to the next lane, the last
-    lane back to the first; a card can also be dragged onto a lane. The moved card keeps the focus. `className`,
-    `ref` and the root's attributes go to the root. */
+    src/lib/ui/topics/list-views.ts.
+
+    A press on a card (or Enter and Space on it) opens it: its `href`, its `onOpen`, the board's `onOpen`. It never
+    moves the card. A card moves by being dragged onto a lane, or with Shift and the left or right arrow on it, one
+    lane at a time; each card is described by a hidden hint that says so, the move is read out in a polite line, and
+    the moved card keeps the focus. A menu in a card's `action` (move to a lane, or set a state without moving) works
+    through controlled `lanes`: update them from the menu and from `onMove`. `className`, `ref` and the root's
+    attributes go to the root. */
 export interface KanbanBoardProps extends HTMLAttributes<HTMLDivElement> {
   /** A shown state, for pictures: `dragging` draws the first card as being dragged. */
   state?: 'default' | 'dragging';
@@ -37,6 +55,8 @@ export interface KanbanBoardProps extends HTMLAttributes<HTMLDivElement> {
   defaultLanes?: KanbanLane[];
   /** Called with the card moved and the lane it went to. */
   onMove?: (cardId: string, laneId: string) => void;
+  /** Called with the card pressed, after the card's own `onOpen`. */
+  onOpen?: (cardId: string) => void;
   ref?: Ref<HTMLDivElement>;
 }
 
@@ -55,6 +75,7 @@ export function KanbanBoard({
   lanes,
   defaultLanes = [],
   onMove,
+  onOpen,
   className,
   ...rest
 }: KanbanBoardProps) {
@@ -65,19 +86,24 @@ export function KanbanBoard({
   /* the last card moved rises into its lane (is-moved, list-views.css), as the registry's behaviour draws it; the
      card is drawn anew in its new lane, so a second move plays it again */
   const [last, setLast] = useState<string | null>(null);
-  const cards = useRef(new Map<string, HTMLButtonElement>());
+  const [said, setSaid] = useState('');
+  const hint = useId();
+  const opens = useRef(new Map<string, HTMLElement>());
   const focusNext = useRef<string | null>(null);
-  /* the moved card keeps the focus once it is drawn in its new lane */
+  /* the moved card's open control keeps the focus once it is drawn in its new lane */
   useEffect(() => {
     if (!focusNext.current) return;
-    cards.current.get(focusNext.current)?.focus();
+    opens.current.get(focusNext.current)?.focus();
     focusNext.current = null;
   });
-  const move = (cardId: string, laneId: string) => {
-    if (lanes === undefined) setOwn((l) => moved(l, cardId, laneId));
-    focusNext.current = cardId;
-    setLast(cardId);
-    onMove?.(cardId, laneId);
+  const move = (card: KanbanCard, lane: KanbanLane) => {
+    if (lanes === undefined) setOwn((l) => moved(l, card.id, lane.id));
+    focusNext.current = card.id;
+    setLast(card.id);
+    setSaid(
+      `${card['aria-label'] ?? (typeof card.title === 'string' ? card.title : '카드')}: ${lane.title}(으)로 옮김`,
+    );
+    onMove?.(card.id, lane.id);
   };
   return (
     <div className={cx('ui-kanban-board', className)} {...dataProps({ state })} {...rest}>
@@ -96,7 +122,10 @@ export function KanbanBoard({
           onDrop={(e: DragEvent<HTMLElement>) => {
             e.preventDefault();
             setOver(null);
-            if (dragged) move(dragged, lane.id);
+            /* the card is drawn anew in its lane, so the dragend of the one taken away never comes */
+            setDragged(null);
+            const card = dragged && shown.flatMap((l) => l.cards).find((c) => c.id === dragged);
+            if (card) move(card, lane);
           }}
         >
           <h3 className="ui-kanban-board__head">
@@ -104,35 +133,66 @@ export function KanbanBoard({
             <span>{lane.cards.length}</span>
           </h3>
           <div className="ui-kanban-board__cards">
-            {lane.cards.map((c, ci) => (
-              <button
-                key={c.id}
-                ref={(el) => {
-                  if (el) cards.current.set(c.id, el);
-                  else cards.current.delete(c.id);
-                }}
-                type="button"
-                className={cx('ui-kanban-board__card', last === c.id && 'is-moved')}
-                draggable="true"
-                {...(dragged === c.id || (state === 'dragging' && li === 0 && ci === 0)
-                  ? { 'data-state': 'dragging' }
-                  : {})}
-                onClick={() => move(c.id, shown[(li + 1) % shown.length]!.id)}
-                onDragStart={(e: DragEvent<HTMLButtonElement>) => {
-                  setDragged(c.id);
-                  e.dataTransfer.effectAllowed = 'move';
-                }}
-                onDragEnd={() => {
-                  setDragged(null);
-                  setOver(null);
-                }}
-              >
-                {c.title}
-              </button>
-            ))}
+            {lane.cards.map((c, ci) => {
+              const open = {
+                ref: (el: HTMLElement | null) => {
+                  if (el) opens.current.set(c.id, el);
+                  else opens.current.delete(c.id);
+                },
+                className: 'ui-kanban-board__open',
+                draggable: false,
+                'aria-label': c['aria-label'],
+                'aria-describedby': hint,
+                'aria-keyshortcuts': 'Shift+ArrowLeft Shift+ArrowRight',
+                onClick: () => {
+                  c.onOpen?.();
+                  onOpen?.(c.id);
+                },
+                onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
+                  if (!e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+                  const step = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+                  if (!step) return;
+                  e.preventDefault();
+                  const to = shown[li + step];
+                  if (to) move(c, to);
+                },
+                children: c.title,
+              };
+              return (
+                <div
+                  key={c.id}
+                  className={cx('ui-kanban-board__card', last === c.id && 'is-moved')}
+                  draggable="true"
+                  {...(dragged === c.id || (state === 'dragging' && li === 0 && ci === 0)
+                    ? { 'data-state': 'dragging' }
+                    : {})}
+                  onDragStart={(e: DragEvent<HTMLDivElement>) => {
+                    setDragged(c.id);
+                    e.dataTransfer.effectAllowed = 'move';
+                  }}
+                  onDragEnd={() => {
+                    setDragged(null);
+                    setOver(null);
+                  }}
+                >
+                  {c.href !== undefined ? (
+                    <a {...open} href={c.href} target={c.target} rel={c.rel} />
+                  ) : (
+                    <button type="button" {...open} />
+                  )}
+                  {c.action != null && <span className="ui-kanban-board__action">{c.action}</span>}
+                </div>
+              );
+            })}
           </div>
         </section>
       ))}
+      <p className="ui-vh" id={hint}>
+        Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.
+      </p>
+      <p className="ui-vh" aria-live="polite">
+        {said}
+      </p>
     </div>
   );
 }
