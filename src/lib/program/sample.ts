@@ -589,3 +589,49 @@ export function partDiff(name: string): DiffFile[] {
     },
   ];
 }
+
+/** The name 디자인 시스템에 넣기 suggests for a found value: its kind's group and a word for it. */
+export const suggestedName: Record<string, string> = {
+  '#1a1a1a': '--color-heading',
+  '#ff4d1a': '--color-point',
+  '#f5f5f3': '--color-paper',
+  '15px': '--type-body-web',
+  '28px': '--type-title-web',
+  '24px': '--space-section',
+  '13px': '--space-tight',
+};
+const cssProperty: Record<string, string> = { color: 'color', type: 'font-size', space: 'padding' };
+/** The preview of keeping one found value: the value added after its group's last, and its first use pointed at it.
+    #ff4d1a's is the pictures'. */
+export function keepDiff(value: string): DiffFile[] {
+  const found = codeValues.find((v) => v.value === value);
+  if (!found) return otherDiffs.keep;
+  const name = suggestedName[value] ?? `--${found.kind}-new`;
+  const last =
+    semanticDecls.filter((d) => groupOf(d.name, d.value) === found.kind).at(-1) ?? lastColor;
+  const [file, at] = found.where[0]!.split(':');
+  const line = Number(at);
+  return [
+    {
+      path: 'src/tokens/ui/tokens.semantic.css',
+      lines: [
+        { kind: 'gap', text: `@@ ${last.line} @@` },
+        {
+          kind: 'same',
+          old: last.line,
+          new: last.line,
+          text: semantic.split('\n')[last.line - 1]!,
+        },
+        { kind: 'add', new: last.line + 1, text: `  ${name}: ${value};` },
+      ],
+    },
+    {
+      path: file!,
+      lines: [
+        { kind: 'gap', text: `@@ ${line} @@` },
+        { kind: 'del', old: line, text: `  ${cssProperty[found.kind]}: ${value};` },
+        { kind: 'add', new: line, text: `  ${cssProperty[found.kind]}: var(${name});` },
+      ],
+    },
+  ];
+}

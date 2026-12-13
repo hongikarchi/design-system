@@ -20,6 +20,7 @@ import {
   frameName,
   go,
   hrefOf,
+  projectIdOf,
   projectScreens,
   screens,
   to,
@@ -107,6 +108,10 @@ function Side({ place }: { place: Place }) {
 /** The sample states of the screen shown (src/lib/program/frames.ts): its own, its dialogs', and, on a project's
     screen, the ones every screen shares. A way to see each state without an address, for the person checking the
     front; not part of the program, so it is left out of automated captures (the Figma frames). */
+/** A sample state on the project it is drawn on (the frames name none: the first project, or the state's own), so
+    that it opens as its picture whichever project is open. */
+const drawnOn = (p: Place): Place => ({ ...p, project: projectIdOf(p) });
+
 function StateSwitcher({ place }: { place: Place }) {
   if (navigator.webdriver) return null;
   const inProject = (projectScreens as string[]).includes(place.screen);
@@ -120,7 +125,7 @@ function StateSwitcher({ place }: { place: Place }) {
         .filter((f) => (shared(g.ko) ? inProject : f.place.screen === place.screen))
         .map((f) => ({
           ko: f.place.dialog || shared(g.ko) ? `${shared(g.ko) ? '공통' : g.ko} · ${f.ko}` : f.ko,
-          p: shared(g.ko) ? { ...f.place, screen: place.screen } : f.place,
+          p: drawnOn(shared(g.ko) ? { ...f.place, screen: place.screen } : f.place),
           r: rank(g.ko, f.place),
         })),
     )

@@ -8,6 +8,7 @@ import { Banner } from '../components/banner/Banner';
 import { Button } from '../components/button/Button';
 import { Checkbox } from '../components/checkbox/Checkbox';
 import { FilterChips } from '../components/filter-chips/FilterChips';
+import { NoFilterResults } from '../components/no-filter-results/NoFilterResults';
 import { FirstUseEmpty } from '../components/first-use-empty/FirstUseEmpty';
 import { List, ListItem } from '../components/list/List';
 import { Modal } from '../components/modal/Modal';
@@ -28,20 +29,11 @@ import {
   groups,
   projectOf,
   skippedFiles,
+  suggestedName,
 } from '../lib/program/sample';
 
 /* the entries chosen at first: the two colours used most */
 const firstChosen = ['#1a1a1a', '#ff4d1a'];
-/** The name 디자인 시스템에 넣기 suggests for a found value: its kind's group and a word for it. */
-const suggested: Record<string, string> = {
-  '#1a1a1a': '--color-ink',
-  '#ff4d1a': '--color-point',
-  '#f5f5f3': '--color-paper',
-  '15px': '--type-body',
-  '28px': '--type-title',
-  '24px': '--space-section',
-  '13px': '--space-tight',
-};
 const groupOfKind: Record<string, string> = { color: 'color', type: 'type', space: 'space' };
 
 export default function FromCode({ place }: { place: Place }) {
@@ -64,7 +56,8 @@ export default function FromCode({ place }: { place: Place }) {
   const shown = codeValues
     .filter((v) => kinds.includes(v.kind))
     .sort((a, b) => (order === '많이 쓴 순' ? b.count - a.count : a.value.localeCompare(b.value)));
-  const keeping = codeValues.filter((v) => chosen.has(v.value));
+  /* what is kept: the ticked entries the kind filter shows (a hidden one is not kept) */
+  const keeping = shown.filter((v) => chosen.has(v.value));
   return (
     <>
       <StickyHeader
@@ -76,11 +69,11 @@ export default function FromCode({ place }: { place: Place }) {
           !noSystem && (
             <Button
               variant="primary"
-              disabled={!chosen.size}
+              disabled={!keeping.length}
               data-figma="button:keep"
               {...to({ screen: 'from-code', state: 'keep' })}
             >
-              디자인 시스템에 넣기 ({chosen.size})
+              디자인 시스템에 넣기 ({keeping.length})
             </Button>
           )
         }
@@ -156,62 +149,80 @@ export default function FromCode({ place }: { place: Place }) {
               align="end"
               data-figma="sort:use"
             />
-            <Table
-              density="compact"
-              data-figma="table:code-values"
-              headerRow={
-                <>
-                  <TableHead />
-                  <TableHead>종류</TableHead>
-                  <TableHead>견본</TableHead>
-                  <TableHead>값</TableHead>
-                  <TableHead num sort="descending">
-                    쓴 횟수
-                  </TableHead>
-                  <TableHead>쓴 곳</TableHead>
-                </>
-              }
-            >
-              {shown.map((v) => (
-                <TableRow
-                  key={v.kind + v.value}
-                  selected={chosen.has(v.value)}
-                  data-figma={`row:${v.value}`}
-                >
-                  <TableCell>
-                    <Checkbox
-                      checked={chosen.has(v.value)}
-                      onChange={() => tick(v.value)}
-                      aria-label={`${v.value} 고르기`}
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <Tag>{codeKinds[v.kind]}</Tag>
-                  </TableCell>
-                  <TableCell>
-                    <ValueSwatch kind={v.kind} size="s" value={v.value} />
-                  </TableCell>
-                  <TableCell>
-                    <code>{v.value}</code>
-                  </TableCell>
-                  <TableCell num>{v.count}</TableCell>
-                  <TableCell>
-                    <Accordion
-                      header={<code>{v.where[0]}</code>}
-                      expanded={v.value === '#1a1a1a' ? 'true' : undefined}
-                    >
-                      <List density="compact">
-                        {v.where.map((w) => (
-                          <ListItem key={w} trailing={null}>
-                            <code>{w}</code>
-                          </ListItem>
-                        ))}
-                      </List>
-                    </Accordion>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </Table>
+            {shown.length ? (
+              <Table
+                density="compact"
+                data-figma="table:code-values"
+                headerRow={
+                  <>
+                    <TableHead />
+                    <TableHead>종류</TableHead>
+                    <TableHead>견본</TableHead>
+                    <TableHead>값</TableHead>
+                    <TableHead num sort="descending">
+                      쓴 횟수
+                    </TableHead>
+                    <TableHead>쓴 곳</TableHead>
+                  </>
+                }
+              >
+                {shown.map((v) => (
+                  <TableRow
+                    key={v.kind + v.value}
+                    selected={chosen.has(v.value)}
+                    data-figma={`row:${v.value}`}
+                  >
+                    <TableCell>
+                      <Checkbox
+                        checked={chosen.has(v.value)}
+                        onChange={() => tick(v.value)}
+                        aria-label={`${v.value} 고르기`}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <Tag>{codeKinds[v.kind]}</Tag>
+                    </TableCell>
+                    <TableCell>
+                      <ValueSwatch kind={v.kind} size="s" value={v.value} />
+                    </TableCell>
+                    <TableCell>
+                      <code>{v.value}</code>
+                    </TableCell>
+                    <TableCell num>{v.count}</TableCell>
+                    <TableCell>
+                      <Accordion
+                        header={<code>{v.where[0]}</code>}
+                        expanded={v.value === '#1a1a1a' ? 'true' : undefined}
+                      >
+                        <List density="compact">
+                          {v.where.map((w) => (
+                            <ListItem key={w} trailing={null}>
+                              <code>{w}</code>
+                            </ListItem>
+                          ))}
+                        </List>
+                      </Accordion>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </Table>
+            ) : (
+              <NoFilterResults
+                activeFilters={[]}
+                data-figma="section:no-filter"
+                action={
+                  <Button
+                    variant="secondary"
+                    size="s"
+                    onClick={() => setKinds(Object.keys(codeKinds))}
+                  >
+                    종류 모두 보기
+                  </Button>
+                }
+              >
+                고른 종류가 없습니다
+              </NoFilterResults>
+            )}
             <p data-figma="text:skipped">
               <small>
                 너무 커서(1 MB 넘음) 읽지 않은 파일: <code>{skippedFiles.join(', ')}</code>
@@ -272,13 +283,18 @@ export default function FromCode({ place }: { place: Place }) {
             <Button
               variant="primary"
               data-figma="button:preview"
-              {...to({ screen: 'from-code', dialog: 'change', dstate: 'keep' }, 'replace')}
+              disabled={!keeping.length}
+              {...to(
+                { screen: 'from-code', dialog: 'change', dstate: 'keep', item: keeping[0]?.value },
+                'replace',
+              )}
             >
               미리보기 (1/{keeping.length})
             </Button>
           </>
         }
       >
+        {!keeping.length && <p>고른 값이 없습니다. 목록에서 넣을 값을 고르세요.</p>}
         {keeping.map((v) => (
           <Accordion
             key={v.value}
@@ -289,7 +305,7 @@ export default function FromCode({ place }: { place: Place }) {
               </>
             }
           >
-            <TextField label="이름" defaultValue={suggested[v.value]} />
+            <TextField label="이름" defaultValue={suggestedName[v.value]} />
             <Select
               label="묶음"
               options={groups.map((g) => ({ value: g.id, label: g.ko }))}

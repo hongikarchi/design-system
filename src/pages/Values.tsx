@@ -62,12 +62,18 @@ export default function Values({ place }: { place: Place }) {
       : (at?.group ?? 'color');
   useScrollTo(at && `row:${at.name}`);
   /* the search filters every group by name; `no-results` is a search for a name no value has */
-  const [typed, setTyped] = useState<string>();
+  /* what was typed holds across the group tabs; another state (from 예시 상태 or an address) starts from its own */
+  const along = !state || groups.some((g) => g.id === state) ? 'groups' : state;
+  const [search, setSearch] = useState<{ along: string; text: string }>();
+  const typed = search?.along === along ? search.text : undefined;
+  const setTyped = (text: string) => setSearch({ along, text });
   const query = typed ?? (state === 'no-results' ? '--colour-brand' : '');
   const found = (g: Group) =>
     valuesOf(g).filter((v) => v.name.toLowerCase().includes(query.trim().toLowerCase()));
   const count = (g: Group) => (empty && g === group ? 0 : found(g).length);
   const rows = empty ? [] : found(group);
+  /* the other groups where the search finds values, named when this one has none */
+  const elsewhere = groups.filter((g) => g.id !== group && count(g.id) > 0);
   const clear = () => {
     setTyped('');
     if (state === 'no-results') go({ screen: 'values' }, 'replace');
@@ -159,7 +165,11 @@ export default function Values({ place }: { place: Place }) {
               </Button>
             }
           >
-            이 이름의 값이 없습니다
+            {elsewhere.length
+              ? `이 묶음에는 이 이름의 값이 없습니다. ${elsewhere
+                  .map((g) => `${g.ko} ${count(g.id)}개`)
+                  .join(', ')}에 있습니다`
+              : '이 이름의 값이 없습니다'}
           </NoSearchResults>
         ) : (
           <Table
