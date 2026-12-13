@@ -304,9 +304,9 @@ UI.part('done-autosave', (el) => {
     clearTimeout(t1);
     clearTimeout(t2);
     if (now().dataset.state !== 'unsaved') set('unsaved');
-    t1 = setTimeout(() => {
+    t1 = window.setTimeout(() => {
       set('saving');
-      t2 = setTimeout(() => set('saved'), 900);
+      t2 = window.setTimeout(() => set('saved'), 900);
     }, 800);
   });
 });

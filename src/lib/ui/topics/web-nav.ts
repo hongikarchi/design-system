@@ -411,13 +411,13 @@ UI.part('mega-menu', (el) => {
   on(el, 'pointerenter', (e) => {
     if (e.pointerType === 'mouse') {
       clearTimeout(t);
-      t = setTimeout(f.open, 150);
+      t = window.setTimeout(f.open, 150);
     }
   });
   on(el, 'pointerleave', (e) => {
     if (e.pointerType === 'mouse') {
       clearTimeout(t);
-      t = setTimeout(() => f.close(false), 250);
+      t = window.setTimeout(() => f.close(false), 250);
     }
   });
   on(panel, 'click', (e) => {

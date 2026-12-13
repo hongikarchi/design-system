@@ -431,7 +431,7 @@ UI.part('top-loading-bar', (el) => {
     void el.offsetWidth; /* lets the fill jump back to the start before it moves again */
     el.dataset.state = 'loading';
     put(12);
-    timer = setInterval(() => {
+    timer = window.setInterval(() => {
       if (!el.isConnected) return clearInterval(timer);
       put(at + (90 - at) * 0.22);
     }, 260);
@@ -459,7 +459,7 @@ UI.part('loading-panel', (el) => {
   on(b, 'click', () => {
     clearTimeout(t);
     show(false);
-    t = setTimeout(() => show(true), 1200);
+    t = window.setTimeout(() => show(true), 1200);
   });
 });
 
@@ -479,7 +479,7 @@ UI.part('loading-skeleton', (el) => {
     clearTimeout(t);
     if (el.dataset.state === 'loading') return show(true);
     show(false);
-    t = setTimeout(() => show(true), 1400);
+    t = window.setTimeout(() => show(true), 1400);
   });
 });
 
@@ -502,7 +502,7 @@ UI.part('loading-upload', (el) => {
     let v = 0,
       i = 0;
     put(0);
-    t = setInterval(() => {
+    t = window.setInterval(() => {
       v = Math.min(100, v + hops[i++ % hops.length]!);
       put(v);
       if (v >= 100 || !el.isConnected) clearInterval(t);
@@ -533,7 +533,7 @@ UI.part('loading-ring', (el) => {
     clearInterval(t);
     let n = 0;
     put(0);
-    t = setInterval(() => {
+    t = window.setInterval(() => {
       n = Math.min(total, n + 2);
       put(n);
       if (n >= total || !el.isConnected) clearInterval(t);
@@ -585,7 +585,7 @@ UI.part('loading-image', (el) => {
     el.dataset.split = 'false';
     img.dataset.state = 'loading';
     out.textContent = '흐린 그림 먼저 · 1KB';
-    t = setTimeout(() => {
+    t = window.setTimeout(() => {
       img.dataset.state = 'loaded';
       out.textContent = '원본으로 바뀜 · 420KB';
     }, 1000);
@@ -637,7 +637,7 @@ UI.part('loading-nav', (el) => {
     clearTimeout(t);
     el.dataset.busy = 'true';
     bar.start();
-    t = setTimeout(() => {
+    t = window.setTimeout(() => {
       title.textContent = it.dataset.title;
       el.dataset.busy = 'false';
       bar.finish();

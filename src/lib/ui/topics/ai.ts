@@ -36,10 +36,10 @@ const stream = (el: El, text: string, done?: ((i: number) => void) | null, from 
   const step = () => {
     i = Math.min(text.length, i + 1 + Math.floor(Math.random() * 3));
     el.textContent = text.slice(0, i);
-    if (i < text.length) t = setTimeout(step, 28);
+    if (i < text.length) t = window.setTimeout(step, 28);
     else done && done(i);
   };
-  t = setTimeout(step, 28);
+  t = window.setTimeout(step, 28);
   return () => {
     clearTimeout(t);
     return i;
@@ -467,7 +467,7 @@ UI.part('ai-prompt', (el) => {
     box.dataset.state = 'running';
     say.textContent = '답하는 중';
     setSend(true);
-    timer = setTimeout(() => idle('답을 받았습니다'), 2200);
+    timer = window.setTimeout(() => idle('답을 받았습니다'), 2200);
   };
   on(ta, 'input', () => {
     if (box.dataset.state !== 'running') idle('Enter 보내기');

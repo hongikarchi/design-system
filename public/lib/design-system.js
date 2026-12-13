@@ -4726,7 +4726,7 @@
 				const i = Math.max(0, Math.min(opts.length - 1, Math.round(c.scrollTop / h())));
 				opts.forEach((o, j) => o.setAttribute("aria-selected", String(j === i)));
 				clearTimeout(t);
-				t = setTimeout(say, 60);
+				t = window.setTimeout(say, 60);
 			});
 			on$28(c, "click", (e) => {
 				const o = e.target.closest("[role=option]");
@@ -6086,7 +6086,7 @@
 			el.offsetWidth;
 			el.dataset.state = "loading";
 			put(12);
-			timer = setInterval(() => {
+			timer = window.setInterval(() => {
 				if (!el.isConnected) return clearInterval(timer);
 				put(at + (90 - at) * .22);
 			}, 260);
@@ -6108,7 +6108,7 @@
 		on$26(b, "click", () => {
 			clearTimeout(t);
 			show(false);
-			t = setTimeout(() => show(true), 1200);
+			t = window.setTimeout(() => show(true), 1200);
 		});
 	});
 	UI.part("loading-skeleton", (el) => {
@@ -6124,7 +6124,7 @@
 			clearTimeout(t);
 			if (el.dataset.state === "loading") return show(true);
 			show(false);
-			t = setTimeout(() => show(true), 1400);
+			t = window.setTimeout(() => show(true), 1400);
 		});
 	});
 	UI.part("loading-upload", (el) => {
@@ -6150,7 +6150,7 @@
 			clearInterval(t);
 			let v = 0, i = 0;
 			put(0);
-			t = setInterval(() => {
+			t = window.setInterval(() => {
 				v = Math.min(100, v + hops[i++ % hops.length]);
 				put(v);
 				if (v >= 100 || !el.isConnected) clearInterval(t);
@@ -6173,7 +6173,7 @@
 			clearInterval(t);
 			let n = 0;
 			put(0);
-			t = setInterval(() => {
+			t = window.setInterval(() => {
 				n = Math.min(total, n + 2);
 				put(n);
 				if (n >= total || !el.isConnected) clearInterval(t);
@@ -6215,7 +6215,7 @@
 			el.dataset.split = "false";
 			img.dataset.state = "loading";
 			out.textContent = "흐린 그림 먼저 · 1KB";
-			t = setTimeout(() => {
+			t = window.setTimeout(() => {
 				img.dataset.state = "loaded";
 				out.textContent = "원본으로 바뀜 · 420KB";
 			}, 1e3);
@@ -6258,7 +6258,7 @@
 			clearTimeout(t);
 			el.dataset.busy = "true";
 			bar.start();
-			t = setTimeout(() => {
+			t = window.setTimeout(() => {
 				title.textContent = it.dataset.title;
 				el.dataset.busy = "false";
 				bar.finish();
@@ -8290,9 +8290,9 @@
 			clearTimeout(t1);
 			clearTimeout(t2);
 			if (now().dataset.state !== "unsaved") set("unsaved");
-			t1 = setTimeout(() => {
+			t1 = window.setTimeout(() => {
 				set("saving");
-				t2 = setTimeout(() => set("saved"), 900);
+				t2 = window.setTimeout(() => set("saved"), 900);
 			}, 800);
 		});
 	});
@@ -13891,13 +13891,13 @@
 		on$14(el, "pointerenter", (e) => {
 			if (e.pointerType === "mouse") {
 				clearTimeout(t);
-				t = setTimeout(f.open, 150);
+				t = window.setTimeout(f.open, 150);
 			}
 		});
 		on$14(el, "pointerleave", (e) => {
 			if (e.pointerType === "mouse") {
 				clearTimeout(t);
-				t = setTimeout(() => f.close(false), 250);
+				t = window.setTimeout(() => f.close(false), 250);
 			}
 		});
 		on$14(panel, "click", (e) => {
@@ -15040,7 +15040,7 @@
 			el.classList.remove("is-playing");
 			el.offsetWidth;
 			el.classList.add("is-playing");
-			t = setTimeout(() => el.classList.remove("is-playing"), 3e3);
+			t = window.setTimeout(() => el.classList.remove("is-playing"), 3e3);
 		};
 		on$12(el, "click", play);
 		on$12(el, "keydown", (e) => {
@@ -15175,7 +15175,7 @@
 			said.hidden = false;
 			said.textContent = text;
 			clearTimeout(t);
-			t = setTimeout(() => {
+			t = window.setTimeout(() => {
 				el.removeAttribute("data-answered");
 				said.hidden = true;
 			}, 2400);
@@ -16049,7 +16049,7 @@
 		on$11(sensor, "click", () => {
 			if (el.dataset.state === "scanning" || el.dataset.state === "success") return;
 			set("scanning");
-			timers = [setTimeout(() => set("success"), 900), setTimeout(() => {
+			timers = [window.setTimeout(() => set("success"), 900), window.setTimeout(() => {
 				said = [t.done, { type: "success" }];
 				UI.close(el);
 			}, 1600)];
@@ -16079,7 +16079,7 @@
 		on$11(el, "ui-complete", () => {
 			clearTimeout(timer);
 			say("hint", "확인하는 중");
-			timer = setTimeout(() => say("success", "확인했습니다", "check"), 600);
+			timer = window.setTimeout(() => say("success", "확인했습니다", "check"), 600);
 		});
 		on$11($$11("[data-again]", el), "click", () => {
 			clearTimeout(timer);
@@ -17128,10 +17128,10 @@
 		const step = () => {
 			i = Math.min(text.length, i + 1 + Math.floor(Math.random() * 3));
 			el.textContent = text.slice(0, i);
-			if (i < text.length) t = setTimeout(step, 28);
+			if (i < text.length) t = window.setTimeout(step, 28);
 			else done && done(i);
 		};
-		t = setTimeout(step, 28);
+		t = window.setTimeout(step, 28);
 		return () => {
 			clearTimeout(t);
 			return i;
@@ -17711,7 +17711,7 @@
 			box.dataset.state = "running";
 			say.textContent = "답하는 중";
 			setSend(true);
-			timer = setTimeout(() => idle("답을 받았습니다"), 2200);
+			timer = window.setTimeout(() => idle("답을 받았습니다"), 2200);
 		};
 		on$9(ta, "input", () => {
 			if (box.dataset.state !== "running") idle("Enter 보내기");
@@ -18305,7 +18305,7 @@
 				close();
 				s.hold = true;
 				$$8(".demo-gs__touch", ph).setAttribute("data-hold", "");
-				timer = setTimeout(() => {
+				timer = window.setTimeout(() => {
 					fired = true;
 					open(`${sec(500)} 넘게 누름: 메뉴를 엽니다`);
 				}, 500);
@@ -18614,7 +18614,7 @@
 					x: s.x,
 					y: s.y
 				};
-				single = setTimeout(() => {
+				single = window.setTimeout(() => {
 					say(el, "한 번만 누름: 아무 일 없음");
 					last = null;
 				}, 320);
