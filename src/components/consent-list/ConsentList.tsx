@@ -1,6 +1,7 @@
 import { useState, type FieldsetHTMLAttributes, type ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/form.css';
+import '../../lib/ui/topics/indicators.css';
 import '../../lib/ui/topics/list-views.css';
 import { cx, dataProps } from '../../lib/ui/react';
 
@@ -11,6 +12,9 @@ export interface ConsentItem {
   title: ReactNode;
   /** One line of why it is asked (도면과 사진을 올릴 때 씁니다). */
   desc: ReactNode;
+  /** Needed for the service: always on and cannot be unticked, marked 필수. Its input stays focusable and is read as
+      checked and unavailable (aria-disabled); its value is always among the values allowed. */
+  required?: boolean;
 }
 
 /** 동의 목록 (Consent list): what a person allows, one row each, a checkbox with a name and one line of why. Nothing
@@ -20,8 +24,13 @@ export interface ConsentListProps extends Omit<
   FieldsetHTMLAttributes<HTMLFieldSetElement>,
   'onChange' | 'defaultValue'
 > {
-  /** `true` adds a first row that stands for the rest: it ticks or clears them all and shows when only some are. */
+  /** `true` adds a first row that stands for the rest: it ticks or clears them all (a required row stays on) and shows
+      when only some are. */
   all?: 'true' | 'false';
+  /** Whether a row is required; written as data-required. Left out, it follows the items. */
+  required?: 'false' | 'true';
+  /** The mark of a required row. */
+  requiredContent?: ReactNode;
   /** The group's name, as its legend (권한 허용). */
   head?: ReactNode;
   /** The text of the row that stands for the rest (the registry's part `all`). */
@@ -39,6 +48,8 @@ export interface ConsentListProps extends Omit<
 
 export function ConsentList({
   all = 'true',
+  required,
+  requiredContent = '필수',
   head,
   allContent = '모두 허용',
   name,
@@ -50,17 +61,22 @@ export function ConsentList({
   ...rest
 }: ConsentListProps) {
   const [own, setOwn] = useState(defaultValue);
-  const on = value ?? own;
-  // always in the order of items, however they were ticked
+  const must = items.filter((i) => i.required).map((i) => i.value);
+  const on = [...(value ?? own), ...must];
+  // always in the order of items, however they were ticked; a required row is always in
   const set = (picked: string[]) => {
-    const next = items.map((i) => i.value).filter((v) => picked.includes(v));
+    const next = items.map((i) => i.value).filter((v) => picked.includes(v) || must.includes(v));
     if (value === undefined) setOwn(next);
     onChange?.(next);
   };
   const n = items.filter((i) => on.includes(i.value)).length;
   const every = items.length > 0 && n === items.length;
   return (
-    <fieldset className={cx('ui-consent-list', className)} {...dataProps({ all })} {...rest}>
+    <fieldset
+      className={cx('ui-consent-list', className)}
+      {...dataProps({ all, required: required ?? String(must.length > 0) })}
+      {...rest}
+    >
       {head != null && <legend className="ui-consent-list__head">{head}</legend>}
       {all === 'true' && (
         <label className="ui-checkbox ui-consent-list__all">
@@ -80,19 +96,41 @@ export function ConsentList({
       <ul className="ui-consent-list__items">
         {items.map((i) => (
           <li key={i.value}>
-            <label className="ui-checkbox ui-consent-list__item">
-              <input
-                type="checkbox"
-                name={name}
-                value={i.value}
-                checked={on.includes(i.value)}
-                onChange={(e) =>
-                  set(e.target.checked ? [...on, i.value] : on.filter((v) => v !== i.value))
-                }
-              />
+            <label
+              className="ui-checkbox ui-consent-list__item"
+              {...(i.required ? { 'data-required': 'true' } : {})}
+            >
+              {i.required ? (
+                <input
+                  type="checkbox"
+                  name={name}
+                  value={i.value}
+                  checked
+                  aria-disabled
+                  onClick={(e) => e.preventDefault()}
+                  onChange={() => {}}
+                />
+              ) : (
+                <input
+                  type="checkbox"
+                  name={name}
+                  value={i.value}
+                  checked={on.includes(i.value)}
+                  onChange={(e) =>
+                    set(e.target.checked ? [...on, i.value] : on.filter((v) => v !== i.value))
+                  }
+                />
+              )}
               <span className="ui-checkbox__box"></span>
               <span className="ui-consent-list__text">
-                <span className="ui-consent-list__title">{i.title}</span>
+                <span className="ui-consent-list__title">
+                  {i.title}
+                  {i.required && (
+                    <span className="ui-required-mark" data-type="word">
+                      {requiredContent}
+                    </span>
+                  )}
+                </span>
                 <span className="ui-consent-list__desc">{i.desc}</span>
               </span>
             </label>

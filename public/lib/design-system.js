@@ -2866,8 +2866,9 @@
 		};
 		on$30(all, "change", () => {
 			rest.forEach((c) => {
-				c.checked = all.checked;
+				if (c.getAttribute("aria-disabled") !== "true") c.checked = all.checked;
 			});
+			sync();
 		});
 		rest.forEach((c) => on$30(c, "change", sync));
 		sync();
@@ -10118,7 +10119,8 @@
 		["알림", "검토가 끝나면 알려 드립니다"],
 		["위치", "현장 사진에 찍은 곳을 적습니다"]
 	];
-	var consentList = (p, rows = consents, head = true) => `<fieldset ${attrs$17("consent-list", p)}${p.all === "true" ? " data-ui=\"check-all\"" : ""}${head ? "><legend class=\"ui-consent-list__head\">권한 허용</legend>" : " aria-label=\"권한 허용\">"}${p.all === "true" ? `<label class="ui-checkbox ui-consent-list__all"><input type="checkbox"><span class="ui-checkbox__box"></span><span>모두 허용</span></label>` : ""}<ul class="ui-consent-list__items">${rows.map(([t, d]) => `<li><label class="ui-checkbox ui-consent-list__item"><input type="checkbox"><span class="ui-checkbox__box"></span><span class="ui-consent-list__text"><span class="ui-consent-list__title">${t}</span><span class="ui-consent-list__desc">${d}</span></span></label></li>`).join("")}</ul></fieldset>`;
+	var consentRow = ([t, d], need = false) => `<li><label class="ui-checkbox ui-consent-list__item"${need ? " data-required=\"true\"" : ""}><input type="checkbox"${need ? " checked aria-disabled=\"true\"" : ""}><span class="ui-checkbox__box"></span><span class="ui-consent-list__text"><span class="ui-consent-list__title">${t}${need ? "<span class=\"ui-required-mark\" data-type=\"word\">필수</span>" : ""}</span><span class="ui-consent-list__desc">${d}</span></span></label></li>`;
+	var consentList = (p, rows = consents, head = true) => `<fieldset ${attrs$17("consent-list", p)} data-ui="consent-list${p.all === "true" ? " check-all" : ""}"${head ? "><legend class=\"ui-consent-list__head\">권한 허용</legend>" : " aria-label=\"권한 허용\">"}${p.all === "true" ? `<label class="ui-checkbox ui-consent-list__all"><input type="checkbox"><span class="ui-checkbox__box"></span><span>모두 허용</span></label>` : ""}<ul class="ui-consent-list__items">${rows.map((r, k) => consentRow(r, k === 0 && p.required === "true")).join("")}</ul></fieldset>`;
 	var listViews = {
 		id: "list-views",
 		ko: "목록 보기",
@@ -10678,7 +10680,7 @@
 					"모두 허용",
 					"권한마다 왜 쓰는지"
 				],
-				use: "무엇을 허용할지 하나씩 고르게 할 때. 줄마다 왜 쓰는지 한 줄로 적고, 처음엔 비워 둔다. 모두 선택 사항이다; 필수가 섞이면 terms-consent.",
+				use: "무엇을 허용할지 하나씩 고르게 할 때. 줄마다 왜 쓰는지 한 줄로 적고, 처음엔 비워 둔다. 꼭 있어야 하는 것은 필수 줄: 늘 켜져 있고 끌 수 없다.",
 				diff: {
 					checkbox: "체크 칸마다 이름과 까닭 한 줄",
 					checklist: "한 일이 아니라 허용할 것",
@@ -10686,16 +10688,23 @@
 					"terms-consent": "약관이 아니라 권한, 줄마다 까닭",
 					"permission-priming": "권한 여럿을 한 번에"
 				},
-				needs: ["form"],
+				needs: ["form", "indicators"],
 				slots: { props: ["head", "all"] },
-				props: { all: ["true", "false"] },
-				labels: { all: "모두 허용 줄" },
+				props: {
+					all: ["true", "false"],
+					required: ["false", "true"]
+				},
+				labels: {
+					all: "모두 허용 줄",
+					required: "필수 줄"
+				},
 				parts: {
 					머리: "head",
 					"모두 허용": "all",
 					줄: "item",
 					"체크 칸": "checkbox",
 					이름: "title",
+					"필수 표시": "required-mark",
 					설명: "desc"
 				},
 				tokens: [
@@ -10710,7 +10719,10 @@
 				],
 				wide: true,
 				render: (p) => consentList(p),
-				stage: () => consentList({ all: "true" }, consents.slice(0, 2), false)
+				stage: () => consentList({
+					all: "true",
+					required: "true"
+				}, consents.slice(0, 2), false)
 			}
 		]
 	};
@@ -10880,6 +10892,11 @@
 			$$$18("li", ol).forEach((li) => li.removeAttribute("data-latest"));
 			ol.insertAdjacentHTML("afterbegin", `<li data-latest data-new><span class="ui-timeline__time">${d}</span><i class="ui-timeline__dot"></i><span class="ui-timeline__text">${t}<span class="ui-timeline__who">${who}</span></span></li>`);
 			if ($$$18("li", ol).length > 6) ol.lastElementChild.remove();
+		});
+	});
+	UI.part("consent-list", (el) => {
+		on$20(el, "click", (e) => {
+			if (e.target.closest("input[aria-disabled=\"true\"]")) e.preventDefault();
 		});
 	});
 	// src/lib/ui/topics/rating.ts

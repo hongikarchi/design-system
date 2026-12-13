@@ -573,8 +573,9 @@ UI.part('check-all', (el) => {
   };
   on(all, 'change', () => {
     rest.forEach((c) => {
-      c.checked = all.checked;
+      if (c.getAttribute('aria-disabled') !== 'true') c.checked = all.checked;
     });
+    sync();
   });
   rest.forEach((c) => on(c, 'change', sync));
   sync();
