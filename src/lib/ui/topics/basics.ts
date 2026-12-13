@@ -695,6 +695,35 @@ export const basics: Topic = {
       stage: () =>
         `<div class="demo-basics-stack"><span>위 묶음</span><hr class="ui-divider" data-orientation="horizontal"><span class="demo-basics-row" style="justify-content:flex-start">평면<i class="ui-divider" data-orientation="vertical"></i>단면<i class="ui-divider" data-orientation="vertical"></i>입면</span><div class="ui-divider" data-orientation="horizontal" data-type="label" role="separator">또는</div></div>`,
     },
+    {
+      id: 'icon',
+      ko: '아이콘',
+      en: 'Icon',
+      also: ['선 아이콘', '픽토그램', '심볼'],
+      keywords: [
+        '작은 선 그림',
+        '이름으로 찾는 그림',
+        '돋보기 화살표 같은 표시',
+        '글 옆 작은 그림',
+      ],
+      use: '글이나 단추에 뜻을 더하는 작은 선 그림. 그림은 이름(name)으로 고르고, 이름과 Figma 이름은 catalog.json의 icons에서 찾는다.',
+      diff: { avatar: '사람이 아니라 뜻', 'status-dot': '상태가 아니라 뜻, 색 없이' },
+      props: { size: ['m', 's', 'l'] },
+      labels: { size: '크기', m: '보통', s: '작게', l: '크게' },
+      /* slots: none; the drawing is chosen by its name (UI.icon(name, size); the React Icon's `name`), one of the
+         `icons` of catalog.json */
+      slots: {},
+      tokens: ['size/icon'],
+      wide: true,
+      render: (p) => icon('file', p.size),
+      /* every icon with its name, in a frame that scrolls */
+      stage: () =>
+        `<ul class="demo-basics-icons" tabindex="0" aria-label="아이콘 ${Object.keys(UI.icons({})).length}개">${Object.keys(
+          UI.icons({}),
+        )
+          .map((n) => `<li title="${n}">${icon(n)}<span>${n}</span></li>`)
+          .join('')}</ul>`,
+    },
   ],
 };
 

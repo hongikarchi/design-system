@@ -7,12 +7,6 @@ import { UI, type Topic, type El, type Props } from '../ui';
 const { icon, attrs, esc, $, $$, on } = UI;
 const btn = UI.button;
 
-/* lucide "lock-open": the one icon this topic adds to the table */
-UI.icons({
-  'lock-open':
-    '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
-});
-
 /* the shared layout. what = { icon, text, note, action }; text and note may hold markup */
 const empty = (id: string, p: Props, what: Props) =>
   `<div ${attrs(id, p, 'ui-empty-state')}><span class="ui-empty-state__icon">${icon(what.icon)}</span><div class="ui-empty-state__body"><p class="ui-empty-state__text">${what.text}</p>${what.note ? `<p class="ui-empty-state__note">${what.note}</p>` : ''}<div class="ui-empty-state__action">${what.action}</div></div></div>`;

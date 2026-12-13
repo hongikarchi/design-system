@@ -169,6 +169,18 @@
             "또는 이라고 적힌 선"
           ],
           "written": true
+        },
+        {
+          "id": "icon",
+          "ko": "아이콘",
+          "en": "Icon",
+          "keywords": [
+            "작은 선 그림",
+            "이름으로 찾는 그림",
+            "돋보기 화살표 같은 표시",
+            "글 옆 작은 그림"
+          ],
+          "written": true
         }
       ],
       "written": true

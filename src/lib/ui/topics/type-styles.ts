@@ -7,10 +7,6 @@ import { UI, type Topic, type El } from '../ui';
 
 const { icon, $, $$, on } = UI;
 
-UI.icons({
-  'align-justify': '<path d="M3 5h18"/><path d="M3 12h18"/><path d="M3 19h18"/>',
-}); /* lucide text-align-justify */
-
 const read = (name: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const lhPx = (k: number) => `${Math.round(parseFloat(read('--type-label')) * k * 10) / 10}px`;

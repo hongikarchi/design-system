@@ -240,7 +240,7 @@ Its CSS (`ui/project/overrides.css`, loaded after `topics/*.css`) styles only th
 No Figma library file is kept. Figma is built on demand from the data here, with the skills below:
 `public/figma/variables*.json` give the variables, `public/figma/components.json` gives every
 component's variants as HTML with their Figma names, and `src/lib/catalog/catalog.json` gives the
-properties, parts and roles.
+properties, parts and roles, and the shared icons (`icons`).
 A project that changes only its theme re-uses all of it and exports only its own variable mode; a
 project with an override runs `scripts/export-catalog.ts` on its own copy, and only that entry differs.
 
@@ -261,6 +261,8 @@ Extensions (not in the skills; this system adds them):
 
 - Component and variant names: `<Topic en> / <Item en>` with properties `Type=Info`, `State=Hover`
   (the table above), the same words as `data-*` in HTML. The skills name role layers, not components.
+- Icons: each shared icon is a component `Icons / <Name>` (`chevron-right` is `Icons / Chevron right`), listed
+  with its drawing in `icons` of `catalog.json`; `Basics / Icon` is the frame of its sizes that an icon goes into.
 - `shadow/float` is written as `Effect(...)` and `motion/ease` as its curve; `fth_tokens.py` does not
   convert either and lists them, so a project sets those two by hand.
 - A font role holds its first family only (a Figma variable holds one family); the fallbacks live in

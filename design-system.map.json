@@ -37,6 +37,7 @@
     "src/components/git-graph": "git-graph",
     "src/components/grid-view": "grid-view",
     "src/components/grouped-list": "grouped-list",
+    "src/components/icon": "icon",
     "src/components/inline-error": "inline-error",
     "src/components/kebab": "kebab",
     "src/components/link": "link",
