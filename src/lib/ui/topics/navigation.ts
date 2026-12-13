@@ -32,7 +32,8 @@ const places: [string, string, (true | number)?][] = [
   ['settings', '설정'],
 ];
 const tabBar = (p: Props) => {
-  const bare = p.labels === 'false' || p.side === 'left'; /* a rail has no room for words */
+  /* words where there is room: under the icons of the bottom row; on the rail only when asked (labels=true), short */
+  const bare = p.labels === 'false' || (p.side === 'left' && p.labels !== 'true');
   return `<nav ${attrs('tab-bar', p)} aria-label="주 메뉴" data-ui="pick">${places
     .map(([g, t, mark], i) => {
       const on = p.badge === 'true' ? mark : undefined;
@@ -46,7 +47,13 @@ const tabBar = (p: Props) => {
             : '';
       /* without words the count is said in the place's name */
       const name = count ? `${t} ${count}` : t;
-      return `<button type="button" class="ui-tab-bar__item" data-pick${i === 0 ? ' aria-current="page"' : ''}${bare ? ` aria-label="${name}" title="${t}"` : ''}>${icon(g)}${bare ? '' : `<span>${t}</span>`}${sign}</button>`;
+      /* on the rail the whole name is also the hover tip: without words it is the only one, with them it shows a cut one */
+      const tip = bare
+        ? ` aria-label="${name}" title="${t}"`
+        : p.side === 'left'
+          ? ` title="${t}"`
+          : '';
+      return `<button type="button" class="ui-tab-bar__item" data-pick${i === 0 ? ' aria-current="page"' : ''}${tip}>${icon(g)}${bare ? '' : `<span>${t}</span>`}${sign}</button>`;
     })
     .join('')}</nav>`;
 };
@@ -185,11 +192,18 @@ export const navigation: Topic = {
         '앱 아래쪽 메뉴',
         '창 왼쪽의 좁은 아이콘 줄',
       ],
-      use: '앱의 큰 갈래 서너 개를 늘 보이게 둘 때.',
+      use: '앱의 큰 갈래 서너 개를 늘 보이게 둘 때. PC의 옆 레일은 아이콘만 두지만, 처음 쓰는 사람이 많으면 아이콘 아래에 짧은 이름을 단다(labels=true).',
+      rules: ['옆 레일의 이름은 두세 글자로 짧게 쓴다. 길면 잘린다.'],
       diff: { 'top-tabs': '화면 하나가 아니라 앱 전체', gnb: '웹 머리가 아니라 앱 아래쪽' },
-      props: { labels: ['true', 'false'], badge: ['false', 'true'], side: ['bottom', 'left'] },
+      props: {
+        labels: ['auto', 'true', 'false'],
+        badge: ['false', 'true'],
+        side: ['bottom', 'left'],
+      },
       labels: {
         labels: '글자',
+        auto: '자리에 맞게',
+        'labels.true': '레일에도',
         badge: '알림 표시',
         side: '자리',
         bottom: '아래 줄',

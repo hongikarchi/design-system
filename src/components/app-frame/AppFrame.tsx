@@ -17,8 +17,8 @@ export interface AppFrameProps extends HTMLAttributes<HTMLDivElement> {
   form?: 'pc' | 'phone' | 'auto';
   /** A column at the right, `--screen-aside` wide, filled with `asideContent`. PC form only. */
   aside?: 'none' | 'right';
-  /** An icon rail at the far left, `--screen-rail` wide, filled with `railContent` (a TabBar with `side="left"`).
-      PC form only. */
+  /** An icon rail at the far left, filled with `railContent` (a TabBar with `side="left"`): `--screen-rail` wide, wider
+      for a rail with names (`labels="true"`). PC form only. */
   rail?: 'false' | 'true';
   /** The side column (`--screen-side` wide): the places of the program, a nav. PC form only. Not drawn when not given;
       the screen then takes its room. */

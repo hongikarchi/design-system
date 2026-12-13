@@ -23,9 +23,12 @@ export interface TabBarItem extends Omit<HTMLAttributes<HTMLElement>, 'id' | 'ch
 
 /** 탭 바 (Tab bar): the three or four big places of an app, always in sight; a row at the bottom of a phone or a
     rail at the left of a window. Registry: `tab-bar` in src/lib/ui/topics/navigation.ts. Without words (`labels`
-    `false`, and always on the left rail) each place is named by its `aria-label` (with its count) and `title`. */
+    `false`, and on the left rail unless `labels` is `true`) each place is named by its `aria-label` (with its count) and `title`;
+    on a rail with words the `title` stays, the whole of a name the rail cuts. */
 export interface TabBarProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
-  labels?: 'true' | 'false';
+  /** Words with the icons: `auto` where there is room (under the icons of the bottom row, none on the rail), `true`
+      also on the rail (a short name under each icon, for people new to it on a desktop), `false` none. */
+  labels?: 'auto' | 'true' | 'false';
   /** `true` draws each place's mark: the dot on the places marked `badge: true`, the count on those given a number. */
   badge?: 'false' | 'true';
   side?: 'bottom' | 'left';
@@ -43,7 +46,7 @@ export interface TabBarProps extends Omit<HTMLAttributes<HTMLElement>, 'children
 }
 
 export function TabBar({
-  labels = 'true',
+  labels = 'auto',
   badge = 'false',
   side = 'bottom',
   items,
@@ -56,7 +59,8 @@ export function TabBar({
 }: TabBarProps) {
   const [own, setOwn] = useState(defaultSelected ?? items[0]?.id);
   const current = selected ?? own;
-  const bare = labels === 'false' || side === 'left'; /* a rail has no room for words */
+  /* words where there is room: under the icons of the bottom row; on the rail only when asked, short */
+  const bare = labels === 'false' || (side === 'left' && labels !== 'true');
   return (
     <nav
       className={cx('ui-tab-bar', className)}
@@ -93,7 +97,8 @@ export function TabBar({
                 ? `${callerName ?? label} ${count}`
                 : (callerName ?? label)
               : undefined,
-            title: title ?? (bare ? label : undefined),
+            /* on the rail the whole name is also the hover tip: the only one without words, the whole of a cut one */
+            title: title ?? (bare || side === 'left' ? label : undefined),
             onClick: (e: MouseEvent<HTMLElement>) => {
               onClick?.(e);
               if (selected === undefined) setOwn(id);

@@ -5,8 +5,10 @@
    underline; the current place in a bar, a rail or a menu is the faint selected ground. */
 
 /* ===== tab-bar · 탭 바 =====
-   Figma: Navigation / Tab bar   Labels=True|False  Badge=False|True  Side=Bottom|Left
-   A finger-high row at the bottom of a phone, or a narrow rail at the left of a desktop window.
+   Figma: Navigation / Tab bar   Labels=Auto|True|False  Badge=False|True  Side=Bottom|Left
+   A finger-high row at the bottom of a phone, or a narrow rail at the left of a desktop window. Words show where
+   there is room (labels=auto: under the icons of the row, none on the rail); labels=true puts a short name under
+   each icon of the rail too, which then widens to hold it.
    The current place is a faint rounded ground and weight 600: no bar, no filled icon, no colour. */
 .ui-tab-bar {
   display: flex;
@@ -104,6 +106,34 @@
 }
 .ui-tab-bar[data-side='left'] .ui-tab-bar__badge {
   box-shadow: 0 0 0 0.09375rem var(--color-ground-2);
+}
+/* the rail with names: a little wider, each place an icon over its short name, cut if it is long */
+.ui-tab-bar[data-side='left'][data-labels='true'] {
+  width: calc(var(--screen-rail) + 1rem);
+}
+.ui-tab-bar[data-side='left'][data-labels='true'] .ui-tab-bar__item {
+  width: calc(var(--screen-rail) + 0.5rem);
+  height: auto;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.125rem;
+  gap: 0.125rem;
+}
+.ui-tab-bar[data-side='left'][data-labels='true'] .ui-tab-bar__item > span:not(.ui-badge) {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ui-tab-bar[data-side='left'][data-labels='true'] .ui-tab-bar__item::after {
+  inset: -0.25rem -0.25rem;
+}
+/* the dot sits by the icon, as on the row; a count keeps to the place's end, off the rail's edge */
+.ui-tab-bar[data-side='left'][data-labels='true'] .ui-tab-bar__badge {
+  top: 0.125rem;
+}
+.ui-tab-bar[data-side='left'][data-labels='true'] .ui-tab-bar__badge[data-type='count'] {
+  top: 0;
+  left: auto;
+  right: 0;
 }
 
 /* ===== top-tabs · 탭 =====
@@ -667,7 +697,8 @@ dialog.ui-drawer.is-closing {
 .ui-app-frame__rail {
   grid-area: rail;
   display: flex;
-  width: calc(var(--screen-rail) * var(--_k, 1));
+  /* as wide as its rail: --screen-rail, more for a tab bar with names (labels=true) */
+  min-width: calc(var(--screen-rail) * var(--_k, 1));
   min-height: 0;
   overflow-y: auto;
 }
