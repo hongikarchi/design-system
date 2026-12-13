@@ -8,6 +8,10 @@ export interface GroupedListRow {
   id: string;
   title: ReactNode;
   meta?: ReactNode;
+  /** The value at the row's end, after the title and its meta (an amount, a size): right-aligned in tabular figures
+      (ui-tabular), so the values of stacked rows line up. Kept out of the meta, which is for a time or a note. In a
+      `plain` list the values line up when every row ends with the same kind of `action`. An empty string is no value. */
+  value?: ReactNode;
   /** Where the row goes. In a `button` list the row is then a link (<a>) and not a button; in a `plain` list the
       title is the link. */
   href?: string;
@@ -32,6 +36,9 @@ export interface GroupedListGroup {
   [data: `data-${string}`]: string | number | boolean | undefined;
 }
 
+/** whether a row's value is drawn: left out, null and the empty string are no value (as in the registry) */
+const hasIt = (v: ReactNode) => v != null && v !== '' && v !== false;
+
 /** only the data-* of a loosely typed object */
 const dataOf = (o: object) =>
   Object.fromEntries(Object.entries(o).filter(([k]) => k.startsWith('data-')));
@@ -54,6 +61,9 @@ export interface GroupedListProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /** Whether the groups have notes, written as data-has-note, for pictures (no rule reads it). It is worked out from
       the groups' `note`; a value given here only changes the attribute. */
   hasNote?: 'false' | 'true';
+  /** Whether the rows have values at their ends, written as data-has-value, for pictures (no rule reads it). It is
+      worked out from the rows' `value`; a value given here only changes the attribute. */
+  hasValue?: 'false' | 'true';
   /** The words a heading's count is read with (3개, 도면 3장); the digits alone are what is shown. A string, as it is
       hidden text. */
   countLabel?: (count: number) => string;
@@ -74,6 +84,7 @@ export function GroupedList({
   fold = 'true',
   lines = 'one',
   hasNote,
+  hasValue,
   countLabel,
   groups,
   selected,
@@ -107,6 +118,7 @@ export function GroupedList({
         fold,
         lines,
         'has-note': hasNote ?? String(groups.some((g) => g.note != null)),
+        'has-value': hasValue ?? String(groups.some((g) => g.rows.some((r) => hasIt(r.value)))),
       })}
       tabIndex={0}
       role="region"
@@ -147,12 +159,15 @@ export function GroupedList({
               </p>
             )}
             <div className="ui-grouped-list__rows" hidden={!open}>
-              {g.rows.map(({ id, title, meta, href, action, ...more }) => {
+              {g.rows.map(({ id, title, meta, value, href, action, ...more }) => {
                 // only the row's data-* go on it; any other key of a loosely typed row is left
                 const data = dataOf(more);
                 const at = id === current ? { 'aria-current': true } : {};
                 const metaEl = meta !== undefined && (
                   <span className="ui-grouped-list__meta">{meta}</span>
+                );
+                const valueEl = hasIt(value) && (
+                  <span className="ui-grouped-list__value ui-tabular">{value}</span>
                 );
                 // with two lines the meta goes under the title, inside the text
                 const text = (titleEl: ReactNode) =>
@@ -179,6 +194,7 @@ export function GroupedList({
                           <span className="ui-grouped-list__title">{title}</span>
                         ),
                       )}
+                      {valueEl}
                       {action != null && <span className="ui-grouped-list__action">{action}</span>}
                     </div>
                   );
@@ -193,6 +209,7 @@ export function GroupedList({
                     onClick={() => pick(id)}
                   >
                     {inner}
+                    {valueEl}
                   </a>
                 ) : (
                   <button
@@ -204,6 +221,7 @@ export function GroupedList({
                     onClick={() => pick(id)}
                   >
                     {inner}
+                    {valueEl}
                   </button>
                 );
               })}

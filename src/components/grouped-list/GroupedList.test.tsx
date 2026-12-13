@@ -62,6 +62,15 @@ const notes: Record<string, string> = {
   week: '12월 1일부터 7일까지',
 };
 const who = ['구조팀이 고침', '설계팀이 고침'];
+/** The registry's values at the rows' ends (has-value=true): the files' sizes. */
+const values: Record<string, string> = {
+  a101: '18.2 MB',
+  a001: '4.6 MB',
+  s1: '12.9 MB',
+  e1: '7.3 MB',
+  p1: '126.4 MB',
+  p2: '88.0 MB',
+};
 const sample = (p: Record<string, any>) => (
   <GroupedList
     groups={groups.map((g) => ({
@@ -71,6 +80,7 @@ const sample = (p: Record<string, any>) => (
         ...r,
         ...(p.lines === 'two' ? { meta: `${r.meta} · ${who[k % 2]}` } : {}),
         ...(p.row === 'plain' ? { action: more(String(r.title)) } : {}),
+        ...(p['has-value'] === 'true' ? { value: values[r.id] } : {}),
       })),
     }))}
     aria-label="최근 연 도면"
@@ -185,7 +195,7 @@ test('a head that does not fold is a plain heading, may hold a tag, and its grou
   expect(html).not.toContain('aria-expanded');
 });
 
-test('the catalogue cell is what React draws: a static head with a tag and a note, two-line rows, a text button', () => {
+test('the catalogue cell is what React draws: a static head with a tag and a note, two-line rows, a value and a text button', () => {
   const stage = listViews.items.find((it) => it.id === 'grouped-list')!.stage!({});
   const open = (t: string) => (
     <Button variant="ghost" size="s" aria-label={`${t} 열기`} data-toast="도면을 엽니다">
@@ -212,12 +222,14 @@ test('the catalogue cell is what React draws: a static head with a tag and a not
               id: 'a101',
               title: '1층 평면도',
               meta: 'A-101 · 구조팀이 3일 전 고침, 기둥 위치를 옮기고 계단 폭을 넓힘',
+              value: '24.6 MB',
               action: open('1층 평면도'),
             },
             {
               id: 'a102',
               title: '2층 평면도',
               meta: 'A-102 · 설계팀이 오늘 고침',
+              value: '8.1 MB',
               action: open('2층 평면도'),
             },
           ],
@@ -239,4 +251,84 @@ test('a count is shown as digits and read with its words, which the caller may c
     expect(
       renderToStaticMarkup(<GroupedList groups={[groups[0]!]} fold={fold} countLabel={label} />),
     ).toContain(count('도면 2장', 2));
+});
+
+test("a row's value sits at its end, after the meta and before the action, in tabular figures", () => {
+  const html = renderToStaticMarkup(
+    <GroupedList
+      row="plain"
+      groups={[
+        {
+          id: 'g',
+          title: '결제',
+          rows: [
+            {
+              id: 'a',
+              title: '설계비',
+              meta: '12.01',
+              value: '1,200,000원',
+              action: more('설계비'),
+            },
+            { id: 'b', title: '감리비', meta: '12.02' },
+          ],
+        },
+      ]}
+    />,
+  );
+  expect(html).toContain('data-has-value="true"');
+  expect(html).toMatch(
+    /__meta">12\.01<\/span><span class="ui-grouped-list__value ui-tabular">1,200,000원<\/span><span class="ui-grouped-list__action">/,
+  );
+  // a row without a value draws no empty slot
+  expect(html.match(/ui-grouped-list__value/g)).toHaveLength(1);
+  const none = renderToStaticMarkup(
+    <GroupedList groups={[{ id: 'g', title: '결제', rows: [] }]} />,
+  );
+  expect(none).toContain('data-has-value="false"');
+});
+
+test('a link row ends with its value too, and an empty value draws nothing', () => {
+  const html = renderToStaticMarkup(
+    <GroupedList
+      groups={[
+        {
+          id: 'g',
+          title: '결제',
+          rows: [
+            { id: 'a', title: '설계비', href: '#a', value: '1,200,000원' },
+            { id: 'b', title: '감리비', value: '' },
+          ],
+        },
+      ]}
+    />,
+  );
+  expect(html).toMatch(
+    /<a class="ui-grouped-list__row" href="#a"><span class="ui-grouped-list__title">설계비<\/span><span class="ui-grouped-list__value ui-tabular">1,200,000원<\/span><\/a>/,
+  );
+  expect(html.match(/ui-grouped-list__value/g)).toHaveLength(1);
+  const empty = renderToStaticMarkup(
+    <GroupedList
+      groups={[{ id: 'g', title: '결제', rows: [{ id: 'b', title: '감리비', value: '' }] }]}
+    />,
+  );
+  expect(empty).toContain('data-has-value="false"');
+});
+
+test('values with two-line rows, button and plain, are what the registry draws', () => {
+  const entry = listViews.items.find((it) => it.id === 'grouped-list')!;
+  for (const row of ['button', 'plain']) {
+    const p = {
+      header: 'sticky',
+      row,
+      fold: 'true',
+      lines: 'two',
+      'has-note': 'false',
+      'has-value': 'true',
+    };
+    const want = own(entry.render!(p))
+      .replace(/ data-ui="grouped-list( pick)?"( data-current="true")?/, '')
+      .replace(/ data-pick/g, '')
+      .replace(/<\/div>$/, '');
+    expect(idless(renderToStaticMarkup(sample(p)))).toBe(idless(want));
+  }
 });

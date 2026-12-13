@@ -715,13 +715,15 @@
 }
 
 /* ===== grouped-list · 그룹 리스트 =====
-   Figma: List views / Grouped list   Header=Sticky|Plain  Row=Button|Plain  Fold=True|False  Lines=One|Two  Has note=False|True
+   Figma: List views / Grouped list   Header=Sticky|Plain  Row=Button|Plain  Fold=True|False  Lines=One|Two  Has note=False|True  Has value=False|True
    A quiet head over each group; sticky heads stay at the top while their rows scroll under them. The head is a button
    that folds its group, or with Fold=False a plain heading (a span); it may hold a tag beside its title, and ends with
    the count in mono (__count; its digits are shown, and a hidden copy with its words is what is read and copied). With Has note=True a short note in ink-3 sits under the head (and stays when the group is closed). A row is a title and its meta
    (a time, a date: in mono), and may be a button, a link (<a>), or with Row=Plain a div that ends with its own button
    part in __action (an icon or a text ghost button of size s), so no button sits inside another; a plain row has no
-   hover ground. With Lines=Two the meta goes under the title inside __text, in the text face, up to two lines. */
+   hover ground. With Lines=Two the meta goes under the title inside __text, in the text face, up to two lines. With
+   Has value=True a value (an amount, a size) ends the row before its button, right-aligned in tabular figures; the
+   meta then follows the title, so only the value is pinned to the end, and the meta gives way before the title. */
 .ui-grouped-list {
   width: 100%;
   font-size: var(--type-label);
@@ -823,6 +825,26 @@ button.ui-grouped-list__head:hover {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
+}
+/* the value at a row's end (an amount, a size): right-aligned and in tabular figures (.ui-tabular), as a table's
+   numbers, so the values of stacked rows line up (in a plain list, when the rows end with the same kind of button);
+   in the row's own face and colour. In a one-line row with a value the title takes only its width and the meta
+   follows it, so the meta does not zigzag with the values' widths; the meta is cut before the title is. */
+.ui-grouped-list__value {
+  flex: none;
+  margin-left: auto;
+  text-align: right;
+  white-space: nowrap;
+}
+.ui-grouped-list__row:has(> .ui-grouped-list__value) > .ui-grouped-list__title {
+  flex: 0 1 auto;
+}
+.ui-grouped-list__row:has(> .ui-grouped-list__value) > .ui-grouped-list__meta {
+  flex: 0 100 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .ui-grouped-list__action {
   flex: none;
