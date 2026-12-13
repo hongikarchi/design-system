@@ -343,6 +343,44 @@
    ]
   },
   {
+   "id": "key-value-list",
+   "component": "Basics / Key-value list",
+   "css": [
+    "src/tokens/ui/tokens.raw.css",
+    "src/tokens/ui/tokens.semantic.css",
+    "src/lib/ui/ui.css",
+    "src/lib/ui/topics/basics.css"
+   ],
+   "variants": [
+    {
+     "figma": "Align=Start, Rules=Hair, Density=Regular",
+     "changed": {},
+     "html": "<dl class=\"ui-key-value-list\" data-align=\"start\" data-rules=\"hair\" data-density=\"regular\"><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">도면 번호</dt><dd class=\"ui-key-value-list__value ui-mono\">A-101</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">축척</dt><dd class=\"ui-key-value-list__value ui-mono\">1:200</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">고친 날</dt><dd class=\"ui-key-value-list__value ui-mono\">2026.12.14</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">검토 의견</dt><dd class=\"ui-key-value-list__value\" data-empty>–</dd></div></dl>"
+    },
+    {
+     "figma": "Align=End, Rules=Hair, Density=Regular",
+     "changed": {
+      "align": "end"
+     },
+     "html": "<dl class=\"ui-key-value-list\" data-align=\"end\" data-rules=\"hair\" data-density=\"regular\"><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">도면 번호</dt><dd class=\"ui-key-value-list__value ui-mono\">A-101</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">축척</dt><dd class=\"ui-key-value-list__value ui-mono\">1:200</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">고친 날</dt><dd class=\"ui-key-value-list__value ui-mono\">2026.12.14</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">검토 의견</dt><dd class=\"ui-key-value-list__value\" data-empty>–</dd></div></dl>"
+    },
+    {
+     "figma": "Align=Start, Rules=None, Density=Regular",
+     "changed": {
+      "rules": "none"
+     },
+     "html": "<dl class=\"ui-key-value-list\" data-align=\"start\" data-rules=\"none\" data-density=\"regular\"><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">도면 번호</dt><dd class=\"ui-key-value-list__value ui-mono\">A-101</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">축척</dt><dd class=\"ui-key-value-list__value ui-mono\">1:200</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">고친 날</dt><dd class=\"ui-key-value-list__value ui-mono\">2026.12.14</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">검토 의견</dt><dd class=\"ui-key-value-list__value\" data-empty>–</dd></div></dl>"
+    },
+    {
+     "figma": "Align=Start, Rules=Hair, Density=Compact",
+     "changed": {
+      "density": "compact"
+     },
+     "html": "<dl class=\"ui-key-value-list\" data-align=\"start\" data-rules=\"hair\" data-density=\"compact\"><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">도면 번호</dt><dd class=\"ui-key-value-list__value ui-mono\">A-101</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">축척</dt><dd class=\"ui-key-value-list__value ui-mono\">1:200</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">고친 날</dt><dd class=\"ui-key-value-list__value ui-mono\">2026.12.14</dd></div><div class=\"ui-key-value-list__row\"><dt class=\"ui-key-value-list__key\">검토 의견</dt><dd class=\"ui-key-value-list__value\" data-empty>–</dd></div></dl>"
+    }
+   ]
+  },
+  {
    "id": "accordion",
    "component": "Basics / Accordion",
    "css": [
