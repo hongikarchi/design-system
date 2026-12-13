@@ -30,8 +30,8 @@ Work that needs AI (reading code, drawing in Figma) is done by the agent, not in
 - A team member opens a project's repository in the program and sees its colours, type, spacing and parts at a glance within 1 minute, without reading code.
 - The point colour, a type size, a spacing or a margin changed in the program lands in the project's own code, and the project's own page shows the change, with no hand edit of code.
 - A part from a preset is added to a project in one action, and the project's own check passes.
-- The office preset is applied to an empty web project in one action, and the project's own check passes without a hand edit.
-- For a repository with no design system, the values and parts found in its code are listed for the user to accept or reject; at least 9 in 10 of the colours and type sizes used in its code are found.
+- The office preset is applied to an empty project in one action, and the project's own check passes without a hand edit.
+- For a repository with no design system, at least 9 in 10 of the colours and type sizes used in its code are found and offered as the start of its design system.
 - A value changed in the program shows in the project's code and in its Figma file the same way, with nothing copied by hand.
 - An agent in Claude does everything a person does in the program (change a value, add a part, apply a preset) through the program, and every change is shown to the user before it is written.
 - The program installs and runs on Windows and on macOS.
@@ -42,5 +42,5 @@ Work that needs AI (reading code, drawing in Figma) is done by the agent, not in
 - A Figma library kept by hand as the source of the design system.
 - Making a project's decks and documents: the program keeps and shows the page templates as part of a preset; filling them with a project's pictures and text is done in that project with an agent.
 - Accounts of its own: what a person may change follows the access they already have to the project's repository.
-- How a change reaches a project's repository (a branch and pull request, or a direct edit) is not fixed by the program; the user and the agent choose it for each change.
+- One fixed way for a change to reach a project's repository: the person, or the agent with them, chooses it for each change.
 
