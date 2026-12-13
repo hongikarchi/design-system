@@ -7306,6 +7306,35 @@
 			glyph: "refresh"
 		})
 	});
+	var goneSaid = {
+		deleted: {
+			icon: "trash",
+			text: "이 도면은 지워졌습니다",
+			note: "12.12에 지워졌습니다"
+		},
+		ended: {
+			icon: "clock",
+			text: "접수가 끝났습니다",
+			note: "12.10 17:00에 마감했습니다"
+		},
+		"broken-link": {
+			icon: "link",
+			text: "이 주소로는 찾을 수 없습니다",
+			note: "옮겨졌거나 주소가 바뀌었을 수 있습니다"
+		}
+	};
+	var gone = (p) => {
+		const s = goneSaid[p.reason] ?? goneSaid["broken-link"];
+		return empty("gone-state", p, {
+			icon: s.icon,
+			text: s.text,
+			note: s.note,
+			action: act("도면 목록으로", {
+				icon: "start",
+				glyph: "arrow-left"
+			})
+		});
+	};
 	var locked = (p) => empty("locked-state", p, p.state === "unlocked" ? {
 		icon: "lock-open",
 		text: said$2.locked.unlocked,
@@ -7599,7 +7628,8 @@
 				use: "지워서 비었을 때. 되돌릴 길을 준다.",
 				diff: {
 					snackbar: "사라지지 않고 자리에 남는다",
-					"first-use-empty": "없던 게 아니라 방금 지운 것"
+					"first-use-empty": "없던 게 아니라 방금 지운 것",
+					"gone-state": "내가 방금 지웠고, 되돌릴 수 있다"
 				},
 				props: { layout: ["stack", "row"] },
 				labels: layout$2,
@@ -7622,7 +7652,8 @@
 				use: "불러오다 실패했을 때.",
 				diff: {
 					"offline-state": "연결은 되는데 서버 탓",
-					"inline-error": "칸 하나가 아니라 화면이 못 뜸"
+					"inline-error": "칸 하나가 아니라 화면이 못 뜸",
+					"gone-state": "없어진 게 아니라 잠깐 못 불러옴, 다시 하면 된다"
 				},
 				props: {
 					layout: ["row", "stack"],
@@ -7646,6 +7677,60 @@
 					layout: "row",
 					state: "default"
 				}) + filled(head("도면", "3", headBtn("refresh", "새로 고침")), docs.map((d) => row$3(d)).join("")))
+			},
+			{
+				id: "gone-state",
+				ko: "사라진 것 화면",
+				en: "Gone state",
+				also: [
+					"더는 없는 것",
+					"삭제된 항목",
+					"만료 화면",
+					"깨진 링크",
+					"404"
+				],
+				keywords: [
+					"지워져서 볼 수 없는 화면",
+					"기간이 끝난 안내",
+					"주소가 맞지 않을 때",
+					"다른 곳으로 가는 버튼"
+				],
+				use: "찾는 것이 일부러, 아주 없어졌을 때: 지워졌거나, 끝났거나, 주소가 맞지 않음. 다시 해도 같으니 다른 곳으로 가는 길을 준다.",
+				diff: {
+					"error-state": "잠깐 못 불러온 게 아니라 아주 없어짐, 다시 해도 같다",
+					"after-delete": "방금 내가 지운 게 아니라 이미 없어짐, 되돌리지 않는다",
+					"locked-state": "조건을 채워도 열리지 않는다",
+					"first-use-empty": "처음부터 없던 게 아니라 있다가 없어짐"
+				},
+				props: {
+					reason: [
+						"broken-link",
+						"deleted",
+						"ended"
+					],
+					layout: ["stack", "row"]
+				},
+				labels: {
+					reason: "까닭",
+					deleted: "지워짐",
+					ended: "끝남",
+					"broken-link": "주소가 맞지 않음",
+					...layout$2
+				},
+				parts: {
+					...base,
+					까닭: "cause"
+				},
+				slots: {
+					children: "message",
+					props: ["cause", "action"]
+				},
+				tokens: roles$2(),
+				render: gone,
+				stage: () => screen("gone", gone({
+					reason: "broken-link",
+					layout: "stack"
+				}) + filled(head("도면", "2", headBtn("link", "옛 주소 다시 열기")), [docs[0], docs[2]].map((d) => row$3(d)).join("")))
 			},
 			{
 				id: "locked-state",
@@ -7718,6 +7803,12 @@
 			then();
 		}, ms);
 	};
+	UI.part("empty-gone", (el) => {
+		on$24(el, "click", (e) => {
+			if (action(e)) view(el, "filled");
+			else if (control(e)) view(el, "empty");
+		});
+	});
 	UI.part("empty-first-use", (el) => {
 		const list = $$23(".demo-empty-list", el), n = $$23(".demo-empty-head i", el), plus = $$23(".demo-empty-head button", el);
 		const has = (t) => $$$22(".demo-empty-row > span", list).some((s) => s.textContent === t);

@@ -36,6 +36,7 @@
     "src/components/first-use-empty": "first-use-empty",
     "src/components/gauge": "gauge",
     "src/components/git-graph": "git-graph",
+    "src/components/gone-state": "gone-state",
     "src/components/grid-view": "grid-view",
     "src/components/grouped-list": "grouped-list",
     "src/components/icon": "icon",

@@ -6343,7 +6343,8 @@
           "use": "지워서 비었을 때. 되돌릴 길을 준다.",
           "diff": {
             "snackbar": "사라지지 않고 자리에 남는다",
-            "first-use-empty": "없던 게 아니라 방금 지운 것"
+            "first-use-empty": "없던 게 아니라 방금 지운 것",
+            "gone-state": "내가 방금 지웠고, 되돌릴 수 있다"
           },
           "figma": {
             "component": "Empty states / After-delete empty state",
@@ -6400,7 +6401,8 @@
           "use": "불러오다 실패했을 때.",
           "diff": {
             "offline-state": "연결은 되는데 서버 탓",
-            "inline-error": "칸 하나가 아니라 화면이 못 뜸"
+            "inline-error": "칸 하나가 아니라 화면이 못 뜸",
+            "gone-state": "없어진 게 아니라 잠깐 못 불러옴, 다시 하면 된다"
           },
           "figma": {
             "component": "Empty states / Error state",
@@ -6453,6 +6455,87 @@
             "type/body",
             "type/small",
             "font/mono",
+            "space/1",
+            "space/2"
+          ]
+        },
+        {
+          "id": "gone-state",
+          "ko": "사라진 것 화면",
+          "en": "Gone state",
+          "also": [
+            "더는 없는 것",
+            "삭제된 항목",
+            "만료 화면",
+            "깨진 링크",
+            "404"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "지워져서 볼 수 없는 화면",
+            "기간이 끝난 안내",
+            "주소가 맞지 않을 때",
+            "다른 곳으로 가는 버튼"
+          ],
+          "use": "찾는 것이 일부러, 아주 없어졌을 때: 지워졌거나, 끝났거나, 주소가 맞지 않음. 다시 해도 같으니 다른 곳으로 가는 길을 준다.",
+          "diff": {
+            "error-state": "잠깐 못 불러온 게 아니라 아주 없어짐, 다시 해도 같다",
+            "after-delete": "방금 내가 지운 게 아니라 이미 없어짐, 되돌리지 않는다",
+            "locked-state": "조건을 채워도 열리지 않는다",
+            "first-use-empty": "처음부터 없던 게 아니라 있다가 없어짐"
+          },
+          "figma": {
+            "component": "Empty states / Gone state",
+            "properties": {
+              "Reason": [
+                "Broken link",
+                "Deleted",
+                "Ended"
+              ],
+              "Layout": [
+                "Stack",
+                "Row"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-gone-state",
+            "attributes": {
+              "data-reason": [
+                "broken-link",
+                "deleted",
+                "ended"
+              ],
+              "data-layout": [
+                "stack",
+                "row"
+              ]
+            }
+          },
+          "defaults": {
+            "reason": "broken-link",
+            "layout": "stack"
+          },
+          "parts": {
+            "아이콘": "icon",
+            "글": "message",
+            "버튼": "action",
+            "까닭": "cause"
+          },
+          "slots": {
+            "children": "message",
+            "props": [
+              "cause",
+              "action"
+            ]
+          },
+          "tokens": [
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "type/body",
+            "type/small",
             "space/1",
             "space/2"
           ]

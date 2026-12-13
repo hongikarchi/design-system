@@ -112,6 +112,10 @@
    Figma: Empty states / After-delete empty state   Layout=Stack|Row
    Nothing of its own. The action is the way back. */
 
+/* ===== gone-state · 사라진 것 화면 =====
+   Figma: Empty states / Gone state   Reason=Broken link|Deleted|Ended  Layout=Stack|Row
+   The shared layout as it is: a quiet grey icon (not the error's red), the line, when or why, and a way elsewhere. */
+
 /* ===== error-state · 오류 화면 =====
    Figma: Empty states / Error state   Layout=Row|Stack  State=Default|Retrying
    The only item with a state colour, and it comes with its sign. The note says what went wrong;
