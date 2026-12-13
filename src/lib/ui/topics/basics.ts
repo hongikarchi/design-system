@@ -427,11 +427,21 @@ export const basics: Topic = {
       en: 'Table',
       also: ['표', '데이터 그리드'],
       keywords: ['가로세로 칸', '엑셀 같은 표', '머리줄을 누르면 정렬'],
-      use: '여러 값을 가로세로로 견줄 때.',
-      props: { density: ['regular', 'compact'], state: ['default', 'hover', 'selected'] },
-      labels: { regular: '보통', compact: '촘촘히' },
-      parts: { 머리줄: 'header-row', 줄: 'row', 칸: 'cell', '정렬 표시': 'sort-indicator' },
-      slots: { children: 'row', props: ['header-row'] },
+      use: '여러 값을 가로세로로 견줄 때. 금액 표의 마지막 합계는 합계 줄(tfoot)로 둔다. 줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다.',
+      props: {
+        density: ['regular', 'compact'],
+        state: ['default', 'hover', 'selected'],
+        total: ['false', 'true'],
+      },
+      labels: { regular: '보통', compact: '촘촘히', total: '합계 줄' },
+      parts: {
+        머리줄: 'header-row',
+        줄: 'row',
+        칸: 'cell',
+        '정렬 표시': 'sort-indicator',
+        '합계 줄': 'total-row',
+      },
+      slots: { children: 'row', props: ['header-row', 'total-row'] },
       tokens: [
         'color/ground-2',
         'color/hover',
@@ -454,7 +464,9 @@ export const basics: Topic = {
             ([a, b, c], i) =>
               `<tr${i === 1 && p.state !== 'default' ? ` data-state="${p.state}"` : ''}><td>${a}</td><td data-type="num">${b}</td><td>${c}</td></tr>`,
           )
-          .join('')}</tbody></table></div>`,
+          .join(
+            '',
+          )}</tbody>${p.total === 'true' ? `<tfoot><tr><th scope="row">합계</th><td data-type="num">${tableRows.reduce((n, r) => n + (r[1] as number), 0)}</td><td></td></tr></tfoot>` : ''}</table></div>`,
     },
     {
       id: 'key-value-list',

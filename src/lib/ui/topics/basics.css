@@ -455,8 +455,10 @@
 }
 
 /* ===== table · 테이블 =====
-   Figma: Basics / Table   Density=Regular|Compact  State=Default|Hover|Selected (of the second row)
-   Numbers are right-aligned in tabular figures. The table scrolls inside its own frame. */
+   Figma: Basics / Table   Density=Regular|Compact  State=Default|Hover|Selected (of the second row)  Total=False|True
+   Numbers are right-aligned in tabular figures. The table scrolls inside its own frame. The total row is the table's
+   tfoot, its name a row header (th scope="row"), so it is read as the total: its figures in the bold weight, a line
+   in the ink colour above it. */
 .ui-table-wrap {
   width: 100%;
   overflow: auto;
@@ -535,6 +537,18 @@
 .ui-table tr[data-state='selected'] {
   background: var(--color-selected);
   font-weight: 600;
+}
+.ui-table tfoot :is(th, td) {
+  height: 1.625rem;
+  padding: 0 var(--space-2);
+  background: none;
+  border-top: var(--line-hair) solid var(--color-ink);
+  border-bottom: 0;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.ui-table[data-density='compact'] tfoot :is(th, td) {
+  height: 1.375rem;
 }
 
 /* ===== key-value-list · 이름-값 목록 =====

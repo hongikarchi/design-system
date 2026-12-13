@@ -1081,28 +1081,31 @@
 					"엑셀 같은 표",
 					"머리줄을 누르면 정렬"
 				],
-				use: "여러 값을 가로세로로 견줄 때.",
+				use: "여러 값을 가로세로로 견줄 때. 금액 표의 마지막 합계는 합계 줄(tfoot)로 둔다. 줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다.",
 				props: {
 					density: ["regular", "compact"],
 					state: [
 						"default",
 						"hover",
 						"selected"
-					]
+					],
+					total: ["false", "true"]
 				},
 				labels: {
 					regular: "보통",
-					compact: "촘촘히"
+					compact: "촘촘히",
+					total: "합계 줄"
 				},
 				parts: {
 					머리줄: "header-row",
 					줄: "row",
 					칸: "cell",
-					"정렬 표시": "sort-indicator"
+					"정렬 표시": "sort-indicator",
+					"합계 줄": "total-row"
 				},
 				slots: {
 					children: "row",
-					props: ["header-row"]
+					props: ["header-row", "total-row"]
 				},
 				tokens: [
 					"color/ground-2",
@@ -1120,7 +1123,7 @@
 					"line/hair"
 				],
 				wide: true,
-				render: (p) => `<div class="ui-table-wrap"><table ${attrs$28("table", p)} data-ui="table-sort"><thead><tr><th><button type="button">항목</button></th><th data-type="num"><button type="button">수량</button></th><th><button type="button">상태</button></th></tr></thead><tbody>${tableRows.map(([a, b, c], i) => `<tr${i === 1 && p.state !== "default" ? ` data-state="${p.state}"` : ""}><td>${a}</td><td data-type="num">${b}</td><td>${c}</td></tr>`).join("")}</tbody></table></div>`
+				render: (p) => `<div class="ui-table-wrap"><table ${attrs$28("table", p)} data-ui="table-sort"><thead><tr><th><button type="button">항목</button></th><th data-type="num"><button type="button">수량</button></th><th><button type="button">상태</button></th></tr></thead><tbody>${tableRows.map(([a, b, c], i) => `<tr${i === 1 && p.state !== "default" ? ` data-state="${p.state}"` : ""}><td>${a}</td><td data-type="num">${b}</td><td>${c}</td></tr>`).join("")}</tbody>${p.total === "true" ? `<tfoot><tr><th scope="row">합계</th><td data-type="num">${tableRows.reduce((n, r) => n + r[1], 0)}</td><td></td></tr></tfoot>` : ""}</table></div>`
 			},
 			{
 				id: "key-value-list",
@@ -9963,6 +9966,9 @@
 				panel.style.left = Math.max(8, Math.min(left, innerWidth - p.width - 8)) + "px";
 				panel.style.top = top + "px";
 			};
+			const moved = (e) => {
+				if (!(e.target instanceof Node && panel.contains(e.target))) panel.hidePopover();
+			};
 			on$21(panel, "toggle", (e) => {
 				const open = e.newState === "open";
 				b.setAttribute("aria-expanded", String(open));
@@ -9970,6 +9976,11 @@
 					place();
 					const f = $$20("[role^=menuitem], input, button", panel);
 					if (f) f.focus();
+					addEventListener("scroll", moved, true);
+					addEventListener("resize", moved);
+				} else {
+					removeEventListener("scroll", moved, true);
+					removeEventListener("resize", moved);
 				}
 			});
 			on$21(panel, "keydown", (e) => UI.rove(panel, "[role^=menuitem]", e));
