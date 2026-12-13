@@ -281,19 +281,33 @@ export const basics: Topic = {
       en: 'List',
       also: ['목록', '리스트 아이템'],
       keywords: ['한 줄씩 쌓인 것', '줄 목록', '오른쪽 화살표가 있는 줄'],
-      use: '같은 종류를 한 줄씩 세워 보여 줄 때.',
+      use: '같은 종류를 한 줄씩 세워 보여 줄 때. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.',
       props: {
         leading: ['none', 'icon', 'avatar'],
         density: ['regular', 'compact'],
-        state: ['default', 'hover', 'selected'],
+        state: ['default', 'hover', 'selected', 'disabled'],
       },
-      labels: { leading: '앞머리', regular: '보통', compact: '촘촘히', avatar: '아바타' },
-      parts: { 앞머리: 'leading', 제목: 'title', 곁글: 'meta', 꼬리: 'trailing' },
+      labels: {
+        leading: '앞머리',
+        regular: '보통',
+        compact: '촘촘히',
+        avatar: '아바타',
+        disabled: '고를 수 없음',
+      },
+      parts: {
+        앞머리: 'leading',
+        '글 묶음': 'text',
+        제목: 'title',
+        까닭: 'reason',
+        곁글: 'meta',
+        꼬리: 'trailing',
+      },
       tokens: [
         'color/hover',
         'color/press',
         'color/selected',
         'color/ink-3',
+        'color/ink-4',
         'type/label',
         'type/small',
         'font/mono',
@@ -303,12 +317,22 @@ export const basics: Topic = {
         'radius/s',
       ],
       wide: true,
+      /* a row that cannot be chosen stays focusable (aria-disabled, not disabled); its reason is inside the row, so it is read with it */
       render: (p) =>
         `<ul ${attrs('list', p)} data-ui="pick" data-current="true">${listRows
-          .map(
-            ([t, m], i) =>
-              `<li><button type="button" class="ui-list__row" data-pick${i === 1 && p.state !== 'default' ? ` data-state="${p.state}"` : ''}>${p.leading === 'icon' ? icon('file') : p.leading === 'avatar' ? `<span class="ui-avatar" data-size="s">${t[0]}</span>` : ''}<span class="ui-list__title">${t}</span><span class="ui-list__meta">${m}</span>${icon('chevron-right', 's')}</button></li>`,
-          )
+          .map(([t, m], i) => {
+            const off = i === 1 && p.state === 'disabled';
+            const lead =
+              p.leading === 'icon'
+                ? icon('file')
+                : p.leading === 'avatar'
+                  ? `<span class="ui-avatar" data-size="s">${t[0]}</span>`
+                  : '';
+            const title = off
+              ? `<span class="ui-list__text"><span class="ui-list__title">${t}</span><span class="ui-list__reason">다른 사람이 고치는 중</span></span>`
+              : `<span class="ui-list__title">${t}</span>`;
+            return `<li><button type="button" class="ui-list__row" data-pick${i === 1 && p.state !== 'default' ? ` data-state="${p.state}"` : ''}${off ? ` aria-disabled="true"` : ''}>${lead}${title}<span class="ui-list__meta">${m}</span>${icon(off ? 'lock' : 'chevron-right', 's')}</button></li>`;
+          })
           .join('')}</ul>`,
     },
     {

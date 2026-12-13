@@ -534,7 +534,7 @@
 	UI.part("pick", (el) => {
 		on$31(el, "click", (e) => {
 			const it = e.target.closest("[data-pick]");
-			if (!it || !el.contains(it)) return;
+			if (!it || !el.contains(it) || it.getAttribute("aria-disabled") === "true") return;
 			$$$29("[data-pick]", el).forEach((x) => x === it ? x.setAttribute("aria-current", el.dataset.current || "page") : x.removeAttribute("aria-current"));
 		});
 	});
@@ -906,7 +906,7 @@
 					"줄 목록",
 					"오른쪽 화살표가 있는 줄"
 				],
-				use: "같은 종류를 한 줄씩 세워 보여 줄 때.",
+				use: "같은 종류를 한 줄씩 세워 보여 줄 때. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.",
 				props: {
 					leading: [
 						"none",
@@ -917,18 +917,22 @@
 					state: [
 						"default",
 						"hover",
-						"selected"
+						"selected",
+						"disabled"
 					]
 				},
 				labels: {
 					leading: "앞머리",
 					regular: "보통",
 					compact: "촘촘히",
-					avatar: "아바타"
+					avatar: "아바타",
+					disabled: "고를 수 없음"
 				},
 				parts: {
 					앞머리: "leading",
+					"글 묶음": "text",
 					제목: "title",
+					까닭: "reason",
 					곁글: "meta",
 					꼬리: "trailing"
 				},
@@ -937,6 +941,7 @@
 					"color/press",
 					"color/selected",
 					"color/ink-3",
+					"color/ink-4",
 					"type/label",
 					"type/small",
 					"font/mono",
@@ -946,7 +951,12 @@
 					"radius/s"
 				],
 				wide: true,
-				render: (p) => `<ul ${attrs$26("list", p)} data-ui="pick" data-current="true">${listRows.map(([t, m], i) => `<li><button type="button" class="ui-list__row" data-pick${i === 1 && p.state !== "default" ? ` data-state="${p.state}"` : ""}>${p.leading === "icon" ? icon$29("file") : p.leading === "avatar" ? `<span class="ui-avatar" data-size="s">${t[0]}</span>` : ""}<span class="ui-list__title">${t}</span><span class="ui-list__meta">${m}</span>${icon$29("chevron-right", "s")}</button></li>`).join("")}</ul>`
+				render: (p) => `<ul ${attrs$26("list", p)} data-ui="pick" data-current="true">${listRows.map(([t, m], i) => {
+					const off = i === 1 && p.state === "disabled";
+					const lead = p.leading === "icon" ? icon$29("file") : p.leading === "avatar" ? `<span class="ui-avatar" data-size="s">${t[0]}</span>` : "";
+					const title = off ? `<span class="ui-list__text"><span class="ui-list__title">${t}</span><span class="ui-list__reason">다른 사람이 고치는 중</span></span>` : `<span class="ui-list__title">${t}</span>`;
+					return `<li><button type="button" class="ui-list__row" data-pick${i === 1 && p.state !== "default" ? ` data-state="${p.state}"` : ""}${off ? ` aria-disabled="true"` : ""}>${lead}${title}<span class="ui-list__meta">${m}</span>${icon$29(off ? "lock" : "chevron-right", "s")}</button></li>`;
+				}).join("")}</ul>`
 			},
 			{
 				id: "table",
