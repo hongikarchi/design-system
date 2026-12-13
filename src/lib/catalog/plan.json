@@ -941,6 +941,29 @@
           "written": true
         },
         {
+          "id": "linear-meter",
+          "ko": "가로 막대 측정기",
+          "en": "Linear meter",
+          "keywords": [
+            "한도 눈금이 있는 가로 막대",
+            "얼마나 찼나 막대와 숫자",
+            "넘으면 빨개지는 막대",
+            "목표 눈금까지 차는 막대"
+          ],
+          "written": true
+        },
+        {
+          "id": "meter-list",
+          "ko": "측정기 목록",
+          "en": "Meter list",
+          "keywords": [
+            "줄 맞춘 가로 막대 여러 개",
+            "이름 막대 숫자가 세로로 맞음",
+            "여러 한도를 한눈에"
+          ],
+          "written": true
+        },
+        {
           "id": "scroll-progress",
           "ko": "스크롤 진행 표시",
           "en": "Scroll progress",

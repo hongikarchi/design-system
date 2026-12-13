@@ -39,6 +39,35 @@ const gauge = (p: Props, v = 54, max = 60, name = '건폐율') => {
       <span class="ui-gauge__read"><b class="ui-mono" data-v>${v}%</b><small>${over ? `${icon('x-circle', 's')}한도 ${max}% 초과` : `한도 ${max}%`}</small></span></div>`;
 };
 
+/* a linear meter: a value against a limit or a target on a straight track. --_at is the value and
+   --_max the limit or target, both in percent of the track; the tick marks the limit or target.
+   Past a limit the fill turns the danger colour and the note says so with a cross; reaching a target
+   the note says so with a tick. */
+const meterWords = (bound: string, over: boolean, max: string) =>
+  `${bound === 'target' ? '목표' : '한도'} ${max}${over ? (bound === 'target' ? ' 도달' : ' 초과') : ''}`;
+const meterNote = (bound: string, over: boolean, max: string) =>
+  `${over ? icon(bound === 'target' ? 'check-circle' : 'x-circle', 's') : ''}${meterWords(bound, over, max)}`;
+const linearMeter = (
+  p: Props,
+  { name = '건폐율', v = 54, max = 60, unit = '%', scale = 100 } = {},
+) => {
+  const m = { layout: 'stacked', bound: 'limit', state: 'under', ...p };
+  const over = m.state === 'over';
+  return `<div ${attrs('linear-meter', m)} role="meter" aria-valuemin="0" aria-valuemax="${scale}" aria-valuenow="${v}" aria-valuetext="${v}${unit}, ${meterWords(m.bound, over, max + unit)}" aria-label="${name}" style="--_at:${Math.min(100, (v / scale) * 100)}%;--_max:${(max / scale) * 100}%"><span class="ui-linear-meter__label">${name}</span><span class="ui-linear-meter__track" aria-hidden="true"><i class="ui-linear-meter__fill"></i><i class="ui-linear-meter__limit"></i></span><b class="ui-linear-meter__value ui-mono">${v}${unit}</b><small class="ui-linear-meter__note">${meterNote(m.bound, over, max + unit)}</small></div>`;
+};
+const meterRows: [string, number, number, string, number][] = [
+  ['건폐율', 54, 60, '%', 100],
+  ['용적률', 212, 250, '%', 300],
+  ['높이', 31, 28, 'm', 40],
+];
+const meterList = (p: Props) =>
+  `<ul ${attrs('meter-list', { density: 'regular', ...p })}>${meterRows
+    .map(
+      ([name, v, max, unit, scale]) =>
+        `<li>${linearMeter({ layout: 'inline', bound: 'limit', state: v > max ? 'over' : 'under' }, { name, v, max, unit, scale })}</li>`,
+    )
+    .join('')}</ul>`;
+
 const tabs = ['평면', '단면', '입면'];
 const active = (p: Props, at = 0) =>
   `<div ${attrs('active-indicator', p)} role="tablist" aria-label="도면 종류" data-ui="active-indicator">${tabs.map((t, i) => `<button type="button" role="tab" aria-selected="${i === at}" tabindex="${i === at ? 0 : -1}">${t}</button>`).join('')}<span class="ui-active-indicator__bar" aria-hidden="true"></span></div>`;
@@ -202,6 +231,89 @@ export const indicators: Topic = {
       render: (p) => gauge(p, p.state === 'over' ? 64 : 54),
       stage: () =>
         `<div class="demo-ind-gauge" data-ui="ind-gauge">${gauge({ state: 'within' })}<div class="demo-ind-gauge__ctl"><span class="ui-label">건물 폭</span>${btn({ size: 's', icon: 'only', glyph: 'minus', label: '줄이기' }).replace('<button', '<button data-d="-4"')}${btn({ size: 's', icon: 'only', glyph: 'plus', label: '늘리기' }).replace('<button', '<button data-d="4"')}</div></div>`,
+    },
+    {
+      id: 'linear-meter',
+      ko: '가로 막대 측정기',
+      en: 'Linear meter',
+      also: ['막대 게이지', '미터', '한도 막대'],
+      keywords: [
+        '한도 눈금이 있는 가로 막대',
+        '얼마나 찼나 막대와 숫자',
+        '넘으면 빨개지는 막대',
+        '목표 눈금까지 차는 막대',
+      ],
+      use: '한 값을 한도나 목표에 견줘 막대로 보일 때.',
+      diff: {
+        gauge: '호가 아니라 곧은 막대, 줄에 들어간다',
+        'progress-bar': '일의 진행이 아니라 값과 한도',
+      },
+      props: {
+        layout: ['stacked', 'inline'],
+        bound: ['limit', 'target'],
+        state: ['under', 'over'],
+      },
+      labels: {
+        stacked: '위아래',
+        inline: '한 줄',
+        bound: '기준',
+        limit: '한도',
+        target: '목표',
+        under: '기준 아래',
+        over: '기준 넘음',
+      },
+      parts: { 이름: 'label', 길: 'track', 채움: 'fill', 눈금: 'limit', 값: 'value', 기준: 'note' },
+      tokens: [
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'color/line',
+        'color/danger',
+        'color/ok',
+        'font/mono',
+        'type/body',
+        'type/label',
+        'type/small',
+        'space/1',
+        'space/2',
+        'radius/s',
+        'line/strong',
+        'motion/slow',
+        'motion/ease',
+      ],
+      render: (p) =>
+        linearMeter(
+          p,
+          p.bound === 'target'
+            ? {
+                name: '이번 달 도면',
+                v: p.state === 'over' ? 42 : 31,
+                max: 40,
+                unit: '장',
+                scale: 50,
+              }
+            : { name: '건폐율', v: p.state === 'over' ? 64 : 54, max: 60 },
+        ),
+      stage: () =>
+        `<div class="demo-ind-meters">${linearMeter({ bound: 'limit', state: 'over' }, { v: 64 })}${linearMeter({ bound: 'target', state: 'over' }, { name: '이번 달 도면', v: 42, max: 40, unit: '장', scale: 50 })}</div>`,
+    },
+    {
+      id: 'meter-list',
+      ko: '측정기 목록',
+      en: 'Meter list',
+      also: ['막대 목록', '한도 목록'],
+      keywords: ['줄 맞춘 가로 막대 여러 개', '이름 막대 숫자가 세로로 맞음', '여러 한도를 한눈에'],
+      use: '여러 값을 같은 줄 맞춤으로 견줄 때.',
+      diff: {
+        'linear-meter': '여러 개를 이름, 막대, 값 칸을 맞춰 놓는다',
+        table: '숫자 대신 막대로 견준다',
+      },
+      props: { density: ['regular', 'compact'] },
+      labels: { regular: '보통', compact: '촘촘히' },
+      parts: { 줄: 'row', '가로 막대 측정기': 'linear-meter' },
+      tokens: ['color/line', 'space/1', 'space/2', 'space/3', 'line/hair'],
+      wide: true,
+      render: (p) => meterList(p),
     },
     {
       id: 'scroll-progress',

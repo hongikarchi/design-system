@@ -4874,6 +4874,147 @@
           ]
         },
         {
+          "id": "linear-meter",
+          "ko": "가로 막대 측정기",
+          "en": "Linear meter",
+          "also": [
+            "막대 게이지",
+            "미터",
+            "한도 막대"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "한도 눈금이 있는 가로 막대",
+            "얼마나 찼나 막대와 숫자",
+            "넘으면 빨개지는 막대",
+            "목표 눈금까지 차는 막대"
+          ],
+          "use": "한 값을 한도나 목표에 견줘 막대로 보일 때.",
+          "diff": {
+            "gauge": "호가 아니라 곧은 막대, 줄에 들어간다",
+            "progress-bar": "일의 진행이 아니라 값과 한도"
+          },
+          "figma": {
+            "component": "Indicators / Linear meter",
+            "properties": {
+              "Layout": [
+                "Stacked",
+                "Inline"
+              ],
+              "Bound": [
+                "Limit",
+                "Target"
+              ],
+              "State": [
+                "Under",
+                "Over"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-linear-meter",
+            "attributes": {
+              "data-layout": [
+                "stacked",
+                "inline"
+              ],
+              "data-bound": [
+                "limit",
+                "target"
+              ],
+              "data-state": [
+                "under",
+                "over"
+              ]
+            }
+          },
+          "defaults": {
+            "layout": "stacked",
+            "bound": "limit",
+            "state": "under"
+          },
+          "parts": {
+            "이름": "label",
+            "길": "track",
+            "채움": "fill",
+            "눈금": "limit",
+            "값": "value",
+            "기준": "note"
+          },
+          "tokens": [
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "color/line",
+            "color/danger",
+            "color/ok",
+            "font/mono",
+            "type/body",
+            "type/label",
+            "type/small",
+            "space/1",
+            "space/2",
+            "radius/s",
+            "line/strong",
+            "motion/slow",
+            "motion/ease"
+          ]
+        },
+        {
+          "id": "meter-list",
+          "ko": "측정기 목록",
+          "en": "Meter list",
+          "also": [
+            "막대 목록",
+            "한도 목록"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "줄 맞춘 가로 막대 여러 개",
+            "이름 막대 숫자가 세로로 맞음",
+            "여러 한도를 한눈에"
+          ],
+          "use": "여러 값을 같은 줄 맞춤으로 견줄 때.",
+          "diff": {
+            "linear-meter": "여러 개를 이름, 막대, 값 칸을 맞춰 놓는다",
+            "table": "숫자 대신 막대로 견준다"
+          },
+          "figma": {
+            "component": "Indicators / Meter list",
+            "properties": {
+              "Density": [
+                "Regular",
+                "Compact"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-meter-list",
+            "attributes": {
+              "data-density": [
+                "regular",
+                "compact"
+              ]
+            }
+          },
+          "defaults": {
+            "density": "regular"
+          },
+          "parts": {
+            "줄": "row",
+            "가로 막대 측정기": "linear-meter"
+          },
+          "tokens": [
+            "color/line",
+            "space/1",
+            "space/2",
+            "space/3",
+            "line/hair"
+          ]
+        },
+        {
           "id": "scroll-progress",
           "ko": "스크롤 진행 표시",
           "en": "Scroll progress",
