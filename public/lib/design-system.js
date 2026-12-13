@@ -582,6 +582,17 @@
 	};
 	var statusTag = (status, word) => `<span ${attrs$27("status-tag", { status })}>${icon$29(statusSigns[status] ?? "circle")}${word || statusWords$1[status]}</span>`;
 	UI.statusTag = statusTag;
+	var statusCount = (status, n, p = {}) => {
+		const v = {
+			status,
+			selected: "false",
+			state: "default",
+			...p
+		};
+		const word = statusWords$1[status] ?? status;
+		return `<button type="button" ${attrs$27("status-count", v)} data-value="${status}" aria-pressed="${v.selected}"${v.state === "disabled" ? " disabled" : ""}>${icon$29(statusSigns[status] ?? "circle")}<span class="ui-status-count__label">${word}</span><span class="ui-status-count__count">${n}</span></button>`;
+	};
+	UI.statusCount = statusCount;
 	var deltaSigns = {
 		up: "arrow-up",
 		down: "arrow-down",
@@ -1140,7 +1151,8 @@
 				use: "조건을 켜고 끄거나, 고른 것을 지울 때.",
 				diff: {
 					tag: "누를 수 있다",
-					badge: "수가 아니라 조건이나 고른 것"
+					badge: "수가 아니라 조건이나 고른 것",
+					"status-count": "아무 조건이나, 개수 없이"
 				},
 				props: {
 					type: ["filter", "input"],
@@ -1257,7 +1269,8 @@
 				use: "작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 넷과, 끝내고 닫은 닫힘.",
 				diff: {
 					tag: "다섯 상태가 정해져 있고 상태마다 표지가 다르다",
-					"status-dot": "작업 항목의 상태, 테 안의 표지와 낱말"
+					"status-dot": "작업 항목의 상태, 테 안의 표지와 낱말",
+					"status-count": "누르지 않는다, 항목 하나의 상태"
 				},
 				props: { status: [
 					"todo",
@@ -1293,9 +1306,87 @@
 				stage: () => `<ul class="demo-basics-work">${[
 					["배치 수정", "doing"],
 					["모형 사진", "review"],
-					["단면 상세", "blocked"],
 					["1층 평면도", "closed"]
 				].map(([t, st]) => `<li><span>${t}</span>${statusTag(st)}</li>`).join("")}</ul>`
+			},
+			{
+				id: "status-count",
+				ko: "상태별 개수",
+				en: "Status count",
+				also: [
+					"상태 필터",
+					"상태 칩",
+					"개수 칩"
+				],
+				keywords: [
+					"상태 이름 옆 숫자",
+					"진행 중 3 닫힘 12",
+					"누르면 그 상태만",
+					"상태별로 거르기"
+				],
+				use: "작업 목록 위에서 상태마다 몇 개인지 보이고, 눌러 그 상태만 거를 때.",
+				diff: {
+					chip: "상태 하나와 그 개수를 함께 보인다",
+					"status-tag": "눌러서 거른다, 개수가 붙는다",
+					"filter-chips": "조건이 아니라 상태별 개수",
+					badge: "수만이 아니라 상태와 함께"
+				},
+				props: {
+					status: [
+						"todo",
+						"doing",
+						"review",
+						"blocked",
+						"closed"
+					],
+					selected: ["false", "true"],
+					state: [
+						"default",
+						"hover",
+						"focus",
+						"disabled"
+					]
+				},
+				labels: {
+					status: "상태",
+					todo: "할 일",
+					doing: "진행 중",
+					review: "검토 중",
+					blocked: "막힘",
+					closed: "닫힘"
+				},
+				parts: {
+					표지: "sign",
+					글: "label",
+					개수: "count"
+				},
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/ok",
+					"color/warn",
+					"color/danger",
+					"color/info",
+					"type/label",
+					"type/small",
+					"font/mono",
+					"space/1",
+					"size/control-s",
+					"radius/pill",
+					"line/hair",
+					"motion/fast"
+				],
+				render: (p) => statusCount(p.status, 3, p),
+				stage: () => `<div class="ui-filter-chips" data-ui="filter-chips" data-selection="single" role="group" aria-label="상태로 거르기" style="justify-content:center">${[
+					["doing", 3],
+					["review", 1],
+					["blocked", 1],
+					["closed", 12]
+				].map(([st, n], i) => statusCount(st, n, { selected: i === 0 ? "true" : "false" })).join("")}</div>`
 			},
 			{
 				id: "avatar",
@@ -2937,7 +3028,8 @@
 					chip: "칩 여러 개로 목록을 거른다",
 					tag: "눌러서 조건을 켜고 끈다",
 					badge: "수가 아니라 조건",
-					"sort-control": "순서가 아니라 수를 줄인다"
+					"sort-control": "순서가 아니라 수를 줄인다",
+					"status-count": "상태별 개수가 붙은 칸, 상태만 거른다"
 				},
 				props: {
 					selection: ["multi", "single"],
@@ -3302,21 +3394,24 @@
 		});
 	});
 	UI.part("filter-chips", (el) => {
-		const chips = () => $$$26(".ui-chip", el), clear = $$27(".ui-filter-chips__clear", el);
+		const chips = () => $$$26(".ui-chip, .ui-status-count", el), press = (x, v) => {
+			x.setAttribute("aria-pressed", String(v));
+			if (x.dataset.selected) x.dataset.selected = String(v);
+		}, clear = $$27(".ui-filter-chips__clear", el);
 		const tell = () => {
 			const picked = chips().filter((c) => c.getAttribute("aria-pressed") === "true").map((c) => c.dataset.value);
 			if (clear) clear.hidden = !picked.length;
 			fire(el, "ui-filter", picked);
 		};
 		on$27(el, "click", (e) => {
-			const c = e.target.closest(".ui-chip");
+			const c = e.target.closest(".ui-chip, .ui-status-count");
 			if (c) {
 				const now = c.getAttribute("aria-pressed") !== "true";
-				if (el.dataset.selection === "single") chips().forEach((x) => x.setAttribute("aria-pressed", "false"));
-				c.setAttribute("aria-pressed", String(now));
+				if (el.dataset.selection === "single") chips().forEach((x) => press(x, false));
+				press(c, now);
 				tell();
 			} else if (e.target.closest(".ui-filter-chips__clear")) {
-				chips().forEach((x) => x.setAttribute("aria-pressed", "false"));
+				chips().forEach((x) => press(x, false));
 				tell();
 				chips()[0].focus();
 			}
@@ -4571,7 +4666,8 @@
 				use: "새 소식의 수나 상태를 작은 점으로 알릴 때.",
 				diff: {
 					tag: "글이 아니라 수나 점",
-					chip: "누르지 않는다"
+					chip: "누르지 않는다",
+					"status-count": "상태 이름 없이 수만, 누르지 않는다"
 				},
 				props: {
 					type: ["count", "dot"],
