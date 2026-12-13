@@ -84,9 +84,11 @@ test('every variant is the registry tree: treeitems with their level, one Tab st
   const html = renderToStaticMarkup(<TreeView items={registryItems} />);
   expect(html.match(/tabindex="0"/g)).toHaveLength(1);
   expect(html).toMatch(
-    /^<ul[^>]*role="tree"[^>]*><li role="none"><button[^>]*role="treeitem" aria-level="1" tabindex="0"/,
+    /^<ul[^>]*role="tree"[^>]*><li role="none"><button[^>]*role="treeitem" aria-level="1" aria-setsize="2" aria-posinset="1" tabindex="0"/,
   );
-  expect(html).toMatch(/role="treeitem" aria-level="3" tabindex="-1"[^>]*data-leaf=""/);
+  expect(html).toMatch(
+    /role="treeitem" aria-level="3" aria-setsize="2" aria-posinset="2" tabindex="-1"[^>]*data-leaf=""/,
+  );
 });
 
 test('the Tab stop: the row last reached while shown, else the shown current row, else the first', () => {
@@ -132,4 +134,22 @@ test("a row's own props cannot take the tree's roles, level or Tab stop", () => 
   expect(html).not.toContain('role="link"');
   expect(html).toContain('class="ui-tree-view__row mine"');
   expect(html).toContain('color:red;--_depth:0');
+});
+
+test('each row says its place among its siblings, at every level', () => {
+  const html = renderToStaticMarkup(<TreeView items={registryItems} />);
+  const places = [...html.matchAll(/<span class="ui-tree-view__name">([^<]+)/g)].map((m) => m[1]);
+  const sets = [...html.matchAll(/aria-setsize="(\d+)" aria-posinset="(\d+)"/g)].map(
+    (m) => `${m[2]}/${m[1]}`,
+  );
+  expect(places.map((n, k) => `${n} ${sets[k]}`)).toEqual([
+    '도면 1/2',
+    '평면도 1/2',
+    '1층 평면도 1/2',
+    '2층 평면도 2/2',
+    '단면도 2/2',
+    '종단면도 1/1',
+    '모형 2/2',
+    '1:200 모형 1/1',
+  ]);
 });

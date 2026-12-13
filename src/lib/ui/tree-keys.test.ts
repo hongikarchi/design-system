@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { treeMove } from './tree-keys';
+import { startsWith, treeMove } from './tree-keys';
 
 /** a row as the keys see it: its level and, for a branch, whether it is open */
 const row = (name: string, level: number, open?: boolean) =>
@@ -55,4 +55,23 @@ test("a key held with Alt, Ctrl or Cmd is the browser's (Alt+Left goes back)", (
   expect(treeMove({ key: 'ArrowDown', ctrlKey: true }, floor, shown)).toBeNull();
   expect(treeMove({ key: 'End', metaKey: true }, floor, shown)).toBeNull();
   expect(treeMove({ key: 'ArrowDown', altKey: false }, floor, shown)).not.toBeNull();
+});
+
+test('a letter goes to the next row whose name starts with it, round again; a Korean initial finds its syllables', () => {
+  const nameOf = (r: HTMLElement) => (r as unknown as { name: string }).name;
+  const go = (key: string, r: HTMLElement) =>
+    (treeMove({ key }, r, shown, nameOf)?.to as { name?: string } | undefined)?.name;
+  expect(go('ㅁ', plans)).toBe('모형');
+  expect(go('ㄷ', plans)).toBe('단면도');
+  expect(go('ㄷ', section)).toBe('도면');
+  expect(go('1', plans)).toBe('1층 평면도');
+  expect(go('평', plans)).toBe('평면도');
+  // no row starts with it: still the tree's key, nothing moves
+  expect(treeMove({ key: 'x' }, plans, shown, nameOf)).toEqual({ to: undefined });
+  // space presses the row; without names a letter is not the tree's
+  expect(treeMove({ key: ' ' }, plans, shown, nameOf)).toBeNull();
+  expect(treeMove({ key: 'ㅁ' }, plans, shown)).toBeNull();
+  expect(startsWith('Plan', 'p') && startsWith('도면', 'ㄷ') && !startsWith('도면', 'ㄴ')).toBe(
+    true,
+  );
 });

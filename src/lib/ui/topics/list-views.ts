@@ -156,11 +156,14 @@ const changeEntry = (
 
 /* tree view: rows that open the rows under them, indented one step per level. Each row is a treeitem (a button with
    its aria-level; a branch says aria-expanded and is followed by its role="group"); the li around it is no list item.
-   One row is the tree's Tab stop (tabindex 0, the first at the start); the arrow keys move among the rows. A tree is
-   named (aria-label). It navigates rather than selects: the picked leaf is aria-current. */
+   One row is the tree's Tab stop (tabindex 0, the first at the start); the arrow keys move among the rows, and a
+   letter goes to the next row whose name starts with it. A tree is named (aria-label). It navigates rather than
+   selects: the picked leaf is aria-current. Each row says its place among its siblings (aria-posinset of
+   aria-setsize), since its group is a sibling of the row, not inside it, and a screen reader is not left to count. */
 const node = (
   name: string,
   depth: number,
+  [pos, size]: [number, number],
   kids?: string | null,
   open?: boolean | number,
   count?: number,
@@ -168,23 +171,28 @@ const node = (
   tab?: boolean,
 ) =>
   kids
-    ? `<li role="none"><button type="button" class="ui-tree-view__row" role="treeitem" aria-level="${depth + 1}" tabindex="${tab ? 0 : -1}" style="--_depth:${depth}" aria-expanded="${open}"${sel || ''}><span class="ui-tree-view__chev">${icon('chevron-right')}</span>${icon('folder')}<span class="ui-tree-view__name">${name}</span><span class="ui-tree-view__count">${UI.countWords(count!)}</span></button><ul role="group"${open ? '' : ' hidden'}>${kids}</ul></li>`
-    : `<li role="none"><button type="button" class="ui-tree-view__row" role="treeitem" aria-level="${depth + 1}" tabindex="-1" data-leaf style="--_depth:${depth}"${sel || ''}><span class="ui-tree-view__chev"></span>${icon('file')}<span class="ui-tree-view__name">${name}</span></button></li>`;
+    ? `<li role="none"><button type="button" class="ui-tree-view__row" role="treeitem" aria-level="${depth + 1}" aria-setsize="${size}" aria-posinset="${pos}" tabindex="${tab ? 0 : -1}" style="--_depth:${depth}" aria-expanded="${open}"${sel || ''}><span class="ui-tree-view__chev">${icon('chevron-right')}</span>${icon('folder')}<span class="ui-tree-view__name">${name}</span><span class="ui-tree-view__count">${UI.countWords(count!)}</span></button><ul role="group"${open ? '' : ' hidden'}>${kids}</ul></li>`
+    : `<li role="none"><button type="button" class="ui-tree-view__row" role="treeitem" aria-level="${depth + 1}" aria-setsize="${size}" aria-posinset="${pos}" tabindex="-1" data-leaf style="--_depth:${depth}"${sel || ''}><span class="ui-tree-view__chev"></span>${icon('file')}<span class="ui-tree-view__name">${name}</span></button></li>`;
 const treeView = (p: Props) => {
   const s = p.state !== 'default' ? ` data-state="${p.state}"` : '';
   const open = p.expanded === 'true';
-  return `<ul ${attrs('tree-view', p)} role="tree" aria-label="파일" data-ui="tree-view">${
+  return `<ul ${attrs('tree-view', p)} role="tree" aria-label="파일" data-ui="tree-view">${node(
+    '도면',
+    0,
+    [1, 2],
     node(
-      '도면',
-      0,
-      node('평면도', 1, node('1층 평면도', 2, null, 0, 0, s) + node('2층 평면도', 2), open, 2) +
-        node('단면도', 1, node('종단면도', 2), false, 1),
-      true,
-      3,
-      '',
-      true,
-    ) + node('모형', 0, node('1:200 모형', 1), false, 1)
-  }</ul>`;
+      '평면도',
+      1,
+      [1, 2],
+      node('1층 평면도', 2, [1, 2], null, 0, 0, s) + node('2층 평면도', 2, [2, 2]),
+      open,
+      2,
+    ) + node('단면도', 1, [2, 2], node('종단면도', 2, [1, 1]), false, 1),
+    true,
+    3,
+    '',
+    true,
+  )}${node('모형', 0, [2, 2], node('1:200 모형', 1, [1, 1]), false, 1)}</ul>`;
 };
 
 /* grouped list: rows under headings that stay on top while their rows scroll */
@@ -961,7 +969,10 @@ UI.part('tree-view', (el) => {
   });
   on(el, 'keydown', (e) => {
     const r = e.target.closest('.ui-tree-view__row');
-    const move = r && !e.defaultPrevented && treeMove(e, r, rows());
+    const move =
+      r &&
+      !e.defaultPrevented &&
+      treeMove(e, r, rows(), (x) => $('.ui-tree-view__name', x)?.textContent ?? '');
     if (!move) return;
     e.preventDefault();
     if (move.toggle) r.click();
