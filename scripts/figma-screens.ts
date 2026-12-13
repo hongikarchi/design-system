@@ -54,6 +54,7 @@ function drawPage(frameName: string) {
   const later: Element[] = [];
   const links: { layer: string; to: string }[] = [];
   const used = new Map<string, number>();
+  let gradients = 0;
   const esc = (s: string) =>
     s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const uniq = (name: string) => {
@@ -215,6 +216,59 @@ function drawPage(frameName: string) {
       out.push(
         `${shape(0)} fill="${bg[0]}"${bg[1] * o < 0.999 ? ` fill-opacity="${r2(bg[1] * o)}"` : ''}/>`,
       );
+    // linear gradients over the ground colour, the last layer lowest; stops without positions, spread evenly
+    const topLevel = (t: string) => {
+      const parts: string[] = [];
+      let depth = 0,
+        from = 0;
+      for (let i = 0; i < t.length; i++) {
+        if (t[i] === '(') depth++;
+        else if (t[i] === ')') depth--;
+        else if (t[i] === ',' && depth === 0) {
+          parts.push(t.slice(from, i).trim());
+          from = i + 1;
+        }
+      }
+      parts.push(t.slice(from).trim());
+      return parts;
+    };
+    if (s.backgroundImage && s.backgroundImage !== 'none')
+      for (const layer of topLevel(s.backgroundImage).reverse()) {
+        const m = /^linear-gradient\((.*)\)$/.exec(layer);
+        if (!m) continue;
+        const args = topLevel(m[1]!);
+        let deg = 180;
+        const dir = args[0]!;
+        if (/^to /.test(dir) || /deg$/.test(dir)) {
+          args.shift();
+          deg = /deg$/.test(dir)
+            ? parseFloat(dir)
+            : ((
+                { 'to top': 0, 'to right': 90, 'to bottom': 180, 'to left': 270 } as Record<
+                  string,
+                  number
+                >
+              )[dir] ?? 180);
+        }
+        // a transparent stop takes its neighbour's colour at no opacity, as CSS mixes it
+        const raw = args.map((a) => col(a.replace(/\s+[\d.]+(%|px)$/, '')));
+        const stops = raw.map(
+          (c, i): [string, number] => c || [(raw[i - 1] || raw[i + 1] || ['#000000'])[0], 0],
+        );
+        if (stops.length < 2) continue;
+        const a = (deg * Math.PI) / 180;
+        const id = `grad${gradients++}`;
+        const [sx, sy] = [Math.sin(a) / 2, Math.cos(a) / 2];
+        out.push(
+          `<defs><linearGradient id="${id}" x1="${r2(0.5 - sx)}" y1="${r2(0.5 + sy)}" x2="${r2(0.5 + sx)}" y2="${r2(0.5 - sy)}">${stops
+            .map(
+              (c, i) =>
+                `<stop offset="${r2(i / (stops.length - 1))}" stop-color="${c[0]}" stop-opacity="${r2(c[1] * o)}"/>`,
+            )
+            .join('')}</linearGradient></defs>`,
+          `${shape(0)} fill="url(#${id})"/>`,
+        );
+      }
     const sides = (['Top', 'Right', 'Bottom', 'Left'] as const).map((k) => ({
       w:
         s[`border${k}Style`] === 'none' || s[`border${k}Style`] === 'hidden'

@@ -156,3 +156,38 @@ The skills side is public: nothing here names a project or a file.
   data packing are candidates for `scripts/`, once `main`'s restructure (issue #22) is finished.
 - `layout/tracking-*` are `em` strings (`-0.02em`) and go in as STRING variables; as a percentage they would be numbers.
 - Bind each variant in its own mode (set the variant's explicit mode before binding) so dark and CAD variants bind.
+
+## Trial of 2026-12-14: the program's screens, by AI alone (issue #53)
+
+The program's screens (`docs/SPEC.md`, "Screens") were put on a new Figma file of the office's team, one page of
+wireframes and one of mockups, with prototype links, by an agent with no person at hand; macOS, Chrome, the claude.ai
+Figma connector.
+
+| Step | Result | Numbers |
+|---|---|---|
+| Wireframes as React pages (`/wireframes?screen=<id>`) | Works | 12 frames |
+| Mockups from the design system's components (`/app`, `/sitemap`) | Works | 50 screen and state frames and a sitemap; no page CSS |
+| html-to-figma's capture (step 2) | Blocked | the connector offers neither `generate_figma_design` nor `html_to_figma` (issue #89) |
+| DOM drawn as SVG, put on the canvas with `upload_assets` | Works | `scripts/figma-screens.ts`: text stays text, each `data-figma` element a named group, frames named `page:<screen>[-<state>]@pc` |
+| Weights, layout and links fixed with `use_figma` | Works | `scripts/figma-screens-fixup.js`: 698 texts restyled; 99 links (wireframes), 744 links and two flow starts (mockups) |
+
+How it ran:
+
+1. Each frame is an address: `src/lib/program/frames.ts` lists them and `nav.ts` names each one.
+2. `node scripts/figma-screens.ts shoot --list <screens.json> --out <dir>` opens each address in Chrome at 1440 × 900
+   and draws it as SVG; a `data-to` on an element becomes a link in `links.json`.
+3. `upload_assets` with the frame count and the page's id gives the upload addresses; `node scripts/figma-screens.ts
+   upload --out <dir> --urls <urls.json>` posts each SVG under its frame's name.
+4. `scripts/figma-screens-fixup.js`, its constants filled, run with `use_figma`.
+
+Limits found:
+
+- Figma's SVG import rounds weights (500 to Regular, 600 to Bold); the drawing marks each text with its weight and the
+  fix-up sets the style.
+- Gradients are not drawn: the colour picker's plane shows as one colour.
+- Mixed sans and mono text on one line drifts by a few pixels, since Figma measures the fonts a little differently.
+- Only what is in the 1440 × 900 window is drawn; a link on a row below the fold has no layer and is skipped.
+- `use_figma` takes at most 50 000 characters of code. The mockups' 840 links (over a dialog only the dialog's own
+  controls are linked) were packed for this run by a throwaway script (frames by short name, a link named after its
+  target written once) to fit one call; the fix-up script itself takes LINKS in parts, one run each.
+- A dialog focuses its first control when it opens; the drawing blurs it first so no focus ring shows.
