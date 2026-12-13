@@ -22,6 +22,12 @@ test('every variant is the registry markup', () => {
     );
 });
 
+test('without a name only the count and the bar are drawn', () => {
+  const html = renderToStaticMarkup(<CompletionMeter done={1} total={3} aria-label="패널 진행" />);
+  expect(html).not.toContain('<b>');
+  expect(html).toContain('aria-label="패널 진행"');
+});
+
 test('the state follows the numbers when it is not given', () => {
   expect(
     renderToStaticMarkup(

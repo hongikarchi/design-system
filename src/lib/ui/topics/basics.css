@@ -201,7 +201,7 @@
 .ui-card__action > .ui-button {
   color: var(--color-ink-3);
 }
-.ui-card__action .ui-icon {
+.ui-card__action > .ui-button > .ui-icon {
   width: 1rem;
   height: 1rem;
 }

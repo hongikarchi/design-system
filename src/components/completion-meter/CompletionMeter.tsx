@@ -14,7 +14,8 @@ export interface CompletionMeterProps extends HTMLAttributes<HTMLDivElement> {
   done: number;
   /** How many there are. */
   total: number;
-  /** The name (오늘 할 일). A string also names the meter for a screen reader; otherwise give `aria-label`. */
+  /** The name (오늘 할 일). A string also names the meter for a screen reader. Left out (a row's trailing meter, the
+      row's title naming it), give `aria-label`: only the count and the bar are drawn. */
   children?: ReactNode;
 }
 
@@ -41,7 +42,7 @@ export function CompletionMeter({
       style={{ '--_at': `${at}%`, ...style } as CSSProperties}
       {...rest}
     >
-      <b>{children}</b>
+      {children != null && <b>{children}</b>}
       <span className="ui-completion-meter__count ui-mono">
         {done}/{total}
       </span>

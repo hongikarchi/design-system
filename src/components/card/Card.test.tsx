@@ -35,7 +35,7 @@ test('the root matches the registry for the defaults and every single-prop varia
 });
 
 test('with every slot filled the card is the registry markup', () => {
-  // data-toggle is the registry's hook for UI.init (it flips aria-pressed); in React the caller keeps actionPressed.
+  // data-toggle is the registry's hook for UI.init (it flips aria-pressed); in React the caller keeps aria-pressed on its button.
   const want = registryVariants('card')[0]!.html.replace(' data-toggle', '');
   expect(renderToStaticMarkup(sample({}))).toBe(want);
 });
