@@ -678,7 +678,7 @@ UI.part('wheel-picker', (el) => {
       const i = Math.max(0, Math.min(opts.length - 1, Math.round(c.scrollTop / h())));
       opts.forEach((o, j) => o.setAttribute('aria-selected', String(j === i)));
       clearTimeout(t);
-      t = setTimeout(say, 60);
+      t = window.setTimeout(say, 60);
     });
     on(c, 'click', (e) => {
       const o = e.target.closest('[role=option]');

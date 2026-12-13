@@ -381,7 +381,7 @@ UI.part('gs-long', (el) => {
       close();
       s.hold = true;
       $('.demo-gs__touch', ph).setAttribute('data-hold', '');
-      timer = setTimeout(() => {
+      timer = window.setTimeout(() => {
         fired = true;
         open(`${sec(500)} 넘게 누름: 메뉴를 엽니다`);
       }, 500);
@@ -732,7 +732,7 @@ UI.part('gs-double', (el) => {
         last = null;
       } else {
         last = { t: now, x: s.x, y: s.y };
-        single = setTimeout(() => {
+        single = window.setTimeout(() => {
           say(el, '한 번만 누름: 아무 일 없음');
           last = null;
         }, 320);

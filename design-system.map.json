@@ -60,7 +60,9 @@
     "src/lib/ui": "ui",
     "src/lib/drawing": "drawing",
     "src/lib/layout": "layout",
-    "src/lib/templates": "templates"
+    "src/lib/templates": "templates",
+    "src/lib/catalog/markup.ts": "catalog/markup.ts",
+    "src/lib/catalog/markup.test.ts": "catalog/markup.test.ts"
   },
   "fonts": {
     "public/fonts": "."
@@ -69,6 +71,7 @@
     "public/images/brand": "brand"
   },
   "public": {
-    "public/lib": "lib"
+    "public/lib": "lib",
+    "public/figma/components.json": "figma/components.json"
   }
 }

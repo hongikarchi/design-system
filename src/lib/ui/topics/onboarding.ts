@@ -446,7 +446,7 @@ UI.part('onboarding-splash', (el) => {
     el.classList.remove('is-playing');
     void el.offsetWidth;
     el.classList.add('is-playing');
-    t = setTimeout(() => el.classList.remove('is-playing'), 3000);
+    t = window.setTimeout(() => el.classList.remove('is-playing'), 3000);
   };
   on(el, 'click', play);
   on(el, 'keydown', (e) => {
@@ -607,7 +607,7 @@ UI.part('permission-priming', (el) => {
     said.hidden = false;
     said.textContent = text;
     clearTimeout(t);
-    t = setTimeout(() => {
+    t = window.setTimeout(() => {
       el.removeAttribute('data-answered');
       said.hidden = true;
     }, 2400);

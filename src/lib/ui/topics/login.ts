@@ -714,8 +714,8 @@ UI.part('biometric-prompt', (el) => {
     if (el.dataset.state === 'scanning' || el.dataset.state === 'success') return;
     set('scanning');
     timers = [
-      setTimeout(() => set('success'), 900),
-      setTimeout(() => {
+      window.setTimeout(() => set('success'), 900),
+      window.setTimeout(() => {
         said = [t.done, { type: 'success' }];
         UI.close(el as HTMLDialogElement);
       }, 1600),
@@ -749,7 +749,7 @@ UI.part('login-otp', (el) => {
   on(el, 'ui-complete', () => {
     clearTimeout(timer);
     say('hint', '확인하는 중');
-    timer = setTimeout(() => say('success', '확인했습니다', 'check'), 600);
+    timer = window.setTimeout(() => say('success', '확인했습니다', 'check'), 600);
   });
   on($('[data-again]', el), 'click', () => {
     clearTimeout(timer);
