@@ -1,5 +1,7 @@
 // Writes each item's `tokens: [...]` list from what its stylesheet block really uses.
 //   node scripts/sync-tokens.ts [topic ...]      (no topic: every topic with both files, and every layout topic)
+//   node scripts/sync-tokens.ts --check          writes nothing; lists the topic files it would change and exits 1 if
+//                                                 any (tests/sync-tokens.test.ts runs it, so `npm run check` does)
 // A block starts at the marked comment "/* ===== <id> · <name> =====" and runs to the next one.
 // Roles come from src/tokens/tokens.ts; a custom property that is not a role (a private --_x) is left out.
 // Shared pieces styled before the first marked block (.ui-input, .ui-label ...) count for every
@@ -63,12 +65,16 @@ for (const f of fs.readdirSync(layoutTopicsDir)) {
     layoutFiles.set(name, f);
 }
 const layoutTopics = [...layoutFiles.keys()];
-const topics = process.argv.slice(2).length
-  ? process.argv.slice(2)
+const check = process.argv.includes('--check');
+/** a line of progress; --check says only what is out of step */
+const say = (line: string): void => void (check || console.log(line));
+const named = process.argv.slice(2).filter((a) => a !== '--check');
+const topics = named.length
+  ? named
   : [
       ...fs
         .readdirSync(dir)
-        .filter((f) => f.endsWith('.ts') && f !== 'index.ts')
+        .filter((f) => f.endsWith('.ts') && f !== 'index.ts' && !f.endsWith('.test.ts'))
         .map((f) => f.slice(0, -3)),
       ...layoutTopics,
     ];
@@ -78,7 +84,7 @@ const topics = process.argv.slice(2).length
    `classes: [...]`. The subject is the last compound of a selector that names a layout- (or draw-) class, so
    ".layout-toc__names b" counts for the index and ".layout-page[data-mode=dark] .layout-caption" for the caption,
    not for the page. A class draw-* is looked up in the drawing system's stylesheets (a mark the page borrows). */
-const rulesOf = (file: string): Rule[] =>
+const rulesOf = (file: string, prefix = '(layout|draw)'): Rule[] =>
   [
     ...fs
       .readFileSync(file, 'utf8')
@@ -92,10 +98,18 @@ const rulesOf = (file: string): Rule[] =>
           .split(/\s+|>|~|\+/)
           .filter(Boolean)
           .reverse()
-          .find((c) => /\.(layout|draw)-/.test(c)) || '',
+          .find((c) => new RegExp(`\\.${prefix}-`).test(c)) || '',
     ),
     body: m[2]!,
   }));
+/* ui.css holds the pieces every topic shares (.ui-mono, .ui-layer, .ui-float ...); like any other component's, their
+   roles are theirs, not those of an item that uses them. Only an item styled there itself (.ui-icon, the icon) takes
+   the roles of the rules whose subject is its own class. */
+const uiRules = rulesOf(path.join(root, 'ui.css'), 'ui');
+const ownInUi = (id: string): string[] =>
+  uiRules
+    .filter((r) => r.subjects.some((sub) => new RegExp(`\\.ui-${id}(?![a-z0-9_-])`).test(sub)))
+    .flatMap((r) => rolesUsed(r.body));
 const layoutRules = [
   'layout.css',
   'parts.css',
@@ -145,7 +159,7 @@ function syncLayout(t: string): void {
     }
   }
   pending.push([jsFile, js]);
-  console.log(`${t} (layout): ${n} items, ${changed} lists rewritten`);
+  say(`${t} (layout): ${n} items, ${changed} lists rewritten`);
 }
 
 for (const t of topics) {
@@ -157,7 +171,7 @@ for (const t of topics) {
   const cssFile = path.join(tdir, t + '.css'),
     jsFile = path.join(tdir, t + '.ts');
   if (!fs.existsSync(cssFile) || !fs.existsSync(jsFile)) {
-    console.log(`${t}: skipped (needs both files)`);
+    say(`${t}: skipped (needs both files)`);
     continue;
   }
   const css = fs.readFileSync(cssFile, 'utf8');
@@ -198,7 +212,7 @@ for (const t of topics) {
           new RegExp(`\\b${c}\\b(?!_)`).test(scope) || new RegExp(`\\.${c}\\b(?!_)`).test(block),
       )
       .flatMap((c) => [...shared.get(c)!]);
-    const used = [...new Set([...rolesUsed(block), ...fromShared])];
+    const used = [...new Set([...rolesUsed(block), ...fromShared, ...ownInUi(id)])];
     used.sort((a, b) => roles.indexOf(a) - roles.indexOf(b));
     const tm = scope.match(/tokens:\s*\[[^\]]*\]/);
     if (!tm) return;
@@ -209,12 +223,22 @@ for (const t of topics) {
     }
   });
   pending.push([jsFile, js]);
-  console.log(
+  say(
     `${t}: ${marks.length} blocks, ${changed} lists rewritten${missing.length ? ', no item for: ' + missing.join(', ') : ''}`,
   );
 }
-for (const [file, text] of pending)
-  fs.writeFileSync(
-    file,
-    await prettier.format(text, { ...(await prettier.resolveConfig(file)), filepath: file }),
-  );
+const stale: string[] = [];
+for (const [file, text] of pending) {
+  const out = await prettier.format(text, {
+    ...(await prettier.resolveConfig(file)),
+    filepath: file,
+  });
+  if (out === fs.readFileSync(file, 'utf8')) continue;
+  stale.push(path.relative(repo, file));
+  if (!check) fs.writeFileSync(file, out);
+}
+if (check && stale.length) {
+  console.log(`tokens lists out of step with their stylesheets: ${stale.join(', ')}`);
+  console.log('run `node scripts/sync-tokens.ts` and commit what it writes');
+  process.exit(1);
+}

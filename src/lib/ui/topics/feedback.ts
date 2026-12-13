@@ -283,9 +283,9 @@ export const feedback: Topic = {
         'space/2',
         'space/3',
         'space/4',
-        'screen/aside',
         'motion/slow',
         'motion/ease',
+        'screen/aside',
       ],
       render: (p) =>
         `<div ${attrs('modal', p, 'ui-layer')} data-static role="dialog" aria-label="새 도면">${modalInner(true)}</div>`,
@@ -313,7 +313,6 @@ export const feedback: Topic = {
       parts: { 막: 'scrim', 제목: 'title', 글: 'message', 버튼: 'actions' },
       slots: { children: 'message', props: ['title', 'actions'] },
       tokens: [
-        'color/scrim',
         'color/surface',
         'color/ink-2',
         'color/danger',

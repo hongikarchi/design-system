@@ -336,8 +336,6 @@
             "space/1",
             "space/2",
             "space/3",
-            "size/control-s",
-            "radius/s",
             "radius/m",
             "line/hair",
             "motion/fast"
@@ -446,12 +444,12 @@
             "color/line",
             "color/ok",
             "color/danger",
-            "font/mono",
             "type/display",
             "type/title",
             "type/body",
             "type/label",
             "type/small",
+            "font/mono",
             "space/1",
             "space/2",
             "space/3",
@@ -567,6 +565,7 @@
             "type/label",
             "type/small",
             "font/mono",
+            "space/1",
             "space/2",
             "size/control",
             "size/control-s",
@@ -723,7 +722,6 @@
             "color/ink-3",
             "color/line",
             "type/label",
-            "font/mono",
             "space/1",
             "space/4",
             "size/control-s",
@@ -884,8 +882,13 @@
             "color/ink-2",
             "color/ink-3",
             "color/line",
+            "color/ok",
+            "color/warn",
+            "color/danger",
+            "color/info",
             "type/label",
             "type/small",
+            "font/mono",
             "space/1",
             "size/control-s",
             "radius/s",
@@ -1319,6 +1322,8 @@
           "parts": {},
           "slots": {},
           "tokens": [
+            "color/ink-2",
+            "color/danger",
             "size/icon"
           ]
         }
@@ -2530,7 +2535,6 @@
             "color/danger",
             "type/body",
             "type/label",
-            "type/small",
             "space/1",
             "space/2",
             "size/control",
@@ -2708,11 +2712,9 @@
             "space/3",
             "size/control",
             "radius/s",
-            "radius/m",
             "radius/pill",
             "line/hair",
             "line/strong",
-            "shadow/float",
             "motion/fast"
           ]
         }
@@ -4415,9 +4417,9 @@
             "space/2",
             "space/3",
             "space/4",
-            "screen/aside",
             "motion/slow",
-            "motion/ease"
+            "motion/ease",
+            "screen/aside"
           ]
         },
         {
@@ -4475,7 +4477,6 @@
             ]
           },
           "tokens": [
-            "color/scrim",
             "color/surface",
             "color/ink-2",
             "color/danger",
@@ -5072,7 +5073,6 @@
             ]
           },
           "tokens": [
-            "color/danger",
             "space/1",
             "space/2",
             "motion/fast",
@@ -5620,9 +5620,8 @@
             "color/ink-2",
             "color/ink-3",
             "color/line",
-            "color/danger",
             "color/ok",
-            "font/mono",
+            "color/danger",
             "type/body",
             "type/label",
             "type/small",
@@ -5682,13 +5681,13 @@
           },
           "slots": {},
           "tokens": [
-            "color/line",
             "color/hover",
+            "color/line",
             "space/1",
             "space/2",
             "space/3",
-            "line/hair",
-            "radius/s"
+            "radius/s",
+            "line/hair"
           ]
         },
         {
@@ -5970,13 +5969,13 @@
           },
           "slots": {},
           "tokens": [
-            "color/line",
-            "color/ink",
             "color/ground-2",
-            "line/hair",
-            "radius/s",
+            "color/ink",
+            "color/line",
             "space/1",
-            "space/2"
+            "space/2",
+            "radius/s",
+            "line/hair"
           ]
         }
       ]
@@ -9121,7 +9120,6 @@
             ]
           },
           "tokens": [
-            "color/ground-2",
             "color/hover",
             "color/ink",
             "color/ink-2",
@@ -9136,7 +9134,6 @@
             "space/4",
             "space/5",
             "radius/s",
-            "radius/pill",
             "line/hair",
             "motion/fast"
           ]
@@ -9288,6 +9285,7 @@
             "type/label",
             "type/small",
             "font/mono",
+            "space/1",
             "space/2",
             "line/hair"
           ]
@@ -9444,7 +9442,6 @@
             "color/line-2",
             "type/label",
             "type/small",
-            "space/2",
             "line/hair"
           ]
         }
@@ -10838,14 +10835,14 @@
             "color/ink-3",
             "color/line",
             "color/line-2",
-            "color/info",
             "color/cta",
             "color/on-cta",
-            "font/mono",
+            "color/info",
             "type/display",
             "type/title",
             "type/body",
             "type/label",
+            "font/mono",
             "space/1",
             "space/2",
             "space/3",
@@ -10939,7 +10936,6 @@
             "type/body",
             "type/label",
             "type/small",
-            "font/mono",
             "space/1",
             "space/2",
             "size/control-s",
@@ -11017,17 +11013,13 @@
             ]
           },
           "tokens": [
-            "color/hover",
-            "color/press",
             "color/ink",
             "color/ink-3",
             "color/ok",
-            "font/mono",
             "type/label",
+            "font/mono",
             "space/2",
-            "size/control-s",
-            "radius/s",
-            "motion/fast"
+            "space/3"
           ]
         },
         {
@@ -11104,23 +11096,17 @@
           "tokens": [
             "color/surface",
             "color/ink",
-            "color/ink-2",
             "color/ink-3",
             "color/line",
             "color/line-2",
-            "color/danger",
-            "font/mono",
-            "type/body",
             "type/label",
             "type/small",
             "space/1",
             "space/2",
-            "size/control",
             "size/control-s",
             "radius/s",
             "radius/m",
-            "line/hair",
-            "motion/slow"
+            "line/hair"
           ]
         },
         {
@@ -11186,13 +11172,11 @@
             ]
           },
           "tokens": [
-            "color/surface",
             "color/recessed",
-            "color/press",
-            "color/scrim",
-            "color/ink",
             "color/ink-3",
             "color/line",
+            "color/line-2",
+            "color/scrim",
             "type/title",
             "type/body",
             "type/label",
@@ -11201,9 +11185,8 @@
             "space/3",
             "space/4",
             "space/6",
-            "radius/l",
+            "radius/s",
             "line/hair",
-            "shadow/float",
             "motion/slow",
             "motion/ease"
           ]
@@ -11284,16 +11267,16 @@
           },
           "slots": {},
           "tokens": [
-            "font/mono",
-            "type/label",
-            "color/ok-subtle",
-            "color/danger-subtle",
             "color/hover",
             "color/ink-3",
             "color/line",
-            "line/hair",
+            "color/ok-subtle",
+            "color/danger-subtle",
+            "type/label",
+            "font/mono",
             "space/1",
             "space/2",
+            "line/hair",
             "motion/fast"
           ]
         },
@@ -11358,6 +11341,11 @@
           },
           "slots": {},
           "tokens": [
+            "color/hover",
+            "color/selected",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
             "color/category-1",
             "color/category-2",
             "color/category-3",
@@ -11370,19 +11358,14 @@
             "color/category-10",
             "color/category-11",
             "color/category-12",
-            "color/hover",
-            "color/selected",
-            "color/ink",
-            "color/ink-2",
-            "color/ink-3",
             "type/label",
             "type/small",
             "font/mono",
-            "line/strong",
-            "radius/s",
-            "radius/pill",
             "space/1",
             "space/2",
+            "radius/s",
+            "radius/pill",
+            "line/strong",
             "motion/fast"
           ]
         }
