@@ -909,6 +909,7 @@
 					숫자: "figure",
 					단위: "unit",
 					변화: "delta",
+					"비교 대상": "since",
 					기준: "time"
 				},
 				slots: {
@@ -917,6 +918,7 @@
 						"label",
 						"unit",
 						"delta",
+						"since",
 						"time"
 					]
 				},
