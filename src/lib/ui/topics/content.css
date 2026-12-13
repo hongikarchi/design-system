@@ -304,6 +304,11 @@
   color: var(--color-ink-3);
   font-size: var(--type-label);
 }
+/* on the selected ground the third grey falls under 4.5:1; the second keeps it readable */
+.ui-comment-item[data-state='selected'] .ui-comment-item__time,
+.ui-comment-item:target .ui-comment-item__time {
+  color: var(--color-ink-2);
+}
 .ui-comment-item__photos {
   display: flex;
   flex-wrap: wrap;

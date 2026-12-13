@@ -44,7 +44,7 @@ UI.markdownView =
 /* comment-item: the avatar (hidden from screen readers, the name follows it), the author and the time, the
    body as a compact markdown view, then the photos (each opens large) or the files */
 const commentPhotos = (n: number) =>
-  `<div class="ui-comment-item__photos">${Array.from({ length: n }, (_, i) => `<button type="button" class="ui-comment-item__photo" aria-label="사진 ${i + 1} 크게 보기" data-toast="사진 ${i + 1}을 크게 엽니다">${pic()}</button>`).join('')}</div>`;
+  `<div class="ui-comment-item__photos">${Array.from({ length: n }, (_, i) => `<button type="button" class="ui-comment-item__photo" aria-label="사진 ${i + 1} 크게 보기" data-toast="사진 ${i + 1} 크게 보기">${pic()}</button>`).join('')}</div>`;
 const commentFile = (name: string, size: string) =>
   `<a href="#" class="ui-comment-item__file">${icon('file')}<span class="ui-comment-item__file-name">${name}</span><i class="ui-mono">${size}</i></a>`;
 const commentItem = (
@@ -56,7 +56,9 @@ const commentItem = (
     c.body ??
     (p.media === 'file'
       ? '<p>검토 자료를 올립니다. 고칠 곳은 <a href="#">회의 기록</a>에 적었습니다.</p>'
-      : '<p>현장 사진 세 장입니다. 둘째 사진의 <strong>창 위치</strong>를 봐 주세요.</p>');
+      : p.media === 'photos'
+        ? '<p>현장 사진 세 장입니다. 둘째 사진의 <strong>창 위치</strong>를 봐 주세요.</p>'
+        : '<p>내일 회의는 <strong>오후 두 시</strong>로 옮깁니다.</p>');
   const media =
     p.media === 'photos'
       ? commentPhotos(3)
@@ -151,6 +153,8 @@ export const content: Topic = {
       use: '한 사람이 남긴 글 하나를 쓴 사람, 때, 본문, 사진이나 파일과 함께 보일 때.',
       diff: {
         timeline: '일어난 일이 아니라 사람이 쓴 글',
+        'markdown-view': '글만이 아니라 쓴 사람과 때까지',
+        'file-attachment': '보낼 파일이 아니라 이미 붙은 파일',
         list: '줄이 아니라 본문까지 다 보인다',
       },
       props: {
@@ -177,12 +181,14 @@ export const content: Topic = {
         'color/hover',
         'color/selected',
         'color/ink',
+        'color/ink-2',
         'color/ink-3',
         'color/line',
         'color/line-2',
         'type/body',
         'type/label',
         'type/small',
+        'font/mono',
         'space/1',
         'space/2',
         'size/control-s',
