@@ -317,7 +317,11 @@ export const listViews: Topic = {
         '포스트잇 보드',
       ],
       use: '일의 상태를 기둥으로 나눠 옮겨 가며 볼 때.',
-      diff: { 'list-view': '상태마다 기둥이 따로', checklist: '끝남만이 아니라 여러 상태' },
+      diff: {
+        'list-view': '상태마다 기둥이 따로',
+        checklist: '끝남만이 아니라 여러 상태',
+        'status-tag': '항목 하나에 붙는 상태 표가 아니라 상태별 기둥',
+      },
       props: { state: ['default', 'dragging'] },
       labels: { dragging: '끄는 중' },
       parts: { 기둥: 'lane', 머리: 'lane-header', 수: 'count', 카드: 'card' },

@@ -101,6 +101,18 @@
           "written": true
         },
         {
+          "id": "status-tag",
+          "ko": "작업 상태 태그",
+          "en": "Status tag",
+          "keywords": [
+            "할 일 진행 중 닫힘",
+            "작업 상태 꼬리표",
+            "열림 닫힘 표시",
+            "일감 상태 글자"
+          ],
+          "written": true
+        },
+        {
           "id": "avatar",
           "ko": "아바타",
           "en": "Avatar",

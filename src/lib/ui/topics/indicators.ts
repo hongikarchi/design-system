@@ -107,6 +107,7 @@ export const indicators: Topic = {
         badge: '수가 아니라 상태',
         'live-indicator': '지금 움직이지 않아도 붙는다',
         tag: '점과 낱말만, 테 없이',
+        'status-tag': '작업 항목이 아니라 기기나 연결의 상태',
       },
       props: { tone: ['ok', 'warn', 'danger', 'neutral'] },
       labels: { ok: '맞음', warn: '주의', danger: '오류', neutral: '꺼짐' },
