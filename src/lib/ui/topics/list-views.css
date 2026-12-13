@@ -376,7 +376,8 @@
   min-width: 0;
   white-space: nowrap;
 }
-.ui-timeline__who {
+.ui-timeline__who,
+.ui-change-entry__who {
   display: inline-grid;
   place-items: center;
   flex: none;
@@ -420,6 +421,137 @@
 }
 .ui-timeline[data-orientation='horizontal'] .ui-timeline__dot {
   justify-self: auto;
+}
+
+/* ===== change-entry · 변경 기록 한 줄 =====
+   Figma: List views / Change entry   Layout=Inline|Stacked  Expanded=True|False  State=Default|Hover
+   The timeline's who and time over a list of fields, as the key-value list lines its keys up. The value before
+   is struck on the danger ground, the value after on the ok ground (the grounds of the diff view, DESIGN.md);
+   inline joins them with an arrow, stacked puts them on two lines with − and +; a hidden 전 / 후 says it to a
+   screen reader. An empty side is a dash in the quiet ink. The who mark is the timeline's. */
+.ui-change-entry {
+  width: 100%;
+  font-size: var(--type-label);
+  line-height: 1.4;
+}
+.ui-change-entry__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 1.5rem;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-s);
+  list-style: none;
+  cursor: pointer;
+}
+.ui-change-entry__head::-webkit-details-marker {
+  display: none;
+}
+.ui-change-entry__head:hover,
+.ui-change-entry__head[data-state='hover'] {
+  background: var(--color-hover);
+}
+.ui-change-entry__head:focus-visible {
+  outline-offset: -2px;
+}
+.ui-change-entry__head b {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ui-change-entry__count {
+  color: var(--color-ink-3);
+  white-space: nowrap;
+}
+.ui-change-entry__time {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+  white-space: nowrap;
+}
+.ui-change-entry__head > .ui-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+  color: var(--color-ink-3);
+  transform: rotate(-90deg);
+  transition: transform var(--motion-fast);
+}
+.ui-change-entry[open] > .ui-change-entry__head > .ui-icon {
+  transform: none;
+}
+.ui-change-entry__fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--space-4);
+  margin: 0;
+  padding: 0 var(--space-1) 0 var(--space-5);
+}
+.ui-change-entry__field {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding: 0.125rem 0;
+  border-top: var(--line-hair) solid var(--color-line);
+}
+.ui-change-entry__field dt {
+  color: var(--color-ink-3);
+  white-space: nowrap;
+}
+.ui-change-entry__field dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem var(--space-1);
+  min-width: 0;
+  margin: 0;
+}
+.ui-change-entry__field dd > .ui-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+  color: var(--color-ink-3);
+}
+.ui-change-entry[data-layout='stacked'] .ui-change-entry__field dd {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.ui-change-entry__line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+.ui-change-entry__line > i {
+  width: 0.5rem;
+  font-family: var(--font-mono);
+  font-style: normal;
+  color: var(--color-ink-3);
+}
+.ui-change-entry__before,
+.ui-change-entry__after {
+  padding: 0 0.25rem;
+  border-radius: var(--radius-s);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.ui-change-entry__before {
+  background: var(--color-danger-subtle);
+  color: var(--color-ink-2);
+  text-decoration: line-through;
+}
+.ui-change-entry__after {
+  background: var(--color-ok-subtle);
+  color: var(--color-ink);
+}
+.ui-change-entry__before:empty,
+.ui-change-entry__after:empty {
+  background: none;
+  text-decoration: none;
+}
+.ui-change-entry__before:empty::before,
+.ui-change-entry__after:empty::before {
+  content: '–';
+  color: var(--color-ink-3);
 }
 
 /* ===== tree-view · 트리 뷰 =====
@@ -694,4 +826,10 @@
 }
 .demo-list-views-bar b {
   font-weight: 600;
+}
+.demo-list-views-changes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
 }

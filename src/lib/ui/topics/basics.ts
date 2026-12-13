@@ -282,7 +282,6 @@ export const basics: Topic = {
         'color/ink',
         'color/ink-2',
         'color/ink-3',
-        'color/ink-4',
         'color/line',
         'color/ok',
         'color/danger',
@@ -423,7 +422,6 @@ export const basics: Topic = {
       tokens: [
         'color/ink',
         'color/ink-3',
-        'color/ink-4',
         'color/line',
         'type/label',
         'font/mono',

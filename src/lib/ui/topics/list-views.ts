@@ -105,6 +105,38 @@ const timeline = (p: Props) =>
         .join('')}</ol>`
     : `<ol ${attrs('timeline', p)}>${events.map(([d, t, who], i) => `<li${i === 0 ? ' data-latest' : ''}><span class="ui-timeline__time">${d}</span><i class="ui-timeline__dot"></i><span class="ui-timeline__text">${t}<span class="ui-timeline__who">${who}</span></span></li>`).join('')}</ol>`;
 
+/* change entry: one change of one thing, when and by whom, then per field the value before and after.
+   Before sits on the danger ground and is struck, after on the ok ground; an arrow (inline) or a sign (stacked)
+   says which is which, so the grounds never speak alone. A field that was empty before, or is empty after,
+   shows a dash. The head is a <summary>: the fields fold away under it. */
+type Change = [string, string, string, boolean?];
+const changes: Change[] = [
+  ['축척', '1:100', '1:200', true],
+  ['상태', '진행 중', '완료'],
+  ['검토 의견', '', '배치 다시 볼 것'],
+];
+const changeEntry = (
+  p: Props,
+  {
+    who = '김',
+    name = '김설계',
+    time = '12.14 15:20',
+    at = '2026-12-14T15:20',
+    rows = changes,
+  } = {},
+) => {
+  const v = { layout: 'inline', expanded: 'true', state: 'default', ...p };
+  const val = (cls: string, t: string, mono?: boolean) =>
+    `<span class="ui-vh">${cls === 'before' ? '전' : '후'} </span><${cls === 'before' ? 'del' : 'ins'} class="ui-change-entry__${cls}${mono ? ' ui-mono' : ''}">${t}</${cls === 'before' ? 'del' : 'ins'}>`;
+  const field = ([k, a, b, mono]: Change) =>
+    `<div class="ui-change-entry__field"><dt>${k}</dt><dd>${
+      v.layout === 'stacked'
+        ? `<span class="ui-change-entry__line"><i aria-hidden="true">−</i>${val('before', a, mono)}</span><span class="ui-change-entry__line"><i aria-hidden="true">+</i>${val('after', b, mono)}</span>`
+        : `${val('before', a, mono)}${icon('arrow-right', 's')}${val('after', b, mono)}`
+    }</dd></div>`;
+  return `<details ${attrs('change-entry', v)}${v.expanded === 'true' ? ' open' : ''}><summary class="ui-change-entry__head"${v.state === 'hover' ? ' data-state="hover"' : ''}><span class="ui-change-entry__who" aria-hidden="true">${who}</span><b>${name}</b><span class="ui-change-entry__count">필드 ${rows.length}개</span><time class="ui-change-entry__time" datetime="${at}">${time}</time>${icon('chevron-down', 's')}</summary><dl class="ui-change-entry__fields">${rows.map(field).join('')}</dl></details>`;
+};
+
 /* tree view: rows that open the rows under them, indented one step per level */
 const node = (
   name: string,
@@ -379,6 +411,54 @@ export const listViews: Topic = {
       render: (p) => timeline(p),
       stage: (p) =>
         `<div class="demo-list-views-frame" data-ui="list-views-timeline"><div class="demo-list-views-bar"><b>기록</b><button type="button" class="ui-button" data-size="s">${icon('plus')}남기기</button></div>${timeline(p)}</div>`,
+    },
+    {
+      id: 'change-entry',
+      ko: '변경 기록 한 줄',
+      en: 'Change entry',
+      also: ['변경 이력', '수정 기록', '감사 기록'],
+      keywords: [
+        '바뀌기 전과 후가 화살표로',
+        '지운 값에 줄 긋고 새 값',
+        '이름과 시각 아래 접히는 줄들',
+        '필드마다 전후',
+      ],
+      use: '한 가지를 한 번 고친 내용을 필드마다 전후로 보일 때.',
+      diff: {
+        timeline: '일이 아니라 값이 어떻게 바뀌었나',
+        'key-value-list': '지금 값이 아니라 전과 후',
+      },
+      props: {
+        layout: ['inline', 'stacked'],
+        expanded: ['true', 'false'],
+        state: ['default', 'hover'],
+      },
+      labels: { inline: '한 줄', stacked: '위아래' },
+      parts: { 머리: 'head', 누가: 'who', 때: 'time', 필드: 'field', 전: 'before', 후: 'after' },
+      tokens: [
+        'color/ground-2',
+        'color/hover',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'color/line',
+        'color/ok-subtle',
+        'color/danger-subtle',
+        'type/label',
+        'type/small',
+        'font/mono',
+        'space/1',
+        'space/4',
+        'space/5',
+        'radius/s',
+        'radius/pill',
+        'line/hair',
+        'motion/fast',
+      ],
+      wide: true,
+      render: (p) => changeEntry(p),
+      stage: () =>
+        `<div class="demo-list-views-changes">${changeEntry({ expanded: 'true' }, { rows: changes.slice(0, 2) })}${changeEntry({ expanded: 'false' }, { who: '이', name: '이구조', time: '12.12 10:05', at: '2026-12-12T10:05', rows: [['축척', '1:50', '1:100', true]] })}</div>`,
     },
     {
       id: 'tree-view',
