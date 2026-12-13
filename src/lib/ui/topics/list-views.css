@@ -254,15 +254,49 @@
    Figma: List views / Kanban board   State=Default|Dragging
    Lanes on the quiet fill, cards on the surface. A lane under a dragged card takes the faint ground.
    A card is a box: its open control (a button or a link) is stretched over the whole box, and its action corner sits
-   beside it above that stretch, as the card's action does (basics.css), so no button is ever inside another. */
+   beside it above that stretch, as the card's action does (basics.css), so no button is ever inside another; the
+   card whose corner has a menu or popover open stands above the others, so later corners do not cover it.
+   The lanes stand in one row whatever their number and share it. On a board narrower than 32rem (a phone) the row
+   scrolls sideways, one lane wide at a time with the next one's edge in sight, and stops at each lane; only there
+   does the row clip (and it makes room for an open popover), so on a wide board a popover may reach past it. */
 .ui-kanban-board {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-1);
+  position: relative;
   width: 100%;
-  align-items: start;
+  container-type: inline-size; /* its width comes from where it stands, never from its lanes: give it one */
+}
+.ui-kanban-board__lanes {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+@container (width < 32rem) {
+  .ui-kanban-board__lanes {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+  /* above the lane's own flex, which comes after */
+  .ui-kanban-board__lanes > .ui-kanban-board__lane {
+    flex: 0 0 calc(100% - 1.5rem);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  /* a scrolling row clips both ways: while a popover is open in a card, the row makes room above and under itself
+     so the popover is not cut; the room takes no space on the page and lets presses through to what is under it */
+  .ui-kanban-board__lanes:has(.ui-kanban-board__action .ui-float:not([hidden], [popover])) {
+    padding-block: 16rem;
+    margin-block: -16rem;
+    pointer-events: none;
+  }
+  .ui-kanban-board__lanes:has(.ui-kanban-board__action .ui-float:not([hidden], [popover]))
+    > .ui-kanban-board__lane {
+    pointer-events: auto;
+  }
 }
 .ui-kanban-board__lane {
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -320,6 +354,11 @@
   opacity: 0.5;
   border-style: dashed;
 }
+.ui-kanban-board__card:has(
+  .ui-kanban-board__action :is([aria-expanded='true'], .ui-float:not([hidden], [popover]))
+) {
+  z-index: 2;
+}
 .ui-kanban-board__card.is-moved {
   animation: ui-rise var(--motion-slow) var(--motion-ease);
 }
@@ -352,6 +391,11 @@
   align-self: stretch;
   align-items: center;
   margin-block: -0.125rem; /* a small icon button (1.625rem) leaves the card its own height */
+}
+/* what opens from the corner lines up with the card's end, so it stays over the card's own lane */
+.ui-kanban-board__action .ui-float:not([popover]) {
+  left: auto;
+  right: 0;
 }
 /* a small icon button there keeps the card's quiet look */
 .ui-kanban-board__action :is(.ui-kebab, .ui-button) {
