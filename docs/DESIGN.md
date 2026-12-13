@@ -133,4 +133,4 @@ The side column is made of existing parts (`tree-view`, `list`, `divider`): a pa
 
 ### React components the screens use
 
-By ADR-005. The screens stage (issue #60) builds a React component for every part named in "Parts of each screen", the missing ones included, and `popover`, which `color-picker` opens.
+By ADR-005. A React component exists for every part named in "Parts of each screen", the missing ones included, and `popover`, which `color-picker` opens: one folder each under `src/components/`, listed under `components` in `design-system.map.json`, each with its test against the registry (`src/lib/catalog/markup.ts`). They were built with the mockups (issue #53) so that the screens stage (issue #60) composes them.

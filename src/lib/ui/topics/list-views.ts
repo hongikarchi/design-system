@@ -265,6 +265,8 @@ export const listViews: Topic = {
       props: { size: ['m', 's'], state: ['default', 'hover', 'selected'] },
       labels: { m: '보통', s: '작게' },
       parts: { 칸: 'tile', 그림: 'thumbnail', 이름: 'name' },
+      /* the tiles are the main content; each tile is given its thumbnail and name */
+      slots: { children: 'tile' },
       tokens: [
         'color/hover',
         'color/selected',
@@ -391,6 +393,8 @@ export const listViews: Topic = {
       props: { orientation: ['vertical', 'horizontal'] },
       labels: { vertical: '세로', horizontal: '가로' },
       parts: { 선: 'line', 점: 'dot', 때: 'time', 내용: 'content' },
+      /* slots: none; the entries come from a data prop, each with its time and content */
+      slots: {},
       tokens: [
         'color/surface',
         'color/ground-2',
@@ -476,6 +480,8 @@ export const listViews: Topic = {
       props: { expanded: ['true', 'false'], state: ['default', 'hover', 'selected'] },
       labels: { expanded: '펼침' },
       parts: { 줄: 'row', 꺾쇠: 'chevron', 들여쓰기: 'indent', 수: 'count' },
+      /* slots: none; the rows come from a data prop, nested, each with its name and count */
+      slots: {},
       tokens: [
         'color/hover',
         'color/selected',

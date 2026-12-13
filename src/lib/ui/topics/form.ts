@@ -37,6 +37,7 @@ export const form: Topic = {
       diff: { 'text-area': '한 줄만 받는다' },
       props: { state: ['default', 'hover', 'focus', 'error', 'disabled', 'readonly'] },
       parts: { 라벨: 'label', 플레이스홀더: 'placeholder', 도움말: 'helper-text' },
+      slots: { props: ['label', 'helper-text'] },
       tokens: [
         'color/surface',
         'color/ground-2',
@@ -112,6 +113,7 @@ export const form: Topic = {
         목록: 'listbox',
         항목: 'option',
       },
+      slots: { props: ['label'] },
       tokens: [
         'color/surface',
         'color/ground-2',
@@ -153,6 +155,8 @@ export const form: Topic = {
         state: ['default', 'hover', 'focus', 'disabled'],
       },
       labels: { false: '빈 칸', true: '체크', indeterminate: '일부만' },
+      parts: { 상자: 'box', 글: 'label' },
+      slots: { children: 'label' },
       tokens: [
         'color/surface',
         'color/ink',
@@ -178,6 +182,8 @@ export const form: Topic = {
       diff: { checkbox: '하나만 고른다', select: '전부 펼쳐 보인다' },
       props: { checked: ['false', 'true'], state: ['default', 'hover', 'focus', 'disabled'] },
       labels: { false: '안 고름', true: '고름' },
+      parts: { 점: 'dot', 글: 'label' },
+      slots: { children: 'label' },
       tokens: [
         'color/surface',
         'color/ink',
@@ -366,7 +372,88 @@ export const form: Topic = {
           ? `<div ${attrs('file-upload', p)}><span class="ui-file-upload__file">${icon('file')}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기">${icon('close', 's')}</button></span></div>`
           : `<label ${attrs('file-upload', p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple>${icon('upload')}<span class="ui-file-upload__text">끌어다 놓거나 <u>파일 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`,
     },
+    {
+      id: 'color-picker',
+      ko: '색 고르기',
+      en: 'Color picker',
+      also: ['컬러 피커', '색 선택'],
+      keywords: ['색 칩과 색 코드 칸', '눌러서 색을 고르는 판', '헥스 코드 입력'],
+      use: '색 값을 직접 쓰거나 프로젝트의 다른 색을 가리키게 할 때.',
+      diff: {
+        'text-field': '색 견본이 붙고, 누르면 색 판이 열린다',
+        select: '목록 밖의 색도 쓸 수 있다',
+      },
+      props: {
+        state: ['default', 'hover', 'focus', 'error', 'disabled'],
+        expanded: ['false', 'true'],
+      },
+      labels: { expanded: '판 열림' },
+      parts: {
+        라벨: 'label',
+        견본: 'swatch',
+        값: 'value',
+        판: 'panel',
+        '색 평면': 'plane',
+        색상: 'hue',
+        '프로젝트 색': 'color-values',
+        도움말: 'helper-text',
+      },
+      slots: { props: ['label', 'helper-text'] },
+      tokens: [
+        'color/surface',
+        'color/ground-2',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'color/ink-4',
+        'color/line',
+        'color/line-2',
+        'color/focus',
+        'color/danger',
+        'type/body',
+        'type/label',
+        'type/small',
+        'font/mono',
+        'space/1',
+        'space/2',
+        'space/3',
+        'size/control',
+        'radius/s',
+        'radius/m',
+        'radius/pill',
+        'line/hair',
+        'line/strong',
+        'shadow/float',
+        'motion/fast',
+      ],
+      wide: true,
+      render: (p) => colorPicker(p),
+      stage: () => colorPicker({ state: 'default', expanded: 'false' }),
+    },
   ],
+};
+
+/* color-picker: a sample colour, the plane at its hue and the values of the project (here this system's own roles,
+   since the catalogue belongs to no project). A literal is written as hex, a reference as var(--name). */
+const projectColors = [
+  '--color-ink',
+  '--color-accent',
+  '--color-ok',
+  '--color-warn',
+  '--color-danger',
+];
+/* the value-swatch of the indicators topic, at s: --_v is the colour it shows */
+const swatch = (color: string) =>
+  `<span class="ui-value-swatch" data-kind="color" data-size="s" style="--_v:${color}" aria-hidden="true"><span class="ui-value-swatch__mark"></span></span>`;
+/* the plane is a picture of colour at one hue, not of the theme: its layers are set inline, from the value */
+const planeStyle = (hue: number) =>
+  `background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent), hsl(${hue} 100% 50%)`;
+const hueStyle = `background: linear-gradient(to right, ${[0, 60, 120, 180, 240, 300, 360].map((h) => `hsl(${h} 100% 50%)`).join(', ')})`;
+const colorPicker = (p: Props) => {
+  const open = p.expanded === 'true',
+    bad = p.state === 'error',
+    value = bad ? '#2F5D8' : '#2F5D8A';
+  return `<div ${attrs('color-picker', p)} data-ui="color-picker"><span class="ui-label">선 색</span><div class="ui-color-picker__box"><div class="ui-color-picker__field"><button type="button" class="ui-color-picker__swatch" aria-haspopup="dialog" aria-expanded="${open}" aria-label="색 고르기"${off(p)}>${swatch(bad ? 'transparent' : value)}</button><input class="ui-color-picker__value" type="text" value="${value}" aria-label="선 색 값" autocomplete="off" spellcheck="false"${bad ? ' aria-invalid="true"' : ''}${off(p)}></div><div class="ui-float ui-color-picker__panel" role="dialog" aria-label="색 고르기"${open ? ' data-static' : ' hidden'}><div class="ui-color-picker__plane" style="${planeStyle(210)}"><span class="ui-color-picker__thumb" style="left: 66%; top: 46%"></span></div><input class="ui-color-picker__hue" type="range" min="0" max="360" value="210" aria-label="색상" style="${hueStyle}"><span class="ui-label">프로젝트 색</span><div class="ui-color-picker__values" role="listbox" aria-label="프로젝트 색">${projectColors.map((c) => `<button type="button" class="ui-opt" role="option" aria-selected="false" data-value="var(${c})">${swatch(`var(${c})`)}<span>${c}</span></button>`).join('')}</div></div></div><span class="ui-help"${bad ? ' data-tone="error"' : ''}>${bad ? icon('alert', 's') + '색 값으로 읽을 수 없습니다' : 'hex 값이나 var(--이름)'}</span></div>`;
 };
 
 /* select: a button that opens a listbox of .ui-opt[role=option] */
@@ -526,6 +613,70 @@ UI.part('file-upload', (el) => {
     el.dataset.state = 'default';
   });
   void input;
+});
+
+/* color-picker: the swatch opens the panel; the plane and the hue write a hex literal, a project colour writes
+   var(--name), and what is typed is shown on the swatch as it is. */
+UI.part('color-picker', (el) => {
+  const btn = $('.ui-color-picker__swatch', el),
+    panel = $('.ui-color-picker__panel', el),
+    input = $('.ui-color-picker__value', el),
+    chip = $('.ui-value-swatch', btn),
+    plane = $('.ui-color-picker__plane', el),
+    thumb = $('.ui-color-picker__thumb', el),
+    hue = $('.ui-color-picker__hue', el);
+  if (panel.hasAttribute('data-static')) return;
+  const f = UI.float(btn, panel);
+  const show = (v: string) => {
+    input.value = v;
+    chip.style.setProperty('--_v', v);
+  };
+  /* hsv to hex: the plane's x is saturation, its y the brightness turned over */
+  const hex = (h: number, s: number, v: number) => {
+    const k = (n: number) => (n + h / 60) % 6;
+    const c = (n: number) => v - v * s * Math.max(0, Math.min(k(n), 4 - k(n), 1));
+    return (
+      '#' +
+      [5, 3, 1]
+        .map((n) =>
+          Math.round(c(n) * 255)
+            .toString(16)
+            .padStart(2, '0'),
+        )
+        .join('')
+        .toUpperCase()
+    );
+  };
+  let s = 0.66,
+    v = 0.54;
+  const write = () => {
+    plane.style.backgroundColor = `hsl(${hue.value} 100% 50%)`;
+    thumb.style.left = s * 100 + '%';
+    thumb.style.top = (1 - v) * 100 + '%';
+    show(hex(+hue.value, s, v));
+  };
+  on(btn, 'click', f.toggle);
+  on(hue, 'input', write);
+  on(plane, 'pointerdown', (e) => {
+    const move = (ev: PointerEvent) => {
+      const r = plane.getBoundingClientRect();
+      s = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+      v = 1 - Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height));
+      write();
+    };
+    plane.setPointerCapture(e.pointerId);
+    move(e);
+    on(plane, 'pointermove', move);
+    on(plane, 'pointerup', () => plane.removeEventListener('pointermove', move), { once: true });
+  });
+  on(panel, 'click', (e) => {
+    const o = e.target.closest('[role=option]');
+    if (!o) return;
+    $$('[role=option]', panel).forEach((x) => x.setAttribute('aria-selected', String(x === o)));
+    show(o.dataset.value);
+    f.close(true);
+  });
+  on(input, 'input', () => chip.style.setProperty('--_v', input.value));
 });
 
 /* view-switch (sample only): the segmented control changes how the strip below is drawn */

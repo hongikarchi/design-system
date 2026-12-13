@@ -414,7 +414,7 @@
             "눌러서 색을 고르는 판",
             "헥스 코드 입력"
           ],
-          "written": false
+          "written": true
         }
       ],
       "written": true
@@ -1038,9 +1038,11 @@
           "keywords": [
             "색 칩",
             "글자 크기 견본",
-            "간격 막대"
+            "간격 막대",
+            "둥근 모서리 견본",
+            "선 굵기 견본"
           ],
-          "written": false
+          "written": true
         }
       ],
       "written": true
@@ -1394,9 +1396,10 @@
           "keywords": [
             "왼쪽 메뉴 기둥과 위 막대",
             "관리 프로그램의 바깥 틀",
-            "옆 기둥, 위 줄, 가운데 화면"
+            "옆 기둥, 위 줄, 가운데 화면",
+            "가운데만 스크롤되는 창"
           ],
-          "written": false
+          "written": true
         }
       ],
       "written": true
@@ -1949,7 +1952,7 @@
       "en": "Code",
       "group": "parts",
       "kind": "component",
-      "written": false,
+      "written": true,
       "items": [
         {
           "id": "diff-view",
@@ -1958,9 +1961,10 @@
           "keywords": [
             "빨간 줄 초록 줄",
             "지운 줄과 더한 줄",
-            "파일별 바뀐 곳"
+            "파일별 바뀐 곳",
+            "줄 번호와 더하기 빼기"
           ],
-          "written": false
+          "written": true
         }
       ]
     },

@@ -1,0 +1,128 @@
+/* Topic: 코드 보기 (Code). One marked block per component. Semantic roles only.
+   Code is set in mono at the label size. A change is never only a colour: a removed line has a minus and the
+   danger ground, an added line a plus and the ok ground; kept lines lie on the page, numbers are quiet. */
+
+/* ===== diff-view · 바뀐 내용 =====
+   Figma: Code / Diff view   Layout=Unified|Split  State=Default|Collapsed
+   A file is a hairline box: its head (a chevron that turns, the path, the uncommitted tag) over its lines.
+   The lines are one grid per file, so the number columns line up from row to row (each row is a subgrid). */
+.ui-diff-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  font-size: var(--type-label);
+}
+.ui-diff-view__file {
+  min-width: 0;
+  border: var(--line-hair) solid var(--color-line);
+}
+.ui-diff-view__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  text-align: left;
+}
+.ui-diff-view__head > .ui-icon {
+  width: 1em;
+  height: 1em;
+  color: var(--color-ink-3);
+  transition: transform var(--motion-fast);
+}
+.ui-diff-view__head[aria-expanded='true'] > .ui-icon {
+  transform: rotate(90deg);
+}
+.ui-diff-view__head:hover {
+  background: var(--color-hover);
+}
+.ui-diff-view__head:focus-visible {
+  outline-offset: -2px;
+}
+.ui-diff-view__path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  font-weight: 600;
+}
+.ui-diff-view__lines {
+  display: grid;
+  grid-template-columns: auto auto auto minmax(0, 1fr);
+  border-top: var(--line-hair) solid var(--color-line);
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+.ui-diff-view__lines[hidden] {
+  display: none;
+}
+.ui-diff-view[data-layout='split'] .ui-diff-view__lines {
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto minmax(0, 1fr);
+}
+.ui-diff-view__row,
+.ui-diff-view__half {
+  display: grid;
+  grid-template-columns: subgrid;
+}
+.ui-diff-view__row {
+  grid-column: 1 / -1;
+}
+.ui-diff-view__half {
+  grid-column: span 3;
+}
+.ui-diff-view__half + .ui-diff-view__half {
+  border-left: var(--line-hair) solid var(--color-line);
+}
+.ui-diff-view__no {
+  padding: 0 var(--space-1);
+  color: var(--color-ink-3);
+  text-align: right;
+  user-select: none;
+}
+.ui-diff-view__sign {
+  padding: 0 var(--space-1);
+  color: var(--color-ink-3);
+  user-select: none;
+}
+.ui-diff-view__text {
+  min-width: 0;
+  padding-right: var(--space-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* the sign of a changed line is ink: it says the change without the ground */
+.ui-diff-view [data-kind='add'] > .ui-diff-view__sign,
+.ui-diff-view [data-kind='del'] > .ui-diff-view__sign {
+  color: inherit;
+}
+.ui-diff-view [data-kind='add'] {
+  background: var(--color-ok-subtle);
+}
+.ui-diff-view [data-kind='del'] {
+  background: var(--color-danger-subtle);
+}
+/* a run of kept lines left out: one quiet line across the file */
+.ui-diff-view__row[data-kind='gap'] {
+  color: var(--color-ink-3);
+}
+.ui-diff-view__row[data-kind='gap'] > .ui-diff-view__text {
+  grid-column: 1 / -1;
+  padding: 0 var(--space-2);
+  border-block: var(--line-hair) solid var(--color-line);
+}
+.ui-diff-view__row[data-kind='gap']:first-child > .ui-diff-view__text {
+  border-top: 0;
+}
+
+/* frames for the samples of this topic */
+.demo-code-frame {
+  width: 100%;
+  height: 6.25rem;
+  overflow: auto;
+  scrollbar-width: thin;
+}

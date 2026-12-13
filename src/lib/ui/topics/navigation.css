@@ -623,6 +623,104 @@ dialog.ui-drawer.is-closing {
   color: var(--color-ink);
 }
 
+/* ===== app-frame · 앱 틀 =====
+   Figma: Navigation / App frame   Aside=None|Right
+   The window of a program: the side column the full height on the quiet ground, the top bar over the screen,
+   hairlines between them. The frame fills the window and holds still; only the screen (and a column that runs
+   long) scrolls. The specimen (data-static) is the same frame at 0.4 of its size, as the sidebar layout is drawn. */
+.ui-app-frame {
+  display: grid;
+  grid-template-columns: calc(var(--screen-side) * var(--_k, 1)) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    'side top'
+    'side screen';
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-ground);
+}
+.ui-app-frame[data-aside='right'] {
+  grid-template-columns:
+    calc(var(--screen-side) * var(--_k, 1)) minmax(0, 1fr)
+    calc(var(--screen-aside) * var(--_k, 1));
+  grid-template-areas:
+    'side top top'
+    'side screen aside';
+}
+.ui-app-frame__side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-3);
+  background: var(--color-ground-2);
+  border-right: var(--line-hair) solid var(--color-line);
+}
+.ui-app-frame__top {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--line-hair) solid var(--color-line);
+}
+/* the screen lays out what a page puts in it (a page has no layout code of its own): its parts stacked in a column,
+   a role gap apart, and it alone scrolls. A sticky header put first is the screen's title row: it runs to the screen's
+   edges and stays at the top. */
+.ui-app-frame__screen {
+  grid-area: screen;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-4);
+}
+.ui-app-frame__screen > .ui-sticky-header:first-child {
+  width: auto;
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) 0;
+  padding-inline: var(--space-4);
+}
+.ui-app-frame__screen:focus-visible {
+  outline-offset: -2px;
+}
+/* the aside lays out its parts the same way, with its own scroll */
+.ui-app-frame__aside {
+  grid-area: aside;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-3);
+  border-left: var(--line-hair) solid var(--color-line);
+}
+.ui-app-frame[data-static] {
+  --_k: 0.4;
+  height: 6.25rem;
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-s);
+  font-size: var(--type-small);
+}
+.ui-app-frame[data-static] .ui-app-frame__side,
+.ui-app-frame[data-static] .ui-app-frame__aside {
+  gap: 0;
+  padding: var(--space-1);
+}
+.ui-app-frame[data-static] .ui-app-frame__top {
+  padding: var(--space-1) var(--space-2);
+}
+.ui-app-frame[data-static] .ui-app-frame__screen {
+  gap: 0;
+  padding: 0;
+}
+
 /* frames for the samples of this topic */
 .demo-navigation-row {
   display: flex;
@@ -824,4 +922,19 @@ dialog.ui-drawer.is-closing {
     var(--color-ink-3) 0 0.125rem,
     transparent 0.125rem 0.5rem
   );
+}
+/* the app frame's specimen: places in the side column, the current one on the selected ground */
+.ui-app-frame[data-static] .ui-opt {
+  min-height: 1.125rem;
+  padding: 0 var(--space-1);
+}
+.ui-app-frame[data-static] .ui-opt[aria-current] {
+  background: var(--color-selected);
+  font-weight: 600;
+}
+.ui-app-frame[data-static] .ui-app-frame__top b {
+  font-weight: 600;
+}
+.ui-app-frame[data-static] .demo-lines {
+  margin: var(--space-2);
 }

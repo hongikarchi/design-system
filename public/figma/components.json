@@ -1132,6 +1132,58 @@
    ]
   },
   {
+   "id": "color-picker",
+   "component": "Form / Color picker",
+   "css": [
+    "src/tokens/ui/tokens.raw.css",
+    "src/tokens/ui/tokens.semantic.css",
+    "src/lib/ui/ui.css",
+    "src/lib/ui/topics/form.css"
+   ],
+   "variants": [
+    {
+     "figma": "State=Default, Expanded=False",
+     "changed": {},
+     "html": "<div class=\"ui-color-picker\" data-state=\"default\" data-expanded=\"false\" data-ui=\"color-picker\"><span class=\"ui-label\">선 색</span><div class=\"ui-color-picker__box\"><div class=\"ui-color-picker__field\"><button type=\"button\" class=\"ui-color-picker__swatch\" aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-label=\"색 고르기\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:#2F5D8A\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span></button><input class=\"ui-color-picker__value\" type=\"text\" value=\"#2F5D8A\" aria-label=\"선 색 값\" autocomplete=\"off\" spellcheck=\"false\"></div><div class=\"ui-float ui-color-picker__panel\" role=\"dialog\" aria-label=\"색 고르기\" hidden><div class=\"ui-color-picker__plane\" style=\"background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent), hsl(210 100% 50%)\"><span class=\"ui-color-picker__thumb\" style=\"left: 66%; top: 46%\"></span></div><input class=\"ui-color-picker__hue\" type=\"range\" min=\"0\" max=\"360\" value=\"210\" aria-label=\"색상\" style=\"background: linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%))\"><span class=\"ui-label\">프로젝트 색</span><div class=\"ui-color-picker__values\" role=\"listbox\" aria-label=\"프로젝트 색\"><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-ink)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-ink)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-ink</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-accent)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-accent)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-accent</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-ok)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-ok)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-ok</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-warn)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-warn)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-warn</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-danger)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-danger)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-danger</span></button></div></div></div><span class=\"ui-help\">hex 값이나 var(--이름)</span></div>"
+    },
+    {
+     "figma": "State=Hover, Expanded=False",
+     "changed": {
+      "state": "hover"
+     },
+     "html": "<div class=\"ui-color-picker\" data-state=\"hover\" data-expanded=\"false\" data-ui=\"color-picker\"><span class=\"ui-label\">선 색</span><div class=\"ui-color-picker__box\"><div class=\"ui-color-picker__field\"><button type=\"button\" class=\"ui-color-picker__swatch\" aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-label=\"색 고르기\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:#2F5D8A\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span></button><input class=\"ui-color-picker__value\" type=\"text\" value=\"#2F5D8A\" aria-label=\"선 색 값\" autocomplete=\"off\" spellcheck=\"false\"></div><div class=\"ui-float ui-color-picker__panel\" role=\"dialog\" aria-label=\"색 고르기\" hidden><div class=\"ui-color-picker__plane\" style=\"background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent), hsl(210 100% 50%)\"><span class=\"ui-color-picker__thumb\" style=\"left: 66%; top: 46%\"></span></div><input class=\"ui-color-picker__hue\" type=\"range\" min=\"0\" max=\"360\" value=\"210\" aria-label=\"색상\" style=\"background: linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%))\"><span class=\"ui-label\">프로젝트 색</span><div class=\"ui-color-picker__values\" role=\"listbox\" aria-label=\"프로젝트 색\"><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-ink)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-ink)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-ink</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-accent)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-accent)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-accent</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-ok)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-ok)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-ok</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-warn)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-warn)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-warn</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-danger)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-danger)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-danger</span></button></div></div></div><span class=\"ui-help\">hex 값이나 var(--이름)</span></div>"
+    },
+    {
+     "figma": "State=Focus, Expanded=False",
+     "changed": {
+      "state": "focus"
+     },
+     "html": "<div class=\"ui-color-picker\" data-state=\"focus\" data-expanded=\"false\" data-ui=\"color-picker\"><span class=\"ui-label\">선 색</span><div class=\"ui-color-picker__box\"><div class=\"ui-color-picker__field\"><button type=\"button\" class=\"ui-color-picker__swatch\" aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-label=\"색 고르기\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:#2F5D8A\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span></button><input class=\"ui-color-picker__value\" type=\"text\" value=\"#2F5D8A\" aria-label=\"선 색 값\" autocomplete=\"off\" spellcheck=\"false\"></div><div class=\"ui-float ui-color-picker__panel\" role=\"dialog\" aria-label=\"색 고르기\" hidden><div class=\"ui-color-picker__plane\" style=\"background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent), hsl(210 100% 50%)\"><span class=\"ui-color-picker__thumb\" style=\"left: 66%; top: 46%\"></span></div><input class=\"ui-color-picker__hue\" type=\"range\" min=\"0\" max=\"360\" value=\"210\" aria-label=\"색상\" style=\"background: linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%))\"><span class=\"ui-label\">프로젝트 색</span><div class=\"ui-color-picker__values\" role=\"listbox\" aria-label=\"프로젝트 색\"><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-ink)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-ink)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-ink</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-accent)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-accent)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-accent</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-ok)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-ok)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-ok</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-warn)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-warn)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-warn</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-danger)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-danger)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-danger</span></button></div></div></div><span class=\"ui-help\">hex 값이나 var(--이름)</span></div>"
+    },
+    {
+     "figma": "State=Error, Expanded=False",
+     "changed": {
+      "state": "error"
+     },
+     "html": "<div class=\"ui-color-picker\" data-state=\"error\" data-expanded=\"false\" data-ui=\"color-picker\"><span class=\"ui-label\">선 색</span><div class=\"ui-color-picker__box\"><div class=\"ui-color-picker__field\"><button type=\"button\" class=\"ui-color-picker__swatch\" aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-label=\"색 고르기\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:transparent\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span></button><input class=\"ui-color-picker__value\" type=\"text\" value=\"#2F5D8\" aria-label=\"선 색 값\" autocomplete=\"off\" spellcheck=\"false\" aria-invalid=\"true\"></div><div class=\"ui-float ui-color-picker__panel\" role=\"dialog\" aria-label=\"색 고르기\" hidden><div class=\"ui-color-picker__plane\" style=\"background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent), hsl(210 100% 50%)\"><span class=\"ui-color-picker__thumb\" style=\"left: 66%; top: 46%\"></span></div><input class=\"ui-color-picker__hue\" type=\"range\" min=\"0\" max=\"360\" value=\"210\" aria-label=\"색상\" style=\"background: linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%))\"><span class=\"ui-label\">프로젝트 색</span><div class=\"ui-color-picker__values\" role=\"listbox\" aria-label=\"프로젝트 색\"><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-ink)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-ink)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-ink</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-accent)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-accent)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-accent</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-ok)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-ok)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-ok</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-warn)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-warn)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-warn</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-danger)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-danger)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-danger</span></button></div></div></div><span class=\"ui-help\" data-tone=\"error\"><svg class=\"ui-icon\" data-size=\"s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg>색 값으로 읽을 수 없습니다</span></div>"
+    },
+    {
+     "figma": "State=Disabled, Expanded=False",
+     "changed": {
+      "state": "disabled"
+     },
+     "html": "<div class=\"ui-color-picker\" data-state=\"disabled\" data-expanded=\"false\" data-ui=\"color-picker\"><span class=\"ui-label\">선 색</span><div class=\"ui-color-picker__box\"><div class=\"ui-color-picker__field\"><button type=\"button\" class=\"ui-color-picker__swatch\" aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-label=\"색 고르기\" disabled><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:#2F5D8A\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span></button><input class=\"ui-color-picker__value\" type=\"text\" value=\"#2F5D8A\" aria-label=\"선 색 값\" autocomplete=\"off\" spellcheck=\"false\" disabled></div><div class=\"ui-float ui-color-picker__panel\" role=\"dialog\" aria-label=\"색 고르기\" hidden><div class=\"ui-color-picker__plane\" style=\"background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent), hsl(210 100% 50%)\"><span class=\"ui-color-picker__thumb\" style=\"left: 66%; top: 46%\"></span></div><input class=\"ui-color-picker__hue\" type=\"range\" min=\"0\" max=\"360\" value=\"210\" aria-label=\"색상\" style=\"background: linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%))\"><span class=\"ui-label\">프로젝트 색</span><div class=\"ui-color-picker__values\" role=\"listbox\" aria-label=\"프로젝트 색\"><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-ink)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-ink)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-ink</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-accent)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-accent)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-accent</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-ok)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-ok)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-ok</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-warn)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-warn)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-warn</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-danger)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-danger)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-danger</span></button></div></div></div><span class=\"ui-help\">hex 값이나 var(--이름)</span></div>"
+    },
+    {
+     "figma": "State=Default, Expanded=True",
+     "changed": {
+      "expanded": "true"
+     },
+     "html": "<div class=\"ui-color-picker\" data-state=\"default\" data-expanded=\"true\" data-ui=\"color-picker\"><span class=\"ui-label\">선 색</span><div class=\"ui-color-picker__box\"><div class=\"ui-color-picker__field\"><button type=\"button\" class=\"ui-color-picker__swatch\" aria-haspopup=\"dialog\" aria-expanded=\"true\" aria-label=\"색 고르기\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:#2F5D8A\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span></button><input class=\"ui-color-picker__value\" type=\"text\" value=\"#2F5D8A\" aria-label=\"선 색 값\" autocomplete=\"off\" spellcheck=\"false\"></div><div class=\"ui-float ui-color-picker__panel\" role=\"dialog\" aria-label=\"색 고르기\" data-static><div class=\"ui-color-picker__plane\" style=\"background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent), hsl(210 100% 50%)\"><span class=\"ui-color-picker__thumb\" style=\"left: 66%; top: 46%\"></span></div><input class=\"ui-color-picker__hue\" type=\"range\" min=\"0\" max=\"360\" value=\"210\" aria-label=\"색상\" style=\"background: linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%))\"><span class=\"ui-label\">프로젝트 색</span><div class=\"ui-color-picker__values\" role=\"listbox\" aria-label=\"프로젝트 색\"><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-ink)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-ink)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-ink</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-accent)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-accent)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-accent</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-ok)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-ok)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-ok</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-warn)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-warn)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-warn</span></button><button type=\"button\" class=\"ui-opt\" role=\"option\" aria-selected=\"false\" data-value=\"var(--color-danger)\"><span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-danger)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span><span>--color-danger</span></button></div></div></div><span class=\"ui-help\">hex 값이나 var(--이름)</span></div>"
+    }
+   ]
+  },
+  {
    "id": "search-bar",
    "component": "Search / Search bar",
    "css": [
@@ -1871,6 +1923,13 @@
       "size": "s"
      },
      "html": "<div class=\"ui-modal ui-layer\" data-size=\"s\" data-static role=\"dialog\" aria-label=\"새 도면\"><header class=\"ui-modal__head\"><h2>새 도면</h2><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-icon=\"only\" aria-label=\"닫기\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></header>\n    <div class=\"ui-modal__body\"><label class=\"ui-text-field\"><span class=\"ui-label\">이름</span><input class=\"ui-input\" type=\"text\" placeholder=\"도면 이름\"></label></div>\n    <footer class=\"ui-modal__foot\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"m\" data-icon=\"none\" data-state=\"default\">취소</button><button type=\"button\" class=\"ui-button\" data-variant=\"primary\" data-size=\"m\" data-icon=\"none\" data-state=\"default\">만들기</button></footer></div>"
+    },
+    {
+     "figma": "Size=L",
+     "changed": {
+      "size": "l"
+     },
+     "html": "<div class=\"ui-modal ui-layer\" data-size=\"l\" data-static role=\"dialog\" aria-label=\"새 도면\"><header class=\"ui-modal__head\"><h2>새 도면</h2><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-icon=\"only\" aria-label=\"닫기\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></header>\n    <div class=\"ui-modal__body\"><label class=\"ui-text-field\"><span class=\"ui-label\">이름</span><input class=\"ui-input\" type=\"text\" placeholder=\"도면 이름\"></label></div>\n    <footer class=\"ui-modal__foot\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"m\" data-icon=\"none\" data-state=\"default\">취소</button><button type=\"button\" class=\"ui-button\" data-variant=\"primary\" data-size=\"m\" data-icon=\"none\" data-state=\"default\">만들기</button></footer></div>"
     }
    ]
   },
@@ -2178,6 +2237,13 @@
       "variant": "secondary"
      },
      "html": "<button type=\"button\" class=\"ui-button-loading ui-button\" data-variant=\"secondary\" data-type=\"replace\" data-state=\"default\" data-ui=\"button-loading\" data-busy-label=\"저장 중\" data-done-label=\"저장됨\"><span class=\"ui-button-loading__label\">저장</span><span class=\"ui-button-loading__busy\" aria-hidden=\"true\"><span class=\"ui-spinner\" data-size=\"s\"></span></span><span class=\"ui-button-loading__done\" aria-hidden=\"true\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></span></button>"
+    },
+    {
+     "figma": "Type=Replace, State=Default, Variant=Danger",
+     "changed": {
+      "variant": "danger"
+     },
+     "html": "<button type=\"button\" class=\"ui-button-loading ui-button\" data-variant=\"danger\" data-type=\"replace\" data-state=\"default\" data-ui=\"button-loading\" data-busy-label=\"지우는 중\" data-done-label=\"지움\"><span class=\"ui-button-loading__label\">지우기</span><span class=\"ui-button-loading__busy\" aria-hidden=\"true\"><span class=\"ui-spinner\" data-size=\"s\"></span></span><span class=\"ui-button-loading__done\" aria-hidden=\"true\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></span></button>"
     }
    ]
   },
@@ -2553,6 +2619,58 @@
       "type": "word"
      },
      "html": "<span class=\"ui-label\">이름<span class=\"ui-required-mark\" data-type=\"word\">필수</span></span>"
+    }
+   ]
+  },
+  {
+   "id": "value-swatch",
+   "component": "Indicators / Value swatch",
+   "css": [
+    "src/tokens/ui/tokens.raw.css",
+    "src/tokens/ui/tokens.semantic.css",
+    "src/lib/ui/ui.css",
+    "src/lib/ui/topics/indicators.css"
+   ],
+   "variants": [
+    {
+     "figma": "Kind=Color, Size=M",
+     "changed": {},
+     "html": "<span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"m\" style=\"--_v:var(--color-ink-2)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span>"
+    },
+    {
+     "figma": "Kind=Type, Size=M",
+     "changed": {
+      "kind": "type"
+     },
+     "html": "<span class=\"ui-value-swatch\" data-kind=\"type\" data-size=\"m\" style=\"--_v:var(--type-title)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\">가Aa</span></span>"
+    },
+    {
+     "figma": "Kind=Space, Size=M",
+     "changed": {
+      "kind": "space"
+     },
+     "html": "<span class=\"ui-value-swatch\" data-kind=\"space\" data-size=\"m\" style=\"--_v:var(--space-5)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span>"
+    },
+    {
+     "figma": "Kind=Radius, Size=M",
+     "changed": {
+      "kind": "radius"
+     },
+     "html": "<span class=\"ui-value-swatch\" data-kind=\"radius\" data-size=\"m\" style=\"--_v:var(--radius-m)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span>"
+    },
+    {
+     "figma": "Kind=Line, Size=M",
+     "changed": {
+      "kind": "line"
+     },
+     "html": "<span class=\"ui-value-swatch\" data-kind=\"line\" data-size=\"m\" style=\"--_v:var(--line-strong)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span>"
+    },
+    {
+     "figma": "Kind=Color, Size=S",
+     "changed": {
+      "size": "s"
+     },
+     "html": "<span class=\"ui-value-swatch\" data-kind=\"color\" data-size=\"s\" style=\"--_v:var(--color-ink-2)\" aria-hidden=\"true\"><span class=\"ui-value-swatch__mark\"></span></span>"
     }
    ]
   },
@@ -3355,6 +3473,30 @@
       "state": "focus"
      },
      "html": "<button type=\"button\" class=\"ui-back-navigation\" data-type=\"arrow\" data-state=\"focus\" aria-label=\"뒤로\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/></svg></button>"
+    }
+   ]
+  },
+  {
+   "id": "app-frame",
+   "component": "Navigation / App frame",
+   "css": [
+    "src/tokens/ui/tokens.raw.css",
+    "src/tokens/ui/tokens.semantic.css",
+    "src/lib/ui/ui.css",
+    "src/lib/ui/topics/navigation.css"
+   ],
+   "variants": [
+    {
+     "figma": "Aside=None",
+     "changed": {},
+     "html": "<div class=\"ui-app-frame\" data-aside=\"none\" data-static>\n    <nav class=\"ui-app-frame__side\" aria-label=\"곳\" data-ui=\"pick\"><button type=\"button\" class=\"ui-opt\" data-pick>개요</button><button type=\"button\" class=\"ui-opt\" data-pick aria-current=\"page\">값</button><button type=\"button\" class=\"ui-opt\" data-pick>부품</button><button type=\"button\" class=\"ui-opt\" data-pick>활동</button></nav>\n    <header class=\"ui-app-frame__top\"><b>값</b></header>\n    <main class=\"ui-app-frame__screen\"><i class=\"demo-lines\"></i></main>\n  </div>"
+    },
+    {
+     "figma": "Aside=Right",
+     "changed": {
+      "aside": "right"
+     },
+     "html": "<div class=\"ui-app-frame\" data-aside=\"right\" data-static>\n    <nav class=\"ui-app-frame__side\" aria-label=\"곳\" data-ui=\"pick\"><button type=\"button\" class=\"ui-opt\" data-pick>개요</button><button type=\"button\" class=\"ui-opt\" data-pick aria-current=\"page\">값</button><button type=\"button\" class=\"ui-opt\" data-pick>부품</button><button type=\"button\" class=\"ui-opt\" data-pick>활동</button></nav>\n    <header class=\"ui-app-frame__top\"><b>값</b></header>\n    <main class=\"ui-app-frame__screen\"><i class=\"demo-lines\"></i></main><aside class=\"ui-app-frame__aside\" aria-label=\"자세히\"><i class=\"demo-lines\"></i></aside>\n  </div>"
     }
    ]
   },
@@ -4767,6 +4909,37 @@
       "state": "selected"
      },
      "html": "<article class=\"ui-comment-item\" data-media=\"none\" data-state=\"selected\"><span class=\"ui-avatar\" data-size=\"m\" aria-hidden=\"true\">김</span><div class=\"ui-comment-item__main\"><header class=\"ui-comment-item__head\"><b class=\"ui-comment-item__author\">김설계</b><time class=\"ui-comment-item__time\" datetime=\"2026-12-14T09:20\">2시간 전</time></header><div class=\"ui-markdown-view\" data-density=\"compact\" data-tasks=\"read-only\" data-ui=\"markdown-view\"><p>내일 회의는 <strong>오후 두 시</strong>로 옮깁니다.</p></div></div></article>"
+    }
+   ]
+  },
+  {
+   "id": "diff-view",
+   "component": "Code / Diff view",
+   "css": [
+    "src/tokens/ui/tokens.raw.css",
+    "src/tokens/ui/tokens.semantic.css",
+    "src/lib/ui/ui.css",
+    "src/lib/ui/topics/code.css"
+   ],
+   "variants": [
+    {
+     "figma": "Layout=Unified, State=Default",
+     "changed": {},
+     "html": "<div class=\"ui-diff-view\" data-layout=\"unified\" data-state=\"default\"><section class=\"ui-diff-view__file\"><button type=\"button\" class=\"ui-diff-view__head\" aria-expanded=\"true\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg><span class=\"ui-diff-view__path\">tokens/color.json</span><span class=\"ui-tag\" data-tone=\"warn\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg>커밋 안 됨</span></button><div class=\"ui-diff-view__lines\"><div class=\"ui-diff-view__row\" data-kind=\"same\"><span class=\"ui-diff-view__no\">11</span><span class=\"ui-diff-view__no\">11</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\"></span><span class=\"ui-diff-view__text\">  &quot;ink&quot;: &quot;#1f1e1c&quot;,</span></div><div class=\"ui-diff-view__row\" data-kind=\"del\"><span class=\"ui-diff-view__no\">12</span><span class=\"ui-diff-view__no\"></span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\">-</span><span class=\"ui-diff-view__text\">  &quot;line&quot;: &quot;#e4e2dd&quot;,</span></div><div class=\"ui-diff-view__row\" data-kind=\"add\"><span class=\"ui-diff-view__no\"></span><span class=\"ui-diff-view__no\">12</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\">+</span><span class=\"ui-diff-view__text\">  &quot;line&quot;: &quot;#dcd9d3&quot;,</span></div><div class=\"ui-diff-view__row\" data-kind=\"same\"><span class=\"ui-diff-view__no\">13</span><span class=\"ui-diff-view__no\">13</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\"></span><span class=\"ui-diff-view__text\">  &quot;ground&quot;: &quot;#faf9f7&quot;</span></div></div></section><section class=\"ui-diff-view__file\"><button type=\"button\" class=\"ui-diff-view__head\" aria-expanded=\"true\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg><span class=\"ui-diff-view__path\">ui/button.css</span></button><div class=\"ui-diff-view__lines\"><div class=\"ui-diff-view__row\" data-kind=\"gap\"><span class=\"ui-diff-view__text\">39줄 같음</span></div><div class=\"ui-diff-view__row\" data-kind=\"same\"><span class=\"ui-diff-view__no\">40</span><span class=\"ui-diff-view__no\">40</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\"></span><span class=\"ui-diff-view__text\">.ui-button {</span></div><div class=\"ui-diff-view__row\" data-kind=\"del\"><span class=\"ui-diff-view__no\">41</span><span class=\"ui-diff-view__no\"></span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\">-</span><span class=\"ui-diff-view__text\">  border-radius: 6px;</span></div><div class=\"ui-diff-view__row\" data-kind=\"add\"><span class=\"ui-diff-view__no\"></span><span class=\"ui-diff-view__no\">41</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\">+</span><span class=\"ui-diff-view__text\">  border-radius: var(--radius-s);</span></div><div class=\"ui-diff-view__row\" data-kind=\"add\"><span class=\"ui-diff-view__no\"></span><span class=\"ui-diff-view__no\">42</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\">+</span><span class=\"ui-diff-view__text\">  gap: var(--space-1);</span></div><div class=\"ui-diff-view__row\" data-kind=\"same\"><span class=\"ui-diff-view__no\">42</span><span class=\"ui-diff-view__no\">43</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\"></span><span class=\"ui-diff-view__text\">}</span></div></div></section></div>"
+    },
+    {
+     "figma": "Layout=Split, State=Default",
+     "changed": {
+      "layout": "split"
+     },
+     "html": "<div class=\"ui-diff-view\" data-layout=\"split\" data-state=\"default\"><section class=\"ui-diff-view__file\"><button type=\"button\" class=\"ui-diff-view__head\" aria-expanded=\"true\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg><span class=\"ui-diff-view__path\">tokens/color.json</span><span class=\"ui-tag\" data-tone=\"warn\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg>커밋 안 됨</span></button><div class=\"ui-diff-view__lines\"><div class=\"ui-diff-view__row\"><span class=\"ui-diff-view__half\" data-kind=\"same\"><span class=\"ui-diff-view__no\">11</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\"></span><span class=\"ui-diff-view__text\">  &quot;ink&quot;: &quot;#1f1e1c&quot;,</span></span><span class=\"ui-diff-view__half\" data-kind=\"same\"><span class=\"ui-diff-view__no\">11</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\"></span><span class=\"ui-diff-view__text\">  &quot;ink&quot;: &quot;#1f1e1c&quot;,</span></span></div><div class=\"ui-diff-view__row\"><span class=\"ui-diff-view__half\" data-kind=\"del\"><span class=\"ui-diff-view__no\">12</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\">-</span><span class=\"ui-diff-view__text\">  &quot;line&quot;: &quot;#e4e2dd&quot;,</span></span><span class=\"ui-diff-view__half\" data-kind=\"add\"><span class=\"ui-diff-view__no\">12</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\">+</span><span class=\"ui-diff-view__text\">  &quot;line&quot;: &quot;#dcd9d3&quot;,</span></span></div><div class=\"ui-diff-view__row\"><span class=\"ui-diff-view__half\" data-kind=\"same\"><span class=\"ui-diff-view__no\">13</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\"></span><span class=\"ui-diff-view__text\">  &quot;ground&quot;: &quot;#faf9f7&quot;</span></span><span class=\"ui-diff-view__half\" data-kind=\"same\"><span class=\"ui-diff-view__no\">13</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\"></span><span class=\"ui-diff-view__text\">  &quot;ground&quot;: &quot;#faf9f7&quot;</span></span></div></div></section><section class=\"ui-diff-view__file\"><button type=\"button\" class=\"ui-diff-view__head\" aria-expanded=\"true\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg><span class=\"ui-diff-view__path\">ui/button.css</span></button><div class=\"ui-diff-view__lines\"><div class=\"ui-diff-view__row\" data-kind=\"gap\"><span class=\"ui-diff-view__text\">39줄 같음</span></div><div class=\"ui-diff-view__row\"><span class=\"ui-diff-view__half\" data-kind=\"same\"><span class=\"ui-diff-view__no\">40</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\"></span><span class=\"ui-diff-view__text\">.ui-button {</span></span><span class=\"ui-diff-view__half\" data-kind=\"same\"><span class=\"ui-diff-view__no\">40</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\"></span><span class=\"ui-diff-view__text\">.ui-button {</span></span></div><div class=\"ui-diff-view__row\"><span class=\"ui-diff-view__half\" data-kind=\"del\"><span class=\"ui-diff-view__no\">41</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\">-</span><span class=\"ui-diff-view__text\">  border-radius: 6px;</span></span><span class=\"ui-diff-view__half\" data-kind=\"add\"><span class=\"ui-diff-view__no\">41</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\">+</span><span class=\"ui-diff-view__text\">  border-radius: var(--radius-s);</span></span></div><div class=\"ui-diff-view__row\"><span class=\"ui-diff-view__half\" data-kind=\"none\"></span><span class=\"ui-diff-view__half\" data-kind=\"add\"><span class=\"ui-diff-view__no\">42</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\">+</span><span class=\"ui-diff-view__text\">  gap: var(--space-1);</span></span></div><div class=\"ui-diff-view__row\"><span class=\"ui-diff-view__half\" data-kind=\"same\"><span class=\"ui-diff-view__no\">42</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\"></span><span class=\"ui-diff-view__text\">}</span></span><span class=\"ui-diff-view__half\" data-kind=\"same\"><span class=\"ui-diff-view__no\">43</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\"></span><span class=\"ui-diff-view__text\">}</span></span></div></div></section></div>"
+    },
+    {
+     "figma": "Layout=Unified, State=Collapsed",
+     "changed": {
+      "state": "collapsed"
+     },
+     "html": "<div class=\"ui-diff-view\" data-layout=\"unified\" data-state=\"collapsed\"><section class=\"ui-diff-view__file\"><button type=\"button\" class=\"ui-diff-view__head\" aria-expanded=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg><span class=\"ui-diff-view__path\">tokens/color.json</span><span class=\"ui-tag\" data-tone=\"warn\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg>커밋 안 됨</span></button><div class=\"ui-diff-view__lines\" hidden><div class=\"ui-diff-view__row\" data-kind=\"same\"><span class=\"ui-diff-view__no\">11</span><span class=\"ui-diff-view__no\">11</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\"></span><span class=\"ui-diff-view__text\">  &quot;ink&quot;: &quot;#1f1e1c&quot;,</span></div><div class=\"ui-diff-view__row\" data-kind=\"del\"><span class=\"ui-diff-view__no\">12</span><span class=\"ui-diff-view__no\"></span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\">-</span><span class=\"ui-diff-view__text\">  &quot;line&quot;: &quot;#e4e2dd&quot;,</span></div><div class=\"ui-diff-view__row\" data-kind=\"add\"><span class=\"ui-diff-view__no\"></span><span class=\"ui-diff-view__no\">12</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\">+</span><span class=\"ui-diff-view__text\">  &quot;line&quot;: &quot;#dcd9d3&quot;,</span></div><div class=\"ui-diff-view__row\" data-kind=\"same\"><span class=\"ui-diff-view__no\">13</span><span class=\"ui-diff-view__no\">13</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\"></span><span class=\"ui-diff-view__text\">  &quot;ground&quot;: &quot;#faf9f7&quot;</span></div></div></section><section class=\"ui-diff-view__file\"><button type=\"button\" class=\"ui-diff-view__head\" aria-expanded=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg><span class=\"ui-diff-view__path\">ui/button.css</span></button><div class=\"ui-diff-view__lines\" hidden><div class=\"ui-diff-view__row\" data-kind=\"gap\"><span class=\"ui-diff-view__text\">39줄 같음</span></div><div class=\"ui-diff-view__row\" data-kind=\"same\"><span class=\"ui-diff-view__no\">40</span><span class=\"ui-diff-view__no\">40</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\"></span><span class=\"ui-diff-view__text\">.ui-button {</span></div><div class=\"ui-diff-view__row\" data-kind=\"del\"><span class=\"ui-diff-view__no\">41</span><span class=\"ui-diff-view__no\"></span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\">-</span><span class=\"ui-diff-view__text\">  border-radius: 6px;</span></div><div class=\"ui-diff-view__row\" data-kind=\"add\"><span class=\"ui-diff-view__no\"></span><span class=\"ui-diff-view__no\">41</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\">+</span><span class=\"ui-diff-view__text\">  border-radius: var(--radius-s);</span></div><div class=\"ui-diff-view__row\" data-kind=\"add\"><span class=\"ui-diff-view__no\"></span><span class=\"ui-diff-view__no\">42</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\">+</span><span class=\"ui-diff-view__text\">  gap: var(--space-1);</span></div><div class=\"ui-diff-view__row\" data-kind=\"same\"><span class=\"ui-diff-view__no\">42</span><span class=\"ui-diff-view__no\">43</span><span class=\"ui-diff-view__sign\" aria-hidden=\"true\"></span><span class=\"ui-diff-view__text\">}</span></div></div></section></div>"
     }
    ]
   },

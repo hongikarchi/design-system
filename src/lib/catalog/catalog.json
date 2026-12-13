@@ -24,6 +24,7 @@
         "rating",
         "share",
         "content",
+        "code",
         "layout",
         "web-nav",
         "web-hero",
@@ -166,6 +167,12 @@
             "글": "label",
             "아이콘": "icon"
           },
+          "slots": {
+            "children": "label",
+            "props": [
+              "icon"
+            ]
+          },
           "tokens": [
             "color/surface",
             "color/hover",
@@ -306,6 +313,14 @@
             "제목": "title",
             "곁글": "meta",
             "동작": "action"
+          },
+          "slots": {
+            "children": "title",
+            "props": [
+              "media",
+              "meta",
+              "action"
+            ]
           },
           "tokens": [
             "color/surface",
@@ -503,6 +518,14 @@
             "곁글": "meta",
             "꼬리": "trailing"
           },
+          "slots": {
+            "children": "title",
+            "props": [
+              "leading",
+              "meta",
+              "trailing"
+            ]
+          },
           "tokens": [
             "color/hover",
             "color/press",
@@ -572,6 +595,12 @@
             "줄": "row",
             "칸": "cell",
             "정렬 표시": "sort-indicator"
+          },
+          "slots": {
+            "children": "row",
+            "props": [
+              "header-row"
+            ]
           },
           "tokens": [
             "color/ground-2",
@@ -721,6 +750,12 @@
             "화살표": "chevron",
             "속": "panel"
           },
+          "slots": {
+            "children": "panel",
+            "props": [
+              "header"
+            ]
+          },
           "tokens": [
             "color/hover",
             "color/ink",
@@ -804,6 +839,9 @@
             "체크": "check",
             "지우기": "remove"
           },
+          "slots": {
+            "children": "label"
+          },
           "tokens": [
             "color/surface",
             "color/ground-2",
@@ -875,6 +913,9 @@
           "parts": {
             "표지": "sign",
             "글": "label"
+          },
+          "slots": {
+            "children": "label"
           },
           "tokens": [
             "color/ground-2",
@@ -1693,6 +1734,12 @@
             "플레이스홀더": "placeholder",
             "도움말": "helper-text"
           },
+          "slots": {
+            "props": [
+              "label",
+              "helper-text"
+            ]
+          },
           "tokens": [
             "color/surface",
             "color/ground-2",
@@ -1846,6 +1893,11 @@
             "목록": "listbox",
             "항목": "option"
           },
+          "slots": {
+            "props": [
+              "label"
+            ]
+          },
           "tokens": [
             "color/surface",
             "color/ground-2",
@@ -1925,7 +1977,13 @@
             "checked": "false",
             "state": "default"
           },
-          "parts": {},
+          "parts": {
+            "상자": "box",
+            "글": "label"
+          },
+          "slots": {
+            "children": "label"
+          },
           "tokens": [
             "color/surface",
             "color/ink",
@@ -1992,7 +2050,13 @@
             "checked": "false",
             "state": "default"
           },
-          "parts": {},
+          "parts": {
+            "점": "dot",
+            "글": "label"
+          },
+          "slots": {
+            "children": "label"
+          },
           "tokens": [
             "color/surface",
             "color/ink",
@@ -2347,6 +2411,106 @@
             "line/strong",
             "motion/fast"
           ]
+        },
+        {
+          "id": "color-picker",
+          "ko": "색 고르기",
+          "en": "Color picker",
+          "also": [
+            "컬러 피커",
+            "색 선택"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "색 칩과 색 코드 칸",
+            "눌러서 색을 고르는 판",
+            "헥스 코드 입력"
+          ],
+          "use": "색 값을 직접 쓰거나 프로젝트의 다른 색을 가리키게 할 때.",
+          "diff": {
+            "text-field": "색 견본이 붙고, 누르면 색 판이 열린다",
+            "select": "목록 밖의 색도 쓸 수 있다"
+          },
+          "figma": {
+            "component": "Form / Color picker",
+            "properties": {
+              "State": [
+                "Default",
+                "Hover",
+                "Focus",
+                "Error",
+                "Disabled"
+              ],
+              "Expanded": [
+                "False",
+                "True"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-color-picker",
+            "attributes": {
+              "data-state": [
+                "default",
+                "hover",
+                "focus",
+                "error",
+                "disabled"
+              ],
+              "data-expanded": [
+                "false",
+                "true"
+              ]
+            }
+          },
+          "defaults": {
+            "state": "default",
+            "expanded": "false"
+          },
+          "parts": {
+            "라벨": "label",
+            "견본": "swatch",
+            "값": "value",
+            "판": "panel",
+            "색 평면": "plane",
+            "색상": "hue",
+            "프로젝트 색": "color-values",
+            "도움말": "helper-text"
+          },
+          "slots": {
+            "props": [
+              "label",
+              "helper-text"
+            ]
+          },
+          "tokens": [
+            "color/surface",
+            "color/ground-2",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "color/ink-4",
+            "color/line",
+            "color/line-2",
+            "color/focus",
+            "color/danger",
+            "type/body",
+            "type/label",
+            "type/small",
+            "font/mono",
+            "space/1",
+            "space/2",
+            "space/3",
+            "size/control",
+            "radius/s",
+            "radius/m",
+            "radius/pill",
+            "line/hair",
+            "line/strong",
+            "shadow/float",
+            "motion/fast"
+          ]
         }
       ]
     },
@@ -2422,6 +2586,11 @@
             "입력": "input",
             "결과 수": "result-count",
             "지우기": "clear-button"
+          },
+          "slots": {
+            "props": [
+              "result-count"
+            ]
           },
           "tokens": [
             "color/hover",
@@ -2699,6 +2868,7 @@
             "지우기": "clear-all",
             "결과 수": "result-count"
           },
+          "slots": {},
           "tokens": [
             "color/ink",
             "color/ink-3",
@@ -2766,6 +2936,7 @@
             "메뉴": "menu",
             "기준": "option"
           },
+          "slots": {},
           "tokens": [
             "color/press",
             "color/ink-3",
@@ -3544,7 +3715,12 @@
           "defaults": {
             "type": "neutral"
           },
-          "parts": {},
+          "parts": {
+            "글": "message"
+          },
+          "slots": {
+            "children": "message"
+          },
           "tokens": [
             "color/cta",
             "color/on-cta",
@@ -3669,8 +3845,16 @@
           "parts": {
             "아이콘": "icon",
             "글": "message",
+            "덧말": "detail",
             "버튼": "action",
             "닫기": "dismiss"
+          },
+          "slots": {
+            "children": "message",
+            "props": [
+              "detail",
+              "action"
+            ]
           },
           "tokens": [
             "color/press",
@@ -3731,7 +3915,12 @@
           "defaults": {
             "type": "error"
           },
-          "parts": {},
+          "parts": {
+            "글": "message"
+          },
+          "slots": {
+            "children": "message"
+          },
           "tokens": [
             "color/ink-3",
             "color/ok",
@@ -3795,7 +3984,12 @@
             "type": "count",
             "tone": "strong"
           },
-          "parts": {},
+          "parts": {
+            "수": "count"
+          },
+          "slots": {
+            "children": "count"
+          },
           "tokens": [
             "color/surface",
             "color/ground-2",
@@ -3857,7 +4051,12 @@
           "defaults": {
             "side": "top"
           },
-          "parts": {},
+          "parts": {
+            "글": "label"
+          },
+          "slots": {
+            "children": "label"
+          },
           "tokens": [
             "color/cta",
             "color/on-cta",
@@ -3912,6 +4111,9 @@
             "판": "panel",
             "꼬리": "arrow"
           },
+          "slots": {
+            "children": "panel"
+          },
           "tokens": [
             "type/label",
             "type/small",
@@ -3938,7 +4140,7 @@
             "팝업 창",
             "닫아야 넘어가는 창"
           ],
-          "use": "뒤 화면을 막고 한 가지 일에 붙잡아 둘 때.",
+          "use": "뒤 화면을 막고 한 가지 일에 붙잡아 둘 때. 큰 것(l)은 바뀐 내용을 담는다.",
           "diff": {
             "popover": "뒤 화면을 막는다",
             "alert-dialog": "안에서 일을 한다 (입력, 고르기)"
@@ -3948,7 +4150,8 @@
             "properties": {
               "Size": [
                 "M",
-                "S"
+                "S",
+                "L"
               ]
             }
           },
@@ -3957,7 +4160,8 @@
             "attributes": {
               "data-size": [
                 "m",
-                "s"
+                "s",
+                "l"
               ]
             }
           },
@@ -3971,11 +4175,20 @@
             "발": "footer",
             "닫기": "close"
           },
+          "slots": {
+            "children": "body",
+            "props": [
+              "header",
+              "footer"
+            ]
+          },
           "tokens": [
+            "color/scrim",
             "type/title",
             "space/2",
             "space/3",
             "space/4",
+            "screen/aside",
             "motion/slow",
             "motion/ease"
           ]
@@ -4021,8 +4234,21 @@
           "defaults": {
             "tone": "danger"
           },
-          "parts": {},
+          "parts": {
+            "막": "scrim",
+            "제목": "title",
+            "글": "message",
+            "버튼": "actions"
+          },
+          "slots": {
+            "children": "message",
+            "props": [
+              "title",
+              "actions"
+            ]
+          },
           "tokens": [
+            "color/scrim",
             "color/surface",
             "color/ink-2",
             "color/danger",
@@ -4299,6 +4525,7 @@
             "motion": "shimmer"
           },
           "parts": {},
+          "slots": {},
           "tokens": [
             "color/surface",
             "color/line",
@@ -4364,6 +4591,9 @@
             "채움": "fill",
             "이름": "label",
             "값": "value"
+          },
+          "slots": {
+            "children": "label"
           },
           "tokens": [
             "color/ink",
@@ -4560,7 +4790,8 @@
               ],
               "Variant": [
                 "Primary",
-                "Secondary"
+                "Secondary",
+                "Danger"
               ]
             }
           },
@@ -4578,7 +4809,8 @@
               ],
               "data-variant": [
                 "primary",
-                "secondary"
+                "secondary",
+                "danger"
               ]
             }
           },
@@ -4590,9 +4822,19 @@
           "parts": {
             "글": "label",
             "도는 고리": "spinner",
-            "체크": "check"
+            "체크": "check",
+            "기다림 글": "busy-label",
+            "끝남 글": "done-label"
+          },
+          "slots": {
+            "children": "label",
+            "props": [
+              "busy-label",
+              "done-label"
+            ]
           },
           "tokens": [
+            "color/danger",
             "space/1",
             "space/2",
             "motion/fast",
@@ -4749,6 +4991,7 @@
           "parts": {
             "채움": "fill"
           },
+          "slots": {},
           "tokens": [
             "color/ink",
             "motion/slow",
@@ -4874,6 +5117,9 @@
           "parts": {
             "점": "dot",
             "낱말": "label"
+          },
+          "slots": {
+            "children": "label"
           },
           "tokens": [
             "color/ink-2",
@@ -5407,6 +5653,79 @@
             "type/small",
             "space/1"
           ]
+        },
+        {
+          "id": "value-swatch",
+          "ko": "값 견본",
+          "en": "Value swatch",
+          "also": [
+            "색 견본",
+            "토큰 견본",
+            "스와치"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "색 칩",
+            "글자 크기 견본",
+            "간격 막대",
+            "둥근 모서리 견본",
+            "선 굵기 견본"
+          ],
+          "use": "값 하나를 그 무리에 맞는 모양으로 보일 때. 이름과 값 옆에 둔다.",
+          "diff": {
+            "status-dot": "상태가 아니라 값의 생김새",
+            "badge": "수가 아니라 값 하나의 모양"
+          },
+          "figma": {
+            "component": "Indicators / Value swatch",
+            "properties": {
+              "Kind": [
+                "Color",
+                "Type",
+                "Space",
+                "Radius",
+                "Line"
+              ],
+              "Size": [
+                "M",
+                "S"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-value-swatch",
+            "attributes": {
+              "data-kind": [
+                "color",
+                "type",
+                "space",
+                "radius",
+                "line"
+              ],
+              "data-size": [
+                "m",
+                "s"
+              ]
+            }
+          },
+          "defaults": {
+            "kind": "color",
+            "size": "m"
+          },
+          "parts": {
+            "견본": "mark"
+          },
+          "slots": {},
+          "tokens": [
+            "color/line",
+            "color/ink",
+            "color/ground-2",
+            "line/hair",
+            "radius/s",
+            "space/1",
+            "space/2"
+          ]
         }
       ]
     },
@@ -5467,6 +5786,12 @@
             "글": "message",
             "버튼": "action"
           },
+          "slots": {
+            "children": "message",
+            "props": [
+              "action"
+            ]
+          },
           "tokens": [
             "color/ink",
             "color/ink-2",
@@ -5525,6 +5850,13 @@
             "글": "message",
             "버튼": "action",
             "찾은 말": "query"
+          },
+          "slots": {
+            "children": "message",
+            "props": [
+              "query",
+              "action"
+            ]
           },
           "tokens": [
             "color/ink",
@@ -5901,6 +6233,13 @@
             "버튼": "action",
             "까닭": "cause"
           },
+          "slots": {
+            "children": "message",
+            "props": [
+              "cause",
+              "action"
+            ]
+          },
           "tokens": [
             "color/ink",
             "color/ink-2",
@@ -5969,6 +6308,13 @@
             "글": "message",
             "버튼": "action",
             "여는 조건": "requirement"
+          },
+          "slots": {
+            "children": "message",
+            "props": [
+              "requirement",
+              "action"
+            ]
           },
           "tokens": [
             "color/ink",
@@ -6678,6 +7024,9 @@
             "지금 표시": "indicator",
             "내용": "panel"
           },
+          "slots": {
+            "children": "panel"
+          },
           "tokens": [
             "color/surface",
             "color/ground-2",
@@ -6881,6 +7230,12 @@
           "parts": {
             "제목": "title",
             "도구": "action"
+          },
+          "slots": {
+            "children": "title",
+            "props": [
+              "action"
+            ]
           },
           "tokens": [
             "color/surface",
@@ -7182,6 +7537,75 @@
             "size/hit-touch",
             "radius/s",
             "motion/fast"
+          ]
+        },
+        {
+          "id": "app-frame",
+          "ko": "앱 틀",
+          "en": "App frame",
+          "also": [
+            "앱 셸",
+            "앱 레이아웃",
+            "창 틀"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "왼쪽 메뉴 기둥과 위 막대",
+            "관리 프로그램의 바깥 틀",
+            "옆 기둥, 위 줄, 가운데 화면",
+            "가운데만 스크롤되는 창"
+          ],
+          "use": "프로그램 창의 옆 기둥, 위 막대, 화면을 한 틀에 세울 때. 화면 안의 부품은 틀이 세로로 쌓고, 맨 앞의 스티키 헤더가 화면 제목 줄이 된다.",
+          "diff": {
+            "sidebar-layout": "그 모양을 쓰는 부품. 창을 채우고 화면만 스크롤된다",
+            "drawer": "옆 기둥이 늘 서 있다",
+            "tab-bar": "갈래가 아이콘이 아니라 옆 기둥의 목록"
+          },
+          "figma": {
+            "component": "Navigation / App frame",
+            "properties": {
+              "Aside": [
+                "None",
+                "Right"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-app-frame",
+            "attributes": {
+              "data-aside": [
+                "none",
+                "right"
+              ]
+            }
+          },
+          "defaults": {
+            "aside": "none"
+          },
+          "parts": {
+            "옆 기둥": "side",
+            "위 막대": "top-bar",
+            "화면": "screen",
+            "오른쪽 판": "aside"
+          },
+          "slots": {
+            "children": "screen",
+            "props": [
+              "side",
+              "top-bar",
+              "aside"
+            ]
+          },
+          "tokens": [
+            "screen/side",
+            "screen/aside",
+            "color/ground",
+            "color/ground-2",
+            "color/line",
+            "line/hair",
+            "space/3",
+            "space/4"
           ]
         }
       ]
@@ -7940,6 +8364,9 @@
             "그림": "thumbnail",
             "이름": "name"
           },
+          "slots": {
+            "children": "tile"
+          },
           "tokens": [
             "color/hover",
             "color/selected",
@@ -8191,6 +8618,7 @@
             "때": "time",
             "내용": "content"
           },
+          "slots": {},
           "tokens": [
             "color/surface",
             "color/ground-2",
@@ -8358,6 +8786,7 @@
             "들여쓰기": "indent",
             "수": "count"
           },
+          "slots": {},
           "tokens": [
             "color/hover",
             "color/selected",
@@ -9996,6 +10425,95 @@
       ]
     },
     {
+      "id": "code",
+      "ko": "코드 보기",
+      "en": "Code",
+      "system": "ui",
+      "group": "parts",
+      "kind": "component",
+      "note": "코드로 된 글을 보이는 것",
+      "items": [
+        {
+          "id": "diff-view",
+          "ko": "바뀐 내용",
+          "en": "Diff view",
+          "also": [
+            "디프",
+            "변경 사항",
+            "비교 보기"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "빨간 줄 초록 줄",
+            "지운 줄과 더한 줄",
+            "파일별 바뀐 곳",
+            "줄 번호와 더하기 빼기"
+          ],
+          "use": "파일에 쓰기 전에 무엇이 바뀌는지 줄마다 보일 때.",
+          "diff": {
+            "list-view": "파일 안의 줄까지 보인다",
+            "timeline": "언제가 아니라 무엇이 바뀌었나",
+            "accordion": "파일 머리로 접지만 안은 바뀐 줄"
+          },
+          "figma": {
+            "component": "Code / Diff view",
+            "properties": {
+              "Layout": [
+                "Unified",
+                "Split"
+              ],
+              "State": [
+                "Default",
+                "Collapsed"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-diff-view",
+            "attributes": {
+              "data-layout": [
+                "unified",
+                "split"
+              ],
+              "data-state": [
+                "default",
+                "collapsed"
+              ]
+            }
+          },
+          "defaults": {
+            "layout": "unified",
+            "state": "default"
+          },
+          "parts": {
+            "파일": "file",
+            "파일 머리": "file-header",
+            "경로": "path",
+            "커밋 안 됨": "uncommitted",
+            "줄": "line",
+            "줄 번호": "line-number",
+            "표시": "sign",
+            "생략된 줄": "gap"
+          },
+          "slots": {},
+          "tokens": [
+            "font/mono",
+            "type/label",
+            "color/ok-subtle",
+            "color/danger-subtle",
+            "color/hover",
+            "color/ink-3",
+            "color/line",
+            "line/hair",
+            "space/1",
+            "space/2",
+            "motion/fast"
+          ]
+        }
+      ]
+    },
+    {
       "id": "layout",
       "ko": "화면 배치",
       "en": "Layout",
@@ -10619,6 +11137,12 @@
             "여는 메뉴": "trigger",
             "목록": "menu",
             "항목": "menu-item"
+          },
+          "slots": {
+            "children": "menu",
+            "props": [
+              "trigger"
+            ]
           },
           "tokens": [
             "type/label"

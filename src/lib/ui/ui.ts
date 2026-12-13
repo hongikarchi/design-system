@@ -42,6 +42,10 @@ export interface Item {
   props?: Record<string, string[]>;
   labels?: Record<string, any>;
   parts?: Record<string, string>;
+  /** Which parts the caller of the item's React component fills (ADR-005): `children`, the one part that is its main
+      content, and `props`, the others, each a prop named after the part in camelCase. Every other part is drawn by
+      the component. */
+  slots?: { children?: string; props?: string[] };
   tokens?: string[];
   prefix?: string;
   figma?: string;
@@ -255,6 +259,7 @@ UI.catalog = () => ({
       },
       defaults: UI.defaults(it),
       parts: it.parts || {},
+      ...(it.slots ? { slots: it.slots } : {}),
       tokens: it.tokens || [],
     })),
   })),

@@ -6,4 +6,8 @@ test('the address picks the page', () => {
   expect(pageFor('/catalog')).toBe('catalog');
   expect(pageFor('/templates')).toBe('templates');
   expect(pageFor('/templates/')).toBe('templates');
+  expect(pageFor('/wireframes')).toBe('wireframes');
+  expect(pageFor('/app')).toBe('app');
+  expect(pageFor('/app/values')).toBe('app');
+  expect(pageFor('/apple')).toBe('catalog');
 });
