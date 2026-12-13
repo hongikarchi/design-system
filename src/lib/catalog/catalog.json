@@ -10421,6 +10421,82 @@
             "line/hair",
             "motion/fast"
           ]
+        },
+        {
+          "id": "file-path",
+          "ko": "파일 경로 줄",
+          "en": "File path",
+          "also": [
+            "경로",
+            "파일 위치",
+            "폴더 경로"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "고정폭 글자 경로",
+            "복사 단추가 붙은 경로",
+            "폴더 위치 한 줄",
+            "경로 아래 짧은 설명"
+          ],
+          "use": "파일이나 폴더가 어디 있는지 한 줄로 보이고, 눌러서 그 경로를 복사하게 할 때.",
+          "diff": {
+            "copy-link": "웹 주소가 아니라 파일이 있는 자리",
+            "truncation": "긴 경로를 가운데에서 줄이고 복사까지 한다"
+          },
+          "figma": {
+            "component": "Text and photos / File path",
+            "properties": {
+              "Kind": [
+                "File",
+                "Folder"
+              ],
+              "State": [
+                "Default",
+                "Hover",
+                "Focus",
+                "Copied"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-file-path",
+            "attributes": {
+              "data-kind": [
+                "file",
+                "folder"
+              ],
+              "data-state": [
+                "default",
+                "hover",
+                "focus",
+                "copied"
+              ]
+            }
+          },
+          "defaults": {
+            "kind": "file",
+            "state": "default"
+          },
+          "parts": {
+            "표지": "sign",
+            "경로": "path",
+            "복사 단추": "copy-button",
+            "설명": "note"
+          },
+          "tokens": [
+            "color/hover",
+            "color/press",
+            "color/ink",
+            "color/ink-3",
+            "color/ok",
+            "font/mono",
+            "type/label",
+            "space/2",
+            "size/control-s",
+            "radius/s",
+            "motion/fast"
+          ]
         }
       ]
     },

@@ -1918,9 +1918,10 @@
           "keywords": [
             "고정폭 글자 경로",
             "복사 단추가 붙은 경로",
-            "폴더 위치 한 줄"
+            "폴더 위치 한 줄",
+            "경로 아래 짧은 설명"
           ],
-          "written": false
+          "written": true
         },
         {
           "id": "photo-attachment",
