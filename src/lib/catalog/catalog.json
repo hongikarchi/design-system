@@ -9928,6 +9928,8 @@
           "use": "한 사람이 남긴 글 하나를 쓴 사람, 때, 본문, 사진이나 파일과 함께 보일 때.",
           "diff": {
             "timeline": "일어난 일이 아니라 사람이 쓴 글",
+            "markdown-view": "글만이 아니라 쓴 사람과 때까지",
+            "file-attachment": "보낼 파일이 아니라 이미 붙은 파일",
             "list": "줄이 아니라 본문까지 다 보인다"
           },
           "figma": {
@@ -9975,12 +9977,14 @@
             "color/hover",
             "color/selected",
             "color/ink",
+            "color/ink-2",
             "color/ink-3",
             "color/line",
             "color/line-2",
             "type/body",
             "type/label",
             "type/small",
+            "font/mono",
             "space/1",
             "space/2",
             "size/control-s",
