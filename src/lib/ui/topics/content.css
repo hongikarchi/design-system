@@ -506,3 +506,161 @@
   flex: none;
   margin-left: auto;
 }
+
+/* ===== photo-viewer · 사진 크게 보기 =====
+   Figma: Text and photos / Photo viewer   Fit=Contain|Actual
+   A layer like the modal (ui-layer: surface, hairline, the large radius, the float shadow), as large as the
+   window allows. The photo lies on the recessed ground, fitted whole or at its actual size with the stage
+   scrolling; the head has the name and the ghost buttons, the foot the caption and the uploader with the time. */
+.ui-photo-viewer {
+  display: flex;
+  flex-direction: column;
+  width: calc(100vw - 2 * var(--space-6));
+  height: calc(100vh - 2 * var(--space-6));
+  overflow: hidden;
+}
+dialog.ui-photo-viewer:not([open]) {
+  display: none;
+}
+dialog.ui-photo-viewer[open] {
+  animation: ui-rise var(--motion-slow) var(--motion-ease);
+}
+.ui-photo-viewer[data-static] {
+  position: static;
+  width: 100%;
+  height: auto;
+  box-shadow: none;
+}
+.ui-photo-viewer__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-bottom: var(--line-hair) solid var(--color-line);
+}
+.ui-photo-viewer__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--type-title);
+  font-weight: 600;
+}
+.ui-photo-viewer__actions {
+  flex: none;
+  display: flex;
+  gap: var(--space-1);
+}
+.ui-photo-viewer__stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  /* one cell no larger than the stage, so a fitted photo's max-width and max-height are the stage's */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  overflow: hidden;
+  padding: var(--space-4);
+  background: var(--color-recessed);
+}
+.ui-photo-viewer__stage:focus-visible {
+  outline-offset: -2px;
+}
+.ui-photo-viewer__stage > img,
+.ui-photo-viewer__stage > .demo-content-photo {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.ui-photo-viewer[data-fit='actual'] .ui-photo-viewer__stage {
+  /* the cell grows with the photo; a photo smaller than the stage stays centred, a larger one starts at its
+     top left corner and scrolls */
+  grid-template: auto / auto;
+  place-items: safe center;
+  overflow: auto;
+}
+.ui-photo-viewer[data-fit='actual'] .ui-photo-viewer__stage > img {
+  max-width: none;
+  max-height: none;
+}
+.ui-photo-viewer__foot {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--line-hair) solid var(--color-line);
+}
+.ui-photo-viewer__caption {
+  font-size: var(--type-body);
+}
+.ui-photo-viewer__by {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--type-label);
+}
+.ui-photo-viewer__by > b {
+  font-weight: 600;
+}
+.ui-photo-viewer__by > time {
+  color: var(--color-ink-3);
+}
+
+/* drawn by the React component: a <div> in place, fixed to the window over a scrim of its own (the sibling
+   __scrim), as the modal's React component is, since only a <dialog> opened with showModal() has ::backdrop */
+.ui-photo-viewer:not(dialog, [data-static]) {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  margin: auto;
+  animation: ui-rise var(--motion-slow) var(--motion-ease);
+}
+.ui-photo-viewer__scrim {
+  position: fixed;
+  z-index: 49;
+  inset: 0;
+  background: var(--color-scrim);
+  animation: ui-fade var(--motion-slow);
+}
+
+/* samples only: the grey stand-in photo has no size of its own; it takes a photo's proportion, and at actual
+   size it is drawn larger than the stage so that the stage scrolls */
+.demo-content-photo {
+  width: auto;
+  height: 100%;
+  aspect-ratio: 16 / 10;
+}
+.ui-photo-viewer[data-static] .ui-photo-viewer__stage {
+  flex: none;
+  height: 11rem;
+}
+.ui-photo-viewer[data-static] .demo-content-photo {
+  width: auto;
+  height: calc(11rem - 2 * var(--space-4));
+}
+.ui-photo-viewer[data-fit='actual'] .demo-content-photo {
+  width: 160rem;
+  height: auto;
+  max-width: none;
+  max-height: none;
+}
+.demo-content-thumb {
+  width: 4.5rem;
+  height: 4.5rem;
+  overflow: hidden;
+  border: var(--line-hair) solid var(--color-line-2);
+  border-radius: var(--radius-s);
+}
+.demo-content-thumb .ui-pic {
+  display: block;
+}
+.demo-content-open {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-ink-3);
+  font-size: var(--type-label);
+}
