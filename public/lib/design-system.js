@@ -289,6 +289,7 @@
 	})[c]);
 	var uid = 0;
 	UI.uid = (p = "u") => `${p}-${++uid}`;
+	UI.countWords = (n, words = `${n}개`) => `<span class="ui-vh"> ${UI.esc(words)}</span><span aria-hidden="true">${n}</span>`;
 	UI.attrs = (id, p = {}, more = "") => `class="${UI.prefix(id)}${id}${more ? " " + more : ""}"` + Object.entries(p).map(([k, v]) => v === void 0 || v === null ? "" : ` data-${k}="${UI.esc(v)}"`).join("");
 	UI.icons = icons;
 	UI.icon = icon$32;
@@ -597,7 +598,7 @@
 			...p
 		};
 		const word = statusWords$1[status] ?? status;
-		return `<button type="button" ${attrs$28("status-count", v)} data-value="${status}" aria-pressed="${v.selected}"${v.state === "disabled" ? " disabled" : ""}>${icon$31(statusSigns[status] ?? "circle")}<span class="ui-status-count__label">${word}</span><span class="ui-status-count__count"><span class="ui-vh"> ${n}개</span><span aria-hidden="true">${n}</span></span></button>`;
+		return `<button type="button" ${attrs$28("status-count", v)} data-value="${status}" aria-pressed="${v.selected}"${v.state === "disabled" ? " disabled" : ""}>${icon$31(statusSigns[status] ?? "circle")}<span class="ui-status-count__label">${word}</span><span class="ui-status-count__count">${UI.countWords(n)}</span></button>`;
 	};
 	UI.statusCount = statusCount;
 	var deltaSigns = {
@@ -10154,7 +10155,7 @@
 		const field = ([k, a, b, mono]) => `<div class="ui-change-entry__field"><dt>${k}</dt><dd>${v.layout === "stacked" ? `<span class="ui-change-entry__line"><i aria-hidden="true">−</i>${val("before", a, mono)}</span><span class="ui-change-entry__line"><i aria-hidden="true">+</i>${val("after", b, mono)}</span>` : `${val("before", a, mono)}${icon$20("arrow-right", "s")}${val("after", b, mono)}`}</dd></div>`;
 		return `<details ${attrs$17("change-entry", v)}${v.expanded === "true" ? " open" : ""}><summary class="ui-change-entry__head"${v.state === "hover" ? " data-state=\"hover\"" : ""}><span class="ui-change-entry__who" aria-hidden="true">${who}</span><b>${name}</b><span class="ui-change-entry__count">필드 ${rows.length}개</span><time class="ui-change-entry__time" datetime="${at}">${time}</time>${icon$20("chevron-down", "s")}</summary><dl class="ui-change-entry__fields">${rows.map(field).join("")}</dl></details>`;
 	};
-	var node = (name, depth, kids, open, count, sel) => kids ? `<li><button type="button" class="ui-tree-view__row" style="--_depth:${depth}" aria-expanded="${open}"${sel || ""}><span class="ui-tree-view__chev">${icon$20("chevron-right")}</span>${icon$20("folder")}<span class="ui-tree-view__name">${name}</span><span class="ui-tree-view__count">${count}</span></button><ul role="group"${open ? "" : " hidden"}>${kids}</ul></li>` : `<li><button type="button" class="ui-tree-view__row" data-leaf style="--_depth:${depth}"${sel || ""}><span class="ui-tree-view__chev"></span>${icon$20("file")}<span class="ui-tree-view__name">${name}</span></button></li>`;
+	var node = (name, depth, kids, open, count, sel) => kids ? `<li><button type="button" class="ui-tree-view__row" style="--_depth:${depth}" aria-expanded="${open}"${sel || ""}><span class="ui-tree-view__chev">${icon$20("chevron-right")}</span>${icon$20("folder")}<span class="ui-tree-view__name">${name}</span><span class="ui-tree-view__count">${UI.countWords(count)}</span></button><ul role="group"${open ? "" : " hidden"}>${kids}</ul></li>` : `<li><button type="button" class="ui-tree-view__row" data-leaf style="--_depth:${depth}"${sel || ""}><span class="ui-tree-view__chev"></span>${icon$20("file")}<span class="ui-tree-view__name">${name}</span></button></li>`;
 	var treeView = (p) => {
 		const s = p.state !== "default" ? ` data-state="${p.state}"` : "";
 		const open = p.expanded === "true";
@@ -10189,7 +10190,7 @@
 			})}</span></div>` : `<button type="button" class="ui-grouped-list__row" data-pick>${text}</button>`;
 		};
 		const head = (h, n, note) => {
-			const inner = `${h}${opt.heads?.[h] || ""}<span class="ui-grouped-list__count"><span class="ui-vh"> ${n}개</span><span aria-hidden="true">${n}</span></span>`;
+			const inner = `${h}${opt.heads?.[h] || ""}<span class="ui-grouped-list__count">${UI.countWords(n)}</span>`;
 			return fold ? `<button type="button" class="ui-grouped-list__head" aria-expanded="true"${note ? ` aria-describedby="${note}"` : ""}>${inner}</button>` : `<span class="ui-grouped-list__head">${inner}</span>`;
 		};
 		return `<div ${attrs$17("grouped-list", {
@@ -11103,7 +11104,7 @@
 		"thumb-down",
 		"도움이 안 됨"
 	]].map(([k, g, t]) => `<button type="button" class="ui-thumbs-rating__btn" data-k="${k}" aria-label="${t}" aria-pressed="${p.selected === k}">${icon$19(g)}</button>`).join("")}</span>`;
-	var like = (p) => `<button type="button" ${attrs$16("like-button", p)} data-ui="like-button" aria-pressed="${p.pressed}" aria-label="좋아요">${icon$19("heart")}${p.count === "true" ? `<span class="ui-like-button__count">${p.pressed === "true" ? 13 : 12}</span>` : ""}</button>`;
+	var like = (p) => `<button type="button" ${attrs$16("like-button", p)} data-ui="like-button" aria-pressed="${p.pressed}">${icon$19("heart")}<span class="ui-vh">좋아요</span>${p.count === "true" ? `<span class="ui-like-button__count">${UI.countWords(p.pressed === "true" ? 13 : 12)}</span>` : ""}</button>`;
 	var faces = [
 		[
 			"thumb-up",
@@ -11665,7 +11666,7 @@
 	UI.part("like-button", (el) => on$19(el, "click", () => {
 		const now = el.getAttribute("aria-pressed") !== "true", c = $$18(".ui-like-button__count", el);
 		el.setAttribute("aria-pressed", String(now));
-		if (c) c.textContent = Number(c.textContent) + (now ? 1 : -1);
+		if (c) c.innerHTML = UI.countWords(Number(($$18("[aria-hidden]", c) ?? c).textContent) + (now ? 1 : -1));
 		el.classList.remove("is-popped");
 		el.offsetWidth;
 		if (now) el.classList.add("is-popped");

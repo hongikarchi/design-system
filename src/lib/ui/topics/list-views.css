@@ -643,7 +643,8 @@
 
 /* ===== tree-view · 트리 뷰 =====
    Figma: List views / Tree view   Expanded=True|False  State=Default|Hover|Selected (of the first leaf)
-   A row per node; each level indents 0.875rem; the chevron turns a quarter when open. */
+   A row per node; each level indents 0.875rem; the chevron turns a quarter when open. A branch's count shows its
+   digits, and a hidden copy with its words is what is read and copied. */
 .ui-tree-view {
   width: 100%;
   font-size: var(--type-label);
@@ -695,6 +696,9 @@
   letter-spacing: 0;
   font-size: var(--type-small);
   color: var(--color-ink-3);
+}
+.ui-tree-view__count > [aria-hidden] {
+  user-select: none;
 }
 .ui-tree-view__row:hover,
 .ui-tree-view__row[data-state='hover'] {

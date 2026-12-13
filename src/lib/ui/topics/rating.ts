@@ -57,9 +57,10 @@ const thumbs = (p: Props) =>
     )
     .join('')}</span>`;
 
-/* like button: a heart and its count */
+/* like button: a heart and its count. Its name is a hidden 좋아요 and, with a count, the count's words (좋아요 12개);
+   an aria-label would hide the count. */
 const like = (p: Props) =>
-  `<button type="button" ${attrs('like-button', p)} data-ui="like-button" aria-pressed="${p.pressed}" aria-label="좋아요">${icon('heart')}${p.count === 'true' ? `<span class="ui-like-button__count">${p.pressed === 'true' ? 13 : 12}</span>` : ''}</button>`;
+  `<button type="button" ${attrs('like-button', p)} data-ui="like-button" aria-pressed="${p.pressed}">${icon('heart')}<span class="ui-vh">좋아요</span>${p.count === 'true' ? `<span class="ui-like-button__count">${UI.countWords(p.pressed === 'true' ? 13 : 12)}</span>` : ''}</button>`;
 
 /* emoji reactions: line faces with counts; a press adds yours */
 const faces: [string, string, number][] = [
@@ -513,7 +514,11 @@ UI.part('like-button', (el) =>
     const now = el.getAttribute('aria-pressed') !== 'true',
       c = $('.ui-like-button__count', el);
     el.setAttribute('aria-pressed', String(now));
-    if (c) c.textContent = (Number(c.textContent) + (now ? 1 : -1)) as any;
+    // the shown digits; plain digits too, as markup drawn before the hidden words had them
+    if (c)
+      c.innerHTML = UI.countWords(
+        Number(($('[aria-hidden]', c) ?? c).textContent) + (now ? 1 : -1),
+      );
     el.classList.remove('is-popped');
     void el.offsetWidth;
     if (now) el.classList.add('is-popped');

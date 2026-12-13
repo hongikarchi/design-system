@@ -8,14 +8,15 @@ import {
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/list-views.css';
-import { cx, dataProps, uiIcon } from '../../lib/ui/react';
+import { uiCountWords, cx, dataProps, uiIcon } from '../../lib/ui/react';
 
 /** One row of a tree: a leaf, or a branch when it has children. */
 export interface TreeNode {
   /** Kept across renders to remember which branches are open; the label when left out. */
   id?: string;
   label: ReactNode;
-  /** The small mono number at the end of a branch's row; by default the number of its children. */
+  /** The small mono number at the end of a branch's row; by default the number of its children. A number is shown
+      as digits and read with the tree's `countLabel` words; anything else is shown and read as given. */
   count?: ReactNode;
   children?: TreeNode[];
   /** The current row (the current place): written as aria-current="true". */
@@ -40,6 +41,9 @@ export interface TreeViewProps extends Omit<HTMLAttributes<HTMLUListElement>, 'c
   items: TreeNode[];
   /** Called when a row is pressed, with its node and the nodes above it; a branch also opens or closes. */
   onRowPress?: (node: TreeNode, path: TreeNode[]) => void;
+  /** The words a branch's count is read with (3개, 3장); the digits alone are what is shown. A string, as it is
+      hidden text. */
+  countLabel?: (count: number) => string;
 }
 
 const keyOf = (n: TreeNode, at: string) => `${at}/${n.id ?? String(n.label)}`;
@@ -61,6 +65,7 @@ export function TreeView({
   state = 'default',
   items,
   onRowPress,
+  countLabel,
   className,
   onKeyDown,
   ...rest
@@ -92,7 +97,11 @@ export function TreeView({
             <span className="ui-tree-view__chev">{branch && uiIcon('chevron-right')}</span>
             {n.icon ?? uiIcon(branch ? 'folder' : 'file')}
             <span className="ui-tree-view__name">{n.label}</span>
-            {branch && <span className="ui-tree-view__count">{n.count ?? n.children!.length}</span>}
+            {branch && (
+              <span className="ui-tree-view__count">
+                {uiCountWords(n.count ?? n.children!.length, countLabel)}
+              </span>
+            )}
           </button>
           {branch && (
             <ul role="group" hidden={!isOpen}>

@@ -295,6 +295,9 @@ kbd {
   text-overflow: ellipsis;
   text-align: left;
 }
+.tree__row i > [aria-hidden] {
+  user-select: none;
+}
 .tree__row i {
   flex: none;
   display: inline-grid;

@@ -83,7 +83,7 @@ UI.statusTag = statusTag;
 const statusCount = (status: string, n: number, p: Record<string, string> = {}) => {
   const v = { status, selected: 'false', state: 'default', ...p };
   const word = statusWords[status] ?? status;
-  return `<button type="button" ${attrs('status-count', v)} data-value="${status}" aria-pressed="${v.selected}"${v.state === 'disabled' ? ' disabled' : ''}>${icon(statusSigns[status] ?? 'circle')}<span class="ui-status-count__label">${word}</span><span class="ui-status-count__count"><span class="ui-vh"> ${n}개</span><span aria-hidden="true">${n}</span></span></button>`;
+  return `<button type="button" ${attrs('status-count', v)} data-value="${status}" aria-pressed="${v.selected}"${v.state === 'disabled' ? ' disabled' : ''}>${icon(statusSigns[status] ?? 'circle')}<span class="ui-status-count__label">${word}</span><span class="ui-status-count__count">${UI.countWords(n)}</span></button>`;
 };
 UI.statusCount = statusCount;
 

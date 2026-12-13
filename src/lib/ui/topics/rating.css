@@ -246,7 +246,8 @@
 }
 
 /* ===== like-button · 좋아요 버튼 =====
-   Figma: Rating / Like button   Pressed=False|True  Count=True|False */
+   Figma: Rating / Like button   Pressed=False|True  Count=True|False
+   Its count shows its digits, and a hidden copy with its words is what is read and copied. */
 .ui-like-button {
   display: inline-flex;
   align-items: center;
@@ -269,6 +270,9 @@
 .ui-like-button__count {
   font-family: var(--font-mono);
   letter-spacing: 0;
+}
+.ui-like-button__count > [aria-hidden] {
+  user-select: none;
 }
 .ui-like-button:hover {
   background: var(--color-hover);

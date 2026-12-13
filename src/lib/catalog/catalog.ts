@@ -232,7 +232,7 @@ export function startCatalog(): void {
         <div class="ui-float" role="menu" aria-label="테마" data-side="top" hidden>${THEMES.map((t) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="false" data-value="${t.id}">${icon(t.glyph)}${t.ko}</button>`).join('')}</div></span>`;
 
     const topicRow = (t: Topic) => `<div class="tree__node" data-node="${t.id}">
-        <button type="button" class="tree__row" role="treeitem" aria-level="2" aria-expanded="false" tabindex="-1" data-topic="${t.id}">${icon('chevron-right', 's')}${icon('folder')}${icon('folder-open')}<span class="tree__n">${esc(t.ko)}</span><i>${t.items.length}</i></button>
+        <button type="button" class="tree__row" role="treeitem" aria-level="2" aria-expanded="false" tabindex="-1" data-topic="${t.id}">${icon('chevron-right', 's')}${icon('folder')}${icon('folder-open')}<span class="tree__n">${esc(t.ko)}</span><i>${UI.countWords(t.items.length)}</i></button>
         <div class="tree__kids" role="group" hidden>${t.items.map((it) => `<button type="button" class="tree__row" role="treeitem" aria-level="3" tabindex="-1" data-leaf="${it.id}" title="${esc(it.en)}"><span class="tree__n">${esc(it.ko)}</span></button>`).join('')}</div>
       </div>`;
     /* the top level is the systems; the UI system is split into its groups, a system without
@@ -243,7 +243,7 @@ export function startCatalog(): void {
       if (!n)
         return `<div class="tree__s" data-system="${s.id}"><div class="tree__sys"><span>${esc(s.ko)}</span><em>준비 중${s.issue ? ` · #${s.issue}` : ''}</em></div></div>`;
       return `<div class="tree__s" data-system="${s.id}" data-open="false">
-          <button type="button" class="tree__row tree__sys" role="treeitem" aria-expanded="false" tabindex="-1" data-sys-toggle="${s.id}" data-view="sys:${s.id}">${icon('chevron-right', 's')}<span>${esc(s.ko)}</span><i>${n}</i></button>
+          <button type="button" class="tree__row tree__sys" role="treeitem" aria-expanded="false" tabindex="-1" data-sys-toggle="${s.id}" data-view="sys:${s.id}">${icon('chevron-right', 's')}<span>${esc(s.ko)}</span><i>${UI.countWords(n)}</i></button>
           <div class="tree__sin" role="group" hidden>${GROUPS.map((g) => groupHTML(g, ts, s.id)).join('')}</div>
         </div>`;
     };
@@ -252,7 +252,7 @@ export function startCatalog(): void {
       const list = ts.filter((t) => groupOf(t) === g);
       return list.length
         ? `<div class="tree__g" data-group="${g.id}" data-open="false">
-          <button type="button" class="tree__row tree__head" role="treeitem" aria-level="1" aria-expanded="false" tabindex="-1" data-group-toggle="${g.id}" data-view="grp:${sid}:${g.id}">${icon('chevron-right', 's')}<span class="tree__n">${g.ko}</span><i>${list.length}</i></button>
+          <button type="button" class="tree__row tree__head" role="treeitem" aria-level="1" aria-expanded="false" tabindex="-1" data-group-toggle="${g.id}" data-view="grp:${sid}:${g.id}">${icon('chevron-right', 's')}<span class="tree__n">${g.ko}</span><i>${UI.countWords(list.length)}</i></button>
           <div class="tree__in" role="group">${list.map(topicRow).join('')}</div>
         </div>`
         : '';
@@ -261,9 +261,9 @@ export function startCatalog(): void {
         <div class="pane__head"><b>디자인 시스템</b></div>
         <label class="find" data-tour="search" data-part="search-bar">${icon('search')}<input type="search" id="q" placeholder="이름이나 생김새로 찾기" aria-label="이름이나 생김새로 찾기" autocomplete="off"><output id="hits" for="q"></output><kbd>/</kbd></label>
         <div class="tree" id="tree" data-part="tree-view" role="tree" aria-label="주제" data-tour="tree">
-          <button type="button" class="tree__row tree__row--top" role="treeitem" aria-level="1" tabindex="0" data-topic="all">${icon('grid')}<span class="tree__n">전체</span><i>${UI.items.size}</i></button>
+          <button type="button" class="tree__row tree__row--top" role="treeitem" aria-level="1" tabindex="0" data-topic="all">${icon('grid')}<span class="tree__n">전체</span><i>${UI.countWords(UI.items.size)}</i></button>
           ${UI.systems.map(systemHTML).join('')}
-          <button type="button" class="tree__row tree__row--top tree__row--last" role="treeitem" aria-level="1" tabindex="-1" data-topic="values">${icon('sliders')}<span class="tree__n">색, 글자, 간격</span><i>${allTokens.length}</i></button>
+          <button type="button" class="tree__row tree__row--top tree__row--last" role="treeitem" aria-level="1" tabindex="-1" data-topic="values">${icon('sliders')}<span class="tree__n">색, 글자, 간격</span><i>${UI.countWords(allTokens.length)}</i></button>
         </div>
       </div>
       <div class="pane" data-pane="changes" hidden>
@@ -442,21 +442,22 @@ export function startCatalog(): void {
           state.used ? all.filter((c) => used.has(c.dataset.id!)).length : all.length,
         );
     });
+    // a tree row's count is shown as digits and read with its words (UI.countWords)
     $$('.tree__row[data-topic]', side).forEach((r) => {
       const t = UI.topics.find((x) => x.id === r.dataset.topic),
         n = $('i', r);
       if (t && n)
-        n.textContent = String(
+        n.innerHTML = UI.countWords(
           state.used ? t.items.filter((i) => used.has(i.id)).length : t.items.length,
         );
     });
     const allN = $('.tree__row[data-topic="all"] > i', side);
-    if (allN) allN.textContent = String(state.used ? used.size : UI.items.size);
+    if (allN) allN.innerHTML = UI.countWords(state.used ? used.size : UI.items.size);
     $$('.tree__g', side).forEach((g) => {
       const n = $('.tree__head > i', g),
         topicsIn = $$('.tree__node', g);
       if (n)
-        n.textContent = String(
+        n.innerHTML = UI.countWords(
           state.used
             ? topicsIn.filter((t) => $$('[data-leaf]', t).some((l) => used.has(l.dataset.leaf!)))
                 .length
@@ -952,9 +953,7 @@ export function startCatalog(): void {
     });
     const n = Object.keys(overrides).length;
     // shown as digits, read with its words after the button's name (변경 3개); empty, it is hidden
-    byId('railCount').innerHTML = n
-      ? `<span class="ui-vh"> ${n}개</span><span aria-hidden="true">${n}</span>`
-      : '';
+    byId('railCount').innerHTML = n ? UI.countWords(n) : '';
     renderChanges();
     $$('.trow').forEach((row) => {
       const t = token(row.dataset.path!)!;

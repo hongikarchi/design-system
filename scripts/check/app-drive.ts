@@ -80,8 +80,12 @@ await page.click('.tree__row[data-topic="form"]');
 await page.waitForTimeout(200);
 ok(
   (await page.locator('.cell[data-id]:visible').count()) ===
-    Number(await page.locator('.tree__row[data-topic="form"] > i').textContent()),
+    Number(await page.locator('.tree__row[data-topic="form"] > i > [aria-hidden]').textContent()),
   'a topic in the tree shows only its cells',
+);
+ok(
+  /treeitem "[^"]+ \d+개"/.test(await page.locator('.tree__row[data-topic="form"]').ariaSnapshot()),
+  'a tree row reads its count with its words',
 );
 ok(
   (await page.locator('.tree__row[data-topic="form"]').getAttribute('aria-current')) !== null,
@@ -588,6 +592,33 @@ ok(
   (await page.locator('dialog.ui-bottom-sheet[open]').count()) === 0,
   'bottom sheet: Escape closes',
 );
+// ---- samples: a like button reads its count, and a press moves what it shows and reads ----
+await cell('like-button').scrollIntoViewIfNeeded();
+const likeBtn = stage('like-button').locator('button.ui-like-button').first();
+const likeRead = async () => Number((await likeBtn.ariaSnapshot()).match(/"좋아요 (\d+)개"/)?.[1]);
+const liked = await likeRead();
+await likeBtn.click();
+ok(
+  (await likeRead()) === liked + 1 &&
+    (await likeBtn.locator('.ui-like-button__count [aria-hidden]').textContent()) ===
+      String(liked + 1),
+  'like button: a press moves the count it shows and reads',
+);
+
+// ---- the tree's counts keep their words when "쓰는 것만" rewrites them ----
+const words = async (sel: string) =>
+  String(await page.evaluate(`document.querySelector('${sel} > i > .ui-vh')?.textContent ?? ''`));
+await page.click('.bar__used');
+await page.waitForTimeout(300);
+ok(
+  / \d+개$/.test(await words('.tree__row[data-topic="form"]')) &&
+    / \d+개$/.test(await words('.tree__head')) &&
+    / \d+개$/.test(await words('.tree__row[data-topic="all"]')),
+  'tree counts keep their words when only the used are shown',
+);
+await page.click('.bar__used');
+await page.waitForTimeout(300);
+
 ok(
   (await page
     .locator(
