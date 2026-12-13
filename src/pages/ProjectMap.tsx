@@ -1,6 +1,7 @@
 /* 대응 파일 (Map): the project's design-system.map.json as rows by kind (docs/SPEC.md, "대응 파일"). The open sample
    project keeps its values in the web template's places and has no map, so the screen opens empty; the state `rows`
    shows a mapped project's rows being edited. */
+import { useState } from 'react';
 import { Accordion } from '../components/accordion/Accordion';
 import { Badge } from '../components/badge/Badge';
 import { Button } from '../components/button/Button';
@@ -12,9 +13,27 @@ import { uiIcon } from '../lib/ui/react';
 import { to, type Place } from '../lib/program/nav';
 import { mapKinds, mapRows, projectOf } from '../lib/program/sample';
 
+interface Row {
+  id: string;
+  from: string;
+  dest: string;
+}
+let next = 0;
+
 export default function ProjectMap({ place }: { place: Place }) {
   /* a project that keeps a map shows its rows; the web template's places need none */
   const rows = place.state === 'rows' || projectOf(place).layout === '대응 파일';
+  /* rows added and removed on the screen, kept until 저장 (no back end: nothing is written) */
+  const start = () =>
+    Object.fromEntries(
+      mapKinds.map((k) => [
+        k.id,
+        (rows ? mapRows[k.id] || [] : []).map(([from, dest]) => ({ id: from, from, dest })),
+      ]),
+    );
+  const [edit, setEdit] = useState({ rows, list: start() });
+  const lists = edit.rows === rows ? edit.list : start();
+  const change = (kind: string, next: Row[]) => setEdit({ rows, list: { ...lists, [kind]: next } });
   return (
     <>
       <StickyHeader
@@ -40,7 +59,7 @@ export default function ProjectMap({ place }: { place: Place }) {
         </FirstUseEmpty>
       )}
       {mapKinds.map((k) => {
-        const list = rows ? mapRows[k.id] || [] : [];
+        const list = lists[k.id] || [];
         return (
           <Accordion
             key={k.id}
@@ -63,13 +82,17 @@ export default function ProjectMap({ place }: { place: Place }) {
                 </>
               }
             >
-              {list.map(([from, dest]) => (
-                <TableRow key={from}>
+              {list.map((r) => (
+                <TableRow key={r.id}>
                   <TableCell>
-                    <TextField defaultValue={from} aria-label="프로젝트의 경로" />
+                    <TextField
+                      defaultValue={r.from}
+                      placeholder="src/…"
+                      aria-label="프로젝트의 경로"
+                    />
                   </TableCell>
                   <TableCell>
-                    <TextField defaultValue={dest} aria-label="가는 곳" />
+                    <TextField defaultValue={r.dest} aria-label="가는 곳" />
                   </TableCell>
                   <TableCell>
                     <Button
@@ -78,6 +101,12 @@ export default function ProjectMap({ place }: { place: Place }) {
                       icon="only"
                       iconContent={uiIcon('trash')}
                       aria-label="줄 지우기"
+                      onClick={() =>
+                        change(
+                          k.id,
+                          list.filter((x) => x !== r),
+                        )
+                      }
                     />
                   </TableCell>
                 </TableRow>
@@ -89,6 +118,9 @@ export default function ProjectMap({ place }: { place: Place }) {
               icon="start"
               iconContent={uiIcon('plus')}
               data-figma={`button:add-${k.id}`}
+              onClick={() =>
+                change(k.id, [...list, { id: `new-${(next += 1)}`, from: '', dest: '' }])
+              }
             >
               줄 추가
             </Button>
