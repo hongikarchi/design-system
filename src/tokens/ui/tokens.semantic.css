@@ -119,4 +119,9 @@
   --screen-side: 266px;
   --screen-aside: 370px;
   --screen-status: 28px;
+  --screen-phone: var(--raw-screen-phone); /* the width a phone screen is drawn and checked at */
+  --screen-pc: var(--raw-screen-pc); /* the width a wide (PC) screen is drawn and checked at */
+  --screen-pc-from: var(
+    --raw-screen-pc-from
+  ); /* from this window width up a screen takes its wide form */
 }
