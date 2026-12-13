@@ -55,6 +55,7 @@
   "type/display": "20",
   "type/title": "15",
   "type/body": "13",
+  "type/input-touch": "16",
   "type/label": "12",
   "type/small": "11",
   "type/tracking": "-0.2",

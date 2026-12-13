@@ -37,6 +37,13 @@
     border-color var(--motion-fast),
     background var(--motion-fast);
 }
+/* under a finger (pointer: coarse) the text in the well is at least 16px, since iOS Safari zooms the page into a
+   field set smaller when it takes the focus; with a mouse it keeps the body size */
+@media (pointer: coarse) {
+  .ui-input {
+    font-size: var(--type-input-touch);
+  }
+}
 .ui-input::placeholder {
   color: var(--color-ink-4);
 }
@@ -601,6 +608,12 @@
   font-size: var(--type-body);
   color: var(--color-ink-3);
   pointer-events: none;
+}
+/* the unit keeps the digits' size, under a finger too */
+@media (pointer: coarse) {
+  .ui-number-field__unit {
+    font-size: var(--type-input-touch);
+  }
 }
 .ui-number-field:focus-within .ui-input:not([aria-invalid='true'], :read-only),
 .ui-number-field[data-state='focus'] .ui-input {

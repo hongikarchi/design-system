@@ -87,7 +87,7 @@ checks are in `docs/DESIGN.md`, "Chart colours".
 
 | | UI | Layout (documents) | Drawing | Why |
 |---|---|---|---|---|
-| Type sizes | 11 / 12 / 13 body / 15 / 20 | 46 / 25 / 17.6 / 15.2 / 14 / 11 (`--layout-type-*`) | text heights in mm (`--draw-text-*`) | An application, a page read at arm's length or projected, a drawing on paper |
+| Type sizes | 11 / 12 / 13 body / 15 / 20; 16 in a field under a finger | 46 / 25 / 17.6 / 15.2 / 14 / 11 (`--layout-type-*`) | text heights in mm (`--draw-text-*`) | An application, a page read at arm's length or projected, a drawing on paper |
 | Unit | rem, px | px on a fixed page scaled as a whole | paper mm | Each is checked against its source in its own unit |
 | Lines | 0.5 px hairline | 1 px rule, 2 px strong rule | pen weights per scale | A half pixel does not survive scaling a page |
 | Colours | warm greys, coral `#d0664a` | white paper, ink `#16181d`, the office's accent `#ff4d1a` | white paper, ink `#231f20` | The documents' and the firm's own values; same roles, another medium |

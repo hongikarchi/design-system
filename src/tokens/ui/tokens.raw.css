@@ -92,7 +92,7 @@
   --raw-radius-md: 10px;
   --raw-radius-lg: 14px;
 
-  /* type: 11, 12, 13 (body), 15, 20; nothing at 10 px or below */
+  /* type: 11, 12, 13 (body), 15, 20, and 16 for text typed under a finger; nothing at 10 px or below */
   --raw-font-sans: 'Inter Variable', 'Noto Sans KR Variable', 'Malgun Gothic', sans-serif;
   --raw-font-mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
   --raw-fs-xs: 11px;
@@ -100,6 +100,7 @@
   --raw-fs-md: 13px;
   --raw-fs-lg: 15px;
   --raw-fs-xl: 20px;
+  --raw-fs-touch: 16px;
   --raw-tracking: -0.2px;
 
   /* spacing and targets */
