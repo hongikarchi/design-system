@@ -3850,6 +3850,7 @@
             "오늘": "today",
             "일정 점": "event-dot"
           },
+          "slots": {},
           "tokens": [
             "color/hover",
             "color/press",
@@ -5124,6 +5125,7 @@
             "흐린 그림": "placeholder",
             "원본": "full-image"
           },
+          "slots": {},
           "tokens": [
             "color/ground-2",
             "radius/s",
@@ -5881,6 +5883,7 @@
             "type": "asterisk"
           },
           "parts": {},
+          "slots": {},
           "tokens": [
             "color/ink",
             "color/ink-3",
@@ -6151,6 +6154,13 @@
             "버튼": "action",
             "켜 둔 조건": "active-filters"
           },
+          "slots": {
+            "children": "message",
+            "props": [
+              "active-filters",
+              "action"
+            ]
+          },
           "tokens": [
             "color/ink",
             "color/ink-2",
@@ -6286,6 +6296,13 @@
             "버튼": "action",
             "까닭": "reason"
           },
+          "slots": {
+            "children": "message",
+            "props": [
+              "reason",
+              "action"
+            ]
+          },
           "tokens": [
             "color/ink",
             "color/ink-2",
@@ -6344,6 +6361,12 @@
             "글": "message",
             "버튼": "action"
           },
+          "slots": {
+            "children": "message",
+            "props": [
+              "action"
+            ]
+          },
           "tokens": [
             "color/ink",
             "color/ink-2",
@@ -6401,6 +6424,12 @@
             "아이콘": "icon",
             "글": "message",
             "버튼": "action"
+          },
+          "slots": {
+            "children": "message",
+            "props": [
+              "action"
+            ]
           },
           "tokens": [
             "color/ink",
@@ -8914,6 +8943,7 @@
             "수": "count",
             "카드": "card"
           },
+          "slots": {},
           "tokens": [
             "color/surface",
             "color/ground-2",
@@ -9284,6 +9314,11 @@
             "진행": "progress",
             "줄": "item",
             "체크 칸": "checkbox"
+          },
+          "slots": {
+            "props": [
+              "header"
+            ]
           },
           "tokens": [
             "color/recessed",
@@ -15318,6 +15353,7 @@
             "진행 막대": "progress",
             "놓는 자리": "drop-zone"
           },
+          "slots": {},
           "tokens": [
             "color/ground",
             "color/surface",
@@ -20127,6 +20163,9 @@
           "parts": {
             "slot": "슬롯"
           },
+          "slots": {
+            "children": "slot"
+          },
           "tokens": [
             "layout/columns",
             "layout/rows",
@@ -21163,6 +21202,11 @@
             "key": "항목",
             "value": "값"
           },
+          "slots": {
+            "props": [
+              "head"
+            ]
+          },
           "tokens": [
             "color/ink-2",
             "color/ink-3",
@@ -21606,6 +21650,12 @@
           "parts": {
             "figure": "숫자",
             "note": "설명"
+          },
+          "slots": {
+            "children": "figure",
+            "props": [
+              "note"
+            ]
           },
           "tokens": [
             "color/ink-3",

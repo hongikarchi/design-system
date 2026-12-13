@@ -370,6 +370,8 @@ export const listViews: Topic = {
       props: { state: ['default', 'dragging'] },
       labels: { dragging: '끄는 중' },
       parts: { 기둥: 'lane', 머리: 'lane-header', 수: 'count', 카드: 'card' },
+      /* slots: none; the lanes come from a data prop, each with its title and cards */
+      slots: {},
       tokens: [
         'color/surface',
         'color/ground-2',
@@ -565,6 +567,7 @@ export const listViews: Topic = {
       needs: ['form'],
       labels: { progress: '진행 표시' },
       parts: { 머리: 'header', 진행: 'progress', 줄: 'item', '체크 칸': 'checkbox' },
+      slots: { props: ['header'] },
       tokens: [
         'color/recessed',
         'color/ink-2',

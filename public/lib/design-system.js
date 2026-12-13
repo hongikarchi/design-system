@@ -4534,6 +4534,7 @@
 					오늘: "today",
 					"일정 점": "event-dot"
 				},
+				slots: {},
 				tokens: [
 					"color/hover",
 					"color/press",
@@ -6088,6 +6089,7 @@
 					"흐린 그림": "placeholder",
 					원본: "full-image"
 				},
+				slots: {},
 				tokens: [
 					"color/ground-2",
 					"radius/s",
@@ -7005,6 +7007,7 @@
 					asterisk: "별표",
 					word: "낱말"
 				},
+				slots: {},
 				tokens: [
 					"color/ink",
 					"color/ink-3",
@@ -7545,6 +7548,10 @@
 					...base,
 					"켜 둔 조건": "active-filters"
 				},
+				slots: {
+					children: "message",
+					props: ["active-filters", "action"]
+				},
 				tokens: roles$2(),
 				render: (p) => noFilter(p),
 				stage: () => screen("filter", `<div class="demo-empty-chips" role="group" aria-label="거르는 조건">${[
@@ -7615,6 +7622,10 @@
 					...base,
 					까닭: "reason"
 				},
+				slots: {
+					children: "message",
+					props: ["reason", "action"]
+				},
 				tokens: roles$2("color/ink-4"),
 				render: permission,
 				stage: () => screen("permission", permission({
@@ -7654,6 +7665,10 @@
 				props: { layout: ["stack", "row"] },
 				labels: layout$2,
 				parts: base,
+				slots: {
+					children: "message",
+					props: ["action"]
+				},
 				tokens: roles$2(),
 				render: allDone,
 				stage: () => screen("all-done", allDone({ layout: "stack" }) + filled(head("오늘 할 일", "0", headBtn("plus", "할 일 더하기"))))
@@ -7678,6 +7693,10 @@
 				props: { layout: ["stack", "row"] },
 				labels: layout$2,
 				parts: base,
+				slots: {
+					children: "message",
+					props: ["action"]
+				},
 				tokens: roles$2(),
 				render: afterDelete,
 				stage: () => screen("after-delete", afterDelete({ layout: "stack" }) + filled(head("도면", "1"), row$3(docs[0], "file", rowBtn("trash", "배치도 지우기"))))
@@ -10341,6 +10360,7 @@
 					수: "count",
 					카드: "card"
 				},
+				slots: {},
 				tokens: [
 					"color/surface",
 					"color/ground-2",
@@ -10622,6 +10642,7 @@
 					줄: "item",
 					"체크 칸": "checkbox"
 				},
+				slots: { props: ["header"] },
 				tokens: [
 					"color/recessed",
 					"color/ink-2",
@@ -18460,6 +18481,7 @@
 					"진행 막대": "progress",
 					"놓는 자리": "drop-zone"
 				},
+				slots: {},
 				tokens: [
 					"color/ground",
 					"color/surface",

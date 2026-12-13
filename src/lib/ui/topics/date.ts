@@ -377,6 +377,8 @@ export const date: Topic = {
       props: { dots: ['true', 'false'] },
       labels: { dots: '일정 점' },
       parts: { 머리: 'header', 요일: 'weekday', 날: 'day', 오늘: 'today', '일정 점': 'event-dot' },
+      /* slots: none; the month, the chosen day and the event days are data props */
+      slots: {},
       tokens: [
         'color/hover',
         'color/press',

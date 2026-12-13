@@ -1001,6 +1001,21 @@
    ]
   },
   {
+   "id": "inline-calendar",
+   "variants": [
+    {
+     "changed": {},
+     "html": "<div class=\"ui-inline-calendar\" data-ui=\"calendar\" data-month=\"2026-12\" data-value=\"2026-12-14\" data-dots><div class=\"ui-inline-calendar__head\"><button type=\"button\" class=\"ui-inline-calendar__step\" data-step=\"-1\" aria-label=\"이전 달\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m15 18-6-6 6-6\"/></svg></button><b class=\"ui-inline-calendar__title\">2026년 12월</b><button type=\"button\" class=\"ui-inline-calendar__step\" data-step=\"1\" aria-label=\"다음 달\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></button></div>\n      <div class=\"ui-inline-calendar__grid\" role=\"group\" aria-label=\"2026년 12월\"><span class=\"ui-inline-calendar__wd\" aria-hidden=\"true\">일</span><span class=\"ui-inline-calendar__wd\" aria-hidden=\"true\">월</span><span class=\"ui-inline-calendar__wd\" aria-hidden=\"true\">화</span><span class=\"ui-inline-calendar__wd\" aria-hidden=\"true\">수</span><span class=\"ui-inline-calendar__wd\" aria-hidden=\"true\">목</span><span class=\"ui-inline-calendar__wd\" aria-hidden=\"true\">금</span><span class=\"ui-inline-calendar__wd\" aria-hidden=\"true\">토</span><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-11-29\" data-outside aria-pressed=\"false\" aria-label=\"11월 29일 (일)\"><span>29</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-11-30\" data-outside aria-pressed=\"false\" aria-label=\"11월 30일 (월)\"><span>30</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-01\" aria-pressed=\"false\" aria-label=\"12월 1일 (화)\"><span>1</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-02\" aria-pressed=\"false\" aria-label=\"12월 2일 (수)\"><span>2</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-03\" data-dot title=\"구조 검토\" aria-pressed=\"false\" aria-label=\"12월 3일 (목), 구조 검토\"><span>3</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-04\" aria-pressed=\"false\" aria-label=\"12월 4일 (금)\"><span>4</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-05\" aria-pressed=\"false\" aria-label=\"12월 5일 (토)\"><span>5</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-06\" aria-pressed=\"false\" aria-label=\"12월 6일 (일)\"><span>6</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-07\" aria-pressed=\"false\" aria-label=\"12월 7일 (월)\"><span>7</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-08\" aria-pressed=\"false\" aria-label=\"12월 8일 (화)\"><span>8</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-09\" aria-pressed=\"false\" aria-label=\"12월 9일 (수)\"><span>9</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-10\" data-today aria-current=\"date\" aria-pressed=\"false\" aria-label=\"12월 10일 (목)\"><span>10</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-11\" aria-pressed=\"false\" aria-label=\"12월 11일 (금)\"><span>11</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-12\" aria-pressed=\"false\" aria-label=\"12월 12일 (토)\"><span>12</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-13\" aria-pressed=\"false\" aria-label=\"12월 13일 (일)\"><span>13</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-14\" data-dot title=\"설계 회의\" aria-pressed=\"true\" aria-label=\"12월 14일 (월), 설계 회의\"><span>14</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-15\" aria-pressed=\"false\" aria-label=\"12월 15일 (화)\"><span>15</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-16\" aria-pressed=\"false\" aria-label=\"12월 16일 (수)\"><span>16</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-17\" aria-pressed=\"false\" aria-label=\"12월 17일 (목)\"><span>17</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-18\" data-dot title=\"도면 제출\" aria-pressed=\"false\" aria-label=\"12월 18일 (금), 도면 제출\"><span>18</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-19\" aria-pressed=\"false\" aria-label=\"12월 19일 (토)\"><span>19</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-20\" aria-pressed=\"false\" aria-label=\"12월 20일 (일)\"><span>20</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-21\" aria-pressed=\"false\" aria-label=\"12월 21일 (월)\"><span>21</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-22\" data-dot title=\"현장 답사\" aria-pressed=\"false\" aria-label=\"12월 22일 (화), 현장 답사\"><span>22</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-23\" aria-pressed=\"false\" aria-label=\"12월 23일 (수)\"><span>23</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-24\" aria-pressed=\"false\" aria-label=\"12월 24일 (목)\"><span>24</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-25\" aria-pressed=\"false\" aria-label=\"12월 25일 (금)\"><span>25</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-26\" aria-pressed=\"false\" aria-label=\"12월 26일 (토)\"><span>26</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-27\" aria-pressed=\"false\" aria-label=\"12월 27일 (일)\"><span>27</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-28\" aria-pressed=\"false\" aria-label=\"12월 28일 (월)\"><span>28</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-29\" aria-pressed=\"false\" aria-label=\"12월 29일 (화)\"><span>29</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-30\" aria-pressed=\"false\" aria-label=\"12월 30일 (수)\"><span>30</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-31\" aria-pressed=\"false\" aria-label=\"12월 31일 (목)\"><span>31</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2027-01-01\" data-outside aria-pressed=\"false\" aria-label=\"1월 1일 (금)\"><span>1</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2027-01-02\" data-outside aria-pressed=\"false\" aria-label=\"1월 2일 (토)\"><span>2</span></button></div></div>"
+    },
+    {
+     "changed": {
+      "dots": "false"
+     },
+     "html": "<div class=\"ui-inline-calendar\" data-ui=\"calendar\" data-month=\"2026-12\" data-value=\"2026-12-14\"><div class=\"ui-inline-calendar__head\"><button type=\"button\" class=\"ui-inline-calendar__step\" data-step=\"-1\" aria-label=\"이전 달\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m15 18-6-6 6-6\"/></svg></button><b class=\"ui-inline-calendar__title\">2026년 12월</b><button type=\"button\" class=\"ui-inline-calendar__step\" data-step=\"1\" aria-label=\"다음 달\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></button></div>\n      <div class=\"ui-inline-calendar__grid\" role=\"group\" aria-label=\"2026년 12월\"><span class=\"ui-inline-calendar__wd\" aria-hidden=\"true\">일</span><span class=\"ui-inline-calendar__wd\" aria-hidden=\"true\">월</span><span class=\"ui-inline-calendar__wd\" aria-hidden=\"true\">화</span><span class=\"ui-inline-calendar__wd\" aria-hidden=\"true\">수</span><span class=\"ui-inline-calendar__wd\" aria-hidden=\"true\">목</span><span class=\"ui-inline-calendar__wd\" aria-hidden=\"true\">금</span><span class=\"ui-inline-calendar__wd\" aria-hidden=\"true\">토</span><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-11-29\" data-outside aria-pressed=\"false\" aria-label=\"11월 29일 (일)\"><span>29</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-11-30\" data-outside aria-pressed=\"false\" aria-label=\"11월 30일 (월)\"><span>30</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-01\" aria-pressed=\"false\" aria-label=\"12월 1일 (화)\"><span>1</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-02\" aria-pressed=\"false\" aria-label=\"12월 2일 (수)\"><span>2</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-03\" aria-pressed=\"false\" aria-label=\"12월 3일 (목)\"><span>3</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-04\" aria-pressed=\"false\" aria-label=\"12월 4일 (금)\"><span>4</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-05\" aria-pressed=\"false\" aria-label=\"12월 5일 (토)\"><span>5</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-06\" aria-pressed=\"false\" aria-label=\"12월 6일 (일)\"><span>6</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-07\" aria-pressed=\"false\" aria-label=\"12월 7일 (월)\"><span>7</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-08\" aria-pressed=\"false\" aria-label=\"12월 8일 (화)\"><span>8</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-09\" aria-pressed=\"false\" aria-label=\"12월 9일 (수)\"><span>9</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-10\" data-today aria-current=\"date\" aria-pressed=\"false\" aria-label=\"12월 10일 (목)\"><span>10</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-11\" aria-pressed=\"false\" aria-label=\"12월 11일 (금)\"><span>11</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-12\" aria-pressed=\"false\" aria-label=\"12월 12일 (토)\"><span>12</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-13\" aria-pressed=\"false\" aria-label=\"12월 13일 (일)\"><span>13</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-14\" aria-pressed=\"true\" aria-label=\"12월 14일 (월)\"><span>14</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-15\" aria-pressed=\"false\" aria-label=\"12월 15일 (화)\"><span>15</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-16\" aria-pressed=\"false\" aria-label=\"12월 16일 (수)\"><span>16</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-17\" aria-pressed=\"false\" aria-label=\"12월 17일 (목)\"><span>17</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-18\" aria-pressed=\"false\" aria-label=\"12월 18일 (금)\"><span>18</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-19\" aria-pressed=\"false\" aria-label=\"12월 19일 (토)\"><span>19</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-20\" aria-pressed=\"false\" aria-label=\"12월 20일 (일)\"><span>20</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-21\" aria-pressed=\"false\" aria-label=\"12월 21일 (월)\"><span>21</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-22\" aria-pressed=\"false\" aria-label=\"12월 22일 (화)\"><span>22</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-23\" aria-pressed=\"false\" aria-label=\"12월 23일 (수)\"><span>23</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-24\" aria-pressed=\"false\" aria-label=\"12월 24일 (목)\"><span>24</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-25\" aria-pressed=\"false\" aria-label=\"12월 25일 (금)\"><span>25</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-26\" aria-pressed=\"false\" aria-label=\"12월 26일 (토)\"><span>26</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-27\" aria-pressed=\"false\" aria-label=\"12월 27일 (일)\"><span>27</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-28\" aria-pressed=\"false\" aria-label=\"12월 28일 (월)\"><span>28</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-29\" aria-pressed=\"false\" aria-label=\"12월 29일 (화)\"><span>29</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-30\" aria-pressed=\"false\" aria-label=\"12월 30일 (수)\"><span>30</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2026-12-31\" aria-pressed=\"false\" aria-label=\"12월 31일 (목)\"><span>31</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2027-01-01\" data-outside aria-pressed=\"false\" aria-label=\"1월 1일 (금)\"><span>1</span></button><button type=\"button\" class=\"ui-inline-calendar__day\" data-date=\"2027-01-02\" data-outside aria-pressed=\"false\" aria-label=\"1월 2일 (토)\"><span>2</span></button></div></div>"
+    }
+   ]
+  },
+  {
    "id": "toast",
    "variants": [
     {
@@ -1325,6 +1340,27 @@
    ]
   },
   {
+   "id": "progressive-image",
+   "variants": [
+    {
+     "changed": {},
+     "html": "<div class=\"ui-progressive-image\" data-state=\"loading\" data-placeholder=\"blur\" role=\"img\" aria-label=\"배치 그림, 받는 중\"><span class=\"ui-progressive-image__low\" aria-hidden=\"true\"><svg class=\"demo-loading-photo\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><rect data-is=\"sky\" width=\"160\" height=\"100\"/><rect data-is=\"mass\" x=\"56\" y=\"30\" width=\"48\" height=\"40\" rx=\"4\"/></svg></span><span class=\"ui-progressive-image__full\" aria-hidden=\"true\"><svg class=\"demo-loading-photo\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><rect data-is=\"sky\" width=\"160\" height=\"100\"/><rect data-is=\"mass\" x=\"56\" y=\"30\" width=\"48\" height=\"40\" rx=\"4\"/></svg></span></div>"
+    },
+    {
+     "changed": {
+      "state": "loaded"
+     },
+     "html": "<div class=\"ui-progressive-image\" data-state=\"loaded\" data-placeholder=\"blur\" role=\"img\" aria-label=\"배치 그림\"><span class=\"ui-progressive-image__low\" aria-hidden=\"true\"><svg class=\"demo-loading-photo\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><rect data-is=\"sky\" width=\"160\" height=\"100\"/><rect data-is=\"mass\" x=\"56\" y=\"30\" width=\"48\" height=\"40\" rx=\"4\"/></svg></span><span class=\"ui-progressive-image__full\" aria-hidden=\"true\"><svg class=\"demo-loading-photo\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><rect data-is=\"sky\" width=\"160\" height=\"100\"/><rect data-is=\"mass\" x=\"56\" y=\"30\" width=\"48\" height=\"40\" rx=\"4\"/></svg></span></div>"
+    },
+    {
+     "changed": {
+      "placeholder": "solid"
+     },
+     "html": "<div class=\"ui-progressive-image\" data-state=\"loading\" data-placeholder=\"solid\" role=\"img\" aria-label=\"배치 그림, 받는 중\"><span class=\"ui-progressive-image__low\" aria-hidden=\"true\"><svg class=\"demo-loading-photo\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><rect data-is=\"sky\" width=\"160\" height=\"100\"/><rect data-is=\"mass\" x=\"56\" y=\"30\" width=\"48\" height=\"40\" rx=\"4\"/></svg></span><span class=\"ui-progressive-image__full\" aria-hidden=\"true\"><svg class=\"demo-loading-photo\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><rect data-is=\"sky\" width=\"160\" height=\"100\"/><rect data-is=\"mass\" x=\"56\" y=\"30\" width=\"48\" height=\"40\" rx=\"4\"/></svg></span></div>"
+    }
+   ]
+  },
+  {
    "id": "top-loading-bar",
    "variants": [
     {
@@ -1451,6 +1487,21 @@
    ]
   },
   {
+   "id": "required-mark",
+   "variants": [
+    {
+     "changed": {},
+     "html": "<span class=\"ui-label\">이름<abbr class=\"ui-required-mark\" data-type=\"asterisk\" title=\"꼭 넣어야 함\">*</abbr></span>"
+    },
+    {
+     "changed": {
+      "type": "word"
+     },
+     "html": "<span class=\"ui-label\">이름<span class=\"ui-required-mark\" data-type=\"word\">필수</span></span>"
+    }
+   ]
+  },
+  {
    "id": "value-swatch",
    "variants": [
     {
@@ -1516,6 +1567,72 @@
       "layout": "stack"
      },
      "html": "<div class=\"ui-no-search-results ui-empty-state\" data-layout=\"stack\"><span class=\"ui-empty-state__icon\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/></svg></span><div class=\"ui-empty-state__body\"><p class=\"ui-empty-state__text\"><b>‘입면 상세’</b> 결과가 없습니다</p><div class=\"ui-empty-state__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"none\" data-state=\"default\">검색어 지우기</button></div></div></div>"
+    }
+   ]
+  },
+  {
+   "id": "no-filter-results",
+   "variants": [
+    {
+     "changed": {},
+     "html": "<div class=\"ui-no-filter-results ui-empty-state\" data-layout=\"row\"><span class=\"ui-empty-state__icon\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 5h20\"/><path d=\"M6 12h12\"/><path d=\"M9 19h6\"/></svg></span><div class=\"ui-empty-state__body\"><p class=\"ui-empty-state__text\">맞는 도면이 없습니다</p><p class=\"ui-empty-state__note\">켜 둔 조건 <b>단면</b> <b>A3</b></p><div class=\"ui-empty-state__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"none\" data-state=\"default\">거르기 지우기</button></div></div></div>"
+    },
+    {
+     "changed": {
+      "layout": "stack"
+     },
+     "html": "<div class=\"ui-no-filter-results ui-empty-state\" data-layout=\"stack\"><span class=\"ui-empty-state__icon\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 5h20\"/><path d=\"M6 12h12\"/><path d=\"M9 19h6\"/></svg></span><div class=\"ui-empty-state__body\"><p class=\"ui-empty-state__text\">맞는 도면이 없습니다</p><p class=\"ui-empty-state__note\">켜 둔 조건 <b>단면</b> <b>A3</b></p><div class=\"ui-empty-state__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"none\" data-state=\"default\">거르기 지우기</button></div></div></div>"
+    }
+   ]
+  },
+  {
+   "id": "permission-request",
+   "variants": [
+    {
+     "changed": {},
+     "html": "<div class=\"ui-permission-request ui-empty-state\" data-layout=\"row\" data-state=\"default\"><span class=\"ui-empty-state__icon\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/></svg></span><div class=\"ui-empty-state__body\"><p class=\"ui-empty-state__text\">주변 현장을 보려면 위치 권한이 필요합니다</p><div class=\"ui-empty-state__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"primary\" data-size=\"s\" data-icon=\"none\" data-state=\"default\">위치 허용</button></div></div></div>"
+    },
+    {
+     "changed": {
+      "layout": "stack"
+     },
+     "html": "<div class=\"ui-permission-request ui-empty-state\" data-layout=\"stack\" data-state=\"default\"><span class=\"ui-empty-state__icon\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/></svg></span><div class=\"ui-empty-state__body\"><p class=\"ui-empty-state__text\">주변 현장을 보려면 위치 권한이 필요합니다</p><div class=\"ui-empty-state__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"primary\" data-size=\"s\" data-icon=\"none\" data-state=\"default\">위치 허용</button></div></div></div>"
+    },
+    {
+     "changed": {
+      "state": "denied"
+     },
+     "html": "<div class=\"ui-permission-request ui-empty-state\" data-layout=\"row\" data-state=\"denied\"><span class=\"ui-empty-state__icon\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/></svg></span><div class=\"ui-empty-state__body\"><p class=\"ui-empty-state__text\">위치 권한이 꺼져 있습니다</p><p class=\"ui-empty-state__note\">설정에서 다시 켤 수 있습니다</p><div class=\"ui-empty-state__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"none\" data-state=\"default\">설정 열기</button></div></div></div>"
+    }
+   ]
+  },
+  {
+   "id": "all-done",
+   "variants": [
+    {
+     "changed": {},
+     "html": "<div class=\"ui-all-done ui-empty-state\" data-layout=\"stack\"><span class=\"ui-empty-state__icon\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/></svg></span><div class=\"ui-empty-state__body\"><p class=\"ui-empty-state__text\">오늘 할 일을 모두 마쳤습니다</p><div class=\"ui-empty-state__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"start\" data-state=\"default\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>할 일 더하기</button></div></div></div>"
+    },
+    {
+     "changed": {
+      "layout": "row"
+     },
+     "html": "<div class=\"ui-all-done ui-empty-state\" data-layout=\"row\"><span class=\"ui-empty-state__icon\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/></svg></span><div class=\"ui-empty-state__body\"><p class=\"ui-empty-state__text\">오늘 할 일을 모두 마쳤습니다</p><div class=\"ui-empty-state__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"start\" data-state=\"default\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>할 일 더하기</button></div></div></div>"
+    }
+   ]
+  },
+  {
+   "id": "after-delete",
+   "variants": [
+    {
+     "changed": {},
+     "html": "<div class=\"ui-after-delete ui-empty-state\" data-layout=\"stack\"><span class=\"ui-empty-state__icon\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/></svg></span><div class=\"ui-empty-state__body\"><p class=\"ui-empty-state__text\">도면을 모두 지웠습니다</p><div class=\"ui-empty-state__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"start\" data-state=\"default\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/></svg>되돌리기</button></div></div></div>"
+    },
+    {
+     "changed": {
+      "layout": "row"
+     },
+     "html": "<div class=\"ui-after-delete ui-empty-state\" data-layout=\"row\"><span class=\"ui-empty-state__icon\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/></svg></span><div class=\"ui-empty-state__body\"><p class=\"ui-empty-state__text\">도면을 모두 지웠습니다</p><div class=\"ui-empty-state__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"start\" data-state=\"default\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/></svg>되돌리기</button></div></div></div>"
     }
    ]
   },
@@ -1805,6 +1922,21 @@
    ]
   },
   {
+   "id": "kanban-board",
+   "variants": [
+    {
+     "changed": {},
+     "html": "<div class=\"ui-kanban-board\" data-state=\"default\" data-ui=\"kanban\"><section class=\"ui-kanban-board__lane\" aria-label=\"할 일\"><h3 class=\"ui-kanban-board__head\">할 일<span>2</span></h3><div class=\"ui-kanban-board__cards\"><button type=\"button\" class=\"ui-kanban-board__card\" draggable=\"true\">배치 수정</button><button type=\"button\" class=\"ui-kanban-board__card\" draggable=\"true\">모형 사진</button></div></section><section class=\"ui-kanban-board__lane\" aria-label=\"하는 중\"><h3 class=\"ui-kanban-board__head\">하는 중<span>1</span></h3><div class=\"ui-kanban-board__cards\"><button type=\"button\" class=\"ui-kanban-board__card\" draggable=\"true\">단면 상세</button></div></section><section class=\"ui-kanban-board__lane\" aria-label=\"끝\"><h3 class=\"ui-kanban-board__head\">끝<span>1</span></h3><div class=\"ui-kanban-board__cards\"><button type=\"button\" class=\"ui-kanban-board__card\" draggable=\"true\">1층 평면도</button></div></section></div>"
+    },
+    {
+     "changed": {
+      "state": "dragging"
+     },
+     "html": "<div class=\"ui-kanban-board\" data-state=\"dragging\" data-ui=\"kanban\"><section class=\"ui-kanban-board__lane\" aria-label=\"할 일\"><h3 class=\"ui-kanban-board__head\">할 일<span>2</span></h3><div class=\"ui-kanban-board__cards\"><button type=\"button\" class=\"ui-kanban-board__card\" draggable=\"true\" data-state=\"dragging\">배치 수정</button><button type=\"button\" class=\"ui-kanban-board__card\" draggable=\"true\">모형 사진</button></div></section><section class=\"ui-kanban-board__lane\" aria-label=\"하는 중\"><h3 class=\"ui-kanban-board__head\">하는 중<span>1</span></h3><div class=\"ui-kanban-board__cards\"><button type=\"button\" class=\"ui-kanban-board__card\" draggable=\"true\">단면 상세</button></div></section><section class=\"ui-kanban-board__lane\" aria-label=\"끝\"><h3 class=\"ui-kanban-board__head\">끝<span>1</span></h3><div class=\"ui-kanban-board__cards\"><button type=\"button\" class=\"ui-kanban-board__card\" draggable=\"true\">1층 평면도</button></div></section></div>"
+    }
+   ]
+  },
+  {
    "id": "timeline",
    "variants": [
     {
@@ -1885,6 +2017,21 @@
       "header": "plain"
      },
      "html": "<div class=\"demo-list-views-frame\"><div class=\"ui-grouped-list\" data-header=\"plain\" data-ui=\"grouped-list pick\" data-current=\"true\" tabindex=\"0\" role=\"region\" aria-label=\"최근 연 도면\"><section class=\"ui-grouped-list__group\"><h3><button type=\"button\" class=\"ui-grouped-list__head\" aria-expanded=\"true\">오늘<span>2</span></button></h3><div class=\"ui-grouped-list__rows\"><button type=\"button\" class=\"ui-grouped-list__row\" data-pick><span>1층 평면도</span><span>14:20</span></button><button type=\"button\" class=\"ui-grouped-list__row\" data-pick><span>배치도</span><span>11:05</span></button></div></section><section class=\"ui-grouped-list__group\"><h3><button type=\"button\" class=\"ui-grouped-list__head\" aria-expanded=\"true\">어제<span>2</span></button></h3><div class=\"ui-grouped-list__rows\"><button type=\"button\" class=\"ui-grouped-list__row\" data-pick><span>종단면도</span><span>17:40</span></button><button type=\"button\" class=\"ui-grouped-list__row\" data-pick><span>정면도</span><span>09:12</span></button></div></section><section class=\"ui-grouped-list__group\"><h3><button type=\"button\" class=\"ui-grouped-list__head\" aria-expanded=\"true\">지난주<span>2</span></button></h3><div class=\"ui-grouped-list__rows\"><button type=\"button\" class=\"ui-grouped-list__row\" data-pick><span>현장 사진</span><span>12.03</span></button><button type=\"button\" class=\"ui-grouped-list__row\" data-pick><span>모형 사진</span><span>12.02</span></button></div></section></div></div>"
+    }
+   ]
+  },
+  {
+   "id": "checklist",
+   "variants": [
+    {
+     "changed": {},
+     "html": "<div class=\"ui-checklist\" data-progress=\"true\" data-ui=\"checklist\"><p class=\"ui-checklist__head\"><b>제출 준비</b><span class=\"ui-checklist__count\"><span data-count>2/3</span><i class=\"ui-checklist__bar\"><i style=\"width:67%\"></i></i></span><span class=\"ui-checklist__done\" hidden><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>다 했습니다</span></p>\n    <ul class=\"ui-checklist__items\"><li><label class=\"ui-checkbox\"><input type=\"checkbox\" checked><span class=\"ui-checkbox__box\"></span><span class=\"ui-checklist__text\">도면 번호 맞추기</span></label></li><li><label class=\"ui-checkbox\"><input type=\"checkbox\" checked><span class=\"ui-checkbox__box\"></span><span class=\"ui-checklist__text\">축척 표시</span></label></li><li><label class=\"ui-checkbox\"><input type=\"checkbox\"><span class=\"ui-checkbox__box\"></span><span class=\"ui-checklist__text\">설명서 1부</span></label></li></ul></div>"
+    },
+    {
+     "changed": {
+      "progress": "false"
+     },
+     "html": "<div class=\"ui-checklist\" data-progress=\"false\" data-ui=\"checklist\">\n    <ul class=\"ui-checklist__items\"><li><label class=\"ui-checkbox\"><input type=\"checkbox\" checked><span class=\"ui-checkbox__box\"></span><span class=\"ui-checklist__text\">도면 번호 맞추기</span></label></li><li><label class=\"ui-checkbox\"><input type=\"checkbox\" checked><span class=\"ui-checkbox__box\"></span><span class=\"ui-checklist__text\">축척 표시</span></label></li><li><label class=\"ui-checkbox\"><input type=\"checkbox\"><span class=\"ui-checkbox__box\"></span><span class=\"ui-checklist__text\">설명서 1부</span></label></li></ul></div>"
     }
    ]
   },
@@ -2164,6 +2311,102 @@
       "state": "disabled"
      },
      "html": "<div class=\"ui-password-field\" data-visible=\"false\" data-state=\"disabled\" data-ui=\"password-field\"><label class=\"ui-label\" for=\"pw-39\">비밀번호</label><span class=\"ui-password-field__box\"><input class=\"ui-input ui-password-field__input\" id=\"pw-39\" type=\"password\" value=\"plan-2026\" autocomplete=\"off\" spellcheck=\"false\" disabled><button type=\"button\" class=\"ui-password-field__toggle\" aria-label=\"비밀번호 보기\" aria-pressed=\"false\" disabled><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></button></span><span class=\"ui-help\" aria-live=\"polite\">8자 이상, 숫자를 섞어서</span></div>"
+    }
+   ]
+  },
+  {
+   "id": "file-attachment",
+   "variants": [
+    {
+     "changed": {},
+     "html": "<div class=\"ui-file-attachment\" data-state=\"default\"><div class=\"ui-file-attachment__chips\"><span class=\"ui-file-attachment__chip\" data-state=\"done\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/></svg><span class=\"ui-file-attachment__name\">현장 사진.jpg</span><i class=\"ui-mono\">1.8MB</i><button type=\"button\" aria-label=\"현장 사진.jpg 빼기\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></span></div><textarea rows=\"1\" aria-label=\"질문\" placeholder=\"파일에 대해 물어보세요\"></textarea><div class=\"ui-file-attachment__foot\"><button type=\"button\" class=\"ui-file-attachment__add\" aria-label=\"파일 붙이기\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551\"/></svg></button><span class=\"ui-file-attachment__hint\">끌어다 놓아도 됩니다</span></div><span class=\"ui-file-attachment__drop\" aria-hidden=\"true\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg>여기에 놓기</span></div>"
+    },
+    {
+     "changed": {
+      "state": "uploading"
+     },
+     "html": "<div class=\"ui-file-attachment\" data-state=\"uploading\"><div class=\"ui-file-attachment__chips\"><span class=\"ui-file-attachment__chip\" data-state=\"done\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/></svg><span class=\"ui-file-attachment__name\">현장 사진.jpg</span><i class=\"ui-mono\">1.8MB</i><button type=\"button\" aria-label=\"현장 사진.jpg 빼기\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></span><span class=\"ui-file-attachment__chip\" data-state=\"uploading\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/></svg><span class=\"ui-file-attachment__name\">평면도.pdf</span><i class=\"ui-mono\">2.4MB</i><button type=\"button\" aria-label=\"평면도.pdf 빼기\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button><span class=\"ui-file-attachment__bar\" style=\"--_at:45%\"></span></span></div><textarea rows=\"1\" aria-label=\"질문\" placeholder=\"파일에 대해 물어보세요\"></textarea><div class=\"ui-file-attachment__foot\"><button type=\"button\" class=\"ui-file-attachment__add\" aria-label=\"파일 붙이기\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551\"/></svg></button><span class=\"ui-file-attachment__hint\">끌어다 놓아도 됩니다</span></div><span class=\"ui-file-attachment__drop\" aria-hidden=\"true\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg>여기에 놓기</span></div>"
+    },
+    {
+     "changed": {
+      "state": "dropping"
+     },
+     "html": "<div class=\"ui-file-attachment\" data-state=\"dropping\"><div class=\"ui-file-attachment__chips\"><span class=\"ui-file-attachment__chip\" data-state=\"done\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/></svg><span class=\"ui-file-attachment__name\">현장 사진.jpg</span><i class=\"ui-mono\">1.8MB</i><button type=\"button\" aria-label=\"현장 사진.jpg 빼기\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></span></div><textarea rows=\"1\" aria-label=\"질문\" placeholder=\"파일에 대해 물어보세요\"></textarea><div class=\"ui-file-attachment__foot\"><button type=\"button\" class=\"ui-file-attachment__add\" aria-label=\"파일 붙이기\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551\"/></svg></button><span class=\"ui-file-attachment__hint\">끌어다 놓아도 됩니다</span></div><span class=\"ui-file-attachment__drop\" aria-hidden=\"true\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg>여기에 놓기</span></div>"
+    }
+   ]
+  },
+  {
+   "id": "grid",
+   "variants": [
+    {
+     "changed": {},
+     "html": "<div class=\"layout-stage\" inert><section data-show=\"grid\" class=\"layout-page template-specimen\" data-template=\"specimen\" data-frame=\"a3\" data-mode=\"light\"><button type=\"button\" class=\"layout-brand\" data-slot=\"logo\" aria-label=\"사무소 마크\" style=\"--_inset:0.117\"><img class=\"layout-brand__ink\" src=\"../../public/images/brand/mark-ink.png\" alt=\"\"><img class=\"layout-brand__white\" src=\"../../public/images/brand/mark-white.png\" alt=\"\"></button><nav class=\"layout-steps\"><div class=\"layout-steps__track\"><b></b></div><div class=\"layout-steps__group\"><span class=\"layout-steps__name\">첫째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 1</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 2</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 3</span></button></div></div><div class=\"layout-steps__group\" data-state=\"current\"><span class=\"layout-steps__name\">둘째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 4</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"current\"><i></i><span>쪽 5</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 6</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 7</span></button></div></div><div class=\"layout-steps__group\"><span class=\"layout-steps__name\">셋째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 8</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 9</span></button></div></div></nav><div class=\"layout-main\"><header class=\"layout-header\"><h1 class=\"layout-title\" data-slot=\"title\">쪽 제목</h1><p class=\"layout-lead\" data-slot=\"lead\">제목 아래 한 줄: 이 쪽이 말하는 것</p></header><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"a\" style=\"--_col:1 / 5;--_row:1 / 4;\"><div class=\"layout-picture\"></div></div><div class=\"layout-slot\" data-slot=\"b\" style=\"--_col:5 / 9;--_row:1 / 4;\"><div class=\"layout-picture\"></div></div><div class=\"layout-slot\" data-slot=\"c\" style=\"--_col:9 / 13;--_row:1 / 4;\"><div class=\"layout-picture\"></div></div><div class=\"layout-slot\" data-slot=\"d\" style=\"--_col:1 / 7;--_row:4 / 7;\"><div class=\"layout-picture\"></div></div><div class=\"layout-slot\" data-slot=\"e\" style=\"--_col:7 / 13;--_row:4 / 7;\"><div class=\"layout-picture\"></div></div></div></div></div><div class=\"layout-page-number\" data-slot=\"page-number\">5/9</div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
+    },
+    {
+     "changed": {
+      "frame": "wide"
+     },
+     "html": "<div class=\"layout-stage\" inert><section data-show=\"grid\" class=\"layout-page template-specimen\" data-template=\"specimen\" data-frame=\"wide\" data-mode=\"light\"><button type=\"button\" class=\"layout-brand\" data-slot=\"logo\" aria-label=\"사무소 마크\" style=\"--_inset:0.117\"><img class=\"layout-brand__ink\" src=\"../../public/images/brand/mark-ink.png\" alt=\"\"><img class=\"layout-brand__white\" src=\"../../public/images/brand/mark-white.png\" alt=\"\"></button><nav class=\"layout-steps\"><div class=\"layout-steps__track\"><b></b></div><div class=\"layout-steps__group\"><span class=\"layout-steps__name\">첫째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 1</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 2</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 3</span></button></div></div><div class=\"layout-steps__group\" data-state=\"current\"><span class=\"layout-steps__name\">둘째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 4</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"current\"><i></i><span>쪽 5</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 6</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 7</span></button></div></div><div class=\"layout-steps__group\"><span class=\"layout-steps__name\">셋째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 8</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 9</span></button></div></div></nav><div class=\"layout-main\"><header class=\"layout-header\"><h1 class=\"layout-title\" data-slot=\"title\">쪽 제목</h1><p class=\"layout-lead\" data-slot=\"lead\">제목 아래 한 줄: 이 쪽이 말하는 것</p></header><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"a\" style=\"--_col:1 / 5;--_row:1 / 4;\"><div class=\"layout-picture\"></div></div><div class=\"layout-slot\" data-slot=\"b\" style=\"--_col:5 / 9;--_row:1 / 4;\"><div class=\"layout-picture\"></div></div><div class=\"layout-slot\" data-slot=\"c\" style=\"--_col:9 / 13;--_row:1 / 4;\"><div class=\"layout-picture\"></div></div><div class=\"layout-slot\" data-slot=\"d\" style=\"--_col:1 / 7;--_row:4 / 7;\"><div class=\"layout-picture\"></div></div><div class=\"layout-slot\" data-slot=\"e\" style=\"--_col:7 / 13;--_row:4 / 7;\"><div class=\"layout-picture\"></div></div></div></div></div><div class=\"layout-page-number\" data-slot=\"page-number\">5/9</div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
+    },
+    {
+     "changed": {
+      "mode": "dark"
+     },
+     "html": "<div class=\"layout-stage\" inert><section data-show=\"grid\" class=\"layout-page template-specimen\" data-template=\"specimen\" data-frame=\"a3\" data-mode=\"dark\"><button type=\"button\" class=\"layout-brand\" data-slot=\"logo\" aria-label=\"사무소 마크\" style=\"--_inset:0.117\"><img class=\"layout-brand__ink\" src=\"../../public/images/brand/mark-ink.png\" alt=\"\"><img class=\"layout-brand__white\" src=\"../../public/images/brand/mark-white.png\" alt=\"\"></button><nav class=\"layout-steps\"><div class=\"layout-steps__track\"><b></b></div><div class=\"layout-steps__group\"><span class=\"layout-steps__name\">첫째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 1</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 2</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 3</span></button></div></div><div class=\"layout-steps__group\" data-state=\"current\"><span class=\"layout-steps__name\">둘째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\" data-state=\"done\"><i></i><span>쪽 4</span></button><button type=\"button\" class=\"layout-steps__item\" data-state=\"current\"><i></i><span>쪽 5</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 6</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 7</span></button></div></div><div class=\"layout-steps__group\"><span class=\"layout-steps__name\">셋째 묶음</span><div class=\"layout-steps__items\"><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 8</span></button><button type=\"button\" class=\"layout-steps__item\"><i></i><span>쪽 9</span></button></div></div></nav><div class=\"layout-main\"><header class=\"layout-header\"><h1 class=\"layout-title\" data-slot=\"title\">쪽 제목</h1><p class=\"layout-lead\" data-slot=\"lead\">제목 아래 한 줄: 이 쪽이 말하는 것</p></header><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"a\" style=\"--_col:1 / 5;--_row:1 / 4;\"><div class=\"layout-picture\"></div></div><div class=\"layout-slot\" data-slot=\"b\" style=\"--_col:5 / 9;--_row:1 / 4;\"><div class=\"layout-picture\"></div></div><div class=\"layout-slot\" data-slot=\"c\" style=\"--_col:9 / 13;--_row:1 / 4;\"><div class=\"layout-picture\"></div></div><div class=\"layout-slot\" data-slot=\"d\" style=\"--_col:1 / 7;--_row:4 / 7;\"><div class=\"layout-picture\"></div></div><div class=\"layout-slot\" data-slot=\"e\" style=\"--_col:7 / 13;--_row:4 / 7;\"><div class=\"layout-picture\"></div></div></div></div></div><div class=\"layout-page-number\" data-slot=\"page-number\">5/9</div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
+    }
+   ]
+  },
+  {
+   "id": "facts",
+   "variants": [
+    {
+     "changed": {},
+     "html": "<div class=\"layout-stage\" inert data-crop=\".layout-body .layout-facts\"><section class=\"layout-page template-specimen\" data-template=\"specimen\" data-frame=\"a3\" data-mode=\"light\" data-furniture=\"none\"><div class=\"layout-main\"><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"part\" style=\"--_col:5 / 8;--_row:2 / 5;\"><dl class=\"layout-facts\"><div class=\"layout-facts__head\">묶음 이름</div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">값</dd></div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">값</dd></div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">값</dd></div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">값</dd></div></dl></div></div></div></div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
+    },
+    {
+     "changed": {
+      "align": "start"
+     },
+     "html": "<div class=\"layout-stage\" inert data-crop=\".layout-body .layout-facts\"><section class=\"layout-page template-specimen\" data-template=\"specimen\" data-frame=\"a3\" data-mode=\"light\" data-furniture=\"none\"><div class=\"layout-main\"><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"part\" style=\"--_col:5 / 8;--_row:2 / 5;\"><dl class=\"layout-facts\" data-align=\"start\"><div class=\"layout-facts__head\">묶음 이름</div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">값</dd></div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">값</dd></div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">값</dd></div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">값</dd></div></dl></div></div></div></div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
+    },
+    {
+     "changed": {
+      "rules": "none"
+     },
+     "html": "<div class=\"layout-stage\" inert data-crop=\".layout-body .layout-facts\"><section class=\"layout-page template-specimen\" data-template=\"specimen\" data-frame=\"a3\" data-mode=\"light\" data-furniture=\"none\"><div class=\"layout-main\"><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"part\" style=\"--_col:5 / 8;--_row:2 / 5;\"><dl class=\"layout-facts\" data-rules=\"none\"><div class=\"layout-facts__head\">묶음 이름</div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">값</dd></div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">값</dd></div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">값</dd></div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">값</dd></div></dl></div></div></div></div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
+    },
+    {
+     "changed": {
+      "frame": "wide"
+     },
+     "html": "<div class=\"layout-stage\" inert data-crop=\".layout-body .layout-facts\"><section class=\"layout-page template-specimen\" data-template=\"specimen\" data-frame=\"wide\" data-mode=\"light\" data-furniture=\"none\"><div class=\"layout-main\"><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"part\" style=\"--_col:5 / 8;--_row:2 / 5;\"><dl class=\"layout-facts\"><div class=\"layout-facts__head\">묶음 이름</div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">값</dd></div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">값</dd></div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">값</dd></div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">값</dd></div></dl></div></div></div></div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
+    },
+    {
+     "changed": {
+      "mode": "dark"
+     },
+     "html": "<div class=\"layout-stage\" inert data-crop=\".layout-body .layout-facts\"><section class=\"layout-page template-specimen\" data-template=\"specimen\" data-frame=\"a3\" data-mode=\"dark\" data-furniture=\"none\"><div class=\"layout-main\"><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"part\" style=\"--_col:5 / 8;--_row:2 / 5;\"><dl class=\"layout-facts\"><div class=\"layout-facts__head\">묶음 이름</div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">값</dd></div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">값</dd></div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">값</dd></div><div class=\"layout-facts__row\"><dt class=\"layout-facts__key\">항목</dt><dd class=\"layout-facts__value\">값</dd></div></dl></div></div></div></div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
+    }
+   ]
+  },
+  {
+   "id": "number",
+   "variants": [
+    {
+     "changed": {},
+     "html": "<div class=\"layout-stage\" inert data-crop=\".layout-body .layout-number\" data-pad=\"32\"><section class=\"layout-page template-specimen\" data-template=\"specimen\" data-frame=\"a3\" data-mode=\"light\" data-furniture=\"none\"><div class=\"layout-main\"><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"part\" style=\"--_col:6 / 9;--_row:3 / 5;\"><div class=\"layout-number\"><b class=\"layout-number__figure\">1,280</b><span class=\"layout-number__note\">숫자가 무엇인지 한 줄</span></div></div></div></div></div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
+    },
+    {
+     "changed": {
+      "frame": "wide"
+     },
+     "html": "<div class=\"layout-stage\" inert data-crop=\".layout-body .layout-number\" data-pad=\"32\"><section class=\"layout-page template-specimen\" data-template=\"specimen\" data-frame=\"wide\" data-mode=\"light\" data-furniture=\"none\"><div class=\"layout-main\"><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"part\" style=\"--_col:6 / 9;--_row:3 / 5;\"><div class=\"layout-number\"><b class=\"layout-number__figure\">1,280</b><span class=\"layout-number__note\">숫자가 무엇인지 한 줄</span></div></div></div></div></div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
+    },
+    {
+     "changed": {
+      "mode": "dark"
+     },
+     "html": "<div class=\"layout-stage\" inert data-crop=\".layout-body .layout-number\" data-pad=\"32\"><section class=\"layout-page template-specimen\" data-template=\"specimen\" data-frame=\"a3\" data-mode=\"dark\" data-furniture=\"none\"><div class=\"layout-main\"><div class=\"layout-body\"><div class=\"layout-grid\"><div class=\"layout-slot\" data-slot=\"part\" style=\"--_col:6 / 9;--_row:3 / 5;\"><div class=\"layout-number\"><b class=\"layout-number__figure\">1,280</b><span class=\"layout-number__note\">숫자가 무엇인지 한 줄</span></div></div></div></div></div><button type=\"button\" class=\"layout-nav\" data-dir=\"back\">← 이전</button><button type=\"button\" class=\"layout-nav\" data-dir=\"next\">다음 쪽 →</button></section></div>"
     }
    ]
   }

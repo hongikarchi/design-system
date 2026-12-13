@@ -1,0 +1,189 @@
+import {
+  useEffect,
+  useRef,
+  useState,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type Ref,
+} from 'react';
+import '../../lib/ui/ui.css';
+import '../../lib/ui/topics/date.css';
+import { cx, dataProps, uiIcon } from '../../lib/ui/react';
+
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const pad = (n: number) => String(n).padStart(2, '0');
+const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = (s: string) => {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y!, m! - 1, d || 1);
+};
+const addDays = (s: string, n: number) => {
+  const d = parse(s);
+  d.setDate(d.getDate() + n);
+  return iso(d);
+};
+const addMonths = (month: string, n: number) => {
+  const d = parse(month + '-01');
+  d.setMonth(d.getMonth() + n);
+  return iso(d).slice(0, 7);
+};
+const long = (d: Date) => `${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;
+const KEYS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+
+/** 인라인 캘린더 (Inline calendar): a month grid always open on the page; pressing a day chooses it. Registry:
+    `inline-calendar` in src/lib/ui/topics/date.ts. The arrows above step the month; on a day, the arrow keys move a
+    day or a week, into the next or previous month when they cross it. Days with an event carry a dot (with
+    `dots="true"`) and the event's name in their label. Dates are `YYYY-MM-DD`, months `YYYY-MM`. `className`, `ref`
+    and the root's attributes go to the root. */
+export interface InlineCalendarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
+  /** `true` marks the days that have an event with a dot. */
+  dots?: 'true' | 'false';
+  /** The chosen day. Given, it is controlled; left out, the calendar keeps its own from `defaultValue`. */
+  value?: string;
+  defaultValue?: string;
+  /** Called with the day pressed. */
+  onChange?: (value: string) => void;
+  /** The month shown. Given, it is controlled; left out, the calendar keeps its own, starting at `defaultMonth`,
+      the chosen day's month or today's. */
+  month?: string;
+  defaultMonth?: string;
+  /** Called with the month the arrows or the keys step to, or the month of a day pressed outside it. */
+  onMonthChange?: (month: string) => void;
+  /** The events by day, by name (`{ '2026-12-14': '설계 회의' }`). */
+  events?: Record<string, string>;
+  /** Today, marked on the grid; the real today when left out. */
+  today?: string;
+  ref?: Ref<HTMLDivElement>;
+}
+
+export function InlineCalendar({
+  dots = 'true',
+  value,
+  defaultValue,
+  onChange,
+  month,
+  defaultMonth,
+  onMonthChange,
+  events = {},
+  today = iso(new Date()),
+  className,
+  ...rest
+}: InlineCalendarProps) {
+  const [ownValue, setOwnValue] = useState(defaultValue);
+  const chosen = value ?? ownValue;
+  const [ownMonth, setOwnMonth] = useState(defaultMonth ?? (chosen ?? today).slice(0, 7));
+  /* a controlled day set from outside (a date typed in a field) brings its month into view when the month is the
+     calendar's own; checked while rendering, as React's "store the previous value" pattern */
+  const [seen, setSeen] = useState(value);
+  if (value !== seen) {
+    setSeen(value);
+    if (month === undefined && value && value.slice(0, 7) !== ownMonth)
+      setOwnMonth(value.slice(0, 7));
+  }
+  const shown = month ?? ownMonth;
+  const grid = useRef<HTMLDivElement>(null);
+  const focusNext = useRef<string | null>(null);
+  /* after a key or a press, the focus is on that day once the month is drawn */
+  useEffect(() => {
+    if (!focusNext.current) return;
+    grid.current?.querySelector<HTMLButtonElement>(`[data-date="${focusNext.current}"]`)?.focus();
+    focusNext.current = null;
+  });
+  const goMonth = (m: string) => {
+    if (m === shown) return;
+    if (month === undefined) setOwnMonth(m);
+    onMonthChange?.(m);
+  };
+  const choose = (s: string) => {
+    if (value === undefined) setOwnValue(s);
+    onChange?.(s);
+    if (s.slice(0, 7) !== shown) {
+      focusNext.current = s;
+      goMonth(s.slice(0, 7));
+    }
+  };
+  const keys = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const k = KEYS[e.key];
+    const s = e.currentTarget.dataset.date;
+    if (!k || !s) return;
+    e.preventDefault();
+    const to = addDays(s, k);
+    /* a day of this month takes the focus now; a day of another month, once that month is drawn */
+    if (to.slice(0, 7) === shown)
+      grid.current?.querySelector<HTMLButtonElement>(`[data-date="${to}"]`)?.focus();
+    else {
+      focusNext.current = to;
+      goMonth(to.slice(0, 7));
+    }
+  };
+  const first = parse(shown + '-01');
+  const y = first.getFullYear(),
+    m = first.getMonth();
+  const start = new Date(y, m, 1 - first.getDay());
+  const weeks = Math.ceil((first.getDay() + new Date(y, m + 1, 0).getDate()) / 7);
+  const days = Array.from({ length: weeks * 7 }, (_, i) => {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    return d;
+  });
+  const marked = dots === 'true';
+  const title = `${y}년 ${m + 1}월`;
+  return (
+    <div
+      className={cx('ui-inline-calendar', className)}
+      data-month={shown}
+      {...dataProps({ value: chosen, dots: marked ? '' : undefined })}
+      {...rest}
+    >
+      <div className="ui-inline-calendar__head">
+        <button
+          type="button"
+          className="ui-inline-calendar__step"
+          data-step="-1"
+          aria-label="이전 달"
+          onClick={() => goMonth(addMonths(shown, -1))}
+        >
+          {uiIcon('chevron-left')}
+        </button>
+        <b className="ui-inline-calendar__title">{title}</b>
+        <button
+          type="button"
+          className="ui-inline-calendar__step"
+          data-step="1"
+          aria-label="다음 달"
+          onClick={() => goMonth(addMonths(shown, 1))}
+        >
+          {uiIcon('chevron-right')}
+        </button>
+      </div>
+      <div ref={grid} className="ui-inline-calendar__grid" role="group" aria-label={title}>
+        {WD.map((w) => (
+          <span key={w} className="ui-inline-calendar__wd" aria-hidden="true">
+            {w}
+          </span>
+        ))}
+        {days.map((d) => {
+          const s = iso(d);
+          const ev = marked ? events[s] : undefined;
+          return (
+            <button
+              key={s}
+              type="button"
+              className="ui-inline-calendar__day"
+              data-date={s}
+              {...(d.getMonth() !== m ? { 'data-outside': '' } : {})}
+              {...(s === today ? { 'data-today': '', 'aria-current': 'date' as const } : {})}
+              {...(ev ? { 'data-dot': '', title: ev } : {})}
+              aria-pressed={s === chosen}
+              aria-label={long(d) + (ev ? ', ' + ev : '')}
+              onClick={() => choose(s)}
+              onKeyDown={keys}
+            >
+              <span>{d.getDate()}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

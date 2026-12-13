@@ -269,6 +269,7 @@ export const emptyTopic: Topic = {
       props: { layout: ['row', 'stack'] },
       labels: layout,
       parts: { ...base, '켜 둔 조건': 'active-filters' },
+      slots: { children: 'message', props: ['active-filters', 'action'] },
       tokens: roles(),
       render: (p) => noFilter(p),
       stage: () =>
@@ -332,6 +333,7 @@ export const emptyTopic: Topic = {
       props: { layout: ['row', 'stack'], state: ['default', 'denied'] },
       labels: { ...layout, denied: '거절한 뒤' },
       parts: { ...base, 까닭: 'reason' },
+      slots: { children: 'message', props: ['reason', 'action'] },
       tokens: roles('color/ink-4'),
       render: permission,
       stage: () =>
@@ -369,6 +371,7 @@ export const emptyTopic: Topic = {
       props: { layout: ['stack', 'row'] },
       labels: layout,
       parts: base,
+      slots: { children: 'message', props: ['action'] },
       tokens: roles(),
       render: allDone,
       stage: () =>
@@ -398,6 +401,7 @@ export const emptyTopic: Topic = {
       props: { layout: ['stack', 'row'] },
       labels: layout,
       parts: base,
+      slots: { children: 'message', props: ['action'] },
       tokens: roles(),
       render: afterDelete,
       stage: () =>

@@ -383,6 +383,8 @@ export const ai: Topic = {
       props: { state: ['default', 'uploading', 'dropping'] },
       labels: { default: '붙음', uploading: '올리는 중', dropping: '끌어 놓는 중' },
       parts: { '파일 칩': 'file-chip', '진행 막대': 'progress', '놓는 자리': 'drop-zone' },
+      /* slots: none; the files come from a data prop, each with its name and progress */
+      slots: {},
       tokens: [
         'color/ground',
         'color/surface',

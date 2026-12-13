@@ -421,6 +421,7 @@ export const indicators: Topic = {
       diff: { 'inline-error': '틀리기 전에 미리 알린다' },
       props: { type: ['asterisk', 'word'] },
       labels: { asterisk: '별표', word: '낱말' },
+      slots: {},
       tokens: ['color/ink', 'color/ink-3', 'type/small', 'space/1'],
       render: (p) => required(p),
       stage: () =>

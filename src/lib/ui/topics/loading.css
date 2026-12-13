@@ -359,6 +359,14 @@
 .ui-progressive-image[data-placeholder='solid'] .ui-progressive-image__low {
   display: none;
 }
+/* a real picture in either layer (the React component's <img>) fills it, cropped to its shape */
+.ui-progressive-image__low > img,
+.ui-progressive-image__full > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 
 /* ===== top-loading-bar · 상단 로딩 바 =====
    Figma: Loading / Top loading bar   State=Loading|Done  Tone=Accent|Ink
