@@ -1315,6 +1315,17 @@
             "엑스로 닫고 돌아가기"
           ],
           "written": true
+        },
+        {
+          "id": "app-frame",
+          "ko": "앱 틀",
+          "en": "App frame",
+          "keywords": [
+            "왼쪽 메뉴 기둥과 위 막대",
+            "관리 프로그램의 바깥 틀",
+            "옆 기둥, 위 줄, 가운데 화면"
+          ],
+          "written": false
         }
       ],
       "written": true
@@ -1931,17 +1942,6 @@
             "창을 줄이면 판이 접힘"
           ],
           "written": true
-        },
-        {
-          "id": "app-frame",
-          "ko": "앱 틀",
-          "en": "App frame",
-          "keywords": [
-            "왼쪽 메뉴 기둥과 위 막대",
-            "관리 프로그램의 바깥 틀",
-            "옆 기둥, 위 줄, 가운데 화면"
-          ],
-          "written": false
         }
       ],
       "written": true
