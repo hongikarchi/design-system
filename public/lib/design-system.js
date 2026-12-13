@@ -987,6 +987,7 @@
 					children: "title",
 					props: [
 						"leading",
+						"reason",
 						"meta",
 						"trailing"
 					]
