@@ -256,7 +256,7 @@
   gap: var(--space-1);
   min-width: 0;
   overflow: hidden;
-  white-space: nowrap; /* a narrow field (a side column) cuts the day count, never moves the icon down */
+  white-space: nowrap; /* a field narrower than its value (below about 12rem) clips it; the icon never moves down */
   font-family: var(--font-mono);
   letter-spacing: 0;
 }

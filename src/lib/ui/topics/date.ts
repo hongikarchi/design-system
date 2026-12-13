@@ -179,6 +179,7 @@ export const date: Topic = {
       keywords: ['누르면 달력이 뜨는 칸', '달력에서 날짜 고르기', '달력 아이콘 칸'],
       use: '날짜 하나를 달력에서 골라 넣을 때.',
       diff: { 'inline-calendar': '칸을 눌러야 달력이 뜬다', 'date-field': '달력에서 고른다' },
+      needs: ['form'],
       props: { expanded: ['false', 'true'] },
       parts: { 칸: 'field', '달력 판': 'popover', 달력: 'calendar' },
       tokens: ['color/hover', 'color/press', 'color/ink-3', 'color/focus', 'space/1', 'space/2'],
@@ -193,6 +194,7 @@ export const date: Topic = {
       keywords: ['연 월 일을 나눠 치는 칸', '숫자로 날짜 넣기', '화살표 키로 날짜 바꾸기'],
       use: '아는 날짜를 키보드로 빨리 넣을 때.',
       diff: { 'date-picker': '달력 없이 숫자로 친다', 'text-field': '연월일 칸이 나뉜다' },
+      needs: ['form'],
       props: { state: ['default', 'error', 'disabled'] },
       parts: {
         라벨: 'label',
@@ -229,6 +231,7 @@ export const date: Topic = {
       keywords: ['시작과 끝을 고르는 달력', '날짜 두 개 사이가 칠해짐', '며칠간 고르기'],
       use: '시작일과 끝날을 함께 고를 때.',
       diff: { 'date-picker': '두 날짜와 그 사이', 'date-presets': '달력에서 직접 고른다' },
+      needs: ['form'],
       props: { expanded: ['false', 'true'] },
       parts: { 라벨: 'label', 시작: 'start', 끝: 'end', 사이: 'range' },
       /* the start, the end and the days between come from the value; the label is the caller's */
@@ -279,6 +282,7 @@ export const date: Topic = {
       keywords: ['시계 아이콘 칸', '30분 단위 시각 목록', '회의 시각 고르기'],
       use: '정해진 간격의 시각 하나를 고를 때.',
       diff: { 'wheel-picker': '목록에서 고른다', select: '시각을 간격대로 늘어놓는다' },
+      needs: ['form'],
       props: { expanded: ['false', 'true'], state: ['default', 'disabled'] },
       parts: { 칸: 'field', '시각 목록': 'listbox' },
       tokens: [
