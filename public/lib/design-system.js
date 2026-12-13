@@ -4156,7 +4156,7 @@
 			to,
 			mode: "range"
 		});
-		return `<div class="ui-date-range-picker" data-ui="date-range-picker"><span class="ui-label">전시 기간</span><button type="button" class="ui-input ui-date-picker__button" aria-haspopup="dialog" aria-expanded="${open}"${open ? "" : ` popovertarget="${id}"`}><span class="ui-date-range-picker__value"><b>${short$2(from)}</b><i>–</i><b>${short$2(to)}</b><em>${dayCount(from, to)}일</em></span>${icon$28("calendar")}</button>${open ? `<div class="ui-float ui-date-picker__pop" data-static>${cal}<p class="ui-date-range-picker__note">${short$2(from)} – ${short$2(to)} · ${dayCount(from, to)}일</p></div>` : `<div class="ui-float ui-date-picker__pop" id="${id}" popover role="dialog" aria-label="기간 고르기">${cal}<p class="ui-date-range-picker__note">시작일을 고른 뒤 끝날을 고르세요</p></div>`}</div>`;
+		return `<div ${attrs$25("date-range-picker", { expanded: String(open) })} data-ui="date-range-picker"><span class="ui-label">전시 기간</span><button type="button" class="ui-input ui-date-picker__button" aria-haspopup="dialog" aria-expanded="${open}"${open ? "" : ` popovertarget="${id}"`}><span class="ui-date-range-picker__value"><b>${short$2(from)}</b><i>–</i><b>${short$2(to)}</b><em>${dayCount(from, to)}일</em></span>${icon$28("calendar")}</button>${open ? `<div class="ui-float ui-date-picker__pop" data-static>${cal}<p class="ui-date-range-picker__note">${short$2(from)} – ${short$2(to)} · ${dayCount(from, to)}일</p></div>` : `<div class="ui-float ui-date-picker__pop" id="${id}" popover role="dialog" aria-label="기간 고르기">${cal}<p class="ui-date-range-picker__note">시작일을 고른 뒤 끝날을 고르세요</p></div>`}</div>`;
 	};
 	var monthPicker = (p, value = "2026-12") => {
 		const y = +value.slice(0, 4);
@@ -4342,10 +4342,12 @@
 				},
 				props: { expanded: ["false", "true"] },
 				parts: {
+					라벨: "label",
 					시작: "start",
 					끝: "end",
 					사이: "range"
 				},
+				slots: { props: ["label"] },
 				tokens: [
 					"color/ink-2",
 					"color/ink-3",
@@ -4376,6 +4378,7 @@
 					해: "year",
 					달: "month"
 				},
+				slots: {},
 				tokens: [
 					"color/hover",
 					"color/selected",
@@ -4487,6 +4490,7 @@
 					"기간 알약": "preset-chip",
 					"고른 기간": "range-readout"
 				},
+				slots: {},
 				tokens: ["color/ink", "space/1"],
 				wide: true,
 				render: (p) => presetChips(p),

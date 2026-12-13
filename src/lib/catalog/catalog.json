@@ -3528,9 +3528,15 @@
             "expanded": "false"
           },
           "parts": {
+            "라벨": "label",
             "시작": "start",
             "끝": "end",
             "사이": "range"
+          },
+          "slots": {
+            "props": [
+              "label"
+            ]
           },
           "tokens": [
             "color/ink-2",
@@ -3587,6 +3593,7 @@
             "해": "year",
             "달": "month"
           },
+          "slots": {},
           "tokens": [
             "color/hover",
             "color/selected",
@@ -3746,6 +3753,7 @@
             "기간 알약": "preset-chip",
             "고른 기간": "range-readout"
           },
+          "slots": {},
           "tokens": [
             "color/ink",
             "space/1"

@@ -88,7 +88,7 @@ const pickerField = (value: string, open: boolean) => {
 const rangeField = (from: string, to: string, open: boolean) => {
   const id = UI.uid('dr');
   const cal = calendar({ month: from.slice(0, 7), from, to, mode: 'range' });
-  return `<div class="ui-date-range-picker" data-ui="date-range-picker"><span class="ui-label">전시 기간</span><button type="button" class="ui-input ui-date-picker__button" aria-haspopup="dialog" aria-expanded="${open}"${open ? '' : ` popovertarget="${id}"`}><span class="ui-date-range-picker__value"><b>${short(from)}</b><i>–</i><b>${short(to)}</b><em>${dayCount(from, to)}일</em></span>${icon('calendar')}</button>${
+  return `<div ${attrs('date-range-picker', { expanded: String(open) })} data-ui="date-range-picker"><span class="ui-label">전시 기간</span><button type="button" class="ui-input ui-date-picker__button" aria-haspopup="dialog" aria-expanded="${open}"${open ? '' : ` popovertarget="${id}"`}><span class="ui-date-range-picker__value"><b>${short(from)}</b><i>–</i><b>${short(to)}</b><em>${dayCount(from, to)}일</em></span>${icon('calendar')}</button>${
     open
       ? `<div class="ui-float ui-date-picker__pop" data-static>${cal}<p class="ui-date-range-picker__note">${short(from)} – ${short(to)} · ${dayCount(from, to)}일</p></div>`
       : `<div class="ui-float ui-date-picker__pop" id="${id}" popover role="dialog" aria-label="기간 고르기">${cal}<p class="ui-date-range-picker__note">시작일을 고른 뒤 끝날을 고르세요</p></div>`
@@ -230,7 +230,9 @@ export const date: Topic = {
       use: '시작일과 끝날을 함께 고를 때.',
       diff: { 'date-picker': '두 날짜와 그 사이', 'date-presets': '달력에서 직접 고른다' },
       props: { expanded: ['false', 'true'] },
-      parts: { 시작: 'start', 끝: 'end', 사이: 'range' },
+      parts: { 라벨: 'label', 시작: 'start', 끝: 'end', 사이: 'range' },
+      /* the start, the end and the days between come from the value; the label is the caller's */
+      slots: { props: ['label'] },
       tokens: [
         'color/ink-2',
         'color/ink-3',
@@ -254,6 +256,8 @@ export const date: Topic = {
       diff: { 'date-picker': '날이 아니라 달을 고른다' },
       props: { state: ['default', 'hover'] },
       parts: { 해: 'year', 달: 'month' },
+      /* slots: none; the year and the twelve months are drawn from the value */
+      slots: {},
       tokens: [
         'color/hover',
         'color/selected',
@@ -331,6 +335,8 @@ export const date: Topic = {
         'segmented-control': '고르면 날짜가 바뀐다',
       },
       parts: { '기간 알약': 'preset-chip', '고른 기간': 'range-readout' },
+      /* slots: none; the chips come from a data prop, and the readout of the dates is the caller's own line */
+      slots: {},
       tokens: ['color/ink', 'space/1'],
       wide: true,
       render: (p) => presetChips(p),
