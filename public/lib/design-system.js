@@ -289,7 +289,7 @@
 	})[c]);
 	var uid = 0;
 	UI.uid = (p = "u") => `${p}-${++uid}`;
-	UI.countWords = (n, words = `${n}개`) => `<span class="ui-vh"> ${words}</span><span aria-hidden="true">${n}</span>`;
+	UI.countWords = (n, words = `${n}개`) => `<span class="ui-vh"> ${UI.esc(words)}</span><span aria-hidden="true">${n}</span>`;
 	UI.attrs = (id, p = {}, more = "") => `class="${UI.prefix(id)}${id}${more ? " " + more : ""}"` + Object.entries(p).map(([k, v]) => v === void 0 || v === null ? "" : ` data-${k}="${UI.esc(v)}"`).join("");
 	UI.icons = icons;
 	UI.icon = icon$32;
@@ -11666,7 +11666,7 @@
 	UI.part("like-button", (el) => on$19(el, "click", () => {
 		const now = el.getAttribute("aria-pressed") !== "true", c = $$18(".ui-like-button__count", el);
 		el.setAttribute("aria-pressed", String(now));
-		if (c) c.innerHTML = UI.countWords(Number($$18("[aria-hidden]", c).textContent) + (now ? 1 : -1));
+		if (c) c.innerHTML = UI.countWords(Number(($$18("[aria-hidden]", c) ?? c).textContent) + (now ? 1 : -1));
 		el.classList.remove("is-popped");
 		el.offsetWidth;
 		if (now) el.classList.add("is-popped");

@@ -1,7 +1,7 @@
 import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
-import { countText, cx, dataProps, uiIcon } from '../../lib/ui/react';
+import { uiCountWords, cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { statusSigns, statusWords, type WorkStatus } from '../status-tag/StatusTag';
 
 /** 상태별 개수 (Status count): a status with the number of items in it; pressing it filters the list to that status.
@@ -35,7 +35,7 @@ export function StatusCount({
   onSelectedChange,
   state = 'default',
   count,
-  countLabel = (n) => `${n}개`,
+  countLabel,
   children,
   className,
   disabled,
@@ -65,7 +65,7 @@ export function StatusCount({
       <span className="ui-status-count__label">
         {children === '' || children == null ? statusWords[status] : children}
       </span>
-      <span className="ui-status-count__count">{countText(count, countLabel)}</span>
+      <span className="ui-status-count__count">{uiCountWords(count, countLabel)}</span>
     </button>
   );
 }

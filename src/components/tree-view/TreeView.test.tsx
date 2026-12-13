@@ -38,8 +38,16 @@ test('a shown state is drawn on the selected row', () => {
 });
 
 test("a branch's count is shown as digits and read with its words, which the caller may change", () => {
-  const html = renderToStaticMarkup(<TreeView items={items} countLabel={(n) => `${n}장`} />);
-  expect(html).toMatch(
-    /<span class="ui-tree-view__count"><span class="ui-vh"> \d+장<\/span><span aria-hidden="true">\d+<\/span><\/span>/,
+  const count = (words: string, digits: number) =>
+    `<span class="ui-tree-view__count"><span class="ui-vh"> ${words}</span><span aria-hidden="true">${digits}</span></span>`;
+  const one = (node: TreeNode, label?: (n: number) => string) =>
+    renderToStaticMarkup(<TreeView items={[node]} countLabel={label} />);
+  const branch = { label: '도면', children: [{ label: '배치도' }, { label: '평면도' }] };
+  expect(one(branch)).toContain(count('2개', 2));
+  expect(one(branch, (n) => `${n}장`)).toContain(count('2장', 2));
+  // a count given overrides the number of children; a word is shown and read as given
+  expect(one({ ...branch, count: 5 })).toContain(count('5개', 5));
+  expect(one({ ...branch, count: '많음' })).toContain(
+    '<span class="ui-tree-view__count">많음</span>',
   );
 });

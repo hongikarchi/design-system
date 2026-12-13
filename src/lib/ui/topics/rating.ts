@@ -514,7 +514,11 @@ UI.part('like-button', (el) =>
     const now = el.getAttribute('aria-pressed') !== 'true',
       c = $('.ui-like-button__count', el);
     el.setAttribute('aria-pressed', String(now));
-    if (c) c.innerHTML = UI.countWords(Number($('[aria-hidden]', c).textContent) + (now ? 1 : -1));
+    // the shown digits; plain digits too, as markup drawn before the hidden words had them
+    if (c)
+      c.innerHTML = UI.countWords(
+        Number(($('[aria-hidden]', c) ?? c).textContent) + (now ? 1 : -1),
+      );
     el.classList.remove('is-popped');
     void el.offsetWidth;
     if (now) el.classList.add('is-popped');

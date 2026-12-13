@@ -8,7 +8,7 @@ import {
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/list-views.css';
-import { countText, cx, dataProps, uiIcon } from '../../lib/ui/react';
+import { uiCountWords, cx, dataProps, uiIcon } from '../../lib/ui/react';
 
 /** One row of a tree: a leaf, or a branch when it has children. */
 export interface TreeNode {
@@ -99,7 +99,7 @@ export function TreeView({
             <span className="ui-tree-view__name">{n.label}</span>
             {branch && (
               <span className="ui-tree-view__count">
-                {countText(n.count ?? n.children!.length, countLabel)}
+                {uiCountWords(n.count ?? n.children!.length, countLabel)}
               </span>
             )}
           </button>

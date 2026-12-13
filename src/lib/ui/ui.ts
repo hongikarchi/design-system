@@ -10,7 +10,7 @@
      UI.icon(name)       -> a line icon on a 24 unit grid (lucide; scripts/import-icons.ts)   UI.icons({ name: "<path .../>" }) adds more
      UI.pic()            -> a plain grey box that stands for a picture (any name argument is ignored)
      UI.esc(text)        UI.uid(prefix)
-     UI.countWords(n)    -> a count shown as digits and read with its words (" 3개"): the words visually hidden first,
+     UI.countWords(n, words?) -> a count shown as digits and read with its words (" 3개", words as text): hidden first,
                             the digits hidden from screen readers (style the digits' user-select where it is shown)
    Behaviour (behaviours.ts)
      UI.part(name, fn)   fn(element) runs once for every [data-ui~="name"]; UI.init(root) wires a subtree
@@ -293,7 +293,7 @@ UI.esc = (s) =>
 let uid = 0;
 UI.uid = (p = 'u') => `${p}-${++uid}`;
 UI.countWords = (n, words = `${n}개`) =>
-  `<span class="ui-vh"> ${words}</span><span aria-hidden="true">${n}</span>`;
+  `<span class="ui-vh"> ${UI.esc(words)}</span><span aria-hidden="true">${n}</span>`;
 
 UI.attrs = (id, p = {}, more = '') =>
   `class="${UI.prefix(id)}${id}${more ? ' ' + more : ''}"` +
