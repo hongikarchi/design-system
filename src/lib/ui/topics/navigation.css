@@ -703,11 +703,17 @@ dialog.ui-drawer.is-closing {
   min-width: 0;
   min-height: 0;
   overflow: auto;
-  padding: var(--space-4);
+  --_frame-pad: var(
+    --space-4
+  ); /* the screen's padding, which a sticky header put first reaches over */
+  padding: var(--_frame-pad);
 }
+/* a sticky header sticks at the scroller's padding edge, so it is pulled up by the screen's padding as well: it stands
+   at the screen's top edge before and after the screen scrolls (scripts/check/frame-sticky.ts measures it) */
 .ui-app-frame__screen > .ui-sticky-header:first-child {
+  top: calc(-1 * var(--_frame-pad));
   width: auto;
-  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) 0;
+  margin: calc(-1 * var(--_frame-pad)) calc(-1 * var(--_frame-pad)) 0;
   padding-inline: var(--space-4);
 }
 /* a sticky header in the top bar is the bar's title (the open project): it takes the room the bar's other parts leave,
@@ -819,8 +825,8 @@ dialog.ui-drawer.is-closing {
   zoom: var(--_k);
 }
 .ui-app-frame[data-static] .ui-app-frame__screen {
+  --_frame-pad: 0px;
   gap: 0;
-  padding: 0;
 }
 
 /* frames for the samples of this topic */
