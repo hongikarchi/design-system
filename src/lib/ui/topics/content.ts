@@ -86,7 +86,7 @@ const filePath = (p: Props, path?: string, note?: string) => {
     size: 's',
     icon: 'only',
     glyph: copied ? 'check' : 'copy',
-    label: copied ? copiedLabel : copyLabel(last),
+    label: copied ? copiedLabel : esc(copyLabel(last)),
     state: bState,
   });
   const noteText = note ?? (folder ? '현장에서 찍은 사진을 모아 두는 곳' : '현장에서 찍은 원본');

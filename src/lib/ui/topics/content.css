@@ -406,10 +406,10 @@
   max-width: 100%;
 }
 .ui-file-path__dir:not(:empty) {
-  min-width: 2ch;
+  min-width: 3ch;
 }
 .ui-file-path__dir:not(:empty) + .ui-file-path__name {
-  max-width: calc(100% - 2ch);
+  max-width: calc(100% - 3ch);
 }
 .ui-file-path__head {
   min-width: 0;

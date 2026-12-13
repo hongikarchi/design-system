@@ -6,6 +6,7 @@ import {
   type ButtonHTMLAttributes,
   type MouseEvent,
   type ReactNode,
+  type Ref,
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
@@ -39,6 +40,8 @@ export interface FilePathProps extends Omit<
   /** The class of the line's box; every other element prop (ref, aria-*, handlers) goes to the copy button, the
       element a person acts on. */
   className?: string;
+  /** The copy button. */
+  ref?: Ref<HTMLButtonElement>;
 }
 
 export function FilePath({
