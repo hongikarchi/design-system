@@ -152,88 +152,90 @@ export function KanbanBoard({
   };
   return (
     <div className={cx('ui-kanban-board', className)} {...dataProps({ state })} {...rest}>
-      {shown.map((lane, li) => (
-        <section
-          key={lane.id}
-          className="ui-kanban-board__lane"
-          aria-label={laneName(lane, li)}
-          {...(over === lane.id ? { 'data-over': 'true' } : {})}
-          onDragOver={(e: DragEvent<HTMLElement>) => {
-            if (!dragged) return;
-            e.preventDefault();
-            setOver(lane.id);
-          }}
-          onDragLeave={() => setOver((o) => (o === lane.id ? null : o))}
-          onDrop={(e: DragEvent<HTMLElement>) => {
-            e.preventDefault();
-            setOver(null);
-            /* the card is drawn anew in its lane, so the dragend of the one taken away never comes */
-            setDragged(null);
-            if (dragged) move(dragged, lane.id);
-          }}
-        >
-          <h3 className="ui-kanban-board__head">
-            {lane.title}
-            <span className="ui-kanban-board__count">{lane.cards.length}</span>
-          </h3>
-          <div className="ui-kanban-board__cards">
-            {lane.cards.map((c, ci) => {
-              const open = {
-                ref: (el: HTMLElement | null) => {
-                  if (el) opens.current.set(c.id, el);
-                  else opens.current.delete(c.id);
-                },
-                className: 'ui-kanban-board__open',
-                draggable: false,
-                'aria-label': c['aria-label'],
-                'aria-describedby': hint,
-                'aria-keyshortcuts': 'Shift+ArrowLeft Shift+ArrowRight',
-                onClick: (e: MouseEvent<HTMLElement>) => {
-                  c.onOpen?.(e);
-                  onOpen?.(c.id, e);
-                },
-                onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
-                  const step = laneStep(e);
-                  if (!step) return;
-                  e.preventDefault();
-                  const to = shown[li + step];
-                  if (to) move(c.id, to.id);
-                },
-                children: c.title,
-              };
-              const action =
-                typeof c.action === 'function'
-                  ? c.action({ lane, lanes: shown, moveTo: (to) => move(c.id, to) })
-                  : c.action;
-              return (
-                <div
-                  key={c.id}
-                  className={cx('ui-kanban-board__card', last === c.id && 'is-moved')}
-                  draggable="true"
-                  {...(dragged === c.id || (state === 'dragging' && li === 0 && ci === 0)
-                    ? { 'data-state': 'dragging' }
-                    : {})}
-                  onDragStart={(e: DragEvent<HTMLDivElement>) => {
-                    setDragged(c.id);
-                    e.dataTransfer.effectAllowed = 'move';
-                  }}
-                  onDragEnd={() => {
-                    setDragged(null);
-                    setOver(null);
-                  }}
-                >
-                  {c.href !== undefined ? (
-                    <a {...open} href={c.href} target={c.target} rel={c.rel} />
-                  ) : (
-                    <button type="button" {...open} />
-                  )}
-                  {action != null && <span className="ui-kanban-board__action">{action}</span>}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      ))}
+      <div className="ui-kanban-board__lanes">
+        {shown.map((lane, li) => (
+          <section
+            key={lane.id}
+            className="ui-kanban-board__lane"
+            aria-label={laneName(lane, li)}
+            {...(over === lane.id ? { 'data-over': 'true' } : {})}
+            onDragOver={(e: DragEvent<HTMLElement>) => {
+              if (!dragged) return;
+              e.preventDefault();
+              setOver(lane.id);
+            }}
+            onDragLeave={() => setOver((o) => (o === lane.id ? null : o))}
+            onDrop={(e: DragEvent<HTMLElement>) => {
+              e.preventDefault();
+              setOver(null);
+              /* the card is drawn anew in its lane, so the dragend of the one taken away never comes */
+              setDragged(null);
+              if (dragged) move(dragged, lane.id);
+            }}
+          >
+            <h3 className="ui-kanban-board__head">
+              {lane.title}
+              <span className="ui-kanban-board__count">{lane.cards.length}</span>
+            </h3>
+            <div className="ui-kanban-board__cards">
+              {lane.cards.map((c, ci) => {
+                const open = {
+                  ref: (el: HTMLElement | null) => {
+                    if (el) opens.current.set(c.id, el);
+                    else opens.current.delete(c.id);
+                  },
+                  className: 'ui-kanban-board__open',
+                  draggable: false,
+                  'aria-label': c['aria-label'],
+                  'aria-describedby': hint,
+                  'aria-keyshortcuts': 'Shift+ArrowLeft Shift+ArrowRight',
+                  onClick: (e: MouseEvent<HTMLElement>) => {
+                    c.onOpen?.(e);
+                    onOpen?.(c.id, e);
+                  },
+                  onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
+                    const step = laneStep(e);
+                    if (!step) return;
+                    e.preventDefault();
+                    const to = shown[li + step];
+                    if (to) move(c.id, to.id);
+                  },
+                  children: c.title,
+                };
+                const action =
+                  typeof c.action === 'function'
+                    ? c.action({ lane, lanes: shown, moveTo: (to) => move(c.id, to) })
+                    : c.action;
+                return (
+                  <div
+                    key={c.id}
+                    className={cx('ui-kanban-board__card', last === c.id && 'is-moved')}
+                    draggable="true"
+                    {...(dragged === c.id || (state === 'dragging' && li === 0 && ci === 0)
+                      ? { 'data-state': 'dragging' }
+                      : {})}
+                    onDragStart={(e: DragEvent<HTMLDivElement>) => {
+                      setDragged(c.id);
+                      e.dataTransfer.effectAllowed = 'move';
+                    }}
+                    onDragEnd={() => {
+                      setDragged(null);
+                      setOver(null);
+                    }}
+                  >
+                    {c.href !== undefined ? (
+                      <a {...open} href={c.href} target={c.target} rel={c.rel} />
+                    ) : (
+                      <button type="button" {...open} />
+                    )}
+                    {action != null && <span className="ui-kanban-board__action">{action}</span>}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
       <p className="ui-vh" id={hint}>
         Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.
       </p>

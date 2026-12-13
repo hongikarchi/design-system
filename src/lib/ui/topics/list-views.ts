@@ -68,7 +68,8 @@ const carousel = (
     ${p.controls === 'arrows' ? `<button type="button" class="ui-carousel__step" data-step="-1" aria-label="이전">${icon('chevron-left')}</button><button type="button" class="ui-carousel__step" data-step="1" aria-label="다음">${icon('chevron-right')}</button>` : ''}
     <div class="ui-carousel__dots" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => `<i${i === 0 ? ' data-on' : ''}></i>`).join('')}</div></div>`;
 
-/* kanban board: one column per state. A card is a box (div, draggable) holding its open control, a button or a link
+/* kanban board: one column per state, all in one row whatever their number (on a narrow board one lane wide, scrolled
+   sideways lane by lane). A card is a box (div, draggable) holding its open control, a button or a link
    stretched over the box, and beside it, never inside it, its action corner: here a kebab whose menu moves the card to
    a lane. A press opens the card; Shift with the left or right arrow on it moves it a lane (the hint each card is
    described by says so), and the move is read out in the polite line at the end. */
@@ -87,7 +88,7 @@ const kanbanMenu = (t: string, c: number, id = UI.uid('kanban-menu')) =>
     .join('')}</div></span>`;
 const kanban = (p: Props) => {
   const hint = UI.uid('kanban-hint');
-  return `<div ${attrs('kanban-board', p)} data-ui="kanban">${lanes
+  return `<div ${attrs('kanban-board', p)} data-ui="kanban"><div class="ui-kanban-board__lanes">${lanes
     .map(
       ([name, cards], c) =>
         `<section class="ui-kanban-board__lane" aria-label="${name}"><h3 class="ui-kanban-board__head">${name}<span class="ui-kanban-board__count">${cards.length}</span></h3><div class="ui-kanban-board__cards">${cards
@@ -99,7 +100,7 @@ const kanban = (p: Props) => {
     )
     .join(
       '',
-    )}<p class="ui-vh" id="${hint}">Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.</p><p class="ui-vh" aria-live="polite"></p></div>`;
+    )}</div><p class="ui-vh" id="${hint}">Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.</p><p class="ui-vh" aria-live="polite"></p></div>`;
 };
 
 /* timeline: what happened, newest first, on one line */
