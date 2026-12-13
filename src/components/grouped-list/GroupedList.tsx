@@ -9,7 +9,8 @@ export interface GroupedListRow {
   title: ReactNode;
   meta?: ReactNode;
   /** The value at the row's end, after the title and its meta (an amount, a size): right-aligned in tabular figures
-      (ui-tabular), so the values of stacked rows line up. Kept out of the meta, which is for a time or a note. */
+      (ui-tabular), so the values of stacked rows line up. Kept out of the meta, which is for a time or a note. In a
+      `plain` list the values line up when every row ends with the same kind of `action`. An empty string is no value. */
   value?: ReactNode;
   /** Where the row goes. In a `button` list the row is then a link (<a>) and not a button; in a `plain` list the
       title is the link. */
@@ -34,6 +35,9 @@ export interface GroupedListGroup {
   /** The group's own data attributes (`'data-stage': 'review'`), written on its section. */
   [data: `data-${string}`]: string | number | boolean | undefined;
 }
+
+/** whether a row's value is drawn: left out, null and the empty string are no value (as in the registry) */
+const hasIt = (v: ReactNode) => v != null && v !== '' && v !== false;
 
 /** only the data-* of a loosely typed object */
 const dataOf = (o: object) =>
@@ -114,7 +118,7 @@ export function GroupedList({
         fold,
         lines,
         'has-note': hasNote ?? String(groups.some((g) => g.note != null)),
-        'has-value': hasValue ?? String(groups.some((g) => g.rows.some((r) => r.value != null))),
+        'has-value': hasValue ?? String(groups.some((g) => g.rows.some((r) => hasIt(r.value)))),
       })}
       tabIndex={0}
       role="region"
@@ -162,7 +166,7 @@ export function GroupedList({
                 const metaEl = meta !== undefined && (
                   <span className="ui-grouped-list__meta">{meta}</span>
                 );
-                const valueEl = value != null && (
+                const valueEl = hasIt(value) && (
                   <span className="ui-grouped-list__value ui-tabular">{value}</span>
                 );
                 // with two lines the meta goes under the title, inside the text

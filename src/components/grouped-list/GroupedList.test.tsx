@@ -286,3 +286,49 @@ test("a row's value sits at its end, after the meta and before the action, in ta
   );
   expect(none).toContain('data-has-value="false"');
 });
+
+test('a link row ends with its value too, and an empty value draws nothing', () => {
+  const html = renderToStaticMarkup(
+    <GroupedList
+      groups={[
+        {
+          id: 'g',
+          title: '결제',
+          rows: [
+            { id: 'a', title: '설계비', href: '#a', value: '1,200,000원' },
+            { id: 'b', title: '감리비', value: '' },
+          ],
+        },
+      ]}
+    />,
+  );
+  expect(html).toMatch(
+    /<a class="ui-grouped-list__row" href="#a"><span class="ui-grouped-list__title">설계비<\/span><span class="ui-grouped-list__value ui-tabular">1,200,000원<\/span><\/a>/,
+  );
+  expect(html.match(/ui-grouped-list__value/g)).toHaveLength(1);
+  const empty = renderToStaticMarkup(
+    <GroupedList
+      groups={[{ id: 'g', title: '결제', rows: [{ id: 'b', title: '감리비', value: '' }] }]}
+    />,
+  );
+  expect(empty).toContain('data-has-value="false"');
+});
+
+test('values with two-line rows, button and plain, are what the registry draws', () => {
+  const entry = listViews.items.find((it) => it.id === 'grouped-list')!;
+  for (const row of ['button', 'plain']) {
+    const p = {
+      header: 'sticky',
+      row,
+      fold: 'true',
+      lines: 'two',
+      'has-note': 'false',
+      'has-value': 'true',
+    };
+    const want = own(entry.render!(p))
+      .replace(/ data-ui="grouped-list( pick)?"( data-current="true")?/, '')
+      .replace(/ data-pick/g, '')
+      .replace(/<\/div>$/, '');
+    expect(idless(renderToStaticMarkup(sample(p)))).toBe(idless(want));
+  }
+});
