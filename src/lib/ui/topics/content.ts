@@ -12,8 +12,9 @@
    text in a <label> around it (the samples); the part markdown-view below names a bare one (GitHub's
    "<input> text") from its item's text, and a React host does the same. */
 import { UI, type Topic, type Props } from '../ui';
+import { copiedLabel, copyLabel, copySaid, copyText, splitPath } from './content-path';
 
-const { attrs, icon, pic, $$ } = UI;
+const { attrs, icon, pic, esc, $, $$, on } = UI;
 
 /* one task of a task list: the checkbox inside its label, as a markdown renderer can be told to write it.
    The forced state goes on the first box only, and only on a box that can be pressed. */
@@ -68,6 +69,30 @@ const commentItem = (
   return `<article ${attrs('comment-item', p)}><span class="ui-avatar" data-size="m" aria-hidden="true">${who[0]}</span><div class="ui-comment-item__main"><header class="ui-comment-item__head"><b class="ui-comment-item__author">${who}</b><time class="ui-comment-item__time" datetime="${c.at ?? '2026-12-14T09:20'}">${c.time ?? '2시간 전'}</time></header>${markdownView({ density: 'compact', tasks: 'read-only' }, body)}${media}</div></article>`;
 };
 UI.commentItem = commentItem;
+
+/* file-path: the kind's sign, the path in mono, the copy button (the ghost icon button of the basics), and a
+   short note under the path. A long path is cut as the middle truncation of 글자 다루기 cuts a name (content-path.ts):
+   its folders first, then its last name's head, never the extension. The whole path is in the title and is
+   what is copied; the button is named after the last name, so several paths in a list are told apart. */
+const filePath = (p: Props, path?: string, note?: string) => {
+  const folder = p.kind === 'folder';
+  const full =
+    path ?? (folder ? '자료/2026-12/현장 사진/' : '자료/2026-12/현장 사진/남쪽 입면.jpg');
+  const { dir, head, tail, last } = splitPath(full);
+  const copied = p.state === 'copied';
+  const bState = p.state === 'hover' || p.state === 'focus' ? p.state : 'default';
+  const button = UI.button({
+    variant: 'ghost',
+    size: 's',
+    icon: 'only',
+    glyph: copied ? 'check' : 'copy',
+    label: copied ? copiedLabel : esc(copyLabel(last)),
+    state: bState,
+  });
+  const noteText = note ?? (folder ? '현장에서 찍은 사진을 모아 두는 곳' : '현장에서 찍은 원본');
+  return `<div ${attrs('file-path', p)} data-ui="file-path" data-path="${esc(full)}">${icon(folder ? 'folder' : 'file')}<code class="ui-file-path__path" title="${esc(full)}"><span class="ui-file-path__dir">${esc(dir)}</span><span class="ui-file-path__name"><span class="ui-file-path__head">${esc(head)}</span><span class="ui-file-path__tail">${esc(tail)}</span></span></code>${button}<span class="ui-file-path__note">${esc(noteText)}</span></div>`;
+};
+UI.filePath = filePath;
 
 export const content: Topic = {
   id: 'content',
@@ -204,6 +229,47 @@ export const content: Topic = {
           { body: '<p>검토 자료를 올립니다. <a href="#">회의 기록</a>도 봐 주세요.</p>' },
         ),
     },
+    {
+      id: 'file-path',
+      ko: '파일 경로 줄',
+      en: 'File path',
+      also: ['경로', '파일 위치', '폴더 경로'],
+      keywords: [
+        '고정폭 글자 경로',
+        '복사 단추가 붙은 경로',
+        '폴더 위치 한 줄',
+        '경로 아래 짧은 설명',
+      ],
+      use: '파일이나 폴더가 어디 있는지 한 줄로 보이고, 눌러서 그 경로를 복사하게 할 때.',
+      diff: {
+        'copy-link': '웹 주소가 아니라 파일이 있는 자리',
+        truncation: '긴 경로를 가운데에서 줄이고 복사까지 한다',
+      },
+      props: {
+        kind: ['file', 'folder'],
+        state: ['default', 'hover', 'focus', 'copied'],
+      },
+      labels: { kind: '가리키는 것', file: '파일', folder: '폴더', copied: '복사됨' },
+      parts: { 표지: 'sign', 경로: 'path', '복사 단추': 'copy-button', 설명: 'note' },
+      slots: { children: 'path', props: ['note'] },
+      tokens: [
+        'color/hover',
+        'color/press',
+        'color/ink',
+        'color/ink-3',
+        'color/ok',
+        'font/mono',
+        'type/label',
+        'space/2',
+        'size/control-s',
+        'radius/s',
+        'motion/fast',
+      ],
+      wide: true,
+      render: (p) => filePath(p),
+      stage: () =>
+        `<div class="demo-content-stack">${filePath({ kind: 'folder' })}${filePath({ kind: 'file' }, '자료/2026-12/현장 사진/남쪽 입면 확대 사진 원본.jpg', '가장 최근 사진')}</div>`,
+    },
   ],
 };
 
@@ -220,5 +286,32 @@ UI.part('markdown-view', (el) => {
     }
     text = text.trim();
     if (text) box.setAttribute('aria-label', text);
+  });
+});
+
+/* file-path: the button copies the whole path, says so, and shows a check for a moment */
+UI.part('file-path', (el) => {
+  if (el.dataset.state === 'copied') return; /* a still specimen */
+  const b = $('.ui-button', el);
+  if (!b) return;
+  const glyph = b.innerHTML,
+    name = b.getAttribute('aria-label') || '';
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  on(b, 'click', () => {
+    copyText(el.dataset.path!, b).then((ok) => {
+      UI.toast(copySaid(ok), {
+        type: ok ? 'success' : 'danger',
+      });
+      if (!ok) return;
+      el.dataset.state = 'copied';
+      b.innerHTML = icon('check');
+      b.setAttribute('aria-label', copiedLabel);
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        el.dataset.state = 'default';
+        b.innerHTML = glyph;
+        b.setAttribute('aria-label', name);
+      }, 1600);
+    });
   });
 });

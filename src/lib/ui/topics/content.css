@@ -364,3 +364,76 @@
   font-size: var(--type-small);
   color: var(--color-ink-3);
 }
+
+/* ===== file-path · 파일 경로 줄 =====
+   Figma: Text and photos / File path   Kind=File|Folder  State=Default|Hover|Focus|Copied
+   The sign in the third grey, the path in mono at the label size, the ghost icon button of the basics at the
+   small size, the note under the path in the third grey. A long path cuts its folders, then its name, never the extension.
+   Hover and focus are the copy button's; copied shows the check in the state colour of success. */
+.ui-file-path {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+}
+.ui-file-path > .ui-icon {
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-ink-3);
+}
+.ui-file-path__path {
+  display: flex;
+  min-width: 0;
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+/* the folders shrink first, down to an ellipsis that says some are hidden; the last name keeps its width until the
+   folders are gone, then its head shrinks; its tail (the extension, a folder's slash) stays whole */
+.ui-file-path__dir {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ui-file-path__name {
+  flex: none;
+  display: flex;
+  max-width: 100%;
+}
+.ui-file-path__dir:not(:empty) {
+  min-width: 3ch;
+}
+.ui-file-path__dir:not(:empty) + .ui-file-path__name {
+  max-width: calc(100% - 3ch);
+}
+.ui-file-path__head {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ui-file-path__tail {
+  flex: none;
+}
+.ui-file-path__note {
+  grid-column: 2 / 4;
+  color: var(--color-ink-3);
+  font-size: var(--type-label);
+}
+/* the forced focus is the button's ring (UI.button draws it); the line itself takes none */
+.ui-file-path[data-state='focus'] {
+  outline: 0;
+}
+.ui-file-path[data-state='copied'] .ui-button .ui-icon {
+  color: var(--color-ok);
+}
+.demo-content-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+}
