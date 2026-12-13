@@ -260,3 +260,102 @@
   background: var(--color-ground-2);
   font-weight: 600;
 }
+
+/* ===== comment-item · 댓글 한 개 =====
+   Figma: Text and photos / Comment item   Media=None|Photos|File  State=Default|Selected
+   The avatar of the basics, the author in weight 600 and the time in the third grey, the body a compact
+   markdown view. Photos are square thumbnails in hairlines; a file is a hairline row with its size in mono.
+   Selected is the comment a link points to: the faint ground of a selected row, no side bar. */
+.ui-comment-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0 var(--space-2);
+  width: 100%;
+  padding: var(--space-2);
+  border-radius: var(--radius-s);
+}
+.ui-comment-item[data-state='selected'],
+.ui-comment-item:target {
+  background: var(--color-selected);
+}
+.ui-comment-item__main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.ui-comment-item__main > .ui-markdown-view {
+  align-self: stretch;
+}
+.ui-comment-item__head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  line-height: 1.5;
+}
+.ui-comment-item__author {
+  font-size: var(--type-body);
+  font-weight: 600;
+}
+.ui-comment-item__time {
+  color: var(--color-ink-3);
+  font-size: var(--type-label);
+}
+.ui-comment-item__photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.ui-comment-item__photo {
+  width: 4.5rem;
+  height: 4.5rem;
+  overflow: hidden;
+  border: var(--line-hair) solid var(--color-line-2);
+  border-radius: var(--radius-s);
+  transition: border-color var(--motion-fast);
+}
+.ui-comment-item__photo:hover {
+  border-color: var(--color-ink-3);
+}
+.ui-comment-item__photo .ui-pic {
+  display: block;
+}
+.ui-comment-item__file {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  height: var(--size-control-s);
+  padding: 0 var(--space-2);
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--type-label);
+  text-decoration: none;
+  transition: background var(--motion-fast);
+}
+.ui-comment-item__file:hover {
+  background: var(--color-hover);
+}
+.ui-comment-item__file > .ui-icon {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--color-ink-3);
+}
+.ui-comment-item__file-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-comment-item__file > i {
+  flex: none;
+  font-style: normal;
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}

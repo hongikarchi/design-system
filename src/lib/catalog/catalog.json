@@ -9907,6 +9907,87 @@
             "line/hair",
             "motion/fast"
           ]
+        },
+        {
+          "id": "comment-item",
+          "ko": "댓글 한 개",
+          "en": "Comment item",
+          "also": [
+            "댓글",
+            "코멘트",
+            "답글"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "프로필과 이름과 시간",
+            "댓글 본문",
+            "사진이 붙은 댓글",
+            "파일이 붙은 댓글"
+          ],
+          "use": "한 사람이 남긴 글 하나를 쓴 사람, 때, 본문, 사진이나 파일과 함께 보일 때.",
+          "diff": {
+            "timeline": "일어난 일이 아니라 사람이 쓴 글",
+            "list": "줄이 아니라 본문까지 다 보인다"
+          },
+          "figma": {
+            "component": "Text and photos / Comment item",
+            "properties": {
+              "Media": [
+                "None",
+                "Photos",
+                "File"
+              ],
+              "State": [
+                "Default",
+                "Selected"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-comment-item",
+            "attributes": {
+              "data-media": [
+                "none",
+                "photos",
+                "file"
+              ],
+              "data-state": [
+                "default",
+                "selected"
+              ]
+            }
+          },
+          "defaults": {
+            "media": "none",
+            "state": "default"
+          },
+          "parts": {
+            "프로필": "avatar",
+            "쓴 사람": "author",
+            "시간": "time",
+            "본문": "body",
+            "사진": "photo",
+            "파일": "file"
+          },
+          "tokens": [
+            "color/surface",
+            "color/hover",
+            "color/selected",
+            "color/ink",
+            "color/ink-3",
+            "color/line",
+            "color/line-2",
+            "type/body",
+            "type/label",
+            "type/small",
+            "space/1",
+            "space/2",
+            "size/control-s",
+            "radius/s",
+            "line/hair",
+            "motion/fast"
+          ]
         }
       ]
     },

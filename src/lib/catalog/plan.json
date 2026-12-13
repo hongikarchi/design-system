@@ -1903,9 +1903,10 @@
           "keywords": [
             "프로필과 이름과 시간",
             "댓글 본문",
-            "사진이 붙은 댓글"
+            "사진이 붙은 댓글",
+            "파일이 붙은 댓글"
           ],
-          "written": false
+          "written": true
         },
         {
           "id": "file-path",
