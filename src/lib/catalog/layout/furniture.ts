@@ -32,6 +32,7 @@ export const furnitureTopic: Topic = {
       props: { frame: FRAMES, mode: MODES },
       labels,
       parts: { ink: '검은 마크', white: '흰 마크' },
+      slots: { props: ['ink', 'white'] },
       tokens: ['layout/brand-x', 'layout/brand-top', 'layout/brand-size'],
       spec: (p: Props) => [
         ['왼쪽', role('--layout-brand-x', p.frame)],
@@ -60,6 +61,7 @@ export const furnitureTopic: Topic = {
       props: { frame: FRAMES, mode: MODES, names: ['all', 'current'] },
       labels,
       parts: { track: '선', group: '묶음', name: '묶음 이름', item: '쪽 점' },
+      slots: {},
       tokens: [
         'color/ground',
         'color/ink',
@@ -103,6 +105,8 @@ export const furnitureTopic: Topic = {
       ],
       props: { mode: MODES },
       labels,
+      parts: { number: '번호' },
+      slots: { children: 'number' },
       tokens: ['color/ink-4', 'layout/type-label', 'layout/leading-label', 'layout/number-bottom'],
       spec: () => [
         ['아래', role('--layout-number-bottom')],
@@ -128,6 +132,8 @@ export const furnitureTopic: Topic = {
       ],
       props: { dir: ['next', 'back'], frame: FRAMES, mode: MODES },
       labels,
+      parts: { label: '글' },
+      slots: { children: 'label' },
       tokens: [
         'color/surface',
         'color/ink',

@@ -20130,15 +20130,25 @@
           },
           "parts": {
             "bleed": "쪽 전체 사진",
+            "brand": "로고 자리",
+            "steps": "단계 막대",
             "main": "제목과 내용",
             "header": "제목 묶음",
-            "body": "내용 영역"
+            "body": "내용 영역",
+            "page-number": "쪽 번호",
+            "back": "이전",
+            "next": "다음"
           },
           "slots": {
             "children": "body",
             "props": [
               "header",
-              "bleed"
+              "bleed",
+              "brand",
+              "steps",
+              "page-number",
+              "back",
+              "next"
             ]
           },
           "tokens": [
@@ -20803,6 +20813,12 @@
             "ink": "검은 마크",
             "white": "흰 마크"
           },
+          "slots": {
+            "props": [
+              "ink",
+              "white"
+            ]
+          },
           "tokens": [
             "layout/brand-x",
             "layout/brand-top",
@@ -20873,6 +20889,7 @@
             "name": "묶음 이름",
             "item": "쪽 점"
           },
+          "slots": {},
           "tokens": [
             "color/ground",
             "color/ink",
@@ -20926,7 +20943,12 @@
           "defaults": {
             "mode": "light"
           },
-          "parts": {},
+          "parts": {
+            "number": "번호"
+          },
+          "slots": {
+            "children": "number"
+          },
           "tokens": [
             "color/ink-4",
             "layout/type-label",
@@ -20990,7 +21012,12 @@
             "frame": "a3",
             "mode": "light"
           },
-          "parts": {},
+          "parts": {
+            "label": "글"
+          },
+          "slots": {
+            "children": "label"
+          },
           "tokens": [
             "color/surface",
             "color/ink",

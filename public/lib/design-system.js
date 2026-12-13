@@ -25133,7 +25133,9 @@
 			const page = typeof p === "string" ? { name: p } : p;
 			return "<button type=\"button\" class=\"layout-steps__item\"" + attrs({
 				"data-state": st,
-				"data-go": page.id
+				"data-go": page.id,
+				"aria-label": page.name || p,
+				"aria-current": st === "current" ? "step" : null
 			}) + "><i></i><span>" + esc$1(page.name || p) + "</span></button>";
 		}).join("") + "</div></div>").join("") + "</nav>";
 	}

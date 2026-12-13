@@ -523,7 +523,13 @@ function steps(f: Furniture): string {
               const page = typeof p === 'string' ? { name: p } : p;
               return (
                 '<button type="button" class="layout-steps__item"' +
-                attrs({ 'data-state': st, 'data-go': page.id }) +
+                attrs({
+                  'data-state': st,
+                  'data-go': page.id,
+                  /* named also where the bar shows only the current page's name (data-names="current") */
+                  'aria-label': page.name || p,
+                  'aria-current': st === 'current' ? 'step' : null,
+                }) +
                 '><i></i><span>' +
                 esc(page.name || p) +
                 '</span></button>'
