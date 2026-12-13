@@ -319,6 +319,8 @@
   line-height: 1;
   transition: background var(--motion-fast);
 }
+.ui-rating-distribution__n > [aria-hidden='true'],
+.ui-rating-distribution__c > [aria-hidden='true'],
 .ui-emoji-reactions__count > [aria-hidden] {
   user-select: none;
 }

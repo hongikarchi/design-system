@@ -18,3 +18,22 @@ test("a review card's helpful button reads its count with its words", () => {
     `도움이 됨<span class="ui-review-card__count">${UI.countWords(3)}</span></button>`,
   );
 });
+
+test('a rating display is one picture of the score, named in words', () => {
+  const display = item(rating, 'rating-display');
+  expect(display.render({ layout: 'inline' })).toMatch(
+    /^<span [^>]*role="img" aria-label="5점 중 4\.6점, 리뷰 128개">/,
+  );
+  // with only the stars shown, the name holds no count
+  expect(display.render({ layout: 'stars' })).toContain('aria-label="5점 중 4.6점"');
+});
+
+test('a distribution row is read as its star count and its reviews', () => {
+  const html = item(rating, 'rating-distribution').render({ summary: 'true' });
+  expect(html).toContain(`<span class="ui-rating-distribution__n">${UI.countWords(5, '별 5개,')}`);
+  expect(html).toContain(
+    `<span class="ui-rating-distribution__c">${UI.countWords(82, '리뷰 82개')}</span>`,
+  );
+  // the large average beside the display is not read twice
+  expect(html).toContain('<b aria-hidden="true">4.4</b>');
+});

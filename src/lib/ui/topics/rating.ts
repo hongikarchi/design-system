@@ -23,11 +23,14 @@ const stars = (p: Props, name = '검토 평가') => {
     )}<span class="ui-star-rating__word" aria-live="polite">${v ? words[v] : '골라 주세요'}</span></span>`;
 };
 
-/* rating display: the average in mono, stars filled to the exact fraction, and how many */
+/* rating display: the average in mono, stars filled to the exact fraction, and how many. It is one picture of the
+   score (role="img"), named in words: a plain span's aria-label is not read, and the parts alone read as bare
+   numbers ("4.6 (128)"); the parts are hidden, as a picture's parts are. With layout=stars only the stars show, so
+   the name holds no count (a layout only the review card's head uses). The name says the score as it is shown. */
 const shown = (score: number, count: number, p: Props = {}) =>
-  `<span ${attrs('rating-display', p)} aria-label="5점 중 ${score}점, ${count}명"><b class="ui-rating-display__score">${score.toFixed(1)}</b><span class="ui-rating-display__stars" style="--_fill:${(score / 5) * 100}%" aria-hidden="true"><span>${icon('star').repeat(5)}</span><span>${icon('star').repeat(5)}</span></span>${p.layout === 'summary' ? `<span class="ui-rating-display__count">리뷰 ${count}개</span>` : `<span class="ui-rating-display__count">(${count})</span>`}</span>`;
+  `<span ${attrs('rating-display', p)} role="img" aria-label="5점 중 ${+score.toFixed(1)}점${p.layout === 'stars' ? '' : `, 리뷰 ${count}개`}"><b class="ui-rating-display__score" aria-hidden="true">${score.toFixed(1)}</b><span class="ui-rating-display__stars" style="--_fill:${(score / 5) * 100}%" aria-hidden="true"><span>${icon('star').repeat(5)}</span><span>${icon('star').repeat(5)}</span></span>${p.layout === 'summary' ? `<span class="ui-rating-display__count" aria-hidden="true">리뷰 ${count}개</span>` : `<span class="ui-rating-display__count" aria-hidden="true">(${count})</span>`}</span>`;
 
-/* rating distribution: one bar per star count */
+/* rating distribution: one bar per star count; a row is read as its words (별 5개, 리뷰 82개), its digits shown */
 const spread: [number, number][] = [
   [5, 82],
   [4, 31],
@@ -36,10 +39,10 @@ const spread: [number, number][] = [
   [1, 2],
 ];
 const distribution = (p: Props) =>
-  `<div ${attrs('rating-distribution', p)} data-ui="rating-distribution">${p.summary === 'true' ? `<div class="ui-rating-distribution__sum"><b>4.4</b>${shown(4.4, 128)}</div>` : ''}<ul class="ui-rating-distribution__bars">${spread
+  `<div ${attrs('rating-distribution', p)} data-ui="rating-distribution">${p.summary === 'true' ? `<div class="ui-rating-distribution__sum"><b aria-hidden="true">4.4</b>${shown(4.4, 128)}</div>` : ''}<ul class="ui-rating-distribution__bars">${spread
     .map(
       ([n, c]) =>
-        `<li><button type="button" class="ui-rating-distribution__row" aria-pressed="false" data-n="${n}" data-c="${c}"><span class="ui-rating-distribution__n">${n}${icon('star')}</span><i class="ui-rating-distribution__bar"><i style="width:${Math.round((c / 82) * 100)}%"></i></i><span class="ui-rating-distribution__c">${c}</span></button></li>`,
+        `<li><button type="button" class="ui-rating-distribution__row" aria-pressed="false" data-n="${n}" data-c="${c}"><span class="ui-rating-distribution__n">${UI.countWords(n, `별 ${n}개,`)}${icon('star')}</span><i class="ui-rating-distribution__bar"><i style="width:${Math.round((c / 82) * 100)}%"></i></i><span class="ui-rating-distribution__c">${UI.countWords(c, `리뷰 ${c}개`)}</span></button></li>`,
     )
     .join('')}</ul></div>`;
 

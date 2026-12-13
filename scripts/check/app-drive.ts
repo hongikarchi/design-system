@@ -806,6 +806,25 @@ for (const [id, sel, word] of [
   await opt.locator('input[type=checkbox]').evaluate(fn('e => { e.checked = false; }'));
 }
 
+// ---- a rating reads its score and count in words; a distribution row reads its stars and reviews ----
+await cell('rating-display').scrollIntoViewIfNeeded();
+const ratingSnap = await stage('rating-display').ariaSnapshot();
+await cell('rating-distribution').scrollIntoViewIfNeeded();
+const spreadRow = stage('rating-distribution').locator('.ui-rating-distribution__row').first();
+ok(
+  ratingSnap.includes('img "5점 중 4.6점, 리뷰 128개"') && !/\(\d+\)/.test(ratingSnap),
+  'rating display: the score and count are read in words, not as bare numbers',
+);
+ok(
+  /button "별 \d개, 리뷰 \d+개"/.test(await spreadRow.ariaSnapshot()),
+  'rating distribution: a row reads its stars and its reviews',
+);
+await cell('review-card').scrollIntoViewIfNeeded();
+ok(
+  (await stage('review-card').ariaSnapshot()).includes('img "5점 중 4점"'),
+  'review card: its head reads the score',
+);
+
 // ---- a reaction chip reads its word and count; a press moves both, a second takes it back ----
 const reactions = stage('emoji-reactions');
 const chip = reactions.locator('.ui-emoji-reactions__chip:not([data-add])').first();

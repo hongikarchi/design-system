@@ -11334,7 +11334,7 @@
 			5
 		].map((n) => `<button type="button" role="radio" class="ui-star-rating__star" data-value="${n}" aria-label="${n}점" aria-checked="${n === v}" tabindex="${n === (v || 1) ? 0 : -1}"${n <= v ? " data-on" : ""}${p.state === "disabled" ? " disabled" : ""}>${icon$19("star")}</button>`).join("")}<span class="ui-star-rating__word" aria-live="polite">${v ? words$2[v] : "골라 주세요"}</span></span>`;
 	};
-	var shown$1 = (score, count, p = {}) => `<span ${attrs$16("rating-display", p)} aria-label="5점 중 ${score}점, ${count}명"><b class="ui-rating-display__score">${score.toFixed(1)}</b><span class="ui-rating-display__stars" style="--_fill:${score / 5 * 100}%" aria-hidden="true"><span>${icon$19("star").repeat(5)}</span><span>${icon$19("star").repeat(5)}</span></span>${p.layout === "summary" ? `<span class="ui-rating-display__count">리뷰 ${count}개</span>` : `<span class="ui-rating-display__count">(${count})</span>`}</span>`;
+	var shown$1 = (score, count, p = {}) => `<span ${attrs$16("rating-display", p)} role="img" aria-label="5점 중 ${+score.toFixed(1)}점${p.layout === "stars" ? "" : `, 리뷰 ${count}개`}"><b class="ui-rating-display__score" aria-hidden="true">${score.toFixed(1)}</b><span class="ui-rating-display__stars" style="--_fill:${score / 5 * 100}%" aria-hidden="true"><span>${icon$19("star").repeat(5)}</span><span>${icon$19("star").repeat(5)}</span></span>${p.layout === "summary" ? `<span class="ui-rating-display__count" aria-hidden="true">리뷰 ${count}개</span>` : `<span class="ui-rating-display__count" aria-hidden="true">(${count})</span>`}</span>`;
 	var spread = [
 		[5, 82],
 		[4, 31],
@@ -11342,7 +11342,7 @@
 		[2, 4],
 		[1, 2]
 	];
-	var distribution = (p) => `<div ${attrs$16("rating-distribution", p)} data-ui="rating-distribution">${p.summary === "true" ? `<div class="ui-rating-distribution__sum"><b>4.4</b>${shown$1(4.4, 128)}</div>` : ""}<ul class="ui-rating-distribution__bars">${spread.map(([n, c]) => `<li><button type="button" class="ui-rating-distribution__row" aria-pressed="false" data-n="${n}" data-c="${c}"><span class="ui-rating-distribution__n">${n}${icon$19("star")}</span><i class="ui-rating-distribution__bar"><i style="width:${Math.round(c / 82 * 100)}%"></i></i><span class="ui-rating-distribution__c">${c}</span></button></li>`).join("")}</ul></div>`;
+	var distribution = (p) => `<div ${attrs$16("rating-distribution", p)} data-ui="rating-distribution">${p.summary === "true" ? `<div class="ui-rating-distribution__sum"><b aria-hidden="true">4.4</b>${shown$1(4.4, 128)}</div>` : ""}<ul class="ui-rating-distribution__bars">${spread.map(([n, c]) => `<li><button type="button" class="ui-rating-distribution__row" aria-pressed="false" data-n="${n}" data-c="${c}"><span class="ui-rating-distribution__n">${UI.countWords(n, `별 ${n}개,`)}${icon$19("star")}</span><i class="ui-rating-distribution__bar"><i style="width:${Math.round(c / 82 * 100)}%"></i></i><span class="ui-rating-distribution__c">${UI.countWords(c, `리뷰 ${c}개`)}</span></button></li>`).join("")}</ul></div>`;
 	var thumbs = (p) => `<span ${attrs$16("thumbs-rating", p)} data-ui="thumbs-rating" role="group" aria-label="이 답이 도움이 됐나요">${[[
 		"up",
 		"thumb-up",
