@@ -59,7 +59,7 @@ const WAITING: Record<string, 'touching' | 'field' | 'covered'> = {
   'kanban-board|button.ui-kanban-board__open': 'touching',
   'kanban-board|button.ui-kebab': 'touching',
   'grouped-list|button.ui-button': 'touching',
-  'tree-view|button.ui-tree-view__row': 'touching',
+  'tree-view|button.ui-tree-view__row[treeitem]': 'touching',
   'checklist|label.ui-checkbox': 'touching',
   'consent-list|label.ui-checkbox': 'touching',
   'star-rating|button.ui-star-rating__star[radio]': 'touching',
