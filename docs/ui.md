@@ -205,7 +205,7 @@ writes this file ("테마 파일로 받기"). Figma variables come from `scripts
 
 | What | Where it lives in the project | Rule |
 |---|---|---|
-| The system | a copy of `src/tokens/`, `public/fonts/`, `public/lib/design-system.js` and the CSS of `src/lib/ui/` (what a project can take today: `docs/restructure-plan.md`, "Where the code-manager rules will still fail") | Not edited in the project. A fix goes back here. |
+| The system | a copy brought by `code-manager`'s `design-system add`, as `design-system.map.json` at this repository's root says: `src/tokens/`, `src/lib/`, the fonts, the office's mark and `public/lib/` (`docs/making-a-page.md`, "Outside this repository") | Not edited in the project. A fix goes back here. |
 | The project's look | `ui/themes/<project>.css` | Roles only. Loaded after `tokens.semantic.css`. |
 | A part only this project has | `ui/project/<name>.css` and `.js` | Class `ui-<project>-<name>`; registered with `UI.topic` so it shows in the catalogue. |
 | A part the project wants different | first a theme value; if that is not enough, `ui/project/overrides.js` and `.css` | The override replaces that one entry and nothing else (below). |

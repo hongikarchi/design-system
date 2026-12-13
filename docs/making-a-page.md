@@ -40,7 +40,7 @@ The skills are the office's shared ones, installed under the user's Claude skill
 
 **Comes out.** For the example, one file: `examples/shw/theme.css`. Its lane graph tells four parties apart by colour, and the person who asked chose those colours, so the file re-points the first four category roles (`--color-category-*`, `docs/ui.md`, "Category colours are not accents"). Nothing else differs from the default.
 
-**Outside this repository.** `code-manager` copies a design system into a project (`design-system add <source>`), led by a map file at the source's root (`design-system.map.json`). This repository has no such file yet: the map has no kind that sends the modules of `src/lib/` to a project's `src/lib/` (AccountSwitch #157). Until then a project takes `src/tokens/`, the fonts and `public/lib/design-system.js` with its CSS; the trial and what still fails are in `docs/restructure-plan.md`, "Step 10" and "Where the code-manager rules will still fail". See "What was missing".
+**Outside this repository.** `code-manager` copies a design system into a project (`design-system add <source>`), led by the map file at this repository's root, `design-system.map.json`: the values to the project's `src/tokens/`, the modules of `src/lib/` to its `src/lib/` (so their imports of `src/tokens` still hold), the fonts, the office's mark and the browser build with its CSS under its `public/`. What each kind of the map means, and what the project's checks then ask of the brought files, is in the `code-manager` skill, "Design system (web template)". The last trial, in which an empty web project passed its checks and its build with nothing fixed by hand, is in `docs/restructure-plan.md`, "Step 10, fourth run".
 
 **Checked.** The page sets no colour, font or size of its own outside its theme file, and the theme file sets roles only.
 
@@ -173,7 +173,7 @@ Found while rebuilding `examples/shw/`. "Added" means it is now in the system; t
 | 3 | The mapping from content to slots is code written per project. It is the one place where a fact can be bent (two fields joined, a sentence cut). The rule "select and join, never rewrite" is checked by reading only | Open |
 | 4 | "Two screens first" (build the two hardest screens with real pictures and show them before the rest) was a step of the first draft of this procedure and was skipped here, because the templates already existed. With a new template it is still the cheapest way to find out | Open: decide whether it stays a step |
 | 5 | No tool packs a page into one HTML file. `output-to-server` copies files as they are; the fonts are more than a hundred subset files | Added: `scripts/pack/pack.ts` and its check (step 6). Open: the split into a light deck and a folder of large pictures |
-| 6 | `code-manager` cannot bring this design system into another project yet: no `design-system.map.json` here, and the map cannot send modules to `src/lib/` (step 2, "Outside this repository") | Open |
+| 6 | `code-manager` could not bring this design system into another project: no `design-system.map.json` here, and the map could not send modules to `src/lib/` (step 2, "Outside this repository") | Done: the map's `lib`, `images` and `public` kinds (AccountSwitch #157), the map file here (#43) |
 | 7 | The build writes no `figma-map.json`, so `html-to-figma` cannot name the layers | Open |
 | 8 | `ui-review` measures responsive product screens, not fixed sheets | Open: a sheet's review is step 5's reading of screenshots |
 

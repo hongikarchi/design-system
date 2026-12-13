@@ -1,0 +1,19 @@
+{
+  "tokens": {
+    "src/tokens/ui": "ui",
+    "src/tokens/layout": "layout",
+    "src/tokens/drawing": "drawing",
+    "src/tokens/tokens.ts": "tokens.ts",
+    "src/tokens/tokens.css": "tokens.css",
+    "src/tokens/tokens.test.ts": "tokens.test.ts"
+  },
+  "lib": {
+    "src/lib/ui": "ui",
+    "src/lib/drawing": "drawing",
+    "src/lib/layout": "layout",
+    "src/lib/templates": "templates"
+  },
+  "fonts": { "public/fonts": "." },
+  "images": { "public/images/brand": "brand" },
+  "public": { "public/lib": "lib" }
+}
