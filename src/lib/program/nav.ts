@@ -74,11 +74,12 @@ export function frameName(p: Place): string {
 const listeners = new Set<() => void>();
 /* a close that went back and has not landed yet: a second press (a double click on 취소) must not go back again */
 let closing = false;
-window.addEventListener('popstate', () => {
+const landed = () => {
   closing = false;
-});
+};
 const subscribe = (fn: () => void) => {
   listeners.add(fn);
+  window.addEventListener('popstate', landed); /* the same function is added once */
   window.addEventListener('popstate', fn);
   return () => {
     listeners.delete(fn);
