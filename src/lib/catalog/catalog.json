@@ -328,6 +328,112 @@
           ]
         },
         {
+          "id": "stat-tile",
+          "ko": "큰 숫자 칸",
+          "en": "Stat tile",
+          "also": [
+            "KPI 카드",
+            "지표 칸",
+            "통계 카드"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "큰 숫자 하나와 이름",
+            "지난주보다 몇 늘었나",
+            "현황판 맨 위 숫자 칸",
+            "숫자 요약 상자"
+          ],
+          "use": "한 화면의 핵심 수치를 크게 보일 때.",
+          "diff": {
+            "card": "그림 대신 숫자가 주인",
+            "gauge": "한도 없이 수와 변화",
+            "number": "문서 쪽이 아니라 앱 화면의 숫자"
+          },
+          "figma": {
+            "component": "Basics / Stat tile",
+            "properties": {
+              "Delta": [
+                "Up",
+                "Down",
+                "Flat",
+                "None"
+              ],
+              "Tone": [
+                "Neutral",
+                "Ok",
+                "Danger"
+              ],
+              "Size": [
+                "M",
+                "S"
+              ],
+              "State": [
+                "Default",
+                "Empty"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-stat-tile",
+            "attributes": {
+              "data-delta": [
+                "up",
+                "down",
+                "flat",
+                "none"
+              ],
+              "data-tone": [
+                "neutral",
+                "ok",
+                "danger"
+              ],
+              "data-size": [
+                "m",
+                "s"
+              ],
+              "data-state": [
+                "default",
+                "empty"
+              ]
+            }
+          },
+          "defaults": {
+            "delta": "up",
+            "tone": "neutral",
+            "size": "m",
+            "state": "default"
+          },
+          "parts": {
+            "이름": "label",
+            "숫자": "figure",
+            "단위": "unit",
+            "변화": "delta",
+            "기준": "time"
+          },
+          "tokens": [
+            "color/surface",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "color/ink-4",
+            "color/line",
+            "color/ok",
+            "color/danger",
+            "font/mono",
+            "type/display",
+            "type/title",
+            "type/body",
+            "type/label",
+            "type/small",
+            "space/1",
+            "space/2",
+            "space/3",
+            "radius/m",
+            "line/hair"
+          ]
+        },
+        {
           "id": "list",
           "ko": "리스트",
           "en": "List",

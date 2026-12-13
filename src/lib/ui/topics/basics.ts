@@ -16,7 +16,7 @@
      tokens    semantic roles the component uses
      render(p) the component alone, for one combination of props (used for the variants)
      stage(p)  the cell sample: the component in a small context, working when pressed */
-import { UI, type Topic, type El } from '../ui';
+import { UI, type Topic, type El, type Props } from '../ui';
 
 const { icon, attrs, pic, $, $$, on } = UI;
 
@@ -70,6 +70,30 @@ const statusWords: Record<string, string> = {
 const statusTag = (status: string, word?: string) =>
   `<span ${attrs('status-tag', { status })}>${icon(statusSigns[status] ?? 'circle')}${word || statusWords[status]}</span>`;
 UI.statusTag = statusTag;
+
+/* a stat tile: one figure with its name and when it was counted; the change, when shown, carries
+   its sign (an arrow, or a dash when flat), and colour only when the caller says the direction is good or bad */
+const deltaSigns: Record<string, string> = { up: 'arrow-up', down: 'arrow-down', flat: 'minus' };
+const deltaWords: Record<string, string> = { up: '+12', down: '−12', flat: '0' };
+const statTile = (
+  p: Props,
+  {
+    label = '진행 중인 일',
+    figure = '128',
+    unit = '건',
+    by = '',
+    since = '지난주보다',
+    time = '12.14 기준',
+  } = {},
+) => {
+  const v = { delta: 'up', tone: 'neutral', size: 'm', state: 'default', ...p };
+  const empty = v.state === 'empty';
+  const delta =
+    v.delta !== 'none' && !empty
+      ? `<span class="ui-stat-tile__delta">${icon(deltaSigns[v.delta]!)}<b class="ui-mono">${by || deltaWords[v.delta]}</b> <span class="ui-stat-tile__since">${since}</span></span>`
+      : '';
+  return `<div ${attrs('stat-tile', v)}><span class="ui-stat-tile__label">${label}</span><span class="ui-stat-tile__value"><b class="ui-stat-tile__figure">${empty ? '–' : figure}</b>${empty ? '' : `<span class="ui-stat-tile__unit">${unit}</span>`}</span>${delta}<span class="ui-stat-tile__time">${empty ? '아직 센 값 없음' : time}</span></div>`;
+};
 
 const listRows: [string, string][] = [
   ['배치도', 'A-001'],
@@ -192,6 +216,64 @@ export const basics: Topic = {
       ],
       render: (p) =>
         `<article ${attrs('card', p)}><span class="ui-card__pic">${pic('plan')}</span><span class="ui-card__body"><a href="#" class="ui-card__title">1층 평면도</a><span class="ui-card__meta">A-101 / 1:200</span></span><button type="button" class="ui-card__action" data-toggle aria-pressed="false" aria-label="담아 두기">${icon('bookmark')}</button></article>`,
+    },
+    {
+      id: 'stat-tile',
+      ko: '큰 숫자 칸',
+      en: 'Stat tile',
+      also: ['KPI 카드', '지표 칸', '통계 카드'],
+      keywords: [
+        '큰 숫자 하나와 이름',
+        '지난주보다 몇 늘었나',
+        '현황판 맨 위 숫자 칸',
+        '숫자 요약 상자',
+      ],
+      use: '한 화면의 핵심 수치를 크게 보일 때.',
+      diff: {
+        card: '그림 대신 숫자가 주인',
+        gauge: '한도 없이 수와 변화',
+        number: '문서 쪽이 아니라 앱 화면의 숫자',
+      },
+      props: {
+        delta: ['up', 'down', 'flat', 'none'],
+        tone: ['neutral', 'ok', 'danger'],
+        size: ['m', 's'],
+        state: ['default', 'empty'],
+      },
+      labels: {
+        delta: '변화',
+        up: '늘어남',
+        down: '줄어듦',
+        flat: '그대로',
+        ok: '좋음',
+        tone: '변화의 뜻',
+        danger: '나쁨',
+      },
+      parts: { 이름: 'label', 숫자: 'figure', 단위: 'unit', 변화: 'delta', 기준: 'time' },
+      tokens: [
+        'color/surface',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'color/ink-4',
+        'color/line',
+        'color/ok',
+        'color/danger',
+        'font/mono',
+        'type/display',
+        'type/title',
+        'type/body',
+        'type/label',
+        'type/small',
+        'space/1',
+        'space/2',
+        'space/3',
+        'radius/m',
+        'line/hair',
+      ],
+      render: (p) => statTile(p),
+      stage: () =>
+        `<div class="demo-basics-stats">${statTile({ size: 's', delta: 'up', tone: 'neutral' })}${statTile({ size: 's', delta: 'up', tone: 'danger' }, { label: '마감 지난 일', figure: '3', by: '+2', since: '어제보다', time: '오늘 09:00' })}</div>`,
     },
     {
       id: 'list',

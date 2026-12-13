@@ -232,6 +232,93 @@
   outline: 0;
 }
 
+/* ===== stat-tile · 큰 숫자 칸 =====
+   Figma: Basics / Stat tile   Delta=Up|Down|Flat|None  Tone=Neutral|Ok|Danger  Size=M|S  State=Default|Empty
+   The card's hairline box with no picture: the name, one figure in mono at the display size, the change
+   with its sign, and when it was counted. The change is ink unless the caller says its direction is good
+   (ok) or bad (danger); tone colours the change only, so it shows nothing without one. The arrow or dash
+   is always there, so colour never speaks alone; a long period word is cut, never the figure. Empty is a dash. */
+.ui-stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-3);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-m);
+}
+.ui-stat-tile[data-size='s'] {
+  gap: 0.125rem;
+  padding: var(--space-2) var(--space-3);
+}
+.ui-stat-tile__label {
+  font-size: var(--type-label);
+  color: var(--color-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ui-stat-tile__value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.125rem;
+  line-height: 1;
+}
+.ui-stat-tile__figure {
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  font-size: var(--type-display);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ui-stat-tile[data-size='s'] .ui-stat-tile__figure {
+  font-size: var(--type-title);
+}
+.ui-stat-tile__unit {
+  font-size: var(--type-body);
+  color: var(--color-ink-2);
+}
+.ui-stat-tile[data-state='empty'] .ui-stat-tile__figure {
+  color: var(--color-ink-4);
+}
+.ui-stat-tile__delta {
+  --_c: var(--color-ink-2);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+  white-space: nowrap;
+}
+.ui-stat-tile__delta .ui-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+  color: var(--_c);
+}
+.ui-stat-tile__since {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ui-stat-tile__delta b {
+  font-weight: 600;
+  color: var(--_c);
+}
+.ui-stat-tile[data-tone='ok'] .ui-stat-tile__delta {
+  --_c: var(--color-ok);
+}
+.ui-stat-tile[data-tone='danger'] .ui-stat-tile__delta {
+  --_c: var(--color-danger);
+}
+.ui-stat-tile__time {
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}
+
 /* ===== list · 리스트 =====
    Figma: Basics / List   Leading=None|Icon|Avatar  Density=Regular|Compact  State=Default|Hover|Selected (of the second row)
    Rounded rows without rules between them. The current row: faint ground, weight 600, no side bar. */
@@ -678,4 +765,10 @@
 .demo-basics-person > span:last-child span {
   color: var(--color-ink-3);
   font-size: var(--type-small);
+}
+.demo-basics-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  width: 100%;
 }
