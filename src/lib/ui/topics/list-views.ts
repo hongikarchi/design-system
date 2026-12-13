@@ -546,10 +546,10 @@ export const listViews: Topic = {
       labels: {
         header: '묶음 머리',
         sticky: '위에 붙음',
-        /* one label for both props' plain (labels are by value): a head that flows, a row that is not pressed */
-        plain: '보통',
+        'header.plain': '같이 흘러감',
         row: '줄',
         button: '누르는 줄',
+        'row.plain': '누르지 않는 줄',
       },
       parts: {
         '묶음 머리': 'section-header',

@@ -52,7 +52,8 @@ export function LinearMeter({
   const at = state ?? ((bound === 'target' ? value >= max : value > max) ? 'over' : 'under');
   const over = at === 'over';
   const words = meterWords(bound, over, `${groupNumber(max)}${unit}`);
-  const said = typeof note === 'string' ? note : words;
+  const own = note != null && note !== '' ? note : undefined;
+  const said = typeof own === 'string' ? own : words;
   const named = typeof children === 'string';
   // A name the caller gives wins over the label's.
   const byRef = !named && rest['aria-label'] == null && rest['aria-labelledby'] == null;
@@ -85,7 +86,7 @@ export function LinearMeter({
       <b className="ui-linear-meter__value ui-mono">{`${groupNumber(value)}${unit}`}</b>
       <small className="ui-linear-meter__note">
         {over && uiIcon(bound === 'target' ? 'check-circle' : 'x-circle', 's')}
-        {note ?? words}
+        {own ?? words}
       </small>
     </div>
   );

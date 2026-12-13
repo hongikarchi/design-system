@@ -40,7 +40,8 @@ export interface GroupedListProps extends Omit<HTMLAttributes<HTMLDivElement>, '
       keeps its own, starting at `defaultSelected`. */
   selected?: string;
   defaultSelected?: string;
-  /** Called with the id of the row pressed. */
+  /** Called with the id of the row pressed. A `plain` row is not pressed (its action and its title link are the
+      caller's), so it calls nothing and the current row moves only with `selected`. */
   onSelectedChange?: (id: string) => void;
 }
 
@@ -93,7 +94,11 @@ export function GroupedList({
               </button>
             </h3>
             <div className="ui-grouped-list__rows" hidden={!open}>
-              {g.rows.map(({ id, title, meta, href, action, ...data }) => {
+              {g.rows.map(({ id, title, meta, href, action, ...more }) => {
+                // only the row's data-* go on it; any other key of a loosely typed row is left
+                const data = Object.fromEntries(
+                  Object.entries(more).filter(([k]) => k.startsWith('data-')),
+                );
                 const at = id === current ? { 'aria-current': true } : {};
                 const metaEl = meta !== undefined && (
                   <span className="ui-grouped-list__meta">{meta}</span>

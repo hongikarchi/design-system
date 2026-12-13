@@ -38,7 +38,11 @@ export function MeterList({ density = 'regular', items, className, ...rest }: Me
   return (
     <ul className={cx('ui-meter-list', className)} {...dataProps({ density })} {...rest}>
       {items.map(({ id, label, bound = 'limit', href, ...row }, i) => {
-        const { value, max, scale, unit, state, note, ...data } = row;
+        const { value, max, scale, unit, state, note, ...more } = row;
+        // only the row's data-* go on the <li>; any other key of a loosely typed row is left
+        const data = Object.fromEntries(
+          Object.entries(more).filter(([k]) => k.startsWith('data-')),
+        );
         const meter = (
           <LinearMeter layout="inline" bound={bound} {...{ value, max, scale, unit, state, note }}>
             {label}
@@ -47,7 +51,12 @@ export function MeterList({ density = 'regular', items, className, ...rest }: Me
         return (
           <li key={id ?? String(i)} {...data}>
             {href !== undefined ? (
-              <a className="ui-meter-list__link" href={href}>
+              // a link takes its name from its content, where a meter gives its value, not its name: name it
+              <a
+                className="ui-meter-list__link"
+                href={href}
+                {...(typeof label === 'string' ? { 'aria-label': label } : {})}
+              >
                 {meter}
               </a>
             ) : (

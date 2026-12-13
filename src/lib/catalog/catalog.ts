@@ -158,8 +158,9 @@ export function startCatalog(): void {
     Object.assign(PROPS, UI.draw.labels);
     Object.assign(VALUES, UI.draw.labels);
   }
-  const valKo = (it: Item, v: string): string =>
-    (it.labels && it.labels[v]) || VALUES[v] || UI.figmaWord(v);
+  /* an item's label for one property's value ("row.plain") wins over its label for the value alone */
+  const valKo = (it: Item, v: string, k = ''): string =>
+    (it.labels && (it.labels[`${k}.${v}`] || it.labels[v])) || VALUES[v] || UI.figmaWord(v);
 
   const allTokens = UI.tokenGroups.flatMap((g) => g.items);
   const token = (path: string): Token | undefined => allTokens.find((t) => t.path === path);
@@ -587,10 +588,10 @@ export function startCatalog(): void {
         : `<i class="zoom-note ui-mono">${state.pvZoom === 'actual' ? '실제 크기' : '×' + (it.zoom || 2)}</i>`
       : '');
   const control = (it: Item, k: string, vals: string[]) => {
-    const short = vals.length <= 3 && vals.map((v) => valKo(it, v)).join('').length <= 11;
+    const short = vals.length <= 3 && vals.map((v) => valKo(it, v, k)).join('').length <= 11;
     return short
-      ? `<div class="ui-segmented-control" data-size="s" role="radiogroup" aria-label="${esc(propKo(it, k))}" data-ui="radios" data-prop="${k}">${vals.map((v) => `<button type="button" role="radio" data-value="${v}" aria-checked="${state.p[k] === v}" tabindex="${state.p[k] === v ? 0 : -1}">${esc(valKo(it, v))}</button>`).join('')}</div>`
-      : `<span class="psel" data-part="select"><select class="ui-input" data-prop="${k}" aria-label="${esc(propKo(it, k))}">${vals.map((v) => `<option value="${v}"${state.p[k] === v ? ' selected' : ''}>${esc(valKo(it, v))} · ${esc(UI.figmaWord(v))}</option>`).join('')}</select></span>`;
+      ? `<div class="ui-segmented-control" data-size="s" role="radiogroup" aria-label="${esc(propKo(it, k))}" data-ui="radios" data-prop="${k}">${vals.map((v) => `<button type="button" role="radio" data-value="${v}" aria-checked="${state.p[k] === v}" tabindex="${state.p[k] === v ? 0 : -1}">${esc(valKo(it, v, k))}</button>`).join('')}</div>`
+      : `<span class="psel" data-part="select"><select class="ui-input" data-prop="${k}" aria-label="${esc(propKo(it, k))}">${vals.map((v) => `<option value="${v}"${state.p[k] === v ? ' selected' : ''}>${esc(valKo(it, v, k))} · ${esc(UI.figmaWord(v))}</option>`).join('')}</select></span>`;
   };
   const sec = (ko: string, body: string, open = true, id = '') =>
     body

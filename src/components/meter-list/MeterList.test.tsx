@@ -28,7 +28,7 @@ test('a row may be a link around its meter and carries its own data attributes',
     />,
   );
   expect(html).toContain(
-    '<li data-id="area"><a class="ui-meter-list__link" href="#area"><div class="ui-linear-meter"',
+    '<li data-id="area"><a class="ui-meter-list__link" href="#area" aria-label="연면적"><div class="ui-linear-meter"',
   );
   expect(html).toContain('>12,480㎡</b>');
   expect(html).toContain('한도 15,000㎡');
