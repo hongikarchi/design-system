@@ -10,7 +10,8 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
   state?: 'default' | 'hover' | 'selected';
   /** The picture, in the card's picture frame; left out, the card has no frame. */
   media?: ReactNode;
-  /** The words under the title. */
+  /** The words under the title. It may hold controls (a row of buttons, a link): they lie above the card's link
+      and press on their own, while a press on the rest of the card opens `href`. */
   meta?: ReactNode;
   /** Where the card goes: the title is a link that covers the whole card. Left out, the title is plain text. */
   href?: string;

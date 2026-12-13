@@ -143,6 +143,7 @@
    A hairline box. No shadow: a card does not float. Selected is a faint ground and a heavier title. */
 .ui-card {
   position: relative;
+  isolation: isolate; /* its lifted controls stay in its own layer, under a sticky header the card scrolls under */
   display: flex;
   width: 100%;
   min-width: 0;
@@ -191,6 +192,31 @@
   position: absolute;
   inset: 0;
 } /* the whole card is the link */
+/* any other control in the card (a row of buttons in the meta, a link in a line of it) lies above that link, so it
+   presses on its own; a press anywhere else still opens the title. Inside :where(), so a part's own position and
+   layer win */
+:where(
+  .ui-card
+    :is(
+      a[href],
+      button,
+      input,
+      select,
+      textarea,
+      summary,
+      label,
+      [role='button'],
+      [role='tab'],
+      [role='radio'],
+      [role='option'],
+      [role='switch'],
+      [role='checkbox'],
+      [tabindex]:not([tabindex='-1'])
+    ):not(.ui-card__title, .ui-markdown-view label)
+) {
+  position: relative;
+  z-index: 1;
+}
 .ui-card__meta {
   font-size: var(--type-label);
   color: var(--color-ink-3);
