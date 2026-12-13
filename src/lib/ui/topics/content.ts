@@ -520,15 +520,16 @@ export const content: Topic = {
         'color/line-2',
         'type/label',
         'space/2',
-        'space/4',
         'radius/s',
         'line/hair',
         'motion/fast',
       ],
+      wide: true,
       render: (p) => pagePreview(p),
-      /* pressed, each page opens in the photo viewer (UI.open): an upright page, a lying sheet, a thumbnail */
+      /* pressed, each page opens in the photo viewer (UI.open): thumbnails of an upright page, a lying sheet and
+         another upright page, as small as the cell allows; the large size is in the variants */
       stage: () =>
-        `<div class="demo-content-pages">${pageOpens({}, '계약서.pdf', 3, '첫 쪽입니다. 서명란을 봐 주세요.')}${pageOpens({ orient: 'landscape' }, '배치도.pdf', 1, '가로로 놓인 한 장입니다.')}${pageOpens({ size: 's' }, '영수증.pdf', 1, '지난달 영수증입니다.')}</div>`,
+        `<div class="demo-content-open"><span class="demo-content-pages">${pageOpens({ size: 's' }, '계약서.pdf', 3, '첫 쪽입니다. 서명란을 봐 주세요.')}${pageOpens({ size: 's', orient: 'landscape' }, '배치도.pdf', 1, '가로로 놓인 한 장입니다.')}${pageOpens({ size: 's' }, '영수증.pdf', 1, '지난달 영수증입니다.')}</span><span>문서를 눌러 크게 봅니다</span></div>`,
     },
   ],
 };

@@ -732,12 +732,11 @@ dialog.ui-photo-viewer[open] {
   color: var(--color-ink-3);
 }
 
-/* samples only: a row of pages, and the page's stand-in in the photo viewer at the page's proportion */
+/* samples only: a row of thumbnails, and the page's stand-in in the photo viewer at the page's proportion */
 .demo-content-pages {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-4);
+  align-items: center;
+  gap: var(--space-2);
 }
 .demo-content-page {
   aspect-ratio: 210 / 297;
