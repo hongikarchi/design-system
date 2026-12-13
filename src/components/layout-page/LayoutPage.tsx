@@ -19,8 +19,9 @@ import { cx } from '../../lib/ui/react';
     height of its own, the stage takes the page's proportion at its width (measured from the page before the first
     paint); given a size, it keeps it. The page is centred in it and scaled to fit by `Layout.fit`, again whenever the
     stage changes size. The
-    furniture of a template's page (the mark, the step bar, the page number, the page turns) is not drawn: its items
-    have no React component yet. */
+    furniture of a template's page is given as its parts and placed where `Layout.page` places it: the mark
+    (`LayoutBrand`) and the step bar (`LayoutSteps`) before the title and content, the page number
+    (`LayoutPageNumber`) and the page turns (`LayoutNav`) after them. A cover or closing page leaves them out. */
 export interface LayoutPageProps extends HTMLAttributes<HTMLDivElement> {
   /** `a3` is the A3 landscape document (1920 x 1358), `wide` the 16:9 deck (1920 x 1080). */
   frame?: 'a3' | 'wide';
@@ -33,6 +34,16 @@ export interface LayoutPageProps extends HTMLAttributes<HTMLDivElement> {
   header?: ReactNode;
   /** A picture behind the whole page; the caller gives its shade. */
   bleed?: ReactNode;
+  /** The office's mark at the top left: a `LayoutBrand`. */
+  brand?: ReactNode;
+  /** Where in the document the page is, at the top right: a `LayoutSteps`. */
+  steps?: ReactNode;
+  /** The page number at the bottom middle of an A3 page: a `LayoutPageNumber`. */
+  pageNumber?: ReactNode;
+  /** The turn to the page before, at the bottom left: a `LayoutNav` with `dir="back"`. */
+  back?: ReactNode;
+  /** The turn to the page after, at the bottom right: a `LayoutNav` (`dir="next"`). */
+  next?: ReactNode;
   /** The content area: usually a `LayoutGrid` with its slots. */
   children?: ReactNode;
   ref?: Ref<HTMLDivElement>;
@@ -44,6 +55,11 @@ export function LayoutPage({
   inset,
   header,
   bleed,
+  brand,
+  steps,
+  pageNumber,
+  back,
+  next,
   children,
   className,
   ref,
@@ -76,10 +92,15 @@ export function LayoutPage({
     <div ref={setStage} className={cx('layout-stage', className)} {...rest}>
       <section className="layout-page" data-frame={frame} data-mode={mode} data-inset={inset}>
         {bleed != null && <div className="layout-bleed">{bleed}</div>}
+        {brand}
+        {steps}
         <div className="layout-main">
           {header}
           <div className="layout-body">{children}</div>
         </div>
+        {pageNumber}
+        {back}
+        {next}
       </section>
     </div>
   );

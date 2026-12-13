@@ -42,8 +42,21 @@ export const pageFrame: Topic = {
       props: { frame: FRAMES, mode: MODES },
       labels,
       classes: ['layout-main', 'layout-body'],
-      parts: { bleed: '쪽 전체 사진', main: '제목과 내용', header: '제목 묶음', body: '내용 영역' },
-      slots: { children: 'body', props: ['header', 'bleed'] },
+      parts: {
+        bleed: '쪽 전체 사진',
+        brand: '로고 자리',
+        steps: '단계 막대',
+        main: '제목과 내용',
+        header: '제목 묶음',
+        body: '내용 영역',
+        'page-number': '쪽 번호',
+        back: '이전',
+        next: '다음',
+      },
+      slots: {
+        children: 'body',
+        props: ['header', 'bleed', 'brand', 'steps', 'page-number', 'back', 'next'],
+      },
       tokens: [
         'color/ground',
         'color/ink',
