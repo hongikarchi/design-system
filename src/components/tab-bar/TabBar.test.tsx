@@ -49,7 +49,26 @@ test('each place takes its own props: a link with href, its own onClick, data-* 
     />,
   );
   expect(html).toMatch(
-    /<a href="\/home" class="ui-tab-bar__item" aria-current="page" data-place="home">/,
+    /<a href="\/home" data-place="home" class="ui-tab-bar__item" aria-current="page">/,
   );
   expect(html).toMatch(/<button type="button" class="ui-tab-bar__item wide">/);
+});
+
+test("a place's own props never undo the bar's: its name, the current place, and target only on a link", () => {
+  const html = renderToStaticMarkup(
+    <TabBar
+      labels="false"
+      badge="true"
+      items={[
+        { id: 'a', label: '홈', icon: 'home', 'aria-label': undefined, title: undefined },
+        { id: 'b', label: '도면', icon: 'folder', badge: 120, target: '_blank', rel: 'x' },
+        { id: 'c', label: '알림', icon: 'bell', badge: 2, 'aria-label': '새 알림' },
+      ]}
+    />,
+  );
+  expect(html).toContain('aria-current="page" aria-label="홈" title="홈"');
+  expect(html).toContain('aria-label="도면 99+"');
+  expect(html).toContain('data-type="count">99+</span>');
+  expect(html).not.toContain('target=');
+  expect(html).toContain('aria-label="새 알림 2"');
 });

@@ -8629,9 +8629,10 @@
 		const bare = p.labels === "false" || p.side === "left";
 		return `<nav ${attrs$19("tab-bar", p)} aria-label="주 메뉴" data-ui="pick">${places.map(([g, t, mark], i) => {
 			const on = p.badge === "true" ? mark : void 0;
-			const sign = on === true ? "<span class=\"ui-badge ui-tab-bar__badge\" data-type=\"dot\"></span>" : on ? `<span class="ui-badge ui-tab-bar__badge" data-type="count">${on}</span>` : "";
-			const name = typeof on === "number" ? `${t} ${on}` : t;
-			return `<button type="button" class="ui-tab-bar__item" data-pick${i === 0 ? " aria-current=\"page\"" : ""}${bare ? ` aria-label="${name}" title="${t}"` : ""}>${icon$22(g)}${sign}${bare ? "" : `<span>${t}</span>`}</button>`;
+			const count = typeof on === "number" && on > 0 ? on > 99 ? "99+" : String(on) : "";
+			const sign = on === true ? "<span class=\"ui-badge ui-tab-bar__badge\" data-type=\"dot\"></span>" : count ? `<span class="ui-badge ui-tab-bar__badge" data-type="count">${count}</span>` : "";
+			const name = count ? `${t} ${count}` : t;
+			return `<button type="button" class="ui-tab-bar__item" data-pick${i === 0 ? " aria-current=\"page\"" : ""}${bare ? ` aria-label="${name}" title="${t}"` : ""}>${icon$22(g)}${bare ? "" : `<span>${t}</span>`}${sign}</button>`;
 		}).join("")}</nav>`;
 	};
 	var kinds = [
@@ -9348,7 +9349,7 @@
 		on$22(el, "click", (e) => {
 			const t = e.target.closest("[data-pick]");
 			if (!t) return;
-			$$21(".demo-navigation-view b", el).textContent = t.textContent.trim() || t.getAttribute("aria-label");
+			$$21(".demo-navigation-view b", el).textContent = t.getAttribute("title") || $$21("span:not(.ui-badge)", t)?.textContent || "";
 			const dot = $$21(".ui-badge", t);
 			if (dot) dot.remove();
 		});

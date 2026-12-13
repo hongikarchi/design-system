@@ -5,9 +5,10 @@ import '../../lib/ui/topics/navigation.css';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
 /** One place of the bar: its key, its name, its line icon (a name of src/lib/ui/icons.ts) and, with the bar's
-    `badge` on, its mark: `true` draws the dot that says something new is there, a number draws a count of what
-    waits there. The other props go to the place's own element: with `href` it is a link (`<a>`), otherwise a
-    button; `onClick`, `aria-*`, `data-*` and the rest are written on it. */
+    `badge` on, its mark: `true` draws the dot that says something new is there, a number above 0 draws a count of
+    what waits there (99+ past 99). The other props go to the place's own element: with `href` it is a link (`<a>`,
+    which also takes `target` and `rel`), otherwise a button; `onClick`, `aria-*`, `data-*` and the rest are written
+    on it. An `aria-label` of the caller's names the place in place of its label, with its count. */
 export interface TabBarItem extends Omit<HTMLAttributes<HTMLElement>, 'id' | 'children'> {
   id: string;
   label: string;
@@ -34,7 +35,8 @@ export interface TabBarProps extends Omit<HTMLAttributes<HTMLElement>, 'children
       `defaultSelected` or the first place. */
   selected?: string;
   defaultSelected?: string;
-  /** Called with the id of the place pressed, after the place's own `onClick`. */
+  /** Called with the id of the place pressed, after the place's own `onClick`; the place becomes current even when
+      that `onClick` prevents the default (a router's link), and also on a press that opens the link elsewhere. */
   onSelectedChange?: (id: string) => void;
   /** What the bar is called, for a screen reader. */
   'aria-label'?: string;
@@ -63,36 +65,56 @@ export function TabBar({
       {...rest}
     >
       {items.map(
-        ({ id, label, icon, badge: mark, href, className: itemClass, onClick, ...props }) => {
+        ({
+          id,
+          label,
+          icon,
+          badge: mark,
+          href,
+          target,
+          rel,
+          className: itemClass,
+          onClick,
+          'aria-label': callerName,
+          title,
+          ...props
+        }) => {
           const on = badge === 'true' ? mark : undefined;
-          const count = typeof on === 'number' && on > 0 ? on : undefined;
+          const count = typeof on === 'number' && on > 0 ? (on > 99 ? '99+' : String(on)) : '';
+          /* the caller's props first, so the bar's own values (class, current place, name) are never undone by them.
+             Without words, or with a name of the caller's, the count is said in the place's name. */
+          const named = bare || callerName !== undefined;
           const shared = {
+            ...props,
             className: cx('ui-tab-bar__item', itemClass),
             'aria-current': id === current ? ('page' as const) : undefined,
-            /* without words the count is said in the place's name */
-            'aria-label': bare ? (count ? `${label} ${count}` : label) : undefined,
-            title: bare ? label : undefined,
+            'aria-label': named
+              ? count
+                ? `${callerName ?? label} ${count}`
+                : (callerName ?? label)
+              : undefined,
+            title: title ?? (bare ? label : undefined),
             onClick: (e: MouseEvent<HTMLElement>) => {
               onClick?.(e);
               if (selected === undefined) setOwn(id);
               onSelectedChange?.(id);
             },
-            ...props,
           };
           const inside = (
             <>
               {uiIcon(icon)}
+              {!bare && <span>{label}</span>}
+              {/* after the words, so a reader hears the name first; CSS places it over the icon */}
               {on === true && <span className="ui-badge ui-tab-bar__badge" data-type="dot"></span>}
               {count && (
                 <span className="ui-badge ui-tab-bar__badge" data-type="count">
                   {count}
                 </span>
               )}
-              {!bare && <span>{label}</span>}
             </>
           );
           return href !== undefined ? (
-            <a key={id} href={href} {...shared}>
+            <a key={id} href={href} target={target} rel={rel} {...shared}>
               {inside}
             </a>
           ) : (

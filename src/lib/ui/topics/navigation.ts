@@ -36,15 +36,17 @@ const tabBar = (p: Props) => {
   return `<nav ${attrs('tab-bar', p)} aria-label="주 메뉴" data-ui="pick">${places
     .map(([g, t, mark], i) => {
       const on = p.badge === 'true' ? mark : undefined;
+      const count = typeof on === 'number' && on > 0 ? (on > 99 ? '99+' : String(on)) : '';
+      /* the mark comes after the words, so a reader hears the name first; it is placed over the icon by CSS */
       const sign =
         on === true
           ? '<span class="ui-badge ui-tab-bar__badge" data-type="dot"></span>'
-          : on
-            ? `<span class="ui-badge ui-tab-bar__badge" data-type="count">${on}</span>`
+          : count
+            ? `<span class="ui-badge ui-tab-bar__badge" data-type="count">${count}</span>`
             : '';
       /* without words the count is said in the place's name */
-      const name = typeof on === 'number' ? `${t} ${on}` : t;
-      return `<button type="button" class="ui-tab-bar__item" data-pick${i === 0 ? ' aria-current="page"' : ''}${bare ? ` aria-label="${name}" title="${t}"` : ''}>${icon(g)}${sign}${bare ? '' : `<span>${t}</span>`}</button>`;
+      const name = count ? `${t} ${count}` : t;
+      return `<button type="button" class="ui-tab-bar__item" data-pick${i === 0 ? ' aria-current="page"' : ''}${bare ? ` aria-label="${name}" title="${t}"` : ''}>${icon(g)}${bare ? '' : `<span>${t}</span>`}${sign}</button>`;
     })
     .join('')}</nav>`;
 };
@@ -619,7 +621,7 @@ UI.part('navigation-screens', (el) => {
     const t = e.target.closest('[data-pick]');
     if (!t) return;
     $('.demo-navigation-view b', el).textContent =
-      t.textContent.trim() || t.getAttribute('aria-label');
+      t.getAttribute('title') || $('span:not(.ui-badge)', t)?.textContent || '';
     const dot = $('.ui-badge', t);
     if (dot) dot.remove();
   });

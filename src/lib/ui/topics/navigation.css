@@ -67,6 +67,7 @@
 }
 .ui-tab-bar__badge {
   position: absolute;
+  font-weight: 400; /* not the current place's 600 */
   top: 0.1875rem;
   left: calc(50% + 0.3125rem);
   box-shadow: 0 0 0 0.09375rem var(--color-surface);
@@ -95,6 +96,11 @@
 }
 .ui-tab-bar[data-side='left'] .ui-tab-bar__item::after {
   inset: -0.25rem -0.4375rem;
+}
+.ui-tab-bar[data-side='left'] .ui-tab-bar__badge[data-type='count'] {
+  top: -0.25rem;
+  left: auto;
+  right: -0.25rem; /* a count of two digits stays inside the narrow rail, and off most of the icon */
 }
 .ui-tab-bar[data-side='left'] .ui-tab-bar__badge {
   box-shadow: 0 0 0 0.09375rem var(--color-ground-2);
