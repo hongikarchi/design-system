@@ -1,9 +1,12 @@
-import type {
-  ButtonHTMLAttributes,
-  HTMLAttributes,
-  ReactNode,
-  TableHTMLAttributes,
-  TdHTMLAttributes,
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type HTMLAttributes,
+  type ReactNode,
+  type TableHTMLAttributes,
+  type TdHTMLAttributes,
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
@@ -12,7 +15,10 @@ import { cx, dataProps } from '../../lib/ui/react';
 /** 테이블 (Table): values to compare across and down, in a frame that scrolls. Its header row is TableHeads, its rows
     TableRows of TableCells, and a table of amounts may end in a total row. Registry: `table` in
     src/lib/ui/topics/basics.ts. A row's actions are a Kebab given to a DropdownMenu as its trigger, or a Popover in a
-    PopoverAnchor: both open in the top layer, so the frame does not cut them, and close when the frame scrolls. */
+    PopoverAnchor: both open in the top layer, so the frame does not cut them, and close when the frame scrolls.
+    On a frame too narrow for it the table scrolls sideways: the frame marks the sides it has more on (data-scrolls,
+    worked out as it scrolls and changes size) and shows a cue there, and `pin="first"` keeps the rows' names in
+    sight. */
 export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
   density?: 'regular' | 'compact';
   /** A shown state of a row, for pictures; a live row is selected with TableRow's `selected`. */
@@ -20,6 +26,8 @@ export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
   /** Whether the table ends in a total row. Left out, it follows from `totalRow` (ADR-005: a state the component's
       own values decide); given, it only marks the table (data-total), and the row is still `totalRow`. */
   total?: 'false' | 'true';
+  /** `first`: the first column (the rows' names, up to 7.5rem) stays while the rest scroll under it. */
+  pin?: 'none' | 'first';
   /** The cells of the header row: TableHeads. */
   headerRow?: ReactNode;
   /** The cells of the total row, drawn as the table's tfoot under a line, its figures bold: first a TableCell with
@@ -35,6 +43,7 @@ export function Table({
   density = 'regular',
   state = 'default',
   total,
+  pin = 'none',
   headerRow,
   totalRow,
   children,
@@ -42,9 +51,38 @@ export function Table({
   ...rest
 }: TableProps) {
   const footed = total ?? (totalRow != null ? 'true' : 'false');
+  const frame = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState('');
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const read = () =>
+      setMore(
+        [
+          el.scrollLeft > 1 ? 'start' : '',
+          el.scrollLeft + el.clientWidth < el.scrollWidth - 1 ? 'end' : '',
+        ]
+          .filter(Boolean)
+          .join(' '),
+      );
+    read();
+    el.addEventListener('scroll', read, { passive: true });
+    const seen = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(read);
+    seen?.observe(el);
+    if (el.firstElementChild) seen?.observe(el.firstElementChild);
+    return () => {
+      el.removeEventListener('scroll', read);
+      seen?.disconnect();
+    };
+  }, []);
   return (
-    <div className={cx('ui-table-wrap', className)}>
-      <table className="ui-table" {...dataProps({ density, state, total: footed })} {...rest}>
+    <div
+      ref={frame}
+      className={cx('ui-table-wrap', className)}
+      {...(pin === 'first' ? { 'data-pin': 'first' } : {})}
+      {...(more ? { 'data-scrolls': more } : {})}
+    >
+      <table className="ui-table" {...dataProps({ density, state, total: footed, pin })} {...rest}>
         {headerRow != null && (
           <thead>
             <tr>{headerRow}</tr>
