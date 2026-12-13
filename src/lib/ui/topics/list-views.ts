@@ -205,6 +205,17 @@ const checklist = (
 ) => `<div ${attrs('checklist', p)} data-ui="checklist">${p.progress === 'true' ? `<p class="ui-checklist__head"><b>제출 준비</b><span class="ui-checklist__count"><span data-count>2/3</span><i class="ui-checklist__bar"><i style="width:67%"></i></i></span><span class="ui-checklist__done" hidden>${icon('check')}다 했습니다</span></p>` : ''}
     <ul class="ui-checklist__items">${todo.map(([t, d]) => `<li><label class="ui-checkbox"><input type="checkbox"${d ? ' checked' : ''}><span class="ui-checkbox__box"></span><span class="ui-checklist__text">${t}</span></label></li>`).join('')}</ul></div>`;
 
+/* consent list: what a person allows, one row each: the form's checkbox, a name and one line of why.
+   With all="true" a first row stands for the rest (the form's check-all). Nothing is ticked at the start. */
+const consents: [string, string][] = [
+  ['사진과 파일', '도면과 사진을 올릴 때 씁니다'],
+  ['알림', '검토가 끝나면 알려 드립니다'],
+  ['위치', '현장 사진에 찍은 곳을 적습니다'],
+];
+/* the cell sample leaves the head out to fit its cell; the group keeps its name as aria-label */
+const consentList = (p: Props, rows = consents, head = true) =>
+  `<fieldset ${attrs('consent-list', p)}${p.all === 'true' ? ' data-ui="check-all"' : ''}${head ? '><legend class="ui-consent-list__head">권한 허용</legend>' : ' aria-label="권한 허용">'}${p.all === 'true' ? `<label class="ui-checkbox ui-consent-list__all"><input type="checkbox"><span class="ui-checkbox__box"></span><span>모두 허용</span></label>` : ''}<ul class="ui-consent-list__items">${rows.map(([t, d]) => `<li><label class="ui-checkbox ui-consent-list__item"><input type="checkbox"><span class="ui-checkbox__box"></span><span class="ui-consent-list__text"><span class="ui-consent-list__title">${t}</span><span class="ui-consent-list__desc">${d}</span></span></label></li>`).join('')}</ul></fieldset>`;
+
 export const listViews: Topic = {
   id: 'list-views',
   ko: '목록 보기',
@@ -544,6 +555,7 @@ export const listViews: Topic = {
         checkbox: '체크 칸이 모인 일의 목록',
         'setup-checklist': '처음 설정이 아니라 아무 일이나',
         'kanban-board': '했다 안 했다 둘뿐',
+        'consent-list': '허용할 것이 아니라 할 일',
       },
       props: { progress: ['true', 'false'] },
       labels: { progress: '진행 표시' },
@@ -567,6 +579,47 @@ export const listViews: Topic = {
       ],
       wide: true,
       render: (p) => checklist(p),
+    },
+    {
+      id: 'consent-list',
+      ko: '동의 목록',
+      en: 'Consent list',
+      also: ['권한 동의', '권한 요청 목록', '허용 목록'],
+      keywords: [
+        '줄마다 체크 칸과 설명',
+        '무엇을 허용할지 고르기',
+        '모두 허용',
+        '권한마다 왜 쓰는지',
+      ],
+      use: '무엇을 허용할지 하나씩 고르게 할 때. 줄마다 왜 쓰는지 한 줄로 적고, 처음엔 비워 둔다.',
+      diff: {
+        checkbox: '체크 칸마다 이름과 까닭 한 줄',
+        checklist: '한 일이 아니라 허용할 것',
+        'pre-checked-consent': '미리 체크하지 않는다',
+      },
+      props: { all: ['true', 'false'] },
+      labels: { all: '모두 허용 줄' },
+      parts: {
+        머리: 'head',
+        '모두 허용': 'all',
+        줄: 'item',
+        '체크 칸': 'checkbox',
+        이름: 'title',
+        설명: 'desc',
+      },
+      tokens: [
+        'color/ink',
+        'color/ink-3',
+        'color/line-2',
+        'type/label',
+        'type/small',
+        'space/1',
+        'space/2',
+        'line/hair',
+      ],
+      wide: true,
+      render: (p) => consentList(p),
+      stage: () => consentList({ all: 'true' }, consents.slice(0, 2), false),
     },
   ],
 };

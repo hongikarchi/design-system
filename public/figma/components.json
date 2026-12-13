@@ -4202,6 +4202,30 @@
    ]
   },
   {
+   "id": "consent-list",
+   "component": "List views / Consent list",
+   "css": [
+    "src/tokens/ui/tokens.raw.css",
+    "src/tokens/ui/tokens.semantic.css",
+    "src/lib/ui/ui.css",
+    "src/lib/ui/topics/list-views.css"
+   ],
+   "variants": [
+    {
+     "figma": "All=True",
+     "changed": {},
+     "html": "<fieldset class=\"ui-consent-list\" data-all=\"true\" data-ui=\"check-all\"><legend class=\"ui-consent-list__head\">권한 허용</legend><label class=\"ui-checkbox ui-consent-list__all\"><input type=\"checkbox\"><span class=\"ui-checkbox__box\"></span><span>모두 허용</span></label><ul class=\"ui-consent-list__items\"><li><label class=\"ui-checkbox ui-consent-list__item\"><input type=\"checkbox\"><span class=\"ui-checkbox__box\"></span><span class=\"ui-consent-list__text\"><span class=\"ui-consent-list__title\">사진과 파일</span><span class=\"ui-consent-list__desc\">도면과 사진을 올릴 때 씁니다</span></span></label></li><li><label class=\"ui-checkbox ui-consent-list__item\"><input type=\"checkbox\"><span class=\"ui-checkbox__box\"></span><span class=\"ui-consent-list__text\"><span class=\"ui-consent-list__title\">알림</span><span class=\"ui-consent-list__desc\">검토가 끝나면 알려 드립니다</span></span></label></li><li><label class=\"ui-checkbox ui-consent-list__item\"><input type=\"checkbox\"><span class=\"ui-checkbox__box\"></span><span class=\"ui-consent-list__text\"><span class=\"ui-consent-list__title\">위치</span><span class=\"ui-consent-list__desc\">현장 사진에 찍은 곳을 적습니다</span></span></label></li></ul></fieldset>"
+    },
+    {
+     "figma": "All=False",
+     "changed": {
+      "all": "false"
+     },
+     "html": "<fieldset class=\"ui-consent-list\" data-all=\"false\"><legend class=\"ui-consent-list__head\">권한 허용</legend><ul class=\"ui-consent-list__items\"><li><label class=\"ui-checkbox ui-consent-list__item\"><input type=\"checkbox\"><span class=\"ui-checkbox__box\"></span><span class=\"ui-consent-list__text\"><span class=\"ui-consent-list__title\">사진과 파일</span><span class=\"ui-consent-list__desc\">도면과 사진을 올릴 때 씁니다</span></span></label></li><li><label class=\"ui-checkbox ui-consent-list__item\"><input type=\"checkbox\"><span class=\"ui-checkbox__box\"></span><span class=\"ui-consent-list__text\"><span class=\"ui-consent-list__title\">알림</span><span class=\"ui-consent-list__desc\">검토가 끝나면 알려 드립니다</span></span></label></li><li><label class=\"ui-checkbox ui-consent-list__item\"><input type=\"checkbox\"><span class=\"ui-checkbox__box\"></span><span class=\"ui-consent-list__text\"><span class=\"ui-consent-list__title\">위치</span><span class=\"ui-consent-list__desc\">현장 사진에 찍은 곳을 적습니다</span></span></label></li></ul></fieldset>"
+    }
+   ]
+  },
+  {
    "id": "star-rating",
    "component": "Rating / Star rating",
    "css": [

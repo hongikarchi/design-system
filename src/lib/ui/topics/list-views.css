@@ -767,6 +767,48 @@
   text-decoration: line-through;
 }
 
+/* ===== consent-list · 동의 목록 =====
+   Figma: List views / Consent list   All=True|False
+   The rows of the checklist (hairline rules) holding the form's checkbox; each row a name and one small line of
+   why in ink-3. The box sits on the name's line. */
+.ui-consent-list {
+  width: 100%;
+  font-size: var(--type-label);
+}
+.ui-consent-list__head {
+  font-weight: 600;
+}
+.ui-consent-list .ui-consent-list__all {
+  display: flex;
+  padding: 0 0.25rem;
+}
+.ui-consent-list__items {
+  border-top: var(--line-hair) solid var(--color-line-2);
+}
+.ui-consent-list__items li {
+  border-bottom: var(--line-hair) solid var(--color-line-2);
+}
+.ui-consent-list .ui-consent-list__item {
+  display: flex;
+  align-items: flex-start;
+  padding: 0.1875rem 0.25rem;
+}
+.ui-consent-list__item > .ui-checkbox__box {
+  margin-top: 0.125rem;
+}
+.ui-consent-list__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ui-consent-list__title {
+  color: var(--color-ink);
+}
+.ui-consent-list__desc {
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}
+
 /* frames for the samples of this topic */
 .demo-list-views-frame {
   position: relative;
