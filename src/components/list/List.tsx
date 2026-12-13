@@ -66,20 +66,24 @@ export function ListItem({
   className,
   type = 'button',
   onClick,
+  onClickCapture,
   ...rest
 }: ListItemProps) {
   const off = disabled || state === 'disabled';
   const title = <span className="ui-list__title">{children}</span>;
+  /* rest first, so nothing the caller passes undoes an unavailable row: it is always a plain button, says
+     aria-disabled, and a press does nothing (not even submit a form) */
   return (
     <li>
       <button
-        type={type}
+        {...rest}
+        type={off ? 'button' : type}
         className={cx('ui-list__row', className)}
         {...(state !== 'default' ? { 'data-state': state } : {})}
         {...(off ? { 'aria-disabled': true } : {})}
         {...(selected ? { 'aria-current': true } : {})}
-        onClick={off ? undefined : onClick}
-        {...rest}
+        onClick={off ? (e) => e.preventDefault() : onClick}
+        onClickCapture={off ? undefined : onClickCapture}
       >
         {leadingContent}
         {reason != null ? (
