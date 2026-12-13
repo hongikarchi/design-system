@@ -623,6 +623,7 @@ export function startCatalog(): void {
     [/^space\//, 0, 64, 1],
     [/^size\/icon/, 12, 28, 1],
     [/^size\/hit/, 24, 56, 1],
+    [/^size\/logo/, 24, 96, 1],
     [/^size\//, 20, 48, 1],
     [/^radius\/pill/, 0, 40, 1],
     [/^radius\//, 0, 24, 1],

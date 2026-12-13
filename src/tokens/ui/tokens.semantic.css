@@ -97,6 +97,11 @@
   --size-hit: var(--raw-hit); /* the least target for a pointer */
   --size-hit-touch: var(--raw-hit-touch); /* the least target for a finger */
   --size-icon: 18px;
+  /* a product's own logo on a sign-in or first-run screen: the side of a square mark, the height of a wide one.
+     The office's work places no picture logo on its sign-in screens (its application's first run shows the name as
+     11px text, its account site as 15px text), so this is a step of this scale: the finger target's 44, which the first screen to need it had borrowed. Its own value, so
+     the logo no longer moves when a target does. */
+  --size-logo: 44px;
 
   /* radius: three values only */
   --radius-s: var(--raw-radius-sm); /* rows, buttons, fields */

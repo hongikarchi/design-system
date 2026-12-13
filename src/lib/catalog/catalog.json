@@ -24436,6 +24436,15 @@
       "derived": false
     },
     {
+      "path": "size/logo",
+      "css": "--size-logo",
+      "type": "size",
+      "group": "size, radius, line",
+      "system": "shared",
+      "ko": "제품 로고 (로그인·첫 화면)",
+      "derived": false
+    },
+    {
       "path": "radius/s",
       "css": "--radius-s",
       "type": "size",
