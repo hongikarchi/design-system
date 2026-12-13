@@ -17,8 +17,8 @@ test('a file keeps its extension apart, a folder its closing slash', () => {
 });
 
 test('backslashes divide too, and a name without an extension has no tail', () => {
-  expect(splitPath('Z:\\자료\\현장 사진\\README')).toEqual({
-    dir: 'Z:\\자료\\현장 사진\\',
+  expect(splitPath('D:\\자료\\현장 사진\\README')).toEqual({
+    dir: 'D:\\자료\\현장 사진\\',
     head: 'README',
     tail: '',
     last: 'README',
