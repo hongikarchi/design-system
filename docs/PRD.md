@@ -2,7 +2,7 @@
 
 Why the product exists, who uses it with what problem, what success is, and what it does not do. How it behaves is in `docs/SPEC.md`, never here. A change to any section below is written here before SPEC or code.
 
-Status: draft, not yet approved by the user (issue #46).
+Status: approved by the user on 2026-12-14 (issue #46).
 
 ## Why
 
@@ -21,7 +21,7 @@ The program connects to AI agents the way an MCP server does: an agent in Paseo 
 
 ## Success
 
-Draft numbers, to be confirmed by the user.
+Numbers approved by the user on 2026-12-14.
 
 - A team member opens a project's repository in the program and sees its colours, type, spacing and parts on one screen within 1 minute, without reading code.
 - The office preset is applied to an empty web project in one action, and the project's own check passes without a hand edit.

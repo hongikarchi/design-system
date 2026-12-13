@@ -8,7 +8,7 @@ The order of the work and how each step is verified. Tasks and their status are 
 
 ## Milestones
 
-The first version of the program (draft, issue #46; what it promises is in `docs/PRD.md`):
+The first version of the program (issue #46; what it promises is in `docs/PRD.md`):
 
 1. Open and view a project.
 2. Apply a preset.
