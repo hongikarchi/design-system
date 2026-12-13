@@ -334,7 +334,7 @@
    button sits inside another. It has no hover ground of its own, as it is not pressed. When it cannot be chosen, the
    action carries aria-disabled="true" (described by the reason) and the row is drawn unavailable from it.
    Lines=Two: the meta goes under the title, inside .ui-list__text, in the text face (it holds names and times, not
-   codes), cut with an ellipsis, so a long meta never narrows the title. */
+   codes), running to two lines and cut there with an ellipsis, so a long meta never narrows the title. */
 .ui-list {
   display: flex;
   flex-direction: column;
@@ -381,6 +381,9 @@
   gap: 0;
   padding: 0;
 }
+.ui-list[data-density='compact'][data-lines='two'] .ui-list__text {
+  padding: 0.125rem 0;
+}
 .ui-list__reason {
   font-size: var(--type-small);
   color: var(--color-ink-3);
@@ -406,10 +409,13 @@
 }
 .ui-list[data-lines='two'] .ui-list__meta {
   font-family: inherit;
+  overflow-wrap: anywhere;
   min-width: 0;
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 .ui-list__meta {
   font-family: var(--font-mono);

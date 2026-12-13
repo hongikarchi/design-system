@@ -624,10 +624,13 @@
 }
 
 /* ===== grouped-list · 그룹 리스트 =====
-   Figma: List views / Grouped list   Header=Sticky|Plain  Row=Button|Plain
-   A quiet head over each group; sticky heads stay at the top while their rows scroll under them. A row is a title and
-   its meta (a time, a date: the only text in mono), and may be a button, a link (<a>), or with Row=Plain a div that ends
-   with its own button part in __action, so no button sits inside another; a plain row has no hover ground. */
+   Figma: List views / Grouped list   Header=Sticky|Plain  Row=Button|Plain  Fold=True|False  Lines=One|Two  Has note=False|True
+   A quiet head over each group; sticky heads stay at the top while their rows scroll under them. The head is a button
+   that folds its group, or with Fold=False a plain heading (a span); it may hold a tag beside its title, and ends with
+   the count in mono (__count). With Has note=True a short note in ink-3 sits under the head (and stays when the group is closed). A row is a title and its meta
+   (a time, a date: in mono), and may be a button, a link (<a>), or with Row=Plain a div that ends with its own button
+   part in __action (an icon or a text ghost button of size s), so no button sits inside another; a plain row has no
+   hover ground. With Lines=Two the meta goes under the title inside __text, in the text face, up to two lines. */
 .ui-grouped-list {
   width: 100%;
   font-size: var(--type-label);
@@ -638,7 +641,7 @@
 .ui-grouped-list__head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: var(--space-2);
   width: 100%;
   min-height: 1.25rem;
   padding: 0 var(--space-2);
@@ -653,7 +656,12 @@
   top: 0;
   z-index: 1;
 }
-.ui-grouped-list__head span {
+/* a tag in the head is drawn at the text weight, not the head's 600 */
+.ui-grouped-list__head :is(.ui-tag, .ui-status-tag) {
+  font-weight: 400;
+}
+.ui-grouped-list__count {
+  margin-left: auto;
   font-family: var(--font-mono);
   letter-spacing: 0;
   font-weight: 400;
@@ -662,13 +670,19 @@
 .ui-grouped-list__head[aria-expanded='false'] {
   color: var(--color-ink-3);
 }
-.ui-grouped-list__head:hover {
+button.ui-grouped-list__head:hover {
   background: var(--color-hover);
 }
 .ui-grouped-list__head:focus-visible,
 .ui-grouped-list__row:focus-visible,
 .ui-grouped-list__title:focus-visible {
   outline-offset: -2px;
+}
+.ui-grouped-list__note {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: var(--line-hair) solid var(--color-line-2);
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
 }
 .ui-grouped-list__row {
   display: flex;
@@ -698,6 +712,23 @@
   letter-spacing: 0;
   font-size: var(--type-small);
   color: var(--color-ink-3);
+}
+.ui-grouped-list__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.0625rem;
+  padding: 0.125rem 0;
+}
+.ui-grouped-list[data-lines='two'] .ui-grouped-list__meta {
+  font-family: inherit;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 .ui-grouped-list__action {
   flex: none;

@@ -133,9 +133,9 @@ const listRows: [string, string][] = [
 ];
 /* the longer meta of a two-line list: who last changed the drawing, and when */
 const listWho = [
-  '설계팀 이서연이 오늘 고침',
-  '구조팀 박도윤이 3일 전 고침',
-  '설계팀 이서연이 지난주 고침',
+  '설계팀이 오늘 고침',
+  '구조팀이 3일 전 고침, 기둥 위치를 옮기고 계단 폭을 넓힘',
+  '설계팀이 지난주 고침',
 ];
 const tableRows = [
   ['도면', 12, '완료'],
