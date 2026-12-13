@@ -1339,6 +1339,7 @@
 					표지: "sign",
 					글: "label"
 				},
+				slots: { children: "label" },
 				tokens: [
 					"color/ground-2",
 					"color/ink-2",
@@ -1407,6 +1408,10 @@
 					표지: "sign",
 					글: "label",
 					개수: "count"
+				},
+				slots: {
+					children: "label",
+					props: ["count"]
 				},
 				tokens: [
 					"color/surface",
@@ -12574,6 +12579,7 @@
 					인용: "quote",
 					표: "table"
 				},
+				slots: {},
 				tokens: [
 					"color/surface",
 					"color/ground-2",
@@ -12649,6 +12655,14 @@
 					본문: "body",
 					사진: "photo",
 					파일: "file"
+				},
+				slots: {
+					children: "body",
+					props: [
+						"avatar",
+						"author",
+						"time"
+					]
 				},
 				tokens: [
 					"color/surface",

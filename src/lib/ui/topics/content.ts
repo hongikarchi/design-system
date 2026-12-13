@@ -169,6 +169,8 @@ export const content: Topic = {
         인용: 'quote',
         표: 'table',
       },
+      /* slots: none; the text comes as `children` (a renderer's React output) or `html` (its HTML), not one part */
+      slots: {},
       tokens: [
         'color/surface',
         'color/ground-2',
@@ -233,6 +235,8 @@ export const content: Topic = {
         사진: 'photo',
         파일: 'file',
       },
+      /* the photos and the file come from data props (photos, file), each drawn by the component */
+      slots: { children: 'body', props: ['avatar', 'author', 'time'] },
       tokens: [
         'color/surface',
         'color/hover',
