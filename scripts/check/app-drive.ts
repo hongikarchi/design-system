@@ -80,8 +80,12 @@ await page.click('.tree__row[data-topic="form"]');
 await page.waitForTimeout(200);
 ok(
   (await page.locator('.cell[data-id]:visible').count()) ===
-    Number(await page.locator('.tree__row[data-topic="form"] > i').textContent()),
+    Number(await page.locator('.tree__row[data-topic="form"] > i > [aria-hidden]').textContent()),
   'a topic in the tree shows only its cells',
+);
+ok(
+  /treeitem "[^"]+ \d+개"/.test(await page.locator('.tree__row[data-topic="form"]').ariaSnapshot()),
+  'a tree row reads its count with its words',
 );
 ok(
   (await page.locator('.tree__row[data-topic="form"]').getAttribute('aria-current')) !== null,

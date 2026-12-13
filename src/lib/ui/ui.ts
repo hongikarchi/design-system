@@ -10,6 +10,8 @@
      UI.icon(name)       -> a line icon on a 24 unit grid (lucide; scripts/import-icons.ts)   UI.icons({ name: "<path .../>" }) adds more
      UI.pic()            -> a plain grey box that stands for a picture (any name argument is ignored)
      UI.esc(text)        UI.uid(prefix)
+     UI.countWords(n)    -> a count shown as digits and read with its words (" 3개"): the words visually hidden first,
+                            the digits hidden from screen readers (style the digits' user-select where it is shown)
    Behaviour (behaviours.ts)
      UI.part(name, fn)   fn(element) runs once for every [data-ui~="name"]; UI.init(root) wires a subtree
      UI.float(trigger, panel, opt)   open a .ui-float under its trigger; closes on outside press and Escape
@@ -118,6 +120,7 @@ export interface UiApi {
   catalog(): unknown;
   esc(s: unknown): string;
   uid(p?: string): string;
+  countWords(n: number, words?: string): string;
   attrs(id: string, p?: Props, more?: string): string;
   icons(defs: Record<string, string>): Record<string, string>;
   icon(name: string, size?: string | number): string;
@@ -289,6 +292,8 @@ UI.esc = (s) =>
   );
 let uid = 0;
 UI.uid = (p = 'u') => `${p}-${++uid}`;
+UI.countWords = (n, words = `${n}개`) =>
+  `<span class="ui-vh"> ${words}</span><span aria-hidden="true">${n}</span>`;
 
 UI.attrs = (id, p = {}, more = '') =>
   `class="${UI.prefix(id)}${id}${more ? ' ' + more : ''}"` +

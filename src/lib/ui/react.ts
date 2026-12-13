@@ -1,7 +1,7 @@
 /* react.ts: what the React components of src/components/ share (ADR-005): the data-* attributes of a root, written as
    UI.attrs writes them, and the line icons as React elements, drawn as UI.icon draws them. No DOM at import, so the
    components render on a server and in the node tests. */
-import { createElement, type ReactElement, type Ref } from 'react';
+import { createElement, Fragment, type ReactElement, type ReactNode, type Ref } from 'react';
 import { iconDefs } from './icons';
 
 /** `{ 'data-<key>': value }` for every key with a value, as UI.attrs writes `data-<key>="<value>"`. Keys are the
@@ -26,6 +26,28 @@ export function uiIcon(name: string, size?: string | number): ReactElement {
     'aria-hidden': true,
     dangerouslySetInnerHTML: { __html: iconDefs[name] || '' },
   });
+}
+
+/** A count shown as digits and read with its words, as UI.countWords writes it: a number, or a string of digits, gets
+    `label(n)` visually hidden first (with its space) and the digits hidden from screen readers; anything else (a word,
+    an element) is returned as given. */
+export function countText(
+  count: ReactNode,
+  label: (n: number) => string = (n) => `${n}개`,
+): ReactNode {
+  const n =
+    typeof count === 'number' && Number.isFinite(count)
+      ? count
+      : typeof count === 'string' && /^\d+$/.test(count)
+        ? Number(count)
+        : null;
+  if (n === null) return count;
+  return createElement(
+    Fragment,
+    null,
+    createElement('span', { className: 'ui-vh' }, ` ${label(n)}`),
+    createElement('span', { 'aria-hidden': true }, n),
+  );
 }
 
 /** Hands an element to the caller's ref from a component's own callback ref, and returns what React 19 calls on

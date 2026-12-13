@@ -163,7 +163,7 @@ const node = (
   sel?: string,
 ) =>
   kids
-    ? `<li><button type="button" class="ui-tree-view__row" style="--_depth:${depth}" aria-expanded="${open}"${sel || ''}><span class="ui-tree-view__chev">${icon('chevron-right')}</span>${icon('folder')}<span class="ui-tree-view__name">${name}</span><span class="ui-tree-view__count">${count}</span></button><ul role="group"${open ? '' : ' hidden'}>${kids}</ul></li>`
+    ? `<li><button type="button" class="ui-tree-view__row" style="--_depth:${depth}" aria-expanded="${open}"${sel || ''}><span class="ui-tree-view__chev">${icon('chevron-right')}</span>${icon('folder')}<span class="ui-tree-view__name">${name}</span><span class="ui-tree-view__count">${UI.countWords(count!)}</span></button><ul role="group"${open ? '' : ' hidden'}>${kids}</ul></li>`
     : `<li><button type="button" class="ui-tree-view__row" data-leaf style="--_depth:${depth}"${sel || ''}><span class="ui-tree-view__chev"></span>${icon('file')}<span class="ui-tree-view__name">${name}</span></button></li>`;
 const treeView = (p: Props) => {
   const s = p.state !== 'default' ? ` data-state="${p.state}"` : '';
@@ -244,7 +244,7 @@ const groupedList = (
       : `<button type="button" class="ui-grouped-list__row" data-pick>${text}</button>`;
   };
   const head = (h: string, n: number, note: string) => {
-    const inner = `${h}${opt.heads?.[h] || ''}<span class="ui-grouped-list__count"><span class="ui-vh"> ${n}개</span><span aria-hidden="true">${n}</span></span>`;
+    const inner = `${h}${opt.heads?.[h] || ''}<span class="ui-grouped-list__count">${UI.countWords(n)}</span>`;
     return fold
       ? `<button type="button" class="ui-grouped-list__head" aria-expanded="true"${note ? ` aria-describedby="${note}"` : ''}>${inner}</button>`
       : `<span class="ui-grouped-list__head">${inner}</span>`;

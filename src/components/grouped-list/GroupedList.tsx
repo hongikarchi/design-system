@@ -1,7 +1,7 @@
 import { useId, useState, type HTMLAttributes, type ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/list-views.css';
-import { cx, dataProps } from '../../lib/ui/react';
+import { countText, cx, dataProps } from '../../lib/ui/react';
 
 /** One row: its key, its title and its meta (a time, a date, in mono; with `lines="two"` under the title). */
 export interface GroupedListRow {
@@ -117,10 +117,7 @@ export function GroupedList({
         const open = !folds || !closed.has(g.id);
         // shown as digits, read with its unit: a heading is not read as a bare number
         const count = (
-          <span className="ui-grouped-list__count">
-            <span className="ui-vh">{` ${countLabel(g.rows.length)}`}</span>
-            <span aria-hidden="true">{g.rows.length}</span>
-          </span>
+          <span className="ui-grouped-list__count">{countText(g.rows.length, countLabel)}</span>
         );
         const noteId = g.note != null ? `${base}-${g.id}-note` : undefined;
         return (

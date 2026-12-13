@@ -36,3 +36,10 @@ test('a shown state is drawn on the selected row', () => {
   const html = renderToStaticMarkup(<TreeView items={items} state="hover" />);
   expect(html).toMatch(/data-state="hover"[^>]*>.*?1층 평면도/);
 });
+
+test("a branch's count is shown as digits and read with its words, which the caller may change", () => {
+  const html = renderToStaticMarkup(<TreeView items={items} countLabel={(n) => `${n}장`} />);
+  expect(html).toMatch(
+    /<span class="ui-tree-view__count"><span class="ui-vh"> \d+장<\/span><span aria-hidden="true">\d+<\/span><\/span>/,
+  );
+});

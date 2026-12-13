@@ -1,7 +1,7 @@
 import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
-import { cx, dataProps, uiIcon } from '../../lib/ui/react';
+import { countText, cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { statusSigns, statusWords, type WorkStatus } from '../status-tag/StatusTag';
 
 /** 상태별 개수 (Status count): a status with the number of items in it; pressing it filters the list to that status.
@@ -44,13 +44,6 @@ export function StatusCount({
   ...rest
 }: StatusCountProps) {
   const [own, setOwn] = useState(defaultSelected);
-  // a count that is a number gets its words; a word or an element is the caller's
-  const n =
-    typeof count === 'number' && Number.isFinite(count)
-      ? count
-      : typeof count === 'string' && /^\d+$/.test(count)
-        ? Number(count)
-        : null;
   const on = selected ?? own;
   return (
     <button
@@ -72,16 +65,7 @@ export function StatusCount({
       <span className="ui-status-count__label">
         {children === '' || children == null ? statusWords[status] : children}
       </span>
-      <span className="ui-status-count__count">
-        {n === null ? (
-          count
-        ) : (
-          <>
-            <span className="ui-vh">{` ${countLabel(n)}`}</span>
-            <span aria-hidden="true">{n}</span>
-          </>
-        )}
-      </span>
+      <span className="ui-status-count__count">{countText(count, countLabel)}</span>
     </button>
   );
 }
