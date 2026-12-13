@@ -2,6 +2,7 @@
    Small marks that say where you are or what state something is in. A state colour always comes
    with a word or a sign; the point colour appears only on the live dot (something is happening now). */
 import { UI, type Topic, type El, type Props } from '../ui';
+import { groupNumber } from '../number-text';
 
 const { icon, attrs, $, $$, on } = UI;
 const btn = UI.button;
@@ -42,7 +43,8 @@ const gauge = (p: Props, v = 54, max = 60, name = '건폐율') => {
 /* a linear meter: a value against a limit or a target on a straight track. --_at is the value and
    --_max the limit or target, both in percent of the track; the tick marks the limit or target.
    Past a limit the fill turns the danger colour and the note says so with a cross; reaching a target
-   the note says so with a tick. */
+   the note says so with a tick. The value and the bound are grouped by threes (12,480㎡); the note's words are the
+   caller's to replace (a React prop), the sign before them stays. */
 const meterWords = (bound: string, over: boolean, max: string) =>
   `${bound === 'target' ? '목표' : '한도'} ${max}${over ? (bound === 'target' ? ' 도달' : ' 초과') : ''}`;
 const meterNote = (bound: string, over: boolean, max: string) =>
@@ -53,13 +55,16 @@ const linearMeter = (
 ) => {
   const m = { layout: 'stacked', bound: 'limit', state: 'under', ...p };
   const over = m.state === 'over';
-  return `<div ${attrs('linear-meter', m)} role="meter" aria-valuemin="0" aria-valuemax="${scale}" aria-valuenow="${v}" aria-valuetext="${v}${unit}, ${meterWords(m.bound, over, max + unit)}" aria-label="${name}" style="--_at:${Math.min(100, (v / scale) * 100)}%;--_max:${(max / scale) * 100}%"><span class="ui-linear-meter__label">${name}</span><span class="ui-linear-meter__track" aria-hidden="true"><i class="ui-linear-meter__fill"></i><i class="ui-linear-meter__limit"></i></span><b class="ui-linear-meter__value ui-mono">${v}${unit}</b><small class="ui-linear-meter__note">${meterNote(m.bound, over, max + unit)}</small></div>`;
+  const bound = groupNumber(max) + unit;
+  return `<div ${attrs('linear-meter', m)} role="meter" aria-valuemin="0" aria-valuemax="${scale}" aria-valuenow="${v}" aria-valuetext="${groupNumber(v)}${unit}, ${meterWords(m.bound, over, bound)}" aria-label="${name}" style="--_at:${Math.min(100, (v / scale) * 100)}%;--_max:${(max / scale) * 100}%"><span class="ui-linear-meter__label">${name}</span><span class="ui-linear-meter__track" aria-hidden="true"><i class="ui-linear-meter__fill"></i><i class="ui-linear-meter__limit"></i></span><b class="ui-linear-meter__value ui-mono">${groupNumber(v)}${unit}</b><small class="ui-linear-meter__note">${meterNote(m.bound, over, bound)}</small></div>`;
 };
 const meterRows: [string, number, number, string, number][] = [
   ['건폐율', 54, 60, '%', 100],
   ['용적률', 212, 250, '%', 300],
   ['높이', 31, 28, 'm', 40],
 ];
+/* the rows are not pressed here; a row the caller makes a link is an <a class="ui-meter-list__link"> around its
+   meter, inside the <li>, which also takes the row's data-* (the React component) */
 const meterList = (p: Props) =>
   `<ul ${attrs('meter-list', { density: 'regular', ...p })}>${meterRows
     .map(
@@ -277,7 +282,7 @@ export const indicators: Topic = {
         over: '기준 넘음',
       },
       parts: { 이름: 'label', 길: 'track', 채움: 'fill', 눈금: 'limit', 값: 'value', 기준: 'note' },
-      slots: { children: 'label' },
+      slots: { children: 'label', props: ['note'] },
       tokens: [
         'color/ink',
         'color/ink-2',
@@ -325,10 +330,18 @@ export const indicators: Topic = {
       },
       props: { density: ['regular', 'compact'] },
       labels: { regular: '보통', compact: '촘촘히' },
-      parts: { 줄: 'row', '가로 막대 측정기': 'linear-meter' },
-      /* slots: none; the rows come from a data prop, each a linear meter's name and values */
+      parts: { 줄: 'row', '가로 막대 측정기': 'linear-meter', 링크: 'link' },
+      /* slots: none; the rows come from a data prop, each a linear meter's name and values, and its link and data-* */
       slots: {},
-      tokens: ['color/line', 'space/1', 'space/2', 'space/3', 'line/hair'],
+      tokens: [
+        'color/line',
+        'color/hover',
+        'space/1',
+        'space/2',
+        'space/3',
+        'line/hair',
+        'radius/s',
+      ],
       wide: true,
       render: (p) => meterList(p),
     },

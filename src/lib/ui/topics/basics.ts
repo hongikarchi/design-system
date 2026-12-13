@@ -11,7 +11,7 @@
      diff      { otherId: "the difference in a few words" }
      props     { property: [values] }, first value is the default. In Figma: "Property=Value".
                In HTML: data-property="value" on the root, written by UI.attrs(id, p).
-     labels    Korean for values the page does not already know
+     labels    Korean for values the page does not already know; "prop.value" when two props share a value
      parts     { "한글": "english" } names of the pieces
      needs     other topics whose stylesheet the markup needs besides its own (["form"] for a form's checkbox),
                in the order the catalogue page loads them

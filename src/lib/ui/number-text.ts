@@ -97,6 +97,9 @@ export const fitNumber = (n: number, decimals = 0): number => {
 export const places = (decimals: unknown): number =>
   Math.min(20, Math.max(0, Math.trunc(Number(decimals)) || 0));
 
+/** Any number with its whole part grouped by threes, the decimals as they are: `12480.5` as `12,480.5`. */
+export const groupNumber = (n: number): string => groupDigits(String(n));
+
 /** The number as the field shows it. */
 export const showNumber = (n: number | null | undefined, decimals = 0): string =>
   n === null || n === undefined || !Number.isFinite(n)

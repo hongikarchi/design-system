@@ -54,3 +54,20 @@ test("the caller's own name wins over the label's", () => {
   expect(html).toContain('aria-label="건물 높이"');
   expect(html).not.toContain('aria-labelledby');
 });
+
+test("large values are grouped by threes; the note words are the caller's when given", () => {
+  const grouped = renderToStaticMarkup(
+    <LinearMeter value={12480} max={15000} unit="㎡" scale={18000}>
+      연면적
+    </LinearMeter>,
+  );
+  expect(grouped).toContain('aria-valuetext="12,480㎡, 한도 15,000㎡"');
+  expect(grouped).toContain('>12,480㎡</b>');
+  const noted = renderToStaticMarkup(
+    <LinearMeter value={64} max={60} unit="%" note="허가 기준 60%를 넘음">
+      건폐율
+    </LinearMeter>,
+  );
+  expect(noted).toContain('aria-valuetext="64%, 허가 기준 60%를 넘음"');
+  expect(noted).toMatch(/<\/svg>허가 기준 60%를 넘음<\/small>/);
+});
