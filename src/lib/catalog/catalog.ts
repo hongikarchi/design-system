@@ -322,11 +322,11 @@ export function startCatalog(): void {
       <div class="cell__cap"><button type="button" class="cell__pick"><b class="cell__name">${esc(it.ko)}</b><span class="cell__en">${esc(it.en)}</span></button>${mark(it)}${bigBtn(it)}</div>
     </article>`;
   const frameHTML = (t: Topic) => `<section class="frame" data-frame="${t.id}">
-      <h2 class="frame__label"><button type="button" data-topic="${t.id}"><b>${esc(t.ko)}</b></button><i class="ui-mono">${t.items.length}</i></h2>
+      <h2 class="frame__label"><button type="button" data-topic="${t.id}"><b>${esc(t.ko)}</b></button><i class="ui-mono">${UI.countWords(t.items.length)}</i></h2>
       <div class="frame__grid">${t.items.map(cellHTML).join('')}</div>
     </section>`;
   const valuesHTML = () => `<section class="frame" data-frame="values">
-      <h2 class="frame__label"><button type="button" data-topic="values"><b>색, 글자, 간격</b></button><i class="ui-mono">${allTokens.length}</i></h2>
+      <h2 class="frame__label"><button type="button" data-topic="values"><b>색, 글자, 간격</b></button><i class="ui-mono">${UI.countWords(allTokens.length)}</i></h2>
       <div class="val" id="values">${UI.tokenGroups.map((g) => `<section class="val__g"><h3>${esc(g.group)}</h3>${g.items.map(valueRow).join('')}</section>`).join('')}</div>
     </section>`;
 
@@ -438,7 +438,7 @@ export function startCatalog(): void {
       const n = $('.frame__label > i', f),
         all = $$('.cell', f);
       if (n && all.length)
-        n.textContent = String(
+        n.innerHTML = UI.countWords(
           state.used ? all.filter((c) => used.has(c.dataset.id!)).length : all.length,
         );
     });
@@ -449,6 +449,17 @@ export function startCatalog(): void {
       if (t && n)
         n.innerHTML = UI.countWords(
           state.used ? t.items.filter((i) => used.has(i.id)).length : t.items.length,
+        );
+    });
+    // a system row counts the parts of its topics, in use or all
+    $$('.tree__sys[data-sys-toggle]', side).forEach((r) => {
+      const items = UI.topics
+          .filter((t) => (t.system || 'ui') === r.dataset.sysToggle)
+          .flatMap((t) => t.items),
+        n = $('i', r);
+      if (n)
+        n.innerHTML = UI.countWords(
+          state.used ? items.filter((i) => used.has(i.id)).length : items.length,
         );
     });
     const allN = $('.tree__row[data-topic="all"] > i', side);
@@ -933,7 +944,7 @@ export function startCatalog(): void {
     text && /^#/.test(text) ? `<i class="sw" style="background:${text.split(' ')[0]}"></i>` : '';
   const renderChanges = () => {
     const keys = Object.keys(overrides).filter(token);
-    byId('chCount').textContent = keys.length ? `${keys.length}` : '';
+    byId('chCount').innerHTML = keys.length ? UI.countWords(keys.length) : '';
     byId('changes').innerHTML = keys.length
       ? keys
           .map((p) => {

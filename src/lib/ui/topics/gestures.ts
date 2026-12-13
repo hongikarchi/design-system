@@ -254,7 +254,7 @@ export const gestures: Topic = {
           'double',
           '더블 탭',
           '사진을 빠르게 두 번 눌러 보세요',
-          `<div class="ui-double-tap"><span class="ui-double-tap__pic">${pic('section')}</span><button type="button" class="ui-double-tap__like" aria-pressed="false" aria-label="좋아요">${icon('heart')}<span class="ui-mono" data-n>0</span></button></div>`,
+          `<div class="ui-double-tap"><span class="ui-double-tap__pic">${pic('section')}</span><button type="button" class="ui-double-tap__like" aria-pressed="false">${icon('heart')}<span class="ui-vh">좋아요</span><span class="ui-mono" data-n>${UI.countWords(0)}</span></button></div>`,
         ),
     },
     {
@@ -709,7 +709,7 @@ UI.part('gs-double', (el) => {
     single = 0;
   const setLike = (v: boolean, word: string) => {
     like.setAttribute('aria-pressed', String(v));
-    n.textContent = v ? '1' : '0';
+    n.innerHTML = UI.countWords(v ? 1 : 0);
     say(el, word);
   };
   const heart = (e: any) => {

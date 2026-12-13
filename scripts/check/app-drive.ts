@@ -400,6 +400,11 @@ ok(
   'the count is read with its words',
 );
 await page.click('.rail__b[data-pane-go="changes"]');
+ok(
+  (await page.evaluate("document.querySelector('#chCount .ui-vh')?.textContent")) === ' 1개' &&
+    (await page.evaluate("document.querySelector('#chCount [aria-hidden]')?.textContent")) === '1',
+  'the changes pane head shows its count and reads it with its words',
+);
 await page.waitForTimeout(150);
 ok((await page.locator('#changes .chg').count()) === 1, 'and listed under changes');
 await page.fill('#themeName', 'test-theme');
@@ -605,19 +610,116 @@ ok(
   'like button: a press moves the count it shows and reads',
 );
 
-// ---- the tree's counts keep their words when "쓰는 것만" rewrites them ----
+// ---- a reaction chip reads its word and count; a press moves both, a second takes it back ----
+const reactions = stage('emoji-reactions');
+const chip = reactions.locator('.ui-emoji-reactions__chip:not([data-add])').first();
+const chipState = async () => {
+  const m = (await chip.ariaSnapshot()).match(/"(\S+) (\d+)개"/);
+  return {
+    word: m?.[1],
+    n: Number(m?.[2]),
+    shown: await chip.locator('.ui-emoji-reactions__count [aria-hidden]').textContent(),
+    pressed: await chip.getAttribute('aria-pressed'),
+  };
+};
+const chip0 = await chipState();
+await chip.click();
+const chip1 = await chipState();
+const step = chip0.pressed === 'true' ? -1 : 1;
+ok(
+  !!chip0.word &&
+    chip1.word === chip0.word &&
+    chip1.n === chip0.n + step &&
+    chip1.shown === String(chip1.n) &&
+    chip1.pressed === String(chip0.pressed !== 'true'),
+  'reaction chip: its name is its word and count, and a press moves what it shows and reads',
+);
+await chip.click();
+const chip2 = await chipState();
+ok(
+  chip2.n === chip0.n && chip2.shown === String(chip0.n) && chip2.pressed === chip0.pressed,
+  'reaction chip: a second press takes it back',
+);
+// a face from the plus comes in as yours at one; taking it back removes it and focus stays
+const chipsNow = () => reactions.locator('.ui-emoji-reactions__chip:not([data-add])').count();
+const chipCount = await chipsNow();
+await reactions.locator('[data-add]').click();
+const face = reactions.locator('.ui-emoji-reactions__pick [role=menuitem]').first();
+const faceWord = await face.getAttribute('data-t');
+const faceG = await face.getAttribute('data-g');
+const isNew =
+  (await reactions.locator(`.ui-emoji-reactions__chip[data-g="${faceG}"]`).count()) === 0;
+await face.click();
+const added = reactions.locator(`.ui-emoji-reactions__chip[data-g="${faceG}"]`);
+ok(
+  isNew &&
+    (await chipsNow()) === chipCount + 1 &&
+    (await added.getAttribute('aria-pressed')) === 'true' &&
+    (await added.ariaSnapshot()).includes(`"${faceWord} 1개"`),
+  'reaction picker: a new face comes in pressed and reads its word and one',
+);
+await added.focus();
+await page.keyboard.press('Enter');
+ok(
+  (await chipsNow()) === chipCount &&
+    (await page.evaluate(
+      "!!document.activeElement?.closest('.ui-emoji-reactions') && document.activeElement !== document.body",
+    )),
+  'reaction chip: taken back to zero it leaves, and keyboard focus stays in the reactions',
+);
+
+// ---- the double-tap sample's like reads its count (an aria-label hid it), before and after ----
+await cell('double-tap').scrollIntoViewIfNeeded();
+const tapLike = stage('double-tap').locator('.ui-double-tap__like');
+ok((await tapLike.ariaSnapshot()).includes('"좋아요 0개"'), 'double tap: the like reads its count');
+await tapLike.click();
+const tapSnap = await tapLike.ariaSnapshot();
+ok(
+  tapSnap.includes('"좋아요 1개"') &&
+    tapSnap.includes('[pressed]') &&
+    (await tapLike.locator('[data-n] [aria-hidden]').textContent()) === '1',
+  'double tap: a press moves the count it shows and reads',
+);
+await tapLike.click();
+
+// ---- the tree's and frames' counts keep their words when "쓰는 것만" rewrites them ----
 const words = async (sel: string) =>
   String(await page.evaluate(`document.querySelector('${sel} > i > .ui-vh')?.textContent ?? ''`));
+const digits = async (sel: string) =>
+  String(
+    await page.evaluate(`document.querySelector('${sel} > i > [aria-hidden]')?.textContent ?? ''`),
+  );
+const sysAll = await digits('.tree__sys[data-sys-toggle="ui"]');
+ok(
+  / \d+개$/.test(await words('.frame__label')) &&
+    (await words('.frame__label')) === ` ${await digits('.frame__label')}개`,
+  'a frame heading shows its count and reads it with its words',
+);
 await page.click('.bar__used');
 await page.waitForTimeout(300);
 ok(
   / \d+개$/.test(await words('.tree__row[data-topic="form"]')) &&
     / \d+개$/.test(await words('.tree__head')) &&
-    / \d+개$/.test(await words('.tree__row[data-topic="all"]')),
+    / \d+개$/.test(await words('.tree__row[data-topic="all"]')) &&
+    / \d+개$/.test(await words('.frame__label')),
   'tree counts keep their words when only the used are shown',
+);
+const topicSum = Number(
+  await page.evaluate(
+    `[...document.querySelectorAll('.tree__s[data-system="ui"] .tree__row[data-topic]:not([data-topic="all"]) > i > [aria-hidden]')].reduce((a, i) => a + Number(i.textContent), 0)`,
+  ),
+);
+ok(
+  Number(await digits('.tree__sys[data-sys-toggle="ui"]')) === topicSum &&
+    / \d+개$/.test(await words('.tree__sys[data-sys-toggle="ui"]')),
+  'a system row counts what its topics count when only the used are shown',
 );
 await page.click('.bar__used');
 await page.waitForTimeout(300);
+ok(
+  (await digits('.tree__sys[data-sys-toggle="ui"]')) === sysAll,
+  'a system row counts everything again when all are shown',
+);
 
 ok(
   (await page
