@@ -335,6 +335,7 @@ export const share: Topic = {
         'color/line',
         'color/ok',
         'type/body',
+        'type/input-touch',
         'type/small',
         'font/mono',
         'space/2',

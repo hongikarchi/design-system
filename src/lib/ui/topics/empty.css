@@ -275,7 +275,7 @@
   appearance: none;
   -webkit-appearance: none;
 }
-/* under a finger: the field's touch size (form.css, .ui-input), so iOS Safari does not zoom into it */
+/* under a finger: the field's touch size (type/input-touch, as the well of form.css), so iOS Safari does not zoom into it */
 @media (pointer: coarse) {
   .demo-empty-find input {
     font-size: var(--type-input-touch);

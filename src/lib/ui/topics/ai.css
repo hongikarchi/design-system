@@ -71,7 +71,7 @@
   font-size: var(--type-body);
   line-height: 1.5;
 }
-/* under a finger: the field's touch size (form.css, .ui-input), so iOS Safari does not zoom into it */
+/* under a finger: the field's touch size (type/input-touch, as the well of form.css), so iOS Safari does not zoom into it */
 @media (pointer: coarse) {
   .ui-prompt-input textarea,
   .ui-file-attachment textarea {
@@ -512,7 +512,7 @@
   line-height: 1.5;
   color: var(--color-ink);
 }
-/* under a finger: the field's touch size (form.css, .ui-input), so iOS Safari does not zoom into it */
+/* under a finger: the field's touch size (type/input-touch, as the well of form.css), so iOS Safari does not zoom into it */
 @media (pointer: coarse) {
   .ui-edit-prompt__field {
     font-size: var(--type-input-touch);
@@ -778,7 +778,7 @@
   height: var(--size-control-s);
   font-size: var(--type-label);
 }
-/* under a finger: the field's touch size (form.css, .ui-input), so iOS Safari does not zoom into it */
+/* under a finger: the field's touch size (type/input-touch, as the well of form.css), so iOS Safari does not zoom into it */
 @media (pointer: coarse) {
   .demo-ai-field {
     font-size: var(--type-input-touch);

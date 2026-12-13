@@ -136,6 +136,12 @@
   letter-spacing: 0;
   text-overflow: ellipsis;
 }
+/* under a finger: the touch size of a field (type/input-touch), so iOS Safari does not zoom into it */
+@media (pointer: coarse) {
+  .ui-copy-link__url {
+    font-size: var(--type-input-touch);
+  }
+}
 .ui-copy-link__button {
   flex: none;
   display: inline-flex;
@@ -291,7 +297,7 @@ button.ui-qr-code:hover .ui-qr-code__tile {
   background: transparent;
   font-size: var(--type-body);
 }
-/* under a finger: the field's touch size (form.css, .ui-input), so iOS Safari does not zoom into it */
+/* under a finger: the field's touch size (type/input-touch, as the well of form.css), so iOS Safari does not zoom into it */
 @media (pointer: coarse) {
   .ui-invite-field__input {
     font-size: var(--type-input-touch);

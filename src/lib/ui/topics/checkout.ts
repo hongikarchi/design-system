@@ -287,6 +287,7 @@ export const checkout: Topic = {
         'color/press',
         'color/line',
         'type/body',
+        'type/input-touch',
         'size/control',
         'radius/s',
         'line/hair',

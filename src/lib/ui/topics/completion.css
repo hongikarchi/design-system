@@ -494,7 +494,7 @@
   font-size: var(--type-label);
   line-height: 1.6;
 }
-/* under a finger: the field's touch size (form.css, .ui-input), so iOS Safari does not zoom into it */
+/* under a finger: the field's touch size (type/input-touch, as the well of form.css), so iOS Safari does not zoom into it */
 @media (pointer: coarse) {
   .demo-done-editor textarea {
     font-size: var(--type-input-touch);

@@ -39,8 +39,8 @@
 }
 /* under a finger (pointer: coarse) the text in the well is at least 16px, since iOS Safari zooms the page into a
    field set smaller when it takes the focus; with a mouse it keeps the body size. A rule that sets a field's size
-   more specifically, or a field that is not .ui-input, repeats this for coarse pointers; scripts/check/
-   touch-fields.ts finds one that does not. The buttons that share
+   more specifically, or a field that is not this well, repeats this for coarse pointers;
+   scripts/check/touch-fields.ts finds a field in a part or on the catalogue page that does not. The buttons that share
    the well (select, date and time pickers) follow it to line up with the fields; the select's open list keeps
    the body size, since a list is not typed into. */
 @media (pointer: coarse) {
@@ -578,7 +578,7 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
-/* under a finger: the field's touch size (form.css, .ui-input), so iOS Safari does not zoom into it */
+/* under a finger: the field's touch size (type/input-touch, as the well of form.css), so iOS Safari does not zoom into it */
 @media (pointer: coarse) {
   .ui-number-stepper input {
     font-size: var(--type-input-touch);
@@ -820,7 +820,7 @@
   letter-spacing: 0;
   font-size: var(--type-body);
 }
-/* under a finger: the field's touch size (form.css, .ui-input), so iOS Safari does not zoom into it */
+/* under a finger: the field's touch size (type/input-touch, as the well of form.css), so iOS Safari does not zoom into it */
 @media (pointer: coarse) {
   .ui-color-picker__value {
     font-size: var(--type-input-touch);

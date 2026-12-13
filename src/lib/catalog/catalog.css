@@ -1441,3 +1441,14 @@ html[data-print] .rail {
   width: 100%;
   height: 100%;
 }
+
+/* under a finger (pointer: coarse) the tool's own fields take the touch size of a field (type/input-touch), as the
+   parts' do, so iOS Safari does not zoom into them; scripts/check/touch-fields.ts measures them */
+@media (pointer: coarse) {
+  .find input,
+  .pane__foot .ui-input,
+  .psel .ui-input,
+  .trow__v {
+    font-size: var(--type-input-touch);
+  }
+}
