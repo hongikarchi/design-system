@@ -71,6 +71,21 @@
   --raw-cat-11: #a0cbe8;
   --raw-cat-12: #d4a6c8;
 
+  /* chart ramps: the steps of the sequential and diverging chart roles that are not a colour above. Each is an OKLab
+     mix of colours of this file, the same in both themes; the number is the step's OKLCH lightness in hundredths.
+     Where each comes from, and the checks: docs/DESIGN.md, "Chart colours". */
+  --raw-blue-92: #dae6ee;
+  --raw-blue-69: #76a1c7;
+  --raw-blue-62: #5e89b4;
+  --raw-blue-49: #426286;
+  --raw-blue-45: #3b5876;
+  --raw-blue-41: #384c61;
+  --raw-blue-35: #2c3d4f;
+  --raw-orange-82: #efb788;
+  --raw-orange-62: #b67339;
+  --raw-orange-49: #845328;
+  --raw-orange-46: #794c26;
+
   /* shape */
   --raw-hairline: 0.5px;
   --raw-radius-sm: 6px;

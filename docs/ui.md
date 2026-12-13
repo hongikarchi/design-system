@@ -75,6 +75,13 @@ them. Their values and order are VIDE's categorical overlay (its `Design.md` §0
 name. A project may re-point them in its own theme file, roles only, with the reason at its head
 (`docs/making-a-page.md`, step 2).
 
+### Chart colours
+
+`--color-sequential-1` to `-5` (magnitude) and `--color-diverging-low-2` to `-high-2` (polarity around a neutral
+middle) are the chart scales, a role group of their own beside the categories. Step 1 is the least in both themes;
+the dark theme and a dark document page set their own steps. Where each step comes from, how to use them and the
+checks are in `docs/DESIGN.md`, "Chart colours".
+
 ### Kept different on purpose
 
 | | UI | Layout (documents) | Drawing | Why |

@@ -28,5 +28,28 @@ test('each role is named once, in its own system', () => {
   expect(new Set(all).size).toBe(all.length);
   expect(paths(drawing).every((p) => p.startsWith('draw/'))).toBe(true);
   expect(paths(layout).every((p) => p.startsWith('layout/'))).toBe(true);
-  expect([paths(ui).length, paths(drawing).length, paths(layout).length]).toEqual([77, 80, 72]);
+  expect([paths(ui).length, paths(drawing).length, paths(layout).length]).toEqual([87, 80, 72]);
+});
+
+// The chart roles are repeated on document pages (layout/themes/document.css), so a page keeps its light or dark
+// steps under any UI theme; the copies must match the UI's light roles and its dark theme.
+test('document pages repeat the chart roles of the light and dark themes', () => {
+  const block = (css: string, selector: string): Record<string, string> => {
+    const start = css.indexOf(selector + ' {');
+    expect(start, selector).toBeGreaterThan(-1);
+    const body = css.slice(start, css.indexOf('}', start));
+    return Object.fromEntries(
+      [...body.matchAll(/(--color-(?:sequential|diverging)-[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [
+        m[1],
+        m[2],
+      ]),
+    );
+  };
+  const doc = files['./layout/themes/document.css'] ?? '';
+  const light = block(files['./ui/tokens.semantic.css'] ?? '', ':root');
+  const dark = block(files['./ui/themes/dark.css'] ?? '', ":root[data-mode='dark']");
+  expect(Object.keys(light)).toHaveLength(10);
+  expect(block(doc, '.layout-page')).toEqual(light);
+  expect(block(doc, ".layout-page[data-mode='dark']")).toEqual(dark);
+  expect(Object.keys(dark).sort()).toEqual(Object.keys(light).sort());
 });

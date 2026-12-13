@@ -22448,6 +22448,96 @@
       "derived": false
     },
     {
+      "path": "color/sequential-1",
+      "css": "--color-sequential-1",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "순서형 1 (가장 적음)",
+      "derived": false
+    },
+    {
+      "path": "color/sequential-2",
+      "css": "--color-sequential-2",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "순서형 2",
+      "derived": false
+    },
+    {
+      "path": "color/sequential-3",
+      "css": "--color-sequential-3",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "순서형 3",
+      "derived": false
+    },
+    {
+      "path": "color/sequential-4",
+      "css": "--color-sequential-4",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "순서형 4",
+      "derived": false
+    },
+    {
+      "path": "color/sequential-5",
+      "css": "--color-sequential-5",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "순서형 5 (가장 많음)",
+      "derived": false
+    },
+    {
+      "path": "color/diverging-low-2",
+      "css": "--color-diverging-low-2",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "양쪽형 낮은 쪽 끝",
+      "derived": false
+    },
+    {
+      "path": "color/diverging-low-1",
+      "css": "--color-diverging-low-1",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "양쪽형 낮은 쪽",
+      "derived": false
+    },
+    {
+      "path": "color/diverging-mid",
+      "css": "--color-diverging-mid",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "양쪽형 가운데 (중립)",
+      "derived": false
+    },
+    {
+      "path": "color/diverging-high-1",
+      "css": "--color-diverging-high-1",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "양쪽형 높은 쪽",
+      "derived": false
+    },
+    {
+      "path": "color/diverging-high-2",
+      "css": "--color-diverging-high-2",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "양쪽형 높은 쪽 끝",
+      "derived": false
+    },
+    {
       "path": "type/display",
       "css": "--type-display",
       "type": "size",
