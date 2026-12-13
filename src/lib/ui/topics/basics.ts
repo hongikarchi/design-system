@@ -332,7 +332,7 @@ export const basics: Topic = {
         곁글: 'meta',
         꼬리: 'trailing',
       },
-      slots: { children: 'title', props: ['leading', 'meta', 'trailing'] },
+      slots: { children: 'title', props: ['leading', 'reason', 'meta', 'trailing'] },
       tokens: [
         'color/hover',
         'color/press',
