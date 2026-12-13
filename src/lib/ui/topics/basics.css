@@ -737,6 +737,10 @@
   color: var(--color-ink-3);
   letter-spacing: 0;
 }
+/* the digits are shown; the hidden words beside them are what is read and copied */
+.ui-status-count__count > [aria-hidden] {
+  user-select: none;
+}
 .ui-chip[data-type='add'] {
   border-style: dashed;
   color: var(--color-ink-2);

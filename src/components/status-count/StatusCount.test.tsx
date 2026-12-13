@@ -16,3 +16,16 @@ test('each variant is the registry button: sign, word, count, pressed and disabl
       ),
     ).toBe(v.html);
 });
+
+test('a numeric count is shown as digits and read with its words, which the caller may change', () => {
+  const html = renderToStaticMarkup(
+    <StatusCount status="review" count={4} countLabel={(n) => `${n}건`} />,
+  );
+  expect(html).toContain(
+    '<span class="ui-status-count__count"><span class="ui-vh"> 4건</span><span aria-hidden="true">4</span></span>',
+  );
+  // anything but a number is shown and read as given
+  expect(renderToStaticMarkup(<StatusCount count="많음" />)).toContain(
+    '<span class="ui-status-count__count">많음</span>',
+  );
+});

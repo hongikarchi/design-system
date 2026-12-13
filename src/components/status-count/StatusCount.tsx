@@ -18,8 +18,12 @@ export interface StatusCountProps extends ButtonHTMLAttributes<HTMLButtonElement
   onSelectedChange?: (selected: 'false' | 'true') => void;
   /** A shown state, for pictures; `disabled` also disables the button. */
   state?: 'default' | 'hover' | 'focus' | 'disabled';
-  /** The number of items in the status, set in mono. */
+  /** The number of items in the status, set in mono. A number is shown as digits and read with `countLabel`'s words;
+      anything else is shown and read as given. */
   count?: ReactNode;
+  /** The words a numeric count is read with (3개, 3건); the digits alone are what is shown. A string, as it is hidden
+      text. */
+  countLabel?: (count: number) => string;
   /** The label; by default (or when empty) the status word. */
   children?: ReactNode;
 }
@@ -31,6 +35,7 @@ export function StatusCount({
   onSelectedChange,
   state = 'default',
   count,
+  countLabel = (n) => `${n}개`,
   children,
   className,
   disabled,
@@ -60,7 +65,16 @@ export function StatusCount({
       <span className="ui-status-count__label">
         {children === '' || children == null ? statusWords[status] : children}
       </span>
-      <span className="ui-status-count__count">{count}</span>
+      <span className="ui-status-count__count">
+        {typeof count === 'number' ? (
+          <>
+            <span className="ui-vh">{` ${countLabel(count)}`}</span>
+            <span aria-hidden="true">{count}</span>
+          </>
+        ) : (
+          count
+        )}
+      </span>
     </button>
   );
 }

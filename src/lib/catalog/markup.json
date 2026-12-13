@@ -429,55 +429,55 @@
    "variants": [
     {
      "changed": {},
-     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"false\" data-state=\"default\" data-value=\"todo\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\">3</span></button>"
+     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"false\" data-state=\"default\" data-value=\"todo\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
     },
     {
      "changed": {
       "status": "doing"
      },
-     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"doing\" data-selected=\"false\" data-state=\"default\" data-value=\"doing\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg><span class=\"ui-status-count__label\">진행 중</span><span class=\"ui-status-count__count\">3</span></button>"
+     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"doing\" data-selected=\"false\" data-state=\"default\" data-value=\"doing\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg><span class=\"ui-status-count__label\">진행 중</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
     },
     {
      "changed": {
       "status": "review"
      },
-     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"review\" data-selected=\"false\" data-state=\"default\" data-value=\"review\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg><span class=\"ui-status-count__label\">검토 중</span><span class=\"ui-status-count__count\">3</span></button>"
+     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"review\" data-selected=\"false\" data-state=\"default\" data-value=\"review\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg><span class=\"ui-status-count__label\">검토 중</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
     },
     {
      "changed": {
       "status": "blocked"
      },
-     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"blocked\" data-selected=\"false\" data-state=\"default\" data-value=\"blocked\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/></svg><span class=\"ui-status-count__label\">막힘</span><span class=\"ui-status-count__count\">3</span></button>"
+     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"blocked\" data-selected=\"false\" data-state=\"default\" data-value=\"blocked\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/></svg><span class=\"ui-status-count__label\">막힘</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
     },
     {
      "changed": {
       "status": "closed"
      },
-     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"closed\" data-selected=\"false\" data-state=\"default\" data-value=\"closed\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/></svg><span class=\"ui-status-count__label\">닫힘</span><span class=\"ui-status-count__count\">3</span></button>"
+     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"closed\" data-selected=\"false\" data-state=\"default\" data-value=\"closed\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/></svg><span class=\"ui-status-count__label\">닫힘</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
     },
     {
      "changed": {
       "selected": "true"
      },
-     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"true\" data-state=\"default\" data-value=\"todo\" aria-pressed=\"true\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\">3</span></button>"
+     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"true\" data-state=\"default\" data-value=\"todo\" aria-pressed=\"true\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
     },
     {
      "changed": {
       "state": "hover"
      },
-     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"false\" data-state=\"hover\" data-value=\"todo\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\">3</span></button>"
+     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"false\" data-state=\"hover\" data-value=\"todo\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
     },
     {
      "changed": {
       "state": "focus"
      },
-     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"false\" data-state=\"focus\" data-value=\"todo\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\">3</span></button>"
+     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"false\" data-state=\"focus\" data-value=\"todo\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
     },
     {
      "changed": {
       "state": "disabled"
      },
-     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"false\" data-state=\"disabled\" data-value=\"todo\" aria-pressed=\"false\" disabled><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\">3</span></button>"
+     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"false\" data-state=\"disabled\" data-value=\"todo\" aria-pressed=\"false\" disabled><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
     }
    ]
   },

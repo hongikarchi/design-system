@@ -597,7 +597,7 @@
 			...p
 		};
 		const word = statusWords$1[status] ?? status;
-		return `<button type="button" ${attrs$28("status-count", v)} data-value="${status}" aria-pressed="${v.selected}"${v.state === "disabled" ? " disabled" : ""}>${icon$31(statusSigns[status] ?? "circle")}<span class="ui-status-count__label">${word}</span><span class="ui-status-count__count">${n}</span></button>`;
+		return `<button type="button" ${attrs$28("status-count", v)} data-value="${status}" aria-pressed="${v.selected}"${v.state === "disabled" ? " disabled" : ""}>${icon$31(statusSigns[status] ?? "circle")}<span class="ui-status-count__label">${word}</span><span class="ui-status-count__count"><span class="ui-vh"> ${n}개</span><span aria-hidden="true">${n}</span></span></button>`;
 	};
 	UI.statusCount = statusCount;
 	var deltaSigns = {

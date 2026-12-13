@@ -384,10 +384,16 @@ ok(
   )) === '0px',
   'editing a role re-draws the parts',
 );
+// the rail shows the digits; what is read is the button's name with the count's words
+const railShown = () =>
+  page.evaluate("document.querySelector('#railCount [aria-hidden]')?.textContent ?? ''");
 ok(
-  (await page.innerText('#railCount')) === '1' &&
-    (await row.getAttribute('data-changed')) === 'true',
+  (await railShown()) === '1' && (await row.getAttribute('data-changed')) === 'true',
   'the change is counted',
+);
+ok(
+  (await page.locator('.rail__b[data-pane-go="changes"]').ariaSnapshot()).includes('"변경 1개"'),
+  'the count is read with its words',
 );
 await page.click('.rail__b[data-pane-go="changes"]');
 await page.waitForTimeout(150);
@@ -401,7 +407,7 @@ ok(
 );
 await page.reload();
 await page.waitForTimeout(500);
-ok((await page.innerText('#railCount')) === '1', 'a change survives a reload');
+ok((await railShown()) === '1', 'a change survives a reload');
 await page.click('.rail__b[data-pane-go="changes"]');
 await page.click('[data-revert]');
 await page.waitForTimeout(200);
@@ -421,7 +427,7 @@ await page.click('.rail__b[data-pane-go="changes"]');
 await page.click('[data-reset]');
 await page.waitForTimeout(200);
 ok(
-  (await page.innerText('#railCount')) === '' &&
+  (await page.evaluate("document.querySelector('#railCount').childElementCount")) === 0 &&
     (await page.evaluate(
       "getComputedStyle(document.querySelector('.cell[data-id=button] .ui-button')).borderRadius",
     )) === '6px',
