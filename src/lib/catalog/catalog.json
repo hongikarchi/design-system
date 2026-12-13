@@ -23,6 +23,7 @@
         "list-views",
         "rating",
         "share",
+        "content",
         "layout",
         "web-nav",
         "web-hero",
@@ -9382,6 +9383,116 @@
             "font/mono",
             "space/2",
             "space/3",
+            "motion/fast"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "content",
+      "ko": "글과 사진",
+      "en": "Text and photos",
+      "system": "ui",
+      "group": "parts",
+      "kind": "component",
+      "note": "사람이 쓴 글과 올린 사진을 보여 주는 것",
+      "items": [
+        {
+          "id": "markdown-view",
+          "ko": "마크다운 보기",
+          "en": "Markdown view",
+          "also": [
+            "마크다운",
+            "본문 보기",
+            "서식 있는 글"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "제목과 목록이 있는 글",
+            "체크박스 할 일 목록",
+            "글 속 링크와 그림",
+            "메모 본문"
+          ],
+          "use": "사람이 마크다운으로 쓴 글을 제목, 목록, 할 일, 링크, 그림까지 그대로 보여 줄 때.",
+          "diff": {
+            "checkbox": "글 속 할 일 줄이다",
+            "streaming-response": "사람이 쓴 글을 다 된 채로 보인다"
+          },
+          "figma": {
+            "component": "Text and photos / Markdown view",
+            "properties": {
+              "Density": [
+                "Regular",
+                "Compact"
+              ],
+              "Tasks": [
+                "Checkable",
+                "Read only"
+              ],
+              "State": [
+                "Default",
+                "Hover",
+                "Focus"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-markdown-view",
+            "attributes": {
+              "data-density": [
+                "regular",
+                "compact"
+              ],
+              "data-tasks": [
+                "checkable",
+                "read-only"
+              ],
+              "data-state": [
+                "default",
+                "hover",
+                "focus"
+              ]
+            }
+          },
+          "defaults": {
+            "density": "regular",
+            "tasks": "checkable",
+            "state": "default"
+          },
+          "parts": {
+            "제목": "heading",
+            "문단": "paragraph",
+            "링크": "link",
+            "목록": "list",
+            "할 일": "task",
+            "그림": "image",
+            "코드": "code",
+            "인용": "quote",
+            "표": "table"
+          },
+          "tokens": [
+            "color/surface",
+            "color/ground-2",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "color/line",
+            "color/line-2",
+            "color/info",
+            "color/cta",
+            "color/on-cta",
+            "font/mono",
+            "type/display",
+            "type/title",
+            "type/body",
+            "type/label",
+            "space/1",
+            "space/2",
+            "space/3",
+            "space/5",
+            "radius/s",
+            "line/hair",
             "motion/fast"
           ]
         }
