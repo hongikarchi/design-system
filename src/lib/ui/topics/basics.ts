@@ -71,6 +71,15 @@ const statusTag = (status: string, word?: string) =>
   `<span ${attrs('status-tag', { status })}>${icon(statusSigns[status] ?? 'circle')}${word || statusWords[status]}</span>`;
 UI.statusTag = statusTag;
 
+/* status count: a status with the number of items in it; pressing it filters the list to that status.
+   A filter chip of the basics with the status tag's sign and hue on the sign only, and the count in mono. */
+const statusCount = (status: string, n: number, p: Record<string, string> = {}) => {
+  const v = { status, selected: 'false', state: 'default', ...p };
+  const word = statusWords[status] ?? status;
+  return `<button type="button" ${attrs('status-count', v)} data-toggle aria-pressed="${v.selected}"${v.state === 'disabled' ? ' disabled' : ''}>${icon(statusSigns[status] ?? 'circle')}<span class="ui-status-count__label">${word}</span><span class="ui-status-count__count">${n}</span></button>`;
+};
+UI.statusCount = statusCount;
+
 /* a stat tile: one figure with its name and when it was counted; the change, when shown, carries
    its sign (an arrow, or a dash when flat), and colour only when the caller says the direction is good or bad */
 const deltaSigns: Record<string, string> = { up: 'arrow-up', down: 'arrow-down', flat: 'minus' };
@@ -458,7 +467,11 @@ export const basics: Topic = {
       also: ['필터 칩', '인풋 칩', '필'],
       keywords: ['알약 모양 단추', '둥근 꼬리표를 누름', '조건 고르기', '엑스로 지우는 알약'],
       use: '조건을 켜고 끄거나, 고른 것을 지울 때.',
-      diff: { tag: '누를 수 있다', badge: '수가 아니라 조건이나 고른 것' },
+      diff: {
+        tag: '누를 수 있다',
+        badge: '수가 아니라 조건이나 고른 것',
+        'status-count': '아무 조건이나, 개수 없이',
+      },
       props: {
         type: ['filter', 'input'],
         selected: ['false', 'true'],
@@ -530,6 +543,7 @@ export const basics: Topic = {
       diff: {
         tag: '다섯 상태가 정해져 있고 상태마다 표지가 다르다',
         'status-dot': '작업 항목의 상태, 테 안의 표지와 낱말',
+        'status-count': '누르지 않는다, 항목 하나의 상태',
       },
       props: { status: ['todo', 'doing', 'review', 'blocked', 'closed'] },
       labels: {
@@ -556,12 +570,70 @@ export const basics: Topic = {
       stage: () =>
         `<ul class="demo-basics-work">${[
           ['배치 수정', 'doing'],
-          ['모형 사진', 'review'],
           ['단면 상세', 'blocked'],
           ['1층 평면도', 'closed'],
         ]
           .map(([t, st]) => `<li><span>${t}</span>${statusTag(st!)}</li>`)
           .join('')}</ul>`,
+    },
+    {
+      id: 'status-count',
+      ko: '상태별 개수',
+      en: 'Status count',
+      also: ['상태 필터', '상태 탭', '개수 칩'],
+      keywords: ['상태 이름 옆 숫자', '진행 중 3 닫힘 12', '누르면 그 상태만', '상태별로 거르기'],
+      use: '작업 목록 위에서 상태마다 몇 개인지 보이고, 눌러 그 상태만 거를 때.',
+      diff: {
+        chip: '상태 하나와 그 개수를 함께 보인다',
+        'status-tag': '눌러서 거른다, 개수가 붙는다',
+        'filter-chips': '조건이 아니라 상태별 개수',
+        badge: '수만이 아니라 상태와 함께',
+      },
+      props: {
+        status: ['todo', 'doing', 'review', 'blocked', 'closed'],
+        selected: ['false', 'true'],
+        state: ['default', 'hover', 'focus', 'disabled'],
+      },
+      labels: {
+        status: '상태',
+        todo: '할 일',
+        doing: '진행 중',
+        review: '검토 중',
+        blocked: '막힘',
+        closed: '닫힘',
+      },
+      parts: { 표지: 'sign', 글: 'label', 개수: 'count' },
+      tokens: [
+        'color/surface',
+        'color/hover',
+        'color/ink',
+        'color/ink-3',
+        'color/line',
+        'color/ok',
+        'color/warn',
+        'color/danger',
+        'color/info',
+        'type/label',
+        'type/small',
+        'font/mono',
+        'space/1',
+        'size/control-s',
+        'radius/pill',
+        'line/hair',
+        'motion/fast',
+      ],
+      render: (p) => statusCount(p.status!, 3, p),
+      stage: () =>
+        `<div class="demo-basics-row" style="flex-wrap:wrap">${(
+          [
+            ['doing', 3],
+            ['review', 1],
+            ['blocked', 1],
+            ['closed', 12],
+          ] as [string, number][]
+        )
+          .map(([st, n], i) => statusCount(st, n, { selected: i === 0 ? 'true' : 'false' }))
+          .join('')}</div>`,
     },
     {
       id: 'avatar',

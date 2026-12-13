@@ -602,10 +602,13 @@
   color: var(--color-ink-2);
 }
 
-/* ===== chip · 칩 =====
+/* ===== chip · 칩, status-count · 상태별 개수 =====
    Figma: Basics / Chip   Type=Filter|Input  Selected=False|True  State=Default|Hover|Focus|Disabled
-   A filter chip is a pill; chosen is an ink border and weight 600. An input chip is a small quiet box. */
-.ui-chip {
+   Figma: Basics / Status count   Status=Todo|Doing|Review|Blocked|Closed  Selected=False|True  State=Default|Hover|Focus|Disabled
+   A filter chip is a pill; chosen is an ink border and weight 600. An input chip is a small quiet box.
+   A status count is the filter chip with the status tag's sign, in that status's hue, and its count in mono. */
+.ui-chip,
+.ui-status-count {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -622,11 +625,14 @@
   transition: background var(--motion-fast);
 }
 .ui-chip:hover,
-.ui-chip[data-state='hover'] {
+.ui-chip[data-state='hover'],
+.ui-status-count:hover,
+.ui-status-count[data-state='hover'] {
   background: var(--color-hover);
 }
 .ui-chip[aria-pressed='true'],
-.ui-chip[data-selected='true'] {
+.ui-chip[data-selected='true'],
+.ui-status-count[aria-pressed='true'] {
   border-color: var(--color-ink);
   font-weight: 600;
 }
@@ -658,9 +664,35 @@
   color: var(--color-ink);
 }
 .ui-chip:disabled,
-.ui-chip[data-state='disabled'] {
+.ui-chip[data-state='disabled'],
+.ui-status-count:disabled,
+.ui-status-count[data-state='disabled'] {
   opacity: 0.45;
   cursor: default;
+}
+.ui-status-count .ui-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+  stroke-width: 2.5;
+  color: var(--color-ink-3);
+}
+.ui-status-count[data-status='doing'] .ui-icon {
+  color: var(--color-info);
+}
+.ui-status-count[data-status='review'] .ui-icon {
+  color: var(--color-warn);
+}
+.ui-status-count[data-status='blocked'] .ui-icon {
+  color: var(--color-danger);
+}
+.ui-status-count[data-status='closed'] .ui-icon {
+  color: var(--color-ok);
+}
+.ui-status-count__count {
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+  letter-spacing: 0;
 }
 .ui-chip[data-type='add'] {
   border-style: dashed;

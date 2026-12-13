@@ -137,6 +137,18 @@
           "written": true
         },
         {
+          "id": "status-count",
+          "ko": "상태별 개수",
+          "en": "Status count",
+          "keywords": [
+            "상태 이름 옆 숫자",
+            "진행 중 3 닫힘 12",
+            "누르면 그 상태만",
+            "상태별로 거르기"
+          ],
+          "written": true
+        },
+        {
           "id": "avatar",
           "ko": "아바타",
           "en": "Avatar",

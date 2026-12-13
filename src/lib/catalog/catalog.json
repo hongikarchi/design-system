@@ -755,7 +755,8 @@
           "use": "조건을 켜고 끄거나, 고른 것을 지울 때.",
           "diff": {
             "tag": "누를 수 있다",
-            "badge": "수가 아니라 조건이나 고른 것"
+            "badge": "수가 아니라 조건이나 고른 것",
+            "status-count": "아무 조건이나, 개수 없이"
           },
           "figma": {
             "component": "Basics / Chip",
@@ -909,7 +910,8 @@
           "use": "작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 넷과, 끝내고 닫은 닫힘.",
           "diff": {
             "tag": "다섯 상태가 정해져 있고 상태마다 표지가 다르다",
-            "status-dot": "작업 항목의 상태, 테 안의 표지와 낱말"
+            "status-dot": "작업 항목의 상태, 테 안의 표지와 낱말",
+            "status-count": "누르지 않는다, 항목 하나의 상태"
           },
           "figma": {
             "component": "Basics / Status tag",
@@ -952,6 +954,104 @@
             "type/small",
             "radius/pill",
             "line/hair"
+          ]
+        },
+        {
+          "id": "status-count",
+          "ko": "상태별 개수",
+          "en": "Status count",
+          "also": [
+            "상태 필터",
+            "상태 탭",
+            "개수 칩"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "상태 이름 옆 숫자",
+            "진행 중 3 닫힘 12",
+            "누르면 그 상태만",
+            "상태별로 거르기"
+          ],
+          "use": "작업 목록 위에서 상태마다 몇 개인지 보이고, 눌러 그 상태만 거를 때.",
+          "diff": {
+            "chip": "상태 하나와 그 개수를 함께 보인다",
+            "status-tag": "눌러서 거른다, 개수가 붙는다",
+            "filter-chips": "조건이 아니라 상태별 개수",
+            "badge": "수만이 아니라 상태와 함께"
+          },
+          "figma": {
+            "component": "Basics / Status count",
+            "properties": {
+              "Status": [
+                "Todo",
+                "Doing",
+                "Review",
+                "Blocked",
+                "Closed"
+              ],
+              "Selected": [
+                "False",
+                "True"
+              ],
+              "State": [
+                "Default",
+                "Hover",
+                "Focus",
+                "Disabled"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-status-count",
+            "attributes": {
+              "data-status": [
+                "todo",
+                "doing",
+                "review",
+                "blocked",
+                "closed"
+              ],
+              "data-selected": [
+                "false",
+                "true"
+              ],
+              "data-state": [
+                "default",
+                "hover",
+                "focus",
+                "disabled"
+              ]
+            }
+          },
+          "defaults": {
+            "status": "todo",
+            "selected": "false",
+            "state": "default"
+          },
+          "parts": {
+            "표지": "sign",
+            "글": "label",
+            "개수": "count"
+          },
+          "tokens": [
+            "color/surface",
+            "color/hover",
+            "color/ink",
+            "color/ink-3",
+            "color/line",
+            "color/ok",
+            "color/warn",
+            "color/danger",
+            "color/info",
+            "type/label",
+            "type/small",
+            "font/mono",
+            "space/1",
+            "size/control-s",
+            "radius/pill",
+            "line/hair",
+            "motion/fast"
           ]
         },
         {
