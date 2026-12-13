@@ -46,6 +46,7 @@ export const frameGroups: FrameGroup[] = [
       ['에이전트 알림', 'agent-notice'],
       ['폴더 없음', 'root-missing'],
       ['읽을 수 없는 파일', 'unreadable'],
+      ['오류', 'error'],
     ]),
   },
   {
@@ -68,6 +69,10 @@ export const frameGroups: FrameGroup[] = [
       ['검색 결과 없음', 'no-results'],
       ['바꾸기', 'edit'],
       ['값 추가', 'add'],
+      ['이름이 이미 있음', 'add-exists'],
+      ['값이 없는 묶음', 'empty'],
+      ['쓰기 끝남', 'written'],
+      ['디자인 시스템 없음', 'no-design-system'],
     ]),
   },
   {
@@ -75,6 +80,7 @@ export const frameGroups: FrameGroup[] = [
     frames: states('parts', [
       ['목록과 고른 부품', undefined],
       ['비어 있음', 'empty'],
+      ['디자인 시스템 없음', 'no-design-system'],
     ]),
   },
   {
@@ -85,6 +91,8 @@ export const frameGroups: FrameGroup[] = [
       ['읽는 중', 'reading'],
       ['디자인 시스템에 넣기', 'keep'],
       ['찾은 것 없음', 'empty'],
+      ['컴포넌트 없음', 'components-empty'],
+      ['디자인 시스템 없음', 'no-design-system'],
     ]),
   },
   {
@@ -100,6 +108,7 @@ export const frameGroups: FrameGroup[] = [
       ['변수 목록', undefined],
       ['복사함', 'copied'],
       ['값 없음', 'empty'],
+      ['디자인 시스템 없음', 'no-design-system'],
     ]),
   },
   {
@@ -108,6 +117,7 @@ export const frameGroups: FrameGroup[] = [
       ['프리셋', undefined],
       ['대상 프로젝트에 추가', 'target'],
       ['전체 적용', 'apply'],
+      ['연결한 프로젝트 없음', 'no-projects'],
     ]),
   },
   {
@@ -126,8 +136,13 @@ export const frameGroups: FrameGroup[] = [
         ['다른 쓰기 진행 중', 'values', undefined, 'writing'],
         ['파일이 바뀜', 'values', undefined, 'stale'],
         ['미리보기 지남', 'values', undefined, 'expired'],
-        ['쓰는 곳이 있어 못 지움', 'values', undefined, 'in-use'],
+        ['값 지우기', 'values', undefined, 'delete'],
+        ['쓰는 곳이 있어 값을 못 지움', 'values', undefined, 'in-use-value'],
+        ['쓰는 곳이 있어 부품을 못 지움', 'parts', undefined, 'in-use'],
         ['값 추가', 'values', undefined, 'create'],
+        ['빈 디자인 시스템 만들기', 'overview', 'no-design-system', 'create-system'],
+        ['프리셋 전체 적용', 'presets', 'apply', 'apply'],
+        ['코드에서 넣기', 'from-code', undefined, 'keep'],
         ['부품 추가', 'presets', 'target', 'part'],
         ['대응 파일 저장', 'map', 'rows', 'map'],
       ] as const

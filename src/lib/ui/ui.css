@@ -63,6 +63,17 @@ ol,
 ul {
   list-style: none;
 }
+/* names, paths and code in running text take the mono role, not the browser's monospace; small print its role */
+code,
+kbd,
+samp {
+  font-family: var(--font-mono);
+  font-size: inherit;
+  letter-spacing: 0;
+}
+small {
+  font-size: var(--type-small);
+}
 button,
 input,
 textarea,

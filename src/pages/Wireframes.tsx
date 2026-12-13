@@ -43,12 +43,22 @@ interface Screen {
   here: string;
   body: Box[];
   dialog?: Box[];
+  /** The layout tag in the top bar; `구성: web 틀` when left out. */
+  layout?: string;
+}
+
+function footer(back: string, primary: Box): Box {
+  return row([
+    b('', '', { grow: 1 }),
+    b('button (secondary)', '취소', { w: 170, to: back }),
+    primary,
+  ]);
 }
 
 const tableRows = (n: number, label: string) =>
   Array.from({ length: n }, (_, i) => b('table row', `${label} ${i + 1}`, { h: 32 }));
 
-const screens: Screen[] = [
+const baseScreens: Screen[] = [
   {
     id: 'frame',
     title: '앱 틀',
@@ -102,7 +112,7 @@ const screens: Screen[] = [
       b('banner', '이미 연결됨 (already_linked) + 열기', { h: 40 }),
       row([
         b('', '', { grow: 1 }),
-        b('button (secondary)', '취소', { w: 170 }),
+        b('button (secondary)', '취소', { w: 170, to: 'projects' }),
         b('button-loading (primary)', '연결', { w: 170, to: 'overview' }),
       ]),
     ],
@@ -284,7 +294,7 @@ const screens: Screen[] = [
     body: [
       row([
         b('', '프리셋', { grow: 1 }),
-        b('select', '대상 프로젝트: 사무실 웹사이트', { w: 280 }),
+        b('select', '대상 프로젝트: 고르지 않음', { w: 280, to: 'presets-target' }),
       ]),
       row([
         b('card', '사무실 기본 · 버전 3bdc078 · 값 229 · 부품 46', { grow: 1, h: 80 }),
@@ -359,17 +369,206 @@ const screens: Screen[] = [
         grow: 1,
         kids: [b('tag (warn)', '커밋 안 된 변경 있음', { w: 260 })],
       }),
-      b('banner (danger)', '미리본 뒤 파일이 바뀜 (preview_stale) + 다시 미리보기', { h: 40 }),
-      row([
-        b('', '', { grow: 1 }),
-        b('button (secondary)', '취소', { w: 170, to: 'values' }),
-        b('button / button-loading (primary)', '쓰기', { w: 170, to: 'values' }),
-      ]),
+      footer('values', b('button-loading (primary)', '쓰기', { w: 170, to: 'values-written' })),
     ],
   },
 ];
 
+/** The change dialog's head, and its foot: 취소 back to the screen under it, then the primary. */
+const changeHead = (what = '--color-cta 바꾸기') =>
+  row([
+    b('modal header (size l)', `변경 미리보기: ${what}`, { grow: 1 }),
+    b('tag', '브랜치 web_cta-colour', { w: 200 }),
+  ]);
+const diff = b('diff-view', 'src/tokens/ui/tokens.semantic.css · 한 줄 빠짐, 한 줄 더함', {
+  grow: 1,
+});
+const waysIn = (title: string, note: string): Box[] => [
+  row([b('', title, { grow: 1 }), b('tag', '구성: 없음', { w: 140 })]),
+  b('locked-state', note, {
+    kids: [
+      row([
+        b('button (primary)', '대응 파일 만들기', { grow: 1, to: 'map' }),
+        b('button (secondary)', '프리셋으로 시작', { grow: 1, to: 'presets-apply' }),
+        b('button (secondary)', '빈 디자인 시스템 만들기', { grow: 1, to: 'change' }),
+        b('button (secondary)', '코드에서 찾기', { grow: 1, to: 'from-code' }),
+      ]),
+    ],
+  }),
+];
+const notice = (part: string, label: string, buttons: Box[]): Box[] => [
+  b(part, label, { h: 120 }),
+  row([...buttons, b('', '', { grow: 1 })]),
+];
+const base = (id: string) => baseScreens.find((x) => x.id === id)!;
+/** A state of a screen: the screen with its body, dialog or other fields replaced. */
+const state = (of: string, id: string, title: string, more: Partial<Screen>): Screen => ({
+  ...base(of),
+  id,
+  title: `${base(of).title} · ${title}`,
+  ...more,
+});
+
+/** The states SPEC names that the screens above do not show as boxes ("States every screen shares", "Change
+    dialog", and each screen's own), each its own frame, named as the mockups' frames are. */
+const states: Record<string, Screen[]> = {
+  overview: [
+    state('overview', 'overview-no-design-system', '디자인 시스템 없음', {
+      layout: '구성: 없음',
+      body: waysIn('개요', '이 프로젝트에는 디자인 시스템이 없음 (no_layout): 시작하는 방법 넷'),
+    }),
+    state('overview', 'overview-root-missing', '폴더 없음', {
+      body: notice('error-state', '프로젝트 폴더가 없음 (root_missing): 그 폴더 경로', [
+        b('button (primary)', '다시 보기', { w: 160, to: 'overview' }),
+        b('button (secondary)', '연결 끊기', { w: 160, to: 'projects' }),
+      ]),
+    }),
+    state('overview', 'overview-unreadable', '읽을 수 없는 파일', {
+      body: notice(
+        'error-state',
+        '값 파일을 읽을 수 없음 (unreadable_file): src/tokens/ui/tokens.semantic.css 41줄',
+        [b('button (primary)', '다시 보기', { w: 160, to: 'overview' })],
+      ),
+    }),
+    state('overview', 'overview-error', '오류', {
+      body: notice(
+        'error-state',
+        '프로젝트를 찾을 수 없음 (project_not_found): 그 자리에 오류 문장',
+        [b('button (primary)', '프로젝트', { w: 160, to: 'projects' })],
+      ),
+    }),
+  ],
+  values: [
+    state('values', 'values-no-design-system', '디자인 시스템 없음', {
+      layout: '구성: 없음',
+      body: waysIn('값', '값을 바꿀 수 없음 (no_layout): 값 추가 대신 시작하는 방법 넷'),
+    }),
+    state('values', 'values-written', '쓰기 끝남', {
+      body: [
+        ...base('values').body,
+        b('toast', '파일 2개를 썼습니다 (누르면 활동)', { h: 44, w: 360, to: 'activity' }),
+      ],
+    }),
+  ],
+  parts: [
+    state('parts', 'parts-no-design-system', '디자인 시스템 없음', {
+      layout: '구성: 없음',
+      body: waysIn(
+        '부품',
+        '부품을 더할 수 없음 (no_layout): 프리셋에서 추가 대신 시작하는 방법 넷',
+      ),
+    }),
+  ],
+  presets: [
+    state('presets', 'presets-target', '대상 프로젝트에 추가', {
+      body: [
+        row([
+          b('', '프리셋', { grow: 1 }),
+          b('select', '대상 프로젝트: 사무실 웹사이트', { w: 280 }),
+        ]),
+        b('card', '사무실 기본 · 버전 3bdc078 · 값 229 · 부품 46', { h: 80 }),
+        b(
+          'banner (info)',
+          '디자인 시스템이 있어 부품을 하나씩 추가 (전체 적용은 없는 프로젝트만)',
+          {
+            h: 40,
+          },
+        ),
+        b('table', '항목: 모양 · 이름 · 가져오는 부품 · 동작', {
+          kids: [
+            b('table row + button (ghost)', '버튼 · button · 있음 · 부품에서 열기', {
+              h: 32,
+              to: 'parts',
+            }),
+            b('table row + button', '상태 점 · status-dot · 이 프로젝트에 추가', {
+              h: 32,
+              to: 'change',
+            }),
+            b('table row + button', '배지 · badge · 이 프로젝트에 추가', { h: 32, to: 'change' }),
+          ],
+        }),
+      ],
+    }),
+    state('presets', 'presets-apply', '전체 적용', {
+      body: [
+        row([
+          b('', '프리셋', { grow: 1 }),
+          b('button (primary)', '전체 적용', { w: 140, to: 'change' }),
+          b('select', '대상 프로젝트: 공모전 제출 페이지 (디자인 시스템 없음)', { w: 360 }),
+        ]),
+        b('card', '사무실 기본 · 버전 3bdc078 · 값 229 · 부품 46', { h: 80 }),
+        b('table', '항목: 모양 · 이름 · 가져오는 부품', { h: 160 }),
+      ],
+    }),
+  ],
+  change: [
+    state('change', 'change-making', '만드는 중', {
+      dialog: [
+        changeHead(),
+        b('skeleton', '미리보기를 만드는 중: 바뀔 내용이 들어올 자리', { grow: 1 }),
+        footer('values', b('button (primary, disabled)', '쓰기', { w: 170 })),
+      ],
+    }),
+    state('change', 'change-writing', '다른 쓰기 진행 중', {
+      dialog: [
+        changeHead(),
+        b('banner (info)', '같은 프로젝트에 다른 쓰기가 진행 중: 끝나면 이어서 씀', { h: 40 }),
+        diff,
+        footer('values', b('button-loading (primary, loading)', '쓰는 중', { w: 170 })),
+      ],
+    }),
+    state('change', 'change-stale', '파일이 바뀜', {
+      dialog: [
+        changeHead(),
+        b('banner (danger)', '미리본 뒤 파일이 바뀌어 쓸 수 없음 (preview_stale): 바뀐 파일 이름', {
+          h: 40,
+        }),
+        diff,
+        footer('values', b('button (primary)', '다시 미리보기', { w: 170, to: 'change' })),
+      ],
+    }),
+    state('change', 'change-expired', '미리보기 지남', {
+      dialog: [
+        changeHead(),
+        b('banner (danger)', '미리보기가 지남 (preview_expired): 10분 동안만 쓸 수 있음', {
+          h: 40,
+        }),
+        diff,
+        footer('values', b('button (primary)', '다시 미리보기', { w: 170, to: 'change' })),
+      ],
+    }),
+    state('change', 'change-in-use', '쓰는 곳이 있어 못 지움', {
+      over: 'parts',
+      dialog: [
+        b('modal header', '지울 수 없음: button', { h: 40 }),
+        b('', '이 부품을 쓰는 곳이 있어 지우지 않음 (in_use): 쓰는 곳을 먼저 바꾸기', { h: 28 }),
+        b('list', '쓰는 곳: 값은 값 화면, 부품은 부품 화면, 파일은 경로', {
+          kids: [
+            b('list item', 'src/pages/Home.tsx', { h: 32 }),
+            b('list item', 'src/components/modal/Modal.tsx', { h: 32, to: 'parts' }),
+          ],
+        }),
+        row([b('', '', { grow: 1 }), b('button (secondary)', '닫기', { w: 170, to: 'parts' })]),
+      ],
+    }),
+  ],
+};
+
+const screens: Screen[] = baseScreens.flatMap((s) => [s, ...(states[s.id] ?? [])]);
+
 const side = ['개요', '값', '부품', '코드에서 찾기', '대응 파일', 'Figma 변수'];
+/** Where each row of the side column leads, by screen id. */
+const sideTo: Record<string, string> = {
+  개요: 'overview',
+  값: 'values',
+  부품: 'parts',
+  '코드에서 찾기': 'from-code',
+  '대응 파일': 'map',
+  'Figma 변수': 'figma',
+  프로젝트: 'projects',
+  프리셋: 'presets',
+  활동: 'activity',
+};
 
 function BoxView({ box }: { box: Box }): ReactNode {
   const style = {
@@ -419,11 +618,17 @@ function Frame({ screen }: { screen: Screen }) {
             {side.map((s) => (
               <BoxView
                 key={s}
-                box={b(s === behind.here ? 'tree row (selected)' : 'tree row', `　${s}`)}
+                box={b(s === behind.here ? 'tree row (selected)' : 'tree row', `　${s}`, {
+                  to: sideTo[s],
+                })}
               />
             ))}
             <BoxView box={b('tree row', '공모전 페이지')} />
-            <BoxView box={b('tree row + status-dot', '자료실 (폴더 없음)')} />
+            <BoxView
+              box={b('tree row + status-dot', '자료실 (폴더 없음)', {
+                to: 'overview-root-missing',
+              })}
+            />
           </div>
         </div>
         <div className="wf-box" data-figma="list (compact) · 프리셋, 활동">
@@ -435,7 +640,9 @@ function Frame({ screen }: { screen: Screen }) {
             {['프로젝트', '프리셋', '활동'].map((s) => (
               <BoxView
                 key={s}
-                box={b(s === behind.here ? 'list item (selected)' : 'list item', s)}
+                box={b(s === behind.here ? 'list item (selected)' : 'list item', s, {
+                  to: sideTo[s],
+                })}
               />
             ))}
           </div>
@@ -446,7 +653,7 @@ function Frame({ screen }: { screen: Screen }) {
           <BoxView
             box={b('sticky-header', '사무실 웹사이트 · /work/office-site/web', { grow: 1 })}
           />
-          <BoxView box={b('tag', '구성: web 틀', { w: 130 })} />
+          <BoxView box={b('tag', screen.layout ?? behind.layout ?? '구성: web 틀', { w: 130 })} />
           <BoxView box={b('tag', '브랜치 main', { w: 130 })} />
           <BoxView box={b('status-dot + tooltip', 'AI 연결 켜짐', { w: 150 })} />
         </header>
@@ -460,7 +667,9 @@ function Frame({ screen }: { screen: Screen }) {
         <div className="wf-scrim" data-figma="modal scrim · 막">
           <div
             className="wf-dialog"
-            data-large={screen.id === 'change' ? 'true' : undefined}
+            data-large={
+              screen.id.startsWith('change') && screen.id !== 'change-in-use' ? 'true' : undefined
+            }
             data-figma={`modal · ${screen.title}`}
           >
             {screen.dialog.map((box, i) => (

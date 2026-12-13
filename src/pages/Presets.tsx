@@ -6,6 +6,7 @@ import { Badge } from '../components/badge/Badge';
 import { Banner } from '../components/banner/Banner';
 import { Button } from '../components/button/Button';
 import { Card } from '../components/card/Card';
+import { FirstUseEmpty } from '../components/first-use-empty/FirstUseEmpty';
 import { Select } from '../components/select/Select';
 import { StatusDot } from '../components/status-dot/StatusDot';
 import { StickyHeader } from '../components/sticky-header/StickyHeader';
@@ -13,7 +14,7 @@ import { Tag } from '../components/tag/Tag';
 import { Table, TableCell, TableHead, TableRow } from '../components/table/Table';
 import { TextField } from '../components/text-field/TextField';
 import { ValueSwatch } from '../components/value-swatch/ValueSwatch';
-import { to, type Place } from '../lib/program/nav';
+import { frameName, to, type Place } from '../lib/program/nav';
 import { openProject, parts, preset, projects } from '../lib/program/sample';
 
 /** A few of the preset's items, each drawn by its own component, with the part that brings it. */
@@ -57,7 +58,7 @@ export default function Presets({ place }: { place: Place }) {
             <Button
               variant="primary"
               data-figma="button:apply-all"
-              {...to({ screen: 'presets', state: 'apply', dialog: 'change', dstate: 'create' })}
+              {...to({ screen: 'presets', state: 'apply', dialog: 'change', dstate: 'apply' })}
             >
               전체 적용
             </Button>
@@ -66,15 +67,34 @@ export default function Presets({ place }: { place: Place }) {
       >
         프리셋
       </StickyHeader>
-      <Select
-        label="대상 프로젝트"
-        options={[
-          { value: '', label: '고르지 않음' },
-          ...projects.filter((p) => !p.missing).map((p) => ({ value: p.id, label: p.name })),
-        ]}
-        defaultValue={apply ? projects[1]!.id : target ? openProject.id : ''}
-        data-figma="field:target"
-      />
+      {place.state === 'no-projects' ? (
+        <FirstUseEmpty
+          layout="row"
+          data-figma="section:no-projects"
+          action={
+            <Button
+              variant="primary"
+              data-figma="button:link-project"
+              {...to({ screen: 'projects', dialog: 'link-project' })}
+            >
+              프로젝트 연결
+            </Button>
+          }
+        >
+          부품을 넣을 프로젝트가 없습니다. 먼저 프로젝트를 연결하세요.
+        </FirstUseEmpty>
+      ) : (
+        <Select
+          label="대상 프로젝트"
+          options={[
+            { value: '', label: '고르지 않음' },
+            ...projects.filter((p) => !p.missing).map((p) => ({ value: p.id, label: p.name })),
+          ]}
+          defaultValue={apply ? projects[1]!.id : target ? openProject.id : ''}
+          {...(target ? {} : { 'data-to': frameName({ screen: 'presets', state: 'target' }) })}
+          data-figma="field:target"
+        />
+      )}
       <Card
         layout="horizontal"
         state="selected"

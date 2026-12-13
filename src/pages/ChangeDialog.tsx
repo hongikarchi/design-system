@@ -7,28 +7,56 @@ import { Button } from '../components/button/Button';
 import { ButtonLoading } from '../components/button-loading/ButtonLoading';
 import { DiffView } from '../components/diff-view/DiffView';
 import { Divider } from '../components/divider/Divider';
+import { Link } from '../components/link/Link';
 import { List, ListItem } from '../components/list/List';
 import { Modal } from '../components/modal/Modal';
 import { Skeleton } from '../components/skeleton/Skeleton';
 import { Tag } from '../components/tag/Tag';
 import { go, to, type Place } from '../lib/program/nav';
-import { alsoChanges, openProject, otherDiffs, parts, sampleDiff } from '../lib/program/sample';
+import {
+  alsoChanges,
+  deletedValue,
+  openProject,
+  otherDiffs,
+  parts,
+  preset,
+  sampleDiff,
+  type OtherWrite,
+} from '../lib/program/sample';
 import { uiIcon } from '../lib/ui/react';
 
-const titles: Record<string, string> = {
+const titles: Record<OtherWrite, string> = {
   create: '값 추가: --color-highlight',
   part: '부품 추가: select',
   map: '대응 파일 저장',
+  'create-system': '빈 디자인 시스템 만들기',
+  apply: `프리셋 적용: ${preset.name}`,
+  keep: '디자인 시스템에 넣기: --color-point',
+  delete: `${deletedValue} 지우기`,
 };
+const isOther = (st: string | undefined): st is OtherWrite => !!st && st in titles;
 
 export default function ChangeDialog({ place }: { place: Place }) {
   const st = place.dstate;
-  const back = {
+  /* 취소 goes back to the screen under the dialog, its own dialog closed; 쓰기 to where the write leaves the person */
+  const back: Place = {
     screen: place.screen,
-    state: place.state === 'edit' || place.state === 'add' ? undefined : place.state,
+    ...(place.state && !['edit', 'add', 'keep'].includes(place.state)
+      ? { state: place.state }
+      : {}),
   };
-  const inUse = st === 'in-use';
-  const files = st === 'create' || st === 'part' || st === 'map' ? otherDiffs[st] : sampleDiff;
+  const done: Place =
+    st === 'create-system' || st === 'apply'
+      ? { screen: 'overview' }
+      : place.screen === 'values'
+        ? { screen: 'values', state: 'written' }
+        : {
+            screen: place.screen,
+            ...(place.state === 'target' || place.state === 'rows' ? { state: place.state } : {}),
+          };
+  /* a delete refused: a part (over 부품) or a value (over 값), with what uses it */
+  const inUse = st === 'in-use' || st === 'in-use-value';
+  const files = isOther(st) ? otherDiffs[st] : sampleDiff;
   const cancel = (
     <Button variant="secondary" data-figma="button:cancel" {...to(back)}>
       취소
@@ -36,12 +64,12 @@ export default function ChangeDialog({ place }: { place: Place }) {
   );
   const write = (
     <ButtonLoading
-      variant="primary"
+      variant={st === 'delete' ? 'danger' : 'primary'}
       state={st === 'writing' ? 'loading' : 'default'}
       busyLabel="쓰는 중"
       disabled={st === 'making' || st === 'stale' || st === 'expired'}
       data-figma="button:write"
-      {...to(back)}
+      {...to(done)}
     >
       쓰기
     </ButtonLoading>
@@ -55,8 +83,8 @@ export default function ChangeDialog({ place }: { place: Place }) {
       header={
         <>
           {inUse
-            ? '지울 수 없습니다: button'
-            : `변경 미리보기 · ${titles[st || ''] || '--color-cta 바꾸기'}`}{' '}
+            ? `지울 수 없습니다: ${st === 'in-use' ? 'button' : '--color-cta'}`
+            : `변경 미리보기 · ${isOther(st) ? titles[st] : '--color-cta 바꾸기'}`}{' '}
           <Tag>
             {uiIcon('branch', 's')}
             {openProject.branch}
@@ -86,7 +114,7 @@ export default function ChangeDialog({ place }: { place: Place }) {
         )
       }
     >
-      {inUse ? (
+      {st === 'in-use' ? (
         <>
           <p>이 부품을 쓰는 곳이 있어 지우지 않았습니다. 쓰는 곳을 먼저 바꾸세요.</p>
           <List density="compact" data-figma="list:in-use">
@@ -95,6 +123,26 @@ export default function ChangeDialog({ place }: { place: Place }) {
                 <code>{f}</code>
               </ListItem>
             ))}
+          </List>
+        </>
+      ) : st === 'in-use-value' ? (
+        <>
+          <p>이 값을 쓰는 값과 부품이 있어 지우지 않았습니다. 쓰는 곳을 먼저 바꾸세요.</p>
+          <List density="compact" data-figma="list:in-use">
+            {alsoChanges.map((n) => {
+              const part = !n.startsWith('--');
+              return (
+                <ListItem key={n} trailing={null} meta={part ? '부품' : '값'}>
+                  <Link
+                    href={part ? '/app/parts' : '/app/values'}
+                    data-figma={`link:${n}`}
+                    {...to({ screen: part ? 'parts' : 'values' })}
+                  >
+                    {n}
+                  </Link>
+                </ListItem>
+              );
+            })}
           </List>
         </>
       ) : st === 'making' ? (

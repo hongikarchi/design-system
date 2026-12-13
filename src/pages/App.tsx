@@ -34,7 +34,7 @@ import Parts, { PartsAside } from './Parts';
 import Presets from './Presets';
 import ProjectMap from './ProjectMap';
 import Projects from './Projects';
-import { RootMissing, Unreadable } from './Notices';
+import { ErrorNotice, RootMissing, Unreadable } from './Notices';
 import Values from './Values';
 
 const ko = (id: ScreenId) => screens.find((s) => s.id === id)!.ko;
@@ -102,13 +102,23 @@ function Side({ place }: { place: Place }) {
   );
 }
 
-function Top({ aiOff, project }: { aiOff: boolean; project: SampleProject }) {
+/** The top bar: the open project, its root, layout and branch, and AI access. `layout` overrides the project's
+    (none, on a project with no design system yet). */
+function Top({
+  aiOff,
+  project,
+  layout = project.layout,
+}: {
+  aiOff: boolean;
+  project: SampleProject;
+  layout?: string;
+}) {
   return (
     <>
       <StickyHeader scrolled="false" data-figma="section:project">
         {project.name} <code>{project.root}</code>
       </StickyHeader>
-      <Tag data-figma="tag:layout">구성: {project.layout}</Tag>
+      <Tag data-figma="tag:layout">구성: {layout}</Tag>
       <Tag data-figma="tag:branch">
         {uiIcon('branch', 's')}
         {project.branch}
@@ -135,7 +145,11 @@ export default function App() {
   document.title = 'design-system';
   const aiOff = place.state === 'ai-off';
   /* a notice that replaces every screen of the project */
-  const notice = { 'root-missing': RootMissing, unreadable: Unreadable }[place.state ?? ''];
+  const notice = {
+    'root-missing': RootMissing,
+    unreadable: Unreadable,
+    error: ErrorNotice,
+  }[place.state ?? ''];
   const { Screen, Aside } = notice ? { Screen: notice, Aside: undefined } : pages[place.screen];
   const aside = Aside && <Aside place={place} />;
   return (
@@ -146,6 +160,7 @@ export default function App() {
           <Top
             aiOff={aiOff}
             project={place.state === 'root-missing' ? missingProject : openProject}
+            {...(place.state === 'no-design-system' ? { layout: '없음' } : {})}
           />
         }
         aside={aside ? 'right' : 'none'}
@@ -167,6 +182,11 @@ export default function App() {
       {place.state === 'agent-notice' && (
         <Toast data-figma="toast:agent" {...to({ screen: 'activity' })}>
           에이전트가 사무실 웹사이트의 --color-cta 바꾸기를 미리 봤습니다 · 활동에서 보기
+        </Toast>
+      )}
+      {place.state === 'written' && (
+        <Toast data-figma="toast:written" {...to({ screen: 'activity' })}>
+          파일 2개를 썼습니다 · 활동에서 보기
         </Toast>
       )}
       {place.dialog === 'link-project' && <LinkProject place={place} />}

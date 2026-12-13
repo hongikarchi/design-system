@@ -28,7 +28,9 @@ const suggested: Record<string, string> = { '#1a1a1a': '--color-ink', '#ff4d1a':
 
 export default function FromCode({ place }: { place: Place }) {
   const state = place.state;
-  const tab = state === 'components' ? 'components' : 'values';
+  const tab = state === 'components' || state === 'components-empty' ? 'components' : 'values';
+  /* with no design system the code can be read, not kept: the ways in replace 디자인 시스템에 넣기 */
+  const noSystem = state === 'no-design-system';
   return (
     <>
       <StickyHeader
@@ -36,7 +38,8 @@ export default function FromCode({ place }: { place: Place }) {
         data-figma="section:title"
         action={
           tab === 'values' &&
-          state !== 'empty' && (
+          state !== 'empty' &&
+          !noSystem && (
             <Button
               variant="primary"
               data-figma="button:keep"
@@ -49,6 +52,18 @@ export default function FromCode({ place }: { place: Place }) {
       >
         코드에서 찾기
       </StickyHeader>
+      {noSystem && (
+        <Banner
+          type="info"
+          hasAction="true"
+          action="시작 방법 보기"
+          onAction={() => go({ screen: 'overview', state: 'no-design-system' })}
+          data-to={frameName({ screen: 'overview', state: 'no-design-system' })}
+          data-figma="banner:no-design-system"
+        >
+          이 프로젝트에는 아직 디자인 시스템이 없습니다
+        </Banner>
+      )}
       {state === 'reading' && (
         <ProgressBar type="indeterminate" data-figma="progress:reading">
           코드를 읽는 중입니다. 코드가 클수록 오래 걸리고, 그동안 다른 화면으로 가도 됩니다.
@@ -85,6 +100,10 @@ export default function FromCode({ place }: { place: Place }) {
         {state === 'empty' ? (
           <FirstUseEmpty data-figma="section:empty">
             값 파일 밖에서 쓴 색, 글자 크기, 간격이 없습니다.
+          </FirstUseEmpty>
+        ) : state === 'components-empty' ? (
+          <FirstUseEmpty data-figma="section:empty">
+            부품으로 옮길 만큼 되풀이되는 컴포넌트가 없습니다.
           </FirstUseEmpty>
         ) : tab === 'values' ? (
           <>
@@ -207,7 +226,7 @@ export default function FromCode({ place }: { place: Place }) {
             <Button
               variant="primary"
               data-figma="button:preview"
-              {...to({ screen: 'from-code', dialog: 'change', dstate: 'create' })}
+              {...to({ screen: 'from-code', dialog: 'change', dstate: 'keep' })}
             >
               미리보기 (1/2)
             </Button>

@@ -355,8 +355,11 @@ export const alsoChanges = [
 ];
 
 const lastColor = semanticDecls.filter((d) => d.name.startsWith('--color-')).at(-1)!;
+/** The value the delete preview removes: the last colour, which nothing uses. */
+export const deletedValue = lastColor.name;
 /** The previews of the other writes the change dialog shows: a value added, a part added, the map saved. */
-export const otherDiffs: Record<'create' | 'part' | 'map', DiffFile[]> = {
+export type OtherWrite = 'create' | 'part' | 'map' | 'create-system' | 'apply' | 'keep' | 'delete';
+export const otherDiffs: Record<OtherWrite, DiffFile[]> = {
   create: [
     {
       path: 'src/tokens/ui/tokens.semantic.css',
@@ -403,6 +406,78 @@ export const otherDiffs: Record<'create' | 'part' | 'map', DiffFile[]> = {
         { kind: 'same', old: 4, new: 4, text: '    "src/components/Button": "button",' },
         { kind: 'add', new: 5, text: '    "src/components/Modal": "modal"' },
         { kind: 'same', old: 5, new: 6, text: '  },' },
+      ],
+    },
+  ],
+  'create-system': [
+    {
+      path: 'src/tokens/ui/tokens.semantic.css',
+      lines: [
+        { kind: 'add', new: 1, text: ':root {' },
+        { kind: 'add', new: 2, text: '  /* colour: the values of the project are added here */' },
+        { kind: 'add', new: 3, text: '}' },
+      ],
+    },
+    {
+      path: 'design-system.map.json',
+      lines: [
+        { kind: 'add', new: 1, text: '{' },
+        {
+          kind: 'add',
+          new: 2,
+          text: '  "tokens": { "src/tokens/ui/tokens.semantic.css": "tokens.css" }',
+        },
+        { kind: 'add', new: 3, text: '}' },
+      ],
+    },
+  ],
+  apply: [
+    {
+      path: 'src/tokens/ui/tokens.semantic.css',
+      lines: [
+        { kind: 'add', new: 1, text: ':root {' },
+        ...semanticDecls.slice(0, 3).map((d, i) => ({
+          kind: 'add' as const,
+          new: i + 2,
+          text: `  ${d.name}: ${d.value};`,
+        })),
+        { kind: 'gap', text: `… ${preset.values - 3}` },
+      ],
+    },
+    {
+      path: 'src/components/',
+      lines: [{ kind: 'add', new: 1, text: `button/ tag/ text-field/ … (${preset.parts})` }],
+    },
+  ],
+  keep: [
+    {
+      path: 'src/tokens/ui/tokens.semantic.css',
+      lines: [
+        { kind: 'gap', text: `@@ ${lastColor.line} @@` },
+        {
+          kind: 'same',
+          old: lastColor.line,
+          new: lastColor.line,
+          text: semantic.split('\n')[lastColor.line - 1]!,
+        },
+        { kind: 'add', new: lastColor.line + 1, text: '  --color-point: #ff4d1a;' },
+      ],
+    },
+    {
+      path: 'src/styles/home.css',
+      lines: [
+        { kind: 'gap', text: '@@ 40 @@' },
+        { kind: 'del', old: 40, text: '  color: #ff4d1a;' },
+        { kind: 'add', new: 40, text: '  color: var(--color-point);' },
+      ],
+    },
+  ],
+  delete: [
+    {
+      path: 'src/tokens/ui/tokens.semantic.css',
+      lines: [
+        { kind: 'gap', text: `@@ ${lastColor.line} @@` },
+        { kind: 'del', old: lastColor.line, text: semantic.split('\n')[lastColor.line - 1]! },
       ],
     },
   ],

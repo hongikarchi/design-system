@@ -598,7 +598,7 @@
 .ui-accordion summary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: var(--space-1);
   min-height: 1.5rem;
   padding: 0 var(--space-1);
   font-weight: 600;
@@ -611,6 +611,8 @@
 }
 .ui-accordion summary::after {
   content: '';
+  /* the mark keeps the end; what the header holds (a title, a count) stays together at the start */
+  margin-left: auto;
   width: 0.375rem;
   height: 0.375rem;
   margin-right: 0.25rem;

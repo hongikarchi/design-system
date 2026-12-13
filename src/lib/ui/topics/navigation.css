@@ -385,6 +385,8 @@ dialog.ui-drawer.is-closing {
   border-bottom-color: var(--color-line);
 }
 .ui-sticky-header__title {
+  /* the title takes the room; the tools, however many, stay together at the end */
+  margin-right: auto;
   font-weight: 600;
   white-space: nowrap;
 }

@@ -6,6 +6,7 @@ import { Button } from '../components/button/Button';
 import { Chip } from '../components/chip/Chip';
 import { ColorPicker } from '../components/color-picker/ColorPicker';
 import { DropdownMenu, DropdownMenuItem } from '../components/dropdown-menu/DropdownMenu';
+import { FirstUseEmpty } from '../components/first-use-empty/FirstUseEmpty';
 import { Kebab } from '../components/kebab/Kebab';
 import { Modal } from '../components/modal/Modal';
 import { NoSearchResults } from '../components/no-search-results/NoSearchResults';
@@ -23,11 +24,34 @@ import { WaysIn } from './Overview';
 
 const swatchKind = (g: Group) => (g === 'other' ? undefined : g);
 
+/** A value as written; a colour mixed from another value shows that value's name, as a reference does, and the share. */
+function Raw({ text }: { text: string }) {
+  const mix = /^color-mix\(in srgb, var\((--[\w-]+)\) (\d+%), transparent\)$/.exec(text);
+  if (!mix) return <code>{text}</code>;
+  return (
+    <>
+      <Chip type="input" {...to({ screen: 'values' })} data-figma={`link:ref${mix[1]}`}>
+        {mix[1]}
+      </Chip>{' '}
+      <code>{mix[2]}</code>
+    </>
+  );
+}
+
 export default function Values({ place }: { place: Place }) {
   const state = place.state;
-  const group: Group = groups.some((g) => g.id === state) ? (state as Group) : 'color';
+  /* `empty`: a group with no values, drawn on the line group as if its values were gone */
+  const empty = state === 'empty';
+  const group: Group = empty
+    ? 'line'
+    : groups.some((g) => g.id === state)
+      ? (state as Group)
+      : 'color';
   const query = state === 'no-results' ? '--colour-brand' : '';
-  const rows = valuesOf(group);
+  const count = (g: Group) => (empty && g === group ? 0 : valuesOf(g).length);
+  const rows = empty ? [] : valuesOf(group);
+  /* `add-exists`: 값 추가 refused before the preview, the name being taken (value_exists) */
+  const adding = state === 'add' || state === 'add-exists';
   /* the row that changed outside the program while this screen was open (SPEC, "The frame") */
   const changed =
     group === 'color' ? rows.find((v) => v.name === '--color-accent')?.name : undefined;
@@ -82,7 +106,7 @@ export default function Values({ place }: { place: Place }) {
           },
           label: (
             <>
-              {g.ko} <Badge tone="neutral">{valuesOf(g.id).length}</Badge>
+              {g.ko} <Badge tone="neutral">{count(g.id)}</Badge>
             </>
           ),
         }))}
@@ -91,7 +115,11 @@ export default function Values({ place }: { place: Place }) {
         listLabel="값 묶음"
         data-figma="tabs:groups"
       >
-        {query ? (
+        {empty ? (
+          <FirstUseEmpty action={add} data-figma="section:empty">
+            이 묶음에는 값이 없습니다.
+          </FirstUseEmpty>
+        ) : query ? (
           <NoSearchResults
             query={query}
             data-figma="section:no-results"
@@ -142,12 +170,12 @@ export default function Values({ place }: { place: Place }) {
                       {v.ref}
                     </Chip>
                   ) : (
-                    <code>{v.value}</code>
+                    <Raw text={v.value} />
                   )}{' '}
                   {v.ref && <code>{v.resolved}</code>}
                 </TableCell>
                 <TableCell>
-                  {v.dark && <code>{v.dark.replace(/^var\((--[\w-]+)\)$/, '$1')}</code>}
+                  {v.dark && <Raw text={v.dark.replace(/^var\((--[\w-]+)\)$/, '$1')} />}
                 </TableCell>
                 <TableCell>
                   <small>
@@ -172,7 +200,9 @@ export default function Values({ place }: { place: Place }) {
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       tone="danger"
-                      onClick={() => go({ screen: 'values', dialog: 'change', dstate: 'in-use' })}
+                      onClick={() =>
+                        go({ screen: 'values', dialog: 'change', dstate: 'in-use-value' })
+                      }
                     >
                       지우기
                     </DropdownMenuItem>
@@ -220,7 +250,7 @@ export default function Values({ place }: { place: Place }) {
         />
       </Modal>
       <Modal
-        open={state === 'add'}
+        open={adding}
         size="m"
         onClose={() => go({ screen: 'values' })}
         header="값 추가"
@@ -240,11 +270,22 @@ export default function Values({ place }: { place: Place }) {
           </>
         }
       >
-        <TextField
-          label="이름"
-          defaultValue="--color-highlight"
-          helperText="--로 시작하고, 묶음 이름이 앞에 옵니다"
-        />
+        {state === 'add-exists' ? (
+          <TextField
+            label="이름"
+            defaultValue="--color-accent"
+            state="error"
+            helperText="이미 있는 이름입니다. 다른 이름을 쓰세요."
+            data-figma="field:name"
+          />
+        ) : (
+          <TextField
+            label="이름"
+            defaultValue="--color-highlight"
+            helperText="--로 시작하고, 묶음 이름이 앞에 옵니다"
+            data-figma="field:name"
+          />
+        )}
         <Select
           label="묶음"
           options={groups.map((g) => ({ value: g.id, label: g.ko }))}

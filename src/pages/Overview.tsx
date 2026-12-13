@@ -46,7 +46,12 @@ export function WaysIn() {
           <Button
             variant="secondary"
             data-figma="button:empty-system"
-            {...to({ screen: 'overview', dialog: 'change', dstate: 'create' })}
+            {...to({
+              screen: 'overview',
+              state: 'no-design-system',
+              dialog: 'change',
+              dstate: 'create-system',
+            })}
           >
             빈 디자인 시스템 만들기
           </Button>
@@ -67,12 +72,14 @@ export default function Overview({ place }: { place: Place }) {
       scrolled="false"
       data-figma="section:title"
       action={
-        <>
-          <Tag>{openProject.layout}</Tag>
-          <Tag>
-            프리셋 {preset.name} {preset.version}
-          </Tag>
-        </>
+        place.state !== 'no-design-system' && (
+          <>
+            <Tag>{openProject.layout}</Tag>
+            <Tag>
+              프리셋 {preset.name} {preset.version}
+            </Tag>
+          </>
+        )
       }
     >
       개요

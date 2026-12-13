@@ -312,9 +312,21 @@ function drawPage(frameName: string) {
     const fill =
       s.fill === 'none' ? 'none' : col(s.fill === 'currentcolor' ? color : s.fill)?.[0] || 'none';
     const vb = el.getAttribute('viewBox') || `0 0 ${r.width} ${r.height}`;
+    // a turned icon (an open tree row's chevron, turned by its holder) keeps its turn, about its centre
+    let turn = 0;
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const m = /^matrix\(([-\d.e]+), ([-\d.e]+),/.exec(getComputedStyle(e).transform);
+      if (m) turn += (Math.atan2(+m[2]!, +m[1]!) * 180) / Math.PI;
+    }
+    turn = Math.round(turn) % 360;
+    if (turn)
+      out.push(
+        `<g transform="rotate(${turn} ${r2(r.left + r.width / 2)} ${r2(r.top + r.height / 2)})">`,
+      );
     out.push(
       `<svg x="${r2(r.left)}" y="${r2(r.top)}" width="${r2(r.width)}" height="${r2(r.height)}" viewBox="${vb}" preserveAspectRatio="${el.getAttribute('preserveAspectRatio') || 'xMidYMid meet'}" fill="${fill}" stroke="${stroke}" stroke-width="${parseFloat(s.strokeWidth) || 2}" stroke-linecap="${s.strokeLinecap}" stroke-linejoin="${s.strokeLinejoin}"${o < 0.999 ? ` opacity="${r2(o)}"` : ''}>${inner}</svg>`,
     );
+    if (turn) out.push('</g>');
   };
   const drawField = (el: any, s: CSSStyleDeclaration, r: DOMRect, o: number) => {
     const isSel = el instanceof HTMLSelectElement;

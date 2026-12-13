@@ -5,6 +5,7 @@ import { Badge } from '../components/badge/Badge';
 import { Banner } from '../components/banner/Banner';
 import { Button } from '../components/button/Button';
 import { FirstUseEmpty } from '../components/first-use-empty/FirstUseEmpty';
+import { WaysIn } from './Overview';
 import { StickyHeader } from '../components/sticky-header/StickyHeader';
 import { Table, TableCell, TableHead, TableRow } from '../components/table/Table';
 import { Tag } from '../components/tag/Tag';
@@ -19,7 +20,7 @@ const figmaType = (g: string, v: string) =>
   g === 'color' ? 'COLOR' : /px$|^\d/.test(v) ? 'FLOAT' : 'STRING';
 
 export default function FigmaVariables({ place }: { place: Place }) {
-  const empty = place.state === 'empty';
+  const empty = place.state === 'empty' || place.state === 'no-design-system';
   return (
     <>
       <StickyHeader
@@ -49,7 +50,9 @@ export default function FigmaVariables({ place }: { place: Place }) {
       >
         에이전트가 자기 Figma 연결로 프로젝트의 Figma 파일에 씁니다
       </Banner>
-      {empty ? (
+      {place.state === 'no-design-system' ? (
+        <WaysIn />
+      ) : empty ? (
         <FirstUseEmpty
           data-figma="section:empty"
           action={
