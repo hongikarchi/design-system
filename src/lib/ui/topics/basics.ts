@@ -144,6 +144,17 @@ const tableRows = [
   ['사진', 48, '대기'],
 ];
 
+/* tabular: a short list of counts, right-aligned, with or without the class */
+const tabularList = (on: boolean) =>
+  `<ul ${on ? attrs('tabular', {}, 'demo-basics-counts') : 'class="demo-basics-counts"'}>${[
+    ['사진', '1,111'],
+    ['도면', '8,808'],
+    ['문서', '4,170'],
+    ['합계', '14,089'],
+  ]
+    .map(([k, v]) => `<li><span>${k}</span><span>${v}</span></li>`)
+    .join('')}</ul>`;
+
 export const basics: Topic = {
   id: 'basics',
   ko: '기본 부품',
@@ -770,6 +781,30 @@ export const basics: Topic = {
         )
           .map((n) => `<li title="${n}">${icon(n)}<span>${n}</span></li>`)
           .join('')}</ul>`,
+    },
+    {
+      id: 'tabular',
+      ko: '숫자 폭 맞춤',
+      en: 'Tabular figures',
+      also: ['고정폭 숫자 클래스', 'tabular-nums', 'tnum'],
+      keywords: [
+        '숫자 줄 맞춤',
+        '자릿수가 세로로 맞음',
+        '목록이나 부가 정보의 숫자',
+        '바뀌어도 흔들리지 않는 숫자',
+      ],
+      use: '표 밖에서도 숫자를 세로로 견주거나 바뀌는 수가 흔들리지 않게 할 때. 숫자를 담은 어느 요소에나 ui-tabular를 붙인다(React는 className). 오른쪽 맞춤 같은 자리는 배치가 정한다.',
+      diff: {
+        'tabular-numbers': '견본이 아니라 어느 요소에나 붙이는 클래스',
+        table: '표가 아닌 곳의 숫자에도',
+      },
+      /* a usage, not a drawn part: a class any element carries, with no component of its own (React:
+         className="ui-tabular"), and no role of its own to list */
+      kind: 'term',
+      tokens: [],
+      /* the same figures without the class and with it, right-aligned, so the columns of digits can be compared */
+      stage: () =>
+        `<div class="demo-basics-figures"><figure><figcaption>그대로</figcaption>${tabularList(false)}</figure><figure><figcaption>ui-tabular</figcaption>${tabularList(true)}</figure></div>`,
     },
   ],
 };
