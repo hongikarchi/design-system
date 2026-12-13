@@ -143,6 +143,7 @@
    A hairline box. No shadow: a card does not float. Selected is a faint ground and a heavier title. */
 .ui-card {
   position: relative;
+  isolation: isolate; /* its lifted controls stay in its own layer, under a sticky header the card scrolls under */
   display: flex;
   width: 100%;
   min-width: 0;
@@ -204,8 +205,14 @@
       textarea,
       summary,
       label,
+      [role='button'],
+      [role='tab'],
+      [role='radio'],
+      [role='option'],
+      [role='switch'],
+      [role='checkbox'],
       [tabindex]:not([tabindex='-1'])
-    ):not(.ui-card__title)
+    ):not(.ui-card__title, .ui-markdown-view label)
 ) {
   position: relative;
   z-index: 1;
