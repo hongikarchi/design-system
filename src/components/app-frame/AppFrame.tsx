@@ -9,7 +9,8 @@ import { cx, dataProps } from '../../lib/ui/react';
     Two forms (`form`): the PC form is the rail, the side column, the top bar over the screen and the aside; the phone
     form is the top bar, the one screen and the tab bar at the bottom, and shows no rail, side column or aside (the page
     puts the list or the detail into the screen, with a BackNavigation first in the top bar a level down). `auto`
-    switches between them at `--screen-pc-from`, in CSS alone.
+    switches between them at `--screen-pc-from`, in CSS alone. On a phone the frame keeps clear of the notch and the
+    rounded corners when the page's viewport meta has `viewport-fit=cover`.
     Registry: `app-frame` in src/lib/ui/topics/navigation.ts. */
 export interface AppFrameProps extends HTMLAttributes<HTMLDivElement> {
   /** The form: `pc` (the default), `phone`, or `auto` (phone below `--screen-pc-from`, PC from it up). */
