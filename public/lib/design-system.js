@@ -6276,7 +6276,7 @@
 					"button-loading": "기다리게 하지 않는다",
 					spinner: "도는 것 없이 바로 바뀐다"
 				},
-				stage: () => `<div class="demo-loading-opt" data-ui="loading-optimistic"><div class="demo-loading-opt__row"><button type="button" class="ui-button demo-loading-opt__like" data-icon="start" aria-pressed="false">${icon$26("heart")}좋아요<b>12</b></button><label class="ui-checkbox"><input type="checkbox"><span class="ui-checkbox__box"></span><span>실패하게</span></label></div><ol class="demo-loading-opt__log" aria-live="polite"><li data-state="idle"><b>화면</b><span>누르면 바로 바뀜</span></li><li data-state="idle"><b>서버</b><span>그 뒤에 확인함</span></li></ol></div>`
+				stage: () => `<div class="demo-loading-opt" data-ui="loading-optimistic"><div class="demo-loading-opt__row"><button type="button" class="ui-button demo-loading-opt__like" data-icon="start" aria-pressed="false">${icon$26("heart")}좋아요<b>${UI.countWords(12)}</b></button><label class="ui-checkbox"><input type="checkbox"><span class="ui-checkbox__box"></span><span>실패하게</span></label></div><ol class="demo-loading-opt__log" aria-live="polite"><li data-state="idle"><b>화면</b><span>누르면 바로 바뀜</span></li><li data-state="idle"><b>서버</b><span>그 뒤에 확인함</span></li></ol></div>`
 			},
 			{
 				id: "top-loading-bar",
@@ -6505,11 +6505,11 @@
 			li.dataset.state = state;
 			li.lastElementChild.innerHTML = html;
 		};
-		let run = 0, n = +count.textContent;
+		let run = 0, n = +$$25("[aria-hidden]", count).textContent;
 		const set = (liked) => {
 			like.setAttribute("aria-pressed", String(liked));
 			n += liked ? 1 : -1;
-			count.textContent = String(n);
+			count.innerHTML = UI.countWords(n);
 		};
 		on$26(like, "click", () => {
 			const id = ++run, liked = like.getAttribute("aria-pressed") !== "true";
@@ -11313,7 +11313,7 @@
 	var reaction = (g, t, n, mine) => `<button type="button" class="ui-emoji-reactions__chip" aria-pressed="${mine}" data-g="${g}" data-t="${t}">${icon$19(g)}<span class="ui-vh">${t}</span><span class="ui-emoji-reactions__count">${UI.countWords(n)}</span></button>`;
 	var reactions = (p) => `<div ${attrs$16("emoji-reactions", p)} data-ui="emoji-reactions">${faces.map(([g, t, n], i) => reaction(g, t, n + (p.state === "reacted" && i === 0 ? 1 : 0), p.state === "reacted" && i === 0)).join("")}<span class="ui-emoji-reactions__add"><button type="button" class="ui-emoji-reactions__chip" data-add aria-haspopup="menu" aria-expanded="false" aria-label="반응 더하기">${icon$19("plus")}</button><span class="ui-float ui-emoji-reactions__pick" role="menu" hidden>${extra.map(([g, t]) => `<button type="button" role="menuitem" tabindex="-1" aria-label="${t}" title="${t}" data-g="${g}" data-t="${t}">${icon$19(g)}</button>`).join("")}</span></span></div>`;
 	var nps = (p) => `<div ${attrs$16("nps-scale", p)}><span class="ui-nps-scale__row" role="radiogroup" aria-label="동료에게 권할 마음" data-ui="radios nps-scale">${Array.from({ length: 11 }, (_, n) => `<button type="button" role="radio" class="ui-nps-scale__n" aria-checked="${String(p.value) === String(n)}" tabindex="${(p.value === "none" ? n === 0 : String(p.value) === String(n)) ? 0 : -1}">${n}</button>`).join("")}</span><span class="ui-nps-scale__ends"><span>전혀 아니다</span><span>꼭 권한다</span></span></div>`;
-	var review = (p) => `<article ${attrs$16("review-card", p)} data-ui="review-card"><header class="ui-review-card__head"><span class="ui-avatar" data-size="s">이</span><b>이설계</b><span class="ui-review-card__date">12.08</span>${shown$1(4, 1, { layout: "stars" })}</header><p class="ui-review-card__text">축척 표시가 분명해서 현장에서 바로 읽힙니다. 단면도 번호가 평면도와 이어지면 더 좋겠습니다.</p>${p.layout === "full" ? `<footer class="ui-review-card__foot"><button type="button" class="ui-review-card__more">더 보기</button><button type="button" class="ui-review-card__help" aria-pressed="false">${icon$19("thumb-up")}도움이 됨 <span>3</span></button></footer>` : ""}</article>`;
+	var review = (p) => `<article ${attrs$16("review-card", p)} data-ui="review-card"><header class="ui-review-card__head"><span class="ui-avatar" data-size="s">이</span><b>이설계</b><span class="ui-review-card__date">12.08</span>${shown$1(4, 1, { layout: "stars" })}</header><p class="ui-review-card__text">축척 표시가 분명해서 현장에서 바로 읽힙니다. 단면도 번호가 평면도와 이어지면 더 좋겠습니다.</p>${p.layout === "full" ? `<footer class="ui-review-card__foot"><button type="button" class="ui-review-card__more">더 보기</button><button type="button" class="ui-review-card__help" aria-pressed="false">${icon$19("thumb-up")}도움이 됨<span class="ui-review-card__count">${UI.countWords(3)}</span></button></footer>` : ""}</article>`;
 	var prompt = (p, live) => `<div ${attrs$16("rating-prompt", p)}${live ? " data-ui=\"rating-prompt\"" : ""} role="dialog" aria-label="평가 요청"><p class="ui-rating-prompt__head"><span>제출을 마쳤습니다</span>${live ? `<button type="button" class="ui-rating-prompt__close" aria-label="나중에">${icon$19("close")}</button>` : ""}</p><p class="ui-rating-prompt__title">이 도구가 쓸 만했나요?</p>${stars({
 		value: "0",
 		size: "s",
@@ -11901,9 +11901,13 @@
 		}
 		const h = e.target.closest(".ui-review-card__help");
 		if (h) {
-			const now = h.getAttribute("aria-pressed") !== "true", n = $$18("span", h);
+			const now = h.getAttribute("aria-pressed") !== "true", c = $$18(".ui-review-card__count", h);
 			h.setAttribute("aria-pressed", String(now));
-			n.textContent = Number(n.textContent) + (now ? 1 : -1);
+			if (c) c.innerHTML = UI.countWords(Number($$18("[aria-hidden]", c).textContent) + (now ? 1 : -1));
+			else {
+				const n = $$18("span", h);
+				n.textContent = Number(n.textContent) + (now ? 1 : -1);
+			}
 		}
 	}));
 	UI.part("rating-prompt", (el) => {

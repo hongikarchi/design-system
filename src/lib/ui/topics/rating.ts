@@ -92,7 +92,7 @@ const nps = (p: Props) =>
 
 /* review card: who, when, how many stars, what they said */
 const review = (p: Props) =>
-  `<article ${attrs('review-card', p)} data-ui="review-card"><header class="ui-review-card__head"><span class="ui-avatar" data-size="s">이</span><b>이설계</b><span class="ui-review-card__date">12.08</span>${shown(4, 1, { layout: 'stars' })}</header><p class="ui-review-card__text">축척 표시가 분명해서 현장에서 바로 읽힙니다. 단면도 번호가 평면도와 이어지면 더 좋겠습니다.</p>${p.layout === 'full' ? `<footer class="ui-review-card__foot"><button type="button" class="ui-review-card__more">더 보기</button><button type="button" class="ui-review-card__help" aria-pressed="false">${icon('thumb-up')}도움이 됨 <span>3</span></button></footer>` : ''}</article>`;
+  `<article ${attrs('review-card', p)} data-ui="review-card"><header class="ui-review-card__head"><span class="ui-avatar" data-size="s">이</span><b>이설계</b><span class="ui-review-card__date">12.08</span>${shown(4, 1, { layout: 'stars' })}</header><p class="ui-review-card__text">축척 표시가 분명해서 현장에서 바로 읽힙니다. 단면도 번호가 평면도와 이어지면 더 좋겠습니다.</p>${p.layout === 'full' ? `<footer class="ui-review-card__foot"><button type="button" class="ui-review-card__more">더 보기</button><button type="button" class="ui-review-card__help" aria-pressed="false">${icon('thumb-up')}도움이 됨<span class="ui-review-card__count">${UI.countWords(3)}</span></button></footer>` : ''}</article>`;
 
 /* rating prompt: a card that asks once, at a good moment, and can be put off */
 const prompt = (p: Props, live?: boolean) =>
@@ -592,9 +592,15 @@ UI.part('review-card', (el) =>
     const h = e.target.closest('.ui-review-card__help');
     if (h) {
       const now = h.getAttribute('aria-pressed') !== 'true',
-        n = $('span', h);
+        c = $('.ui-review-card__count', h);
       h.setAttribute('aria-pressed', String(now));
-      n.textContent = (Number(n.textContent) + (now ? 1 : -1)) as any;
+      if (c)
+        c.innerHTML = UI.countWords(Number($('[aria-hidden]', c).textContent) + (now ? 1 : -1));
+      else {
+        // a card drawn before the hidden words: a plain count
+        const n = $('span', h);
+        n.textContent = (Number(n.textContent) + (now ? 1 : -1)) as any;
+      }
     }
   }),
 );

@@ -615,6 +615,9 @@
   font-family: var(--font-mono);
   font-weight: 500;
 }
+.demo-loading-opt__like b > [aria-hidden] {
+  user-select: none;
+}
 .demo-loading-opt__log {
   border-top: var(--line-hair) solid var(--color-line);
   font-size: var(--type-small);

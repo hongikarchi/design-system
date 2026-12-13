@@ -674,6 +674,28 @@ ok(
   'like button: a press moves the count it shows and reads',
 );
 
+// ---- a review card's helpful button and the optimistic like read their counts with their words ----
+for (const [id, sel, word] of [
+  ['review-card', '.ui-review-card__help', '도움이 됨'],
+  ['optimistic-update', '.demo-loading-opt__like', '좋아요'],
+] as const) {
+  await cell(id).scrollIntoViewIfNeeded();
+  const btn = stage(id).locator(sel).first();
+  const read = async () =>
+    Number((await btn.ariaSnapshot()).match(new RegExp(`"${word} (\\d+)개"`))?.[1]);
+  const before = await read();
+  await btn.click();
+  const after = await read();
+  ok(
+    before > 0 &&
+      after === before + 1 &&
+      (await btn.locator('[aria-hidden="true"]:not(.ui-icon)').last().textContent()) ===
+        String(after),
+    `${id}: "${word}" reads its count with its words, and a press moves what it shows and reads`,
+  );
+  await btn.click();
+}
+
 // ---- a reaction chip reads its word and count; a press moves both, a second takes it back ----
 const reactions = stage('emoji-reactions');
 const chip = reactions.locator('.ui-emoji-reactions__chip:not([data-add])').first();

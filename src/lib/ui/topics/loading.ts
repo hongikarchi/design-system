@@ -344,7 +344,7 @@ export const loading: Topic = {
       use: '답을 기다리지 않고 화면부터 바꿀 때.',
       diff: { 'button-loading': '기다리게 하지 않는다', spinner: '도는 것 없이 바로 바뀐다' },
       stage: () =>
-        `<div class="demo-loading-opt" data-ui="loading-optimistic"><div class="demo-loading-opt__row"><button type="button" class="ui-button demo-loading-opt__like" data-icon="start" aria-pressed="false">${icon('heart')}좋아요<b>12</b></button><label class="ui-checkbox"><input type="checkbox"><span class="ui-checkbox__box"></span><span>실패하게</span></label></div><ol class="demo-loading-opt__log" aria-live="polite"><li data-state="idle"><b>화면</b><span>누르면 바로 바뀜</span></li><li data-state="idle"><b>서버</b><span>그 뒤에 확인함</span></li></ol></div>`,
+        `<div class="demo-loading-opt" data-ui="loading-optimistic"><div class="demo-loading-opt__row"><button type="button" class="ui-button demo-loading-opt__like" data-icon="start" aria-pressed="false">${icon('heart')}좋아요<b>${UI.countWords(12)}</b></button><label class="ui-checkbox"><input type="checkbox"><span class="ui-checkbox__box"></span><span>실패하게</span></label></div><ol class="demo-loading-opt__log" aria-live="polite"><li data-state="idle"><b>화면</b><span>누르면 바로 바뀜</span></li><li data-state="idle"><b>서버</b><span>그 뒤에 확인함</span></li></ol></div>`,
     },
     {
       id: 'top-loading-bar',
@@ -606,11 +606,11 @@ UI.part('loading-optimistic', (el) => {
     li.lastElementChild!.innerHTML = html;
   };
   let run = 0,
-    n = +count.textContent;
+    n = +$('[aria-hidden]', count).textContent;
   const set = (liked: boolean) => {
     like.setAttribute('aria-pressed', String(liked));
     n += liked ? 1 : -1;
-    count.textContent = String(n);
+    count.innerHTML = UI.countWords(n);
   };
   on(like, 'click', () => {
     const id = ++run,

@@ -495,6 +495,9 @@
   font-family: var(--font-mono);
   letter-spacing: 0;
 }
+.ui-review-card__count > [aria-hidden] {
+  user-select: none;
+}
 .ui-review-card__help:hover {
   background: var(--color-hover);
 }
