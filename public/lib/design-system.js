@@ -10189,7 +10189,7 @@
 			})}</span></div>` : `<button type="button" class="ui-grouped-list__row" data-pick>${text}</button>`;
 		};
 		const head = (h, n, note) => {
-			const inner = `${h}${opt.heads?.[h] || ""}<span class="ui-grouped-list__count"><span aria-hidden="true">${n}</span><span class="ui-vh">${n}개</span></span>`;
+			const inner = `${h}${opt.heads?.[h] || ""}<span class="ui-grouped-list__count"><span class="ui-vh"> ${n}개</span><span aria-hidden="true">${n}</span></span>`;
 			return fold ? `<button type="button" class="ui-grouped-list__head" aria-expanded="true"${note ? ` aria-describedby="${note}"` : ""}>${inner}</button>` : `<span class="ui-grouped-list__head">${inner}</span>`;
 		};
 		return `<div ${attrs$17("grouped-list", {

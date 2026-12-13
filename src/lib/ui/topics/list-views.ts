@@ -213,8 +213,9 @@ const groupWho = ['구조팀이 고침', '설계팀이 고침'];
    the React component). row=plain: the row is a div, and what is pressed is the button part in __action at its end,
    so no button sits inside another. fold names what the head can do (expanded is the state of one group): with
    fold=false the head is a plain heading that does not close its group. A note sits under its head and stays when its
-   group is closed; a fold button is described by it. The count shows its digits and is read with its unit (3개), so a
-   heading is not read as a bare number. lines=two: the meta goes under the title, in the text face, up to
+   group is closed; a fold button is described by it. The count shows its digits and is read with its words (3개), so a
+   heading is not read as a bare number; the words come first, with their space, and the digits are left out of a
+   copy. lines=two: the meta goes under the title, in the text face, up to
    two lines (the title stays one line, cut with an ellipsis). data-has-note and data-fold are for pictures: what is
    drawn decides them, and no rule reads them. */
 const groupedList = (
@@ -242,7 +243,7 @@ const groupedList = (
       : `<button type="button" class="ui-grouped-list__row" data-pick>${text}</button>`;
   };
   const head = (h: string, n: number, note: string) => {
-    const inner = `${h}${opt.heads?.[h] || ''}<span class="ui-grouped-list__count"><span aria-hidden="true">${n}</span><span class="ui-vh">${n}개</span></span>`;
+    const inner = `${h}${opt.heads?.[h] || ''}<span class="ui-grouped-list__count"><span class="ui-vh"> ${n}개</span><span aria-hidden="true">${n}</span></span>`;
     return fold
       ? `<button type="button" class="ui-grouped-list__head" aria-expanded="true"${note ? ` aria-describedby="${note}"` : ''}>${inner}</button>`
       : `<span class="ui-grouped-list__head">${inner}</span>`;
