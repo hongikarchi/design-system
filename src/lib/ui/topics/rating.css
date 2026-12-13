@@ -491,9 +491,14 @@
   width: 0.75rem;
   height: 0.75rem;
 }
-.ui-review-card__help span {
+/* the count: its digits shown, its words hidden and read (a card drawn before the words has a bare span) */
+.ui-review-card__help > span,
+.ui-review-card__count {
   font-family: var(--font-mono);
   letter-spacing: 0;
+}
+.ui-review-card__count > [aria-hidden] {
+  user-select: none;
 }
 .ui-review-card__help:hover {
   background: var(--color-hover);

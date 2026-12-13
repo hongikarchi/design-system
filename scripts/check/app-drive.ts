@@ -674,6 +674,52 @@ ok(
   'like button: a press moves the count it shows and reads',
 );
 
+// ---- a review card's helpful button and the optimistic like read their counts with their words ----
+for (const [id, sel, word] of [
+  ['review-card', '.ui-review-card__help', '도움이 됨'],
+  ['optimistic-update', '.demo-loading-opt__like', '좋아요'],
+] as const) {
+  await cell(id).scrollIntoViewIfNeeded();
+  const btn = stage(id).locator(sel).first();
+  const read = async () =>
+    Number((await btn.ariaSnapshot()).match(new RegExp(`"${word} (\\d+)개"`))?.[1]);
+  const before = await read();
+  await btn.click();
+  const after = await read();
+  ok(
+    before > 0 &&
+      after === before + 1 &&
+      (await btn.locator('[aria-hidden="true"]:not(.ui-icon)').last().textContent()) ===
+        String(after),
+    `${id}: "${word}" reads its count with its words, and a press moves what it shows and reads`,
+  );
+  await btn.click();
+  ok(
+    (await read()) === before && (await btn.getAttribute('aria-pressed')) === 'false',
+    `${id}: a second press takes it back`,
+  );
+}
+// the optimistic like, when the server fails, takes the like back in what it shows and reads
+{
+  const opt = stage('optimistic-update');
+  const like = opt.locator('.demo-loading-opt__like');
+  const read = async () => Number((await like.ariaSnapshot()).match(/"좋아요 (\d+)개"/)?.[1]);
+  const before = await read();
+  await opt.locator('input[type=checkbox]').check();
+  await like.click();
+  const now = await read();
+  await page.waitForTimeout(1400);
+  ok(
+    now === before + 1 &&
+      (await read()) === before &&
+      (await like.locator('b [aria-hidden]').textContent()) === String(before) &&
+      (await like.getAttribute('aria-pressed')) === 'false',
+    'optimistic like: a failed answer takes the like back, shown and read',
+  );
+  // the failure toast may cover the box; untick it directly
+  await opt.locator('input[type=checkbox]').evaluate(fn('e => { e.checked = false; }'));
+}
+
 // ---- a reaction chip reads its word and count; a press moves both, a second takes it back ----
 const reactions = stage('emoji-reactions');
 const chip = reactions.locator('.ui-emoji-reactions__chip:not([data-add])').first();
