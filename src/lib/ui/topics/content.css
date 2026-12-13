@@ -92,8 +92,8 @@
 }
 
 /* a task: a list item that starts with a checkbox, as renderers write it: bare (GitHub), inside its label,
-   or inside the first paragraph of a loose list. A task list has no marker and no indent of its own; the
-   box hangs in the item's left padding, so a second line and a nested list start under the text. */
+   or inside the first paragraph of a loose list. A task list has no indent of its own; the box hangs in the
+   item's left padding, so a second line and a nested list start under the text. */
 .ui-markdown-view
   :is(ul, ol):is(
     .contains-task-list,
@@ -105,6 +105,21 @@
     )
   ) {
   padding-left: 0;
+}
+/* a plain item in a task list: no marker (it would fall outside the view), its text under the tasks' text */
+.ui-markdown-view
+  :is(ul, ol):is(
+    .contains-task-list,
+    :has(
+      > li.task-list-item,
+      > li > input[type='checkbox']:first-child,
+      > li > label:first-child > input[type='checkbox'],
+      > li > p:first-child > input[type='checkbox']:first-child
+    )
+  )
+  > li {
+  padding-left: calc(0.9375rem + var(--space-2));
+  list-style: none;
 }
 .ui-markdown-view
   li:is(
