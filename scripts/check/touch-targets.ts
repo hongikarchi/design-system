@@ -94,6 +94,9 @@ const WAITING: Record<string, 'touching' | 'field' | 'covered'> = {
   'utility-nav|a.ui-gnb__item': 'touching',
   'week-strip|button.ui-inline-calendar__step': 'touching',
   'week-strip|button.ui-week-strip__day': 'touching',
+  // chips and counts that wrap onto a second row on a narrow screen (measured at 320px too)
+  'status-count|button.ui-status-count': 'touching',
+  'personalization|button.ui-chip': 'touching',
   // buttons inside or right against a field: their area would take the field's own edge
   'chip|button.ui-chip__remove': 'touching',
   'color-picker|button.ui-color-picker__swatch': 'touching',
@@ -196,7 +199,7 @@ const MEASURE = `(w) => {
     e.matches(':disabled, [aria-disabled="true"]') ||
     [...e.classList].some((k) => k.startsWith('demo-')) ||
     !e.closest('[class^="ui-"], [class*=" ui-"]') ||
-    !!e.closest('p, .ui-text, .ui-markdown-view');
+    e.matches(':is(p, .ui-text, .ui-markdown-view) a[href], .ui-markdown-view :is(label, input)');
   const kinds = new Map([...UI.items.values()].map((it) => [it.id, it.kind || 'component']));
   const out = [];
   for (const sec of host.children) {
@@ -250,7 +253,9 @@ const MEASURE = `(w) => {
         if (!isTarget(by)) continue; // lying under a part of the sample that is not pressed is its layout, not a steal
         // under the other control's own visible box (a card's button over the card's link) the overlap is drawn on
         // purpose; a steal is a point the other one takes with its invisible area only
-        const thief = [...owners].find((o) => o === by || o.contains(by)).getBoundingClientRect();
+        // the innermost control that holds the point: a button inside a link card is the thief, not the card
+        const holders = [...owners].filter((o) => o === by || o.contains(by));
+        const thief = holders.find((o) => !holders.some((h) => h !== o && o.contains(h))).getBoundingClientRect();
         if (x >= thief.left && x < thief.right && y >= thief.top && y < thief.bottom) continue;
         f.stolen = true;
         f.short.push('taken by ' + desc(by));
@@ -287,7 +292,10 @@ const keyOf = (f: Found) => `${f.id}|${f.what}`;
 const bad = found.filter((f) => f.stolen || (shortOf(f) && !(keyOf(f) in WAITING)));
 const waiting = found.filter((f) => !f.stolen && shortOf(f) && keyOf(f) in WAITING);
 const healed = Object.keys(WAITING).filter(
-  (k) => found.some((f) => keyOf(f) === k) && !waiting.some((f) => keyOf(f) === k || f.stolen),
+  (k) =>
+    found.some((f) => keyOf(f) === k) &&
+    !waiting.some((f) => keyOf(f) === k) &&
+    !found.some((f) => keyOf(f) === k && f.stolen), // a robbed one is reported as such
 );
 const stale = Object.keys(WAITING).filter((k) => !found.some((f) => keyOf(f) === k));
 const covered = found.filter((f) => f.covered);

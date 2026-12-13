@@ -672,9 +672,14 @@
 .demo-ind-gauge__ctl .ui-label {
   margin-bottom: 0.125rem;
 }
-/* far enough apart that under a finger neither button's hit area reaches the other (ui.css, touch) */
 .demo-ind-gauge__ctl .ui-button + .ui-button {
-  margin-top: var(--space-2);
+  margin-top: 0;
+}
+/* under a finger, far enough apart that neither button's hit area reaches the other (ui.css, touch) */
+@media (pointer: coarse) {
+  .demo-ind-gauge__ctl .ui-button + .ui-button {
+    margin-top: var(--space-2);
+  }
 }
 .demo-ind-read .ui-scroll-progress {
   position: absolute;

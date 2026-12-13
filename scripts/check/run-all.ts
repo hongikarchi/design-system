@@ -82,6 +82,7 @@ function plan(fast: boolean, only: System | undefined): [string, string[], Ok][]
       ]);
   }
   add('ui', 'touch targets 390', [...NODE, `${CHECK}/touch-targets.ts`]);
+  add('ui', 'touch targets 320', [...NODE, `${CHECK}/touch-targets.ts`, '--width', '320']);
   add(null, 'catalogue presses 1920', [...NODE, `${CHECK}/app-drive.ts`]);
   if (!fast)
     add(null, 'catalogue presses 1600 dark', [

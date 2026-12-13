@@ -435,7 +435,8 @@ button.demo-mini:hover {
    selector is inside :where(), so a part's own position wins. Markup that is not a UI part's is left alone. A part
    whose own ::after draws something (the sort button's chevron) takes it on ::before. Left out:
    - links whose ::after already covers their card (card, product card), and controls with a mark placed against an
-     outer box (checkout steps), which a relative position would move; links in running text;
+     outer box (checkout steps, a markdown task's tick), which a relative position would move; links in
+     running text;
    - controls that touch their neighbours (rows of a list, tree or menu, calendar days, stars, scale numbers, page
      numbers, stacked ticks, the items of a menu bar) and buttons inside a field: the later one is drawn above the
      earlier, so its invisible area would take taps from the earlier one's visible box. They reach a finger's size
@@ -462,9 +463,8 @@ button.demo-mini:hover {
         .ui-card__title,
         .ui-product-card__name,
         .ui-checkout-steps__step,
-        p *,
-        .ui-text *,
-        .ui-markdown-view *,
+        :is(p, .ui-text, .ui-markdown-view) a[href],
+        .ui-markdown-view label,
         .ui-checkbox,
         .ui-radio,
         .ui-switch,
@@ -504,8 +504,12 @@ button.demo-mini:hover {
         .ui-utility-nav *,
         .ui-sub-navigation *,
         .ui-gauge *,
+        .ui-status-count,
+        .ui-personalization *,
         .ui-tap *,
         .ui-text-decoration *,
+        .ui-text-align *,
+        .ui-edge-swipe *,
         .ui-fitts-law *,
         .ui-search-bar__clear,
         .ui-password-field__toggle,
@@ -536,9 +540,8 @@ button.demo-mini:hover {
         .ui-card__title,
         .ui-product-card__name,
         .ui-checkout-steps__step,
-        p *,
-        .ui-text *,
-        .ui-markdown-view *,
+        :is(p, .ui-text, .ui-markdown-view) a[href],
+        .ui-markdown-view label,
         .ui-checkbox,
         .ui-radio,
         .ui-switch,
@@ -578,8 +581,12 @@ button.demo-mini:hover {
         .ui-utility-nav *,
         .ui-sub-navigation *,
         .ui-gauge *,
+        .ui-status-count,
+        .ui-personalization *,
         .ui-tap *,
         .ui-text-decoration *,
+        .ui-text-align *,
+        .ui-edge-swipe *,
         .ui-fitts-law *,
         .ui-search-bar__clear,
         .ui-password-field__toggle,
@@ -590,7 +597,7 @@ button.demo-mini:hover {
         .ui-option-picker [role='radio']
       )
   )::after,
-  :where(.ui-table th button)::before {
+  :where(.ui-table th button:not(:disabled, [aria-disabled='true']))::before {
     content: '';
     position: absolute;
     inset: min(0px, calc((100% - var(--size-hit-touch)) / 2));
