@@ -222,6 +222,7 @@ export const basics: Topic = {
       use: '그림과 글을 한 덩어리로 묶어 누르게 할 때.',
       props: { layout: ['horizontal', 'vertical'], state: ['default', 'hover', 'selected'] },
       parts: { 그림: 'media', 제목: 'title', 곁글: 'meta', 동작: 'action' },
+      slots: { children: 'title', props: ['media', 'meta', 'action'] },
       tokens: [
         'color/surface',
         'color/ground-2',
@@ -329,6 +330,7 @@ export const basics: Topic = {
         곁글: 'meta',
         꼬리: 'trailing',
       },
+      slots: { children: 'title', props: ['leading', 'meta', 'trailing'] },
       tokens: [
         'color/hover',
         'color/press',
@@ -372,6 +374,7 @@ export const basics: Topic = {
       props: { density: ['regular', 'compact'], state: ['default', 'hover', 'selected'] },
       labels: { regular: '보통', compact: '촘촘히' },
       parts: { 머리줄: 'header-row', 줄: 'row', 칸: 'cell', '정렬 표시': 'sort-indicator' },
+      slots: { children: 'row', props: ['header-row'] },
       tokens: [
         'color/ground-2',
         'color/hover',
@@ -442,6 +445,7 @@ export const basics: Topic = {
       use: '긴 내용을 접어 두고 하나씩 펼칠 때.',
       props: { expanded: ['false', 'true'], state: ['default', 'hover'] },
       parts: { 머리: 'header', 화살표: 'chevron', 속: 'panel' },
+      slots: { children: 'panel', props: ['header'] },
       tokens: [
         'color/hover',
         'color/ink',
@@ -480,6 +484,7 @@ export const basics: Topic = {
       },
       labels: { filter: '거르기', input: '고른 것' },
       parts: { 글: 'label', 체크: 'check', 지우기: 'remove' },
+      slots: { children: 'label' },
       tokens: [
         'color/surface',
         'color/ground-2',
@@ -520,6 +525,7 @@ export const basics: Topic = {
       props: { tone: ['neutral', 'ok', 'warn', 'danger', 'info'] },
       labels: { ok: '끝남', warn: '주의', danger: '오류', info: '정보' },
       parts: { 표지: 'sign', 글: 'label' },
+      slots: { children: 'label' },
       tokens: [
         'color/ground-2',
         'color/ink-2',

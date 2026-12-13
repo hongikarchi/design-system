@@ -188,6 +188,7 @@ export const emptyTopic: Topic = {
       props: { layout: ['stack', 'row'] },
       labels: layout,
       parts: base,
+      slots: { children: 'message', props: ['action'] },
       tokens: roles(),
       render: firstUse,
       stage: () =>
@@ -212,6 +213,7 @@ export const emptyTopic: Topic = {
       props: { layout: ['row', 'stack'] },
       labels: layout,
       parts: { ...base, '찾은 말': 'query' },
+      slots: { children: 'message', props: ['query', 'action'] },
       tokens: roles(),
       render: (p) => noSearch(p),
       stage: () =>
@@ -394,6 +396,7 @@ export const emptyTopic: Topic = {
       props: { layout: ['row', 'stack'], state: ['default', 'retrying'] },
       labels: { ...layout, retrying: '다시 시도 중' },
       parts: { ...base, 까닭: 'cause' },
+      slots: { children: 'message', props: ['cause', 'action'] },
       tokens: roles('color/danger', 'font/mono'),
       render: error,
       stage: () =>
@@ -425,6 +428,7 @@ export const emptyTopic: Topic = {
       props: { layout: ['row', 'stack'], state: ['locked', 'unlocked'] },
       labels: { ...layout, locked: '잠김', unlocked: '열림' },
       parts: { ...base, '여는 조건': 'requirement' },
+      slots: { children: 'message', props: ['requirement', 'action'] },
       tokens: roles(),
       render: locked,
       stage: () =>

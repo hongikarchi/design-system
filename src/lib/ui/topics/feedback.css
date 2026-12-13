@@ -45,6 +45,15 @@
   animation: none;
   box-shadow: none;
 }
+/* a toast shown on its own (the React component), outside a region: where the region would put it.
+   translate, not transform, so the rise animation still moves it. */
+.ui-toast:not([data-static], .ui-toast-region > *) {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: 2.375rem;
+  translate: -50% 0;
+}
 
 /* ===== snackbar · 스낵바 =====
    Figma: Feedback / Snackbar   Action=True|False */
@@ -356,13 +365,18 @@
 }
 
 /* ===== modal · 모달 =====
-   Figma: Feedback / Modal   Size=M|S
+   Figma: Feedback / Modal   Size=M|S|L
    The largest radius is for dialogs only. Head, body and foot are spaced, not ruled. */
 .ui-modal {
   width: 26rem;
 }
 .ui-modal[data-size='s'] {
   width: 20rem;
+}
+/* l holds a diff: two right-hand columns of the frame wide (2 x --screen-aside); .ui-layer's max-width
+   keeps it inside the window */
+.ui-modal[data-size='l'] {
+  width: calc(2 * var(--screen-aside));
 }
 dialog.ui-modal[open],
 dialog.ui-alert-dialog[open] {
@@ -397,6 +411,27 @@ dialog.ui-alert-dialog[open] {
   justify-content: flex-end;
   gap: var(--space-2);
   padding: 0 1.25rem 1.25rem;
+}
+
+/* a modal or alert dialog drawn by a React component: a <div> in place, fixed to the middle of the window
+   over a scrim of its own (the sibling __scrim), since only a <dialog> opened with showModal() has ::backdrop */
+.ui-modal:not(dialog, [data-static]),
+.ui-alert-dialog:not(dialog, [data-static]) {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  height: fit-content;
+  margin: auto;
+  overflow: auto;
+  animation: ui-rise var(--motion-slow) var(--motion-ease);
+}
+.ui-modal__scrim,
+.ui-alert-dialog__scrim {
+  position: fixed;
+  z-index: 49;
+  inset: 0;
+  background: var(--color-scrim);
+  animation: ui-fade var(--motion-slow);
 }
 
 /* ===== alert-dialog · 다이얼로그 =====

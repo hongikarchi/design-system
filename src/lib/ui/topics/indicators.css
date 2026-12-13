@@ -442,6 +442,73 @@
   cursor: default;
 }
 
+/* ===== value-swatch · 값 견본 =====
+   Figma: Indicators / Value swatch   Kind=Color|Type|Space|Radius|Line  Size=M|S
+   One value drawn by its group. --_v is the value (a CSS value or a var(--role)), set on the root by
+   whoever shows it, as an inline custom property. The box is three --space-2 steps square at m and two
+   at s, so swatches of every kind line up in a column of a table. */
+.ui-value-swatch {
+  --_box: calc(3 * var(--space-2));
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-width: var(--_box);
+  min-height: var(--_box);
+  vertical-align: middle;
+  color: var(--color-ink);
+}
+.ui-value-swatch[data-size='s'] {
+  --_box: calc(2 * var(--space-2));
+}
+.ui-value-swatch__mark {
+  display: block;
+  flex: none;
+}
+/* colour: a chip with a hairline, so a value as light as the ground still shows its edge */
+.ui-value-swatch[data-kind='color'] .ui-value-swatch__mark {
+  width: var(--_box);
+  height: var(--_box);
+  background: var(--_v);
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-s);
+}
+.ui-value-swatch[data-kind='color'][data-size='s'] .ui-value-swatch__mark {
+  border-radius: calc(var(--radius-s) / 2);
+}
+/* type: a line of type at the size; at s it stops at two --space-2 steps so a row keeps its height */
+.ui-value-swatch[data-kind='type'] .ui-value-swatch__mark {
+  font-size: var(--_v);
+  line-height: 1;
+  white-space: nowrap;
+}
+.ui-value-swatch[data-kind='type'][data-size='s'] .ui-value-swatch__mark {
+  font-size: min(var(--_v), calc(2 * var(--space-2)));
+}
+/* space: a bar of the length */
+.ui-value-swatch[data-kind='space'] .ui-value-swatch__mark {
+  width: var(--_v);
+  height: var(--space-2);
+  background: var(--color-ground-2);
+  border: var(--line-hair) solid var(--color-line);
+}
+.ui-value-swatch[data-kind='space'][data-size='s'] .ui-value-swatch__mark {
+  height: var(--space-1);
+}
+/* radius: the top-left corner of a box, turned at the radius */
+.ui-value-swatch[data-kind='radius'] .ui-value-swatch__mark {
+  width: var(--_box);
+  height: var(--_box);
+  background: var(--color-ground-2);
+  border-top: var(--line-hair) solid var(--color-ink);
+  border-left: var(--line-hair) solid var(--color-ink);
+  border-top-left-radius: var(--_v);
+}
+/* line: a line of the thickness */
+.ui-value-swatch[data-kind='line'] .ui-value-swatch__mark {
+  width: var(--_box);
+  border-top: var(--_v) solid var(--color-ink);
+}
+
 /* frames for the samples of this topic */
 .demo-ind-slides {
   display: flex;
@@ -653,4 +720,19 @@
   flex-direction: column;
   gap: var(--space-3);
   width: 100%;
+}
+.demo-ind-swatches {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+.demo-ind-swatches > div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: var(--space-1);
+}
+.demo-ind-swatches dt {
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
 }

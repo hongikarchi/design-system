@@ -215,6 +215,7 @@ export const search: Topic = {
         '결과 수': 'result-count',
         지우기: 'clear-button',
       },
+      slots: { props: ['result-count'] },
       tokens: [
         'color/hover',
         'color/press',
@@ -360,6 +361,7 @@ export const search: Topic = {
         scroll: '옆으로 밀기',
       },
       parts: { 칩: 'chip', 지우기: 'clear-all', '결과 수': 'result-count' },
+      slots: {},
       tokens: ['color/ink', 'color/ink-3', 'type/small', 'space/1', 'radius/s'],
       wide: true,
       render: (p) => filterChips(p),
@@ -385,6 +387,7 @@ export const search: Topic = {
       },
       props: { expanded: ['false', 'true'], size: ['m', 's'] },
       parts: { 단추: 'button', '지금 기준': 'current-value', 메뉴: 'menu', 기준: 'option' },
+      slots: {},
       tokens: ['color/press', 'color/ink-3', 'type/body', 'space/1', 'motion/fast'],
       render: (p) => sortControl(p),
       stage: () =>

@@ -7,13 +7,65 @@
     "src/tokens/tokens.css": "tokens.css",
     "src/tokens/tokens.test.ts": "tokens.test.ts"
   },
+  "components": {
+    "src/components/accordion": "accordion",
+    "src/components/alert-dialog": "alert-dialog",
+    "src/components/app-frame": "app-frame",
+    "src/components/badge": "badge",
+    "src/components/banner": "banner",
+    "src/components/button": "button",
+    "src/components/button-loading": "button-loading",
+    "src/components/card": "card",
+    "src/components/checkbox": "checkbox",
+    "src/components/chip": "chip",
+    "src/components/color-picker": "color-picker",
+    "src/components/diff-view": "diff-view",
+    "src/components/divider": "divider",
+    "src/components/dropdown-menu": "dropdown-menu",
+    "src/components/error-state": "error-state",
+    "src/components/filter-chips": "filter-chips",
+    "src/components/first-use-empty": "first-use-empty",
+    "src/components/grid-view": "grid-view",
+    "src/components/inline-error": "inline-error",
+    "src/components/kebab": "kebab",
+    "src/components/link": "link",
+    "src/components/list": "list",
+    "src/components/locked-state": "locked-state",
+    "src/components/modal": "modal",
+    "src/components/no-search-results": "no-search-results",
+    "src/components/popover": "popover",
+    "src/components/progress-bar": "progress-bar",
+    "src/components/radio": "radio",
+    "src/components/search-bar": "search-bar",
+    "src/components/select": "select",
+    "src/components/skeleton": "skeleton",
+    "src/components/sort-control": "sort-control",
+    "src/components/status-dot": "status-dot",
+    "src/components/sticky-header": "sticky-header",
+    "src/components/table": "table",
+    "src/components/tag": "tag",
+    "src/components/text-field": "text-field",
+    "src/components/timeline": "timeline",
+    "src/components/toast": "toast",
+    "src/components/tooltip": "tooltip",
+    "src/components/top-loading-bar": "top-loading-bar",
+    "src/components/top-tabs": "top-tabs",
+    "src/components/tree-view": "tree-view",
+    "src/components/value-swatch": "value-swatch"
+  },
   "lib": {
     "src/lib/ui": "ui",
     "src/lib/drawing": "drawing",
     "src/lib/layout": "layout",
     "src/lib/templates": "templates"
   },
-  "fonts": { "public/fonts": "." },
-  "images": { "public/images/brand": "brand" },
-  "public": { "public/lib": "lib" }
+  "fonts": {
+    "public/fonts": "."
+  },
+  "images": {
+    "public/images/brand": "brand"
+  },
+  "public": {
+    "public/lib": "lib"
+  }
 }

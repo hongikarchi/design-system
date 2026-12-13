@@ -61,6 +61,8 @@ export const feedback: Topic = {
       use: '결과를 잠깐 알리고 스스로 사라질 때.',
       diff: { snackbar: '누를 것이 없다', banner: '스스로 사라진다' },
       props: { type: ['neutral', 'success', 'danger'] },
+      parts: { 글: 'message' },
+      slots: { children: 'message' },
       tokens: [
         'color/cta',
         'color/on-cta',
@@ -141,7 +143,8 @@ export const feedback: Topic = {
       diff: { toast: '스스로 사라지지 않는다' },
       props: { type: ['info', 'success', 'danger'], 'has-action': ['true', 'false'] },
       labels: { 'has-action': '버튼' },
-      parts: { 아이콘: 'icon', 글: 'message', 버튼: 'action', 닫기: 'dismiss' },
+      parts: { 아이콘: 'icon', 글: 'message', 덧말: 'detail', 버튼: 'action', 닫기: 'dismiss' },
+      slots: { children: 'message', props: ['detail', 'action'] },
       tokens: [
         'color/press',
         'color/ink',
@@ -173,6 +176,8 @@ export const feedback: Topic = {
       diff: { toast: '틀린 칸 옆에 남아 있다' },
       props: { type: ['error', 'success', 'hint'] },
       labels: { hint: '도움말' },
+      parts: { 글: 'message' },
+      slots: { children: 'message' },
       tokens: ['color/ink-3', 'color/ok', 'color/danger', 'type/small', 'space/1'],
       render: (p) =>
         `<span ${attrs('inline-error', p)}>${p.type === 'error' ? icon('alert', 's') : p.type === 'success' ? icon('check', 's') : ''}${({ error: '주소에 @가 빠졌습니다', success: '쓸 수 있는 주소입니다', hint: '답장 받을 주소' } as Record<string, string>)[p.type]}</span>`,
@@ -193,6 +198,8 @@ export const feedback: Topic = {
       },
       props: { type: ['count', 'dot'], tone: ['strong', 'neutral', 'danger'] },
       labels: { count: '수', dot: '점', strong: '진하게', danger: '오류' },
+      parts: { 수: 'count' },
+      slots: { children: 'count' },
       tokens: [
         'color/surface',
         'color/ground-2',
@@ -223,6 +230,8 @@ export const feedback: Topic = {
       use: '아이콘의 뜻을 짧게 알려 줄 때. 올리면 뜬다.',
       diff: { popover: '글만 있고 누를 것이 없다', 'coach-mark': '올려야 뜬다' },
       props: { side: ['top', 'bottom', 'right', 'left'] },
+      parts: { 글: 'label' },
+      slots: { children: 'label' },
       tokens: ['color/cta', 'color/on-cta', 'type/small', 'space/2', 'radius/s', 'motion/fast'],
       render: (p) => `<span ${attrs('tooltip', p)} data-static role="tooltip">내려받기</span>`,
       stage: () =>
@@ -249,6 +258,7 @@ export const feedback: Topic = {
       diff: { modal: '뒤 화면을 막지 않는다', tooltip: '눌러서 열고, 안에 누를 것이 있다' },
       props: { side: ['bottom', 'top'] },
       parts: { 판: 'panel', 꼬리: 'arrow' },
+      slots: { children: 'panel' },
       tokens: ['type/label', 'type/small', 'font/mono', 'space/1', 'space/2', 'space/3'],
       render: (p) =>
         `<div ${attrs('popover', p, 'ui-float')} data-static role="dialog" aria-label="공유"><p class="ui-popover__title">링크로 공유</p><div class="ui-popover__row"><input class="ui-input" readonly value="example.com/s/a1b2" aria-label="공유 링크"><button type="button" class="ui-button" data-icon="only" aria-label="복사">${icon('copy')}</button></div></div>`,
@@ -261,11 +271,21 @@ export const feedback: Topic = {
       en: 'Modal',
       also: ['팝업', '모달 창', '레이어 팝업'],
       keywords: ['화면 가운데 뜨는 창', '뒤가 어두워지는 창', '팝업 창', '닫아야 넘어가는 창'],
-      use: '뒤 화면을 막고 한 가지 일에 붙잡아 둘 때.',
+      use: '뒤 화면을 막고 한 가지 일에 붙잡아 둘 때. 큰 것(l)은 바뀐 내용을 담는다.',
       diff: { popover: '뒤 화면을 막는다', 'alert-dialog': '안에서 일을 한다 (입력, 고르기)' },
-      props: { size: ['m', 's'] },
+      props: { size: ['m', 's', 'l'] },
       parts: { 막: 'scrim', 머리: 'header', 몸: 'body', 발: 'footer', 닫기: 'close' },
-      tokens: ['type/title', 'space/2', 'space/3', 'space/4', 'motion/slow', 'motion/ease'],
+      slots: { children: 'body', props: ['header', 'footer'] },
+      tokens: [
+        'color/scrim',
+        'type/title',
+        'space/2',
+        'space/3',
+        'space/4',
+        'screen/aside',
+        'motion/slow',
+        'motion/ease',
+      ],
       render: (p) =>
         `<div ${attrs('modal', p, 'ui-layer')} data-static role="dialog" aria-label="새 도면">${modalInner(true)}</div>`,
       stage: () => {
@@ -289,7 +309,10 @@ export const feedback: Topic = {
       use: '짧게 묻고 답을 받아야 넘어갈 때.',
       diff: { modal: '묻기만 한다. 답해야 닫힌다' },
       props: { tone: ['danger', 'neutral'] },
+      parts: { 막: 'scrim', 제목: 'title', 글: 'message', 버튼: 'actions' },
+      slots: { children: 'message', props: ['title', 'actions'] },
       tokens: [
+        'color/scrim',
         'color/surface',
         'color/ink-2',
         'color/danger',

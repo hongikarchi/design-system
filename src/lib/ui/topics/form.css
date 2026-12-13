@@ -665,6 +665,147 @@
   background: var(--color-surface);
 }
 
+/* ===== color-picker · 색 고르기 =====
+   Figma: Form / Color picker   State=Default|Hover|Focus|Error|Disabled  Open=False|True
+   A text field with the value's swatch in front; the swatch opens a floating panel (the popover's padding and gap)
+   with the plane at the value's hue, the hue strip and the project's colours. The plane and the strip are pictures
+   of colour, not of the theme: their colours are set inline from the value, never here. */
+.ui-color-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  min-width: 0;
+}
+.ui-color-picker__box {
+  position: relative;
+}
+.ui-color-picker__field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--size-control);
+  padding: 0 var(--space-2) 0 var(--space-1);
+  background: var(--color-surface);
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-s);
+  transition: border-color var(--motion-fast);
+}
+.ui-color-picker__field:hover,
+.ui-color-picker[data-state='hover'] .ui-color-picker__field {
+  border-color: var(--color-ink-4);
+}
+.ui-color-picker__field:focus-within,
+.ui-color-picker[data-state='focus'] .ui-color-picker__field {
+  border-color: var(--color-ink-3);
+}
+.ui-color-picker[data-state='error'] .ui-color-picker__field,
+.ui-color-picker__field:has([aria-invalid='true']) {
+  border-color: var(--color-danger);
+}
+.ui-color-picker[data-state='disabled'] .ui-color-picker__field {
+  background: var(--color-ground-2);
+  border-color: var(--color-line-2);
+  color: var(--color-ink-4);
+}
+.ui-color-picker__swatch {
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+.ui-color-picker__swatch:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.ui-color-picker__swatch:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.ui-color-picker__value {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  color: var(--color-ink);
+  border: 0;
+  outline: 0;
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  font-size: var(--type-body);
+}
+.ui-color-picker__value:disabled {
+  color: var(--color-ink-4);
+}
+.ui-color-picker__panel {
+  width: 100%;
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.ui-color-picker__panel[hidden] {
+  display: none;
+}
+.ui-color-picker__plane {
+  position: relative;
+  aspect-ratio: 2;
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-s);
+  cursor: crosshair;
+  touch-action: none;
+}
+.ui-color-picker__thumb {
+  position: absolute;
+  width: var(--space-3);
+  height: var(--space-3);
+  border: var(--line-strong) solid var(--color-surface);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 0 var(--line-hair) var(--color-ink);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.ui-color-picker__hue {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: var(--space-2);
+  margin: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.ui-color-picker__hue::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--space-3);
+  height: var(--space-3);
+  background: var(--color-surface);
+  border: var(--line-hair) solid var(--color-ink);
+  border-radius: var(--radius-pill);
+}
+.ui-color-picker__hue::-moz-range-thumb {
+  width: var(--space-3);
+  height: var(--space-3);
+  background: var(--color-surface);
+  border: var(--line-hair) solid var(--color-ink);
+  border-radius: var(--radius-pill);
+}
+.ui-color-picker__hue:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.ui-color-picker__values {
+  display: flex;
+  flex-direction: column;
+}
+.ui-color-picker__values .ui-opt {
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  font-size: var(--type-small);
+}
+
 /* frames for the samples of this topic */
 .demo-form-stack {
   display: flex;

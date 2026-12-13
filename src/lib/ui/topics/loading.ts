@@ -152,6 +152,7 @@ export const loading: Topic = {
         pulse: '깜박임',
         none: '가만히',
       },
+      slots: {},
       tokens: ['color/surface', 'color/line', 'radius/s', 'radius/pill'],
       wide: true,
       render: (p) => `<span ${attrs('skeleton', p)} role="status" aria-label="불러오는 중"></span>`,
@@ -173,6 +174,7 @@ export const loading: Topic = {
       props: { type: ['determinate', 'indeterminate'], size: ['m', 's'] },
       labels: { determinate: '얼마인지 앎', indeterminate: '얼마인지 모름' },
       parts: { 길: 'track', 채움: 'fill', 이름: 'label', 값: 'value' },
+      slots: { children: 'label' },
       tokens: [
         'color/ink',
         'color/ink-2',
@@ -276,12 +278,23 @@ export const loading: Topic = {
       props: {
         type: ['replace', 'inline'],
         state: ['default', 'loading', 'success'],
-        variant: ['primary', 'secondary'],
+        variant: ['primary', 'secondary', 'danger'],
       },
       labels: { replace: '글자 대신', inline: '글자와 함께', loading: '기다림', success: '끝남' },
-      parts: { 글: 'label', '도는 고리': 'spinner', 체크: 'check' },
-      tokens: ['space/1', 'space/2', 'motion/fast', 'motion/ease'],
-      render: (p) => busyButton(p),
+      parts: {
+        글: 'label',
+        '도는 고리': 'spinner',
+        체크: 'check',
+        '기다림 글': 'busy-label',
+        '끝남 글': 'done-label',
+      },
+      slots: { children: 'label', props: ['busy-label', 'done-label'] },
+      tokens: ['color/danger', 'space/1', 'space/2', 'motion/fast', 'motion/ease'],
+      render: (p) =>
+        busyButton(
+          p,
+          p.variant === 'danger' ? { label: '지우기', busy: '지우는 중', done: '지움' } : {},
+        ),
       stage: () =>
         `<div class="demo-loading-form" data-ui="loading-save" data-demo-motion><label class="ui-text-field"><span class="ui-label">이름</span><input class="ui-input" type="text" value="1층 평면도" autocomplete="off"></label><div class="demo-loading-form__foot">${btn({ label: '취소' })}${busyButton({ variant: 'primary' })}</div></div>`,
     },
@@ -349,6 +362,7 @@ export const loading: Topic = {
       props: { state: ['loading', 'done'], tone: ['accent', 'ink'] },
       labels: { loading: '불러오는 중', done: '다 불러옴', accent: '강조', ink: '먹' },
       parts: { 채움: 'fill' },
+      slots: {},
       tokens: ['color/ink', 'motion/slow', 'motion/ease'],
       wide: true,
       render: (p) => topBar(p, 60, ' data-static'),

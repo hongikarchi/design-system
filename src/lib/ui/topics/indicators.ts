@@ -83,6 +83,17 @@ const sort = (p: Props) =>
 const required = (p: Props, label = '이름') =>
   `<span class="ui-label">${label}${p.type === 'word' ? '<span class="ui-required-mark" data-type="word">필수</span>' : '<abbr class="ui-required-mark" data-type="asterisk" title="꼭 넣어야 함">*</abbr>'}</span>`;
 
+/* the sample of one value: --_v is the value (a CSS value or a var(--role)); the mark draws it by its group */
+const swatchSample: Record<string, string> = {
+  color: 'var(--color-ink-2)',
+  type: 'var(--type-title)',
+  space: 'var(--space-5)',
+  radius: 'var(--radius-m)',
+  line: 'var(--line-strong)',
+};
+const swatch = (p: Props, value = swatchSample[p.kind]) =>
+  `<span ${attrs('value-swatch', p)} style="--_v:${value}" aria-hidden="true"><span class="ui-value-swatch__mark">${p.kind === 'type' ? '가Aa' : ''}</span></span>`;
+
 const rows: [string, string, number][] = [
   ['배치도', '12.03', 3],
   ['단면도', '12.09', 1],
@@ -141,6 +152,7 @@ export const indicators: Topic = {
       props: { tone: ['ok', 'warn', 'danger', 'neutral'] },
       labels: { ok: '맞음', warn: '주의', danger: '오류', neutral: '꺼짐' },
       parts: { 점: 'dot', 낱말: 'label' },
+      slots: { children: 'label' },
       tokens: [
         'color/ink-2',
         'color/ink-4',
@@ -407,6 +419,51 @@ export const indicators: Topic = {
       render: (p) => required(p),
       stage: () =>
         `<form class="demo-ind-form" data-ui="ind-required" novalidate><label class="ui-text-field">${required({ type: 'asterisk' }, '도면 이름')}<input class="ui-input" type="text" required placeholder="예: 1층 평면도" autocomplete="off"><span class="ui-help" hidden></span></label>${btn({ variant: 'primary', size: 's', label: '올리기' }).replace('type="button"', 'type="submit"')}</form>`,
+    },
+    {
+      id: 'value-swatch',
+      ko: '값 견본',
+      en: 'Value swatch',
+      also: ['색 견본', '토큰 견본', '스와치'],
+      keywords: ['색 칩', '글자 크기 견본', '간격 막대', '둥근 모서리 견본', '선 굵기 견본'],
+      use: '값 하나를 그 무리에 맞는 모양으로 보일 때. 이름과 값 옆에 둔다.',
+      diff: {
+        'status-dot': '상태가 아니라 값의 생김새',
+        badge: '수가 아니라 값 하나의 모양',
+      },
+      props: { kind: ['color', 'type', 'space', 'radius', 'line'], size: ['m', 's'] },
+      labels: {
+        kind: '무리',
+        color: '색',
+        type: '글자',
+        space: '간격',
+        radius: '둥글기',
+        line: '선',
+      },
+      parts: { 견본: 'mark' },
+      slots: {},
+      tokens: [
+        'color/line',
+        'color/ink',
+        'color/ground-2',
+        'line/hair',
+        'radius/s',
+        'space/1',
+        'space/2',
+      ],
+      render: (p) => swatch(p),
+      stage: () =>
+        `<dl class="demo-ind-swatches">${(
+          [
+            ['color', '색'],
+            ['type', '글자'],
+            ['space', '간격'],
+            ['radius', '둥글기'],
+            ['line', '선'],
+          ] as [string, string][]
+        )
+          .map(([k, t]) => `<div><dt>${t}</dt><dd>${swatch({ kind: k, size: 'm' })}</dd></div>`)
+          .join('')}</dl>`,
     },
   ],
 };

@@ -281,8 +281,9 @@
 }
 
 /* ===== button-loading · 버튼 로딩 =====
-   Figma: Loading / Button loading   Type=Replace|Inline  State=Default|Loading|Success  Variant=Primary|Secondary
-   Three layers share one cell of the button, so it keeps its width while they swap. */
+   Figma: Loading / Button loading   Type=Replace|Inline  State=Default|Loading|Success  Variant=Primary|Secondary|Danger
+   Three layers share one cell of the button, so it keeps its width while they swap. The colours are the
+   button's own (basics.css, .ui-button[data-variant]); the spinner and the tick take the text colour. */
 .ui-button.ui-button-loading {
   display: inline-grid;
   place-items: center;

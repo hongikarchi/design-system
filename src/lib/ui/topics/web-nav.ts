@@ -170,6 +170,7 @@ export const webNav: Topic = {
       props: { state: ['closed', 'open'] },
       labels: { closed: '닫힘', open: '열림' },
       parts: { '여는 메뉴': 'trigger', 목록: 'menu', 항목: 'menu-item' },
+      slots: { children: 'menu', props: ['trigger'] },
       tokens: ['type/label'],
       wide: true,
       render: (p) =>
