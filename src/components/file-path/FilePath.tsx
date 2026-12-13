@@ -12,13 +12,8 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/content.css';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
-import {
-  copiedLabel,
-  copyLabel,
-  copySaid,
-  copyText,
-  splitPath,
-} from '../../lib/ui/topics/content-path';
+import { copiedLabel, copyLabel, copySaid, splitPath } from '../../lib/ui/topics/content-path';
+import { copyText } from '../../lib/ui/copy';
 import { Button } from '../button/Button';
 
 /** 파일 경로 줄 (File path): where a file or a folder is, in mono, with a copy button and a short note. A long path

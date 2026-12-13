@@ -4,44 +4,15 @@
    Nothing here leaves the page: a "send" is a toast, a "download" makes no file.
    The address is always example.com; the QR pattern is a drawn sample and does not scan. */
 import { UI, type Topic, type El, type Props } from '../ui';
+import { copyText } from '../copy';
 
 const { icon, attrs, esc, pic, $, $$, on } = UI;
 
 const link = (code: string) => `https://example.com/s/${code}`;
 const shown = (code: string) => `example.com/s/${code}`;
 
-/* copy: the clipboard API where the page may use it, the old command where it may not
-   (a page opened from disk). Resolves to true only when something was really copied. */
-const copy = (text: string) => {
-  const legacy = () => {
-    const last = document.activeElement as El,
-      t = document.createElement('textarea');
-    t.value = text;
-    t.readOnly = true;
-    t.className = 'ui-vh';
-    t.style.position = 'fixed';
-    t.style.top = '0';
-    ($$('dialog[open]').pop() || document.body).append(t);
-    t.focus({ preventScroll: true });
-    t.select();
-    let ok = false;
-    try {
-      ok = document.execCommand('copy');
-    } catch (e) {
-      ok = false;
-    }
-    t.remove();
-    if (last && last.focus) last.focus({ preventScroll: true });
-    return ok;
-  };
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText)
-      return navigator.clipboard.writeText(text).then(() => true, legacy);
-  } catch (e) {
-    /* not allowed here: fall through */
-  }
-  return Promise.resolve(legacy());
-};
+/* copy: ../copy.ts, shared with the other parts that have a copy button */
+const copy = copyText;
 const say = (ok: boolean, text: string) =>
   UI.toast(ok ? text : '복사하지 못했습니다', { type: ok ? 'success' : 'danger' });
 
