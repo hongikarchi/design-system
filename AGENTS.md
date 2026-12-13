@@ -4,6 +4,7 @@ design-system is the office's design system: three systems that share one value 
 
 | Need | Read |
 |---|---|
+| What it promises, to whom, and what it does not do | `docs/PRD.md` |
 | How it behaves | `docs/SPEC.md` |
 | How it looks | `docs/DESIGN.md` |
 | Order, milestones, how to verify | `docs/PLAN.md`; the move to the code-manager web template: `docs/restructure-plan.md` |

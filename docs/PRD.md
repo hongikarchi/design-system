@@ -23,8 +23,6 @@ Beyond that, the program applies a preset to a project, builds a design system b
 | The office's team, on Windows PCs and on Mac | A project's colours, type and parts are scattered in its code; they cannot see them, compare them with another project, or change them without reading code. |
 | The AI agents (Claude) the team works with | They rebuild values and parts for each project, cannot tell which ones a project already has, and have no single way to change them. |
 
-Work that needs AI (reading code, drawing in Figma) is done by the agent, not inside the program.
-
 ## Success
 
 - A team member opens a project's repository in the program and sees its colours, type, spacing and parts at a glance within 1 minute, without reading code.
@@ -40,7 +38,7 @@ Work that needs AI (reading code, drawing in Figma) is done by the agent, not in
 
 - An AI model inside the program: AI work is done by the team's agents.
 - A Figma library kept by hand as the source of the design system.
-- Making a project's decks and documents: the program keeps and shows the page templates as part of a preset; filling them with a project's pictures and text is done in that project with an agent.
+- Making a project's decks and documents: page templates come with a preset, but filling them with a project's pictures and text is not done here.
 - Accounts of its own: what a person may change follows the access they already have to the project's repository.
 - One fixed way for a change to reach a project's repository: the person, or the agent with them, chooses it for each change.
 
