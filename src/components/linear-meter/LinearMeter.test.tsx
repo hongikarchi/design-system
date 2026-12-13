@@ -44,3 +44,13 @@ test('a name that is not a string names the meter by reference', () => {
   const id = /aria-labelledby="([^"]+)"/.exec(html)![1];
   expect(html).toContain(`<span class="ui-linear-meter__label" id="${id}">`);
 });
+
+test("the caller's own name wins over the label's", () => {
+  const html = renderToStaticMarkup(
+    <LinearMeter value={3} max={5} aria-label="건물 높이">
+      <em>높이</em>
+    </LinearMeter>,
+  );
+  expect(html).toContain('aria-label="건물 높이"');
+  expect(html).not.toContain('aria-labelledby');
+});

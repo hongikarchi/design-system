@@ -450,7 +450,7 @@ export const listViews: Topic = {
       },
       labels: { inline: '한 줄', stacked: '위아래' },
       parts: { 머리: 'head', 누가: 'who', 때: 'time', 필드: 'field', 전: 'before', 후: 'after' },
-      /* the author's name and the fields come from props; who and time are the caller's to fill */
+      /* the head's author name and the fields come from data props; who and time are the caller's to fill */
       slots: { props: ['who', 'time'] },
       tokens: [
         'color/ground-2',

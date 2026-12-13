@@ -6,7 +6,8 @@ import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 /** 큰 숫자 칸 (Stat tile): one figure of a screen, large, with its name, its unit, its change and when it was counted.
     Registry: `stat-tile` in src/lib/ui/topics/basics.ts. */
 export interface StatTileProps extends HTMLAttributes<HTMLDivElement> {
-  /** Which way the figure moved; drawn as an arrow, or a dash when flat. `none` shows no change. */
+  /** Which way the figure moved; drawn as an arrow, or a dash when flat. `none` shows no change, and so does a
+      change without its amount (`deltaContent`). */
   delta?: 'up' | 'down' | 'flat' | 'none';
   /** Whether the change is good or bad; only then does it take a colour. */
   tone?: 'neutral' | 'ok' | 'danger';

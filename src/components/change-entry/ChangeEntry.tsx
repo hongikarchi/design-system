@@ -82,7 +82,7 @@ export function ChangeEntry({
 }: ChangeEntryProps) {
   const [own, setOwn] = useState(defaultExpanded);
   const open = expanded ?? own;
-  const mark = who ?? (typeof author === 'string' ? author.slice(0, 1) : null);
+  const mark = who ?? (typeof author === 'string' ? [...author][0] : null);
   return (
     <details
       className={cx('ui-change-entry', className)}

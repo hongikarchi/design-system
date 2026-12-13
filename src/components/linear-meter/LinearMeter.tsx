@@ -21,7 +21,8 @@ export interface LinearMeterProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   scale?: number;
   /** The unit after the value and the limit (%, m, 장). */
   unit?: string;
-  /** The name. A string is also the meter's accessible name; other content names it by reference. */
+  /** The name. A string is also the meter's accessible name; other content names it by reference, unless the caller
+      gives `aria-label` or `aria-labelledby`. */
   children?: ReactNode;
 }
 
@@ -47,6 +48,8 @@ export function LinearMeter({
   const over = at === 'over';
   const words = meterWords(bound, over, `${max}${unit}`);
   const named = typeof children === 'string';
+  // A name the caller gives wins over the label's.
+  const byRef = !named && rest['aria-label'] == null && rest['aria-labelledby'] == null;
   return (
     <div
       className={cx('ui-linear-meter', className)}
@@ -56,7 +59,7 @@ export function LinearMeter({
       aria-valuemax={scale}
       aria-valuenow={value}
       aria-valuetext={`${value}${unit}, ${words}`}
-      {...(named ? { 'aria-label': children } : { 'aria-labelledby': id })}
+      {...(named ? { 'aria-label': children } : byRef ? { 'aria-labelledby': id } : {})}
       style={
         {
           '--_at': `${Math.min(100, (value / scale) * 100)}%`,
@@ -66,7 +69,7 @@ export function LinearMeter({
       }
       {...rest}
     >
-      <span className="ui-linear-meter__label" {...(named ? {} : { id })}>
+      <span className="ui-linear-meter__label" {...(byRef ? { id } : {})}>
         {children}
       </span>
       <span className="ui-linear-meter__track" aria-hidden="true">
