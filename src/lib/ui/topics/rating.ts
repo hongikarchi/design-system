@@ -531,6 +531,12 @@ UI.part('emoji-reactions', (el) => {
   const add = $('[data-add]', el),
     pick = $('.ui-emoji-reactions__pick', el);
   const f = UI.float(add, pick, { onOpen: () => $('[role=menuitem]', pick).focus() });
+  // a chip that reaches zero leaves; keyboard focus goes on to the next chip, or to the plus
+  const drop = (chip: El) => {
+    if (chip.contains(document.activeElement))
+      ((chip.nextElementSibling?.matches('button') && chip.nextElementSibling) || add).focus();
+    chip.remove();
+  };
   const flip = (chip: El) => {
     const mine = chip.getAttribute('aria-pressed') !== 'true',
       c = $('.ui-emoji-reactions__count', chip);
@@ -538,14 +544,14 @@ UI.part('emoji-reactions', (el) => {
     if (c) {
       const next = Number(($('[aria-hidden]', c) ?? c).textContent) + (mine ? 1 : -1);
       c.innerHTML = UI.countWords(next);
-      if (next === 0) chip.remove();
+      if (next === 0) drop(chip);
       return;
     }
     // a chip drawn before the hidden words: a plain count, named by its aria-label
     const n = $('span', chip);
     n.textContent = (Number(n.textContent) + (mine ? 1 : -1)) as any;
-    chip.setAttribute('aria-label', `${chip.dataset.t} ${n.textContent}`);
-    if (n.textContent === '0') chip.remove();
+    chip.setAttribute('aria-label', `${chip.dataset.t} ${n.textContent}개`);
+    if (n.textContent === '0') drop(chip);
   };
   on(add, 'click', f.toggle);
   on(pick, 'keydown', (e) => UI.rove(pick, '[role=menuitem]', e));

@@ -11704,19 +11704,23 @@
 	UI.part("emoji-reactions", (el) => {
 		const add = $$18("[data-add]", el), pick = $$18(".ui-emoji-reactions__pick", el);
 		const f = UI.float(add, pick, { onOpen: () => $$18("[role=menuitem]", pick).focus() });
+		const drop = (chip) => {
+			if (chip.contains(document.activeElement)) (chip.nextElementSibling?.matches("button") && chip.nextElementSibling || add).focus();
+			chip.remove();
+		};
 		const flip = (chip) => {
 			const mine = chip.getAttribute("aria-pressed") !== "true", c = $$18(".ui-emoji-reactions__count", chip);
 			chip.setAttribute("aria-pressed", String(mine));
 			if (c) {
 				const next = Number(($$18("[aria-hidden]", c) ?? c).textContent) + (mine ? 1 : -1);
 				c.innerHTML = UI.countWords(next);
-				if (next === 0) chip.remove();
+				if (next === 0) drop(chip);
 				return;
 			}
 			const n = $$18("span", chip);
 			n.textContent = Number(n.textContent) + (mine ? 1 : -1);
-			chip.setAttribute("aria-label", `${chip.dataset.t} ${n.textContent}`);
-			if (n.textContent === "0") chip.remove();
+			chip.setAttribute("aria-label", `${chip.dataset.t} ${n.textContent}개`);
+			if (n.textContent === "0") drop(chip);
 		};
 		on$19(add, "click", f.toggle);
 		on$19(pick, "keydown", (e) => UI.rove(pick, "[role=menuitem]", e));

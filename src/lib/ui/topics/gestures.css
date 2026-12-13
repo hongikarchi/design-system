@@ -280,6 +280,9 @@
   font-size: var(--type-small);
   color: var(--color-ink-2);
 }
+.ui-double-tap__like [data-n] > [aria-hidden] {
+  user-select: none;
+}
 .ui-double-tap__like .ui-icon {
   width: 0.75rem;
   height: 0.75rem;
