@@ -6,12 +6,24 @@ import {
   type DragEvent,
   type HTMLAttributes,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
   type Ref,
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/list-views.css';
 import { cx, dataProps } from '../../lib/ui/react';
+
+/** What a card's `action`, given as a function, is handed: where the card is, and the board's own move. */
+export interface KanbanCardContext {
+  /** The lane the card is in. */
+  lane: KanbanLane;
+  /** All the lanes, in order (for a menu of lanes). */
+  lanes: KanbanLane[];
+  /** Moves the card to that lane as a drag or the keys do: it is read out, keeps the focus and rises into its lane;
+      on an uncontrolled board the board moves it, on a controlled one `onMove` is called. */
+  moveTo: (laneId: string) => void;
+}
 
 /** One card: its key, its words, how it opens, and its action corner. */
 export interface KanbanCard {
@@ -21,12 +33,14 @@ export interface KanbanCard {
   href?: string;
   target?: string;
   rel?: string;
-  /** Called when the card is pressed (Enter and Space too), before the board's `onOpen`. */
-  onOpen?: () => void;
+  /** Called when the card is pressed, before the board's `onOpen`, with the press: on a link, `preventDefault()`
+      keeps the browser from following `href` (a router that goes there itself). */
+  onOpen?: (e: MouseEvent<HTMLElement>) => void;
   /** The card's action corner, beside its open control and never inside it: a button part given whole (a `Kebab`
-      as the trigger of a `DropdownMenu`, an icon-only ghost `Button`). */
-  action?: ReactNode;
-  /** Names the card for a screen reader when its `title` is not words alone. */
+      as the trigger of a `DropdownMenu`, an icon-only ghost `Button`). Given as a function, it is handed the card's
+      lane, the lanes and `moveTo`, for a menu that moves the card. */
+  action?: ReactNode | ((card: KanbanCardContext) => ReactNode);
+  /** Names the card for a screen reader (and in what is read out when it moves) when its `title` is not words. */
   'aria-label'?: string;
 }
 
@@ -40,12 +54,12 @@ export interface KanbanLane {
 /** 칸반 보드 (Kanban board): one lane per state, cards that move between them. Registry: `kanban-board` in
     src/lib/ui/topics/list-views.ts.
 
-    A press on a card (or Enter and Space on it) opens it: its `href`, its `onOpen`, the board's `onOpen`. It never
-    moves the card. A card moves by being dragged onto a lane, or with Shift and the left or right arrow on it, one
-    lane at a time; each card is described by a hidden hint that says so, the move is read out in a polite line, and
-    the moved card keeps the focus. A menu in a card's `action` (move to a lane, or set a state without moving) works
-    through controlled `lanes`: update them from the menu and from `onMove`. `className`, `ref` and the root's
-    attributes go to the root. */
+    A press on a card opens it (Enter on it too, and Space when it is a button): its `href`, its `onOpen`, the board's
+    `onOpen`. It never moves the card. A card moves by being dragged onto another lane, with Shift and the left or
+    right arrow on it (one lane at a time), or from a menu in its `action` through `moveTo`. Each card is described by
+    a hidden hint that names the keys; once the card is drawn in its new lane, the move is read out in a polite line
+    and the card keeps the focus (a move a controlled board's owner refuses is not read out). `className`, `ref` and
+    the root's attributes go to the root. */
 export interface KanbanBoardProps extends HTMLAttributes<HTMLDivElement> {
   /** A shown state, for pictures: `dragging` draws the first card as being dragged. */
   state?: 'default' | 'dragging';
@@ -53,22 +67,40 @@ export interface KanbanBoardProps extends HTMLAttributes<HTMLDivElement> {
       its own, starting from `defaultLanes`. */
   lanes?: KanbanLane[];
   defaultLanes?: KanbanLane[];
-  /** Called with the card moved and the lane it went to. */
+  /** Called with the card moved and the lane it went to (never the lane it is in). */
   onMove?: (cardId: string, laneId: string) => void;
-  /** Called with the card pressed, after the card's own `onOpen`. */
-  onOpen?: (cardId: string) => void;
+  /** Called with the card pressed and the press, after the card's own `onOpen`. */
+  onOpen?: (cardId: string, e: MouseEvent<HTMLElement>) => void;
   ref?: Ref<HTMLDivElement>;
 }
 
-/** The lanes with one card taken from where it was and put at the end of lane `to`. */
-const moved = (lanes: KanbanLane[], cardId: string, to: string): KanbanLane[] => {
-  const card = lanes.flatMap((l) => l.cards).find((c) => c.id === cardId);
-  if (!card) return lanes;
+/** The lanes with one card taken from where it was and put at the end of lane `to`; the same lanes when the card is
+    not there or already in `to`. */
+export const moved = (lanes: KanbanLane[], cardId: string, to: string): KanbanLane[] => {
+  const from = lanes.find((l) => l.cards.some((c) => c.id === cardId));
+  if (!from || from.id === to || !lanes.some((l) => l.id === to)) return lanes;
+  const card = from.cards.find((c) => c.id === cardId)!;
   return lanes.map((l) => ({
     ...l,
     cards: [...l.cards.filter((c) => c.id !== cardId), ...(l.id === to ? [card] : [])],
   }));
 };
+
+/** The lane step a key asks for on a card: -1 for Shift and the left arrow, 1 for Shift and the right, else 0. */
+export const laneStep = (
+  e: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'altKey' | 'ctrlKey' | 'metaKey'>,
+) =>
+  !e.shiftKey || e.altKey || e.ctrlKey || e.metaKey
+    ? 0
+    : e.key === 'ArrowLeft'
+      ? -1
+      : e.key === 'ArrowRight'
+        ? 1
+        : 0;
+
+const nameOf = (c: KanbanCard) =>
+  c['aria-label'] ??
+  (typeof c.title === 'string' || typeof c.title === 'number' ? String(c.title) : '카드');
 
 export function KanbanBoard({
   state = 'default',
@@ -89,21 +121,24 @@ export function KanbanBoard({
   const [said, setSaid] = useState('');
   const hint = useId();
   const opens = useRef(new Map<string, HTMLElement>());
-  const focusNext = useRef<string | null>(null);
-  /* the moved card's open control keeps the focus once it is drawn in its new lane */
+  /* a move asked for and not yet seen drawn: once the card is in that lane, it is read out and keeps the focus */
+  const pending = useRef<{ card: string; lane: string } | null>(null);
   useEffect(() => {
-    if (!focusNext.current) return;
-    opens.current.get(focusNext.current)?.focus();
-    focusNext.current = null;
-  });
-  const move = (card: KanbanCard, lane: KanbanLane) => {
-    if (lanes === undefined) setOwn((l) => moved(l, card.id, lane.id));
-    focusNext.current = card.id;
+    const p = pending.current;
+    if (!p) return;
+    const lane = shown.find((l) => l.cards.some((c) => c.id === p.card));
+    if (!lane || lane.id !== p.lane) return; /* not drawn there (yet, or refused) */
+    pending.current = null;
+    const card = lane.cards.find((c) => c.id === p.card)!;
     setLast(card.id);
-    setSaid(
-      `${card['aria-label'] ?? (typeof card.title === 'string' ? card.title : '카드')}: ${lane.title}(으)로 옮김`,
-    );
-    onMove?.(card.id, lane.id);
+    setSaid(`${nameOf(card)}: ${lane.title}(으)로 옮김`);
+    opens.current.get(card.id)?.focus();
+  });
+  const move = (cardId: string, laneId: string) => {
+    if (moved(shown, cardId, laneId) === shown) return; /* already there, or no such card or lane */
+    pending.current = { card: cardId, lane: laneId };
+    if (lanes === undefined) setOwn((l) => moved(l, cardId, laneId));
+    onMove?.(cardId, laneId);
   };
   return (
     <div className={cx('ui-kanban-board', className)} {...dataProps({ state })} {...rest}>
@@ -124,8 +159,7 @@ export function KanbanBoard({
             setOver(null);
             /* the card is drawn anew in its lane, so the dragend of the one taken away never comes */
             setDragged(null);
-            const card = dragged && shown.flatMap((l) => l.cards).find((c) => c.id === dragged);
-            if (card) move(card, lane);
+            if (dragged) move(dragged, lane.id);
           }}
         >
           <h3 className="ui-kanban-board__head">
@@ -144,20 +178,23 @@ export function KanbanBoard({
                 'aria-label': c['aria-label'],
                 'aria-describedby': hint,
                 'aria-keyshortcuts': 'Shift+ArrowLeft Shift+ArrowRight',
-                onClick: () => {
-                  c.onOpen?.();
-                  onOpen?.(c.id);
+                onClick: (e: MouseEvent<HTMLElement>) => {
+                  c.onOpen?.(e);
+                  onOpen?.(c.id, e);
                 },
                 onKeyDown: (e: KeyboardEvent<HTMLElement>) => {
-                  if (!e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
-                  const step = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+                  const step = laneStep(e);
                   if (!step) return;
                   e.preventDefault();
                   const to = shown[li + step];
-                  if (to) move(c, to);
+                  if (to) move(c.id, to.id);
                 },
                 children: c.title,
               };
+              const action =
+                typeof c.action === 'function'
+                  ? c.action({ lane, lanes: shown, moveTo: (to) => move(c.id, to) })
+                  : c.action;
               return (
                 <div
                   key={c.id}
@@ -180,7 +217,7 @@ export function KanbanBoard({
                   ) : (
                     <button type="button" {...open} />
                   )}
-                  {c.action != null && <span className="ui-kanban-board__action">{c.action}</span>}
+                  {action != null && <span className="ui-kanban-board__action">{action}</span>}
                 </div>
               );
             })}

@@ -324,7 +324,7 @@
   color: inherit;
   text-align: left;
   text-decoration: none;
-  cursor: pointer;
+  cursor: inherit; /* the card's grab: it is pressed and dragged alike */
 }
 .ui-kanban-board__open::after {
   content: '';
@@ -345,12 +345,9 @@
   display: flex;
   align-self: stretch;
   align-items: center;
+  margin-block: -0.125rem; /* a small icon button (1.625rem) leaves the card its own height */
 }
 /* a small icon button there keeps the card's quiet look */
-.ui-kanban-board__action .ui-icon {
-  width: 0.875rem;
-  height: 0.875rem;
-}
 .ui-kanban-board__action :is(.ui-kebab, .ui-button) {
   color: var(--color-ink-3);
 }

@@ -451,6 +451,8 @@ export const listViews: Topic = {
       },
       /* slots: none on the board; the lanes come from a data prop, each card with its title and its action */
       slots: {},
+      /* the sample's action corner: a kebab whose menu opens in the top layer (mi-pop) */
+      needs: ['menu-icons'],
       tokens: [
         'color/surface',
         'color/ground-2',
@@ -815,7 +817,7 @@ UI.part('carousel', (el) => {
    read out. */
 UI.part('kanban', (el) => {
   const lanes = $$('.ui-kanban-board__lane', el);
-  const said = $('[aria-live]', el);
+  const said = $(':scope > [aria-live]', el);
   const count = () =>
     lanes.forEach((l) => {
       $('.ui-kanban-board__head span', l).textContent = $$('.ui-kanban-board__card', l)
@@ -881,7 +883,8 @@ UI.part('kanban', (el) => {
     on(l, 'dragleave', () => delete l.dataset.over);
     on(l, 'drop', (e) => {
       e.preventDefault();
-      if (dragged) move(dragged, l);
+      delete l.dataset.over;
+      if (dragged && dragged.closest('.ui-kanban-board__lane') !== l) move(dragged, l);
     });
   });
 });
