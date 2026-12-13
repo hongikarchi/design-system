@@ -10,6 +10,7 @@ Design system: this repository. How the three systems share one value frame, and
 | The UI, drawing and layout systems | `src/lib/ui/`, `src/lib/drawing/`, `src/lib/layout/` |
 | Page templates | `src/lib/templates/` |
 | Fonts | `public/fonts/` |
+| The project's logo, also the favicon: a near-black tile with four white squares, the last one smaller (the parts of a system). Drawn by hand on a 24-unit grid and checked at 16 px | `public/logo.svg` |
 | The browser build for pages opened from disk | `public/lib/design-system.js` (`docs/layout.md`, "Files") |
 | Figma variables and components, generated | `public/figma/` |
 | The catalogue and the template viewer | `src/pages/` over `src/lib/catalog/` and `src/pages/template-viewer.ts` |
