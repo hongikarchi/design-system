@@ -34,7 +34,7 @@ Draft numbers, to be confirmed by the user.
 
 - An AI model inside the program: AI work is done by agents in Paseo.
 - A Figma library file kept as the source: Figma is generated from the design system when needed.
-- Building pages for a project: the program manages the design system, not the project's own screens.
+- Making a project's decks and documents: the program keeps and shows the page templates as part of a preset; filling them with a project's pictures and text is done in that project with an agent (user, 2026-12-14).
 - Hosting, or accounts of its own: the team's access follows the repositories' access on GitHub.
 - How a change reaches a project's repository (a branch and pull request, or a direct edit) is not fixed by the program; the user and the agent choose it for each change.
 
