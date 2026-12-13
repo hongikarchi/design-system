@@ -12711,7 +12711,13 @@
 		})}</div>`;
 	};
 	UI.photoAttachment = photoAttachment;
-	var photoViewerInner = (p, live, titleId) => {
+	var photoShown = {
+		title: "남쪽 입면.jpg",
+		photo: "demo-content-photo",
+		alt: "남쪽 입면 사진",
+		caption: "둘째 층 창 위치를 봐 주세요."
+	};
+	var photoViewerInner = (p, live, titleId, c = photoShown) => {
 		const actual = p.fit === "actual";
 		const fitButton = UI.button({
 			variant: "ghost",
@@ -12734,7 +12740,22 @@
 			glyph: "close",
 			label: "닫기"
 		});
-		return `<header class="ui-photo-viewer__head"><h2 class="ui-photo-viewer__title" id="${titleId}">남쪽 입면.jpg</h2><span class="ui-photo-viewer__actions">${fitButton}${download}${live ? close.replace("<button ", "<button data-close autofocus ") : close}</span></header><div class="ui-photo-viewer__stage" role="region"${actual ? " tabindex=\"0\"" : ""} aria-label="사진, ${actual ? "실제 크기" : "창에 맞춤"}"><span class="demo-content-photo" role="img" aria-label="남쪽 입면 사진">${pic$6()}</span></div><footer class="ui-photo-viewer__foot"><p class="ui-photo-viewer__caption">둘째 층 창 위치를 봐 주세요.</p><span class="ui-photo-viewer__by"><span class="ui-avatar" data-size="s" aria-hidden="true">김</span><b>김설계</b><time datetime="2026-12-14T09:20">12월 14일 09:20</time></span></footer>`;
+		return `<header class="ui-photo-viewer__head"><h2 class="ui-photo-viewer__title" id="${titleId}">${esc$5(c.title)}</h2><span class="ui-photo-viewer__actions">${fitButton}${download}${live ? close.replace("<button ", "<button data-close autofocus ") : close}</span></header><div class="ui-photo-viewer__stage" role="region"${actual ? " tabindex=\"0\"" : ""} aria-label="사진, ${actual ? "실제 크기" : "창에 맞춤"}"><span class="${c.photo}" role="img" aria-label="${esc$5(c.alt)}">${pic$6()}</span></div><footer class="ui-photo-viewer__foot"><p class="ui-photo-viewer__caption">${esc$5(c.caption)}</p><span class="ui-photo-viewer__by"><span class="ui-avatar" data-size="s" aria-hidden="true">김</span><b>김설계</b><time datetime="2026-12-14T09:20">12월 14일 09:20</time></span></footer>`;
+	};
+	var pagePreview = (p, name = "계약서.pdf", pages = 3, open = "") => {
+		const meta = p.size === "s" ? "" : `<span class="ui-page-preview__meta"><span class="ui-page-preview__name">${esc$5(name)}</span><span class="ui-page-preview__pages">${pages}쪽</span></span>`;
+		return `<button type="button" ${attrs$14("page-preview", p)}${open ? ` data-open="#${open}"` : ""} aria-haspopup="dialog" aria-label="${esc$5(name)}, ${pages}쪽, 크게 보기"><span class="ui-page-preview__page">${pic$6()}</span>${meta}</button>`;
+	};
+	UI.pagePreview = pagePreview;
+	var pageOpens = (p, name, pages, caption) => {
+		const id = UI.uid("page");
+		const shown = {
+			title: name,
+			photo: `demo-content-photo demo-content-page${p.orient === "landscape" ? " demo-content-page--landscape" : ""}`,
+			alt: `${name.replace(/\.[^.]+$/, "")} 첫 쪽`,
+			caption
+		};
+		return `${pagePreview(p, name, pages, id)}<dialog ${attrs$14("photo-viewer", { fit: "contain" }, "ui-layer")} id="${id}" data-ui="photo-viewer" aria-labelledby="${id}-title">${photoViewerInner({ fit: "contain" }, true, `${id}-title`, shown)}</dialog>`;
 	};
 	var content = {
 		id: "content",
@@ -13110,6 +13131,74 @@
 					const id = UI.uid("photo");
 					return `<div class="demo-content-open"><button type="button" class="demo-content-thumb" data-open="#${id}" aria-label="남쪽 입면.jpg 크게 보기">${pic$6()}</button><span>사진을 눌러 크게 봅니다</span></div><dialog ${attrs$14("photo-viewer", { fit: "contain" }, "ui-layer")} id="${id}" data-ui="photo-viewer" aria-labelledby="${id}-title">${photoViewerInner({ fit: "contain" }, true, `${id}-title`)}</dialog>`;
 				}
+			},
+			{
+				id: "page-preview",
+				ko: "문서 미리보기",
+				en: "Page preview",
+				also: [
+					"문서 썸네일",
+					"쪽 미리보기",
+					"PDF 미리보기"
+				],
+				keywords: [
+					"문서 한 쪽을 작게",
+					"A4 비율 그대로",
+					"영수증이나 계약서",
+					"눌러서 크게 보기"
+				],
+				use: "영수증이나 계약서 같은 문서의 한 쪽을 목록이나 상세 화면에 작게 보이고, 눌러 크게 볼 때.",
+				diff: {
+					"progressive-image": "16:9로 자르지 않고 쪽의 비율을 지킨다",
+					"photo-viewer": "크게 보는 창이 아니라 그 창을 여는 작은 쪽",
+					"file-attachment": "파일 칩이 아니라 쪽의 모습을 보인다"
+				},
+				props: {
+					orient: ["portrait", "landscape"],
+					size: ["m", "s"],
+					state: [
+						"default",
+						"hover",
+						"focus"
+					]
+				},
+				labels: {
+					orient: "방향",
+					portrait: "세로",
+					landscape: "가로",
+					size: "크기",
+					m: "보통",
+					s: "작게",
+					state: "상태",
+					default: "기본",
+					hover: "올림",
+					focus: "포커스"
+				},
+				parts: {
+					쪽: "page",
+					이름: "name",
+					쪽수: "pages"
+				},
+				slots: {
+					children: "page",
+					props: ["name", "pages"]
+				},
+				tokens: [
+					"color/surface",
+					"color/ink-3",
+					"color/line-2",
+					"type/label",
+					"space/2",
+					"radius/s",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => pagePreview(p),
+				stage: () => `<div class="demo-content-open"><span class="demo-content-pages">${pageOpens({ size: "s" }, "계약서.pdf", 3, "첫 쪽입니다. 서명란을 봐 주세요.")}${pageOpens({
+					size: "s",
+					orient: "landscape"
+				}, "배치도.pdf", 1, "가로로 놓인 한 장입니다.")}${pageOpens({ size: "s" }, "영수증.pdf", 1, "지난달 영수증입니다.")}</span><span>문서를 눌러 크게 봅니다</span></div>`
 			}
 		]
 	};

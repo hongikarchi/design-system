@@ -664,3 +664,88 @@ dialog.ui-photo-viewer[open] {
   color: var(--color-ink-3);
   font-size: var(--type-label);
 }
+
+/* ===== page-preview · 문서 미리보기 =====
+   Figma: Text and photos / Page preview   Orient=Portrait|Landscape  Size=M|S  State=Default|Hover|Focus
+   One page of a document as a button: the page on the surface with a hairline, at ISO A paper's proportion
+   (1:√2, upright or lying; a React caller may give another), its long side fixed by the size so that upright
+   and lying pages line up. The small size is a thumbnail, its long side that of the comment's photos (4.5rem),
+   without the name line; the usual size is three of them (13.5rem), large enough to show how a page is laid
+   out. The picture is fitted whole, never cropped. Under it the name, cut short with an ellipsis so that it
+   never widens the page, and the pages. Hover darkens the hairline, as the comment's photos do; focus is the
+   system's ring. */
+.ui-page-preview {
+  --_ratio: 210 / 297;
+  --_long: calc(3 * 4.5rem);
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min-content;
+  text-align: left;
+  vertical-align: top;
+  border-radius: var(--radius-s);
+}
+.ui-page-preview[data-orient='landscape'] {
+  --_ratio: 297 / 210;
+}
+.ui-page-preview[data-size='s'] {
+  --_long: 4.5rem;
+}
+.ui-page-preview__page {
+  display: block;
+  align-self: flex-start;
+  height: var(--_long);
+  aspect-ratio: var(--_ratio);
+  overflow: hidden;
+  background: var(--color-surface);
+  border: var(--line-hair) solid var(--color-line-2);
+  border-radius: var(--radius-s);
+  transition: border-color var(--motion-fast);
+}
+.ui-page-preview[data-orient='landscape'] .ui-page-preview__page {
+  width: var(--_long);
+  height: auto;
+}
+.ui-page-preview:hover .ui-page-preview__page,
+.ui-page-preview[data-state='hover'] .ui-page-preview__page {
+  border-color: var(--color-ink-3);
+}
+.ui-page-preview__page > img,
+.ui-page-preview__page > .ui-pic {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ui-page-preview__meta {
+  display: flex;
+  gap: var(--space-2);
+  /* as wide as the page, whatever the name: it adds nothing to the button's own width */
+  width: 0;
+  min-width: 100%;
+  font-size: var(--type-label);
+}
+.ui-page-preview__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-page-preview__pages {
+  flex: none;
+  color: var(--color-ink-3);
+}
+
+/* samples only: a row of thumbnails, and the page's stand-in in the photo viewer at the page's proportion */
+.demo-content-pages {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.demo-content-page {
+  aspect-ratio: 210 / 297;
+}
+.demo-content-page--landscape {
+  aspect-ratio: 297 / 210;
+}

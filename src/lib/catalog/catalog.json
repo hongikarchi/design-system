@@ -11183,6 +11183,93 @@
             "motion/slow",
             "motion/ease"
           ]
+        },
+        {
+          "id": "page-preview",
+          "ko": "문서 미리보기",
+          "en": "Page preview",
+          "also": [
+            "문서 썸네일",
+            "쪽 미리보기",
+            "PDF 미리보기"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "문서 한 쪽을 작게",
+            "A4 비율 그대로",
+            "영수증이나 계약서",
+            "눌러서 크게 보기"
+          ],
+          "use": "영수증이나 계약서 같은 문서의 한 쪽을 목록이나 상세 화면에 작게 보이고, 눌러 크게 볼 때.",
+          "diff": {
+            "progressive-image": "16:9로 자르지 않고 쪽의 비율을 지킨다",
+            "photo-viewer": "크게 보는 창이 아니라 그 창을 여는 작은 쪽",
+            "file-attachment": "파일 칩이 아니라 쪽의 모습을 보인다"
+          },
+          "figma": {
+            "component": "Text and photos / Page preview",
+            "properties": {
+              "Orient": [
+                "Portrait",
+                "Landscape"
+              ],
+              "Size": [
+                "M",
+                "S"
+              ],
+              "State": [
+                "Default",
+                "Hover",
+                "Focus"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-page-preview",
+            "attributes": {
+              "data-orient": [
+                "portrait",
+                "landscape"
+              ],
+              "data-size": [
+                "m",
+                "s"
+              ],
+              "data-state": [
+                "default",
+                "hover",
+                "focus"
+              ]
+            }
+          },
+          "defaults": {
+            "orient": "portrait",
+            "size": "m",
+            "state": "default"
+          },
+          "parts": {
+            "쪽": "page",
+            "이름": "name",
+            "쪽수": "pages"
+          },
+          "slots": {
+            "children": "page",
+            "props": [
+              "name",
+              "pages"
+            ]
+          },
+          "tokens": [
+            "color/surface",
+            "color/ink-3",
+            "color/line-2",
+            "type/label",
+            "space/2",
+            "radius/s",
+            "line/hair",
+            "motion/fast"
+          ]
         }
       ]
     },

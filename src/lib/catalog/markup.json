@@ -2270,6 +2270,39 @@
    ]
   },
   {
+   "id": "page-preview",
+   "variants": [
+    {
+     "changed": {},
+     "html": "<button type=\"button\" class=\"ui-page-preview\" data-orient=\"portrait\" data-size=\"m\" data-state=\"default\" aria-haspopup=\"dialog\" aria-label=\"계약서.pdf, 3쪽, 크게 보기\"><span class=\"ui-page-preview__page\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><span class=\"ui-page-preview__meta\"><span class=\"ui-page-preview__name\">계약서.pdf</span><span class=\"ui-page-preview__pages\">3쪽</span></span></button>"
+    },
+    {
+     "changed": {
+      "orient": "landscape"
+     },
+     "html": "<button type=\"button\" class=\"ui-page-preview\" data-orient=\"landscape\" data-size=\"m\" data-state=\"default\" aria-haspopup=\"dialog\" aria-label=\"계약서.pdf, 3쪽, 크게 보기\"><span class=\"ui-page-preview__page\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><span class=\"ui-page-preview__meta\"><span class=\"ui-page-preview__name\">계약서.pdf</span><span class=\"ui-page-preview__pages\">3쪽</span></span></button>"
+    },
+    {
+     "changed": {
+      "size": "s"
+     },
+     "html": "<button type=\"button\" class=\"ui-page-preview\" data-orient=\"portrait\" data-size=\"s\" data-state=\"default\" aria-haspopup=\"dialog\" aria-label=\"계약서.pdf, 3쪽, 크게 보기\"><span class=\"ui-page-preview__page\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span></button>"
+    },
+    {
+     "changed": {
+      "state": "hover"
+     },
+     "html": "<button type=\"button\" class=\"ui-page-preview\" data-orient=\"portrait\" data-size=\"m\" data-state=\"hover\" aria-haspopup=\"dialog\" aria-label=\"계약서.pdf, 3쪽, 크게 보기\"><span class=\"ui-page-preview__page\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><span class=\"ui-page-preview__meta\"><span class=\"ui-page-preview__name\">계약서.pdf</span><span class=\"ui-page-preview__pages\">3쪽</span></span></button>"
+    },
+    {
+     "changed": {
+      "state": "focus"
+     },
+     "html": "<button type=\"button\" class=\"ui-page-preview\" data-orient=\"portrait\" data-size=\"m\" data-state=\"focus\" aria-haspopup=\"dialog\" aria-label=\"계약서.pdf, 3쪽, 크게 보기\"><span class=\"ui-page-preview__page\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><span class=\"ui-page-preview__meta\"><span class=\"ui-page-preview__name\">계약서.pdf</span><span class=\"ui-page-preview__pages\">3쪽</span></span></button>"
+    }
+   ]
+  },
+  {
    "id": "diff-view",
    "variants": [
     {
