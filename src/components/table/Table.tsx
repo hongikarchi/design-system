@@ -17,7 +17,8 @@ export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
   density?: 'regular' | 'compact';
   /** A shown state of a row, for pictures; a live row is selected with TableRow's `selected`. */
   state?: 'default' | 'hover' | 'selected';
-  /** Whether the table ends in a total row. Left out, it follows from `totalRow`. */
+  /** Whether the table ends in a total row. Left out, it follows from `totalRow` (ADR-005: a state the component's
+      own values decide); given, it only marks the table (data-total), and the row is still `totalRow`. */
   total?: 'false' | 'true';
   /** The cells of the header row: TableHeads. */
   headerRow?: ReactNode;

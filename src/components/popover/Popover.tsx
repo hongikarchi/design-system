@@ -17,7 +17,8 @@ import { cx, dataProps } from '../../lib/ui/react';
     frame that scrolls or clips around it (a table's frame) does not cut it. Open is the caller's state: `open` shows
     it; Escape, a press outside the anchor, and a scroll or resize of what is under it call `onClose` (a panel that
     stayed would part from its opener). On open the focus moves to its first control, and Escape brings it back to the
-    opener. */
+    opener. Open in server-rendered or saved HTML it stays hidden until the page's script shows it (the top layer is
+    the browser's). */
 export interface PopoverProps extends HTMLAttributes<HTMLDivElement> {
   side?: 'bottom' | 'top';
   open?: boolean;
@@ -41,38 +42,41 @@ export function Popover({
   const close = useRef(onClose);
   close.current = onClose;
   /* in the top layer: shown with the state and placed by the opener (the anchor's control that has aria-haspopup,
-     else the element before the panel); on its side if there is room, else on the other */
+     else the element before the panel); on its side if there is room, else on the other; placed again when its
+     content changes size. With no opener it stays in its anchor, as before the top layer. */
   useLayoutEffect(() => {
     const panel = box.current;
     if (!open || !panel?.showPopover) return;
-    if (!panel.matches(':popover-open')) panel.showPopover();
     const opener =
       panel.parentElement?.querySelector<HTMLElement>(':scope > [aria-haspopup]') ??
       (panel.previousElementSibling as HTMLElement | null);
-    if (!opener) return;
-    const b = opener.getBoundingClientRect(),
-      r = panel.getBoundingClientRect(),
-      gap = 6;
-    const below = b.bottom + gap,
-      above = b.top - gap - r.height;
-    const fitsBelow = below + r.height <= innerHeight - 8,
-      fitsAbove = above >= 8;
-    const top =
-      side === 'top'
-        ? fitsAbove || !fitsBelow
-          ? above
-          : below
-        : fitsBelow || !fitsAbove
-          ? below
-          : above;
-    const left = panel.dataset.align === 'end' ? b.right - r.width : b.left;
-    Object.assign(panel.style, {
-      position: 'fixed',
-      inset: 'auto',
-      margin: '0',
-      top: `${Math.max(8, top)}px`,
-      left: `${Math.max(8, Math.min(left, innerWidth - r.width - 8))}px`,
-    });
+    if (!opener) {
+      panel.removeAttribute('popover');
+      return;
+    }
+    if (!panel.matches(':popover-open')) panel.showPopover();
+    const place = () => {
+      const b = opener.getBoundingClientRect(),
+        r = panel.getBoundingClientRect(),
+        gap = 6;
+      const below = b.bottom + gap,
+        above = b.top - gap - r.height;
+      const fitsBelow = below + r.height <= innerHeight - 8,
+        fitsAbove = above >= 8;
+      const onTop = side === 'top' ? fitsAbove || !fitsBelow : !(fitsBelow || !fitsAbove);
+      const left = panel.dataset.align === 'end' ? b.right - r.width : b.left;
+      Object.assign(panel.style, {
+        position: 'fixed',
+        inset: 'auto',
+        margin: '0',
+        top: `${Math.max(8, onTop ? above : below)}px`,
+        left: `${Math.max(8, Math.min(left, innerWidth - r.width - 8))}px`,
+      });
+    };
+    place();
+    const grew = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
+    grew?.observe(panel);
+    return () => grew?.disconnect();
   }, [open, side]);
   useEffect(() => {
     const panel = box.current;
@@ -90,10 +94,12 @@ export function Popover({
     const outside = (e: PointerEvent) => {
       if (!anchor.contains(e.target as Node)) close.current?.();
     };
-    /* what is under it moves: the table's frame or the page scrolls, or the window resizes (a scroll inside the panel
-       is its own) */
+    /* what is under it moves: a frame that holds the opener (the table's) or the page scrolls, or the window resizes;
+       a scroll elsewhere (inside the panel, a log beside it) leaves it open */
     const moved = (e: Event) => {
-      if (!(e.target instanceof Node && panel.contains(e.target))) close.current?.();
+      const t = e.target;
+      if (e.type === 'resize' || t === document || (t instanceof Node && t.contains(anchor)))
+        close.current?.();
     };
     document.addEventListener('pointerdown', outside);
     addEventListener('scroll', moved, true);

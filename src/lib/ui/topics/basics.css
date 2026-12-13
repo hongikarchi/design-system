@@ -538,6 +538,17 @@
   background: var(--color-selected);
   font-weight: 600;
 }
+.ui-table tbody th[scope='row'] {
+  height: 1.625rem;
+  padding: 0 var(--space-2);
+  background: none;
+}
+.ui-table[data-density='compact'] tbody th[scope='row'] {
+  height: 1.375rem;
+}
+.ui-table tbody tr:last-child th {
+  border-bottom: 0;
+}
 .ui-table tfoot :is(th, td) {
   height: 1.625rem;
   padding: 0 var(--space-2);
