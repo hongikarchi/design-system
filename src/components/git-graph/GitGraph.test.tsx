@@ -47,3 +47,8 @@ test('the chosen commit is current and holds the tab stop', () => {
   expect(html).toMatch(new RegExp(`data-commit="${hex(5)}" aria-current="true" tabindex="0"`));
   expect(html.match(/tabindex="0"/g)).toHaveLength(1);
 });
+
+test('the tab stop stays on a row when the history is shorter than before', () => {
+  const html = renderToStaticMarkup(<GitGraph commits={commits.slice(-2)} selected={hex(7)} />);
+  expect(html.match(/tabindex="0"/g)).toHaveLength(1);
+});

@@ -42,18 +42,17 @@ export function GitGraph({
 }: GitGraphProps) {
   const [own, setOwn] = useState<string | null>(null);
   const chosen = selected !== undefined ? selected : own;
-  const first = Math.max(
-    0,
-    commits.findIndex((c) => c.id === chosen),
-  );
-  const [focusAt, setFocusAt] = useState<number | null>(null);
-  const tabAt = focusAt ?? first;
+  /* the tab stop follows a commit, not a row number, so it survives a history that grows or shrinks: the commit last
+     moved to, else the chosen one, else the first */
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const at = (id: string | null) => (id == null ? -1 : commits.findIndex((c) => c.id === id));
+  const tabAt = Math.max(0, at(focusId) >= 0 ? at(focusId) : at(chosen));
   const m = layout(commits);
   const forced = state !== 'default' ? 1 : -1;
 
-  const choose = (id: string, i: number) => {
+  const choose = (id: string) => {
     setOwn(id);
-    setFocusAt(i);
+    setFocusId(id);
     onSelect?.(id);
   };
 
@@ -78,7 +77,7 @@ export function GitGraph({
     if (to == null) return;
     e.preventDefault();
     const j = Math.max(0, Math.min(rows.length - 1, to));
-    setFocusAt(j);
+    setFocusId(rows[j]!.dataset.commit ?? null);
     rows[j]!.focus();
   };
 
@@ -104,7 +103,7 @@ export function GitGraph({
               {...(c.id === chosen ? { 'aria-current': 'true' as const } : {})}
               tabIndex={r === tabAt ? 0 : -1}
               aria-label={spoken(c)}
-              onClick={() => choose(c.id, r)}
+              onClick={() => choose(c.id)}
             >
               <svg
                 className="ui-git-graph__graph"
