@@ -649,7 +649,8 @@
    Figma: Basics / Chip   Type=Filter|Input  Selected=False|True  State=Default|Hover|Focus|Disabled
    Figma: Basics / Status count   Status=Todo|Doing|Review|Blocked|Closed  Selected=False|True  State=Default|Hover|Focus|Disabled
    A filter chip is a pill; chosen is an ink border and weight 600. An input chip is a small quiet box.
-   A status count is the filter chip with the status tag's sign, in that status's hue, and its count in mono. */
+   A status count is the filter chip with the status tag's sign, in that status's hue, and its count in mono (its
+   digits are shown, and a hidden copy with its words is what is read and copied). */
 .ui-chip,
 .ui-status-count {
   display: inline-flex;
@@ -737,7 +738,6 @@
   color: var(--color-ink-3);
   letter-spacing: 0;
 }
-/* the digits are shown; the hidden words beside them are what is read and copied */
 .ui-status-count__count > [aria-hidden] {
   user-select: none;
 }

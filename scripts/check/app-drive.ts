@@ -427,7 +427,10 @@ await page.click('.rail__b[data-pane-go="changes"]');
 await page.click('[data-reset]');
 await page.waitForTimeout(200);
 ok(
-  (await page.evaluate("document.querySelector('#railCount').childElementCount")) === 0 &&
+  (await page.evaluate("document.querySelector('#railCount').textContent")) === '' &&
+    /button "변경"( \[pressed\])?$/m.test(
+      await page.locator('.rail__b[data-pane-go="changes"]').ariaSnapshot(),
+    ) &&
     (await page.evaluate(
       "getComputedStyle(document.querySelector('.cell[data-id=button] .ui-button')).borderRadius",
     )) === '6px',

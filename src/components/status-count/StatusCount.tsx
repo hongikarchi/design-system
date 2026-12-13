@@ -18,8 +18,8 @@ export interface StatusCountProps extends ButtonHTMLAttributes<HTMLButtonElement
   onSelectedChange?: (selected: 'false' | 'true') => void;
   /** A shown state, for pictures; `disabled` also disables the button. */
   state?: 'default' | 'hover' | 'focus' | 'disabled';
-  /** The number of items in the status, set in mono. A number is shown as digits and read with `countLabel`'s words;
-      anything else is shown and read as given. */
+  /** The number of items in the status, set in mono. A number, or a string of digits (3, '3'), is shown as digits and
+      read with `countLabel`'s words; anything else (a word, an element) is shown and read as given. */
   count?: ReactNode;
   /** The words a numeric count is read with (3개, 3건); the digits alone are what is shown. A string, as it is hidden
       text. */
@@ -44,6 +44,13 @@ export function StatusCount({
   ...rest
 }: StatusCountProps) {
   const [own, setOwn] = useState(defaultSelected);
+  // a count that is a number gets its words; a word or an element is the caller's
+  const n =
+    typeof count === 'number' && Number.isFinite(count)
+      ? count
+      : typeof count === 'string' && /^\d+$/.test(count)
+        ? Number(count)
+        : null;
   const on = selected ?? own;
   return (
     <button
@@ -66,13 +73,13 @@ export function StatusCount({
         {children === '' || children == null ? statusWords[status] : children}
       </span>
       <span className="ui-status-count__count">
-        {typeof count === 'number' ? (
-          <>
-            <span className="ui-vh">{` ${countLabel(count)}`}</span>
-            <span aria-hidden="true">{count}</span>
-          </>
-        ) : (
+        {n === null ? (
           count
+        ) : (
+          <>
+            <span className="ui-vh">{` ${countLabel(n)}`}</span>
+            <span aria-hidden="true">{n}</span>
+          </>
         )}
       </span>
     </button>
