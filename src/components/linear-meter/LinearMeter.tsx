@@ -1,6 +1,7 @@
 import { useId, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/indicators.css';
+import { groupNumber } from '../../lib/ui/number-text';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
 /** 가로 막대 측정기 (Linear meter): one value against a limit or a target on a straight track, the value in mono and a
@@ -19,8 +20,11 @@ export interface LinearMeterProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   max: number;
   /** The value at the track's right end, in `unit`. */
   scale?: number;
-  /** The unit after the value and the limit (%, m, 장). */
+  /** The unit after the value and the limit (%, m, 장). The value and the limit are grouped by threes (12,480). */
   unit?: string;
+  /** The words of the note under the track, in place of the bound's (한도 60%). The sign before them (past a limit, at
+      a target) stays. A string is also read after the value; other content leaves the bound's words there. */
+  note?: ReactNode;
   /** The name. A string is also the meter's accessible name; other content names it by reference, unless the caller
       gives `aria-label` or `aria-labelledby`. */
   children?: ReactNode;
@@ -38,6 +42,7 @@ export function LinearMeter({
   max,
   scale = 100,
   unit = '',
+  note,
   children,
   className,
   style,
@@ -46,7 +51,8 @@ export function LinearMeter({
   const id = useId();
   const at = state ?? ((bound === 'target' ? value >= max : value > max) ? 'over' : 'under');
   const over = at === 'over';
-  const words = meterWords(bound, over, `${max}${unit}`);
+  const words = meterWords(bound, over, `${groupNumber(max)}${unit}`);
+  const said = typeof note === 'string' ? note : words;
   const named = typeof children === 'string';
   // A name the caller gives wins over the label's.
   const byRef = !named && rest['aria-label'] == null && rest['aria-labelledby'] == null;
@@ -58,7 +64,7 @@ export function LinearMeter({
       aria-valuemin={0}
       aria-valuemax={scale}
       aria-valuenow={value}
-      aria-valuetext={`${value}${unit}, ${words}`}
+      aria-valuetext={`${groupNumber(value)}${unit}, ${said}`}
       {...(named ? { 'aria-label': children } : byRef ? { 'aria-labelledby': id } : {})}
       style={
         {
@@ -76,10 +82,10 @@ export function LinearMeter({
         <i className="ui-linear-meter__fill" />
         <i className="ui-linear-meter__limit" />
       </span>
-      <b className="ui-linear-meter__value ui-mono">{`${value}${unit}`}</b>
+      <b className="ui-linear-meter__value ui-mono">{`${groupNumber(value)}${unit}`}</b>
       <small className="ui-linear-meter__note">
         {over && uiIcon(bound === 'target' ? 'check-circle' : 'x-circle', 's')}
-        {words}
+        {note ?? words}
       </small>
     </div>
   );

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import {
+  groupNumber,
   pastComma,
   places,
   plainNumber,
@@ -9,6 +10,13 @@ import {
   showNumber,
   tidyNumber,
 } from './number-text';
+
+test('any number is grouped by threes in its whole part only', () => {
+  expect(groupNumber(12480)).toBe('12,480');
+  expect(groupNumber(1234.5678)).toBe('1,234.5678');
+  expect(groupNumber(-1500)).toBe('-1,500');
+  expect(groupNumber(54)).toBe('54');
+});
 
 test('digits are grouped by threes and the caret stays after the same digit', () => {
   expect(tidyNumber('1234567', 7, 0, '')).toEqual({ text: '1,234,567', caret: 9, refused: '' });

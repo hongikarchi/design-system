@@ -5610,7 +5610,10 @@
             "기준": "note"
           },
           "slots": {
-            "children": "label"
+            "children": "label",
+            "props": [
+              "note"
+            ]
           },
           "tokens": [
             "color/ink",
@@ -5674,15 +5677,18 @@
           },
           "parts": {
             "줄": "row",
-            "가로 막대 측정기": "linear-meter"
+            "가로 막대 측정기": "linear-meter",
+            "링크": "link"
           },
           "slots": {},
           "tokens": [
             "color/line",
+            "color/hover",
             "space/1",
             "space/2",
             "space/3",
-            "line/hair"
+            "line/hair",
+            "radius/s"
           ]
         },
         {
@@ -9227,7 +9233,7 @@
             "내려도 제목이 남는 목록",
             "날짜별 묶음"
           ],
-          "use": "긴 목록을 날짜나 종류로 묶어 보일 때.",
+          "use": "긴 목록을 날짜나 종류로 묶어 보일 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로.",
           "diff": {
             "list-view": "묶음 머리로 나뉜다",
             "tree-view": "한 층만 묶는다"
@@ -9238,6 +9244,10 @@
               "Header": [
                 "Sticky",
                 "Plain"
+              ],
+              "Row": [
+                "Button",
+                "Plain"
               ]
             }
           },
@@ -9247,16 +9257,24 @@
               "data-header": [
                 "sticky",
                 "plain"
+              ],
+              "data-row": [
+                "button",
+                "plain"
               ]
             }
           },
           "defaults": {
-            "header": "sticky"
+            "header": "sticky",
+            "row": "button"
           },
           "parts": {
             "묶음 머리": "section-header",
             "수": "count",
-            "줄": "row"
+            "줄": "row",
+            "제목": "title",
+            "곁글": "meta",
+            "동작": "action"
           },
           "slots": {},
           "tokens": [

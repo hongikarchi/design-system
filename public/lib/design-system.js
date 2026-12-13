@@ -2119,6 +2119,11 @@
 		const settled = text.endsWith(".") ? text.slice(0, -1) : text;
 		return plainNumber(settled) === 0 ? settled.replace(/^-/, "") : settled;
 	}
+	/** Any number with its whole part grouped by threes, the decimals as they are: `12480.5` as `12,480.5`. */
+	var groupNumber = (n) => {
+		const [whole = "", part] = String(n).split(".");
+		return groupDigits(whole) + (part ? `.${part}` : "");
+	};
 	/** What is wrong with the text against the limits, or ''. */
 	function rangeError(text, min, max) {
 		const n = plainNumber(text);
@@ -6458,7 +6463,8 @@
 			...p
 		};
 		const over = m.state === "over";
-		return `<div ${attrs$22("linear-meter", m)} role="meter" aria-valuemin="0" aria-valuemax="${scale}" aria-valuenow="${v}" aria-valuetext="${v}${unit}, ${meterWords(m.bound, over, max + unit)}" aria-label="${name}" style="--_at:${Math.min(100, v / scale * 100)}%;--_max:${max / scale * 100}%"><span class="ui-linear-meter__label">${name}</span><span class="ui-linear-meter__track" aria-hidden="true"><i class="ui-linear-meter__fill"></i><i class="ui-linear-meter__limit"></i></span><b class="ui-linear-meter__value ui-mono">${v}${unit}</b><small class="ui-linear-meter__note">${meterNote(m.bound, over, max + unit)}</small></div>`;
+		const bound = groupNumber(max) + unit;
+		return `<div ${attrs$22("linear-meter", m)} role="meter" aria-valuemin="0" aria-valuemax="${scale}" aria-valuenow="${v}" aria-valuetext="${groupNumber(v)}${unit}, ${meterWords(m.bound, over, bound)}" aria-label="${name}" style="--_at:${Math.min(100, v / scale * 100)}%;--_max:${max / scale * 100}%"><span class="ui-linear-meter__label">${name}</span><span class="ui-linear-meter__track" aria-hidden="true"><i class="ui-linear-meter__fill"></i><i class="ui-linear-meter__limit"></i></span><b class="ui-linear-meter__value ui-mono">${groupNumber(v)}${unit}</b><small class="ui-linear-meter__note">${meterNote(m.bound, over, bound)}</small></div>`;
 	};
 	var meterRows = [
 		[
@@ -6481,6 +6487,13 @@
 			28,
 			"m",
 			40
+		],
+		[
+			"연면적",
+			12480,
+			15e3,
+			"㎡",
+			18e3
 		]
 	];
 	var meterList = (p) => `<ul ${attrs$22("meter-list", {
@@ -6829,7 +6842,10 @@
 					값: "value",
 					기준: "note"
 				},
-				slots: { children: "label" },
+				slots: {
+					children: "label",
+					props: ["note"]
+				},
 				tokens: [
 					"color/ink",
 					"color/ink-2",
@@ -6895,15 +6911,18 @@
 				},
 				parts: {
 					줄: "row",
-					"가로 막대 측정기": "linear-meter"
+					"가로 막대 측정기": "linear-meter",
+					링크: "link"
 				},
 				slots: {},
 				tokens: [
 					"color/line",
+					"color/hover",
 					"space/1",
 					"space/2",
 					"space/3",
-					"line/hair"
+					"line/hair",
+					"radius/s"
 				],
 				wide: true,
 				render: (p) => meterList(p)
@@ -10153,7 +10172,20 @@
 		["어제", [["종단면도", "17:40"], ["정면도", "09:12"]]],
 		["지난주", [["현장 사진", "12.03"], ["모형 사진", "12.02"]]]
 	];
-	var groupedList = (p) => `<div ${attrs$17("grouped-list", p)} data-ui="grouped-list pick" data-current="true" tabindex="0" role="region" aria-label="최근 연 도면">${groups.map(([h, rows]) => `<section class="ui-grouped-list__group"><h3><button type="button" class="ui-grouped-list__head" aria-expanded="true">${h}<span>${rows.length}</span></button></h3><div class="ui-grouped-list__rows">${rows.map(([t, m]) => `<button type="button" class="ui-grouped-list__row" data-pick><span>${t}</span><span>${m}</span></button>`).join("")}</div></section>`).join("")}</div>`;
+	var groupedList = (p) => {
+		const plain = p.row === "plain";
+		const row = (t, m) => {
+			const text = `<span class="ui-grouped-list__title">${t}</span><span class="ui-grouped-list__meta">${m}</span>`;
+			return plain ? `<div class="ui-grouped-list__row">${text}<span class="ui-grouped-list__action">${UI.button({
+				variant: "ghost",
+				size: "s",
+				icon: "only",
+				glyph: "more-vertical",
+				label: `${t} 더 보기`
+			})}</span></div>` : `<button type="button" class="ui-grouped-list__row" data-pick>${text}</button>`;
+		};
+		return `<div ${attrs$17("grouped-list", p)} data-ui="grouped-list${plain ? "" : " pick"}"${plain ? "" : " data-current=\"true\""} tabindex="0" role="region" aria-label="최근 연 도면">${groups.map(([h, rows]) => `<section class="ui-grouped-list__group"><h3><button type="button" class="ui-grouped-list__head" aria-expanded="true">${h}<span>${rows.length}</span></button></h3><div class="ui-grouped-list__rows">${rows.map(([t, m]) => row(t, m)).join("")}</div></section>`).join("")}</div>`;
+	};
 	var todo = [
 		["도면 번호 맞추기", true],
 		["축척 표시", true],
@@ -10626,21 +10658,30 @@
 					"내려도 제목이 남는 목록",
 					"날짜별 묶음"
 				],
-				use: "긴 목록을 날짜나 종류로 묶어 보일 때.",
+				use: "긴 목록을 날짜나 종류로 묶어 보일 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로.",
 				diff: {
 					"list-view": "묶음 머리로 나뉜다",
 					"tree-view": "한 층만 묶는다"
 				},
-				props: { header: ["sticky", "plain"] },
+				props: {
+					header: ["sticky", "plain"],
+					row: ["button", "plain"]
+				},
+				needs: ["basics"],
 				labels: {
 					header: "묶음 머리",
 					sticky: "위에 붙음",
-					plain: "같이 흘러감"
+					plain: "보통",
+					row: "줄",
+					button: "누르는 줄"
 				},
 				parts: {
 					"묶음 머리": "section-header",
 					수: "count",
-					줄: "row"
+					줄: "row",
+					제목: "title",
+					곁글: "meta",
+					동작: "action"
 				},
 				slots: {},
 				tokens: [

@@ -186,13 +186,24 @@ const groups: [string, [string, string][]][] = [
     ],
   ],
 ];
-const groupedList = (p: Props) =>
-  `<div ${attrs('grouped-list', p)} data-ui="grouped-list pick" data-current="true" tabindex="0" role="region" aria-label="최근 연 도면">${groups
+/* row=button: each row is a button (it opens the thing; a row the caller gives a place to is an <a> instead, drawn by
+   the React component). row=plain: the row is a div, and what is pressed is the button part in __action at its end,
+   so no button sits inside another. */
+const groupedList = (p: Props) => {
+  const plain = p.row === 'plain';
+  const row = (t: string, m: string) => {
+    const text = `<span class="ui-grouped-list__title">${t}</span><span class="ui-grouped-list__meta">${m}</span>`;
+    return plain
+      ? `<div class="ui-grouped-list__row">${text}<span class="ui-grouped-list__action">${UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'more-vertical', label: `${t} 더 보기` })}</span></div>`
+      : `<button type="button" class="ui-grouped-list__row" data-pick>${text}</button>`;
+  };
+  return `<div ${attrs('grouped-list', p)} data-ui="grouped-list${plain ? '' : ' pick'}"${plain ? '' : ' data-current="true"'} tabindex="0" role="region" aria-label="최근 연 도면">${groups
     .map(
       ([h, rows]) =>
-        `<section class="ui-grouped-list__group"><h3><button type="button" class="ui-grouped-list__head" aria-expanded="true">${h}<span>${rows.length}</span></button></h3><div class="ui-grouped-list__rows">${rows.map(([t, m]) => `<button type="button" class="ui-grouped-list__row" data-pick><span>${t}</span><span>${m}</span></button>`).join('')}</div></section>`,
+        `<section class="ui-grouped-list__group"><h3><button type="button" class="ui-grouped-list__head" aria-expanded="true">${h}<span>${rows.length}</span></button></h3><div class="ui-grouped-list__rows">${rows.map(([t, m]) => row(t, m)).join('')}</div></section>`,
     )
     .join('')}</div>`;
+};
 
 /* checklist: things to tick off, and how many are done */
 const todo = [
@@ -528,12 +539,28 @@ export const listViews: Topic = {
         '내려도 제목이 남는 목록',
         '날짜별 묶음',
       ],
-      use: '긴 목록을 날짜나 종류로 묶어 보일 때.',
+      use: '긴 목록을 날짜나 종류로 묶어 보일 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로.',
       diff: { 'list-view': '묶음 머리로 나뉜다', 'tree-view': '한 층만 묶는다' },
-      props: { header: ['sticky', 'plain'] },
-      labels: { header: '묶음 머리', sticky: '위에 붙음', plain: '같이 흘러감' },
-      parts: { '묶음 머리': 'section-header', 수: 'count', 줄: 'row' },
-      /* slots: none; the groups come from a data prop, each with its title and rows */
+      props: { header: ['sticky', 'plain'], row: ['button', 'plain'] },
+      needs: ['basics'],
+      labels: {
+        header: '묶음 머리',
+        sticky: '위에 붙음',
+        /* one label for both props' plain (labels are by value): a head that flows, a row that is not pressed */
+        plain: '보통',
+        row: '줄',
+        button: '누르는 줄',
+      },
+      parts: {
+        '묶음 머리': 'section-header',
+        수: 'count',
+        줄: 'row',
+        제목: 'title',
+        곁글: 'meta',
+        동작: 'action',
+      },
+      /* slots: none; the groups come from a data prop, each with its title and rows (a row's title, meta, link, action
+         and data-*) */
       slots: {},
       tokens: [
         'color/ground-2',
