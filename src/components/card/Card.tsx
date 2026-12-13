@@ -14,14 +14,9 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
   meta?: ReactNode;
   /** Where the card goes: the title is a link that covers the whole card. Left out, the title is plain text. */
   href?: string;
-  /** The icon of the card's one action (a bookmark), drawn as a small button in the corner. */
+  /** The card's one action, in its corner: a button part (an icon-only ghost `Button`, a `Kebab`), given whole.
+      The corner is a container, so the card never draws a button around it. */
   action?: ReactNode;
-  /** The action button's name; required with `action`. */
-  actionLabel?: string;
-  /** For an action that toggles: whether it is on (aria-pressed). */
-  actionPressed?: boolean;
-  /** Called when the action button is pressed. */
-  onAction?: () => void;
   /** The title. */
   children?: ReactNode;
 }
@@ -33,9 +28,6 @@ export function Card({
   meta,
   href,
   action,
-  actionLabel,
-  actionPressed,
-  onAction,
   children,
   className,
   ...rest
@@ -53,17 +45,7 @@ export function Card({
         )}
         {meta != null && <span className="ui-card__meta">{meta}</span>}
       </span>
-      {action != null && (
-        <button
-          type="button"
-          className="ui-card__action"
-          {...(actionPressed !== undefined ? { 'aria-pressed': actionPressed } : {})}
-          aria-label={actionLabel}
-          onClick={onAction}
-        >
-          {action}
-        </button>
-      )}
+      {action != null && <span className="ui-card__action">{action}</span>}
     </article>
   );
 }

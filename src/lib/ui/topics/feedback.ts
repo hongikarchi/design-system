@@ -377,7 +377,7 @@ export const feedback: Topic = {
             '<i data-is="scrim"></i><i data-is="panel" data-at="sheet"></i><i data-at="sheet-handle"></i>',
             `data-open="#${id}"`,
           ) +
-            `<button type="button" class="ui-button" data-open="#${id}">${icon('share')}공유</button><dialog class="ui-layer ui-bottom-sheet" id="${id}" aria-label="공유">${sheetInner(p, false)}</dialog>`,
+            `<button type="button" class="ui-button" data-open="#${id}">${icon('share')}공유</button><dialog class="ui-layer ui-bottom-sheet demo-fb-sheet" id="${id}" aria-label="공유">${sheetInner(p, false)}</dialog>`,
         );
       },
     },

@@ -548,14 +548,14 @@
 	// src/lib/ui/topics/basics.ts
 	var { icon: icon$31, attrs: attrs$28, pic: pic$10, $: $$31, $$: $$$30, on: on$32 } = UI;
 	var button = (p = {}) => {
-		const { label = "저장", glyph = "plus", ...v } = {
+		const { label = "저장", glyph = "plus", more = "", ...v } = {
 			variant: "secondary",
 			size: "m",
 			icon: "none",
 			state: "default",
 			...p
 		};
-		return `<button type="button" ${attrs$28("button", v)}${v.state === "disabled" ? " disabled" : ""}${v.icon === "only" ? ` aria-label="${label}"` : ""}>${v.icon !== "none" ? icon$31(glyph) : ""}${v.icon !== "only" ? label : ""}</button>`;
+		return `<button type="button" ${attrs$28("button", v)}${v.state === "disabled" ? " disabled" : ""}${v.icon === "only" ? ` aria-label="${label}"` : ""}${more ? " " + more : ""}>${v.icon !== "none" ? icon$31(glyph) : ""}${v.icon !== "only" ? label : ""}</button>`;
 	};
 	UI.button = button;
 	var tagSigns = {
@@ -858,7 +858,14 @@
 					"line/hair",
 					"motion/fast"
 				],
-				render: (p) => `<article ${attrs$28("card", p)}><span class="ui-card__pic">${pic$10("plan")}</span><span class="ui-card__body"><a href="#" class="ui-card__title">1층 평면도</a><span class="ui-card__meta">A-101 / 1:200</span></span><button type="button" class="ui-card__action" data-toggle aria-pressed="false" aria-label="담아 두기">${icon$31("bookmark")}</button></article>`
+				render: (p) => `<article ${attrs$28("card", p)}><span class="ui-card__pic">${pic$10("plan")}</span><span class="ui-card__body"><a href="#" class="ui-card__title">1층 평면도</a><span class="ui-card__meta">A-101 / 1:200</span></span><span class="ui-card__action">${button({
+					variant: "ghost",
+					size: "s",
+					icon: "only",
+					glyph: "bookmark",
+					label: "담아 두기",
+					more: "aria-pressed=\"false\" data-toggle"
+				})}</span></article>`
 			},
 			{
 				id: "stat-tile",
@@ -5383,7 +5390,7 @@
 				render: (p) => `<div ${attrs$24("bottom-sheet", p, "ui-layer")} data-static role="dialog" aria-label="공유">${sheetInner$1(p, true)}</div>`,
 				stage: (p) => {
 					const id = UI.uid("sheet");
-					return row$4(mini$3("바텀시트 열기", "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"sheet\"></i><i data-at=\"sheet-handle\"></i>", `data-open="#${id}"`) + `<button type="button" class="ui-button" data-open="#${id}">${icon$27("share")}공유</button><dialog class="ui-layer ui-bottom-sheet" id="${id}" aria-label="공유">${sheetInner$1(p, false)}</dialog>`);
+					return row$4(mini$3("바텀시트 열기", "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"sheet\"></i><i data-at=\"sheet-handle\"></i>", `data-open="#${id}"`) + `<button type="button" class="ui-button" data-open="#${id}">${icon$27("share")}공유</button><dialog class="ui-layer ui-bottom-sheet demo-fb-sheet" id="${id}" aria-label="공유">${sheetInner$1(p, false)}</dialog>`);
 				}
 			},
 			{
@@ -8313,6 +8320,7 @@
 					수: "count",
 					막대: "bar"
 				},
+				slots: { children: "title" },
 				tokens: [
 					"color/recessed",
 					"color/ink-2",
@@ -11862,7 +11870,7 @@
 						1,
 						2,
 						3
-					].map((i) => `<i data-at="share-dot" style="--_i:${i}"></i>`).join(""), `data-open="#${id}"`) + shareButton({}, `data-open="#${id}"`) + `<dialog class="ui-layer ui-bottom-sheet ui-share-sheet" data-layout="grid" id="${id}" aria-label="공유" data-ui="share-sheet">${sheetInner(p, true)}</dialog>`);
+					].map((i) => `<i data-at="share-dot" style="--_i:${i}"></i>`).join(""), `data-open="#${id}"`) + shareButton({}, `data-open="#${id}"`) + `<dialog class="ui-layer ui-bottom-sheet ui-share-sheet demo-fb-sheet" data-layout="grid" id="${id}" aria-label="공유" data-ui="share-sheet">${sheetInner(p, true)}</dialog>`);
 				}
 			},
 			{

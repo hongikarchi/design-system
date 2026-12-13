@@ -24,6 +24,7 @@
     "src/components/chip": "chip",
     "src/components/color-picker": "color-picker",
     "src/components/comment-item": "comment-item",
+    "src/components/completion-meter": "completion-meter",
     "src/components/consent-list": "consent-list",
     "src/components/copy-link": "copy-link",
     "src/components/date-field": "date-field",

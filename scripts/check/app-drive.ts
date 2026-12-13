@@ -434,9 +434,10 @@ await page.keyboard.press('Escape');
 await page.locator('body').click({ position: { x: 900, y: 5 } });
 
 // ---- samples: basics ----
-await stage('card').locator('.ui-card__action').click();
+await stage('card').locator('.ui-card__action > .ui-button').click();
 ok(
-  (await stage('card').locator('.ui-card__action').getAttribute('aria-pressed')) === 'true',
+  (await stage('card').locator('.ui-card__action > .ui-button').getAttribute('aria-pressed')) ===
+    'true',
   'card: the bookmark toggles',
 );
 await stage('list').locator('.ui-list__row').nth(2).click();
