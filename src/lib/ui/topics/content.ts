@@ -3,34 +3,41 @@
    a photo being attached, a photo opened large. Follows the model topics: render(p) draws the component
    alone, stage() draws it in a small piece of a screen and it works when pressed.
 
-   markdown-view styles the plain HTML any markdown renderer writes (h1 to h3, p, a, ul, ol, li, a task
-   checkbox, img, code, pre, blockquote, hr), so a project puts its renderer's output inside
-   <div class="ui-markdown-view"> and adds nothing else. A task's text is best wrapped in a <label> with
-   its checkbox, so the box has a name and the text can be pressed; a bare <input> before the text is
-   drawn the same. Read-only tasks are the renderer's disabled checkboxes; checkable ones are enabled, and
-   the host listens for their "change" event to write the source back. */
+   markdown-view styles the plain HTML a markdown renderer writes (h1 to h6, p, a, ul, ol, li, a task
+   checkbox, img, code, pre, blockquote, hr, table), so a project puts its renderer's output inside
+   <div class="ui-markdown-view"> and adds nothing else. Inside a screen that has its own title, the host
+   tells its renderer to start headings at h2 (most renderers have such an option), as the samples do.
+   Tasks: read-only ones are the renderer's disabled checkboxes; checkable ones are enabled, and the host
+   listens for their "change" event to write the source back. A checkbox needs a name: best the task's
+   text in a <label> around it (the samples); the part markdown-view below names a bare one (GitHub's
+   "<input> text") from its item's text, and a React host does the same. */
 import { UI, type Topic, type Props } from '../ui';
 
-const { attrs, pic } = UI;
+const { attrs, pic, $$ } = UI;
 
-/* one task of a task list: the checkbox inside its label, as a markdown renderer can be told to write it */
-const task = (text: string, checked: boolean, p: Props, first: boolean) =>
-  `<li><label><input type="checkbox"${checked ? ' checked' : ''}${p.tasks === 'read-only' ? ' disabled' : ''}${first && p.state && p.state !== 'default' ? ` data-state="${p.state}"` : ''}> ${text}</label></li>`;
+/* one task of a task list: the checkbox inside its label, as a markdown renderer can be told to write it.
+   The forced state goes on the first box only, and only on a box that can be pressed. */
+const task = (text: string, checked: boolean, p: Props, first: boolean) => {
+  const ro = p.tasks === 'read-only';
+  const st = first && !ro && p.state && p.state !== 'default' ? ` data-state="${p.state}"` : '';
+  return `<li><label><input type="checkbox"${checked ? ' checked' : ''}${ro ? ' disabled' : ''}${st}> ${text}</label></li>`;
+};
 
 /* the body of a short note; the comment item (below) shows a smaller one */
 const noteBody = (p: Props) =>
-  `<h1>회의 정리</h1>
+  `<h2>회의 정리</h2>
 <p>다음 검토 전에 <a href="#">공유 폴더</a>의 자료를 확인해 주세요. 파일 이름은 <code>2026-12-검토</code>로 맞춥니다.</p>
-<h2>할 일</h2>
+<h3>할 일</h3>
 <ul>${task('자료 모으기', true, p, true)}${task('사진 고르기', false, p, false)}${task('설명 쓰기', false, p, false)}</ul>
-<h2>순서</h2>
+<h3>순서</h3>
 <ol><li>초안을 올린다</li><li>의견을 받는다<ul><li>사진</li><li>도면</li></ul></li></ol>
 <blockquote><p>사진은 원본으로 올려 주세요.</p></blockquote>
+<table><thead><tr><th>자료</th><th>수량</th></tr></thead><tbody><tr><td>사진</td><td>12</td></tr><tr><td>도면</td><td>3</td></tr></tbody></table>
 <p>${pic()}</p>`;
 
 /** A markdown text. `body` is the renderer's HTML; without it the sample note is shown. */
 const markdownView = (p: Props, body?: string) =>
-  `<div ${attrs('markdown-view', { density: p.density, tasks: p.tasks })}>${body ?? noteBody(p)}</div>`;
+  `<div ${attrs('markdown-view', { density: p.density, tasks: p.tasks })} data-ui="markdown-view">${body ?? noteBody(p)}</div>`;
 UI.markdownView =
   markdownView; /* the comment item and other topics call UI.markdownView(p, html) */
 
@@ -60,6 +67,7 @@ export const content: Topic = {
       labels: {
         density: '크기',
         tasks: '할 일',
+        state: '할 일 상태',
         regular: '보통',
         compact: '작게',
         checkable: '누를 수 있음',
@@ -74,6 +82,7 @@ export const content: Topic = {
         그림: 'image',
         코드: 'code',
         인용: 'quote',
+        표: 'table',
       },
       tokens: [
         'color/surface',
@@ -86,8 +95,6 @@ export const content: Topic = {
         'color/info',
         'color/cta',
         'color/on-cta',
-        'color/focus',
-        'font/sans',
         'font/mono',
         'type/display',
         'type/title',
@@ -96,7 +103,6 @@ export const content: Topic = {
         'space/1',
         'space/2',
         'space/3',
-        'space/4',
         'space/5',
         'radius/s',
         'line/hair',
@@ -107,8 +113,18 @@ export const content: Topic = {
       stage: () =>
         markdownView(
           { density: 'compact', tasks: 'checkable' },
-          `<h2>할 일</h2><ul>${task('자료 모으기', true, {}, false)}${task('사진 고르기', false, {}, false)}</ul><p>자세한 것은 <a href="#">회의 기록</a>에 있습니다.</p>`,
+          `<h3>할 일</h3><ul>${task('자료 모으기', true, {}, false)}${task('사진 고르기', false, {}, false)}</ul><p>자세한 것은 <a href="#">회의 기록</a>에 있습니다.</p>`,
         ),
     },
   ],
 };
+
+/* markdown-view: a bare task checkbox (GitHub writes "<input> text" with no label) takes its item's text as its
+   name, so a screen reader says what is ticked */
+UI.part('markdown-view', (el) => {
+  $$('li > input[type="checkbox"], li > p > input[type="checkbox"]', el).forEach((box) => {
+    if (box.closest('label') || box.hasAttribute('aria-label')) return;
+    const text = (box.parentElement!.textContent || '').trim();
+    if (text) box.setAttribute('aria-label', text);
+  });
+});
