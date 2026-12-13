@@ -10,8 +10,8 @@ import { cx } from '../../lib/ui/react';
 export interface LayoutNavProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** `next` at the bottom right, `back` at the bottom left. */
   dir?: 'next' | 'back';
-  /** The words on the button (← 이전, 다음 쪽 →). */
-  children?: ReactNode;
+  /** The words on the button (← 이전, 다음 쪽 →): its name. */
+  children: ReactNode;
   ref?: Ref<HTMLButtonElement>;
 }
 

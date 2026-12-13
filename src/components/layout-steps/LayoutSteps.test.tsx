@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, normalizeMarkup, registryVariants, rootOf } from '../../lib/catalog/markup';
+import { normalizeMarkup, registryVariants, rootOf } from '../../lib/catalog/markup';
 import { LayoutSteps, type LayoutStepsGroup } from './LayoutSteps';
 
 /** The registry's step bar on its sample page, from its own root to its end. */
@@ -17,18 +17,6 @@ const groups: LayoutStepsGroup[] = [
 const sample = (p: { names?: string }) => (
   <LayoutSteps names={p.names as 'all' | 'current' | undefined} groups={groups} at={[1, 1]} />
 );
-
-test('the root matches the registry for the defaults and every single-prop variant', () => {
-  // The registry draws the bar on a sample page (div.layout-stage > section.layout-page), so its root is that
-  // stage; every variant is compared from the bar's own root in the next test.
-  const all = registryVariants('steps').map(
-    (v) =>
-      Object.entries(v.changed)
-        .map(([k, x]) => `${k}=${x}`)
-        .join(',') || 'defaults',
-  );
-  expect(matchRegistry('steps', sample, { skip: all })).toEqual([]);
-});
 
 test('every variant is the registry step bar, root and inner markup', () => {
   // `frame` and `mode` are written on the page, not the bar: it takes neither; `names` is its own.
@@ -55,9 +43,9 @@ test("a page's own props go to its dot; the bar keeps its state", () => {
     />,
   );
   expect(html).toContain(
-    '<button type="button" data-go="one" data-state="done" class="layout-steps__item mine"><i></i><span>첫 쪽</span></button>',
+    '<button type="button" data-go="one" data-state="done" class="layout-steps__item mine" aria-label="첫 쪽"><i></i><span>첫 쪽</span></button>',
   );
   expect(html).toContain(
-    '<button type="button" class="layout-steps__item" data-state="current"><i></i><span>둘째 쪽</span></button>',
+    '<button type="button" class="layout-steps__item" data-state="current" aria-label="둘째 쪽" aria-current="step"><i></i><span>둘째 쪽</span></button>',
   );
 });

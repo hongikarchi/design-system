@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, registryVariants, rootOf } from '../../lib/catalog/markup';
+import { registryVariants, rootOf } from '../../lib/catalog/markup';
 import { LayoutNav } from './LayoutNav';
 
 /** The registry's page turn of that direction on its sample page (which has both), from its own root to its end. */
@@ -13,18 +13,6 @@ const words = { back: '← 이전', next: '다음 쪽 →' } as const;
 const sample = (p: { dir?: 'next' | 'back' }) => (
   <LayoutNav {...p}>{words[p.dir ?? 'next']}</LayoutNav>
 );
-
-test('the root matches the registry for the defaults and every single-prop variant', () => {
-  // The registry draws the turn on a sample page (div.layout-stage > section.layout-page), so its root is that
-  // stage; every variant is compared from the turn's own root in the next test.
-  const all = registryVariants('nav').map(
-    (v) =>
-      Object.entries(v.changed)
-        .map(([k, x]) => `${k}=${x}`)
-        .join(',') || 'defaults',
-  );
-  expect(matchRegistry('nav', sample, { skip: all })).toEqual([]);
-});
 
 test('every variant is the registry page turn of its direction, root and inner markup', () => {
   // `frame` and `mode` are written on the page, not the turn: it takes neither.

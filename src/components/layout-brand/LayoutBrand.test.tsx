@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, normalizeMarkup, registryVariants, rootOf } from '../../lib/catalog/markup';
+import { normalizeMarkup, registryVariants, rootOf } from '../../lib/catalog/markup';
 import { LayoutBrand } from './LayoutBrand';
 
 /** The registry's logo slot on its sample page, from its own root to its end. */
@@ -21,19 +21,6 @@ const sample = (html: string) => (
 );
 /** React writes a preload link for each picture before the markup; it is not the component's. */
 const render = (html: string) => renderToStaticMarkup(sample(html)).replace(/<link[^>]*>/g, '');
-
-test('the root matches the registry for the defaults and every single-prop variant', () => {
-  // The registry draws the mark on a sample page (div.layout-stage > section.layout-page), so its root is that
-  // stage; every variant is compared from the mark's own root in the next test.
-  const all = registryVariants('brand').map(
-    (v) =>
-      Object.entries(v.changed)
-        .map(([k, x]) => `${k}=${x}`)
-        .join(',') || 'defaults',
-  );
-  const html = registryVariants('brand')[0]!.html;
-  expect(matchRegistry('brand', () => sample(html), { skip: all })).toEqual([]);
-});
 
 test('every variant is the registry mark, root and inner markup', () => {
   // `frame` and `mode` are written on the page, not the mark: the mark is the same in each, and takes neither.

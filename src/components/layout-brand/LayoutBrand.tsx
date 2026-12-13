@@ -3,7 +3,7 @@ import '../../lib/layout/layout.css';
 import { cx } from '../../lib/ui/react';
 
 /** 로고 자리 (Logo slot): the office's own mark at the top left of a page, never a client's; pressed, it leads to
-    the first page (the caller's `onClick`). Registry: `brand` in src/lib/catalog/layout/furniture.ts, drawn by
+    the first page (the caller's `onClick`; without one it is a button that does nothing, as in the templates). Registry: `brand` in src/lib/catalog/layout/furniture.ts, drawn by
     `Layout.page` as part of a page's furniture. A part of a page: `LayoutPage` places it (its `brand`), and the page's
     `frame` and `mode` set its place and which mark shows (the white one on a dark page), so it takes neither
     (ADR-005). The button is named by the caller's `aria-label`; the two pictures are decoration. */

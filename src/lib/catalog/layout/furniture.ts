@@ -105,7 +105,8 @@ export const furnitureTopic: Topic = {
       ],
       props: { mode: MODES },
       labels,
-      slots: {},
+      parts: { number: '번호' },
+      slots: { children: 'number' },
       tokens: ['color/ink-4', 'layout/type-label', 'layout/leading-label', 'layout/number-bottom'],
       spec: () => [
         ['아래', role('--layout-number-bottom')],
@@ -131,7 +132,8 @@ export const furnitureTopic: Topic = {
       ],
       props: { dir: ['next', 'back'], frame: FRAMES, mode: MODES },
       labels,
-      slots: {},
+      parts: { label: '글' },
+      slots: { children: 'label' },
       tokens: [
         'color/surface',
         'color/ink',

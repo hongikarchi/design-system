@@ -20943,8 +20943,12 @@
           "defaults": {
             "mode": "light"
           },
-          "parts": {},
-          "slots": {},
+          "parts": {
+            "number": "번호"
+          },
+          "slots": {
+            "children": "number"
+          },
           "tokens": [
             "color/ink-4",
             "layout/type-label",
@@ -21008,8 +21012,12 @@
             "frame": "a3",
             "mode": "light"
           },
-          "parts": {},
-          "slots": {},
+          "parts": {
+            "label": "글"
+          },
+          "slots": {
+            "children": "label"
+          },
           "tokens": [
             "color/surface",
             "color/ink",

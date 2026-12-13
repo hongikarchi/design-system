@@ -8,10 +8,12 @@ import {
 } from 'react';
 import '../../lib/layout/layout.css';
 import { Layout } from '../../lib/layout/layout';
-import { cx } from '../../lib/ui/react';
+import { cx, passRef } from '../../lib/ui/react';
 
 /** One page of the bar: its name, and the props of its own dot (a button): `onClick` to go there, `aria-*`, `data-*`
-    (the templates' `data-go`) and the rest are written on it. A bare string is a page with only a name. */
+    (the templates' `data-go`, where a template's furniture writes a page's `id`) and the rest are written on it. A
+    bare string is a page with only a name. The dot is named by the page's name, also where the bar shows only the
+    current one, and the current dot is `aria-current="step"`. */
 export interface LayoutStepsPage extends Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
   'children' | 'name'
@@ -64,15 +66,22 @@ export function LayoutSteps({
     };
     lay();
     document.fonts?.ready.then(lay);
+    /* a bar shown after it was drawn hidden, or whose words change width */
+    const seen = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(lay);
+    seen?.observe(el);
     return () => {
       live = false;
+      seen?.disconnect();
     };
   }, [groups, g, p, names]);
   const setNav = useCallback(
     (el: HTMLElement | null) => {
       nav.current = el;
-      if (typeof ref === 'function') ref(el);
-      else if (ref) ref.current = el;
+      const off = passRef(ref, el);
+      return () => {
+        nav.current = null;
+        off();
+      };
     },
     [ref],
   );
@@ -109,6 +118,8 @@ export function LayoutSteps({
                   {...props}
                   className={cx('layout-steps__item', own)}
                   data-state={state}
+                  aria-label={name}
+                  aria-current={state === 'current' ? 'step' : undefined}
                 >
                   <i></i>
                   <span>{name}</span>

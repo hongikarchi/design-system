@@ -8,7 +8,7 @@ import {
 } from 'react';
 import '../../lib/layout/layout.css';
 import { Layout } from '../../lib/layout/layout';
-import { cx } from '../../lib/ui/react';
+import { cx, passRef } from '../../lib/ui/react';
 
 /** 쪽 (Page): one sheet of a document or a deck, at its frame's fixed size, scaled as a whole to the box it stands in.
     Registry: `page` in src/lib/catalog/layout/page-frame.ts, drawn by the layout system's `Layout.page`
@@ -66,14 +66,18 @@ export function LayoutPage({
   ...rest
 }: LayoutPageProps) {
   const stage = useRef<HTMLDivElement | null>(null);
-  /* before the first paint: the proportion when the caller gave no height, then the scale */
+  /* before the first paint: the proportion when the caller gave no height, then the scale and the step bar's line */
   useLayoutEffect(() => {
     const el = stage.current;
     const page = el?.querySelector<HTMLElement>('.layout-page');
     if (!el || !page) return;
     el.style.aspectRatio = '';
     if (el.clientHeight === 0) el.style.aspectRatio = `${page.offsetWidth} / ${page.offsetHeight}`;
-    const fit = () => Layout.fit(el);
+    /* the step bar's line is laid again with every fit, as the decks do: a page first drawn hidden has none */
+    const fit = () => {
+      Layout.fit(el);
+      Layout.track(page);
+    };
     fit();
     if (typeof ResizeObserver === 'undefined') return;
     const seen = new ResizeObserver(fit);
@@ -83,8 +87,11 @@ export function LayoutPage({
   const setStage = useCallback(
     (el: HTMLDivElement | null) => {
       stage.current = el;
-      if (typeof ref === 'function') ref(el);
-      else if (ref) ref.current = el;
+      const off = passRef(ref, el);
+      return () => {
+        stage.current = null;
+        off();
+      };
     },
     [ref],
   );
