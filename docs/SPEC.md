@@ -21,7 +21,7 @@ What the program is, and why it works on repository folders on this PC, is ADR-0
   - Its group is the first word of its name that names one (`color`, `type` or `font`, `space`, `radius`, `line`), else the form of its value (a colour, a length), else `other`.
   - A value is a literal or a reference to another value (`var(--other)`). `update_value` writes what it is given at the declaration it names: changing a reference to a literal, or a literal to a reference, is the caller's choice. The preview lists every value and part that changes with it, through references.
   - A value declared again under a selector other than `:root` (a theme) is listed with each theme's value. `update_value` changes the `:root` declaration unless it is given `theme`; the other themes are left as they are.
-- A part is a folder of the project's parts folder, or a set of files with one stem (`name.ts`, `name.css`) that the map names as one part. It uses the values its files name with `var(--…)`. A part is used when a file of the project outside it imports from it, whether a page or another part.
+- A part is a folder of the project's parts folder; in a mapped project, it is one destination folder under the map's `components`, with every file and folder the map sends to it (so `name.ts` and `name.css` mapped to one folder are one part). It uses the values its files name with `var(--…)`. A part is used when a file of the project outside it imports from it, whether a page or another part.
 
 ### Layouts
 
@@ -111,7 +111,7 @@ The program's screen and its MCP server use the same API, served on this PC only
 | `list_values` | a project's values, by group, with their roles, themes, references and where each is declared | no |
 | `create_value` | adds a value (`name`, `value`, `group`, and `file` where "Where a new value goes" asks for it) | value files |
 | `update_value` | changes a value (`name`, `value`, and `theme` when not `:root`) | value files |
-| `delete_value` | removes a value nothing uses; refuses when a part or another value uses it, and lists them | value files |
+| `delete_value` | removes a value nothing under the root uses; refuses when any file or another value uses it, and lists them | value files |
 | `list_parts` | a project's parts, with the values each uses and the files that use it | no |
 | `create_part` | adds a part from a preset (`preset`, `part`), with what it needs ("Presets") | parts, value files, fonts, `design-system.json` |
 | `delete_part` | removes a part nothing uses; refuses when a page or another part does, and lists them | parts, `design-system.json` |
