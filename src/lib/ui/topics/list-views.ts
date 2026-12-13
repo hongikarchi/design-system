@@ -601,8 +601,9 @@ export const listViews: Topic = {
         'permission-priming': '권한 여럿을 한 번에',
       },
       needs: ['form'],
-      /* the rows come from a data prop, each with its name and why; the caller names the group */
-      slots: { props: ['head'] },
+      /* the rows come from a data prop, each with its name and why; the caller names the group and may word the
+         allow-all row (allContent, since all is also a property) */
+      slots: { props: ['head', 'all'] },
       props: { all: ['true', 'false'] },
       labels: { all: '모두 허용 줄' },
       parts: {

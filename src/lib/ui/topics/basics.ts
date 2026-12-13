@@ -13,7 +13,8 @@
                In HTML: data-property="value" on the root, written by UI.attrs(id, p).
      labels    Korean for values the page does not already know
      parts     { "한글": "english" } names of the pieces
-     needs     other topics whose stylesheet the markup needs besides its own (["form"] for a form's checkbox)
+     needs     other topics whose stylesheet the markup needs besides its own (["form"] for a form's checkbox),
+               in the order the catalogue page loads them
      tokens    semantic roles the component uses
      render(p) the component alone, for one combination of props (used for the variants)
      stage(p)  the cell sample: the component in a small context, working when pressed */

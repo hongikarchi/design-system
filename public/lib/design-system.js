@@ -10208,7 +10208,7 @@
 					"permission-priming": "권한 여럿을 한 번에"
 				},
 				needs: ["form"],
-				slots: { props: ["head"] },
+				slots: { props: ["head", "all"] },
 				props: { all: ["true", "false"] },
 				labels: { all: "모두 허용 줄" },
 				parts: {
@@ -15565,7 +15565,7 @@
 					"pre-checked-consent": "처음에는 모두 비어 있다",
 					"consent-list": "권한이 아니라 약관, 필수와 선택을 나눈다"
 				},
-				needs: ["form", "basics"],
+				needs: ["basics", "form"],
 				props: { state: [
 					"empty",
 					"required-done",

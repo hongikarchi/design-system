@@ -24,8 +24,10 @@ export interface ConsentListProps extends Omit<
   all?: 'true' | 'false';
   /** The group's name, as its legend (권한 허용). */
   head?: ReactNode;
-  /** The text of the row that stands for the rest. */
-  allLabel?: ReactNode;
+  /** The text of the row that stands for the rest (the registry's part `all`). */
+  allContent?: ReactNode;
+  /** The name of the row inputs, so a plain form sends the values allowed; the allow-all row has none. */
+  name?: string;
   /** The rows. */
   items: ConsentItem[];
   /** The values allowed. Given, the list is controlled; left out, it keeps its own from `defaultValue`. */
@@ -38,7 +40,8 @@ export interface ConsentListProps extends Omit<
 export function ConsentList({
   all = 'true',
   head,
-  allLabel = '모두 허용',
+  allContent = '모두 허용',
+  name,
   items,
   value,
   defaultValue = [],
@@ -48,7 +51,9 @@ export function ConsentList({
 }: ConsentListProps) {
   const [own, setOwn] = useState(defaultValue);
   const on = value ?? own;
-  const set = (next: string[]) => {
+  // always in the order of items, however they were ticked
+  const set = (picked: string[]) => {
+    const next = items.map((i) => i.value).filter((v) => picked.includes(v));
     if (value === undefined) setOwn(next);
     onChange?.(next);
   };
@@ -69,7 +74,7 @@ export function ConsentList({
             onChange={(e) => set(e.target.checked ? items.map((i) => i.value) : [])}
           />
           <span className="ui-checkbox__box"></span>
-          <span>{allLabel}</span>
+          <span>{allContent}</span>
         </label>
       )}
       <ul className="ui-consent-list__items">
@@ -78,14 +83,11 @@ export function ConsentList({
             <label className="ui-checkbox ui-consent-list__item">
               <input
                 type="checkbox"
+                name={name}
                 value={i.value}
                 checked={on.includes(i.value)}
                 onChange={(e) =>
-                  set(
-                    e.target.checked
-                      ? [...on.filter((v) => v !== i.value), i.value]
-                      : on.filter((v) => v !== i.value),
-                  )
+                  set(e.target.checked ? [...on, i.value] : on.filter((v) => v !== i.value))
                 }
               />
               <span className="ui-checkbox__box"></span>

@@ -412,7 +412,7 @@ export const login: Topic = {
         'pre-checked-consent': '처음에는 모두 비어 있다',
         'consent-list': '권한이 아니라 약관, 필수와 선택을 나눈다',
       },
-      needs: ['form', 'basics'],
+      needs: ['basics', 'form'],
       props: { state: ['empty', 'required-done', 'all-done'] },
       labels: { empty: '빈 칸', 'required-done': '필수만', 'all-done': '모두' },
       parts: {

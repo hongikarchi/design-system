@@ -18,13 +18,15 @@ test('the root matches the registry for the defaults and every single-prop varia
   ).toEqual([]);
 });
 
-test('the markup inside is the registry render, the hooks and the values aside', () => {
-  const want = registryVariants('consent-list')[0]!.html.replace(' data-ui="check-all"', '');
-  const got = renderToStaticMarkup(<ConsentList head="권한 허용" items={items} />)
-    .replace(/ value="[^"]*"/g, '')
-    .replace(/ checked=""/g, '')
-    .replace(/\/>/g, '>'); // React closes a void element with "/>", the registry string does not
-  expect(got).toBe(want);
+test('the markup inside is the registry render for every variant, the hooks and the values aside', () => {
+  for (const v of registryVariants('consent-list')) {
+    const want = v.html.replace(' data-ui="check-all"', '');
+    const got = renderToStaticMarkup(<ConsentList {...v.changed} head="권한 허용" items={items} />)
+      .replace(/ value="[^"]*"/g, '')
+      .replace(/ checked=""/g, '')
+      .replace(/\/>/g, '>'); // React closes a void element with "/>", the registry string does not
+    expect(got).toBe(want);
+  }
 });
 
 test('nothing is ticked unless asked; allowing every row ticks the first row', () => {
@@ -35,4 +37,11 @@ test('nothing is ticked unless asked; allowing every row ticks the first row', (
     <ConsentList items={items} value={['files', 'alerts', 'place']} onChange={() => {}} />,
   );
   expect(html.match(/checked=""/g)).toHaveLength(4);
+  // the partly-chosen look (indeterminate) is a property set on the live element, so a string render cannot show it
+});
+
+test('a name goes to the row inputs only, so a form sends the values allowed', () => {
+  const html = renderToStaticMarkup(<ConsentList items={items} name="allow" head="권한 허용" />);
+  expect(html.match(/name="allow"/g)).toHaveLength(3);
+  expect(html).toMatch(/^<fieldset class="ui-consent-list" data-all="true">/);
 });
