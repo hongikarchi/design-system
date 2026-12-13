@@ -2,8 +2,6 @@
 
 Why the product exists, who uses it with what problem, what success is, and what it does not do. How it behaves is in `docs/SPEC.md`, never here. A change to any section below is written here before SPEC or code.
 
-Status: approved by the user on 2026-12-14 (issue #46).
-
 ## Why
 
 Building a design system for a front end, and then keeping it in order, is one of the hard parts of front design. The values and parts live as code in a project's folders, where they cannot be seen, and changing them means reading and editing that code.
@@ -14,7 +12,7 @@ design-system is a desktop program that shows a project's design system as a vis
 - add a part (a component) from a preset;
 - adjust the values: type sizes, spacing, margins.
 
-The same control is open to Claude: the program offers its tools through an MCP server, with a skill that tells an agent how to use them, so an agent in Paseo can do on a project what a person does on the dashboard.
+The same control is open to Claude: an agent can do on a project everything a person does on the dashboard.
 
 Beyond that, the program applies a preset to a project, builds a design system back from code that has none, and keeps the project's Figma in step with its code. What this repository has built so far (the UI, drawing and layout systems and the page templates) becomes its first preset.
 
@@ -29,15 +27,13 @@ Work that needs AI (reading code, drawing in Figma) is done by the agent, not in
 
 ## Success
 
-Numbers approved by the user on 2026-12-14; the second and third items added on 2026-12-14 after the purpose was sharpened.
-
 - A team member opens a project's repository in the program and sees its colours, type, spacing and parts on one screen within 1 minute, without reading code.
 - The point colour, a type size, a spacing or a margin changed on the dashboard is written into the linked files of the project, and the project's own page shows the change, with no hand edit of code.
 - A part from a preset is added to a project from the dashboard in one action, and the project's own check passes.
 - The office preset is applied to an empty web project in one action, and the project's own check passes without a hand edit.
 - For a repository with no design system, the values and parts found in its code are listed for the user to accept or reject; at least 9 in 10 of the colours and type sizes used in its CSS are found.
 - A value changed in the program shows in the project's code and in its Figma file the same way, with nothing copied by hand.
-- An agent in Claude does everything the dashboard does (change a value, add a part, apply a preset) through the program's MCP tools and skill; it changes a project's design system only through them, and every change is shown to the user before it is written.
+- An agent in Claude does everything the dashboard does (change a value, add a part, apply a preset) through the program, and every change is shown to the user before it is written.
 - The program installs and runs on Windows and on macOS.
 
 ## Not in scope
