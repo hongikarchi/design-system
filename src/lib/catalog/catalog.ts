@@ -414,6 +414,38 @@ export function startCatalog(): void {
     }
     return [];
   };
+  /* the tree's rows say their place among the siblings shown (a row's group is beside it, not inside it, so a screen
+     reader is not left to count), and one shown row stays the Tab stop when a close, a search or the used-only filter
+     hides the one that was: the current row, else the first */
+  const treePlaces = () => {
+    const tree = byId('tree');
+    if (!tree) return;
+    const rows = $$('button.tree__row', tree);
+    // hidden on its own way up to its list (a filtered row), not merely inside a closed branch
+    const filtered = (r: El, list: El) => {
+      for (let x: El | null = r; x && x !== list; x = x.parentElement) if (x.hidden) return true;
+      return false;
+    };
+    const lists = new Map<El, El[]>();
+    rows.forEach((r) => {
+      const list = (r.parentElement!.closest('[role=group]') ?? tree) as El;
+      if (filtered(r, list)) return;
+      lists.set(list, [...(lists.get(list) ?? []), r]);
+    });
+    lists.forEach((sib) =>
+      sib.forEach((r, i) => {
+        r.setAttribute('aria-setsize', String(sib.length));
+        r.setAttribute('aria-posinset', String(i + 1));
+      }),
+    );
+    const shown = rows.filter((r) => !r.closest('[hidden]'));
+    if (!shown.some((r) => r.tabIndex === 0)) {
+      const to = shown.find((r) => r.hasAttribute('aria-current')) ?? shown[0];
+      rows.forEach((x) => {
+        x.tabIndex = x === to ? 0 : -1;
+      });
+    }
+  };
   const apply = () => {
     const words = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const searching = words.length > 0;
@@ -517,6 +549,7 @@ export function startCatalog(): void {
         : r.removeAttribute('aria-current'),
     );
     byId('hits').textContent = searching ? `${shown}건` : '';
+    treePlaces();
 
     const t = UI.topics.find((x) => x.id === state.topic);
     byId('crumb').innerHTML = searching
@@ -1176,7 +1209,8 @@ export function startCatalog(): void {
   function onChevron(e: MouseEvent & { target: El }) {
     const row = e.target.closest('.tree__row'),
       c = row && row.querySelector('svg');
-    return !!c && e.clientX <= c.getBoundingClientRect().right + 2;
+    // a press from the keyboard (Enter, Space; detail 0) has no pointer place: it goes to the row's view
+    return !!c && e.detail !== 0 && e.clientX <= c.getBoundingClientRect().right + 2;
   }
   on(document, 'ui-pick', (e) => {
     const g = e.target,
@@ -1238,11 +1272,16 @@ export function startCatalog(): void {
       r.focus();
     };
     if (!move.toggle) return focus(move.to);
+    // the row keyed is the Tab stop, so a close that hides the old one leaves one
+    focus(row);
     const box = row.closest('.tree__node, .tree__g, .tree__s[data-open]') as El;
     const was = row.getAttribute('aria-expanded');
-    box.dataset.open = String(was !== 'true');
-    apply();
-    // a branch apply() keeps open (the current topic) does not close: left goes up to the row above it instead
+    // while searching every branch with a match is open whatever was saved: keys do not change what was saved
+    if (!state.q) {
+      box.dataset.open = String(was !== 'true');
+      apply();
+    }
+    // a branch apply() keeps open (the current topic, a search) does not close: left goes up to the row above it
     if (e.key === 'ArrowLeft' && row.getAttribute('aria-expanded') === was) {
       const lvl = Number(row.getAttribute('aria-level'));
       const shown = $$('button.tree__row', tree).filter((r) => !r.closest('[hidden]'));

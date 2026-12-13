@@ -10171,17 +10171,46 @@
 		const code = first.charCodeAt(0) - 44032;
 		return code >= 0 && code < 11172 && INITIALS[Math.floor(code / 588)] === letter;
 	}
+	var KOREAN = {
+		KeyR: "ㄱ",
+		KeyS: "ㄴ",
+		KeyE: "ㄷ",
+		KeyF: "ㄹ",
+		KeyA: "ㅁ",
+		KeyQ: "ㅂ",
+		KeyT: "ㅅ",
+		KeyD: "ㅇ",
+		KeyW: "ㅈ",
+		KeyC: "ㅊ",
+		KeyZ: "ㅋ",
+		KeyX: "ㅌ",
+		KeyV: "ㅍ",
+		KeyG: "ㅎ"
+	};
+	var KOREAN_SHIFT = {
+		KeyR: "ㄲ",
+		KeyE: "ㄸ",
+		KeyQ: "ㅃ",
+		KeyT: "ㅆ",
+		KeyW: "ㅉ"
+	};
 	/** What `key` does on `row` among the rows shown: null when it is not a key of the tree (a key held with Alt, Ctrl or
 	Cmd is the browser's, such as Alt+Left for Back); an empty move when it is one
 	with nothing to do (the first row and ArrowUp), so the page does not scroll. Down and Up move one row; Home and End
 	go to the first and last; Right opens a closed branch or moves into an open one; Left closes an open branch or moves
 	to the row above it in the tree. With `nameOf`, a letter goes to the next shown row whose name starts with it, from
-	the row after this one and round again (a Korean initial consonant matches the syllables it begins: ㄷ finds 도면);
+	the row after this one and round again (a Korean initial consonant matches the syllables it begins: ㄷ finds 도면,
+	typed as "ㄷ" or, with its `code`, as the E key it sits on);
 	no such row is an empty move. Space is not a letter: it presses the row. */
-	function treeMove({ key, altKey, ctrlKey, metaKey }, row, shown, nameOf) {
+	function treeMove({ key, code, shiftKey, altKey, ctrlKey, metaKey }, row, shown, nameOf) {
 		if (altKey || ctrlKey || metaKey) return null;
 		const i = shown.indexOf(row);
-		if (nameOf && [...key].length === 1 && key.trim()) return { to: [...shown.slice(i + 1), ...shown.slice(0, i + 1)].find((r) => startsWith(nameOf(r), key)) };
+		if (nameOf && [...key].length === 1 && key.trim()) {
+			const after = [...shown.slice(i + 1), ...shown.slice(0, i + 1)];
+			const korean = code && (shiftKey && KOREAN_SHIFT[code] || KOREAN[code]);
+			const letters = korean && korean !== key ? [key, korean] : [key];
+			return { to: after.find((r) => letters.some((l) => startsWith(nameOf(r), l))) };
+		}
 		const open = row.getAttribute("aria-expanded");
 		switch (key) {
 			case "ArrowDown": return { to: shown[i + 1] };
@@ -10334,10 +10363,35 @@
 		return `<details ${attrs$17("change-entry", v)}${v.expanded === "true" ? " open" : ""}><summary class="ui-change-entry__head"${v.state === "hover" ? " data-state=\"hover\"" : ""}><span class="ui-change-entry__who" aria-hidden="true">${who}</span><b>${name}</b><span class="ui-change-entry__count">필드 ${rows.length}개</span><time class="ui-change-entry__time" datetime="${at}">${time}</time>${icon$20("chevron-down", "s")}</summary><dl class="ui-change-entry__fields">${rows.map(field).join("")}</dl></details>`;
 	};
 	var node = (name, depth, [pos, size], kids, open, count, sel, tab) => kids ? `<li role="none"><button type="button" class="ui-tree-view__row" role="treeitem" aria-level="${depth + 1}" aria-setsize="${size}" aria-posinset="${pos}" tabindex="${tab ? 0 : -1}" style="--_depth:${depth}" aria-expanded="${open}"${sel || ""}><span class="ui-tree-view__chev">${icon$20("chevron-right")}</span>${icon$20("folder")}<span class="ui-tree-view__name">${name}</span><span class="ui-tree-view__count">${UI.countWords(count)}</span></button><ul role="group"${open ? "" : " hidden"}>${kids}</ul></li>` : `<li role="none"><button type="button" class="ui-tree-view__row" role="treeitem" aria-level="${depth + 1}" aria-setsize="${size}" aria-posinset="${pos}" tabindex="-1" data-leaf style="--_depth:${depth}"${sel || ""}><span class="ui-tree-view__chev"></span>${icon$20("file")}<span class="ui-tree-view__name">${name}</span></button></li>`;
+	var nodes = (list, depth) => list.map((t, i) => node(t.name, depth, [i + 1, list.length], t.kids ? nodes(t.kids, depth + 1) : null, t.open, t.count, t.sel, t.tab)).join("");
 	var treeView = (p) => {
 		const s = p.state !== "default" ? ` data-state="${p.state}"` : "";
 		const open = p.expanded === "true";
-		return `<ul ${attrs$17("tree-view", p)} role="tree" aria-label="파일" data-ui="tree-view">${node("도면", 0, [1, 2], node("평면도", 1, [1, 2], node("1층 평면도", 2, [1, 2], null, 0, 0, s) + node("2층 평면도", 2, [2, 2]), open, 2) + node("단면도", 1, [2, 2], node("종단면도", 2, [1, 1]), false, 1), true, 3, "", true)}${node("모형", 0, [2, 2], node("1:200 모형", 1, [1, 1]), false, 1)}</ul>`;
+		return `<ul ${attrs$17("tree-view", p)} role="tree" aria-label="파일" data-ui="tree-view">${nodes([{
+			name: "도면",
+			open: true,
+			count: 3,
+			tab: true,
+			kids: [{
+				name: "평면도",
+				open,
+				count: 2,
+				kids: [{
+					name: "1층 평면도",
+					sel: s
+				}, { name: "2층 평면도" }]
+			}, {
+				name: "단면도",
+				open: false,
+				count: 1,
+				kids: [{ name: "종단면도" }]
+			}]
+		}, {
+			name: "모형",
+			open: false,
+			count: 1,
+			kids: [{ name: "1:200 모형" }]
+		}], 0)}</ul>`;
 	};
 	var groups = [
 		["오늘", [["1층 평면도", "14:20"], ["배치도", "11:05"]]],

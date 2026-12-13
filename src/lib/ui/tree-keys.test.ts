@@ -75,3 +75,14 @@ test('a letter goes to the next row whose name starts with it, round again; a Ko
     true,
   );
 });
+
+test('a letter key also stands for the Korean initial it types (Windows sends the key, not the jamo)', () => {
+  const nameOf = (r: HTMLElement) => (r as unknown as { name: string }).name;
+  const go = (k: { key: string; code: string; shiftKey?: boolean }, r: HTMLElement) =>
+    (treeMove(k, r, shown, nameOf)?.to as { name?: string } | undefined)?.name;
+  expect(go({ key: 'e', code: 'KeyE' }, plans)).toBe('단면도');
+  expect(go({ key: 'a', code: 'KeyA' }, plans)).toBe('모형');
+  expect(go({ key: 'v', code: 'KeyV' }, model)).toBe('평면도');
+  // Shift gives the doubled initial: nothing here starts with ㄸ
+  expect(go({ key: 'E', code: 'KeyE', shiftKey: true }, plans)).toBeUndefined();
+});

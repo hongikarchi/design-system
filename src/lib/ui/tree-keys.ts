@@ -25,20 +25,51 @@ export function startsWith(name: string, letter: string): boolean {
 /** The parts of a key event the tree reads; a DOM KeyboardEvent and a React one both fit. */
 export interface TreeKey {
   key: string;
+  /** Where the key is on the keyboard (KeyE); with it a letter key also stands for its Korean initial. */
+  code?: string;
+  shiftKey?: boolean;
   altKey?: boolean;
   ctrlKey?: boolean;
   metaKey?: boolean;
 }
+
+/* the initial consonant each letter key gives on the standard Korean (2-set) keyboard, and with Shift. On a focused
+   button the Korean input method often does not run, so a Korean user pressing ㄷ sends key "e" (Windows); macOS
+   sends "ㄷ". Both find 도면. */
+const KOREAN: Record<string, string> = {
+  KeyR: 'ㄱ',
+  KeyS: 'ㄴ',
+  KeyE: 'ㄷ',
+  KeyF: 'ㄹ',
+  KeyA: 'ㅁ',
+  KeyQ: 'ㅂ',
+  KeyT: 'ㅅ',
+  KeyD: 'ㅇ',
+  KeyW: 'ㅈ',
+  KeyC: 'ㅊ',
+  KeyZ: 'ㅋ',
+  KeyX: 'ㅌ',
+  KeyV: 'ㅍ',
+  KeyG: 'ㅎ',
+};
+const KOREAN_SHIFT: Record<string, string> = {
+  KeyR: 'ㄲ',
+  KeyE: 'ㄸ',
+  KeyQ: 'ㅃ',
+  KeyT: 'ㅆ',
+  KeyW: 'ㅉ',
+};
 
 /** What `key` does on `row` among the rows shown: null when it is not a key of the tree (a key held with Alt, Ctrl or
     Cmd is the browser's, such as Alt+Left for Back); an empty move when it is one
     with nothing to do (the first row and ArrowUp), so the page does not scroll. Down and Up move one row; Home and End
     go to the first and last; Right opens a closed branch or moves into an open one; Left closes an open branch or moves
     to the row above it in the tree. With `nameOf`, a letter goes to the next shown row whose name starts with it, from
-    the row after this one and round again (a Korean initial consonant matches the syllables it begins: ㄷ finds 도면);
+    the row after this one and round again (a Korean initial consonant matches the syllables it begins: ㄷ finds 도면,
+    typed as "ㄷ" or, with its `code`, as the E key it sits on);
     no such row is an empty move. Space is not a letter: it presses the row. */
 export function treeMove(
-  { key, altKey, ctrlKey, metaKey }: TreeKey,
+  { key, code, shiftKey, altKey, ctrlKey, metaKey }: TreeKey,
   row: HTMLElement,
   shown: HTMLElement[],
   nameOf?: (row: HTMLElement) => string,
@@ -47,7 +78,9 @@ export function treeMove(
   const i = shown.indexOf(row);
   if (nameOf && [...key].length === 1 && key.trim()) {
     const after = [...shown.slice(i + 1), ...shown.slice(0, i + 1)];
-    return { to: after.find((r) => startsWith(nameOf(r), key)) };
+    const korean = code && ((shiftKey && KOREAN_SHIFT[code]) || KOREAN[code]);
+    const letters = korean && korean !== key ? [key, korean] : [key];
+    return { to: after.find((r) => letters.some((l) => startsWith(nameOf(r), l))) };
   }
   const open = row.getAttribute('aria-expanded');
   switch (key) {

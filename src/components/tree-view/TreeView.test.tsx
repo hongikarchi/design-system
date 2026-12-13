@@ -124,7 +124,13 @@ test("a row's own props cannot take the tree's roles, level or Tab stop", () => 
       items={[
         {
           label: '가',
-          rowProps: { role: 'link', tabIndex: 0, className: 'mine', style: { color: 'red' } },
+          rowProps: {
+            role: 'link',
+            tabIndex: 0,
+            className: 'mine',
+            style: { color: 'red' },
+            'aria-setsize': 9,
+          },
         },
         { label: '나', rowProps: { tabIndex: 0 } },
       ]}
@@ -132,6 +138,7 @@ test("a row's own props cannot take the tree's roles, level or Tab stop", () => 
   );
   expect(html.match(/tabindex="0"/g)).toHaveLength(1);
   expect(html).not.toContain('role="link"');
+  expect(html.match(/aria-setsize="2"/g)).toHaveLength(2);
   expect(html).toContain('class="ui-tree-view__row mine"');
   expect(html).toContain('color:red;--_depth:0');
 });

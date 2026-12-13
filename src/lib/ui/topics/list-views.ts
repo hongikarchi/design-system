@@ -173,26 +173,54 @@ const node = (
   kids
     ? `<li role="none"><button type="button" class="ui-tree-view__row" role="treeitem" aria-level="${depth + 1}" aria-setsize="${size}" aria-posinset="${pos}" tabindex="${tab ? 0 : -1}" style="--_depth:${depth}" aria-expanded="${open}"${sel || ''}><span class="ui-tree-view__chev">${icon('chevron-right')}</span>${icon('folder')}<span class="ui-tree-view__name">${name}</span><span class="ui-tree-view__count">${UI.countWords(count!)}</span></button><ul role="group"${open ? '' : ' hidden'}>${kids}</ul></li>`
     : `<li role="none"><button type="button" class="ui-tree-view__row" role="treeitem" aria-level="${depth + 1}" aria-setsize="${size}" aria-posinset="${pos}" tabindex="-1" data-leaf style="--_depth:${depth}"${sel || ''}><span class="ui-tree-view__chev"></span>${icon('file')}<span class="ui-tree-view__name">${name}</span></button></li>`;
+/* a tree's rows as data; each row's place among its siblings is worked out from its list */
+type TreeRow = {
+  name: string;
+  kids?: TreeRow[];
+  open?: boolean;
+  count?: number;
+  sel?: string;
+  tab?: boolean;
+};
+const nodes = (list: TreeRow[], depth: number): string =>
+  list
+    .map((t, i) =>
+      node(
+        t.name,
+        depth,
+        [i + 1, list.length],
+        t.kids ? nodes(t.kids, depth + 1) : null,
+        t.open,
+        t.count,
+        t.sel,
+        t.tab,
+      ),
+    )
+    .join('');
 const treeView = (p: Props) => {
   const s = p.state !== 'default' ? ` data-state="${p.state}"` : '';
   const open = p.expanded === 'true';
-  return `<ul ${attrs('tree-view', p)} role="tree" aria-label="파일" data-ui="tree-view">${node(
-    '도면',
+  return `<ul ${attrs('tree-view', p)} role="tree" aria-label="파일" data-ui="tree-view">${nodes(
+    [
+      {
+        name: '도면',
+        open: true,
+        count: 3,
+        tab: true,
+        kids: [
+          {
+            name: '평면도',
+            open,
+            count: 2,
+            kids: [{ name: '1층 평면도', sel: s }, { name: '2층 평면도' }],
+          },
+          { name: '단면도', open: false, count: 1, kids: [{ name: '종단면도' }] },
+        ],
+      },
+      { name: '모형', open: false, count: 1, kids: [{ name: '1:200 모형' }] },
+    ],
     0,
-    [1, 2],
-    node(
-      '평면도',
-      1,
-      [1, 2],
-      node('1층 평면도', 2, [1, 2], null, 0, 0, s) + node('2층 평면도', 2, [2, 2]),
-      open,
-      2,
-    ) + node('단면도', 1, [2, 2], node('종단면도', 2, [1, 1]), false, 1),
-    true,
-    3,
-    '',
-    true,
-  )}${node('모형', 0, [2, 2], node('1:200 모형', 1, [1, 1]), false, 1)}</ul>`;
+  )}</ul>`;
 };
 
 /* grouped list: rows under headings that stay on top while their rows scroll */

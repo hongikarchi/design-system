@@ -86,12 +86,13 @@ const treeSteps: [string, string, string?][] = [
   ['ArrowLeft', 'ui', 'closed'],
   ['End', 'values'],
   ['Home', 'all'],
+  // a Korean initial: as macOS sends it (ㅅ), and as Windows does from the key it sits on (E for ㄷ)
   ['ㅅ', 'values'],
-  ['ㄷ', 'drawing'],
+  ['e', 'drawing'],
 ];
 const treeBad: string[] = [];
 for (const [key, want, ui] of treeSteps) {
-  // a Korean letter is not a key of the test keyboard's layout: send its keydown as a Korean keyboard does
+  // a Korean letter is not a key of the test keyboard: send its keydown as macOS's Korean input does
   if (/^[ㄱ-ㅎ]$/.test(key))
     await page.evaluate(
       `document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: '${key}', bubbles: true, cancelable: true }))`,
@@ -136,6 +137,26 @@ ok(
 ok(
   (await page.locator('.tree__row[data-topic="form"]').getAttribute('aria-current')) !== null,
   'the topic is marked current',
+);
+// the current topic stays open: left goes up to its group; right goes into its elements
+await page.locator('.tree__row[data-topic="form"]').focus();
+await page.keyboard.press('ArrowLeft');
+const upTo = await treeAt();
+const stillOpen = await page.locator('.tree__row[data-topic="form"]').getAttribute('aria-expanded');
+await page.locator('.tree__row[data-topic="form"]').focus();
+await page.keyboard.press('ArrowRight');
+ok(
+  upTo === 'parts' &&
+    stillOpen === 'true' &&
+    (await page.evaluate("document.activeElement?.getAttribute('aria-level')")) === '4' &&
+    (await page.locator('#tree .tree__row[tabindex="0"]').count()) === 1,
+  `the catalogue tree: left on the current topic goes up, right goes into its elements (${upTo}, ${stillOpen})`,
+);
+ok(
+  (await page.locator('.tree__row[data-topic="form"]').getAttribute('aria-posinset')) !== null &&
+    (await page.locator('[data-sys-toggle="ui"]').getAttribute('aria-posinset')) === '2' &&
+    (await page.locator('.tree__row[data-topic="all"]').getAttribute('aria-posinset')) === '1',
+  'the catalogue tree: each row says its place among its siblings',
 );
 await page.click('.tree__row[data-leaf="switch"]');
 await page.waitForTimeout(200);
@@ -632,16 +653,22 @@ ok(
       .map(([k, w, g]) => `(${k}: ${g} not ${w})`)
       .join(' '),
 );
-// a first letter: ㄷ from 모형 goes round to 도면, then on to 단면도... (only the rows shown: 도면, 평면도, 단면도, 모형)
+// a first letter goes round the rows shown (도면, 평면도, 단면도, 모형), from 모형 back to 도면
 const tvType = async (k: string) => {
   await page.evaluate(
     `document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: '${k}', bubbles: true, cancelable: true }))`,
   );
   return tvAt();
 };
+const tvKey = async (k: string) => {
+  await page.keyboard.press(k);
+  return tvAt();
+};
 ok(
-  (await tvType('ㄷ')) === '도면' &&
+  // Windows: the E key with no Korean input running stands for ㄷ; macOS sends ㄷ itself
+  (await tvKey('e')) === '도면' &&
     (await tvType('ㄷ')) === '단면도' &&
+    (await tvType('ㄷ')) === '도면' &&
     (await tvType('ㅁ')) === '모형',
   'tree view: a first letter goes to the next row whose name starts with it',
 );
