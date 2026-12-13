@@ -1208,30 +1208,37 @@
    ],
    "variants": [
     {
-     "figma": "State=Default",
+     "figma": "State=Default, Disabled=False",
      "changed": {},
-     "html": "<label class=\"ui-file-upload\" data-state=\"default\" data-ui=\"file-upload\"><input type=\"file\" class=\"ui-vh\" multiple><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg><span class=\"ui-file-upload__text\">끌어다 놓거나 <u>파일 고르기</u></span><span class=\"ui-file-upload__hint\">PDF, JPG / 20MB까지</span></label>"
+     "html": "<label class=\"ui-file-upload\" data-state=\"default\" data-disabled=\"false\" data-ui=\"file-upload\"><input type=\"file\" class=\"ui-vh\" multiple><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg><span class=\"ui-file-upload__text\">끌어다 놓거나 <u>파일 고르기</u></span><span class=\"ui-file-upload__hint\">PDF, JPG / 20MB까지</span></label>"
     },
     {
-     "figma": "State=Hover",
+     "figma": "State=Hover, Disabled=False",
      "changed": {
       "state": "hover"
      },
-     "html": "<label class=\"ui-file-upload\" data-state=\"hover\" data-ui=\"file-upload\"><input type=\"file\" class=\"ui-vh\" multiple><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg><span class=\"ui-file-upload__text\">끌어다 놓거나 <u>파일 고르기</u></span><span class=\"ui-file-upload__hint\">PDF, JPG / 20MB까지</span></label>"
+     "html": "<label class=\"ui-file-upload\" data-state=\"hover\" data-disabled=\"false\" data-ui=\"file-upload\"><input type=\"file\" class=\"ui-vh\" multiple><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg><span class=\"ui-file-upload__text\">끌어다 놓거나 <u>파일 고르기</u></span><span class=\"ui-file-upload__hint\">PDF, JPG / 20MB까지</span></label>"
     },
     {
-     "figma": "State=Dragover",
+     "figma": "State=Dragover, Disabled=False",
      "changed": {
       "state": "dragover"
      },
-     "html": "<label class=\"ui-file-upload\" data-state=\"dragover\" data-ui=\"file-upload\"><input type=\"file\" class=\"ui-vh\" multiple><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg><span class=\"ui-file-upload__text\">끌어다 놓거나 <u>파일 고르기</u></span><span class=\"ui-file-upload__hint\">PDF, JPG / 20MB까지</span></label>"
+     "html": "<label class=\"ui-file-upload\" data-state=\"dragover\" data-disabled=\"false\" data-ui=\"file-upload\"><input type=\"file\" class=\"ui-vh\" multiple><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg><span class=\"ui-file-upload__text\">끌어다 놓거나 <u>파일 고르기</u></span><span class=\"ui-file-upload__hint\">PDF, JPG / 20MB까지</span></label>"
     },
     {
-     "figma": "State=Filled",
+     "figma": "State=Filled, Disabled=False",
      "changed": {
       "state": "filled"
      },
-     "html": "<div class=\"ui-file-upload\" data-state=\"filled\"><span class=\"ui-file-upload__file\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/></svg><span>평면도.pdf</span><i>2.4MB</i><button type=\"button\" aria-label=\"평면도.pdf 빼기\"><svg class=\"ui-icon\" data-size=\"s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></span></div>"
+     "html": "<div class=\"ui-file-upload\" data-state=\"filled\" data-disabled=\"false\"><span class=\"ui-file-upload__file\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/></svg><span>평면도.pdf</span><i>2.4MB</i><button type=\"button\" aria-label=\"평면도.pdf 빼기\"><svg class=\"ui-icon\" data-size=\"s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></span></div>"
+    },
+    {
+     "figma": "State=Default, Disabled=True",
+     "changed": {
+      "disabled": "true"
+     },
+     "html": "<label class=\"ui-file-upload\" data-state=\"default\" data-disabled=\"true\" data-ui=\"file-upload\"><input type=\"file\" class=\"ui-vh\" multiple disabled><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/></svg><span class=\"ui-file-upload__text\">끌어다 놓거나 <u>파일 고르기</u></span><span class=\"ui-file-upload__hint\">PDF, JPG / 20MB까지</span></label>"
     }
    ]
   },

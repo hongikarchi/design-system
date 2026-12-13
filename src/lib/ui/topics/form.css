@@ -630,8 +630,9 @@
 }
 
 /* ===== file-upload · 파일 업로드 =====
-   Figma: Form / File upload   State=Default|Hover|Dragover|Filled
-   While a file is held over it, the point colour marks the target. */
+   Figma: Form / File upload   State=Default|Hover|Dragover|Filled  Disabled=False|True
+   While a file is held over it, the point colour marks the target. Turned off, it is drawn as a turned-off
+   field (the text field's ground, line and ink) and neither the drop nor the cross answers. */
 .ui-file-upload {
   position: relative;
   display: flex;
@@ -722,6 +723,22 @@
 }
 .ui-file-upload[data-state='filled']:hover {
   background: var(--color-surface);
+}
+.ui-file-upload[data-disabled='true'],
+.ui-file-upload[data-disabled='true']:hover {
+  border-color: var(--color-line-2);
+  background: var(--color-ground-2);
+  color: var(--color-ink-4);
+  cursor: default;
+}
+.ui-file-upload[data-disabled='true'] > .ui-icon,
+.ui-file-upload[data-disabled='true'] .ui-file-upload__hint,
+.ui-file-upload[data-disabled='true'] .ui-file-upload__file i,
+.ui-file-upload[data-disabled='true'] .ui-file-upload__file button,
+.ui-file-upload[data-disabled='true'] .ui-file-upload__file button:hover {
+  background: none;
+  color: var(--color-ink-4);
+  cursor: default;
 }
 
 /* ===== color-picker · 색 고르기 =====

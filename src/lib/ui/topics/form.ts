@@ -408,18 +408,26 @@ export const form: Topic = {
       also: ['드롭존', '드래그 앤 드롭', '첨부'],
       keywords: ['점선 네모', '파일 끌어다 놓기', '첨부하는 곳', '올리기'],
       use: '파일을 끌어다 놓거나 골라서 올릴 때.',
-      props: { state: ['default', 'hover', 'dragover', 'filled'] },
-      labels: { dragover: '끌어 올림', filled: '올린 뒤' },
+      props: { state: ['default', 'hover', 'dragover', 'filled'], disabled: ['false', 'true'] },
+      labels: {
+        dragover: '끌어 올림',
+        filled: '올린 뒤',
+        disabled: '사용',
+        'disabled.false': '쓸 수 있음',
+        'disabled.true': '쓸 수 없음',
+      },
       parts: { '놓는 곳': 'dropzone', 안내: 'hint', '올린 파일': 'file-item' },
       slots: { props: ['hint'] },
       tokens: [
         'color/surface',
+        'color/ground-2',
         'color/hover',
         'color/press',
         'color/ink',
         'color/ink-3',
         'color/ink-4',
         'color/line',
+        'color/line-2',
         'color/accent-muted',
         'color/accent-subtle',
         'color/focus',
@@ -437,8 +445,8 @@ export const form: Topic = {
       wide: true,
       render: (p) =>
         p.state === 'filled'
-          ? `<div ${attrs('file-upload', p)}><span class="ui-file-upload__file">${icon('file')}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기">${icon('close', 's')}</button></span></div>`
-          : `<label ${attrs('file-upload', p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple>${icon('upload')}<span class="ui-file-upload__text">끌어다 놓거나 <u>파일 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`,
+          ? `<div ${attrs('file-upload', p)}><span class="ui-file-upload__file">${icon('file')}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기"${p.disabled === 'true' ? ' disabled' : ''}>${icon('close', 's')}</button></span></div>`
+          : `<label ${attrs('file-upload', p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple${p.disabled === 'true' ? ' disabled' : ''}>${icon('upload')}<span class="ui-file-upload__text">끌어다 놓거나 <u>파일 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`,
     },
     {
       id: 'color-picker',
@@ -725,8 +733,16 @@ UI.part('number-field', (el) => {
   }
 });
 
-/* file-upload: shows the chosen or dropped file; the cross brings the dropzone back */
+/* file-upload: shows the chosen or dropped file; the cross brings the dropzone back. Turned off
+   (data-disabled="true", which may change while the page is open), it takes no file and keeps the one shown: the
+   input and the cross follow it as their own `disabled`, and a drop is refused, not opened by the browser. */
 UI.part('file-upload', (el) => {
+  const off = () => el.dataset.disabled === 'true';
+  const sync = () =>
+    el.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, button').forEach((b) => {
+      b.disabled = off();
+    });
+  new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ['data-disabled'] });
   const input = $('input', el),
     empty = el.innerHTML;
   const size = (b: number) =>
@@ -736,12 +752,17 @@ UI.part('file-upload', (el) => {
     const f = files[0]!;
     el.dataset.state = 'filled';
     el.innerHTML = `<span class="ui-file-upload__file">${icon('file')}<span>${esc(f.name)}${files.length > 1 ? ` 외 ${files.length - 1}개` : ''}</span><i>${size(f.size)}</i><button type="button" aria-label="${esc(f.name)} 빼기">${icon('close', 's')}</button></span>`;
+    sync();
   };
   on(el, 'change', (e) => {
-    if (e.target.type === 'file') show(e.target.files);
+    if (e.target.type === 'file' && !off()) show(e.target.files);
   });
   on(el, 'dragover', (e) => {
     e.preventDefault();
+    if (off()) {
+      e.dataTransfer.dropEffect = 'none';
+      return;
+    }
     if (el.dataset.state !== 'filled') el.dataset.state = 'dragover';
   });
   on(el, 'dragleave', () => {
@@ -749,6 +770,7 @@ UI.part('file-upload', (el) => {
   });
   on(el, 'drop', (e) => {
     e.preventDefault();
+    if (off()) return;
     el.dataset.state = 'default';
     show(e.dataTransfer.files);
   });
@@ -758,8 +780,10 @@ UI.part('file-upload', (el) => {
       return;
     }
     e.preventDefault();
+    if (off()) return;
     el.innerHTML = empty;
     el.dataset.state = 'default';
+    sync();
   });
   void input;
 });
