@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import '../../lib/ui/ui.css';
+import '../../lib/ui/topics/form.css'; /* .ui-input and .ui-label of the field */
 import '../../lib/ui/topics/date.css';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { InlineCalendar, type DateRange } from '../inline-calendar/InlineCalendar';

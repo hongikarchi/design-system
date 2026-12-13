@@ -353,6 +353,29 @@
 .ui-meter-list__link:hover {
   background: var(--color-hover);
 }
+/* the narrow form, where a list is narrow: in a phone's window (below 30rem), in the app frame's phone form and in
+   its side column. Each name takes its own line over its track, figure and note, so a long name beside a full amount
+   is shown whole, not cut. Keyed to where the list sits, not to its own width: a size container on the list would
+   shrink it to nothing in a parent that sizes to its content. Written twice because a media query cannot share a
+   selector list with the others. */
+:is(.ui-app-frame[data-form='phone'], .ui-app-frame__side) .ui-meter-list .ui-linear-meter {
+  grid-template-areas:
+    'label label label label'
+    'track track value note';
+}
+:is(.ui-app-frame[data-form='phone'], .ui-app-frame__side) .ui-meter-list .ui-linear-meter__label {
+  white-space: normal;
+}
+@media (width < 30rem) {
+  .ui-meter-list .ui-linear-meter {
+    grid-template-areas:
+      'label label label label'
+      'track track value note';
+  }
+  .ui-meter-list .ui-linear-meter__label {
+    white-space: normal;
+  }
+}
 
 /* ===== scroll-progress · 스크롤 진행 표시 =====
    Figma: Indicators / Scroll progress   At=30|0|100

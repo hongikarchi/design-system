@@ -4250,6 +4250,7 @@
 					"inline-calendar": "칸을 눌러야 달력이 뜬다",
 					"date-field": "달력에서 고른다"
 				},
+				needs: ["form"],
 				props: { expanded: ["false", "true"] },
 				parts: {
 					칸: "field",
@@ -4286,6 +4287,7 @@
 					"date-picker": "달력 없이 숫자로 친다",
 					"text-field": "연월일 칸이 나뉜다"
 				},
+				needs: ["form"],
 				props: { state: [
 					"default",
 					"error",
@@ -4337,6 +4339,7 @@
 					"date-picker": "두 날짜와 그 사이",
 					"date-presets": "달력에서 직접 고른다"
 				},
+				needs: ["form"],
 				props: { expanded: ["false", "true"] },
 				parts: {
 					라벨: "label",
@@ -4404,6 +4407,7 @@
 					"wheel-picker": "목록에서 고른다",
 					select: "시각을 간격대로 늘어놓는다"
 				},
+				needs: ["form"],
 				props: {
 					expanded: ["false", "true"],
 					state: ["default", "disabled"]
