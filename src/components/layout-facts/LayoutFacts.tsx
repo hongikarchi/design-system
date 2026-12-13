@@ -11,7 +11,7 @@ export interface LayoutFactsRow {
 
 /** 요약 표 (Key-value table): keys and values paired row by row, under a head. Registry: `facts` in
     src/lib/catalog/layout/page-parts.ts, drawn by the layout system's `h.facts` (src/lib/layout/layout.ts). A part of
-    a page: it sits inside a `.layout-page`, whose `frame` and `mode` it follows (the registry writes those two on the
+    a page: it sits inside a `LayoutPage` (`.layout-page`), whose `frame` and `mode` it follows (the registry writes those two on the
     page, not on the table), so it takes neither. As `h.facts`, `align` and `rules` are written only when they are
     not the default. */
 export interface LayoutFactsProps extends HTMLAttributes<HTMLDListElement> {

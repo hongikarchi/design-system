@@ -43,6 +43,7 @@ export const pageFrame: Topic = {
       labels,
       classes: ['layout-main', 'layout-body'],
       parts: { bleed: '쪽 전체 사진', main: '제목과 내용', header: '제목 묶음', body: '내용 영역' },
+      slots: { children: 'body', props: ['header', 'bleed'] },
       tokens: [
         'color/ground',
         'color/ink',
@@ -122,6 +123,7 @@ export const pageFrame: Topic = {
       props: { frame: FRAMES, mode: MODES },
       labels,
       parts: { title: '쪽 제목', lead: '한 줄' },
+      slots: { props: ['title', 'lead'] },
       classes: ['layout-title', 'layout-lead'],
       tokens: [
         'color/ink-2',

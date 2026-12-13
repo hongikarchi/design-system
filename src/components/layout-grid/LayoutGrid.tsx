@@ -4,7 +4,7 @@ import { cx } from '../../lib/ui/react';
 
 /** 그리드 (Grid): the columns and rows of a page's content area, in which slots take their place. Registry: `grid` in
     src/lib/catalog/layout/page-frame.ts; layout.css draws it (12 columns and 6 rows on the A3 frame, which the 16:9
-    deck follows). It fills the page's body: it sits inside a `.layout-page`, whose `frame` and `mode` it follows (the
+    deck follows). It fills the page's body: it sits inside a `LayoutPage` (`.layout-page`), whose `frame` and `mode` it follows (the
     registry writes those two on the page, not on the grid), so it takes neither. */
 export interface LayoutGridProps extends HTMLAttributes<HTMLDivElement> {
   /** Another column count for this page alone (10 for a row of five); the outer frame never changes. */
