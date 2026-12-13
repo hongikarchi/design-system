@@ -14,6 +14,10 @@ It prints one line per check (`ok` or `FAIL`, the time, the check's last line) a
 
 Before a pull request run what covers the change: `--only <system>` for one system's files; the whole run when the shared values, the catalogue (`src/lib/catalog/catalog.ts`, `catalog.css`, `src/pages/`, `src/lib/ui/ui.ts`, `behaviours.ts`) or a theme changed.
 
+A change to a topic's stylesheet or to an item's `tokens` list: run `node scripts/sync-tokens.ts` first and commit what it writes, or `npm run check` fails (how a list is written: `docs/ui.md`, "Checks").
+
+Line ends: `.gitattributes` keeps every text file LF on every PC, whatever `core.autocrlf` says, so the format and token checks see the same bytes on Windows. A checkout made before it on a PC with `core.autocrlf=true` still has CRLF files; with nothing uncommitted, `git rm -rq --cached . && git reset -q --hard` checks them out again with LF.
+
 ## One check at a time
 
 ```

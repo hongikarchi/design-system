@@ -1,2 +1,23 @@
+# Line ends: every text file is stored and checked out with LF, on every PC and whatever core.autocrlf says, so that
+# Prettier (format:check) and sync-tokens --check see the same bytes on Windows as on a Mac.
+* text=auto eol=lf
+
 # a Windows batch file keeps CRLF line ends on every checkout
 *.cmd text eol=crlf
+
+# binary files: never converted, never diffed as text
+*.woff2 binary
+*.woff binary
+*.ttf binary
+*.otf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.pdf binary
+*.mp4 binary
+*.webm binary
+*.zip binary
