@@ -319,6 +319,9 @@
   line-height: 1;
   transition: background var(--motion-fast);
 }
+.ui-emoji-reactions__count > [aria-hidden] {
+  user-select: none;
+}
 .ui-emoji-reactions__chip .ui-icon {
   width: 0.875rem;
   height: 0.875rem;

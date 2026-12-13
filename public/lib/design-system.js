@@ -11158,7 +11158,7 @@
 		["frown", "아쉬워요"],
 		["sparkle", "멋져요"]
 	];
-	var reaction = (g, t, n, mine) => `<button type="button" class="ui-emoji-reactions__chip" aria-pressed="${mine}" aria-label="${t} ${n}" data-g="${g}" data-t="${t}">${icon$19(g)}<span>${n}</span></button>`;
+	var reaction = (g, t, n, mine) => `<button type="button" class="ui-emoji-reactions__chip" aria-pressed="${mine}" data-g="${g}" data-t="${t}">${icon$19(g)}<span class="ui-vh">${t}</span><span class="ui-emoji-reactions__count">${UI.countWords(n)}</span></button>`;
 	var reactions = (p) => `<div ${attrs$16("emoji-reactions", p)} data-ui="emoji-reactions">${faces.map(([g, t, n], i) => reaction(g, t, n + (p.state === "reacted" && i === 0 ? 1 : 0), p.state === "reacted" && i === 0)).join("")}<span class="ui-emoji-reactions__add"><button type="button" class="ui-emoji-reactions__chip" data-add aria-haspopup="menu" aria-expanded="false" aria-label="반응 더하기">${icon$19("plus")}</button><span class="ui-float ui-emoji-reactions__pick" role="menu" hidden>${extra.map(([g, t]) => `<button type="button" role="menuitem" tabindex="-1" aria-label="${t}" title="${t}" data-g="${g}" data-t="${t}">${icon$19(g)}</button>`).join("")}</span></span></div>`;
 	var nps = (p) => `<div ${attrs$16("nps-scale", p)}><span class="ui-nps-scale__row" role="radiogroup" aria-label="동료에게 권할 마음" data-ui="radios nps-scale">${Array.from({ length: 11 }, (_, n) => `<button type="button" role="radio" class="ui-nps-scale__n" aria-checked="${String(p.value) === String(n)}" tabindex="${(p.value === "none" ? n === 0 : String(p.value) === String(n)) ? 0 : -1}">${n}</button>`).join("")}</span><span class="ui-nps-scale__ends"><span>전혀 아니다</span><span>꼭 권한다</span></span></div>`;
 	var review = (p) => `<article ${attrs$16("review-card", p)} data-ui="review-card"><header class="ui-review-card__head"><span class="ui-avatar" data-size="s">이</span><b>이설계</b><span class="ui-review-card__date">12.08</span>${shown$1(4, 1, { layout: "stars" })}</header><p class="ui-review-card__text">축척 표시가 분명해서 현장에서 바로 읽힙니다. 단면도 번호가 평면도와 이어지면 더 좋겠습니다.</p>${p.layout === "full" ? `<footer class="ui-review-card__foot"><button type="button" class="ui-review-card__more">더 보기</button><button type="button" class="ui-review-card__help" aria-pressed="false">${icon$19("thumb-up")}도움이 됨 <span>3</span></button></footer>` : ""}</article>`;
@@ -11705,9 +11705,16 @@
 		const add = $$18("[data-add]", el), pick = $$18(".ui-emoji-reactions__pick", el);
 		const f = UI.float(add, pick, { onOpen: () => $$18("[role=menuitem]", pick).focus() });
 		const flip = (chip) => {
-			const mine = chip.getAttribute("aria-pressed") !== "true", n = $$18("span", chip);
-			n.textContent = Number(n.textContent) + (mine ? 1 : -1);
+			const mine = chip.getAttribute("aria-pressed") !== "true", c = $$18(".ui-emoji-reactions__count", chip);
 			chip.setAttribute("aria-pressed", String(mine));
+			if (c) {
+				const next = Number(($$18("[aria-hidden]", c) ?? c).textContent) + (mine ? 1 : -1);
+				c.innerHTML = UI.countWords(next);
+				if (next === 0) chip.remove();
+				return;
+			}
+			const n = $$18("span", chip);
+			n.textContent = Number(n.textContent) + (mine ? 1 : -1);
 			chip.setAttribute("aria-label", `${chip.dataset.t} ${n.textContent}`);
 			if (n.textContent === "0") chip.remove();
 		};
@@ -19342,7 +19349,7 @@
 				},
 				tokens: [],
 				wide: true,
-				stage: () => phone("double", "더블 탭", "사진을 빠르게 두 번 눌러 보세요", `<div class="ui-double-tap"><span class="ui-double-tap__pic">${pic$1("section")}</span><button type="button" class="ui-double-tap__like" aria-pressed="false" aria-label="좋아요">${icon$8("heart")}<span class="ui-mono" data-n>0</span></button></div>`)
+				stage: () => phone("double", "더블 탭", "사진을 빠르게 두 번 눌러 보세요", `<div class="ui-double-tap"><span class="ui-double-tap__pic">${pic$1("section")}</span><button type="button" class="ui-double-tap__like" aria-pressed="false">${icon$8("heart")}<span class="ui-vh">좋아요</span><span class="ui-mono" data-n>${UI.countWords(0)}</span></button></div>`)
 			},
 			{
 				id: "pull-to-refresh",
@@ -19741,7 +19748,7 @@
 		let last = null, single = 0;
 		const setLike = (v, word) => {
 			like.setAttribute("aria-pressed", String(v));
-			n.textContent = v ? "1" : "0";
+			n.innerHTML = UI.countWords(v ? 1 : 0);
 			say(el, word);
 		};
 		const heart = (e) => {

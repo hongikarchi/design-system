@@ -74,8 +74,9 @@ const extra: [string, string][] = [
   ['frown', '아쉬워요'],
   ['sparkle', '멋져요'],
 ];
+/* a chip's name is its hidden word and its count's words (좋아요 4개); an aria-label would hide the count's words */
 const reaction = (g: string, t: string, n: number, mine: boolean) =>
-  `<button type="button" class="ui-emoji-reactions__chip" aria-pressed="${mine}" aria-label="${t} ${n}" data-g="${g}" data-t="${t}">${icon(g)}<span>${n}</span></button>`;
+  `<button type="button" class="ui-emoji-reactions__chip" aria-pressed="${mine}" data-g="${g}" data-t="${t}">${icon(g)}<span class="ui-vh">${t}</span><span class="ui-emoji-reactions__count">${UI.countWords(n)}</span></button>`;
 const reactions = (p: Props) =>
   `<div ${attrs('emoji-reactions', p)} data-ui="emoji-reactions">${faces.map(([g, t, n], i) => reaction(g, t, n + (p.state === 'reacted' && i === 0 ? 1 : 0), p.state === 'reacted' && i === 0)).join('')}<span class="ui-emoji-reactions__add"><button type="button" class="ui-emoji-reactions__chip" data-add aria-haspopup="menu" aria-expanded="false" aria-label="반응 더하기">${icon('plus')}</button><span class="ui-float ui-emoji-reactions__pick" role="menu" hidden>${extra.map(([g, t]) => `<button type="button" role="menuitem" tabindex="-1" aria-label="${t}" title="${t}" data-g="${g}" data-t="${t}">${icon(g)}</button>`).join('')}</span></span></div>`;
 
@@ -532,9 +533,17 @@ UI.part('emoji-reactions', (el) => {
   const f = UI.float(add, pick, { onOpen: () => $('[role=menuitem]', pick).focus() });
   const flip = (chip: El) => {
     const mine = chip.getAttribute('aria-pressed') !== 'true',
-      n = $('span', chip);
-    n.textContent = (Number(n.textContent) + (mine ? 1 : -1)) as any;
+      c = $('.ui-emoji-reactions__count', chip);
     chip.setAttribute('aria-pressed', String(mine));
+    if (c) {
+      const next = Number(($('[aria-hidden]', c) ?? c).textContent) + (mine ? 1 : -1);
+      c.innerHTML = UI.countWords(next);
+      if (next === 0) chip.remove();
+      return;
+    }
+    // a chip drawn before the hidden words: a plain count, named by its aria-label
+    const n = $('span', chip);
+    n.textContent = (Number(n.textContent) + (mine ? 1 : -1)) as any;
     chip.setAttribute('aria-label', `${chip.dataset.t} ${n.textContent}`);
     if (n.textContent === '0') chip.remove();
   };

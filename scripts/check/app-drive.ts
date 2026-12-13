@@ -400,6 +400,10 @@ ok(
   'the count is read with its words',
 );
 await page.click('.rail__b[data-pane-go="changes"]');
+ok(
+  (await page.evaluate("document.querySelector('#chCount .ui-vh')?.textContent")) === ' 1개',
+  'the changes pane head reads its count with its words',
+);
 await page.waitForTimeout(150);
 ok((await page.locator('#changes .chg').count()) === 1, 'and listed under changes');
 await page.fill('#themeName', 'test-theme');
@@ -605,16 +609,51 @@ ok(
   'like button: a press moves the count it shows and reads',
 );
 
-// ---- the tree's counts keep their words when "쓰는 것만" rewrites them ----
+// ---- a reaction chip reads its word and count, and a press moves both ----
+const chip = stage('emoji-reactions').locator('.ui-emoji-reactions__chip:not([data-add])').first();
+const chipRead = async () => (await chip.ariaSnapshot()).match(/"(\S+) (\d+)개"/);
+const chipBefore = await chipRead();
+await chip.click();
+const chipAfter = await chipRead();
+ok(
+  !!chipBefore &&
+    !!chipAfter &&
+    chipAfter[1] === chipBefore[1] &&
+    Number(chipAfter[2]) === Number(chipBefore[2]) + (chipBefore[0].includes('pressed') ? -1 : 1),
+  'reaction chip: its name is its word and count, and a press moves the count',
+);
+
+// ---- the double-tap sample's like reads its count (an aria-label hid it) ----
+await cell('double-tap').scrollIntoViewIfNeeded();
+ok(
+  (await stage('double-tap').locator('.ui-double-tap__like').ariaSnapshot()).includes(
+    '"좋아요 0개"',
+  ),
+  'double tap: the like reads its count',
+);
+
+// ---- the tree's and frames' counts keep their words when "쓰는 것만" rewrites them ----
 const words = async (sel: string) =>
   String(await page.evaluate(`document.querySelector('${sel} > i > .ui-vh')?.textContent ?? ''`));
+const digits = async (sel: string) =>
+  String(
+    await page.evaluate(`document.querySelector('${sel} > i > [aria-hidden]')?.textContent ?? ''`),
+  );
+const sysAll = await digits('.tree__sys[data-sys-toggle="ui"]');
+ok(/ \d+개$/.test(await words('.frame__label')), 'a frame heading reads its count with its words');
 await page.click('.bar__used');
 await page.waitForTimeout(300);
 ok(
   / \d+개$/.test(await words('.tree__row[data-topic="form"]')) &&
     / \d+개$/.test(await words('.tree__head')) &&
-    / \d+개$/.test(await words('.tree__row[data-topic="all"]')),
+    / \d+개$/.test(await words('.tree__row[data-topic="all"]')) &&
+    / \d+개$/.test(await words('.frame__label')),
   'tree counts keep their words when only the used are shown',
+);
+ok(
+  Number(await digits('.tree__sys[data-sys-toggle="ui"]')) < Number(sysAll) &&
+    / \d+개$/.test(await words('.tree__sys[data-sys-toggle="ui"]')),
+  'a system row counts only the used when only the used are shown',
 );
 await page.click('.bar__used');
 await page.waitForTimeout(300);

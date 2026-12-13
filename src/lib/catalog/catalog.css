@@ -295,7 +295,10 @@ kbd {
   text-overflow: ellipsis;
   text-align: left;
 }
-.tree__row i > [aria-hidden] {
+.tree__row i > [aria-hidden],
+.frame__label i > [aria-hidden],
+.pane__head span > [aria-hidden],
+.count > [aria-hidden] {
   user-select: none;
 }
 .tree__row i {
