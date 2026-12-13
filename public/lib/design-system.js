@@ -1676,8 +1676,8 @@
 		const read = () => {
 			const more = [el.scrollLeft > 1 ? "start" : "", el.scrollLeft + el.clientWidth < el.scrollWidth - 1 ? "end" : ""].filter(Boolean).join(" ");
 			if (more) {
-				if (el.dataset.more !== more) el.dataset.more = more;
-			} else delete el.dataset.more;
+				if (el.dataset.scrolls !== more) el.dataset.scrolls = more;
+			} else delete el.dataset.scrolls;
 		};
 		on$32(el, "scroll", read, { passive: true });
 		if (typeof ResizeObserver !== "undefined") {

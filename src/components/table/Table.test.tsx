@@ -46,7 +46,7 @@ test('the table inside the frame matches the registry, and so does the whole mar
   // The registry's root is the frame (div.ui-table-wrap), which carries no data-*, so matchRegistry alone would not
   // see density or state: the table element is compared here. data-ui="table-sort" and "table-scroll" are the
   // registry's hooks for UI.init; in React the caller sorts its rows (TableHead's `sort` and `onSort`) and the frame
-  // works out its own data-more.
+  // works out its own data-scrolls.
   for (const v of registryVariants('table')) {
     const got = renderToStaticMarkup(sample(v.changed));
     const want = rootOf(v.html.slice(v.html.indexOf('<table')));
@@ -87,6 +87,6 @@ test('a total row is the tfoot, named by a row header, and the table says it has
 test('a pinned table says so, and the frame marks no side before it is laid out', () => {
   const html = renderToStaticMarkup(<Table pin="first" />);
   expect(html).toContain('data-pin="first"');
-  expect(html).not.toContain('data-more');
+  expect(html).not.toContain('data-scrolls');
   expect(renderToStaticMarkup(<Table />)).toContain('data-pin="none"');
 });

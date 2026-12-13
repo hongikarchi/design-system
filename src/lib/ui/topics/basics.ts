@@ -868,7 +868,7 @@ UI.part('table-sort', (el) => {
   });
 });
 
-/* table-scroll: the frame says on which sides it has more to scroll to (data-more="start end"), for the cue; it
+/* table-scroll: the frame says on which sides it has more to scroll to (data-scrolls="start end"), for the cue; it
    is read again as the frame scrolls and as it or its table changes size */
 UI.part('table-scroll', (el) => {
   const read = () => {
@@ -879,8 +879,8 @@ UI.part('table-scroll', (el) => {
       .filter(Boolean)
       .join(' ');
     if (more) {
-      if (el.dataset.more !== more) el.dataset.more = more;
-    } else delete el.dataset.more;
+      if (el.dataset.scrolls !== more) el.dataset.scrolls = more;
+    } else delete el.dataset.scrolls;
   };
   on(el, 'scroll', read, { passive: true });
   if (typeof ResizeObserver !== 'undefined') {
