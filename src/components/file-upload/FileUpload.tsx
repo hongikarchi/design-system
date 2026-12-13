@@ -27,7 +27,7 @@ const sizeOf = (b: number | string) =>
 
 /** 파일 업로드 (File upload): a dashed place to drop files on, or to press to choose them. Registry: `file-upload` in
     src/lib/ui/topics/form.ts. Empty, the root is a label around a hidden file input; with a file, a div that shows
-    the first file (and how many more) with a cross that takes them away. Dragging over is React state. `className`,
+    the first file (and how many more) with a cross that takes them away; a drop on it takes the place of the files. Dragging over is React state. `className`,
     handlers and `aria-*` go to the root, where the files are dropped; `accept`, `multiple` and `name` to the input. */
 export interface FileUploadProps extends Omit<HTMLAttributes<HTMLElement>, 'onChange'> {
   /** A shown state, for pictures; on a live screen hover comes from CSS, `dragover` from a drag over the root and
@@ -89,9 +89,17 @@ export function FileUpload({
       <div
         className={cx('ui-file-upload', className)}
         {...dataProps({ state: 'filled', disabled: String(disabled) })}
-        onDragOver={onDragOver}
+        onDragOver={(e: DragEvent<HTMLElement>) => {
+          onDragOver?.(e);
+          e.preventDefault();
+          if (disabled) e.dataTransfer.dropEffect = 'none';
+        }}
         onDragLeave={onDragLeave}
-        onDrop={onDrop}
+        onDrop={(e: DragEvent<HTMLElement>) => {
+          onDrop?.(e);
+          e.preventDefault();
+          if (!disabled) take(e.dataTransfer.files);
+        }}
         {...rest}
       >
         {first && (

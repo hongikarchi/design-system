@@ -2752,7 +2752,9 @@
 				labels: {
 					dragover: "끌어 올림",
 					filled: "올린 뒤",
-					disabled: "쓸 수 없음"
+					disabled: "사용",
+					"disabled.false": "쓸 수 있음",
+					"disabled.true": "쓸 수 없음"
 				},
 				parts: {
 					"놓는 곳": "dropzone",
@@ -3051,6 +3053,13 @@
 	});
 	UI.part("file-upload", (el) => {
 		const off = () => el.dataset.disabled === "true";
+		const sync = () => el.querySelectorAll("input, button").forEach((b) => {
+			b.disabled = off();
+		});
+		new MutationObserver(sync).observe(el, {
+			attributes: true,
+			attributeFilter: ["data-disabled"]
+		});
 		$$29("input", el);
 		const empty = el.innerHTML;
 		const size = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + "MB" : Math.max(1, Math.round(b / 1024)) + "KB";
@@ -3059,9 +3068,10 @@
 			const f = files[0];
 			el.dataset.state = "filled";
 			el.innerHTML = `<span class="ui-file-upload__file">${icon$30("file")}<span>${esc$11(f.name)}${files.length > 1 ? ` 외 ${files.length - 1}개` : ""}</span><i>${size(f.size)}</i><button type="button" aria-label="${esc$11(f.name)} 빼기">${icon$30("close", "s")}</button></span>`;
+			sync();
 		};
 		on$30(el, "change", (e) => {
-			if (e.target.type === "file") show(e.target.files);
+			if (e.target.type === "file" && !off()) show(e.target.files);
 		});
 		on$30(el, "dragover", (e) => {
 			e.preventDefault();
@@ -3089,6 +3099,7 @@
 			if (off()) return;
 			el.innerHTML = empty;
 			el.dataset.state = "default";
+			sync();
 		});
 	});
 	UI.part("color-picker", (el) => {
