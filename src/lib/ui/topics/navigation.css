@@ -31,6 +31,7 @@
   font-size: var(--type-small);
   line-height: 1.2;
   white-space: nowrap;
+  text-decoration: none; /* an item may be a link */
   transition:
     background var(--motion-fast),
     color var(--motion-fast);
@@ -69,6 +70,11 @@
   top: 0.1875rem;
   left: calc(50% + 0.3125rem);
   box-shadow: 0 0 0 0.09375rem var(--color-surface);
+}
+/* a count sits higher than the dot and starts nearer the icon's middle */
+.ui-tab-bar__badge[data-type='count'] {
+  top: 0;
+  left: calc(50% + 0.125rem);
 }
 .ui-tab-bar[data-side='left'] {
   flex-direction: column;
