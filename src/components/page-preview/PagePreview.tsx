@@ -30,7 +30,8 @@ export interface PagePreviewProps extends Omit<
   name: string;
   /** How many pages the document has. */
   pages?: number;
-  /** Another paper's width / height (`'216 / 279'`), instead of ISO A paper. */
+  /** Another paper's width / height (`'216 / 279'`), instead of ISO A paper; it sets `orient` (wider than high is
+      lying). */
   ratio?: string;
   /** A larger picture for the viewer; the page itself when left out. */
   full?: ReactNode;
@@ -72,14 +73,18 @@ export function PagePreview({
     onClick?.(e);
     if (!e.defaultPrevented) show(true);
   };
+  /* the long side is fixed through the orientation, so a given ratio decides it */
+  const [w, h] = (ratio ?? '').split('/').map(Number);
+  const lying = w && h ? w > h : orient === 'landscape';
   const said = [name, pages != null ? `${pages}쪽` : null, '크게 보기'].filter(Boolean).join(', ');
   return (
     <>
       <button
         type="button"
         className={cx('ui-page-preview', className)}
-        {...dataProps({ orient, size, state })}
+        {...dataProps({ orient: lying ? 'landscape' : 'portrait', size, state })}
         style={ratio ? ({ ...style, '--_ratio': ratio } as CSSProperties) : style}
+        aria-haspopup="dialog"
         aria-label={said}
         onClick={press}
         {...rest}

@@ -22,7 +22,7 @@ test('a button named after the file, with the page, its name and pages; the view
     </PagePreview>,
   );
   expect(html).toMatch(/^<button type="button" class="ui-page-preview"/);
-  expect(html).toContain('aria-label="a.pdf, 3쪽, 크게 보기"');
+  expect(html).toContain('aria-haspopup="dialog" aria-label="a.pdf, 3쪽, 크게 보기"');
   expect(html).toContain('<span class="ui-page-preview__page"><img alt="계약서 첫 쪽"/></span>');
   expect(html).toContain('<span class="ui-page-preview__name">a.pdf</span>');
   expect(html).toContain('<span class="ui-page-preview__pages">3쪽</span>');
@@ -35,4 +35,9 @@ test('the thumbnail drops the name line, and another paper sets its own proporti
   expect(small).toContain('aria-label="a.pdf, 크게 보기"');
   const letter = renderToStaticMarkup(<PagePreview name="a.pdf" ratio="216 / 279" />);
   expect(letter).toContain('style="--_ratio:216 / 279"');
+  expect(letter).toContain('data-orient="portrait"');
+  const wide = renderToStaticMarkup(<PagePreview name="a.pdf" ratio="16 / 9" />);
+  expect(wide).toContain('data-orient="landscape"');
+  const tall = renderToStaticMarkup(<PagePreview name="a.pdf" orient="landscape" ratio="1 / 2" />);
+  expect(tall).toContain('data-orient="portrait"');
 });

@@ -182,7 +182,7 @@ const pagePreview = (p: Props, name = '계약서.pdf', pages = 3, open = '') => 
   const meta = small
     ? ''
     : `<span class="ui-page-preview__meta"><span class="ui-page-preview__name">${esc(name)}</span><span class="ui-page-preview__pages">${pages}쪽</span></span>`;
-  return `<button type="button" ${attrs('page-preview', p)}${open ? ` data-open="#${open}"` : ''} aria-label="${esc(name)}, ${pages}쪽, 크게 보기"><span class="ui-page-preview__page">${pic()}</span>${meta}</button>`;
+  return `<button type="button" ${attrs('page-preview', p)}${open ? ` data-open="#${open}"` : ''} aria-haspopup="dialog" aria-label="${esc(name)}, ${pages}쪽, 크게 보기"><span class="ui-page-preview__page">${pic()}</span>${meta}</button>`;
 };
 UI.pagePreview = pagePreview;
 /* a page preview with the photo viewer it opens, for the stage */

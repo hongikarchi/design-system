@@ -12744,7 +12744,7 @@
 	};
 	var pagePreview = (p, name = "계약서.pdf", pages = 3, open = "") => {
 		const meta = p.size === "s" ? "" : `<span class="ui-page-preview__meta"><span class="ui-page-preview__name">${esc$5(name)}</span><span class="ui-page-preview__pages">${pages}쪽</span></span>`;
-		return `<button type="button" ${attrs$14("page-preview", p)}${open ? ` data-open="#${open}"` : ""} aria-label="${esc$5(name)}, ${pages}쪽, 크게 보기"><span class="ui-page-preview__page">${pic$6()}</span>${meta}</button>`;
+		return `<button type="button" ${attrs$14("page-preview", p)}${open ? ` data-open="#${open}"` : ""} aria-haspopup="dialog" aria-label="${esc$5(name)}, ${pages}쪽, 크게 보기"><span class="ui-page-preview__page">${pic$6()}</span>${meta}</button>`;
 	};
 	UI.pagePreview = pagePreview;
 	var pageOpens = (p, name, pages, caption) => {

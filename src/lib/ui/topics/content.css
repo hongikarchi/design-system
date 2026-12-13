@@ -669,12 +669,14 @@ dialog.ui-photo-viewer[open] {
    Figma: Text and photos / Page preview   Orient=Portrait|Landscape  Size=M|S  State=Default|Hover|Focus
    One page of a document as a button: the page on the surface with a hairline, at ISO A paper's proportion
    (1:√2, upright or lying; a React caller may give another), its long side fixed by the size so that upright
-   and lying pages line up. The picture is fitted whole, never cropped. Under it the name and the pages; the
-   small size is a thumbnail as high as the comment's photos, without them. Hover darkens the hairline, as the
-   comment's photos do; focus is the system's ring. */
+   and lying pages line up. The small size is a thumbnail, its long side that of the comment's photos (4.5rem),
+   without the name line; the usual size is three of them (13.5rem), large enough to show how a page is laid
+   out. The picture is fitted whole, never cropped. Under it the name, cut short with an ellipsis so that it
+   never widens the page, and the pages. Hover darkens the hairline, as the comment's photos do; focus is the
+   system's ring. */
 .ui-page-preview {
   --_ratio: 210 / 297;
-  --_long: 14rem;
+  --_long: calc(3 * 4.5rem);
   display: inline-flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -691,6 +693,7 @@ dialog.ui-photo-viewer[open] {
 }
 .ui-page-preview__page {
   display: block;
+  align-self: flex-start;
   height: var(--_long);
   aspect-ratio: var(--_ratio);
   overflow: hidden;
@@ -717,7 +720,9 @@ dialog.ui-photo-viewer[open] {
 .ui-page-preview__meta {
   display: flex;
   gap: var(--space-2);
-  min-width: 0;
+  /* as wide as the page, whatever the name: it adds nothing to the button's own width */
+  width: 0;
+  min-width: 100%;
   font-size: var(--type-label);
 }
 .ui-page-preview__name {
