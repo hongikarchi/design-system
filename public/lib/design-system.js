@@ -1152,8 +1152,8 @@
 					"line/hair"
 				],
 				wide: true,
-				render: (p) => `<div class="ui-table-wrap" data-ui="table-scroll"><table ${attrs$28("table", p)} data-ui="table-sort"><thead><tr><th><button type="button">항목</button></th><th data-type="num"><button type="button">수량</button></th><th><button type="button">상태</button></th></tr></thead><tbody>${tableRows.map(([a, b, c], i) => `<tr${i === 1 && p.state !== "default" ? ` data-state="${p.state}"` : ""}><td>${a}</td><td data-type="num">${b}</td><td>${c}</td></tr>`).join("")}</tbody>${p.total === "true" ? `<tfoot><tr><th scope="row">합계</th><td data-type="num">${tableRows.reduce((n, r) => n + r[1], 0)}</td><td></td></tr></tfoot>` : ""}</table></div>`,
-				stage: () => `<div class="demo-basics-narrow"><div class="ui-table-wrap" data-ui="table-scroll"><table ${attrs$28("table", { pin: "first" })} data-ui="table-sort"><thead><tr>${[
+				render: (p) => `<div class="ui-table-wrap"${p.pin === "first" ? " data-pin=\"first\"" : ""} data-ui="table-scroll"><table ${attrs$28("table", p)} data-ui="table-sort"><thead><tr><th><button type="button">항목</button></th><th data-type="num"><button type="button">수량</button></th><th><button type="button">상태</button></th></tr></thead><tbody>${tableRows.map(([a, b, c], i) => `<tr${i === 1 && p.state !== "default" ? ` data-state="${p.state}"` : ""}><td>${a}</td><td data-type="num">${b}</td><td>${c}</td></tr>`).join("")}</tbody>${p.total === "true" ? `<tfoot><tr><th scope="row">합계</th><td data-type="num">${tableRows.reduce((n, r) => n + r[1], 0)}</td><td></td></tr></tfoot>` : ""}</table></div>`,
+				stage: () => `<div class="demo-basics-narrow"><div class="ui-table-wrap" data-pin="first" data-ui="table-scroll"><table ${attrs$28("table", { pin: "first" })} data-ui="table-sort"><thead><tr>${[
 					"항목",
 					"수량",
 					"상태",
