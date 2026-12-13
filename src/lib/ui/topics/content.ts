@@ -12,7 +12,8 @@
    text in a <label> around it (the samples); the part markdown-view below names a bare one (GitHub's
    "<input> text") from its item's text, and a React host does the same. */
 import { UI, type Topic, type Props } from '../ui';
-import { copiedLabel, copyLabel, copySaid, copyText, splitPath } from './content-path';
+import { copyText } from '../copy';
+import { copiedLabel, copyLabel, copySaid, splitPath } from './content-path';
 
 const { attrs, icon, pic, esc, $, $$, on } = UI;
 

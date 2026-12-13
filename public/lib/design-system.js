@@ -11353,36 +11353,46 @@
 			again.hidden = true;
 		});
 	});
+	// src/lib/ui/copy.ts
+	/** Copies a text: the clipboard API where the page may use it, else the old copy command (a page opened from disk).
+	Its hidden field goes into the open dialog around `from`, or the last open dialog, since all outside a modal
+	dialog is inert. Resolves to true only when something was copied. */
+	async function copyText(text, from) {
+		const legacy = () => {
+			const last = document.activeElement;
+			const area = document.createElement("textarea");
+			area.value = text;
+			area.readOnly = true;
+			area.className = "ui-vh";
+			area.style.position = "fixed";
+			area.style.top = "0";
+			const dialogs = document.querySelectorAll?.("dialog[open]");
+			(from?.closest("dialog[open]") ?? dialogs?.[dialogs.length - 1] ?? document.body).append(area);
+			area.focus({ preventScroll: true });
+			area.select();
+			let ok = false;
+			try {
+				ok = document.execCommand("copy");
+			} catch {
+				ok = false;
+			}
+			area.parentNode?.removeChild(area);
+			last?.focus({ preventScroll: true });
+			return ok;
+		};
+		try {
+			if (navigator.clipboard?.writeText) {
+				await navigator.clipboard.writeText(text);
+				return true;
+			}
+		} catch {}
+		return legacy();
+	}
 	// src/lib/ui/topics/share.ts
 	var { icon: icon$18, attrs: attrs$15, esc: esc$6, pic: pic$7, $: $$17, $$: $$$16, on: on$18 } = UI;
 	var link = (code) => `https://example.com/s/${code}`;
 	var shown = (code) => `example.com/s/${code}`;
-	var copy = (text) => {
-		const legacy = () => {
-			const last = document.activeElement, t = document.createElement("textarea");
-			t.value = text;
-			t.readOnly = true;
-			t.className = "ui-vh";
-			t.style.position = "fixed";
-			t.style.top = "0";
-			($$$16("dialog[open]").pop() || document.body).append(t);
-			t.focus({ preventScroll: true });
-			t.select();
-			let ok = false;
-			try {
-				ok = document.execCommand("copy");
-			} catch (e) {
-				ok = false;
-			}
-			t.remove();
-			if (last && last.focus) last.focus({ preventScroll: true });
-			return ok;
-		};
-		try {
-			if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(() => true, legacy);
-		} catch (e) {}
-		return Promise.resolve(legacy());
-	};
+	var copy = copyText;
 	var say$1 = (ok, text) => UI.toast(ok ? text : "복사하지 못했습니다", { type: ok ? "success" : "danger" });
 	var shareButton = (p = {}, more = "") => {
 		const v = {
@@ -12332,39 +12342,6 @@
 			tail,
 			last
 		};
-	}
-	/** Copies a text: the clipboard API where the page may use it, else the old copy command (a page opened from disk),
-	whose hidden field goes into the open dialog around `from`, since all outside a modal dialog is inert. Resolves to
-	true only when something was copied. The same steps as copy-link's (share.ts). */
-	async function copyText(text, from) {
-		const legacy = () => {
-			const last = document.activeElement;
-			const area = document.createElement("textarea");
-			area.value = text;
-			area.readOnly = true;
-			area.className = "ui-vh";
-			area.style.position = "fixed";
-			area.style.top = "0";
-			(from?.closest("dialog[open]") ?? document.body).append(area);
-			area.focus({ preventScroll: true });
-			area.select();
-			let ok = false;
-			try {
-				ok = document.execCommand("copy");
-			} catch {
-				ok = false;
-			}
-			area.parentNode?.removeChild(area);
-			last?.focus({ preventScroll: true });
-			return ok;
-		};
-		try {
-			if (navigator.clipboard?.writeText) {
-				await navigator.clipboard.writeText(text);
-				return true;
-			}
-		} catch {}
-		return legacy();
 	}
 	// src/lib/ui/topics/content.ts
 	var { attrs: attrs$14, icon: icon$17, pic: pic$6, esc: esc$5, $: $$16, $$: $$$15, on: on$17 } = UI;
