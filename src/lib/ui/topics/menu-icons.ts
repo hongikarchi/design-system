@@ -339,6 +339,19 @@ UI.part('mi-pop', (el) => {
       panel.style.left = Math.max(8, Math.min(left, innerWidth - p.width - 8)) + 'px';
       panel.style.top = top + 'px';
     };
+    /* while open, a scroll of a frame that holds its button (a table's frame, a column, the page) or a resize closes
+       it: a panel in the top layer that stayed would part from its button. A scroll elsewhere leaves it open. */
+    const stop = () => {
+      removeEventListener('scroll', moved, true);
+      removeEventListener('resize', moved);
+    };
+    function moved(e: Event) {
+      if (!panel!.isConnected)
+        return stop(); /* the sample was drawn again while its menu was open */
+      const t = e.target;
+      if (e.type === 'resize' || t === document || (t instanceof Node && t.contains(b)))
+        panel!.hidePopover();
+    }
     on(panel, 'toggle', (e) => {
       const open = e.newState === 'open';
       b.setAttribute('aria-expanded', String(open));
@@ -346,7 +359,9 @@ UI.part('mi-pop', (el) => {
         place();
         const f = $('[role^=menuitem], input, button', panel);
         if (f) f.focus();
-      }
+        addEventListener('scroll', moved, true);
+        addEventListener('resize', moved);
+      } else stop();
     });
     on(panel, 'keydown', (e) => UI.rove(panel, '[role^=menuitem]', e));
     on(panel, 'click', (e) => {

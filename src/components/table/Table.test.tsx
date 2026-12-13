@@ -18,6 +18,15 @@ const sample = (p: Record<string, any>) => (
         <TableHead>상태</TableHead>
       </>
     }
+    totalRow={
+      p.total === 'true' ? (
+        <>
+          <TableCell header>합계</TableCell>
+          <TableCell num>{rows.reduce((n, r) => n + r[1], 0)}</TableCell>
+          <TableCell />
+        </>
+      ) : undefined
+    }
   >
     {rows.map(([a, b, c], i) => (
       <TableRow key={a} state={i === 1 ? p.state : undefined}>
@@ -57,4 +66,17 @@ test('a sorted head and a selected row', () => {
   expect(html).toContain('<th aria-sort="ascending"><button type="button">이름</button></th>');
   expect(html).toContain('<tr data-state="selected" aria-selected="true">');
   expect(renderToStaticMarkup(<TableHead />)).toBe('<th></th>');
+});
+
+test('a total row is the tfoot, named by a row header, and the table says it has one', () => {
+  const html = renderToStaticMarkup(
+    <Table totalRow={<TableCell header>합계</TableCell>}>
+      <TableRow>
+        <TableCell>값</TableCell>
+      </TableRow>
+    </Table>,
+  );
+  expect(html).toContain('data-total="true"');
+  expect(html).toContain('<tfoot><tr><th scope="row">합계</th></tr></tfoot>');
+  expect(renderToStaticMarkup(<Table />)).toContain('data-total="false"');
 });

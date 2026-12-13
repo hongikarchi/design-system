@@ -10,13 +10,21 @@ import '../../lib/ui/topics/basics.css';
 import { cx, dataProps } from '../../lib/ui/react';
 
 /** 테이블 (Table): values to compare across and down, in a frame that scrolls. Its header row is TableHeads, its rows
-    TableRows of TableCells. Registry: `table` in src/lib/ui/topics/basics.ts. */
+    TableRows of TableCells, and a table of amounts may end in a total row. Registry: `table` in
+    src/lib/ui/topics/basics.ts. A row's actions are a Kebab given to a DropdownMenu as its trigger, or a Popover in a
+    PopoverAnchor: both open in the top layer, so the frame does not cut them, and close when the frame scrolls. */
 export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
   density?: 'regular' | 'compact';
   /** A shown state of a row, for pictures; a live row is selected with TableRow's `selected`. */
   state?: 'default' | 'hover' | 'selected';
+  /** Whether the table ends in a total row. Left out, it follows from `totalRow` (ADR-005: a state the component's
+      own values decide); given, it only marks the table (data-total), and the row is still `totalRow`. */
+  total?: 'false' | 'true';
   /** The cells of the header row: TableHeads. */
   headerRow?: ReactNode;
+  /** The cells of the total row, drawn as the table's tfoot under a line, its figures bold: first a TableCell with
+      `header` holding the name (합계), so the row is read as the total, then TableCells. */
+  totalRow?: ReactNode;
   /** The rows: TableRows. */
   children?: ReactNode;
 }
@@ -26,20 +34,28 @@ export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
 export function Table({
   density = 'regular',
   state = 'default',
+  total,
   headerRow,
+  totalRow,
   children,
   className,
   ...rest
 }: TableProps) {
+  const footed = total ?? (totalRow != null ? 'true' : 'false');
   return (
     <div className={cx('ui-table-wrap', className)}>
-      <table className="ui-table" {...dataProps({ density, state })} {...rest}>
+      <table className="ui-table" {...dataProps({ density, state, total: footed })} {...rest}>
         {headerRow != null && (
           <thead>
             <tr>{headerRow}</tr>
           </thead>
         )}
         <tbody>{children}</tbody>
+        {totalRow != null && (
+          <tfoot>
+            <tr>{totalRow}</tr>
+          </tfoot>
+        )}
       </table>
     </div>
   );
@@ -101,13 +117,16 @@ export function TableRow({ selected, state = 'default', children, ...rest }: Tab
 export interface TableCellProps extends TdHTMLAttributes<HTMLTableCellElement> {
   /** A number: right-aligned in mono figures. */
   num?: boolean;
+  /** The row's name (a total row's 합계): a row header, th scope="row", so the row's other cells are read with it. */
+  header?: boolean;
   children?: ReactNode;
 }
 
-export function TableCell({ num, children, ...rest }: TableCellProps) {
+export function TableCell({ num, header, children, ...rest }: TableCellProps) {
+  const Cell = header ? 'th' : 'td';
   return (
-    <td {...(num ? { 'data-type': 'num' } : {})} {...rest}>
+    <Cell {...(header ? { scope: 'row' } : {})} {...(num ? { 'data-type': 'num' } : {})} {...rest}>
       {children}
-    </td>
+    </Cell>
   );
 }

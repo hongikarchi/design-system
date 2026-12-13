@@ -587,7 +587,7 @@
             "엑셀 같은 표",
             "머리줄을 누르면 정렬"
           ],
-          "use": "여러 값을 가로세로로 견줄 때.",
+          "use": "여러 값을 가로세로로 견줄 때. 금액 표의 마지막 합계는 합계 줄(tfoot)로 둔다. 줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다.",
           "diff": {},
           "figma": {
             "component": "Basics / Table",
@@ -600,6 +600,10 @@
                 "Default",
                 "Hover",
                 "Selected"
+              ],
+              "Total": [
+                "False",
+                "True"
               ]
             }
           },
@@ -614,23 +618,30 @@
                 "default",
                 "hover",
                 "selected"
+              ],
+              "data-total": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
             "density": "regular",
-            "state": "default"
+            "state": "default",
+            "total": "false"
           },
           "parts": {
             "머리줄": "header-row",
             "줄": "row",
             "칸": "cell",
-            "정렬 표시": "sort-indicator"
+            "정렬 표시": "sort-indicator",
+            "합계 줄": "total-row"
           },
           "slots": {
             "children": "row",
             "props": [
-              "header-row"
+              "header-row",
+              "total-row"
             ]
           },
           "tokens": [
