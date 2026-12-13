@@ -23792,7 +23792,7 @@
       "type": "size",
       "group": "screen",
       "system": "shared",
-      "ko": "휴대폰 화면 폭",
+      "ko": "휴대폰 화면을 그려 보는 폭",
       "derived": false
     },
     {
@@ -23801,7 +23801,7 @@
       "type": "size",
       "group": "screen",
       "system": "shared",
-      "ko": "넓은 화면 폭",
+      "ko": "넓은 화면을 그려 보는 폭",
       "derived": false
     },
     {
@@ -23810,7 +23810,7 @@
       "type": "size",
       "group": "screen",
       "system": "shared",
-      "ko": "넓은 화면이 되는 폭",
+      "ko": "넓은 화면으로 바뀌는 폭",
       "derived": false
     },
     {

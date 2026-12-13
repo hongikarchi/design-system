@@ -119,9 +119,13 @@
   --screen-side: 266px;
   --screen-aside: 370px;
   --screen-status: 28px;
-  --screen-phone: var(--raw-screen-phone); /* the width a phone screen is drawn and checked at */
-  --screen-pc: var(--raw-screen-pc); /* the width a wide (PC) screen is drawn and checked at */
-  --screen-pc-from: var(
-    --raw-screen-pc-from
-  ); /* from this window width up a screen takes its wide form */
+  /* the widths of a web screen's two forms, raw-backed because they come from the office's common rule
+     (tokens.raw.css). The phone and PC widths are where a screen is drawn and checked, not limits. */
+  /* the width a phone screen is drawn and checked at */
+  --screen-phone: var(--raw-screen-phone);
+  /* the width a PC screen is drawn and checked at */
+  --screen-pc: var(--raw-screen-pc);
+  /* from this window width up a screen takes its PC form. A media query cannot read a role, so a stylesheet
+     writes it in rem (64rem; rem in a media query is the browser's 16px) and a test holds the two together */
+  --screen-pc-from: var(--raw-screen-pc-from);
 }
