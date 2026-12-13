@@ -324,6 +324,7 @@
   grid-template-columns: minmax(4em, auto) minmax(4rem, 1fr) auto auto;
   column-gap: var(--space-3);
   width: 100%;
+  container-type: inline-size;
 }
 .ui-meter-list > li {
   display: grid;
@@ -352,6 +353,19 @@
 }
 .ui-meter-list__link:hover {
   background: var(--color-hover);
+}
+/* a narrow list (a phone, a side column): each name takes its own line over its track, figure and note, so a long
+   name next to a full amount is shown whole, not cut */
+@container (max-width: 30rem) {
+  .ui-meter-list .ui-linear-meter {
+    grid-template-areas:
+      'label label label label'
+      'track track value note';
+    row-gap: var(--space-1);
+  }
+  .ui-meter-list .ui-linear-meter__label {
+    white-space: normal;
+  }
 }
 
 /* ===== scroll-progress · 스크롤 진행 표시 =====

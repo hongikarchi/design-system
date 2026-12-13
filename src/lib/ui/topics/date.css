@@ -147,7 +147,9 @@
   width: 100%;
   min-width: 0;
 }
-.ui-date-picker__button {
+/* the field buttons are .ui-input too (form.css), whose display: block would put the icon on a second line when
+   form.css loads after this file: the two classes together win whatever the order */
+.ui-input.ui-date-picker__button {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -155,6 +157,7 @@
   cursor: pointer;
 }
 .ui-date-picker__button .ui-icon {
+  flex: none;
   width: 1rem;
   height: 1rem;
   color: var(--color-ink-3);
@@ -183,7 +186,7 @@
   width: 100%;
   min-width: 0;
 }
-.ui-date-field__box {
+.ui-input.ui-date-field__box {
   display: flex;
   align-items: center;
   gap: 0.0625rem;
@@ -251,6 +254,9 @@
   display: flex;
   align-items: baseline;
   gap: var(--space-1);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap; /* a narrow field (a side column) cuts the day count, never moves the icon down */
   font-family: var(--font-mono);
   letter-spacing: 0;
 }
@@ -334,7 +340,7 @@
   width: 100%;
   min-width: 0;
 }
-.ui-time-picker__button {
+.ui-input.ui-time-picker__button {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -342,6 +348,7 @@
   cursor: pointer;
 }
 .ui-time-picker__button .ui-icon {
+  flex: none;
   width: 1rem;
   height: 1rem;
   color: var(--color-ink-3);

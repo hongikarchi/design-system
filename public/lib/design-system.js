@@ -6479,10 +6479,10 @@
 			40
 		]
 	];
-	var meterList = (p) => `<ul ${attrs$22("meter-list", {
+	var meterList = (p, rows = meterRows) => `<ul ${attrs$22("meter-list", {
 		density: "regular",
 		...p
-	})}>${meterRows.map(([name, v, max, unit, scale]) => `<li>${linearMeter({
+	})}>${rows.map(([name, v, max, unit, scale]) => `<li>${linearMeter({
 		layout: "inline",
 		bound: "limit",
 		state: v > max ? "over" : "under"
@@ -6907,7 +6907,8 @@
 					"line/hair"
 				],
 				wide: true,
-				render: (p) => meterList(p)
+				render: (p) => meterList(p),
+				stage: () => meterList({}, [meterRows[0], meterRows[2]])
 			},
 			{
 				id: "scroll-progress",
