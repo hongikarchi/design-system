@@ -235,7 +235,8 @@ for (const t of topics) {
     const fromShared = [...shared.keys()]
       .filter(
         (c) =>
-          new RegExp(`\\b${c}\\b(?!_)`).test(scope) || new RegExp(`\\.${c}\\b(?!_)`).test(block),
+          new RegExp(`\\b${c}\\b(?!_)`).test(scope) ||
+          new RegExp(`\\.${c}\\b(?!_)`).test(block.replace(/\/\*[\s\S]*?\*\//g, '')),
       )
       .flatMap((c) => [...shared.get(c)!]);
     const used = [...new Set([...rolesUsed(block), ...fromShared, ...ownInUi(id)])];

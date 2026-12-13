@@ -363,7 +363,7 @@
   letter-spacing: 0;
   font-size: var(--type-small);
 }
-/* under a finger a field here takes the field's touch size (form.css, .ui-input), so iOS Safari does not zoom */
+/* under a finger a field here takes the field's touch size (type/input-touch, as the well of form.css), so iOS Safari does not zoom */
 @media (pointer: coarse) {
   .ui-popover__row .ui-input {
     font-size: var(--type-input-touch);

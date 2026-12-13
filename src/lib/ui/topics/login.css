@@ -300,7 +300,7 @@
   font-weight: 600;
   caret-color: var(--color-ink);
 }
-/* typed into under a finger: the field's touch size (form.css, .ui-input), so iOS Safari does not zoom */
+/* typed into under a finger: the field's touch size (type/input-touch, as the well of form.css), so iOS Safari does not zoom */
 @media (pointer: coarse) {
   .ui-otp-input .ui-otp-input__box {
     font-size: var(--type-input-touch);

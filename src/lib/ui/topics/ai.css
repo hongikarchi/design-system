@@ -71,6 +71,13 @@
   font-size: var(--type-body);
   line-height: 1.5;
 }
+/* under a finger: the field's touch size (type/input-touch, as the well of form.css), so iOS Safari does not zoom into it */
+@media (pointer: coarse) {
+  .ui-prompt-input textarea,
+  .ui-file-attachment textarea {
+    font-size: var(--type-input-touch);
+  }
+}
 .ui-prompt-input textarea::placeholder,
 .ui-file-attachment textarea::placeholder {
   color: var(--color-ink-4);
@@ -505,6 +512,12 @@
   line-height: 1.5;
   color: var(--color-ink);
 }
+/* under a finger: the field's touch size (type/input-touch, as the well of form.css), so iOS Safari does not zoom into it */
+@media (pointer: coarse) {
+  .ui-edit-prompt__field {
+    font-size: var(--type-input-touch);
+  }
+}
 .ui-edit-prompt__foot {
   display: flex;
   justify-content: flex-end;
@@ -764,6 +777,12 @@
 .demo-ai-field {
   height: var(--size-control-s);
   font-size: var(--type-label);
+}
+/* under a finger: the field's touch size (type/input-touch, as the well of form.css), so iOS Safari does not zoom into it */
+@media (pointer: coarse) {
+  .demo-ai-field {
+    font-size: var(--type-input-touch);
+  }
 }
 .demo-ai-why {
   display: flex;

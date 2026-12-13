@@ -216,7 +216,7 @@
   text-align: center;
   color: var(--color-ink);
 }
-/* the number boxes are typed into: under a finger they take the field's touch size (form.css, .ui-input) */
+/* the number boxes are typed into: under a finger they take the field's touch size (type/input-touch, as the well of form.css) */
 @media (pointer: coarse) {
   .ui-date-field__box input {
     font-size: var(--type-input-touch);

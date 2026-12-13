@@ -445,6 +445,7 @@ export const search: Topic = {
         'color/ink-3',
         'color/line',
         'type/body',
+        'type/input-touch',
         'type/small',
         'font/mono',
         'space/1',
