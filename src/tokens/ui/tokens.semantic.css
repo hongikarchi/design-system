@@ -126,6 +126,6 @@
   /* the width a PC screen is drawn and checked at */
   --screen-pc: var(--raw-screen-pc);
   /* from this window width up a screen takes its PC form. A media query cannot read a role, so a stylesheet
-     writes it in rem (64rem; rem in a media query is the browser's 16px) and a test holds the two together */
+     writes it in rem (64rem; rem in a media query is the user's default font size, 16px unless changed) and a test holds the two together */
   --screen-pc-from: var(--raw-screen-pc-from);
 }

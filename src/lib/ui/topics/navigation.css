@@ -624,36 +624,45 @@ dialog.ui-drawer.is-closing {
 }
 
 /* ===== app-frame · 앱 틀 =====
-   Figma: Navigation / App frame   Aside=None|Right
-   The window of a program: the side column the full height on the quiet ground, the top bar over the screen,
-   hairlines between them. The frame fills the window and holds still; only the screen (and a column that runs
-   long) scrolls. The specimen (data-static) is the same frame at 0.4 of its size, as the sidebar layout is drawn. */
+   Figma: Navigation / App frame   Form=Pc|Phone|Auto  Aside=None|Right  Rail=False|True
+   The window of a program or a web screen, in two forms.
+   PC: the icon rail (a tab bar at the left, `rail`), the side column the full height on the quiet ground, the top bar
+   over the screen, the aside at the right; hairlines between them. A column that is not there takes no room.
+   Phone: the top bar (the screen's sticky header, with a back-navigation first in it a level down), the one screen,
+   and the tab bar at the bottom. The rail, the side column and the aside are not shown: the page puts the list or the
+   detail into the screen itself.
+   `auto` is the phone form below --screen-pc-from and the PC form from it up. A media query cannot read a role, so the
+   width is written in rem (64rem = 1024px; rem in a media query is the user's default font size, 16px unless changed),
+   and AppFrame.test.tsx holds it to the role. On a phone the frame keeps clear of the notch and the rounded corners
+   (the safe-area insets, which a page gets with viewport-fit=cover).
+   The frame fills the window and holds still; only the screen (and a column that runs long) scrolls. The specimen
+   (data-static) is the same frame at 0.4 of its size, as the sidebar layout is drawn. */
 .ui-app-frame {
   display: grid;
-  grid-template-columns: calc(var(--screen-side) * var(--_k, 1)) minmax(0, 1fr);
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas:
-    'side top'
-    'side screen';
+    'rail side top top'
+    'rail side screen aside';
   width: 100%;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
   background: var(--color-ground);
 }
-.ui-app-frame[data-aside='right'] {
-  grid-template-columns:
-    calc(var(--screen-side) * var(--_k, 1)) minmax(0, 1fr)
-    calc(var(--screen-aside) * var(--_k, 1));
-  grid-template-areas:
-    'side top top'
-    'side screen aside';
+.ui-app-frame__rail {
+  grid-area: rail;
+  display: flex;
+  width: calc(var(--screen-rail) * var(--_k, 1));
+  min-height: 0;
+  overflow-y: auto;
 }
 .ui-app-frame__side {
   grid-area: side;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  width: calc(var(--screen-side) * var(--_k, 1));
   min-height: 0;
   overflow-y: auto;
   padding: var(--space-3);
@@ -696,11 +705,62 @@ dialog.ui-drawer.is-closing {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  width: calc(var(--screen-aside) * var(--_k, 1));
   min-height: 0;
   overflow-y: auto;
   padding: var(--space-3);
   border-left: var(--line-hair) solid var(--color-line);
 }
+/* the tab bar at the bottom of a phone, clear of the phone's own bar at its foot */
+.ui-app-frame__tab-bar {
+  grid-area: tab-bar;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  background: var(--color-surface);
+}
+
+/* the phone form: forced, or auto below --screen-pc-from. Written twice because a media query cannot share a selector
+   list with the forced form. */
+.ui-app-frame[data-form='phone'] {
+  padding-inline: env(safe-area-inset-left, 0) env(safe-area-inset-right, 0);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'top'
+    'screen'
+    'tab-bar';
+}
+.ui-app-frame[data-form='phone']
+  > :is(.ui-app-frame__rail, .ui-app-frame__side, .ui-app-frame__aside) {
+  display: none;
+}
+.ui-app-frame[data-form='phone'] > .ui-app-frame__top {
+  padding-top: max(var(--space-3), env(safe-area-inset-top, 0));
+}
+@media (width < 64rem) {
+  .ui-app-frame[data-form='auto'] {
+    padding-inline: env(safe-area-inset-left, 0) env(safe-area-inset-right, 0);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'top'
+      'screen'
+      'tab-bar';
+  }
+  .ui-app-frame[data-form='auto']
+    > :is(.ui-app-frame__rail, .ui-app-frame__side, .ui-app-frame__aside) {
+    display: none;
+  }
+  .ui-app-frame[data-form='auto'] > .ui-app-frame__top {
+    padding-top: max(var(--space-3), env(safe-area-inset-top, 0));
+  }
+}
+@media (width >= 64rem) {
+  .ui-app-frame[data-form='auto'] > .ui-app-frame__tab-bar {
+    display: none;
+  }
+}
+
+/* the specimen */
 .ui-app-frame[data-static] {
   --_k: 0.4;
   height: 6.25rem;
@@ -708,13 +768,24 @@ dialog.ui-drawer.is-closing {
   border-radius: var(--radius-s);
   font-size: var(--type-small);
 }
+.ui-app-frame[data-static][data-form='phone'] {
+  width: calc(var(--screen-phone) * var(--_k));
+  margin-inline: auto;
+}
+.ui-app-frame[data-static] > :is(.ui-app-frame__rail, .ui-app-frame__tab-bar) > * {
+  zoom: var(--_k);
+}
 .ui-app-frame[data-static] .ui-app-frame__side,
 .ui-app-frame[data-static] .ui-app-frame__aside {
   gap: 0;
   padding: var(--space-1);
 }
 .ui-app-frame[data-static] .ui-app-frame__top {
+  gap: var(--space-1);
   padding: var(--space-1) var(--space-2);
+}
+.ui-app-frame[data-static] .ui-app-frame__top > .ui-back-navigation {
+  zoom: var(--_k);
 }
 .ui-app-frame[data-static] .ui-app-frame__screen {
   gap: 0;
