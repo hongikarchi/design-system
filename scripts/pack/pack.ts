@@ -34,7 +34,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { call, launch } from '../check/edge.ts';
 
@@ -64,16 +64,9 @@ function dataUrl(file: string): string {
   return `data:${mime};base64,` + fs.readFileSync(file).toString('base64');
 }
 
-function unquote(s: string): string {
-  try {
-    return decodeURIComponent(s);
-  } catch {
-    return s;
-  }
-}
-
+/** The file a file: address names, on any system (`file:///C:/…` on Windows, `file:///Users/…` on macOS). */
 function toPath(url: string): string {
-  return path.resolve(unquote(new URL(url).pathname.replace(/^\/+/, '')));
+  return path.resolve(fileURLToPath(url));
 }
 
 /** Text as Python's read_text reads it: universal newlines. */
@@ -246,7 +239,9 @@ const seen = (await pg.evaluate(call(PROBE))) as { pics: Record<string, number>;
 await b.close();
 if (errs.length) die('the page has script errors: ' + errs.join('; '));
 const usedFonts = new Set(
-  asked.filter((u) => /\.(woff2?|ttf|otf)$/.test(new URL(u).pathname)).map(toPath),
+  asked
+    .filter((u) => u.startsWith('file:') && /\.(woff2?|ttf|otf)$/.test(new URL(u).pathname))
+    .map(toPath),
 );
 
 // stylesheets: url() inlined; @font-face blocks of unused files left out

@@ -45,7 +45,15 @@ pg.on('console', (m) => {
   if (m.type() === 'error') errs.push(m.text());
 });
 pg.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
-pg.on('requestfailed', (r) => errs.push('FAILED ' + r.url().split('/').pop()));
+/* The page icon (index.html's <link rel="icon">) is not a fault when its request is cancelled: Chrome asks for it
+   late, and the reload between templates cancels it (net::ERR_ABORTED). Any other failed request still counts.
+   A missing file is not caught here: the preview server answers every unknown address with the app page. */
+pg.on('requestfailed', (r) => {
+  const why = r.failure()?.errorText ?? '';
+  const icon = r.resourceType() === 'other' && new URL(r.url()).pathname.endsWith('/logo.svg');
+  if (!(icon && why === 'net::ERR_ABORTED'))
+    errs.push('FAILED ' + r.url().split('/').pop() + ' ' + why);
+});
 await pg.goto(url);
 await pg.evaluate('document.fonts.ready');
 await pg.waitForTimeout(1200);
