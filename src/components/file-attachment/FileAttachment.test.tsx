@@ -23,6 +23,25 @@ test('every variant is the registry box: chips, question, clip, hint and the dro
   }
 });
 
+test('ref, aria-* and the text box attributes go to the question; className to the box', () => {
+  const html = renderToStaticMarkup(
+    <FileAttachment
+      className="wide"
+      name="q"
+      maxLength={200}
+      aria-describedby="note"
+      label="물음"
+    />,
+  );
+  expect(html).toMatch(/^<div class="ui-file-attachment wide"/);
+  expect(html).toMatch(
+    /<textarea rows="1" aria-label="물음"[^>]*name="q"[^>]*maxLength="200"[^>]*aria-describedby="note"/,
+  );
+  expect(
+    renderToStaticMarkup(<FileAttachment aria-labelledby="h" />).match(/<textarea[^>]*>/)![0],
+  ).not.toContain('aria-label=');
+});
+
 test('a file the box keeps itself starts empty; a cross names its file', () => {
   expect(renderToStaticMarkup(<FileAttachment />)).toContain(
     '<div class="ui-file-attachment__chips"></div>',

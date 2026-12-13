@@ -62,6 +62,9 @@ export function KanbanBoard({
   const shown = lanes ?? own;
   const [dragged, setDragged] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
+  /* the last card moved rises into its lane (is-moved, list-views.css), as the registry's behaviour draws it; the
+     card is drawn anew in its new lane, so a second move plays it again */
+  const [last, setLast] = useState<string | null>(null);
   const cards = useRef(new Map<string, HTMLButtonElement>());
   const focusNext = useRef<string | null>(null);
   /* the moved card keeps the focus once it is drawn in its new lane */
@@ -73,6 +76,7 @@ export function KanbanBoard({
   const move = (cardId: string, laneId: string) => {
     if (lanes === undefined) setOwn((l) => moved(l, cardId, laneId));
     focusNext.current = cardId;
+    setLast(cardId);
     onMove?.(cardId, laneId);
   };
   return (
@@ -108,7 +112,7 @@ export function KanbanBoard({
                   else cards.current.delete(c.id);
                 }}
                 type="button"
-                className="ui-kanban-board__card"
+                className={cx('ui-kanban-board__card', last === c.id && 'is-moved')}
                 draggable="true"
                 {...(dragged === c.id || (state === 'dragging' && li === 0 && ci === 0)
                   ? { 'data-state': 'dragging' }

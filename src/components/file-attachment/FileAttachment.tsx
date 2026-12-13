@@ -1,10 +1,13 @@
 import {
+  useEffect,
   useRef,
   useState,
   type ChangeEvent,
   type DragEvent,
+  type DragEventHandler,
   type HTMLAttributes,
   type Ref,
+  type TextareaHTMLAttributes,
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/ai.css';
@@ -25,11 +28,13 @@ const mb = (b: number | string) => (typeof b === 'string' ? b : `${(b / 1048576)
 /** 파일 첨부 (File attachment): the question box of an assistant with the files attached above it. Registry:
     `file-attachment` in src/lib/ui/topics/ai.ts. The clip opens the computer's file chooser; files dragged onto the
     box are taken too, and while they are over it the box says 여기에 놓기. Each file is a chip with its size and a
-    cross that takes it away; an uploading one has a bar. `className`, `ref`, handlers and `aria-*` go to the root,
-    where files are dropped; the question is `value`, `defaultValue` and `onChange` of the text box. */
+    cross that takes it away (the focus then goes to the next cross, or to the question when none is left); an
+    uploading one has a bar. The question box is the element a person acts on: `ref`, `aria-*`, `name`, `disabled`,
+    `maxLength`, its other handlers and attributes go to the textarea, and its text is `value`, `defaultValue` and
+    `onChange`. `className` and the drag handlers go to the root, the box files are dropped on. */
 export interface FileAttachmentProps extends Omit<
-  HTMLAttributes<HTMLDivElement>,
-  'onChange' | 'defaultValue'
+  TextareaHTMLAttributes<HTMLTextAreaElement>,
+  'onChange' | 'value' | 'defaultValue' | 'onDragEnter' | 'onDragOver' | 'onDragLeave' | 'onDrop'
 > {
   /** A shown state, for pictures; on a live screen `dropping` comes from a drag over the box and an uploading
       chip from its file's `progress`. */
@@ -47,7 +52,15 @@ export interface FileAttachmentProps extends Omit<
   defaultValue?: string;
   onChange?: (value: string) => void;
   placeholder?: string;
-  ref?: Ref<HTMLDivElement>;
+  /** The question box's name for a screen reader, when no `aria-label` or `aria-labelledby` is given. */
+  label?: string;
+  /** Class of the root, the box files are dropped on. */
+  className?: string;
+  onDragEnter?: DragEventHandler<HTMLDivElement>;
+  onDragOver?: DragEventHandler<HTMLDivElement>;
+  onDragLeave?: DragEventHandler<HTMLDivElement>;
+  onDrop?: DragEventHandler<HTMLDivElement>;
+  ref?: Ref<HTMLTextAreaElement>;
 }
 
 export function FileAttachment({
@@ -60,11 +73,13 @@ export function FileAttachment({
   defaultValue,
   onChange,
   placeholder = '파일에 대해 물어보세요',
+  label = '질문',
   className,
   onDragEnter,
   onDragOver,
   onDragLeave,
   onDrop,
+  ref,
   ...rest
 }: FileAttachmentProps) {
   const [own, setOwn] = useState<AttachedFile[]>([]);
@@ -72,6 +87,20 @@ export function FileAttachment({
   const [ownText, setOwnText] = useState(defaultValue ?? '');
   const [depth, setDepth] = useState(0);
   const chooser = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const question = useRef<HTMLTextAreaElement | null>(null);
+  /* a cross pressed: its index and how many chips there were, so the focus moves once the chip is gone */
+  const removed = useRef<{ at: number; count: number } | null>(null);
+  useEffect(() => {
+    const r = removed.current;
+    if (!r || !box.current) return;
+    const crosses = box.current.querySelectorAll<HTMLButtonElement>(
+      '.ui-file-attachment__chip > button',
+    );
+    if (crosses.length >= r.count) return;
+    removed.current = null;
+    (crosses[Math.min(r.at, crosses.length - 1)] ?? question.current)?.focus();
+  });
   const take = (list: FileList | null | undefined) => {
     const got = list ? [...list] : [];
     if (!got.length) return;
@@ -84,6 +113,7 @@ export function FileAttachment({
   };
   return (
     <div
+      ref={box}
       className={cx('ui-file-attachment', className)}
       {...dataProps({ state: depth > 0 ? 'dropping' : state })}
       onDragEnter={(e: DragEvent<HTMLDivElement>) => {
@@ -105,7 +135,6 @@ export function FileAttachment({
         setDepth(0);
         take(e.dataTransfer?.files);
       }}
-      {...rest}
     >
       <div className="ui-file-attachment__chips">
         {shown.map((f, i) => {
@@ -123,6 +152,7 @@ export function FileAttachment({
                 type="button"
                 aria-label={`${f.name} 빼기`}
                 onClick={() => {
+                  removed.current = { at: i, count: shown.length };
                   if (files === undefined) setOwn((o) => o.filter((_, j) => j !== i));
                   onRemove?.(i);
                 }}
@@ -140,14 +170,21 @@ export function FileAttachment({
         })}
       </div>
       <textarea
+        ref={(el) => {
+          // the component's own ref and the caller's, if any
+          question.current = el;
+          if (typeof ref === 'function') ref(el);
+          else if (ref) ref.current = el;
+        }}
         rows={1}
-        aria-label="질문"
+        aria-label={rest['aria-labelledby'] ? undefined : label}
         placeholder={placeholder}
         value={value ?? ownText}
         onChange={(e: ChangeEvent<HTMLTextAreaElement>) => {
           if (value === undefined) setOwnText(e.target.value);
           onChange?.(e.target.value);
         }}
+        {...rest}
       />
       <div className="ui-file-attachment__foot">
         <button

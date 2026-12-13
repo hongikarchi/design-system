@@ -50,7 +50,8 @@ export function LayoutFacts({
       }
       {...rest}
     >
-      {head !== undefined && <div className="layout-facts__head">{head}</div>}
+      {/* as h.facts: an empty head draws none */}
+      {head ? <div className="layout-facts__head">{head}</div> : null}
       {rows.map((r, i) => (
         <div key={i} className="layout-facts__row">
           <dt className="layout-facts__key">{r.key}</dt>

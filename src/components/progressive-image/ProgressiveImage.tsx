@@ -32,13 +32,15 @@ export function ProgressiveImage({
 }: ProgressiveImageProps) {
   /* the src that has loaded: a new src starts loading again */
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  /* the src that failed: its placeholder stays, but it is no longer said to be coming */
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const shown = loadedSrc === src ? 'loaded' : state;
   return (
     <div
       className={cx('ui-progressive-image', className)}
       {...dataProps({ state: shown, placeholder })}
       role="img"
-      aria-label={shown === 'loaded' ? alt : `${alt}, 받는 중`}
+      aria-label={shown === 'loaded' || failedSrc === src ? alt : `${alt}, 받는 중`}
       {...rest}
     >
       <span className="ui-progressive-image__low" aria-hidden="true">
@@ -53,6 +55,7 @@ export function ProgressiveImage({
           src={src}
           alt=""
           onLoad={() => setLoadedSrc(src)}
+          onError={() => setFailedSrc(src)}
         />
       </span>
     </div>

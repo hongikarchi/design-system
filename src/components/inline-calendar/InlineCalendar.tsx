@@ -72,6 +72,14 @@ export function InlineCalendar({
   const [ownValue, setOwnValue] = useState(defaultValue);
   const chosen = value ?? ownValue;
   const [ownMonth, setOwnMonth] = useState(defaultMonth ?? (chosen ?? today).slice(0, 7));
+  /* a controlled day set from outside (a date typed in a field) brings its month into view when the month is the
+     calendar's own; checked while rendering, as React's "store the previous value" pattern */
+  const [seen, setSeen] = useState(value);
+  if (value !== seen) {
+    setSeen(value);
+    if (month === undefined && value && value.slice(0, 7) !== ownMonth)
+      setOwnMonth(value.slice(0, 7));
+  }
   const shown = month ?? ownMonth;
   const grid = useRef<HTMLDivElement>(null);
   const focusNext = useRef<string | null>(null);
