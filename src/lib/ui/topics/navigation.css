@@ -760,6 +760,10 @@ dialog.ui-drawer.is-closing {
 .ui-app-frame[data-form='phone'] > .ui-app-frame__top {
   padding-top: max(var(--space-3), env(safe-area-inset-top, 0));
 }
+/* without a top bar the frame itself keeps the screen clear of the notch */
+.ui-app-frame[data-form='phone']:not(:has(> .ui-app-frame__top)) {
+  padding-top: env(safe-area-inset-top, 0);
+}
 @media (width < 64rem) {
   .ui-app-frame[data-form='auto'] {
     padding-inline: env(safe-area-inset-left, 0) env(safe-area-inset-right, 0);
@@ -776,6 +780,9 @@ dialog.ui-drawer.is-closing {
   }
   .ui-app-frame[data-form='auto'] > .ui-app-frame__top {
     padding-top: max(var(--space-3), env(safe-area-inset-top, 0));
+  }
+  .ui-app-frame[data-form='auto']:not(:has(> .ui-app-frame__top)) {
+    padding-top: env(safe-area-inset-top, 0);
   }
 }
 @media (width >= 64rem) {
