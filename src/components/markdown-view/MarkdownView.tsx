@@ -93,27 +93,30 @@ export function MarkdownView({
   // The task last pressed while focus was in the view: its place, and the box, to tell when the box was replaced.
   const pressed = useRef<{ index: number; box: HTMLInputElement } | null>(null);
 
-  // A native listener: React's own onChange does not reach boxes put in by `html`.
+  // A native click listener on the root. React's own onChange does not reach boxes put in by `html`, and a native
+  // `change` comes too late: React has already put a controlled box back to its prop by then. A click (a press or
+  // the space key) reaches this listener before React's, at the page's root, with the box already showing its new
+  // value.
   useEffect(() => {
     const root = ref.current!;
-    const onChange = (e: Event) => {
+    const onClick = (e: MouseEvent) => {
       const box = e.target as HTMLInputElement;
-      if (box.type !== 'checkbox') return;
+      if (box.type !== 'checkbox' || box.disabled) return;
       const index = taskBoxes(root).indexOf(box);
       if (index < 0) return;
-      const checked = box.checked;
       if (root.contains(document.activeElement)) pressed.current = { index, box };
-      latest.current.onTaskChange?.(index, checked);
-      // HTML mode: the source decides; the box shows the press when the host renders the new HTML.
-      if (latest.current.html !== undefined) box.checked = !checked;
+      latest.current.onTaskChange?.(index, box.checked);
+      // HTML mode: the source decides. Cancelling the click puts the box back (and no change event follows); it shows
+      // the press when the host renders the new HTML.
+      if (latest.current.html !== undefined) e.preventDefault();
     };
-    root.addEventListener('change', onChange);
-    return () => root.removeEventListener('change', onChange);
+    root.addEventListener('click', onClick);
+    return () => root.removeEventListener('click', onClick);
   }, []);
 
   // After every render, since the renderer's output may have changed: name the bare tasks, enable or disable them as
   // `tasks` says, put the shown state on the first one that can be pressed, and give focus back to the pressed task
-  // when its box was replaced.
+  // when its box was replaced and focus was lost with it (not when the person has moved on).
   useEffect(() => {
     const root = ref.current!;
     const boxes = taskBoxes(root);
@@ -126,10 +129,9 @@ export function MarkdownView({
       if (!box.disabled) first = false;
     }
     const was = pressed.current;
-    if (was && !root.contains(was.box)) {
-      pressed.current = null;
-      boxes[was.index]?.focus();
-    }
+    pressed.current = null;
+    const lost = !document.activeElement || document.activeElement === document.body;
+    if (was && !root.contains(was.box) && lost) boxes[was.index]?.focus();
   });
   return (
     <div
