@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, registryVariants } from '../../lib/catalog/markup';
-import catalog from '../../lib/catalog/catalog.json';
+import { matchRegistry, registryIcons, registryVariants } from '../../lib/catalog/markup';
 import { Icon } from './Icon';
 
 test('the root matches the registry for the defaults and every single-prop variant', () => {
@@ -15,10 +14,8 @@ test('the whole svg is the registry render', () => {
     );
 });
 
-test('every icon in catalog.json draws, under its name', () => {
-  const items = (catalog as unknown as { icons: { items: Record<string, { body: string }> } }).icons
-    .items;
-  for (const [name, { body }] of Object.entries(items))
+test('every icon the registry lists draws, under its name', () => {
+  for (const [name, body] of Object.entries(registryIcons()))
     expect(renderToStaticMarkup(<Icon name={name} />)).toContain(body);
 });
 
