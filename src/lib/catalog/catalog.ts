@@ -20,6 +20,7 @@ import {
   type TokenGroup,
 } from '../ui/ui';
 import { Layout, type Frame } from '../layout/layout';
+import { treeMove } from '../ui/tree-keys';
 
 type Token = TokenGroup['items'][number];
 interface Group {
@@ -232,8 +233,8 @@ export function startCatalog(): void {
         <div class="ui-float" role="menu" aria-label="테마" data-side="top" hidden>${THEMES.map((t) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="false" data-value="${t.id}">${icon(t.glyph)}${t.ko}</button>`).join('')}</div></span>`;
 
     const topicRow = (t: Topic) => `<div class="tree__node" data-node="${t.id}">
-        <button type="button" class="tree__row" role="treeitem" aria-level="2" aria-expanded="false" tabindex="-1" data-topic="${t.id}">${icon('chevron-right', 's')}${icon('folder')}${icon('folder-open')}<span class="tree__n">${esc(t.ko)}</span><i>${UI.countWords(t.items.length)}</i></button>
-        <div class="tree__kids" role="group" hidden>${t.items.map((it) => `<button type="button" class="tree__row" role="treeitem" aria-level="3" tabindex="-1" data-leaf="${it.id}" title="${esc(it.en)}"><span class="tree__n">${esc(it.ko)}</span></button>`).join('')}</div>
+        <button type="button" class="tree__row" role="treeitem" aria-level="3" aria-expanded="false" tabindex="-1" data-topic="${t.id}">${icon('chevron-right', 's')}${icon('folder')}${icon('folder-open')}<span class="tree__n">${esc(t.ko)}</span><i>${UI.countWords(t.items.length)}</i></button>
+        <div class="tree__kids" role="group" hidden>${t.items.map((it) => `<button type="button" class="tree__row" role="treeitem" aria-level="4" tabindex="-1" data-leaf="${it.id}" title="${esc(it.en)}"><span class="tree__n">${esc(it.ko)}</span></button>`).join('')}</div>
       </div>`;
     /* the top level is the systems; the UI system is split into its groups, a system without
        topics yet says so and where its work is tracked */
@@ -243,7 +244,7 @@ export function startCatalog(): void {
       if (!n)
         return `<div class="tree__s" data-system="${s.id}"><div class="tree__sys"><span>${esc(s.ko)}</span><em>준비 중${s.issue ? ` · #${s.issue}` : ''}</em></div></div>`;
       return `<div class="tree__s" data-system="${s.id}" data-open="false">
-          <button type="button" class="tree__row tree__sys" role="treeitem" aria-expanded="false" tabindex="-1" data-sys-toggle="${s.id}" data-view="sys:${s.id}">${icon('chevron-right', 's')}<span>${esc(s.ko)}</span><i>${UI.countWords(n)}</i></button>
+          <button type="button" class="tree__row tree__sys" role="treeitem" aria-level="1" aria-expanded="false" tabindex="-1" data-sys-toggle="${s.id}" data-view="sys:${s.id}">${icon('chevron-right', 's')}<span>${esc(s.ko)}</span><i>${UI.countWords(n)}</i></button>
           <div class="tree__sin" role="group" hidden>${GROUPS.map((g) => groupHTML(g, ts, s.id)).join('')}</div>
         </div>`;
     };
@@ -252,7 +253,7 @@ export function startCatalog(): void {
       const list = ts.filter((t) => groupOf(t) === g);
       return list.length
         ? `<div class="tree__g" data-group="${g.id}" data-open="false">
-          <button type="button" class="tree__row tree__head" role="treeitem" aria-level="1" aria-expanded="false" tabindex="-1" data-group-toggle="${g.id}" data-view="grp:${sid}:${g.id}">${icon('chevron-right', 's')}<span class="tree__n">${g.ko}</span><i>${UI.countWords(list.length)}</i></button>
+          <button type="button" class="tree__row tree__head" role="treeitem" aria-level="2" aria-expanded="false" tabindex="-1" data-group-toggle="${g.id}" data-view="grp:${sid}:${g.id}">${icon('chevron-right', 's')}<span class="tree__n">${g.ko}</span><i>${UI.countWords(list.length)}</i></button>
           <div class="tree__in" role="group">${list.map(topicRow).join('')}</div>
         </div>`
         : '';
@@ -413,6 +414,38 @@ export function startCatalog(): void {
     }
     return [];
   };
+  /* the tree's rows say their place among the siblings shown (a row's group is beside it, not inside it, so a screen
+     reader is not left to count), and one shown row stays the Tab stop when a close, a search or the used-only filter
+     hides the one that was: the current row, else the first */
+  const treePlaces = () => {
+    const tree = byId('tree');
+    if (!tree) return;
+    const rows = $$('button.tree__row', tree);
+    // hidden on its own way up to its list (a filtered row), not merely inside a closed branch
+    const filtered = (r: El, list: El) => {
+      for (let x: El | null = r; x && x !== list; x = x.parentElement) if (x.hidden) return true;
+      return false;
+    };
+    const lists = new Map<El, El[]>();
+    rows.forEach((r) => {
+      const list = (r.parentElement!.closest('[role=group]') ?? tree) as El;
+      if (filtered(r, list)) return;
+      lists.set(list, [...(lists.get(list) ?? []), r]);
+    });
+    lists.forEach((sib) =>
+      sib.forEach((r, i) => {
+        r.setAttribute('aria-setsize', String(sib.length));
+        r.setAttribute('aria-posinset', String(i + 1));
+      }),
+    );
+    const shown = rows.filter((r) => !r.closest('[hidden]'));
+    if (!shown.some((r) => r.tabIndex === 0)) {
+      const to = shown.find((r) => r.hasAttribute('aria-current')) ?? shown[0];
+      rows.forEach((x) => {
+        x.tabIndex = x === to ? 0 : -1;
+      });
+    }
+  };
   const apply = () => {
     const words = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const searching = words.length > 0;
@@ -516,6 +549,7 @@ export function startCatalog(): void {
         : r.removeAttribute('aria-current'),
     );
     byId('hits').textContent = searching ? `${shown}건` : '';
+    treePlaces();
 
     const t = UI.topics.find((x) => x.id === state.topic);
     byId('crumb').innerHTML = searching
@@ -1175,7 +1209,8 @@ export function startCatalog(): void {
   function onChevron(e: MouseEvent & { target: El }) {
     const row = e.target.closest('.tree__row'),
       c = row && row.querySelector('svg');
-    return !!c && e.clientX <= c.getBoundingClientRect().right + 2;
+    // a press from the keyboard (Enter, Space; detail 0) has no pointer place: it goes to the row's view
+    return !!c && e.detail !== 0 && e.clientX <= c.getBoundingClientRect().right + 2;
   }
   on(document, 'ui-pick', (e) => {
     const g = e.target,
@@ -1217,15 +1252,18 @@ export function startCatalog(): void {
     }
   });
 
-  /* the tree from the keyboard: up and down move, right opens, left closes */
+  /* the tree from the keyboard, by the shared keys of a tree (tree-keys.ts): up and down, home and end, right opens or
+     goes in, left closes or goes up (levels: a system 1, its groups 2, their topics 3, a topic's elements 4; the top
+     rows 1), a letter goes to the next row whose name starts with it. Opening and closing is the chevron's: the
+     row's box keeps data-open and apply() draws it; the current topic stays open, so left then goes up instead. */
   on(side, 'keydown', (e) => {
     const row = e.target.closest('.tree__row');
-    if (!row || !['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key))
-      return;
+    const tree = byId('tree');
+    if (!row || !tree || !tree.contains(row) || e.defaultPrevented) return;
+    const rows = $$('button.tree__row', tree).filter((r) => !r.closest('[hidden]'));
+    const move = treeMove(e, row, rows, (r) => $('.tree__n, span', r)?.textContent ?? '');
+    if (!move) return;
     e.preventDefault();
-    const rows = $$('button.tree__row', side).filter((r) => r.offsetParent);
-    const i = rows.indexOf(row),
-      node = row.closest('.tree__node');
     const focus = (r: El | undefined) => {
       if (!r) return;
       rows.forEach((x) => {
@@ -1233,24 +1271,26 @@ export function startCatalog(): void {
       });
       r.focus();
     };
-    if (e.key === 'ArrowDown') focus(rows[i + 1]);
-    else if (e.key === 'ArrowUp') focus(rows[i - 1]);
-    else if (e.key === 'Home') focus(rows[0]);
-    else if (e.key === 'End') focus(rows[rows.length - 1]);
-    else if (node && e.key === 'ArrowRight' && row.dataset.topic) {
-      node.dataset.open = 'true';
-      $('.tree__kids', node).hidden = false;
-      row.setAttribute('aria-expanded', 'true');
-    } else if (node && e.key === 'ArrowLeft') {
-      const head = $('.tree__row', node);
-      if (row.dataset.leaf) focus(head);
-      else {
-        node.dataset.open = 'false';
-        if (state.topic !== node.dataset.node) {
-          $('.tree__kids', node).hidden = true;
-          row.setAttribute('aria-expanded', 'false');
-        }
-      }
+    if (!move.toggle) return focus(move.to);
+    // the row keyed is the Tab stop, so a close that hides the old one leaves one
+    focus(row);
+    const box = row.closest('.tree__node, .tree__g, .tree__s[data-open]') as El;
+    const was = row.getAttribute('aria-expanded');
+    // while searching every branch with a match is open whatever was saved: keys do not change what was saved
+    if (!state.q) {
+      box.dataset.open = String(was !== 'true');
+      apply();
+    }
+    // a branch apply() keeps open (the current topic, a search) does not close: left goes up to the row above it
+    if (e.key === 'ArrowLeft' && row.getAttribute('aria-expanded') === was) {
+      const lvl = Number(row.getAttribute('aria-level'));
+      const shown = $$('button.tree__row', tree).filter((r) => !r.closest('[hidden]'));
+      focus(
+        shown
+          .slice(0, shown.indexOf(row))
+          .reverse()
+          .find((r) => Number(r.getAttribute('aria-level')) < lvl),
+      );
     }
   });
   /* a template opens large with a double press on its page too */

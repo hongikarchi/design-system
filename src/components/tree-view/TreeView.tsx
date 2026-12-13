@@ -130,6 +130,8 @@ export function TreeView({
             className={cx('ui-tree-view__row', n.rowProps?.className)}
             role="treeitem"
             aria-level={depth + 1}
+            aria-setsize={list.length}
+            aria-posinset={i + 1}
             tabIndex={key === stop ? 0 : -1}
             style={{ ...n.rowProps?.style, '--_depth': depth } as CSSProperties}
             {...(branch ? { 'aria-expanded': isOpen } : { 'data-leaf': '' })}
@@ -169,7 +171,8 @@ export function TreeView({
       );
     });
 
-  /* the keys of a tree (tree-keys.ts): down and up, home and end, right opens or goes in, left closes or goes up */
+  /* the keys of a tree (tree-keys.ts): down and up, home and end, right opens or goes in, left closes or goes up, a
+     letter goes to the next row whose name starts with it */
   const keys = (e: KeyboardEvent<HTMLUListElement>) => {
     onKeyDown?.(e);
     const r = (e.target as HTMLElement).closest<HTMLButtonElement>('.ui-tree-view__row');
@@ -177,7 +180,12 @@ export function TreeView({
     const shown = [
       ...e.currentTarget.querySelectorAll<HTMLButtonElement>('.ui-tree-view__row'),
     ].filter((x) => !x.closest('[hidden]'));
-    const move = treeMove(e, r, shown);
+    const move = treeMove(
+      e,
+      r,
+      shown,
+      (x) => x.querySelector('.ui-tree-view__name')?.textContent ?? '',
+    );
     if (!move) return;
     e.preventDefault();
     if (move.toggle) toggles.current.get(r)?.();
