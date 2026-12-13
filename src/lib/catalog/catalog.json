@@ -10753,6 +10753,95 @@
             "space/2",
             "motion/fast"
           ]
+        },
+        {
+          "id": "git-graph",
+          "ko": "깃 그래프",
+          "en": "Git graph",
+          "also": [
+            "커밋 그래프",
+            "브랜치 그래프",
+            "커밋 기록"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "세로로 이어진 색 선과 점",
+            "갈라졌다 다시 합쳐지는 선",
+            "줄마다 커밋 메시지와 날짜",
+            "가지 이름표",
+            "저장소 기록"
+          ],
+          "use": "저장소의 커밋을 최신부터 보이고, 가지와 합치기를 선으로 이어 하나를 고르게 할 때.",
+          "diff": {
+            "timeline": "가지와 합치기를 선으로 잇고 줄을 고른다",
+            "lane-graph": "화면용. 날짜 축 대신 커밋 한 줄씩, 고를 수 있다"
+          },
+          "figma": {
+            "component": "Code / Git graph",
+            "properties": {
+              "State": [
+                "Default",
+                "Hover",
+                "Focus",
+                "Selected"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-git-graph",
+            "attributes": {
+              "data-state": [
+                "default",
+                "hover",
+                "focus",
+                "selected"
+              ]
+            }
+          },
+          "defaults": {
+            "state": "default"
+          },
+          "parts": {
+            "줄": "row",
+            "그래프": "graph",
+            "선": "line",
+            "점": "node",
+            "고리": "ring",
+            "가지이름": "ref",
+            "메시지": "message",
+            "커밋번호": "id",
+            "날짜": "date"
+          },
+          "slots": {},
+          "tokens": [
+            "color/category-1",
+            "color/category-2",
+            "color/category-3",
+            "color/category-4",
+            "color/category-5",
+            "color/category-6",
+            "color/category-7",
+            "color/category-8",
+            "color/category-9",
+            "color/category-10",
+            "color/category-11",
+            "color/category-12",
+            "color/hover",
+            "color/selected",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "type/label",
+            "type/small",
+            "font/mono",
+            "line/strong",
+            "radius/s",
+            "radius/pill",
+            "space/1",
+            "space/2",
+            "motion/fast"
+          ]
         }
       ]
     },

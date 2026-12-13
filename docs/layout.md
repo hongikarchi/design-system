@@ -30,7 +30,7 @@ A length given in pt in `DESIGN.md` is multiplied by 1920 / 1191 = 1.612 to give
 | `src/lib/layout/parts.css` | Parts more than one template uses |
 | `src/lib/layout/parts.a3.css`, `parts.deck.css` | Parts only A or only B has |
 | `src/lib/layout/schedule.css`, `schedule.ts` | The schedule table and its markup (`Layout.h.schedule`) |
-| `src/lib/layout/lane-graph.css`, `lane-graph.ts` | The lane graph (`Layout.h.laneGraph`): lanes as rows on a date axis, hand-overs, dropped attempts, phases as bands; drawn as SVG when the page is ready (`Layout.parts`) |
+| `src/lib/layout/lane-graph.css`, `lane-graph.ts` | The lane graph (`Layout.h.laneGraph`): lanes as rows on a date axis, hand-overs, dropped attempts, phases as bands; drawn as SVG when the page is ready (`Layout.parts`); its path strings are `src/lib/ui/paths.ts`, shared with the UI system's git graph |
 | `src/lib/layout/deck.css`, `deck.ts` | A run of pages shown one at a time, filling the window (`Layout.deck`): the page turns, the address, the pressed picture opened whole |
 | `src/lib/layout/layout.ts` | `Layout.template`, `Layout.page`, `Layout.ready`, `Layout.fit`, the helpers `Layout.h`, and `Layout.media` (the files a packed page embeds); the types of a template, its slots and a page |
 | `src/lib/layout/overlay.ts` | `Layout.overlay`: the grid and the named slots drawn over a page |
