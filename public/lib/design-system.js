@@ -11459,15 +11459,20 @@
 					"괄호 안 리뷰 수",
 					"읽기만 하는 별점"
 				],
-				use: "여럿이 매긴 평균을 짧게 보일 때.",
+				use: "여럿이 매긴 평균을 짧게 보일 때. 한 사람의 별점(후기 카드 머리)처럼 별만 보일 때는 별만(layout=stars); 읽을 때는 점수만 읽힌다.",
 				diff: {
 					"star-rating": "누를 수 없다. 평균을 보인다",
 					"rating-distribution": "평균 하나만 보인다"
 				},
-				props: { layout: ["inline", "summary"] },
+				props: { layout: [
+					"inline",
+					"summary",
+					"stars"
+				] },
 				labels: {
 					inline: "한 줄",
-					summary: "리뷰 수 글로"
+					summary: "리뷰 수 글로",
+					"layout.stars": "별만"
 				},
 				parts: {
 					점수: "score",

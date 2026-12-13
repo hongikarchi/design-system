@@ -37,3 +37,11 @@ test('a distribution row is read as its star count and its reviews', () => {
   // the large average beside the display is not read twice
   expect(html).toContain('<b aria-hidden="true">4.4</b>');
 });
+
+test('the stars-only display is a layout of its own, so the catalogue and Figma carry it', () => {
+  const display = rating.items.find((it) => it.id === 'rating-display')!;
+  expect(display.props?.layout).toEqual(['inline', 'summary', 'stars']);
+  expect(item(rating, 'rating-display').render({ layout: 'stars' })).toContain(
+    'data-layout="stars"',
+  );
+});
