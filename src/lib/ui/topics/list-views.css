@@ -664,7 +664,7 @@
    Figma: List views / Grouped list   Header=Sticky|Plain  Row=Button|Plain  Fold=True|False  Lines=One|Two  Has note=False|True
    A quiet head over each group; sticky heads stay at the top while their rows scroll under them. The head is a button
    that folds its group, or with Fold=False a plain heading (a span); it may hold a tag beside its title, and ends with
-   the count in mono (__count). With Has note=True a short note in ink-3 sits under the head (and stays when the group is closed). A row is a title and its meta
+   the count in mono (__count; its digits are shown, and a hidden copy with the unit is what is read). With Has note=True a short note in ink-3 sits under the head (and stays when the group is closed). A row is a title and its meta
    (a time, a date: in mono), and may be a button, a link (<a>), or with Row=Plain a div that ends with its own button
    part in __action (an icon or a text ghost button of size s), so no button sits inside another; a plain row has no
    hover ground. With Lines=Two the meta goes under the title inside __text, in the text face, up to two lines. */

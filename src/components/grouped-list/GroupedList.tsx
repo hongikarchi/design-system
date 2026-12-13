@@ -54,6 +54,8 @@ export interface GroupedListProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /** Whether the groups have notes, written as data-has-note, for pictures (no rule reads it). It is worked out from
       the groups' `note`; a value given here only changes the attribute. */
   hasNote?: 'false' | 'true';
+  /** The unit a heading's count is read with (3개, 3장); the digits alone are what is shown. */
+  countUnit?: string;
   /** The groups, in order. */
   groups: GroupedListGroup[];
   /** The current row's id, written as aria-current="true". Given, the selection is controlled; left out, the list
@@ -71,6 +73,7 @@ export function GroupedList({
   fold = 'true',
   lines = 'one',
   hasNote,
+  countUnit = '개',
   groups,
   selected,
   defaultSelected,
@@ -111,7 +114,13 @@ export function GroupedList({
       {groups.map((g) => {
         const folds = fold !== 'false';
         const open = !folds || !closed.has(g.id);
-        const count = <span className="ui-grouped-list__count">{g.rows.length}</span>;
+        // shown as digits, read with its unit: a heading is not read as a bare number
+        const count = (
+          <span className="ui-grouped-list__count">
+            <span aria-hidden="true">{g.rows.length}</span>
+            <span className="ui-vh">{`${g.rows.length}${countUnit}`}</span>
+          </span>
+        );
         const noteId = g.note != null ? `${base}-${g.id}-note` : undefined;
         return (
           <section key={g.id} className="ui-grouped-list__group" {...dataOf(g)}>
