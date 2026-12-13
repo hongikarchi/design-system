@@ -3,7 +3,8 @@
 
 /* ===== button · 버튼 =====
    Figma: Basics / Button   Variant=Primary|Secondary|Ghost|Danger  Size=M|S  Icon=None|Start|Only  State=...
-   Secondary is the plain bordered button; primary is the one near-black action of a screen. */
+   Secondary is the plain bordered button; primary is the one near-black action of a screen.
+   aria-disabled="true" is drawn as disabled: a button that stays focusable so what says why is read with it. */
 .ui-button {
   display: inline-flex;
   align-items: center;
@@ -77,21 +78,25 @@
   background: var(--color-danger-subtle);
 }
 .ui-button:disabled,
+.ui-button[aria-disabled='true'],
 .ui-button[data-state='disabled'] {
   opacity: 0.45;
   cursor: default;
 }
 .ui-button:disabled:hover,
+.ui-button[aria-disabled='true']:hover,
 .ui-button[data-state='disabled']:hover {
   background: var(--color-surface);
 }
 .ui-button[data-variant='primary']:disabled,
+.ui-button[data-variant='primary'][aria-disabled='true'],
 .ui-button[data-variant='primary'][data-state='disabled'] {
   opacity: 0.45;
   border-color: var(--color-cta);
   background: var(--color-cta);
 }
 .ui-button[data-variant='ghost']:disabled,
+.ui-button[data-variant='ghost'][aria-disabled='true'],
 .ui-button[data-variant='ghost'][data-state='disabled'] {
   background: transparent;
 }
@@ -319,12 +324,17 @@
 }
 
 /* ===== list · 리스트 =====
-   Figma: Basics / List   Leading=None|Icon|Avatar  Density=Regular|Compact  State=Default|Hover|Selected|Disabled (of the second row)
+   Figma: Basics / List   Leading=None|Icon|Avatar  Density=Regular|Compact  State=Default|Hover|Selected|Disabled (of the second row)  Row=Button|Plain  Lines=One|Two
    Rounded rows without rules between them. The current row: faint ground, weight 600, no side bar.
    A row that cannot be chosen is drawn like a menu's unavailable option (.ui-opt): marks in ink-4, no ground,
    a lock where the chevron was; its reason is one small line under the title in ink-3, so it stays readable.
    Such a row: aria-disabled="true" on .ui-list__row, the title and .ui-list__reason inside .ui-list__text, the
-   lock as the trailing icon. */
+   lock as the trailing icon.
+   Row=Plain: the row is not a button (a div); what is pressed is the button in .ui-list__action at its end, so no
+   button sits inside another. It has no hover ground of its own, as it is not pressed. When it cannot be chosen, the
+   action carries aria-disabled="true" (described by the reason) and the row is drawn unavailable from it.
+   Lines=Two: the meta goes under the title, inside .ui-list__text, in the text face (it holds names and times, not
+   codes), cut with an ellipsis, so a long meta never narrows the title. */
 .ui-list {
   display: flex;
   flex-direction: column;
@@ -378,6 +388,29 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.ui-list[data-row='plain'] .ui-list__row {
+  cursor: default;
+}
+.ui-list[data-row='plain']
+  .ui-list__row:is(:hover, :active, [data-state='hover']):not(
+    [aria-current],
+    [data-state='selected']
+  ) {
+  background: none;
+}
+.ui-list__action {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.ui-list[data-lines='two'] .ui-list__meta {
+  font-family: inherit;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .ui-list__meta {
   font-family: var(--font-mono);
   letter-spacing: 0;
@@ -400,14 +433,17 @@
   font-weight: 600;
 }
 .ui-list__row[aria-disabled='true'],
+.ui-list__row:has(> .ui-list__action [aria-disabled='true']),
 .ui-list__row[data-state='disabled'] {
   color: var(--color-ink-4);
   background: none;
   cursor: default;
 }
 .ui-list__row[aria-disabled='true'] > .ui-icon,
+.ui-list__row:has(> .ui-list__action [aria-disabled='true']) > .ui-icon,
 .ui-list__row[data-state='disabled'] > .ui-icon,
 .ui-list__row[aria-disabled='true'] .ui-list__meta,
+.ui-list__row:has(> .ui-list__action [aria-disabled='true']) .ui-list__meta,
 .ui-list__row[data-state='disabled'] .ui-list__meta {
   color: var(--color-ink-4);
 }

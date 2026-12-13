@@ -131,6 +131,12 @@ const listRows: [string, string][] = [
   ['1층 평면도', 'A-101'],
   ['단면도', 'A-201'],
 ];
+/* the longer meta of a two-line list: who last changed the drawing, and when */
+const listWho = [
+  '설계팀 이서연이 오늘 고침',
+  '구조팀 박도윤이 3일 전 고침',
+  '설계팀 이서연이 지난주 고침',
+];
 const tableRows = [
   ['도면', 12, '완료'],
   ['모형', 3, '진행'],
@@ -322,11 +328,13 @@ export const basics: Topic = {
       en: 'List',
       also: ['목록', '리스트 아이템'],
       keywords: ['한 줄씩 쌓인 것', '줄 목록', '오른쪽 화살표가 있는 줄'],
-      use: '같은 종류를 한 줄씩 세워 보여 줄 때. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.',
+      use: '같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.',
       props: {
         leading: ['none', 'icon', 'avatar'],
         density: ['regular', 'compact'],
         state: ['default', 'hover', 'selected', 'disabled'],
+        row: ['button', 'plain'],
+        lines: ['one', 'two'],
       },
       labels: {
         leading: '앞머리',
@@ -334,6 +342,12 @@ export const basics: Topic = {
         compact: '촘촘히',
         avatar: '아바타',
         disabled: '고를 수 없음',
+        row: '줄',
+        button: '누르는 줄',
+        plain: '누르지 않는 줄',
+        lines: '곁글 자리',
+        one: '제목 옆',
+        two: '제목 아래',
       },
       parts: {
         앞머리: 'leading',
@@ -342,8 +356,9 @@ export const basics: Topic = {
         까닭: 'reason',
         곁글: 'meta',
         꼬리: 'trailing',
+        동작: 'action',
       },
-      slots: { children: 'title', props: ['leading', 'reason', 'meta', 'trailing'] },
+      slots: { children: 'title', props: ['leading', 'reason', 'meta', 'trailing', 'action'] },
       tokens: [
         'color/hover',
         'color/press',
@@ -359,9 +374,14 @@ export const basics: Topic = {
         'radius/s',
       ],
       wide: true,
-      /* a row that cannot be chosen stays focusable (aria-disabled, not disabled); its reason is inside the row, so it is read with it */
-      render: (p) =>
-        `<ul ${attrs('list', p)} data-ui="pick" data-current="true">${listRows
+      /* a row that cannot be chosen stays focusable (aria-disabled, not disabled); its reason is inside the row, so it
+         is read with it. A plain row is not a button, so the action at its end is a button of its own, never one
+         inside another; when that row cannot be chosen, its action is what says so (aria-disabled, described by the
+         reason), since a div is not something that can be unavailable. With two lines the meta goes under the title,
+         inside the text with the reason, and may be long (who changed it, when). */
+      render: (p) => {
+        const plain = p.row === 'plain';
+        return `<ul ${attrs('list', p)}${plain ? '' : ' data-ui="pick" data-current="true"'}>${listRows
           .map(([t, m], i) => {
             const off = i === 1 && p.state === 'disabled';
             const lead =
@@ -370,12 +390,25 @@ export const basics: Topic = {
                 : p.leading === 'avatar'
                   ? `<span class="ui-avatar" data-size="s">${t[0]}</span>`
                   : '';
-            const title = off
-              ? `<span class="ui-list__text"><span class="ui-list__title">${t}</span><span class="ui-list__reason">다른 사람이 고치는 중</span></span>`
+            const two = p.lines === 'two';
+            const meta = `<span class="ui-list__meta">${two ? `${m} · ${listWho[i]}` : m}</span>`;
+            const why = off && plain ? UI.uid('list-why') : '';
+            const under =
+              (two ? meta : '') +
+              (off
+                ? `<span class="ui-list__reason"${why ? ` id="${why}"` : ''}>다른 사람이 고치는 중</span>`
+                : '');
+            const text = under
+              ? `<span class="ui-list__text"><span class="ui-list__title">${t}</span>${under}</span>`
               : `<span class="ui-list__title">${t}</span>`;
-            return `<li><button type="button" class="ui-list__row" data-pick${i === 1 && p.state !== 'default' ? ` data-state="${p.state}"` : ''}${off ? ` aria-disabled="true"` : ''}>${lead}${title}<span class="ui-list__meta">${m}</span>${icon(off ? 'lock' : 'chevron-right', 's')}</button></li>`;
+            const inner = `${lead}${text}${two ? '' : meta}`;
+            const st = i === 1 && p.state !== 'default' ? ` data-state="${p.state}"` : '';
+            return plain
+              ? `<li><div class="ui-list__row"${st}>${inner}<span class="ui-list__action">${button({ variant: 'ghost', size: 's', label: '연결' }).replace('<button', `<button aria-label="${t} 연결"${why ? ` aria-disabled="true" aria-describedby="${why}"` : ''}`)}</span></div></li>`
+              : `<li><button type="button" class="ui-list__row" data-pick${st}${off ? ` aria-disabled="true"` : ''}>${inner}${icon(off ? 'lock' : 'chevron-right', 's')}</button></li>`;
           })
-          .join('')}</ul>`,
+          .join('')}</ul>`;
+      },
     },
     {
       id: 'table',

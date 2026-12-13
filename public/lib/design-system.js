@@ -651,6 +651,11 @@
 		["1층 평면도", "A-101"],
 		["단면도", "A-201"]
 	];
+	var listWho = [
+		"설계팀 이서연이 오늘 고침",
+		"구조팀 박도윤이 3일 전 고침",
+		"설계팀 이서연이 지난주 고침"
+	];
 	var tableRows = [
 		[
 			"도면",
@@ -977,7 +982,7 @@
 					"줄 목록",
 					"오른쪽 화살표가 있는 줄"
 				],
-				use: "같은 종류를 한 줄씩 세워 보여 줄 때. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.",
+				use: "같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.",
 				props: {
 					leading: [
 						"none",
@@ -990,14 +995,22 @@
 						"hover",
 						"selected",
 						"disabled"
-					]
+					],
+					row: ["button", "plain"],
+					lines: ["one", "two"]
 				},
 				labels: {
 					leading: "앞머리",
 					regular: "보통",
 					compact: "촘촘히",
 					avatar: "아바타",
-					disabled: "고를 수 없음"
+					disabled: "고를 수 없음",
+					row: "줄",
+					button: "누르는 줄",
+					plain: "누르지 않는 줄",
+					lines: "곁글 자리",
+					one: "제목 옆",
+					two: "제목 아래"
 				},
 				parts: {
 					앞머리: "leading",
@@ -1005,7 +1018,8 @@
 					제목: "title",
 					까닭: "reason",
 					곁글: "meta",
-					꼬리: "trailing"
+					꼬리: "trailing",
+					동작: "action"
 				},
 				slots: {
 					children: "title",
@@ -1013,7 +1027,8 @@
 						"leading",
 						"reason",
 						"meta",
-						"trailing"
+						"trailing",
+						"action"
 					]
 				},
 				tokens: [
@@ -1031,12 +1046,24 @@
 					"radius/s"
 				],
 				wide: true,
-				render: (p) => `<ul ${attrs$28("list", p)} data-ui="pick" data-current="true">${listRows.map(([t, m], i) => {
-					const off = i === 1 && p.state === "disabled";
-					const lead = p.leading === "icon" ? icon$31("file") : p.leading === "avatar" ? `<span class="ui-avatar" data-size="s">${t[0]}</span>` : "";
-					const title = off ? `<span class="ui-list__text"><span class="ui-list__title">${t}</span><span class="ui-list__reason">다른 사람이 고치는 중</span></span>` : `<span class="ui-list__title">${t}</span>`;
-					return `<li><button type="button" class="ui-list__row" data-pick${i === 1 && p.state !== "default" ? ` data-state="${p.state}"` : ""}${off ? ` aria-disabled="true"` : ""}>${lead}${title}<span class="ui-list__meta">${m}</span>${icon$31(off ? "lock" : "chevron-right", "s")}</button></li>`;
-				}).join("")}</ul>`
+				render: (p) => {
+					const plain = p.row === "plain";
+					return `<ul ${attrs$28("list", p)}${plain ? "" : " data-ui=\"pick\" data-current=\"true\""}>${listRows.map(([t, m], i) => {
+						const off = i === 1 && p.state === "disabled";
+						const lead = p.leading === "icon" ? icon$31("file") : p.leading === "avatar" ? `<span class="ui-avatar" data-size="s">${t[0]}</span>` : "";
+						const two = p.lines === "two";
+						const meta = `<span class="ui-list__meta">${two ? `${m} · ${listWho[i]}` : m}</span>`;
+						const why = off && plain ? UI.uid("list-why") : "";
+						const under = (two ? meta : "") + (off ? `<span class="ui-list__reason"${why ? ` id="${why}"` : ""}>다른 사람이 고치는 중</span>` : "");
+						const inner = `${lead}${under ? `<span class="ui-list__text"><span class="ui-list__title">${t}</span>${under}</span>` : `<span class="ui-list__title">${t}</span>`}${two ? "" : meta}`;
+						const st = i === 1 && p.state !== "default" ? ` data-state="${p.state}"` : "";
+						return plain ? `<li><div class="ui-list__row"${st}>${inner}<span class="ui-list__action">${button({
+							variant: "ghost",
+							size: "s",
+							label: "연결"
+						}).replace("<button", `<button aria-label="${t} 연결"${why ? ` aria-disabled="true" aria-describedby="${why}"` : ""}`)}</span></div></li>` : `<li><button type="button" class="ui-list__row" data-pick${st}${off ? ` aria-disabled="true"` : ""}>${inner}${icon$31(off ? "lock" : "chevron-right", "s")}</button></li>`;
+					}).join("")}</ul>`;
+				}
 			},
 			{
 				id: "table",
