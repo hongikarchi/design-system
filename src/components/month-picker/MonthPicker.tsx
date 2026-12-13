@@ -48,6 +48,14 @@ export function MonthPicker({
   const [ownValue, setOwnValue] = useState(defaultValue);
   const chosen = value ?? ownValue;
   const [ownYear, setOwnYear] = useState(defaultYear ?? +(chosen ?? now).slice(0, 4));
+  /* a controlled month set from outside brings its year into view when the year is the picker's own; checked while
+     rendering, as InlineCalendar does */
+  const [seen, setSeen] = useState(value);
+  if (value !== seen) {
+    setSeen(value);
+    if (year === undefined && value && +value.slice(0, 4) !== ownYear)
+      setOwnYear(+value.slice(0, 4));
+  }
   const shown = year ?? ownYear;
   const step = (k: number) => {
     if (year === undefined) setOwnYear(shown + k);

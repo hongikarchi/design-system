@@ -36,3 +36,10 @@ test('closed, it is the registry field: label, start, end, day count, and the ra
 test('without a range the field says so', () => {
   expect(renderToStaticMarkup(<DateRangePicker label="기간" />)).toContain('기간을 고르세요');
 });
+
+test('open, the root says so and the panel is the live one, shown in the top layer once the page runs', () => {
+  const html = renderToStaticMarkup(sample({ expanded: 'true' }));
+  expect(html).toContain('data-expanded="true"');
+  expect(html).toContain('aria-expanded="true"');
+  expect(html).toMatch(/class="ui-float ui-date-picker__pop"[^>]*popover="manual"/);
+});

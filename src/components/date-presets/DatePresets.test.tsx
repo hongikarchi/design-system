@@ -14,9 +14,9 @@ test('the root matches the registry for the defaults', () => {
 
 test('the chips are the registry chips, the chosen one alone in the tab order', () => {
   for (const v of registryVariants('date-presets'))
-    expect(normalizeMarkup(renderToStaticMarkup(<DatePresets defaultValue="week" />))).toBe(
-      normalizeMarkup(v.html.replace(' data-ui="radios"', '')),
-    );
+    expect(
+      normalizeMarkup(renderToStaticMarkup(<DatePresets defaultValue="week" {...v.changed} />)),
+    ).toBe(normalizeMarkup(v.html.replace(' data-ui="radios"', '')));
 });
 
 test('with none chosen the first chip is in the tab order, so the group can be reached', () => {

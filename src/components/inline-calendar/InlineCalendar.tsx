@@ -109,6 +109,13 @@ export function InlineCalendar({
     if (month === undefined && value && value.slice(0, 7) !== ownMonth)
       setOwnMonth(value.slice(0, 7));
   }
+  /* the same for a controlled range set from outside: its start's month comes into view */
+  const [seenFrom, setSeenFrom] = useState(range?.from);
+  if (range?.from !== seenFrom) {
+    setSeenFrom(range?.from);
+    if (month === undefined && range?.from && range.from.slice(0, 7) !== ownMonth)
+      setOwnMonth(range.from.slice(0, 7));
+  }
   const shown = month ?? ownMonth;
   const grid = useRef<HTMLDivElement>(null);
   const focusNext = useRef<string | null>(null);

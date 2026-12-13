@@ -40,7 +40,9 @@ export interface DateRangePickerProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
   'onChange' | 'defaultValue'
 > {
-  /** Whether the panel is open. Given, it is controlled; left out, the picker keeps its own state. */
+  /** Whether the panel is open. Given, it is controlled; left out, the picker keeps its own state. The open panel is
+      the live one in the top layer, not the registry's specimen drawn in place (`data-static`): a server render
+      leaves it hidden until the page runs. */
   expanded?: 'false' | 'true';
   defaultExpanded?: 'false' | 'true';
   /** Called with the new value when the field is pressed, the range is chosen, or the panel is dismissed. */
@@ -85,11 +87,15 @@ export function DateRangePicker({
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const timer = useRef<number | undefined>(undefined);
+  // Opened by a person (a press or a key), not by the first render: only then does a day take the focus.
+  const focusOnOpen = useRef(false);
   const ids = useId();
   const labelId = `${ids}l`,
     valueId = `${ids}v`;
 
   const setOpen = (next: boolean, focusButton = false) => {
+    clearTimeout(timer.current);
+    focusOnOpen.current = next;
     const v = next ? 'true' : 'false';
     if (expanded === undefined) setOwnOpen(v);
     onExpandedChange?.(v);
@@ -127,29 +133,42 @@ export function DateRangePicker({
       el.style.top = `${top}px`;
     };
     place();
-    /* the start, or today, takes the focus */
-    (
-      el.querySelector<HTMLElement>('[data-edge="start"]') ??
-      el.querySelector<HTMLElement>('[data-today]') ??
-      el.querySelector<HTMLElement>('.ui-inline-calendar__day')
-    )?.focus({ preventScroll: true });
+    /* opened by a person: the start, or today, takes the focus */
+    if (focusOnOpen.current)
+      (
+        el.querySelector<HTMLElement>('[data-edge="start"]') ??
+        el.querySelector<HTMLElement>('[data-today]') ??
+        el.querySelector<HTMLElement>('.ui-inline-calendar__day')
+      )?.focus({ preventScroll: true });
+    focusOnOpen.current = false;
     addEventListener('resize', place);
     return () => removeEventListener('resize', place);
   }, [open, opened]);
 
-  /* while open, a press outside the field and the panel closes it */
+  /* while open, a press outside the field and the panel closes it, and so does Escape wherever the focus is (a
+     manual popover has neither of the browser's own) */
   useEffect(() => {
     if (!open) return;
     const away = (e: Event) => {
       if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
     };
+    const escape = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      e.preventDefault();
+      setOpen(false, true);
+    };
     document.addEventListener('pointerdown', away);
-    return () => document.removeEventListener('pointerdown', away);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', away);
+      document.removeEventListener('keydown', escape);
+    };
   });
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const pick = (next: DateRange) => {
+    clearTimeout(timer.current);
     setDraft(next);
     setDone(false);
     if (!next.from || !next.to) return;
@@ -207,12 +226,6 @@ export function DateRangePicker({
         popover="manual"
         role="dialog"
         aria-label="기간 고르기"
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') {
-            e.preventDefault();
-            setOpen(false, true);
-          }
-        }}
       >
         <InlineCalendar
           key={opened}
