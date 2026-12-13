@@ -38,7 +38,10 @@
     background var(--motion-fast);
 }
 /* under a finger (pointer: coarse) the text in the well is at least 16px, since iOS Safari zooms the page into a
-   field set smaller when it takes the focus; with a mouse it keeps the body size */
+   field set smaller when it takes the focus; with a mouse it keeps the body size. A rule that sets a field's size
+   more specifically repeats this for coarse pointers (date.css, login.css, feedback.css). The buttons that share
+   the well (select, date and time pickers) follow it to line up with the fields; the select's open list keeps
+   the body size, since a list is not typed into. */
 @media (pointer: coarse) {
   .ui-input {
     font-size: var(--type-input-touch);

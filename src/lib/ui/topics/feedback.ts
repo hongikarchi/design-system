@@ -260,7 +260,15 @@ export const feedback: Topic = {
       props: { side: ['bottom', 'top'] },
       parts: { 판: 'panel', 꼬리: 'arrow' },
       slots: { children: 'panel' },
-      tokens: ['type/label', 'type/small', 'font/mono', 'space/1', 'space/2', 'space/3'],
+      tokens: [
+        'type/input-touch',
+        'type/label',
+        'type/small',
+        'font/mono',
+        'space/1',
+        'space/2',
+        'space/3',
+      ],
       render: (p) =>
         `<div ${attrs('popover', p, 'ui-float')} data-static role="dialog" aria-label="공유"><p class="ui-popover__title">링크로 공유</p><div class="ui-popover__row"><input class="ui-input" readonly value="example.com/s/a1b2" aria-label="공유 링크"><button type="button" class="ui-button" data-icon="only" aria-label="복사">${icon('copy')}</button></div></div>`,
       stage: () =>

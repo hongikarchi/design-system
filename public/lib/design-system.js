@@ -5338,6 +5338,7 @@
 				},
 				slots: { children: "panel" },
 				tokens: [
+					"type/input-touch",
 					"type/label",
 					"type/small",
 					"font/mono",
@@ -16843,6 +16844,7 @@
 					"color/ink",
 					"color/line",
 					"type/body",
+					"type/input-touch",
 					"font/mono",
 					"space/2"
 				],
