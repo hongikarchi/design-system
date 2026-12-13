@@ -156,6 +156,7 @@ export const basics: Topic = {
       },
       labels: { start: '앞에', only: '아이콘만' },
       parts: { 글: 'label', 아이콘: 'icon' },
+      slots: { children: 'label', props: ['icon'] },
       tokens: [
         'color/surface',
         'color/hover',

@@ -166,6 +166,12 @@
             "글": "label",
             "아이콘": "icon"
           },
+          "slots": {
+            "children": "label",
+            "props": [
+              "icon"
+            ]
+          },
           "tokens": [
             "color/surface",
             "color/hover",
