@@ -543,6 +543,70 @@ ok(
   'consent list: clearing all keeps the required row, so allow-all shows some',
 );
 
+// ---- samples: the tree view is one Tab stop; the arrow keys move, open and close ----
+await cell('tree-view').scrollIntoViewIfNeeded();
+const tv = stage('tree-view').locator('.ui-tree-view');
+const tvAt = async () =>
+  String(
+    await page.evaluate(
+      "document.activeElement?.closest('.ui-tree-view') ? document.activeElement.querySelector('.ui-tree-view__name')?.textContent : ''",
+    ),
+  );
+const tvRow = (name: string) =>
+  tv.locator('.ui-tree-view__row', { has: page.locator(`.ui-tree-view__name:text-is("${name}")`) });
+const tvStops = () => tv.locator('.ui-tree-view__row[tabindex="0"]').count();
+ok(
+  (await tv.getAttribute('aria-label')) === '파일' &&
+    (await tvStops()) === 1 &&
+    (await tv.locator('[role=treeitem][aria-level="2"]').count()) > 0,
+  'tree view: a named tree of treeitems with their levels, one Tab stop',
+);
+await tv.locator('.ui-tree-view__row[tabindex="0"]').focus();
+const tvKeys: [string, string, string][] = [];
+const tvSteps: [string, string][] = [
+  ['ArrowDown', '평면도'],
+  ['ArrowRight', '평면도'],
+  ['ArrowRight', '1층 평면도'],
+  ['ArrowLeft', '평면도'],
+  ['ArrowLeft', '평면도'],
+  ['End', '모형'],
+  ['Home', '도면'],
+  ['End', '모형'],
+];
+for (const [key, want] of tvSteps) {
+  await page.keyboard.press(key);
+  tvKeys.push([key, want, await tvAt()]);
+}
+ok(
+  tvKeys.every(([, want, got]) => want === got) &&
+    (await tvRow('평면도').getAttribute('aria-expanded')) === 'false',
+  'tree view: down, right, left, home and end move, open and close ' +
+    tvKeys
+      .filter(([, w, g]) => w !== g)
+      .map(([k, w, g]) => `(${k}: ${g} not ${w})`)
+      .join(' '),
+);
+await page.keyboard.press('Tab');
+const tvLeft = (await tvAt()) === '';
+await page.keyboard.press('Shift+Tab');
+ok(
+  tvLeft && (await tvAt()) === '모형' && (await tvStops()) === 1,
+  'tree view: Tab leaves the tree, and Shift+Tab comes back to the row last reached',
+);
+await tvRow('모형').click();
+await tvRow('1:200 모형').click();
+ok(
+  (await tvRow('1:200 모형').getAttribute('aria-current')) === 'true' &&
+    (await tvRow('1:200 모형').getAttribute('tabindex')) === '0' &&
+    (await tvStops()) === 1,
+  'tree view: a picked leaf is current and is the Tab stop',
+);
+await tvRow('모형').click();
+ok(
+  (await tvRow('모형').getAttribute('tabindex')) === '0' && (await tvStops()) === 1,
+  'tree view: closing a branch over the Tab stop gives the stop to the branch',
+);
+
 // ---- samples: feedback ----
 await cell('toast').scrollIntoViewIfNeeded();
 await stage('toast').locator('.ui-button').click();
