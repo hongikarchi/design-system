@@ -1,4 +1,10 @@
-import { useState, type ChangeEvent, type ReactNode, type TextareaHTMLAttributes } from 'react';
+import {
+  useState,
+  type ChangeEvent,
+  type ReactNode,
+  type Ref,
+  type TextareaHTMLAttributes,
+} from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/form.css';
 import { cx, dataProps } from '../../lib/ui/react';
@@ -14,6 +20,7 @@ export interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   label?: ReactNode;
   /** The line below the field, left of the count; with `state="error"` it says what is wrong. */
   helperText?: ReactNode;
+  ref?: Ref<HTMLTextAreaElement>;
 }
 
 export function TextArea({

@@ -1,5 +1,6 @@
 import {
   Fragment,
+  useId,
   useRef,
   useState,
   type ChangeEvent,
@@ -26,7 +27,8 @@ const split = (v: string | undefined): Record<Seg, string> => {
   return { y, m, d };
 };
 
-/** The date the three boxes hold, or why they do not hold one (`null` while a box is still empty). */
+/** The date the three boxes hold, or why they do not hold one (`null` while a box is not yet full: a year being
+    retyped is not an error). */
 const check = ({ y, m, d }: Record<Seg, string>): { date?: Date; wrong?: string } | null => {
   const Y = +y,
     M = +m,
@@ -41,7 +43,7 @@ const check = ({ y, m, d }: Record<Seg, string>): { date?: Date; wrong?: string 
     dt.getDate() === D
   )
     return { date: dt };
-  if (!m || !d) return null;
+  if (y.length < 4 || !m || !d) return null;
   return { wrong: M < 1 || M > 12 ? '월은 1부터 12까지입니다' : `${M}월에는 ${D}일이 없습니다` };
 };
 
@@ -80,6 +82,7 @@ export function DateField({
   const parts = split(value ?? own);
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
   const off = state === 'disabled';
+  const labelId = useId();
   const set = (seg: Seg, v: string) => {
     const next = `${seg === 'y' ? v : parts.y}-${seg === 'm' ? v : parts.m}-${seg === 'd' ? v : parts.d}`;
     if (value === undefined) setOwn(next);
@@ -92,6 +95,7 @@ export function DateField({
   };
   const found = check(parts);
   const wrong = state === 'error' || Boolean(found?.wrong);
+  const invalid = wrong ? { 'aria-invalid': 'true' as const } : {};
   const keys = (i: number, seg: Seg) => (e: KeyboardEvent<HTMLInputElement>) => {
     const el = e.currentTarget;
     const k = ({ ArrowUp: 1, ArrowDown: -1 } as Record<string, number>)[e.key];
@@ -119,12 +123,19 @@ export function DateField({
     if (v.length >= max && i < 2) go(i + 1);
   };
   return (
-    <div className={cx('ui-date-field', className)} {...dataProps({ state })} {...rest}>
-      {label !== undefined && <span className="ui-label">{label}</span>}
-      <div
-        className="ui-input ui-date-field__box"
-        {...(wrong ? { 'aria-invalid': 'true' as const } : {})}
-      >
+    <div
+      className={cx('ui-date-field', className)}
+      {...dataProps({ state })}
+      role="group"
+      aria-labelledby={label !== undefined ? labelId : undefined}
+      {...rest}
+    >
+      {label !== undefined && (
+        <span className="ui-label" id={labelId}>
+          {label}
+        </span>
+      )}
+      <div className="ui-input ui-date-field__box" {...invalid}>
         {SEGS.map(({ seg, max, name }, i) => (
           <Fragment key={seg}>
             {i > 0 && <i>.</i>}
@@ -137,6 +148,7 @@ export function DateField({
               maxLength={max}
               value={parts[seg]}
               aria-label={name}
+              {...invalid}
               disabled={off}
               onChange={typed(i, seg, max)}
               onKeyDown={keys(i, seg)}
@@ -148,12 +160,11 @@ export function DateField({
           {found?.date && state !== 'error' ? `(${WD[found.date.getDay()]})` : ''}
         </span>
       </div>
-      {(helperText !== undefined || found?.wrong) && (
-        <span className="ui-help" {...(wrong ? { 'data-tone': 'error' } : {})}>
-          {wrong && uiIcon('alert', 's')}
-          {found?.wrong ?? helperText}
-        </span>
-      )}
+      {/* always there, so a screen reader hears the error when it comes */}
+      <span className="ui-help" aria-live="polite" {...(wrong ? { 'data-tone': 'error' } : {})}>
+        {wrong && uiIcon('alert', 's')}
+        {found?.wrong ?? helperText}
+      </span>
     </div>
   );
 }

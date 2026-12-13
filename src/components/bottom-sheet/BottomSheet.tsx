@@ -6,6 +6,7 @@ import {
   type HTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
+  type Ref,
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/feedback.css';
@@ -27,6 +28,7 @@ export interface BottomSheetProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   title?: ReactNode;
   /** The body: `BottomSheetOption`s for `actions`, the text for `content`. */
   children?: ReactNode;
+  ref?: Ref<HTMLDivElement>;
 }
 
 export function BottomSheet({
@@ -37,6 +39,7 @@ export function BottomSheet({
   children,
   className,
   onKeyDown,
+  ref,
   ...rest
 }: BottomSheetProps) {
   const box = useRef<HTMLDivElement>(null);
@@ -70,7 +73,12 @@ export function BottomSheet({
   return (
     <>
       <div
-        ref={box}
+        ref={(el) => {
+          // the component's own ref and the caller's, if any
+          box.current = el;
+          if (typeof ref === 'function') ref(el);
+          else if (ref) ref.current = el;
+        }}
         className={cx('ui-bottom-sheet ui-layer', className)}
         {...dataProps({ type })}
         role="dialog"

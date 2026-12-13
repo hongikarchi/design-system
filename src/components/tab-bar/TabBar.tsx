@@ -18,7 +18,7 @@ export interface TabBarItem {
     `false`, and always on the left rail) each place is named by its `aria-label` and `title`. */
 export interface TabBarProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   labels?: 'true' | 'false';
-  /** Whether the dot is drawn on the places marked `badge`; by default, whether any place is marked. */
+  /** `true` draws the dot on the places marked `badge`. */
   badge?: 'false' | 'true';
   side?: 'bottom' | 'left';
   /** The places, in order. */
@@ -35,7 +35,7 @@ export interface TabBarProps extends Omit<HTMLAttributes<HTMLElement>, 'children
 
 export function TabBar({
   labels = 'true',
-  badge,
+  badge = 'false',
   side = 'bottom',
   items,
   selected,
@@ -47,12 +47,11 @@ export function TabBar({
 }: TabBarProps) {
   const [own, setOwn] = useState(defaultSelected ?? items[0]?.id);
   const current = selected ?? own;
-  const dots = badge ?? (items.some((t) => t.badge) ? 'true' : 'false');
   const bare = labels === 'false' || side === 'left'; /* a rail has no room for words */
   return (
     <nav
       className={cx('ui-tab-bar', className)}
-      {...dataProps({ labels, badge: dots, side })}
+      {...dataProps({ labels, badge, side })}
       aria-label={name}
       {...rest}
     >
@@ -70,7 +69,7 @@ export function TabBar({
           }}
         >
           {uiIcon(t.icon)}
-          {dots === 'true' && t.badge && (
+          {badge === 'true' && t.badge && (
             <span className="ui-badge ui-tab-bar__badge" data-type="dot"></span>
           )}
           {!bare && <span>{t.label}</span>}

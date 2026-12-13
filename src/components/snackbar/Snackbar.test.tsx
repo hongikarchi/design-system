@@ -29,8 +29,8 @@ test('every variant is the registry markup, message and action', () => {
   }
 });
 
-test('without an action given there is no button', () => {
-  const html = renderToStaticMarkup(<Snackbar>저장했습니다</Snackbar>);
+test('a message with no answer says so with hasAction="false" and has no button', () => {
+  const html = renderToStaticMarkup(<Snackbar hasAction="false">저장했습니다</Snackbar>);
   expect(html).toContain('data-has-action="false"');
   expect(html).not.toContain('<button');
 });

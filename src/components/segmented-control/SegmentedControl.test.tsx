@@ -3,8 +3,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry, registryVariants, normalizeMarkup } from '../../lib/catalog/markup';
 import { SegmentedControl, type Segment } from './SegmentedControl';
 
-/** Markup with each tag's attributes lowercased and sorted, `x=""` as `x` and no self-closing slash, so React's
-    writing and the registry's compare by content. */
 const views: Segment[] = [
   { value: 'list', label: '목록' },
   { value: 'grid', label: '격자' },

@@ -484,6 +484,7 @@ dialog.ui-bottom-sheet,
 }
 .ui-bottom-sheet:not(dialog, [data-static]) {
   z-index: 50;
+  overflow: auto;
 }
 dialog.ui-bottom-sheet[open],
 .ui-bottom-sheet:not(dialog, [data-static]) {

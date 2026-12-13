@@ -9,7 +9,7 @@ const items: TabBarItem[] = [
   { id: 'news', label: '알림', icon: 'bell', badge: true },
   { id: 'settings', label: '설정', icon: 'settings' },
 ];
-const sample = (p: Record<string, any>) => <TabBar items={items} badge="false" {...p} />;
+const sample = (p: Record<string, any>) => <TabBar items={items} {...p} />;
 /** The registry's bar from its own root on: the left rail is drawn inside a demo box (div.demo-navigation-railbox). */
 const own = (html: string) => html.slice(html.indexOf('<nav class="ui-tab-bar"'));
 /** data-ui and data-pick are the registry's hooks for UI.init's pick; here the current place is React state. */
@@ -26,8 +26,9 @@ test('every variant is the registry bar, root and inner markup', () => {
     expect(renderToStaticMarkup(sample(v.changed))).toBe(bare(own(v.html)));
 });
 
-test('the dot follows the places marked, and a chosen place is current', () => {
-  const html = renderToStaticMarkup(<TabBar items={items} defaultSelected="news" />);
+test('with badge the dot is on the places marked, and a chosen place is current', () => {
+  expect(renderToStaticMarkup(<TabBar items={items} />)).not.toContain('ui-tab-bar__badge');
+  const html = renderToStaticMarkup(<TabBar items={items} badge="true" defaultSelected="news" />);
   expect(html).toContain('data-badge="true"');
   expect(html).toMatch(/aria-current="page">.*?<span class="ui-badge ui-tab-bar__badge"/);
 });

@@ -1,4 +1,11 @@
-import { useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useRef,
+  useState,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/form.css';
 import { cx, dataProps } from '../../lib/ui/react';
@@ -27,6 +34,7 @@ export interface SegmentedControlProps extends Omit<
   defaultValue?: string;
   /** Called with the value pressed or reached with the arrow keys. */
   onChange?: (value: string) => void;
+  ref?: Ref<HTMLDivElement>;
 }
 
 export function SegmentedControl({
@@ -38,6 +46,7 @@ export function SegmentedControl({
   onChange,
   className,
   onKeyDown,
+  ref,
   ...rest
 }: SegmentedControlProps) {
   const [own, setOwn] = useState(defaultValue ?? options[0]?.value);
@@ -67,7 +76,12 @@ export function SegmentedControl({
   };
   return (
     <div
-      ref={box}
+      ref={(el) => {
+        // the component's own ref and the caller's, if any
+        box.current = el;
+        if (typeof ref === 'function') ref(el);
+        else if (ref) ref.current = el;
+      }}
       className={cx('ui-segmented-control', className)}
       {...dataProps({ size, state })}
       role="radiogroup"

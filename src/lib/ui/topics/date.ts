@@ -72,7 +72,8 @@ const dateField = (p: Props, value = '2026-12-14') => {
   const [y, m, dd] = err
     ? ['2026', '02', '30']
     : [String(d.getFullYear()), pad(d.getMonth() + 1), pad(d.getDate())];
-  return `<div ${attrs('date-field', p)} data-ui="date-field"><span class="ui-label">제출일</span><div class="ui-input ui-date-field__box"${err ? ' aria-invalid="true"' : ''}><input data-seg="y" inputmode="numeric" maxlength="4" value="${y}" aria-label="년"${p.state === 'disabled' ? ' disabled' : ''}><i>.</i><input data-seg="m" inputmode="numeric" maxlength="2" value="${m}" aria-label="월"${p.state === 'disabled' ? ' disabled' : ''}><i>.</i><input data-seg="d" inputmode="numeric" maxlength="2" value="${dd}" aria-label="일"${p.state === 'disabled' ? ' disabled' : ''}><span class="ui-date-field__wd">${err ? '' : `(${WD[d.getDay()]})`}</span></div><span class="ui-help"${err ? ' data-tone="error"' : ''}>${err ? icon('alert', 's') + '2월에는 30일이 없습니다' : '↑ ↓ 키로 하나씩 바꿉니다'}</span></div>`;
+  const id = UI.uid('df');
+  return `<div ${attrs('date-field', p)} data-ui="date-field" role="group" aria-labelledby="${id}"><span class="ui-label" id="${id}">제출일</span><div class="ui-input ui-date-field__box"${err ? ' aria-invalid="true"' : ''}><input data-seg="y" inputmode="numeric" maxlength="4" value="${y}" aria-label="년"${err ? ' aria-invalid="true"' : ''}${p.state === 'disabled' ? ' disabled' : ''}><i>.</i><input data-seg="m" inputmode="numeric" maxlength="2" value="${m}" aria-label="월"${err ? ' aria-invalid="true"' : ''}${p.state === 'disabled' ? ' disabled' : ''}><i>.</i><input data-seg="d" inputmode="numeric" maxlength="2" value="${dd}" aria-label="일"${err ? ' aria-invalid="true"' : ''}${p.state === 'disabled' ? ' disabled' : ''}><span class="ui-date-field__wd">${err ? '' : `(${WD[d.getDay()]})`}</span></div><span class="ui-help" aria-live="polite"${err ? ' data-tone="error"' : ''}>${err ? icon('alert', 's') + '2월에는 30일이 없습니다' : '↑ ↓ 키로 하나씩 바꿉니다'}</span></div>`;
 };
 
 const pickerField = (value: string, open: boolean) => {
@@ -557,12 +558,14 @@ UI.part('date-field', (el) => {
       D >= 1 &&
       dt.getMonth() === M - 1 &&
       dt.getDate() === D;
-    box.setAttribute('aria-invalid', String(!ok && !!(m.value && d.value)));
+    /* wrong only once every box is full: a year being retyped is not an error yet */
+    const wrong = !ok && y.value.length === 4 && !!(m.value && d.value);
+    [box, y, m, d].forEach((x) => x.setAttribute('aria-invalid', String(wrong)));
     wd.textContent = ok ? `(${WD[dt.getDay()]})` : '';
-    if (ok) {
+    if (!wrong) {
       help.removeAttribute('data-tone');
       help.innerHTML = hint;
-    } else if (m.value && d.value) {
+    } else {
       help.dataset.tone = 'error';
       help.innerHTML =
         icon('alert', 's') +

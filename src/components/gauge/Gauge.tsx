@@ -18,8 +18,8 @@ function tick(limit: number) {
     src/lib/ui/topics/indicators.ts. Value and limit are percents of the ring (0 to 100); indicators.css draws the
     fill from --_at and --_max. */
 export interface GaugeProps extends HTMLAttributes<HTMLDivElement> {
-  /** `over` is past the limit: the fill turns the danger colour and the readout says so. Left out, it follows
-      `value` and `limit`. */
+  /** The shown state, for pictures and the Figma variant. The look follows `value` and `limit`: past the limit the
+      fill turns the danger colour and the readout says so (data-over), as the registry draws it. */
   state?: 'within' | 'over';
   /** The value, in percent. */
   value: number;
@@ -29,12 +29,20 @@ export interface GaugeProps extends HTMLAttributes<HTMLDivElement> {
   label?: string;
 }
 
-export function Gauge({ state, value, limit, label, className, style, ...rest }: GaugeProps) {
-  const over = (state ?? (value > limit ? 'over' : 'within')) === 'over';
+export function Gauge({
+  state = 'within',
+  value,
+  limit,
+  label,
+  className,
+  style,
+  ...rest
+}: GaugeProps) {
+  const over = value > limit;
   return (
     <div
       className={cx('ui-gauge', className)}
-      {...dataProps({ state: over ? 'over' : 'within', over: over ? '' : undefined })}
+      {...dataProps({ state, over: over ? '' : undefined })}
       role="meter"
       aria-valuemin={0}
       aria-valuemax={100}

@@ -1,4 +1,6 @@
 import {
+  useEffect,
+  useRef,
   useState,
   type ChangeEvent,
   type DragEvent,
@@ -61,6 +63,15 @@ export function FileUpload({
 }: FileUploadProps) {
   const [own, setOwn] = useState<UploadedFile[]>([]);
   const [over, setOver] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const refocus = useRef(false);
+  /* the cross is gone once the file is taken away: the focus goes to the file input that comes back */
+  useEffect(() => {
+    if (refocus.current && input.current) {
+      refocus.current = false;
+      input.current.focus();
+    }
+  });
   const shown = files ?? own;
   const take = (list: FileList | null) => {
     const got = list ? [...list] : [];
@@ -74,6 +85,9 @@ export function FileUpload({
       <div
         className={cx('ui-file-upload', className)}
         {...dataProps({ state: 'filled' })}
+        onDragOver={onDragOver}
+        onDragLeave={onDragLeave}
+        onDrop={onDrop}
         {...rest}
       >
         {first && (
@@ -88,6 +102,7 @@ export function FileUpload({
               type="button"
               aria-label={`${first.name} 빼기`}
               onClick={() => {
+                refocus.current = true;
                 if (files === undefined) setOwn([]);
                 onRemove?.();
               }}
@@ -120,6 +135,7 @@ export function FileUpload({
       {...rest}
     >
       <input
+        ref={input}
         type="file"
         className="ui-vh"
         multiple={multiple}

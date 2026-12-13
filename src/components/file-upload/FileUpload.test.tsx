@@ -3,8 +3,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry, registryVariants, normalizeMarkup } from '../../lib/catalog/markup';
 import { FileUpload } from './FileUpload';
 
-/** Markup with each tag's attributes lowercased and sorted, `x=""` as `x` and no self-closing slash, so React's
-    writing and the registry's compare by content. */
 const plan = [{ name: '평면도.pdf', size: '2.4MB' }];
 const sample = (p: Record<string, any>) => (
   <FileUpload hint="PDF, JPG / 20MB까지" files={p.state === 'filled' ? plan : undefined} {...p} />

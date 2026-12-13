@@ -12,11 +12,13 @@ import { cx, dataProps } from '../../lib/ui/react';
 
 /** 스낵바 (Snackbar): a short message with one answer, such as 되돌리기. Registry: `snackbar` in
     src/lib/ui/topics/feedback.ts. Shown while the caller renders it, inside a `div.ui-snackbar-region` that
-    feedback.css places at the bottom left of the window. With `onClose`, it leaves by itself after `duration` ms
+    feedback.css places at the bottom left of the window. With `onClose`, it leaves by itself after `duration` ms (5000, as
+    UI.snackbar)
     and then calls `onClose`, so the caller stops rendering it; pressing the action calls `onAction` and closes it
     at once. Without `onClose` it stays. */
 export interface SnackbarProps extends HTMLAttributes<HTMLDivElement> {
-  /** Whether it carries the action button; by default, whether `action` is given. */
+  /** Whether it carries the action button. `true` by default, as the catalogue; a message with no answer gives
+      `false`. */
   hasAction?: 'true' | 'false';
   /** The message. */
   children?: ReactNode;
@@ -28,16 +30,15 @@ export interface SnackbarProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export function Snackbar({
-  hasAction,
+  hasAction = 'true',
   children,
   action,
   onAction,
   onClose,
-  duration = 4000,
+  duration = 5000,
   className,
   ...rest
 }: SnackbarProps) {
-  const shown = hasAction ?? (action !== undefined ? 'true' : 'false');
   const [leaving, setLeaving] = useState(false);
   const close = useRef(onClose);
   close.current = onClose;
@@ -54,12 +55,12 @@ export function Snackbar({
   return (
     <div
       className={cx('ui-snackbar', leaving && 'is-leaving', className)}
-      {...dataProps({ 'has-action': shown })}
+      {...dataProps({ 'has-action': hasAction })}
       role="status"
       {...rest}
     >
       <span>{children}</span>
-      {shown === 'true' && (
+      {hasAction === 'true' && (
         <button
           type="button"
           className="ui-snackbar__action"

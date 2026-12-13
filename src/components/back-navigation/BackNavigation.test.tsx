@@ -11,6 +11,8 @@ test('the root matches the registry for the defaults and every single-prop varia
 
 test('each type is the registry button, icon and name', () => {
   for (const v of registryVariants('back-navigation').filter((x) => 'type' in x.changed)) {
+    // The registry's arrow-label sample also names the button in full (도면으로 돌아가기). The component leaves that
+    // to the caller on purpose: the visible name already names the button, so it adds no aria-label of its own.
     const label = v.changed.type === 'arrow-label' ? { 'aria-label': '도면으로 돌아가기' } : {};
     expect(
       renderToStaticMarkup(

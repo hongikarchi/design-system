@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry } from '../../lib/catalog/markup';
+import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
 import { Gauge } from './Gauge';
 
 test('the root matches the registry for the defaults and every single-prop variant', () => {
@@ -12,17 +12,26 @@ test('the root matches the registry for the defaults and every single-prop varia
   ).toEqual([]);
 });
 
-test('the state follows the value and the limit unless it is given', () => {
-  expect(renderToStaticMarkup(<Gauge value={54} limit={60} />)).toContain('data-state="within"');
-  const over = renderToStaticMarkup(<Gauge value={64} limit={60} label="건폐율" />);
-  expect(over).toMatch(/data-state="over" data-over=""/);
+test('every variant is the registry markup; past the limit it says so', () => {
+  // The registry's markup has line breaks between its parts and closes its svg shapes with `/>`; React writes no
+  // breaks and closes them with an end tag.
+  for (const v of registryVariants('gauge'))
+    expect(
+      normalizeMarkup(
+        renderToStaticMarkup(
+          <Gauge
+            {...v.changed}
+            value={v.changed.state === 'over' ? 64 : 54}
+            limit={60}
+            label="건폐율"
+          />,
+        ).replace(/<\/(path|line)>/g, ''),
+      ),
+    ).toBe(normalizeMarkup(v.html.replace(/>\s+</g, '><')));
+  const over = renderToStaticMarkup(<Gauge value={64} limit={60} />);
+  expect(over).toContain('data-over=""');
   expect(over).toContain('한도 60% 초과');
-  expect(over).toContain('style="--_at:64;--_max:60"');
-  expect(over).toContain('aria-valuenow="64" aria-label="건폐율"');
-});
-
-test('the limit tick is drawn where the registry draws it', () => {
-  expect(renderToStaticMarkup(<Gauge value={54} limit={60} />)).toContain(
-    'x1="61.1" y1="15.8" x2="64.8" y2="4.3"',
+  expect(renderToStaticMarkup(<Gauge state="over" value={54} limit={60} />)).not.toContain(
+    'data-over',
   );
 });
