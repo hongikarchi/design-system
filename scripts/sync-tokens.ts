@@ -111,12 +111,28 @@ const uiCss = [
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .matchAll(/([^{}]+)\{([^{}]*)\}/g),
 ].map((m) => [m[1]!, m[2]!] as const);
-/* a class named inside :not() is one the rule leaves out (ui.css's touch block), not one it styles */
+/* a class named inside :not() is one the rule leaves out (ui.css's touch block), not one it styles; the :not() may
+   hold brackets of its own, as in :not(:has(...)) */
+const withoutNot = (sel: string): string => {
+  let out = '';
+  for (let i = 0; i < sel.length;) {
+    if (!sel.startsWith(':not(', i)) {
+      out += sel[i++];
+      continue;
+    }
+    let depth = 0;
+    for (i += 4; i < sel.length; i++) {
+      if (sel[i] === '(') depth++;
+      else if (sel[i] === ')' && --depth === 0) break;
+    }
+    i++;
+  }
+  return out;
+};
 const ownInUi = (id: string): string[] =>
   uiCss
     .filter(([sel]) =>
-      sel
-        .replace(/:not\([^()]*\)/g, '')
+      withoutNot(sel)
         .split(',')
         .some((one) => {
           const classes = [...one.matchAll(/\.ui-[a-z0-9_-]+/g)].map((c) => c[0]);

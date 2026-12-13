@@ -27,8 +27,9 @@ const { values: a } = parseArgs({
 });
 const width = parseInt(a.width, 10);
 
-/** Targets that fall short and wait for #166's follow-up (growing them under a coarse pointer is a change of look, decided
-    apart), as `item|target`. The check fails on any other short target, and on one of these once it passes. */
+/** Targets that fall short and wait for the decision of issue #191 (growing them under a coarse pointer is a change
+    of look, decided apart), as `item|target`. The check fails on any other short target, and on one of these once it
+    passes. */
 const WAITING: Record<string, 'touching' | 'field' | 'covered'> = {
   // controls that touch their neighbours; ui.css leaves them out (an invisible area would take the next one's taps)
   'list|button.ui-list__row': 'touching',
@@ -74,6 +75,30 @@ const WAITING: Record<string, 'touching' | 'field' | 'covered'> = {
   'checkout-steps|button.ui-checkout-steps__step': 'touching',
   'regenerate|button.ui-regenerate__act': 'touching',
   'response-feedback|button.ui-response-feedback__btn': 'touching',
+  'access-level|button.ui-access-level__button': 'touching',
+  'announcement-bar|a.ui-gnb__item': 'touching',
+  'cart-item|button.ui-cart-item__remove': 'touching',
+  'dropdown-menu|a.ui-gnb__item': 'touching',
+  'dropdown-menu|button.ui-gnb__item': 'touching',
+  'emoji-reactions|button.ui-emoji-reactions__chip': 'touching',
+  'gnb|a.ui-gnb__item': 'touching',
+  'header-cta|a.ui-gnb__item': 'touching',
+  'kebab|button.ui-kebab': 'touching',
+  'language-switcher|a.ui-gnb__item': 'touching',
+  'mega-menu|a.ui-gnb__item': 'touching',
+  'mega-menu|button.ui-gnb__item': 'touching',
+  'nps-scale|button.ui-nps-scale__n[radio]': 'touching',
+  'payment-method|label.ui-payment-method': 'touching',
+  'sub-navigation|a.ui-gnb__item': 'touching',
+  'thumbs-rating|button.ui-thumbs-rating__btn': 'touching',
+  'utility-nav|a.ui-gnb__item': 'touching',
+  'week-strip|button.ui-inline-calendar__step': 'touching',
+  'week-strip|button.ui-week-strip__day': 'touching',
+  // buttons inside or right against a field: their area would take the field's own edge
+  'chip|button.ui-chip__remove': 'touching',
+  'color-picker|button.ui-color-picker__swatch': 'touching',
+  'invite-field|button.ui-chip__remove': 'touching',
+  'suggested-searches|button.ui-chip': 'touching',
   // text fields: an <input> or <textarea> carries no ::after and is not inside a <label>
   'slider|input': 'field',
   'number-stepper|input': 'field',
@@ -96,14 +121,13 @@ const WAITING: Record<string, 'touching' | 'field' | 'covered'> = {
   'coupon-field|input.ui-input': 'field',
   'prompt-input|textarea': 'field',
   'file-attachment|textarea': 'field',
-  // the hit area lies under a later box of the same part, or the control clips itself
-  'no-filter-results|button.ui-chip': 'covered',
+  // the hit area lies under a neighbouring box that is drawn above it (the next crumb, the bar above or below, the
+  // tour's own card); lifting the control would draw it over its neighbours, so only a visibly larger control helps
   'breadcrumb|a': 'covered',
   'breadcrumb|button': 'covered',
   'timeline|button.ui-button': 'covered',
   'utility-nav|a': 'covered',
   'sub-navigation|a.ui-sub-navigation__item': 'covered',
-  'logo-strip|div.ui-logo-strip__window[button]': 'covered',
   'product-tour|button.ui-button': 'covered',
 };
 
@@ -147,6 +171,11 @@ const MEASURE = `(w) => {
     host.append(box);
   }
   document.body.append(host);
+  // moving a sample restarts its entry animations; a box half faded in stacks over its neighbours for a moment,
+  // so the samples are measured settled (an endless animation cannot finish and is left running)
+  for (const an of document.getAnimations()) {
+    try { an.finish(); } catch {}
+  }
 
   const TARGET = 'button, a[href], summary, select, input:not([type=hidden]), textarea, [role=button], [role=tab], ' +
     '[role=radio], [role=checkbox], [role=switch], [role=option], [role=menuitem], [role=menuitemradio], [role=slider]';
@@ -209,17 +238,26 @@ const MEASURE = `(w) => {
         const there = document.elementFromPoint(x, y);
         if (n < half && !isTarget(there) && !outside(x, y)) f.short.push(name + ' (' + (there ? desc(there) : 'nothing') + ')');
       });
-      for (const [px, py] of [[0.25, 0.5], [0.75, 0.5], [0.5, 0.25], [0.5, 0.75]]) {
-        const x = r.left + r.width * px, y = r.top + r.height * py;
+      // its own box must stay its own: a quarter in from each side, and just inside each edge, where a neighbour's
+      // hit area drawn above it would reach first
+      const edge = 1.5;
+      for (const [x, y] of [
+        [r.left + r.width * 0.25, cy], [r.left + r.width * 0.75, cy], [cx, r.top + r.height * 0.25], [cx, r.top + r.height * 0.75],
+        [r.left + edge, cy], [r.right - edge, cy], [cx, r.top + edge], [cx, r.bottom - edge],
+      ]) {
         if (mine(x, y)) continue;
         const by = document.elementFromPoint(x, y);
         if (!isTarget(by)) continue; // lying under a part of the sample that is not pressed is its layout, not a steal
+        // under the other control's own visible box (a card's button over the card's link) the overlap is drawn on
+        // purpose; a steal is a point the other one takes with its invisible area only
+        const thief = [...owners].find((o) => o === by || o.contains(by)).getBoundingClientRect();
+        if (x >= thief.left && x < thief.right && y >= thief.top && y < thief.bottom) continue;
         f.stolen = true;
         f.short.push('taken by ' + desc(by));
       }
     }
   }
-  return out;
+  return { half, out };
 }`;
 
 const b = await launch();
@@ -233,16 +271,25 @@ if (!coarse) {
   process.exit(1);
 }
 if (a['no-rule']) await page.evaluate(call(DROP_RULE));
-const found: Found[] = await page.evaluate(call(MEASURE, width));
+const { half, out: found }: { half: number; out: Found[] } = await page.evaluate(
+  call(MEASURE, width),
+);
 await b.close();
 
+// nothing measured is no pass: the samples did not draw, or the hit size did not resolve
+if (!found.length || !(half > 0)) {
+  console.log(`FAIL nothing measured (${found.length} targets, half the hit size ${half}px)`);
+  process.exit(1);
+}
 const shortOf = (f: Found) => !f.covered && (f.short.length > 0 || f.stolen);
 const keyOf = (f: Found) => `${f.id}|${f.what}`;
-const bad = found.filter((f) => shortOf(f) && !(keyOf(f) in WAITING));
-const waiting = found.filter((f) => shortOf(f) && keyOf(f) in WAITING);
+// a target whose taps a neighbour takes fails even when it waits: waiting is for one too small, not one robbed
+const bad = found.filter((f) => f.stolen || (shortOf(f) && !(keyOf(f) in WAITING)));
+const waiting = found.filter((f) => !f.stolen && shortOf(f) && keyOf(f) in WAITING);
 const healed = Object.keys(WAITING).filter(
-  (k) => found.some((f) => keyOf(f) === k) && !waiting.some((f) => keyOf(f) === k),
+  (k) => found.some((f) => keyOf(f) === k) && !waiting.some((f) => keyOf(f) === k || f.stolen),
 );
+const stale = Object.keys(WAITING).filter((k) => !found.some((f) => keyOf(f) === k));
 const covered = found.filter((f) => f.covered);
 if (a.list)
   for (const f of found)
@@ -256,15 +303,16 @@ console.log(
 );
 for (const k of healed)
   console.log(`FAIL ${k} now reaches a finger's size: take it out of WAITING`);
+for (const k of stale) console.log(`FAIL ${k} is in WAITING but no sample has it: take it out`);
 const by = new Map<string, Found[]>();
 for (const f of bad) by.set(keyOf(f), [...(by.get(keyOf(f)) ?? []), f]);
 for (const [k, v] of by)
   console.log(
     `FAIL ${k} x${v.length}: ${[...new Set(v.flatMap((f) => f.short))].join(', ')} (reach ${v[0]!.reach.join(' ')})`,
   );
-if (!by.size && !healed.length) {
+if (!by.size && !healed.length && !stale.length) {
   console.log('OK');
   process.exit(0);
 }
-console.log(`${by.size + healed.length} problem(s)`);
+console.log(`${by.size + healed.length + stale.length} problem(s)`);
 process.exit(1);
