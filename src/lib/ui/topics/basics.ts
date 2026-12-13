@@ -281,6 +281,7 @@ export const basics: Topic = {
         danger: '나쁨',
       },
       parts: { 이름: 'label', 숫자: 'figure', 단위: 'unit', 변화: 'delta', 기준: 'time' },
+      slots: { children: 'figure', props: ['label', 'unit', 'delta', 'time'] },
       tokens: [
         'color/surface',
         'color/ink',
@@ -425,6 +426,8 @@ export const basics: Topic = {
       },
       labels: { rules: '구분선', hair: '가는 선', regular: '보통', compact: '촘촘히' },
       parts: { 줄: 'row', 이름: 'key', 값: 'value' },
+      /* slots: none; the rows come from a data prop, each with its name and value */
+      slots: {},
       tokens: [
         'color/ink',
         'color/ink-3',
