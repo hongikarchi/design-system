@@ -20,9 +20,11 @@ export interface AppFrameProps extends HTMLAttributes<HTMLDivElement> {
   /** An icon rail at the far left, `--screen-rail` wide, filled with `railContent` (a TabBar with `side="left"`).
       PC form only. */
   rail?: 'false' | 'true';
-  /** The side column (`--screen-side` wide): the places of the program, a nav. PC form only. */
+  /** The side column (`--screen-side` wide): the places of the program, a nav. PC form only. Not drawn when not given;
+      the screen then takes its room. */
   side?: ReactNode;
-  /** The top bar over the screen; on a phone, the screen's sticky header. */
+  /** The top bar over the screen; on a phone, the screen's sticky header. Not drawn when not given; the screen then
+      reaches the top. */
   topBar?: ReactNode;
   /** The column at the right, shown with `aside="right"`. */
   asideContent?: ReactNode;
@@ -33,6 +35,10 @@ export interface AppFrameProps extends HTMLAttributes<HTMLDivElement> {
   /** The screen. */
   children?: ReactNode;
 }
+
+/** Whether a slot was filled: nothing, `false` and an empty string draw no column or bar. */
+const given = (node: ReactNode): boolean =>
+  node !== undefined && node !== null && node !== false && node !== '';
 
 export function AppFrame({
   form = 'pc',
@@ -50,8 +56,8 @@ export function AppFrame({
   return (
     <div className={cx('ui-app-frame', className)} {...dataProps({ form, aside, rail })} {...rest}>
       {rail === 'true' && <div className="ui-app-frame__rail">{railContent}</div>}
-      <nav className="ui-app-frame__side">{side}</nav>
-      <header className="ui-app-frame__top">{topBar}</header>
+      {given(side) && <nav className="ui-app-frame__side">{side}</nav>}
+      {given(topBar) && <header className="ui-app-frame__top">{topBar}</header>}
       <main className="ui-app-frame__screen">{children}</main>
       {aside === 'right' && <aside className="ui-app-frame__aside">{asideContent}</aside>}
       {form !== 'pc' && <div className="ui-app-frame__tab-bar">{tabBar}</div>}

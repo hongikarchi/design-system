@@ -14,7 +14,7 @@ test('the root matches the registry for the defaults and every single-prop varia
   ).toEqual([]);
 });
 
-test('the side, the top bar and the screen are always there; the aside and the rail only when asked', () => {
+test('the side, the top bar and the screen are drawn when given; the aside and the rail only when asked', () => {
   const html = renderToStaticMarkup(
     <AppFrame side="곳" topBar="막대" asideContent="자세히" railContent="줄" tabBar="탭">
       화면
@@ -26,9 +26,28 @@ test('the side, the top bar and the screen are always there; the aside and the r
   expect(renderToStaticMarkup(<AppFrame aside="right" asideContent="자세히" />)).toContain(
     '<aside class="ui-app-frame__aside">자세히</aside>',
   );
-  expect(renderToStaticMarkup(<AppFrame rail="true" railContent="줄" />)).toMatch(
+  expect(renderToStaticMarkup(<AppFrame rail="true" railContent="줄" side="곳" />)).toMatch(
     /^<div[^>]*><div class="ui-app-frame__rail">줄<\/div><nav/,
   );
+});
+
+test('a side column or a top bar not given is not drawn, so the screen takes its room', () => {
+  expect(renderToStaticMarkup(<AppFrame>화면</AppFrame>)).toBe(
+    '<div class="ui-app-frame" data-form="pc" data-aside="none" data-rail="false"><main class="ui-app-frame__screen">화면</main></div>',
+  );
+  expect(renderToStaticMarkup(<AppFrame side="곳">화면</AppFrame>)).not.toContain(
+    'ui-app-frame__top',
+  );
+  expect(renderToStaticMarkup(<AppFrame topBar="막대">화면</AppFrame>)).not.toContain(
+    'ui-app-frame__side',
+  );
+  expect(
+    renderToStaticMarkup(
+      <AppFrame side={false} topBar="">
+        화면
+      </AppFrame>,
+    ),
+  ).not.toMatch(/__side|__top/);
 });
 
 test('the tab bar is drawn last in the phone and auto forms, never in the PC form', () => {
