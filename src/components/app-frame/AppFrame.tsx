@@ -30,6 +30,10 @@ export interface AppFrameProps extends HTMLAttributes<HTMLDivElement> {
   asideContent?: ReactNode;
   /** The icon rail, shown with `rail="true"`. */
   railContent?: ReactNode;
+  /** What a screen reader calls the side column, as the catalogue's markup does. */
+  sideLabel?: string;
+  /** What a screen reader calls the aside, as the catalogue's markup does. */
+  asideLabel?: string;
   /** The tab bar at the bottom of the phone form (a TabBar with `side="bottom"`); not drawn with `form="pc"`. */
   tabBar?: ReactNode;
   /** The screen. */
@@ -50,6 +54,8 @@ export function AppFrame({
   asideContent,
   railContent,
   tabBar,
+  sideLabel = '곳',
+  asideLabel = '자세히',
   children,
   className,
   ...rest
@@ -57,10 +63,18 @@ export function AppFrame({
   return (
     <div className={cx('ui-app-frame', className)} {...dataProps({ form, aside, rail })} {...rest}>
       {rail === 'true' && <div className="ui-app-frame__rail">{railContent}</div>}
-      {given(side) && <nav className="ui-app-frame__side">{side}</nav>}
+      {given(side) && (
+        <nav className="ui-app-frame__side" aria-label={sideLabel}>
+          {side}
+        </nav>
+      )}
       {given(topBar) && <header className="ui-app-frame__top">{topBar}</header>}
       <main className="ui-app-frame__screen">{children}</main>
-      {aside === 'right' && <aside className="ui-app-frame__aside">{asideContent}</aside>}
+      {aside === 'right' && (
+        <aside className="ui-app-frame__aside" aria-label={asideLabel}>
+          {asideContent}
+        </aside>
+      )}
       {form !== 'pc' && <div className="ui-app-frame__tab-bar">{tabBar}</div>}
     </div>
   );
