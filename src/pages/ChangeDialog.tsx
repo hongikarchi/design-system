@@ -17,6 +17,8 @@ import { go, hrefOf, to, type Place } from '../lib/program/nav';
 import {
   changeDiff,
   deleteDiff,
+  keepDiff,
+  suggestedName,
   makeSystem,
   partDiff,
   deletedValue,
@@ -36,7 +38,7 @@ const titles: Record<OtherWrite, string> = {
   map: '대응 파일 저장',
   'create-system': '빈 디자인 시스템 만들기',
   apply: `프리셋 적용: ${preset.name}`,
-  keep: '디자인 시스템에 넣기: --color-point',
+  keep: '디자인 시스템에 넣기',
   delete: `${deletedValue} 지우기`,
 };
 const isOther = (st: string | undefined): st is OtherWrite => !!st && st in titles;
@@ -74,9 +76,11 @@ export default function ChangeDialog({ place }: { place: Place }) {
       ? deleteDiff(place.item ?? deletedValue)
       : st === 'part'
         ? partDiff(place.item ?? 'select')
-        : isOther(st)
-          ? otherDiffs[st]
-          : changeDiff(changed);
+        : st === 'keep'
+          ? keepDiff(place.item ?? '#ff4d1a')
+          : isOther(st)
+            ? otherDiffs[st]
+            : changeDiff(changed);
   const cancel = (
     <Button variant="secondary" data-figma="button:cancel" {...to(back, 'close')}>
       취소
@@ -118,9 +122,11 @@ export default function ChangeDialog({ place }: { place: Place }) {
                   ? `${place.item ?? deletedValue} 지우기`
                   : st === 'part'
                     ? `${titles.part}: ${place.item ?? 'select'}`
-                    : isOther(st)
-                      ? titles[st]
-                      : `${changed} 바꾸기`
+                    : st === 'keep'
+                      ? `${titles.keep}: ${suggestedName[place.item ?? '#ff4d1a']}`
+                      : isOther(st)
+                        ? titles[st]
+                        : `${changed} 바꾸기`
               }`}{' '}
           <Tag>
             {uiIcon('branch', 's')}

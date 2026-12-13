@@ -1,6 +1,7 @@
 /* 값 (Values): the values of one group at a time (docs/SPEC.md, "값"). The state is the group shown (`type`, `space`,
    `radius`, `line`, `other`; colour without one), or `no-results` (a search with no match), `edit` (바꾸기 with the
    colour field open), `add` (값 추가), `no-design-system`. */
+import { useState } from 'react';
 import { Badge } from '../components/badge/Badge';
 import { Button } from '../components/button/Button';
 import { Chip } from '../components/chip/Chip';
@@ -60,9 +61,23 @@ export default function Values({ place }: { place: Place }) {
       ? (state as Group)
       : (at?.group ?? 'color');
   useScrollTo(at && `row:${at.name}`);
-  const query = state === 'no-results' ? '--colour-brand' : '';
-  const count = (g: Group) => (empty && g === group ? 0 : valuesOf(g).length);
-  const rows = empty ? [] : valuesOf(group);
+  /* the search filters every group by name; `no-results` is a search for a name no value has */
+  /* what was typed holds across the group tabs; another state (from 예시 상태 or an address) starts from its own */
+  const along = !state || groups.some((g) => g.id === state) ? 'groups' : state;
+  const [search, setSearch] = useState<{ along: string; text: string }>();
+  const typed = search?.along === along ? search.text : undefined;
+  const setTyped = (text: string) => setSearch({ along, text });
+  const query = typed ?? (state === 'no-results' ? '--colour-brand' : '');
+  const found = (g: Group) =>
+    valuesOf(g).filter((v) => v.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const count = (g: Group) => (empty && g === group ? 0 : found(g).length);
+  const rows = empty ? [] : found(group);
+  /* the other groups where the search finds values, named when this one has none */
+  const elsewhere = groups.filter((g) => g.id !== group && count(g.id) > 0);
+  const clear = () => {
+    setTyped('');
+    if (state === 'no-results') go({ screen: 'values' }, 'replace');
+  };
   /* `add-exists`: 값 추가 refused before the preview, the name being taken (value_exists) */
   const adding = state === 'add' || state === 'add-exists';
   /* the row that changed outside the program while this screen was open (SPEC, "The frame") */
@@ -88,7 +103,9 @@ export default function Values({ place }: { place: Place }) {
           <SearchBar
             shape="box"
             placeholder="이름으로 찾기"
-            defaultValue={query}
+            value={query}
+            onChange={(e) => setTyped(e.target.value)}
+            onClear={clear}
             aria-label="값 이름으로 찾기"
             data-figma="field:search"
           />
@@ -133,7 +150,7 @@ export default function Values({ place }: { place: Place }) {
           <FirstUseEmpty action={add} data-figma="section:empty">
             이 묶음에는 값이 없습니다.
           </FirstUseEmpty>
-        ) : query ? (
+        ) : query && !rows.length ? (
           <NoSearchResults
             query={query}
             data-figma="section:no-results"
@@ -141,13 +158,18 @@ export default function Values({ place }: { place: Place }) {
               <Button
                 variant="secondary"
                 data-figma="button:clear-search"
-                {...to({ screen: 'values' })}
+                data-to={frameName({ screen: 'values' })}
+                onClick={clear}
               >
                 검색 지우기
               </Button>
             }
           >
-            이 이름의 값이 없습니다
+            {elsewhere.length
+              ? `이 묶음에는 이 이름의 값이 없습니다. ${elsewhere
+                  .map((g) => `${g.ko} ${count(g.id)}개`)
+                  .join(', ')}에 있습니다`
+              : '이 이름의 값이 없습니다'}
           </NoSearchResults>
         ) : (
           <Table

@@ -43,7 +43,12 @@ const flows = [
     at('디자인 시스템 없음', { screen: 'overview', state: 'no-design-system' }),
     at('대응 파일', { screen: 'map' }),
     at('프리셋 (대상)', { screen: 'presets', state: 'apply' }),
-    at('빈 디자인 시스템 만들기', { screen: 'overview', dialog: 'change', dstate: 'create' }),
+    at('빈 디자인 시스템 만들기', {
+      screen: 'overview',
+      state: 'no-design-system',
+      dialog: 'change',
+      dstate: 'create-system',
+    }),
     at('코드에서 찾기', { screen: 'from-code' }),
   ],
   [

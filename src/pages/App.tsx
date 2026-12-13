@@ -7,6 +7,7 @@ import './app.css';
 import { AppFrame } from '../components/app-frame/AppFrame';
 import { Banner } from '../components/banner/Banner';
 import { Divider } from '../components/divider/Divider';
+import { DropdownMenu, DropdownMenuItem } from '../components/dropdown-menu/DropdownMenu';
 import { List, ListItem } from '../components/list/List';
 import { StatusDot } from '../components/status-dot/StatusDot';
 import { StickyHeader } from '../components/sticky-header/StickyHeader';
@@ -14,7 +15,12 @@ import { Tag } from '../components/tag/Tag';
 import { Toast } from '../components/toast/Toast';
 import { Tooltip, TooltipAnchor } from '../components/tooltip/Tooltip';
 import { TreeView, type TreeNode } from '../components/tree-view/TreeView';
+import { frameGroups } from '../lib/program/frames';
 import {
+  frameName,
+  go,
+  hrefOf,
+  projectIdOf,
   projectScreens,
   screens,
   to,
@@ -99,9 +105,59 @@ function Side({ place }: { place: Place }) {
   );
 }
 
+/** The sample states of the screen shown (src/lib/program/frames.ts): its own, its dialogs', and, on a project's
+    screen, the ones every screen shares. A way to see each state without an address, for the person checking the
+    front; not part of the program, so it is left out of automated captures (the Figma frames). */
+/** A sample state on the project it is drawn on (the frames name none: the first project, or the state's own), so
+    that it opens as its picture whichever project is open. */
+const drawnOn = (p: Place): Place => ({ ...p, project: projectIdOf(p) });
+
+function StateSwitcher({ place }: { place: Place }) {
+  if (navigator.webdriver) return null;
+  const inProject = (projectScreens as string[]).includes(place.screen);
+  const here = frameName(place);
+  const shared = (ko: string) => ko === '모든 화면 공통';
+  /* the screen's own states first, then the ones every screen shares, then its dialogs' */
+  const rank = (ko: string, p: Place) => (p.dialog ? 2 : shared(ko) ? 1 : 0);
+  const items = frameGroups
+    .flatMap((g) =>
+      g.frames
+        .filter((f) => (shared(g.ko) ? inProject : f.place.screen === place.screen))
+        .map((f) => ({
+          ko: f.place.dialog || shared(g.ko) ? `${shared(g.ko) ? '공통' : g.ko} · ${f.ko}` : f.ko,
+          p: drawnOn(shared(g.ko) ? { ...f.place, screen: place.screen } : f.place),
+          r: rank(g.ko, f.place),
+        })),
+    )
+    .sort((a, b) => a.r - b.r);
+  if (items.length < 2) return null;
+  return (
+    <DropdownMenu
+      trigger="예시 상태"
+      align="end"
+      menuLabel="이 화면의 예시 상태"
+      data-figma="menu:states"
+    >
+      {items.map(({ ko, p }) => (
+        <DropdownMenuItem
+          key={hrefOf(p)}
+          href={hrefOf(p)}
+          {...(frameName(p) === here ? { 'aria-current': 'true' } : {})}
+          onClick={(e) => {
+            e.preventDefault();
+            go(p);
+          }}
+        >
+          {ko}
+        </DropdownMenuItem>
+      ))}
+    </DropdownMenu>
+  );
+}
+
 /** The top bar: the open project, its root, layout and branch, and AI access. `layout` overrides the project's
     (none, on a project with no design system yet). */
-function Top({ aiOff, project }: { aiOff: boolean; project: SampleProject }) {
+function Top({ aiOff, project, place }: { aiOff: boolean; project: SampleProject; place: Place }) {
   return (
     <>
       <StickyHeader scrolled="false" data-figma="section:project">
@@ -125,6 +181,7 @@ function Top({ aiOff, project }: { aiOff: boolean; project: SampleProject }) {
           Claude와 Codex가 이 프로그램을 쓸 수 있는지
         </Tooltip>
       </TooltipAnchor>
+      <StateSwitcher place={place} />
     </>
   );
 }
@@ -146,7 +203,7 @@ export default function App() {
     <>
       <AppFrame
         side={<Side place={place} />}
-        topBar={<Top aiOff={aiOff} project={project} />}
+        topBar={<Top aiOff={aiOff} project={project} place={place} />}
         aside={aside ? 'right' : 'none'}
         asideContent={aside}
         data-figma="app-frame:window"
@@ -161,7 +218,8 @@ export default function App() {
             AI 연결이 꺼져 있습니다
           </Banner>
         )}
-        <Screen place={place} />
+        {/* a screen of another project starts afresh */}
+        <Screen key={project.id} place={place} />
       </AppFrame>
       {place.state === 'agent-notice' && (
         <Toast data-figma="toast:agent" {...to({ screen: 'activity' })}>
