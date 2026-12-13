@@ -277,6 +277,13 @@ node scripts/export-catalog.ts            writes src/lib/catalog/catalog.json, m
 node scripts/export-figma-variables.ts    writes public/figma/variables.json, variables-<mode>.json
 ```
 
+An item's `tokens` list is written by `node scripts/sync-tokens.ts` from the roles its own stylesheet block uses (and
+the shared pieces before a topic's first block), not by hand; terms (`kind: 'term'`) and the lists their files mark as
+set by hand are left alone. A role the item has only through another component inside it, or through a shared piece
+of `ui.css`, is that component's or piece's; an item styled in `ui.css` itself (`.ui-icon`) takes the rules that name
+only its own class there. Where one mark names two items, each takes the rules that name its class. `npm run check`
+fails while a list is out of step (`tests/sync-tokens.test.ts`).
+
 The checks (registry and cell fit, the look rules, themes, the drawing probes) and how to run them
 are listed once, in `scripts/check/README.md`. A look line judged acceptable carries
 `/* look: ok, <reason> */`.

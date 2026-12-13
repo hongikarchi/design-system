@@ -468,7 +468,6 @@ export const listViews: Topic = {
       /* the head's author name and the fields come from data props; who and time are the caller's to fill */
       slots: { props: ['who', 'time'] },
       tokens: [
-        'color/ground-2',
         'color/hover',
         'color/ink',
         'color/ink-2',
@@ -483,7 +482,6 @@ export const listViews: Topic = {
         'space/4',
         'space/5',
         'radius/s',
-        'radius/pill',
         'line/hair',
         'motion/fast',
       ],
@@ -573,6 +571,7 @@ export const listViews: Topic = {
         'type/label',
         'type/small',
         'font/mono',
+        'space/1',
         'space/2',
         'line/hair',
       ],
@@ -658,7 +657,6 @@ export const listViews: Topic = {
         'color/line-2',
         'type/label',
         'type/small',
-        'space/2',
         'line/hair',
       ],
       wide: true,

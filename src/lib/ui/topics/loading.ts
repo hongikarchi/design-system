@@ -290,7 +290,7 @@ export const loading: Topic = {
         '끝남 글': 'done-label',
       },
       slots: { children: 'label', props: ['busy-label', 'done-label'] },
-      tokens: ['color/danger', 'space/1', 'space/2', 'motion/fast', 'motion/ease'],
+      tokens: ['space/1', 'space/2', 'motion/fast', 'motion/ease'],
       render: (p) =>
         busyButton(
           p,
