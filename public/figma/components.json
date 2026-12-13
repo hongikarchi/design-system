@@ -748,6 +748,23 @@
    ]
   },
   {
+   "id": "tabular",
+   "component": "Basics / Tabular figures",
+   "css": [
+    "src/tokens/ui/tokens.raw.css",
+    "src/tokens/ui/tokens.semantic.css",
+    "src/lib/ui/ui.css",
+    "src/lib/ui/topics/basics.css"
+   ],
+   "variants": [
+    {
+     "figma": "",
+     "changed": {},
+     "html": "<ul class=\"ui-tabular demo-basics-counts\"><li><span>사진</span><span>1,111</span></li><li><span>도면</span><span>8,808</span></li><li><span>문서</span><span>4,170</span></li><li><span>합계</span><span>14,089</span></li></ul>"
+    }
+   ]
+  },
+  {
    "id": "text-field",
    "component": "Form / Text field",
    "css": [

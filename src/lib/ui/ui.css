@@ -106,6 +106,12 @@ svg {
   font-family: var(--font-mono);
   letter-spacing: 0;
 }
+/* tabular figures: every digit one width, so numbers in stacked lines keep their places and a changing number does
+   not shift; any element that holds numbers may carry it (a list, a line of details, a counter). Where the
+   numbers stand (right-aligned or not) stays with the layout. */
+.ui-tabular {
+  font-variant-numeric: tabular-nums;
+}
 .ui-vh {
   position: absolute;
   width: 1px;
