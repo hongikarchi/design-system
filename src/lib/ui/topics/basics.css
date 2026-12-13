@@ -323,7 +323,9 @@
    Figma: Basics / List   Leading=None|Icon|Avatar  Density=Regular|Compact  State=Default|Hover|Selected|Disabled (of the second row)
    Rounded rows without rules between them. The current row: faint ground, weight 600, no side bar.
    A row that cannot be chosen is drawn like a menu's unavailable option (.ui-opt): marks in ink-4, no ground,
-   a lock where the chevron was; its reason is one small line under the title in ink-3, so it stays readable. */
+   a lock where the chevron was; its reason is one small line under the title in ink-3, so it stays readable.
+   Such a row: aria-disabled="true" on .ui-list__row, the title and .ui-list__reason inside .ui-list__text, the
+   lock as the trailing icon. */
 .ui-list {
   display: flex;
   flex-direction: column;
@@ -364,7 +366,11 @@
   display: flex;
   flex-direction: column;
   gap: 0.0625rem;
-  padding: var(--space-1) 0;
+  padding: 0.125rem 0;
+}
+.ui-list[data-density='compact'] .ui-list__text {
+  gap: 0;
+  padding: 0;
 }
 .ui-list__reason {
   font-size: var(--type-small);
@@ -401,7 +407,9 @@
   cursor: default;
 }
 .ui-list__row[aria-disabled='true'] > .ui-icon,
-.ui-list__row[aria-disabled='true'] .ui-list__meta {
+.ui-list__row[data-state='disabled'] > .ui-icon,
+.ui-list__row[aria-disabled='true'] .ui-list__meta,
+.ui-list__row[data-state='disabled'] .ui-list__meta {
   color: var(--color-ink-4);
 }
 

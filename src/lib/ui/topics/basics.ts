@@ -281,7 +281,7 @@ export const basics: Topic = {
       en: 'List',
       also: ['목록', '리스트 아이템'],
       keywords: ['한 줄씩 쌓인 것', '줄 목록', '오른쪽 화살표가 있는 줄'],
-      use: '같은 종류를 한 줄씩 세워 보여 줄 때. 고를 수 없는 줄은 그 까닭을 한 줄로 붙인다.',
+      use: '같은 종류를 한 줄씩 세워 보여 줄 때. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.',
       props: {
         leading: ['none', 'icon', 'avatar'],
         density: ['regular', 'compact'],
@@ -294,7 +294,14 @@ export const basics: Topic = {
         avatar: '아바타',
         disabled: '고를 수 없음',
       },
-      parts: { 앞머리: 'leading', 제목: 'title', 까닭: 'reason', 곁글: 'meta', 꼬리: 'trailing' },
+      parts: {
+        앞머리: 'leading',
+        '글 묶음': 'text',
+        제목: 'title',
+        까닭: 'reason',
+        곁글: 'meta',
+        꼬리: 'trailing',
+      },
       tokens: [
         'color/hover',
         'color/press',
