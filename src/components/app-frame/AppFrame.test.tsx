@@ -21,14 +21,22 @@ test('the side, the top bar and the screen are drawn when given; the aside and t
     </AppFrame>,
   );
   expect(html).toBe(
-    '<div class="ui-app-frame" data-form="pc" data-aside="none" data-rail="false"><nav class="ui-app-frame__side">곳</nav><header class="ui-app-frame__top">막대</header><main class="ui-app-frame__screen">화면</main></div>',
+    '<div class="ui-app-frame" data-form="pc" data-aside="none" data-rail="false"><nav class="ui-app-frame__side" aria-label="곳">곳</nav><header class="ui-app-frame__top">막대</header><main class="ui-app-frame__screen">화면</main></div>',
   );
   expect(renderToStaticMarkup(<AppFrame aside="right" asideContent="자세히" />)).toContain(
-    '<aside class="ui-app-frame__aside">자세히</aside>',
+    '<aside class="ui-app-frame__aside" aria-label="자세히">자세히</aside>',
   );
   expect(renderToStaticMarkup(<AppFrame rail="true" railContent="줄" side="곳" />)).toMatch(
     /^<div[^>]*><div class="ui-app-frame__rail">줄<\/div><nav/,
   );
+});
+
+test('a caller may name the side column and the aside', () => {
+  const named = renderToStaticMarkup(
+    <AppFrame side="곳" aside="right" sideLabel="프로젝트" asideLabel="값 자세히" />,
+  );
+  expect(named).toContain('<nav class="ui-app-frame__side" aria-label="프로젝트">');
+  expect(named).toContain('<aside class="ui-app-frame__aside" aria-label="값 자세히">');
 });
 
 test('a side column or a top bar not given is not drawn, so the screen takes its room', () => {
