@@ -20107,6 +20107,13 @@
             "header": "제목 묶음",
             "body": "내용 영역"
           },
+          "slots": {
+            "children": "body",
+            "props": [
+              "header",
+              "bleed"
+            ]
+          },
           "tokens": [
             "color/ground",
             "color/ink",
@@ -20236,6 +20243,12 @@
           "parts": {
             "title": "쪽 제목",
             "lead": "한 줄"
+          },
+          "slots": {
+            "props": [
+              "title",
+              "lead"
+            ]
           },
           "tokens": [
             "color/ink-2",

@@ -29,10 +29,11 @@ test('the page carries the frame and the mode for every variant, and the title b
     const want = rootOf(section(v.html));
     // template-specimen and data-template name the passing template the catalogue draws its sample with; a React
     // page is no template.
+    const { 'data-template': _t, ...data } = want.data;
     expect(rootOf(section(got))).toEqual({
       tag: 'section',
       classes: want.classes.filter((c) => c !== 'template-specimen'),
-      data: { 'data-frame': want.data['data-frame'], 'data-mode': want.data['data-mode'] },
+      data,
     });
     expect(main(got)).toBe(main(v.html));
   }
@@ -46,5 +47,11 @@ test('a bleed picture goes behind the page; className and the rest go to the sta
     '<div class="layout-stage cover"><section class="layout-page" data-frame="wide" data-mode="dark">' +
       '<div class="layout-bleed"><div class="shade"></div></div>' +
       '<div class="layout-main"><div class="layout-body"></div></div></section></div>',
+  );
+});
+
+test('a 16:9 page of a document takes the deeper side margin', () => {
+  expect(renderToStaticMarkup(<LayoutPage frame="wide" inset="document" />)).toContain(
+    '<section class="layout-page" data-frame="wide" data-mode="light" data-inset="document">',
   );
 });
