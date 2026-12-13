@@ -2060,32 +2060,46 @@
 		say();
 	});
 	// src/lib/ui/number-text.ts
-	/** `12480` as `12,480`; a leading minus is kept. */
-	var groupDigits = (s) => s.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-	var ascii = (s) => s.replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 65248)).replace(/－/g, "-");
+	/** The whole part of `s` grouped by threes, the point and what follows it left as they are: `12480.25` is
+	`12,480.25`. A leading minus is kept. */
+	var groupDigits = (s) => {
+		const at = s.indexOf(".");
+		return (at < 0 ? s : s.slice(0, at)).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (at < 0 ? "" : s.slice(at));
+	};
+	/** Full-width digits as digits, and every minus sign as `-`. */
+	var plain = (s) => s.replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 65248)).replace(/[−－]/g, "-");
 	var digitsOf = (s) => s.replace(/\D/g, "");
-	/** Why an entry is refused, or '' when it is a whole number (digits, commas, spaces, and a leading minus if taken). */
-	function refusal(raw, min) {
-		const text = ascii(raw);
+	/** Why an entry is refused, or '' when it is a number the field takes. */
+	function refusal(raw, min, decimals = 0) {
+		const text = plain(raw);
 		const rest = (min < 0 ? text.replace(/^\s*-/, "") : text).replace(/[\d,\s]/g, "");
-		if (!rest) return "";
-		if (rest.includes(".")) return "정수만 쓸 수 있습니다";
-		if (min >= 0 && /^-+$/.test(rest)) return `${groupDigits(String(min))}보다 작을 수 없습니다`;
-		return "숫자만 쓸 수 있습니다";
+		const points = (rest.match(/\./g) || []).length;
+		const other = rest.replace(/\./g, "");
+		if (other) {
+			if (min >= 0 && /^-+$/.test(other) && /^\s*-/.test(text)) return `${groupDigits(String(min))}보다 작을 수 없습니다`;
+			return "숫자만 쓸 수 있습니다";
+		}
+		if (points && !decimals) return "정수만 쓸 수 있습니다";
+		if (points > 1) return "소수점은 하나만 쓸 수 있습니다";
+		if (points && digitsOf(text.slice(text.indexOf("."))).length > decimals) return `소수점 아래 ${decimals}자리까지 쓸 수 있습니다`;
+		return "";
 	}
 	/** The field's text after an edit: `raw` as the input holds it, `at` its caret, `before` the text before the edit. */
-	function tidyNumber(raw, at, min, before) {
-		const text = ascii(raw);
-		const why = refusal(text, min);
+	function tidyNumber(raw, at, min, before, decimals = 0) {
+		const text = plain(raw);
+		const why = refusal(text, min, decimals);
 		if (why) return {
 			text: before,
 			caret: Math.max(0, at - (text.length - before.length)),
 			refused: why
 		};
 		const minus = min < 0 && /^\s*-/.test(text) ? "-" : "";
-		const all = digitsOf(text), kept = all.replace(/^0+(?=\d)/, ""), value = minus + groupDigits(kept), left = digitsOf(text.slice(0, at)).length, keep = left - Math.min(all.length - kept.length, left);
+		const point = text.indexOf(".");
+		const wholeRaw = digitsOf(point < 0 ? text : text.slice(0, point)), whole = wholeRaw.replace(/^0+(?=\d)/, ""), zero = point >= 0 && !whole ? "0" : "", fraction = point < 0 ? "" : "." + digitsOf(text.slice(point));
+		const value = minus + groupDigits(zero + whole + fraction);
+		const left = text.slice(0, at).replace(/[^\d.]/g, "").length, keep = left - Math.min(wholeRaw.length - whole.length, left) + (zero && left > 0 ? 1 : 0);
 		let caret = minus ? 1 : 0;
-		for (let seen = 0; seen < keep && caret < value.length; caret++) if (/\d/.test(value[caret])) seen++;
+		for (let seen = 0; seen < keep && caret < value.length; caret++) if (/[\d.]/.test(value[caret])) seen++;
 		return {
 			text: value,
 			caret,
@@ -2094,7 +2108,13 @@
 	}
 	/** The number a text shows, or null when it shows none. */
 	function plainNumber(text) {
-		return /\d/.test(text) ? Number(text.replace(/[^\d-]/g, "")) : null;
+		return /\d/.test(text) ? Number(plain(text).replace(/[^\d.-]/g, "")) : null;
+	}
+	/** The text as it is left when the field loses focus: a point with nothing after it goes, and a text with no
+	digit is emptied. */
+	function settleNumber(text) {
+		if (!/\d/.test(text)) return "";
+		return text.endsWith(".") ? text.slice(0, -1) : text;
 	}
 	/** What is wrong with the text against the limits, or ''. */
 	function rangeError(text, min, max) {
@@ -2127,7 +2147,7 @@
 	var toggle = (p, text) => `<label ${attrs$27("switch", p)}><input type="checkbox" role="switch"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-switch__track"></span><span>${text}</span></label>`;
 	var numberField = (p) => {
 		const error = p.state === "error", note = "건축물대장에 적힌 연면적";
-		return `<label ${attrs$27("number-field", p)} data-ui="number-field" data-max="1000000"><span class="ui-label">연면적</span><span class="ui-number-field__box"><input class="ui-input" type="text" inputmode="numeric" autocomplete="off" value="${error ? "1,250,000" : "12,480"}"${error ? " aria-invalid=\"true\"" : ""}${off$1(p)}${p.state === "readonly" ? " readonly" : ""}><span class="ui-number-field__unit">㎡</span></span><span class="ui-help"${error ? ` data-tone="error" data-note="${note}"` : ""}>${error ? icon$30("alert", "s") + "1,000,000보다 클 수 없습니다" : note}</span></label>`;
+		return `<label ${attrs$27("number-field", p)} data-ui="number-field" data-decimals="2" data-max="1000000"><span class="ui-label">연면적</span><span class="ui-number-field__box"><input class="ui-input" type="text" inputmode="decimal" autocomplete="off" value="${error ? "1,250,000" : "12,480.25"}"${error ? " aria-invalid=\"true\"" : ""}${off$1(p)}${p.state === "readonly" ? " readonly" : ""}><span class="ui-number-field__unit">㎡</span></span><span class="ui-help"${error ? ` data-tone="error" data-note="${note}"` : ""}>${error ? icon$30("alert", "s") + "1,000,000보다 클 수 없습니다" : note}</span></label>`;
 	};
 	var form = {
 		id: "form",
@@ -2614,9 +2634,10 @@
 					"단위가 붙은 숫자 칸",
 					"세 자리마다 쉼표",
 					"면적 적는 칸",
-					"금액 적는 곳"
+					"금액 적는 곳",
+					"소수 넣는 칸"
 				],
-				use: "정수를 받을 때. 세 자리마다 쉼표를 찍고 뒤에 단위를 붙인다.",
+				use: "수를 받을 때. 세 자리마다 쉼표를 찍고 뒤에 단위를 붙인다. 소수는 자리 수를 정해서 받는다.",
 				diff: {
 					"text-field": "숫자만 받고 단위가 붙는다",
 					"number-stepper": "큰 수를 바로 적는다"
@@ -2926,7 +2947,7 @@
 			el.append(help);
 		}
 		help.setAttribute("aria-live", "polite");
-		const min = el.dataset.min ? Number(el.dataset.min) : 0, max = el.dataset.max ? Number(el.dataset.max) : 1e400, note = help.dataset.tone === "error" ? help.dataset.note ?? "" : help.innerHTML;
+		const min = el.dataset.min ? Number(el.dataset.min) : 0, max = el.dataset.max ? Number(el.dataset.max) : 1e400, decimals = Number(el.dataset.decimals) || 0, note = help.dataset.tone === "error" ? help.dataset.note ?? "" : help.innerHTML;
 		const say = (text) => {
 			help.dataset.tone = "error";
 			help.innerHTML = icon$30("alert", "s") + text;
@@ -2936,7 +2957,8 @@
 			help.innerHTML = note;
 		};
 		const check = () => {
-			if (plainNumber(input.value) === null) input.value = "";
+			input.value = last = settleNumber(input.value);
+			input.dataset.value = last.replace(/,/g, "");
 			const wrong = rangeError(input.value, min, max);
 			if (wrong) {
 				input.setAttribute("aria-invalid", "true");
@@ -2950,7 +2972,7 @@
 		let last = input.value;
 		const sync = () => {
 			const raw = input.value;
-			const r = tidyNumber(raw, input.selectionStart ?? raw.length, min, last);
+			const r = tidyNumber(raw, input.selectionStart ?? raw.length, min, last, decimals);
 			input.value = last = r.text;
 			input.dataset.value = r.text.replace(/,/g, "");
 			if (document.activeElement === input) input.setSelectionRange(r.caret, r.caret);
@@ -2968,7 +2990,7 @@
 			const to = pastComma(input.value, at, e.key);
 			if (to !== null) input.setSelectionRange(to, to);
 		});
-		on$30(input, "change", check);
+		on$30(input, "blur", check);
 		sync();
 		if (input.value) check();
 		if (unit) {

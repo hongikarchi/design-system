@@ -1,26 +1,45 @@
-/* number-text.ts: the text of a whole-number field (`number-field`), shared by its registry behaviour
-   (topics/form.ts) and its React component (src/components/number-field/). No DOM.
-   - Digits are grouped by threes; full-width digits count as digits; leading zeros go.
-   - A leading minus is taken only when the field's minimum is below zero.
-   - An entry that is not a whole number (a letter, a decimal point, a minus the field does not take) is refused:
-     the text stays as it was and the reason is given.
-   - After regrouping the caret stays after the same digit. */
+/* number-text.ts: the text of a number field (`number-field`), shared by its registry behaviour (topics/form.ts) and
+   its React component (src/components/number-field/). No DOM.
+   - The whole part is grouped by threes; full-width digits count as digits; leading zeros go.
+   - `decimals` says how many digits may follow a point (0, the default, takes whole numbers only); a point with
+     nothing before it gets a 0 (`.5` is `0.5`).
+   - A leading minus, `-` or the typographic `−` (and the full-width `－`), is taken only when the minimum is below
+     zero; it is shown as `-`.
+   - An entry that is not such a number (a letter, a second point, a point or a digit past `decimals`, a minus the
+     field does not take) is refused: the text stays as it was and the reason is given.
+   - After regrouping the caret stays after the same digit or point. */
 
-/** `12480` as `12,480`; a leading minus is kept. */
-export const groupDigits = (s: string): string => s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+/** The whole part of `s` grouped by threes, the point and what follows it left as they are: `12480.25` is
+    `12,480.25`. A leading minus is kept. */
+export const groupDigits = (s: string): string => {
+  const at = s.indexOf('.');
+  const whole = at < 0 ? s : s.slice(0, at);
+  return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (at < 0 ? '' : s.slice(at));
+};
 
-const ascii = (s: string) =>
-  s.replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0xfee0)).replace(/－/g, '-');
+/** Full-width digits as digits, and every minus sign as `-`. */
+const plain = (s: string) =>
+  s
+    .replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0xfee0))
+    .replace(/[−－]/g, '-');
 const digitsOf = (s: string) => s.replace(/\D/g, '');
 
-/** Why an entry is refused, or '' when it is a whole number (digits, commas, spaces, and a leading minus if taken). */
-export function refusal(raw: string, min: number): string {
-  const text = ascii(raw);
+/** Why an entry is refused, or '' when it is a number the field takes. */
+export function refusal(raw: string, min: number, decimals = 0): string {
+  const text = plain(raw);
   const rest = (min < 0 ? text.replace(/^\s*-/, '') : text).replace(/[\d,\s]/g, '');
-  if (!rest) return '';
-  if (rest.includes('.')) return '정수만 쓸 수 있습니다';
-  if (min >= 0 && /^-+$/.test(rest)) return `${groupDigits(String(min))}보다 작을 수 없습니다`;
-  return '숫자만 쓸 수 있습니다';
+  const points = (rest.match(/\./g) || []).length;
+  const other = rest.replace(/\./g, '');
+  if (other) {
+    if (min >= 0 && /^-+$/.test(other) && /^\s*-/.test(text))
+      return `${groupDigits(String(min))}보다 작을 수 없습니다`;
+    return '숫자만 쓸 수 있습니다';
+  }
+  if (points && !decimals) return '정수만 쓸 수 있습니다';
+  if (points > 1) return '소수점은 하나만 쓸 수 있습니다';
+  if (points && digitsOf(text.slice(text.indexOf('.'))).length > decimals)
+    return `소수점 아래 ${decimals}자리까지 쓸 수 있습니다`;
+  return '';
 }
 
 export interface Tidied {
@@ -33,34 +52,61 @@ export interface Tidied {
 }
 
 /** The field's text after an edit: `raw` as the input holds it, `at` its caret, `before` the text before the edit. */
-export function tidyNumber(raw: string, at: number, min: number, before: string): Tidied {
-  const text = ascii(raw);
-  const why = refusal(text, min);
+export function tidyNumber(
+  raw: string,
+  at: number,
+  min: number,
+  before: string,
+  decimals = 0,
+): Tidied {
+  const text = plain(raw);
+  const why = refusal(text, min, decimals);
   if (why) {
     return { text: before, caret: Math.max(0, at - (text.length - before.length)), refused: why };
   }
   const minus = min < 0 && /^\s*-/.test(text) ? '-' : '';
-  const all = digitsOf(text),
-    kept = all.replace(/^0+(?=\d)/, ''),
-    value = minus + groupDigits(kept),
-    left = digitsOf(text.slice(0, at)).length,
-    keep = left - Math.min(all.length - kept.length, left);
+  const point = text.indexOf('.');
+  const wholeRaw = digitsOf(point < 0 ? text : text.slice(0, point)),
+    whole = wholeRaw.replace(/^0+(?=\d)/, ''),
+    zero = point >= 0 && !whole ? '0' : '',
+    fraction = point < 0 ? '' : '.' + digitsOf(text.slice(point));
+  const value = minus + groupDigits(zero + whole + fraction);
+  /* the caret goes after as many digits and points as stood before it, less the zeros dropped, plus a 0 put in */
+  const left = text.slice(0, at).replace(/[^\d.]/g, '').length,
+    dropped = Math.min(wholeRaw.length - whole.length, left),
+    keep = left - dropped + (zero && left > 0 ? 1 : 0);
   let caret = minus ? 1 : 0;
   for (let seen = 0; seen < keep && caret < value.length; caret++)
-    if (/\d/.test(value[caret]!)) seen++;
+    if (/[\d.]/.test(value[caret]!)) seen++;
   return { text: value, caret, refused: '' };
 }
 
 /** The number a text shows, or null when it shows none. */
 export function plainNumber(text: string): number | null {
-  return /\d/.test(text) ? Number(text.replace(/[^\d-]/g, '')) : null;
+  return /\d/.test(text) ? Number(plain(text).replace(/[^\d.-]/g, '')) : null;
 }
 
+/** The number as the field keeps it: cut to a whole number when it takes no decimals, else rounded to `decimals`. */
+export const fitNumber = (n: number, decimals = 0): number =>
+  decimals ? Number(n.toFixed(decimals)) : Math.trunc(n);
+
 /** The number as the field shows it. */
-export const showNumber = (n: number | null | undefined): string =>
+export const showNumber = (n: number | null | undefined, decimals = 0): string =>
   n === null || n === undefined || !Number.isFinite(n)
     ? ''
-    : groupDigits(Math.trunc(n).toLocaleString('en-US', { useGrouping: false }));
+    : groupDigits(
+        fitNumber(n, decimals).toLocaleString('en-US', {
+          useGrouping: false,
+          maximumFractionDigits: decimals,
+        }),
+      );
+
+/** The text as it is left when the field loses focus: a point with nothing after it goes, and a text with no
+    digit is emptied. */
+export function settleNumber(text: string): string {
+  if (!/\d/.test(text)) return '';
+  return text.endsWith('.') ? text.slice(0, -1) : text;
+}
 
 /** What is wrong with the text against the limits, or ''. */
 export function rangeError(text: string, min: number, max: number): string {

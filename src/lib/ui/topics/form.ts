@@ -1,6 +1,6 @@
 /* Topic: 입력 폼 (Form). Registry and behaviour; the look is in form.css. A model topic. */
 import { UI, type Topic, type El, type Props } from '../ui';
-import { pastComma, plainNumber, rangeError, tidyNumber } from '../number-text';
+import { pastComma, rangeError, settleNumber, tidyNumber } from '../number-text';
 
 const { icon, attrs, esc, $, $$, on } = UI;
 const off = (p: Props) => (p.state === 'disabled' ? ' disabled' : '');
@@ -21,13 +21,13 @@ const radio = (p: Props, text: string, name: string) =>
 const toggle = (p: Props, text: string) =>
   `<label ${attrs('switch', p)}><input type="checkbox" role="switch"${p.checked === 'true' ? ' checked' : ''}${off(p)}><span class="ui-switch__track"></span><span>${text}</span></label>`;
 
-/* number-field: a whole number grouped by threes, the unit after it inside the well.
-   The specimen allows up to 1,000,000; the error state shows a value past it. The helper line keeps
+/* number-field: a number grouped by threes, the unit after it inside the well. The specimen takes
+   two places after the point (data-decimals) and up to 1,000,000; the error state shows a value past it. The helper line keeps
    its usual text in data-note while it shows an error, so it comes back once the value is right. */
 const numberField = (p: Props) => {
   const error = p.state === 'error',
     note = '건축물대장에 적힌 연면적';
-  return `<label ${attrs('number-field', p)} data-ui="number-field" data-max="1000000"><span class="ui-label">연면적</span><span class="ui-number-field__box"><input class="ui-input" type="text" inputmode="numeric" autocomplete="off" value="${error ? '1,250,000' : '12,480'}"${error ? ' aria-invalid="true"' : ''}${off(p)}${p.state === 'readonly' ? ' readonly' : ''}><span class="ui-number-field__unit">㎡</span></span><span class="ui-help"${error ? ` data-tone="error" data-note="${note}"` : ''}>${error ? icon('alert', 's') + '1,000,000보다 클 수 없습니다' : note}</span></label>`;
+  return `<label ${attrs('number-field', p)} data-ui="number-field" data-decimals="2" data-max="1000000"><span class="ui-label">연면적</span><span class="ui-number-field__box"><input class="ui-input" type="text" inputmode="decimal" autocomplete="off" value="${error ? '1,250,000' : '12,480.25'}"${error ? ' aria-invalid="true"' : ''}${off(p)}${p.state === 'readonly' ? ' readonly' : ''}><span class="ui-number-field__unit">㎡</span></span><span class="ui-help"${error ? ` data-tone="error" data-note="${note}"` : ''}>${error ? icon('alert', 's') + '1,000,000보다 클 수 없습니다' : note}</span></label>`;
 };
 
 export const form: Topic = {
@@ -360,8 +360,14 @@ export const form: Topic = {
       ko: '숫자 필드',
       en: 'Number field',
       also: ['숫자 입력 칸', '단위 입력 칸', '금액 입력 칸'],
-      keywords: ['단위가 붙은 숫자 칸', '세 자리마다 쉼표', '면적 적는 칸', '금액 적는 곳'],
-      use: '정수를 받을 때. 세 자리마다 쉼표를 찍고 뒤에 단위를 붙인다.',
+      keywords: [
+        '단위가 붙은 숫자 칸',
+        '세 자리마다 쉼표',
+        '면적 적는 칸',
+        '금액 적는 곳',
+        '소수 넣는 칸',
+      ],
+      use: '수를 받을 때. 세 자리마다 쉼표를 찍고 뒤에 단위를 붙인다. 소수는 자리 수를 정해서 받는다.',
       diff: {
         'text-field': '숫자만 받고 단위가 붙는다',
         'number-stepper': '큰 수를 바로 적는다',
@@ -636,11 +642,13 @@ UI.part('number-stepper', (el) => {
   set(+input.value);
 });
 
-/* number-field: a whole number, grouped by threes as it is typed; what is taken and refused is
-   number-text.ts, shared with the React component. A refused entry leaves the value and the helper
-   line says why. On leaving the field the value is checked against data-min and data-max; a value
-   outside them is marked (aria-invalid) and the line says the limit. The plain number, without
-   commas, is on the input as data-value. */
+/* number-field: a number, grouped by threes as it is typed; what is taken and refused is
+   number-text.ts, shared with the React component. data-decimals says how many places may follow the
+   point (none when left out); a minus, - or −, is taken when data-min is below zero. A refused entry
+   leaves the value and the helper line says why. On leaving the field a point with nothing after it
+   goes and the value is checked against data-min and data-max; a value outside them is marked
+   (aria-invalid) and the line says the limit. The plain number, without commas, is on the input as
+   data-value. */
 UI.part('number-field', (el) => {
   const input = $('input', el),
     unit = $('.ui-number-field__unit', el);
@@ -653,6 +661,7 @@ UI.part('number-field', (el) => {
   help.setAttribute('aria-live', 'polite'); /* the reason is said when it appears */
   const min = el.dataset.min ? Number(el.dataset.min) : 0,
     max = el.dataset.max ? Number(el.dataset.max) : Infinity,
+    decimals = Number(el.dataset.decimals) || 0,
     note: string = help.dataset.tone === 'error' ? (help.dataset.note ?? '') : help.innerHTML;
   const say = (text: string) => {
     help.dataset.tone = 'error';
@@ -663,7 +672,8 @@ UI.part('number-field', (el) => {
     help.innerHTML = note;
   };
   const check = () => {
-    if (plainNumber(input.value) === null) input.value = '';
+    input.value = last = settleNumber(input.value);
+    input.dataset.value = last.replace(/,/g, '');
     const wrong = rangeError(input.value, min, max);
     if (wrong) {
       input.setAttribute('aria-invalid', 'true');
@@ -677,7 +687,7 @@ UI.part('number-field', (el) => {
   let last: string = input.value;
   const sync = () => {
     const raw: string = input.value;
-    const r = tidyNumber(raw, input.selectionStart ?? raw.length, min, last);
+    const r = tidyNumber(raw, input.selectionStart ?? raw.length, min, last, decimals);
     input.value = last = r.text;
     input.dataset.value = r.text.replace(/,/g, '');
     if (document.activeElement === input) input.setSelectionRange(r.caret, r.caret);
@@ -695,7 +705,7 @@ UI.part('number-field', (el) => {
     const to = pastComma(input.value, at, e.key);
     if (to !== null) input.setSelectionRange(to, to);
   });
-  on(input, 'change', check);
+  on(input, 'blur', check);
   sync();
   if (input.value) check();
   /* the digits stop before the unit, however long it is, also once a hidden field is shown */
