@@ -114,7 +114,7 @@ About 16 to 22 hours of agent work in ten pull requests, plus the full check set
 | All the others | 1 h or less each | |
 | Python checks rewritten in TypeScript, if chosen | add 4 to 6 h | |
 
-## Where the code-manager rules will still fail (AccountSwitch #157 not fixed)
+## Where the code-manager rules would fail, and how each was settled
 
 In this repository after the move:
 
@@ -127,8 +127,8 @@ In this repository after the move:
 
 In an empty web project that takes the system:
 
-4. `design-system add` places files only under `src/tokens`, `src/components` and `public/fonts`. There is no `lib` kind and no `images` kind (#157). The modules would land under `src/components/`, where every folder must hold a `<Name>.tsx`, so that project's check fails on the unit rule. Meanwhile: take only `src/tokens`, the fonts and `public/lib/design-system.js` with its CSS. Load the bundle; import nothing from `src/lib` until #157 adds `lib`.
-5. Prettier in that project checks the brought files with its own settings. Meanwhile: the same `.prettierrc.json` as here, so formatted files stay formatted.
+4. `design-system add` placed files only under `src/tokens`, `src/components` and `public/fonts`, so the modules landed under `src/components/` and failed the unit rule there. **Settled by AccountSwitch #157:** the map has `lib`, `images` and `public` kinds, and `design-system.map.json` at this repository's root uses them (#43). A project takes the modules, the mark and the bundle through `design-system add`; nothing is copied by hand ("Step 10, fourth run").
+5. Prettier in that project checked the brought files with its own settings. **Settled by AccountSwitch #157:** `design-system add` writes the places the map fills into the project's `.prettierignore`, so the project keeps its own `.prettierrc.json` ("Step 10, fourth run").
 
 ## Decisions (user, 2026-12-11, issue #22)
 
@@ -161,6 +161,7 @@ The Figma trial (#4) has an unmerged change to `export-figma-variables.mjs` and 
 | 10 | #29 | nothing moved: the trial below, recorded |
 | 10 again | #37 | nothing moved: the trial repeated after steps 5 to 9 ("Step 10 again"); `docs/layout.md` gives the true reason the office's mark is tracked |
 | 10, third run | #42 | nothing moved: the trial after #38 and #39 ("Step 10, third run") |
+| 10, fourth run | #43 | nothing moved: `design-system.map.json` at the root (allowed in `structure.json`), and the trial after AccountSwitch #157 ("Step 10, fourth run") |
 
 ## Step 10: the empty web project trial (2026-12-11)
 
@@ -262,3 +263,20 @@ Done on 2026-12-11 the same way as "Step 10 again", in a temporary folder outsid
 | Bringing the bundle | by hand, outside `design-system.json` | no `lib` (or other) kind for `public/lib` | AccountSwitch #157 |
 
 Result: the bundle-only route passes every check whole (`npm run check` of the new project passes); bringing the bundle is still by hand. The modules route fails only where it waits on AccountSwitch #157: the `ui.ts` path to `src/tokens` and the unit rule. Nothing is left for this repository.
+
+## Step 10, fourth run (after AccountSwitch #157)
+
+Done on 2026-12-14 in a temporary folder outside the repository (deleted afterwards), from this repository with `design-system.map.json` in place (#43), with the `code-manager` skill as it is after AccountSwitch #157 (its pull request #181): `git init app`, `code-manager init app --template web --lang ko`, `npm install`, then `design-system add "<this checkout>"` with no `--map` (the tool read the map at the root). The project kept the scaffold's own `.prettierrc.json`.
+
+289 files came in: the values to `src/tokens/`, the four module folders to `src/lib/`, the fonts to `public/fonts/`, the office's mark to `public/images/brand/`, the browser build to `public/lib/`. The tool replaced the scaffold's three placeholder token files, removed its empty `.gitkeep` files, wrote `design-system.json` and a block of `.prettierignore` naming the places the map fills. The project's own page imported the value, layout and template CSS, `Layout`, `layout/schedule`, the templates' `index.ts` and `UI`, and drew `statement` and `schedule` with `Layout.page`, `Layout.ready` and `Layout.fit`; `index.html` linked `fonts/fonts.css` and set `data-theme="document"`. No brought file was edited.
+
+| Check of the new project | Result |
+|---|---|
+| `tsc --noEmit` | passes (`ui.ts` finds `../../tokens/tokens` from `src/lib/ui/`) |
+| `npm test` | passes (3 files, the system's `tokens.test.ts` included) |
+| `prettier --check` | passes |
+| Structure check | passes, 0 errors and 0 warnings; it notes the 289 brought files |
+| `npm run build` | passes; `dist/` holds the fonts, the mark and `lib/design-system.js` |
+| The page in a browser | not opened this time |
+
+Result: the modules route passes whole, with nothing fixed or copied by hand. The bundle comes through the map's `public` kind, so `design-system update` follows it. Nothing is left for this repository or for AccountSwitch #157's code-manager items.
