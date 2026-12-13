@@ -302,11 +302,13 @@ function drawPage(frameName: string) {
     const clip = clipOf(el);
     const o = opacityOf(el);
     if (o < 0.01) return;
-    const name = el.getAttribute('data-figma');
+    // a link with no name of its own is named after where it leads
+    const to = el.getAttribute('data-to');
+    const name =
+      el.getAttribute('data-figma') || (to ? 'link:' + to.replace(/^page:|@pc$/g, '') : null);
     if (name) {
       const id = uniq(name);
       out.push(`<g id="${esc(id)}">`);
-      const to = el.getAttribute('data-to');
       if (to) links.push({ layer: id, to });
     }
     if (el instanceof SVGSVGElement) {
@@ -364,6 +366,8 @@ async function shoot() {
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await page.goto(base + shot.path, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
+    // a dialog focuses its first control on open; a picture shows the screen at rest, without that ring
+    await page.evaluate(() => (document.activeElement as { blur?: () => void } | null)?.blur?.());
     await page.waitForTimeout(150);
     const { svg, links } = await page.evaluate(drawPage, shot.name);
     fs.writeFileSync(path.join(out, `${n}.svg`), svg);

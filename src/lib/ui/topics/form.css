@@ -790,6 +790,12 @@
   flex-direction: column;
   gap: var(--space-2);
 }
+/* in a modal, which scrolls and so would clip a float, the panel opens in the flow under the field and the modal grows */
+.ui-modal .ui-color-picker__panel {
+  position: static;
+  margin-top: var(--space-1);
+  box-shadow: none;
+}
 .ui-color-picker__panel[hidden] {
   display: none;
 }

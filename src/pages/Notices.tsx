@@ -1,0 +1,49 @@
+/* The notices that replace every screen of a project (docs/SPEC.md, "States every screen shares"): its folder is gone
+   (the address state `root-missing`), or a value file or the map cannot be read (`unreadable`). */
+import { Button } from '../components/button/Button';
+import { ErrorState } from '../components/error-state/ErrorState';
+import { to } from '../lib/program/nav';
+import { missingProject } from '../lib/program/sample';
+
+export function RootMissing() {
+  return (
+    <ErrorState
+      layout="stack"
+      cause={<code>{missingProject.root}</code>}
+      data-figma="section:root-missing"
+      action={
+        <>
+          <Button variant="primary" data-figma="button:read-again" {...to({ screen: 'overview' })}>
+            다시 보기
+          </Button>
+          <Button
+            variant="secondary"
+            data-figma="button:unlink"
+            {...to({ screen: 'projects', state: 'unlink' })}
+          >
+            연결 끊기
+          </Button>
+        </>
+      }
+    >
+      프로젝트 폴더가 없습니다. 옮겼거나 지웠다면 제자리에 돌려놓고 다시 보세요.
+    </ErrorState>
+  );
+}
+
+export function Unreadable() {
+  return (
+    <ErrorState
+      layout="stack"
+      cause={<code>src/tokens/ui/tokens.semantic.css:41</code>}
+      data-figma="section:unreadable"
+      action={
+        <Button variant="primary" data-figma="button:read-again" {...to({ screen: 'overview' })}>
+          다시 보기
+        </Button>
+      }
+    >
+      값 파일을 읽을 수 없습니다. 이 줄의 괄호나 세미콜론을 고친 뒤 다시 보세요.
+    </ErrorState>
+  );
+}

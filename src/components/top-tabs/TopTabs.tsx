@@ -2,6 +2,7 @@ import {
   useId,
   useRef,
   useState,
+  type ButtonHTMLAttributes,
   type HTMLAttributes,
   type KeyboardEvent,
   type ReactNode,
@@ -14,6 +15,8 @@ import { cx, dataProps } from '../../lib/ui/react';
 export interface TopTab {
   id: string;
   label: ReactNode;
+  /** More attributes for the tab's button (a `data-*` mark, a handler run before the tab is picked). */
+  tabProps?: ButtonHTMLAttributes<HTMLButtonElement> & Record<`data-${string}`, string | undefined>;
 }
 
 /** 탭 (Tabs): titles in a row over one panel; pressing a title changes the panel. Registry: `top-tabs` in
@@ -88,7 +91,11 @@ export function TopTabs({
             aria-controls={i === at ? `${base}-p` : undefined}
             aria-selected={i === at}
             tabIndex={i === at ? 0 : -1}
-            onClick={() => pick(i)}
+            {...t.tabProps}
+            onClick={(e) => {
+              t.tabProps?.onClick?.(e);
+              pick(i);
+            }}
           >
             {t.label}
           </button>

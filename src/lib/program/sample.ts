@@ -1,0 +1,409 @@
+/* sample.ts: the sample data the program's screens show until the API exists (issue #60; docs/SPEC.md, "Screens").
+   The open sample project, 사무실 웹사이트, took this repository's office preset, so its values are read from this
+   repository's own value files (their text, through Vite's ?raw) and its parts' values from the catalogue: nothing
+   shown as a value is made up. Projects, paths, branches, times and the code findings are made-up examples of an
+   office web project. */
+import raw from '../../tokens/ui/tokens.raw.css?raw';
+import semantic from '../../tokens/ui/tokens.semantic.css?raw';
+import dark from '../../tokens/ui/themes/dark.css?raw';
+import catalog from '../catalog/catalog.json';
+
+export type Group = 'color' | 'type' | 'space' | 'radius' | 'line' | 'other';
+export const groups: { id: Group; ko: string }[] = [
+  { id: 'color', ko: '색' },
+  { id: 'type', ko: '글자' },
+  { id: 'space', ko: '간격' },
+  { id: 'radius', ko: '모서리' },
+  { id: 'line', ko: '선' },
+  { id: 'other', ko: '기타' },
+];
+
+export interface SampleValue {
+  name: string;
+  group: Group;
+  /** As written in the file: a literal or var(--other). */
+  value: string;
+  /** The name it refers to, when it is a reference. */
+  ref?: string;
+  /** What it comes to, following references. */
+  resolved: string;
+  /** The value under the theme `dark`, when the theme declares it. */
+  dark?: string;
+  file: string;
+  line: number;
+}
+
+interface Decl {
+  name: string;
+  value: string;
+  line: number;
+}
+const declsOf = (css: string): Decl[] =>
+  css.split('\n').flatMap((text, i) => {
+    const m = /^\s*(--[\w-]+)\s*:\s*([^;]+);/.exec(text);
+    return m ? [{ name: m[1]!, value: m[2]!.trim(), line: i + 1 }] : [];
+  });
+
+const rawDecls = declsOf(raw);
+const semanticDecls = declsOf(semantic);
+const darkDecls = new Map(declsOf(dark).map((d) => [d.name, d.value]));
+const all = new Map([...rawDecls, ...semanticDecls].map((d) => [d.name, d.value]));
+
+/** A value with every var(--x) replaced by what x comes to. */
+export function resolve(value: string, depth = 0): string {
+  if (depth > 8) return value;
+  return value.replace(/var\((--[\w-]+)\)/g, (m, n: string) =>
+    all.has(n) ? resolve(all.get(n)!, depth + 1) : m,
+  );
+}
+
+const groupOf = (name: string, value: string): Group => {
+  const first = name.slice(2).split('-')[0];
+  if (first === 'color') return 'color';
+  if (first === 'type' || first === 'font') return 'type';
+  if (first === 'space') return 'space';
+  if (first === 'radius') return 'radius';
+  if (first === 'line') return 'line';
+  return /^#|rgb|hsl|color-mix/.test(value) ? 'color' : 'other';
+};
+
+/** The project's values: the roles of tokens.semantic.css (the raw values they point at are the file's own). */
+export const values: SampleValue[] = semanticDecls
+  .filter((d) => !/category/.test(d.name))
+  .map((d) => {
+    const ref = /^var\((--[\w-]+)\)$/.exec(d.value)?.[1];
+    return {
+      name: d.name,
+      group: groupOf(d.name, resolve(d.value)),
+      value: d.value,
+      ref,
+      resolved: resolve(d.value),
+      dark: darkDecls.get(d.name),
+      file: 'src/tokens/ui/tokens.semantic.css',
+      line: d.line,
+    };
+  });
+
+export const valuesOf = (g: Group) => values.filter((v) => v.group === g);
+
+export interface SampleProject {
+  id: string;
+  name: string;
+  root: string;
+  layout: string;
+  branch: string;
+  missing?: boolean;
+  /** No values yet: the web template's placeholders, or no layout. */
+  noDesignSystem?: boolean;
+}
+
+export const projects: SampleProject[] = [
+  {
+    id: 'office-site',
+    name: '사무실 웹사이트',
+    root: '/work/office-site/web',
+    layout: 'web 틀',
+    branch: 'main',
+  },
+  {
+    id: 'competition',
+    name: '공모전 제출 페이지',
+    root: '/work/competition-entry',
+    layout: '대응 파일',
+    branch: 'design-system_cta-colour',
+  },
+  {
+    id: 'archive',
+    name: '자료실',
+    root: '/work/archive-site',
+    layout: '없음',
+    branch: 'main',
+    missing: true,
+  },
+];
+export const openProject = projects[0]!;
+/** The project whose folder is gone. */
+export const missingProject = projects.find((p) => p.missing)!;
+
+interface CatalogItem {
+  id: string;
+  ko: string;
+  kind?: string;
+  tokens?: string[];
+}
+const items = (catalog as { topics: { id: string; items: CatalogItem[] }[] }).topics.flatMap((t) =>
+  t.items.map((i) => ({ ...i, topic: t.id })),
+);
+
+export interface SamplePart {
+  name: string;
+  ko: string;
+  path: string;
+  used: boolean;
+  /** The values it uses, as CSS names. */
+  values: string[];
+  /** The files of the project that import it. */
+  usedBy: string[];
+}
+
+const partNames = [
+  'button',
+  'text-field',
+  'select',
+  'modal',
+  'table',
+  'tag',
+  'card',
+  'banner',
+  'toast',
+  'list',
+];
+const usedBy: Record<string, string[]> = {
+  button: ['src/pages/Home.tsx', 'src/pages/Projects.tsx', 'src/components/modal/Modal.tsx'],
+  'text-field': ['src/pages/Contact.tsx'],
+  select: ['src/pages/Contact.tsx'],
+  table: ['src/pages/Projects.tsx'],
+  tag: ['src/pages/Projects.tsx', 'src/components/card/Card.tsx'],
+  card: ['src/pages/Home.tsx', 'src/pages/Projects.tsx'],
+  list: ['src/pages/News.tsx'],
+};
+export const parts: SamplePart[] = partNames.map((id) => {
+  const it = items.find((i) => i.id === id);
+  return {
+    name: id,
+    ko: it?.ko || id,
+    path: `src/components/${id}`,
+    used: !!usedBy[id],
+    values: (it?.tokens || []).map((t) => '--' + t.replace('/', '-')),
+    usedBy: usedBy[id] || [],
+  };
+});
+
+export const fonts = [
+  { name: 'Inter', path: 'public/fonts/inter', use: '로마자, 숫자' },
+  { name: 'Noto Sans KR', path: 'public/fonts/noto-sans-kr', use: '한글' },
+  { name: 'JetBrains Mono', path: 'public/fonts/jetbrains-mono', use: '이름, 경로, 코드' },
+];
+
+export const preset = {
+  id: 'office',
+  name: '사무실 기본',
+  version: '3bdc078',
+  values: values.length,
+  parts: items.filter((i) => i.kind === 'component').length,
+};
+
+/** What 코드에서 찾기 found in the competition page's code: literals outside its value files. */
+export const codeValues = [
+  {
+    kind: 'color',
+    value: '#1a1a1a',
+    count: 23,
+    where: ['src/styles/home.css:12', 'src/styles/news.css:4', 'src/pages/Entry.tsx:88'],
+  },
+  {
+    kind: 'color',
+    value: '#ff4d1a',
+    count: 9,
+    where: ['src/styles/home.css:40', 'src/components/Hero.tsx:17'],
+  },
+  { kind: 'color', value: '#f5f5f3', count: 7, where: ['src/styles/layout.css:3'] },
+  {
+    kind: 'type',
+    value: '15px',
+    count: 31,
+    where: ['src/styles/home.css:20', 'src/styles/news.css:9'],
+  },
+  { kind: 'type', value: '28px', count: 4, where: ['src/pages/Entry.tsx:41'] },
+  {
+    kind: 'space',
+    value: '24px',
+    count: 18,
+    where: ['src/styles/layout.css:14', 'src/styles/home.css:51'],
+  },
+  { kind: 'space', value: '13px', count: 2, where: ['src/styles/news.css:30'] },
+] as const;
+export const codeKinds: Record<string, string> = { color: '색', type: '글자 크기', space: '간격' };
+
+export const codeParts = [
+  { name: 'Hero', file: 'src/components/Hero.tsx', usedBy: ['src/pages/Home.tsx'] },
+  {
+    name: 'EntryCard',
+    file: 'src/components/EntryCard.tsx',
+    usedBy: ['src/pages/Entries.tsx', 'src/pages/Home.tsx'],
+  },
+  { name: 'Footer', file: 'src/components/Footer.tsx', usedBy: ['src/App.tsx'] },
+];
+export const skippedFiles = ['public/data/entries.json (2.4 MB)'];
+
+/** The map of the competition page, which keeps its values in its own files. */
+export const mapRows: Record<string, [string, string][]> = {
+  tokens: [['src/styles/tokens.css', 'tokens.css']],
+  components: [
+    ['src/components/Button', 'button'],
+    ['src/components/Modal', 'modal'],
+  ],
+  lib: [],
+  fonts: [['public/fonts', '.']],
+  images: [['public/images/brand', 'brand']],
+  public: [],
+};
+export const mapKinds: { id: string; ko: string; note: string }[] = [
+  { id: 'tokens', ko: '값', note: '값이 선언된 CSS 파일' },
+  { id: 'components', ko: '부품', note: '부품 하나가 폴더 하나' },
+  { id: 'lib', ko: '시스템', note: '통째로 가져온 시스템 폴더' },
+  { id: 'fonts', ko: '글꼴', note: '글꼴 파일이 있는 폴더' },
+  { id: 'images', ko: '그림', note: '페이지가 그대로 불러오는 그림' },
+  { id: 'public', ko: '공개 파일', note: '그 밖에 그대로 내보내는 파일' },
+];
+
+export interface ActivityEntry {
+  time: string;
+  project: string;
+  operation: string;
+  what: string;
+  source: '화면' | '에이전트';
+  state: '미리봄' | '씀' | '지남' | '낡음' | '거절됨';
+}
+export const activity: ActivityEntry[] = [
+  {
+    time: '03:12',
+    project: '사무실 웹사이트',
+    operation: 'update_value',
+    what: '--color-cta',
+    source: '에이전트',
+    state: '미리봄',
+  },
+  {
+    time: '03:05',
+    project: '사무실 웹사이트',
+    operation: 'create_part',
+    what: 'select',
+    source: '화면',
+    state: '씀',
+  },
+  {
+    time: '02:58',
+    project: '공모전 제출 페이지',
+    operation: 'update_project_map',
+    what: 'design-system.map.json',
+    source: '화면',
+    state: '씀',
+  },
+  {
+    time: '02:40',
+    project: '공모전 제출 페이지',
+    operation: 'delete_value',
+    what: '--color-brand',
+    source: '화면',
+    state: '거절됨',
+  },
+  {
+    time: '02:31',
+    project: '사무실 웹사이트',
+    operation: 'update_value',
+    what: '--space-4',
+    source: '에이전트',
+    state: '지남',
+  },
+];
+
+export type DiffLine = {
+  kind: 'add' | 'del' | 'same' | 'gap';
+  old?: number;
+  new?: number;
+  text: string;
+};
+export interface DiffFile {
+  path: string;
+  uncommitted?: boolean;
+  lines: DiffLine[];
+}
+
+const cta = semanticDecls.find((d) => d.name === '--color-cta')!;
+/** The change the change dialog previews: --color-cta pointed at the accent instead of its own raw value. */
+export const sampleDiff: DiffFile[] = [
+  {
+    path: 'src/tokens/ui/tokens.semantic.css',
+    uncommitted: true,
+    lines: [
+      { kind: 'gap', text: `@@ ${cta.line - 1} @@` },
+      {
+        kind: 'same',
+        old: cta.line - 1,
+        new: cta.line - 1,
+        text: semantic.split('\n')[cta.line - 2]!,
+      },
+      { kind: 'del', old: cta.line, text: semantic.split('\n')[cta.line - 1]! },
+      { kind: 'add', new: cta.line, text: '  --color-cta: var(--color-accent);' },
+      { kind: 'same', old: cta.line + 1, new: cta.line + 1, text: semantic.split('\n')[cta.line]! },
+    ],
+  },
+  {
+    path: 'src/tokens/tokens.ts',
+    lines: [
+      { kind: 'gap', text: '@@ 41 @@' },
+      { kind: 'del', old: 42, text: `      cta: '${resolve(cta.value)}',` },
+      { kind: 'add', new: 42, text: `      cta: '${resolve('var(--color-accent)')}',` },
+    ],
+  },
+];
+/** What else changes with --color-cta: the values that refer to it, and the project's parts that use it. */
+export const alsoChanges = [
+  ...semanticDecls.filter((d) => d.value.includes('var(--color-cta)')).map((d) => d.name),
+  ...parts.filter((p) => p.values.includes('--color-cta')).map((p) => p.name),
+];
+
+const lastColor = semanticDecls.filter((d) => d.name.startsWith('--color-')).at(-1)!;
+/** The previews of the other writes the change dialog shows: a value added, a part added, the map saved. */
+export const otherDiffs: Record<'create' | 'part' | 'map', DiffFile[]> = {
+  create: [
+    {
+      path: 'src/tokens/ui/tokens.semantic.css',
+      lines: [
+        { kind: 'gap', text: `@@ ${lastColor.line} @@` },
+        {
+          kind: 'same',
+          old: lastColor.line,
+          new: lastColor.line,
+          text: semantic.split('\n')[lastColor.line - 1]!,
+        },
+        { kind: 'add', new: lastColor.line + 1, text: '  --color-highlight: #ffd84a;' },
+      ],
+    },
+  ],
+  part: [
+    {
+      path: 'src/components/select/Select.tsx',
+      lines: [
+        { kind: 'add', new: 1, text: "import '../../lib/ui/topics/form.css';" },
+        {
+          kind: 'add',
+          new: 2,
+          text: 'export function Select({ label, options, ...rest }: SelectProps) {',
+        },
+        { kind: 'gap', text: '…' },
+      ],
+    },
+    {
+      path: 'design-system.map.json',
+      lines: [
+        { kind: 'gap', text: '@@ 4 @@' },
+        { kind: 'same', old: 4, new: 4, text: '    "src/components/button": "button",' },
+        { kind: 'add', new: 5, text: '    "src/components/select": "select",' },
+      ],
+    },
+  ],
+  map: [
+    {
+      path: 'design-system.map.json',
+      lines: [
+        { kind: 'gap', text: '@@ 3 @@' },
+        { kind: 'same', old: 3, new: 3, text: '  "components": {' },
+        { kind: 'same', old: 4, new: 4, text: '    "src/components/Button": "button",' },
+        { kind: 'add', new: 5, text: '    "src/components/Modal": "modal"' },
+        { kind: 'same', old: 5, new: 6, text: '  },' },
+      ],
+    },
+  ],
+};

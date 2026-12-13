@@ -696,6 +696,16 @@ dialog.ui-drawer.is-closing {
   margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) 0;
   padding-inline: var(--space-4);
 }
+/* a sticky header in the top bar is the bar's title (the open project): it takes the room the bar's other parts leave,
+   so they sit at the bar's end, and it lies on the bar's ground */
+.ui-app-frame__top > .ui-sticky-header {
+  position: static;
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  padding: 0;
+  background: none;
+}
 .ui-app-frame__screen:focus-visible {
   outline-offset: -2px;
 }
