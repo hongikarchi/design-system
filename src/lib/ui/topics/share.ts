@@ -361,6 +361,8 @@ export const share: Topic = {
       props: { type: ['field', 'button'], state: ['default', 'hover', 'focus', 'copied'] },
       labels: { field: '주소와 함께', button: '단추만', copied: '복사됨' },
       parts: { 주소: 'url', '복사 단추': 'copy-button' },
+      /* slots: none; the address is a data prop */
+      slots: {},
       tokens: [
         'color/surface',
         'color/hover',

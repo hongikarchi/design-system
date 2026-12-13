@@ -192,6 +192,8 @@ export const navigation: Topic = {
         '지금 표시': 'active-indicator',
         '알림 점': 'badge',
       },
+      /* slots: none; the items come from a data prop, each with its icon, label and badge */
+      slots: {},
       tokens: [
         'color/surface',
         'color/ground-2',
@@ -509,6 +511,7 @@ export const navigation: Topic = {
       },
       labels: { arrow: '화살표', 'arrow-label': '앞 화면 이름', close: '닫기' },
       parts: { 아이콘: 'icon', '앞 화면 이름': 'label' },
+      slots: { children: 'label' },
       tokens: [
         'color/hover',
         'color/press',

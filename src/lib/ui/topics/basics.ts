@@ -654,6 +654,8 @@ export const basics: Topic = {
       use: '사람을 작은 원으로 나타낼 때.',
       props: { type: ['initial', 'icon'], size: ['m', 's', 'l'], status: ['none', 'online'] },
       labels: { initial: '첫 글자', online: '접속 중' },
+      parts: { 글자: 'initial' },
+      slots: { children: 'initial' },
       tokens: [
         'color/surface',
         'color/ground-2',

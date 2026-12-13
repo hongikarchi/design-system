@@ -228,6 +228,8 @@ export const indicators: Topic = {
       props: { state: ['within', 'over'] },
       labels: { within: '한도 안', over: '넘음' },
       parts: { 호: 'track', 값: 'value', '한도 눈금': 'limit', 읽기: 'readout' },
+      /* slots: none; the value, the limit and the name are data props */
+      slots: {},
       tokens: [
         'color/press',
         'color/ink',
@@ -384,6 +386,7 @@ export const indicators: Topic = {
       diff: { table: '표가 아니라 그 머리의 화살표', 'sliders-icon': '거르기가 아니라 순서' },
       props: { direction: ['ascending', 'descending', 'none'] },
       labels: { ascending: '오름', descending: '내림', none: '안 함' },
+      slots: {},
       tokens: ['color/ink', 'color/ink-4'],
       render: (p) => `<span class="demo-ind-sorthead">날짜${sort(p)}</span>`,
       stage: () =>

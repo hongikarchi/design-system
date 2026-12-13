@@ -105,6 +105,7 @@ export const loading: Topic = {
       props: { size: ['m', 's', 'l'], label: ['false', 'true'] },
       labels: { label: '글' },
       parts: { 고리: 'ring', 글: 'label' },
+      slots: { children: 'label' },
       tokens: [
         'color/ink',
         'type/label',

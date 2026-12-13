@@ -1442,6 +1442,8 @@
 					initial: "첫 글자",
 					online: "접속 중"
 				},
+				parts: { 글자: "initial" },
+				slots: { children: "initial" },
 				tokens: [
 					"color/surface",
 					"color/ground-2",
@@ -2118,8 +2120,10 @@
 				] },
 				parts: {
 					라벨: "label",
+					도움말: "helper-text",
 					"글자 수": "character-count"
 				},
+				slots: { props: ["label", "helper-text"] },
 				tokens: [
 					"color/surface",
 					"color/ground-2",
@@ -2334,8 +2338,10 @@
 				},
 				parts: {
 					길: "track",
-					손잡이: "thumb"
+					손잡이: "thumb",
+					글: "label"
 				},
+				slots: { children: "label" },
 				tokens: [
 					"color/surface",
 					"color/press",
@@ -2376,6 +2382,7 @@
 						"disabled"
 					]
 				},
+				slots: {},
 				tokens: [
 					"color/surface",
 					"color/hover",
@@ -2593,6 +2600,7 @@
 					안내: "hint",
 					"올린 파일": "file-item"
 				},
+				slots: { props: ["hint"] },
 				tokens: [
 					"color/surface",
 					"color/hover",
@@ -4004,7 +4012,8 @@
 			pad(d.getMonth() + 1),
 			pad(d.getDate())
 		];
-		return `<div ${attrs$25("date-field", p)} data-ui="date-field"><span class="ui-label">제출일</span><div class="ui-input ui-date-field__box"${err ? " aria-invalid=\"true\"" : ""}><input data-seg="y" inputmode="numeric" maxlength="4" value="${y}" aria-label="년"${p.state === "disabled" ? " disabled" : ""}><i>.</i><input data-seg="m" inputmode="numeric" maxlength="2" value="${m}" aria-label="월"${p.state === "disabled" ? " disabled" : ""}><i>.</i><input data-seg="d" inputmode="numeric" maxlength="2" value="${dd}" aria-label="일"${p.state === "disabled" ? " disabled" : ""}><span class="ui-date-field__wd">${err ? "" : `(${WD[d.getDay()]})`}</span></div><span class="ui-help"${err ? " data-tone=\"error\"" : ""}>${err ? icon$28("alert", "s") + "2월에는 30일이 없습니다" : "↑ ↓ 키로 하나씩 바꿉니다"}</span></div>`;
+		const id = UI.uid("df");
+		return `<div ${attrs$25("date-field", p)} data-ui="date-field" role="group" aria-labelledby="${id}"><span class="ui-label" id="${id}">제출일</span><div class="ui-input ui-date-field__box"${err ? " aria-invalid=\"true\"" : ""}><input data-seg="y" inputmode="numeric" maxlength="4" value="${y}" aria-label="년"${err ? " aria-invalid=\"true\"" : ""}${p.state === "disabled" ? " disabled" : ""}><i>.</i><input data-seg="m" inputmode="numeric" maxlength="2" value="${m}" aria-label="월"${err ? " aria-invalid=\"true\"" : ""}${p.state === "disabled" ? " disabled" : ""}><i>.</i><input data-seg="d" inputmode="numeric" maxlength="2" value="${dd}" aria-label="일"${err ? " aria-invalid=\"true\"" : ""}${p.state === "disabled" ? " disabled" : ""}><span class="ui-date-field__wd">${err ? "" : `(${WD[d.getDay()]})`}</span></div><span class="ui-help" aria-live="polite"${err ? " data-tone=\"error\"" : ""}>${err ? icon$28("alert", "s") + "2월에는 30일이 없습니다" : "↑ ↓ 키로 하나씩 바꿉니다"}</span></div>`;
 	};
 	var pickerField = (value, open) => {
 		const id = UI.uid("dp");
@@ -4163,11 +4172,14 @@
 					"disabled"
 				] },
 				parts: {
+					라벨: "label",
 					연: "year",
 					월: "month",
 					일: "day",
-					요일: "weekday"
+					요일: "weekday",
+					도움말: "helper-text"
 				},
+				slots: { props: ["label", "helper-text"] },
 				tokens: [
 					"color/surface",
 					"color/ground-2",
@@ -4593,12 +4605,18 @@
 		const check = () => {
 			const Y = +y.value, M = +m.value, D = +d.value, dt = new Date(Y, M - 1, D);
 			const ok = y.value.length === 4 && M >= 1 && M <= 12 && D >= 1 && dt.getMonth() === M - 1 && dt.getDate() === D;
-			box.setAttribute("aria-invalid", String(!ok && !!(m.value && d.value)));
+			const wrong = !ok && y.value.length === 4 && !!(m.value && d.value);
+			[
+				box,
+				y,
+				m,
+				d
+			].forEach((x) => x.setAttribute("aria-invalid", String(wrong)));
 			wd.textContent = ok ? `(${WD[dt.getDay()]})` : "";
-			if (ok) {
+			if (!wrong) {
 				help.removeAttribute("data-tone");
 				help.innerHTML = hint;
-			} else if (m.value && d.value) {
+			} else {
 				help.dataset.tone = "error";
 				help.innerHTML = icon$28("alert", "s") + (M < 1 || M > 12 ? "월은 1부터 12까지입니다" : `${M}월에는 ${D}일이 없습니다`);
 			}
@@ -4894,6 +4912,10 @@
 				parts: {
 					글: "message",
 					버튼: "action"
+				},
+				slots: {
+					children: "message",
+					props: ["action"]
 				},
 				tokens: [
 					"color/cta",
@@ -5277,7 +5299,13 @@
 				},
 				parts: {
 					손잡이: "handle",
+					제목: "title",
+					몸: "body",
 					막: "scrim"
+				},
+				slots: {
+					children: "body",
+					props: ["title"]
 				},
 				tokens: [
 					"color/press",
@@ -5629,6 +5657,7 @@
 					고리: "ring",
 					글: "label"
 				},
+				slots: { children: "label" },
 				tokens: [
 					"color/ink",
 					"type/label",
@@ -6603,6 +6632,7 @@
 					"한도 눈금": "limit",
 					읽기: "readout"
 				},
+				slots: {},
 				tokens: [
 					"color/press",
 					"color/ink",
@@ -6849,6 +6879,7 @@
 					descending: "내림",
 					none: "안 함"
 				},
+				slots: {},
 				tokens: ["color/ink", "color/ink-4"],
 				render: (p) => `<span class="demo-ind-sorthead">날짜${sort(p)}</span>`,
 				stage: () => `<div class="demo-ind-sort" data-ui="ind-sort"><div class="demo-ind-sort__head">${[
@@ -8516,6 +8547,7 @@
 					"지금 표시": "active-indicator",
 					"알림 점": "badge"
 				},
+				slots: {},
 				tokens: [
 					"color/surface",
 					"color/ground-2",
@@ -8961,6 +8993,7 @@
 					아이콘: "icon",
 					"앞 화면 이름": "label"
 				},
+				slots: { children: "label" },
 				tokens: [
 					"color/hover",
 					"color/press",
@@ -10304,6 +10337,7 @@
 					수: "count",
 					줄: "row"
 				},
+				slots: {},
 				tokens: [
 					"color/ground-2",
 					"color/hover",
@@ -11658,6 +11692,7 @@
 					주소: "url",
 					"복사 단추": "copy-button"
 				},
+				slots: {},
 				tokens: [
 					"color/surface",
 					"color/hover",
@@ -15869,6 +15904,7 @@
 					"보기 단추": "visibility-toggle",
 					도움말: "helper-text"
 				},
+				slots: { props: ["label", "helper-text"] },
 				tokens: [
 					"color/hover",
 					"color/press",
