@@ -10461,6 +10461,7 @@
 					"카드 끝 버튼": "action"
 				},
 				slots: {},
+				needs: ["menu-icons"],
 				tokens: [
 					"color/surface",
 					"color/ground-2",
@@ -10900,7 +10901,7 @@
 	});
 	UI.part("kanban", (el) => {
 		const lanes = $$$18(".ui-kanban-board__lane", el);
-		const said = $$19("[aria-live]", el);
+		const said = $$19(":scope > [aria-live]", el);
 		const count = () => lanes.forEach((l) => {
 			$$19(".ui-kanban-board__head span", l).textContent = $$$18(".ui-kanban-board__card", l).length;
 		});
@@ -10961,7 +10962,8 @@
 			on$20(l, "dragleave", () => delete l.dataset.over);
 			on$20(l, "drop", (e) => {
 				e.preventDefault();
-				if (dragged) move(dragged, l);
+				delete l.dataset.over;
+				if (dragged && dragged.closest(".ui-kanban-board__lane") !== l) move(dragged, l);
 			});
 		});
 	});
