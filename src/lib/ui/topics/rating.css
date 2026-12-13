@@ -58,8 +58,9 @@
 }
 
 /* ===== rating-display · 평점 표시 =====
-   Figma: Rating / Rating display   Layout=Inline|Summary
-   The stars are filled to the exact fraction of the average. */
+   Figma: Rating / Rating display   Layout=Inline|Summary|Stars
+   The stars are filled to the exact fraction of the average. With Layout=Stars only the stars show (one person's
+   rating, as in the review card's head). */
 .ui-rating-display {
   display: inline-flex;
   align-items: center;

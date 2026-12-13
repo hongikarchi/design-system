@@ -11334,7 +11334,7 @@
 			5
 		].map((n) => `<button type="button" role="radio" class="ui-star-rating__star" data-value="${n}" aria-label="${n}점" aria-checked="${n === v}" tabindex="${n === (v || 1) ? 0 : -1}"${n <= v ? " data-on" : ""}${p.state === "disabled" ? " disabled" : ""}>${icon$19("star")}</button>`).join("")}<span class="ui-star-rating__word" aria-live="polite">${v ? words$2[v] : "골라 주세요"}</span></span>`;
 	};
-	var shown$1 = (score, count, p = {}) => `<span ${attrs$16("rating-display", p)} role="img" aria-label="5점 중 ${+score.toFixed(1)}점${p.layout === "stars" ? "" : `, 리뷰 ${count}개`}"><b class="ui-rating-display__score" aria-hidden="true">${score.toFixed(1)}</b><span class="ui-rating-display__stars" style="--_fill:${score / 5 * 100}%" aria-hidden="true"><span>${icon$19("star").repeat(5)}</span><span>${icon$19("star").repeat(5)}</span></span>${p.layout === "summary" ? `<span class="ui-rating-display__count" aria-hidden="true">리뷰 ${count}개</span>` : `<span class="ui-rating-display__count" aria-hidden="true">(${count})</span>`}</span>`;
+	var shown$1 = (score, count, p = {}) => `<span ${attrs$16("rating-display", p)} role="img" aria-label="5점 중 ${+score.toFixed(1)}점${p.layout === "stars" ? "" : `, 리뷰 ${count}개`}">${p.layout === "stars" ? "" : `<b class="ui-rating-display__score" aria-hidden="true">${score.toFixed(1)}</b>`}<span class="ui-rating-display__stars" style="--_fill:${score / 5 * 100}%" aria-hidden="true"><span>${icon$19("star").repeat(5)}</span><span>${icon$19("star").repeat(5)}</span></span>${p.layout === "stars" ? "" : p.layout === "summary" ? `<span class="ui-rating-display__count" aria-hidden="true">리뷰 ${count}개</span>` : `<span class="ui-rating-display__count" aria-hidden="true">(${count})</span>`}</span>`;
 	var spread = [
 		[5, 82],
 		[4, 31],
@@ -11459,15 +11459,20 @@
 					"괄호 안 리뷰 수",
 					"읽기만 하는 별점"
 				],
-				use: "여럿이 매긴 평균을 짧게 보일 때.",
+				use: "여럿이 매긴 평균을 짧게 보일 때. 한 사람의 별점(후기 카드 머리)처럼 별만 보일 때는 별만(layout=stars); 읽을 때는 점수만 읽힌다.",
 				diff: {
 					"star-rating": "누를 수 없다. 평균을 보인다",
 					"rating-distribution": "평균 하나만 보인다"
 				},
-				props: { layout: ["inline", "summary"] },
+				props: { layout: [
+					"inline",
+					"summary",
+					"stars"
+				] },
 				labels: {
 					inline: "한 줄",
-					summary: "리뷰 수 글로"
+					summary: "리뷰 수 글로",
+					"layout.stars": "별만"
 				},
 				parts: {
 					점수: "score",

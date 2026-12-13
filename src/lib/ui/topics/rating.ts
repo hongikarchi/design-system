@@ -26,9 +26,10 @@ const stars = (p: Props, name = '검토 평가') => {
 /* rating display: the average in mono, stars filled to the exact fraction, and how many. It is one picture of the
    score (role="img"), named in words: a plain span's aria-label is not read, and the parts alone read as bare
    numbers ("4.6 (128)"); the parts are hidden, as a picture's parts are. With layout=stars only the stars show, so
-   the name holds no count (a layout only the review card's head uses). The name says the score as it is shown. */
+   only the stars are drawn and the name holds no count (the review card's head). The name says the score as it is
+   shown. */
 const shown = (score: number, count: number, p: Props = {}) =>
-  `<span ${attrs('rating-display', p)} role="img" aria-label="5점 중 ${+score.toFixed(1)}점${p.layout === 'stars' ? '' : `, 리뷰 ${count}개`}"><b class="ui-rating-display__score" aria-hidden="true">${score.toFixed(1)}</b><span class="ui-rating-display__stars" style="--_fill:${(score / 5) * 100}%" aria-hidden="true"><span>${icon('star').repeat(5)}</span><span>${icon('star').repeat(5)}</span></span>${p.layout === 'summary' ? `<span class="ui-rating-display__count" aria-hidden="true">리뷰 ${count}개</span>` : `<span class="ui-rating-display__count" aria-hidden="true">(${count})</span>`}</span>`;
+  `<span ${attrs('rating-display', p)} role="img" aria-label="5점 중 ${+score.toFixed(1)}점${p.layout === 'stars' ? '' : `, 리뷰 ${count}개`}">${p.layout === 'stars' ? '' : `<b class="ui-rating-display__score" aria-hidden="true">${score.toFixed(1)}</b>`}<span class="ui-rating-display__stars" style="--_fill:${(score / 5) * 100}%" aria-hidden="true"><span>${icon('star').repeat(5)}</span><span>${icon('star').repeat(5)}</span></span>${p.layout === 'stars' ? '' : p.layout === 'summary' ? `<span class="ui-rating-display__count" aria-hidden="true">리뷰 ${count}개</span>` : `<span class="ui-rating-display__count" aria-hidden="true">(${count})</span>`}</span>`;
 
 /* rating distribution: one bar per star count; a row is read as its words (별 5개, 리뷰 82개), its digits shown */
 const spread: [number, number][] = [
@@ -146,13 +147,13 @@ export const rating: Topic = {
       en: 'Rating display',
       also: ['평균 별점', '별점 요약'],
       keywords: ['4.6과 별 다섯 개', '반쯤 찬 별', '괄호 안 리뷰 수', '읽기만 하는 별점'],
-      use: '여럿이 매긴 평균을 짧게 보일 때.',
+      use: '여럿이 매긴 평균을 짧게 보일 때. 한 사람의 별점(후기 카드 머리)처럼 별만 보일 때는 별만(layout=stars); 읽을 때는 점수만 읽힌다.',
       diff: {
         'star-rating': '누를 수 없다. 평균을 보인다',
         'rating-distribution': '평균 하나만 보인다',
       },
-      props: { layout: ['inline', 'summary'] },
-      labels: { inline: '한 줄', summary: '리뷰 수 글로' },
+      props: { layout: ['inline', 'summary', 'stars'] },
+      labels: { inline: '한 줄', summary: '리뷰 수 글로', 'layout.stars': '별만' },
       parts: { 점수: 'score', 별: 'stars', 수: 'count' },
       tokens: [
         'color/ink',

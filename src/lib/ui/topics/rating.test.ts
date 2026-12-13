@@ -37,3 +37,14 @@ test('a distribution row is read as its star count and its reviews', () => {
   // the large average beside the display is not read twice
   expect(html).toContain('<b aria-hidden="true">4.4</b>');
 });
+
+test('the stars-only display is a layout of its own: the catalogue names it, it is listed for the Figma export', () => {
+  const display = rating.items.find((it) => it.id === 'rating-display')!;
+  expect(display.labels?.['layout.stars']).toBe('별만');
+  // the export makes a Figma variant of every value in props (Layout=Stars in public/figma/components.json)
+  expect(display.props?.layout).toContain('stars');
+  // only the stars are drawn: no score or count hidden behind them
+  const html = item(rating, 'rating-display').render({ layout: 'stars' });
+  expect(html).not.toContain('ui-rating-display__score');
+  expect(html).not.toContain('ui-rating-display__count');
+});
