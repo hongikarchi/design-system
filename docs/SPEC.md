@@ -21,7 +21,7 @@ What the program is, and why it works on repository folders on this PC, is ADR-0
   - Its group is the first word of its name that names one (`color`, `type` or `font`, `space`, `radius`, `line`), else the form of its value (a colour, a length), else `other`.
   - A value is a literal or a reference to another value (`var(--other)`). `update_value` writes what it is given at the declaration it names: changing a reference to a literal, or a literal to a reference, is the caller's choice. The preview lists every value and part that changes with it, through references.
   - A value declared again under a selector other than `:root` (a theme) is listed with each theme's value. `update_value` changes the `:root` declaration unless it is given `theme`; the other themes are left as they are.
-- A part is a folder of the project's parts folder; in a mapped project, it is one destination folder under the map's `components`, with every file and folder the map sends to it (so `name.ts` and `name.css` mapped to one folder are one part). It uses the values its files name with `var(--…)`. A part is used when a file of the project outside it imports from it, whether a page or another part.
+- A part is a folder of the project's parts: in the web template, a folder of `src/components/`, or of `src/lib/` that `design-system.json` records as brought from a preset; in a mapped project, one destination folder under the map's `components` or `lib`, with every file and folder the map sends to it (so `name.ts` and `name.css` mapped to one folder are one part). It uses the values its files name with `var(--…)`. A part is used when a file of the project outside it imports from it, whether a page or another part.
 
 ### Layouts
 
@@ -29,11 +29,11 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 
 | Layout | Told by | Values | Parts | Fonts |
 |---|---|---|---|---|
-| Mapped | a `design-system.map.json` at the root | the files it names under `tokens` | the folders and files it names under `components` | the folders it names under `fonts` |
-| The code-manager web template | `src/tokens/tokens.css` | `src/tokens/tokens.css` and what it imports | `src/components/<name>/` | `public/fonts/` |
+| Mapped | a `design-system.map.json` at the root | the CSS files among what it names under `tokens` | what it names under `components` and `lib` | what it names under `fonts` |
+| The code-manager web template | `src/tokens/tokens.css` | `src/tokens/tokens.css` and what it imports | `src/components/<name>/`, and the `src/lib/` folders brought from a preset | `public/fonts/` |
 | None | neither | none: the project is read-only until it gets a map or a design system | none | none |
 
-- `design-system.map.json` is the mapping file of code-manager's `design-system` command: it names which of a project's files and folders are its values, parts and fonts, so the same file also lets the project serve as a source for that command. The program never guesses a layout; a map is written with the person (`update_project_map`), shown before it is written like any other change.
+- `design-system.map.json` is the mapping file of code-manager's `design-system` command: it names which of a project's files and folders are its values (`tokens`), parts (`components`, `lib`), fonts (`fonts`) and the files a page loads as they are (`images`, `public`), so the same file also lets the project serve as a source for that command. The program never guesses a layout; a map is written with the person (`update_project_map`), shown before it is written like any other change.
 - A web-template project whose `tokens.css` still begins with the template's line `Design system: not set` has placeholder values only: it counts as having no design system, and `create_design_system` replaces the placeholders.
 - Values written in other forms (Tailwind settings, SCSS variables, theme objects in code) are found by `list_code_values` but not changed: issue #54.
 
@@ -57,7 +57,7 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 - A preset is a named set of values, parts and fonts a project can take, laid out as a source for code-manager's `design-system` command: a folder with a `design-system.map.json`.
 - The presets are inside the program and installed with it (ADR-003). The first preset is this repository's own: its values (`src/tokens/`), the UI, drawing and layout systems and the page templates (`src/lib/`), and its fonts (`public/fonts/`).
 - A preset's version is the commit of the repository it was built from. What a project takes from a preset is recorded in its `design-system.json` with that version and each file's hash, so that a later version can tell which files the project has changed since.
-- `create_part` brings the part with what it needs and the project lacks: the parts it imports, the values it uses, the values those refer to, and the fonts they name, each followed to the end. A value the project already has under the same name is kept as the project's and listed in the preview when its content differs from the preset's.
+- `create_part` brings the part with what it needs and the project lacks: the parts it imports, the values it uses, the values those refer to, and the fonts and images they name, each followed to the end. `create_design_system` brings everything the preset's map names, as code-manager's `design-system add` does. A value the project already has under the same name is kept as the project's and listed in the preview when its content differs from the preset's.
 - Making a new preset, sharing it between PCs, and bringing a preset's newer version into a project are not specified: issue #56.
 
 ## Watching projects
@@ -107,7 +107,7 @@ The program's screen and its MCP server use the same API, served on this PC only
 | `create_project` | links a project (`path`, and `part` when the repository has several web parts) and reads its design system | the program's own list only |
 | `get_project` | a project's design system at a glance: its layout, values by group, parts, fonts, and the preset and version they came from | no |
 | `delete_project` | unlinks a project; nothing in its root changes | the program's own list only |
-| `update_project_map` | writes or changes the project's `design-system.map.json` (`tokens`, `components`, `fonts`) | `design-system.map.json` |
+| `update_project_map` | writes or changes the project's `design-system.map.json`, in code-manager's format | `design-system.map.json` |
 | `list_values` | a project's values, by group, with their roles, themes, references and where each is declared | no |
 | `create_value` | adds a value (`name`, `value`, `group`, and `file` where "Where a new value goes" asks for it) | value files |
 | `update_value` | changes a value (`name`, `value`, and `theme` when not `:root`) | value files |
