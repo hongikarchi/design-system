@@ -36,9 +36,10 @@ export interface AppFrameProps extends HTMLAttributes<HTMLDivElement> {
   children?: ReactNode;
 }
 
-/** Whether a slot was filled: nothing, `false` and an empty string draw no column or bar. */
+/** Whether a slot was filled. Only `undefined`, `null`, a boolean and `''` count as not given: an empty fragment, an
+    empty array or a component that renders nothing still draws its column or bar, and `0` is drawn as "0". */
 const given = (node: ReactNode): boolean =>
-  node !== undefined && node !== null && node !== false && node !== '';
+  node !== undefined && node !== null && typeof node !== 'boolean' && node !== '';
 
 export function AppFrame({
   form = 'pc',
