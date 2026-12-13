@@ -824,6 +824,13 @@ button.ui-grouped-list__head:hover {
   -webkit-line-clamp: 2;
   line-clamp: 2;
 }
+/* the value at a row's end (an amount, a size): right-aligned and in tabular figures (.ui-tabular), as a table's
+   numbers, so the values of stacked rows line up; in the row's own face and colour */
+.ui-grouped-list__value {
+  flex: none;
+  text-align: right;
+  white-space: nowrap;
+}
 .ui-grouped-list__action {
   flex: none;
   display: inline-flex;

@@ -10283,22 +10283,32 @@
 		지난주: "12월 1일부터 7일까지"
 	};
 	var groupWho = ["구조팀이 고침", "설계팀이 고침"];
+	var groupValues = {
+		"1층 평면도": "18.2 MB",
+		배치도: "4.6 MB",
+		종단면도: "12.9 MB",
+		정면도: "7.3 MB",
+		"현장 사진": "126.4 MB",
+		"모형 사진": "88.0 MB"
+	};
 	var groupedList = (p, data = groups, opt = {}) => {
 		const plain = p.row === "plain";
 		const two = p.lines === "two";
 		const fold = p.fold !== "false";
 		const notes = opt.notes || (p["has-note"] === "true" ? groupNotes : {});
 		const who = opt.who || groupWho;
+		const values = opt.values || (p["has-value"] === "true" ? groupValues : {});
 		const row = (t, m, k) => {
 			const meta = `<span class="ui-grouped-list__meta">${two ? `${m} · ${who[k % who.length]}` : m}</span>`;
 			const text = two ? `<span class="ui-grouped-list__text"><span class="ui-grouped-list__title">${t}</span>${meta}</span>` : `<span class="ui-grouped-list__title">${t}</span>${meta}`;
-			return plain ? `<div class="ui-grouped-list__row">${text}<span class="ui-grouped-list__action">${opt.action ? opt.action(t) : UI.button({
+			const value = values[t] ? `<span class="ui-grouped-list__value ui-tabular">${values[t]}</span>` : "";
+			return plain ? `<div class="ui-grouped-list__row">${text}${value}<span class="ui-grouped-list__action">${opt.action ? opt.action(t) : UI.button({
 				variant: "ghost",
 				size: "s",
 				icon: "only",
 				glyph: "more-vertical",
 				label: `${t} 더 보기`
-			})}</span></div>` : `<button type="button" class="ui-grouped-list__row" data-pick>${text}</button>`;
+			})}</span></div>` : `<button type="button" class="ui-grouped-list__row" data-pick>${text}${value}</button>`;
 		};
 		const head = (h, n, note) => {
 			const inner = `${h}${opt.heads?.[h] || ""}<span class="ui-grouped-list__count">${UI.countWords(n)}</span>`;
@@ -10307,7 +10317,8 @@
 		return `<div ${attrs$17("grouped-list", {
 			...p,
 			fold: fold ? "true" : "false",
-			"has-note": data.some(([h]) => notes[h]) ? "true" : "false"
+			"has-note": data.some(([h]) => notes[h]) ? "true" : "false",
+			"has-value": data.some(([, rows]) => rows.some(([t]) => values[t])) ? "true" : "false"
 		})} data-ui="grouped-list${plain ? "" : " pick"}"${plain ? "" : " data-current=\"true\""} tabindex="0" role="region" aria-label="최근 연 도면">${data.map(([h, rows]) => {
 			const note = notes[h] ? UI.uid("grouped-note") : "";
 			return `<section class="ui-grouped-list__group"><h3>${head(h, rows.length, note)}</h3>${note ? `<p class="ui-grouped-list__note" id="${note}">${notes[h]}</p>` : ""}<div class="ui-grouped-list__rows">${rows.map(([t, m], k) => row(t, m, k)).join("")}</div></section>`;
@@ -10789,7 +10800,7 @@
 					"내려도 제목이 남는 목록",
 					"날짜별 묶음"
 				],
-				use: "긴 목록을 날짜나 종류로 묶어 보일 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로; 그 단추는 아이콘 단추나 글자 단추(ghost, s). 접을 까닭이 없는 묶음은 접지 않는 머리(fold=false)로. 제목이 길거나 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 묶음마다 머리 아래 짧은 설명(has-note)을 둘 수 있다.",
+				use: "긴 목록을 날짜나 종류로 묶어 보일 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로; 그 단추는 아이콘 단추나 글자 단추(ghost, s). 접을 까닭이 없는 묶음은 접지 않는 머리(fold=false)로. 제목이 길거나 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 묶음마다 머리 아래 짧은 설명(has-note)을 둘 수 있다. 금액이나 크기처럼 줄마다 견줄 값은 곁글에 섞지 말고 줄 끝 값(has-value)으로: 오른쪽 맞춤에 숫자 폭이 같다.",
 				diff: {
 					"list-view": "묶음 머리로 나뉜다",
 					"tree-view": "한 층만 묶는다"
@@ -10799,7 +10810,8 @@
 					row: ["button", "plain"],
 					fold: ["true", "false"],
 					lines: ["one", "two"],
-					"has-note": ["false", "true"]
+					"has-note": ["false", "true"],
+					"has-value": ["false", "true"]
 				},
 				needs: ["basics"],
 				labels: {
@@ -10815,7 +10827,8 @@
 					lines: "곁글 자리",
 					one: "제목 옆",
 					two: "제목 아래",
-					"has-note": "묶음 설명"
+					"has-note": "묶음 설명",
+					"has-value": "줄 끝 값"
 				},
 				parts: {
 					"묶음 머리": "section-header",
@@ -10825,6 +10838,7 @@
 					"글 묶음": "text",
 					제목: "title",
 					곁글: "meta",
+					값: "value",
 					동작: "action"
 				},
 				slots: {},
@@ -10850,11 +10864,16 @@
 					row: "plain",
 					fold: "false",
 					lines: "two",
-					"has-note": "true"
+					"has-note": "true",
+					"has-value": "true"
 				}, [["평면도", [["1층 평면도", "A-101"], ["2층 평면도", "A-102"]]]], {
 					heads: { 평면도: UI.tag("ok", "승인") },
 					notes: { 평면도: "구조 검토를 마친 판" },
 					who: ["구조팀이 3일 전 고침, 기둥 위치를 옮기고 계단 폭을 넓힘", "설계팀이 오늘 고침"],
+					values: {
+						"1층 평면도": "24.6 MB",
+						"2층 평면도": "8.1 MB"
+					},
 					action: (t) => UI.button({
 						variant: "ghost",
 						size: "s",

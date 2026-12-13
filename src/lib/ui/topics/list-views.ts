@@ -219,6 +219,15 @@ const groupNotes: Record<string, string> = {
 };
 /* the longer meta of a two-line row: which team last changed it */
 const groupWho = ['구조팀이 고침', '설계팀이 고침'];
+/* the value at each row's end (has-value=true): the file's size */
+const groupValues: Record<string, string> = {
+  '1층 평면도': '18.2 MB',
+  배치도: '4.6 MB',
+  종단면도: '12.9 MB',
+  정면도: '7.3 MB',
+  '현장 사진': '126.4 MB',
+  '모형 사진': '88.0 MB',
+};
 /* row=button: each row is a button (it opens the thing; a row the caller gives a place to is an <a> instead, drawn by
    the React component). row=plain: the row is a div, and what is pressed is the button part in __action at its end,
    so no button sits inside another. fold names what the head can do (expanded is the state of one group): with
@@ -226,8 +235,10 @@ const groupWho = ['구조팀이 고침', '설계팀이 고침'];
    group is closed; a fold button is described by it. The count shows its digits and is read with its words (3개), so a
    heading is not read as a bare number; the words come first, with their space, and the digits are left out of a
    copy. lines=two: the meta goes under the title, in the text face, up to
-   two lines (the title stays one line, cut with an ellipsis). data-has-note and data-fold are for pictures: what is
-   drawn decides them, and no rule reads them. */
+   two lines (the title stays one line, cut with an ellipsis). has-value: a value at the row's end, after the title
+   and its meta and before the action (an amount, a size), right-aligned in tabular figures (ui-tabular) as the
+   numbers of a table are, so the values of stacked rows line up. data-has-note, data-has-value and data-fold are for
+   pictures: what is drawn decides them, and no rule reads them. */
 const groupedList = (
   p: Props,
   data = groups,
@@ -235,6 +246,7 @@ const groupedList = (
     notes?: Record<string, string>;
     heads?: Record<string, string>;
     who?: string[];
+    values?: Record<string, string>;
     action?: (t: string) => string;
   } = {},
 ) => {
@@ -243,14 +255,18 @@ const groupedList = (
   const fold = p.fold !== 'false';
   const notes = opt.notes || (p['has-note'] === 'true' ? groupNotes : {});
   const who = opt.who || groupWho;
+  const values = opt.values || (p['has-value'] === 'true' ? groupValues : {});
   const row = (t: string, m: string, k: number) => {
     const meta = `<span class="ui-grouped-list__meta">${two ? `${m} · ${who[k % who.length]}` : m}</span>`;
     const text = two
       ? `<span class="ui-grouped-list__text"><span class="ui-grouped-list__title">${t}</span>${meta}</span>`
       : `<span class="ui-grouped-list__title">${t}</span>${meta}`;
+    const value = values[t]
+      ? `<span class="ui-grouped-list__value ui-tabular">${values[t]}</span>`
+      : '';
     return plain
-      ? `<div class="ui-grouped-list__row">${text}<span class="ui-grouped-list__action">${opt.action ? opt.action(t) : UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'more-vertical', label: `${t} 더 보기` })}</span></div>`
-      : `<button type="button" class="ui-grouped-list__row" data-pick>${text}</button>`;
+      ? `<div class="ui-grouped-list__row">${text}${value}<span class="ui-grouped-list__action">${opt.action ? opt.action(t) : UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'more-vertical', label: `${t} 더 보기` })}</span></div>`
+      : `<button type="button" class="ui-grouped-list__row" data-pick>${text}${value}</button>`;
   };
   const head = (h: string, n: number, note: string) => {
     const inner = `${h}${opt.heads?.[h] || ''}<span class="ui-grouped-list__count">${UI.countWords(n)}</span>`;
@@ -262,6 +278,7 @@ const groupedList = (
     ...p,
     fold: fold ? 'true' : 'false',
     'has-note': data.some(([h]) => notes[h]) ? 'true' : 'false',
+    'has-value': data.some(([, rows]) => rows.some(([t]) => values[t])) ? 'true' : 'false',
   };
   return `<div ${attrs('grouped-list', drawn)} data-ui="grouped-list${plain ? '' : ' pick'}"${plain ? '' : ' data-current="true"'} tabindex="0" role="region" aria-label="최근 연 도면">${data
     .map(([h, rows]) => {
@@ -618,7 +635,7 @@ export const listViews: Topic = {
         '내려도 제목이 남는 목록',
         '날짜별 묶음',
       ],
-      use: '긴 목록을 날짜나 종류로 묶어 보일 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로; 그 단추는 아이콘 단추나 글자 단추(ghost, s). 접을 까닭이 없는 묶음은 접지 않는 머리(fold=false)로. 제목이 길거나 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 묶음마다 머리 아래 짧은 설명(has-note)을 둘 수 있다.',
+      use: '긴 목록을 날짜나 종류로 묶어 보일 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로; 그 단추는 아이콘 단추나 글자 단추(ghost, s). 접을 까닭이 없는 묶음은 접지 않는 머리(fold=false)로. 제목이 길거나 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 묶음마다 머리 아래 짧은 설명(has-note)을 둘 수 있다. 금액이나 크기처럼 줄마다 견줄 값은 곁글에 섞지 말고 줄 끝 값(has-value)으로: 오른쪽 맞춤에 숫자 폭이 같다.',
       diff: { 'list-view': '묶음 머리로 나뉜다', 'tree-view': '한 층만 묶는다' },
       props: {
         header: ['sticky', 'plain'],
@@ -626,6 +643,7 @@ export const listViews: Topic = {
         fold: ['true', 'false'],
         lines: ['one', 'two'],
         'has-note': ['false', 'true'],
+        'has-value': ['false', 'true'],
       },
       needs: ['basics'],
       labels: {
@@ -642,6 +660,7 @@ export const listViews: Topic = {
         one: '제목 옆',
         two: '제목 아래',
         'has-note': '묶음 설명',
+        'has-value': '줄 끝 값',
       },
       parts: {
         '묶음 머리': 'section-header',
@@ -651,6 +670,7 @@ export const listViews: Topic = {
         '글 묶음': 'text',
         제목: 'title',
         곁글: 'meta',
+        값: 'value',
         동작: 'action',
       },
       /* slots: none; the groups come from a data prop, each with its title (which may hold a tag), note, data-* and rows
@@ -673,10 +693,18 @@ export const listViews: Topic = {
       ],
       wide: true,
       render: (p) => `<div class="demo-list-views-frame">${groupedList(p)}</div>`,
-      /* the cell: a head that does not fold, with a tag and a note; two-line plain rows ending with a text button */
+      /* the cell: a head that does not fold, with a tag and a note; two-line plain rows ending with a value and a text
+         button */
       stage: () =>
         `<div class="demo-list-views-frame" data-scroll>${groupedList(
-          { header: 'sticky', row: 'plain', fold: 'false', lines: 'two', 'has-note': 'true' },
+          {
+            header: 'sticky',
+            row: 'plain',
+            fold: 'false',
+            lines: 'two',
+            'has-note': 'true',
+            'has-value': 'true',
+          },
           [
             [
               '평면도',
@@ -690,6 +718,7 @@ export const listViews: Topic = {
             heads: { 평면도: UI.tag('ok', '승인') },
             notes: { 평면도: '구조 검토를 마친 판' },
             who: ['구조팀이 3일 전 고침, 기둥 위치를 옮기고 계단 폭을 넓힘', '설계팀이 오늘 고침'],
+            values: { '1층 평면도': '24.6 MB', '2층 평면도': '8.1 MB' },
             action: (t) =>
               UI.button({ variant: 'ghost', size: 's', label: '열기' }).replace(
                 '<button',
