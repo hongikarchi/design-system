@@ -348,6 +348,7 @@ export const search: Topic = {
         tag: '눌러서 조건을 켜고 끈다',
         badge: '수가 아니라 조건',
         'sort-control': '순서가 아니라 수를 줄인다',
+        'status-count': '상태별 개수가 붙은 칸, 상태만 거른다',
       },
       props: { selection: ['multi', 'single'], overflow: ['wrap', 'scroll'] },
       labels: {
@@ -646,9 +647,14 @@ UI.part('recent-searches', (el) => {
   });
 });
 
-/* filter-chips: chips turn on and off; with data-selection="single" one at a time */
+/* filter-chips: chips (and status counts) turn on and off; with data-selection="single" one at a time.
+   aria-pressed is the live state; a data-selected written at the start is kept in step with it. */
 UI.part('filter-chips', (el) => {
-  const chips = () => $$('.ui-chip', el),
+  const chips = () => $$('.ui-chip, .ui-status-count', el),
+    press = (x: El, v: boolean) => {
+      x.setAttribute('aria-pressed', String(v));
+      if (x.dataset.selected) x.dataset.selected = String(v);
+    },
     clear = $('.ui-filter-chips__clear', el);
   const tell = () => {
     const picked = chips()
@@ -658,15 +664,14 @@ UI.part('filter-chips', (el) => {
     fire(el, 'ui-filter', picked);
   };
   on(el, 'click', (e) => {
-    const c = e.target.closest('.ui-chip');
+    const c = e.target.closest('.ui-chip, .ui-status-count');
     if (c) {
       const now = c.getAttribute('aria-pressed') !== 'true';
-      if (el.dataset.selection === 'single')
-        chips().forEach((x) => x.setAttribute('aria-pressed', 'false'));
-      c.setAttribute('aria-pressed', String(now));
+      if (el.dataset.selection === 'single') chips().forEach((x) => press(x, false));
+      press(c, now);
       tell();
     } else if (e.target.closest('.ui-filter-chips__clear')) {
-      chips().forEach((x) => x.setAttribute('aria-pressed', 'false'));
+      chips().forEach((x) => press(x, false));
       tell();
       chips()[0]!.focus();
     }

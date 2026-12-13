@@ -72,11 +72,13 @@ const statusTag = (status: string, word?: string) =>
 UI.statusTag = statusTag;
 
 /* status count: a status with the number of items in it; pressing it filters the list to that status.
-   A filter chip of the basics with the status tag's sign and hue on the sign only, and the count in mono. */
+   A filter chip of the basics with the status tag's sign and hue on the sign only, and the count in mono.
+   A row of them is a filter-chips group (data-ui="filter-chips", data-selection="single"), which does the pressing:
+   selected is the starting value and the picture; aria-pressed is the live state. */
 const statusCount = (status: string, n: number, p: Record<string, string> = {}) => {
   const v = { status, selected: 'false', state: 'default', ...p };
   const word = statusWords[status] ?? status;
-  return `<button type="button" ${attrs('status-count', v)} data-toggle aria-pressed="${v.selected}"${v.state === 'disabled' ? ' disabled' : ''}>${icon(statusSigns[status] ?? 'circle')}<span class="ui-status-count__label">${word}</span><span class="ui-status-count__count">${n}</span></button>`;
+  return `<button type="button" ${attrs('status-count', v)} data-value="${status}" aria-pressed="${v.selected}"${v.state === 'disabled' ? ' disabled' : ''}>${icon(statusSigns[status] ?? 'circle')}<span class="ui-status-count__label">${word}</span><span class="ui-status-count__count">${n}</span></button>`;
 };
 UI.statusCount = statusCount;
 
@@ -570,7 +572,7 @@ export const basics: Topic = {
       stage: () =>
         `<ul class="demo-basics-work">${[
           ['배치 수정', 'doing'],
-          ['단면 상세', 'blocked'],
+          ['모형 사진', 'review'],
           ['1층 평면도', 'closed'],
         ]
           .map(([t, st]) => `<li><span>${t}</span>${statusTag(st!)}</li>`)
@@ -580,7 +582,7 @@ export const basics: Topic = {
       id: 'status-count',
       ko: '상태별 개수',
       en: 'Status count',
-      also: ['상태 필터', '상태 탭', '개수 칩'],
+      also: ['상태 필터', '상태 칩', '개수 칩'],
       keywords: ['상태 이름 옆 숫자', '진행 중 3 닫힘 12', '누르면 그 상태만', '상태별로 거르기'],
       use: '작업 목록 위에서 상태마다 몇 개인지 보이고, 눌러 그 상태만 거를 때.',
       diff: {
@@ -607,6 +609,7 @@ export const basics: Topic = {
         'color/surface',
         'color/hover',
         'color/ink',
+        'color/ink-2',
         'color/ink-3',
         'color/line',
         'color/ok',
@@ -624,7 +627,7 @@ export const basics: Topic = {
       ],
       render: (p) => statusCount(p.status!, 3, p),
       stage: () =>
-        `<div class="demo-basics-row" style="flex-wrap:wrap">${(
+        `<div class="ui-filter-chips" data-ui="filter-chips" data-selection="single" role="group" aria-label="상태로 거르기" style="justify-content:center">${(
           [
             ['doing', 3],
             ['review', 1],

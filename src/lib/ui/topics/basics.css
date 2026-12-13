@@ -674,7 +674,7 @@
   width: 0.75rem;
   height: 0.75rem;
   stroke-width: 2.5;
-  color: var(--color-ink-3);
+  color: var(--color-ink-2);
 }
 .ui-status-count[data-status='doing'] .ui-icon {
   color: var(--color-info);

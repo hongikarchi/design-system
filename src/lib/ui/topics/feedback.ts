@@ -186,7 +186,11 @@ export const feedback: Topic = {
       also: ['배지', '알림 점', '카운트'],
       keywords: ['동그라미 안의 숫자', '종 위의 숫자', '새 소식 점', '안 읽은 수'],
       use: '새 소식의 수나 상태를 작은 점으로 알릴 때.',
-      diff: { tag: '글이 아니라 수나 점', chip: '누르지 않는다' },
+      diff: {
+        tag: '글이 아니라 수나 점',
+        chip: '누르지 않는다',
+        'status-count': '상태 이름 없이 수만, 누르지 않는다',
+      },
       props: { type: ['count', 'dot'], tone: ['strong', 'neutral', 'danger'] },
       labels: { count: '수', dot: '점', strong: '진하게', danger: '오류' },
       tokens: [
