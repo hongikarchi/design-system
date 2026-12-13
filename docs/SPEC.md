@@ -2,7 +2,7 @@
 
 How the program behaves. A behaviour change is written here before the code that implements it.
 
-What the program is, and why it works on repository folders on this PC, is ADR-003; how Claude controls it is ADR-004. The screens are not specified here yet: they are planned after their references are agreed (issue #46). Whatever a screen does, it does through the API below.
+What the program is, and why it works on repository folders on this PC, is ADR-003; how Claude controls it is ADR-004. Which PRD Success item each section serves, and the milestone and issue that build it, is `docs/PLAN.md`, "Milestones". Whatever a screen does, it does through the API below ("Screens").
 
 ## Projects
 
@@ -55,7 +55,7 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 ## Presets
 
 - A preset is a named set of values, parts and fonts a project can take, laid out as a source for code-manager's `design-system` command: a folder with a `design-system.map.json`.
-- The presets are inside the program and installed with it (ADR-003). The first preset is this repository's own: its values (`src/tokens/`), the UI, drawing and layout systems and the page templates (`src/lib/`), and its fonts (`public/fonts/`).
+- The presets are inside the program and installed with it (ADR-003). The first preset is this repository's own: its values (`src/tokens/`), the UI, drawing and layout systems and the page templates (`src/lib/`), the React components of its parts (`src/components/`, ADR-005), and its fonts (`public/fonts/`).
 - A preset's version is the commit of the repository it was built from. What a project takes from a preset is recorded in its `design-system.json` with that version and each file's hash, so that a later version can tell which files the project has changed since.
 - `create_part` brings the part with what it needs and the project lacks: the parts it imports, the values it uses, the values those refer to, and the fonts and images they name, each followed to the end. `create_design_system` brings everything the preset's map names, as code-manager's `design-system add` does. A value the project already has under the same name is kept as the project's and listed in the preview when its content differs from the preset's.
 - Making a new preset, sharing it between PCs, and bringing a preset's newer version into a project are not specified: issue #56.
@@ -125,6 +125,162 @@ The program's screen and its MCP server use the same API, served on this PC only
 - A tool that reads is marked `readOnlyHint: true`; a tool that writes is marked `destructiveHint: true`.
 - A tool's description says what it reads or changes and which tool to call before it: `list_projects` before any tool that takes `project`, `list_presets` before any that takes `preset`, and the same tool with `dry_run` before a write.
 
+## Screens
+
+The program has one window. Every action on a screen is one of the operations of "API and MCP tools", and every operation is reachable from a screen (the table at the end of this section). How the screens look and which parts each is made of is `docs/DESIGN.md`, "Screens". The words the screens say are Korean; the Korean names below are the screens' titles.
+
+Each screen is described by what leads (the one thing seen first), what comes next, the small print, what a press does, its states and what it leaves out (the per-screen form of `docs/layout.md`, "Planning a screen before building it").
+
+### The frame
+
+- A side column, a top bar and the screen. The side column lists the linked projects (a missing root is marked), then 프리셋 (Presets) and 활동 (Activity). Under the open project it lists that project's screens: 개요 (Overview), 값 (Values), 부품 (Parts), 코드에서 찾기 (From code), 대응 파일 (Map) and Figma 변수 (Figma).
+- The top bar names the open project and shows its root, its layout and its checked-out branch. It also shows whether AI access is on; when the port is taken it says that AI access is off and why ("Installing and running").
+- The program opens on the project that was open last, or on 프로젝트 (Projects) when none is linked or that one is unlinked.
+- A project's screens show what is on disk: a change from anywhere shows within 2 seconds ("Watching projects"), and the rows it changed are marked as changed outside the program until the person leaves the screen. A branch switch updates the top bar the same way.
+- When an agent makes a preview or a write, a short notice names the project and the operation, with a way to 활동.
+
+### States every screen shares
+
+| State | What shows |
+|---|---|
+| Loading | the screen's own layout with placeholders while its operation runs; nothing is called empty before the answer comes |
+| Empty | a sentence that says what is missing and the one action that fills it; each screen below names it |
+| Error | the error's sentence where it happened, and the next operation of "Errors and limits" as a button where one is named (`project_not_found` opens 프로젝트) |
+| Root missing (`root_missing`) | every screen of that project is replaced by a notice that the folder is gone, with 다시 보기 (`get_project`) and 연결 끊기 (`delete_project`) |
+| Unreadable file (`unreadable_file`) | the notice names the file and the line, with 다시 보기 |
+| No design system (layout none, or the web template's placeholders) | the project's screens are read-only: 개요 says so and offers the three ways in ("개요") |
+
+### Change dialog (변경 미리보기)
+
+Every write made on the screen passes through this one dialog, in the two steps of "Writing".
+
+1. The action calls its operation with `dry_run: true`. The dialog then shows the diff file by file, the branch it will be written on, which of those files have uncommitted changes, and, for `update_value`, every other value and part that changes through references.
+2. 쓰기 calls the operation again with the preview's id and the same input. 취소 closes the dialog and writes nothing.
+
+| State | What shows |
+|---|---|
+| Making the preview | the dialog's layout with placeholders; 쓰기 is not offered yet |
+| Refused before a preview (`invalid_value`, `value_exists`, `part_exists`, `file_required`, `has_design_system`, `no_layout`) | the dialog does not open; the sentence shows at the field or action that caused it, with the next step where one is named (`value_exists`: change that value instead) |
+| `in_use` | no diff: the list of what uses the value or part. A value in the list opens it in 값; a file is named with its path |
+| Writing | 쓰기 shows that it is writing; another preview of the same project waits for it and says so |
+| `preview_stale` | the file that changed since, and 다시 미리보기; the old diff cannot be written |
+| `preview_unknown` (expired after 10 minutes, or the program restarted) | the same, with 다시 미리보기 |
+| Any other error | its sentence; nothing was written, since a write is all or nothing |
+| Written | the dialog closes, a short notice says how many files were written, and the screen shows the new state |
+
+### 프로젝트 (Projects)
+
+- **Leads:** the linked projects (`list_projects`), one row each: name, root, layout, branch. A missing root is marked on its row.
+- **On press:** a row opens its 개요. 프로젝트 연결 opens the link dialog. 연결 끊기 on a row unlinks it (`delete_project`) after a confirmation that nothing in the folder changes; it writes only the program's own list, so it has no diff.
+- **Empty:** on first use, one sentence on what the program does, and 프로젝트 연결.
+- **Left out:** each project's values and parts (개요).
+
+### 프로젝트 연결 (Link a project), a dialog
+
+- **Leads:** the folder to link, chosen with the system's folder dialog or typed as a path.
+- **On press:** 연결 calls `create_project`. With `part_required`, the dialog lists the repository's web parts, one is chosen, and `create_project` is called again with `part`. On success the new project's 개요 opens.
+- **Errors:** `not_a_repository` at the folder; `already_linked` with 열기, which opens that project.
+
+### 개요 (Overview)
+
+- **Leads:** the project's design system at a glance (`get_project`, PRD **See**): the colours as samples with their names, the type sizes as sample lines, the spacings as bars, then the parts by name and the fonts.
+- **Next:** the radii, lines and other values, by count.
+- **Small print:** the layout, where the values are, and the preset and version they came from.
+- **On press:** a value opens 값 at that value; a group opens 값 at that group; a part opens 부품 at that part.
+- **No design system:** a read-only notice with three ways in: 대응 파일 만들기 (opens 대응 파일), 프리셋으로 시작 (opens 프리셋 with this project as the target, or 빈 디자인 시스템 만들기, which calls `create_design_system` without a preset) and 코드에서 찾기.
+- **Left out:** where each value is declared (값) and what uses each part (부품).
+
+### 값 (Values)
+
+- **Leads:** the values of one group (`list_values`). The groups are tabs in the order of "Values and parts" (colour, type and font, space, radius, line, other), each with its count. A row shows a sample, the name, the value (a reference shows the name it points to and what that resolves to) and each theme's value.
+- **Small print:** the file and line where the value is declared.
+- **On press:**
+  - 바꾸기 on a row: a new literal, or a reference to another value of the project, and the theme when the value has themes; then `update_value` through the change dialog.
+  - 값 추가: name, group and value, and the value file when the project has several (`file_required` lists them); then `create_value`.
+  - 지우기 on a row: `delete_value`; when it is refused, the change dialog lists what uses it.
+  - A reference opens the value it names.
+  - The search field filters every group by name.
+- **Empty:** a group with no values says so, with 값 추가. A search with no match says so, with 검색 지우기.
+- **Left out:** which parts use a value (부품 shows the values of each part).
+
+### 부품 (Parts)
+
+- **Leads:** the project's parts (`list_parts`): name, where it lies, whether it is used, how many values it uses.
+- **Next:** for the chosen part, the values it uses (each opens 값) and the files that use it.
+- **On press:** 프리셋에서 추가 opens 프리셋 with this project as the target. 지우기 calls `delete_part` through the change dialog; when it is refused, the dialog lists what uses it.
+- **Empty:** no parts yet, with 프리셋에서 추가.
+- **Left out:** the part's code.
+
+### 코드에서 찾기 (From code)
+
+- **Leads:** two tabs. 값 lists the literal values found in the code (`list_code_values`); 컴포넌트 lists the components found outside the parts (`list_code_parts`).
+- **값 tab:** each entry shows its kind (colour, type size, spacing), a sample, how often it is used and where (file and line). It can be filtered by kind and sorted by use. Chosen entries are kept with 디자인 시스템에 넣기: each gets a name and a group (the group its kind suggests), then one `create_value` through the change dialog per entry, in turn (PRD **Build back**). In a project with no design system the button opens the three ways in of 개요 instead.
+- **컴포넌트 tab:** each component with the files that use it, read-only; one line says that turning a component into a part is an agent's work in the project's code ("Building a design system back from code").
+- **Small print:** the files skipped for size.
+- **Loading:** the reading takes as long as the code is large; the screen says it is reading and can be left.
+- **Empty:** nothing found, said per tab.
+- **Left out:** the literals inside the value files (값 has them).
+
+### 대응 파일 (Map)
+
+- **Leads:** the project's `design-system.map.json` as rows by kind (`tokens`, `components`, `lib`, `fonts`, `images`, `public`): a path of the project and where it goes. A one-line note per kind says what it is.
+- **On press:** rows are added, changed and removed on the screen; 저장 calls `update_project_map` through the change dialog. After the write the layout is read again and the top bar and 개요 show it.
+- **Empty:** a project with no map shows the kinds with no rows, and the note that a map is how a project whose values already live elsewhere is managed.
+- **Left out:** the map's JSON text.
+
+### Figma 변수 (Figma)
+
+- **Leads:** the project's values as Figma variables (`get_figma_variables`): one collection per group, each variable with its Figma name, type, and value or alias (PRD **Figma**).
+- **On press:** 복사 copies them all as JSON. A line says that an agent writes them into the project's Figma file with its own Figma connection ("Figma").
+- **Empty:** a project with no values says so, with the three ways in of 개요.
+
+### 프리셋 (Presets)
+
+- **Leads:** the presets (`list_presets`): name, version, how many values and parts.
+- **A preset** (`get_preset`): its values by group and its parts, each part shown as it looks with its variants. For the office preset this is what the catalogue shows today (`src/pages/Catalog.tsx`), and the catalogue becomes this screen.
+- **With a target project** (opened from 부품 or 개요, or chosen here with 프로젝트 고르기):
+  - 이 프로젝트에 추가 on a part calls `create_part` through the change dialog (PRD **Add a part**); a part the project already has (`part_exists`) offers to open it in 부품.
+  - 전체 적용 calls `create_design_system` with the preset, only for a project with no design system (PRD **Apply a preset**); for one that has a design system the button is not offered, and a line says to add parts instead.
+- **Left out:** the preset's files.
+
+### 활동 (Activity)
+
+- **Leads:** every preview and write since the program started, newest first: time, project, operation, where it came from (the screen, or an agent) and its state (previewed, written, expired, stale, refused).
+- **On press:** an entry opens its diff. An agent's preview is shown here as it is made; the person does not confirm an agent's write on the screen ("Writing").
+- **Empty:** nothing previewed or written since the program started.
+- **Left out:** anything from before the program started; the history of a project's files is in git.
+
+### Flow
+
+- 프로젝트 → 프로젝트 연결 → the new project's 개요. 프로젝트 → a row → 개요.
+- 개요 → 값, 부품, 코드에서 찾기, 대응 파일, Figma 변수, and each of them back through the side column. 개요 with no design system → 대응 파일, 프리셋 (with the target) or 코드에서 찾기.
+- 부품 → 프리셋 (with the target) → the change dialog → back to 프리셋, and 부품 shows the new part.
+- Every action that writes → the change dialog → back to the screen it came from. 활동 is reached from the side column and from the notice of an agent's change.
+- No screen is a dead end: every screen keeps the side column, and every empty, error and read-only state names the action that leads on.
+
+### Where each operation is used
+
+| Operation | Screen |
+|---|---|
+| `list_projects` | the side column, 프로젝트 |
+| `create_project` | 프로젝트 연결 |
+| `get_project` | 개요, the top bar, 다시 보기 |
+| `delete_project` | 프로젝트, the root-missing notice |
+| `update_project_map` | 대응 파일 |
+| `list_values` | 값 |
+| `create_value` | 값, 코드에서 찾기 |
+| `update_value` | 값 |
+| `delete_value` | 값 |
+| `list_parts` | 부품 |
+| `create_part` | 프리셋 (with a target) |
+| `delete_part` | 부품 |
+| `list_presets` | 프리셋 |
+| `get_preset` | 프리셋 |
+| `create_design_system` | 프리셋 (전체 적용), 개요 (빈 디자인 시스템 만들기) |
+| `list_code_values` | 코드에서 찾기, 값 tab |
+| `list_code_parts` | 코드에서 찾기, 컴포넌트 tab |
+| `get_figma_variables` | Figma 변수 |
+
 ## Errors and limits
 
 Every error is returned as a code, a sentence that says what happened, and the operation to call next where there is one.
@@ -148,8 +304,12 @@ Every error is returned as a code, a sentence that says what happened, and the o
 | `preview_unknown` | the `preview` id is not held, or was made for other input | the same operation with `dry_run` |
 | `preview_stale` | a file of the diff changed after the preview | the same operation with `dry_run` |
 
+- `list_code_values` and `list_code_parts` skip files larger than 1 MB and list them as skipped.
+- The program does not limit how many projects are linked.
+
+## Installing and running
+
+- The program is installed as an app on Windows and on macOS and opened like any other app. How it is packed, how it reaches the team's PCs and how it is signed are chosen when the first version is built (ADR-003, issue #61).
 - Only one copy of the program runs on a PC; opening it again brings the running one to the front.
 - When the program's port (ADR-004) is taken by another program, the screen still opens and says that AI access is off and why; the API and tools cannot be reached until the port is free and the program is restarted.
 - When the program is not running, the tools cannot be reached; the `design-system` skill then has Claude ask the person to open it.
-- `list_code_values` and `list_code_parts` skip files larger than 1 MB and list them as skipped.
-- The program does not limit how many projects are linked.

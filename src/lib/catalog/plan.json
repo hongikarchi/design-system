@@ -356,6 +356,17 @@
             "올리기"
           ],
           "written": true
+        },
+        {
+          "id": "color-picker",
+          "ko": "색 고르기",
+          "en": "Color picker",
+          "keywords": [
+            "색 칩과 색 코드 칸",
+            "눌러서 색을 고르는 판",
+            "헥스 코드 입력"
+          ],
+          "written": false
         }
       ],
       "written": true
@@ -948,6 +959,17 @@
             "필수라고 적힌 작은 글"
           ],
           "written": true
+        },
+        {
+          "id": "value-swatch",
+          "ko": "값 견본",
+          "en": "Value swatch",
+          "keywords": [
+            "색 칩",
+            "글자 크기 견본",
+            "간격 막대"
+          ],
+          "written": false
         }
       ],
       "written": true
@@ -1293,6 +1315,17 @@
             "엑스로 닫고 돌아가기"
           ],
           "written": true
+        },
+        {
+          "id": "side-nav",
+          "ko": "사이드 내비게이션",
+          "en": "Side navigation",
+          "keywords": [
+            "왼쪽에 늘 있는 메뉴 기둥",
+            "프로젝트 목록과 메뉴",
+            "지금 있는 곳이 칠해진 옆 줄"
+          ],
+          "written": false
         }
       ],
       "written": true
@@ -1759,6 +1792,27 @@
         }
       ],
       "written": true
+    },
+    {
+      "id": "code",
+      "ko": "코드 보기",
+      "en": "Code",
+      "group": "parts",
+      "kind": "component",
+      "written": false,
+      "items": [
+        {
+          "id": "diff-view",
+          "ko": "바뀐 내용",
+          "en": "Diff view",
+          "keywords": [
+            "빨간 줄 초록 줄",
+            "지운 줄과 더한 줄",
+            "파일별 바뀐 곳"
+          ],
+          "written": false
+        }
+      ]
     },
     {
       "id": "layout",

@@ -14,3 +14,64 @@ Design system: this repository. How the three systems share one value frame, and
 | The browser build for pages opened from disk | `public/lib/design-system.js` (`docs/layout.md`, "Files") |
 | Figma variables and components, generated | `public/figma/` |
 | The catalogue and the template viewer | `src/pages/` over `src/lib/catalog/` and `src/pages/template-viewer.ts` |
+
+## The program's screens
+
+What each screen shows and does is `docs/SPEC.md`, "Screens". This section says how they look and which parts they are made of.
+
+### References
+
+The references give the structure of the screens and the flow between them. The look is this design system's own, taken from the office's finished work (`AGENTS.md`); nothing of the references' look, icons or pictures is used.
+
+| Product | Where | What is taken |
+|---|---|---|
+| GitHub Desktop | https://desktop.github.com/, its diff view: https://docs.github.com/en/desktop/making-changes-in-a-branch/committing-and-reviewing-changes-to-your-project-in-github-desktop | A desktop program over repositories on this PC: the repositories in a side column, the checked-out branch always in the top bar, and a change shown file by file, line by line, before it is kept. The frame and the change dialog |
+| Tokens Studio for Figma | https://tokens.studio/plugin, https://docs.tokens.studio/ | Values listed by group with a sample beside each; a reference shown with what it resolves to; a theme's value beside the base value; a value changed in its row. The rows of 값 |
+| Supernova | https://www.supernova.io/, https://learn.supernova.io/ | A design system seen at a glance: colours as swatches, type as specimen lines, spacing as bars, with the source and version stated. 개요 |
+| Storybook | https://storybook.js.org/docs/essentials/controls | A component shown live, its props set beside it. A part in 프리셋, as the catalogue already shows it |
+
+### Look
+
+- The program is the application medium (`docs/ui.md`, "One theme mechanism, three media"): the shared roles on `:root` and the default theme.
+- The window is made for a desktop screen 1280 to 1920 wide. The side column is `--screen-side` wide, the screen scrolls inside the frame, and the top bar stays.
+- One thing leads on each screen (SPEC). The screen's main action is the one primary button; in the change dialog it is 쓰기, and a delete's 쓰기 is the danger button. Category colours are not used: nothing on these screens is a category.
+- Names of values, paths, branches, values and diffs are set in `--font-mono`; everything else in `--font-sans` with the UI type roles (`--type-title` for a screen's title, `--type-body`, `--type-label` for small print).
+- A change made outside the program is marked with `--color-info-subtle` behind the row; an uncommitted file in a preview with a `warn` tag.
+
+### Parts of each screen
+
+Ids are the catalogue's (`src/lib/catalog/catalog.json`); a part in *italics* is missing and is listed below.
+
+| Screen | Parts |
+|---|---|
+| The frame | *`side-nav`*, `sticky-header` (project, root, layout), `tag` (layout, branch), `status-dot` (AI access), `banner` (AI access off), `toast` (an agent's change, a write done), `tooltip` |
+| Shared states | `skeleton`, `top-loading-bar`, `first-use-empty`, `error-state` (root missing, unreadable file, errors), `locked-state` (no design system), `no-search-results`, `inline-error` |
+| Change dialog | `modal` at *size `l`*, *`diff-view`*, `tag` (`warn`: uncommitted; branch), `list` (what else changes; what uses it), `banner` (`danger`: stale, expired), `button` (primary 쓰기, danger 쓰기 for a delete, secondary 취소), `button-loading`, `spinner` |
+| 프로젝트 | `table`, `status-dot` (missing root), `tag`, `kebab` with `dropdown-menu` (연결 끊기), `alert-dialog` (`neutral`: unlink), `first-use-empty`, `button` |
+| 프로젝트 연결 | `modal`, `text-field` with a `button` (폴더 고르기), `radio` (a web part), `inline-error`, `button`, `button-loading` |
+| 개요 | `card` per group, *`value-swatch`* (`color`, `type`, `space`), `list` (parts, fonts), `badge` (counts), `tag` (layout, preset version), `locked-state` with three `button`s, `link` |
+| 값 | `top-tabs` with `badge` (groups and counts), `search-bar`, `table` (`compact`), *`value-swatch`*, *`color-picker`*, `text-field`, `select` (theme, group, value file), `chip` (`input`: a reference), `kebab` with `dropdown-menu`, `modal` (값 추가), `inline-error`, `no-search-results`, `first-use-empty` |
+| 부품 | `list` with a detail beside it (master and detail), `tag` (used, not used), `badge`, `link` (a value), `first-use-empty`, `button` |
+| 코드에서 찾기 | `top-tabs`, `filter-chips` (kind), `sort-control`, `table` with `checkbox`, *`value-swatch`*, `badge` (count), `accordion` (where used), `modal` (name and group per entry), `select`, `progress-bar` (`indeterminate`, reading), `first-use-empty`, `banner` (`info`: the agent's work) |
+| 대응 파일 | `table` per kind, `text-field`, `button` (`ghost`: add a row, remove), `accordion` (what a kind is), `first-use-empty` |
+| Figma 변수 | `accordion` per collection, `table` (`compact`), *`value-swatch`*, `tag` (type, alias), `embed-code` (the JSON, with copy), `banner` (`info`) |
+| 프리셋 | `card` per preset, `grid-view` (parts), the catalogue's part view, `select` (target project), `button` (이 프로젝트에 추가, 전체 적용), `tag` (version) |
+| 활동 | `timeline`, `tag` (state, where from), *`diff-view`*, `first-use-empty` |
+
+### Missing parts
+
+Each is a part of the UI system, designed from its roles, written into the plan (`src/lib/catalog/plan.json`) as a draft and built with the screens (issue #60), registry entry and React component together (ADR-005).
+
+| Part | Topic | What it is | Props | Roles |
+|---|---|---|---|---|
+| `side-nav`, 사이드 내비게이션 | navigation | A column that stays at the side of an application: groups of places under small headings, the current place marked, a place with a mark of its own (a missing root). Unlike `drawer` it does not cover the screen; unlike `sub-navigation` it is vertical and grouped | `state`: default, hover, selected | `--color-ground-2`, `--color-selected`, `--color-ink`, `--color-ink-3`, `--type-label`, `--type-small`, `--space-1` to `--space-4`, `--size-hit`, `--radius-s`, `--screen-side` |
+| `value-swatch`, 값 견본 | indicators | The sample of one value by its group: a colour chip with a hairline, a line of type at the size, a bar of the length, a corner of the radius, a line of the thickness | `kind`: color, type, space, radius, line; `size`: m, s | `--color-line`, `--color-ink`, `--color-ground-2`, `--line-hair`, `--radius-s`, `--space-1`, `--space-2` |
+| `color-picker`, 색 고르기 | form | A colour field: a swatch and the value as text; pressing the swatch opens a panel with the colour plane and the project's colour values, to write a literal or a reference | `state`: default, hover, focus, error, disabled; `expanded`: false, true | the roles of `text-field` and `popover`, and `value-swatch` |
+| `diff-view`, 바뀐 내용 | code (a new topic, 코드 보기) | A change file by file: a head per file (its path, and a mark when it has uncommitted changes), then the lines with their numbers, removed and added lines marked by sign and ground | `layout`: unified, split; `state`: default, collapsed | `--font-mono`, `--type-label`, `--color-ok-subtle`, `--color-danger-subtle`, `--color-ink-3`, `--color-line`, `--line-hair`, `--space-1`, `--space-2` |
+| `modal` size `l` | feedback | A third size of the existing `modal`, for a dialog that holds a diff; its width is set from the frame's roles when it is built | `size`: m, s, l | as `modal` |
+
+### React components the screens use
+
+By ADR-005, `src/components/<id>/<Name>.tsx`. The screens stage (issue #60) builds these, the missing parts above included:
+
+`button`, `button-loading`, `link`, `card`, `list`, `table`, `accordion`, `chip`, `tag`, `badge`, `text-field`, `select`, `checkbox`, `radio`, `search-bar`, `filter-chips`, `sort-control`, `toast`, `banner`, `inline-error`, `tooltip`, `popover`, `modal`, `alert-dialog`, `spinner`, `skeleton`, `progress-bar`, `top-loading-bar`, `status-dot`, `first-use-empty`, `no-search-results`, `error-state`, `locked-state`, `top-tabs`, `sticky-header`, `kebab`, `dropdown-menu`, `grid-view`, `timeline`, `embed-code`, `side-nav`, `value-swatch`, `color-picker`, `diff-view`.
