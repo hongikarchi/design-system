@@ -193,7 +193,15 @@ export const date: Topic = {
       use: '아는 날짜를 키보드로 빨리 넣을 때.',
       diff: { 'date-picker': '달력 없이 숫자로 친다', 'text-field': '연월일 칸이 나뉜다' },
       props: { state: ['default', 'error', 'disabled'] },
-      parts: { 연: 'year', 월: 'month', 일: 'day', 요일: 'weekday' },
+      parts: {
+        라벨: 'label',
+        연: 'year',
+        월: 'month',
+        일: 'day',
+        요일: 'weekday',
+        도움말: 'helper-text',
+      },
+      slots: { props: ['label', 'helper-text'] },
       tokens: [
         'color/surface',
         'color/ground-2',

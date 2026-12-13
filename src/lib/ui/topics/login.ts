@@ -265,6 +265,7 @@ export const login: Topic = {
         '보기 단추': 'visibility-toggle',
         도움말: 'helper-text',
       },
+      slots: { props: ['label', 'helper-text'] },
       tokens: [
         'color/hover',
         'color/press',

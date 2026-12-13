@@ -1442,6 +1442,8 @@
 					initial: "첫 글자",
 					online: "접속 중"
 				},
+				parts: { 글자: "initial" },
+				slots: { children: "initial" },
 				tokens: [
 					"color/surface",
 					"color/ground-2",
@@ -2118,8 +2120,10 @@
 				] },
 				parts: {
 					라벨: "label",
+					도움말: "helper-text",
 					"글자 수": "character-count"
 				},
+				slots: { props: ["label", "helper-text"] },
 				tokens: [
 					"color/surface",
 					"color/ground-2",
@@ -2334,8 +2338,10 @@
 				},
 				parts: {
 					길: "track",
-					손잡이: "thumb"
+					손잡이: "thumb",
+					글: "label"
 				},
+				slots: { children: "label" },
 				tokens: [
 					"color/surface",
 					"color/press",
@@ -2376,6 +2382,7 @@
 						"disabled"
 					]
 				},
+				slots: {},
 				tokens: [
 					"color/surface",
 					"color/hover",
@@ -2593,6 +2600,7 @@
 					안내: "hint",
 					"올린 파일": "file-item"
 				},
+				slots: { props: ["hint"] },
 				tokens: [
 					"color/surface",
 					"color/hover",
@@ -4163,11 +4171,14 @@
 					"disabled"
 				] },
 				parts: {
+					라벨: "label",
 					연: "year",
 					월: "month",
 					일: "day",
-					요일: "weekday"
+					요일: "weekday",
+					도움말: "helper-text"
 				},
+				slots: { props: ["label", "helper-text"] },
 				tokens: [
 					"color/surface",
 					"color/ground-2",
@@ -4895,6 +4906,10 @@
 					글: "message",
 					버튼: "action"
 				},
+				slots: {
+					children: "message",
+					props: ["action"]
+				},
 				tokens: [
 					"color/cta",
 					"color/on-cta",
@@ -5277,7 +5292,13 @@
 				},
 				parts: {
 					손잡이: "handle",
+					제목: "title",
+					몸: "body",
 					막: "scrim"
+				},
+				slots: {
+					children: "body",
+					props: ["title"]
 				},
 				tokens: [
 					"color/press",
@@ -5629,6 +5650,7 @@
 					고리: "ring",
 					글: "label"
 				},
+				slots: { children: "label" },
 				tokens: [
 					"color/ink",
 					"type/label",
@@ -6603,6 +6625,7 @@
 					"한도 눈금": "limit",
 					읽기: "readout"
 				},
+				slots: {},
 				tokens: [
 					"color/press",
 					"color/ink",
@@ -6849,6 +6872,7 @@
 					descending: "내림",
 					none: "안 함"
 				},
+				slots: {},
 				tokens: ["color/ink", "color/ink-4"],
 				render: (p) => `<span class="demo-ind-sorthead">날짜${sort(p)}</span>`,
 				stage: () => `<div class="demo-ind-sort" data-ui="ind-sort"><div class="demo-ind-sort__head">${[
@@ -8516,6 +8540,7 @@
 					"지금 표시": "active-indicator",
 					"알림 점": "badge"
 				},
+				slots: {},
 				tokens: [
 					"color/surface",
 					"color/ground-2",
@@ -8961,6 +8986,7 @@
 					아이콘: "icon",
 					"앞 화면 이름": "label"
 				},
+				slots: { children: "label" },
 				tokens: [
 					"color/hover",
 					"color/press",
@@ -10304,6 +10330,7 @@
 					수: "count",
 					줄: "row"
 				},
+				slots: {},
 				tokens: [
 					"color/ground-2",
 					"color/hover",
@@ -11658,6 +11685,7 @@
 					주소: "url",
 					"복사 단추": "copy-button"
 				},
+				slots: {},
 				tokens: [
 					"color/surface",
 					"color/hover",
@@ -15869,6 +15897,7 @@
 					"보기 단추": "visibility-toggle",
 					도움말: "helper-text"
 				},
+				slots: { props: ["label", "helper-text"] },
 				tokens: [
 					"color/hover",
 					"color/press",

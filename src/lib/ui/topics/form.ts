@@ -81,7 +81,8 @@ export const form: Topic = {
       use: '여러 줄 글을 받을 때.',
       diff: { 'text-field': '줄을 바꿔 길게 쓴다' },
       props: { state: ['default', 'focus', 'error', 'disabled'] },
-      parts: { 라벨: 'label', '글자 수': 'character-count' },
+      parts: { 라벨: 'label', 도움말: 'helper-text', '글자 수': 'character-count' },
+      slots: { props: ['label', 'helper-text'] },
       tokens: [
         'color/surface',
         'color/ground-2',
@@ -225,7 +226,8 @@ export const form: Topic = {
       diff: { checkbox: '저장 없이 바로 바뀐다' },
       props: { checked: ['false', 'true'], state: ['default', 'hover', 'focus', 'disabled'] },
       labels: { false: '끔', true: '켬' },
-      parts: { 길: 'track', 손잡이: 'thumb' },
+      parts: { 길: 'track', 손잡이: 'thumb', 글: 'label' },
+      slots: { children: 'label' },
       tokens: [
         'color/surface',
         'color/press',
@@ -259,6 +261,8 @@ export const form: Topic = {
       use: '같은 내용을 보는 방식만 바꿀 때.',
       diff: { 'top-tabs': '내용은 그대로, 보기만 바뀐다' },
       props: { size: ['m', 's'], state: ['default', 'hover', 'focus', 'disabled'] },
+      /* slots: none; the options come from a data prop, each with its value and label */
+      slots: {},
       tokens: [
         'color/surface',
         'color/hover',
@@ -398,6 +402,7 @@ export const form: Topic = {
       props: { state: ['default', 'hover', 'dragover', 'filled'] },
       labels: { dragover: '끌어 올림', filled: '올린 뒤' },
       parts: { '놓는 곳': 'dropzone', 안내: 'hint', '올린 파일': 'file-item' },
+      slots: { props: ['hint'] },
       tokens: [
         'color/surface',
         'color/hover',

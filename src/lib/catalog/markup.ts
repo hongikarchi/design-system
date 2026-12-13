@@ -102,3 +102,18 @@ export function matchRegistry(
   }
   return problems;
 }
+
+/** A markup string with every tag's attributes lowercased and sorted, and `/>` written as `>`, so a component's whole
+    markup can be compared with the registry's: React writes attributes in its own order and case (`inputMode`,
+    `readOnly=""`) and closes empty tags with `/>`. */
+export function normalizeMarkup(html: string): string {
+  return html.replace(
+    /<([a-z][\w-]*)((?:\s+[^\s=>/]+(?:="[^"]*")?)*)\s*\/?>/g,
+    (_, tag: string, attrs: string) => {
+      const list = [...attrs.matchAll(/([^\s=>/]+)(?:="([^"]*)")?/g)]
+        .map(([, k, v]) => (v ? `${k!.toLowerCase()}="${v}"` : k!.toLowerCase()))
+        .sort();
+      return `<${tag}${list.map((a) => ' ' + a).join('')}>`;
+    },
+  );
+}

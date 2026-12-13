@@ -527,6 +527,8 @@ export const listViews: Topic = {
       props: { header: ['sticky', 'plain'] },
       labels: { header: '묶음 머리', sticky: '위에 붙음', plain: '같이 흘러감' },
       parts: { '묶음 머리': 'section-header', 수: 'count', 줄: 'row' },
+      /* slots: none; the groups come from a data prop, each with its title and rows */
+      slots: {},
       tokens: [
         'color/ground-2',
         'color/hover',
