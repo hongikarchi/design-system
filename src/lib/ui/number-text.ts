@@ -17,11 +17,12 @@ export const groupDigits = (s: string): string => {
   return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (at < 0 ? '' : s.slice(at));
 };
 
-/** Full-width digits as digits, and every minus sign as `-`. */
+/** Full-width digits and point as plain ones, and every minus sign as `-`. */
 const plain = (s: string) =>
   s
     .replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0xfee0))
-    .replace(/[−－]/g, '-');
+    .replace(/[−－]/g, '-')
+    .replace(/．/g, '.');
 const digitsOf = (s: string) => s.replace(/\D/g, '');
 
 /** Why an entry is refused, or '' when it is a number the field takes. */
@@ -87,8 +88,14 @@ export function plainNumber(text: string): number | null {
 }
 
 /** The number as the field keeps it: cut to a whole number when it takes no decimals, else rounded to `decimals`. */
-export const fitNumber = (n: number, decimals = 0): number =>
-  decimals ? Number(n.toFixed(decimals)) : Math.trunc(n);
+export const fitNumber = (n: number, decimals = 0): number => {
+  const d = places(decimals);
+  return (d ? Number(n.toFixed(d)) : Math.trunc(n)) || 0; /* || 0: never -0 */
+};
+
+/** A number of places the field can use: a whole number from 0 to 20. */
+export const places = (decimals: unknown): number =>
+  Math.min(20, Math.max(0, Math.trunc(Number(decimals)) || 0));
 
 /** The number as the field shows it. */
 export const showNumber = (n: number | null | undefined, decimals = 0): string =>
@@ -97,7 +104,7 @@ export const showNumber = (n: number | null | undefined, decimals = 0): string =
     : groupDigits(
         fitNumber(n, decimals).toLocaleString('en-US', {
           useGrouping: false,
-          maximumFractionDigits: decimals,
+          maximumFractionDigits: places(decimals),
         }),
       );
 
@@ -105,7 +112,8 @@ export const showNumber = (n: number | null | undefined, decimals = 0): string =
     digit is emptied. */
 export function settleNumber(text: string): string {
   if (!/\d/.test(text)) return '';
-  return text.endsWith('.') ? text.slice(0, -1) : text;
+  const settled = text.endsWith('.') ? text.slice(0, -1) : text;
+  return plainNumber(settled) === 0 ? settled.replace(/^-/, '') : settled; /* -0 is 0 */
 }
 
 /** What is wrong with the text against the limits, or ''. */

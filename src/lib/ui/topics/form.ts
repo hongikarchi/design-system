@@ -1,6 +1,6 @@
 /* Topic: 입력 폼 (Form). Registry and behaviour; the look is in form.css. A model topic. */
 import { UI, type Topic, type El, type Props } from '../ui';
-import { pastComma, rangeError, settleNumber, tidyNumber } from '../number-text';
+import { pastComma, places, rangeError, settleNumber, tidyNumber } from '../number-text';
 
 const { icon, attrs, esc, $, $$, on } = UI;
 const off = (p: Props) => (p.state === 'disabled' ? ' disabled' : '');
@@ -661,7 +661,7 @@ UI.part('number-field', (el) => {
   help.setAttribute('aria-live', 'polite'); /* the reason is said when it appears */
   const min = el.dataset.min ? Number(el.dataset.min) : 0,
     max = el.dataset.max ? Number(el.dataset.max) : Infinity,
-    decimals = Number(el.dataset.decimals) || 0,
+    decimals = places(el.dataset.decimals),
     note: string = help.dataset.tone === 'error' ? (help.dataset.note ?? '') : help.innerHTML;
   const say = (text: string) => {
     help.dataset.tone = 'error';
@@ -671,9 +671,8 @@ UI.part('number-field', (el) => {
     delete help.dataset.tone;
     help.innerHTML = note;
   };
-  const check = () => {
-    input.value = last = settleNumber(input.value);
-    input.dataset.value = last.replace(/,/g, '');
+  /* the limits, while typing too once the field is marked; the text itself is left as typed */
+  const mark = () => {
     const wrong = rangeError(input.value, min, max);
     if (wrong) {
       input.setAttribute('aria-invalid', 'true');
@@ -683,7 +682,13 @@ UI.part('number-field', (el) => {
       quiet();
       if (el.dataset.state === 'error') el.dataset.state = 'default';
     }
+  }; /* on leaving: a point with nothing after it goes, then the limits */
+  const check = () => {
+    input.value = last = settleNumber(input.value);
+    input.dataset.value = last.replace(/,/g, '');
+    mark();
   };
+
   let last: string = input.value;
   const sync = () => {
     const raw: string = input.value;
@@ -692,7 +697,7 @@ UI.part('number-field', (el) => {
     input.dataset.value = r.text.replace(/,/g, '');
     if (document.activeElement === input) input.setSelectionRange(r.caret, r.caret);
     if (r.refused) say(r.refused);
-    else if (input.getAttribute('aria-invalid') === 'true') check();
+    else if (input.getAttribute('aria-invalid') === 'true') mark();
     else quiet();
   };
   on(input, 'input', (e) => {

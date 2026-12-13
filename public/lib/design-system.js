@@ -2066,8 +2066,8 @@
 		const at = s.indexOf(".");
 		return (at < 0 ? s : s.slice(0, at)).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (at < 0 ? "" : s.slice(at));
 	};
-	/** Full-width digits as digits, and every minus sign as `-`. */
-	var plain = (s) => s.replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 65248)).replace(/[−－]/g, "-");
+	/** Full-width digits and point as plain ones, and every minus sign as `-`. */
+	var plain = (s) => s.replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 65248)).replace(/[−－]/g, "-").replace(/．/g, ".");
 	var digitsOf = (s) => s.replace(/\D/g, "");
 	/** Why an entry is refused, or '' when it is a number the field takes. */
 	function refusal(raw, min, decimals = 0) {
@@ -2110,11 +2110,14 @@
 	function plainNumber(text) {
 		return /\d/.test(text) ? Number(plain(text).replace(/[^\d.-]/g, "")) : null;
 	}
+	/** A number of places the field can use: a whole number from 0 to 20. */
+	var places$2 = (decimals) => Math.min(20, Math.max(0, Math.trunc(Number(decimals)) || 0));
 	/** The text as it is left when the field loses focus: a point with nothing after it goes, and a text with no
 	digit is emptied. */
 	function settleNumber(text) {
 		if (!/\d/.test(text)) return "";
-		return text.endsWith(".") ? text.slice(0, -1) : text;
+		const settled = text.endsWith(".") ? text.slice(0, -1) : text;
+		return plainNumber(settled) === 0 ? settled.replace(/^-/, "") : settled;
 	}
 	/** What is wrong with the text against the limits, or ''. */
 	function rangeError(text, min, max) {
@@ -2947,7 +2950,7 @@
 			el.append(help);
 		}
 		help.setAttribute("aria-live", "polite");
-		const min = el.dataset.min ? Number(el.dataset.min) : 0, max = el.dataset.max ? Number(el.dataset.max) : 1e400, decimals = Number(el.dataset.decimals) || 0, note = help.dataset.tone === "error" ? help.dataset.note ?? "" : help.innerHTML;
+		const min = el.dataset.min ? Number(el.dataset.min) : 0, max = el.dataset.max ? Number(el.dataset.max) : 1e400, decimals = places$2(el.dataset.decimals), note = help.dataset.tone === "error" ? help.dataset.note ?? "" : help.innerHTML;
 		const say = (text) => {
 			help.dataset.tone = "error";
 			help.innerHTML = icon$30("alert", "s") + text;
@@ -2956,9 +2959,7 @@
 			delete help.dataset.tone;
 			help.innerHTML = note;
 		};
-		const check = () => {
-			input.value = last = settleNumber(input.value);
-			input.dataset.value = last.replace(/,/g, "");
+		const mark = () => {
 			const wrong = rangeError(input.value, min, max);
 			if (wrong) {
 				input.setAttribute("aria-invalid", "true");
@@ -2969,6 +2970,11 @@
 				if (el.dataset.state === "error") el.dataset.state = "default";
 			}
 		};
+		const check = () => {
+			input.value = last = settleNumber(input.value);
+			input.dataset.value = last.replace(/,/g, "");
+			mark();
+		};
 		let last = input.value;
 		const sync = () => {
 			const raw = input.value;
@@ -2977,7 +2983,7 @@
 			input.dataset.value = r.text.replace(/,/g, "");
 			if (document.activeElement === input) input.setSelectionRange(r.caret, r.caret);
 			if (r.refused) say(r.refused);
-			else if (input.getAttribute("aria-invalid") === "true") check();
+			else if (input.getAttribute("aria-invalid") === "true") mark();
 			else quiet();
 		};
 		on$30(input, "input", (e) => {

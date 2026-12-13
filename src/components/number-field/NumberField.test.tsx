@@ -56,7 +56,7 @@ test('decimals: the number is shown with its places and the keypad has a point',
   expect(html).toContain('data-decimals="1"');
 });
 
-test('a negative number is shown with -, whether given or typed with −', () => {
+test('a negative number is shown with -', () => {
   const html = renderToStaticMarkup(
     <NumberField min={-5000} defaultValue={-1250.5} decimals={1} />,
   );

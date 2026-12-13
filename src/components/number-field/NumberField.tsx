@@ -15,6 +15,7 @@ import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import {
   fitNumber,
   pastComma,
+  places,
   plainNumber,
   rangeError,
   settleNumber,
@@ -64,7 +65,7 @@ export function NumberField({
   onValueChange,
   onChange,
   ref,
-  decimals = 0,
+  decimals: wantedPlaces = 0,
   min,
   max,
   label,
@@ -79,7 +80,8 @@ export function NumberField({
   onCompositionEnd,
   ...rest
 }: NumberFieldProps) {
-  const lo = min ?? 0,
+  const decimals = places(wantedPlaces),
+    lo = min ?? 0,
     hi = max ?? Infinity;
   const [text, setText] = useState(() =>
     showNumber(value !== undefined ? value : defaultValue, decimals),

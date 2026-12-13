@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import {
   pastComma,
+  places,
   plainNumber,
   rangeError,
   refusal,
@@ -64,4 +65,16 @@ test('both minus signs are taken when the minimum is below zero, and shown as -'
   expect(plainNumber('−1,250.5')).toBe(-1250.5);
   expect(refusal('−5', 0)).toBe('0보다 작을 수 없습니다');
   expect(refusal('12−3', -100)).toBe('숫자만 쓸 수 있습니다');
+});
+
+test('the full-width point, no -0, and places kept between 0 and 20', () => {
+  expect(tidyNumber('１２．５', 4, 0, '', 1).text).toBe('12.5');
+  expect(showNumber(-0.001, 2)).toBe('0');
+  expect(showNumber(-0.4)).toBe('0');
+  expect(settleNumber('-0.')).toBe('0');
+  expect(settleNumber('-0.5')).toBe('-0.5');
+  expect(places(-1)).toBe(0);
+  expect(places(101)).toBe(20);
+  expect(places('2')).toBe(2);
+  expect(showNumber(4.5, -1)).toBe('4');
 });
