@@ -19,7 +19,16 @@ import { TextField } from '../components/text-field/TextField';
 import { TopTabs } from '../components/top-tabs/TopTabs';
 import { ValueSwatch } from '../components/value-swatch/ValueSwatch';
 import { frameName, go, to, type Place } from '../lib/program/nav';
-import { groups, valuesOf, type Group } from '../lib/program/sample';
+import {
+  groups,
+  projectOf,
+  usersOf,
+  valuePlace,
+  values,
+  valuesOf,
+  type Group,
+} from '../lib/program/sample';
+import { useScrollTo } from '../lib/program/scroll-to';
 import { WaysIn } from './Overview';
 
 const swatchKind = (g: Group) => (g === 'other' ? undefined : g);
@@ -30,7 +39,7 @@ function Raw({ text }: { text: string }) {
   if (!mix) return <code>{text}</code>;
   return (
     <>
-      <Chip type="input" {...to({ screen: 'values' })} data-figma={`link:ref${mix[1]}`}>
+      <Chip type="input" {...to(valuePlace(mix[1]!))} data-figma={`link:ref${mix[1]}`}>
         {mix[1]}
       </Chip>{' '}
       <code>{mix[2]}</code>
@@ -40,13 +49,17 @@ function Raw({ text }: { text: string }) {
 
 export default function Values({ place }: { place: Place }) {
   const state = place.state;
+  const noSystem = !!projectOf(place).noDesignSystem;
+  /* the value an address names (from 개요, a reference, 부품): its group opens with its row marked */
+  const at = values.find((v) => v.name === place.item);
   /* `empty`: a group with no values, drawn on the line group as if its values were gone */
   const empty = state === 'empty';
   const group: Group = empty
     ? 'line'
     : groups.some((g) => g.id === state)
       ? (state as Group)
-      : 'color';
+      : (at?.group ?? 'color');
+  useScrollTo(at && `row:${at.name}`);
   const query = state === 'no-results' ? '--colour-brand' : '';
   const count = (g: Group) => (empty && g === group ? 0 : valuesOf(g).length);
   const rows = empty ? [] : valuesOf(group);
@@ -55,7 +68,8 @@ export default function Values({ place }: { place: Place }) {
   /* the row that changed outside the program while this screen was open (SPEC, "The frame") */
   const changed =
     group === 'color' ? rows.find((v) => v.name === '--color-accent')?.name : undefined;
-  const edited = valuesOf('color').find((v) => v.name === '--color-cta')!;
+  /* 바꾸기 opens on the row it was pressed on; --color-cta in the picture */
+  const edited = at ?? values.find((v) => v.name === '--color-cta')!;
   const add = (
     <Button
       variant="primary"
@@ -78,14 +92,14 @@ export default function Values({ place }: { place: Place }) {
             aria-label="값 이름으로 찾기"
             data-figma="field:search"
           />
-          {state !== 'no-design-system' && add}
+          {!noSystem && add}
         </>
       }
     >
       값
     </StickyHeader>
   );
-  if (state === 'no-design-system')
+  if (noSystem)
     return (
       <>
         {title}
@@ -151,7 +165,7 @@ export default function Values({ place }: { place: Place }) {
             }
           >
             {rows.map((v) => (
-              <TableRow key={v.name} data-figma={`row:${v.name}`}>
+              <TableRow key={v.name} selected={v === at} data-figma={`row:${v.name}`}>
                 <TableCell>
                   {swatchKind(group) && (
                     <ValueSwatch kind={swatchKind(group)} size="s" value={`var(${v.name})`} />
@@ -162,11 +176,7 @@ export default function Values({ place }: { place: Place }) {
                 </TableCell>
                 <TableCell>
                   {v.ref ? (
-                    <Chip
-                      type="input"
-                      {...to({ screen: 'values' })}
-                      data-figma={`link:ref${v.ref}`}
-                    >
+                    <Chip type="input" {...to(valuePlace(v.ref))} data-figma={`link:ref${v.ref}`}>
                       {v.ref}
                     </Chip>
                   ) : (
@@ -195,13 +205,20 @@ export default function Values({ place }: { place: Place }) {
                     }
                     align="end"
                   >
-                    <DropdownMenuItem onClick={() => go({ screen: 'values', state: 'edit' })}>
+                    <DropdownMenuItem
+                      onClick={() => go({ screen: 'values', state: 'edit', item: v.name })}
+                    >
                       바꾸기
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       tone="danger"
                       onClick={() =>
-                        go({ screen: 'values', dialog: 'change', dstate: 'in-use-value' })
+                        go({
+                          screen: 'values',
+                          dialog: 'change',
+                          dstate: usersOf(v.name).length ? 'in-use-value' : 'delete',
+                          item: v.name,
+                        })
                       }
                     >
                       지우기
@@ -216,7 +233,7 @@ export default function Values({ place }: { place: Place }) {
       <Modal
         open={state === 'edit'}
         size="m"
-        onClose={() => go({ screen: 'values' })}
+        onClose={() => go({ screen: 'values' }, 'close')}
         header={
           <>
             바꾸기: <code>{edited.name}</code>
@@ -225,45 +242,62 @@ export default function Values({ place }: { place: Place }) {
         data-figma="dialog:edit-value"
         footer={
           <>
-            <Button variant="secondary" data-figma="button:cancel" {...to({ screen: 'values' })}>
+            <Button
+              variant="secondary"
+              data-figma="button:cancel"
+              {...to({ screen: 'values' }, 'close')}
+            >
               취소
             </Button>
             <Button
               variant="primary"
               data-figma="button:preview"
-              {...to({ screen: 'values', dialog: 'change' })}
+              {...to({ screen: 'values', dialog: 'change', item: edited.name }, 'replace')}
             >
               미리보기
             </Button>
           </>
         }
       >
-        <ColorPicker
-          label="새 값"
-          expanded="true"
-          defaultValue="var(--color-accent)"
-          colors={valuesOf('color')
-            .filter((v) => /^--color-(ink|accent|cta|ok|warn|danger|info)$/.test(v.name))
-            .map((v) => ({ name: v.name, value: v.resolved }))}
-          helperText="직접 값(#1d1d1b)이나 다른 값의 이름(var(--color-accent))"
-          data-figma="field:new-value"
-        />
+        {edited.group === 'color' ? (
+          <ColorPicker
+            label="새 값"
+            expanded="true"
+            defaultValue="var(--color-accent)"
+            colors={valuesOf('color')
+              .filter((v) => /^--color-(ink|accent|cta|ok|warn|danger|info)$/.test(v.name))
+              .map((v) => ({ name: v.name, value: v.resolved }))}
+            helperText="직접 값(#1d1d1b)이나 다른 값의 이름(var(--color-accent))"
+            data-figma="field:new-value"
+          />
+        ) : (
+          <TextField
+            label="새 값"
+            defaultValue={edited.value}
+            helperText={`직접 값이나 다른 값의 이름(var(--…)). 지금: ${edited.resolved}`}
+            data-figma="field:new-value"
+          />
+        )}
       </Modal>
       <Modal
         open={adding}
         size="m"
-        onClose={() => go({ screen: 'values' })}
+        onClose={() => go({ screen: 'values' }, 'close')}
         header="값 추가"
         data-figma="dialog:add-value"
         footer={
           <>
-            <Button variant="secondary" data-figma="button:cancel" {...to({ screen: 'values' })}>
+            <Button
+              variant="secondary"
+              data-figma="button:cancel"
+              {...to({ screen: 'values' }, 'close')}
+            >
               취소
             </Button>
             <Button
               variant="primary"
               data-figma="button:preview"
-              {...to({ screen: 'values', dialog: 'change', dstate: 'create' })}
+              {...to({ screen: 'values', dialog: 'change', dstate: 'create' }, 'replace')}
             >
               미리보기
             </Button>

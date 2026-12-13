@@ -20,7 +20,7 @@ export function RootMissing() {
           <Button
             variant="secondary"
             data-figma="button:unlink"
-            {...to({ screen: 'projects', state: 'unlink' })}
+            {...to({ screen: 'projects', state: 'unlink', item: missingProject.id })}
           >
             연결 끊기
           </Button>

@@ -12,7 +12,7 @@ import { Tag } from '../components/tag/Tag';
 import { Toast } from '../components/toast/Toast';
 import { ValueSwatch } from '../components/value-swatch/ValueSwatch';
 import { to, type Place } from '../lib/program/nav';
-import { groups, valuesOf } from '../lib/program/sample';
+import { groups, projectOf, valuesOf } from '../lib/program/sample';
 import { uiIcon } from '../lib/ui/react';
 
 const figmaName = (css: string) => css.slice(2).replace('-', '/');
@@ -20,7 +20,8 @@ const figmaType = (g: string, v: string) =>
   g === 'color' ? 'COLOR' : /px$|^\d/.test(v) ? 'FLOAT' : 'STRING';
 
 export default function FigmaVariables({ place }: { place: Place }) {
-  const empty = place.state === 'empty' || place.state === 'no-design-system';
+  const noSystem = !!projectOf(place).noDesignSystem;
+  const empty = place.state === 'empty' || noSystem;
   return (
     <>
       <StickyHeader
@@ -50,7 +51,7 @@ export default function FigmaVariables({ place }: { place: Place }) {
       >
         에이전트가 자기 Figma 연결로 프로젝트의 Figma 파일에 씁니다
       </Banner>
-      {place.state === 'no-design-system' ? (
+      {noSystem ? (
         <WaysIn />
       ) : empty ? (
         <FirstUseEmpty

@@ -9,12 +9,17 @@ import { List, ListItem } from '../components/list/List';
 import { StickyHeader } from '../components/sticky-header/StickyHeader';
 import { Tag } from '../components/tag/Tag';
 import { to, type Place } from '../lib/program/nav';
-import { parts } from '../lib/program/sample';
+import { useScrollTo } from '../lib/program/scroll-to';
+import { parts, projectOf, valuePlace } from '../lib/program/sample';
 import { WaysIn } from './Overview';
 
-const chosen = parts[0]!;
+/** The part an address names; the first when it names none. */
+const chosenOf = (place: Place) => parts.find((p) => p.name === place.item) ?? parts[0]!;
 
 export default function Parts({ place }: { place: Place }) {
+  const noSystem = !!projectOf(place).noDesignSystem;
+  const chosen = chosenOf(place);
+  useScrollTo(place.item && `row:${place.item}`);
   const add = (
     <Button
       variant="primary"
@@ -25,15 +30,11 @@ export default function Parts({ place }: { place: Place }) {
     </Button>
   );
   const title = (
-    <StickyHeader
-      scrolled="false"
-      action={place.state === 'no-design-system' ? undefined : add}
-      data-figma="section:title"
-    >
+    <StickyHeader scrolled="false" action={noSystem ? undefined : add} data-figma="section:title">
       부품
     </StickyHeader>
   );
-  if (place.state === 'no-design-system')
+  if (noSystem)
     return (
       <>
         {title}
@@ -65,6 +66,7 @@ export default function Parts({ place }: { place: Place }) {
               </>
             }
             data-figma={`row:${p.name}`}
+            {...to({ screen: 'parts', item: p.name }, 'replace')}
           >
             {p.name} · {p.ko}
           </ListItem>
@@ -75,7 +77,8 @@ export default function Parts({ place }: { place: Place }) {
 }
 
 export function PartsAside({ place }: { place: Place }) {
-  if (place.state) return null;
+  if (place.state || projectOf(place).noDesignSystem) return null;
+  const chosen = chosenOf(place);
   return (
     <>
       <StickyHeader
@@ -86,7 +89,7 @@ export function PartsAside({ place }: { place: Place }) {
             variant="danger"
             size="s"
             data-figma="button:delete-part"
-            {...to({ screen: 'parts', dialog: 'change', dstate: 'in-use' })}
+            {...to({ screen: 'parts', dialog: 'change', dstate: 'in-use', item: chosen.name })}
           >
             지우기
           </Button>
@@ -97,7 +100,7 @@ export function PartsAside({ place }: { place: Place }) {
       <Divider type="label">쓰는 값 {chosen.values.length}</Divider>
       <List density="compact" data-figma="list:part-values">
         {chosen.values.slice(0, 10).map((v) => (
-          <ListItem key={v} data-figma={`link:value${v}`} {...to({ screen: 'values' })}>
+          <ListItem key={v} data-figma={`link:value${v}`} {...to(valuePlace(v))}>
             <code>{v}</code>
           </ListItem>
         ))}

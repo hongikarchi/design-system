@@ -20,7 +20,14 @@ import { TextField } from '../components/text-field/TextField';
 import { TopTabs } from '../components/top-tabs/TopTabs';
 import { ValueSwatch } from '../components/value-swatch/ValueSwatch';
 import { frameName, go, to, type Place } from '../lib/program/nav';
-import { codeKinds, codeParts, codeValues, groups, skippedFiles } from '../lib/program/sample';
+import {
+  codeKinds,
+  codeParts,
+  codeValues,
+  groups,
+  projectOf,
+  skippedFiles,
+} from '../lib/program/sample';
 
 /* the entries chosen in the sample: the two colours used most */
 const chosen = new Set(['#1a1a1a', '#ff4d1a']);
@@ -30,7 +37,7 @@ export default function FromCode({ place }: { place: Place }) {
   const state = place.state;
   const tab = state === 'components' || state === 'components-empty' ? 'components' : 'values';
   /* with no design system the code can be read, not kept: the ways in replace 디자인 시스템에 넣기 */
-  const noSystem = state === 'no-design-system';
+  const noSystem = !!projectOf(place).noDesignSystem;
   return (
     <>
       <StickyHeader
@@ -57,7 +64,7 @@ export default function FromCode({ place }: { place: Place }) {
           type="info"
           hasAction="true"
           action="시작 방법 보기"
-          onAction={() => go({ screen: 'overview', state: 'no-design-system' })}
+          onAction={() => go({ screen: 'overview' })}
           data-to={frameName({ screen: 'overview', state: 'no-design-system' })}
           data-figma="banner:no-design-system"
         >
@@ -215,18 +222,22 @@ export default function FromCode({ place }: { place: Place }) {
       <Modal
         open={state === 'keep'}
         size="m"
-        onClose={() => go({ screen: 'from-code' })}
+        onClose={() => go({ screen: 'from-code' }, 'close')}
         header="디자인 시스템에 넣기"
         data-figma="dialog:keep"
         footer={
           <>
-            <Button variant="secondary" data-figma="button:cancel" {...to({ screen: 'from-code' })}>
+            <Button
+              variant="secondary"
+              data-figma="button:cancel"
+              {...to({ screen: 'from-code' }, 'close')}
+            >
               취소
             </Button>
             <Button
               variant="primary"
               data-figma="button:preview"
-              {...to({ screen: 'from-code', dialog: 'change', dstate: 'keep' })}
+              {...to({ screen: 'from-code', dialog: 'change', dstate: 'keep' }, 'replace')}
             >
               미리보기 (1/2)
             </Button>

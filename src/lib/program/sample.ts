@@ -4,6 +4,7 @@
    shown as a value is made up. Projects, paths, branches, times and the code findings are made-up examples of an
    office web project. */
 import raw from '../../tokens/ui/tokens.raw.css?raw';
+import { projectIdOf, type Place } from './nav';
 import semantic from '../../tokens/ui/tokens.semantic.css?raw';
 import dark from '../../tokens/ui/themes/dark.css?raw';
 import catalog from '../catalog/catalog.json';
@@ -120,8 +121,32 @@ export const projects: SampleProject[] = [
     branch: 'main',
     missing: true,
   },
+  {
+    id: 'exhibition',
+    name: '전시 안내 사이트',
+    root: '/work/exhibition/web',
+    layout: '없음',
+    branch: 'main',
+    noDesignSystem: true,
+  },
 ];
+/** The project the program opens on: the office website, with the office preset's whole design system. */
 export const openProject = projects[0]!;
+/* the projects given a design system on the screen (빈 디자인 시스템 만들기, 전체 적용), until the page is reloaded:
+   there is no back end, so this is all the write does */
+const systemMade = new Set<string>();
+/** Marks a project as having a design system now: the office preset's, as the sample shows it. */
+export function makeSystem(id: string) {
+  systemMade.add(id);
+}
+
+/** The project a place shows (nav.ts, projectIdOf). */
+export function projectOf(p: Place): SampleProject {
+  const project = projects.find((x) => x.id === projectIdOf(p)) ?? openProject;
+  return systemMade.has(project.id)
+    ? { ...project, noDesignSystem: false, layout: 'web 틀' }
+    : project;
+}
 /** The project whose folder is gone. */
 export const missingProject = projects.find((p) => p.missing)!;
 
@@ -349,10 +374,15 @@ export const sampleDiff: DiffFile[] = [
   },
 ];
 /** What else changes with --color-cta: the values that refer to it, and the project's parts that use it. */
-export const alsoChanges = [
-  ...semanticDecls.filter((d) => d.value.includes('var(--color-cta)')).map((d) => d.name),
-  ...parts.filter((p) => p.values.includes('--color-cta')).map((p) => p.name),
-];
+export const alsoChanges = usersOf('--color-cta');
+
+/** What uses a value: the values that refer to it, and the project's parts that use it. */
+export function usersOf(name: string): string[] {
+  return [
+    ...semanticDecls.filter((d) => d.value.includes(`var(${name})`)).map((d) => d.name),
+    ...parts.filter((p) => p.values.includes(name)).map((p) => p.name),
+  ];
+}
 
 const lastColor = semanticDecls.filter((d) => d.name.startsWith('--color-')).at(-1)!;
 /** The value the delete preview removes: the last colour, which nothing uses. */
@@ -482,3 +512,79 @@ export const otherDiffs: Record<OtherWrite, DiffFile[]> = {
     },
   ],
 };
+
+/** Where a value opens: 값 at its group, its row marked. */
+export function valuePlace(name: string): Place {
+  const group = values.find((v) => v.name === name)?.group;
+  return { screen: 'values', item: name, ...(group && group !== 'color' ? { state: group } : {}) };
+}
+
+const declOf = (name: string) => semanticDecls.find((d) => d.name === name);
+/** What 바꾸기 sets a value to in the sample: a colour points at the accent, any other value at its group's next
+    value (or the one before, for the last). */
+export function newValueOf(name: string): string {
+  const v = values.find((x) => x.name === name);
+  if (!v || v.group === 'color') return 'var(--color-accent)';
+  const list = valuesOf(v.group);
+  const i = list.indexOf(v);
+  const other = list[i + 1] ?? list[i - 1];
+  return other ? `var(${other.name})` : v.value;
+}
+/** The preview of 바꾸기 on a value: its line in the value file. --color-cta's is sampleDiff, with the mirror. */
+export function changeDiff(name: string): DiffFile[] {
+  const d = declOf(name);
+  if (!d || name === '--color-cta') return sampleDiff;
+  const line = semantic.split('\n')[d.line - 1]!;
+  return [
+    {
+      path: 'src/tokens/ui/tokens.semantic.css',
+      lines: [
+        { kind: 'gap', text: `@@ ${d.line} @@` },
+        { kind: 'del', old: d.line, text: line },
+        { kind: 'add', new: d.line, text: `  ${name}: ${newValueOf(name)};` },
+      ],
+    },
+  ];
+}
+/** The preview of 지우기 on a value nothing uses: its line removed. */
+export function deleteDiff(name: string): DiffFile[] {
+  const d = declOf(name);
+  if (!d) return otherDiffs.delete;
+  return [
+    {
+      path: 'src/tokens/ui/tokens.semantic.css',
+      lines: [
+        { kind: 'gap', text: `@@ ${d.line} @@` },
+        { kind: 'del', old: d.line, text: semantic.split('\n')[d.line - 1]! },
+      ],
+    },
+  ];
+}
+
+/** The preview of adding a part from the preset: its folder, or the whole layout system. select's is the pictures'. */
+export function partDiff(name: string): DiffFile[] {
+  if (name === '레이아웃 시스템')
+    return [
+      {
+        path: 'src/lib/layout/',
+        lines: [
+          {
+            kind: 'add',
+            new: 1,
+            text: 'layout.css frames.ts grid.ts parts/ … (레이아웃 시스템 전체)',
+          },
+        ],
+      },
+    ];
+  const Name = name.replace(/(^|-)(\w)/g, (_, _d: string, c: string) => c.toUpperCase());
+  return [
+    {
+      path: `src/components/${name}/${Name}.tsx`,
+      lines: [
+        { kind: 'add', new: 1, text: "import '../../lib/ui/ui.css';" },
+        { kind: 'add', new: 2, text: `export function ${Name}(props: ${Name}Props) {` },
+        { kind: 'gap', text: '…' },
+      ],
+    },
+  ];
+}

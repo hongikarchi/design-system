@@ -10,10 +10,11 @@ import { Table, TableCell, TableHead, TableRow } from '../components/table/Table
 import { TextField } from '../components/text-field/TextField';
 import { uiIcon } from '../lib/ui/react';
 import { to, type Place } from '../lib/program/nav';
-import { mapKinds, mapRows } from '../lib/program/sample';
+import { mapKinds, mapRows, projectOf } from '../lib/program/sample';
 
 export default function ProjectMap({ place }: { place: Place }) {
-  const rows = place.state === 'rows';
+  /* a project that keeps a map shows its rows; the web template's places need none */
+  const rows = place.state === 'rows' || projectOf(place).layout === '대응 파일';
   return (
     <>
       <StickyHeader
@@ -33,8 +34,9 @@ export default function ProjectMap({ place }: { place: Place }) {
       </StickyHeader>
       {!rows && (
         <FirstUseEmpty layout="row" data-figma="section:no-map">
-          이 프로젝트에는 대응 파일이 없습니다. 값과 부품이 web 틀의 자리에 있기 때문입니다. 값이
-          이미 다른 파일에 있는 프로젝트는 대응 파일로 그 자리를 알려 줍니다.
+          {projectOf(place).noDesignSystem
+            ? '이 프로젝트에는 대응 파일이 없습니다. 값이 이미 다른 파일에 있다면, 대응 파일로 그 자리를 알려 주면 디자인 시스템으로 다룹니다.'
+            : '이 프로젝트에는 대응 파일이 없습니다. 값과 부품이 web 틀의 자리에 있기 때문입니다. 값이 이미 다른 파일에 있는 프로젝트는 대응 파일로 그 자리를 알려 줍니다.'}
         </FirstUseEmpty>
       )}
       {mapKinds.map((k) => {

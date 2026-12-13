@@ -14,8 +14,8 @@ import { Tag } from '../components/tag/Tag';
 import { Table, TableCell, TableHead, TableRow } from '../components/table/Table';
 import { TextField } from '../components/text-field/TextField';
 import { ValueSwatch } from '../components/value-swatch/ValueSwatch';
-import { frameName, to, type Place } from '../lib/program/nav';
-import { openProject, parts, preset, projects } from '../lib/program/sample';
+import { frameName, go, to, type Place } from '../lib/program/nav';
+import { parts, preset, projectOf, projects } from '../lib/program/sample';
 
 /** A few of the preset's items, each drawn by its own component, with the part that brings it. */
 const items: { id: string; ko: string; part: string; look: ReactNode }[] = [
@@ -45,8 +45,19 @@ const items: { id: string; ko: string; part: string; look: ReactNode }[] = [
 
 export default function Presets({ place }: { place: Place }) {
   /* `apply`: the target has no design system yet, so the whole preset can be applied */
+  const project = projectOf(place);
   const apply = place.state === 'apply';
   const target = place.state === 'target' || apply;
+  /* the project chosen as the target: a project with no design system takes the whole preset */
+  const choose = (id: string) => {
+    const p = projects.find((x) => x.id === id);
+    go(
+      p
+        ? { screen: 'presets', state: p.noDesignSystem ? 'apply' : 'target', project: p.id }
+        : { screen: 'presets' },
+      'replace',
+    );
+  };
   const has = new Set(parts.map((p) => p.name));
   return (
     <>
@@ -90,7 +101,8 @@ export default function Presets({ place }: { place: Place }) {
             { value: '', label: '고르지 않음' },
             ...projects.filter((p) => !p.missing).map((p) => ({ value: p.id, label: p.name })),
           ]}
-          defaultValue={apply ? projects[1]!.id : target ? openProject.id : ''}
+          value={target ? project.id : ''}
+          onChange={choose}
           {...(target ? {} : { 'data-to': frameName({ screen: 'presets', state: 'target' }) })}
           data-figma="field:target"
         />
@@ -114,7 +126,7 @@ export default function Presets({ place }: { place: Place }) {
           detail="전체 적용은 디자인 시스템이 없는 프로젝트에만 쓸 수 있습니다."
           data-figma="banner:add-parts"
         >
-          {openProject.name}에는 디자인 시스템이 있어 부품을 하나씩 추가합니다
+          {project.name}에는 디자인 시스템이 있어 부품을 하나씩 추가합니다
         </Banner>
       )}
       <Table
@@ -139,13 +151,15 @@ export default function Presets({ place }: { place: Place }) {
               <Tag>{it.part}</Tag>
             </TableCell>
             <TableCell>
+              {/* a project with no design system takes parts only through 전체 적용 (no_layout) */}
               {target &&
+                !apply &&
                 (has.has(it.part) ? (
                   <Button
                     variant="ghost"
                     size="s"
                     data-figma={`button:open-${it.id}`}
-                    {...to({ screen: 'parts' })}
+                    {...to({ screen: 'parts', item: it.part })}
                   >
                     있음 · 부품에서 열기
                   </Button>
@@ -159,6 +173,7 @@ export default function Presets({ place }: { place: Place }) {
                       state: 'target',
                       dialog: 'change',
                       dstate: 'part',
+                      item: it.part,
                     })}
                   >
                     {it.part === '레이아웃 시스템'
