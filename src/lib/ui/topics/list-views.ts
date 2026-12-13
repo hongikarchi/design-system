@@ -213,8 +213,10 @@ const consents: [string, string][] = [
   ['위치', '현장 사진에 찍은 곳을 적습니다'],
 ];
 /* the cell sample leaves the head out to fit its cell; the group keeps its name as aria-label */
+const consentRow = ([t, d]: [string, string], need = false) =>
+  `<li><label class="ui-checkbox ui-consent-list__item"${need ? ' data-required="true"' : ''}><input type="checkbox"${need ? ' checked aria-disabled="true"' : ''}><span class="ui-checkbox__box"></span><span class="ui-consent-list__text"><span class="ui-consent-list__title">${t}${need ? '<span class="ui-required-mark" data-type="word">필수</span>' : ''}</span><span class="ui-consent-list__desc">${d}</span></span></label></li>`;
 const consentList = (p: Props, rows = consents, head = true) =>
-  `<fieldset ${attrs('consent-list', p)}${p.all === 'true' ? ' data-ui="check-all"' : ''}${head ? '><legend class="ui-consent-list__head">권한 허용</legend>' : ' aria-label="권한 허용">'}${p.all === 'true' ? `<label class="ui-checkbox ui-consent-list__all"><input type="checkbox"><span class="ui-checkbox__box"></span><span>모두 허용</span></label>` : ''}<ul class="ui-consent-list__items">${rows.map(([t, d]) => `<li><label class="ui-checkbox ui-consent-list__item"><input type="checkbox"><span class="ui-checkbox__box"></span><span class="ui-consent-list__text"><span class="ui-consent-list__title">${t}</span><span class="ui-consent-list__desc">${d}</span></span></label></li>`).join('')}</ul></fieldset>`;
+  `<fieldset ${attrs('consent-list', p)} data-ui="consent-list${p.all === 'true' ? ' check-all' : ''}"${head ? '><legend class="ui-consent-list__head">권한 허용</legend>' : ' aria-label="권한 허용">'}${p.all === 'true' ? `<label class="ui-checkbox ui-consent-list__all"><input type="checkbox"><span class="ui-checkbox__box"></span><span>모두 허용</span></label>` : ''}<ul class="ui-consent-list__items">${rows.map((r, k) => consentRow(r, k === 0 && p.required === 'true')).join('')}</ul></fieldset>`;
 
 export const listViews: Topic = {
   id: 'list-views',
@@ -599,7 +601,7 @@ export const listViews: Topic = {
         '모두 허용',
         '권한마다 왜 쓰는지',
       ],
-      use: '무엇을 허용할지 하나씩 고르게 할 때. 줄마다 왜 쓰는지 한 줄로 적고, 처음엔 비워 둔다. 모두 선택 사항이다; 필수가 섞이면 terms-consent.',
+      use: '무엇을 허용할지 하나씩 고르게 할 때. 줄마다 왜 쓰는지 한 줄로 적고, 처음엔 비워 둔다. 서비스가 그것 없이 돌지 않는 것만 필수 줄로: 늘 켜져 있고 끌 수 없다. 있으면 좋은 정도를 켜 두면 pre-checked-consent가 된다.',
       diff: {
         checkbox: '체크 칸마다 이름과 까닭 한 줄',
         checklist: '한 일이 아니라 허용할 것',
@@ -607,18 +609,19 @@ export const listViews: Topic = {
         'terms-consent': '약관이 아니라 권한, 줄마다 까닭',
         'permission-priming': '권한 여럿을 한 번에',
       },
-      needs: ['form'],
+      needs: ['form', 'indicators'],
       /* the rows come from a data prop, each with its name and why; the caller names the group and may word the
          allow-all row (allContent, since all is also a property) */
-      slots: { props: ['head', 'all'] },
-      props: { all: ['true', 'false'] },
-      labels: { all: '모두 허용 줄' },
+      slots: { props: ['head', 'all', 'required-mark'] },
+      props: { all: ['true', 'false'], required: ['false', 'true'] },
+      labels: { all: '모두 허용 줄', required: '필수 줄' },
       parts: {
         머리: 'head',
         '모두 허용': 'all',
         줄: 'item',
         '체크 칸': 'checkbox',
         이름: 'title',
+        '필수 표시': 'required-mark',
         설명: 'desc',
       },
       tokens: [
@@ -633,7 +636,7 @@ export const listViews: Topic = {
       ],
       wide: true,
       render: (p) => consentList(p),
-      stage: () => consentList({ all: 'true' }, consents.slice(0, 2), false),
+      stage: () => consentList({ all: 'true', required: 'true' }, consents.slice(0, 2), false),
     },
   ],
 };
@@ -829,5 +832,12 @@ UI.part('list-views-timeline', (el) => {
       `<li data-latest data-new><span class="ui-timeline__time">${d}</span><i class="ui-timeline__dot"></i><span class="ui-timeline__text">${t}<span class="ui-timeline__who">${who}</span></span></li>`,
     );
     if ($$('li', ol).length > 6) ol.lastElementChild!.remove();
+  });
+});
+
+/* consent list: a required row (aria-disabled) stays ticked whatever is pressed */
+UI.part('consent-list', (el) => {
+  on(el, 'click', (e) => {
+    if (e.target.closest('input[aria-disabled="true"]')) e.preventDefault();
   });
 });

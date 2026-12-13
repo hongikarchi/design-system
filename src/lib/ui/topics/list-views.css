@@ -812,6 +812,17 @@
 .ui-consent-list__title {
   color: var(--color-ink);
 }
+/* a required row: ticked and kept so; the box is muted as the form's disabled checkbox, the words stay readable */
+.ui-consent-list .ui-consent-list__item[data-required='true'] {
+  cursor: default;
+}
+.ui-consent-list__item[data-required='true'] > .ui-checkbox__box {
+  opacity: 0.45;
+}
+/* the row stays focusable, so its focus ring is drawn in full */
+.ui-consent-list__item[data-required='true'] > input:focus-visible + .ui-checkbox__box {
+  opacity: 1;
+}
 .ui-consent-list__desc {
   font-size: var(--type-small);
   color: var(--color-ink-3);

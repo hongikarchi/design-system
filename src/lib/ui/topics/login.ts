@@ -411,7 +411,7 @@ export const login: Topic = {
       diff: {
         checkbox: '필수와 선택을 나눠 묻는다',
         'pre-checked-consent': '처음에는 모두 비어 있다',
-        'consent-list': '권한이 아니라 약관, 필수와 선택을 나눈다',
+        'consent-list': '권한이 아니라 약관, 필수 줄도 사람이 직접 체크한다',
       },
       needs: ['basics', 'form'],
       props: { state: ['empty', 'required-done', 'all-done'] },
