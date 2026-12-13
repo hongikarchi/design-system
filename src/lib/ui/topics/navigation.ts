@@ -47,7 +47,13 @@ const tabBar = (p: Props) => {
             : '';
       /* without words the count is said in the place's name */
       const name = count ? `${t} ${count}` : t;
-      return `<button type="button" class="ui-tab-bar__item" data-pick${i === 0 ? ' aria-current="page"' : ''}${bare ? ` aria-label="${name}" title="${t}"` : ''}>${icon(g)}${bare ? '' : `<span>${t}</span>`}${sign}</button>`;
+      /* on the rail the whole name is also the hover tip: without words it is the only one, with them it shows a cut one */
+      const tip = bare
+        ? ` aria-label="${name}" title="${t}"`
+        : p.side === 'left'
+          ? ` title="${t}"`
+          : '';
+      return `<button type="button" class="ui-tab-bar__item" data-pick${i === 0 ? ' aria-current="page"' : ''}${tip}>${icon(g)}${bare ? '' : `<span>${t}</span>`}${sign}</button>`;
     })
     .join('')}</nav>`;
 };
@@ -197,6 +203,7 @@ export const navigation: Topic = {
       labels: {
         labels: '글자',
         auto: '자리에 맞게',
+        'labels.true': '레일에도',
         badge: '알림 표시',
         side: '자리',
         bottom: '아래 줄',

@@ -8703,7 +8703,8 @@
 			const count = typeof on === "number" && on > 0 ? on > 99 ? "99+" : String(on) : "";
 			const sign = on === true ? "<span class=\"ui-badge ui-tab-bar__badge\" data-type=\"dot\"></span>" : count ? `<span class="ui-badge ui-tab-bar__badge" data-type="count">${count}</span>` : "";
 			const name = count ? `${t} ${count}` : t;
-			return `<button type="button" class="ui-tab-bar__item" data-pick${i === 0 ? " aria-current=\"page\"" : ""}${bare ? ` aria-label="${name}" title="${t}"` : ""}>${icon$22(g)}${bare ? "" : `<span>${t}</span>`}${sign}</button>`;
+			const tip = bare ? ` aria-label="${name}" title="${t}"` : p.side === "left" ? ` title="${t}"` : "";
+			return `<button type="button" class="ui-tab-bar__item" data-pick${i === 0 ? " aria-current=\"page\"" : ""}${tip}>${icon$22(g)}${bare ? "" : `<span>${t}</span>`}${sign}</button>`;
 		}).join("")}</nav>`;
 	};
 	var kinds = [
@@ -8850,6 +8851,7 @@
 				labels: {
 					labels: "글자",
 					auto: "자리에 맞게",
+					"labels.true": "레일에도",
 					badge: "알림 표시",
 					side: "자리",
 					bottom: "아래 줄",

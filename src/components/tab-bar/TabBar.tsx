@@ -23,7 +23,8 @@ export interface TabBarItem extends Omit<HTMLAttributes<HTMLElement>, 'id' | 'ch
 
 /** 탭 바 (Tab bar): the three or four big places of an app, always in sight; a row at the bottom of a phone or a
     rail at the left of a window. Registry: `tab-bar` in src/lib/ui/topics/navigation.ts. Without words (`labels`
-    `false`, and on the left rail unless `labels` is `true`) each place is named by its `aria-label` (with its count) and `title`. */
+    `false`, and on the left rail unless `labels` is `true`) each place is named by its `aria-label` (with its count) and `title`;
+    on a rail with words the `title` stays, the whole of a name the rail cuts. */
 export interface TabBarProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   /** Words with the icons: `auto` where there is room (under the icons of the bottom row, none on the rail), `true`
       also on the rail (a short name under each icon, for people new to it on a desktop), `false` none. */
@@ -96,7 +97,8 @@ export function TabBar({
                 ? `${callerName ?? label} ${count}`
                 : (callerName ?? label)
               : undefined,
-            title: title ?? (bare ? label : undefined),
+            /* on the rail the whole name is also the hover tip: the only one without words, the whole of a cut one */
+            title: title ?? (bare || side === 'left' ? label : undefined),
             onClick: (e: MouseEvent<HTMLElement>) => {
               onClick?.(e);
               if (selected === undefined) setOwn(id);

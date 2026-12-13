@@ -1,7 +1,16 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry, registryVariants } from '../../lib/catalog/markup';
+import { UI } from '../../lib/ui/ui';
+import '../../lib/ui/icons';
 import { TabBar, type TabBarItem } from './TabBar';
+
+// the registry's own render, for combinations markup.json does not hold; its behaviours are not wired here
+UI.part ??= () => {};
+const { navigation } = await import('../../lib/ui/topics/navigation');
+const tabBarItem = navigation.items.find((i) => i.id === 'tab-bar')!;
+const registry = (p: Record<string, string>) =>
+  tabBarItem.render!({ ...UI.defaults(tabBarItem), ...p });
 
 const items: TabBarItem[] = [
   { id: 'home', label: '홈', icon: 'home' },
@@ -73,7 +82,14 @@ test("a place's own props never undo the bar's: its name, the current place, and
   expect(html).toContain('aria-label="새 알림 2"');
 });
 
-test('the rail shows no words unless asked; asked, a short name under each icon and no stand-in name', () => {
+test('the rail with names is the registry rail with names, root and inner markup', () => {
+  for (const badge of ['false', 'true'])
+    expect(renderToStaticMarkup(sample({ side: 'left', labels: 'true', badge }))).toBe(
+      bare(own(registry({ side: 'left', labels: 'true', badge }))),
+    );
+});
+
+test('the rail shows no words unless asked; asked, a short name under each icon, the whole name as its tip', () => {
   const plain = renderToStaticMarkup(<TabBar items={items} side="left" />);
   expect(plain).toContain('data-labels="auto"');
   expect(plain).toContain('aria-label="홈" title="홈"');
@@ -82,9 +98,9 @@ test('the rail shows no words unless asked; asked, a short name under each icon 
     <TabBar items={items} side="left" labels="true" badge="true" />,
   );
   expect(named).toContain('data-labels="true"');
-  expect(named).not.toMatch(/aria-label="홈"|title="홈"/);
+  expect(named).not.toContain('aria-label="홈"');
   expect(named).toMatch(
-    /<button type="button" class="ui-tab-bar__item" aria-current="page"><svg class="ui-icon"[^]*?<\/svg><span>홈<\/span><\/button>/,
+    /<button type="button" class="ui-tab-bar__item" aria-current="page" title="홈"><svg class="ui-icon"[^]*?<\/svg><span>홈<\/span><\/button>/,
   );
   expect(named).toMatch(
     /<span>도면<\/span><span class="ui-badge ui-tab-bar__badge" data-type="count">3<\/span>/,
