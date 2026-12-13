@@ -12565,6 +12565,31 @@
 		})}</div>`;
 	};
 	UI.photoAttachment = photoAttachment;
+	var photoViewerInner = (p, live, titleId) => {
+		const actual = p.fit === "actual";
+		const fitButton = UI.button({
+			variant: "ghost",
+			size: "s",
+			icon: "start",
+			glyph: "maximize",
+			label: "실제 크기"
+		}).replace("<button ", "<button data-fit-toggle aria-pressed=\"" + (actual ? "true" : "false") + "\" ").replace("class=\"ui-button\"", "class=\"ui-button ui-state-selected\"");
+		const download = UI.button({
+			variant: "ghost",
+			size: "s",
+			icon: "start",
+			glyph: "download",
+			label: "내려받기"
+		}).replace("<button ", "<button data-toast=\"내려받기를 시작합니다\" ");
+		const close = UI.button({
+			variant: "ghost",
+			size: "s",
+			icon: "only",
+			glyph: "close",
+			label: "닫기"
+		});
+		return `<header class="ui-photo-viewer__head"><h2 class="ui-photo-viewer__title" id="${titleId}">남쪽 입면.jpg</h2><span class="ui-photo-viewer__actions">${fitButton}${download}${live ? close.replace("<button ", "<button data-close autofocus ") : close}</span></header><div class="ui-photo-viewer__stage" role="region"${actual ? " tabindex=\"0\"" : ""} aria-label="사진, ${actual ? "실제 크기" : "창에 맞춤"}"><span class="demo-content-photo" role="img" aria-label="남쪽 입면 사진">${pic$6()}</span></div><footer class="ui-photo-viewer__foot"><p class="ui-photo-viewer__caption">둘째 층 창 위치를 봐 주세요.</p><span class="ui-photo-viewer__by"><span class="ui-avatar" data-size="s" aria-hidden="true">김</span><b>김설계</b><time datetime="2026-12-14T09:20">12월 14일 09:20</time></span></footer>`;
+	};
 	var content = {
 		id: "content",
 		ko: "글과 사진",
@@ -12876,6 +12901,83 @@
 					state: "uploading",
 					caption: "empty"
 				}, "남쪽 입면.jpg", "1.8MB", 0).replace("data-ui=\"photo-attachment\"", "data-ui=\"photo-attachment\" data-demo-climb")
+			},
+			{
+				id: "photo-viewer",
+				ko: "사진 크게 보기",
+				en: "Photo viewer",
+				also: [
+					"라이트박스",
+					"이미지 뷰어",
+					"사진 보기"
+				],
+				keywords: [
+					"사진 한 장을 크게",
+					"창 가득 뜨는 사진",
+					"설명과 올린 사람",
+					"실제 크기로 보기"
+				],
+				use: "작은 사진을 눌러 한 장을 크게 보고, 설명과 올린 사람을 함께 보일 때.",
+				diff: {
+					modal: "일이 아니라 사진 한 장을 본다",
+					"progressive-image": "불러오는 방식이 아니라 크게 보는 창"
+				},
+				props: { fit: ["contain", "actual"] },
+				labels: {
+					fit: "크기",
+					contain: "창에 맞춤",
+					actual: "실제 크기"
+				},
+				parts: {
+					사진: "photo",
+					이름: "title",
+					"할 수 있는 일": "actions",
+					닫기: "close",
+					설명: "caption",
+					"올린 사람": "uploader",
+					때: "time"
+				},
+				slots: {
+					children: "photo",
+					props: [
+						"title",
+						"actions",
+						"caption",
+						"uploader",
+						"time"
+					]
+				},
+				tokens: [
+					"color/surface",
+					"color/recessed",
+					"color/press",
+					"color/scrim",
+					"color/ink",
+					"color/ink-3",
+					"color/line",
+					"type/title",
+					"type/body",
+					"type/label",
+					"space/1",
+					"space/2",
+					"space/3",
+					"space/4",
+					"space/6",
+					"radius/l",
+					"line/hair",
+					"shadow/float",
+					"motion/slow",
+					"motion/ease"
+				],
+				wide: true,
+				render: (p) => {
+					const title = UI.uid("photo-title");
+					return `<div ${attrs$14("photo-viewer", p, "ui-layer")} data-static data-ui="photo-viewer" role="dialog" aria-labelledby="${title}">${photoViewerInner(p, false, title)}</div>`;
+				},
+				stage: () => {
+					const id = UI.uid("photo");
+					return `<div class="demo-content-open"><button type="button" class="demo-content-thumb" data-open="#${id}" aria-label="남쪽 입면.jpg 크게 보기">${pic$6()}</button><span>사진을 눌러 크게 봅니다</span></div><dialog ${attrs$14("photo-viewer", { fit: "contain" }, "ui-layer")} id="${id}" data-ui="photo-viewer" aria-labelledby="${id}-title">${photoViewerInner({ fit: "contain" }, true, `${id}-title`)}</dialog>`;
+				}
 			}
 		]
 	};
@@ -12945,6 +13047,20 @@
 			} else el.dispatchEvent(new CustomEvent("photo-attachment:retry", { bubbles: true }));
 		});
 		if (el.dataset.state === "uploading" && el.hasAttribute("data-demo-climb")) climb();
+	});
+	UI.part("photo-viewer", (el) => {
+		on$17(el, "click", (e) => {
+			const b = e.target.closest("[data-fit-toggle]");
+			if (!b) return;
+			const actual = el.dataset.fit !== "actual";
+			el.dataset.fit = actual ? "actual" : "contain";
+			b.setAttribute("aria-pressed", String(actual));
+			const stage = $$16(".ui-photo-viewer__stage", el);
+			if (!stage) return;
+			stage.setAttribute("aria-label", `사진, ${actual ? "실제 크기" : "창에 맞춤"}`);
+			if (actual) stage.setAttribute("tabindex", "0");
+			else stage.removeAttribute("tabindex");
+		});
 	});
 	// src/lib/ui/paths.ts
 	/** A line between two lanes through two rounded bends at `m` along the run. */
