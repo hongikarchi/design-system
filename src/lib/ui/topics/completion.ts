@@ -163,6 +163,8 @@ export const completion: Topic = {
       props: { state: ['some', 'all'] },
       labels: { some: '일부', all: '다 끝냄' },
       parts: { 이름: 'title', 수: 'count', 막대: 'bar' },
+      /* the count and the bar are drawn from the two numbers, which are data props */
+      slots: { children: 'title' },
       tokens: [
         'color/recessed',
         'color/ink-2',

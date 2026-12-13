@@ -7019,6 +7019,9 @@
             "수": "count",
             "막대": "bar"
           },
+          "slots": {
+            "children": "title"
+          },
           "tokens": [
             "color/recessed",
             "color/ink-2",

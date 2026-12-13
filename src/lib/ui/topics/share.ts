@@ -304,7 +304,7 @@ export const share: Topic = {
             `data-open="#${id}"`,
           ) +
             shareButton({}, `data-open="#${id}"`) +
-            `<dialog class="ui-layer ui-bottom-sheet ui-share-sheet" data-layout="grid" id="${id}" aria-label="공유" data-ui="share-sheet">${sheetInner(p, true)}</dialog>`,
+            `<dialog class="ui-layer ui-bottom-sheet ui-share-sheet demo-fb-sheet" data-layout="grid" id="${id}" aria-label="공유" data-ui="share-sheet">${sheetInner(p, true)}</dialog>`,
         );
       },
     },

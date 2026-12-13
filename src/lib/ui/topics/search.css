@@ -5,12 +5,13 @@
 
 /* ===== search-bar · 검색창 =====
    Figma: Search / Search bar   State=Default|Hover|Focus|Filled|Disabled  Shape=Box|Pill
-   The field is .ui-input: caret only when focused, a darker hairline, no ring. */
+   The field is .ui-input: caret only when focused, a darker hairline, no ring.
+   No flex grow: in a column it keeps its own height; in a row its full width shrinks to the room left by siblings
+   that keep their size (buttons, or flex: none beside it). */
 .ui-search-bar {
   position: relative;
   display: flex;
   align-items: center;
-  flex: 1;
   width: 100%;
   min-width: 0;
 }

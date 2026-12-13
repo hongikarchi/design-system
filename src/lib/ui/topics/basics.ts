@@ -22,13 +22,15 @@ import { UI, type Topic, type El, type Props } from '../ui';
 
 const { icon, attrs, pic, $, $$, on } = UI;
 
+/* more: attributes written as they are after the label (aria-pressed="false" data-toggle) */
 const button = (p = {}) => {
   const {
     label = '저장',
     glyph = 'plus',
+    more = '',
     ...v
   } = { variant: 'secondary', size: 'm', icon: 'none', state: 'default', ...p };
-  return `<button type="button" ${attrs('button', v)}${v.state === 'disabled' ? ' disabled' : ''}${v.icon === 'only' ? ` aria-label="${label}"` : ''}>${v.icon !== 'none' ? icon(glyph) : ''}${v.icon !== 'only' ? label : ''}</button>`;
+  return `<button type="button" ${attrs('button', v)}${v.state === 'disabled' ? ' disabled' : ''}${v.icon === 'only' ? ` aria-label="${label}"` : ''}${more ? ' ' + more : ''}>${v.icon !== 'none' ? icon(glyph) : ''}${v.icon !== 'only' ? label : ''}</button>`;
 };
 UI.button = button; /* other topics may call UI.button({ variant: 'primary', label: '...' }) */
 
@@ -224,6 +226,7 @@ export const basics: Topic = {
       use: '그림과 글을 한 덩어리로 묶어 누르게 할 때.',
       props: { layout: ['horizontal', 'vertical'], state: ['default', 'hover', 'selected'] },
       parts: { 그림: 'media', 제목: 'title', 곁글: 'meta', 동작: 'action' },
+      /* action: a corner that holds a button part (an icon-only ghost button, a kebab), never a button itself */
       slots: { children: 'title', props: ['media', 'meta', 'action'] },
       tokens: [
         'color/surface',
@@ -246,7 +249,7 @@ export const basics: Topic = {
         'motion/fast',
       ],
       render: (p) =>
-        `<article ${attrs('card', p)}><span class="ui-card__pic">${pic('plan')}</span><span class="ui-card__body"><a href="#" class="ui-card__title">1층 평면도</a><span class="ui-card__meta">A-101 / 1:200</span></span><button type="button" class="ui-card__action" data-toggle aria-pressed="false" aria-label="담아 두기">${icon('bookmark')}</button></article>`,
+        `<article ${attrs('card', p)}><span class="ui-card__pic">${pic('plan')}</span><span class="ui-card__body"><a href="#" class="ui-card__title">1층 평면도</a><span class="ui-card__meta">A-101 / 1:200</span></span><span class="ui-card__action">${button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'bookmark', label: '담아 두기', more: 'aria-pressed="false" data-toggle' })}</span></article>`,
     },
     {
       id: 'stat-tile',

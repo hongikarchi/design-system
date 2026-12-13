@@ -114,25 +114,25 @@
    "variants": [
     {
      "changed": {},
-     "html": "<article class=\"ui-card\" data-layout=\"horizontal\" data-state=\"default\"><span class=\"ui-card__pic\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><span class=\"ui-card__body\"><a href=\"#\" class=\"ui-card__title\">1층 평면도</a><span class=\"ui-card__meta\">A-101 / 1:200</span></span><button type=\"button\" class=\"ui-card__action\" data-toggle aria-pressed=\"false\" aria-label=\"담아 두기\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/></svg></button></article>"
+     "html": "<article class=\"ui-card\" data-layout=\"horizontal\" data-state=\"default\"><span class=\"ui-card__pic\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><span class=\"ui-card__body\"><a href=\"#\" class=\"ui-card__title\">1층 평면도</a><span class=\"ui-card__meta\">A-101 / 1:200</span></span><span class=\"ui-card__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-icon=\"only\" data-state=\"default\" aria-label=\"담아 두기\" aria-pressed=\"false\" data-toggle><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/></svg></button></span></article>"
     },
     {
      "changed": {
       "layout": "vertical"
      },
-     "html": "<article class=\"ui-card\" data-layout=\"vertical\" data-state=\"default\"><span class=\"ui-card__pic\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><span class=\"ui-card__body\"><a href=\"#\" class=\"ui-card__title\">1층 평면도</a><span class=\"ui-card__meta\">A-101 / 1:200</span></span><button type=\"button\" class=\"ui-card__action\" data-toggle aria-pressed=\"false\" aria-label=\"담아 두기\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/></svg></button></article>"
+     "html": "<article class=\"ui-card\" data-layout=\"vertical\" data-state=\"default\"><span class=\"ui-card__pic\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><span class=\"ui-card__body\"><a href=\"#\" class=\"ui-card__title\">1층 평면도</a><span class=\"ui-card__meta\">A-101 / 1:200</span></span><span class=\"ui-card__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-icon=\"only\" data-state=\"default\" aria-label=\"담아 두기\" aria-pressed=\"false\" data-toggle><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/></svg></button></span></article>"
     },
     {
      "changed": {
       "state": "hover"
      },
-     "html": "<article class=\"ui-card\" data-layout=\"horizontal\" data-state=\"hover\"><span class=\"ui-card__pic\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><span class=\"ui-card__body\"><a href=\"#\" class=\"ui-card__title\">1층 평면도</a><span class=\"ui-card__meta\">A-101 / 1:200</span></span><button type=\"button\" class=\"ui-card__action\" data-toggle aria-pressed=\"false\" aria-label=\"담아 두기\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/></svg></button></article>"
+     "html": "<article class=\"ui-card\" data-layout=\"horizontal\" data-state=\"hover\"><span class=\"ui-card__pic\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><span class=\"ui-card__body\"><a href=\"#\" class=\"ui-card__title\">1층 평면도</a><span class=\"ui-card__meta\">A-101 / 1:200</span></span><span class=\"ui-card__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-icon=\"only\" data-state=\"default\" aria-label=\"담아 두기\" aria-pressed=\"false\" data-toggle><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/></svg></button></span></article>"
     },
     {
      "changed": {
       "state": "selected"
      },
-     "html": "<article class=\"ui-card\" data-layout=\"horizontal\" data-state=\"selected\"><span class=\"ui-card__pic\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><span class=\"ui-card__body\"><a href=\"#\" class=\"ui-card__title\">1층 평면도</a><span class=\"ui-card__meta\">A-101 / 1:200</span></span><button type=\"button\" class=\"ui-card__action\" data-toggle aria-pressed=\"false\" aria-label=\"담아 두기\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/></svg></button></article>"
+     "html": "<article class=\"ui-card\" data-layout=\"horizontal\" data-state=\"selected\"><span class=\"ui-card__pic\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><span class=\"ui-card__body\"><a href=\"#\" class=\"ui-card__title\">1층 평면도</a><span class=\"ui-card__meta\">A-101 / 1:200</span></span><span class=\"ui-card__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-icon=\"only\" data-state=\"default\" aria-label=\"담아 두기\" aria-pressed=\"false\" data-toggle><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/></svg></button></span></article>"
     }
    ]
   },
@@ -1573,6 +1573,21 @@
       "state": "unlocked"
      },
      "html": "<div class=\"ui-locked-state ui-empty-state\" data-layout=\"row\" data-state=\"unlocked\"><span class=\"ui-empty-state__icon\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 9.9-1\"/></svg></span><div class=\"ui-empty-state__body\"><p class=\"ui-empty-state__text\">심사평이 열렸습니다</p><p class=\"ui-empty-state__note\">제출을 마쳤습니다</p><div class=\"ui-empty-state__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"primary\" data-size=\"s\" data-icon=\"none\" data-state=\"default\">심사평 보기</button></div></div></div>"
+    }
+   ]
+  },
+  {
+   "id": "completion-meter",
+   "variants": [
+    {
+     "changed": {},
+     "html": "<div class=\"ui-completion-meter\" data-state=\"some\" role=\"meter\" aria-valuemin=\"0\" aria-valuemax=\"5\" aria-valuenow=\"3\" aria-label=\"오늘 할 일\" style=\"--_at:60%\"><b>오늘 할 일</b><span class=\"ui-completion-meter__count ui-mono\">3/5</span><span class=\"ui-completion-meter__bar\"></span></div>"
+    },
+    {
+     "changed": {
+      "state": "all"
+     },
+     "html": "<div class=\"ui-completion-meter\" data-state=\"all\" role=\"meter\" aria-valuemin=\"0\" aria-valuemax=\"5\" aria-valuenow=\"5\" aria-label=\"오늘 할 일\" style=\"--_at:100%\"><b>오늘 할 일</b><span class=\"ui-completion-meter__count ui-mono\">5/5</span><span class=\"ui-completion-meter__bar\"></span></div>"
     }
    ]
   },
