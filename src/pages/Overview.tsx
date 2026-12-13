@@ -15,9 +15,10 @@ import { to, type Place } from '../lib/program/nav';
 import {
   fonts,
   groups,
-  openProject,
   parts,
   preset,
+  projectOf,
+  valuePlace,
   valuesOf,
   type Group,
 } from '../lib/program/sample';
@@ -67,14 +68,15 @@ export function WaysIn() {
 }
 
 export default function Overview({ place }: { place: Place }) {
+  const project = projectOf(place);
   const title = (
     <StickyHeader
       scrolled="false"
       data-figma="section:title"
       action={
-        place.state !== 'no-design-system' && (
+        !project.noDesignSystem && (
           <>
-            <Tag>{openProject.layout}</Tag>
+            <Tag>{project.layout}</Tag>
             <Tag>
               프리셋 {preset.name} {preset.version}
             </Tag>
@@ -85,7 +87,7 @@ export default function Overview({ place }: { place: Place }) {
       개요
     </StickyHeader>
   );
-  if (place.state === 'no-design-system')
+  if (project.noDesignSystem)
     return (
       <>
         {title}
@@ -120,7 +122,7 @@ export default function Overview({ place }: { place: Place }) {
               key={v.name}
               thumbnail={<ValueSwatch kind="color" value={`var(${v.name})`} />}
               data-figma={`link:value${v.name}`}
-              {...to({ screen: 'values' })}
+              {...to(valuePlace(v.name))}
             >
               <code>{v.name}</code>
             </GridViewTile>
@@ -145,7 +147,7 @@ export default function Overview({ place }: { place: Place }) {
                 leadingContent={<ValueSwatch kind="type" value={`var(${v.name})`} />}
                 meta={v.resolved}
                 data-figma={`link:value${v.name}`}
-                {...to({ screen: 'values', state: 'type' })}
+                {...to(valuePlace(v.name))}
               >
                 <code>{v.name}</code>
               </ListItem>
@@ -168,7 +170,7 @@ export default function Overview({ place }: { place: Place }) {
               leadingContent={<ValueSwatch kind="space" value={`var(${v.name})`} />}
               meta={v.resolved}
               data-figma={`link:value${v.name}`}
-              {...to({ screen: 'values', state: 'space' })}
+              {...to(valuePlace(v.name))}
             >
               <code>{v.name}</code>
             </ListItem>
@@ -190,7 +192,7 @@ export default function Overview({ place }: { place: Place }) {
               key={p.name}
               meta={p.ko}
               data-figma={`link:part-${p.name}`}
-              {...to({ screen: 'parts' })}
+              {...to({ screen: 'parts', item: p.name })}
             >
               <code>{p.name}</code>
             </ListItem>
@@ -236,7 +238,7 @@ export default function Overview({ place }: { place: Place }) {
       </List>
       <p data-figma="text:small-print">
         <small>
-          구성 {openProject.layout} · 값은 <code>src/tokens/tokens.css</code>와 그 파일이 불러오는
+          구성 {project.layout} · 값은 <code>src/tokens/tokens.css</code>와 그 파일이 불러오는
           파일에 있습니다 · 프리셋 {preset.name} <code>{preset.version}</code>에서 가져옴
         </small>
       </p>

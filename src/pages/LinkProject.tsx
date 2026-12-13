@@ -8,20 +8,23 @@ import { Modal } from '../components/modal/Modal';
 import { Radio } from '../components/radio/Radio';
 import { TextField } from '../components/text-field/TextField';
 import { go, to, type Place } from '../lib/program/nav';
+import { openProject, projects } from '../lib/program/sample';
 
 export default function LinkProject({ place }: { place: Place }) {
   const st = place.dstate;
   const back = { screen: place.screen, state: place.state };
+  /* the folder typed in the picture is the exhibition site's repository, linked as 전시 안내 사이트 (no design system yet) */
+  const linked = projects.find((p) => p.noDesignSystem)!;
   return (
     <Modal
       open
       size="m"
-      onClose={() => go(back)}
+      onClose={() => go(back, 'close')}
       header="프로젝트 연결"
       data-figma="dialog:link-project"
       footer={
         <>
-          <Button variant="secondary" data-figma="button:cancel" {...to(back)}>
+          <Button variant="secondary" data-figma="button:cancel" {...to(back, 'close')}>
             취소
           </Button>
           <ButtonLoading
@@ -30,7 +33,10 @@ export default function LinkProject({ place }: { place: Place }) {
             busyLabel="연결하는 중"
             data-figma="button:link"
             {...to(
-              st ? { screen: 'overview' } : { ...back, dialog: 'link-project', dstate: 'part' },
+              st
+                ? { screen: 'overview', project: linked.id }
+                : { ...back, dialog: 'link-project', dstate: 'part' },
+              'replace',
             )}
           >
             연결
@@ -45,7 +51,7 @@ export default function LinkProject({ place }: { place: Place }) {
             ? '/work/notes'
             : st === 'linked'
               ? '/work/office-site/web'
-              : '/work/studio-admin'
+              : linked.root.replace(/\/web$/, '')
         }
         state={st === 'not-repo' ? 'error' : 'default'}
         helperText={
@@ -73,10 +79,10 @@ export default function LinkProject({ place }: { place: Place }) {
         <Banner
           type="info"
           action="열기"
-          onAction={() => go({ screen: 'overview' })}
+          onAction={() => go({ screen: 'overview', project: openProject.id }, 'replace')}
           data-figma="banner:already-linked"
         >
-          이미 연결한 프로젝트입니다: 사무실 웹사이트
+          이미 연결한 프로젝트입니다: {openProject.name}
         </Banner>
       )}
     </Modal>

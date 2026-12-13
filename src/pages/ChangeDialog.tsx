@@ -14,20 +14,23 @@ import { Skeleton } from '../components/skeleton/Skeleton';
 import { Tag } from '../components/tag/Tag';
 import { go, to, type Place } from '../lib/program/nav';
 import {
-  alsoChanges,
+  changeDiff,
+  deleteDiff,
+  partDiff,
   deletedValue,
-  openProject,
+  projectOf,
+  valuePlace,
   otherDiffs,
   parts,
   preset,
-  sampleDiff,
+  usersOf,
   type OtherWrite,
 } from '../lib/program/sample';
 import { uiIcon } from '../lib/ui/react';
 
 const titles: Record<OtherWrite, string> = {
   create: '값 추가: --color-highlight',
-  part: '부품 추가: select',
+  part: '부품 추가',
   map: '대응 파일 저장',
   'create-system': '빈 디자인 시스템 만들기',
   apply: `프리셋 적용: ${preset.name}`,
@@ -56,9 +59,22 @@ export default function ChangeDialog({ place }: { place: Place }) {
           };
   /* a delete refused: a part (over 부품) or a value (over 값), with what uses it */
   const inUse = st === 'in-use' || st === 'in-use-value';
-  const files = isOther(st) ? otherDiffs[st] : sampleDiff;
+  const changed = !st && place.item ? place.item : '--color-cta';
+  /* the part or value whose 지우기 was pressed; button and --color-cta in the pictures */
+  const usedPart = parts.find((p) => p.name === place.item) ?? parts[0]!;
+  const usedValue = st === 'in-use-value' && place.item ? place.item : '--color-cta';
+  const users = usersOf(usedValue);
+  /* the value 바꾸기 or 지우기 was pressed on; the pictures' own when the address names none */
+  const files =
+    st === 'delete'
+      ? deleteDiff(place.item ?? deletedValue)
+      : st === 'part'
+        ? partDiff(place.item ?? 'select')
+        : isOther(st)
+          ? otherDiffs[st]
+          : changeDiff(changed);
   const cancel = (
-    <Button variant="secondary" data-figma="button:cancel" {...to(back)}>
+    <Button variant="secondary" data-figma="button:cancel" {...to(back, 'close')}>
       취소
     </Button>
   );
@@ -69,7 +85,7 @@ export default function ChangeDialog({ place }: { place: Place }) {
       busyLabel="쓰는 중"
       disabled={st === 'making' || st === 'stale' || st === 'expired'}
       data-figma="button:write"
-      {...to(done)}
+      {...to(done, 'replace')}
     >
       쓰기
     </ButtonLoading>
@@ -78,22 +94,30 @@ export default function ChangeDialog({ place }: { place: Place }) {
     <Modal
       open
       size="l"
-      onClose={() => go(back)}
+      onClose={() => go(back, 'close')}
       data-figma="dialog:change"
       header={
         <>
           {inUse
-            ? `지울 수 없습니다: ${st === 'in-use' ? 'button' : '--color-cta'}`
-            : `변경 미리보기 · ${isOther(st) ? titles[st] : '--color-cta 바꾸기'}`}{' '}
+            ? `지울 수 없습니다: ${st === 'in-use' ? usedPart.name : usedValue}`
+            : `변경 미리보기 · ${
+                st === 'delete'
+                  ? `${place.item ?? deletedValue} 지우기`
+                  : st === 'part'
+                    ? `${titles.part}: ${place.item ?? 'select'}`
+                    : isOther(st)
+                      ? titles[st]
+                      : `${changed} 바꾸기`
+              }`}{' '}
           <Tag>
             {uiIcon('branch', 's')}
-            {openProject.branch}
+            {projectOf(place).branch}
           </Tag>
         </>
       }
       footer={
         inUse ? (
-          <Button variant="secondary" data-figma="button:close" {...to(back)}>
+          <Button variant="secondary" data-figma="button:close" {...to(back, 'close')}>
             닫기
           </Button>
         ) : (
@@ -103,7 +127,7 @@ export default function ChangeDialog({ place }: { place: Place }) {
               <Button
                 variant="primary"
                 data-figma="button:preview-again"
-                {...to({ ...place, dstate: undefined })}
+                {...to({ ...place, dstate: undefined }, 'replace')}
               >
                 다시 미리보기
               </Button>
@@ -118,7 +142,7 @@ export default function ChangeDialog({ place }: { place: Place }) {
         <>
           <p>이 부품을 쓰는 곳이 있어 지우지 않았습니다. 쓰는 곳을 먼저 바꾸세요.</p>
           <List density="compact" data-figma="list:in-use">
-            {parts[0]!.usedBy.map((f) => (
+            {usedPart.usedBy.map((f) => (
               <ListItem key={f} trailing={null}>
                 <code>{f}</code>
               </ListItem>
@@ -129,14 +153,14 @@ export default function ChangeDialog({ place }: { place: Place }) {
         <>
           <p>이 값을 쓰는 값과 부품이 있어 지우지 않았습니다. 쓰는 곳을 먼저 바꾸세요.</p>
           <List density="compact" data-figma="list:in-use">
-            {alsoChanges.map((n) => {
+            {users.map((n) => {
               const part = !n.startsWith('--');
               return (
                 <ListItem key={n} trailing={null} meta={part ? '부품' : '값'}>
                   <Link
                     href={part ? '/app/parts' : '/app/values'}
                     data-figma={`link:${n}`}
-                    {...to({ screen: part ? 'parts' : 'values' })}
+                    {...to(part ? { screen: 'parts', item: n } : valuePlace(n))}
                   >
                     {n}
                   </Link>
@@ -181,9 +205,9 @@ export default function ChangeDialog({ place }: { place: Place }) {
           )}
           {!st && (
             <>
-              <Divider type="label">같이 바뀌는 것 {alsoChanges.length}</Divider>
+              <Divider type="label">같이 바뀌는 것 {usersOf(changed).length}</Divider>
               <List density="compact" data-figma="list:also-changes">
-                {alsoChanges.map((n) => (
+                {usersOf(changed).map((n) => (
                   <ListItem key={n} trailing={null}>
                     <code>{n}</code>
                   </ListItem>

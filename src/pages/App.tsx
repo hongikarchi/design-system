@@ -22,7 +22,7 @@ import {
   type Place,
   type ScreenId,
 } from '../lib/program/nav';
-import { missingProject, openProject, projects, type SampleProject } from '../lib/program/sample';
+import { projectOf, projects, type SampleProject } from '../lib/program/sample';
 import { uiIcon } from '../lib/ui/react';
 import Activity, { ActivityAside } from './Activity';
 import ChangeDialog from './ChangeDialog';
@@ -55,22 +55,19 @@ const pages: Record<ScreenId, { Screen: Page; Aside?: Page }> = {
 
 function Side({ place }: { place: Place }) {
   const inProject = (projectScreens as string[]).includes(place.screen);
+  const open = projectOf(place);
   const tree: TreeNode[] = projects.map((p) => ({
     id: p.id,
     label: p.missing ? `${p.name} (폴더 없음)` : p.name,
     icon: p.missing ? <StatusDot tone="danger" aria-label="폴더 없음" /> : undefined,
-    expanded: p === openProject,
+    expanded: p === open,
     selected: false,
     rowProps: {
       'data-figma': `link:project-${p.id}`,
-      ...(p === openProject
-        ? to({ screen: 'overview' })
-        : p.missing
-          ? to({ screen: 'overview', state: 'root-missing' })
-          : {}),
+      ...to({ screen: 'overview', project: p.id }),
     },
     children:
-      p === openProject
+      p === open
         ? projectScreens.map((s) => ({
             id: s,
             label: ko(s),
@@ -104,21 +101,13 @@ function Side({ place }: { place: Place }) {
 
 /** The top bar: the open project, its root, layout and branch, and AI access. `layout` overrides the project's
     (none, on a project with no design system yet). */
-function Top({
-  aiOff,
-  project,
-  layout = project.layout,
-}: {
-  aiOff: boolean;
-  project: SampleProject;
-  layout?: string;
-}) {
+function Top({ aiOff, project }: { aiOff: boolean; project: SampleProject }) {
   return (
     <>
       <StickyHeader scrolled="false" data-figma="section:project">
         {project.name} <code>{project.root}</code>
       </StickyHeader>
-      <Tag data-figma="tag:layout">구성: {layout}</Tag>
+      <Tag data-figma="tag:layout">구성: {project.layout}</Tag>
       <Tag data-figma="tag:branch">
         {uiIcon('branch', 's')}
         {project.branch}
@@ -144,25 +133,20 @@ export default function App() {
   const place = usePlace();
   document.title = 'design-system';
   const aiOff = place.state === 'ai-off';
-  /* a notice that replaces every screen of the project */
-  const notice = {
-    'root-missing': RootMissing,
-    unreadable: Unreadable,
-    error: ErrorNotice,
-  }[place.state ?? ''];
+  const project = projectOf(place);
+  const inProject = (projectScreens as string[]).includes(place.screen);
+  /* a notice that replaces every screen of the project: its folder is gone, or the state names one */
+  const notice =
+    inProject && project.missing
+      ? RootMissing
+      : { unreadable: Unreadable, error: ErrorNotice }[place.state ?? ''];
   const { Screen, Aside } = notice ? { Screen: notice, Aside: undefined } : pages[place.screen];
   const aside = Aside && <Aside place={place} />;
   return (
     <>
       <AppFrame
         side={<Side place={place} />}
-        topBar={
-          <Top
-            aiOff={aiOff}
-            project={place.state === 'root-missing' ? missingProject : openProject}
-            {...(place.state === 'no-design-system' ? { layout: '없음' } : {})}
-          />
-        }
+        topBar={<Top aiOff={aiOff} project={project} />}
         aside={aside ? 'right' : 'none'}
         asideContent={aside}
         data-figma="app-frame:window"

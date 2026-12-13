@@ -10,10 +10,12 @@ import { StickyHeader } from '../components/sticky-header/StickyHeader';
 import { Table, TableCell, TableHead, TableRow } from '../components/table/Table';
 import { Tag } from '../components/tag/Tag';
 import { frameName, go, to, type Place } from '../lib/program/nav';
-import { projects } from '../lib/program/sample';
+import { missingProject, projects } from '../lib/program/sample';
 
 export default function Projects({ place }: { place: Place }) {
   const empty = place.state === 'empty';
+  /* the row whose 연결 끊기 was pressed; the one whose folder is gone in the picture */
+  const unlinking = projects.find((p) => p.id === place.item) ?? missingProject;
   const link = (
     <Button
       variant="primary"
@@ -51,7 +53,7 @@ export default function Projects({ place }: { place: Place }) {
             <TableRow
               key={p.id}
               data-figma={`row:${p.id}`}
-              {...to({ screen: 'overview', ...(p.missing ? { state: 'root-missing' } : {}) })}
+              {...to({ screen: 'overview', project: p.id })}
             >
               <TableCell>
                 {p.missing && <StatusDot tone="danger">폴더 없음</StatusDot>} {p.name}
@@ -76,7 +78,9 @@ export default function Projects({ place }: { place: Place }) {
                   }
                   align="end"
                 >
-                  <DropdownMenuItem onClick={() => go({ screen: 'projects', state: 'unlink' })}>
+                  <DropdownMenuItem
+                    onClick={() => go({ screen: 'projects', state: 'unlink', item: p.id })}
+                  >
                     연결 끊기
                   </DropdownMenuItem>
                 </DropdownMenu>
@@ -88,15 +92,23 @@ export default function Projects({ place }: { place: Place }) {
       <AlertDialog
         tone="neutral"
         open={place.state === 'unlink'}
-        onClose={() => go({ screen: 'projects' })}
-        title="자료실 연결을 끊을까요?"
+        onClose={() => go({ screen: 'projects' }, 'close')}
+        title={`${unlinking.name} 연결을 끊을까요?`}
         data-figma="dialog:unlink"
         actions={
           <>
-            <Button variant="secondary" data-figma="button:cancel" {...to({ screen: 'projects' })}>
+            <Button
+              variant="secondary"
+              data-figma="button:cancel"
+              {...to({ screen: 'projects' }, 'close')}
+            >
               취소
             </Button>
-            <Button variant="primary" data-figma="button:unlink" {...to({ screen: 'projects' })}>
+            <Button
+              variant="primary"
+              data-figma="button:unlink"
+              {...to({ screen: 'projects' }, 'close')}
+            >
               연결 끊기
             </Button>
           </>

@@ -5,8 +5,24 @@ import { FirstUseEmpty } from '../components/first-use-empty/FirstUseEmpty';
 import { StickyHeader } from '../components/sticky-header/StickyHeader';
 import { Tag } from '../components/tag/Tag';
 import { Timeline } from '../components/timeline/Timeline';
-import type { Place } from '../lib/program/nav';
-import { activity, sampleDiff, type ActivityEntry } from '../lib/program/sample';
+import { Banner } from '../components/banner/Banner';
+import { Link } from '../components/link/Link';
+import { to, type Place } from '../lib/program/nav';
+import {
+  activity,
+  changeDiff,
+  otherDiffs,
+  type ActivityEntry,
+  type DiffFile,
+} from '../lib/program/sample';
+
+/** The diff an entry opens; a refused write has none. */
+function diffOf(a: ActivityEntry): DiffFile[] | undefined {
+  if (a.state === '거절됨') return undefined;
+  if (a.operation === 'create_part') return otherDiffs.part;
+  if (a.operation === 'update_project_map') return otherDiffs.map;
+  return changeDiff(a.what);
+}
 
 const tone: Record<ActivityEntry['state'], 'neutral' | 'ok' | 'warn' | 'danger' | 'info'> = {
   미리봄: 'info',
@@ -35,7 +51,15 @@ export default function Activity({ place }: { place: Place }) {
             content: (
               <>
                 <span>
-                  {a.project} · <code>{a.operation}</code> · <code>{a.what}</code>
+                  {a.project} · <code>{a.operation}</code> ·{' '}
+                  <Link
+                    href={`/app/activity?item=${i}`}
+                    data-figma={`link:entry-${i}`}
+                    {...(String(i) === (place.item ?? '0') ? { 'aria-current': 'true' } : {})}
+                    {...to({ screen: 'activity', item: String(i) }, 'replace')}
+                  >
+                    <code>{a.what}</code>
+                  </Link>
                 </span>
                 <Tag tone={a.source === '에이전트' ? 'info' : 'neutral'}>{a.source}</Tag>
                 <Tag tone={tone[a.state]}>{a.state}</Tag>
@@ -50,7 +74,8 @@ export default function Activity({ place }: { place: Place }) {
 
 export function ActivityAside({ place }: { place: Place }) {
   if (place.state === 'empty') return null;
-  const a = activity[0]!;
+  const a = activity[Number(place.item ?? 0)] ?? activity[0]!;
+  const files = diffOf(a);
   return (
     <>
       <StickyHeader
@@ -60,7 +85,18 @@ export function ActivityAside({ place }: { place: Place }) {
       >
         {a.time} <code>{a.operation}</code>
       </StickyHeader>
-      <DiffView files={sampleDiff} layout="unified" data-figma="diff:entry" />
+      {files ? (
+        <DiffView files={files} layout="unified" data-figma="diff:entry" />
+      ) : (
+        <Banner
+          type="danger"
+          hasAction="false"
+          detail="쓰는 곳이 있어 아무것도 쓰지 않았습니다."
+          data-figma="banner:refused"
+        >
+          {a.what} 지우기를 거절했습니다
+        </Banner>
+      )}
     </>
   );
 }
