@@ -127,6 +127,8 @@ export const pageParts: Topic = {
       props: { align: ['end', 'start'], rules: ['ruled', 'none'], frame: FRAMES, mode: MODES },
       labels,
       parts: { head: '머리', row: '줄', key: '항목', value: '값' },
+      /* the rows are a data prop, each with its key and value */
+      slots: { props: ['head'] },
       tokens: [
         'color/ink-2',
         'color/ink-3',
@@ -356,6 +358,7 @@ export const pageParts: Topic = {
       props: both,
       labels,
       parts: { figure: '숫자', note: '설명' },
+      slots: { children: 'figure', props: ['note'] },
       tokens: [
         'color/ink-3',
         'layout/type-fine',

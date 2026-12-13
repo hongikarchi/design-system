@@ -82,6 +82,7 @@ export const pageFrame: Topic = {
       props: { frame: FRAMES, mode: MODES },
       labels,
       parts: { slot: '슬롯' },
+      slots: { children: 'slot' },
       classes: ['layout-slot'],
       tokens: ['layout/columns', 'layout/rows', 'layout/gutter'],
       spec: (p: Props) => [

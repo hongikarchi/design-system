@@ -321,6 +321,8 @@ export const loading: Topic = {
         solid: '바탕색',
       },
       parts: { '흐린 그림': 'placeholder', 원본: 'full-image' },
+      /* slots: none; the picture, its placeholder and its alt text are data props */
+      slots: {},
       tokens: ['color/ground-2', 'radius/s', 'motion/slow'],
       wide: true,
       render: (p) => image(p),

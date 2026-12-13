@@ -162,10 +162,15 @@ fs.writeFileSync(
   ) + '\n',
 );
 // The registry's markup of each React component and the shared icons, for their tests: kept small and out of public/
-// (see the header).
-const reactIds = new Set(fs.readdirSync(path.join(root, 'src', 'components')));
+// (see the header). A component's folder is its item's class without the UI prefix (ADR-005): `button`, and
+// `layout-grid` for the layout system's `grid`.
+const reactFolders = new Set(fs.readdirSync(path.join(root, 'src', 'components')));
+const folderOf = (id: string) => {
+  const it = UI.items.get(id);
+  return (it.prefix + it.id).replace(/^ui-/, '');
+};
 const markup = comps
-  .filter((c) => reactIds.has(c.id))
+  .filter((c) => reactFolders.has(folderOf(c.id)))
   .map((c) => ({
     id: c.id,
     variants: c.variants.map((v: any) => ({ changed: v.changed, html: v.html })),
