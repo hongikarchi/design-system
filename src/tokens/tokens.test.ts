@@ -28,5 +28,5 @@ test('each role is named once, in its own system', () => {
   expect(new Set(all).size).toBe(all.length);
   expect(paths(drawing).every((p) => p.startsWith('draw/'))).toBe(true);
   expect(paths(layout).every((p) => p.startsWith('layout/'))).toBe(true);
-  expect([paths(ui).length, paths(drawing).length, paths(layout).length]).toEqual([77, 80, 72]);
+  expect([paths(ui).length, paths(drawing).length, paths(layout).length]).toEqual([87, 80, 72]);
 });

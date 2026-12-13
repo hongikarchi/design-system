@@ -56,6 +56,21 @@
   --color-category-11: var(--raw-cat-11);
   --color-category-12: var(--raw-cat-12);
 
+  /* color: chart scales, for magnitude and polarity (the category colours are for identity). Step 1 is always the
+     least: palest here, darkest in the dark theme, so a chart never flips the order. Sequential is one blue hue;
+     diverging is blue (low) and orange (high) around a neutral grey. Always with a legend or labels, never alone;
+     the reserved state and point colours stay apart (docs/DESIGN.md, "Chart colours"). */
+  --color-sequential-1: var(--raw-cat-11);
+  --color-sequential-2: var(--raw-blue-69);
+  --color-sequential-3: var(--raw-cat-1);
+  --color-sequential-4: var(--raw-blue-49);
+  --color-sequential-5: var(--raw-blue-35);
+  --color-diverging-low-2: var(--raw-blue-49);
+  --color-diverging-low-1: var(--raw-cat-11);
+  --color-diverging-mid: var(--raw-light-bg-active);
+  --color-diverging-high-1: var(--raw-orange-82);
+  --color-diverging-high-2: var(--raw-orange-46);
+
   /* font and type */
   --font-sans: var(--raw-font-sans);
   --font-mono: var(--raw-font-mono); /* numbers, codes, terms */

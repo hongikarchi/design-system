@@ -29,6 +29,17 @@
   --line-hair: var(--raw-doc-rule);
   --line-strong: var(--raw-doc-rule-strong);
   --layout-color-bar: var(--raw-doc-bar);
+  /* chart scales: a page keeps its own light or dark steps under any UI theme (src/tokens/ui/tokens.semantic.css) */
+  --color-sequential-1: var(--raw-cat-11);
+  --color-sequential-2: var(--raw-blue-69);
+  --color-sequential-3: var(--raw-cat-1);
+  --color-sequential-4: var(--raw-blue-49);
+  --color-sequential-5: var(--raw-blue-35);
+  --color-diverging-low-2: var(--raw-blue-49);
+  --color-diverging-low-1: var(--raw-cat-11);
+  --color-diverging-mid: var(--raw-light-bg-active);
+  --color-diverging-high-1: var(--raw-orange-82);
+  --color-diverging-high-2: var(--raw-orange-46);
 }
 .layout-page[data-mode='dark'] {
   color-scheme: dark;
@@ -44,6 +55,16 @@
   --color-cta: var(--raw-doc-dark-text-1);
   --color-on-cta: var(--raw-doc-text-1);
   --layout-color-bar: var(--raw-doc-dark-bar);
+  --color-sequential-1: var(--raw-blue-41);
+  --color-sequential-2: var(--raw-cat-1);
+  --color-sequential-3: var(--raw-blue-69);
+  --color-sequential-4: var(--raw-cat-11);
+  --color-sequential-5: var(--raw-blue-89);
+  --color-diverging-low-2: var(--raw-blue-62);
+  --color-diverging-low-1: var(--raw-blue-49);
+  --color-diverging-mid: var(--raw-dark-bg-active);
+  --color-diverging-high-1: var(--raw-orange-49);
+  --color-diverging-high-2: var(--raw-orange-62);
 }
 .layout-page[data-mode='dark'][data-frame='wide'] {
   --color-ground: var(--raw-deck-dark-paper);

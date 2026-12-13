@@ -34,4 +34,14 @@
   --color-danger-subtle: color-mix(in srgb, var(--color-danger) 14%, transparent);
   --color-info-subtle: color-mix(in srgb, var(--color-info) 14%, transparent);
   --shadow-float: var(--raw-dark-shadow);
+  --color-sequential-1: var(--raw-blue-41);
+  --color-sequential-2: var(--raw-cat-1);
+  --color-sequential-3: var(--raw-blue-69);
+  --color-sequential-4: var(--raw-cat-11);
+  --color-sequential-5: var(--raw-blue-89);
+  --color-diverging-low-2: var(--raw-blue-62);
+  --color-diverging-low-1: var(--raw-blue-49);
+  --color-diverging-mid: var(--raw-dark-bg-active);
+  --color-diverging-high-1: var(--raw-orange-49);
+  --color-diverging-high-2: var(--raw-orange-62);
 }

@@ -15,6 +15,55 @@ Design system: this repository. How the three systems share one value frame, and
 | Figma variables and components, generated | `public/figma/` |
 | The catalogue and the template viewer | `src/pages/` over `src/lib/catalog/` and `src/pages/template-viewer.ts` |
 
+## Chart colours
+
+The roles `color/sequential-1` to `-5` and `color/diverging-low-2`, `-low-1`, `-mid`, `-high-1`, `-high-2` (group 색: 차트, issue #76) are for charts drawn with the `dataviz` skill: a sequential ramp for magnitude, and a diverging ramp for polarity around a baseline. The category colours stay for identity (`docs/ui.md`, "Category colours are not accents").
+
+The office's work has no chart ramp of its own, so the ramps are made from the system's own colours: the categorical overlay's blue (`--raw-cat-1`, `#4e79a7`), light blue (`--raw-cat-11`, `#a0cbe8`) and orange (`--raw-cat-2`, `#f28e2b`), the inks, a dark surface and the pressed grey. The overlay's values are Tableau 10's, and Tableau's own ramps for that set are blue for magnitude and orange against blue for polarity; the ramps here follow that pairing. A step that is not one of those colours is an OKLab mix of two of them, written as a hex in `src/tokens/ui/tokens.raw.css` (`--raw-blue-*`, `--raw-orange-*`, named by OKLCH lightness in hundredths).
+
+### Steps
+
+Step 1 is always the least: palest on a light ground, darkest on a dark one, so a chart never reverses the order by theme. In the mixes, *t* is the share of the second colour.
+
+| Role | Light | Source | Dark | Source |
+|---|---|---|---|---|
+| `sequential-1` | `#a0cbe8` | category 11 | `#384c61` | category 1 → dark surface `#222222`, t 0.5 |
+| `sequential-2` | `#76a1c7` | category 11 → category 1, t 0.5 | `#4e79a7` | category 1 |
+| `sequential-3` | `#4e79a7` | category 1 | `#76a1c7` | category 11 → category 1, t 0.5 |
+| `sequential-4` | `#426286` | category 1 → ink `#121212`, t 0.2 | `#a0cbe8` | category 11 |
+| `sequential-5` | `#2c3d4f` | category 1 → ink `#121212`, t 0.55 | `#c9dfec` | category 11 → dark ink `#f2f2f0`, t 0.5 |
+| `diverging-low-2` | `#426286` | as `sequential-4` | `#5e89b4` | category 11 → category 1, t 0.8 |
+| `diverging-low-1` | `#a0cbe8` | category 11 | `#426286` | category 1 → ink `#121212`, t 0.2 |
+| `diverging-mid` | `#e5e4e0` | the pressed grey, `--raw-light-bg-active` | `#363636` | the pressed grey, `--raw-dark-bg-active` |
+| `diverging-high-1` | `#efb788` | category 2 → pressed grey `#e5e4e0`, t 0.45 (category 11's lightness) | `#845328` | category 2 → ink `#121212`, t 0.45 |
+| `diverging-high-2` | `#794c26` | category 2 → ink `#121212`, t 0.5 | `#b67339` | category 2 → pressed grey `#363636`, t 0.3 |
+
+The dark values are set by `themes/dark.css`. A document page keeps its own light or dark steps under any UI theme (`src/tokens/layout/themes/document.css`).
+
+### How to use them
+
+- Continuous magnitude (a heatmap, a choropleth) takes all five sequential steps; the first may fade towards the ground. Discrete ordered marks (stages, tiers) start at `sequential-2`, which still stands off the ground.
+- The diverging ramp has the same number of steps on each side; `diverging-mid` is the baseline, the neutral grey, never a hue.
+- Some steps are under 3:1 against the ground (light `sequential-1` and `-2`, `diverging-low-1` and `-high-1`; dark `sequential-1`, `diverging-low-1` and `-high-1`), so a chart that uses them carries visible labels or a table view, as the `dataviz` skill requires. Every chart with these ramps has a legend; a number on a fill wears the ink roles, never a chart colour.
+- The state colours and the point colour keep their meanings. No chart step is one of their values, and none is within ΔE 10 (OKLab × 100, normal vision) of `ok`, `warn`, `danger`, `accent` or `accent-strong` (11.3 at the closest). Two overlaps remain and are accepted: the blue steps sit near `info` (5.3 at the closest, dark `sequential-3`), as category 1 already does (10.0), because info is the link colour of text and chart text wears ink; and for a red-green colour-blind reader the light `diverging-high-2` is close to `danger` (ΔE 2.6), which is why a state always carries its sign and label, and a chart its legend.
+
+### Checks
+
+Run with the `dataviz` skill's validator (`scripts/validate_palette.js`) on 2026-12-14, against the duller surface of each theme: the light ground `#fafaf8`, the dark surface `#222222`. A ramp is checked as a ramp (`--ordinal`: lightness in order, steps at least 0.06 apart, light end at 2:1, one hue); the categorical checks are only read for how far the two sides of the diverging ramp are apart, since they fail a ramp by design.
+
+| What | Command (`--ordinal` unless stated) | Result |
+|---|---|---|
+| Sequential, light, steps 1–5 | `"#a0cbe8,#76a1c7,#4e79a7,#426286,#2c3d4f" --mode light --surface "#fafaf8"` | in order, gaps ≥ 0.06, one hue (14°); light end 1.65:1, allowed for continuous magnitude only |
+| Sequential, light, steps 2–5 | `"#76a1c7,#4e79a7,#426286,#2c3d4f" --mode light --surface "#fafaf8"` | all pass, light end 2.61:1 |
+| Sequential, dark, steps 1–5 | `"#384c61,#4e79a7,#76a1c7,#a0cbe8,#c9dfec" --mode dark --surface "#222222"` | in order, gaps ≥ 0.06, one hue (17°); dark end 1.80:1, allowed for continuous magnitude only |
+| Sequential, dark, steps 2–5 | `"#4e79a7,#76a1c7,#a0cbe8,#c9dfec" --mode dark --surface "#222222"` | all pass, dark end 3.50:1 |
+| Diverging arms, light | `"#a0cbe8,#426286"`, `"#efb788,#794c26"` | in order, one hue (14°, 2°); pale ends 1.65:1 and 1.70:1, so labels or a table |
+| Diverging arms, dark | `"#426286,#5e89b4"`, `"#845328,#b67339"` | all pass (2.52:1, 2.46:1) |
+| Light, the two ends apart | `"#426286,#794c26" --mode light` (categorical) | colour-blind ΔE 14.2, normal 15.1 |
+| Light, the two inner steps apart | `"#a0cbe8,#efb788" --mode light` (categorical) | colour-blind ΔE 12.9, normal 15.1 |
+| Dark, the two ends apart | `"#5e89b4,#b67339" --mode dark` (categorical) | colour-blind ΔE 17.2, normal 19.2 |
+| Dark, the two inner steps apart | `"#426286,#845328" --mode dark` (categorical) | colour-blind ΔE 14.1, normal 15.6 |
+
 ## The program's screens
 
 What each screen shows and does is `docs/SPEC.md`, "Screens", which names the screens by their Korean titles. This section says how they look and which parts they are made of.

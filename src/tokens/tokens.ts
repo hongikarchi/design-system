@@ -91,6 +91,22 @@ export const ui: TokenGroup[] = [
     ],
   },
   {
+    group: '색: 차트',
+    en: 'color',
+    items: [
+      { path: 'color/sequential-1', type: 'color', ko: '순서형 1 (가장 적음)' },
+      { path: 'color/sequential-2', type: 'color', ko: '순서형 2' },
+      { path: 'color/sequential-3', type: 'color', ko: '순서형 3' },
+      { path: 'color/sequential-4', type: 'color', ko: '순서형 4' },
+      { path: 'color/sequential-5', type: 'color', ko: '순서형 5 (가장 많음)' },
+      { path: 'color/diverging-low-2', type: 'color', ko: '양쪽형 낮은 쪽 끝' },
+      { path: 'color/diverging-low-1', type: 'color', ko: '양쪽형 낮은 쪽' },
+      { path: 'color/diverging-mid', type: 'color', ko: '양쪽형 가운데 (중립)' },
+      { path: 'color/diverging-high-1', type: 'color', ko: '양쪽형 높은 쪽' },
+      { path: 'color/diverging-high-2', type: 'color', ko: '양쪽형 높은 쪽 끝' },
+    ],
+  },
+  {
     group: '글자',
     en: 'type',
     items: [
