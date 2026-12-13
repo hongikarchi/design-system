@@ -1,7 +1,8 @@
 // Fails when a file that design-system.map.json sends to other projects imports a file the map does not send, or a
 // file that lands somewhere else in the other project than its relative import expects. Each kind goes under a fixed
 // folder of the project (the code-manager skill, "Design system (web template)"); this lays every mapped file out
-// there and follows its relative imports on both sides.
+// there and follows its relative imports on both sides. Not followed: import.meta.glob patterns, and specifiers
+// that do not start with ./ or ../.
 //   node scripts/check-map.ts
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
