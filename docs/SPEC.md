@@ -6,7 +6,12 @@ What the program is, and why it works on repository folders on this PC, is ADR-0
 
 ## Projects
 
-- A project is the working folder of a git repository on this PC that a person links to the program (`create_project`). The program keeps the list of linked folders in its own settings on this PC, never in a repository.
+- A project is one part of a git repository's working folder on this PC that a person links to the program (`create_project`): the folder where that part's design system lives, called the project's root below. The program keeps the list of linked folders in its own settings on this PC, never in a repository.
+- Which folder is the root:
+  - Given a repository's top folder with a `structure.json` (code-manager's list of parts), the root is the one part whose `template` is `web`; when several are, `create_project` asks for one of them (`part`) and refuses without it (`part_required`, listing them). With no such part, the root is the top folder.
+  - Given a folder inside a repository (a part's folder, such as `web/`), that folder is the root.
+  - Without a `structure.json`, the root is the folder given.
+- Every path below (`src/tokens/`, `design-system.json`, `design-system.map.json`, `tsconfig.json`) is from the project's root. The branch, the uncommitted changes and the files git tracks are those of the repository that holds the root. Two parts of one repository are two projects.
 - A project's design system is its **values** and its **parts**:
   - A value is a CSS custom property (`--name: value;`) declared in one of the project's value files. Its name is its role. Its group is the first word of its name that names one (`color`, `type` or `font`, `space`, `radius`, `line`), else the form of its value (a colour, a length), else `other`. A value may be a literal or a reference to another value (`var(--other)`). A value declared again under another selector than `:root` (a theme) is listed with each theme's value; `update_value` changes the `:root` one unless it is given `theme`.
   - A part is a folder of the project's parts folder. It uses the values its files name with `var(--…)`. A page uses a part when a file of the project outside the parts folder imports from it.
@@ -35,11 +40,11 @@ What the program is, and why it works on repository folders on this PC, is ADR-0
 
 - Every API operation reads the project's files from disk when it is called; nothing is answered from a copy that can be stale.
 - While the program runs, it watches each linked project's value files, parts folder, `design-system.json`, `design-system.map.json` and the checked-out branch. A change from anywhere (a hand edit, `git pull`, a branch switch, an agent) shows on the screen within 2 seconds.
-- A folder that is gone, or no longer a git repository, stays in the list marked as missing until it returns or is unlinked.
+- A root that is gone, or no longer inside a git repository, stays in the list marked as missing until it returns or is unlinked.
 
 ## Writing
 
-- The program writes only inside a linked project, and only into the places its layout names, `design-system.json` and `design-system.map.json`. It never writes outside the project's folder.
+- The program writes only inside a linked project's root, and only into the places its layout names, `design-system.json` and `design-system.map.json`. It never writes outside the root, not even elsewhere in the same repository.
 - **Every write is shown before it is written.** Each operation that writes into a project's folder runs in two steps:
   1. With `dry_run: true` it returns the change as a diff, the branch it would be written on, whether those files have changes not yet committed, and a `preview` id. Nothing is written.
   2. Called again with that `preview` id and the same input, it writes exactly that diff. Without a `preview` id it refuses (`preview_required`). When any file of the diff has changed since the preview, it refuses (`preview_stale`) and writes nothing.
@@ -52,7 +57,7 @@ What the program is, and why it works on repository folders on this PC, is ADR-0
 
 ## Building a design system back from code
 
-- `list_code_values` reads the files git tracks in the project, outside its value files, and lists the literal colours (hex, `rgb()`, `hsl()`), type sizes (`font-size`, `fontSize`) and spacings (`margin`, `padding`, `gap`) in CSS, SCSS, HTML and in style attributes and style objects of JavaScript and TypeScript files. Each literal comes with where it is used and how often.
+- `list_code_values` reads the files git tracks under the project's root, outside its value files, and lists the literal colours (hex, `rgb()`, `hsl()`), type sizes (`font-size`, `fontSize`) and spacings (`margin`, `padding`, `gap`) in CSS, SCSS, HTML and in style attributes and style objects of JavaScript and TypeScript files. Each literal comes with where it is used and how often.
 - `list_code_parts` lists the components defined in the project's code outside its parts folder (React function components exported from `.tsx` and `.jsx` files), each with the files that use it.
 - What belongs in the design system is chosen by a person or an agent, then written with `create_value`. Turning scattered code into a part is the agent's work in the project's code; the part then shows in `list_parts`.
 - A project with neither a map nor the web template's places first gets them with `create_design_system`: with a `preset`, filled with that preset; without one, empty, ready for `create_value`. A project whose values already live elsewhere gets a map instead (`update_project_map`), so that nothing is declared twice.
@@ -70,7 +75,7 @@ The program's screen and its MCP server use the same API (ADR-004). Each MCP too
 | Tool | What it does | Writes |
 |---|---|---|
 | `list_projects` | the linked projects: id, name, folder, layout, branch, and whether the folder is missing | no |
-| `create_project` | links a repository folder as a project (`path`) and reads its design system | the program's own list only |
+| `create_project` | links a project (`path`, and `part` when the repository has several web parts) and reads its design system | the program's own list only |
 | `get_project` | a project's design system at a glance: its layout, values by group, parts, and the preset and version they came from | no |
 | `delete_project` | unlinks a project; nothing in its folder changes | the program's own list only |
 | `update_project_map` | writes or changes the project's `design-system.map.json` (`tokens`, `components`, `fonts`) | `design-system.map.json` |
@@ -99,7 +104,8 @@ Every error is returned as a code, a sentence that says what happened, and the o
 |---|---|---|
 | `project_not_found` | the `project` id is not linked | `list_projects` |
 | `folder_missing` | the project's folder is gone | `list_projects`, `delete_project` |
-| `not_a_repository` | the folder given to `create_project`, or a linked folder, is not a git working folder | |
+| `not_a_repository` | the folder given to `create_project`, or a linked folder, is not inside a git working folder | |
+| `part_required` | `create_project` is given a repository whose `structure.json` names several web parts and no `part`; the message lists them | `create_project` with `part` |
 | `already_linked` | `create_project` is given a folder that is already linked | `list_projects` |
 | `no_layout` | a write other than `create_design_system` or `update_project_map` is asked of a project with neither a map nor the web template's places | `update_project_map`, `create_design_system` |
 | `unreadable_file` | a value file or the map cannot be parsed; the message names the file and line | |
