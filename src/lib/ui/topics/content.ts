@@ -282,6 +282,7 @@ export const content: Topic = {
       },
       labels: { kind: '가리키는 것', file: '파일', folder: '폴더', copied: '복사됨' },
       parts: { 표지: 'sign', 경로: 'path', '복사 단추': 'copy-button', 설명: 'note' },
+      slots: { children: 'path', props: ['note'] },
       tokens: [
         'color/hover',
         'color/press',

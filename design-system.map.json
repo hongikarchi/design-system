@@ -23,6 +23,7 @@
     "src/components/divider": "divider",
     "src/components/dropdown-menu": "dropdown-menu",
     "src/components/error-state": "error-state",
+    "src/components/file-path": "file-path",
     "src/components/filter-chips": "filter-chips",
     "src/components/first-use-empty": "first-use-empty",
     "src/components/grid-view": "grid-view",
