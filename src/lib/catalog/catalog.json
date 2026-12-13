@@ -23787,6 +23787,33 @@
       "derived": false
     },
     {
+      "path": "screen/phone",
+      "css": "--screen-phone",
+      "type": "size",
+      "group": "screen",
+      "system": "shared",
+      "ko": "휴대폰 화면을 그려 보는 폭",
+      "derived": false
+    },
+    {
+      "path": "screen/pc",
+      "css": "--screen-pc",
+      "type": "size",
+      "group": "screen",
+      "system": "shared",
+      "ko": "넓은 화면을 그려 보는 폭",
+      "derived": false
+    },
+    {
+      "path": "screen/pc-from",
+      "css": "--screen-pc-from",
+      "type": "size",
+      "group": "screen",
+      "system": "shared",
+      "ko": "넓은 화면으로 바뀌는 폭",
+      "derived": false
+    },
+    {
       "path": "draw/paper",
       "css": "--draw-paper",
       "type": "color",

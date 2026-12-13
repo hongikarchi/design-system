@@ -91,7 +91,7 @@ The references give the structure of the screens and the flow between them. The 
 ### Look
 
 - The program is the application medium (`docs/ui.md`, "One theme mechanism, three media"): the shared roles on `:root` and the default theme.
-- The window is made for a desktop screen 1280 to 1920 wide, inside the frame `app-frame` ("Missing parts").
+- The window is made for a desktop screen 1280 to 1920 wide, inside the frame `app-frame` ("Missing parts"). That is the program's own minimum, above `--screen-pc-from`, where any web screen takes its PC form.
 - One thing leads on each screen (SPEC). The screen's main action is the one primary button; in the change dialog it is 쓰기, and a delete's 쓰기 is the danger button. Category colours are not used: nothing on these screens is a category.
 - Names of values, paths, branches, values and diffs are set in `--font-mono`; everything else in `--font-sans` with the UI type roles (`--type-title` for a screen's title, `--type-body`, `--type-label` for small print).
 - A change made outside the program is marked with `--color-info-subtle` behind the row; an uncommitted file in a preview with a `warn` tag.

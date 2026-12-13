@@ -112,4 +112,11 @@
   --raw-s12: 48px;
   --raw-hit: 36px;
   --raw-hit-touch: 44px;
+
+  /* screen widths: the office's width classes for web screens (the figma-to-html skill, references/rules.md,
+     section 6, whose ranges it marks as open): a phone up to 599 px, drawn and checked at 390; a pad 600 to 1023
+     at 820; a PC from 1024, checked at 1440. A frame has two forms, so the pad takes the phone's. */
+  --raw-screen-phone: 390px;
+  --raw-screen-pc: 1440px;
+  --raw-screen-pc-from: 1024px;
 }
