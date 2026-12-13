@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
-import { KanbanBoard, laneStep, moved, type KanbanLane } from './KanbanBoard';
+import { StatusTag } from '../status-tag/StatusTag';
+import { KanbanBoard, laneName, laneStep, moved, movedText, type KanbanLane } from './KanbanBoard';
 
 /** Each card's action corner holds what the caller gives (the registry's sample: a kebab and its lane menu); it is
     compared as the corner, its content put aside. */
@@ -83,7 +84,9 @@ test('a controlled board draws the lanes it is given', () => {
   const html = renderToStaticMarkup(
     <KanbanBoard lanes={[{ ...lanes[0]!, cards: [] }, lanes[1]!]} onMove={() => {}} />,
   );
-  expect(html).toMatch(/aria-label="할 일"><h3 class="ui-kanban-board__head">할 일<span>0<\/span>/);
+  expect(html).toMatch(
+    /aria-label="할 일"><h3 class="ui-kanban-board__head">할 일<span class="ui-kanban-board__count">0<\/span>/,
+  );
   expect(html).not.toContain('배치 수정');
 });
 
@@ -145,4 +148,52 @@ test('only Shift with the left or right arrow asks for a step', () => {
   expect(k('ArrowRight', { shiftKey: true, altKey: true })).toBe(0);
   expect(k('ArrowRight', { shiftKey: true, metaKey: true })).toBe(0);
   expect(k('ArrowUp', { shiftKey: true })).toBe(0);
+});
+
+test('a lane head can be a part, with its name in words for a screen reader', () => {
+  const html = renderToStaticMarkup(
+    <KanbanBoard
+      defaultLanes={[
+        {
+          id: 'todo',
+          title: <StatusTag status="todo">할 일</StatusTag>,
+          label: '할 일',
+          cards: [],
+        },
+        { id: 'done', title: '끝', cards: [] },
+      ]}
+    />,
+  );
+  expect(html).toMatch(
+    /<section class="ui-kanban-board__lane" aria-label="할 일"><h3 class="ui-kanban-board__head"><span class="ui-status-tag" data-status="todo"><svg[^]*?<\/svg>할 일<\/span><span class="ui-kanban-board__count">0<\/span><\/h3>/,
+  );
+  expect(html).toContain('<section class="ui-kanban-board__lane" aria-label="끝">');
+});
+
+test("a move is read out with the lane's name in words, or its place when a part came without one", () => {
+  const card = { id: 'a', title: '배치 수정' };
+  const tag: KanbanLane = {
+    id: 'doing',
+    title: <StatusTag status="doing" />,
+    label: '하는 중',
+    cards: [],
+  };
+  expect(movedText(card, tag, 1)).toBe('배치 수정: 하는 중(으)로 옮김');
+  expect(
+    movedText(
+      { ...card, title: <b>배치</b>, 'aria-label': '배치 수정' },
+      { id: 'x', title: '끝', cards: [] },
+      2,
+    ),
+  ).toBe('배치 수정: 끝(으)로 옮김');
+  // a part without a label is refused by the type; at run time the lane is named by its place
+  // @ts-expect-error a lane whose title is a part needs its label
+  const refused: KanbanLane = { id: 'z', title: <b>끝</b>, cards: [] };
+  expect(refused.id).toBe('z');
+  const bare = {
+    id: 'y',
+    title: <StatusTag status="closed" />,
+    cards: [],
+  } as unknown as KanbanLane;
+  expect(laneName(bare, 2)).toBe('3번째 칸');
 });

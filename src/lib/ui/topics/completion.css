@@ -254,7 +254,9 @@
    A name, the count in mono and a short bar, as the office's "today" line. The filled part is the
    realised figure, so it carries the point colour; finished, a tick is added.
    No width of its own: in a block or a column it takes the line, as a row's trailing part it takes only what it
-   shows (the name, the count, the short bar), so the row's own title keeps its room. */
+   shows (the count and the short bar, no name: the row's title names it), so the row's own title keeps its room.
+   A named meter held narrower than it shows (a kanban card's title on a phone) wraps onto more lines, so it never
+   runs out of its box. */
 .ui-completion-meter {
   --_at: 60%;
   display: flex;
@@ -264,6 +266,8 @@
 }
 .ui-completion-meter b {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-weight: 600;
   font-size: var(--type-body);
 }
@@ -279,6 +283,20 @@
   border-radius: var(--radius-pill);
   background: var(--color-recessed);
   box-shadow: inset 0 0 0 var(--line-hair) var(--color-line);
+}
+/* a named meter held narrower than its line wraps: first the bar goes under the name and the count, then, narrower
+   still, the count too; a name too long for its own line wraps, and a bar alone on a line too short shrinks */
+.ui-completion-meter:has(> b) {
+  flex-wrap: wrap;
+  row-gap: 0.125rem;
+  min-width: 0;
+}
+.ui-completion-meter:has(> b) b {
+  flex: 1 1 auto;
+}
+.ui-completion-meter:has(> b) .ui-completion-meter__bar {
+  flex: 0 1 4.5rem;
+  min-width: 1rem;
 }
 .ui-completion-meter__bar::before {
   content: '';
