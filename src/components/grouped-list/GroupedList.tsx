@@ -1,4 +1,4 @@
-import { useState, type HTMLAttributes, type ReactNode } from 'react';
+import { useId, useState, type HTMLAttributes, type ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/list-views.css';
 import { cx, dataProps } from '../../lib/ui/react';
@@ -23,7 +23,8 @@ export interface GroupedListGroup {
   id: string;
   /** The heading; it may hold a `Tag` after its words, drawn in the text face. */
   title: ReactNode;
-  /** A short note under the heading (the registry's part `note`). */
+  /** A short note under the heading (the registry's part `note`); a folding heading is described by it, and it stays
+      when the group is closed. */
   note?: ReactNode;
   rows: GroupedListRow[];
   expanded?: boolean;
@@ -44,15 +45,15 @@ export interface GroupedListProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /** `button`: each row is pressed (a button, or a link with `href`). `plain`: a row is not pressed; what is pressed is
       its own `action` at the end (and its title, when it has `href`), so no button sits inside another. */
   row?: 'button' | 'plain';
-  /** `true`: each heading is a button that closes and opens its group. `false`: a plain heading; every group stays
-      open. */
+  /** What a heading can do (a group's own `expanded` is its state). `true`: each heading is a button that closes and
+      opens its group. `false`: a plain heading; every group stays open. */
   fold?: 'true' | 'false';
   /** `one`: the meta beside the title. `two`: the meta under the title, in the text face, up to two lines, so a long
-      title or meta is not cut short at once. */
+      meta is not cut at once and never narrows the title (the title itself stays one line). */
   lines?: 'one' | 'two';
-  /** Whether the groups have notes, written as data-note. It is worked out from the groups' `note`; a value given
-      here only changes the attribute, for pictures. */
-  note?: 'false' | 'true';
+  /** Whether the groups have notes, written as data-has-note, for pictures (no rule reads it). It is worked out from
+      the groups' `note`; a value given here only changes the attribute. */
+  hasNote?: 'false' | 'true';
   /** The groups, in order. */
   groups: GroupedListGroup[];
   /** The current row's id, written as aria-current="true". Given, the selection is controlled; left out, the list
@@ -69,7 +70,7 @@ export function GroupedList({
   row = 'button',
   fold = 'true',
   lines = 'one',
-  note,
+  hasNote,
   groups,
   selected,
   defaultSelected,
@@ -77,6 +78,7 @@ export function GroupedList({
   className,
   ...rest
 }: GroupedListProps) {
+  const base = useId();
   const [own, setOwn] = useState(defaultSelected);
   const current = selected ?? own;
   const [closed, setClosed] = useState(
@@ -100,7 +102,7 @@ export function GroupedList({
         row,
         fold,
         lines,
-        note: note ?? String(groups.some((g) => g.note != null)),
+        'has-note': hasNote ?? String(groups.some((g) => g.note != null)),
       })}
       tabIndex={0}
       role="region"
@@ -110,6 +112,7 @@ export function GroupedList({
         const folds = fold !== 'false';
         const open = !folds || !closed.has(g.id);
         const count = <span className="ui-grouped-list__count">{g.rows.length}</span>;
+        const noteId = g.note != null ? `${base}-${g.id}-note` : undefined;
         return (
           <section key={g.id} className="ui-grouped-list__group" {...dataOf(g)}>
             <h3>
@@ -118,6 +121,7 @@ export function GroupedList({
                   type="button"
                   className="ui-grouped-list__head"
                   aria-expanded={open}
+                  aria-describedby={noteId}
                   onClick={() => toggle(g.id)}
                 >
                   {g.title}
@@ -130,7 +134,11 @@ export function GroupedList({
                 </span>
               )}
             </h3>
-            {g.note != null && <p className="ui-grouped-list__note">{g.note}</p>}
+            {g.note != null && (
+              <p className="ui-grouped-list__note" id={noteId}>
+                {g.note}
+              </p>
+            )}
             <div className="ui-grouped-list__rows" hidden={!open}>
               {g.rows.map(({ id, title, meta, href, action, ...more }) => {
                 // only the row's data-* go on it; any other key of a loosely typed row is left

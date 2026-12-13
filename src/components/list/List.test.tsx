@@ -210,7 +210,7 @@ test('a plain row keeps the current row, and its picture states', () => {
 });
 
 test('with two lines the meta is under the title, and a row keeps its chevron', () => {
-  const meta = 'A-101 · 구조팀 박도윤이 3일 전 고침, 기둥 위치를 옮기고 계단 폭을 넓힘';
+  const meta = 'A-101 · 구조팀이 3일 전 고침, 기둥 위치를 옮기고 계단 폭을 넓힘';
   expect(row({ lines: 'two' }, { meta, children: '1층 평면도' })).toBe(
     registryRow({ lines: 'two' }),
   );

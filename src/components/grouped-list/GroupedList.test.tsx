@@ -1,9 +1,23 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, registryVariants, rootOf } from '../../lib/catalog/markup';
+import {
+  matchRegistry,
+  normalizeMarkup,
+  propName,
+  registryVariants,
+  rootOf,
+} from '../../lib/catalog/markup';
+import { UI } from '../../lib/ui/ui';
+import '../../lib/ui/icons';
 import { uiIcon } from '../../lib/ui/react';
 import { Button } from '../button/Button';
+import { Tag } from '../tag/Tag';
 import { GroupedList, type GroupedListGroup } from './GroupedList';
+
+// the registry's own stage, for the combinations its single-prop variants do not hold; behaviours are not wired here
+UI.part ??= () => {};
+await import('../../lib/ui/topics/basics');
+const { listViews } = await import('../../lib/ui/topics/list-views');
 
 const groups: GroupedListGroup[] = [
   {
@@ -41,18 +55,18 @@ const more = (t: string) => (
     aria-label={`${t} 더 보기`}
   />
 );
-/** The registry's notes (note=true) and the longer meta of its two-line rows. */
+/** The registry's notes (has-note=true) and the longer meta of its two-line rows. */
 const notes: Record<string, string> = {
   today: '12월 14일에 연 것',
   yesterday: '12월 13일에 연 것',
   week: '12월 1일부터 7일까지',
 };
-const who = ['구조팀 박도윤이 고침', '설계팀 이서연이 고침'];
+const who = ['구조팀이 고침', '설계팀이 고침'];
 const sample = (p: Record<string, any>) => (
   <GroupedList
     groups={groups.map((g) => ({
       ...g,
-      ...(p.note === 'true' ? { note: notes[g.id] } : {}),
+      ...(p['has-note'] === 'true' ? { note: notes[g.id] } : {}),
       rows: g.rows.map((r, k) => ({
         ...r,
         ...(p.lines === 'two' ? { meta: `${r.meta} · ${who[k % 2]}` } : {}),
@@ -60,9 +74,11 @@ const sample = (p: Record<string, any>) => (
       })),
     }))}
     aria-label="최근 연 도면"
-    {...p}
+    {...Object.fromEntries(Object.entries(p).map(([k, x]) => [propName(k), x]))}
   />
 );
+/** a note's id, which the registry and React each make their own way, written as ID */
+const idless = (html: string) => html.replace(/(id|aria-describedby)="[^"]+"/g, '$1="ID"');
 /** The registry's grouped list inside its demo frame, from its own root on. */
 const own = (html: string) => html.slice(html.indexOf('<div class="ui-grouped-list"'));
 
@@ -86,9 +102,9 @@ test('every variant matches the registry list inside its demo frame, root and in
       .replace(/ data-ui="grouped-list( pick)?"( data-current="true")?/, '')
       .replace(/ data-pick/g, '')
       .replace(/<\/div>$/, '');
-    const got = renderToStaticMarkup(sample(v.changed));
+    const got = idless(renderToStaticMarkup(sample(v.changed)));
     expect(rootOf(got)).toEqual(rootOf(want));
-    expect(got).toBe(want);
+    expect(got).toBe(idless(want));
   }
 });
 
@@ -138,31 +154,79 @@ test('a row may be a link with its own data attributes; a plain row ends with it
 });
 
 test('a head that does not fold is a plain heading, may hold a tag, and its group has a note and data-*', () => {
-  const html = renderToStaticMarkup(
-    <GroupedList
-      fold="false"
-      groups={[
-        {
-          id: 'g',
-          title: (
-            <>
-              평면도<span className="ui-tag">승인</span>
-            </>
-          ),
-          note: '구조 검토를 마친 판',
-          'data-stage': 'done',
-          expanded: false,
-          rows: [{ id: 'a', title: '1층 평면도', meta: 'A-101' }],
-        },
-      ]}
-    />,
+  const html = idless(
+    renderToStaticMarkup(
+      <GroupedList
+        fold="false"
+        groups={[
+          {
+            id: 'g',
+            title: (
+              <>
+                평면도<span className="ui-tag">승인</span>
+              </>
+            ),
+            note: '구조 검토를 마친 판',
+            'data-stage': 'done',
+            expanded: false,
+            rows: [{ id: 'a', title: '1층 평면도', meta: 'A-101' }],
+          },
+        ]}
+      />,
+    ),
   );
   expect(html).toContain('data-fold="false"');
-  expect(html).toContain('data-note="true"');
+  expect(html).toContain('data-has-note="true"');
   expect(html).toContain(
-    '<section class="ui-grouped-list__group" data-stage="done"><h3><span class="ui-grouped-list__head">평면도<span class="ui-tag">승인</span><span class="ui-grouped-list__count">1</span></span></h3><p class="ui-grouped-list__note">구조 검토를 마친 판</p><div class="ui-grouped-list__rows">',
+    '<section class="ui-grouped-list__group" data-stage="done"><h3><span class="ui-grouped-list__head">평면도<span class="ui-tag">승인</span><span class="ui-grouped-list__count">1</span></span></h3><p class="ui-grouped-list__note" id="ID">구조 검토를 마친 판</p><div class="ui-grouped-list__rows">',
   );
   // nothing folds it, so it is open even when asked to start closed
   expect(html).not.toContain('hidden');
   expect(html).not.toContain('aria-expanded');
+});
+
+test('the catalogue cell is what React draws: a static head with a tag and a note, two-line rows, a text button', () => {
+  const stage = listViews.items.find((it) => it.id === 'grouped-list')!.stage!({});
+  const open = (t: string) => (
+    <Button variant="ghost" size="s" aria-label={`${t} 열기`} data-toast="도면을 엽니다">
+      열기
+    </Button>
+  );
+  const got = renderToStaticMarkup(
+    <GroupedList
+      row="plain"
+      fold="false"
+      lines="two"
+      aria-label="최근 연 도면"
+      groups={[
+        {
+          id: 'plans',
+          title: (
+            <>
+              평면도<Tag tone="ok">승인</Tag>
+            </>
+          ),
+          note: '구조 검토를 마친 판',
+          rows: [
+            {
+              id: 'a101',
+              title: '1층 평면도',
+              meta: 'A-101 · 구조팀이 3일 전 고침, 기둥 위치를 옮기고 계단 폭을 넓힘',
+              action: open('1층 평면도'),
+            },
+            {
+              id: 'a102',
+              title: '2층 평면도',
+              meta: 'A-102 · 설계팀이 오늘 고침',
+              action: open('2층 평면도'),
+            },
+          ],
+        },
+      ]}
+    />,
+  );
+  const want = own(stage)
+    .replace(/ data-ui="grouped-list"/, '')
+    .replace(/<\/div>$/, '');
+  expect(normalizeMarkup(idless(got))).toBe(normalizeMarkup(idless(want)));
 });

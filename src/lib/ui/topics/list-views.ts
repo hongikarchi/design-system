@@ -186,33 +186,38 @@ const groups: [string, [string, string][]][] = [
     ],
   ],
 ];
-/* what each group's note says, under its head (note=true) */
+/* what each group's note says, under its head (has-note=true) */
 const groupNotes: Record<string, string> = {
   오늘: '12월 14일에 연 것',
   어제: '12월 13일에 연 것',
   지난주: '12월 1일부터 7일까지',
 };
-/* the longer meta of a two-line row: who last changed it, and when */
-const groupWho = ['구조팀 박도윤이 고침', '설계팀 이서연이 고침'];
+/* the longer meta of a two-line row: which team last changed it */
+const groupWho = ['구조팀이 고침', '설계팀이 고침'];
 /* row=button: each row is a button (it opens the thing; a row the caller gives a place to is an <a> instead, drawn by
    the React component). row=plain: the row is a div, and what is pressed is the button part in __action at its end,
-   so no button sits inside another. fold=false: the head is a plain heading that does not close its group.
-   lines=two: the meta goes under the title, in the text face, up to two lines. */
+   so no button sits inside another. fold names what the head can do (expanded is the state of one group): with
+   fold=false the head is a plain heading that does not close its group. A note sits under its head and stays when its
+   group is closed; a fold button is described by it. lines=two: the meta goes under the title, in the text face, up to
+   two lines (the title stays one line, cut with an ellipsis). data-has-note and data-fold are for pictures: what is
+   drawn decides them, and no rule reads them. */
 const groupedList = (
   p: Props,
   data = groups,
   opt: {
     notes?: Record<string, string>;
     heads?: Record<string, string>;
+    who?: string[];
     action?: (t: string) => string;
   } = {},
 ) => {
   const plain = p.row === 'plain';
   const two = p.lines === 'two';
   const fold = p.fold !== 'false';
-  const notes = opt.notes || (p.note === 'true' ? groupNotes : {});
+  const notes = opt.notes || (p['has-note'] === 'true' ? groupNotes : {});
+  const who = opt.who || groupWho;
   const row = (t: string, m: string, k: number) => {
-    const meta = `<span class="ui-grouped-list__meta">${two ? `${m} · ${groupWho[k % 2]}` : m}</span>`;
+    const meta = `<span class="ui-grouped-list__meta">${two ? `${m} · ${who[k % who.length]}` : m}</span>`;
     const text = two
       ? `<span class="ui-grouped-list__text"><span class="ui-grouped-list__title">${t}</span>${meta}</span>`
       : `<span class="ui-grouped-list__title">${t}</span>${meta}`;
@@ -220,17 +225,22 @@ const groupedList = (
       ? `<div class="ui-grouped-list__row">${text}<span class="ui-grouped-list__action">${opt.action ? opt.action(t) : UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'more-vertical', label: `${t} 더 보기` })}</span></div>`
       : `<button type="button" class="ui-grouped-list__row" data-pick>${text}</button>`;
   };
-  const head = (h: string, n: number) => {
+  const head = (h: string, n: number, note: string) => {
     const inner = `${h}${opt.heads?.[h] || ''}<span class="ui-grouped-list__count">${n}</span>`;
     return fold
-      ? `<button type="button" class="ui-grouped-list__head" aria-expanded="true">${inner}</button>`
+      ? `<button type="button" class="ui-grouped-list__head" aria-expanded="true"${note ? ` aria-describedby="${note}"` : ''}>${inner}</button>`
       : `<span class="ui-grouped-list__head">${inner}</span>`;
   };
-  return `<div ${attrs('grouped-list', p)} data-ui="grouped-list${plain ? '' : ' pick'}"${plain ? '' : ' data-current="true"'} tabindex="0" role="region" aria-label="최근 연 도면">${data
-    .map(
-      ([h, rows]) =>
-        `<section class="ui-grouped-list__group"><h3>${head(h, rows.length)}</h3>${notes[h] ? `<p class="ui-grouped-list__note">${notes[h]}</p>` : ''}<div class="ui-grouped-list__rows">${rows.map(([t, m], k) => row(t, m, k)).join('')}</div></section>`,
-    )
+  const drawn = {
+    ...p,
+    fold: fold ? 'true' : 'false',
+    'has-note': data.some(([h]) => notes[h]) ? 'true' : 'false',
+  };
+  return `<div ${attrs('grouped-list', drawn)} data-ui="grouped-list${plain ? '' : ' pick'}"${plain ? '' : ' data-current="true"'} tabindex="0" role="region" aria-label="최근 연 도면">${data
+    .map(([h, rows]) => {
+      const note = notes[h] ? UI.uid('grouped-note') : '';
+      return `<section class="ui-grouped-list__group"><h3>${head(h, rows.length, note)}</h3>${note ? `<p class="ui-grouped-list__note" id="${note}">${notes[h]}</p>` : ''}<div class="ui-grouped-list__rows">${rows.map(([t, m], k) => row(t, m, k)).join('')}</div></section>`;
+    })
     .join('')}</div>`;
 };
 
@@ -566,14 +576,14 @@ export const listViews: Topic = {
         '내려도 제목이 남는 목록',
         '날짜별 묶음',
       ],
-      use: '긴 목록을 날짜나 종류로 묶어 보일 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로; 그 단추는 아이콘 단추나 글자 단추(ghost, s). 접을 까닭이 없는 묶음은 접지 않는 머리(fold=false)로. 제목이 길거나 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 묶음마다 머리 아래 짧은 설명(note)을 둘 수 있다.',
+      use: '긴 목록을 날짜나 종류로 묶어 보일 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로; 그 단추는 아이콘 단추나 글자 단추(ghost, s). 접을 까닭이 없는 묶음은 접지 않는 머리(fold=false)로. 제목이 길거나 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 묶음마다 머리 아래 짧은 설명(has-note)을 둘 수 있다.',
       diff: { 'list-view': '묶음 머리로 나뉜다', 'tree-view': '한 층만 묶는다' },
       props: {
         header: ['sticky', 'plain'],
         row: ['button', 'plain'],
         fold: ['true', 'false'],
         lines: ['one', 'two'],
-        note: ['false', 'true'],
+        'has-note': ['false', 'true'],
       },
       needs: ['basics'],
       labels: {
@@ -589,9 +599,7 @@ export const listViews: Topic = {
         lines: '곁글 자리',
         one: '제목 옆',
         two: '제목 아래',
-        note: '묶음 설명',
-        'note.true': '있음',
-        'note.false': '없음',
+        'has-note': '묶음 설명',
       },
       parts: {
         '묶음 머리': 'section-header',
@@ -607,7 +615,6 @@ export const listViews: Topic = {
          (a row's title, meta, link, action and data-*) */
       slots: {},
       tokens: [
-        'color/surface',
         'color/ground-2',
         'color/hover',
         'color/selected',
@@ -624,10 +631,10 @@ export const listViews: Topic = {
       ],
       wide: true,
       render: (p) => `<div class="demo-list-views-frame">${groupedList(p)}</div>`,
-      /* the cell: heads that do not fold, each with a tag and a note; two-line plain rows ending with a text button */
+      /* the cell: a head that does not fold, with a tag and a note; two-line plain rows ending with a text button */
       stage: () =>
         `<div class="demo-list-views-frame" data-scroll>${groupedList(
-          { header: 'sticky', row: 'plain', fold: 'false', lines: 'two', note: 'false' },
+          { header: 'sticky', row: 'plain', fold: 'false', lines: 'two', 'has-note': 'true' },
           [
             [
               '평면도',
@@ -636,15 +643,15 @@ export const listViews: Topic = {
                 ['2층 평면도', 'A-102'],
               ],
             ],
-            ['단면도', [['종단면도', 'A-201']]],
           ],
           {
-            heads: { 평면도: UI.tag('ok', '승인'), 단면도: UI.tag('neutral', '초안') },
-            notes: { 평면도: '구조 검토를 마친 판', 단면도: '아직 검토 전' },
+            heads: { 평면도: UI.tag('ok', '승인') },
+            notes: { 평면도: '구조 검토를 마친 판' },
+            who: ['구조팀이 3일 전 고침, 기둥 위치를 옮기고 계단 폭을 넓힘', '설계팀이 오늘 고침'],
             action: (t) =>
               UI.button({ variant: 'ghost', size: 's', label: '열기' }).replace(
                 '<button',
-                `<button aria-label="${t} 열기"`,
+                `<button aria-label="${t} 열기" data-toast="도면을 엽니다"`,
               ),
           },
         )}</div>`,
