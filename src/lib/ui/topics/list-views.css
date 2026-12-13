@@ -277,13 +277,19 @@
 }
 .ui-kanban-board__head {
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: var(--space-1);
   padding: 0 0.125rem;
   font-size: var(--type-small);
   font-weight: 600;
   color: var(--color-ink-2);
 }
-.ui-kanban-board__head span {
+/* a tag in the head (a lane's title given as a part) is drawn at the text weight, not the head's 600 */
+.ui-kanban-board__head :is(.ui-tag, .ui-status-tag) {
+  font-weight: 400;
+}
+.ui-kanban-board__count {
   font-family: var(--font-mono);
   letter-spacing: 0;
   font-weight: 400;

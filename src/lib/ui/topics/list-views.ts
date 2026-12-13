@@ -90,7 +90,7 @@ const kanban = (p: Props) => {
   return `<div ${attrs('kanban-board', p)} data-ui="kanban">${lanes
     .map(
       ([name, cards], c) =>
-        `<section class="ui-kanban-board__lane" aria-label="${name}"><h3 class="ui-kanban-board__head">${name}<span>${cards.length}</span></h3><div class="ui-kanban-board__cards">${cards
+        `<section class="ui-kanban-board__lane" aria-label="${name}"><h3 class="ui-kanban-board__head">${name}<span class="ui-kanban-board__count">${cards.length}</span></h3><div class="ui-kanban-board__cards">${cards
           .map(
             ([t], k) =>
               `<div class="ui-kanban-board__card" draggable="true"${p.state === 'dragging' && c === 0 && k === 0 ? ' data-state="dragging"' : ''}><button type="button" class="ui-kanban-board__open" draggable="false" aria-describedby="${hint}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight">${t}</button><span class="ui-kanban-board__action">${kanbanMenu(t, c)}</span></div>`,
@@ -822,8 +822,7 @@ UI.part('kanban', (el) => {
   const said = $(':scope > [aria-live]', el);
   const count = () =>
     lanes.forEach((l) => {
-      $('.ui-kanban-board__head span', l).textContent = $$('.ui-kanban-board__card', l)
-        .length as any;
+      $('.ui-kanban-board__count', l).textContent = $$('.ui-kanban-board__card', l).length as any;
     });
   const move = (card: El, lane: El) => {
     $('.ui-kanban-board__cards', lane).append(card);

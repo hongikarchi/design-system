@@ -10105,7 +10105,7 @@
 	})} aria-label="${t}: 칸 옮기기" popovertarget="${id}" aria-haspopup="menu" aria-expanded="false">${icon$20("more-vertical")}</button><div class="ui-float demo-mi-pop" id="${id}" popover role="menu" aria-label="칸" data-align="end">${lanes.map(([name], i) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="${i === c}" data-lane="${i}">${name}</button>`).join("")}</div></span>`;
 	var kanban = (p) => {
 		const hint = UI.uid("kanban-hint");
-		return `<div ${attrs$17("kanban-board", p)} data-ui="kanban">${lanes.map(([name, cards], c) => `<section class="ui-kanban-board__lane" aria-label="${name}"><h3 class="ui-kanban-board__head">${name}<span>${cards.length}</span></h3><div class="ui-kanban-board__cards">${cards.map(([t], k) => `<div class="ui-kanban-board__card" draggable="true"${p.state === "dragging" && c === 0 && k === 0 ? " data-state=\"dragging\"" : ""}><button type="button" class="ui-kanban-board__open" draggable="false" aria-describedby="${hint}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight">${t}</button><span class="ui-kanban-board__action">${kanbanMenu(t, c)}</span></div>`).join("")}</div></section>`).join("")}<p class="ui-vh" id="${hint}">Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.</p><p class="ui-vh" aria-live="polite"></p></div>`;
+		return `<div ${attrs$17("kanban-board", p)} data-ui="kanban">${lanes.map(([name, cards], c) => `<section class="ui-kanban-board__lane" aria-label="${name}"><h3 class="ui-kanban-board__head">${name}<span class="ui-kanban-board__count">${cards.length}</span></h3><div class="ui-kanban-board__cards">${cards.map(([t], k) => `<div class="ui-kanban-board__card" draggable="true"${p.state === "dragging" && c === 0 && k === 0 ? " data-state=\"dragging\"" : ""}><button type="button" class="ui-kanban-board__open" draggable="false" aria-describedby="${hint}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight">${t}</button><span class="ui-kanban-board__action">${kanbanMenu(t, c)}</span></div>`).join("")}</div></section>`).join("")}<p class="ui-vh" id="${hint}">Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.</p><p class="ui-vh" aria-live="polite"></p></div>`;
 	};
 	var events = [
 		[
@@ -10903,7 +10903,7 @@
 		const lanes = $$$18(".ui-kanban-board__lane", el);
 		const said = $$19(":scope > [aria-live]", el);
 		const count = () => lanes.forEach((l) => {
-			$$19(".ui-kanban-board__head span", l).textContent = $$$18(".ui-kanban-board__card", l).length;
+			$$19(".ui-kanban-board__count", l).textContent = $$$18(".ui-kanban-board__card", l).length;
 		});
 		const move = (card, lane) => {
 			$$19(".ui-kanban-board__cards", lane).append(card);
