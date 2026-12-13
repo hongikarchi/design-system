@@ -110,6 +110,7 @@ const cssFor = (t: string, it: any) => {
     T + 'ui/tokens.raw.css',
     T + 'ui/tokens.semantic.css',
     L + 'ui/ui.css',
+    ...((it && it.needs) || []).map((n: string) => `${L}ui/topics/${n}.css`),
     `${L}ui/topics/${t}.css`,
   ]);
 };

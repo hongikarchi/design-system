@@ -53,6 +53,7 @@ export const darkPatterns: Topic = {
       diff: {
         'default-effect': '기본값을 남의 이익에 맞춘다',
         checkbox: '사람이 고르기 전에 이미 켜 둔다',
+        'consent-list': '허용을 미리 켜 둔다',
       },
       tokens: [],
       wide: true,

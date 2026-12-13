@@ -149,7 +149,11 @@ export const form: Topic = {
       also: ['체크', '확인란'],
       keywords: ['네모에 체크 표시', '여러 개 고르기', '동의 네모'],
       use: '여러 개를 함께 골라도 될 때.',
-      diff: { radio: '여러 개를 고를 수 있다', switch: '저장을 눌러야 적용된다' },
+      diff: {
+        radio: '여러 개를 고를 수 있다',
+        switch: '저장을 눌러야 적용된다',
+        'consent-list': '하나의 칸, 까닭 줄 없이',
+      },
       props: {
         checked: ['false', 'true', 'indeterminate'],
         state: ['default', 'hover', 'focus', 'disabled'],

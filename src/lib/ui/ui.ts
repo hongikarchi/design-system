@@ -46,6 +46,10 @@ export interface Item {
       content, and `props`, the others, each a prop named after the part in camelCase. Every other part is drawn by
       the component. */
   slots?: { children?: string; props?: string[] };
+  /** Other topics whose stylesheet the item's markup needs besides its own (a list that holds the form's checkbox:
+      `['form']`), in the order src/pages/catalog.css loads them. scripts/export-catalog.ts lists them in the item's
+      CSS files, before its own. */
+  needs?: string[];
   tokens?: string[];
   prefix?: string;
   figma?: string;

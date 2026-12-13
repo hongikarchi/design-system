@@ -4184,6 +4184,7 @@
     "src/tokens/ui/tokens.raw.css",
     "src/tokens/ui/tokens.semantic.css",
     "src/lib/ui/ui.css",
+    "src/lib/ui/topics/form.css",
     "src/lib/ui/topics/list-views.css"
    ],
    "variants": [
@@ -4198,6 +4199,31 @@
       "progress": "false"
      },
      "html": "<div class=\"ui-checklist\" data-progress=\"false\" data-ui=\"checklist\">\n    <ul class=\"ui-checklist__items\"><li><label class=\"ui-checkbox\"><input type=\"checkbox\" checked><span class=\"ui-checkbox__box\"></span><span class=\"ui-checklist__text\">도면 번호 맞추기</span></label></li><li><label class=\"ui-checkbox\"><input type=\"checkbox\" checked><span class=\"ui-checkbox__box\"></span><span class=\"ui-checklist__text\">축척 표시</span></label></li><li><label class=\"ui-checkbox\"><input type=\"checkbox\"><span class=\"ui-checkbox__box\"></span><span class=\"ui-checklist__text\">설명서 1부</span></label></li></ul></div>"
+    }
+   ]
+  },
+  {
+   "id": "consent-list",
+   "component": "List views / Consent list",
+   "css": [
+    "src/tokens/ui/tokens.raw.css",
+    "src/tokens/ui/tokens.semantic.css",
+    "src/lib/ui/ui.css",
+    "src/lib/ui/topics/form.css",
+    "src/lib/ui/topics/list-views.css"
+   ],
+   "variants": [
+    {
+     "figma": "All=True",
+     "changed": {},
+     "html": "<fieldset class=\"ui-consent-list\" data-all=\"true\" data-ui=\"check-all\"><legend class=\"ui-consent-list__head\">권한 허용</legend><label class=\"ui-checkbox ui-consent-list__all\"><input type=\"checkbox\"><span class=\"ui-checkbox__box\"></span><span>모두 허용</span></label><ul class=\"ui-consent-list__items\"><li><label class=\"ui-checkbox ui-consent-list__item\"><input type=\"checkbox\"><span class=\"ui-checkbox__box\"></span><span class=\"ui-consent-list__text\"><span class=\"ui-consent-list__title\">사진과 파일</span><span class=\"ui-consent-list__desc\">도면과 사진을 올릴 때 씁니다</span></span></label></li><li><label class=\"ui-checkbox ui-consent-list__item\"><input type=\"checkbox\"><span class=\"ui-checkbox__box\"></span><span class=\"ui-consent-list__text\"><span class=\"ui-consent-list__title\">알림</span><span class=\"ui-consent-list__desc\">검토가 끝나면 알려 드립니다</span></span></label></li><li><label class=\"ui-checkbox ui-consent-list__item\"><input type=\"checkbox\"><span class=\"ui-checkbox__box\"></span><span class=\"ui-consent-list__text\"><span class=\"ui-consent-list__title\">위치</span><span class=\"ui-consent-list__desc\">현장 사진에 찍은 곳을 적습니다</span></span></label></li></ul></fieldset>"
+    },
+    {
+     "figma": "All=False",
+     "changed": {
+      "all": "false"
+     },
+     "html": "<fieldset class=\"ui-consent-list\" data-all=\"false\"><legend class=\"ui-consent-list__head\">권한 허용</legend><ul class=\"ui-consent-list__items\"><li><label class=\"ui-checkbox ui-consent-list__item\"><input type=\"checkbox\"><span class=\"ui-checkbox__box\"></span><span class=\"ui-consent-list__text\"><span class=\"ui-consent-list__title\">사진과 파일</span><span class=\"ui-consent-list__desc\">도면과 사진을 올릴 때 씁니다</span></span></label></li><li><label class=\"ui-checkbox ui-consent-list__item\"><input type=\"checkbox\"><span class=\"ui-checkbox__box\"></span><span class=\"ui-consent-list__text\"><span class=\"ui-consent-list__title\">알림</span><span class=\"ui-consent-list__desc\">검토가 끝나면 알려 드립니다</span></span></label></li><li><label class=\"ui-checkbox ui-consent-list__item\"><input type=\"checkbox\"><span class=\"ui-checkbox__box\"></span><span class=\"ui-consent-list__text\"><span class=\"ui-consent-list__title\">위치</span><span class=\"ui-consent-list__desc\">현장 사진에 찍은 곳을 적습니다</span></span></label></li></ul></fieldset>"
     }
    ]
   },
@@ -5937,6 +5963,8 @@
     "src/tokens/ui/tokens.raw.css",
     "src/tokens/ui/tokens.semantic.css",
     "src/lib/ui/ui.css",
+    "src/lib/ui/topics/basics.css",
+    "src/lib/ui/topics/form.css",
     "src/lib/ui/topics/login.css"
    ],
    "variants": [

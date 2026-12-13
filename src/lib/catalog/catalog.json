@@ -1939,7 +1939,8 @@
           "use": "여러 개를 함께 골라도 될 때.",
           "diff": {
             "radio": "여러 개를 고를 수 있다",
-            "switch": "저장을 눌러야 적용된다"
+            "switch": "저장을 눌러야 적용된다",
+            "consent-list": "하나의 칸, 까닭 줄 없이"
           },
           "figma": {
             "component": "Form / Checkbox",
@@ -8885,7 +8886,8 @@
           "diff": {
             "checkbox": "체크 칸이 모인 일의 목록",
             "setup-checklist": "처음 설정이 아니라 아무 일이나",
-            "kanban-board": "했다 안 했다 둘뿐"
+            "kanban-board": "했다 안 했다 둘뿐",
+            "consent-list": "허용할 것이 아니라 할 일"
           },
           "figma": {
             "component": "List views / Checklist",
@@ -8930,6 +8932,77 @@
             "motion/fast",
             "motion/slow",
             "motion/ease"
+          ]
+        },
+        {
+          "id": "consent-list",
+          "ko": "동의 목록",
+          "en": "Consent list",
+          "also": [
+            "권한 동의",
+            "권한 요청 목록",
+            "허용 목록"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "줄마다 체크 칸과 설명",
+            "무엇을 허용할지 고르기",
+            "모두 허용",
+            "권한마다 왜 쓰는지"
+          ],
+          "use": "무엇을 허용할지 하나씩 고르게 할 때. 줄마다 왜 쓰는지 한 줄로 적고, 처음엔 비워 둔다. 모두 선택 사항이다; 필수가 섞이면 terms-consent.",
+          "diff": {
+            "checkbox": "체크 칸마다 이름과 까닭 한 줄",
+            "checklist": "한 일이 아니라 허용할 것",
+            "pre-checked-consent": "미리 체크하지 않는다",
+            "terms-consent": "약관이 아니라 권한, 줄마다 까닭",
+            "permission-priming": "권한 여럿을 한 번에"
+          },
+          "figma": {
+            "component": "List views / Consent list",
+            "properties": {
+              "All": [
+                "True",
+                "False"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-consent-list",
+            "attributes": {
+              "data-all": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          "defaults": {
+            "all": "true"
+          },
+          "parts": {
+            "머리": "head",
+            "모두 허용": "all",
+            "줄": "item",
+            "체크 칸": "checkbox",
+            "이름": "title",
+            "설명": "desc"
+          },
+          "slots": {
+            "props": [
+              "head",
+              "all"
+            ]
+          },
+          "tokens": [
+            "color/ink",
+            "color/ink-3",
+            "color/line",
+            "color/line-2",
+            "type/label",
+            "type/small",
+            "space/2",
+            "line/hair"
           ]
         }
       ]
@@ -13205,7 +13278,8 @@
           "use": "가입할 때 약관 동의를 한꺼번에 받을 때.",
           "diff": {
             "checkbox": "필수와 선택을 나눠 묻는다",
-            "pre-checked-consent": "처음에는 모두 비어 있다"
+            "pre-checked-consent": "처음에는 모두 비어 있다",
+            "consent-list": "권한이 아니라 약관, 필수와 선택을 나눈다"
           },
           "figma": {
             "component": "Login / Terms consent",
@@ -16954,7 +17028,8 @@
           "use": "대신: 선택 동의는 빈 칸으로 두고 고르게.",
           "diff": {
             "default-effect": "기본값을 남의 이익에 맞춘다",
-            "checkbox": "사람이 고르기 전에 이미 켜 둔다"
+            "checkbox": "사람이 고르기 전에 이미 켜 둔다",
+            "consent-list": "허용을 미리 켜 둔다"
           },
           "figma": {
             "component": "Dark patterns / Pre-checked consent",

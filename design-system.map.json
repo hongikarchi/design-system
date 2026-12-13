@@ -19,6 +19,7 @@
     "src/components/checkbox": "checkbox",
     "src/components/chip": "chip",
     "src/components/color-picker": "color-picker",
+    "src/components/consent-list": "consent-list",
     "src/components/diff-view": "diff-view",
     "src/components/divider": "divider",
     "src/components/dropdown-menu": "dropdown-menu",
