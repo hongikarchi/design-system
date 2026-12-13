@@ -2,3 +2,4 @@
 # arrays onto one line, and the next export would undo it; they must stay byte-for-byte what the tools write.
 src/lib/catalog/catalog.json
 src/lib/catalog/plan.json
+src/lib/catalog/markup.json

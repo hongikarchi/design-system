@@ -63,7 +63,8 @@
     "src/lib/layout": "layout",
     "src/lib/templates": "templates",
     "src/lib/catalog/markup.ts": "catalog/markup.ts",
-    "src/lib/catalog/markup.test.ts": "catalog/markup.test.ts"
+    "src/lib/catalog/markup.test.ts": "catalog/markup.test.ts",
+    "src/lib/catalog/markup.json": "catalog/markup.json"
   },
   "fonts": {
     "public/fonts": "."
@@ -72,7 +73,6 @@
     "public/images/brand": "brand"
   },
   "public": {
-    "public/lib": "lib",
-    "public/figma/components.json": "figma/components.json"
+    "public/lib": "lib"
   }
 }

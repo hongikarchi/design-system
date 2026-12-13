@@ -1,10 +1,10 @@
-/* markup.ts: the registry-comparison of ADR-005, "One markup". public/figma/components.json holds the registry's
-   render(p) of every component item, with its defaults and with each single-prop variant (scripts/export-catalog.ts).
+/* markup.ts: the registry-comparison of ADR-005, "One markup". markup.json holds the registry's render(p) of every
+   item with a React component, with its defaults and with each single-prop variant (scripts/export-catalog.ts).
    matchRegistry renders a React component with the same props and lists every difference of its root: the tag, the
    classes and the data-* attributes. A component's test asserts that the list is empty. */
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import exported from '../../../public/figma/components.json';
+import exported from './markup.json';
 
 interface Variant {
   changed: Record<string, string>;
@@ -15,7 +15,10 @@ const components = (exported as { components: { id: string; variants: Variant[] 
 /** The registry's variants of an item: its defaults (`changed` empty), then one prop changed at a time. */
 export function registryVariants(id: string): Variant[] {
   const found = components.find((c) => c.id === id);
-  if (!found) throw new Error(`no component "${id}" in public/figma/components.json`);
+  if (!found)
+    throw new Error(
+      `no component "${id}" in src/lib/catalog/markup.json: run node scripts/export-catalog.ts`,
+    );
   return found.variants;
 }
 
