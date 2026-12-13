@@ -29,6 +29,7 @@
    }
    Size: as wide as its box; as tall as its box when the box is taller than the graph needs (the lanes spread). */
 import { Layout } from './layout';
+import { hop, circle, cross as crossPath } from '../ui/paths';
 
 export type EventKind = 'event' | 'key' | 'fork' | 'drop' | 'head';
 export interface LaneEvent {
@@ -140,85 +141,11 @@ function go(g: Element, id?: string | null) {
   g.setAttribute('tabindex', '0');
 }
 
-/* a line from one lane to another through two rounded bends */
-function hop(x0: number, y0: number, x1: number, y1: number, xm: number, rr: number) {
-  if (y0 === y1) return 'M' + x0 + ',' + y0 + 'H' + x1;
-  const dir = y1 > y0 ? 1 : -1;
-  rr = Math.min(rr, Math.abs(y1 - y0) / 2);
-  return (
-    'M' +
-    x0 +
-    ',' +
-    y0 +
-    'H' +
-    (xm - rr) +
-    'Q' +
-    xm +
-    ',' +
-    y0 +
-    ' ' +
-    xm +
-    ',' +
-    (y0 + dir * rr) +
-    'V' +
-    (y1 - dir * rr) +
-    'Q' +
-    xm +
-    ',' +
-    y1 +
-    ' ' +
-    (xm + rr) +
-    ',' +
-    y1 +
-    'H' +
-    x1
-  );
-}
-function circle(x: number, y: number, r: number) {
-  return (
-    'M' +
-    (x - r) +
-    ',' +
-    y +
-    'a' +
-    r +
-    ',' +
-    r +
-    ' 0 1,0 ' +
-    2 * r +
-    ',0a' +
-    r +
-    ',' +
-    r +
-    ' 0 1,0 ' +
-    -2 * r +
-    ',0z'
-  );
-}
+/* a dropped attempt's end; the path itself is shared (../ui/paths.ts) */
 function cross(g: Element, x: number, y: number, d: number, cat: number) {
   return el(
     'path',
-    {
-      class: 'layout-lane-graph__cross',
-      'data-cat': cat,
-      d:
-        'M' +
-        (x - d) +
-        ',' +
-        (y - d) +
-        'L' +
-        (x + d) +
-        ',' +
-        (y + d) +
-        'M' +
-        (x - d) +
-        ',' +
-        (y + d) +
-        'L' +
-        (x + d) +
-        ',' +
-        (y - d),
-    },
+    { class: 'layout-lane-graph__cross', 'data-cat': cat, d: crossPath(x, y, d) },
     g,
   );
 }

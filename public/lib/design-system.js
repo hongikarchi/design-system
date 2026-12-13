@@ -160,10 +160,10 @@
 		tokenGroups
 	};
 	var $$32 = (s, r = document) => r.querySelector(s);
-	var $$$30 = (s, r = document) => Array.from(r.querySelectorAll(s));
+	var $$$31 = (s, r = document) => Array.from(r.querySelectorAll(s));
 	var on$33 = (el, ev, fn, o) => el.addEventListener(ev, fn, o);
 	UI.$ = $$32;
-	UI.$$ = $$$30;
+	UI.$$ = $$$31;
 	UI.on = on$33;
 	var systems = [];
 	UI.systems = systems;
@@ -293,7 +293,7 @@
 		parts[name] = fn;
 	};
 	UI.init = (root = document) => {
-		$$$30("[data-ui]", root).forEach((el) => {
+		$$$31("[data-ui]", root).forEach((el) => {
 			if (el.uiReady) return;
 			el.uiReady = true;
 			el.dataset.ui.split(/\s+/).forEach((n) => {
@@ -344,7 +344,7 @@
 		return api;
 	};
 	UI.rove = (panel, selector, e) => {
-		const list = $$$30(selector, panel).filter((i) => !i.hidden && i.getAttribute("aria-disabled") !== "true" && !i.disabled);
+		const list = $$$31(selector, panel).filter((i) => !i.hidden && i.getAttribute("aria-disabled") !== "true" && !i.disabled);
 		if (!list.length) return;
 		const i = list.indexOf(document.activeElement);
 		const next = {
@@ -370,7 +370,7 @@
 		const end = () => {
 			if (done) return;
 			done = true;
-			$$$30(".ui-toast-region, .ui-snackbar-region", d).forEach((r) => ($$$30("dialog[open]").filter((x) => x !== d && !x.classList.contains("is-closing")).pop() || document.body).append(r));
+			$$$31(".ui-toast-region, .ui-snackbar-region", d).forEach((r) => ($$$31("dialog[open]").filter((x) => x !== d && !x.classList.contains("is-closing")).pop() || document.body).append(r));
 			d.classList.remove("is-closing");
 			d.close();
 		};
@@ -409,7 +409,7 @@
 			r.setAttribute("aria-live", "polite");
 			document.body.append(r);
 		}
-		($$$30("dialog[open]").filter((d) => !d.classList.contains("is-closing")).pop() || document.body).append(r);
+		($$$31("dialog[open]").filter((d) => !d.classList.contains("is-closing")).pop() || document.body).append(r);
 		return r;
 	};
 	var leave = (el) => {
@@ -470,7 +470,7 @@
 		on$33(panel, "click", (e) => {
 			const it = e.target.closest("[role^=menuitem]");
 			if (!it || it.getAttribute("aria-disabled") === "true") return;
-			if (it.getAttribute("role") === "menuitemradio") $$$30("[role=menuitemradio]", panel).forEach((x) => x.setAttribute("aria-checked", String(x === it)));
+			if (it.getAttribute("role") === "menuitemradio") $$$31("[role=menuitemradio]", panel).forEach((x) => x.setAttribute("aria-checked", String(x === it)));
 			f.close(true);
 			el.dispatchEvent(new CustomEvent("ui-pick", {
 				bubbles: true,
@@ -479,7 +479,7 @@
 		});
 	});
 	UI.part("tabs", (el) => {
-		const tabs = $$$30("[role=tab]", el), panels = $$$30("[role=tabpanel]", el);
+		const tabs = $$$31("[role=tab]", el), panels = $$$31("[role=tabpanel]", el);
 		const pick = (t, focus) => {
 			tabs.forEach((x, i) => {
 				const sel = x === t;
@@ -505,7 +505,7 @@
 		});
 	});
 	UI.part("radios", (el) => {
-		const list = $$$30("[role=radio]", el);
+		const list = $$$31("[role=radio]", el);
 		const pick = (t, focus) => {
 			list.forEach((x) => {
 				const sel = x === t;
@@ -536,11 +536,11 @@
 		on$33(el, "click", (e) => {
 			const it = e.target.closest("[data-pick]");
 			if (!it || !el.contains(it) || it.getAttribute("aria-disabled") === "true") return;
-			$$$30("[data-pick]", el).forEach((x) => x === it ? x.setAttribute("aria-current", el.dataset.current || "page") : x.removeAttribute("aria-current"));
+			$$$31("[data-pick]", el).forEach((x) => x === it ? x.setAttribute("aria-current", el.dataset.current || "page") : x.removeAttribute("aria-current"));
 		});
 	});
 	// src/lib/ui/topics/basics.ts
-	var { icon: icon$31, attrs: attrs$28, pic: pic$10, $: $$31, $$: $$$29, on: on$32 } = UI;
+	var { icon: icon$31, attrs: attrs$28, pic: pic$10, $: $$31, $$: $$$30, on: on$32 } = UI;
 	var button = (p = {}) => {
 		const { label = "저장", glyph = "plus", ...v } = {
 			variant: "secondary",
@@ -1497,10 +1497,10 @@
 			const b = e.target.closest("button");
 			if (!b) return;
 			const th = b.closest("th"), i = th.cellIndex, dir = th.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending";
-			$$$29("th", el.tHead).forEach((x) => x.removeAttribute("aria-sort"));
+			$$$30("th", el.tHead).forEach((x) => x.removeAttribute("aria-sort"));
 			th.setAttribute("aria-sort", dir);
 			const num = th.dataset.type === "num";
-			const rows = $$$29("tr", body).sort((a, c) => {
+			const rows = $$$30("tr", body).sort((a, c) => {
 				const x = a.cells[i].textContent.trim(), y = c.cells[i].textContent.trim();
 				const d = num ? x - y : x.localeCompare(y, "ko");
 				return dir === "ascending" ? d : -d;
@@ -1529,7 +1529,7 @@
 		});
 	});
 	// src/lib/ui/topics/button-states.ts
-	var { $: $$30, $$: $$$28, on: on$31 } = UI;
+	var { $: $$30, $$: $$$29, on: on$31 } = UI;
 	var btn$7 = (p) => UI.button(p);
 	var busy$1 = (p, t) => UI.buttonLoading ? UI.buttonLoading(p, t) : UI.button({
 		variant: p.variant,
@@ -1537,7 +1537,7 @@
 	});
 	var live$1 = (html, extra = "") => html.replace("<button", `<button data-live${extra ? " " + extra : ""}`);
 	var forced$1 = (html) => html.replace("<button", "<button inert tabindex=\"-1\"");
-	var words$3 = {
+	var words$4 = {
 		primary: "저장",
 		secondary: "취소",
 		ghost: "건너뛰기",
@@ -1582,7 +1582,7 @@
 				tokens: [],
 				render: (p) => btn$7({
 					variant: p.variant,
-					label: words$3[p.variant]
+					label: words$4[p.variant]
 				}),
 				stage: () => pair$2(btn$7({
 					variant: "primary",
@@ -1617,7 +1617,7 @@
 				render: (p) => btn$7({
 					variant: p.variant,
 					state: "hover",
-					label: words$3[p.variant]
+					label: words$4[p.variant]
 				}),
 				stage: () => pair$2(btn$7({
 					state: "hover",
@@ -1649,7 +1649,7 @@
 				render: (p) => btn$7({
 					variant: p.variant,
 					state: "pressed",
-					label: words$3[p.variant]
+					label: words$4[p.variant]
 				}),
 				stage: () => pair$2(btn$7({
 					state: "pressed",
@@ -1681,7 +1681,7 @@
 				render: (p) => btn$7({
 					variant: p.variant,
 					state: "focus",
-					label: words$3[p.variant]
+					label: words$4[p.variant]
 				}),
 				stage: () => pair$2(btn$7({
 					state: "focus",
@@ -1713,7 +1713,7 @@
 				render: (p) => btn$7({
 					variant: p.variant,
 					state: "disabled",
-					label: words$3[p.variant]
+					label: words$4[p.variant]
 				}),
 				stage: () => pair$2(btn$7({
 					variant: "primary",
@@ -2016,7 +2016,7 @@
 		return null;
 	}
 	// src/lib/ui/topics/form.ts
-	var { icon: icon$30, attrs: attrs$27, esc: esc$11, $: $$29, $$: $$$27, on: on$30 } = UI;
+	var { icon: icon$30, attrs: attrs$27, esc: esc$11, $: $$29, $$: $$$28, on: on$30 } = UI;
 	var off$1 = (p) => p.state === "disabled" ? " disabled" : "";
 	var sizes$1 = [
 		"A3 가로",
@@ -2716,7 +2716,7 @@
 	UI.part("select", (el) => {
 		const btn = $$29(".ui-select__button", el), list = $$29("[role=listbox]", el), val = $$29(".ui-select__value", el);
 		if (list.hasAttribute("data-static")) return;
-		const opts = () => $$$27("[role=option]", list);
+		const opts = () => $$$28("[role=option]", list);
 		const f = UI.float(btn, list, { onOpen: () => (opts().find((o) => o.getAttribute("aria-selected") === "true") || opts()[0]).focus() });
 		const pick = (o) => {
 			opts().forEach((x) => x.setAttribute("aria-selected", String(x === o)));
@@ -2756,7 +2756,7 @@
 		});
 	});
 	UI.part("check-all", (el) => {
-		const [all, ...rest] = $$$27("input[type=checkbox]", el);
+		const [all, ...rest] = $$$28("input[type=checkbox]", el);
 		const sync = () => {
 			const n = rest.filter((c) => c.checked).length;
 			all.checked = n === rest.length;
@@ -2790,7 +2790,7 @@
 		sync();
 	});
 	UI.part("number-stepper", (el) => {
-		const [minus, plus] = $$$27("button", el), input = $$29("input", el);
+		const [minus, plus] = $$$28("button", el), input = $$29("input", el);
 		const min = +el.dataset.min || 0, max = +el.dataset.max || 99;
 		const set = (n) => {
 			n = Math.max(min, Math.min(max, isNaN(n) ? min : n));
@@ -2953,7 +2953,7 @@
 		on$30(panel, "click", (e) => {
 			const o = e.target.closest("[role=option]");
 			if (!o) return;
-			$$$27("[role=option]", panel).forEach((x) => x.setAttribute("aria-selected", String(x === o)));
+			$$$28("[role=option]", panel).forEach((x) => x.setAttribute("aria-selected", String(x === o)));
 			show(o.dataset.value);
 			f.close(true);
 		});
@@ -2965,7 +2965,7 @@
 		});
 	});
 	// src/lib/ui/topics/search.ts
-	var { icon: icon$29, attrs: attrs$26, esc: esc$10, $: $$28, $$: $$$26, on: on$29 } = UI;
+	var { icon: icon$29, attrs: attrs$26, esc: esc$10, $: $$28, $$: $$$27, on: on$29 } = UI;
 	var sheets$3 = [
 		{
 			name: "배치도",
@@ -3666,7 +3666,7 @@
 		const input = $$28("input", el), list = $$28("[role=listbox]", el);
 		if (list.hasAttribute("data-static")) return;
 		let at = -1;
-		const opts = () => $$$26("[role=option]:not([aria-disabled])", list);
+		const opts = () => $$$27("[role=option]:not([aria-disabled])", list);
 		const point = (i) => {
 			const o = opts();
 			at = o.length && i >= -1 ? (i + o.length) % o.length : -1;
@@ -3767,7 +3767,7 @@
 		});
 	});
 	UI.part("filter-chips", (el) => {
-		const chips = () => $$$26(".ui-chip, .ui-status-count", el), press = (x, v) => {
+		const chips = () => $$$27(".ui-chip, .ui-status-count", el), press = (x, v) => {
 			x.setAttribute("aria-pressed", String(v));
 			if (x.dataset.selected) x.dataset.selected = String(v);
 		}, clear = $$28(".ui-filter-chips__clear", el);
@@ -3802,7 +3802,7 @@
 	UI.part("command-palette", (el) => {
 		const input = $$28("input", el), list = $$28("[role=listbox]", el), dlg = el.matches("dialog") ? el : null;
 		let at = 0, said = "";
-		const opts = () => $$$26("[role=option]", list);
+		const opts = () => $$$27("[role=option]", list);
 		const point = (i) => {
 			const o = opts();
 			if (!o.length) return input.removeAttribute("aria-activedescendant");
@@ -3857,8 +3857,8 @@
 				$$28("span", button).textContent = s;
 				button.setAttribute("aria-label", `찾을 곳: ${s}`);
 			}
-			$$$26("[role=menuitemradio]", el).forEach((x) => x.setAttribute("aria-checked", String(x.dataset.value === s)));
-			if (tabs) $$$26("[role=radio]", tabs).forEach((x) => {
+			$$$27("[role=menuitemradio]", el).forEach((x) => x.setAttribute("aria-checked", String(x.dataset.value === s)));
+			if (tabs) $$$27("[role=radio]", tabs).forEach((x) => {
 				const now = x.dataset.value === s;
 				x.setAttribute("aria-checked", String(now));
 				x.tabIndex = now ? 0 : -1;
@@ -3870,7 +3870,7 @@
 			if (s && s !== el.dataset.scope) set(s);
 		});
 		on$29(input, "input", () => {
-			if (tabs) $$$26("[role=radio]", tabs).forEach((x) => {
+			if (tabs) $$$27("[role=radio]", tabs).forEach((x) => {
 				$$28("i", x).textContent = count(x.dataset.value, input.value);
 			});
 		});
@@ -3932,13 +3932,13 @@
 		const draw = () => {
 			const q = input.value.trim();
 			list.innerHTML = lines.map((t) => `<li data-dim="${!!q && !has(t, q)}"><span>${hit$1(t, q)}</span></li>`).join("");
-			out.textContent = q ? `${$$$26("mark", list).length}곳` : "";
+			out.textContent = q ? `${$$$27("mark", list).length}곳` : "";
 		};
 		on$29(input, "input", draw);
 		draw();
 	});
 	// src/lib/ui/topics/date.ts
-	var { icon: icon$28, attrs: attrs$25, $: $$27, $$: $$$25, on: on$28 } = UI;
+	var { icon: icon$28, attrs: attrs$25, $: $$27, $$: $$$26, on: on$28 } = UI;
 	var TODAY = "2026-12-10";
 	var WD = [
 		"일",
@@ -3960,11 +3960,11 @@
 		d.setDate(d.getDate() + n);
 		return iso(d);
 	};
-	var short$1 = (s) => {
+	var short$2 = (s) => {
 		const d = parse(s);
 		return `${d.getMonth() + 1}.${pad(d.getDate())}`;
 	};
-	var long = (s) => {
+	var long$1 = (s) => {
 		const d = parse(s);
 		return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;
 	};
@@ -3987,7 +3987,7 @@
 			const s = iso(d), out = d.getMonth() !== m;
 			const inRange = o.from && o.to && s >= o.from && s <= o.to;
 			const edge = o.from && s === o.from ? "start" : o.to && s === o.to ? "end" : "";
-			days += `<button type="button" class="ui-inline-calendar__day" data-date="${s}"${out ? " data-outside" : ""}${s === TODAY ? " data-today aria-current=\"date\"" : ""}${inRange ? " data-in" : ""}${edge ? ` data-edge="${edge}"` : ""}${o.dots && events$1[s] ? ` data-dot title="${events$1[s]}"` : ""} aria-pressed="${s === o.value || !!edge}" aria-label="${long(s)}${events$1[s] && o.dots ? ", " + events$1[s] : ""}"><span>${d.getDate()}</span></button>`;
+			days += `<button type="button" class="ui-inline-calendar__day" data-date="${s}"${out ? " data-outside" : ""}${s === TODAY ? " data-today aria-current=\"date\"" : ""}${inRange ? " data-in" : ""}${edge ? ` data-edge="${edge}"` : ""}${o.dots && events$1[s] ? ` data-dot title="${events$1[s]}"` : ""} aria-pressed="${s === o.value || !!edge}" aria-label="${long$1(s)}${events$1[s] && o.dots ? ", " + events$1[s] : ""}"><span>${d.getDate()}</span></button>`;
 		}
 		return `<div class="ui-inline-calendar__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 달">${icon$28("chevron-left")}</button><b class="ui-inline-calendar__title">${y}년 ${m + 1}월</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 달">${icon$28("chevron-right")}</button></div>
       <div class="ui-inline-calendar__grid" role="group" aria-label="${y}년 ${m + 1}월">${WD.map((w) => `<span class="ui-inline-calendar__wd" aria-hidden="true">${w}</span>`).join("")}${days}</div>`;
@@ -4008,7 +4008,7 @@
 	};
 	var pickerField = (value, open) => {
 		const id = UI.uid("dp");
-		return `<div class="ui-date-picker" data-ui="date-picker"><span class="ui-label">제출일</span><button type="button" class="ui-input ui-date-picker__button" aria-haspopup="dialog" aria-expanded="${open}"${open ? "" : ` popovertarget="${id}"`}><span class="ui-date-picker__value">${long(value)}</span>${icon$28("calendar")}</button>${open ? `<div class="ui-float ui-date-picker__pop" data-static>${calendar({
+		return `<div class="ui-date-picker" data-ui="date-picker"><span class="ui-label">제출일</span><button type="button" class="ui-input ui-date-picker__button" aria-haspopup="dialog" aria-expanded="${open}"${open ? "" : ` popovertarget="${id}"`}><span class="ui-date-picker__value">${long$1(value)}</span>${icon$28("calendar")}</button>${open ? `<div class="ui-float ui-date-picker__pop" data-static>${calendar({
 			month: value.slice(0, 7),
 			value
 		})}</div>` : `<div class="ui-float ui-date-picker__pop" id="${id}" popover role="dialog" aria-label="날짜 고르기">${calendar({
@@ -4024,7 +4024,7 @@
 			to,
 			mode: "range"
 		});
-		return `<div class="ui-date-range-picker" data-ui="date-range-picker"><span class="ui-label">전시 기간</span><button type="button" class="ui-input ui-date-picker__button" aria-haspopup="dialog" aria-expanded="${open}"${open ? "" : ` popovertarget="${id}"`}><span class="ui-date-range-picker__value"><b>${short$1(from)}</b><i>–</i><b>${short$1(to)}</b><em>${dayCount(from, to)}일</em></span>${icon$28("calendar")}</button>${open ? `<div class="ui-float ui-date-picker__pop" data-static>${cal}<p class="ui-date-range-picker__note">${short$1(from)} – ${short$1(to)} · ${dayCount(from, to)}일</p></div>` : `<div class="ui-float ui-date-picker__pop" id="${id}" popover role="dialog" aria-label="기간 고르기">${cal}<p class="ui-date-range-picker__note">시작일을 고른 뒤 끝날을 고르세요</p></div>`}</div>`;
+		return `<div class="ui-date-range-picker" data-ui="date-range-picker"><span class="ui-label">전시 기간</span><button type="button" class="ui-input ui-date-picker__button" aria-haspopup="dialog" aria-expanded="${open}"${open ? "" : ` popovertarget="${id}"`}><span class="ui-date-range-picker__value"><b>${short$2(from)}</b><i>–</i><b>${short$2(to)}</b><em>${dayCount(from, to)}일</em></span>${icon$28("calendar")}</button>${open ? `<div class="ui-float ui-date-picker__pop" data-static>${cal}<p class="ui-date-range-picker__note">${short$2(from)} – ${short$2(to)} · ${dayCount(from, to)}일</p></div>` : `<div class="ui-float ui-date-picker__pop" id="${id}" popover role="dialog" aria-label="기간 고르기">${cal}<p class="ui-date-range-picker__note">시작일을 고른 뒤 끝날을 고르세요</p></div>`}</div>`;
 	};
 	var monthPicker = (p, value = "2026-12") => {
 		const y = +value.slice(0, 4);
@@ -4092,7 +4092,7 @@
 		parse(start);
 		return `<button type="button" class="ui-inline-calendar__step" data-step="-7" aria-label="지난 주">${icon$28("chevron-left")}</button><div class="ui-week-strip__days">${Array.from({ length: 7 }, (_, i) => {
 			const s = addDays(start, i), d = parse(s);
-			return `<button type="button" class="ui-week-strip__day" data-date="${s}" aria-pressed="${s === value}"${s === TODAY ? " data-today aria-current=\"date\"" : ""}${events$1[s] ? " data-dot" : ""} aria-label="${long(s)}"><small>${WD[d.getDay()]}</small><span>${d.getDate()}</span></button>`;
+			return `<button type="button" class="ui-week-strip__day" data-date="${s}" aria-pressed="${s === value}"${s === TODAY ? " data-today aria-current=\"date\"" : ""}${events$1[s] ? " data-dot" : ""} aria-label="${long$1(s)}"><small>${WD[d.getDay()]}</small><span>${d.getDate()}</span></button>`;
 		}).join("")}</div><button type="button" class="ui-inline-calendar__step" data-step="7" aria-label="다음 주">${icon$28("chevron-right")}</button>`;
 	}
 	var date = {
@@ -4355,7 +4355,7 @@
 				tokens: ["color/ink", "space/1"],
 				wide: true,
 				render: (p) => presetChips(p),
-				stage: () => `<div class="demo-date-stack" data-ui="date-presets-demo">${presetChips({})}<p class="demo-date-readout"><span>보는 기간</span><b class="ui-mono" data-out>${short$1(addDays(TODAY, -4))} – ${short$1(addDays(TODAY, 2))}</b><i class="ui-mono" data-n>7일</i></p></div>`
+				stage: () => `<div class="demo-date-stack" data-ui="date-presets-demo">${presetChips({})}<p class="demo-date-readout"><span>보는 기간</span><b class="ui-mono" data-out>${short$2(addDays(TODAY, -4))} – ${short$2(addDays(TODAY, 2))}</b><i class="ui-mono" data-n>7일</i></p></div>`
 			},
 			{
 				id: "week-strip",
@@ -4463,7 +4463,7 @@
 		]
 	};
 	function agenda(s) {
-		return `<b>${long(s)}</b>${events$1[s] ? `<span>${icon$28("clock", "s")}14:00 ${events$1[s]}</span>` : "<span class=\"demo-date-none\">일정 없음</span>"}`;
+		return `<b>${long$1(s)}</b>${events$1[s] ? `<span>${icon$28("clock", "s")}14:00 ${events$1[s]}</span>` : "<span class=\"demo-date-none\">일정 없음</span>"}`;
 	}
 	UI.part("calendar", (el) => {
 		const draw = () => {
@@ -4565,7 +4565,7 @@
 		});
 		if (!pop) return;
 		on$28(pop.panel, "ui-date", (e) => {
-			$$27(".ui-date-picker__value", el).textContent = long(e.detail.value);
+			$$27(".ui-date-picker__value", el).textContent = long$1(e.detail.value);
 			pop.close();
 		});
 	});
@@ -4579,16 +4579,16 @@
 		on$28(pop.panel, "ui-date", (e) => {
 			const { from, to } = e.detail;
 			if (!to) {
-				note.textContent = `${short$1(from)} 부터, 끝날을 고르세요`;
+				note.textContent = `${short$2(from)} 부터, 끝날을 고르세요`;
 				return;
 			}
-			note.textContent = `${short$1(from)} – ${short$1(to)} · ${dayCount(from, to)}일`;
-			$$27(".ui-date-range-picker__value", el).innerHTML = `<b>${short$1(from)}</b><i>–</i><b>${short$1(to)}</b><em>${dayCount(from, to)}일</em>`;
+			note.textContent = `${short$2(from)} – ${short$2(to)} · ${dayCount(from, to)}일`;
+			$$27(".ui-date-range-picker__value", el).innerHTML = `<b>${short$2(from)}</b><i>–</i><b>${short$2(to)}</b><em>${dayCount(from, to)}일</em>`;
 			setTimeout(pop.close, 300);
 		});
 	});
 	UI.part("date-field", (el) => {
-		const [y, m, d] = $$$25("input", el), box = $$27(".ui-date-field__box", el), wd = $$27(".ui-date-field__wd", el), help = $$27(".ui-help", el);
+		const [y, m, d] = $$$26("input", el), box = $$27(".ui-date-field__box", el), wd = $$27(".ui-date-field__wd", el), help = $$27(".ui-help", el);
 		const hint = help.innerHTML;
 		const check = () => {
 			const Y = +y.value, M = +m.value, D = +d.value, dt = new Date(Y, M - 1, D);
@@ -4669,7 +4669,7 @@
 				const y = +el.dataset.year + +step.dataset.step;
 				el.dataset.year = y;
 				$$27(".ui-month-picker__head b", el).textContent = y;
-				$$$25("[data-month]", el).forEach((b, i) => {
+				$$$26("[data-month]", el).forEach((b, i) => {
 					const v = `${y}-${pad(i + 1)}`;
 					b.dataset.month = v;
 					b.setAttribute("aria-pressed", String(v === el.dataset.value));
@@ -4680,7 +4680,7 @@
 			const b = e.target.closest("[data-month]");
 			if (!b) return;
 			el.dataset.value = b.dataset.month;
-			$$$25("[data-month]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+			$$$26("[data-month]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
 		});
 	});
 	UI.part("time-picker", (el) => {
@@ -4691,7 +4691,7 @@
 		});
 		if (!pop) return;
 		const pick = (o) => {
-			$$$25("[role=option]", pop.panel).forEach((x) => x.setAttribute("aria-selected", String(x === o)));
+			$$$26("[role=option]", pop.panel).forEach((x) => x.setAttribute("aria-selected", String(x === o)));
 			$$27(".ui-time-picker__value", el).textContent = o.dataset.time;
 			pop.close();
 		};
@@ -4710,13 +4710,13 @@
 	});
 	UI.part("wheel-picker", (el) => {
 		const out = el.parentElement && $$27("[data-wheel-out]", el.parentElement);
-		const cols = $$$25(".ui-wheel-picker__col", el);
+		const cols = $$$26(".ui-wheel-picker__col", el);
 		const value = (c) => $$27("[aria-selected=\"true\"]", c).textContent;
 		const say = () => {
 			if (out) out.textContent = `${value(cols[0])} ${value(cols[1])}:${value(cols[2])}`;
 		};
 		cols.forEach((c) => {
-			const opts = $$$25("[role=option]", c);
+			const opts = $$$26("[role=option]", c);
 			const h = () => opts[0].offsetHeight;
 			const jump = (o, smooth) => c.scrollTo({
 				top: o.offsetTop - opts[0].offsetTop,
@@ -4770,7 +4770,7 @@
 		on$28(el, "ui-pick", (e) => {
 			const [, , a, b] = presets.find((x) => x[0] === e.detail.dataset.value);
 			const from = addDays(TODAY, a), to = addDays(TODAY, b);
-			$$27("[data-out]", el).textContent = a === b ? short$1(from) : `${short$1(from)} – ${short$1(to)}`;
+			$$27("[data-out]", el).textContent = a === b ? short$2(from) : `${short$2(from)} – ${short$2(to)}`;
 			$$27("[data-n]", el).textContent = `${dayCount(from, to)}일`;
 		});
 	});
@@ -4786,7 +4786,7 @@
 			const day = e.target.closest("[data-date]");
 			if (!day) return;
 			el.dataset.value = day.dataset.date;
-			$$$25("[data-date]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === day)));
+			$$$26("[data-date]", el).forEach((x) => x.setAttribute("aria-pressed", String(x === day)));
 			el.dispatchEvent(new CustomEvent("ui-date", {
 				bubbles: true,
 				detail: { value: day.dataset.date }
@@ -4799,7 +4799,7 @@
 	UI.part("week-agenda", agendaPart);
 	UI.part("calendar-agenda", agendaPart);
 	// src/lib/ui/topics/feedback.ts
-	var { icon: icon$27, attrs: attrs$24, $: $$26, $$: $$$24, on: on$27 } = UI;
+	var { icon: icon$27, attrs: attrs$24, $: $$26, $$: $$$25, on: on$27 } = UI;
 	var btn$6 = UI.button;
 	var mini$3 = (label, inner, extra = "") => `<button type="button" class="demo-mini" aria-label="${label}" ${extra}>${inner}</button>`;
 	var row$4 = (html) => `<div class="demo-fb-row">${html}</div>`;
@@ -5398,7 +5398,7 @@
 		});
 	});
 	UI.part("tooltips", (el) => {
-		const unpin = () => $$$24("[data-show]", el).forEach((t) => t.removeAttribute("data-show"));
+		const unpin = () => $$$25("[data-show]", el).forEach((t) => t.removeAttribute("data-show"));
 		on$27(el, "pointerover", (e) => {
 			if (e.target.closest(".ui-tooltip-anchor")) unpin();
 		});
@@ -5435,7 +5435,7 @@
 		});
 	});
 	UI.part("coach-tour", (el) => {
-		const steps = $$$24("ol > li", el).map((li) => ({
+		const steps = $$$25("ol > li", el).map((li) => ({
 			target: li.dataset.target,
 			title: $$26("b", li).textContent,
 			text: $$26("span", li).textContent
@@ -5500,7 +5500,7 @@
 		});
 	});
 	// src/lib/ui/topics/loading.ts
-	var { icon: icon$26, attrs: attrs$23, $: $$25, $$: $$$23, on: on$26 } = UI;
+	var { icon: icon$26, attrs: attrs$23, $: $$25, $$: $$$24, on: on$26 } = UI;
 	var btn$5 = UI.button;
 	var spinner = (p = {}, text = "불러오는 중") => {
 		const v = {
@@ -5545,7 +5545,7 @@
 		}).join("")}</ol>`;
 	};
 	var setStep$1 = (ol, n) => {
-		const list = $$$23("li", ol);
+		const list = $$$24("li", ol);
 		ol.dataset.step = String(Math.min(n, list.length));
 		list.forEach((li, i) => {
 			const s = stepState(i, n);
@@ -6182,8 +6182,8 @@
 		});
 	});
 	UI.part("loading-steps", (el) => {
-		const ol = $$25(".ui-step-indicator", el), [prev, next] = $$$23(".demo-loading-steps__foot button", el), out = $$25(".demo-loading-steps__foot span", el);
-		const total = $$$23("li", ol).length;
+		const ol = $$25(".ui-step-indicator", el), [prev, next] = $$$24(".demo-loading-steps__foot button", el), out = $$25(".demo-loading-steps__foot span", el);
+		const total = $$$24("li", ol).length;
 		let n = +ol.dataset.step || 1;
 		const sync = () => {
 			setStep$1(ol, n);
@@ -6224,7 +6224,7 @@
 	});
 	UI.part("loading-optimistic", (el) => {
 		const like = $$25(".demo-loading-opt__like", el), count = $$25("b", like), fail = $$25("input", el);
-		const [screen, server] = $$$23(".demo-loading-opt__log li", el);
+		const [screen, server] = $$$24(".demo-loading-opt__log li", el);
 		const say = (li, state, html) => {
 			li.dataset.state = state;
 			li.lastElementChild.innerHTML = html;
@@ -6267,7 +6267,7 @@
 		});
 	});
 	// src/lib/ui/topics/indicators.ts
-	var { icon: icon$25, attrs: attrs$22, $: $$24, $$: $$$22, on: on$25 } = UI;
+	var { icon: icon$25, attrs: attrs$22, $: $$24, $$: $$$23, on: on$25 } = UI;
 	var btn$4 = UI.button;
 	var dots = (p, n = 4, at = 0) => `<div ${attrs$22("page-dots", p)} role="tablist" aria-label="쪽">${Array.from({ length: n }, (_, i) => `<button type="button" role="tab" aria-selected="${i === at}" aria-label="${i + 1}쪽"></button>`).join("")}</div>`;
 	var statusWords = {
@@ -6956,7 +6956,7 @@
 		]
 	};
 	UI.part("ind-slides", (el) => {
-		const track = $$24(".demo-ind-slides__track", el), tabsEl = $$$22("[role=tab]", el), n = tabsEl.length;
+		const track = $$24(".demo-ind-slides__track", el), tabsEl = $$$23("[role=tab]", el), n = tabsEl.length;
 		let at = 0;
 		const go = (i) => {
 			at = (i + n) % n;
@@ -7061,7 +7061,7 @@
 		});
 	});
 	UI.part("active-indicator", (el) => {
-		const list = $$$22("[role=tab]", el), bar = $$24(".ui-active-indicator__bar", el);
+		const list = $$$23("[role=tab]", el), bar = $$24(".ui-active-indicator__bar", el);
 		const put = (t) => {
 			bar.style.setProperty("--_x", t.offsetLeft + "px");
 			bar.style.setProperty("--_w", t.offsetWidth + "px");
@@ -7090,7 +7090,7 @@
 		});
 	});
 	UI.part("ind-sort", (el) => {
-		const ul = $$24("ul", el), heads = $$$22("[data-key]", el);
+		const ul = $$24("ul", el), heads = $$$23("[data-key]", el);
 		on$25(el, "click", (e) => {
 			const h = e.target.closest("[data-key]");
 			if (!h) return;
@@ -7105,7 +7105,7 @@
 				date: 1,
 				n: 2
 			}[h.dataset.key];
-			const items = $$$22("li", ul).sort((a, b) => {
+			const items = $$$23("li", ul).sort((a, b) => {
 				const x = a.children[i].textContent, y = b.children[i].textContent;
 				const c = i === 2 ? x - y : x.localeCompare(y, "ko");
 				return dir === "ascending" ? c : -c;
@@ -7137,7 +7137,7 @@
 		});
 	});
 	// src/lib/ui/topics/empty.ts
-	var { icon: icon$24, attrs: attrs$21, esc: esc$9, $: $$23, $$: $$$21, on: on$24 } = UI;
+	var { icon: icon$24, attrs: attrs$21, esc: esc$9, $: $$23, $$: $$$22, on: on$24 } = UI;
 	var btn$3 = UI.button;
 	UI.icons({ "lock-open": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 9.9-1\"/>" });
 	var empty = (id, p, what) => `<div ${attrs$21(id, p, "ui-empty-state")}><span class="ui-empty-state__icon">${icon$24(what.icon)}</span><div class="ui-empty-state__body"><p class="ui-empty-state__text">${what.text}</p>${what.note ? `<p class="ui-empty-state__note">${what.note}</p>` : ""}<div class="ui-empty-state__action">${what.action}</div></div></div>`;
@@ -7288,7 +7288,7 @@
 		글: "message",
 		버튼: "action"
 	};
-	var layout$1 = {
+	var layout$2 = {
 		stack: "쌓기",
 		row: "나란히"
 	};
@@ -7320,7 +7320,7 @@
 					"no-search-results": "찾기 전부터 비어 있다"
 				},
 				props: { layout: ["stack", "row"] },
-				labels: layout$1,
+				labels: layout$2,
 				parts: base,
 				slots: {
 					children: "message",
@@ -7351,7 +7351,7 @@
 					"first-use-empty": "있는데 못 찾은 것"
 				},
 				props: { layout: ["row", "stack"] },
-				labels: layout$1,
+				labels: layout$2,
 				parts: {
 					...base,
 					"찾은 말": "query"
@@ -7381,7 +7381,7 @@
 					"filter-chips": "조건을 켠 결과가 빈 화면"
 				},
 				props: { layout: ["row", "stack"] },
-				labels: layout$1,
+				labels: layout$2,
 				parts: {
 					...base,
 					"켜 둔 조건": "active-filters"
@@ -7416,7 +7416,7 @@
 					]
 				},
 				labels: {
-					...layout$1,
+					...layout$2,
 					retrying: "다시 시도 중",
 					failed: "또 실패"
 				},
@@ -7449,7 +7449,7 @@
 					state: ["default", "denied"]
 				},
 				labels: {
-					...layout$1,
+					...layout$2,
 					denied: "거절한 뒤"
 				},
 				parts: {
@@ -7493,7 +7493,7 @@
 					"success-screen": "일 하나가 아니라 목록이 빔"
 				},
 				props: { layout: ["stack", "row"] },
-				labels: layout$1,
+				labels: layout$2,
 				parts: base,
 				tokens: roles$2(),
 				render: allDone,
@@ -7516,7 +7516,7 @@
 					"first-use-empty": "없던 게 아니라 방금 지운 것"
 				},
 				props: { layout: ["stack", "row"] },
-				labels: layout$1,
+				labels: layout$2,
 				parts: base,
 				tokens: roles$2(),
 				render: afterDelete,
@@ -7543,7 +7543,7 @@
 					state: ["default", "retrying"]
 				},
 				labels: {
-					...layout$1,
+					...layout$2,
 					retrying: "다시 시도 중"
 				},
 				parts: {
@@ -7582,7 +7582,7 @@
 					state: ["locked", "unlocked"]
 				},
 				labels: {
-					...layout$1,
+					...layout$2,
 					locked: "잠김",
 					unlocked: "열림"
 				},
@@ -7634,7 +7634,7 @@
 	};
 	UI.part("empty-first-use", (el) => {
 		const list = $$23(".demo-empty-list", el), n = $$23(".demo-empty-head i", el), plus = $$23(".demo-empty-head button", el);
-		const has = (t) => $$$21(".demo-empty-row > span", list).some((s) => s.textContent === t);
+		const has = (t) => $$$22(".demo-empty-row > span", list).some((s) => s.textContent === t);
 		const sync = () => {
 			const c = list.children.length;
 			n.textContent = c;
@@ -7679,7 +7679,7 @@
 		sync();
 	});
 	UI.part("empty-filter", (el) => {
-		const chips = $$$21(".ui-chip", el), list = $$23(".demo-empty-list", el);
+		const chips = $$$22(".ui-chip", el), list = $$23(".demo-empty-list", el);
 		const sync = () => {
 			const picked = chips.filter((c) => c.getAttribute("aria-pressed") === "true").map((c) => c.dataset.value);
 			const kinds = picked.filter((v) => v !== "A3");
@@ -7731,7 +7731,7 @@
 			"제출 서류 확인"
 		];
 		let at = 0;
-		const left = () => $$$21("input", list).filter((i) => !i.checked).length;
+		const left = () => $$$22("input", list).filter((i) => !i.checked).length;
 		const add = () => {
 			list.insertAdjacentHTML("beforeend", `<li class="demo-empty-row"><label class="ui-checkbox"><input type="checkbox"><span class="ui-checkbox__box"></span><span>${tasks[at++ % tasks.length]}</span></label></li>`);
 			n.textContent = left();
@@ -7815,7 +7815,7 @@
 		});
 	});
 	// src/lib/ui/topics/completion.ts
-	var { icon: icon$23, attrs: attrs$20, esc: esc$8, $: $$22, $$: $$$20, on: on$23 } = UI;
+	var { icon: icon$23, attrs: attrs$20, esc: esc$8, $: $$22, $$: $$$21, on: on$23 } = UI;
 	var btn$2 = UI.button;
 	var check = (p, word = "제출했습니다") => `<span ${attrs$20("success-check", p)} role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" pathLength="100"/><path d="m7.5 12.5 3 3 6-6.5" pathLength="100"/></svg>${word ? `<span>${word}</span>` : ""}</span>`;
 	var successScreen = (p) => `<div ${attrs$20("success-screen", p)} role="status">${check({
@@ -8267,7 +8267,7 @@
 	UI.part("done-confetti", (el) => {
 		const at = $$22(".demo-done-confetti__at", el);
 		on$23($$22(".ui-button", el), "click", () => {
-			$$$20(".ui-confetti", at).forEach((x) => x.remove());
+			$$$21(".ui-confetti", at).forEach((x) => x.remove());
 			const c = document.createElement("span");
 			c.className = "ui-confetti";
 			c.dataset.amount = "many";
@@ -8311,7 +8311,7 @@
 		if (row) row.dataset.done = String(e.target.checked);
 	});
 	UI.part("done-meter", (el) => {
-		const m = $$22(".ui-completion-meter", el), boxes = $$$20("input[type=checkbox]", el);
+		const m = $$22(".ui-completion-meter", el), boxes = $$$21("input[type=checkbox]", el);
 		const sync = () => {
 			const n = boxes.filter((x) => x.checked).length;
 			m.setAttribute("aria-valuenow", n);
@@ -8350,7 +8350,7 @@
 		});
 	});
 	// src/lib/ui/topics/navigation.ts
-	var { icon: icon$22, attrs: attrs$19, pic: pic$9, $: $$21, $$: $$$19, on: on$22 } = UI;
+	var { icon: icon$22, attrs: attrs$19, pic: pic$9, $: $$21, $$: $$$20, on: on$22 } = UI;
 	var sheets$2 = [
 		["A-001", "배치도"],
 		["A-101", "1층 평면도"],
@@ -9103,11 +9103,11 @@
 	});
 	UI.part("pagination", (el) => {
 		const total = +el.dataset.total || 1;
-		const [prev, next] = $$$19(".ui-pagination__step", el), count = $$21(".ui-pagination__count b", el);
+		const [prev, next] = $$$20(".ui-pagination__step", el), count = $$21(".ui-pagination__count b", el);
 		const go = (n, tell) => {
 			n = Math.max(1, Math.min(total, n));
 			el.dataset.page = n;
-			$$$19(".ui-pagination__page", el).forEach((b) => +b.dataset.page === n ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+			$$$20(".ui-pagination__page", el).forEach((b) => +b.dataset.page === n ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
 			if (count) count.textContent = n;
 			const had = document.activeElement;
 			prev.disabled = n <= 1;
@@ -9188,7 +9188,7 @@
 		on$22(backBtn, "click", () => go(null));
 	});
 	// src/lib/ui/topics/menu-icons.ts
-	var { icon: icon$21, attrs: attrs$18, esc: esc$7, $: $$20, $$: $$$18, on: on$21 } = UI;
+	var { icon: icon$21, attrs: attrs$18, esc: esc$7, $: $$20, $$: $$$19, on: on$21 } = UI;
 	UI.icons({
 		waffle: "<circle cx=\"5\" cy=\"5\" r=\"1\"/><circle cx=\"12\" cy=\"5\" r=\"1\"/><circle cx=\"19\" cy=\"5\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"19\" r=\"1\"/><circle cx=\"12\" cy=\"19\" r=\"1\"/><circle cx=\"19\" cy=\"19\" r=\"1\"/>",
 		bento: "<rect x=\"3\" y=\"3\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"10\" y=\"3\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"17\" y=\"3\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"3\" y=\"10\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"10\" y=\"10\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"17\" y=\"10\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"3\" y=\"17\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"10\" y=\"17\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"17\" y=\"17\" width=\"5\" height=\"5\" rx=\"1\"/>",
@@ -9581,7 +9581,7 @@
 		]
 	};
 	UI.part("mi-pop", (el) => {
-		$$$18("[popovertarget]", el).forEach((b) => {
+		$$$19("[popovertarget]", el).forEach((b) => {
 			const panel = document.getElementById(b.getAttribute("popovertarget"));
 			if (!panel) return;
 			const place = () => {
@@ -9605,7 +9605,7 @@
 			on$21(panel, "click", (e) => {
 				const it = e.target.closest("[role^=menuitem]");
 				if (!it) return;
-				if (it.getAttribute("role") === "menuitemradio") $$$18("[role=menuitemradio]", panel).forEach((x) => x.setAttribute("aria-checked", String(x === it)));
+				if (it.getAttribute("role") === "menuitemradio") $$$19("[role=menuitemradio]", panel).forEach((x) => x.setAttribute("aria-checked", String(x === it)));
 				panel.hidePopover();
 				b.focus();
 				el.dispatchEvent(new CustomEvent("mi-pick", { detail: {
@@ -9615,13 +9615,13 @@
 			});
 		});
 	});
-	var words$2 = (it) => (it.dataset.app || it.textContent).trim();
-	UI.part("mi-say", (el) => on$21(el, "mi-pick", (e) => UI.toast(`${words$2(e.detail.item)}: 했습니다`)));
+	var words$3 = (it) => (it.dataset.app || it.textContent).trim();
+	UI.part("mi-say", (el) => on$21(el, "mi-pick", (e) => UI.toast(`${words$3(e.detail.item)}: 했습니다`)));
 	UI.part("mi-app", (el) => on$21(el, "mi-pick", (e) => {
-		$$20("[data-title]", el).textContent = words$2(e.detail.item);
+		$$20("[data-title]", el).textContent = words$3(e.detail.item);
 	}));
 	UI.part("mi-kebab", (el) => on$21(el, "mi-pick", (e) => {
-		const row = e.detail.button.closest("li"), name = $$20("span", row).textContent, w = words$2(e.detail.item);
+		const row = e.detail.button.closest("li"), name = $$20("span", row).textContent, w = words$3(e.detail.item);
 		if (w === "지우기") {
 			row.hidden = true;
 			UI.snackbar(`${name}을 지웠습니다`, {
@@ -9636,9 +9636,9 @@
 	UI.part("mi-filter", (el) => {
 		const panel = document.getElementById($$20("[popovertarget]", el).getAttribute("popovertarget"));
 		on$21(panel, "change", () => {
-			const on_ = $$$18("input", panel).filter((x) => x.checked).map((x) => x.value.slice(0, 2));
+			const on_ = $$$19("input", panel).filter((x) => x.checked).map((x) => x.value.slice(0, 2));
 			let n = 0;
-			$$$18("li", el).forEach((li) => {
+			$$$19("li", el).forEach((li) => {
 				li.hidden = !on_.includes(li.dataset.kind);
 				if (!li.hidden) n++;
 			});
@@ -9647,7 +9647,7 @@
 	});
 	UI.part("mi-sort", (el) => on$21(el, "mi-pick", (e) => {
 		const k = e.detail.item.dataset.key, ul = $$20("ul", el);
-		const rows = $$$18("li", ul).sort((a, b) => k === "n" ? b.dataset.n - a.dataset.n : k === "date" ? b.dataset.date.localeCompare(a.dataset.date) : a.dataset.name.localeCompare(b.dataset.name, "ko"));
+		const rows = $$$19("li", ul).sort((a, b) => k === "n" ? b.dataset.n - a.dataset.n : k === "date" ? b.dataset.date.localeCompare(a.dataset.date) : a.dataset.name.localeCompare(b.dataset.name, "ko"));
 		ul.append(...rows);
 		$$20("[data-title]", el).textContent = e.detail.item.textContent.trim();
 	}));
@@ -9677,13 +9677,13 @@
 		on$21(nav, "click", (e) => {
 			const it = e.target.closest("button");
 			if (!it) return;
-			$$$18("button", nav).forEach((x) => x === it ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"));
+			$$$19("button", nav).forEach((x) => x === it ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"));
 			$$20("[data-title]", el).textContent = it.textContent;
 			set(false);
 		});
 	});
 	// src/lib/ui/topics/list-views.ts
-	var { icon: icon$20, attrs: attrs$17, pic: pic$8, $: $$19, $$: $$$17, on: on$20 } = UI;
+	var { icon: icon$20, attrs: attrs$17, pic: pic$8, $: $$19, $$: $$$18, on: on$20 } = UI;
 	var files = [
 		[
 			"배치도",
@@ -10424,12 +10424,12 @@
 		]
 	};
 	UI.part("carousel", (el) => {
-		const track = $$19(".ui-carousel__track", el), cards = $$$17(".ui-carousel__card", el), dots = $$$17(".ui-carousel__dots i", el);
+		const track = $$19(".ui-carousel__track", el), cards = $$$18(".ui-carousel__card", el), dots = $$$18(".ui-carousel__dots i", el);
 		const at = () => Math.round(track.scrollLeft / (cards[1].offsetLeft - cards[0].offsetLeft));
 		const sync = () => {
 			const i = Math.min(at(), cards.length - 1);
 			dots.forEach((d, k) => d.toggleAttribute("data-on", k === i));
-			$$$17(".ui-carousel__step", el).forEach((b) => {
+			$$$18(".ui-carousel__step", el).forEach((b) => {
 				b.disabled = b.dataset.step === "-1" ? i === 0 : track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
 			});
 		};
@@ -10457,9 +10457,9 @@
 		requestAnimationFrame(sync);
 	});
 	UI.part("kanban", (el) => {
-		const lanes = $$$17(".ui-kanban-board__lane", el);
+		const lanes = $$$18(".ui-kanban-board__lane", el);
 		const count = () => lanes.forEach((l) => {
-			$$19(".ui-kanban-board__head span", l).textContent = $$$17(".ui-kanban-board__card", l).length;
+			$$19(".ui-kanban-board__head span", l).textContent = $$$18(".ui-kanban-board__card", l).length;
 		});
 		const move = (card, lane) => {
 			$$19(".ui-kanban-board__cards", lane).append(card);
@@ -10503,12 +10503,12 @@
 		});
 	});
 	UI.part("tree-view", (el) => {
-		const rows = () => $$$17(".ui-tree-view__row", el).filter((r) => r.checkVisibility ? r.checkVisibility() : r.offsetParent);
+		const rows = () => $$$18(".ui-tree-view__row", el).filter((r) => r.checkVisibility ? r.checkVisibility() : r.offsetParent);
 		on$20(el, "click", (e) => {
 			const r = e.target.closest(".ui-tree-view__row");
 			if (!r) return;
 			if (r.hasAttribute("data-leaf")) {
-				$$$17(".ui-tree-view__row", el).forEach((x) => x.removeAttribute("aria-current"));
+				$$$18(".ui-tree-view__row", el).forEach((x) => x.removeAttribute("aria-current"));
 				r.setAttribute("aria-current", "true");
 				return;
 			}
@@ -10542,7 +10542,7 @@
 		h.closest(".ui-grouped-list__group").querySelector(".ui-grouped-list__rows").hidden = !open;
 	}));
 	UI.part("checklist", (el) => on$20(el, "change", () => {
-		const boxes = $$$17("input[type=checkbox]", el), n = boxes.filter((b) => b.checked).length;
+		const boxes = $$$18("input[type=checkbox]", el), n = boxes.filter((b) => b.checked).length;
 		const count = $$19("[data-count]", el);
 		if (!count) return;
 		count.textContent = `${n}/${boxes.length}`;
@@ -10560,7 +10560,7 @@
 				n = 0;
 				return;
 			}
-			const low = $$$17(".ui-masonry__col", wall).reduce((a, c) => c.scrollHeight < a.scrollHeight ? c : a);
+			const low = $$$18(".ui-masonry__col", wall).reduce((a, c) => c.scrollHeight < a.scrollHeight ? c : a);
 			low.insertAdjacentHTML("beforeend", brick(n + 2, " data-new"));
 			low.lastElementChild.scrollIntoView({ block: "nearest" });
 		});
@@ -10586,14 +10586,14 @@
 		let k = 0;
 		on$20($$19(".ui-button", el), "click", () => {
 			const ol = $$19(".ui-timeline", el), [d, t, who] = said[k++ % said.length];
-			$$$17("li", ol).forEach((li) => li.removeAttribute("data-latest"));
+			$$$18("li", ol).forEach((li) => li.removeAttribute("data-latest"));
 			ol.insertAdjacentHTML("afterbegin", `<li data-latest data-new><span class="ui-timeline__time">${d}</span><i class="ui-timeline__dot"></i><span class="ui-timeline__text">${t}<span class="ui-timeline__who">${who}</span></span></li>`);
-			if ($$$17("li", ol).length > 6) ol.lastElementChild.remove();
+			if ($$$18("li", ol).length > 6) ol.lastElementChild.remove();
 		});
 	});
 	// src/lib/ui/topics/rating.ts
-	var { icon: icon$19, attrs: attrs$16, $: $$18, $$: $$$16, on: on$19 } = UI;
-	var words$1 = [
+	var { icon: icon$19, attrs: attrs$16, $: $$18, $$: $$$17, on: on$19 } = UI;
+	var words$2 = [
 		"",
 		"아쉬워요",
 		"그저 그래요",
@@ -10609,7 +10609,7 @@
 			3,
 			4,
 			5
-		].map((n) => `<button type="button" role="radio" class="ui-star-rating__star" data-value="${n}" aria-label="${n}점" aria-checked="${n === v}" tabindex="${n === (v || 1) ? 0 : -1}"${n <= v ? " data-on" : ""}${p.state === "disabled" ? " disabled" : ""}>${icon$19("star")}</button>`).join("")}<span class="ui-star-rating__word" aria-live="polite">${v ? words$1[v] : "골라 주세요"}</span></span>`;
+		].map((n) => `<button type="button" role="radio" class="ui-star-rating__star" data-value="${n}" aria-label="${n}점" aria-checked="${n === v}" tabindex="${n === (v || 1) ? 0 : -1}"${n <= v ? " data-on" : ""}${p.state === "disabled" ? " disabled" : ""}>${icon$19("star")}</button>`).join("")}<span class="ui-star-rating__word" aria-live="polite">${v ? words$2[v] : "골라 주세요"}</span></span>`;
 	};
 	var shown$1 = (score, count, p = {}) => `<span ${attrs$16("rating-display", p)} aria-label="5점 중 ${score}점, ${count}명"><b class="ui-rating-display__score">${score.toFixed(1)}</b><span class="ui-rating-display__stars" style="--_fill:${score / 5 * 100}%" aria-hidden="true"><span>${icon$19("star").repeat(5)}</span><span>${icon$19("star").repeat(5)}</span></span>${p.layout === "summary" ? `<span class="ui-rating-display__count">리뷰 ${count}개</span>` : `<span class="ui-rating-display__count">(${count})</span>`}</span>`;
 	var spread = [
@@ -11116,7 +11116,7 @@
 		]
 	};
 	UI.part("star-rating", (el) => {
-		const list = $$$16(".ui-star-rating__star", el), word = $$18(".ui-star-rating__word", el);
+		const list = $$$17(".ui-star-rating__star", el), word = $$18(".ui-star-rating__word", el);
 		const paint = (n) => list.forEach((s, i) => s.toggleAttribute("data-on", i < n));
 		const set = (n) => {
 			el.dataset.value = n;
@@ -11125,7 +11125,7 @@
 				s.tabIndex = i + 1 === n ? 0 : -1;
 			});
 			paint(n);
-			word.textContent = words$1[n];
+			word.textContent = words$2[n];
 			el.dispatchEvent(new CustomEvent("ui-rate", {
 				bubbles: true,
 				detail: n
@@ -11135,13 +11135,13 @@
 			on$19(s, "click", () => set(i + 1));
 			on$19(s, "pointerenter", () => {
 				paint(i + 1);
-				word.textContent = words$1[i + 1];
+				word.textContent = words$2[i + 1];
 			});
 		});
 		on$19(el, "pointerleave", () => {
 			const v = Number(el.dataset.value);
 			paint(v);
-			word.textContent = v ? words$1[v] : "골라 주세요";
+			word.textContent = v ? words$2[v] : "골라 주세요";
 		});
 		on$19(el, "keydown", (e) => {
 			const v = Number(el.dataset.value) || 1, k = {
@@ -11160,7 +11160,7 @@
 	UI.part("rating-sort", (el) => on$19($$18(".ui-chip", el), "click", (e) => {
 		const chip = e.currentTarget, ul = $$18("ul", el), on_ = chip.getAttribute("aria-pressed") !== "true";
 		chip.setAttribute("aria-pressed", String(on_));
-		const rows = $$$16("li", ul);
+		const rows = $$$17("li", ul);
 		if (!el.firstOrder) el.firstOrder = rows.slice();
 		ul.append(...on_ ? rows.sort((a, b) => b.dataset.s - a.dataset.s) : el.firstOrder);
 	}));
@@ -11168,14 +11168,14 @@
 		const r = e.target.closest(".ui-rating-distribution__row");
 		if (!r) return;
 		const was = r.getAttribute("aria-pressed") === "true";
-		$$$16(".ui-rating-distribution__row", el).forEach((x) => x.setAttribute("aria-pressed", String(x === r && !was)));
+		$$$17(".ui-rating-distribution__row", el).forEach((x) => x.setAttribute("aria-pressed", String(x === r && !was)));
 		el.toggleAttribute("data-filtered", !was);
 	}));
 	UI.part("thumbs-rating", (el) => on$19(el, "click", (e) => {
 		const b = e.target.closest(".ui-thumbs-rating__btn");
 		if (!b) return;
 		const was = b.getAttribute("aria-pressed") === "true";
-		$$$16(".ui-thumbs-rating__btn", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b && !was)));
+		$$$17(".ui-thumbs-rating__btn", el).forEach((x) => x.setAttribute("aria-pressed", String(x === b && !was)));
 		el.dispatchEvent(new CustomEvent("ui-rate", {
 			bubbles: true,
 			detail: was ? "none" : b.dataset.k
@@ -11264,7 +11264,7 @@
 		});
 	});
 	// src/lib/ui/topics/share.ts
-	var { icon: icon$18, attrs: attrs$15, esc: esc$6, pic: pic$7, $: $$17, $$: $$$15, on: on$18 } = UI;
+	var { icon: icon$18, attrs: attrs$15, esc: esc$6, pic: pic$7, $: $$17, $$: $$$16, on: on$18 } = UI;
 	UI.icons({
 		"share-nodes": "<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><path d=\"m8.6 13.5 6.8 4\"/><path d=\"m15.4 6.5-6.8 4\"/>",
 		print: "<path d=\"M6 9V3h12v6\"/><path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"7\" rx=\"1\"/>"
@@ -11279,7 +11279,7 @@
 			t.className = "ui-vh";
 			t.style.position = "fixed";
 			t.style.top = "0";
-			($$$15("dialog[open]").pop() || document.body).append(t);
+			($$$16("dialog[open]").pop() || document.body).append(t);
 			t.focus({ preventScroll: true });
 			t.select();
 			let ok = false;
@@ -12044,7 +12044,7 @@
 			const k = {
 				ArrowRight: 1,
 				ArrowLeft: -1
-			}[e.key], list = $$$15(".ui-share-sheet__target", el), i = list.indexOf(document.activeElement);
+			}[e.key], list = $$$16(".ui-share-sheet__target", el), i = list.indexOf(document.activeElement);
 			if (!k || i < 0) return;
 			e.preventDefault();
 			list[(i + k + list.length) % list.length].focus();
@@ -12067,14 +12067,14 @@
 		on$18($$17("[data-qr-new]", el), "click", () => {
 			i = (i + 1) % codes.length;
 			const d = qrPath(link(codes[i]));
-			$$$15(".ui-qr-code__tile", el).forEach((t) => {
+			$$$16(".ui-qr-code__tile", el).forEach((t) => {
 				$$17("path", t).setAttribute("d", d);
 				t.classList.remove("is-new");
 				t.offsetWidth;
 				t.classList.add("is-new");
 			});
 			$$17("[data-qr-url]", el).textContent = shown(codes[i]);
-			$$$15(".ui-qr-code__label", el).forEach((l) => {
+			$$$16(".ui-qr-code__label", el).forEach((l) => {
 				l.textContent = shown(codes[i]);
 			});
 			UI.toast("새 링크를 만들었습니다. 앞의 링크는 닫혔습니다");
@@ -12084,7 +12084,7 @@
 		const box = $$17(".ui-invite-field__box", el), input = $$17(".ui-invite-field__input", el), help = $$17(".ui-help", el), send = $$17(".ui-invite-field__send", el);
 		if (input.disabled) return;
 		const hint = "Enter로 더합니다";
-		const chips = () => $$$15(".ui-chip", box);
+		const chips = () => $$$16(".ui-chip", box);
 		const tell = (text, error) => {
 			help.textContent = text;
 			if (error) help.dataset.tone = "error";
@@ -12280,7 +12280,7 @@
 		return legacy();
 	}
 	// src/lib/ui/topics/content.ts
-	var { attrs: attrs$14, icon: icon$17, pic: pic$6, esc: esc$5, $: $$16, $$: $$$14, on: on$17 } = UI;
+	var { attrs: attrs$14, icon: icon$17, pic: pic$6, esc: esc$5, $: $$16, $$: $$$15, on: on$17 } = UI;
 	var task = (text, checked, p, first) => {
 		const ro = p.tasks === "read-only";
 		const st = first && !ro && p.state && p.state !== "default" ? ` data-state="${p.state}"` : "";
@@ -12555,7 +12555,7 @@
 		]
 	};
 	UI.part("markdown-view", (el) => {
-		$$$14("li > input[type=\"checkbox\"], li > p > input[type=\"checkbox\"]", el).forEach((box) => {
+		$$$15("li > input[type=\"checkbox\"], li > p > input[type=\"checkbox\"]", el).forEach((box) => {
 			if (box.closest("label") || box.hasAttribute("aria-label")) return;
 			let text = "";
 			for (const n of Array.from(box.parentElement.childNodes)) {
@@ -12588,8 +12588,113 @@
 			});
 		});
 	});
+	// src/lib/ui/paths.ts
+	/** A line between two lanes through two rounded bends at `m` along the run. */
+	function hop(x0, y0, x1, y1, m, rr, run = "right") {
+		const down = run === "down", a0 = down ? y0 : x0, c0 = down ? x0 : y0, a1 = down ? y1 : x1, c1 = down ? x1 : y1, along = down ? "V" : "H", across = down ? "H" : "V", pt = (a, c) => down ? c + "," + a : a + "," + c;
+		if (c0 === c1) return "M" + pt(a0, c0) + along + a1;
+		const dir = c1 > c0 ? 1 : -1;
+		rr = Math.min(rr, Math.abs(c1 - c0) / 2);
+		return "M" + pt(a0, c0) + along + (m - rr) + "Q" + pt(m, c0) + " " + pt(m, c0 + dir * rr) + across + (c1 - dir * rr) + "Q" + pt(m, c1) + " " + pt(m + rr, c1) + along + a1;
+	}
+	/** A whole circle as one path. */
+	function circle(x, y, r) {
+		return "M" + (x - r) + "," + y + "a" + r + "," + r + " 0 1,0 " + 2 * r + ",0a" + r + "," + r + " 0 1,0 " + -2 * r + ",0z";
+	}
+	/** Two strokes crossing at (x, y), each 2d long. */
+	function cross$1(x, y, d) {
+		return "M" + (x - d) + "," + (y - d) + "L" + (x + d) + "," + (y + d) + "M" + (x - d) + "," + (y + d) + "L" + (x + d) + "," + (y - d);
+	}
+	var cx = (col) => 12 + col * 16;
+	var cy = (row) => row * 28 + 14;
+	var cat = (col) => col % 12 + 1;
+	function layout$1(commits) {
+		const waiting = [], col = [], wide = { n: 1 }, open = [], lines = [];
+		const free = () => {
+			const i = waiting.indexOf(null);
+			return i < 0 ? waiting.length : i;
+		};
+		const end = (y, ringed, dir) => y + (ringed ? dir * 7 : 0);
+		commits.forEach((c, r) => {
+			let here = waiting.indexOf(c.id);
+			if (here < 0) here = free();
+			col[r] = here;
+			wide.n = Math.max(wide.n, here + 1);
+			open.filter((o) => o.to === c.id).forEach((o) => {
+				const from = commits[o.from], y0 = end(cy(o.from), !!from.head, 1), y1 = end(cy(r), !!c.head, -1);
+				let d;
+				if (o.fromCol === o.via && o.via === here) d = hop(cx(here), y0, cx(here), y1, 0, 0, "down");
+				else if (o.fromCol !== o.via && (o.via === here || r - o.from < 2)) d = hop(cx(o.fromCol), y0, cx(here), y1, cy(o.from) + 14, 6, "down");
+				else if (o.fromCol === o.via) d = hop(cx(o.via), y0, cx(here), y1, cy(r) - 14, 6, "down");
+				else d = hop(cx(o.fromCol), y0, cx(o.via), cy(o.from) + 28, cy(o.from) + 14, 6, "down") + hop(cx(o.via), cy(o.from) + 28, cx(here), y1, cy(r) - 14, 6, "down");
+				lines.push({
+					d,
+					cat: cat(o.via),
+					top: cy(o.from),
+					bottom: cy(r)
+				});
+			});
+			for (let i = open.length - 1; i >= 0; i--) if (open[i].to === c.id) open.splice(i, 1);
+			waiting.forEach((w, i) => {
+				if (w === c.id) waiting[i] = null;
+			});
+			c.parents.forEach((p, k) => {
+				let via = k === 0 ? here : waiting.indexOf(p);
+				if (via < 0) via = free();
+				waiting[via] = p;
+				wide.n = Math.max(wide.n, via + 1);
+				open.push({
+					from: r,
+					fromCol: here,
+					via,
+					to: p
+				});
+			});
+		});
+		const bottom = commits.length * 28;
+		open.forEach((o) => {
+			const y0 = end(cy(o.from), !!commits[o.from].head, 1);
+			lines.push({
+				d: hop(cx(o.fromCol), y0, cx(o.via), bottom, cy(o.from) + 14, 6, "down"),
+				cat: cat(o.via),
+				top: cy(o.from),
+				bottom
+			});
+		});
+		return {
+			col,
+			lines,
+			lanes: wide.n
+		};
+	}
+	function rowMarks(m, commits, r) {
+		const top = r * 28, w = 24 + (m.lanes - 1) * 16, x = cx(m.col[r]), k = cat(m.col[r]);
+		return {
+			viewBox: `0 ${top} ${w} 28`,
+			lines: m.lines.filter((l) => l.top < top + 28 && l.bottom > top).map((l) => ({
+				cat: l.cat,
+				d: l.d
+			})),
+			ring: commits[r].head ? {
+				cat: k,
+				d: circle(x, cy(r), 7)
+			} : null,
+			node: {
+				cat: k,
+				d: circle(x, cy(r), 4)
+			}
+		};
+	}
+	/** What a row says to a screen reader: the message, then the branches, the checked-out mark, the date and the id. */
+	var spoken = (c) => [
+		c.message,
+		...(c.refs || []).map((n) => `가지 ${n}`),
+		c.head ? "지금 받아 둔 커밋" : "",
+		c.date,
+		`커밋 ${c.id.slice(0, 7)}`
+	].filter(Boolean).join(", ");
 	// src/lib/ui/topics/code.ts
-	var { icon: icon$16, attrs: attrs$13, esc: esc$4, on: on$16 } = UI;
+	var { icon: icon$16, attrs: attrs$13, esc: esc$4, $$: $$$14, on: on$16 } = UI;
 	var change = [{
 		path: "tokens/color.json",
 		uncommitted: true,
@@ -12689,6 +12794,126 @@
 		const open = p.state !== "collapsed";
 		return `<section class="ui-diff-view__file"><button type="button" class="ui-diff-view__head" aria-expanded="${open}">${icon$16("chevron-right")}<span class="ui-diff-view__path">${esc$4(f.path)}</span>${f.uncommitted ? UI.tag("warn", "커밋 안 됨") : ""}</button><div class="ui-diff-view__lines"${open ? "" : " hidden"}>${p.layout === "split" ? split$2(f.lines) : unified(f.lines)}</div></section>`;
 	}).join("")}</div>`;
+	var slice = (mk) => `<svg class="ui-git-graph__graph" viewBox="${mk.viewBox}" aria-hidden="true" focusable="false">${mk.lines.map((l) => `<path class="ui-git-graph__line" data-cat="${l.cat}" d="${l.d}"></path>`).join("")}${mk.ring ? `<path class="ui-git-graph__ring" data-cat="${mk.ring.cat}" d="${mk.ring.d}"></path>` : ""}<path class="ui-git-graph__node" data-cat="${mk.node.cat}" d="${mk.node.d}"></path></svg>`;
+	var gitGraph = (commits, p = {}) => {
+		const { label = "커밋 기록", selected = null, ...v } = {
+			state: "default",
+			...p
+		};
+		const m = layout$1(commits), forced = v.state !== "default" ? 1 : -1;
+		const first = Math.max(0, commits.findIndex((c) => c.id === selected));
+		const rows = commits.map((c, r) => {
+			const k = cat(m.col[r]), refs = (c.refs || []).map((n) => `<span class="ui-tag ui-git-graph__ref" data-tone="neutral" data-cat="${k}"><i class="ui-git-graph__dot" aria-hidden="true"></i>${esc$4(n)}</span>`).join("");
+			return `<li><button type="button" class="ui-git-graph__row" data-commit="${esc$4(c.id)}"${r === forced ? ` data-state="${v.state}"` : ""}${c.id === selected ? " aria-current=\"true\"" : ""} tabindex="${r === first ? 0 : -1}" aria-label="${esc$4(spoken(c))}">${slice(rowMarks(m, commits, r))}<span class="ui-git-graph__message">${refs}<span class="ui-git-graph__text">${esc$4(c.message)}</span></span><span class="ui-git-graph__id">${esc$4(c.id.slice(0, 7))}</span><span class="ui-git-graph__date">${esc$4(c.date)}</span></button></li>`;
+		}).join("");
+		return `<ol ${attrs$13("git-graph", v)} style="--_lanes:${m.lanes}" aria-label="${esc$4(label)}" data-ui="git-graph">${rows}</ol>`;
+	};
+	UI.gitGraph = gitGraph;
+	var hex = (n) => (n * 0x9e3779b1 >>> 0).toString(16).padStart(8, "0").slice(0, 7);
+	var day = (n) => {
+		const d = new Date(Date.UTC(2026, 11, 14 - n));
+		return `${String(d.getUTCMonth() + 1).padStart(2, "0")}.${String(d.getUTCDate()).padStart(2, "0")}`;
+	};
+	var short$1 = [
+		{
+			id: hex(7),
+			parents: [hex(5), hex(6)],
+			message: "단면도 갈래 합치기",
+			date: day(0),
+			refs: ["main"],
+			head: true
+		},
+		{
+			id: hex(6),
+			parents: [hex(4)],
+			message: "단면도 번호 매김",
+			date: day(1),
+			refs: ["feature-a"]
+		},
+		{
+			id: hex(5),
+			parents: [hex(2)],
+			message: "표지 글자 크기 고침",
+			date: day(1)
+		},
+		{
+			id: hex(4),
+			parents: [hex(2)],
+			message: "단면도 추가",
+			date: day(2)
+		},
+		{
+			id: hex(3),
+			parents: [hex(2)],
+			message: "범례 초안",
+			date: day(3),
+			refs: ["feature-b"]
+		},
+		{
+			id: hex(2),
+			parents: [hex(1)],
+			message: "평면도 치수 고침",
+			date: day(4)
+		},
+		{
+			id: hex(1),
+			parents: [],
+			message: "처음 올림",
+			date: day(5)
+		}
+	];
+	var words$1 = [
+		"평면도 치수 고침",
+		"단면도 추가",
+		"범례 순서 바꿈",
+		"표지 글자 크기 고침",
+		"배치도 방위 고침",
+		"목차 쪽 번호 맞춤",
+		"입면도 재료 표시",
+		"사진 설명 다듬음",
+		"도면 목록 정리"
+	];
+	var long = (() => {
+		const made = [{
+			id: hex(100),
+			parents: [],
+			message: "처음 올림",
+			date: day(40)
+		}];
+		let main = hex(100), n = 101;
+		for (let k = 0; k < 9; k++) {
+			const name = `feature-${String.fromCharCode(97 + k)}`, t = 39 - k * 4, a = hex(n++), b = hex(n++), c = hex(n++), merge = hex(n++);
+			made.push({
+				id: a,
+				parents: [main],
+				message: words$1[k],
+				date: day(t)
+			});
+			made.push({
+				id: b,
+				parents: [main],
+				message: words$1[(k + 4) % 9],
+				date: day(t - 1)
+			});
+			made.push({
+				id: c,
+				parents: [a],
+				message: words$1[(k + 2) % 9],
+				date: day(t - 2),
+				refs: [name]
+			});
+			made.push({
+				id: merge,
+				parents: [b, c],
+				message: `${name} 합치기`,
+				date: day(t - 3)
+			});
+			main = merge;
+		}
+		made[made.length - 1].refs = ["main"];
+		made[made.length - 1].head = true;
+		return made.reverse();
+	})();
 	var code = {
 		id: "code",
 		ko: "코드 보기",
@@ -12753,6 +12978,79 @@
 			wide: true,
 			render: (p) => diffView(p),
 			stage: (p) => `<div class="demo-code-frame" data-ui="diff-view">${diffView(p)}</div>`
+		}, {
+			id: "git-graph",
+			ko: "깃 그래프",
+			en: "Git graph",
+			also: [
+				"커밋 그래프",
+				"브랜치 그래프",
+				"커밋 기록"
+			],
+			keywords: [
+				"세로로 이어진 색 선과 점",
+				"갈라졌다 다시 합쳐지는 선",
+				"줄마다 커밋 메시지와 날짜",
+				"가지 이름표",
+				"저장소 기록"
+			],
+			use: "저장소의 커밋을 최신부터 보이고, 가지와 합치기를 선으로 이어 하나를 고르게 할 때.",
+			diff: {
+				timeline: "가지와 합치기를 선으로 잇고 줄을 고른다",
+				"lane-graph": "화면용. 날짜 축 대신 커밋 한 줄씩, 고를 수 있다"
+			},
+			props: { state: [
+				"default",
+				"hover",
+				"focus",
+				"selected"
+			] },
+			parts: {
+				줄: "row",
+				그래프: "graph",
+				선: "line",
+				점: "node",
+				고리: "ring",
+				가지이름: "ref",
+				메시지: "message",
+				커밋번호: "id",
+				날짜: "date"
+			},
+			slots: {},
+			tokens: [
+				"color/category-1",
+				"color/category-2",
+				"color/category-3",
+				"color/category-4",
+				"color/category-5",
+				"color/category-6",
+				"color/category-7",
+				"color/category-8",
+				"color/category-9",
+				"color/category-10",
+				"color/category-11",
+				"color/category-12",
+				"color/hover",
+				"color/selected",
+				"color/ink",
+				"color/ink-2",
+				"color/ink-3",
+				"type/label",
+				"type/small",
+				"font/mono",
+				"line/strong",
+				"radius/s",
+				"radius/pill",
+				"space/1",
+				"space/2",
+				"motion/fast"
+			],
+			wide: true,
+			render: (p) => gitGraph(short$1, p),
+			stage: (p) => `<div class="demo-code-frame">${gitGraph(long, {
+				...p,
+				selected: long[2].id
+			})}</div>`
 		}]
 	};
 	UI.part("diff-view", (el) => on$16(el, "click", (e) => {
@@ -12762,6 +13060,40 @@
 		h.setAttribute("aria-expanded", String(open));
 		h.nextElementSibling.hidden = !open;
 	}));
+	UI.part("git-graph", (el) => {
+		const rows = () => $$$14(".ui-git-graph__row", el);
+		const go = (r) => {
+			rows().forEach((x) => x.tabIndex = x === r ? 0 : -1);
+			r.focus();
+		};
+		on$16(el, "click", (e) => {
+			const r = e.target.closest(".ui-git-graph__row");
+			if (!r) return;
+			rows().forEach((x) => x.removeAttribute("aria-current"));
+			r.setAttribute("aria-current", "true");
+			go(r);
+			el.dispatchEvent(new CustomEvent("ui-pick", {
+				bubbles: true,
+				detail: r
+			}));
+		});
+		on$16(el, "keydown", (e) => {
+			const r = e.target.closest(".ui-git-graph__row");
+			if (!r) return;
+			const list = rows(), i = list.indexOf(r), page = Math.max(1, Math.floor(el.clientHeight / r.offsetHeight) - 1);
+			const to = {
+				ArrowDown: i + 1,
+				ArrowUp: i - 1,
+				Home: 0,
+				End: list.length - 1,
+				PageDown: i + page,
+				PageUp: i - page
+			}[e.key];
+			if (to == null) return;
+			e.preventDefault();
+			go(list[Math.max(0, Math.min(list.length - 1, to))]);
+		});
+	});
 	// src/lib/ui/topics/layout.ts
 	var { icon: icon$15, attrs: attrs$12, pic: pic$5, $: $$15, $$: $$$13, on: on$15 } = UI;
 	var read$1 = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim().replace(/px$/, "");
@@ -24343,20 +24675,11 @@
 		g.setAttribute("role", "button");
 		g.setAttribute("tabindex", "0");
 	}
-	function hop(x0, y0, x1, y1, xm, rr) {
-		if (y0 === y1) return "M" + x0 + "," + y0 + "H" + x1;
-		const dir = y1 > y0 ? 1 : -1;
-		rr = Math.min(rr, Math.abs(y1 - y0) / 2);
-		return "M" + x0 + "," + y0 + "H" + (xm - rr) + "Q" + xm + "," + y0 + " " + xm + "," + (y0 + dir * rr) + "V" + (y1 - dir * rr) + "Q" + xm + "," + y1 + " " + (xm + rr) + "," + y1 + "H" + x1;
-	}
-	function circle(x, y, r) {
-		return "M" + (x - r) + "," + y + "a" + r + "," + r + " 0 1,0 " + 2 * r + ",0a" + r + "," + r + " 0 1,0 " + -2 * r + ",0z";
-	}
 	function cross(g, x, y, d, cat) {
 		return el("path", {
 			class: "layout-lane-graph__cross",
 			"data-cat": cat,
-			d: "M" + (x - d) + "," + (y - d) + "L" + (x + d) + "," + (y + d) + "M" + (x - d) + "," + (y + d) + "L" + (x + d) + "," + (y - d)
+			d: cross$1(x, y, d)
 		}, g);
 	}
 	function prepare(data) {
