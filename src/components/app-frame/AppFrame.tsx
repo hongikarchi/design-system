@@ -3,38 +3,57 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/navigation.css';
 import { cx, dataProps } from '../../lib/ui/react';
 
-/** 앱 틀 (App frame): the window of a program. It fills the window: the side column the full height, the top bar over
-    the screen, and only the screen (and a column that runs long) scrolls. The screen and the aside stack what is put
-    in them in a column, a role gap apart, so a page needs no layout code; a StickyHeader put first in the screen is
-    its title row. Registry: `app-frame` in src/lib/ui/topics/navigation.ts. */
+/** 앱 틀 (App frame): the window of a program or a web screen. It fills the window and only the screen (and a column
+    that runs long) scrolls. The screen and the aside stack what is put in them in a column, a role gap apart, so a page
+    needs no layout code; a StickyHeader put first in the screen is its title row.
+    Two forms (`form`): the PC form is the rail, the side column, the top bar over the screen and the aside; the phone
+    form is the top bar, the one screen and the tab bar at the bottom, and shows no rail, side column or aside (the page
+    puts the list or the detail into the screen, with a BackNavigation first in the top bar a level down). `auto`
+    switches between them at `--screen-pc-from`, in CSS alone.
+    Registry: `app-frame` in src/lib/ui/topics/navigation.ts. */
 export interface AppFrameProps extends HTMLAttributes<HTMLDivElement> {
-  /** A column at the right, `--screen-aside` wide, filled with `asideContent`. */
+  /** The form: `pc` (the default), `phone`, or `auto` (phone below `--screen-pc-from`, PC from it up). */
+  form?: 'pc' | 'phone' | 'auto';
+  /** A column at the right, `--screen-aside` wide, filled with `asideContent`. PC form only. */
   aside?: 'none' | 'right';
-  /** The side column (`--screen-side` wide): the places of the program, a nav. */
+  /** An icon rail at the far left, `--screen-rail` wide, filled with `railContent` (a TabBar with `side="left"`).
+      PC form only. */
+  rail?: 'false' | 'true';
+  /** The side column (`--screen-side` wide): the places of the program, a nav. PC form only. */
   side?: ReactNode;
-  /** The top bar over the screen. */
+  /** The top bar over the screen; on a phone, the screen's sticky header. */
   topBar?: ReactNode;
   /** The column at the right, shown with `aside="right"`. */
   asideContent?: ReactNode;
+  /** The icon rail, shown with `rail="true"`. */
+  railContent?: ReactNode;
+  /** The tab bar at the bottom of the phone form (a TabBar with `side="bottom"`); not drawn with `form="pc"`. */
+  tabBar?: ReactNode;
   /** The screen. */
   children?: ReactNode;
 }
 
 export function AppFrame({
+  form = 'pc',
   aside = 'none',
+  rail = 'false',
   side,
   topBar,
   asideContent,
+  railContent,
+  tabBar,
   children,
   className,
   ...rest
 }: AppFrameProps) {
   return (
-    <div className={cx('ui-app-frame', className)} {...dataProps({ aside })} {...rest}>
+    <div className={cx('ui-app-frame', className)} {...dataProps({ form, aside, rail })} {...rest}>
+      {rail === 'true' && <div className="ui-app-frame__rail">{railContent}</div>}
       <nav className="ui-app-frame__side">{side}</nav>
       <header className="ui-app-frame__top">{topBar}</header>
       <main className="ui-app-frame__screen">{children}</main>
       {aside === 'right' && <aside className="ui-app-frame__aside">{asideContent}</aside>}
+      {form !== 'pc' && <div className="ui-app-frame__tab-bar">{tabBar}</div>}
     </div>
   );
 }

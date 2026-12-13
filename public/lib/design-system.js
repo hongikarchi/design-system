@@ -8652,10 +8652,21 @@
 		"부품",
 		"활동"
 	];
-	var appFrame = (p, live = false) => `<div ${attrs$19("app-frame", p)} data-static${live ? " data-ui=\"navigation-frame\"" : ""}>
+	var appFrame = (p, live = false) => `<div ${attrs$19("app-frame", p)} data-static${live ? " data-ui=\"navigation-frame\"" : ""}>${p.rail === "true" ? `<div class="ui-app-frame__rail">${tabBar({
+		labels: "false",
+		badge: "false",
+		side: "left"
+	})}</div>` : ""}
     <nav class="ui-app-frame__side" aria-label="곳" data-ui="pick">${framePlaces.map((t, i) => `<button type="button" class="ui-opt" data-pick${i === 1 ? " aria-current=\"page\"" : ""}>${t}</button>`).join("")}</nav>
-    <header class="ui-app-frame__top"><b>${framePlaces[1]}</b></header>
-    <main class="ui-app-frame__screen"><i class="demo-lines"></i></main>${p.aside === "right" ? "<aside class=\"ui-app-frame__aside\" aria-label=\"자세히\"><i class=\"demo-lines\"></i></aside>" : ""}
+    <header class="ui-app-frame__top">${p.form === "phone" ? back({
+		type: "arrow",
+		state: "default"
+	}) : ""}<b>${framePlaces[1]}</b></header>
+    <main class="ui-app-frame__screen"><i class="demo-lines"></i></main>${p.aside === "right" ? "<aside class=\"ui-app-frame__aside\" aria-label=\"자세히\"><i class=\"demo-lines\"></i></aside>" : ""}${p.form === "pc" ? "" : `<div class="ui-app-frame__tab-bar">${tabBar({
+		labels: "true",
+		badge: "false",
+		side: "bottom"
+	})}</div>`}
   </div>`;
 	var navigation = {
 		id: "navigation",
@@ -9183,49 +9194,80 @@
 				also: [
 					"앱 셸",
 					"앱 레이아웃",
-					"창 틀"
+					"창 틀",
+					"웹 화면 틀",
+					"반응형 틀",
+					"휴대폰 틀"
 				],
 				keywords: [
 					"왼쪽 메뉴 기둥과 위 막대",
 					"관리 프로그램의 바깥 틀",
 					"옆 기둥, 위 줄, 가운데 화면",
-					"가운데만 스크롤되는 창"
+					"가운데만 스크롤되는 창",
+					"휴대폰에서는 아래 탭, 넓은 화면에서는 옆 기둥",
+					"창이 좁아지면 휴대폰 모양이 되는 틀"
 				],
-				use: "프로그램 창의 옆 기둥, 위 막대, 화면을 한 틀에 세울 때. 화면 안의 부품은 틀이 세로로 쌓고, 맨 앞의 스티키 헤더가 화면 제목 줄이 된다.",
+				use: "프로그램 창이나 웹 화면의 바깥 틀을 세울 때. 넓은 화면은 아이콘 줄, 옆 기둥, 위 막대, 화면, 오른쪽 판이고, 휴대폰은 위 막대, 화면 하나, 아래 탭 막대다. 화면 안의 부품은 틀이 세로로 쌓고, 맨 앞의 스티키 헤더가 화면 제목 줄이 된다.",
 				diff: {
 					"sidebar-layout": "그 모양을 쓰는 부품. 창을 채우고 화면만 스크롤된다",
 					drawer: "옆 기둥이 늘 서 있다",
-					"tab-bar": "갈래가 아이콘이 아니라 옆 기둥의 목록"
+					"tab-bar": "틀이 탭 바를 아이콘 줄과 아래 막대 자리에 담는다"
 				},
-				props: { aside: ["none", "right"] },
+				props: {
+					form: [
+						"pc",
+						"phone",
+						"auto"
+					],
+					aside: ["none", "right"],
+					rail: ["false", "true"]
+				},
 				labels: {
+					form: "모양",
+					pc: "넓은 화면",
+					phone: "휴대폰",
+					auto: "창 폭 따라",
 					aside: "오른쪽 판",
 					none: "없음",
-					right: "오른쪽"
+					right: "오른쪽",
+					rail: "아이콘 줄",
+					false: "없음",
+					true: "있음"
 				},
 				parts: {
+					"아이콘 줄": "rail",
 					"옆 기둥": "side",
 					"위 막대": "top-bar",
 					화면: "screen",
-					"오른쪽 판": "aside"
+					"오른쪽 판": "aside",
+					"아래 탭 막대": "tab-bar"
 				},
 				slots: {
 					children: "screen",
 					props: [
 						"side",
 						"top-bar",
-						"aside"
+						"aside",
+						"rail",
+						"tab-bar"
 					]
 				},
 				tokens: [
-					"screen/side",
-					"screen/aside",
 					"color/ground",
+					"color/surface",
 					"color/ground-2",
 					"color/line",
-					"line/hair",
+					"type/small",
+					"space/1",
+					"space/2",
 					"space/3",
-					"space/4"
+					"space/4",
+					"radius/s",
+					"line/hair",
+					"screen/rail",
+					"screen/side",
+					"screen/aside",
+					"screen/phone"
 				],
 				wide: true,
 				render: (p) => appFrame(p),
@@ -9279,9 +9321,9 @@
 			el.dataset.scrolled = String(box.scrollTop > 0);
 		});
 	});
-	UI.part("navigation-frame", (el) => on$22($$21(".ui-app-frame__side", el), "click", (e) => {
-		const b = e.target.closest(".ui-opt");
-		if (b) $$21(".ui-app-frame__top b", el).textContent = b.textContent;
+	UI.part("navigation-frame", (el) => on$22(el, "click", (e) => {
+		const b = e.target.closest(".ui-opt, .ui-tab-bar__item");
+		if (b) $$21(".ui-app-frame__top b", el).textContent = b.textContent.trim() || b.getAttribute("aria-label");
 	}));
 	UI.part("navigation-add", (el) => {
 		const list = $$21("ul", el);
