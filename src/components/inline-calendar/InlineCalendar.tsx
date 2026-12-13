@@ -53,8 +53,28 @@ export interface InlineCalendarProps extends Omit<HTMLAttributes<HTMLDivElement>
   events?: Record<string, string>;
   /** Today, marked on the grid; the real today when left out. */
   today?: string;
+  /** `range` chooses a start and an end instead of one day (the date range picker's grid): the days between them
+      share the selected ground. The first press sets the start; the next sets the end, or becomes the start when it
+      is earlier; a press after a whole range starts a new one. */
+  mode?: 'single' | 'range';
+  /** In range mode, the chosen range (`to` left out while the end is being chosen). Given, it is controlled; left
+      out, the calendar keeps its own from `defaultRange`. */
+  range?: DateRange;
+  defaultRange?: DateRange;
+  /** In range mode, called with the range after each press. */
+  onRangeChange?: (range: DateRange) => void;
   ref?: Ref<HTMLDivElement>;
 }
+
+/** A range of days, `YYYY-MM-DD`; `to` is left out while the end is being chosen. */
+export interface DateRange {
+  from?: string;
+  to?: string;
+}
+
+/** The range after a press on day `s`, as the registry's calendar picks it. */
+export const nextRange = ({ from, to }: DateRange, s: string): DateRange =>
+  !from || to ? { from: s } : s < from ? { from: s, to: from } : { from, to: s };
 
 export function InlineCalendar({
   dots = 'true',
@@ -66,12 +86,21 @@ export function InlineCalendar({
   onMonthChange,
   events = {},
   today = iso(new Date()),
+  mode = 'single',
+  range,
+  defaultRange = {},
+  onRangeChange,
   className,
   ...rest
 }: InlineCalendarProps) {
+  const ranged = mode === 'range';
   const [ownValue, setOwnValue] = useState(defaultValue);
-  const chosen = value ?? ownValue;
-  const [ownMonth, setOwnMonth] = useState(defaultMonth ?? (chosen ?? today).slice(0, 7));
+  const chosen = ranged ? undefined : (value ?? ownValue);
+  const [ownRange, setOwnRange] = useState(defaultRange);
+  const span = ranged ? (range ?? ownRange) : {};
+  const [ownMonth, setOwnMonth] = useState(
+    defaultMonth ?? (chosen ?? span.from ?? today).slice(0, 7),
+  );
   /* a controlled day set from outside (a date typed in a field) brings its month into view when the month is the
      calendar's own; checked while rendering, as React's "store the previous value" pattern */
   const [seen, setSeen] = useState(value);
@@ -79,6 +108,13 @@ export function InlineCalendar({
     setSeen(value);
     if (month === undefined && value && value.slice(0, 7) !== ownMonth)
       setOwnMonth(value.slice(0, 7));
+  }
+  /* the same for a controlled range set from outside: its start's month comes into view */
+  const [seenFrom, setSeenFrom] = useState(range?.from);
+  if (range?.from !== seenFrom) {
+    setSeenFrom(range?.from);
+    if (month === undefined && range?.from && range.from.slice(0, 7) !== ownMonth)
+      setOwnMonth(range.from.slice(0, 7));
   }
   const shown = month ?? ownMonth;
   const grid = useRef<HTMLDivElement>(null);
@@ -95,8 +131,14 @@ export function InlineCalendar({
     onMonthChange?.(m);
   };
   const choose = (s: string) => {
-    if (value === undefined) setOwnValue(s);
-    onChange?.(s);
+    if (ranged) {
+      const next = nextRange(span, s);
+      if (range === undefined) setOwnRange(next);
+      onRangeChange?.(next);
+    } else {
+      if (value === undefined) setOwnValue(s);
+      onChange?.(s);
+    }
     if (s.slice(0, 7) !== shown) {
       focusNext.current = s;
       goMonth(s.slice(0, 7));
@@ -132,7 +174,11 @@ export function InlineCalendar({
     <div
       className={cx('ui-inline-calendar', className)}
       data-month={shown}
-      {...dataProps({ value: chosen, dots: marked ? '' : undefined })}
+      {...dataProps({
+        value: chosen,
+        ...(ranged ? { mode, from: span.from, to: span.to } : {}),
+        dots: marked ? '' : undefined,
+      })}
       {...rest}
     >
       <div className="ui-inline-calendar__head">
@@ -165,6 +211,8 @@ export function InlineCalendar({
         {days.map((d) => {
           const s = iso(d);
           const ev = marked ? events[s] : undefined;
+          const inside = !!(span.from && span.to && s >= span.from && s <= span.to);
+          const edge = span.from === s ? 'start' : span.to === s ? 'end' : undefined;
           return (
             <button
               key={s}
@@ -173,8 +221,10 @@ export function InlineCalendar({
               data-date={s}
               {...(d.getMonth() !== m ? { 'data-outside': '' } : {})}
               {...(s === today ? { 'data-today': '', 'aria-current': 'date' as const } : {})}
+              {...(inside ? { 'data-in': '' } : {})}
+              {...(edge ? { 'data-edge': edge } : {})}
               {...(ev ? { 'data-dot': '', title: ev } : {})}
-              aria-pressed={s === chosen}
+              aria-pressed={s === chosen || !!edge}
               aria-label={long(d) + (ev ? ', ' + ev : '')}
               onClick={() => choose(s)}
               onKeyDown={keys}
