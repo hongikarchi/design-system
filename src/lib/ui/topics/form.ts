@@ -1,5 +1,6 @@
 /* Topic: 입력 폼 (Form). Registry and behaviour; the look is in form.css. A model topic. */
 import { UI, type Topic, type El, type Props } from '../ui';
+import { pastComma, plainNumber, rangeError, tidyNumber } from '../number-text';
 
 const { icon, attrs, esc, $, $$, on } = UI;
 const off = (p: Props) => (p.state === 'disabled' ? ' disabled' : '');
@@ -20,6 +21,15 @@ const radio = (p: Props, text: string, name: string) =>
 const toggle = (p: Props, text: string) =>
   `<label ${attrs('switch', p)}><input type="checkbox" role="switch"${p.checked === 'true' ? ' checked' : ''}${off(p)}><span class="ui-switch__track"></span><span>${text}</span></label>`;
 
+/* number-field: a whole number grouped by threes, the unit after it inside the well.
+   The specimen allows up to 1,000,000; the error state shows a value past it. The helper line keeps
+   its usual text in data-note while it shows an error, so it comes back once the value is right. */
+const numberField = (p: Props) => {
+  const error = p.state === 'error',
+    note = '건축물대장에 적힌 연면적';
+  return `<label ${attrs('number-field', p)} data-ui="number-field" data-max="1000000"><span class="ui-label">연면적</span><span class="ui-number-field__box"><input class="ui-input" type="text" inputmode="numeric" autocomplete="off" value="${error ? '1,250,000' : '12,480'}"${error ? ' aria-invalid="true"' : ''}${off(p)}${p.state === 'readonly' ? ' readonly' : ''}><span class="ui-number-field__unit">㎡</span></span><span class="ui-help"${error ? ` data-tone="error" data-note="${note}"` : ''}>${error ? icon('alert', 's') + '1,000,000보다 클 수 없습니다' : note}</span></label>`;
+};
+
 export const form: Topic = {
   id: 'form',
   ko: '입력 폼',
@@ -34,7 +44,7 @@ export const form: Topic = {
       also: ['인풋', '입력창', '입력 칸'],
       keywords: ['글자 넣는 칸', '한 줄 입력', '네모 칸에 글쓰기', '이름 적는 곳'],
       use: '한 줄짜리 글을 받을 때.',
-      diff: { 'text-area': '한 줄만 받는다' },
+      diff: { 'text-area': '한 줄만 받는다', 'number-field': '아무 글이나 받는다' },
       props: { state: ['default', 'hover', 'focus', 'error', 'disabled', 'readonly'] },
       parts: { 라벨: 'label', 플레이스홀더: 'placeholder', 도움말: 'helper-text' },
       slots: { props: ['label', 'helper-text'] },
@@ -318,7 +328,10 @@ export const form: Topic = {
       also: ['스테퍼', '넘버 인풋', '증감 버튼'],
       keywords: ['빼기 더하기 단추 사이 숫자', '수량 고르기', '하나씩 올리기'],
       use: '작은 수를 하나씩 올리고 내릴 때.',
-      diff: { 'step-indicator': '이름만 비슷하다. 이쪽은 수를 바꾼다' },
+      diff: {
+        'step-indicator': '이름만 비슷하다. 이쪽은 수를 바꾼다',
+        'number-field': '작은 수를 단추로 하나씩 바꾼다',
+      },
       props: { state: ['default', 'minimum', 'disabled'] },
       labels: { minimum: '가장 작은 값' },
       tokens: [
@@ -337,6 +350,43 @@ export const form: Topic = {
       ],
       render: (p) =>
         `<div ${attrs('number-stepper', p)} data-ui="number-stepper" data-min="1" data-max="20"><button type="button" aria-label="하나 줄이기"${off(p)}>${icon('minus')}</button><input inputmode="numeric" value="${p.state === 'minimum' ? 1 : 2}" aria-label="부수"${off(p)}><button type="button" aria-label="하나 늘리기"${off(p)}>${icon('plus')}</button></div>`,
+    },
+    {
+      id: 'number-field',
+      ko: '숫자 필드',
+      en: 'Number field',
+      also: ['숫자 입력 칸', '단위 입력 칸', '금액 입력 칸'],
+      keywords: ['단위가 붙은 숫자 칸', '세 자리마다 쉼표', '면적 적는 칸', '금액 적는 곳'],
+      use: '정수를 받을 때. 세 자리마다 쉼표를 찍고 뒤에 단위를 붙인다.',
+      diff: {
+        'text-field': '숫자만 받고 단위가 붙는다',
+        'number-stepper': '큰 수를 바로 적는다',
+      },
+      props: { state: ['default', 'hover', 'focus', 'error', 'disabled', 'readonly'] },
+      parts: { 라벨: 'label', 값: 'value', 단위: 'unit', 도움말: 'helper-text' },
+      slots: { props: ['label', 'unit', 'helper-text'] },
+      tokens: [
+        'color/surface',
+        'color/ground-2',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'color/ink-4',
+        'color/line',
+        'color/line-2',
+        'color/danger',
+        'type/body',
+        'type/label',
+        'type/small',
+        'space/1',
+        'space/2',
+        'size/control',
+        'radius/s',
+        'line/hair',
+        'motion/fast',
+      ],
+      wide: true,
+      render: (p) => numberField(p),
     },
     {
       id: 'file-upload',
@@ -578,6 +628,79 @@ UI.part('number-stepper', (el) => {
     }
   });
   set(+input.value);
+});
+
+/* number-field: a whole number, grouped by threes as it is typed; what is taken and refused is
+   number-text.ts, shared with the React component. A refused entry leaves the value and the helper
+   line says why. On leaving the field the value is checked against data-min and data-max; a value
+   outside them is marked (aria-invalid) and the line says the limit. The plain number, without
+   commas, is on the input as data-value. */
+UI.part('number-field', (el) => {
+  const input = $('input', el),
+    unit = $('.ui-number-field__unit', el);
+  let help = $('.ui-help', el);
+  if (!help) {
+    help = document.createElement('span');
+    help.className = 'ui-help';
+    el.append(help);
+  }
+  help.setAttribute('aria-live', 'polite'); /* the reason is said when it appears */
+  const min = el.dataset.min ? Number(el.dataset.min) : 0,
+    max = el.dataset.max ? Number(el.dataset.max) : Infinity,
+    note: string = help.dataset.tone === 'error' ? (help.dataset.note ?? '') : help.innerHTML;
+  const say = (text: string) => {
+    help.dataset.tone = 'error';
+    help.innerHTML = icon('alert', 's') + text;
+  };
+  const quiet = () => {
+    delete help.dataset.tone;
+    help.innerHTML = note;
+  };
+  const check = () => {
+    if (plainNumber(input.value) === null) input.value = '';
+    const wrong = rangeError(input.value, min, max);
+    if (wrong) {
+      input.setAttribute('aria-invalid', 'true');
+      say(wrong);
+    } else {
+      input.removeAttribute('aria-invalid');
+      quiet();
+      if (el.dataset.state === 'error') el.dataset.state = 'default';
+    }
+  };
+  let last: string = input.value;
+  const sync = () => {
+    const raw: string = input.value;
+    const r = tidyNumber(raw, input.selectionStart ?? raw.length, min, last);
+    input.value = last = r.text;
+    input.dataset.value = r.text.replace(/,/g, '');
+    if (document.activeElement === input) input.setSelectionRange(r.caret, r.caret);
+    if (r.refused) say(r.refused);
+    else if (input.getAttribute('aria-invalid') === 'true') check();
+    else quiet();
+  };
+  on(input, 'input', (e) => {
+    if (!e.isComposing) sync();
+  });
+  on(input, 'compositionend', sync);
+  on(input, 'keydown', (e) => {
+    const at = input.selectionStart;
+    if (at === null || at !== input.selectionEnd) return;
+    const to = pastComma(input.value, at, e.key);
+    if (to !== null) input.setSelectionRange(to, to);
+  });
+  on(input, 'change', check);
+  sync();
+  if (input.value) check();
+  /* the digits stop before the unit, however long it is, also once a hidden field is shown */
+  if (unit) {
+    const fit = () => {
+      const w = unit.getBoundingClientRect().width;
+      if (w) el.style.setProperty('--_unit', w + 'px');
+    };
+    new ResizeObserver(fit).observe(unit);
+    fit();
+  }
 });
 
 /* file-upload: shows the chosen or dropped file; the cross brings the dropzone back */

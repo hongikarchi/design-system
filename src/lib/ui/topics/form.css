@@ -42,7 +42,8 @@
 }
 .ui-input:hover,
 .ui-input[data-state='hover'],
-[data-state='hover'] > .ui-input {
+[data-state='hover'] > .ui-input,
+[data-state='hover'] > .ui-number-field__box > .ui-input {
   border-color: var(--color-ink-4);
 }
 .ui-input[aria-invalid='true'],
@@ -568,6 +569,48 @@
 }
 .ui-number-stepper[data-state='disabled'] {
   opacity: 0.45;
+}
+
+/* ===== number-field · 숫자 필드 =====
+   Figma: Form / Number field   State=Default|Hover|Focus|Error|Disabled|Readonly
+   A text field for a whole number: the digits right-aligned in tabular figures and grouped by
+   threes, the unit after them inside the well. Focused: the caret and a darker hairline, no ring. */
+.ui-number-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  min-width: 0;
+}
+.ui-number-field__box {
+  position: relative;
+  display: block;
+}
+.ui-number-field__box > .ui-input {
+  padding-right: calc(var(--space-2) + var(--_unit, 1.25rem) + var(--space-1));
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.ui-number-field__unit {
+  position: absolute;
+  top: 0;
+  right: var(--space-2);
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  font-size: var(--type-body);
+  color: var(--color-ink-3);
+  pointer-events: none;
+}
+.ui-number-field:focus-within .ui-input:not([aria-invalid='true'], :read-only),
+.ui-number-field[data-state='focus'] .ui-input {
+  border-color: var(--color-ink-4);
+}
+.ui-number-field[data-state='focus'] {
+  outline: 0;
+}
+.ui-number-field:has(.ui-input:disabled) .ui-number-field__unit {
+  color: var(--color-ink-4);
 }
 
 /* ===== file-upload · 파일 업로드 =====

@@ -35,6 +35,7 @@
     "src/components/locked-state": "locked-state",
     "src/components/modal": "modal",
     "src/components/no-search-results": "no-search-results",
+    "src/components/number-field": "number-field",
     "src/components/popover": "popover",
     "src/components/progress-bar": "progress-bar",
     "src/components/radio": "radio",
