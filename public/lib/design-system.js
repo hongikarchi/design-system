@@ -2740,15 +2740,19 @@
 					"올리기"
 				],
 				use: "파일을 끌어다 놓거나 골라서 올릴 때.",
-				props: { state: [
-					"default",
-					"hover",
-					"dragover",
-					"filled"
-				] },
+				props: {
+					state: [
+						"default",
+						"hover",
+						"dragover",
+						"filled"
+					],
+					disabled: ["false", "true"]
+				},
 				labels: {
 					dragover: "끌어 올림",
-					filled: "올린 뒤"
+					filled: "올린 뒤",
+					disabled: "쓸 수 없음"
 				},
 				parts: {
 					"놓는 곳": "dropzone",
@@ -2758,12 +2762,14 @@
 				slots: { props: ["hint"] },
 				tokens: [
 					"color/surface",
+					"color/ground-2",
 					"color/hover",
 					"color/press",
 					"color/ink",
 					"color/ink-3",
 					"color/ink-4",
 					"color/line",
+					"color/line-2",
 					"color/accent-muted",
 					"color/accent-subtle",
 					"color/focus",
@@ -2779,7 +2785,7 @@
 					"motion/fast"
 				],
 				wide: true,
-				render: (p) => p.state === "filled" ? `<div ${attrs$27("file-upload", p)}><span class="ui-file-upload__file">${icon$30("file")}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기">${icon$30("close", "s")}</button></span></div>` : `<label ${attrs$27("file-upload", p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple>${icon$30("upload")}<span class="ui-file-upload__text">끌어다 놓거나 <u>파일 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`
+				render: (p) => p.state === "filled" ? `<div ${attrs$27("file-upload", p)}><span class="ui-file-upload__file">${icon$30("file")}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기"${p.disabled === "true" ? " disabled" : ""}>${icon$30("close", "s")}</button></span></div>` : `<label ${attrs$27("file-upload", p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple${p.disabled === "true" ? " disabled" : ""}>${icon$30("upload")}<span class="ui-file-upload__text">끌어다 놓거나 <u>파일 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`
 			},
 			{
 				id: "color-picker",
@@ -3044,6 +3050,7 @@
 		}
 	});
 	UI.part("file-upload", (el) => {
+		const off = () => el.dataset.disabled === "true";
 		$$29("input", el);
 		const empty = el.innerHTML;
 		const size = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + "MB" : Math.max(1, Math.round(b / 1024)) + "KB";
@@ -3058,6 +3065,10 @@
 		});
 		on$30(el, "dragover", (e) => {
 			e.preventDefault();
+			if (off()) {
+				e.dataTransfer.dropEffect = "none";
+				return;
+			}
 			if (el.dataset.state !== "filled") el.dataset.state = "dragover";
 		});
 		on$30(el, "dragleave", () => {
@@ -3065,6 +3076,7 @@
 		});
 		on$30(el, "drop", (e) => {
 			e.preventDefault();
+			if (off()) return;
 			el.dataset.state = "default";
 			show(e.dataTransfer.files);
 		});
@@ -3074,6 +3086,7 @@
 				return;
 			}
 			e.preventDefault();
+			if (off()) return;
 			el.innerHTML = empty;
 			el.dataset.state = "default";
 		});

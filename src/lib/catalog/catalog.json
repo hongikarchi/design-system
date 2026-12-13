@@ -2612,6 +2612,10 @@
                 "Hover",
                 "Dragover",
                 "Filled"
+              ],
+              "Disabled": [
+                "False",
+                "True"
               ]
             }
           },
@@ -2623,11 +2627,16 @@
                 "hover",
                 "dragover",
                 "filled"
+              ],
+              "data-disabled": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
-            "state": "default"
+            "state": "default",
+            "disabled": "false"
           },
           "parts": {
             "놓는 곳": "dropzone",
@@ -2641,12 +2650,14 @@
           },
           "tokens": [
             "color/surface",
+            "color/ground-2",
             "color/hover",
             "color/press",
             "color/ink",
             "color/ink-3",
             "color/ink-4",
             "color/line",
+            "color/line-2",
             "color/accent-muted",
             "color/accent-subtle",
             "color/focus",

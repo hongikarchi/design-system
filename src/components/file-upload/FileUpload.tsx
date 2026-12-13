@@ -33,6 +33,9 @@ export interface FileUploadProps extends Omit<HTMLAttributes<HTMLElement>, 'onCh
   /** A shown state, for pictures; on a live screen hover comes from CSS, `dragover` from a drag over the root and
       `filled` from the files. */
   state?: 'default' | 'hover' | 'dragover' | 'filled';
+  /** Turned off: the input and the cross are the elements' own `disabled`, a drop is refused, and it is drawn
+      turned off, with or without a file shown. */
+  disabled?: boolean;
   /** What may be uploaded, under the words (types, size). */
   hint?: ReactNode;
   /** The files shown. Given, they are controlled; left out, the upload keeps the ones chosen or dropped. */
@@ -48,6 +51,7 @@ export interface FileUploadProps extends Omit<HTMLAttributes<HTMLElement>, 'onCh
 
 export function FileUpload({
   state = 'default',
+  disabled = false,
   hint,
   files,
   onFiles,
@@ -84,7 +88,7 @@ export function FileUpload({
     return (
       <div
         className={cx('ui-file-upload', className)}
-        {...dataProps({ state: 'filled' })}
+        {...dataProps({ state: 'filled', disabled: String(disabled) })}
         onDragOver={onDragOver}
         onDragLeave={onDragLeave}
         onDrop={onDrop}
@@ -101,6 +105,7 @@ export function FileUpload({
             <button
               type="button"
               aria-label={`${first.name} 빼기`}
+              disabled={disabled}
               onClick={() => {
                 refocus.current = true;
                 if (files === undefined) setOwn([]);
@@ -116,11 +121,12 @@ export function FileUpload({
   return (
     <label
       className={cx('ui-file-upload', className)}
-      {...dataProps({ state: over ? 'dragover' : state })}
+      {...dataProps({ state: over ? 'dragover' : state, disabled: String(disabled) })}
       onDragOver={(e: DragEvent<HTMLElement>) => {
         onDragOver?.(e);
         e.preventDefault();
-        setOver(true);
+        if (disabled) e.dataTransfer.dropEffect = 'none';
+        else setOver(true);
       }}
       onDragLeave={(e: DragEvent<HTMLElement>) => {
         onDragLeave?.(e);
@@ -130,7 +136,7 @@ export function FileUpload({
         onDrop?.(e);
         e.preventDefault();
         setOver(false);
-        take(e.dataTransfer.files);
+        if (!disabled) take(e.dataTransfer.files);
       }}
       {...rest}
     >
@@ -141,6 +147,7 @@ export function FileUpload({
         multiple={multiple}
         accept={accept}
         name={name}
+        disabled={disabled}
         onChange={(e: ChangeEvent<HTMLInputElement>) => take(e.target.files)}
       />
       {uiIcon('upload')}
