@@ -47,6 +47,7 @@
     "src/components/no-search-results": "no-search-results",
     "src/components/number-field": "number-field",
     "src/components/password-field": "password-field",
+    "src/components/photo-attachment": "photo-attachment",
     "src/components/popover": "popover",
     "src/components/progress-bar": "progress-bar",
     "src/components/radio": "radio",

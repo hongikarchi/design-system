@@ -12403,6 +12403,31 @@
 		return `<div ${attrs$14("file-path", p)} data-ui="file-path" data-path="${esc$5(full)}">${icon$17(folder ? "folder" : "file")}<code class="ui-file-path__path" title="${esc$5(full)}"><span class="ui-file-path__dir">${esc$5(dir)}</span><span class="ui-file-path__name"><span class="ui-file-path__head">${esc$5(head)}</span><span class="ui-file-path__tail">${esc$5(tail)}</span></span></code>${button}<span class="ui-file-path__note">${esc$5(noteText)}</span></div>`;
 	};
 	UI.filePath = filePath;
+	var attachSaid = {
+		done: "올렸습니다",
+		uploading: "",
+		failed: "올리지 못했습니다"
+	};
+	var photoAttachment = (p, name = "남쪽 입면.jpg", fileSize = "1.8MB", at = 45) => {
+		const up = p.state === "uploading", failed = p.state === "failed";
+		const line = up ? `<div class="ui-progress-bar" data-type="determinate" data-size="s"><span class="ui-progress-bar__label">올리는 중</span><output class="ui-progress-bar__value">${at}%</output><progress max="100" value="${at}" aria-label="${esc$5(name)} 올리는 중"></progress></div>` : failed ? `<span class="ui-help" data-tone="error">${icon$17("alert", "s")}올리지 못했습니다</span>` : `<span class="ui-photo-attachment__size ui-mono">${esc$5(fileSize)}</span>`;
+		const retry = failed ? UI.button({
+			variant: "ghost",
+			size: "s",
+			icon: "start",
+			glyph: "refresh",
+			label: "다시 올리기"
+		}).replace("<button ", `<button aria-label="${esc$5(name)} 다시 올리기" `) : "";
+		const caption = p.caption === "filled" ? " value=\"둘째 층 창 위치\"" : "";
+		return `<div ${attrs$14("photo-attachment", p)} data-ui="photo-attachment" data-file-size="${esc$5(fileSize)}"><span class="ui-photo-attachment__thumb">${pic$6()}</span><div class="ui-photo-attachment__body"><div class="ui-photo-attachment__head"><span class="ui-photo-attachment__name" title="${esc$5(name)}">${esc$5(name)}</span>${line}${retry}<span class="ui-vh" role="status"></span></div><input class="ui-input ui-photo-attachment__caption" type="text" placeholder="사진 설명"${caption} aria-label="${esc$5(name)} 설명"></div>${UI.button({
+			variant: "ghost",
+			size: "s",
+			icon: "only",
+			glyph: "close",
+			label: esc$5(`${name} 빼기`)
+		})}</div>`;
+	};
+	UI.photoAttachment = photoAttachment;
 	var content = {
 		id: "content",
 		ko: "글과 사진",
@@ -12623,6 +12648,88 @@
 				wide: true,
 				render: (p) => filePath(p),
 				stage: () => `<div class="demo-content-stack">${filePath({ kind: "folder" })}${filePath({ kind: "file" }, "자료/2026-12/현장 사진/남쪽 입면 확대 사진 원본.jpg", "가장 최근 사진")}</div>`
+			},
+			{
+				id: "photo-attachment",
+				ko: "사진 첨부",
+				en: "Photo attachment",
+				also: [
+					"사진 올리기",
+					"이미지 첨부",
+					"첨부 사진"
+				],
+				keywords: [
+					"작은 사진과 빼기 단추",
+					"올리는 중 막대",
+					"사진 설명 칸",
+					"다시 올리기"
+				],
+				use: "글과 함께 보낼 사진을 하나씩 보이고, 올라가는 정도와 설명을 받을 때.",
+				diff: {
+					"file-attachment": "파일 칩이 아니라 작은 그림과 설명 칸",
+					"file-upload": "놓는 곳이 아니라 놓은 뒤의 사진 하나"
+				},
+				props: {
+					state: [
+						"done",
+						"uploading",
+						"failed"
+					],
+					caption: ["empty", "filled"]
+				},
+				labels: {
+					state: "상태",
+					caption: "설명",
+					done: "올림",
+					uploading: "올리는 중",
+					failed: "실패",
+					empty: "비었음",
+					filled: "씀"
+				},
+				parts: {
+					"작은 그림": "thumbnail",
+					이름: "name",
+					진행: "progress",
+					크기: "file-size",
+					"설명 칸": "caption",
+					빼기: "remove"
+				},
+				slots: {
+					children: "thumbnail",
+					props: [
+						"name",
+						"file-size",
+						"progress",
+						"caption"
+					]
+				},
+				tokens: [
+					"color/surface",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/line-2",
+					"color/danger",
+					"font/mono",
+					"type/body",
+					"type/label",
+					"type/small",
+					"space/1",
+					"space/2",
+					"size/control",
+					"size/control-s",
+					"radius/s",
+					"radius/m",
+					"line/hair",
+					"motion/slow"
+				],
+				wide: true,
+				render: (p) => photoAttachment(p),
+				stage: () => photoAttachment({
+					state: "uploading",
+					caption: "empty"
+				}, "남쪽 입면.jpg", "1.8MB", 0).replace("data-ui=\"photo-attachment\"", "data-ui=\"photo-attachment\" data-demo-climb")
 			}
 		]
 	};
@@ -12659,6 +12766,39 @@
 				}, 1600);
 			});
 		});
+	});
+	UI.part("photo-attachment", (el) => {
+		const name = $$16(".ui-photo-attachment__name", el)?.textContent || "사진";
+		const climb = () => {
+			const bar = $$16("progress", el), out = $$16(".ui-progress-bar__value", el);
+			if (!bar || !out) return;
+			let at = Number(bar.value) || 0;
+			const step = () => {
+				if (!el.isConnected || el.dataset.state !== "uploading") return;
+				at = Math.min(100, at + 20);
+				bar.value = at;
+				out.textContent = `${at}%`;
+				if (at < 100) return void setTimeout(step, 300);
+				el.dataset.state = "done";
+				bar.closest(".ui-progress-bar").outerHTML = `<span class="ui-photo-attachment__size ui-mono">${esc$5(el.dataset.fileSize || "")}</span>`;
+				const said = $$16("[role=\"status\"]", el);
+				if (said) said.textContent = attachSaid.done;
+			};
+			setTimeout(step, 300);
+		};
+		on$17(el, "click", (e) => {
+			const b = e.target.closest(".ui-button");
+			if (!b) return;
+			if (b.dataset.icon === "only") {
+				const others = $$$15(".ui-photo-attachment", el.parentElement).filter((x) => x !== el && !x.hidden);
+				const next = others.find((x) => el.compareDocumentPosition(x) & 4) || others.pop();
+				el.hidden = true;
+				$$16(".ui-button[data-icon=\"only\"]", next)?.focus();
+				UI.toast(`사진을 뺐습니다: ${name}`);
+				el.dispatchEvent(new CustomEvent("photo-attachment:remove", { bubbles: true }));
+			} else el.dispatchEvent(new CustomEvent("photo-attachment:retry", { bubbles: true }));
+		});
+		if (el.dataset.state === "uploading" && el.hasAttribute("data-demo-climb")) climb();
 	});
 	// src/lib/ui/paths.ts
 	/** A line between two lanes through two rounded bends at `m` along the run. */

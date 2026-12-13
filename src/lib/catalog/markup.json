@@ -1661,6 +1661,33 @@
    ]
   },
   {
+   "id": "photo-attachment",
+   "variants": [
+    {
+     "changed": {},
+     "html": "<div class=\"ui-photo-attachment\" data-state=\"done\" data-caption=\"empty\" data-ui=\"photo-attachment\" data-file-size=\"1.8MB\"><span class=\"ui-photo-attachment__thumb\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><div class=\"ui-photo-attachment__body\"><div class=\"ui-photo-attachment__head\"><span class=\"ui-photo-attachment__name\" title=\"남쪽 입면.jpg\">남쪽 입면.jpg</span><span class=\"ui-photo-attachment__size ui-mono\">1.8MB</span><span class=\"ui-vh\" role=\"status\"></span></div><input class=\"ui-input ui-photo-attachment__caption\" type=\"text\" placeholder=\"사진 설명\" aria-label=\"남쪽 입면.jpg 설명\"></div><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-icon=\"only\" data-state=\"default\" aria-label=\"남쪽 입면.jpg 빼기\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></div>"
+    },
+    {
+     "changed": {
+      "state": "uploading"
+     },
+     "html": "<div class=\"ui-photo-attachment\" data-state=\"uploading\" data-caption=\"empty\" data-ui=\"photo-attachment\" data-file-size=\"1.8MB\"><span class=\"ui-photo-attachment__thumb\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><div class=\"ui-photo-attachment__body\"><div class=\"ui-photo-attachment__head\"><span class=\"ui-photo-attachment__name\" title=\"남쪽 입면.jpg\">남쪽 입면.jpg</span><div class=\"ui-progress-bar\" data-type=\"determinate\" data-size=\"s\"><span class=\"ui-progress-bar__label\">올리는 중</span><output class=\"ui-progress-bar__value\">45%</output><progress max=\"100\" value=\"45\" aria-label=\"남쪽 입면.jpg 올리는 중\"></progress></div><span class=\"ui-vh\" role=\"status\"></span></div><input class=\"ui-input ui-photo-attachment__caption\" type=\"text\" placeholder=\"사진 설명\" aria-label=\"남쪽 입면.jpg 설명\"></div><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-icon=\"only\" data-state=\"default\" aria-label=\"남쪽 입면.jpg 빼기\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></div>"
+    },
+    {
+     "changed": {
+      "state": "failed"
+     },
+     "html": "<div class=\"ui-photo-attachment\" data-state=\"failed\" data-caption=\"empty\" data-ui=\"photo-attachment\" data-file-size=\"1.8MB\"><span class=\"ui-photo-attachment__thumb\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><div class=\"ui-photo-attachment__body\"><div class=\"ui-photo-attachment__head\"><span class=\"ui-photo-attachment__name\" title=\"남쪽 입면.jpg\">남쪽 입면.jpg</span><span class=\"ui-help\" data-tone=\"error\"><svg class=\"ui-icon\" data-size=\"s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg>올리지 못했습니다</span><button aria-label=\"남쪽 입면.jpg 다시 올리기\" type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-icon=\"start\" data-state=\"default\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/></svg>다시 올리기</button><span class=\"ui-vh\" role=\"status\"></span></div><input class=\"ui-input ui-photo-attachment__caption\" type=\"text\" placeholder=\"사진 설명\" aria-label=\"남쪽 입면.jpg 설명\"></div><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-icon=\"only\" data-state=\"default\" aria-label=\"남쪽 입면.jpg 빼기\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></div>"
+    },
+    {
+     "changed": {
+      "caption": "filled"
+     },
+     "html": "<div class=\"ui-photo-attachment\" data-state=\"done\" data-caption=\"filled\" data-ui=\"photo-attachment\" data-file-size=\"1.8MB\"><span class=\"ui-photo-attachment__thumb\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><div class=\"ui-photo-attachment__body\"><div class=\"ui-photo-attachment__head\"><span class=\"ui-photo-attachment__name\" title=\"남쪽 입면.jpg\">남쪽 입면.jpg</span><span class=\"ui-photo-attachment__size ui-mono\">1.8MB</span><span class=\"ui-vh\" role=\"status\"></span></div><input class=\"ui-input ui-photo-attachment__caption\" type=\"text\" placeholder=\"사진 설명\" value=\"둘째 층 창 위치\" aria-label=\"남쪽 입면.jpg 설명\"></div><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-icon=\"only\" data-state=\"default\" aria-label=\"남쪽 입면.jpg 빼기\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg></button></div>"
+    }
+   ]
+  },
+  {
    "id": "diff-view",
    "variants": [
     {
