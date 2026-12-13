@@ -78,6 +78,18 @@
           "written": true
         },
         {
+          "id": "key-value-list",
+          "ko": "이름-값 목록",
+          "en": "Key-value list",
+          "keywords": [
+            "왼쪽 이름 오른쪽 값",
+            "한 가지의 정보를 줄마다",
+            "값이 한 줄로 맞춰진 목록",
+            "빈 값은 줄표"
+          ],
+          "written": true
+        },
+        {
           "id": "accordion",
           "ko": "아코디언",
           "en": "Accordion",

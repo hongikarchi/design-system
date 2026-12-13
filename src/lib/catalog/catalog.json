@@ -591,6 +591,86 @@
           ]
         },
         {
+          "id": "key-value-list",
+          "ko": "이름-값 목록",
+          "en": "Key-value list",
+          "also": [
+            "속성 목록",
+            "설명 목록",
+            "정보 표"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "왼쪽 이름 오른쪽 값",
+            "한 가지의 정보를 줄마다",
+            "값이 한 줄로 맞춰진 목록",
+            "빈 값은 줄표"
+          ],
+          "use": "한 가지의 여러 필드를 이름과 값으로 보일 때.",
+          "diff": {
+            "table": "여러 가지가 아니라 한 가지의 필드",
+            "list": "누르는 줄이 아니라 읽는 값",
+            "stat-tile": "숫자 하나가 아니라 여러 필드"
+          },
+          "figma": {
+            "component": "Basics / Key-value list",
+            "properties": {
+              "Align": [
+                "Start",
+                "End"
+              ],
+              "Rules": [
+                "Hair",
+                "None"
+              ],
+              "Density": [
+                "Regular",
+                "Compact"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-key-value-list",
+            "attributes": {
+              "data-align": [
+                "start",
+                "end"
+              ],
+              "data-rules": [
+                "hair",
+                "none"
+              ],
+              "data-density": [
+                "regular",
+                "compact"
+              ]
+            }
+          },
+          "defaults": {
+            "align": "start",
+            "rules": "hair",
+            "density": "regular"
+          },
+          "parts": {
+            "줄": "row",
+            "이름": "key",
+            "값": "value"
+          },
+          "tokens": [
+            "color/ink",
+            "color/ink-3",
+            "color/ink-4",
+            "color/line",
+            "type/label",
+            "font/mono",
+            "space/1",
+            "space/4",
+            "size/control-s",
+            "line/hair"
+          ]
+        },
+        {
           "id": "accordion",
           "ko": "아코디언",
           "en": "Accordion",

@@ -95,6 +95,22 @@ const statTile = (
   return `<div ${attrs('stat-tile', v)}><span class="ui-stat-tile__label">${label}</span><span class="ui-stat-tile__value"><b class="ui-stat-tile__figure">${empty ? '–' : figure}</b>${empty ? '' : `<span class="ui-stat-tile__unit">${unit}</span>`}</span>${delta}<span class="ui-stat-tile__time">${empty ? '아직 센 값 없음' : time}</span></div>`;
 };
 
+/* a key-value list: the fields of one thing, a name and a value per row, the values lined up in one
+   column. A value left empty is written as a dash, so a missing field reads as missing, not as forgotten. */
+const kvRows: [string, string, boolean?][] = [
+  ['도면 번호', 'A-101', true],
+  ['축척', '1:200', true],
+  ['고친 날', '2026.12.14', true],
+  ['검토 의견', ''],
+];
+const keyValueList = (p: Props, rows = kvRows) =>
+  `<dl ${attrs('key-value-list', { align: 'start', rules: 'hair', density: 'regular', ...p })}>${rows
+    .map(
+      ([k, v, mono]) =>
+        `<div class="ui-key-value-list__row"><dt class="ui-key-value-list__key">${k}</dt><dd class="ui-key-value-list__value${mono && v ? ' ui-mono' : ''}"${v ? '' : ' data-empty'}>${v || '–'}</dd></div>`,
+    )
+    .join('')}</dl>`;
+
 const listRows: [string, string][] = [
   ['배치도', 'A-001'],
   ['1층 평면도', 'A-101'],
@@ -368,6 +384,44 @@ export const basics: Topic = {
               `<tr${i === 1 && p.state !== 'default' ? ` data-state="${p.state}"` : ''}><td>${a}</td><td data-type="num">${b}</td><td>${c}</td></tr>`,
           )
           .join('')}</tbody></table></div>`,
+    },
+    {
+      id: 'key-value-list',
+      ko: '이름-값 목록',
+      en: 'Key-value list',
+      also: ['속성 목록', '설명 목록', '정보 표'],
+      keywords: [
+        '왼쪽 이름 오른쪽 값',
+        '한 가지의 정보를 줄마다',
+        '값이 한 줄로 맞춰진 목록',
+        '빈 값은 줄표',
+      ],
+      use: '한 가지의 여러 필드를 이름과 값으로 보일 때.',
+      diff: {
+        table: '여러 가지가 아니라 한 가지의 필드',
+        list: '누르는 줄이 아니라 읽는 값',
+        'stat-tile': '숫자 하나가 아니라 여러 필드',
+      },
+      props: {
+        align: ['start', 'end'],
+        rules: ['hair', 'none'],
+        density: ['regular', 'compact'],
+      },
+      labels: { rules: '구분선', hair: '가는 선', regular: '보통', compact: '촘촘히' },
+      parts: { 줄: 'row', 이름: 'key', 값: 'value' },
+      tokens: [
+        'color/ink',
+        'color/ink-3',
+        'color/ink-4',
+        'color/line',
+        'type/label',
+        'font/mono',
+        'space/1',
+        'space/4',
+        'size/control-s',
+        'line/hair',
+      ],
+      render: (p) => keyValueList(p),
     },
     {
       id: 'accordion',
