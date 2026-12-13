@@ -10,7 +10,15 @@ interface Variant {
   changed: Record<string, string>;
   html: string;
 }
-const components = (exported as { components: { id: string; variants: Variant[] }[] }).components;
+const { components, icons } = exported as {
+  components: { id: string; variants: Variant[] }[];
+  icons: Record<string, string>;
+};
+
+/** The shared line icons the registry draws, by name: the inner SVG of each (catalog.json's `icons`). */
+export function registryIcons(): Record<string, string> {
+  return icons;
+}
 
 /** The registry's variants of an item: its defaults (`changed` empty), then one prop changed at a time. */
 export function registryVariants(id: string): Variant[] {
