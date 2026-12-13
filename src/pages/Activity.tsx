@@ -7,14 +7,22 @@ import { Tag } from '../components/tag/Tag';
 import { Timeline } from '../components/timeline/Timeline';
 import { Banner } from '../components/banner/Banner';
 import { Link } from '../components/link/Link';
-import { to, type Place } from '../lib/program/nav';
+import { hrefOf, to, type Place } from '../lib/program/nav';
 import {
   activity,
   changeDiff,
+  projects,
   otherDiffs,
   type ActivityEntry,
   type DiffFile,
 } from '../lib/program/sample';
+
+/** An entry, chosen: its project opens in the top bar with it. */
+const entryPlace = (a: ActivityEntry, i: number): Place => ({
+  screen: 'activity',
+  item: String(i),
+  project: projects.find((p) => p.name === a.project)?.id,
+});
 
 /** The diff an entry opens; a refused write has none. */
 function diffOf(a: ActivityEntry): DiffFile[] | undefined {
@@ -53,10 +61,10 @@ export default function Activity({ place }: { place: Place }) {
                 <span>
                   {a.project} · <code>{a.operation}</code> ·{' '}
                   <Link
-                    href={`/app/activity?item=${i}`}
+                    href={hrefOf(entryPlace(a, i))}
                     data-figma={`link:entry-${i}`}
                     {...(String(i) === (place.item ?? '0') ? { 'aria-current': 'true' } : {})}
-                    {...to({ screen: 'activity', item: String(i) }, 'replace')}
+                    {...to(entryPlace(a, i), 'replace')}
                   >
                     <code>{a.what}</code>
                   </Link>

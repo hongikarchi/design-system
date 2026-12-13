@@ -60,14 +60,14 @@ function Side({ place }: { place: Place }) {
     id: p.id,
     label: p.missing ? `${p.name} (폴더 없음)` : p.name,
     icon: p.missing ? <StatusDot tone="danger" aria-label="폴더 없음" /> : undefined,
-    expanded: p === open,
+    expanded: p.id === open.id,
     selected: false,
     rowProps: {
       'data-figma': `link:project-${p.id}`,
       ...to({ screen: 'overview', project: p.id }),
     },
     children:
-      p === open
+      p.id === open.id
         ? projectScreens.map((s) => ({
             id: s,
             label: ko(s),

@@ -30,6 +30,8 @@ export default function LinkProject({ place }: { place: Place }) {
           <ButtonLoading
             variant="primary"
             state={st === 'linking' ? 'loading' : 'default'}
+            /* the folder is not a repository, or is linked already: nothing to link until it is changed */
+            disabled={st === 'not-repo' || st === 'linked'}
             busyLabel="연결하는 중"
             data-figma="button:link"
             {...to(

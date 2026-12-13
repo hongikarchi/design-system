@@ -132,9 +132,21 @@ export const projects: SampleProject[] = [
 ];
 /** The project the program opens on: the office website, with the office preset's whole design system. */
 export const openProject = projects[0]!;
+/* the projects given a design system on the screen (빈 디자인 시스템 만들기, 전체 적용), until the page is reloaded:
+   there is no back end, so this is all the write does */
+const systemMade = new Set<string>();
+/** Marks a project as having a design system now: the office preset's, as the sample shows it. */
+export function makeSystem(id: string) {
+  systemMade.add(id);
+}
+
 /** The project a place shows (nav.ts, projectIdOf). */
-export const projectOf = (p: Place): SampleProject =>
-  projects.find((x) => x.id === projectIdOf(p)) ?? openProject;
+export function projectOf(p: Place): SampleProject {
+  const project = projects.find((x) => x.id === projectIdOf(p)) ?? openProject;
+  return systemMade.has(project.id)
+    ? { ...project, noDesignSystem: false, layout: 'web 틀' }
+    : project;
+}
 /** The project whose folder is gone. */
 export const missingProject = projects.find((p) => p.missing)!;
 

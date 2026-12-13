@@ -12,10 +12,12 @@ import { List, ListItem } from '../components/list/List';
 import { Modal } from '../components/modal/Modal';
 import { Skeleton } from '../components/skeleton/Skeleton';
 import { Tag } from '../components/tag/Tag';
-import { go, to, type Place } from '../lib/program/nav';
+import type { MouseEvent } from 'react';
+import { go, hrefOf, to, type Place } from '../lib/program/nav';
 import {
   changeDiff,
   deleteDiff,
+  makeSystem,
   partDiff,
   deletedValue,
   projectOf,
@@ -48,15 +50,17 @@ export default function ChangeDialog({ place }: { place: Place }) {
       ? { state: place.state }
       : {}),
   };
-  const done: Place =
-    st === 'create-system' || st === 'apply'
-      ? { screen: 'overview' }
-      : place.screen === 'values'
-        ? { screen: 'values', state: 'written' }
-        : {
-            screen: place.screen,
-            ...(place.state === 'target' || place.state === 'rows' ? { state: place.state } : {}),
-          };
+  /* a design system made on a project that had none: it shows from now on, and 개요 opens with the notice */
+  const madeSystem = st === 'create-system' || st === 'apply';
+  const project = projectOf(place);
+  const done: Place = madeSystem
+    ? { screen: 'overview', state: 'written', project: project.id }
+    : place.screen === 'values'
+      ? { screen: 'values', state: 'written' }
+      : {
+          screen: place.screen,
+          ...(place.state === 'target' || place.state === 'rows' ? { state: place.state } : {}),
+        };
   /* a delete refused: a part (over 부품) or a value (over 값), with what uses it */
   const inUse = st === 'in-use' || st === 'in-use-value';
   const changed = !st && place.item ? place.item : '--color-cta';
@@ -86,6 +90,15 @@ export default function ChangeDialog({ place }: { place: Place }) {
       disabled={st === 'making' || st === 'stale' || st === 'expired'}
       data-figma="button:write"
       {...to(done, 'replace')}
+      {...(madeSystem
+        ? {
+            onClick: (e: MouseEvent) => {
+              e.preventDefault();
+              makeSystem(project.id);
+              go(done, 'replace');
+            },
+          }
+        : {})}
     >
       쓰기
     </ButtonLoading>
@@ -111,7 +124,7 @@ export default function ChangeDialog({ place }: { place: Place }) {
               }`}{' '}
           <Tag>
             {uiIcon('branch', 's')}
-            {projectOf(place).branch}
+            {project.branch}
           </Tag>
         </>
       }
@@ -158,7 +171,7 @@ export default function ChangeDialog({ place }: { place: Place }) {
               return (
                 <ListItem key={n} trailing={null} meta={part ? '부품' : '값'}>
                   <Link
-                    href={part ? '/app/parts' : '/app/values'}
+                    href={hrefOf(part ? { screen: 'parts', item: n } : valuePlace(n))}
                     data-figma={`link:${n}`}
                     {...to(part ? { screen: 'parts', item: n } : valuePlace(n))}
                   >

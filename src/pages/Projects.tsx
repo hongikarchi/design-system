@@ -10,12 +10,16 @@ import { StickyHeader } from '../components/sticky-header/StickyHeader';
 import { Table, TableCell, TableHead, TableRow } from '../components/table/Table';
 import { Tag } from '../components/tag/Tag';
 import { frameName, go, to, type Place } from '../lib/program/nav';
-import { missingProject, projects } from '../lib/program/sample';
+import { missingProject, openProject, projectOf, projects } from '../lib/program/sample';
 
 export default function Projects({ place }: { place: Place }) {
   const empty = place.state === 'empty';
   /* the row whose 연결 끊기 was pressed; the one whose folder is gone in the picture */
   const unlinking = projects.find((p) => p.id === place.item) ?? missingProject;
+  const unlinkingOpen = unlinking.id === projectOf(place).id;
+  const fromList = ((history.state as { from?: string } | null)?.from ?? '').startsWith(
+    '/app/projects',
+  );
   const link = (
     <Button
       variant="primary"
@@ -107,7 +111,13 @@ export default function Projects({ place }: { place: Place }) {
             <Button
               variant="primary"
               data-figma="button:unlink"
-              {...to({ screen: 'projects' }, 'close')}
+              {...to(
+                /* unlinking the open project leaves 프로젝트 on the first one; another closes back to the list */
+                unlinkingOpen
+                  ? { screen: 'projects', project: openProject.id }
+                  : { screen: 'projects' },
+                fromList && !unlinkingOpen ? 'close' : 'replace',
+              )}
             >
               연결 끊기
             </Button>

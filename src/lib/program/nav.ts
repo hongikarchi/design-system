@@ -72,6 +72,11 @@ export function frameName(p: Place): string {
 }
 
 const listeners = new Set<() => void>();
+/* a close that went back and has not landed yet: a second press (a double click on 취소) must not go back again */
+let closing = false;
+window.addEventListener('popstate', () => {
+  closing = false;
+});
 const subscribe = (fn: () => void) => {
   listeners.add(fn);
   window.addEventListener('popstate', fn);
@@ -122,8 +127,11 @@ export function go(p: Place, move: Move = 'push') {
   const href = hrefOf({ ...p, project: project === 'office-site' ? undefined : project });
   const from = location.pathname + location.search;
   const opener = (history.state as { from?: string } | null)?.from;
-  if (move === 'close' && opener) history.back();
-  else if (move === 'push') history.pushState({ from }, '', href);
+  if (move === 'close' && closing) return;
+  if (move === 'close' && opener) {
+    closing = true;
+    history.back();
+  } else if (move === 'push') history.pushState({ from }, '', href);
   else history.replaceState(history.state, '', href);
   listeners.forEach((fn) => fn());
 }
