@@ -1966,9 +1966,10 @@
           "keywords": [
             "작은 사진과 빼기 단추",
             "올리는 중 막대",
-            "사진 설명 칸"
+            "사진 설명 칸",
+            "다시 올리기"
           ],
-          "written": false
+          "written": true
         },
         {
           "id": "photo-viewer",
