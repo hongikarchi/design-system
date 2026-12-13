@@ -601,7 +601,7 @@ export const listViews: Topic = {
         '모두 허용',
         '권한마다 왜 쓰는지',
       ],
-      use: '무엇을 허용할지 하나씩 고르게 할 때. 줄마다 왜 쓰는지 한 줄로 적고, 처음엔 비워 둔다. 꼭 있어야 하는 것은 필수 줄: 늘 켜져 있고 끌 수 없다.',
+      use: '무엇을 허용할지 하나씩 고르게 할 때. 줄마다 왜 쓰는지 한 줄로 적고, 처음엔 비워 둔다. 서비스가 그것 없이 돌지 않는 것만 필수 줄로: 늘 켜져 있고 끌 수 없다. 있으면 좋은 정도를 켜 두면 pre-checked-consent가 된다.',
       diff: {
         checkbox: '체크 칸마다 이름과 까닭 한 줄',
         checklist: '한 일이 아니라 허용할 것',
@@ -612,7 +612,7 @@ export const listViews: Topic = {
       needs: ['form', 'indicators'],
       /* the rows come from a data prop, each with its name and why; the caller names the group and may word the
          allow-all row (allContent, since all is also a property) */
-      slots: { props: ['head', 'all'] },
+      slots: { props: ['head', 'all', 'required-mark'] },
       props: { all: ['true', 'false'], required: ['false', 'true'] },
       labels: { all: '모두 허용 줄', required: '필수 줄' },
       parts: {

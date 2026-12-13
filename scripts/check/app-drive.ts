@@ -504,6 +504,27 @@ await stage('select').locator('select, button').first().click();
 await page.waitForTimeout(150);
 await page.keyboard.press('Escape');
 
+// ---- samples: a required consent row stays on, whatever is pressed ----
+await cell('consent-list').scrollIntoViewIfNeeded();
+const consent = stage('consent-list');
+const need = consent.locator('.ui-consent-list__item[data-required] input');
+// force: the row says aria-disabled, which Playwright would wait on
+await consent
+  .locator('.ui-consent-list__item[data-required] .ui-consent-list__title')
+  .click({ force: true });
+await need.focus();
+await page.keyboard.press('Space');
+await consent.locator('.ui-consent-list__all').click();
+await consent.locator('.ui-consent-list__all').click();
+await page.waitForTimeout(100);
+ok(await need.isChecked(), 'consent list: a required row cannot be unticked');
+ok(
+  await consent
+    .locator('.ui-consent-list__all input')
+    .evaluate(fn('e => !e.checked && e.indeterminate')),
+  'consent list: clearing all keeps the required row, so allow-all shows some',
+);
+
 // ---- samples: feedback ----
 await cell('toast').scrollIntoViewIfNeeded();
 await stage('toast').locator('.ui-button').click();

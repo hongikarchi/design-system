@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, registryVariants } from '../../lib/catalog/markup';
-import { ConsentList } from './ConsentList';
+import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
+import { allowed, ConsentList } from './ConsentList';
 
 const items = [
   { value: 'files', title: '사진과 파일', desc: '도면과 사진을 올릴 때 씁니다' },
@@ -20,16 +20,18 @@ test('the root matches the registry for the defaults and every single-prop varia
 
 test('the markup inside is the registry render for every variant, the hooks and the values aside', () => {
   for (const v of registryVariants('consent-list')) {
-    const want = v.html.replace(/ data-ui="[^"]*"/, '').replace(/ checked(?=[ >])/g, '');
+    const want = normalizeMarkup(v.html.replace(/ data-ui="[^"]*"/, ''));
     // the registry's required variant makes the first row required
     const rows = items.map((i, k) => ({
       ...i,
       required: k === 0 && v.changed.required === 'true',
     }));
-    const got = renderToStaticMarkup(<ConsentList {...v.changed} head="권한 허용" items={rows} />)
-      .replace(/ value="[^"]*"/g, '')
-      .replace(/ checked=""/g, '')
-      .replace(/\/>/g, '>'); // React closes a void element with "/>", the registry string does not
+    const got = normalizeMarkup(
+      renderToStaticMarkup(<ConsentList {...v.changed} head="권한 허용" items={rows} />).replace(
+        / value="[^"]*"/g,
+        '',
+      ),
+    );
     expect(got).toBe(want);
   }
 });
@@ -64,4 +66,11 @@ test('a name goes to the row inputs only, so a form sends the values allowed', (
   const html = renderToStaticMarkup(<ConsentList items={items} name="allow" head="권한 허용" />);
   expect(html.match(/name="allow"/g)).toHaveLength(3);
   expect(html).toMatch(/^<fieldset class="ui-consent-list" data-all="true" data-required="false">/);
+});
+
+test('what is sent keeps a required row in, whatever is cleared, in the order of items', () => {
+  const rows = [{ ...items[0]!, required: true }, ...items.slice(1)];
+  expect(allowed(rows, [])).toEqual(['files']);
+  expect(allowed(rows, ['place', 'alerts'])).toEqual(['files', 'alerts', 'place']);
+  expect(allowed(items, [])).toEqual([]);
 });

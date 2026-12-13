@@ -12,10 +12,17 @@ export interface ConsentItem {
   title: ReactNode;
   /** One line of why it is asked (도면과 사진을 올릴 때 씁니다). */
   desc: ReactNode;
-  /** Needed for the service: always on and cannot be unticked, marked 필수. Its input stays focusable and is read as
-      checked and unavailable (aria-disabled); its value is always among the values allowed. */
+  /** Needed for the service to run at all (not merely wanted: that is a ticked-in-advance consent, a dark pattern):
+      always on and cannot be unticked, marked 필수. Its input stays focusable and is read as checked and unavailable
+      (aria-disabled). Its value is always in what onChange sends; a controlled caller's own `value` need not hold it
+      until then. */
   required?: boolean;
 }
+
+/** @internal What a list allows from what is picked: in the order of items, however they were ticked, and a
+    required row always in. */
+export const allowed = (items: ConsentItem[], picked: string[]): string[] =>
+  items.filter((i) => i.required || picked.includes(i.value)).map((i) => i.value);
 
 /** 동의 목록 (Consent list): what a person allows, one row each, a checkbox with a name and one line of why. Nothing
     is ticked unless the caller says so. Registry: `consent-list` in src/lib/ui/topics/list-views.ts. The root is a
@@ -27,10 +34,11 @@ export interface ConsentListProps extends Omit<
   /** `true` adds a first row that stands for the rest: it ticks or clears them all (a required row stays on) and shows
       when only some are. */
   all?: 'true' | 'false';
-  /** Whether a row is required; written as data-required. Left out, it follows the items. */
+  /** Whether a row is required, written as data-required. It is worked out from the items: a row is made required by
+      its item's `required`; a value given here only changes the attribute, for pictures. */
   required?: 'false' | 'true';
-  /** The mark of a required row. */
-  requiredContent?: ReactNode;
+  /** The mark of a required row (the registry's part `required-mark`), 필수 by default. */
+  requiredMark?: ReactNode;
   /** The group's name, as its legend (권한 허용). */
   head?: ReactNode;
   /** The text of the row that stands for the rest (the registry's part `all`). */
@@ -49,7 +57,7 @@ export interface ConsentListProps extends Omit<
 export function ConsentList({
   all = 'true',
   required,
-  requiredContent = '필수',
+  requiredMark = '필수',
   head,
   allContent = '모두 허용',
   name,
@@ -65,7 +73,7 @@ export function ConsentList({
   const on = [...(value ?? own), ...must];
   // always in the order of items, however they were ticked; a required row is always in
   const set = (picked: string[]) => {
-    const next = items.map((i) => i.value).filter((v) => picked.includes(v) || must.includes(v));
+    const next = allowed(items, picked);
     if (value === undefined) setOwn(next);
     onChange?.(next);
   };
@@ -127,7 +135,7 @@ export function ConsentList({
                   {i.title}
                   {i.required && (
                     <span className="ui-required-mark" data-type="word">
-                      {requiredContent}
+                      {requiredMark}
                     </span>
                   )}
                 </span>

@@ -819,6 +819,10 @@
 .ui-consent-list__item[data-required='true'] > .ui-checkbox__box {
   opacity: 0.45;
 }
+/* the row stays focusable, so its focus ring is drawn in full */
+.ui-consent-list__item[data-required='true'] > input:focus-visible + .ui-checkbox__box {
+  opacity: 1;
+}
 .ui-consent-list__desc {
   font-size: var(--type-small);
   color: var(--color-ink-3);
