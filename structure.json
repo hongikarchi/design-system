@@ -16,10 +16,6 @@
     {
       "path": "open-catalog.cmd",
       "why": "the double-click launcher of the catalogue, at the root so that it is found (docs/restructure-plan.md, decision 3)"
-    },
-    {
-      "path": "design-system.map.json",
-      "why": "the map `code-manager`'s `design-system add` reads at a design system's root: which of its files go to which kind in a project (docs/making-a-page.md, \"Outside this repository\")"
     }
   ]
 }
