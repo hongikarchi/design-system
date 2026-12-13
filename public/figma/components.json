@@ -4733,6 +4733,44 @@
    ]
   },
   {
+   "id": "comment-item",
+   "component": "Text and photos / Comment item",
+   "css": [
+    "src/tokens/ui/tokens.raw.css",
+    "src/tokens/ui/tokens.semantic.css",
+    "src/lib/ui/ui.css",
+    "src/lib/ui/topics/content.css"
+   ],
+   "variants": [
+    {
+     "figma": "Media=None, State=Default",
+     "changed": {},
+     "html": "<article class=\"ui-comment-item\" data-media=\"none\" data-state=\"default\"><span class=\"ui-avatar\" data-size=\"m\" aria-hidden=\"true\">김</span><div class=\"ui-comment-item__main\"><header class=\"ui-comment-item__head\"><b class=\"ui-comment-item__author\">김설계</b><time class=\"ui-comment-item__time\" datetime=\"2026-12-14T09:20\">2시간 전</time></header><div class=\"ui-markdown-view\" data-density=\"compact\" data-tasks=\"read-only\" data-ui=\"markdown-view\"><p>내일 회의는 <strong>오후 두 시</strong>로 옮깁니다.</p></div></div></article>"
+    },
+    {
+     "figma": "Media=Photos, State=Default",
+     "changed": {
+      "media": "photos"
+     },
+     "html": "<article class=\"ui-comment-item\" data-media=\"photos\" data-state=\"default\"><span class=\"ui-avatar\" data-size=\"m\" aria-hidden=\"true\">김</span><div class=\"ui-comment-item__main\"><header class=\"ui-comment-item__head\"><b class=\"ui-comment-item__author\">김설계</b><time class=\"ui-comment-item__time\" datetime=\"2026-12-14T09:20\">2시간 전</time></header><div class=\"ui-markdown-view\" data-density=\"compact\" data-tasks=\"read-only\" data-ui=\"markdown-view\"><p>현장 사진 세 장입니다. 둘째 사진의 <strong>창 위치</strong>를 봐 주세요.</p></div><div class=\"ui-comment-item__photos\"><button type=\"button\" class=\"ui-comment-item__photo\" aria-label=\"사진 1 크게 보기\" data-toast=\"사진 1 크게 보기\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></button><button type=\"button\" class=\"ui-comment-item__photo\" aria-label=\"사진 2 크게 보기\" data-toast=\"사진 2 크게 보기\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></button><button type=\"button\" class=\"ui-comment-item__photo\" aria-label=\"사진 3 크게 보기\" data-toast=\"사진 3 크게 보기\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></button></div></div></article>"
+    },
+    {
+     "figma": "Media=File, State=Default",
+     "changed": {
+      "media": "file"
+     },
+     "html": "<article class=\"ui-comment-item\" data-media=\"file\" data-state=\"default\"><span class=\"ui-avatar\" data-size=\"m\" aria-hidden=\"true\">김</span><div class=\"ui-comment-item__main\"><header class=\"ui-comment-item__head\"><b class=\"ui-comment-item__author\">김설계</b><time class=\"ui-comment-item__time\" datetime=\"2026-12-14T09:20\">2시간 전</time></header><div class=\"ui-markdown-view\" data-density=\"compact\" data-tasks=\"read-only\" data-ui=\"markdown-view\"><p>검토 자료를 올립니다. 고칠 곳은 <a href=\"#\">회의 기록</a>에 적었습니다.</p></div><a href=\"#\" class=\"ui-comment-item__file\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/></svg><span class=\"ui-comment-item__file-name\">검토 자료.pdf</span><i class=\"ui-mono\">2.4MB</i></a></div></article>"
+    },
+    {
+     "figma": "Media=None, State=Selected",
+     "changed": {
+      "state": "selected"
+     },
+     "html": "<article class=\"ui-comment-item\" data-media=\"none\" data-state=\"selected\"><span class=\"ui-avatar\" data-size=\"m\" aria-hidden=\"true\">김</span><div class=\"ui-comment-item__main\"><header class=\"ui-comment-item__head\"><b class=\"ui-comment-item__author\">김설계</b><time class=\"ui-comment-item__time\" datetime=\"2026-12-14T09:20\">2시간 전</time></header><div class=\"ui-markdown-view\" data-density=\"compact\" data-tasks=\"read-only\" data-ui=\"markdown-view\"><p>내일 회의는 <strong>오후 두 시</strong>로 옮깁니다.</p></div></div></article>"
+    }
+   ]
+  },
+  {
    "id": "gnb",
    "component": "Web navigation / Global navigation bar",
    "css": [

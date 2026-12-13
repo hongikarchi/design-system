@@ -13,7 +13,7 @@
    "<input> text") from its item's text, and a React host does the same. */
 import { UI, type Topic, type Props } from '../ui';
 
-const { attrs, pic, $$ } = UI;
+const { attrs, icon, pic, $$ } = UI;
 
 /* one task of a task list: the checkbox inside its label, as a markdown renderer can be told to write it.
    The forced state goes on the first box only, and only on a box that can be pressed. */
@@ -40,6 +40,34 @@ const markdownView = (p: Props, body?: string) =>
   `<div ${attrs('markdown-view', { density: p.density, tasks: p.tasks })} data-ui="markdown-view">${body ?? noteBody(p)}</div>`;
 UI.markdownView =
   markdownView; /* the comment item and other topics call UI.markdownView(p, html) */
+
+/* comment-item: the avatar (hidden from screen readers, the name follows it), the author and the time, the
+   body as a compact markdown view, then the photos (each opens large) or the files */
+const commentPhotos = (n: number) =>
+  `<div class="ui-comment-item__photos">${Array.from({ length: n }, (_, i) => `<button type="button" class="ui-comment-item__photo" aria-label="사진 ${i + 1} 크게 보기" data-toast="사진 ${i + 1} 크게 보기">${pic()}</button>`).join('')}</div>`;
+const commentFile = (name: string, size: string) =>
+  `<a href="#" class="ui-comment-item__file">${icon('file')}<span class="ui-comment-item__file-name">${name}</span><i class="ui-mono">${size}</i></a>`;
+const commentItem = (
+  p: Props,
+  c: { who?: string; time?: string; at?: string; body?: string } = {},
+) => {
+  const who = c.who ?? '김설계';
+  const body =
+    c.body ??
+    (p.media === 'file'
+      ? '<p>검토 자료를 올립니다. 고칠 곳은 <a href="#">회의 기록</a>에 적었습니다.</p>'
+      : p.media === 'photos'
+        ? '<p>현장 사진 세 장입니다. 둘째 사진의 <strong>창 위치</strong>를 봐 주세요.</p>'
+        : '<p>내일 회의는 <strong>오후 두 시</strong>로 옮깁니다.</p>');
+  const media =
+    p.media === 'photos'
+      ? commentPhotos(3)
+      : p.media === 'file'
+        ? commentFile('검토 자료.pdf', '2.4MB')
+        : '';
+  return `<article ${attrs('comment-item', p)}><span class="ui-avatar" data-size="m" aria-hidden="true">${who[0]}</span><div class="ui-comment-item__main"><header class="ui-comment-item__head"><b class="ui-comment-item__author">${who}</b><time class="ui-comment-item__time" datetime="${c.at ?? '2026-12-14T09:20'}">${c.time ?? '2시간 전'}</time></header>${markdownView({ density: 'compact', tasks: 'read-only' }, body)}${media}</div></article>`;
+};
+UI.commentItem = commentItem;
 
 export const content: Topic = {
   id: 'content',
@@ -114,6 +142,66 @@ export const content: Topic = {
         markdownView(
           { density: 'compact', tasks: 'checkable' },
           `<h3>할 일</h3><ul>${task('자료 모으기', true, {}, false)}${task('사진 고르기', false, {}, false)}</ul><p>자세한 것은 <a href="#">회의 기록</a>에 있습니다.</p>`,
+        ),
+    },
+    {
+      id: 'comment-item',
+      ko: '댓글 한 개',
+      en: 'Comment item',
+      also: ['댓글', '코멘트', '답글'],
+      keywords: ['프로필과 이름과 시간', '댓글 본문', '사진이 붙은 댓글', '파일이 붙은 댓글'],
+      use: '한 사람이 남긴 글 하나를 쓴 사람, 때, 본문, 사진이나 파일과 함께 보일 때.',
+      diff: {
+        timeline: '일어난 일이 아니라 사람이 쓴 글',
+        'markdown-view': '글만이 아니라 쓴 사람과 때까지',
+        'file-attachment': '보낼 파일이 아니라 이미 붙은 파일',
+        list: '줄이 아니라 본문까지 다 보인다',
+      },
+      props: {
+        media: ['none', 'photos', 'file'],
+        state: ['default', 'selected'],
+      },
+      labels: {
+        media: '붙은 것',
+        none: '글만',
+        photos: '사진',
+        file: '파일',
+        selected: '가리킨 댓글',
+      },
+      parts: {
+        프로필: 'avatar',
+        '쓴 사람': 'author',
+        시간: 'time',
+        본문: 'body',
+        사진: 'photo',
+        파일: 'file',
+      },
+      tokens: [
+        'color/surface',
+        'color/hover',
+        'color/selected',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'color/line',
+        'color/line-2',
+        'type/body',
+        'type/label',
+        'type/small',
+        'font/mono',
+        'space/1',
+        'space/2',
+        'size/control-s',
+        'radius/s',
+        'line/hair',
+        'motion/fast',
+      ],
+      wide: true,
+      render: (p) => commentItem(p),
+      stage: () =>
+        commentItem(
+          { media: 'file', state: 'default' },
+          { body: '<p>검토 자료를 올립니다. <a href="#">회의 기록</a>도 봐 주세요.</p>' },
         ),
     },
   ],
