@@ -344,7 +344,7 @@ export const login: Topic = {
       props: { state: ['default', 'focus', 'filled', 'error', 'disabled'] },
       labels: { filled: '다 채움' },
       parts: { 칸: 'digit-box' },
-      tokens: ['color/ink', 'color/line', 'type/body', 'font/mono', 'space/2'],
+      tokens: ['color/ink', 'color/line', 'type/body', 'type/input-touch', 'font/mono', 'space/2'],
       render: (p) => otp(p),
       stage: () =>
         `<div class="demo-login-stack" data-fit="content" data-ui="login-otp"><div class="demo-login-head"><span class="ui-label">인증번호</span><button type="button" class="ui-forgot-password-link ui-link" data-again>다시 받기</button></div>${otp({ state: 'default' }, '412')}<span class="ui-inline-error" data-type="hint" aria-live="polite">메일로 보낸 숫자 6자리</span></div>`,

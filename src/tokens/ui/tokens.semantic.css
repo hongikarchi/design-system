@@ -76,6 +76,8 @@
   --type-display: var(--raw-fs-xl); /* the title of a screen or a dialog */
   --type-title: var(--raw-fs-lg); /* the title of a card or a panel */
   --type-body: var(--raw-fs-md); /* running text and text in controls */
+  /* text typed into a field under a finger (pointer: coarse): iOS Safari zooms the page into a smaller one */
+  --type-input-touch: var(--raw-fs-touch);
   --type-label: var(--raw-fs-sm); /* secondary text, table text */
   --type-small: var(--raw-fs-xs); /* small marks; nothing is smaller */
   --type-tracking: var(--raw-tracking);

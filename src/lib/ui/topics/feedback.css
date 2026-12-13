@@ -363,6 +363,12 @@
   letter-spacing: 0;
   font-size: var(--type-small);
 }
+/* under a finger a field here takes the field's touch size (form.css, .ui-input), so iOS Safari does not zoom */
+@media (pointer: coarse) {
+  .ui-popover__row .ui-input {
+    font-size: var(--type-input-touch);
+  }
+}
 
 /* ===== modal · 모달 =====
    Figma: Feedback / Modal   Size=M|S|L

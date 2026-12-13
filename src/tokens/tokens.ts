@@ -113,6 +113,7 @@ export const ui: TokenGroup[] = [
       { path: 'type/display', type: 'size', ko: '큰 제목' },
       { path: 'type/title', type: 'size', ko: '제목' },
       { path: 'type/body', type: 'size', ko: '본문' },
+      { path: 'type/input-touch', type: 'size', ko: '입력 칸 글자 (손가락)' },
       { path: 'type/label', type: 'size', ko: '보조 글' },
       { path: 'type/small', type: 'size', ko: '작은 표지' },
       { path: 'type/tracking', type: 'size', ko: '글자 사이' },

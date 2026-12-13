@@ -216,6 +216,12 @@
   text-align: center;
   color: var(--color-ink);
 }
+/* the number boxes are typed into: under a finger they take the field's touch size (form.css, .ui-input) */
+@media (pointer: coarse) {
+  .ui-date-field__box input {
+    font-size: var(--type-input-touch);
+  }
+}
 .ui-date-field__box input[data-seg='y'] {
   width: 2.5rem;
 }

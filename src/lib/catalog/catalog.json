@@ -1893,6 +1893,7 @@
             "color/line-2",
             "color/danger",
             "type/body",
+            "type/input-touch",
             "type/label",
             "type/small",
             "space/1",
@@ -1970,6 +1971,7 @@
             "color/line-2",
             "color/danger",
             "type/body",
+            "type/input-touch",
             "type/label",
             "type/small",
             "font/mono",
@@ -2061,6 +2063,7 @@
             "color/focus",
             "color/danger",
             "type/body",
+            "type/input-touch",
             "type/label",
             "space/1",
             "space/2",
@@ -2572,6 +2575,7 @@
             "color/line-2",
             "color/danger",
             "type/body",
+            "type/input-touch",
             "type/label",
             "space/1",
             "space/2",
@@ -3520,6 +3524,7 @@
             "color/line-2",
             "color/danger",
             "type/body",
+            "type/input-touch",
             "type/label",
             "font/mono",
             "space/1"
@@ -4382,6 +4387,7 @@
             "children": "panel"
           },
           "tokens": [
+            "type/input-touch",
             "type/label",
             "type/small",
             "font/mono",
@@ -14012,6 +14018,7 @@
             "color/ink",
             "color/line",
             "type/body",
+            "type/input-touch",
             "font/mono",
             "space/2"
           ]
@@ -24253,6 +24260,15 @@
       "group": "type",
       "system": "shared",
       "ko": "본문",
+      "derived": false
+    },
+    {
+      "path": "type/input-touch",
+      "css": "--type-input-touch",
+      "type": "size",
+      "group": "type",
+      "system": "shared",
+      "ko": "입력 칸 글자 (손가락)",
       "derived": false
     },
     {

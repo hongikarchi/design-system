@@ -216,6 +216,7 @@ export const date: Topic = {
         'color/line-2',
         'color/danger',
         'type/body',
+        'type/input-touch',
         'type/label',
         'font/mono',
         'space/1',
