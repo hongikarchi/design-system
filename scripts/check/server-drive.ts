@@ -416,6 +416,16 @@ try {
   await ok(!errors.length, 'no error on the page: ' + errors.join('; '));
 } catch (error) {
   await ok(false, String(error).slice(0, 400));
+  // what the screen showed and what the server says at that moment: 새 판 받기 once did not come, and left no trace
+  const now = b.contexts()[0]?.pages()[0];
+  const answer = now?.evaluate(`(async () => {
+    const ask = (name, input) => fetch('/api/v1/' + name, { method: 'POST',
+      headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) }).then((r) => r.json());
+    const [first] = await ask('list_projects', {});
+    return JSON.stringify({ at: location.hash, column: document.querySelector('#insp')?.innerText.slice(0, 600),
+      project: first && (await ask('get_project', { project: first.id })) });
+  })()`);
+  console.log('then: ' + (await answer?.catch(String)));
 } finally {
   await b.close();
   vite.kill();
