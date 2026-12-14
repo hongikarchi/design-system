@@ -93,8 +93,11 @@ function aliases(
     });
 }
 
-/** Reads the imports of a project whose files are these (each from its root). */
-export function readImports(root: string, projectFiles: string[]): ImportReader {
+/** Gives the files of the project that an address in a file leads to: one, none, or every likely one in doubt. */
+export type AddressReader = (from: string, address: string) => string[];
+
+/** Follows the addresses of a project whose files are these (each from its root). */
+export function readAddresses(root: string, projectFiles: string[]): AddressReader {
   const files = new Set([...projectFiles, 'tsconfig.json', 'jsconfig.json']);
   const named = aliases(root, files);
   const manifest = readLoose(root, 'package.json') ?? {};
@@ -120,7 +123,7 @@ export function readImports(root: string, projectFiles: string[]): ImportReader 
     return null;
   };
 
-  const find = (from: string, address: string): string[] => {
+  return (from, address) => {
     const clean = address.replace(/[?#].*$/, '');
     if (!clean || /^[a-z][a-z\d+.-]*:/i.test(clean) || clean.startsWith('//')) return [];
     const beside = at(path.posix.join(path.posix.dirname(from), clean));
@@ -145,7 +148,11 @@ export function readImports(root: string, projectFiles: string[]): ImportReader 
       SUFFIXES.some((suffix) => ('/' + file).endsWith(`/${end}${suffix}`)),
     );
   };
+}
 
+/** Reads the imports of a project whose files are these (each from its root). */
+export function readImports(root: string, projectFiles: string[]): ImportReader {
+  const find = readAddresses(root, projectFiles);
   return (file) => {
     const text = textOf(readBytes(root, file) ?? Buffer.alloc(0));
     if (text === null) return [];

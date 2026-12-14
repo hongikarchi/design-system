@@ -90,7 +90,12 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 ## Building a design system back from code
 
 - `list_code_values` reads the files git tracks under the project's root, outside its value files, and lists the literal colours (hex, `rgb()`, `hsl()` and CSS colour names), type sizes (`font-size`, `fontSize`, and the size in a `font` shorthand) and spacings (`margin`, `padding`, `gap`) in CSS, SCSS, HTML and in style attributes and style objects of JavaScript and TypeScript files. Literals that are the same colour or size written differently (`#fff`, `#ffffff`, `rgb(255 255 255)`) are one entry. Each entry comes with where it is used and how often.
-- `list_code_parts` lists the components defined in the project's code outside its parts (React function components exported from `.tsx` and `.jsx` files), each with the files that use it.
+  - An entry's value is the writing used most. A colour is the same by its channels and opacity; a size by its number and unit, with the fixed units (`pt`, `cm`) taken as pixels. `rem` and `em` stay apart from `px`: they follow the page.
+  - A shorthand gives each of its literals. `calc()`, `min()`, `max()` and `clamp()` count whole, and only with no reference in them. Not listed: `0`, keywords (`auto`, `small`), `transparent` and `currentcolor`, and anything in a comment, a string or an address.
+  - A colour name counts only where a colour is expected, or as the whole of a CSS or SCSS variable; elsewhere `red` may name something else.
+  - In HTML the attributes that give a colour or a type size (`fill`, `stroke`, `bgcolor`, `font-size`) count, and its scripts are read like JavaScript files. In a script, a style object is one given to `style`, or one with a key only style objects have (`fontSize`, `borderRadius`); a bare number in it is pixels. The style attributes of HTML a script writes as text count.
+  - The `tokens.ts` mirror is left out with the value files.
+- `list_code_parts` lists the components defined in the project's code outside its parts (React function components exported from `.tsx` and `.jsx` files), each with the files that use it: those that import it by its name, directly or through a file that passes it on.
 - What belongs in the design system is chosen by a person or an agent, then written with `create_value`. Turning scattered code into a part is the agent's work in the project's code; the part then shows in `list_parts`.
 - A project with no design system first gets one with `create_design_system`: the web template's places, filled with a `preset`, or empty without one and ready for `create_value`. A project whose values already live elsewhere gets a map instead (`update_project_map`), so that nothing is declared twice.
 
@@ -339,7 +344,7 @@ Every error is returned as a code, a sentence that says what happened, and the o
 | `invalid_input` | the input is not what the operation takes; the message names the fields | |
 | `failed` | the program itself failed | |
 
-- `list_code_values` and `list_code_parts` skip files larger than 1 MB and list them as skipped.
+- `list_code_values` and `list_code_parts` skip files larger than 1 MB and list them as skipped, with the files they could not read whole (a script that does not parse).
 - The program does not limit how many projects are linked.
 
 ## Installing and running

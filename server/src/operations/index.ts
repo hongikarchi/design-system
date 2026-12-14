@@ -1,3 +1,5 @@
+import { listCodeParts } from './code-parts.ts';
+import { listCodeValues } from './code-values.ts';
 import { deletePart, listParts } from './parts.ts';
 import {
   createProject,
@@ -23,5 +25,7 @@ export const operations: Operation[] = [
   deleteValue,
   listParts,
   deletePart,
+  listCodeValues,
+  listCodeParts,
   listActivity,
 ];

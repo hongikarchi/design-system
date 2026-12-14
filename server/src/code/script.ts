@@ -1,0 +1,77 @@
+import { parse, type ParserOptions } from '@babel/parser';
+
+/* JavaScript and TypeScript files as syntax trees, read loosely: no package of the project is needed, and a tree is
+   walked by its shape alone. */
+
+export interface Node {
+  type: string;
+  start: number;
+  end: number;
+  [key: string]: unknown;
+}
+
+type Plugins = NonNullable<ParserOptions['plugins']>;
+
+/** The tree of a script, or null when no reading of it parses. */
+export function parseScript(file: string, text: string): Node | null {
+  const tries: Plugins[] = /\.[cm]?ts$/i.test(file)
+    ? [['typescript']]
+    : /\.tsx$/i.test(file)
+      ? [['typescript', 'jsx']]
+      : [['jsx'], ['jsx', 'flow']];
+  for (const plugins of tries) {
+    try {
+      return parse(text, {
+        sourceType: 'unambiguous',
+        errorRecovery: true,
+        allowReturnOutsideFunction: true,
+        plugins: [...plugins, 'decorators'],
+      }).program as unknown as Node;
+    } catch {
+      // the next reading, if there is one
+    }
+  }
+  return null;
+}
+
+const isNode = (value: unknown): value is Node =>
+  !!value && typeof value === 'object' && typeof (value as Node).type === 'string';
+
+export function childrenOf(node: Node): Node[] {
+  const children: Node[] = [];
+  for (const [key, value] of Object.entries(node)) {
+    if (/^(loc|extra|errors|\w*comments)$/i.test(key)) continue;
+    if (Array.isArray(value)) children.push(...value.filter(isNode));
+    else if (isNode(value)) children.push(value);
+  }
+  return children;
+}
+
+/** Visits a node and everything in it, in the order of the text. Without recursion: a minified file nests deeper than
+    the stack allows. */
+export function walk(root: Node, visit: (node: Node) => void): void {
+  const left = [root];
+  for (let node = left.pop(); node; node = left.pop()) {
+    visit(node);
+    left.push(...childrenOf(node).reverse());
+  }
+}
+
+/** A node without what only wraps it: brackets, `as`, `satisfies`, `!`. */
+export function unwrapped(node: Node): Node {
+  while (
+    /^(TS(As|Satisfies|NonNull)Expression|TSTypeAssertion|ParenthesizedExpression)$/.test(node.type)
+  )
+    node = node.expression as Node;
+  return node;
+}
+
+/** The name a key or a name gives: `a`, `'a'`, and `a` of `x.a`; undefined for a computed one. */
+export function nameOf(node: unknown): string | undefined {
+  if (!isNode(node)) return undefined;
+  if (/^(JSX)?Identifier$/.test(node.type)) return node.name as string;
+  if (node.type === 'StringLiteral') return node.value as string;
+  if (!/^(Optional)?MemberExpression$/.test(node.type)) return undefined;
+  const { property } = node as unknown as { property: Node };
+  return node.computed && property.type !== 'StringLiteral' ? undefined : nameOf(property);
+}
