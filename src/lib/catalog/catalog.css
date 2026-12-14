@@ -755,7 +755,7 @@ div.tree__sys {
 /* the values as a frame: every role, grouped, edited in place */
 .val {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr));
   gap: var(--space-3);
   align-items: start;
 }
@@ -776,6 +776,12 @@ div.tree__sys {
 }
 .trow.is-hit {
   border-color: var(--color-ink);
+}
+
+.val__g[hidden],
+.trow[hidden],
+.pane__foot[hidden] {
+  display: none;
 }
 
 /* the same elements as a dictionary: a dense table with a quiet head */
@@ -1442,6 +1448,223 @@ html[data-print] .rail {
   height: 100%;
 }
 
+/* ---------- an open project (ADR-008) ---------- */
+
+/* the chooser stands in the head of the left column and keeps its height */
+.proj {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.pane__head .proj,
+.pane__head .proj b {
+  font-size: var(--type-body);
+  color: var(--color-ink);
+}
+.proj[data-open='true'] {
+  flex: 1;
+  margin: 0 calc(-1 * var(--space-2));
+}
+.proj__open {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  height: 1.75rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-s);
+  text-align: left;
+}
+.proj__open:hover,
+.proj__open[aria-expanded='true'] {
+  background: var(--color-hover);
+}
+.proj__open b,
+.proj__open > .ui-mono {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.proj__open b {
+  flex: none;
+  max-width: 70%;
+}
+.proj__open > .ui-mono {
+  flex: 1;
+}
+.proj__open > .ui-icon {
+  flex: none;
+  color: var(--color-ink-3);
+}
+.proj .ui-float {
+  z-index: 40;
+  min-width: max(100%, 14rem);
+}
+.proj hr {
+  margin: var(--space-1) 0;
+  border: 0;
+  border-top: var(--line-hair) solid var(--color-line-2);
+}
+.proj__why {
+  margin-left: auto;
+  padding-left: var(--space-3);
+  font-weight: 400;
+}
+/* the project's name in the bar, only while the column that says it is closed */
+.bar__proj {
+  display: none;
+  flex: none;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.app.no-side .bar__proj:not(:empty) {
+  display: block;
+}
+
+/* a card of a part only the preset has: its picture steps back, its name stays readable */
+.cell[data-inside='false'] .cell__stage > * {
+  opacity: 0.4;
+}
+.cell[data-inside='false'] .cell__name {
+  font-weight: 400;
+  color: var(--color-ink-2);
+}
+.proj__card {
+  flex: none;
+}
+
+/* the project's facts in the right column */
+.proj__view {
+  padding: var(--space-4) var(--space-4) var(--space-3);
+}
+.proj__part {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.proj__part > .ui-button {
+  flex: none;
+  margin-left: auto;
+}
+.proj__path {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}
+.proj__sec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--line-hair) solid var(--color-line);
+}
+.proj__sec h3 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--type-label);
+  font-weight: 600;
+}
+.proj__sec h3 i {
+  font-style: normal;
+  font-size: var(--type-small);
+  font-weight: 400;
+  color: var(--color-ink-3);
+}
+.proj__sec .ui-list {
+  margin: 0 calc(-1 * var(--space-2));
+  width: auto;
+}
+.proj__files {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--type-small);
+  color: var(--color-ink-2);
+  overflow-wrap: anywhere;
+}
+.proj__now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.proj__now s,
+.proj__now b {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.proj__now s {
+  color: var(--color-ink-3);
+}
+.proj__now b {
+  font-weight: 500;
+}
+.proj__acts {
+  display: flex;
+  gap: var(--space-2);
+}
+.trow.is-sel {
+  border-color: var(--color-ink-3);
+  box-shadow: inset 0 0 0 var(--line-hair) var(--color-ink-3);
+}
+
+/* ---------- a phone: one region at a time ----------
+   Below --screen-pc-from (a media query cannot read a role; app-frame writes it the same way) the canvas takes the
+   window, the rail lies at the bottom, and the two columns come over the canvas from the bar's buttons. */
+@media (width < 64rem) {
+  .app {
+    height: 100dvh;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--_bar) minmax(0, 1fr) auto;
+    grid-template-areas: 'bar' 'canvas' 'rail';
+  }
+  .side,
+  .insp {
+    grid-area: canvas;
+    z-index: 4;
+    border: 0;
+  }
+  .side {
+    min-height: 0;
+  }
+  .rail {
+    flex-direction: row;
+    padding: var(--space-1) var(--space-2);
+    padding-bottom: max(var(--space-1), env(safe-area-inset-bottom, 0));
+    border-right: 0;
+    border-top: var(--line-hair) solid var(--color-line);
+  }
+  .rail__logo,
+  .bar .ui-segmented-control,
+  .crumb > button {
+    display: none;
+  }
+  .crumb b::before {
+    content: none;
+  }
+  .bar {
+    gap: var(--space-2);
+  }
+  .bar__used {
+    flex: none;
+    margin-right: 0;
+  }
+  .themes .ui-float {
+    left: auto;
+    right: 0;
+  }
+}
+
 /* under a finger (pointer: coarse) the tool's own fields take the touch size of a field (type/input-touch), as the
    parts' do, so iOS Safari does not zoom into them; scripts/check/touch-fields.ts measures them */
 @media (pointer: coarse) {
@@ -1450,5 +1673,16 @@ html[data-print] .rail {
   .psel .ui-input,
   .trow__v {
     font-size: var(--type-input-touch);
+  }
+}
+/* on a phone the bar and the rail are pressed with a thumb */
+@media (pointer: coarse) and (width < 64rem) {
+  .app {
+    --_bar: var(--size-hit-touch);
+  }
+  .bar .tb,
+  .rail__b {
+    width: var(--size-hit-touch);
+    height: var(--size-hit-touch);
   }
 }

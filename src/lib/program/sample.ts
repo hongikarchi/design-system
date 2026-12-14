@@ -46,7 +46,9 @@ const declsOf = (css: string): Decl[] =>
   });
 
 const rawDecls = declsOf(raw);
-const semanticDecls = declsOf(semantic);
+/** The sample project's value file, and every value it declares. */
+export const valueFile = 'src/tokens/ui/tokens.semantic.css';
+export const semanticDecls = declsOf(semantic);
 const darkDecls = new Map(declsOf(dark).map((d) => [d.name, d.value]));
 const all = new Map([...rawDecls, ...semanticDecls].map((d) => [d.name, d.value]));
 
@@ -58,7 +60,8 @@ export function resolve(value: string, depth = 0): string {
   );
 }
 
-const groupOf = (name: string, value: string): Group => {
+/** The group of a value, from the first word of its name, else from the form of what it resolves to. */
+export const groupNameOf = (name: string, value: string): Group => {
   const first = name.slice(2).split('-')[0];
   if (first === 'color') return 'color';
   if (first === 'type' || first === 'font') return 'type';
@@ -75,7 +78,7 @@ export const values: SampleValue[] = semanticDecls
     const ref = /^var\((--[\w-]+)\)$/.exec(d.value)?.[1];
     return {
       name: d.name,
-      group: groupOf(d.name, resolve(d.value)),
+      group: groupNameOf(d.name, resolve(d.value)),
       value: d.value,
       ref,
       resolved: resolve(d.value),
@@ -521,6 +524,11 @@ export function valuePlace(name: string): Place {
 }
 
 const declOf = (name: string) => semanticDecls.find((d) => d.name === name);
+/** Where the value file declares a value, with what the theme `dark` gives it; undefined when it does not. */
+export const declarationOf = (name: string): (Decl & { dark?: string }) | undefined => {
+  const d = declOf(name);
+  return d && { ...d, dark: darkDecls.get(name) };
+};
 /** What 바꾸기 sets a value to in the sample: a colour points at the accent, any other value at its group's next
     value (or the one before, for the last). */
 export function newValueOf(name: string): string {
@@ -608,7 +616,7 @@ export function keepDiff(value: string): DiffFile[] {
   if (!found) return otherDiffs.keep;
   const name = suggestedName[value] ?? `--${found.kind}-new`;
   const last =
-    semanticDecls.filter((d) => groupOf(d.name, d.value) === found.kind).at(-1) ?? lastColor;
+    semanticDecls.filter((d) => groupNameOf(d.name, d.value) === found.kind).at(-1) ?? lastColor;
   const [file, at] = found.where[0]!.split(':');
   const line = Number(at);
   return [
