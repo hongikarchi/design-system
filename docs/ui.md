@@ -136,7 +136,8 @@ purpose. Such a stylesheet carries the comment `lint: raw-values-allowed`.
 The default theme is the office's own desktop application VIDE (the VIDE repository, read-only):
 `Design.md` §01, §02, §06, §07, §09, §11; `src/ui/tokens.css` (the raw values, light and dark);
 `src/ui/kit/kit.css` and `src/ui/style.css` (how a button, a table, a tab strip, a toast are drawn).
-Values are taken as they are there, not approximated. In short: warm neutral greys, 0.5px hairlines,
+Values are taken as they are there, not approximated, except the third text grey (`--raw-light-text-3`,
+`--raw-dark-text-3`), moved to reach 4.5:1 on every ground it sits on (the user, 2026-12-14, issue #240). In short: warm neutral greys, 0.5px hairlines,
 one coral point colour only where `tokens.semantic.css` allows it, a near-black primary button,
 radii 6 / 10 / 14, one float shadow, Inter with Noto Sans KR and JetBrains Mono, body 13px with 11,
 12, 15, 20 around it, spacing 4 / 8 / 12 / 16 / 24, selection as a faint ground plus weight 600,
