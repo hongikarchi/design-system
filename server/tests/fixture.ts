@@ -3,6 +3,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { onTestFinished } from 'vitest';
+import type { OperationName, Operations, Preview, Written } from '../../contracts/operations.ts';
+import { operations } from '../src/operations/index.ts';
+import { runOperation } from '../src/operations/registry.ts';
 import { createProgram, type Program } from '../src/program.ts';
 
 /* Small projects in a temporary folder, each a git repository of its own and gone when its test ends. */
@@ -52,7 +55,13 @@ export const git = (folder: string, ...args: string[]): string =>
 /** An empty folder that goes when the test ends. */
 export function tempFolder(): string {
   const folder = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'design-system-')));
-  onTestFinished(() => fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5 }));
+  onTestFinished(() => {
+    try {
+      fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    } catch {
+      /* held for a moment by another program (a virus scan): the system's temporary folder keeps it */
+    }
+  });
   return folder;
 }
 
@@ -90,4 +99,32 @@ export async function codeOf(task: () => unknown): Promise<string> {
     return (error as { code?: string }).code ?? String(error);
   }
   return 'no error';
+}
+
+type Answer<N extends OperationName> = Awaited<ReturnType<Operations[N]>>;
+/** A linked project and what a caller does with it. */
+export function linked(files: Files) {
+  const root = makeProject(files);
+  const { program, clock } = makeProgram();
+  const { id } = program.projects.add('Site', root);
+  const call = <N extends OperationName>(name: N, input: object = {}): Promise<Answer<N>> =>
+    runOperation(
+      operations.find((one) => one.name === name)!,
+      { program, source: 'agent' },
+      input,
+    ) as Promise<Answer<N>>;
+  const read = <N extends OperationName>(name: N): Promise<Answer<N>> =>
+    call(name, { project: id });
+  const preview = (name: OperationName, input: object): Promise<Preview> =>
+    call(name, { project: id, ...input, dry_run: true }) as Promise<unknown> as Promise<Preview>;
+  /** Both steps of a write. */
+  const commit = async (
+    name: OperationName,
+    input: object,
+  ): Promise<Preview & { written: string[] }> => {
+    const shown = await preview(name, input);
+    const done = (await call(name, { project: id, ...input, preview: shown.preview })) as unknown;
+    return { ...shown, written: (done as Written).files };
+  };
+  return { root, id, program, clock, call, read, preview, commit };
 }
