@@ -1,0 +1,199 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { expect, test } from 'vitest';
+import { z } from 'zod';
+import type { Preview, ProgramEvent, Written } from '../../contracts/operations.ts';
+import { defineWrite, runOperation } from '../src/operations/registry.ts';
+import { HELD_FOR } from '../src/write/writes.ts';
+import { codeOf, git, makeProgram, makeProject, read, tempFolder, WEB, write } from './fixture.ts';
+
+/** A write that puts given texts into given files: what an operation is, at its smallest. */
+const put = defineWrite({
+  name: 'create_value',
+  description: 'Writes files.',
+  input: { files: z.record(z.string(), z.string().nullable()) },
+  subject: (input) => Object.keys(input.files).join(', '),
+  plan: (project, { files }) => ({
+    changes: Object.entries(files).map(([file, after]) => ({ path: file, after })),
+    places: project.layout().places,
+  }),
+});
+
+function setUp(files = WEB) {
+  const root = makeProject(files);
+  const { program, clock } = makeProgram();
+  const { id } = program.projects.add('Site', root);
+  const events: ProgramEvent[] = [];
+  program.listen((event) => events.push(event));
+  const call = (input: object, source: 'screen' | 'agent' = 'screen') =>
+    runOperation(put, { program, source }, { project: id, ...input });
+  const preview = (files: object) => call({ files, dry_run: true }) as Promise<Preview>;
+  const commit = (files: object, id: string) => call({ files, preview: id }) as Promise<Written>;
+  return { root, id, program, clock, events, call, preview, commit };
+}
+const A = 'src/tokens/a.css';
+const B = 'src/tokens/b.css';
+
+test('a preview shows the change and writes nothing; the write writes exactly it', async () => {
+  const { root, id, program, events, preview, commit } = setUp();
+  write(root, { [A]: 'old\n' });
+  const files = { [A]: 'new\n', 'src/components/x/y/X.tsx': 'x' };
+  const shown = await preview(files);
+  expect(shown).toMatchObject({ branch: 'main', also: { values: [], parts: [] } });
+  expect(shown.files[0]).toMatchObject({ path: A, change: 'changed', uncommitted: true });
+  expect(shown.files[0]!.lines.filter((l) => l.kind !== 'gap')).toEqual([
+    { kind: 'del', old: 1, text: 'old' },
+    { kind: 'add', new: 1, text: 'new' },
+  ]);
+  expect(shown.files[1]).toMatchObject({ change: 'added' });
+  expect(shown.files[1]).not.toHaveProperty('uncommitted');
+  expect(read(root, A)).toBe('old\n');
+  expect(fs.existsSync(path.join(root, 'src/components/x'))).toBe(false);
+
+  expect(await commit(files, shown.preview)).toEqual({ files: Object.keys(files) });
+  expect(read(root, A)).toBe('new\n');
+  expect(read(root, 'src/components/x/y/X.tsx')).toBe('x');
+  expect(git(root, 'status', '--porcelain', '-uall').trim().split('\n')).toHaveLength(2);
+  expect(program.writes.activity()).toMatchObject([{ id: shown.preview, state: 'written' }]);
+  expect(events.map((e) => [e.kind, e.project])).toEqual([
+    ['previewed', id],
+    ['written', id],
+  ]);
+});
+
+test('a write is refused without a preview, with an unknown one, with other input, and twice', async () => {
+  const { root, program, call, preview, commit } = setUp();
+  const files = { [A]: 'a' };
+  expect(await codeOf(() => call({ files }))).toBe('preview_required');
+  expect(await codeOf(() => call({ files, dry_run: false }))).toBe('preview_required');
+  expect(await codeOf(() => commit(files, 'nothing'))).toBe('preview_unknown');
+  const shown = await preview(files);
+  expect(await codeOf(() => commit({ [A]: 'b' }, shown.preview))).toBe('preview_unknown');
+  expect(fs.existsSync(path.join(root, A))).toBe(false);
+  await commit(files, shown.preview);
+  expect(await codeOf(() => commit(files, shown.preview))).toBe('preview_unknown');
+  const states = program.writes.activity().map((entry) => entry.state);
+  expect(states.sort()).toEqual(['refused', 'refused', 'refused', 'refused', 'refused', 'written']);
+});
+
+test('a preview is held for 10 minutes; its diff stays in the activity', async () => {
+  const { program, clock, preview, commit } = setUp();
+  const { preview: id } = await preview({ [A]: 'a' });
+  clock.now += HELD_FOR - 1;
+  expect(program.writes.activity()[0]!.state).toBe('previewed');
+  clock.now += 1;
+  expect(await codeOf(() => commit({ [A]: 'a' }, id))).toBe('preview_unknown');
+  expect(program.writes.activity().find((entry) => entry.id === id)).toMatchObject({
+    state: 'expired',
+    files: [{ path: A }],
+  });
+});
+
+test('a file that changed after the preview is never overwritten', async () => {
+  const { root, preview, commit } = setUp({ ...WEB, [A]: 'a', [B]: 'b' });
+  const files = { [A]: 'a2', [B]: 'b2', 'src/tokens/c.css': 'c2' };
+  for (const touch of [
+    () => write(root, { [B]: 'by hand' }),
+    () => fs.rmSync(path.join(root, B)),
+    () => write(root, { 'src/tokens/c.css': 'made meanwhile' }),
+  ]) {
+    const { preview: id } = await preview(files);
+    touch();
+    expect(await codeOf(() => commit(files, id))).toBe('preview_stale');
+    expect(read(root, A)).toBe('a');
+  }
+  expect(read(root, 'src/tokens/c.css')).toBe('made meanwhile');
+});
+
+test('a preview made on another branch is stale', async () => {
+  const { root, preview, commit } = setUp();
+  const { preview: id } = await preview({ [A]: 'a' });
+  git(root, 'switch', '-q', '-c', 'other');
+  expect(await codeOf(() => commit({ [A]: 'a' }, id))).toBe('preview_stale');
+  expect(fs.existsSync(path.join(root, A))).toBe(false);
+});
+
+test('of several previews of one file the first written leaves the others stale', async () => {
+  const { program, preview, commit } = setUp();
+  const one = await preview({ [A]: '1' });
+  const two = await preview({ [A]: '2' });
+  const apart = await preview({ [B]: '3' });
+  // asked at the same moment: they run one at a time, and either may come first
+  const results = await Promise.allSettled([
+    commit({ [A]: '1' }, one.preview),
+    commit({ [A]: '2' }, two.preview),
+  ]);
+  const lost = results.findIndex((result) => result.status === 'rejected');
+  expect(results[1 - lost]!.status).toBe('fulfilled');
+  expect((results[lost] as PromiseRejectedResult).reason.code).toBe('preview_stale');
+  const { preview: stale } = [one, two][lost]!;
+  expect(program.writes.activity().find((entry) => entry.id === stale)!.state).toBe('stale');
+  await commit({ [B]: '3' }, apart.preview);
+});
+
+test.each([
+  '../out.css',
+  'src/tokens/../../../out.css',
+  '/out.css',
+  'C:/out.css',
+  'C:out.css',
+  '..\\out.css',
+  'src/pages/Home.tsx',
+  'src/tokens-other/a.css',
+  '.git/config',
+  '',
+])('a path outside the places is refused at the preview: %j', async (file) => {
+  const { preview } = setUp();
+  expect(await codeOf(() => preview({ [file]: 'x' }))).toBe('outside_project');
+});
+
+test('a link out of the root is refused, also one put there after the preview', async () => {
+  const { root, preview, commit } = setUp();
+  const away = tempFolder();
+  const link = (at: string) => fs.symlinkSync(away, path.join(root, at), 'junction');
+  link('src/components/away');
+  const through = { 'src/components/away/x.css': 'x' };
+  expect(await codeOf(() => preview(through))).toBe('outside_project');
+
+  const later = { 'src/components/later/x.css': 'x' };
+  const { preview: id } = await preview(later);
+  link('src/components/later');
+  expect(await codeOf(() => commit(later, id))).toBe('outside_project');
+  fs.symlinkSync(path.join(root, '.git'), path.join(root, 'src/components/git'), 'junction');
+  expect(await codeOf(() => preview({ 'src/components/git/config': 'x' }))).toBe('outside_project');
+  expect(fs.readdirSync(away)).toEqual([]);
+});
+
+test('a write changes all its files or none', async () => {
+  const { root, program, preview, commit } = setUp({ ...WEB, [A]: 'a' });
+  // the third one cannot take its place: a folder stands there
+  const files = { [A]: 'a2', 'src/components/new/N.css': 'n', 'src/components/zz.css': 'z' };
+  fs.mkdirSync(path.join(root, 'src/components/zz.css/held'), { recursive: true });
+  const { preview: id } = await preview(files);
+  expect(await codeOf(() => commit(files, id))).toBe('write_failed');
+  expect(read(root, A)).toBe('a');
+  expect(fs.existsSync(path.join(root, 'src/components/new'))).toBe(false);
+  expect(git(root, 'status', '--porcelain').trim()).toBe('');
+  expect(program.writes.activity()[0]!.state).toBe('refused');
+});
+
+test('a file is deleted, with the folder it leaves empty', async () => {
+  const { root, preview, commit } = setUp();
+  const files = {
+    'src/components/card/Card.tsx': null,
+    'src/components/button/Button.css': null,
+  };
+  const shown = await preview(files);
+  expect(shown.files.map((f) => f.change)).toEqual(['deleted', 'deleted']);
+  await commit(files, shown.preview);
+  expect(fs.readdirSync(path.join(root, 'src/components'))).toEqual(['button']);
+});
+
+test('a project is refused when its root is gone, and unknown input is told', async () => {
+  const { root, id, program, call } = setUp();
+  expect(await codeOf(() => call({ files: {}, dryrun: true }))).toBe('invalid_input');
+  fs.renameSync(root, root + '-moved');
+  expect(await codeOf(() => call({ files: {}, dry_run: true }))).toBe('root_missing');
+  program.projects.remove(id);
+  expect(await codeOf(() => call({ files: {}, dry_run: true }))).toBe('project_not_found');
+});

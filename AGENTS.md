@@ -23,6 +23,7 @@ Each line is its own track with its own issues and branches.
 | UI system: the parts of a screen | `src/lib/ui/` |
 | Drawing system: marks and rules on drawings | `src/lib/drawing/` |
 | Layout system: frames, grid, type roles and parts of a page or deck, and the page templates built on it | `src/lib/layout/`, `src/lib/templates/` |
+| The program's server: the API and the MCP tools (ADR-009) | `server/`; the shapes it shares with the screens: `contracts/operations.ts` |
 | The one set of fonts | `public/fonts/` |
 | The way of making a page from the systems | `docs/making-a-page.md` |
 | Examples: real pages built that way. Their content comes from the project's own repository and session; this repository does not invent it | `examples/<project>/` |
@@ -46,7 +47,7 @@ Each line is its own track with its own issues and branches.
 
 ## Environment
 
-Node 22.18 or newer (the tools in `scripts/` are TypeScript that Node runs directly). `npm install`, then `npm run dev`. The commands are the `scripts` of `package.json`. The catalogue (`/`) and the template viewer (`/templates`) are React pages served by Vite; `open-catalog.cmd` at the root starts `npm run dev`'s server and opens the catalogue by double-click (decision 3 of `docs/restructure-plan.md`). Decks still open from disk, with no install.
+Node 22.18 or newer (the tools in `scripts/` are TypeScript that Node runs directly). `npm install` (it installs `server/` too), then `npm run dev`; `npm run dev:server` beside it starts the program's server (ADR-009). The server writes into the projects linked to it: try it on temporary copies only, with `DESIGN_SYSTEM_DATA` and `DESIGN_SYSTEM_PORT` set to a folder and a port of the trial's own. The commands are the `scripts` of `package.json`. The catalogue (`/`) and the template viewer (`/templates`) are React pages served by Vite; `open-catalog.cmd` at the root starts `npm run dev`'s server and opens the catalogue by double-click (decision 3 of `docs/restructure-plan.md`). Decks still open from disk, with no install.
 
 ## Language
 

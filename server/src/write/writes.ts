@@ -1,0 +1,269 @@
+import { createHash, randomUUID } from 'node:crypto';
+import type {
+  ActivityEntry,
+  ApiErrorBody,
+  OperationName,
+  Preview,
+  ProgramEvent,
+  Source,
+  Written,
+} from '../../../contracts/operations.ts';
+import { refuse } from '../errors.ts';
+import { readBytes } from '../project/files.ts';
+import { branchOf, uncommitted } from '../project/git.ts';
+import { applyAll } from './apply.ts';
+import { diffOf } from './diff.ts';
+import { targetOf } from './target.ts';
+
+/* The two steps every write into a project takes (docs/SPEC.md, "Writing"): a preview, then exactly that preview. This
+   is the only place of the program that writes into a project. */
+
+/** How long a preview is held. */
+export const HELD_FOR = 10 * 60 * 1000;
+
+/** What a file of the project will hold; null deletes it. A text is written as UTF-8. */
+export interface Change {
+  path: string;
+  after: string | Buffer | null;
+}
+/** What an operation wants to write. */
+export interface Plan {
+  changes: Change[];
+  /** The files and folders this write may touch, besides the map and the record: the layout's `places`. */
+  places: string[];
+  also?: Preview['also'];
+  notes?: string[];
+}
+export interface WriteRequest {
+  operation: OperationName;
+  project: { id: string; root: string };
+  /** The operation's whole input. */
+  input: Record<string, unknown>;
+  /** What it is asked to change, for the activity. */
+  subject: string;
+  source: Source;
+  /** Works out the change from what is on disk. Asked for a preview only. */
+  plan(): Plan | Promise<Plan>;
+}
+
+interface Held {
+  entry: ActivityEntry;
+  inputHash: string;
+  root: string;
+  branch: string | null;
+  places: string[];
+  expires: number;
+  files: { path: string; target: string; before: string | null; after: Buffer | null }[];
+}
+
+const hash = (data: Buffer | string): string => createHash('sha256').update(data).digest('hex');
+/** The same input gives the same text, whatever the order of its keys. */
+const canonical = (value: unknown): string =>
+  JSON.stringify(value, (_, v: unknown) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : v,
+  );
+const inputHash = ({ operation, input }: WriteRequest): string => {
+  const { dry_run: _dry, preview: _preview, ...asked } = input;
+  return hash(canonical([operation, asked]));
+};
+
+export class Writes {
+  readonly #now: () => number;
+  readonly #tell: (event: ProgramEvent) => void;
+  /** Every preview and write since the program started, the oldest first. */
+  readonly #entries: ActivityEntry[] = [];
+  readonly #held = new Map<string, Held>();
+  /** Per root, the end of the last task asked of it: the next one waits for it. */
+  readonly #queue = new Map<string, Promise<unknown>>();
+
+  constructor(now: () => number, tell: (event: ProgramEvent) => void) {
+    this.#now = now;
+    this.#tell = tell;
+  }
+
+  /** The previews and writes, newest first. */
+  activity(project?: string): ActivityEntry[] {
+    this.#dropExpired();
+    return this.#entries
+      .filter((entry) => project === undefined || entry.project === project)
+      .sort((a, b) => b.time.localeCompare(a.time));
+  }
+
+  /** The first step with `dry_run`, the second with `preview`, a refusal with neither. */
+  run(request: WriteRequest): Promise<Preview | Written> {
+    const { dry_run: dry, preview } = request.input;
+    return this.#inTurn<Preview | Written>(request.project.root, () => {
+      if (dry === true) return this.#preview(request);
+      return this.#write(request, typeof preview === 'string' ? preview : null);
+    });
+  }
+
+  #inTurn<T>(root: string, task: () => Promise<T>): Promise<T> {
+    const turn = (this.#queue.get(root) ?? Promise.resolve()).then(task, task);
+    const settled = turn.catch(() => {});
+    this.#queue.set(root, settled);
+    void settled.then(() => {
+      if (this.#queue.get(root) === settled) this.#queue.delete(root);
+    });
+    return turn;
+  }
+
+  #time = (): string => new Date(this.#now()).toISOString();
+
+  #record(request: WriteRequest, state: ActivityEntry['state']): ActivityEntry {
+    const { project, operation, subject, source } = request;
+    const entry: ActivityEntry = {
+      id: randomUUID(),
+      time: this.#time(),
+      project: project.id,
+      operation,
+      subject,
+      source,
+      state,
+      files: [],
+    };
+    this.#entries.push(entry);
+    return entry;
+  }
+
+  /** A held preview that ends without being written: its bytes go, its diff stays in the activity. */
+  #end(id: string, state: 'expired' | 'stale' | 'refused'): void {
+    const held = this.#held.get(id);
+    if (!held) return;
+    held.entry.state = state;
+    held.entry.time = state === 'expired' ? new Date(held.expires).toISOString() : this.#time();
+    this.#held.delete(id);
+  }
+  #dropExpired(): void {
+    for (const [id, held] of this.#held) if (held.expires <= this.#now()) this.#end(id, 'expired');
+  }
+
+  async #preview(request: WriteRequest): Promise<Preview> {
+    const { root } = request.project;
+    const plan = await request.plan();
+    const files: Held['files'] = [];
+    const diffs: ActivityEntry['files'] = [];
+    for (const { path, after } of plan.changes) {
+      const target = targetOf(root, plan.places, path);
+      const before = readBytes(root, path);
+      const bytes = typeof after === 'string' ? Buffer.from(after, 'utf8') : after;
+      if (before && bytes ? before.equals(bytes) : before === bytes) continue; // nothing changes
+      if (files.some((file) => file.target === target)) throw new Error(`${path} is changed twice`);
+      files.push({ path, target, before: before && hash(before), after: bytes });
+      diffs.push(diffOf(path, before, bytes));
+    }
+    const [branch, open] = await Promise.all([
+      branchOf(root),
+      uncommitted(
+        root,
+        files.map((file) => file.path),
+      ),
+    ]);
+    for (const diff of diffs) if (open.has(diff.path)) diff.uncommitted = true;
+    this.#dropExpired();
+    const entry = this.#record(request, 'previewed');
+    entry.files = diffs;
+    const expires = this.#now() + HELD_FOR;
+    const { places } = plan;
+    this.#held.set(entry.id, {
+      entry,
+      inputHash: inputHash(request),
+      root,
+      branch,
+      places,
+      expires,
+      files,
+    });
+    this.#tell({ kind: 'previewed', project: entry.project, source: entry.source, entry });
+    return {
+      preview: entry.id,
+      expires_at: new Date(expires).toISOString(),
+      branch,
+      files: diffs,
+      also: plan.also ?? { values: [], parts: [] },
+      notes: plan.notes ?? [],
+    };
+  }
+
+  async #write(request: WriteRequest, id: string | null): Promise<Written> {
+    const again = [request.operation];
+    const refused = (code: ApiErrorBody['code'], message: string): Error => {
+      this.#record(request, 'refused');
+      return refuse(code, message, [], again);
+    };
+    if (!id)
+      throw refused(
+        'preview_required',
+        `Nothing was written: call ${request.operation} with dry_run: true first, then with the preview it gives.`,
+      );
+    this.#dropExpired();
+    const held = this.#held.get(id);
+    if (!held)
+      throw this.#entries.find((entry) => entry.id === id)?.state === 'stale'
+        ? refuse(
+            'preview_stale',
+            'Nothing was written: its files changed after the preview.',
+            [],
+            again,
+          )
+        : refused(
+            'preview_unknown',
+            'Nothing was written: the preview is not held. It was written already, or it is older than 10 minutes.',
+          );
+    if (held.entry.project !== request.project.id || held.inputHash !== inputHash(request))
+      throw refused(
+        'preview_unknown',
+        'Nothing was written: the preview was made for other input.',
+      );
+
+    const branch = await branchOf(held.root);
+    if (branch !== held.branch) {
+      this.#end(id, 'stale');
+      throw refuse(
+        'preview_stale',
+        `Nothing was written: the preview was made on the branch ${held.branch ?? '(none)'}, and now ${branch ?? '(none)'} is checked out.`,
+        [],
+        again,
+      );
+    }
+    const writes = held.files.map((file) => ({ file, before: readBytes(held.root, file.path) }));
+    const changed = writes
+      .filter(({ file, before }) => (before && hash(before)) !== file.before)
+      .map(({ file }) => file.path);
+    if (changed.length) {
+      this.#end(id, 'stale');
+      throw refuse(
+        'preview_stale',
+        `Nothing was written: changed after the preview: ${changed.join(', ')}.`,
+        changed,
+        again,
+      );
+    }
+    try {
+      await applyAll(
+        writes.map(({ file, before }) => {
+          const target = targetOf(held.root, held.places, file.path);
+          if (target !== file.target)
+            throw refuse('outside_project', `${file.path} leads elsewhere than at the preview.`, [
+              file.path,
+            ]);
+          return { target, before, after: file.after };
+        }),
+      );
+    } catch (error) {
+      this.#end(id, 'refused');
+      throw error;
+    }
+    held.entry.state = 'written';
+    held.entry.time = this.#time();
+    this.#held.delete(id);
+    const targets = new Set(held.files.map((file) => file.target));
+    for (const [other, { files }] of this.#held)
+      if (files.some((file) => targets.has(file.target))) this.#end(other, 'stale');
+    const { project, source } = held.entry;
+    this.#tell({ kind: 'written', project, source, entry: held.entry });
+    return { files: held.files.map((file) => file.path) };
+  }
+}

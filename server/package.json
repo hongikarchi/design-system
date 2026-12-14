@@ -1,0 +1,31 @@
+{
+  "name": "design-system-server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "dev": "node --watch src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --testTimeout 30000",
+    "format": "prettier --config ../.prettierrc.json --write \"{src,tests}/**/*.ts\" \"../contracts/*.ts\" \"*.json\"",
+    "format:check": "prettier --config ../.prettierrc.json --check \"{src,tests}/**/*.ts\" \"../contracts/*.ts\" \"*.json\"",
+    "check": "npm run typecheck && npm test && npm run format:check"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/node": "2.1.2",
+    "@modelcontextprotocol/server": "2.5.0",
+    "diff": "9.0.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.5.0",
+    "@types/node": "22.20.8",
+    "prettier": "3.10.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

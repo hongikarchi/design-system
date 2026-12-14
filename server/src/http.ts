@@ -1,0 +1,129 @@
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { API_PATH, MCP_PATH, type ErrorCode } from '../../contracts/operations.ts';
+import { errorBody, refuse } from './errors.ts';
+import { mcpHandler } from './mcp.ts';
+import { operations } from './operations/index.ts';
+import { runOperation } from './operations/registry.ts';
+import type { Program } from './program.ts';
+
+/* The program's address (ADR-004): the API for the screen and the MCP server for agents, on 127.0.0.1 only. There is no
+   sign-in, so what keeps other web pages out is here: the Host and Origin checks, and JSON bodies only. */
+
+const STATUS: Partial<Record<ErrorCode, number>> = {
+  project_not_found: 404,
+  value_not_found: 404,
+  part_not_found: 404,
+  preset_not_found: 404,
+  invalid_input: 400,
+  invalid_value: 400,
+  outside_project: 403,
+  write_failed: 500,
+  failed: 500,
+};
+const LARGEST_BODY = 1024 * 1024;
+
+const byName = new Map(operations.map((operation) => [operation.name as string, operation]));
+
+/** Whether a request may come from here: this server's own name (a page elsewhere may point its own name at
+    127.0.0.1), and no page but this server's own. A program that is not a browser sends no Origin. */
+export function isOwn(request: IncomingMessage, port: number): boolean {
+  const { host, origin } = request.headers;
+  const site = request.headers['sec-fetch-site'];
+  return (
+    [`127.0.0.1:${port}`, `localhost:${port}`].includes(host ?? '') &&
+    (origin === undefined || origin === `http://${host}`) &&
+    (site === undefined || site === 'same-origin' || site === 'none')
+  );
+}
+
+async function readBody(request: IncomingMessage): Promise<unknown> {
+  // a page elsewhere can send a plain form here without asking; JSON it cannot
+  if (!/^application\/json\b/i.test(request.headers['content-type'] ?? ''))
+    throw refuse('invalid_input', 'The input is sent as application/json.');
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of request as AsyncIterable<Buffer>) {
+    size += chunk.length;
+    if (size > LARGEST_BODY) throw refuse('invalid_input', 'The input is larger than 1 MB.');
+    chunks.push(chunk);
+  }
+  const text = Buffer.concat(chunks).toString('utf8');
+  try {
+    return text.trim() ? (JSON.parse(text) as unknown) : {};
+  } catch {
+    throw refuse('invalid_input', 'The input is not valid JSON.');
+  }
+}
+
+const send = (response: ServerResponse, status: number, body: unknown): void => {
+  response.writeHead(status, {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
+  });
+  response.end(JSON.stringify(body ?? null));
+};
+
+async function answerApi(
+  program: Program,
+  request: IncomingMessage,
+  response: ServerResponse,
+  path: string,
+) {
+  const { port } = request.socket.address() as AddressInfo;
+  if (request.method === 'GET' && path === '/ai_access')
+    return send(response, 200, { on: true, port });
+  const operation = byName.get(path.slice(1));
+  if (!operation)
+    return send(response, 404, errorBody(refuse('invalid_input', 'No such operation.')));
+  if (request.method !== 'POST')
+    return send(
+      response,
+      405,
+      errorBody(refuse('invalid_input', 'An operation is called with POST.')),
+    );
+  try {
+    const input = await readBody(request);
+    send(response, 200, await runOperation(operation, { program, source: 'screen' }, input));
+  } catch (error) {
+    const body = errorBody(error);
+    send(response, STATUS[body.code] ?? 409, body);
+  }
+}
+
+export interface Running {
+  url: string;
+  port: number;
+  close(): Promise<void>;
+}
+
+/** Starts the server; rejects with `EADDRINUSE` when another program has the port. Port 0 takes a free one. */
+export function startServer(program: Program, port: number): Promise<Running> {
+  const mcp = mcpHandler(program);
+  const server: Server = createServer((request, response) => {
+    const path = (request.url ?? '/').replace(/[?#].*$/, '');
+    if (!isOwn(request, (server.address() as AddressInfo).port))
+      return send(response, 403, errorBody(refuse('invalid_input', 'Not from this address.')));
+    if (path === MCP_PATH) return void mcp(request, response);
+    if (path.startsWith(API_PATH + '/'))
+      return void answerApi(program, request, response, path.slice(API_PATH.length));
+    send(response, 404, errorBody(refuse('invalid_input', 'Nothing is served here.')));
+  });
+  return new Promise((done, failed) => {
+    server.once('error', failed);
+    server.listen(port, '127.0.0.1', () => {
+      server.off('error', failed);
+      const at = (server.address() as AddressInfo).port;
+      done({
+        url: `http://127.0.0.1:${at}`,
+        port: at,
+        close: () =>
+          new Promise((closed) => {
+            server.close(() => closed());
+            server.closeAllConnections();
+          }),
+      });
+    });
+  });
+}

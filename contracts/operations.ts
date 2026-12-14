@@ -1,0 +1,282 @@
+/* What crosses between the program's server and whatever calls it (the screens, an agent): the operations and their
+   shapes, as docs/SPEC.md, "API and MCP tools", "Writing" and "Errors and limits", says them. This is the one
+   definition: the server answers in these shapes and the screens import them. No package is imported here, so that
+   each part loads the file as it is. Field names are snake_case. */
+
+/** The program's fixed port on 127.0.0.1 (ADR-004). */
+export const PORT = 47180;
+/** An operation is `POST <API_PATH>/<its name>`, its input a JSON object, its answer JSON. */
+export const API_PATH = '/api/v1';
+export const MCP_PATH = '/mcp';
+
+export const groups = ['color', 'type', 'space', 'radius', 'line', 'other'] as const;
+export type Group = (typeof groups)[number];
+
+/** `list_projects`. A project with the web template's placeholders only has a layout and no design system. */
+export interface Project {
+  id: string;
+  name: string;
+  /** The project's root on this PC. */
+  root: string;
+  layout: 'web' | 'mapped' | 'none';
+  /** Null when a commit is checked out instead of a branch, or the root is missing. */
+  branch: string | null;
+  missing: boolean;
+  design_system: boolean;
+  /** Why the project's layout could not be read (its map does not parse); it is listed all the same. */
+  problem?: ApiErrorBody;
+}
+
+export const mapKinds = ['tokens', 'components', 'lib', 'fonts', 'images', 'public'] as const;
+export type MapKind = (typeof mapKinds)[number];
+/** A project's `design-system.map.json`: per kind, a path of the project and where it goes. */
+export type MapEntries = Record<MapKind, Record<string, string>>;
+
+/** `get_project`: a project's design system at a glance. */
+export interface ProjectDetails extends Project {
+  value_files: string[];
+  /** How many values each group has. */
+  values: Record<Group, number>;
+  /** How many parts it has, and how many of them are used. */
+  parts: { total: number; used: number };
+  fonts: { name: string; path: string }[];
+  /** The preset and version it came from; null for one made otherwise. `id` and `name` are null when the version is
+      not one of a preset this program holds. */
+  preset: { id: string | null; name: string | null; version: string } | null;
+  /** Null when the project has no map. */
+  map: MapEntries | null;
+}
+
+/** One declaration of a value. */
+export interface Declared {
+  /** As written: a literal, or a reference. */
+  value: string;
+  /** What it comes to, every reference followed; a reference to nothing stays as written. */
+  resolved: string;
+  /** From the project's root, with `/`. */
+  file: string;
+  /** Counted from 1. */
+  line: number;
+}
+/** `list_values`. */
+export interface Value extends Omit<Declared, 'value' | 'resolved'> {
+  /** The CSS name, with its `--`. */
+  name: string;
+  group: Group;
+  /** As written at its `:root` declaration; null for a value only themes declare (`file` and `line` are then the first
+      theme's). */
+  value: string | null;
+  resolved: string | null;
+  /** The values its `:root` declaration refers to. */
+  refs: string[];
+  /** Each theme that declares it again, by the name `update_value` takes as `theme`. */
+  themes: Record<string, Declared>;
+}
+
+/** `list_parts`. */
+export interface Part {
+  /** The folder's name; a part under `lib` is `lib/<name>`. */
+  id: string;
+  /** Its folder, or the first of its files when the map gathers it from several places. */
+  path: string;
+  files: string[];
+  /** The values its files name. */
+  values: string[];
+  /** The files outside it that import from it; none means unused. */
+  used_by: string[];
+}
+
+/** `list_presets`. */
+export interface Preset {
+  id: string;
+  name: string;
+  version: string;
+  values: number;
+  parts: number;
+}
+/** `get_preset`: the parts it offers, and for each item of its catalogue the part that brings it. */
+export interface PresetDetails extends Preset {
+  offers: { id: string; path: string; whole: boolean }[];
+  items: Record<string, string>;
+}
+
+/** One line of a change: added, removed, kept, or a run of kept lines left out (its text says where the next stand). */
+export interface DiffLine {
+  kind: 'add' | 'del' | 'same' | 'gap';
+  /** The line's number in the old file (removed and kept lines). */
+  old?: number;
+  /** The line's number in the new file (added and kept lines). */
+  new?: number;
+  text: string;
+}
+export interface DiffFile {
+  path: string;
+  change: 'added' | 'changed' | 'deleted';
+  /** It has changes not yet committed. */
+  uncommitted?: boolean;
+  /** Not text: it has no lines to show. */
+  binary?: boolean;
+  lines: DiffLine[];
+}
+/** The first step of a write (`dry_run: true`): what would change. Nothing is written. */
+export interface Preview {
+  /** Given back as `preview` with the same input, it writes exactly `files`. */
+  preview: string;
+  /** Until when it is held, ISO 8601. */
+  expires_at: string;
+  branch: string | null;
+  files: DiffFile[];
+  /** What else changes, through references (`update_value`). */
+  also: { values: string[]; parts: string[] };
+  /** What the diff does not show, a sentence each (a value kept as the project's own). */
+  notes: string[];
+}
+/** The second step (`preview`: the first one's id): exactly that diff is written. */
+export interface Written {
+  files: string[];
+}
+export interface Write<Input> {
+  (input: Input & { dry_run: true }): Promise<Preview>;
+  (input: Input & { preview: string }): Promise<Written>;
+}
+
+/** One change of `update_value`; without `theme` it is the `:root` declaration's. */
+export interface ValueChange {
+  name: string;
+  value: string;
+  theme?: string;
+}
+
+/** `list_code_values`: one literal, wherever it is written. */
+export interface CodeValue {
+  kind: 'color' | 'type' | 'space';
+  value: string;
+  /** Each use, as `file:line`. */
+  where: string[];
+}
+/** `list_code_parts`. */
+export interface CodePart {
+  name: string;
+  file: string;
+  used_by: string[];
+}
+
+/** `get_figma_variables`: one collection per group. */
+export interface FigmaCollection {
+  name: Group;
+  variables: {
+    name: string;
+    type: 'COLOR' | 'FLOAT' | 'STRING';
+    value: string | number;
+    /** The variable it points at, when it is a reference. */
+    alias?: string;
+  }[];
+}
+
+export type Source = 'screen' | 'agent';
+/** `list_activity`. */
+export interface ActivityEntry {
+  id: string;
+  /** When it came to its state, ISO 8601. */
+  time: string;
+  project: string;
+  operation: OperationName;
+  /** What it was asked to change: a value's name, a part, the map. */
+  subject: string;
+  source: Source;
+  state: 'previewed' | 'written' | 'expired' | 'stale' | 'refused';
+  /** Its diff; none for a write refused without a preview. */
+  files: DiffFile[];
+}
+
+/** The event stream. */
+export type ProgramEvent =
+  | { kind: 'changed'; project: string; source: Source | 'outside'; names: string[] }
+  | { kind: 'previewed' | 'written'; project: string; source: Source; entry: ActivityEntry };
+
+/** The codes of docs/SPEC.md, "Errors and limits". */
+export type ErrorCode =
+  | 'project_not_found'
+  | 'root_missing'
+  | 'not_a_repository'
+  | 'part_required'
+  | 'already_linked'
+  | 'no_layout'
+  | 'file_required'
+  | 'unreadable_file'
+  | 'value_not_found'
+  | 'part_not_found'
+  | 'preset_not_found'
+  | 'value_exists'
+  | 'part_exists'
+  | 'invalid_value'
+  | 'in_use'
+  | 'has_design_system'
+  | 'preview_required'
+  | 'preview_unknown'
+  | 'preview_stale'
+  | 'outside_project'
+  | 'write_failed'
+  | 'invalid_input'
+  | 'failed';
+/** An error as it is sent. */
+export interface ApiErrorBody {
+  code: ErrorCode;
+  /** What happened, in a sentence. */
+  message: string;
+  /** The operations to call next, where there are any. */
+  next: OperationName[];
+  /** What the sentence lists: the users, the files, the parts. */
+  list: string[];
+}
+/** Every refusal, as the server throws it and the screens catch it. */
+export class ApiError extends Error {
+  code: ErrorCode;
+  list: string[];
+  next: OperationName[];
+  constructor(code: ErrorCode, message: string, list: string[] = [], next: OperationName[] = []) {
+    super(message);
+    this.name = 'ApiError';
+    this.code = code;
+    this.list = list;
+    this.next = next;
+  }
+}
+
+/** The operations; each is an API route and an MCP tool of the same name. */
+export interface Operations {
+  list_projects(): Promise<Project[]>;
+  create_project(input: { path: string; part?: string }): Promise<Project>;
+  get_project(input: { project: string }): Promise<ProjectDetails>;
+  delete_project(input: { project: string }): Promise<null>;
+  update_project_map: Write<{ project: string; map: Partial<MapEntries> }>;
+  list_values(input: { project: string }): Promise<Value[]>;
+  create_value: Write<{
+    project: string;
+    name: string;
+    value: string;
+    group: Group;
+    file?: string;
+  }>;
+  update_value: Write<{ project: string; changes: ValueChange[] }>;
+  delete_value: Write<{ project: string; name: string }>;
+  list_parts(input: { project: string }): Promise<Part[]>;
+  create_part: Write<{ project: string; preset: string; part: string }>;
+  delete_part: Write<{ project: string; part: string }>;
+  list_presets(): Promise<Preset[]>;
+  get_preset(input: { preset: string }): Promise<PresetDetails>;
+  create_design_system: Write<{ project: string; preset?: string }>;
+  list_code_values(input: { project: string }): Promise<{ values: CodeValue[]; skipped: string[] }>;
+  list_code_parts(input: { project: string }): Promise<{ parts: CodePart[]; skipped: string[] }>;
+  get_figma_variables(input: { project: string }): Promise<FigmaCollection[]>;
+  list_activity(input?: { project?: string }): Promise<ActivityEntry[]>;
+}
+export type OperationName = keyof Operations;
+
+/** What the screens call: the operations, and the two things of the API that no MCP tool wraps. */
+export interface Api extends Operations {
+  /** The event stream (`GET <API_PATH>/events`); returns what stops listening. */
+  events(listen: (event: ProgramEvent) => void): () => void;
+  /** Whether agents can reach the program, and the port they reach it at (`GET <API_PATH>/ai_access`). */
+  ai_access(): Promise<{ on: boolean; port: number }>;
+}
