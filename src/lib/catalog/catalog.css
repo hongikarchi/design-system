@@ -578,7 +578,7 @@ div.tree__sys {
     container-type: inline-size;
   }
   @container (width < 25rem) {
-    .crumb {
+    .bar .crumb {
       display: none;
     }
   }

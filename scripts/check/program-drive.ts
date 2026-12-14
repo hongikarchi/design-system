@@ -253,6 +253,17 @@ ok(
 await page.setViewportSize({ width: 1100, height: 800 });
 await page.waitForTimeout(200);
 ok((await widthOf(page, 'canvas')) >= 340, 'a narrower window keeps room for the cards');
+await page.setViewportSize({ width: 1024, height: 800 });
+await page.waitForTimeout(200);
+ok(
+  await page.evaluate(`(() => {
+    const r = [...document.querySelectorAll('#bar > :not(.bar__gap)')].map((x) => x.getBoundingClientRect()).filter((x) => x.width);
+    const n = document.querySelector('#crumb i')?.getBoundingClientRect();
+    const sw = document.querySelector('.bar__used').getBoundingClientRect();
+    return r.every((x, i) => !i || x.left >= r[i - 1].right) && (!n || !n.width || n.right <= sw.left);
+  })()`),
+  'at the narrowest nothing in the bar lies over another',
+);
 await page.setViewportSize({ width: 1600, height: 900 });
 await page.waitForTimeout(200);
 await edge(page, 'side').press('Home');
