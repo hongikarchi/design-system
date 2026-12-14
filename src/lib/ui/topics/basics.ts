@@ -582,6 +582,7 @@ export const basics: Topic = {
         'color/line',
         'type/body',
         'type/label',
+        'space/2',
         'space/3',
         'size/control-s',
         'size/row',
@@ -672,12 +673,17 @@ export const basics: Topic = {
       slots: { children: 'panel', props: ['header'] },
       tokens: [
         'color/hover',
+        'color/press',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
         'color/line',
-        'type/label',
-        'space/1',
+        'type/body',
+        'space/2',
+        'space/3',
+        'size/row',
+        'size/hit-touch',
+        'radius/s',
         'line/hair',
         'motion/fast',
       ],
@@ -686,7 +692,7 @@ export const basics: Topic = {
         `<div ${attrs('accordion', p)}><details${p.expanded === 'true' ? ' open' : ''}><summary${p.state === 'hover' ? ' data-state="hover"' : ''}>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details></div>`,
       stage: () => {
         const n = UI.uid('acc');
-        return `<div class="ui-accordion"><details name="${n}" open><summary>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details><details name="${n}"><summary>일정</summary><p class="ui-accordion__panel">접수는 금요일 17시까지.</p></details><details name="${n}"><summary>문의</summary><p class="ui-accordion__panel">게시판에 남겨 주세요.</p></details></div>`;
+        return `<div class="ui-accordion"><details name="${n}" open><summary>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details><details name="${n}"><summary>일정</summary><p class="ui-accordion__panel">접수는 금요일 17시까지.</p></details></div>`;
       },
     },
     {

@@ -866,6 +866,35 @@
   color: var(--color-ink);
 }
 
+/* PROPOSAL (issue #285, waits for the user): no boxed button in a dense row. A dense row is as high as a small button,
+   so the boxes of two rows touch: in a compact table a button in a cell loses its box and stands a step lower than the
+   row; its ground comes under the pointer, its words and colour stay. Filled buttons are not for rows. */
+.ui-table[data-density='compact'] tbody td .ui-button {
+  min-height: 1.5rem;
+  vertical-align: middle;
+  border-color: transparent;
+}
+.ui-table[data-density='compact']
+  tbody
+  td
+  .ui-button:not(:hover, :active, [data-variant='primary'], [data-variant='danger-filled']) {
+  background: transparent;
+}
+.ui-table[data-density='compact'] tbody td .ui-button:not([data-icon='only']) {
+  padding: 0 var(--space-2);
+}
+.ui-table[data-density='compact'] tbody td .ui-button[data-icon='only'] {
+  width: 1.5rem;
+}
+/* under a finger the buttons are a finger high, and their rows grow with them */
+@media (pointer: coarse) {
+  .ui-table[data-density='compact'] tbody td .ui-button {
+    min-width: var(--size-hit-touch);
+    min-height: var(--size-hit-touch);
+  }
+}
+/* end of the proposal */
+
 .ui-table[data-pin='first'] :is(th, td):first-child {
   position: sticky;
   left: 0;
@@ -984,60 +1013,68 @@
 }
 
 /* ===== accordion · 아코디언 =====
-   Figma: Basics / Accordion   Open=False|True  State=Default|Hover|Focus */
+   Figma: Basics / Accordion   Open=False|True  State=Default|Hover|Focus
+   A line per header, a row high, the header at weight 500 with the chevron at its end (down, and up once it is open);
+   the panel under it in the second ink. A hairline closes each item. The header under the pointer takes the hover
+   ground. Under a finger a header is a finger high, since headers touch. */
 .ui-accordion {
   width: 100%;
-  font-size: var(--type-label);
-  line-height: 1.4;
+  font-size: var(--type-body);
+  line-height: 1.5;
 }
 .ui-accordion details {
-  border-top: var(--line-hair) solid var(--color-line);
-}
-.ui-accordion details:last-child {
   border-bottom: var(--line-hair) solid var(--color-line);
 }
 .ui-accordion summary {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
-  min-height: 1.5rem;
-  padding: 0 var(--space-1);
-  font-weight: 600;
-  color: var(--color-ink-2);
+  gap: var(--space-2);
+  min-height: var(--size-row);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-s);
+  font-weight: 500;
+  color: var(--color-ink);
   list-style: none;
   cursor: pointer;
+  transition: background var(--motion-fast);
 }
 .ui-accordion summary::-webkit-details-marker {
   display: none;
 }
 .ui-accordion summary::after {
   content: '';
+  flex: none;
   /* the mark keeps the end; what the header holds (a title, a count) stays together at the start */
   margin-left: auto;
-  width: 0.375rem;
-  height: 0.375rem;
   margin-right: 0.25rem;
+  width: 0.4375rem;
+  height: 0.4375rem;
   border-right: 1.5px solid var(--color-ink-3);
   border-bottom: 1.5px solid var(--color-ink-3);
-  transform: translateY(-1px) rotate(-45deg);
+  transform: translateY(-25%) rotate(45deg);
   transition: transform var(--motion-fast);
 } /* look: ok, chevron drawn by two borders */
-.ui-accordion details[open] summary {
-  color: var(--color-ink);
-}
-.ui-accordion details[open] summary::after {
-  transform: translateY(-2px) rotate(45deg);
+.ui-accordion details[open] > summary::after {
+  transform: translateY(25%) rotate(225deg);
 }
 .ui-accordion summary:hover,
 .ui-accordion summary[data-state='hover'] {
   background: var(--color-hover);
 }
+.ui-accordion summary:active {
+  background: var(--color-press);
+}
 .ui-accordion summary:focus-visible {
-  outline-offset: -2px;
+  outline-offset: -0.1875rem;
 }
 .ui-accordion__panel {
-  padding: 0 var(--space-1) var(--space-1);
+  padding: 0 var(--space-2) var(--space-3);
   color: var(--color-ink-2);
+}
+@media (pointer: coarse) {
+  .ui-accordion summary {
+    min-height: var(--size-hit-touch);
+  }
 }
 
 /* ===== chip · 칩, status-count · 상태별 개수 =====

@@ -37,7 +37,7 @@ const gauge = (p: Props, v = 54, max = 60, name = '건폐율') => {
   const over = v > max;
   return `<div ${attrs('gauge', p)} role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${name}" style="--_at:${v};--_max:${max}"${over ? ' data-over' : ''}>
       <svg viewBox="0 0 100 56" aria-hidden="true"><path class="ui-gauge__track" d="M8 50a42 42 0 0 1 84 0" pathLength="100"/><path class="ui-gauge__value" d="M8 50a42 42 0 0 1 84 0" pathLength="100"/>${tick(max)}</svg>
-      <span class="ui-gauge__read"><b class="ui-mono" data-v>${v}%</b><small>${over ? `${icon('x-circle', 's')}한도 ${max}% 초과` : `한도 ${max}%`}</small></span></div>`;
+      <span class="ui-gauge__read"><b class="ui-tabular" data-v>${v}%</b><small>${over ? `${icon('x-circle', 's')}한도 ${max}% 초과` : `한도 ${max}%`}</small></span></div>`;
 };
 
 /* a linear meter: a value against a limit or a target on a straight track. --_at is the value and
@@ -56,7 +56,7 @@ const linearMeter = (
   const m = { layout: 'stacked', bound: 'limit', state: 'under', ...p };
   const over = m.state === 'over';
   const bound = groupNumber(max) + unit;
-  return `<div ${attrs('linear-meter', m)} role="meter" aria-valuemin="0" aria-valuemax="${scale}" aria-valuenow="${v}" aria-valuetext="${groupNumber(v)}${unit}, ${meterWords(m.bound, over, bound)}" aria-label="${name}" style="--_at:${Math.min(100, (v / scale) * 100)}%;--_max:${(max / scale) * 100}%"><span class="ui-linear-meter__label">${name}</span><span class="ui-linear-meter__track" aria-hidden="true"><i class="ui-linear-meter__fill"></i><i class="ui-linear-meter__limit"></i></span><b class="ui-linear-meter__value ui-mono">${groupNumber(v)}${unit}</b><small class="ui-linear-meter__note">${meterNote(m.bound, over, bound)}</small></div>`;
+  return `<div ${attrs('linear-meter', m)} role="meter" aria-valuemin="0" aria-valuemax="${scale}" aria-valuenow="${v}" aria-valuetext="${groupNumber(v)}${unit}, ${meterWords(m.bound, over, bound)}" aria-label="${name}" style="--_at:${Math.min(100, (v / scale) * 100)}%;--_max:${(max / scale) * 100}%"><span class="ui-linear-meter__label">${name}</span><span class="ui-linear-meter__track" aria-hidden="true"><i class="ui-linear-meter__fill"></i><i class="ui-linear-meter__limit"></i></span><b class="ui-linear-meter__value ui-tabular">${groupNumber(v)}${unit}</b><small class="ui-linear-meter__note">${meterNote(m.bound, over, bound)}</small></div>`;
 };
 const meterRows: [string, number, number, string, number][] = [
   ['건폐율', 54, 60, '%', 100],
@@ -130,8 +130,9 @@ export const indicators: Topic = {
       parts: { 점: 'dot', '지금 점': 'current-dot' },
       tokens: [
         'color/ink',
-        'color/ink-3',
-        'color/ink-4',
+        'color/ink-2',
+        'color/line-control',
+        'space/2',
         'radius/pill',
         'motion/fast',
         'motion/slow',
@@ -159,15 +160,13 @@ export const indicators: Topic = {
       parts: { 점: 'dot', 낱말: 'label' },
       slots: { children: 'label' },
       tokens: [
+        'color/ink',
         'color/ink-2',
-        'color/ink-4',
+        'color/ink-3',
         'color/ok',
         'color/warn',
         'color/danger',
-        'color/ok-subtle',
-        'color/warn-subtle',
-        'color/danger-subtle',
-        'type/small',
+        'type/label',
         'radius/pill',
       ],
       render: (p) => statusDot(p),
@@ -193,7 +192,7 @@ export const indicators: Topic = {
       diff: { 'thinking-indicator': '사람이 치는 중', spinner: '대화 자리에 말풍선으로' },
       props: { motion: ['bounce', 'none'] },
       labels: { bounce: '튐', none: '멈춤' },
-      tokens: ['color/ink-3', 'radius/pill', 'motion/ease'],
+      tokens: ['color/ink-3', 'space/1', 'radius/pill', 'motion/ease'],
       render: (p) => typing(p),
       stage: () =>
         `<div class="demo-ind-chat" data-ui="ind-typing" data-demo-motion><p class="demo-ind-bubble" data-side="me">단면 수정본 있나요?</p><p class="demo-ind-bubble" data-side="them" data-typing>${typing({ motion: 'bounce' })}</p>${btn({ size: 's', variant: 'ghost', icon: 'start', glyph: 'rotate-ccw', label: '다시' })}</div>`,
@@ -209,15 +208,7 @@ export const indicators: Topic = {
       props: { state: ['live', 'paused'] },
       labels: { live: '실시간', paused: '멈춤' },
       parts: { 점: 'dot', 낱말: 'label' },
-      tokens: [
-        'color/ink',
-        'color/ink-3',
-        'color/ink-4',
-        'color/accent',
-        'color/accent-muted',
-        'type/small',
-        'radius/pill',
-      ],
+      tokens: ['color/ink', 'color/ink-3', 'color/accent', 'type/label', 'radius/pill'],
       render: (p) => live(p),
       stage: () =>
         `<div class="demo-screen demo-ind-live" data-ui="ind-live"><header>${live({ state: 'live' })}<span class="demo-ind-live__who">2명 보는 중</span>${btn({ size: 's', icon: 'only', glyph: 'pause', label: '멈추기' })}</header><div class="demo-ind-live__view">${UI.pic('site')}</div></div>`,
@@ -236,13 +227,14 @@ export const indicators: Topic = {
       /* slots: none; the value, the limit and the name are data props */
       slots: {},
       tokens: [
-        'color/press',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
+        'color/cta',
         'color/danger',
-        'type/title',
+        'type/display',
         'type/small',
+        'space/1',
         'motion/fast',
         'motion/slow',
         'motion/ease',
@@ -284,18 +276,20 @@ export const indicators: Topic = {
       parts: { 이름: 'label', 길: 'track', 채움: 'fill', 눈금: 'limit', 값: 'value', 기준: 'note' },
       slots: { children: 'label', props: ['note'] },
       tokens: [
+        'color/surface',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
-        'color/line',
+        'color/cta',
         'color/ok',
         'color/danger',
-        'type/body',
         'type/label',
         'type/small',
         'space/1',
         'space/2',
-        'radius/s',
+        'space/3',
+        'radius/pill',
+        'line/hair',
         'line/strong',
         'motion/slow',
         'motion/ease',
@@ -334,12 +328,17 @@ export const indicators: Topic = {
       slots: {},
       tokens: [
         'color/hover',
+        'color/press',
+        'color/ink-2',
         'color/line',
         'space/1',
         'space/2',
         'space/3',
+        'size/control-s',
+        'size/row',
         'radius/s',
         'line/hair',
+        'motion/fast',
       ],
       wide: true,
       render: (p) => meterList(p),
@@ -357,7 +356,7 @@ export const indicators: Topic = {
       props: { at: ['30', '0', '100'] },
       labels: { at: '내린 곳' },
       parts: { 막대: 'bar' },
-      tokens: ['color/ink', 'color/line-2', 'motion/fast'],
+      tokens: ['color/line', 'color/cta', 'motion/fast'],
       wide: true,
       render: (p) =>
         `<div ${attrs('scroll-progress', p)} role="progressbar" aria-label="읽은 정도" aria-valuenow="${p.at}" style="--_at:${p.at}%"></div>`,
@@ -380,7 +379,7 @@ export const indicators: Topic = {
         'color/ink-3',
         'color/line',
         'space/1',
-        'space/3',
+        'space/4',
         'size/control',
         'radius/s',
         'line/hair',
@@ -464,7 +463,7 @@ export const indicators: Topic = {
       parts: { 견본: 'mark' },
       slots: {},
       tokens: [
-        'color/ground-2',
+        'color/recessed',
         'color/ink',
         'color/ink-3',
         'color/line-control',

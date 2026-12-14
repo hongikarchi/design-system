@@ -261,10 +261,10 @@ export const feedback: Topic = {
       props: { side: ['top', 'bottom', 'right', 'left'] },
       parts: { 글: 'label' },
       slots: { children: 'label' },
-      tokens: ['color/cta', 'color/on-cta', 'type/small', 'space/2', 'radius/s', 'motion/fast'],
+      tokens: ['color/cta', 'color/on-cta', 'type/small', 'space/3', 'radius/s', 'motion/fast'],
       render: (p) => `<span ${attrs('tooltip', p)} data-static role="tooltip">내려받기</span>`,
       stage: () =>
-        `<div class="demo-fb-row" style="align-self:flex-end;padding-bottom:1rem" data-ui="tooltips">${(
+        `<div class="demo-fb-row" style="align-self:flex-end;padding-bottom:0.5rem" data-ui="tooltips">${(
           [
             ['download', '내려받기'],
             ['share', '공유'],
@@ -447,7 +447,7 @@ export const feedback: Topic = {
         'color/accent',
         'color/accent-muted',
         'type/small',
-        'font/mono',
+        'space/1',
         'space/2',
         'space/3',
         'space/4',

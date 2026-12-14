@@ -233,17 +233,18 @@
 
 /* ===== drawer · 드로어 =====
    Figma: Navigation / Drawer   Side=Left|Right
-   A floating panel fixed to one edge. Its menu rows are the rows of a settings list: rounded,
-   the current one a faint ground and weight 600, with no bar on the left. */
+   A panel that slides in from one edge, as high as the window, square, with a hairline on its open side and the one
+   shadow. The title at weight 600 with the close button in the corner, what it holds, then its answers at the end of
+   the foot. Its menu rows are the side navigation's: the current one on the selected ground at the same weight, with
+   no bar on the left. */
 .ui-drawer {
   --_from: -100%;
-  width: 17rem;
-  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+  width: 20rem;
+  border-radius: 0;
   box-shadow: var(--shadow-float);
 }
 .ui-drawer[data-side='right'] {
   --_from: 100%;
-  border-radius: var(--radius-m) 0 0 var(--radius-m);
 }
 .ui-drawer[open],
 .ui-drawer[data-static] {
@@ -275,8 +276,7 @@ dialog.ui-drawer.is-closing {
 }
 .ui-drawer[data-static] {
   position: static;
-  width: 13rem;
-  box-shadow: none;
+  width: 15rem;
   animation: none;
 }
 .ui-drawer__head {
@@ -298,20 +298,17 @@ dialog.ui-drawer.is-closing {
   overflow: auto;
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: var(--space-1);
   padding: var(--space-1) var(--space-2) var(--space-3);
 }
 .ui-drawer__nav .ui-opt {
   flex: none;
   min-height: var(--size-hit);
-  padding: 0 var(--space-2);
-  color: var(--color-ink-2);
+  color: var(--color-ink);
   text-decoration: none;
 }
 .ui-drawer__nav .ui-opt[aria-current] {
   background: var(--color-selected);
-  color: var(--color-ink);
-  font-weight: 600;
 }
 .ui-drawer__nav .ui-opt[aria-current] > .ui-icon {
   color: var(--color-ink);
@@ -323,15 +320,21 @@ dialog.ui-drawer.is-closing {
   overflow: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-4) var(--space-3);
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-4) var(--space-4);
 }
 .ui-drawer__foot {
   flex: none;
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4) var(--space-4);
+}
+@media (pointer: coarse) {
+  .ui-drawer__nav .ui-opt {
+    min-height: var(--size-hit-touch);
+  }
 }
 
 /* ===== breadcrumb · 브레드크럼 =====
@@ -466,7 +469,8 @@ dialog.ui-drawer.is-closing {
 
 /* ===== floating-action-button · 플로팅 버튼 =====
    Figma: Navigation / Floating action button   Type=Icon|Extended  State=Default|Hover|Pressed|Focus
-   The one near-black action of the screen, lifted off the page: a finger-high pill with the one shadow. */
+   The one near-black action of the screen, lifted off the page: a finger-high pill with the one shadow, its words at
+   weight 500 and its icon a step larger. Its grounds are the primary button's. */
 .ui-floating-action-button {
   display: inline-flex;
   align-items: center;
@@ -475,62 +479,69 @@ dialog.ui-drawer.is-closing {
   min-width: var(--size-hit-touch);
   height: var(--size-hit-touch);
   padding: 0;
-  border: var(--line-hair) solid var(--color-cta);
+  border: 0;
   border-radius: var(--radius-pill);
   background: var(--color-cta);
   color: var(--color-on-cta);
   box-shadow: var(--shadow-float);
   font-size: var(--type-body);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    background var(--motion-fast),
-    border-color var(--motion-fast);
+  transition: background var(--motion-fast);
+}
+.ui-floating-action-button > .ui-icon {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 .ui-floating-action-button[data-type='extended'] {
-  padding: 0 var(--space-4) 0 var(--space-3);
+  padding: 0 var(--space-5) 0 var(--space-4);
+}
+.ui-floating-action-button[data-type='extended'] > .ui-icon {
+  width: 1rem;
+  height: 1rem;
 }
 .ui-floating-action-button:hover,
-.ui-floating-action-button[data-state='hover'],
-.ui-floating-action-button:active,
-.ui-floating-action-button[data-state='pressed'] {
-  border-color: var(--color-cta-hover);
+.ui-floating-action-button[data-state='hover'] {
   background: var(--color-cta-hover);
 }
 .ui-floating-action-button:active,
 .ui-floating-action-button[data-state='pressed'] {
+  background: color-mix(in srgb, var(--color-cta) 80%, var(--color-surface));
   box-shadow: none;
 }
 
 /* ===== pagination · 페이지네이션 =====
    Figma: Navigation / Pagination   Type=Numbers|Simple  Position=First|Middle|Last
-   Small squares in tabular figures. The current page is a pressed ground and weight 600, as the
-   chosen segment is; the steps are the plain hairline button. */
+   Ghost buttons a small control square, their numbers in tabular figures of the text face at weight 500. The current
+   page stands on the press ground in ink, at the same weight. The steps at the ends are a chevron; in the simple form
+   they are small outlined buttons with their words, around the count. Under a finger every one is a finger's size. */
 .ui-pagination {
   display: inline-flex;
   align-items: center;
-  gap: 0.125rem;
+  gap: var(--space-1);
 }
 .ui-pagination button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.125rem;
+  gap: var(--space-1);
   min-width: var(--size-control-s);
   height: var(--size-control-s);
   padding: 0 var(--space-1);
-  border: var(--line-hair) solid transparent;
   border-radius: var(--radius-s);
   color: var(--color-ink-2);
-  font-family: var(--font-mono);
-  letter-spacing: 0;
-  font-size: var(--type-label);
+  font-size: var(--type-body);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 1;
   white-space: nowrap;
   transition: background var(--motion-fast);
+}
+.ui-pagination button > .ui-icon {
+  width: 1rem;
+  height: 1rem;
 }
 .ui-pagination button:hover {
   background: var(--color-hover);
@@ -539,74 +550,85 @@ dialog.ui-drawer.is-closing {
 .ui-pagination button:active {
   background: var(--color-press);
 }
-.ui-pagination__step {
-  border-color: var(--color-line);
-  background: var(--color-surface);
+.ui-pagination .ui-pagination__step {
   color: var(--color-ink);
 }
-.ui-pagination__step:first-child {
-  margin-right: var(--space-1);
-}
-.ui-pagination__step:last-child {
-  margin-left: var(--space-1);
+.ui-pagination[data-type='simple'] {
+  gap: var(--space-3);
 }
 .ui-pagination[data-type='simple'] .ui-pagination__step {
-  padding: 0 var(--space-2);
-  font-family: var(--font-sans);
-  letter-spacing: inherit;
-} /* look: ok, inherits 0 */
-.ui-pagination__page[aria-current] {
+  padding: 0 0.625rem;
+  background: var(--color-surface);
+  border: var(--line-hair) solid var(--color-line);
+}
+.ui-pagination[data-type='simple'] .ui-pagination__step:hover {
+  background: var(--color-hover);
+}
+.ui-pagination[data-type='simple'] .ui-pagination__step:active {
+  background: var(--color-press);
+}
+.ui-pagination button.ui-pagination__page[aria-current] {
   background: var(--color-press);
   color: var(--color-ink);
-  font-weight: 600;
 }
 .ui-pagination button:disabled {
-  opacity: 0.4;
+  opacity: 0.5;
   cursor: default;
 }
 .ui-pagination button:disabled:hover {
+  background: none;
+}
+.ui-pagination[data-type='simple'] .ui-pagination__step:disabled:hover {
   background: var(--color-surface);
 }
 .ui-pagination__count {
-  min-width: 3rem;
+  min-width: 2.5rem;
   text-align: center;
-  font-family: var(--font-mono);
-  letter-spacing: 0;
-  font-size: var(--type-label);
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink-3);
 }
 .ui-pagination__count b {
   color: var(--color-ink);
-  font-weight: 600;
+  font-weight: 500;
+}
+@media (pointer: coarse) {
+  .ui-pagination button {
+    min-width: var(--size-hit-touch);
+    height: var(--size-hit-touch);
+  }
+  .ui-pagination[data-type='numbers'] {
+    gap: 0;
+  }
 }
 
 /* ===== infinite-scroll · 무한 스크롤 =====
    Figma: Navigation / Infinite scroll   State=Idle|Loading|End
-   A list that scrolls inside its own hairline frame; the last line says what is happening. */
+   A list that scrolls inside its own hairline frame, its rows parted by hairlines; the last line says, small and
+   quiet, what is happening, with the spinner's open arc while more is read. */
 .ui-infinite-scroll {
   position: relative; /* words only a screen reader gets (.ui-vh) stay inside what scrolls, and do not widen the page */
   width: 100%;
-  max-height: var(--_max, 5.75rem);
+  max-height: var(--_max, 6.3125rem);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--color-line) transparent;
   background: var(--color-surface);
   border: var(--line-hair) solid var(--color-line);
-  border-radius: var(--radius-s);
+  border-radius: var(--radius-m);
 }
 .ui-infinite-scroll:focus-visible {
-  outline-offset: -2px;
+  outline-offset: 0;
 }
 .ui-infinite-scroll__row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  min-height: 1.625rem;
-  padding: 0 var(--space-2);
+  min-height: var(--size-control-s);
+  padding: 0 var(--space-3);
   border-bottom: var(--line-hair) solid var(--color-line);
-  font-size: var(--type-label);
+  font-size: var(--type-body);
   white-space: nowrap;
   animation: ui-fade var(--motion-slow);
 }
@@ -620,18 +642,18 @@ dialog.ui-drawer.is-closing {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 1.625rem;
+  min-height: var(--size-control-s);
   font-size: var(--type-small);
   color: var(--color-ink-3);
 }
 .ui-infinite-scroll__status > [data-when] {
   display: none;
   align-items: center;
-  gap: 0.375rem;
+  gap: var(--space-2);
 }
 .ui-infinite-scroll__status .ui-icon {
-  width: 0.75rem;
-  height: 0.75rem;
+  width: 0.875rem;
+  height: 0.875rem;
 }
 .ui-infinite-scroll[data-state='idle'] [data-when='idle'],
 .ui-infinite-scroll[data-state='loading'] [data-when='loading'],
@@ -639,19 +661,23 @@ dialog.ui-drawer.is-closing {
   display: inline-flex;
 }
 .ui-infinite-scroll__spin {
-  width: 0.75rem;
-  height: 0.75rem;
-  border: 1.5px solid var(--color-line);
-  border-top-color: var(--color-ink-2);
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 1.5px solid currentColor;
+  border-top-color: transparent;
   border-radius: 50%;
   animation: ui-spin 0.7s linear infinite;
 }
 .ui-infinite-scroll__again {
   color: var(--color-ink);
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration-thickness: var(--line-hair);
+  text-underline-offset: 0.25em;
   border-radius: var(--radius-s);
+}
+.ui-infinite-scroll__again:hover {
+  text-decoration-color: var(--color-ink-3);
 }
 
 /* ===== back-navigation · 뒤로 가기 =====

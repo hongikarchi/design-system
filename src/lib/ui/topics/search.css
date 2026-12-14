@@ -97,14 +97,15 @@
 
 /* ===== autocomplete · 자동완성 =====
    Figma: Search / Autocomplete   Open=False|True  State=Default|Empty
-   The list is the shared floating surface; the row under the arrow keys is the hover ground. */
+   The field with the shared floating surface under it; the row under the pointer or the arrow keys is the hover
+   ground. A row's code stands quiet at its end in the mono face. */
 .ui-autocomplete {
   position: relative;
   width: 100%;
   min-width: 0;
 }
 .ui-autocomplete > .ui-float {
-  max-height: 12rem;
+  max-height: 12.5rem;
   overflow: auto;
 }
 .ui-autocomplete > .ui-float[data-static] {
@@ -114,12 +115,13 @@
   font-size: var(--type-body);
 }
 .ui-autocomplete .ui-opt[aria-selected='true'] {
-  font-weight: inherit;
+  background: var(--color-hover);
 }
 .ui-autocomplete .ui-opt[aria-selected='true']::after {
   content: none;
 }
 .ui-autocomplete .ui-opt[aria-disabled='true'] {
+  justify-content: center;
   color: var(--color-ink-3);
 }
 .ui-autocomplete__meta {
@@ -131,13 +133,20 @@
   color: var(--color-ink-3);
 }
 
+/* on the press ground the third grey falls under 4.5:1 in the dark theme */
+.ui-autocomplete .ui-opt:active > .ui-autocomplete__meta {
+  color: var(--color-ink-2);
+}
+
 /* ===== recent-searches · 최근 검색어 =====
    Figma: Search / Recent searches   Type=List|Chips  State=Default|Empty
-   Rounded rows without rules, as in a list; the cross of a row is quiet until the row is under the pointer. */
+   Rounded rows a small control high without rules, as in a menu, each with a quiet cross at its end. The name of the
+   list and the words that clear it are small, quiet and at weight 500. Under a finger a row and its cross are a finger
+   high. */
 .ui-recent-searches {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: var(--space-1);
   width: 100%;
   min-width: 0;
 }
@@ -146,8 +155,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  min-height: 1.375rem;
-  padding: 0 var(--space-1) 0 var(--space-2);
+  min-height: 1.75rem;
+  padding-left: var(--space-2);
 }
 .ui-recent-searches__head .ui-label {
   font-size: var(--type-small);
@@ -155,25 +164,33 @@
   color: var(--color-ink-3);
 }
 .ui-recent-searches__clear {
-  padding: 0 var(--space-1);
+  min-height: 1.75rem;
+  padding: 0 var(--space-2);
   font-size: var(--type-small);
+  font-weight: 500;
   color: var(--color-ink-3);
-  border-radius: calc(var(--radius-s) - 2px);
+  border-radius: var(--radius-s);
+  transition:
+    background var(--motion-fast),
+    color var(--motion-fast);
 }
 .ui-recent-searches__clear:hover {
+  background: var(--color-hover);
   color: var(--color-ink);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+}
+.ui-recent-searches__clear:active {
+  background: var(--color-press);
+  color: var(--color-ink);
 }
 .ui-recent-searches__list {
   display: flex;
   flex-direction: column;
-  gap: 0.0625rem;
 }
 .ui-recent-searches__list li {
   display: flex;
   align-items: center;
   border-radius: var(--radius-s);
+  transition: background var(--motion-fast);
 }
 .ui-recent-searches__list li:hover {
   background: var(--color-hover);
@@ -184,10 +201,10 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 1.5rem;
+  min-height: var(--size-control-s);
   padding: 0 var(--space-2);
   border-radius: var(--radius-s);
-  font-size: var(--type-label);
+  font-size: var(--type-body);
   text-align: left;
   white-space: nowrap;
 }
@@ -196,48 +213,45 @@
   text-overflow: ellipsis;
 }
 .ui-recent-searches__term > .ui-icon {
+  width: 1rem;
+  height: 1rem;
   color: var(--color-ink-3);
 }
 .ui-recent-searches__term:active {
   background: var(--color-press);
 }
-.ui-recent-searches__term:focus-visible,
-.ui-recent-searches__remove:focus-visible {
-  outline-offset: -2px;
+.ui-recent-searches :is(.ui-recent-searches__term, .ui-recent-searches__remove):focus-visible {
+  outline-offset: -0.1875rem;
 }
 .ui-recent-searches__remove {
   flex: none;
   display: grid;
   place-items: center;
-  width: 1.375rem;
-  height: 1.375rem;
-  margin-right: 0.125rem;
-  border-radius: calc(var(--radius-s) - 2px);
-  color: var(--color-ink-4);
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: var(--space-1);
+  border-radius: var(--radius-s);
+  color: var(--color-ink-3);
 }
 .ui-recent-searches__remove .ui-icon {
-  width: 0.75rem;
-  height: 0.75rem;
-}
-.ui-recent-searches__list li:hover .ui-recent-searches__remove,
-.ui-recent-searches__remove:focus-visible {
-  color: var(--color-ink-3);
+  width: 0.875rem;
+  height: 0.875rem;
 }
 .ui-recent-searches__remove:hover {
   background: var(--color-press);
   color: var(--color-ink);
 }
 .ui-recent-searches__none {
-  padding: var(--space-3) 0;
-  font-size: var(--type-label);
+  padding: var(--space-4) 0;
+  font-size: var(--type-body);
   color: var(--color-ink-3);
   text-align: center;
 }
 .ui-recent-searches[data-type='chips'] .ui-recent-searches__list {
   flex-direction: row;
   flex-wrap: wrap;
-  gap: var(--space-1);
-  padding: 0 var(--space-1);
+  gap: 0.375rem;
+  padding: 0 var(--space-2);
 }
 .ui-recent-searches[data-type='chips'] .ui-recent-searches__list li:hover {
   background: none;
@@ -247,7 +261,6 @@
   min-height: 0;
   padding: 0;
   font-size: inherit;
-  border-radius: calc(var(--radius-s) - 2px);
 }
 .ui-recent-searches[data-type='chips'] .ui-recent-searches__term:hover {
   text-decoration: underline;
@@ -256,14 +269,28 @@
 .ui-recent-searches[data-type='chips'] .ui-recent-searches__term:active {
   background: none;
 }
+@media (pointer: coarse) {
+  .ui-recent-searches__clear {
+    min-height: var(--size-hit-touch);
+  }
+  .ui-recent-searches[data-type='list'] .ui-recent-searches__term {
+    min-height: var(--size-hit-touch);
+  }
+  .ui-recent-searches__remove {
+    width: var(--size-hit-touch);
+    height: var(--size-hit-touch);
+    margin-right: 0;
+  }
+}
 
 /* ===== suggested-searches · 추천 검색어 =====
    Figma: Search / Suggested searches   Type=Chips|Ranked
-   Ranked: the number in the mono face, the word, then how it moved (an arrow, a dash, or the word 새로). */
+   Ranked: rows as a menu's, the place in quiet tabular figures, the word, then how it moved (an arrow, a dash, or the
+   word 새로) at the end. Chips are the chip of the basics. */
 .ui-suggested-searches {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   width: 100%;
   min-width: 0;
 }
@@ -275,6 +302,9 @@
 .ui-suggested-searches__list {
   display: flex;
   flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.ui-suggested-searches[data-type='ranked'] {
   gap: var(--space-1);
 }
 .ui-suggested-searches[data-type='ranked'] > .ui-label {
@@ -283,7 +313,7 @@
 .ui-suggested-searches[data-type='ranked'] .ui-suggested-searches__list {
   flex-direction: column;
   flex-wrap: nowrap;
-  gap: 0.0625rem;
+  gap: 0;
 }
 .ui-suggested-searches[data-type='ranked'] .ui-suggested-searches__term {
   display: flex;
@@ -293,9 +323,10 @@
   min-height: var(--size-control-s);
   padding: 0 var(--space-2);
   border-radius: var(--radius-s);
-  font-size: var(--type-label);
+  font-size: var(--type-body);
   text-align: left;
   white-space: nowrap;
+  transition: background var(--motion-fast);
 }
 .ui-suggested-searches[data-type='ranked'] .ui-suggested-searches__term:hover {
   background: var(--color-hover);
@@ -303,18 +334,19 @@
 .ui-suggested-searches[data-type='ranked'] .ui-suggested-searches__term:active {
   background: var(--color-press);
 }
+.ui-suggested-searches[data-type='ranked'] .ui-suggested-searches__term:active > :is(i, .ui-icon) {
+  color: var(--color-ink-2);
+}
 .ui-suggested-searches[data-type='ranked'] .ui-suggested-searches__term:focus-visible {
-  outline-offset: -2px;
+  outline-offset: -0.1875rem;
 }
 .ui-suggested-searches__term > i {
   flex: none;
-  width: 0.875rem;
+  width: 1rem;
   font-style: normal;
-  font-family: var(--font-mono);
-  letter-spacing: 0;
-  font-size: var(--type-small);
+  font-size: var(--type-label);
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink-3);
-  text-align: right;
 }
 .ui-suggested-searches__term > span {
   flex: 1;
@@ -323,14 +355,19 @@
   text-overflow: ellipsis;
 }
 .ui-suggested-searches__term > .ui-icon {
-  width: 0.75rem;
-  height: 0.75rem;
+  width: 0.875rem;
+  height: 0.875rem;
   color: var(--color-ink-3);
 }
 .ui-suggested-searches__term > em {
   font-style: normal;
   font-size: var(--type-small);
   color: var(--color-ink-2);
+}
+@media (pointer: coarse) {
+  .ui-suggested-searches[data-type='ranked'] .ui-suggested-searches__term {
+    min-height: var(--size-hit-touch);
+  }
 }
 
 /* ===== filter-chips · 필터 칩 =====
@@ -387,7 +424,7 @@
 
 /* ===== sort-control · 정렬 =====
    Figma: Search / Sort control   Open=False|True  Size=M|S
-   The hairline button with the current order written on it, and the shared menu under it. */
+   The hairline button with the current order written on it between two quiet icons, and the shared menu under it. */
 .ui-sort-control {
   position: relative;
   display: inline-flex;
@@ -399,21 +436,18 @@
   gap: var(--space-1);
 }
 .ui-sort-control > .ui-float {
-  min-width: 7rem;
+  min-width: 8rem;
 }
 .ui-sort-control .ui-opt {
   font-size: var(--type-body);
 }
-.ui-sort-control__button > .ui-icon:first-child {
+.ui-sort-control__button > .ui-icon {
   color: var(--color-ink-3);
 }
 .ui-sort-control__button[aria-expanded='true'] {
-  background: var(--color-press);
+  background: var(--color-hover);
 }
 .ui-sort-control__button > .ui-icon:last-child {
-  width: 0.75rem;
-  height: 0.75rem;
-  color: var(--color-ink-3);
   transition: transform var(--motion-fast);
 }
 .ui-sort-control__button[aria-expanded='true'] > .ui-icon:last-child {
@@ -422,14 +456,13 @@
 
 /* ===== match-highlight · 검색어 강조 =====
    Figma: Search / Match highlight   Type=Mark|Bold|Underline
-   Mark is the tint the look gives a quoted passage in its source text (the caution colour, thinned);
-   it is a pen, not a state, and the found word stays in ink. */
+   Mark is a light pen over the word (the caution colour, thinned): not a state, and the found word stays in ink. */
 .ui-match-highlight {
-  --_pen: color-mix(in srgb, var(--color-warn) 30%, transparent);
-  padding: 0 0.0625rem;
+  --_pen: color-mix(in srgb, var(--color-warn) 22%, transparent);
+  padding: 0.0625rem 0.125rem;
   background: var(--_pen);
   color: inherit;
-  border-radius: 0.125rem;
+  border-radius: calc(var(--radius-s) / 2);
 }
 .ui-match-highlight[data-type='bold'] {
   padding: 0;
@@ -441,18 +474,20 @@
   padding: 0;
   background: none;
   text-decoration: underline;
-  text-decoration-thickness: var(--line-strong);
+  text-decoration-thickness: 1.5px;
   text-decoration-color: var(--color-ink);
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.25em;
 }
 
 /* ===== command-palette · 커맨드 팔레트 =====
    Figma: Search / Command palette   State=Default|Filtered|Empty
-   A dialog: the largest radius, the one shadow. A field without a box, groups named in small grey,
-   compact rows, keys in small hairline boxes. */
+   A dialog with the dialog's corner and the one shadow. A field without a box, a hit target high, over a hairline;
+   groups named small and quiet; rows a control high with a 16 icon, the one under the keys on the hover ground; each
+   key on a small quiet ground of its own, in the text face. */
 .ui-command-palette {
-  width: 30rem;
+  width: 32rem;
   overflow: hidden;
+  border-radius: var(--radius-m);
 }
 .ui-command-palette[data-static],
 dialog.ui-command-palette[open] {
@@ -461,7 +496,8 @@ dialog.ui-command-palette[open] {
 }
 .ui-command-palette[data-static] {
   position: static;
-  box-shadow: none;
+  width: 100%;
+  max-width: 32rem;
 }
 dialog.ui-command-palette {
   margin-top: 18vh;
@@ -474,7 +510,7 @@ dialog.ui-command-palette[open] {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  height: 2.5rem;
+  height: 2.75rem;
   padding: 0 var(--space-3);
   border-bottom: var(--line-hair) solid var(--color-line);
 }
@@ -513,16 +549,15 @@ dialog.ui-command-palette[open] {
   flex: none;
   display: inline-grid;
   place-items: center;
-  min-width: 1.125rem;
-  height: 1.125rem;
+  min-width: 1.25rem;
+  height: 1.25rem;
   margin: 0;
-  padding: 0 0.25rem;
-  background: var(--color-ground-2);
-  border: var(--line-hair) solid var(--color-line);
-  border-radius: calc(var(--radius-s) - 2px);
-  font-family: var(--font-mono);
-  letter-spacing: 0;
+  padding: 0 0.3125rem;
+  background: var(--color-hover);
+  border-radius: calc(var(--radius-s) - 1px);
+  font-family: var(--font-sans);
   font-size: var(--type-small);
+  font-weight: 500;
   line-height: 1;
   color: var(--color-ink-3);
   white-space: nowrap;
@@ -534,24 +569,33 @@ dialog.ui-command-palette[open] {
   position: relative; /* words only a screen reader gets (.ui-vh) stay inside what scrolls, and do not widen the page */
   display: block;
   min-height: 0;
-  max-height: 16rem;
+  max-height: 18.75rem;
   overflow: auto;
   padding: var(--space-1);
 }
 .ui-command-palette__group {
-  padding: var(--space-2) var(--space-2) var(--space-1);
+  padding: 0.625rem var(--space-2) 0.375rem;
   font-size: var(--type-small);
   font-weight: 500;
+  line-height: 1.3;
   color: var(--color-ink-3);
 }
 .ui-command-palette__group:first-child {
-  padding-top: var(--space-1);
+  padding-top: 0.375rem;
 }
-.ui-command-palette .ui-opt[aria-selected='true'] {
-  font-weight: inherit;
+.ui-command-palette .ui-opt {
+  min-height: var(--size-control);
+}
+.ui-command-palette .ui-opt:is([aria-selected='true'], [data-active='true']) {
+  background: var(--color-hover);
 }
 .ui-command-palette .ui-opt[aria-selected='true']::after {
   content: none;
+}
+/* on the row's own ground a key steps to the press ground, and its words to the second ink to keep 4.5:1 there */
+.ui-command-palette .ui-opt:is([aria-selected='true'], [data-active='true'], :hover) kbd {
+  background: var(--color-press);
+  color: var(--color-ink-2);
 }
 .ui-command-palette__none {
   padding: var(--space-5) var(--space-3);
@@ -564,23 +608,25 @@ dialog.ui-command-palette[open] {
   gap: var(--space-4);
   padding: var(--space-2) var(--space-3);
   border-top: var(--line-hair) solid var(--color-line);
-  background: var(--color-ground-2);
   font-size: var(--type-small);
   color: var(--color-ink-3);
 }
 .ui-command-palette__foot span {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: 0.375rem;
 }
-.ui-command-palette__foot kbd {
-  background: var(--color-surface);
+@media (pointer: coarse) {
+  .ui-command-palette .ui-opt {
+    min-height: var(--size-hit-touch);
+  }
 }
 
 /* ===== search-scope · 검색 범위 =====
    Figma: Search / Search scope   Type=Prefix|Tabs
-   Prefix: a quiet button joined to the front of the field. Tabs: the strip of the look, the current
-   one in ink with weight 600 and the ink underline, each with its count in the mono face. */
+   Prefix: a button on the quiet ground joined to the front of the field, in the field's own edge. Tabs: the tabs of
+   the navigation (top-tabs), the current one in ink with the ink underline at the same weight, each with its count in
+   small tabular figures. */
 .ui-search-scope {
   display: flex;
   flex-direction: column;
@@ -598,35 +644,36 @@ dialog.ui-command-palette[open] {
   display: flex;
 }
 .ui-search-scope__menu > .ui-float {
-  min-width: 6rem;
+  min-width: 8rem;
 }
 .ui-search-scope__button {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: 0.375rem;
   height: var(--size-control);
-  padding: 0 var(--space-2) 0 var(--space-3);
+  padding: 0 0.625rem 0 var(--space-3);
   background: var(--color-ground-2);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-hair) solid var(--color-line-control);
   border-right: 0;
   border-radius: var(--radius-s) 0 0 var(--radius-s);
+  font-weight: 500;
   white-space: nowrap;
   transition: background var(--motion-fast);
 }
 .ui-search-scope__button > .ui-icon {
-  width: 0.75rem;
-  height: 0.75rem;
+  width: 1rem;
+  height: 1rem;
   color: var(--color-ink-3);
   transition: transform var(--motion-fast);
 }
 .ui-search-scope__button[aria-expanded='true'] > .ui-icon {
   transform: rotate(180deg);
 }
-.ui-search-scope__button:hover {
+.ui-search-scope__button:hover,
+.ui-search-scope__button[aria-expanded='true'] {
   background: var(--color-hover);
 }
-.ui-search-scope__button:active,
-.ui-search-scope__button[aria-expanded='true'] {
+.ui-search-scope__button:active {
   background: var(--color-press);
 }
 .ui-search-scope__button:focus-visible {
@@ -639,35 +686,39 @@ dialog.ui-command-palette[open] {
 }
 .ui-search-scope__tabs {
   display: flex;
+  gap: var(--space-4);
+  padding: 0 var(--space-1);
   border-bottom: var(--line-hair) solid var(--color-line);
 }
 .ui-search-scope__tabs [role='radio'] {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  height: 1.75rem;
-  padding: 0 var(--space-2);
+  gap: 0.375rem;
+  height: var(--size-control);
+  margin-bottom: calc(-1 * var(--line-hair));
+  padding: 0 var(--space-1);
   color: var(--color-ink-3);
-  font-size: var(--type-label);
+  font-size: var(--type-body);
+  font-weight: 500;
+  line-height: 1;
   white-space: nowrap;
+  transition: color var(--motion-fast);
 }
-.ui-search-scope__tabs [role='radio']:hover {
+.ui-search-scope__tabs [role='radio']:is(:hover, :active) {
   color: var(--color-ink);
 }
 .ui-search-scope__tabs [role='radio']:focus-visible {
-  outline-offset: -2px;
+  outline-offset: -0.1875rem;
 }
 .ui-search-scope__tabs [role='radio'][aria-checked='true'] {
   color: var(--color-ink);
-  font-weight: 600;
   box-shadow: inset 0 calc(-1 * var(--line-strong)) 0 var(--color-ink);
 } /* look: ok, the current-tab underline */
 .ui-search-scope__tabs i {
   font-style: normal;
-  font-family: var(--font-mono);
-  letter-spacing: 0;
   font-size: var(--type-small);
   font-weight: 400;
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink-3);
 }
 
@@ -721,9 +772,8 @@ dialog.ui-command-palette[open] {
 .demo-search-rows li > i {
   flex: none;
   font-style: normal;
-  font-family: var(--font-mono);
-  letter-spacing: 0;
   font-size: var(--type-small);
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink-3);
 }
 .demo-search-rows li[data-none] {

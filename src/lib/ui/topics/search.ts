@@ -91,7 +91,12 @@ const bar = (o: Props = {}) => {
   return `<div ${attrs('search-bar', { state, shape })} data-ui="search-bar"${landmark ? ' role="search"' : ''}>${icon('search')}<input class="ui-input" type="${type}" placeholder="${esc(placeholder)}" aria-label="${esc(label)}" value="${esc(value)}" autocomplete="off" spellcheck="false"${state === 'disabled' ? ' disabled' : ''}${more ? ' ' + more : ''}><output class="ui-search-bar__count"></output><button type="button" class="ui-search-bar__clear" aria-label="지우기"${value && state !== 'disabled' ? '' : ' hidden'}>${icon('close', 's')}</button></div>`;
 };
 const rows = (list: Props[], key = 'code') =>
-  list.map((s) => `<li><span>${esc(s.name)}</span><i>${s[key]}</i></li>`).join('');
+  list
+    .map(
+      (s) =>
+        `<li><span>${esc(s.name)}</span><i${key === 'code' ? ' class="ui-mono"' : ''}>${s[key]}</i></li>`,
+    )
+    .join('');
 
 const options = (q: string, id: string) => {
   const list = q.trim() ? find(q) : sheets;
@@ -111,13 +116,13 @@ const autocomplete = (p: Props, o: Props = {}) => {
   return `<div ${attrs('autocomplete', p)} data-ui="autocomplete">${bar({ value, type: 'text', placeholder: '도면 이름', more: `role="combobox" aria-expanded="${open}" aria-controls="${id}" aria-autocomplete="list"` })}<ul class="ui-float" id="${id}" role="listbox" aria-label="맞는 도면"${open ? ' data-static' : ' hidden'}>${options(value, id)}</ul></div>`;
 };
 
-const recent = (p: Props) => {
+const recent = (p: Props, terms = recents) => {
   const none = p.state === 'empty';
   const item = (t: string) =>
     p.type === 'chips'
       ? `<li><span class="ui-chip" data-type="input"><button type="button" class="ui-recent-searches__term" data-term>${esc(t)}</button><button type="button" class="ui-chip__remove" data-remove aria-label="${esc(t)} 지우기">${icon('close', 's')}</button></span></li>`
       : `<li><button type="button" class="ui-recent-searches__term" data-term>${icon('history', 's')}<span>${esc(t)}</span></button><button type="button" class="ui-recent-searches__remove" data-remove aria-label="${esc(t)} 지우기">${icon('close', 's')}</button></li>`;
-  return `<div ${attrs('recent-searches', p)} data-ui="recent-searches"><div class="ui-recent-searches__head"><span class="ui-label">최근 검색어</span><button type="button" class="ui-recent-searches__clear"${none ? ' hidden' : ''}>전체 삭제</button></div><ul class="ui-recent-searches__list">${none ? '' : recents.map(item).join('')}</ul><p class="ui-recent-searches__none"${none ? '' : ' hidden'}>최근 검색어가 없습니다</p></div>`;
+  return `<div ${attrs('recent-searches', p)} data-ui="recent-searches"><div class="ui-recent-searches__head"><span class="ui-label">최근 검색어</span><button type="button" class="ui-recent-searches__clear"${none ? ' hidden' : ''}>전체 삭제</button></div><ul class="ui-recent-searches__list">${none ? '' : terms.map(item).join('')}</ul><p class="ui-recent-searches__none"${none ? '' : ' hidden'}>최근 검색어가 없습니다</p></div>`;
 };
 
 const suggest = (p: Props, label = true) =>
@@ -258,7 +263,16 @@ export const search: Topic = {
       props: { expanded: ['false', 'true'], state: ['default', 'empty'] },
       labels: { empty: '맞는 것 없음' },
       parts: { 입력: 'input', '후보 목록': 'listbox', 후보: 'option', '친 글자': 'typed-part' },
-      tokens: ['color/ink-3', 'type/body', 'type/small', 'font/mono', 'space/1', 'space/4'],
+      tokens: [
+        'color/hover',
+        'color/ink-2',
+        'color/ink-3',
+        'type/body',
+        'type/small',
+        'font/mono',
+        'space/1',
+        'space/4',
+      ],
       wide: true,
       render: (p) => autocomplete(p),
       stage: () =>
@@ -285,18 +299,20 @@ export const search: Topic = {
         'color/press',
         'color/ink',
         'color/ink-3',
-        'color/ink-4',
-        'type/label',
+        'type/body',
         'type/small',
         'space/1',
         'space/2',
-        'space/3',
+        'space/4',
+        'size/control-s',
+        'size/hit-touch',
         'radius/s',
+        'motion/fast',
       ],
       wide: true,
       render: (p) => recent(p),
       stage: () =>
-        `<div class="demo-search-stack" data-ui="search-recent">${recent({ type: 'list', state: 'default' })}</div>`,
+        `<div class="demo-search-stack" data-ui="search-recent">${recent({ type: 'list', state: 'default' }, recents.slice(0, 2))}</div>`,
     },
     {
       id: 'suggested-searches',
@@ -317,13 +333,15 @@ export const search: Topic = {
         'color/press',
         'color/ink-2',
         'color/ink-3',
+        'type/body',
         'type/label',
         'type/small',
-        'font/mono',
         'space/1',
         'space/2',
         'size/control-s',
+        'size/hit-touch',
         'radius/s',
+        'motion/fast',
       ],
       wide: true,
       render: (p) => suggest(p),
@@ -397,7 +415,7 @@ export const search: Topic = {
       props: { expanded: ['false', 'true'], size: ['m', 's'] },
       parts: { 단추: 'button', '지금 기준': 'current-value', 메뉴: 'menu', 기준: 'option' },
       slots: {},
-      tokens: ['color/press', 'color/ink-3', 'type/body', 'space/1', 'motion/fast'],
+      tokens: ['color/hover', 'color/ink-3', 'type/body', 'space/1', 'motion/fast'],
       render: (p) => sortControl(p),
       stage: () =>
         `<div class="demo-search-stack" data-ui="search-sort"><div class="demo-search-bar"><span class="ui-label">도면 6장</span>${sortControl({ expanded: 'false', size: 's' }, { align: 'end' })}</div><ul class="demo-search-rows">${rows(sorted('recent'), 'day')}</ul></div>`,
@@ -417,7 +435,7 @@ export const search: Topic = {
       diff: { highlight: '찾은 말에만 저절로 칠해진다' },
       props: { type: ['mark', 'bold', 'underline'] },
       labels: { mark: '형광펜', bold: '굵게', underline: '밑줄' },
-      tokens: ['color/ink', 'color/warn', 'line/strong'],
+      tokens: ['color/ink', 'color/warn', 'radius/s'],
       render: (p) => `<span>${hit('1층 평면도', '평면', p.type)}</span>`,
       stage: () =>
         `<div class="demo-search-stack" data-ui="search-mark">${bar({ value: '평면', placeholder: '찾을 말' })}<ul class="demo-search-rows">${lines.map((t) => `<li><span>${hit(t, '평면')}</span></li>`).join('')}</ul></div>`,
@@ -449,20 +467,24 @@ export const search: Topic = {
         발: 'footer-hint',
       },
       tokens: [
-        'color/surface',
-        'color/ground-2',
+        'color/hover',
+        'color/press',
+        'color/ink-2',
         'color/ink-3',
         'color/line',
         'type/body',
         'type/input-touch',
         'type/small',
-        'font/mono',
+        'font/sans',
         'space/1',
         'space/2',
         'space/3',
         'space/4',
         'space/5',
+        'size/control',
+        'size/hit-touch',
         'radius/s',
+        'radius/m',
         'line/hair',
         'motion/slow',
         'motion/ease',
@@ -506,12 +528,13 @@ export const search: Topic = {
         'color/ink',
         'color/ink-3',
         'color/line',
-        'type/label',
+        'color/line-control',
+        'type/body',
         'type/small',
-        'font/mono',
         'space/1',
         'space/2',
         'space/3',
+        'space/4',
         'size/control',
         'radius/s',
         'line/hair',

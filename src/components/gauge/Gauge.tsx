@@ -59,7 +59,7 @@ export function Gauge({
         {tick(limit)}
       </svg>
       <span className="ui-gauge__read">
-        <b className="ui-mono" data-v="">
+        <b className="ui-tabular" data-v="">
           {value}%
         </b>
         <small>

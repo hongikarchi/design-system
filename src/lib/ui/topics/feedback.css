@@ -297,20 +297,24 @@
 }
 
 /* ===== tooltip · 툴팁 =====
-   Figma: Feedback / Tooltip   Side=Top|Bottom|Right|Left */
+   Figma: Feedback / Tooltip   Side=Top|Bottom|Right|Left
+   One short line, small, on the action colour with even room around it; its arrow is a small square turned on its
+   corner, half under the box. */
 .ui-tooltip-anchor {
   position: relative;
   display: inline-flex;
 }
 .ui-tooltip {
+  --_off: 0.5rem; /* from the trigger to the box */
+  --_tip: 0.5rem;
   position: absolute;
   z-index: 25;
-  padding: 0.25rem var(--space-2);
+  padding: 0.375rem var(--space-3);
   background: var(--color-cta);
   color: var(--color-on-cta);
   border-radius: var(--radius-s);
   font-size: var(--type-small);
-  line-height: 1.4;
+  line-height: 1.35;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
@@ -319,51 +323,49 @@
 .ui-tooltip::after {
   content: '';
   position: absolute;
-  border: 0.25rem solid transparent;
+  width: var(--_tip);
+  height: var(--_tip);
+  border-radius: calc(var(--radius-s) / 4);
+  background: var(--color-cta);
+  transform: rotate(45deg);
 }
 .ui-tooltip[data-side='top'] {
   left: 50%;
-  bottom: calc(100% + 0.4375rem);
+  bottom: calc(100% + var(--_off));
   transform: translateX(-50%);
-}
-.ui-tooltip[data-side='top']::after {
-  left: 50%;
-  top: 100%;
-  margin-left: -0.25rem;
-  border-top-color: var(--color-cta);
 }
 .ui-tooltip[data-side='bottom'] {
   left: 50%;
-  top: calc(100% + 0.4375rem);
+  top: calc(100% + var(--_off));
   transform: translateX(-50%);
 }
+.ui-tooltip:is([data-side='top'], [data-side='bottom'])::after {
+  left: calc(50% - var(--_tip) / 2);
+}
+.ui-tooltip[data-side='top']::after {
+  bottom: calc(var(--_tip) / -2 + 1px);
+}
 .ui-tooltip[data-side='bottom']::after {
-  left: 50%;
-  bottom: 100%;
-  margin-left: -0.25rem;
-  border-bottom-color: var(--color-cta);
+  top: calc(var(--_tip) / -2 + 1px);
 }
 .ui-tooltip[data-side='right'] {
-  left: calc(100% + 0.4375rem);
+  left: calc(100% + var(--_off));
   top: 50%;
   transform: translateY(-50%);
-}
-.ui-tooltip[data-side='right']::after {
-  right: 100%;
-  top: 50%;
-  margin-top: -0.25rem;
-  border-right-color: var(--color-cta);
 }
 .ui-tooltip[data-side='left'] {
-  right: calc(100% + 0.4375rem);
+  right: calc(100% + var(--_off));
   top: 50%;
   transform: translateY(-50%);
 }
+.ui-tooltip:is([data-side='right'], [data-side='left'])::after {
+  top: calc(50% - var(--_tip) / 2);
+}
+.ui-tooltip[data-side='right']::after {
+  left: calc(var(--_tip) / -2 + 1px);
+}
 .ui-tooltip[data-side='left']::after {
-  left: 100%;
-  top: 50%;
-  margin-top: -0.25rem;
-  border-left-color: var(--color-cta);
+  right: calc(var(--_tip) / -2 + 1px);
 }
 .ui-tooltip-anchor:hover > .ui-tooltip,
 .ui-tooltip-anchor:focus-within > .ui-tooltip,
@@ -375,6 +377,7 @@
 }
 .ui-tooltip[data-static] {
   position: relative;
+  display: inline-block;
   inset: auto;
   transform: none;
   opacity: 1;
@@ -610,11 +613,22 @@ dialog.ui-bottom-sheet.is-closing {
 
 /* ===== coach-mark · 코치마크 =====
    Figma: Feedback / Coach mark   Side=Bottom|Top
-   The point colour marks "here, now": the ring around the target and the dot that invites. */
+   A floating surface with the popover's even margin: the title at weight 600, what it says in the second ink, then one
+   line with the step, small and quiet in tabular figures, at its start and the answers at its end. The point colour
+   marks "here, now": the ring around the target and the dot that invites. */
 .ui-coach-mark {
   position: relative;
-  width: 16rem;
-  padding: var(--space-3) var(--space-4);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'title title'
+    'text text'
+    'step foot';
+  align-items: center;
+  column-gap: var(--space-3);
+  width: 18rem;
+  max-width: 100%;
+  padding: var(--space-4);
   background: var(--color-surface);
   color: var(--color-ink);
   border: var(--line-hair) solid var(--color-line);
@@ -622,23 +636,27 @@ dialog.ui-bottom-sheet.is-closing {
   box-shadow: var(--shadow-float);
 }
 .ui-coach-mark__step {
-  font-family: var(--font-mono);
-  letter-spacing: 0;
+  grid-area: step;
+  margin-top: var(--space-4);
   font-size: var(--type-small);
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink-3);
 }
 .ui-coach-mark__title {
+  grid-area: title;
   font-weight: 600;
 }
 .ui-coach-mark__text {
-  margin-top: 0.125rem;
+  grid-area: text;
+  margin-top: var(--space-1);
   color: var(--color-ink-2);
 }
 .ui-coach-mark__foot {
+  grid-area: foot;
   display: flex;
   justify-content: flex-end;
   gap: var(--space-2);
-  margin-top: var(--space-3);
+  margin-top: var(--space-4);
 }
 /* the live tour: a transparent full-window dialog, a hole around the target, and the card */
 dialog.ui-coach-tour {
@@ -681,10 +699,10 @@ dialog.ui-coach-tour::backdrop {
 .ui-coach-beacon::after {
   content: '';
   position: absolute;
-  top: -0.1875rem;
-  right: -0.1875rem;
-  width: 0.4375rem;
-  height: 0.4375rem;
+  top: -0.25rem;
+  right: -0.25rem;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: 50%;
   background: var(--color-accent);
   box-shadow: 0 0 0 0 var(--color-accent-muted);
