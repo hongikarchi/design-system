@@ -1,7 +1,27 @@
-import { listParts } from './parts.ts';
-import { listProjects } from './projects.ts';
+import { deletePart, listParts } from './parts.ts';
+import {
+  createProject,
+  deleteProject,
+  getProject,
+  listActivity,
+  listProjects,
+  updateProjectMap,
+} from './projects.ts';
 import type { Operation } from './registry.ts';
-import { listValues } from './values.ts';
+import { createValue, deleteValue, listValues, updateValue } from './values.ts';
 
 /** Every operation of the program. To add one, define it (registry.ts) and name it here. */
-export const operations: Operation[] = [listProjects, listValues, listParts];
+export const operations: Operation[] = [
+  listProjects,
+  createProject,
+  getProject,
+  deleteProject,
+  updateProjectMap,
+  listValues,
+  createValue,
+  updateValue,
+  deleteValue,
+  listParts,
+  deletePart,
+  listActivity,
+];

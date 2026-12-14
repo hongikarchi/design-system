@@ -97,3 +97,31 @@ test('a taken port is told, not shared', async () => {
     code: 'EADDRINUSE',
   });
 });
+
+test('the screen hears of previews and writes as they happen', async () => {
+  const { url, id } = await setUp();
+  const heard = new AbortController();
+  onTestFinished(() => heard.abort());
+  const stream = await fetch(url + API_PATH + '/events', { signal: heard.signal });
+  expect(stream.headers.get('content-type')).toContain('text/event-stream');
+  const reader = stream.body!.pipeThrough(new TextDecoderStream()).getReader();
+  const post = async (input: object) => {
+    const answer = await fetch(`${url}${API_PATH}/update_value`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        project: id,
+        changes: [{ name: '--space-8', value: '9px' }],
+        ...input,
+      }),
+    });
+    return { status: answer.status, body: (await answer.json()) as { preview: string } };
+  };
+  expect(await post({})).toMatchObject({ status: 409, body: { code: 'preview_required' } });
+  const { body } = await post({ dry_run: true });
+  expect(await post({ preview: body.preview })).toMatchObject({ status: 200 });
+  let text = '';
+  while (!text.includes('"kind":"written"')) text += (await reader.read()).value;
+  expect(text).toContain('"kind":"previewed"');
+  expect(text).toContain('"subject":"--space-8"');
+});

@@ -74,6 +74,7 @@ async function answerApi(
   const { port } = request.socket.address() as AddressInfo;
   if (request.method === 'GET' && path === '/ai_access')
     return send(response, 200, { on: true, port });
+  if (request.method === 'GET' && path === '/events') return sendEvents(program, response);
   const operation = byName.get(path.slice(1));
   if (!operation)
     return send(response, 404, errorBody(refuse('invalid_input', 'No such operation.')));
@@ -90,6 +91,22 @@ async function answerApi(
     const body = errorBody(error);
     send(response, STATUS[body.code] ?? 409, body);
   }
+}
+
+/** The event stream: each event as one `data:` line of JSON, and a line now and then that keeps the connection. */
+function sendEvents(program: Program, response: ServerResponse): void {
+  response.writeHead(200, {
+    'content-type': 'text/event-stream; charset=utf-8',
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
+  });
+  response.write('retry: 1000\n\n');
+  const stop = program.listen((event) => response.write(`data: ${JSON.stringify(event)}\n\n`));
+  const alive = setInterval(() => response.write(':\n\n'), 25_000);
+  response.on('close', () => {
+    clearInterval(alive);
+    stop();
+  });
 }
 
 export interface Running {

@@ -1,6 +1,7 @@
 import { EventEmitter } from 'node:events';
 import type { ProgramEvent } from '../../contracts/operations.ts';
 import { ProjectList } from './project/project-list.ts';
+import { Watcher } from './watch.ts';
 import { Writes } from './write/writes.ts';
 
 /** What the operations work on: the linked projects, the writes, and whoever listens to what happens. */
@@ -9,7 +10,7 @@ export interface Program {
   writes: Writes;
   /** Tells every listener. */
   tell(event: ProgramEvent): void;
-  /** Listens; returns what stops it. */
+  /** Listens; returns what stops it. While somebody listens the linked projects are watched. */
   listen(listener: (event: ProgramEvent) => void): () => void;
 }
 
@@ -17,13 +18,22 @@ export interface Program {
 export function createProgram(folder: string, now: () => number = Date.now): Program {
   const events = new EventEmitter().setMaxListeners(0);
   const tell = (event: ProgramEvent): void => void events.emit('event', event);
+  const projects = new ProjectList(folder);
+  const watcher = new Watcher(projects, tell);
+  events.on('event', (event: ProgramEvent) => {
+    if (event.kind === 'written') watcher.wrote(event.project, event.source);
+  });
   return {
-    projects: new ProjectList(folder),
+    projects,
     writes: new Writes(now, tell),
     tell,
     listen(listener) {
       events.on('event', listener);
-      return () => events.off('event', listener);
+      const stopWatching = watcher.start();
+      return () => {
+        events.off('event', listener);
+        stopWatching();
+      };
     },
   };
 }

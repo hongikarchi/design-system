@@ -20,7 +20,7 @@ What the program is, and why it works on repository folders on this PC, is ADR-0
   - Its name is its role. The program gives a name no meaning beyond its group: which value is a project's point colour is what the project's own names say.
   - Its group is the first word of its name that names one (`color`, `type` or `font`, `space`, `radius`, `line`), else the form of its value (a colour is `color`, a length `space`), else `other`.
   - A value is a literal or a reference to another value (`var(--other)`). `update_value` writes what it is given at the declaration it names: changing a reference to a literal, or a literal to a reference, is the caller's choice. The preview lists every value and part that changes with it, through references.
-  - A value declared again under a selector other than `:root` (a theme) is listed with each theme's value. `update_value` changes the `:root` declaration unless it is given `theme`; the other themes are left as they are. A theme is called by the one name its selectors give an attribute (`:root[data-theme='dark'], :root[data-mode='dark']` is `dark`); without one, or when two themes would share it, by its whole selector.
+  - A value declared again under a selector other than `:root` (a theme) is listed with each theme's value. A value's uses are looked for in the code under the root: a part or a value counts as used in doubt too, such as by a name put together in code. `update_value` changes the `:root` declaration unless it is given `theme`; the other themes are left as they are. A theme is called by the one name its selectors give an attribute (`:root[data-theme='dark'], :root[data-mode='dark']` is `dark`); without one, or when two themes would share it, by its whole selector.
 - A part is a folder of the project's parts: in the web template, a folder of `src/components/`, or of `src/lib/` that `design-system.json` records as brought from a preset; in a mapped project, one destination folder under the map's `components` or `lib`, with every file and folder the map sends to it (so `name.ts` and `name.css` mapped to one folder are one part). It uses the values its files name with `var(--…)`. A part is used when a file of the project outside it imports from it, whether a page or another part.
 
 ### Layouts
@@ -40,7 +40,7 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 ### The `tokens.ts` mirror
 
 - When the project has a `src/tokens/tokens.ts` in the web template's shape (an exported `tokens` object of values), a value written into the CSS is written into it in the same change, so that the project's `tokens.test.ts` keeps passing. Any other `tokens.ts` is left alone.
-- The key of a value is its name without `--`: the first word and the second as nested keys, the remaining words joined in camelCase (`--type-body-font-size` is `type.body.fontSize`, `--space-8` is `space['8']`). A length in `px` is written as a number; a reference is written as the literal it resolves to.
+- The key of a value is its name without `--`: the first word and the second as nested keys, the remaining words joined in camelCase (`--type-body-font-size` is `type.body.fontSize`, `--space-8` is `space['8']`). Where the second word is a value itself, all the words after the first make one key (`--color-accent-strong` beside `--color-accent` is `color.accentStrong`); a value that still has no place is written into the CSS only, and the preview says so. A length in `px` is written as a number; a reference is written as the literal it resolves to.
 - `create_design_system` writes `tokens.ts` only when the project has a `tsconfig.json`.
 
 ### Where a new value goes
@@ -120,7 +120,7 @@ The program's screen and its MCP server use the same API, served on this PC only
 | `delete_value` | removes a value nothing under the root uses; refuses when any file or another value uses it, and lists them | value files |
 | `list_parts` | a project's parts, with the values each uses and the files that use it | no |
 | `create_part` | adds a part from a preset (`preset`, `part`), with what it needs ("Presets") | parts, value files, fonts, `design-system.json` |
-| `delete_part` | removes a part nothing uses; refuses when a page or another part does, and lists them | parts, `design-system.json` |
+| `delete_part` | removes a part nothing uses; refuses when a page or another part does, and lists them | parts, `design-system.json`, and in a mapped project its entries of `design-system.map.json` |
 | `list_presets` | the presets: id, name, version, how many values and parts | no |
 | `get_preset` | a preset's values and parts | no |
 | `create_design_system` | gives a project with no design system the web template's places, filled with a whole preset (`preset`) or empty without one | value files, parts, fonts, `design-system.json` |

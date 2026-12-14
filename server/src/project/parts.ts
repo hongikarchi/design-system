@@ -1,7 +1,7 @@
 import path from 'node:path';
 import type { Part } from '../../../contracts/operations.ts';
 import { withoutComments } from './css.ts';
-import { filesUnder, isUnder, kindOf, readBytes, textOf } from './files.ts';
+import { filesUnder, isUnder, kindOf, READ, readBytes, textOf } from './files.ts';
 import { projectFiles } from './git.ts';
 import { readImports, type ImportReader } from './imports.ts';
 import { broughtLib, WEB_PLACES, type ProjectLayout } from './layout.ts';
@@ -10,7 +10,7 @@ import { refsOf } from './values.ts';
 /* A project's parts (docs/SPEC.md, "Values and parts"). */
 
 /** A part's files, before what they use and who uses them is known. */
-interface PartFiles {
+export interface PartFiles {
   id: string;
   path: string;
   files: string[];
@@ -78,8 +78,6 @@ function webParts({ root }: ProjectLayout): PartFiles[] {
   ].filter((part) => part.files.length);
 }
 
-const READ = /\.(css|scss|sass|less|[cm]?[jt]sx?|vue|svelte|html?|mdx|svg)$/i;
-
 /** The values a file of a part names with `var(--…)`. */
 function valuesIn(root: string, file: string): string[] {
   if (!READ.test(file)) return [];
@@ -87,15 +85,17 @@ function valuesIn(root: string, file: string): string[] {
   return refsOf(/\.(css|scss|less)$/i.test(file) ? withoutComments(text) : text);
 }
 
+/** Every part of a project with its files only. */
+export function partFiles(project: ProjectLayout): PartFiles[] {
+  if (project.layout === 'mapped')
+    return [...mappedParts(project, 'components'), ...mappedParts(project, 'lib')];
+  return project.layout === 'web' ? webParts(project) : [];
+}
+
 /** Every part of a project, with the values each names and the files that import from it. */
 export async function readParts(project: ProjectLayout): Promise<Part[]> {
-  const { root, layout } = project;
-  const parts =
-    layout === 'mapped'
-      ? [...mappedParts(project, 'components'), ...mappedParts(project, 'lib')]
-      : layout === 'web'
-        ? webParts(project)
-        : [];
+  const { root } = project;
+  const parts = partFiles(project);
   if (!parts.length) return [];
   const owner = new Map(parts.flatMap((part) => part.files.map((file) => [file, part.id])));
   const usedBy = new Map<string, Set<string>>(parts.map((part) => [part.id, new Set()]));

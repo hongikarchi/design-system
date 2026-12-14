@@ -69,6 +69,9 @@ export function kindOf(root: string, file: string): 'file' | 'folder' | null {
   return stat?.isFile() ? 'file' : stat?.isDirectory() ? 'folder' : null;
 }
 
+/** The files that can name a value or import a part. */
+export const READ = /\.(css|scss|sass|less|[cm]?[jt]sx?|vue|svelte|html?|mdx|svg)$/i;
+
 const LEFT_OUT = new Set(['.git', 'node_modules', 'dist']);
 /** Every file under a folder of the project, from the root, sorted. Links to folders are not followed. */
 export function filesUnder(root: string, folder: string): string[] {
