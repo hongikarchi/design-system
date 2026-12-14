@@ -283,7 +283,9 @@
 }
 
 /* ===== radio · 라디오 버튼 =====
-   Figma: Form / Radio   Checked=False|True  State=Default|Hover|Focus|Disabled */
+   Figma: Form / Radio   Checked=False|True  State=Default|Hover|Focus|Disabled
+   A 16 ring with the control edge, as the checkbox's box has. Chosen, a dot in the near-black of the primary
+   action stands in it; the ring keeps its edge. Radios of one group stand a small step apart. */
 .ui-radio {
   position: relative;
   display: inline-flex;
@@ -296,9 +298,9 @@
   position: absolute;
   left: 0;
   top: 50%;
-  width: 0.9375rem;
-  height: 0.9375rem;
-  margin: -0.46875rem 0 0;
+  width: 1rem;
+  height: 1rem;
+  margin: -0.5rem 0 0;
   opacity: 0;
   cursor: inherit;
 }
@@ -306,8 +308,8 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 0.9375rem;
-  height: 0.9375rem;
+  width: 1rem;
+  height: 1rem;
   background: var(--color-surface);
   border: var(--line-hair) solid var(--color-line-control);
   border-radius: var(--radius-pill);
@@ -315,25 +317,26 @@
 }
 .ui-radio__dot::after {
   content: '';
-  width: 0.4375rem;
-  height: 0.4375rem;
-  border-radius: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
   background: var(--color-cta);
   transform: scale(0);
   transition: transform var(--motion-fast);
 }
 .ui-radio:hover .ui-radio__dot,
 .ui-radio[data-state='hover'] .ui-radio__dot {
-  border-color: var(--color-ink);
+  border-color: var(--color-ink-3);
 }
-.ui-radio input:checked + .ui-radio__dot {
-  border-color: var(--color-cta);
+.ui-radio:active .ui-radio__dot {
+  border-color: var(--color-ink);
 }
 .ui-radio input:checked + .ui-radio__dot::after {
   transform: scale(1);
 }
 .ui-radio input:focus-visible + .ui-radio__dot,
 .ui-radio[data-state='focus'] .ui-radio__dot {
+  border-color: var(--color-focus);
   outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
   outline-offset: 0;
 }
@@ -341,17 +344,25 @@
   outline: 0;
 }
 .ui-radio:has(input:disabled) {
-  opacity: 0.45;
-  cursor: default;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ui-radio:has(input:disabled):is(:hover, :active) .ui-radio__dot {
+  border-color: var(--color-line-control);
 }
 .ui-radio-group {
   display: flex;
   flex-direction: column;
+  gap: var(--space-1);
 }
 
 /* ===== switch · 스위치 =====
-   Figma: Form / Switch   Checked=False|True  State=Default|Hover|Focus|Disabled */
+   Figma: Form / Switch   Checked=False|True  State=Default|Hover|Focus|Disabled
+   A pill track two thumbs wide with a round thumb a hairline inside it. Off, the track is a neutral fill, the
+   control edge's grey, so the control stands off the ground it is on (3:1); on, it is the near-black of the primary
+   action. The thumb is the surface off and the action's text colour on, so it reads on either fill in both themes. */
 .ui-switch {
+  --_off: var(--color-line-control);
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -363,49 +374,52 @@
   position: absolute;
   left: 0;
   top: 50%;
-  width: 1.75rem;
-  height: 1rem;
-  margin: -0.5rem 0 0;
+  width: 2rem;
+  height: 1.125rem;
+  margin: -0.5625rem 0 0;
   opacity: 0;
   cursor: inherit;
 }
 .ui-switch__track {
   position: relative;
   flex: none;
-  width: 1.75rem;
-  height: 1rem;
-  background: var(--color-press);
+  width: 2rem;
+  height: 1.125rem;
+  background: var(--_off);
   border-radius: var(--radius-pill);
-  box-shadow: inset 0 0 0 var(--line-hair) var(--color-line);
   transition: background var(--motion-fast);
 }
 .ui-switch__track::after {
   content: '';
   position: absolute;
-  top: 0.125rem;
-  left: 0.125rem;
-  width: 0.75rem;
-  height: 0.75rem;
+  top: 0.0625rem;
+  left: 0.0625rem;
+  width: 1rem;
+  height: 1rem;
   border-radius: var(--radius-pill);
   background: var(--color-surface);
-  box-shadow: 0 0 0 var(--line-hair) var(--color-line);
   transition: transform var(--motion-fast) var(--motion-ease);
 }
 .ui-switch:hover .ui-switch__track,
 .ui-switch[data-state='hover'] .ui-switch__track {
-  background: var(--color-ink-4);
+  background: var(--color-ink-3);
+}
+.ui-switch:active .ui-switch__track {
+  background: var(--color-ink-2);
 }
 .ui-switch input:checked + .ui-switch__track {
   background: var(--color-cta);
-  box-shadow: none;
 }
-.ui-switch:hover input:checked + .ui-switch__track {
+.ui-switch:hover input:checked + .ui-switch__track,
+.ui-switch[data-state='hover'] input:checked + .ui-switch__track {
   background: var(--color-cta-hover);
+}
+.ui-switch:active input:checked + .ui-switch__track {
+  background: color-mix(in srgb, var(--color-cta) 80%, var(--color-surface));
 }
 .ui-switch input:checked + .ui-switch__track::after {
   background: var(--color-on-cta);
-  box-shadow: none;
-  transform: translateX(0.75rem);
+  transform: translateX(0.875rem);
 }
 .ui-switch input:focus-visible + .ui-switch__track,
 .ui-switch[data-state='focus'] .ui-switch__track {
@@ -416,58 +430,66 @@
   outline: 0;
 }
 .ui-switch:has(input:disabled) {
-  opacity: 0.45;
-  cursor: default;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ui-switch:has(input:disabled):is(:hover, :active) input:not(:checked) + .ui-switch__track {
+  background: var(--_off);
+}
+.ui-switch:has(input:disabled):is(:hover, :active) input:checked + .ui-switch__track {
+  background: var(--color-cta);
 }
 
 /* ===== segmented-control · 세그먼트 컨트롤 =====
    Figma: Form / Segmented control   Size=M|S  State=Default|Hover|Focus|Disabled
-   One hairline frame; the chosen segment is a pressed ground and weight 600. */
+   The boxed tabs' form (navigation.css, top-tabs): the segments stand in a recessed trough at the middle radius,
+   their words quiet at weight 500; the chosen one is a raised surface with a hairline and its words in ink, never a
+   heavier weight. A segment under the pointer turns ink, a pressed one takes the press ground. */
 .ui-segmented-control {
   display: inline-flex;
-  border: var(--line-hair) solid var(--color-line);
-  border-radius: var(--radius-s);
-  background: var(--color-surface);
+  padding: 0.1875rem;
+  border-radius: var(--radius-m);
+  background: var(--color-recessed);
+  box-shadow: inset 0 0 0 var(--line-hair) var(--color-line);
 }
 .ui-segmented-control [role='radio'] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-1);
-  min-height: calc(var(--size-control) - 2 * var(--line-hair));
+  gap: 0.375rem;
+  min-height: calc(var(--size-control) - 0.375rem);
   padding: 0 var(--space-3);
-  color: var(--color-ink-2);
+  border-radius: var(--radius-s);
+  color: var(--color-ink-3);
   font-size: var(--type-body);
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
-  transition: background var(--motion-fast);
+  transition:
+    background var(--motion-fast),
+    color var(--motion-fast);
 }
 .ui-segmented-control [role='radio'] > .ui-icon {
   width: 0.875rem;
   height: 0.875rem;
 }
 .ui-segmented-control[data-size='s'] [role='radio'] {
-  min-height: calc(var(--size-control-s) - 2 * var(--line-hair));
+  min-height: calc(var(--size-control-s) - 0.375rem);
   padding: 0 0.625rem;
   font-size: var(--type-label);
 }
-.ui-segmented-control [role='radio'] + [role='radio'] {
-  border-left: var(--line-hair) solid var(--color-line);
-}
-.ui-segmented-control [role='radio']:first-child {
-  border-radius: calc(var(--radius-s) - 1px) 0 0 calc(var(--radius-s) - 1px);
-}
-.ui-segmented-control [role='radio']:last-child {
-  border-radius: 0 calc(var(--radius-s) - 1px) calc(var(--radius-s) - 1px) 0;
-}
 .ui-segmented-control [role='radio']:hover,
 .ui-segmented-control[data-state='hover'] [role='radio']:nth-child(2) {
-  background: var(--color-hover);
+  color: var(--color-ink);
 }
-.ui-segmented-control [role='radio'][aria-checked='true'] {
+.ui-segmented-control [role='radio']:active {
   background: var(--color-press);
   color: var(--color-ink);
-  font-weight: 600;
+}
+.ui-segmented-control [role='radio'][aria-checked='true'] {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 0 0 0 var(--line-hair) var(--color-line);
 }
 .ui-segmented-control [role='radio']:focus-visible,
 .ui-segmented-control[data-state='focus'] [role='radio']:nth-child(2) {
@@ -479,15 +501,18 @@
 .ui-segmented-control[data-state='focus'] {
   outline: 0;
 }
-.ui-segmented-control[data-state='disabled'] {
-  opacity: 0.45;
+.ui-segmented-control[data-state='disabled'],
+.ui-segmented-control:has([role='radio']:disabled) {
+  opacity: 0.5;
 }
-.ui-segmented-control[data-state='disabled'] [role='radio'] {
-  cursor: default;
+.ui-segmented-control[data-state='disabled'] [role='radio'],
+.ui-segmented-control [role='radio']:disabled {
+  cursor: not-allowed;
+}
+.ui-segmented-control[data-state='disabled'] [role='radio']:not([aria-checked='true']),
+.ui-segmented-control [role='radio']:disabled:not([aria-checked='true']) {
   background: transparent;
-}
-.ui-segmented-control[data-state='disabled'] [role='radio'][aria-checked='true'] {
-  background: var(--color-press);
+  color: var(--color-ink-3);
 }
 
 /* ===== slider · 슬라이더 =====
@@ -675,8 +700,12 @@
 
 /* ===== file-upload · 파일 업로드 =====
    Figma: Form / File upload   State=Default|Hover|Dragover|Filled  Disabled=False|True
-   While a file is held over it, the point colour marks the target. Turned off, it is drawn as a turned-off
-   field (the text field's ground, line and ink) and neither the drop nor the cross answers. */
+   A field one fills with a file: a dashed hairline in the control edge at the middle radius, and inside it the
+   empty state's form in small: the sign in its quiet box, a line at weight 500 with the words that open the file
+   dialog underlined, a quiet line of what may be given. While a file is held over it, the point colour marks the
+   target. Filled, it is a solid hairline row: the file's sign, its name at weight 500, its size quiet in tabular
+   figures, and a cross that takes it away. Turned off, it is drawn as a turned-off field and neither the drop nor
+   the cross answers. */
 .ui-file-upload {
   position: relative;
   display: flex;
@@ -685,9 +714,9 @@
   justify-content: center;
   gap: 0.125rem;
   width: 100%;
-  min-height: 4.75rem;
-  padding: var(--space-2) var(--space-3);
-  border: var(--line-strong) dashed var(--color-line);
+  min-height: 5.75rem;
+  padding: var(--space-2) var(--space-4);
+  border: var(--line-hair) dashed var(--color-line-control);
   border-radius: var(--radius-m);
   background: var(--color-surface);
   text-align: center;
@@ -696,29 +725,56 @@
     background var(--motion-fast),
     border-color var(--motion-fast);
 }
+/* the sign's quiet box is the icon's own padding, so the markup holds the icon alone */
 .ui-file-upload > .ui-icon {
-  color: var(--color-ink-3);
+  width: 2rem;
+  height: 2rem;
+  margin-bottom: var(--space-1);
+  padding: 0.5rem;
+  border-radius: var(--radius-s);
+  background: var(--color-hover);
+  color: var(--color-ink);
+  transition: background var(--motion-fast);
 }
 .ui-file-upload:hover,
 .ui-file-upload[data-state='hover'] {
-  border-color: var(--color-ink-4);
+  border-color: var(--color-ink-3);
   background: var(--color-hover);
+}
+.ui-file-upload:hover > .ui-icon,
+.ui-file-upload[data-state='hover'] > .ui-icon {
+  background: var(--color-press);
+}
+.ui-file-upload:active {
+  background: var(--color-press);
 }
 .ui-file-upload[data-state='dragover'] {
   border-style: solid;
-  border-color: var(--color-accent-muted);
+  border-color: var(--color-accent);
   background: var(--color-accent-subtle);
 }
+.ui-file-upload[data-state='dragover'] > .ui-icon {
+  background: var(--color-accent-muted);
+}
 .ui-file-upload:has(input:focus-visible) {
+  border-color: var(--color-focus);
   outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
   outline-offset: 0;
 }
+.ui-file-upload__text {
+  font-weight: 500;
+  line-height: 1.4;
+}
 .ui-file-upload__text u {
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.25em;
   text-decoration-color: var(--color-ink-4);
+}
+.ui-file-upload:hover .ui-file-upload__text u {
+  text-decoration-color: currentColor;
 }
 .ui-file-upload__hint {
   font-size: var(--type-small);
+  line-height: 1.4;
   color: var(--color-ink-3);
 }
 .ui-file-upload__file {
@@ -728,9 +784,10 @@
   width: 100%;
   text-align: left;
 }
-.ui-file-upload__file .ui-icon {
+.ui-file-upload__file > .ui-icon {
   width: 1rem;
   height: 1rem;
+  color: var(--color-ink-3);
 }
 .ui-file-upload__file span {
   flex: 1;
@@ -738,13 +795,12 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-weight: 600;
+  font-weight: 500;
 }
 .ui-file-upload__file i {
   font-style: normal;
-  font-family: var(--font-mono);
-  letter-spacing: 0;
-  font-size: var(--type-small);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--type-label);
   color: var(--color-ink-3);
 }
 .ui-file-upload__file button {
@@ -756,33 +812,44 @@
   height: var(--size-control-s);
   border-radius: var(--radius-s);
   color: var(--color-ink-3);
+  transition: background var(--motion-fast);
 }
 .ui-file-upload__file button:hover {
-  background: var(--color-press);
+  background: var(--color-hover);
   color: var(--color-ink);
 }
+.ui-file-upload__file button:active {
+  background: var(--color-press);
+}
+/* filled, the box keeps its height, so what stands under it does not move when a file comes or goes */
 .ui-file-upload[data-state='filled'] {
-  border: var(--line-hair) solid var(--color-line);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+  border-style: solid;
   cursor: default;
 }
-.ui-file-upload[data-state='filled']:hover {
+.ui-file-upload[data-state='filled']:is(:hover, :active) {
+  border-color: var(--color-line-control);
   background: var(--color-surface);
 }
+/* turned off: as a turned-off field (the well of the shared atoms), and nothing answers the pointer */
 .ui-file-upload[data-disabled='true'],
-.ui-file-upload[data-disabled='true']:hover {
-  border-color: var(--color-line-2);
-  background: var(--color-ground-2);
-  color: var(--color-ink-4);
-  cursor: default;
+.ui-file-upload[data-disabled='true']:is(:hover, :active) {
+  border-color: var(--color-line);
+  background: var(--color-surface);
+  opacity: 0.5;
+  cursor: not-allowed;
 }
-.ui-file-upload[data-disabled='true'] > .ui-icon,
-.ui-file-upload[data-disabled='true'] .ui-file-upload__hint,
-.ui-file-upload[data-disabled='true'] .ui-file-upload__file i,
+.ui-file-upload[data-disabled='true'] > .ui-icon {
+  background: var(--color-hover);
+}
+.ui-file-upload[data-disabled='true'] .ui-file-upload__text u {
+  text-decoration-color: var(--color-ink-4);
+}
 .ui-file-upload[data-disabled='true'] .ui-file-upload__file button,
 .ui-file-upload[data-disabled='true'] .ui-file-upload__file button:hover {
   background: none;
-  color: var(--color-ink-4);
-  cursor: default;
+  color: var(--color-ink-3);
+  cursor: not-allowed;
 }
 
 /* ===== color-picker · 색 고르기 =====

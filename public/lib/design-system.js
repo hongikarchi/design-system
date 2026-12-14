@@ -2743,9 +2743,11 @@
 				tokens: [
 					"color/surface",
 					"color/ink",
+					"color/ink-3",
 					"color/line-control",
 					"color/cta",
 					"color/focus",
+					"space/1",
 					"space/2",
 					"radius/pill",
 					"line/hair",
@@ -2791,16 +2793,15 @@
 				slots: { children: "label" },
 				tokens: [
 					"color/surface",
-					"color/press",
-					"color/ink-4",
-					"color/line",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line-control",
 					"color/cta",
 					"color/cta-hover",
 					"color/on-cta",
 					"color/focus",
 					"space/2",
 					"radius/pill",
-					"line/hair",
 					"motion/fast",
 					"motion/ease"
 				],
@@ -2814,7 +2815,7 @@
 				also: ["세그먼트 컨트롤", "토글 버튼 그룹"],
 				keywords: [
 					"붙어 있는 단추 묶음",
-					"둘셋 중 하나가 검게",
+					"둘셋 중 고른 하나만 흰 판",
 					"보기 방식 바꾸기",
 					"목록 격자 전환"
 				],
@@ -2832,19 +2833,19 @@
 				slots: {},
 				tokens: [
 					"color/surface",
-					"color/hover",
+					"color/recessed",
 					"color/press",
 					"color/ink",
-					"color/ink-2",
+					"color/ink-3",
 					"color/line",
 					"color/focus",
 					"type/body",
 					"type/label",
-					"space/1",
 					"space/3",
 					"size/control",
 					"size/control-s",
 					"radius/s",
+					"radius/m",
 					"line/hair",
 					"motion/fast"
 				],
@@ -3061,26 +3062,27 @@
 				slots: { props: ["hint"] },
 				tokens: [
 					"color/surface",
-					"color/ground-2",
 					"color/hover",
 					"color/press",
 					"color/ink",
 					"color/ink-3",
 					"color/ink-4",
 					"color/line",
-					"color/line-2",
+					"color/line-control",
+					"color/accent",
 					"color/accent-muted",
 					"color/accent-subtle",
 					"color/focus",
+					"type/label",
 					"type/small",
-					"font/mono",
+					"space/1",
 					"space/2",
 					"space/3",
+					"space/4",
 					"size/control-s",
 					"radius/s",
 					"radius/m",
 					"line/hair",
-					"line/strong",
 					"motion/fast"
 				],
 				wide: true,
@@ -5349,7 +5351,7 @@
 				also: ["토스트 팝업", "토스트 메시지"],
 				keywords: [
 					"잠깐 떴다 사라지는 알림",
-					"아래에 뜨는 검은 띠",
+					"아래에 잠깐 뜨는 작은 판",
 					"저장됐습니다 알림",
 					"저절로 없어지는 메시지"
 				],
@@ -5366,11 +5368,16 @@
 				parts: { 글: "message" },
 				slots: { children: "message" },
 				tokens: [
-					"color/cta",
-					"color/on-cta",
+					"color/surface",
+					"color/ink",
+					"color/line",
+					"color/ok",
+					"color/danger",
+					"type/label",
 					"space/2",
-					"space/3",
-					"radius/s",
+					"space/4",
+					"radius/m",
+					"line/hair",
 					"shadow/float",
 					"motion/fast",
 					"motion/slow",
@@ -5381,7 +5388,7 @@
 					success: "저장했습니다",
 					danger: "저장하지 못했습니다"
 				}[p.type]}</span></div>`,
-				stage: () => row$4(mini$3("토스트 띄우기", "<i data-is=\"ink\" data-at=\"toast\"></i>", "data-toast=\"저장했습니다\" data-toast-type=\"success\"") + `<button type="button" class="ui-button" data-variant="primary" data-toast="저장했습니다" data-toast-type="success">저장</button>`)
+				stage: () => row$4(mini$3("토스트 띄우기", "<i data-is=\"panel\" data-at=\"toast\"></i>", "data-toast=\"저장했습니다\" data-toast-type=\"success\"") + `<button type="button" class="ui-button" data-variant="primary" data-toast="저장했습니다" data-toast-type="success">저장</button>`)
 			},
 			{
 				id: "snackbar",
@@ -5390,7 +5397,7 @@
 				also: ["스낵바 알림"],
 				keywords: [
 					"되돌리기가 붙은 알림",
-					"아래 검은 띠에 단추",
+					"아래 작은 판에 단추",
 					"실행 취소 알림",
 					"잠깐 뜨는 알림에 버튼"
 				],
@@ -5407,14 +5414,23 @@
 					props: ["action"]
 				},
 				tokens: [
+					"color/surface",
+					"color/ink",
+					"color/line",
 					"color/cta",
+					"color/cta-hover",
 					"color/on-cta",
+					"type/label",
+					"type/small",
 					"space/2",
+					"space/3",
 					"space/4",
 					"space/5",
-					"size/control-s",
 					"radius/s",
+					"radius/m",
+					"line/hair",
 					"shadow/float",
+					"motion/fast",
 					"motion/slow",
 					"motion/ease"
 				],
@@ -5422,7 +5438,7 @@
 				render: (p) => `<div ${attrs$25("snackbar", p)} data-static role="status"><span>도면 1장을 지웠습니다</span>${p["has-action"] === "true" ? "<button type=\"button\" class=\"ui-snackbar__action\">되돌리기</button>" : ""}</div>`,
 				stage: () => {
 					const a = "data-snackbar=\"도면 1장을 지웠습니다\" data-snackbar-action=\"되돌리기\" data-snackbar-done=\"되돌렸습니다\"";
-					return row$4(mini$3("스낵바 띄우기", "<i data-is=\"ink\" data-at=\"snackbar\"></i><i data-at=\"snackbar-action\"></i>", a) + `<button type="button" class="ui-button" ${a}>${icon$27("trash")}지우기</button>`);
+					return row$4(mini$3("스낵바 띄우기", "<i data-is=\"panel\" data-at=\"snackbar\"></i><i data-is=\"ink\" data-at=\"snackbar-action\"></i>", a) + `<button type="button" class="ui-button" ${a}>${icon$27("trash")}지우기</button>`);
 				}
 			},
 			{
@@ -5462,19 +5478,23 @@
 					props: ["detail", "action"]
 				},
 				tokens: [
+					"color/surface",
+					"color/hover",
 					"color/press",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
+					"color/ink-4",
+					"color/line",
 					"color/ok",
 					"color/danger",
 					"color/info",
-					"color/ok-subtle",
-					"color/danger-subtle",
-					"color/info-subtle",
-					"space/2",
 					"space/3",
-					"radius/s"
+					"space/4",
+					"radius/s",
+					"radius/m",
+					"line/hair",
+					"motion/fast"
 				],
 				wide: true,
 				render: (p) => `<div ${attrs$25("banner", p)} role="status" data-ui="banner">${icon$27({
@@ -5531,7 +5551,7 @@
 					"color/ink-3",
 					"color/ok",
 					"color/danger",
-					"type/small",
+					"type/body",
 					"space/1"
 				],
 				render: (p) => `<span ${attrs$25("inline-error", p)}>${p.type === "error" ? icon$27("alert", "s") : p.type === "success" ? icon$27("check", "s") : ""}${{
@@ -5655,13 +5675,13 @@
 				},
 				slots: { children: "panel" },
 				tokens: [
+					"type/body",
 					"type/input-touch",
 					"type/label",
-					"type/small",
 					"font/mono",
-					"space/1",
 					"space/2",
-					"space/3"
+					"space/3",
+					"space/4"
 				],
 				render: (p) => `<div ${attrs$25("popover", p, "ui-float")} data-static role="dialog" aria-label="공유"><p class="ui-popover__title">링크로 공유</p><div class="ui-popover__row"><input class="ui-input" readonly value="example.com/s/a1b2" aria-label="공유 링크"><button type="button" class="ui-button" data-icon="only" aria-label="복사">${icon$27("copy")}</button></div></div>`,
 				stage: () => `<span class="ui-popover-anchor" data-ui="popover"><button type="button" class="ui-button" aria-expanded="false" aria-haspopup="dialog">${icon$27("share")}공유</button><div class="ui-float ui-popover" data-side="bottom" role="dialog" aria-label="공유" hidden><p class="ui-popover__title">링크로 공유</p><div class="ui-popover__row"><input class="ui-input" readonly value="example.com/s/a1b2" aria-label="공유 링크"><button type="button" class="ui-button" data-icon="only" aria-label="복사" data-ui="copy">${icon$27("copy")}</button></div><label class="ui-switch"><input type="checkbox" role="switch" checked><span class="ui-switch__track"></span><span>보기만 허용</span></label></div></span>`
@@ -5799,12 +5819,13 @@
 				},
 				tokens: [
 					"color/press",
-					"color/ink-2",
+					"color/ink-3",
+					"type/title",
 					"space/1",
 					"space/2",
 					"space/3",
 					"size/hit-touch",
-					"radius/l",
+					"radius/m",
 					"radius/pill",
 					"motion/fast",
 					"motion/slow",
@@ -6150,9 +6171,8 @@
 				slots: { children: "label" },
 				tokens: [
 					"color/ink",
-					"type/label",
+					"type/body",
 					"type/small",
-					"space/1",
 					"space/2",
 					"radius/pill",
 					"line/strong"
@@ -6203,8 +6223,8 @@
 				},
 				slots: {},
 				tokens: [
-					"color/surface",
-					"color/line",
+					"color/hover",
+					"color/press",
 					"radius/s",
 					"radius/pill"
 				],
@@ -6255,13 +6275,11 @@
 				slots: { children: "label" },
 				tokens: [
 					"color/ink",
-					"color/ink-2",
-					"color/line",
-					"type/small",
-					"font/mono",
-					"space/1",
+					"color/ink-3",
+					"color/cta",
+					"type/label",
 					"space/2",
-					"radius/s",
+					"radius/pill",
 					"motion/slow",
 					"motion/ease"
 				],
@@ -6485,8 +6503,8 @@
 				},
 				slots: {},
 				tokens: [
-					"color/ground-2",
-					"radius/s",
+					"color/hover",
+					"radius/m",
 					"motion/slow"
 				],
 				wide: true,
@@ -7698,9 +7716,10 @@
 			glyph: "plus"
 		})
 	});
-	var noSearch = (p, word = "입면 상세") => empty("no-search-results", p, {
+	var noSearch = (p, note = true, word = "입면 상세") => empty("no-search-results", p, {
 		icon: "search",
 		text: `<b>‘${esc$9(word)}’</b> 결과가 없습니다`,
+		note: note ? "다른 낱말로 찾아 보세요" : "",
 		action: act("검색어 지우기")
 	});
 	var noFilter = (p, note = true) => empty("no-filter-results", p, {
@@ -7730,6 +7749,7 @@
 	var allDone = (p) => empty("all-done", p, {
 		icon: "check-circle",
 		text: "오늘 할 일을 모두 마쳤습니다",
+		note: "3개를 끝냈습니다",
 		action: act("할 일 더하기", {
 			icon: "start",
 			glyph: "plus"
@@ -7931,15 +7951,20 @@
 				labels: layout$2,
 				parts: {
 					...base,
-					"찾은 말": "query"
+					"찾은 말": "query",
+					안내: "note"
 				},
 				slots: {
 					children: "message",
-					props: ["query", "action"]
+					props: [
+						"query",
+						"note",
+						"action"
+					]
 				},
 				tokens: roles$2(),
 				render: (p) => noSearch(p),
-				stage: () => screen("search", `<label class="demo-empty-find">${icon$24("search", "s")}<input type="search" value="입면 상세" aria-label="도면 이름으로 찾기" autocomplete="off" spellcheck="false"></label>` + noSearch({ layout: "row" }) + filled(""))
+				stage: () => screen("search", `<label class="demo-empty-find">${icon$24("search", "s")}<input type="search" value="입면 상세" aria-label="도면 이름으로 찾기" autocomplete="off" spellcheck="false"></label>` + noSearch({ layout: "row" }, false) + filled(""))
 			},
 			{
 				id: "no-filter-results",
@@ -8041,7 +8066,7 @@
 					children: "message",
 					props: ["reason", "action"]
 				},
-				tokens: roles$2("color/ink-4"),
+				tokens: roles$2(),
 				render: permission,
 				stage: () => screen("permission", permission({
 					layout: "row",
@@ -8079,10 +8104,13 @@
 				},
 				props: { layout: ["stack", "row"] },
 				labels: layout$2,
-				parts: base,
+				parts: {
+					...base,
+					"끝낸 수": "note"
+				},
 				slots: {
 					children: "message",
-					props: ["action"]
+					props: ["note", "action"]
 				},
 				tokens: roles$2(),
 				render: allDone,

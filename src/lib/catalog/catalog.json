@@ -2417,9 +2417,11 @@
           "tokens": [
             "color/surface",
             "color/ink",
+            "color/ink-3",
             "color/line-control",
             "color/cta",
             "color/focus",
+            "space/1",
             "space/2",
             "radius/pill",
             "line/hair",
@@ -2490,16 +2492,15 @@
           },
           "tokens": [
             "color/surface",
-            "color/press",
-            "color/ink-4",
-            "color/line",
+            "color/ink-2",
+            "color/ink-3",
+            "color/line-control",
             "color/cta",
             "color/cta-hover",
             "color/on-cta",
             "color/focus",
             "space/2",
             "radius/pill",
-            "line/hair",
             "motion/fast",
             "motion/ease"
           ]
@@ -2516,7 +2517,7 @@
           "avoid": false,
           "keywords": [
             "붙어 있는 단추 묶음",
-            "둘셋 중 하나가 검게",
+            "둘셋 중 고른 하나만 흰 판",
             "보기 방식 바꾸기",
             "목록 격자 전환"
           ],
@@ -2562,19 +2563,19 @@
           "slots": {},
           "tokens": [
             "color/surface",
-            "color/hover",
+            "color/recessed",
             "color/press",
             "color/ink",
-            "color/ink-2",
+            "color/ink-3",
             "color/line",
             "color/focus",
             "type/body",
             "type/label",
-            "space/1",
             "space/3",
             "size/control",
             "size/control-s",
             "radius/s",
+            "radius/m",
             "line/hair",
             "motion/fast"
           ]
@@ -2858,26 +2859,27 @@
           },
           "tokens": [
             "color/surface",
-            "color/ground-2",
             "color/hover",
             "color/press",
             "color/ink",
             "color/ink-3",
             "color/ink-4",
             "color/line",
-            "color/line-2",
+            "color/line-control",
+            "color/accent",
             "color/accent-muted",
             "color/accent-subtle",
             "color/focus",
+            "type/label",
             "type/small",
-            "font/mono",
+            "space/1",
             "space/2",
             "space/3",
+            "space/4",
             "size/control-s",
             "radius/s",
             "radius/m",
             "line/hair",
-            "line/strong",
             "motion/fast"
           ]
         },
@@ -4168,7 +4170,7 @@
           "avoid": false,
           "keywords": [
             "잠깐 떴다 사라지는 알림",
-            "아래에 뜨는 검은 띠",
+            "아래에 잠깐 뜨는 작은 판",
             "저장됐습니다 알림",
             "저절로 없어지는 메시지"
           ],
@@ -4207,11 +4209,16 @@
             "children": "message"
           },
           "tokens": [
-            "color/cta",
-            "color/on-cta",
+            "color/surface",
+            "color/ink",
+            "color/line",
+            "color/ok",
+            "color/danger",
+            "type/label",
             "space/2",
-            "space/3",
-            "radius/s",
+            "space/4",
+            "radius/m",
+            "line/hair",
             "shadow/float",
             "motion/fast",
             "motion/slow",
@@ -4229,7 +4236,7 @@
           "avoid": false,
           "keywords": [
             "되돌리기가 붙은 알림",
-            "아래 검은 띠에 단추",
+            "아래 작은 판에 단추",
             "실행 취소 알림",
             "잠깐 뜨는 알림에 버튼"
           ],
@@ -4269,14 +4276,23 @@
             ]
           },
           "tokens": [
+            "color/surface",
+            "color/ink",
+            "color/line",
             "color/cta",
+            "color/cta-hover",
             "color/on-cta",
+            "type/label",
+            "type/small",
             "space/2",
+            "space/3",
             "space/4",
             "space/5",
-            "size/control-s",
             "radius/s",
+            "radius/m",
+            "line/hair",
             "shadow/float",
+            "motion/fast",
             "motion/slow",
             "motion/ease"
           ]
@@ -4348,19 +4364,23 @@
             ]
           },
           "tokens": [
+            "color/surface",
+            "color/hover",
             "color/press",
             "color/ink",
             "color/ink-2",
             "color/ink-3",
+            "color/ink-4",
+            "color/line",
             "color/ok",
             "color/danger",
             "color/info",
-            "color/ok-subtle",
-            "color/danger-subtle",
-            "color/info-subtle",
-            "space/2",
             "space/3",
-            "radius/s"
+            "space/4",
+            "radius/s",
+            "radius/m",
+            "line/hair",
+            "motion/fast"
           ]
         },
         {
@@ -4416,7 +4436,7 @@
             "color/ink-3",
             "color/ok",
             "color/danger",
-            "type/small",
+            "type/body",
             "space/1"
           ]
         },
@@ -4602,13 +4622,13 @@
             "children": "panel"
           },
           "tokens": [
+            "type/body",
             "type/input-touch",
             "type/label",
-            "type/small",
             "font/mono",
-            "space/1",
             "space/2",
-            "space/3"
+            "space/3",
+            "space/4"
           ]
         },
         {
@@ -4807,12 +4827,13 @@
           },
           "tokens": [
             "color/press",
-            "color/ink-2",
+            "color/ink-3",
+            "type/title",
             "space/1",
             "space/2",
             "space/3",
             "size/hit-touch",
-            "radius/l",
+            "radius/m",
             "radius/pill",
             "motion/fast",
             "motion/slow",
@@ -4963,9 +4984,8 @@
           },
           "tokens": [
             "color/ink",
-            "type/label",
+            "type/body",
             "type/small",
-            "space/1",
             "space/2",
             "radius/pill",
             "line/strong"
@@ -5030,8 +5050,8 @@
           "parts": {},
           "slots": {},
           "tokens": [
-            "color/surface",
-            "color/line",
+            "color/hover",
+            "color/press",
             "radius/s",
             "radius/pill"
           ]
@@ -5100,13 +5120,11 @@
           },
           "tokens": [
             "color/ink",
-            "color/ink-2",
-            "color/line",
-            "type/small",
-            "font/mono",
-            "space/1",
+            "color/ink-3",
+            "color/cta",
+            "type/label",
             "space/2",
-            "radius/s",
+            "radius/pill",
             "motion/slow",
             "motion/ease"
           ]
@@ -5400,8 +5418,8 @@
           },
           "slots": {},
           "tokens": [
-            "color/ground-2",
-            "radius/s",
+            "color/hover",
+            "radius/m",
             "motion/slow"
           ]
         },
@@ -6372,12 +6390,14 @@
             "아이콘": "icon",
             "글": "message",
             "버튼": "action",
-            "찾은 말": "query"
+            "찾은 말": "query",
+            "안내": "note"
           },
           "slots": {
             "children": "message",
             "props": [
               "query",
+              "note",
               "action"
             ]
           },
@@ -6605,7 +6625,6 @@
             "color/hover",
             "color/ink",
             "color/ink-3",
-            "color/ink-4",
             "type/title",
             "type/body",
             "type/small",
@@ -6661,11 +6680,13 @@
           "parts": {
             "아이콘": "icon",
             "글": "message",
-            "버튼": "action"
+            "버튼": "action",
+            "끝낸 수": "note"
           },
           "slots": {
             "children": "message",
             "props": [
+              "note",
               "action"
             ]
           },

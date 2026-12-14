@@ -2937,14 +2937,14 @@
     {
      "figma": "Layout=Row",
      "changed": {},
-     "html": "<div class=\"ui-no-search-results ui-empty-state\" data-layout=\"row\"><span class=\"ui-empty-state__icon\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/></svg></span><div class=\"ui-empty-state__body\"><p class=\"ui-empty-state__text\"><b>‘입면 상세’</b> 결과가 없습니다</p><div class=\"ui-empty-state__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"none\" data-state=\"default\">검색어 지우기</button></div></div></div>"
+     "html": "<div class=\"ui-no-search-results ui-empty-state\" data-layout=\"row\"><span class=\"ui-empty-state__icon\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/></svg></span><div class=\"ui-empty-state__body\"><p class=\"ui-empty-state__text\"><b>‘입면 상세’</b> 결과가 없습니다</p><p class=\"ui-empty-state__note\">다른 낱말로 찾아 보세요</p><div class=\"ui-empty-state__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"none\" data-state=\"default\">검색어 지우기</button></div></div></div>"
     },
     {
      "figma": "Layout=Stack",
      "changed": {
       "layout": "stack"
      },
-     "html": "<div class=\"ui-no-search-results ui-empty-state\" data-layout=\"stack\"><span class=\"ui-empty-state__icon\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/></svg></span><div class=\"ui-empty-state__body\"><p class=\"ui-empty-state__text\"><b>‘입면 상세’</b> 결과가 없습니다</p><div class=\"ui-empty-state__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"none\" data-state=\"default\">검색어 지우기</button></div></div></div>"
+     "html": "<div class=\"ui-no-search-results ui-empty-state\" data-layout=\"stack\"><span class=\"ui-empty-state__icon\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/></svg></span><div class=\"ui-empty-state__body\"><p class=\"ui-empty-state__text\"><b>‘입면 상세’</b> 결과가 없습니다</p><p class=\"ui-empty-state__note\">다른 낱말로 찾아 보세요</p><div class=\"ui-empty-state__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"none\" data-state=\"default\">검색어 지우기</button></div></div></div>"
     }
    ]
   },
@@ -3054,14 +3054,14 @@
     {
      "figma": "Layout=Stack",
      "changed": {},
-     "html": "<div class=\"ui-all-done ui-empty-state\" data-layout=\"stack\"><span class=\"ui-empty-state__icon\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/></svg></span><div class=\"ui-empty-state__body\"><p class=\"ui-empty-state__text\">오늘 할 일을 모두 마쳤습니다</p><div class=\"ui-empty-state__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"start\" data-state=\"default\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>할 일 더하기</button></div></div></div>"
+     "html": "<div class=\"ui-all-done ui-empty-state\" data-layout=\"stack\"><span class=\"ui-empty-state__icon\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/></svg></span><div class=\"ui-empty-state__body\"><p class=\"ui-empty-state__text\">오늘 할 일을 모두 마쳤습니다</p><p class=\"ui-empty-state__note\">3개를 끝냈습니다</p><div class=\"ui-empty-state__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"start\" data-state=\"default\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>할 일 더하기</button></div></div></div>"
     },
     {
      "figma": "Layout=Row",
      "changed": {
       "layout": "row"
      },
-     "html": "<div class=\"ui-all-done ui-empty-state\" data-layout=\"row\"><span class=\"ui-empty-state__icon\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/></svg></span><div class=\"ui-empty-state__body\"><p class=\"ui-empty-state__text\">오늘 할 일을 모두 마쳤습니다</p><div class=\"ui-empty-state__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"start\" data-state=\"default\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>할 일 더하기</button></div></div></div>"
+     "html": "<div class=\"ui-all-done ui-empty-state\" data-layout=\"row\"><span class=\"ui-empty-state__icon\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/></svg></span><div class=\"ui-empty-state__body\"><p class=\"ui-empty-state__text\">오늘 할 일을 모두 마쳤습니다</p><p class=\"ui-empty-state__note\">3개를 끝냈습니다</p><div class=\"ui-empty-state__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"start\" data-state=\"default\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>할 일 더하기</button></div></div></div>"
     }
    ]
   },
