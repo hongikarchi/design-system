@@ -31,10 +31,11 @@ export const headFile = async (folder: string): Promise<string | null> =>
 export const branchOf = async (folder: string): Promise<string | null> =>
   (await git(folder, 'symbolic-ref', '--quiet', '--short', 'HEAD'))?.trim() || null;
 
-/** The files of the project under its root, from it: those git tracks and those it would (not the ignored ones). A
-    file may be listed and gone from disk. */
-export async function projectFiles(root: string): Promise<string[]> {
-  const out = await git(root, 'ls-files', '-z', '--cached', '--others', '--exclude-standard');
+/** The files of the project under its root, from it: those git tracks and those it would (not the ignored ones), or
+    with `tracked` the first only. A file may be listed and gone from disk. */
+export async function projectFiles(root: string, { tracked = false } = {}): Promise<string[]> {
+  const which = tracked ? [] : ['--others', '--exclude-standard'];
+  const out = await git(root, 'ls-files', '-z', '--cached', ...which);
   return [...new Set((out ?? '').split('\0').filter(Boolean))].sort();
 }
 

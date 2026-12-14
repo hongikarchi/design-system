@@ -147,11 +147,13 @@ export interface ValueChange {
   theme?: string;
 }
 
-/** `list_code_values`: one literal, wherever it is written. */
+/** `list_code_values`: one literal, wherever it is written. `skipped`, here and in `list_code_parts`, names the files
+    not read whole: larger than 1 MB, or a script that does not parse. */
 export interface CodeValue {
   kind: 'color' | 'type' | 'space';
+  /** The writing used most, of those that come to the same colour or size. */
   value: string;
-  /** Each use, as `file:line`. */
+  /** Each use, as `file:line`: a line that uses it twice is there twice, so their number is how often it is used. */
   where: string[];
 }
 /** `list_code_parts`. */
