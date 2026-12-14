@@ -4799,7 +4799,7 @@
 			if (t) t.focus();
 		});
 	});
-	var place = (button, panel) => {
+	var place$1 = (button, panel) => {
 		const r = button.getBoundingClientRect(), p = panel.getBoundingClientRect(), gap = 4;
 		let top = r.bottom + gap;
 		if (top + p.height > innerHeight - 8) top = Math.max(8, r.top - gap - p.height);
@@ -4813,12 +4813,12 @@
 			const open = e.newState === "open";
 			button.setAttribute("aria-expanded", String(open));
 			if (open) {
-				place(button, panel);
+				place$1(button, panel);
 				if (onOpen) onOpen(panel);
 			}
 		});
 		addEventListener("resize", () => {
-			if (panel.matches(":popover-open")) place(button, panel);
+			if (panel.matches(":popover-open")) place$1(button, panel);
 		});
 		return {
 			button,
@@ -5806,7 +5806,7 @@
 		}, known = v.type === "determinate";
 		return `<div ${attrs$24("progress-bar", v)}><span class="ui-progress-bar__label">${label}</span>${known ? `<output class="ui-progress-bar__value">${value}%</output>` : ""}<progress${known ? ` max="100" value="${value}"` : ""} aria-label="${label}"></progress></div>`;
 	};
-	var ring$1 = (p, value = 60, label = "진행") => {
+	var ring$2 = (p, value = 60, label = "진행") => {
 		const v = {
 			size: "m",
 			state: "running",
@@ -6085,8 +6085,8 @@
 					"font/mono",
 					"motion/slow"
 				],
-				render: (p) => ring$1(p, 60, "올리기"),
-				stage: () => `<div class="demo-loading-ring" data-ui="loading-ring">${ring$1({ size: "l" }, 60, "사진 올리기")}<span class="demo-loading-ring__text"><b>사진 올리는 중</b><span>29 / 48장</span></span>${btn$5({
+				render: (p) => ring$2(p, 60, "올리기"),
+				stage: () => `<div class="demo-loading-ring" data-ui="loading-ring">${ring$2({ size: "l" }, 60, "사진 올리기")}<span class="demo-loading-ring__text"><b>사진 올리는 중</b><span>29 / 48장</span></span>${btn$5({
 					variant: "ghost",
 					icon: "only",
 					glyph: "refresh",
@@ -10174,7 +10174,7 @@
 		});
 	});
 	// src/lib/ui/tree-keys.ts
-	var level$2 = (r) => Number(r.getAttribute("aria-level")) || 1;
+	var level$3 = (r) => Number(r.getAttribute("aria-level")) || 1;
 	var INITIALS = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 	/** Whether a name starts with a typed letter: the same letter in any case, or a Hangul syllable the consonant begins. */
 	function startsWith(name, letter) {
@@ -10234,12 +10234,12 @@
 				if (open === "false") return { toggle: true };
 				if (open === "true") {
 					const next = shown[i + 1];
-					return { to: next && level$2(next) > level$2(row) ? next : void 0 };
+					return { to: next && level$3(next) > level$3(row) ? next : void 0 };
 				}
 				return {};
 			case "ArrowLeft":
 				if (open === "true") return { toggle: true };
-				return { to: shown.slice(0, i).reverse().find((r) => level$2(r) < level$2(row)) };
+				return { to: shown.slice(0, i).reverse().find((r) => level$3(r) < level$3(row)) };
 			default: return null;
 		}
 	}
@@ -19476,7 +19476,7 @@
 	};
 	var sec = (ms) => `<span class="ui-mono">${(ms / 1e3).toFixed(2)}초</span>`;
 	var px$1 = (n) => `<span class="ui-mono">${Math.round(Math.abs(n))}px</span>`;
-	var ring = (ph, e, show, hold) => {
+	var ring$1 = (ph, e, show, hold) => {
 		const r = $$8(".demo-gs__touch", ph), b = ph.getBoundingClientRect();
 		r.hidden = !show;
 		r.toggleAttribute("data-hold", !!hold);
@@ -19500,19 +19500,19 @@
 				id: e.pointerId
 			};
 			surface.setPointerCapture(e.pointerId);
-			ring(ph, e, true);
+			ring$1(ph, e, true);
 			h.down && h.down(s, e);
 		});
 		on$8(surface, "pointermove", (e) => {
 			if (!s || e.pointerId !== s.id) return;
-			ring(ph, e, true, s.hold);
+			ring$1(ph, e, true, s.hold);
 			h.move && h.move(e.clientX - s.x, e.clientY - s.y, s, e);
 		});
 		const end = (e) => {
 			if (!s || e.pointerId !== s.id) return;
 			const st = s;
 			s = null;
-			ring(ph, e, false);
+			ring$1(ph, e, false);
 			h.up && h.up(e.clientX - st.x, e.clientY - st.y, performance.now() - st.t, st, e.type === "pointercancel");
 		};
 		on$8(surface, "pointerup", end);
@@ -19775,10 +19775,10 @@
 					t: performance.now()
 				};
 				veto = false;
-				ring(ph, e, true);
+				ring$1(ph, e, true);
 			});
 			on$8(b, "pointerup", (e) => {
-				ring(ph, e, false);
+				ring$1(ph, e, false);
 				if (!s) return;
 				const dt = performance.now() - s.t, d = Math.hypot(e.clientX - s.x, e.clientY - s.y);
 				s = null;
@@ -19790,7 +19790,7 @@
 					say(el, `${sec(dt)}: 너무 길어 길게 누르기에 가깝습니다`);
 				} else say(el, `${sec(dt)}, 제자리: 탭으로 엽니다`);
 			});
-			on$8(b, "pointerleave", (e) => ring(ph, e, false));
+			on$8(b, "pointerleave", (e) => ring$1(ph, e, false));
 			on$8(b, "click", (e) => {
 				if (veto) {
 					veto = false;
@@ -20063,7 +20063,7 @@
 				x: e.clientX,
 				y: e.clientY
 			});
-			ring(ph, e, true);
+			ring$1(ph, e, true);
 			if (pts.size === 2) {
 				d0 = dist();
 				z0 = z;
@@ -20075,13 +20075,13 @@
 				x: e.clientX,
 				y: e.clientY
 			});
-			ring(ph, e, true);
+			ring$1(ph, e, true);
 			if (pts.size === 2 && d0) set(z0 * dist() / d0, dist() > d0 ? "두 손가락 벌림" : "두 손가락 오므림");
 		});
 		const end = (e) => {
 			pts.delete(e.pointerId);
 			if (pts.size < 2) d0 = 0;
-			if (!pts.size) ring(ph, e, false);
+			if (!pts.size) ring$1(ph, e, false);
 		};
 		on$8(area, "pointerup", end);
 		on$8(area, "pointercancel", end);
@@ -23162,6 +23162,7 @@
 		rect: rect$1,
 		sheet,
 		f: f$6,
+		role: role$3,
 		labels: {
 			theme: "도면 테마",
 			paper: "밝은 종이",
@@ -23741,34 +23742,50 @@
 	// src/lib/drawing/rules.ts
 	var rules_exports = /* @__PURE__ */ __exportAll({
 		DETAIL: () => 20,
+		GAP: () => GAP,
+		LONGEST: () => 18,
 		SHELF: () => 3,
 		STEP: () => 10,
-		bend: () => bend,
 		chain: () => chain,
 		checkChain: () => checkChain,
 		checkLeaders: () => checkLeaders,
-		crosses: () => crosses
+		checkShape: () => checkShape,
+		crosses: () => crosses,
+		inside: () => inside,
+		level: () => level$2,
+		place: () => place,
+		slant: () => slant
 	});
+	/** from the end of the line to the words, mm */
+	var GAP = .9;
+	/** words this near, mm, stand beside their thing and can take a level line */
+	var BESIDE = 10;
+	/** the slanted piece goes at least this far up or down, mm: shorter, beside its shelf, it looks like a cut corner */
+	var LEAST = 4;
+	/** the least paper between two notes, mm */
+	var AIR = 1.5;
 	var NEAR = .01;
 	var near = (a, b) => Math.abs(a - b) < NEAR;
-	/** A leader's line: 45 degrees from the thing, then level. Where the words stand too high or too low for that, an
-	upright piece comes first; on one height the line is straight. */
-	function bend(at, to, side = "start") {
-		const [x0, y0] = at;
-		const [x1, y1] = to;
-		const k = side === "start" ? 1 : -1;
-		const run = (x1 - x0) * k;
-		const rise = Math.abs(y1 - y0);
-		if (run < 3) throw new Error("the words stand too near the thing for a leader");
-		if (near(rise, 0)) return [at, to];
-		const d = Math.min(rise, run - 3);
-		const way = Math.sign(y1 - y0);
-		const line = [at];
-		if (!near(rise, d)) line.push([x0, y1 - way * d]);
-		if (!near(d, 0)) line.push([x0 + k * d, y1]);
-		line.push(to);
-		return line;
+	var way = (side) => side === "start" ? 1 : -1;
+	/** The usual leader: 45 degrees from the thing, then the shelf. rise: how far down the paper its words stand from the
+	thing, below 0 up. Where the words stand along the paper follows from it, so no second bend can come about. */
+	function slant(at, rise, side = "start") {
+		if (near(rise, 0)) throw new Error("words on the height of their thing take a level leader");
+		const x = at[0] + way(side) * Math.abs(rise);
+		return [
+			at,
+			[x, at[1] + rise],
+			[x + way(side) * 3, at[1] + rise]
+		];
 	}
+	/** The leader of words beside their thing: one level line. */
+	var level$2 = (at, length, side = "start") => [at, [at[0] + way(side) * length, at[1]]];
+	/** The last resort: upright from the thing, then the shelf. */
+	var square = (at, rise, side) => [
+		at,
+		[at[0], at[1] + rise],
+		[at[0] + way(side) * 3, at[1] + rise]
+	];
 	var turn = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
 	var spans$1 = (a, b, c, d) => Math.max(Math.min(a, b), Math.min(c, d)) <= Math.min(Math.max(a, b), Math.max(c, d)) + 1e-9;
 	/** Whether two lines cross, touch or lie on each other. */
@@ -23782,28 +23799,138 @@
 		}
 		return false;
 	}
-	/** Every piece level, upright or at 45 degrees; the last one level; no two leaders cross; the words of one side in one
-	column, at even steps. */
-	function checkLeaders(leaders) {
-		const bad = [];
-		leaders.forEach(({ name, points }, i) => {
-			for (let k = 1; k < points.length; k++) {
-				const dx = Math.abs(points[k][0] - points[k - 1][0]);
-				const dy = Math.abs(points[k][1] - points[k - 1][1]);
-				if (!near(dx, 0) && !near(dy, 0) && !near(dx, dy)) bad.push(`${name}: ${(Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1)} degrees, not 45`);
-			}
-			const [a, b] = points.slice(-2);
-			if (!a || !b || !near(a[1], b[1])) bad.push(`${name}: the piece beside its words is not level`);
-			for (const other of leaders.slice(0, i)) if (crosses(points, other.points)) bad.push(`${name} crosses ${other.name}`);
-		});
-		for (const side of ["start", "end"]) {
-			const ends = leaders.filter((l) => l.side === side).map((l) => l.points.at(-1));
-			if (ends.some((e) => !near(e[0], ends[0][0]))) bad.push(`the words on the side "${side}" do not stand in one column`);
-			const ys = ends.map((e) => e[1]).sort((a, b) => a - b);
-			const steps = ys.slice(1).map((y, i) => y - ys[i]);
-			if (steps.some((s) => !near(s, steps[0]))) bad.push(`the words on the side "${side}" are not evenly spaced`);
+	var inside = ([x, y], pts) => {
+		let odd = false;
+		for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+			const [[xi, yi], [xj, yj]] = [pts[i], pts[j]];
+			if (yi > y !== yj > y && x < (xj - xi) * (y - yi) / (yj - yi) + xi) odd = !odd;
 		}
+		return odd;
+	};
+	var PACE = .2;
+	/** places along a line, PACE apart, its two ends left out */
+	var along = (points) => points.slice(1).flatMap((b, i) => {
+		const a = points[i];
+		const n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / PACE));
+		return Array.from({ length: n }, (_, k) => {
+			const t = (k + .5) / n;
+			return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+		});
+	});
+	var ring = ([x, y, w, h]) => [
+		[x, y],
+		[x + w, y],
+		[x + w, y + h],
+		[x, y + h],
+		[x, y]
+	];
+	var hits = (points, box) => crosses(points, ring(box)) || inside(points[0], ring(box));
+	var overlap = (a, b, air = 0) => a[0] < b[0] + b[2] + air && b[0] < a[0] + a[2] + air && a[1] < b[1] + b[3] + air && b[1] < a[1] + a[3] + air;
+	/** The rooms a line runs through that are not its thing's. A thing in no room, such as a wall, may have its words in
+	the room beside it. */
+	var strange = (points, rooms) => {
+		const own = rooms.find((r) => inside(points[0], r)) ?? rooms.find((r) => inside(points.at(-1), r));
+		const line = along(points);
+		return rooms.flatMap((r, i) => r !== own && line.some((p) => inside(p, r)) ? [i + 1] : []);
+	};
+	/** One straight level line, or 45 degrees and then a shelf of about 3 mm that runs on the same way; a right angle only
+	where it is said on purpose. side: where the words stand; left out, either. */
+	function checkShape(points, { side, square = false } = {}) {
+		const bad = [];
+		const pieces = points.slice(1).map((b, i) => [b[0] - points[i][0], b[1] - points[i][1]]).filter(([x, y]) => !near(Math.hypot(x, y), 0));
+		const line = pieces.filter((b, i) => {
+			const a = pieces[i - 1];
+			return !a || !near(a[0] * b[1] - a[1] * b[0], 0) || a[0] * b[0] + a[1] * b[1] < 0;
+		});
+		if (line.length > 2) bad.push(`bends ${line.length - 1} times, once at most`);
+		for (const [x, y] of line.map(([x, y]) => [Math.abs(x), Math.abs(y)])) if (!near(x, 0) && !near(y, 0) && !near(x, y)) bad.push(`${(Math.atan2(y, x) * 180 / Math.PI).toFixed(1)} degrees, not 45`);
+		const last = pieces.at(-1);
+		if (!last || !near(last[1], 0)) return [...bad, "no level shelf beside its words"];
+		if (side && last[0] * way(side) < 0) bad.push("its shelf runs away from its words");
+		if (line.length !== 2) return bad;
+		const [first, shelf] = [line[0], Math.abs(points.at(-1)[0] - points.at(-2)[0])];
+		if (near(first[0], 0) && !square) bad.push("a right angle; move the words so that 45 degrees reach them");
+		if (first[0] * last[0] < 0) bad.push("its shelf folds back");
+		if (Math.abs(shelf - 3) > 1.01) bad.push(`a shelf of ${shelf.toFixed(1)} mm, not about 3`);
 		return bad;
+	}
+	/** The shape of each leader; no leader crosses another, runs through another's words or through a room that is not its
+	thing's; no two words lie on each other. Words that do not stand in one column are no fault. */
+	function checkLeaders(leaders, rooms = []) {
+		const bad = [];
+		leaders.forEach((l, i) => {
+			bad.push(...checkShape(l.points, l).map((s) => `${l.name}: ${s}`));
+			for (const n of strange(l.points, rooms)) bad.push(`${l.name} runs through another room (${n})`);
+			for (const o of leaders.slice(0, i)) {
+				if (crosses(l.points, o.points)) bad.push(`${l.name} crosses ${o.name}`);
+				for (const [a, b] of [[l, o], [o, l]]) if (b.words && hits(a.points, b.words)) bad.push(`${a.name} runs through the words of ${b.name}`);
+				if (l.words && o.words && overlap(l.words, o.words)) bad.push(`the words of ${l.name} lie on those of ${o.name}`);
+			}
+		});
+		return bad;
+	}
+	/** Finds each thing's words a place: the shortest leader that ends in a free part of the paper and
+	breaks no rule, with as little as possible of it over other materials. 45 degrees and a shelf come first, then a level
+	line, then, where it is allowed, a right angle. Words keep the order they are given in; one
+	that finds no place goes first the next time. Throws, naming the thing, when nothing fits. */
+	function place(things, { words, rooms = [], over = [] }) {
+		const shapes = (t) => {
+			const sides = t.side ? [t.side] : ["start", "end"];
+			const rises = [];
+			for (let d = LEAST; d <= 15 / Math.SQRT2; d += .25) rises.push(-d, d);
+			return sides.flatMap((side) => {
+				const lines = [];
+				for (let d = 3; d <= BESIDE; d += .25) lines.push({
+					points: level$2(t.at, d, side),
+					last: t.level ? 0 : 1
+				});
+				if (!t.level) for (const d of rises) lines.push({ points: slant(t.at, d, side) });
+				if (t.square) for (const d of rises) lines.push({
+					points: square(t.at, d, side),
+					square: true,
+					last: 2
+				});
+				return lines.flatMap(({ points, square: right, last = 0 }) => {
+					const [x, y] = points.at(-1);
+					const [w, h] = t.size;
+					const box = [
+						side === "start" ? x + GAP : x - GAP - w,
+						y - h / 2,
+						w,
+						h
+					];
+					if (!words.some((f) => box[0] >= f[0] - NEAR && box[1] >= f[1] - NEAR && box[0] + w <= f[0] + f[2] + NEAR && box[1] + h <= f[1] + f[3] + NEAR) || strange(points, rooms).length) return [];
+					const line = along(points);
+					const long = points.slice(1).reduce((n, b, i) => n + Math.hypot(b[0] - points[i][0], b[1] - points[i][1]), 0);
+					const others = over.filter((m) => !inside(t.at, m));
+					const part = line.filter((p) => others.some((m) => inside(p, m))).length / line.length;
+					return [{
+						l: {
+							name: t.name,
+							side,
+							points,
+							words: box,
+							square: right
+						},
+						cost: long * (1 + 3 * part) + last * 1e3
+					}];
+				});
+			}).sort((a, b) => a.cost - b.cost);
+		};
+		const can = new Map(things.map((t) => [t, shapes(t)]));
+		let order = things;
+		for (let turn = 0; turn <= things.length * things.length; turn++) {
+			const set = /* @__PURE__ */ new Map();
+			const stuck = order.find((t) => {
+				const fit = can.get(t).find(({ l }) => [...set.values()].every((o) => !overlap(l.words, o.words, AIR) && !checkLeaders([o, l]).length));
+				if (fit) set.set(t, fit.l);
+				return !fit;
+			});
+			if (!stuck) return things.map((t) => set.get(t));
+			if (stuck === order[0]) throw new Error(`${stuck.name}: no leader reaches a free place for its words, neither 45 degrees and a shelf nor a level line; give the words more room, the other side, or another place on the thing`);
+			order = [stuck, ...order.filter((t) => t !== stuck)];
+		}
+		throw new Error(`no places for all of these words together: ${things.map((t) => t.name).join(", ")}; give them more room`);
 	}
 	/** The figures of a chain through points in model mm. The places are rounded, not the lengths between them, so the
 	figures always add up to the total. step 1 on a detail. */
@@ -23824,56 +23951,448 @@
 		}
 		return bad;
 	}
+	// src/lib/drawing/building.ts
+	var f$5 = UI.draw.f;
+	var LINES = {
+		cut: {
+			ko: "잘린 선",
+			weight: "cut",
+			colour: "build-ink",
+			means: "자른 자리의 벽, 바닥, 지반"
+		},
+		part: {
+			ko: "얇은 부재",
+			weight: "part",
+			colour: "build-ink",
+			means: "잘린 철골, 유리, 판"
+		},
+		seen: {
+			ko: "보이는 선",
+			weight: "seen",
+			colour: "build-ink",
+			means: "자른 자리 너머로 보이는 것"
+		},
+		furniture: {
+			ko: "가구",
+			weight: "thin",
+			colour: "build-ink",
+			means: "가구, 붙박이"
+		},
+		swing: {
+			ko: "여닫는 자리",
+			weight: "thin",
+			colour: "build-ink",
+			dash: "0.9 0.5",
+			means: "문이 열리며 지나는 자리"
+		},
+		context: {
+			ko: "주변",
+			weight: "context",
+			colour: "build-grey",
+			means: "옆 건물, 길, 포장"
+		},
+		site: {
+			ko: "대지 경계선",
+			weight: "site",
+			colour: "build-grey",
+			dash: "9 1.1 1.1 1.1 1.1 1.1",
+			means: "대지의 끝"
+		},
+		axis: {
+			ko: "중심선",
+			weight: "context",
+			colour: "build-grey",
+			dash: "6 1 1 1",
+			means: "기둥 줄과 벽의 가운데"
+		},
+		above: {
+			ko: "위에 있는 것",
+			weight: "context",
+			colour: "build-over",
+			dash: "1.5 0.8",
+			means: "자른 자리보다 위에 있는 보"
+		},
+		hidden: {
+			ko: "숨은 선",
+			weight: "context",
+			colour: "build-over",
+			dash: "1 0.6",
+			means: "다른 것에 가려진 것"
+		},
+		removed: {
+			ko: "철거할 것",
+			weight: "removed",
+			colour: "line-removed",
+			dash: "2.4 0.7 0.5 0.7 0.5 0.7",
+			means: "지금 있지만 없앨 것"
+		}
+	};
+	/** A path in a line type. */
+	var line = (d, type = "seen", extra = "") => {
+		const t = LINES[type];
+		return `<path class="draw-build-ln" d="${d}" style="--_w:var(--draw-weight-build-${t.weight});--_c:var(--draw-${t.colour})"${t.dash ? ` stroke-dasharray="${t.dash}"` : ""}${extra ? " " + extra : ""}/>`;
+	};
+	var pathOf = (pts, close = true) => "M" + pts.map(([x, y]) => `${f$5(x)} ${f$5(y)}`).join("L") + (close ? "Z" : "");
+	/** How a material is drawn per scale band, as the distance of its strokes on paper, mm. 0: a plain grey fill, since the
+	pattern would close up. A scale takes the band at or above it: 1/10 that of 1/20, 1/50 that of 1/100. */
+	var HATCH = {
+		concrete: {
+			5: 8,
+			20: 7,
+			100: 0
+		},
+		steel: {
+			5: 1.8,
+			20: 2.4,
+			100: 0
+		},
+		insulation: {
+			5: 3,
+			20: 2,
+			100: .6
+		},
+		earth: {
+			5: 8,
+			20: 6.5,
+			100: 5
+		}
+	};
+	var BANDS = [
+		5,
+		20,
+		100
+	];
+	var band = (scale) => BANDS.find((b) => scale <= b) ?? 100;
+	/** The part of a stroke inside a box, as path data; nothing when it passes by. The box keeps the strokes from running
+	out of the mark; the clip path in hatch() cuts them to the area itself. */
+	var stroke = (a, b, [x0, y0, x1, y1]) => {
+		const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+		let [t0, t1] = [0, 1];
+		for (const [p, d, lo, hi] of [[
+			a[0],
+			dx,
+			x0,
+			x1
+		], [
+			a[1],
+			dy,
+			y0,
+			y1
+		]]) {
+			if (d === 0) {
+				if (p < lo || p > hi) return "";
+				continue;
+			}
+			const [u, v] = [(lo - p) / d, (hi - p) / d];
+			t0 = Math.max(t0, Math.min(u, v));
+			t1 = Math.min(t1, Math.max(u, v));
+		}
+		return t0 < t1 ? pathOf([[a[0] + dx * t0, a[1] + dy * t0], [a[0] + dx * t1, a[1] + dy * t1]], false) : "";
+	};
+	var seq$1 = 0;
+	/** A material inside an area (paper mm): the fill and the strokes, without the cut line round it. */
+	var hatch$1 = (material, pts, scale) => {
+		const step = HATCH[material][band(scale)];
+		const area = `<path class="draw-build-area" data-fill="${step ? material === "earth" || material === "insulation" ? "none" : material : "solid"}" d="${pathOf(pts)}"/>`;
+		if (!step) return area;
+		const xs = pts.map((p) => p[0]);
+		const ys = pts.map((p) => p[1]);
+		const [x0, y0, x1, y1] = [
+			Math.min(...xs),
+			Math.min(...ys),
+			Math.max(...xs),
+			Math.max(...ys)
+		];
+		const limits = [
+			x0,
+			y0,
+			x1,
+			y1
+		];
+		let d = "";
+		if (material === "concrete") {
+			let n = 0;
+			for (let y = y0; y < y1; y += step) for (let x = x0; x < x1; x += step) {
+				n++;
+				const c = [x + step * (n * 37 % 100) / 100, y + step * (n * 61 % 100) / 100];
+				const r = .55 + .35 * (n % 3);
+				const at = (k) => {
+					const a = n * 47 % 360 * (Math.PI / 180) + k * 2 * Math.PI / 3;
+					return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)];
+				};
+				const t = [
+					at(0),
+					at(1),
+					at(2)
+				];
+				if (t.every((p) => inside(p, pts))) d += pathOf(t);
+			}
+		} else if (material === "steel") for (let x = x0 - (y1 - y0); x < x1; x += step) d += stroke([x, y1], [x + y1 - y0, y0], limits);
+		else if (material === "insulation") {
+			const tall = y1 - y0 > x1 - x0;
+			const [from, to, a, b] = tall ? [
+				y0,
+				y1,
+				x0,
+				x1
+			] : [
+				x0,
+				x1,
+				y0,
+				y1
+			];
+			const zig = [];
+			for (let i = 0, t = from; t <= to + step; i++, t += step) zig.push(tall ? [i % 2 ? b : a, t] : [t, i % 2 ? b : a]);
+			d = zig.slice(1).map((p, i) => stroke(zig[i], p, limits)).join("");
+		} else for (let y = y0, j = 0; y < y1 + step; y += step * .5, j++) for (let x = x0 - step + (j % 2 ? step / 2 : 0), i = 0; x < x1 + step; x += step * .75, i++) for (const k of [
+			0,
+			1,
+			2
+		]) {
+			const [sx, rise] = [x + k * step * .16, (i + j) % 2 ? step * .32 : -step * .32];
+			d += stroke([sx, y], [sx + step * .32, y + rise], limits);
+		}
+		const id = `draw-build-clip-${++seq$1}`;
+		return `${area}<clipPath id="${id}"><path d="${pathOf(pts)}"/></clipPath><path class="draw-build-hatch" clip-path="url(#${id})" d="${d}"/>`;
+	};
+	var ARROW = {
+		long: 1.5,
+		half: .4
+	};
+	/** What words cover at a text height: a Korean letter is nearly as wide as high, a figure or a Latin letter 0.6 of it. */
+	var sizeOf = (text, em) => {
+		const rows = text.split("\n");
+		const wide = (s) => [...s].reduce((n, c) => n + (c > "ჿ" ? .92 : c === " " ? .3 : .6), 0);
+		return [Math.max(...rows.map(wide)) * em, (1 + 1.4 * (rows.length - 1)) * em];
+	};
+	/** One leader with its note, as rules.ts placed it. */
+	var leader$1 = ({ end }, { name, side, points }) => {
+		const [a, b] = [points[0], points[1]];
+		const way = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+		const tip = end === "dot" ? `<circle class="draw-note__dot" cx="${f$5(a[0])}" cy="${f$5(a[1])}"/>` : `<path class="draw-note__line" d="M${ARROW.long} ${-ARROW.half}L0 0L${ARROW.long} ${ARROW.half}" transform="translate(${f$5(a[0])} ${f$5(a[1])}) rotate(${f$5(way)})"/>`;
+		const [x, y] = points.at(-1);
+		const k = side === "start" ? 1 : -1;
+		const rows = name.split("\n");
+		const words = rows.map((s, i) => `<tspan x="${f$5(x + k * GAP)}" dy="${i ? "1.4em" : `${f$5(.34 - .7 * (rows.length - 1))}em`}">${s}</tspan>`).join("");
+		return `<path class="draw-note__line" d="${pathOf(points, false)}"/>${tip}<text class="draw-tx draw-note__text" y="${f$5(y)}"${side === "end" ? " data-anchor=\"end\"" : ""}>${words}</text>`;
+	};
+	/** The notes of one drawing. Each gets the place a leader of the office's shapes reaches; where there is none this
+	throws, so a drawing that shows is a drawing that passes. */
+	var leaders = (notes, where) => {
+		const em = UI.draw.role("--draw-text-note", 2.38);
+		const placed = place(notes.map((n) => ({
+			...n,
+			name: n.text,
+			size: sizeOf(n.text, em)
+		})), where);
+		const bad = checkLeaders(placed, where.rooms);
+		if (bad.length) throw new Error(bad.join("; "));
+		return notes.map((n, i) => leader$1(n, placed[i])).join("");
+	};
+	var R = (x0, y0, x1, y1) => [
+		[x0, y0],
+		[x1, y0],
+		[x1, y1],
+		[x0, y1]
+	];
+	/** [area, material or '', line type], the farther first */
+	var DETAIL = [
+		[
+			R(-620, -350, -120, -20),
+			"earth",
+			""
+		],
+		[
+			R(-620, -500, 1200, -350),
+			"earth",
+			""
+		],
+		[
+			R(-120, -350, 0, 900),
+			"insulation",
+			"furniture"
+		],
+		[
+			[
+				[0, -350],
+				[1200, -350],
+				[1200, -60],
+				[200, -60],
+				[200, 900],
+				[0, 900]
+			],
+			"concrete",
+			"cut"
+		],
+		[
+			R(200, -60, 1200, -12),
+			"",
+			"seen"
+		],
+		[
+			R(200, -12, 1200, 0),
+			"",
+			"part"
+		],
+		[
+			R(200, 0, 213, 900),
+			"",
+			"part"
+		],
+		[
+			R(-200, 60, -170, 900),
+			"",
+			"part"
+		],
+		[
+			[
+				[-170, 400],
+				[0, 400],
+				[0, 280],
+				[-12, 280],
+				[-12, 388],
+				[-170, 388]
+			],
+			"steel",
+			"part"
+		]
+	];
+	var DETAIL_WINDOW = [
+		-620,
+		-500,
+		1200,
+		900
+	];
+	/** The detail with the upper left corner of its window at 0, 0. at(x, y) gives a place of it on the paper. */
+	var detail = (scale, o = {}) => {
+		const [x0, y0, x1, y1] = o.window ?? DETAIL_WINDOW;
+		const at = (x, y) => [(x - x0) / scale, (y1 - y) / scale];
+		const draw = o.draw ?? ((pts, material, type) => (material ? hatch$1(material, pts, scale) : `<path class="draw-build-area" d="${pathOf(pts)}"/>`) + (type ? line(pathOf(pts), type) : ""));
+		const id = `draw-build-clip-${++seq$1}`;
+		const body = DETAIL.map(([pts, material, type]) => draw(pts.map(([x, y]) => at(x, y)), material, type)).join("") + draw([at(-620, -20), at(-120, -20)], "", "cut");
+		return {
+			at,
+			/** the materials and parts, which a leader crosses as little as it can */
+			over: DETAIL.map(([pts]) => pts.map(([x, y]) => at(x, y))),
+			w: (x1 - x0) / scale,
+			h: (y1 - y0) / scale,
+			svg: `<clipPath id="${id}"><rect width="${f$5((x1 - x0) / scale)}" height="${f$5((y1 - y0) / scale)}"/></clipPath><g clip-path="url(#${id})">${body}</g>`
+		};
+	};
+	/** The break: the drawing goes on, a piece is left out. */
+	var breakLine = (x0, x1, y) => {
+		const c = (x0 + x1) / 2;
+		return line(`M${f$5(x0)} ${f$5(y)}H${f$5(c - .8)}L${f$5(c - .3)} ${f$5(y - 1.6)}L${f$5(c + .3)} ${f$5(y + 1.6)}L${f$5(c + .8)} ${f$5(y)}H${f$5(x1)}`, "furniture");
+	};
+	var building$1 = {
+		LINES,
+		HATCH,
+		band,
+		line,
+		hatch: hatch$1,
+		sizeOf,
+		leaders,
+		detail,
+		breakLine,
+		pathOf
+	};
+	UI.draw.building = building$1;
+	UI.draw.rules = rules_exports;
 	// src/lib/drawing/topics/labels.ts
 	var { attrs: attrs$4 } = UI;
 	var D$4 = UI.draw;
 	var tx$2 = (cls, x, y, s, more = "") => `<text class="draw-tx ${cls}" x="${D$4.f(x)}" y="${D$4.f(y)}"${more ? " " + more : ""}>${s}</text>`;
-	var LEADERS = {
-		right: {
-			col: 126,
-			things: [{
-				name: "포장면",
-				dot: [114, 39.5],
-				edge: [115, 36],
-				row: 33
-			}, {
-				name: "건물",
-				dot: [113, 46.5],
-				edge: [115, 42],
-				row: 38
-			}]
-		},
-		left: {
-			col: 120,
-			things: [{
-				name: "포장면",
-				dot: [132, 39.5],
-				edge: [131, 36],
-				row: 33
-			}, {
-				name: "건물",
-				dot: [133, 46.5],
-				edge: [131, 42],
-				row: 38
-			}]
-		}
+	var THINGS = {
+		right: [{
+			name: "포장면",
+			dot: [118, 39.5],
+			edge: [120, 36]
+		}, {
+			name: "건물",
+			dot: [122, 46],
+			edge: [124, 42]
+		}],
+		left: [{
+			name: "포장면",
+			dot: [138, 39.5],
+			edge: [136, 36]
+		}, {
+			name: "건물",
+			dot: [134, 46],
+			edge: [132, 42]
+		}]
 	};
-	var leader$1 = (p) => {
+	var FREE = [
+		[
+			109,
+			26.6,
+			38,
+			4.1
+		],
+		[
+			109,
+			31.8,
+			38,
+			3.9
+		],
+		[
+			109,
+			36.4,
+			38,
+			4.7
+		]
+	];
+	var SITE_ROOMS = [
+		[
+			70,
+			42,
+			94,
+			78
+		],
+		[
+			94,
+			42,
+			116,
+			78
+		],
+		[
+			116,
+			42,
+			140,
+			60
+		],
+		[
+			116,
+			60,
+			140,
+			78
+		]
+	].map(([x0, y0, x1, y1]) => [
+		[x0, y0],
+		[x1, y0],
+		[x1, y1],
+		[x0, y1]
+	]);
+	var leader = (p) => {
 		const left = p.side === "left";
-		const side = left ? "end" : "start";
-		const { col, things } = LEADERS[left ? "left" : "right"];
-		const drawn = things.map((l) => ({
-			name: l.name,
-			side,
-			points: bend(p.end === "arrow" ? l.edge : l.dot, [col, l.row], side)
-		}));
-		const bad = checkLeaders(drawn);
+		const em = p.medium === "deck" ? D$4.role("--draw-text-label", 3.07) : D$4.role("--draw-text-note", 2.38);
+		const drawn = place(THINGS[left ? "left" : "right"].map(({ name, dot, edge }) => ({
+			name,
+			at: p.end === "arrow" ? edge : dot,
+			side: left ? "end" : "start",
+			size: building$1.sizeOf(name, em)
+		})), {
+			words: FREE,
+			rooms: SITE_ROOMS
+		});
+		const bad = checkLeaders(drawn, SITE_ROOMS);
 		if (bad.length) throw new Error(bad.join("; "));
 		const one = ({ name, points }) => {
 			const [[x, y], [nx, ny]] = [points[0], points[1]];
 			const way = Math.atan2(ny - y, nx - x) * 180 / Math.PI;
 			const tip = p.end === "arrow" ? `<path class="draw-leader-label__line" d="M1.5 -0.4L0 0L1.5 0.4" transform="translate(${x} ${y}) rotate(${D$4.f(way)})"/>` : `<circle class="draw-leader-label__dot" cx="${x}" cy="${y}"/>`;
-			return `<path class="draw-leader-label__line" d="M${points.map((q) => q.map(D$4.f).join(" ")).join("L")}"/>${tip}` + tx$2("draw-leader-label__name", col, points.at(-1)[1], name, left ? "data-anchor=\"end\"" : "");
+			const [ex, ey] = points.at(-1);
+			return `<path class="draw-leader-label__line" d="${building$1.pathOf(points, false)}"/>${tip}` + tx$2("draw-leader-label__name", ex, ey, name, left ? "data-anchor=\"end\"" : "");
 		};
 		return `<g ${attrs$4("leader-label", p)} data-mark>${drawn.map(one).join("")}</g>`;
 	};
@@ -24056,9 +24575,11 @@
 				],
 				use: "도면 안에 이름을 넣을 자리가 없을 때 선을 끌어내 이름을 달 때.",
 				rules: [
-					"기울어진 부분은 늘 45도이고, 나머지는 가로나 세로다. 지시선끼리 엇갈리지 않는다.",
+					"가리키는 것에서 곧은 45도 선을 긋고, 이름 옆에서 3mm쯤 가로로 끝낸다. 꺾는 곳은 많아야 한 번이다.",
+					"이름이 바로 옆에 있으면 꺾지 않은 가로 선 하나로 잇는다.",
+					"지시선은 다른 지시선이나 다른 방을 가로지르지 않는다.",
 					"점은 면과 공간을, 화살표는 모서리와 선을 가리킨다.",
-					"한 도면의 이름들은 같은 세로선에 맞춘다.",
+					"이름은 가리키는 것 가까이 둔다. 줄을 맞추는 것보다 짧은 지시선이 먼저다.",
 					"상자나 흰 테두리는 두지 않는다."
 				],
 				diff: { "room-name": "실명은 방 안에 바로 쓰고, 지시선 이름은 밖으로 끌어낸다" },
@@ -24099,13 +24620,13 @@
 					ground: "site",
 					view: [
 						108,
-						29,
+						26,
 						40,
-						20
+						23
 					],
 					theme: p.theme,
 					label: "배치도의 지시선 이름"
-				}, leader$1(p))
+				}, leader(p))
 			},
 			{
 				zoom: 2,
@@ -24397,350 +24918,11 @@
 		]
 	};
 	UI.draw.key = key;
-	UI.draw.leader = (p, d, dot) => `<g ${attrs$4("leader-label", p)} data-mark><path class="draw-leader-label__line" d="${d}"/>` + (dot ? `<circle class="draw-leader-label__dot" cx="${D$4.f(dot[0])}" cy="${D$4.f(dot[1])}"/>` : "") + "</g>";
-	// src/lib/drawing/building.ts
-	var f$5 = UI.draw.f;
-	var LINES = {
-		cut: {
-			ko: "잘린 선",
-			weight: "cut",
-			colour: "build-ink",
-			means: "자른 자리의 벽, 바닥, 지반"
-		},
-		part: {
-			ko: "얇은 부재",
-			weight: "part",
-			colour: "build-ink",
-			means: "잘린 철골, 유리, 판"
-		},
-		seen: {
-			ko: "보이는 선",
-			weight: "seen",
-			colour: "build-ink",
-			means: "자른 자리 너머로 보이는 것"
-		},
-		furniture: {
-			ko: "가구",
-			weight: "thin",
-			colour: "build-ink",
-			means: "가구, 붙박이"
-		},
-		swing: {
-			ko: "여닫는 자리",
-			weight: "thin",
-			colour: "build-ink",
-			dash: "0.9 0.5",
-			means: "문이 열리며 지나는 자리"
-		},
-		context: {
-			ko: "주변",
-			weight: "context",
-			colour: "build-grey",
-			means: "옆 건물, 길, 포장"
-		},
-		site: {
-			ko: "대지 경계선",
-			weight: "site",
-			colour: "build-grey",
-			dash: "9 1.1 1.1 1.1 1.1 1.1",
-			means: "대지의 끝"
-		},
-		axis: {
-			ko: "중심선",
-			weight: "context",
-			colour: "build-grey",
-			dash: "6 1 1 1",
-			means: "기둥 줄과 벽의 가운데"
-		},
-		above: {
-			ko: "위에 있는 것",
-			weight: "context",
-			colour: "build-over",
-			dash: "1.5 0.8",
-			means: "자른 자리보다 위에 있는 보"
-		},
-		hidden: {
-			ko: "숨은 선",
-			weight: "context",
-			colour: "build-over",
-			dash: "1 0.6",
-			means: "다른 것에 가려진 것"
-		},
-		removed: {
-			ko: "철거할 것",
-			weight: "removed",
-			colour: "line-removed",
-			dash: "2.4 0.7 0.5 0.7 0.5 0.7",
-			means: "지금 있지만 없앨 것"
-		}
+	UI.draw.leader = (p, points, dot) => {
+		const bad = checkShape(points);
+		if (bad.length) throw new Error("leader: " + bad.join("; "));
+		return `<g ${attrs$4("leader-label", p)} data-mark><path class="draw-leader-label__line" d="${building$1.pathOf(points, false)}"/>` + (dot ? `<circle class="draw-leader-label__dot" cx="${D$4.f(dot[0])}" cy="${D$4.f(dot[1])}"/>` : "") + "</g>";
 	};
-	/** A path in a line type. */
-	var line = (d, type = "seen", extra = "") => {
-		const t = LINES[type];
-		return `<path class="draw-build-ln" d="${d}" style="--_w:var(--draw-weight-build-${t.weight});--_c:var(--draw-${t.colour})"${t.dash ? ` stroke-dasharray="${t.dash}"` : ""}${extra ? " " + extra : ""}/>`;
-	};
-	var pathOf = (pts, close = true) => "M" + pts.map(([x, y]) => `${f$5(x)} ${f$5(y)}`).join("L") + (close ? "Z" : "");
-	/** How a material is drawn per scale band, as the distance of its strokes on paper, mm. 0: a plain grey fill, since the
-	pattern would close up. A scale takes the band at or above it: 1/10 that of 1/20, 1/50 that of 1/100. */
-	var HATCH = {
-		concrete: {
-			5: 8,
-			20: 7,
-			100: 0
-		},
-		steel: {
-			5: 1.8,
-			20: 2.4,
-			100: 0
-		},
-		insulation: {
-			5: 3,
-			20: 2,
-			100: .6
-		},
-		earth: {
-			5: 8,
-			20: 6.5,
-			100: 5
-		}
-	};
-	var BANDS = [
-		5,
-		20,
-		100
-	];
-	var band = (scale) => BANDS.find((b) => scale <= b) ?? 100;
-	var inside = ([x, y], pts) => {
-		let odd = false;
-		for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-			const [[xi, yi], [xj, yj]] = [pts[i], pts[j]];
-			if (yi > y !== yj > y && x < (xj - xi) * (y - yi) / (yj - yi) + xi) odd = !odd;
-		}
-		return odd;
-	};
-	/** The part of a stroke inside a box, as path data; nothing when it passes by. The box keeps the strokes from running
-	out of the mark; the clip path in hatch() cuts them to the area itself. */
-	var stroke = (a, b, [x0, y0, x1, y1]) => {
-		const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
-		let [t0, t1] = [0, 1];
-		for (const [p, d, lo, hi] of [[
-			a[0],
-			dx,
-			x0,
-			x1
-		], [
-			a[1],
-			dy,
-			y0,
-			y1
-		]]) {
-			if (d === 0) {
-				if (p < lo || p > hi) return "";
-				continue;
-			}
-			const [u, v] = [(lo - p) / d, (hi - p) / d];
-			t0 = Math.max(t0, Math.min(u, v));
-			t1 = Math.min(t1, Math.max(u, v));
-		}
-		return t0 < t1 ? pathOf([[a[0] + dx * t0, a[1] + dy * t0], [a[0] + dx * t1, a[1] + dy * t1]], false) : "";
-	};
-	var seq$1 = 0;
-	/** A material inside an area (paper mm): the fill and the strokes, without the cut line round it. */
-	var hatch$1 = (material, pts, scale) => {
-		const step = HATCH[material][band(scale)];
-		const area = `<path class="draw-build-area" data-fill="${step ? material === "earth" || material === "insulation" ? "none" : material : "solid"}" d="${pathOf(pts)}"/>`;
-		if (!step) return area;
-		const xs = pts.map((p) => p[0]);
-		const ys = pts.map((p) => p[1]);
-		const [x0, y0, x1, y1] = [
-			Math.min(...xs),
-			Math.min(...ys),
-			Math.max(...xs),
-			Math.max(...ys)
-		];
-		const limits = [
-			x0,
-			y0,
-			x1,
-			y1
-		];
-		let d = "";
-		if (material === "concrete") {
-			let n = 0;
-			for (let y = y0; y < y1; y += step) for (let x = x0; x < x1; x += step) {
-				n++;
-				const c = [x + step * (n * 37 % 100) / 100, y + step * (n * 61 % 100) / 100];
-				const r = .55 + .35 * (n % 3);
-				const at = (k) => {
-					const a = n * 47 % 360 * (Math.PI / 180) + k * 2 * Math.PI / 3;
-					return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)];
-				};
-				const t = [
-					at(0),
-					at(1),
-					at(2)
-				];
-				if (t.every((p) => inside(p, pts))) d += pathOf(t);
-			}
-		} else if (material === "steel") for (let x = x0 - (y1 - y0); x < x1; x += step) d += stroke([x, y1], [x + y1 - y0, y0], limits);
-		else if (material === "insulation") {
-			const tall = y1 - y0 > x1 - x0;
-			const [from, to, a, b] = tall ? [
-				y0,
-				y1,
-				x0,
-				x1
-			] : [
-				x0,
-				x1,
-				y0,
-				y1
-			];
-			const zig = [];
-			for (let i = 0, t = from; t <= to + step; i++, t += step) zig.push(tall ? [i % 2 ? b : a, t] : [t, i % 2 ? b : a]);
-			d = zig.slice(1).map((p, i) => stroke(zig[i], p, limits)).join("");
-		} else for (let y = y0, j = 0; y < y1 + step; y += step * .5, j++) for (let x = x0 - step + (j % 2 ? step / 2 : 0), i = 0; x < x1 + step; x += step * .75, i++) for (const k of [
-			0,
-			1,
-			2
-		]) {
-			const [sx, rise] = [x + k * step * .16, (i + j) % 2 ? step * .32 : -step * .32];
-			d += stroke([sx, y], [sx + step * .32, y + rise], limits);
-		}
-		const id = `draw-build-clip-${++seq$1}`;
-		return `${area}<clipPath id="${id}"><path d="${pathOf(pts)}"/></clipPath><path class="draw-build-hatch" clip-path="url(#${id})" d="${d}"/>`;
-	};
-	var ARROW = {
-		long: 1.5,
-		half: .4
-	};
-	/** One leader with its note, the words at `x`. */
-	var leader = (side, x, { at, y, text, end }) => {
-		const pts = bend(at, [x, y], side);
-		const [a, b] = [pts[0], pts[1]];
-		const way = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
-		const tip = end === "dot" ? `<circle class="draw-note__dot" cx="${f$5(a[0])}" cy="${f$5(a[1])}"/>` : `<path class="draw-note__line" d="M${ARROW.long} ${-ARROW.half}L0 0L${ARROW.long} ${ARROW.half}" transform="translate(${f$5(a[0])} ${f$5(a[1])}) rotate(${f$5(way)})"/>`;
-		const k = side === "start" ? 1 : -1;
-		const words = text.split("\n").map((s, i) => `<tspan x="${f$5(x + k * .9)}" dy="${i ? "1.4em" : "0.34em"}">${s}</tspan>`).join("");
-		return `<path class="draw-note__line" d="${pathOf(pts, false)}"/>${tip}<text class="draw-tx draw-note__text" y="${f$5(y)}"${side === "end" ? " data-anchor=\"end\"" : ""}>${words}</text>`;
-	};
-	/** A column of notes. It refuses one that breaks the office's rules, so a drawing that shows is a drawing that passes. */
-	var leaders = (side, x, notes) => {
-		const bad = checkLeaders(notes.map((n) => ({
-			name: n.text,
-			side,
-			points: bend(n.at, [x, n.y], side)
-		})));
-		if (bad.length) throw new Error(bad.join("; "));
-		return notes.map((n) => leader(side, x, n)).join("");
-	};
-	var R = (x0, y0, x1, y1) => [
-		[x0, y0],
-		[x1, y0],
-		[x1, y1],
-		[x0, y1]
-	];
-	/** [area, material or '', line type], the farther first */
-	var DETAIL = [
-		[
-			R(-620, -350, -120, -20),
-			"earth",
-			""
-		],
-		[
-			R(-620, -500, 1200, -350),
-			"earth",
-			""
-		],
-		[
-			R(-120, -350, 0, 900),
-			"insulation",
-			"furniture"
-		],
-		[
-			[
-				[0, -350],
-				[1200, -350],
-				[1200, -60],
-				[200, -60],
-				[200, 900],
-				[0, 900]
-			],
-			"concrete",
-			"cut"
-		],
-		[
-			R(200, -60, 1200, -12),
-			"",
-			"seen"
-		],
-		[
-			R(200, -12, 1200, 0),
-			"",
-			"part"
-		],
-		[
-			R(200, 0, 213, 900),
-			"",
-			"part"
-		],
-		[
-			R(-200, 60, -170, 900),
-			"",
-			"part"
-		],
-		[
-			[
-				[-170, 400],
-				[0, 400],
-				[0, 280],
-				[-12, 280],
-				[-12, 388],
-				[-170, 388]
-			],
-			"steel",
-			"part"
-		]
-	];
-	var DETAIL_WINDOW = [
-		-620,
-		-500,
-		1200,
-		900
-	];
-	/** The detail with the upper left corner of its window at 0, 0. at(x, y) gives a place of it on the paper. */
-	var detail = (scale, o = {}) => {
-		const [x0, y0, x1, y1] = o.window ?? DETAIL_WINDOW;
-		const at = (x, y) => [(x - x0) / scale, (y1 - y) / scale];
-		const draw = o.draw ?? ((pts, material, type) => (material ? hatch$1(material, pts, scale) : `<path class="draw-build-area" d="${pathOf(pts)}"/>`) + (type ? line(pathOf(pts), type) : ""));
-		const id = `draw-build-clip-${++seq$1}`;
-		const body = DETAIL.map(([pts, material, type]) => draw(pts.map(([x, y]) => at(x, y)), material, type)).join("") + draw([at(-620, -20), at(-120, -20)], "", "cut");
-		return {
-			at,
-			w: (x1 - x0) / scale,
-			h: (y1 - y0) / scale,
-			svg: `<clipPath id="${id}"><rect width="${f$5((x1 - x0) / scale)}" height="${f$5((y1 - y0) / scale)}"/></clipPath><g clip-path="url(#${id})">${body}</g>`
-		};
-	};
-	/** The break: the drawing goes on, a piece is left out. */
-	var breakLine = (x0, x1, y) => {
-		const c = (x0 + x1) / 2;
-		return line(`M${f$5(x0)} ${f$5(y)}H${f$5(c - .8)}L${f$5(c - .3)} ${f$5(y - 1.6)}L${f$5(c + .3)} ${f$5(y + 1.6)}L${f$5(c + .8)} ${f$5(y)}H${f$5(x1)}`, "furniture");
-	};
-	var building$1 = {
-		LINES,
-		HATCH,
-		band,
-		line,
-		hatch: hatch$1,
-		leader,
-		leaders,
-		detail,
-		breakLine,
-		pathOf
-	};
-	UI.draw.building = building$1;
-	UI.draw.rules = rules_exports;
 	// src/lib/drawing/topics/frames.ts
 	var { attrs: attrs$3 } = UI;
 	var D$3 = UI.draw;
@@ -26139,23 +26321,23 @@
 		const notes = [
 			{
 				at: P(7300, 2300),
-				y: Y(2500),
 				text: "외벽 THK200",
 				end: "dot"
 			},
 			{
-				at: P(6700, 1500),
-				y: Y(1900),
+				at: P(5e3, 3200),
 				text: "바닥 타일",
-				end: "dot"
+				end: "dot",
+				level: true
 			},
 			{
 				at: P(7400, 900),
-				y: Y(1300),
 				text: "외단열",
 				end: "arrow"
 			}
 		];
+		const free = [box(8080, -600, 10800, 3e3), box(3200, 3050, 7150, 3850)];
+		const rooms = [R(200, 200, 3050, 5400), R(3150, 200, 7200, 5400)];
 		return {
 			view: [
 				2,
@@ -26176,7 +26358,10 @@
 			]) + building$1.line(path(900, 5400, 2400, 5600) + path(4200, 5400, 6200, 5600) + open([P(900, 5500), P(2400, 5500)], [P(4200, 5500), P(6200, 5500)]), "part") + building$1.line(open([P(3050, 800), P(2150, 800)], [P(4700, 200), P(4700, 1200)]), "seen") + building$1.line(`M${f$1(X(2150))} ${f$1(Y(800))}A9 9 0 0 1 ${f$1(X(3050))} ${f$1(Y(1700))}M${f$1(X(4700))} ${f$1(Y(1200))}A10 10 0 0 1 ${f$1(X(5700))} ${f$1(Y(200))}`, "swing") + D$1.room(X(1650), Y(3300), "사무실", "14.8 m²") + D$1.room(X(5e3), Y(2e3), "회의실", "21.1 m²") + part("level-mark", cadMarks.planLevel(X(5750), Y(900), 0, -60)) + D$1.entry({
 				kind: "main",
 				medium: "firm"
-			}, X(5200), Y(-100)) + part("grid-bubble", AX.map((x, i) => cadMarks.bubble(X(x), oy - 16.5, `X${i + 1}`)).join("") + AY.map((y, i) => cadMarks.bubble(ox - 20, Y(y), `Y${i + 1}`)).join("")) + across(AX.map(X), oy - 7.2, cx.values, 2.6) + across([X(100), X(7300)], oy - 11, [cx.total], 1.6) + upward(AY.map(Y), ox - 14, [cy.total], 2.4) + part("section-mark", cadMarks.sectionMark(ox - 6.6, Y(3650), "A", "02", { cut: 1 }) + cadMarks.sectionMark(X(7400) + 8.2, Y(3650), "A", "02", { cut: -1 })) + part("note-leader", building$1.leaders("start", X(7400) + 8, notes)) + D$1.title({
+			}, X(5200), Y(-100)) + part("grid-bubble", AX.map((x, i) => cadMarks.bubble(X(x), oy - 16.5, `X${i + 1}`)).join("") + AY.map((y, i) => cadMarks.bubble(ox - 20, Y(y), `Y${i + 1}`)).join("")) + across(AX.map(X), oy - 7.2, cx.values, 2.6) + across([X(100), X(7300)], oy - 11, [cx.total], 1.6) + upward(AY.map(Y), ox - 14, [cy.total], 2.4) + part("section-mark", cadMarks.sectionMark(ox - 6.6, Y(3650), "A", "02", { cut: 1 }) + cadMarks.sectionMark(X(7400) + 8.2, Y(3650), "A", "02", { cut: -1 })) + part("note-leader", building$1.leaders(notes, {
+				words: free,
+				rooms
+			})) + D$1.title({
 				form: "firm",
 				size: "sheet",
 				scale: "100",
@@ -26200,15 +26385,25 @@
 		const cz = figures(Z, 100);
 		const notes = [{
 			at: P(100, 5700),
-			y: Y(5900),
 			text: "외벽 THK200",
 			end: "dot"
 		}, {
 			at: P(0, 4700),
-			y: Y(4900),
 			text: "외단열",
 			end: "arrow"
 		}];
+		const free = [box(-2500, 4600, -200, 7e3)];
+		const rooms = floors.flatMap((z) => [[
+			P(200, z),
+			P(3050, z),
+			P(3050, z + 3100),
+			P(200, z + 3100)
+		], [
+			P(3150, z),
+			P(7200, z),
+			P(7200, z + 3100),
+			P(3150, z + 3100)
+		]]);
 		return {
 			view: [
 				1,
@@ -26238,7 +26433,10 @@
 				"1F",
 				"2F",
 				"RF"
-			].map((n, i) => cadMarks.level(X(7400) + 20, Y(Z[i]), n, Z[i])).join("")) + part("note-leader", building$1.leaders("end", ox - 5, notes)) + D$1.title({
+			].map((n, i) => cadMarks.level(X(7400) + 20, Y(Z[i]), n, Z[i])).join("")) + part("note-leader", building$1.leaders(notes, {
+				words: free,
+				rooms
+			})) + D$1.title({
 				form: "firm",
 				size: "sheet",
 				scale: "100",
@@ -26262,53 +26460,45 @@
 			200
 		];
 		const c = figures(xs, 20);
-		const line = (n) => gy - 2 + 8 * n;
-		const right = [
+		const notes = [
 			{
 				at: at(213, 700),
-				y: line(1),
 				text: "석고보드 12.5T",
 				end: "arrow"
 			},
 			{
 				at: at(100, 500),
-				y: line(2),
 				text: "콘크리트 THK200",
 				end: "dot"
 			},
 			{
-				at: at(500, 0),
-				y: line(3),
+				at: at(330, 0),
 				text: "포세린타일 12T",
 				end: "arrow"
 			},
 			{
-				at: at(820, -36),
-				y: line(4),
+				at: at(480, -36),
 				text: "모르타르 48T",
 				end: "dot"
-			}
-		];
-		const left = [
+			},
 			{
 				at: at(-185, 700),
-				y: line(1),
 				text: "외장 패널 30T",
 				end: "dot"
 			},
 			{
 				at: at(-60, 540),
-				y: line(2),
 				text: "단열재 THK120",
 				end: "dot"
 			},
 			{
 				at: at(-140, 400),
-				y: line(3),
 				text: "고정 철물 12T",
 				end: "arrow"
 			}
 		];
+		const free = [boxOf(at)(260, 30, 980, 880), boxOf(at)(-1060, 20, -260, 880)];
+		const over = d.over.map((pts) => pts.map(([x, y]) => [gx + x, gy + y]));
 		return {
 			view: [
 				1,
@@ -26316,7 +26506,10 @@
 				134,
 				93
 			],
-			svg: `<g transform="translate(${gx} ${gy})">${d.svg}</g>` + across(xs.map((x) => at(x, 0)[0]), gy - 3.4, c.values, 2) + across([at(-200, 0)[0], at(200, 0)[0]], gy - 8, [c.total], 2) + part("note-leader", building$1.leaders("start", gx + 84, right) + building$1.leaders("end", gx - 3, left)) + D$1.title({
+			svg: `<g transform="translate(${gx} ${gy})">${d.svg}</g>` + across(xs.map((x) => at(x, 0)[0]), gy - 3.4, c.values, 2) + across([at(-200, 0)[0], at(200, 0)[0]], gy - 8, [c.total], 2) + part("note-leader", building$1.leaders(notes, {
+				words: free,
+				over
+			})) + D$1.title({
 				form: "firm",
 				size: "detail",
 				scale: "20",
@@ -26363,38 +26556,32 @@
 		const notes = left ? [
 			{
 				at: d.at(-200, 780),
-				y: 6,
 				text: "외장 패널 30T",
 				end: "arrow"
 			},
 			{
 				at: d.at(-60, 560),
-				y: 14,
 				text: "단열재 THK120",
 				end: "dot"
 			},
 			{
 				at: d.at(-140, 400),
-				y: 22,
 				text: "고정 철물 12T",
 				end: "arrow"
 			}
 		] : [
 			{
 				at: d.at(213, 700),
-				y: 6,
 				text: "석고보드 12.5T",
 				end: "arrow"
 			},
 			{
 				at: d.at(100, 480),
-				y: 15,
 				text: "콘크리트 THK200",
 				end: "dot"
 			},
 			{
 				at: d.at(380, -36),
-				y: 24,
 				text: "바닥 모르타르 48T",
 				end: "dot"
 			}
@@ -26409,7 +26596,20 @@
 			],
 			theme: p.theme,
 			label: "상세도의 재료 지시선"
-		}, `<g class="draw-ground">${d.svg}</g><g ${attrs$1("note-leader", p)} data-mark>` + (left ? building$1.leaders("end", 6, notes) : building$1.leaders("start", 66, notes)) + "</g>");
+		}, `<g class="draw-ground">${d.svg}</g><g ${attrs$1("note-leader", p)} data-mark>` + building$1.leaders(notes, {
+			words: [left ? [
+				-17,
+				0,
+				35,
+				45
+			] : [
+				44,
+				0,
+				49,
+				45
+			]],
+			over: d.over
+		}) + "</g>");
 	};
 	var MATERIALS = [
 		[
@@ -26636,9 +26836,10 @@
 					],
 					use: "단면도와 상세도 옆에 재료와 두께를 적을 때.",
 					rules: [
-						"기울어진 부분은 늘 45도이고, 나머지는 가로나 세로다.",
-						"한쪽의 글은 한 세로선에 맞추고 간격을 고르게 한다.",
-						"지시선끼리 엇갈리지 않는다.",
+						"가리키는 것에서 곧은 45도 선을 긋고, 글 옆에서 3mm쯤 가로로 끝낸다. 꺾는 곳은 많아야 한 번이다.",
+						"글이 바로 옆에 있으면 꺾지 않은 가로 선 하나로 잇는다.",
+						"글은 가리키는 것 가까이 둔다. 글줄을 맞추는 것보다 짧은 지시선이 먼저다.",
+						"지시선은 다른 지시선이나 다른 방을 가로지르지 않는다.",
 						"점은 면, 재료, 공간을 가리키고, 화살표는 모서리, 선, 얇은 부재를 가리킨다."
 					],
 					diff: { "leader-label": "지시선 이름은 배치도와 장표의 이름, 재료 지시선은 건물 도면의 재료 글이다" },
@@ -26942,7 +27143,7 @@
 					-1,
 					len,
 					2
-				], D.leader({ medium: "deck" }, "M0 0H" + len, o.dot ? [o.dot === "end" ? len : 0, 0] : null), o);
+				], D.leader({ medium: "deck" }, [[0, 0], [len, 0]], o.dot ? [o.dot === "end" ? len : 0, 0] : null), o);
 			}
 			if (kind === "legend") {
 				const rows = o.rows || null, n = rows ? rows.length : 6;
