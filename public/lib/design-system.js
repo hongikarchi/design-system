@@ -5473,16 +5473,28 @@
 					"왼쪽에 색 줄이 있는 상자"
 				],
 				use: "닫기 전까지 화면에 남는 중요한 알림.",
+				rules: [
+					"조용한 바탕은 소식과 성공을 알릴 때 쓴다.",
+					"색 바탕은 사람이 무언가 해야 하거나 일이 실패했는데 그냥 지나칠 수 있을 때 쓴다.",
+					"색 바탕의 배너를 여러 개 쌓지 않는다."
+				],
 				diff: { toast: "스스로 사라지지 않는다" },
 				props: {
 					type: [
 						"info",
 						"success",
+						"warn",
 						"danger"
 					],
+					ground: ["quiet", "tinted"],
 					"has-action": ["true", "false"]
 				},
-				labels: { "has-action": "버튼" },
+				labels: {
+					ground: "바탕",
+					quiet: "조용하게",
+					tinted: "상태 색",
+					"has-action": "버튼"
+				},
 				parts: {
 					아이콘: "icon",
 					글: "message",
@@ -5504,8 +5516,13 @@
 					"color/ink-4",
 					"color/line",
 					"color/ok",
+					"color/warn",
 					"color/danger",
 					"color/info",
+					"color/ok-subtle",
+					"color/warn-subtle",
+					"color/danger-subtle",
+					"color/info-subtle",
 					"space/3",
 					"space/4",
 					"radius/s",
@@ -5517,22 +5534,27 @@
 				render: (p) => `<div ${attrs$25("banner", p)} role="status" data-ui="banner">${icon$27({
 					info: "info",
 					success: "check-circle",
-					danger: "alert"
+					warn: "alert",
+					danger: "x-circle"
 				}[p.type])}<p class="ui-banner__text"><b>${{
 					info: "새 판이 있습니다",
 					success: "제출을 마쳤습니다",
+					warn: "마감이 하루 남았습니다",
 					danger: "저장하지 못했습니다"
 				}[p.type]}</b>${p["has-action"] === "true" ? `<button type="button" class="ui-banner__action" data-toast="${{
 					info: "새 판으로 바꿨습니다",
 					success: "접수증을 엽니다",
+					warn: "남은 일을 엽니다",
 					danger: "다시 저장했습니다"
 				}[p.type]}">${{
 					info: "새로 고침",
 					success: "접수증 보기",
+					warn: "남은 일 보기",
 					danger: "다시 시도"
 				}[p.type]}</button>` : `<span>${{
 					info: "곧 자동으로 바뀝니다.",
 					success: "접수 번호 0412",
+					warn: "내일 18시에 닫힙니다.",
 					danger: "연결을 확인해 주세요."
 				}[p.type]}</span>`}</p><button type="button" class="ui-banner__close" aria-label="닫기">${icon$27("close", "s")}</button></div>`,
 				stage: () => `<div style="width:100%;display:grid;place-items:center;min-height:3.75rem" data-ui="banner-demo">${UI.items.get("banner").render({
@@ -6240,8 +6262,8 @@
 				},
 				slots: {},
 				tokens: [
-					"color/hover",
-					"color/press",
+					"color/skeleton",
+					"color/skeleton-sweep",
 					"radius/s",
 					"radius/pill"
 				],

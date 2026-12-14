@@ -159,7 +159,12 @@ export default function ChangeDialog({
         />
       )}
       {error && !inUse && !choosing && !older && (
-        <Banner type="danger" hasAction="false" detail={error.list.join(', ') || undefined}>
+        <Banner
+          type="danger"
+          ground="tinted"
+          hasAction="false"
+          detail={error.list.join(', ') || undefined}
+        >
           {error.code === 'preview_stale'
             ? '미리 본 뒤 파일이 바뀌어 이 내용은 쓸 수 없습니다'
             : error.code === 'preview_unknown'

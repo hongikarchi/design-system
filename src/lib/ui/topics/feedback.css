@@ -124,10 +124,11 @@
 }
 
 /* ===== banner · 배너 =====
-   Figma: Feedback / Banner   Type=Info|Success|Danger  Action=True|False
+   Figma: Feedback / Banner   Type=Info|Success|Warn|Danger  Ground=Quiet|Tinted  Action=True|False
    A hairline box on the surface at the middle radius. The sign takes the state colour; the notice is ink at weight
-   500, the line under it quiet. No tinted ground and no bar on the left edge: the sign and the words say which kind
-   it is. The action is a text button under the notice; the cross stands at the end. */
+   500, the line under it quiet. Quiet, the usual one, has no ground of its own: the sign and the words say which kind
+   it is. Tinted lays the state's palest ground over the surface, for what must not be read past; the line under the
+   notice is then one grey darker. No bar on the left edge. The action is a text button under the notice; the cross stands at the end. */
 .ui-banner {
   position: relative;
   display: flex;
@@ -139,12 +140,27 @@
   border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-m);
   --_tone: var(--color-info);
+  --_ground: var(--color-info-subtle);
+  --_quiet: var(--color-ink-3);
 }
 .ui-banner[data-type='success'] {
   --_tone: var(--color-ok);
+  --_ground: var(--color-ok-subtle);
+}
+.ui-banner[data-type='warn'] {
+  --_tone: var(--color-warn);
+  --_ground: var(--color-warn-subtle);
 }
 .ui-banner[data-type='danger'] {
   --_tone: var(--color-danger);
+  --_ground: var(--color-danger-subtle);
+}
+.ui-banner[data-ground='tinted'] {
+  --_quiet: var(--color-ink-2);
+  background-image: linear-gradient(
+    var(--_ground),
+    var(--_ground)
+  ); /* look: ok, one flat colour over the surface */
 }
 .ui-banner > .ui-icon {
   width: 1rem;
@@ -162,7 +178,7 @@
   font-weight: 500;
 }
 .ui-banner__text span {
-  color: var(--color-ink-3);
+  color: var(--_quiet);
 }
 .ui-banner__action {
   border-radius: 0.125rem;
@@ -186,7 +202,7 @@
   height: 1.5rem;
   margin: -0.125rem 0;
   border-radius: var(--radius-s);
-  color: var(--color-ink-3);
+  color: var(--_quiet);
   transition: background var(--motion-fast);
 }
 .ui-banner__close .ui-icon {

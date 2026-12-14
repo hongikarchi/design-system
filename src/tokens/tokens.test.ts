@@ -31,7 +31,7 @@ test('each role is named once, in its own system', () => {
   expect(new Set(all).size).toBe(all.length);
   expect(paths(drawing).every((p) => p.startsWith('draw/'))).toBe(true);
   expect(paths(layout).every((p) => p.startsWith('layout/'))).toBe(true);
-  expect([paths(ui).length, paths(drawing).length, paths(layout).length]).toEqual([98, 106, 72]);
+  expect([paths(ui).length, paths(drawing).length, paths(layout).length]).toEqual([100, 106, 72]);
 });
 
 // The chart roles are repeated on document pages (layout/themes/document.css), so a page keeps its light or dark

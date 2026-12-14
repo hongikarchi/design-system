@@ -3,13 +3,16 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/feedback.css';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
-const signs = { info: 'info', success: 'check-circle', danger: 'alert' } as const;
+const signs = { info: 'info', success: 'check-circle', warn: 'alert', danger: 'x-circle' } as const;
 
 /** 배너 (Banner): an important notice that stays until it is closed. Registry: `banner` in
-    src/lib/ui/topics/feedback.ts. The sign follows `type`; the cross hides it (its own state) and calls
-    `onDismiss`. With `hasAction="true"` the second line is the `action` button (`onAction`), otherwise `detail`. */
+    src/lib/ui/topics/feedback.ts. The sign follows `type`, as a tag's does; the cross hides it (its own state) and calls
+    `onDismiss`. `ground` is quiet for news and success; tinted when the person must act or something failed and the
+    screen would otherwise be read past, and never on several at once. With `hasAction="true"` the second line is the `action` button (`onAction`), otherwise `detail`. */
 export interface BannerProps extends HTMLAttributes<HTMLDivElement> {
-  type?: 'info' | 'success' | 'danger';
+  type?: 'info' | 'success' | 'warn' | 'danger';
+  /** `tinted` lays the state's palest colour under the notice. */
+  ground?: 'quiet' | 'tinted';
   hasAction?: 'true' | 'false';
   /** The notice, in bold. */
   children?: ReactNode;
@@ -23,6 +26,7 @@ export interface BannerProps extends HTMLAttributes<HTMLDivElement> {
 
 export function Banner({
   type = 'info',
+  ground = 'quiet',
   hasAction = 'true',
   children,
   detail,
@@ -37,7 +41,7 @@ export function Banner({
   return (
     <div
       className={cx('ui-banner', className)}
-      {...dataProps({ type, 'has-action': hasAction })}
+      {...dataProps({ type, ground, 'has-action': hasAction })}
       role="status"
       {...rest}
     >

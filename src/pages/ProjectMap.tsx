@@ -93,7 +93,7 @@ export default function ProjectMap({ open, ask }: ScreenProps) {
         대응 파일
       </ScreenHead>
       {error && (
-        <Banner type="danger" hasAction="false">
+        <Banner type="danger" ground="tinted" hasAction="false">
           {error}
         </Banner>
       )}

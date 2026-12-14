@@ -13,6 +13,8 @@
   "color/line": "#ffffff57",
   "color/line-2": "#ffffff2e",
   "color/line-control": "#8b8b95",
+  "color/skeleton": "#e4e4e7",
+  "color/skeleton-sweep": "color-mix(in srgb, transparent 55%, transparent)",
   "color/scrim": "#0a0b0eeb",
   "color/cta": "#f3efe8",
   "color/cta-hover": "#2f2f32",

@@ -11,6 +11,8 @@
   --color-press: var(--raw-dark-bg-active);
   --color-selected: var(--raw-dark-bg-selected);
   --color-scrim: var(--raw-dark-scrim);
+  --color-skeleton: var(--color-hover);
+  --color-skeleton-sweep: color-mix(in srgb, var(--color-press) 70%, transparent);
   --color-ink: var(--raw-dark-text-1);
   --color-ink-2: var(--raw-dark-text-2);
   --color-ink-3: var(--raw-dark-text-3);

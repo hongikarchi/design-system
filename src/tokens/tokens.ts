@@ -47,6 +47,8 @@ export const ui: TokenGroup[] = [
       { path: 'color/line', type: 'color', ko: '테두리, 나누는 선' },
       { path: 'color/line-2', type: 'color', ko: '가장 옅은 선' },
       { path: 'color/line-control', type: 'color', ko: '입력 칸과 체크 칸의 테두리' },
+      { path: 'color/skeleton', type: 'color', ko: '불러오는 자리', edit: false },
+      { path: 'color/skeleton-sweep', type: 'color', ko: '불러오는 자리를 지나는 빛', edit: false },
       { path: 'color/scrim', type: 'color', ko: '뒤를 가리는 막' },
     ],
   },
