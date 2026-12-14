@@ -3,7 +3,14 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/code.css';
 import { cx, dataProps } from '../../lib/ui/react';
-import { cat, layout, rowMarks, spoken, type Commit } from '../../lib/ui/git-lanes';
+import {
+  cat,
+  layout,
+  rowMarks,
+  spoken,
+  type Commit,
+  type CommitWords,
+} from '../../lib/ui/git-lanes';
 import { Tag } from '../tag/Tag';
 
 export type { Commit };
@@ -27,6 +34,9 @@ export interface GitGraphProps extends Omit<
   onSelect?: (id: string) => void;
   /** The list's name for a screen reader. */
   label?: string;
+  /** The words a row is read with (`{ commit: '파일 수정', branch: '갈래', head: '지금 것' }`), for a screen that does
+      not speak of commits and branches; those left out keep theirs. */
+  words?: Partial<CommitWords>;
 }
 
 export function GitGraph({
@@ -35,6 +45,7 @@ export function GitGraph({
   selected,
   onSelect,
   label = '커밋 기록',
+  words,
   className,
   style,
   onKeyDown,
@@ -102,7 +113,7 @@ export function GitGraph({
               {...(r === forced ? { 'data-state': state } : {})}
               {...(c.id === chosen ? { 'aria-current': 'true' as const } : {})}
               tabIndex={r === tabAt ? 0 : -1}
-              aria-label={spoken(c)}
+              aria-label={spoken(c, words)}
               onClick={() => choose(c.id)}
             >
               <svg

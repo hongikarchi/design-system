@@ -10,7 +10,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'danger-filled';
   size?: 'm' | 's';
   /** Where the icon sits; the icon itself is `iconContent`. */
-  icon?: 'none' | 'start' | 'only';
+  icon?: 'none' | 'start' | 'end' | 'only';
   /** A shown state, for pictures; on a live screen hover, press and focus come from CSS. */
   state?: 'default' | 'hover' | 'pressed' | 'focus' | 'disabled';
   iconContent?: ReactNode;
@@ -38,8 +38,9 @@ export function Button({
       disabled={disabled || state === 'disabled'}
       {...rest}
     >
-      {icon !== 'none' && iconContent}
+      {icon !== 'none' && icon !== 'end' && iconContent}
       {icon !== 'only' && children}
+      {icon === 'end' && iconContent}
     </button>
   );
 }

@@ -628,6 +628,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* a field in a plain row's title's place fills it */
+.ui-list__field {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-1) 0;
+}
 .ui-list__text {
   flex: 1;
   min-width: 0;
@@ -1146,12 +1152,13 @@
 }
 
 /* ===== chip · 칩, status-count · 상태별 개수 =====
-   Figma: Basics / Chip   Type=Filter|Input  Selected=False|True  State=Default|Hover|Focus|Disabled
-   Figma: Basics / Status count   Status=Todo|Doing|Review|Blocked|Hold|Closed  Selected=False|True  State=Default|Hover|Focus|Disabled
+   Figma: Basics / Chip   Type=Filter|Input  Selected=False|True  State=Default|Hover|Focus|Disabled  Size=M|S
+   Figma: Basics / Status count   Status=Todo|Doing|Review|Blocked|Hold|Closed  Selected=False|True  State=Default|Hover|Focus|Disabled  Size=M|S
    A filter chip is a small outlined pill with its word at weight 500 in the second ink; chosen, it is filled with the
    press ground and its word is ink: a ground, not a heavier weight or an ink edge. An input chip is a small quiet box,
    as a secondary badge. A status count is the filter chip with the status tag's sign, in that status's hue, and its
-   count in tabular figures of the text face (its digits are shown, and a hidden copy with its words is what is read
+   count in tabular figures of the text face. Size=S is for a narrow column, where several must stand on one line:
+   lower, closer and at the small size (its digits are shown, and a hidden copy with its words is what is read
    and copied). */
 .ui-chip,
 .ui-status-count {
@@ -1207,6 +1214,17 @@
 }
 .ui-chip[data-type='input']:hover {
   background: var(--color-hover);
+}
+.ui-chip[data-size='s']:not([data-type='input']),
+.ui-status-count[data-size='s'] {
+  gap: var(--space-1);
+  min-height: 1.625rem;
+  padding: 0 var(--space-2);
+  font-size: var(--type-small);
+}
+.ui-status-count[data-size='s'] .ui-icon {
+  width: 0.75rem;
+  height: 0.75rem;
 }
 .ui-chip__remove {
   display: grid;
@@ -1277,17 +1295,31 @@
     min-height: var(--size-hit-touch);
     padding: 0 var(--space-4);
   }
+  /* the small size is a finger high too, and keeps its closeness */
+  .ui-chip[data-size='s']:not([data-type='input']),
+  .ui-status-count[data-size='s'] {
+    min-height: var(--size-hit-touch);
+    padding: 0 0.625rem;
+  }
 }
 .ui-app-frame[data-form='phone']:not([data-static])
   :is(.ui-chip:not([data-type='input']), .ui-status-count) {
   min-height: var(--size-hit-touch);
   padding: 0 var(--space-4);
 }
+.ui-app-frame[data-form='phone']:not([data-static])
+  :is(.ui-chip:not([data-type='input']), .ui-status-count)[data-size='s'] {
+  padding: 0 0.625rem;
+}
 @media (width < 64rem) {
   .ui-app-frame[data-form='auto']:not([data-static])
     :is(.ui-chip:not([data-type='input']), .ui-status-count) {
     min-height: var(--size-hit-touch);
     padding: 0 var(--space-4);
+  }
+  .ui-app-frame[data-form='auto']:not([data-static])
+    :is(.ui-chip:not([data-type='input']), .ui-status-count)[data-size='s'] {
+    padding: 0 0.625rem;
   }
 }
 
@@ -1412,9 +1444,17 @@
 }
 .ui-avatar-group {
   display: inline-flex;
+  align-items: center;
 }
+.ui-avatar-group__more {
+  margin-left: var(--space-1);
+  font-size: var(--type-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-2);
+}
+/* only the edges lie over each other: the letter of every face stays whole */
 .ui-avatar-group .ui-avatar + .ui-avatar {
-  margin-left: -0.5rem;
+  margin-left: -0.25rem;
   box-shadow: 0 0 0 0.125rem var(--color-surface);
 }
 

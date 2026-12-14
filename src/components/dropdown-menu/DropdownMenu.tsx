@@ -185,6 +185,8 @@ export function DropdownMenu({
         }}
         onClick={(e) => {
           const it = (e.target as HTMLElement).closest('[role^=menuitem]');
+          /* a row that is turned on and off leaves the menu open, so its tick is seen to change */
+          if (it?.getAttribute('role') === 'menuitemcheckbox') return;
           if (it && it.getAttribute('aria-disabled') !== 'true') set('closed', true);
         }}
       >
@@ -192,6 +194,11 @@ export function DropdownMenu({
       </span>
     </span>
   );
+}
+
+/** The line between two kinds of items; before the one that removes something. */
+export function DropdownMenuDivider() {
+  return <span className="ui-sep" role="separator" />;
 }
 
 /** One item of a DropdownMenu: a link with `href` (a place to go), otherwise a button (an action of a row). */
@@ -203,8 +210,10 @@ export interface DropdownMenuItemProps extends Omit<
   href?: string;
   /** The icon before the label. */
   icon?: ReactNode;
-  /** `danger` for an action that removes or breaks something. */
+  /** `danger` for an action that removes or breaks something; put it last, after a DropdownMenuDivider. */
   tone?: 'danger';
+  /** A row that is turned on and off, with a tick while it is on; pressing it leaves the menu open. */
+  checked?: boolean;
   children?: ReactNode;
 }
 
@@ -212,13 +221,15 @@ export function DropdownMenuItem({
   href,
   icon,
   tone,
+  checked,
   children,
   className,
   ...rest
 }: DropdownMenuItemProps) {
   const props = {
     className: cx('ui-opt', className),
-    role: 'menuitem',
+    role: checked === undefined ? 'menuitem' : 'menuitemcheckbox',
+    ...(checked === undefined ? {} : { 'aria-checked': checked }),
     tabIndex: -1,
     ...(tone ? { 'data-tone': tone } : {}),
   };

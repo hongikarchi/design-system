@@ -567,7 +567,7 @@
 			state: "default",
 			...p
 		};
-		return `<button type="button" ${attrs$29("button", v)}${v.state === "disabled" ? " disabled" : ""}${v.icon === "only" ? ` aria-label="${label}"` : ""}${more ? " " + more : ""}>${v.icon !== "none" ? icon$31(glyph) : ""}${v.icon !== "only" ? label : ""}</button>`;
+		return `<button type="button" ${attrs$29("button", v)}${v.state === "disabled" ? " disabled" : ""}${v.icon === "only" ? ` aria-label="${label}"` : ""}${more ? " " + more : ""}>${v.icon !== "none" && v.icon !== "end" ? icon$31(glyph) : ""}${v.icon !== "only" ? label : ""}${v.icon === "end" ? icon$31(glyph) : ""}</button>`;
 	};
 	UI.button = button;
 	var tagSigns = {
@@ -616,7 +616,8 @@
 			status,
 			selected: "false",
 			state: "default",
-			...p
+			...p,
+			size: p.size === "s" ? "s" : void 0
 		};
 		const word = statusWords$1[status] ?? status;
 		return `<button type="button" ${attrs$29("status-count", v)} data-value="${status}" aria-pressed="${v.selected}"${v.state === "disabled" ? " disabled" : ""}>${icon$31(statusSigns[status] ?? "circle")}<span class="ui-status-count__label">${word}</span><span class="ui-status-count__count">${UI.countWords(n)}</span></button>`;
@@ -863,6 +864,7 @@
 					icon: [
 						"none",
 						"start",
+						"end",
 						"only"
 					],
 					state: [
@@ -875,6 +877,7 @@
 				},
 				labels: {
 					start: "앞에",
+					end: "뒤에",
 					only: "아이콘만",
 					"danger-filled": "위험 (채움)"
 				},
@@ -1556,7 +1559,8 @@
 						"hover",
 						"focus",
 						"disabled"
-					]
+					],
+					size: ["m", "s"]
 				},
 				labels: {
 					filter: "거르기",
@@ -1589,7 +1593,10 @@
 					"line/hair",
 					"motion/fast"
 				],
-				render: (p) => p.type === "input" ? `<span ${attrs$29("chip", p)}>2026<button type="button" class="ui-chip__remove" aria-label="2026 지우기"${p.state === "disabled" ? " disabled" : ""}>${icon$31("close", "s")}</button></span>` : `<button type="button" ${attrs$29("chip", p)} data-toggle aria-pressed="${p.selected}"${p.state === "disabled" ? " disabled" : ""}>평면</button>`,
+				render: ({ size, ...v }, p = {
+					...v,
+					size: size === "s" ? "s" : void 0
+				}) => p.type === "input" ? `<span ${attrs$29("chip", p)}>2026<button type="button" class="ui-chip__remove" aria-label="2026 지우기"${p.state === "disabled" ? " disabled" : ""}>${icon$31("close", "s")}</button></span>` : `<button type="button" ${attrs$29("chip", p)} data-toggle aria-pressed="${p.selected}"${p.state === "disabled" ? " disabled" : ""}>평면</button>`,
 				stage: () => `<div class="demo-basics-row" style="flex-wrap:wrap" data-ui="chips">${[
 					"평면",
 					"단면",
@@ -1771,7 +1778,8 @@
 						"hover",
 						"focus",
 						"disabled"
-					]
+					],
+					size: ["m", "s"]
 				},
 				labels: {
 					status: "상태",
@@ -1805,6 +1813,8 @@
 					"color/info",
 					"type/label",
 					"type/small",
+					"space/1",
+					"space/2",
 					"space/3",
 					"space/4",
 					"size/control-s",
@@ -1851,6 +1861,7 @@
 					"color/surface",
 					"color/hover",
 					"color/ink",
+					"color/ink-2",
 					"color/line",
 					"color/cta",
 					"color/on-cta",
@@ -1858,6 +1869,7 @@
 					"type/title",
 					"type/body",
 					"type/small",
+					"space/1",
 					"radius/pill",
 					"line/hair"
 				],
@@ -5808,7 +5820,8 @@
 				rules: [
 					"조용한 바탕은 소식과 성공을 알릴 때 쓴다.",
 					"색 바탕은 사람이 무언가 해야 하거나 일이 실패했는데 그냥 지나칠 수 있을 때 쓴다.",
-					"색 바탕의 배너를 여러 개 쌓지 않는다."
+					"색 바탕의 배너를 여러 개 쌓지 않는다.",
+					"답해야 사라지는 알림에는 닫기를 두지 않고 버튼을 둔다."
 				],
 				diff: { toast: "스스로 사라지지 않는다" },
 				props: {
@@ -5819,13 +5832,15 @@
 						"danger"
 					],
 					ground: ["quiet", "tinted"],
-					"has-action": ["true", "false"]
+					"has-action": ["true", "false"],
+					closable: ["true", "false"]
 				},
 				labels: {
 					ground: "바탕",
 					quiet: "조용하게",
 					tinted: "상태 색",
-					"has-action": "버튼"
+					"has-action": "버튼",
+					closable: "닫기"
 				},
 				parts: {
 					아이콘: "icon",
@@ -5863,7 +5878,10 @@
 					"motion/fast"
 				],
 				wide: true,
-				render: (p) => `<div ${attrs$25("banner", p)} role="status" data-ui="banner">${icon$27({
+				render: (p) => `<div ${attrs$25("banner", {
+					...p,
+					closable: p.closable === "false" ? "false" : void 0
+				})} role="status" data-ui="banner">${icon$27({
 					info: "info",
 					success: "check-circle",
 					warn: "alert",
@@ -5888,7 +5906,7 @@
 					success: "접수 번호 0412",
 					warn: "내일 18시에 닫힙니다.",
 					danger: "연결을 확인해 주세요."
-				}[p.type]}</span>`}</p><button type="button" class="ui-banner__close" aria-label="닫기">${icon$27("close", "s")}</button></div>`,
+				}[p.type]}</span>`}</p>${p.closable === "false" ? "" : `<button type="button" class="ui-banner__close" aria-label="닫기">${icon$27("close", "s")}</button>`}</div>`,
 				stage: () => `<div style="width:100%;display:grid;place-items:center;min-height:3.75rem" data-ui="banner-demo">${UI.items.get("banner").render({
 					type: "info",
 					"has-action": "true"
@@ -9487,9 +9505,14 @@
 			"A-001"
 		]
 	];
-	var topTabs = (p) => {
-		const id = UI.uid("tabs");
-		return `<div ${attrs$20("top-tabs", p)} data-ui="tabs"><div class="ui-top-tabs__list" role="tablist" aria-label="도면 종류">${kinds.map(([t], i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${t}</button>`).join("")}</div>${kinds.map(([, g, name, no], i) => `<div class="ui-top-tabs__panel" role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}"${i ? " hidden" : ""}><span class="demo-navigation-sheet"><i>${pic$9(g)}</i><span><b>${name}</b><span>${no}</span></span></span></div>`).join("")}</div>`;
+	var topTabs = ({ panel, badge, ...v }) => {
+		const id = UI.uid("tabs"), bare = panel === "none";
+		const mark = (i) => badge !== "true" || i === 1 ? "" : i ? "<span class=\"ui-top-tabs__dot\"><span class=\"ui-vh\"> 새 소식</span></span>" : `<span class="ui-top-tabs__count">${UI.countWords(12)}</span>`;
+		return `<div ${attrs$20("top-tabs", {
+			...v,
+			panel: bare ? "none" : void 0,
+			badge: badge === "true" ? "true" : void 0
+		})}${bare ? "" : " data-ui=\"tabs\""}><div class="ui-top-tabs__list" role="tablist" aria-label="도면 종류">${kinds.map(([t], i) => `<button type="button" role="tab" id="${id}-t${i}" ${bare ? "" : ` aria-controls="${id}-p${i}"`} aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${t}${mark(i)}</button>`).join("")}</div>${(bare ? [] : kinds).map(([, g, name, no], i) => `<div class="ui-top-tabs__panel" role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}"${i ? " hidden" : ""}><span class="demo-navigation-sheet"><i>${pic$9(g)}</i><span><b>${name}</b><span>${no}</span></span></span></div>`).join("")}</div>`;
 	};
 	var menuPlaces = [
 		["home", "홈"],
@@ -9896,16 +9919,24 @@
 						"default",
 						"hover",
 						"focus"
-					]
+					],
+					panel: ["shown", "none"],
+					badge: ["false", "true"]
 				},
 				labels: {
 					underline: "밑줄",
-					boxed: "상자"
+					boxed: "상자",
+					panel: "내용 칸",
+					shown: "함께",
+					none: "탭 줄만",
+					badge: "수와 점"
 				},
 				parts: {
 					"탭 줄": "tab-list",
 					탭: "tab",
 					"지금 표시": "indicator",
+					수: "count",
+					"새 소식 점": "dot",
 					내용: "panel"
 				},
 				slots: { children: "panel" },
@@ -9914,10 +9945,13 @@
 					"color/recessed",
 					"color/press",
 					"color/ink",
+					"color/ink-2",
 					"color/ink-3",
 					"color/line",
+					"color/accent",
 					"color/focus",
 					"type/body",
+					"type/small",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -9925,6 +9959,7 @@
 					"size/control",
 					"radius/s",
 					"radius/m",
+					"radius/pill",
 					"line/hair",
 					"line/strong",
 					"motion/fast"
@@ -14853,14 +14888,25 @@
 			}
 		};
 	}
+	var commitWords = {
+		commit: "커밋",
+		branch: "가지",
+		head: "지금 받아 둔 커밋"
+	};
 	/** What a row says to a screen reader: the message, then the branches, the checked-out mark, the date and the id. */
-	var spoken = (c) => [
-		c.message,
-		...(c.refs || []).map((n) => `가지 ${n}`),
-		c.head ? "지금 받아 둔 커밋" : "",
-		c.date,
-		`커밋 ${c.id.slice(0, 7)}`
-	].filter(Boolean).join(", ");
+	var spoken = (c, words = {}) => {
+		const w = {
+			...commitWords,
+			...words
+		};
+		return [
+			c.message,
+			...(c.refs || []).map((n) => `${w.branch} ${n}`),
+			c.head ? w.head : "",
+			c.date,
+			`${w.commit} ${c.id.slice(0, 7)}`
+		].filter(Boolean).join(", ");
+	};
 	// src/lib/ui/topics/code.ts
 	var { icon: icon$16, attrs: attrs$14, esc: esc$4, $$: $$$14, on: on$16 } = UI;
 	var change = [{
@@ -18026,13 +18072,18 @@
 					auto: "창 폭 따라"
 				},
 				parts: {
+					로고: "logo",
 					제목: "heading",
 					단: "column",
 					"아래 줄": "foot"
 				},
 				slots: {
 					children: "column",
-					props: ["heading", "foot"]
+					props: [
+						"logo",
+						"heading",
+						"foot"
+					]
 				},
 				tokens: [
 					"color/ground",
@@ -18042,6 +18093,7 @@
 					"type/body",
 					"space/5",
 					"size/hit-touch",
+					"size/logo",
 					"radius/s",
 					"line/hair",
 					"screen/column",

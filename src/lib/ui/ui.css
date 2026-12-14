@@ -280,6 +280,7 @@ svg {
   color: var(--color-ink-3);
 }
 .ui-sep {
+  display: block;
   height: 0;
   margin: var(--space-1) calc(-1 * var(--space-1));
   border: 0;

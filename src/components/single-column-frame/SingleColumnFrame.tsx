@@ -14,6 +14,9 @@ import { cx, dataProps } from '../../lib/ui/react';
 export interface SingleColumnFrameProps extends HTMLAttributes<HTMLDivElement> {
   /** The form: `pc` (the default), `phone`, or `auto` (phone below `--screen-pc-from`, PC from it up). */
   form?: 'pc' | 'phone' | 'auto';
+  /** The product's own mark over the title: an `<img>` or an `<svg>`, drawn `--size-logo` high. Give it its name
+      (`alt`), or an empty one when the title says it. */
+  logo?: ReactNode;
   /** The screen's title, drawn first as its `h1` (로그인, 가입). Not drawn when not given. */
   heading?: ReactNode;
   /** A line under the column's content, such as the way to the other screen (처음이면 가입하기). Not drawn when not
@@ -29,6 +32,7 @@ const given = (node: ReactNode): boolean =>
 
 export function SingleColumnFrame({
   form = 'pc',
+  logo,
   heading,
   foot,
   children,
@@ -38,6 +42,7 @@ export function SingleColumnFrame({
   return (
     <div className={cx('ui-single-column-frame', className)} {...dataProps({ form })} {...rest}>
       <main className="ui-single-column-frame__column">
+        {given(logo) && <div className="ui-single-column-frame__logo">{logo}</div>}
         {given(heading) && <h1 className="ui-single-column-frame__heading">{heading}</h1>}
         {children}
         {given(foot) && <p className="ui-single-column-frame__foot">{foot}</p>}

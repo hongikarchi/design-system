@@ -29,3 +29,10 @@ test('an open list is shown', () => {
   expect(html).toContain('aria-expanded="true"');
   expect(html).not.toContain('hidden=""');
 });
+
+test('a select without a visible label is named by aria-label', () => {
+  const html = renderToStaticMarkup(<Select aria-label="용지" options={sizes} />);
+  const id = /<span id="([^"]+)" hidden="">용지<\/span>/.exec(html)![1]!;
+  expect(html).toContain(`aria-labelledby="${id} ${id.replace(/label$/, 'value')}"`);
+  expect(html).toContain(`role="listbox" hidden="" aria-labelledby="${id}"`);
+});

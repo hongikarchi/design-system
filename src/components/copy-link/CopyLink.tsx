@@ -18,6 +18,10 @@ export interface CopyLinkProps extends Omit<HTMLAttributes<HTMLElement>, 'childr
   url: string;
   /** Called after a press: `true` when the address is on the clipboard. */
   onCopied?: (ok: boolean) => void;
+  /** The button's words; by default 링크 복사 (`button`) or 복사 (`field`). A string, as it is read out. */
+  label?: string;
+  /** The words shown for a moment once it is copied; by default 복사됨. */
+  copiedLabel?: string;
   /** How long 복사됨 stays, in ms (1600, as the registry). */
   duration?: number;
 }
@@ -27,6 +31,8 @@ export function CopyLink({
   state = 'default',
   url,
   onCopied,
+  label = type === 'button' ? '링크 복사' : '복사',
+  copiedLabel = '복사됨',
   duration = 1600,
   className,
   onClick,
@@ -67,7 +73,7 @@ export function CopyLink({
         {...rest}
       >
         {uiIcon(done ? 'check' : 'link')}
-        <span className="ui-copy-link__label">{done ? '복사됨' : '링크 복사'}</span>
+        <span className="ui-copy-link__label">{done ? copiedLabel : label}</span>
       </button>
     );
   return (
@@ -87,7 +93,7 @@ export function CopyLink({
       />
       <button type="button" className="ui-copy-link__button" onClick={press}>
         {uiIcon(done ? 'check' : 'copy')}
-        <span className="ui-copy-link__label">{done ? '복사됨' : '복사'}</span>
+        <span className="ui-copy-link__label">{done ? copiedLabel : label}</span>
       </button>
     </div>
   );

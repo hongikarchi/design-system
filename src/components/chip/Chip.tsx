@@ -17,6 +17,8 @@ export interface ChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>,
   onSelectedChange?: (selected: 'false' | 'true') => void;
   /** A shown state, for pictures; `disabled` also disables the chip. */
   state?: 'default' | 'hover' | 'focus' | 'disabled';
+  /** `s` is lower and closer, for a narrow column where several must stand on one line. */
+  size?: 'm' | 's';
   /** Called when the remove button of an input chip is pressed. */
   onRemove?: () => void;
   /** The remove button's name; by default the label and "지우기". */
@@ -31,6 +33,7 @@ export function Chip({
   defaultSelected = 'false',
   onSelectedChange,
   state = 'default',
+  size = 'm',
   onRemove,
   removeLabel,
   children,
@@ -42,7 +45,7 @@ export function Chip({
   const [own, setOwn] = useState(defaultSelected);
   const on = selected ?? own;
   const off = disabled || state === 'disabled';
-  const data = dataProps({ type, selected: on, state });
+  const data = dataProps({ type, selected: on, state, size: size === 's' ? size : undefined });
   if (type === 'input')
     return (
       <span className={cx('ui-chip', className)} {...data}>

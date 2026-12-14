@@ -115,12 +115,29 @@ export interface BottomSheetOptionProps extends Omit<
   'type'
 > {
   icon?: string;
+  /** `danger` for an option that removes something; put it last, after a Divider. */
+  tone?: 'danger';
+  /** An option that is turned on and off, with a tick while it is on. */
+  checked?: boolean;
   children?: ReactNode;
 }
 
-export function BottomSheetOption({ icon, children, className, ...rest }: BottomSheetOptionProps) {
+export function BottomSheetOption({
+  icon,
+  tone,
+  checked,
+  children,
+  className,
+  ...rest
+}: BottomSheetOptionProps) {
   return (
-    <button type="button" className={cx('ui-opt', className)} {...rest}>
+    <button
+      type="button"
+      className={cx('ui-opt', className)}
+      {...(tone ? { 'data-tone': tone } : {})}
+      {...(checked === undefined ? {} : { role: 'checkbox', 'aria-checked': checked })}
+      {...rest}
+    >
       {icon && uiIcon(icon)}
       {children}
     </button>
