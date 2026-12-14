@@ -32,6 +32,25 @@ test('the root matches the registry for the defaults and every single-prop varia
   expect(matchRegistry('diff-view', (p) => <DiffView files={files} {...p} />)).toEqual([]);
 });
 
+test('the head cuts the folders, keeps the file name whole, and counts the changed lines', () => {
+  const html = renderToStaticMarkup(<DiffView files={files} state="collapsed" />);
+  expect(html).toContain(
+    '<span class="ui-diff-view__folder">ui/</span><span class="ui-diff-view__name">button.css</span>',
+  );
+  expect(html).toContain('<span data-kind="add">+2</span> <span data-kind="del">−1</span>');
+  const bare = renderToStaticMarkup(<DiffView files={[{ path: 'README.md', lines: [] }]} />);
+  expect(bare).not.toContain('ui-diff-view__folder');
+});
+
+test('a changed line says so in words, a kept one does not', () => {
+  const html = renderToStaticMarkup(
+    <DiffView files={files.slice(0, 1)} addedLabel="Added" removedLabel="Removed" />,
+  );
+  expect(html.match(/class="ui-vh"/g)).toHaveLength(2);
+  expect(html).toContain('<span class="ui-vh">Added</span>');
+  expect(html).toContain('<span class="ui-vh">Removed</span>');
+});
+
 test('the whole markup is the registry markup, unified, split and collapsed', () => {
   for (const v of registryVariants('diff-view')) {
     const got = renderToStaticMarkup(<DiffView files={files} {...v.changed} />);

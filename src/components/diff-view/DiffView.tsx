@@ -22,7 +22,8 @@ export interface DiffFile {
   lines: DiffLine[];
 }
 
-/** 바뀐 내용 (Diff view): a change file by file, a head per file over its numbered lines; a removed line has a minus
+/** 바뀐 내용 (Diff view): a change file by file, a head per file (its path and how many lines were added and removed)
+    over its numbered lines; a removed line has a minus
     and the danger ground, an added one a plus and the ok ground. Registry: `diff-view` in src/lib/ui/topics/code.ts. */
 export interface DiffViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** Unified lists the lines in one column; split puts the old file at the left and the new at the right. */
@@ -32,15 +33,43 @@ export interface DiffViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
   files: DiffFile[];
   /** The words of the uncommitted mark. */
   uncommittedLabel?: ReactNode;
+  /** What a screen reader hears before an added line. */
+  addedLabel?: string;
+  /** What a screen reader hears before a removed line. */
+  removedLabel?: string;
 }
+
+type Words = Record<string, string | undefined>;
 
 const signs: Record<string, string> = { add: '+', del: '-', same: '', gap: '' };
 const No = ({ n }: { n?: number }) => <span className="ui-diff-view__no">{n ?? ''}</span>;
-const Sign = ({ kind }: { kind: string }) => (
-  <span className="ui-diff-view__sign" aria-hidden="true">
-    {signs[kind]}
+const Sign = ({ kind, words }: { kind: string; words: Words }) => (
+  <span className="ui-diff-view__sign">
+    <span aria-hidden="true">{signs[kind]}</span>
+    {words[kind] && <span className="ui-vh">{words[kind]}</span>}
   </span>
 );
+
+/** The path in two parts: the folders, cut when the head is narrow, and the file name. */
+function Path({ path }: { path: string }) {
+  const at = path.lastIndexOf('/') + 1;
+  return (
+    <span className="ui-diff-view__path">
+      {at > 0 && <span className="ui-diff-view__folder">{path.slice(0, at)}</span>}
+      <span className="ui-diff-view__name">{path.slice(at)}</span>
+    </span>
+  );
+}
+
+/** How many lines the file's change adds and removes. */
+function Count({ lines }: { lines: DiffLine[] }) {
+  const of = (kind: DiffLine['kind']) => lines.filter((l) => l.kind === kind).length;
+  return (
+    <span className="ui-diff-view__count">
+      <span data-kind="add">{`+${of('add')}`}</span> <span data-kind="del">{`−${of('del')}`}</span>
+    </span>
+  );
+}
 const Text = ({ text }: { text: string }) => <span className="ui-diff-view__text">{text}</span>;
 const Gap = ({ line }: { line: DiffLine }) => (
   <div className="ui-diff-view__row" data-kind="gap">
@@ -72,24 +101,32 @@ export function splitRows(lines: DiffLine[]): ([DiffLine | null, DiffLine | null
   return rows;
 }
 
-const Half = ({ line, side }: { line: DiffLine | null; side: 'old' | 'new' }) =>
+const Half = ({
+  line,
+  side,
+  words,
+}: {
+  line: DiffLine | null;
+  side: 'old' | 'new';
+  words: Words;
+}) =>
   line ? (
     <span className="ui-diff-view__half" data-kind={line.kind}>
       <No n={line[side]} />
-      <Sign kind={line.kind} />
+      <Sign kind={line.kind} words={words} />
       <Text text={line.text} />
     </span>
   ) : (
     <span className="ui-diff-view__half" data-kind="none" />
   );
 
-function Lines({ lines, split }: { lines: DiffLine[]; split: boolean }) {
+function Lines({ lines, split, words }: { lines: DiffLine[]; split: boolean; words: Words }) {
   if (split)
     return splitRows(lines).map((r, i) =>
       Array.isArray(r) ? (
         <div key={i} className="ui-diff-view__row">
-          <Half line={r[0]} side="old" />
-          <Half line={r[1]} side="new" />
+          <Half line={r[0]} side="old" words={words} />
+          <Half line={r[1]} side="new" words={words} />
         </div>
       ) : (
         <Gap key={i} line={r} />
@@ -102,7 +139,7 @@ function Lines({ lines, split }: { lines: DiffLine[]; split: boolean }) {
       <div key={i} className="ui-diff-view__row" data-kind={l.kind}>
         <No n={l.old} />
         <No n={l.new} />
-        <Sign kind={l.kind} />
+        <Sign kind={l.kind} words={words} />
         <Text text={l.text} />
       </div>
     ),
@@ -114,6 +151,8 @@ export function DiffView({
   state = 'default',
   files,
   uncommittedLabel = '커밋 안 됨',
+  addedLabel = '더한 줄',
+  removedLabel = '지운 줄',
   className,
   ...rest
 }: DiffViewProps) {
@@ -132,11 +171,16 @@ export function DiffView({
               onClick={() => setOpen((o) => ({ ...o, [key]: !isOpen }))}
             >
               {uiIcon('chevron-right')}
-              <span className="ui-diff-view__path">{f.path}</span>
+              <Path path={f.path} />
+              <Count lines={f.lines} />
               {f.uncommitted && <Tag tone="warn">{uncommittedLabel}</Tag>}
             </button>
             <div className="ui-diff-view__lines" hidden={!isOpen}>
-              <Lines lines={f.lines} split={layout === 'split'} />
+              <Lines
+                lines={f.lines}
+                split={layout === 'split'}
+                words={{ add: addedLabel, del: removedLabel }}
+              />
             </div>
           </section>
         );

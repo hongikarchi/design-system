@@ -332,6 +332,7 @@ export const basics: Topic = {
         'space/1',
         'space/2',
         'space/3',
+        'space/4',
         'radius/m',
         'line/hair',
       ],

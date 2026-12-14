@@ -453,6 +453,7 @@
             "space/1",
             "space/2",
             "space/3",
+            "space/4",
             "radius/m",
             "line/hair"
           ]
@@ -11466,6 +11467,9 @@
             "파일": "file",
             "파일 머리": "file-header",
             "경로": "path",
+            "폴더": "folder",
+            "파일 이름": "name",
+            "바뀐 줄 수": "count",
             "커밋 안 됨": "uncommitted",
             "줄": "line",
             "줄 번호": "line-number",
@@ -11474,15 +11478,24 @@
           },
           "slots": {},
           "tokens": [
+            "color/surface",
+            "color/ground-2",
+            "color/recessed",
             "color/hover",
+            "color/ink-2",
             "color/ink-3",
             "color/line",
+            "color/ok",
+            "color/danger",
             "color/ok-subtle",
             "color/danger-subtle",
             "type/label",
+            "font/sans",
             "font/mono",
             "space/1",
             "space/2",
+            "space/3",
+            "radius/m",
             "line/hair",
             "motion/fast"
           ]
