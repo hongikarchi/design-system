@@ -9,6 +9,7 @@ export interface Notice {
   text: string;
 }
 const root = path.resolve(import.meta.dirname, '..', '..');
+const MADE_FROM = 'src/lib/ui/LICENSES';
 const read = (file: string): string => fs.readFileSync(path.join(root, file), 'utf8');
 
 /** The licence among the files of a folder. */
@@ -62,7 +63,11 @@ export async function writeNotices(folder: string, more: Notice[]): Promise<void
     ...more,
     ...packagesOf('server'),
     ...packagesOf('.'),
-    { name: 'Lucide icons', text: read('src/lib/ui/LICENSES/lucide.txt') },
+    // what the parts were made from: every notice that lies there, so that a new one is not forgotten
+    ...fs.readdirSync(path.join(root, MADE_FROM)).map((file) => ({
+      name: `${path.parse(file).name} (the look of the parts)`,
+      text: read(`${MADE_FROM}/${file}`),
+    })),
     ...[
       ['Inter', 'inter'],
       ['JetBrains Mono', 'jetbrains-mono'],
