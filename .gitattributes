@@ -17,6 +17,7 @@
 *.webp binary
 *.avif binary
 *.ico binary
+*.icns binary
 *.pdf binary
 *.mp4 binary
 *.mov binary

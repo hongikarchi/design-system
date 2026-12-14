@@ -168,6 +168,11 @@ export class Writes {
     };
   }
 
+  /** Once every write and preview asked for so far has ended. */
+  async settled(): Promise<void> {
+    await Promise.all(this.#queue.values());
+  }
+
   /** The first step with `dry_run`, the second with `preview`, a refusal with neither. */
   run(request: WriteRequest): Promise<Preview | Written> {
     const { dry_run: dry, preview } = request.input;

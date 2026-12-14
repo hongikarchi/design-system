@@ -1,0 +1,88 @@
+name: Release
+
+# Builds the program for Windows and macOS and keeps the files with the run, for 14 days. Started by hand only: nothing
+# is released and no tag starts it. What publishing needs first is in docs/adr/ADR-010-the-packed-program.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # the preset brings its history, from which an older version's values are read
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: node scripts/program/build-windows.ts --installer
+      - run: node scripts/check/packed-program.ts --shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures-windows
+          path: _check_shots/packed-*.png
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DesignSystem-windows
+          retention-days: 14
+          path: |
+            release/windows/installer/*-Setup.exe
+            release/windows/installer/*-Portable.zip
+
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: node scripts/program/build-mac.ts
+
+      # As Finder opens it: the window comes, the server answers with the preset it brought, and nothing stays behind.
+      - name: Open the app once
+        run: |
+          open "release/mac/Design System.app"
+          api=http://127.0.0.1:47180/api/v1
+          for i in $(seq 60); do curl -sf -o /dev/null "$api/ai_access" && break; sleep 1; done
+          curl -sf -X POST -H 'content-type: application/json' -d '{}' "$api/list_presets" | tee presets.json
+          grep -q "\"version\":\"$(git rev-parse HEAD)\"" presets.json
+          curl -sf http://127.0.0.1:47180/templates | grep -q '<div id="root">'
+          sleep 5
+          screencapture -x window.png
+          osascript -e 'tell application "Design System" to quit'
+          for i in $(seq 20); do pgrep -f design-system-server > /dev/null || break; sleep 1; done
+          if pgrep -fl 'design-system-server|DesignSystem'; then echo "still running"; exit 1; fi
+          codesign --verify --deep --strict "release/mac/Design System.app"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: picture-mac
+          path: window.png
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DesignSystem-mac
+          retention-days: 14
+          path: |
+            release/mac/DesignSystem.dmg
+            release/mac/DesignSystem-mac.zip

@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
 import path from 'node:path';
+import { refuse } from '../errors.ts';
 import { keepListing, keptListing, type Listing } from './listing.ts';
 import { checkedOut, commitAt, gitFolder } from './repository.ts';
 
@@ -13,14 +14,20 @@ const env = Object.fromEntries(
 /** A git that has not answered by then never will: it waits for something nobody gives it. */
 const LONGEST = 30_000;
 
+const noGit = (): Error =>
+  refuse('git_missing', 'Git is not on this PC, or not where programs are looked for.');
+
 /** What git prints, or null when it fails. No optional locks: a read must not disturb the person's own git. */
 function git(folder: string, ...args: string[]): Promise<string | null> {
-  return new Promise((done) => {
+  return new Promise((done, failed) => {
     execFile(
       'git',
       ['--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', folder, ...args],
       { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, env, windowsHide: true, timeout: LONGEST },
-      (error, out) => done(error ? null : out),
+      (error, out) => {
+        if ((error as NodeJS.ErrnoException | null)?.code === 'ENOENT') failed(noGit());
+        else done(error ? null : out);
+      },
     );
   });
 }

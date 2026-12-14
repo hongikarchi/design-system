@@ -9,6 +9,7 @@ import { Radio } from '../components/radio/Radio';
 import { TextField } from '../components/text-field/TextField';
 import { api, type ApiError } from '../lib/program/api';
 import { asApiError, getSession, readProjects } from '../lib/program/session';
+import { inWindow, pickFolder } from '../lib/program/shell';
 import type { DialogProps } from './dialog';
 
 export default function LinkProject({ open, done, control }: DialogProps) {
@@ -35,6 +36,12 @@ export default function LinkProject({ open, done, control }: DialogProps) {
       if (why.code === 'part_required') setPart(why.list[0]);
       setBusy(false);
     }
+  };
+  const pick = async () => {
+    const folder = await pickFolder();
+    if (folder === null) return;
+    setPath(folder);
+    setError(undefined);
   };
   return (
     <Modal
@@ -74,6 +81,13 @@ export default function LinkProject({ open, done, control }: DialogProps) {
           if (e.key === 'Enter' && path.trim() && !busy && !wrong && !linked) void link();
         }}
       />
+      {inWindow() && (
+        <div>
+          <Button variant="secondary" onClick={() => void pick()}>
+            폴더 고르기
+          </Button>
+        </div>
+      )}
       {parts.length > 0 && (
         <fieldset>
           <legend>{error!.message} 하나를 고르세요</legend>

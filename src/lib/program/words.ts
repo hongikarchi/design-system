@@ -21,6 +21,7 @@ const said: Record<Exclude<ErrorCode, 'invalid_value'>, string> = {
   project_not_found: '연결된 프로젝트가 아닙니다.',
   root_missing: '프로젝트 폴더를 찾을 수 없습니다.',
   not_a_repository: '이 폴더가 없거나, git 저장소 안에 있지 않습니다. 폴더의 전체 경로를 넣으세요.',
+  git_missing: '이 PC에 git이 없습니다. git을 설치하고 프로그램을 다시 열어 주세요.',
   part_required: '이 저장소에는 웹 부분이 여러 개 있습니다.',
   already_linked: '이미 연결한 프로젝트입니다',
   no_layout: '이 프로젝트에는 아직 바꿀 디자인 시스템이 없습니다.',

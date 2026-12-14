@@ -1,6 +1,6 @@
 {
   "name": "design-system",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -33,7 +33,9 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
+    "esbuild": "0.28.2",
     "playwright": "1.66.0",
+    "postject": "1.0.0-alpha.6",
     "prettier": "3.10.2",
     "typescript": "7.0.2",
     "vite": "8.4.2",

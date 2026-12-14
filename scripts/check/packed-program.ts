@@ -1,0 +1,248 @@
+// Opens the packed Windows program as a person does and drives its window: the page, a project linked through the
+// system's folder dialog, a value written, a second start, a taken port, an end that leaves nothing running, also when
+// the window is killed. Ports and settings are the check's own, so that the person's program is not touched.
+//
+//   node scripts/program/build-windows.ts
+//   node scripts/check/packed-program.ts [<DesignSystem.exe>] [--shots]
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
+import fs from 'node:fs';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { chromium, type Browser, type Page } from 'playwright';
+import { ROOT, SHOTS } from './edge.ts';
+
+const given = process.argv.slice(2).find((one) => !one.startsWith('--'));
+const exe = path.resolve(given ?? path.join(ROOT, 'release/windows/app/DesignSystem.exe'));
+if (!fs.existsSync(exe))
+  throw new Error(`${exe} is not there: node scripts/program/build-windows.ts`);
+
+const fails: string[] = [];
+let n = 0;
+function ok(cond: unknown, what: string): void {
+  n += 1;
+  console.log((cond ? 'ok   ' : 'FAIL ') + what);
+  if (!cond) fails.push(what);
+}
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+const until = async (what: () => unknown, ms = 30000): Promise<boolean> => {
+  for (const end = Date.now() + ms; Date.now() < end; await wait(200))
+    if (await what()) return true;
+  return false;
+};
+const freePort = (): Promise<number> =>
+  new Promise((done) => {
+    const s = net.createServer().listen(0, '127.0.0.1', () => {
+      const { port } = s.address() as net.AddressInfo;
+      s.close(() => done(port));
+    });
+  });
+const powershell = (script: string): string =>
+  execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], {
+    encoding: 'utf8',
+    windowsHide: true,
+  }).trim();
+
+const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'design-system-packed-')));
+const root = path.join(temp, '한글 폴더', 'trial-site');
+const data = path.join(temp, 'settings');
+const CSS = path.join(root, 'src/tokens/tokens.css');
+fs.mkdirSync(path.dirname(CSS), { recursive: true });
+fs.writeFileSync(CSS, ':root {\n  --color-accent: #d0664a;\n}\n');
+const git = (...args: string[]) =>
+  execFileSync('git', [
+    '-c',
+    'user.name=check',
+    '-c',
+    'user.email=check@example.com',
+    '-C',
+    root,
+    ...args,
+  ]);
+git('init', '-q', '-b', 'main');
+git('add', '-A');
+git('commit', '-q', '-m', 'start');
+
+const port = await freePort();
+const debug = await freePort();
+/** Without Node, npm or anything of this repository on the way programs are looked for. */
+const env: NodeJS.ProcessEnv = {
+  ...process.env,
+  PATH: (process.env.PATH ?? '')
+    .split(';')
+    .filter((one) => !/nodejs|node_modules|npm/i.test(one))
+    .join(';'),
+  DESIGN_SYSTEM_PORT: String(port),
+  DESIGN_SYSTEM_DATA: data,
+  WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${debug}`,
+};
+const open = (...args: string[]): ChildProcess => spawn(exe, args, { env, stdio: 'ignore' });
+/** The processes of this copy: the window, its server and the browser of this check's settings. */
+const running = (): string[] =>
+  powershell(
+    `Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like '${path.dirname(exe)}\\*' -or $_.CommandLine -like '*${temp}*' } | Where-Object { $_.ProcessId -ne $PID -and $_.Name -ne 'powershell.exe' } | ForEach-Object { $_.Name }`,
+  )
+    .split(/\r?\n/)
+    .filter(Boolean);
+async function attach(): Promise<{ browser: Browser; page: Page }> {
+  let browser: Browser | undefined;
+  await until(async () => {
+    browser = await chromium.connectOverCDP(`http://127.0.0.1:${debug}`).catch(() => undefined);
+    return browser;
+  });
+  const context = browser!.contexts()[0]!;
+  await until(() => context.pages().some((one) => one.url().startsWith('http://127.0.0.1')));
+  const page = context.pages().find((one) => one.url().startsWith('http://127.0.0.1'))!;
+  await page.waitForSelector('#projHead *', { timeout: 30000 });
+  return { browser: browser!, page };
+}
+const shot = async (page: Page, name: string) => {
+  if (!process.argv.includes('--shots')) return;
+  fs.mkdirSync(SHOTS, { recursive: true });
+  // a window behind others may not be drawn: the picture is for a person, the check goes on without it
+  await page
+    .screenshot({ path: path.join(SHOTS, `packed-${name}.png`), timeout: 8000 })
+    .catch(() => console.log(`     no picture of ${name}`));
+};
+const MENU = '#projMenu [aria-haspopup]';
+
+let program = open();
+try {
+  let { browser, page } = await attach();
+  ok(
+    page.url() === `http://127.0.0.1:${port}/`,
+    'the window shows the program, without Node on the PC',
+  );
+  const width = Number(await page.evaluate('innerWidth'));
+  ok(width >= 1024, `it is wide enough for the columns: ${width}`);
+  ok(
+    (await page.evaluate(`fetch('/mcp', { method: 'POST' }).then((r) => r.status)`)) !== 404,
+    'agents reach it at the same address',
+  );
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.reload();
+  await page
+    .locator('#projMenu', { hasText: '연결한 프로젝트가 없습니다' })
+    .waitFor({ state: 'attached' });
+
+  // the folder dialog, answered as a person would
+  await page.click(MENU);
+  await page.click('#projMenu [data-ask="link"]');
+  await page.getByRole('button', { name: '폴더 고르기' }).click();
+  powershell(`
+    Add-Type -Namespace Win -Name Dialog -MemberDefinition @'
+      [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string type, string title);
+      [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+      [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr dialog, int id);
+      [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr SendMessage(IntPtr window, int message, IntPtr w, string text);
+      [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, int message, IntPtr w, IntPtr l);
+'@
+    $dialog = [IntPtr]::Zero
+    for ($i = 0; $i -lt 60 -and $dialog -eq [IntPtr]::Zero; $i++) { Start-Sleep -Milliseconds 250; $dialog = [Win.Dialog]::FindWindow('#32770', '연결할 프로젝트 폴더') }
+    $owner = 0; [void][Win.Dialog]::GetWindowThreadProcessId($dialog, [ref]$owner)
+    if ($owner -ne ${program.pid}) { throw 'no folder dialog of this program' }
+    Start-Sleep -Milliseconds 700
+    $name = [Win.Dialog]::GetDlgItem($dialog, 1152)
+    [void][Win.Dialog]::SendMessage($name, 0x000C, [IntPtr]::Zero, '${root}')
+    [void][Win.Dialog]::PostMessage([Win.Dialog]::GetDlgItem($dialog, 1), 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero)
+  `);
+  const field = page.locator('#dialogs input');
+  ok(
+    await until(async () => (await field.inputValue()) === root, 10000),
+    'the system dialog gives the chosen folder, Korean names included',
+  );
+  await page.locator('#dialogs').getByRole('button', { name: '연결', exact: true }).click();
+  await page.locator('#projHead', { hasText: 'trial-site' }).waitFor();
+  await shot(page, 'overview');
+
+  // a write, and a part of the preset it brought with it
+  const api = (name: string, input: object) =>
+    page.evaluate(
+      `fetch('/api/v1/${name}', { method: 'POST', headers: { 'content-type': 'application/json' }, body: ${JSON.stringify(JSON.stringify(input))} }).then((r) => r.json())`,
+    ) as Promise<{ preview: string; files: unknown[]; code?: string; version?: string }>;
+  const write = async (name: string, input: object) => {
+    const { preview, code } = await api(name, { ...input, dry_run: true });
+    return code ?? (await api(name, { ...input, preview })).files.length;
+  };
+  const changes = [{ name: '--color-accent', value: '#336699' }];
+  await write('update_value', { project: 'trial-site', changes });
+  ok(fs.readFileSync(CSS, 'utf8').includes('#336699'), 'a value is written into the folder');
+  const added = await write('create_part', {
+    project: 'trial-site',
+    preset: 'office',
+    part: 'link',
+  });
+  ok(
+    Number(added) > 100 && fs.existsSync(path.join(root, 'src/components/link/Link.tsx')),
+    'a part comes from the preset inside the program',
+  );
+  const [preset] = (await api('list_presets', {})) as unknown as { version: string }[];
+  ok(
+    /^[\da-f]{40}$/.test(preset!.version),
+    `the preset knows its version: ${preset!.version.slice(0, 7)}`,
+  );
+
+  // an older version of the preset: its values are read from the history that is packed
+  const older = execFileSync(
+    'git',
+    ['-C', ROOT, 'log', '-2', '--format=%H', '--', 'src/tokens/ui/tokens.raw.css'],
+    { encoding: 'utf8' },
+  ).split('\n')[1]!;
+  const held = execFileSync(
+    'git',
+    [
+      '-C',
+      path.join(path.dirname(exe), 'program/preset'),
+      'show',
+      `${older}:src/tokens/ui/tokens.raw.css`,
+    ],
+    { encoding: 'utf8' },
+  );
+  ok(held.includes('--raw-'), `and what an older one held (${older.slice(0, 7)})`);
+  ok(!errors.length, 'no error on the page: ' + errors.join('; ').slice(0, 300));
+
+  // a second start
+  const second = open();
+  ok(await until(() => second.exitCode !== null, 15000), 'a second start ends at once');
+  ok(running().filter((one) => one === 'DesignSystem.exe').length === 1, 'and one program runs');
+
+  // closed as by the window's cross
+  await browser.close();
+  open('--quit');
+  ok(await until(() => program.exitCode !== null, 20000), 'closing the window ends the program');
+  ok(
+    await until(() => !running().length, 20000),
+    'and leaves nothing running: ' + running().join(', '),
+  );
+
+  // another program has the port
+  const other = net.createServer((socket) => socket.end()).listen(port, '127.0.0.1');
+  await wait(300);
+  program = open();
+  ({ browser, page } = await attach());
+  await page.getByText('AI 연결이 꺼져 있습니다').first().waitFor();
+  await shot(page, 'port-taken');
+  ok(
+    (await page.locator('#canvas').innerText()).includes(`${port} 포트`),
+    'with the port taken the window opens all the same and says why',
+  );
+  await browser.close();
+  other.close();
+
+  // killed, not closed
+  program.kill('SIGKILL');
+  ok(
+    await until(() => !running().length, 20000),
+    'killed, it takes its server with it: ' + running().join(', '),
+  );
+} catch (error) {
+  ok(false, String(error).slice(0, 600));
+} finally {
+  open('--quit');
+  await until(() => !running().length, 20000);
+  fs.rmSync(temp, { recursive: true, force: true, maxRetries: 20, retryDelay: 300 });
+}
+console.log(`${n - fails.length} of ${n} ok`);
+process.exit(fails.length ? 1 : 0);

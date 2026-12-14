@@ -16,6 +16,20 @@
       "root": "server",
       "language": "typescript",
       "check": "npm run check"
+    },
+    {
+      "root": "desktop/windows",
+      "language": "csharp",
+      "check": "dotnet build -c Release"
+    },
+    {
+      "root": "desktop/mac",
+      "language": "swift",
+      "why": "docs/adr/ADR-010-the-packed-program.md: the window on macOS, in the system's own browser view",
+      "check": "swift build",
+      "rules": {
+        "rootFiles": ["Package.swift"]
+      }
     }
   ],
   "allow": [

@@ -2,9 +2,9 @@ import { request } from 'node:http';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { expect, onTestFinished, test } from 'vitest';
 import { API_PATH, MCP_PATH } from '../../contracts/operations.ts';
-import { startServer } from '../src/http.ts';
+import { startScreenOnly, startServer } from '../src/http.ts';
 import { operations } from '../src/operations/index.ts';
-import { makeProgram, makeProject, WEB } from './fixture.ts';
+import { makeProgram, makeProject, tempFolder, WEB, write } from './fixture.ts';
 
 async function setUp() {
   const { program } = makeProgram();
@@ -124,4 +124,41 @@ test('the screen hears of previews and writes as they happen', async () => {
   while (!text.includes('"kind":"written"')) text += (await reader.read()).value;
   expect(text).toContain('"kind":"previewed"');
   expect(text).toContain('"subject":"--space-8"');
+});
+
+test('the page is served beside the API, and nothing outside its folder', async () => {
+  const page = tempFolder();
+  write(page, { 'site/index.html': '<p>page</p>', 'site/assets/a.js': '1', 'secret.txt': 'no' });
+  const folder = page + '/site';
+  const server = await startServer(makeProgram().program, 0, folder);
+  onTestFinished(() => server.close());
+  const get = async (path: string) => {
+    const answer = await new Promise<{ status: number; text: string; policy?: string }>((done) => {
+      request({ host: '127.0.0.1', port: server.port, path }, (got) => {
+        let text = '';
+        got.on('data', (chunk) => (text += chunk));
+        const policy = got.headers['content-security-policy'] as string | undefined;
+        got.on('end', () => done({ status: got.statusCode!, text, policy }));
+      }).end();
+    });
+    return answer;
+  };
+  expect(await get('/')).toMatchObject({ status: 200, text: '<p>page</p>' });
+  expect((await get('/')).policy).toContain("default-src 'self'");
+  expect(await get('/templates?x=1')).toMatchObject({ status: 200, text: '<p>page</p>' });
+  expect(await get('/assets/a.js')).toMatchObject({ status: 200, text: '1' });
+  for (const path of ['/../secret.txt', '/%2e%2e/secret.txt', '/..%5csecret.txt', '/none.js', '/%'])
+    expect((await get(path)).status).toBeGreaterThanOrEqual(400);
+  expect(await get('/api/v1/ai_access')).toMatchObject({ status: 200 });
+});
+
+test('with the port taken the screen alone is served, and says why', async () => {
+  const page = tempFolder();
+  write(page, { 'index.html': '<p>page</p>' });
+  const server = await startScreenOnly(page, 47180);
+  onTestFinished(() => server.close());
+  const access = await fetch(server.url + API_PATH + '/ai_access');
+  expect(await access.json()).toEqual({ on: false, port: 47180, why: 'port_taken' });
+  expect((await ask(server.port, API_PATH + '/list_projects')).status).toBe(503);
+  expect(await (await fetch(server.url + '/')).text()).toBe('<p>page</p>');
 });

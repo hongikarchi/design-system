@@ -24,3 +24,7 @@ _tools*/
 # code-manager's scratch folder
 .scratch/
 coverage/
+
+# the packed program (scripts/program/)
+release/
+.build/
