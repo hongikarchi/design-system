@@ -1189,7 +1189,7 @@ div.tree__sys {
   cursor: default;
 }
 .trow[data-type='color'] {
-  grid-template-columns: minmax(0, 1fr) 1.125rem 5.75rem;
+  grid-template-columns: minmax(0, 1fr) 1.125rem 6.5rem;
 }
 .trow[data-type='color'] [type='color'] {
   appearance: none;
@@ -1744,6 +1744,10 @@ html[data-print] .rail {
   color: var(--color-ink-2);
   text-wrap: pretty;
 }
+/* what a head says to a screen reader only stays with its table, and does not widen the page */
+.screen .ui-table-wrap {
+  position: relative;
+}
 .screen__value {
   display: inline-flex;
   align-items: center;
@@ -1821,9 +1825,16 @@ html[data-print] .rail {
   .crumb b::before {
     content: none;
   }
-  /* beside the project's name there is room for the place, not for its count */
+  /* beside the project's name there is room for the place, not for its count; the name gives way first */
   .app.no-side .bar__proj:not(:empty) + .crumb i {
     display: none;
+  }
+  .bar__proj {
+    flex: 0 1 auto;
+  }
+  .crumb {
+    flex: none;
+    max-width: 55%;
   }
   .bar {
     gap: var(--space-2);
