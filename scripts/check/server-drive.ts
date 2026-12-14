@@ -3,6 +3,7 @@
 // when the check ends: no project of the person is touched.
 //   node scripts/check/server-drive.ts [--shots]
 import { execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
@@ -314,6 +315,45 @@ try {
     fs.existsSync(path.join(root, 'src/components/link/Link.tsx')),
     'written, and the card says the project has it',
   );
+
+  // a newer version of the preset: the record says an older one, of which one file was changed here
+  const LINK = 'src/components/link/Link.tsx';
+  const TEST = 'src/components/link/Link.test.tsx';
+  const link2 = fs.readFileSync(path.join(root, LINK), 'utf8');
+  const RECORD = 'design-system.json';
+  const record = JSON.parse(fs.readFileSync(path.join(root, RECORD), 'utf8')) as {
+    source: { commit: string };
+    files: Record<string, { sha256: string }>;
+  };
+  const sha = (text: string) => createHash('sha256').update(text).digest('hex');
+  record.source.commit = execFileSync('git', ['-C', ROOT, 'rev-parse', 'HEAD~1'], {
+    encoding: 'utf8',
+  }).trim();
+  record.files[LINK]!.sha256 = sha('// an older one\n');
+  record.files[TEST]!.sha256 = sha('// an older test\n');
+  put(LINK, '// an older one\n');
+  put(TEST, "// the project's own test\n");
+  put(RECORD, JSON.stringify(record, null, 2) + '\n');
+  await p.goto(url + '#project=trial-site');
+  await p.reload();
+  await p.locator('[data-preset-update]').click();
+  await p.locator('[data-kept]').waitFor();
+  await p.locator('[data-kept] summary').first().click();
+  await shot('update');
+  const bringing = await dialog.innerText();
+  ok(
+    bringing.includes(TEST) && bringing.includes("// the project's own test"),
+    'a newer version: the file changed here is shown first, as one that stays',
+  );
+  await dialog.locator('[data-write]').click();
+  await dialog.waitFor({ state: 'detached' });
+  ok(
+    fs.readFileSync(path.join(root, LINK), 'utf8') === link2 &&
+      fs.readFileSync(path.join(root, TEST), 'utf8') === "// the project's own test\n",
+    'written: the older file is the new one, and the one changed here is as it was',
+  );
+  await p.waitForFunction(`!document.querySelector('[data-preset-update]')`);
+  ok(true, 'and there is nothing left to bring');
 
   // the activity
   await p.click('[data-screen-go="activity"]');

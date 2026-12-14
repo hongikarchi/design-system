@@ -17,9 +17,12 @@ const shown = (f: DiffFile): DiffFile =>
     ? { ...f, lines: [{ kind: 'gap', text: '글이 아닌 파일이라 줄을 보이지 않습니다' }] }
     : f;
 
-/** A file whose lines were left out, under its name in its folder. */
-function LeftOut({ file, name, of }: { file: DiffFile; name: string; of: Change }) {
-  const [page, setPage] = useState<{ lines: DiffLine[]; next: number | null }>();
+/** A file under its name: its lines show when it is opened, and are read then when they were left out. */
+function Folded({ file, name, of }: { file: DiffFile; name: string; of: Change }) {
+  const [page, setPage] = useState<{ lines: DiffLine[]; next: number | null } | undefined>(
+    file.left_out ? undefined : { lines: shown(file).lines, next: null },
+  );
+  const count = file.left_out ?? file.lines.filter((l) => /^(add|del)$/.test(l.kind)).length;
   const [error, setError] = useState<ApiError>();
   const read = async () => {
     setError(undefined);
@@ -36,7 +39,7 @@ function LeftOut({ file, name, of }: { file: DiffFile; name: string; of: Change 
       onExpandedChange={(now) => now === 'true' && !page && void read()}
       header={
         <>
-          <code>{name}</code> {file.left_out}줄
+          <code>{name}</code> {count}줄
         </>
       }
     >
@@ -66,6 +69,15 @@ interface Change {
   project: string;
   preview: string;
 }
+
+/** The files a project changed itself: they stay, and none of this is written (`update_design_system`). */
+export const KeptFiles = ({ files, of }: { files: DiffFile[]; of: Change }) => (
+  <div data-kept>
+    {files.map((f) => (
+      <Folded key={f.path} file={f} name={f.path} of={of} />
+    ))}
+  </div>
+);
 
 export function ChangedFiles({ files, of }: { files: DiffFile[]; of: Change }) {
   /* without its lines a file says its name only; among many, a picture or a font too */
@@ -101,7 +113,7 @@ export function ChangedFiles({ files, of }: { files: DiffFile[]; of: Change }) {
             {own
               .filter((f) => f.left_out)
               .map((f) => (
-                <LeftOut key={f.path} file={f} name={within(f)} of={of} />
+                <Folded key={f.path} file={f} name={within(f)} of={of} />
               ))}
             {/* a picture or a font has no lines to open */}
             {own.some((f) => !f.left_out) && (

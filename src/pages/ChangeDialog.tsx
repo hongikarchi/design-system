@@ -16,7 +16,7 @@ import { asApiError, getSession, readAgain } from '../lib/program/session';
 import { noteWords } from '../lib/program/words';
 import { UI } from '../lib/ui/ui';
 import { uiIcon } from '../lib/ui/react';
-import { ChangedFiles } from './ChangedFiles';
+import { ChangedFiles, KeptFiles } from './ChangedFiles';
 import type { DialogProps } from './dialog';
 
 const partName = (id: string) => UI.items.get(id)?.ko ?? id;
@@ -44,8 +44,9 @@ export default function ChangeDialog({
       (e: unknown) => {
         if (closed.current) return;
         const why = asApiError(e);
-        /* what uses it is listed here, and the value file is chosen here; any other refusal is said where it was asked */
-        if (why.code === 'in_use') setError(why);
+        /* what uses it is listed here, the value file is chosen here, and an older version of the preset is brought up
+           from here; any other refusal is said where it was asked */
+        if (why.code === 'in_use' || (why.code === 'older_version' && what.update)) setError(why);
         else if (why.code === 'file_required' && what.takesFile) {
           setError(why);
           setFile(why.list[0]);
@@ -85,6 +86,8 @@ export default function ChangeDialog({
   if (!preview && !error && !late) return null;
   const inUse = error?.code === 'in_use';
   const choosing = error?.code === 'file_required';
+  const older = error?.code === 'older_version';
+  const of = { project: getSession().open?.project.id ?? '', preview: preview?.preview ?? '' };
   const gone = error?.code === 'preview_stale' || error?.code === 'preview_unknown';
   const also = preview ? [...preview.also.values, ...preview.also.parts] : [];
   const branch = preview?.branch ?? getSession().open?.project.branch;
@@ -95,7 +98,11 @@ export default function ChangeDialog({
       onClose={close}
       header={
         <>
-          {inUse ? `지울 수 없습니다: ${what.title}` : `변경 미리보기 · ${what.title}`}{' '}
+          {inUse
+            ? `지울 수 없습니다: ${what.title}`
+            : older
+              ? `새 판이 먼저입니다: ${what.title}`
+              : `변경 미리보기 · ${what.title}`}{' '}
           {branch && (
             <Tag>
               {uiIcon('branch', 's')}
@@ -109,6 +116,15 @@ export default function ChangeDialog({
           <Button variant="secondary" onClick={close}>
             닫기
           </Button>
+        ) : older ? (
+          <>
+            <Button variant="secondary" onClick={close}>
+              취소
+            </Button>
+            <Button variant="primary" onClick={lead(() => what.update?.())}>
+              새 판 받기
+            </Button>
+          </>
         ) : (
           <>
             <Button variant="secondary" disabled={writing} onClick={close}>
@@ -136,13 +152,13 @@ export default function ChangeDialog({
     >
       {choosing && (
         <Select
-          label="이 부품의 값을 넣을 파일"
+          label="새 값을 넣을 파일"
           options={error.list.map((f) => ({ value: f, label: f }))}
           value={file}
           onChange={setFile}
         />
       )}
-      {error && !inUse && !choosing && (
+      {error && !inUse && !choosing && !older && (
         <Banner type="danger" hasAction="false" detail={error.list.join(', ') || undefined}>
           {error.code === 'preview_stale'
             ? '미리 본 뒤 파일이 바뀌어 이 내용은 쓸 수 없습니다'
@@ -151,7 +167,18 @@ export default function ChangeDialog({
               : `${error.message} 아무것도 쓰지 않았습니다.`}
         </Banner>
       )}
-      {inUse ? (
+      {older ? (
+        <>
+          <p>{error.message}</p>
+          <List density="compact">
+            {error.list.map((name) => (
+              <ListItem key={name} trailing={null} meta="옛 판">
+                <code>{name}</code>
+              </ListItem>
+            ))}
+          </List>
+        </>
+      ) : inUse ? (
         <>
           <p>{error.message} 쓰는 곳을 먼저 바꾸세요.</p>
           <List density="compact">
@@ -182,13 +209,19 @@ export default function ChangeDialog({
         </>
       ) : preview ? (
         <>
+          {!!preview.kept?.length && (
+            <>
+              <Divider type="label">그대로 두는 파일 {preview.kept.length}</Divider>
+              <p className="screen__note">
+                프로젝트가 직접 고친 파일이라 쓰지 않습니다. 누르면 새 판과 다른 곳이 보입니다.
+              </p>
+              <KeptFiles files={preview.kept} of={of} />
+            </>
+          )}
           <Divider type="label">바뀌는 파일 {preview.files.length}</Divider>
-          <ChangedFiles
-            files={preview.files}
-            of={{ project: getSession().open!.project.id, preview: preview.preview }}
-          />
-          {preview.notes.map((note) => (
-            <p key={note.code} className="screen__note">
+          <ChangedFiles files={preview.files} of={of} />
+          {preview.notes.map((note, i) => (
+            <p key={i} className="screen__note">
               {noteWords(note)}
             </p>
           ))}

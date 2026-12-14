@@ -34,6 +34,7 @@ import {
   type Write,
   type Written,
 } from '../../../contracts/operations';
+import { wordsOf } from './words';
 
 export const situations = {
   loading: 'a project is read for ever',
@@ -46,6 +47,7 @@ export const situations = {
   reading: 'the code is read for ever',
   making: 'a preview is made for ever',
   writing: 'a write waits for another for ever',
+  newer: 'the preset has a newer version than the project took',
   stale: 'a file changed after the preview',
   expired: 'the preview is no longer held',
   failed: 'a write fails',
@@ -417,6 +419,7 @@ interface Plan {
   names: string[];
   files: DiffFile[];
   also?: Preview['also'];
+  kept?: DiffFile[];
   notes?: Note[];
   apply(): void;
 }
@@ -454,6 +457,7 @@ function write<Input extends { project: string }>(
       files: p.files,
       also: p.also ?? { values: [], parts: [] },
       notes: p.notes ?? [],
+      ...(p.kept && { kept: p.kept }),
     };
   };
   const keep = async (project: string, id: string): Promise<Written> => {
@@ -652,6 +656,11 @@ const create_part = write<{ project: string; preset: string; part: string }>(
       throw new ApiError('part_not_found', `${part}라는 부품이 프리셋에 없습니다.`);
     if (h.parts.some((p) => p.id === part))
       throw new ApiError('part_exists', '이 프로젝트에 이미 있는 부품입니다.', [part]);
+    if (older())
+      throw new ApiError('older_version', wordsOf({ code: 'older_version' }), [
+        'src/lib/ui/topics/basics.css',
+        'src/lib/ui/ui.css',
+      ]);
     return {
       subject: part,
       names: [part],
@@ -680,12 +689,50 @@ const delete_part = write<{ project: string; part: string }>('delete_part', (inp
   };
 });
 
-/* the sample's project has the preset's version of now: there is nothing to bring */
+/* the sample's project has the preset's version of now, except in the situation `newer`, until it is brought */
+let brought = false;
+const older = () => is('newer') && !brought;
 const update_design_system = write<{ project: string; preset: string; file?: string }>(
   'update_design_system',
   (input) => {
     projectOf(input.project);
-    return { subject: input.preset, names: [], files: [], apply: () => {} };
+    const line = (path: string, at: number, was: string, now: string): DiffFile => ({
+      path,
+      change: 'changed',
+      lines: [
+        { kind: 'gap', text: `@@ -${at},1 +${at},1 @@` },
+        { kind: 'del', old: at, text: was },
+        { kind: 'add', new: at, text: now },
+      ],
+    });
+    return {
+      subject: preset.name,
+      names: [],
+      files: older()
+        ? [
+            line(
+              'src/lib/ui/ui.css',
+              187,
+              '  box-shadow: none;',
+              '  box-shadow: var(--shadow-float);',
+            ),
+            line('src/components/button/Button.tsx', 12, "  size = 'm',", "  size = 's',"),
+            line(
+              'design-system.json',
+              4,
+              '    "commit": "9c1f2e0"',
+              `    "commit": "${preset.version}"`,
+            ),
+          ]
+        : [],
+      kept: older()
+        ? [line('src/components/card/Card.tsx', 21, '  padded = false,', '  padded = true,')]
+        : undefined,
+      notes: older() ? [{ code: 'removed', message: '', list: ['src/components/toast'] }] : [],
+      apply: () => {
+        brought = true;
+      },
+    };
   },
 );
 const create_design_system = write<{ project: string; preset?: string }>(
@@ -864,7 +911,12 @@ export const sampleApi: Api = {
           ]
         : [],
       preset: h.fromPreset
-        ? { id: preset.id, name: preset.name, version: preset.version, update: false }
+        ? {
+            id: preset.id,
+            name: preset.name,
+            version: older() ? '9c1f2e0' : preset.version,
+            update: older(),
+          }
         : null,
       map: h.map,
     };
