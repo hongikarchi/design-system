@@ -2,7 +2,7 @@ import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import { uiCountWords, cx, dataProps, uiIcon } from '../../lib/ui/react';
-import { statusSigns, statusWords, type WorkStatus } from '../status-tag/StatusTag';
+import { statusSigns, useStatusWord, type WorkStatus } from '../status-tag/StatusTag';
 
 /** 상태별 개수 (Status count): a status with the number of items in it; pressing it filters the list to that status.
     Registry: `status-count` in src/lib/ui/topics/basics.ts. A row of them is a group (`role="group"` with an
@@ -24,7 +24,7 @@ export interface StatusCountProps extends ButtonHTMLAttributes<HTMLButtonElement
   /** The words a numeric count is read with (3개, 3건); the digits alone are what is shown. A string, as it is hidden
       text. */
   countLabel?: (count: number) => string;
-  /** The label; by default (or when empty) the status word. */
+  /** The label; by default (or when empty) the status word, the project's own where `StatusWords` gives one. */
   children?: ReactNode;
 }
 
@@ -45,6 +45,7 @@ export function StatusCount({
 }: StatusCountProps) {
   const [own, setOwn] = useState(defaultSelected);
   const on = selected ?? own;
+  const word = useStatusWord(status);
   return (
     <button
       type={type}
@@ -63,7 +64,7 @@ export function StatusCount({
     >
       {uiIcon(statusSigns[status] ?? 'circle')}
       <span className="ui-status-count__label">
-        {children === '' || children == null ? statusWords[status] : children}
+        {children === '' || children == null ? word : children}
       </span>
       <span className="ui-status-count__count">{uiCountWords(count, countLabel)}</span>
     </button>

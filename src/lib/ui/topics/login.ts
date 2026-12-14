@@ -135,7 +135,7 @@ const terms = (
   p: Props,
   list = TERMS,
 ) => `<div ${attrs('terms-consent', p)} role="group" aria-label="약관 동의" data-ui="terms-consent">
-    <div class="ui-terms-consent__all"><label class="ui-checkbox"><input type="checkbox" data-all><span class="ui-checkbox__box"></span><span>전체 동의</span></label><span class="ui-tag ui-terms-consent__status" data-tone="accent" aria-live="polite"></span></div>
+    <div class="ui-terms-consent__all"><label class="ui-checkbox"><input type="checkbox" data-all><span class="ui-checkbox__box"></span><span>전체 동의</span></label><span class="ui-tag ui-terms-consent__status" aria-live="polite"></span></div>
     ${list.map(([t, req]) => `<div class="ui-terms-consent__row"><label class="ui-checkbox ui-terms-consent__check"><input type="checkbox"${req ? ' data-required' : ''}${p.state === 'all-done' || (p.state === 'required-done' && req) ? ' checked' : ''}><span class="ui-checkbox__box"></span><span class="ui-terms-consent__name">${t}<em data-required="${req}">${req ? '필수' : '선택'}</em></span></label><button type="button" class="ui-terms-consent__view" aria-label="${t} 전문 보기" data-toast="${t} 전문을 엽니다">${icon('chevron-right', 's')}</button></div>`).join('')}
   </div>`;
 
@@ -742,7 +742,6 @@ UI.part('terms-consent', (el) => {
     el.dataset.state = n === rows.length ? 'all-done' : left ? 'empty' : 'required-done';
     el.dataset.ok = String(!left);
     status.textContent = left ? `필수 ${left}개 남음` : '필수 완료';
-    status.dataset.tone = left ? 'accent' : 'solid';
     el.dispatchEvent(new CustomEvent('ui-change', { bubbles: true, detail: { ok: !left } }));
   };
   on(all, 'change', () => {

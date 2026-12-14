@@ -8,26 +8,18 @@ import {
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/date.css';
+import {
+  addDays,
+  addMonths,
+  iso,
+  longDay,
+  monthDays,
+  monthTitle,
+  parseDay,
+  WEEKDAYS,
+} from '../../lib/ui/days';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
-const WD = ['일', '월', '화', '수', '목', '금', '토'];
-const pad = (n: number) => String(n).padStart(2, '0');
-const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const parse = (s: string) => {
-  const [y, m, d] = s.split('-').map(Number);
-  return new Date(y!, m! - 1, d || 1);
-};
-const addDays = (s: string, n: number) => {
-  const d = parse(s);
-  d.setDate(d.getDate() + n);
-  return iso(d);
-};
-const addMonths = (month: string, n: number) => {
-  const d = parse(month + '-01');
-  d.setMonth(d.getMonth() + n);
-  return iso(d).slice(0, 7);
-};
-const long = (d: Date) => `${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;
 const KEYS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
 
 /** 인라인 캘린더 (Inline calendar): a month grid always open on the page; pressing a day chooses it. Registry:
@@ -158,18 +150,9 @@ export function InlineCalendar({
       goMonth(to.slice(0, 7));
     }
   };
-  const first = parse(shown + '-01');
-  const y = first.getFullYear(),
-    m = first.getMonth();
-  const start = new Date(y, m, 1 - first.getDay());
-  const weeks = Math.ceil((first.getDay() + new Date(y, m + 1, 0).getDate()) / 7);
-  const days = Array.from({ length: weeks * 7 }, (_, i) => {
-    const d = new Date(start);
-    d.setDate(start.getDate() + i);
-    return d;
-  });
+  const days = monthDays(shown);
   const marked = dots === 'true';
-  const title = `${y}년 ${m + 1}월`;
+  const title = monthTitle(shown);
   return (
     <div
       className={cx('ui-inline-calendar', className)}
@@ -203,13 +186,12 @@ export function InlineCalendar({
         </button>
       </div>
       <div ref={grid} className="ui-inline-calendar__grid" role="group" aria-label={title}>
-        {WD.map((w) => (
+        {WEEKDAYS.map((w) => (
           <span key={w} className="ui-inline-calendar__wd" aria-hidden="true">
             {w}
           </span>
         ))}
-        {days.map((d) => {
-          const s = iso(d);
+        {days.map((s) => {
           const ev = marked ? events[s] : undefined;
           const inside = !!(span.from && span.to && s >= span.from && s <= span.to);
           const edge = span.from === s ? 'start' : span.to === s ? 'end' : undefined;
@@ -219,17 +201,17 @@ export function InlineCalendar({
               type="button"
               className="ui-inline-calendar__day"
               data-date={s}
-              {...(d.getMonth() !== m ? { 'data-outside': '' } : {})}
+              {...(s.slice(0, 7) !== shown ? { 'data-outside': '' } : {})}
               {...(s === today ? { 'data-today': '', 'aria-current': 'date' as const } : {})}
               {...(inside ? { 'data-in': '' } : {})}
               {...(edge ? { 'data-edge': edge } : {})}
               {...(ev ? { 'data-dot': '', title: ev } : {})}
               aria-pressed={s === chosen || !!edge}
-              aria-label={long(d) + (ev ? ', ' + ev : '')}
+              aria-label={longDay(s) + (ev ? ', ' + ev : '')}
               onClick={() => choose(s)}
               onKeyDown={keys}
             >
-              <span>{d.getDate()}</span>
+              <span>{parseDay(s).getDate()}</span>
             </button>
           );
         })}

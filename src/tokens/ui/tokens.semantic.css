@@ -31,7 +31,7 @@
   --color-cta-hover: var(--raw-light-cta-bg-hover);
   --color-on-cta: var(--raw-light-cta-text);
   /* color: the one point colour. Allowed for: the current step dot, an activity
-     dot, a target chip, text selection. Never for selection of rows, tabs, or the primary button. */
+     dot, a target chip, text selection, the sign of a tag that says a thing waits for the one looking. Never for selection of rows, tabs, or the primary button. */
   --color-accent: var(--raw-light-accent);
   --color-accent-strong: var(--raw-light-accent-strong); /* when small text must carry it */
   --color-accent-muted: color-mix(in srgb, var(--color-accent) 20%, transparent);

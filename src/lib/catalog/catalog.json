@@ -344,6 +344,89 @@
           ]
         },
         {
+          "id": "box",
+          "ko": "상자",
+          "en": "Box",
+          "also": [
+            "묶음 상자",
+            "설정 상자",
+            "패널"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "줄 여러 개를 담은 네모",
+            "설정이 한 줄씩 있는 상자",
+            "본문 위 요약 상자",
+            "테두리 있는 틀"
+          ],
+          "use": "따로 누르는 줄이나 짧은 글을 테두리 하나로 묶을 때. 상자 자체는 누르지 않는다.",
+          "diff": {
+            "card": "상자는 누르지 않고 안의 것을 누른다. 카드는 전체가 하나의 링크",
+            "banner": "알림이 아니라 내용을 담는 틀",
+            "detail-panel": "화면의 한 칸이 아니라 글 사이의 상자"
+          },
+          "figma": {
+            "component": "Basics / Box",
+            "properties": {
+              "Content": [
+                "Rows",
+                "Text"
+              ],
+              "Ground": [
+                "Surface",
+                "Quiet"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-box",
+            "attributes": {
+              "data-content": [
+                "rows",
+                "text"
+              ],
+              "data-ground": [
+                "surface",
+                "quiet"
+              ]
+            }
+          },
+          "defaults": {
+            "content": "rows",
+            "ground": "surface"
+          },
+          "parts": {
+            "머리": "head",
+            "제목": "heading",
+            "동작": "action",
+            "속": "body",
+            "발": "foot"
+          },
+          "slots": {
+            "children": "body",
+            "props": [
+              "heading",
+              "action",
+              "foot"
+            ]
+          },
+          "tokens": [
+            "color/surface",
+            "color/ground-2",
+            "color/ink",
+            "color/ink-3",
+            "color/line",
+            "type/label",
+            "space/1",
+            "space/2",
+            "space/3",
+            "space/4",
+            "radius/l",
+            "line/hair"
+          ]
+        },
+        {
           "id": "stat-tile",
           "ko": "큰 숫자 칸",
           "en": "Stat tile",
@@ -1047,7 +1130,16 @@
                 "Ok",
                 "Warn",
                 "Danger",
-                "Info"
+                "Info",
+                "Accent"
+              ],
+              "Sign": [
+                "Auto",
+                "None",
+                "At sign",
+                "Eye",
+                "User",
+                "Alert"
               ]
             }
           },
@@ -1059,12 +1151,22 @@
                 "ok",
                 "warn",
                 "danger",
-                "info"
+                "info",
+                "accent"
+              ],
+              "data-sign": [
+                "auto",
+                "none",
+                "at-sign",
+                "eye",
+                "user",
+                "alert"
               ]
             }
           },
           "defaults": {
-            "tone": "neutral"
+            "tone": "neutral",
+            "sign": "auto"
           },
           "parts": {
             "표지": "sign",
@@ -1078,6 +1180,7 @@
             "color/ink",
             "color/ink-3",
             "color/line",
+            "color/accent-strong",
             "color/ok",
             "color/warn",
             "color/danger",
@@ -1106,9 +1209,9 @@
             "열림 닫힘 표시",
             "일감 상태 글자"
           ],
-          "use": "작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 넷과, 끝내고 닫은 닫힘.",
+          "use": "작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 다섯과, 끝내고 닫은 닫힘. 막힘은 누가 풀어 주기를 기다리는 것이고, 보류는 일부러 쉬어 두는 것이다.",
           "diff": {
-            "tag": "다섯 상태가 정해져 있고 상태마다 표지가 다르다",
+            "tag": "여섯 상태가 정해져 있고 상태마다 표지가 다르다",
             "status-dot": "작업 항목의 상태, 테 안의 표지와 낱말",
             "status-count": "누르지 않는다, 항목 하나의 상태"
           },
@@ -1120,6 +1223,7 @@
                 "Doing",
                 "Review",
                 "Blocked",
+                "Hold",
                 "Closed"
               ]
             }
@@ -1132,6 +1236,7 @@
                 "doing",
                 "review",
                 "blocked",
+                "hold",
                 "closed"
               ]
             }
@@ -1193,6 +1298,7 @@
                 "Doing",
                 "Review",
                 "Blocked",
+                "Hold",
                 "Closed"
               ],
               "Selected": [
@@ -1215,6 +1321,7 @@
                 "doing",
                 "review",
                 "blocked",
+                "hold",
                 "closed"
               ],
               "data-selected": [
@@ -4164,6 +4271,91 @@
             "space/2",
             "size/control-s",
             "radius/s",
+            "radius/pill",
+            "line/hair",
+            "motion/fast"
+          ]
+        },
+        {
+          "id": "month-view",
+          "ko": "월 일정",
+          "en": "Month view",
+          "also": [
+            "일정 달력",
+            "큰 달력",
+            "월간 일정"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "칸마다 일정 이름이 적힌 달력",
+            "며칠에 마감이 몇 개인지",
+            "화면을 채우는 큰 달력",
+            "지연 개수가 보이는 달력"
+          ],
+          "use": "한 달의 일정 이름과 마감 개수를 날짜 칸에서 읽을 때. 그날의 내용은 옆이나 아래에 따로 둔다.",
+          "diff": {
+            "inline-calendar": "날짜를 고르는 것이 아니라 일정을 읽는다. 놓인 자리의 폭을 채운다",
+            "week-strip": "한 달을 다 본다"
+          },
+          "figma": {
+            "component": "Date and time / Month view",
+            "properties": {
+              "Form": [
+                "Auto",
+                "Narrow"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-month-view",
+            "attributes": {
+              "data-form": [
+                "auto",
+                "narrow"
+              ]
+            }
+          },
+          "defaults": {
+            "form": "auto"
+          },
+          "parts": {
+            "머리": "head",
+            "달": "title",
+            "머리 단추": "action",
+            "넘기기": "steps",
+            "요일": "weekday",
+            "날": "day",
+            "날짜": "date",
+            "일정 이름": "name",
+            "더 있음": "more",
+            "개수": "count"
+          },
+          "slots": {
+            "props": [
+              "action"
+            ]
+          },
+          "tokens": [
+            "color/surface",
+            "color/hover",
+            "color/press",
+            "color/selected",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "color/line",
+            "color/line-control",
+            "color/cta",
+            "color/on-cta",
+            "color/danger",
+            "type/title",
+            "type/label",
+            "type/small",
+            "space/1",
+            "space/2",
+            "radius/s",
+            "radius/m",
             "radius/pill",
             "line/hair",
             "motion/fast"
