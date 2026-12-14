@@ -980,6 +980,7 @@
 					"space/1",
 					"space/2",
 					"space/3",
+					"space/4",
 					"radius/m",
 					"line/hair"
 				],
@@ -3397,8 +3398,8 @@
 		const inner = `<div class="ui-command-palette__field">${icon$29("search")}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="명령 찾기" placeholder="할 일 찾기" value="${q}" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="명령">${commandList(q, id)}</div><div class="ui-command-palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd>이동</span><span><kbd>Enter</kbd>실행</span></div>`;
 		return dialogId ? `<dialog class="ui-layer ui-command-palette" id="${dialogId}" aria-label="명령 찾기" data-ui="command-palette">${inner}</dialog>` : `<div ${attrs$26("command-palette", p, "ui-layer")} data-static role="dialog" aria-label="명령 찾기" data-ui="command-palette">${inner}</div>`;
 	};
-	var count = (scope, q) => (scope === "전체" ? Object.values(places$1).flat() : places$1[scope]).filter((t) => has(t, q)).length;
-	var scopeTabs = (cur) => `<div class="ui-search-scope__tabs" role="radiogroup" aria-label="찾을 곳" data-ui="radios">${scopes.map((s) => `<button type="button" role="radio" aria-checked="${s === cur}" tabindex="${s === cur ? 0 : -1}" data-value="${s}">${s}<i>${count(s, "")}</i></button>`).join("")}</div>`;
+	var count$1 = (scope, q) => (scope === "전체" ? Object.values(places$1).flat() : places$1[scope]).filter((t) => has(t, q)).length;
+	var scopeTabs = (cur) => `<div class="ui-search-scope__tabs" role="radiogroup" aria-label="찾을 곳" data-ui="radios">${scopes.map((s) => `<button type="button" role="radio" aria-checked="${s === cur}" tabindex="${s === cur ? 0 : -1}" data-value="${s}">${s}<i>${count$1(s, "")}</i></button>`).join("")}</div>`;
 	var searchScope = (p, both) => {
 		const cur = "도면";
 		const menu = `<div class="ui-search-scope__menu" data-ui="menu"><button type="button" class="ui-search-scope__button" aria-haspopup="menu" aria-expanded="false" aria-label="찾을 곳: ${cur}"><span>${cur}</span>${icon$29("chevron-down", "s")}</button><div class="ui-float" role="menu" aria-label="찾을 곳" hidden>${scopes.map((s) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="${s === cur}" data-value="${s}">${s}</button>`).join("")}</div></div>`;
@@ -4116,7 +4117,7 @@
 		});
 		on$29(input, "input", () => {
 			if (tabs) $$$27("[role=radio]", tabs).forEach((x) => {
-				$$28("i", x).textContent = count(x.dataset.value, input.value);
+				$$28("i", x).textContent = count$1(x.dataset.value, input.value);
 			});
 		});
 	});
@@ -13824,7 +13825,11 @@
 		gap: ""
 	};
 	var n = (v) => `<span class="ui-diff-view__no">${v ?? ""}</span>`;
-	var sign = (k) => `<span class="ui-diff-view__sign" aria-hidden="true">${signs$1[k]}</span>`;
+	var spokenKind = {
+		add: "더한 줄",
+		del: "지운 줄"
+	};
+	var sign = (k) => `<span class="ui-diff-view__sign"><span aria-hidden="true">${signs$1[k]}</span>${spokenKind[k] ? `<span class="ui-vh">${spokenKind[k]}</span>` : ""}</span>`;
 	var text$2 = (t) => `<span class="ui-diff-view__text">${esc$4(t)}</span>`;
 	var gap = (l) => `<div class="ui-diff-view__row" data-kind="gap">${text$2(l.text)}</div>`;
 	var unified = (lines) => lines.map((l) => l.kind === "gap" ? gap(l) : `<div class="ui-diff-view__row" data-kind="${l.kind}">${n(l.old)}${n(l.new)}${sign(l.kind)}${text$2(l.text)}</div>`).join("");
@@ -13849,9 +13854,17 @@
 	};
 	var half = (l, side) => l ? `<span class="ui-diff-view__half" data-kind="${l.kind}">${n(l[side])}${sign(l.kind)}${text$2(l.text)}</span>` : `<span class="ui-diff-view__half" data-kind="none"></span>`;
 	var split$2 = (lines) => splitRows(lines).map((r) => Array.isArray(r) ? `<div class="ui-diff-view__row">${half(r[0], "old")}${half(r[1], "new")}</div>` : gap(r)).join("");
+	var path = (p) => {
+		const at = p.lastIndexOf("/") + 1;
+		return `<span class="ui-diff-view__path">${at ? `<span class="ui-diff-view__folder">${esc$4(p.slice(0, at))}</span>` : ""}<span class="ui-diff-view__name">${esc$4(p.slice(at))}</span></span>`;
+	};
+	var count = (lines) => {
+		const of = (k) => lines.filter((l) => l.kind === k).length;
+		return `<span class="ui-diff-view__count"><span data-kind="add">+${of("add")}</span> <span data-kind="del">−${of("del")}</span></span>`;
+	};
 	var diffView = (p, files = change) => `<div ${attrs$13("diff-view", p)}>${files.map((f) => {
 		const open = p.state !== "collapsed";
-		return `<section class="ui-diff-view__file"><button type="button" class="ui-diff-view__head" aria-expanded="${open}">${icon$16("chevron-right")}<span class="ui-diff-view__path">${esc$4(f.path)}</span>${f.uncommitted ? UI.tag("warn", "커밋 안 됨") : ""}</button><div class="ui-diff-view__lines"${open ? "" : " hidden"}>${p.layout === "split" ? split$2(f.lines) : unified(f.lines)}</div></section>`;
+		return `<section class="ui-diff-view__file"><button type="button" class="ui-diff-view__head" aria-expanded="${open}">${icon$16("chevron-right")}${path(f.path)}${count(f.lines)}${f.uncommitted ? UI.tag("warn", "커밋 안 됨") : ""}</button><div class="ui-diff-view__lines"${open ? "" : " hidden"}>${p.layout === "split" ? split$2(f.lines) : unified(f.lines)}</div></section>`;
 	}).join("")}</div>`;
 	var slice = (mk) => `<svg class="ui-git-graph__graph" viewBox="${mk.viewBox}" aria-hidden="true" focusable="false">${mk.lines.map((l) => `<path class="ui-git-graph__line" data-cat="${l.cat}" d="${l.d}"></path>`).join("")}${mk.ring ? `<path class="ui-git-graph__ring" data-cat="${mk.ring.cat}" d="${mk.ring.d}"></path>` : ""}<path class="ui-git-graph__node" data-cat="${mk.node.cat}" d="${mk.node.d}"></path></svg>`;
 	var gitGraph = (commits, p = {}) => {
@@ -14014,6 +14027,9 @@
 				파일: "file",
 				"파일 머리": "file-header",
 				경로: "path",
+				폴더: "folder",
+				"파일 이름": "name",
+				"바뀐 줄 수": "count",
 				"커밋 안 됨": "uncommitted",
 				줄: "line",
 				"줄 번호": "line-number",
@@ -14022,15 +14038,24 @@
 			},
 			slots: {},
 			tokens: [
+				"color/surface",
+				"color/ground-2",
+				"color/recessed",
 				"color/hover",
+				"color/ink-2",
 				"color/ink-3",
 				"color/line",
+				"color/ok",
+				"color/danger",
 				"color/ok-subtle",
 				"color/danger-subtle",
 				"type/label",
+				"font/sans",
 				"font/mono",
 				"space/1",
 				"space/2",
+				"space/3",
+				"radius/m",
 				"line/hair",
 				"motion/fast"
 			],

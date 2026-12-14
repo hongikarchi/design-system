@@ -4,7 +4,9 @@
 
 /* ===== diff-view · 바뀐 내용 =====
    Figma: Code / Diff view   Layout=Unified|Split  State=Default|Collapsed
-   A file is a hairline box: its head (a chevron that turns, the path, the uncommitted tag) over its lines.
+   A file is a hairline box with the card's corners: its head on the quiet ground (a chevron that turns, the path,
+   how many lines were added and removed, the uncommitted tag) over its lines. When the path does not fit, its
+   folders are cut and the file name stays.
    The lines are one grid per file, so the number columns line up from row to row (each row is a subgrid). */
 .ui-diff-view {
   display: flex;
@@ -14,18 +16,28 @@
   font-size: var(--type-label);
 }
 .ui-diff-view__file {
+  position: relative; /* holds the hidden words of its lines */
   min-width: 0;
+  overflow: hidden;
   border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-m);
 }
 .ui-diff-view__head {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
   width: 100%;
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-ground-2);
+  border-radius: inherit; /* the focus ring follows the corners */
   text-align: left;
 }
+.ui-diff-view__head[aria-expanded='true'] {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
 .ui-diff-view__head > .ui-icon {
+  flex: none;
   width: 1em;
   height: 1em;
   color: var(--color-ink-3);
@@ -41,18 +53,51 @@
   outline-offset: -2px;
 }
 .ui-diff-view__path {
+  display: flex;
   flex: 1;
   min-width: 0;
-  overflow: hidden;
   white-space: nowrap;
-  text-overflow: ellipsis;
   font-family: var(--font-mono);
   letter-spacing: 0;
+}
+.ui-diff-view__folder {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-ink-2);
+}
+.ui-diff-view__name {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-weight: 600;
+}
+.ui-diff-view__count {
+  flex: none;
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.ui-diff-view__count > [data-kind='add'] {
+  color: var(--color-ok);
+}
+.ui-diff-view__count > [data-kind='del'] {
+  color: var(--color-danger);
+}
+/* on the pointer's darker ground the ok colour is under 4.5:1; the signs say it in ink */
+.ui-diff-view__head:hover > .ui-diff-view__count > * {
+  color: inherit;
+}
+/* the tag's warn text is under 4.5:1 on the head's ground, so the tag keeps the surface under it */
+.ui-diff-view__head > .ui-tag {
+  flex: none;
+  background: var(--color-surface);
 }
 .ui-diff-view__lines {
   display: grid;
   grid-template-columns: auto auto auto minmax(0, 1fr);
+  padding-block: var(--space-1);
   border-top: var(--line-hair) solid var(--color-line);
   font-family: var(--font-mono);
   letter-spacing: 0;
@@ -63,6 +108,10 @@
 }
 .ui-diff-view[data-layout='split'] .ui-diff-view__lines {
   grid-template-columns: auto auto minmax(0, 1fr) auto auto minmax(0, 1fr);
+  padding-block: 0; /* the line between the halves reaches both edges */
+}
+.ui-diff-view__lines:has(> [data-kind='gap']:first-child) {
+  padding-top: 0; /* a gap row stands right under the head */
 }
 .ui-diff-view__row,
 .ui-diff-view__half {
@@ -100,14 +149,19 @@
 .ui-diff-view [data-kind='del'] > .ui-diff-view__sign {
   color: inherit;
 }
-.ui-diff-view [data-kind='add'] {
+.ui-diff-view__lines [data-kind='add'] {
   background: var(--color-ok-subtle);
 }
-.ui-diff-view [data-kind='del'] {
+.ui-diff-view__lines [data-kind='del'] {
   background: var(--color-danger-subtle);
 }
-/* a run of kept lines left out: one quiet line across the file */
+/* split: no line on this side, not an empty one */
+.ui-diff-view__half[data-kind='none'] {
+  background: var(--color-recessed);
+}
+/* a run of kept lines left out: one quiet line across the file, words and not code */
 .ui-diff-view__row[data-kind='gap'] {
+  font-family: var(--font-sans);
   color: var(--color-ink-3);
 }
 .ui-diff-view__row[data-kind='gap'] > .ui-diff-view__text {

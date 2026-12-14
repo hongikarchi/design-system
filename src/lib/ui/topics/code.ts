@@ -2,6 +2,8 @@
    How text that is code is shown: a change, file by file and line by line, before it is kept. The diff is drawn
    the way the office's desktop tool shows a change: a head per file, line numbers in mono, a removed line on the
    danger ground with a minus and an added one on the ok ground with a plus, so the sign says it without the colour.
+   A head names the file (its folders give way before its name) and counts the lines added and removed, so a folded file
+   still says how much changed. A changed line also says so in words, for a screen reader.
    The sample works when pressed: a file's head folds and opens its lines.
 
    git-graph: a repository's history for a screen, newest first (children above their parents), one row per commit.
@@ -55,8 +57,10 @@ const change: File[] = [
 
 const signs: Record<string, string> = { add: '+', del: '-', same: '', gap: '' };
 const n = (v?: number) => `<span class="ui-diff-view__no">${v ?? ''}</span>`;
+/* what a screen reader hears before a changed line */
+const spokenKind: Record<string, string> = { add: '더한 줄', del: '지운 줄' };
 const sign = (k: string) =>
-  `<span class="ui-diff-view__sign" aria-hidden="true">${signs[k]}</span>`;
+  `<span class="ui-diff-view__sign"><span aria-hidden="true">${signs[k]}</span>${spokenKind[k] ? `<span class="ui-vh">${spokenKind[k]}</span>` : ''}</span>`;
 const text = (t: string) => `<span class="ui-diff-view__text">${esc(t)}</span>`;
 const gap = (l: Line) => `<div class="ui-diff-view__row" data-kind="gap">${text(l.text)}</div>`;
 
@@ -106,11 +110,21 @@ const split = (lines: Line[]) =>
     )
     .join('');
 
+/* the path in two parts: the folders, cut when the head is narrow, and the file name */
+const path = (p: string) => {
+  const at = p.lastIndexOf('/') + 1;
+  return `<span class="ui-diff-view__path">${at ? `<span class="ui-diff-view__folder">${esc(p.slice(0, at))}</span>` : ''}<span class="ui-diff-view__name">${esc(p.slice(at))}</span></span>`;
+};
+const count = (lines: Line[]) => {
+  const of = (k: string) => lines.filter((l) => l.kind === k).length;
+  return `<span class="ui-diff-view__count"><span data-kind="add">+${of('add')}</span> <span data-kind="del">−${of('del')}</span></span>`;
+};
+
 const diffView = (p: Props, files = change) =>
   `<div ${attrs('diff-view', p)}>${files
     .map((f) => {
       const open = p.state !== 'collapsed';
-      return `<section class="ui-diff-view__file"><button type="button" class="ui-diff-view__head" aria-expanded="${open}">${icon('chevron-right')}<span class="ui-diff-view__path">${esc(f.path)}</span>${f.uncommitted ? UI.tag('warn', '커밋 안 됨') : ''}</button><div class="ui-diff-view__lines"${open ? '' : ' hidden'}>${p.layout === 'split' ? split(f.lines) : unified(f.lines)}</div></section>`;
+      return `<section class="ui-diff-view__file"><button type="button" class="ui-diff-view__head" aria-expanded="${open}">${icon('chevron-right')}${path(f.path)}${count(f.lines)}${f.uncommitted ? UI.tag('warn', '커밋 안 됨') : ''}</button><div class="ui-diff-view__lines"${open ? '' : ' hidden'}>${p.layout === 'split' ? split(f.lines) : unified(f.lines)}</div></section>`;
     })
     .join('')}</div>`;
 
@@ -240,6 +254,9 @@ export const code: Topic = {
         파일: 'file',
         '파일 머리': 'file-header',
         경로: 'path',
+        폴더: 'folder',
+        '파일 이름': 'name',
+        '바뀐 줄 수': 'count',
         '커밋 안 됨': 'uncommitted',
         줄: 'line',
         '줄 번호': 'line-number',
@@ -249,15 +266,24 @@ export const code: Topic = {
       /* the files and their lines come from a data prop */
       slots: {},
       tokens: [
+        'color/surface',
+        'color/ground-2',
+        'color/recessed',
         'color/hover',
+        'color/ink-2',
         'color/ink-3',
         'color/line',
+        'color/ok',
+        'color/danger',
         'color/ok-subtle',
         'color/danger-subtle',
         'type/label',
+        'font/sans',
         'font/mono',
         'space/1',
         'space/2',
+        'space/3',
+        'radius/m',
         'line/hair',
         'motion/fast',
       ],
