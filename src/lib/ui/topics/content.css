@@ -291,12 +291,15 @@
 }
 
 /* ===== comment-item · 댓글 한 개 =====
-   Figma: Text and photos / Comment item   Media=None|Photos|File  State=Default|Selected
+   Figma: Text and photos / Comment item   Media=None|Photos|File  State=Default|Selected  By=Person|Ai  Size=M|S  Fold=None|Folded|Open
    The avatar of the basics, the author at weight 500 (an item's title) and the time small in the third grey with
    tabular figures, the body a compact markdown view. Photos are square thumbnails in hairlines; a file is a
    hairline row with its size in tabular figures; a name longer than the row takes a second line, and is cut only after
    it, so in a narrow column the part that tells two files apart (a floor, a revision) is still read.
-   Selected is the comment a link points to: the faint ground of a selected row, no side bar. */
+   Selected is the comment a link points to: the faint ground of a selected row, no side bar.
+   What the AI wrote has a bot for a face and stands on the second ground. A reply (Size=S) has the small face. What can
+   be done with a comment waits at the head's end until the pointer or the focus is in the comment; under a finger it
+   is always there. A folded text shows its first lines and a small button that opens it. */
 .ui-comment-item {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -305,6 +308,14 @@
   width: 100%;
   padding: var(--space-2);
   border-radius: var(--radius-s);
+}
+/* an AI's comment is a block of its own ground, so it is as rounded as a box */
+.ui-comment-item[data-by='ai'] {
+  background: var(--color-ground-2);
+  border-radius: var(--radius-m);
+}
+.ui-comment-item[data-size='s'] {
+  gap: 0 var(--space-2);
 }
 .ui-comment-item[data-state='selected'],
 .ui-comment-item:target {
@@ -324,8 +335,102 @@
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
+  align-self: stretch;
   gap: 0 var(--space-2);
   line-height: 1.5;
+}
+.ui-comment-item__head > .ui-tag {
+  align-self: center;
+}
+/* the tools are as high as a button of a dense row and do not raise the line they stand on */
+.ui-comment-item__tools {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: -0.25rem 0 -0.25rem auto;
+  opacity: 0;
+  transition: opacity var(--motion-fast);
+}
+.ui-comment-item:is(:hover, :focus-within, :has([aria-expanded='true']))
+  > .ui-comment-item__main
+  > .ui-comment-item__head
+  > .ui-comment-item__tools,
+.ui-comment-item__tools[data-shown='true'] {
+  opacity: 1;
+}
+.ui-comment-item__tools .ui-button {
+  min-height: 1.625rem;
+  font-size: var(--type-label);
+}
+.ui-comment-item__tools .ui-button:not([data-icon='only']) {
+  padding: 0 0.625rem;
+}
+@media not (pointer: coarse) {
+  .ui-comment-item__tools :is(.ui-button[data-icon='only'], .ui-kebab) {
+    width: 1.625rem;
+    min-width: 0;
+    height: 1.625rem;
+  }
+}
+@media (pointer: coarse) {
+  .ui-comment-item__tools {
+    margin: -0.75rem -0.5rem -0.75rem auto;
+    opacity: 1;
+  }
+  .ui-comment-item__tools .ui-button,
+  .ui-comment-item__tools .ui-kebab {
+    min-width: var(--size-hit-touch);
+    min-height: var(--size-hit-touch);
+    border-color: transparent;
+    background: transparent;
+    color: var(--color-ink-2);
+  }
+}
+/* folded: so many lines, then three dots */
+.ui-comment-item__text {
+  align-self: stretch;
+}
+.ui-comment-item__text[data-open='false'] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--_lines, 6);
+  line-clamp: var(--_lines, 6);
+  overflow: hidden;
+}
+/* the full stop just before the three dots (fold.ts): not painted, so they are three and not four */
+::highlight(ui-fold-stop) {
+  color: transparent;
+}
+.ui-comment-item__more {
+  min-height: 1.625rem;
+  padding: 0 0.625rem;
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--type-label);
+  font-weight: 500;
+  transition: background var(--motion-fast);
+}
+.ui-comment-item__more:hover {
+  background: var(--color-hover);
+}
+.ui-comment-item__more:active {
+  background: var(--color-press);
+}
+@media (pointer: coarse) {
+  /* as a dense row's button: words alone, a finger high, on the text's own edge */
+  .ui-comment-item__more {
+    min-width: var(--size-hit-touch);
+    min-height: var(--size-hit-touch);
+    margin-bottom: calc(-1 * var(--space-2));
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+    color: var(--color-ink-2);
+    text-align: left;
+  }
 }
 .ui-comment-item__author {
   font-size: var(--type-body);
@@ -406,6 +511,128 @@
   font-size: var(--type-small);
   font-variant-numeric: tabular-nums;
   color: var(--color-ink-3);
+}
+
+/* ===== comment-thread · 댓글 묶음 =====
+   Figma: Text and photos / Comment thread
+   A comment and its replies, a step in: a reply's face stands under the comment's first letter. Nothing is drawn
+   between them, no line and no bar: the step and the smaller face say it. */
+.ui-comment-thread {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+/* nearer to the comment than two comments are to each other */
+.ui-comment-thread__replies {
+  display: flex;
+  flex-direction: column;
+  margin-top: calc(-1 * var(--space-1));
+  padding-left: calc(2rem + 0.625rem);
+}
+/* the catalogue's cell: less air, so both comments are seen */
+.demo-content-thread .ui-comment-item {
+  padding-block: var(--space-1);
+}
+.ui-comment-thread__write {
+  padding: var(--space-1) var(--space-2);
+}
+
+/* ===== comment-box · 댓글 쓰는 칸 =====
+   Figma: Text and photos / Comment box   State=Rest|Open
+   The field's well, one control high while nobody writes in it. Taken, it is three lines of text over a foot inside
+   the same well: the tools at its start, the answers at its end. It grows with the text up to twelve lines and then
+   scrolls. The names an @ asks for are the shared floating surface, as a select's. */
+.ui-comment-box {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  border: var(--line-hair) solid var(--color-line-control);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  transition: border-color var(--motion-fast);
+}
+.ui-comment-box:hover {
+  border-color: var(--color-ink-3);
+}
+.ui-comment-box:has(> textarea:focus-visible) {
+  border-color: var(--color-focus);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+}
+.ui-comment-box > textarea {
+  display: block;
+  width: 100%;
+  height: calc(var(--size-control) - 2 * var(--line-hair));
+  padding: 0.4375rem var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: var(--type-body);
+  line-height: 1.45;
+  resize: none;
+  outline: 0;
+  overflow: hidden;
+}
+.ui-comment-box > textarea::placeholder {
+  color: var(--color-ink-3);
+}
+.ui-comment-box:not([data-state='rest']) > textarea {
+  field-sizing: content;
+  height: auto;
+  min-height: calc(3 * 1.45em + 0.875rem);
+  max-height: calc(12 * 1.45em + 0.875rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+.ui-comment-box__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 0.375rem 0.375rem;
+}
+.ui-comment-box[data-state='rest'] > .ui-comment-box__foot {
+  display: none;
+}
+.ui-comment-box__answers {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.ui-comment-box > .ui-float {
+  min-width: min(15rem, 100%);
+  max-height: 12.5rem;
+  overflow: auto;
+}
+.ui-comment-box .ui-opt[aria-selected='true'] {
+  background: var(--color-hover);
+}
+.ui-comment-box .ui-opt[aria-selected='true']::after {
+  content: none;
+}
+.ui-comment-box__note {
+  margin-left: auto;
+  padding-left: var(--space-4);
+  color: var(--color-ink-3);
+  font-size: var(--type-small);
+}
+.ui-comment-box .ui-opt:active > .ui-comment-box__note {
+  color: var(--color-ink-2);
+}
+@media (pointer: coarse) {
+  .ui-comment-box > textarea {
+    font-size: var(--type-input-touch);
+  }
+  .ui-comment-box[data-state='rest'] > textarea {
+    height: var(--size-hit-touch);
+    padding-block: 0.625rem;
+  }
+  .ui-comment-box__answers {
+    gap: var(--space-3);
+  }
+  .ui-comment-box .ui-opt {
+    min-height: var(--size-hit-touch);
+  }
 }
 
 /* ===== file-path · 파일 경로 줄 =====

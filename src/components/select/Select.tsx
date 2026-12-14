@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useEffect,
   useId,
   useRef,
@@ -11,10 +12,13 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/form.css';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
-/** One choice: a value, and what is shown for it (the value itself when left out). */
-export type SelectOption = string | { value: string; label?: ReactNode };
+/** One choice: a value, and what is shown for it (the value itself when left out). In the list it may lead with an icon
+    or a face (an Avatar of size `s`) and end with a quiet note. */
+export type SelectOption =
+  string | { value: string; label?: ReactNode; leading?: ReactNode; note?: ReactNode };
 
-/** 셀렉트 (Select): one of a fixed set, the list folded away. Registry: `select` in src/lib/ui/topics/form.ts.
+/** 셀렉트 (Select): one of a fixed set, the list folded away; with `many="true"` several of them (the people on a
+    task), the list staying open while they are ticked. Registry: `select` in src/lib/ui/topics/form.ts.
     `className` and the root's attributes go to the root; the button is named by the label. */
 export interface SelectProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
@@ -41,6 +45,13 @@ export interface SelectProps extends Omit<
   defaultValue?: string;
   /** Called with the value picked. */
   onChange?: (value: string) => void;
+  /** Several may be chosen: `values` in place of `value`. */
+  many?: 'false' | 'true';
+  values?: string[];
+  defaultValues?: string[];
+  onValuesChange?: (values: string[]) => void;
+  /** What the field says while none is chosen (`many`). */
+  placeholder?: string;
 }
 
 const valueOf = (o: SelectOption) => (typeof o === 'string' ? o : o.value);
@@ -57,6 +68,11 @@ export function Select({
   value,
   defaultValue,
   onChange,
+  many = 'false',
+  values,
+  defaultValues = [],
+  onValuesChange,
+  placeholder = '고르기',
   className,
   ...rest
 }: SelectProps) {
@@ -64,7 +80,10 @@ export function Select({
   const [ownValue, setOwnValue] = useState(defaultValue ?? (options[0] && valueOf(options[0])));
   const open = expanded ?? ownOpen;
   const current = value ?? ownValue;
-  const picked = options.find((o) => valueOf(o) === current);
+  const [ownValues, setOwnValues] = useState(defaultValues);
+  const several = many === 'true';
+  const chosen = several ? (values ?? ownValues) : [current];
+  const picked = options.filter((o) => chosen.includes(valueOf(o)));
   const id = useId();
   const named = label !== undefined || !!name;
   const root = useRef<HTMLDivElement>(null);
@@ -78,6 +97,15 @@ export function Select({
     if (refocus) button.current?.focus();
   };
   const pick = (v: string) => {
+    if (several) {
+      // in the order of the choices, whichever was pressed first; one no longer among them is kept
+      const next = chosen.includes(v) ? chosen.filter((x) => x !== v) : [...chosen, v];
+      const at = (x: string | undefined) => options.findIndex((o) => valueOf(o) === x);
+      const sorted = (next as string[]).slice().sort((a, b) => at(a) - at(b));
+      if (values === undefined) setOwnValues(sorted);
+      onValuesChange?.(sorted);
+      return;
+    }
     if (value === undefined) setOwnValue(v);
     onChange?.(v);
     setOpen('false', true);
@@ -118,7 +146,7 @@ export function Select({
     <div
       ref={root}
       className={cx('ui-select', className)}
-      {...dataProps({ expanded: open, state })}
+      {...dataProps({ expanded: open, state, many: several ? 'true' : undefined })}
       {...rest}
     >
       {label !== undefined && (
@@ -151,8 +179,23 @@ export function Select({
             }
           }}
         >
-          <span className="ui-select__value" id={`${id}-value`}>
-            {picked !== undefined ? labelOf(picked) : current}
+          <span
+            className="ui-select__value"
+            id={`${id}-value`}
+            {...(several && picked.length === 0 ? { 'data-empty': 'true' } : {})}
+          >
+            {several
+              ? picked.length === 0
+                ? placeholder
+                : picked.map((o, i) => (
+                    <Fragment key={valueOf(o)}>
+                      {i > 0 && ', '}
+                      {labelOf(o)}
+                    </Fragment>
+                  ))
+              : picked[0] !== undefined
+                ? labelOf(picked[0])
+                : current}
           </span>
           {uiIcon('chevron-down')}
         </button>
@@ -162,6 +205,7 @@ export function Select({
           role="listbox"
           hidden={open !== 'true'}
           aria-labelledby={named ? `${id}-label` : undefined}
+          aria-multiselectable={several || undefined}
           onKeyDown={onListKey}
         >
           {options.map((o) => (
@@ -170,11 +214,15 @@ export function Select({
               className="ui-opt"
               role="option"
               tabIndex={-1}
-              aria-selected={valueOf(o) === current}
+              aria-selected={chosen.includes(valueOf(o))}
               data-value={valueOf(o)}
               onClick={() => pick(valueOf(o))}
             >
+              {typeof o !== 'string' && o.leading}
               {labelOf(o)}
+              {typeof o !== 'string' && o.note != null && (
+                <span className="ui-select__note">{o.note}</span>
+              )}
             </li>
           ))}
         </ul>

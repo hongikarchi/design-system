@@ -2344,9 +2344,10 @@
           "keywords": [
             "누르면 목록이 펼쳐지는 칸",
             "아래 화살표 칸",
-            "여럿 중 하나 고르기"
+            "여럿 중 하나 고르기",
+            "여러 사람 고르기"
           ],
-          "use": "정해진 것 중 하나를 고를 때. 다섯 개가 넘으면.",
+          "use": "정해진 것 중 하나나 여럿을 고를 때. 다섯 개가 넘으면.",
           "diff": {
             "radio": "목록을 접어 둔다"
           },
@@ -2362,6 +2363,10 @@
                 "Hover",
                 "Focus",
                 "Disabled"
+              ],
+              "Many": [
+                "False",
+                "True"
               ]
             }
           },
@@ -2377,12 +2382,17 @@
                 "hover",
                 "focus",
                 "disabled"
+              ],
+              "data-many": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
             "expanded": "false",
-            "state": "default"
+            "state": "default",
+            "many": "false"
           },
           "parts": {
             "라벨": "label",
@@ -2402,6 +2412,7 @@
             "color/hover",
             "color/press",
             "color/ink",
+            "color/ink-2",
             "color/ink-3",
             "color/line",
             "color/line-control",
@@ -2409,6 +2420,7 @@
             "color/danger",
             "type/body",
             "type/input-touch",
+            "type/small",
             "space/2",
             "space/3",
             "size/control",
@@ -11898,7 +11910,9 @@
             "프로필과 이름과 시간",
             "댓글 본문",
             "사진이 붙은 댓글",
-            "파일이 붙은 댓글"
+            "파일이 붙은 댓글",
+            "AI가 쓴 댓글",
+            "길면 접히는 글"
           ],
           "use": "한 사람이 남긴 글 하나를 쓴 사람, 때, 본문, 사진이나 파일과 함께 보일 때.",
           "diff": {
@@ -11918,6 +11932,19 @@
               "State": [
                 "Default",
                 "Selected"
+              ],
+              "By": [
+                "Person",
+                "Ai"
+              ],
+              "Size": [
+                "M",
+                "S"
+              ],
+              "Fold": [
+                "None",
+                "Folded",
+                "Open"
               ]
             }
           },
@@ -11932,18 +11959,37 @@
               "data-state": [
                 "default",
                 "selected"
+              ],
+              "data-by": [
+                "person",
+                "ai"
+              ],
+              "data-size": [
+                "m",
+                "s"
+              ],
+              "data-fold": [
+                "none",
+                "folded",
+                "open"
               ]
             }
           },
           "defaults": {
             "media": "none",
-            "state": "default"
+            "state": "default",
+            "by": "person",
+            "size": "m",
+            "fold": "none"
           },
           "parts": {
             "프로필": "avatar",
             "쓴 사람": "author",
+            "표시": "marks",
             "시간": "time",
+            "단추": "tools",
             "본문": "body",
+            "펼치기": "more",
             "사진": "photo",
             "파일": "file"
           },
@@ -11952,11 +11998,14 @@
             "props": [
               "avatar",
               "author",
-              "time"
+              "marks",
+              "time",
+              "tools"
             ]
           },
           "tokens": [
             "color/surface",
+            "color/ground-2",
             "color/hover",
             "color/press",
             "color/selected",
@@ -11965,9 +12014,137 @@
             "color/ink-3",
             "color/line",
             "type/body",
+            "type/label",
             "type/small",
             "space/1",
             "space/2",
+            "size/hit-touch",
+            "radius/s",
+            "radius/m",
+            "line/hair",
+            "motion/fast"
+          ]
+        },
+        {
+          "id": "comment-thread",
+          "ko": "댓글 묶음",
+          "en": "Comment thread",
+          "also": [
+            "답글",
+            "대댓글",
+            "스레드"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "댓글 아래 답글",
+            "한 단 들여 쓴 답글",
+            "댓글에 이어 쓰기"
+          ],
+          "use": "댓글 하나와 거기에 달린 답글을 한 묶음으로 보일 때.",
+          "diff": {
+            "comment-item": "글 하나가 아니라 답글까지",
+            "timeline": "일어난 일이 아니라 주고받은 말"
+          },
+          "figma": {
+            "component": "Text and photos / Comment thread",
+            "properties": {}
+          },
+          "html": {
+            "class": "ui-comment-thread",
+            "attributes": {}
+          },
+          "defaults": {},
+          "parts": {
+            "댓글": "comment",
+            "답글": "replies",
+            "답글 쓰는 칸": "write"
+          },
+          "slots": {
+            "children": "comment",
+            "props": [
+              "replies",
+              "write"
+            ]
+          },
+          "tokens": [
+            "space/1",
+            "space/2"
+          ]
+        },
+        {
+          "id": "comment-box",
+          "ko": "댓글 쓰는 칸",
+          "en": "Comment box",
+          "also": [
+            "댓글 입력",
+            "멘션 입력",
+            "답글 쓰기"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "누르면 커지는 한 줄 칸",
+            "골뱅이로 이름 부르기",
+            "댓글 보내기",
+            "평소에는 한 줄인 입력 칸"
+          ],
+          "use": "댓글이나 답글을 쓰고, 쓰면서 사람을 이름으로 부를 때.",
+          "diff": {
+            "text-area": "평소에는 한 줄이고, 보내는 단추를 안에 둔다",
+            "prompt-input": "AI가 아니라 사람에게 쓴다",
+            "autocomplete": "칸 전체가 아니라 @ 뒤의 이름만 고른다"
+          },
+          "figma": {
+            "component": "Text and photos / Comment box",
+            "properties": {
+              "State": [
+                "Rest",
+                "Open"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-comment-box",
+            "attributes": {
+              "data-state": [
+                "rest",
+                "open"
+              ]
+            }
+          },
+          "defaults": {
+            "state": "rest"
+          },
+          "parts": {
+            "입력": "input",
+            "도구": "tools",
+            "보내는 단추": "answers",
+            "이름 목록": "listbox"
+          },
+          "slots": {
+            "props": [
+              "tools"
+            ]
+          },
+          "tokens": [
+            "color/surface",
+            "color/hover",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "color/line",
+            "color/line-control",
+            "color/focus",
+            "type/body",
+            "type/input-touch",
+            "type/small",
+            "space/1",
+            "space/2",
+            "space/3",
+            "space/4",
+            "size/control",
+            "size/hit-touch",
             "radius/s",
             "line/hair",
             "motion/fast"
@@ -12769,34 +12946,105 @@
             "창 나누기",
             "디바이더"
           ],
-          "kind": "term",
+          "kind": "component",
           "avoid": false,
           "keywords": [
             "화면을 둘로 나눔",
             "가운데 막대를 끌어 넓힘",
             "좌우 두 창",
-            "둘을 나란히 견줌"
+            "둘을 나란히 견줌",
+            "칸마다 따로 스크롤"
           ],
-          "use": "두 가지를 나란히 놓고 폭을 바꿔 볼 때.",
+          "use": "넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때.",
           "diff": {
-            "master-detail": "두 판이 대등하다",
-            "sidebar-layout": "가운데 막대로 폭을 바꾼다"
+            "master-detail": "칸의 너비, 머리와 발, 위의 한 줄까지 갖춘 틀",
+            "sidebar-layout": "옆 칸이 메뉴가 아니라 내용이다",
+            "app-frame": "창 전체가 아니라 본문 안을 나눈다"
           },
           "figma": {
             "component": "Layout / Split view",
-            "properties": {}
+            "properties": {
+              "Narrow": [
+                "Start",
+                "End",
+                "None"
+              ],
+              "Resizable": [
+                "False",
+                "True"
+              ],
+              "Form": [
+                "Auto",
+                "Pc",
+                "Phone"
+              ],
+              "Show": [
+                "Start",
+                "End"
+              ]
+            }
           },
           "html": {
             "class": "ui-split-view",
-            "attributes": {}
+            "attributes": {
+              "data-narrow": [
+                "start",
+                "end",
+                "none"
+              ],
+              "data-resizable": [
+                "false",
+                "true"
+              ],
+              "data-form": [
+                "auto",
+                "pc",
+                "phone"
+              ],
+              "data-show": [
+                "start",
+                "end"
+              ]
+            }
           },
-          "defaults": {},
+          "defaults": {
+            "narrow": "start",
+            "resizable": "false",
+            "form": "auto",
+            "show": "start"
+          },
           "parts": {
-            "왼쪽 판": "start-pane",
+            "위의 한 줄": "bar",
+            "왼쪽 칸": "start-pane",
             "나눔 막대": "divider",
-            "오른쪽 판": "end-pane"
+            "오른쪽 칸": "end-pane",
+            "칸의 머리": "head",
+            "칸의 발": "foot"
           },
-          "tokens": []
+          "slots": {
+            "props": [
+              "heading",
+              "tabs",
+              "actions",
+              "start",
+              "end"
+            ]
+          },
+          "tokens": [
+            "color/ground",
+            "color/ink",
+            "color/line",
+            "type/body",
+            "space/1",
+            "space/2",
+            "space/3",
+            "space/4",
+            "space/5",
+            "size/control",
+            "radius/s",
+            "line/hair",
+            "motion/fast"
+          ]
         },
         {
           "id": "master-detail",

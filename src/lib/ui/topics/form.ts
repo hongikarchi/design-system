@@ -30,6 +30,23 @@ const numberField = (p: Props) => {
   return `<label ${attrs('number-field', p)} data-ui="number-field" data-decimals="2" data-max="1000000"><span class="ui-label">연면적</span><span class="ui-number-field__box"><input class="ui-input" type="text" inputmode="decimal" autocomplete="off" value="${error ? '1,250,000' : '12,480.25'}"${error ? ' aria-invalid="true"' : ''}${off(p)}${p.state === 'readonly' ? ' readonly' : ''}><span class="ui-number-field__unit">㎡</span></span><span class="ui-help"${error ? ` data-tone="error" data-note="${note}"` : ''}>${error ? icon('alert', 's') + '1,000,000보다 클 수 없습니다' : note}</span></label>`;
 };
 
+const PEOPLE = [
+  ['김설계', '건축', true],
+  ['이구조', '구조', true],
+  ['박시공', '시공', false],
+] as const;
+/* one of the sizes; many: several people, each with a face and what they do */
+const select = (p: Props) => {
+  const many = p.many === 'true';
+  const rows = many
+    ? PEOPLE.map(
+        ([n, note, on]) =>
+          `<li class="ui-opt" role="option" tabindex="-1" aria-selected="${on}" data-label="${n}"><span class="ui-avatar" data-size="s" aria-hidden="true">${n[0]}</span>${n}<span class="ui-select__note">${note}</span></li>`,
+      ).join('')
+    : options(sizes, sizes[0]);
+  return `<div ${attrs('select', { expanded: p.expanded, state: p.state, many: many ? 'true' : undefined })} data-ui="select"><span class="ui-label">${many ? '함께 하는 사람' : '종이 크기'}</span><div class="ui-select__box"><button type="button" class="ui-input ui-select__button" aria-haspopup="listbox" aria-expanded="${p.expanded}"${off(p)}><span class="ui-select__value">${many ? '김설계, 이구조' : sizes[0]}</span>${icon('chevron-down')}</button><ul class="ui-float" role="listbox"${many ? ' aria-multiselectable="true"' : ''}${p.expanded === 'true' ? ' data-static' : ' hidden'}>${rows}</ul></div></div>`;
+};
+
 export const form: Topic = {
   id: 'form',
   ko: '입력 폼',
@@ -111,10 +128,20 @@ export const form: Topic = {
       ko: '셀렉트',
       en: 'Select',
       also: ['드롭다운', '셀렉트 박스', '선택 상자'],
-      keywords: ['누르면 목록이 펼쳐지는 칸', '아래 화살표 칸', '여럿 중 하나 고르기'],
-      use: '정해진 것 중 하나를 고를 때. 다섯 개가 넘으면.',
+      keywords: [
+        '누르면 목록이 펼쳐지는 칸',
+        '아래 화살표 칸',
+        '여럿 중 하나 고르기',
+        '여러 사람 고르기',
+      ],
+      use: '정해진 것 중 하나나 여럿을 고를 때. 다섯 개가 넘으면.',
       diff: { radio: '목록을 접어 둔다' },
-      props: { expanded: ['false', 'true'], state: ['default', 'hover', 'focus', 'disabled'] },
+      props: {
+        expanded: ['false', 'true'],
+        state: ['default', 'hover', 'focus', 'disabled'],
+        many: ['false', 'true'],
+      },
+      labels: { many: '여럿 고르기' },
       parts: {
         라벨: 'label',
         '고른 값': 'value',
@@ -129,6 +156,7 @@ export const form: Topic = {
         'color/hover',
         'color/press',
         'color/ink',
+        'color/ink-2',
         'color/ink-3',
         'color/line',
         'color/line-control',
@@ -136,6 +164,7 @@ export const form: Topic = {
         'color/danger',
         'type/body',
         'type/input-touch',
+        'type/small',
         'space/2',
         'space/3',
         'size/control',
@@ -144,8 +173,7 @@ export const form: Topic = {
         'motion/fast',
       ],
       wide: true,
-      render: (p) =>
-        `<div ${attrs('select', p)} data-ui="select"><span class="ui-label">종이 크기</span><div class="ui-select__box"><button type="button" class="ui-input ui-select__button" aria-haspopup="listbox" aria-expanded="${p.expanded}"${off(p)}><span class="ui-select__value">${sizes[0]}</span>${icon('chevron-down')}</button><ul class="ui-float" role="listbox"${p.expanded === 'true' ? ' data-static' : ' hidden'}>${options(sizes, sizes[0])}</ul></div></div>`,
+      render: (p) => select(p),
       stage: () =>
         `<div class="ui-select" data-ui="select"><span class="ui-label">종이 크기</span><div class="ui-select__box"><button type="button" class="ui-input ui-select__button" aria-haspopup="listbox" aria-expanded="false"><span class="ui-select__value">${sizes[0]}</span>${icon('chevron-down')}</button><ul class="ui-float" role="listbox" hidden>${options(sizes, sizes[0])}</ul></div></div>`,
     },
@@ -540,6 +568,13 @@ UI.part('select', (el) => {
       (opts().find((o) => o.getAttribute('aria-selected') === 'true') || opts()[0]!).focus(),
   });
   const pick = (o: El) => {
+    if (el.dataset.many === 'true') {
+      o.setAttribute('aria-selected', String(o.getAttribute('aria-selected') !== 'true'));
+      const on = opts().filter((x) => x.getAttribute('aria-selected') === 'true');
+      val.textContent = on.map((x) => x.dataset.label).join(', ') || '고르기';
+      val.dataset.empty = String(!on.length);
+      return;
+    }
     opts().forEach((x) => x.setAttribute('aria-selected', String(x === o)));
     val.textContent = o.textContent;
     f.close(true);

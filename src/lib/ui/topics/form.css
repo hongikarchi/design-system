@@ -145,9 +145,11 @@
 }
 
 /* ===== select · 셀렉트 =====
-   Figma: Form / Select   Open=False|True  State=Default|Hover|Focus|Disabled
+   Figma: Form / Select   Open=False|True  State=Default|Hover|Focus|Disabled  Many=False|True
    The field's well as a button with a quiet chevron at its end; open, it wears the focus
-   edge and ring, and its list is the floating surface with the chosen option ticked (ui.css). */
+   edge and ring, and its list is the floating surface with the chosen option ticked (ui.css).
+   Many: several options are ticked while the list stays open, and the field names them in one line. An option may lead
+   with a face and end with a quiet note. */
 .ui-select {
   display: flex;
   flex-direction: column;
@@ -204,6 +206,17 @@
 .ui-select .ui-float {
   max-height: 12rem;
   overflow: auto;
+}
+.ui-select__value[data-empty='true'],
+.ui-select__note {
+  color: var(--color-ink-3);
+}
+.ui-select__note {
+  font-size: var(--type-small);
+}
+/* on the chosen and the pressed ground the third grey falls under 4.5:1 */
+.ui-select .ui-opt:is(:active, [aria-selected='true']) > .ui-select__note {
+  color: var(--color-ink-2);
 }
 
 /* ===== checkbox · 체크박스 =====

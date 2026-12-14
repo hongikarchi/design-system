@@ -21,6 +21,7 @@
    Shared parts: menu, tabs, radios, pick, and the attribute data-toggle (flips aria-pressed).
 
    A page without a build step gets UI on window from the browser build (src/lib/browser.ts). */
+import type { DividerOptions } from './divider';
 import { icon, icons } from './icons';
 import type { DrawApi } from '../drawing/draw';
 
@@ -98,20 +99,6 @@ export interface TokenGroup {
   }[];
 }
 
-export interface DividerOptions {
-  /** Where it stands now, in its own unit. */
-  now(): number;
-  /** Moves it; the caller keeps it inside its limits and writes aria-valuenow. */
-  set(value: number): void;
-  /** How far one pixel to the right moves it: negative for a pane at the right. */
-  perPixel(): number;
-  /** One press of the right arrow. */
-  step: number;
-  home(): void;
-  end(): void;
-  /** The move is over: the button is up, or a key was pressed. */
-  done?(): void;
-}
 export interface FloatApi {
   readonly isOpen: boolean;
   open(): void;
@@ -150,7 +137,7 @@ export interface UiApi {
   icon(name: string, size?: string | number): string;
   pic(...ignored: unknown[]): string;
   /** A divider between two panes ([role=separator], `.ui-split-view__divider`): dragged, or moved with the arrow
-      keys, Home and End (topics/layout.ts). */
+      keys, Home and End (divider.ts). */
   divider(el: HTMLElement, opt: DividerOptions): void;
   /* behaviours.ts */
   part(name: string, fn: (el: El) => void): void;

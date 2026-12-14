@@ -432,30 +432,144 @@
 }
 
 /* ===== split-view · 스플릿 뷰 =====
-   Two equal panes and a divider between them: a 6px strip that shows a line under the pointer, as
-   in the frame's own panel resizers; drag it, or move it with the arrow keys. */
-.ui-split-view.demo-screen {
-  display: grid;
-  grid-template-columns: minmax(0, var(--_at)) minmax(0, 1fr);
-}
-.ui-split-view__pane {
+   Figma: Layout / Split view   Narrow=Start|End|None  Resizable=False|True  Form=Auto|Pc|Phone  Show=Start|End
+   Two panes side by side on one ground with a hairline between them, each scrolling on its own, and one bar over both:
+   the name at weight 600, the tabs standing on the bar's own hairline, the buttons at its end. The narrow pane is as
+   wide as it was asked to be and gives way first, down to its least; the other takes the rest. A pane's head and foot
+   stay and only what is between them scrolls. The divider is a 6px strip on the hairline that shows under the pointer,
+   as the program's own columns have; drag it, or move it with the arrow keys.
+   Phone: one pane at a time, with no divider; the bar's tabs take a line of their own. `auto` is that form below
+   --screen-pc-from, written as 64rem, as the app frame does. */
+.ui-split-view {
+  --_pad: var(--space-4);
   position: relative;
+  display: grid;
+  grid-template-columns: clamp(var(--_least), 100% - var(--_other), var(--_width)) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: 'bar bar' 'start end';
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-size: var(--type-body);
+}
+.ui-split-view[data-narrow='end'] {
+  grid-template-columns: minmax(0, 1fr) clamp(var(--_least), 100% - var(--_other), var(--_width));
+}
+.ui-split-view[data-narrow='none'] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.ui-split-view__bar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  gap: 0 var(--space-5);
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0 var(--_pad);
+  border-bottom: var(--line-hair) solid var(--color-line);
+}
+.ui-split-view__heading {
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
+  font-size: var(--type-body);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.ui-split-view__pane:first-child {
+/* the chosen tab's line lies on the bar's hairline */
+.ui-split-view__tabs {
+  flex: 0 1 auto;
+  align-self: stretch;
+  display: flex;
+  min-width: 0;
+  margin-bottom: calc(-1 * var(--line-hair));
+}
+.ui-split-view__tabs > .ui-top-tabs {
+  justify-content: center;
+  height: auto;
+}
+.ui-split-view__tabs > .ui-top-tabs[data-type='underline'] > .ui-top-tabs__list {
+  flex: 1 1 auto;
+}
+/* as high as the bar, so its word stands on the name's line and its underline on the bar's hairline */
+.ui-split-view__tabs > .ui-top-tabs[data-type='underline'] [role='tab'] {
+  height: auto;
+  min-height: var(--size-control);
+  margin-bottom: 0;
+}
+.ui-split-view__actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.ui-split-view__pane {
+  grid-area: end;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.ui-split-view__pane[data-side='start'] {
+  grid-area: start;
   border-right: var(--line-hair) solid var(--color-line);
 }
-.ui-split-view__pane b {
-  position: absolute;
-  top: var(--space-1);
-  left: var(--space-1);
-  padding: 0 0.25rem;
-  border-radius: var(--radius-s);
-  background: var(--color-surface);
-  font-size: var(--type-small);
+.ui-split-view__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 3rem;
+  padding: var(--space-2) var(--_pad);
+  border-bottom: var(--line-hair) solid var(--color-line);
+}
+.ui-split-view__head > :is(b, h2, h3, h4) {
+  font-size: var(--type-body);
   font-weight: 600;
-  color: var(--color-ink-2);
+}
+.ui-split-view__body {
+  /* words only a screen reader gets (.ui-vh) stay inside what scrolls */
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
+  padding: var(--space-3) var(--_pad) var(--_pad);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+.ui-split-view__body > * {
+  flex: none;
+}
+/* rows lie on the pane's edges less their own padding, so their words stand under the head's */
+.ui-split-view__body > .ui-list:only-child {
+  width: auto;
+  margin: 0 calc(-1 * var(--space-3));
+}
+/* so does a comment: its face stands on the pane's edge, and its ground a step out of it */
+.ui-split-view__body > :is(.ui-comment-item, .ui-comment-thread) {
+  width: auto;
+  margin-inline: calc(-1 * var(--space-2));
+}
+.ui-split-view__body:has(> .ui-detail-panel) {
+  padding: 0;
+  overflow: hidden;
+}
+.ui-split-view__body > .ui-detail-panel {
+  flex: 1 1 auto;
+}
+.ui-split-view__foot {
+  flex: none;
+  padding: var(--space-3) var(--_pad);
+  border-top: var(--line-hair) solid var(--color-line);
 }
 .ui-split-view__divider {
   position: absolute;
@@ -469,13 +583,27 @@
   touch-action: none;
   transition: background var(--motion-fast);
 }
+/* in the split view it stands on the edge of the narrow pane: a grid area is what it is placed against */
+.ui-split-view > .ui-split-view__divider {
+  grid-area: start;
+  right: 0;
+  left: auto;
+  transform: translateX(50%);
+}
 .ui-split-view__divider:hover,
 .ui-split-view__divider[data-drag='true'] {
   background: var(--color-line);
 }
+/* taken with the pointer it needs no ring: what moves says it. The ring comes back with the first key. */
 .ui-split-view__divider:focus-visible {
   outline-offset: 0;
   background: var(--color-line);
+}
+.ui-split-view__divider[data-held='true']:focus-visible {
+  outline: 0;
+}
+.ui-split-view__divider[data-held='true']:not(:hover, [data-drag='true']) {
+  background: none;
 }
 /* under a finger the strip is taken from beside it too; where controls stand close to it, the place that uses it says
    how far (--_grip-start, --_grip-end) */
@@ -485,21 +613,85 @@
     position: absolute;
     inset: 0 calc(-1 * var(--_grip-end, 1.1875rem)) 0 calc(-1 * var(--_grip-start, 1.1875rem));
   }
+  .ui-split-view > .ui-split-view__divider {
+    --_grip-start: var(--space-3);
+    --_grip-end: var(--space-3);
+  }
 }
-.ui-split-view__ratio {
-  position: absolute;
-  bottom: var(--space-1);
-  left: var(--_at);
-  transform: translateX(-50%);
-  padding: 0 0.375rem;
-  pointer-events: none;
-  background: var(--color-surface);
+/* the phone form, forced or below --screen-pc-from: written twice, as app-frame's, since a media query cannot share a
+   selector list with the forced form */
+.ui-split-view[data-form='phone'] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'bar' 'start';
+}
+.ui-split-view[data-form='phone'] > .ui-split-view__pane {
+  grid-area: start;
+  border: 0;
+}
+.ui-split-view[data-form='phone'][data-show='start'] > [data-side='end'],
+.ui-split-view[data-form='phone'][data-show='end'] > [data-side='start'],
+.ui-split-view[data-form='phone'] > .ui-split-view__divider {
+  display: none;
+}
+.ui-split-view[data-form='phone'] > .ui-split-view__bar {
+  flex-wrap: wrap;
+}
+.ui-split-view[data-form='phone'] > .ui-split-view__bar > .ui-split-view__tabs {
+  order: 1;
+  flex-basis: 100%;
+}
+.ui-split-view[data-form='phone'] > .ui-split-view__bar > :is(h1, h2, h3, .ui-split-view__actions) {
+  margin-block: var(--space-2);
+}
+@media (width < 64rem) {
+  .ui-split-view[data-form='auto'] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'bar' 'start';
+  }
+  .ui-split-view[data-form='auto'] > .ui-split-view__pane {
+    grid-area: start;
+    border: 0;
+  }
+  .ui-split-view[data-form='auto'][data-show='start'] > [data-side='end'],
+  .ui-split-view[data-form='auto'][data-show='end'] > [data-side='start'],
+  .ui-split-view[data-form='auto'] > .ui-split-view__divider {
+    display: none;
+  }
+  .ui-split-view[data-form='auto'] > .ui-split-view__bar {
+    flex-wrap: wrap;
+  }
+  .ui-split-view[data-form='auto'] > .ui-split-view__bar > .ui-split-view__tabs {
+    order: 1;
+    flex-basis: 100%;
+  }
+  .ui-split-view[data-form='auto']
+    > .ui-split-view__bar
+    > :is(h1, h2, h3, .ui-split-view__actions) {
+    margin-block: var(--space-2);
+  }
+}
+/* alone in the frame's screen: edge to edge, and the screen holds still, so only the panes scroll */
+.ui-app-frame__screen:has(> .ui-split-view) {
+  --_frame-pad: 0px;
+  gap: 0;
+  overflow: hidden;
+}
+.ui-app-frame__screen > .ui-split-view {
+  flex: 1 1 auto;
+}
+/* the specimen: both panes in a small screen of the catalogue */
+.ui-split-view[data-static] {
+  --_pad: var(--space-2);
+  height: 6.5rem;
   border: var(--line-hair) solid var(--color-line);
-  border-radius: var(--radius-pill);
-  font-size: var(--type-small);
-  line-height: 1.4;
-  color: var(--color-ink-2);
-  white-space: nowrap;
+  border-radius: var(--radius-s);
+}
+.ui-split-view[data-static] :is(.ui-split-view__bar, .ui-split-view__head) {
+  min-height: 1.75rem;
+  padding-block: 0;
+}
+.ui-split-view[data-static] .ui-split-view__body {
+  padding-top: var(--space-1);
 }
 
 /* ===== master-detail · 마스터 디테일 =====
