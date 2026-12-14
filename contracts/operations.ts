@@ -118,6 +118,17 @@ export interface DiffFile {
   binary?: boolean;
   lines: DiffLine[];
 }
+/** Something a person should know of a write that its diff does not show. */
+export interface Note {
+  /** `css_only`: the value has no place in the mirror; `not_in_git`: git cannot bring the deleted file back; `kept`: the
+      project's own content stays where the preset's differs; `comes_with`: other parts the part needs; `link_fonts`: a
+      page does not load this file yet. */
+  code: 'css_only' | 'not_in_git' | 'kept' | 'comes_with' | 'link_fonts';
+  /** The sentence, in English, as an agent reads it. */
+  message: string;
+  /** What it names: values, files. */
+  list: string[];
+}
 /** The first step of a write (`dry_run: true`): what would change. Nothing is written. */
 export interface Preview {
   /** Given back as `preview` with the same input, it writes exactly `files`. */
@@ -128,8 +139,8 @@ export interface Preview {
   files: DiffFile[];
   /** What else changes, through references (`update_value`). */
   also: { values: string[]; parts: string[] };
-  /** What the diff does not show, a sentence each (a value kept as the project's own). */
-  notes: string[];
+  /** What the diff does not show. */
+  notes: Note[];
 }
 /** The second step (`preview`: the first one's id): exactly that diff is written. */
 export interface Written {

@@ -1,6 +1,7 @@
 /* frames.ts: every place of the program that is worth a picture (docs/SPEC.md, "Screens"): each screen with its states,
    the notices every screen shares, and the dialogs. The sitemap lists them; a capture opens each address and presses
-   what `press` names. A state that needs something wrong or missing is the sample content's (`?sample=`, sample.ts). */
+   what `press` names. A state that needs something wrong or missing is the sample content's (`?sample=`, sample.ts),
+   and so is every project the pictures show. */
 import type { Situation } from './sample';
 
 export interface Frame {
@@ -148,6 +149,5 @@ export const frameGroups: FrameGroup[] = [
   },
 ];
 export const allFrames = frameGroups.flatMap((g) => g.frames);
-export const hrefOf = (f: Frame) =>
-  `/${f.sample ? `?sample=${f.sample}` : ''}${f.at ? `#${f.at}` : ''}`;
+export const hrefOf = (f: Frame) => `/?sample=${f.sample ?? ''}${f.at ? `#${f.at}` : ''}`;
 export const frameName = (id: string) => `page:${id}@pc`;

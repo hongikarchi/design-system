@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import type {
   ActivityEntry,
   ApiErrorBody,
+  Note,
   OperationName,
   Preview,
   ProgramEvent,
@@ -32,7 +33,7 @@ export interface Plan {
   /** The files and folders this write may touch, besides the map and the record: the layout's `places`. */
   places: string[];
   also?: Preview['also'];
-  notes?: string[];
+  notes?: Note[];
 }
 export interface WriteRequest {
   operation: OperationName;

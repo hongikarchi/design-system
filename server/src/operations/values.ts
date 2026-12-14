@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ApiError, groups, type ValueChange } from '../../../contracts/operations.ts';
+import { ApiError, groups, type Note, type ValueChange } from '../../../contracts/operations.ts';
 import { refuse } from '../errors.ts';
 import { readCss } from '../project/css.ts';
 import { addDeclaration, applyEdits, removal, type Edit } from '../project/edit-css.ts';
@@ -52,18 +52,21 @@ const withTexts = (files: ValueFile[], texts: Map<string, string>): ValueFile[] 
   });
 
 /** The changes of the value files and of the mirror. The mirror holds what a value comes to at the root. */
-function plan(
-  layout: ProjectLayout,
-  texts: Map<string, string>,
-  mirrored: MirrorChange[],
-): Plan & { notes: string[] } {
+function plan(layout: ProjectLayout, texts: Map<string, string>, mirrored: MirrorChange[]): Plan {
   const changes: Change[] = [...texts].map(([path, after]) => ({ path, after }));
-  const notes: string[] = [];
   const mirror = readText(layout.root, WEB_MIRROR);
   const next = mirror === null ? null : changeMirror(mirror, mirrored);
   if (next && next.text !== mirror) changes.push({ path: WEB_MIRROR, after: next.text });
-  for (const left of next?.left ?? [])
-    notes.push(`${left} has no place in ${WEB_MIRROR}, so it is written into the CSS only.`);
+  const left = next?.left ?? [];
+  const notes: Note[] = left.length
+    ? [
+        {
+          code: 'css_only',
+          message: `No place in ${WEB_MIRROR}, so written into the CSS only: ${left.join(', ')}.`,
+          list: left,
+        },
+      ]
+    : [];
   return { changes, places: layout.places, notes };
 }
 

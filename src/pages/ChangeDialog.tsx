@@ -13,6 +13,7 @@ import { Tag } from '../components/tag/Tag';
 import type { WriteAsk } from '../lib/catalog/project-view';
 import type { ApiError, DiffFile, Preview } from '../lib/program/api';
 import { asApiError, getSession, readAgain } from '../lib/program/session';
+import { noteWords } from '../lib/program/words';
 import { UI } from '../lib/ui/ui';
 import { uiIcon } from '../lib/ui/react';
 import type { DialogProps } from './dialog';
@@ -180,8 +181,8 @@ export default function ChangeDialog({
             uncommittedLabel="커밋하지 않은 변경 있음"
           />
           {preview.notes.map((note) => (
-            <p key={note} className="screen__note">
-              {note}
+            <p key={note.code} className="screen__note">
+              {noteWords(note)}
             </p>
           ))}
           {also.length > 0 && (

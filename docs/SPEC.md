@@ -168,7 +168,7 @@ Each screen is described by what leads (the one thing seen first), what comes ne
 
 ### The sample content
 
-Until the server answers every operation (#64) the screens work on a sample: `src/lib/program/sample.ts`, behind the one door `src/lib/program/api.ts`. What is written holds until the page is reloaded, and no file is read or written. `?sample=<situation>` in the address makes the operations fail, wait or find nothing as they would, so that every state below can be opened; `/sitemap` links them all, and `/wireframes` draws the screens as boxes.
+The screens work on the program's server. For looking at them and checking them without one there is a sample: `src/lib/program/sample.ts`, behind the same door as the server, `src/lib/program/api.ts`. It answers in `npm run dev:sample`, in the browser checks, and wherever the address has `?sample`. What is written there holds until the page is reloaded, and no file is read or written. `?sample=<situation>` makes the operations fail, wait or find nothing as they would, so that every state below can be opened; `/sitemap` links them all, and `/wireframes` draws the screens as boxes.
 
 ### States every screen shares
 

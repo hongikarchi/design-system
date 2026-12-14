@@ -148,7 +148,9 @@ test('a part goes with its files and its records, unless something uses it', asy
   });
   expect(await codeOf(() => preview('delete_part', { part: 'none' }))).toBe('part_not_found');
   const done = await commit('delete_part', { part: 'old' });
-  expect(done.notes).toEqual([expect.stringContaining('notes.local')]);
+  expect(done.notes).toMatchObject([
+    { code: 'not_in_git', list: ['src/components/old/notes.local'] },
+  ]);
   expect(fs.existsSync(path.join(root, 'src/components/old'))).toBe(false);
   expect(JSON.parse(read(root, 'design-system.json'))).toEqual(
     JSON.parse(record(['src/tokens/tokens.css'], { 'ui/button': 'button' })),

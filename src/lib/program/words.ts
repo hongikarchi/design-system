@@ -1,6 +1,6 @@
 /* words.ts: what the program's refusals say on the screens, in Korean (docs/SPEC.md, "Screens"). The server's own
    sentences are for agents, in English; the screens say the same from the code, the reason and the list. */
-import type { ApiErrorBody, ErrorCode, InvalidReason } from '../../../contracts/operations';
+import type { ApiErrorBody, ErrorCode, InvalidReason, Note } from '../../../contracts/operations';
 
 const invalid: Record<InvalidReason, string> = {
   name: '이름은 --로 시작하고 영문, 숫자, -만 씁니다.',
@@ -50,3 +50,14 @@ export const wordsOf = ({ code, reason }: Pick<ApiErrorBody, 'code' | 'reason'>)
       ? invalid[reason]
       : '쓸 수 없는 값입니다.'
     : (said[code] ?? said.failed);
+
+const notes: Record<Note['code'], string> = {
+  css_only: 'tokens.ts에는 자리가 없어 CSS에만 씁니다',
+  not_in_git: 'git이 기억하지 않는 파일이라 지우면 되돌릴 수 없습니다',
+  kept: '이름은 같고 내용이 달라 프로젝트의 것을 그대로 둡니다',
+  comes_with: '이 부품에 필요해 함께 들어옵니다',
+  link_fonts: '페이지가 이 글꼴 파일을 아직 불러오지 않습니다. HTML에 넣으세요',
+};
+/** What a note of a preview says on the screen. */
+export const noteWords = ({ code, list, message }: Note): string =>
+  code in notes ? `${notes[code]}: ${list.join(', ')}` : message;

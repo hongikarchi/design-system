@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Note } from '../../../contracts/operations.ts';
 import { refuse } from '../errors.ts';
 import { projectFiles } from '../project/git.ts';
 import { MAP_FILE, needDesignSystem, RECORD_FILE } from '../project/layout.ts';
@@ -42,7 +43,15 @@ export const deletePart = defineWrite({
     if (map !== null) changes.push({ path: MAP_FILE, after: map });
     const known = new Set(await projectFiles(open.root));
     const unknown = part.files.filter((file) => !known.has(file));
-    const notes = unknown.map((file) => `Git ignores ${file}, so it cannot bring it back.`);
+    const notes: Note[] = unknown.length
+      ? [
+          {
+            code: 'not_in_git',
+            message: `Git ignores these files, so it cannot bring them back: ${unknown.join(', ')}.`,
+            list: unknown,
+          },
+        ]
+      : [];
     return { changes, places: layout.places, notes };
   },
 });
