@@ -45,6 +45,7 @@ put(
   `:root {
   --color-accent: #d0664a;
   --color-focus: var(--color-accent);
+  --color-cta: #0a7d4f;
   --space-gutter: 24px;
   --type-body-font-size: 16px;
 }
@@ -110,10 +111,8 @@ try {
   // link
   await p.click(menu);
   await p.waitForSelector('#projMenu [data-ask="link"]');
-  ok(
-    (await p.locator('#projMenu').innerText()).includes('연결한 프로젝트가 없습니다'),
-    'no project yet',
-  );
+  await p.locator('#projMenu', { hasText: '연결한 프로젝트가 없습니다' }).waitFor();
+  ok(true, 'no project yet');
   await p.click('#projMenu [data-ask="link"]');
   const link = dialog.getByRole('button', { name: '연결', exact: true });
   await dialog.locator('input').fill(path.join(temp, 'nowhere'));
@@ -131,6 +130,22 @@ try {
     'linked: the overview says the folder, the layout and the value file',
   );
   ok((await p.locator('#projHead').innerText()).includes('main'), 'and the branch');
+
+  // the cards wear the project's values, also a changed one that is not written yet
+  const button = () =>
+    p.evaluate(
+      `getComputedStyle(document.querySelector('.cell[data-id="button"] .ui-button')).backgroundColor`,
+    );
+  ok((await button()) === 'rgb(10, 125, 79)', "a card's button has the project's own colour");
+  await p.click('[data-topic="values"]');
+  const cta = row('color/cta').locator('[data-kind=hex]');
+  await cta.fill('#c01f5b');
+  ok((await button()) === 'rgb(192, 31, 91)', 'and a changed one before it is written');
+  await cta.fill('#0a7d4f');
+  ok(
+    (await button()) === 'rgb(10, 125, 79)' && !css().includes('#c01f5b'),
+    'and not once taken back',
+  );
 
   // values
   await p.evaluate(`location.hash = 'project=trial-site&topic=values'`);

@@ -35,11 +35,12 @@ export async function readCodeParts(
   const skipped = await readCode(
     root,
     tracked.filter((file) => SCRIPT.test(file)),
+    'script',
     (file, text) => {
       const program = parseScript(file, text);
-      if (program) scripts.set(file, readScript(file, program));
-      return !!program;
+      return { found: program && readScript(file, program), whole: !!program };
     },
+    (file, script) => script && scripts.set(file, script),
   );
 
   const find = readAddresses(root, tracked);

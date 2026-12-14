@@ -71,7 +71,7 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 
 ## Watching projects
 
-- Every API operation reads the project's files from disk when it is called; nothing is answered from a copy that can be stale.
+- Every API operation reads the project's files from disk when it is called; nothing is answered from a copy that can be stale. What was worked out of a file is kept only while the file on disk has the same time and size, which is looked at each time. A project of some hundred files so opens in under 3 seconds, and again in about one: its values first, then its parts with who uses them.
 - While the program runs, it watches each linked project's value files, parts, `design-system.json`, `design-system.map.json` and the checked-out branch. A change from anywhere (a hand edit, `git pull`, a branch switch, an agent) shows on the screen within 2 seconds: the program tells the screen through its event stream ("API and MCP tools"), and the screen reads again.
 - A root that is gone, or no longer inside a git repository, stays in the list marked as missing until it returns or is unlinked.
 
@@ -184,7 +184,7 @@ The screens work on the program's server. For looking at them and checking them 
 
 | State | What shows |
 |---|---|
-| Loading | the screen shows that it is loading in the places the answer will fill; nothing is called empty before the answer comes |
+| Loading | the screen shows that it is loading in the places the answer will fill; nothing is called empty before the answer comes. A project being opened shows its values as soon as they are read; its parts follow, and until then no card says whether the project has it, and 개요 says that the parts are being read |
 | Empty | a sentence that says what is missing and the one action that fills it; each screen below names it |
 | Error | the error's sentence where it happened, and the next operation of "Errors and limits" as a button where one is named (`project_not_found` opens 프로젝트 고르기) |
 | Root missing (`root_missing`) | every screen of that project is replaced, and the tree taken away, by a notice that the folder is gone, with 다시 보기 (`get_project`) and 연결 끊기 (`delete_project`) |

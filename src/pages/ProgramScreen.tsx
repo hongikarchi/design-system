@@ -159,6 +159,7 @@ export default function ProgramScreen({
       </Failed>
     );
   if (screen === 'from-code') return <FromCode {...props} />;
+  if (screen === 'map' && !open.details) return <Reading>대응 파일을 읽고 있습니다.</Reading>;
   if (screen === 'map') return <ProjectMap {...props} />;
   if (screen === 'activity') return <Activity {...props} />;
   if (open.state === 'locked') return <WaysIn {...props} />;

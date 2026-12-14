@@ -45,6 +45,7 @@ export const frameGroups: FrameGroup[] = [
     ko: '모든 화면 공통',
     frames: [
       frame('loading', '읽는 중', office, { sample: 'loading' }),
+      frame('reading-parts', '부품을 읽는 중', office, { sample: 'reading-parts' }),
       frame('root-missing', '폴더 없음', 'project=archive'),
       frame('no-design-system', '디자인 시스템 없음', 'project=exhibition'),
       frame('unreadable', '읽을 수 없는 파일', office, { sample: 'unreadable' }),

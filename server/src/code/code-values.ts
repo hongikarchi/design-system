@@ -110,6 +110,11 @@ function isBuilt(file: string, text: string): boolean {
   return text.length > 5000 && text.length / text.split('\n').length > 1000;
 }
 
+const literalsOfFile = (file: string, text: string) => {
+  const { whole, ...found } = literalsIn(file, text);
+  return { found: { ...found, built: isBuilt(file, text) }, whole };
+};
+
 /** Every literal colour, type size and spacing of a project's code, the most used first within its kind. */
 export async function readCodeValues({
   root,
@@ -123,12 +128,10 @@ export async function readCodeValues({
   const read: { file: string; built: boolean; literals: FileLiteral[] }[] = [];
   const sizes = new Set<string>();
   const refers: FileLiterals['refers'] = [];
-  const skipped = await readCode(root, files, (file, text) => {
-    const found = literalsIn(file, text);
-    read.push({ file, built: isBuilt(file, text), literals: found.literals });
+  const skipped = await readCode(root, files, 'literals', literalsOfFile, (file, found) => {
+    read.push({ file, built: found.built, literals: found.literals });
     for (const name of found.sizes) sizes.add(name);
     refers.push(...found.refers);
-    return found.whole;
   });
   // a size variable may take its size from another one
   for (let before = -1; before < sizes.size;) {

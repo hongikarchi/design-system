@@ -22,6 +22,8 @@ export interface OpenProject {
   details?: ProjectDetails;
   values: Value[];
   parts: Map<string, Part>;
+  /** Its values are here and may be changed; its parts and the rest of `details` are still being read. */
+  reading?: boolean;
   /** What changed elsewhere since the person came to the place shown: names of values and parts. */
   outside: Set<string>;
 }
@@ -80,12 +82,17 @@ export async function readAgain(outside: string[] = []): Promise<void> {
   const mine = (turn += 1);
   const id = was.project.id;
   try {
-    const [projects, details, values, parts] = await Promise.all([
-      api.list_projects(),
-      api.get_project({ project: id }),
-      api.list_values({ project: id }),
-      api.list_parts({ project: id }),
-    ]);
+    const list = api.list_projects();
+    const read = api.list_values({ project: id });
+    const rest = Promise.all([api.get_project({ project: id }), api.list_parts({ project: id })]);
+    rest.catch(() => {}); // told below, once the values are here
+    const [projects, values] = await Promise.all([list, read]);
+    if (mine !== turn) return;
+    const listed = projects.find((p) => p.id === id);
+    /* a project being opened shows its values at once: who uses its parts takes longer to find out */
+    if (was.state === 'loading' && listed?.design_system)
+      set({ projects, open: { ...was, project: listed, state: 'ready', reading: true, values } });
+    const [details, parts] = await rest;
     if (mine !== turn) return;
     set({
       projects,

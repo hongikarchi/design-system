@@ -37,6 +37,7 @@ import {
 
 export const situations = {
   loading: 'a project is read for ever',
+  'reading-parts': 'the values are there, the parts are read for ever',
   error: 'a project cannot be read, for a reason no code names',
   unreadable: 'a value file has a mistake in it',
   'no-projects': 'nothing is linked yet',
@@ -828,7 +829,7 @@ export const sampleApi: Api = {
     return p;
   },
   async get_project({ project }) {
-    if (is('loading')) return never();
+    if (is('loading') || is('reading-parts')) return never();
     if (is('error')) throw new ApiError('failed', '프로젝트를 읽지 못했습니다.');
     const p = projectOf(project);
     const h = heldOf(project);
@@ -857,6 +858,7 @@ export const sampleApi: Api = {
   },
   update_project_map,
   async list_values({ project }) {
+    if (is('loading')) return never();
     projectOf(project);
     if (is('unreadable'))
       throw new ApiError('unreadable_file', '값 파일을 읽을 수 없습니다.', [`${VALUES}:41`]);
