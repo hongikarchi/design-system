@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Banner } from '../components/banner/Banner';
 import { FirstUseEmpty } from '../components/first-use-empty/FirstUseEmpty';
-import { Link } from '../components/link/Link';
 import { Table, TableCell, TableHead, TableRow } from '../components/table/Table';
 import { Tag } from '../components/tag/Tag';
 import { api, type ActivityEntry, type OperationName } from '../lib/program/api';
@@ -28,9 +27,9 @@ const states: Record<
   { ko: string; tone: 'neutral' | 'ok' | 'warn' | 'danger' | 'info'; say: string }
 > = {
   previewed: { ko: '미리 봄', tone: 'info', say: '아직 쓰지 않았습니다.' },
-  written: { ko: '씀', tone: 'ok', say: '파일에 썼습니다. 되돌리려면 git을 쓰세요.' },
-  expired: { ko: '지남', tone: 'neutral', say: '10분이 지나 쓸 수 없습니다.' },
-  stale: { ko: '낡음', tone: 'warn', say: '미리 본 뒤 파일이 바뀌어 쓸 수 없습니다.' },
+  written: { ko: '썼음', tone: 'ok', say: '파일에 썼습니다. 되돌리려면 git을 쓰세요.' },
+  expired: { ko: '시간 지남', tone: 'neutral', say: '10분이 지나 쓸 수 없습니다.' },
+  stale: { ko: '파일 바뀜', tone: 'warn', say: '미리 본 뒤 파일이 바뀌어 쓸 수 없습니다.' },
   refused: { ko: '거절됨', tone: 'danger', say: '아무것도 쓰지 않았습니다.' },
 };
 const clock = (iso: string) =>
@@ -55,6 +54,7 @@ export default function Activity({ aside }: ScreenProps) {
         </FirstUseEmpty>
       ) : (
         <Table
+          className="rows rows--activity"
           density="compact"
           headerRow={
             <>
@@ -73,17 +73,14 @@ export default function Activity({ aside }: ScreenProps) {
                 <time dateTime={e.time}>{clock(e.time)}</time>
               </TableCell>
               <TableCell>{operations[e.operation] ?? e.operation}</TableCell>
-              <TableCell>
-                <Link
-                  href="#"
-                  onClick={(x) => {
-                    x.preventDefault();
-                    setChosen(e.id);
-                  }}
+              <TableCell header>
+                <button
+                  type="button"
+                  onClick={() => setChosen(e.id)}
                   {...(e === entry ? { 'aria-current': 'true' as const } : {})}
                 >
                   <code>{e.subject}</code>
-                </Link>
+                </button>
               </TableCell>
               <TableCell>
                 <Tag tone={states[e.state].tone}>{states[e.state].ko}</Tag>

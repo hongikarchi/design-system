@@ -207,7 +207,11 @@ export function cardTag(it: Item): { inside: boolean; html: string } {
   if (!part) return { inside: false, html: '<span class="ui-vh">프리셋에만 있음</span>' };
   return {
     inside: true,
-    html: getSession().open!.outside.has(part.id) ? outsideTag() : usedTag(part),
+    html: getSession().open!.outside.has(part.id)
+      ? outsideTag()
+      : part.used_by.length
+        ? '<span class="ui-vh">쓰임</span>'
+        : usedTag(part),
   };
 }
 
@@ -251,7 +255,7 @@ export const ownHTML = (parts: Part[]) => `<section class="frame" data-frame="ow
         .map(
           (p) => `<article class="cell" data-own="${esc(p.id)}">
       <div class="cell__stage"><span class="proj__own">${icon('folder')}<span class="ui-mono">${esc(p.path)}</span></span></div>
-      <div class="cell__cap"><button type="button" class="cell__pick"><b class="cell__name">${esc(p.id)}</b><span class="cell__en">모양은 프로젝트의 코드에만 있습니다</span></button><span class="proj__card">${usedTag(p)}</span></div>
+      <div class="cell__cap"><button type="button" class="cell__pick"><b class="cell__name">${esc(p.id)}</b><span class="cell__en">모양은 프로젝트의 코드에만 있습니다</span></button><span class="proj__card">${p.used_by.length ? '' : usedTag(p)}</span></div>
     </article>`,
         )
         .join('')}</div></section>`;
@@ -278,13 +282,18 @@ export function valueHTML(v: {
   now: string;
   was: string | null;
   swatch: (text: string) => string;
+  /** A colour as it comes to: its code, and its share when it is see-through. */
+  colour: (css: string) => string;
 }): string {
   const d = valueOf(v.css)!;
+  const comesTo = (text: string | null) => {
+    const now = d.group === 'color' && text ? v.colour(text) : (text ?? '');
+    return v.swatch(now) + esc(now);
+  };
   const also = changesWith(v.css);
   const ref = refOf(d.value);
   const open = getSession().open!;
-  return `<header class="insp__id"><h2>${esc(v.ko)}</h2>${v.ko === v.css ? '' : `<p class="insp__en"><span class="ui-mono">${v.css}</span></p>`}
-      <div class="proj__part">${open.outside.has(v.css) ? outsideTag() : ''}${button('data-value-delete', { label: '지우기', variant: 'danger' })}</div></header>
+  return `<header class="insp__id"><div class="insp__top"><h2>${esc(v.ko)}</h2>${button('data-value-delete', { label: '지우기', variant: 'danger' })}</div>${v.ko === v.css ? '' : `<p class="insp__en"><span class="ui-mono">${v.css}</span></p>`}${open.outside.has(v.css) ? `<div class="proj__part">${outsideTag()}</div>` : ''}</header>
     ${block(
       '값',
       null,
@@ -295,7 +304,7 @@ export function valueHTML(v: {
       )
         .map(
           ([theme, text]) =>
-            `<dt>${theme === 'dark' ? '어두운 테마' : esc(theme)}</dt><dd class="ui-mono">${esc(text.value)}</dd>`,
+            `<dt>${theme === 'dark' ? '어두운 테마' : esc(theme)}</dt><dd class="ui-mono proj__theme">${comesTo(text.resolved ?? text.value)}</dd>`,
         )
         .join('')}<dt>선언된 곳</dt><dd class="ui-mono">${esc(d.file)}:${d.line}</dd></dl>`,
     )}

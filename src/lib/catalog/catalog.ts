@@ -607,6 +607,10 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
             : !(state.topic === 'all' || state.topic === 'values')
           : !$('.cell:not([hidden])', f);
     });
+    $('[data-frame="values"] .frame__label', sheet)!.classList.toggle(
+      'is-said',
+      state.topic === 'values' && !searching,
+    );
     /* with "쓰는 것만" on, every count says how many are in use */
     $$('.frame[data-frame]', sheet).forEach((f) => {
       const n = $('.frame__label > i', f),
@@ -937,10 +941,10 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
             )}</div>`
           : ''
       }
-      ${inProject ? usedByHTML(it) : ''}
       ${sec('속성', props)}
       ${sec('수치', spec(it))}
       ${sec('값', values)}
+      ${inProject ? usedByHTML(it) : ''}
       ${sec('규칙', (it.rules || []).length ? '<ul class="rules">' + it.rules.map((r: string) => '<li>' + esc(r) + '</li>').join('') + '</ul>' : '', false)}`;
     UI.init(box);
     if (UI.lay) UI.lay.watch(box);
@@ -1405,6 +1409,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       now: display(t),
       was: slot(t) in overrides ? clean[t.path]! : null,
       swatch,
+      colour: (css) => colourOf(css).text,
     });
   }
   const selectValue = (path: string) => {

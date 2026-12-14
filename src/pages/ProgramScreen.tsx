@@ -22,11 +22,23 @@ export interface ScreenProps {
   aside: HTMLElement | null;
 }
 
-/** A screen's title, with its main action at the right. */
-export function ScreenHead({ children, action }: { children: ReactNode; action?: ReactNode }) {
+/** A screen's main action at the right, beside its note or over its tabs. The bar above says the title, so here it is
+    only for a screen reader. */
+export function ScreenHead({
+  children,
+  action,
+  note,
+}: {
+  children: ReactNode;
+  action?: ReactNode;
+  note?: ReactNode;
+}) {
+  const title = <h2 className="ui-vh">{children}</h2>;
+  if (!action && !note) return title;
   return (
-    <header className="screen__head">
-      <h2>{children}</h2>
+    <header className="screen__head" data-over={note ? undefined : ''}>
+      {title}
+      {note && <p className="screen__note">{note}</p>}
       {action}
     </header>
   );

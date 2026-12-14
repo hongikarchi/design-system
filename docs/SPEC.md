@@ -207,6 +207,12 @@ Each screen is described by what leads (the one thing seen first), what comes ne
 
 The screens work on the program's server. For looking at them and checking them without one there is a sample: `src/lib/program/sample.ts`, behind the same door as the server, `src/lib/program/api.ts`. It answers in `npm run dev:sample`, in the browser checks, and wherever the address has `?sample`. What is written there holds until the page is reloaded, and no file is read or written. `?sample=<situation>` makes the operations fail, wait or find nothing as they would, so that every state below can be opened; `/sitemap` links them all, and `/wireframes` draws the screens as boxes.
 
+### What every screen shares
+
+- The bar above says which screen it is, once; the screen's main action stands beside its note or over its tabs.
+- A row's name in a table is plain text; a press anywhere on the row chooses it.
+- On a phone no table of a screen runs off the side: it leaves out a column or puts a row on several lines, as each screen below says.
+
 ### States every screen shares
 
 | State | What shows |
@@ -222,7 +228,7 @@ The screens work on the program's server. For looking at them and checking them 
 
 Every write made on the screen passes through this one dialog, in the two steps of "Writing".
 
-1. The action calls its operation with `dry_run: true`. The dialog then shows the diff file by file, the branch it will be written on, which of those files have uncommitted changes, and, for `update_value`, which may hold several values at once ("값"), every other value and part that changes through references.
+1. The action calls its operation with `dry_run: true`. The dialog then shows the diff file by file, the branch it will be written on, which of those files have uncommitted changes, and, for `update_value`, which may hold several values at once ("값"), every other value and part that changes through references. Where a run of changed lines begins is said in words (187번째 줄부터); agents get git's own form.
 2. 쓰기 calls the operation again with the preview's id and the same input. 취소 closes the dialog and writes nothing.
 
 | State | What shows |
@@ -268,7 +274,7 @@ The whole tree (전체) with nothing chosen.
 색, 글자, 간격 in the tree.
 
 - **Leads:** the values the project's value files declare (`list_values`), by group; each shows a sample of itself, its name and its value, and is changed in its place.
-- **Next, for the chosen value, in the right column:** what it was and is now when it is changed, the value it refers to, its value under the dark theme, and what changes with it: the other values and the project's parts, through references.
+- **Next, for the chosen value, in the right column:** what it was and is now when it is changed, the value it refers to, its value under the dark theme (a colour as its swatch and code, every reference followed), and what changes with it: the other values and the project's parts, through references.
 - **Small print:** the file and line where the value is declared.
 - **On press:**
   - A new literal or a reference (`var(--other)`) typed in a value's place changes it on the page at once and adds it to 변경; typed back to what it was, it leaves 변경.
@@ -285,8 +291,8 @@ The whole tree (전체) with nothing chosen.
 
 The systems, groups and topics of the tree, shown as cards.
 
-- **Leads:** the catalogue of the preset (`get_preset`; "Presets") as cards, each item by its own look. A card of a part the project has (`list_parts`) says 쓰임 or 안 쓰임; one only the preset has steps back, its name still readable.
-- **Next, for the chosen card, in the right column:** where the part lies in the project, the files that use it, its properties, and the values it uses that the project declares, changed there as in 값.
+- **Leads:** the catalogue of the preset (`get_preset`; "Presets") as cards, each item by its own look. A card of a part the project has (`list_parts`) and does not use says 안 쓰임, one it uses says nothing; one only the preset has steps back, its name still readable.
+- **Next, for the chosen card, in the right column:** where the part lies in the project, its properties, the values it uses that the project declares, changed there as in 값, and the files that use it.
 - **On press:**
   - 이 프로젝트에 추가, on a part only the preset has, calls `create_part` through the change dialog (PRD **Add a part**). An item without a component of its own is brought by its whole system, and the button says so ("UI 시스템 전체 추가").
   - 지우기, on a part the project has, calls `delete_part` through the change dialog; when it is refused, the dialog lists what uses it. For a whole system the button says so.
@@ -299,6 +305,7 @@ The systems, groups and topics of the tree, shown as cards.
 - **Leads:** two tables, shown one at a time: 값, the literal values found in the code (`list_code_values`), and 컴포넌트, the components found outside the parts (`list_code_parts`).
 - **값 tab:** each entry shows its kind (colour, type size, spacing), a sample, how often it is used and the first place; the right column lists every place (file and line) of the chosen one. What only a script outside its styles has (`in_script`) stands in a table of its own below, 스크립트에서 찾음, with a line that says it is a guess by its form; filter, order, choice and keeping are the same for both. The tables can be filtered by kind and sorted by use or value. Chosen entries are kept with 디자인 시스템에 넣기: each gets a name and a group (the group its kind suggests), and the value file when the project has several (`file_required`), then one `create_value` through the change dialog per entry, in turn (PRD **Build back**); what does not fit is said at the entry's name, and 취소 in a preview goes back to the entries left. In a project with no design system the button offers the ways in of 개요 instead.
 - **컴포넌트 tab:** each component with the files that use it, read-only; one line says that turning a component into a part is an agent's work in the project's code ("Building a design system back from code").
+- **On a phone** the tables leave out the first place and the number of files; the right column has both.
 - **Small print:** the files not read, for their size or because their code does not parse.
 - **Loading:** the reading takes as long as the code is large; the screen says it is reading and can be left.
 - **Empty:** nothing found, said per tab.
@@ -307,6 +314,7 @@ The systems, groups and topics of the tree, shown as cards.
 ### 대응 파일 (Map)
 
 - **Leads:** the project's `design-system.map.json` (its entries from `get_project`) as rows by kind (`tokens`, `components`, `lib`, `fonts`, `images`, `public`): a path of the project and where it goes. A one-line note per kind says what it is.
+- **On a phone** a row's two paths stand under each other, each with its name.
 - **On press:** rows are added, changed and removed on the screen; 저장, offered once something differs, calls `update_project_map` through the change dialog. After the write the layout is read again and 개요 shows it.
 - **Empty:** a project with no map shows the kinds with no rows, and the note that a map is how a project whose values already live elsewhere is managed.
 - **Refused:** a row with one of its two paths missing is said on the screen, before any preview.
@@ -315,6 +323,7 @@ The systems, groups and topics of the tree, shown as cards.
 ### Figma 변수 (Figma)
 
 - **Leads:** the project's values as Figma variables (`get_figma_variables`): one collection per group, each variable with its Figma name, type, and value or alias (PRD **Figma**).
+- **On a phone** the type is left out.
 - **On press:** 복사 copies them all as JSON, the form an agent writes from. A line says that an agent writes them into the project's Figma file with its own Figma connection ("Figma").
 - **Empty:** a project with no values says so: with 값 추가 when it has a layout, with the ways in of 개요 when it has no design system.
 
@@ -325,6 +334,7 @@ Not a screen of its own (ADR-008): its items are the cards of 부품, its name a
 ### 활동 (Activity)
 
 - **Leads:** a table of every preview and write since the program started (`list_activity`), of every linked project, newest first: time, operation, what it was asked to change, where it came from (the screen, or an agent), project and its state (previewed, written, expired, stale, refused).
+- **On a phone** an entry is three lines: what was done and its state, what it changed, then the project, where it came from and the time.
 - **On press:** an entry shows its diff in the right column, with a sentence on what its state means. An agent's preview is shown here as it is made; the person does not confirm an agent's write on the screen ("Writing").
 - **Empty:** nothing previewed or written since the program started.
 - **Left out:** anything from before the program started; the history of a project's files is in git.

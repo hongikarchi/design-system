@@ -2,7 +2,6 @@
    for the JSON an agent writes from. */
 import { Accordion } from '../components/accordion/Accordion';
 import { Badge } from '../components/badge/Badge';
-import { Banner } from '../components/banner/Banner';
 import { Button } from '../components/button/Button';
 import { FirstUseEmpty } from '../components/first-use-empty/FirstUseEmpty';
 import { Table, TableCell, TableHead, TableRow } from '../components/table/Table';
@@ -33,6 +32,10 @@ export default function FigmaVariables({ open, ask }: ScreenProps) {
   return (
     <>
       <ScreenHead
+        note={
+          count > 0 &&
+          '복사한 JSON을 에이전트에게 주면, 에이전트가 자기 Figma 연결로 프로젝트의 Figma 파일에 씁니다.'
+        }
         action={
           count > 0 && (
             <Button
@@ -68,13 +71,6 @@ export default function FigmaVariables({ open, ask }: ScreenProps) {
         </FirstUseEmpty>
       ) : (
         <>
-          <Banner
-            type="info"
-            hasAction="false"
-            detail="이 프로그램은 Figma에 직접 연결하지 않습니다. 복사한 JSON을 에이전트에게 주세요."
-          >
-            에이전트가 자기 Figma 연결로 프로젝트의 Figma 파일에 씁니다
-          </Banner>
           {data.map((c, i) => (
             <Accordion
               key={c.name}
@@ -87,6 +83,7 @@ export default function FigmaVariables({ open, ask }: ScreenProps) {
               }
             >
               <Table
+                className="rows rows--figma"
                 density="compact"
                 headerRow={
                   <>
