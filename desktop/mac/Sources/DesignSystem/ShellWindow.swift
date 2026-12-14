@@ -59,7 +59,19 @@ final class ShellWindow: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptM
         origin = address.absoluteString
         said.isHidden = true
         view.isHidden = false
-        view.load(URLRequest(url: address.appendingPathComponent("/")))
+        guard let page = URL(string: address.absoluteString + "/") else { return }
+        view.load(URLRequest(url: page))
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        // An address opened in the person's browser instead is a cancelled one here, and no failure.
+        let code = (error as NSError).code
+        guard code != NSURLErrorCancelled, code != 102 else { return }
+        say("화면을 열지 못했습니다.\n\(error.localizedDescription)")
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        webView.reload()
     }
 
     func say(_ text: String) {

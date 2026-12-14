@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: node scripts/program/build-windows.ts --installer
+      # the machine's own screen is narrower than the window
+      - run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
       - run: node scripts/check/packed-program.ts --shots
       - uses: actions/upload-artifact@v4
         if: always()
@@ -67,8 +69,24 @@ jobs:
           curl -sf -X POST -H 'content-type: application/json' -d '{}' "$api/list_presets" | tee presets.json
           grep -q "\"version\":\"$(git rev-parse HEAD)\"" presets.json
           curl -sf http://127.0.0.1:47180/templates | grep -q '<div id="root">'
-          sleep 5
-          screencapture -x window.png
+          # what a person sees: the words of the page are read from a picture of the screen
+          cat > "$RUNNER_TEMP/words.swift" <<'SWIFT'
+          import AppKit
+          import Vision
+          let picture = NSImage(contentsOfFile: CommandLine.arguments[1])!
+          let request = VNRecognizeTextRequest()
+          request.recognitionLanguages = ["ko-KR", "en-US"]
+          try VNImageRequestHandler(cgImage: picture.cgImage(forProposedRect: nil, context: nil, hints: nil)!).perform([request])
+          for found in request.results ?? [] { print(found.topCandidates(1)[0].string) }
+          SWIFT
+          for i in $(seq 8); do
+            sleep 5
+            screencapture -x window.png
+            swift "$RUNNER_TEMP/words.swift" window.png > words.txt
+            grep -q Button words.txt && break
+          done
+          cat words.txt
+          grep -q Button words.txt
           osascript -e 'tell application "Design System" to quit'
           for i in $(seq 20); do pgrep -f design-system-server > /dev/null || break; sleep 1; done
           if pgrep -fl 'design-system-server|DesignSystem'; then echo "still running"; exit 1; fi

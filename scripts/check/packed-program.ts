@@ -76,6 +76,16 @@ const env: NodeJS.ProcessEnv = {
   DESIGN_SYSTEM_DATA: data,
   WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${debug}`,
 };
+// CI runs as an administrator, where WebView2 takes its arguments from the machine's policy and not from the environment.
+if (process.env.GITHUB_ACTIONS)
+  execFileSync('reg', [
+    ...[
+      'add',
+      'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments',
+      '/f',
+    ],
+    ...['/v', path.basename(exe), '/t', 'REG_SZ', '/d', `--remote-debugging-port=${debug}`],
+  ]);
 const open = (...args: string[]): ChildProcess => spawn(exe, args, { env, stdio: 'ignore' });
 /** The processes of this copy: the window, its server and the browser of this check's settings. */
 const running = (): string[] =>
@@ -99,7 +109,7 @@ async function attach(): Promise<{ browser: Browser; page: Page }> {
 }
 /** The whole screen of the CI machine when something failed: a window that never came has no page to take a picture of. */
 function screen(): void {
-  if (!process.env.CI) return;
+  if (!process.env.GITHUB_ACTIONS) return;
   fs.mkdirSync(SHOTS, { recursive: true });
   try {
     powershell(`
