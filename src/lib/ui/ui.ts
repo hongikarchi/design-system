@@ -115,6 +115,9 @@ export interface UiApi {
   tokens(groups: TokenGroup[]): void;
   cssVar(path: string): string;
   defaults(it: Item): Props;
+  /** The item's sample as the catalogue's cell draws it: its `stage`, else its `render`, with its defaults. The
+      catalogue (src/lib/catalog/catalog.ts) and the `sample` part (a part's look in small) both draw with it. */
+  sample(it: Item, p?: Props): string;
   figmaWord(s: unknown): string;
   figmaProp(k: string, v: unknown): string;
   catalog(): unknown;
@@ -218,6 +221,11 @@ UI.cssVar = (path) => '--' + path.replace(/\//g, '-');
 
 /* first value of every property is its default */
 UI.defaults = (it) => Object.fromEntries(Object.entries(it.props || {}).map(([k, v]) => [k, v[0]]));
+
+UI.sample = (it, p = UI.defaults(it)) => {
+  const fn = it.stage || it.render;
+  return fn ? fn(p) || '' : '';
+};
 
 /* "has-icon" -> "Has icon": how a property or a value is written in Figma */
 UI.figmaWord = (s) => {

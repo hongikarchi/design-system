@@ -191,10 +191,7 @@ export function startCatalog(): void {
       return `<p class="cell__err">${esc(it.id)}: ${esc(err.message)}</p>`;
     }
   };
-  const stage = (it: Item): string => {
-    const d = UI.defaults(it);
-    return it.stage ? draw(it, it.stage, d) : it.render ? draw(it, it.render, d) : '';
-  };
+  const stage = (it: Item): string => draw(it, (p) => UI.sample(it, p), UI.defaults(it));
   const bigBtn = (it: Item) =>
     it.template
       ? `<button type="button" class="tb cell__big" data-big="${it.id}" title="크게 보기">${icon('maximize')}<span class="ui-vh">크게 보기</span></button>`

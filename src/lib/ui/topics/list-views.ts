@@ -32,15 +32,29 @@ const listView = (
       )
       .join('')}</div>`;
 
-/* grid view: the same things as tiles of one size */
-const gridView = (p: Props, n = 6) =>
-  `<div ${attrs('grid-view', p)} data-ui="pick" data-current="true">${files
+/* grid view: the same things as tiles of one size. Size l is for a tile whose picture is a part's own look (a
+   `sample`), with a line of meta under the name. A plain tile is not a button: what is pressed is the action under
+   its name, so no button sits inside another */
+const gridView = (p: Props, n = 6) => {
+  const plain = p.tile === 'plain';
+  const large = p.size === 'l';
+  return `<div ${attrs('grid-view', p)}${plain ? '' : ' data-ui="pick" data-current="true"'}>${files
     .slice(0, n)
-    .map(
-      (f, i) =>
-        `<button type="button" class="ui-grid-view__tile" data-pick${forced(i, p)}><span class="ui-grid-view__pic">${pic(f[3])}</span><span class="ui-grid-view__name">${f[0]}</span></button>`,
-    )
+    .map((f, i) => {
+      const inner = `<span class="ui-grid-view__pic">${pic(f[3])}</span><span class="ui-grid-view__name">${f[0]}</span>${large ? `<span class="ui-grid-view__meta">${f[1]}</span>` : ''}`;
+      return plain
+        ? `<div class="ui-grid-view__tile"${forced(i, p)}>${inner}<span class="ui-grid-view__action">${UI.button({ variant: 'secondary', size: 's', label: '담기' })}</span></div>`
+        : `<button type="button" class="ui-grid-view__tile" data-pick${forced(i, p)}>${inner}</button>`;
+    })
     .join('')}</div>`;
+};
+
+/* sample: one catalogue item drawn as the catalogue's cell draws it (UI.sample), at the cell's size, then scaled to
+   fit its frame (../sample-fit.ts). It is a picture: nothing in it is reached by Tab or read out */
+const sample = (p: Props, id = 'button') => {
+  const it = UI.items.get(id);
+  return `<span ${attrs('sample', p)} data-ui="sample" inert aria-hidden="true"><span class="ui-sample__view">${it ? UI.sample(it) : ''}</span></span>`;
+};
 
 /* masonry: tiles of their own height in columns; a new tile goes to the shortest column */
 const heights = [3, 1.75, 2.5, 2, 3.25, 1.5];
@@ -405,10 +419,14 @@ export const listViews: Topic = {
         'bento-grid': '칸 크기가 모두 같다',
         'list-view': '글줄 대신 그림 칸',
       },
-      props: { size: ['m', 's'], state: ['default', 'hover', 'selected'] },
-      labels: { m: '보통', s: '작게' },
-      parts: { 칸: 'tile', 그림: 'thumbnail', 이름: 'name' },
-      /* the tiles are the main content; each tile is given its thumbnail and name */
+      props: {
+        size: ['m', 's', 'l'],
+        tile: ['button', 'plain'],
+        state: ['default', 'hover', 'selected'],
+      },
+      labels: { m: '보통', s: '작게', l: '크게', button: '누르는 칸', plain: '누르지 않는 칸' },
+      parts: { 칸: 'tile', 그림: 'thumbnail', 이름: 'name', 곁글: 'meta', 동작: 'action' },
+      /* the tiles are the main content; each tile is given its thumbnail, name, meta and action */
       slots: { children: 'tile' },
       tokens: [
         'color/hover',
