@@ -141,6 +141,7 @@ export default function FromCode({ open, control, ask, aside }: ScreenProps) {
               <>
                 <FilterChips
                   aria-label="종류"
+                  clearLabel="모두 끄기"
                   options={Object.entries(kinds).map(([id, label]) => ({ value: id, label }))}
                   value={shownKinds}
                   onChange={setShownKinds}
