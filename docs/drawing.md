@@ -15,6 +15,8 @@ rules in pt (1 pt = 0.3528 mm). Client items (the client's colours, logo and typ
 | `src/tokens/drawing/tokens.draw.css` | Level 1 raw drawing values and level 2 `draw/*` roles; the drawing themes `deck-dark` and `cad`. |
 | `src/tokens/tokens.ts` (`drawing`) | The `draw/*` roles with Korean names, for the values editor and the exports. |
 | `src/lib/drawing/draw.css`, `draw.ts` | The sheet every mark sits on (`UI.draw.sheet`), pen tiers, text, the pen rule, the neutral sample drawings (site 1:1200, plan 1:300, section 1:300). |
+| `src/lib/drawing/building.ts` | What drawings at 1/100, 1/20 and 1/5 share: line types, material patterns, notes, the neutral detail (`UI.draw.building`). |
+| `src/lib/drawing/rules.ts` | The office's rules for leaders and dimensions as functions that draw and check (`UI.draw.rules`); tests in `tests/drawing-rules.test.ts`. |
 | `src/lib/drawing/topics/<topic>.css`, `<topic>.ts` | Level 3: the marks of one topic and their registry entries. `topics/index.ts` registers them after the UI topics. |
 
 The Figma export writes the roles as their own collection: `public/figma/variables-draw.json`
@@ -29,6 +31,7 @@ The Figma export writes the roles as their own collection: `public/figma/variabl
 | `labels` 이름과 글 | leader label, room name, key, caption, view title |
 | `frames` 도면의 틀 | title block, sheet frame, drawing box (with the pen table per scale and rule in the panel) |
 | `cad` CAD 표시 | dimension, level mark, grid bubble, section mark, callout, hatch |
+| `building` 건물 도면 | line types, note leader, material pattern, break line, revision table |
 
 The grid bubble, section mark and callout follow the firm's CAD blocks (`firm: true`, badge "CAD 블록"), drawn from the archived sizes.
 
@@ -73,6 +76,24 @@ The page templates (`src/lib/templates/`) use these marks through the layout hel
 - **Building plans default to 1:1200.**
 - **The sample drawings name no project.** Every mark is shown on the shared site, plan or section.
 
+## Building scales
+
+For drawings at 1/100, 1/20 and 1/5 (topic `building`, issue #265). The scales from 1:1200 keep their own pens and rule above; the two sets never mix on one drawing.
+
+- **Pens are fixed on the paper.** A cut is as heavy at 1/5 as at 1/100: `draw/weight-build-*`. The pen rule of the site scales is not used; at 1/100 it would bring every pen of cut, outline and opening to the 0.50 cap.
+- **Where the values come from.** Measured on the office's delivered working drawings (A3, 2023): the widths 0.254, 0.191 and 0.127. Their shape followed by eye: the order of the site boundary's and the axis's strokes, and the concrete, earth and insulation patterns. Chosen, not measured: 0.127 for edges seen (0.042 there), 0.09 for furniture and 0.07 for context (0.042 there, too thin for a screen); the boundary 0.42 (0.51 there); the lengths of all dashes; every pattern's pitch; the steel pattern; the red of what is taken down.
+- **Dash patterns** and what each line type says stand in `LINES`, pattern pitches per scale in `HATCH` (`building.ts`). At 1/100 concrete and steel are a grey fill, because a pattern would close up.
+
+## Leaders and dimensions
+
+The office's rules (user, 2026-12-14); `rules.ts` holds them and fails on a break.
+
+- The slanted piece of a leader is always at 45 degrees, the rest level or upright. The words of one side stand in one column at even steps. No two leaders cross (`checkLeaders`; `leaders()` refuses to draw a column that fails).
+- A dot lies in a surface, a material or a room; an arrow touches an edge, a line or a thin part.
+- Dimensions go in steps of 10 mm and a chain adds up to its total: `chain` rounds the places, not the lengths between them. A detail, taken as 1/20 and larger, prints the true mm. A minimum set by law is never rounded up; name it in `exact` (`checkChain`).
+- The title strip carries no person's name.
+- The older `leader-label` (any angle, or one right angle) is for site plans and decks; whether it takes the 45 degree rule too is the user's choice (issue #265).
+
 ## Open
 
 - **1:800 or 1:1200 for building plans.** One line of the source rules says building plans are drawn
@@ -88,4 +109,5 @@ The page templates (`src/lib/templates/`) use these marks through the layout hel
 - **Hair pen at the base scale.** The firm table gives 0.01 mm for 1 m contours and parking, but the firm floor is 0.02 mm, so the pen rule plots it at 0.02. Which wins is open.
 - **Still local values** (not roles yet): the hatch grey (#808080 in the source, now a mix of two line roles), the section earth fill (20 % grey), the screen frame line (at least 2 px, 0.25 % of the paper height), the title block's cell layout, strip sizes and margins (inferred from the A3 field corners).
 - **Inferred shapes:** the level mark (the firm block is not in the archive), the section mark pointer, the concrete hatch.
-- **Material hatches per scale band:** only a simplified concrete pattern; the full set (1/10, 1/20-30, 1/50, 1/100 and smaller) is not drawn.
+- **Material hatches:** concrete, steel, insulation and earth for 1/100, 1/20 and 1/5 (topic `building`); 1/10 takes the pitch of 1/20, 1/50 that of 1/100. Other materials are not drawn.
+- **Waiting for the user's choice (issue #265):** the marks, text heights and the title strip of the existing items against the measured ones.

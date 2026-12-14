@@ -22,6 +22,10 @@
   --raw-draw-garden: #8dbb63;
   --raw-draw-building: #6e3f24;
   --raw-draw-water: #c7dfec;
+  --raw-draw-cut-fill: #d9d9d9;
+  --raw-draw-concrete: #f1f1f1;
+  --raw-draw-removed: #d00000;
+  --raw-draw-removed-light: #e78080; /* the same on a dark page */
 
   /* ---- level 2: colour roles (theme "paper": light paper, print) ---- */
   --draw-paper: var(--raw-draw-white);
@@ -38,6 +42,9 @@
   --draw-water: var(--raw-draw-water);
   --draw-building: var(--raw-draw-building); /* a building drawn as a solid mass */
   --draw-fill-room: color-mix(in srgb, var(--raw-draw-ink) 10%, transparent);
+  --draw-fill-cut: var(--raw-draw-cut-fill); /* a cut too thin for its pattern, 1/100 */
+  --draw-fill-concrete: var(--raw-draw-concrete); /* under the concrete pattern, 1/20 and 1/5 */
+  --draw-line-removed: var(--raw-draw-removed); /* what is taken down */
   --draw-site-edge: var(--raw-draw-site-edge);
   --draw-mark-ink: var(--raw-draw-ink); /* marks: arrows, numbers, symbols */
   --draw-mark-on-ink: var(--raw-draw-white); /* a figure inside a filled mark */
@@ -57,6 +64,17 @@
   --draw-weight-frame: 0.50;
   --draw-weight-cell: 0.18;
   --draw-weight-floor: 0.06; /* on screen no line is drawn thinner than this; 0 on a CAD plot */
+
+  /* ---- line weights of building drawings, mm on paper at every scale from 1/100 up ----
+     Source and what is measured: docs/drawing.md, "Building scales". */
+  --draw-weight-build-cut: 0.254;
+  --draw-weight-build-part: 0.191;
+  --draw-weight-build-seen: 0.127;
+  --draw-weight-build-mark: 0.127; /* leaders, symbols, table lines */
+  --draw-weight-build-thin: 0.09;
+  --draw-weight-build-context: 0.07;
+  --draw-weight-build-site: 0.42;
+  --draw-weight-build-removed: 0.16;
 
   /* ---- text heights on paper, mm ---- */
   --draw-text-title: 3.5;
@@ -106,6 +124,7 @@
   /* firm CAD marks (groups 4 and 5) */
   /* prettier-ignore */
   --draw-text-grid: 2.0; /* grid bubble and circle symbol figures ("medium" text) */
+  --draw-text-build-note: 2.38; /* notes on building drawings; a figure stands 1.74 high */
   --draw-text-tb-label: 1.5; /* title block: field names */
   /* prettier-ignore */
   --draw-text-tb-value: 2.0; /* title block: values */
@@ -146,6 +165,9 @@
   --draw-water: color-mix(in srgb, var(--raw-draw-water) 30%, transparent);
   --draw-building: var(--raw-draw-white);
   --draw-fill-room: color-mix(in srgb, var(--raw-draw-white) 10%, transparent);
+  --draw-fill-cut: color-mix(in srgb, var(--raw-draw-white) 25%, transparent);
+  --draw-fill-concrete: color-mix(in srgb, var(--raw-draw-white) 8%, transparent);
+  --draw-line-removed: var(--raw-draw-removed-light);
   --draw-site-edge: var(--raw-draw-white);
   --draw-mark-ink: var(--raw-draw-white);
   --draw-mark-on-ink: var(--raw-draw-ink);
@@ -168,6 +190,9 @@
   --draw-water: var(--raw-draw-white);
   --draw-building: var(--raw-draw-black);
   --draw-fill-room: transparent;
+  --draw-fill-cut: var(--raw-draw-white);
+  --draw-fill-concrete: var(--raw-draw-white);
+  --draw-line-removed: var(--raw-draw-black);
   --draw-site-edge: var(--raw-draw-black);
   --draw-mark-ink: var(--raw-draw-black);
   --draw-mark-on-ink: var(--raw-draw-white);

@@ -53,7 +53,8 @@
         "marks",
         "labels",
         "frames",
-        "cad"
+        "cad",
+        "building"
       ]
     },
     {
@@ -20354,6 +20355,354 @@
       ]
     },
     {
+      "id": "building",
+      "ko": "건물 도면",
+      "en": "Building drawings",
+      "system": "drawing",
+      "group": "parts",
+      "kind": "component",
+      "note": "1/100, 1/20, 1/5 도면의 선 종류, 재료 무늬, 지시선, 개정표",
+      "items": [
+        {
+          "id": "line-type",
+          "ko": "선 종류",
+          "en": "Line types",
+          "also": [
+            "선 굵기",
+            "파선",
+            "일점쇄선"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "대지 경계선",
+            "중심선",
+            "숨은 선",
+            "철거할 것",
+            "잘린 선과 보이는 선"
+          ],
+          "use": "건물 도면에서 선마다 무엇을 뜻하는지 정할 때.",
+          "diff": {
+            "key": "범례는 도면에 쓴 것만 설명하고, 선 종류는 그리는 사람이 고르는 표다"
+          },
+          "figma": {
+            "component": "Building drawings / Line types",
+            "properties": {
+              "Set": [
+                "Solid",
+                "Dashed"
+              ],
+              "Theme": [
+                "Paper",
+                "Deck dark",
+                "Cad"
+              ]
+            }
+          },
+          "html": {
+            "class": "draw-line-type",
+            "attributes": {
+              "data-set": [
+                "solid",
+                "dashed"
+              ],
+              "data-theme": [
+                "paper",
+                "deck-dark",
+                "cad"
+              ]
+            }
+          },
+          "defaults": {
+            "set": "solid",
+            "theme": "paper"
+          },
+          "parts": {
+            "name": "이름",
+            "means": "뜻"
+          },
+          "tokens": [
+            "draw/line-cut",
+            "draw/line-secondary",
+            "draw/line-faint",
+            "draw/line-removed",
+            "draw/ink",
+            "draw/weight-build-cut",
+            "draw/weight-build-part",
+            "draw/weight-build-seen",
+            "draw/weight-build-thin",
+            "draw/weight-build-context",
+            "draw/weight-build-site",
+            "draw/weight-build-removed",
+            "draw/weight-floor",
+            "draw/text-build-note"
+          ]
+        },
+        {
+          "id": "note-leader",
+          "ko": "재료 지시선",
+          "en": "Note leader",
+          "also": [
+            "재료 주기",
+            "인출선 글"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "45도 지시선",
+            "재료 이름",
+            "두께 표기",
+            "점과 화살표",
+            "상세도 글"
+          ],
+          "use": "단면도와 상세도 옆에 재료와 두께를 적을 때.",
+          "diff": {
+            "leader-label": "지시선 이름은 배치도와 장표의 이름, 재료 지시선은 건물 도면의 재료 글이다"
+          },
+          "figma": {
+            "component": "Building drawings / Note leader",
+            "properties": {
+              "Side": [
+                "Right",
+                "Left"
+              ],
+              "Theme": [
+                "Paper",
+                "Deck dark",
+                "Cad"
+              ]
+            }
+          },
+          "html": {
+            "class": "draw-note-leader",
+            "attributes": {
+              "data-side": [
+                "right",
+                "left"
+              ],
+              "data-theme": [
+                "paper",
+                "deck-dark",
+                "cad"
+              ]
+            }
+          },
+          "defaults": {
+            "side": "right",
+            "theme": "paper"
+          },
+          "parts": {
+            "line": "지시선",
+            "dot": "점 (면)",
+            "text": "글"
+          },
+          "tokens": [
+            "draw/mark-ink",
+            "draw/ink",
+            "draw/weight-build-mark",
+            "draw/weight-floor",
+            "draw/text-build-note"
+          ]
+        },
+        {
+          "id": "material",
+          "ko": "재료 무늬",
+          "en": "Material pattern",
+          "also": [
+            "재료 해치",
+            "단면 무늬"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "콘크리트 세모",
+            "철 빗금",
+            "단열재 지그재그",
+            "흙",
+            "축척별 무늬"
+          ],
+          "use": "건물 단면도와 상세도에서 잘린 재료를 구분할 때.",
+          "diff": {
+            "hatch": "해치는 배치도와 작은 축척, 재료 무늬는 1/100부터의 건물 도면에 쓴다"
+          },
+          "figma": {
+            "component": "Building drawings / Material pattern",
+            "properties": {
+              "Scale": [
+                "20",
+                "5",
+                "100"
+              ],
+              "Theme": [
+                "Paper",
+                "Deck dark",
+                "Cad"
+              ]
+            }
+          },
+          "html": {
+            "class": "draw-material",
+            "attributes": {
+              "data-scale": [
+                "20",
+                "5",
+                "100"
+              ],
+              "data-theme": [
+                "paper",
+                "deck-dark",
+                "cad"
+              ]
+            }
+          },
+          "defaults": {
+            "scale": "20",
+            "theme": "paper"
+          },
+          "parts": {
+            "name": "재료 이름"
+          },
+          "tokens": [
+            "draw/fill-cut",
+            "draw/fill-concrete",
+            "draw/line-cut",
+            "draw/line-faint",
+            "draw/ink",
+            "draw/weight-hatch",
+            "draw/weight-build-cut",
+            "draw/weight-build-part",
+            "draw/weight-build-thin",
+            "draw/weight-floor",
+            "draw/text-build-note"
+          ]
+        },
+        {
+          "id": "break-line",
+          "ko": "끊는 선",
+          "en": "Break line",
+          "also": [
+            "절단 생략선",
+            "파단선"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "같은 부분 생략",
+            "긴 벽 줄여 그리기",
+            "꺾인 선"
+          ],
+          "use": "긴 부재의 가운데를 빼고 그릴 때.",
+          "diff": {},
+          "figma": {
+            "component": "Building drawings / Break line",
+            "properties": {
+              "Theme": [
+                "Paper",
+                "Deck dark",
+                "Cad"
+              ]
+            }
+          },
+          "html": {
+            "class": "draw-break-line",
+            "attributes": {
+              "data-theme": [
+                "paper",
+                "deck-dark",
+                "cad"
+              ]
+            }
+          },
+          "defaults": {
+            "theme": "paper"
+          },
+          "parts": {
+            "ln": "끊는 선"
+          },
+          "tokens": [
+            "draw/line-cut",
+            "draw/weight-build-thin",
+            "draw/weight-floor"
+          ]
+        },
+        {
+          "id": "revision-table",
+          "ko": "개정표",
+          "en": "Revision table",
+          "also": [
+            "도면 변경 이력",
+            "리비전"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "개정 번호 세모",
+            "변경 내용",
+            "변경 날짜",
+            "표제란 위 표"
+          ],
+          "use": "도면을 낸 뒤 바뀐 내용과 날짜를 적을 때.",
+          "diff": {
+            "title-block": "표제란은 도면이 무엇인지, 개정표는 무엇이 바뀌었는지 적는다"
+          },
+          "figma": {
+            "component": "Building drawings / Revision table",
+            "properties": {
+              "Filled": [
+                "True",
+                "False"
+              ],
+              "Rows": [
+                "3",
+                "7"
+              ],
+              "Theme": [
+                "Paper",
+                "Deck dark",
+                "Cad"
+              ]
+            }
+          },
+          "html": {
+            "class": "draw-revision-table",
+            "attributes": {
+              "data-filled": [
+                "true",
+                "false"
+              ],
+              "data-rows": [
+                "3",
+                "7"
+              ],
+              "data-theme": [
+                "paper",
+                "deck-dark",
+                "cad"
+              ]
+            }
+          },
+          "defaults": {
+            "filled": "true",
+            "rows": "3",
+            "theme": "paper"
+          },
+          "parts": {
+            "cell": "칸 선",
+            "head": "칸 이름",
+            "mark": "개정 세모",
+            "text": "내용"
+          },
+          "tokens": [
+            "draw/line-cut",
+            "draw/ink",
+            "draw/weight-build-mark",
+            "draw/text-tb-label",
+            "draw/text-tb-value"
+          ]
+        }
+      ]
+    },
+    {
       "id": "page-frame",
       "ko": "쪽의 틀",
       "en": "Page frame",
@@ -24854,6 +25203,33 @@
       "derived": true
     },
     {
+      "path": "draw/fill-cut",
+      "css": "--draw-fill-cut",
+      "type": "color",
+      "group": "draw color",
+      "system": "drawing",
+      "ko": "잘린 재료 채움 (1/100)",
+      "derived": false
+    },
+    {
+      "path": "draw/fill-concrete",
+      "css": "--draw-fill-concrete",
+      "type": "color",
+      "group": "draw color",
+      "system": "drawing",
+      "ko": "콘크리트 채움 (1/20, 1/5)",
+      "derived": false
+    },
+    {
+      "path": "draw/line-removed",
+      "css": "--draw-line-removed",
+      "type": "color",
+      "group": "draw color",
+      "system": "drawing",
+      "ko": "철거할 것",
+      "derived": false
+    },
+    {
       "path": "draw/site-edge",
       "css": "--draw-site-edge",
       "type": "color",
@@ -25007,6 +25383,78 @@
       "derived": false
     },
     {
+      "path": "draw/weight-build-cut",
+      "css": "--draw-weight-build-cut",
+      "type": "size",
+      "group": "draw weight",
+      "system": "drawing",
+      "ko": "잘린 선",
+      "derived": false
+    },
+    {
+      "path": "draw/weight-build-part",
+      "css": "--draw-weight-build-part",
+      "type": "size",
+      "group": "draw weight",
+      "system": "drawing",
+      "ko": "얇은 부재",
+      "derived": false
+    },
+    {
+      "path": "draw/weight-build-seen",
+      "css": "--draw-weight-build-seen",
+      "type": "size",
+      "group": "draw weight",
+      "system": "drawing",
+      "ko": "보이는 선",
+      "derived": false
+    },
+    {
+      "path": "draw/weight-build-mark",
+      "css": "--draw-weight-build-mark",
+      "type": "size",
+      "group": "draw weight",
+      "system": "drawing",
+      "ko": "기호, 지시선",
+      "derived": false
+    },
+    {
+      "path": "draw/weight-build-thin",
+      "css": "--draw-weight-build-thin",
+      "type": "size",
+      "group": "draw weight",
+      "system": "drawing",
+      "ko": "가구",
+      "derived": false
+    },
+    {
+      "path": "draw/weight-build-context",
+      "css": "--draw-weight-build-context",
+      "type": "size",
+      "group": "draw weight",
+      "system": "drawing",
+      "ko": "주변, 중심선, 숨은 선",
+      "derived": false
+    },
+    {
+      "path": "draw/weight-build-site",
+      "css": "--draw-weight-build-site",
+      "type": "size",
+      "group": "draw weight",
+      "system": "drawing",
+      "ko": "대지 경계선",
+      "derived": false
+    },
+    {
+      "path": "draw/weight-build-removed",
+      "css": "--draw-weight-build-removed",
+      "type": "size",
+      "group": "draw weight",
+      "system": "drawing",
+      "ko": "철거할 것",
+      "derived": false
+    },
+    {
       "path": "draw/text-title",
       "css": "--draw-text-title",
       "type": "size",
@@ -25139,6 +25587,15 @@
       "group": "draw text",
       "system": "drawing",
       "ko": "축번호, 원 기호 글자",
+      "derived": false
+    },
+    {
+      "path": "draw/text-build-note",
+      "css": "--draw-text-build-note",
+      "type": "size",
+      "group": "draw text",
+      "system": "drawing",
+      "ko": "건물 도면의 글",
       "derived": false
     },
     {

@@ -1,4 +1,15 @@
 (function() {
+	// \0rolldown/runtime.js
+	var __defProp = Object.defineProperty;
+	var __exportAll = (all, flags) => {
+		let target = Object.setPrototypeOf({}, null);
+		for (var name in all) __defProp(target, name, {
+			get: all[name],
+			enumerable: true
+		});
+		if (!(flags & 1)) __defProp(target, Symbol.toStringTag, { value: "Module" });
+		return flags & 2 ? target : Object.preventExtensions(target);
+	};
 	// src/lib/ui/icons.ts
 	var iconDefs = {
 		menu: "<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>",
@@ -547,7 +558,7 @@
 		});
 	});
 	// src/lib/ui/topics/basics.ts
-	var { icon: icon$31, attrs: attrs$28, pic: pic$10, $: $$31, $$: $$$30, on: on$32 } = UI;
+	var { icon: icon$31, attrs: attrs$29, pic: pic$10, $: $$31, $$: $$$30, on: on$32 } = UI;
 	var button = (p = {}) => {
 		const { label = "저장", glyph = "plus", more = "", ...v } = {
 			variant: "secondary",
@@ -556,7 +567,7 @@
 			state: "default",
 			...p
 		};
-		return `<button type="button" ${attrs$28("button", v)}${v.state === "disabled" ? " disabled" : ""}${v.icon === "only" ? ` aria-label="${label}"` : ""}${more ? " " + more : ""}>${v.icon !== "none" ? icon$31(glyph) : ""}${v.icon !== "only" ? label : ""}</button>`;
+		return `<button type="button" ${attrs$29("button", v)}${v.state === "disabled" ? " disabled" : ""}${v.icon === "only" ? ` aria-label="${label}"` : ""}${more ? " " + more : ""}>${v.icon !== "none" ? icon$31(glyph) : ""}${v.icon !== "only" ? label : ""}</button>`;
 	};
 	UI.button = button;
 	var tagSigns = {
@@ -572,7 +583,7 @@
 		danger: "반려",
 		info: "안내"
 	};
-	var tag$1 = (tone, word) => `<span ${attrs$28("tag", { tone })}>${tagSigns[tone] ? icon$31(tagSigns[tone]) : ""}${word || tagWords[tone]}</span>`;
+	var tag$1 = (tone, word) => `<span ${attrs$29("tag", { tone })}>${tagSigns[tone] ? icon$31(tagSigns[tone]) : ""}${word || tagWords[tone]}</span>`;
 	UI.tag = tag$1;
 	var statusSigns = {
 		todo: "circle",
@@ -588,7 +599,7 @@
 		blocked: "막힘",
 		closed: "닫힘"
 	};
-	var statusTag = (status, word) => `<span ${attrs$28("status-tag", { status })}>${icon$31(statusSigns[status] ?? "circle")}${word || statusWords$1[status]}</span>`;
+	var statusTag = (status, word) => `<span ${attrs$29("status-tag", { status })}>${icon$31(statusSigns[status] ?? "circle")}${word || statusWords$1[status]}</span>`;
 	UI.statusTag = statusTag;
 	var statusCount = (status, n, p = {}) => {
 		const v = {
@@ -598,7 +609,7 @@
 			...p
 		};
 		const word = statusWords$1[status] ?? status;
-		return `<button type="button" ${attrs$28("status-count", v)} data-value="${status}" aria-pressed="${v.selected}"${v.state === "disabled" ? " disabled" : ""}>${icon$31(statusSigns[status] ?? "circle")}<span class="ui-status-count__label">${word}</span><span class="ui-status-count__count">${UI.countWords(n)}</span></button>`;
+		return `<button type="button" ${attrs$29("status-count", v)} data-value="${status}" aria-pressed="${v.selected}"${v.state === "disabled" ? " disabled" : ""}>${icon$31(statusSigns[status] ?? "circle")}<span class="ui-status-count__label">${word}</span><span class="ui-status-count__count">${UI.countWords(n)}</span></button>`;
 	};
 	UI.statusCount = statusCount;
 	var deltaSigns = {
@@ -621,7 +632,7 @@
 		};
 		const empty = v.state === "empty";
 		const delta = v.delta !== "none" && !empty ? `<span class="ui-stat-tile__delta">${icon$31(deltaSigns[v.delta])}<b class="ui-mono">${by || deltaWords[v.delta]}</b> <span class="ui-stat-tile__since">${since}</span></span>` : "";
-		return `<div ${attrs$28("stat-tile", v)}><span class="ui-stat-tile__label">${label}</span><span class="ui-stat-tile__value"><b class="ui-stat-tile__figure">${empty ? "–" : figure}</b>${empty ? "" : `<span class="ui-stat-tile__unit">${unit}</span>`}</span>${delta}<span class="ui-stat-tile__time">${empty ? "아직 센 값 없음" : time}</span></div>`;
+		return `<div ${attrs$29("stat-tile", v)}><span class="ui-stat-tile__label">${label}</span><span class="ui-stat-tile__value"><b class="ui-stat-tile__figure">${empty ? "–" : figure}</b>${empty ? "" : `<span class="ui-stat-tile__unit">${unit}</span>`}</span>${delta}<span class="ui-stat-tile__time">${empty ? "아직 센 값 없음" : time}</span></div>`;
 	};
 	var kvRows = [
 		[
@@ -641,7 +652,7 @@
 		],
 		["검토 의견", ""]
 	];
-	var keyValueList = (p, rows = kvRows) => `<dl ${attrs$28("key-value-list", {
+	var keyValueList = (p, rows = kvRows) => `<dl ${attrs$29("key-value-list", {
 		align: "start",
 		rules: "hair",
 		density: "regular",
@@ -697,7 +708,7 @@
 			"12월 27일"
 		]
 	];
-	var tabularList = (on) => `<ul ${on ? attrs$28("tabular", {}, "demo-basics-counts") : "class=\"demo-basics-counts\""}>${[
+	var tabularList = (on) => `<ul ${on ? attrs$29("tabular", {}, "demo-basics-counts") : "class=\"demo-basics-counts\""}>${[
 		["사진", "1,111"],
 		["도면", "8,808"],
 		["문서", "4,170"],
@@ -833,7 +844,7 @@
 					"color/ink-3",
 					"color/info"
 				],
-				render: (p) => `<a href="#" ${attrs$28("link", p)}>${{
+				render: (p) => `<a href="#" ${attrs$29("link", p)}>${{
 					inline: "제출 안내",
 					external: "원문 보기",
 					standalone: "전체 보기"
@@ -891,7 +902,7 @@
 					"line/hair",
 					"motion/fast"
 				],
-				render: (p) => `<article ${attrs$28("card", p)}><span class="ui-card__pic">${pic$10("plan")}</span><span class="ui-card__body"><a href="#" class="ui-card__title">1층 평면도</a><span class="ui-card__meta">A-101 / 1:200</span></span><span class="ui-card__action">${button({
+				render: (p) => `<article ${attrs$29("card", p)}><span class="ui-card__pic">${pic$10("plan")}</span><span class="ui-card__body"><a href="#" class="ui-card__title">1층 평면도</a><span class="ui-card__meta">A-101 / 1:200</span></span><span class="ui-card__action">${button({
 					variant: "ghost",
 					size: "s",
 					icon: "only",
@@ -1078,7 +1089,7 @@
 				wide: true,
 				render: (p) => {
 					const plain = p.row === "plain";
-					return `<ul ${attrs$28("list", p)}${plain ? "" : " data-ui=\"pick\" data-current=\"true\""}>${listRows.map(([t, m], i) => {
+					return `<ul ${attrs$29("list", p)}${plain ? "" : " data-ui=\"pick\" data-current=\"true\""}>${listRows.map(([t, m], i) => {
 						const off = i === 1 && p.state === "disabled";
 						const lead = p.leading === "icon" ? icon$31("file") : p.leading === "avatar" ? `<span class="ui-avatar" data-size="s">${t[0]}</span>` : "";
 						const two = p.lines === "two";
@@ -1154,8 +1165,8 @@
 					"line/hair"
 				],
 				wide: true,
-				render: (p) => `<div class="ui-table-wrap"${p.pin === "first" ? " data-pin=\"first\"" : ""} data-ui="table-scroll"><table ${attrs$28("table", p)} data-ui="table-sort"><thead><tr><th><button type="button">항목</button></th><th data-type="num"><button type="button">수량</button></th><th><button type="button">상태</button></th></tr></thead><tbody>${tableRows.map(([a, b, c], i) => `<tr${i === 1 && p.state !== "default" ? ` data-state="${p.state}"` : ""}><td>${a}</td><td data-type="num">${b}</td><td>${c}</td></tr>`).join("")}</tbody>${p.total === "true" ? `<tfoot><tr><th scope="row">합계</th><td data-type="num">${tableRows.reduce((n, r) => n + r[1], 0)}</td><td></td></tr></tfoot>` : ""}</table></div>`,
-				stage: () => `<div class="demo-basics-narrow"><div class="ui-table-wrap" data-pin="first" data-ui="table-scroll"><table ${attrs$28("table", { pin: "first" })} data-ui="table-sort"><thead><tr>${[
+				render: (p) => `<div class="ui-table-wrap"${p.pin === "first" ? " data-pin=\"first\"" : ""} data-ui="table-scroll"><table ${attrs$29("table", p)} data-ui="table-sort"><thead><tr><th><button type="button">항목</button></th><th data-type="num"><button type="button">수량</button></th><th><button type="button">상태</button></th></tr></thead><tbody>${tableRows.map(([a, b, c], i) => `<tr${i === 1 && p.state !== "default" ? ` data-state="${p.state}"` : ""}><td>${a}</td><td data-type="num">${b}</td><td>${c}</td></tr>`).join("")}</tbody>${p.total === "true" ? `<tfoot><tr><th scope="row">합계</th><td data-type="num">${tableRows.reduce((n, r) => n + r[1], 0)}</td><td></td></tr></tfoot>` : ""}</table></div>`,
+				stage: () => `<div class="demo-basics-narrow"><div class="ui-table-wrap" data-pin="first" data-ui="table-scroll"><table ${attrs$29("table", { pin: "first" })} data-ui="table-sort"><thead><tr>${[
 					"항목",
 					"수량",
 					"상태",
@@ -1253,7 +1264,7 @@
 					"motion/fast"
 				],
 				wide: true,
-				render: (p) => `<div ${attrs$28("accordion", p)}><details${p.expanded === "true" ? " open" : ""}><summary${p.state === "hover" ? " data-state=\"hover\"" : ""}>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details></div>`,
+				render: (p) => `<div ${attrs$29("accordion", p)}><details${p.expanded === "true" ? " open" : ""}><summary${p.state === "hover" ? " data-state=\"hover\"" : ""}>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details></div>`,
 				stage: () => {
 					const n = UI.uid("acc");
 					return `<div class="ui-accordion"><details name="${n}" open><summary>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details><details name="${n}"><summary>일정</summary><p class="ui-accordion__panel">접수는 금요일 17시까지.</p></details><details name="${n}"><summary>문의</summary><p class="ui-accordion__panel">게시판에 남겨 주세요.</p></details></div>`;
@@ -1318,7 +1329,7 @@
 					"line/hair",
 					"motion/fast"
 				],
-				render: (p) => p.type === "input" ? `<span ${attrs$28("chip", p)}>2026<button type="button" class="ui-chip__remove" aria-label="2026 지우기"${p.state === "disabled" ? " disabled" : ""}>${icon$31("close", "s")}</button></span>` : `<button type="button" ${attrs$28("chip", p)} data-toggle aria-pressed="${p.selected}"${p.state === "disabled" ? " disabled" : ""}>평면</button>`,
+				render: (p) => p.type === "input" ? `<span ${attrs$29("chip", p)}>2026<button type="button" class="ui-chip__remove" aria-label="2026 지우기"${p.state === "disabled" ? " disabled" : ""}>${icon$31("close", "s")}</button></span>` : `<button type="button" ${attrs$29("chip", p)} data-toggle aria-pressed="${p.selected}"${p.state === "disabled" ? " disabled" : ""}>평면</button>`,
 				stage: () => `<div class="demo-basics-row" style="flex-wrap:wrap" data-ui="chips">${[
 					"평면",
 					"단면",
@@ -1561,7 +1572,7 @@
 					"radius/pill",
 					"line/hair"
 				],
-				render: (p) => `<span ${attrs$28("avatar", p)}>${p.type === "icon" ? icon$31("user") : "김"}</span>`,
+				render: (p) => `<span ${attrs$29("avatar", p)}>${p.type === "icon" ? icon$31("user") : "김"}</span>`,
 				stage: () => `<span class="demo-basics-person"><span class="ui-avatar" data-status="online">김</span><span><b>김설계</b><span>건축가</span></span></span><span class="ui-avatar-group"><span class="ui-avatar" data-tone="solid">이</span><span class="ui-avatar">박</span><span class="ui-avatar ui-mono">+3</span></span>`
 			},
 			{
@@ -1591,7 +1602,7 @@
 					"line/hair"
 				],
 				wide: true,
-				render: (p) => p.orientation === "vertical" ? `<span class="demo-basics-row">평면<i ${attrs$28("divider", p)}></i>단면<i ${attrs$28("divider", p)}></i>입면</span>` : p.type === "label" ? `<div ${attrs$28("divider", p)} role="separator">또는</div>` : `<hr ${attrs$28("divider", p)}>`,
+				render: (p) => p.orientation === "vertical" ? `<span class="demo-basics-row">평면<i ${attrs$29("divider", p)}></i>단면<i ${attrs$29("divider", p)}></i>입면</span>` : p.type === "label" ? `<div ${attrs$29("divider", p)} role="separator">또는</div>` : `<hr ${attrs$29("divider", p)}>`,
 				stage: () => `<div class="demo-basics-stack"><span>위 묶음</span><hr class="ui-divider" data-orientation="horizontal"><span class="demo-basics-row" style="justify-content:flex-start">평면<i class="ui-divider" data-orientation="vertical"></i>단면<i class="ui-divider" data-orientation="vertical"></i>입면</span><div class="ui-divider" data-orientation="horizontal" data-type="label" role="separator">또는</div></div>`
 			},
 			{
@@ -2222,7 +2233,7 @@
 		return null;
 	}
 	// src/lib/ui/topics/form.ts
-	var { icon: icon$30, attrs: attrs$27, esc: esc$11, $: $$29, $$: $$$28, on: on$30 } = UI;
+	var { icon: icon$30, attrs: attrs$28, esc: esc$11, $: $$29, $$: $$$28, on: on$30 } = UI;
 	var off$1 = (p) => p.state === "disabled" ? " disabled" : "";
 	var sizes$1 = [
 		"A3 가로",
@@ -2232,12 +2243,12 @@
 		"A0 가로"
 	];
 	var options$1 = (list, picked) => list.map((o) => `<li class="ui-opt" role="option" tabindex="-1" aria-selected="${o === picked}">${o}</li>`).join("");
-	var checkbox = (p, text = "평면도") => `<label ${attrs$27("checkbox", p)} data-ui="checkbox"><input type="checkbox"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-checkbox__box"></span><span>${text}</span></label>`;
-	var radio = (p, text, name) => `<label ${attrs$27("radio", p)}><input type="radio" name="${name}"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-radio__dot"></span><span>${text}</span></label>`;
-	var toggle = (p, text) => `<label ${attrs$27("switch", p)}><input type="checkbox" role="switch"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-switch__track"></span><span>${text}</span></label>`;
+	var checkbox = (p, text = "평면도") => `<label ${attrs$28("checkbox", p)} data-ui="checkbox"><input type="checkbox"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-checkbox__box"></span><span>${text}</span></label>`;
+	var radio = (p, text, name) => `<label ${attrs$28("radio", p)}><input type="radio" name="${name}"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-radio__dot"></span><span>${text}</span></label>`;
+	var toggle = (p, text) => `<label ${attrs$28("switch", p)}><input type="checkbox" role="switch"${p.checked === "true" ? " checked" : ""}${off$1(p)}><span class="ui-switch__track"></span><span>${text}</span></label>`;
 	var numberField = (p) => {
 		const error = p.state === "error", note = "건축물대장에 적힌 연면적";
-		return `<label ${attrs$27("number-field", p)} data-ui="number-field" data-decimals="2" data-max="1000000"><span class="ui-label">연면적</span><span class="ui-number-field__box"><input class="ui-input" type="text" inputmode="decimal" autocomplete="off" value="${error ? "1,250,000" : "12,480.25"}"${error ? " aria-invalid=\"true\"" : ""}${off$1(p)}${p.state === "readonly" ? " readonly" : ""}><span class="ui-number-field__unit">㎡</span></span><span class="ui-help"${error ? ` data-tone="error" data-note="${note}"` : ""}>${error ? icon$30("alert", "s") + "1,000,000보다 클 수 없습니다" : note}</span></label>`;
+		return `<label ${attrs$28("number-field", p)} data-ui="number-field" data-decimals="2" data-max="1000000"><span class="ui-label">연면적</span><span class="ui-number-field__box"><input class="ui-input" type="text" inputmode="decimal" autocomplete="off" value="${error ? "1,250,000" : "12,480.25"}"${error ? " aria-invalid=\"true\"" : ""}${off$1(p)}${p.state === "readonly" ? " readonly" : ""}><span class="ui-number-field__unit">㎡</span></span><span class="ui-help"${error ? ` data-tone="error" data-note="${note}"` : ""}>${error ? icon$30("alert", "s") + "1,000,000보다 클 수 없습니다" : note}</span></label>`;
 	};
 	var form = {
 		id: "form",
@@ -2302,7 +2313,7 @@
 					"motion/fast"
 				],
 				wide: true,
-				render: (p) => `<label ${attrs$27("text-field", p)}><span class="ui-label">이름</span><input class="ui-input" type="text" ${p.state === "error" ? "value=\"1층 평면도!!\" aria-invalid=\"true\"" : p.state === "default" || p.state === "hover" ? "placeholder=\"도면 이름\"" : "value=\"1층 평면도\""}${off$1(p)}${p.state === "readonly" ? " readonly" : ""}><span class="ui-help"${p.state === "error" ? " data-tone=\"error\"" : ""}>${p.state === "error" ? icon$30("alert", "s") + "특수 문자는 쓸 수 없습니다" : "도면 목록에 보이는 이름"}</span></label>`
+				render: (p) => `<label ${attrs$28("text-field", p)}><span class="ui-label">이름</span><input class="ui-input" type="text" ${p.state === "error" ? "value=\"1층 평면도!!\" aria-invalid=\"true\"" : p.state === "default" || p.state === "hover" ? "placeholder=\"도면 이름\"" : "value=\"1층 평면도\""}${off$1(p)}${p.state === "readonly" ? " readonly" : ""}><span class="ui-help"${p.state === "error" ? " data-tone=\"error\"" : ""}>${p.state === "error" ? icon$30("alert", "s") + "특수 문자는 쓸 수 없습니다" : "도면 목록에 보이는 이름"}</span></label>`
 			},
 			{
 				id: "text-area",
@@ -2352,7 +2363,7 @@
 					"motion/fast"
 				],
 				wide: true,
-				render: (p) => `<label ${attrs$27("text-area", p)} data-ui="char-count"><span class="ui-label">메모</span><textarea class="ui-input" rows="2" maxlength="60" placeholder="전할 말"${p.state === "error" ? " aria-invalid=\"true\"" : ""}${off$1(p)}>${p.state === "default" ? "" : "단면은 내일 올리겠습니다."}</textarea><span class="ui-text-area__foot"><span class="ui-help"${p.state === "error" ? " data-tone=\"error\"" : ""}>${p.state === "error" ? "너무 짧습니다" : ""}</span><span class="ui-text-area__count">0 / 60</span></span></label>`
+				render: (p) => `<label ${attrs$28("text-area", p)} data-ui="char-count"><span class="ui-label">메모</span><textarea class="ui-input" rows="2" maxlength="60" placeholder="전할 말"${p.state === "error" ? " aria-invalid=\"true\"" : ""}${off$1(p)}>${p.state === "default" ? "" : "단면은 내일 올리겠습니다."}</textarea><span class="ui-text-area__foot"><span class="ui-help"${p.state === "error" ? " data-tone=\"error\"" : ""}>${p.state === "error" ? "너무 짧습니다" : ""}</span><span class="ui-text-area__count">0 / 60</span></span></label>`
 			},
 			{
 				id: "select",
@@ -2411,7 +2422,7 @@
 					"motion/fast"
 				],
 				wide: true,
-				render: (p) => `<div ${attrs$27("select", p)} data-ui="select"><span class="ui-label">종이 크기</span><div class="ui-select__box"><button type="button" class="ui-input ui-select__button" aria-haspopup="listbox" aria-expanded="${p.expanded}"${off$1(p)}><span class="ui-select__value">${sizes$1[0]}</span>${icon$30("chevron-down")}</button><ul class="ui-float" role="listbox"${p.expanded === "true" ? " data-static" : " hidden"}>${options$1(sizes$1, sizes$1[0])}</ul></div></div>`,
+				render: (p) => `<div ${attrs$28("select", p)} data-ui="select"><span class="ui-label">종이 크기</span><div class="ui-select__box"><button type="button" class="ui-input ui-select__button" aria-haspopup="listbox" aria-expanded="${p.expanded}"${off$1(p)}><span class="ui-select__value">${sizes$1[0]}</span>${icon$30("chevron-down")}</button><ul class="ui-float" role="listbox"${p.expanded === "true" ? " data-static" : " hidden"}>${options$1(sizes$1, sizes$1[0])}</ul></div></div>`,
 				stage: () => `<div class="ui-select" data-ui="select"><span class="ui-label">종이 크기</span><div class="ui-select__box"><button type="button" class="ui-input ui-select__button" aria-haspopup="listbox" aria-expanded="false"><span class="ui-select__value">${sizes$1[0]}</span>${icon$30("chevron-down")}</button><ul class="ui-float" role="listbox" hidden>${options$1(sizes$1, sizes$1[0])}</ul></div></div>`
 			},
 			{
@@ -2608,7 +2619,7 @@
 					"line/hair",
 					"motion/fast"
 				],
-				render: (p) => `<div ${attrs$27("segmented-control", p)} role="radiogroup" aria-label="보기" data-ui="radios">${[
+				render: (p) => `<div ${attrs$28("segmented-control", p)} role="radiogroup" aria-label="보기" data-ui="radios">${[
 					"목록",
 					"격자",
 					"지도"
@@ -2670,7 +2681,7 @@
 					"line/hair"
 				],
 				wide: true,
-				render: (p) => `<div ${attrs$27("slider", p)} data-ui="slider"><input type="range" min="0" max="100" value="40" aria-label="투명도"${off$1(p)}><output>40%</output></div>`,
+				render: (p) => `<div ${attrs$28("slider", p)} data-ui="slider"><input type="range" min="0" max="100" value="40" aria-label="투명도"${off$1(p)}><output>40%</output></div>`,
 				stage: () => `<div class="demo-form-stack"><span class="ui-label">투명도</span><div class="ui-slider" data-ui="slider"><input type="range" min="0" max="100" value="40" aria-label="투명도"><output>40%</output></div></div>`
 			},
 			{
@@ -2713,7 +2724,7 @@
 					"line/hair",
 					"motion/fast"
 				],
-				render: (p) => `<div ${attrs$27("number-stepper", p)} data-ui="number-stepper" data-min="1" data-max="20"><button type="button" aria-label="하나 줄이기"${off$1(p)}>${icon$30("minus")}</button><input inputmode="numeric" value="${p.state === "minimum" ? 1 : 2}" aria-label="부수"${off$1(p)}><button type="button" aria-label="하나 늘리기"${off$1(p)}>${icon$30("plus")}</button></div>`
+				render: (p) => `<div ${attrs$28("number-stepper", p)} data-ui="number-stepper" data-min="1" data-max="20"><button type="button" aria-label="하나 줄이기"${off$1(p)}>${icon$30("minus")}</button><input inputmode="numeric" value="${p.state === "minimum" ? 1 : 2}" aria-label="부수"${off$1(p)}><button type="button" aria-label="하나 늘리기"${off$1(p)}>${icon$30("plus")}</button></div>`
 			},
 			{
 				id: "number-field",
@@ -2841,7 +2852,7 @@
 					"motion/fast"
 				],
 				wide: true,
-				render: (p) => p.state === "filled" ? `<div ${attrs$27("file-upload", p)}><span class="ui-file-upload__file">${icon$30("file")}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기"${p.disabled === "true" ? " disabled" : ""}>${icon$30("close", "s")}</button></span></div>` : `<label ${attrs$27("file-upload", p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple${p.disabled === "true" ? " disabled" : ""}>${icon$30("upload")}<span class="ui-file-upload__text">끌어다 놓거나 <u>파일 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`
+				render: (p) => p.state === "filled" ? `<div ${attrs$28("file-upload", p)}><span class="ui-file-upload__file">${icon$30("file")}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기"${p.disabled === "true" ? " disabled" : ""}>${icon$30("close", "s")}</button></span></div>` : `<label ${attrs$28("file-upload", p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple${p.disabled === "true" ? " disabled" : ""}>${icon$30("upload")}<span class="ui-file-upload__text">끌어다 놓거나 <u>파일 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`
 			},
 			{
 				id: "color-picker",
@@ -2935,7 +2946,7 @@
 	].map((h) => `hsl(${h} 100% 50%)`).join(", ")})`;
 	var colorPicker = (p) => {
 		const open = p.expanded === "true", bad = p.state === "error", value = bad ? "#2F5D8" : "#2F5D8A";
-		return `<div ${attrs$27("color-picker", p)} data-ui="color-picker"><span class="ui-label">선 색</span><div class="ui-color-picker__box"><div class="ui-color-picker__field"><button type="button" class="ui-color-picker__swatch" aria-haspopup="dialog" aria-expanded="${open}" aria-label="색 고르기"${off$1(p)}>${swatch$2(bad ? "transparent" : value)}</button><input class="ui-color-picker__value" type="text" value="${value}" aria-label="선 색 값" autocomplete="off" spellcheck="false"${bad ? " aria-invalid=\"true\"" : ""}${off$1(p)}></div><div class="ui-float ui-color-picker__panel" role="dialog" aria-label="색 고르기"${open ? " data-static" : " hidden"}><div class="ui-color-picker__plane" style="${planeStyle(210)}"><span class="ui-color-picker__thumb" style="left: 66%; top: 46%"></span></div><input class="ui-color-picker__hue" type="range" min="0" max="360" value="210" aria-label="색상" style="${hueStyle}"><span class="ui-label">프로젝트 색</span><div class="ui-color-picker__values" role="listbox" aria-label="프로젝트 색">${projectColors.map((c) => `<button type="button" class="ui-opt" role="option" aria-selected="false" data-value="var(${c})">${swatch$2(`var(${c})`)}<span>${c}</span></button>`).join("")}</div></div></div><span class="ui-help"${bad ? " data-tone=\"error\"" : ""}>${bad ? icon$30("alert", "s") + "색 값으로 읽을 수 없습니다" : "hex 값이나 var(--이름)"}</span></div>`;
+		return `<div ${attrs$28("color-picker", p)} data-ui="color-picker"><span class="ui-label">선 색</span><div class="ui-color-picker__box"><div class="ui-color-picker__field"><button type="button" class="ui-color-picker__swatch" aria-haspopup="dialog" aria-expanded="${open}" aria-label="색 고르기"${off$1(p)}>${swatch$2(bad ? "transparent" : value)}</button><input class="ui-color-picker__value" type="text" value="${value}" aria-label="선 색 값" autocomplete="off" spellcheck="false"${bad ? " aria-invalid=\"true\"" : ""}${off$1(p)}></div><div class="ui-float ui-color-picker__panel" role="dialog" aria-label="색 고르기"${open ? " data-static" : " hidden"}><div class="ui-color-picker__plane" style="${planeStyle(210)}"><span class="ui-color-picker__thumb" style="left: 66%; top: 46%"></span></div><input class="ui-color-picker__hue" type="range" min="0" max="360" value="210" aria-label="색상" style="${hueStyle}"><span class="ui-label">프로젝트 색</span><div class="ui-color-picker__values" role="listbox" aria-label="프로젝트 색">${projectColors.map((c) => `<button type="button" class="ui-opt" role="option" aria-selected="false" data-value="var(${c})">${swatch$2(`var(${c})`)}<span>${c}</span></button>`).join("")}</div></div></div><span class="ui-help"${bad ? " data-tone=\"error\"" : ""}>${bad ? icon$30("alert", "s") + "색 값으로 읽을 수 없습니다" : "hex 값이나 var(--이름)"}</span></div>`;
 	};
 	UI.part("select", (el) => {
 		const btn = $$29(".ui-select__button", el), list = $$29("[role=listbox]", el), val = $$29(".ui-select__value", el);
@@ -3210,7 +3221,7 @@
 		});
 	});
 	// src/lib/ui/topics/search.ts
-	var { icon: icon$29, attrs: attrs$26, esc: esc$10, $: $$28, $$: $$$27, on: on$29 } = UI;
+	var { icon: icon$29, attrs: attrs$27, esc: esc$10, $: $$28, $$: $$$27, on: on$29 } = UI;
 	var sheets$3 = [
 		{
 			name: "배치도",
@@ -3345,7 +3356,7 @@
 	};
 	var bar$2 = (o = {}) => {
 		const { state = "default", shape = "box", value = "", placeholder = "도면 찾기", label = placeholder, type = "search", more = "", landmark = false } = o;
-		return `<div ${attrs$26("search-bar", {
+		return `<div ${attrs$27("search-bar", {
 			state,
 			shape
 		})} data-ui="search-bar"${landmark ? " role=\"search\"" : ""}>${icon$29("search")}<input class="ui-input" type="${type}" placeholder="${esc$10(placeholder)}" aria-label="${esc$10(label)}" value="${esc$10(value)}" autocomplete="off" spellcheck="false"${state === "disabled" ? " disabled" : ""}${more ? " " + more : ""}><output class="ui-search-bar__count"></output><button type="button" class="ui-search-bar__clear" aria-label="지우기"${value && state !== "disabled" ? "" : " hidden"}>${icon$29("close", "s")}</button></div>`;
@@ -3358,7 +3369,7 @@
 	var autocomplete = (p, o = {}) => {
 		const id = UI.uid("ac"), open = p.expanded === "true";
 		const value = o.value !== void 0 ? o.value : p.state === "empty" ? "창호" : open ? "면" : "";
-		return `<div ${attrs$26("autocomplete", p)} data-ui="autocomplete">${bar$2({
+		return `<div ${attrs$27("autocomplete", p)} data-ui="autocomplete">${bar$2({
 			value,
 			type: "text",
 			placeholder: "도면 이름",
@@ -3368,19 +3379,19 @@
 	var recent = (p) => {
 		const none = p.state === "empty";
 		const item = (t) => p.type === "chips" ? `<li><span class="ui-chip" data-type="input"><button type="button" class="ui-recent-searches__term" data-term>${esc$10(t)}</button><button type="button" class="ui-chip__remove" data-remove aria-label="${esc$10(t)} 지우기">${icon$29("close", "s")}</button></span></li>` : `<li><button type="button" class="ui-recent-searches__term" data-term>${icon$29("history", "s")}<span>${esc$10(t)}</span></button><button type="button" class="ui-recent-searches__remove" data-remove aria-label="${esc$10(t)} 지우기">${icon$29("close", "s")}</button></li>`;
-		return `<div ${attrs$26("recent-searches", p)} data-ui="recent-searches"><div class="ui-recent-searches__head"><span class="ui-label">최근 검색어</span><button type="button" class="ui-recent-searches__clear"${none ? " hidden" : ""}>전체 삭제</button></div><ul class="ui-recent-searches__list">${none ? "" : recents.map(item).join("")}</ul><p class="ui-recent-searches__none"${none ? "" : " hidden"}>최근 검색어가 없습니다</p></div>`;
+		return `<div ${attrs$27("recent-searches", p)} data-ui="recent-searches"><div class="ui-recent-searches__head"><span class="ui-label">최근 검색어</span><button type="button" class="ui-recent-searches__clear"${none ? " hidden" : ""}>전체 삭제</button></div><ul class="ui-recent-searches__list">${none ? "" : recents.map(item).join("")}</ul><p class="ui-recent-searches__none"${none ? "" : " hidden"}>최근 검색어가 없습니다</p></div>`;
 	};
-	var suggest = (p, label = true) => `<div ${attrs$26("suggested-searches", p)}>${label ? "<span class=\"ui-label\">추천 검색어</span>" : ""}${p.type === "ranked" ? `<ol class="ui-suggested-searches__list">${suggested$1.map(([t, trend], i) => `<li><button type="button" class="ui-suggested-searches__term" data-term="${t}"><i>${i + 1}</i><span>${t}</span>${trend === "up" ? icon$29("arrow-up", "s") : trend === "new" ? "<em>새로</em>" : icon$29("minus", "s")}</button></li>`).join("")}</ol>` : `<ul class="ui-suggested-searches__list" aria-label="추천 검색어">${suggested$1.map(([t]) => `<li><button type="button" class="ui-chip ui-suggested-searches__term" data-term="${t}">${t}</button></li>`).join("")}</ul>`}</div>`;
+	var suggest = (p, label = true) => `<div ${attrs$27("suggested-searches", p)}>${label ? "<span class=\"ui-label\">추천 검색어</span>" : ""}${p.type === "ranked" ? `<ol class="ui-suggested-searches__list">${suggested$1.map(([t, trend], i) => `<li><button type="button" class="ui-suggested-searches__term" data-term="${t}"><i>${i + 1}</i><span>${t}</span>${trend === "up" ? icon$29("arrow-up", "s") : trend === "new" ? "<em>새로</em>" : icon$29("minus", "s")}</button></li>`).join("")}</ol>` : `<ul class="ui-suggested-searches__list" aria-label="추천 검색어">${suggested$1.map(([t]) => `<li><button type="button" class="ui-chip ui-suggested-searches__term" data-term="${t}">${t}</button></li>`).join("")}</ul>`}</div>`;
 	var filterChips = (p, kinds = [
 		"평면",
 		"단면",
 		"입면",
 		"배치",
 		"상세"
-	], picked = ["평면"]) => `<div ${attrs$26("filter-chips", p)} role="group" aria-label="도면 종류" data-ui="filter-chips">${kinds.map((k) => `<button type="button" class="ui-chip" data-type="filter" data-value="${k}" aria-pressed="${picked.includes(k)}">${k}</button>`).join("")}<button type="button" class="ui-filter-chips__clear"${picked.length ? "" : " hidden"}>지우기</button></div>`;
+	], picked = ["평면"]) => `<div ${attrs$27("filter-chips", p)} role="group" aria-label="도면 종류" data-ui="filter-chips">${kinds.map((k) => `<button type="button" class="ui-chip" data-type="filter" data-value="${k}" aria-pressed="${picked.includes(k)}">${k}</button>`).join("")}<button type="button" class="ui-filter-chips__clear"${picked.length ? "" : " hidden"}>지우기</button></div>`;
 	var sortControl = (p, o = {}) => {
 		const open = p.expanded === "true", cur = o.value || "recent";
-		return `<div ${attrs$26("sort-control", p)}${open ? "" : " data-ui=\"menu sort-control\""} data-value="${cur}"><button type="button" class="ui-button ui-sort-control__button" data-variant="secondary" data-size="${p.size || "m"}" aria-haspopup="menu" aria-expanded="${open}">${icon$29("arrow-up-down")}<span class="ui-sort-control__value">${sorts.find((s) => s[0] === cur)[1]}</span>${icon$29("chevron-down", "s")}</button><div class="ui-float" role="menu" aria-label="정렬 기준"${o.align ? ` data-align="${o.align}"` : ""}${open ? " data-static" : " hidden"}>${sorts.map(([v, t]) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="${v === cur}" data-value="${v}">${t}</button>`).join("")}</div></div>`;
+		return `<div ${attrs$27("sort-control", p)}${open ? "" : " data-ui=\"menu sort-control\""} data-value="${cur}"><button type="button" class="ui-button ui-sort-control__button" data-variant="secondary" data-size="${p.size || "m"}" aria-haspopup="menu" aria-expanded="${open}">${icon$29("arrow-up-down")}<span class="ui-sort-control__value">${sorts.find((s) => s[0] === cur)[1]}</span>${icon$29("chevron-down", "s")}</button><div class="ui-float" role="menu" aria-label="정렬 기준"${o.align ? ` data-align="${o.align}"` : ""}${open ? " data-static" : " hidden"}>${sorts.map(([v, t]) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="${v === cur}" data-value="${v}">${t}</button>`).join("")}</div></div>`;
 	};
 	var sorted = (by) => [...sheets$3].sort((a, b) => by === "recent" ? b.day.localeCompare(a.day) : by === "name" ? a.name.localeCompare(b.name, "ko") : a.code.localeCompare(b.code));
 	var commandList = (q, id) => {
@@ -3396,7 +3407,7 @@
 	var palette = (p, dialogId) => {
 		const id = UI.uid("cmd"), q = p.state === "filtered" ? "도면" : p.state === "empty" ? "인쇄" : "";
 		const inner = `<div class="ui-command-palette__field">${icon$29("search")}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="명령 찾기" placeholder="할 일 찾기" value="${q}" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="명령">${commandList(q, id)}</div><div class="ui-command-palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd>이동</span><span><kbd>Enter</kbd>실행</span></div>`;
-		return dialogId ? `<dialog class="ui-layer ui-command-palette" id="${dialogId}" aria-label="명령 찾기" data-ui="command-palette">${inner}</dialog>` : `<div ${attrs$26("command-palette", p, "ui-layer")} data-static role="dialog" aria-label="명령 찾기" data-ui="command-palette">${inner}</div>`;
+		return dialogId ? `<dialog class="ui-layer ui-command-palette" id="${dialogId}" aria-label="명령 찾기" data-ui="command-palette">${inner}</dialog>` : `<div ${attrs$27("command-palette", p, "ui-layer")} data-static role="dialog" aria-label="명령 찾기" data-ui="command-palette">${inner}</div>`;
 	};
 	var count$1 = (scope, q) => (scope === "전체" ? Object.values(places$1).flat() : places$1[scope]).filter((t) => has(t, q)).length;
 	var scopeTabs = (cur) => `<div class="ui-search-scope__tabs" role="radiogroup" aria-label="찾을 곳" data-ui="radios">${scopes.map((s) => `<button type="button" role="radio" aria-checked="${s === cur}" tabindex="${s === cur ? 0 : -1}" data-value="${s}">${s}<i>${count$1(s, "")}</i></button>`).join("")}</div>`;
@@ -3407,7 +3418,7 @@
 			placeholder: `${cur}에서 찾기`,
 			label: "찾을 말"
 		});
-		return `<div ${attrs$26("search-scope", p)} data-ui="search-scope" data-scope="${cur}">${p.type === "tabs" && !both ? field + scopeTabs(cur) : `<div class="ui-search-scope__row">${menu}${field}</div>${both ? scopeTabs(cur) : ""}`}</div>`;
+		return `<div ${attrs$27("search-scope", p)} data-ui="search-scope" data-scope="${cur}">${p.type === "tabs" && !both ? field + scopeTabs(cur) : `<div class="ui-search-scope__row">${menu}${field}</div>${both ? scopeTabs(cur) : ""}`}</div>`;
 	};
 	var search = {
 		id: "search",
@@ -4184,7 +4195,7 @@
 		draw();
 	});
 	// src/lib/ui/topics/date.ts
-	var { icon: icon$28, attrs: attrs$25, $: $$27, $$: $$$26, on: on$28 } = UI;
+	var { icon: icon$28, attrs: attrs$26, $: $$27, $$: $$$26, on: on$28 } = UI;
 	var TODAY = "2026-12-10";
 	var WD = [
 		"일",
@@ -4251,7 +4262,7 @@
 			pad(d.getDate())
 		];
 		const id = UI.uid("df");
-		return `<div ${attrs$25("date-field", p)} data-ui="date-field" role="group" aria-labelledby="${id}"><span class="ui-label" id="${id}">제출일</span><div class="ui-input ui-date-field__box"${err ? " aria-invalid=\"true\"" : ""}><input data-seg="y" inputmode="numeric" maxlength="4" value="${y}" aria-label="년"${err ? " aria-invalid=\"true\"" : ""}${p.state === "disabled" ? " disabled" : ""}><i>.</i><input data-seg="m" inputmode="numeric" maxlength="2" value="${m}" aria-label="월"${err ? " aria-invalid=\"true\"" : ""}${p.state === "disabled" ? " disabled" : ""}><i>.</i><input data-seg="d" inputmode="numeric" maxlength="2" value="${dd}" aria-label="일"${err ? " aria-invalid=\"true\"" : ""}${p.state === "disabled" ? " disabled" : ""}><span class="ui-date-field__wd">${err ? "" : `(${WD[d.getDay()]})`}</span></div><span class="ui-help" aria-live="polite"${err ? " data-tone=\"error\"" : ""}>${err ? icon$28("alert", "s") + "2월에는 30일이 없습니다" : "↑ ↓ 키로 하나씩 바꿉니다"}</span></div>`;
+		return `<div ${attrs$26("date-field", p)} data-ui="date-field" role="group" aria-labelledby="${id}"><span class="ui-label" id="${id}">제출일</span><div class="ui-input ui-date-field__box"${err ? " aria-invalid=\"true\"" : ""}><input data-seg="y" inputmode="numeric" maxlength="4" value="${y}" aria-label="년"${err ? " aria-invalid=\"true\"" : ""}${p.state === "disabled" ? " disabled" : ""}><i>.</i><input data-seg="m" inputmode="numeric" maxlength="2" value="${m}" aria-label="월"${err ? " aria-invalid=\"true\"" : ""}${p.state === "disabled" ? " disabled" : ""}><i>.</i><input data-seg="d" inputmode="numeric" maxlength="2" value="${dd}" aria-label="일"${err ? " aria-invalid=\"true\"" : ""}${p.state === "disabled" ? " disabled" : ""}><span class="ui-date-field__wd">${err ? "" : `(${WD[d.getDay()]})`}</span></div><span class="ui-help" aria-live="polite"${err ? " data-tone=\"error\"" : ""}>${err ? icon$28("alert", "s") + "2월에는 30일이 없습니다" : "↑ ↓ 키로 하나씩 바꿉니다"}</span></div>`;
 	};
 	var pickerField = (value, open) => {
 		const id = UI.uid("dp");
@@ -4271,11 +4282,11 @@
 			to,
 			mode: "range"
 		});
-		return `<div ${attrs$25("date-range-picker", { expanded: String(open) })} data-ui="date-range-picker"><span class="ui-label">전시 기간</span><button type="button" class="ui-input ui-date-picker__button" aria-haspopup="dialog" aria-expanded="${open}"${open ? "" : ` popovertarget="${id}"`}><span class="ui-date-range-picker__value"><b>${short$2(from)}</b><i>–</i><b>${short$2(to)}</b><em>${dayCount(from, to)}일</em></span>${icon$28("calendar")}</button>${open ? `<div class="ui-float ui-date-picker__pop" data-static>${cal}<p class="ui-date-range-picker__note">${short$2(from)} – ${short$2(to)} · ${dayCount(from, to)}일</p></div>` : `<div class="ui-float ui-date-picker__pop" id="${id}" popover role="dialog" aria-label="기간 고르기">${cal}<p class="ui-date-range-picker__note">시작일을 고른 뒤 끝날을 고르세요</p></div>`}</div>`;
+		return `<div ${attrs$26("date-range-picker", { expanded: String(open) })} data-ui="date-range-picker"><span class="ui-label">전시 기간</span><button type="button" class="ui-input ui-date-picker__button" aria-haspopup="dialog" aria-expanded="${open}"${open ? "" : ` popovertarget="${id}"`}><span class="ui-date-range-picker__value"><b>${short$2(from)}</b><i>–</i><b>${short$2(to)}</b><em>${dayCount(from, to)}일</em></span>${icon$28("calendar")}</button>${open ? `<div class="ui-float ui-date-picker__pop" data-static>${cal}<p class="ui-date-range-picker__note">${short$2(from)} – ${short$2(to)} · ${dayCount(from, to)}일</p></div>` : `<div class="ui-float ui-date-picker__pop" id="${id}" popover role="dialog" aria-label="기간 고르기">${cal}<p class="ui-date-range-picker__note">시작일을 고른 뒤 끝날을 고르세요</p></div>`}</div>`;
 	};
 	var monthPicker = (p, value = "2026-12") => {
 		const y = +value.slice(0, 4);
-		return `<div ${attrs$25("month-picker", p)} data-ui="month-picker" data-year="${y}" data-value="${value}"><div class="ui-month-picker__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 해">${icon$28("chevron-left")}</button><b class="ui-mono">${y}</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 해">${icon$28("chevron-right")}</button></div><div class="ui-month-picker__grid">${Array.from({ length: 12 }, (_, i) => {
+		return `<div ${attrs$26("month-picker", p)} data-ui="month-picker" data-year="${y}" data-value="${value}"><div class="ui-month-picker__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 해">${icon$28("chevron-left")}</button><b class="ui-mono">${y}</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 해">${icon$28("chevron-right")}</button></div><div class="ui-month-picker__grid">${Array.from({ length: 12 }, (_, i) => {
 			const v = `${y}-${pad(i + 1)}`;
 			return `<button type="button" data-month="${v}" aria-pressed="${v === value}"${v === TODAY.slice(0, 7) ? " data-now" : ""}>${i + 1}월</button>`;
 		}).join("")}</div></div>`;
@@ -4284,7 +4295,7 @@
 	var timePicker = (p, value = "14:30") => {
 		const id = UI.uid("tp"), open = p.expanded === "true";
 		const list = times.map((t) => `<li class="ui-opt" role="option" tabindex="-1" aria-selected="${t === value}" data-time="${t}"><span class="ui-mono">${t}</span></li>`).join("");
-		return `<div ${attrs$25("time-picker", p)} data-ui="time-picker"><span class="ui-label">회의 시각</span><button type="button" class="ui-input ui-time-picker__button" aria-haspopup="listbox" aria-expanded="${open}"${open ? "" : ` popovertarget="${id}"`}${p.state === "disabled" ? " disabled" : ""}><span class="ui-time-picker__value ui-mono">${value}</span>${icon$28("clock")}</button>${open ? `<ul class="ui-float ui-time-picker__pop" data-static role="listbox" aria-label="시각">${list}</ul>` : `<ul class="ui-float ui-date-picker__pop ui-time-picker__pop" id="${id}" popover role="listbox" aria-label="시각">${list}</ul>`}</div>`;
+		return `<div ${attrs$26("time-picker", p)} data-ui="time-picker"><span class="ui-label">회의 시각</span><button type="button" class="ui-input ui-time-picker__button" aria-haspopup="listbox" aria-expanded="${open}"${open ? "" : ` popovertarget="${id}"`}${p.state === "disabled" ? " disabled" : ""}><span class="ui-time-picker__value ui-mono">${value}</span>${icon$28("clock")}</button>${open ? `<ul class="ui-float ui-time-picker__pop" data-static role="listbox" aria-label="시각">${list}</ul>` : `<ul class="ui-float ui-date-picker__pop ui-time-picker__pop" id="${id}" popover role="listbox" aria-label="시각">${list}</ul>`}</div>`;
 	};
 	var wheelCols = {
 		half: ["오전", "오후"],
@@ -4302,7 +4313,7 @@
 		half: "오후",
 		hour: "2",
 		minute: "30"
-	}) => `<div ${attrs$25("wheel-picker", p)} data-ui="wheel-picker">${Object.entries(wheelCols).map(([k, list]) => `<div class="ui-wheel-picker__col" data-col="${k}" role="listbox" tabindex="0" aria-label="${{
+	}) => `<div ${attrs$26("wheel-picker", p)} data-ui="wheel-picker">${Object.entries(wheelCols).map(([k, list]) => `<div class="ui-wheel-picker__col" data-col="${k}" role="listbox" tabindex="0" aria-label="${{
 		half: "오전 오후",
 		hour: "시",
 		minute: "분"
@@ -4333,8 +4344,8 @@
 			21
 		]
 	];
-	var presetChips = (p, picked = "week") => `<div ${attrs$25("date-presets", p)} role="radiogroup" aria-label="빠른 기간" data-ui="radios">${presets.map(([v, t]) => `<button type="button" role="radio" class="ui-chip" data-value="${v}" aria-checked="${v === picked}" tabindex="${v === picked ? 0 : -1}">${t}</button>`).join("")}</div>`;
-	var weekStrip = (p, start = "2026-12-06", value = TODAY) => `<div ${attrs$25("week-strip", p)} data-ui="week-strip" data-start="${start}" data-value="${value}">${weekInner(start, value)}</div>`;
+	var presetChips = (p, picked = "week") => `<div ${attrs$26("date-presets", p)} role="radiogroup" aria-label="빠른 기간" data-ui="radios">${presets.map(([v, t]) => `<button type="button" role="radio" class="ui-chip" data-value="${v}" aria-checked="${v === picked}" tabindex="${v === picked ? 0 : -1}">${t}</button>`).join("")}</div>`;
+	var weekStrip = (p, start = "2026-12-06", value = TODAY) => `<div ${attrs$26("week-strip", p)} data-ui="week-strip" data-start="${start}" data-value="${value}">${weekInner(start, value)}</div>`;
 	function weekInner(start, value) {
 		parse(start);
 		return `<button type="button" class="ui-inline-calendar__step" data-step="-7" aria-label="지난 주">${icon$28("chevron-left")}</button><div class="ui-week-strip__days">${Array.from({ length: 7 }, (_, i) => {
@@ -5065,7 +5076,7 @@
 	UI.part("week-agenda", agendaPart);
 	UI.part("calendar-agenda", agendaPart);
 	// src/lib/ui/topics/feedback.ts
-	var { icon: icon$27, attrs: attrs$24, $: $$26, $$: $$$25, on: on$27 } = UI;
+	var { icon: icon$27, attrs: attrs$25, $: $$26, $$: $$$25, on: on$27 } = UI;
 	var btn$6 = UI.button;
 	var mini$3 = (label, inner, extra = "") => `<button type="button" class="demo-mini" aria-label="${label}" ${extra}>${inner}</button>`;
 	var row$4 = (html) => `<div class="demo-fb-row">${html}</div>`;
@@ -5135,7 +5146,7 @@
 					"motion/slow",
 					"motion/ease"
 				],
-				render: (p) => `<div ${attrs$24("toast", p)} data-static role="status">${p.type === "success" ? icon$27("check") : p.type === "danger" ? icon$27("alert") : ""}<span>${{
+				render: (p) => `<div ${attrs$25("toast", p)} data-static role="status">${p.type === "success" ? icon$27("check") : p.type === "danger" ? icon$27("alert") : ""}<span>${{
 					neutral: "저장했습니다",
 					success: "저장했습니다",
 					danger: "저장하지 못했습니다"
@@ -5178,7 +5189,7 @@
 					"motion/ease"
 				],
 				wide: true,
-				render: (p) => `<div ${attrs$24("snackbar", p)} data-static role="status"><span>도면 1장을 지웠습니다</span>${p["has-action"] === "true" ? "<button type=\"button\" class=\"ui-snackbar__action\">되돌리기</button>" : ""}</div>`,
+				render: (p) => `<div ${attrs$25("snackbar", p)} data-static role="status"><span>도면 1장을 지웠습니다</span>${p["has-action"] === "true" ? "<button type=\"button\" class=\"ui-snackbar__action\">되돌리기</button>" : ""}</div>`,
 				stage: () => {
 					const a = "data-snackbar=\"도면 1장을 지웠습니다\" data-snackbar-action=\"되돌리기\" data-snackbar-done=\"되돌렸습니다\"";
 					return row$4(mini$3("스낵바 띄우기", "<i data-is=\"ink\" data-at=\"snackbar\"></i><i data-at=\"snackbar-action\"></i>", a) + `<button type="button" class="ui-button" ${a}>${icon$27("trash")}지우기</button>`);
@@ -5236,7 +5247,7 @@
 					"radius/s"
 				],
 				wide: true,
-				render: (p) => `<div ${attrs$24("banner", p)} role="status" data-ui="banner">${icon$27({
+				render: (p) => `<div ${attrs$25("banner", p)} role="status" data-ui="banner">${icon$27({
 					info: "info",
 					success: "check-circle",
 					danger: "alert"
@@ -5293,7 +5304,7 @@
 					"type/small",
 					"space/1"
 				],
-				render: (p) => `<span ${attrs$24("inline-error", p)}>${p.type === "error" ? icon$27("alert", "s") : p.type === "success" ? icon$27("check", "s") : ""}${{
+				render: (p) => `<span ${attrs$25("inline-error", p)}>${p.type === "error" ? icon$27("alert", "s") : p.type === "success" ? icon$27("check", "s") : ""}${{
 					error: "주소에 @가 빠졌습니다",
 					success: "쓸 수 있는 주소입니다",
 					hint: "답장 받을 주소"
@@ -5352,7 +5363,7 @@
 					"radius/pill",
 					"line/hair"
 				],
-				render: (p) => `<span ${attrs$24("badge", p)}>${p.type === "count" ? "3" : ""}</span>`,
+				render: (p) => `<span ${attrs$25("badge", p)}>${p.type === "count" ? "3" : ""}</span>`,
 				stage: () => row$4(`<span class="ui-badge-anchor" data-ui="badge-read"><button type="button" class="ui-button" data-icon="only" aria-label="알림 3개">${icon$27("bell")}</button><span class="ui-badge" data-type="count">3</span></span><span style="display:inline-flex;align-items:center;gap:0.375rem">받은 요청<span class="ui-badge" data-type="count" data-tone="neutral">12</span></span><span class="ui-badge-anchor"><span class="ui-avatar">박</span><span class="ui-badge" data-type="dot" data-tone="danger"></span></span>`)
 			},
 			{
@@ -5386,7 +5397,7 @@
 					"radius/s",
 					"motion/fast"
 				],
-				render: (p) => `<span ${attrs$24("tooltip", p)} data-static role="tooltip">내려받기</span>`,
+				render: (p) => `<span ${attrs$25("tooltip", p)} data-static role="tooltip">내려받기</span>`,
 				stage: () => `<div class="demo-fb-row" style="align-self:flex-end;padding-bottom:1rem" data-ui="tooltips">${[
 					["download", "내려받기"],
 					["share", "공유"],
@@ -5426,7 +5437,7 @@
 					"space/2",
 					"space/3"
 				],
-				render: (p) => `<div ${attrs$24("popover", p, "ui-float")} data-static role="dialog" aria-label="공유"><p class="ui-popover__title">링크로 공유</p><div class="ui-popover__row"><input class="ui-input" readonly value="example.com/s/a1b2" aria-label="공유 링크"><button type="button" class="ui-button" data-icon="only" aria-label="복사">${icon$27("copy")}</button></div></div>`,
+				render: (p) => `<div ${attrs$25("popover", p, "ui-float")} data-static role="dialog" aria-label="공유"><p class="ui-popover__title">링크로 공유</p><div class="ui-popover__row"><input class="ui-input" readonly value="example.com/s/a1b2" aria-label="공유 링크"><button type="button" class="ui-button" data-icon="only" aria-label="복사">${icon$27("copy")}</button></div></div>`,
 				stage: () => `<span class="ui-popover-anchor" data-ui="popover"><button type="button" class="ui-button" aria-expanded="false" aria-haspopup="dialog">${icon$27("share")}공유</button><div class="ui-float ui-popover" data-side="bottom" role="dialog" aria-label="공유" hidden><p class="ui-popover__title">링크로 공유</p><div class="ui-popover__row"><input class="ui-input" readonly value="example.com/s/a1b2" aria-label="공유 링크"><button type="button" class="ui-button" data-icon="only" aria-label="복사" data-ui="copy">${icon$27("copy")}</button></div><label class="ui-switch"><input type="checkbox" role="switch" checked><span class="ui-switch__track"></span><span>보기만 허용</span></label></div></span>`
 			},
 			{
@@ -5475,7 +5486,7 @@
 					"motion/ease",
 					"screen/aside"
 				],
-				render: (p) => `<div ${attrs$24("modal", p, "ui-layer")} data-static role="dialog" aria-label="새 도면">${modalInner(true)}</div>`,
+				render: (p) => `<div ${attrs$25("modal", p, "ui-layer")} data-static role="dialog" aria-label="새 도면">${modalInner(true)}</div>`,
 				stage: () => {
 					const id = UI.uid("modal");
 					return row$4(mini$3("모달 열기", "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"modal\"></i><i data-is=\"ink\" data-at=\"modal-button\"></i>", `data-open="#${id}"`) + `<button type="button" class="ui-button" data-open="#${id}">${icon$27("plus")}새 도면</button><dialog class="ui-layer ui-modal" id="${id}" aria-label="새 도면">${modalInner(false)}</dialog>`);
@@ -5518,7 +5529,7 @@
 					"space/5",
 					"radius/m"
 				],
-				render: (p) => `<div ${attrs$24("alert-dialog", p, "ui-layer")} data-static role="alertdialog" aria-label="확인">${alertInner(p, true)}</div>`,
+				render: (p) => `<div ${attrs$25("alert-dialog", p, "ui-layer")} data-static role="alertdialog" aria-label="확인">${alertInner(p, true)}</div>`,
 				stage: (p) => {
 					const id = UI.uid("alert");
 					return row$4(mini$3("다이얼로그 열기", "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"alert\"></i><i data-is=\"accent\" data-at=\"alert-button\"></i>", `data-open="#${id}"`) + `<button type="button" class="ui-button" data-variant="danger" data-open="#${id}">${icon$27("trash")}지우기</button><dialog class="ui-layer ui-alert-dialog" data-tone="danger" data-strict="true" id="${id}" role="alertdialog" aria-label="도면 지우기">${alertInner(p, false)}</dialog>`);
@@ -5568,7 +5579,7 @@
 					"motion/slow",
 					"motion/ease"
 				],
-				render: (p) => `<div ${attrs$24("bottom-sheet", p, "ui-layer")} data-static role="dialog" aria-label="공유">${sheetInner$1(p, true)}</div>`,
+				render: (p) => `<div ${attrs$25("bottom-sheet", p, "ui-layer")} data-static role="dialog" aria-label="공유">${sheetInner$1(p, true)}</div>`,
 				stage: (p) => {
 					const id = UI.uid("sheet");
 					return row$4(mini$3("바텀시트 열기", "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"sheet\"></i><i data-at=\"sheet-handle\"></i>", `data-open="#${id}"`) + `<button type="button" class="ui-button" data-open="#${id}">${icon$27("share")}공유</button><dialog class="ui-layer ui-bottom-sheet demo-fb-sheet" id="${id}" aria-label="공유">${sheetInner$1(p, false)}</dialog>`);
@@ -5619,7 +5630,7 @@
 					"motion/slow",
 					"motion/ease"
 				],
-				render: (p) => `<div ${attrs$24("coach-mark", p)} role="dialog" aria-label="안내"><p class="ui-coach-mark__step">1 / 3</p><p class="ui-coach-mark__title">이름으로 찾기</p><p class="ui-coach-mark__text">우리말이나 영어 이름을 치면 걸러집니다.</p><div class="ui-coach-mark__foot">${btn$6({
+				render: (p) => `<div ${attrs$25("coach-mark", p)} role="dialog" aria-label="안내"><p class="ui-coach-mark__step">1 / 3</p><p class="ui-coach-mark__title">이름으로 찾기</p><p class="ui-coach-mark__text">우리말이나 영어 이름을 치면 걸러집니다.</p><div class="ui-coach-mark__foot">${btn$6({
 					variant: "ghost",
 					size: "s",
 					label: "건너뛰기"
@@ -5776,7 +5787,7 @@
 		});
 	});
 	// src/lib/ui/topics/loading.ts
-	var { icon: icon$26, attrs: attrs$23, $: $$25, $$: $$$24, on: on$26 } = UI;
+	var { icon: icon$26, attrs: attrs$24, $: $$25, $$: $$$24, on: on$26 } = UI;
 	var btn$5 = UI.button;
 	var spinner = (p = {}, text = "불러오는 중") => {
 		const v = {
@@ -5784,7 +5795,7 @@
 			label: "false",
 			...p
 		};
-		return `<span ${attrs$23("spinner", v)} role="status"${v.label === "true" ? "" : ` aria-label="${text}"`}>${v.label === "true" ? text : ""}</span>`;
+		return `<span ${attrs$24("spinner", v)} role="status"${v.label === "true" ? "" : ` aria-label="${text}"`}>${v.label === "true" ? text : ""}</span>`;
 	};
 	var bone = (shape, motion = "shimmer") => `<span class="ui-skeleton" data-shape="${shape}" data-motion="${motion}"></span>`;
 	var bar$1 = (p, label, value) => {
@@ -5793,7 +5804,7 @@
 			size: "m",
 			...p
 		}, known = v.type === "determinate";
-		return `<div ${attrs$23("progress-bar", v)}><span class="ui-progress-bar__label">${label}</span>${known ? `<output class="ui-progress-bar__value">${value}%</output>` : ""}<progress${known ? ` max="100" value="${value}"` : ""} aria-label="${label}"></progress></div>`;
+		return `<div ${attrs$24("progress-bar", v)}><span class="ui-progress-bar__label">${label}</span>${known ? `<output class="ui-progress-bar__value">${value}%</output>` : ""}<progress${known ? ` max="100" value="${value}"` : ""} aria-label="${label}"></progress></div>`;
 	};
 	var ring$1 = (p, value = 60, label = "진행") => {
 		const v = {
@@ -5801,7 +5812,7 @@
 			state: "running",
 			...p
 		}, done = v.state === "done";
-		return `<span ${attrs$23("progress-ring", v)} role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${done ? 100 : value}" aria-label="${label}" style="--_at:${done ? 100 : value}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="ui-progress-ring__track" cx="18" cy="18" r="15.5" pathLength="100"/><circle class="ui-progress-ring__fill" cx="18" cy="18" r="15.5" pathLength="100"/></svg><span class="ui-progress-ring__value">${done ? icon$26("check") : value}</span></span>`;
+		return `<span ${attrs$24("progress-ring", v)} role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${done ? 100 : value}" aria-label="${label}" style="--_at:${done ? 100 : value}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="ui-progress-ring__track" cx="18" cy="18" r="15.5" pathLength="100"/><circle class="ui-progress-ring__fill" cx="18" cy="18" r="15.5" pathLength="100"/></svg><span class="ui-progress-ring__value">${done ? icon$26("check") : value}</span></span>`;
 	};
 	var stepNames$1 = [
 		"정보",
@@ -5815,7 +5826,7 @@
 			label: "true",
 			...p
 		}, n = +v.step;
-		return `<ol ${attrs$23("step-indicator", v)}>${stepNames$1.map((t, i) => {
+		return `<ol ${attrs$24("step-indicator", v)}>${stepNames$1.map((t, i) => {
 			const s = stepState(i, n);
 			return `<li data-state="${s}"${s === "current" ? " aria-current=\"step\"" : ""}><span class="ui-step-indicator__mark">${s === "done" ? icon$26("check", "s") : i + 1}</span><span class="ui-step-indicator__label">${t}</span></li>`;
 		}).join("")}</ol>`;
@@ -5839,7 +5850,7 @@
 			...p
 		};
 		const { label = "저장", busy = "저장 중", done = "저장됨" } = t, inline = v.type === "inline";
-		return `<button type="button" ${attrs$23("button-loading", v, "ui-button")} data-ui="button-loading" data-busy-label="${busy}" data-done-label="${done}"${v.state === "loading" ? " aria-busy=\"true\"" : ""}><span class="ui-button-loading__label">${label}</span><span class="ui-button-loading__busy" aria-hidden="true"><span class="ui-spinner" data-size="s"></span>${inline ? busy : ""}</span><span class="ui-button-loading__done" aria-hidden="true">${icon$26("check")}${inline ? done : ""}</span></button>`;
+		return `<button type="button" ${attrs$24("button-loading", v, "ui-button")} data-ui="button-loading" data-busy-label="${busy}" data-done-label="${done}"${v.state === "loading" ? " aria-busy=\"true\"" : ""}><span class="ui-button-loading__label">${label}</span><span class="ui-button-loading__busy" aria-hidden="true"><span class="ui-spinner" data-size="s"></span>${inline ? busy : ""}</span><span class="ui-button-loading__done" aria-hidden="true">${icon$26("check")}${inline ? done : ""}</span></button>`;
 	};
 	UI.buttonLoading = busyButton;
 	var photo = () => `<svg class="demo-loading-photo" viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true"><rect data-is="sky" width="160" height="100"/><rect data-is="mass" x="56" y="30" width="48" height="40" rx="4"/></svg>`;
@@ -5849,10 +5860,10 @@
 			placeholder: "blur",
 			...p
 		};
-		return `<div ${attrs$23("progressive-image", v)} role="img" aria-label="${v.state === "loaded" ? "배치 그림" : "배치 그림, 받는 중"}"><span class="ui-progressive-image__low" aria-hidden="true">${photo()}</span><span class="ui-progressive-image__full" aria-hidden="true">${photo()}</span></div>`;
+		return `<div ${attrs$24("progressive-image", v)} role="img" aria-label="${v.state === "loaded" ? "배치 그림" : "배치 그림, 받는 중"}"><span class="ui-progressive-image__low" aria-hidden="true">${photo()}</span><span class="ui-progressive-image__full" aria-hidden="true">${photo()}</span></div>`;
 	};
 	var topBar = (p, at = 60, more = "") => {
-		return `<div ${attrs$23("top-loading-bar", {
+		return `<div ${attrs$24("top-loading-bar", {
 			state: "loading",
 			tone: "accent",
 			...p
@@ -5967,7 +5978,7 @@
 					"radius/pill"
 				],
 				wide: true,
-				render: (p) => `<span ${attrs$23("skeleton", p)} role="status" aria-label="불러오는 중"></span>`,
+				render: (p) => `<span ${attrs$24("skeleton", p)} role="status" aria-label="불러오는 중"></span>`,
 				stage: () => `<div class="demo-loading-skel" data-ui="loading-skeleton" data-state="loading" data-demo-motion><div class="demo-loading-skel__bones" role="status" aria-label="불러오는 중">${bone("block")}<span>${bone("text")}${bone("text")}</span></div><div hidden>${card$1()}</div>${btn$5({
 					size: "s",
 					icon: "start",
@@ -6544,18 +6555,18 @@
 		});
 	});
 	// src/lib/ui/topics/indicators.ts
-	var { icon: icon$25, attrs: attrs$22, $: $$24, $$: $$$23, on: on$25 } = UI;
+	var { icon: icon$25, attrs: attrs$23, $: $$24, $$: $$$23, on: on$25 } = UI;
 	var btn$4 = UI.button;
-	var dots = (p, n = 4, at = 0) => `<div ${attrs$22("page-dots", p)} role="tablist" aria-label="쪽">${Array.from({ length: n }, (_, i) => `<button type="button" role="tab" aria-selected="${i === at}" aria-label="${i + 1}쪽"></button>`).join("")}</div>`;
+	var dots = (p, n = 4, at = 0) => `<div ${attrs$23("page-dots", p)} role="tablist" aria-label="쪽">${Array.from({ length: n }, (_, i) => `<button type="button" role="tab" aria-selected="${i === at}" aria-label="${i + 1}쪽"></button>`).join("")}</div>`;
 	var statusWords = {
 		ok: "동기화됨",
 		warn: "연결 중",
 		danger: "끊김",
 		neutral: "꺼짐"
 	};
-	var statusDot = (p, word) => `<span ${attrs$22("status-dot", p)}><i aria-hidden="true"></i>${word || statusWords[p.tone]}</span>`;
-	var typing = (p) => `<span ${attrs$22("typing-indicator", p)} role="status" aria-label="입력 중"><i></i><i></i><i></i></span>`;
-	var live = (p) => `<span ${attrs$22("live-indicator", p)}><i aria-hidden="true"></i>${p.state === "paused" ? "멈춤" : "실시간"}</span>`;
+	var statusDot = (p, word) => `<span ${attrs$23("status-dot", p)}><i aria-hidden="true"></i>${word || statusWords[p.tone]}</span>`;
+	var typing = (p) => `<span ${attrs$23("typing-indicator", p)} role="status" aria-label="입력 중"><i></i><i></i><i></i></span>`;
+	var live = (p) => `<span ${attrs$23("live-indicator", p)}><i aria-hidden="true"></i>${p.state === "paused" ? "멈춤" : "실시간"}</span>`;
 	var tick = (max) => {
 		const a = Math.PI * (1 - max / 100), pt = (r) => [(50 + r * Math.cos(a)).toFixed(1), (50 - r * Math.sin(a)).toFixed(1)];
 		const [x1, y1] = pt(36), [x2, y2] = pt(48);
@@ -6563,7 +6574,7 @@
 	};
 	var gauge = (p, v = 54, max = 60, name = "건폐율") => {
 		const over = v > max;
-		return `<div ${attrs$22("gauge", p)} role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${name}" style="--_at:${v};--_max:${max}"${over ? " data-over" : ""}>
+		return `<div ${attrs$23("gauge", p)} role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${name}" style="--_at:${v};--_max:${max}"${over ? " data-over" : ""}>
       <svg viewBox="0 0 100 56" aria-hidden="true"><path class="ui-gauge__track" d="M8 50a42 42 0 0 1 84 0" pathLength="100"/><path class="ui-gauge__value" d="M8 50a42 42 0 0 1 84 0" pathLength="100"/>${tick(max)}</svg>
       <span class="ui-gauge__read"><b class="ui-mono" data-v>${v}%</b><small>${over ? `${icon$25("x-circle", "s")}한도 ${max}% 초과` : `한도 ${max}%`}</small></span></div>`;
 	};
@@ -6578,7 +6589,7 @@
 		};
 		const over = m.state === "over";
 		const bound = groupNumber(max) + unit;
-		return `<div ${attrs$22("linear-meter", m)} role="meter" aria-valuemin="0" aria-valuemax="${scale}" aria-valuenow="${v}" aria-valuetext="${groupNumber(v)}${unit}, ${meterWords(m.bound, over, bound)}" aria-label="${name}" style="--_at:${Math.min(100, v / scale * 100)}%;--_max:${max / scale * 100}%"><span class="ui-linear-meter__label">${name}</span><span class="ui-linear-meter__track" aria-hidden="true"><i class="ui-linear-meter__fill"></i><i class="ui-linear-meter__limit"></i></span><b class="ui-linear-meter__value ui-mono">${groupNumber(v)}${unit}</b><small class="ui-linear-meter__note">${meterNote(m.bound, over, bound)}</small></div>`;
+		return `<div ${attrs$23("linear-meter", m)} role="meter" aria-valuemin="0" aria-valuemax="${scale}" aria-valuenow="${v}" aria-valuetext="${groupNumber(v)}${unit}, ${meterWords(m.bound, over, bound)}" aria-label="${name}" style="--_at:${Math.min(100, v / scale * 100)}%;--_max:${max / scale * 100}%"><span class="ui-linear-meter__label">${name}</span><span class="ui-linear-meter__track" aria-hidden="true"><i class="ui-linear-meter__fill"></i><i class="ui-linear-meter__limit"></i></span><b class="ui-linear-meter__value ui-mono">${groupNumber(v)}${unit}</b><small class="ui-linear-meter__note">${meterNote(m.bound, over, bound)}</small></div>`;
 	};
 	var meterRows = [
 		[
@@ -6603,7 +6614,7 @@
 			40
 		]
 	];
-	var meterList = (p) => `<ul ${attrs$22("meter-list", {
+	var meterList = (p) => `<ul ${attrs$23("meter-list", {
 		density: "regular",
 		...p
 	})}>${meterRows.map(([name, v, max, unit, scale]) => `<li>${linearMeter({
@@ -6622,13 +6633,13 @@
 		"단면",
 		"입면"
 	];
-	var active = (p, at = 0) => `<div ${attrs$22("active-indicator", p)} role="tablist" aria-label="도면 종류" data-ui="active-indicator">${tabs.map((t, i) => `<button type="button" role="tab" aria-selected="${i === at}" tabindex="${i === at ? 0 : -1}">${t}</button>`).join("")}<span class="ui-active-indicator__bar" aria-hidden="true"></span></div>`;
+	var active = (p, at = 0) => `<div ${attrs$23("active-indicator", p)} role="tablist" aria-label="도면 종류" data-ui="active-indicator">${tabs.map((t, i) => `<button type="button" role="tab" aria-selected="${i === at}" tabindex="${i === at ? 0 : -1}">${t}</button>`).join("")}<span class="ui-active-indicator__bar" aria-hidden="true"></span></div>`;
 	var sortGlyph = {
 		ascending: "arrow-up",
 		descending: "arrow-down",
 		none: "chevrons-up-down"
 	};
-	var sort = (p) => `<span ${attrs$22("sort-indicator", p)} aria-hidden="true">${icon$25(sortGlyph[p.direction])}</span>`;
+	var sort = (p) => `<span ${attrs$23("sort-indicator", p)} aria-hidden="true">${icon$25(sortGlyph[p.direction])}</span>`;
 	var required = (p, label = "이름") => `<span class="ui-label">${label}${p.type === "word" ? "<span class=\"ui-required-mark\" data-type=\"word\">필수</span>" : "<abbr class=\"ui-required-mark\" data-type=\"asterisk\" title=\"꼭 넣어야 함\">*</abbr>"}</span>`;
 	var swatchSample = {
 		color: "var(--color-ink-2)",
@@ -6637,7 +6648,7 @@
 		radius: "var(--radius-m)",
 		line: "var(--line-strong)"
 	};
-	var swatch$1 = (p, value = swatchSample[p.kind]) => `<span ${attrs$22("value-swatch", p)} style="--_v:${value}" aria-hidden="true"><span class="ui-value-swatch__mark">${p.kind === "type" ? "가Aa" : ""}</span></span>`;
+	var swatch$1 = (p, value = swatchSample[p.kind]) => `<span ${attrs$23("value-swatch", p)} style="--_v:${value}" aria-hidden="true"><span class="ui-value-swatch__mark">${p.kind === "type" ? "가Aa" : ""}</span></span>`;
 	var rows$1 = [
 		[
 			"배치도",
@@ -7061,7 +7072,7 @@
 					"motion/fast"
 				],
 				wide: true,
-				render: (p) => `<div ${attrs$22("scroll-progress", p)} role="progressbar" aria-label="읽은 정도" aria-valuenow="${p.at}" style="--_at:${p.at}%"></div>`,
+				render: (p) => `<div ${attrs$23("scroll-progress", p)} role="progressbar" aria-label="읽은 정도" aria-valuenow="${p.at}" style="--_at:${p.at}%"></div>`,
 				stage: () => `<div class="demo-screen demo-ind-read" data-ui="ind-read"><div class="ui-scroll-progress" role="progressbar" aria-label="읽은 정도" aria-valuenow="0" style="--_at:0%"></div><div class="demo-ind-read__text" tabindex="0"><b>설계 설명서</b><p>대지는 남쪽으로 완만하게 내려가는 땅이다. 진입은 북쪽 길에서 한다.</p><p>건물은 두 동으로 나누어 가운데 마당을 둔다. 마당은 아래층 식당과 이어진다.</p><p>단면은 층마다 0.6m씩 물러나 테라스를 만든다. 외벽은 벽돌로 마감한다.</p><p>지붕은 평지붕으로 하고 태양광 판을 얹는다. 빗물은 마당의 연못으로 모은다.</p></div></div>`
 			},
 			{
@@ -7426,9 +7437,9 @@
 		});
 	});
 	// src/lib/ui/topics/empty.ts
-	var { icon: icon$24, attrs: attrs$21, esc: esc$9, $: $$23, $$: $$$22, on: on$24 } = UI;
+	var { icon: icon$24, attrs: attrs$22, esc: esc$9, $: $$23, $$: $$$22, on: on$24 } = UI;
 	var btn$3 = UI.button;
-	var empty = (id, p, what) => `<div ${attrs$21(id, p, "ui-empty-state")}><span class="ui-empty-state__icon">${icon$24(what.icon)}</span><div class="ui-empty-state__body"><p class="ui-empty-state__text">${what.text}</p>${what.note ? `<p class="ui-empty-state__note">${what.note}</p>` : ""}<div class="ui-empty-state__action">${what.action}</div></div></div>`;
+	var empty = (id, p, what) => `<div ${attrs$22(id, p, "ui-empty-state")}><span class="ui-empty-state__icon">${icon$24(what.icon)}</span><div class="ui-empty-state__body"><p class="ui-empty-state__text">${what.text}</p>${what.note ? `<p class="ui-empty-state__note">${what.note}</p>` : ""}<div class="ui-empty-state__action">${what.action}</div></div></div>`;
 	var act = (label, o = {}) => btn$3({
 		size: "s",
 		label,
@@ -8216,10 +8227,10 @@
 		});
 	});
 	// src/lib/ui/topics/completion.ts
-	var { icon: icon$23, attrs: attrs$20, esc: esc$8, $: $$22, $$: $$$21, on: on$23 } = UI;
+	var { icon: icon$23, attrs: attrs$21, esc: esc$8, $: $$22, $$: $$$21, on: on$23 } = UI;
 	var btn$2 = UI.button;
-	var check = (p, word = "제출했습니다") => `<span ${attrs$20("success-check", p)} role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" pathLength="100"/><path d="m7.5 12.5 3 3 6-6.5" pathLength="100"/></svg>${word ? `<span>${word}</span>` : ""}</span>`;
-	var successScreen = (p) => `<div ${attrs$20("success-screen", p)} role="status">${check({
+	var check = (p, word = "제출했습니다") => `<span ${attrs$21("success-check", p)} role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" pathLength="100"/><path d="m7.5 12.5 3 3 6-6.5" pathLength="100"/></svg>${word ? `<span>${word}</span>` : ""}</span>`;
+	var successScreen = (p) => `<div ${attrs$21("success-screen", p)} role="status">${check({
 		motion: "draw",
 		size: "l"
 	}, "")}<p class="ui-success-screen__title">${p.type === "done" ? "제출을 마쳤습니다" : "접수했습니다"}</p><p class="ui-success-screen__text">접수 번호 <span class="ui-mono">0412</span></p><div class="ui-success-screen__foot">${btn$2({
@@ -8230,16 +8241,16 @@
 		variant: "primary",
 		label: "목록으로"
 	})}</div></div>`;
-	var saved = (p) => `<span ${attrs$20("saved-indicator", p)} role="status">${{
+	var saved = (p) => `<span ${attrs$21("saved-indicator", p)} role="status">${{
 		saved: icon$23("check", "s") + "저장됨",
 		saving: "<i class=\"ui-saved-indicator__spin\" aria-hidden=\"true\"></i>저장 중",
 		unsaved: "<i class=\"ui-saved-indicator__dot\" aria-hidden=\"true\"></i>바뀐 내용 있음"
 	}[p.state]}</span>`;
-	var doneButton = (p, label = "완료로 표시") => `<button type="button" ${attrs$20("done-button", p, "ui-button")} data-size="s" aria-pressed="${p.done === "true"}">${icon$23("check")}<span data-off>${label}</span><span data-on>완료함</span></button>`;
-	var task$1 = (t, done, meta = "") => `<label ${attrs$20("strikethrough-done", { done: String(done) })}><span class="ui-checkbox" data-ui="checkbox" data-checked="${done}"><input type="checkbox"${done ? " checked" : ""}><span class="ui-checkbox__box"></span></span><span class="ui-strikethrough-done__text">${t}</span>${meta ? `<span class="ui-strikethrough-done__meta ui-mono">${meta}</span>` : ""}</label>`;
-	var meter = (p, done = 3, all = 5, title = "오늘 할 일") => `<div ${attrs$20("completion-meter", p)} role="meter" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${done}" aria-label="${title}" style="--_at:${Math.round(done / all * 100)}%"><b>${title}</b><span class="ui-completion-meter__count ui-mono">${done}/${all}</span><span class="ui-completion-meter__bar"></span></div>`;
-	var badge = (p, name = "첫 제출", glyph = "award") => `<button type="button" ${attrs$20("achievement-badge", p)} aria-label="${name}${p.state === "locked" ? ", 아직 못 받음" : ""}"><span class="ui-achievement-badge__medal">${icon$23(p.state === "locked" ? "lock" : glyph)}</span><span class="ui-achievement-badge__name">${name}</span></button>`;
-	var receipt = (p) => `<div ${attrs$20("receipt-summary", p)}><header><b>${p.status === "received" ? "접수 완료" : "접수 대기"}</b>${UI.tag(p.status === "received" ? "ok" : "warn", p.status === "received" ? "접수됨" : "확인 중")}</header><dl><div><dt>접수 번호</dt><dd class="ui-mono">0412<button type="button" class="ui-receipt-summary__copy" aria-label="접수 번호 복사" data-ui="completion-copy" data-copy-text="0412">${icon$23("copy")}</button></dd></div><div><dt>제출물</dt><dd>패널 2장, 설명서 1부</dd></div><div><dt>접수 시각</dt><dd class="ui-mono">12.10 16:42</dd></div></dl></div>`;
+	var doneButton = (p, label = "완료로 표시") => `<button type="button" ${attrs$21("done-button", p, "ui-button")} data-size="s" aria-pressed="${p.done === "true"}">${icon$23("check")}<span data-off>${label}</span><span data-on>완료함</span></button>`;
+	var task$1 = (t, done, meta = "") => `<label ${attrs$21("strikethrough-done", { done: String(done) })}><span class="ui-checkbox" data-ui="checkbox" data-checked="${done}"><input type="checkbox"${done ? " checked" : ""}><span class="ui-checkbox__box"></span></span><span class="ui-strikethrough-done__text">${t}</span>${meta ? `<span class="ui-strikethrough-done__meta ui-mono">${meta}</span>` : ""}</label>`;
+	var meter = (p, done = 3, all = 5, title = "오늘 할 일") => `<div ${attrs$21("completion-meter", p)} role="meter" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${done}" aria-label="${title}" style="--_at:${Math.round(done / all * 100)}%"><b>${title}</b><span class="ui-completion-meter__count ui-mono">${done}/${all}</span><span class="ui-completion-meter__bar"></span></div>`;
+	var badge = (p, name = "첫 제출", glyph = "award") => `<button type="button" ${attrs$21("achievement-badge", p)} aria-label="${name}${p.state === "locked" ? ", 아직 못 받음" : ""}"><span class="ui-achievement-badge__medal">${icon$23(p.state === "locked" ? "lock" : glyph)}</span><span class="ui-achievement-badge__name">${name}</span></button>`;
+	var receipt = (p) => `<div ${attrs$21("receipt-summary", p)}><header><b>${p.status === "received" ? "접수 완료" : "접수 대기"}</b>${UI.tag(p.status === "received" ? "ok" : "warn", p.status === "received" ? "접수됨" : "확인 중")}</header><dl><div><dt>접수 번호</dt><dd class="ui-mono">0412<button type="button" class="ui-receipt-summary__copy" aria-label="접수 번호 복사" data-ui="completion-copy" data-copy-text="0412">${icon$23("copy")}</button></dd></div><div><dt>제출물</dt><dd>패널 2장, 설명서 1부</dd></div><div><dt>접수 시각</dt><dd class="ui-mono">12.10 16:42</dd></div></dl></div>`;
 	var completion = {
 		id: "completion",
 		ko: "완료와 성공",
@@ -8372,7 +8383,7 @@
 					"color/ink-4",
 					"radius/pill"
 				],
-				render: (p) => `<span ${attrs$20("confetti", p)} aria-hidden="true" data-static>${Array.from({ length: p.amount === "many" ? 18 : 9 }, (_, i) => `<i style="--_x:${Math.round(Math.cos(i * 2.4) * 46)}px;--_y:${Math.round(Math.sin(i * 2.4) * 26)}px;--_r:${i * 40}deg" data-k="${i % 3}"></i>`).join("")}</span>`,
+				render: (p) => `<span ${attrs$21("confetti", p)} aria-hidden="true" data-static>${Array.from({ length: p.amount === "many" ? 18 : 9 }, (_, i) => `<i style="--_x:${Math.round(Math.cos(i * 2.4) * 46)}px;--_y:${Math.round(Math.sin(i * 2.4) * 26)}px;--_r:${i * 40}deg" data-k="${i % 3}"></i>`).join("")}</span>`,
 				stage: () => `<div class="demo-done-confetti" data-ui="done-confetti" data-demo-motion><span class="demo-done-confetti__at">${btn$2({
 					variant: "primary",
 					icon: "start",
@@ -8752,7 +8763,7 @@
 		});
 	});
 	// src/lib/ui/topics/navigation.ts
-	var { icon: icon$22, attrs: attrs$19, pic: pic$9, $: $$21, $$: $$$20, on: on$22 } = UI;
+	var { icon: icon$22, attrs: attrs$20, pic: pic$9, $: $$21, $$: $$$20, on: on$22 } = UI;
 	var sheets$2 = [
 		["A-001", "배치도"],
 		["A-101", "1층 평면도"],
@@ -8785,7 +8796,7 @@
 	];
 	var tabBar = (p) => {
 		const bare = p.labels === "false" || p.side === "left" && p.labels !== "true";
-		return `<nav ${attrs$19("tab-bar", p)} aria-label="주 메뉴" data-ui="pick">${places.map(([g, t, mark], i) => {
+		return `<nav ${attrs$20("tab-bar", p)} aria-label="주 메뉴" data-ui="pick">${places.map(([g, t, mark], i) => {
 			const on = p.badge === "true" ? mark : void 0;
 			const count = typeof on === "number" && on > 0 ? on > 99 ? "99+" : String(on) : "";
 			const sign = on === true ? "<span class=\"ui-badge ui-tab-bar__badge\" data-type=\"dot\"></span>" : count ? `<span class="ui-badge ui-tab-bar__badge" data-type="count">${count}</span>` : "";
@@ -8816,7 +8827,7 @@
 	];
 	var topTabs = (p) => {
 		const id = UI.uid("tabs");
-		return `<div ${attrs$19("top-tabs", p)} data-ui="tabs"><div class="ui-top-tabs__list" role="tablist" aria-label="도면 종류">${kinds.map(([t], i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${t}</button>`).join("")}</div>${kinds.map(([, g, name, no], i) => `<div class="ui-top-tabs__panel" role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}"${i ? " hidden" : ""}><span class="demo-navigation-sheet"><i>${pic$9(g)}</i><span><b>${name}</b><span>${no}</span></span></span></div>`).join("")}</div>`;
+		return `<div ${attrs$20("top-tabs", p)} data-ui="tabs"><div class="ui-top-tabs__list" role="tablist" aria-label="도면 종류">${kinds.map(([t], i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${t}</button>`).join("")}</div>${kinds.map(([, g, name, no], i) => `<div class="ui-top-tabs__panel" role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}"${i ? " hidden" : ""}><span class="demo-navigation-sheet"><i>${pic$9(g)}</i><span><b>${name}</b><span>${no}</span></span></span></div>`).join("")}</div>`;
 	};
 	var menuPlaces = [
 		["home", "홈"],
@@ -8838,7 +8849,7 @@
 		const link = (i) => `<li><a href="#" data-level="${i}">${names[i]}</a></li>`;
 		const hidden = p.type === "collapsed" && names.length > 3 ? range(1, last - 1) : [];
 		const more = hidden.length ? `<li><span class="ui-breadcrumb__more" data-ui="menu"><button type="button" aria-haspopup="menu" aria-expanded="false" aria-label="가려진 단계 ${hidden.length}개">${icon$22("more-horizontal")}</button><span class="ui-float" role="menu" hidden>${hidden.map((i) => `<button type="button" class="ui-opt" role="menuitem" tabindex="-1" data-level="${i}">${icon$22("folder")}${names[i]}</button>`).join("")}</span></span></li>` : "";
-		return `<nav ${attrs$19("breadcrumb", p)} aria-label="경로"><ol>${link(0)}${more}${range(1, last).filter((i) => !hidden.includes(i)).map(link).join("")}<li><span aria-current="page">${names[last]}</span></li></ol></nav>`;
+		return `<nav ${attrs$20("breadcrumb", p)} aria-label="경로"><ol>${link(0)}${more}${range(1, last).filter((i) => !hidden.includes(i)).map(link).join("")}<li><span aria-current="page">${names[last]}</span></li></ol></nav>`;
 	};
 	var tree$1 = {
 		name: "홈",
@@ -8864,7 +8875,7 @@
 	};
 	var pagination = (p, page, total = 5) => {
 		const step = (d, text, label) => `<button type="button" class="ui-pagination__step" data-step="${d}"${p.type === "simple" ? "" : ` aria-label="${label}"`}>${d < 0 ? icon$22("chevron-left", "s") : ""}${p.type === "simple" ? text : ""}${d > 0 ? icon$22("chevron-right", "s") : ""}</button>`;
-		return `<nav ${attrs$19("pagination", p)} aria-label="페이지" data-ui="pagination" data-page="${page}" data-total="${total}">${step(-1, "이전", "이전 페이지")}${p.type === "simple" ? `<span class="ui-pagination__count" aria-live="polite"><b>${page}</b> / ${total}</span>` : range(1, total + 1).map((n) => `<button type="button" class="ui-pagination__page" data-page="${n}" aria-label="${n}페이지"${n === page ? " aria-current=\"page\"" : ""}>${n}</button>`).join("")}${step(1, "다음", "다음 페이지")}</nav>`;
+		return `<nav ${attrs$20("pagination", p)} aria-label="페이지" data-ui="pagination" data-page="${page}" data-total="${total}">${step(-1, "이전", "이전 페이지")}${p.type === "simple" ? `<span class="ui-pagination__count" aria-live="polite"><b>${page}</b> / ${total}</span>` : range(1, total + 1).map((n) => `<button type="button" class="ui-pagination__page" data-page="${n}" aria-label="${n}페이지"${n === page ? " aria-current=\"page\"" : ""}>${n}</button>`).join("")}${step(1, "다음", "다음 페이지")}</nav>`;
 	};
 	var feedRow = (i) => `<li class="ui-infinite-scroll__row"><span>${Math.floor(i / 4) + 1}층 ${[
 		"평면도",
@@ -8872,15 +8883,15 @@
 		"전개도",
 		"상세도"
 	][i % 4]}</span><span>A-${101 + i}</span></li>`;
-	var feed = (p) => `<div ${attrs$19("infinite-scroll", p)}${p.state === "idle" ? " data-ui=\"infinite-scroll navigation-feed\"" : ""} tabindex="0" role="region" aria-label="도면 목록"><ul class="ui-infinite-scroll__list">${range(0, p.state === "idle" ? 6 : 2).map(feedRow).join("")}</ul><p class="ui-infinite-scroll__status" role="status"><span data-when="idle">${icon$22("arrow-down", "s")}내리면 더 불러옵니다</span><span data-when="loading"><i class="ui-infinite-scroll__spin"></i>불러오는 중</span><span data-when="end">20장을 모두 불러왔습니다<button type="button" class="ui-infinite-scroll__again">처음으로</button></span></p></div>`;
-	var back = (p, more = "") => `<button type="button" ${attrs$19("back-navigation", p)} aria-label="${p.type === "close" ? "닫기" : p.type === "arrow-label" ? "도면으로 돌아가기" : "뒤로"}"${more}>${icon$22(p.type === "close" ? "close" : p.type === "arrow-label" ? "chevron-left" : "arrow-left")}${p.type === "arrow-label" ? "도면" : ""}</button>`;
+	var feed = (p) => `<div ${attrs$20("infinite-scroll", p)}${p.state === "idle" ? " data-ui=\"infinite-scroll navigation-feed\"" : ""} tabindex="0" role="region" aria-label="도면 목록"><ul class="ui-infinite-scroll__list">${range(0, p.state === "idle" ? 6 : 2).map(feedRow).join("")}</ul><p class="ui-infinite-scroll__status" role="status"><span data-when="idle">${icon$22("arrow-down", "s")}내리면 더 불러옵니다</span><span data-when="loading"><i class="ui-infinite-scroll__spin"></i>불러오는 중</span><span data-when="end">20장을 모두 불러왔습니다<button type="button" class="ui-infinite-scroll__again">처음으로</button></span></p></div>`;
+	var back = (p, more = "") => `<button type="button" ${attrs$20("back-navigation", p)} aria-label="${p.type === "close" ? "닫기" : p.type === "arrow-label" ? "도면으로 돌아가기" : "뒤로"}"${more}>${icon$22(p.type === "close" ? "close" : p.type === "arrow-label" ? "chevron-left" : "arrow-left")}${p.type === "arrow-label" ? "도면" : ""}</button>`;
 	var framePlaces = [
 		"개요",
 		"값",
 		"부품",
 		"활동"
 	];
-	var appFrame = (p, live = false) => `<div ${attrs$19("app-frame", p)} data-static${live ? " data-ui=\"navigation-frame\"" : ""}>${p.rail === "true" ? `<div class="ui-app-frame__rail">${tabBar({
+	var appFrame = (p, live = false) => `<div ${attrs$20("app-frame", p)} data-static${live ? " data-ui=\"navigation-frame\"" : ""}>${p.rail === "true" ? `<div class="ui-app-frame__rail">${tabBar({
 		labels: "false",
 		badge: "false",
 		side: "left"
@@ -9089,7 +9100,7 @@
 					"motion/slow",
 					"motion/ease"
 				],
-				render: (p) => `<div ${attrs$19("drawer", p, "ui-layer")} data-static role="dialog" aria-label="${p.side === "right" ? "필터" : "메뉴"}">${drawerInner(p, true)}</div>`,
+				render: (p) => `<div ${attrs$20("drawer", p, "ui-layer")} data-static role="dialog" aria-label="${p.side === "right" ? "필터" : "메뉴"}">${drawerInner(p, true)}</div>`,
 				stage: () => {
 					const a = UI.uid("drawer"), b = UI.uid("drawer");
 					return `<div class="demo-navigation-row">${mini$2("드로어 열기", "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"drawer\"></i><i data-at=\"drawer-lines\"></i>", `data-open="#${a}"`)}<div class="demo-navigation-col"><button type="button" class="ui-button" data-open="#${a}">${icon$22("menu")}메뉴</button><button type="button" class="ui-button" data-open="#${b}">필터${icon$22("sliders")}</button></div>
@@ -9191,7 +9202,7 @@
 					"motion/fast"
 				],
 				wide: true,
-				render: (p) => `<header ${attrs$19("sticky-header", p)} data-ui="sticky-header"><b class="ui-sticky-header__title">도면 목록</b><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="찾기">${icon$22("search")}</button></header>`,
+				render: (p) => `<header ${attrs$20("sticky-header", p)} data-ui="sticky-header"><b class="ui-sticky-header__title">도면 목록</b><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="찾기">${icon$22("search")}</button></header>`,
 				stage: (p) => `<div class="demo-screen"><div class="demo-navigation-scroller" tabindex="0" role="region" aria-label="도면 목록">${UI.items.get("sticky-header").render(p)}<ul class="demo-navigation-rows">${sheets$2.map(row$2).join("")}</ul></div></div>`
 			},
 			{
@@ -9242,7 +9253,7 @@
 					"shadow/float",
 					"motion/fast"
 				],
-				render: (p) => `<button type="button" ${attrs$19("floating-action-button", p)}${p.type === "extended" ? "" : " aria-label=\"새 도면\""}>${icon$22("plus")}${p.type === "extended" ? "<span>새 도면</span>" : ""}</button>`,
+				render: (p) => `<button type="button" ${attrs$20("floating-action-button", p)}${p.type === "extended" ? "" : " aria-label=\"새 도면\""}>${icon$22("plus")}${p.type === "extended" ? "<span>새 도면</span>" : ""}</button>`,
 				stage: (p) => `<div class="demo-phone" data-edge="bottom" data-ui="navigation-add"><ul class="demo-navigation-rows" aria-live="polite">${sheets$2.slice(1, 4).map(row$2).join("")}</ul><span class="demo-navigation-corner">${UI.items.get("floating-action-button").render(p)}</span></div>`
 			},
 			{
@@ -9657,7 +9668,7 @@
 		on$22(backBtn, "click", () => go(null));
 	});
 	// src/lib/ui/topics/menu-icons.ts
-	var { icon: icon$21, attrs: attrs$18, esc: esc$7, $: $$20, $$: $$$19, on: on$21 } = UI;
+	var { icon: icon$21, attrs: attrs$19, esc: esc$7, $: $$20, $$: $$$19, on: on$21 } = UI;
 	UI.icons({
 		waffle: "<circle cx=\"5\" cy=\"5\" r=\"1\"/><circle cx=\"12\" cy=\"5\" r=\"1\"/><circle cx=\"19\" cy=\"5\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"19\" r=\"1\"/><circle cx=\"12\" cy=\"19\" r=\"1\"/><circle cx=\"19\" cy=\"19\" r=\"1\"/>",
 		bento: "<rect x=\"3\" y=\"3\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"10\" y=\"3\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"17\" y=\"3\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"3\" y=\"10\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"10\" y=\"10\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"17\" y=\"10\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"3\" y=\"17\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"10\" y=\"17\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"17\" y=\"17\" width=\"5\" height=\"5\" rx=\"1\"/>",
@@ -9676,7 +9687,7 @@
 		stairs: "stairs",
 		"sliders-icon": "sliders"
 	};
-	var iconBtn = (id, p = {}, label = "메뉴", pop = "", haspopup = "menu") => `<button type="button" ${attrs$18(id, {
+	var iconBtn = (id, p = {}, label = "메뉴", pop = "", haspopup = "menu") => `<button type="button" ${attrs$19(id, {
 		size: "m",
 		...p
 	})} aria-label="${label}"${pop ? ` popovertarget="${pop}" aria-haspopup="${haspopup}" aria-expanded="false"` : ""}>${icon$21(glyphs[id])}</button>`;
@@ -10233,7 +10244,7 @@
 		}
 	}
 	// src/lib/ui/topics/list-views.ts
-	var { icon: icon$20, attrs: attrs$17, pic: pic$8, $: $$19, $$: $$$18, on: on$20 } = UI;
+	var { icon: icon$20, attrs: attrs$18, pic: pic$8, $: $$19, $$: $$$18, on: on$20 } = UI;
 	var files = [
 		[
 			"배치도",
@@ -10273,10 +10284,10 @@
 		]
 	];
 	var forced = (i, p) => i === 1 && p.state && p.state !== "default" ? ` data-state="${p.state}"` : "";
-	var listView = (p, n = 3) => `<div ${attrs$17("list-view", p)} data-ui="pick" data-current="true">
+	var listView = (p, n = 3) => `<div ${attrs$18("list-view", p)} data-ui="pick" data-current="true">
     <div class="ui-list-view__head" aria-hidden="true"><span>이름</span><span>번호</span><span>고친 날</span></div>
     ${files.slice(0, n).map((f, i) => `<button type="button" class="ui-list-view__row" data-pick${forced(i, p)}>${icon$20("file")}<span class="ui-list-view__name">${f[0]}</span><span class="ui-list-view__no">${f[1]}</span><span class="ui-list-view__date">${f[2]}</span></button>`).join("")}</div>`;
-	var gridView = (p, n = 6) => `<div ${attrs$17("grid-view", p)} data-ui="pick" data-current="true">${files.slice(0, n).map((f, i) => `<button type="button" class="ui-grid-view__tile" data-pick${forced(i, p)}><span class="ui-grid-view__pic">${pic$8(f[3])}</span><span class="ui-grid-view__name">${f[0]}</span></button>`).join("")}</div>`;
+	var gridView = (p, n = 6) => `<div ${attrs$18("grid-view", p)} data-ui="pick" data-current="true">${files.slice(0, n).map((f, i) => `<button type="button" class="ui-grid-view__tile" data-pick${forced(i, p)}><span class="ui-grid-view__pic">${pic$8(f[3])}</span><span class="ui-grid-view__name">${f[0]}</span></button>`).join("")}</div>`;
 	var heights = [
 		3,
 		1.75,
@@ -10288,13 +10299,13 @@
 	var brick = (i, extra = "") => `<span class="ui-masonry__tile"${extra} style="--_h:${heights[i % heights.length]}rem">${pic$8(files[i % files.length][3])}</span>`;
 	var masonry = (p) => {
 		const cols = Number(p.columns);
-		return `<div ${attrs$17("masonry", p)}>${Array.from({ length: cols }, (_, c) => `<div class="ui-masonry__col">${[
+		return `<div ${attrs$18("masonry", p)}>${Array.from({ length: cols }, (_, c) => `<div class="ui-masonry__col">${[
 			0,
 			1,
 			2
 		].map((r) => brick(r * cols + c)).join("")}</div>`).join("")}</div>`;
 	};
-	var carousel = (p) => `<div ${attrs$17("carousel", p)} data-ui="carousel" role="region" aria-roledescription="carousel" aria-label="도면 넘겨 보기">
+	var carousel = (p) => `<div ${attrs$18("carousel", p)} data-ui="carousel" role="region" aria-roledescription="carousel" aria-label="도면 넘겨 보기">
     <div class="ui-carousel__track" tabindex="0">${files.slice(0, 5).map((f, i) => `<figure class="ui-carousel__card" aria-label="${i + 1} / 5"><span class="ui-carousel__pic">${pic$8(f[3])}</span><figcaption>${f[0]}</figcaption></figure>`).join("")}</div>
     ${p.controls === "arrows" ? `<button type="button" class="ui-carousel__step" data-step="-1" aria-label="이전">${icon$20("chevron-left")}</button><button type="button" class="ui-carousel__step" data-step="1" aria-label="다음">${icon$20("chevron-right")}</button>` : ""}
     <div class="ui-carousel__dots" aria-hidden="true">${[
@@ -10309,13 +10320,13 @@
 		["하는 중", [["단면 상세"]]],
 		["끝", [["1층 평면도"]]]
 	];
-	var kanbanMenu = (t, c, id = UI.uid("kanban-menu")) => `<span data-ui="mi-pop"><button type="button" ${attrs$17("kebab", {
+	var kanbanMenu = (t, c, id = UI.uid("kanban-menu")) => `<span data-ui="mi-pop"><button type="button" ${attrs$18("kebab", {
 		size: "s",
 		state: "default"
 	})} aria-label="${t}: 칸 옮기기" popovertarget="${id}" aria-haspopup="menu" aria-expanded="false">${icon$20("more-vertical")}</button><div class="ui-float demo-mi-pop" id="${id}" popover role="menu" aria-label="칸" data-align="end">${lanes.map(([name], i) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="${i === c}" data-lane="${i}">${name}</button>`).join("")}</div></span>`;
 	var kanban = (p) => {
 		const hint = UI.uid("kanban-hint");
-		return `<div ${attrs$17("kanban-board", p)} data-ui="kanban"><div class="ui-kanban-board__lanes">${lanes.map(([name, cards], c) => `<section class="ui-kanban-board__lane" aria-label="${name}"><h3 class="ui-kanban-board__head">${name}<span class="ui-kanban-board__count">${cards.length}</span></h3><div class="ui-kanban-board__cards">${cards.map(([t], k) => `<div class="ui-kanban-board__card" draggable="true"${p.state === "dragging" && c === 0 && k === 0 ? " data-state=\"dragging\"" : ""}><button type="button" class="ui-kanban-board__open" draggable="false" aria-describedby="${hint}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight">${t}</button><span class="ui-kanban-board__action">${kanbanMenu(t, c)}</span></div>`).join("")}</div></section>`).join("")}</div><p class="ui-vh" id="${hint}">Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.</p><p class="ui-vh" aria-live="polite"></p></div>`;
+		return `<div ${attrs$18("kanban-board", p)} data-ui="kanban"><div class="ui-kanban-board__lanes">${lanes.map(([name, cards], c) => `<section class="ui-kanban-board__lane" aria-label="${name}"><h3 class="ui-kanban-board__head">${name}<span class="ui-kanban-board__count">${cards.length}</span></h3><div class="ui-kanban-board__cards">${cards.map(([t], k) => `<div class="ui-kanban-board__card" draggable="true"${p.state === "dragging" && c === 0 && k === 0 ? " data-state=\"dragging\"" : ""}><button type="button" class="ui-kanban-board__open" draggable="false" aria-describedby="${hint}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight">${t}</button><span class="ui-kanban-board__action">${kanbanMenu(t, c)}</span></div>`).join("")}</div></section>`).join("")}</div><p class="ui-vh" id="${hint}">Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.</p><p class="ui-vh" aria-live="polite"></p></div>`;
 	};
 	var events = [
 		[
@@ -10334,7 +10345,7 @@
 			"박"
 		]
 	];
-	var timeline = (p) => p.orientation === "horizontal" ? `<ol ${attrs$17("timeline", p)}>${events.slice().reverse().map(([d, t], i) => `<li${i === 2 ? " data-latest" : ""}><i class="ui-timeline__dot"></i><span class="ui-timeline__time">${d}</span><span class="ui-timeline__text">${t}</span></li>`).join("")}</ol>` : `<ol ${attrs$17("timeline", p)}>${events.map(([d, t, who], i) => `<li${i === 0 ? " data-latest" : ""}><span class="ui-timeline__time">${d}</span><i class="ui-timeline__dot"></i><span class="ui-timeline__text">${t}<span class="ui-timeline__who">${who}</span></span></li>`).join("")}</ol>`;
+	var timeline = (p) => p.orientation === "horizontal" ? `<ol ${attrs$18("timeline", p)}>${events.slice().reverse().map(([d, t], i) => `<li${i === 2 ? " data-latest" : ""}><i class="ui-timeline__dot"></i><span class="ui-timeline__time">${d}</span><span class="ui-timeline__text">${t}</span></li>`).join("")}</ol>` : `<ol ${attrs$18("timeline", p)}>${events.map(([d, t, who], i) => `<li${i === 0 ? " data-latest" : ""}><span class="ui-timeline__time">${d}</span><i class="ui-timeline__dot"></i><span class="ui-timeline__text">${t}<span class="ui-timeline__who">${who}</span></span></li>`).join("")}</ol>`;
 	var changes = [
 		[
 			"축척",
@@ -10362,14 +10373,14 @@
 		};
 		const val = (cls, t, mono) => `<span class="ui-vh">${cls === "before" ? "전" : "후"} </span><${cls === "before" ? "del" : "ins"} class="ui-change-entry__${cls}${mono ? " ui-mono" : ""}">${t}</${cls === "before" ? "del" : "ins"}>`;
 		const field = ([k, a, b, mono]) => `<div class="ui-change-entry__field"><dt>${k}</dt><dd>${v.layout === "stacked" ? `<span class="ui-change-entry__line"><i aria-hidden="true">−</i>${val("before", a, mono)}</span><span class="ui-change-entry__line"><i aria-hidden="true">+</i>${val("after", b, mono)}</span>` : `${val("before", a, mono)}${icon$20("arrow-right", "s")}${val("after", b, mono)}`}</dd></div>`;
-		return `<details ${attrs$17("change-entry", v)}${v.expanded === "true" ? " open" : ""}><summary class="ui-change-entry__head"${v.state === "hover" ? " data-state=\"hover\"" : ""}><span class="ui-change-entry__who" aria-hidden="true">${who}</span><b>${name}</b><span class="ui-change-entry__count">필드 ${rows.length}개</span><time class="ui-change-entry__time" datetime="${at}">${time}</time>${icon$20("chevron-down", "s")}</summary><dl class="ui-change-entry__fields">${rows.map(field).join("")}</dl></details>`;
+		return `<details ${attrs$18("change-entry", v)}${v.expanded === "true" ? " open" : ""}><summary class="ui-change-entry__head"${v.state === "hover" ? " data-state=\"hover\"" : ""}><span class="ui-change-entry__who" aria-hidden="true">${who}</span><b>${name}</b><span class="ui-change-entry__count">필드 ${rows.length}개</span><time class="ui-change-entry__time" datetime="${at}">${time}</time>${icon$20("chevron-down", "s")}</summary><dl class="ui-change-entry__fields">${rows.map(field).join("")}</dl></details>`;
 	};
 	var node = (name, depth, [pos, size], kids, open, count, sel, tab) => kids ? `<li role="none"><button type="button" class="ui-tree-view__row" role="treeitem" aria-level="${depth + 1}" aria-setsize="${size}" aria-posinset="${pos}" tabindex="${tab ? 0 : -1}" style="--_depth:${depth}" aria-expanded="${open}"${sel || ""}><span class="ui-tree-view__chev">${icon$20("chevron-right")}</span>${icon$20("folder")}<span class="ui-tree-view__name">${name}</span><span class="ui-tree-view__count">${UI.countWords(count)}</span></button><ul role="group"${open ? "" : " hidden"}>${kids}</ul></li>` : `<li role="none"><button type="button" class="ui-tree-view__row" role="treeitem" aria-level="${depth + 1}" aria-setsize="${size}" aria-posinset="${pos}" tabindex="-1" data-leaf style="--_depth:${depth}"${sel || ""}><span class="ui-tree-view__chev"></span>${icon$20("file")}<span class="ui-tree-view__name">${name}</span></button></li>`;
 	var nodes = (list, depth) => list.map((t, i) => node(t.name, depth, [i + 1, list.length], t.kids ? nodes(t.kids, depth + 1) : null, t.open, t.count, t.sel, t.tab)).join("");
 	var treeView = (p) => {
 		const s = p.state !== "default" ? ` data-state="${p.state}"` : "";
 		const open = p.expanded === "true";
-		return `<ul ${attrs$17("tree-view", p)} role="tree" aria-label="파일" data-ui="tree-view">${nodes([{
+		return `<ul ${attrs$18("tree-view", p)} role="tree" aria-label="파일" data-ui="tree-view">${nodes([{
 			name: "도면",
 			open: true,
 			count: 3,
@@ -10437,7 +10448,7 @@
 			const inner = `${h}${opt.heads?.[h] || ""}<span class="ui-grouped-list__count">${UI.countWords(n)}</span>`;
 			return fold ? `<button type="button" class="ui-grouped-list__head" aria-expanded="true"${note ? ` aria-describedby="${note}"` : ""}>${inner}</button>` : `<span class="ui-grouped-list__head">${inner}</span>`;
 		};
-		return `<div ${attrs$17("grouped-list", {
+		return `<div ${attrs$18("grouped-list", {
 			...p,
 			fold: fold ? "true" : "false",
 			"has-note": data.some(([h]) => notes[h]) ? "true" : "false",
@@ -10452,7 +10463,7 @@
 		["축척 표시", true],
 		["설명서 1부", false]
 	];
-	var checklist$1 = (p) => `<div ${attrs$17("checklist", p)} data-ui="checklist">${p.progress === "true" ? `<p class="ui-checklist__head"><b>제출 준비</b><span class="ui-checklist__count"><span data-count>2/3</span><i class="ui-checklist__bar"><i style="width:67%"></i></i></span><span class="ui-checklist__done" hidden>${icon$20("check")}다 했습니다</span></p>` : ""}
+	var checklist$1 = (p) => `<div ${attrs$18("checklist", p)} data-ui="checklist">${p.progress === "true" ? `<p class="ui-checklist__head"><b>제출 준비</b><span class="ui-checklist__count"><span data-count>2/3</span><i class="ui-checklist__bar"><i style="width:67%"></i></i></span><span class="ui-checklist__done" hidden>${icon$20("check")}다 했습니다</span></p>` : ""}
     <ul class="ui-checklist__items">${todo.map(([t, d]) => `<li><label class="ui-checkbox"><input type="checkbox"${d ? " checked" : ""}><span class="ui-checkbox__box"></span><span class="ui-checklist__text">${t}</span></label></li>`).join("")}</ul></div>`;
 	var consents = [
 		["사진과 파일", "도면과 사진을 올릴 때 씁니다"],
@@ -10460,7 +10471,7 @@
 		["위치", "현장 사진에 찍은 곳을 적습니다"]
 	];
 	var consentRow = ([t, d], need = false) => `<li><label class="ui-checkbox ui-consent-list__item"${need ? " data-required=\"true\"" : ""}><input type="checkbox"${need ? " checked aria-disabled=\"true\"" : ""}><span class="ui-checkbox__box"></span><span class="ui-consent-list__text"><span class="ui-consent-list__title">${t}${need ? "<span class=\"ui-required-mark\" data-type=\"word\">필수</span>" : ""}</span><span class="ui-consent-list__desc">${d}</span></span></label></li>`;
-	var consentList = (p, rows = consents, head = true) => `<fieldset ${attrs$17("consent-list", p)} data-ui="consent-list${p.all === "true" ? " check-all" : ""}"${head ? "><legend class=\"ui-consent-list__head\">권한 허용</legend>" : " aria-label=\"권한 허용\">"}${p.all === "true" ? `<label class="ui-checkbox ui-consent-list__all"><input type="checkbox"><span class="ui-checkbox__box"></span><span>모두 허용</span></label>` : ""}<ul class="ui-consent-list__items">${rows.map((r, k) => consentRow(r, k === 0 && p.required === "true")).join("")}</ul></fieldset>`;
+	var consentList = (p, rows = consents, head = true) => `<fieldset ${attrs$18("consent-list", p)} data-ui="consent-list${p.all === "true" ? " check-all" : ""}"${head ? "><legend class=\"ui-consent-list__head\">권한 허용</legend>" : " aria-label=\"권한 허용\">"}${p.all === "true" ? `<label class="ui-checkbox ui-consent-list__all"><input type="checkbox"><span class="ui-checkbox__box"></span><span>모두 허용</span></label>` : ""}<ul class="ui-consent-list__items">${rows.map((r, k) => consentRow(r, k === 0 && p.required === "true")).join("")}</ul></fieldset>`;
 	var listViews = {
 		id: "list-views",
 		ko: "목록 보기",
@@ -11317,7 +11328,7 @@
 		});
 	});
 	// src/lib/ui/topics/rating.ts
-	var { icon: icon$19, attrs: attrs$16, $: $$18, $$: $$$17, on: on$19 } = UI;
+	var { icon: icon$19, attrs: attrs$17, $: $$18, $$: $$$17, on: on$19 } = UI;
 	var words$2 = [
 		"",
 		"아쉬워요",
@@ -11328,7 +11339,7 @@
 	];
 	var stars = (p, name = "검토 평가") => {
 		const v = Number(p.value);
-		return `<span ${attrs$16("star-rating", p)} role="radiogroup" aria-label="${name}" data-ui="star-rating" data-value="${v}">${[
+		return `<span ${attrs$17("star-rating", p)} role="radiogroup" aria-label="${name}" data-ui="star-rating" data-value="${v}">${[
 			1,
 			2,
 			3,
@@ -11336,7 +11347,7 @@
 			5
 		].map((n) => `<button type="button" role="radio" class="ui-star-rating__star" data-value="${n}" aria-label="${n}점" aria-checked="${n === v}" tabindex="${n === (v || 1) ? 0 : -1}"${n <= v ? " data-on" : ""}${p.state === "disabled" ? " disabled" : ""}>${icon$19("star")}</button>`).join("")}<span class="ui-star-rating__word" aria-live="polite">${v ? words$2[v] : "골라 주세요"}</span></span>`;
 	};
-	var shown$1 = (score, count, p = {}) => `<span ${attrs$16("rating-display", p)} role="img" aria-label="5점 중 ${+score.toFixed(1)}점${p.layout === "stars" ? "" : `, 리뷰 ${count}개`}">${p.layout === "stars" ? "" : `<b class="ui-rating-display__score" aria-hidden="true">${score.toFixed(1)}</b>`}<span class="ui-rating-display__stars" style="--_fill:${score / 5 * 100}%" aria-hidden="true"><span>${icon$19("star").repeat(5)}</span><span>${icon$19("star").repeat(5)}</span></span>${p.layout === "stars" ? "" : p.layout === "summary" ? `<span class="ui-rating-display__count" aria-hidden="true">리뷰 ${count}개</span>` : `<span class="ui-rating-display__count" aria-hidden="true">(${count})</span>`}</span>`;
+	var shown$1 = (score, count, p = {}) => `<span ${attrs$17("rating-display", p)} role="img" aria-label="5점 중 ${+score.toFixed(1)}점${p.layout === "stars" ? "" : `, 리뷰 ${count}개`}">${p.layout === "stars" ? "" : `<b class="ui-rating-display__score" aria-hidden="true">${score.toFixed(1)}</b>`}<span class="ui-rating-display__stars" style="--_fill:${score / 5 * 100}%" aria-hidden="true"><span>${icon$19("star").repeat(5)}</span><span>${icon$19("star").repeat(5)}</span></span>${p.layout === "stars" ? "" : p.layout === "summary" ? `<span class="ui-rating-display__count" aria-hidden="true">리뷰 ${count}개</span>` : `<span class="ui-rating-display__count" aria-hidden="true">(${count})</span>`}</span>`;
 	var spread = [
 		[5, 82],
 		[4, 31],
@@ -11344,8 +11355,8 @@
 		[2, 4],
 		[1, 2]
 	];
-	var distribution = (p) => `<div ${attrs$16("rating-distribution", p)} data-ui="rating-distribution">${p.summary === "true" ? `<div class="ui-rating-distribution__sum"><b aria-hidden="true">4.4</b>${shown$1(4.4, 128)}</div>` : ""}<ul class="ui-rating-distribution__bars">${spread.map(([n, c]) => `<li><button type="button" class="ui-rating-distribution__row" aria-pressed="false" data-n="${n}" data-c="${c}"><span class="ui-rating-distribution__n">${UI.countWords(n, `별 ${n}개,`)}${icon$19("star")}</span><i class="ui-rating-distribution__bar"><i style="width:${Math.round(c / 82 * 100)}%"></i></i><span class="ui-rating-distribution__c">${UI.countWords(c, `리뷰 ${c}개`)}</span></button></li>`).join("")}</ul></div>`;
-	var thumbs = (p) => `<span ${attrs$16("thumbs-rating", p)} data-ui="thumbs-rating" role="group" aria-label="이 답이 도움이 됐나요">${[[
+	var distribution = (p) => `<div ${attrs$17("rating-distribution", p)} data-ui="rating-distribution">${p.summary === "true" ? `<div class="ui-rating-distribution__sum"><b aria-hidden="true">4.4</b>${shown$1(4.4, 128)}</div>` : ""}<ul class="ui-rating-distribution__bars">${spread.map(([n, c]) => `<li><button type="button" class="ui-rating-distribution__row" aria-pressed="false" data-n="${n}" data-c="${c}"><span class="ui-rating-distribution__n">${UI.countWords(n, `별 ${n}개,`)}${icon$19("star")}</span><i class="ui-rating-distribution__bar"><i style="width:${Math.round(c / 82 * 100)}%"></i></i><span class="ui-rating-distribution__c">${UI.countWords(c, `리뷰 ${c}개`)}</span></button></li>`).join("")}</ul></div>`;
+	var thumbs = (p) => `<span ${attrs$17("thumbs-rating", p)} data-ui="thumbs-rating" role="group" aria-label="이 답이 도움이 됐나요">${[[
 		"up",
 		"thumb-up",
 		"도움이 됨"
@@ -11354,7 +11365,7 @@
 		"thumb-down",
 		"도움이 안 됨"
 	]].map(([k, g, t]) => `<button type="button" class="ui-thumbs-rating__btn" data-k="${k}" aria-label="${t}" aria-pressed="${p.selected === k}">${icon$19(g)}</button>`).join("")}</span>`;
-	var like = (p) => `<button type="button" ${attrs$16("like-button", p)} data-ui="like-button" aria-pressed="${p.pressed}">${icon$19("heart")}<span class="ui-vh">좋아요</span>${p.count === "true" ? `<span class="ui-like-button__count">${UI.countWords(p.pressed === "true" ? 13 : 12)}</span>` : ""}</button>`;
+	var like = (p) => `<button type="button" ${attrs$17("like-button", p)} data-ui="like-button" aria-pressed="${p.pressed}">${icon$19("heart")}<span class="ui-vh">좋아요</span>${p.count === "true" ? `<span class="ui-like-button__count">${UI.countWords(p.pressed === "true" ? 13 : 12)}</span>` : ""}</button>`;
 	var faces = [
 		[
 			"thumb-up",
@@ -11379,10 +11390,10 @@
 		["sparkle", "멋져요"]
 	];
 	var reaction = (g, t, n, mine) => `<button type="button" class="ui-emoji-reactions__chip" aria-pressed="${mine}" data-g="${g}" data-t="${t}">${icon$19(g)}<span class="ui-vh">${t}</span><span class="ui-emoji-reactions__count">${UI.countWords(n)}</span></button>`;
-	var reactions = (p) => `<div ${attrs$16("emoji-reactions", p)} data-ui="emoji-reactions">${faces.map(([g, t, n], i) => reaction(g, t, n + (p.state === "reacted" && i === 0 ? 1 : 0), p.state === "reacted" && i === 0)).join("")}<span class="ui-emoji-reactions__add"><button type="button" class="ui-emoji-reactions__chip" data-add aria-haspopup="menu" aria-expanded="false" aria-label="반응 더하기">${icon$19("plus")}</button><span class="ui-float ui-emoji-reactions__pick" role="menu" hidden>${extra.map(([g, t]) => `<button type="button" role="menuitem" tabindex="-1" aria-label="${t}" title="${t}" data-g="${g}" data-t="${t}">${icon$19(g)}</button>`).join("")}</span></span></div>`;
-	var nps = (p) => `<div ${attrs$16("nps-scale", p)}><span class="ui-nps-scale__row" role="radiogroup" aria-label="동료에게 권할 마음" data-ui="radios nps-scale">${Array.from({ length: 11 }, (_, n) => `<button type="button" role="radio" class="ui-nps-scale__n" aria-checked="${String(p.value) === String(n)}" tabindex="${(p.value === "none" ? n === 0 : String(p.value) === String(n)) ? 0 : -1}">${n}</button>`).join("")}</span><span class="ui-nps-scale__ends"><span>전혀 아니다</span><span>꼭 권한다</span></span></div>`;
-	var review = (p) => `<article ${attrs$16("review-card", p)} data-ui="review-card"><header class="ui-review-card__head"><span class="ui-avatar" data-size="s">이</span><b>이설계</b><span class="ui-review-card__date">12.08</span>${shown$1(4, 1, { layout: "stars" })}</header><p class="ui-review-card__text">축척 표시가 분명해서 현장에서 바로 읽힙니다. 단면도 번호가 평면도와 이어지면 더 좋겠습니다.</p>${p.layout === "full" ? `<footer class="ui-review-card__foot"><button type="button" class="ui-review-card__more">더 보기</button><button type="button" class="ui-review-card__help" aria-pressed="false">${icon$19("thumb-up")}도움이 됨<span class="ui-review-card__count">${UI.countWords(3)}</span></button></footer>` : ""}</article>`;
-	var prompt = (p, live) => `<div ${attrs$16("rating-prompt", p)}${live ? " data-ui=\"rating-prompt\"" : ""} role="dialog" aria-label="평가 요청"><p class="ui-rating-prompt__head"><span>제출을 마쳤습니다</span>${live ? `<button type="button" class="ui-rating-prompt__close" aria-label="나중에">${icon$19("close")}</button>` : ""}</p><p class="ui-rating-prompt__title">이 도구가 쓸 만했나요?</p>${stars({
+	var reactions = (p) => `<div ${attrs$17("emoji-reactions", p)} data-ui="emoji-reactions">${faces.map(([g, t, n], i) => reaction(g, t, n + (p.state === "reacted" && i === 0 ? 1 : 0), p.state === "reacted" && i === 0)).join("")}<span class="ui-emoji-reactions__add"><button type="button" class="ui-emoji-reactions__chip" data-add aria-haspopup="menu" aria-expanded="false" aria-label="반응 더하기">${icon$19("plus")}</button><span class="ui-float ui-emoji-reactions__pick" role="menu" hidden>${extra.map(([g, t]) => `<button type="button" role="menuitem" tabindex="-1" aria-label="${t}" title="${t}" data-g="${g}" data-t="${t}">${icon$19(g)}</button>`).join("")}</span></span></div>`;
+	var nps = (p) => `<div ${attrs$17("nps-scale", p)}><span class="ui-nps-scale__row" role="radiogroup" aria-label="동료에게 권할 마음" data-ui="radios nps-scale">${Array.from({ length: 11 }, (_, n) => `<button type="button" role="radio" class="ui-nps-scale__n" aria-checked="${String(p.value) === String(n)}" tabindex="${(p.value === "none" ? n === 0 : String(p.value) === String(n)) ? 0 : -1}">${n}</button>`).join("")}</span><span class="ui-nps-scale__ends"><span>전혀 아니다</span><span>꼭 권한다</span></span></div>`;
+	var review = (p) => `<article ${attrs$17("review-card", p)} data-ui="review-card"><header class="ui-review-card__head"><span class="ui-avatar" data-size="s">이</span><b>이설계</b><span class="ui-review-card__date">12.08</span>${shown$1(4, 1, { layout: "stars" })}</header><p class="ui-review-card__text">축척 표시가 분명해서 현장에서 바로 읽힙니다. 단면도 번호가 평면도와 이어지면 더 좋겠습니다.</p>${p.layout === "full" ? `<footer class="ui-review-card__foot"><button type="button" class="ui-review-card__more">더 보기</button><button type="button" class="ui-review-card__help" aria-pressed="false">${icon$19("thumb-up")}도움이 됨<span class="ui-review-card__count">${UI.countWords(3)}</span></button></footer>` : ""}</article>`;
+	var prompt = (p, live) => `<div ${attrs$17("rating-prompt", p)}${live ? " data-ui=\"rating-prompt\"" : ""} role="dialog" aria-label="평가 요청"><p class="ui-rating-prompt__head"><span>제출을 마쳤습니다</span>${live ? `<button type="button" class="ui-rating-prompt__close" aria-label="나중에">${icon$19("close")}</button>` : ""}</p><p class="ui-rating-prompt__title">이 도구가 쓸 만했나요?</p>${stars({
 		value: "0",
 		size: "s",
 		state: "default"
@@ -12044,7 +12055,7 @@
 		return legacy();
 	}
 	// src/lib/ui/topics/share.ts
-	var { icon: icon$18, attrs: attrs$15, esc: esc$6, pic: pic$7, $: $$17, $$: $$$16, on: on$18 } = UI;
+	var { icon: icon$18, attrs: attrs$16, esc: esc$6, pic: pic$7, $: $$17, $$: $$$16, on: on$18 } = UI;
 	var link = (code) => `https://example.com/s/${code}`;
 	var shown = (code) => `example.com/s/${code}`;
 	var copy = copyText;
@@ -12056,7 +12067,7 @@
 			state: "default",
 			...p
 		};
-		return `<button type="button" ${attrs$15("share-button", v, "ui-button")}${v.state === "disabled" ? " disabled" : ""}${v.type === "icon-only" ? " aria-label=\"공유\"" : ""}${more ? " " + more : ""}>${icon$18(v.glyph === "nodes" ? "share-nodes" : "share")}${v.type === "icon-only" ? "" : "공유"}</button>`;
+		return `<button type="button" ${attrs$16("share-button", v, "ui-button")}${v.state === "disabled" ? " disabled" : ""}${v.type === "icon-only" ? " aria-label=\"공유\"" : ""}${more ? " " + more : ""}>${icon$18(v.glyph === "nodes" ? "share-nodes" : "share")}${v.type === "icon-only" ? "" : "공유"}</button>`;
 	};
 	var targets = [
 		[
@@ -12089,7 +12100,7 @@
 			state: "default",
 			...p
 		}, done = v.state === "copied";
-		return v.type === "button" ? `<button type="button" ${attrs$15("copy-link", v, "ui-button")} data-ui="copy-link" data-link="${link(code)}">${icon$18(done ? "check" : "link")}<span class="ui-copy-link__label">${done ? "복사됨" : "링크 복사"}</span></button>` : `<div ${attrs$15("copy-link", v)} data-ui="copy-link" data-link="${link(code)}"><input class="ui-copy-link__url" readonly value="${shown(code)}" aria-label="공유 링크"><button type="button" class="ui-copy-link__button">${icon$18(done ? "check" : "copy")}<span class="ui-copy-link__label">${done ? "복사됨" : "복사"}</span></button></div>`;
+		return v.type === "button" ? `<button type="button" ${attrs$16("copy-link", v, "ui-button")} data-ui="copy-link" data-link="${link(code)}">${icon$18(done ? "check" : "link")}<span class="ui-copy-link__label">${done ? "복사됨" : "링크 복사"}</span></button>` : `<div ${attrs$16("copy-link", v)} data-ui="copy-link" data-link="${link(code)}"><input class="ui-copy-link__url" readonly value="${shown(code)}" aria-label="공유 링크"><button type="button" class="ui-copy-link__button">${icon$18(done ? "check" : "copy")}<span class="ui-copy-link__label">${done ? "복사됨" : "복사"}</span></button></div>`;
 	};
 	var qrPath = (text) => {
 		let h = 0x811c9dc5;
@@ -12140,7 +12151,7 @@
 			label: "true",
 			...p
 		};
-		return `<figure ${attrs$15("qr-code", v)}>${qrTile(code)}${v.label === "true" ? `<figcaption class="ui-qr-code__label">${shown(code)}</figcaption>` : ""}</figure>`;
+		return `<figure ${attrs$16("qr-code", v)}>${qrTile(code)}${v.label === "true" ? `<figcaption class="ui-qr-code__label">${shown(code)}</figcaption>` : ""}</figure>`;
 	};
 	var mailChip = (a, off) => `<span class="ui-chip" data-type="input" data-value="${esc$6(a)}">${esc$6(a)}<button type="button" class="ui-chip__remove" aria-label="${esc$6(a)} 빼기"${off ? " disabled" : ""}>${icon$18("close", "s")}</button></span>`;
 	var inviteField = (p = {}) => {
@@ -12148,7 +12159,7 @@
 			state: "default",
 			...p
 		}, id = UI.uid("invite"), off = v.state === "disabled", bad = v.state === "error";
-		return `<div ${attrs$15("invite-field", v)} data-ui="invite-field"><label class="ui-label" for="${id}">사람 초대</label>
+		return `<div ${attrs$16("invite-field", v)} data-ui="invite-field"><label class="ui-label" for="${id}">사람 초대</label>
       <div class="ui-invite-field__box">${mailChip("lee@example.com", off)}<input class="ui-invite-field__input" id="${id}" type="text" inputmode="email" autocomplete="off" spellcheck="false" placeholder="메일 주소"${bad ? " value=\"lee@exam\" aria-invalid=\"true\"" : ""}${off ? " disabled" : ""}></div>
       <div class="ui-invite-field__foot"><span class="ui-help"${bad ? " data-tone=\"error\"" : ""} aria-live="polite">${bad ? "메일 주소가 아닙니다" : "Enter로 더합니다"}</span><button type="button" class="ui-button ui-invite-field__send" data-variant="primary" data-size="s"${off ? " disabled" : ""}>1명 초대</button></div></div>`;
 	};
@@ -12177,7 +12188,7 @@
 			state: "default",
 			...p
 		}, still = v.expanded === "true";
-		return `<div ${attrs$15("access-level", v)}${still ? "" : " data-ui=\"menu access-level\""}${who ? ` data-who="${esc$6(who)}"` : ""}>
+		return `<div ${attrs$16("access-level", v)}${still ? "" : " data-ui=\"menu access-level\""}${who ? ` data-who="${esc$6(who)}"` : ""}>
       <button type="button" class="ui-access-level__button" aria-haspopup="menu" aria-expanded="${v.open}"${who ? ` aria-label="${esc$6(who)} 권한: ${levelName(v.level)}"` : ""}${v.state === "disabled" ? " disabled" : ""}><span class="ui-access-level__value">${levelName(v.level)}</span>${icon$18("chevron-down", "s")}</button>
       <div class="ui-float" role="menu" data-align="end"${still ? " data-static" : " hidden"}>${levels.map(([id, t, g]) => `<button type="button" class="ui-opt" role="menuitemradio" tabindex="-1" aria-checked="${id === v.level}" data-value="${id}">${icon$18(g)}${t}</button>`).join("")}${who ? `<hr class="ui-sep"><button type="button" class="ui-opt" role="menuitem" tabindex="-1" data-tone="danger" data-value="remove">${icon$18("close")}권한 없애기</button>` : ""}</div></div>`;
 	};
@@ -12188,7 +12199,7 @@
 			state: "default",
 			...p
 		}, done = v.state === "copied";
-		return `<div ${attrs$15("embed-code", v)} data-ui="embed-code"><div class="ui-embed-code__bar">${left || "<span class=\"ui-embed-code__lang\">HTML</span>"}<button type="button" class="ui-embed-code__copy">${icon$18(done ? "check" : "copy", "s")}<span>${done ? "복사됨" : "복사"}</span></button></div><pre class="ui-embed-code__code" tabindex="0" aria-label="임베드 코드"><code>${embedLines(v.width)}</code></pre></div>`;
+		return `<div ${attrs$16("embed-code", v)} data-ui="embed-code"><div class="ui-embed-code__bar">${left || "<span class=\"ui-embed-code__lang\">HTML</span>"}<button type="button" class="ui-embed-code__copy">${icon$18(done ? "check" : "copy", "s")}<span>${done ? "복사됨" : "복사"}</span></button></div><pre class="ui-embed-code__code" tabindex="0" aria-label="임베드 코드"><code>${embedLines(v.width)}</code></pre></div>`;
 	};
 	var formats = [
 		[
@@ -12213,7 +12224,7 @@
 			state: "default",
 			...p
 		}, still = v.expanded === "true";
-		return `<div ${attrs$15("export-menu", v)}${still ? "" : " data-ui=\"menu\""}>
+		return `<div ${attrs$16("export-menu", v)}${still ? "" : " data-ui=\"menu\""}>
       <button type="button" class="ui-button ui-export-menu__button" aria-haspopup="menu" aria-expanded="${v.open}"${["hover", "focus"].includes(v.state) ? ` data-state="${v.state}"` : ""}${v.state === "disabled" ? " disabled" : ""}>${icon$18("download")}내보내기${icon$18("chevron-down", "s")}</button>
       <div class="ui-float" role="menu"${align ? ` data-align="${align}"` : ""}${still ? " data-static" : " hidden"}>${formats.map(([ext, t, g]) => `<button type="button" class="ui-opt" role="menuitem" tabindex="-1" data-ext="${ext}">${icon$18(g)}${t}<span class="ui-export-menu__ext">.${ext}</span></button>`).join("")}<hr class="ui-sep"><button type="button" class="ui-opt" role="menuitem" tabindex="-1" data-ext="print">${icon$18("print")}인쇄<span class="ui-export-menu__ext">Ctrl P</span></button></div></div>`;
 	};
@@ -12258,7 +12269,7 @@
 			overflow: "true",
 			...p
 		}, sz = v.size === "s" ? " data-size=\"s\"" : "";
-		return `<div ${attrs$15("collaborator-avatars", v)} data-ui="collaborator-avatars" role="group" aria-label="함께 보는 사람 ${people.length + (v.overflow === "true" ? rest.length : 0)}명">${people.map(([a, name, doing, tone]) => `<span class="ui-collaborator-avatars__item ui-tooltip-anchor"><span class="ui-avatar ui-collaborator-avatars__face"${sz}${tone ? ` data-tone="${tone}"` : ""} tabindex="0" role="img" aria-label="${name}, ${doing}">${a}</span><span class="ui-tooltip" data-side="bottom" aria-hidden="true">${name} · ${doing}</span></span>`).join("")}${v.overflow === "true" ? `<span class="ui-collaborator-avatars__item"><button type="button" class="ui-avatar ui-collaborator-avatars__face ui-collaborator-avatars__more"${sz} aria-haspopup="true" aria-expanded="false" aria-label="${rest.length}명 더 보기">+${rest.length}</button><ul class="ui-float ui-collaborator-avatars__list" data-align="end" aria-label="나머지 사람" hidden>${rest.map(([a, name, when]) => `<li><span class="ui-avatar" data-size="s">${a}</span><span>${name}</span><i>${when}</i></li>`).join("")}</ul></span>` : ""}</div>`;
+		return `<div ${attrs$16("collaborator-avatars", v)} data-ui="collaborator-avatars" role="group" aria-label="함께 보는 사람 ${people.length + (v.overflow === "true" ? rest.length : 0)}명">${people.map(([a, name, doing, tone]) => `<span class="ui-collaborator-avatars__item ui-tooltip-anchor"><span class="ui-avatar ui-collaborator-avatars__face"${sz}${tone ? ` data-tone="${tone}"` : ""} tabindex="0" role="img" aria-label="${name}, ${doing}">${a}</span><span class="ui-tooltip" data-side="bottom" aria-hidden="true">${name} · ${doing}</span></span>`).join("")}${v.overflow === "true" ? `<span class="ui-collaborator-avatars__item"><button type="button" class="ui-avatar ui-collaborator-avatars__face ui-collaborator-avatars__more"${sz} aria-haspopup="true" aria-expanded="false" aria-label="${rest.length}명 더 보기">+${rest.length}</button><ul class="ui-float ui-collaborator-avatars__list" data-align="end" aria-label="나머지 사람" hidden>${rest.map(([a, name, when]) => `<li><span class="ui-avatar" data-size="s">${a}</span><span>${name}</span><i>${when}</i></li>`).join("")}</ul></span>` : ""}</div>`;
 	};
 	var mini$1 = (label, inner, extra = "") => `<button type="button" class="demo-mini" aria-label="${label}" ${extra}>${inner}</button>`;
 	var row$1 = (html) => `<div class="demo-share-row">${html}</div>`;
@@ -12364,7 +12375,7 @@
 					"line/hair",
 					"motion/fast"
 				],
-				render: (p) => `<div ${attrs$15("share-sheet", p, "ui-layer ui-bottom-sheet")} data-static role="dialog" aria-label="공유">${sheetInner(p, false)}</div>`,
+				render: (p) => `<div ${attrs$16("share-sheet", p, "ui-layer ui-bottom-sheet")} data-static role="dialog" aria-label="공유">${sheetInner(p, false)}</div>`,
 				stage: (p) => {
 					const id = UI.uid("share");
 					return row$1(mini$1("공유 시트 열기", "<i data-is=\"scrim\"></i><i data-is=\"panel\" data-at=\"share-panel\"></i><i data-at=\"share-handle\"></i>" + [
@@ -13001,7 +13012,7 @@
 		};
 	}
 	// src/lib/ui/topics/content.ts
-	var { attrs: attrs$14, icon: icon$17, pic: pic$6, esc: esc$5, $: $$16, $$: $$$15, on: on$17 } = UI;
+	var { attrs: attrs$15, icon: icon$17, pic: pic$6, esc: esc$5, $: $$16, $$: $$$15, on: on$17 } = UI;
 	var task = (text, checked, p, first) => {
 		const ro = p.tasks === "read-only";
 		const st = first && !ro && p.state && p.state !== "default" ? ` data-state="${p.state}"` : "";
@@ -13017,7 +13028,7 @@
 <table><thead><tr><th>자료</th><th>수량</th></tr></thead><tbody><tr><td>사진</td><td>12</td></tr><tr><td>도면</td><td>3</td></tr></tbody></table>
 <p>${pic$6()}</p>`;
 	/** A markdown text. `body` is the renderer's HTML; without it the sample note is shown. */
-	var markdownView = (p, body) => `<div ${attrs$14("markdown-view", {
+	var markdownView = (p, body) => `<div ${attrs$15("markdown-view", {
 		density: p.density,
 		tasks: p.tasks
 	})} data-ui="markdown-view">${body ?? noteBody(p)}</div>`;
@@ -13028,7 +13039,7 @@
 		const who = c.who ?? "김설계";
 		const body = c.body ?? (p.media === "file" ? "<p>검토 자료를 올립니다. 고칠 곳은 <a href=\"#\">회의 기록</a>에 적었습니다.</p>" : p.media === "photos" ? "<p>현장 사진 세 장입니다. 둘째 사진의 <strong>창 위치</strong>를 봐 주세요.</p>" : "<p>내일 회의는 <strong>오후 두 시</strong>로 옮깁니다.</p>");
 		const media = p.media === "photos" ? commentPhotos(3) : p.media === "file" ? commentFile("검토 자료.pdf", "2.4MB") : "";
-		return `<article ${attrs$14("comment-item", p)}><span class="ui-avatar" data-size="m" aria-hidden="true">${who[0]}</span><div class="ui-comment-item__main"><header class="ui-comment-item__head"><b class="ui-comment-item__author">${who}</b><time class="ui-comment-item__time" datetime="${c.at ?? "2026-12-14T09:20"}">${c.time ?? "2시간 전"}</time></header>${markdownView({
+		return `<article ${attrs$15("comment-item", p)}><span class="ui-avatar" data-size="m" aria-hidden="true">${who[0]}</span><div class="ui-comment-item__main"><header class="ui-comment-item__head"><b class="ui-comment-item__author">${who}</b><time class="ui-comment-item__time" datetime="${c.at ?? "2026-12-14T09:20"}">${c.time ?? "2시간 전"}</time></header>${markdownView({
 			density: "compact",
 			tasks: "read-only"
 		}, body)}${media}</div></article>`;
@@ -13049,7 +13060,7 @@
 			state: bState
 		});
 		const noteText = note ?? (folder ? "현장에서 찍은 사진을 모아 두는 곳" : "현장에서 찍은 원본");
-		return `<div ${attrs$14("file-path", p)} data-ui="file-path" data-path="${esc$5(full)}">${icon$17(folder ? "folder" : "file")}<code class="ui-file-path__path" title="${esc$5(full)}"><span class="ui-file-path__dir">${esc$5(dir)}</span><span class="ui-file-path__name"><span class="ui-file-path__head">${esc$5(head)}</span><span class="ui-file-path__tail">${esc$5(tail)}</span></span></code>${button}<span class="ui-file-path__note">${esc$5(noteText)}</span></div>`;
+		return `<div ${attrs$15("file-path", p)} data-ui="file-path" data-path="${esc$5(full)}">${icon$17(folder ? "folder" : "file")}<code class="ui-file-path__path" title="${esc$5(full)}"><span class="ui-file-path__dir">${esc$5(dir)}</span><span class="ui-file-path__name"><span class="ui-file-path__head">${esc$5(head)}</span><span class="ui-file-path__tail">${esc$5(tail)}</span></span></code>${button}<span class="ui-file-path__note">${esc$5(noteText)}</span></div>`;
 	};
 	UI.filePath = filePath;
 	var attachSaid = {
@@ -13068,7 +13079,7 @@
 			label: "다시 올리기"
 		}).replace("<button ", `<button aria-label="${esc$5(name)} 다시 올리기" `) : "";
 		const caption = p.caption === "filled" ? " value=\"둘째 층 창 위치\"" : "";
-		return `<div ${attrs$14("photo-attachment", p)} data-ui="photo-attachment" data-file-size="${esc$5(fileSize)}"><span class="ui-photo-attachment__thumb">${pic$6()}</span><div class="ui-photo-attachment__body"><div class="ui-photo-attachment__head"><span class="ui-photo-attachment__name" title="${esc$5(name)}">${esc$5(name)}</span>${line}${retry}<span class="ui-vh" role="status"></span></div><input class="ui-input ui-photo-attachment__caption" type="text" placeholder="사진 설명"${caption} aria-label="${esc$5(name)} 설명"></div>${UI.button({
+		return `<div ${attrs$15("photo-attachment", p)} data-ui="photo-attachment" data-file-size="${esc$5(fileSize)}"><span class="ui-photo-attachment__thumb">${pic$6()}</span><div class="ui-photo-attachment__body"><div class="ui-photo-attachment__head"><span class="ui-photo-attachment__name" title="${esc$5(name)}">${esc$5(name)}</span>${line}${retry}<span class="ui-vh" role="status"></span></div><input class="ui-input ui-photo-attachment__caption" type="text" placeholder="사진 설명"${caption} aria-label="${esc$5(name)} 설명"></div>${UI.button({
 			variant: "ghost",
 			size: "s",
 			icon: "only",
@@ -13110,7 +13121,7 @@
 	};
 	var pagePreview = (p, name = "계약서.pdf", pages = 3, open = "") => {
 		const meta = p.size === "s" ? "" : `<span class="ui-page-preview__meta"><span class="ui-page-preview__name">${esc$5(name)}</span><span class="ui-page-preview__pages">${pages}쪽</span></span>`;
-		return `<button type="button" ${attrs$14("page-preview", p)}${open ? ` data-open="#${open}"` : ""} aria-haspopup="dialog" aria-label="${esc$5(name)}, ${pages}쪽, 크게 보기"><span class="ui-page-preview__page">${pic$6()}</span>${meta}</button>`;
+		return `<button type="button" ${attrs$15("page-preview", p)}${open ? ` data-open="#${open}"` : ""} aria-haspopup="dialog" aria-label="${esc$5(name)}, ${pages}쪽, 크게 보기"><span class="ui-page-preview__page">${pic$6()}</span>${meta}</button>`;
 	};
 	UI.pagePreview = pagePreview;
 	var pageOpens = (p, name, pages, caption) => {
@@ -13121,7 +13132,7 @@
 			alt: `${name.replace(/\.[^.]+$/, "")} 첫 쪽`,
 			caption
 		};
-		return `${pagePreview(p, name, pages, id)}<dialog ${attrs$14("photo-viewer", { fit: "contain" }, "ui-layer")} id="${id}" data-ui="photo-viewer" aria-labelledby="${id}-title">${photoViewerInner({ fit: "contain" }, true, `${id}-title`, shown)}</dialog>`;
+		return `${pagePreview(p, name, pages, id)}<dialog ${attrs$15("photo-viewer", { fit: "contain" }, "ui-layer")} id="${id}" data-ui="photo-viewer" aria-labelledby="${id}-title">${photoViewerInner({ fit: "contain" }, true, `${id}-title`, shown)}</dialog>`;
 	};
 	var content = {
 		id: "content",
@@ -13491,11 +13502,11 @@
 				wide: true,
 				render: (p) => {
 					const title = UI.uid("photo-title");
-					return `<div ${attrs$14("photo-viewer", p, "ui-layer")} data-static data-ui="photo-viewer" role="dialog" aria-labelledby="${title}">${photoViewerInner(p, false, title)}</div>`;
+					return `<div ${attrs$15("photo-viewer", p, "ui-layer")} data-static data-ui="photo-viewer" role="dialog" aria-labelledby="${title}">${photoViewerInner(p, false, title)}</div>`;
 				},
 				stage: () => {
 					const id = UI.uid("photo");
-					return `<div class="demo-content-open"><button type="button" class="demo-content-thumb" data-open="#${id}" aria-label="남쪽 입면.jpg 크게 보기">${pic$6()}</button><span>사진을 눌러 크게 봅니다</span></div><dialog ${attrs$14("photo-viewer", { fit: "contain" }, "ui-layer")} id="${id}" data-ui="photo-viewer" aria-labelledby="${id}-title">${photoViewerInner({ fit: "contain" }, true, `${id}-title`)}</dialog>`;
+					return `<div class="demo-content-open"><button type="button" class="demo-content-thumb" data-open="#${id}" aria-label="남쪽 입면.jpg 크게 보기">${pic$6()}</button><span>사진을 눌러 크게 봅니다</span></div><dialog ${attrs$15("photo-viewer", { fit: "contain" }, "ui-layer")} id="${id}" data-ui="photo-viewer" aria-labelledby="${id}-title">${photoViewerInner({ fit: "contain" }, true, `${id}-title`)}</dialog>`;
 				}
 			},
 			{
@@ -13755,7 +13766,7 @@
 		`커밋 ${c.id.slice(0, 7)}`
 	].filter(Boolean).join(", ");
 	// src/lib/ui/topics/code.ts
-	var { icon: icon$16, attrs: attrs$13, esc: esc$4, $$: $$$14, on: on$16 } = UI;
+	var { icon: icon$16, attrs: attrs$14, esc: esc$4, $$: $$$14, on: on$16 } = UI;
 	var change = [{
 		path: "tokens/color.json",
 		uncommitted: true,
@@ -13863,7 +13874,7 @@
 		const of = (k) => lines.filter((l) => l.kind === k).length;
 		return `<span class="ui-diff-view__count"><span data-kind="add">+${of("add")}</span> <span data-kind="del">−${of("del")}</span></span>`;
 	};
-	var diffView = (p, files = change) => `<div ${attrs$13("diff-view", p)}>${files.map((f) => {
+	var diffView = (p, files = change) => `<div ${attrs$14("diff-view", p)}>${files.map((f) => {
 		const open = p.state !== "collapsed";
 		return `<section class="ui-diff-view__file"><button type="button" class="ui-diff-view__head" aria-expanded="${open}">${icon$16("chevron-right")}${path(f.path)}${count(f.lines)}${f.uncommitted ? UI.tag("warn", "커밋 안 됨") : ""}</button><div class="ui-diff-view__lines"${open ? "" : " hidden"}>${p.layout === "split" ? split$2(f.lines) : unified(f.lines)}</div></section>`;
 	}).join("")}</div>`;
@@ -13879,7 +13890,7 @@
 			const k = cat(m.col[r]), refs = (c.refs || []).map((n) => `<span class="ui-tag ui-git-graph__ref" data-tone="neutral" data-cat="${k}"><i class="ui-git-graph__dot" aria-hidden="true"></i>${esc$4(n)}</span>`).join("");
 			return `<li><button type="button" class="ui-git-graph__row" data-commit="${esc$4(c.id)}"${r === forced ? ` data-state="${v.state}"` : ""}${c.id === selected ? " aria-current=\"true\"" : ""} tabindex="${r === first ? 0 : -1}" aria-label="${esc$4(spoken(c))}">${slice(rowMarks(m, commits, r))}<span class="ui-git-graph__message">${refs}<span class="ui-git-graph__text">${esc$4(c.message)}</span></span><span class="ui-git-graph__id">${esc$4(c.id.slice(0, 7))}</span><span class="ui-git-graph__date">${esc$4(c.date)}</span></button></li>`;
 		}).join("");
-		return `<ol ${attrs$13("git-graph", v)} style="--_lanes:${m.lanes}" aria-label="${esc$4(label)}" data-ui="git-graph">${rows}</ol>`;
+		return `<ol ${attrs$14("git-graph", v)} style="--_lanes:${m.lanes}" aria-label="${esc$4(label)}" data-ui="git-graph">${rows}</ol>`;
 	};
 	UI.gitGraph = gitGraph;
 	var hex = (n) => (n * 0x9e3779b1 >>> 0).toString(16).padStart(8, "0").slice(0, 7);
@@ -14194,7 +14205,7 @@
 		]
 	});
 	// src/lib/ui/topics/layout.ts
-	var { icon: icon$15, attrs: attrs$12, pic: pic$5, $: $$15, $$: $$$13, on: on$15 } = UI;
+	var { icon: icon$15, attrs: attrs$13, pic: pic$5, $: $$15, $$: $$$13, on: on$15 } = UI;
 	var read$1 = (name) => getComputedStyle(roleHost()).getPropertyValue(name).trim().replace(/px$/, "");
 	var val = (name) => `<span class="ui-mono" data-val="${name}">${UI.esc(read$1(name))}</span>`;
 	var seg$1 = (label, list, current) => `<span class="ui-segmented-control" data-size="s" role="radiogroup" aria-label="${label}" data-ui="radios">${list.map(([v, html, name]) => `<button type="button" role="radio" data-value="${v}" aria-checked="${v === current}" tabindex="${v === current ? 0 : -1}"${name ? ` aria-label="${name}"` : ""}>${html}</button>`).join("")}</span>`;
@@ -14266,13 +14277,13 @@
 	var splitName = (s) => s.split("-").join(" + ");
 	var layoutGrid = (p) => {
 		const w = GRID[p.width], n = w.n, spans = SPANS[p.width][p.split];
-		return `<span ${attrs$12("layout-grid", p)} data-ui="layout-values">
+		return `<span ${attrs$13("layout-grid", p)} data-ui="layout-values">
       <span class="ui-layout-grid__marks" data-row="top"><span class="ui-layout-grid__mark" data-is="margin"><span>여백 ${val(w.m)}</span></span><span class="ui-layout-grid__mark" data-is="column" style="grid-column:${n}"><span>단 <span class="ui-mono">${n}</span></span></span></span>
       <span class="ui-layout-grid__frame"><span class="ui-layout-grid__cols">${"<i></i>".repeat(n)}</span><span class="ui-layout-grid__blocks">${spans.map((s) => `<i style="grid-column:span ${s}"><span class="ui-mono">${s}</span></i>`).join("")}</span></span>
       <span class="ui-layout-grid__marks" data-row="bottom"><span class="ui-layout-grid__mark" data-is="gutter"><span>거터 ${val(w.g)}</span></span></span>
     </span>`;
 	};
-	var COLS = {
+	var COLS$1 = {
 		"1-1": "1 : 1",
 		"2-1": "2 : 1",
 		"1-2": "1 : 2",
@@ -14285,7 +14296,7 @@
 		"입면",
 		"배치"
 	];
-	var columnSplits = (p) => `<span ${attrs$12("column-splits", p)}><span class="ui-column-splits__head"><b>도면</b><span class="ui-mono">${COLS[p.split]}</span></span><span class="ui-column-splits__body">${p.split.split("-").map((_, i) => `<span class="ui-column-splits__block"><b>${blockNames[i]}</b><i class="demo-lines"></i></span>`).join("")}</span></span>`;
+	var columnSplits = (p) => `<span ${attrs$13("column-splits", p)}><span class="ui-column-splits__head"><b>도면</b><span class="ui-mono">${COLS$1[p.split]}</span></span><span class="ui-column-splits__body">${p.split.split("-").map((_, i) => `<span class="ui-column-splits__block"><b>${blockNames[i]}</b><i class="demo-lines"></i></span>`).join("")}</span></span>`;
 	var workFrame = () => `<span class="demo-layout-work__rail"><i></i><i></i><i></i></span>
     <span class="demo-layout-work__side"><i class="demo-lines"></i></span>
     <span class="demo-layout-work__main">${pic$5("plan")}</span>
@@ -14310,7 +14321,7 @@
 			"section"
 		]
 	];
-	var detail = (s) => `<b>${s[0]}</b><span class="ui-mono">${s[1]} / ${s[2]}</span><span class="ui-master-detail__pic">${pic$5(s[3])}</span>`;
+	var detail$1 = (s) => `<b>${s[0]}</b><span class="ui-mono">${s[1]} / ${s[2]}</span><span class="ui-master-detail__pic">${pic$5(s[3])}</span>`;
 	var layout = {
 		id: "layout",
 		ko: "화면 배치",
@@ -14402,7 +14413,7 @@
 					"layout-grid": "눈금이 아니라 실제 내용 덩어리",
 					"bento-grid": "단의 높이가 같다"
 				},
-				props: { split: Object.keys(COLS) },
+				props: { split: Object.keys(COLS$1) },
 				labels: {
 					split: "나누기",
 					"1-1": "1 : 1",
@@ -14567,7 +14578,7 @@
 				wide: true,
 				stage: () => `<div class="demo-screen ui-master-detail" data-ui="master-detail">
           <ul class="ui-list ui-master-detail__list" data-density="compact">${SHEETS.map((s, i) => `<li><button type="button" class="ui-list__row" data-i="${i}"${i === 0 ? " aria-current=\"true\"" : ""}><span class="ui-list__title">${s[0]}</span></button></li>`).join("")}</ul>
-          <span class="ui-master-detail__detail" aria-live="polite">${detail(SHEETS[0])}</span>
+          <span class="ui-master-detail__detail" aria-live="polite">${detail$1(SHEETS[0])}</span>
         </div>`
 			},
 			{
@@ -14702,7 +14713,7 @@
 		});
 	});
 	UI.part("column-splits", (el) => on$15(el, "click", () => {
-		const keys = Object.keys(COLS), now = $$15(".ui-column-splits", el).dataset.split;
+		const keys = Object.keys(COLS$1), now = $$15(".ui-column-splits", el).dataset.split;
 		el.innerHTML = columnSplits({ split: keys[(keys.indexOf(now) + 1) % keys.length] });
 	}));
 	UI.part("spacing-scale", (el) => {
@@ -14801,7 +14812,7 @@
 		const r = e.target.closest(".ui-list__row");
 		if (!r) return;
 		$$$13(".ui-list__row", el).forEach((x) => x === r ? x.setAttribute("aria-current", "true") : x.removeAttribute("aria-current"));
-		$$15(".ui-master-detail__detail", el).innerHTML = detail(SHEETS[+r.dataset.i]);
+		$$15(".ui-master-detail__detail", el).innerHTML = detail$1(SHEETS[+r.dataset.i]);
 	}));
 	UI.part("bento-grid", (el) => on$15(el, "click", (e) => {
 		const t = e.target.closest(".ui-bento-grid__tile");
@@ -14838,7 +14849,7 @@
 		on$15($$15(".ui-breakpoints__frame", el), "click", () => set(order[(order.indexOf(el.dataset.width) + 1) % 3]));
 	});
 	// src/lib/ui/topics/web-nav.ts
-	var { icon: icon$14, attrs: attrs$11, $: $$14, $$: $$$12, on: on$14 } = UI;
+	var { icon: icon$14, attrs: attrs$12, $: $$14, $$: $$$12, on: on$14 } = UI;
 	var logo = "<a href=\"#\" class=\"demo-web-nav-logo\" aria-label=\"첫 화면\"><i></i>사무소</a>";
 	var body = (title = "작업", more = "") => `<div class="demo-web-nav-body"><b>${title}</b><span class="demo-lines"></span>${more}</div>`;
 	var page = (inner, extra = "") => `<div class="demo-web-nav-page"${extra}>${inner}</div>`;
@@ -14849,7 +14860,7 @@
 		"문의"
 	];
 	var links = (names, cur = 1) => names.map((t, i) => `<a href="#" class="ui-gnb__item" data-pick${i === cur ? " aria-current=\"page\"" : ""}>${t}</a>`).join("");
-	var gnb = (p) => `<header ${attrs$11("gnb", p)}>${logo}<nav class="ui-gnb__menu" aria-label="주 메뉴" data-ui="pick web-nav-title">${links(menu)}</nav></header>`;
+	var gnb = (p) => `<header ${attrs$12("gnb", p)}>${logo}<nav class="ui-gnb__menu" aria-label="주 메뉴" data-ui="pick web-nav-title">${links(menu)}</nav></header>`;
 	var megaCols = [
 		["분류", [
 			"주거",
@@ -14859,21 +14870,21 @@
 		["규모", ["소형", "중대형"]],
 		["연도", ["2026", "2025"]]
 	];
-	var mega = (p, live) => `<header class="ui-gnb" data-align="right">${logo}<nav class="ui-gnb__menu" aria-label="주 메뉴"><span ${attrs$11("mega-menu", p)}${live ? " data-ui=\"mega-menu\"" : ""}><button type="button" class="ui-gnb__item ui-mega-menu__trigger" aria-expanded="${p.state === "open"}" aria-haspopup="true">작업${icon$14("chevron-down")}</button><div class="ui-mega-menu__panel"${p.state === "open" ? "" : " hidden"}>${megaCols.map(([h, xs]) => `<div class="ui-mega-menu__col"><p>${h}</p>${xs.map((x) => `<a href="#">${x}</a>`).join("")}</div>`).join("")}</div></span><a href="#" class="ui-gnb__item">소식</a><a href="#" class="ui-gnb__item">문의</a></nav></header>`;
-	var dropdown = (p, live) => `<header class="ui-gnb" data-align="right">${logo}<nav class="ui-gnb__menu" aria-label="주 메뉴"><a href="#" class="ui-gnb__item">소개</a><span ${attrs$11("dropdown-menu", p)}${live ? " data-ui=\"menu web-nav-go\"" : ""}><button type="button" class="ui-gnb__item" aria-haspopup="menu" aria-expanded="${p.state === "open"}">자료${icon$14("chevron-down")}</button><span class="ui-float" role="menu"${p.state === "open" ? " data-static" : " hidden"}>${[
+	var mega = (p, live) => `<header class="ui-gnb" data-align="right">${logo}<nav class="ui-gnb__menu" aria-label="주 메뉴"><span ${attrs$12("mega-menu", p)}${live ? " data-ui=\"mega-menu\"" : ""}><button type="button" class="ui-gnb__item ui-mega-menu__trigger" aria-expanded="${p.state === "open"}" aria-haspopup="true">작업${icon$14("chevron-down")}</button><div class="ui-mega-menu__panel"${p.state === "open" ? "" : " hidden"}>${megaCols.map(([h, xs]) => `<div class="ui-mega-menu__col"><p>${h}</p>${xs.map((x) => `<a href="#">${x}</a>`).join("")}</div>`).join("")}</div></span><a href="#" class="ui-gnb__item">소식</a><a href="#" class="ui-gnb__item">문의</a></nav></header>`;
+	var dropdown = (p, live) => `<header class="ui-gnb" data-align="right">${logo}<nav class="ui-gnb__menu" aria-label="주 메뉴"><a href="#" class="ui-gnb__item">소개</a><span ${attrs$12("dropdown-menu", p)}${live ? " data-ui=\"menu web-nav-go\"" : ""}><button type="button" class="ui-gnb__item" aria-haspopup="menu" aria-expanded="${p.state === "open"}">자료${icon$14("chevron-down")}</button><span class="ui-float" role="menu"${p.state === "open" ? " data-static" : " hidden"}>${[
 		"도면 목록",
 		"보고서",
 		"현장 사진"
 	].map((t) => `<a href="#" class="ui-opt" role="menuitem" tabindex="-1">${t}</a>`).join("")}</span></span><a href="#" class="ui-gnb__item">문의</a></nav></header>`;
-	var utility = (p) => `<nav ${attrs$11("utility-nav", p)} aria-label="계정" data-ui="utility-nav"><span data-when="out"${p.signed === "in" ? " hidden" : ""}><a href="#" data-login>로그인</a><a href="#">회원가입</a></span><span data-when="in"${p.signed === "in" ? "" : " hidden"}><a href="#">내 계정</a><a href="#" data-logout>로그아웃</a></span><a href="#">고객센터</a><a href="#" aria-label="찾기">${icon$14("search")}</a></nav>`;
-	var announce = (p) => `<div ${attrs$11("announcement-bar", p)} role="region" aria-label="공지"><p class="ui-announcement-bar__text">연말 휴무 <span>12.29 – 1.2</span>${p["has-action"] === "true" ? "<a href=\"#\">자세히</a>" : ""}</p><button type="button" class="ui-announcement-bar__close" aria-label="공지 닫기">${icon$14("close")}</button></div>`;
+	var utility = (p) => `<nav ${attrs$12("utility-nav", p)} aria-label="계정" data-ui="utility-nav"><span data-when="out"${p.signed === "in" ? " hidden" : ""}><a href="#" data-login>로그인</a><a href="#">회원가입</a></span><span data-when="in"${p.signed === "in" ? "" : " hidden"}><a href="#">내 계정</a><a href="#" data-logout>로그아웃</a></span><a href="#">고객센터</a><a href="#" aria-label="찾기">${icon$14("search")}</a></nav>`;
+	var announce = (p) => `<div ${attrs$12("announcement-bar", p)} role="region" aria-label="공지"><p class="ui-announcement-bar__text">연말 휴무 <span>12.29 – 1.2</span>${p["has-action"] === "true" ? "<a href=\"#\">자세히</a>" : ""}</p><button type="button" class="ui-announcement-bar__close" aria-label="공지 닫기">${icon$14("close")}</button></div>`;
 	var subs = [
 		"전체",
 		"주거",
 		"문화",
 		"업무"
 	];
-	var subnav = (p) => `<nav ${attrs$11("sub-navigation", p)} aria-label="작업 분류" data-ui="pick web-nav-title">${subs.map((t, i) => `<a href="#" class="ui-sub-navigation__item" data-pick${i === 0 ? " aria-current=\"page\"" : ""}>${t}</a>`).join("")}</nav>`;
+	var subnav = (p) => `<nav ${attrs$12("sub-navigation", p)} aria-label="작업 분류" data-ui="pick web-nav-title">${subs.map((t, i) => `<a href="#" class="ui-sub-navigation__item" data-pick${i === 0 ? " aria-current=\"page\"" : ""}>${t}</a>`).join("")}</nav>`;
 	var langs = [
 		["ko", "한국어"],
 		["en", "English"],
@@ -14884,13 +14895,13 @@
 		en: ["About", "Work"],
 		ja: ["紹介", "作品"]
 	};
-	var lang = (p, live) => `<span ${attrs$11("language-switcher", p)}${live ? " data-ui=\"menu language-switcher\"" : ""}><button type="button" class="ui-language-switcher__button" aria-haspopup="menu" aria-expanded="${p.state === "open"}" aria-label="언어 바꾸기, 지금 한국어">${icon$14("globe")}${p.label === "code" ? "<span class=\"ui-mono\">KO</span>" : "<span>한국어</span>"}${icon$14("chevron-down")}</button><span class="ui-float" role="menu" data-align="end"${p.state === "open" ? " data-static" : " hidden"}>${langs.map(([k, t], i) => `<button type="button" class="ui-opt" role="menuitemradio" tabindex="-1" aria-checked="${i === 0}" data-lang="${k}" lang="${k}">${t}</button>`).join("")}</span></span>`;
-	var cta = (p) => `<header class="ui-gnb" data-align="right">${logo}<nav class="ui-gnb__menu" aria-label="주 메뉴">${links(["작업", "문의"], 0)}</nav><span ${attrs$11("header-cta", p)}>${UI.button({
+	var lang = (p, live) => `<span ${attrs$12("language-switcher", p)}${live ? " data-ui=\"menu language-switcher\"" : ""}><button type="button" class="ui-language-switcher__button" aria-haspopup="menu" aria-expanded="${p.state === "open"}" aria-label="언어 바꾸기, 지금 한국어">${icon$14("globe")}${p.label === "code" ? "<span class=\"ui-mono\">KO</span>" : "<span>한국어</span>"}${icon$14("chevron-down")}</button><span class="ui-float" role="menu" data-align="end"${p.state === "open" ? " data-static" : " hidden"}>${langs.map(([k, t], i) => `<button type="button" class="ui-opt" role="menuitemradio" tabindex="-1" aria-checked="${i === 0}" data-lang="${k}" lang="${k}">${t}</button>`).join("")}</span></span>`;
+	var cta = (p) => `<header class="ui-gnb" data-align="right">${logo}<nav class="ui-gnb__menu" aria-label="주 메뉴">${links(["작업", "문의"], 0)}</nav><span ${attrs$12("header-cta", p)}>${UI.button({
 		variant: p.variant,
 		size: "s",
 		label: "상담 신청"
 	})}</span></header>`;
-	var mobile = (p) => `<div class="demo-web-nav-phone" data-ui="mobile-menu"><header class="demo-web-nav-mhead">${logo}<button type="button" class="demo-web-nav-burger" aria-expanded="${p.state === "open"}" aria-label="${p.state === "open" ? "메뉴 닫기" : "메뉴 열기"}">${icon$14(p.state === "open" ? "close" : "menu")}</button></header>${body("소개")}<nav ${attrs$11("mobile-menu", p)} aria-label="메뉴"${p.state === "open" ? "" : " hidden"}>${menu.map((t, i) => `<a href="#" class="ui-mobile-menu__item"${i === 0 ? " aria-current=\"page\"" : ""}>${t}${icon$14("chevron-right")}</a>`).join("")}</nav></div>`;
+	var mobile = (p) => `<div class="demo-web-nav-phone" data-ui="mobile-menu"><header class="demo-web-nav-mhead">${logo}<button type="button" class="demo-web-nav-burger" aria-expanded="${p.state === "open"}" aria-label="${p.state === "open" ? "메뉴 닫기" : "메뉴 열기"}">${icon$14(p.state === "open" ? "close" : "menu")}</button></header>${body("소개")}<nav ${attrs$12("mobile-menu", p)} aria-label="메뉴"${p.state === "open" ? "" : " hidden"}>${menu.map((t, i) => `<a href="#" class="ui-mobile-menu__item"${i === 0 ? " aria-current=\"page\"" : ""}>${t}${icon$14("chevron-right")}</a>`).join("")}</nav></div>`;
 	var webNav = {
 		id: "web-nav",
 		ko: "웹 메뉴",
@@ -15407,7 +15418,7 @@
 		});
 	});
 	// src/lib/ui/topics/web-hero.ts
-	var { icon: icon$13, attrs: attrs$10, pic: pic$4, $: $$13, $$: $$$11, on: on$13 } = UI;
+	var { icon: icon$13, attrs: attrs$11, pic: pic$4, $: $$13, $$: $$$11, on: on$13 } = UI;
 	var devices = `<span class="demo-web-hero-devices" role="group" aria-label="화면 폭">${[[
 		"desktop",
 		"monitor",
@@ -15425,9 +15436,9 @@
 		"작게 짓고 오래 쓰는 집",
 		"바다 옆 도서관"
 	];
-	var headline = (p, text = headlines[0]) => `<h1 ${attrs$10("headline", p)}>${text}</h1>`;
+	var headline = (p, text = headlines[0]) => `<h1 ${attrs$11("headline", p)}>${text}</h1>`;
 	var sub = "<p class=\"demo-web-hero-sub\">작은 집부터 공공 건축까지</p>";
-	var pair$1 = (p, live) => `<div ${attrs$10("cta-pair", p)}>${UI.button({
+	var pair$1 = (p, live) => `<div ${attrs$11("cta-pair", p)}>${UI.button({
 		variant: "primary",
 		size: "s",
 		label: "상담 신청"
@@ -15435,20 +15446,20 @@
 		size: "s",
 		label: "작업 보기"
 	}).replace("<button", live ? "<button data-go-next" : "<button")}</div>`;
-	var hero = (p, live) => `<section ${attrs$10("hero-section", p)}>${headline({ size: "m" })}${sub}${pair$1({ layout: "row" }, live)}</section>`;
+	var hero = (p, live) => `<section ${attrs$11("hero-section", p)}>${headline({ size: "m" })}${sub}${pair$1({ layout: "row" }, live)}</section>`;
 	var shots = [
 		["site", "배치 · 2026"],
 		["plan", "평면 · 2026"],
 		["section", "단면 · 2025"]
 	];
-	var keyVisual = (p) => `<figure ${attrs$10("key-visual", p)}><span class="ui-key-visual__pic">${shots.map(([g], i) => `<span${i ? " hidden" : ""}>${pic$4(g)}</span>`).join("")}</span><figcaption><span>${shots[0][1]}</span><span class="ui-key-visual__count">1 / 3</span></figcaption></figure>`;
-	var split$1 = (p) => `<section ${attrs$10("split-hero", p)}><div class="ui-split-hero__text">${headline({ size: "m" }, "작게 짓고 오래 쓰는 집")}${UI.button({
+	var keyVisual = (p) => `<figure ${attrs$11("key-visual", p)}><span class="ui-key-visual__pic">${shots.map(([g], i) => `<span${i ? " hidden" : ""}>${pic$4(g)}</span>`).join("")}</span><figcaption><span>${shots[0][1]}</span><span class="ui-key-visual__count">1 / 3</span></figcaption></figure>`;
+	var split$1 = (p) => `<section ${attrs$11("split-hero", p)}><div class="ui-split-hero__text">${headline({ size: "m" }, "작게 짓고 오래 쓰는 집")}${UI.button({
 		variant: "primary",
 		size: "s",
 		label: "작업 보기"
 	})}</div><div class="ui-split-hero__pic">${pic$4("plan")}</div></section>`;
-	var bleed$1 = (p) => `<section ${attrs$10("full-bleed-hero", p)}><span class="ui-full-bleed-hero__pic">${pic$4("site")}</span><div class="ui-full-bleed-hero__text">${headline({ size: "m" }, "바다 옆 도서관")}<span>공모 당선 · 2026</span></div></section>`;
-	var cue = (p) => `<button type="button" ${attrs$10("scroll-cue", p)} data-go-next aria-label="아래로 내려 보기">${p.style === "mouse" ? "<i class=\"ui-scroll-cue__mouse\"></i>" : icon$13("chevron-down")}<span>내려 보기</span></button>`;
+	var bleed$1 = (p) => `<section ${attrs$11("full-bleed-hero", p)}><span class="ui-full-bleed-hero__pic">${pic$4("site")}</span><div class="ui-full-bleed-hero__text">${headline({ size: "m" }, "바다 옆 도서관")}<span>공모 당선 · 2026</span></div></section>`;
+	var cue = (p) => `<button type="button" ${attrs$11("scroll-cue", p)} data-go-next aria-label="아래로 내려 보기">${p.style === "mouse" ? "<i class=\"ui-scroll-cue__mouse\"></i>" : icon$13("chevron-down")}<span>내려 보기</span></button>`;
 	var marks$1 = [
 		["구조", "<path d=\"M4 20V8l8-5 8 5v12\"/><path d=\"M4 12h16\"/>"],
 		["설비", "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 4v16\"/>"],
@@ -15459,8 +15470,8 @@
 		["음향", "<path d=\"M4 12h3l3-6v12l-3-6\"/><path d=\"M15 9a4 4 0 0 1 0 6\"/>"],
 		["교통", "<path d=\"M4 8h16M4 16h16\"/><circle cx=\"8\" cy=\"12\" r=\"1.5\"/>"]
 	];
-	var strip = (p) => `<div ${attrs$10("logo-strip", p)}><p class="ui-logo-strip__label">함께한 분야</p><div class="ui-logo-strip__window"><div class="ui-logo-strip__row">${marks$1.map(([t, d]) => `<span class="ui-logo-strip__mark"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}</span>`).join("")}</div></div></div>`;
-	var fold = (p) => `<div class="demo-web-hero-fold" data-ui="web-hero-device" data-device="${p.device}">${browser(`${site$1}<div class="demo-web-hero-long">${headline({ size: "m" })}${pair$1({ layout: "row" }, false)}<span class="demo-web-hero-longpic">${pic$4("section")}</span></div>`)}<div ${attrs$10("fold-line", p)} aria-hidden="true"><span>첫 화면 끝</span></div><span class="demo-web-hero-devices-out" role="group" aria-label="화면 폭">${[[
+	var strip = (p) => `<div ${attrs$11("logo-strip", p)}><p class="ui-logo-strip__label">함께한 분야</p><div class="ui-logo-strip__window"><div class="ui-logo-strip__row">${marks$1.map(([t, d]) => `<span class="ui-logo-strip__mark"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}</span>`).join("")}</div></div></div>`;
+	var fold = (p) => `<div class="demo-web-hero-fold" data-ui="web-hero-device" data-device="${p.device}">${browser(`${site$1}<div class="demo-web-hero-long">${headline({ size: "m" })}${pair$1({ layout: "row" }, false)}<span class="demo-web-hero-longpic">${pic$4("section")}</span></div>`)}<div ${attrs$11("fold-line", p)} aria-hidden="true"><span>첫 화면 끝</span></div><span class="demo-web-hero-devices-out" role="group" aria-label="화면 폭">${[[
 		"desktop",
 		"monitor",
 		"넓은 화면"
@@ -15929,17 +15940,17 @@
 		});
 	});
 	// src/lib/ui/topics/onboarding.ts
-	var { icon: icon$12, attrs: attrs$9, pic: pic$3, $: $$12, $$: $$$10, on: on$12 } = UI;
+	var { icon: icon$12, attrs: attrs$10, pic: pic$3, $: $$12, $$: $$$10, on: on$12 } = UI;
 	var btn$1 = UI.button;
 	var phone$1 = (inner, extra = "") => `<div class="demo-onboarding-phone"${extra}>${inner}</div>`;
 	var mark = "<span class=\"demo-onboarding-mark\" aria-hidden=\"true\"><i></i></span>";
-	var splash = (p) => `<div ${attrs$9("splash-screen", p)}><span class="ui-splash-screen__logo">${mark}</span>${p.mark === "logo-name" ? "<b class=\"ui-splash-screen__name\">도면함</b>" : ""}</div>`;
+	var splash = (p) => `<div ${attrs$10("splash-screen", p)}><span class="ui-splash-screen__logo">${mark}</span>${p.mark === "logo-name" ? "<b class=\"ui-splash-screen__name\">도면함</b>" : ""}</div>`;
 	var pages = [
 		["plan", "도면을 한곳에"],
 		["section", "고친 곳만 바로"],
 		["site", "함께 보고 답하기"]
 	];
-	var walk = (p) => `<div ${attrs$9("walkthrough", p)} data-ui="walkthrough" data-page="0" role="region" aria-roledescription="안내" aria-label="처음 안내" tabindex="0"><div class="ui-walkthrough__view"><div class="ui-walkthrough__track">${pages.map(([g, t], i) => `<section class="ui-walkthrough__page" aria-label="${i + 1} / 3"${i ? " aria-hidden=\"true\"" : ""}><span class="ui-walkthrough__pic">${pic$3(g)}</span><b>${t}</b></section>`).join("")}</div></div><button type="button" class="ui-walkthrough__skip">건너뛰기</button><div class="ui-walkthrough__foot"><span class="ui-walkthrough__dots" aria-hidden="true">${pages.map((_, i) => `<i${i === 0 ? " data-on" : ""}></i>`).join("")}</span>${p.controls === "button" ? btn$1({
+	var walk = (p) => `<div ${attrs$10("walkthrough", p)} data-ui="walkthrough" data-page="0" role="region" aria-roledescription="안내" aria-label="처음 안내" tabindex="0"><div class="ui-walkthrough__view"><div class="ui-walkthrough__track">${pages.map(([g, t], i) => `<section class="ui-walkthrough__page" aria-label="${i + 1} / 3"${i ? " aria-hidden=\"true\"" : ""}><span class="ui-walkthrough__pic">${pic$3(g)}</span><b>${t}</b></section>`).join("")}</div></div><button type="button" class="ui-walkthrough__skip">건너뛰기</button><div class="ui-walkthrough__foot"><span class="ui-walkthrough__dots" aria-hidden="true">${pages.map((_, i) => `<i${i === 0 ? " data-on" : ""}></i>`).join("")}</span>${p.controls === "button" ? btn$1({
 		variant: "primary",
 		size: "s",
 		label: "다음"
@@ -15960,7 +15971,7 @@
 			["plus", "새 도면"],
 			["search", "찾기"],
 			["share", "공유"]
-		].map(([g, t], i) => `<button type="button" class="ui-button" data-size="s" data-icon="only" aria-label="${t}" data-tour-at="${i}"${i === 0 && run ? " data-tour-target" : ""}>${icon$12(g)}</button>`).join("")}</div><div class="demo-lines"></div><div ${attrs$9("product-tour", p)} role="dialog" aria-label="둘러보기"${run ? "" : " hidden"}><p class="ui-product-tour__text"><b data-t>${tourSteps[0][0]}</b> <span data-d>${tourSteps[0][1]}</span></p><div class="ui-product-tour__foot"><span class="ui-product-tour__step"><span data-n>1</span> / 3</span><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-skip>건너뛰기</button><button type="button" class="ui-button" data-variant="primary" data-size="s" data-next>다음</button></div></div><button type="button" class="ui-button demo-onboarding-again" data-size="s"${run ? " hidden" : ""}>${icon$12("refresh")}다시 둘러보기</button></div>`;
+		].map(([g, t], i) => `<button type="button" class="ui-button" data-size="s" data-icon="only" aria-label="${t}" data-tour-at="${i}"${i === 0 && run ? " data-tour-target" : ""}>${icon$12(g)}</button>`).join("")}</div><div class="demo-lines"></div><div ${attrs$10("product-tour", p)} role="dialog" aria-label="둘러보기"${run ? "" : " hidden"}><p class="ui-product-tour__text"><b data-t>${tourSteps[0][0]}</b> <span data-d>${tourSteps[0][1]}</span></p><div class="ui-product-tour__foot"><span class="ui-product-tour__step"><span data-n>1</span> / 3</span><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-skip>건너뛰기</button><button type="button" class="ui-button" data-variant="primary" data-size="s" data-next>다음</button></div></div><button type="button" class="ui-button demo-onboarding-again" data-size="s"${run ? " hidden" : ""}>${icon$12("refresh")}다시 둘러보기</button></div>`;
 	};
 	var setup = [
 		"프로필",
@@ -15970,11 +15981,11 @@
 	];
 	var checklist = (p) => {
 		const done = p.state === "done" ? 4 : 2;
-		return `<div ${attrs$9("setup-checklist", p)} data-ui="setup-checklist"><p class="ui-setup-checklist__head"><b>시작하기</b><span class="ui-setup-checklist__count"><span data-count>${done}/4</span><i class="ui-setup-checklist__bar"><i style="width:${done * 25}%"></i></i></span><span class="ui-setup-checklist__all">${icon$12("check-circle")}준비를 마쳤습니다</span></p><ol class="ui-setup-checklist__steps">${setup.map((t, i) => `<li data-step-state="${i < done ? "done" : i === done ? "current" : "todo"}"><button type="button" class="ui-setup-checklist__row"${i < done ? " aria-disabled=\"true\"" : ""}><span class="ui-setup-checklist__mark">${icon$12("check")}</span><span class="ui-setup-checklist__name">${t}</span></button></li>`).join("")}</ol></div>`;
+		return `<div ${attrs$10("setup-checklist", p)} data-ui="setup-checklist"><p class="ui-setup-checklist__head"><b>시작하기</b><span class="ui-setup-checklist__count"><span data-count>${done}/4</span><i class="ui-setup-checklist__bar"><i style="width:${done * 25}%"></i></i></span><span class="ui-setup-checklist__all">${icon$12("check-circle")}준비를 마쳤습니다</span></p><ol class="ui-setup-checklist__steps">${setup.map((t, i) => `<li data-step-state="${i < done ? "done" : i === done ? "current" : "todo"}"><button type="button" class="ui-setup-checklist__row"${i < done ? " aria-disabled=\"true\"" : ""}><span class="ui-setup-checklist__mark">${icon$12("check")}</span><span class="ui-setup-checklist__name">${t}</span></button></li>`).join("")}</ol></div>`;
 	};
 	var priming = (p) => {
 		const cam = p.kind === "camera";
-		return `<div ${attrs$9("permission-priming", p)} data-ui="permission-priming" tabindex="-1"><div class="ui-permission-priming__body"><span class="ui-permission-priming__icon">${icon$12(cam ? "camera" : "bell")}</span><p class="ui-permission-priming__why"><b>${cam ? "현장 사진 바로 올리기" : "검토 요청 알림"}</b>${cam ? "찍은 사진이 도면에 붙습니다" : "요청이 오면 바로 알립니다"}</p></div><div class="ui-permission-priming__foot">${btn$1({
+		return `<div ${attrs$10("permission-priming", p)} data-ui="permission-priming" tabindex="-1"><div class="ui-permission-priming__body"><span class="ui-permission-priming__icon">${icon$12(cam ? "camera" : "bell")}</span><p class="ui-permission-priming__why"><b>${cam ? "현장 사진 바로 올리기" : "검토 요청 알림"}</b>${cam ? "찍은 사진이 도면에 붙습니다" : "요청이 오면 바로 알립니다"}</p></div><div class="ui-permission-priming__foot">${btn$1({
 			variant: "primary",
 			size: "s",
 			label: cam ? "카메라 허용" : "알림 켜기"
@@ -15990,7 +16001,7 @@
 	];
 	var personal = (p) => {
 		const picked = p.state === "picked";
-		return `<div ${attrs$9("personalization", p)} data-ui="personalization"><div class="ui-personalization__q"><b>관심 분야를 고르세요</b><span class="ui-personalization__count" data-count>${picked ? 2 : 0}개 고름</span><span class="ui-personalization__said" aria-live="polite"></span>${btn$1({
+		return `<div ${attrs$10("personalization", p)} data-ui="personalization"><div class="ui-personalization__q"><b>관심 분야를 고르세요</b><span class="ui-personalization__count" data-count>${picked ? 2 : 0}개 고름</span><span class="ui-personalization__said" aria-live="polite"></span>${btn$1({
 			variant: "primary",
 			size: "s",
 			label: "계속",
@@ -16003,12 +16014,12 @@
 		["회의록", "lines"]
 	];
 	var preview = (g) => g === "plan" ? pic$3("plan") : g === "lines" ? "<span class=\"demo-lines\"></span>" : icon$12("plus");
-	var tpl = (p) => `<div ${attrs$9("template-picker", p)} data-ui="template-picker"><div class="ui-template-picker__grid" role="radiogroup" aria-label="시작할 틀">${templates$1.map(([t, g], i) => `<button type="button" role="radio" class="ui-template-picker__card" aria-checked="${i === 1}" tabindex="${i === 1 ? 0 : -1}"><span class="ui-template-picker__pic">${preview(g)}</span><span class="ui-template-picker__name">${t}</span></button>`).join("")}</div>${btn$1({
+	var tpl = (p) => `<div ${attrs$10("template-picker", p)} data-ui="template-picker"><div class="ui-template-picker__grid" role="radiogroup" aria-label="시작할 틀">${templates$1.map(([t, g], i) => `<button type="button" role="radio" class="ui-template-picker__card" aria-checked="${i === 1}" tabindex="${i === 1 ? 0 : -1}"><span class="ui-template-picker__pic">${preview(g)}</span><span class="ui-template-picker__name">${t}</span></button>`).join("")}</div>${btn$1({
 		variant: "primary",
 		size: "s",
 		label: "만들기"
 	})}</div>`;
-	var hotspot = (p) => `<span ${attrs$9("hotspot", p)}><button type="button" class="ui-hotspot__dot" aria-expanded="${p.state === "open"}" aria-label="새 기능 보기"></button><span class="ui-hotspot__card ui-float" role="dialog" aria-label="새 기능"${p.state === "open" ? "" : " hidden"}><span class="ui-hotspot__text"><b>단면 자르기</b><span>선을 그어 단면 보기</span></span><button type="button" class="ui-button" data-size="s" data-got-it>알겠어요</button></span></span>`;
+	var hotspot = (p) => `<span ${attrs$10("hotspot", p)}><button type="button" class="ui-hotspot__dot" aria-expanded="${p.state === "open"}" aria-label="새 기능 보기"></button><span class="ui-hotspot__card ui-float" role="dialog" aria-label="새 기능"${p.state === "open" ? "" : " hidden"}><span class="ui-hotspot__text"><b>단면 자르기</b><span>선을 그어 단면 보기</span></span><button type="button" class="ui-button" data-size="s" data-got-it>알겠어요</button></span></span>`;
 	var hotspotScreen = (p, live) => `<div class="demo-onboarding-screen" data-has-float${live ? " data-ui=\"hotspot\"" : ""}><div class="demo-onboarding-bar">${btn$1({
 		size: "s",
 		icon: "only",
@@ -16167,10 +16178,10 @@
 					"motion/slow",
 					"motion/ease"
 				],
-				render: (p) => `<div ${attrs$9("welcome-modal", p, "ui-layer")} data-static role="dialog" aria-label="환영">${welcomeInner(false)}</div>`,
+				render: (p) => `<div ${attrs$10("welcome-modal", p, "ui-layer")} data-static role="dialog" aria-label="환영">${welcomeInner(false)}</div>`,
 				stage: (p) => {
 					const id = UI.uid("welcome");
-					return `<div class="demo-onboarding-row" data-ui="onboarding-welcome"><button type="button" class="demo-mini" data-open="#${id}" aria-label="환영 창 열기"><i data-is="scrim"></i><i data-is="panel" data-at="welcome"></i><i data-is="ink" data-at="welcome-button"></i></button><button type="button" class="ui-button" data-open="#${id}">${icon$12("log-in")}처음 열기</button><dialog ${attrs$9("welcome-modal", p, "ui-layer")} id="${id}" aria-label="환영">${welcomeInner(true)}</dialog></div>`;
+					return `<div class="demo-onboarding-row" data-ui="onboarding-welcome"><button type="button" class="demo-mini" data-open="#${id}" aria-label="환영 창 열기"><i data-is="scrim"></i><i data-is="panel" data-at="welcome"></i><i data-is="ink" data-at="welcome-button"></i></button><button type="button" class="ui-button" data-open="#${id}">${icon$12("log-in")}처음 열기</button><dialog ${attrs$10("welcome-modal", p, "ui-layer")} id="${id}" aria-label="환영">${welcomeInner(true)}</dialog></div>`;
 				}
 			},
 			{
@@ -16688,7 +16699,7 @@
 		});
 	});
 	// src/lib/ui/topics/login.ts
-	var { icon: icon$11, attrs: attrs$8, esc: esc$3, $: $$11, $$: $$$9, on: on$11 } = UI;
+	var { icon: icon$11, attrs: attrs$9, esc: esc$3, $: $$11, $$: $$$9, on: on$11 } = UI;
 	var MAIL = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
 	var off = (p) => p.state === "disabled" ? " disabled" : "";
 	var warn = (text) => icon$11("alert", "s") + esc$3(text);
@@ -16705,23 +16716,23 @@
 			const said = err ? CHECK[key](value) : "";
 			return `<div class="ui-login-form__field"><label class="ui-label ui-login-form__label" for="${id}-${key}">${label}</label><input class="ui-input ui-login-form__input" id="${id}-${key}" name="${key}" type="${type}" placeholder="${compact ? label : hint}" value="${value}" autocomplete="off" spellcheck="false" aria-describedby="${id}-${key}-say"${said ? " aria-invalid=\"true\"" : ""}><span class="ui-inline-error ui-login-form__error" id="${id}-${key}-say" data-type="error" aria-live="polite"${said ? "" : " hidden"}>${said ? warn(said) : ""}</span></div>`;
 		};
-		return `<form ${attrs$8("login-form", p)} data-ui="login-form" novalidate>${field("mail", "메일", "email", "name@example.com", err ? "name.example" : "")}${field("password", "비밀번호", "password", "8자 이상", "")}<button type="submit" class="ui-button ui-login-form__submit" data-variant="primary">로그인</button></form>`;
+		return `<form ${attrs$9("login-form", p)} data-ui="login-form" novalidate>${field("mail", "메일", "email", "name@example.com", err ? "name.example" : "")}${field("password", "비밀번호", "password", "8자 이상", "")}<button type="submit" class="ui-button ui-login-form__submit" data-variant="primary">로그인</button></form>`;
 	};
 	var signIn = () => `<h1 class="ui-single-column-frame__heading">로그인</h1>${loginForm({
 		density: "compact",
 		state: "default"
 	})}<p class="ui-single-column-frame__foot">처음이면 <a href="#" class="ui-link" data-type="inline">가입하기</a></p>`;
-	var singleColumnFrame = (p) => `<div ${attrs$8("single-column-frame", p)} data-static inert><main class="ui-single-column-frame__column">${signIn()}</main></div>`;
+	var singleColumnFrame = (p) => `<div ${attrs$9("single-column-frame", p)} data-static inert><main class="ui-single-column-frame__column">${signIn()}</main></div>`;
 	var social = (p, mark = "a") => {
 		const name = mark.toUpperCase(), icons = p.layout === "icons", busy = p.state === "connecting";
-		return `<button type="button" ${attrs$8("social-login", p, "ui-button")} data-mark="${mark}"${icons ? ` aria-label="${name} 계정으로 계속"` : ""}${busy ? " aria-busy=\"true\"" : ""}${off(p)}><span class="ui-social-login__mark" aria-hidden="true">${name}</span>${icons ? "" : `<span class="ui-social-login__label">${busy ? "연결하는 중" : `${name} 계정으로 계속`}</span>`}</button>`;
+		return `<button type="button" ${attrs$9("social-login", p, "ui-button")} data-mark="${mark}"${icons ? ` aria-label="${name} 계정으로 계속"` : ""}${busy ? " aria-busy=\"true\"" : ""}${off(p)}><span class="ui-social-login__mark" aria-hidden="true">${name}</span>${icons ? "" : `<span class="ui-social-login__label">${busy ? "연결하는 중" : `${name} 계정으로 계속`}</span>`}</button>`;
 	};
 	var socialGroup = (p, marks) => `<div class="ui-social-login-group" data-layout="${p.layout}" role="group" aria-label="다른 계정으로 계속" data-ui="social-login">${marks.map((m) => social(p, m)).join("")}</div>`;
 	var passwordField = (p, o = {}) => {
 		const id = o.id || UI.uid("pw"), shown = p.visible === "true", err = p.state === "error";
 		const value = o.value !== void 0 ? o.value : err ? "plan" : "plan-2026";
 		const help = o.help === false ? "" : `<span class="ui-help"${err ? " data-tone=\"error\"" : ""} aria-live="polite">${err ? warn("8자 이상 적어 주세요") : "8자 이상, 숫자를 섞어서"}</span>`;
-		return `<div ${attrs$8("password-field", p)} data-ui="password-field"><label class="ui-label" for="${id}">${o.label || "비밀번호"}</label><span class="ui-password-field__box"><input class="ui-input ui-password-field__input" id="${id}" type="${shown ? "text" : "password"}" value="${esc$3(value)}" autocomplete="off" spellcheck="false"${err ? " aria-invalid=\"true\"" : ""}${p.state === "focus" ? " data-state=\"focus\"" : ""}${off(p)}><button type="button" class="ui-password-field__toggle" aria-label="비밀번호 보기" aria-pressed="${shown}"${off(p)}>${icon$11(shown ? "eye-off" : "eye")}</button></span>${help}</div>`;
+		return `<div ${attrs$9("password-field", p)} data-ui="password-field"><label class="ui-label" for="${id}">${o.label || "비밀번호"}</label><span class="ui-password-field__box"><input class="ui-input ui-password-field__input" id="${id}" type="${shown ? "text" : "password"}" value="${esc$3(value)}" autocomplete="off" spellcheck="false"${err ? " aria-invalid=\"true\"" : ""}${p.state === "focus" ? " data-state=\"focus\"" : ""}${off(p)}><button type="button" class="ui-password-field__toggle" aria-label="비밀번호 보기" aria-pressed="${shown}"${off(p)}>${icon$11(shown ? "eye-off" : "eye")}</button></span>${help}</div>`;
 	};
 	var RULES = [
 		[
@@ -16776,7 +16787,7 @@
 	};
 	var otp = (p, digits = "") => {
 		const v = p.state === "filled" || p.state === "error" ? "412907" : p.state === "focus" ? "412" : digits;
-		return `<div ${attrs$8("otp-input", p)} role="group" aria-label="인증번호 6자리" data-ui="otp-input">${[
+		return `<div ${attrs$9("otp-input", p)} role="group" aria-label="인증번호 6자리" data-ui="otp-input">${[
 			0,
 			1,
 			2,
@@ -16791,14 +16802,14 @@
 	};
 	var remember = (p) => {
 		const id = UI.uid("keep");
-		return `<div ${attrs$8("remember-me", p)} data-ui="remember-me"><label class="ui-checkbox"${p.state === "focus" ? " data-state=\"focus\"" : ""}><input type="checkbox" aria-describedby="${id}"${p.checked === "true" ? " checked" : ""}${off(p)}><span class="ui-checkbox__box"></span><span>로그인 상태 유지</span></label><span class="ui-help ui-remember-me__note" id="${id}" aria-live="polite">${KEEP[p.checked]}</span></div>`;
+		return `<div ${attrs$9("remember-me", p)} data-ui="remember-me"><label class="ui-checkbox"${p.state === "focus" ? " data-state=\"focus\"" : ""}><input type="checkbox" aria-describedby="${id}"${p.checked === "true" ? " checked" : ""}${off(p)}><span class="ui-checkbox__box"></span><span>로그인 상태 유지</span></label><span class="ui-help ui-remember-me__note" id="${id}" aria-live="polite">${KEEP[p.checked]}</span></div>`;
 	};
 	var TERMS = [
 		["이용 약관", true],
 		["개인정보 수집·이용", true],
 		["소식 받기", false]
 	];
-	var terms$1 = (p) => `<div ${attrs$8("terms-consent", p)} role="group" aria-label="약관 동의" data-ui="terms-consent">
+	var terms$1 = (p) => `<div ${attrs$9("terms-consent", p)} role="group" aria-label="약관 동의" data-ui="terms-consent">
     <div class="ui-terms-consent__all"><label class="ui-checkbox"><input type="checkbox" data-all><span class="ui-checkbox__box"></span><span>전체 동의</span></label><span class="ui-tag ui-terms-consent__status" data-tone="accent" aria-live="polite"></span></div>
     ${TERMS.map(([t, req]) => `<div class="ui-terms-consent__row"><label class="ui-checkbox ui-terms-consent__check"><input type="checkbox"${req ? " data-required" : ""}${p.state === "all-done" || p.state === "required-done" && req ? " checked" : ""}><span class="ui-checkbox__box"></span><span class="ui-terms-consent__name">${t}<em data-required="${req}">${req ? "필수" : "선택"}</em></span></label><button type="button" class="ui-terms-consent__view" aria-label="${t} 전문 보기" data-toast="${t} 전문을 엽니다">${icon$11("chevron-right", "s")}</button></div>`).join("")}
   </div>`;
@@ -17225,7 +17236,7 @@
 					"color/ink-2",
 					"type/small"
 				],
-				render: (p) => `<a href="#" ${attrs$8("forgot-password-link", p, "ui-link")}>비밀번호를 잊으셨나요?</a>`,
+				render: (p) => `<a href="#" ${attrs$9("forgot-password-link", p, "ui-link")}>비밀번호를 잊으셨나요?</a>`,
 				stage: () => {
 					const id = UI.uid("forgot");
 					return `<div class="demo-login-stack" data-ui="login-forgot">
@@ -17356,7 +17367,7 @@
 					"motion/slow",
 					"motion/ease"
 				],
-				render: (p) => `<div ${attrs$8("biometric-prompt", p, "ui-layer")} data-static role="dialog" aria-label="${BIO[p.type].title}">${bioInner(p, true)}</div>`,
+				render: (p) => `<div ${attrs$9("biometric-prompt", p, "ui-layer")} data-static role="dialog" aria-label="${BIO[p.type].title}">${bioInner(p, true)}</div>`,
 				stage: () => {
 					const f = UI.uid("bio"), c = UI.uid("bio");
 					const dialog = (id, type) => `<dialog class="ui-layer ui-biometric-prompt" data-type="${type}" data-state="waiting" id="${id}" aria-label="${BIO[type].title}" data-ui="biometric-prompt">${bioInner({
@@ -17637,7 +17648,7 @@
 		});
 	});
 	// src/lib/ui/topics/checkout.ts
-	var { icon: icon$10, attrs: attrs$7, pic: pic$2, $: $$10, $$: $$$8, on: on$10 } = UI;
+	var { icon: icon$10, attrs: attrs$8, pic: pic$2, $: $$10, $$: $$$8, on: on$10 } = UI;
 	var btn = UI.button;
 	var won$1 = (n) => Number(n).toLocaleString("ko-KR") + "원";
 	UI.icons({
@@ -17673,7 +17684,7 @@
 			sale: "할인",
 			"sold-out": "품절"
 		}[v.status];
-		return `<article ${attrs$7("product-card", v)} data-ui="product-card"><span class="ui-product-card__pic">${g.pic()}${flag ? `<span class="ui-product-card__flag">${flag}</span>` : ""}</span><span class="ui-product-card__body"><a href="#" class="ui-product-card__name">${g.name}</a><span class="ui-product-card__price">${v.status === "sale" ? "<em>20%</em>" : ""}<b>${won$1(g.price)}</b></span></span><button type="button" class="ui-product-card__save" aria-pressed="${v.saved}" aria-label="${g.name} 찜하기">${icon$10("heart")}</button></article>`;
+		return `<article ${attrs$8("product-card", v)} data-ui="product-card"><span class="ui-product-card__pic">${g.pic()}${flag ? `<span class="ui-product-card__flag">${flag}</span>` : ""}</span><span class="ui-product-card__body"><a href="#" class="ui-product-card__name">${g.name}</a><span class="ui-product-card__price">${v.status === "sale" ? "<em>20%</em>" : ""}<b>${won$1(g.price)}</b></span></span><button type="button" class="ui-product-card__save" aria-pressed="${v.saved}" aria-label="${g.name} 찜하기">${icon$10("heart")}</button></article>`;
 	};
 	var sizes = [
 		["A3", 2500],
@@ -17701,7 +17712,7 @@
 			state: "default",
 			...p
 		}, color = v.type === "color";
-		return `<div ${attrs$7("option-picker", v)} role="radiogroup" aria-label="${color ? "색" : "크기"}" data-ui="option-picker">${(color ? colors : sizes).map(([name, x, gone], i) => {
+		return `<div ${attrs$8("option-picker", v)} role="radiogroup" aria-label="${color ? "색" : "크기"}" data-ui="option-picker">${(color ? colors : sizes).map(([name, x, gone], i) => {
 			const off = gone || i === 1 && v.state === "unavailable", on_ = i === picked && !off;
 			const forced = i === 1 && (v.state === "hover" || v.state === "focus") ? ` data-state="${v.state}"` : "";
 			return `<button type="button" role="radio" data-value="${name}"${color ? ` style="--_c:var(--color-${x})" aria-label="${name}${off ? " (품절)" : ""}"` : ` data-price="${x}"${off ? ` aria-label="${name} (품절)"` : ""}`} aria-checked="${on_}" tabindex="${on_ ? 0 : -1}"${off ? " aria-disabled=\"true\"" : ""}${forced}>${color ? "" : name}</button>`;
@@ -17712,7 +17723,7 @@
 			state: "default",
 			...p
 		}, off = v.state === "disabled";
-		return `<div ${attrs$7("add-to-cart", v)} data-ui="add-to-cart"><button type="button" class="ui-button ui-add-to-cart__button" data-variant="primary" data-size="m" data-icon="start"${v.state === "hover" ? " data-state=\"hover\"" : ""}${off ? " data-state=\"disabled\" disabled" : ""}>${icon$10("cart")}${off ? "품절" : "담기"}</button><div class="ui-number-stepper ui-add-to-cart__qty"><button type="button" aria-label="하나 빼기">${icon$10("trash")}</button><input readonly value="1" aria-label="담은 수량"><button type="button" aria-label="하나 더 담기">${icon$10("plus")}</button></div></div>`;
+		return `<div ${attrs$8("add-to-cart", v)} data-ui="add-to-cart"><button type="button" class="ui-button ui-add-to-cart__button" data-variant="primary" data-size="m" data-icon="start"${v.state === "hover" ? " data-state=\"hover\"" : ""}${off ? " data-state=\"disabled\" disabled" : ""}>${icon$10("cart")}${off ? "품절" : "담기"}</button><div class="ui-number-stepper ui-add-to-cart__qty"><button type="button" aria-label="하나 빼기">${icon$10("trash")}</button><input readonly value="1" aria-label="담은 수량"><button type="button" aria-label="하나 더 담기">${icon$10("plus")}</button></div></div>`;
 	};
 	var qty = (cls, n, label, off) => `<div class="ui-number-stepper ${cls}" data-ui="number-stepper" data-min="1" data-max="9"${off ? " data-state=\"disabled\"" : ""}><button type="button" aria-label="하나 줄이기"${off ? " disabled" : ""}>${icon$10("minus", "s")}</button><input inputmode="numeric" value="${n}" aria-label="${label}"${off ? " disabled" : ""}><button type="button" aria-label="하나 늘리기"${off ? " disabled" : ""}>${icon$10("plus", "s")}</button></div>`;
 	var cartItem = (p = {}, g = goods.print, n = 1) => {
@@ -17720,7 +17731,7 @@
 			state: "default",
 			...p
 		}, gone = v.state === "sold-out";
-		return `<div ${attrs$7("cart-item", v)} data-ui="cart-item" data-price="${g.price}"><span class="ui-cart-item__pic">${g.pic()}</span><span class="ui-cart-item__body"><b class="ui-cart-item__name">${g.name}</b><output class="ui-cart-item__price">${gone ? "품절" : won$1(g.price * n)}</output></span>${qty("ui-cart-item__qty", n, `${g.name} 수량`, gone)}<button type="button" class="ui-cart-item__remove" aria-label="${g.name} 빼기">${icon$10("close", "s")}</button><span class="ui-cart-item__undo"><span>${g.name}을 뺐습니다</span><button type="button">되돌리기</button></span></div>`;
+		return `<div ${attrs$8("cart-item", v)} data-ui="cart-item" data-price="${g.price}"><span class="ui-cart-item__pic">${g.pic()}</span><span class="ui-cart-item__body"><b class="ui-cart-item__name">${g.name}</b><output class="ui-cart-item__price">${gone ? "품절" : won$1(g.price * n)}</output></span>${qty("ui-cart-item__qty", n, `${g.name} 수량`, gone)}<button type="button" class="ui-cart-item__remove" aria-label="${g.name} 빼기">${icon$10("close", "s")}</button><span class="ui-cart-item__undo"><span>${g.name}을 뺐습니다</span><button type="button">되돌리기</button></span></div>`;
 	};
 	var SHIP = 3e3;
 	var FREE_FROM = 3e4;
@@ -17740,7 +17751,7 @@
 			...p
 		};
 		const b = bill(v.shipping === "free" ? Math.max(goodsSum, 36e3) : goodsSum, v.discount === "true");
-		return `<dl ${attrs$7("price-summary", v)} data-ui="price-summary"><div data-row="goods"><dt>상품 금액</dt><dd>${won$1(b.goods)}</dd></div><div data-row="shipping"><dt>배송비</dt><dd>${b.ship ? won$1(b.ship) : "무료"}</dd></div><div data-row="discount"><dt>쿠폰 할인</dt><dd>-${won$1(b.off)}</dd></div><div class="ui-price-summary__total" data-row="total"><dt>결제 금액</dt><dd aria-live="polite">${won$1(b.total)}</dd></div></dl>`;
+		return `<dl ${attrs$8("price-summary", v)} data-ui="price-summary"><div data-row="goods"><dt>상품 금액</dt><dd>${won$1(b.goods)}</dd></div><div data-row="shipping"><dt>배송비</dt><dd>${b.ship ? won$1(b.ship) : "무료"}</dd></div><div data-row="discount"><dt>쿠폰 할인</dt><dd>-${won$1(b.off)}</dd></div><div class="ui-price-summary__total" data-row="total"><dt>결제 금액</dt><dd aria-live="polite">${won$1(b.total)}</dd></div></dl>`;
 	};
 	var CODE = "WELCOME10";
 	var couponField = (p = {}) => {
@@ -17748,7 +17759,7 @@
 			state: "default",
 			...p
 		}, id = UI.uid("coupon"), err = v.state === "error";
-		return `<div ${attrs$7("coupon-field", v)} data-ui="coupon-field" data-code="${CODE}"><label class="ui-label" for="${id}">쿠폰 코드</label><div class="ui-coupon-field__row"><input class="ui-input" id="${id}" type="text" placeholder="코드 넣기" autocomplete="off" spellcheck="false"${err ? " value=\"SPRING\" aria-invalid=\"true\"" : ""}><button type="button" class="ui-button">적용</button></div><div class="ui-coupon-field__applied">${icon$10("checkout-ticket")}<b>${CODE}</b><span>10% 할인</span><button type="button" aria-label="쿠폰 빼기">${icon$10("close", "s")}</button></div><span class="ui-help" aria-live="polite"${err ? " data-tone=\"error\"" : ""}>${err ? icon$10("alert", "s") + "쓸 수 없는 코드입니다" : v.state === "applied" ? icon$10("check", "s") + "10% 할인을 적용했습니다" : `견본 코드 ${CODE}`}</span></div>`;
+		return `<div ${attrs$8("coupon-field", v)} data-ui="coupon-field" data-code="${CODE}"><label class="ui-label" for="${id}">쿠폰 코드</label><div class="ui-coupon-field__row"><input class="ui-input" id="${id}" type="text" placeholder="코드 넣기" autocomplete="off" spellcheck="false"${err ? " value=\"SPRING\" aria-invalid=\"true\"" : ""}><button type="button" class="ui-button">적용</button></div><div class="ui-coupon-field__applied">${icon$10("checkout-ticket")}<b>${CODE}</b><span>10% 할인</span><button type="button" aria-label="쿠폰 빼기">${icon$10("close", "s")}</button></div><span class="ui-help" aria-live="polite"${err ? " data-tone=\"error\"" : ""}>${err ? icon$10("alert", "s") + "쓸 수 없는 코드입니다" : v.state === "applied" ? icon$10("check", "s") + "10% 할인을 적용했습니다" : `견본 코드 ${CODE}`}</span></div>`;
 	};
 	var stepNames = [
 		["cart", "장바구니"],
@@ -17762,7 +17773,7 @@
 			current: "cart",
 			...p
 		}, at = stepNames.findIndex((s) => s[0] === v.current);
-		return `<ol ${attrs$7("checkout-steps", v)} data-ui="checkout-steps">${stepNames.map(([id, ko], i) => {
+		return `<ol ${attrs$8("checkout-steps", v)} data-ui="checkout-steps">${stepNames.map(([id, ko], i) => {
 			const st = stepStatus(i, at);
 			return `<li data-step="${id}" data-status="${st}"><button type="button" class="ui-checkout-steps__step"${i === at ? " aria-current=\"step\"" : ""}${st === "todo" ? " disabled" : ""}><span class="ui-checkout-steps__mark"><i>${i + 1}</i>${icon$10("check", "s")}</span><span class="ui-checkout-steps__label">${ko}</span></button></li>`;
 		}).join("")}</ol>`;
@@ -17802,14 +17813,14 @@
 			state: "default",
 			...p
 		}, [ko, glyph, meta] = methods[v.type], off = v.state === "disabled";
-		return `<label ${attrs$7("payment-method", v)}><input type="radio" name="${name}" value="${v.type}"${v.selected === "true" ? " checked" : ""}${off ? " disabled" : ""}><span class="ui-payment-method__dot"></span>${icon$10(glyph)}<span class="ui-payment-method__name">${ko}</span><span class="ui-payment-method__meta">${off ? "점검 중" : meta}</span></label>`;
+		return `<label ${attrs$8("payment-method", v)}><input type="radio" name="${name}" value="${v.type}"${v.selected === "true" ? " checked" : ""}${off ? " disabled" : ""}><span class="ui-payment-method__dot"></span>${icon$10(glyph)}<span class="ui-payment-method__name">${ko}</span><span class="ui-payment-method__meta">${off ? "점검 중" : meta}</span></label>`;
 	};
 	var orderConfirmation = (p = {}) => {
 		const v = {
 			status: "received",
 			...p
 		}, wait = v.status === "awaiting-payment";
-		return `<section ${attrs$7("order-confirmation", v)} data-ui="order-confirmation" aria-label="주문 결과"><span class="ui-order-confirmation__mark">${icon$10(wait ? "clock" : "check")}</span><h3 class="ui-order-confirmation__title">${wait ? "입금을 기다리고 있습니다" : "주문이 접수되었습니다"}</h3><p class="ui-order-confirmation__no">주문 번호<b>2612-0412</b><button type="button" aria-label="주문 번호 복사">${icon$10("copy", "s")}</button></p></section>`;
+		return `<section ${attrs$8("order-confirmation", v)} data-ui="order-confirmation" aria-label="주문 결과"><span class="ui-order-confirmation__mark">${icon$10(wait ? "clock" : "check")}</span><h3 class="ui-order-confirmation__title">${wait ? "입금을 기다리고 있습니다" : "주문이 접수되었습니다"}</h3><p class="ui-order-confirmation__no">주문 번호<b>2612-0412</b><button type="button" aria-label="주문 번호 복사">${icon$10("copy", "s")}</button></p></section>`;
 	};
 	var checkout = {
 		id: "checkout",
@@ -18611,7 +18622,7 @@
 		show();
 	});
 	// src/lib/ui/topics/ai.ts
-	var { icon: icon$9, attrs: attrs$6, esc: esc$2, $: $$9, $$: $$$7, on: on$9 } = UI;
+	var { icon: icon$9, attrs: attrs$7, esc: esc$2, $: $$9, $$: $$$7, on: on$9 } = UI;
 	var Q = "1층 면적 합계 알려줘";
 	var A = "1층 바닥 면적은 412.6㎡입니다. 계단실 18.2㎡와 승강기 홀 9.4㎡를 넣었고, 바깥 테라스는 뺐습니다.";
 	var VERSIONS = [
@@ -18644,26 +18655,26 @@
 	};
 	var promptInput = (p) => {
 		const filled = p.state !== "empty", running = p.state === "running";
-		return `<div ${attrs$6("prompt-input", p)}>${p["has-target"] === "true" ? `<div class="ui-prompt-input__targets"><span class="ui-prompt-input__target">${icon$9("box")}1층 평면<button type="button" aria-label="1층 평면 빼기">${icon$9("close")}</button></span></div>` : ""}<textarea rows="1" aria-label="질문" placeholder="무엇이든 물어보세요">${filled && !running ? Q : ""}</textarea><div class="ui-prompt-input__foot">${ib("ui-prompt-input__tool", "paperclip", "파일 붙이기")}<span class="ui-prompt-input__say" data-say>${running ? "답하는 중" : "Enter 보내기"}</span>${running ? ib("ui-prompt-input__send", "stop", "멈추기", " data-stop") : ib("ui-prompt-input__send", "arrow-up", "보내기", filled ? "" : " disabled")}</div></div>`;
+		return `<div ${attrs$7("prompt-input", p)}>${p["has-target"] === "true" ? `<div class="ui-prompt-input__targets"><span class="ui-prompt-input__target">${icon$9("box")}1층 평면<button type="button" aria-label="1층 평면 빼기">${icon$9("close")}</button></span></div>` : ""}<textarea rows="1" aria-label="질문" placeholder="무엇이든 물어보세요">${filled && !running ? Q : ""}</textarea><div class="ui-prompt-input__foot">${ib("ui-prompt-input__tool", "paperclip", "파일 붙이기")}<span class="ui-prompt-input__say" data-say>${running ? "답하는 중" : "Enter 보내기"}</span>${running ? ib("ui-prompt-input__send", "stop", "멈추기", " data-stop") : ib("ui-prompt-input__send", "arrow-up", "보내기", filled ? "" : " disabled")}</div></div>`;
 	};
-	var thinking = (p, text = THOUGHT) => `<details ${attrs$6("thinking-indicator", p)}><summary>${p.state === "thinking" ? "<i class=\"ui-thinking-indicator__spin\" aria-hidden=\"true\"></i><span data-word>생각하는 중</span>" : `${icon$9("chevron-right")}<span data-word>4초 동안 생각함</span>`}<span class="ui-mono" data-sec>${p.state === "thinking" ? "2초" : ""}</span></summary><p>${text}</p></details>`;
-	var streaming = (p) => `<div ${attrs$6("streaming-response", p)}><p class="ui-streaming-response__text"><span data-text>${p.state === "streaming" ? A.slice(0, 34) : p.state === "stopped" ? A.slice(0, 40) : A}</span><i class="ui-streaming-response__caret" aria-hidden="true"></i></p><div class="ui-streaming-response__foot">${p.state === "streaming" ? `${stateTag("running")}<button type="button" class="ui-streaming-response__act" data-stop>${icon$9("stop")}멈추기</button>` : p.state === "stopped" ? `${stateTag("stopped")}<button type="button" class="ui-streaming-response__act" data-go>이어 쓰기</button>` : `<button type="button" class="ui-streaming-response__act" data-go>${icon$9("refresh")}다시 받기</button>`}</div></div>`;
+	var thinking = (p, text = THOUGHT) => `<details ${attrs$7("thinking-indicator", p)}><summary>${p.state === "thinking" ? "<i class=\"ui-thinking-indicator__spin\" aria-hidden=\"true\"></i><span data-word>생각하는 중</span>" : `${icon$9("chevron-right")}<span data-word>4초 동안 생각함</span>`}<span class="ui-mono" data-sec>${p.state === "thinking" ? "2초" : ""}</span></summary><p>${text}</p></details>`;
+	var streaming = (p) => `<div ${attrs$7("streaming-response", p)}><p class="ui-streaming-response__text"><span data-text>${p.state === "streaming" ? A.slice(0, 34) : p.state === "stopped" ? A.slice(0, 40) : A}</span><i class="ui-streaming-response__caret" aria-hidden="true"></i></p><div class="ui-streaming-response__foot">${p.state === "streaming" ? `${stateTag("running")}<button type="button" class="ui-streaming-response__act" data-stop>${icon$9("stop")}멈추기</button>` : p.state === "stopped" ? `${stateTag("stopped")}<button type="button" class="ui-streaming-response__act" data-go>이어 쓰기</button>` : `<button type="button" class="ui-streaming-response__act" data-go>${icon$9("refresh")}다시 받기</button>`}</div></div>`;
 	var suggestions = [
 		["면적 합계", "1층 면적 합계 알려줘"],
 		["법규 검토", "이 대지에 걸리는 법규 뽑아줘"],
 		["도면 정리", "도면 이름을 번호 순으로 정리해줘"]
 	];
-	var suggested = (p) => `<div ${attrs$6("suggested-prompts", p)} role="group" aria-label="추천 질문">${suggestions.map(([t, q]) => `<button type="button" class="ui-suggested-prompts__item" data-q="${q}">${p.layout === "list" ? icon$9("arrow-up-right") : ""}<span>${p.layout === "list" ? q : t}</span></button>`).join("")}</div>`;
-	var regenerate = (p, n = 2) => `<div ${attrs$6("regenerate", p)}><p class="ui-regenerate__text" data-text>${VERSIONS[p.versions === "many" ? n - 1 : 0]}</p><div class="ui-regenerate__foot">${ib("ui-regenerate__act", "copy", "복사")}${ib("ui-regenerate__act", "refresh", "다시 만들기", " data-again")}${p.versions === "many" ? `<span class="ui-regenerate__pager">${ib("ui-regenerate__act", "chevron-left", "앞 답", " data-prev")}<span class="ui-mono" data-at>${n}/${n}</span>${ib("ui-regenerate__act", "chevron-right", "다음 답", " data-next")}</span>` : ""}</div></div>`;
+	var suggested = (p) => `<div ${attrs$7("suggested-prompts", p)} role="group" aria-label="추천 질문">${suggestions.map(([t, q]) => `<button type="button" class="ui-suggested-prompts__item" data-q="${q}">${p.layout === "list" ? icon$9("arrow-up-right") : ""}<span>${p.layout === "list" ? q : t}</span></button>`).join("")}</div>`;
+	var regenerate = (p, n = 2) => `<div ${attrs$7("regenerate", p)}><p class="ui-regenerate__text" data-text>${VERSIONS[p.versions === "many" ? n - 1 : 0]}</p><div class="ui-regenerate__foot">${ib("ui-regenerate__act", "copy", "복사")}${ib("ui-regenerate__act", "refresh", "다시 만들기", " data-again")}${p.versions === "many" ? `<span class="ui-regenerate__pager">${ib("ui-regenerate__act", "chevron-left", "앞 답", " data-prev")}<span class="ui-mono" data-at>${n}/${n}</span>${ib("ui-regenerate__act", "chevron-right", "다음 답", " data-next")}</span>` : ""}</div></div>`;
 	var sources = [["건축법 시행령 제119조", "법령"], ["설계 지침 12쪽", "지침"]];
 	var citations = (p) => {
 		const mark = (n) => p.style === "source" ? `<button type="button" class="ui-citations__chip" data-n="${n}" aria-pressed="false">${sources[n - 1][1]}</button>` : `<button type="button" class="ui-citations__mark ui-mono" data-n="${n}" aria-pressed="false" aria-label="출처 ${n}">${n}</button>`;
-		return `<div ${attrs$6("citations", p)}><p>바닥 면적에는 계단실을 넣습니다${mark(1)} 테라스는 지붕이 없으면 뺍니다${mark(2)}</p><ol class="ui-citations__list">${sources.map(([t, k], i) => `<li data-n="${i + 1}"><span class="ui-citations__n ui-mono">${i + 1}</span><span>${t}</span><i>${k}</i></li>`).join("")}</ol></div>`;
+		return `<div ${attrs$7("citations", p)}><p>바닥 면적에는 계단실을 넣습니다${mark(1)} 테라스는 지붕이 없으면 뺍니다${mark(2)}</p><ol class="ui-citations__list">${sources.map(([t, k], i) => `<li data-n="${i + 1}"><span class="ui-citations__n ui-mono">${i + 1}</span><span>${t}</span><i>${k}</i></li>`).join("")}</ol></div>`;
 	};
-	var feedback = (p) => `<div ${attrs$6("response-feedback", p)} role="group" aria-label="이 답 평가">${ib("ui-response-feedback__btn", "thumb-up", "좋은 답", ` data-k="up" aria-pressed="${p.state === "up"}"`)}${ib("ui-response-feedback__btn", "thumb-down", "아쉬운 답", ` data-k="down" aria-pressed="${p.state === "down"}"`)}${ib("ui-response-feedback__btn", "copy", "복사", " data-k=\"copy\"")}</div>`;
-	var editPrompt = (p, q = Q) => p.state === "editing" ? `<div ${attrs$6("edit-prompt", p)}><textarea class="ui-edit-prompt__field" rows="2" aria-label="질문 고치기">${esc$2(q)}</textarea><div class="ui-edit-prompt__foot"><button type="button" class="ui-button" data-size="s" data-cancel>취소</button><button type="button" class="ui-button" data-variant="primary" data-size="s" data-send>보내기</button></div></div>` : `<div ${attrs$6("edit-prompt", p)}><p class="ui-edit-prompt__bubble" data-q>${esc$2(q)}</p>${ib("ui-edit-prompt__edit", "edit", "질문 고치기", " data-edit")}</div>`;
+	var feedback = (p) => `<div ${attrs$7("response-feedback", p)} role="group" aria-label="이 답 평가">${ib("ui-response-feedback__btn", "thumb-up", "좋은 답", ` data-k="up" aria-pressed="${p.state === "up"}"`)}${ib("ui-response-feedback__btn", "thumb-down", "아쉬운 답", ` data-k="down" aria-pressed="${p.state === "down"}"`)}${ib("ui-response-feedback__btn", "copy", "복사", " data-k=\"copy\"")}</div>`;
+	var editPrompt = (p, q = Q) => p.state === "editing" ? `<div ${attrs$7("edit-prompt", p)}><textarea class="ui-edit-prompt__field" rows="2" aria-label="질문 고치기">${esc$2(q)}</textarea><div class="ui-edit-prompt__foot"><button type="button" class="ui-button" data-size="s" data-cancel>취소</button><button type="button" class="ui-button" data-variant="primary" data-size="s" data-send>보내기</button></div></div>` : `<div ${attrs$7("edit-prompt", p)}><p class="ui-edit-prompt__bubble" data-q>${esc$2(q)}</p>${ib("ui-edit-prompt__edit", "edit", "질문 고치기", " data-edit")}</div>`;
 	var chip = (name, size, glyph = "file", state = "done") => `<span class="ui-file-attachment__chip" data-state="${state}">${icon$9(glyph)}<span class="ui-file-attachment__name">${esc$2(name)}</span><i class="ui-mono">${size}</i><button type="button" aria-label="${esc$2(name)} 빼기">${icon$9("close")}</button>${state === "uploading" ? "<span class=\"ui-file-attachment__bar\" style=\"--_at:45%\"></span>" : ""}</span>`;
-	var attachment = (p) => `<div ${attrs$6("file-attachment", p)}><div class="ui-file-attachment__chips">${chip("현장 사진.jpg", "1.8MB", "image")}${p.state === "uploading" ? chip("평면도.pdf", "2.4MB", "file", "uploading") : ""}</div><textarea rows="1" aria-label="질문" placeholder="파일에 대해 물어보세요"></textarea><div class="ui-file-attachment__foot">${ib("ui-file-attachment__add", "paperclip", "파일 붙이기")}<span class="ui-file-attachment__hint">끌어다 놓아도 됩니다</span></div><span class="ui-file-attachment__drop" aria-hidden="true">${icon$9("upload")}여기에 놓기</span></div>`;
+	var attachment = (p) => `<div ${attrs$7("file-attachment", p)}><div class="ui-file-attachment__chips">${chip("현장 사진.jpg", "1.8MB", "image")}${p.state === "uploading" ? chip("평면도.pdf", "2.4MB", "file", "uploading") : ""}</div><textarea rows="1" aria-label="질문" placeholder="파일에 대해 물어보세요"></textarea><div class="ui-file-attachment__foot">${ib("ui-file-attachment__add", "paperclip", "파일 붙이기")}<span class="ui-file-attachment__hint">끌어다 놓아도 됩니다</span></div><span class="ui-file-attachment__drop" aria-hidden="true">${icon$9("upload")}여기에 놓기</span></div>`;
 	var STEPS = [
 		"평면도 열기",
 		"방 이름 읽기",
@@ -18704,7 +18715,7 @@
 			]
 		}[p.state];
 		const doneN = st.filter((s) => s === "done").length;
-		return `<div ${attrs$6("agent-steps", p)}><header><b>면적 표 만들기</b><span class="ui-mono" data-count>${doneN}/${STEPS.length}</span>${p.state === "running" ? UI.tag("info", "하는 중") : stateTag(p.state)}</header><ol>${STEPS.map((t, i) => stepRow(t, st[i], st[i] === "done" ? `${(.6 + i * .3).toFixed(1)}초` : "")).join("")}</ol></div>`;
+		return `<div ${attrs$7("agent-steps", p)}><header><b>면적 표 만들기</b><span class="ui-mono" data-count>${doneN}/${STEPS.length}</span>${p.state === "running" ? UI.tag("info", "하는 중") : stateTag(p.state)}</header><ol>${STEPS.map((t, i) => stepRow(t, st[i], st[i] === "done" ? `${(.6 + i * .3).toFixed(1)}초` : "")).join("")}</ol></div>`;
 	};
 	var ai = {
 		id: "ai",
@@ -23021,12 +23032,12 @@
 		100,
 		200
 	];
-	var f$2 = (n) => Math.round(n * 100) / 100;
+	var f$4 = (n) => Math.round(n * 100) / 100;
 	var pen = (base, scale = BASE, rule = "B") => {
 		const k = rule === "A" ? BASE / scale : Math.sqrt(BASE / scale);
 		return Math.min(CAP, Math.max(FLOOR, Math.round(base * k * 1e3) / 1e3));
 	};
-	var penK = (scale = BASE, rule = "B") => f$2(rule === "A" ? BASE / scale : Math.sqrt(BASE / scale));
+	var penK = (scale = BASE, rule = "B") => f$4(rule === "A" ? BASE / scale : Math.sqrt(BASE / scale));
 	var role$2 = (name, d) => {
 		try {
 			const v = parseFloat(getComputedStyle(roleHost()).getPropertyValue(name));
@@ -23040,7 +23051,7 @@
 		const m = fits.length ? fits[fits.length - 1] : BAR_M[0];
 		return {
 			m,
-			mm: f$2(m * 1e3 / scale),
+			mm: f$4(m * 1e3 / scale),
 			short: m * 1e3 / scale < min
 		};
 	};
@@ -23056,10 +23067,10 @@
 		frame: "cut",
 		cell: "cut"
 	};
-	var line = (d, tier = "outline", extra = "") => `<path class="draw-ln" d="${d}" style="--_w:var(--draw-weight-${tier});--_c:var(--draw-line-${COLOUR[tier] || "outline"})"${extra ? " " + extra : ""}/>`;
-	var text$1 = (x, y, s, size = "note", extra = "") => `<text class="draw-tx" x="${f$2(x)}" y="${f$2(y)}" style="font-size:calc(var(--draw-text-${size}) * 1px)"${extra ? " " + extra : ""}>${s}</text>`;
+	var line$1 = (d, tier = "outline", extra = "") => `<path class="draw-ln" d="${d}" style="--_w:var(--draw-weight-${tier});--_c:var(--draw-line-${COLOUR[tier] || "outline"})"${extra ? " " + extra : ""}/>`;
+	var text$1 = (x, y, s, size = "note", extra = "") => `<text class="draw-tx" x="${f$4(x)}" y="${f$4(y)}" style="font-size:calc(var(--draw-text-${size}) * 1px)"${extra ? " " + extra : ""}>${s}</text>`;
 	var rect = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}z`;
-	var contours = (ys, tier) => ys.map((y, i) => line(`M-20 ${y}C40 ${y - 9} 110 ${y + 11} 220 ${y - 5}`, i % 5 === 0 ? "faint" : tier)).join("");
+	var contours = (ys, tier) => ys.map((y, i) => line$1(`M-20 ${y}C40 ${y - 9} 110 ${y + 11} 220 ${y - 5}`, i % 5 === 0 ? "faint" : tier)).join("");
 	var tree = (x, y, r = 2.2) => `<circle class="draw-fill" cx="${x}" cy="${y}" r="${r}" style="--_f:var(--draw-planting)"/>`;
 	var site = () => `<rect class="draw-fill" x="-60" y="-60" width="320" height="250" style="--_f:var(--draw-ground)"/>
     <path class="draw-fill" d="M34 20L176 14L184 98L40 102Z" style="--_f:var(--draw-site)"/>
@@ -23081,7 +23092,7 @@
 		128,
 		136
 	], "hair")}
-    ${line("M-20 108L220 108", "grey")}${line("M-20 116L220 116", "grey")}${line("M14 -20L14 108", "grey")}${line("M22 -20L22 108", "grey")}
+    ${line$1("M-20 108L220 108", "grey")}${line$1("M-20 116L220 116", "grey")}${line$1("M14 -20L14 108", "grey")}${line$1("M22 -20L22 108", "grey")}
     <path class="draw-fill" d="${rect(62, 36, 88, 48)}" style="--_f:var(--draw-platform)"/>
     <ellipse class="draw-fill" cx="160" cy="34" rx="9" ry="5" style="--_f:var(--draw-water)"/>
     ${[
@@ -23093,7 +23104,7 @@
 		[168, 76]
 	].map(([x, y]) => tree(x, y)).join("")}
     <path class="draw-fill" d="${rect(70, 42, 70, 36)}" style="--_f:var(--draw-fill-room)"/>
-    ${line(rect(70, 42, 70, 36), "cut")}${line("M94 42V78M116 42V78M116 60H140", "opening")}
+    ${line$1(rect(70, 42, 70, 36), "cut")}${line$1("M94 42V78M116 42V78M116 60H140", "opening")}
     <path class="draw-edge" d="M34 20L176 14L184 98L40 102Z"/>`;
 	var W = .67;
 	var walls = [
@@ -23170,17 +23181,17 @@
 		80,
 		120,
 		160
-	].map((x) => line(`M${x} 18V106`, "hair", "stroke-dasharray=\"4 1 1 1\"")).join("")}
+	].map((x) => line$1(`M${x} 18V106`, "hair", "stroke-dasharray=\"4 1 1 1\"")).join("")}
     ${[
 		30,
 		62,
 		94
-	].map((y) => line(`M28 ${y}H172`, "hair", "stroke-dasharray=\"4 1 1 1\"")).join("")}
+	].map((y) => line$1(`M28 ${y}H172`, "hair", "stroke-dasharray=\"4 1 1 1\"")).join("")}
     <path class="draw-fill" d="${rect(40, 30, 120, 64)}" style="--_f:var(--draw-fill-room)"/>
     ${walls.map(([x, y, w, h]) => `<path class="draw-poche" d="${rect(x, y, w, h)}"/>`).join("")}
-    ${line("M80 56A6 6 0 0 1 86 62M120 52A6 6 0 0 0 114 58M136 62A6 6 0 0 0 142 56", "opening")}
-    ${line("M52 30V31M68 30V31M92 30V31M108 30V31M132 30V31M148 30V31", "opening")}
-    ${line("M40 101H160", "faint")}${line("M96 94V101M104 94V101", "faint")}`;
+    ${line$1("M80 56A6 6 0 0 1 86 62M120 52A6 6 0 0 0 114 58M136 62A6 6 0 0 0 142 56", "opening")}
+    ${line$1("M52 30V31M68 30V31M92 30V31M108 30V31M132 30V31M148 30V31", "opening")}
+    ${line$1("M40 101H160", "faint")}${line$1("M96 94V101M104 94V101", "faint")}`;
 	var section$1 = () => `<rect class="draw-fill" x="-60" y="70" width="320" height="8" style="--_f:var(--draw-line-hair)"/>
     ${[56, 42].map((y) => [
 		50,
@@ -23190,7 +23201,7 @@
 		114,
 		130,
 		146
-	].map((x) => line(rect(x, y + 3, 8, 8), "elevation")).join("")).join("")}
+	].map((x) => line$1(rect(x, y + 3, 8, 8), "elevation")).join("")).join("")}
     ${[
 		50,
 		66,
@@ -23199,7 +23210,7 @@
 		114,
 		130,
 		146
-	].map((x) => line(rect(x, 59, 8, 8), "elevation")).join("")}
+	].map((x) => line$1(rect(x, 59, 8, 8), "elevation")).join("")}
     ${[
 		[
 			40,
@@ -23238,7 +23249,7 @@
 			42
 		]
 	].map(([x, y, w, h]) => `<path class="draw-poche" d="${rect(x, y, w, h)}"/>`).join("")}
-    ${line("M-20 70H220", "cut")}`;
+    ${line$1("M-20 70H220", "cut")}`;
 	var GROUNDS = {
 		site: {
 			draw: site,
@@ -23293,9 +23304,9 @@
 		if (z) {
 			const zz = z === "fit" ? 1 : +z;
 			UI.draw.lastZoom = zz;
-			zoomed = ` width="${f$2(view[2] * zz * PX)}" height="${f$2(view[3] * zz * PX)}" data-zoom="${zz}"`;
+			zoomed = ` width="${f$4(view[2] * zz * PX)}" height="${f$4(view[3] * zz * PX)}" data-zoom="${zz}"`;
 		}
-		return `<svg class="draw-sheet${zoomed ? " draw-sheet--zoomed" : ""}"${zoomed} data-draw-theme="${o.theme || "paper"}" viewBox="${view.map(f$2).join(" ")}" preserveAspectRatio="xMidYMid meet" style="--_k:${penK(scale, rule)}" role="img" aria-label="${o.label || g.ko}"><g class="draw-ground" aria-hidden="true">${g.draw()}</g>${marks}</svg>`;
+		return `<svg class="draw-sheet${zoomed ? " draw-sheet--zoomed" : ""}"${zoomed} data-draw-theme="${o.theme || "paper"}" viewBox="${view.map(f$4).join(" ")}" preserveAspectRatio="xMidYMid meet" style="--_k:${penK(scale, rule)}" role="img" aria-label="${o.label || g.ko}"><g class="draw-ground" aria-hidden="true">${g.draw()}</g>${marks}</svg>`;
 	};
 	UI.draw = {
 		PT,
@@ -23307,11 +23318,11 @@
 		pen,
 		penK,
 		barLength,
-		line,
+		line: line$1,
 		text: text$1,
 		rect,
 		sheet,
-		f: f$2,
+		f: f$4,
 		labels: {
 			theme: "도면 테마",
 			paper: "밝은 종이",
@@ -23325,12 +23336,12 @@
 		}
 	};
 	// src/lib/drawing/topics/orient.ts
-	var { attrs: attrs$5 } = UI;
-	var D$4 = UI.draw;
+	var { attrs: attrs$6 } = UI;
+	var D$5 = UI.draw;
 	var north = (p, x, y) => {
 		const shape = p.form === "firm" ? "<g class=\"draw-north-arrow__block\"><circle r=\"6\"/><path d=\"M0 6V-6\"/><path class=\"draw-north-arrow__head\" d=\"M0 -6L2.2 3L0 1.6Z\"/></g>" : "<circle class=\"draw-north-arrow__ring\"/><rect class=\"draw-north-arrow__bar\"/>";
 		const letter = p.letter === "true" ? "<text class=\"draw-tx draw-north-arrow__n\" data-anchor=\"middle\" x=\"0\" y=\"0\">N</text>" : "";
-		return `<g ${attrs$5("north-arrow", p)} data-mark transform="translate(${x} ${y}) rotate(${+p.rotation || 0})">${shape}${letter}</g>`;
+		return `<g ${attrs$6("north-arrow", p)} data-mark transform="translate(${x} ${y}) rotate(${+p.rotation || 0})">${shape}${letter}</g>`;
 	};
 	var orient = {
 		id: "orient",
@@ -23368,7 +23379,7 @@
 						"15",
 						"90"
 					],
-					theme: D$4.THEMES
+					theme: D$5.THEMES
 				},
 				labels: {
 					form: "모양",
@@ -23396,7 +23407,7 @@
 					"draw/mark-ink",
 					"draw/paper"
 				],
-				render: (p) => D$4.sheet({
+				render: (p) => D$5.sheet({
 					ground: "site",
 					view: [
 						150,
@@ -23447,7 +23458,7 @@
 						"web",
 						"cad-sheet"
 					],
-					theme: D$4.THEMES
+					theme: D$5.THEMES
 				},
 				labels: {
 					1200: "1:1200",
@@ -23473,7 +23484,7 @@
 					"draw/mark-ink",
 					"draw/ink"
 				],
-				render: (p) => p.medium === "cad-sheet" ? D$4.sheet({
+				render: (p) => p.medium === "cad-sheet" ? D$5.sheet({
 					ground: "site",
 					view: [
 						88,
@@ -23484,7 +23495,7 @@
 					theme: p.theme,
 					scale: +p.scale,
 					label: "CAD 도면의 축척 글자"
-				}, bar(p, 90, 28)) : D$4.sheet({
+				}, bar(p, 90, 28)) : D$5.sheet({
 					ground: "site",
 					view: [
 						82,
@@ -23535,7 +23546,7 @@
 						"2000",
 						"300"
 					],
-					theme: D$4.THEMES
+					theme: D$5.THEMES
 				},
 				labels: {
 					corner: "모서리",
@@ -23564,21 +23575,21 @@
 					"draw/text-bar",
 					"draw/mark-ink"
 				],
-				render: (p) => D$4.sheet({
+				render: (p) => D$5.sheet({
 					ground: "site",
 					view: PAIR_VIEW,
 					theme: p.theme,
 					scale: +p.scale,
 					label: "도면 모서리의 방위·축척 세트"
-				}, D$4.line(D$4.rect(...PAIR_VIEW), "opening") + pair(p))
+				}, D$5.line(D$5.rect(...PAIR_VIEW), "opening") + pair(p))
 			}
 		]
 	};
 	var bar = (p, x, y) => {
 		const s = +p.scale || 1200;
-		if (p.medium === "cad-sheet") return `<g ${attrs$5("scale-bar", p)} data-mark transform="translate(${x} ${y})"><text class="draw-tx draw-scale-bar__ratio" x="0" y="0">SCALE : 1/${s}</text></g>`;
-		const L = D$4.barLength(s);
-		return `<g ${attrs$5("scale-bar", p)} data-mark transform="translate(${x} ${y})" style="--_L:${L.mm}"><rect class="draw-scale-bar__line"/><rect class="draw-scale-bar__tick"/><rect class="draw-scale-bar__tick" data-end="end"/><text class="draw-tx draw-scale-bar__fig" data-anchor="middle" x="0" y="0">0</text><text class="draw-tx draw-scale-bar__fig" data-anchor="middle" data-end="end" x="0" y="0">${L.m} m</text></g>`;
+		if (p.medium === "cad-sheet") return `<g ${attrs$6("scale-bar", p)} data-mark transform="translate(${x} ${y})"><text class="draw-tx draw-scale-bar__ratio" x="0" y="0">SCALE : 1/${s}</text></g>`;
+		const L = D$5.barLength(s);
+		return `<g ${attrs$6("scale-bar", p)} data-mark transform="translate(${x} ${y})" style="--_L:${L.mm}"><rect class="draw-scale-bar__line"/><rect class="draw-scale-bar__tick"/><rect class="draw-scale-bar__tick" data-end="end"/><text class="draw-tx draw-scale-bar__fig" data-anchor="middle" x="0" y="0">0</text><text class="draw-tx draw-scale-bar__fig" data-anchor="middle" data-end="end" x="0" y="0">${L.m} m</text></g>`;
 	};
 	var PAIR_VIEW = [
 		62,
@@ -23595,7 +23606,7 @@
 			}
 		};
 		const d = role("size-north-deck", 6), gap = role("size-pair-gap", 2.82), inset = role("size-inset", 3.53);
-		const L = D$4.barLength(+p.scale || 1200).mm;
+		const L = D$5.barLength(+p.scale || 1200).mm;
 		const only = p["bar-only"] === "true";
 		const w = only ? L : d + gap + L;
 		const [vx, vy, vw, vh] = PAIR_VIEW;
@@ -23607,7 +23618,7 @@
 			rotation: "0",
 			theme: p.theme
 		}, 0, 0);
-		return `<g ${attrs$5("north-scale-pair", p)} data-mark transform="translate(${D$4.f(left)} ${D$4.f(base)})">` + (only ? "" : `<g class="draw-north-scale-pair__arrow">${arrow}</g>`) + `<g class="draw-north-scale-pair__bar">${bar({
+		return `<g ${attrs$6("north-scale-pair", p)} data-mark transform="translate(${D$5.f(left)} ${D$5.f(base)})">` + (only ? "" : `<g class="draw-north-scale-pair__arrow">${arrow}</g>`) + `<g class="draw-north-scale-pair__bar">${bar({
 			scale: p.scale,
 			medium: "deck",
 			theme: p.theme
@@ -23616,13 +23627,13 @@
 	UI.draw.north = north;
 	UI.draw.bar = bar;
 	// src/lib/drawing/topics/marks.ts
-	var { attrs: attrs$4 } = UI;
-	var D$3 = UI.draw;
-	var numbered = (id, p, x, y, n) => `<g ${attrs$4(id, {
+	var { attrs: attrs$5 } = UI;
+	var D$4 = UI.draw;
+	var numbered = (id, p, x, y, n) => `<g ${attrs$5(id, {
 		...p,
 		number: String(n)
 	})} data-mark transform="translate(${x} ${y})"><circle class="${"draw-" + id}__dot"/><text class="draw-tx ${"draw-" + id}__fig" data-anchor="middle" x="0" y="0">${n}</text></g>`;
-	var mass = () => `<path class="draw-fill" d="${D$3.rect(70, 42, 70, 36)}" style="--_f:var(--draw-building)"/>`;
+	var mass = () => `<path class="draw-fill" d="${D$4.rect(70, 42, 70, 36)}" style="--_f:var(--draw-building)"/>`;
 	var STAGE_X = [
 		76,
 		85,
@@ -23640,10 +23651,10 @@
 			"next"
 		];
 		const done = p.state === "next" ? STAGE_X[1] : STAGE_X[2];
-		const pts = STAGE_X.map((x, i) => i === 2 ? `<g ${attrs$4("stage-point", p)} data-mark transform="translate(${x} ${STAGE_Y})"><circle class="draw-stage-point__dot"/></g>` : `<g class="draw-stage-point__other" data-state="${states[i]}" transform="translate(${x} ${STAGE_Y})"><circle class="draw-stage-point__dot"/></g>`).join("");
+		const pts = STAGE_X.map((x, i) => i === 2 ? `<g ${attrs$5("stage-point", p)} data-mark transform="translate(${x} ${STAGE_Y})"><circle class="draw-stage-point__dot"/></g>` : `<g class="draw-stage-point__other" data-state="${states[i]}" transform="translate(${x} ${STAGE_Y})"><circle class="draw-stage-point__dot"/></g>`).join("");
 		return `<path class="draw-stage-point__track" data-done="true" d="M${STAGE_X[0] - 6} ${STAGE_Y}H${done}"/><path class="draw-stage-point__track" d="M${done} ${STAGE_Y}H${STAGE_X[4] + 6}"/>${pts}`;
 	};
-	var entry = (p, x, y) => `<g ${attrs$4("entry-mark", p)} data-mark transform="translate(${x} ${y}) rotate(${+p.rotation || 0})"><rect class="draw-entry-mark__tri"/></g>`;
+	var entry = (p, x, y) => `<g ${attrs$5("entry-mark", p)} data-mark transform="translate(${x} ${y}) rotate(${+p.rotation || 0})"><rect class="draw-entry-mark__tri"/></g>`;
 	var marks = {
 		id: "marks",
 		ko: "번호와 표시",
@@ -23677,7 +23688,7 @@
 						"2",
 						"12"
 					],
-					theme: D$3.THEMES
+					theme: D$4.THEMES
 				},
 				labels: { number: "숫자" },
 				parts: {
@@ -23692,7 +23703,7 @@
 				],
 				render: (p) => {
 					const n = +p.number || 1;
-					return D$3.sheet({
+					return D$4.sheet({
 						ground: "site",
 						view: [
 							116,
@@ -23731,7 +23742,7 @@
 						"2",
 						"12"
 					],
-					theme: D$3.THEMES
+					theme: D$4.THEMES
 				},
 				labels: { number: "숫자" },
 				parts: {
@@ -23748,7 +23759,7 @@
 				],
 				render: (p) => {
 					const n = +p.number || 1;
-					return D$3.sheet({
+					return D$4.sheet({
 						ground: "site",
 						view: [
 							104,
@@ -23786,7 +23797,7 @@
 						"past",
 						"next"
 					],
-					theme: D$3.THEMES
+					theme: D$4.THEMES
 				},
 				labels: {
 					state: "상태",
@@ -23806,7 +23817,7 @@
 					"draw/line-secondary",
 					"draw/paper"
 				],
-				render: (p) => D$3.sheet({
+				render: (p) => D$4.sheet({
 					ground: "none",
 					view: [
 						70,
@@ -23850,7 +23861,7 @@
 						"180",
 						"270"
 					],
-					theme: D$3.THEMES
+					theme: D$4.THEMES
 				},
 				labels: {
 					kind: "종류",
@@ -23870,7 +23881,7 @@
 					"draw/size-deck-k",
 					"draw/mark-ink"
 				],
-				render: (p) => D$3.sheet({
+				render: (p) => D$4.sheet({
 					ground: "plan",
 					view: [
 						88,
@@ -23886,9 +23897,9 @@
 	};
 	UI.draw.mark = (kind, n, x = 0, y = 0, p = {}) => numbered(kind === "sequence" ? "sequence-mark" : "place-mark", p, x, y, n);
 	// src/lib/drawing/topics/labels.ts
-	var { attrs: attrs$3 } = UI;
-	var D$2 = UI.draw;
-	var tx$1 = (cls, x, y, s, more = "") => `<text class="draw-tx ${cls}" x="${D$2.f(x)}" y="${D$2.f(y)}"${more ? " " + more : ""}>${s}</text>`;
+	var { attrs: attrs$4 } = UI;
+	var D$3 = UI.draw;
+	var tx$2 = (cls, x, y, s, more = "") => `<text class="draw-tx ${cls}" x="${D$3.f(x)}" y="${D$3.f(y)}"${more ? " " + more : ""}>${s}</text>`;
 	var LEADERS = [{
 		name: "포장면",
 		dot: [114, 39.5],
@@ -23899,14 +23910,14 @@
 		row: 38
 	}];
 	var LEAD_COL = 126;
-	var leader = (p) => {
+	var leader$1 = (p) => {
 		const m = (x) => p.side === "left" ? 256 - x : x;
 		const col = m(LEAD_COL), anchor = p.side === "left" ? " data-anchor=\"end\"" : "";
 		const one = (l) => {
 			const [x, y] = [m(l.dot[0]), l.dot[1]];
-			return `<path class="draw-leader-label__line" d="${p.bend === "elbow" ? `M${x} ${y}V${l.row}H${col}` : `M${x} ${y}L${col} ${l.row}`}"/>` + (p.dot === "true" ? `<circle class="draw-leader-label__dot" cx="${x}" cy="${y}"/>` : "") + tx$1("draw-leader-label__name", col, l.row, l.name, anchor.trim());
+			return `<path class="draw-leader-label__line" d="${p.bend === "elbow" ? `M${x} ${y}V${l.row}H${col}` : `M${x} ${y}L${col} ${l.row}`}"/>` + (p.dot === "true" ? `<circle class="draw-leader-label__dot" cx="${x}" cy="${y}"/>` : "") + tx$2("draw-leader-label__name", col, l.row, l.name, anchor.trim());
 		};
-		return `<g ${attrs$3("leader-label", p)} data-mark>${LEADERS.map(one).join("")}</g>`;
+		return `<g ${attrs$4("leader-label", p)} data-mark>${LEADERS.map(one).join("")}</g>`;
 	};
 	var ROOMS = [
 		{
@@ -23963,9 +23974,9 @@
 	var room = (p) => {
 		const two = p.lines === "two";
 		let body;
-		if (p.mode === "number") body = ROOMS_SITE.map((r) => tx$1("draw-room-name__number", r.at[0], r.at[1], r.n, "data-anchor=\"middle\"")).join("") + `<g class="draw-room-name__list">${ROOMS_SITE.map((r, i) => `<text class="draw-tx draw-room-name__row" x="144" y="56" style="--_i:${i}">${r.n}  ${r.name}${two ? `<tspan class="draw-room-name__row-area">  ${r.area}</tspan>` : ""}</text>`).join("")}</g>`;
-		else body = ROOMS.slice(1, 3).map((r) => tx$1("draw-room-name__name", r.at[0], r.at[1], r.name, "data-anchor=\"middle\"") + (two ? tx$1("draw-room-name__area", r.at[0], r.at[1], r.area, "data-anchor=\"middle\"") : "")).join("");
-		return `<g ${attrs$3("room-name", p)} data-mark>${body}</g>`;
+		if (p.mode === "number") body = ROOMS_SITE.map((r) => tx$2("draw-room-name__number", r.at[0], r.at[1], r.n, "data-anchor=\"middle\"")).join("") + `<g class="draw-room-name__list">${ROOMS_SITE.map((r, i) => `<text class="draw-tx draw-room-name__row" x="144" y="56" style="--_i:${i}">${r.n}  ${r.name}${two ? `<tspan class="draw-room-name__row-area">  ${r.area}</tspan>` : ""}</text>`).join("")}</g>`;
+		else body = ROOMS.slice(1, 3).map((r) => tx$2("draw-room-name__name", r.at[0], r.at[1], r.name, "data-anchor=\"middle\"") + (two ? tx$2("draw-room-name__area", r.at[0], r.at[1], r.area, "data-anchor=\"middle\"") : "")).join("");
+		return `<g ${attrs$4("room-name", p)} data-mark>${body}</g>`;
 	};
 	var KEY_ROWS = {
 		site: {
@@ -24028,7 +24039,7 @@
 		const rows = (list || (KEY_SETS[p.rows] || KEY_SETS[5]).map((k) => KEY_ROWS[k])).map((r, i) => {
 			return `<g class="draw-key__row" data-kind="${r.kind}" style="--_i:${i % 3 + 1};--_c:${Math.floor(i / 3)}">${swatch(r)}<text class="draw-tx draw-key__text">${r.name}</text></g>`;
 		}).join("");
-		return `<g ${attrs$3("key", p)} data-mark transform="translate(${x} ${y})"><text class="draw-tx draw-key__head" data-w="bold">범례</text>${rows}</g>`;
+		return `<g ${attrs$4("key", p)} data-mark transform="translate(${x} ${y})"><text class="draw-tx draw-key__head" data-w="bold">범례</text>${rows}</g>`;
 	};
 	var PIC = {
 		x: 4,
@@ -24037,15 +24048,15 @@
 		h: 17
 	};
 	var caption = (p) => {
-		const pic = `<svg class="draw-caption__pic" x="${PIC.x}" y="${PIC.y}" width="${PIC.w}" height="${PIC.h}" viewBox="62 30 100 30.4" preserveAspectRatio="xMidYMid slice" style="--_k:1"><g class="draw-ground" aria-hidden="true">${D$2.GROUNDS.site.draw()}</g></svg>`;
+		const pic = `<svg class="draw-caption__pic" x="${PIC.x}" y="${PIC.y}" width="${PIC.w}" height="${PIC.h}" viewBox="62 30 100 30.4" preserveAspectRatio="xMidYMid slice" style="--_k:1"><g class="draw-ground" aria-hidden="true">${D$3.GROUNDS.site.draw()}</g></svg>`;
 		const y = PIC.y + PIC.h;
-		const lines = tx$1("draw-caption__text", PIC.x, y, "대지와 건물 배치, 1:1200") + (p.lines === "two" ? tx$1("draw-caption__text", PIC.x, y, "점선은 대지 경계, 가운데 사각형이 건물", "data-line=\"2\"") : "");
-		return `<g ${attrs$3("caption", p)} data-mark>${pic}${lines}</g>`;
+		const lines = tx$2("draw-caption__text", PIC.x, y, "대지와 건물 배치, 1:1200") + (p.lines === "two" ? tx$2("draw-caption__text", PIC.x, y, "점선은 대지 경계, 가운데 사각형이 건물", "data-line=\"2\"") : "");
+		return `<g ${attrs$4("caption", p)} data-mark>${pic}${lines}</g>`;
 	};
 	var title = (p) => {
 		const s = p["scale-text"] === "true";
-		if (p.form === "firm") return `<g ${attrs$3("view-title", p)} data-mark transform="translate(116 110)"><rect class="draw-view-title__line"/>` + tx$1("draw-view-title__name", 0, 0, "1층 평면도") + tx$1("draw-view-title__number", 0, 0, "01", "data-anchor=\"end\"") + (s ? tx$1("draw-view-title__scale", 0, 0, `SCALE : 1/${p.scale}`) : "") + "</g>";
-		return `<g ${attrs$3("view-title", p)} data-mark>` + tx$1("draw-view-title__name", 40, 26, `1층 평면도${s ? `<tspan class="draw-view-title__scale" dx="2">1:${p.scale}</tspan>` : ""}`) + "</g>";
+		if (p.form === "firm") return `<g ${attrs$4("view-title", p)} data-mark transform="translate(116 110)"><rect class="draw-view-title__line"/>` + tx$2("draw-view-title__name", 0, 0, "1층 평면도") + tx$2("draw-view-title__number", 0, 0, "01", "data-anchor=\"end\"") + (s ? tx$2("draw-view-title__scale", 0, 0, `SCALE : 1/${p.scale}`) : "") + "</g>";
+		return `<g ${attrs$4("view-title", p)} data-mark>` + tx$2("draw-view-title__name", 40, 26, `1층 평면도${s ? `<tspan class="draw-view-title__scale" dx="2">1:${p.scale}</tspan>` : ""}`) + "</g>";
 	};
 	var labels = {
 		id: "labels",
@@ -24084,7 +24095,7 @@
 					side: ["right", "left"],
 					dot: ["true", "false"],
 					medium: ["firm", "deck"],
-					theme: D$2.THEMES
+					theme: D$3.THEMES
 				},
 				labels: {
 					bend: "선 모양",
@@ -24115,7 +24126,7 @@
 					"draw/ink",
 					"draw/paper"
 				],
-				render: (p) => D$2.sheet({
+				render: (p) => D$3.sheet({
 					ground: "site",
 					view: [
 						108,
@@ -24125,7 +24136,7 @@
 					],
 					theme: p.theme,
 					label: "배치도의 지시선 이름"
-				}, leader(p))
+				}, leader$1(p))
 			},
 			{
 				zoom: 2,
@@ -24150,7 +24161,7 @@
 				props: {
 					mode: ["inside", "number"],
 					lines: ["one", "two"],
-					theme: D$2.THEMES
+					theme: D$3.THEMES
 				},
 				labels: {
 					mode: "쓰는 방식",
@@ -24174,7 +24185,7 @@
 					"draw/ink",
 					"draw/line-secondary"
 				],
-				render: (p) => p.mode === "number" ? D$2.sheet({
+				render: (p) => p.mode === "number" ? D$3.sheet({
 					ground: "site",
 					view: [
 						76,
@@ -24185,7 +24196,7 @@
 					at: [124, 60],
 					theme: p.theme,
 					label: "1:1200 배치도의 실 번호와 목록"
-				}, room(p)) : D$2.sheet({
+				}, room(p)) : D$3.sheet({
 					ground: "plan",
 					view: [
 						96,
@@ -24226,7 +24237,7 @@
 						"5",
 						"6"
 					],
-					theme: D$2.THEMES
+					theme: D$3.THEMES
 				},
 				labels: {
 					rows: "줄 수",
@@ -24260,7 +24271,7 @@
 					"draw/line-faint",
 					"draw/ink"
 				],
-				render: (p) => D$2.sheet({
+				render: (p) => D$3.sheet({
 					ground: "site",
 					view: [
 						-14,
@@ -24289,7 +24300,7 @@
 				diff: { "view-title": "도면 제목은 도면 이름과 축척, 캡션은 그림에 대한 설명" },
 				props: {
 					lines: ["one", "two"],
-					theme: D$2.THEMES
+					theme: D$3.THEMES
 				},
 				labels: {
 					lines: "줄 수",
@@ -24306,7 +24317,7 @@
 					"draw/ink",
 					"draw/paper"
 				],
-				render: (p) => D$2.sheet({
+				render: (p) => D$3.sheet({
 					ground: "none",
 					view: [
 						0,
@@ -24350,7 +24361,7 @@
 						"5000"
 					],
 					"scale-text": ["true", "false"],
-					theme: D$2.THEMES
+					theme: D$3.THEMES
 				},
 				labels: {
 					form: "형식",
@@ -24378,7 +24389,7 @@
 					"draw/weight-outline",
 					"draw/ink"
 				],
-				render: (p) => p.form === "firm" ? D$2.sheet({
+				render: (p) => p.form === "firm" ? D$3.sheet({
 					ground: "plan",
 					view: [
 						106,
@@ -24389,7 +24400,7 @@
 					theme: p.theme,
 					scale: p.scale,
 					label: "평면도 오른쪽 아래의 도면 제목"
-				}, title(p)) : D$2.sheet({
+				}, title(p)) : D$3.sheet({
 					ground: "plan",
 					view: [
 						34,
@@ -24406,11 +24417,11 @@
 		]
 	};
 	UI.draw.key = key;
-	UI.draw.leader = (p, d, dot) => `<g ${attrs$3("leader-label", p)} data-mark><path class="draw-leader-label__line" d="${d}"/>` + (dot ? `<circle class="draw-leader-label__dot" cx="${D$2.f(dot[0])}" cy="${D$2.f(dot[1])}"/>` : "") + "</g>";
+	UI.draw.leader = (p, d, dot) => `<g ${attrs$4("leader-label", p)} data-mark><path class="draw-leader-label__line" d="${d}"/>` + (dot ? `<circle class="draw-leader-label__dot" cx="${D$3.f(dot[0])}" cy="${D$3.f(dot[1])}"/>` : "") + "</g>";
 	// src/lib/drawing/topics/frames.ts
-	var { attrs: attrs$2 } = UI;
-	var D$1 = UI.draw;
-	var f$1 = D$1.f;
+	var { attrs: attrs$3 } = UI;
+	var D$2 = UI.draw;
+	var f$3 = D$2.f;
 	var PAPER = {
 		a3: [420, 297],
 		a2: [594, 420],
@@ -24574,17 +24585,17 @@
 	};
 	var ems = (s) => [...s].reduce((n, ch) => n + (/[ㄱ-힣○]/.test(ch) ? 1 : ch === " " ? .3 : .58), 0);
 	var blockBody = (cells, mode, cls) => cells.map(([x, y, w, h, k]) => {
-		const cell = `<path class="${cls}__cell" d="${D$1.rect(f$1(x), f$1(y), f$1(w), f$1(h))}"/>`;
+		const cell = `<path class="${cls}__cell" d="${D$2.rect(f$3(x), f$3(y), f$3(w), f$3(h))}"/>`;
 		if (k === "mark") {
 			const [bw, bh] = MARK_BOX;
-			return cell + `<rect class="${cls}__mark" x="${f$1(x + (w - bw) / 2)}" y="${f$1(y + 2)}" width="${bw}" height="${bh}"/>`;
+			return cell + `<rect class="${cls}__mark" x="${f$3(x + (w - bw) / 2)}" y="${f$3(y + 2)}" width="${bw}" height="${bh}"/>`;
 		}
 		const [label, value] = FIELDS[k], big = k === "project";
-		const lx = f$1(x + TX.inset), vy = f$1(y + (big ? TX.project : TX.value)), ly = f$1(y + TX.label);
-		if (mode === "bars") return cell + `<rect class="${cls}__bar" data-t="label" x="${lx}" y="${ly}" style="--_em:${f$1(ems(label))}"/><rect class="${cls}__bar" data-t="${big ? "project" : "value"}" x="${lx}" y="${vy}" style="--_em:${f$1(ems(value))}"/>`;
+		const lx = f$3(x + TX.inset), vy = f$3(y + (big ? TX.project : TX.value)), ly = f$3(y + TX.label);
+		if (mode === "bars") return cell + `<rect class="${cls}__bar" data-t="label" x="${lx}" y="${ly}" style="--_em:${f$3(ems(label))}"/><rect class="${cls}__bar" data-t="${big ? "project" : "value"}" x="${lx}" y="${vy}" style="--_em:${f$3(ems(value))}"/>`;
 		return cell + `<text class="draw-tx ${cls}__label" x="${lx}" y="${ly}">${label}</text><text class="draw-tx ${cls}__${big ? "project" : "value"}" x="${lx}" y="${vy}">${value}</text>`;
 	}).join("");
-	var zpx = (view) => +UI.draw.zoomNow ? +UI.draw.zoomNow * D$1.PX : Math.min(535 / view[2], 184 / view[3]);
+	var zpx = (view) => +UI.draw.zoomNow ? +UI.draw.zoomNow * D$2.PX : Math.min(535 / view[2], 184 / view[3]);
 	var TB_VIEW = {
 		vertical: [
 			358,
@@ -24604,14 +24615,14 @@
 		const { fr, field } = frameOf(420, 297, form);
 		const view = TB_VIEW[form];
 		const sep = form === "vertical" ? `M${field.x1} ${fr.y0}V${fr.y1}` : `M${fr.x0} ${field.y1}H${fr.x1}`;
-		const ctx = `<g class="draw-title-block__context" style="--_zpx:${f$1(zpx(view))}"><path class="draw-frame__edge" d="${D$1.rect(0, 0, 420, 297)}"/><path class="draw-frame__line" d="${D$1.rect(fr.x0, fr.y0, fr.x1 - fr.x0, fr.y1 - fr.y0)}${sep}"/></g>`;
+		const ctx = `<g class="draw-title-block__context" style="--_zpx:${f$3(zpx(view))}"><path class="draw-frame__edge" d="${D$2.rect(0, 0, 420, 297)}"/><path class="draw-frame__line" d="${D$2.rect(fr.x0, fr.y0, fr.x1 - fr.x0, fr.y1 - fr.y0)}${sep}"/></g>`;
 		const cells = cellsOf(form, p.mark !== "none", fr.x1, fr.y1);
-		return D$1.sheet({
+		return D$2.sheet({
 			ground: "none",
 			view,
 			theme: p.theme,
 			label: "A3 도면의 표제란"
-		}, ctx + `<g ${attrs$2("title-block", p)} data-mark>${blockBody(cells, "text", "draw-title-block")}</g>`);
+		}, ctx + `<g ${attrs$3("title-block", p)} data-mark>${blockBody(cells, "text", "draw-title-block")}</g>`);
 	};
 	var sheetFrame = (p) => {
 		const [a, b] = PAPER[p.paper] || PAPER.a3;
@@ -24626,13 +24637,13 @@
 		];
 		const sep = form === "vertical" ? `M${field.x1} ${fr.y0}V${fr.y1}` : `M${fr.x0} ${field.y1}H${fr.x1}`;
 		const cells = cellsOf(form, true, fr.x1, fr.y1);
-		const body = `<path class="draw-frame__edge" d="${D$1.rect(0, 0, W, H)}"/><path class="draw-frame__line" d="${D$1.rect(fr.x0, fr.y0, fr.x1 - fr.x0, fr.y1 - fr.y0)}${sep}"/><g class="draw-sheet-frame__block">${blockBody(cells, "bars", "draw-sheet-frame")}</g>`;
-		return D$1.sheet({
+		const body = `<path class="draw-frame__edge" d="${D$2.rect(0, 0, W, H)}"/><path class="draw-frame__line" d="${D$2.rect(fr.x0, fr.y0, fr.x1 - fr.x0, fr.y1 - fr.y0)}${sep}"/><g class="draw-sheet-frame__block">${blockBody(cells, "bars", "draw-sheet-frame")}</g>`;
+		return D$2.sheet({
 			ground: "none",
 			view,
 			theme: p.theme,
 			label: `${p.paper.toUpperCase()} 도면 한 장`
-		}, `<g ${attrs$2("sheet-frame", p)} data-mark style="--_zpx:${f$1(zpx(view))};--_ph:${H}">${body}</g>`);
+		}, `<g ${attrs$3("sheet-frame", p)} data-mark style="--_zpx:${f$3(zpx(view))};--_ph:${H}">${body}</g>`);
 	};
 	var TIERS = [
 		["cut", "벽, 구조"],
@@ -24691,20 +24702,20 @@
 	var baseOf = (t) => role$1("--draw-weight-" + t, BASE_W[t]);
 	var drawingBox = (p) => {
 		const s = +p.scale || 1200, R = p.rule === "a" ? "A" : "B";
-		const pl = PLOT[s] || PLOT[1200], gr = D$1.GROUNDS[pl.ground];
+		const pl = PLOT[s] || PLOT[1200], gr = D$2.GROUNDS[pl.ground];
 		const g = gr.scale / s;
 		const [bx, by, bw, bh] = BOX, vw = bw / g, vh = bh / g;
 		const rot = p.rotation === "90" ? ` transform="rotate(-90 ${pl.c[0]} ${pl.c[1]})"` : "";
-		const plot = `<svg class="draw-drawing-box__plot" x="${bx}" y="${by}" width="${bw}" height="${bh}" viewBox="${f$1(pl.c[0] - vw / 2)} ${f$1(pl.c[1] - vh / 2)} ${f$1(vw)} ${f$1(vh)}" style="--_g:${f$1(g)}"><g class="draw-ground"${rot}>${gr.draw()}</g></svg>`;
-		const arrow = D$1.north({
+		const plot = `<svg class="draw-drawing-box__plot" x="${bx}" y="${by}" width="${bw}" height="${bh}" viewBox="${f$3(pl.c[0] - vw / 2)} ${f$3(pl.c[1] - vh / 2)} ${f$3(vw)} ${f$3(vh)}" style="--_g:${f$3(g)}"><g class="draw-ground"${rot}>${gr.draw()}</g></svg>`;
+		const arrow = D$2.north({
 			form: "deck",
 			letter: "false",
 			rotation: p.rotation === "90" ? "0" : "90",
 			theme: p.theme
 		}, bx + bw - 6.5, by + 6.5);
-		const note = `<text class="draw-tx draw-drawing-box__note" x="108" y="6">1:${s} · 규칙 ${R}</text><text class="draw-tx draw-drawing-box__note" x="108" y="10.6">펜 ×${D$1.penK(s, R)}${s === D$1.BASE ? " (A = B)" : ""}</text>`;
-		const ladder = TIERS.map(([t], i) => D$1.line(`M108 ${f$1(16 + i * 4.3)}H148`, t)).join("");
-		return `<g ${attrs$2("drawing-box", p)} data-mark>${plot}<path class="draw-drawing-box__edge" d="${D$1.rect(bx, by, bw, bh)}"/>${arrow}${note}<g class="draw-drawing-box__ladder">${ladder}</g></g>`;
+		const note = `<text class="draw-tx draw-drawing-box__note" x="108" y="6">1:${s} · 규칙 ${R}</text><text class="draw-tx draw-drawing-box__note" x="108" y="10.6">펜 ×${D$2.penK(s, R)}${s === D$2.BASE ? " (A = B)" : ""}</text>`;
+		const ladder = TIERS.map(([t], i) => D$2.line(`M108 ${f$3(16 + i * 4.3)}H148`, t)).join("");
+		return `<g ${attrs$3("drawing-box", p)} data-mark>${plot}<path class="draw-drawing-box__edge" d="${D$2.rect(bx, by, bw, bh)}"/>${arrow}${note}<g class="draw-drawing-box__ladder">${ladder}</g></g>`;
 	};
 	var frames = {
 		id: "frames",
@@ -24738,7 +24749,7 @@
 				props: {
 					orientation: ["vertical", "horizontal"],
 					mark: ["box", "none"],
-					theme: D$1.THEMES
+					theme: D$2.THEMES
 				},
 				labels: {
 					orientation: "띠 방향",
@@ -24798,7 +24809,7 @@
 					],
 					orientation: ["landscape", "portrait"],
 					medium: ["screen", "print"],
-					theme: D$1.THEMES
+					theme: D$2.THEMES
 				},
 				labels: {
 					paper: "종이",
@@ -24863,7 +24874,7 @@
 					rule: ["b", "a"],
 					focus: ["bright", "faint"],
 					rotation: ["0", "90"],
-					theme: D$1.THEMES
+					theme: D$2.THEMES
 				},
 				labels: {
 					rule: "펜 규칙",
@@ -24908,13 +24919,13 @@
 					return [
 						["축척", `1:${s}`],
 						["규칙", R === "A" ? "A: 굵기 x 1200/n" : "B: 굵기 x √(1200/n)"],
-						["배수", `×${D$1.penK(s, R)}`]
+						["배수", `×${D$2.penK(s, R)}`]
 					].concat(TIERS.map(([t, ko]) => {
-						const b = baseOf(t), w = D$1.pen(b, s, R), raw = Math.round(b * (R === "A" ? D$1.BASE / s : Math.sqrt(D$1.BASE / s)) * 1e3) / 1e3;
+						const b = baseOf(t), w = D$2.pen(b, s, R), raw = Math.round(b * (R === "A" ? D$2.BASE / s : Math.sqrt(D$2.BASE / s)) * 1e3) / 1e3;
 						return [`${ko} (${t})`, `${w.toFixed(3).replace(/0$/, "")} mm` + (w !== raw ? w > raw ? "  (최소값)" : "  (최대값)" : "")];
 					}));
 				},
-				render: (p) => D$1.sheet({
+				render: (p) => D$2.sheet({
 					ground: "none",
 					view: DB_VIEW,
 					theme: p.theme,
@@ -24926,10 +24937,10 @@
 		]
 	};
 	// src/lib/drawing/topics/cad.ts
-	var { attrs: attrs$1 } = UI;
-	var D = UI.draw;
-	var f = D.f;
-	var tx = (cls, x, y, s, more = "") => `<text class="draw-tx ${cls}" x="${f(x)}" y="${f(y)}"${more ? " " + more : ""}>${s}</text>`;
+	var { attrs: attrs$2 } = UI;
+	var D$1 = UI.draw;
+	var f$2 = D$1.f;
+	var tx$1 = (cls, x, y, s, more = "") => `<text class="draw-tx ${cls}" x="${f$2(x)}" y="${f$2(y)}"${more ? " " + more : ""}>${s}</text>`;
 	var comma = (n) => Math.round(n).toLocaleString("en-US");
 	var DIM = {
 		single: [80, 120],
@@ -24954,11 +24965,11 @@
 	};
 	var dimRun = (xs, o, s, ticksAt = xs) => {
 		const y = o.line, end = y + o.past;
-		return `<path class="draw-dimension__ext" d="${ticksAt.map((x) => `M${x} ${o.from}V${end}`).join("")}"/><path class="draw-dimension__line" d="M${xs[0]} ${y}H${xs[xs.length - 1]}"/>` + ticksAt.map((x) => `<g transform="translate(${x} ${y})"><rect class="draw-dimension__tick"/></g>`).join("") + xs.slice(1).map((x, i) => tx("draw-dimension__text", (x + xs[i]) / 2, y, comma((x - xs[i]) * s), "data-anchor=\"middle\"")).join("");
+		return `<path class="draw-dimension__ext" d="${ticksAt.map((x) => `M${x} ${o.from}V${end}`).join("")}"/><path class="draw-dimension__line" d="M${xs[0]} ${y}H${xs[xs.length - 1]}"/>` + ticksAt.map((x) => `<g transform="translate(${x} ${y})"><rect class="draw-dimension__tick"/></g>`).join("") + xs.slice(1).map((x, i) => tx$1("draw-dimension__text", (x + xs[i]) / 2, y, comma((x - xs[i]) * s), "data-anchor=\"middle\"")).join("");
 	};
 	var dimension = (p) => {
 		const s = +p.scale || 300, o = DIM[p.side] || DIM.outer;
-		return `<g ${attrs$1("dimension", p)} data-mark>${dimRun(p.kind === "chain" ? DIM.chain : DIM.single, o, s)}</g>`;
+		return `<g ${attrs$2("dimension", p)} data-mark>${dimRun(p.kind === "chain" ? DIM.chain : DIM.single, o, s)}</g>`;
 	};
 	var lv = (n) => n === 0 ? "±0" : (n > 0 ? "+" : "-") + comma(Math.abs(n));
 	var LEVELS = [
@@ -24969,11 +24980,11 @@
 	];
 	var level = (p) => {
 		const sl = p.type === "sl", pre = sl ? "SL" : "FL", fin = sl ? -150 : 0;
-		const one = (x, y, v, withLine) => `<g class="draw-level-mark__one" transform="translate(${x} ${y})">` + (withLine ? "<rect class=\"draw-level-mark__line\"/>" : "") + "<g class=\"draw-level-mark__tri-g\"><path class=\"draw-level-mark__tri\" d=\"M-0.577 -1H0.577L0 0Z\"/></g>" + tx("draw-level-mark__text", 0, 0, pre + lv(v + fin)) + "</g>";
+		const one = (x, y, v, withLine) => `<g class="draw-level-mark__one" transform="translate(${x} ${y})">` + (withLine ? "<rect class=\"draw-level-mark__line\"/>" : "") + "<g class=\"draw-level-mark__tri-g\"><path class=\"draw-level-mark__tri\" d=\"M-0.577 -1H0.577L0 0Z\"/></g>" + tx$1("draw-level-mark__text", 0, 0, pre + lv(v + fin)) + "</g>";
 		const plan = p.view === "plan";
 		const ctx = plan ? "" : LEVELS.filter(([y]) => y === 42).map(([y, v]) => one(168, y, v, true)).join("");
 		const main = plan ? one(54, 80, 0, false) : one(168, 56, 4200, true);
-		return `<g ${attrs$1("level-mark", p, "draw-level-mark__context")}>${ctx}</g><g ${attrs$1("level-mark", p)} data-mark>${main}</g>`;
+		return `<g ${attrs$2("level-mark", p, "draw-level-mark__context")}>${ctx}</g><g ${attrs$2("level-mark", p)} data-mark>${main}</g>`;
 	};
 	var grid = (p) => {
 		const both = p.side !== "one", letter = p.label === "letter";
@@ -24989,17 +25000,17 @@
 		];
 		const xl = (i) => letter ? String(i + 1) : "X" + (i + 1);
 		const yl = (i) => letter ? "ABC"[i] : "Y" + (i + 1);
-		const b = (x, y, end, s) => `<g class="draw-grid-bubble__one" data-end="${end}" transform="translate(${x} ${y})"><g class="draw-grid-bubble__at"><circle class="draw-grid-bubble__ring"/>${tx("draw-grid-bubble__label", 0, 0, s, "data-anchor=\"middle\"")}</g></g>`;
+		const b = (x, y, end, s) => `<g class="draw-grid-bubble__one" data-end="${end}" transform="translate(${x} ${y})"><g class="draw-grid-bubble__at"><circle class="draw-grid-bubble__ring"/>${tx$1("draw-grid-bubble__label", 0, 0, s, "data-anchor=\"middle\"")}</g></g>`;
 		let all = xs.map((x, i) => b(x, 18, "top", xl(i)) + (both ? b(x, 106, "bottom", xl(i)) : "")).join("");
 		all += ys.map((y, i) => b(28, y, "left", yl(i)) + (both ? b(172, y, "right", yl(i)) : "")).join("");
-		return `<g ${attrs$1("grid-bubble", p)} data-mark>${all}</g>`;
+		return `<g ${attrs$2("grid-bubble", p)} data-mark>${all}</g>`;
 	};
-	var split = (cls, top, ref) => `<circle class="draw-cad-circle__ring"/><rect class="draw-cad-circle__split"/>` + tx(`draw-cad-circle__top ${cls}__top`, 0, 0, top, "data-anchor=\"middle\"") + tx(`draw-cad-circle__ref ${cls}__ref`, 0, 0, ref, "data-anchor=\"middle\"");
+	var split = (cls, top, ref) => `<circle class="draw-cad-circle__ring"/><rect class="draw-cad-circle__split"/>` + tx$1(`draw-cad-circle__top ${cls}__top`, 0, 0, top, "data-anchor=\"middle\"") + tx$1(`draw-cad-circle__ref ${cls}__ref`, 0, 0, ref, "data-anchor=\"middle\"");
 	var section = (p) => {
 		const top = p.label === "letter" ? "A" : "1";
 		const rot = p.direction === "down" ? 180 : 0;
 		const end = (x) => `<g class="draw-section-mark__end" transform="translate(${x} 46)">${split("draw-section-mark", top, "A-301")}<g transform="rotate(${rot})"><g class="draw-cad-circle__unit"><path class="draw-section-mark__pointer" d="M-2.34 -1.875A3 3 0 0 1 2.34 -1.875L0 -4.8Z"/></g></g></g>`;
-		return `<g ${attrs$1("section-mark", p)} data-mark><path class="draw-section-mark__cut" d="M25 46H175"/>${end(22)}${end(178)}</g>`;
+		return `<g ${attrs$2("section-mark", p)} data-mark><path class="draw-section-mark__cut" d="M25 46H175"/>${end(22)}${end(178)}</g>`;
 	};
 	var CALL = {
 		at: [83, 59],
@@ -25012,450 +25023,1282 @@
 		const [cx, cy] = CALL.at, bx = cx + k * CALL.gap, by = cy - 1;
 		const a = Math.atan2(by - cy, bx - cx), d = Math.hypot(bx - cx, by - cy);
 		const p0 = [cx + Math.cos(a) * CALL.r, cy + Math.sin(a) * CALL.r], p1 = [cx + Math.cos(a) * (d - 3), cy + Math.sin(a) * (d - 3)];
-		return `<g ${attrs$1("callout", p)} data-mark><circle class="draw-callout__area" cx="${cx}" cy="${cy}" r="${CALL.r}"/><path class="draw-callout__leader" d="M${f(p0[0])} ${f(p0[1])}L${f(p1[0])} ${f(p1[1])}"/><g class="draw-callout__bubble" transform="translate(${bx} ${by})">${split("draw-callout", top, "A-501")}</g></g>`;
+		return `<g ${attrs$2("callout", p)} data-mark><circle class="draw-callout__area" cx="${cx}" cy="${cy}" r="${CALL.r}"/><path class="draw-callout__leader" d="M${f$2(p0[0])} ${f$2(p0[1])}L${f$2(p1[0])} ${f$2(p1[1])}"/><g class="draw-callout__bubble" transform="translate(${bx} ${by})">${split("draw-callout", top, "A-501")}</g></g>`;
 	};
-	var seq = 0;
-	var HATCH = {
+	var seq$1 = 0;
+	var HATCH$1 = {
 		earth: 1.5,
 		concrete: 2.4,
 		depth: 8,
 		ref: 100
 	};
-	var hatch = (p) => {
-		const id = "cad-hatch-" + ++seq;
-		const k = p.fixed === "model" ? HATCH.ref / 300 : 1;
+	var hatch$1 = (p) => {
+		const id = "cad-hatch-" + ++seq$1;
+		const k = p.fixed === "model" ? HATCH$1.ref / 300 : 1;
 		const m = p.material || "earth";
 		if (m === "section-earth") {
-			const band = (x, w) => `<rect class="draw-hatch__solid" x="${x}" y="70" width="${w}" height="${f(HATCH.depth * k)}"/>`;
-			return `<g ${attrs$1("hatch", p, "draw-hatch__context")}>${band(-60, 143)}${band(117, 143)}</g><g ${attrs$1("hatch", p)} data-mark>${band(83, 34)}</g>`;
+			const band = (x, w) => `<rect class="draw-hatch__solid" x="${x}" y="70" width="${w}" height="${f$2(HATCH$1.depth * k)}"/>`;
+			return `<g ${attrs$2("hatch", p, "draw-hatch__context")}>${band(-60, 143)}${band(117, 143)}</g><g ${attrs$2("hatch", p)} data-mark>${band(83, 34)}</g>`;
 		}
 		if (m === "concrete") {
-			const s = f(HATCH.concrete * k);
-			const pat = `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${s}" height="${s}" patternTransform="rotate(45)"><path class="draw-hatch__stroke" d="M${f(s / 2)} 0V${s}"/><circle class="draw-hatch__dot" cx="${f(s * .15)}" cy="${f(s * .3)}" r="${f(.12 * k)}"/><circle class="draw-hatch__dot" cx="${f(s * .8)}" cy="${f(s * .75)}" r="${f(.09 * k)}"/></pattern>`;
-			return `<g ${attrs$1("hatch", p, "draw-hatch__context")}><defs>${pat}</defs></g><g ${attrs$1("hatch", p)} data-mark><rect class="draw-hatch__area" x="84" y="70" width="32" height="3" style="fill:url(#${id})"/><rect class="draw-hatch__outline" x="84" y="70" width="32" height="3"/></g>`;
+			const s = f$2(HATCH$1.concrete * k);
+			const pat = `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${s}" height="${s}" patternTransform="rotate(45)"><path class="draw-hatch__stroke" d="M${f$2(s / 2)} 0V${s}"/><circle class="draw-hatch__dot" cx="${f$2(s * .15)}" cy="${f$2(s * .3)}" r="${f$2(.12 * k)}"/><circle class="draw-hatch__dot" cx="${f$2(s * .8)}" cy="${f$2(s * .75)}" r="${f$2(.09 * k)}"/></pattern>`;
+			return `<g ${attrs$2("hatch", p, "draw-hatch__context")}><defs>${pat}</defs></g><g ${attrs$2("hatch", p)} data-mark><rect class="draw-hatch__area" x="84" y="70" width="32" height="3" style="fill:url(#${id})"/><rect class="draw-hatch__outline" x="84" y="70" width="32" height="3"/></g>`;
 		}
-		const s = f(HATCH.earth * k);
-		const pat = `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${s}" height="${s}" patternTransform="rotate(45)"><path class="draw-hatch__stroke" d="M${f(s / 2)} 0V${s}"/></pattern>`;
-		return `<g ${attrs$1("hatch", p, "draw-hatch__context")}><defs>${pat}</defs></g><g ${attrs$1("hatch", p)} data-mark><rect class="draw-hatch__area" x="84" y="22" width="32" height="8" style="fill:url(#${id})"/><rect class="draw-hatch__outline" x="84" y="22" width="32" height="8"/></g>`;
+		const s = f$2(HATCH$1.earth * k);
+		const pat = `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${s}" height="${s}" patternTransform="rotate(45)"><path class="draw-hatch__stroke" d="M${f$2(s / 2)} 0V${s}"/></pattern>`;
+		return `<g ${attrs$2("hatch", p, "draw-hatch__context")}><defs>${pat}</defs></g><g ${attrs$2("hatch", p)} data-mark><rect class="draw-hatch__area" x="84" y="22" width="32" height="8" style="fill:url(#${id})"/><rect class="draw-hatch__outline" x="84" y="22" width="32" height="8"/></g>`;
 	};
 	var FIRM_RULE = "사무소 CAD 블록을 따른 기호다. 예전 사무소 규칙에 남은 크기대로 다시 그렸다.";
+	var cad = {
+		id: "cad",
+		ko: "CAD 표시",
+		en: "CAD marks",
+		group: "parts",
+		system: "drawing",
+		note: "평면도와 단면도에 쓰는 치수, 레벨, 축번호, 단면과 상세 기호, 해치",
+		items: [
+			{
+				zoom: 2.1,
+				wide: true,
+				id: "dimension",
+				ko: "치수선",
+				en: "Dimension line",
+				also: [
+					"치수",
+					"디멘션",
+					"연속 치수"
+				],
+				keywords: [
+					"두 점 사이 길이",
+					"사선 눈금",
+					"천 단위 쉼표",
+					"축 사이 거리"
+				],
+				use: "평면도와 단면도에서 두 점 사이의 실제 길이를 적을 때.",
+				rules: [
+					"길이는 mm로 쓰고 천 단위 쉼표를 넣는다.",
+					"끝은 사선 눈금이고, 축척이 크면 눈금도 커진다.",
+					"한 도면에는 축척마다 치수 모양을 하나만 쓴다."
+				],
+				props: {
+					kind: ["single", "chain"],
+					side: ["outer", "inner"],
+					scale: ["300", "200"],
+					theme: D$1.THEMES
+				},
+				labels: {
+					kind: "종류",
+					single: "한 구간",
+					chain: "연속 치수",
+					side: "위치",
+					outer: "건물 밖",
+					inner: "건물 안",
+					scale: "축척",
+					300: "1:300 (눈금 0.75 mm)",
+					200: "1:200 (눈금 1.0 mm)"
+				},
+				parts: {
+					line: "치수선",
+					ext: "보조선",
+					tick: "사선 눈금",
+					text: "치수 글자"
+				},
+				tokens: [
+					"draw/text-dim",
+					"draw/line-secondary",
+					"draw/weight-hair",
+					"draw/weight-mark",
+					"draw/weight-floor",
+					"draw/mark-ink",
+					"draw/ink"
+				],
+				render: (p) => D$1.sheet({
+					ground: "plan",
+					view: p.kind === "chain" ? [
+						34,
+						82,
+						132,
+						25
+					] : [
+						72,
+						82,
+						56,
+						25
+					],
+					theme: p.theme,
+					scale: +p.scale,
+					label: "평면도 남쪽 벽의 치수선"
+				}, dimension(p))
+			},
+			{
+				zoom: 2,
+				id: "level-mark",
+				ko: "레벨 표시",
+				en: "Level mark",
+				also: [
+					"레벨",
+					"FL 표시",
+					"높이 표시"
+				],
+				keywords: [
+					"바닥 높이",
+					"삼각형과 숫자",
+					"FL 과 SL",
+					"층 높이"
+				],
+				use: "바닥 높이를 적을 때.",
+				rules: ["단면도에서는 바닥선 끝에 삼각형을 얹고 옆에 높이를 쓴다. 평면도에서는 방 안에 삼각형과 높이 글자만 둔다.", "FL은 마감 바닥, SL은 구조체(슬래브) 윗면이다."],
+				props: {
+					view: ["section", "plan"],
+					type: ["fl", "sl"],
+					theme: D$1.THEMES
+				},
+				labels: {
+					view: "도면",
+					section: "단면도",
+					plan: "평면도",
+					type: "종류",
+					fl: "FL (마감 바닥)",
+					sl: "SL (슬래브 윗면)"
+				},
+				parts: {
+					tri: "삼각형",
+					line: "레벨 선",
+					text: "높이 글자"
+				},
+				tokens: [
+					"draw/text-level",
+					"draw/weight-mark",
+					"draw/weight-hair",
+					"draw/line-secondary",
+					"draw/mark-ink",
+					"draw/ink"
+				],
+				render: (p) => p.view === "plan" ? D$1.sheet({
+					ground: "plan",
+					view: [
+						44,
+						72,
+						28,
+						14
+					],
+					theme: p.theme,
+					label: "평면도의 레벨 표시"
+				}, level(p)) : D$1.sheet({
+					ground: "section",
+					view: [
+						148,
+						36,
+						44,
+						26
+					],
+					theme: p.theme,
+					label: "단면도의 레벨 표시"
+				}, level(p))
+			},
+			{
+				zoom: 1.5,
+				wide: true,
+				firm: true,
+				id: "grid-bubble",
+				ko: "축번호",
+				en: "Grid bubble",
+				also: [
+					"그리드 번호",
+					"통리 번호",
+					"축선 번호"
+				],
+				keywords: [
+					"축선 끝의 원",
+					"X1 Y1",
+					"1 2 3 과 A B C",
+					"기둥 줄 번호"
+				],
+				use: "평면도의 축선 끝에 축 이름을 달 때.",
+				rules: ["가로 방향 축은 X1, X2 (또는 1, 2), 세로 방향 축은 아래부터 Y1, Y2 (또는 A, B)다.", FIRM_RULE],
+				props: {
+					label: ["number", "letter"],
+					side: ["both", "one"],
+					theme: D$1.THEMES
+				},
+				labels: {
+					label: "이름 방식",
+					number: "X1·Y1",
+					letter: "1·2 와 A·B",
+					side: "붙이는 끝",
+					both: "양 끝",
+					one: "위와 왼쪽만"
+				},
+				parts: {
+					ring: "원",
+					label: "축 이름"
+				},
+				tokens: [
+					"draw/weight-mark",
+					"draw/weight-floor",
+					"draw/mark-ink",
+					"draw/ink"
+				],
+				render: (p) => D$1.sheet({
+					ground: "plan",
+					view: [
+						22,
+						12,
+						156,
+						100
+					],
+					theme: p.theme,
+					label: "평면도 축선 끝의 축번호"
+				}, grid(p))
+			},
+			{
+				zoom: 1.5,
+				wide: true,
+				firm: true,
+				id: "section-mark",
+				ko: "단면 표시",
+				en: "Section mark",
+				also: [
+					"단면 기호",
+					"절단선",
+					"섹션 마크"
+				],
+				keywords: [
+					"자르는 선",
+					"보는 방향 화살",
+					"단면 번호와 도면 번호",
+					"평면도 위 기호"
+				],
+				use: "평면도에서 단면도를 자른 자리와 보는 방향을 알려 줄 때.",
+				rules: [
+					"자르는 선 양 끝 원의 위에 단면 번호, 아래에 그 단면이 그려진 도면 번호를 쓴다.",
+					"채운 화살이 보는 쪽을 가리킨다.",
+					FIRM_RULE
+				],
+				diff: { callout: "단면 표시는 자른 자리, 상세 표시는 확대해 그린 부분을 가리킨다" },
+				props: {
+					direction: ["up", "down"],
+					label: ["number", "letter"],
+					theme: D$1.THEMES
+				},
+				labels: {
+					direction: "보는 방향",
+					up: "위쪽",
+					down: "아래쪽",
+					label: "단면 이름",
+					number: "숫자 (1)",
+					letter: "글자 (A)"
+				},
+				parts: {
+					cut: "자르는 선",
+					ring: "원",
+					split: "가름선",
+					top: "단면 번호",
+					ref: "도면 번호",
+					pointer: "보는 방향 화살"
+				},
+				tokens: [
+					"draw/text-note",
+					"draw/weight-mark",
+					"draw/weight-hair",
+					"draw/weight-floor",
+					"draw/line-secondary",
+					"draw/mark-ink",
+					"draw/ink"
+				],
+				render: (p) => D$1.sheet({
+					ground: "plan",
+					view: [
+						14,
+						38,
+						172,
+						16
+					],
+					theme: p.theme,
+					label: "평면도의 단면 표시"
+				}, section(p))
+			},
+			{
+				zoom: 2,
+				firm: true,
+				id: "callout",
+				ko: "상세 표시",
+				en: "Callout",
+				also: [
+					"상세 기호",
+					"디테일 마크",
+					"확대 표시"
+				],
+				keywords: [
+					"점선 원으로 둘러싼 부분",
+					"상세 번호",
+					"도면 번호",
+					"확대 도면 찾기"
+				],
+				use: "도면의 한 부분을 다른 도면에서 크게 그렸음을 알릴 때.",
+				rules: ["그 부분을 점선 원으로 두르고, 지시선 끝 원에 상세 번호와 도면 번호를 쓴다.", FIRM_RULE],
+				diff: { "section-mark": "상세 표시는 확대한 부분, 단면 표시는 자른 자리를 가리킨다" },
+				props: {
+					side: ["right", "left"],
+					label: ["number", "letter"],
+					theme: D$1.THEMES
+				},
+				labels: {
+					side: "원 위치",
+					right: "오른쪽",
+					left: "왼쪽",
+					label: "상세 이름",
+					number: "숫자 (1)",
+					letter: "글자 (A)"
+				},
+				parts: {
+					area: "상세 범위 (점선 원)",
+					leader: "지시선",
+					ring: "원",
+					split: "가름선",
+					top: "상세 번호",
+					ref: "도면 번호"
+				},
+				tokens: [
+					"draw/text-note",
+					"draw/weight-mark",
+					"draw/weight-hair",
+					"draw/weight-floor",
+					"draw/line-secondary",
+					"draw/mark-ink",
+					"draw/ink"
+				],
+				render: (p) => D$1.sheet({
+					ground: "plan",
+					view: p.side === "left" ? [
+						62,
+						50,
+						30,
+						18
+					] : [
+						74,
+						50,
+						30,
+						18
+					],
+					theme: p.theme,
+					label: "평면도의 상세 표시"
+				}, callout(p))
+			},
+			{
+				zoom: 2,
+				id: "hatch",
+				ko: "해치",
+				en: "Hatch",
+				also: [
+					"해칭",
+					"재료 무늬",
+					"패턴 채움"
+				],
+				keywords: [
+					"빗금 채움",
+					"흙 표시",
+					"콘크리트 무늬",
+					"잘린 바닥"
+				],
+				use: "잘린 바닥, 흙, 재료를 무늬로 채울 때.",
+				rules: [
+					"흐린 펜으로 그린다.",
+					"평면의 흙은 45° 빗금, 단면의 흙은 지반선 아래 회색 채움이다.",
+					"재료 무늬는 축척 구간마다 정한다. 1/50과 그보다 작은 도면의 콘크리트는 간단한 무늬로 쓴다.",
+					"종이 고정이면 어느 축척에서도 간격이 종이 위에서 같다."
+				],
+				props: {
+					material: [
+						"earth",
+						"section-earth",
+						"concrete"
+					],
+					fixed: ["paper", "model"],
+					theme: D$1.THEMES
+				},
+				labels: {
+					material: "재료",
+					earth: "평면의 흙 (45° 빗금)",
+					"section-earth": "단면의 흙 (회색 채움)",
+					concrete: "콘크리트 (간단한 무늬)",
+					fixed: "간격 기준",
+					paper: "종이에 고정",
+					model: "도면 축척 따라"
+				},
+				parts: {
+					area: "무늬 채움",
+					stroke: "빗금",
+					dot: "골재 점",
+					outline: "테두리",
+					solid: "회색 채움"
+				},
+				tokens: [
+					"draw/line-secondary",
+					"draw/line-faint",
+					"draw/line-cut",
+					"draw/weight-cut",
+					"draw/weight-floor"
+				],
+				render: (p) => p.material === "earth" ? D$1.sheet({
+					ground: "plan",
+					view: [
+						80,
+						16,
+						40,
+						18
+					],
+					theme: p.theme,
+					label: "평면도 북쪽 벽 옆의 흙 해치"
+				}, hatch$1(p)) : D$1.sheet({
+					ground: "section",
+					view: [
+						80,
+						63,
+						40,
+						18
+					],
+					theme: p.theme,
+					label: p.material === "concrete" ? "단면도 기초의 콘크리트 해치" : "단면도 지반선 아래의 흙"
+				}, hatch$1(p))
+			}
+		]
+	};
+	// src/lib/drawing/rules.ts
+	var rules_exports = /* @__PURE__ */ __exportAll({
+		DETAIL: () => 20,
+		SHELF: () => 3,
+		STEP: () => 10,
+		bend: () => bend,
+		chain: () => chain,
+		checkChain: () => checkChain,
+		checkLeaders: () => checkLeaders,
+		crosses: () => crosses
+	});
+	var NEAR = .01;
+	var near = (a, b) => Math.abs(a - b) < NEAR;
+	/** A leader's line: 45 degrees from the thing, then level. Where the words stand too high or too low for that, an
+	upright piece comes first; on one height the line is straight. */
+	function bend(at, to, side = "start") {
+		const [x0, y0] = at;
+		const [x1, y1] = to;
+		const k = side === "start" ? 1 : -1;
+		const run = (x1 - x0) * k;
+		const rise = Math.abs(y1 - y0);
+		if (run < 3) throw new Error("the words stand too near the thing for a leader");
+		if (near(rise, 0)) return [at, to];
+		const d = Math.min(rise, run - 3);
+		const way = Math.sign(y1 - y0);
+		const line = [at];
+		if (!near(rise, d)) line.push([x0, y1 - way * d]);
+		if (!near(d, 0)) line.push([x0 + k * d, y1]);
+		line.push(to);
+		return line;
+	}
+	var turn = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+	var spans$1 = (a, b, c, d) => Math.max(Math.min(a, b), Math.min(c, d)) <= Math.min(Math.max(a, b), Math.max(c, d)) + 1e-9;
+	/** Whether two lines cross, touch or lie on each other. */
+	function crosses(p, q) {
+		for (let i = 1; i < p.length; i++) {
+			const [a, b] = [p[i - 1], p[i]];
+			for (let j = 1; j < q.length; j++) {
+				const [c, d] = [q[j - 1], q[j]];
+				if (turn(a, b, c) * turn(a, b, d) <= 1e-9 && turn(c, d, a) * turn(c, d, b) <= 1e-9 && spans$1(a[0], b[0], c[0], d[0]) && spans$1(a[1], b[1], c[1], d[1])) return true;
+			}
+		}
+		return false;
+	}
+	/** Every piece level, upright or at 45 degrees; the last one level; no two leaders cross; the words of one side in one
+	column, at even steps. */
+	function checkLeaders(leaders) {
+		const bad = [];
+		leaders.forEach(({ name, points }, i) => {
+			for (let k = 1; k < points.length; k++) {
+				const dx = Math.abs(points[k][0] - points[k - 1][0]);
+				const dy = Math.abs(points[k][1] - points[k - 1][1]);
+				if (!near(dx, 0) && !near(dy, 0) && !near(dx, dy)) bad.push(`${name}: ${(Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1)} degrees, not 45`);
+			}
+			const [a, b] = points.slice(-2);
+			if (!a || !b || !near(a[1], b[1])) bad.push(`${name}: the piece beside its words is not level`);
+			for (const other of leaders.slice(0, i)) if (crosses(points, other.points)) bad.push(`${name} crosses ${other.name}`);
+		});
+		for (const side of ["start", "end"]) {
+			const ends = leaders.filter((l) => l.side === side).map((l) => l.points.at(-1));
+			if (ends.some((e) => !near(e[0], ends[0][0]))) bad.push(`the words on the side "${side}" do not stand in one column`);
+			const ys = ends.map((e) => e[1]).sort((a, b) => a - b);
+			const steps = ys.slice(1).map((y, i) => y - ys[i]);
+			if (steps.some((s) => !near(s, steps[0]))) bad.push(`the words on the side "${side}" are not evenly spaced`);
+		}
+		return bad;
+	}
+	/** The figures of a chain through points in model mm. The places are rounded, not the lengths between them, so the
+	figures always add up to the total. step 1 on a detail. */
+	function chain(points, step = 10) {
+		const at = points.map((p) => Math.round(p / step) * step);
+		return {
+			values: at.slice(1).map((p, i) => p - at[i]),
+			total: at.at(-1) - at[0]
+		};
+	}
+	/** The figures add up to the total and go in steps of 10 mm; a detail prints the true mm. */
+	function checkChain({ values, total, scale, exact = [] }) {
+		const bad = [];
+		const sum = values.reduce((a, b) => a + b, 0);
+		if (total !== void 0 && !near(sum, total)) bad.push(`the figures add up to ${sum}, the total says ${total}`);
+		if (scale > 20) {
+			for (const v of [...values, ...total === void 0 ? [] : [total]]) if (v % 10 !== 0 && !exact.includes(v)) bad.push(`${v} is not in steps of 10 mm`);
+		}
+		return bad;
+	}
+	// src/lib/drawing/building.ts
+	var f$1 = UI.draw.f;
+	var LINES = {
+		cut: {
+			ko: "잘린 선",
+			weight: "cut",
+			colour: "line-cut",
+			means: "자른 자리의 벽, 바닥, 지반"
+		},
+		part: {
+			ko: "얇은 부재",
+			weight: "part",
+			colour: "line-cut",
+			means: "잘린 철골, 유리, 판"
+		},
+		seen: {
+			ko: "보이는 선",
+			weight: "seen",
+			colour: "line-cut",
+			means: "자른 자리 너머로 보이는 것"
+		},
+		furniture: {
+			ko: "가구",
+			weight: "thin",
+			colour: "line-cut",
+			means: "가구, 붙박이"
+		},
+		swing: {
+			ko: "여닫는 자리",
+			weight: "thin",
+			colour: "line-cut",
+			dash: "0.9 0.5",
+			means: "문이 열리며 지나는 자리"
+		},
+		context: {
+			ko: "주변",
+			weight: "context",
+			colour: "line-faint",
+			means: "옆 건물, 길, 포장"
+		},
+		site: {
+			ko: "대지 경계선",
+			weight: "site",
+			colour: "line-faint",
+			dash: "9 1.1 1.1 1.1 1.1 1.1",
+			means: "대지의 끝"
+		},
+		axis: {
+			ko: "중심선",
+			weight: "context",
+			colour: "line-faint",
+			dash: "6 1 1 1",
+			means: "기둥 줄과 벽의 가운데"
+		},
+		above: {
+			ko: "위에 있는 것",
+			weight: "context",
+			colour: "line-secondary",
+			dash: "1.5 0.8",
+			means: "자른 자리보다 위에 있는 보"
+		},
+		hidden: {
+			ko: "숨은 선",
+			weight: "context",
+			colour: "line-secondary",
+			dash: "1 0.6",
+			means: "다른 것에 가려진 것"
+		},
+		removed: {
+			ko: "철거할 것",
+			weight: "removed",
+			colour: "line-removed",
+			dash: "1.2 0.7",
+			means: "지금 있지만 없앨 것"
+		}
+	};
+	/** A path in a line type. */
+	var line = (d, type = "seen", extra = "") => {
+		const t = LINES[type];
+		return `<path class="draw-build-ln" d="${d}" style="--_w:var(--draw-weight-build-${t.weight});--_c:var(--draw-${t.colour})"${t.dash ? ` stroke-dasharray="${t.dash}"` : ""}${extra ? " " + extra : ""}/>`;
+	};
+	var pathOf = (pts, close = true) => "M" + pts.map(([x, y]) => `${f$1(x)} ${f$1(y)}`).join("L") + (close ? "Z" : "");
+	/** How a material is drawn per scale band, as the distance of its strokes on paper, mm. 0: a plain grey fill, since the
+	pattern would close up. A scale takes the band at or above it: 1/10 that of 1/20, 1/50 that of 1/100. */
+	var HATCH = {
+		concrete: {
+			5: 8,
+			20: 7,
+			100: 0
+		},
+		steel: {
+			5: 1.8,
+			20: 2.4,
+			100: 0
+		},
+		insulation: {
+			5: 3,
+			20: 2,
+			100: .6
+		},
+		earth: {
+			5: 8,
+			20: 6.5,
+			100: 5
+		}
+	};
+	var BANDS = [
+		5,
+		20,
+		100
+	];
+	var band = (scale) => BANDS.find((b) => scale <= b) ?? 100;
+	var inside = ([x, y], pts) => {
+		let odd = false;
+		for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+			const [[xi, yi], [xj, yj]] = [pts[i], pts[j]];
+			if (yi > y !== yj > y && x < (xj - xi) * (y - yi) / (yj - yi) + xi) odd = !odd;
+		}
+		return odd;
+	};
+	/** The part of a stroke inside a box, as path data; nothing when it passes by. The box keeps the strokes from running
+	out of the mark; the clip path in hatch() cuts them to the area itself. */
+	var stroke = (a, b, [x0, y0, x1, y1]) => {
+		const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+		let [t0, t1] = [0, 1];
+		for (const [p, d, lo, hi] of [[
+			a[0],
+			dx,
+			x0,
+			x1
+		], [
+			a[1],
+			dy,
+			y0,
+			y1
+		]]) {
+			if (d === 0) {
+				if (p < lo || p > hi) return "";
+				continue;
+			}
+			const [u, v] = [(lo - p) / d, (hi - p) / d];
+			t0 = Math.max(t0, Math.min(u, v));
+			t1 = Math.min(t1, Math.max(u, v));
+		}
+		return t0 < t1 ? pathOf([[a[0] + dx * t0, a[1] + dy * t0], [a[0] + dx * t1, a[1] + dy * t1]], false) : "";
+	};
+	var seq = 0;
+	/** A material inside an area (paper mm): the fill and the strokes, without the cut line round it. */
+	var hatch = (material, pts, scale) => {
+		const step = HATCH[material][band(scale)];
+		const area = `<path class="draw-build-area" data-fill="${step ? material === "earth" || material === "insulation" ? "none" : material : "solid"}" d="${pathOf(pts)}"/>`;
+		if (!step) return area;
+		const xs = pts.map((p) => p[0]);
+		const ys = pts.map((p) => p[1]);
+		const [x0, y0, x1, y1] = [
+			Math.min(...xs),
+			Math.min(...ys),
+			Math.max(...xs),
+			Math.max(...ys)
+		];
+		const limits = [
+			x0,
+			y0,
+			x1,
+			y1
+		];
+		let d = "";
+		if (material === "concrete") {
+			let n = 0;
+			for (let y = y0; y < y1; y += step) for (let x = x0; x < x1; x += step) {
+				n++;
+				const c = [x + step * (n * 37 % 100) / 100, y + step * (n * 61 % 100) / 100];
+				const r = .55 + .35 * (n % 3);
+				const at = (k) => {
+					const a = n * 47 % 360 * (Math.PI / 180) + k * 2 * Math.PI / 3;
+					return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)];
+				};
+				const t = [
+					at(0),
+					at(1),
+					at(2)
+				];
+				if (t.every((p) => inside(p, pts))) d += pathOf(t);
+			}
+		} else if (material === "steel") for (let x = x0 - (y1 - y0); x < x1; x += step) d += stroke([x, y1], [x + y1 - y0, y0], limits);
+		else if (material === "insulation") {
+			const tall = y1 - y0 > x1 - x0;
+			const [from, to, a, b] = tall ? [
+				y0,
+				y1,
+				x0,
+				x1
+			] : [
+				x0,
+				x1,
+				y0,
+				y1
+			];
+			const zig = [];
+			for (let i = 0, t = from; t <= to + step; i++, t += step) zig.push(tall ? [i % 2 ? b : a, t] : [t, i % 2 ? b : a]);
+			d = zig.slice(1).map((p, i) => stroke(zig[i], p, limits)).join("");
+		} else for (let y = y0, j = 0; y < y1 + step; y += step * .5, j++) for (let x = x0 - step + (j % 2 ? step / 2 : 0), i = 0; x < x1 + step; x += step * .75, i++) for (const k of [
+			0,
+			1,
+			2
+		]) {
+			const [sx, rise] = [x + k * step * .16, (i + j) % 2 ? step * .32 : -step * .32];
+			d += stroke([sx, y], [sx + step * .32, y + rise], limits);
+		}
+		const id = `draw-build-clip-${++seq}`;
+		return `${area}<clipPath id="${id}"><path d="${pathOf(pts)}"/></clipPath><path class="draw-build-hatch" clip-path="url(#${id})" d="${d}"/>`;
+	};
+	var ARROW = {
+		long: 1.5,
+		half: .4
+	};
+	var DOT = .42;
+	/** One leader with its note, the words at `x`. */
+	var leader = (side, x, { at, y, text, end }) => {
+		const pts = bend(at, [x, y], side);
+		const [a, b] = [pts[0], pts[1]];
+		const way = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+		const tip = end === "dot" ? `<circle class="draw-note__dot" cx="${f$1(a[0])}" cy="${f$1(a[1])}" r="${DOT}"/>` : `<path class="draw-note__line" d="M${ARROW.long} ${-ARROW.half}L0 0L${ARROW.long} ${ARROW.half}" transform="translate(${f$1(a[0])} ${f$1(a[1])}) rotate(${f$1(way)})"/>`;
+		const k = side === "start" ? 1 : -1;
+		const words = text.split("\n").map((s, i) => `<tspan x="${f$1(x + k * .9)}" dy="${i ? "1.4em" : "0.34em"}">${s}</tspan>`).join("");
+		return `<path class="draw-note__line" d="${pathOf(pts, false)}"/>${tip}<text class="draw-tx draw-note__text" y="${f$1(y)}"${side === "end" ? " data-anchor=\"end\"" : ""}>${words}</text>`;
+	};
+	/** A column of notes. It refuses one that breaks the office's rules, so a drawing that shows is a drawing that passes. */
+	var leaders = (side, x, notes) => {
+		const bad = checkLeaders(notes.map((n) => ({
+			name: n.text,
+			side,
+			points: bend(n.at, [x, n.y], side)
+		})));
+		if (bad.length) throw new Error(bad.join("; "));
+		return notes.map((n) => leader(side, x, n)).join("");
+	};
+	var R = (x0, y0, x1, y1) => [
+		[x0, y0],
+		[x1, y0],
+		[x1, y1],
+		[x0, y1]
+	];
+	/** [area, material or '', line type], the farther first */
+	var DETAIL = [
+		[
+			R(-620, -350, -120, -20),
+			"earth",
+			""
+		],
+		[
+			R(-620, -500, 1200, -350),
+			"earth",
+			""
+		],
+		[
+			R(-120, -350, 0, 900),
+			"insulation",
+			"furniture"
+		],
+		[
+			[
+				[0, -350],
+				[1200, -350],
+				[1200, -60],
+				[200, -60],
+				[200, 900],
+				[0, 900]
+			],
+			"concrete",
+			"cut"
+		],
+		[
+			R(200, -60, 1200, -12),
+			"",
+			"seen"
+		],
+		[
+			R(200, -12, 1200, 0),
+			"",
+			"part"
+		],
+		[
+			R(200, 0, 213, 900),
+			"",
+			"part"
+		],
+		[
+			R(-200, 60, -170, 900),
+			"",
+			"part"
+		],
+		[
+			[
+				[-170, 400],
+				[0, 400],
+				[0, 280],
+				[-12, 280],
+				[-12, 388],
+				[-170, 388]
+			],
+			"steel",
+			"part"
+		]
+	];
+	var DETAIL_WINDOW = [
+		-620,
+		-500,
+		1200,
+		900
+	];
+	/** The detail with the upper left corner of its window at 0, 0. at(x, y) gives a place of it on the paper. */
+	var detail = (scale, o = {}) => {
+		const [x0, y0, x1, y1] = o.window ?? DETAIL_WINDOW;
+		const at = (x, y) => [(x - x0) / scale, (y1 - y) / scale];
+		const draw = o.draw ?? ((pts, material, type) => (material ? hatch(material, pts, scale) : `<path class="draw-build-area" d="${pathOf(pts)}"/>`) + (type ? line(pathOf(pts), type) : ""));
+		const id = `draw-build-clip-${++seq}`;
+		const body = DETAIL.map(([pts, material, type]) => draw(pts.map(([x, y]) => at(x, y)), material, type)).join("") + draw([at(-620, -20), at(-120, -20)], "", "cut");
+		return {
+			at,
+			w: (x1 - x0) / scale,
+			h: (y1 - y0) / scale,
+			svg: `<clipPath id="${id}"><rect width="${f$1((x1 - x0) / scale)}" height="${f$1((y1 - y0) / scale)}"/></clipPath><g clip-path="url(#${id})">${body}</g>`
+		};
+	};
+	/** The break: the drawing goes on, a piece is left out. */
+	var breakLine = (x0, x1, y) => {
+		const c = (x0 + x1) / 2;
+		return line(`M${f$1(x0)} ${f$1(y)}H${f$1(c - .8)}L${f$1(c - .3)} ${f$1(y - 1.6)}L${f$1(c + .3)} ${f$1(y + 1.6)}L${f$1(c + .8)} ${f$1(y)}H${f$1(x1)}`, "furniture");
+	};
+	var building$1 = {
+		LINES,
+		HATCH,
+		band,
+		line,
+		hatch,
+		leader,
+		leaders,
+		detail,
+		breakLine,
+		pathOf
+	};
+	UI.draw.building = building$1;
+	UI.draw.rules = rules_exports;
+	// src/lib/drawing/topics/building.ts
+	var { attrs: attrs$1 } = UI;
+	var D = UI.draw;
+	var f = D.f;
+	var tx = (cls, x, y, s, more = "") => `<text class="draw-tx ${cls}" x="${f(x)}" y="${f(y)}"${more ? " " + more : ""}>${s}</text>`;
+	var SETS = {
+		solid: [
+			"cut",
+			"part",
+			"seen",
+			"furniture",
+			"context"
+		],
+		dashed: [
+			"site",
+			"axis",
+			"above",
+			"hidden",
+			"swing",
+			"removed"
+		]
+	};
+	var ROW = 5;
+	var lineType = (p) => `<g ${attrs$1("line-type", p)} data-mark>` + (SETS[p.set] ?? SETS.solid).map((id, i) => {
+		const t = building$1.LINES[id];
+		const y = 4 + i * ROW;
+		return building$1.line(`M3 ${f(y)}H35`, id) + tx("draw-line-type__name", 39, y, t.ko) + tx("draw-line-type__means", 57, y, t.means);
+	}).join("") + "</g>";
+	var noteLeader = (p) => {
+		const d = building$1.detail(20);
+		const left = p.side === "left";
+		const notes = left ? [
+			{
+				at: d.at(-200, 780),
+				y: 6,
+				text: "외장 패널 30T",
+				end: "arrow"
+			},
+			{
+				at: d.at(-60, 560),
+				y: 14,
+				text: "단열재 THK120",
+				end: "dot"
+			},
+			{
+				at: d.at(-140, 400),
+				y: 22,
+				text: "고정 철물 12T",
+				end: "arrow"
+			}
+		] : [
+			{
+				at: d.at(213, 700),
+				y: 6,
+				text: "석고보드 12.5T",
+				end: "arrow"
+			},
+			{
+				at: d.at(100, 480),
+				y: 15,
+				text: "콘크리트 THK200",
+				end: "dot"
+			},
+			{
+				at: d.at(380, -36),
+				y: 24,
+				text: "바닥 모르타르 48T",
+				end: "dot"
+			}
+		];
+		return D.sheet({
+			ground: "none",
+			view: [
+				left ? -18 : 14,
+				-3,
+				80,
+				53
+			],
+			theme: p.theme,
+			label: "상세도의 재료 지시선"
+		}, `<g class="draw-ground">${d.svg}</g><g ${attrs$1("note-leader", p)} data-mark>` + (left ? building$1.leaders("end", 6, notes) : building$1.leaders("start", 66, notes)) + "</g>");
+	};
+	var MATERIALS = [
+		[
+			"concrete",
+			"콘크리트",
+			"cut"
+		],
+		[
+			"steel",
+			"철",
+			"part"
+		],
+		[
+			"insulation",
+			"단열재",
+			"furniture"
+		],
+		[
+			"earth",
+			"흙",
+			""
+		]
+	];
+	var box = (x0, y0, x1, y1) => [
+		[x0, y0],
+		[x1, y0],
+		[x1, y1],
+		[x0, y1]
+	];
+	var material = (p) => `<g ${attrs$1("material", p)} data-mark>` + MATERIALS.map(([id, ko, edge], i) => {
+		const x = 2 + i * 25;
+		const small = +p.scale === 100;
+		const area = box(x, 2, x + 21, 2 + (small ? id === "insulation" ? 1.5 : 5 : 16));
+		return building$1.hatch(id, area, +p.scale) + building$1.line(edge ? building$1.pathOf(area) : `M${x} 2H${x + 21}`, edge || "cut") + tx("draw-material__name", x, 22.5, ko);
+	}).join("") + "</g>";
+	var breakMark = (p) => {
+		const wall = (y0, y1) => building$1.hatch("concrete", box(20, y0, 30, y1), 20) + building$1.line(`M20 ${y0}V${y1}M30 ${y0}V${y1}`, "cut");
+		return `<g class="draw-ground">${wall(-4, 9)}${wall(13, 26)}</g><g ${attrs$1("break-line", p)} data-mark>${building$1.breakLine(14, 36, 9)}${building$1.breakLine(14, 36, 13)}</g>`;
+	};
+	var COLS = [
+		[3.5, "NO."],
+		[17, "DESCRIPTION"],
+		[36, "DATE"]
+	];
+	var revision = (p) => {
+		const rows = +p.rows || 7;
+		const h = 6 * (rows + 1);
+		let d = D.rect(0, 0, 45, h);
+		for (let i = 1; i <= rows; i++) d += `M0 ${6 * i}H45`;
+		d += `M7 0V${h}M27 0V${h}`;
+		const tri = Array.from({ length: rows }, (_, i) => {
+			const y = 9 + 6 * i;
+			return `<path class="draw-revision-table__mark" d="M3.5 ${f(y - 1.2)}L4.7 ${f(y + .9)}H2.3Z"/>`;
+		}).join("");
+		const filled = p.filled === "true" ? tx("draw-revision-table__text", 8, 9, "계단 위치 변경") + tx("draw-revision-table__text", 36, 9, "2026.12", "data-anchor=\"middle\"") : "";
+		return `<g ${attrs$1("revision-table", p)} data-mark><path class="draw-revision-table__cell" d="${d}"/>${tri}${filled}` + COLS.map(([x, s]) => tx("draw-revision-table__head", x, 3, s, "data-anchor=\"middle\"")).join("") + "</g>";
+	};
+	UI.draw.revision = revision;
 	[
 		orient,
 		marks,
 		labels,
 		frames,
+		cad,
 		{
-			id: "cad",
-			ko: "CAD 표시",
-			en: "CAD marks",
+			id: "building",
+			ko: "건물 도면",
+			en: "Building drawings",
 			group: "parts",
 			system: "drawing",
-			note: "평면도와 단면도에 쓰는 치수, 레벨, 축번호, 단면과 상세 기호, 해치",
+			note: "1/100, 1/20, 1/5 도면의 선 종류, 재료 무늬, 지시선, 개정표",
 			items: [
 				{
-					zoom: 2.1,
-					wide: true,
-					id: "dimension",
-					ko: "치수선",
-					en: "Dimension line",
-					also: [
-						"치수",
-						"디멘션",
-						"연속 치수"
-					],
-					keywords: [
-						"두 점 사이 길이",
-						"사선 눈금",
-						"천 단위 쉼표",
-						"축 사이 거리"
-					],
-					use: "평면도와 단면도에서 두 점 사이의 실제 길이를 적을 때.",
-					rules: [
-						"길이는 mm로 쓰고 천 단위 쉼표를 넣는다.",
-						"끝은 사선 눈금이고, 축척이 크면 눈금도 커진다.",
-						"한 도면에는 축척마다 치수 모양을 하나만 쓴다."
-					],
-					props: {
-						kind: ["single", "chain"],
-						side: ["outer", "inner"],
-						scale: ["300", "200"],
-						theme: D.THEMES
-					},
-					labels: {
-						kind: "종류",
-						single: "한 구간",
-						chain: "연속 치수",
-						side: "위치",
-						outer: "건물 밖",
-						inner: "건물 안",
-						scale: "축척",
-						300: "1:300 (눈금 0.75 mm)",
-						200: "1:200 (눈금 1.0 mm)"
-					},
-					parts: {
-						line: "치수선",
-						ext: "보조선",
-						tick: "사선 눈금",
-						text: "치수 글자"
-					},
-					tokens: [
-						"draw/text-dim",
-						"draw/line-secondary",
-						"draw/weight-hair",
-						"draw/weight-mark",
-						"draw/weight-floor",
-						"draw/mark-ink",
-						"draw/ink"
-					],
-					render: (p) => D.sheet({
-						ground: "plan",
-						view: p.kind === "chain" ? [
-							34,
-							82,
-							132,
-							25
-						] : [
-							72,
-							82,
-							56,
-							25
-						],
-						theme: p.theme,
-						scale: +p.scale,
-						label: "평면도 남쪽 벽의 치수선"
-					}, dimension(p))
-				},
-				{
 					zoom: 2,
-					id: "level-mark",
-					ko: "레벨 표시",
-					en: "Level mark",
-					also: [
-						"레벨",
-						"FL 표시",
-						"높이 표시"
-					],
-					keywords: [
-						"바닥 높이",
-						"삼각형과 숫자",
-						"FL 과 SL",
-						"층 높이"
-					],
-					use: "바닥 높이를 적을 때.",
-					rules: ["단면도에서는 바닥선 끝에 삼각형을 얹고 옆에 높이를 쓴다. 평면도에서는 방 안에 삼각형과 높이 글자만 둔다.", "FL은 마감 바닥, SL은 구조체(슬래브) 윗면이다."],
-					props: {
-						view: ["section", "plan"],
-						type: ["fl", "sl"],
-						theme: D.THEMES
-					},
-					labels: {
-						view: "도면",
-						section: "단면도",
-						plan: "평면도",
-						type: "종류",
-						fl: "FL (마감 바닥)",
-						sl: "SL (슬래브 윗면)"
-					},
-					parts: {
-						tri: "삼각형",
-						line: "레벨 선",
-						text: "높이 글자"
-					},
-					tokens: [
-						"draw/text-level",
-						"draw/weight-mark",
-						"draw/weight-hair",
-						"draw/line-secondary",
-						"draw/mark-ink",
-						"draw/ink"
-					],
-					render: (p) => p.view === "plan" ? D.sheet({
-						ground: "plan",
-						view: [
-							44,
-							72,
-							28,
-							14
-						],
-						theme: p.theme,
-						label: "평면도의 레벨 표시"
-					}, level(p)) : D.sheet({
-						ground: "section",
-						view: [
-							148,
-							36,
-							44,
-							26
-						],
-						theme: p.theme,
-						label: "단면도의 레벨 표시"
-					}, level(p))
-				},
-				{
-					zoom: 1.5,
 					wide: true,
-					firm: true,
-					id: "grid-bubble",
-					ko: "축번호",
-					en: "Grid bubble",
+					id: "line-type",
+					ko: "선 종류",
+					en: "Line types",
 					also: [
-						"그리드 번호",
-						"통리 번호",
-						"축선 번호"
+						"선 굵기",
+						"파선",
+						"일점쇄선"
 					],
 					keywords: [
-						"축선 끝의 원",
-						"X1 Y1",
-						"1 2 3 과 A B C",
-						"기둥 줄 번호"
+						"대지 경계선",
+						"중심선",
+						"숨은 선",
+						"철거할 것",
+						"잘린 선과 보이는 선"
 					],
-					use: "평면도의 축선 끝에 축 이름을 달 때.",
-					rules: ["가로 방향 축은 X1, X2 (또는 1, 2), 세로 방향 축은 아래부터 Y1, Y2 (또는 A, B)다.", FIRM_RULE],
+					use: "건물 도면에서 선마다 무엇을 뜻하는지 정할 때.",
+					rules: ["선 굵기는 축척이 바뀌어도 종이 위에서 같다.", "잘린 것이 가장 굵고, 멀거나 우리 것이 아닐수록 흐리다."],
+					diff: { key: "범례는 도면에 쓴 것만 설명하고, 선 종류는 그리는 사람이 고르는 표다" },
 					props: {
-						label: ["number", "letter"],
-						side: ["both", "one"],
+						set: ["solid", "dashed"],
 						theme: D.THEMES
 					},
 					labels: {
-						label: "이름 방식",
-						number: "X1·Y1",
-						letter: "1·2 와 A·B",
-						side: "붙이는 끝",
-						both: "양 끝",
-						one: "위와 왼쪽만"
+						set: "묶음",
+						solid: "이어진 선",
+						dashed: "끊어진 선"
 					},
 					parts: {
-						ring: "원",
-						label: "축 이름"
+						name: "이름",
+						means: "뜻"
 					},
 					tokens: [
-						"draw/weight-mark",
-						"draw/weight-floor",
-						"draw/mark-ink",
-						"draw/ink"
-					],
-					render: (p) => D.sheet({
-						ground: "plan",
-						view: [
-							22,
-							12,
-							156,
-							100
-						],
-						theme: p.theme,
-						label: "평면도 축선 끝의 축번호"
-					}, grid(p))
-				},
-				{
-					zoom: 1.5,
-					wide: true,
-					firm: true,
-					id: "section-mark",
-					ko: "단면 표시",
-					en: "Section mark",
-					also: [
-						"단면 기호",
-						"절단선",
-						"섹션 마크"
-					],
-					keywords: [
-						"자르는 선",
-						"보는 방향 화살",
-						"단면 번호와 도면 번호",
-						"평면도 위 기호"
-					],
-					use: "평면도에서 단면도를 자른 자리와 보는 방향을 알려 줄 때.",
-					rules: [
-						"자르는 선 양 끝 원의 위에 단면 번호, 아래에 그 단면이 그려진 도면 번호를 쓴다.",
-						"채운 화살이 보는 쪽을 가리킨다.",
-						FIRM_RULE
-					],
-					diff: { callout: "단면 표시는 자른 자리, 상세 표시는 확대해 그린 부분을 가리킨다" },
-					props: {
-						direction: ["up", "down"],
-						label: ["number", "letter"],
-						theme: D.THEMES
-					},
-					labels: {
-						direction: "보는 방향",
-						up: "위쪽",
-						down: "아래쪽",
-						label: "단면 이름",
-						number: "숫자 (1)",
-						letter: "글자 (A)"
-					},
-					parts: {
-						cut: "자르는 선",
-						ring: "원",
-						split: "가름선",
-						top: "단면 번호",
-						ref: "도면 번호",
-						pointer: "보는 방향 화살"
-					},
-					tokens: [
-						"draw/text-note",
-						"draw/weight-mark",
-						"draw/weight-hair",
-						"draw/weight-floor",
-						"draw/line-secondary",
-						"draw/mark-ink",
-						"draw/ink"
-					],
-					render: (p) => D.sheet({
-						ground: "plan",
-						view: [
-							14,
-							38,
-							172,
-							16
-						],
-						theme: p.theme,
-						label: "평면도의 단면 표시"
-					}, section(p))
-				},
-				{
-					zoom: 2,
-					firm: true,
-					id: "callout",
-					ko: "상세 표시",
-					en: "Callout",
-					also: [
-						"상세 기호",
-						"디테일 마크",
-						"확대 표시"
-					],
-					keywords: [
-						"점선 원으로 둘러싼 부분",
-						"상세 번호",
-						"도면 번호",
-						"확대 도면 찾기"
-					],
-					use: "도면의 한 부분을 다른 도면에서 크게 그렸음을 알릴 때.",
-					rules: ["그 부분을 점선 원으로 두르고, 지시선 끝 원에 상세 번호와 도면 번호를 쓴다.", FIRM_RULE],
-					diff: { "section-mark": "상세 표시는 확대한 부분, 단면 표시는 자른 자리를 가리킨다" },
-					props: {
-						side: ["right", "left"],
-						label: ["number", "letter"],
-						theme: D.THEMES
-					},
-					labels: {
-						side: "원 위치",
-						right: "오른쪽",
-						left: "왼쪽",
-						label: "상세 이름",
-						number: "숫자 (1)",
-						letter: "글자 (A)"
-					},
-					parts: {
-						area: "상세 범위 (점선 원)",
-						leader: "지시선",
-						ring: "원",
-						split: "가름선",
-						top: "상세 번호",
-						ref: "도면 번호"
-					},
-					tokens: [
-						"draw/text-note",
-						"draw/weight-mark",
-						"draw/weight-hair",
-						"draw/weight-floor",
-						"draw/line-secondary",
-						"draw/mark-ink",
-						"draw/ink"
-					],
-					render: (p) => D.sheet({
-						ground: "plan",
-						view: p.side === "left" ? [
-							62,
-							50,
-							30,
-							18
-						] : [
-							74,
-							50,
-							30,
-							18
-						],
-						theme: p.theme,
-						label: "평면도의 상세 표시"
-					}, callout(p))
-				},
-				{
-					zoom: 2,
-					id: "hatch",
-					ko: "해치",
-					en: "Hatch",
-					also: [
-						"해칭",
-						"재료 무늬",
-						"패턴 채움"
-					],
-					keywords: [
-						"빗금 채움",
-						"흙 표시",
-						"콘크리트 무늬",
-						"잘린 바닥"
-					],
-					use: "잘린 바닥, 흙, 재료를 무늬로 채울 때.",
-					rules: [
-						"흐린 펜으로 그린다.",
-						"평면의 흙은 45° 빗금, 단면의 흙은 지반선 아래 회색 채움이다.",
-						"재료 무늬는 축척 구간마다 정한다. 1/50과 그보다 작은 도면의 콘크리트는 간단한 무늬로 쓴다.",
-						"종이 고정이면 어느 축척에서도 간격이 종이 위에서 같다."
-					],
-					props: {
-						material: [
-							"earth",
-							"section-earth",
-							"concrete"
-						],
-						fixed: ["paper", "model"],
-						theme: D.THEMES
-					},
-					labels: {
-						material: "재료",
-						earth: "평면의 흙 (45° 빗금)",
-						"section-earth": "단면의 흙 (회색 채움)",
-						concrete: "콘크리트 (간단한 무늬)",
-						fixed: "간격 기준",
-						paper: "종이에 고정",
-						model: "도면 축척 따라"
-					},
-					parts: {
-						area: "무늬 채움",
-						stroke: "빗금",
-						dot: "골재 점",
-						outline: "테두리",
-						solid: "회색 채움"
-					},
-					tokens: [
+						"draw/line-cut",
 						"draw/line-secondary",
 						"draw/line-faint",
+						"draw/line-removed",
+						"draw/ink",
+						"draw/weight-build-cut",
+						"draw/weight-build-part",
+						"draw/weight-build-seen",
+						"draw/weight-build-thin",
+						"draw/weight-build-context",
+						"draw/weight-build-site",
+						"draw/weight-build-removed",
+						"draw/weight-floor",
+						"draw/text-build-note"
+					],
+					render: (p) => D.sheet({
+						ground: "none",
+						view: [
+							0,
+							0,
+							94,
+							33
+						],
+						theme: p.theme,
+						label: "선 종류와 뜻"
+					}, lineType(p))
+				},
+				{
+					zoom: 2,
+					wide: true,
+					id: "note-leader",
+					ko: "재료 지시선",
+					en: "Note leader",
+					also: ["재료 주기", "인출선 글"],
+					keywords: [
+						"45도 지시선",
+						"재료 이름",
+						"두께 표기",
+						"점과 화살표",
+						"상세도 글"
+					],
+					use: "단면도와 상세도 옆에 재료와 두께를 적을 때.",
+					rules: [
+						"기울어진 부분은 늘 45도이고, 나머지는 가로나 세로다.",
+						"한쪽의 글은 한 세로선에 맞추고 간격을 고르게 한다.",
+						"지시선끼리 엇갈리지 않는다.",
+						"점은 면, 재료, 공간을 가리키고, 화살표는 모서리, 선, 얇은 부재를 가리킨다."
+					],
+					diff: { "leader-label": "지시선 이름은 배치도와 장표의 이름, 재료 지시선은 건물 도면의 재료 글이다" },
+					props: {
+						side: ["right", "left"],
+						theme: D.THEMES
+					},
+					labels: {
+						side: "글 자리",
+						right: "오른쪽",
+						left: "왼쪽"
+					},
+					parts: {
+						line: "지시선",
+						dot: "점 (면)",
+						text: "글"
+					},
+					tokens: [
+						"draw/mark-ink",
+						"draw/ink",
+						"draw/weight-build-mark",
+						"draw/weight-floor",
+						"draw/text-build-note"
+					],
+					render: noteLeader
+				},
+				{
+					zoom: 2,
+					wide: true,
+					id: "material",
+					ko: "재료 무늬",
+					en: "Material pattern",
+					also: ["재료 해치", "단면 무늬"],
+					keywords: [
+						"콘크리트 세모",
+						"철 빗금",
+						"단열재 지그재그",
+						"흙",
+						"축척별 무늬"
+					],
+					use: "건물 단면도와 상세도에서 잘린 재료를 구분할 때.",
+					rules: [
+						"1/100에서는 무늬가 뭉치므로 콘크리트와 철을 회색 면으로 채운다.",
+						"1/20과 1/5에서는 무늬를 그린다.",
+						"무늬는 잘린 면에만 쓴다."
+					],
+					diff: { hatch: "해치는 배치도와 작은 축척, 재료 무늬는 1/100부터의 건물 도면에 쓴다" },
+					props: {
+						scale: [
+							"20",
+							"5",
+							"100"
+						],
+						theme: D.THEMES
+					},
+					labels: {
+						20: "1/20",
+						5: "1/5",
+						100: "1/100"
+					},
+					parts: { name: "재료 이름" },
+					tokens: [
+						"draw/fill-cut",
+						"draw/fill-concrete",
 						"draw/line-cut",
-						"draw/weight-cut",
+						"draw/line-faint",
+						"draw/ink",
+						"draw/weight-hatch",
+						"draw/weight-build-cut",
+						"draw/weight-build-part",
+						"draw/weight-build-thin",
+						"draw/weight-floor",
+						"draw/text-build-note"
+					],
+					render: (p) => D.sheet({
+						ground: "none",
+						view: [
+							0,
+							0,
+							100,
+							25
+						],
+						theme: p.theme,
+						label: "잘린 재료의 무늬"
+					}, material(p))
+				},
+				{
+					zoom: 2,
+					id: "break-line",
+					ko: "끊는 선",
+					en: "Break line",
+					also: ["절단 생략선", "파단선"],
+					keywords: [
+						"같은 부분 생략",
+						"긴 벽 줄여 그리기",
+						"꺾인 선"
+					],
+					use: "긴 부재의 가운데를 빼고 그릴 때.",
+					rules: ["남은 두 쪽의 끝에 하나씩, 나란히 긋는다."],
+					props: { theme: D.THEMES },
+					parts: { ln: "끊는 선" },
+					tokens: [
+						"draw/line-cut",
+						"draw/weight-build-thin",
 						"draw/weight-floor"
 					],
-					render: (p) => p.material === "earth" ? D.sheet({
-						ground: "plan",
+					render: (p) => D.sheet({
+						ground: "none",
 						view: [
-							80,
-							16,
+							5,
+							0,
 							40,
-							18
+							22
 						],
 						theme: p.theme,
-						label: "평면도 북쪽 벽 옆의 흙 해치"
-					}, hatch(p)) : D.sheet({
-						ground: "section",
+						label: "벽을 줄여 그린 끊는 선"
+					}, breakMark(p))
+				},
+				{
+					zoom: 2,
+					id: "revision-table",
+					ko: "개정표",
+					en: "Revision table",
+					also: ["도면 변경 이력", "리비전"],
+					keywords: [
+						"개정 번호 세모",
+						"변경 내용",
+						"변경 날짜",
+						"표제란 위 표"
+					],
+					use: "도면을 낸 뒤 바뀐 내용과 날짜를 적을 때.",
+					rules: ["표제란과 같은 너비로, 그 바로 위에 둔다.", "사람 이름은 넣지 않는다."],
+					diff: { "title-block": "표제란은 도면이 무엇인지, 개정표는 무엇이 바뀌었는지 적는다" },
+					props: {
+						filled: ["true", "false"],
+						rows: ["3", "7"],
+						theme: D.THEMES
+					},
+					labels: {
+						filled: "내용",
+						true: "한 줄 씀",
+						false: "비어 있음",
+						rows: "줄 수",
+						3: "3줄",
+						7: "7줄"
+					},
+					parts: {
+						cell: "칸 선",
+						head: "칸 이름",
+						mark: "개정 세모",
+						text: "내용"
+					},
+					tokens: [
+						"draw/line-cut",
+						"draw/ink",
+						"draw/weight-build-mark",
+						"draw/text-tb-label",
+						"draw/text-tb-value"
+					],
+					render: (p) => D.sheet({
+						ground: "none",
 						view: [
-							80,
-							63,
-							40,
-							18
+							-2,
+							-2,
+							49,
+							+p.rows === 7 ? 52 : 28
 						],
 						theme: p.theme,
-						label: p.material === "concrete" ? "단면도 기초의 콘크리트 해치" : "단면도 지반선 아래의 흙"
-					}, hatch(p))
+						label: "개정표"
+					}, revision(p))
 				}
 			]
 		}

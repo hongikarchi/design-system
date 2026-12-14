@@ -1,0 +1,69 @@
+/* Topic: 건물 도면. Lengths are draw/* roles in paper mm, used as calc(n * 1px) inside the sheet.
+   Pens are fixed on the paper: the sheet's pen factor (--_k) is not used here (../building.ts). On screen no width is
+   drawn thinner than draw/weight-floor. */
+
+.draw-build-ln {
+  fill: none;
+  stroke: var(--_c);
+  stroke-width: calc(max(var(--draw-weight-floor), var(--_w)) * 1px);
+  stroke-linejoin: round;
+}
+
+/* a cut material: the area hides what lies behind it */
+.draw-build-area {
+  fill: var(--draw-paper);
+  stroke: none;
+}
+.draw-build-area[data-fill='concrete'] {
+  fill: var(--draw-fill-concrete);
+}
+.draw-build-area[data-fill='solid'] {
+  fill: var(--draw-fill-cut);
+}
+.draw-build-area[data-fill='none'] {
+  fill: none;
+}
+.draw-build-hatch {
+  fill: none;
+  stroke: var(--draw-line-faint);
+  stroke-width: calc(max(var(--draw-weight-floor), var(--draw-weight-hatch)) * 1px);
+}
+
+/* ---------- line types, materials: the names ---------- */
+.draw-line-type .draw-tx,
+.draw-material .draw-tx,
+.draw-revision-table .draw-tx {
+  dominant-baseline: central;
+}
+.draw-line-type__name,
+.draw-line-type__means,
+.draw-material__name {
+  font-size: calc(var(--draw-text-build-note) * 1px);
+}
+
+/* ---------- notes with leaders ---------- */
+.draw-note__line {
+  fill: none;
+  stroke: var(--draw-mark-ink);
+  stroke-width: calc(max(var(--draw-weight-floor), var(--draw-weight-build-mark)) * 1px);
+}
+.draw-note__dot {
+  fill: var(--draw-mark-ink);
+}
+.draw-note__text {
+  font-size: calc(var(--draw-text-build-note) * 1px);
+}
+
+/* ---------- revision table: lines as the title strip's cells ---------- */
+.draw-revision-table__cell,
+.draw-revision-table__mark {
+  fill: none;
+  stroke: var(--draw-line-cut);
+  stroke-width: calc(var(--draw-weight-build-mark) * 1px);
+}
+.draw-revision-table__head {
+  font-size: calc(var(--draw-text-tb-label) * 1px);
+}
+.draw-revision-table__text {
+  font-size: calc(var(--draw-text-tb-value) * 1px);
+}
