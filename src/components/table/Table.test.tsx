@@ -90,3 +90,9 @@ test('a pinned table says so, and the frame marks no side before it is laid out'
   expect(html).not.toContain('data-scrolls');
   expect(renderToStaticMarkup(<Table />)).toContain('data-pin="none"');
 });
+
+test('a head the table is not sorted by is words, not a button', () => {
+  expect(renderToStaticMarkup(<TableHead plain>파일</TableHead>)).toBe(
+    '<th><span class="ui-table__label">파일</span></th>',
+  );
+});

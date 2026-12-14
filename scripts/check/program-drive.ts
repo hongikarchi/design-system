@@ -29,7 +29,7 @@ async function open(width: number, height: number, hash = ''): Promise<Page> {
   });
   p.on('pageerror', (e) => logs.push(`pageerror: ${String(e.message ?? e)}`));
   await p.goto(await served('catalog', hash));
-  await p.waitForSelector('.cell:visible');
+  await p.waitForSelector('#projHead *', { state: 'attached' });
   await p.waitForTimeout(500);
   return p;
 }
@@ -41,7 +41,7 @@ const choose = async (p: Page, id: string) => {
 };
 const pick = (p: Page, id: string) => p.click(`.cell[data-id="${id}"] .cell__pick`);
 const props = (p: Page) => p.locator('#props').innerText();
-const dialog = (p: Page) => p.locator('#root > .ui-modal');
+const dialog = (p: Page) => p.locator('#dialogs > .ui-modal');
 
 // ---- no project: the catalogue, and the way into a project ----
 let page = await open(1600, 900);
@@ -118,7 +118,7 @@ ok(
   '이 프로젝트에 추가 shows the files first',
 );
 await page.click('[data-write]');
-await page.waitForTimeout(150);
+await page.waitForTimeout(500);
 ok(
   (await page.locator('.cell[data-id="link"] .ui-tag:visible').last().innerText()) === '안 쓰임' &&
     (await page.evaluate("document.activeElement?.matches('[data-part-delete]')")) === true,
@@ -132,7 +132,7 @@ ok(
 await page.click('label:has(#usedSw)');
 await page.click('[data-part-delete]');
 await page.click('[data-write]');
-await page.waitForTimeout(150);
+await page.waitForTimeout(500);
 ok(
   (await page.locator('.cell[data-id="link"]').getAttribute('data-inside')) === 'false',
   'a part nothing uses is deleted',
@@ -163,7 +163,7 @@ ok(
   'one preview shows every value',
 );
 await page.click('[data-write]');
-await page.waitForTimeout(150);
+await page.waitForTimeout(500);
 ok(
   (await page.locator('#changes .chg').count()) === 0 &&
     (await page.locator('[data-preview]').isDisabled()) &&
@@ -319,6 +319,286 @@ ok(
   (await page.evaluate('document.documentElement.dataset.theme')) === 'default' &&
     (await page.locator('#themeBtn').innerText()).includes('밝게'),
   'an address that still names the sample theme opens light',
+);
+
+// ---- the screens in the rail ----
+const rail = (id: string) => page.click(`.rail__b[data-screen-go="${id}"]`);
+const screen = () => page.locator('#screen').innerText();
+const said = () => page.locator('.insp--screen').innerText();
+const button = (name: string | RegExp) => dialog(page).getByRole('button', { name });
+/** A project's page, with what is wrong in the sample content. */
+const at = (hash: string, sample = '', w = 1600) =>
+  open(w, 900, `${sample ? `?sample=${sample}` : ''}#${hash}`);
+page = await open(1600, 900);
+ok(
+  (await page.locator('[data-screen-go]:visible').count()) === 0,
+  'no project: the rail has only what the catalogue has',
+);
+page = await at('project=office-site');
+ok((await page.locator('[data-screen-go]:visible').count()) === 4, 'a project: four screens more');
+await rail('from-code');
+ok(
+  page.url().includes('screen=from-code') &&
+    (await page.locator('#sheet').isHidden()) &&
+    (await page.locator('#insp').isHidden()) &&
+    /15px[\s\S]*쓴 곳[\s\S]*Contact\.tsx:52/.test(await said()),
+  '코드에서 찾기 takes the middle, and the right column says where the chosen value is used',
+);
+await page.locator('.screen tbody tr', { hasText: '#ff4d1a' }).click();
+ok((await said()).includes('Hero.tsx:17'), 'a press on a row chooses it');
+await page.locator('.screen').getByRole('button', { name: '값', exact: true }).click();
+ok(
+  (await page.locator('.screen tbody tr').first().innerText()).includes('#1a1a1a'),
+  'a head sorts the table',
+);
+for (const v of ['#1a1a1a', '13px']) await page.getByLabel(`${v} 고르기`).check();
+await page.locator('.screen__head button').click();
+await dialog(page).getByLabel('이름').first().fill('--color-accent');
+await dialog(page).getByLabel('이름').last().fill('--space-tight');
+await button(/미리보기/).click();
+await page.waitForTimeout(300);
+ok(
+  (await dialog(page).innerText()).includes('이미 있는 이름입니다'),
+  'a name that is taken is said at its field',
+);
+await dialog(page).getByLabel('이름').first().fill('--color-heading');
+await button(/미리보기/).click();
+await page.click('[data-write]');
+await page.waitForTimeout(700);
+ok(
+  (await dialog(page).innerText()).includes('--space-tight: 13px;'),
+  'each value found is previewed and written in turn',
+);
+await page.click('[data-write]');
+await page.waitForTimeout(700);
+ok((await dialog(page).count()) === 0, 'and the last one closes the dialog');
+await page.locator('.screen [role=tab]').nth(1).click();
+ok((await screen()).includes('NewsCard'), 'the second tab lists the components');
+
+await rail('figma');
+ok(
+  (await screen()).includes('color/heading') && (await page.locator('.insp:visible').count()) === 0,
+  'Figma 변수 has the values just kept, and no right column',
+);
+await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+await page.locator('.screen__head button').click();
+await page.waitForTimeout(200);
+ok(
+  String(await page.evaluate('navigator.clipboard.readText()')).includes('"color/heading"'),
+  '복사 puts the variables on the clipboard as JSON',
+);
+
+await rail('activity');
+ok(
+  (await page.locator('.screen tbody tr').first().innerText()).includes('--space-tight') &&
+    (await said()).includes('--space-tight: 13px;'),
+  '활동 has the last write first, with its diff at the right',
+);
+await page.locator('.screen tbody a', { hasText: '--color-accent' }).focus();
+await page.keyboard.press('Enter');
+ok(
+  (await said()).includes('아무것도 쓰지 않았습니다'),
+  'a refused write says that it wrote nothing',
+);
+
+await page.click('.rail__b[data-pane-go="tree"]');
+ok(await page.locator('.cell[data-id="button"]').isVisible(), '탐색 brings the cards back');
+await rail('activity');
+await page.click('.tree__row[data-topic="values"]');
+ok(
+  (await page.locator('#values').isVisible()) && !page.url().includes('screen='),
+  'a press in the tree leaves a screen',
+);
+
+// ---- a value added and deleted ----
+await page.click('[data-value-add]');
+ok(await button('미리보기').isDisabled(), '값 추가 waits for a name and a value');
+await dialog(page).getByLabel('이름').fill('--color-highlight');
+await dialog(page).getByLabel('값', { exact: true }).fill('yellowish');
+await button('미리보기').click();
+await page.waitForTimeout(300);
+ok((await dialog(page).innerText()).includes('색이 아닙니다'), 'what is no colour is said at once');
+await dialog(page).getByLabel('값', { exact: true }).fill('#ffd84a');
+await button('미리보기').click();
+await page.waitForTimeout(300);
+await button('취소').click();
+ok(
+  (await dialog(page).getByLabel('이름').inputValue()) === '--color-highlight',
+  '취소 in the preview goes back to what was typed',
+);
+await button('미리보기').click();
+await page.click('[data-write]');
+await page.waitForTimeout(700);
+ok(
+  (await value('color/highlight').inputValue()) === '#ffd84a' &&
+    (await props(page)).includes('--color-highlight'),
+  'the added value is in the list, and chosen',
+);
+await value('color/highlight').fill('#ffd800');
+ok(
+  (await page.locator('#railCount').innerText()).includes('1'),
+  'a value the catalogue does not know is changed like the others',
+);
+await page.click('[data-value-delete]');
+await page.click('[data-write]');
+await page.waitForTimeout(700);
+ok((await value('color/highlight').count()) === 0, 'and deleted');
+await value('color/accent').click();
+await page.click('[data-value-delete]');
+await page.waitForTimeout(300);
+ok((await dialog(page).innerText()).includes('지울 수 없습니다'), 'a value in use is not deleted');
+await dialog(page).getByText('--color-focus').click();
+ok((await props(page)).includes('--color-focus'), 'one that uses it opens from the list');
+
+// ---- a change under the dark theme ----
+await page.click('#themeBtn');
+await page.click('#themes [data-value="dark"]');
+await value('color/accent').fill('#ff0000');
+await page.click('.rail__b[data-pane-go="changes"]');
+ok(
+  (await page.locator('#changes').innerText()).includes('어둡게'),
+  'a change made under the dark theme is the dark value',
+);
+await page.click('[data-preview]');
+await page.waitForTimeout(300);
+ok((await dialog(page).innerText()).includes('dark.css'), 'and goes into the theme file');
+await page.click('[data-write]');
+await page.waitForTimeout(700);
+await page.click('#themeBtn');
+await page.click('#themes [data-value="default"]');
+ok((await value('color/accent').inputValue()) === '#d0664a', 'the light value is as it was');
+
+// ---- 대응 파일 ----
+page = await at('project=competition&screen=map');
+const save = page.locator('.screen__head button');
+ok(await save.isDisabled(), '대응 파일: nothing to save until a row changes');
+await page.getByRole('button', { name: '시스템 줄 추가' }).click();
+await page.getByLabel('시스템: 프로젝트의 경로').fill('src/lib/ui');
+await save.click();
+ok((await screen()).includes('빈 칸이 있는 줄'), 'a half-filled row is said before anything else');
+await page.getByLabel('시스템: 가는 곳').fill('ui');
+await save.click();
+await page.waitForTimeout(300);
+ok((await dialog(page).innerText()).includes('"src/lib/ui": "ui"'), '저장 shows the line');
+await page.click('[data-write]');
+await page.waitForTimeout(700);
+ok(await save.isDisabled(), 'and once written there is nothing left to save');
+await page.click('.rail__b[data-pane-go="tree"]');
+await page.click('.cell[data-own="entry-panel"] .cell__pick');
+ok(
+  (await props(page)).includes('src/components/EntryPanel'),
+  'a part only the project has stands among the cards',
+);
+
+// ---- projects: linked, unlinked, and what is wrong with them ----
+page = await at('project=archive');
+ok(
+  (await screen()).includes('프로젝트 폴더가 없습니다') && (await page.locator('#tree').isHidden()),
+  'a project whose folder is gone says so in place of every screen',
+);
+await page.locator('.screen').getByRole('button', { name: '연결 끊기' }).click();
+await page
+  .locator('[role=alertdialog][aria-modal]')
+  .getByRole('button', { name: '연결 끊기' })
+  .click();
+await page.waitForTimeout(400);
+await page.click(OPEN);
+ok(
+  !(await page.locator('#projMenu [role=menu]').innerText()).includes('자료실') &&
+    !page.url().includes('project='),
+  '연결 끊기 takes it off the list and goes back to the catalogue',
+);
+await page.click('#projMenu [data-ask="link"]');
+const folder = dialog(page).getByLabel('폴더');
+await folder.fill('/work/notes');
+await button('연결').click();
+ok(
+  (await dialog(page).innerText()).includes('git 저장소 안에 있지 않습니다'),
+  'a wrong folder is said at the field',
+);
+await folder.fill('/work/office-site/web');
+await button('연결').click();
+ok((await dialog(page).innerText()).includes('이미 연결한'), 'a linked one offers to open it');
+await folder.fill('/work/museum');
+await button('연결').click();
+await dialog(page).getByRole('radio', { name: 'web/' }).check();
+await button('연결').click();
+await page.waitForTimeout(600);
+ok(
+  page.url().includes('project=museum-web') &&
+    (await screen()).includes('아직 디자인 시스템이 없습니다'),
+  'a new project opens with its ways in',
+);
+await page.locator('.screen').getByRole('button', { name: '대응 파일 만들기' }).click();
+ok((await screen()).includes('대응 파일이 없습니다'), 'one leads to 대응 파일');
+await page.click('.rail__b[data-pane-go="tree"]');
+await page.locator('.screen').getByRole('button', { name: '프리셋으로 시작' }).click();
+await page.click('[data-write]');
+await page.waitForTimeout(900);
+ok(
+  (await page.locator('.cell[data-id="button"]').getAttribute('data-inside')) === 'true' &&
+    (await page.locator('#tree').isVisible()),
+  'one takes the whole preset, and the cards stand in their place',
+);
+
+// ---- what the sample content does when something is wrong ----
+page = await at('project=office-site', 'loading');
+ok(
+  (await screen()).includes('읽고 있습니다') &&
+    !(await page.locator('#bar').innerText()).includes('0'),
+  'while a project is read nothing is called empty',
+);
+page = await at('project=office-site', 'unreadable');
+ok(
+  (await screen()).includes('tokens.semantic.css:41'),
+  'an unreadable file is named with its line',
+);
+page = await at('project=nowhere');
+await page.locator('.screen button').click();
+ok(
+  await page.locator('#projMenu [role=menu]').isVisible(),
+  'a project not linked leads to the list',
+);
+page = await at('project=office-site&open=link', 'stale');
+await page.click('[data-part-add]');
+await page.click('[data-write]');
+await page.waitForTimeout(300);
+ok(
+  (await page.locator('[data-write]').count()) === 0 && (await button('다시 미리보기').isVisible()),
+  'a stale preview cannot be written, only made again',
+);
+page = await at('project=office-site&open=link', 'failed');
+await page.click('[data-part-add]');
+await page.click('[data-write]');
+await page.waitForTimeout(500);
+ok(
+  (await dialog(page).innerText()).includes('아무것도 쓰지 않았습니다'),
+  'a write that fails says that nothing was written',
+);
+page = await at('project=office-site&topic=values', 'outside');
+await page.waitForTimeout(1500);
+ok(
+  (await page.locator('.trow[data-path="color/accent"]').innerText()).includes('밖에서 바뀜'),
+  'a value changed outside is marked',
+);
+await page.click('.tree__row[data-topic="all"]');
+await page.click('.tree__row[data-topic="values"]');
+ok(
+  !(await page.locator('.trow[data-path="color/accent"]').innerText()).includes('밖에서 바뀜'),
+  'until the person has left the place',
+);
+page = await at('project=competition', 'agent');
+await page.waitForTimeout(1500);
+await page.getByRole('button', { name: '활동에서 보기' }).click();
+await page.waitForTimeout(400);
+ok(
+  page.url().includes('project=office-site') && page.url().includes('screen=activity'),
+  "an agent's preview is announced, and leads to 활동",
+);
+page = await at('project=office-site', 'ai-off');
+ok(
+  (await page.locator('#canvas').innerText()).includes('포트 47180'),
+  'AI access off is said, with the port',
 );
 
 // ---- the chooser is inside the window, and the bars keep their height ----

@@ -174,7 +174,8 @@ Figma connector.
 
 How it ran:
 
-1. Each frame is an address: `src/lib/program/frames.ts` lists them and `nav.ts` names each one.
+1. Each frame is an address: `src/lib/program/frames.ts` lists and names them (since ADR-008 the program stands on the
+   catalogue's page, and a frame may also say what to press).
 2. `node scripts/figma-screens.ts shoot --list <screens.json> --out <dir>` opens each address in Chrome at 1440 × 900
    and draws it as SVG; a `data-to` on an element becomes a link in `links.json`.
 3. `upload_assets` with the frame count and the page's id gives the upload addresses; `node scripts/figma-screens.ts

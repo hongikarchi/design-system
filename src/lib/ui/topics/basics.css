@@ -569,6 +569,16 @@
   padding: 0 var(--space-2);
   font-weight: inherit;
 }
+/* a head the table is not sorted by: words in the same place, with nothing to press */
+.ui-table__label {
+  display: block;
+  padding: 0 var(--space-2);
+  line-height: 1.625rem;
+}
+.ui-table th[data-type='num'] > .ui-table__label {
+  font-family: var(--font-sans);
+  text-align: right;
+}
 .ui-table th button:hover {
   background: var(--color-hover);
 }

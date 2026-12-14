@@ -37,6 +37,8 @@ interface Shot {
   path: string;
   width?: number;
   height?: number;
+  /** Pressed in turn before the picture is taken: CSS selectors (src/lib/program/frames.ts). */
+  press?: string[];
 }
 
 const args = process.argv.slice(2);
@@ -432,6 +434,10 @@ async function shoot() {
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await page.goto(base + shot.path, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
+    for (const at of shot.press ?? []) {
+      await page.locator(at).first().click();
+      await page.waitForTimeout(400);
+    }
     // a dialog focuses its first control on open; a picture shows the screen at rest, without that ring
     await page.evaluate(() => (document.activeElement as { blur?: () => void } | null)?.blur?.());
     await page.waitForTimeout(150);

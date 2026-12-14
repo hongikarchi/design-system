@@ -1,172 +1,292 @@
 /* project-view.ts: what the catalogue shows of an open project, as markup (ADR-008; docs/SPEC.md, "Screens"): the
    project chooser, the overview, a value's panel, a part's place in the project. Strings only; catalog.ts places them
-   and answers the presses. What is true of the project comes from src/lib/program/open-project.ts. */
-import { UI } from '../ui/ui';
-import { hrefOf } from '../program/nav';
+   and answers the presses. What is true of the project comes from src/lib/program/session.ts. */
+import { UI, type Item } from '../ui/ui';
+import type { Group, Part, Preview, Project, Write, Written } from '../program/api';
 import {
   changesWith,
-  partOf,
-  partsOf,
-  valueOf,
-  type Edits,
-  type PresetPart,
-} from '../program/open-project';
-import {
-  fonts,
+  getSession,
   groups,
-  preset,
-  projects,
-  valueFile,
-  type DiffFile,
-  type Group,
-  type SampleProject,
-} from '../program/sample';
-import type { Item } from '../ui/ui';
+  layoutNames,
+  partOf,
+  refOf,
+  valueOf,
+} from '../program/session';
 
-/** A write asked for on the catalogue, shown in the change dialog before anything is written. */
-export type ChangeRequest =
-  | {
-      kind: 'change';
-      title: string;
-      branch: string;
-      files: DiffFile[];
-      also: string[];
-      danger?: boolean;
-    }
-  | { kind: 'in-use'; title: string; branch: string; usedBy: string[] };
-/** What the page around the catalogue does for it: shows the change dialog, and answers whether 쓰기 was pressed. */
-export interface CatalogHost {
-  change(request: ChangeRequest): Promise<boolean>;
+/** The screens that take the middle in place of the cards, by their button in the rail. */
+export const screens = [
+  { id: 'from-code', ko: '코드에서 찾기', glyph: 'code' },
+  { id: 'map', ko: '대응 파일', glyph: 'file-text' },
+  { id: 'figma', ko: 'Figma 변수', glyph: 'layers' },
+  { id: 'activity', ko: '활동', glyph: 'history' },
+] as const;
+export type ScreenId = (typeof screens)[number]['id'];
+
+/** A write, shown in the change dialog before it is made. */
+export interface WriteAsk {
+  kind: 'write';
+  title: string;
+  danger?: boolean;
+  preview(): Promise<Preview>;
+  write(preview: string): Promise<Written>;
 }
+/** What the page around the catalogue is asked to show over it. */
+export type Ask =
+  | WriteAsk
+  | { kind: 'link' }
+  | { kind: 'unlink'; project: Project }
+  | { kind: 'add-value'; group: Group };
+/** The page around the catalogue (src/pages/Catalog.tsx). */
+export interface CatalogHost {
+  /** Shows a dialog; answers once it is closed, with true when it did what it asks about. A write refused before its
+      preview (other than `in_use`) rejects with the refusal, for the place that asked to say. */
+  ask(what: Ask): Promise<boolean>;
+  /** The screen in the middle; null is the cards. */
+  show(screen: ScreenId | null): void;
+}
+/** What the screens can ask of the catalogue. */
+export interface CatalogControl {
+  openProject(id: string | null): void;
+  openScreen(screen: ScreenId | null): void;
+  openValue(name: string): void;
+  openPart(id: string): void;
+  /** Opens the list of projects. */
+  chooseProject(): void;
+}
+/** The two steps of an operation that writes, with its input. */
+export const steps = <Input>(operation: Write<Input>, input: Input) => ({
+  preview: () => operation({ ...input, dry_run: true }),
+  write: (preview: string) => operation({ ...input, preview }),
+});
 
 const { esc, icon } = UI;
 const n = (count: number) => `<i class="ui-mono">${UI.countWords(count)}</i>`;
-const row = (data: string, title: string, meta = '', mono = false) =>
-  `<li><button type="button" class="ui-list__row" ${data}><span class="ui-list__title${mono ? ' ui-mono' : ''}">${title}</span>${meta}</button></li>`;
+const meta = (text: string) => `<span class="ui-list__meta">${text}</span>`;
+const row = (data: string, title: string, more = '', mono = false) =>
+  `<li><button type="button" class="ui-list__row" ${data}><span class="ui-list__title${mono ? ' ui-mono' : ''}">${title}</span>${more}</button></li>`;
 const list = (rows: string[]) =>
-  `<ul class="ui-list" data-density="compact" data-row="button">${rows.join('')}</ul>`;
+  rows.length
+    ? `<ul class="ui-list" data-density="compact" data-row="button">${rows.join('')}</ul>`
+    : '';
 const block = (title: string, count: number | null, body: string) =>
   `<section class="proj__sec"><h3>${title}${count === null ? '' : ' ' + n(count)}</h3>${body}</section>`;
 const button = (data: string, opt: { label: string; variant?: string }) =>
   UI.button({ size: 's', variant: 'secondary', ...opt }).replace('<button', `<button ${data}`);
-
-/** The project a catalogue can open; a project whose folder is gone or that has no design system still opens at its
-    old screen (docs/SPEC.md, "Where each screen is now"). */
-export const opens = (p: SampleProject) => !p.missing && !p.noDesignSystem;
+const tag = (tone: string, text: string, sign = '') =>
+  `<span class="ui-tag" data-tone="${tone}">${sign ? icon(sign) : ''}${text}</span>`;
+export const outsideTag = () => tag('info', '밖에서 바뀜', 'info');
 
 /** The head of the left column: the catalogue's name and 프로젝트 고르기, or the open project. */
-export function headHTML(open: SampleProject | null): string {
-  const item = (p: SampleProject) =>
-    opens(p)
-      ? `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="${p.id === open?.id}" data-value="${p.id}">${esc(p.name)}</button>`
-      : `<button type="button" class="ui-opt" role="menuitem" data-href="${hrefOf({ screen: 'overview', project: p.id })}">${esc(p.name)}<span class="proj__why">${p.missing ? '폴더 없음' : '디자인 시스템 없음'}</span></button>`;
+export function headHTML(): string {
+  const { projects, open: now, ai } = getSession();
+  const open = now?.project;
+  const why = (p: Project) =>
+    p.missing
+      ? '폴더 없음'
+      : p.problem
+        ? '읽을 수 없음'
+        : p.design_system
+          ? ''
+          : '디자인 시스템 없음';
+  const opt = (data: string, label: string, role = 'menuitem') =>
+    `<button type="button" class="ui-opt" role="${role}" ${data}>${label}</button>`;
+  const item = (p: Project) =>
+    opt(
+      `aria-checked="${p.id === open?.id}" data-value="${esc(p.id)}"`,
+      `<span class="proj__name">${esc(p.name)}</span>${why(p) ? `<span class="proj__why">${why(p)}</span>` : ''}`,
+      'menuitemradio',
+    );
   const trigger = open
-    ? `<button type="button" class="proj__open" aria-haspopup="menu" aria-expanded="false" title="${esc(open.root)}"><span class="ui-vh">프로젝트 바꾸기: </span><b>${esc(open.name)}</b><span class="ui-mono">${esc(open.branch)}</span>${icon('chevrons-up-down', 's')}</button>`
+    ? `<button type="button" class="proj__open" aria-haspopup="menu" aria-expanded="false" title="${esc(open.root)}"><span class="ui-vh">프로젝트 바꾸기: </span><b>${esc(open.name)}</b><span class="ui-mono">${esc(open.branch ?? '')}</span>${icon('chevrons-up-down', 's')}</button>`
     : UI.button({ label: '프로젝트 고르기', size: 's', variant: 'secondary' }).replace(
         '<button',
         '<button aria-haspopup="menu" aria-expanded="false"',
       );
   return `${open ? '' : '<b>디자인 시스템</b>'}<span class="proj" id="projMenu" data-ui="menu" data-part="dropdown-menu" data-open="${!!open}">${trigger}
-    <div class="ui-float" role="menu" aria-label="프로젝트"${open ? '' : ' data-align="end"'} hidden>${projects.map(item).join('')}<hr>${open ? '<button type="button" class="ui-opt" role="menuitem" data-value="">프로젝트 고르지 않음</button>' : ''}<button type="button" class="ui-opt" role="menuitem" data-href="${hrefOf({ screen: 'projects', dialog: 'link-project' })}">프로젝트 연결</button></div></span>`;
+    <div class="ui-float" role="menu" aria-label="프로젝트"${open ? '' : ' data-align="end"'} hidden>${
+      projects?.length
+        ? projects.map(item).join('')
+        : `<p class="proj__none">${projects ? '연결한 프로젝트가 없습니다' : '프로젝트를 읽는 중입니다'}</p>`
+    }<hr>${open ? opt('data-value=""', '프로젝트 고르지 않음') : ''}${opt('data-ask="link"', '프로젝트 연결')}${
+      open && projects?.some((p) => p.id === open.id)
+        ? opt('data-ask="unlink"', '이 프로젝트 연결 끊기')
+        : ''
+    }${
+      ai
+        ? `<hr><p class="proj__none"><span class="ui-status-dot" data-tone="${ai.on ? 'ok' : 'danger'}"><i aria-hidden="true"></i>AI 연결 ${ai.on ? '켜짐' : '꺼짐'}</span></p>`
+        : ''
+    }</div></span>`;
 }
 
-/** 개요: the project at a glance, beside the cards. `names` are the values the page shows. */
-export function overviewHTML(p: SampleProject, names: string[]): string {
-  const parts = [...partsOf(p.id).values()];
-  const used = parts.filter((x) => x.usedBy.length).length;
-  const of = (g: Group) => names.filter((x) => valueOf(p.id, x)!.group === g).length;
+/** 개요: the project at a glance, beside the cards. */
+export function overviewHTML(): string {
+  const { details, values, parts } = getSession().open!;
+  if (!details) return '';
+  const used = [...parts.values()].filter((x) => x.used_by.length).length;
+  const of = (g: Group) => values.filter((v) => v.group === g).length;
+  const { preset } = details;
   const facts: [string, string, boolean][] = [
-    ['구성', p.layout, false],
-    ['폴더', p.root, true],
-    ['값 파일', valueFile, true],
-    ['프리셋', `${preset.name} ${preset.version}`, false],
+    ['구성', layoutNames[details.layout], false],
+    ['폴더', details.root, true],
+    ...details.value_files
+      .slice(0, 1)
+      .map((f): [string, string, boolean] => [
+        '값 파일',
+        f + (details.value_files.length > 1 ? ` 외 ${details.value_files.length - 1}개` : ''),
+        true,
+      ]),
+    ...(preset
+      ? ([['프리셋', `${preset.name ?? ''} ${preset.version.slice(0, 7)}`.trim(), false]] as [
+          string,
+          string,
+          boolean,
+        ][])
+      : []),
   ];
+  const { fonts } = details;
   return `<div class="proj__view" data-level="overview"><h2 class="insp__level">개요</h2>
     <dl class="spec">${facts.map(([k, v, mono]) => `<dt>${k}</dt><dd${mono ? ' class="ui-mono"' : ''}>${esc(v)}</dd>`).join('')}</dl></div>
-    ${block('부품', parts.length, `<p class="proj__line">쓰임 ${used} · 안 쓰임 ${parts.length - used}</p>`)}
+    ${block(
+      '부품',
+      parts.size,
+      parts.size
+        ? `<p class="proj__line">쓰임 ${used} · 안 쓰임 ${parts.size - used}</p>`
+        : '<p class="proj__line">아직 부품이 없습니다. 흐린 카드를 골라 이 프로젝트에 추가하세요.</p>',
+    )}
     ${block(
       '값',
-      names.length,
-      list(
-        groups
-          .filter((g) => of(g.id))
-          .map((g) =>
-            row(
-              `data-value-group="${g.id}"`,
-              g.ko,
-              `<span class="ui-list__meta">${of(g.id)}</span>`,
-            ),
-          ),
-      ),
+      values.length,
+      values.length
+        ? list(
+            groups
+              .filter((g) => of(g.id))
+              .map((g) => row(`data-value-group="${g.id}"`, g.ko, meta(String(of(g.id))))),
+          )
+        : `<p class="proj__line">아직 값이 없습니다.</p><div class="proj__acts">${button('data-value-add', { label: '값 추가' })}</div>`,
     )}
-    ${block('글꼴', fonts.length, `<dl class="spec">${fonts.map((f) => `<dt>${f.name}</dt><dd>${f.use}</dd>`).join('')}</dl>`)}`;
+    ${
+      fonts.length
+        ? block(
+            '글꼴',
+            fonts.length,
+            `<dl class="spec">${fonts.map((f) => `<dt>${esc(f.name)}</dt><dd class="ui-mono">${esc(f.path)}</dd>`).join('')}</dl>`,
+          )
+        : ''
+    }`;
 }
 
+const usedTag = (part: Part) =>
+  part.used_by.length ? tag('ok', '쓰임', 'check') : tag('neutral', '안 쓰임');
+const heldPart = (it: Item): Part | undefined => {
+  const p = partOf(it);
+  return p ? getSession().open?.parts.get(p.id) : undefined;
+};
+
 /** A part's state in the project, for its card. */
-export function cardTag(project: string, it: Item): { inside: boolean; html: string } {
-  const part = partsOf(project).get(partOf(it, it.ko).id);
+export function cardTag(it: Item): { inside: boolean; html: string } {
+  const part = heldPart(it);
   if (!part) return { inside: false, html: '<span class="ui-vh">프리셋에만 있음</span>' };
   return {
     inside: true,
-    html: part.usedBy.length
-      ? `<span class="ui-tag" data-tone="ok">${icon('check')}쓰임</span>`
-      : '<span class="ui-tag" data-tone="neutral">안 쓰임</span>',
+    html: getSession().open!.outside.has(part.id) ? outsideTag() : usedTag(part),
   };
 }
 
-/** Under a part's name in the right column: where it stands in the project, and 지우기 or 이 프로젝트에 추가. */
-export function partHTML(project: string, it: Item): string {
-  const p = partOf(it, it.ko);
-  const part = partsOf(project).get(p.id);
-  const whole = p.whole ? `${p.ko} 전체 ` : '';
-  if (!part)
-    return `<div class="proj__part"><span class="ui-tag" data-tone="neutral">프리셋에만 있음</span>${button('data-part-add', { label: whole ? `${whole}추가` : '이 프로젝트에 추가', variant: 'primary' })}</div>`;
-  return `<div class="proj__part">${cardTag(project, it).html}<span class="ui-mono proj__path" title="${esc(part.path)}">${esc(part.path)}</span>${button('data-part-delete', { label: `${whole}지우기`, variant: 'danger' })}</div>`;
-}
-/** The files of the project that use a part; nothing for a part it does not have. */
-export function usedByHTML(project: string, it: Item): string {
-  const part = partsOf(project).get(partOf(it, it.ko).id);
-  if (!part) return '';
-  return block(
+const place = (part: Part, label: string) =>
+  `<div class="proj__part">${usedTag(part)}<span class="ui-mono proj__path" title="${esc(part.path)}">${esc(part.path)}</span>${button('data-part-delete', { label, variant: 'danger' })}</div>`;
+const users = (part: Part) =>
+  block(
     '이 부품을 쓰는 파일',
-    part.usedBy.length,
-    part.usedBy.length
-      ? `<ul class="proj__files ui-mono">${part.usedBy.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>`
+    part.used_by.length,
+    part.used_by.length
+      ? `<ul class="proj__files ui-mono">${part.used_by.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>`
       : '',
   );
+
+/** Under a part's name in the right column: where it stands in the project, and 지우기 or 이 프로젝트에 추가. */
+export function partHTML(it: Item): string {
+  const p = partOf(it);
+  if (!p) return '';
+  const part = heldPart(it);
+  const whole = p.whole ? `${p.ko} 전체 ` : '';
+  return part
+    ? place(part, `${whole}지우기`)
+    : `<div class="proj__part">${tag('neutral', '프리셋에만 있음')}${button('data-part-add', { label: whole ? `${whole}추가` : '이 프로젝트에 추가', variant: 'primary' })}</div>`;
+}
+/** The files of the project that use a part; nothing for a part it does not have. */
+export function usedByHTML(it: Item): string {
+  const part = heldPart(it);
+  return part ? users(part) : '';
+}
+
+/** The project's parts that no catalogue item shows: its own. */
+export const ownParts = (): Part[] => {
+  const { open, preset } = getSession();
+  const shown = new Set(Object.values(preset?.items ?? {}));
+  return open ? [...open.parts.values()].filter((p) => !shown.has(p.id)) : [];
+};
+/** Their cards: only the project's code draws them, so a card names the folder in place of the look. */
+export const ownHTML = (parts: Part[]) => `<section class="frame" data-frame="own">
+      <h2 class="frame__label"><b>이 프로젝트에만 있는 부품</b>${n(parts.length)}</h2>
+      <div class="frame__grid">${parts
+        .map(
+          (p) => `<article class="cell" data-own="${esc(p.id)}">
+      <div class="cell__stage"><span class="proj__own">${icon('folder')}<span class="ui-mono">${esc(p.path)}</span></span></div>
+      <div class="cell__cap"><button type="button" class="cell__pick"><b class="cell__name">${esc(p.id)}</b><span class="cell__en">모양은 프로젝트의 코드에만 있습니다</span></button><span class="proj__card">${usedTag(p)}</span></div>
+    </article>`,
+        )
+        .join('')}</div></section>`;
+export function ownPartHTML(part: Part, names: Set<string>): string {
+  return `<header class="insp__id"><h2>${esc(part.id)}</h2>${place(part, '지우기')}</header>
+    ${users(part)}
+    ${block(
+      '쓰는 값',
+      part.values.length,
+      list(
+        part.values.map((v) =>
+          names.has(v)
+            ? row(`data-value-open="${v}"`, v, '', true)
+            : `<li><div class="ui-list__row"><span class="ui-list__title ui-mono">${esc(v)}</span></div></li>`,
+        ),
+      ),
+    )}`;
 }
 
 /** A value's panel: what it is now, where it is declared, and what changes with it. */
-export function valueHTML(
-  project: string,
-  v: { ko: string; css: string; now: string; was: string | null; swatch: (text: string) => string },
-  names: Map<string, string>,
-): string {
-  const d = valueOf(project, v.css)!;
-  const also = changesWith(project, [v.css]);
-  const opensValue = (css: string) =>
-    names.has(css)
-      ? row(`data-value-open="${css}"`, css, '', true)
-      : `<li><div class="ui-list__row"><span class="ui-list__title ui-mono">${css}</span></div></li>`;
-  return `<header class="insp__id"><h2>${esc(v.ko)}</h2><p class="insp__en"><span class="ui-mono">${v.css}</span></p></header>
+export function valueHTML(v: {
+  ko: string;
+  css: string;
+  now: string;
+  was: string | null;
+  swatch: (text: string) => string;
+}): string {
+  const d = valueOf(v.css)!;
+  const also = changesWith(v.css);
+  const ref = refOf(d.value);
+  const open = getSession().open!;
+  return `<header class="insp__id"><h2>${esc(v.ko)}</h2>${v.ko === v.css ? '' : `<p class="insp__en"><span class="ui-mono">${v.css}</span></p>`}
+      <div class="proj__part">${open.outside.has(v.css) ? outsideTag() : ''}${button('data-value-delete', { label: '지우기', variant: 'danger' })}</div></header>
     ${block(
       '값',
       null,
       `<p class="proj__now ui-mono">${v.was === null ? '' : `<s>${v.swatch(v.was)}${esc(v.was)}</s>${icon('arrow-right', 's')}`}<b>${v.swatch(v.now)}${esc(v.now)}</b></p>
-      ${v.was === null ? '' : `<div class="proj__acts">${button('data-pane-go="changes"', { label: '변경에서 보기' })}${button(`data-value-revert="${v.css}"`, { label: '되돌리기', variant: 'ghost' })}</div>`}
-      <dl class="spec">${d.ref ? `<dt>가리키는 값</dt><dd class="ui-mono">${names.has(d.ref) ? `<button type="button" class="ui-link" data-type="inline" data-value-open="${d.ref}">${d.ref}</button>` : d.ref}</dd>` : ''}${d.dark ? `<dt>어두운 테마</dt><dd class="ui-mono">${esc(d.dark)}</dd>` : ''}<dt>선언된 곳</dt><dd class="ui-mono">${d.file}:${d.line}</dd></dl>`,
+      ${v.was === null ? '' : `<div class="proj__acts">${button('data-pane-go="changes"', { label: '변경에서 보기' })}${button('data-value-revert', { label: '되돌리기', variant: 'ghost' })}</div>`}
+      <dl class="spec">${ref ? `<dt>가리키는 값</dt><dd class="ui-mono">${valueOf(ref) ? `<button type="button" class="ui-link" data-type="inline" data-value-open="${ref}">${ref}</button>` : ref}</dd>` : ''}${Object.entries(
+        d.themes,
+      )
+        .map(
+          ([theme, text]) =>
+            `<dt>${theme === 'dark' ? '어두운 테마' : esc(theme)}</dt><dd class="ui-mono">${esc(text.value)}</dd>`,
+        )
+        .join('')}<dt>선언된 곳</dt><dd class="ui-mono">${esc(d.file)}:${d.line}</dd></dl>`,
     )}
     ${block(
       '같이 바뀌는 것',
       also.values.length + also.parts.length,
       list([
-        ...also.values.map(opensValue),
+        ...also.values.map((css) => row(`data-value-open="${css}"`, css, '', true)),
         ...also.parts.map((id) =>
-          row(
-            `data-goto="${id}"`,
-            esc(UI.items.get(id)?.ko ?? id),
-            '<span class="ui-list__meta">부품</span>',
-          ),
+          row(`data-part-open="${esc(id)}"`, esc(UI.items.get(id)?.ko ?? id), meta('부품')),
         ),
       ]),
     )}`;
@@ -174,41 +294,5 @@ export function valueHTML(
 
 /** The foot of 변경 for an open project: one preview for every collected value. */
 export const footHTML = () =>
-  `${UI.button({ variant: 'primary', label: '미리보기' }).replace('<button', '<button data-preview')}
+  `<p class="ui-inline-error proj__refused" data-type="error" role="alert" id="refused"></p>${UI.button({ variant: 'primary', label: '미리보기' }).replace('<button', '<button data-preview')}
    <div class="pane__pair">${button('data-reset', { label: '전부 되돌리기', variant: 'ghost' })}</div>`;
-
-/** What the change dialog is asked to show, per write. */
-export const requests = {
-  values: (p: SampleProject, edits: Edits, files: DiffFile[]): ChangeRequest => {
-    const names = Object.keys(edits);
-    const also = changesWith(p.id, names);
-    return {
-      kind: 'change',
-      title: `값 ${names.length}개 바꾸기`,
-      branch: p.branch,
-      files,
-      also: [...also.values, ...also.parts],
-    };
-  },
-  add: (p: SampleProject, part: PresetPart, files: DiffFile[]): ChangeRequest => ({
-    kind: 'change',
-    title: `${part.ko}${part.whole ? ' 전체' : ''} 추가`,
-    branch: p.branch,
-    files,
-    also: [],
-  }),
-  remove: (p: SampleProject, part: PresetPart, files: DiffFile[]): ChangeRequest => {
-    const usedBy = partsOf(p.id).get(part.id)?.usedBy ?? [];
-    const title = `${part.ko}${part.whole ? ' 전체' : ''}`;
-    return usedBy.length
-      ? { kind: 'in-use', title: `지울 수 없습니다: ${title}`, branch: p.branch, usedBy }
-      : {
-          kind: 'change',
-          title: `${title} 지우기`,
-          branch: p.branch,
-          files,
-          also: [],
-          danger: true,
-        };
-  },
-};

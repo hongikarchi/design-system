@@ -1,6 +1,5 @@
-/* 사이트맵 (Sitemap): the program's screens and how they lead on (docs/SPEC.md, "Screens" and "Flow"), drawn as one
-   picture for the Figma canvas next to the screens themselves. Every name on it leads to that screen's frame. Not a
-   screen of the program. */
+/* 사이트맵 (Sitemap): the program's screens and how they lead on (docs/SPEC.md, "Screens" and "Flow"), one link per place
+   and state (src/lib/program/frames.ts). Not a screen of the program. */
 import { AppFrame } from '../components/app-frame/AppFrame';
 import { Divider } from '../components/divider/Divider';
 import { Link } from '../components/link/Link';
@@ -8,64 +7,51 @@ import { List, ListItem } from '../components/list/List';
 import { StickyHeader } from '../components/sticky-header/StickyHeader';
 import { Table, TableCell, TableHead, TableRow } from '../components/table/Table';
 import { Tag } from '../components/tag/Tag';
-import { allFrames, frameGroups, type FramePlace } from '../lib/program/frames';
-import { frameName, hrefOf, type Place } from '../lib/program/nav';
-import './app.css';
+import { allFrames, frameGroups, frameName, hrefOf, type Frame } from '../lib/program/frames';
+import './sitemap.css';
 
-const link = (f: FramePlace, i: number) => (
-  <Link
-    key={i}
-    href={hrefOf(f.place)}
-    data-to={frameName(f.place)}
-    data-figma={`link:${frameName(f.place)}`}
-  >
-    {f.ko}
+const link = (f: Frame, ko = f.ko) => (
+  <Link key={ko} href={hrefOf(f)} data-to={frameName(f.id)} data-figma={`link:${frameName(f.id)}`}>
+    {ko}
   </Link>
 );
-const at = (ko: string, place: Place) => link({ ko, place }, 0);
+const at = (id: string, ko?: string) =>
+  link(
+    allFrames.find((f) => f.id === id)!,
+    ko,
+  );
 
-/** SPEC's "Flow", each step a way to the frame it names. */
+/** SPEC's "Flow", each step a way to the place it names. */
 const flows = [
   [
-    at('프로젝트', { screen: 'projects' }),
-    at('프로젝트 연결', { screen: 'projects', dialog: 'link-project' }),
-    at('개요', { screen: 'overview' }),
+    at('projects', '프로젝트 고르기'),
+    at('link-project'),
+    at('no-design-system'),
+    at('overview', '개요'),
   ],
   [
-    at('개요', { screen: 'overview' }),
-    at('값', { screen: 'values' }),
-    at('부품', { screen: 'parts' }),
-    at('코드에서 찾기', { screen: 'from-code' }),
-    at('대응 파일', { screen: 'map' }),
-    at('Figma 변수', { screen: 'figma' }),
+    at('overview', '개요'),
+    at('parts', '부품'),
+    at('values', '값'),
+    at('from-code', '코드에서 찾기'),
+    at('map', '대응 파일'),
+    at('figma', 'Figma 변수'),
+    at('activity', '활동'),
+  ],
+  [at('parts-preset'), at('change-part', '변경 미리보기'), at('parts', '부품')],
+  [
+    at('values-chosen', '고른 값을 바꿈'),
+    at('values', '변경에 모임'),
+    at('change-part', '변경 미리보기'),
+    at('values', '값'),
   ],
   [
-    at('디자인 시스템 없음', { screen: 'overview', state: 'no-design-system' }),
-    at('대응 파일', { screen: 'map' }),
-    at('프리셋 (대상)', { screen: 'presets', state: 'apply' }),
-    at('빈 디자인 시스템 만들기', {
-      screen: 'overview',
-      state: 'no-design-system',
-      dialog: 'change',
-      dstate: 'create-system',
-    }),
-    at('코드에서 찾기', { screen: 'from-code' }),
+    at('from-code', '코드에서 찾기'),
+    at('from-code-keep'),
+    at('change-part', '변경 미리보기'),
+    at('values', '값'),
   ],
-  [
-    at('부품', { screen: 'parts' }),
-    at('프리셋 (대상)', { screen: 'presets', state: 'target' }),
-    at('변경 미리보기', { screen: 'presets', state: 'target', dialog: 'change', dstate: 'part' }),
-    at('프리셋', { screen: 'presets', state: 'target' }),
-  ],
-  [
-    at('쓰는 모든 동작', { screen: 'values', state: 'edit' }),
-    at('변경 미리보기', { screen: 'values', dialog: 'change' }),
-    at('온 화면', { screen: 'values' }),
-  ],
-  [
-    at('에이전트 알림', { screen: 'overview', state: 'agent-notice' }),
-    at('활동', { screen: 'activity' }),
-  ],
+  [at('agent-notice'), at('activity', '활동')],
 ];
 
 export default function Sitemap() {
@@ -76,7 +62,7 @@ export default function Sitemap() {
       side={
         <>
           <Divider type="label">화면</Divider>
-          <List density="compact">
+          <List density="compact" row="plain">
             {frameGroups.map((g) => (
               <ListItem key={g.ko} meta={String(g.frames.length)} trailing={null}>
                 {g.ko}
@@ -97,26 +83,27 @@ export default function Sitemap() {
         data-figma="table:screens"
         headerRow={
           <>
-            <TableHead>화면</TableHead>
-            <TableHead>상태와 대화상자</TableHead>
+            <TableHead plain>화면</TableHead>
+            <TableHead plain>열면 바로 보이는 것</TableHead>
+            <TableHead plain>연 다음 눌러야 보이는 것</TableHead>
           </>
         }
       >
-        {frameGroups.map((g) => {
-          /* a group that opens on a screen of its own links its name there; the shared notices have none */
-          const first = g.frames[0]!.place;
-          const own = !(first.dialog ? first.dstate : first.state);
-          const rest = own ? g.frames.slice(1) : g.frames;
-          return (
-            <TableRow key={g.ko} data-figma={`row:${g.ko}`}>
-              <TableCell>{own ? link({ ko: g.ko, place: first }, 0) : g.ko}</TableCell>
-              <TableCell>{rest.flatMap((f, i) => [i ? ' · ' : null, link(f, i + 1)])}</TableCell>
-            </TableRow>
-          );
-        })}
+        {frameGroups.map((g) => (
+          <TableRow key={g.ko} data-figma={`row:${g.ko}`}>
+            <TableCell>{g.ko}</TableCell>
+            {[false, true].map((pressed) => (
+              <TableCell key={String(pressed)}>
+                {g.frames
+                  .filter((f) => !!f.press === pressed)
+                  .flatMap((f, i) => [i ? ' · ' : null, link(f)])}
+              </TableCell>
+            ))}
+          </TableRow>
+        ))}
       </Table>
       <StickyHeader scrolled="false">흐름</StickyHeader>
-      <List density="compact" data-figma="list:flows">
+      <List density="compact" row="plain" data-figma="list:flows">
         {flows.map((steps, i) => (
           <ListItem key={i} trailing={null}>
             {steps.flatMap((s, j) => [j ? ' → ' : null, <span key={j}>{s}</span>])}

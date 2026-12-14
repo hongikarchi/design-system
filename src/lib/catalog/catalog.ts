@@ -9,7 +9,7 @@
    through the change dialog. What it shows of the project is project-view.ts; with none open nothing below differs.
    Nothing here is needed to use a component elsewhere.
    Address parameters, after "?" or "#":
-     project=<id>  topic=<id>  q=<words>  open=<item id>  theme=<id>  view=list  side=changes  print=1  big=<template item id>[/<frame>]
+     project=<id>  screen=<from-code | map | figma | activity>  topic=<id>  q=<words>  open=<item id>  theme=<id>  view=list  side=changes  print=1  big=<template item id>[/<frame>]
    A layout item is a real page in a .layout-stage (src/lib/catalog/layout/sample.ts); UI.lay.watch fits every
    stage once it has a size. A page template opens large in the dialog #big, with its frame, grid and slots. */
 
@@ -24,32 +24,38 @@ import {
 } from '../ui/ui';
 import { Layout, type Frame } from '../layout/layout';
 import { treeMove } from '../ui/tree-keys';
+import { api, type Value } from '../program/api';
 import {
-  addDiff,
-  addPart,
-  deleteDiff,
-  deletePart,
+  follow,
+  getSession,
+  groups as valueGroups,
+  openProject as readProject,
   partOf,
-  partsOf,
+  refOf,
+  seen,
+  startSession,
+  subscribe,
   valueOf,
-  valuesDiff,
-  writeValues,
-  writtenOf,
-  type Edits,
-} from '../program/open-project';
-import { projects } from '../program/sample';
+  type OpenProject,
+} from '../program/session';
 import {
   cardTag,
   footHTML,
   headHTML,
-  opens,
+  outsideTag,
   overviewHTML,
+  ownHTML,
+  ownPartHTML,
+  ownParts,
   partHTML,
-  requests,
+  screens,
+  steps,
   usedByHTML,
   valueHTML,
+  type Ask,
+  type CatalogControl,
   type CatalogHost,
-  type ChangeRequest,
+  type ScreenId,
 } from './project-view';
 
 type Token = TokenGroup['items'][number];
@@ -61,9 +67,9 @@ let started = false;
 
 /** Fills the catalogue page's regions (#app, #rail, #side, #bar, #canvas, #sheet, #dict, #insp, which
     src/pages/Catalog.tsx renders) from the registry and wires them. Runs once; a second call does nothing. `host`
-    shows the change dialog of an open project's writes. */
-export function startCatalog(host: CatalogHost): void {
-  if (started) return;
+    shows the dialogs and the screens of an open project; what comes back is how those lead the catalogue on. */
+export function startCatalog(host: CatalogHost): CatalogControl | null {
+  if (started) return null;
   started = true;
   const { $, $$, on, esc, icon } = UI;
   const root = document.documentElement;
@@ -83,10 +89,14 @@ export function startCatalog(host: CatalogHost): void {
     view: params.get('view') === 'list' ? 'list' : 'cells',
     used: params.get('used') === '1',
     /* the open project; null is the catalogue alone */
-    project: projects.find((x) => opens(x) && x.id === params.get('project')) ?? null,
+    project: params.get('project') || null,
+    /* the screen in the middle in place of the cards */
+    screen: (params.get('project') &&
+      screens.find((x) => x.id === params.get('screen'))?.id) as ScreenId | null,
     sel: null as string | null,
-    /* the chosen value, in an open project */
+    /* in an open project: the chosen value, or the chosen part that only the project has */
     val: null as string | null,
+    own: null as string | null,
     p: {} as Props,
     pvZoom: 'fit',
     side: params.get('side') === 'changes' ? 'changes' : 'tree',
@@ -204,13 +214,38 @@ export function startCatalog(host: CatalogHost): void {
     (it.labels && (it.labels[`${k}.${v}`] || it.labels[v])) || VALUES[v] || UI.figmaWord(v);
 
   const allTokens = UI.tokenGroups.flatMap((g) => g.items);
-  /* an open project shows the values its own files declare */
-  const shownTokens = () =>
-    state.project
-      ? allTokens.filter((t) => valueOf(state.project!.id, UI.cssVar(t.path)))
-      : allTokens;
-  const byCss = new Map(allTokens.map((t) => [UI.cssVar(t.path), t.path]));
-  const token = (path: string): Token | undefined => allTokens.find((t) => t.path === path);
+  const open = (): OpenProject | null => (state.project ? getSession().open : null);
+  const ready = () => open()?.state === 'ready';
+  /* an open project shows the values its own files declare, under the catalogue's names where it has one. A value the
+     catalogue does not know is called by its CSS name, and its form says how it is edited */
+  const byCss = new Map(allTokens.map((t) => [UI.cssVar(t.path), t]));
+  const literal = (text: string): string => {
+    const ref = refOf(text);
+    return (ref && valueOf(ref)?.resolved) || text;
+  };
+  const tokenOf = (v: Value): Token => {
+    const known = byCss.get(v.name);
+    if (known) return known;
+    const text = v.resolved ?? Object.values(v.themes)[0]?.resolved ?? '';
+    return {
+      path: v.name.slice(2).replace('-', '/'),
+      ko: v.name,
+      type:
+        v.group === 'color'
+          ? 'color'
+          : /^-?[\d.]+(px|rem)$/.test(text)
+            ? 'size'
+            : /^[\d.]+m?s$/.test(text)
+              ? 'time'
+              : 'text',
+      /* worked out from another value: it follows that one */
+      ...(/\(.*var\(/.test(v.value ?? '') ? { edit: false } : {}),
+    } as Token;
+  };
+  let projectTokens: Token[] = [];
+  const shownTokens = () => (state.project ? projectTokens : allTokens);
+  const token = (path: string): Token | undefined => shownTokens().find((t) => t.path === path);
+  const pathOf = (css: string) => projectTokens.find((t) => UI.cssVar(t.path) === css)?.path;
   const topicOf = (it: Item) => UI.topics.find((t) => t.id === it.topic)!;
   const groupOf = (t: { group?: string }) =>
     GROUPS.find((g) => g.id === (t.group || 'parts')) || GROUPS[0]!;
@@ -274,6 +309,7 @@ export function startCatalog(host: CatalogHost): void {
     rail.innerHTML = `<span class="rail__logo" aria-hidden="true">UI</span>
       <button type="button" class="rail__b" data-pane-go="tree" aria-pressed="true" title="탐색: 주제와 요소">${icon('folder')}<span class="ui-vh">탐색</span></button>
       <button type="button" class="rail__b" data-pane-go="changes" aria-pressed="false" title="변경: 고친 값">${icon('branch')}<span class="ui-vh">변경</span><b class="count" id="railCount"></b></button>
+      ${screens.map((x) => `<button type="button" class="rail__b" data-screen-go="${x.id}" aria-pressed="false" title="${x.ko}" hidden>${icon(x.glyph)}<span class="ui-vh">${x.ko}</span></button>`).join('')}
       <span class="rail__gap"></span>
       <span class="themes" id="themes" data-ui="menu" data-part="dropdown-menu"><button type="button" class="rail__b" id="themeBtn" aria-haspopup="menu" aria-expanded="false" title="테마"></button>
         <div class="ui-float" role="menu" aria-label="테마" data-side="top" hidden>${THEMES.map((t) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="false" data-value="${t.id}">${icon(t.glyph)}${t.ko}</button>`).join('')}</div></span>`;
@@ -305,7 +341,7 @@ export function startCatalog(host: CatalogHost): void {
         : '';
     };
     side.innerHTML = `<div class="pane" data-pane="tree">
-        <div class="pane__head" id="projHead">${headHTML(state.project)}</div>
+        <div class="pane__head" id="projHead">${headHTML()}</div>
         <label class="find" data-tour="search" data-part="search-bar">${icon('search')}<input type="search" id="q" placeholder="이름이나 생김새로 찾기" aria-label="이름이나 생김새로 찾기" autocomplete="off"><output id="hits" for="q"></output><kbd>/</kbd></label>
         <div class="tree" id="tree" data-part="tree-view" role="tree" aria-label="주제" data-tour="tree">
           <button type="button" class="tree__row tree__row--top" role="treeitem" aria-level="1" tabindex="0" data-topic="all">${icon('grid')}<span class="tree__n">전체</span><i>${UI.countWords(UI.items.size)}</i></button>
@@ -383,9 +419,30 @@ export function startCatalog(host: CatalogHost): void {
       <h2 class="frame__label"><button type="button" data-topic="${t.id}"><b>${esc(t.ko)}</b></button><i class="ui-mono">${UI.countWords(t.items.length)}</i></h2>
       <div class="frame__grid">${t.items.map(cellHTML).join('')}</div>
     </section>`;
+  /* the values as they are grouped: the catalogue's own groups, then, of an open project, the rest by kind */
+  const valueSections = (): { group: string; items: Token[] }[] => {
+    if (!state.project) return UI.tokenGroups;
+    const left = new Set(projectTokens);
+    const known = UI.tokenGroups.map((g) => ({
+      group: g.group,
+      items: g.items.filter((t) => left.delete(t)),
+    }));
+    const rest = valueGroups.map((g) => ({
+      group: g.ko,
+      items: projectTokens.filter((t) => left.has(t) && valueOf(UI.cssVar(t.path))?.group === g.id),
+    }));
+    return [...known, ...rest].filter((g) => g.items.length);
+  };
+  const sectionsHTML = () =>
+    valueSections()
+      .map(
+        (g) =>
+          `<section class="val__g"><h3>${esc(g.group)}</h3>${g.items.map(valueRow).join('')}</section>`,
+      )
+      .join('');
   const valuesHTML = () => `<section class="frame" data-frame="values">
-      <h2 class="frame__label"><button type="button" data-topic="values"><b>색, 글자, 간격</b></button><i class="ui-mono">${UI.countWords(allTokens.length)}</i></h2>
-      <div class="val" id="values">${UI.tokenGroups.map((g) => `<section class="val__g"><h3>${esc(g.group)}</h3>${g.items.map(valueRow).join('')}</section>`).join('')}</div>
+      <h2 class="frame__label"><button type="button" data-topic="values"><b>색, 글자, 간격</b></button><i class="ui-mono">${UI.countWords(allTokens.length)}</i><span class="frame__act" id="valueAct"></span></h2>
+      <div class="val" id="values">${sectionsHTML()}</div>
     </section>`;
 
   const hay = new Map<string, string>();
@@ -521,7 +578,6 @@ export function startCatalog(host: CatalogHost): void {
     });
     shown = ids.length;
     /* with a project open a search finds its values too */
-    const own = new Set(shownTokens().map((t) => t.path));
     const named = (t: Token) => {
       const text = `${t.ko} ${UI.cssVar(t.path)}`.toLowerCase();
       return words.every((w) => text.includes(w));
@@ -529,7 +585,7 @@ export function startCatalog(host: CatalogHost): void {
     let rows = 0;
     $$('#values .trow', sheet).forEach((r) => {
       const t = token(r.dataset.path!)!;
-      r.hidden = !own.has(t.path) || (searching && !!state.project && !named(t));
+      r.hidden = searching && !!state.project && !named(t);
       if (!r.hidden) rows += 1;
     });
     $$('#values .val__g', sheet).forEach((g) => {
@@ -537,6 +593,12 @@ export function startCatalog(host: CatalogHost): void {
     });
     const valuesFound = searching && !!state.project && rows > 0;
     if (valuesFound) shown += rows;
+    /* the parts only the project has stand first, and are found by their names */
+    $$('.cell[data-own]', sheet).forEach((c) => {
+      const name = c.dataset.own!.toLowerCase();
+      c.hidden = searching ? !words.every((w) => name.includes(w)) : state.topic !== 'all';
+      if (searching && !c.hidden) shown += 1;
+    });
     $$('.frame', sheet).forEach((f) => {
       f.hidden =
         f.dataset.frame === 'values'
@@ -551,7 +613,9 @@ export function startCatalog(host: CatalogHost): void {
         all = $$('.cell', f);
       if (n && all.length)
         n.innerHTML = UI.countWords(
-          state.used ? all.filter((c) => kept().has(c.dataset.id!)).length : all.length,
+          state.used
+            ? all.filter((c) => c.dataset.own || kept().has(c.dataset.id!)).length
+            : all.length,
         );
     });
     // a tree row's count is shown as digits and read with its words (UI.countWords)
@@ -588,8 +652,8 @@ export function startCatalog(host: CatalogHost): void {
         );
     });
     byId('none').hidden = !(shown === 0 && state.topic !== 'values');
-    sheet.hidden = state.view === 'list';
-    dict.hidden = state.view !== 'list';
+    sheet.hidden = covered() || state.view === 'list';
+    dict.hidden = covered() || state.view !== 'list';
     if (state.view === 'list') buildDict(ids);
 
     /* the tree follows: the current topic is marked and open, a search leaves only what matches */
@@ -631,19 +695,24 @@ export function startCatalog(host: CatalogHost): void {
     treePlaces();
 
     const t = UI.topics.find((x) => x.id === state.topic);
-    byId('crumb').innerHTML = searching
-      ? `<span>찾기</span><b>${esc(state.q)}</b><i class="ui-mono">${shown}</i>`
-      : state.topic === 'values'
-        ? `<button type="button" data-topic="all">전체</button><b>색, 글자, 간격</b><i class="ui-mono">${shownTokens().length}</i>`
-        : t
-          ? `<button type="button" data-topic="all">전체</button><button type="button" data-topic="sys:${t.system || 'ui'}">${esc(viewName('sys:' + (t.system || 'ui'))[0])}</button><button type="button" data-topic="grp:${t.system || 'ui'}:${groupOf(t).id}">${groupOf(t).ko}</button><b>${esc(t.ko)}</b><i class="ui-mono">${shown}</i>`
-          : state.topic.startsWith('sys:')
-            ? `<button type="button" data-topic="all">전체</button><b>${esc(viewName(state.topic)[0])}</b><i class="ui-mono">${shown}</i>`
-            : state.topic.startsWith('grp:')
-              ? `<button type="button" data-topic="all">전체</button><button type="button" data-topic="sys:${state.topic.split(':')[1]}">${esc(viewName(state.topic)[0])}</button><b>${esc(viewName(state.topic)[1])}</b><i class="ui-mono">${shown}</i>`
-              : `<b>전체</b><i class="ui-mono">${shown}</i>`;
+    byId('crumb').innerHTML =
+      state.screen || (state.project && !ready())
+        ? state.screen
+          ? `<b>${screens.find((x) => x.id === state.screen)!.ko}</b>`
+          : ''
+        : searching
+          ? `<span>찾기</span><b>${esc(state.q)}</b><i class="ui-mono">${shown}</i>`
+          : state.topic === 'values'
+            ? `<button type="button" data-topic="all">전체</button><b>색, 글자, 간격</b><i class="ui-mono">${shownTokens().length}</i>`
+            : t
+              ? `<button type="button" data-topic="all">전체</button><button type="button" data-topic="sys:${t.system || 'ui'}">${esc(viewName('sys:' + (t.system || 'ui'))[0])}</button><button type="button" data-topic="grp:${t.system || 'ui'}:${groupOf(t).id}">${groupOf(t).ko}</button><b>${esc(t.ko)}</b><i class="ui-mono">${shown}</i>`
+              : state.topic.startsWith('sys:')
+                ? `<button type="button" data-topic="all">전체</button><b>${esc(viewName(state.topic)[0])}</b><i class="ui-mono">${shown}</i>`
+                : state.topic.startsWith('grp:')
+                  ? `<button type="button" data-topic="all">전체</button><button type="button" data-topic="sys:${state.topic.split(':')[1]}">${esc(viewName(state.topic)[0])}</button><b>${esc(viewName(state.topic)[1])}</b><i class="ui-mono">${shown}</i>`
+                  : `<b>전체</b><i class="ui-mono">${shown}</i>`;
 
-    const n = UI.countWords(shownTokens().length);
+    const n = state.project && !ready() ? '' : UI.countWords(shownTokens().length);
     $$('.tree__row[data-topic="values"] > i, [data-frame="values"] .frame__label > i').forEach(
       (x) => {
         x.innerHTML = n;
@@ -651,7 +720,8 @@ export function startCatalog(host: CatalogHost): void {
     );
 
     const p = new URLSearchParams();
-    if (state.project) p.set('project', state.project.id);
+    if (state.project) p.set('project', state.project);
+    if (state.screen) p.set('screen', state.screen);
     if (state.topic !== 'all') p.set('topic', state.topic);
     if (state.q) p.set('q', state.q);
     if (state.view === 'list') p.set('view', 'list');
@@ -686,6 +756,8 @@ export function startCatalog(host: CatalogHost): void {
   };
   const setTopic = (id: string) => {
     const q = byId('q');
+    seen();
+    showScreen(null);
     state.topic = id;
     state.q = '';
     q.value = '';
@@ -702,6 +774,7 @@ export function startCatalog(host: CatalogHost): void {
   };
   const setQuery = (text: string) => {
     state.q = text;
+    if (text) showScreen(null);
     if (text) state.topic = 'all';
     apply();
     canvas.scrollTop = 0;
@@ -785,16 +858,22 @@ export function startCatalog(host: CatalogHost): void {
       ? `<dl class="spec">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd class="ui-mono">${esc(v)}</dd>`).join('')}</dl>`
       : '';
   };
-  const renderProps = () => {
+  const renderProps = (): void => {
     const box = byId('props'),
       it = state.sel ? UI.items.get(state.sel) : undefined;
-    const open = state.project;
-    if (open && state.val) return renderValue();
-    if (open && !it && state.topic === 'all') {
-      box.innerHTML = overviewHTML(
-        open,
-        shownTokens().map((t) => UI.cssVar(t.path)),
-      );
+    if (state.project && !ready()) {
+      box.innerHTML = '';
+      return;
+    }
+    const inProject = !!state.project;
+    if (inProject && state.val) return renderValue();
+    const own = inProject && state.own ? open()!.parts.get(state.own) : undefined;
+    if (own) {
+      box.innerHTML = ownPartHTML(own, new Set(open()!.values.map((v) => v.name)));
+      return;
+    }
+    if (inProject && !it && state.topic === 'all') {
+      box.innerHTML = overviewHTML();
       return;
     }
     if (!it) {
@@ -813,7 +892,7 @@ export function startCatalog(host: CatalogHost): void {
         v === 'values'
           ? shownTokens().length
           : [...UI.items.values()].filter((x) => inView(x.topic, v)).length;
-      box.innerHTML = `<div class="insp__empty" data-level="${esc(v)}"><h2 class="insp__level">${esc(name)} <i class="ui-mono">${n}</i></h2>${icon('hand')}<p>${open && v === 'values' ? '값을 누르면 여기에 선언된 곳과 같이 바뀌는 것이 보입니다.' : '칸을 누르면 여기서 종류와 값을 바꿉니다.'}</p></div>`;
+      box.innerHTML = `<div class="insp__empty" data-level="${esc(v)}"><h2 class="insp__level">${esc(name)} <i class="ui-mono">${n}</i></h2>${icon('hand')}<p>${inProject && v === 'values' ? '값을 누르면 여기에 선언된 곳과 같이 바뀌는 것이 보입니다.' : '칸을 누르면 여기서 종류와 값을 바꿉니다.'}</p></div>`;
       return;
     }
     const props = it.render
@@ -828,8 +907,6 @@ export function startCatalog(host: CatalogHost): void {
     const used = (it.tokens || [])
       .map(token)
       .filter((t): t is Token => !!t)
-      /* only what the open project declares can be written into it */
-      .filter((t) => !open || !!valueOf(open.id, UI.cssVar(t.path)))
       .filter((t) => it.system !== 'layout' || (/^layout\//.test(t.path) && t.type !== 'color'));
     const sizes = used.filter((t) => (t.type === 'size' || t.type === 'time') && t.edit !== false);
     const colors = used.filter((t) => t.type === 'color');
@@ -839,7 +916,7 @@ export function startCatalog(host: CatalogHost): void {
         <h2>${esc(it.ko)}${mark(it)}</h2>
         <p class="insp__en"><span class="ui-mono">${esc(it.en)}</span>${(it.also || []).length ? `<span>${esc(it.also!.join(', '))}</span>` : ''}</p>
         <p class="insp__use">${esc(it.use || '')}${it.more ? ' ' + esc(it.more) : ''}</p>
-        ${open ? partHTML(open.id, it) : ''}
+        ${inProject ? partHTML(it) : ''}
       </header>
       <div class="insp__view" data-wide="${!!it.wide}"><div class="insp__box" id="pv">${preview(it)}</div></div>
       ${it.template ? `<div class="insp__actual">${UI.button({ label: '크게 보기', size: 's', icon: 'start', glyph: 'maximize' }).replace('<button', `<button data-big="${it.id}"`)}</div>` : ''}
@@ -857,7 +934,7 @@ export function startCatalog(host: CatalogHost): void {
             )}</div>`
           : ''
       }
-      ${open ? usedByHTML(open.id, it) : ''}
+      ${inProject ? usedByHTML(it) : ''}
       ${sec('속성', props)}
       ${sec('수치', spec(it))}
       ${sec('값', values)}
@@ -884,6 +961,7 @@ export function startCatalog(host: CatalogHost): void {
     const it = id ? UI.items.get(id) : undefined;
     state.sel = it ? id! : null;
     state.val = null;
+    state.own = null;
     state.p = it ? UI.defaults(it) : {};
     $$('.is-sel', canvas).forEach((c) => c.classList.remove('is-sel'));
     $$('[data-leaf][aria-current]', side).forEach((l) => l.removeAttribute('aria-current'));
@@ -900,6 +978,7 @@ export function startCatalog(host: CatalogHost): void {
   const goto = (id: string) => {
     const c = byId(id);
     if (!c || !c.classList.contains('cell')) return;
+    showScreen(null);
     if (c.hidden) {
       state.topic = 'all';
       state.q = '';
@@ -999,7 +1078,7 @@ export function startCatalog(host: CatalogHost): void {
   /* ---------- values: read, edit, export ---------- */
 
   /* the changes made on the page; an open project collects its own, until they are written */
-  const key = () => 'ui-system.overrides' + (state.project ? '.' + state.project.id : '');
+  const key = () => 'ui-system.overrides' + (state.project ? '.' + state.project : '');
   const stored = (): Record<string, string> => {
     try {
       return JSON.parse(localStorage.getItem(key()) || '{}');
@@ -1017,7 +1096,11 @@ export function startCatalog(host: CatalogHost): void {
       .toString(16)
       .padStart(2, '0');
   const readColor = (path: string): { hex: string; text: string } => {
-    probe.style.color = `var(${UI.cssVar(path)})`;
+    return colourOf(`var(${UI.cssVar(path)})`);
+  };
+  const colourOf = (css: string): { hex: string; text: string } => {
+    probe.style.color = '';
+    probe.style.color = css;
     const c = getComputedStyle(probe).color;
     let m = c.match(/^rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/),
       r: number,
@@ -1061,18 +1144,39 @@ export function startCatalog(host: CatalogHost): void {
     }
     return rawValue(t.path);
   };
-  const snapshot = () => Object.fromEntries(allTokens.map((t) => [t.path, display(t)]));
+  const snapshot = () => Object.fromEntries(shownTokens().map((t) => [t.path, display(t)]));
+  /* Where a change made now is kept. With a theme shown that gives the value one of its own, it is that one that is
+     changed (`<path>@<theme>`); otherwise the value's `:root` one */
+  const theme = () => (root.dataset.theme === 'default' ? '' : root.dataset.theme!);
+  const slot = (t: Token): string =>
+    state.project && theme() && valueOf(UI.cssVar(t.path))?.themes[theme()] !== undefined
+      ? `${t.path}@${theme()}`
+      : t.path;
 
   const base: Record<string, string> = {}; /* the default theme, read once */
   let clean: Record<string, string> =
     {}; /* the current theme without the changes made on the page */
 
+  let painted: string[] = [];
+  const paint = (css: string, text: string) => {
+    root.style.setProperty(css, text);
+    painted.push(css);
+  };
   const applyOverrides = () => {
+    painted.forEach((css) => root.style.removeProperty(css));
     allTokens.forEach((t) => root.style.removeProperty(UI.cssVar(t.path)));
-    if (state.project)
-      Object.entries(writtenOf(state.project.id)).forEach(([n, v]) => root.style.setProperty(n, v));
+    painted = [];
+    /* an open project is drawn with its own values */
+    (ready() ? open()!.values : []).forEach((v) =>
+      paint(v.name, v.themes[theme()]?.value ?? v.value ?? ''),
+    );
     clean = snapshot();
-    Object.entries(overrides).forEach(([p, v]) => root.style.setProperty(UI.cssVar(p), v));
+    Object.entries(overrides).forEach(([k, v]) => {
+      const [path = '', of] = k.split('@');
+      const t = token(path);
+      if (!t) return;
+      if (!state.project || (of ? of === theme() : slot(t) === path)) paint(UI.cssVar(path), v);
+    });
     try {
       localStorage.setItem(key(), JSON.stringify(overrides));
     } catch (e) {
@@ -1086,16 +1190,23 @@ export function startCatalog(host: CatalogHost): void {
   const swatch = (text: string | undefined) =>
     text && /^#/.test(text) ? `<i class="sw" style="background:${text.split(' ')[0]}"></i>` : '';
   const renderChanges = () => {
-    const keys = Object.keys(overrides).filter(token);
+    const keys = Object.keys(overrides).filter((k) => token(k.split('@')[0]!));
     byId('chCount').innerHTML = keys.length ? UI.countWords(keys.length) : '';
     byId('changes').innerHTML = keys.length
       ? keys
-          .map((p) => {
-            const t = token(p)!,
-              now = display(t);
-            return `<div class="chg"><div class="chg__n"><b>${esc(t.ko)}</b><span class="ui-mono">${p}</span></div>
-        <button type="button" class="tb" data-revert="${p}" title="이 값 되돌리기">${icon('undo')}<span class="ui-vh">되돌리기</span></button>
-        <p class="chg__v ui-mono"><s>${swatch(clean[p])}${esc(clean[p])}</s>${icon('arrow-right', 's')}<b>${swatch(now)}${esc(now)}</b></p></div>`;
+          .map((k) => {
+            const [path = '', of] = k.split('@'),
+              t = token(path)!,
+              v = state.project ? valueOf(UI.cssVar(path)) : undefined;
+            /* a change of the theme not shown is said from its text */
+            const said = (text: string) =>
+              t.type === 'color' ? colourOf(text).text : literal(text);
+            const here = !v || k === slot(t);
+            const was = here ? clean[path]! : said((of && v.themes[of]?.value) || (v.value ?? '')),
+              now = here ? display(t) : said(overrides[k]!);
+            return `<div class="chg"><div class="chg__n"><b>${esc(t.ko)}</b><span class="ui-mono">${v ? v.name : path}${of ? ' · ' + (THEMES.find((x) => x.id === of)?.ko ?? of) : ''}</span></div>
+        <button type="button" class="tb" data-revert="${k}" title="이 값 되돌리기">${icon('undo')}<span class="ui-vh">되돌리기</span></button>
+        <p class="chg__v ui-mono"><s>${swatch(was)}${esc(was)}</s>${icon('arrow-right', 's')}<b>${swatch(now)}${esc(now)}</b></p></div>`;
           })
           .join('')
       : `<div class="pane__empty">${icon('branch')}<b>바뀐 값이 없습니다</b><p>"색, 글자, 간격"에서 값을 고치면 여기에 쌓입니다.</p></div>`;
@@ -1106,15 +1217,17 @@ export function startCatalog(host: CatalogHost): void {
       if (t) el.textContent = display(t);
     });
     const n = Object.keys(overrides).length;
+    byId('refused').textContent = '';
     // shown as digits, read with its words after the button's name (변경 3개); empty, it is hidden
     byId('railCount').innerHTML = n ? UI.countWords(n) : '';
     renderChanges();
     const preview = $('[data-preview]', side) as HTMLButtonElement | null;
     if (preview) preview.disabled = !n;
-    if (state.project && state.val) renderValue();
+    if (ready() && state.val) renderValue();
     $$('.trow').forEach((row) => {
-      const t = token(row.dataset.path!)!;
-      row.dataset.changed = String(t.path in overrides);
+      const t = token(row.dataset.path!);
+      if (!t) return;
+      row.dataset.changed = String(slot(t) in overrides);
       const busy = row.contains(document.activeElement) ? document.activeElement : null;
       if (t.type === 'color') {
         const c = readColor(t.path);
@@ -1156,7 +1269,8 @@ export function startCatalog(host: CatalogHost): void {
   on(document, 'input', (e) => {
     const row = e.target.closest && e.target.closest('.trow');
     if (!row) return;
-    const t = token(row.dataset.path)!;
+    const t = token(row.dataset.path);
+    if (!t) return;
     let v = e.target.value.trim();
     if (t.type === 'color') {
       if (
@@ -1169,31 +1283,30 @@ export function startCatalog(host: CatalogHost): void {
       if (v === '' || isNaN(+v)) return;
       v = v + (row.dataset.unit === 'mm' || row.dataset.unit === 'x' ? '' : row.dataset.unit);
     } else if (!v) return;
-    overrides[t.path] = v;
+    overrides[slot(t)] = v;
     applyOverrides();
     /* typed back to what the project has: nothing to write */
     if (state.project && display(t) === clean[t.path]) {
-      delete overrides[t.path];
+      delete overrides[slot(t)];
       applyOverrides();
     }
   });
 
   /* ---------- an open project ---------- */
 
-  function renderValue() {
-    const t = token(state.val!)!,
-      now = display(t);
-    byId('props').innerHTML = valueHTML(
-      state.project!.id,
-      {
-        ko: t.ko,
-        css: UI.cssVar(t.path),
-        now,
-        was: t.path in overrides ? clean[t.path]! : null,
-        swatch,
-      },
-      byCss,
-    );
+  function renderValue(): void {
+    const t = token(state.val!);
+    if (!t) {
+      state.val = null;
+      return renderProps();
+    }
+    byId('props').innerHTML = valueHTML({
+      ko: t.ko,
+      css: UI.cssVar(t.path),
+      now: display(t),
+      was: slot(t) in overrides ? clean[t.path]! : null,
+      swatch,
+    });
   }
   const selectValue = (path: string) => {
     if (state.val === path) return;
@@ -1202,20 +1315,78 @@ export function startCatalog(host: CatalogHost): void {
     $(`#values .trow[data-path="${path}"]`, sheet)?.classList.add('is-sel');
     renderProps();
   };
-  const isShown = (path: string) => shownTokens().some((t) => t.path === path);
-  const openValue = (path: string | undefined) => {
-    if (!path || !isShown(path)) return;
+  const openValue = (css: string) => {
+    const path = pathOf(css);
+    if (!path) return;
     editValue(path);
     selectValue(path);
+    closeDrawers();
   };
+  const selectOwn = (id: string) => {
+    select(null);
+    state.own = id;
+    $$('.cell[data-own]', sheet)
+      .find((c) => c.dataset.own === id)
+      ?.classList.add('is-sel');
+    renderProps();
+  };
+  const openPart = (id: string) => {
+    closeDrawers();
+    if (UI.items.has(id)) return goto(id);
+    setTopic('all');
+    selectOwn(id);
+    $('.cell.is-sel', sheet)?.scrollIntoView({ block: 'center' });
+  };
+
+  /* the middle holds a screen in place of the cards: the one chosen in the rail, or what stands for the whole project
+     while it is read, cannot be read, or has no design system */
+  function covered() {
+    return !!state.screen || (!!state.project && !ready());
+  }
+  function showScreen(id: ScreenId | null) {
+    if (id !== state.screen) seen();
+    state.screen = state.project ? id : null;
+    dressScreen();
+  }
+  function dressScreen() {
+    const shut = !!state.project && !ready();
+    host.show(state.screen);
+    byId('screen').hidden = !covered();
+    app.dataset.screen = state.screen ?? (shut ? 'project' : '');
+    app.classList.toggle('is-shut', shut && open()?.state !== 'loading');
+    app.classList.toggle('no-aside', covered() && !(ready() && asides.includes(state.screen!)));
+    $$('[data-screen-go]', rail).forEach((b) => {
+      b.hidden = !state.project;
+      b.setAttribute('aria-pressed', String(b.dataset.screenGo === state.screen));
+    });
+    $$('.rail__b[data-pane-go]', rail).forEach((b) =>
+      b.setAttribute(
+        'aria-pressed',
+        String(b.dataset.paneGo === state.side && !(state.screen && state.side === 'tree')),
+      ),
+    );
+    fitColumns();
+  }
+  /* the screens with something to say of what is chosen on them, in the right column */
+  const asides: ScreenId[] = ['from-code', 'activity'];
+  const openScreen = (id: ScreenId | null) => {
+    showScreen(id);
+    apply();
+    renderProps();
+    canvas.scrollTop = 0;
+    closeDrawers();
+  };
+
   /* the cards say what the project has; with none open they say nothing of it */
   const markCards = () => {
     inside.clear();
-    $$('.proj__card', sheet).forEach((x) => x.remove());
+    $$('.cell[data-id] .proj__card', sheet).forEach((x) => x.remove());
+    $$('.frame[data-frame="own"]', sheet).forEach((x) => x.remove());
+    const on = ready();
     $$('.cell[data-id]', sheet).forEach((c) => {
       delete c.dataset.inside;
-      if (!state.project) return;
-      const tag = cardTag(state.project.id, UI.items.get(c.dataset.id!)!);
+      if (!on) return;
+      const tag = cardTag(UI.items.get(c.dataset.id!)!);
       if (tag.inside) inside.add(c.dataset.id!);
       c.dataset.inside = String(tag.inside);
       $('.cell__pick', c).insertAdjacentHTML(
@@ -1223,81 +1394,194 @@ export function startCatalog(host: CatalogHost): void {
         `<span class="proj__card">${tag.html}</span>`,
       );
     });
+    const own = ownParts();
+    if (on && own.length) sheet.insertAdjacentHTML('afterbegin', ownHTML(own));
+  };
+  /* the rows are drawn again only when there are others: a row being typed in is left alone */
+  let drawn = '';
+  const drawValues = () => {
+    projectTokens = (open()?.values ?? []).map(tokenOf);
+    const names = state.project + ' ' + shownTokens().map((t) => t.path);
+    if (names !== drawn) byId('values').innerHTML = sectionsHTML();
+    drawn = names;
+    $$('#values .trow__n .ui-tag', sheet).forEach((x) => x.remove());
+    open()?.outside.forEach((css) =>
+      $(`#values .trow[data-path="${pathOf(css)}"] .trow__n`, sheet)?.insertAdjacentHTML(
+        'beforeend',
+        ' ' + outsideTag(),
+      ),
+    );
+    byId('valueAct').innerHTML = ready()
+      ? UI.button({ label: '값 추가', size: 's', variant: 'secondary' }).replace(
+          '<button',
+          '<button data-value-add',
+        )
+      : '';
+  };
+  const dressHead = () => {
+    const head = byId('projHead'),
+      html = headHTML();
+    if (head.dataset.html === html) return;
+    const focused = head.contains(document.activeElement);
+    head.dataset.html = html;
+    head.innerHTML = html;
+    UI.init(head);
+    if (focused) $<HTMLElement>('#projMenu [aria-haspopup]').focus();
   };
   const dressProject = () => {
-    const head = byId('projHead'),
-      open = state.project;
-    head.innerHTML = headHTML(open);
-    UI.init(head);
-    byId('projFoot').hidden = !open;
-    byId('themeFoot').hidden = !!open;
-    byId('usedKo').textContent = open ? '이 프로젝트 것만' : '쓰는 것만';
-    byId('usedKo').parentElement!.title = open
+    const on = !!state.project;
+    dressHead();
+    byId('projFoot').hidden = !on;
+    byId('themeFoot').hidden = on;
+    byId('usedKo').textContent = on ? '이 프로젝트 것만' : '쓰는 것만';
+    byId('usedKo').parentElement!.title = on
       ? '이 프로젝트에 있는 부품만 보기'
       : '이 사전 화면이 실제로 쓰는 부품만 보기';
-    byId('barProj').textContent = open?.name ?? '';
+    byId('barProj').textContent = open()?.project.name ?? '';
+    drawValues();
     markCards();
+    dressScreen();
   };
-  const openProject = (id: string) => {
-    state.project = projects.find((x) => opens(x) && x.id === id) ?? null;
+  /* the program's data came or changed (session.ts) */
+  let held: OpenProject | null = null;
+  let arriving = params.get('open');
+  const onSession = () => {
+    const now = open();
+    if (now === held) return dressHead();
+    const first = now?.state === 'ready' && held?.state !== 'ready';
+    held = now;
+    dressProject();
+    if (state.val && !token(state.val)) state.val = null;
+    if (state.own && !now?.parts.has(state.own)) state.own = null;
+    applyOverrides();
+    apply();
+    if (first && arriving) {
+      openPart(arriving);
+      arriving = null;
+    } else renderProps();
+  };
+  const openProject = (id: string | null) => {
+    seen();
+    state.project = id || null;
+    state.screen = null;
     state.used = false;
     (byId('usedSw') as unknown as HTMLInputElement).checked = false;
     overrides = stored();
-    dressProject();
-    applyOverrides();
+    arriving = null;
+    void readProject(state.project);
+    if (!state.project) onSession();
     setTopic('all');
     if (!state.project) select(UI.topics[0]!.items[0]!.id);
     closeDrawers();
     $<HTMLElement>('#projMenu [aria-haspopup]').focus();
   };
-  /* every write is shown first; 쓰기 in the dialog writes it */
+
+  /* a dialog over the page: every write is shown in one first, and 쓰기 in it writes */
   let asking = false;
-  const ask = async (request: ChangeRequest, write: () => void, focus: string) => {
-    if (asking) return;
+  const ask = async (
+    what: Ask,
+    focus?: string,
+    refused = (say: string) => void UI.toast(say, { type: 'danger' }),
+  ): Promise<boolean> => {
+    if (asking) return false;
     asking = true;
-    const yes = await host.change(request);
-    asking = false;
-    if (!yes || request.kind !== 'change') return;
-    write();
-    UI.toast(`파일 ${request.files.length}개를 썼습니다`, { type: 'success' });
-    /* the pressed button is gone or off: the focus goes to what stands in its place */
-    requestAnimationFrame(() => $<HTMLElement>(focus)?.focus());
+    try {
+      const done = await host.ask(what);
+      /* the pressed button may be gone: the focus goes to what stands in its place */
+      if (done && focus) requestAnimationFrame(() => $<HTMLElement>(focus)?.focus());
+      return done;
+    } catch (e) {
+      refused(e instanceof Error ? e.message : String(e));
+      return false;
+    } finally {
+      asking = false;
+    }
   };
-  const askValues = () => {
-    const p = state.project!,
-      edits: Edits = Object.fromEntries(
-        Object.entries(overrides).map(([path, v]) => [UI.cssVar(path), v]),
-      );
-    return ask(
-      requests.values(p, edits, valuesDiff(p.id, edits)),
-      () => {
-        writeValues(p.id, edits);
-        overrides = {};
-        applyOverrides();
+  const askValues = async () => {
+    const changes = Object.entries(overrides)
+      .map(([k, value]) => [...k.split('@'), value])
+      .map((x) => ({
+        name: UI.cssVar(x[0]!),
+        value: x.at(-1)!,
+        ...(x.length > 2 ? { theme: x[1]! } : {}),
+      }))
+      .filter((c) => valueOf(c.name));
+    const names = new Set(changes.map((c) => c.name)).size;
+    const call = steps(api.update_value, { project: state.project!, changes });
+    await ask(
+      {
+        kind: 'write',
+        title: `값 ${names}개 바꾸기`,
+        ...call,
+        /* what is written no longer waits, before the project is read again */
+        write: async (id) => {
+          const done = await call.write(id);
+          overrides = {};
+          return done;
+        },
       },
       '.rail__b[data-pane-go="changes"]',
+      /* a value that does not fit is said over the button that asked */
+      (say) => {
+        byId('refused').textContent = say;
+      },
     );
   };
   const askPart = (add: boolean) => {
-    const p = state.project!,
-      it = UI.items.get(state.sel!)!,
-      part = partOf(it, it.ko),
-      diff = add ? addDiff(part) : deleteDiff(part);
+    const it = state.sel ? UI.items.get(state.sel)! : null,
+      part = it ? partOf(it) : { id: state.own!, ko: state.own!, whole: false };
+    if (!part) return;
+    const name = part.ko + (part.whole ? ' 전체' : ''),
+      project = state.project!;
     return ask(
-      add ? requests.add(p, part, diff) : requests.remove(p, part, diff),
-      () => {
-        if (add) addPart(p.id, part);
-        else deletePart(p.id, part.id);
-        markCards();
-        apply();
-        renderProps();
+      {
+        kind: 'write',
+        title: `${name} ${add ? '추가' : '지우기'}`,
+        danger: !add,
+        ...(add
+          ? steps(api.create_part, { project, preset: getSession().preset!.id, part: part.id })
+          : steps(api.delete_part, { project, part: part.id })),
       },
       '#props [data-part-add], #props [data-part-delete]',
     );
   };
+  const askDeleteValue = () => {
+    const name = UI.cssVar(state.val!);
+    return ask(
+      {
+        kind: 'write',
+        title: `${name} 지우기`,
+        danger: true,
+        ...steps(api.delete_value, { project: state.project!, name }),
+      },
+      '#valueAct button',
+    );
+  };
+  const askAddValue = async () => {
+    const was = new Set(open()!.values.map((v) => v.name));
+    const group = state.val ? valueOf(UI.cssVar(state.val))?.group : undefined;
+    if (!(await ask({ kind: 'add-value', group: group ?? 'color' }))) return;
+    const added = open()?.values.find((v) => !was.has(v.name));
+    if (added) openValue(added.name);
+  };
   on(sheet, 'focusin', (e) => {
     const r = state.project && e.target.closest('#values .trow');
     if (r) selectValue(r.dataset.path);
+  });
+  follow((e) => {
+    if (e.kind === 'changed' || e.source !== 'agent') return;
+    const name = getSession().projects?.find((p) => p.id === e.project)?.name ?? e.project;
+    UI.snackbar(
+      `에이전트가 ${name}의 ${e.entry.subject} 바꾸기를 ${e.kind === 'written' ? '썼습니다' : '미리 봤습니다'}`,
+      {
+        action: '활동에서 보기',
+        duration: 12000,
+        onAction: () => {
+          if (state.project !== e.project) openProject(e.project);
+          openScreen('activity');
+        },
+      },
+    );
   });
 
   const download = (name: string, text: string) => {
@@ -1343,9 +1627,7 @@ export function startCatalog(host: CatalogHost): void {
     $$('.pane', side).forEach((p) => {
       p.hidden = p.dataset.pane !== id;
     });
-    $$('.rail__b[data-pane-go]', rail).forEach((b) =>
-      b.setAttribute('aria-pressed', String(b.dataset.paneGo === id)),
-    );
+    dressScreen();
   };
   function togglePanel(which: string) {
     const off = app.classList.toggle('no-' + which);
@@ -1394,7 +1676,8 @@ export function startCatalog(host: CatalogHost): void {
     const side = asked.side ?? role('side'),
       insp = asked.insp ?? role('insp');
     probe.style.width = '';
-    const shown = (w: Column) => !app.classList.contains('no-' + w);
+    const shown = (w: Column) =>
+      !app.classList.contains('no-' + w) && !(w === 'insp' && app.classList.contains('no-aside'));
     const room = innerWidth - rail - MIDDLE;
     const over = (shown('side') ? side : 0) + (shown('insp') ? insp : 0) - room;
     if (over <= 0) return { side, insp };
@@ -1449,6 +1732,14 @@ export function startCatalog(host: CatalogHost): void {
   on(document, 'click', (e: MouseEvent) => {
     const t = e.target as El;
     if (!t.closest) return;
+    /* the program's own screens and dialogs answer their presses themselves */
+    if (t.closest('#screen, #dialogs, .insp--screen')) {
+      /* on a phone what a screen says of the pressed row comes up over it */
+      const said = t.closest('#screen tbody tr') && !t.closest('input, label');
+      if (said && !app.classList.contains('no-aside') && asides.includes(state.screen!))
+        if (narrow.matches && app.classList.contains('no-insp')) togglePanel('insp');
+      return;
+    }
     /* the large view: its bar works, a press on its page belongs to the page */
     if (t.closest<HTMLElement>('#big')) {
       const sh = t.closest<HTMLElement>('[data-big-show]');
@@ -1479,28 +1770,38 @@ export function startCatalog(host: CatalogHost): void {
       return byId('q').focus();
     }
     if (state.project) {
-      if (t.closest('[data-preview]')) return askValues();
-      if (t.closest('[data-part-add]')) return askPart(true);
-      if (t.closest('[data-part-delete]')) return askPart(false);
-      const open = t.closest<HTMLElement>('[data-value-open]');
-      if (open) return openValue(byCss.get(open.dataset.valueOpen!));
-      const back = t.closest<HTMLElement>('[data-value-revert]');
-      if (back) {
-        const path = byCss.get(back.dataset.valueRevert!)!;
-        delete overrides[path];
+      const sc = t.closest<HTMLElement>('[data-screen-go]');
+      if (sc) return openScreen(sc.dataset.screenGo as ScreenId);
+      /* 탐색 leads back to the cards */
+      if (t.closest('.rail__b[data-pane-go="tree"]') && state.screen) openScreen(null);
+      if (t.closest('[data-preview]')) return void askValues();
+      if (t.closest('[data-part-add]')) return void askPart(true);
+      if (t.closest('[data-part-delete]')) return void askPart(false);
+      if (t.closest('[data-value-add]')) return void askAddValue();
+      if (t.closest('[data-value-delete]')) return void askDeleteValue();
+      const css = t.closest<HTMLElement>('[data-value-open]');
+      if (css) return openValue(css.dataset.valueOpen!);
+      const part = t.closest<HTMLElement>('[data-part-open]');
+      if (part) return openPart(part.dataset.partOpen!);
+      if (t.closest('[data-value-revert]')) {
+        const path = state.val!;
+        delete overrides[slot(token(path)!)];
         applyOverrides();
         return $<HTMLElement>(`#values .trow[data-path="${path}"] .trow__v`, sheet)?.focus();
       }
       const group = t.closest<HTMLElement>('[data-value-group]');
       if (group) {
-        const first = shownTokens().find(
-          (x) => valueOf(state.project!.id, UI.cssVar(x.path))!.group === group.dataset.valueGroup,
-        );
-        if (first) editValue(first.path);
-        return closeDrawers();
+        const first = open()!.values.find((v) => v.group === group.dataset.valueGroup);
+        return first && openValue(first.name);
       }
       const value = t.closest<HTMLElement>('#values .trow');
       if (value) return selectValue(value.dataset.path!);
+      const own = t.closest<HTMLElement>('.cell[data-own]');
+      if (own) {
+        selectOwn(own.dataset.own!);
+        if (narrow.matches && app.classList.contains('no-insp')) togglePanel('insp');
+        return;
+      }
     }
     const paneGo = t.closest<HTMLElement>('[data-pane-go]');
     if (paneGo) return setSide(paneGo.dataset.paneGo!);
@@ -1547,6 +1848,7 @@ export function startCatalog(host: CatalogHost): void {
     }
     const leaf = t.closest<HTMLElement>('[data-leaf]');
     if (leaf) {
+      if (state.project && !ready()) return;
       closeDrawers();
       return goto(leaf.dataset.leaf!);
     }
@@ -1562,7 +1864,7 @@ export function startCatalog(host: CatalogHost): void {
           : tp.dataset.topic!,
       );
     }
-    const row = t.closest<HTMLElement>('[data-row]');
+    const row = t.closest<HTMLElement>('#dict [data-row]');
     if (row) return select(row.dataset.row!);
     const cell = t.closest<HTMLElement>('.cell[data-id]');
     if (cell && state.sel !== cell.dataset.id!) select(cell.dataset.id!);
@@ -1580,7 +1882,12 @@ export function startCatalog(host: CatalogHost): void {
     const g = e.target,
       v = e.detail && e.detail.dataset.value;
     if (g.id === 'projMenu') {
-      if (e.detail.dataset.href) location.assign(e.detail.dataset.href);
+      const what = e.detail.dataset.ask;
+      if (what === 'link') void ask({ kind: 'link' });
+      else if (what === 'unlink')
+        void ask({ kind: 'unlink', project: open()!.project }).then(
+          (done) => done && openProject(null),
+        );
       else openProject(v);
     } else if (g.id === 'views') setView(v);
     else if (g.id === 'themes') setTheme(v);
@@ -1667,7 +1974,7 @@ export function startCatalog(host: CatalogHost): void {
     if (c && UI.items.get(c.dataset.id!)!.template) openBig(c.dataset.id!);
   });
   on(document, 'keydown', (e) => {
-    if (asking) return; /* the change dialog has the keys */
+    if (byId('dialogs').childElementCount) return; /* a dialog over the page has the keys */
     const dlg = byId('big');
     if (
       dlg &&
@@ -1746,12 +2053,29 @@ export function startCatalog(host: CatalogHost): void {
     const [id = '', fr] = params.get('big')!.split('/');
     goto(id);
     openBig(id, fr);
-  } else if (params.get('open')) goto(params.get('open')!);
-  else if (state.project) renderProps(); /* 개요, or the group in the address */
+  } else if (params.get('open') && !state.project) goto(params.get('open')!);
+  else if (state.project) renderProps();
   else if (UI.topics.length) {
     /* at the start the right side is never empty: the first element of the view in the address */
     const first = UI.topics.find((t) => t.items.length && inView(t.id)) || UI.topics[0];
     select(first!.items[0]!.id);
   }
   fitPanels();
+
+  subscribe(onSession);
+  void startSession().then(() => {
+    if (state.project) return readProject(state.project);
+  });
+  return {
+    openProject,
+    openScreen,
+    openValue,
+    openPart,
+    chooseProject: () => {
+      if (narrow.matches && app.classList.contains('no-side')) togglePanel('side');
+      if (state.side !== 'tree') setSide('tree');
+      const b = $<HTMLElement>('#projMenu [aria-haspopup]');
+      if (b.getAttribute('aria-expanded') !== 'true') b.click();
+    },
+  };
 }

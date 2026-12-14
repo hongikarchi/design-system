@@ -1,38 +1,65 @@
-/* sample.ts: the sample data the program's screens show until the API exists (issue #60; docs/SPEC.md, "Screens").
-   The open sample project, 사무실 웹사이트, took this repository's office preset, so its values are read from this
-   repository's own value files (their text, through Vite's ?raw) and its parts' values from the catalogue: nothing
-   shown as a value is made up. Projects, paths, branches, times and the code findings are made-up examples of an
-   office web project. */
-import raw from '../../tokens/ui/tokens.raw.css?raw';
-import { projectIdOf, type Place } from './nav';
+/* sample.ts: the sample content behind api.ts until the server exists (#64): every operation answered from memory, and
+   every write kept until the page is reloaded. No file is read or written.
+   The open project, 사무실 웹사이트, took this repository's office preset, so its values are read from this repository's
+   own value files (their text, through Vite's ?raw) and its parts' values from the catalogue: nothing shown as a value
+   is made up. Projects, paths, branches, times and the code findings are made-up examples of an office web project.
+
+   `?sample=<situation>` in the address makes the operations behave as they do when something is wrong or missing, so
+   that each state of docs/SPEC.md, "Screens", can be opened, looked at and checked; `situations` lists them. */
 import semantic from '../../tokens/ui/tokens.semantic.css?raw';
 import dark from '../../tokens/ui/themes/dark.css?raw';
+import rawValues from '../../tokens/ui/tokens.raw.css?raw';
+import map from '../../../design-system.map.json';
 import catalog from '../catalog/catalog.json';
+import {
+  ApiError,
+  groups,
+  mapKinds,
+  type ActivityEntry,
+  type Api,
+  type CodeValue,
+  type Declared,
+  type DiffFile,
+  type DiffLine,
+  type Group,
+  type MapEntries,
+  type OperationName,
+  type Part,
+  type Preview,
+  type ProgramEvent,
+  type Project,
+  type Value,
+  type ValueChange,
+  type Write,
+  type Written,
+} from '../../../contracts/operations';
 
-export type Group = 'color' | 'type' | 'space' | 'radius' | 'line' | 'other';
-export const groups: { id: Group; ko: string }[] = [
-  { id: 'color', ko: '색' },
-  { id: 'type', ko: '글자' },
-  { id: 'space', ko: '간격' },
-  { id: 'radius', ko: '모서리' },
-  { id: 'line', ko: '선' },
-  { id: 'other', ko: '기타' },
-];
+export const situations = {
+  loading: 'a project is read for ever',
+  error: 'a project cannot be read, for a reason no code names',
+  unreadable: 'a value file has a mistake in it',
+  'no-projects': 'nothing is linked yet',
+  bare: 'the project has no values and no parts',
+  nothing: 'no literal and no component is found, and nothing was previewed or written',
+  reading: 'the code is read for ever',
+  making: 'a preview is made for ever',
+  writing: 'a write waits for another for ever',
+  stale: 'a file changed after the preview',
+  expired: 'the preview is no longer held',
+  failed: 'a write fails',
+  agent: 'an agent previews a change a moment after the page opens',
+  outside: 'a value changes outside the program a moment after the page opens',
+  'ai-off': 'another program has taken the port',
+} as const;
+export type Situation = keyof typeof situations;
 
-export interface SampleValue {
-  name: string;
-  group: Group;
-  /** As written in the file: a literal or var(--other). */
-  value: string;
-  /** The name it refers to, when it is a reference. */
-  ref?: string;
-  /** What it comes to, following references. */
-  resolved: string;
-  /** The value under the theme `dark`, when the theme declares it. */
-  dark?: string;
-  file: string;
-  line: number;
-}
+const asked =
+  typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('sample');
+const is = (s: Situation) => asked === s;
+const never = () => new Promise<never>(() => {});
+const pause = () => new Promise((done) => setTimeout(done, 120));
+
+/* ---------- the values ---------- */
 
 interface Decl {
   name: string;
@@ -44,602 +71,869 @@ const declsOf = (css: string): Decl[] =>
     const m = /^\s*(--[\w-]+)\s*:\s*([^;]+);/.exec(text);
     return m ? [{ name: m[1]!, value: m[2]!.trim(), line: i + 1 }] : [];
   });
+const VALUES = 'src/tokens/ui/tokens.semantic.css';
+const DARK = 'src/tokens/ui/themes/dark.css';
+const MAP = 'design-system.map.json';
+const darkDecls = new Map(declsOf(dark).map((d) => [d.name, d]));
+const rawDecls = new Map(declsOf(rawValues).map((d) => [d.name, d.value]));
 
-const rawDecls = declsOf(raw);
-/** The sample project's value file, and every value it declares. */
-export const valueFile = 'src/tokens/ui/tokens.semantic.css';
-export const semanticDecls = declsOf(semantic);
-const darkDecls = new Map(declsOf(dark).map((d) => [d.name, d.value]));
-const all = new Map([...rawDecls, ...semanticDecls].map((d) => [d.name, d.value]));
-
-/** A value with every var(--x) replaced by what x comes to. */
-export function resolve(value: string, depth = 0): string {
-  if (depth > 8) return value;
-  return value.replace(/var\((--[\w-]+)\)/g, (m, n: string) =>
-    all.has(n) ? resolve(all.get(n)!, depth + 1) : m,
-  );
-}
-
-/** The group of a value, from the first word of its name, else from the form of what it resolves to. */
-export const groupNameOf = (name: string, value: string): Group => {
-  const first = name.slice(2).split('-')[0];
-  if (first === 'color') return 'color';
-  if (first === 'type' || first === 'font') return 'type';
-  if (first === 'space') return 'space';
-  if (first === 'radius') return 'radius';
-  if (first === 'line') return 'line';
-  return /^#|rgb|hsl|color-mix/.test(value) ? 'color' : 'other';
+/** The group of a value: the first word of its name that names one, else the form of what it comes to. */
+export const groupOf = (name: string, value: string): Group => {
+  const word = name.slice(2).split('-')[0]!;
+  if (word === 'font') return 'type';
+  if (['color', 'type', 'space', 'radius', 'line'].includes(word)) return word as Group;
+  return /^#|^rgb|^hsl|^color/.test(value) ? 'color' : 'other';
 };
-
-/** The project's values: the roles of tokens.semantic.css (the raw values they point at are the file's own). */
-export const values: SampleValue[] = semanticDecls
-  .filter((d) => !/category/.test(d.name))
-  .map((d) => {
-    const ref = /^var\((--[\w-]+)\)$/.exec(d.value)?.[1];
-    return {
-      name: d.name,
-      group: groupNameOf(d.name, resolve(d.value)),
-      value: d.value,
-      ref,
-      resolved: resolve(d.value),
-      dark: darkDecls.get(d.name),
-      file: 'src/tokens/ui/tokens.semantic.css',
-      line: d.line,
-    };
-  });
-
-export const valuesOf = (g: Group) => values.filter((v) => v.group === g);
-
-export interface SampleProject {
-  id: string;
+/** A value as it is held: its texts, from which what it comes to is worked out when it is read. */
+interface Text {
   name: string;
-  root: string;
-  layout: string;
-  branch: string;
-  missing?: boolean;
-  /** No values yet: the web template's placeholders, or no layout. */
-  noDesignSystem?: boolean;
+  group: Group;
+  value: string;
+  dark?: string;
+  line: number;
 }
-
-export const projects: SampleProject[] = [
-  {
-    id: 'office-site',
-    name: '사무실 웹사이트',
-    root: '/work/office-site/web',
-    layout: 'web 틀',
-    branch: 'main',
-  },
-  {
-    id: 'competition',
-    name: '공모전 제출 페이지',
-    root: '/work/competition-entry',
-    layout: '대응 파일',
-    branch: 'design-system_cta-colour',
-  },
-  {
-    id: 'archive',
-    name: '자료실',
-    root: '/work/archive-site',
-    layout: '없음',
-    branch: 'main',
-    missing: true,
-  },
-  {
-    id: 'exhibition',
-    name: '전시 안내 사이트',
-    root: '/work/exhibition/web',
-    layout: '없음',
-    branch: 'main',
-    noDesignSystem: true,
-  },
-];
-/** The project the program opens on: the office website, with the office preset's whole design system. */
-export const openProject = projects[0]!;
-/* the projects given a design system on the screen (빈 디자인 시스템 만들기, 전체 적용), until the page is reloaded:
-   there is no back end, so this is all the write does */
-const systemMade = new Set<string>();
-/** Marks a project as having a design system now: the office preset's, as the sample shows it. */
-export function makeSystem(id: string) {
-  systemMade.add(id);
-}
-
-/** The project a place shows (nav.ts, projectIdOf). */
-export function projectOf(p: Place): SampleProject {
-  const project = projects.find((x) => x.id === projectIdOf(p)) ?? openProject;
-  return systemMade.has(project.id)
-    ? { ...project, noDesignSystem: false, layout: 'web 틀' }
-    : project;
-}
-/** The project whose folder is gone. */
-export const missingProject = projects.find((p) => p.missing)!;
-
-interface CatalogItem {
-  id: string;
-  ko: string;
-  kind?: string;
-  tokens?: string[];
-}
-const items = (catalog as { topics: { id: string; items: CatalogItem[] }[] }).topics.flatMap((t) =>
-  t.items.map((i) => ({ ...i, topic: t.id })),
-);
-
-export interface SamplePart {
-  name: string;
-  ko: string;
-  path: string;
-  used: boolean;
-  /** The values it uses, as CSS names. */
-  values: string[];
-  /** The files of the project that import it. */
-  usedBy: string[];
-}
-
-const partNames = [
-  'button',
-  'text-field',
-  'select',
-  'modal',
-  'table',
-  'tag',
-  'card',
-  'banner',
-  'toast',
-  'list',
-];
-const usedBy: Record<string, string[]> = {
-  button: ['src/pages/Home.tsx', 'src/pages/Projects.tsx', 'src/components/modal/Modal.tsx'],
-  'text-field': ['src/pages/Contact.tsx'],
-  select: ['src/pages/Contact.tsx'],
-  table: ['src/pages/Projects.tsx'],
-  tag: ['src/pages/Projects.tsx', 'src/components/card/Card.tsx'],
-  card: ['src/pages/Home.tsx', 'src/pages/Projects.tsx'],
-  list: ['src/pages/News.tsx'],
-};
-export const parts: SamplePart[] = partNames.map((id) => {
-  const it = items.find((i) => i.id === id);
+const officeValues = (): Text[] =>
+  declsOf(semantic).map((d) => ({
+    ...d,
+    group: groupOf(d.name, d.value),
+    dark: darkDecls.get(d.name)?.value,
+  }));
+const first = officeValues();
+/** A value's text with every reference followed to a literal. */
+const resolve = (values: Text[], text: string, depth = 0): string =>
+  depth > 8
+    ? text
+    : text.replace(/var\((--[\w-]+)\)/g, (whole, n: string) => {
+        const to = values.find((v) => v.name === n)?.value ?? rawDecls.get(n);
+        return to === undefined ? whole : resolve(values, to, depth + 1);
+      });
+const refsOf = (text = '') => [...text.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]!);
+const refers = (v: Text, name: string) => [...refsOf(v.value), ...refsOf(v.dark)].includes(name);
+const darkLine = (name: string) => darkDecls.get(name)?.line ?? 1;
+const said = (values: Text[], v: Text): Value => {
+  const dark: Declared | undefined =
+    v.dark === undefined
+      ? undefined
+      : { value: v.dark, resolved: resolve(values, v.dark), file: DARK, line: darkLine(v.name) };
   return {
-    name: id,
-    ko: it?.ko || id,
-    path: `src/components/${id}`,
-    used: !!usedBy[id],
-    values: (it?.tokens || []).map((t) => '--' + t.replace('/', '-')),
-    usedBy: usedBy[id] || [],
+    name: v.name,
+    group: v.group,
+    value: v.value,
+    resolved: resolve(values, v.value),
+    refs: refsOf(v.value),
+    themes: dark ? { dark } : {},
+    file: VALUES,
+    line: v.line,
   };
-});
+};
 
-export const fonts = [
-  { name: 'Inter', path: 'public/fonts/inter', use: '로마자, 숫자' },
-  { name: 'Noto Sans KR', path: 'public/fonts/noto-sans-kr', use: '한글' },
-  { name: 'JetBrains Mono', path: 'public/fonts/jetbrains-mono', use: '이름, 경로, 코드' },
+/* ---------- the parts ---------- */
+
+interface Item {
+  id: string;
+  template?: string;
+  tokens?: string[];
+  system?: string;
+}
+const items = (catalog as { topics: { system?: string; items: Item[] }[] }).topics.flatMap((t) =>
+  t.items.map((i) => ({ ...i, system: i.system ?? t.system ?? 'ui' })),
+);
+const tokensOf = (id: string) =>
+  (items.find((i) => i.id === id)?.tokens ?? []).map((t) => '--' + t.replaceAll('/', '-'));
+const folders = new Map(Object.entries(map.components).map(([path, id]) => [id, path]));
+const offers = [
+  ...[...folders].map(([id, path]) => ({ id, path, whole: false })),
+  ...['ui', 'drawing', 'layout', 'templates'].map((s) => ({
+    id: `lib/${s}`,
+    path: `src/lib/${s}`,
+    whole: true,
+  })),
 ];
-
-export const preset = {
+const broughtBy = Object.fromEntries(
+  items.map((i) => [
+    i.id,
+    folders.has(i.id) ? i.id : i.template ? 'lib/templates' : `lib/${i.system}`,
+  ]),
+);
+const fileOf = (path: string, id: string) =>
+  `${path}/${id.replace(/(^|-)(\w)/g, (_, _d: string, c: string) => c.toUpperCase())}.tsx`;
+const presetPart = (id: string, used: string[] = []): Part => {
+  const { path, whole } = offers.find((o) => o.id === id)!;
+  return {
+    id,
+    path,
+    files: whole ? [`${path}/index.ts`] : [fileOf(path, id)],
+    values: tokensOf(id),
+    used_by: used,
+  };
+};
+const preset = {
   id: 'office',
   name: '사무실 기본',
   version: '3bdc078',
-  values: values.length,
-  parts: items.filter((i) => i.kind === 'component').length,
+  values: first.length,
+  parts: offers.length,
 };
 
-/** What 코드에서 찾기 found in the office website's code (its pages and styles, as 부품 names them): literals outside
-    its value files. */
-export const codeValues = [
-  {
-    kind: 'color',
-    value: '#1a1a1a',
-    count: 23,
-    where: ['src/styles/home.css:12', 'src/styles/news.css:4', 'src/pages/Contact.tsx:88'],
+/* ---------- the projects ---------- */
+
+interface Held {
+  values: Text[];
+  parts: Part[];
+  map: MapEntries | null;
+  fromPreset: boolean;
+}
+const nothing = (fromPreset = false): Held => ({ values: [], parts: [], map: null, fromPreset });
+const office: Held = {
+  values: officeValues(),
+  parts: [
+    presetPart('button', [
+      'src/pages/Home.tsx',
+      'src/pages/Projects.tsx',
+      'src/components/modal/Modal.tsx',
+    ]),
+    presetPart('text-field', ['src/pages/Contact.tsx']),
+    presetPart('select', ['src/pages/Contact.tsx']),
+    presetPart('modal'),
+    presetPart('table', ['src/pages/Projects.tsx']),
+    presetPart('tag', ['src/pages/Projects.tsx', 'src/components/card/Card.tsx']),
+    presetPart('card', ['src/pages/Home.tsx', 'src/pages/Projects.tsx']),
+    presetPart('banner'),
+    presetPart('toast'),
+    presetPart('list', ['src/pages/News.tsx']),
+  ],
+  map: null,
+  fromPreset: true,
+};
+const competition: Held = {
+  values: officeValues(),
+  parts: [
+    presetPart('button', ['src/pages/Entry.tsx']),
+    presetPart('modal', ['src/pages/Entry.tsx']),
+    /* a part of the project's own, which no preset has */
+    {
+      id: 'entry-panel',
+      path: 'src/components/EntryPanel',
+      files: ['src/components/EntryPanel/EntryPanel.tsx'],
+      values: ['--color-accent', '--space-4'],
+      used_by: ['src/pages/Entry.tsx'],
+    },
+  ],
+  map: {
+    tokens: { 'src/styles/tokens.css': 'tokens.css' },
+    components: {
+      'src/components/Button': 'button',
+      'src/components/Modal': 'modal',
+      'src/components/EntryPanel': 'entry-panel',
+    },
+    lib: {},
+    fonts: { 'public/fonts': '.' },
+    images: { 'public/images/brand': 'brand' },
+    public: {},
   },
-  {
-    kind: 'color',
-    value: '#ff4d1a',
-    count: 9,
-    where: ['src/styles/home.css:40', 'src/components/Hero.tsx:17'],
+  fromPreset: false,
+};
+const held: Record<string, Held> = {
+  'office-site': is('bare') ? nothing(true) : office,
+  competition,
+};
+const linked = (p: Pick<Project, 'id' | 'name' | 'root'> & Partial<Project>): Project => ({
+  layout: 'none',
+  branch: 'main',
+  missing: false,
+  design_system: false,
+  ...p,
+});
+let projects: Project[] = is('no-projects')
+  ? []
+  : [
+      linked({
+        id: 'office-site',
+        name: '사무실 웹사이트',
+        root: '/work/office-site/web',
+        layout: 'web',
+        design_system: true,
+      }),
+      linked({
+        id: 'competition',
+        name: '공모전 제출 페이지',
+        root: '/work/competition-entry',
+        layout: 'mapped',
+        branch: 'design-system_cta-colour',
+        design_system: true,
+      }),
+      linked({ id: 'archive', name: '자료실', root: '/work/archive-site', missing: true }),
+      linked({ id: 'exhibition', name: '전시 안내 사이트', root: '/work/exhibition/web' }),
+    ];
+const projectOf = (id: string): Project => {
+  const p = projects.find((x) => x.id === id);
+  if (!p) throw new ApiError('project_not_found', '이 프로젝트를 찾을 수 없습니다.');
+  if (p.missing) throw new ApiError('root_missing', '프로젝트 폴더가 없습니다.', [p.root]);
+  return p;
+};
+const heldOf = (id: string) => (held[id] ??= nothing());
+const systemOf = (id: string): Held => {
+  if (!projectOf(id).design_system)
+    throw new ApiError('no_layout', '이 프로젝트에는 아직 디자인 시스템이 없습니다.');
+  return heldOf(id);
+};
+const nowHas = (p: Project, layout: Project['layout']) => {
+  projects = projects.map((x) => (x.id === p.id ? { ...x, layout, design_system: true } : x));
+};
+
+/* ---------- the diffs ---------- */
+
+const at = (line: number): DiffLine => ({ kind: 'gap', text: `${line}번째 줄` });
+const valueDiff = (v: Text, to: string, theme?: string): DiffLine[] => {
+  const line = theme ? darkLine(v.name) : v.line;
+  return [
+    at(line),
+    { kind: 'del', old: line, text: `  ${v.name}: ${theme ? v.dark : v.value};` },
+    { kind: 'add', new: line, text: `  ${v.name}: ${to};` },
+  ];
+};
+const partFiles = (id: string, kind: 'add' | 'del' = 'add'): DiffFile[] => {
+  const offer = offers.find((o) => o.id === id);
+  const line = (n: number, text: string): DiffLine => ({
+    kind,
+    ...(kind === 'add' ? { new: n } : { old: n }),
+    text,
+  });
+  const path = offer?.path ?? `src/components/${id}`;
+  const change = kind === 'add' ? 'added' : 'deleted';
+  if (offer?.whole) return [{ path: `${path}/`, change, lines: [line(1, '폴더 전체')] }];
+  const Name = id.replace(/(^|-)(\w)/g, (_, _d: string, c: string) => c.toUpperCase());
+  return [
+    {
+      path: `${path}/${Name}.tsx`,
+      change,
+      lines: [
+        line(1, "import '../../lib/ui/ui.css';"),
+        line(2, `export function ${Name}(props: ${Name}Props) {`),
+        { kind: 'gap', text: '이어지는 줄' },
+      ],
+    },
+    {
+      path: 'design-system.json',
+      change: 'changed',
+      lines: [at(4), line(4, `    "${path}": "${id}",`)],
+    },
+  ];
+};
+
+/* ---------- the activity and the events ---------- */
+
+const listeners = new Set<(e: ProgramEvent) => void>();
+const tell = (e: ProgramEvent) => listeners.forEach((fn) => fn(e));
+let count = 0;
+const entry = (e: Omit<ActivityEntry, 'id' | 'time'> & { time?: string }): ActivityEntry => ({
+  ...e,
+  id: `p${(count += 1)}`,
+  time: (e.time ? new Date(`${new Date().toDateString()} ${e.time}`) : new Date()).toISOString(),
+});
+const value = (name: string) => first.find((v) => v.name === name)!;
+const valueFile = (name: string, to: string, uncommitted?: boolean): DiffFile => ({
+  path: VALUES,
+  change: 'changed',
+  ...(uncommitted ? { uncommitted } : {}),
+  lines: valueDiff(value(name), to),
+});
+let activity: ActivityEntry[] = is('nothing')
+  ? []
+  : [
+      entry({
+        time: '03:12',
+        project: 'office-site',
+        operation: 'update_value',
+        subject: '--color-cta',
+        source: 'agent',
+        state: 'previewed',
+        files: [valueFile('--color-cta', 'var(--color-accent)', true)],
+      }),
+      entry({
+        time: '03:05',
+        project: 'office-site',
+        operation: 'create_part',
+        subject: 'select',
+        source: 'screen',
+        state: 'written',
+        files: partFiles('select'),
+      }),
+      entry({
+        time: '02:58',
+        project: 'competition',
+        operation: 'update_project_map',
+        subject: MAP,
+        source: 'screen',
+        state: 'written',
+        files: [
+          {
+            path: MAP,
+            change: 'changed',
+            lines: [
+              { kind: 'same', old: 4, new: 4, text: '    "src/components/Button": "button",' },
+              { kind: 'add', new: 5, text: '    "src/components/Modal": "modal"' },
+            ],
+          },
+        ],
+      }),
+      entry({
+        time: '02:40',
+        project: 'competition',
+        operation: 'delete_value',
+        subject: '--color-accent',
+        source: 'screen',
+        state: 'refused',
+        files: [],
+      }),
+      entry({
+        time: '02:31',
+        project: 'office-site',
+        operation: 'update_value',
+        subject: '--space-4',
+        source: 'agent',
+        state: 'expired',
+        files: [valueFile('--space-4', '20px')],
+      }),
+      entry({
+        time: '02:20',
+        project: 'office-site',
+        operation: 'update_value',
+        subject: '--radius-s',
+        source: 'agent',
+        state: 'stale',
+        files: [valueFile('--radius-s', '4px')],
+      }),
+    ];
+
+/* ---------- the two steps of a write ---------- */
+
+interface Plan {
+  /** What it changes, in the activity's words. */
+  subject: string;
+  /** The values and parts it touches, for the event stream. */
+  names: string[];
+  files: DiffFile[];
+  also?: Preview['also'];
+  notes?: string[];
+  apply(): void;
+}
+/** An operation that writes: `plan` refuses or says what would change; the first step shows it, the second does it. */
+function write<Input extends { project: string }>(
+  operation: OperationName,
+  plan: (input: Input) => Plan,
+): Write<Input> {
+  const waiting = new Map<string, { plan: Plan; entry: ActivityEntry }>();
+  const log = (project: string, more: Pick<ActivityEntry, 'subject' | 'state' | 'files'>) => {
+    const e = entry({ project, operation, source: 'screen', ...more });
+    activity = [e, ...activity];
+    return e;
+  };
+  const show = (input: Input): Promise<Preview> | Preview => {
+    const project = projectOf(input.project);
+    let p: Plan;
+    try {
+      p = plan(input);
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'in_use') {
+        const { name, part } = input as { name?: string; part?: string };
+        log(project.id, { subject: name ?? part ?? '', state: 'refused', files: [] });
+      }
+      throw e;
+    }
+    if (is('making')) return never();
+    const e = log(project.id, { subject: p.subject, state: 'previewed', files: p.files });
+    waiting.set(e.id, { plan: p, entry: e });
+    tell({ kind: 'previewed', project: project.id, source: 'screen', entry: e });
+    return {
+      preview: e.id,
+      expires_at: new Date(Date.now() + 10 * 60_000).toISOString(),
+      branch: project.branch,
+      files: p.files,
+      also: p.also ?? { values: [], parts: [] },
+      notes: p.notes ?? [],
+    };
+  };
+  const keep = async (project: string, id: string): Promise<Written> => {
+    const w = waiting.get(id);
+    if (!w || is('expired')) {
+      if (w) w.entry.state = 'expired';
+      throw new ApiError('preview_unknown', '미리보기가 지났습니다.');
+    }
+    const paths = w.plan.files.map((f) => f.path);
+    if (is('stale') || w.entry.state === 'stale') {
+      w.entry.state = 'stale';
+      throw new ApiError('preview_stale', '미리 본 뒤 파일이 바뀌었습니다.', paths.slice(0, 1));
+    }
+    if (is('writing')) return never();
+    await pause();
+    if (is('failed'))
+      throw new ApiError('write_failed', '파일을 쓸 수 없습니다.', paths.slice(0, 1));
+    waiting.delete(id);
+    w.plan.apply();
+    w.entry.state = 'written';
+    /* the other previews of the same files can no longer be written */
+    for (const e of activity)
+      if (
+        e.state === 'previewed' &&
+        e.project === project &&
+        e.files.some((f) => paths.includes(f.path))
+      )
+        e.state = 'stale';
+    tell({ kind: 'written', project, source: 'screen', entry: w.entry });
+    tell({ kind: 'changed', project, source: 'screen', names: w.plan.names });
+    return { files: paths };
+  };
+  const run = async (input: Input & { dry_run?: true; preview?: string }) => {
+    if (input.preview !== undefined) return keep(input.project, input.preview);
+    if (!input.dry_run) throw new ApiError('preview_required', '먼저 미리보기를 만들어야 합니다.');
+    return show(input);
+  };
+  return run as unknown as Write<Input>;
+}
+
+/** What changes with the named values, through references to the end. */
+function changesWith(h: Held, names: string[]): Preview['also'] {
+  const found = new Set(names);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const v of h.values)
+      if (!found.has(v.name) && [...found].some((n) => refers(v, n))) {
+        found.add(v.name);
+        grew = true;
+      }
+  }
+  return {
+    values: [...found].filter((n) => !names.includes(n)),
+    parts: h.parts.filter((p) => p.values.some((v) => found.has(v))).map((p) => p.id),
+  };
+}
+
+const COLOUR =
+  /^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(rgb|hsl)a?\(.+\)|(oklch|oklab|lab|lch|color|color-mix)\(.+\)|transparent|black|white)$/i;
+const LENGTH = /^(0|-?[\d.]+(px|rem|em|%|vw|vh|ch|ms|s)|(calc|clamp|min|max)\(.+\))$/;
+function checkValue(h: Held, name: string, group: Group, text: string) {
+  if (!text) throw new ApiError('invalid_value', '값이 비어 있습니다.');
+  const ref = /^var\((--[\w-]+)\)$/.exec(text)?.[1];
+  if (ref) {
+    if (ref === name || (!h.values.some((v) => v.name === ref) && !rawDecls.has(ref)))
+      throw new ApiError('invalid_value', `${ref}라는 값이 이 프로젝트에 없습니다.`);
+    return;
+  }
+  if (group === 'color' && !COLOUR.test(text))
+    throw new ApiError('invalid_value', '색이 아닙니다. #1d1d1b나 다른 값의 이름을 쓰세요.');
+  if (['space', 'radius', 'line'].includes(group) && !LENGTH.test(text))
+    throw new ApiError('invalid_value', '길이에 단위가 없습니다. 16px처럼 쓰세요.');
+}
+const named = (h: Held, name: string): Text => {
+  const v = h.values.find((x) => x.name === name);
+  if (!v) throw new ApiError('value_not_found', `${name}라는 값이 없습니다.`);
+  return v;
+};
+
+/* ---------- the operations that write ---------- */
+
+const update_value = write<{ project: string; changes: ValueChange[] }>(
+  'update_value',
+  ({ project, changes }) => {
+    const h = systemOf(project);
+    const found = changes.map((c) => {
+      const v = named(h, c.name);
+      checkValue(h, v.name, v.group, c.value);
+      return { ...c, v };
+    });
+    const file = (path: string, list: typeof found): DiffFile[] =>
+      list.length
+        ? [
+            {
+              path,
+              change: 'changed',
+              lines: list.flatMap((c) => valueDiff(c.v, c.value, c.theme)),
+            },
+          ]
+        : [];
+    found.sort((a, b) => a.v.line - b.v.line);
+    const names = [...new Set(found.map((c) => c.name))];
+    return {
+      subject: names.length > 1 ? `${names[0]} 외 ${names.length - 1}개` : names[0]!,
+      names,
+      files: [
+        ...file(
+          VALUES,
+          found.filter((c) => !c.theme),
+        ),
+        ...file(
+          DARK,
+          found.filter((c) => c.theme),
+        ),
+      ],
+      also: changesWith(h, names),
+      apply: () =>
+        found.forEach(({ v, value: to, theme }) => {
+          if (theme) v.dark = to;
+          else v.value = to;
+        }),
+    };
   },
-  { kind: 'color', value: '#f5f5f3', count: 7, where: ['src/styles/layout.css:3'] },
+);
+
+const create_value = write<{
+  project: string;
+  name: string;
+  value: string;
+  group: Group;
+  file?: string;
+}>('create_value', ({ project, name, value: text, group }) => {
+  const h = systemOf(project);
+  if (!/^--[a-z][\w-]*$/i.test(name))
+    throw new ApiError('invalid_value', '이름은 --로 시작하고 글자, 숫자, -만 씁니다.', ['name']);
+  if (h.values.some((v) => v.name === name))
+    throw new ApiError('value_exists', '이미 있는 이름입니다.', [name]);
+  checkValue(h, name, group, text);
+  const last = h.values.filter((v) => v.group === group).at(-1) ?? h.values.at(-1);
+  const line = (last?.line ?? 1) + 1;
+  const before: DiffLine[] = last
+    ? [
+        at(last.line),
+        { kind: 'same', old: last.line, new: last.line, text: `  ${last.name}: ${last.value};` },
+      ]
+    : [];
+  return {
+    subject: name,
+    names: [name],
+    files: [
+      {
+        path: VALUES,
+        change: 'changed',
+        lines: [...before, { kind: 'add', new: line, text: `  ${name}: ${text};` }],
+      },
+    ],
+    apply: () => {
+      const place = last ? h.values.indexOf(last) + 1 : 0;
+      h.values.splice(place, 0, { name, group, value: text, line });
+    },
+  };
+});
+
+const delete_value = write<{ project: string; name: string }>('delete_value', (input) => {
+  const h = systemOf(input.project);
+  const v = named(h, input.name);
+  const users = [
+    ...h.values.filter((x) => refers(x, v.name)).map((x) => x.name),
+    ...h.parts.filter((p) => p.values.includes(v.name)).map((p) => p.id),
+  ];
+  if (users.length)
+    throw new ApiError('in_use', '이 값을 쓰는 곳이 있어 지우지 않았습니다.', users);
+  const gone = (path: string, line: number, text: string): DiffFile => ({
+    path,
+    change: 'changed',
+    lines: [at(line), { kind: 'del', old: line, text: `  ${v.name}: ${text};` }],
+  });
+  return {
+    subject: v.name,
+    names: [v.name],
+    files: [
+      gone(VALUES, v.line, v.value),
+      ...(v.dark ? [gone(DARK, darkLine(v.name), v.dark)] : []),
+    ],
+    apply: () => {
+      h.values = h.values.filter((x) => x !== v);
+    },
+  };
+});
+
+const create_part = write<{ project: string; preset: string; part: string }>(
+  'create_part',
+  ({ project, part }) => {
+    const h = systemOf(project);
+    if (!offers.some((o) => o.id === part))
+      throw new ApiError('part_not_found', `${part}라는 부품이 프리셋에 없습니다.`);
+    if (h.parts.some((p) => p.id === part))
+      throw new ApiError('part_exists', '이 프로젝트에 이미 있는 부품입니다.', [part]);
+    return {
+      subject: part,
+      names: [part],
+      files: partFiles(part),
+      notes: h.values.length
+        ? ['이 부품이 쓰는 값 가운데 이름이 같은 것은 프로젝트의 값을 그대로 둡니다.']
+        : [],
+      apply: () => {
+        h.parts = [...h.parts, presetPart(part)];
+      },
+    };
+  },
+);
+
+const delete_part = write<{ project: string; part: string }>('delete_part', (input) => {
+  const h = systemOf(input.project);
+  const p = h.parts.find((x) => x.id === input.part);
+  if (!p) throw new ApiError('part_not_found', `${input.part}라는 부품이 없습니다.`);
+  if (p.used_by.length)
+    throw new ApiError('in_use', '이 부품을 쓰는 곳이 있어 지우지 않았습니다.', p.used_by);
+  return {
+    subject: p.id,
+    names: [p.id],
+    files: partFiles(p.id, 'del'),
+    apply: () => {
+      h.parts = h.parts.filter((x) => x !== p);
+    },
+  };
+});
+
+const create_design_system = write<{ project: string; preset?: string }>(
+  'create_design_system',
+  (input) => {
+    const p = projectOf(input.project);
+    if (p.design_system)
+      throw new ApiError('has_design_system', '이 프로젝트에는 이미 디자인 시스템이 있습니다.');
+    const added = (texts: string[]): DiffLine[] =>
+      texts.map((text, i) => ({ kind: 'add', new: i + 1, text }));
+    const files: DiffFile[] = input.preset
+      ? [
+          {
+            path: 'src/tokens/tokens.css',
+            change: 'added',
+            lines: [
+              ...added([':root {', ...first.slice(0, 4).map((v) => `  ${v.name}: ${v.value};`)]),
+              { kind: 'gap', text: `이어지는 값 ${first.length - 4}개` },
+            ],
+          },
+          { path: 'src/components/', change: 'added', lines: added([`부품 ${folders.size}개`]) },
+          {
+            path: 'design-system.json',
+            change: 'changed',
+            lines: added([`{ "source": "${preset.id}" }`]),
+          },
+        ]
+      : [{ path: 'src/tokens/tokens.css', change: 'added', lines: added([':root {', '}']) }];
+    return {
+      subject: input.preset ? preset.name : 'src/tokens/tokens.css',
+      names: [],
+      files,
+      apply: () => {
+        nowHas(p, 'web');
+        held[p.id] = input.preset
+          ? {
+              values: officeValues(),
+              parts: offers.map((o) => presetPart(o.id)),
+              map: null,
+              fromPreset: true,
+            }
+          : nothing();
+      },
+    };
+  },
+);
+
+const noMap = () => Object.fromEntries(mapKinds.map((k) => [k, {}])) as MapEntries;
+const update_project_map = write<{ project: string; map: Partial<MapEntries> }>(
+  'update_project_map',
+  (input) => {
+    const p = projectOf(input.project);
+    const h = heldOf(p.id);
+    const next = { ...noMap(), ...input.map };
+    const rows = (m: MapEntries | null) =>
+      m
+        ? mapKinds.flatMap((k) =>
+            Object.entries(m[k]).map(([from, to]) => `    "${from}": "${to}"`),
+          )
+        : [];
+    const was = rows(h.map);
+    const now = rows(next);
+    const lines: DiffLine[] = [
+      ...was
+        .filter((r) => !now.includes(r))
+        .map((text, i) => ({ kind: 'del' as const, old: i + 3, text })),
+      ...now
+        .filter((r) => !was.includes(r))
+        .map((text, i) => ({ kind: 'add' as const, new: i + 3, text })),
+    ];
+    if (!lines.length) throw new ApiError('invalid_value', '바뀐 줄이 없습니다.');
+    return {
+      subject: MAP,
+      names: [],
+      files: [{ path: MAP, change: h.map ? 'changed' : 'added', lines }],
+      apply: () => {
+        h.map = next;
+        /* values that were found where the map says */
+        if (!p.design_system && Object.keys(next.tokens).length) {
+          nowHas(p, 'mapped');
+          h.values = officeValues();
+        }
+      },
+    };
+  },
+);
+
+/* ---------- what the code holds ---------- */
+
+const codeValues: CodeValue[] = [
   {
     kind: 'type',
     value: '15px',
-    count: 31,
-    where: ['src/styles/home.css:20', 'src/styles/news.css:9'],
+    where: [
+      'src/styles/home.css:20',
+      'src/styles/home.css:34',
+      'src/styles/news.css:9',
+      'src/pages/Contact.tsx:52',
+    ],
   },
-  { kind: 'type', value: '28px', count: 4, where: ['src/pages/Contact.tsx:41'] },
   {
-    kind: 'space',
-    value: '24px',
-    count: 18,
-    where: ['src/styles/layout.css:14', 'src/styles/home.css:51'],
+    kind: 'color',
+    value: '#1a1a1a',
+    where: ['src/styles/home.css:12', 'src/styles/news.css:4', 'src/pages/Contact.tsx:88'],
   },
-  { kind: 'space', value: '13px', count: 2, where: ['src/styles/news.css:30'] },
-] as const;
-export const codeKinds: Record<string, string> = { color: '색', type: '글자 크기', space: '간격' };
-
-export const codeParts = [
-  { name: 'Hero', file: 'src/components/Hero.tsx', usedBy: ['src/pages/Home.tsx'] },
+  { kind: 'space', value: '24px', where: ['src/styles/layout.css:14', 'src/styles/home.css:51'] },
+  {
+    kind: 'color',
+    value: '#ff4d1a',
+    where: ['src/styles/home.css:40', 'src/components/Hero.tsx:17'],
+  },
+  { kind: 'color', value: '#f5f5f3', where: ['src/styles/layout.css:3'] },
+  { kind: 'type', value: '28px', where: ['src/pages/Contact.tsx:41'] },
+  { kind: 'space', value: '13px', where: ['src/styles/news.css:30'] },
+];
+const codeParts = [
+  { name: 'Hero', file: 'src/components/Hero.tsx', used_by: ['src/pages/Home.tsx'] },
   {
     name: 'NewsCard',
     file: 'src/components/NewsCard.tsx',
-    usedBy: ['src/pages/News.tsx', 'src/pages/Home.tsx'],
+    used_by: ['src/pages/News.tsx', 'src/pages/Home.tsx'],
   },
-  { name: 'Footer', file: 'src/components/Footer.tsx', usedBy: ['src/App.tsx'] },
+  { name: 'Footer', file: 'src/components/Footer.tsx', used_by: ['src/App.tsx'] },
 ];
-export const skippedFiles = ['public/data/news.json (2.4 MB)'];
+const skipped = ['public/data/news.json'];
 
-/** The map of the competition page, which keeps its values in its own files. */
-export const mapRows: Record<string, [string, string][]> = {
-  tokens: [['src/styles/tokens.css', 'tokens.css']],
-  components: [
-    ['src/components/Button', 'button'],
-    ['src/components/Modal', 'modal'],
-  ],
-  lib: [],
-  fonts: [['public/fonts', '.']],
-  images: [['public/images/brand', 'brand']],
-  public: [],
+const figmaName = (css: string) => css.slice(2).replaceAll('-', '/');
+
+export const sampleApi: Api = {
+  async list_projects() {
+    return projects;
+  },
+  async create_project({ path, part }) {
+    const folder = path.trim().replace(/[\\/]+$/, '');
+    const name = folder.split(/[\\/]/).at(-1) ?? '';
+    if (!name || name === 'notes')
+      throw new ApiError('not_a_repository', '이 폴더는 git 저장소 안에 있지 않습니다.');
+    if (!part && name === 'museum')
+      throw new ApiError('part_required', '이 저장소에는 웹 부분이 여러 개 있습니다.', [
+        'web',
+        'admin',
+      ]);
+    const root = part ? `${folder}/${part}` : folder;
+    const same = projects.find((p) => p.root === root || p.root.startsWith(root + '/'));
+    if (same) throw new ApiError('already_linked', '이미 연결한 프로젝트입니다.', [same.id]);
+    await pause();
+    const p = linked({ id: part ? `${name}-${part}` : name, name, root });
+    projects = [...projects, p];
+    return p;
+  },
+  async get_project({ project }) {
+    if (is('loading')) return never();
+    if (is('error')) throw new ApiError('failed', '프로젝트를 읽지 못했습니다.');
+    const p = projectOf(project);
+    const h = heldOf(project);
+    const font = (name: string, folder: string) => ({ name, path: `public/fonts/${folder}` });
+    return {
+      ...p,
+      value_files: h.values.length ? [VALUES, DARK] : [],
+      values: Object.fromEntries(
+        groups.map((g) => [g, h.values.filter((v) => v.group === g).length]),
+      ) as Record<Group, number>,
+      parts: { total: h.parts.length, used: h.parts.filter((x) => x.used_by.length).length },
+      fonts: h.values.length
+        ? [
+            font('Inter', 'inter'),
+            font('Noto Sans KR', 'noto-sans-kr'),
+            font('JetBrains Mono', 'jetbrains-mono'),
+          ]
+        : [],
+      preset: h.fromPreset ? { id: preset.id, name: preset.name, version: preset.version } : null,
+      map: h.map,
+    };
+  },
+  async delete_project({ project }) {
+    projects = projects.filter((p) => p.id !== project);
+    return null;
+  },
+  update_project_map,
+  async list_values({ project }) {
+    projectOf(project);
+    if (is('unreadable'))
+      throw new ApiError('unreadable_file', '값 파일을 읽을 수 없습니다.', [`${VALUES}:41`]);
+    const { values } = heldOf(project);
+    return values.map((v) => said(values, v));
+  },
+  create_value,
+  update_value,
+  delete_value,
+  async list_parts({ project }) {
+    projectOf(project);
+    return heldOf(project).parts;
+  },
+  create_part,
+  delete_part,
+  async list_presets() {
+    return [preset];
+  },
+  async get_preset() {
+    return { ...preset, offers, items: broughtBy };
+  },
+  create_design_system,
+  async list_code_values({ project }) {
+    projectOf(project);
+    if (is('reading')) return never();
+    return is('nothing') ? { values: [], skipped: [] } : { values: codeValues, skipped };
+  },
+  async list_code_parts({ project }) {
+    projectOf(project);
+    if (is('reading')) return never();
+    return is('nothing') ? { parts: [], skipped: [] } : { parts: codeParts, skipped };
+  },
+  async get_figma_variables({ project }) {
+    const { values } = systemOf(project);
+    return groups
+      .map((name) => ({
+        name,
+        variables: values
+          .filter((v) => v.group === name)
+          .map((v) => {
+            const text = resolve(values, v.value);
+            const size = name === 'color' ? null : /^(-?[\d.]+)(px)?$/.exec(text);
+            const ref = /^var\((--[\w-]+)\)$/.exec(v.value)?.[1];
+            const type: 'COLOR' | 'FLOAT' | 'STRING' =
+              name === 'color' ? 'COLOR' : size ? 'FLOAT' : 'STRING';
+            return {
+              name: figmaName(v.name),
+              type,
+              value: size ? Number(size[1]) : text,
+              ...(ref && values.some((x) => x.name === ref) ? { alias: figmaName(ref) } : {}),
+            };
+          }),
+      }))
+      .filter((c) => c.variables.length);
+  },
+  async list_activity(input) {
+    return activity
+      .filter((e) => !input?.project || e.project === input.project)
+      .map((e) => ({ ...e }));
+  },
+  events(listen) {
+    listeners.add(listen);
+    const later = () => {
+      const project = 'office-site';
+      if (is('agent') && activity[0])
+        listen({ kind: 'previewed', project, source: 'agent', entry: activity[0] });
+      if (is('outside'))
+        listen({ kind: 'changed', project, source: 'outside', names: ['--color-accent', 'card'] });
+    };
+    const timer = is('agent') || is('outside') ? setTimeout(later, 1500) : undefined;
+    return () => {
+      clearTimeout(timer);
+      listeners.delete(listen);
+    };
+  },
+  async ai_access() {
+    return { on: !is('ai-off'), port: 47180 };
+  },
 };
-export const mapKinds: { id: string; ko: string; note: string }[] = [
-  { id: 'tokens', ko: '값', note: '값이 선언된 CSS 파일' },
-  { id: 'components', ko: '부품', note: '부품 하나가 폴더 하나' },
-  { id: 'lib', ko: '시스템', note: '통째로 가져온 시스템 폴더' },
-  { id: 'fonts', ko: '글꼴', note: '글꼴 파일이 있는 폴더' },
-  { id: 'images', ko: '그림', note: '페이지가 그대로 불러오는 그림' },
-  { id: 'public', ko: '공개 파일', note: '그 밖에 그대로 내보내는 파일' },
-];
-
-export interface ActivityEntry {
-  time: string;
-  project: string;
-  operation: string;
-  what: string;
-  source: '화면' | '에이전트';
-  state: '미리봄' | '씀' | '지남' | '낡음' | '거절됨';
-}
-export const activity: ActivityEntry[] = [
-  {
-    time: '03:12',
-    project: '사무실 웹사이트',
-    operation: 'update_value',
-    what: '--color-cta',
-    source: '에이전트',
-    state: '미리봄',
-  },
-  {
-    time: '03:05',
-    project: '사무실 웹사이트',
-    operation: 'create_part',
-    what: 'select',
-    source: '화면',
-    state: '씀',
-  },
-  {
-    time: '02:58',
-    project: '공모전 제출 페이지',
-    operation: 'update_project_map',
-    what: 'design-system.map.json',
-    source: '화면',
-    state: '씀',
-  },
-  {
-    time: '02:40',
-    project: '공모전 제출 페이지',
-    operation: 'delete_value',
-    what: '--color-brand',
-    source: '화면',
-    state: '거절됨',
-  },
-  {
-    time: '02:31',
-    project: '사무실 웹사이트',
-    operation: 'update_value',
-    what: '--space-4',
-    source: '에이전트',
-    state: '지남',
-  },
-];
-
-export type DiffLine = {
-  kind: 'add' | 'del' | 'same' | 'gap';
-  old?: number;
-  new?: number;
-  text: string;
-};
-export interface DiffFile {
-  path: string;
-  uncommitted?: boolean;
-  lines: DiffLine[];
-}
-
-const cta = semanticDecls.find((d) => d.name === '--color-cta')!;
-/** The change the change dialog previews: --color-cta pointed at the accent instead of its own raw value. */
-export const sampleDiff: DiffFile[] = [
-  {
-    path: 'src/tokens/ui/tokens.semantic.css',
-    uncommitted: true,
-    lines: [
-      { kind: 'gap', text: `@@ ${cta.line - 1} @@` },
-      {
-        kind: 'same',
-        old: cta.line - 1,
-        new: cta.line - 1,
-        text: semantic.split('\n')[cta.line - 2]!,
-      },
-      { kind: 'del', old: cta.line, text: semantic.split('\n')[cta.line - 1]! },
-      { kind: 'add', new: cta.line, text: '  --color-cta: var(--color-accent);' },
-      { kind: 'same', old: cta.line + 1, new: cta.line + 1, text: semantic.split('\n')[cta.line]! },
-    ],
-  },
-  {
-    path: 'src/tokens/tokens.ts',
-    lines: [
-      { kind: 'gap', text: '@@ 41 @@' },
-      { kind: 'del', old: 42, text: `      cta: '${resolve(cta.value)}',` },
-      { kind: 'add', new: 42, text: `      cta: '${resolve('var(--color-accent)')}',` },
-    ],
-  },
-];
-/** What else changes with --color-cta: the values that refer to it, and the project's parts that use it. */
-export const alsoChanges = usersOf('--color-cta');
-
-/** What uses a value: the values that refer to it, and the project's parts that use it. */
-export function usersOf(name: string): string[] {
-  return [
-    ...semanticDecls.filter((d) => d.value.includes(`var(${name})`)).map((d) => d.name),
-    ...parts.filter((p) => p.values.includes(name)).map((p) => p.name),
-  ];
-}
-
-const lastColor = semanticDecls.filter((d) => d.name.startsWith('--color-')).at(-1)!;
-/** The value the delete preview removes: the last colour, which nothing uses. */
-export const deletedValue = lastColor.name;
-/** The previews of the other writes the change dialog shows: a value added, a part added, the map saved. */
-export type OtherWrite = 'create' | 'part' | 'map' | 'create-system' | 'apply' | 'keep' | 'delete';
-export const otherDiffs: Record<OtherWrite, DiffFile[]> = {
-  create: [
-    {
-      path: 'src/tokens/ui/tokens.semantic.css',
-      lines: [
-        { kind: 'gap', text: `@@ ${lastColor.line} @@` },
-        {
-          kind: 'same',
-          old: lastColor.line,
-          new: lastColor.line,
-          text: semantic.split('\n')[lastColor.line - 1]!,
-        },
-        { kind: 'add', new: lastColor.line + 1, text: '  --color-highlight: #ffd84a;' },
-      ],
-    },
-  ],
-  part: [
-    {
-      path: 'src/components/select/Select.tsx',
-      lines: [
-        { kind: 'add', new: 1, text: "import '../../lib/ui/topics/form.css';" },
-        {
-          kind: 'add',
-          new: 2,
-          text: 'export function Select({ label, options, ...rest }: SelectProps) {',
-        },
-        { kind: 'gap', text: '…' },
-      ],
-    },
-    {
-      path: 'design-system.map.json',
-      lines: [
-        { kind: 'gap', text: '@@ 4 @@' },
-        { kind: 'same', old: 4, new: 4, text: '    "src/components/button": "button",' },
-        { kind: 'add', new: 5, text: '    "src/components/select": "select",' },
-      ],
-    },
-  ],
-  map: [
-    {
-      path: 'design-system.map.json',
-      lines: [
-        { kind: 'gap', text: '@@ 3 @@' },
-        { kind: 'same', old: 3, new: 3, text: '  "components": {' },
-        { kind: 'same', old: 4, new: 4, text: '    "src/components/Button": "button",' },
-        { kind: 'add', new: 5, text: '    "src/components/Modal": "modal"' },
-        { kind: 'same', old: 5, new: 6, text: '  },' },
-      ],
-    },
-  ],
-  'create-system': [
-    {
-      path: 'src/tokens/ui/tokens.semantic.css',
-      lines: [
-        { kind: 'add', new: 1, text: ':root {' },
-        { kind: 'add', new: 2, text: '  /* colour: the values of the project are added here */' },
-        { kind: 'add', new: 3, text: '}' },
-      ],
-    },
-    {
-      path: 'design-system.map.json',
-      lines: [
-        { kind: 'add', new: 1, text: '{' },
-        {
-          kind: 'add',
-          new: 2,
-          text: '  "tokens": { "src/tokens/ui/tokens.semantic.css": "tokens.css" }',
-        },
-        { kind: 'add', new: 3, text: '}' },
-      ],
-    },
-  ],
-  apply: [
-    {
-      path: 'src/tokens/ui/tokens.semantic.css',
-      lines: [
-        { kind: 'add', new: 1, text: ':root {' },
-        ...semanticDecls.slice(0, 3).map((d, i) => ({
-          kind: 'add' as const,
-          new: i + 2,
-          text: `  ${d.name}: ${d.value};`,
-        })),
-        { kind: 'gap', text: `… ${preset.values - 3}` },
-      ],
-    },
-    {
-      path: 'src/components/',
-      lines: [{ kind: 'add', new: 1, text: `button/ tag/ text-field/ … (${preset.parts})` }],
-    },
-  ],
-  keep: [
-    {
-      path: 'src/tokens/ui/tokens.semantic.css',
-      lines: [
-        { kind: 'gap', text: `@@ ${lastColor.line} @@` },
-        {
-          kind: 'same',
-          old: lastColor.line,
-          new: lastColor.line,
-          text: semantic.split('\n')[lastColor.line - 1]!,
-        },
-        { kind: 'add', new: lastColor.line + 1, text: '  --color-point: #ff4d1a;' },
-      ],
-    },
-    {
-      path: 'src/styles/home.css',
-      lines: [
-        { kind: 'gap', text: '@@ 40 @@' },
-        { kind: 'del', old: 40, text: '  color: #ff4d1a;' },
-        { kind: 'add', new: 40, text: '  color: var(--color-point);' },
-      ],
-    },
-  ],
-  delete: [
-    {
-      path: 'src/tokens/ui/tokens.semantic.css',
-      lines: [
-        { kind: 'gap', text: `@@ ${lastColor.line} @@` },
-        { kind: 'del', old: lastColor.line, text: semantic.split('\n')[lastColor.line - 1]! },
-      ],
-    },
-  ],
-};
-
-/** Where a value opens: 값 at its group, its row marked. */
-export function valuePlace(name: string): Place {
-  const group = values.find((v) => v.name === name)?.group;
-  return { screen: 'values', item: name, ...(group && group !== 'color' ? { state: group } : {}) };
-}
-
-const declOf = (name: string) => semanticDecls.find((d) => d.name === name);
-/** Where the value file declares a value, with what the theme `dark` gives it; undefined when it does not. */
-export const declarationOf = (name: string): (Decl & { dark?: string }) | undefined => {
-  const d = declOf(name);
-  return d && { ...d, dark: darkDecls.get(name) };
-};
-/** What 바꾸기 sets a value to in the sample: a colour points at the accent, any other value at its group's next
-    value (or the one before, for the last). */
-export function newValueOf(name: string): string {
-  const v = values.find((x) => x.name === name);
-  if (!v || v.group === 'color') return 'var(--color-accent)';
-  const list = valuesOf(v.group);
-  const i = list.indexOf(v);
-  const other = list[i + 1] ?? list[i - 1];
-  return other ? `var(${other.name})` : v.value;
-}
-/** The preview of 바꾸기 on a value: its line in the value file. --color-cta's is sampleDiff, with the mirror. */
-export function changeDiff(name: string): DiffFile[] {
-  const d = declOf(name);
-  if (!d || name === '--color-cta') return sampleDiff;
-  const line = semantic.split('\n')[d.line - 1]!;
-  return [
-    {
-      path: 'src/tokens/ui/tokens.semantic.css',
-      lines: [
-        { kind: 'gap', text: `@@ ${d.line} @@` },
-        { kind: 'del', old: d.line, text: line },
-        { kind: 'add', new: d.line, text: `  ${name}: ${newValueOf(name)};` },
-      ],
-    },
-  ];
-}
-/** The preview of 지우기 on a value nothing uses: its line removed. */
-export function deleteDiff(name: string): DiffFile[] {
-  const d = declOf(name);
-  if (!d) return otherDiffs.delete;
-  return [
-    {
-      path: 'src/tokens/ui/tokens.semantic.css',
-      lines: [
-        { kind: 'gap', text: `@@ ${d.line} @@` },
-        { kind: 'del', old: d.line, text: semantic.split('\n')[d.line - 1]! },
-      ],
-    },
-  ];
-}
-
-/** The preview of adding a part from the preset: its folder, or the whole layout system. select's is the pictures'. */
-export function partDiff(name: string): DiffFile[] {
-  if (name === '레이아웃 시스템')
-    return [
-      {
-        path: 'src/lib/layout/',
-        lines: [
-          {
-            kind: 'add',
-            new: 1,
-            text: 'layout.css frames.ts grid.ts parts/ … (레이아웃 시스템 전체)',
-          },
-        ],
-      },
-    ];
-  const Name = name.replace(/(^|-)(\w)/g, (_, _d: string, c: string) => c.toUpperCase());
-  return [
-    {
-      path: `src/components/${name}/${Name}.tsx`,
-      lines: [
-        { kind: 'add', new: 1, text: "import '../../lib/ui/ui.css';" },
-        { kind: 'add', new: 2, text: `export function ${Name}(props: ${Name}Props) {` },
-        { kind: 'gap', text: '…' },
-      ],
-    },
-  ];
-}
-
-/** The name 디자인 시스템에 넣기 suggests for a found value: its kind's group and a word for it. */
-export const suggestedName: Record<string, string> = {
-  '#1a1a1a': '--color-heading',
-  '#ff4d1a': '--color-point',
-  '#f5f5f3': '--color-paper',
-  '15px': '--type-body-web',
-  '28px': '--type-title-web',
-  '24px': '--space-section',
-  '13px': '--space-tight',
-};
-const cssProperty: Record<string, string> = { color: 'color', type: 'font-size', space: 'padding' };
-/** The preview of keeping one found value: the value added after its group's last, and its first use pointed at it.
-    #ff4d1a's is the pictures'. */
-export function keepDiff(value: string): DiffFile[] {
-  const found = codeValues.find((v) => v.value === value);
-  if (!found) return otherDiffs.keep;
-  const name = suggestedName[value] ?? `--${found.kind}-new`;
-  const last =
-    semanticDecls.filter((d) => groupNameOf(d.name, d.value) === found.kind).at(-1) ?? lastColor;
-  const [file, at] = found.where[0]!.split(':');
-  const line = Number(at);
-  return [
-    {
-      path: 'src/tokens/ui/tokens.semantic.css',
-      lines: [
-        { kind: 'gap', text: `@@ ${last.line} @@` },
-        {
-          kind: 'same',
-          old: last.line,
-          new: last.line,
-          text: semantic.split('\n')[last.line - 1]!,
-        },
-        { kind: 'add', new: last.line + 1, text: `  ${name}: ${value};` },
-      ],
-    },
-    {
-      path: file!,
-      lines: [
-        { kind: 'gap', text: `@@ ${line} @@` },
-        { kind: 'del', old: line, text: `  ${cssProperty[found.kind]}: ${value};` },
-        { kind: 'add', new: line, text: `  ${cssProperty[found.kind]}: var(${name});` },
-      ],
-    },
-  ];
-}
