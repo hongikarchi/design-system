@@ -124,8 +124,11 @@ export function seen(): void {
 /** Follows the event stream: a change made elsewhere is read and marked. */
 export const follow = (notice: (event: ProgramEvent) => void) =>
   api.events((e) => {
-    if (e.kind === 'changed' && e.project === session.open?.project.id && e.source !== 'screen')
-      void readAgain(e.names);
+    if (e.kind === 'changed' && e.source !== 'screen') {
+      if (e.project === session.open?.project.id) void readAgain(e.names);
+      /* with no names it is the project itself that changed: its branch, its folder, or whether it is linked */
+      if (!e.names.length) void readProjects();
+    }
     notice(e);
   });
 

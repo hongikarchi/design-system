@@ -179,7 +179,8 @@ export default function FromCode({ open, control, ask, aside }: ScreenProps) {
           )}
           {skipped.length > 0 && (
             <p className="screen__note">
-              너무 커서(1 MB 넘음) 읽지 않은 파일: <code>{skipped.join(', ')}</code>
+              읽지 않은 파일 (1 MB가 넘거나 코드에 잘못된 곳이 있음):{' '}
+              <code>{skipped.join(', ')}</code>
             </p>
           )}
         </div>
@@ -226,8 +227,9 @@ const Places = ({ name, kind, files }: { name: string; kind: string; files: stri
         쓴 곳 <i className="ui-mono">{files.length}</i>
       </h3>
       <ul className="proj__files ui-mono">
-        {files.map((f) => (
-          <li key={f}>{f}</li>
+        {/* a line that uses the value twice is in the list twice */}
+        {files.map((f, i) => (
+          <li key={i}>{f}</li>
         ))}
       </ul>
     </section>

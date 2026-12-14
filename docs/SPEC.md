@@ -249,7 +249,7 @@ The systems, groups and topics of the tree, shown as cards.
 - **Leads:** two tables, shown one at a time: 값, the literal values found in the code (`list_code_values`), and 컴포넌트, the components found outside the parts (`list_code_parts`).
 - **값 tab:** each entry shows its kind (colour, type size, spacing), a sample, how often it is used and the first place; the right column lists every place (file and line) of the chosen one. The table can be filtered by kind and sorted by use or value. Chosen entries are kept with 디자인 시스템에 넣기: each gets a name and a group (the group its kind suggests), and the value file when the project has several (`file_required`), then one `create_value` through the change dialog per entry, in turn (PRD **Build back**); what does not fit is said at the entry's name, and 취소 in a preview goes back to the entries left. In a project with no design system the button offers the ways in of 개요 instead.
 - **컴포넌트 tab:** each component with the files that use it, read-only; one line says that turning a component into a part is an agent's work in the project's code ("Building a design system back from code").
-- **Small print:** the files skipped for size.
+- **Small print:** the files not read, for their size or because their code does not parse.
 - **Loading:** the reading takes as long as the code is large; the screen says it is reading and can be left.
 - **Empty:** nothing found, said per tab.
 - **Left out:** the literals inside the value files (값 has them).
