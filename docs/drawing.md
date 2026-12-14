@@ -106,10 +106,14 @@ A3 landscape: the frame 10 inside the paper, 20 at the left, in 0.191; a strip 4
 
 ## Leaders and dimensions
 
-The office's rules (user, 2026-12-14); `rules.ts` holds them and fails on a break. They hold for every leader: CAD, site plan and deck.
+The office's rules (user, 2026-12-14; the shape corrected the same day, issue #270); `rules.ts` holds them and fails on a break. They hold for every leader: CAD, site plan and deck.
 
-- The slanted piece of a leader is always at 45 degrees, the rest level or upright. The words of one side stand in one column at even steps. No two leaders cross (`checkLeaders`; the items and `leaders()` refuse to draw a column that fails).
-- A dot lies in a surface, a material or a room; an arrow touches an edge, a line or a thin part.
+- **Shape: one bend at most.** Usually one long straight line at 45 degrees from the thing, then a short level shelf at the words (`SHELF`, 3 mm, 1 more or less). Where the words stand beside the thing, one level line. A right angle only where neither reaches; moving the words is better. Never a cut corner, never upright + 45 + level.
+- **Place: near the thing,** where its 45 degree line arrives. A short leader comes before aligned words; words share a column or even steps only where these shapes give it.
+- A leader crosses no other leader, no other words and no room that is not its thing's, and as little of other materials as it can.
+- A dot lies in a surface, a material or a room; an arrow touches an edge, a line or a thin part, from outside it.
+- **The part finds the place.** `building.leaders(notes, where)` takes the things and the free paper (`words`), the rooms and the materials (`over`), never a place for the words: `place` tries 45 degrees first, then a level line, takes the shortest up to `LONGEST`, and throws, naming the note, when none fits. Then give more free paper or another place on the thing. `level: true` asks for a level line; `square: true` allows a right angle as the last resort.
+- `checkShape` checks one line, `checkLeaders` a whole drawing. A board's leader (`UI.draw.leader`) refuses any other shape. The upright pins of the layout system's lane graph tie a name to a day on a time axis; they are no drawing leaders.
 - Dimensions go in steps of 10 mm and a chain adds up to its total: `chain` rounds the places, not the lengths between them. A detail, 1/20 and larger (user, 2026-12-14), prints the true mm. A minimum set by law is never rounded up; name it in `exact` (`checkChain`).
 
 ## Open

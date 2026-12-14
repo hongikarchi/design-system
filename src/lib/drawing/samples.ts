@@ -6,12 +6,10 @@ import { UI } from '../ui/ui';
 import './draw';
 import { building as B, type Note } from './building';
 import { cadMarks as M } from './cad-marks';
-import { chain, checkChain, type Point } from './rules';
+import { chain, checkChain, type Box, type Point } from './rules';
 
 const D = UI.draw;
 const f = D.f;
-/** x, y, width, height */
-type Box = [number, number, number, number];
 const rect = (x0: number, y0: number, x1: number, y1: number): Point[] => [
   [x0, y0],
   [x1, y0],
@@ -160,10 +158,13 @@ const fullPlan = (): Sample => {
   );
   const [cx, cy] = [figures(AX, 100), figures(AY, 100)];
   const notes: Note[] = [
-    { at: P(7300, 2300), y: Y(2500), text: '외벽 THK200', end: 'dot' },
-    { at: P(6700, 1500), y: Y(1900), text: '바닥 타일', end: 'dot' },
-    { at: P(7400, 900), y: Y(1300), text: '외단열', end: 'arrow' },
+    { at: P(7300, 2300), text: '외벽 THK200', end: 'dot' },
+    { at: P(5000, 3200), text: '바닥 타일', end: 'dot', level: true },
+    { at: P(7400, 900), text: '외단열', end: 'arrow' },
   ];
+  /* free paper: right of the site boundary, and in the meeting room between the beam and the wall taken down */
+  const free = [box(8080, -600, 10800, 3000), box(3200, 3050, 7150, 3850)];
+  const rooms = [R(200, 200, 3050, 5400), R(3150, 200, 7200, 5400)];
   return {
     view: [2, 10, 136, 108],
     svg:
@@ -219,7 +220,7 @@ const fullPlan = (): Sample => {
         M.sectionMark(ox - 6.6, Y(3650), 'A', '02', { cut: 1 }) +
           M.sectionMark(X(7400) + 8.2, Y(3650), 'A', '02', { cut: -1 }),
       ) +
-      part('note-leader', B.leaders('start', X(7400) + 8, notes)) +
+      part('note-leader', B.leaders(notes, { words: free, rooms })) +
       D.title(
         { form: 'firm', size: 'sheet', scale: '100', 'scale-text': 'true' },
         60,
@@ -241,9 +242,15 @@ const fullSection = (): Sample => {
   const floors = [0, 3300];
   const cz = figures(Z, 100);
   const notes: Note[] = [
-    { at: P(100, 5700), y: Y(5900), text: '외벽 THK200', end: 'dot' },
-    { at: P(0, 4700), y: Y(4900), text: '외단열', end: 'arrow' },
+    { at: P(100, 5700), text: '외벽 THK200', end: 'dot' },
+    { at: P(0, 4700), text: '외단열', end: 'arrow' },
   ];
+  /* free paper: left of the wall, over the house next door */
+  const free = [box(-2500, 4600, -200, 7000)];
+  const rooms = floors.flatMap((z) => [
+    [P(200, z), P(3050, z), P(3050, z + 3100), P(200, z + 3100)],
+    [P(3150, z), P(7200, z), P(7200, z + 3100), P(3150, z + 3100)],
+  ]);
   return {
     view: [1, 6, 136, 112],
     svg:
@@ -302,7 +309,7 @@ const fullSection = (): Sample => {
         'level-mark',
         ['1F', '2F', 'RF'].map((n, i) => M.level(X(7400) + 20, Y(Z[i]!), n, Z[i]!)).join(''),
       ) +
-      part('note-leader', B.leaders('end', ox - 5, notes)) +
+      part('note-leader', B.leaders(notes, { words: free, rooms })) +
       D.title(
         { form: 'firm', size: 'sheet', scale: '100', 'scale-text': 'true' },
         60,
@@ -319,18 +326,18 @@ const fullDetail = (): Sample => {
   const at = (x: number, y: number): Point => [gx + d.at(x, y)[0], gy + d.at(x, y)[1]];
   const xs = [-200, -120, 0, 200];
   const c = figures(xs, 20);
-  const line = (n: number) => gy - 2 + 8 * n;
-  const right: Note[] = [
-    { at: at(213, 700), y: line(1), text: '석고보드 12.5T', end: 'arrow' },
-    { at: at(100, 500), y: line(2), text: '콘크리트 THK200', end: 'dot' },
-    { at: at(500, 0), y: line(3), text: '포세린타일 12T', end: 'arrow' },
-    { at: at(820, -36), y: line(4), text: '모르타르 48T', end: 'dot' },
+  const notes: Note[] = [
+    { at: at(213, 700), text: '석고보드 12.5T', end: 'arrow' },
+    { at: at(100, 500), text: '콘크리트 THK200', end: 'dot' },
+    { at: at(330, 0), text: '포세린타일 12T', end: 'arrow' },
+    { at: at(480, -36), text: '모르타르 48T', end: 'dot' },
+    { at: at(-185, 700), text: '외장 패널 30T', end: 'dot' },
+    { at: at(-60, 540), text: '단열재 THK120', end: 'dot' },
+    { at: at(-140, 400), text: '고정 철물 12T', end: 'arrow' },
   ];
-  const left: Note[] = [
-    { at: at(-185, 700), y: line(1), text: '외장 패널 30T', end: 'dot' },
-    { at: at(-60, 540), y: line(2), text: '단열재 THK120', end: 'dot' },
-    { at: at(-140, 400), y: line(3), text: '고정 철물 12T', end: 'arrow' },
-  ];
+  /* free paper: the room on the right of the wall, the air on its left */
+  const free = [boxOf(at)(260, 30, 980, 880), boxOf(at)(-1060, 20, -260, 880)];
+  const over = d.over.map((pts) => pts.map(([x, y]): Point => [gx + x, gy + y]));
   return {
     view: [1, 2, 134, 93],
     svg:
@@ -342,7 +349,7 @@ const fullDetail = (): Sample => {
         2,
       ) +
       across([at(-200, 0)[0], at(200, 0)[0]], gy - 8, [c.total], 2) +
-      part('note-leader', B.leaders('start', gx + 84, right) + B.leaders('end', gx - 3, left)) +
+      part('note-leader', B.leaders(notes, { words: free, over })) +
       D.title(
         { form: 'firm', size: 'detail', scale: '20', 'scale-text': 'true' },
         60,

@@ -48,6 +48,8 @@ export interface DrawApi {
   rect(x: number, y: number, w: number, h: number): string;
   sheet(o?: SheetOptions, marks?: string): string;
   f(n: number): number;
+  /** a role's value on the page, or d where there is no page: role('--draw-text-note', 2.2) */
+  role(name: string, d: number): number;
   labels: Record<string, string>;
   zoomNow?: number | string;
   lastZoom?: number;
@@ -195,6 +197,7 @@ const draw: DrawApi = {
   rect,
   sheet,
   f,
+  role,
   /* labels every drawing item shares, so the right panel says them the same way */
   labels: {
     theme: '도면 테마',
