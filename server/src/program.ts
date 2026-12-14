@@ -1,0 +1,29 @@
+import { EventEmitter } from 'node:events';
+import type { ProgramEvent } from '../../contracts/operations.ts';
+import { ProjectList } from './project/project-list.ts';
+import { Writes } from './write/writes.ts';
+
+/** What the operations work on: the linked projects, the writes, and whoever listens to what happens. */
+export interface Program {
+  projects: ProjectList;
+  writes: Writes;
+  /** Tells every listener. */
+  tell(event: ProgramEvent): void;
+  /** Listens; returns what stops it. */
+  listen(listener: (event: ProgramEvent) => void): () => void;
+}
+
+/** `folder` is where the program keeps its own settings; `now` is the clock, replaced in tests. */
+export function createProgram(folder: string, now: () => number = Date.now): Program {
+  const events = new EventEmitter().setMaxListeners(0);
+  const tell = (event: ProgramEvent): void => void events.emit('event', event);
+  return {
+    projects: new ProjectList(folder),
+    writes: new Writes(now, tell),
+    tell,
+    listen(listener) {
+      events.on('event', listener);
+      return () => events.off('event', listener);
+    },
+  };
+}

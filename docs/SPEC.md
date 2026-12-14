@@ -18,9 +18,9 @@ What the program is, and why it works on repository folders on this PC, is ADR-0
 - A project's design system is its **values**, its **parts** and its **fonts**.
 - A value is a CSS custom property (`--name: value;`) declared in one of the project's value files. Value files are read with the local files they `@import`, which are value files too.
   - Its name is its role. The program gives a name no meaning beyond its group: which value is a project's point colour is what the project's own names say.
-  - Its group is the first word of its name that names one (`color`, `type` or `font`, `space`, `radius`, `line`), else the form of its value (a colour, a length), else `other`.
+  - Its group is the first word of its name that names one (`color`, `type` or `font`, `space`, `radius`, `line`), else the form of its value (a colour is `color`, a length `space`), else `other`.
   - A value is a literal or a reference to another value (`var(--other)`). `update_value` writes what it is given at the declaration it names: changing a reference to a literal, or a literal to a reference, is the caller's choice. The preview lists every value and part that changes with it, through references.
-  - A value declared again under a selector other than `:root` (a theme) is listed with each theme's value. `update_value` changes the `:root` declaration unless it is given `theme`; the other themes are left as they are.
+  - A value declared again under a selector other than `:root` (a theme) is listed with each theme's value. `update_value` changes the `:root` declaration unless it is given `theme`; the other themes are left as they are. A theme is called by the one name its selectors give an attribute (`:root[data-theme='dark'], :root[data-mode='dark']` is `dark`); without one, or when two themes would share it, by its whole selector.
 - A part is a folder of the project's parts: in the web template, a folder of `src/components/`, or of `src/lib/` that `design-system.json` records as brought from a preset; in a mapped project, one destination folder under the map's `components` or `lib`, with every file and folder the map sends to it (so `name.ts` and `name.css` mapped to one folder are one part). It uses the values its files name with `var(--…)`. A part is used when a file of the project outside it imports from it, whether a page or another part.
 
 ### Layouts
@@ -76,7 +76,8 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 - A write refuses, and writes nothing:
   - without a `preview` id (`preview_required`);
   - with a `preview` id the program does not hold, or one made for other input (`preview_unknown`);
-  - when any file of the diff changed after the preview (`preview_stale`).
+  - when any file of the diff changed after the preview, or another branch was checked out (`preview_stale`);
+  - when a path of the change leaves the project's root, by `..` or by a link, or lies outside the places its layout names (`outside_project`). This is asked at the preview and again right before the write.
 - A preview is held in memory until it is written, for 10 minutes, or until the program closes, whichever comes first. Several previews of the same files may be held; once one is written, the others become stale.
 - Every preview and write since the program started is kept in memory with its diff, its source and its state (previewed, written, expired, stale, refused) until the program closes, for `list_activity`; an expired preview's diff can be read there but not written.
 - **Every preview and every write is shown on the program's screen** as it happens, with its diff and where it came from (the screen or an agent), whoever made it. The screen writes on the person's confirmation. An agent shows the diff in the conversation before the second step (the `design-system` skill, ADR-004). Whether the agent waits for the person's yes is the person's own permission mode in Claude Code or Codex; the program does not wait for a yes on an agent's write.
@@ -103,6 +104,9 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 
 The program's screen and its MCP server use the same API, served on this PC only (ADR-004 names the address and port). Each MCP tool wraps one API operation of the same name. `project` is a linked project's id, `preset` a preset's id. Every operation that writes into a project's root takes `dry_run` and `preview` ("Writing").
 
+- An operation is called with `POST /api/v1/<its name>`, its input a JSON object; the MCP server is at `/mcp`. Both answer the same.
+- The shape of every input, answer, error and event is in one file, `contracts/operations.ts`, which the server answers in and the screens import (ADR-009). The table says what an operation is for; the file says its fields.
+
 | Tool | What it does | Writes |
 |---|---|---|
 | `list_projects` | the linked projects: id, name, root, layout, branch, and whether the root is missing | no |
@@ -125,7 +129,7 @@ The program's screen and its MCP server use the same API, served on this PC only
 | `get_figma_variables` | a project's values as Figma variables ("Figma") | no |
 | `list_activity` | the previews and writes since the program started, newest first, each with its project, operation, source (the screen or an agent), state and diff ("Writing"); `project` narrows it to one project | no |
 
-- Besides the operations, the API serves the screen one event stream, which no MCP tool wraps: a project's watched files or branch changed, a preview was made, a write was done, each with its project and source. An agent learns the same by reading again and from `list_activity`.
+- Besides the operations, the API serves the screen two things no MCP tool wraps. `GET /api/v1/ai_access` says whether agents can reach the program, and at which port. `GET /api/v1/events` is one event stream: a project's watched files or branch changed, a preview was made, a write was done, each with its project and source. An agent learns the same by reading again and from `list_activity`.
 - A tool that reads is marked `readOnlyHint: true`; a tool that writes is marked `destructiveHint: true`.
 - A tool's description says what it reads or changes and which tool to call before it: `list_projects` before any tool that takes `project`, `list_presets` before any that takes `preset`, and the same tool with `dry_run` before a write.
 
@@ -332,7 +336,11 @@ Every error is returned as a code, a sentence that says what happened, and the o
 | `has_design_system` | `create_design_system` is given a project that has a design system ("Layouts") | `create_part` |
 | `preview_required` | a write came without a `preview` id | the same operation with `dry_run` |
 | `preview_unknown` | the `preview` id is not held, or was made for other input | the same operation with `dry_run` |
-| `preview_stale` | a file of the diff changed after the preview; the message names the files | the same operation with `dry_run` |
+| `preview_stale` | a file of the diff changed after the preview (the message names the files), or another branch was checked out | the same operation with `dry_run` |
+| `outside_project` | a write would leave the project's root, by `..` or by a link, or the places its layout names; the message names the path | |
+| `write_failed` | the system refused to write a file; what was already written is put back, and the message names a file that could not be | |
+| `invalid_input` | the input is not what the operation takes; the message names the fields | |
+| `failed` | the program itself failed | |
 
 - `list_code_values` and `list_code_parts` skip files larger than 1 MB and list them as skipped.
 - The program does not limit how many projects are linked.

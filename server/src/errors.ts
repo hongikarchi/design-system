@@ -1,0 +1,41 @@
+import {
+  ApiError,
+  type ApiErrorBody,
+  type ErrorCode,
+  type OperationName,
+} from '../../contracts/operations.ts';
+
+/** The operations that help after an error (docs/SPEC.md, "Errors and limits"); `preview_` errors name the operation
+    that was refused instead. */
+const NEXT: Partial<Record<ErrorCode, OperationName[]>> = {
+  project_not_found: ['list_projects'],
+  root_missing: ['list_projects', 'delete_project'],
+  part_required: ['create_project'],
+  already_linked: ['list_projects'],
+  no_layout: ['update_project_map', 'create_design_system'],
+  file_required: ['create_value'],
+  value_not_found: ['list_values'],
+  part_not_found: ['list_parts'],
+  preset_not_found: ['list_presets'],
+  value_exists: ['update_value'],
+  part_exists: ['list_parts'],
+  has_design_system: ['create_part'],
+};
+
+/** An error the caller is told as it is. */
+export const refuse = (
+  code: ErrorCode,
+  message: string,
+  list: string[] = [],
+  next: OperationName[] = NEXT[code] ?? [],
+): ApiError => new ApiError(code, message, list, next);
+
+/** Any thrown thing as it is sent. What was not foreseen says no more than that; its own text goes to the log. */
+export function errorBody(error: unknown): ApiErrorBody {
+  if (error instanceof ApiError) {
+    const { code, message, next, list } = error;
+    return { code, message, next, list };
+  }
+  console.error(error);
+  return { code: 'failed', message: 'The program failed on this request.', next: [], list: [] };
+}

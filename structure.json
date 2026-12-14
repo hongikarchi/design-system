@@ -9,7 +9,13 @@
         "rootFoldersWhy": {
           "examples": "the first example deck; it moves to its own deck project (issue #22)"
         }
-      }
+      },
+      "check": "npm run check"
+    },
+    {
+      "root": "server",
+      "language": "typescript",
+      "check": "npm run check"
     }
   ],
   "allow": [

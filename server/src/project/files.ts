@@ -1,0 +1,90 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { refuse } from '../errors.ts';
+
+/** A path of the project in the form every list uses: from the root, with `/`. */
+export const posix = (file: string): string => file.replaceAll('\\', '/');
+
+/** Whether a path stays inside the folder it is taken from: no drive, no leading `/`, no `..`. */
+export function staysInside(file: string): boolean {
+  return (
+    file !== '' &&
+    !file.includes('\0') &&
+    !file.includes(':') && // a drive letter, or a Windows alternate data stream
+    !/^[\\/]/.test(file) &&
+    !file.split(/[\\/]/).includes('..')
+  );
+}
+
+/** The bytes of a file of the project, or null when there is none (a folder is not a file). */
+export function readBytes(root: string, file: string): Buffer | null {
+  try {
+    return fs.readFileSync(path.join(root, file));
+  } catch (error) {
+    if (['ENOENT', 'ENOTDIR', 'EISDIR'].includes((error as NodeJS.ErrnoException).code ?? ''))
+      return null;
+    throw error;
+  }
+}
+
+/** The text of bytes, or null when they are not UTF-8 text. A byte order mark stays in it, so that writing the text
+    back gives the same bytes. */
+export function textOf(bytes: Buffer): string | null {
+  if (bytes.includes(0)) return null;
+  const text = bytes.toString('utf8');
+  return Buffer.from(text, 'utf8').equals(bytes) ? text : null;
+}
+
+/** The text of a file the program has to understand; null when there is none. */
+export function readText(root: string, file: string): string | null {
+  const bytes = readBytes(root, file);
+  if (!bytes) return null;
+  const text = textOf(bytes);
+  if (text === null) throw refuse('unreadable_file', `${file} is not UTF-8 text.`);
+  return text;
+}
+
+/** A JSON object of the project; null when there is no such file. A file that does not parse is told with its line. */
+export function readJson(root: string, file: string): Record<string, unknown> | null {
+  const text = readText(root, file)?.replace(/^﻿/, '');
+  if (text === undefined) return null;
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch (error) {
+    const said = error instanceof Error ? error.message : '';
+    const at = /position (\d+)/.exec(said)?.[1];
+    // without a position the file ended too early
+    const line = text.slice(0, at === undefined ? undefined : Number(at)).split('\n').length;
+    throw refuse('unreadable_file', `${file}:${line} is not valid JSON.`);
+  }
+  if (!json || typeof json !== 'object' || Array.isArray(json))
+    throw refuse('unreadable_file', `${file}:1 is not a JSON object.`);
+  return json as Record<string, unknown>;
+}
+
+/** The kind of thing at a path of the project. */
+export function kindOf(root: string, file: string): 'file' | 'folder' | null {
+  const stat = fs.statSync(path.join(root, file), { throwIfNoEntry: false });
+  return stat?.isFile() ? 'file' : stat?.isDirectory() ? 'folder' : null;
+}
+
+const LEFT_OUT = new Set(['.git', 'node_modules', 'dist']);
+/** Every file under a folder of the project, from the root, sorted. Links to folders are not followed. */
+export function filesUnder(root: string, folder: string): string[] {
+  const files: string[] = [];
+  const walk = (at: string): void => {
+    for (const entry of fs.readdirSync(path.join(root, at), { withFileTypes: true })) {
+      if (LEFT_OUT.has(entry.name)) continue;
+      const file = path.posix.join(at, entry.name);
+      if (entry.isDirectory()) walk(file);
+      else if (kindOf(root, file) === 'file') files.push(file);
+    }
+  };
+  if (kindOf(root, folder) === 'folder') walk(folder);
+  return files.sort();
+}
+
+/** Whether a file is a folder's, or the file itself. */
+export const isUnder = (file: string, folder: string): boolean =>
+  folder === '.' || file === folder || file.startsWith(folder + '/');
