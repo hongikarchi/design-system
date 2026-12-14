@@ -39,7 +39,7 @@ import { needsOf } from './closure.ts';
 import { contentOfOld, key, partsAt, plain, valuesAt, type Old } from './history.ts';
 import { isLoaded, usesVite, withImport } from './load-fonts.ts';
 import { mergeValues } from './merge-values.ts';
-import { versionOf, type OpenPreset, type PresetPart, type Sent } from './presets.ts';
+import { needHistory, versionOf, type OpenPreset, type PresetPart, type Sent } from './presets.ts';
 import {
   entriesOf,
   fontsTwice,
@@ -56,10 +56,21 @@ import {
    not change moves to the preset's version together; what the project made of it stays. */
 
 /** Whether the preset now holds other content than the project took of it. */
-export function isBehind(root: string, preset: OpenPreset): boolean {
+export async function isBehind(root: string, preset: OpenPreset): Promise<boolean> {
   const record = readRecord(root);
   if (!record) return false;
   const now = new Map(preset.files.map((file) => [file.from, file]));
+  // a value file left whole by an update that could not read what the preset held (0.1.0 to 0.2.1, installed on Windows):
+  // where only its values were changed, the newer version goes in around them
+  for (const [to, one] of Object.entries(record.files)) {
+    const file = now.get(one.from);
+    const mine = contentOf(root, to);
+    if (!one.commit || one.commit === record.source.commit || !file || !isValueFile(file)) continue;
+    const next = textOf(contentOf(preset.layout.root, file.from)!);
+    if (!mine || !next || sha(next) === one.sha256) continue;
+    const base = await contentOfOld(preset.folder, one.commit, one);
+    if (base && mergeValues(to, base, textOf(mine) ?? '', next, () => true)) return true;
+  }
   return Object.entries(record.files).some(([to, { from, sha256, commit }]) => {
     // what the project changed or took out was looked at when the update before left it
     const mine = contentOf(root, to);
@@ -111,6 +122,7 @@ export async function planUpdate(
       'not_from_preset',
       'The project took nothing from a preset: no design-system.json says so.',
     );
+  await needHistory(preset.folder);
   const from = preset.layout.root;
   const now = new Map(preset.files.map((file) => [file.from, readBytes(from, file.from)!]));
   const recorded = Object.entries(record.files);

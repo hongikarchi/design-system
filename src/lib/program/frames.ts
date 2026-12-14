@@ -62,6 +62,9 @@ export const frameGroups: FrameGroup[] = [
       frame('overview', '카드와 요약'),
       frame('overview-empty', '값과 부품이 없음', office, { sample: 'bare' }),
       frame('overview-newer', '프리셋에 새 판이 있음', office, { sample: 'newer' }),
+      frame('overview-preset-unreadable', '프리셋의 지난 판을 읽지 못함', office, {
+        sample: 'preset-unreadable',
+      }),
     ],
   },
   {

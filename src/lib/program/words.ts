@@ -36,6 +36,8 @@ const said: Record<Exclude<ErrorCode, 'invalid_value'>, string> = {
   has_design_system: '이 프로젝트에는 이미 디자인 시스템이 있습니다.',
   older_version:
     '프로젝트가 가져간 프리셋이 옛 판이라 이 부품과 맞지 않습니다. 새 판을 먼저 받으세요.',
+  preset_unreadable:
+    '프로그램에 들어 있는 프리셋의 지난 판을 읽을 수 없어, 새 판이 있는지 알 수 없습니다. 프로그램을 다시 설치해 주세요.',
   not_from_preset: '프리셋에서 가져온 것이 없는 프로젝트입니다.',
   preview_required: '먼저 미리보기를 만들어야 합니다.',
   preview_unknown: '미리보기가 지났습니다.',

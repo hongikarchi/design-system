@@ -1,6 +1,12 @@
 import { z } from 'zod';
-import { groups, mapKinds, type Group } from '../../../contracts/operations.ts';
-import { refuse } from '../errors.ts';
+import {
+  ApiError,
+  groups,
+  mapKinds,
+  type ApiErrorBody,
+  type Group,
+} from '../../../contracts/operations.ts';
+import { errorBody, refuse } from '../errors.ts';
 import { kindOf, readJson } from '../project/files.ts';
 import { openPreset, presetOf } from '../preset/presets.ts';
 import { isBehind, newParts } from '../preset/update.ts';
@@ -57,9 +63,18 @@ export const getProject = defineOperation({
     const count = (group: Group): number => values.filter((v) => v.group === group).length;
     const record = readJson(open.root, RECORD_FILE) as { source?: { commit?: unknown } } | null;
     const version = record?.source?.commit;
-    const from = typeof version === 'string' ? await presetOf(program.presets, version) : null;
+    let problem: ApiErrorBody | undefined;
+    const from =
+      typeof version === 'string'
+        ? await presetOf(program.presets, version).catch((error: unknown) => {
+            if (!(error instanceof ApiError && error.code === 'preset_unreadable')) throw error;
+            // the rest of the project is read all the same
+            problem = errorBody(error);
+            return null;
+          })
+        : null;
     const preset = from && openPreset(from);
-    const update = preset !== null && isBehind(open.root, preset);
+    const update = preset !== null && (await isBehind(open.root, preset));
     return {
       ...(await describeProject(open)),
       value_files: layout.valueFiles,
@@ -77,6 +92,7 @@ export const getProject = defineOperation({
               version,
               update,
               new_parts: update ? (await newParts(open.root, preset)).map((part) => part.id) : [],
+              ...(problem && { problem }),
             }
           : null,
       map: layout.map,
