@@ -65,8 +65,8 @@ const meterRows: [string, number, number, string, number][] = [
 ];
 /* the rows are not pressed here; a row the caller makes a link is an <a class="ui-meter-list__link"> around its
    meter, inside the <li>, which also takes the row's data-* (the React component) */
-const meterList = (p: Props) =>
-  `<ul ${attrs('meter-list', { density: 'regular', ...p })}>${meterRows
+const meterList = (p: Props, rows = meterRows) =>
+  `<ul ${attrs('meter-list', { density: 'regular', ...p })}>${rows
     .map(
       ([name, v, max, unit, scale]) =>
         `<li>${linearMeter({ layout: 'inline', bound: 'limit', state: v > max ? 'over' : 'under' }, { name, v, max, unit, scale })}</li>`,
@@ -343,6 +343,8 @@ export const indicators: Topic = {
       ],
       wide: true,
       render: (p) => meterList(p),
+      /* the cell shows a piece: one row within its limit and the one over it */
+      stage: (p) => meterList(p, [meterRows[0]!, meterRows[2]!]),
     },
     {
       id: 'scroll-progress',

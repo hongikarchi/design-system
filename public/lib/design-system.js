@@ -6845,10 +6845,10 @@
 			40
 		]
 	];
-	var meterList = (p) => `<ul ${attrs$23("meter-list", {
+	var meterList = (p, rows = meterRows) => `<ul ${attrs$23("meter-list", {
 		density: "regular",
 		...p
-	})}>${meterRows.map(([name, v, max, unit, scale]) => `<li>${linearMeter({
+	})}>${rows.map(([name, v, max, unit, scale]) => `<li>${linearMeter({
 		layout: "inline",
 		bound: "limit",
 		state: v > max ? "over" : "under"
@@ -7273,7 +7273,8 @@
 					"line/hair"
 				],
 				wide: true,
-				render: (p) => meterList(p)
+				render: (p) => meterList(p),
+				stage: (p) => meterList(p, [meterRows[0], meterRows[2]])
 			},
 			{
 				id: "scroll-progress",
@@ -9222,7 +9223,7 @@
 		const v = {
 			foot: "none",
 			rules: "none",
-			write: "foot",
+			"write-line": "foot",
 			...p
 		};
 		const write = `<form class="ui-detail-panel__write" onsubmit="return false"><input class="ui-input" type="text" placeholder="의견 쓰기" aria-label="의견 쓰기">${UI.button({
@@ -9248,7 +9249,7 @@
 			line: "열람실과 서가 사이 통로 폭을 넓힌다.",
 			facts: false,
 			actions: false
-		})}${panelSection("파일", short ? 1 : 2, files)}${short ? "" : panelSection("남길 말", "", "<p>면적표만 고치면 닫아도 됩니다.</p>")}${v.write === "end" ? write : ""}</div>${v.foot === "pinned" ? `<footer class="ui-detail-panel__foot">${v.write === "foot" ? write : ""}<div class="ui-detail-panel__actions"><span class="ui-detail-panel__more">${UI.button({
+		})}${panelSection("파일", short ? 1 : 2, files)}${short ? "" : panelSection("남길 말", "", "<p>면적표만 고치면 닫아도 됩니다.</p>")}${v["write-line"] === "end" ? write : ""}</div>${v.foot === "pinned" ? `<footer class="ui-detail-panel__foot">${v["write-line"] === "foot" ? write : ""}<div class="ui-detail-panel__actions"><span class="ui-detail-panel__more">${UI.button({
 			variant: "ghost",
 			size: "s",
 			icon: "start",
@@ -10071,7 +10072,7 @@
 					"가운데만 스크롤되는 옆 칸",
 					"아래에 붙은 의견 칸과 단추"
 				],
-				use: "목록에서 연 것 하나를 옆 칸에 자세히 보일 때. 머리(어디인지, 닫기)는 서 있고, 몸은 단락으로 나뉘어 스크롤되고, 발(쓰는 줄과 동작, 으뜸 동작이 맨 끝)은 아래에 붙는다. 쓰는 줄은 발 안에 두거나(write=foot), 답할 말 바로 아래에서 쓰도록 몸의 끝, 마지막 단락 뒤에 둔다(write=end). 앱 틀의 오른쪽 판(aside)에 넣으면 제 폭으로 선다. 휴대폰에서는 화면 자리에 넣어 화면 전체가 된다. 발이 붙어 있으면(foot=pinned) 휴대폰에서도 발이 화면 아래, 탭 바 위에 서 있고 몸만 스크롤되며, 발의 동작 단추는 손가락 크기가 된다. 발이 없으면 화면이 스크롤된다.",
+				use: "목록에서 연 것 하나를 옆 칸에 자세히 보일 때. 머리(어디인지, 닫기)는 서 있고, 몸은 단락으로 나뉘어 스크롤되고, 발(쓰는 줄과 동작, 으뜸 동작이 맨 끝)은 아래에 붙는다. 쓰는 줄은 발 안에 두거나(write-line=foot), 답할 말 바로 아래에서 쓰도록 몸의 끝, 마지막 단락 뒤에 둔다(write-line=end). 앱 틀의 오른쪽 판(aside)에 넣으면 제 폭으로 선다. 휴대폰에서는 화면 자리에 넣어 화면 전체가 된다. 발이 붙어 있으면(foot=pinned) 휴대폰에서도 발이 화면 아래, 탭 바 위에 서 있고 몸만 스크롤되며, 발의 동작 단추는 손가락 크기가 된다. 발이 없으면 화면이 스크롤된다.",
 				rules: ["단락 제목은 h3로 쓰고, 개수는 제목 옆에 흐리게 둔다.", "휴대폰에서 위 막대에 뒤로 가기가 있으면 머리는 두지 않는다."],
 				diff: {
 					drawer: "덮지 않고 목록 옆에 선다",
@@ -10083,7 +10084,7 @@
 				props: {
 					foot: ["none", "pinned"],
 					rules: ["none", "hair"],
-					write: ["foot", "end"]
+					"write-line": ["foot", "end"]
 				},
 				labels: {
 					foot: "발",
@@ -10092,9 +10093,9 @@
 					rules: "단락 사이",
 					"rules.none": "여백만",
 					hair: "가는 선",
-					write: "쓰는 줄 자리",
-					"write.foot": "발 안",
-					"write.end": "몸 끝"
+					"write-line": "쓰는 줄 자리",
+					"write-line.foot": "발 안",
+					"write-line.end": "몸 끝"
 				},
 				parts: {
 					머리: "head",
@@ -17431,9 +17432,9 @@
 		["개인정보 수집·이용", true],
 		["소식 받기", false]
 	];
-	var terms$1 = (p) => `<div ${attrs$9("terms-consent", p)} role="group" aria-label="약관 동의" data-ui="terms-consent">
+	var terms$1 = (p, list = TERMS) => `<div ${attrs$9("terms-consent", p)} role="group" aria-label="약관 동의" data-ui="terms-consent">
     <div class="ui-terms-consent__all"><label class="ui-checkbox"><input type="checkbox" data-all><span class="ui-checkbox__box"></span><span>전체 동의</span></label><span class="ui-tag ui-terms-consent__status" data-tone="accent" aria-live="polite"></span></div>
-    ${TERMS.map(([t, req]) => `<div class="ui-terms-consent__row"><label class="ui-checkbox ui-terms-consent__check"><input type="checkbox"${req ? " data-required" : ""}${p.state === "all-done" || p.state === "required-done" && req ? " checked" : ""}><span class="ui-checkbox__box"></span><span class="ui-terms-consent__name">${t}<em data-required="${req}">${req ? "필수" : "선택"}</em></span></label><button type="button" class="ui-terms-consent__view" aria-label="${t} 전문 보기" data-toast="${t} 전문을 엽니다">${icon$11("chevron-right", "s")}</button></div>`).join("")}
+    ${list.map(([t, req]) => `<div class="ui-terms-consent__row"><label class="ui-checkbox ui-terms-consent__check"><input type="checkbox"${req ? " data-required" : ""}${p.state === "all-done" || p.state === "required-done" && req ? " checked" : ""}><span class="ui-checkbox__box"></span><span class="ui-terms-consent__name">${t}<em data-required="${req}">${req ? "필수" : "선택"}</em></span></label><button type="button" class="ui-terms-consent__view" aria-label="${t} 전문 보기" data-toast="${t} 전문을 엽니다">${icon$11("chevron-right", "s")}</button></div>`).join("")}
   </div>`;
 	var BIO = {
 		fingerprint: {
@@ -17921,7 +17922,8 @@
 					"line/hair"
 				],
 				wide: true,
-				render: (p) => terms$1(p)
+				render: (p) => terms$1(p),
+				stage: (p) => terms$1(p, [TERMS[0], TERMS[2]])
 			},
 			{
 				id: "biometric-prompt",
@@ -21691,6 +21693,7 @@
       ${body}
     </div>`;
 	var para = "제출물은 패널 두 장과 설명서 한 부입니다. 접수는 금요일 17시까지이며 늦은 제출은 받지 않습니다.";
+	var lineText = "제출물은 패널 두 장과 설명서 한 부입니다. 접수는 금요일 17시까지입니다.";
 	var longName = "1층 평면도 계획안 수정본 최종 확인용 v3.pdf";
 	var roles$1 = [
 		[
@@ -22026,9 +22029,8 @@
 					"tnum"
 				]], "proportional", `<span class="ui-tabular-numbers">${[
 					["대지 면적", "1,111.11"],
-					["건축 면적", "488.40"],
 					["연면적", "7,204.58"],
-					["합계", "8,804.09"]
+					["합계", "8,315.69"]
 				].map(([k, v]) => `<span><span>${k}</span><span class="ui-tabular-numbers__n">${v}</span></span>`).join("")}</span>`, "pnum")
 			},
 			{
@@ -22099,7 +22101,7 @@
 						"길게",
 						""
 					]
-				], "fit", `<span class="ui-line-length"><p>${para}</p></span>`, "")
+				], "fit", `<span class="ui-line-length"><p>${lineText}</p></span>`, "")
 			}
 		]
 	};

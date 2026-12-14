@@ -34,6 +34,8 @@ const sw = (
 
 const para =
   '제출물은 패널 두 장과 설명서 한 부입니다. 접수는 금요일 17시까지이며 늦은 제출은 받지 않습니다.';
+/* a shorter text for the line-length specimen: four lines at the fitting width, so the cell holds it */
+const lineText = '제출물은 패널 두 장과 설명서 한 부입니다. 접수는 금요일 17시까지입니다.';
 const longName = '1층 평면도 계획안 수정본 최종 확인용 v3.pdf';
 const roles = [
   ['display', '도면 목록', 600],
@@ -244,9 +246,8 @@ export const typeStyles: Topic = {
           'proportional',
           `<span class="ui-tabular-numbers">${[
             ['대지 면적', '1,111.11'],
-            ['건축 면적', '488.40'],
             ['연면적', '7,204.58'],
-            ['합계', '8,804.09'],
+            ['합계', '8,315.69'],
           ]
             .map(
               ([k, v]) =>
@@ -302,7 +303,7 @@ export const typeStyles: Topic = {
             ['long', '길게', '길게', ''],
           ],
           'fit',
-          `<span class="ui-line-length"><p>${para}</p></span>`,
+          `<span class="ui-line-length"><p>${lineText}</p></span>`,
           '',
         ),
     },

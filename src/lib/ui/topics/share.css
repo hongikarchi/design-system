@@ -365,7 +365,7 @@ button.ui-qr-code:hover .ui-qr-code__tile {
   transform: rotate(180deg);
 }
 .ui-access-level[data-state='focus'] .ui-access-level__button {
-  outline: 3px solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
   outline-offset: 0;
 }
 .ui-access-level__button:disabled {

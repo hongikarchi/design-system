@@ -1,6 +1,11 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
+import {
+  matchRegistry,
+  normalizeMarkup,
+  propName,
+  registryVariants,
+} from '../../lib/catalog/markup';
 import { uiIcon } from '../../lib/ui/react';
 import { Button } from '../button/Button';
 import { List, ListItem } from '../list/List';
@@ -44,7 +49,7 @@ const sample = (p: DetailPanelProps) => (
       </>
     }
     onClose={() => {}}
-    {...(p.foot === 'pinned' || p.write === 'end' ? { writeContent: writing } : {})}
+    {...(p.foot === 'pinned' || p.writeLine === 'end' ? { write: writing } : {})}
     {...(p.foot === 'pinned'
       ? {
           more: (
@@ -110,14 +115,26 @@ test('the root matches the registry for the defaults and every single-prop varia
 });
 
 test('with the sample filled in, every variant is the registry markup', () => {
-  for (const v of registryVariants('detail-panel'))
-    expect(plain(renderToStaticMarkup(sample(v.changed as DetailPanelProps)))).toBe(plain(v.html));
+  for (const v of registryVariants('detail-panel')) {
+    // the catalogue's key write-line is the prop writeLine
+    const props = Object.fromEntries(Object.entries(v.changed).map(([k, x]) => [propName(k), x]));
+    expect(plain(renderToStaticMarkup(sample(props as DetailPanelProps)))).toBe(plain(v.html));
+  }
+});
+
+// data-write is the program's hook for the button that writes a change (src/pages, scripts/check/program-drive.ts):
+// a part that wrote it on its root would be found in its place.
+test('where the writing line stands is written as data-write-line, never as data-write', () => {
+  for (const v of registryVariants('detail-panel')) expect(v.html).not.toMatch(/ data-write=/);
+  expect(renderToStaticMarkup(<DetailPanel writeLine="end">몸</DetailPanel>)).toContain(
+    'data-write-line="end"',
+  );
 });
 
 test('whether there is a foot follows what is given for it, unless said', () => {
   const bare = renderToStaticMarkup(<DetailPanel>몸</DetailPanel>);
   expect(bare).toBe(
-    '<section class="ui-detail-panel" data-foot="none" data-rules="none" data-write="foot"><div class="ui-detail-panel__body">몸</div></section>',
+    '<section class="ui-detail-panel" data-foot="none" data-rules="none" data-write-line="foot"><div class="ui-detail-panel__body">몸</div></section>',
   );
   const footed = renderToStaticMarkup(<DetailPanel actions={<Button size="s">닫기</Button>} />);
   expect(footed).toContain('data-foot="pinned"');
@@ -130,23 +147,23 @@ test('whether there is a foot follows what is given for it, unless said', () => 
 
 test('the writing line stands in the foot, or ends the body when asked, and makes no foot there', () => {
   const field = <input className="ui-input" aria-label="의견 쓰기" />;
-  const inFoot = renderToStaticMarkup(<DetailPanel writeContent={field}>몸</DetailPanel>);
+  const inFoot = renderToStaticMarkup(<DetailPanel write={field}>몸</DetailPanel>);
   expect(inFoot).toContain('data-foot="pinned"');
   expect(inFoot).toContain(
     '<div class="ui-detail-panel__body">몸</div><footer class="ui-detail-panel__foot"><form class="ui-detail-panel__write">',
   );
   const atEnd = renderToStaticMarkup(
-    <DetailPanel write="end" writeContent={field}>
+    <DetailPanel writeLine="end" write={field}>
       몸
     </DetailPanel>,
   );
-  expect(atEnd).toContain('data-foot="none" data-rules="none" data-write="end"');
+  expect(atEnd).toContain('data-foot="none" data-rules="none" data-write-line="end"');
   expect(atEnd).toContain(
     '<div class="ui-detail-panel__body">몸<form class="ui-detail-panel__write">',
   );
   expect(atEnd).not.toContain('ui-detail-panel__foot');
   const both = renderToStaticMarkup(
-    <DetailPanel write="end" writeContent={field} actions={<Button size="s">닫기</Button>} />,
+    <DetailPanel writeLine="end" write={field} actions={<Button size="s">닫기</Button>} />,
   );
   expect(both).toMatch(
     /<\/form><\/div><footer class="ui-detail-panel__foot"><div class="ui-detail-panel__actions">/,

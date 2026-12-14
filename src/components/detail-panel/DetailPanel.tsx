@@ -8,7 +8,7 @@ import { Button } from '../button/Button';
 
 /** 자세히 칸 (Detail panel): the opened thing as a column. The head says where it is and closes it; the body scrolls
     and stacks what is put in it (a PageHeader of size `s`, a StatRow, DetailPanelSections); the foot stays: a
-    writing line, then the thing's actions, the primary one last. With `write="end"` the writing line ends the body
+    writing line, then the thing's actions, the primary one last. With `writeLine="end"` the writing line ends the body
     instead, after the last section.
     In an AppFrame's `asideContent` it is the whole column at its own width. In the frame's screen (the phone form)
     it is the whole screen: a pinned foot stays at the screen's bottom over the tab bar while the body scrolls, its
@@ -17,7 +17,7 @@ import { Button } from '../button/Button';
     Registry: `detail-panel` in src/lib/ui/topics/navigation.ts. Name it with `aria-label` (the thing's name). */
 export interface DetailPanelProps extends HTMLAttributes<HTMLElement> {
   /** Whether a foot stays under the body. Worked out from what is given for it (`actions`, `more`, and
-      `writeContent` unless `write` is `end`) when not given; a given value wins. */
+      `write` unless `writeLine` is `end`) when not given; a given value wins. */
   foot?: 'none' | 'pinned';
   /** `hair` parts the body's parts with hairlines as well as room. */
   rules?: 'none' | 'hair';
@@ -28,10 +28,11 @@ export interface DetailPanelProps extends HTMLAttributes<HTMLElement> {
   /** What a screen reader calls the close button; by default '닫기'. */
   closeLabel?: string;
   /** Where the writing line stands: in the foot (the default), or at the end of the body, after the last section,
-      so a reply is written under the talk it answers. */
-  write?: 'foot' | 'end';
+      so a reply is written under the talk it answers. The catalogue's key is `write-line`, not `write`:
+      `data-write` is the program's hook for the button that writes a change, which a part must not take. */
+  writeLine?: 'foot' | 'end';
   /** The writing line: a field (an `<input className="ui-input">`) and its send Button of type `submit`. */
-  writeContent?: ReactNode;
+  write?: ReactNode;
   /** Called when the writing line is sent; the page does not reload. */
   onWrite?: (e: FormEvent<HTMLFormElement>) => void;
   /** The thing's actions at the end of the foot: Buttons of size `s`, the primary one last. */
@@ -48,8 +49,8 @@ export function DetailPanel({
   where,
   onClose,
   closeLabel = '닫기',
-  write = 'foot',
-  writeContent,
+  writeLine = 'foot',
+  write,
   onWrite,
   actions,
   more,
@@ -57,7 +58,7 @@ export function DetailPanel({
   className,
   ...rest
 }: DetailPanelProps) {
-  const line = writeContent != null && (
+  const line = write != null && (
     <form
       className="ui-detail-panel__write"
       onSubmit={(e) => {
@@ -65,16 +66,16 @@ export function DetailPanel({
         onWrite?.(e);
       }}
     >
-      {writeContent}
+      {write}
     </form>
   );
-  const inFoot = write === 'foot' && line;
+  const inFoot = writeLine === 'foot' && line;
   const filled = !!inFoot || actions != null || more != null;
   const footed = foot ?? (filled ? 'pinned' : 'none');
   return (
     <section
       className={cx('ui-detail-panel', className)}
-      {...dataProps({ foot: footed, rules, write })}
+      {...dataProps({ foot: footed, rules, 'write-line': writeLine })}
       {...rest}
     >
       {(where != null || onClose) && (
@@ -94,7 +95,7 @@ export function DetailPanel({
       )}
       <div className="ui-detail-panel__body">
         {children}
-        {write === 'end' && line}
+        {writeLine === 'end' && line}
       </div>
       {footed === 'pinned' && filled && (
         <footer className="ui-detail-panel__foot">

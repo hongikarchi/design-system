@@ -334,7 +334,7 @@
 }
 .ui-radio input:focus-visible + .ui-radio__dot,
 .ui-radio[data-state='focus'] .ui-radio__dot {
-  outline: 3px solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
   outline-offset: 0;
 }
 .ui-radio[data-state='focus'] {
@@ -409,7 +409,7 @@
 }
 .ui-switch input:focus-visible + .ui-switch__track,
 .ui-switch[data-state='focus'] .ui-switch__track {
-  outline: 3px solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
   outline-offset: 0;
 }
 .ui-switch[data-state='focus'] {
@@ -473,7 +473,7 @@
 .ui-segmented-control[data-state='focus'] [role='radio']:nth-child(2) {
   position: relative;
   z-index: 1;
-  outline: 3px solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
   outline-offset: 0;
 }
 .ui-segmented-control[data-state='focus'] {
@@ -545,7 +545,7 @@
 }
 .ui-slider input:focus-visible,
 .ui-slider[data-state='focus'] input {
-  outline: 3px solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
   outline-offset: 0;
 }
 .ui-slider[data-state='focus'] {
@@ -710,7 +710,7 @@
   background: var(--color-accent-subtle);
 }
 .ui-file-upload:has(input:focus-visible) {
-  outline: 3px solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
   outline-offset: 0;
 }
 .ui-file-upload__text u {
@@ -837,7 +837,7 @@
   cursor: pointer;
 }
 .ui-color-picker__swatch:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
   outline-offset: 0;
 }
 .ui-color-picker__swatch:disabled {
@@ -925,7 +925,7 @@
   border-radius: var(--radius-pill);
 }
 .ui-color-picker__hue:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
   outline-offset: 0;
 }
 .ui-color-picker__values {

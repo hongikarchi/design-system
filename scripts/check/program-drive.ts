@@ -507,9 +507,9 @@ await ok(
   async () => (await dialog(page).innerText()).includes('지울 수 없습니다'),
   'a value in use is not deleted',
 );
-await dialog(page).getByText('--color-focus').click();
+await dialog(page).getByText('--color-accent-muted').click();
 await ok(
-  async () => (await props(page)).includes('--color-focus'),
+  async () => (await props(page)).includes('--color-accent-muted'),
   'one that uses it opens from the list',
 );
 

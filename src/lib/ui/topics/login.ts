@@ -133,9 +133,10 @@ const TERMS: [string, boolean][] = [
 ];
 const terms = (
   p: Props,
+  list = TERMS,
 ) => `<div ${attrs('terms-consent', p)} role="group" aria-label="약관 동의" data-ui="terms-consent">
     <div class="ui-terms-consent__all"><label class="ui-checkbox"><input type="checkbox" data-all><span class="ui-checkbox__box"></span><span>전체 동의</span></label><span class="ui-tag ui-terms-consent__status" data-tone="accent" aria-live="polite"></span></div>
-    ${TERMS.map(([t, req]) => `<div class="ui-terms-consent__row"><label class="ui-checkbox ui-terms-consent__check"><input type="checkbox"${req ? ' data-required' : ''}${p.state === 'all-done' || (p.state === 'required-done' && req) ? ' checked' : ''}><span class="ui-checkbox__box"></span><span class="ui-terms-consent__name">${t}<em data-required="${req}">${req ? '필수' : '선택'}</em></span></label><button type="button" class="ui-terms-consent__view" aria-label="${t} 전문 보기" data-toast="${t} 전문을 엽니다">${icon('chevron-right', 's')}</button></div>`).join('')}
+    ${list.map(([t, req]) => `<div class="ui-terms-consent__row"><label class="ui-checkbox ui-terms-consent__check"><input type="checkbox"${req ? ' data-required' : ''}${p.state === 'all-done' || (p.state === 'required-done' && req) ? ' checked' : ''}><span class="ui-checkbox__box"></span><span class="ui-terms-consent__name">${t}<em data-required="${req}">${req ? '필수' : '선택'}</em></span></label><button type="button" class="ui-terms-consent__view" aria-label="${t} 전문 보기" data-toast="${t} 전문을 엽니다">${icon('chevron-right', 's')}</button></div>`).join('')}
   </div>`;
 
 /* ---------- biometric prompt ---------- */
@@ -487,6 +488,8 @@ export const login: Topic = {
       ],
       wide: true,
       render: (p) => terms(p),
+      /* the cell shows a piece: the row for all, one term that is required and the one that is not */
+      stage: (p) => terms(p, [TERMS[0]!, TERMS[2]!]),
     },
     {
       id: 'biometric-prompt',

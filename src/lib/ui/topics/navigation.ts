@@ -234,7 +234,7 @@ const pageHeader = (
 
 /* detail panel: the opened thing as a column. The head says where it is and closes it; the body scrolls and is made
    of sections, each under a heading with an optional count; the foot stays: a writing line with its send button,
-   then the thing's actions, the primary one last. write=end puts the writing line at the end of the body instead,
+   then the thing's actions, the primary one last. write-line=end puts the writing line at the end of the body instead,
    after the last section, with or without a foot. */
 const panelFiles: [string, string][] = [
   ['2층 평면도 rev3.pdf', '2.4MB'],
@@ -245,7 +245,7 @@ const panelSection = (title: string, count: number | '', inner: string) => {
   return `<section class="ui-detail-panel__section" aria-labelledby="${id}"><div class="ui-detail-panel__section-head"><h3 id="${id}">${title}</h3>${count === '' ? '' : `<span class="ui-detail-panel__count">${UI.countWords(count)}</span>`}</div>${inner}</section>`;
 };
 const detailPanel = (p: Props, { short = false } = {}) => {
-  const v = { foot: 'none', rules: 'none', write: 'foot', ...p };
+  const v = { foot: 'none', rules: 'none', 'write-line': 'foot', ...p };
   const write = `<form class="ui-detail-panel__write" onsubmit="return false"><input class="ui-input" type="text" placeholder="의견 쓰기" aria-label="의견 쓰기">${UI.button({ variant: 'secondary', icon: 'only', glyph: 'arrow-up', label: '의견 올리기', more: 'data-toast="의견을 올렸습니다"' }).replace('type="button"', 'type="submit"')}</form>`;
   const files = `<ul class="ui-list" data-density="compact" data-leading="icon" data-row="plain">${panelFiles
     .slice(0, short ? 1 : 2)
@@ -263,9 +263,9 @@ const detailPanel = (p: Props, { short = false } = {}) => {
       facts: false,
       actions: false,
     },
-  )}${panelSection('파일', short ? 1 : 2, files)}${short ? '' : panelSection('남길 말', '', '<p>면적표만 고치면 닫아도 됩니다.</p>')}${v.write === 'end' ? write : ''}</div>${
+  )}${panelSection('파일', short ? 1 : 2, files)}${short ? '' : panelSection('남길 말', '', '<p>면적표만 고치면 닫아도 됩니다.</p>')}${v['write-line'] === 'end' ? write : ''}</div>${
     v.foot === 'pinned'
-      ? `<footer class="ui-detail-panel__foot">${v.write === 'foot' ? write : ''}<div class="ui-detail-panel__actions"><span class="ui-detail-panel__more">${UI.button({ variant: 'ghost', size: 's', icon: 'start', glyph: 'more-horizontal', label: '더 보기' })}</span>${UI.button({ variant: 'secondary', size: 's', label: '돌려보내기' })}${UI.button({ variant: 'primary', size: 's', icon: 'start', glyph: 'check', label: '검토 완료' })}</div></footer>`
+      ? `<footer class="ui-detail-panel__foot">${v['write-line'] === 'foot' ? write : ''}<div class="ui-detail-panel__actions"><span class="ui-detail-panel__more">${UI.button({ variant: 'ghost', size: 's', icon: 'start', glyph: 'more-horizontal', label: '더 보기' })}</span>${UI.button({ variant: 'secondary', size: 's', label: '돌려보내기' })}${UI.button({ variant: 'primary', size: 's', icon: 'start', glyph: 'check', label: '검토 완료' })}</div></footer>`
       : ''
   }</section>`;
 };
@@ -877,7 +877,7 @@ export const navigation: Topic = {
         '가운데만 스크롤되는 옆 칸',
         '아래에 붙은 의견 칸과 단추',
       ],
-      use: '목록에서 연 것 하나를 옆 칸에 자세히 보일 때. 머리(어디인지, 닫기)는 서 있고, 몸은 단락으로 나뉘어 스크롤되고, 발(쓰는 줄과 동작, 으뜸 동작이 맨 끝)은 아래에 붙는다. 쓰는 줄은 발 안에 두거나(write=foot), 답할 말 바로 아래에서 쓰도록 몸의 끝, 마지막 단락 뒤에 둔다(write=end). 앱 틀의 오른쪽 판(aside)에 넣으면 제 폭으로 선다. 휴대폰에서는 화면 자리에 넣어 화면 전체가 된다. 발이 붙어 있으면(foot=pinned) 휴대폰에서도 발이 화면 아래, 탭 바 위에 서 있고 몸만 스크롤되며, 발의 동작 단추는 손가락 크기가 된다. 발이 없으면 화면이 스크롤된다.',
+      use: '목록에서 연 것 하나를 옆 칸에 자세히 보일 때. 머리(어디인지, 닫기)는 서 있고, 몸은 단락으로 나뉘어 스크롤되고, 발(쓰는 줄과 동작, 으뜸 동작이 맨 끝)은 아래에 붙는다. 쓰는 줄은 발 안에 두거나(write-line=foot), 답할 말 바로 아래에서 쓰도록 몸의 끝, 마지막 단락 뒤에 둔다(write-line=end). 앱 틀의 오른쪽 판(aside)에 넣으면 제 폭으로 선다. 휴대폰에서는 화면 자리에 넣어 화면 전체가 된다. 발이 붙어 있으면(foot=pinned) 휴대폰에서도 발이 화면 아래, 탭 바 위에 서 있고 몸만 스크롤되며, 발의 동작 단추는 손가락 크기가 된다. 발이 없으면 화면이 스크롤된다.',
       rules: [
         '단락 제목은 h3로 쓰고, 개수는 제목 옆에 흐리게 둔다.',
         '휴대폰에서 위 막대에 뒤로 가기가 있으면 머리는 두지 않는다.',
@@ -889,7 +889,8 @@ export const navigation: Topic = {
         'app-frame': '틀의 오른쪽 판 자리에 들어간다',
         'bottom-sheet': '아래에서 올라오지 않고 옆에 선다',
       },
-      props: { foot: ['none', 'pinned'], rules: ['none', 'hair'], write: ['foot', 'end'] },
+      /* write-line, not write: data-write is the program's own hook for the button that writes a change */
+      props: { foot: ['none', 'pinned'], rules: ['none', 'hair'], 'write-line': ['foot', 'end'] },
       labels: {
         foot: '발',
         'foot.none': '없음',
@@ -897,9 +898,9 @@ export const navigation: Topic = {
         rules: '단락 사이',
         'rules.none': '여백만',
         hair: '가는 선',
-        write: '쓰는 줄 자리',
-        'write.foot': '발 안',
-        'write.end': '몸 끝',
+        'write-line': '쓰는 줄 자리',
+        'write-line.foot': '발 안',
+        'write-line.end': '몸 끝',
       },
       parts: {
         머리: 'head',

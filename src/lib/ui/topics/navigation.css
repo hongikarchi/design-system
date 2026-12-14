@@ -1034,7 +1034,7 @@ dialog.ui-drawer.is-closing {
 }
 
 /* ===== detail-panel · 자세히 칸 =====
-   Figma: Navigation / Detail panel   Foot=None|Pinned  Rules=None|Hair  Write=Foot|End
+   Figma: Navigation / Detail panel   Foot=None|Pinned  Rules=None|Hair  Write line=Foot|End
    The opened thing as a column. The head, 48 high over a hairline, says where it is (a quiet path, the thing's own
    code last in ink) and ends with a close button. The body scrolls and stacks its parts a group's gap apart
    (--space-5); a section is a heading at weight 600 with an optional quiet count and, at the end of that line, a
@@ -1042,7 +1042,7 @@ dialog.ui-drawer.is-closing {
    body's parts with hairlines as well as room. The foot stays over a hairline: a writing line (a field that takes
    the room, its send button beside it), then the thing's actions at the end, the primary one last; anything else
    the thing can do stands quiet at the start of that line.
-   Write=End: the writing line is not in the foot but ends the body, after the last section and nearer to it than a
+   Write line=End: the writing line is not in the foot but ends the body, after the last section and nearer to it than a
    group's gap, so a reply is written where the talk it answers stands; the foot keeps the actions alone.
    In an app frame's aside the panel is the whole column at its own width (--_panel, wider than --screen-aside), and
    the aside keeps no padding or scroll of its own. In the frame's screen (the phone form) it is the whole screen

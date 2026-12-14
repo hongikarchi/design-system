@@ -377,7 +377,7 @@
   inset: 0;
 } /* the whole card opens */
 .ui-kanban-board__card:has(.ui-kanban-board__open:focus-visible) {
-  outline: 3px solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
   outline-offset: 0;
 }
 .ui-kanban-board__open:focus-visible {
