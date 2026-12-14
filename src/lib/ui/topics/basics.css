@@ -866,9 +866,9 @@
   color: var(--color-ink);
 }
 
-/* PROPOSAL (issue #285, waits for the user): no boxed button in a dense row. A dense row is as high as a small button,
-   so the boxes of two rows touch: in a compact table a button in a cell loses its box and stands a step lower than the
-   row; its ground comes under the pointer, its words and colour stay. Filled buttons are not for rows. */
+/* no boxed button in a dense row (the table's rules in basics.ts; the user, 2026-12-14, issue #285). A dense row is as
+   high as a small button, so the boxes of two rows would touch: a button in a cell loses its box and stands a step
+   lower than the row; its ground comes under the pointer, its words and colour stay. Filled buttons are not for rows. */
 .ui-table[data-density='compact'] tbody td .ui-button {
   min-height: 1.5rem;
   vertical-align: middle;
@@ -893,7 +893,6 @@
     min-height: var(--size-hit-touch);
   }
 }
-/* end of the proposal */
 
 .ui-table[data-pin='first'] :is(th, td):first-child {
   position: sticky;
