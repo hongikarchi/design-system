@@ -33,6 +33,9 @@ const said: Record<Exclude<ErrorCode, 'invalid_value'>, string> = {
   part_exists: '이 프로젝트에 이미 있는 부품입니다.',
   in_use: '쓰는 곳이 있어 지우지 않았습니다.',
   has_design_system: '이 프로젝트에는 이미 디자인 시스템이 있습니다.',
+  older_version:
+    '프로젝트가 가져간 프리셋이 옛 판이라 이 부품과 맞지 않습니다. 새 판을 먼저 받으세요.',
+  not_from_preset: '프리셋에서 가져온 것이 없는 프로젝트입니다.',
   preview_required: '먼저 미리보기를 만들어야 합니다.',
   preview_unknown: '미리보기가 지났습니다.',
   preview_stale: '미리 본 뒤 파일이나 브랜치가 바뀌었습니다.',
@@ -61,8 +64,8 @@ const notes: Record<Note['code'], string> = {
   placeholders_go:
     '임시 값이 사라집니다. 그 값을 쓰던 곳은 같은 이름의 값을 더할 때까지 값 없이 보입니다',
   design_doc: '문서에 아직 디자인 시스템이 없다고 적혀 있습니다. 그 줄을 고치세요',
-  other_version:
-    '이 부품이 읽는 파일인데 프로젝트에는 프리셋의 다른 판이 있습니다. 그대로 두므로 모양이나 점검이 맞지 않을 수 있습니다',
+  removed: '프로젝트가 지운 것이라 다시 넣지 않습니다',
+  dropped: '프리셋의 새 판에는 없지만 프로젝트가 쓰거나 고쳐서 그대로 둡니다',
 };
 /** What a note of a preview says on the screen. */
 export const noteWords = ({ code, list, message }: Note): string =>

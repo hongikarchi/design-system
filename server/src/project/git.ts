@@ -46,6 +46,30 @@ export async function branchOf(folder: string): Promise<string | null> {
 export const commitOf = async (folder: string): Promise<string | null> =>
   commitAt(folder) ?? ((await git(folder, 'rev-parse', '--verify', 'HEAD'))?.trim() || null);
 
+/** A file as a commit has it, its path from the folder; null when the commit or the file is not there. */
+export const contentAt = (folder: string, commit: string, file: string): Promise<Buffer | null> =>
+  new Promise((done) => {
+    if (!/^[\da-f]{7,64}$/i.test(commit)) return done(null);
+    execFile(
+      'git',
+      ['--no-optional-locks', '-C', folder, 'show', `${commit}:./${file}`],
+      { encoding: 'buffer', maxBuffer: 256 * 1024 * 1024, env, windowsHide: true },
+      (error, out) => done(error ? null : out),
+    );
+  });
+
+/** The files a commit has at or below these paths, from the folder. */
+export async function filesAt(folder: string, commit: string, paths: string[]): Promise<string[]> {
+  if (!paths.length || !/^[\da-f]{7,64}$/i.test(commit)) return [];
+  const out = await git(folder, 'ls-tree', '-r', '-z', '--name-only', commit, '--', ...paths);
+  return (out ?? '').split('\0').filter(Boolean);
+}
+
+/** Whether the folder's repository has a commit. */
+export const hasCommit = async (folder: string, commit: string): Promise<boolean> =>
+  /^[\da-f]{7,64}$/i.test(commit) &&
+  (await git(folder, 'cat-file', '-t', commit))?.trim() === 'commit';
+
 /** The files of the project under its root, from it: those git tracks and those it would (not the ignored ones), or
     with `tracked` the first only. A file may be listed and gone from disk. */
 export async function projectFiles(root: string, { tracked = false } = {}): Promise<string[]> {

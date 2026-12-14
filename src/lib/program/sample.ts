@@ -680,6 +680,14 @@ const delete_part = write<{ project: string; part: string }>('delete_part', (inp
   };
 });
 
+/* the sample's project has the preset's version of now: there is nothing to bring */
+const update_design_system = write<{ project: string; preset: string; file?: string }>(
+  'update_design_system',
+  (input) => {
+    projectOf(input.project);
+    return { subject: input.preset, names: [], files: [], apply: () => {} };
+  },
+);
 const create_design_system = write<{ project: string; preset?: string }>(
   'create_design_system',
   (input) => {
@@ -855,7 +863,9 @@ export const sampleApi: Api = {
             font('JetBrains Mono', 'jetbrains-mono'),
           ]
         : [],
-      preset: h.fromPreset ? { id: preset.id, name: preset.name, version: preset.version } : null,
+      preset: h.fromPreset
+        ? { id: preset.id, name: preset.name, version: preset.version, update: false }
+        : null,
       map: h.map,
     };
   },
@@ -888,6 +898,7 @@ export const sampleApi: Api = {
     return { ...preset, offers, items: broughtBy };
   },
   create_design_system,
+  update_design_system,
   async list_code_values({ project }) {
     projectOf(project);
     if (is('reading')) return never();

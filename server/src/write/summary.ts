@@ -45,13 +45,14 @@ type Folder = PreviewSummary['folders'][number];
 function foldersOf(files: FileSummary[]): Folder[] {
   for (const depth of [3, 2]) {
     const folders = new Map<string, Folder>();
-    for (const file of files) {
-      const path = file.path.split('/').slice(0, -1).slice(0, depth).join('/') || '.';
-      const folder = folders.get(path) ?? { path, files: 0, lines: 0, size: 0 };
+    for (const { path: file, change, added, removed, size = 0 } of files) {
+      const path = file.split('/').slice(0, -1).slice(0, depth).join('/') || '.';
+      const key = `${change} ${path}`;
+      const folder = folders.get(key) ?? { path, change, files: 0, lines: 0, size: 0 };
       folder.files += 1;
-      folder.lines += file.added;
-      folder.size += file.size ?? 0;
-      folders.set(path, folder);
+      folder.lines += added + removed;
+      folder.size += size;
+      folders.set(key, folder);
     }
     if (folders.size <= NAMED || depth === 2) return [...folders.values()];
   }
@@ -69,18 +70,25 @@ const cutNote = (message: string): string =>
   message.length > NOTE ? `${message.slice(0, NOTE)}…` : message;
 
 export function summarizePreview(preview: Preview): PreviewSummary {
-  const { files: all, notes, ...rest } = preview;
+  const { files: all, kept, notes, ...rest } = preview;
   const rows = all.map((file) => ({ file, row: rowOf(file) }));
-  const many = rows.filter(({ row }) => row.change === 'added').length > NAMED;
-  const named = rows.filter(({ row }) => !many || row.change !== 'added');
+  const many = new Set(
+    (['added', 'changed', 'deleted'] as const).filter(
+      (change) => rows.filter(({ row }) => row.change === change).length > NAMED,
+    ),
+  );
+  const named = rows.filter(({ row }) => !many.has(row.change));
+  const stays = (kept ?? []).slice(0, NAMED).map((file) => ({ file, row: rowOf(file) }));
   const grouped = rows.filter((one) => !named.includes(one)).map(({ row }) => row);
 
-  // what the project loses or changes is shown before what it gains, the short before the long
-  const rank = { changed: 0, deleted: 1, added: 2 };
-  const texts = named
+  // what stays as the project's, then what it loses or changes, then what it gains; the short before the long
+  const rank = { changed: 1, deleted: 2, added: 3 };
+  const own = new Set(stays.map(({ row }) => row));
+  const order = (row: FileSummary): number => (own.has(row) ? 0 : rank[row.change]);
+  const texts = [...stays, ...named]
     .filter(({ file }) => file.lines.length)
     .map(({ file, row }) => ({ row, text: diffText(file.lines) }))
-    .sort((a, b) => rank[a.row.change] - rank[b.row.change] || a.text.length - b.text.length);
+    .sort((a, b) => order(a.row) - order(b.row) || a.text.length - b.text.length);
   let room = ALL_DIFFS;
   const partly = new Set<FileSummary>();
   for (const { row, text } of texts) {
@@ -90,13 +98,14 @@ export function summarizePreview(preview: Preview): PreviewSummary {
     room -= row.diff.length;
   }
 
-  const hidden = named.filter(
+  const hidden = [...stays, ...named].filter(
     ({ row }) =>
       partly.has(row) || (row.diff === undefined && !row.binary && row.added + row.removed > 0),
   ).length;
   const cut = notes.filter((note) => note.message.length > NOTE).length;
   const left = [
-    grouped.length && `${grouped.length} new files are told by folder only`,
+    grouped.length && `${grouped.length} files are told by folder only`,
+    (kept?.length ?? 0) > NAMED && `${kept!.length - NAMED} files that stay are not named here`,
     hidden && `of ${hidden} named files the lines are not shown, or only the first`,
     cut && `${cut} notes are cut`,
   ].filter(Boolean);
@@ -113,6 +122,7 @@ export function summarizePreview(preview: Preview): PreviewSummary {
     },
     files: named.map(({ row }) => row),
     folders: foldersOf(grouped),
+    ...(kept ? { kept: stays.map(({ row }) => row) } : {}),
     notes: notes.map((note) => cutNote(note.message)),
     left_out: left.length
       ? `Not all of this change is here: ${left.join('; ')}. Say so when you show it. ` +

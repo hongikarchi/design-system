@@ -10,7 +10,7 @@ import type { OpenPreset, PresetPart, Sent } from './presets.ts';
    refer to, and the fonts and pictures they name, each followed to the end. */
 
 export interface Needs {
-  /** The part asked for first, then those it needs. */
+  /** The parts asked for first, then those they need. */
   parts: PresetPart[];
   values: ReadValue[];
   /** The values they use that the project has already, as the preset has them. */
@@ -36,7 +36,7 @@ const written = (value: ReadValue): string[] =>
 /** `hasPart` and `hasValue` say what the project has already: it is not brought, and not followed further. */
 export function needsOf(
   preset: OpenPreset,
-  asked: PresetPart,
+  asked: PresetPart[],
   hasPart: (part: PresetPart) => boolean,
   hasValue: (name: string) => boolean,
 ): Needs {
@@ -44,7 +44,7 @@ export function needsOf(
   const sent = preset.files.map((file) => file.from);
   const imports = readImports(root, sent, { sure: true });
   const owner = new Map(preset.parts.flatMap((part) => part.files.map((f) => [f.from, part])));
-  const parts = [asked];
+  const parts = [...asked];
   for (const part of parts)
     // grows while it is walked
     for (const { from } of part.files)

@@ -1,3 +1,16 @@
+import {
+  entriesOf,
+  isScaffold,
+  landed,
+  linkFonts,
+  needValueFile,
+  note,
+  recordedHash,
+  sha,
+  Taking,
+  valueFileFor,
+  WEB_MIRROR_TEST,
+} from './taking.ts';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import {
@@ -31,135 +44,6 @@ import { versionOf, type OpenPreset, type PresetPart, type Sent } from './preset
 
 /* What `create_part` and `create_design_system` write (docs/SPEC.md, "Presets"). */
 
-const note = (code: Note['code'], message: string, list: string[]): Note => ({
-  code,
-  message,
-  list,
-});
-
-const sha = (data: Buffer | string): string => createHash('sha256').update(data).digest('hex');
-
-/** The files code-manager's web template starts a project with and a preset has its own of: the button that stands in
-    until a design system comes. By their SHA-256, with LF line ends; one a person changed is theirs. */
-const SCAFFOLD = new Set([
-  '794edbca7fc48d4c1d90ef8366d3e29e2bdcc7f8a89bbb260718350a4d6eac14', // Button.css
-  '7bd27585405ad4cd9fbc68755384f2a79ede1984f08de84081808abc9f94427d', // Button.tsx
-  '548b84ed09931ebb1d56b0aeee320f17523afa6f99e954c92ce6b2bf0d6e336b', // Button.test.tsx
-]);
-const isScaffold = (bytes: Buffer): boolean =>
-  SCAFFOLD.has(sha(bytes.toString('utf8').replaceAll('\r\n', '\n')));
-const WEB_MIRROR_TEST = 'src/tokens/tokens.test.ts';
-
-/** Collects the files of a preset that go into a project, and says what stays. */
-class Taking {
-  readonly root: string;
-  readonly preset: OpenPreset;
-  readonly changes = new Map<string, Change>();
-  readonly taken: Sent[] = [];
-  /** The project's own files where the preset has others. */
-  readonly kept: string[] = [];
-
-  constructor(root: string, preset: OpenPreset) {
-    this.root = root;
-    this.preset = preset;
-  }
-
-  put(file: Sent, replace = false): void {
-    const bytes = readBytes(this.preset.layout.root, file.from)!;
-    const there = readBytes(this.root, file.to);
-    if (there && !there.equals(bytes) && !isScaffold(there) && !replace) {
-      this.kept.push(file.to);
-      return;
-    }
-    this.taken.push(file);
-    if (!there?.equals(bytes)) this.changes.set(file.to, { path: file.to, after: bytes });
-  }
-
-  /** Removes what the web template left to hold a place: its empty `.gitkeep`, and the rest of its button. */
-  clear(): void {
-    const folders = new Set<string>();
-    for (const { to } of this.taken)
-      for (let at = path.posix.dirname(to); at !== '.'; at = path.posix.dirname(at))
-        folders.add(at);
-    for (const folder of folders)
-      if (readBytes(this.root, `${folder}/.gitkeep`)?.length === 0)
-        this.changes.set(`${folder}/.gitkeep`, { path: `${folder}/.gitkeep`, after: null });
-    const button = `${WEB_PLACES.components}/button`;
-    if (!folders.has(button)) return;
-    for (const file of filesUnder(this.root, button))
-      if (!this.changes.has(file) && isScaffold(readBytes(this.root, file)!))
-        this.changes.set(file, { path: file, after: null });
-  }
-
-  /** Writes down what was taken. `map` holds the entries of the preset's map that brought it. */
-  async record(map: Partial<MapEntries>): Promise<void> {
-    const { root } = this.preset.layout;
-    const from = this.taken.map((file) => file.from);
-    const record = recordWith(this.root, {
-      commit: await versionOf(this.preset.folder),
-      uncommitted: (await uncommitted(root, from)).size > 0,
-      map,
-      files: Object.fromEntries(
-        this.taken.map((file) => [
-          file.to,
-          { from: file.from, sha256: sha(readBytes(root, file.from)!) },
-        ]),
-      ),
-    });
-    this.changes.set(RECORD_FILE, { path: RECORD_FILE, after: record });
-  }
-
-  keptNote(): Note[] {
-    return this.kept.length
-      ? [
-          note(
-            'kept',
-            `The project's own files are kept; the preset has others there: ${this.kept.join(', ')}.`,
-            this.kept,
-          ),
-        ]
-      : [];
-  }
-
-  /** The served address of the fonts' stylesheet taken, when nothing of the project loads it. */
-  async unloadedFonts(): Promise<string[]> {
-    const sheets = this.taken
-      .filter(({ kind, to }) => kind === 'fonts' && to.endsWith('.css'))
-      .map(({ to }) => to.replace(/^public/, ''));
-    const left: string[] = [];
-    for (const sheet of sheets) if (!(await isLoaded(this.root, sheet))) left.push(sheet);
-    return left;
-  }
-}
-
-const linkFonts = (sheets: string[]): Note[] =>
-  sheets.length
-    ? [
-        note(
-          'link_fonts',
-          `Nothing loads the fonts yet: link ${sheets.join(', ')} in the page's HTML.`,
-          sheets,
-        ),
-      ]
-    : [];
-
-/** The entries of a preset's map that bring these files. */
-function entriesOf(preset: OpenPreset, files: Sent[]): Partial<MapEntries> {
-  const { map } = preset.layout;
-  return Object.fromEntries(
-    mapKinds
-      .map((kind): [MapKind, Record<string, string>] => [
-        kind,
-        Object.fromEntries(
-          Object.entries(map[kind]).filter(([from]) =>
-            files.some((file) => file.kind === kind && isUnder(file.from, from)),
-          ),
-        ),
-      ])
-      .filter(([, entries]) => Object.keys(entries).length),
-  );
-}
-
 /** Adds one part with what it needs and the project lacks. */
 export async function planPart(
   project: ProjectLayout,
@@ -185,17 +69,7 @@ export async function planPart(
   const files = readValueFiles(project);
   const before = readValues(files);
   const known = new Map(before.map((value) => [value.name, value]));
-  const keptParts = new Set<PresetPart>();
-  const needs = needsOf(
-    preset,
-    asked,
-    (part) => {
-      const has = hasPart(part);
-      if (has) keptParts.add(part);
-      return has;
-    },
-    (name) => known.has(name),
-  );
+  const needs = needsOf(preset, [asked], hasPart, (name) => known.has(name));
 
   const taking = new Taking(root, preset);
   for (const file of [...needs.parts.flatMap((part) => part.files), ...needs.files])
@@ -207,7 +81,8 @@ export async function planPart(
     notes.push(
       note('comes_with', `It needs these parts, which come with it: ${others.join(', ')}.`, others),
     );
-  for (const part of keptParts) {
+  // every part the project has that is read on the way, not only those the new one imports itself
+  for (const part of preset.parts.filter((one) => !needs.parts.includes(one))) {
     const asTaken: string[] = [];
     const own: string[] = [];
     for (const { from, to } of part.files.filter((file) => needs.read.has(file.from))) {
@@ -224,29 +99,17 @@ export async function planPart(
         ),
       );
     if (asTaken.length)
-      notes.push(
-        note(
-          'other_version',
-          `It reads these files of ${part.id}, which the project took from another version of the preset and which are kept as they are: ${asTaken.join(', ')}. The part may lack its look, or fail its test, until both are of one version.`,
-          asTaken,
-        ),
+      throw refuse(
+        'older_version',
+        `The preset is at another version than the one the project took, and ${partId} reads files that differ: ${asTaken.join(', ')}. Bring the preset's version first, then add the part.`,
+        asTaken,
       );
   }
 
   const places = [...project.places];
-  const choices = project.layout === 'web' ? [WEB_VALUES] : project.valueFiles;
-  const at = valueFile ?? (choices.length === 1 ? choices[0] : undefined);
-  const file = files.find((one) => one.file === at && choices.includes(one.file));
+  const file = valueFileFor(project, files, valueFile);
   if (needs.values.length) {
-    if (!file)
-      throw refuse(
-        choices.length ? 'file_required' : 'no_layout',
-        choices.length
-          ? `Say with \`file\` which value file its values go into: ${choices.join(', ')}.`
-          : "The project's map names no CSS file under `tokens`.",
-        choices,
-        choices.length ? ['create_part'] : undefined,
-      );
+    if (!file) throw needValueFile(project, 'create_part');
     const brought = bringValues(file, preset.layout.root, needs.values);
     taking.changes.set(file.file, { path: file.file, after: brought.text });
     if (brought.left.length)
@@ -320,26 +183,6 @@ export async function planPart(
     notes: [...notes, ...taking.keptNote()],
   };
 }
-
-/** The SHA-256 the project's record has of a file taken from a preset. */
-const recordedHash = (root: string, file: string): string | undefined =>
-  (readJson(root, RECORD_FILE) as { files?: Record<string, { sha256?: string }> } | null)?.files?.[
-    file
-  ]?.sha256;
-
-/** Entries of a preset's map as a project's own map names them: by where they landed. */
-const landed = (entries: Partial<MapEntries>): Partial<MapEntries> =>
-  Object.fromEntries(
-    Object.entries(entries).map(([kind, all]) => [
-      kind,
-      Object.fromEntries(
-        Object.entries(all).map(([from, to]) => {
-          const at = to === '.' && path.posix.extname(from) ? path.posix.basename(from) : to;
-          return [path.posix.join(WEB_PLACES[kind as MapKind], at).replace(/\/$/, ''), to];
-        }),
-      ),
-    ]),
-  );
 
 const EMPTY_VALUES = `/* The values of the project. A value is added under :root; tokens.ts holds the same values for code. */
 :root {

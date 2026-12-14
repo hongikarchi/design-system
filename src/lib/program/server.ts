@@ -82,6 +82,7 @@ const names = [
   'list_presets',
   'get_preset',
   'create_design_system',
+  'update_design_system',
   'list_code_values',
   'list_code_parts',
   'get_figma_variables',

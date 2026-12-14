@@ -27,8 +27,10 @@ import { targetOf } from './target.ts';
 export const HELD_FOR = 10 * 60 * 1000;
 
 /** A change of more files than this names its wholly new and deleted files without their lines: a whole preset is some
-    500 files, more than a person reads or an agent takes in. A file of the project that changes is always shown whole. */
+    500 files, more than a person reads or an agent takes in. Those that change are shown with their lines, up to LINES
+    in all. */
 export const MANY = 20;
+export const LINES = 3_000;
 
 /** How much of a change one page of `get_preview` holds: files, or characters of one file's lines. */
 export const PAGE_FILES = 200;
@@ -39,6 +41,22 @@ const cutLine = (line: DiffLine): DiffLine =>
   line.text.length > LINE
     ? { ...line, text: `${line.text.slice(0, LINE)}… (${line.text.length - LINE} more characters)` }
     : line;
+
+/** The files of a change as it is shown at once: of many, the new and deleted ones without their lines, and the changed
+    ones with them as long as they are not too many to read (a newer version of a preset changes hundreds of files). */
+function brief(files: DiffFile[]): DiffFile[] {
+  if (files.length <= MANY) return files;
+  let room = LINES;
+  return files.map((diff) => {
+    if (!diff.lines.length) return diff;
+    const count = diff.lines.filter((line) => line.kind !== 'gap').length;
+    if (diff.change === 'changed' && count <= room) {
+      room -= count;
+      return diff;
+    }
+    return { ...diff, left_out: count, lines: [] };
+  });
+}
 
 /** What a file of the project will hold; null deletes it. A text is written as UTF-8. */
 export interface Change {
@@ -52,6 +70,8 @@ export interface Plan {
   places: string[];
   also?: Preview['also'];
   notes?: Note[];
+  /** Files that stay as they are, with what the preset has in their place: shown, never written. */
+  kept?: { path: string; preset: Buffer }[];
 }
 export interface WriteRequest {
   operation: OperationName;
@@ -95,7 +115,7 @@ export class Writes {
   readonly #entries: ActivityEntry[] = [];
   readonly #held = new Map<string, Held>();
   /** Of every preview, the whole diff and the notes: an entry of many files holds them without their lines. */
-  readonly #whole = new Map<string, { files: DiffFile[]; notes: Note[] }>();
+  readonly #whole = new Map<string, { files: DiffFile[]; kept: DiffFile[]; notes: Note[] }>();
   /** Per root, the end of the last task asked of it: the next one waits for it. */
   readonly #queue = new Map<string, Promise<unknown>>();
 
@@ -123,7 +143,8 @@ export class Writes {
         ['list_activity'],
       );
     const at = posix(path).replace(/(.)\/$/, '$1');
-    const files = whole.files.filter((file) => isUnder(file.path, at));
+    const stays = whole.kept.filter((file) => file.path === at);
+    const files = stays.length ? stays : whole.files.filter((file) => isUnder(file.path, at));
     if (!files.length)
       throw refuse('invalid_input', `The preview changes nothing at ${path}.`, [path]);
     const { lines } = files[0]!;
@@ -218,20 +239,16 @@ export class Writes {
       ),
     ]);
     for (const diff of whole) if (open.has(diff.path)) diff.uncommitted = true;
-    const diffs = whole.map((diff) =>
-      whole.length > MANY && diff.change !== 'changed' && diff.lines.length
-        ? {
-            ...diff,
-            left_out: diff.lines.filter((line) => line.kind !== 'gap').length,
-            lines: [],
-          }
-        : diff,
-    );
+    const kept = (plan.kept ?? []).map(({ path, preset }) => ({
+      ...diffOf(path, readBytes(root, path), preset),
+      size: preset.length,
+    }));
+    const diffs = brief(whole);
     this.#dropExpired();
     const entry = this.#record(request, 'previewed');
     entry.files = diffs;
     const notes = plan.notes ?? [];
-    this.#whole.set(entry.id, { files: whole, notes });
+    this.#whole.set(entry.id, { files: whole, kept, notes });
     const expires = this.#now() + HELD_FOR;
     const { places } = plan;
     this.#held.set(entry.id, {
@@ -250,6 +267,7 @@ export class Writes {
       branch,
       files: diffs,
       also: plan.also ?? { values: [], parts: [] },
+      ...(plan.kept ? { kept: brief(kept) } : {}),
       notes,
     };
   }

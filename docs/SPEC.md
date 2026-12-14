@@ -64,10 +64,32 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
   - A value comes with its declarations under every theme, into the value file "Where a new value goes" names; in a mapped project with several, `create_part` takes `file` too.
   - A part lands where the web template has it (`src/components/<name>/`, `src/lib/<name>/`, fonts and pictures under `public/`), in a mapped project as well, since the parts find each other by those paths; its entries are then added to the project's `design-system.map.json`.
   - The fonts are loaded without a hand edit: where nothing of the project loads their stylesheet yet, the value file the part's values go into imports it by its served address (`@import '/fonts/fonts.css'`, before every rule), and the first preset's `src/tokens/tokens.css` does so itself. This holds in a project built by Vite, which the web template is; its build then holds the font files twice, once as served and once for the stylesheet, and a page loads one of them. In another project it is a note of the preview.
-  - A shared file the part reads may be in the project from another version of the preset. It stays, since bringing a newer version is not decided (issue #56), and a note names it: the part may then lack its look or fail its test.
+  - When the project took another version of the preset and a file the part reads differs between the two, `create_part` is refused (`older_version`, naming the files): the part would lack its look or fail its test. `update_design_system` comes first. A file the part reads that the project changed itself stays, and a note names it.
   - What lies outside the places of a design system is not written: that `docs/DESIGN.md` still says no design system is set is a note of the preview.
 - A preset's parts are what its map names under `components` and `lib` ("Values and parts"). In the first preset these are one part per React component (`src/components/<name>/`, ADR-005) and the four systems of `src/lib/` (`ui`, `drawing`, `layout`, `templates`), which are taken whole. A map may also send single files of a `lib` folder (the first preset's `src/lib/catalog/markup.*`, which the components' tests read): they come with the parts that import them and are not offered as a part. A preset may also carry its catalogue (the first preset's `src/lib/catalog/catalog.json`): per item, its system, its kind, its variants and its markup. `get_preset` returns it with the parts, and says for each item which part brings it: its own component, or the system it belongs to.
-- Making a new preset, sharing it between PCs, and bringing a preset's newer version into a project are not specified: issue #56.
+- Making a new preset and sharing it between PCs are not specified: issue #56.
+
+### A newer version of a preset
+
+`update_design_system` brings the version the program holds into a project that took an earlier one, all in one preview and one write; when the write fails, nothing of it is left. `get_project` says whether there is something to bring (`preset.update`): the content the project took is compared, not the version's number. What a project took is what its `design-system.json` records, whether the program or code-manager's `add` wrote it.
+
+| What | What happens |
+|---|---|
+| A file the project has not changed (its hash is the recorded one) | moves to the new version |
+| A new file of a part, or of a folder of values, fonts or pictures, the project has | comes |
+| A new part | does not come by itself; `create_part` adds it. One that the new version of a part in the project needs comes with it |
+| A file the project changed | stays; `kept` in the preview holds its difference from the preset's, which is shown and not written. Nothing is told when the preset did not change it since |
+| A value file in which the project changed values only | moves to the new version with the project's values put back in, those it added too. A value the preset changed as well is named in a note with both contents. A value the project deleted from such a file comes back |
+| A value file changed in more than its values | stays like any changed file; values the parts need and the project lacks go where a new value goes |
+| Values that came one by one into the project's own value file | one the project left as it came gets the preset's new content, under every theme; one it changed stays and is named; `tokens.ts` follows |
+| A file or part the preset dropped | goes, unless a file of the project's own still uses it or the project changed it: then it stays, is named, and is looked at again at the next update |
+| A value the preset dropped that the project's own files still name | goes into the project's own value file with the content it had |
+| A part or file the preset renamed or moved without changing it | comes at its new place; the old one is handled as dropped. One renamed and changed at once counts as dropped and new |
+| A part or file the project took out | stays out and is named once, unless a part the project has needs it now |
+
+- Which values the project changed is told by what the preset held at the version the project took, read from the history of the preset's repository. Where that history is not at hand, every value in doubt counts as the project's: its file stays, and the note names it. The packed program has to bring that history with it (issue #68).
+- The record then holds the new version; a file that stays keeps the version and hash it was taken at (`commit` at the file), so that the next update knows it as changed. `source.preset` names the preset.
+- An update broken off by the program or the PC ending is finished by running it again: files that already hold the new content are taken as they are.
 
 ## Watching projects
 
@@ -80,9 +102,9 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 - The program writes only inside a linked project's root, and only into the places its layout names, `design-system.json` and `design-system.map.json`. It never writes outside the root, not even elsewhere in the same repository.
 - **Every write is shown before it is written.** Each operation that writes into a project's root runs in two steps:
   1. With `dry_run: true` it returns the change as a diff, the branch it would be written on, which of those files have changes not yet committed, and a `preview` id. Nothing is written.
-     A change of more than 20 files (a whole preset) names its wholly new and deleted files with how many lines each has, without the lines; a file of the project that changes is always shown with its lines.
+     A change of more than 20 files (a whole preset) names its wholly new and deleted files with how many lines each has, without the lines; the files that change are shown with their lines, up to 3,000 in all, and the rest like the new ones.
      `get_preview` reads any file of a change in full, a page at a time, for as long as the activity holds it.
-     Over MCP the change is told within about 40,000 characters, since a conversation cannot hold more: how many files and bytes in total; every changed and deleted file with its count of lines; new files one by one up to 60, else by folder; the diffs as text, up to 8,000 characters of a file and 24,000 in all, what changes in the project's own files first. `left_out` says in a sentence what is missing and that `get_preview` reads it; the agent says so when it shows the change. The second step answers how many files were written, and `list_activity` how many files each entry has. What is written is the whole preview, never only what the summary showed.
+     Over MCP the change is told within about 40,000 characters, since a conversation cannot hold more: how many files and bytes in total; new, changed and deleted files one by one, each kind up to 60, else by folder; what stays as the project's, with its difference from the preset's; the diffs as text, up to 8,000 characters of a file and 24,000 in all, what stays as the project's first, then what changes. `left_out` says in a sentence what is missing and that `get_preview` reads it; the agent says so when it shows the change. The second step answers how many files were written, and `list_activity` how many files each entry has. What is written is the whole preview, never only what the summary showed.
   2. Called again with that `preview` id and the same input, it writes exactly that diff.
 - A write refuses, and writes nothing:
   - without a `preview` id (`preview_required`);
@@ -143,6 +165,7 @@ The program's screen and its MCP server use the same API, served on this PC only
 | `delete_part` | removes a part nothing uses; refuses when a page or another part does, and lists them | parts, `design-system.json`, and in a mapped project its entries of `design-system.map.json` |
 | `list_presets` | the presets: id, name, version, how many values and parts | no |
 | `get_preset` | a preset's values and parts | no |
+| `update_design_system` | brings a preset's version of now into a project that took an earlier one (`preset`, and `file` where "Where a new value goes" asks for it): "A newer version of a preset" | parts, value files, fonts, pictures, `design-system.json`, and in a mapped project `design-system.map.json` |
 | `create_design_system` | gives a project with no design system the web template's places, filled with a whole preset (`preset`) or empty without one | value files, parts, fonts, `design-system.json` |
 | `list_code_values` | the literal values in a project's code ("Building a design system back from code") | no |
 | `list_code_parts` | the components in a project's code outside its parts | no |
@@ -230,7 +253,7 @@ The whole tree (전체) with nothing chosen.
 
 - **Leads:** the cards of 부품, each part by its own look, and under them the project's values (`get_project`, PRD **See**).
 - **Next, in the right column:** how many parts the project has, used and not used; its values by group, with their counts; its fonts.
-- **Small print:** the layout, the root, the value file, and the preset and version the design system came from.
+- **Small print:** the layout, the root, the value file, and the preset and version the design system came from. When the preset holds newer content (`preset.update`), it says so beside the version, with 새 판 받기 (`update_design_system`, through the change dialog, which shows what stays as the project's before what changes).
 - **On press:** a card opens its part; a group opens 값 at that group's first value.
 - **No design system:** a notice that values and parts cannot be changed yet, with the four ways in: 대응 파일 만들기 (opens 대응 파일), 프리셋으로 시작 (전체 적용: `create_design_system` with the preset, through the change dialog), 빈 디자인 시스템 만들기 (`create_design_system` without a preset, through the change dialog) and 코드에서 찾기.
 - **Left out:** where each value is declared (값) and what uses each part (부품).
@@ -329,6 +352,7 @@ Not a screen of its own (ADR-008): its items are the cards of 부품, its name a
 | `list_presets` | 개요 |
 | `get_preset` | 부품 |
 | `create_design_system` | 개요 (프리셋으로 시작, 빈 디자인 시스템 만들기) |
+| `update_design_system` | 개요 (새 판 받기), and the next step when 부품 is refused with `older_version` |
 | `list_code_values` | 코드에서 찾기, 값 tab |
 | `list_code_parts` | 코드에서 찾기, 컴포넌트 tab |
 | `get_figma_variables` | Figma 변수 |
@@ -353,6 +377,8 @@ Every error is returned as a code, a sentence that says what happened, and the o
 | `value_exists`, `part_exists` | `create_value` or `create_part` is given a name the project already has | `update_value`, `list_parts` |
 | `invalid_value` | a value does not fit its group (a colour that is not a colour, a size without a unit) | |
 | `in_use` | `delete_value` or `delete_part` is refused; the message lists what uses it | |
+| `older_version` | `create_part` in a project that took another version of the preset, when a file the part reads differs; the message names the files | `update_design_system` |
+| `not_from_preset` | `update_design_system` in a project that took nothing from a preset | `create_part` |
 | `has_design_system` | `create_design_system` is given a project that has a design system ("Layouts") | `create_part` |
 | `preview_required` | a write came without a `preview` id | the same operation with `dry_run` |
 | `preview_unknown` | the `preview` id is not held, or was made for other input | the same operation with `dry_run` |

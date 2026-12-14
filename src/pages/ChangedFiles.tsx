@@ -74,7 +74,7 @@ export function ChangedFiles({ files, of }: { files: DiffFile[]; of: Change }) {
   const whole = files.filter((f) => !bare.includes(f));
   const groups = new Map<string, DiffFile[]>();
   for (const f of bare) {
-    const key = `${f.change === 'added' ? '새 파일' : '지우는 파일'}\n${folderOf(f.path)}`;
+    const key = `${{ added: '새 파일', changed: '바뀌는 파일', deleted: '지우는 파일' }[f.change]}\n${folderOf(f.path)}`;
     groups.set(key, [...(groups.get(key) ?? []), f]);
   }
   return (

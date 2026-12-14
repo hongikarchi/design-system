@@ -20,6 +20,8 @@ const NEXT: Partial<Record<ErrorCode, OperationName[]>> = {
   value_exists: ['update_value'],
   part_exists: ['list_parts'],
   has_design_system: ['create_part'],
+  older_version: ['update_design_system'],
+  not_from_preset: ['create_part'],
 };
 
 /** An error the caller is told as it is. */

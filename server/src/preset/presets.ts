@@ -2,7 +2,7 @@ import path from 'node:path';
 import { mapKinds, type MapEntries, type MapKind } from '../../../contracts/operations.ts';
 import { refuse } from '../errors.ts';
 import { filesUnder, isUnder, kindOf, readJson } from '../project/files.ts';
-import { commitOf } from '../project/git.ts';
+import { commitOf, hasCommit } from '../project/git.ts';
 import { detectLayout, MAP_FILE, WEB_PLACES, type ProjectLayout } from '../project/layout.ts';
 import { partFiles } from '../project/parts.ts';
 
@@ -58,12 +58,14 @@ export function findPreset(presets: PresetFolder[], id: string): PresetFolder {
 export const versionOf = async (preset: PresetFolder): Promise<string> =>
   (await commitOf(preset.root)) ?? 'unknown';
 
-/** The preset that is at a version, or null. */
-export async function presetAt(
+/** The preset whose history has a version, or null. */
+export async function presetOf(
   presets: PresetFolder[],
   version: string,
 ): Promise<PresetFolder | null> {
-  for (const preset of presets) if ((await versionOf(preset)) === version) return preset;
+  for (const preset of presets)
+    if ((await versionOf(preset)) === version || (await hasCommit(preset.root, version)))
+      return preset;
   return null;
 }
 
