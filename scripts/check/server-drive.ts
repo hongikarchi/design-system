@@ -203,6 +203,15 @@ try {
     (await dialog.innerText()).includes('src/components/link'),
     'a part only the preset has: the preview names its folder',
   );
+  const folder = dialog.locator('.ui-accordion', { hasText: 'src/components/link' }).first();
+  await folder.locator('summary').first().click();
+  await folder.locator('summary', { hasText: 'Link.tsx' }).click();
+  await folder.locator('.ui-diff-view').waitFor();
+  await shot('part-file');
+  ok(
+    (await folder.innerText()).includes('export function Link'),
+    'and a file opens with its lines',
+  );
   await dialog.locator('[data-write]').click();
   await dialog.waitFor({ state: 'detached' });
   await p.locator('#props [data-part-delete]').waitFor();

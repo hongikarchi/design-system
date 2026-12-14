@@ -183,7 +183,10 @@ export default function ChangeDialog({
       ) : preview ? (
         <>
           <Divider type="label">바뀌는 파일 {preview.files.length}</Divider>
-          <ChangedFiles files={preview.files} />
+          <ChangedFiles
+            files={preview.files}
+            of={{ project: getSession().open!.project.id, preview: preview.preview }}
+          />
           {preview.notes.map((note) => (
             <p key={note.code} className="screen__note">
               {noteWords(note)}

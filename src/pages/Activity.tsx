@@ -110,7 +110,11 @@ export default function Activity({ aside }: ScreenProps) {
               </header>
               <div className="screen__part">
                 {entry.files.length ? (
-                  <ChangedFiles key={entry.id} files={entry.files} />
+                  <ChangedFiles
+                    key={entry.id}
+                    files={entry.files}
+                    of={{ project: entry.project, preview: entry.id }}
+                  />
                 ) : (
                   <Banner type="danger" hasAction="false">
                     바뀐 내용이 없습니다

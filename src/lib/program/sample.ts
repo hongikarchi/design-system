@@ -791,6 +791,13 @@ const codeValues: CodeValue[] = [
   },
   { kind: 'color', value: '#f5f5f3', where: ['src/styles/layout.css:3'] },
   { kind: 'type', value: '28px', where: ['src/pages/Contact.tsx:41'] },
+  {
+    kind: 'color',
+    value: '#2e7d32',
+    where: ['src/pages/Map.tsx:64', 'src/pages/Map.tsx:71'],
+    in_script: true,
+  },
+  { kind: 'type', value: '11px', where: ['src/pages/Map.tsx:80'], in_script: true },
   { kind: 'space', value: '13px', where: ['src/styles/news.css:30'] },
 ];
 const codeParts = [
