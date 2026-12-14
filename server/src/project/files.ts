@@ -81,7 +81,7 @@ export function filesUnder(root: string, folder: string): string[] {
       if (LEFT_OUT.has(entry.name)) continue;
       const file = path.posix.join(at, entry.name);
       if (entry.isDirectory()) walk(file);
-      else if (kindOf(root, file) === 'file') files.push(file);
+      else if (entry.isFile() || kindOf(root, file) === 'file') files.push(file);
     }
   };
   if (kindOf(root, folder) === 'folder') walk(folder);

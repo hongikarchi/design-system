@@ -1,7 +1,8 @@
 import path from 'node:path';
 import type { Part } from '../../../contracts/operations.ts';
 import { withoutComments } from './css.ts';
-import { filesUnder, isUnder, kindOf, READ, readBytes, textOf } from './files.ts';
+import { readAhead, textFactOf } from './contents.ts';
+import { filesUnder, isUnder, kindOf, READ } from './files.ts';
 import { projectFiles } from './git.ts';
 import { readImports, type ImportReader } from './imports.ts';
 import { broughtLib, WEB_PLACES, type ProjectLayout } from './layout.ts';
@@ -79,11 +80,12 @@ function webParts({ root }: ProjectLayout): PartFiles[] {
 }
 
 /** The values a file of a part names with `var(--…)`. */
-function valuesIn(root: string, file: string): string[] {
-  if (!READ.test(file)) return [];
-  const text = textOf(readBytes(root, file) ?? Buffer.alloc(0)) ?? '';
-  return refsOf(/\.(css|scss|less)$/i.test(file) ? withoutComments(text) : text);
-}
+const valuesIn = (root: string, file: string): string[] =>
+  (READ.test(file) &&
+    textFactOf(root, file, 'values', (text) =>
+      refsOf(/\.(css|scss|less)$/i.test(file) ? withoutComments(text) : text),
+    )) ||
+  [];
 
 /** Every part of a project with its files only. */
 export function partFiles(project: ProjectLayout): PartFiles[] {
@@ -100,6 +102,7 @@ export async function readParts(project: ProjectLayout): Promise<Part[]> {
   const owner = new Map(parts.flatMap((part) => part.files.map((file) => [file, part.id])));
   const usedBy = new Map<string, Set<string>>(parts.map((part) => [part.id, new Set()]));
   const files = (await projectFiles(root)).filter((file) => READ.test(file));
+  await readAhead(root, files);
   const reader: ImportReader = readImports(root, [...new Set([...files, ...owner.keys()])]);
   for (const file of files)
     for (const target of reader(file)) {

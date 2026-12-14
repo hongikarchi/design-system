@@ -123,10 +123,25 @@ export function headHTML(): string {
 
 /** 개요: the project at a glance, beside the cards. */
 export function overviewHTML(): string {
-  const { details, values, parts } = getSession().open!;
-  if (!details) return '';
-  const used = [...parts.values()].filter((x) => x.used_by.length).length;
+  const { project, details, values, parts } = getSession().open!;
   const of = (g: Group) => values.filter((v) => v.group === g).length;
+  const valuesBlock = block(
+    '값',
+    values.length,
+    values.length
+      ? list(
+          groups
+            .filter((g) => of(g.id))
+            .map((g) => row(`data-value-group="${g.id}"`, g.ko, meta(String(of(g.id))))),
+        )
+      : `<p class="proj__line">아직 값이 없습니다.</p><div class="proj__acts">${button('data-value-add', { label: '값 추가' })}</div>`,
+  );
+  if (!details)
+    return `<div class="proj__view" data-level="overview"><h2 class="insp__level">개요</h2>
+    <dl class="spec"><dt>구성</dt><dd>${layoutNames[project.layout]}</dd><dt>폴더</dt><dd class="ui-mono">${esc(project.root)}</dd></dl></div>
+    ${block('부품', null, '<p class="proj__line">부품과 쓰는 곳을 읽고 있습니다.</p>')}
+    ${valuesBlock}`;
+  const used = [...parts.values()].filter((x) => x.used_by.length).length;
   const { preset } = details;
   const facts: [string, string, boolean][] = [
     ['구성', layoutNames[details.layout], false],
@@ -156,17 +171,7 @@ export function overviewHTML(): string {
         ? `<p class="proj__line">쓰임 ${used} · 안 쓰임 ${parts.size - used}</p>`
         : '<p class="proj__line">아직 부품이 없습니다. 흐린 카드를 골라 이 프로젝트에 추가하세요.</p>',
     )}
-    ${block(
-      '값',
-      values.length,
-      values.length
-        ? list(
-            groups
-              .filter((g) => of(g.id))
-              .map((g) => row(`data-value-group="${g.id}"`, g.ko, meta(String(of(g.id))))),
-          )
-        : `<p class="proj__line">아직 값이 없습니다.</p><div class="proj__acts">${button('data-value-add', { label: '값 추가' })}</div>`,
-    )}
+    ${valuesBlock}
     ${
       fonts.length
         ? block(
@@ -209,7 +214,7 @@ const users = (part: Part) =>
 /** Under a part's name in the right column: where it stands in the project, and 지우기 or 이 프로젝트에 추가. */
 export function partHTML(it: Item): string {
   const p = partOf(it);
-  if (!p) return '';
+  if (!p || getSession().open?.reading) return '';
   const part = heldPart(it);
   const whole = p.whole ? `${p.ko} 전체 ` : '';
   return part

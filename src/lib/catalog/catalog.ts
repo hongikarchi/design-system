@@ -1098,10 +1098,18 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     Math.round(Math.max(0, Math.min(255, n)))
       .toString(16)
       .padStart(2, '0');
-  const readColor = (path: string): { hex: string; text: string } => {
-    return colourOf(`var(${UI.cssVar(path)})`);
-  };
+  /* the value as it comes to, every reference followed: the same text is the same colour, so it is worked out once */
+  const readColor = (path: string): { hex: string; text: string } =>
+    colourOf(rawValue(path) || `var(${UI.cssVar(path)})`);
+  const colours = new Map<string, { hex: string; text: string }>();
   const colourOf = (css: string): { hex: string; text: string } => {
+    /* a text that reads the place it stands in is asked each time */
+    if (/var\(|current|light-dark|inherit/i.test(css)) return workOut(css);
+    const known = colours.get(css) ?? workOut(css);
+    colours.set(css, known);
+    return known;
+  };
+  const workOut = (css: string): { hex: string; text: string } => {
     probe.style.color = '';
     probe.style.color = css;
     const c = getComputedStyle(probe).color;
@@ -1385,7 +1393,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     inside.clear();
     $$('.cell[data-id] .proj__card', sheet).forEach((x) => x.remove());
     $$('.frame[data-frame="own"]', sheet).forEach((x) => x.remove());
-    const on = ready();
+    const on = ready() && !open()!.reading;
     $$('.cell[data-id]', sheet).forEach((c) => {
       delete c.dataset.inside;
       if (!on) return;
@@ -1455,11 +1463,12 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   const onSession = () => {
     const now = open();
     if (now === held) return dressHead();
-    const first = now?.state === 'ready' && held?.state !== 'ready';
+    const read = (p: OpenProject | null) => p?.state === 'ready' && !p.reading;
+    const first = read(now) && !read(held);
     held = now;
     dressProject();
     if (state.val && !token(state.val)) state.val = null;
-    if (state.own && !now?.parts.has(state.own)) state.own = null;
+    if (state.own && !now?.reading && !now?.parts.has(state.own)) state.own = null;
     applyOverrides();
     apply();
     if (first && arriving) {

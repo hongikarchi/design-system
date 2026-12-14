@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Project } from '../../../contracts/operations.ts';
 import { errorBody, refuse } from '../errors.ts';
-import { branchOf, topFolder } from './git.ts';
+import { branchOf } from './git.ts';
+import { gitFolder } from './repository.ts';
 import { detectLayout, type ProjectLayout } from './layout.ts';
 
 /** A project as the program remembers it. */
@@ -74,7 +75,7 @@ export async function openProject(list: ProjectList, id: string): Promise<OpenPr
   const project = list.get(id);
   if (!fs.statSync(project.root, { throwIfNoEntry: false })?.isDirectory())
     throw refuse('root_missing', `The folder of ${project.name} is gone: ${project.root}.`);
-  if (!(await topFolder(project.root)))
+  if (!gitFolder(project.root))
     throw refuse('not_a_repository', `${project.root} is no longer inside a git working folder.`);
   return { ...project, layout: () => detectLayout(project.root) };
 }
@@ -84,8 +85,7 @@ export async function describeProject(project: LinkedProject): Promise<Project> 
   const { id, name, root } = project;
   const none = { layout: 'none', design_system: false } as const;
   const there = fs.statSync(root, { throwIfNoEntry: false })?.isDirectory();
-  if (!there || !(await topFolder(root)))
-    return { id, name, root, ...none, branch: null, missing: true };
+  if (!there || !gitFolder(root)) return { id, name, root, ...none, branch: null, missing: true };
   const known = { id, name, root, branch: await branchOf(root), missing: false };
   try {
     const { layout, designSystem } = detectLayout(root);

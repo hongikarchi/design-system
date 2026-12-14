@@ -1,4 +1,5 @@
 import { withoutComments } from './css.ts';
+import { contentOf, readAhead } from './contents.ts';
 import { applyEdits } from './edit-css.ts';
 import { READ, readBytes, textOf } from './files.ts';
 import { projectFiles } from './git.ts';
@@ -33,9 +34,11 @@ export async function usesOf(
     new RegExp(
       `\\btokens\\s*${keys.map((key) => `(?:\\??\\.\\s*${key}|(?:\\?\\.)?\\[\\s*['"\`]?${key}['"\`]?\\s*\\])`).join('\\s*')}(?![\\w$])`,
     );
-  const users = (await projectFiles(root)).filter((file) => {
-    if (!READ.test(file) || file === WEB_MIRROR) return false;
-    let text = textOf(readBytes(root, file) ?? Buffer.alloc(0));
+  const all = (await projectFiles(root)).filter((file) => READ.test(file));
+  await readAhead(root, all);
+  const users = all.filter((file) => {
+    if (file === WEB_MIRROR) return false;
+    let text = textOf(contentOf(root, file) ?? Buffer.alloc(0));
     if (!text) return false;
     const sheet = own.get(file);
     // in a value file the declarations are values, told above

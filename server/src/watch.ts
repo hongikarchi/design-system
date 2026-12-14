@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { ProgramEvent, Source } from '../../contracts/operations.ts';
 import { filesUnder, kindOf } from './project/files.ts';
-import { headFile, topFolder } from './project/git.ts';
+import { headFile } from './project/git.ts';
 import { detectLayout, MAP_FILE, RECORD_FILE, WEB_PLACES } from './project/layout.ts';
 import { partFiles } from './project/parts.ts';
 import type { LinkedProject, ProjectList } from './project/project-list.ts';
@@ -46,7 +46,7 @@ function signatureOf(root: string, paths: string[], head: string | null): string
 
 async function look(root: string, before?: Look): Promise<Look> {
   const there = fs.statSync(root, { throwIfNoEntry: false })?.isDirectory();
-  const head = there && (await topFolder(root)) ? await headFile(root) : null;
+  const head = there ? headFile(root) : null;
   let paths = [MAP_FILE, RECORD_FILE, WEB_PLACES.tokens, WEB_PLACES.components, WEB_PLACES.lib];
   let things = before?.things ?? new Map<string, string>();
   // taken first: a change made while the files are read is then seen at the next look

@@ -1,6 +1,7 @@
 import type { MapKind } from '../../../contracts/operations.ts';
 import { withoutComments } from '../project/css.ts';
-import { READ, readBytes, textOf } from '../project/files.ts';
+import { contentOf } from '../project/contents.ts';
+import { READ, textOf } from '../project/files.ts';
 import { readImports } from '../project/imports.ts';
 import { readValueFiles, readValues, refsOf, type ReadValue } from '../project/values.ts';
 import type { OpenPreset, PresetPart, Sent } from './presets.ts';
@@ -22,7 +23,7 @@ export interface Needs {
 
 const textAt = (root: string, file: string): string => {
   if (!READ.test(file)) return '';
-  const text = textOf(readBytes(root, file) ?? Buffer.alloc(0)) ?? '';
+  const text = textOf(contentOf(root, file) ?? Buffer.alloc(0)) ?? '';
   return /\.(css|scss|sass|less)$/i.test(file) ? withoutComments(text) : text;
 };
 

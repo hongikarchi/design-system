@@ -10,7 +10,7 @@
     "start": "node src/main.ts",
     "dev": "node --watch src/main.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --testTimeout 30000",
+    "test": "vitest run --testTimeout 30000 --maxWorkers 2",
     "format": "prettier --config ../.prettierrc.json --write \"{src,tests}/**/*.ts\" \"../contracts/*.ts\" \"*.json\"",
     "format:check": "prettier --config ../.prettierrc.json --check \"{src,tests}/**/*.ts\" \"../contracts/*.ts\" \"*.json\"",
     "check": "npm run typecheck && npm test && npm run format:check"

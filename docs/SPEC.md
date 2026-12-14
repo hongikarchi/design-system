@@ -71,7 +71,7 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 
 ## Watching projects
 
-- Every API operation reads the project's files from disk when it is called; nothing is answered from a copy that can be stale.
+- Every API operation reads the project's files from disk when it is called; nothing is answered from a copy that can be stale. What was worked out of a file is kept only while the file on disk has the same time and size, which is looked at each time. A project of some hundred files so opens in under 3 seconds, and again in about one: its values first, then its parts with who uses them.
 - While the program runs, it watches each linked project's value files, parts, `design-system.json`, `design-system.map.json` and the checked-out branch. A change from anywhere (a hand edit, `git pull`, a branch switch, an agent) shows on the screen within 2 seconds: the program tells the screen through its event stream ("API and MCP tools"), and the screen reads again.
 - A root that is gone, or no longer inside a git repository, stays in the list marked as missing until it returns or is unlinked.
 
