@@ -220,7 +220,22 @@ export type ErrorCode =
   | 'outside_project'
   | 'write_failed'
   | 'invalid_input'
-  | 'failed';
+  | 'failed'
+  /** The program's server does not answer; told by the client, never by the server. */
+  | 'unreachable';
+/** Why a value is an `invalid_value`, for a caller that says it in its own words. */
+export type InvalidReason =
+  | 'name'
+  | 'empty'
+  | 'comment'
+  | 'not_one_value'
+  | 'not_a_colour'
+  | 'a_colour'
+  | 'no_unit'
+  | 'not_a_size'
+  | 'refers_to_itself'
+  | 'other_group'
+  | 'twice';
 /** An error as it is sent. */
 export interface ApiErrorBody {
   code: ErrorCode;
@@ -230,18 +245,28 @@ export interface ApiErrorBody {
   next: OperationName[];
   /** What the sentence lists: the users, the files, the parts. */
   list: string[];
+  /** With `invalid_value` only. */
+  reason?: InvalidReason;
 }
 /** Every refusal, as the server throws it and the screens catch it. */
 export class ApiError extends Error {
   code: ErrorCode;
   list: string[];
   next: OperationName[];
-  constructor(code: ErrorCode, message: string, list: string[] = [], next: OperationName[] = []) {
+  reason: InvalidReason | undefined;
+  constructor(
+    code: ErrorCode,
+    message: string,
+    list: string[] = [],
+    next: OperationName[] = [],
+    reason?: InvalidReason,
+  ) {
     super(message);
     this.name = 'ApiError';
     this.code = code;
     this.list = list;
     this.next = next;
+    this.reason = reason;
   }
 }
 
@@ -276,10 +301,18 @@ export interface Operations {
 }
 export type OperationName = keyof Operations;
 
+/** `why` says why it is off: another program has the port, or the program's server does not run. */
+export interface AiAccess {
+  on: boolean;
+  port: number;
+  why?: 'port_taken' | 'not_running';
+}
+
 /** What the screens call: the operations, and the two things of the API that no MCP tool wraps. */
 export interface Api extends Operations {
-  /** The event stream (`GET <API_PATH>/events`); returns what stops listening. */
-  events(listen: (event: ProgramEvent) => void): () => void;
+  /** The event stream (`GET <API_PATH>/events`); returns what stops listening. `reach` is told when the stream is lost
+      and when it is back: what happened in between was not heard, so everything is read again then. */
+  events(listen: (event: ProgramEvent) => void, reach?: (reached: boolean) => void): () => void;
   /** Whether agents can reach the program, and the port they reach it at (`GET <API_PATH>/ai_access`). */
-  ai_access(): Promise<{ on: boolean; port: number }>;
+  ai_access(): Promise<AiAccess>;
 }

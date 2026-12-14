@@ -140,7 +140,7 @@ The program's screen and its MCP server use the same API, served on this PC only
 | `get_figma_variables` | a project's values as Figma variables ("Figma") | no |
 | `list_activity` | the previews and writes since the program started, newest first, each with its project, operation, source (the screen or an agent), state and diff ("Writing"); `project` narrows it to one project | no |
 
-- Besides the operations, the API serves the screen two things no MCP tool wraps. `GET /api/v1/ai_access` says whether agents can reach the program, and at which port. `GET /api/v1/events` is one event stream: a project's watched files or branch changed, a preview was made, a write was done, each with its project and source. An agent learns the same by reading again and from `list_activity`.
+- Besides the operations, the API serves the screen two things no MCP tool wraps. `GET /api/v1/ai_access` says whether agents can reach the program, at which port, and why not when they cannot. `GET /api/v1/events` is one event stream: a project's watched files or branch changed, a preview was made, a write was done, each with its project and source. An agent learns the same by reading again and from `list_activity`.
 - A tool that reads is marked `readOnlyHint: true`; a tool that writes is marked `destructiveHint: true`.
 - A tool's description says what it reads or changes and which tool to call before it: `list_projects` before any tool that takes `project`, `list_presets` before any that takes `preset`, and the same tool with `dry_run` before a write.
 
@@ -350,6 +350,8 @@ Every error is returned as a code, a sentence that says what happened, and the o
 | `invalid_input` | the input is not what the operation takes; the message names the fields | |
 | `failed` | the program itself failed | |
 
+- The sentence is written for agents, in English. A screen says the same in Korean, from the code, what the sentence lists and, for `invalid_value`, the reason that comes with it.
+- When the program's server does not answer, every action of the screen says so (`unreachable`, a code only the screen knows), and the screen reads everything again as soon as the server is back.
 - `list_code_values` and `list_code_parts` skip files larger than 1 MB and list them as skipped, with the files they could not read whole (a script that does not parse).
 - The program does not limit how many projects are linked.
 

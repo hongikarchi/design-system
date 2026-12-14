@@ -1,0 +1,52 @@
+/* words.ts: what the program's refusals say on the screens, in Korean (docs/SPEC.md, "Screens"). The server's own
+   sentences are for agents, in English; the screens say the same from the code, the reason and the list. */
+import type { ApiErrorBody, ErrorCode, InvalidReason } from '../../../contracts/operations';
+
+const invalid: Record<InvalidReason, string> = {
+  name: '이름은 --로 시작하고 영문, 숫자, -만 씁니다.',
+  empty: '값이 비어 있습니다.',
+  comment: '값에 주석이나 줄바꿈을 넣을 수 없습니다.',
+  not_one_value: '값 하나로 읽을 수 없습니다. 괄호, 따옴표, 세미콜론을 확인하세요.',
+  not_a_colour: '색이 아닙니다. #d0664a처럼 쓰세요.',
+  a_colour: '색은 이 묶음의 값이 될 수 없습니다.',
+  no_unit: '단위가 없습니다. 16px처럼 쓰세요.',
+  not_a_size: '크기가 아닙니다. 16px처럼 쓰세요.',
+  refers_to_itself: '돌고 돌아 자기 자신을 가리키게 됩니다.',
+  other_group:
+    '이름이나 꼴이 다른 묶음의 값입니다. 이름에 묶음의 말(color, type, space, radius, line)을 넣으세요.',
+  twice: '같은 값을 두 번 바꿀 수 없습니다.',
+};
+
+const said: Record<Exclude<ErrorCode, 'invalid_value'>, string> = {
+  project_not_found: '연결된 프로젝트가 아닙니다.',
+  root_missing: '프로젝트 폴더를 찾을 수 없습니다.',
+  not_a_repository: '이 폴더가 없거나, git 저장소 안에 있지 않습니다. 폴더의 전체 경로를 넣으세요.',
+  part_required: '이 저장소에는 웹 부분이 여러 개 있습니다.',
+  already_linked: '이미 연결한 프로젝트입니다',
+  no_layout: '이 프로젝트에는 아직 바꿀 디자인 시스템이 없습니다.',
+  file_required: '값 파일이 여러 개입니다. 어느 파일에 넣을지 고르세요.',
+  unreadable_file: '파일을 읽을 수 없습니다.',
+  value_not_found: '그런 이름의 값이 없습니다.',
+  part_not_found: '그런 부품이 없습니다.',
+  preset_not_found: '그런 프리셋이 없습니다.',
+  value_exists: '이미 있는 이름입니다.',
+  part_exists: '이 프로젝트에 이미 있는 부품입니다.',
+  in_use: '쓰는 곳이 있어 지우지 않았습니다.',
+  has_design_system: '이 프로젝트에는 이미 디자인 시스템이 있습니다.',
+  preview_required: '먼저 미리보기를 만들어야 합니다.',
+  preview_unknown: '미리보기가 지났습니다.',
+  preview_stale: '미리 본 뒤 파일이나 브랜치가 바뀌었습니다.',
+  outside_project: '프로젝트 폴더 밖이거나 디자인 시스템의 자리가 아니라서 쓰지 않았습니다.',
+  write_failed: '파일을 쓰지 못했습니다. 다른 프로그램이 파일을 잡고 있는지 확인하세요.',
+  invalid_input: '입력을 읽을 수 없습니다.',
+  failed: '프로그램에서 오류가 났습니다.',
+  unreachable: '프로그램의 서버에 연결할 수 없습니다. 프로그램을 다시 열어 주세요.',
+};
+
+/** What a refusal says on the screen. */
+export const wordsOf = ({ code, reason }: Pick<ApiErrorBody, 'code' | 'reason'>): string =>
+  code === 'invalid_value'
+    ? reason
+      ? invalid[reason]
+      : '쓸 수 없는 값입니다.'
+    : (said[code] ?? said.failed);

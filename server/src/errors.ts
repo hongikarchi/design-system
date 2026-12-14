@@ -33,8 +33,8 @@ export const refuse = (
 /** Any thrown thing as it is sent. What was not foreseen says no more than that; its own text goes to the log. */
 export function errorBody(error: unknown): ApiErrorBody {
   if (error instanceof ApiError) {
-    const { code, message, next, list } = error;
-    return { code, message, next, list };
+    const { code, message, next, list, reason } = error;
+    return { code, message, next, list, ...(reason && { reason }) };
   }
   console.error(error);
   return { code: 'failed', message: 'The program failed on this request.', next: [], list: [] };

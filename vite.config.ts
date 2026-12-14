@@ -1,12 +1,10 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
-import { API_PATH, PORT } from './contracts/operations.ts';
-
-// the program's server, started beside Vite with `npm run dev:server` (docs/adr/ADR-009-the-server-part.md)
-const server = `http://127.0.0.1:${Number(process.env.DESIGN_SYSTEM_PORT) || PORT}`;
+import { API_PATH } from './contracts/operations.ts';
+import { programServer, serverUrl as server } from './scripts/program-server.ts';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), programServer()],
   server: {
     proxy: {
       [API_PATH]: {

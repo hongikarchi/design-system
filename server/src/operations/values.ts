@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { groups, type ValueChange } from '../../../contracts/operations.ts';
+import { ApiError, groups, type ValueChange } from '../../../contracts/operations.ts';
 import { refuse } from '../errors.ts';
 import { readCss } from '../project/css.ts';
 import { addDeclaration, applyEdits, removal, type Edit } from '../project/edit-css.ts';
@@ -153,7 +153,13 @@ export const updateValue = defineWrite({
     for (const change of changes) {
       const key = JSON.stringify([change.name, change.theme]);
       if (seen.has(key))
-        throw refuse('invalid_value', `${change.name} is changed twice.`, [change.name]);
+        throw new ApiError(
+          'invalid_value',
+          `${change.name} is changed twice.`,
+          [change.name],
+          [],
+          'twice',
+        );
       seen.add(key);
       const { at } = declarationOf(before, change);
       checkText(change.name, change.value);

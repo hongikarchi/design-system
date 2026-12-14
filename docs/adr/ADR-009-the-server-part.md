@@ -15,12 +15,14 @@ Status: accepted, 2026-12-14. It applies the code-manager skill's rules (`refere
 - **One registry makes an operation both ways in.** An operation is defined with `defineOperation` (reads) or `defineWrite` (writes) and named in `server/src/operations/index.ts`; the API route and the MCP tool follow from that. Input is checked with one zod schema, which is also the tool's input schema.
 - **One function writes into a project**: `Writes.run` (`server/src/write/writes.ts`). A `defineWrite` operation only works out its change; the preview, the checks on the path and on changed files, and the writing are never its own.
 - **MCP through the official SDK** (`@modelcontextprotocol/server`), without sessions, so that it follows the protocol's versions.
-- **In development** `npm run dev` starts the screens alone, as before, and `npm run dev:server` the server. Vite passes `/api/v1` on to it. Vite sets the server's own `Origin` only on a call from the page it serves itself; any other page's call keeps its `Origin`, which the server refuses.
+- **In development one command starts both.** `npm run dev` and `open-catalog.cmd` start Vite, and a Vite plugin (`scripts/program-server.ts`) starts the server with it and ends it with it. Vite passes `/api/v1` on to it. It sets the server's own `Origin` only on a call from the page it serves itself; any other page's call keeps its `Origin`, which the server refuses.
+  - The server answers which checkout it is. A second start of the same checkout shares it; with another checkout's server, or another program, at the port, the screen is told that the server is off, and never reaches the other one.
+  - `npm run dev:sample` (Vite's mode `sample`) shows the screens on sample content without a server; the browser checks build in that mode.
 
 ## Considered
 
 - The server inside `src/lib/`: the template keeps `src/` for what runs in the browser.
-- Starting the server from `npm run dev`: every worktree's Vite would ask for the one fixed port, and a screen could reach another worktree's server without saying so.
+- Starting the server by a command of its own only (as at first): the user opens the program by one double-click and works with a real folder.
 - npm workspaces: one lockfile for both, against the rule that a part builds and is tested alone.
 
 ## Consequences

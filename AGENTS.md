@@ -47,7 +47,7 @@ Each line is its own track with its own issues and branches.
 
 ## Environment
 
-Node 22.18 or newer (the tools in `scripts/` are TypeScript that Node runs directly). `npm install` (it installs `server/` too), then `npm run dev`; `npm run dev:server` beside it starts the program's server (ADR-009). The server writes into the projects linked to it: try it on temporary copies only, with `DESIGN_SYSTEM_DATA` and `DESIGN_SYSTEM_PORT` set to a folder and a port of the trial's own. The commands are the `scripts` of `package.json`. The catalogue (`/`) and the template viewer (`/templates`) are React pages served by Vite; `open-catalog.cmd` at the root starts `npm run dev`'s server and opens the catalogue by double-click (decision 3 of `docs/restructure-plan.md`). Decks still open from disk, with no install.
+Node 22.18 or newer (the tools in `scripts/` are TypeScript that Node runs directly). `npm install` (it installs `server/` too), then `npm run dev`, which starts the screens and the program's server together (ADR-009); `npm run dev:sample` shows the screens on sample content without it. The server writes into the projects linked to it: try it on temporary copies only, with `DESIGN_SYSTEM_DATA` and `DESIGN_SYSTEM_PORT` set to a folder and a port of the trial's own. The commands are the `scripts` of `package.json`. The catalogue (`/`) and the template viewer (`/templates`) are React pages served by Vite; `open-catalog.cmd` at the root starts `npm run dev`'s server and opens the catalogue by double-click (decision 3 of `docs/restructure-plan.md`). Decks still open from disk, with no install.
 
 ## Language
 

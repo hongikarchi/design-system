@@ -29,9 +29,9 @@ function freePort(): Promise<number> {
   });
 }
 
-/** Build the app and start `vite preview` on a free port. */
+/** Build the app with the sample content (src/lib/program/api.ts): no check needs the program's server. Then start `vite preview` on a free port. */
 export async function start(): Promise<{ proc: ChildProcess; url: string }> {
-  execFileSync(process.execPath, [...VITE, 'build', '--logLevel', 'error'], {
+  execFileSync(process.execPath, [...VITE, 'build', '--mode', 'sample', '--logLevel', 'error'], {
     cwd: ROOT,
     stdio: 'inherit',
   });

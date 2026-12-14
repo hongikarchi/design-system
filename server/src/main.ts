@@ -5,7 +5,8 @@ import { startServer } from './http.ts';
 import { createProgram } from './program.ts';
 
 // Starts the program's server. DESIGN_SYSTEM_PORT and DESIGN_SYSTEM_DATA give a second copy (another worktree, a trial)
-// a port and a settings folder of its own.
+// a port and a settings folder of its own. With --with-parent the server ends when the program that started it does: its
+// input closes then, also when that program was killed.
 
 /** Where the program keeps its own settings on this PC. */
 function settingsFolder(): string {
@@ -20,7 +21,9 @@ function settingsFolder(): string {
 
 const port = Number(process.env.DESIGN_SYSTEM_PORT) || PORT;
 try {
-  const { url } = await startServer(createProgram(settingsFolder()), port);
+  const { url, close } = await startServer(createProgram(settingsFolder()), port);
+  if (process.argv.includes('--with-parent'))
+    process.stdin.on('close', () => void close().finally(() => process.exit())).resume();
   console.log(`design-system: ${url} (agents: ${url}${MCP_PATH})`);
 } catch (error) {
   if ((error as NodeJS.ErrnoException).code !== 'EADDRINUSE') throw error;

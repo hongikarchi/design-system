@@ -40,7 +40,7 @@ export function readText(root: string, file: string): string | null {
   const bytes = readBytes(root, file);
   if (!bytes) return null;
   const text = textOf(bytes);
-  if (text === null) throw refuse('unreadable_file', `${file} is not UTF-8 text.`);
+  if (text === null) throw refuse('unreadable_file', `${file} is not UTF-8 text.`, [file]);
   return text;
 }
 
@@ -56,10 +56,10 @@ export function readJson(root: string, file: string): Record<string, unknown> | 
     const at = /position (\d+)/.exec(said)?.[1];
     // without a position the file ended too early
     const line = text.slice(0, at === undefined ? undefined : Number(at)).split('\n').length;
-    throw refuse('unreadable_file', `${file}:${line} is not valid JSON.`);
+    throw refuse('unreadable_file', `${file}:${line} is not valid JSON.`, [`${file}:${line}`]);
   }
   if (!json || typeof json !== 'object' || Array.isArray(json))
-    throw refuse('unreadable_file', `${file}:1 is not a JSON object.`);
+    throw refuse('unreadable_file', `${file}:1 is not a JSON object.`, [`${file}:1`]);
   return json as Record<string, unknown>;
 }
 
