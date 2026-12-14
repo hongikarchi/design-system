@@ -12,10 +12,15 @@ import { asApiError } from '../lib/program/session';
 
 /** The part or system a file belongs to: `src/lib/ui` of `src/lib/ui/topics/code.css`. */
 const folderOf = (path: string): string => path.split('/').slice(0, -1).slice(0, 3).join('/');
+/** Where lines begin, in words: the server says it as git does (`@@ -187,6 +187,6 @@`), for agents. */
+const inWords = (line: DiffLine): DiffLine => {
+  const at = line.kind === 'gap' && /^@@ -(\d+)(?:,\d+)? \+(\d+)/.exec(line.text);
+  return at ? { ...line, text: `${+at[2]! || +at[1]!}번째 줄부터` } : line;
+};
 const shown = (f: DiffFile): DiffFile =>
   f.binary
     ? { ...f, lines: [{ kind: 'gap', text: '글이 아닌 파일이라 줄을 보이지 않습니다' }] }
-    : f;
+    : { ...f, lines: f.lines.map(inWords) };
 
 /** A file under its name: its lines show when it is opened, and are read then when they were left out. */
 function Folded({ file, name, of }: { file: DiffFile; name: string; of: Change }) {
@@ -43,7 +48,7 @@ function Folded({ file, name, of }: { file: DiffFile; name: string; of: Change }
         </>
       }
     >
-      {page && <DiffView files={[{ ...file, lines: page.lines }]} layout="unified" />}
+      {page && <DiffView files={[{ ...file, lines: page.lines.map(inWords) }]} layout="unified" />}
       {error ? (
         <p className="screen__note">
           {error.message}{' '}
