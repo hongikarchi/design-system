@@ -9,8 +9,13 @@
 // trees, this matches patterns on lines of text, and the browser says which colour a text is. From `server/` it takes
 // only the answer to check and the list of value files.
 //
+// It gives two numbers. In the named places: what the styles of the code hold, the kinds SPEC lists. Everywhere: those and
+// every other text in the files, comments left out, that has the form of a colour or of a type size, whatever it is
+// there for; a colour name outside a style is not among them, since any word may be one.
+//
 // A pattern is cruder than a reader, so a difference is a question, not yet a mistake: `--list` names every one with
-// where it is, for a person to judge. Exit code 0 when at least 9 in 10 of the colours and type sizes are found.
+// where it is, for a person to judge. Exit code 0 when at least 9 in 10 of the colours and type sizes are
+// found by both measures.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -49,11 +54,35 @@ const NUMBER = String.raw`-?(?:\d+(?:\.\d+)?|\.\d+)`;
 const SIZE = new RegExp(`^${NUMBER}(?:[a-z]+|%)$`, 'i');
 
 const uses: Use[] = [];
+/** The variables type is set in, and what might be the size in one. */
+const sizeVariables = new Set<string>();
+const inVariables: { name: string; value: string; where: string }[] = [];
+/** Everything of the form of a colour or a type size, wherever it stands. */
+const anywhere: Use[] = [];
+
+function raw(text: string, at: At): void {
+  const bare = text
+    .replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g, blanked)
+    .replace(/(^|[\s;,{}()])\/\/[^\n]*/g, blanked)
+    .replace(/url\(\s*["']?#[^)]*\)|href=\\?["']#[^"']*/g, blanked);
+  for (const m of bare.matchAll(
+    /(?<![\w&/-])#([\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})(?![\w-])|(?<![\w-])(rgb|hsl)a?\([\d\s.,%/deg-]+\)/gi,
+  ))
+    anywhere.push({ kind: 'color', text: m[0], where: at(m.index) });
+  for (const m of bare.matchAll(
+    /font-?size\\?["']?\s*[:=,]\s*\\?["']?([\d.]+)(px|pt|r?em|%)?(?![\w.])/gi,
+  ))
+    if (Number(m[1]))
+      anywhere.push({ kind: 'type', text: m[1]! + (m[2] ?? 'px'), where: at(m.index) });
+}
 const blanked = (text: string): string => text.replace(/[^\n]/g, ' ');
 const kebab = (name: string): string => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
 function declaration(property: string, value: string, where: string): void {
   const bare = value.replace(/url\([^)"']*\)/gi, ' ').replace(/(["']).*?\1/g, ' " ');
+  if (/^font(-size)?$/.test(property))
+    for (const [name] of value.matchAll(/--[\w-]+|\$[\w-]+/g)) sizeVariables.add(name);
+  if (/^(--|\$)/.test(property)) inVariables.push({ name: property, value: bare, where });
   const add = (kind: Kind, text: string) => void uses.push({ kind, text, where });
   for (const [text] of bare.matchAll(/(?<![\w-])(#[\da-f]+(?![\w-])|(rgb|hsl)a?\([^()]*\))/gi))
     if (!/[$#]\{|\$/.test(text) && !text.includes(UNKNOWN)) add('color', text);
@@ -157,7 +186,8 @@ function page(text: string, at: At): void {
   ))
     declaration(
       m[1]!.toLowerCase().replace('bgcolor', 'color'),
-      m[2]!.replace(/^[\d.]+$/, '$&px'),
+      // a bare type size is pixels; one nobody could read is in a drawing's own units
+      m[2]!.replace(/^[\d.]+$/, (n) => (Number(n) < 5 ? '' : n + 'px')),
       at(m.index + 1),
     );
 }
@@ -210,6 +240,7 @@ for (const file of files) {
   if (!fs.existsSync(full) || fs.statSync(full).size > 1024 * 1024) continue;
   const text = fs.readFileSync(full, 'latin1').replace(/\r\n/g, '\n');
   read += 1;
+  raw(text, (index) => `${file}:${text.slice(0, index).split('\n').length}`);
   const at: At = (index) => `${file}:${text.slice(0, index).split('\n').length}`;
   if (/\.css$/i.test(file)) sheet(text, at);
   else if (/\.scss$/i.test(file)) sheet(text.replace(/(^|[^:])\/\/[^\n]*/g, blanked), at);
@@ -217,16 +248,26 @@ for (const file of files) {
   else script(text, at);
 }
 
+for (const { name, value, where } of inVariables) {
+  const one = /^\s*(?:(?:[a-z-]+|\d+)\s+)*(-?[\d.]+(?:[a-z]+|%))(?=$|[\s/!])/i.exec(value);
+  if (sizeVariables.has(name) && one) uses.push({ kind: 'type', text: one[1]!, where });
+}
+
 const scanned = await readCodeValues(layout);
 const browser = await launch();
 const view = await browser.newPage();
 const report: string[] = [];
 const found = { color: [0, 0], type: [0, 0], space: [0, 0] };
+const all = { color: [0, 0], type: [0, 0], space: [0, 0] };
 for (const kind of ['color', 'type', 'space'] as const) {
   const mine = uses.filter((use) => use.kind === kind);
   const theirs = scanned.values.filter((one) => one.kind === kind);
   const key = await same(view, kind, [
-    ...new Set([...mine.map((use) => use.text), ...theirs.map((one) => one.value)]),
+    ...new Set([
+      ...mine.map((use) => use.text),
+      ...anywhere.filter((use) => use.kind === kind).map((use) => use.text),
+      ...theirs.map((one) => one.value),
+    ]),
   ]);
   const counted = new Map<string, Use[]>();
   for (const use of mine) {
@@ -235,18 +276,32 @@ for (const kind of ['color', 'type', 'space'] as const) {
   }
   const listed = new Map(theirs.map((one) => [key.get(one.value)!, one]));
   const missed = [...counted].filter(([id]) => !listed.has(id));
-  const extra = [...listed].filter(([id]) => !counted.has(id)).map(([, one]) => one);
+  const broad = new Map([...counted].map(([id, list]) => [id, list[0]!]));
+  for (const use of anywhere.filter((one) => one.kind === kind)) {
+    const id = key.get(use.text);
+    if (id && !broad.has(id)) broad.set(id, use);
+  }
+  const unlisted = [...broad].filter(([id]) => !listed.has(id) && !counted.has(id));
+  const extra = [...listed].filter(([id]) => !broad.has(id)).map(([, one]) => one);
+  const marked = theirs.filter((one) => one.in_script).length;
+  all[kind] = [[...broad.keys()].filter((id) => listed.has(id)).length, broad.size];
   const places = [...counted.values()].reduce((sum, one) => sum + one.length, 0);
   const usesOf = theirs.reduce((sum, one) => sum + one.where.length, 0);
   found[kind] = [counted.size - missed.length, counted.size];
   console.log(
-    `${kind}: ${found[kind][0]} of ${counted.size} found, ${missed.length} missed; ` +
+    `${kind}: in the named places ${found[kind][0]} of ${counted.size} found; ` +
+      (kind === 'space' ? '' : `everywhere ${all[kind][0]} of ${broad.size}; `) +
+      `${marked} of ${theirs.length} listed are marked as a script's; ` +
       `${extra.length} listed that were not counted; uses ${usesOf} listed, ${places} counted`,
   );
   const few = (list: string[]) => list.slice(0, 4).join(' ') + (list.length > 4 ? ' …' : '');
   for (const [, list] of missed)
     report.push(`missed ${kind} ${list[0]!.text}  ${few(list.map((use) => use.where))}`);
-  for (const one of extra) report.push(`not counted ${kind} ${one.value}  ${few(one.where)}`);
+  for (const [, use] of unlisted) report.push(`missed elsewhere ${kind} ${use.text}  ${use.where}`);
+  for (const one of extra)
+    report.push(
+      `not counted ${one.in_script ? '(script) ' : ''}${kind} ${one.value}  ${few(one.where)}`,
+    );
   for (const [id, list] of counted) {
     const n = listed.get(id)?.where.length;
     if (n !== undefined && n !== list.length)
@@ -255,10 +310,14 @@ for (const kind of ['color', 'type', 'space'] as const) {
 }
 await browser.close();
 if (options.list && report.length) console.log('\n' + report.join('\n') + '\n');
-const [got, all] = [0, 1].map((i) => found.color[i]! + found.type[i]!) as [number, number];
-const share = all ? got / all : 1;
-console.log(
-  `${read} files read, ${scanned.skipped.length} not read whole by the program\n` +
-    `colours and type sizes: ${got} of ${all}, ${(share * 10).toFixed(1)} in 10`,
-);
-process.exitCode = share >= 0.9 ? 0 : 1;
+const share = (what: string, of: typeof found): number => {
+  const [got, total] = [0, 1].map((i) => of.color[i]! + of.type[i]!) as [number, number];
+  const part = total ? got / total : 1;
+  console.log(
+    `colours and type sizes ${what}: ${got} of ${total}, ${(part * 10).toFixed(1)} in 10`,
+  );
+  return part;
+};
+console.log(`${read} files read, ${scanned.skipped.length} not read whole by the program`);
+const shares = [share('in the named places', found), share('everywhere', all)];
+process.exitCode = shares.every((one) => one >= 0.9) ? 0 : 1;

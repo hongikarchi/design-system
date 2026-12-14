@@ -178,6 +178,9 @@ export interface CodeValue {
   value: string;
   /** Each use, as `file:line`: a line that uses it twice is there twice, so their number is how often it is used. */
   where: string[];
+  /** Every use is in a script outside its styles (what it draws with, its named colours, the SVG it writes): a
+      guess by its form and name, listed apart for a person to pick from. Absent when a style uses it too. */
+  in_script?: true;
 }
 /** `list_code_parts`. */
 export interface CodePart {
