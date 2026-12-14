@@ -175,6 +175,27 @@ try {
   );
   ok(true, 'a change made in the folder shows by itself');
 
+  // a part of the preset, with the choice of a value file once the project has several
+  const add = async () => {
+    await p.goto(url + '#project=trial-site&open=link');
+    await p.reload();
+    await p.locator('#props [data-part-add]').click();
+  };
+  await add();
+  await dialog.locator('.ui-accordion').first().waitFor();
+  await shot('part');
+  ok(
+    (await dialog.innerText()).includes('src/components/link'),
+    'a part only the preset has: the preview names its folder',
+  );
+  await dialog.locator('[data-write]').click();
+  await dialog.waitFor({ state: 'detached' });
+  await p.locator('#props [data-part-delete]').waitFor();
+  ok(
+    fs.existsSync(path.join(root, 'src/components/link/Link.tsx')),
+    'written, and the card says the project has it',
+  );
+
   // the activity
   await p.click('[data-screen-go="activity"]');
   await p.locator('.screen tbody tr').first().waitFor();

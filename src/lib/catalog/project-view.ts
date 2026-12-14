@@ -27,8 +27,10 @@ export interface WriteAsk {
   kind: 'write';
   title: string;
   danger?: boolean;
-  preview(): Promise<Preview>;
-  write(preview: string): Promise<Written>;
+  /** Whether the operation can be told which value file to write into, when the project has several. */
+  takesFile?: boolean;
+  preview(file?: string): Promise<Preview>;
+  write(preview: string, file?: string): Promise<Written>;
 }
 /** What the page around the catalogue is asked to show over it. */
 export type Ask =
@@ -55,8 +57,9 @@ export interface CatalogControl {
 }
 /** The two steps of an operation that writes, with its input. */
 export const steps = <Input>(operation: Write<Input>, input: Input) => ({
-  preview: () => operation({ ...input, dry_run: true }),
-  write: (preview: string) => operation({ ...input, preview }),
+  preview: (file?: string) => operation({ ...input, ...(file && { file }), dry_run: true }),
+  write: (preview: string, file?: string) =>
+    operation({ ...input, ...(file && { file }), preview }),
 });
 
 const { esc, icon } = UI;

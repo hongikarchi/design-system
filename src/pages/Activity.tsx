@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Banner } from '../components/banner/Banner';
-import { DiffView } from '../components/diff-view/DiffView';
 import { FirstUseEmpty } from '../components/first-use-empty/FirstUseEmpty';
 import { Link } from '../components/link/Link';
 import { Table, TableCell, TableHead, TableRow } from '../components/table/Table';
@@ -11,7 +10,7 @@ import { Tag } from '../components/tag/Tag';
 import { api, type ActivityEntry, type OperationName } from '../lib/program/api';
 import { getSession } from '../lib/program/session';
 import { useLoad } from '../lib/program/use-load';
-import { shownFiles } from './ChangeDialog';
+import { ChangedFiles } from './ChangedFiles';
 import { Failed, Reading, ScreenHead, type ScreenProps } from './ProgramScreen';
 
 const operations: Partial<Record<OperationName, string>> = {
@@ -111,12 +110,7 @@ export default function Activity({ aside }: ScreenProps) {
               </header>
               <div className="screen__part">
                 {entry.files.length ? (
-                  <DiffView
-                    key={entry.id}
-                    files={shownFiles(entry.files)}
-                    layout="unified"
-                    uncommittedLabel="커밋하지 않은 변경 있음"
-                  />
+                  <ChangedFiles key={entry.id} files={entry.files} />
                 ) : (
                   <Banner type="danger" hasAction="false">
                     바뀐 내용이 없습니다

@@ -4,27 +4,21 @@ import { useEffect, useRef, useState } from 'react';
 import { Banner } from '../components/banner/Banner';
 import { Button } from '../components/button/Button';
 import { ButtonLoading } from '../components/button-loading/ButtonLoading';
-import { DiffView } from '../components/diff-view/DiffView';
 import { Divider } from '../components/divider/Divider';
 import { List, ListItem } from '../components/list/List';
 import { Modal } from '../components/modal/Modal';
+import { Select } from '../components/select/Select';
 import { Skeleton } from '../components/skeleton/Skeleton';
 import { Tag } from '../components/tag/Tag';
 import type { WriteAsk } from '../lib/catalog/project-view';
-import type { ApiError, DiffFile, Preview } from '../lib/program/api';
+import type { ApiError, Preview } from '../lib/program/api';
 import { asApiError, getSession, readAgain } from '../lib/program/session';
 import { noteWords } from '../lib/program/words';
 import { UI } from '../lib/ui/ui';
 import { uiIcon } from '../lib/ui/react';
+import { ChangedFiles } from './ChangedFiles';
 import type { DialogProps } from './dialog';
 
-/** The files of a change as they are drawn: one that is not text says so in place of its lines. */
-export const shownFiles = (files: DiffFile[]): DiffFile[] =>
-  files.map((f) =>
-    f.binary
-      ? { ...f, lines: [{ kind: 'gap', text: '글이 아닌 파일이라 줄을 보이지 않습니다' }] }
-      : f,
-  );
 const partName = (id: string) => UI.items.get(id)?.ko ?? id;
 
 export default function ChangeDialog({
@@ -37,20 +31,25 @@ export default function ChangeDialog({
   const [preview, setPreview] = useState<Preview>();
   const [error, setError] = useState<ApiError>();
   const [writing, setWriting] = useState(false);
+  /* the value file, once the operation asked which */
+  const [file, setFile] = useState<string>();
   /* a preview that comes at once is shown at once: no flash of grey bars before it */
   const [late, setLate] = useState(false);
   const closed = useRef(false);
   const make = () => {
     setPreview(undefined);
     setError(undefined);
-    what.preview().then(
+    what.preview(file).then(
       (p) => !closed.current && setPreview(p),
       (e: unknown) => {
         if (closed.current) return;
         const why = asApiError(e);
-        /* what uses it is listed here; any other refusal is said where it was asked */
+        /* what uses it is listed here, and the value file is chosen here; any other refusal is said where it was asked */
         if (why.code === 'in_use') setError(why);
-        else refused(why);
+        else if (why.code === 'file_required' && what.takesFile) {
+          setError(why);
+          setFile(why.list[0]);
+        } else refused(why);
       },
     );
   };
@@ -70,7 +69,7 @@ export default function ChangeDialog({
   const write = async () => {
     setWriting(true);
     try {
-      const { files } = await what.write(preview!.preview);
+      const { files } = await what.write(preview!.preview, file);
       await readAgain();
       UI.toast(`파일 ${files.length}개를 썼습니다`, { type: 'success' });
       done(true);
@@ -85,6 +84,7 @@ export default function ChangeDialog({
   };
   if (!preview && !error && !late) return null;
   const inUse = error?.code === 'in_use';
+  const choosing = error?.code === 'file_required';
   const gone = error?.code === 'preview_stale' || error?.code === 'preview_unknown';
   const also = preview ? [...preview.also.values, ...preview.also.parts] : [];
   const branch = preview?.branch ?? getSession().open?.project.branch;
@@ -114,9 +114,9 @@ export default function ChangeDialog({
             <Button variant="secondary" disabled={writing} onClick={close}>
               취소
             </Button>
-            {gone ? (
+            {gone || choosing ? (
               <Button variant="primary" onClick={make}>
-                다시 미리보기
+                {choosing ? '미리보기' : '다시 미리보기'}
               </Button>
             ) : (
               <ButtonLoading
@@ -134,7 +134,15 @@ export default function ChangeDialog({
         )
       }
     >
-      {error && !inUse && (
+      {choosing && (
+        <Select
+          label="이 부품의 값을 넣을 파일"
+          options={error.list.map((f) => ({ value: f, label: f }))}
+          value={file}
+          onChange={setFile}
+        />
+      )}
+      {error && !inUse && !choosing && (
         <Banner type="danger" hasAction="false" detail={error.list.join(', ') || undefined}>
           {error.code === 'preview_stale'
             ? '미리 본 뒤 파일이 바뀌어 이 내용은 쓸 수 없습니다'
@@ -175,11 +183,7 @@ export default function ChangeDialog({
       ) : preview ? (
         <>
           <Divider type="label">바뀌는 파일 {preview.files.length}</Divider>
-          <DiffView
-            files={shownFiles(preview.files)}
-            layout="unified"
-            uncommittedLabel="커밋하지 않은 변경 있음"
-          />
+          <ChangedFiles files={preview.files} />
           {preview.notes.map((note) => (
             <p key={note.code} className="screen__note">
               {noteWords(note)}
@@ -202,7 +206,7 @@ export default function ChangeDialog({
             </>
           )}
         </>
-      ) : (
+      ) : choosing ? null : (
         <>
           <p>미리보기를 만들고 있습니다.</p>
           <Skeleton shape="text" />

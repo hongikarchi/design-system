@@ -78,6 +78,7 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 - The program writes only inside a linked project's root, and only into the places its layout names, `design-system.json` and `design-system.map.json`. It never writes outside the root, not even elsewhere in the same repository.
 - **Every write is shown before it is written.** Each operation that writes into a project's root runs in two steps:
   1. With `dry_run: true` it returns the change as a diff, the branch it would be written on, which of those files have changes not yet committed, and a `preview` id. Nothing is written.
+     A change of more than 20 files (a whole preset) names its wholly new and deleted files with how many lines each has, without the lines; a file of the project that changes is always shown with its lines.
   2. Called again with that `preview` id and the same input, it writes exactly that diff.
 - A write refuses, and writes nothing:
   - without a `preview` id (`preview_required`);

@@ -116,14 +116,26 @@ export interface DiffFile {
   uncommitted?: boolean;
   /** Not text: it has no lines to show. */
   binary?: boolean;
+  /** How many lines are not in `lines`: a change of many files names its wholly new and deleted ones without them. */
+  left_out?: number;
   lines: DiffLine[];
 }
 /** Something a person should know of a write that its diff does not show. */
 export interface Note {
   /** `css_only`: the value has no place in the mirror; `not_in_git`: git cannot bring the deleted file back; `kept`: the
       project's own content stays where the preset's differs; `comes_with`: other parts the part needs; `link_fonts`: a
-      page does not load this file yet. */
-  code: 'css_only' | 'not_in_git' | 'kept' | 'comes_with' | 'link_fonts';
+      page does not load this file yet; `not_brought`: values the preset declares under a condition, whose change there is
+      left out; `placeholders_go`: the web template's placeholder values are taken away; `design_doc`: this document
+      still says that no design system is set. */
+  code:
+    | 'css_only'
+    | 'not_in_git'
+    | 'kept'
+    | 'comes_with'
+    | 'link_fonts'
+    | 'not_brought'
+    | 'placeholders_go'
+    | 'design_doc';
   /** The sentence, in English, as an agent reads it. */
   message: string;
   /** What it names: values, files. */

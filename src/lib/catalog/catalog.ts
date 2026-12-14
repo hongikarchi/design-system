@@ -1538,6 +1538,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
         kind: 'write',
         title: `${name} ${add ? '추가' : '지우기'}`,
         danger: !add,
+        takesFile: add,
         ...(add
           ? steps(api.create_part, { project, preset: getSession().preset!.id, part: part.id })
           : steps(api.delete_part, { project, part: part.id })),

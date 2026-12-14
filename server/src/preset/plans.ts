@@ -1,6 +1,11 @@
 import { createHash } from 'node:crypto';
 import path from 'node:path';
-import { mapKinds, type MapEntries, type MapKind } from '../../../contracts/operations.ts';
+import {
+  mapKinds,
+  type MapEntries,
+  type MapKind,
+  type Note,
+} from '../../../contracts/operations.ts';
 import { refuse } from '../errors.ts';
 import { readCss } from '../project/css.ts';
 import { filesUnder, isUnder, kindOf, readBytes, readText } from '../project/files.ts';
@@ -24,6 +29,12 @@ import { needsOf } from './closure.ts';
 import { versionOf, type OpenPreset, type PresetPart, type Sent } from './presets.ts';
 
 /* What `create_part` and `create_design_system` write (docs/SPEC.md, "Presets"). */
+
+const note = (code: Note['code'], message: string, list: string[]): Note => ({
+  code,
+  message,
+  list,
+});
 
 const sha = (data: Buffer | string): string => createHash('sha256').update(data).digest('hex');
 
@@ -97,15 +108,25 @@ class Taking {
     this.changes.set(RECORD_FILE, { path: RECORD_FILE, after: record });
   }
 
-  notes(): string[] {
-    const notes = this.kept.length
-      ? [`The project's own files are kept; the preset has others there: ${this.kept.join(', ')}.`]
+  notes(): Note[] {
+    const notes: Note[] = this.kept.length
+      ? [
+          note(
+            'kept',
+            `The project's own files are kept; the preset has others there: ${this.kept.join(', ')}.`,
+            this.kept,
+          ),
+        ]
       : [];
     const page = readText(this.root, 'index.html') ?? '';
     for (const { kind, to } of this.taken) {
       const served = to.replace(/^public\//, '');
       if (kind === 'fonts' && to.endsWith('.css') && this.changes.has(to) && !page.includes(served))
-        notes.push(`The page does not load the fonts yet: link /${served} in its HTML.`);
+        notes.push(
+          note('link_fonts', `The page does not load the fonts yet: link /${served} in its HTML.`, [
+            `/${served}`,
+          ]),
+        );
     }
     return notes;
   }
@@ -169,9 +190,12 @@ export async function planPart(
   for (const file of [...needs.parts.flatMap((part) => part.files), ...needs.files])
     taking.put(file);
   taking.clear();
-  const notes: string[] = [];
+  const notes: Note[] = [];
   const others = needs.parts.slice(1).map((part) => part.id);
-  if (others.length) notes.push(`It needs these parts, which come with it: ${others.join(', ')}.`);
+  if (others.length)
+    notes.push(
+      note('comes_with', `It needs these parts, which come with it: ${others.join(', ')}.`, others),
+    );
   for (const part of keptParts) {
     const differs = part.files.filter((file) => {
       const there = readBytes(root, file.to);
@@ -179,7 +203,11 @@ export async function planPart(
     });
     if (differs.length)
       notes.push(
-        `It needs ${part.id}. The project's own is kept, and it is not the same as the preset's: ${differs.map((file) => file.to).join(', ')}.`,
+        note(
+          'kept',
+          `It needs ${part.id}. The project's own is kept, and it is not the same as the preset's: ${differs.map((file) => file.to).join(', ')}.`,
+          differs.map((file) => file.to),
+        ),
       );
   }
 
@@ -201,7 +229,11 @@ export async function planPart(
     taking.changes.set(file.file, { path: file.file, after: brought.text });
     if (brought.left.length)
       notes.push(
-        `These values change under a condition in the preset, which is not brought: ${brought.left.join(', ')}.`,
+        note(
+          'not_brought',
+          `These values change under a condition in the preset, which is not brought: ${brought.left.join(', ')}.`,
+          brought.left,
+        ),
       );
     const after = readValues(
       files.map((one) =>
@@ -224,7 +256,13 @@ export async function planPart(
     if (next) {
       taking.changes.set(WEB_MIRROR, { path: WEB_MIRROR, after: next.text });
       if (next.left.length)
-        notes.push(`In the CSS only, with no place in ${WEB_MIRROR}: ${next.left.join(', ')}.`);
+        notes.push(
+          note(
+            'css_only',
+            `In the CSS only, with no place in ${WEB_MIRROR}: ${next.left.join(', ')}.`,
+            next.left,
+          ),
+        );
     }
   }
   const different = needs.known
@@ -233,7 +271,13 @@ export async function planPart(
       ({ name, resolved }) => `${name} (${known.get(name)!.resolved}; the preset's is ${resolved})`,
     );
   if (different.length)
-    notes.push(`Values the project has already are kept as they are: ${different.join(', ')}.`);
+    notes.push(
+      note(
+        'kept',
+        `Values the project has already are kept as they are: ${different.join(', ')}.`,
+        different.map((one) => one.split(' ')[0]!),
+      ),
+    );
 
   const entries = entriesOf(preset, taking.taken);
   await taking.record(entries);
@@ -278,9 +322,13 @@ function needNoDesignSystem(project: ProjectLayout): void {
     throw refuse('has_design_system', 'The project has a design system already.');
 }
 /** What the program writes nowhere but a person should: outside the places of a design system. */
-const toDo = (root: string, name: string): string[] =>
+const toDo = (root: string, name: string): Note[] =>
   /^Design system: not set\b/m.test(readText(root, 'docs/DESIGN.md') ?? '')
-    ? [`docs/DESIGN.md still says "Design system: not set": ${name}.`]
+    ? [
+        note('design_doc', `docs/DESIGN.md still says "Design system: not set": ${name}.`, [
+          'docs/DESIGN.md',
+        ]),
+      ]
     : [];
 
 /** The web template's places with no values in them yet, ready for `create_value` and `create_part`. */
@@ -295,7 +343,11 @@ export function planEmpty(project: ProjectLayout): Plan {
   const notes = toDo(root, 'say there that the project has its own');
   if (project.layout === 'web')
     notes.unshift(
-      "The web template's placeholder values go; what uses them shows without them until values of the same names are added.",
+      note(
+        'placeholders_go',
+        "The web template's placeholder values go; what uses them shows without them until values of the same names are added.",
+        [WEB_VALUES],
+      ),
     );
   return { changes, places: Object.values(WEB_PLACES), notes };
 }

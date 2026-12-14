@@ -57,6 +57,10 @@ const notes: Record<Note['code'], string> = {
   kept: '이름은 같고 내용이 달라 프로젝트의 것을 그대로 둡니다',
   comes_with: '이 부품에 필요해 함께 들어옵니다',
   link_fonts: '페이지가 이 글꼴 파일을 아직 불러오지 않습니다. HTML에 넣으세요',
+  not_brought: '조건(화면 폭 같은)에 따라 달라지는 부분은 가져오지 않는 값',
+  placeholders_go:
+    '임시 값이 사라집니다. 그 값을 쓰던 곳은 같은 이름의 값을 더할 때까지 값 없이 보입니다',
+  design_doc: '문서에 아직 디자인 시스템이 없다고 적혀 있습니다. 그 줄을 고치세요',
 };
 /** What a note of a preview says on the screen. */
 export const noteWords = ({ code, list, message }: Note): string =>
