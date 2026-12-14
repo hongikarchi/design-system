@@ -8,8 +8,8 @@ import { checkMap, MAP_FILE } from '../project/layout.ts';
 import type { PresetFolder } from './presets.ts';
 
 /* What a preset held at the version a project took (docs/SPEC.md, "A newer version of a preset"). It tells a value the
-   project changed from one the preset changed since. Read from the history of the preset's repository; without one
-   (the packed program, issue #68) nothing is known of it, and everything in doubt stays the project's. */
+   project changed from one the preset changed since. Read from the history of the preset's repository, or from what the
+   packed program brings of it; without either nothing is known, and everything in doubt stays the project's. */
 
 export interface Old {
   /** The value files, by path from the preset's root. */

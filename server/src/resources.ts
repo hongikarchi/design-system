@@ -9,7 +9,7 @@ const packed = isSea();
 const beside = path.dirname(process.execPath);
 const inApp = process.platform === 'darwin' ? path.join(beside, '..', 'Resources') : beside;
 
-/** The preset's folder: a git repository with its history, from which an older version's values are read. */
+/** The preset's folder: a git repository, from which an older version's values are read too (project/git.ts). */
 export const PRESET = packed
   ? path.join(inApp, 'preset')
   : path.resolve(import.meta.dirname, '..', '..');

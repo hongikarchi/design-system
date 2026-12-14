@@ -87,7 +87,7 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 | A part or file the preset renamed or moved without changing it | comes at its new place; the old one is handled as dropped. One renamed and changed at once counts as dropped and new |
 | A part or file the project took out | stays out and is named once, unless a part the project has needs it now |
 
-- Which values the project changed is told by what the preset held at the version the project took, read from the history of the preset's repository. Where that history is not at hand, every value in doubt counts as the project's: its file stays, and the note names it. The packed program has to bring that history with it (issue #68).
+- Which values the project changed is told by what the preset held at the version the project took, read from the history of the preset's repository. Where that history is not at hand, every value in doubt counts as the project's: its file stays, and the note names it. The packed program brings what it needs of that history with it (issue #68).
 - The record then holds the new version; a file that stays keeps the version and hash it was taken at (`commit` at the file), so that the next update knows it as changed. `source.preset` names the preset.
 - An update broken off by the program or the PC ending is finished by running it again: files that already hold the new content are taken as they are.
 

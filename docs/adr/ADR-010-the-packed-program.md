@@ -1,6 +1,6 @@
 # ADR-010 How the program is packed
 
-Status: accepted, 2026-12-14, for building; nothing is published yet. It carries out ADR-003 (a desktop program, built as AccountSwitch is) and ADR-006 (files on GitHub Releases, no paid signing). What publishing still needs is the user's, below.
+Status: accepted, 2026-12-14. It carries out ADR-003 (a desktop program, built as AccountSwitch is) and ADR-006 (files on GitHub Releases, no paid signing). The name, the first release and the updates on macOS are the user's decisions of the same day (issue #68).
 
 ## Context
 
@@ -14,20 +14,18 @@ Status: accepted, 2026-12-14, for building; nothing is published yet. It carries
 - **Closing the window ends the program.** No tray or menu bar icon and no start with the PC: an agent that finds the program closed asks the person to open it (SPEC, "Installing and running").
 - **One copy per settings folder**; a second start brings the first one's window forward.
 - **The server ends with the window, however that ends.** It stops when its input closes, which the system also does for a killed window, and first finishes a write that has begun.
-- **The preset is packed as a git repository**: the files its map names, checked out, and every commit up to the one that was built. The code reads it as it reads this repository. The files under `examples/` are left out of it (ADR-006: no project's content). It is about 8 MB.
+- **The preset is packed as a git repository** of its own (`scripts/program/pack-preset.ts`): the files its map names, checked out, and for every earlier version the map and the value files of that time, which is all an update asks of it. Each version is found by the commit it had here. The commits themselves are not packed: they name people and their mail addresses, and what else was worked on. It is about 5 MB.
 - **The page asks the window for one thing only**, the system's folder dialog (`src/lib/program/shell.ts`). Any address other than the program's own opens in the person's browser.
 - **Where things lie.** The installation is `%LOCALAPPDATA%\DesignSystem.App` or the app bundle; the person's settings are `%LOCALAPPDATA%\design-system` or `~/Library/Application Support/design-system`, the same as when the program runs from the repository. Installing, updating and removing leave the settings alone.
-- **Updates on Windows** are Velopack's: the program looks at this repository's latest release, fetches it, and puts it in place after it was closed.
-- **The workflow `release.yml` is started by hand** and keeps its files with the run. It has no right to publish.
-
-## What publishing needs from the user
-
-1. The yes to publish, and from then on a version tag per release, as ADR-006 says. The workflow then gets the publishing steps and the right to write releases.
-2. For updates on macOS (Sparkle): a key pair made for this program. The private half becomes a repository secret that the user enters; the public half goes into the app. Until then a Mac is updated by downloading the program again.
+- **Updates** are Velopack's on Windows and Sparkle's on macOS: the program looks at this repository's latest release, fetches it, and puts it in place after it was closed.
+- **The key of the macOS updates** is this program's own. The app holds the public half (`desktop/mac/sparkle-public-key.txt`); the private half is the repository secret `SPARKLE_PRIVATE_KEY`, and its lasting copy is in the user's 키 tab (`secret-store` skill) as `DESIGN_SYSTEM_SPARKLE_KEY`. Without it no installed Mac can be updated again.
+- **A release is a version tag on `main`** (`release.yml`): the Windows and the macOS job build, check and only read; one last job, the only one that may write and that sees the key, gives out everything at once, so that the latest release never lacks the update list of one system. Started by hand the workflow gives out nothing. The text of a release is `docs/releases/<version>.md`.
+- **What is given out is looked through as it is packed** (`scripts/check/packed-files.ts`), and carries the licences of what it contains (`THIRD-PARTY-NOTICES.txt`).
 
 ## Considered
 
 - The preset's earlier values as a table made when the program is built: smaller, but a second way to read the same thing, and it could disagree with the history.
+- The preset with this repository's whole history, as first built: it gave out the addresses of those who committed here.
 - Git inside the program: some 100 MB for what everyone who has a cloned repository has already. Without git the program says that it is missing (`git_missing`).
 - Electron: one window program for both systems, at about 100 MB and a browser of its own to keep up to date.
 

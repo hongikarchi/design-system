@@ -1,15 +1,34 @@
 name: Release
 
-# Builds the program for Windows and macOS and keeps the files with the run, for 14 days. Started by hand only: nothing
-# is released and no tag starts it. What publishing needs first is in docs/adr/ADR-010-the-packed-program.md.
+# Builds the program for Windows and macOS, opens both and looks through their files. A version tag on main (v0.1.0, as
+# in package.json) then gives them out as a GitHub release, with the text docs/releases/<version>.md, and installed
+# copies update themselves from it (docs/adr/ADR-006, ADR-010). Started by hand it gives out nothing: the files stay with
+# the run for 14 days.
 on:
+  push:
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: test -f "docs/releases/$(jq -r .version package.json).md"
+      - if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          test "$TAG" = "v$(jq -r .version package.json)"
+          git merge-base --is-ancestor HEAD origin/main
+
   windows:
+    needs: version
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
@@ -25,7 +44,8 @@ jobs:
             server/package-lock.json
       - run: npm ci
       - run: npm run check
-      - run: node scripts/program/build-windows.ts --installer
+      - run: node scripts/program/build-windows.ts --installer --after-release
+      - run: node scripts/check/packed-files.ts release/windows/app
       # the machine's own screen is narrower than the window
       - run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
       - run: node scripts/check/packed-program.ts --shots
@@ -42,8 +62,11 @@ jobs:
           path: |
             release/windows/installer/*-Setup.exe
             release/windows/installer/*-Portable.zip
+            release/windows/installer/*.nupkg
+            release/windows/installer/releases.win.json
 
   mac:
+    needs: version
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
@@ -59,6 +82,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: node scripts/program/build-mac.ts
+      - run: node scripts/check/packed-files.ts "release/mac/Design System.app"
 
       # As Finder opens it: the window comes, the server answers with the preset it brought, and nothing stays behind.
       - name: Open the app once
@@ -91,6 +115,7 @@ jobs:
           for i in $(seq 20); do pgrep -f design-system-server > /dev/null || break; sleep 1; done
           if pgrep -fl 'design-system-server|DesignSystem'; then echo "still running"; exit 1; fi
           codesign --verify --deep --strict "release/mac/Design System.app"
+      - run: node scripts/check/mac-update.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -104,3 +129,37 @@ jobs:
           path: |
             release/mac/DesignSystem.dmg
             release/mac/DesignSystem-mac.zip
+
+  # The only job that may write, and the only one that sees the key. It installs nothing. Everything appears at once, so
+  # that the latest release is never without the update list of one of the two systems.
+  publish:
+    if: github.ref_type == 'tag'
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: DesignSystem-windows
+          path: release/windows
+      - uses: actions/download-artifact@v5
+        with:
+          name: DesignSystem-mac
+          path: release/mac
+      - run: node scripts/program/appcast.ts
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" --verify-tag --title "Design System ${TAG#v}" --notes-file "docs/releases/${TAG#v}.md" \
+            release/windows/*-Setup.exe release/windows/*-Portable.zip \
+            release/windows/DesignSystem.App-"${TAG#v}"-*.nupkg release/windows/releases.win.json \
+            release/mac/DesignSystem.dmg release/mac/DesignSystem-mac.zip release/mac/appcast.xml

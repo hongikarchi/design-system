@@ -217,7 +217,7 @@ try {
     `the preset knows its version: ${preset!.version.slice(0, 7)}`,
   );
 
-  // an older version of the preset: its values are read from the history that is packed
+  // an older version of the preset: its values are packed with it (pack-preset.ts)
   const older = execFileSync(
     'git',
     ['-C', ROOT, 'log', '-2', '--format=%H', '--', 'src/tokens/ui/tokens.raw.css'],
@@ -229,7 +229,7 @@ try {
       '-C',
       path.join(path.dirname(exe), 'program/preset'),
       'show',
-      `${older}:src/tokens/ui/tokens.raw.css`,
+      `refs/versions/${older}:src/tokens/ui/tokens.raw.css`,
     ],
     { encoding: 'utf8' },
   );

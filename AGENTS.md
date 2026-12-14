@@ -24,7 +24,7 @@ Each line is its own track with its own issues and branches.
 | Drawing system: marks and rules on drawings | `src/lib/drawing/` |
 | Layout system: frames, grid, type roles and parts of a page or deck, and the page templates built on it | `src/lib/layout/`, `src/lib/templates/` |
 | The program's server: the API and the MCP tools (ADR-009) | `server/`; the shapes it shares with the screens: `contracts/operations.ts` |
-| The program as it is installed: its window on Windows and macOS, and how it is packed (ADR-010) | `desktop/windows/`, `desktop/mac/`, `scripts/program/`, `.github/workflows/release.yml` |
+| The program as it is installed: its window on Windows and macOS, and how it is packed (ADR-010) | `desktop/windows/`, `desktop/mac/`, `scripts/program/`, `.github/workflows/release.yml`; the text of each release: `docs/releases/` |
 | The one set of fonts | `public/fonts/` |
 | The way of making a page from the systems | `docs/making-a-page.md` |
 | Examples: real pages built that way. Their content comes from the project's own repository and session; this repository does not invent it | `examples/<project>/` |
