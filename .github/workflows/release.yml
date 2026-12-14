@@ -26,6 +26,8 @@ jobs:
         run: |
           test "$TAG" = "v$(jq -r .version package.json)"
           git merge-base --is-ancestor HEAD origin/main
+          # a text that is still a draft goes to nobody
+          ! grep -nE 'DRAFT|【' "docs/releases/${TAG#v}.md"
 
   windows:
     needs: version
