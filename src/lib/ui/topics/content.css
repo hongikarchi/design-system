@@ -753,7 +753,7 @@ dialog.ui-photo-viewer[open] {
    and lying pages line up. The small size is a thumbnail, its long side that of the comment's photos (4.5rem),
    without the name line; the usual size is three of them (13.5rem), large enough to show how a page is laid
    out. The picture is fitted whole, never cropped. Under it the name, cut short with an ellipsis so that it
-   never widens the page, and the pages. Hover darkens the hairline, as the comment's photos do; focus is the
+   never widens the page, at weight 500, and the pages. Hover darkens the hairline, as the comment's photos do; focus is the
    system's ring. */
 .ui-page-preview {
   --_ratio: 210 / 297;
@@ -779,7 +779,7 @@ dialog.ui-photo-viewer[open] {
   aspect-ratio: var(--_ratio);
   overflow: hidden;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line-2);
+  border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-s);
   transition: border-color var(--motion-fast);
 }
@@ -812,9 +812,11 @@ dialog.ui-photo-viewer[open] {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-weight: 500;
 }
 .ui-page-preview__pages {
   flex: none;
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink-3);
 }
 

@@ -22,7 +22,7 @@ test('every variant is the registry markup: the year, the twelve months, this mo
 
 test('the year shown follows the chosen month unless given', () => {
   expect(renderToStaticMarkup(<MonthPicker defaultValue="2025-03" now="2026-12" />)).toContain(
-    '<b class="ui-mono">2025</b>',
+    '<b class="ui-tabular">2025</b>',
   );
   expect(renderToStaticMarkup(<MonthPicker value="2025-03" year={2027} />)).toContain(
     'data-year="2027"',

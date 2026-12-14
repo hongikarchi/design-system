@@ -514,7 +514,7 @@ export const content: Topic = {
       tokens: [
         'color/surface',
         'color/ink-3',
-        'color/line-2',
+        'color/line',
         'type/label',
         'space/2',
         'radius/s',
