@@ -4,9 +4,12 @@
    Right: the pressed element: its properties, the values it follows, and every variant of it.
    Left bottom: the theme. The whole set of values is edited under "색, 글자, 간격" in the canvas.
    The page says each thing once; what explains an element sits on the right, not in the cell.
+   With a project open (address parameter project=<id>; ADR-008) the same page is the program: each card says whether
+   the project has the part, the values are the project's, the right side adds the project's facts and its writes go
+   through the change dialog. What it shows of the project is project-view.ts; with none open nothing below differs.
    Nothing here is needed to use a component elsewhere.
    Address parameters, after "?" or "#":
-     topic=<id>  q=<words>  open=<item id>  theme=<id>  view=list  side=changes  print=1  big=<template item id>[/<frame>]
+     project=<id>  topic=<id>  q=<words>  open=<item id>  theme=<id>  view=list  side=changes  print=1  big=<template item id>[/<frame>]
    A layout item is a real page in a .layout-stage (src/lib/catalog/layout/sample.ts); UI.lay.watch fits every
    stage once it has a size. A page template opens large in the dialog #big, with its frame, grid and slots. */
 
@@ -21,6 +24,33 @@ import {
 } from '../ui/ui';
 import { Layout, type Frame } from '../layout/layout';
 import { treeMove } from '../ui/tree-keys';
+import {
+  addDiff,
+  addPart,
+  deleteDiff,
+  deletePart,
+  partOf,
+  partsOf,
+  valueOf,
+  valuesDiff,
+  writeValues,
+  writtenOf,
+  type Edits,
+} from '../program/open-project';
+import { projects } from '../program/sample';
+import {
+  cardTag,
+  footHTML,
+  headHTML,
+  opens,
+  overviewHTML,
+  partHTML,
+  requests,
+  usedByHTML,
+  valueHTML,
+  type CatalogHost,
+  type ChangeRequest,
+} from './project-view';
 
 type Token = TokenGroup['items'][number];
 interface Group {
@@ -30,8 +60,9 @@ interface Group {
 let started = false;
 
 /** Fills the catalogue page's regions (#app, #rail, #side, #bar, #canvas, #sheet, #dict, #insp, which
-    src/pages/Catalog.tsx renders) from the registry and wires them. Runs once; a second call does nothing. */
-export function startCatalog(): void {
+    src/pages/Catalog.tsx renders) from the registry and wires them. Runs once; a second call does nothing. `host`
+    shows the change dialog of an open project's writes. */
+export function startCatalog(host: CatalogHost): void {
   if (started) return;
   started = true;
   const { $, $$, on, esc, icon } = UI;
@@ -51,7 +82,11 @@ export function startCatalog(): void {
     q: params.get('q') || '',
     view: params.get('view') === 'list' ? 'list' : 'cells',
     used: params.get('used') === '1',
+    /* the open project; null is the catalogue alone */
+    project: projects.find((x) => opens(x) && x.id === params.get('project')) ?? null,
     sel: null as string | null,
+    /* the chosen value, in an open project */
+    val: null as string | null,
     p: {} as Props,
     pvZoom: 'fit',
     side: params.get('side') === 'changes' ? 'changes' : 'tree',
@@ -66,12 +101,17 @@ export function startCatalog(): void {
     { id: 'terms', ko: '용어' },
     { id: 'templates', ko: '템플릿' },
   ];
-  /* a theme is a file under src/tokens/ui/themes/, imported by src/pages/catalog.css */
+  /* the themes a person chooses between. A theme is a file under src/tokens/ui/themes/, imported by
+     src/pages/catalog.css; `sample` is one more, for the checks of the re-skin, and is not offered */
   const THEMES = [
     { id: 'default', ko: '밝게', glyph: 'sun' },
     { id: 'dark', ko: '어둡게', glyph: 'moon' },
-    { id: 'sample', ko: '견본', glyph: 'layers' },
   ];
+
+  /* how wide the two columns can be made, in pixels, and what always stays for the cards between them: one whole card
+     and the bar over it */
+  const WIDTHS = { side: { min: 200, max: 480 }, insp: { min: 280, max: 640 } };
+  const MIDDLE = 340;
 
   /* how a property and its values are said in Korean; an item can add its own in item.labels */
   const PROPS: Record<string, string> = {
@@ -164,6 +204,12 @@ export function startCatalog(): void {
     (it.labels && (it.labels[`${k}.${v}`] || it.labels[v])) || VALUES[v] || UI.figmaWord(v);
 
   const allTokens = UI.tokenGroups.flatMap((g) => g.items);
+  /* an open project shows the values its own files declare */
+  const shownTokens = () =>
+    state.project
+      ? allTokens.filter((t) => valueOf(state.project!.id, UI.cssVar(t.path)))
+      : allTokens;
+  const byCss = new Map(allTokens.map((t) => [UI.cssVar(t.path), t.path]));
   const token = (path: string): Token | undefined => allTokens.find((t) => t.path === path);
   const topicOf = (it: Item) => UI.topics.find((t) => t.id === it.topic)!;
   const groupOf = (t: { group?: string }) =>
@@ -259,7 +305,7 @@ export function startCatalog(): void {
         : '';
     };
     side.innerHTML = `<div class="pane" data-pane="tree">
-        <div class="pane__head"><b>디자인 시스템</b></div>
+        <div class="pane__head" id="projHead">${headHTML(state.project)}</div>
         <label class="find" data-tour="search" data-part="search-bar">${icon('search')}<input type="search" id="q" placeholder="이름이나 생김새로 찾기" aria-label="이름이나 생김새로 찾기" autocomplete="off"><output id="hits" for="q"></output><kbd>/</kbd></label>
         <div class="tree" id="tree" data-part="tree-view" role="tree" aria-label="주제" data-tour="tree">
           <button type="button" class="tree__row tree__row--top" role="treeitem" aria-level="1" tabindex="0" data-topic="all">${icon('grid')}<span class="tree__n">전체</span><i>${UI.countWords(UI.items.size)}</i></button>
@@ -270,18 +316,20 @@ export function startCatalog(): void {
       <div class="pane" data-pane="changes" hidden>
         <div class="pane__head"><b>변경</b><span class="ui-mono" id="chCount"></span></div>
         <div class="changes" id="changes"></div>
-        <div class="pane__foot">
+        <div class="pane__foot" id="themeFoot">
           <label class="ui-label" for="themeName">테마 이름</label>
           <input class="ui-input" id="themeName" data-part="text-field" value="my-project" spellcheck="false">
           ${UI.button({ variant: 'primary', label: '테마 파일로 받기', icon: 'start', glyph: 'download' }).replace('<button', '<button data-export="css"')}
           <div class="pane__pair">${UI.button({ label: '전부 되돌리기', size: 's', variant: 'ghost' }).replace('<button', '<button data-reset')}</div>
         </div>
+        <div class="pane__foot" id="projFoot" hidden>${footHTML()}</div>
       </div>`;
 
     bar.innerHTML = `<button type="button" class="tb" id="sideBtn" aria-pressed="true" title="왼쪽 판">${icon('panel-left')}<span class="ui-vh">왼쪽 판</span></button>
+      <span class="bar__proj" id="barProj"></span>
       <nav class="crumb" id="crumb" data-part="breadcrumb" aria-label="지금 보는 곳"></nav>
       <span class="bar__gap"></span>
-      <label class="ui-switch bar__used" title="이 사전 화면이 실제로 쓰는 부품만 보기"><input type="checkbox" role="switch" id="usedSw"${state.used ? ' checked' : ''}><span class="ui-switch__track"></span><span>쓰는 것만</span></label>
+      <label class="ui-switch bar__used" title="이 사전 화면이 실제로 쓰는 부품만 보기"><input type="checkbox" role="switch" id="usedSw"${state.used ? ' checked' : ''}><span class="ui-switch__track"></span><span id="usedKo">쓰는 것만</span></label>
       ${seg(
         'views',
         '보기',
@@ -293,6 +341,15 @@ export function startCatalog(): void {
       )}
       <button type="button" class="tb" id="inspBtn" aria-pressed="true" title="오른쪽 판">${icon('panel-right')}<span class="ui-vh">오른쪽 판</span></button>`;
 
+    app.insertAdjacentHTML(
+      'beforeend',
+      (['side', 'insp'] as const)
+        .map(
+          (w) =>
+            `<span class="ui-split-view__divider edge" data-edge="${w}" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="${w}" aria-label="${w === 'side' ? '왼쪽' : '오른쪽'} 판 너비" aria-valuemin="${WIDTHS[w].min}" aria-valuemax="${WIDTHS[w].max}"></span>`,
+        )
+        .join(''),
+    );
     insp.innerHTML = `<div class="insp__head"><b>속성</b></div><div class="insp__body" id="props"></div>`;
     document.body.insertAdjacentHTML(
       'beforeend',
@@ -386,6 +443,9 @@ export function startCatalog(): void {
     );
   };
   UI.usedHere = () => [...used].sort();
+  /* what the switch in the bar keeps: the parts in use here, or with a project open the ones it has */
+  const inside = new Set<string>();
+  const kept = () => (state.project ? inside : used);
 
   /* ---------- filter and search ---------- */
 
@@ -455,15 +515,34 @@ export function startCatalog(): void {
     const ids: string[] = [];
     $$('.cell[data-id]', sheet).forEach((c) => {
       const id = c.dataset.id!,
-        ok = (!state.used || used.has(id)) && (searching ? match(id) : inView(c.dataset.topic));
+        ok = (!state.used || kept().has(id)) && (searching ? match(id) : inView(c.dataset.topic));
       c.hidden = !ok;
       if (ok) ids.push(id);
     });
     shown = ids.length;
+    /* with a project open a search finds its values too */
+    const own = new Set(shownTokens().map((t) => t.path));
+    const named = (t: Token) => {
+      const text = `${t.ko} ${UI.cssVar(t.path)}`.toLowerCase();
+      return words.every((w) => text.includes(w));
+    };
+    let rows = 0;
+    $$('#values .trow', sheet).forEach((r) => {
+      const t = token(r.dataset.path!)!;
+      r.hidden = !own.has(t.path) || (searching && !!state.project && !named(t));
+      if (!r.hidden) rows += 1;
+    });
+    $$('#values .val__g', sheet).forEach((g) => {
+      g.hidden = !$('.trow:not([hidden])', g);
+    });
+    const valuesFound = searching && !!state.project && rows > 0;
+    if (valuesFound) shown += rows;
     $$('.frame', sheet).forEach((f) => {
       f.hidden =
         f.dataset.frame === 'values'
-          ? searching || !(state.topic === 'all' || state.topic === 'values')
+          ? searching
+            ? !valuesFound
+            : !(state.topic === 'all' || state.topic === 'values')
           : !$('.cell:not([hidden])', f);
     });
     /* with "쓰는 것만" on, every count says how many are in use */
@@ -472,7 +551,7 @@ export function startCatalog(): void {
         all = $$('.cell', f);
       if (n && all.length)
         n.innerHTML = UI.countWords(
-          state.used ? all.filter((c) => used.has(c.dataset.id!)).length : all.length,
+          state.used ? all.filter((c) => kept().has(c.dataset.id!)).length : all.length,
         );
     });
     // a tree row's count is shown as digits and read with its words (UI.countWords)
@@ -481,7 +560,7 @@ export function startCatalog(): void {
         n = $('i', r);
       if (t && n)
         n.innerHTML = UI.countWords(
-          state.used ? t.items.filter((i) => used.has(i.id)).length : t.items.length,
+          state.used ? t.items.filter((i) => kept().has(i.id)).length : t.items.length,
         );
     });
     // a system row counts the parts of its topics, in use or all
@@ -492,18 +571,18 @@ export function startCatalog(): void {
         n = $('i', r);
       if (n)
         n.innerHTML = UI.countWords(
-          state.used ? items.filter((i) => used.has(i.id)).length : items.length,
+          state.used ? items.filter((i) => kept().has(i.id)).length : items.length,
         );
     });
     const allN = $('.tree__row[data-topic="all"] > i', side);
-    if (allN) allN.innerHTML = UI.countWords(state.used ? used.size : UI.items.size);
+    if (allN) allN.innerHTML = UI.countWords(state.used ? kept().size : UI.items.size);
     $$('.tree__g', side).forEach((g) => {
       const n = $('.tree__head > i', g),
         topicsIn = $$('.tree__node', g);
       if (n)
         n.innerHTML = UI.countWords(
           state.used
-            ? topicsIn.filter((t) => $$('[data-leaf]', t).some((l) => used.has(l.dataset.leaf!)))
+            ? topicsIn.filter((t) => $$('[data-leaf]', t).some((l) => kept().has(l.dataset.leaf!)))
                 .length
             : topicsIn.length,
         );
@@ -521,7 +600,7 @@ export function startCatalog(): void {
       let any = false;
       $$('[data-leaf]', n).forEach((l) => {
         l.hidden =
-          (searching && !keep.has(l.dataset.leaf!)) || (state.used && !used.has(l.dataset.leaf!));
+          (searching && !keep.has(l.dataset.leaf!)) || (state.used && !kept().has(l.dataset.leaf!));
         if (!l.hidden) any = true;
       });
       n.hidden = (searching || state.used) && !any;
@@ -555,7 +634,7 @@ export function startCatalog(): void {
     byId('crumb').innerHTML = searching
       ? `<span>찾기</span><b>${esc(state.q)}</b><i class="ui-mono">${shown}</i>`
       : state.topic === 'values'
-        ? `<button type="button" data-topic="all">전체</button><b>색, 글자, 간격</b><i class="ui-mono">${allTokens.length}</i>`
+        ? `<button type="button" data-topic="all">전체</button><b>색, 글자, 간격</b><i class="ui-mono">${shownTokens().length}</i>`
         : t
           ? `<button type="button" data-topic="all">전체</button><button type="button" data-topic="sys:${t.system || 'ui'}">${esc(viewName('sys:' + (t.system || 'ui'))[0])}</button><button type="button" data-topic="grp:${t.system || 'ui'}:${groupOf(t).id}">${groupOf(t).ko}</button><b>${esc(t.ko)}</b><i class="ui-mono">${shown}</i>`
           : state.topic.startsWith('sys:')
@@ -564,7 +643,15 @@ export function startCatalog(): void {
               ? `<button type="button" data-topic="all">전체</button><button type="button" data-topic="sys:${state.topic.split(':')[1]}">${esc(viewName(state.topic)[0])}</button><b>${esc(viewName(state.topic)[1])}</b><i class="ui-mono">${shown}</i>`
               : `<b>전체</b><i class="ui-mono">${shown}</i>`;
 
+    const n = UI.countWords(shownTokens().length);
+    $$('.tree__row[data-topic="values"] > i, [data-frame="values"] .frame__label > i').forEach(
+      (x) => {
+        x.innerHTML = n;
+      },
+    );
+
     const p = new URLSearchParams();
+    if (state.project) p.set('project', state.project.id);
     if (state.topic !== 'all') p.set('topic', state.topic);
     if (state.q) p.set('q', state.q);
     if (state.view === 'list') p.set('view', 'list');
@@ -610,7 +697,8 @@ export function startCatalog(): void {
     canvas.scrollTop = 0;
     /* the panel never keeps an element from outside the new view */
     const sel = state.sel ? UI.items.get(state.sel) : undefined;
-    if (!sel || !inView(sel.topic, id)) select(null);
+    /* with a project open, 전체 with nothing chosen is its 개요 */
+    if (!sel || !inView(sel.topic, id) || (state.project && id === 'all')) select(null);
   };
   const setQuery = (text: string) => {
     state.q = text;
@@ -700,6 +788,15 @@ export function startCatalog(): void {
   const renderProps = () => {
     const box = byId('props'),
       it = state.sel ? UI.items.get(state.sel) : undefined;
+    const open = state.project;
+    if (open && state.val) return renderValue();
+    if (open && !it && state.topic === 'all') {
+      box.innerHTML = overviewHTML(
+        open,
+        shownTokens().map((t) => UI.cssVar(t.path)),
+      );
+      return;
+    }
     if (!it) {
       /* nothing selected: the panel names the level in view and its count, nothing more */
       const v = state.topic,
@@ -714,9 +811,9 @@ export function startCatalog(): void {
               : viewName(v).filter(Boolean).join(' · ');
       const n =
         v === 'values'
-          ? allTokens.length
+          ? shownTokens().length
           : [...UI.items.values()].filter((x) => inView(x.topic, v)).length;
-      box.innerHTML = `<div class="insp__empty" data-level="${esc(v)}"><h2 class="insp__level">${esc(name)} <i class="ui-mono">${n}</i></h2>${icon('hand')}<p>칸을 누르면 여기서 종류와 값을 바꿉니다.</p></div>`;
+      box.innerHTML = `<div class="insp__empty" data-level="${esc(v)}"><h2 class="insp__level">${esc(name)} <i class="ui-mono">${n}</i></h2>${icon('hand')}<p>${open && v === 'values' ? '값을 누르면 여기에 선언된 곳과 같이 바뀌는 것이 보입니다.' : '칸을 누르면 여기서 종류와 값을 바꿉니다.'}</p></div>`;
       return;
     }
     const props = it.render
@@ -731,6 +828,8 @@ export function startCatalog(): void {
     const used = (it.tokens || [])
       .map(token)
       .filter((t): t is Token => !!t)
+      /* only what the open project declares can be written into it */
+      .filter((t) => !open || !!valueOf(open.id, UI.cssVar(t.path)))
       .filter((t) => it.system !== 'layout' || (/^layout\//.test(t.path) && t.type !== 'color'));
     const sizes = used.filter((t) => (t.type === 'size' || t.type === 'time') && t.edit !== false);
     const colors = used.filter((t) => t.type === 'color');
@@ -740,6 +839,7 @@ export function startCatalog(): void {
         <h2>${esc(it.ko)}${mark(it)}</h2>
         <p class="insp__en"><span class="ui-mono">${esc(it.en)}</span>${(it.also || []).length ? `<span>${esc(it.also!.join(', '))}</span>` : ''}</p>
         <p class="insp__use">${esc(it.use || '')}${it.more ? ' ' + esc(it.more) : ''}</p>
+        ${open ? partHTML(open.id, it) : ''}
       </header>
       <div class="insp__view" data-wide="${!!it.wide}"><div class="insp__box" id="pv">${preview(it)}</div></div>
       ${it.template ? `<div class="insp__actual">${UI.button({ label: '크게 보기', size: 's', icon: 'start', glyph: 'maximize' }).replace('<button', `<button data-big="${it.id}"`)}</div>` : ''}
@@ -757,6 +857,7 @@ export function startCatalog(): void {
             )}</div>`
           : ''
       }
+      ${open ? usedByHTML(open.id, it) : ''}
       ${sec('속성', props)}
       ${sec('수치', spec(it))}
       ${sec('값', values)}
@@ -782,6 +883,7 @@ export function startCatalog(): void {
   const select = (id: string | null | undefined) => {
     const it = id ? UI.items.get(id) : undefined;
     state.sel = it ? id! : null;
+    state.val = null;
     state.p = it ? UI.defaults(it) : {};
     $$('.is-sel', canvas).forEach((c) => c.classList.remove('is-sel'));
     $$('[data-leaf][aria-current]', side).forEach((l) => l.removeAttribute('aria-current'));
@@ -896,13 +998,16 @@ export function startCatalog(): void {
 
   /* ---------- values: read, edit, export ---------- */
 
-  const KEY = 'ui-system.overrides';
-  let overrides: Record<string, string> = {};
-  try {
-    overrides = JSON.parse(localStorage.getItem(KEY) || '{}');
-  } catch (e) {
-    overrides = {};
-  }
+  /* the changes made on the page; an open project collects its own, until they are written */
+  const key = () => 'ui-system.overrides' + (state.project ? '.' + state.project.id : '');
+  const stored = (): Record<string, string> => {
+    try {
+      return JSON.parse(localStorage.getItem(key()) || '{}');
+    } catch (e) {
+      return {};
+    }
+  };
+  let overrides = stored();
   const probe = document.createElement('i');
   probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none';
   document.body.append(probe);
@@ -964,14 +1069,17 @@ export function startCatalog(): void {
 
   const applyOverrides = () => {
     allTokens.forEach((t) => root.style.removeProperty(UI.cssVar(t.path)));
+    if (state.project)
+      Object.entries(writtenOf(state.project.id)).forEach(([n, v]) => root.style.setProperty(n, v));
     clean = snapshot();
     Object.entries(overrides).forEach(([p, v]) => root.style.setProperty(UI.cssVar(p), v));
     try {
-      localStorage.setItem(KEY, JSON.stringify(overrides));
+      localStorage.setItem(key(), JSON.stringify(overrides));
     } catch (e) {
       /* private mode */
     }
     refresh();
+    fitColumns(); /* the columns' roles are values too */
     if (UI.lay) UI.lay.refit();
   };
 
@@ -1001,6 +1109,9 @@ export function startCatalog(): void {
     // shown as digits, read with its words after the button's name (변경 3개); empty, it is hidden
     byId('railCount').innerHTML = n ? UI.countWords(n) : '';
     renderChanges();
+    const preview = $('[data-preview]', side) as HTMLButtonElement | null;
+    if (preview) preview.disabled = !n;
+    if (state.project && state.val) renderValue();
     $$('.trow').forEach((row) => {
       const t = token(row.dataset.path!)!;
       row.dataset.changed = String(t.path in overrides);
@@ -1060,6 +1171,133 @@ export function startCatalog(): void {
     } else if (!v) return;
     overrides[t.path] = v;
     applyOverrides();
+    /* typed back to what the project has: nothing to write */
+    if (state.project && display(t) === clean[t.path]) {
+      delete overrides[t.path];
+      applyOverrides();
+    }
+  });
+
+  /* ---------- an open project ---------- */
+
+  function renderValue() {
+    const t = token(state.val!)!,
+      now = display(t);
+    byId('props').innerHTML = valueHTML(
+      state.project!.id,
+      {
+        ko: t.ko,
+        css: UI.cssVar(t.path),
+        now,
+        was: t.path in overrides ? clean[t.path]! : null,
+        swatch,
+      },
+      byCss,
+    );
+  }
+  const selectValue = (path: string) => {
+    if (state.val === path) return;
+    select(null);
+    state.val = path;
+    $(`#values .trow[data-path="${path}"]`, sheet)?.classList.add('is-sel');
+    renderProps();
+  };
+  const isShown = (path: string) => shownTokens().some((t) => t.path === path);
+  const openValue = (path: string | undefined) => {
+    if (!path || !isShown(path)) return;
+    editValue(path);
+    selectValue(path);
+  };
+  /* the cards say what the project has; with none open they say nothing of it */
+  const markCards = () => {
+    inside.clear();
+    $$('.proj__card', sheet).forEach((x) => x.remove());
+    $$('.cell[data-id]', sheet).forEach((c) => {
+      delete c.dataset.inside;
+      if (!state.project) return;
+      const tag = cardTag(state.project.id, UI.items.get(c.dataset.id!)!);
+      if (tag.inside) inside.add(c.dataset.id!);
+      c.dataset.inside = String(tag.inside);
+      $('.cell__pick', c).insertAdjacentHTML(
+        'afterend',
+        `<span class="proj__card">${tag.html}</span>`,
+      );
+    });
+  };
+  const dressProject = () => {
+    const head = byId('projHead'),
+      open = state.project;
+    head.innerHTML = headHTML(open);
+    UI.init(head);
+    byId('projFoot').hidden = !open;
+    byId('themeFoot').hidden = !!open;
+    byId('usedKo').textContent = open ? '이 프로젝트 것만' : '쓰는 것만';
+    byId('usedKo').parentElement!.title = open
+      ? '이 프로젝트에 있는 부품만 보기'
+      : '이 사전 화면이 실제로 쓰는 부품만 보기';
+    byId('barProj').textContent = open?.name ?? '';
+    markCards();
+  };
+  const openProject = (id: string) => {
+    state.project = projects.find((x) => opens(x) && x.id === id) ?? null;
+    state.used = false;
+    (byId('usedSw') as unknown as HTMLInputElement).checked = false;
+    overrides = stored();
+    dressProject();
+    applyOverrides();
+    setTopic('all');
+    if (!state.project) select(UI.topics[0]!.items[0]!.id);
+    closeDrawers();
+    $<HTMLElement>('#projMenu [aria-haspopup]').focus();
+  };
+  /* every write is shown first; 쓰기 in the dialog writes it */
+  let asking = false;
+  const ask = async (request: ChangeRequest, write: () => void, focus: string) => {
+    if (asking) return;
+    asking = true;
+    const yes = await host.change(request);
+    asking = false;
+    if (!yes || request.kind !== 'change') return;
+    write();
+    UI.toast(`파일 ${request.files.length}개를 썼습니다`, { type: 'success' });
+    /* the pressed button is gone or off: the focus goes to what stands in its place */
+    requestAnimationFrame(() => $<HTMLElement>(focus)?.focus());
+  };
+  const askValues = () => {
+    const p = state.project!,
+      edits: Edits = Object.fromEntries(
+        Object.entries(overrides).map(([path, v]) => [UI.cssVar(path), v]),
+      );
+    return ask(
+      requests.values(p, edits, valuesDiff(p.id, edits)),
+      () => {
+        writeValues(p.id, edits);
+        overrides = {};
+        applyOverrides();
+      },
+      '.rail__b[data-pane-go="changes"]',
+    );
+  };
+  const askPart = (add: boolean) => {
+    const p = state.project!,
+      it = UI.items.get(state.sel!)!,
+      part = partOf(it, it.ko),
+      diff = add ? addDiff(part) : deleteDiff(part);
+    return ask(
+      add ? requests.add(p, part, diff) : requests.remove(p, part, diff),
+      () => {
+        if (add) addPart(p.id, part);
+        else deletePart(p.id, part.id);
+        markCards();
+        apply();
+        renderProps();
+      },
+      '#props [data-part-add], #props [data-part-delete]',
+    );
+  };
+  on(sheet, 'focusin', (e) => {
+    const r = state.project && e.target.closest('#values .trow');
+    if (r) selectValue(r.dataset.path);
   });
 
   const download = (name: string, text: string) => {
@@ -1112,7 +1350,99 @@ export function startCatalog(): void {
   function togglePanel(which: string) {
     const off = app.classList.toggle('no-' + which);
     byId(which + 'Btn').setAttribute('aria-pressed', String(!off));
+    /* on a phone the two columns lie over the canvas, one at a time */
+    const other = which === 'side' ? 'insp' : 'side';
+    if (!off && narrow.matches && !app.classList.contains('no-' + other)) togglePanel(other);
+    fitColumns();
   }
+  /* below --screen-pc-from (64rem; a media query cannot read a role) the columns are drawers, closed at first */
+  const narrow = matchMedia('(width < 64rem)');
+  const fitPanels = () =>
+    ['side', 'insp'].forEach((w) => {
+      if (app.classList.contains('no-' + w) !== narrow.matches) togglePanel(w);
+    });
+  on(narrow, 'change', fitPanels);
+  function closeDrawers() {
+    if (narrow.matches) fitPanels();
+  }
+
+  /* ---------- the columns' widths ----------
+     A column is as wide as its role (screen/side, screen/aside) until a person drags its edge; that width is kept in
+     this browser, and Home gives the role's back. A window too narrow for both takes from the right one first; the
+     width asked for returns with the room. */
+  type Column = keyof typeof WIDTHS;
+  const WIDTH_KEY = 'ui-system.columns';
+  let asked: Partial<Record<Column, number>> = {};
+  try {
+    const kept = JSON.parse(localStorage.getItem(WIDTH_KEY) || '{}');
+    (['side', 'insp'] as const).forEach((w) => {
+      if (Number.isFinite(kept?.[w])) asked[w] = kept[w];
+    });
+  } catch (e) {
+    asked = {};
+  }
+  const within = (w: Column, v: number) =>
+    Math.round(Math.max(WIDTHS[w].min, Math.min(WIDTHS[w].max, v)));
+  const edges = () => $$('.edge', app);
+  const columnWidths = (): Record<Column, number> => {
+    probe.style.width = 'var(--screen-rail)';
+    const rail = parseFloat(getComputedStyle(probe).width);
+    const role = (w: Column) => {
+      probe.style.width = `var(--screen-${w === 'side' ? 'side' : 'aside'})`;
+      return parseFloat(getComputedStyle(probe).width);
+    };
+    const side = asked.side ?? role('side'),
+      insp = asked.insp ?? role('insp');
+    probe.style.width = '';
+    const shown = (w: Column) => !app.classList.contains('no-' + w);
+    const room = innerWidth - rail - MIDDLE;
+    const over = (shown('side') ? side : 0) + (shown('insp') ? insp : 0) - room;
+    if (over <= 0) return { side, insp };
+    const fromInsp = shown('insp') ? Math.min(over, Math.max(0, insp - WIDTHS.insp.min)) : 0;
+    return {
+      side: shown('side') ? Math.max(WIDTHS.side.min, side - (over - fromInsp)) : side,
+      insp: insp - fromInsp,
+    };
+  };
+  const fitColumns = () => {
+    const now = columnWidths();
+    edges().forEach((d) => {
+      const w = d.dataset.edge as Column;
+      app.style.setProperty(`--_${w}-w`, `${now[w]}px`);
+      d.setAttribute('aria-valuenow', String(Math.round(now[w])));
+    });
+  };
+  const wireEdges = () =>
+    edges().forEach((d) => {
+      const w = d.dataset.edge as Column,
+        way = w === 'side' ? 1 : -1;
+      const set = (v: number) => {
+        asked[w] = within(w, v);
+        fitColumns();
+      };
+      UI.divider(d, {
+        now: () => columnWidths()[w],
+        set,
+        perPixel: () => way,
+        step: 16 * way,
+        home: () => {
+          delete asked[w];
+          fitColumns();
+        },
+        end: () => set(WIDTHS[w].max),
+        done: () => {
+          /* what the window had no room for is not kept */
+          if (asked[w] !== undefined) asked[w] = within(w, columnWidths()[w]);
+          try {
+            localStorage.setItem(WIDTH_KEY, JSON.stringify(asked));
+          } catch (e) {
+            /* private mode */
+          }
+          zoomNotes();
+          UI.lay?.refit();
+        },
+      });
+    });
 
   /* ---------- events ---------- */
 
@@ -1147,6 +1477,30 @@ export function startCatalog(): void {
       byId('q').value = '';
       setQuery('');
       return byId('q').focus();
+    }
+    if (state.project) {
+      if (t.closest('[data-preview]')) return askValues();
+      if (t.closest('[data-part-add]')) return askPart(true);
+      if (t.closest('[data-part-delete]')) return askPart(false);
+      const open = t.closest<HTMLElement>('[data-value-open]');
+      if (open) return openValue(byCss.get(open.dataset.valueOpen!));
+      const back = t.closest<HTMLElement>('[data-value-revert]');
+      if (back) {
+        const path = byCss.get(back.dataset.valueRevert!)!;
+        delete overrides[path];
+        applyOverrides();
+        return $<HTMLElement>(`#values .trow[data-path="${path}"] .trow__v`, sheet)?.focus();
+      }
+      const group = t.closest<HTMLElement>('[data-value-group]');
+      if (group) {
+        const first = shownTokens().find(
+          (x) => valueOf(state.project!.id, UI.cssVar(x.path))!.group === group.dataset.valueGroup,
+        );
+        if (first) editValue(first.path);
+        return closeDrawers();
+      }
+      const value = t.closest<HTMLElement>('#values .trow');
+      if (value) return selectValue(value.dataset.path!);
     }
     const paneGo = t.closest<HTMLElement>('[data-pane-go]');
     if (paneGo) return setSide(paneGo.dataset.paneGo!);
@@ -1187,11 +1541,18 @@ export function startCatalog(): void {
       return download(`${n}.css`, UI.exportTheme(n));
     }
     const go = t.closest<HTMLElement>('[data-goto]');
-    if (go) return goto(go.dataset.goto!);
+    if (go) {
+      closeDrawers();
+      return goto(go.dataset.goto!);
+    }
     const leaf = t.closest<HTMLElement>('[data-leaf]');
-    if (leaf) return goto(leaf.dataset.leaf!);
+    if (leaf) {
+      closeDrawers();
+      return goto(leaf.dataset.leaf!);
+    }
     const tp = t.closest<HTMLElement>('[data-topic]');
-    if (tp && !tp.closest<HTMLElement>('.cell'))
+    if (tp && !tp.closest<HTMLElement>('.cell')) {
+      if (tp.closest('.tree')) closeDrawers();
       return setTopic(
         tp.closest<HTMLElement>('.tree') &&
           state.topic === tp.dataset.topic &&
@@ -1200,10 +1561,13 @@ export function startCatalog(): void {
           ? 'all'
           : tp.dataset.topic!,
       );
+    }
     const row = t.closest<HTMLElement>('[data-row]');
     if (row) return select(row.dataset.row!);
     const cell = t.closest<HTMLElement>('.cell[data-id]');
     if (cell && state.sel !== cell.dataset.id!) select(cell.dataset.id!);
+    /* on a phone the pressed card's panel comes up over the cards */
+    if (cell && narrow.matches && app.classList.contains('no-insp')) togglePanel('insp');
   });
   /* a press on a row's chevron (icons take no pointer events, so judge by position) */
   function onChevron(e: MouseEvent & { target: El }) {
@@ -1215,7 +1579,10 @@ export function startCatalog(): void {
   on(document, 'ui-pick', (e) => {
     const g = e.target,
       v = e.detail && e.detail.dataset.value;
-    if (g.id === 'views') setView(v);
+    if (g.id === 'projMenu') {
+      if (e.detail.dataset.href) location.assign(e.detail.dataset.href);
+      else openProject(v);
+    } else if (g.id === 'views') setView(v);
     else if (g.id === 'themes') setTheme(v);
     else if (g.id === 'bigFrame') {
       big.frame = v;
@@ -1300,6 +1667,7 @@ export function startCatalog(): void {
     if (c && UI.items.get(c.dataset.id!)!.template) openBig(c.dataset.id!);
   });
   on(document, 'keydown', (e) => {
+    if (asking) return; /* the change dialog has the keys */
     const dlg = byId('big');
     if (
       dlg &&
@@ -1339,11 +1707,15 @@ export function startCatalog(): void {
       setQuery('');
     }
   });
-  on(window, 'resize', () => refresh());
+  on(window, 'resize', () => {
+    fitColumns();
+    refresh();
+  });
 
   /* ---------- start ---------- */
 
   buildChrome();
+  wireEdges();
   on(byId('big'), 'close', () => {
     big.id = null;
     byId('big').innerHTML = '';
@@ -1359,6 +1731,7 @@ export function startCatalog(): void {
   UI.init(app);
   Object.assign(base, snapshot());
   byId('q').value = state.q;
+  dressProject();
   setTheme(params.get('theme') || 'default');
   renderProps();
   collectUsed();
@@ -1374,9 +1747,11 @@ export function startCatalog(): void {
     goto(id);
     openBig(id, fr);
   } else if (params.get('open')) goto(params.get('open')!);
+  else if (state.project) renderProps(); /* 개요, or the group in the address */
   else if (UI.topics.length) {
     /* at the start the right side is never empty: the first element of the view in the address */
     const first = UI.topics.find((t) => t.items.length && inView(t.id)) || UI.topics[0];
     select(first!.items[0]!.id);
   }
+  fitPanels();
 }

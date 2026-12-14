@@ -79,42 +79,46 @@ What each screen shows and does is `docs/SPEC.md`, "Screens", which names the sc
 
 ### References
 
-The references give the structure of the screens and the flow between them. The look is this design system's own, taken from the office's finished work (`AGENTS.md`); nothing of the references' look, icons or pictures is used.
+The screens stand on the catalogue's page and its frame (ADR-008). The references give the structure of the screens and the flow between them. The look is this design system's own, taken from the office's finished work (`AGENTS.md`); nothing of the references' look, icons or pictures is used.
 
 | Product | Where | What is taken |
 |---|---|---|
-| GitHub Desktop | https://desktop.github.com/, its diff view: https://docs.github.com/en/desktop/making-changes-in-a-branch/committing-and-reviewing-changes-to-your-project-in-github-desktop | A desktop program over repositories on this PC: the repositories in a side column, the checked-out branch always in the top bar, and a change shown file by file, line by line, before it is kept. The frame and the change dialog |
+| GitHub Desktop | https://desktop.github.com/, its diff view: https://docs.github.com/en/desktop/making-changes-in-a-branch/committing-and-reviewing-changes-to-your-project-in-github-desktop | A desktop program over repositories on this PC: the repositories in a side column, the checked-out branch always in the top bar, and a change shown file by file, line by line, before it is kept. A project's name and branch at the top of the left column, and the change dialog |
 | Tokens Studio for Figma | https://tokens.studio/plugin, https://docs.tokens.studio/ | Values listed by group with a sample beside each; a reference shown with what it resolves to; a theme's value beside the base value; a value changed in its row. The rows of 값 |
-| Supernova | https://www.supernova.io/, https://learn.supernova.io/ | A design system seen at a glance: colours as swatches, type as specimen lines, spacing as bars, with the source and version stated. 개요 |
-| Storybook | https://storybook.js.org/docs/essentials/controls | A component shown live, its props set beside it. A part in 프리셋, as the catalogue already shows it |
+| Supernova | https://www.supernova.io/, https://learn.supernova.io/ | A design system seen at a glance, with the source and version stated. 개요 |
+| Storybook | https://storybook.js.org/docs/essentials/controls | A component shown live, its props set beside it. A card of 부품 and its right column, as the catalogue shows them |
 
 ### Look
 
 - The program is the application medium (`docs/ui.md`, "One theme mechanism, three media"): the shared roles on `:root` and the default theme.
-- The window is made for a desktop screen 1280 to 1920 wide, inside the frame `app-frame` ("Missing parts"). That is the program's own minimum, above `--screen-pc-from`, where any web screen takes its PC form.
+- The window is made for a desktop screen 1280 to 1920 wide, in the catalogue's frame (`src/lib/catalog/catalog.css`). Below `--screen-pc-from` it takes a phone form, one region at a time (SPEC, "The frame").
+- The head of the left column keeps the bar's height, so the project's name and branch stand on one line in it; a long branch is cut, never the window.
+- A card of a part only the preset has draws its picture at 40% and its name in `--color-ink-2` at normal weight: what the project has leads, and every name stays readable.
 - One thing leads on each screen (SPEC). The screen's main action is the one primary button; in the change dialog it is 쓰기, and a delete's 쓰기 is the danger button. Category colours are not used: nothing on these screens is a category.
 - Names of values, paths, branches, values and diffs are set in `--font-mono`; everything else in `--font-sans` with the UI type roles (`--type-title` for a screen's title, `--type-body`, `--type-label` for small print).
 - A change made outside the program is marked with an `info` tag (밖에서 바뀜) beside the row's name, since a table row has no tone of its own; an uncommitted file in a preview with a `warn` tag.
 
 ### Parts of each screen
 
-Ids are the catalogue's (`src/lib/catalog/catalog.json`); a part in *italics* is missing and is listed below.
+Ids are the catalogue's (`src/lib/catalog/catalog.json`); a part in *italics* was missing and is listed below. Rows marked (old window) are the screens that have not moved onto the catalogue's page yet (SPEC, "Where each screen is now").
 
 | Screen | Parts |
 |---|---|
-| The frame | *`app-frame`* (side column, top bar, screen), `tree-view` (the projects, and the open project's screens under it; the current place `selected`), `list` (`compact`: 프리셋, 활동; the current place `selected`), `divider` (`label`: the headings of the side column), `status-dot` (a missing root; AI access), `sticky-header` (project, root), `tag` (layout, branch), `banner` (AI access off), `toast` (an agent's change, a write done), `tooltip` |
-| Shared states | `skeleton`, `top-loading-bar`, `first-use-empty`, `error-state` (root missing, unreadable file, errors), `locked-state` (no design system), `no-search-results`, `inline-error` |
+| The frame | the catalogue's own rail, columns and bar; `button` with `dropdown-menu` (프로젝트 고르기), `tree-view`, `search-bar`, `switch` (이 프로젝트 것만), `segmented-control`, `toast` (a write done) |
+| The frame (old window) | *`app-frame`* (side column, top bar, screen), `tree-view` (the projects, and the open project's screens under it; the current place `selected`), `list` (`compact`: 프리셋, 활동; the current place `selected`), `divider` (`label`: the headings of the side column), `status-dot` (a missing root; AI access), `sticky-header` (project, root), `tag` (layout, branch), `banner` (AI access off), `toast` (an agent's change, a write done), `tooltip` |
+| Shared states (old window) | `skeleton`, `top-loading-bar`, `first-use-empty`, `error-state` (root missing, unreadable file, errors), `locked-state` (no design system), `no-search-results`, `inline-error` |
 | Change dialog | `modal` at *size `l`*, *`diff-view`*, `tag` (`warn`: uncommitted; branch), `list` (what else changes; what uses it), `banner` (`danger`: stale, expired), `button` (primary 쓰기, danger 쓰기 for a delete, secondary 취소), `button-loading` (`primary`, and *`danger`* for a delete), `skeleton` (making the preview) |
-| 프로젝트 | `table`, `status-dot` (missing root), `tag`, `kebab` with `dropdown-menu` (연결 끊기), `alert-dialog` (`neutral`: unlink), `first-use-empty`, `button` |
-| 프로젝트 연결 | `modal`, `text-field` with a `button` (폴더 고르기), `radio` (a web part), `inline-error`, `button`, `button-loading` |
-| 개요 | `accordion` per group (a `card` is one small item, too small for a group of forty values), `grid-view` of *`value-swatch`* tiles (colours), `list` with *`value-swatch`* (`type`, `space`; parts, fonts), `badge` (counts), `tag` (layout, preset version), `locked-state` with four `button`s (the ways in), `link` |
-| 값 | `top-tabs` with `badge` (groups and counts; a group's values shown one at a time), `search-bar`, `table` (`compact`), *`value-swatch`*, *`color-picker`*, `text-field`, `select` (theme, group, value file), `chip` (`input`: a reference), `kebab` with `dropdown-menu`, `modal` (값 추가), `inline-error`, `no-search-results`, `first-use-empty`, `locked-state` (no design system) |
-| 부품 | `list` with a detail beside it (master and detail), `tag` (used, not used), `badge`, `link` (a value), `first-use-empty`, `locked-state` (no design system), `button` |
-| 코드에서 찾기 | `top-tabs`, `filter-chips` (kind), `sort-control`, `table` with `checkbox`, *`value-swatch`*, `badge` (count), `accordion` (where used), `button` (디자인 시스템에 넣기), `modal` (name, group and value file per entry) with `text-field` and `select`, `progress-bar` (`indeterminate`, reading), `first-use-empty`, `banner` (`info`: the agent's work) |
-| 대응 파일 | `table` per kind, `text-field`, `button` (`ghost`: add a row, remove), `accordion` (what a kind is), `first-use-empty` |
-| Figma 변수 | `accordion` per collection, `table` (`compact`), *`value-swatch`*, `tag` (type, alias), `button` (`secondary`: 복사), `toast` (copied), `banner` (`info`: an agent writes them), `first-use-empty` |
-| 프리셋 | `card` per preset, `table` (items: each drawn by its own component, then its name and the part that brings it; a `grid-view` tile is a button and cannot hold an item's own controls), `select` (target project), `button` (이 프로젝트에 추가, 전체 적용), `tag` (version; the part that brings an item) |
-| 활동 | `timeline`, `tag` (state, where from), *`diff-view`*, `first-use-empty` |
+| 프로젝트 (old window) | `table`, `status-dot` (missing root), `tag`, `kebab` with `dropdown-menu` (연결 끊기), `alert-dialog` (`neutral`: unlink), `first-use-empty`, `button` |
+| 프로젝트 연결 (old window) | `modal`, `text-field` with a `button` (폴더 고르기), `radio` (a web part), `inline-error`, `button`, `button-loading` |
+| 개요 | the cards of 부품; at the right the facts as name and value, `list` (`compact`: a value group and its count) |
+| 값 | a row per value, the catalogue's: a colour with its swatch and code, a size as a `slider` with its number; at the right the change, `link` (the value referred to), `list` (`compact`: what changes with it), `button` (변경에서 보기, 되돌리기) |
+| 변경 | the changed values, each with what it was and is, `button` (primary 미리보기, ghost 전부 되돌리기) |
+| 값 추가, 지우기 (old window) | `top-tabs`, `table` (`compact`), *`value-swatch`*, *`color-picker`*, `text-field`, `select`, `kebab` with `dropdown-menu`, `modal`, `inline-error`, `first-use-empty`, `locked-state` |
+| 부품 | a card per item, the catalogue's: its live sample, its name, `tag` (쓰임, 안 쓰임); at the right `tag`, the path, `button` (primary 이 프로젝트에 추가, danger 지우기), the files that use it, the properties, the values |
+| 코드에서 찾기 (old window) | `top-tabs`, `filter-chips` (kind), `sort-control`, `table` with `checkbox`, *`value-swatch`*, `badge` (count), `accordion` (where used), `button` (디자인 시스템에 넣기), `modal` (name, group and value file per entry) with `text-field` and `select`, `progress-bar` (`indeterminate`, reading), `first-use-empty`, `banner` (`info`: the agent's work) |
+| 대응 파일 (old window) | `table` per kind, `text-field`, `button` (`ghost`: add a row, remove), `accordion` (what a kind is), `first-use-empty` |
+| Figma 변수 (old window) | `accordion` per collection, `table` (`compact`), *`value-swatch`*, `tag` (type, alias), `button` (`secondary`: 복사), `toast` (copied), `banner` (`info`: an agent writes them), `first-use-empty` |
+| 활동 (old window) | `timeline`, `tag` (state, where from), *`diff-view`*, `first-use-empty` |
 
 ### Missing parts
 
@@ -135,4 +139,4 @@ The side column is made of existing parts (`tree-view`, `list`, `divider`): a pa
 
 By ADR-005. A React component exists for every part named in "Parts of each screen", the missing ones included, and `popover`, which `color-picker` opens: one folder each under `src/components/`, listed under `components` in `design-system.map.json`, each with its test against the registry (`src/lib/catalog/markup.ts`). They were built with the mockups (issue #53) so that the screens stage (issue #60) composes them.
 
-The mockups are those screens with sample content (an office web site), under `/app` (`src/pages/App.tsx` and a file per screen). Each screen, state and dialog opens by its own address and is one Figma frame by its name (`src/lib/program/nav.ts`); `src/lib/program/frames.ts` lists them, and `/sitemap` draws the list with the flow.
+The old window is those screens with sample content (an office web site), under `/app` (`src/pages/App.tsx` and a file per screen). Each screen, state and dialog opens by its own address and is one Figma frame by its name (`src/lib/program/nav.ts`); `src/lib/program/frames.ts` lists them, and `/sitemap` draws the list with the flow. It stays until the rest of the screens have moved onto the catalogue's page (ADR-008); that page's project parts are `src/lib/catalog/project-view.ts` and `src/pages/CatalogChange.tsx`.

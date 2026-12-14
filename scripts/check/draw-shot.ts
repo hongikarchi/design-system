@@ -68,6 +68,8 @@ page.on('console', (m) => {
 page.on('pageerror', (e) => logs.push(`pageerror: ${e.message}`));
 await page.goto(await served('catalog', q));
 await page.waitForTimeout(700);
+// set on the root, as the menu offers only light and dark: `sample` is there for the checks
+if (a.theme) await page.evaluate(`document.documentElement.dataset.theme = '${a.theme}'`);
 await page.screenshot({ path: path.join(OUT, `draw_${topic}_page${suffix}.png`) });
 const res: { error?: string; errors: string[]; h: number } = await page.evaluate(
   call(SHEET, topic),

@@ -14743,22 +14743,20 @@
 			b.setAttribute("aria-label", open ? "옆 판 접기" : "옆 판 펴기");
 		});
 	});
-	UI.part("split-view", (el) => {
-		const d = $$15(".ui-split-view__divider", el), ratio = $$15(".ui-split-view__ratio", el);
-		const set = (v) => {
-			v = Math.round(Math.max(20, Math.min(80, v)));
-			el.style.setProperty("--_at", v + "%");
-			d.setAttribute("aria-valuenow", v);
-			ratio.textContent = `${v} : ${100 - v}`;
-		};
+	UI.divider = (d, opt) => {
 		on$15(d, "pointerdown", (e) => {
+			if (e.button) return;
+			const x = e.clientX, from = opt.now();
+			e.preventDefault();
+			d.focus({ preventScroll: true });
 			d.setPointerCapture(e.pointerId);
-			el.dataset.drag = "true";
-			const r = el.getBoundingClientRect();
-			const move = (ev) => set((ev.clientX - r.left) / r.width * 100);
+			d.dataset.drag = "true";
+			const move = (ev) => opt.set(from + (ev.clientX - x) * opt.perPixel());
 			const up = () => {
+				if (!d.dataset.drag) return;
+				delete d.dataset.drag;
 				d.removeEventListener("pointermove", move);
-				el.dataset.drag = "false";
+				opt.done?.();
 			};
 			on$15(d, "pointermove", move);
 			on$15(d, "pointerup", up, { once: true });
@@ -14766,14 +14764,32 @@
 		});
 		on$15(d, "keydown", (e) => {
 			const k = {
-				ArrowLeft: -5,
-				ArrowRight: 5,
-				Home: -100,
-				End: 100
+				ArrowLeft: -1,
+				ArrowRight: 1
 			}[e.key];
-			if (!k) return;
+			if (k) opt.set(opt.now() + k * opt.step);
+			else if (e.key === "Home") opt.home();
+			else if (e.key === "End") opt.end();
+			else return;
 			e.preventDefault();
-			set(+d.getAttribute("aria-valuenow") + k);
+			opt.done?.();
+		});
+	};
+	UI.part("split-view", (el) => {
+		const d = $$15(".ui-split-view__divider", el), ratio = $$15(".ui-split-view__ratio", el);
+		const set = (v) => {
+			v = Math.round(Math.max(20, Math.min(80, v)));
+			el.style.setProperty("--_at", v + "%");
+			d.setAttribute("aria-valuenow", String(v));
+			ratio.textContent = `${v} : ${100 - v}`;
+		};
+		UI.divider(d, {
+			now: () => +d.getAttribute("aria-valuenow"),
+			set,
+			perPixel: () => 100 / el.getBoundingClientRect().width,
+			step: 5,
+			home: () => set(20),
+			end: () => set(80)
 		});
 	});
 	UI.part("master-detail", (el) => on$15(el, "click", (e) => {

@@ -449,36 +449,56 @@ UI.part('sidebar-layout', (el) => {
   });
 });
 
-/* split view: drag the divider, or move it with the arrow keys (5% a step) */
-UI.part('split-view', (el) => {
-  const d = $('.ui-split-view__divider', el),
-    ratio = $('.ui-split-view__ratio', el);
-  const set = (v: number) => {
-    v = Math.round(Math.max(20, Math.min(80, v)));
-    el.style.setProperty('--_at', v + '%');
-    d.setAttribute('aria-valuenow', v as any);
-    ratio.textContent = `${v} : ${100 - v}`;
-  };
+/* a divider: the pointer drags it from where it was taken, and the keys move it. The split view has one, and so do
+   the side columns of the catalogue (src/lib/catalog/catalog.ts) */
+UI.divider = (d, opt) => {
   on(d, 'pointerdown', (e) => {
+    if (e.button) return;
+    const x = e.clientX,
+      from = opt.now();
+    e.preventDefault(); /* no text is selected under the drag */
+    d.focus({ preventScroll: true });
     d.setPointerCapture(e.pointerId);
-    el.dataset.drag = 'true';
-    const r = el.getBoundingClientRect();
-    const move = (ev: any) => set(((ev.clientX - r.left) / r.width) * 100);
+    d.dataset.drag = 'true';
+    const move = (ev: any) => opt.set(from + (ev.clientX - x) * opt.perPixel());
     const up = () => {
+      if (!d.dataset.drag) return;
+      delete d.dataset.drag;
       d.removeEventListener('pointermove', move);
-      el.dataset.drag = 'false';
+      opt.done?.();
     };
     on(d, 'pointermove', move);
     on(d, 'pointerup', up, { once: true });
     on(d, 'lostpointercapture', up, { once: true });
   });
   on(d, 'keydown', (e) => {
-    const k = ({ ArrowLeft: -5, ArrowRight: 5, Home: -100, End: 100 } as Record<string, number>)[
-      e.key
-    ];
-    if (!k) return;
+    const k = ({ ArrowLeft: -1, ArrowRight: 1 } as Record<string, number>)[e.key];
+    if (k) opt.set(opt.now() + k * opt.step);
+    else if (e.key === 'Home') opt.home();
+    else if (e.key === 'End') opt.end();
+    else return;
     e.preventDefault();
-    set(+d.getAttribute('aria-valuenow')! + k);
+    opt.done?.();
+  });
+};
+
+/* split view: the divider in per cent of the width, 5 a step */
+UI.part('split-view', (el) => {
+  const d = $('.ui-split-view__divider', el),
+    ratio = $('.ui-split-view__ratio', el);
+  const set = (v: number) => {
+    v = Math.round(Math.max(20, Math.min(80, v)));
+    el.style.setProperty('--_at', v + '%');
+    d.setAttribute('aria-valuenow', String(v));
+    ratio.textContent = `${v} : ${100 - v}`;
+  };
+  UI.divider(d, {
+    now: () => +d.getAttribute('aria-valuenow')!,
+    set,
+    perPixel: () => 100 / el.getBoundingClientRect().width,
+    step: 5,
+    home: () => set(20),
+    end: () => set(80),
   });
 });
 

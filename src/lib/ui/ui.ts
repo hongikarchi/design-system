@@ -88,6 +88,20 @@ export interface System {
 /** A group of roles; the registries are src/tokens/tokens.ts. */
 export type { TokenGroup };
 
+export interface DividerOptions {
+  /** Where it stands now, in its own unit. */
+  now(): number;
+  /** Moves it; the caller keeps it inside its limits and writes aria-valuenow. */
+  set(value: number): void;
+  /** How far one pixel to the right moves it: negative for a pane at the right. */
+  perPixel(): number;
+  /** One press of the right arrow. */
+  step: number;
+  home(): void;
+  end(): void;
+  /** The move is over: the button is up, or a key was pressed. */
+  done?(): void;
+}
 export interface FloatApi {
   readonly isOpen: boolean;
   open(): void;
@@ -125,6 +139,9 @@ export interface UiApi {
   icons(defs: Record<string, string>): Record<string, string>;
   icon(name: string, size?: string | number): string;
   pic(...ignored: unknown[]): string;
+  /** A divider between two panes ([role=separator], `.ui-split-view__divider`): dragged, or moved with the arrow
+      keys, Home and End (topics/layout.ts). */
+  divider(el: HTMLElement, opt: DividerOptions): void;
   /* behaviours.ts */
   part(name: string, fn: (el: El) => void): void;
   init(root?: ParentNode): void;
