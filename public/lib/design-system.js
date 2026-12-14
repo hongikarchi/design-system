@@ -5380,7 +5380,7 @@
 			draw(to);
 		});
 	});
-	var place$1 = (button, panel) => {
+	var place$2 = (button, panel) => {
 		const r = button.getBoundingClientRect(), p = panel.getBoundingClientRect(), gap = 4;
 		let top = r.bottom + gap;
 		if (top + p.height > innerHeight - 8) top = Math.max(8, r.top - gap - p.height);
@@ -5394,12 +5394,12 @@
 			const open = e.newState === "open";
 			button.setAttribute("aria-expanded", String(open));
 			if (open) {
-				place$1(button, panel);
+				place$2(button, panel);
 				if (onOpen) onOpen(panel);
 			}
 		});
 		addEventListener("resize", () => {
-			if (panel.matches(":popover-open")) place$1(button, panel);
+			if (panel.matches(":popover-open")) place$2(button, panel);
 		});
 		return {
 			button,
@@ -8878,8 +8878,8 @@
 	// src/lib/ui/topics/completion.ts
 	var { icon: icon$23, attrs: attrs$21, esc: esc$8, $: $$22, $$: $$$21, on: on$23 } = UI;
 	var btn$2 = UI.button;
-	var check = (p, word = "제출했습니다") => `<span ${attrs$21("success-check", p)} role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" pathLength="100"/><path d="m7.5 12.5 3 3 6-6.5" pathLength="100"/></svg>${word ? `<span>${word}</span>` : ""}</span>`;
-	var successScreen = (p) => `<div ${attrs$21("success-screen", p)} role="status">${check({
+	var check$1 = (p, word = "제출했습니다") => `<span ${attrs$21("success-check", p)} role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" pathLength="100"/><path d="m7.5 12.5 3 3 6-6.5" pathLength="100"/></svg>${word ? `<span>${word}</span>` : ""}</span>`;
+	var successScreen = (p) => `<div ${attrs$21("success-screen", p)} role="status">${check$1({
 		motion: "draw",
 		size: "l"
 	}, "")}<p class="ui-success-screen__title">${p.type === "done" ? "제출을 마쳤습니다" : "접수했습니다"}</p><p class="ui-success-screen__text">접수 번호 <span class="ui-mono">0412</span></p><div class="ui-success-screen__foot">${btn$2({
@@ -8955,8 +8955,8 @@
 					"motion/slow",
 					"motion/ease"
 				],
-				render: (p) => check(p),
-				stage: () => `<div class="demo-done-stack" data-ui="done-check" data-demo-motion><div class="demo-done-slot" data-slot>${check({
+				render: (p) => check$1(p),
+				stage: () => `<div class="demo-done-stack" data-ui="done-check" data-demo-motion><div class="demo-done-slot" data-slot>${check$1({
 					motion: "none",
 					size: "m"
 				})}</div>${btn$2({
@@ -9319,7 +9319,7 @@
 		on$23($$22(".ui-button", el), "click", () => {
 			slot.innerHTML = "";
 			slot.offsetWidth;
-			slot.innerHTML = check({
+			slot.innerHTML = check$1({
 				motion: "draw",
 				size: "m"
 			});
@@ -15306,8 +15306,8 @@
 	});
 	// src/lib/ui/topics/layout.ts
 	var { icon: icon$15, attrs: attrs$13, pic: pic$5, $: $$15, $$: $$$13, on: on$15 } = UI;
-	var read$1 = (name) => getComputedStyle(roleHost()).getPropertyValue(name).trim().replace(/px$/, "");
-	var val = (name) => `<span class="ui-mono" data-val="${name}">${UI.esc(read$1(name))}</span>`;
+	var read$2 = (name) => getComputedStyle(roleHost()).getPropertyValue(name).trim().replace(/px$/, "");
+	var val = (name) => `<span class="ui-mono" data-val="${name}">${UI.esc(read$2(name))}</span>`;
 	var seg$1 = (label, list, current) => `<span class="ui-segmented-control" data-size="s" role="radiogroup" aria-label="${label}" data-ui="radios">${list.map(([v, html, name]) => `<button type="button" role="radio" data-value="${v}" aria-checked="${v === current}" tabindex="${v === current ? 0 : -1}"${name ? ` aria-label="${name}"` : ""}>${html}</button>`).join("")}</span>`;
 	var GRID = {
 		desktop: {
@@ -15785,7 +15785,7 @@
 	};
 	UI.part("layout-values", (el) => {
 		const fresh = () => $$$13("[data-val]", el).forEach((x) => {
-			const v = read$1(x.dataset.val);
+			const v = read$2(x.dataset.val);
 			if (x.textContent !== v) x.textContent = v;
 		});
 		watchRoles(fresh);
@@ -15829,7 +15829,7 @@
 				x.tabIndex = s ? 0 : -1;
 			});
 			const n = b.dataset.step;
-			say.innerHTML = `<span class="ui-mono">space/${n}</span><span class="ui-mono">${UI.esc(read$1("--space-" + n))}</span><span>${meaning(n)}</span>`;
+			say.innerHTML = `<span class="ui-mono">space/${n}</span><span class="ui-mono">${UI.esc(read$2("--space-" + n))}</span><span>${meaning(n)}</span>`;
 			if (focus) b.focus();
 		};
 		steps.forEach((b) => on$15(b, "click", () => pick(b)));
@@ -22168,9 +22168,9 @@
 	});
 	// src/lib/ui/topics/type-styles.ts
 	var { icon: icon$5, $: $$5, $$: $$$4, on: on$5 } = UI;
-	var read = (name) => getComputedStyle(roleHost()).getPropertyValue(name).trim();
-	var lhPx = (k) => `${Math.round(parseFloat(read("--type-label")) * k * 10) / 10}px`;
-	var num = (name) => read(name).replace(/px$/, "");
+	var read$1 = (name) => getComputedStyle(roleHost()).getPropertyValue(name).trim();
+	var lhPx = (k) => `${Math.round(parseFloat(read$1("--type-label")) * k * 10) / 10}px`;
+	var num = (name) => read$1(name).replace(/px$/, "");
 	var sw = (id, label, list, current, body, out) => `<div class="demo-type-switch" data-ui="type-styles-switch" data-for="${id}" data-v="${current}">
       <span class="demo-type-switch__bar"><span class="ui-segmented-control" data-size="s" role="radiogroup" aria-label="${label}" data-ui="radios">${list.map(([v, html, name, said]) => `<button type="button" role="radio" data-value="${v}" data-out="${UI.esc(said)}" aria-checked="${v === current}" tabindex="${v === current ? 0 : -1}"${name ? ` aria-label="${name}"` : ""}>${html}</button>`).join("")}</span><output class="demo-type-switch__out ui-mono">${UI.esc(out)}</output></span>
       ${body}
@@ -22283,7 +22283,7 @@
 						"base",
 						"기본",
 						"",
-						`${read("--type-tracking")}`
+						`${read$1("--type-tracking")}`
 					],
 					[
 						"wide",
@@ -22291,7 +22291,7 @@
 						"",
 						"0.12em"
 					]
-				], "base", `<span class="ui-letter-spacing"><b>설계 공모 제출</b><span class="ui-mono">A-101  0</span></span>`, read("--type-tracking"))
+				], "base", `<span class="ui-letter-spacing"><b>설계 공모 제출</b><span class="ui-mono">A-101  0</span></span>`, read$1("--type-tracking"))
 			},
 			{
 				id: "line-height",
@@ -22622,7 +22622,7 @@
 		}
 		if (el.dataset.for === "letter-spacing") watchRoles(() => {
 			const b = $$5("[data-value=\"base\"]", el);
-			b.dataset.out = read("--type-tracking");
+			b.dataset.out = read$1("--type-tracking");
 			if (el.dataset.v === "base") out.textContent = b.dataset.out;
 		});
 	});
@@ -24111,7 +24111,7 @@
 	var BASE = 1200;
 	var CAP = .5;
 	var FLOOR = .02;
-	var SCALES = [
+	var SCALES$1 = [
 		5,
 		10,
 		20,
@@ -24144,12 +24144,12 @@
 		100,
 		200
 	];
-	var f$6 = (n) => Math.round(n * 100) / 100;
+	var f$7 = (n) => Math.round(n * 100) / 100;
 	var pen = (base, scale = BASE, rule = "B") => {
 		const k = rule === "A" ? BASE / scale : Math.sqrt(BASE / scale);
 		return Math.min(CAP, Math.max(FLOOR, Math.round(base * k * 1e3) / 1e3));
 	};
-	var penK = (scale = BASE, rule = "B") => f$6(rule === "A" ? BASE / scale : Math.sqrt(BASE / scale));
+	var penK = (scale = BASE, rule = "B") => f$7(rule === "A" ? BASE / scale : Math.sqrt(BASE / scale));
 	var role$3 = (name, d) => {
 		try {
 			const v = parseFloat(getComputedStyle(roleHost()).getPropertyValue(name));
@@ -24163,7 +24163,7 @@
 		const m = fits.length ? fits[fits.length - 1] : BAR_M[0];
 		return {
 			m,
-			mm: f$6(m * 1e3 / scale),
+			mm: f$7(m * 1e3 / scale),
 			short: m * 1e3 / scale < min
 		};
 	};
@@ -24180,7 +24180,7 @@
 		cell: "cut"
 	};
 	var line$1 = (d, tier = "outline", extra = "") => `<path class="draw-ln" d="${d}" style="--_w:var(--draw-weight-${tier});--_c:var(--draw-line-${COLOUR[tier] || "outline"})"${extra ? " " + extra : ""}/>`;
-	var text$1 = (x, y, s, size = "note", extra = "") => `<text class="draw-tx" x="${f$6(x)}" y="${f$6(y)}" style="font-size:calc(var(--draw-text-${size}) * 1px)"${extra ? " " + extra : ""}>${s}</text>`;
+	var text$1 = (x, y, s, size = "note", extra = "") => `<text class="draw-tx" x="${f$7(x)}" y="${f$7(y)}" style="font-size:calc(var(--draw-text-${size}) * 1px)"${extra ? " " + extra : ""}>${s}</text>`;
 	var rect$1 = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}z`;
 	var contours = (ys, tier) => ys.map((y, i) => line$1(`M-20 ${y}C40 ${y - 9} 110 ${y + 11} 220 ${y - 5}`, i % 5 === 0 ? "faint" : tier)).join("");
 	var tree = (x, y, r = 2.2) => `<circle class="draw-fill" cx="${x}" cy="${y}" r="${r}" style="--_f:var(--draw-planting)"/>`;
@@ -24242,7 +24242,7 @@
 			ko: "빈 종이"
 		}
 	};
-	var sheet = (o = {}, marks = "") => {
+	var sheet$1 = (o = {}, marks = "") => {
 		const g = GROUNDS[o.ground || "site"] || GROUNDS.site;
 		const scale = +o.scale || g.scale, rule = o.rule || "B";
 		let view = o.view || g.box, zoomed = "";
@@ -24250,15 +24250,15 @@
 		if (z) {
 			const zz = z === "fit" ? 1 : +z;
 			UI.draw.lastZoom = zz;
-			zoomed = ` width="${f$6(view[2] * zz * PX)}" height="${f$6(view[3] * zz * PX)}" data-zoom="${zz}"`;
+			zoomed = ` width="${f$7(view[2] * zz * PX)}" height="${f$7(view[3] * zz * PX)}" data-zoom="${zz}"`;
 		}
-		return `<svg class="draw-sheet${zoomed ? " draw-sheet--zoomed" : ""}"${zoomed} data-draw-theme="${o.theme || "paper"}" viewBox="${view.map(f$6).join(" ")}" preserveAspectRatio="xMidYMid meet" style="--_k:${penK(scale, rule)}" role="img" aria-label="${o.label || g.ko}"><g class="draw-ground" aria-hidden="true">${g.draw()}</g>${marks}</svg>`;
+		return `<svg class="draw-sheet${zoomed ? " draw-sheet--zoomed" : ""}"${zoomed} data-draw-theme="${o.theme || "paper"}" viewBox="${view.map(f$7).join(" ")}" preserveAspectRatio="xMidYMid meet" style="--_k:${penK(scale, rule)}" role="img" aria-label="${o.label || g.ko}"><g class="draw-ground" aria-hidden="true">${g.draw()}</g>${marks}</svg>`;
 	};
 	UI.draw = {
 		PT,
 		PX,
 		BASE,
-		SCALES,
+		SCALES: SCALES$1,
 		THEMES,
 		GROUNDS,
 		pen,
@@ -24267,8 +24267,8 @@
 		line: line$1,
 		text: text$1,
 		rect: rect$1,
-		sheet,
-		f: f$6,
+		sheet: sheet$1,
+		f: f$7,
 		role: role$3,
 		labels: {
 			theme: "도면 테마",
@@ -24315,7 +24315,11 @@
 					"도면 방향"
 				],
 				use: "평면도와 배치도에서 북쪽을 알려 줄 때.",
-				rules: ["축척 막대 왼쪽에 둔다.", "단면도와 북쪽이 위인 키맵에는 두지 않는다."],
+				rules: [
+					"축척 막대 왼쪽에 둔다.",
+					"단면도와, 장표에서 북쪽이 위인 키맵에는 두지 않는다.",
+					"사무소 CAD 도면의 키맵에는 언제나 둔다."
+				],
 				diff: { "scale-bar": "방향을, 축척 막대는 크기를 알려 준다" },
 				props: {
 					form: ["deck", "firm"],
@@ -24477,7 +24481,7 @@
 				rules: [
 					"왼쪽 아래 모서리가 먼저다. 가려지면 오른쪽 아래, 왼쪽 위, 오른쪽 위 순서로 옮긴다.",
 					"축척과 방향이 같은 도면에는 한 세트만 둔다.",
-					"단면도에는 막대만 둔다. 북쪽이 위인 키맵에는 방위표를 두지 않고, 작은 겹친 지도에는 둘 다 두지 않는다."
+					"단면도에는 막대만 둔다. 장표에서 북쪽이 위인 키맵에는 방위표를 두지 않고, 작은 겹친 지도에는 둘 다 두지 않는다."
 				],
 				diff: { "scale-bar": "막대 하나가 아니라 방위표와 함께 모서리에 놓는 세트" },
 				props: {
@@ -24862,7 +24866,7 @@
 		inside: () => inside,
 		level: () => level$2,
 		levelAt: () => levelAt,
-		place: () => place,
+		place: () => place$1,
 		slant: () => slant,
 		stepAt: () => stepAt
 	});
@@ -24983,7 +24987,7 @@
 	breaks no rule, with as little as possible of it over other materials. 45 degrees and a shelf come first, then a level
 	line, then, where it is allowed, a right angle. Words keep the order they are given in; one
 	that finds no place goes first the next time. Throws, naming the thing, when nothing fits. */
-	function place(things, { words, rooms = [], over = [] }) {
+	function place$1(things, { words, rooms = [], over = [] }) {
 		const shapes = (t) => {
 			const sides = t.side ? [t.side] : ["start", "end"];
 			const rises = [];
@@ -25085,7 +25089,7 @@
 		return bad;
 	}
 	// src/lib/drawing/building.ts
-	var f$5 = UI.draw.f;
+	var f$6 = UI.draw.f;
 	var LINES = {
 		cut: {
 			ko: "잘린 선",
@@ -25165,7 +25169,18 @@
 		const t = LINES[type];
 		return `<path class="draw-build-ln" d="${d}" style="--_w:var(--draw-weight-build-${t.weight});--_c:var(--draw-${t.colour})"${t.dash ? ` stroke-dasharray="${t.dash}"` : ""}${extra ? " " + extra : ""}/>`;
 	};
-	var pathOf = (pts, close = true) => "M" + pts.map(([x, y]) => `${f$5(x)} ${f$5(y)}`).join("L") + (close ? "Z" : "");
+	var pathOf = (pts, close = true) => "M" + pts.map(([x, y]) => `${f$6(x)} ${f$6(y)}`).join("L") + (close ? "Z" : "");
+	/** The parts of a drawing a page may switch on and off, and whether they are on from the start. What is taken down is:
+	a reader who has touched nothing sees it (user, 2026-12-14). print: what a print shows of a part switched off, as the
+	screen does or always the part. This word is the one place to turn it (user, 2026-12-15: as the screen). */
+	var LAYERS = { removed: {
+		ko: "철거할 것",
+		on: true,
+		print: "screen"
+	} };
+	var layer = (id, svg, on = LAYERS[id].on) => `<g data-layer="${id}" data-print="${LAYERS[id].print}"${on ? "" : " data-off"}>${svg}</g>`;
+	var offNote = (id, x, y) => `<text class="draw-tx draw-off-note" x="${f$6(x)}" y="${f$6(y)}">${LAYERS[id].print === "always" ? "꺼짐: 인쇄에는 나옴" : "꺼짐: 인쇄에도 나오지 않음"}</text>`;
+	var switchLayer = (root, id, on) => root.querySelectorAll(`[data-layer="${id}"]`).forEach((g) => g.toggleAttribute("data-off", !on));
 	/** How a material is drawn per scale band, as the distance of its strokes on paper, mm. 0: a plain grey fill, since the
 	pattern would close up. A scale takes the band at or above it: 1/10 that of 1/20, 1/50 that of 1/100. */
 	var HATCH = {
@@ -25222,7 +25237,7 @@
 		}
 		return t0 < t1 ? pathOf([[a[0] + dx * t0, a[1] + dy * t0], [a[0] + dx * t1, a[1] + dy * t1]], false) : "";
 	};
-	var seq$1 = 0;
+	var seq$2 = 0;
 	/** A material inside an area (paper mm): the fill and the strokes, without the cut line round it. */
 	var hatch$1 = (material, pts, scale) => {
 		const step = HATCH[material][band(scale)];
@@ -25285,10 +25300,10 @@
 			const [sx, rise] = [x + k * step * .16, (i + j) % 2 ? step * .32 : -step * .32];
 			d += stroke([sx, y], [sx + step * .32, y + rise], limits);
 		}
-		const id = `draw-build-clip-${++seq$1}`;
+		const id = `draw-build-clip-${++seq$2}`;
 		return `${area}<clipPath id="${id}"><path d="${pathOf(pts)}"/></clipPath><path class="draw-build-hatch" clip-path="url(#${id})" d="${d}"/>`;
 	};
-	var ARROW = {
+	var ARROW$1 = {
 		long: 1.5,
 		half: .4
 	};
@@ -25302,18 +25317,18 @@
 	var leader$1 = ({ end }, { name, side, points }) => {
 		const [a, b] = [points[0], points[1]];
 		const way = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
-		const tip = end === "dot" ? `<circle class="draw-note__dot" cx="${f$5(a[0])}" cy="${f$5(a[1])}"/>` : `<path class="draw-note__line" d="M${ARROW.long} ${-ARROW.half}L0 0L${ARROW.long} ${ARROW.half}" transform="translate(${f$5(a[0])} ${f$5(a[1])}) rotate(${f$5(way)})"/>`;
+		const tip = end === "dot" ? `<circle class="draw-note__dot" cx="${f$6(a[0])}" cy="${f$6(a[1])}"/>` : `<path class="draw-note__line" d="M${ARROW$1.long} ${-ARROW$1.half}L0 0L${ARROW$1.long} ${ARROW$1.half}" transform="translate(${f$6(a[0])} ${f$6(a[1])}) rotate(${f$6(way)})"/>`;
 		const [x, y] = points.at(-1);
 		const k = side === "start" ? 1 : -1;
 		const rows = name.split("\n");
-		const words = rows.map((s, i) => `<tspan x="${f$5(x + k * GAP)}" dy="${i ? "1.4em" : `${f$5(.34 - .7 * (rows.length - 1))}em`}">${s}</tspan>`).join("");
-		return `<path class="draw-note__line" d="${pathOf(points, false)}"/>${tip}<text class="draw-tx draw-note__text" y="${f$5(y)}"${side === "end" ? " data-anchor=\"end\"" : ""}>${words}</text>`;
+		const words = rows.map((s, i) => `<tspan x="${f$6(x + k * GAP)}" dy="${i ? "1.4em" : `${f$6(.34 - .7 * (rows.length - 1))}em`}">${s}</tspan>`).join("");
+		return `<path class="draw-note__line" d="${pathOf(points, false)}"/>${tip}<text class="draw-tx draw-note__text" y="${f$6(y)}"${side === "end" ? " data-anchor=\"end\"" : ""}>${words}</text>`;
 	};
 	/** The notes of one drawing. Each gets the place a leader of the office's shapes reaches; where there is none this
 	throws, so a drawing that shows is a drawing that passes. */
 	var leaders = (notes, where) => {
 		const em = UI.draw.role("--draw-text-note", 2.38);
-		const placed = place(notes.map((n) => ({
+		const placed = place$1(notes.map((n) => ({
 			...n,
 			name: n.text,
 			size: sizeOf(n.text, em)
@@ -25329,7 +25344,7 @@
 		[x0, y1]
 	];
 	/** [area, material or '', line type], the farther first */
-	var DETAIL = [
+	var DETAIL$1 = [
 		[
 			R(-620, -350, -120, -20),
 			"earth",
@@ -25401,24 +25416,28 @@
 		const [x0, y0, x1, y1] = o.window ?? DETAIL_WINDOW;
 		const at = (x, y) => [(x - x0) / scale, (y1 - y) / scale];
 		const draw = o.draw ?? ((pts, material, type) => (material ? hatch$1(material, pts, scale) : `<path class="draw-build-area" d="${pathOf(pts)}"/>`) + (type ? line(pathOf(pts), type) : ""));
-		const id = `draw-build-clip-${++seq$1}`;
-		const body = DETAIL.map(([pts, material, type]) => draw(pts.map(([x, y]) => at(x, y)), material, type)).join("") + draw([at(-620, -20), at(-120, -20)], "", "cut");
+		const id = `draw-build-clip-${++seq$2}`;
+		const body = DETAIL$1.map(([pts, material, type]) => draw(pts.map(([x, y]) => at(x, y)), material, type)).join("") + draw([at(-620, -20), at(-120, -20)], "", "cut");
 		return {
 			at,
 			/** the materials and parts, which a leader crosses as little as it can */
-			over: DETAIL.map(([pts]) => pts.map(([x, y]) => at(x, y))),
+			over: DETAIL$1.map(([pts]) => pts.map(([x, y]) => at(x, y))),
 			w: (x1 - x0) / scale,
 			h: (y1 - y0) / scale,
-			svg: `<clipPath id="${id}"><rect width="${f$5((x1 - x0) / scale)}" height="${f$5((y1 - y0) / scale)}"/></clipPath><g clip-path="url(#${id})">${body}</g>`
+			svg: `<clipPath id="${id}"><rect width="${f$6((x1 - x0) / scale)}" height="${f$6((y1 - y0) / scale)}"/></clipPath><g clip-path="url(#${id})">${body}</g>`
 		};
 	};
 	/** The break: the drawing goes on, a piece is left out. */
 	var breakLine = (x0, x1, y) => {
 		const c = (x0 + x1) / 2;
-		return line(`M${f$5(x0)} ${f$5(y)}H${f$5(c - .8)}L${f$5(c - .3)} ${f$5(y - 1.6)}L${f$5(c + .3)} ${f$5(y + 1.6)}L${f$5(c + .8)} ${f$5(y)}H${f$5(x1)}`, "furniture");
+		return line(`M${f$6(x0)} ${f$6(y)}H${f$6(c - .8)}L${f$6(c - .3)} ${f$6(y - 1.6)}L${f$6(c + .3)} ${f$6(y + 1.6)}L${f$6(c + .8)} ${f$6(y)}H${f$6(x1)}`, "furniture");
 	};
 	var building$1 = {
 		LINES,
+		LAYERS,
+		layer,
+		switchLayer,
+		offNote,
 		HATCH,
 		band,
 		line,
@@ -25431,10 +25450,39 @@
 	};
 	UI.draw.building = building$1;
 	UI.draw.rules = rules_exports;
+	// src/lib/drawing/cad-marks.ts
+	var f$5 = UI.draw.f;
+	var tx$2 = (cls, x, y, s, more = "") => `<text class="draw-tx ${cls}" x="${f$5(x)}" y="${f$5(y)}"${more ? " " + more : ""}>${s}</text>`;
+	var MID = "data-anchor=\"middle\"";
+	var dimension$1 = (at, { line, from, past, values }) => `<path class="draw-dimension__ext" d="${at.map((x) => `M${f$5(x)} ${f$5(from)}V${f$5(line + past)}`).join("")}"/><path class="draw-dimension__line" d="M${f$5(at[0])} ${f$5(line)}H${f$5(at.at(-1))}"/>` + at.map((x) => `<g transform="translate(${f$5(x)} ${f$5(line)})"><rect class="draw-dimension__tick"/></g>`).join("") + values.map((v, i) => tx$2("draw-dimension__text", (at[i] + at[i + 1]) / 2, line, Math.round(v), MID)).join("");
+	var vertical = (svg, x) => `<g transform="translate(${f$5(x)} 0) rotate(-90)">${svg}</g>`;
+	/** ±0, +4200, -150: no comma, as a dimension */
+	var signed = (height, scale) => {
+		const n = levelAt(height, stepAt(scale));
+		return n === 0 ? "±0" : (n > 0 ? "+" : "-") + Math.abs(n);
+	};
+	var level$1 = (x, y, name, height, scale = 100) => `<g class="draw-level-mark__one" data-view="section" transform="translate(${f$5(x)} ${f$5(y)})"><rect class="draw-level-mark__line"/><path class="draw-level-mark__tri" d="M-1 -1.7H1L0 0Z"/>` + tx$2("draw-level-mark__name", 0, 0, name) + tx$2("draw-level-mark__height", 0, 0, signed(height, scale)) + "</g>";
+	var planLevel = (x, y, finished, structural, scale = 100) => `<g class="draw-level-mark__one" data-view="plan" transform="translate(${f$5(x)} ${f$5(y)})"><rect class="draw-level-mark__line"/><path class="draw-level-mark__cross" d="M0 -1.6V1.6"/><circle class="draw-level-mark__ring" r="0.95"/><path class="draw-level-mark__tri" d="M0 0V-0.95A0.95 0.95 0 0 1 0.95 0ZM0 0V0.95A0.95 0.95 0 0 1 -0.95 0Z"/>` + tx$2("draw-level-mark__name", 0, 0, "FL " + signed(finished, scale)) + tx$2("draw-level-mark__height", 0, 0, "SL " + signed(structural, scale)) + "</g>";
+	var bubble = (x, y, name) => `<g transform="translate(${f$5(x)} ${f$5(y)})"><circle class="draw-grid-bubble__ring"/>${tx$2("draw-grid-bubble__label", 0, 0, name, MID)}</g>`;
+	var split = (top, ref) => "<circle class=\"draw-cad-circle__ring\"/><rect class=\"draw-cad-circle__split\"/>" + tx$2("draw-cad-circle__top", 0, 0, top, MID) + tx$2("draw-cad-circle__ref", 0, 0, ref, MID);
+	var CORNER = 3 * Math.SQRT2;
+	var sectionMark = (x, y, name, sheet, { look = "up", cut = 1, turn = 0 } = {}) => `<g class="draw-section-mark__end" transform="translate(${f$5(x)} ${f$5(y)})"><path class="draw-section-mark__cut" d="M0 0H${7 * cut}"${turn ? ` transform="rotate(${f$5(turn)})"` : ""}/><g transform="rotate(${f$5((look === "down" ? 180 : 0) + turn)})"><g class="draw-cad-circle__unit"><path class="draw-section-mark__pointer" d="M0 ${f$5(-CORNER)}L${f$5(CORNER)} 0H${f$5(-CORNER)}Z"/></g></g>` + split(name, sheet) + "</g>";
+	var useSide$1 = (x, y, turn = 0) => `<g class="draw-use-side"><path class="draw-use-side__tri" d="M-1.1 0H1.1L0 -1.9Z" transform="translate(${f$5(x)} ${f$5(y)}) rotate(${f$5(turn)})"/></g>`;
+	var cadMarks = {
+		dimension: dimension$1,
+		vertical,
+		level: level$1,
+		planLevel,
+		bubble,
+		split,
+		sectionMark,
+		useSide: useSide$1
+	};
+	UI.draw.cad = cadMarks;
 	// src/lib/drawing/topics/labels.ts
 	var { attrs: attrs$4 } = UI;
 	var D$4 = UI.draw;
-	var tx$2 = (cls, x, y, s, more = "") => `<text class="draw-tx ${cls}" x="${D$4.f(x)}" y="${D$4.f(y)}"${more ? " " + more : ""}>${s}</text>`;
+	var tx$1 = (cls, x, y, s, more = "") => `<text class="draw-tx ${cls}" x="${D$4.f(x)}" y="${D$4.f(y)}"${more ? " " + more : ""}>${s}</text>`;
 	var THINGS = {
 		right: [{
 			name: "포장면",
@@ -25509,7 +25557,7 @@
 	var leader = (p) => {
 		const left = p.side === "left";
 		const em = p.medium === "deck" ? D$4.role("--draw-text-label", 3.07) : D$4.role("--draw-text-note", 2.38);
-		const drawn = place(THINGS[left ? "left" : "right"].map(({ name, dot, edge }) => ({
+		const drawn = place$1(THINGS[left ? "left" : "right"].map(({ name, dot, edge }) => ({
 			name,
 			at: p.end === "arrow" ? edge : dot,
 			side: left ? "end" : "start",
@@ -25525,7 +25573,7 @@
 			const way = Math.atan2(ny - y, nx - x) * 180 / Math.PI;
 			const tip = p.end === "arrow" ? `<path class="draw-leader-label__line" d="M1.5 -0.4L0 0L1.5 0.4" transform="translate(${x} ${y}) rotate(${D$4.f(way)})"/>` : `<circle class="draw-leader-label__dot" cx="${x}" cy="${y}"/>`;
 			const [ex, ey] = points.at(-1);
-			return `<path class="draw-leader-label__line" d="${building$1.pathOf(points, false)}"/>${tip}` + tx$2("draw-leader-label__name", ex, ey, name, left ? "data-anchor=\"end\"" : "");
+			return `<path class="draw-leader-label__line" d="${building$1.pathOf(points, false)}"/>${tip}` + tx$1("draw-leader-label__name", ex, ey, name, left ? "data-anchor=\"end\"" : "");
 		};
 		return `<g ${attrs$4("leader-label", p)} data-mark>${drawn.map(one).join("")}</g>`;
 	};
@@ -25590,13 +25638,13 @@
 	};
 	var boxed = (x, y, name, area = "") => {
 		const w = D$4.f(Math.max(name.length * role$2("text-room", 2.63) * .92 + 3.2, 11));
-		return `<g transform="translate(${D$4.f(x)} ${D$4.f(y)})"><rect class="draw-room-name__box" x="${-w / 2}" width="${w}"/>` + tx$2("draw-room-name__name", 0, 0, name, "data-anchor=\"middle\"") + (area ? tx$2("draw-room-name__area", 0, 0, area, "data-anchor=\"middle\"") : "") + "</g>";
+		return `<g transform="translate(${D$4.f(x)} ${D$4.f(y)})"><rect class="draw-room-name__box" x="${-w / 2}" width="${w}"/>` + tx$1("draw-room-name__name", 0, 0, name, "data-anchor=\"middle\"") + (area ? tx$1("draw-room-name__area", 0, 0, area, "data-anchor=\"middle\"") : "") + "</g>";
 	};
 	UI.draw.room = (x, y, name, area) => `<g class="draw-room-name" data-mode="inside">${boxed(x, y, name, area)}</g>`;
 	var room = (p) => {
 		const two = p.lines === "two";
 		let body;
-		if (p.mode === "number") body = ROOMS_SITE.map((r) => tx$2("draw-room-name__number", r.at[0], r.at[1], r.n, "data-anchor=\"middle\"")).join("") + `<g class="draw-room-name__list">${ROOMS_SITE.map((r, i) => `<text class="draw-tx draw-room-name__row" x="144" y="56" style="--_i:${i}">${r.n}  ${r.name}${two ? `<tspan class="draw-room-name__row-area">  ${r.area}</tspan>` : ""}</text>`).join("")}</g>`;
+		if (p.mode === "number") body = ROOMS_SITE.map((r) => tx$1("draw-room-name__number", r.at[0], r.at[1], r.n, "data-anchor=\"middle\"")).join("") + `<g class="draw-room-name__list">${ROOMS_SITE.map((r, i) => `<text class="draw-tx draw-room-name__row" x="144" y="56" style="--_i:${i}">${r.n}  ${r.name}${two ? `<tspan class="draw-room-name__row-area">  ${r.area}</tspan>` : ""}</text>`).join("")}</g>`;
 		else body = ROOMS.slice(1, 3).map((r) => boxed(r.at[0], r.at[1], r.name, two ? r.area : "")).join("");
 		return `<g ${attrs$4("room-name", p)} data-mark>${body}</g>`;
 	};
@@ -25630,6 +25678,18 @@
 			name: "수공간"
 		}
 	};
+	/** the rows of a building drawing's key: what is taken down, and the triangle beside equipment. Each is drawn as it is
+	on the drawing. */
+	var KEY_BUILDING = {
+		removed: {
+			kind: "removed",
+			name: "철거할 것"
+		},
+		use: {
+			kind: "use",
+			name: "장비, 가구를 쓰는 쪽"
+		}
+	};
 	var KEY_SETS = {
 		5: [
 			"site",
@@ -25655,6 +25715,8 @@
 	var swatch = (r) => {
 		if (r.kind === "fill") return `<rect class="draw-key__swatch draw-key__fill" style="--_f:${r.color || `var(--draw-${r.role})`}"/>`;
 		if (r.kind === "mark") return `<circle class="draw-key__mark" style="--_f:${r.color || `var(--draw-${r.role})`}"/>`;
+		if (r.kind === "removed") return `<g class="draw-key__own">${building$1.line("M0 0H7.06", "removed")}</g>`;
+		if (r.kind === "use") return `<g class="draw-key__own">${cadMarks.useSide(2.6, 0, 90)}</g>`;
 		return `<g class="draw-key__run"><path class="draw-key__${r.kind}" d="M0 0H1"/></g>`;
 	};
 	var key = (p, x, y, list) => {
@@ -25672,13 +25734,13 @@
 	var caption = (p) => {
 		const pic = `<svg class="draw-caption__pic" x="${PIC.x}" y="${PIC.y}" width="${PIC.w}" height="${PIC.h}" viewBox="62 30 100 30.4" preserveAspectRatio="xMidYMid slice" style="--_k:1"><g class="draw-ground" aria-hidden="true">${D$4.GROUNDS.site.draw()}</g></svg>`;
 		const y = PIC.y + PIC.h;
-		const lines = tx$2("draw-caption__text", PIC.x, y, "대지와 건물 배치, 1:1200") + (p.lines === "two" ? tx$2("draw-caption__text", PIC.x, y, "점선은 대지 경계, 가운데 사각형이 건물", "data-line=\"2\"") : "");
+		const lines = tx$1("draw-caption__text", PIC.x, y, "대지와 건물 배치, 1:1200") + (p.lines === "two" ? tx$1("draw-caption__text", PIC.x, y, "점선은 대지 경계, 가운데 사각형이 건물", "data-line=\"2\"") : "");
 		return `<g ${attrs$4("caption", p)} data-mark>${pic}${lines}</g>`;
 	};
 	var title = (p, x = 112, y = 113, no = "1", name = "1층 평면도") => {
 		const s = p["scale-text"] === "true";
-		if (p.form === "firm") return `<g ${attrs$4("view-title", p)} data-mark transform="translate(${x} ${y})"><rect class="draw-view-title__line"/>` + tx$2("draw-view-title__name", 0, 0, name) + tx$2("draw-view-title__number", 0, 0, no, "data-anchor=\"end\"") + (s ? tx$2("draw-view-title__scale", 0, 0, `SCALE : 1/${p.scale}`) : "") + "</g>";
-		return `<g ${attrs$4("view-title", p)} data-mark>` + tx$2("draw-view-title__name", 42, 26, `1층 평면도${s ? `<tspan class="draw-view-title__scale" dx="2">1:${p.scale}</tspan>` : ""}`) + "</g>";
+		if (p.form === "firm") return `<g ${attrs$4("view-title", p)} data-mark transform="translate(${x} ${y})"><rect class="draw-view-title__line"/>` + tx$1("draw-view-title__name", 0, 0, name) + tx$1("draw-view-title__number", 0, 0, no, "data-anchor=\"end\"") + (s ? tx$1("draw-view-title__scale", 0, 0, `SCALE : 1/${p.scale}`) : "") + "</g>";
+		return `<g ${attrs$4("view-title", p)} data-mark>` + tx$1("draw-view-title__name", 42, 26, `1층 평면도${s ? `<tspan class="draw-view-title__scale" dx="2">1:${p.scale}</tspan>` : ""}`) + "</g>";
 	};
 	UI.draw.title = title;
 	var labels = {
@@ -26051,6 +26113,7 @@
 		]
 	};
 	UI.draw.key = key;
+	UI.draw.keyRows = KEY_BUILDING;
 	UI.draw.leader = (p, points, dot) => {
 		const bad = checkShape(points);
 		if (bad.length) throw new Error("leader: " + bad.join("; "));
@@ -26237,7 +26300,7 @@
 		];
 	};
 	var ems = (s) => [...s].reduce((n, ch) => n + (/[ㄱ-힣○]/.test(ch) ? 1 : ch === " " ? .3 : .58), 0);
-	var blockBody = (cells, mode, cls, p) => cells.map(([x, y, w, h, k]) => {
+	var blockBody = (cells, mode, cls, p, own = {}) => cells.map(([x, y, w, h, k]) => {
 		const cell = `<path class="${cls}__cell" d="${D$3.rect(f$4(x), f$4(y), f$4(w), f$4(h))}"/>`;
 		if (k === "mark") {
 			const src = p.theme === "deck-dark" ? D$3.office.white : D$3.office.ink;
@@ -26250,7 +26313,7 @@
 			bars: String(mode === "bars")
 		})}</g>`;
 		const [label, given] = FIELDS[k];
-		const value = typeof given === "function" ? given() : given;
+		const value = own[k] ?? (typeof given === "function" ? given() : given);
 		const kind = k === "project" ? "project" : "value";
 		const low = h < 7;
 		const lx = f$4(x + .9), ly = f$4(y + (low ? 2 : 2.4));
@@ -26348,6 +26411,20 @@
 			theme: p.theme,
 			label: `${p.paper.toUpperCase()} 도면 한 장`
 		}, `<g ${attrs$3("sheet-frame", p)} data-mark style="--_zpx:${f$4(zpx(view))}">${body}</g>`);
+	};
+	var A3 = frameOf(420, 297, "vertical");
+	D$3.a3 = {
+		w: A3.W,
+		h: A3.H,
+		field: A3.field,
+		sheet: (svg, cells, { over = "", theme = "paper" } = {}) => {
+			const { fr, field } = A3;
+			const strip = blockBody(stripCells(field.x1, fr.y0, fr.y1), "text", "draw-title-block", {
+				theme,
+				mark: "office"
+			}, cells);
+			return `<g class="draw-sheet-own draw-title-block"><path class="draw-frame__line" d="${D$3.rect(fr.x0, fr.y0, fr.x1 - fr.x0, fr.y1 - fr.y0)}M${field.x1} ${fr.y0}V${fr.y1}"/>${strip}</g>${svg}${over}`;
+		}
 	};
 	var TIERS = [
 		["cut", "벽, 구조"],
@@ -26676,37 +26753,10 @@
 			}
 		]
 	};
-	// src/lib/drawing/cad-marks.ts
-	var f$3 = UI.draw.f;
-	var tx$1 = (cls, x, y, s, more = "") => `<text class="draw-tx ${cls}" x="${f$3(x)}" y="${f$3(y)}"${more ? " " + more : ""}>${s}</text>`;
-	var MID = "data-anchor=\"middle\"";
-	var dimension$1 = (at, { line, from, past, values }) => `<path class="draw-dimension__ext" d="${at.map((x) => `M${f$3(x)} ${f$3(from)}V${f$3(line + past)}`).join("")}"/><path class="draw-dimension__line" d="M${f$3(at[0])} ${f$3(line)}H${f$3(at.at(-1))}"/>` + at.map((x) => `<g transform="translate(${f$3(x)} ${f$3(line)})"><rect class="draw-dimension__tick"/></g>`).join("") + values.map((v, i) => tx$1("draw-dimension__text", (at[i] + at[i + 1]) / 2, line, Math.round(v), MID)).join("");
-	var vertical = (svg, x) => `<g transform="translate(${f$3(x)} 0) rotate(-90)">${svg}</g>`;
-	/** ±0, +4200, -150: no comma, as a dimension */
-	var signed = (height, scale) => {
-		const n = levelAt(height, stepAt(scale));
-		return n === 0 ? "±0" : (n > 0 ? "+" : "-") + Math.abs(n);
-	};
-	var level$1 = (x, y, name, height, scale = 100) => `<g class="draw-level-mark__one" data-view="section" transform="translate(${f$3(x)} ${f$3(y)})"><rect class="draw-level-mark__line"/><path class="draw-level-mark__tri" d="M-1 -1.7H1L0 0Z"/>` + tx$1("draw-level-mark__name", 0, 0, name) + tx$1("draw-level-mark__height", 0, 0, signed(height, scale)) + "</g>";
-	var planLevel = (x, y, finished, structural, scale = 100) => `<g class="draw-level-mark__one" data-view="plan" transform="translate(${f$3(x)} ${f$3(y)})"><rect class="draw-level-mark__line"/><path class="draw-level-mark__cross" d="M0 -1.6V1.6"/><circle class="draw-level-mark__ring" r="0.95"/><path class="draw-level-mark__tri" d="M0 0V-0.95A0.95 0.95 0 0 1 0.95 0ZM0 0V0.95A0.95 0.95 0 0 1 -0.95 0Z"/>` + tx$1("draw-level-mark__name", 0, 0, "FL " + signed(finished, scale)) + tx$1("draw-level-mark__height", 0, 0, "SL " + signed(structural, scale)) + "</g>";
-	var bubble = (x, y, name) => `<g transform="translate(${f$3(x)} ${f$3(y)})"><circle class="draw-grid-bubble__ring"/>${tx$1("draw-grid-bubble__label", 0, 0, name, MID)}</g>`;
-	var split = (top, ref) => "<circle class=\"draw-cad-circle__ring\"/><rect class=\"draw-cad-circle__split\"/>" + tx$1("draw-cad-circle__top", 0, 0, top, MID) + tx$1("draw-cad-circle__ref", 0, 0, ref, MID);
-	var CORNER = 3 * Math.SQRT2;
-	var sectionMark = (x, y, name, sheet, { look = "up", cut = 1 } = {}) => `<g class="draw-section-mark__end" transform="translate(${f$3(x)} ${f$3(y)})"><path class="draw-section-mark__cut" d="M0 0H${7 * cut}"/><g transform="rotate(${look === "down" ? 180 : 0})"><g class="draw-cad-circle__unit"><path class="draw-section-mark__pointer" d="M0 ${f$3(-CORNER)}L${f$3(CORNER)} 0H${f$3(-CORNER)}Z"/></g></g>` + split(name, sheet) + "</g>";
-	var cadMarks = {
-		dimension: dimension$1,
-		vertical,
-		level: level$1,
-		planLevel,
-		bubble,
-		split,
-		sectionMark
-	};
-	UI.draw.cad = cadMarks;
 	// src/lib/drawing/topics/cad.ts
 	var { attrs: attrs$2 } = UI;
 	var D$2 = UI.draw;
-	var f$2 = D$2.f;
+	var f$3 = D$2.f;
 	var DIM = {
 		outer: {
 			line: 99,
@@ -26785,11 +26835,11 @@
 		const [cx, cy] = CALL.at, bx = cx + k * CALL.gap;
 		return `<g ${attrs$2("callout", p)} data-mark><circle class="draw-callout__area" cx="${cx}" cy="${cy}" r="${CALL.r}"/><path class="draw-callout__leader" d="M${cx + k * CALL.r} ${cy}H${bx}"/><g class="draw-callout__bubble" transform="translate(${bx} ${cy})">${cadMarks.split(top, "501")}</g></g>`;
 	};
-	var seq = 0;
+	var seq$1 = 0;
 	var hatch = (p) => {
-		const id = "cad-hatch-" + ++seq;
-		const s = f$2(1.5 * (p.fixed === "model" ? 100 / 300 : 1));
-		const pat = `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${s}" height="${s}" patternTransform="rotate(45)"><path class="draw-hatch__stroke" d="M${f$2(s / 2)} 0V${s}"/></pattern>`;
+		const id = "cad-hatch-" + ++seq$1;
+		const s = f$3(1.5 * (p.fixed === "model" ? 100 / 300 : 1));
+		const pat = `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${s}" height="${s}" patternTransform="rotate(45)"><path class="draw-hatch__stroke" d="M${f$3(s / 2)} 0V${s}"/></pattern>`;
 		return `<g ${attrs$2("hatch", p, "draw-hatch__context")}><defs>${pat}</defs></g><g ${attrs$2("hatch", p)} data-mark><rect class="draw-hatch__area" x="84" y="22" width="32" height="8" style="fill:url(#${id})"/><rect class="draw-hatch__outline" x="84" y="22" width="32" height="8"/></g>`;
 	};
 	var FIRM_RULE = "사무소의 납품 도면에 쓰인 모양을 따랐다.";
@@ -27189,6 +27239,230 @@
 			}
 		]
 	};
+	// src/lib/drawing/keymap.ts
+	var f$2 = UI.draw.f;
+	/** the map, mm, and how far its upper right corner stands inside the field (the user's numbers) */
+	var SIZE$1 = {
+		w: 52,
+		h: 41,
+		inset: 5
+	};
+	/** the words KEY MAP stand under it, in this much more height */
+	var WORDS = 4.5;
+	var SCALES = [
+		100,
+		200,
+		250,
+		300,
+		500,
+		600,
+		1e3,
+		1200,
+		2e3,
+		3e3,
+		5e3,
+		1e4
+	];
+	/** the section mark against its size on the plan */
+	var MARK = .72;
+	/** from the building to the middle of a section mark */
+	var OUT = 5;
+	var ARROW = {
+		gap: 1.4,
+		head: 2.4,
+		half: 1.3,
+		stem: 3
+	};
+	var DETAIL = {
+		r: 4.4,
+		cut: 6.8
+	};
+	var NORTH$1 = [5, 6.2];
+	/** the site line: the strokes of the plan's (building.ts, LINES.site), shorter */
+	var SITE_DASH = "2.4 0.6 0.6 0.6 0.6 0.6";
+	var place = (field) => [
+		field.x1 - SIZE$1.inset - SIZE$1.w,
+		field.y0 + SIZE$1.inset,
+		SIZE$1.w,
+		SIZE$1.h
+	];
+	/** the map and its words */
+	var covered = (field) => {
+		const [x, y, w, h] = place(field);
+		return [
+			x,
+			y,
+			w,
+			h + WORDS
+		];
+	};
+	var inTheWay = (field, taken) => {
+		const [x, y, w, h] = covered(field);
+		return taken.flatMap(({ name, box: [bx, by, bw, bh] }) => {
+			const across = Math.min(x + w, bx + bw) - Math.max(x, bx);
+			const down = Math.min(y + h, by + bh) - Math.max(y, by);
+			return across > .01 && down > .01 ? [`${name} reaches ${Math.min(across, down).toFixed(1)} mm into the place of the key map`] : [];
+		});
+	};
+	var unit = ([x, y]) => {
+		const n = Math.hypot(x, y);
+		if (!n) throw new Error("a direction on the key map has no length");
+		return [x / n, y / n];
+	};
+	var dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+	var span = (pts, along) => {
+		const v = pts.map((p) => dot(p, along));
+		return [Math.min(...v), Math.max(...v)];
+	};
+	/** the point that lies a along u and b along v */
+	var from = (u, a, v, b) => [u[0] * a + v[0] * b, u[1] * a + v[1] * b];
+	var seq = 0;
+	var draw$1 = (plan, look, { field, taken }) => {
+		const bad = inTheWay(field, taken);
+		if (bad.length) throw new Error(`no room for the key map: ${bad.join("; ")}. It keeps its size and its place on every sheet: move the drawing, or draw it at a smaller scale`);
+		const [x0, y0, w, h] = place(field);
+		const a = (plan.turn ?? 0) * Math.PI / 180;
+		const way = ([x, y]) => [x * Math.cos(a) + y * Math.sin(a), x * Math.sin(a) - y * Math.cos(a)];
+		const outline = plan.building.flat().map(way);
+		const [[ax, bx], [ay, by]] = [span(outline, [1, 0]), span(outline, [0, 1])];
+		const [mx, my] = [(ax + bx) / 2, (ay + by) / 2];
+		const site = (plan.site ?? []).map(way);
+		const fits = (s) => (bx - ax) / s + 16 <= w + .01 && (by - ay) / s + 16 <= h + .01 && site.every(([x, y]) => Math.abs(x - mx) / s <= w / 2 - 1 && Math.abs(y - my) / s <= h / 2 - 1);
+		const scale = plan.scale ?? SCALES.find(fits);
+		if (!scale || !fits(scale)) throw new Error(scale ? `the plan does not fit the key map at 1/${scale}; leave the scale out, or take a smaller one` : "the plan is too large for a key map");
+		const P = (p) => {
+			const [x, y] = way(p);
+			return [x0 + w / 2 + (x - mx) / scale, y0 + h / 2 + (y - my) / scale];
+		};
+		const built = plan.building.map((r) => r.map(P));
+		const path = (cls, d, more = "") => `<path class="draw-key-map__${cls}" d="${d}"${more}/>`;
+		let mark = "";
+		if (look.kind === "detail") {
+			const [cx, cy] = P(look.at);
+			const [ux, uy] = unit(way(look.along));
+			const k = DETAIL.cut / 2;
+			mark = `<circle class="draw-key-map__ring" cx="${f$2(cx)}" cy="${f$2(cy)}" r="${DETAIL.r}"/>` + path("view", `M${f$2(cx - ux * k)} ${f$2(cy - uy * k)}L${f$2(cx + ux * k)} ${f$2(cy + uy * k)}`);
+		} else {
+			const u = unit(way(look.look));
+			const v = [-u[1], u[0]];
+			const turn = Math.atan2(u[0], -u[1]) * 180 / Math.PI;
+			if (look.kind === "elevation") {
+				const faces = look.faces.map((s) => s.map(P));
+				const [near] = span(faces.flat(), u);
+				const [s, e] = span(faces.flat(), v);
+				const [tx, ty] = from(u, near - ARROW.gap, v, (s + e) / 2);
+				mark = path("view", faces.map((s) => building$1.pathOf(s, false)).join("")) + `<g transform="translate(${f$2(tx)} ${f$2(ty)}) rotate(${f$2(turn)})">` + path("stem", `M0 ${ARROW.head}V${ARROW.head + ARROW.stem}`) + path("head", `M0 0L${ARROW.half} ${ARROW.head}H${-ARROW.half}Z`) + "</g>";
+			} else {
+				const [p, q] = look.line.map(P);
+				const along = unit([q[0] - p[0], q[1] - p[1]]);
+				if (Math.abs(dot(along, u)) > .01) throw new Error("a section looks at a right angle to its cut");
+				const [s, e] = span(built.flat(), along);
+				const one = (t, inward) => {
+					const [x, y] = from(u, dot(p, u), along, t);
+					const right = [-u[1], u[0]];
+					const cut = dot(along, right) * inward > 0 ? 1 : -1;
+					return `<g transform="translate(${f$2(x)} ${f$2(y)}) scale(${MARK})">${cadMarks.sectionMark(0, 0, look.name, look.sheet, {
+						turn,
+						cut
+					})}</g>`;
+				};
+				mark = `<g class="draw-section-mark">${one(s - OUT, 1)}${one(e + OUT, -1)}</g>`;
+			}
+		}
+		const id = `draw-key-map-clip-${++seq}`;
+		return `<g class="draw-key-map" data-view="${look.kind}" data-mark><clipPath id="${id}"><rect x="${x0}" y="${y0}" width="${w}" height="${h}"/></clipPath><rect class="draw-key-map__paper" x="${x0}" y="${y0}" width="${w}" height="${h}"/><g clip-path="url(#${id})">` + (plan.neighbours ? path("next", plan.neighbours.map((r) => building$1.pathOf(r.map(P))).join("")) : "") + (plan.site ? path("site", building$1.pathOf(plan.site.map(P)), ` stroke-dasharray="${SITE_DASH}"`) : "") + path("building", built.map((r) => building$1.pathOf(r)).join("")) + `</g>${mark}` + UI.draw.north({
+			form: "firm",
+			letter: "true",
+			rotation: String(f$2(plan.north + (plan.turn ?? 0)))
+		}, x0 + NORTH$1[0], y0 + NORTH$1[1]) + `<rect class="draw-key-map__frame" x="${x0}" y="${y0}" width="${w}" height="${h}"/><text class="draw-tx draw-key-map__words" data-anchor="end" x="${x0 + w}" y="${f$2(y0 + h + 3.2)}">KEY MAP</text></g>`;
+	};
+	/** Lines are followed every STEP mm, so one that only goes round the place is not taken for one in it. */
+	var STEP = .5;
+	var read = (svg, name, field) => {
+		const home = svg.getScreenCTM().inverse();
+		const space = (el) => home.multiply(el.getScreenCTM());
+		const put = (m, x, y) => {
+			const p = new DOMPoint(x, y).matrixTransform(m);
+			return [p.x, p.y];
+		};
+		const boxOf = (el) => {
+			const b = el.getBBox();
+			const m = space(el);
+			const corners = [b.x, b.x + b.width].flatMap((x) => [b.y, b.y + b.height].map((y) => put(m, x, y)));
+			const [[l, r], [t, d]] = [span(corners, [1, 0]), span(corners, [0, 1])];
+			return [
+				l,
+				t,
+				r - l,
+				d - t
+			];
+		};
+		const [x, y, w, h] = covered(field);
+		const within = ([px, py], [bx, by, bw, bh]) => px > bx && px < bx + bw && py > by && py < by + bh;
+		const inside = /* @__PURE__ */ new Set();
+		for (const el of svg.querySelectorAll(":is(path, rect, circle, ellipse, line, polyline, polygon, text, image)")) {
+			if (el.closest(".draw-key-map, .draw-sheet-own, defs, clipPath, pattern")) continue;
+			const look = getComputedStyle(el);
+			if (!el.getClientRects().length || look.visibility === "hidden") continue;
+			const [bx, by, bw, bh] = boxOf(el);
+			if (bx >= x + w || x >= bx + bw || by >= y + h || y >= by + bh) continue;
+			const held = [];
+			for (let c = el.closest("[clip-path]"); c; c = c.parentElement?.closest("[clip-path]") ?? null) {
+				const id = c.getAttribute("clip-path").match(/#([^)]+)/)?.[1];
+				const edge = svg.querySelector(`[id="${id}"] > *`);
+				if (!edge || !(c instanceof SVGGraphicsElement)) continue;
+				const m = space(c).inverse();
+				held.push((p) => edge.isPointInFill(new DOMPoint(...p).matrixTransform(m)));
+			}
+			const shown = (p) => held.every((h) => h(p));
+			let hit = !(el instanceof SVGGeometryElement);
+			if (el instanceof SVGGeometryElement) {
+				const m = space(el);
+				const n = Math.ceil(el.getTotalLength() / STEP);
+				for (let i = 0; i <= n && !hit; i++) {
+					const q = el.getPointAtLength(i * STEP);
+					const p = put(m, q.x, q.y);
+					hit = within(p, [
+						x,
+						y,
+						w,
+						h
+					]) && shown(p);
+				}
+				const mid = [x + w / 2, y + h / 2];
+				if (!hit && look.fill !== "none") hit = el.isPointInFill(new DOMPoint(...mid).matrixTransform(m.inverse())) && shown(mid);
+			}
+			if (hit) inside.add(el.textContent?.trim() || (el.getAttribute("class") ?? el.tagName));
+		}
+		const map = svg.querySelector(".draw-key-map__frame");
+		return {
+			name,
+			map: map?.getClientRects().length ? boxOf(map) : null,
+			inside: [...inside]
+		};
+	};
+	var check = (sheets, field) => {
+		const want = place(field);
+		const say = (b) => b.map((n) => Number(n.toFixed(2))).join(" ");
+		const same = (a, b) => a.every((n, i) => Math.abs(n - b[i]) < .02);
+		const first = sheets.find((s) => s.map);
+		return sheets.flatMap(({ name, map, inside }) => {
+			if (!map) return [`${name}: no key map`];
+			const bad = inside.map((s) => `${name}: "${s}" lies in the place of the key map`);
+			if (!same(map, want)) bad.push(`${name}: the key map is at ${say(map)}, not ${say(want)}`);
+			if (!same(map, first.map)) bad.push(`${name}: the key map is not where, or not as large as, on ${first.name}`);
+			return bad;
+		});
+	};
+	var keyMap = {
+		SIZE: SIZE$1,
+		place,
+		inTheWay,
+		draw: draw$1,
+		read,
+		check
+	};
+	UI.draw.keyMap = keyMap;
 	// src/lib/drawing/samples.ts
 	var D$1 = UI.draw;
 	var f$1 = D$1.f;
@@ -27437,7 +27711,31 @@
 		3300,
 		6600
 	];
-	var fullPlan = () => {
+	var around = (name, x0, y0, x1, y1) => ({
+		name,
+		box: [
+			x0,
+			y0,
+			x1 - x0,
+			y1 - y0
+		]
+	});
+	var titled = (scale, [x, y], number, name, size = "sheet") => D$1.title({
+		form: "firm",
+		size,
+		scale: String(scale),
+		"scale-text": "true"
+	}, x, y, number, name);
+	var NORTH = 15;
+	var CUT_Y = 3650;
+	var DETAIL_Y = 1900;
+	var KEY_PLAN = {
+		building: [rect(0, 0, 7400, 5600)],
+		site: rect(-500, -700, 7900, 6e3),
+		neighbours: [rect(-3600, 700, -700, 4900), rect(1200, 6900, 6800, 8700)],
+		north: NORTH
+	};
+	var fullPlan = ({ removed } = {}) => {
 		const [ox, oy] = [30, 32];
 		const P = (x, y) => [ox + x / 100, oy + (5600 - y) / 100];
 		const X = (x) => P(x, 0)[0];
@@ -27480,10 +27778,10 @@
 			view: [
 				2,
 				10,
-				136,
-				108
+				138,
+				110
 			],
-			svg: building$1.line(open([P(-900, -1e3), P(8300, -1e3)], [P(-900, -1300), P(8300, -1300)]), "context") + building$1.line(path(-500, -700, 7900, 6e3), "site") + building$1.line(open(...AX.map((x) => [P(x, 6950), P(x, -300)])), "axis") + building$1.line(open(...AY.map((y) => [P(-1700, y), P(7700, y)])), "axis") + building$1.line(open([P(3150, 3e3), P(7200, 3e3)], [P(3150, 2700), P(7200, 2700)]), "above") + building$1.line(path(3150, 3900, 5900, 4e3), "removed") + building$1.line(path(4400, 4350, 6e3, 5050) + desks.join("") + path(250, 4500, 850, 5350) + path(250, 2400, 700, 3900), "furniture") + mass([
+			svg: building$1.line(open([P(-900, -1e3), P(8300, -1e3)], [P(-900, -1300), P(8300, -1300)]), "context") + building$1.line(path(-500, -700, 7900, 6e3), "site") + building$1.line(open(...AX.map((x) => [P(x, 6950), P(x, -300)])), "axis") + building$1.line(open(...AY.map((y) => [P(-1700, y), P(7700, y)])), "axis") + building$1.line(open([P(3150, 3e3), P(7200, 3e3)], [P(3150, 2700), P(7200, 2700)]), "above") + building$1.layer("removed", building$1.line(path(3150, 3900, 5900, 4e3), "removed"), removed) + building$1.line(path(4400, 4350, 6e3, 5050) + desks.join("") + path(250, 4500, 850, 5350) + path(250, 2400, 700, 3900), "furniture") + mass([
 				box(0, 0, 200, 5600),
 				box(7200, 0, 7400, 5600),
 				box(0, 0, 4700, 200),
@@ -27496,20 +27794,20 @@
 			]) + building$1.line(path(900, 5400, 2400, 5600) + path(4200, 5400, 6200, 5600) + open([P(900, 5500), P(2400, 5500)], [P(4200, 5500), P(6200, 5500)]), "part") + building$1.line(open([P(3050, 800), P(2150, 800)], [P(4700, 200), P(4700, 1200)]), "seen") + building$1.line(`M${f$1(X(2150))} ${f$1(Y(800))}A9 9 0 0 1 ${f$1(X(3050))} ${f$1(Y(1700))}M${f$1(X(4700))} ${f$1(Y(1200))}A10 10 0 0 1 ${f$1(X(5700))} ${f$1(Y(200))}`, "swing") + D$1.room(X(1650), Y(3300), "사무실", "14.8 m²") + D$1.room(X(5e3), Y(2e3), "회의실", "21.1 m²") + part("level-mark", cadMarks.planLevel(X(5750), Y(900), 0, -60)) + D$1.entry({
 				kind: "main",
 				medium: "firm"
-			}, X(5200), Y(-100)) + part("grid-bubble", AX.map((x, i) => cadMarks.bubble(X(x), oy - 16.5, `X${i + 1}`)).join("") + AY.map((y, i) => cadMarks.bubble(ox - 20, Y(y), `Y${i + 1}`)).join("")) + across(AX.map(X), oy - 7.2, cx.values, 2.6) + across([X(100), X(7300)], oy - 11, [cx.total], 1.6) + upward(AY.map(Y), ox - 14, [cy.total], 2.4) + part("section-mark", cadMarks.sectionMark(ox - 6.6, Y(3650), "A", "02", { cut: 1 }) + cadMarks.sectionMark(X(7400) + 8.2, Y(3650), "A", "02", { cut: -1 })) + part("note-leader", building$1.leaders(notes, {
+			}, X(5200), Y(-100)) + cadMarks.useSide(X(850) + .6, Y(4925), 90) + cadMarks.useSide(X(700) + .6, Y(3150), 90) + D$1.key({ medium: "firm" }, 5, 105, Object.values(D$1.keyRows)) + building$1.offNote("removed", 27, 111) + D$1.north({
+				form: "firm",
+				letter: "true",
+				rotation: String(NORTH)
+			}, 127, 44) + part("grid-bubble", AX.map((x, i) => cadMarks.bubble(X(x), oy - 16.5, `X${i + 1}`)).join("") + AY.map((y, i) => cadMarks.bubble(ox - 20, Y(y), `Y${i + 1}`)).join("")) + across(AX.map(X), oy - 7.2, cx.values, 2.6) + across([X(100), X(7300)], oy - 11, [cx.total], 1.6) + upward(AY.map(Y), ox - 14, [cy.total], 2.4) + part("section-mark", cadMarks.sectionMark(ox - 6.6, Y(CUT_Y), "A", "02", { cut: 1 }) + cadMarks.sectionMark(X(7400) + 8.2, Y(CUT_Y), "A", "02", { cut: -1 })) + part("note-leader", building$1.leaders(notes, {
 				words: free,
 				rooms
-			})) + D$1.title({
-				form: "firm",
-				size: "sheet",
-				scale: "100",
-				"scale-text": "true"
-			}, 60, 113, "1", "1층 평면도")
+			})) + titled(100, [72, 115], "1", "1층 평면도")
 		};
 	};
-	var fullSection = () => {
-		const [ox, oy] = [27, 22];
-		const P = (x, z) => [ox + x / 100, oy + (7100 - z) / 100];
+	var END = (scale) => 7400 + 15 * scale;
+	var axes = (X, top, foot, Y, right) => building$1.line(open(...AX.map((x) => [[X(x), top - 8], [X(x), foot]])), "axis") + building$1.line(open(...Z.map((z) => [[right + 12.5, Y(z)], [right + 18.5, Y(z)]])), "axis");
+	var fullSection = ({ scale = 100, at: [ox, oy] = [27, 22], title = [60, 111], number = "2" } = {}) => {
+		const P = (x, z) => [ox + x / scale, oy + (7100 - z) / scale];
 		const X = (x) => P(x, 0)[0];
 		const Y = (z) => P(0, z)[1];
 		const path = (x0, z0, x1, z1) => building$1.pathOf([
@@ -27520,7 +27818,7 @@
 		]);
 		const box = boxOf(P);
 		const floors = [0, 3300];
-		const cz = figures(Z, 100);
+		const cz = figures(Z, scale);
 		const notes = [{
 			at: P(100, 5700),
 			text: "외벽 THK200",
@@ -27542,6 +27840,7 @@
 			P(7200, z + 3100),
 			P(3150, z + 3100)
 		]]);
+		const ground = Y(-800);
 		return {
 			view: [
 				1,
@@ -27549,16 +27848,21 @@
 				136,
 				112
 			],
+			taken: [
+				around("the section", X(-1500), Y(7100), X(END(scale)), ground),
+				around("a dimension or an axis", X(AX[0]) - 3, oy - 14, X(7400) + 11, ground),
+				around("a level", X(7400) + 18, Y(Z[2]) - 3, X(7400) + 34, Y(0) + 3)
+			],
 			svg: building$1.hatch("earth", [
 				P(-1500, 0),
 				P(0, 0),
 				P(0, -400),
 				P(7400, -400),
 				P(7400, 0),
-				P(8900, 0),
-				P(8900, -800),
+				P(END(scale), 0),
+				P(END(scale), -800),
 				P(-1500, -800)
-			], 100) + building$1.line(path(-1500, 0, -700, 4500) + path(-1300, 2900, -900, 4e3) + path(-1300, 800, -900, 2100), "context") + building$1.line(open(...AX.map((x) => [P(x, 7900), P(x, -700)])), "axis") + building$1.line(open(...Z.map((z) => [P(7500, z), P(9250, z)])), "axis") + building$1.line(floors.map((z) => path(800, z + 900, 2300, z + 2100) + open([P(1550, z + 900), P(1550, z + 2100)]) + path(5600, z, 6500, z + 2100)).join(""), "seen") + building$1.line(floors.map((z) => path(3800, z, 5300, z + 720)).join(""), "furniture") + building$1.line(open(...floors.map((z) => [P(3150, z + 2600), P(7200, z + 2600)])), "hidden") + mass([
+			], scale) + building$1.line(path(-1500, 0, -700, 4500) + path(-1300, 2900, -900, 4e3) + path(-1300, 800, -900, 2100), "context") + axes(X, oy, Y(-700), Y, X(7400)) + building$1.line(floors.map((z) => path(800, z + 900, 2300, z + 2100) + open([P(1550, z + 900), P(1550, z + 2100)]) + path(5600, z, 6500, z + 2100)).join(""), "seen") + building$1.line(floors.map((z) => path(3800, z, 5300, z + 720)).join(""), "furniture") + building$1.line(open(...floors.map((z) => [P(3150, z + 2600), P(7200, z + 2600)])), "hidden") + mass([
 				box(0, -400, 200, 7100),
 				box(7200, -400, 7400, 800),
 				box(7200, 2300, 7400, 4100),
@@ -27567,29 +27871,66 @@
 				box(0, -400, 7400, 0),
 				box(0, 3100, 7400, 3300),
 				box(0, 6400, 7400, 6600)
-			]) + building$1.line(floors.map((z) => path(7280, z + 800, 7320, z + 2300)).join(""), "part") + building$1.line(open([P(-1500, 0), P(0, 0)], [P(7400, 0), P(8900, 0)]), "cut") + D$1.room(X(4500), Y(1900), "회의실") + D$1.room(X(1600), Y(400), "사무실") + part("grid-bubble", AX.map((x, i) => cadMarks.bubble(X(x), oy - 11, `X${i + 1}`)).join("")) + across(AX.map(X), oy - 3.8, figures(AX, 100).values, 2) + upward(Z.map(Y), X(7400) + 6, cz.values, -2.6) + upward([Y(0), Y(6600)], X(7400) + 11, [cz.total], -2.6) + part("level-mark", [
+			]) + building$1.line(floors.map((z) => path(7280, z + 800, 7320, z + 2300)).join(""), "part") + building$1.line(open([P(-1500, 0), P(0, 0)], [P(7400, 0), P(END(scale), 0)]), "cut") + D$1.room(X(4500), Y(1900), "회의실") + D$1.room(X(1600), Y(400), "사무실") + part("grid-bubble", AX.map((x, i) => cadMarks.bubble(X(x), oy - 11, `X${i + 1}`)).join("")) + across(AX.map(X), oy - 3.8, figures(AX, scale).values, 2) + upward(Z.map(Y), X(7400) + 6, cz.values, -2.6) + upward([Y(0), Y(6600)], X(7400) + 11, [cz.total], -2.6) + part("level-mark", [
 				"1F",
 				"2F",
 				"RF"
 			].map((n, i) => cadMarks.level(X(7400) + 20, Y(Z[i]), n, Z[i])).join("")) + part("note-leader", building$1.leaders(notes, {
 				words: free,
 				rooms
-			})) + D$1.title({
-				form: "firm",
-				size: "sheet",
-				scale: "100",
-				"scale-text": "true"
-			}, 60, 111, "2", "단면도 A")
+			})) + titled(scale, title, number, "단면도 A")
 		};
 	};
-	var fullDetail = () => {
-		const d = building$1.detail(20, { window: [
+	var fullElevation = ({ scale = 100, at: [ox, oy] = [27, 22], title = [60, 111], number = "3" } = {}) => {
+		const P = (x, z) => [ox + x / scale, oy + (7100 - z) / scale];
+		const X = (x) => P(x, 0)[0];
+		const Y = (z) => P(0, z)[1];
+		const path = (x0, z0, x1, z1) => building$1.pathOf([
+			P(x0, z0),
+			P(x1, z0),
+			P(x1, z1),
+			P(x0, z1)
+		]);
+		const box = boxOf(P);
+		const cz = figures(Z, scale);
+		const window = (x0, x1, z0, z1) => path(x0, z0, x1, z1) + open([P((x0 + x1) / 2, z0), P((x0 + x1) / 2, z1)]);
+		const notes = [{
+			at: P(1600, 2950),
+			text: "외장 패널 30T",
+			end: "dot"
+		}, {
+			at: P(4500, 2370),
+			text: "캐노피",
+			end: "arrow",
+			side: "end"
+		}];
+		const free = [box(250, 250, 4400, 2850)];
+		return {
+			view: [
+				1,
+				6,
+				136,
+				112
+			],
+			taken: [
+				around("the elevation", X(-1500), Y(7100), X(END(scale)), Y(0) + 1),
+				around("a dimension or an axis", X(AX[0]) - 3, oy - 14, X(7400) + 11, Y(-700)),
+				around("a level", X(7400) + 18, Y(Z[2]) - 3, X(7400) + 34, Y(0) + 3)
+			],
+			svg: building$1.line(path(-1500, 0, -700, 4500) + path(-1300, 2900, -900, 4e3) + path(-1300, 800, -900, 2100), "context") + axes(X, oy, Y(-700), Y, X(7400)) + `<path class="draw-build-area" d="${path(0, 0, 7400, 7100)}"/>` + building$1.line(open([P(0, 3100), P(7400, 3100)], [P(0, 6900), P(7400, 6900)]), "furniture") + building$1.line(path(0, 0, 7400, 7100) + window(900, 2400, 4200, 5400) + window(4200, 6200, 4200, 5400) + path(4700, 0, 5700, 2100) + path(4500, 2300, 5900, 2440) + open([P(5560, 900), P(5560, 1200)]), "seen") + building$1.line(open([P(-1500, 0), P(END(scale), 0)]), "cut") + part("grid-bubble", AX.map((x, i) => cadMarks.bubble(X(x), oy - 11, `X${i + 1}`)).join("")) + across(AX.map(X), oy - 3.8, figures(AX, scale).values, 2) + upward(Z.map(Y), X(7400) + 6, cz.values, -2.6) + upward([Y(0), Y(6600)], X(7400) + 11, [cz.total], -2.6) + part("level-mark", [
+				"1F",
+				"2F",
+				"RF"
+			].map((n, i) => cadMarks.level(X(7400) + 20, Y(Z[i]), n, Z[i])).join("")) + part("note-leader", building$1.leaders(notes, { words: free })) + titled(scale, title, number, "남측 입면도")
+		};
+	};
+	var fullDetail = ({ scale = 20, at: [gx, gy] = [25, 14], title = [60, 90], number = "4" } = {}) => {
+		const d = building$1.detail(scale, { window: [
 			-620,
 			-440,
 			980,
 			900
 		] });
-		const [gx, gy] = [25, 14];
 		const at = (x, y) => [gx + d.at(x, y)[0], gy + d.at(x, y)[1]];
 		const xs = [
 			-200,
@@ -27597,7 +27938,7 @@
 			0,
 			200
 		];
-		const c = figures(xs, 20);
+		const c = figures(xs, scale);
 		const notes = [
 			{
 				at: at(213, 700),
@@ -27605,7 +27946,7 @@
 				end: "arrow"
 			},
 			{
-				at: at(100, 500),
+				at: at(120, 500),
 				text: "콘크리트 THK200",
 				end: "dot"
 			},
@@ -27625,7 +27966,7 @@
 				end: "dot"
 			},
 			{
-				at: at(-60, 540),
+				at: at(-100, 540),
 				text: "단열재 THK120",
 				end: "dot"
 			},
@@ -27635,7 +27976,7 @@
 				end: "arrow"
 			}
 		];
-		const free = [boxOf(at)(260, 30, 980, 880), boxOf(at)(-1060, 20, -260, 880)];
+		const free = [boxOf(at)(213 + 2 * scale, 30, 980, 880), boxOf(at)(-1060, 20, -200 - 2 * scale, 880)];
 		const over = d.over.map((pts) => pts.map(([x, y]) => [gx + x, gy + y]));
 		return {
 			view: [
@@ -27644,21 +27985,79 @@
 				134,
 				93
 			],
+			taken: [around("the detail", gx, gy, gx + d.w, gy + d.h)].concat(around("a dimension", at(-200, 0)[0], gy - 11, at(200, 0)[0], gy)),
 			svg: `<g transform="translate(${gx} ${gy})">${d.svg}</g>` + across(xs.map((x) => at(x, 0)[0]), gy - 3.4, c.values, 2) + across([at(-200, 0)[0], at(200, 0)[0]], gy - 8, [c.total], 2) + part("note-leader", building$1.leaders(notes, {
 				words: free,
 				over
-			})) + D$1.title({
-				form: "firm",
-				size: "detail",
-				scale: "20",
-				"scale-text": "true"
-			}, 60, 90, "3", "외벽 단면 상세도")
+			})) + titled(scale, title, number, "외벽 단면 상세도", scale === 20 ? "detail" : "sheet")
 		};
 	};
 	var samples = {
 		plan: fullPlan,
+		elevation: fullElevation,
 		section: fullSection,
 		detail: fullDetail
+	};
+	var PAGES = {
+		elevation: {
+			put: {
+				scale: 50,
+				at: [106, 80],
+				title: [294, 270],
+				number: "3"
+			},
+			name: "남측 입면도",
+			look: {
+				kind: "elevation",
+				faces: [[[0, 0], [7400, 0]]],
+				look: [0, 1]
+			}
+		},
+		section: {
+			put: {
+				scale: 50,
+				at: [106, 80],
+				title: [294, 270],
+				number: "2"
+			},
+			name: "단면도 A",
+			look: {
+				kind: "section",
+				line: [[0, CUT_Y], [7400, CUT_Y]],
+				look: [0, 1],
+				name: "A",
+				sheet: "02"
+			}
+		},
+		detail: {
+			put: {
+				scale: 10,
+				at: [104, 80],
+				title: [294, 270],
+				number: "4"
+			},
+			name: "외벽 단면 상세도",
+			look: {
+				kind: "detail",
+				at: [0, DETAIL_Y],
+				along: [1, 0]
+			}
+		}
+	};
+	var onSheet = (view, theme = "paper") => {
+		const { put, name, look } = PAGES[view] ?? PAGES.elevation;
+		const { svg, taken = [] } = samples[look.kind](put);
+		return D$1.a3.sheet(svg, {
+			name,
+			scale: `1/${put.scale} (A3)`,
+			number: put.number.padStart(2, "0")
+		}, {
+			theme,
+			over: keyMap.draw(KEY_PLAN, look, {
+				field: D$1.a3.field,
+				taken
+			})
+		});
 	};
 	// src/lib/drawing/topics/building.ts
 	var { attrs: attrs$1 } = UI;
@@ -27810,13 +28209,54 @@
 		...p
 	});
 	var view = (p) => {
-		const s = (samples[p.view] ?? samples.plan)();
+		const s = (samples[p.view] ?? samples.plan)({ removed: p.removed !== "hidden" });
 		return D.sheet({
 			ground: "none",
 			view: s.view,
 			theme: p.theme,
 			label: "견본 건물 도면"
 		}, `<g ${attrs$1("building-view", p)} data-mark>${s.svg}</g>`);
+	};
+	var sheet = (p) => D.sheet({
+		ground: "none",
+		view: [
+			0,
+			0,
+			D.a3.w,
+			D.a3.h
+		],
+		theme: p.theme,
+		label: "키맵이 있는 도면 한 장"
+	}, `<g ${attrs$1("building-sheet", p)} data-mark>${onSheet(p.view, p.theme)}</g>`);
+	var corner = (p) => {
+		const { x1, y0 } = D.a3.field;
+		const { look } = PAGES[p.view] ?? PAGES.elevation;
+		return D.sheet({
+			ground: "none",
+			view: [
+				x1 - 66,
+				y0 - 3,
+				70,
+				56
+			],
+			theme: p.theme,
+			label: "도면 오른쪽 위의 키맵"
+		}, `<path class="draw-frame__line" d="M${x1 - 66} ${y0}H${x1}V${y0 + 53}"/><g ${attrs$1("key-map", p)}>${keyMap.draw(KEY_PLAN, look, {
+			field: D.a3.field,
+			taken: []
+		})}</g>`);
+	};
+	var TURNS = {
+		up: 0,
+		right: 90,
+		down: 180,
+		left: 270
+	};
+	var useSide = (p) => {
+		const turn = TURNS[p.direction] ?? 90;
+		const a = turn * Math.PI / 180;
+		const side = (cx, cy, w, h) => cadMarks.useSide(cx + Math.sin(a) * (w / 2 + .6), cy - Math.cos(a) * (h / 2 + .6), turn);
+		return "<g class=\"draw-ground\">" + building$1.line(D.rect(5, 5, 6, 9) + "M5 9.5H11" + D.rect(19, 5, 9, 9) + D.rect(20.5, 6.5, 6, 6), "furniture") + `</g><g ${attrs$1("use-side", p)} data-mark>${side(8, 9.5, 6, 9)}${side(23.5, 9.5, 9, 9)}</g>` + D.key({ medium: "firm" }, 4, 18, [D.keyRows.use]);
 	};
 	[
 		orient,
@@ -27830,7 +28270,7 @@
 			en: "Building drawings",
 			group: "parts",
 			system: "drawing",
-			note: "1/100, 1/20, 1/5 도면의 견본, 선 종류, 재료 무늬, 지시선, 개정표",
+			note: "1/100, 1/20, 1/5 도면의 견본, 키맵, 선 종류, 재료 무늬, 지시선, 개정표",
 			items: [
 				{
 					zoom: 1.5,
@@ -27840,6 +28280,7 @@
 					en: "Building drawing",
 					also: [
 						"평면도 견본",
+						"입면도 견본",
 						"단면도 견본",
 						"상세도 견본"
 					],
@@ -27850,26 +28291,33 @@
 						"모든 표시를 쓴 도면",
 						"선 굵기 보기"
 					],
-					use: "건물 평면도, 단면도, 상세도에 표시를 어떻게 함께 쓰는지 볼 때.",
+					use: "건물 평면도, 입면도, 단면도, 상세도에 표시를 어떻게 함께 쓰는지 볼 때.",
 					rules: [
 						"잘린 벽은 회색 면에 검은 테두리로 그린다.",
 						"방 이름은 건물 도면에서만 네모 칸에 넣는다.",
-						"배치도(1:1200부터)는 따로 정한 선 굵기를 쓴다."
+						"배치도(1:1200부터)는 따로 정한 선 굵기를 쓴다.",
+						"철거할 것을 켜고 끌 수 있는 도면에서는 처음부터 켜 둔다."
 					],
 					diff: { "line-type": "견본은 도면 한 장, 선 종류는 선마다의 뜻이다" },
 					props: {
 						view: [
 							"plan",
+							"elevation",
 							"section",
 							"detail"
 						],
+						removed: ["shown", "hidden"],
 						theme: D.THEMES
 					},
 					labels: {
 						view: "도면",
 						plan: "평면도 1/100",
+						elevation: "입면도 1/100",
 						section: "단면도 1/100",
-						detail: "상세도 1/20"
+						detail: "상세도 1/20",
+						removed: "철거할 것 (평면도)",
+						shown: "켬",
+						hidden: "끔"
 					},
 					parts: {},
 					tokens: [
@@ -27896,6 +28344,191 @@
 						"draw/text-title"
 					],
 					render: view
+				},
+				{
+					zoom: 1.8,
+					wide: true,
+					id: "building-sheet",
+					ko: "키맵이 있는 도면 한 장",
+					en: "Building sheet",
+					also: [
+						"입면도 한 장",
+						"단면도 한 장",
+						"상세도 한 장"
+					],
+					keywords: [
+						"A3 도면",
+						"표제란과 도면",
+						"오른쪽 위 키맵",
+						"입면도 시트",
+						"제출 도면"
+					],
+					use: "입면도, 단면도, 상세도 한 장이 종이 위에서 어떻게 놓이는지 볼 때.",
+					rules: ["키맵은 모든 장에서 같은 자리에, 같은 크기로 둔다.", "키맵을 놓을 자리가 없으면 키맵을 줄이지 않고 도면을 옮기거나 축척을 바꾼다."],
+					diff: {
+						"building-view": "견본은 도면만, 이것은 도면 틀과 키맵까지 있는 종이 한 장이다",
+						"sheet-frame": "도면 틀은 빈 종이, 이것은 도면이 들어간 종이다"
+					},
+					props: {
+						view: [
+							"elevation",
+							"section",
+							"detail"
+						],
+						theme: D.THEMES
+					},
+					labels: {
+						view: "도면",
+						elevation: "입면도 1/50",
+						section: "단면도 1/50",
+						detail: "상세도 1/10"
+					},
+					parts: {},
+					tokens: [
+						"draw/build-ink",
+						"draw/build-grey",
+						"draw/fill-cut",
+						"draw/paper",
+						"draw/weight-frame",
+						"draw/weight-cell",
+						"draw/text-keymap",
+						"draw/text-tb-value",
+						"draw/text-title"
+					],
+					render: sheet
+				},
+				{
+					zoom: 2,
+					wide: true,
+					id: "key-map",
+					ko: "키맵",
+					en: "Key map",
+					also: [
+						"키 플랜",
+						"위치도",
+						"안내 도면"
+					],
+					keywords: [
+						"지금 어디를 보고 있는지",
+						"오른쪽 위 작은 평면도",
+						"보는 면",
+						"자른 자리",
+						"KEY MAP"
+					],
+					use: "입면도, 단면도, 상세도가 건물의 어디를 그린 것인지 알려 줄 때.",
+					rules: [
+						"도면 영역의 오른쪽 위, 테두리에서 5mm 안쪽에 52 x 41mm로 둔다. 모든 장에서 같다.",
+						"방향은 평면도와 같고, 방위표를 넣는다.",
+						"입면도는 보는 면을 굵은 선과 화살표 하나로, 단면도는 평면도와 같은 단면 표시로, 상세도는 원과 짧은 굵은 선으로 나타낸다.",
+						"그림, 레벨, 치수와 겹치지 않는다. 자리가 없으면 줄이지 않고 도면을 옮긴다."
+					],
+					diff: {
+						"section-mark": "단면 표시는 평면도 위에, 키맵은 다른 도면의 모서리에 둔다",
+						callout: "상세 표시는 크게 그릴 부분을, 키맵은 그 부분이 건물 어디인지를 알려 준다"
+					},
+					props: {
+						view: [
+							"elevation",
+							"section",
+							"detail"
+						],
+						theme: D.THEMES
+					},
+					labels: {
+						view: "도면",
+						elevation: "입면도",
+						section: "단면도",
+						detail: "상세도"
+					},
+					parts: {
+						frame: "테두리",
+						building: "건물",
+						site: "대지 경계선",
+						next: "옆 건물",
+						view: "보는 면, 상세의 자른 자리",
+						head: "화살표",
+						ring: "상세 원",
+						words: "KEY MAP"
+					},
+					tokens: [
+						"draw/text-keymap",
+						"draw/size-keymap-north",
+						"draw/paper",
+						"draw/build-ink",
+						"draw/build-grey",
+						"draw/fill-cut",
+						"draw/weight-build-context",
+						"draw/weight-build-thin",
+						"draw/weight-build-mark",
+						"draw/weight-build-part",
+						"draw/weight-cap",
+						"draw/weight-floor",
+						"draw/size-section",
+						"draw/text-section",
+						"draw/text-section-sheet",
+						"draw/text-room-number"
+					],
+					render: corner
+				},
+				{
+					zoom: 2,
+					wide: true,
+					id: "use-side",
+					ko: "쓰는 쪽 표시",
+					en: "Side of use",
+					also: [
+						"방향 삼각형",
+						"장비 방향",
+						"사용 방향"
+					],
+					keywords: [
+						"장비 옆 삼각형",
+						"가구 앞쪽",
+						"사람이 서는 쪽",
+						"범례의 세모"
+					],
+					use: "평면도에서 장비나 가구를 사람이 어느 쪽에서 쓰는지 알려 줄 때.",
+					rules: [
+						"쓰는 쪽 변 바로 앞에 두고, 세모의 끝이 사람이 서는 쪽을 가리킨다.",
+						"이 표시를 쓴 도면에는 범례에 뜻을 적는다.",
+						"속을 비운다. 속을 채운 세모는 출입구다."
+					],
+					diff: { "entry-mark": "출입구 표시는 건물로 들어가는 곳, 이 표시는 장비를 쓰는 쪽이다" },
+					props: {
+						direction: [
+							"right",
+							"down",
+							"left",
+							"up"
+						],
+						theme: D.THEMES
+					},
+					labels: {
+						direction: "쓰는 쪽",
+						right: "오른쪽",
+						down: "아래",
+						left: "왼쪽",
+						up: "위"
+					},
+					parts: { tri: "세모" },
+					tokens: [
+						"draw/paper",
+						"draw/build-ink",
+						"draw/weight-build-thin",
+						"draw/weight-floor",
+						"draw/text-note"
+					],
+					render: (p) => D.sheet({
+						ground: "none",
+						view: [
+							0,
+							0,
+							56,
+							27
+						],
+						theme: p.theme,
+						label: "장비와 가구 옆의 쓰는 쪽 표시"
+					}, useSide(p))
 				},
 				{
 					zoom: 2,

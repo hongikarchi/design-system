@@ -21230,7 +21230,7 @@
       "system": "drawing",
       "group": "parts",
       "kind": "component",
-      "note": "1/100, 1/20, 1/5 도면의 견본, 선 종류, 재료 무늬, 지시선, 개정표",
+      "note": "1/100, 1/20, 1/5 도면의 견본, 키맵, 선 종류, 재료 무늬, 지시선, 개정표",
       "items": [
         {
           "id": "building-view",
@@ -21238,6 +21238,7 @@
           "en": "Building drawing",
           "also": [
             "평면도 견본",
+            "입면도 견본",
             "단면도 견본",
             "상세도 견본"
           ],
@@ -21250,7 +21251,7 @@
             "모든 표시를 쓴 도면",
             "선 굵기 보기"
           ],
-          "use": "건물 평면도, 단면도, 상세도에 표시를 어떻게 함께 쓰는지 볼 때.",
+          "use": "건물 평면도, 입면도, 단면도, 상세도에 표시를 어떻게 함께 쓰는지 볼 때.",
           "diff": {
             "line-type": "견본은 도면 한 장, 선 종류는 선마다의 뜻이다"
           },
@@ -21259,8 +21260,13 @@
             "properties": {
               "View": [
                 "Plan",
+                "Elevation",
                 "Section",
                 "Detail"
+              ],
+              "Removed": [
+                "Shown",
+                "Hidden"
               ],
               "Theme": [
                 "Paper",
@@ -21274,8 +21280,13 @@
             "attributes": {
               "data-view": [
                 "plan",
+                "elevation",
                 "section",
                 "detail"
+              ],
+              "data-removed": [
+                "shown",
+                "hidden"
               ],
               "data-theme": [
                 "paper",
@@ -21286,6 +21297,7 @@
           },
           "defaults": {
             "view": "plan",
+            "removed": "shown",
             "theme": "paper"
           },
           "parts": {},
@@ -21311,6 +21323,230 @@
             "draw/text-note",
             "draw/text-room",
             "draw/text-title"
+          ]
+        },
+        {
+          "id": "building-sheet",
+          "ko": "키맵이 있는 도면 한 장",
+          "en": "Building sheet",
+          "also": [
+            "입면도 한 장",
+            "단면도 한 장",
+            "상세도 한 장"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "A3 도면",
+            "표제란과 도면",
+            "오른쪽 위 키맵",
+            "입면도 시트",
+            "제출 도면"
+          ],
+          "use": "입면도, 단면도, 상세도 한 장이 종이 위에서 어떻게 놓이는지 볼 때.",
+          "diff": {
+            "building-view": "견본은 도면만, 이것은 도면 틀과 키맵까지 있는 종이 한 장이다",
+            "sheet-frame": "도면 틀은 빈 종이, 이것은 도면이 들어간 종이다"
+          },
+          "figma": {
+            "component": "Building drawings / Building sheet",
+            "properties": {
+              "View": [
+                "Elevation",
+                "Section",
+                "Detail"
+              ],
+              "Theme": [
+                "Paper",
+                "Deck dark",
+                "Cad"
+              ]
+            }
+          },
+          "html": {
+            "class": "draw-building-sheet",
+            "attributes": {
+              "data-view": [
+                "elevation",
+                "section",
+                "detail"
+              ],
+              "data-theme": [
+                "paper",
+                "deck-dark",
+                "cad"
+              ]
+            }
+          },
+          "defaults": {
+            "view": "elevation",
+            "theme": "paper"
+          },
+          "parts": {},
+          "tokens": [
+            "draw/build-ink",
+            "draw/build-grey",
+            "draw/fill-cut",
+            "draw/paper",
+            "draw/weight-frame",
+            "draw/weight-cell",
+            "draw/text-keymap",
+            "draw/text-tb-value",
+            "draw/text-title"
+          ]
+        },
+        {
+          "id": "key-map",
+          "ko": "키맵",
+          "en": "Key map",
+          "also": [
+            "키 플랜",
+            "위치도",
+            "안내 도면"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "지금 어디를 보고 있는지",
+            "오른쪽 위 작은 평면도",
+            "보는 면",
+            "자른 자리",
+            "KEY MAP"
+          ],
+          "use": "입면도, 단면도, 상세도가 건물의 어디를 그린 것인지 알려 줄 때.",
+          "diff": {
+            "section-mark": "단면 표시는 평면도 위에, 키맵은 다른 도면의 모서리에 둔다",
+            "callout": "상세 표시는 크게 그릴 부분을, 키맵은 그 부분이 건물 어디인지를 알려 준다"
+          },
+          "figma": {
+            "component": "Building drawings / Key map",
+            "properties": {
+              "View": [
+                "Elevation",
+                "Section",
+                "Detail"
+              ],
+              "Theme": [
+                "Paper",
+                "Deck dark",
+                "Cad"
+              ]
+            }
+          },
+          "html": {
+            "class": "draw-key-map",
+            "attributes": {
+              "data-view": [
+                "elevation",
+                "section",
+                "detail"
+              ],
+              "data-theme": [
+                "paper",
+                "deck-dark",
+                "cad"
+              ]
+            }
+          },
+          "defaults": {
+            "view": "elevation",
+            "theme": "paper"
+          },
+          "parts": {
+            "frame": "테두리",
+            "building": "건물",
+            "site": "대지 경계선",
+            "next": "옆 건물",
+            "view": "보는 면, 상세의 자른 자리",
+            "head": "화살표",
+            "ring": "상세 원",
+            "words": "KEY MAP"
+          },
+          "tokens": [
+            "draw/text-keymap",
+            "draw/size-keymap-north",
+            "draw/paper",
+            "draw/build-ink",
+            "draw/build-grey",
+            "draw/fill-cut",
+            "draw/weight-build-context",
+            "draw/weight-build-thin",
+            "draw/weight-build-mark",
+            "draw/weight-build-part",
+            "draw/weight-cap",
+            "draw/weight-floor",
+            "draw/size-section",
+            "draw/text-section",
+            "draw/text-section-sheet",
+            "draw/text-room-number"
+          ]
+        },
+        {
+          "id": "use-side",
+          "ko": "쓰는 쪽 표시",
+          "en": "Side of use",
+          "also": [
+            "방향 삼각형",
+            "장비 방향",
+            "사용 방향"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "장비 옆 삼각형",
+            "가구 앞쪽",
+            "사람이 서는 쪽",
+            "범례의 세모"
+          ],
+          "use": "평면도에서 장비나 가구를 사람이 어느 쪽에서 쓰는지 알려 줄 때.",
+          "diff": {
+            "entry-mark": "출입구 표시는 건물로 들어가는 곳, 이 표시는 장비를 쓰는 쪽이다"
+          },
+          "figma": {
+            "component": "Building drawings / Side of use",
+            "properties": {
+              "Direction": [
+                "Right",
+                "Down",
+                "Left",
+                "Up"
+              ],
+              "Theme": [
+                "Paper",
+                "Deck dark",
+                "Cad"
+              ]
+            }
+          },
+          "html": {
+            "class": "draw-use-side",
+            "attributes": {
+              "data-direction": [
+                "right",
+                "down",
+                "left",
+                "up"
+              ],
+              "data-theme": [
+                "paper",
+                "deck-dark",
+                "cad"
+              ]
+            }
+          },
+          "defaults": {
+            "direction": "right",
+            "theme": "paper"
+          },
+          "parts": {
+            "tri": "세모"
+          },
+          "tokens": [
+            "draw/paper",
+            "draw/build-ink",
+            "draw/weight-build-thin",
+            "draw/weight-floor",
+            "draw/text-note"
           ]
         },
         {
@@ -26691,6 +26927,15 @@
       "derived": false
     },
     {
+      "path": "draw/text-keymap",
+      "css": "--draw-text-keymap",
+      "type": "size",
+      "group": "draw text",
+      "system": "drawing",
+      "ko": "키맵 글자",
+      "derived": false
+    },
+    {
       "path": "draw/text-tb-label",
       "css": "--draw-text-tb-label",
       "type": "size",
@@ -26985,6 +27230,15 @@
       "group": "draw size",
       "system": "drawing",
       "ko": "단면, 상세 표시 원",
+      "derived": false
+    },
+    {
+      "path": "draw/size-keymap-north",
+      "css": "--draw-size-keymap-north",
+      "type": "size",
+      "group": "draw size",
+      "system": "drawing",
+      "ko": "키맵 방위표 원",
       "derived": false
     },
     {
