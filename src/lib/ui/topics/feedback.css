@@ -481,6 +481,7 @@ dialog.ui-alert-dialog[open] {
 }
 .ui-modal__foot {
   display: flex;
+  flex-wrap: wrap; /* three answers in a narrow dialog go onto a second line, none is cut off */
   justify-content: flex-end;
   gap: var(--space-2);
   padding: 0 var(--space-5) var(--space-5);

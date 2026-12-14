@@ -455,7 +455,9 @@ dialog.ui-drawer.is-closing {
   /* the title takes the room; the tools, however many, stay together at the end */
   min-width: 0;
   margin-right: auto;
-  overflow: hidden;
+  /* cut along the line only: a back button set in the title keeps the height it is pressed at */
+  overflow-x: clip;
+  overflow-y: visible;
   text-overflow: ellipsis;
   font-weight: 600;
   line-height: 1.3;
@@ -1324,6 +1326,12 @@ dialog.ui-drawer.is-closing {
     --space-4
   ); /* the screen's padding, which a sticky header put first reaches over */
   padding: var(--_frame-pad);
+}
+/* what stands in the screen keeps its height and the screen scrolls: a child that clips its own content (a card)
+   would otherwise be squeezed, its words cut, once the screen holds more than the window is high. A child that
+   is meant to take the height left (a detail panel with a pinned foot) says so itself, below */
+.ui-app-frame__screen > * {
+  flex-shrink: 0;
 }
 /* a sticky header sticks at the scroller's padding edge, so it is pulled up by the screen's padding as well: it stands
    at the screen's top edge before and after the screen scrolls (scripts/check/frame-sticky.ts measures it) */

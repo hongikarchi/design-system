@@ -592,12 +592,13 @@ dialog.ui-photo-viewer[open] {
 .ui-photo-viewer__head {
   flex: none;
   display: flex;
+  flex-wrap: wrap; /* on a narrow frame the tools go under the title; the frame never scrolls sideways */
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
 }
 .ui-photo-viewer__title {
-  flex: 1;
+  flex: 1 1 8rem; /* under this the tools wrap to a line of their own */
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -607,9 +608,14 @@ dialog.ui-photo-viewer[open] {
   line-height: 1.3;
 }
 .ui-photo-viewer__actions {
-  flex: none;
+  /* the tools keep one line while it fits; in a narrow frame they wrap, so the frame never scrolls sideways */
+  flex: 0 1 auto;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--space-1);
+  min-width: 0;
+  max-width: 100%;
 }
 /* the toggle that stays down is a ground, not a heavier word, so the buttons beside it do not move */
 .ui-photo-viewer__actions .ui-button[aria-pressed='true'] {
