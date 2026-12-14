@@ -344,9 +344,17 @@ ok(
     /15px[\s\S]*쓴 곳[\s\S]*Contact\.tsx:52/.test(await said()),
   '코드에서 찾기 takes the middle, and the right column says where the chosen value is used',
 );
+const apart = page.locator('[data-found="scripts"]');
+ok(
+  (await apart.innerText()).includes('스크립트에서 찾음') &&
+    (await apart.locator('tbody tr').count()) === 2 &&
+    (await page.locator('.screen tbody').first().innerText()).includes('#1a1a1a') &&
+    !(await page.locator('.screen tbody').first().innerText()).includes('#2e7d32'),
+  'what only a script has is listed apart',
+);
 await page.locator('.screen tbody tr', { hasText: '#ff4d1a' }).click();
 ok((await said()).includes('Hero.tsx:17'), 'a press on a row chooses it');
-await page.locator('.screen').getByRole('button', { name: '값', exact: true }).click();
+await page.locator('.screen').getByRole('button', { name: '값', exact: true }).first().click();
 ok(
   (await page.locator('.screen tbody tr').first().innerText()).includes('#1a1a1a'),
   'a head sorts the table',

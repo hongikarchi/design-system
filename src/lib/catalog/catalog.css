@@ -1719,6 +1719,10 @@ html[data-print] .rail {
   font-size: var(--type-title);
   font-weight: 600;
 }
+.screen__sub {
+  font-size: var(--type-body);
+  font-weight: 600;
+}
 .screen__stack {
   display: flex;
   flex-direction: column;

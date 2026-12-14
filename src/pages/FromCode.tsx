@@ -47,6 +47,9 @@ export default function FromCode({ open, control, ask, aside }: ScreenProps) {
     .sort((a, b) =>
       by === 'count' ? b.where.length - a.where.length : a.value.localeCompare(b.value),
     );
+  /* what only a script outside its styles has is a guess by its form: listed apart */
+  const inStyles = values.filter((v) => !v.in_script);
+  const inScripts = values.filter((v) => v.in_script);
   const parts = data?.parts.parts ?? [];
   /* a row the filter hides is not kept */
   const keep = values.filter((v) => ticked.has(keyOf(v)));
@@ -56,7 +59,7 @@ export default function FromCode({ open, control, ask, aside }: ScreenProps) {
       if (!now.delete(key)) now.add(key);
       return now;
     });
-  const value = values.find((v) => keyOf(v) === chosen) ?? values[0];
+  const value = values.find((v) => keyOf(v) === chosen) ?? inStyles[0] ?? inScripts[0];
   const part = parts.find((p) => p.file === chosen) ?? parts[0];
   const skipped = (tab === 'values' ? data?.values : data?.parts)?.skipped ?? [];
   const head = (
@@ -143,13 +146,30 @@ export default function FromCode({ open, control, ask, aside }: ScreenProps) {
                   value={shownKinds}
                   onChange={setShownKinds}
                 />
-                {values.length ? (
+                {inStyles.length > 0 && (
                   <ValueRows
-                    {...{ values, ticked, tick, by, setBy, setChosen }}
+                    {...{ values: inStyles, ticked, tick, by, setBy, setChosen }}
                     tickable={open.state === 'ready'}
                     current={value}
                   />
-                ) : (
+                )}
+                {inScripts.length > 0 && (
+                  <section className="screen__stack" data-found="scripts">
+                    <h3 className="screen__sub">
+                      스크립트에서 찾음 <Badge tone="neutral">{inScripts.length}</Badge>
+                    </h3>
+                    <p className="screen__note">
+                      스타일이 아닌 코드에 적힌 값이라 색이나 글자 크기가 아닐 수도 있습니다. 쓴
+                      곳을 보고 고르세요.
+                    </p>
+                    <ValueRows
+                      {...{ values: inScripts, ticked, tick, by, setBy, setChosen }}
+                      tickable={open.state === 'ready'}
+                      current={value}
+                    />
+                  </section>
+                )}
+                {!values.length && (
                   <NoFilterResults
                     action={
                       <Button
