@@ -1,6 +1,6 @@
 # design-system design
 
-How the project looks. This repository is the design system itself: its look is taken from the office's own finished work, never invented (`AGENTS.md`).
+How the project looks. This repository is the design system itself: its look is taken from the office's own finished work, never invented (`AGENTS.md`); AI design tools may raise its finish on that base, with the user picking each change (`docs/adr/ADR-007-ai-tools-for-the-preset.md`).
 
 Design system: this repository. How the three systems share one value frame, and what each keeps on purpose, is in `docs/ui.md`, "Systems"; each system's own rules are in `docs/ui.md`, `docs/layout.md` and `docs/drawing.md`.
 

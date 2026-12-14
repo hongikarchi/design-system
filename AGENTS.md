@@ -12,7 +12,7 @@ design-system is the office's design system: three systems that share one value 
 | Which common skills the project uses, and their values | `SKILLS.md` |
 | What it is, for people | `README.md` |
 
-This repository is public: the user made it public on 2026-12-11 to share it, and chose to keep it so with `main` unprotected. On 2026-12-10 the user decided that the look and the components are taken from the office's own finished work (its application for the UI system; its proposal documents and its deck for the layout and drawing systems), not invented here. Nothing of a client's identity is carried in.
+This repository is public: the user made it public on 2026-12-11 to share it, and chose to keep it so with `main` unprotected. On 2026-12-10 the user decided that the look and the components are taken from the office's own finished work (its application for the UI system; its proposal documents and its deck for the layout and drawing systems), not invented here. On 2026-12-14 the user decided that AI design tools may raise the finish of that base and develop it later, with each change shown before and after and picked by the user (`docs/adr/ADR-007-ai-tools-for-the-preset.md`). Nothing of a client's identity is carried in.
 
 ## What is worked on here
 
