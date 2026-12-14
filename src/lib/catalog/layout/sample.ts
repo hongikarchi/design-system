@@ -230,7 +230,7 @@ let probe: HTMLElement | null = null;
 const role = (name: string, frame: Frame = 'a3', mode: Mode = 'light'): string => {
   if (!probe) {
     probe = document.createElement('section');
-    probe.className = 'layout-page';
+    probe.className = 'layout-page is-worn';
     probe.hidden = true;
     document.body.append(probe);
   }

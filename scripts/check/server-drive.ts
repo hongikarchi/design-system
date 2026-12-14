@@ -108,6 +108,29 @@ try {
   await p.goto(url, { waitUntil: 'load' });
   await p.waitForSelector('#projHead *', { timeout: 60000 });
 
+  /** What the program itself looks like: its own places, as they are drawn. */
+  const program = () =>
+    p.evaluate(`['body', '#rail .rail__b', '#side', '#bar', '.cell', '.cell__name', '.trow__n', '#insp h2', '#themeBtn']
+      .map((one) => {
+        const el = document.querySelector(one), c = el && getComputedStyle(el);
+        return c ? [one, c.color, c.backgroundColor, c.fontSize, c.fontFamily, c.borderRadius].join(' | ') : one;
+      }).join('\\n')`);
+  /** The first of the program's places that is not as it was. */
+  const differs = async (was: unknown) => {
+    const now = String(await program()).split('\n');
+    return now.find((line, i) => line !== String(was).split('\n')[i]) ?? 'nothing differs';
+  };
+  const theme = async (id: string) => {
+    await p.click('#themeBtn');
+    await p.click(`#themes [data-value="${id}"]`);
+  };
+  const styleOf = (selector: string, what: string) =>
+    p.evaluate(`getComputedStyle(document.querySelector('${selector}')).${what}`);
+  const light = await program();
+  await theme('dark');
+  const dark = await program();
+  await theme('default');
+
   // link
   await p.click(menu);
   await p.waitForSelector('#projMenu [data-ask="link"]');
@@ -146,6 +169,78 @@ try {
     (await button()) === 'rgb(10, 125, 79)' && !css().includes('#c01f5b'),
     'and not once taken back',
   );
+
+  // a project nobody could read: one colour for everything, in letters too large
+  const good = css();
+  const GREY = 'rgb(119, 119, 119)';
+  put(
+    CSS,
+    good.replace(
+      ':root {',
+      `:root {
+  ${['ink', 'ink-2', 'ink-3', 'ground', 'ground-2', 'surface', 'line'].map((name) => `--color-${name}: #777777;`).join('\n  ')}
+  --type-body: 40px;
+  --radius-l: 60px;
+  --screen-side: 900px;`,
+    ) +
+      `:root[data-theme='dark'] {
+  --color-ink: #333333;
+  --color-ground-2: #333333;
+}
+`,
+  );
+  const STAGE = '.cell[data-id="button"] .cell__stage';
+  await p.waitForFunction(
+    `getComputedStyle(document.querySelector('${STAGE}')).color === '${GREY}'`,
+    null,
+    { timeout: 15000 },
+  );
+  await p.click('[data-topic="all"]');
+  await shot('unreadable');
+  ok(
+    (await styleOf(STAGE, 'backgroundColor')) === GREY &&
+      (await styleOf(STAGE, 'fontSize')) === '40px',
+    'an unreadable project is unreadable on its cards',
+  );
+  ok(
+    (await program()) === light,
+    'and the program around them is as it was: ' + (await differs(light)),
+  );
+  await theme('dark');
+  await shot('unreadable-dark');
+  ok(
+    (await styleOf(STAGE, 'backgroundColor')) === 'rgb(51, 51, 51)' && (await program()) === dark,
+    'in the dark the cards have its dark values, and the program its own: ' + (await differs(dark)),
+  );
+  await theme('default');
+  const cell = (id: string) => p.locator(`.cell[data-id="${id}"]`);
+  await cell('dropdown-menu').scrollIntoViewIfNeeded();
+  await cell('dropdown-menu').locator('[aria-haspopup]').first().click();
+  ok(
+    (await styleOf('.cell[data-id="dropdown-menu"] [role=menu]', 'backgroundColor')) === GREY,
+    "a sample's open menu is the project's",
+  );
+  await p.keyboard.press('Escape');
+  await cell('toast').scrollIntoViewIfNeeded();
+  await cell('toast').locator('button').first().click();
+  ok((await p.locator('.ui-toast.is-worn').count()) > 0, 'and so is a message a sample gives');
+  await cell('modal').scrollIntoViewIfNeeded();
+  await cell('modal').locator('button').first().click();
+  ok((await styleOf('dialog.ui-layer[open]', 'backgroundColor')) === GREY, 'and its dialog');
+  await p.keyboard.press('Escape');
+  await p.waitForFunction(`!document.querySelector('dialog[open]')`);
+  fs.writeFileSync(path.join(root, CSS), good);
+  await p.waitForFunction(
+    `getComputedStyle(document.querySelector('${STAGE}')).color !== '${GREY}'`,
+    null,
+    { timeout: 15000 },
+  );
+  await theme('dark');
+  ok(
+    (await styleOf(STAGE, 'colorScheme')) === 'light' && (await program()) === dark,
+    'a project without dark values stays as it is while the program is dark',
+  );
+  await theme('default');
 
   // values
   await p.evaluate(`location.hash = 'project=trial-site&topic=values'`);

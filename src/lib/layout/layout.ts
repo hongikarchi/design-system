@@ -29,6 +29,8 @@
    The browser build (src/lib/browser.ts) puts this object on window.Layout, where the templates still written in
    plain JavaScript find it. */
 
+import { roleHost } from '../ui/role-host';
+
 export type Frame = 'a3' | 'wide';
 export type Mode = 'light' | 'dark';
 /** What a template takes. Each template says in its own `slots` what every slot holds. */
@@ -208,9 +210,7 @@ function drawn(): boolean {
 /* a draw/* role in mm as the page has it, else its default */
 function role(n: string, d: number): number {
   try {
-    const v = parseFloat(
-      getComputedStyle(document.documentElement).getPropertyValue('--draw-' + n),
-    );
+    const v = parseFloat(getComputedStyle(roleHost()).getPropertyValue('--draw-' + n));
     return isNaN(v) ? d : v;
   } catch {
     return d;

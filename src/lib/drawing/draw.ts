@@ -12,6 +12,7 @@
    from the base 1:1200 to the sheet's scale by the pen rule, never thinner than the floor role
    nor thicker than the cap. The sample drawing names no project: a site, a plan and a section
    that could be anyone's. */
+import { roleHost } from '../ui/role-host';
 import { UI } from '../ui/ui';
 
 /** A sample drawing under the marks: how it is drawn, its scale and the window on it in paper mm. */
@@ -74,7 +75,7 @@ const penK = (scale: number = BASE, rule: string = 'B'): number =>
 /* the role values when a page is there (edits in the values panel count), else the defaults */
 const role = (name: string, d: number): number => {
   try {
-    const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+    const v = parseFloat(getComputedStyle(roleHost()).getPropertyValue(name));
     return isNaN(v) ? d : v;
   } catch (e) {
     return d;

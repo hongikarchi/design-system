@@ -7,6 +7,7 @@
      - render(p) puts it on UI.draw.sheet({ ground, view, theme: p.theme }, mark) so the cell and the
        right panel show it on the neutral sample drawing;
      - tokens lists the draw/* roles it reads, so the right panel can edit them in place. */
+import { roleHost } from '../../ui/role-host';
 import { UI, type Topic, type Props } from '../../ui/ui';
 import '../draw';
 
@@ -244,9 +245,7 @@ const pair = (p: Props) => {
   /* role values when a page is there (panel edits count), else the defaults (export without a browser) */
   const role = (n: string, d: number) => {
     try {
-      return (
-        parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--draw-' + n)) || d
-      );
+      return parseFloat(getComputedStyle(roleHost()).getPropertyValue('--draw-' + n)) || d;
     } catch (e) {
       return d;
     }
