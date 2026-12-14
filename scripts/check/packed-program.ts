@@ -89,12 +89,29 @@ async function attach(): Promise<{ browser: Browser; page: Page }> {
   await until(async () => {
     browser = await chromium.connectOverCDP(`http://127.0.0.1:${debug}`).catch(() => undefined);
     return browser;
-  });
-  const context = browser!.contexts()[0]!;
+  }, 90000);
+  if (!browser) throw new Error(`no page to drive; running: ${running().join(', ') || 'nothing'}`);
+  const context = browser.contexts()[0]!;
   await until(() => context.pages().some((one) => one.url().startsWith('http://127.0.0.1')));
   const page = context.pages().find((one) => one.url().startsWith('http://127.0.0.1'))!;
   await page.waitForSelector('#projHead *', { timeout: 30000 });
-  return { browser: browser!, page };
+  return { browser, page };
+}
+/** The whole screen of the CI machine when something failed: a window that never came has no page to take a picture of. */
+function screen(): void {
+  if (!process.env.CI) return;
+  fs.mkdirSync(SHOTS, { recursive: true });
+  try {
+    powershell(`
+      Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+      $area = [Windows.Forms.SystemInformation]::VirtualScreen
+      $picture = New-Object Drawing.Bitmap $area.Width, $area.Height
+      [Drawing.Graphics]::FromImage($picture).CopyFromScreen($area.Location, [Drawing.Point]::Empty, $area.Size)
+      $picture.Save('${path.join(SHOTS, 'packed-failed.png')}')
+    `);
+  } catch {
+    console.log('     no picture of the screen');
+  }
 }
 const shot = async (page: Page, name: string) => {
   if (!process.argv.includes('--shots')) return;
@@ -239,6 +256,11 @@ try {
   );
 } catch (error) {
   ok(false, String(error).slice(0, 600));
+  screen();
+  const logs = path.join(data, 'logs');
+  if (fs.existsSync(logs))
+    for (const one of fs.readdirSync(logs))
+      console.log(fs.readFileSync(path.join(logs, one), 'utf8'));
 } finally {
   open('--quit');
   await until(() => !running().length, 20000);
