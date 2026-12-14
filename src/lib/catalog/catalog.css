@@ -1874,6 +1874,10 @@ html[data-print] .rail {
     }
   }
 }
+/* fields in rows: air between a field and the lines of its row */
+.rows--map tbody td {
+  padding-block: var(--space-2);
+}
 .screen__value {
   display: inline-flex;
   align-items: center;
