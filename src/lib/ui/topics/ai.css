@@ -80,7 +80,7 @@
 }
 .ui-prompt-input textarea::placeholder,
 .ui-file-attachment textarea::placeholder {
-  color: var(--color-ink-4);
+  color: var(--color-ink-3);
 }
 .ui-prompt-input__foot,
 .ui-file-attachment__foot {

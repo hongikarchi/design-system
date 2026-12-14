@@ -464,6 +464,7 @@ export const indicators: Topic = {
       tokens: [
         'color/ground-2',
         'color/ink',
+        'color/ink-3',
         'color/line',
         'space/1',
         'space/2',

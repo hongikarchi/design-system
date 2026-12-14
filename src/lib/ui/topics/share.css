@@ -304,7 +304,7 @@ button.ui-qr-code:hover .ui-qr-code__tile {
   }
 }
 .ui-invite-field__input::placeholder {
-  color: var(--color-ink-4);
+  color: var(--color-ink-3);
 }
 .ui-invite-field__input:disabled {
   cursor: default;

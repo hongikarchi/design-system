@@ -394,6 +394,10 @@ ok(
     (await said()).includes('--space-tight: 13px;'),
   '활동 has the last write first, with its diff at the right',
 );
+ok(
+  (await page.locator('.tree__row[aria-current]').count()) === 0,
+  'on a screen the tree marks no place of its own',
+);
 await page.locator('.screen tbody a', { hasText: '--color-accent' }).focus();
 await page.keyboard.press('Enter');
 ok(
@@ -591,6 +595,12 @@ page = await at('project=competition', 'agent');
 await page.waitForTimeout(1500);
 await page.getByRole('button', { name: '활동에서 보기' }).click();
 await page.waitForTimeout(400);
+ok(
+  await page.evaluate(
+    "[...document.querySelectorAll('.insp--screen .ui-diff-view__name')].every((x) => x.scrollWidth <= x.clientWidth)",
+  ),
+  'the changed file is named whole in the right column, beside its mark',
+);
 ok(
   page.url().includes('project=office-site') && page.url().includes('screen=activity'),
   "an agent's preview is announced, and leads to 활동",
