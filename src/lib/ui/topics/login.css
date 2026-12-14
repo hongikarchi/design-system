@@ -100,6 +100,13 @@
   margin: calc(var(--_top) * 100vh) auto 0;
   padding: var(--space-5);
 }
+/* the product's own mark: a square one its side, a wide one its height */
+.ui-single-column-frame__logo > * {
+  display: block;
+  width: auto;
+  height: var(--size-logo);
+  max-width: 100%;
+}
 .ui-single-column-frame__heading {
   margin: 0;
   font-size: var(--type-display);

@@ -30,6 +30,9 @@ export interface SelectProps extends Omit<
   state?: 'default' | 'hover' | 'focus' | 'disabled';
   /** The name above the field. */
   label?: ReactNode;
+  /** The name where no label is shown (a select in a side column, in a bar): the button is read with it and with the
+      chosen value. */
+  'aria-label'?: string;
   /** The choices. */
   options: SelectOption[];
   /** The chosen value. Given, it is controlled; left out, the select keeps its own, from `defaultValue` or the first
@@ -49,6 +52,7 @@ export function Select({
   onExpandedChange,
   state = 'default',
   label,
+  'aria-label': name,
   options,
   value,
   defaultValue,
@@ -62,6 +66,7 @@ export function Select({
   const current = value ?? ownValue;
   const picked = options.find((o) => valueOf(o) === current);
   const id = useId();
+  const named = label !== undefined || !!name;
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -121,6 +126,11 @@ export function Select({
           {label}
         </span>
       )}
+      {label === undefined && name && (
+        <span id={`${id}-label`} hidden>
+          {name}
+        </span>
+      )}
       <div className="ui-select__box">
         <button
           ref={button}
@@ -128,7 +138,7 @@ export function Select({
           className="ui-input ui-select__button"
           aria-haspopup="listbox"
           aria-expanded={open === 'true'}
-          aria-labelledby={label !== undefined ? `${id}-label ${id}-value` : undefined}
+          aria-labelledby={named ? `${id}-label ${id}-value` : undefined}
           disabled={state === 'disabled'}
           onClick={() => setOpen(open === 'true' ? 'false' : 'true')}
           onKeyDown={(e) => {
@@ -151,6 +161,7 @@ export function Select({
           className="ui-float"
           role="listbox"
           hidden={open !== 'true'}
+          aria-labelledby={named ? `${id}-label` : undefined}
           onKeyDown={onListKey}
         >
           {options.map((o) => (

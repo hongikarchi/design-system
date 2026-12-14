@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry, registryVariants, rootOf } from '../../lib/catalog/markup';
 import { Kebab } from '../kebab/Kebab';
-import { DropdownMenu, DropdownMenuItem } from './DropdownMenu';
+import { DropdownMenu, DropdownMenuDivider, DropdownMenuItem } from './DropdownMenu';
 
 const sample = (p: Record<string, any>) => (
   <DropdownMenu trigger="자료" {...p}>
@@ -53,4 +53,17 @@ test('a Kebab is the trigger of a row menu; its list is a popover lined up at th
   expect(html).toContain(
     '<button type="button" class="ui-opt" role="menuitem" tabindex="-1" data-tone="danger">연결 끊기</button>',
   );
+});
+
+test('a menu may hold a row that is turned on and off, and a line before what removes', () => {
+  const html = renderToStaticMarkup(
+    <DropdownMenu trigger="더" defaultState="open">
+      <DropdownMenuItem checked>알림</DropdownMenuItem>
+      <DropdownMenuDivider />
+      <DropdownMenuItem tone="danger">지우기</DropdownMenuItem>
+    </DropdownMenu>,
+  );
+  expect(html).toContain('role="menuitemcheckbox" aria-checked="true"');
+  expect(html).toContain('<span class="ui-sep" role="separator"></span>');
+  expect(html).toMatch(/role="menuitem" tabindex="-1" data-tone="danger"/i);
 });

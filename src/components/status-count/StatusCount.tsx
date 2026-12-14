@@ -18,6 +18,8 @@ export interface StatusCountProps extends ButtonHTMLAttributes<HTMLButtonElement
   onSelectedChange?: (selected: 'false' | 'true') => void;
   /** A shown state, for pictures; `disabled` also disables the button. */
   state?: 'default' | 'hover' | 'focus' | 'disabled';
+  /** `s` is lower and closer, for a narrow column where several must stand on one line. */
+  size?: 'm' | 's';
   /** The number of items in the status, in tabular figures. A number, or a string of digits (3, '3'), is shown as digits and
       read with `countLabel`'s words; anything else (a word, an element) is shown and read as given. */
   count?: ReactNode;
@@ -34,6 +36,7 @@ export function StatusCount({
   defaultSelected = 'false',
   onSelectedChange,
   state = 'default',
+  size = 'm',
   count,
   countLabel,
   children,
@@ -50,7 +53,7 @@ export function StatusCount({
     <button
       type={type}
       className={cx('ui-status-count', className)}
-      {...dataProps({ status, selected: on, state })}
+      {...dataProps({ status, selected: on, state, size: size === 's' ? size : undefined })}
       data-value={status}
       aria-pressed={on === 'true'}
       disabled={disabled || state === 'disabled'}

@@ -26,6 +26,8 @@ export interface SideNavProps extends HTMLAttributes<HTMLDivElement> {
   name?: ReactNode;
   /** One quiet line under the name (the office). */
   note?: ReactNode;
+  /** The way back, over the groups and staying while they scroll: a BackNavigation of type `arrow-label`. */
+  back?: ReactNode;
   /** What stays at the foot: the person. */
   foot?: ReactNode;
   /** The groups: SideNavGroups. */
@@ -38,6 +40,7 @@ export function SideNav({
   mark,
   name,
   note,
+  back,
   foot,
   children,
   className,
@@ -54,6 +57,7 @@ export function SideNav({
           </span>
         </div>
       )}
+      {back != null && <div className="ui-side-nav__back">{back}</div>}
       <div className="ui-side-nav__body">{children}</div>
       {foot != null && <div className="ui-side-nav__foot">{foot}</div>}
     </div>
@@ -70,11 +74,20 @@ export interface SideNavGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 
   label?: ReactNode;
   /** One action at the end of the label's line: a ghost Button of size `s` with an icon only, or a short note. */
   action?: ReactNode;
+  /** A field over the rows that says which things they are: a Select with an `aria-label`. */
+  field?: ReactNode;
   /** The rows: SideNavItems. */
   children?: ReactNode;
 }
 
-export function SideNavGroup({ label, action, children, className, ...rest }: SideNavGroupProps) {
+export function SideNavGroup({
+  label,
+  action,
+  field,
+  children,
+  className,
+  ...rest
+}: SideNavGroupProps) {
   const id = useId();
   const named = label != null;
   return (
@@ -90,6 +103,7 @@ export function SideNavGroup({ label, action, children, className, ...rest }: Si
           {action != null && <span className="ui-side-nav__action">{action}</span>}
         </div>
       )}
+      {field != null && <div className="ui-side-nav__field">{field}</div>}
       <ul className="ui-side-nav__list">
         <Kind.Provider value={named ? 'true' : 'page'}>{children}</Kind.Provider>
       </ul>

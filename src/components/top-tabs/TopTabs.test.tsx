@@ -38,3 +38,20 @@ test('the first tab is current unless one is chosen, and the panel is labelled b
   expect(chosen).toMatch(/id="([^"]+)-t1"[^>]*aria-selected="true"[^>]*>단면</);
   expect(chosen).toMatch(/role="tabpanel" id="[^"]+-p" aria-labelledby="[^"]+-t1">속</);
 });
+
+test('a tab may say how many, or that something is new; without a panel nothing is controlled', () => {
+  const html = renderToStaticMarkup(
+    <TopTabs
+      panel="none"
+      tabs={[
+        { id: 'a', label: '일', count: 12 },
+        { id: 'b', label: '글', dot: '새 글' },
+      ]}
+      countLabel={(n) => `${n}건`}
+    />,
+  );
+  expect(html).toContain('data-panel="none" data-badge="true"');
+  expect(html).toContain('<span class="ui-vh"> 12건</span><span aria-hidden="true">12</span>');
+  expect(html).toContain('<span class="ui-vh"> 새 글</span>');
+  expect(html).not.toMatch(/aria-controls|tabpanel/);
+});

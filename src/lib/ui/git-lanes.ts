@@ -123,14 +123,24 @@ export function rowMarks(m: ReturnType<typeof layout>, commits: Commit[], r: num
   };
 }
 
+/** The words a row is read with, where a screen does not speak of commits and branches. */
+export interface CommitWords {
+  commit: string;
+  branch: string;
+  head: string;
+}
+const commitWords: CommitWords = { commit: '커밋', branch: '가지', head: '지금 받아 둔 커밋' };
+
 /** What a row says to a screen reader: the message, then the branches, the checked-out mark, the date and the id. */
-export const spoken = (c: Commit): string =>
-  [
+export const spoken = (c: Commit, words: Partial<CommitWords> = {}): string => {
+  const w = { ...commitWords, ...words };
+  return [
     c.message,
-    ...(c.refs || []).map((n) => `가지 ${n}`),
-    c.head ? '지금 받아 둔 커밋' : '',
+    ...(c.refs || []).map((n) => `${w.branch} ${n}`),
+    c.head ? w.head : '',
     c.date,
-    `커밋 ${c.id.slice(0, 7)}`,
+    `${w.commit} ${c.id.slice(0, 7)}`,
   ]
     .filter(Boolean)
     .join(', ');
+};

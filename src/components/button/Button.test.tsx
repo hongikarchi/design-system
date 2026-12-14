@@ -17,3 +17,13 @@ test('an icon-only button keeps the icon and drops the label', () => {
   expect(html).toContain('class="ui-icon"');
   expect(html).not.toContain('>더하기<');
 });
+
+test('an icon may stand after the label', () => {
+  expect(
+    renderToStaticMarkup(
+      <Button icon="end" iconContent={uiIcon('chevron-right')}>
+        다음
+      </Button>,
+    ),
+  ).toMatch(/>다음<svg/);
+});

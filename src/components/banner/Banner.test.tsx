@@ -40,3 +40,13 @@ test('a warning and a failure are told apart by their signs, not by colour alone
     /<svg.*?<\/svg>/.exec(renderToStaticMarkup(<Banner type={type}>알림</Banner>))![0];
   expect(sign('warn')).not.toBe(sign('danger'));
 });
+
+test('a notice that must be answered has no cross', () => {
+  const html = renderToStaticMarkup(
+    <Banner closable="false" action="답하기">
+      확인이 필요합니다
+    </Banner>,
+  );
+  expect(html).toContain('data-closable="false"');
+  expect(html).not.toContain('닫기');
+});

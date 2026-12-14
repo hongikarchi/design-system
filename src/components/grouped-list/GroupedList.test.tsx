@@ -332,3 +332,22 @@ test('values with two-line rows, button and plain, are what the registry draws',
     expect(idless(renderToStaticMarkup(sample(p)))).toBe(idless(want));
   }
 });
+
+test('a row may lead with an icon, and a group may end with what brings the rest', () => {
+  const html = renderToStaticMarkup(
+    <GroupedList
+      groups={[
+        {
+          id: 'a',
+          title: '오늘',
+          count: 20,
+          rows: [{ id: '1', title: '배치도', icon: <i>표</i> }],
+          more: <button>더 보기</button>,
+        },
+      ]}
+    />,
+  );
+  expect(html).toContain('<span aria-hidden="true">20</span>');
+  expect(html).toContain('<i>표</i><span class="ui-grouped-list__title">배치도</span>');
+  expect(html).toContain('<div class="ui-grouped-list__more"><button>더 보기</button></div>');
+});

@@ -85,6 +85,9 @@ export interface ListItemProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   trailing?: ReactNode;
   /** In a plain row: what is pressed at its end, usually a ghost `Button` of size `s` (연결, 해제). */
   action?: ReactNode;
+  /** In a plain row: a field that takes the title's place and fills the row (a name being written). Give it its own
+      name (`aria-label`). */
+  field?: ReactNode;
   /** The current row (the current place in the side column): written as aria-current="true", as the registry's pick
       does; give `aria-current="page"` instead for a place in the app. */
   selected?: boolean;
@@ -114,6 +117,7 @@ export function listRow(
     disabled = false,
     reason,
     action,
+    field,
     state = 'default',
     children,
     className,
@@ -176,8 +180,8 @@ export function listRow(
           {...(selected ? { 'aria-current': true } : {})}
         >
           {leadingContent}
-          {text}
-          {!two && metaEl}
+          {field != null ? <span className="ui-list__field">{field}</span> : text}
+          {field == null && !two && metaEl}
           {act != null && <span className="ui-list__action">{act}</span>}
           {trailing}
         </div>

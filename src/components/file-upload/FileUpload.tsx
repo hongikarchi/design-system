@@ -36,6 +36,8 @@ export interface FileUploadProps extends Omit<HTMLAttributes<HTMLElement>, 'onCh
   /** Turned off: the input and the cross are the elements' own `disabled`, a drop is refused, and it is drawn
       turned off, with or without a file shown. */
   disabled?: boolean;
+  /** The words of the empty place; by default 끌어다 놓거나 파일 고르기. Put what is pressed in a `<u>`. */
+  label?: ReactNode;
   /** What may be uploaded, under the words (types, size). */
   hint?: ReactNode;
   /** The files shown. Given, they are controlled; left out, the upload keeps the ones chosen or dropped. */
@@ -52,6 +54,7 @@ export interface FileUploadProps extends Omit<HTMLAttributes<HTMLElement>, 'onCh
 export function FileUpload({
   state = 'default',
   disabled = false,
+  label,
   hint,
   files,
   onFiles,
@@ -160,7 +163,11 @@ export function FileUpload({
       />
       {uiIcon('upload')}
       <span className="ui-file-upload__text">
-        끌어다 놓거나 <u>파일 고르기</u>
+        {label ?? (
+          <>
+            끌어다 놓거나 <u>파일 고르기</u>
+          </>
+        )}
       </span>
       {hint !== undefined && <span className="ui-file-upload__hint">{hint}</span>}
     </label>

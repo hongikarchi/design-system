@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import { Children, type HTMLAttributes, type ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
@@ -27,6 +27,35 @@ export function Avatar({
   return (
     <span className={cx('ui-avatar', className)} {...dataProps({ type, size, status })} {...rest}>
       {type === 'icon' ? uiIcon('user') : children}
+    </span>
+  );
+}
+
+/** Who is on a thing, in a place too small for names (a table's cell, a card): the first faces lying over each other and
+    how many more. Where there is room use PersonGroup, which keeps every name. Named by everyone in it. */
+export interface AvatarGroupProps extends HTMLAttributes<HTMLSpanElement> {
+  /** Everyone's name, in order: what a screen reader hears and what the pointer shows. */
+  names: string[];
+  /** How many faces are drawn before +n; 3 by default. */
+  max?: number;
+  /** The faces: Avatars of one size, in the order of `names`. */
+  children?: ReactNode;
+}
+
+export function AvatarGroup({ names, max = 3, children, className, ...rest }: AvatarGroupProps) {
+  const faces = Children.toArray(children);
+  const more = Math.max(names.length, faces.length) - max;
+  const all = names.join(', ');
+  return (
+    <span
+      className={cx('ui-avatar-group', className)}
+      role="img"
+      aria-label={all}
+      title={all}
+      {...rest}
+    >
+      {faces.slice(0, max)}
+      {more > 0 && <span className="ui-avatar-group__more">{`+${more}`}</span>}
     </span>
   );
 }

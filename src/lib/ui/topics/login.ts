@@ -224,8 +224,8 @@ export const login: Topic = {
       },
       props: { form: ['pc', 'phone', 'auto'] },
       labels: { form: '모양', pc: '넓은 화면', phone: '휴대폰', auto: '창 폭 따라' },
-      parts: { 제목: 'heading', 단: 'column', '아래 줄': 'foot' },
-      slots: { children: 'column', props: ['heading', 'foot'] },
+      parts: { 로고: 'logo', 제목: 'heading', 단: 'column', '아래 줄': 'foot' },
+      slots: { children: 'column', props: ['logo', 'heading', 'foot'] },
       tokens: [
         'color/ground',
         'color/ink-3',
@@ -234,6 +234,7 @@ export const login: Topic = {
         'type/body',
         'space/5',
         'size/hit-touch',
+        'size/logo',
         'radius/s',
         'line/hair',
         'screen/column',

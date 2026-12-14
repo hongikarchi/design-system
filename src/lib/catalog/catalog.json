@@ -121,6 +121,7 @@
               "Icon": [
                 "None",
                 "Start",
+                "End",
                 "Only"
               ],
               "State": [
@@ -149,6 +150,7 @@
               "data-icon": [
                 "none",
                 "start",
+                "end",
                 "only"
               ],
               "data-state": [
@@ -1043,6 +1045,10 @@
                 "Hover",
                 "Focus",
                 "Disabled"
+              ],
+              "Size": [
+                "M",
+                "S"
               ]
             }
           },
@@ -1062,13 +1068,18 @@
                 "hover",
                 "focus",
                 "disabled"
+              ],
+              "data-size": [
+                "m",
+                "s"
               ]
             }
           },
           "defaults": {
             "type": "filter",
             "selected": "false",
-            "state": "default"
+            "state": "default",
+            "size": "m"
           },
           "parts": {
             "글": "label",
@@ -1310,6 +1321,10 @@
                 "Hover",
                 "Focus",
                 "Disabled"
+              ],
+              "Size": [
+                "M",
+                "S"
               ]
             }
           },
@@ -1333,13 +1348,18 @@
                 "hover",
                 "focus",
                 "disabled"
+              ],
+              "data-size": [
+                "m",
+                "s"
               ]
             }
           },
           "defaults": {
             "status": "todo",
             "selected": "false",
-            "state": "default"
+            "state": "default",
+            "size": "m"
           },
           "parts": {
             "표지": "sign",
@@ -1366,6 +1386,8 @@
             "color/info",
             "type/label",
             "type/small",
+            "space/1",
+            "space/2",
             "space/3",
             "space/4",
             "size/control-s",
@@ -1443,6 +1465,7 @@
             "color/surface",
             "color/hover",
             "color/ink",
+            "color/ink-2",
             "color/line",
             "color/cta",
             "color/on-cta",
@@ -1450,6 +1473,7 @@
             "type/title",
             "type/body",
             "type/small",
+            "space/1",
             "radius/pill",
             "line/hair"
           ]
@@ -4547,6 +4571,10 @@
               "Has action": [
                 "True",
                 "False"
+              ],
+              "Closable": [
+                "True",
+                "False"
               ]
             }
           },
@@ -4566,13 +4594,18 @@
               "data-has-action": [
                 "true",
                 "false"
+              ],
+              "data-closable": [
+                "true",
+                "false"
               ]
             }
           },
           "defaults": {
             "type": "info",
             "ground": "quiet",
-            "has-action": "true"
+            "has-action": "true",
+            "closable": "true"
           },
           "parts": {
             "아이콘": "icon",
@@ -8046,6 +8079,14 @@
                 "Default",
                 "Hover",
                 "Focus"
+              ],
+              "Panel": [
+                "Shown",
+                "None"
+              ],
+              "Badge": [
+                "False",
+                "True"
               ]
             }
           },
@@ -8060,17 +8101,29 @@
                 "default",
                 "hover",
                 "focus"
+              ],
+              "data-panel": [
+                "shown",
+                "none"
+              ],
+              "data-badge": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
             "type": "underline",
-            "state": "default"
+            "state": "default",
+            "panel": "shown",
+            "badge": "false"
           },
           "parts": {
             "탭 줄": "tab-list",
             "탭": "tab",
             "지금 표시": "indicator",
+            "수": "count",
+            "새 소식 점": "dot",
             "내용": "panel"
           },
           "slots": {
@@ -8081,10 +8134,13 @@
             "color/recessed",
             "color/press",
             "color/ink",
+            "color/ink-2",
             "color/ink-3",
             "color/line",
+            "color/accent",
             "color/focus",
             "type/body",
+            "type/small",
             "space/1",
             "space/2",
             "space/3",
@@ -8092,6 +8148,7 @@
             "size/control",
             "radius/s",
             "radius/m",
+            "radius/pill",
             "line/hair",
             "line/strong",
             "motion/fast"
@@ -14697,6 +14754,7 @@
             "form": "pc"
           },
           "parts": {
+            "로고": "logo",
             "제목": "heading",
             "단": "column",
             "아래 줄": "foot"
@@ -14704,6 +14762,7 @@
           "slots": {
             "children": "column",
             "props": [
+              "logo",
               "heading",
               "foot"
             ]
@@ -14716,6 +14775,7 @@
             "type/body",
             "space/5",
             "size/hit-touch",
+            "size/logo",
             "radius/s",
             "line/hair",
             "screen/column",

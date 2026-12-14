@@ -14,6 +14,9 @@ export interface BannerProps extends HTMLAttributes<HTMLDivElement> {
   /** `tinted` lays the state's palest colour under the notice. */
   ground?: 'quiet' | 'tinted';
   hasAction?: 'true' | 'false';
+  /** `false` has no cross: the notice goes only when what it asks is done, and the caller takes it away. Give it an
+      action. */
+  closable?: 'true' | 'false';
   /** The notice, in bold. */
   children?: ReactNode;
   /** The second line, when there is no action. */
@@ -28,6 +31,7 @@ export function Banner({
   type = 'info',
   ground = 'quiet',
   hasAction = 'true',
+  closable = 'true',
   children,
   detail,
   action,
@@ -41,7 +45,12 @@ export function Banner({
   return (
     <div
       className={cx('ui-banner', className)}
-      {...dataProps({ type, ground, 'has-action': hasAction })}
+      {...dataProps({
+        type,
+        ground,
+        'has-action': hasAction,
+        closable: closable === 'false' ? closable : undefined,
+      })}
       role="status"
       {...rest}
     >
@@ -56,17 +65,19 @@ export function Banner({
             )
           : detail && <span>{detail}</span>}
       </p>
-      <button
-        type="button"
-        className="ui-banner__close"
-        aria-label="닫기"
-        onClick={() => {
-          setHidden(true);
-          onDismiss?.();
-        }}
-      >
-        {uiIcon('close', 's')}
-      </button>
+      {closable !== 'false' && (
+        <button
+          type="button"
+          className="ui-banner__close"
+          aria-label="닫기"
+          onClick={() => {
+            setHidden(true);
+            onDismiss?.();
+          }}
+        >
+          {uiIcon('close', 's')}
+        </button>
+      )}
     </div>
   );
 }

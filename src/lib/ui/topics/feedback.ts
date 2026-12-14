@@ -159,14 +159,22 @@ export const feedback: Topic = {
         '조용한 바탕은 소식과 성공을 알릴 때 쓴다.',
         '색 바탕은 사람이 무언가 해야 하거나 일이 실패했는데 그냥 지나칠 수 있을 때 쓴다.',
         '색 바탕의 배너를 여러 개 쌓지 않는다.',
+        '답해야 사라지는 알림에는 닫기를 두지 않고 버튼을 둔다.',
       ],
       diff: { toast: '스스로 사라지지 않는다' },
       props: {
         type: ['info', 'success', 'warn', 'danger'],
         ground: ['quiet', 'tinted'],
         'has-action': ['true', 'false'],
+        closable: ['true', 'false'],
       },
-      labels: { ground: '바탕', quiet: '조용하게', tinted: '상태 색', 'has-action': '버튼' },
+      labels: {
+        ground: '바탕',
+        quiet: '조용하게',
+        tinted: '상태 색',
+        'has-action': '버튼',
+        closable: '닫기',
+      },
       parts: { 아이콘: 'icon', 글: 'message', 덧말: 'detail', 버튼: 'action', 닫기: 'dismiss' },
       slots: { children: 'message', props: ['detail', 'action'] },
       tokens: [
@@ -195,7 +203,7 @@ export const feedback: Topic = {
       ],
       wide: true,
       render: (p) =>
-        `<div ${attrs('banner', p)} role="status" data-ui="banner">${icon(({ info: 'info', success: 'check-circle', warn: 'alert', danger: 'x-circle' } as Record<string, string>)[p.type]!)}<p class="ui-banner__text"><b>${({ info: '새 판이 있습니다', success: '제출을 마쳤습니다', warn: '마감이 하루 남았습니다', danger: '저장하지 못했습니다' } as Record<string, string>)[p.type]}</b>${p['has-action'] === 'true' ? `<button type="button" class="ui-banner__action" data-toast="${({ info: '새 판으로 바꿨습니다', success: '접수증을 엽니다', warn: '남은 일을 엽니다', danger: '다시 저장했습니다' } as Record<string, string>)[p.type]}">${({ info: '새로 고침', success: '접수증 보기', warn: '남은 일 보기', danger: '다시 시도' } as Record<string, string>)[p.type]}</button>` : `<span>${({ info: '곧 자동으로 바뀝니다.', success: '접수 번호 0412', warn: '내일 18시에 닫힙니다.', danger: '연결을 확인해 주세요.' } as Record<string, string>)[p.type]}</span>`}</p><button type="button" class="ui-banner__close" aria-label="닫기">${icon('close', 's')}</button></div>`,
+        `<div ${attrs('banner', { ...p, closable: p.closable === 'false' ? 'false' : undefined })} role="status" data-ui="banner">${icon(({ info: 'info', success: 'check-circle', warn: 'alert', danger: 'x-circle' } as Record<string, string>)[p.type]!)}<p class="ui-banner__text"><b>${({ info: '새 판이 있습니다', success: '제출을 마쳤습니다', warn: '마감이 하루 남았습니다', danger: '저장하지 못했습니다' } as Record<string, string>)[p.type]}</b>${p['has-action'] === 'true' ? `<button type="button" class="ui-banner__action" data-toast="${({ info: '새 판으로 바꿨습니다', success: '접수증을 엽니다', warn: '남은 일을 엽니다', danger: '다시 저장했습니다' } as Record<string, string>)[p.type]}">${({ info: '새로 고침', success: '접수증 보기', warn: '남은 일 보기', danger: '다시 시도' } as Record<string, string>)[p.type]}</button>` : `<span>${({ info: '곧 자동으로 바뀝니다.', success: '접수 번호 0412', warn: '내일 18시에 닫힙니다.', danger: '연결을 확인해 주세요.' } as Record<string, string>)[p.type]}</span>`}</p>${p.closable === 'false' ? '' : `<button type="button" class="ui-banner__close" aria-label="닫기">${icon('close', 's')}</button>`}</div>`,
       stage: () =>
         `<div style="width:100%;display:grid;place-items:center;min-height:3.75rem" data-ui="banner-demo">${UI.items.get('banner')!.render!({ type: 'info', 'has-action': 'true' })}<button type="button" class="ui-link" hidden>배너 다시 보기</button></div>`,
     },

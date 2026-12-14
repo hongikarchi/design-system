@@ -7,6 +7,8 @@ import { uiCountWords, cx, dataProps } from '../../lib/ui/react';
 export interface GroupedListRow {
   id: string;
   title: ReactNode;
+  /** The icon the row leads with. */
+  icon?: ReactNode;
   meta?: ReactNode;
   /** The value at the row's end, after the title and its meta (an amount, a size): right-aligned in tabular figures
       (ui-tabular), so the values of stacked rows line up. Kept out of the meta, which is for a time or a note. In a
@@ -31,6 +33,10 @@ export interface GroupedListGroup {
       when the group is closed. */
   note?: ReactNode;
   rows: GroupedListRow[];
+  /** What ends the group after its rows: a small `Button` (더 보기). It folds away with them. */
+  more?: ReactNode;
+  /** How many the heading says there are, where not all of them are in `rows` (the rest waits for `more`). */
+  count?: number;
   expanded?: boolean;
   /** The group's own data attributes (`'data-stage': 'review'`), written on its section. */
   [data: `data-${string}`]: string | number | boolean | undefined;
@@ -129,7 +135,9 @@ export function GroupedList({
         const open = !folds || !closed.has(g.id);
         // shown as digits, read with its unit: a heading is not read as a bare number
         const count = (
-          <span className="ui-grouped-list__count">{uiCountWords(g.rows.length, countLabel)}</span>
+          <span className="ui-grouped-list__count">
+            {uiCountWords(g.count ?? g.rows.length, countLabel)}
+          </span>
         );
         const noteId = g.note != null ? `${base}-${g.id}-note` : undefined;
         return (
@@ -159,7 +167,7 @@ export function GroupedList({
               </p>
             )}
             <div className="ui-grouped-list__rows" hidden={!open}>
-              {g.rows.map(({ id, title, meta, value, href, action, ...more }) => {
+              {g.rows.map(({ id, title, icon, meta, value, href, action, ...more }) => {
                 // only the row's data-* go on it; any other key of a loosely typed row is left
                 const data = dataOf(more);
                 const at = id === current ? { 'aria-current': true } : {};
@@ -185,6 +193,7 @@ export function GroupedList({
                 if (row === 'plain')
                   return (
                     <div key={id} className="ui-grouped-list__row" {...data} {...at}>
+                      {icon}
                       {text(
                         href !== undefined ? (
                           <a className="ui-grouped-list__title" href={href}>
@@ -198,7 +207,12 @@ export function GroupedList({
                       {action != null && <span className="ui-grouped-list__action">{action}</span>}
                     </div>
                   );
-                const inner = text(<span className="ui-grouped-list__title">{title}</span>);
+                const inner = (
+                  <>
+                    {icon}
+                    {text(<span className="ui-grouped-list__title">{title}</span>)}
+                  </>
+                );
                 return href !== undefined ? (
                   <a
                     key={id}
@@ -225,6 +239,7 @@ export function GroupedList({
                   </button>
                 );
               })}
+              {g.more != null && <div className="ui-grouped-list__more">{g.more}</div>}
             </div>
           </section>
         );

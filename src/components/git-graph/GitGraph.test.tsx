@@ -52,3 +52,13 @@ test('the tab stop stays on a row when the history is shorter than before', () =
   const html = renderToStaticMarkup(<GitGraph commits={commits.slice(-2)} selected={hex(7)} />);
   expect(html.match(/tabindex="0"/g)).toHaveLength(1);
 });
+
+test('the rows are read in the words given', () => {
+  const html = renderToStaticMarkup(
+    <GitGraph
+      commits={[{ id: 'abcdef123', parents: [], message: '처음', date: '12.14', refs: ['main'] }]}
+      words={{ commit: '파일 수정', branch: '갈래' }}
+    />,
+  );
+  expect(html).toContain('aria-label="처음, 갈래 main, 12.14, 파일 수정 abcdef1"');
+});

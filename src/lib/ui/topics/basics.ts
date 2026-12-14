@@ -30,7 +30,7 @@ const button = (p = {}) => {
     more = '',
     ...v
   } = { variant: 'secondary', size: 'm', icon: 'none', state: 'default', ...p };
-  return `<button type="button" ${attrs('button', v)}${v.state === 'disabled' ? ' disabled' : ''}${v.icon === 'only' ? ` aria-label="${label}"` : ''}${more ? ' ' + more : ''}>${v.icon !== 'none' ? icon(glyph) : ''}${v.icon !== 'only' ? label : ''}</button>`;
+  return `<button type="button" ${attrs('button', v)}${v.state === 'disabled' ? ' disabled' : ''}${v.icon === 'only' ? ` aria-label="${label}"` : ''}${more ? ' ' + more : ''}>${v.icon !== 'none' && v.icon !== 'end' ? icon(glyph) : ''}${v.icon !== 'only' ? label : ''}${v.icon === 'end' ? icon(glyph) : ''}</button>`;
 };
 UI.button = button; /* other topics may call UI.button({ variant: 'primary', label: '...' }) */
 
@@ -88,7 +88,13 @@ UI.statusTag = statusTag;
    selected is the starting value and the picture; aria-pressed is the live state. The count shows its digits and is
    read with its words (할 일 3개): the hidden words come first, with their space, as in grouped-list's head. */
 const statusCount = (status: string, n: number, p: Record<string, string> = {}) => {
-  const v = { status, selected: 'false', state: 'default', ...p };
+  const v = {
+    status,
+    selected: 'false',
+    state: 'default',
+    ...p,
+    size: p.size === 's' ? 's' : undefined,
+  };
   const word = statusWords[status] ?? status;
   return `<button type="button" ${attrs('status-count', v)} data-value="${status}" aria-pressed="${v.selected}"${v.state === 'disabled' ? ' disabled' : ''}>${icon(statusSigns[status] ?? 'circle')}<span class="ui-status-count__label">${word}</span><span class="ui-status-count__count">${UI.countWords(n)}</span></button>`;
 };
@@ -297,10 +303,10 @@ export const basics: Topic = {
       props: {
         variant: ['primary', 'secondary', 'ghost', 'danger', 'danger-filled'],
         size: ['m', 's'],
-        icon: ['none', 'start', 'only'],
+        icon: ['none', 'start', 'end', 'only'],
         state: ['default', 'hover', 'pressed', 'focus', 'disabled'],
       },
-      labels: { start: '앞에', only: '아이콘만', 'danger-filled': '위험 (채움)' },
+      labels: { start: '앞에', end: '뒤에', only: '아이콘만', 'danger-filled': '위험 (채움)' },
       parts: { 글: 'label', 아이콘: 'icon' },
       slots: { children: 'label', props: ['icon'] },
       tokens: [
@@ -783,6 +789,7 @@ export const basics: Topic = {
         type: ['filter', 'input'],
         selected: ['false', 'true'],
         state: ['default', 'hover', 'focus', 'disabled'],
+        size: ['m', 's'],
       },
       labels: { filter: '거르기', input: '고른 것' },
       parts: { 글: 'label', 체크: 'check', 지우기: 'remove' },
@@ -808,7 +815,8 @@ export const basics: Topic = {
         'line/hair',
         'motion/fast',
       ],
-      render: (p) =>
+      /* size is written on the root only when it is small */
+      render: ({ size, ...v }, p: Props = { ...v, size: size === 's' ? 's' : undefined }) =>
         p.type === 'input'
           ? `<span ${attrs('chip', p)}>2026<button type="button" class="ui-chip__remove" aria-label="2026 지우기"${p.state === 'disabled' ? ' disabled' : ''}>${icon('close', 's')}</button></span>`
           : `<button type="button" ${attrs('chip', p)} data-toggle aria-pressed="${p.selected}"${p.state === 'disabled' ? ' disabled' : ''}>평면</button>`,
@@ -940,6 +948,7 @@ export const basics: Topic = {
         status: ['todo', 'doing', 'review', 'blocked', 'hold', 'closed'],
         selected: ['false', 'true'],
         state: ['default', 'hover', 'focus', 'disabled'],
+        size: ['m', 's'],
       },
       labels: {
         status: '상태',
@@ -966,6 +975,8 @@ export const basics: Topic = {
         'color/info',
         'type/label',
         'type/small',
+        'space/1',
+        'space/2',
         'space/3',
         'space/4',
         'size/control-s',
@@ -1002,6 +1013,7 @@ export const basics: Topic = {
         'color/surface',
         'color/hover',
         'color/ink',
+        'color/ink-2',
         'color/line',
         'color/cta',
         'color/on-cta',
@@ -1009,6 +1021,7 @@ export const basics: Topic = {
         'type/title',
         'type/body',
         'type/small',
+        'space/1',
         'radius/pill',
         'line/hair',
       ],

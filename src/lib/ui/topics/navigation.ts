@@ -64,14 +64,28 @@ const kinds: [string, string, string, string][] = [
   ['단면', 'section', '종단면도', 'A-201'],
   ['배치', 'site', '배치도', 'A-001'],
 ];
-const topTabs = (p: Props) => {
-  const id = UI.uid('tabs');
-  return `<div ${attrs('top-tabs', p)} data-ui="tabs"><div class="ui-top-tabs__list" role="tablist" aria-label="도면 종류">${kinds
+/* panel and badge are written on the root only when they are not the default */
+const topTabs = ({ panel, badge, ...v }: Props) => {
+  const id = UI.uid('tabs'),
+    bare = panel === 'none';
+  /* badge: the first tab says how many, the last that something is new */
+  const mark = (i: number) =>
+    badge !== 'true' || i === 1
+      ? ''
+      : i
+        ? '<span class="ui-top-tabs__dot"><span class="ui-vh"> 새 소식</span></span>'
+        : `<span class="ui-top-tabs__count">${UI.countWords(12)}</span>`;
+  const p = {
+    ...v,
+    panel: bare ? 'none' : undefined,
+    badge: badge === 'true' ? 'true' : undefined,
+  };
+  return `<div ${attrs('top-tabs', p)}${bare ? '' : ' data-ui="tabs"'}><div class="ui-top-tabs__list" role="tablist" aria-label="도면 종류">${kinds
     .map(
       ([t], i) =>
-        `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${t}</button>`,
+        `<button type="button" role="tab" id="${id}-t${i}" ${bare ? '' : ` aria-controls="${id}-p${i}"`} aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${t}${mark(i)}</button>`,
     )
-    .join('')}</div>${kinds
+    .join('')}</div>${(bare ? [] : kinds)
     .map(
       ([, g, name, no], i) =>
         `<div class="ui-top-tabs__panel" role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}"${i ? ' hidden' : ''}><span class="demo-navigation-sheet"><i>${pic(g)}</i><span><b>${name}</b><span>${no}</span></span></span></div>`,
@@ -445,9 +459,28 @@ export const navigation: Topic = {
         'tab-bar': '한 화면 안쪽만 가른다',
         gnb: '사이트가 아니라 한 화면 안',
       },
-      props: { type: ['underline', 'boxed'], state: ['default', 'hover', 'focus'] },
-      labels: { underline: '밑줄', boxed: '상자' },
-      parts: { '탭 줄': 'tab-list', 탭: 'tab', '지금 표시': 'indicator', 내용: 'panel' },
+      props: {
+        type: ['underline', 'boxed'],
+        state: ['default', 'hover', 'focus'],
+        panel: ['shown', 'none'],
+        badge: ['false', 'true'],
+      },
+      labels: {
+        underline: '밑줄',
+        boxed: '상자',
+        panel: '내용 칸',
+        shown: '함께',
+        none: '탭 줄만',
+        badge: '수와 점',
+      },
+      parts: {
+        '탭 줄': 'tab-list',
+        탭: 'tab',
+        '지금 표시': 'indicator',
+        수: 'count',
+        '새 소식 점': 'dot',
+        내용: 'panel',
+      },
       /* the tabs come from a data prop; the panel of the current tab is the main content */
       slots: { children: 'panel' },
       tokens: [
@@ -455,10 +488,13 @@ export const navigation: Topic = {
         'color/recessed',
         'color/press',
         'color/ink',
+        'color/ink-2',
         'color/ink-3',
         'color/line',
+        'color/accent',
         'color/focus',
         'type/body',
+        'type/small',
         'space/1',
         'space/2',
         'space/3',
@@ -466,6 +502,7 @@ export const navigation: Topic = {
         'size/control',
         'radius/s',
         'radius/m',
+        'radius/pill',
         'line/hair',
         'line/strong',
         'motion/fast',
