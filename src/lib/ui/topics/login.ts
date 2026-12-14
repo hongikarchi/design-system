@@ -133,9 +133,10 @@ const TERMS: [string, boolean][] = [
 ];
 const terms = (
   p: Props,
+  list = TERMS,
 ) => `<div ${attrs('terms-consent', p)} role="group" aria-label="약관 동의" data-ui="terms-consent">
     <div class="ui-terms-consent__all"><label class="ui-checkbox"><input type="checkbox" data-all><span class="ui-checkbox__box"></span><span>전체 동의</span></label><span class="ui-tag ui-terms-consent__status" data-tone="accent" aria-live="polite"></span></div>
-    ${TERMS.map(([t, req]) => `<div class="ui-terms-consent__row"><label class="ui-checkbox ui-terms-consent__check"><input type="checkbox"${req ? ' data-required' : ''}${p.state === 'all-done' || (p.state === 'required-done' && req) ? ' checked' : ''}><span class="ui-checkbox__box"></span><span class="ui-terms-consent__name">${t}<em data-required="${req}">${req ? '필수' : '선택'}</em></span></label><button type="button" class="ui-terms-consent__view" aria-label="${t} 전문 보기" data-toast="${t} 전문을 엽니다">${icon('chevron-right', 's')}</button></div>`).join('')}
+    ${list.map(([t, req]) => `<div class="ui-terms-consent__row"><label class="ui-checkbox ui-terms-consent__check"><input type="checkbox"${req ? ' data-required' : ''}${p.state === 'all-done' || (p.state === 'required-done' && req) ? ' checked' : ''}><span class="ui-checkbox__box"></span><span class="ui-terms-consent__name">${t}<em data-required="${req}">${req ? '필수' : '선택'}</em></span></label><button type="button" class="ui-terms-consent__view" aria-label="${t} 전문 보기" data-toast="${t} 전문을 엽니다">${icon('chevron-right', 's')}</button></div>`).join('')}
   </div>`;
 
 /* ---------- biometric prompt ---------- */
@@ -200,15 +201,7 @@ export const login: Topic = {
         '오류 글': 'inline-error',
         보내기: 'submit',
       },
-      tokens: [
-        'color/surface',
-        'space/1',
-        'space/2',
-        'space/3',
-        'radius/s',
-        'line/hair',
-        'line/strong',
-      ],
+      tokens: ['color/surface', 'space/1', 'space/2', 'space/3', 'radius/s', 'line/strong'],
       wide: true,
       render: (p) => loginForm(p),
       stage: () => loginForm({ density: 'compact', state: 'default' }),
@@ -393,7 +386,14 @@ export const login: Topic = {
       props: { state: ['default', 'focus', 'filled', 'error', 'disabled'] },
       labels: { filled: '다 채움' },
       parts: { 칸: 'digit-box' },
-      tokens: ['color/ink', 'color/line', 'type/body', 'type/input-touch', 'font/mono', 'space/2'],
+      tokens: [
+        'color/ink',
+        'color/line-control',
+        'type/body',
+        'type/input-touch',
+        'font/mono',
+        'space/2',
+      ],
       render: (p) => otp(p),
       stage: () =>
         `<div class="demo-login-stack" data-fit="content" data-ui="login-otp"><div class="demo-login-head"><span class="ui-label">인증번호</span><button type="button" class="ui-forgot-password-link ui-link" data-again>다시 받기</button></div>${otp({ state: 'default' }, '412')}<span class="ui-inline-error" data-type="hint" aria-live="polite">메일로 보낸 숫자 6자리</span></div>`,
@@ -488,6 +488,8 @@ export const login: Topic = {
       ],
       wide: true,
       render: (p) => terms(p),
+      /* the cell shows a piece: the row for all, one term that is required and the one that is not */
+      stage: (p) => terms(p, [TERMS[0]!, TERMS[2]!]),
     },
     {
       id: 'biometric-prompt',

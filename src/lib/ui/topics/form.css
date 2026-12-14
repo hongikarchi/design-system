@@ -1,35 +1,45 @@
 /* Topic: 입력 폼 (Form). One marked block per component. Semantic roles only.
    Three atoms are shared by every field here and may be used by other topics:
    .ui-label (the name above a field), .ui-help (the line below), .ui-input (the well you type in).
-   A text field shows its caret when focused and no ring; choices and switches show the focus ring. */
+   A field at rest has the control edge (--color-line-control, 3:1 on the grounds it stands on), as the box of a
+   checkbox and the ring of a radio have; under the pointer it steps to the third ink. A focused field takes its
+   edge in the focus grey, a clear step stronger, inside the shared ring (ui.css); a wrong one its edge, and with
+   the focus its ring, in the danger colour. */
 
 /* ===== shared atoms ===== */
 .ui-label {
-  font-size: var(--type-label);
+  font-size: var(--type-body);
+  font-weight: 500;
   line-height: 1.35;
-  color: var(--color-ink-2);
+  color: var(--color-ink);
 }
 .ui-help {
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  font-size: var(--type-small);
-  line-height: 1.35;
+  font-size: var(--type-body);
+  line-height: 1.4;
   color: var(--color-ink-3);
 }
 .ui-help[data-tone='error'] {
   color: var(--color-danger);
 }
+/* a field that is wrong says so in its name too, and one that is off quiets its name with it */
+[data-state='error'] > .ui-label {
+  color: var(--color-danger);
+}
+[data-state='disabled'] > .ui-label {
+  opacity: 0.5;
+}
 .ui-input {
   display: block;
   width: 100%;
   height: var(--size-control);
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-3);
   background: var(--color-surface);
   color: var(--color-ink);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-hair) solid var(--color-line-control);
   border-radius: var(--radius-s);
-  outline: 0;
   font-size: var(--type-body);
   line-height: 1.4;
   text-align: left;
@@ -55,49 +65,68 @@
 .ui-input[data-state='hover'],
 [data-state='hover'] > .ui-input,
 [data-state='hover'] > .ui-number-field__box > .ui-input {
-  border-color: var(--color-ink-4);
+  border-color: var(--color-ink-3);
 }
+/* focus: the well's edge in the focus grey inside the shared ring (ui.css). A forced state is set on the field's
+   root, which then draws no ring of its own. */
+.ui-input:focus-visible,
+.ui-input[data-state='focus'],
+[data-state='focus'] > .ui-input,
+[data-state='focus'] > .ui-number-field__box > .ui-input {
+  border-color: var(--color-focus);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline-offset: 0;
+}
+[data-state='focus']:has(> .ui-input, > .ui-number-field__box > .ui-input) {
+  outline: 0;
+}
+/* wrong: the edge in the danger colour, and the ring too once the field has the focus */
 .ui-input[aria-invalid='true'],
 [data-state='error'] > .ui-input {
   border-color: var(--color-danger);
 }
+.ui-input[aria-invalid='true']:focus-visible {
+  outline-color: color-mix(in srgb, var(--color-danger) 70%, transparent);
+}
 .ui-input:disabled,
 .ui-input[data-state='disabled'],
 [data-state='disabled'] > .ui-input {
-  background: var(--color-ground-2);
-  border-color: var(--color-line-2);
-  color: var(--color-ink-4);
-  cursor: default;
+  border-color: var(--color-line);
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 .ui-input:read-only:not(button),
 [data-state='readonly'] > .ui-input {
   background: var(--color-ground-2);
-  border-color: var(--color-line-2);
+  border-color: var(--color-line);
 }
 
 /* ===== text-field · 텍스트 필드 =====
-   Figma: Form / Text field   State=Default|Hover|Focus|Error|Disabled|Readonly */
+   Figma: Form / Text field   State=Default|Hover|Focus|Error|Disabled|Readonly
+   The name at weight 500 over a control-high well with a hairline, the help line under it. */
 .ui-text-field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   width: 100%;
   min-width: 0;
 }
 
 /* ===== text-area · 텍스트 에어리어 =====
-   Figma: Form / Text area   State=Default|Focus|Error|Disabled */
+   Figma: Form / Text area   State=Default|Focus|Error|Disabled
+   The same well, taller. The count is in tabular figures of the text face. */
 .ui-text-area {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   width: 100%;
   min-width: 0;
 }
 .ui-text-area > textarea.ui-input {
   height: auto;
-  padding: 0.375rem var(--space-2);
-  line-height: 1.6;
+  min-height: 3.5rem;
+  padding: var(--space-2) var(--space-3);
+  line-height: 1.45;
   resize: none;
 }
 .ui-text-area__foot {
@@ -106,9 +135,9 @@
   gap: var(--space-2);
 }
 .ui-text-area__count {
-  font-family: var(--font-mono);
-  letter-spacing: 0;
   font-size: var(--type-small);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink-3);
 }
 .ui-text-area__count[data-over='true'] {
@@ -116,11 +145,13 @@
 }
 
 /* ===== select · 셀렉트 =====
-   Figma: Form / Select   Open=False|True  State=Default|Hover|Focus|Disabled */
+   Figma: Form / Select   Open=False|True  State=Default|Hover|Focus|Disabled
+   The field's well as a button with a quiet chevron at its end; open, it wears the focus
+   edge and ring, and its list is the floating surface with the chosen option ticked (ui.css). */
 .ui-select {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   width: 100%;
   min-width: 0;
 }
@@ -134,37 +165,41 @@
   gap: var(--space-2);
   cursor: pointer;
 }
+.ui-select__value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .ui-select__button .ui-icon {
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 1rem;
+  height: 1rem;
   color: var(--color-ink-3);
-  transition: transform var(--motion-fast);
 }
-.ui-select__button:hover {
-  background: var(--color-hover);
-}
-.ui-select__button[aria-expanded='true'] {
-  background: var(--color-press);
-}
-.ui-select__button[aria-expanded='true'] .ui-icon {
-  transform: rotate(180deg);
-}
+.ui-select__button:hover,
 .ui-select[data-state='hover'] .ui-select__button {
   background: var(--color-hover);
-  border-color: var(--color-ink-4);
+  border-color: var(--color-ink-3);
 }
+.ui-select__button:active {
+  background: var(--color-press);
+}
+.ui-select__button[aria-expanded='true'],
 .ui-select[data-state='focus'] .ui-select__button {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  background: var(--color-surface);
+  border-color: var(--color-focus);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline-offset: 0;
 }
 .ui-select[data-state='focus'] {
   outline: 0;
 }
-.ui-select[data-state='disabled'] .ui-select__button {
-  background: var(--color-ground-2);
-  border-color: var(--color-line-2);
-  color: var(--color-ink-4);
-  cursor: default;
+.ui-select[data-state='disabled'] .ui-select__button,
+.ui-select__button:disabled {
+  background: var(--color-surface);
+  border-color: var(--color-line);
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 .ui-select .ui-float {
   max-height: 12rem;
@@ -173,7 +208,8 @@
 
 /* ===== checkbox · 체크박스 =====
    Figma: Form / Checkbox   Checked=False|True|Indeterminate  State=Default|Hover|Focus|Disabled
-   Checked is the near-black of the primary action, not the point colour. */
+   A 16 box at the small radius with the control edge. Checked is the near-black of the primary
+   action, not the point colour. */
 .ui-checkbox {
   position: relative;
   display: inline-flex;
@@ -186,9 +222,9 @@
   position: absolute;
   left: 0;
   top: 50%;
-  width: 0.9375rem;
-  height: 0.9375rem;
-  margin: -0.46875rem 0 0;
+  width: 1rem;
+  height: 1rem;
+  margin: -0.5rem 0 0;
   opacity: 0;
   cursor: inherit;
 }
@@ -196,19 +232,19 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 0.9375rem;
-  height: 0.9375rem;
+  width: 1rem;
+  height: 1rem;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-ink-3);
-  border-radius: 0.25rem;
+  border: var(--line-hair) solid var(--color-line-control);
+  border-radius: var(--radius-s);
   transition:
     background var(--motion-fast),
     border-color var(--motion-fast);
 }
 .ui-checkbox__box::after {
   content: '';
-  width: 0.5rem;
-  height: 0.28rem;
+  width: 0.5625rem;
+  height: 0.3125rem;
   border-left: 1.5px solid var(--color-on-cta);
   border-bottom: 1.5px solid var(--color-on-cta);
   transform: translateY(-1px) rotate(-45deg) scale(0);
@@ -216,7 +252,7 @@
 }
 .ui-checkbox:hover .ui-checkbox__box,
 .ui-checkbox[data-state='hover'] .ui-checkbox__box {
-  border-color: var(--color-ink);
+  border-color: var(--color-ink-3);
 }
 .ui-checkbox input:checked + .ui-checkbox__box,
 .ui-checkbox input:indeterminate + .ui-checkbox__box {
@@ -234,15 +270,16 @@
 }
 .ui-checkbox input:focus-visible + .ui-checkbox__box,
 .ui-checkbox[data-state='focus'] .ui-checkbox__box {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  border-color: var(--color-focus);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline-offset: 0;
 }
 .ui-checkbox[data-state='focus'] {
   outline: 0;
 }
 .ui-checkbox:has(input:disabled) {
-  opacity: 0.45;
-  cursor: default;
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* ===== radio · 라디오 버튼 =====
@@ -272,7 +309,7 @@
   width: 0.9375rem;
   height: 0.9375rem;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-ink-3);
+  border: var(--line-hair) solid var(--color-line-control);
   border-radius: var(--radius-pill);
   transition: border-color var(--motion-fast);
 }
@@ -297,8 +334,8 @@
 }
 .ui-radio input:focus-visible + .ui-radio__dot,
 .ui-radio[data-state='focus'] .ui-radio__dot {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline-offset: 0;
 }
 .ui-radio[data-state='focus'] {
   outline: 0;
@@ -372,8 +409,8 @@
 }
 .ui-switch input:focus-visible + .ui-switch__track,
 .ui-switch[data-state='focus'] .ui-switch__track {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline-offset: 0;
 }
 .ui-switch[data-state='focus'] {
   outline: 0;
@@ -436,8 +473,8 @@
 .ui-segmented-control[data-state='focus'] [role='radio']:nth-child(2) {
   position: relative;
   z-index: 1;
-  outline: 2px solid var(--color-focus);
-  outline-offset: 1px;
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline-offset: 0;
 }
 .ui-segmented-control[data-state='focus'] {
   outline: 0;
@@ -508,7 +545,7 @@
 }
 .ui-slider input:focus-visible,
 .ui-slider[data-state='focus'] input {
-  outline: 2px solid var(--color-focus);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
   outline-offset: 0;
 }
 .ui-slider[data-state='focus'] {
@@ -569,7 +606,7 @@
   height: var(--size-control-s);
   padding: 0 0.375rem;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-hair) solid var(--color-line-control);
   border-radius: var(--radius-s);
   outline: 0;
   font-family: var(--font-mono);
@@ -627,7 +664,7 @@
 }
 .ui-number-field:focus-within .ui-input:not([aria-invalid='true'], :read-only),
 .ui-number-field[data-state='focus'] .ui-input {
-  border-color: var(--color-ink-4);
+  border-color: var(--color-focus);
 }
 .ui-number-field[data-state='focus'] {
   outline: 0;
@@ -673,8 +710,8 @@
   background: var(--color-accent-subtle);
 }
 .ui-file-upload:has(input:focus-visible) {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline-offset: 0;
 }
 .ui-file-upload__text u {
   text-underline-offset: 0.2em;
@@ -770,17 +807,17 @@
   height: var(--size-control);
   padding: 0 var(--space-2) 0 var(--space-1);
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-hair) solid var(--color-line-control);
   border-radius: var(--radius-s);
   transition: border-color var(--motion-fast);
 }
 .ui-color-picker__field:hover,
 .ui-color-picker[data-state='hover'] .ui-color-picker__field {
-  border-color: var(--color-ink-4);
+  border-color: var(--color-ink-3);
 }
 .ui-color-picker__field:focus-within,
 .ui-color-picker[data-state='focus'] .ui-color-picker__field {
-  border-color: var(--color-ink-3);
+  border-color: var(--color-focus);
 }
 .ui-color-picker[data-state='error'] .ui-color-picker__field,
 .ui-color-picker__field:has([aria-invalid='true']) {
@@ -800,8 +837,8 @@
   cursor: pointer;
 }
 .ui-color-picker__swatch:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline-offset: 0;
 }
 .ui-color-picker__swatch:disabled {
   cursor: default;
@@ -888,8 +925,8 @@
   border-radius: var(--radius-pill);
 }
 .ui-color-picker__hue:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline-offset: 0;
 }
 .ui-color-picker__values {
   display: flex;

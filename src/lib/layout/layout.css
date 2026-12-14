@@ -27,6 +27,7 @@
   font-weight: var(--layout-weight-text);
   font-size: var(--layout-type-body);
   line-height: var(--layout-leading-body);
+  letter-spacing: var(--type-tracking);
   word-break: keep-all;
   -webkit-font-smoothing: antialiased;
   text-align: left;

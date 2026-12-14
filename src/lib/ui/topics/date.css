@@ -169,8 +169,8 @@
   background: var(--color-press);
 }
 .ui-date-picker__button:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline-offset: 0;
 }
 .ui-date-picker__pop {
   padding: var(--space-2);
@@ -194,10 +194,10 @@
 }
 .ui-date-field__box.ui-input:read-only {
   background: var(--color-surface);
-  border-color: var(--color-line);
+  border-color: var(--color-line-control);
 } /* a div is read-only to CSS; this well is not */
 .ui-date-field__box.ui-input:focus-within {
-  border-color: var(--color-ink-3);
+  border-color: var(--color-focus);
 }
 .ui-date-field__box.ui-input[aria-invalid='true'] {
   border-color: var(--color-danger);
@@ -366,8 +366,8 @@
   background: var(--color-press);
 }
 .ui-time-picker__button:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline-offset: 0;
 }
 .ui-time-picker__button:disabled {
   background: var(--color-ground-2);

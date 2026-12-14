@@ -264,17 +264,17 @@ button.ui-qr-code:hover .ui-qr-code__tile {
   overflow-y: auto;
   padding: 0.125rem;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line);
+  border: var(--line-hair) solid var(--color-line-control);
   border-radius: var(--radius-s);
   cursor: text;
   transition: border-color var(--motion-fast);
 }
 .ui-invite-field__box:hover {
-  border-color: var(--color-ink-4);
+  border-color: var(--color-ink-3);
 }
 .ui-invite-field__box:focus-within,
 .ui-invite-field[data-state='focus'] .ui-invite-field__box {
-  border-color: var(--color-ink-3);
+  border-color: var(--color-focus);
 }
 .ui-invite-field[data-state='error'] .ui-invite-field__box {
   border-color: var(--color-danger);
@@ -365,8 +365,8 @@ button.ui-qr-code:hover .ui-qr-code__tile {
   transform: rotate(180deg);
 }
 .ui-access-level[data-state='focus'] .ui-access-level__button {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline-offset: 0;
 }
 .ui-access-level__button:disabled {
   opacity: 0.4;

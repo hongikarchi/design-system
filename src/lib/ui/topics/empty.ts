@@ -1,5 +1,5 @@
 /* Topic: 빈 화면 (Empty states). Registry and behaviour; the look is in empty.css.
-   Every item is the shared layout .ui-empty-state (a quiet icon, one line, one action) with
+   Every item is the shared layout .ui-empty-state (a quiet icon, one line, a note, one action) with
    what its own situation adds. In a sample the action resolves the state: the list appears,
    and something in the filled screen leads back to the empty one. */
 import { UI, type Topic, type El, type Props } from '../ui';
@@ -25,6 +25,7 @@ const firstUse = (p: Props) =>
   empty('first-use-empty', p, {
     icon: 'file',
     text: '아직 올린 도면이 없습니다',
+    note: '도면을 올리면 여기에 모입니다',
     action: act('첫 도면 올리기', { variant: 'primary', icon: 'start', glyph: 'plus' }),
   });
 const noSearch = (p: Props, word = '입면 상세') =>
@@ -162,27 +163,36 @@ const screen = (name: string, inner: string) =>
    that holds this topic. A list made
    by roles() is left alone by scripts/sync-tokens.ts: this topic's roles are those of its shared layout. */
 const ORDER = [
+  'color/hover',
   'color/ink',
   'color/ink-2',
   'color/ink-3',
   'color/ink-4',
   'color/danger',
+  'type/title',
   'type/body',
   'type/small',
   'font/mono',
   'space/1',
   'space/2',
+  'space/3',
+  'radius/s',
+  'radius/m',
   'motion/slow',
 ];
 const roles = (...own: string[]): string[] => {
   const all = [
+    'color/hover',
     'color/ink',
-    'color/ink-2',
     'color/ink-3',
+    'type/title',
     'type/body',
     'type/small',
     'space/1',
     'space/2',
+    'space/3',
+    'radius/s',
+    'radius/m',
     ...own,
   ];
   return [...new Set(all)].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
@@ -216,8 +226,8 @@ export const emptyTopic: Topic = {
       },
       props: { layout: ['stack', 'row'] },
       labels: layout,
-      parts: base,
-      slots: { children: 'message', props: ['action'] },
+      parts: { ...base, 안내: 'note' },
+      slots: { children: 'message', props: ['note', 'action'] },
       tokens: roles(),
       render: firstUse,
       stage: () =>
@@ -270,7 +280,7 @@ export const emptyTopic: Topic = {
       labels: layout,
       parts: { ...base, '켜 둔 조건': 'active-filters' },
       slots: { children: 'message', props: ['active-filters', 'action'] },
-      tokens: roles(),
+      tokens: roles('color/ink-2'),
       render: (p) => noFilter(p),
       stage: () =>
         screen(
@@ -506,7 +516,7 @@ export const emptyTopic: Topic = {
       labels: { ...layout, locked: '잠김', unlocked: '열림' },
       parts: { ...base, '여는 조건': 'requirement' },
       slots: { children: 'message', props: ['requirement', 'action'] },
-      tokens: roles(),
+      tokens: roles('color/ink-2'),
       render: locked,
       stage: () =>
         screen(

@@ -563,7 +563,7 @@ await ok(
     ) &&
     (await page.evaluate(
       "getComputedStyle(document.querySelector('.cell[data-id=button] .ui-button')).borderRadius",
-    )) === '6px',
+    )) === '4px',
   'reverting restores the value',
 );
 await page.click('.rail__b[data-pane-go="tree"]');

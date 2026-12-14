@@ -324,7 +324,7 @@ const groupedList = (
     .join('')}</div>`;
 };
 
-/* checklist: things to tick off, and how many are done */
+/* checklist: things to tick off, and how many are done. emphasis=remaining makes the lines not yet ticked lead. */
 const todo = [
   ['도면 번호 맞추기', true],
   ['축척 표시', true],
@@ -769,31 +769,33 @@ export const listViews: Topic = {
       en: 'Checklist',
       also: ['할 일 목록', '투두 리스트', '점검표'],
       keywords: ['네모에 체크하는 줄', '한 일은 줄이 그어짐', '몇 개 했나 막대', '할 일 목록'],
-      use: '해야 할 일을 하나씩 지워 갈 때.',
+      use: '해야 할 일을 하나씩 지워 갈 때. 남은 일이 눈에 먼저 들어와야 하면 안 한 줄을 굵게(emphasis=remaining).',
       diff: {
         checkbox: '체크 칸이 모인 일의 목록',
         'setup-checklist': '처음 설정이 아니라 아무 일이나',
         'kanban-board': '했다 안 했다 둘뿐',
         'consent-list': '허용할 것이 아니라 할 일',
       },
-      props: { progress: ['true', 'false'] },
+      props: { progress: ['true', 'false'], emphasis: ['default', 'remaining'] },
       needs: ['form'],
-      labels: { progress: '진행 표시' },
+      labels: {
+        progress: '진행 표시',
+        emphasis: '강조',
+        'emphasis.default': '없음',
+        remaining: '남은 일',
+      },
       parts: { 머리: 'header', 진행: 'progress', 줄: 'item', '체크 칸': 'checkbox' },
       slots: { props: ['header'] },
       tokens: [
-        'color/recessed',
-        'color/ink-2',
+        'color/press',
+        'color/ink',
         'color/ink-3',
-        'color/line-2',
         'color/ok',
-        'type/label',
+        'type/body',
         'type/small',
-        'font/mono',
         'space/1',
         'space/2',
         'radius/pill',
-        'line/hair',
         'motion/fast',
         'motion/slow',
         'motion/ease',

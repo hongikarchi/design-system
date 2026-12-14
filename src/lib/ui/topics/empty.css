@@ -1,19 +1,21 @@
 /* Topic: 빈 화면 (Empty states). Semantic roles only.
-   One shared layout, .ui-empty-state, is written once: a quiet icon, one line, one action.
+   One shared layout, .ui-empty-state, is written once: a quiet icon in its box, one line, a note, one action.
    No drawing and no colour: an empty place is a fact, not an event. Each item is that
    layout in one situation; the root of each carries both classes, class="ui-<id> ui-empty-state",
    and a marked block below holds only what its situation adds. */
 
 /* ===== shared layout: .ui-empty-state =====
    Figma: Empty states / <Item>   Layout=Stack|Row
-   Everything is grey text; the line is one step darker than the icon and the note. */
+   The icon in a small quiet box at the middle radius, the line as a title in ink at
+   weight 500, a quiet note under it, then the action. No drawing and no colour. Stack is the form for a whole
+   screen or panel; row is the small form for a strip, with the title at the body size. */
 .ui-empty-state {
   display: grid;
   grid-template-columns: minmax(0, auto);
   justify-content: center;
   justify-items: center;
   align-content: center;
-  gap: var(--space-1);
+  gap: var(--space-3);
   min-width: 0;
   color: var(--color-ink-3);
   text-align: center;
@@ -21,57 +23,85 @@
 .ui-empty-state__icon {
   display: grid;
   place-items: center;
-  height: calc(var(--type-body) * 1.4);
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-m);
+  background: var(--color-hover);
+  color: var(--color-ink);
+}
+.ui-empty-state__icon > .ui-icon {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 .ui-empty-state__body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: var(--space-1);
   min-width: 0;
   max-width: 100%;
 }
 .ui-empty-state__text {
-  font-size: var(--type-body);
+  font-size: var(--type-title);
+  font-weight: 500;
   line-height: 1.4;
-  color: var(--color-ink-2);
+  color: var(--color-ink);
   text-wrap: balance;
 }
 .ui-empty-state__text b {
   font-weight: 600;
-  color: var(--color-ink);
 }
 .ui-empty-state__note {
-  font-size: var(--type-small);
-  line-height: 1.4;
+  font-size: var(--type-body);
+  line-height: 1.5;
+  text-wrap: balance;
 }
 .ui-empty-state__action {
   display: flex;
   flex-wrap: wrap; /* several ways on, on a narrow screen */
   justify-content: center;
   gap: var(--space-2);
-  margin-top: var(--space-2);
+  margin-top: var(--space-3);
 }
 .ui-empty-state[data-layout='row'] {
   grid-template-columns: auto minmax(0, auto);
   justify-items: start;
   align-items: start;
-  gap: var(--space-2);
   text-align: left;
+}
+.ui-empty-state[data-layout='row'] > .ui-empty-state__icon {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-s);
+}
+.ui-empty-state[data-layout='row'] > .ui-empty-state__icon > .ui-icon {
+  width: 1rem;
+  height: 1rem;
 }
 .ui-empty-state[data-layout='row'] > .ui-empty-state__body {
   align-items: flex-start;
+  gap: 0;
 }
-/* the action while it is working: its icon turns */
+.ui-empty-state[data-layout='row'] .ui-empty-state__text {
+  font-size: var(--type-body);
+}
+.ui-empty-state[data-layout='row'] .ui-empty-state__note {
+  font-size: var(--type-small);
+  line-height: 1.4;
+}
 .ui-empty-state[data-layout='row'] .ui-empty-state__action {
   justify-content: start;
+  margin-top: var(--space-2);
 }
+/* the action while it is working: its icon turns */
 .ui-empty-state[data-state='retrying'] .ui-empty-state__action .ui-icon {
   animation: ui-spin 0.8s linear infinite;
 }
 
 /* ===== first-use-empty · 첫 사용 빈 화면 =====
    Figma: Empty states / First-use empty state   Layout=Stack|Row
-   Nothing of its own. The action is the primary one: here it is the only way forward. */
+   Nothing of its own. The note says what the place will hold; the action is the primary one: here it is the only
+   way forward. */
 
 /* ===== no-search-results · 검색 결과 없음 =====
    Figma: Empty states / No search results   Layout=Row|Stack
@@ -158,6 +188,20 @@
   min-height: 0;
   padding: 0 var(--space-2);
   animation: ui-fade var(--motion-slow);
+}
+/* the stack is the form for a whole screen: on this small piece of one its icon and words are drawn at two thirds
+   of their size and the gaps are closed; the action keeps its size, and with it a finger's target */
+.demo-empty-screen > .ui-empty-state[data-layout='stack'],
+.demo-empty-screen > .ui-empty-state[data-layout='stack'] > .ui-empty-state__body {
+  gap: var(--space-1);
+}
+.demo-empty-screen
+  > .ui-empty-state[data-layout='stack']
+  :is(.ui-empty-state__icon, .ui-empty-state__text, .ui-empty-state__note) {
+  zoom: 0.66;
+}
+.demo-empty-screen > .ui-empty-state[data-layout='stack'] .ui-empty-state__action {
+  margin-top: 0;
 }
 .demo-empty-screen[data-view='filled'] > .ui-empty-state,
 .demo-empty-screen[data-view='empty'] > .demo-empty-filled {

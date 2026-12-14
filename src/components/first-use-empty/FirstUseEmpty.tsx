@@ -7,6 +7,8 @@ import { cx, dataProps, uiIcon } from '../../lib/ui/react';
     Registry: `first-use-empty` in src/lib/ui/topics/empty.ts. */
 export interface FirstUseEmptyProps extends HTMLAttributes<HTMLDivElement> {
   layout?: 'stack' | 'row';
+  /** A quiet line under the message: what the place will hold once the first thing is made. */
+  note?: ReactNode;
   /** The one action, usually a primary `Button` of size `s`: here it is the only way forward. */
   action?: ReactNode;
   /** The line: what is not there yet. */
@@ -15,6 +17,7 @@ export interface FirstUseEmptyProps extends HTMLAttributes<HTMLDivElement> {
 
 export function FirstUseEmpty({
   layout = 'stack',
+  note,
   action,
   children,
   className,
@@ -29,6 +32,7 @@ export function FirstUseEmpty({
       <span className="ui-empty-state__icon">{uiIcon('file')}</span>
       <div className="ui-empty-state__body">
         <p className="ui-empty-state__text">{children}</p>
+        {note !== undefined && <p className="ui-empty-state__note">{note}</p>}
         {action !== undefined && <div className="ui-empty-state__action">{action}</div>}
       </div>
     </div>

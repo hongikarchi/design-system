@@ -21,7 +21,7 @@ const alertInner = (
   p: Props,
   static_: boolean,
 ) => `<h2>${p.tone === 'danger' ? '도면 3장을 지울까요?' : '바뀐 내용을 저장할까요?'}</h2><p>${p.tone === 'danger' ? '지우면 되돌릴 수 없습니다.' : '저장하지 않으면 사라집니다.'}</p>
-    <div class="ui-alert-dialog__foot"><button type="button" class="ui-button"${static_ ? '' : ' data-close'}>취소</button><button type="button" class="ui-button" data-variant="primary"${static_ ? '' : ` data-close data-toast="${p.tone === 'danger' ? '도면 3장을 지웠습니다' : '저장했습니다'}"`}>${p.tone === 'danger' ? '지우기' : '저장'}</button></div>`;
+    <div class="ui-alert-dialog__foot"><button type="button" class="ui-button"${static_ ? '' : ' data-close'}>취소</button><button type="button" class="ui-button" data-variant="${p.tone === 'danger' ? 'danger-filled' : 'primary'}"${static_ ? '' : ` data-close data-toast="${p.tone === 'danger' ? '도면 3장을 지웠습니다' : '저장했습니다'}"`}>${p.tone === 'danger' ? '지우기' : '저장'}</button></div>`;
 const sheetInner = (p: Props, static_: boolean) =>
   `<span class="ui-bottom-sheet__handle"></span><p class="ui-bottom-sheet__title">${p.type === 'content' ? '공유 범위' : '공유'}</p>${
     p.type === 'content'
@@ -203,18 +203,14 @@ export const feedback: Topic = {
       slots: { children: 'count' },
       tokens: [
         'color/surface',
-        'color/ground-2',
+        'color/hover',
         'color/ink-2',
-        'color/ink-4',
-        'color/line',
+        'color/ink-3',
         'color/cta',
         'color/on-cta',
         'color/danger',
-        'color/danger-subtle',
         'type/small',
-        'font/mono',
         'radius/pill',
-        'line/hair',
       ],
       render: (p) => `<span ${attrs('badge', p)}>${p.type === 'count' ? '3' : ''}</span>`,
       stage: () =>
@@ -286,11 +282,15 @@ export const feedback: Topic = {
       parts: { 막: 'scrim', 머리: 'header', 몸: 'body', 발: 'footer', 닫기: 'close' },
       slots: { children: 'body', props: ['header', 'footer'] },
       tokens: [
+        'color/ink',
+        'color/ink-3',
         'color/scrim',
         'type/title',
         'space/2',
         'space/3',
         'space/4',
+        'space/5',
+        'radius/m',
         'motion/slow',
         'motion/ease',
         'screen/aside',
@@ -315,18 +315,19 @@ export const feedback: Topic = {
       en: 'Alert dialog',
       also: ['얼럿', '컨펌 창', '확인 창'],
       keywords: ['정말 지울까요 창', '확인 취소만 있는 작은 창', '되묻는 창'],
-      use: '짧게 묻고 답을 받아야 넘어갈 때.',
+      use: '짧게 묻고 답을 받아야 넘어갈 때. 지울지 되묻는 창(tone=danger)에서 지우기를 실행하는 버튼만 빨갛게 채운 버튼(button의 danger-filled)이다.',
       diff: { modal: '묻기만 한다. 답해야 닫힌다' },
       props: { tone: ['danger', 'neutral'] },
       parts: { 막: 'scrim', 제목: 'title', 글: 'message', 버튼: 'actions' },
       slots: { children: 'message', props: ['title', 'actions'] },
       tokens: [
-        'color/surface',
-        'color/ink-2',
+        'color/ink',
+        'color/ink-3',
+        'color/on-cta',
         'color/danger',
         'type/title',
-        'space/1',
         'space/2',
+        'space/4',
         'space/5',
         'radius/m',
       ],

@@ -10,11 +10,14 @@ import { List, ListItem, listRow, type ListItemProps } from './List';
 UI.part ??= () => {};
 const { basics } = await import('../../lib/ui/topics/basics');
 
+// a drawing's code in the meta is set in mono, as the registry's rows write it
+const code = (c: string) => <span className="ui-mono">{c}</span>;
+
 const rows = (state?: 'default' | 'hover' | 'selected' | 'disabled') => [
-  <ListItem key="a" meta="A-001">
+  <ListItem key="a" meta={code('A-001')}>
     배치도
   </ListItem>,
-  <ListItem key="b" meta="A-101" state={state}>
+  <ListItem key="b" meta={code('A-101')} state={state}>
     1층 평면도
   </ListItem>,
 ];
@@ -33,7 +36,7 @@ test('a row is the registry row: title, meta and chevron inside the row button',
   const want = registryVariants('list')[0]!
     .html.match(/<li>.*?<\/li>/)![0]
     .replace(' data-pick', '');
-  expect(renderToStaticMarkup(<ListItem meta="A-001">배치도</ListItem>)).toBe(want);
+  expect(renderToStaticMarkup(<ListItem meta={code('A-001')}>배치도</ListItem>)).toBe(want);
 });
 
 test('a row that cannot be chosen is the registry row: aria-disabled, the reason under the title, a lock', () => {
@@ -43,7 +46,7 @@ test('a row that cannot be chosen is the registry row: aria-disabled, the reason
     .replace(' data-pick', '');
   expect(
     renderToStaticMarkup(
-      <ListItem meta="A-101" state="disabled" reason="다른 사람이 고치는 중">
+      <ListItem meta={code('A-101')} state="disabled" reason="다른 사람이 고치는 중">
         1층 평면도
       </ListItem>,
     ),
@@ -102,7 +105,7 @@ const row = (form: Record<string, string>, props: ListItemProps) =>
   idless(
     renderToStaticMarkup(
       <List {...form}>
-        <ListItem meta="A-001">배치도</ListItem>
+        <ListItem meta={code('A-001')}>배치도</ListItem>
         <ListItem {...props} />
       </List>,
     ).match(/<li>.*?<\/li>/g)![1]!,
@@ -125,7 +128,10 @@ const action = (more = {}) => (
 );
 
 test('a plain row is not a button: a div with its own action at the end', () => {
-  const got = row({ row: 'plain' }, { meta: 'A-101', action: action(), children: '1층 평면도' });
+  const got = row(
+    { row: 'plain' },
+    { meta: code('A-101'), action: action(), children: '1층 평면도' },
+  );
   expect(got).toBe(registryRow({ row: 'plain' }));
   expect(got).toMatch(
     /^<li><div class="ui-list__row">(?:(?!<button).)*<span class="ui-list__action"><button/,
@@ -136,7 +142,7 @@ test('a plain row passes on what a div has, and leaves off what only a button ha
   const got = row(
     { row: 'plain' },
     {
-      meta: 'A-101',
+      meta: code('A-101'),
       type: 'submit',
       name: 'n',
       value: 'v',
@@ -153,7 +159,7 @@ test('a plain row that cannot be chosen: its action says so, described by the re
   const got = row(
     { row: 'plain' },
     {
-      meta: 'A-101',
+      meta: code('A-101'),
       state: 'disabled',
       reason: '다른 사람이 고치는 중',
       action: action(),
@@ -166,7 +172,7 @@ test('a plain row that cannot be chosen: its action says so, described by the re
   const live = row(
     { row: 'plain' },
     {
-      meta: 'A-101',
+      meta: code('A-101'),
       disabled: true,
       reason: '다른 사람이 고치는 중',
       action: action(),
@@ -200,17 +206,20 @@ test('a plain row keeps the current row, and its picture states', () => {
   expect(
     row(
       { row: 'plain' },
-      { meta: 'A-101', selected: true, action: action(), children: '1층 평면도' },
+      { meta: code('A-101'), selected: true, action: action(), children: '1층 평면도' },
     ),
   ).toContain('<div aria-current="true" class="ui-list__row">');
   for (const state of ['hover', 'selected'] as const)
     expect(
-      row({ row: 'plain' }, { meta: 'A-101', state, action: action(), children: '1층 평면도' }),
+      row(
+        { row: 'plain' },
+        { meta: code('A-101'), state, action: action(), children: '1층 평면도' },
+      ),
     ).toBe(registryRow({ row: 'plain', state }));
 });
 
 test('with two lines the meta is under the title, and a row keeps its chevron', () => {
-  const meta = 'A-101 · 구조팀이 3일 전 고침, 기둥 위치를 옮기고 계단 폭을 넓힘';
+  const meta = <>{code('A-101')} · 구조팀이 3일 전 고침, 기둥 위치를 옮기고 계단 폭을 넓힘</>;
   expect(row({ lines: 'two' }, { meta, children: '1층 평면도' })).toBe(
     registryRow({ lines: 'two' }),
   );

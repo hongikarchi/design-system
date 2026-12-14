@@ -628,36 +628,110 @@
 			tone: "neutral",
 			size: "m",
 			state: "default",
+			frame: "box",
 			...p
 		};
 		const empty = v.state === "empty";
-		const delta = v.delta !== "none" && !empty ? `<span class="ui-stat-tile__delta">${icon$31(deltaSigns[v.delta])}<b class="ui-mono">${by || deltaWords[v.delta]}</b> <span class="ui-stat-tile__since">${since}</span></span>` : "";
+		const delta = v.delta !== "none" && !empty ? `<span class="ui-stat-tile__delta">${icon$31(deltaSigns[v.delta])}<b class="ui-tabular">${by || deltaWords[v.delta]}</b> <span class="ui-stat-tile__since">${since}</span></span>` : "";
 		return `<div ${attrs$29("stat-tile", v)}><span class="ui-stat-tile__label">${label}</span><span class="ui-stat-tile__value"><b class="ui-stat-tile__figure">${empty ? "–" : figure}</b>${empty ? "" : `<span class="ui-stat-tile__unit">${unit}</span>`}</span>${delta}<span class="ui-stat-tile__time">${empty ? "아직 센 값 없음" : time}</span></div>`;
 	};
+	var rowStats = [
+		[{ delta: "up" }, {
+			label: "진행 중인 일",
+			figure: "15",
+			by: "+3",
+			time: ""
+		}],
+		[{ delta: "none" }, {
+			label: "이번 주 마감",
+			figure: "5",
+			time: "12.18까지"
+		}],
+		[{
+			delta: "up",
+			tone: "danger"
+		}, {
+			label: "마감 지난 일",
+			figure: "2",
+			by: "+1",
+			since: "어제보다",
+			time: ""
+		}],
+		[{ delta: "none" }, {
+			label: "닫힌 일",
+			figure: "38",
+			unit: "%",
+			time: "24건 가운데 9건"
+		}]
+	];
+	var stripStats = [
+		[{ delta: "none" }, {
+			label: "고칠 도면",
+			figure: "6",
+			unit: "장",
+			time: ""
+		}],
+		[{ delta: "none" }, {
+			label: "반영한 요청",
+			figure: "3",
+			unit: "/ 4 건",
+			time: ""
+		}],
+		[{ delta: "none" }, {
+			label: "남은 날",
+			figure: "3",
+			unit: "일",
+			time: ""
+		}]
+	];
+	var statRow = (p, count) => {
+		const v = {
+			type: "tiles",
+			columns: "auto",
+			...p
+		};
+		const strip = v.type === "strip";
+		const all = strip ? stripStats : rowStats;
+		const n = count ?? (v.columns === "3" ? 3 : all.length);
+		return `<div ${attrs$29("stat-row", v)}>${all.slice(0, n).map(([q, words]) => statTile({
+			size: "s",
+			...q,
+			...strip ? { frame: "none" } : {}
+		}, words).replace("<span class=\"ui-stat-tile__time\"></span>", "")).join("")}</div>`;
+	};
+	var people$1 = [
+		["김설계", "건축가"],
+		["이모형", "모형 담당"],
+		["박도면", "도면 담당"]
+	];
+	var person = (p, [name, role] = people$1[0]) => {
+		const v = {
+			size: "m",
+			role: "shown",
+			layout: "inline",
+			...p
+		};
+		const face = v.layout === "stack" && v.size === "m" ? "m" : "s";
+		return `<span ${attrs$29("person", v)}><span class="ui-avatar" data-size="${face}" aria-hidden="true">${name[0]}</span><span class="ui-person__text"><span class="ui-person__name">${name}</span>${v.role === "shown" ? `<span class="ui-person__role">${role}</span>` : ""}</span></span>`;
+	};
+	UI.person = person;
 	var kvRows = [
 		[
 			"도면 번호",
 			"A-101",
 			true
 		],
-		[
-			"축척",
-			"1:200",
-			true
-		],
-		[
-			"고친 날",
-			"2026.12.14",
-			true
-		],
+		["축척", "1:200"],
+		["고친 날", "2026.12.14"],
 		["검토 의견", ""]
 	];
 	var keyValueList = (p, rows = kvRows) => `<dl ${attrs$29("key-value-list", {
 		align: "start",
 		rules: "hair",
 		density: "regular",
+		columns: "1",
 		...p
-	})}>${rows.map(([k, v, mono]) => `<div class="ui-key-value-list__row"><dt class="ui-key-value-list__key">${k}</dt><dd class="ui-key-value-list__value${mono && v ? " ui-mono" : ""}"${v ? "" : " data-empty"}>${v || "–"}</dd></div>`).join("")}</dl>`;
+	})}>${rows.map(([k, v, mono], i) => `<div class="ui-key-value-list__row"${p.columns === "2" && i >= Math.ceil(rows.length / 2) ? " data-column=\"2\"" : ""}><dt class="ui-key-value-list__key">${k}</dt><dd class="ui-key-value-list__value${mono && v ? " ui-mono" : ""}"${v ? "" : " data-empty"}>${v || "–"}</dd></div>`).join("")}</dl>`;
 	var listRows = [
 		["배치도", "A-001"],
 		["1층 평면도", "A-101"],
@@ -708,6 +782,25 @@
 			"12월 27일"
 		]
 	];
+	var list = (p, rows = listRows) => {
+		const plain = p.row === "plain";
+		return `<ul ${attrs$29("list", p)}${plain ? "" : " data-ui=\"pick\" data-current=\"true\""}>${rows.map(([t, m], i) => {
+			const off = i === 1 && p.state === "disabled";
+			const lead = p.leading === "icon" ? icon$31("file") : p.leading === "avatar" ? `<span class="ui-avatar" data-size="s">${t[0]}</span>` : "";
+			const two = p.lines === "two";
+			const code = `<span class="ui-mono">${m}</span>`;
+			const meta = `<span class="ui-list__meta">${two ? `${code} · ${listWho[i]}` : code}</span>`;
+			const why = off && plain ? UI.uid("list-why") : "";
+			const under = (two ? meta : "") + (off ? `<span class="ui-list__reason"${why ? ` id="${why}"` : ""}>다른 사람이 고치는 중</span>` : "");
+			const inner = `${lead}${under ? `<span class="ui-list__text"><span class="ui-list__title">${t}</span>${under}</span>` : `<span class="ui-list__title">${t}</span>`}${two ? "" : meta}`;
+			const st = i === 1 && p.state !== "default" ? ` data-state="${p.state}"` : "";
+			return plain ? `<li><div class="ui-list__row"${st}>${inner}<span class="ui-list__action">${button({
+				variant: "ghost",
+				size: "s",
+				label: "연결"
+			}).replace("<button", `<button aria-label="${t} 연결"${why ? ` aria-disabled="true" aria-describedby="${why}"` : ""}`)}</span></div></li>` : `<li><button type="button" class="ui-list__row" data-pick${st}${off ? ` aria-disabled="true"` : ""}>${inner}${icon$31(off ? "lock" : "chevron-right", "s")}</button></li>`;
+		}).join("")}</ul>`;
+	};
 	var tabularList = (on) => `<ul ${on ? attrs$29("tabular", {}, "demo-basics-counts") : "class=\"demo-basics-counts\""}>${[
 		["사진", "1,111"],
 		["도면", "8,808"],
@@ -733,14 +826,15 @@
 					"실행하는 것",
 					"저장 버튼"
 				],
-				use: "일을 실행할 때. 주 버튼은 한 화면에 하나.",
+				use: "일을 실행할 때. 주 버튼은 한 화면에 하나. 지우기 버튼은 조용하게(danger: 빨간 글자, 보통 테두리), 빨갛게 채운 버튼(danger-filled)은 지우기를 실행하는 마지막 확인에서만.",
 				diff: { link: "옮겨 가지 않고 일을 한다" },
 				props: {
 					variant: [
 						"primary",
 						"secondary",
 						"ghost",
-						"danger"
+						"danger",
+						"danger-filled"
 					],
 					size: ["m", "s"],
 					icon: [
@@ -758,7 +852,8 @@
 				},
 				labels: {
 					start: "앞에",
-					only: "아이콘만"
+					only: "아이콘만",
+					"danger-filled": "위험 (채움)"
 				},
 				parts: {
 					글: "label",
@@ -778,12 +873,10 @@
 					"color/cta-hover",
 					"color/on-cta",
 					"color/danger",
-					"color/danger-subtle",
 					"type/body",
-					"type/label",
-					"space/1",
 					"space/2",
 					"space/3",
+					"space/4",
 					"size/control",
 					"size/control-s",
 					"radius/s",
@@ -796,7 +889,8 @@
 						primary: "저장",
 						secondary: "취소",
 						ghost: "건너뛰기",
-						danger: "지우기"
+						danger: "지우기",
+						"danger-filled": "지우기"
 					}[p.variant]
 				}),
 				stage: () => button({
@@ -886,19 +980,19 @@
 				},
 				tokens: [
 					"color/surface",
-					"color/ground-2",
 					"color/hover",
 					"color/press",
 					"color/ink",
+					"color/ink-2",
 					"color/ink-3",
 					"color/line",
-					"color/line-2",
 					"color/focus",
 					"type/label",
 					"space/1",
 					"space/2",
 					"space/3",
-					"radius/m",
+					"space/4",
+					"radius/l",
 					"line/hair",
 					"motion/fast"
 				],
@@ -926,7 +1020,7 @@
 					"현황판 맨 위 숫자 칸",
 					"숫자 요약 상자"
 				],
-				use: "한 화면의 핵심 수치를 크게 보일 때.",
+				use: "한 화면의 핵심 수치를 크게 보일 때. 여럿을 나란히 둘 때는 숫자 줄(stat-row)에 담는다. 테두리 없는 모양(frame=none)은 숫자 줄의 띠 안이나 이미 테두리가 있는 칸 안에서 쓴다.",
 				diff: {
 					card: "그림 대신 숫자가 주인",
 					gauge: "한도 없이 수와 변화",
@@ -945,7 +1039,8 @@
 						"danger"
 					],
 					size: ["m", "s"],
-					state: ["default", "empty"]
+					state: ["default", "empty"],
+					frame: ["box", "none"]
 				},
 				labels: {
 					delta: "변화",
@@ -954,7 +1049,10 @@
 					flat: "그대로",
 					ok: "좋음",
 					tone: "변화의 뜻",
-					danger: "나쁨"
+					danger: "나쁨",
+					frame: "테두리",
+					box: "상자",
+					"frame.none": "없음"
 				},
 				parts: {
 					이름: "label",
@@ -977,22 +1075,20 @@
 				tokens: [
 					"color/surface",
 					"color/ink",
-					"color/ink-2",
 					"color/ink-3",
 					"color/line",
 					"color/ok",
 					"color/danger",
 					"type/display",
-					"type/title",
 					"type/body",
 					"type/label",
 					"type/small",
-					"font/mono",
+					"type/figure",
 					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
-					"radius/m",
+					"radius/l",
 					"line/hair"
 				],
 				render: (p) => statTile(p),
@@ -1011,6 +1107,60 @@
 					since: "어제보다",
 					time: "오늘 09:00"
 				})}</div>`
+			},
+			{
+				id: "stat-row",
+				ko: "숫자 줄",
+				en: "Stat row",
+				also: [
+					"지표 줄",
+					"KPI 줄",
+					"숫자 띠",
+					"통계 줄"
+				],
+				keywords: [
+					"큰 숫자 칸이 나란히",
+					"현황판 맨 위 숫자 네 칸",
+					"가는 선으로 나뉜 숫자 띠",
+					"좁으면 두 칸씩"
+				],
+				use: "큰 숫자 칸 여럿을 한 줄에 나란히 둘 때. 자리가 넉넉하면 한 줄, 좁으면 두 칸씩 놓이고 셋은 셋 그대로다. 화면 머리의 숫자는 따로 선 칸(tiles), 연 것 하나에 딸린 숫자는 테두리 하나에 가는 선으로 나뉜 띠(strip)로.",
+				diff: {
+					"stat-tile": "칸 하나가 아니라 여러 칸의 자리",
+					"key-value-list": "필드가 아니라 견주는 숫자",
+					table: "줄과 열이 아니라 숫자 몇 개"
+				},
+				props: {
+					type: ["tiles", "strip"],
+					columns: [
+						"auto",
+						"2",
+						"3",
+						"4"
+					]
+				},
+				labels: {
+					type: "모양",
+					tiles: "따로 선 칸",
+					strip: "한 띠",
+					columns: "한 줄에",
+					auto: "자리에 맞게",
+					"2": "둘",
+					"3": "셋",
+					"4": "넷"
+				},
+				parts: { 칸: "tile" },
+				slots: { children: "tile" },
+				tokens: [
+					"color/surface",
+					"color/line",
+					"space/3",
+					"radius/m",
+					"line/hair"
+				],
+				wide: true,
+				render: (p) => statRow(p),
+				stage: () => statRow({ type: "strip" })
 			},
 			{
 				id: "list",
@@ -1075,36 +1225,25 @@
 					"color/hover",
 					"color/press",
 					"color/selected",
+					"color/ink",
+					"color/ink-2",
 					"color/ink-3",
 					"color/ink-4",
-					"type/label",
 					"type/small",
-					"font/mono",
 					"space/1",
 					"space/2",
-					"size/control",
+					"space/3",
 					"size/control-s",
-					"radius/s"
+					"size/row",
+					"radius/s",
+					"motion/fast"
 				],
 				wide: true,
-				render: (p) => {
-					const plain = p.row === "plain";
-					return `<ul ${attrs$29("list", p)}${plain ? "" : " data-ui=\"pick\" data-current=\"true\""}>${listRows.map(([t, m], i) => {
-						const off = i === 1 && p.state === "disabled";
-						const lead = p.leading === "icon" ? icon$31("file") : p.leading === "avatar" ? `<span class="ui-avatar" data-size="s">${t[0]}</span>` : "";
-						const two = p.lines === "two";
-						const meta = `<span class="ui-list__meta">${two ? `${m} · ${listWho[i]}` : m}</span>`;
-						const why = off && plain ? UI.uid("list-why") : "";
-						const under = (two ? meta : "") + (off ? `<span class="ui-list__reason"${why ? ` id="${why}"` : ""}>다른 사람이 고치는 중</span>` : "");
-						const inner = `${lead}${under ? `<span class="ui-list__text"><span class="ui-list__title">${t}</span>${under}</span>` : `<span class="ui-list__title">${t}</span>`}${two ? "" : meta}`;
-						const st = i === 1 && p.state !== "default" ? ` data-state="${p.state}"` : "";
-						return plain ? `<li><div class="ui-list__row"${st}>${inner}<span class="ui-list__action">${button({
-							variant: "ghost",
-							size: "s",
-							label: "연결"
-						}).replace("<button", `<button aria-label="${t} 연결"${why ? ` aria-disabled="true" aria-describedby="${why}"` : ""}`)}</span></div></li>` : `<li><button type="button" class="ui-list__row" data-pick${st}${off ? ` aria-disabled="true"` : ""}>${inner}${icon$31(off ? "lock" : "chevron-right", "s")}</button></li>`;
-					}).join("")}</ul>`;
-				}
+				render: (p) => list(p),
+				stage: (p) => list({
+					...p,
+					density: "compact"
+				})
 			},
 			{
 				id: "table",
@@ -1116,7 +1255,7 @@
 					"엑셀 같은 표",
 					"머리줄을 누르면 정렬"
 				],
-				use: "여러 값을 가로세로로 견줄 때. 금액 표의 마지막 합계는 합계 줄(tfoot)로 둔다. 줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다. 휴대폰처럼 좁아 옆으로 밀리는 표는 첫 열(줄 이름)을 고정하고, 옆으로 더 있는 쪽 끝에 표시가 선다.",
+				use: "여러 값을 가로세로로 견줄 때. 금액 표의 마지막 합계는 합계 줄(tfoot)로 둔다. 줄을 눌러 그 줄의 것을 열 수 있으면 줄 이름(th scope=row) 안에 링크나 버튼을 두어 키보드로도 열게 한다. 줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다. 휴대폰처럼 좁아 옆으로 밀리는 표는 첫 열(줄 이름)을 고정하고, 옆으로 더 있는 쪽 끝에 표시가 선다.",
 				props: {
 					density: ["regular", "compact"],
 					state: [
@@ -1148,31 +1287,35 @@
 				},
 				tokens: [
 					"color/surface",
-					"color/ground-2",
 					"color/hover",
+					"color/press",
 					"color/selected",
 					"color/ink",
 					"color/ink-3",
-					"color/ink-4",
 					"color/line",
+					"type/body",
 					"type/label",
-					"font/sans",
-					"font/mono",
-					"space/1",
-					"space/2",
+					"space/3",
+					"size/control-s",
+					"size/row",
 					"size/hit-touch",
 					"radius/s",
-					"line/hair"
+					"radius/m",
+					"line/hair",
+					"motion/fast"
 				],
 				wide: true,
 				render: (p) => `<div class="ui-table-wrap"${p.pin === "first" ? " data-pin=\"first\"" : ""} data-ui="table-scroll"><table ${attrs$29("table", p)} data-ui="table-sort"><thead><tr><th><button type="button">항목</button></th><th data-type="num"><button type="button">수량</button></th><th><button type="button">상태</button></th></tr></thead><tbody>${tableRows.map(([a, b, c], i) => `<tr${i === 1 && p.state !== "default" ? ` data-state="${p.state}"` : ""}><td>${a}</td><td data-type="num">${b}</td><td>${c}</td></tr>`).join("")}</tbody>${p.total === "true" ? `<tfoot><tr><th scope="row">합계</th><td data-type="num">${tableRows.reduce((n, r) => n + r[1], 0)}</td><td></td></tr></tfoot>` : ""}</table></div>`,
-				stage: () => `<div class="demo-basics-narrow"><div class="ui-table-wrap" data-pin="first" data-ui="table-scroll"><table ${attrs$29("table", { pin: "first" })} data-ui="table-sort"><thead><tr>${[
+				stage: () => `<div class="demo-basics-narrow"><div class="ui-table-wrap" data-pin="first" data-ui="table-scroll"><table ${attrs$29("table", {
+					pin: "first",
+					density: "compact"
+				})} data-ui="table-sort"><thead><tr>${[
 					"항목",
 					"수량",
 					"상태",
 					"담당",
 					"마감"
-				].map((h, i) => `<th${i === 1 ? " data-type=\"num\"" : ""}><button type="button">${h}</button></th>`).join("")}</tr></thead><tbody>${tableWide.map((r) => `<tr>${r.map((v, i) => `<td${i === 1 ? " data-type=\"num\"" : ""}>${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`
+				].map((h, i) => `<th${i === 1 ? " data-type=\"num\"" : ""}><button type="button">${h}</button></th>`).join("")}</tr></thead><tbody>${tableWide.slice(0, 2).map((r) => `<tr>${r.map((v, i) => `<td${i === 1 ? " data-type=\"num\"" : ""}>${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`
 			},
 			{
 				id: "key-value-list",
@@ -1189,7 +1332,7 @@
 					"값이 한 줄로 맞춰진 목록",
 					"빈 값은 줄표"
 				],
-				use: "한 가지의 여러 필드를 이름과 값으로 보일 때.",
+				use: "한 가지의 여러 필드를 이름과 값으로 보일 때. 필드가 많고 자리가 넓으면 두 단으로(columns=2): 첫 단을 위에서 아래로 읽고 다음 단으로 넘어가며, 목록이 좁아지면 같은 순서의 한 단이 된다. 서로 이어지는 필드(사람끼리, 사실끼리)를 순서대로 두면 한 단에 모인다.",
 				diff: {
 					table: "여러 가지가 아니라 한 가지의 필드",
 					list: "누르는 줄이 아니라 읽는 값",
@@ -1198,13 +1341,17 @@
 				props: {
 					align: ["start", "end"],
 					rules: ["hair", "none"],
-					density: ["regular", "compact"]
+					density: ["regular", "compact"],
+					columns: ["1", "2"]
 				},
 				labels: {
 					rules: "구분선",
 					hair: "가는 선",
 					regular: "보통",
-					compact: "촘촘히"
+					compact: "촘촘히",
+					columns: "단",
+					"1": "한 단",
+					"2": "두 단"
 				},
 				parts: {
 					줄: "row",
@@ -1216,13 +1363,17 @@
 					"color/ink",
 					"color/ink-3",
 					"color/line",
-					"type/label",
-					"space/1",
+					"type/body",
 					"space/4",
 					"size/control-s",
 					"line/hair"
 				],
-				render: (p) => keyValueList(p)
+				render: (p) => keyValueList(p),
+				stage: (p) => keyValueList(p, [
+					kvRows[0],
+					kvRows[1],
+					kvRows[3]
+				])
 			},
 			{
 				id: "accordion",
@@ -1313,7 +1464,6 @@
 				slots: { children: "label" },
 				tokens: [
 					"color/surface",
-					"color/ground-2",
 					"color/hover",
 					"color/press",
 					"color/ink",
@@ -1323,6 +1473,8 @@
 					"type/label",
 					"type/small",
 					"space/1",
+					"space/2",
+					"space/3",
 					"size/control-s",
 					"radius/s",
 					"radius/pill",
@@ -1372,13 +1524,17 @@
 				},
 				slots: { children: "label" },
 				tokens: [
-					"color/ground-2",
-					"color/ink-2",
+					"color/hover",
+					"color/ink",
+					"color/ink-3",
+					"color/line",
 					"color/ok",
 					"color/warn",
 					"color/danger",
 					"color/info",
 					"type/small",
+					"space/1",
+					"space/2",
 					"radius/pill",
 					"line/hair"
 				],
@@ -1432,13 +1588,16 @@
 				},
 				slots: { children: "label" },
 				tokens: [
-					"color/ground-2",
-					"color/ink-2",
+					"color/ink",
+					"color/ink-3",
+					"color/line",
 					"color/ok",
 					"color/warn",
 					"color/danger",
 					"color/info",
 					"type/small",
+					"space/1",
+					"space/2",
 					"radius/pill",
 					"line/hair"
 				],
@@ -1507,6 +1666,7 @@
 				tokens: [
 					"color/surface",
 					"color/hover",
+					"color/press",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
@@ -1517,8 +1677,7 @@
 					"color/info",
 					"type/label",
 					"type/small",
-					"font/mono",
-					"space/1",
+					"space/3",
 					"size/control-s",
 					"radius/pill",
 					"line/hair",
@@ -1560,20 +1719,79 @@
 				slots: { children: "initial" },
 				tokens: [
 					"color/surface",
-					"color/ground-2",
-					"color/ink-2",
+					"color/hover",
+					"color/ink",
 					"color/line",
 					"color/cta",
 					"color/on-cta",
 					"color/ok",
 					"type/title",
-					"type/label",
+					"type/body",
 					"type/small",
 					"radius/pill",
 					"line/hair"
 				],
 				render: (p) => `<span ${attrs$29("avatar", p)}>${p.type === "icon" ? icon$31("user") : "김"}</span>`,
-				stage: () => `<span class="demo-basics-person"><span class="ui-avatar" data-status="online">김</span><span><b>김설계</b><span>건축가</span></span></span><span class="ui-avatar-group"><span class="ui-avatar" data-tone="solid">이</span><span class="ui-avatar">박</span><span class="ui-avatar ui-mono">+3</span></span>`
+				stage: () => `<span class="demo-basics-person"><span class="ui-avatar" data-status="online">김</span><span><b>김설계</b><span>건축가</span></span></span><span class="ui-avatar-group"><span class="ui-avatar" data-tone="solid">이</span><span class="ui-avatar">박</span><span class="ui-avatar ui-tabular">+3</span></span>`
+			},
+			{
+				id: "person",
+				ko: "사람",
+				en: "Person",
+				also: [
+					"담당자",
+					"사용자 칩",
+					"이름표",
+					"프로필 줄"
+				],
+				keywords: [
+					"동그란 얼굴 옆에 이름",
+					"이름 아래 역할",
+					"담당자 표시",
+					"여러 사람이 이름과 함께 나란히"
+				],
+				use: "사람을 얼굴과 이름으로 보일 때. 자리가 있으면 역할도 붙인다. 표의 칸이나 한 줄 안에서는 옆으로(inline), 옆 메뉴의 발이나 댓글 머리에서는 이름 아래 역할로(stack). 여러 사람은 얼굴을 겹치지 않고 저마다 이름과 함께 나란히 둔다(ui-person-group).",
+				diff: {
+					avatar: "얼굴만이 아니라 이름이 함께",
+					"collaborator-avatars": "겹친 얼굴 묶음이 아니라 이름이 다 보인다",
+					chip: "누르는 것이 아니라 사람 표시"
+				},
+				props: {
+					size: ["m", "s"],
+					role: ["shown", "hidden"],
+					layout: ["inline", "stack"]
+				},
+				labels: {
+					role: "역할",
+					shown: "보이기",
+					hidden: "숨기기",
+					layout: "놓임",
+					inline: "옆으로",
+					stack: "이름 아래 역할"
+				},
+				parts: {
+					얼굴: "avatar",
+					"글 묶음": "text",
+					이름: "name",
+					역할: "role",
+					"여러 사람": "group"
+				},
+				slots: {
+					children: "name",
+					props: ["avatar", "role"]
+				},
+				tokens: [
+					"color/ink",
+					"color/ink-3",
+					"type/body",
+					"type/label",
+					"type/small",
+					"space/1",
+					"space/2",
+					"space/3"
+				],
+				render: (p) => person(p),
+				stage: () => `<div class="demo-basics-stack">${person({ layout: "stack" })}<span class="ui-person-group">${person({ role: "hidden" }, people$1[1])}${person({ role: "hidden" }, people$1[2])}</span></div>`
 			},
 			{
 				id: "divider",
@@ -1733,13 +1951,15 @@
 		primary: "저장",
 		secondary: "취소",
 		ghost: "건너뛰기",
-		danger: "지우기"
+		danger: "지우기",
+		"danger-filled": "지우기"
 	};
 	var variants$1 = { variant: [
 		"primary",
 		"secondary",
 		"ghost",
-		"danger"
+		"danger",
+		"danger-filled"
 	] };
 	var pair$2 = (drawn, name, liveHtml, before = "") => `<div class="demo-bs" data-ui="button-states-watch">
       <div class="demo-bs__col">${forced$1(drawn)}<span class="demo-bs__cap">그려 둔 상태 · ${name}</span></div>
@@ -1770,7 +1990,10 @@
 				use: "아무 일도 없을 때 버튼의 모습.",
 				diff: { "state-disabled": "누를 수 있다" },
 				props: variants$1,
-				labels: { danger: "위험" },
+				labels: {
+					danger: "위험",
+					"danger-filled": "위험 (채움)"
+				},
 				tokens: [],
 				render: (p) => btn$7({
 					variant: p.variant,
@@ -1804,7 +2027,10 @@
 					tooltip: "버튼 자체가 바뀐다"
 				},
 				props: variants$1,
-				labels: { danger: "위험" },
+				labels: {
+					danger: "위험",
+					"danger-filled": "위험 (채움)"
+				},
 				tokens: ["color/hover", "color/cta-hover"],
 				render: (p) => btn$7({
 					variant: p.variant,
@@ -1836,7 +2062,10 @@
 					"state-hover": "누르는 동안만"
 				},
 				props: variants$1,
-				labels: { danger: "위험" },
+				labels: {
+					danger: "위험",
+					"danger-filled": "위험 (채움)"
+				},
 				tokens: ["color/press"],
 				render: (p) => btn$7({
 					variant: p.variant,
@@ -1868,7 +2097,10 @@
 					"state-selected": "잠시 머문 곳일 뿐"
 				},
 				props: variants$1,
-				labels: { danger: "위험" },
+				labels: {
+					danger: "위험",
+					"danger-filled": "위험 (채움)"
+				},
 				tokens: ["color/focus"],
 				render: (p) => btn$7({
 					variant: p.variant,
@@ -1900,7 +2132,10 @@
 					"state-default": "누를 수 없다"
 				},
 				props: variants$1,
-				labels: { danger: "위험" },
+				labels: {
+					danger: "위험",
+					"danger-filled": "위험 (채움)"
+				},
 				tokens: [],
 				render: (p) => btn$7({
 					variant: p.variant,
@@ -2056,7 +2291,7 @@
 					"지우기 버튼",
 					"되돌릴 수 없는 일"
 				],
-				use: "지우기처럼 되돌리기 어려운 일을 할 때.",
+				use: "지우기처럼 되돌리기 어려운 일을 할 때. 조용하게 둔다: 글자만 빨갛고 테두리는 보통이다. 빨갛게 채운 버튼(danger-filled)은 정말 지울지 되묻는 마지막 확인에서만 쓴다.",
 				diff: {
 					button: "버튼의 위험 종류",
 					"alert-dialog": "누르면 되묻기도 한다"
@@ -2067,7 +2302,7 @@
 					"focus",
 					"disabled"
 				] },
-				tokens: ["color/danger", "color/danger-subtle"],
+				tokens: ["color/danger"],
 				render: (p) => btn$7({
 					variant: "danger",
 					state: p.state,
@@ -2295,18 +2530,16 @@
 					"color/surface",
 					"color/ground-2",
 					"color/ink",
-					"color/ink-2",
 					"color/ink-3",
-					"color/ink-4",
 					"color/line",
-					"color/line-2",
+					"color/line-control",
+					"color/focus",
 					"color/danger",
 					"type/body",
 					"type/input-touch",
-					"type/label",
-					"type/small",
 					"space/1",
 					"space/2",
+					"space/3",
 					"size/control",
 					"radius/s",
 					"line/hair",
@@ -2344,19 +2577,17 @@
 					"color/surface",
 					"color/ground-2",
 					"color/ink",
-					"color/ink-2",
 					"color/ink-3",
-					"color/ink-4",
 					"color/line",
-					"color/line-2",
+					"color/line-control",
+					"color/focus",
 					"color/danger",
 					"type/body",
 					"type/input-touch",
-					"type/label",
 					"type/small",
-					"font/mono",
 					"space/1",
 					"space/2",
+					"space/3",
 					"size/control",
 					"radius/s",
 					"line/hair",
@@ -2404,18 +2635,15 @@
 					"color/hover",
 					"color/press",
 					"color/ink",
-					"color/ink-2",
 					"color/ink-3",
-					"color/ink-4",
 					"color/line",
-					"color/line-2",
+					"color/line-control",
 					"color/focus",
 					"color/danger",
 					"type/body",
 					"type/input-touch",
-					"type/label",
-					"space/1",
 					"space/2",
+					"space/3",
 					"size/control",
 					"radius/s",
 					"line/hair",
@@ -2466,12 +2694,13 @@
 				slots: { children: "label" },
 				tokens: [
 					"color/surface",
-					"color/ink",
 					"color/ink-3",
+					"color/line-control",
 					"color/cta",
 					"color/on-cta",
 					"color/focus",
 					"space/2",
+					"radius/s",
 					"line/hair",
 					"motion/fast"
 				],
@@ -2514,7 +2743,7 @@
 				tokens: [
 					"color/surface",
 					"color/ink",
-					"color/ink-3",
+					"color/line-control",
 					"color/cta",
 					"color/focus",
 					"space/2",
@@ -2673,6 +2902,8 @@
 					"color/ink-3",
 					"color/cta-hover",
 					"color/focus",
+					"color/danger",
+					"type/body",
 					"type/label",
 					"font/mono",
 					"space/3",
@@ -2715,6 +2946,7 @@
 					"color/press",
 					"color/ink",
 					"color/line",
+					"color/line-control",
 					"type/input-touch",
 					"type/label",
 					"font/mono",
@@ -2770,17 +3002,17 @@
 					"color/surface",
 					"color/ground-2",
 					"color/ink",
-					"color/ink-2",
 					"color/ink-3",
 					"color/ink-4",
 					"color/line",
-					"color/line-2",
+					"color/line-control",
+					"color/focus",
 					"color/danger",
 					"type/body",
 					"type/input-touch",
-					"type/label",
 					"space/1",
 					"space/2",
+					"space/3",
 					"size/control",
 					"radius/s",
 					"line/hair",
@@ -2895,16 +3127,15 @@
 					"color/surface",
 					"color/ground-2",
 					"color/ink",
-					"color/ink-2",
 					"color/ink-3",
 					"color/ink-4",
 					"color/line",
 					"color/line-2",
+					"color/line-control",
 					"color/focus",
 					"color/danger",
 					"type/body",
 					"type/input-touch",
-					"type/label",
 					"type/small",
 					"font/mono",
 					"space/1",
@@ -3476,8 +3707,6 @@
 					"color/ink-3",
 					"color/ink-4",
 					"type/small",
-					"font/mono",
-					"space/2",
 					"radius/s",
 					"radius/pill",
 					"motion/fast"
@@ -4438,8 +4667,9 @@
 					"color/ink",
 					"color/ink-3",
 					"color/ink-4",
-					"color/line",
 					"color/line-2",
+					"color/line-control",
+					"color/focus",
 					"color/danger",
 					"type/body",
 					"type/input-touch",
@@ -5087,7 +5317,7 @@
 		label: "만들기"
 	}) : `<button type="button" class="ui-button" data-close>취소</button><button type="button" class="ui-button" data-variant="primary" data-close data-toast="도면을 만들었습니다" data-toast-type="success">만들기</button>`}</footer>`;
 	var alertInner = (p, static_) => `<h2>${p.tone === "danger" ? "도면 3장을 지울까요?" : "바뀐 내용을 저장할까요?"}</h2><p>${p.tone === "danger" ? "지우면 되돌릴 수 없습니다." : "저장하지 않으면 사라집니다."}</p>
-    <div class="ui-alert-dialog__foot"><button type="button" class="ui-button"${static_ ? "" : " data-close"}>취소</button><button type="button" class="ui-button" data-variant="primary"${static_ ? "" : ` data-close data-toast="${p.tone === "danger" ? "도면 3장을 지웠습니다" : "저장했습니다"}"`}>${p.tone === "danger" ? "지우기" : "저장"}</button></div>`;
+    <div class="ui-alert-dialog__foot"><button type="button" class="ui-button"${static_ ? "" : " data-close"}>취소</button><button type="button" class="ui-button" data-variant="${p.tone === "danger" ? "danger-filled" : "primary"}"${static_ ? "" : ` data-close data-toast="${p.tone === "danger" ? "도면 3장을 지웠습니다" : "저장했습니다"}"`}>${p.tone === "danger" ? "지우기" : "저장"}</button></div>`;
 	var sheetInner$1 = (p, static_) => `<span class="ui-bottom-sheet__handle"></span><p class="ui-bottom-sheet__title">${p.type === "content" ? "공유 범위" : "공유"}</p>${p.type === "content" ? `<p class="ui-bottom-sheet__text">링크를 아는 사람은 누구나 볼 수 있습니다.</p>` : [
 		[
 			"link",
@@ -5350,18 +5580,14 @@
 				slots: { children: "count" },
 				tokens: [
 					"color/surface",
-					"color/ground-2",
+					"color/hover",
 					"color/ink-2",
-					"color/ink-4",
-					"color/line",
+					"color/ink-3",
 					"color/cta",
 					"color/on-cta",
 					"color/danger",
-					"color/danger-subtle",
 					"type/small",
-					"font/mono",
-					"radius/pill",
-					"line/hair"
+					"radius/pill"
 				],
 				render: (p) => `<span ${attrs$25("badge", p)}>${p.type === "count" ? "3" : ""}</span>`,
 				stage: () => row$4(`<span class="ui-badge-anchor" data-ui="badge-read"><button type="button" class="ui-button" data-icon="only" aria-label="알림 3개">${icon$27("bell")}</button><span class="ui-badge" data-type="count">3</span></span><span style="display:inline-flex;align-items:center;gap:0.375rem">받은 요청<span class="ui-badge" data-type="count" data-tone="neutral">12</span></span><span class="ui-badge-anchor"><span class="ui-avatar">박</span><span class="ui-badge" data-type="dot" data-tone="danger"></span></span>`)
@@ -5477,11 +5703,15 @@
 					props: ["header", "footer"]
 				},
 				tokens: [
+					"color/ink",
+					"color/ink-3",
 					"color/scrim",
 					"type/title",
 					"space/2",
 					"space/3",
 					"space/4",
+					"space/5",
+					"radius/m",
 					"motion/slow",
 					"motion/ease",
 					"screen/aside"
@@ -5506,7 +5736,7 @@
 					"확인 취소만 있는 작은 창",
 					"되묻는 창"
 				],
-				use: "짧게 묻고 답을 받아야 넘어갈 때.",
+				use: "짧게 묻고 답을 받아야 넘어갈 때. 지울지 되묻는 창(tone=danger)에서 지우기를 실행하는 버튼만 빨갛게 채운 버튼(button의 danger-filled)이다.",
 				diff: { modal: "묻기만 한다. 답해야 닫힌다" },
 				props: { tone: ["danger", "neutral"] },
 				parts: {
@@ -5520,12 +5750,13 @@
 					props: ["title", "actions"]
 				},
 				tokens: [
-					"color/surface",
-					"color/ink-2",
+					"color/ink",
+					"color/ink-3",
+					"color/on-cta",
 					"color/danger",
 					"type/title",
-					"space/1",
 					"space/2",
+					"space/4",
 					"space/5",
 					"radius/m"
 				],
@@ -6208,8 +6439,8 @@
 					props: ["busy-label", "done-label"]
 				},
 				tokens: [
-					"space/1",
 					"space/2",
+					"line/strong",
 					"motion/fast",
 					"motion/ease"
 				],
@@ -6614,10 +6845,10 @@
 			40
 		]
 	];
-	var meterList = (p) => `<ul ${attrs$23("meter-list", {
+	var meterList = (p, rows = meterRows) => `<ul ${attrs$23("meter-list", {
 		density: "regular",
 		...p
-	})}>${meterRows.map(([name, v, max, unit, scale]) => `<li>${linearMeter({
+	})}>${rows.map(([name, v, max, unit, scale]) => `<li>${linearMeter({
 		layout: "inline",
 		bound: "limit",
 		state: v > max ? "over" : "under"
@@ -7042,7 +7273,8 @@
 					"line/hair"
 				],
 				wide: true,
-				render: (p) => meterList(p)
+				render: (p) => meterList(p),
+				stage: (p) => meterList(p, [meterRows[0], meterRows[2]])
 			},
 			{
 				id: "scroll-progress",
@@ -7147,7 +7379,7 @@
 					none: "안 함"
 				},
 				slots: {},
-				tokens: ["color/ink", "color/ink-4"],
+				tokens: ["color/ink", "color/ink-3"],
 				render: (p) => `<span class="demo-ind-sorthead">날짜${sort(p)}</span>`,
 				stage: () => `<div class="demo-ind-sort" data-ui="ind-sort"><div class="demo-ind-sort__head">${[
 					["name", "이름"],
@@ -7459,6 +7691,7 @@
 	var firstUse = (p) => empty("first-use-empty", p, {
 		icon: "file",
 		text: "아직 올린 도면이 없습니다",
+		note: "도면을 올리면 여기에 모입니다",
 		action: act("첫 도면 올리기", {
 			variant: "primary",
 			icon: "start",
@@ -7589,27 +7822,36 @@
 	var filled = (headHTML, rows = "") => `<div class="demo-empty-filled">${headHTML}<ul class="demo-empty-list">${rows}</ul></div>`;
 	var screen = (name, inner) => `<div class="demo-empty-screen" data-ui="empty-${name}" data-view="empty" aria-live="polite">${inner}</div>`;
 	var ORDER = [
+		"color/hover",
 		"color/ink",
 		"color/ink-2",
 		"color/ink-3",
 		"color/ink-4",
 		"color/danger",
+		"type/title",
 		"type/body",
 		"type/small",
 		"font/mono",
 		"space/1",
 		"space/2",
+		"space/3",
+		"radius/s",
+		"radius/m",
 		"motion/slow"
 	];
 	var roles$2 = (...own) => {
 		const all = [
+			"color/hover",
 			"color/ink",
-			"color/ink-2",
 			"color/ink-3",
+			"type/title",
 			"type/body",
 			"type/small",
 			"space/1",
 			"space/2",
+			"space/3",
+			"radius/s",
+			"radius/m",
 			...own
 		];
 		return [...new Set(all)].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
@@ -7653,10 +7895,13 @@
 				},
 				props: { layout: ["stack", "row"] },
 				labels: layout$2,
-				parts: base,
+				parts: {
+					...base,
+					안내: "note"
+				},
 				slots: {
 					children: "message",
-					props: ["action"]
+					props: ["note", "action"]
 				},
 				tokens: roles$2(),
 				render: firstUse,
@@ -7722,7 +7967,7 @@
 					children: "message",
 					props: ["active-filters", "action"]
 				},
-				tokens: roles$2(),
+				tokens: roles$2("color/ink-2"),
 				render: (p) => noFilter(p),
 				stage: () => screen("filter", `<div class="demo-empty-chips" role="group" aria-label="거르는 조건">${[
 					["평면", false],
@@ -8000,7 +8245,7 @@
 					children: "message",
 					props: ["requirement", "action"]
 				},
-				tokens: roles$2(),
+				tokens: roles$2("color/ink-2"),
 				render: locked,
 				stage: () => screen("locked", locked({
 					layout: "row",
@@ -8907,6 +9152,121 @@
 		side: "bottom"
 	})}</div>`}
   </div>`;
+	var sidePlaces = [
+		["folder", "도면"],
+		[
+			"check-circle",
+			"내 작업",
+			7
+		],
+		["calendar", "일정"],
+		["settings", "설정"]
+	];
+	var sideThings = [
+		[
+			"증축 설계",
+			"P-01",
+			"실시설계",
+			15
+		],
+		[
+			"주택 신축",
+			"P-02",
+			"계획설계",
+			6
+		],
+		[
+			"전시장 개보수",
+			"P-03",
+			"준공",
+			0
+		]
+	];
+	var sideNav = (p, { places = sidePlaces.length, things = sideThings.length, ends = true } = {}) => {
+		const v = {
+			lines: "one",
+			state: "default",
+			...p
+		};
+		const label = UI.uid("side-nav");
+		const shown = v.state !== "default" ? ` data-state="${v.state}"` : "";
+		return `<div ${attrs$20("side-nav", v)}>${ends ? `<div class="ui-side-nav__head"><span class="ui-side-nav__mark">${icon$22("layers")}</span><span class="ui-side-nav__names"><b class="ui-side-nav__name">작업판</b><span class="ui-side-nav__note">설계 사무소</span></span></div>` : ""}<div class="ui-side-nav__body"><div class="ui-side-nav__group" role="group" aria-label="주 메뉴"><ul class="ui-side-nav__list" data-ui="pick">${sidePlaces.slice(0, places).map(([g, t, n], i) => `<li><a href="#" class="ui-side-nav__item" data-pick${i === 0 ? " aria-current=\"page\"" : ""}${i === 1 ? shown + (v.state === "disabled" ? " aria-disabled=\"true\"" : "") : ""}>${icon$22(g)}<span class="ui-side-nav__title">${t}</span>${n ? `<span class="ui-side-nav__count">${UI.countWords(n)}</span>` : ""}</a></li>`).join("")}</ul></div>${things ? `<div class="ui-side-nav__group" role="group" aria-labelledby="${label}"><div class="ui-side-nav__label"><span id="${label}">프로젝트</span><span class="ui-side-nav__action">${UI.button({
+			variant: "ghost",
+			size: "s",
+			icon: "only",
+			glyph: "plus",
+			label: "새 프로젝트"
+		})}</span></div><ul class="ui-side-nav__list" data-ui="pick" data-current="true">${sideThings.slice(0, things).map(([t, code, phase, open], i) => `<li><button type="button" class="ui-side-nav__item" data-pick${i === 0 ? " aria-current=\"true\"" : ""}><span class="ui-side-nav__text"><span class="ui-side-nav__title">${t}</span><span class="ui-side-nav__meta"><span class="ui-mono">${code}</span> · ${phase}</span></span><span class="ui-side-nav__count">${open ? UI.countWords(open, `열린 일 ${open}건`) : `${icon$22("check", "s")}<span class="ui-vh">닫힘</span>`}</span></button></li>`).join("")}</ul></div>` : ""}</div>${ends ? `<div class="ui-side-nav__foot">${UI.person({ layout: "stack" })}</div>` : ""}</div>`;
+	};
+	var pageHeader = (p, { title = "증축 설계", marks = `${UI.tag("neutral", "실시설계")}<span class="ui-mono">P-01</span>`, line = "지상 3층, 도서 제출까지 74일.", facts = true, actions = true } = {}) => {
+		const v = {
+			size: "m",
+			"has-line": "true",
+			scale: "default",
+			...p
+		};
+		const h = v.size === "s" ? "h2" : "h1";
+		return `<header ${attrs$20("page-header", v)}><div class="ui-page-header__main"><div class="ui-page-header__heading"><${h} class="ui-page-header__title">${title}</${h}>${marks ? `<span class="ui-page-header__marks">${marks}</span>` : ""}</div>${v["has-line"] === "true" ? `<p class="ui-page-header__line">${line}</p>` : ""}</div>${facts ? `<dl class="ui-page-header__facts"><div class="ui-page-header__fact"><dt>담당</dt><dd>${UI.person({ role: "hidden" })}</dd></div><div class="ui-page-header__fact"><dt>마감</dt><dd class="ui-tabular">12.18</dd></div></dl>` : ""}${actions ? `<div class="ui-page-header__actions">${UI.button({
+			variant: "primary",
+			size: "s",
+			icon: "start",
+			glyph: "plus",
+			label: "새 작업"
+		})}</div>` : ""}</header>`;
+	};
+	var panelFiles = [["2층 평면도 rev3.pdf", "2.4MB"], ["구조 협의 메모.pdf", "310KB"]];
+	var panelSection = (title, count, inner) => {
+		const id = UI.uid("detail");
+		return `<section class="ui-detail-panel__section" aria-labelledby="${id}"><div class="ui-detail-panel__section-head"><h3 id="${id}">${title}</h3>${count === "" ? "" : `<span class="ui-detail-panel__count">${UI.countWords(count)}</span>`}</div>${inner}</section>`;
+	};
+	var detailPanel = (p, { short = false } = {}) => {
+		const v = {
+			foot: "none",
+			rules: "none",
+			"write-line": "foot",
+			...p
+		};
+		const write = `<form class="ui-detail-panel__write" onsubmit="return false"><input class="ui-input" type="text" placeholder="의견 쓰기" aria-label="의견 쓰기">${UI.button({
+			variant: "secondary",
+			icon: "only",
+			glyph: "arrow-up",
+			label: "의견 올리기",
+			more: "data-toast=\"의견을 올렸습니다\""
+		}).replace("type=\"button\"", "type=\"submit\"")}</form>`;
+		const files = `<ul class="ui-list" data-density="compact" data-leading="icon" data-row="plain">${panelFiles.slice(0, short ? 1 : 2).map(([name, size]) => `<li><div class="ui-list__row">${icon$22("file-text")}<span class="ui-list__title">${name}</span><span class="ui-list__meta">${size}</span></div></li>`).join("")}</ul>`;
+		return `<section ${attrs$20("detail-panel", v)} aria-label="2층 평면도 수정"><header class="ui-detail-panel__head"><span class="ui-detail-panel__where"><span>증축 설계</span>${icon$22("chevron-right", "s")}<b class="ui-mono">W-112</b></span>${UI.button({
+			variant: "ghost",
+			size: "s",
+			icon: "only",
+			glyph: "close",
+			label: "닫기"
+		})}</header><div class="ui-detail-panel__body">${pageHeader({
+			size: "s",
+			"has-line": short ? "false" : "true"
+		}, {
+			title: "2층 평면도 수정",
+			marks: UI.statusTag("review") + UI.tag("neutral", "도면"),
+			line: "열람실과 서가 사이 통로 폭을 넓힌다.",
+			facts: false,
+			actions: false
+		})}${panelSection("파일", short ? 1 : 2, files)}${short ? "" : panelSection("남길 말", "", "<p>면적표만 고치면 닫아도 됩니다.</p>")}${v["write-line"] === "end" ? write : ""}</div>${v.foot === "pinned" ? `<footer class="ui-detail-panel__foot">${v["write-line"] === "foot" ? write : ""}<div class="ui-detail-panel__actions"><span class="ui-detail-panel__more">${UI.button({
+			variant: "ghost",
+			size: "s",
+			icon: "start",
+			glyph: "more-horizontal",
+			label: "더 보기"
+		})}</span>${UI.button({
+			variant: "secondary",
+			size: "s",
+			label: "돌려보내기"
+		})}${UI.button({
+			variant: "primary",
+			size: "s",
+			icon: "start",
+			glyph: "check",
+			label: "검토 완료"
+		})}</div></footer>` : ""}</section>`;
+	};
 	var navigation = {
 		id: "navigation",
 		ko: "내비게이션",
@@ -8973,9 +9333,10 @@
 					"color/ink",
 					"color/ink-3",
 					"color/line",
-					"color/line-2",
 					"type/small",
+					"space/1",
 					"space/2",
+					"size/control",
 					"size/hit-touch",
 					"size/icon",
 					"radius/s",
@@ -8989,6 +9350,100 @@
 					...p,
 					badge: "true"
 				})}</div>`
+			},
+			{
+				id: "side-nav",
+				ko: "옆 메뉴",
+				en: "Side navigation",
+				also: [
+					"사이드바",
+					"사이드 내비게이션",
+					"왼쪽 메뉴",
+					"옆 기둥 메뉴"
+				],
+				keywords: [
+					"왼쪽에 글자로 적힌 메뉴 기둥",
+					"아이콘과 이름이 한 줄씩",
+					"아래에 프로젝트 목록이 이어지는 메뉴",
+					"맨 아래 내 이름"
+				],
+				use: "프로그램의 갈 곳과 열 것을 왼쪽 기둥에 글자로 세울 때. 맨 위에 제품 이름, 갈 곳 묶음, 이름이 붙은 묶음(프로젝트 목록), 맨 아래에 사람. 앱 틀의 옆 기둥(side) 자리에 넣으면 그 폭을 쓰고, 가운데만 스크롤된다. 지금 있는 곳은 바탕으로 알리고 글자를 굵게 하지 않는다.",
+				rules: ["앱 틀 밖에서 쓸 때는 nav 요소 안에 넣는다. 앱 틀의 옆 기둥은 이미 nav다.", "묶음 이름 옆의 동작은 하나만 둔다."],
+				diff: {
+					"tab-bar": "아이콘 줄이 아니라 글자로 적힌 기둥",
+					drawer: "밀려 나오지 않고 늘 서 있다",
+					"tree-view": "접고 펴는 가지가 아니라 갈 곳과 열 것의 묶음",
+					list: "목록 하나가 아니라 머리, 묶음, 발을 갖춘 기둥"
+				},
+				props: {
+					lines: ["one", "two"],
+					state: [
+						"default",
+						"hover",
+						"pressed",
+						"focus",
+						"disabled"
+					]
+				},
+				labels: {
+					lines: "곁글 자리",
+					one: "제목 옆",
+					two: "제목 아래",
+					disabled: "갈 수 없음"
+				},
+				parts: {
+					머리: "head",
+					표지: "mark",
+					이름: "name",
+					"이름 아래 한 줄": "note",
+					묶음: "group",
+					"묶음 이름": "label",
+					"묶음 동작": "action",
+					줄: "item",
+					제목: "title",
+					곁글: "meta",
+					개수: "count",
+					발: "foot"
+				},
+				slots: {
+					children: "group",
+					props: [
+						"mark",
+						"name",
+						"note",
+						"foot"
+					]
+				},
+				needs: ["basics"],
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/selected",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/cta",
+					"color/on-cta",
+					"type/body",
+					"type/small",
+					"space/1",
+					"space/2",
+					"space/3",
+					"space/4",
+					"size/control-s",
+					"size/hit-touch",
+					"radius/s",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => sideNav(p),
+				stage: (p) => `<nav class="demo-navigation-side" aria-label="곳">${sideNav(p, {
+					places: 3,
+					things: 0,
+					ends: false
+				})}</nav>`
 			},
 			{
 				id: "top-tabs",
@@ -9032,8 +9487,7 @@
 				slots: { children: "panel" },
 				tokens: [
 					"color/surface",
-					"color/ground-2",
-					"color/hover",
+					"color/recessed",
 					"color/press",
 					"color/ink",
 					"color/ink-3",
@@ -9043,7 +9497,10 @@
 					"space/1",
 					"space/2",
 					"space/3",
+					"space/4",
+					"size/control",
 					"radius/s",
+					"radius/m",
 					"line/hair",
 					"line/strong",
 					"motion/fast"
@@ -9146,12 +9603,13 @@
 					"color/hover",
 					"color/press",
 					"color/ink",
+					"color/ink-2",
 					"color/ink-3",
-					"color/ink-4",
-					"type/label",
+					"type/body",
 					"space/2",
 					"size/control-s",
-					"radius/s"
+					"radius/s",
+					"motion/fast"
 				],
 				wide: true,
 				render: (p) => crumbs([
@@ -9204,6 +9662,85 @@
 				wide: true,
 				render: (p) => `<header ${attrs$20("sticky-header", p)} data-ui="sticky-header"><b class="ui-sticky-header__title">도면 목록</b><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="찾기">${icon$22("search")}</button></header>`,
 				stage: (p) => `<div class="demo-screen"><div class="demo-navigation-scroller" tabindex="0" role="region" aria-label="도면 목록">${UI.items.get("sticky-header").render(p)}<ul class="demo-navigation-rows">${sheets$2.map(row$2).join("")}</ul></div></div>`
+			},
+			{
+				id: "page-header",
+				ko: "화면 머리",
+				en: "Page header",
+				also: [
+					"페이지 헤더",
+					"화면 제목 줄",
+					"제목 영역",
+					"상세 머리"
+				],
+				keywords: [
+					"화면 맨 위 큰 제목",
+					"제목 옆 꼬리표와 번호",
+					"제목 아래 흐린 한 줄",
+					"제목 줄 끝의 담당과 마감"
+				],
+				use: "화면이나 연 것 하나의 머리를 세울 때. 제목, 그 옆의 표시(번호, 태그), 아래 흐린 한 줄, 제목 줄 끝의 사실(담당, 마감)과 화면의 동작. 화면의 제목은 h1(size=m), 판 안에서 연 것의 제목은 작게(size=s, h2). 좁으면 사실과 동작이 제목 아래로 내려간다. 제목이 그 화면이 선 곳의 이름이어서 화면을 이끌어야 하면 제목을 크게(scale=large: 화면 머리는 24, 판 안 머리는 18).",
+				diff: {
+					"sticky-header": "붙어 있는 얇은 줄이 아니라 화면을 여는 머리",
+					breadcrumb: "경로가 아니라 지금 화면의 이름",
+					"key-value-list": "사실 한둘만 제목 줄에 둔다"
+				},
+				props: {
+					size: ["m", "s"],
+					"has-line": ["true", "false"],
+					scale: ["default", "large"]
+				},
+				labels: {
+					size: "크기",
+					m: "화면",
+					s: "판 안",
+					"has-line": "아래 한 줄",
+					true: "있음",
+					false: "없음",
+					scale: "제목 크기",
+					"scale.default": "보통",
+					large: "크게"
+				},
+				parts: {
+					제목: "title",
+					표시: "marks",
+					"아래 한 줄": "line",
+					사실: "facts",
+					동작: "actions"
+				},
+				slots: {
+					children: "title",
+					props: [
+						"marks",
+						"line",
+						"facts",
+						"actions"
+					]
+				},
+				needs: ["basics"],
+				tokens: [
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"type/display",
+					"type/title",
+					"type/body",
+					"type/label",
+					"type/small",
+					"type/headline",
+					"type/heading",
+					"space/1",
+					"space/2",
+					"space/4",
+					"space/5"
+				],
+				wide: true,
+				render: (p) => pageHeader(p),
+				stage: (p) => pageHeader(p, {
+					marks: UI.tag("neutral", "실시설계"),
+					line: "도서 제출까지 74일.",
+					actions: false
+				})
 			},
 			{
 				id: "floating-action-button",
@@ -9414,10 +9951,9 @@
 					"color/hover",
 					"color/press",
 					"color/ink",
-					"color/ink-2",
 					"type/body",
-					"space/1",
 					"space/2",
+					"space/3",
 					"size/control",
 					"size/hit-touch",
 					"radius/s",
@@ -9519,6 +10055,90 @@
 				wide: true,
 				render: (p) => appFrame(p),
 				stage: (p) => appFrame(p, true)
+			},
+			{
+				id: "detail-panel",
+				ko: "자세히 칸",
+				en: "Detail panel",
+				also: [
+					"상세 패널",
+					"인스펙터",
+					"옆 상세",
+					"사이드 패널"
+				],
+				keywords: [
+					"목록 옆에 열리는 자세한 내용",
+					"위에 어디인지와 닫기",
+					"가운데만 스크롤되는 옆 칸",
+					"아래에 붙은 의견 칸과 단추"
+				],
+				use: "목록에서 연 것 하나를 옆 칸에 자세히 보일 때. 머리(어디인지, 닫기)는 서 있고, 몸은 단락으로 나뉘어 스크롤되고, 발(쓰는 줄과 동작, 으뜸 동작이 맨 끝)은 아래에 붙는다. 쓰는 줄은 발 안에 두거나(write-line=foot), 답할 말 바로 아래에서 쓰도록 몸의 끝, 마지막 단락 뒤에 둔다(write-line=end). 앱 틀의 오른쪽 판(aside)에 넣으면 제 폭으로 선다. 휴대폰에서는 화면 자리에 넣어 화면 전체가 된다. 발이 붙어 있으면(foot=pinned) 휴대폰에서도 발이 화면 아래, 탭 바 위에 서 있고 몸만 스크롤되며, 발의 동작 단추는 손가락 크기가 된다. 발이 없으면 화면이 스크롤된다.",
+				rules: ["단락 제목은 h3로 쓰고, 개수는 제목 옆에 흐리게 둔다.", "휴대폰에서 위 막대에 뒤로 가기가 있으면 머리는 두지 않는다."],
+				diff: {
+					drawer: "덮지 않고 목록 옆에 선다",
+					modal: "화면을 막지 않는다",
+					"master-detail": "그 모양의 오른쪽 칸에 들어가는 부품",
+					"app-frame": "틀의 오른쪽 판 자리에 들어간다",
+					"bottom-sheet": "아래에서 올라오지 않고 옆에 선다"
+				},
+				props: {
+					foot: ["none", "pinned"],
+					rules: ["none", "hair"],
+					"write-line": ["foot", "end"]
+				},
+				labels: {
+					foot: "발",
+					"foot.none": "없음",
+					pinned: "아래에 붙음",
+					rules: "단락 사이",
+					"rules.none": "여백만",
+					hair: "가는 선",
+					"write-line": "쓰는 줄 자리",
+					"write-line.foot": "발 안",
+					"write-line.end": "몸 끝"
+				},
+				parts: {
+					머리: "head",
+					어디인지: "where",
+					닫기: "close",
+					몸: "body",
+					단락: "section",
+					"단락 머리": "section-head",
+					개수: "count",
+					"단락 머리 끝 글": "note",
+					발: "foot",
+					"쓰는 줄": "write",
+					동작: "actions",
+					"그 밖의 동작": "more"
+				},
+				slots: {
+					children: "body",
+					props: [
+						"where",
+						"write",
+						"actions",
+						"more"
+					]
+				},
+				needs: ["basics", "form"],
+				tokens: [
+					"color/ground",
+					"color/ink",
+					"color/ink-3",
+					"color/line",
+					"type/body",
+					"type/small",
+					"space/1",
+					"space/2",
+					"space/3",
+					"space/4",
+					"space/5",
+					"size/hit-touch",
+					"line/hair"
+				],
+				wide: true,
+				render: (p) => detailPanel(p),
+				stage: (p) => `<div class="demo-navigation-panel">${detailPanel(p, { short: true })}</div>`
 			}
 		]
 	};
@@ -11030,16 +11650,24 @@
 					"몇 개 했나 막대",
 					"할 일 목록"
 				],
-				use: "해야 할 일을 하나씩 지워 갈 때.",
+				use: "해야 할 일을 하나씩 지워 갈 때. 남은 일이 눈에 먼저 들어와야 하면 안 한 줄을 굵게(emphasis=remaining).",
 				diff: {
 					checkbox: "체크 칸이 모인 일의 목록",
 					"setup-checklist": "처음 설정이 아니라 아무 일이나",
 					"kanban-board": "했다 안 했다 둘뿐",
 					"consent-list": "허용할 것이 아니라 할 일"
 				},
-				props: { progress: ["true", "false"] },
+				props: {
+					progress: ["true", "false"],
+					emphasis: ["default", "remaining"]
+				},
 				needs: ["form"],
-				labels: { progress: "진행 표시" },
+				labels: {
+					progress: "진행 표시",
+					emphasis: "강조",
+					"emphasis.default": "없음",
+					remaining: "남은 일"
+				},
 				parts: {
 					머리: "header",
 					진행: "progress",
@@ -11048,18 +11676,15 @@
 				},
 				slots: { props: ["header"] },
 				tokens: [
-					"color/recessed",
-					"color/ink-2",
+					"color/press",
+					"color/ink",
 					"color/ink-3",
-					"color/line-2",
 					"color/ok",
-					"type/label",
+					"type/body",
 					"type/small",
-					"font/mono",
 					"space/1",
 					"space/2",
 					"radius/pill",
-					"line/hair",
 					"motion/fast",
 					"motion/slow",
 					"motion/ease"
@@ -12532,9 +13157,9 @@
 					"color/surface",
 					"color/ground-2",
 					"color/ink-3",
-					"color/ink-4",
-					"color/line",
 					"color/line-2",
+					"color/line-control",
+					"color/focus",
 					"color/danger",
 					"type/body",
 					"type/input-touch",
@@ -13034,7 +13659,7 @@
 	})} data-ui="markdown-view">${body ?? noteBody(p)}</div>`;
 	UI.markdownView = markdownView;
 	var commentPhotos = (n) => `<div class="ui-comment-item__photos">${Array.from({ length: n }, (_, i) => `<button type="button" class="ui-comment-item__photo" aria-label="사진 ${i + 1} 크게 보기" data-toast="사진 ${i + 1} 크게 보기">${pic$6()}</button>`).join("")}</div>`;
-	var commentFile = (name, size) => `<a href="#" class="ui-comment-item__file">${icon$17("file")}<span class="ui-comment-item__file-name">${name}</span><i class="ui-mono">${size}</i></a>`;
+	var commentFile = (name, size) => `<a href="#" class="ui-comment-item__file">${icon$17("file")}<span class="ui-comment-item__file-name">${name}</span><i class="ui-tabular">${size}</i></a>`;
 	var commentItem = (p, c = {}) => {
 		const who = c.who ?? "김설계";
 		const body = c.body ?? (p.media === "file" ? "<p>검토 자료를 올립니다. 고칠 곳은 <a href=\"#\">회의 기록</a>에 적었습니다.</p>" : p.media === "photos" ? "<p>현장 사진 세 장입니다. 둘째 사진의 <strong>창 위치</strong>를 봐 주세요.</p>" : "<p>내일 회의는 <strong>오후 두 시</strong>로 옮깁니다.</p>");
@@ -13278,18 +13903,16 @@
 				tokens: [
 					"color/surface",
 					"color/hover",
+					"color/press",
 					"color/selected",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
-					"color/line-2",
 					"type/body",
-					"type/label",
 					"type/small",
 					"space/1",
 					"space/2",
-					"size/control-s",
 					"radius/s",
 					"line/hair",
 					"motion/fast"
@@ -16809,9 +17432,9 @@
 		["개인정보 수집·이용", true],
 		["소식 받기", false]
 	];
-	var terms$1 = (p) => `<div ${attrs$9("terms-consent", p)} role="group" aria-label="약관 동의" data-ui="terms-consent">
+	var terms$1 = (p, list = TERMS) => `<div ${attrs$9("terms-consent", p)} role="group" aria-label="약관 동의" data-ui="terms-consent">
     <div class="ui-terms-consent__all"><label class="ui-checkbox"><input type="checkbox" data-all><span class="ui-checkbox__box"></span><span>전체 동의</span></label><span class="ui-tag ui-terms-consent__status" data-tone="accent" aria-live="polite"></span></div>
-    ${TERMS.map(([t, req]) => `<div class="ui-terms-consent__row"><label class="ui-checkbox ui-terms-consent__check"><input type="checkbox"${req ? " data-required" : ""}${p.state === "all-done" || p.state === "required-done" && req ? " checked" : ""}><span class="ui-checkbox__box"></span><span class="ui-terms-consent__name">${t}<em data-required="${req}">${req ? "필수" : "선택"}</em></span></label><button type="button" class="ui-terms-consent__view" aria-label="${t} 전문 보기" data-toast="${t} 전문을 엽니다">${icon$11("chevron-right", "s")}</button></div>`).join("")}
+    ${list.map(([t, req]) => `<div class="ui-terms-consent__row"><label class="ui-checkbox ui-terms-consent__check"><input type="checkbox"${req ? " data-required" : ""}${p.state === "all-done" || p.state === "required-done" && req ? " checked" : ""}><span class="ui-checkbox__box"></span><span class="ui-terms-consent__name">${t}<em data-required="${req}">${req ? "필수" : "선택"}</em></span></label><button type="button" class="ui-terms-consent__view" aria-label="${t} 전문 보기" data-toast="${t} 전문을 엽니다">${icon$11("chevron-right", "s")}</button></div>`).join("")}
   </div>`;
 	var BIO = {
 		fingerprint: {
@@ -16884,7 +17507,6 @@
 					"space/2",
 					"space/3",
 					"radius/s",
-					"line/hair",
 					"line/strong"
 				],
 				wide: true,
@@ -17165,7 +17787,7 @@
 				parts: { 칸: "digit-box" },
 				tokens: [
 					"color/ink",
-					"color/line",
+					"color/line-control",
 					"type/body",
 					"type/input-touch",
 					"font/mono",
@@ -17300,7 +17922,8 @@
 					"line/hair"
 				],
 				wide: true,
-				render: (p) => terms$1(p)
+				render: (p) => terms$1(p),
+				stage: (p) => terms$1(p, [TERMS[0], TERMS[2]])
 			},
 			{
 				id: "biometric-prompt",
@@ -18770,12 +19393,13 @@
 					"color/ink-2",
 					"color/ink-3",
 					"color/ink-4",
-					"color/line",
+					"color/line-control",
 					"color/cta",
 					"color/cta-hover",
 					"color/on-cta",
 					"color/accent-muted",
 					"color/accent-subtle",
+					"color/focus",
 					"type/body",
 					"type/input-touch",
 					"type/small",
@@ -21069,6 +21693,7 @@
       ${body}
     </div>`;
 	var para = "제출물은 패널 두 장과 설명서 한 부입니다. 접수는 금요일 17시까지이며 늦은 제출은 받지 않습니다.";
+	var lineText = "제출물은 패널 두 장과 설명서 한 부입니다. 접수는 금요일 17시까지입니다.";
 	var longName = "1층 평면도 계획안 수정본 최종 확인용 v3.pdf";
 	var roles$1 = [
 		[
@@ -21404,9 +22029,8 @@
 					"tnum"
 				]], "proportional", `<span class="ui-tabular-numbers">${[
 					["대지 면적", "1,111.11"],
-					["건축 면적", "488.40"],
 					["연면적", "7,204.58"],
-					["합계", "8,804.09"]
+					["합계", "8,315.69"]
 				].map(([k, v]) => `<span><span>${k}</span><span class="ui-tabular-numbers__n">${v}</span></span>`).join("")}</span>`, "pnum")
 			},
 			{
@@ -21477,7 +22101,7 @@
 						"길게",
 						""
 					]
-				], "fit", `<span class="ui-line-length"><p>${para}</p></span>`, "")
+				], "fit", `<span class="ui-line-length"><p>${lineText}</p></span>`, "")
 			}
 		]
 	};

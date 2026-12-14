@@ -76,7 +76,7 @@ const statusTag = (status: string, word?: string) =>
 UI.statusTag = statusTag;
 
 /* status count: a status with the number of items in it; pressing it filters the list to that status.
-   A filter chip of the basics with the status tag's sign and hue on the sign only, and the count in mono.
+   A filter chip of the basics with the status tag's sign and hue on the sign only, and the count in tabular figures.
    A row of them is a filter-chips group (data-ui="filter-chips", data-selection="single"), which does the pressing:
    selected is the starting value and the picture; aria-pressed is the live state. The count shows its digits and is
    read with its words (할 일 3개): the hidden words come first, with their space, as in grouped-list's head. */
@@ -102,28 +102,79 @@ const statTile = (
     time = '12.14 기준',
   } = {},
 ) => {
-  const v = { delta: 'up', tone: 'neutral', size: 'm', state: 'default', ...p };
+  const v = { delta: 'up', tone: 'neutral', size: 'm', state: 'default', frame: 'box', ...p };
   const empty = v.state === 'empty';
   const delta =
     v.delta !== 'none' && !empty
-      ? `<span class="ui-stat-tile__delta">${icon(deltaSigns[v.delta]!)}<b class="ui-mono">${by || deltaWords[v.delta]}</b> <span class="ui-stat-tile__since">${since}</span></span>`
+      ? `<span class="ui-stat-tile__delta">${icon(deltaSigns[v.delta]!)}<b class="ui-tabular">${by || deltaWords[v.delta]}</b> <span class="ui-stat-tile__since">${since}</span></span>`
       : '';
   return `<div ${attrs('stat-tile', v)}><span class="ui-stat-tile__label">${label}</span><span class="ui-stat-tile__value"><b class="ui-stat-tile__figure">${empty ? '–' : figure}</b>${empty ? '' : `<span class="ui-stat-tile__unit">${unit}</span>`}</span>${delta}<span class="ui-stat-tile__time">${empty ? '아직 센 값 없음' : time}</span></div>`;
 };
 
+/* a stat row: stat tiles on one grid. Separate tiles (the figures at the head of a screen), or one outlined strip
+   parted by hairlines (the figures of one opened thing), whose tiles are written without a frame of their own. */
+type StatWords = Parameters<typeof statTile>[1];
+const rowStats: [Props, StatWords][] = [
+  [{ delta: 'up' }, { label: '진행 중인 일', figure: '15', by: '+3', time: '' }],
+  [{ delta: 'none' }, { label: '이번 주 마감', figure: '5', time: '12.18까지' }],
+  [
+    { delta: 'up', tone: 'danger' },
+    { label: '마감 지난 일', figure: '2', by: '+1', since: '어제보다', time: '' },
+  ],
+  [{ delta: 'none' }, { label: '닫힌 일', figure: '38', unit: '%', time: '24건 가운데 9건' }],
+];
+const stripStats: [Props, StatWords][] = [
+  [{ delta: 'none' }, { label: '고칠 도면', figure: '6', unit: '장', time: '' }],
+  [{ delta: 'none' }, { label: '반영한 요청', figure: '3', unit: '/ 4 건', time: '' }],
+  [{ delta: 'none' }, { label: '남은 날', figure: '3', unit: '일', time: '' }],
+];
+const statRow = (p: Props, count?: number) => {
+  const v = { type: 'tiles', columns: 'auto', ...p };
+  const strip = v.type === 'strip';
+  const all = strip ? stripStats : rowStats;
+  const n = count ?? (v.columns === '3' ? 3 : all.length);
+  return `<div ${attrs('stat-row', v)}>${all
+    .slice(0, n)
+    .map(([q, words]) =>
+      /* a tile that names no time has no foot line */
+      statTile({ size: 's', ...q, ...(strip ? { frame: 'none' } : {}) }, words).replace(
+        '<span class="ui-stat-tile__time"></span>',
+        '',
+      ),
+    )
+    .join('')}</div>`;
+};
+
+/* a person: the avatar with the name and, where it is shown, the role. Beside the name the avatar is a picture, so
+   it is hidden from screen readers. The face follows the form: small beside a name on one line, the regular one
+   where the name stands over the role. */
+const people: [string, string][] = [
+  ['김설계', '건축가'],
+  ['이모형', '모형 담당'],
+  ['박도면', '도면 담당'],
+];
+const person = (p: Props, [name, role] = people[0]!) => {
+  const v = { size: 'm', role: 'shown', layout: 'inline', ...p };
+  const face = v.layout === 'stack' && v.size === 'm' ? 'm' : 's';
+  return `<span ${attrs('person', v)}><span class="ui-avatar" data-size="${face}" aria-hidden="true">${name[0]}</span><span class="ui-person__text"><span class="ui-person__name">${name}</span>${v.role === 'shown' ? `<span class="ui-person__role">${role}</span>` : ''}</span></span>`;
+};
+UI.person = person; /* other topics may call UI.person({ layout: 'stack' }, ['김설계', '건축가']) */
+
 /* a key-value list: the fields of one thing, a name and a value per row, the values lined up in one
-   column. A value left empty is written as a dash, so a missing field reads as missing, not as forgotten. */
+   column. A value left empty is written as a dash, so a missing field reads as missing, not as forgotten. Only a
+   code (the drawing's number) is set in mono; a scale and a date are figures, in the text face. */
 const kvRows: [string, string, boolean?][] = [
   ['도면 번호', 'A-101', true],
-  ['축척', '1:200', true],
-  ['고친 날', '2026.12.14', true],
+  ['축척', '1:200'],
+  ['고친 날', '2026.12.14'],
   ['검토 의견', ''],
 ];
+/* columns=2: the later half of the rows is the second column's, marked in the markup; folded, the order is the same */
 const keyValueList = (p: Props, rows = kvRows) =>
-  `<dl ${attrs('key-value-list', { align: 'start', rules: 'hair', density: 'regular', ...p })}>${rows
+  `<dl ${attrs('key-value-list', { align: 'start', rules: 'hair', density: 'regular', columns: '1', ...p })}>${rows
     .map(
-      ([k, v, mono]) =>
-        `<div class="ui-key-value-list__row"><dt class="ui-key-value-list__key">${k}</dt><dd class="ui-key-value-list__value${mono && v ? ' ui-mono' : ''}"${v ? '' : ' data-empty'}>${v || '–'}</dd></div>`,
+      ([k, v, mono], i) =>
+        `<div class="ui-key-value-list__row"${p.columns === '2' && i >= Math.ceil(rows.length / 2) ? ' data-column="2"' : ''}><dt class="ui-key-value-list__key">${k}</dt><dd class="ui-key-value-list__value${mono && v ? ' ui-mono' : ''}"${v ? '' : ' data-empty'}>${v || '–'}</dd></div>`,
     )
     .join('')}</dl>`;
 
@@ -151,6 +202,39 @@ const tableWide = [
   ['현장 사진', 48, '대기', '감리팀', '12월 27일'],
 ];
 
+/* a list of drawings; the second row carries the shown state */
+const list = (p: Props, rows = listRows) => {
+  const plain = p.row === 'plain';
+  return `<ul ${attrs('list', p)}${plain ? '' : ' data-ui="pick" data-current="true"'}>${rows
+    .map(([t, m], i) => {
+      const off = i === 1 && p.state === 'disabled';
+      const lead =
+        p.leading === 'icon'
+          ? icon('file')
+          : p.leading === 'avatar'
+            ? `<span class="ui-avatar" data-size="s">${t[0]}</span>`
+            : '';
+      const two = p.lines === 'two';
+      const code = `<span class="ui-mono">${m}</span>`;
+      const meta = `<span class="ui-list__meta">${two ? `${code} · ${listWho[i]}` : code}</span>`;
+      const why = off && plain ? UI.uid('list-why') : '';
+      const under =
+        (two ? meta : '') +
+        (off
+          ? `<span class="ui-list__reason"${why ? ` id="${why}"` : ''}>다른 사람이 고치는 중</span>`
+          : '');
+      const text = under
+        ? `<span class="ui-list__text"><span class="ui-list__title">${t}</span>${under}</span>`
+        : `<span class="ui-list__title">${t}</span>`;
+      const inner = `${lead}${text}${two ? '' : meta}`;
+      const st = i === 1 && p.state !== 'default' ? ` data-state="${p.state}"` : '';
+      return plain
+        ? `<li><div class="ui-list__row"${st}>${inner}<span class="ui-list__action">${button({ variant: 'ghost', size: 's', label: '연결' }).replace('<button', `<button aria-label="${t} 연결"${why ? ` aria-disabled="true" aria-describedby="${why}"` : ''}`)}</span></div></li>`
+        : `<li><button type="button" class="ui-list__row" data-pick${st}${off ? ` aria-disabled="true"` : ''}>${inner}${icon(off ? 'lock' : 'chevron-right', 's')}</button></li>`;
+    })
+    .join('')}</ul>`;
+};
+
 /* tabular: a short list of counts, right-aligned, with or without the class */
 const tabularList = (on: boolean) =>
   `<ul ${on ? attrs('tabular', {}, 'demo-basics-counts') : 'class="demo-basics-counts"'}>${[
@@ -175,15 +259,15 @@ export const basics: Topic = {
       en: 'Button',
       also: ['CTA', '단추'],
       keywords: ['누르는 네모', '검은 단추', '확인 취소', '실행하는 것', '저장 버튼'],
-      use: '일을 실행할 때. 주 버튼은 한 화면에 하나.',
+      use: '일을 실행할 때. 주 버튼은 한 화면에 하나. 지우기 버튼은 조용하게(danger: 빨간 글자, 보통 테두리), 빨갛게 채운 버튼(danger-filled)은 지우기를 실행하는 마지막 확인에서만.',
       diff: { link: '옮겨 가지 않고 일을 한다' },
       props: {
-        variant: ['primary', 'secondary', 'ghost', 'danger'],
+        variant: ['primary', 'secondary', 'ghost', 'danger', 'danger-filled'],
         size: ['m', 's'],
         icon: ['none', 'start', 'only'],
         state: ['default', 'hover', 'pressed', 'focus', 'disabled'],
       },
-      labels: { start: '앞에', only: '아이콘만' },
+      labels: { start: '앞에', only: '아이콘만', 'danger-filled': '위험 (채움)' },
       parts: { 글: 'label', 아이콘: 'icon' },
       slots: { children: 'label', props: ['icon'] },
       tokens: [
@@ -196,12 +280,10 @@ export const basics: Topic = {
         'color/cta-hover',
         'color/on-cta',
         'color/danger',
-        'color/danger-subtle',
         'type/body',
-        'type/label',
-        'space/1',
         'space/2',
         'space/3',
+        'space/4',
         'size/control',
         'size/control-s',
         'radius/s',
@@ -212,10 +294,13 @@ export const basics: Topic = {
         button({
           ...p,
           label: (
-            { primary: '저장', secondary: '취소', ghost: '건너뛰기', danger: '지우기' } as Record<
-              string,
-              string
-            >
+            {
+              primary: '저장',
+              secondary: '취소',
+              ghost: '건너뛰기',
+              danger: '지우기',
+              'danger-filled': '지우기',
+            } as Record<string, string>
           )[p.variant],
         }),
       stage: () =>
@@ -255,19 +340,19 @@ export const basics: Topic = {
       slots: { children: 'title', props: ['media', 'meta', 'action'] },
       tokens: [
         'color/surface',
-        'color/ground-2',
         'color/hover',
         'color/press',
         'color/ink',
+        'color/ink-2',
         'color/ink-3',
         'color/line',
-        'color/line-2',
         'color/focus',
         'type/label',
         'space/1',
         'space/2',
         'space/3',
-        'radius/m',
+        'space/4',
+        'radius/l',
         'line/hair',
         'motion/fast',
       ],
@@ -285,7 +370,7 @@ export const basics: Topic = {
         '현황판 맨 위 숫자 칸',
         '숫자 요약 상자',
       ],
-      use: '한 화면의 핵심 수치를 크게 보일 때.',
+      use: '한 화면의 핵심 수치를 크게 보일 때. 여럿을 나란히 둘 때는 숫자 줄(stat-row)에 담는다. 테두리 없는 모양(frame=none)은 숫자 줄의 띠 안이나 이미 테두리가 있는 칸 안에서 쓴다.',
       diff: {
         card: '그림 대신 숫자가 주인',
         gauge: '한도 없이 수와 변화',
@@ -296,6 +381,7 @@ export const basics: Topic = {
         tone: ['neutral', 'ok', 'danger'],
         size: ['m', 's'],
         state: ['default', 'empty'],
+        frame: ['box', 'none'],
       },
       labels: {
         delta: '변화',
@@ -305,6 +391,9 @@ export const basics: Topic = {
         ok: '좋음',
         tone: '변화의 뜻',
         danger: '나쁨',
+        frame: '테두리',
+        box: '상자',
+        'frame.none': '없음',
       },
       parts: {
         이름: 'label',
@@ -318,27 +407,61 @@ export const basics: Topic = {
       tokens: [
         'color/surface',
         'color/ink',
-        'color/ink-2',
         'color/ink-3',
         'color/line',
         'color/ok',
         'color/danger',
         'type/display',
-        'type/title',
         'type/body',
         'type/label',
         'type/small',
-        'font/mono',
+        'type/figure',
         'space/1',
         'space/2',
         'space/3',
         'space/4',
-        'radius/m',
+        'radius/l',
         'line/hair',
       ],
       render: (p) => statTile(p),
       stage: () =>
         `<div class="demo-basics-stats">${statTile({ size: 's', delta: 'up', tone: 'neutral' })}${statTile({ size: 's', delta: 'up', tone: 'danger' }, { label: '마감 지난 일', figure: '3', by: '+2', since: '어제보다', time: '오늘 09:00' })}</div>`,
+    },
+    {
+      id: 'stat-row',
+      ko: '숫자 줄',
+      en: 'Stat row',
+      also: ['지표 줄', 'KPI 줄', '숫자 띠', '통계 줄'],
+      keywords: [
+        '큰 숫자 칸이 나란히',
+        '현황판 맨 위 숫자 네 칸',
+        '가는 선으로 나뉜 숫자 띠',
+        '좁으면 두 칸씩',
+      ],
+      use: '큰 숫자 칸 여럿을 한 줄에 나란히 둘 때. 자리가 넉넉하면 한 줄, 좁으면 두 칸씩 놓이고 셋은 셋 그대로다. 화면 머리의 숫자는 따로 선 칸(tiles), 연 것 하나에 딸린 숫자는 테두리 하나에 가는 선으로 나뉜 띠(strip)로.',
+      diff: {
+        'stat-tile': '칸 하나가 아니라 여러 칸의 자리',
+        'key-value-list': '필드가 아니라 견주는 숫자',
+        table: '줄과 열이 아니라 숫자 몇 개',
+      },
+      props: { type: ['tiles', 'strip'], columns: ['auto', '2', '3', '4'] },
+      labels: {
+        type: '모양',
+        tiles: '따로 선 칸',
+        strip: '한 띠',
+        columns: '한 줄에',
+        auto: '자리에 맞게',
+        '2': '둘',
+        '3': '셋',
+        '4': '넷',
+      },
+      parts: { 칸: 'tile' },
+      slots: { children: 'tile' },
+      tokens: ['color/surface', 'color/line', 'space/3', 'radius/m', 'line/hair'],
+      wide: true,
+      render: (p) => statRow(p),
+      /* the cell shows a piece: the strip of three figures */
+      stage: () => statRow({ type: 'strip' }),
     },
     {
       id: 'list',
@@ -381,53 +504,29 @@ export const basics: Topic = {
         'color/hover',
         'color/press',
         'color/selected',
+        'color/ink',
+        'color/ink-2',
         'color/ink-3',
         'color/ink-4',
-        'type/label',
         'type/small',
-        'font/mono',
         'space/1',
         'space/2',
-        'size/control',
+        'space/3',
         'size/control-s',
+        'size/row',
         'radius/s',
+        'motion/fast',
       ],
       wide: true,
       /* a row that cannot be chosen stays focusable (aria-disabled, not disabled); its reason is inside the row, so it
          is read with it. A plain row is not a button, so the action at its end is a button of its own, never one
          inside another; when that row cannot be chosen, its action is what says so (aria-disabled, described by the
          reason), since a div is not something that can be unavailable. With two lines the meta goes under the title,
-         inside the text with the reason, and may be long (who changed it, when). */
-      render: (p) => {
-        const plain = p.row === 'plain';
-        return `<ul ${attrs('list', p)}${plain ? '' : ' data-ui="pick" data-current="true"'}>${listRows
-          .map(([t, m], i) => {
-            const off = i === 1 && p.state === 'disabled';
-            const lead =
-              p.leading === 'icon'
-                ? icon('file')
-                : p.leading === 'avatar'
-                  ? `<span class="ui-avatar" data-size="s">${t[0]}</span>`
-                  : '';
-            const two = p.lines === 'two';
-            const meta = `<span class="ui-list__meta">${two ? `${m} · ${listWho[i]}` : m}</span>`;
-            const why = off && plain ? UI.uid('list-why') : '';
-            const under =
-              (two ? meta : '') +
-              (off
-                ? `<span class="ui-list__reason"${why ? ` id="${why}"` : ''}>다른 사람이 고치는 중</span>`
-                : '');
-            const text = under
-              ? `<span class="ui-list__text"><span class="ui-list__title">${t}</span>${under}</span>`
-              : `<span class="ui-list__title">${t}</span>`;
-            const inner = `${lead}${text}${two ? '' : meta}`;
-            const st = i === 1 && p.state !== 'default' ? ` data-state="${p.state}"` : '';
-            return plain
-              ? `<li><div class="ui-list__row"${st}>${inner}<span class="ui-list__action">${button({ variant: 'ghost', size: 's', label: '연결' }).replace('<button', `<button aria-label="${t} 연결"${why ? ` aria-disabled="true" aria-describedby="${why}"` : ''}`)}</span></div></li>`
-              : `<li><button type="button" class="ui-list__row" data-pick${st}${off ? ` aria-disabled="true"` : ''}>${inner}${icon(off ? 'lock' : 'chevron-right', 's')}</button></li>`;
-          })
-          .join('')}</ul>`;
-      },
+         inside the text with the reason, and may be long (who changed it, when). The meta is in the text face; the
+         drawing's code in it carries ui-mono. */
+      render: (p) => list(p),
+      /* the cell shows the rows set close, so three fit it */
+      stage: (p) => list({ ...p, density: 'compact' }),
     },
     {
       id: 'table',
@@ -435,7 +534,7 @@ export const basics: Topic = {
       en: 'Table',
       also: ['표', '데이터 그리드'],
       keywords: ['가로세로 칸', '엑셀 같은 표', '머리줄을 누르면 정렬'],
-      use: '여러 값을 가로세로로 견줄 때. 금액 표의 마지막 합계는 합계 줄(tfoot)로 둔다. 줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다. 휴대폰처럼 좁아 옆으로 밀리는 표는 첫 열(줄 이름)을 고정하고, 옆으로 더 있는 쪽 끝에 표시가 선다.',
+      use: '여러 값을 가로세로로 견줄 때. 금액 표의 마지막 합계는 합계 줄(tfoot)로 둔다. 줄을 눌러 그 줄의 것을 열 수 있으면 줄 이름(th scope=row) 안에 링크나 버튼을 두어 키보드로도 열게 한다. 줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다. 휴대폰처럼 좁아 옆으로 밀리는 표는 첫 열(줄 이름)을 고정하고, 옆으로 더 있는 쪽 끝에 표시가 선다.',
       props: {
         density: ['regular', 'compact'],
         state: ['default', 'hover', 'selected'],
@@ -460,21 +559,22 @@ export const basics: Topic = {
       slots: { children: 'row', props: ['header-row', 'total-row'] },
       tokens: [
         'color/surface',
-        'color/ground-2',
         'color/hover',
+        'color/press',
         'color/selected',
         'color/ink',
         'color/ink-3',
-        'color/ink-4',
         'color/line',
+        'type/body',
         'type/label',
-        'font/sans',
-        'font/mono',
-        'space/1',
-        'space/2',
+        'space/3',
+        'size/control-s',
+        'size/row',
         'size/hit-touch',
         'radius/s',
+        'radius/m',
         'line/hair',
+        'motion/fast',
       ],
       wide: true,
       render: (p) =>
@@ -486,9 +586,11 @@ export const basics: Topic = {
           .join(
             '',
           )}</tbody>${p.total === 'true' ? `<tfoot><tr><th scope="row">합계</th><td data-type="num">${tableRows.reduce((n, r) => n + (r[1] as number), 0)}</td><td></td></tr></tfoot>` : ''}</table></div>`,
-      /* on a phone: the first column stays while the rest scroll under it, and the edge that has more shows it */
+      /* on a phone: the first column stays while the rest scroll under it, and the edge that has more shows it. The
+         cell shows a piece: two rows, set close */
       stage: () =>
-        `<div class="demo-basics-narrow"><div class="ui-table-wrap" data-pin="first" data-ui="table-scroll"><table ${attrs('table', { pin: 'first' })} data-ui="table-sort"><thead><tr>${['항목', '수량', '상태', '담당', '마감'].map((h, i) => `<th${i === 1 ? ' data-type="num"' : ''}><button type="button">${h}</button></th>`).join('')}</tr></thead><tbody>${tableWide
+        `<div class="demo-basics-narrow"><div class="ui-table-wrap" data-pin="first" data-ui="table-scroll"><table ${attrs('table', { pin: 'first', density: 'compact' })} data-ui="table-sort"><thead><tr>${['항목', '수량', '상태', '담당', '마감'].map((h, i) => `<th${i === 1 ? ' data-type="num"' : ''}><button type="button">${h}</button></th>`).join('')}</tr></thead><tbody>${tableWide
+          .slice(0, 2)
           .map(
             (r) =>
               `<tr>${r.map((v, i) => `<td${i === 1 ? ' data-type="num"' : ''}>${v}</td>`).join('')}</tr>`,
@@ -506,7 +608,7 @@ export const basics: Topic = {
         '값이 한 줄로 맞춰진 목록',
         '빈 값은 줄표',
       ],
-      use: '한 가지의 여러 필드를 이름과 값으로 보일 때.',
+      use: '한 가지의 여러 필드를 이름과 값으로 보일 때. 필드가 많고 자리가 넓으면 두 단으로(columns=2): 첫 단을 위에서 아래로 읽고 다음 단으로 넘어가며, 목록이 좁아지면 같은 순서의 한 단이 된다. 서로 이어지는 필드(사람끼리, 사실끼리)를 순서대로 두면 한 단에 모인다.',
       diff: {
         table: '여러 가지가 아니라 한 가지의 필드',
         list: '누르는 줄이 아니라 읽는 값',
@@ -516,8 +618,17 @@ export const basics: Topic = {
         align: ['start', 'end'],
         rules: ['hair', 'none'],
         density: ['regular', 'compact'],
+        columns: ['1', '2'],
       },
-      labels: { rules: '구분선', hair: '가는 선', regular: '보통', compact: '촘촘히' },
+      labels: {
+        rules: '구분선',
+        hair: '가는 선',
+        regular: '보통',
+        compact: '촘촘히',
+        columns: '단',
+        '1': '한 단',
+        '2': '두 단',
+      },
       parts: { 줄: 'row', 이름: 'key', 값: 'value' },
       /* slots: none; the rows come from a data prop, each with its name and value */
       slots: {},
@@ -525,13 +636,14 @@ export const basics: Topic = {
         'color/ink',
         'color/ink-3',
         'color/line',
-        'type/label',
-        'space/1',
+        'type/body',
         'space/4',
         'size/control-s',
         'line/hair',
       ],
       render: (p) => keyValueList(p),
+      /* the cell shows a piece: a code, a figure and an empty value */
+      stage: (p) => keyValueList(p, [kvRows[0]!, kvRows[1]!, kvRows[3]!]),
     },
     {
       id: 'accordion',
@@ -584,7 +696,6 @@ export const basics: Topic = {
       slots: { children: 'label' },
       tokens: [
         'color/surface',
-        'color/ground-2',
         'color/hover',
         'color/press',
         'color/ink',
@@ -594,6 +705,8 @@ export const basics: Topic = {
         'type/label',
         'type/small',
         'space/1',
+        'space/2',
+        'space/3',
         'size/control-s',
         'radius/s',
         'radius/pill',
@@ -624,13 +737,17 @@ export const basics: Topic = {
       parts: { 표지: 'sign', 글: 'label' },
       slots: { children: 'label' },
       tokens: [
-        'color/ground-2',
-        'color/ink-2',
+        'color/hover',
+        'color/ink',
+        'color/ink-3',
+        'color/line',
         'color/ok',
         'color/warn',
         'color/danger',
         'color/info',
         'type/small',
+        'space/1',
+        'space/2',
         'radius/pill',
         'line/hair',
       ],
@@ -661,13 +778,16 @@ export const basics: Topic = {
       parts: { 표지: 'sign', 글: 'label' },
       slots: { children: 'label' },
       tokens: [
-        'color/ground-2',
-        'color/ink-2',
+        'color/ink',
+        'color/ink-3',
+        'color/line',
         'color/ok',
         'color/warn',
         'color/danger',
         'color/info',
         'type/small',
+        'space/1',
+        'space/2',
         'radius/pill',
         'line/hair',
       ],
@@ -712,6 +832,7 @@ export const basics: Topic = {
       tokens: [
         'color/surface',
         'color/hover',
+        'color/press',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
@@ -722,8 +843,7 @@ export const basics: Topic = {
         'color/info',
         'type/label',
         'type/small',
-        'font/mono',
-        'space/1',
+        'space/3',
         'size/control-s',
         'radius/pill',
         'line/hair',
@@ -755,14 +875,14 @@ export const basics: Topic = {
       slots: { children: 'initial' },
       tokens: [
         'color/surface',
-        'color/ground-2',
-        'color/ink-2',
+        'color/hover',
+        'color/ink',
         'color/line',
         'color/cta',
         'color/on-cta',
         'color/ok',
         'type/title',
-        'type/label',
+        'type/body',
         'type/small',
         'radius/pill',
         'line/hair',
@@ -770,7 +890,56 @@ export const basics: Topic = {
       render: (p) =>
         `<span ${attrs('avatar', p)}>${p.type === 'icon' ? icon('user') : '김'}</span>`,
       stage: () =>
-        `<span class="demo-basics-person"><span class="ui-avatar" data-status="online">김</span><span><b>김설계</b><span>건축가</span></span></span><span class="ui-avatar-group"><span class="ui-avatar" data-tone="solid">이</span><span class="ui-avatar">박</span><span class="ui-avatar ui-mono">+3</span></span>`,
+        `<span class="demo-basics-person"><span class="ui-avatar" data-status="online">김</span><span><b>김설계</b><span>건축가</span></span></span><span class="ui-avatar-group"><span class="ui-avatar" data-tone="solid">이</span><span class="ui-avatar">박</span><span class="ui-avatar ui-tabular">+3</span></span>`,
+    },
+    {
+      id: 'person',
+      ko: '사람',
+      en: 'Person',
+      also: ['담당자', '사용자 칩', '이름표', '프로필 줄'],
+      keywords: [
+        '동그란 얼굴 옆에 이름',
+        '이름 아래 역할',
+        '담당자 표시',
+        '여러 사람이 이름과 함께 나란히',
+      ],
+      use: '사람을 얼굴과 이름으로 보일 때. 자리가 있으면 역할도 붙인다. 표의 칸이나 한 줄 안에서는 옆으로(inline), 옆 메뉴의 발이나 댓글 머리에서는 이름 아래 역할로(stack). 여러 사람은 얼굴을 겹치지 않고 저마다 이름과 함께 나란히 둔다(ui-person-group).',
+      diff: {
+        avatar: '얼굴만이 아니라 이름이 함께',
+        'collaborator-avatars': '겹친 얼굴 묶음이 아니라 이름이 다 보인다',
+        chip: '누르는 것이 아니라 사람 표시',
+      },
+      props: { size: ['m', 's'], role: ['shown', 'hidden'], layout: ['inline', 'stack'] },
+      labels: {
+        role: '역할',
+        shown: '보이기',
+        hidden: '숨기기',
+        layout: '놓임',
+        inline: '옆으로',
+        stack: '이름 아래 역할',
+      },
+      parts: {
+        얼굴: 'avatar',
+        '글 묶음': 'text',
+        이름: 'name',
+        역할: 'role',
+        '여러 사람': 'group',
+      },
+      slots: { children: 'name', props: ['avatar', 'role'] },
+      tokens: [
+        'color/ink',
+        'color/ink-3',
+        'type/body',
+        'type/label',
+        'type/small',
+        'space/1',
+        'space/2',
+        'space/3',
+      ],
+      render: (p) => person(p),
+      /* one person with the role under the name, then two side by side, each with the name */
+      stage: () =>
+        `<div class="demo-basics-stack">${person({ layout: 'stack' })}<span class="ui-person-group">${person({ role: 'hidden' }, people[1])}${person({ role: 'hidden' }, people[2])}</span></div>`,
     },
     {
       id: 'divider',

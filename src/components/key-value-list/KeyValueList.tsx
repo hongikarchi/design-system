@@ -11,7 +11,7 @@ export interface KeyValueRow {
   label: ReactNode;
   /** The value. Left out or empty, it is written as a dash, so a missing field reads as missing. */
   value?: ReactNode;
-  /** Set the value in mono (a code, a scale, a date). */
+  /** Set the value in mono: for a code or an identifier only (a scale or a date is a figure, in the text face). */
   mono?: boolean;
 }
 
@@ -23,6 +23,9 @@ export interface KeyValueListProps extends Omit<HTMLAttributes<HTMLDListElement>
   /** A hair line between rows, or none. */
   rules?: 'hair' | 'none';
   density?: 'regular' | 'compact';
+  /** `2`: two columns where the list itself is wide enough, read down the first and then down the second; one
+      column in the same order where it is narrow. The later half of the fields is the second column's. */
+  columns?: '1' | '2';
   /** The fields, top to bottom. */
   items: KeyValueRow[];
 }
@@ -33,6 +36,7 @@ export function KeyValueList({
   align = 'start',
   rules = 'hair',
   density = 'regular',
+  columns = '1',
   items,
   className,
   ...rest
@@ -40,13 +44,17 @@ export function KeyValueList({
   return (
     <dl
       className={cx('ui-key-value-list', className)}
-      {...dataProps({ align, rules, density })}
+      {...dataProps({ align, rules, density, columns })}
       {...rest}
     >
       {items.map(({ id, label, value, mono }, i) => {
         const empty = isEmpty(value);
         return (
-          <div key={id ?? String(i)} className="ui-key-value-list__row">
+          <div
+            key={id ?? String(i)}
+            className="ui-key-value-list__row"
+            {...(columns === '2' && i >= Math.ceil(items.length / 2) ? { 'data-column': '2' } : {})}
+          >
             <dt className="ui-key-value-list__key">{label}</dt>
             <dd
               className={cx('ui-key-value-list__value', mono && !empty && 'ui-mono')}

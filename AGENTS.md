@@ -12,7 +12,7 @@ design-system is the office's design system: three systems that share one value 
 | Which common skills the project uses, and their values | `SKILLS.md` |
 | What it is, for people | `README.md` |
 
-This repository is public: the user made it public on 2026-12-11 to share it, and chose to keep it so with `main` unprotected. On 2026-12-10 the user decided that the look and the components are taken from the office's own finished work (its application for the UI system; its proposal documents and its deck for the layout and drawing systems), not invented here. On 2026-12-14 the user decided that AI design tools may raise the finish of that base and develop it later, with each change shown before and after and picked by the user (`docs/adr/ADR-007-ai-tools-for-the-preset.md`). Nothing of a client's identity is carried in.
+This repository is public: the user made it public on 2026-12-11 to share it, and chose to keep it so with `main` unprotected. On 2026-12-10 the user decided that the look and the components are taken from the office's own finished work, not invented here; for the layout and drawing systems that still holds (the office's proposal documents and its deck). For the UI system the user decided on 2026-12-14, after a blind comparison in which that look came last, that the base is the direction of shadcn/ui (MIT; its notice is `src/lib/ui/LICENSES/shadcn-ui.txt`), built as this system's own values and parts, composed and polished with AI tools, each change shown before and after and picked by the user (`docs/adr/ADR-007-ai-tools-for-the-preset.md`, issue #251). Nothing of a client's identity is carried in.
 
 ## What is worked on here
 
@@ -35,6 +35,7 @@ Each line is its own track with its own issues and branches.
 - The user's current request comes first.
 - Concept and references come before building. Show the user a screen only with its real pictures in place.
 - Every text on a screen needs a reason; what each screen shows at which level is agreed with references before building (the per-screen table in `docs/making-a-page.md`).
+- No band, bar or ornament that only repeats a number shown beside it (the share of each status drawn over a list of counts): a count lives in its filter, its tab or its tile.
 - A page is built from templates and components only, with no page-specific layout code; a gap is fixed in the system.
 - No Figma library file is kept; Figma is generated on demand from the registry (`src/lib/catalog/catalog.json`, `public/figma/`).
 - A project's content (its name, client, pictures, facts) lives only under `examples/<project>/`. Components and the reference name no project.

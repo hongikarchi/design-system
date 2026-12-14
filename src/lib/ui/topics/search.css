@@ -5,7 +5,9 @@
 
 /* ===== search-bar · 검색창 =====
    Figma: Search / Search bar   State=Default|Hover|Focus|Filled|Disabled  Shape=Box|Pill
-   The field is .ui-input: caret only when focused, a darker hairline, no ring.
+   The field (.ui-input) with a quiet magnifier inside its start and, once it holds
+   a word, a small ghost button to clear it inside its end. Focused, the field takes its edge and ring in the focus
+   grey as every field does.
    No flex grow: in a column it keeps its own height; in a row its full width shrinks to the room left by siblings
    that keep their size (buttons, or flex: none beside it). */
 .ui-search-bar {
@@ -17,7 +19,7 @@
 }
 .ui-search-bar > .ui-icon {
   position: absolute;
-  left: var(--space-2);
+  left: 0.625rem;
   width: 1rem;
   height: 1rem;
   color: var(--color-ink-3);
@@ -25,7 +27,7 @@
   transition: color var(--motion-fast);
 }
 .ui-search-bar > .ui-input {
-  padding: 0 1.75rem 0 1.875rem;
+  padding: 0 2rem 0 2.125rem;
   appearance: none;
   -webkit-appearance: none;
 }
@@ -37,39 +39,28 @@
   display: none;
 }
 .ui-search-bar:has(.ui-search-bar__count:not(:empty)) > .ui-input {
-  padding-right: 4.25rem;
-}
-.ui-search-bar:focus-within > .ui-input,
-.ui-search-bar[data-state='focus'] > .ui-input {
-  border-color: var(--color-ink-4);
+  padding-right: 4.5rem;
 }
 .ui-search-bar:focus-within > .ui-icon,
 .ui-search-bar[data-state='focus'] > .ui-icon,
 .ui-search-bar[data-state='filled'] > .ui-icon {
   color: var(--color-ink);
 }
-.ui-search-bar[data-state='focus'] {
-  outline: 0;
-}
 .ui-search-bar[data-state='disabled'] > .ui-icon {
   color: var(--color-ink-4);
 }
-.ui-search-bar[data-state='disabled'] > .ui-input::placeholder {
-  color: var(--color-ink-4);
-}
 .ui-search-bar[data-shape='pill'] > .ui-input {
-  padding-left: 2rem;
+  padding-left: 2.25rem;
   border-radius: var(--radius-pill);
 }
 .ui-search-bar[data-shape='pill'] > .ui-icon {
-  left: 0.625rem;
+  left: 0.75rem;
 }
 .ui-search-bar__count {
   position: absolute;
-  right: 1.875rem;
-  font-family: var(--font-mono);
-  letter-spacing: 0;
+  right: 2.125rem;
   font-size: var(--type-small);
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink-3);
   pointer-events: none;
 }
@@ -78,17 +69,17 @@
 }
 .ui-search-bar__clear {
   position: absolute;
-  right: 0.1875rem;
+  right: 0.375rem;
   display: grid;
   place-items: center;
   width: 1.5rem;
   height: 1.5rem;
-  border-radius: calc(var(--radius-s) - 2px);
+  border-radius: var(--radius-s);
   color: var(--color-ink-3);
 }
 .ui-search-bar__clear .ui-icon {
-  width: 0.75rem;
-  height: 0.75rem;
+  width: 0.875rem;
+  height: 0.875rem;
 }
 .ui-search-bar[data-shape='pill'] .ui-search-bar__clear {
   border-radius: var(--radius-pill);
@@ -101,7 +92,7 @@
   background: var(--color-press);
 }
 .ui-search-bar__clear:focus-visible {
-  outline-offset: -2px;
+  outline-offset: -0.125rem;
 }
 
 /* ===== autocomplete · 자동완성 =====

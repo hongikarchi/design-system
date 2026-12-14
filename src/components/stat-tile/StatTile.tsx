@@ -14,11 +14,14 @@ export interface StatTileProps extends HTMLAttributes<HTMLDivElement> {
   size?: 'm' | 's';
   /** `empty`: nothing counted yet; the figure is a dash, and the unit and the change are left out. */
   state?: 'default' | 'empty';
+  /** `none`: no box of its own (no edge, ground or corners), for a tile inside a box that is already drawn, such as
+      the strip of a StatRow. */
+  frame?: 'box' | 'none';
   /** The figure's name. */
   label?: ReactNode;
   /** The unit after the figure (건, 장, %). */
   unit?: ReactNode;
-  /** The amount of the change (`+12`), set in mono after the arrow; without it no change is shown. */
+  /** The amount of the change (`+12`), set in tabular figures after the arrow; without it no change is shown. */
   deltaContent?: ReactNode;
   /** What the change is measured against (지난주보다). */
   since?: ReactNode;
@@ -38,6 +41,7 @@ export function StatTile({
   tone = 'neutral',
   size = 'm',
   state = 'default',
+  frame = 'box',
   label,
   unit,
   deltaContent,
@@ -53,7 +57,7 @@ export function StatTile({
   return (
     <div
       className={cx('ui-stat-tile', className)}
-      {...dataProps({ delta, tone, size, state })}
+      {...dataProps({ delta, tone, size, state, frame })}
       {...rest}
     >
       <span className="ui-stat-tile__label">{label}</span>
@@ -64,7 +68,7 @@ export function StatTile({
       {!empty && sign && deltaContent != null && (
         <span className="ui-stat-tile__delta">
           {uiIcon(sign)}
-          <b className="ui-mono">{deltaContent}</b>
+          <b className="ui-tabular">{deltaContent}</b>
           {since != null && (
             <>
               {' '}

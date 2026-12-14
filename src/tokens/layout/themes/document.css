@@ -25,6 +25,7 @@
   --color-accent-muted: var(--raw-doc-accent-soft);
   --font-sans: var(--raw-font-sans);
   --font-mono: var(--raw-font-mono);
+  --type-tracking: var(--raw-doc-tracking);
   --radius-pill: 999px;
   --line-hair: var(--raw-doc-rule);
   --line-strong: var(--raw-doc-rule-strong);
@@ -37,7 +38,7 @@
   --color-sequential-5: var(--raw-blue-35);
   --color-diverging-low-2: var(--raw-blue-49);
   --color-diverging-low-1: var(--raw-cat-11);
-  --color-diverging-mid: var(--raw-light-bg-active);
+  --color-diverging-mid: var(--raw-chart-mid-light);
   --color-diverging-high-1: var(--raw-orange-82);
   --color-diverging-high-2: var(--raw-orange-46);
 }
@@ -62,7 +63,7 @@
   --color-sequential-5: var(--raw-blue-92);
   --color-diverging-low-2: var(--raw-blue-62);
   --color-diverging-low-1: var(--raw-blue-49);
-  --color-diverging-mid: var(--raw-dark-bg-active);
+  --color-diverging-mid: var(--raw-chart-mid-dark);
   --color-diverging-high-1: var(--raw-orange-49);
   --color-diverging-high-2: var(--raw-orange-62);
 }

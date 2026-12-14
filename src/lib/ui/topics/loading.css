@@ -283,7 +283,11 @@
 /* ===== button-loading · 버튼 로딩 =====
    Figma: Loading / Button loading   Type=Replace|Inline  State=Default|Loading|Success  Variant=Primary|Secondary|Danger
    Three layers share one cell of the button, so it keeps its width while they swap. The colours are the
-   button's own (basics.css, .ui-button[data-variant]); the spinner and the tick take the text colour. */
+   button's own (basics.css, .ui-button[data-variant]); the spinner and the tick take the text colour. The spinner is
+   an open arc an icon wide, with no track. While it waits the button is dimmed as a disabled one is.
+   Variant=Danger stays the filled red button (the button's Danger filled, drawn by the same rule in basics.css): a
+   button that waits on a deletion is the final confirmation's button while it writes, never the quiet delete
+   button of a row. */
 .ui-button.ui-button-loading {
   display: inline-grid;
   place-items: center;
@@ -298,7 +302,7 @@
     transform var(--motion-fast) var(--motion-ease);
 }
 .ui-button-loading[data-size='s'] > span {
-  gap: var(--space-1);
+  gap: 0.375rem;
 }
 .ui-button-loading__busy,
 .ui-button-loading__done {
@@ -306,7 +310,17 @@
   transform: scale(0.6);
 }
 .ui-button-loading__busy .ui-spinner {
+  --_d: 1rem;
+  --_w: var(--line-strong);
   color: inherit;
+}
+.ui-button-loading__busy .ui-spinner::before {
+  border-color: currentColor;
+  border-right-color: transparent;
+}
+.ui-button-loading__done > .ui-icon {
+  width: 1rem;
+  height: 1rem;
 }
 .ui-button-loading:not([data-state='loading']) .ui-spinner::before {
   animation: none;
@@ -320,11 +334,14 @@
   opacity: 1;
   transform: none;
 }
-/* while it waits and while it says "done" the button keeps its colours and stops answering */
+/* while it waits and while it says "done" the button stops answering; waiting, it is dimmed */
 .ui-button.ui-button-loading[data-state='loading'],
 .ui-button.ui-button-loading[data-state='success'] {
   pointer-events: none;
   transform: none;
+}
+.ui-button.ui-button-loading[data-state='loading'] {
+  opacity: 0.5;
 }
 
 /* ===== progressive-image · 프로그레시브 이미지 =====
