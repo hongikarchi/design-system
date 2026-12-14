@@ -16,6 +16,8 @@ export interface Needs {
   known: ReadValue[];
   /** Fonts and pictures. */
   files: Sent[];
+  /** Every file of the preset the parts read, also in the parts the project has: from the preset's root. */
+  read: Set<string>;
 }
 
 const textAt = (root: string, file: string): string => {
@@ -50,6 +52,11 @@ export function needsOf(
         if (other && !parts.includes(other) && !hasPart(other)) parts.push(other);
       }
 
+  const read = new Set(parts.flatMap((part) => part.files.map((file) => file.from)));
+  for (const from of read)
+    // grows while it is walked
+    for (const target of READ.test(from) ? imports(from) : []) read.add(target);
+
   const texts = parts.flatMap((part) => part.files.map((file) => textAt(root, file.from)));
   const all = readValues(readValueFiles(preset.layout));
   // any naming of a value counts, also in a script, and one put together there (`--color-${tone}`)
@@ -78,6 +85,7 @@ export function needsOf(
     );
   return {
     parts,
+    read,
     values: all.filter((value) => values.includes(value)),
     known: used.filter(({ name }) => hasValue(name)),
     files: [

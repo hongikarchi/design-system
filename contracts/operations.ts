@@ -116,6 +116,8 @@ export interface DiffFile {
   uncommitted?: boolean;
   /** Not text: it has no lines to show. */
   binary?: boolean;
+  /** Its bytes after the change; for a deleted file, before it. */
+  size?: number;
   /** How many lines are not in `lines`: a change of many files names its wholly new and deleted ones without them. */
   left_out?: number;
   lines: DiffLine[];
@@ -126,7 +128,8 @@ export interface Note {
       project's own content stays where the preset's differs; `comes_with`: other parts the part needs; `link_fonts`: a
       page does not load this file yet; `not_brought`: values the preset declares under a condition, whose change there is
       left out; `placeholders_go`: the web template's placeholder values are taken away; `design_doc`: this document
-      still says that no design system is set. */
+      still says that no design system is set; `other_version`: files the part reads, which the project took from
+      another version of the preset and which stay. */
   code:
     | 'css_only'
     | 'not_in_git'
@@ -135,7 +138,8 @@ export interface Note {
     | 'link_fonts'
     | 'not_brought'
     | 'placeholders_go'
-    | 'design_doc';
+    | 'design_doc'
+    | 'other_version';
   /** The sentence, in English, as an agent reads it. */
   message: string;
   /** What it names: values, files. */
@@ -153,6 +157,44 @@ export interface Preview {
   also: { values: string[]; parts: string[] };
   /** What the diff does not show. */
   notes: Note[];
+}
+/** A file of a change told without its lines: how many come and go. */
+export interface FileSummary extends Omit<DiffFile, 'lines' | 'left_out'> {
+  added: number;
+  removed: number;
+  /** Its diff as text, where a summary shows it. */
+  diff?: string;
+}
+/** `get_preview`: a change read file by file, as it was previewed. With a file as `path` its diff, a page at a time;
+    with a folder, or without `path`, the files below it, and the notes. */
+export interface PreviewPage {
+  files: FileSummary[];
+  /** The file's lines, when `path` is one. */
+  lines: DiffLine[];
+  notes: Note[];
+  /** What `from` is for the next page; null after the last. */
+  next: number | null;
+}
+/** The first step of a write as an agent gets it over MCP: told within a fixed size, whatever the change. */
+export interface PreviewSummary extends Omit<Preview, 'files' | 'notes'> {
+  total: { files: number; added: number; changed: number; deleted: number; size: number };
+  /** Every changed and deleted file, and the new ones unless they are many. */
+  files: FileSummary[];
+  /** The new files when they are many: by folder. */
+  folders: { path: string; files: number; lines: number; size: number }[];
+  notes: string[];
+  /** What of the change is not here and how to read it; null when all of it is. */
+  left_out: string | null;
+}
+/** The second step as an agent gets it: how many files were written, and which, unless they are many. */
+export interface WrittenSummary {
+  written: number;
+  files?: string[];
+}
+/** `get_preview` as an agent gets it: the lines as text. */
+export interface PreviewPageText extends Omit<PreviewPage, 'lines' | 'notes'> {
+  notes: string[];
+  diff: string;
 }
 /** The second step (`preview`: the first one's id): exactly that diff is written. */
 export interface Written {
@@ -215,6 +257,11 @@ export interface ActivityEntry {
   state: 'previewed' | 'written' | 'expired' | 'stale' | 'refused';
   /** Its diff; none for a write refused without a preview. */
   files: DiffFile[];
+}
+
+/** An entry of `list_activity` as an agent gets it: how many files; `get_preview` reads them. */
+export interface ActivitySummary extends Omit<ActivityEntry, 'files'> {
+  files: number;
 }
 
 /** The event stream. */
@@ -324,6 +371,13 @@ export interface Operations {
   list_code_parts(input: { project: string }): Promise<{ parts: CodePart[]; skipped: string[] }>;
   get_figma_variables(input: { project: string }): Promise<FigmaCollection[]>;
   list_activity(input?: { project?: string }): Promise<ActivityEntry[]>;
+  /** `preview` is the id of a preview or of an entry of `list_activity`; `from` the `next` of the page before. */
+  get_preview(input: {
+    project: string;
+    preview: string;
+    path?: string;
+    from?: number;
+  }): Promise<PreviewPage>;
 }
 export type OperationName = keyof Operations;
 

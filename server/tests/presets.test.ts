@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
+import { withImport } from '../src/preset/load-fonts.ts';
 import { BUILT_IN, openPreset } from '../src/preset/presets.ts';
 import {
   codeOf,
@@ -245,7 +246,7 @@ test('what the project has of its own stays, and the preview says where it diffe
   expect(read(root, 'src/components/button/Button.tsx')).toContain('mine');
   expect(read(root, 'src/components/button/Button.css')).toBe(SCAFFOLD_CSS);
   expect(has(root, 'src/lib/ui')).toBe(false);
-  expect(said(notes)).toMatch(/needs button\..*src\/components\/button\/Button\.tsx/);
+  expect(said(notes)).toMatch(/files of button\..*src\/components\/button\/Button\.tsx/);
   const ui = await commit('create_part', { ...PART, part: 'lib/ui' });
   expect(said(ui.notes)).toContain("--color-ink (#00ff00; the preset's is #121212)");
   const css = read(root, 'src/tokens/tokens.css');
@@ -330,4 +331,58 @@ test('a preset goes into a folder with no layout, and one taken as it stood is m
   await commit('create_design_system', { preset: 'small' });
   expect(read(root, 'src/lib/ui/cx.ts')).toBe('changed\n');
   expect(JSON.parse(read(root, 'design-system.json')).source.uncommitted).toBe(true);
+});
+
+const VITE = { 'package.json': '{ "devDependencies": { "vite": "8.0.0" } }\n' };
+const IMPORT = `@import '/fonts/fonts.css';`;
+
+test('in a Vite project a part brings the line that loads its fonts, once', async () => {
+  const { root, commit } = setUp({ ...FRESH, ...VITE });
+  await commit('create_design_system', {});
+  const { notes } = await commit('create_part', PART);
+  expect(notes.map((note) => note.code)).toEqual(['comes_with']);
+  const css = read(root, 'src/tokens/tokens.css');
+  expect(css).toMatch(/^\/\*[^\n]*\*\/\n@import '\/fonts\/fonts\.css';\n\n:root \{/);
+  await commit('create_part', { ...PART, part: 'tag' });
+  expect(read(root, 'src/tokens/tokens.css').split(IMPORT)).toHaveLength(2);
+});
+
+test('fonts a page loads already are not loaded twice', async () => {
+  const { root, commit } = setUp({
+    ...VITE,
+    'src/tokens/tokens.css': ':root {\n}\n',
+    'index.html': '<link rel="stylesheet" href="/fonts/fonts.css" />\n',
+  });
+  const { notes } = await commit('create_part', PART);
+  expect(read(root, 'src/tokens/tokens.css')).not.toContain('@import');
+  expect(notes.map((note) => note.code)).toEqual(['comes_with']);
+});
+
+test('the import stands before every rule, whatever the file begins with', () => {
+  const css = (text: string): string => withImport(text, '/fonts/fonts.css');
+  expect(css(':root {}\n')).toBe(`${IMPORT}\n\n:root {}\n`);
+  expect(css("@charset 'utf-8';\n/* a */\n\n:root {}\n")).toBe(
+    `@charset 'utf-8';\n/* a */\n${IMPORT}\n\n:root {}\n`,
+  );
+  expect(css("/* a */\r\n@import './b.css';\r\n")).toBe(
+    `/* a */\r\n${IMPORT}\r\n@import './b.css';\r\n`,
+  );
+});
+
+test('files taken from another version are told apart from those the project changed', async () => {
+  const { root, presetRoot, commit } = setUp();
+  await commit('create_design_system', {});
+  await commit('create_part', PART);
+  write(presetRoot, {
+    'src/lib/ui/cx.ts': 'newer\n',
+    'src/lib/ui/ui.css': '.newer { color: red }\n',
+  });
+  write(root, { 'src/lib/ui/ui.css': '/* by hand */\n' });
+  fs.rmSync(path.join(root, 'src/components/button'), { recursive: true });
+  const { notes } = await commit('create_part', PART);
+  expect(notes.map(({ code, list }) => [code, list])).toEqual([
+    ['kept', ['src/lib/ui/ui.css']],
+    ['other_version', ['src/lib/ui/cx.ts']],
+  ]);
+  expect(read(root, 'src/lib/ui/cx.ts')).not.toBe('newer\n');
 });

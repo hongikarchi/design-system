@@ -18,6 +18,8 @@ export interface Operation {
   description: string;
   input: z.ZodObject;
   readOnly: boolean;
+  /** Whether it writes into a project, in the two steps of write/writes.ts. */
+  writes: boolean;
   run(call: Call, input: Record<string, unknown>): Promise<unknown>;
 }
 
@@ -50,6 +52,7 @@ export function defineOperation<N extends OperationName, S extends Shape>(operat
     description: description + before(input),
     input: z.strictObject(input),
     readOnly: !changesList,
+    writes: false,
     run: async (call, given) => run(call, given as Input<S>),
   };
 }
@@ -71,8 +74,8 @@ export function defineWrite<N extends OperationName, S extends Shape>(operation:
     description:
       description +
       before({ project, ...input }) +
-      ` Takes two calls: ${name} with \`dry_run: true\` gives the diff and a \`preview\` id and writes nothing; show the` +
-      ' diff, then call it again with the same input and that `preview` to write exactly that diff.',
+      ` Takes two calls: ${name} with \`dry_run: true\` gives the change and a \`preview\` id and writes nothing; show` +
+      ' the change, and say what `left_out` says is missing from it (get_preview reads that), then call it again with the same input and that `preview` to write exactly that diff.',
     input: z.strictObject({
       project,
       ...input,
@@ -80,6 +83,7 @@ export function defineWrite<N extends OperationName, S extends Shape>(operation:
       preview: z.string().optional().describe('The id the dry run gave: write that diff.'),
     }),
     readOnly: false,
+    writes: true,
     async run(call, given) {
       const open = await openProject(call.program.projects, given.project as string);
       return call.program.writes.run({

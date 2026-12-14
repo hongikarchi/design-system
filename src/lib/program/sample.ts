@@ -917,6 +917,22 @@ export const sampleApi: Api = {
       .filter((e) => !input?.project || e.project === input.project)
       .map((e) => ({ ...e }));
   },
+  async get_preview({ preview, path }) {
+    const files = activity.find((e) => e.id === preview)?.files ?? [];
+    const lines = files.find((f) => f.path === path)?.lines ?? [];
+    const count = (f: DiffFile, kind: string) => f.lines.filter((l) => l.kind === kind).length;
+    return {
+      files: files
+        .filter((f) => !path || f.path === path || f.path.startsWith(path + '/'))
+        .map((f) => {
+          const { lines: _, left_out: __, ...row } = f;
+          return { ...row, added: count(f, 'add'), removed: count(f, 'del') };
+        }),
+      lines,
+      notes: [],
+      next: null,
+    };
+  },
   events(listen) {
     listeners.add(listen);
     const later = () => {

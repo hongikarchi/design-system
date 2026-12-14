@@ -117,10 +117,24 @@ export const updateProjectMap = defineWrite({
   },
 });
 
+export const getPreview = defineOperation({
+  name: 'get_preview',
+  description:
+    "Reads a previewed change file by file, also one written or expired: with a file as `path` that file's whole diff, a page at a time; with a folder, or without `path`, the files there with their counts, and the notes. For what a preview's `left_out` says it does not show.",
+  input: {
+    project,
+    preview: z.string().describe('The id of a preview, or of an entry of list_activity.'),
+    path: z.string().optional().describe('A file or folder of the change.'),
+    from: z.int().min(0).optional().describe('The `next` of the page before.'),
+  },
+  run: ({ program }, input) =>
+    program.writes.page(input.project, input.preview, input.path, input.from),
+});
+
 export const listActivity = defineOperation({
   name: 'list_activity',
   description:
-    'Lists the previews and writes since the program started, newest first, each with its project, operation, source (the screen or an agent), state and diff.',
+    'Lists the previews and writes since the program started, newest first, each with its project, operation, source (the screen or an agent), state and changed files.',
   input: { project: z.string().optional().describe("Only this project's.") },
   run: ({ program }, input) => program.writes.activity(input.project),
 });

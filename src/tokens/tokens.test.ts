@@ -9,10 +9,13 @@ const files = import.meta.glob<string>('./*/**/*.css', {
   eager: true,
 });
 const imported = [...entry.matchAll(/@import\s+'([^']+)'/g)].map((m) => m[1] ?? '');
+const local = imported.filter((path) => path.startsWith('.'));
 const paths = (groups: TokenGroup[]): string[] => groups.flatMap((g) => g.items.map((t) => t.path));
 
-test('tokens.css imports every value file once', () => {
-  expect([...imported].sort()).toEqual(Object.keys(files).sort());
+test('tokens.css imports the fonts and every value file once', () => {
+  expect(imported[0]).toBe('/fonts/fonts.css');
+  expect(imported).toHaveLength(local.length + 1);
+  expect([...local].sort()).toEqual(Object.keys(files).sort());
 });
 
 test('every role of tokens.ts is declared in a value file', () => {

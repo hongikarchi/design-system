@@ -63,7 +63,9 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
   - A part the project already has is kept too, and so is any file of its own where the preset has another; the preview's notes list the ones that differ. Only what the web template left as a stand-in (its button, its empty `.gitkeep` files) gives way.
   - A value comes with its declarations under every theme, into the value file "Where a new value goes" names; in a mapped project with several, `create_part` takes `file` too.
   - A part lands where the web template has it (`src/components/<name>/`, `src/lib/<name>/`, fonts and pictures under `public/`), in a mapped project as well, since the parts find each other by those paths; its entries are then added to the project's `design-system.map.json`.
-  - What lies outside the places of a design system is not written: that the page must load the fonts' stylesheet, or that `docs/DESIGN.md` still says no design system is set, is a note of the preview.
+  - The fonts are loaded without a hand edit: where nothing of the project loads their stylesheet yet, the value file the part's values go into imports it by its served address (`@import '/fonts/fonts.css'`, before every rule), and the first preset's `src/tokens/tokens.css` does so itself. This holds in a project built by Vite, which the web template is; its build then holds the font files twice, once as served and once for the stylesheet, and a page loads one of them. In another project it is a note of the preview.
+  - A shared file the part reads may be in the project from another version of the preset. It stays, since bringing a newer version is not decided (issue #56), and a note names it: the part may then lack its look or fail its test.
+  - What lies outside the places of a design system is not written: that `docs/DESIGN.md` still says no design system is set is a note of the preview.
 - A preset's parts are what its map names under `components` and `lib` ("Values and parts"). In the first preset these are one part per React component (`src/components/<name>/`, ADR-005) and the four systems of `src/lib/` (`ui`, `drawing`, `layout`, `templates`), which are taken whole. A map may also send single files of a `lib` folder (the first preset's `src/lib/catalog/markup.*`, which the components' tests read): they come with the parts that import them and are not offered as a part. A preset may also carry its catalogue (the first preset's `src/lib/catalog/catalog.json`): per item, its system, its kind, its variants and its markup. `get_preset` returns it with the parts, and says for each item which part brings it: its own component, or the system it belongs to.
 - Making a new preset, sharing it between PCs, and bringing a preset's newer version into a project are not specified: issue #56.
 
@@ -79,6 +81,8 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 - **Every write is shown before it is written.** Each operation that writes into a project's root runs in two steps:
   1. With `dry_run: true` it returns the change as a diff, the branch it would be written on, which of those files have changes not yet committed, and a `preview` id. Nothing is written.
      A change of more than 20 files (a whole preset) names its wholly new and deleted files with how many lines each has, without the lines; a file of the project that changes is always shown with its lines.
+     `get_preview` reads any file of a change in full, a page at a time, for as long as the activity holds it.
+     Over MCP the change is told within about 40,000 characters, since a conversation cannot hold more: how many files and bytes in total; every changed and deleted file with its count of lines; new files one by one up to 60, else by folder; the diffs as text, up to 8,000 characters of a file and 24,000 in all, what changes in the project's own files first. `left_out` says in a sentence what is missing and that `get_preview` reads it; the agent says so when it shows the change. The second step answers how many files were written, and `list_activity` how many files each entry has. What is written is the whole preview, never only what the summary showed.
   2. Called again with that `preview` id and the same input, it writes exactly that diff.
 - A write refuses, and writes nothing:
   - without a `preview` id (`preview_required`);
@@ -120,7 +124,7 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 
 The program's screen and its MCP server use the same API, served on this PC only (ADR-004 names the address and port). Each MCP tool wraps one API operation of the same name. `project` is a linked project's id, `preset` a preset's id. Every operation that writes into a project's root takes `dry_run` and `preview` ("Writing").
 
-- An operation is called with `POST /api/v1/<its name>`, its input a JSON object; the MCP server is at `/mcp`. Both answer the same.
+- An operation is called with `POST /api/v1/<its name>`, its input a JSON object; the MCP server is at `/mcp`. Both answer the same, but for changes: an agent gets a change told shorter ("Writing").
 - The shape of every input, answer, error and event is in one file, `contracts/operations.ts`, which the server answers in and the screens import (ADR-009). The table says what an operation is for; the file says its fields.
 
 | Tool | What it does | Writes |
@@ -143,6 +147,7 @@ The program's screen and its MCP server use the same API, served on this PC only
 | `list_code_values` | the literal values in a project's code ("Building a design system back from code") | no |
 | `list_code_parts` | the components in a project's code outside its parts | no |
 | `get_figma_variables` | a project's values as Figma variables ("Figma") | no |
+| `get_preview` | a previewed change read file by file (`preview`, `path`, `from`), also one written or expired: a file's whole diff in pages, or the files of a folder ("Writing") | no |
 | `list_activity` | the previews and writes since the program started, newest first, each with its project, operation, source (the screen or an agent), state and diff ("Writing"); `project` narrows it to one project | no |
 
 - Besides the operations, the API serves the screen two things no MCP tool wraps. `GET /api/v1/ai_access` says whether agents can reach the program, at which port, and why not when they cannot. `GET /api/v1/events` is one event stream: a project's watched files or branch changed, a preview was made, a write was done, each with its project and source. An agent learns the same by reading again and from `list_activity`.
@@ -326,6 +331,7 @@ Not a screen of its own (ADR-008): its items are the cards of 부품, its name a
 | `list_code_values` | 코드에서 찾기, 값 tab |
 | `list_code_parts` | 코드에서 찾기, 컴포넌트 tab |
 | `get_figma_variables` | Figma 변수 |
+| `get_preview` | the change dialog and 활동: a file whose lines were left out |
 | `list_activity` | 활동, the notice of an agent's change |
 
 ## Errors and limits
