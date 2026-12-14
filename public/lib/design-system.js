@@ -12614,9 +12614,10 @@
 				tokens: [
 					"color/ink",
 					"color/ink-2",
-					"color/ink-4",
+					"color/line-control",
 					"type/label",
 					"space/2",
+					"size/hit-touch",
 					"radius/s",
 					"motion/fast"
 				],
@@ -12660,11 +12661,9 @@
 				tokens: [
 					"color/ink",
 					"color/ink-3",
-					"color/ink-4",
+					"color/line-control",
 					"type/label",
-					"type/small",
-					"font/sans",
-					"font/mono"
+					"type/small"
 				],
 				render: (p) => shown$1(4.6, 128, p),
 				stage: () => `<div class="demo-rating-frame" data-ui="rating-sort"><div class="demo-rating-bar"><b>참고 자료</b><button type="button" class="ui-chip" data-type="filter" aria-pressed="false">평점순</button></div><ul class="demo-rating-rows">${[
@@ -12708,16 +12707,15 @@
 				tokens: [
 					"color/recessed",
 					"color/hover",
-					"color/selected",
+					"color/press",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"type/display",
 					"type/small",
-					"font/mono",
 					"space/1",
 					"space/2",
-					"space/3",
+					"space/4",
 					"radius/s",
 					"radius/pill",
 					"motion/fast"
@@ -12759,11 +12757,13 @@
 				tokens: [
 					"color/surface",
 					"color/hover",
+					"color/press",
 					"color/ink",
 					"color/ink-2",
 					"color/line",
-					"space/1",
+					"space/2",
 					"size/control",
+					"size/hit-touch",
 					"radius/s",
 					"line/hair",
 					"motion/fast"
@@ -12806,14 +12806,15 @@
 				tokens: [
 					"color/surface",
 					"color/hover",
+					"color/press",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
 					"type/label",
-					"font/mono",
-					"space/2",
+					"space/3",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/pill",
 					"line/hair",
 					"motion/fast",
@@ -12853,11 +12854,15 @@
 				tokens: [
 					"color/surface",
 					"color/hover",
+					"color/press",
 					"color/ink",
 					"color/ink-2",
 					"color/line",
 					"type/small",
-					"font/mono",
+					"space/1",
+					"space/2",
+					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
 					"line/hair",
@@ -12908,8 +12913,11 @@
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
+					"type/label",
 					"type/small",
-					"font/mono",
+					"space/1",
+					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"line/hair",
 					"motion/fast"
@@ -12950,15 +12958,16 @@
 				tokens: [
 					"color/surface",
 					"color/hover",
+					"color/press",
 					"color/ink",
-					"color/ink-2",
 					"color/ink-3",
 					"color/line",
+					"type/body",
 					"type/label",
 					"type/small",
-					"font/mono",
 					"space/2",
 					"space/3",
+					"size/hit-touch",
 					"radius/m",
 					"radius/pill",
 					"line/hair"
@@ -12999,14 +13008,17 @@
 				},
 				tokens: [
 					"color/surface",
-					"color/press",
+					"color/hover",
 					"color/ink",
 					"color/ink-3",
 					"color/line",
 					"color/ok",
+					"type/body",
 					"type/label",
 					"type/small",
+					"space/1",
 					"space/2",
+					"space/3",
 					"radius/s",
 					"radius/m",
 					"line/hair",
@@ -13484,7 +13496,7 @@
 					아이콘: "icon",
 					글: "label"
 				},
-				tokens: ["color/press", "size/control"],
+				tokens: ["color/hover", "size/control"],
 				render: (p) => shareButton(p),
 				stage: () => `<div class="demo-share-card"><span class="demo-share-card__pic">${pic$7("plan")}</span><div class="demo-share-card__body"><b>1층 평면도</b><span class="demo-share-meta">A-101 / 1:200</span>
           <span class="demo-share-anchor" data-ui="menu share-menu">${shareButton({}, "aria-haspopup=\"menu\" aria-expanded=\"false\"")}<div class="ui-float" role="menu" hidden>${opt("link", "링크 복사", "링크를 복사했습니다", " data-copy=\"true\"")}${opt("mail", "메일로 보내기", "메일 쓰기 창을 엽니다")}${opt("message", "메시지로 보내기", "메시지 창을 엽니다")}</div></span></div></div>`
@@ -13522,7 +13534,7 @@
 					막: "scrim"
 				},
 				tokens: [
-					"color/ground-2",
+					"color/surface",
 					"color/hover",
 					"color/press",
 					"color/ink",
@@ -13531,7 +13543,6 @@
 					"color/line",
 					"type/label",
 					"type/small",
-					"font/mono",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -13695,9 +13706,8 @@
 				},
 				tokens: [
 					"color/surface",
-					"color/ground-2",
 					"color/ink-3",
-					"color/line-2",
+					"color/line",
 					"color/line-control",
 					"color/focus",
 					"color/danger",
@@ -13770,6 +13780,7 @@
 					"space/1",
 					"space/2",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"line/hair",
 					"motion/fast"
@@ -13817,7 +13828,6 @@
 					"color/hover",
 					"color/press",
 					"color/ink",
-					"color/ink-2",
 					"color/ink-3",
 					"color/line",
 					"color/ok",
@@ -13825,9 +13835,8 @@
 					"type/label",
 					"type/small",
 					"font/mono",
-					"space/1",
 					"space/2",
-					"size/control-s",
+					"space/3",
 					"radius/s",
 					"radius/m",
 					"line/hair",
@@ -13874,14 +13883,13 @@
 					확장자: "extension"
 				},
 				tokens: [
-					"color/press",
+					"color/hover",
+					"color/ink-2",
 					"color/ink-3",
 					"type/small",
-					"font/mono",
 					"space/1",
 					"space/2",
-					"space/4",
-					"motion/fast"
+					"space/4"
 				],
 				render: (p) => exportMenu(p),
 				stage: () => `<div class="demo-share-file" data-ui="share-export"><div class="demo-share-file__top"><span class="demo-share-file__name">${icon$18("file")}<b>배치도</b></span>${exportMenu({}, "end")}</div><p class="demo-share-file__out" aria-live="polite"><span>형식을 골라 파일로 받습니다</span></p></div>`
@@ -13925,10 +13933,9 @@
 					"color/ink",
 					"color/ink-3",
 					"type/small",
-					"font/mono",
 					"space/2",
 					"space/3",
-					"motion/fast"
+					"size/control-s"
 				],
 				render: (p) => collaborators(p),
 				stage: () => `<div class="demo-screen demo-share-doc"><div class="demo-share-doc__bar"><span class="demo-share-file__name">${icon$18("file")}<b>회의록</b></span>${collaborators()}</div><div class="demo-lines"></div></div>`
@@ -16548,6 +16555,7 @@
 					"color/surface",
 					"color/ink",
 					"color/ink-2",
+					"color/ink-3",
 					"color/line",
 					"type/label",
 					"space/2",
@@ -16597,8 +16605,9 @@
 					"color/line",
 					"type/label",
 					"type/small",
-					"space/2",
+					"space/1",
 					"space/3",
+					"space/4",
 					"line/hair",
 					"shadow/float",
 					"motion/fast",
@@ -16684,9 +16693,10 @@
 					"color/ink",
 					"color/ink-3",
 					"color/line",
-					"color/line-2",
 					"type/small",
+					"space/1",
 					"space/2",
+					"radius/s",
 					"line/hair"
 				],
 				wide: true,
@@ -16732,12 +16742,11 @@
 				tokens: [
 					"color/ground-2",
 					"color/press",
-					"color/ink-2",
-					"color/line-2",
+					"color/ink",
+					"color/line",
 					"color/cta",
 					"color/on-cta",
-					"type/small",
-					"font/mono",
+					"type/label",
 					"space/2",
 					"radius/s",
 					"line/hair",
@@ -16782,14 +16791,16 @@
 					"지금 표시": "current-indicator"
 				},
 				tokens: [
-					"color/ground-2",
+					"color/surface",
 					"color/hover",
 					"color/press",
 					"color/ink",
 					"color/ink-2",
 					"color/line",
 					"type/label",
+					"space/1",
 					"space/2",
+					"space/3",
 					"radius/s",
 					"line/hair",
 					"motion/fast"
@@ -16838,10 +16849,12 @@
 					"color/hover",
 					"color/press",
 					"color/ink",
-					"color/ink-2",
 					"color/ink-3",
+					"type/body",
 					"type/label",
+					"space/2",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"motion/fast"
 				],
@@ -16913,12 +16926,14 @@
 				},
 				tokens: [
 					"color/surface",
-					"color/ink-4",
-					"color/line-2",
+					"color/press",
+					"color/selected",
+					"color/ink-3",
 					"type/title",
-					"space/3",
+					"space/1",
+					"space/2",
 					"size/hit-touch",
-					"line/hair",
+					"radius/s",
 					"motion/slow",
 					"motion/ease"
 				],
@@ -17121,7 +17136,7 @@
 					부제: "subhead",
 					"버튼 둘": "cta-pair"
 				},
-				tokens: ["space/3"],
+				tokens: ["space/1", "space/3"],
 				wide: true,
 				render: (p) => browser(site$1 + hero(p, false)),
 				stage: (p) => browser(site$1 + hero(p, true) + next, {
@@ -17194,7 +17209,7 @@
 					"주 버튼": "primary",
 					"보조 버튼": "secondary"
 				},
-				tokens: ["space/1"],
+				tokens: ["space/1", "space/2"],
 				render: (p) => pair$1(p, false),
 				stage: (p) => browser(`${site$1}<section class="ui-hero-section" data-align="center">${headline({ size: "m" }, "작게 짓고 오래 쓰는 집")}${pair$1(p, true)}</section>${next}`, {
 					scroll: true,
@@ -17234,9 +17249,8 @@
 				},
 				tokens: [
 					"color/ink-3",
-					"color/line-2",
+					"color/line",
 					"type/small",
-					"font/mono",
 					"space/2",
 					"radius/s",
 					"line/hair",
@@ -17273,9 +17287,9 @@
 					그림: "image"
 				},
 				tokens: [
-					"color/line-2",
-					"space/1",
+					"color/line",
 					"space/2",
+					"space/3",
 					"radius/s",
 					"line/hair"
 				],
@@ -17320,12 +17334,13 @@
 					"color/surface",
 					"color/ink-3",
 					"color/line",
-					"color/line-2",
 					"type/small",
+					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
 					"radius/s",
+					"radius/m",
 					"line/hair",
 					"motion/slow",
 					"motion/ease"
@@ -17413,8 +17428,9 @@
 				tokens: [
 					"color/ink-2",
 					"color/ink-3",
-					"color/line-2",
+					"color/line",
 					"type/small",
+					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
@@ -17583,7 +17599,7 @@
 	];
 	var checklist = (p) => {
 		const done = p.state === "done" ? 4 : 2;
-		return `<div ${attrs$10("setup-checklist", p)} data-ui="setup-checklist"><p class="ui-setup-checklist__head"><b>시작하기</b><span class="ui-setup-checklist__count"><span data-count>${done}/4</span><i class="ui-setup-checklist__bar"><i style="width:${done * 25}%"></i></i></span><span class="ui-setup-checklist__all">${icon$12("check-circle")}준비를 마쳤습니다</span></p><ol class="ui-setup-checklist__steps">${setup.map((t, i) => `<li data-step-state="${i < done ? "done" : i === done ? "current" : "todo"}"><button type="button" class="ui-setup-checklist__row"${i < done ? " aria-disabled=\"true\"" : ""}><span class="ui-setup-checklist__mark">${icon$12("check")}</span><span class="ui-setup-checklist__name">${t}</span></button></li>`).join("")}</ol></div>`;
+		return `<div ${attrs$10("setup-checklist", p)} data-ui="setup-checklist"><p class="ui-setup-checklist__head"><b>시작하기</b><span class="ui-setup-checklist__count"><span data-count>${done}/4</span></span><span class="ui-setup-checklist__all">${icon$12("check-circle")}준비를 마쳤습니다</span></p><ol class="ui-setup-checklist__steps">${setup.map((t, i) => `<li data-step-state="${i < done ? "done" : i === done ? "current" : "todo"}"><button type="button" class="ui-setup-checklist__row"${i < done ? " aria-disabled=\"true\"" : ""}><span class="ui-setup-checklist__mark">${icon$12("check")}</span><span class="ui-setup-checklist__name">${t}</span></button></li>`).join("")}</ol></div>`;
 	};
 	var priming = (p) => {
 		const cam = p.kind === "camera";
@@ -17672,7 +17688,7 @@
 				},
 				tokens: [
 					"color/surface",
-					"type/label",
+					"type/body",
 					"space/2",
 					"motion/slow",
 					"motion/ease"
@@ -17715,11 +17731,11 @@
 				},
 				tokens: [
 					"color/surface",
+					"color/hover",
 					"color/ink",
-					"color/ink-2",
 					"color/ink-3",
-					"color/ink-4",
-					"color/line-2",
+					"color/line",
+					"color/line-control",
 					"type/label",
 					"type/small",
 					"space/1",
@@ -17766,11 +17782,10 @@
 					나중에: "later"
 				},
 				tokens: [
-					"color/ink-2",
 					"color/ink-3",
 					"color/line",
 					"type/display",
-					"type/label",
+					"type/body",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -17820,15 +17835,14 @@
 				},
 				tokens: [
 					"color/surface",
-					"color/ink-2",
 					"color/ink-3",
 					"color/line",
 					"color/scrim",
 					"color/accent",
 					"type/small",
-					"font/mono",
 					"space/1",
 					"space/2",
+					"space/3",
 					"radius/m",
 					"line/hair",
 					"shadow/float",
@@ -17872,27 +17886,24 @@
 				},
 				tokens: [
 					"color/surface",
-					"color/ground-2",
 					"color/hover",
 					"color/selected",
-					"color/ink-2",
 					"color/ink-3",
-					"color/ink-4",
 					"color/line",
+					"color/line-control",
 					"color/accent",
 					"color/ok",
 					"type/label",
 					"type/small",
-					"font/mono",
 					"space/1",
 					"space/2",
+					"size/hit-touch",
 					"radius/s",
 					"radius/m",
 					"radius/pill",
 					"line/hair",
 					"motion/fast",
-					"motion/slow",
-					"motion/ease"
+					"motion/slow"
 				],
 				wide: true,
 				render: (p) => checklist(p)
@@ -17936,7 +17947,6 @@
 					"color/scrim",
 					"type/label",
 					"type/small",
-					"space/1",
 					"space/2",
 					"space/3",
 					"size/control-s",
@@ -17985,9 +17995,9 @@
 					"color/ink-3",
 					"type/label",
 					"type/small",
-					"font/mono",
 					"space/1",
-					"space/2"
+					"space/2",
+					"space/3"
 				],
 				wide: true,
 				render: (p) => personal(p)
@@ -18030,9 +18040,11 @@
 					"color/ink-3",
 					"color/line",
 					"type/label",
+					"space/1",
 					"space/2",
 					"space/3",
 					"radius/s",
+					"radius/m",
 					"line/hair"
 				],
 				wide: true,
@@ -18069,11 +18081,10 @@
 					설명: "callout"
 				},
 				tokens: [
-					"color/ink-2",
+					"color/ink-3",
 					"color/accent",
 					"color/accent-muted",
 					"type/label",
-					"space/2",
 					"space/3",
 					"radius/pill"
 				],
@@ -18201,7 +18212,6 @@
 			$$12("button", nextUp).focus();
 		}
 		$$12("[data-count]", el).textContent = `${n}/${items.length}`;
-		$$12(".ui-setup-checklist__bar > i", el).style.width = `${n / items.length * 100}%`;
 		if (n === items.length) {
 			el.dataset.state = "done";
 			setTimeout(() => {
@@ -18212,7 +18222,6 @@
 					else b.removeAttribute("aria-disabled");
 				});
 				$$12("[data-count]", el).textContent = `2/${items.length}`;
-				$$12(".ui-setup-checklist__bar > i", el).style.width = "50%";
 				el.dataset.state = "in-progress";
 			}, 2400);
 		}
@@ -19266,9 +19275,9 @@
 	var btn = UI.button;
 	var won$1 = (n) => Number(n).toLocaleString("ko-KR") + "원";
 	UI.icons({
-		"checkout-bank": "<path d=\"M2 6.5L8 3l6 3.5M3 6.5h10M4.5 6.5v5M8 6.5v5M11.5 6.5v5M2.5 13h11\"/>",
-		"checkout-phone": "<path d=\"M4.5 2h7v12h-7zM7 11.8h2\"/>",
-		"checkout-ticket": "<path d=\"M2 4.5h12v2.2a1.3 1.3 0 000 2.6v2.2H2V9.3a1.3 1.3 0 000-2.6zM9.5 5.2v1M9.5 7.5v1M9.5 9.8v1\"/>"
+		"checkout-bank": "<path d=\"m3 9 9-6 9 6Z\"/><path d=\"M6 12v6\"/><path d=\"M12 12v6\"/><path d=\"M18 12v6\"/><path d=\"M3 21h18\"/>",
+		"checkout-phone": "<rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"2\"/><path d=\"M11 18h2\"/>",
+		"checkout-ticket": "<path d=\"M3 6h18v3.5a2.5 2.5 0 0 0 0 5V18H3v-3.5a2.5 2.5 0 0 0 0-5Z\"/><path d=\"M14 6v2\"/><path d=\"M14 11v2\"/><path d=\"M14 16v2\"/>"
 	});
 	var goods = {
 		print: {
@@ -19493,13 +19502,10 @@
 					"color/hover",
 					"color/press",
 					"color/ink",
-					"color/ink-2",
 					"color/ink-3",
 					"color/line",
-					"color/line-2",
 					"color/focus",
 					"type/small",
-					"font/mono",
 					"space/1",
 					"space/2",
 					"radius/s",
@@ -19563,10 +19569,10 @@
 					"color/ink-4",
 					"color/line",
 					"type/label",
-					"font/mono",
 					"space/1",
 					"space/2",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
 					"line/hair",
@@ -19672,11 +19678,7 @@
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
-					"color/line-2",
-					"type/small",
-					"type/tracking",
-					"font/sans",
-					"font/mono",
+					"type/label",
 					"space/1",
 					"space/2",
 					"size/control-s",
@@ -19727,13 +19729,9 @@
 				},
 				tokens: [
 					"color/ink",
-					"color/ink-2",
 					"color/ink-3",
+					"color/line",
 					"type/body",
-					"type/label",
-					"type/tracking",
-					"font/sans",
-					"font/mono",
 					"space/1",
 					"space/3",
 					"line/hair",
@@ -19790,6 +19788,7 @@
 					"font/mono",
 					"space/1",
 					"space/2",
+					"space/3",
 					"size/control",
 					"radius/s",
 					"line/hair",
@@ -19838,19 +19837,18 @@
 					"잇는 선": "connector"
 				},
 				tokens: [
+					"color/surface",
 					"color/ink",
-					"color/ink-2",
 					"color/ink-3",
-					"color/ink-4",
 					"color/line",
-					"color/accent",
-					"color/ok",
+					"color/cta",
+					"color/on-cta",
 					"type/label",
+					"type/small",
 					"space/1",
 					"radius/s",
 					"radius/pill",
-					"line/hair",
-					"line/strong"
+					"line/hair"
 				],
 				wide: true,
 				render: (p) => checkoutSteps(p),
@@ -19916,14 +19914,16 @@
 					"color/hover",
 					"color/selected",
 					"color/ink",
+					"color/ink-2",
 					"color/ink-3",
-					"color/ink-4",
 					"color/line",
+					"color/line-control",
 					"color/cta",
 					"color/focus",
 					"type/small",
-					"space/2",
-					"size/control",
+					"space/3",
+					"size/row",
+					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
 					"line/hair",
@@ -19936,7 +19936,7 @@
 					return `<div class="ui-payment-method-group" role="radiogroup" aria-label="결제 수단">${paymentMethod({
 						type: "card",
 						selected: "true"
-					}, n)}${paymentMethod({ type: "transfer" }, n)}${paymentMethod({ type: "easy-pay" }, n)}</div>`;
+					}, n)}${paymentMethod({ type: "transfer" }, n)}</div>`;
 				}
 			},
 			{
@@ -19973,7 +19973,7 @@
 				},
 				tokens: [
 					"color/surface",
-					"color/press",
+					"color/hover",
 					"color/ink",
 					"color/ink-3",
 					"color/line",
@@ -19983,10 +19983,10 @@
 					"type/label",
 					"font/mono",
 					"space/1",
-					"space/2",
 					"space/3",
 					"radius/s",
 					"radius/m",
+					"radius/pill",
 					"line/hair"
 				],
 				wide: true,
@@ -20271,7 +20271,7 @@
 		const filled = p.state !== "empty", running = p.state === "running";
 		return `<div ${attrs$7("prompt-input", p)}>${p["has-target"] === "true" ? `<div class="ui-prompt-input__targets"><span class="ui-prompt-input__target">${icon$9("box")}1층 평면<button type="button" aria-label="1층 평면 빼기">${icon$9("close")}</button></span></div>` : ""}<textarea rows="1" aria-label="질문" placeholder="무엇이든 물어보세요">${filled && !running ? Q : ""}</textarea><div class="ui-prompt-input__foot">${ib("ui-prompt-input__tool", "paperclip", "파일 붙이기")}<span class="ui-prompt-input__say" data-say>${running ? "답하는 중" : "Enter 보내기"}</span>${running ? ib("ui-prompt-input__send", "stop", "멈추기", " data-stop") : ib("ui-prompt-input__send", "arrow-up", "보내기", filled ? "" : " disabled")}</div></div>`;
 	};
-	var thinking = (p, text = THOUGHT) => `<details ${attrs$7("thinking-indicator", p)}><summary>${p.state === "thinking" ? "<i class=\"ui-thinking-indicator__spin\" aria-hidden=\"true\"></i><span data-word>생각하는 중</span>" : `${icon$9("chevron-right")}<span data-word>4초 동안 생각함</span>`}<span class="ui-mono" data-sec>${p.state === "thinking" ? "2초" : ""}</span></summary><p>${text}</p></details>`;
+	var thinking = (p, text = THOUGHT) => `<details ${attrs$7("thinking-indicator", p)}><summary>${p.state === "thinking" ? "<i class=\"ui-thinking-indicator__spin\" aria-hidden=\"true\"></i><span data-word>생각하는 중</span>" : `${icon$9("chevron-right")}<span data-word>4초 동안 생각함</span>`}<span class="ui-tabular" data-sec>${p.state === "thinking" ? "2초" : ""}</span></summary><p>${text}</p></details>`;
 	var streaming = (p) => `<div ${attrs$7("streaming-response", p)}><p class="ui-streaming-response__text"><span data-text>${p.state === "streaming" ? A.slice(0, 34) : p.state === "stopped" ? A.slice(0, 40) : A}</span><i class="ui-streaming-response__caret" aria-hidden="true"></i></p><div class="ui-streaming-response__foot">${p.state === "streaming" ? `${stateTag("running")}<button type="button" class="ui-streaming-response__act" data-stop>${icon$9("stop")}멈추기</button>` : p.state === "stopped" ? `${stateTag("stopped")}<button type="button" class="ui-streaming-response__act" data-go>이어 쓰기</button>` : `<button type="button" class="ui-streaming-response__act" data-go>${icon$9("refresh")}다시 받기</button>`}</div></div>`;
 	var suggestions = [
 		["면적 합계", "1층 면적 합계 알려줘"],
@@ -20279,15 +20279,15 @@
 		["도면 정리", "도면 이름을 번호 순으로 정리해줘"]
 	];
 	var suggested = (p) => `<div ${attrs$7("suggested-prompts", p)} role="group" aria-label="추천 질문">${suggestions.map(([t, q]) => `<button type="button" class="ui-suggested-prompts__item" data-q="${q}">${p.layout === "list" ? icon$9("arrow-up-right") : ""}<span>${p.layout === "list" ? q : t}</span></button>`).join("")}</div>`;
-	var regenerate = (p, n = 2) => `<div ${attrs$7("regenerate", p)}><p class="ui-regenerate__text" data-text>${VERSIONS[p.versions === "many" ? n - 1 : 0]}</p><div class="ui-regenerate__foot">${ib("ui-regenerate__act", "copy", "복사")}${ib("ui-regenerate__act", "refresh", "다시 만들기", " data-again")}${p.versions === "many" ? `<span class="ui-regenerate__pager">${ib("ui-regenerate__act", "chevron-left", "앞 답", " data-prev")}<span class="ui-mono" data-at>${n}/${n}</span>${ib("ui-regenerate__act", "chevron-right", "다음 답", " data-next")}</span>` : ""}</div></div>`;
+	var regenerate = (p, n = 2) => `<div ${attrs$7("regenerate", p)}><p class="ui-regenerate__text" data-text>${VERSIONS[p.versions === "many" ? n - 1 : 0]}</p><div class="ui-regenerate__foot">${ib("ui-regenerate__act", "copy", "복사")}${ib("ui-regenerate__act", "refresh", "다시 만들기", " data-again")}${p.versions === "many" ? `<span class="ui-regenerate__pager">${ib("ui-regenerate__act", "chevron-left", "앞 답", " data-prev")}<span class="ui-tabular" data-at>${n}/${n}</span>${ib("ui-regenerate__act", "chevron-right", "다음 답", " data-next")}</span>` : ""}</div></div>`;
 	var sources = [["건축법 시행령 제119조", "법령"], ["설계 지침 12쪽", "지침"]];
 	var citations = (p) => {
-		const mark = (n) => p.style === "source" ? `<button type="button" class="ui-citations__chip" data-n="${n}" aria-pressed="false">${sources[n - 1][1]}</button>` : `<button type="button" class="ui-citations__mark ui-mono" data-n="${n}" aria-pressed="false" aria-label="출처 ${n}">${n}</button>`;
-		return `<div ${attrs$7("citations", p)}><p>바닥 면적에는 계단실을 넣습니다${mark(1)} 테라스는 지붕이 없으면 뺍니다${mark(2)}</p><ol class="ui-citations__list">${sources.map(([t, k], i) => `<li data-n="${i + 1}"><span class="ui-citations__n ui-mono">${i + 1}</span><span>${t}</span><i>${k}</i></li>`).join("")}</ol></div>`;
+		const mark = (n) => p.style === "source" ? `<button type="button" class="ui-citations__chip" data-n="${n}" aria-pressed="false">${sources[n - 1][1]}</button>` : `<button type="button" class="ui-citations__mark ui-tabular" data-n="${n}" aria-pressed="false" aria-label="출처 ${n}">${n}</button>`;
+		return `<div ${attrs$7("citations", p)}><p>바닥 면적에는 계단실을 넣습니다${mark(1)} 테라스는 지붕이 없으면 뺍니다${mark(2)}</p><ol class="ui-citations__list">${sources.map(([t, k], i) => `<li data-n="${i + 1}"><span class="ui-citations__n ui-tabular">${i + 1}</span><span>${t}</span><i>${k}</i></li>`).join("")}</ol></div>`;
 	};
 	var feedback = (p) => `<div ${attrs$7("response-feedback", p)} role="group" aria-label="이 답 평가">${ib("ui-response-feedback__btn", "thumb-up", "좋은 답", ` data-k="up" aria-pressed="${p.state === "up"}"`)}${ib("ui-response-feedback__btn", "thumb-down", "아쉬운 답", ` data-k="down" aria-pressed="${p.state === "down"}"`)}${ib("ui-response-feedback__btn", "copy", "복사", " data-k=\"copy\"")}</div>`;
 	var editPrompt = (p, q = Q) => p.state === "editing" ? `<div ${attrs$7("edit-prompt", p)}><textarea class="ui-edit-prompt__field" rows="2" aria-label="질문 고치기">${esc$2(q)}</textarea><div class="ui-edit-prompt__foot"><button type="button" class="ui-button" data-size="s" data-cancel>취소</button><button type="button" class="ui-button" data-variant="primary" data-size="s" data-send>보내기</button></div></div>` : `<div ${attrs$7("edit-prompt", p)}><p class="ui-edit-prompt__bubble" data-q>${esc$2(q)}</p>${ib("ui-edit-prompt__edit", "edit", "질문 고치기", " data-edit")}</div>`;
-	var chip = (name, size, glyph = "file", state = "done") => `<span class="ui-file-attachment__chip" data-state="${state}">${icon$9(glyph)}<span class="ui-file-attachment__name">${esc$2(name)}</span><i class="ui-mono">${size}</i><button type="button" aria-label="${esc$2(name)} 빼기">${icon$9("close")}</button>${state === "uploading" ? "<span class=\"ui-file-attachment__bar\" style=\"--_at:45%\"></span>" : ""}</span>`;
+	var chip = (name, size, glyph = "file", state = "done") => `<span class="ui-file-attachment__chip" data-state="${state}">${icon$9(glyph)}<span class="ui-file-attachment__name">${esc$2(name)}</span><i class="ui-tabular">${size}</i><button type="button" aria-label="${esc$2(name)} 빼기">${icon$9("close")}</button>${state === "uploading" ? "<span class=\"ui-file-attachment__bar\" style=\"--_at:45%\"></span>" : ""}</span>`;
 	var attachment = (p) => `<div ${attrs$7("file-attachment", p)}><div class="ui-file-attachment__chips">${chip("현장 사진.jpg", "1.8MB", "image")}${p.state === "uploading" ? chip("평면도.pdf", "2.4MB", "file", "uploading") : ""}</div><textarea rows="1" aria-label="질문" placeholder="파일에 대해 물어보세요"></textarea><div class="ui-file-attachment__foot">${ib("ui-file-attachment__add", "paperclip", "파일 붙이기")}<span class="ui-file-attachment__hint">끌어다 놓아도 됩니다</span></div><span class="ui-file-attachment__drop" aria-hidden="true">${icon$9("upload")}여기에 놓기</span></div>`;
 	var STEPS = [
 		"평면도 열기",
@@ -20306,7 +20306,7 @@
 		failed: "실패",
 		skipped: "생략"
 	};
-	var stepRow = (t, s, sec = "") => `<li data-step="${s}"${s === "running" ? " aria-current=\"step\"" : ""}><span class="ui-agent-steps__mark">${s === "running" ? "<i></i>" : icon$9(stepMark[s])}</span><span>${t}</span><span class="ui-agent-steps__end">${stepWord[s] || (sec ? `<span class="ui-mono">${sec}</span>` : "")}</span></li>`;
+	var stepRow = (t, s, sec = "") => `<li data-step="${s}"${s === "running" ? " aria-current=\"step\"" : ""}><span class="ui-agent-steps__mark">${s === "running" ? "<i></i>" : icon$9(stepMark[s])}</span><span>${t}</span><span class="ui-agent-steps__end">${stepWord[s] || (sec ? `<span class="ui-tabular">${sec}</span>` : "")}</span></li>`;
 	var agentSteps = (p, states) => {
 		const st = states || {
 			running: [
@@ -20329,7 +20329,7 @@
 			]
 		}[p.state];
 		const doneN = st.filter((s) => s === "done").length;
-		return `<div ${attrs$7("agent-steps", p)}><header><b>면적 표 만들기</b><span class="ui-mono" data-count>${doneN}/${STEPS.length}</span>${p.state === "running" ? UI.tag("info", "하는 중") : stateTag(p.state)}</header><ol>${STEPS.map((t, i) => stepRow(t, st[i], st[i] === "done" ? `${(.6 + i * .3).toFixed(1)}초` : "")).join("")}</ol></div>`;
+		return `<div ${attrs$7("agent-steps", p)}><header><b>면적 표 만들기</b><span class="ui-tabular" data-count>${doneN}/${STEPS.length}</span>${p.state === "running" ? UI.tag("info", "하는 중") : stateTag(p.state)}</header><ol>${STEPS.map((t, i) => stepRow(t, st[i], st[i] === "done" ? `${(.6 + i * .3).toFixed(1)}초` : "")).join("")}</ol></div>`;
 	};
 	var ai = {
 		id: "ai",
@@ -20378,18 +20378,15 @@
 				},
 				tokens: [
 					"color/surface",
-					"color/ground-2",
 					"color/hover",
+					"color/press",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
-					"color/ink-4",
 					"color/line-control",
 					"color/cta",
 					"color/cta-hover",
 					"color/on-cta",
-					"color/accent-muted",
-					"color/accent-subtle",
 					"color/focus",
 					"type/body",
 					"type/input-touch",
@@ -20482,16 +20479,18 @@
 					"멈추기 단추": "stop-button"
 				},
 				tokens: [
+					"color/surface",
 					"color/hover",
+					"color/press",
 					"color/ink",
-					"color/ink-2",
 					"color/line",
-					"type/small",
+					"type/label",
 					"space/1",
 					"space/2",
 					"size/control-s",
 					"radius/s",
-					"line/hair"
+					"line/hair",
+					"motion/fast"
 				],
 				wide: true,
 				render: (p) => streaming(p),
@@ -20522,15 +20521,20 @@
 					list: "줄"
 				},
 				tokens: [
+					"color/surface",
 					"color/hover",
+					"color/press",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
-					"color/line-2",
+					"type/body",
 					"type/label",
-					"space/1",
 					"space/2",
+					"space/3",
+					"space/4",
+					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
 					"line/hair",
@@ -20570,6 +20574,7 @@
 				},
 				tokens: [
 					"color/hover",
+					"color/press",
 					"color/ink",
 					"color/ink-3",
 					"type/small",
@@ -20609,7 +20614,7 @@
 					"출처 목록": "source-list"
 				},
 				tokens: [
-					"color/ground-2",
+					"color/surface",
 					"color/hover",
 					"color/press",
 					"color/selected",
@@ -20617,10 +20622,12 @@
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
-					"color/line-2",
+					"type/label",
 					"type/small",
 					"space/1",
 					"space/2",
+					"size/hit-touch",
+					"radius/s",
 					"radius/pill",
 					"line/hair"
 				],
@@ -20659,7 +20666,7 @@
 				},
 				tokens: [
 					"color/hover",
-					"color/selected",
+					"color/press",
 					"color/ink",
 					"color/ink-3",
 					"radius/s",
@@ -20702,13 +20709,15 @@
 				},
 				tokens: [
 					"color/surface",
-					"color/ground-2",
 					"color/hover",
 					"color/ink",
 					"color/ink-3",
+					"color/line-control",
+					"color/focus",
 					"type/input-touch",
-					"space/1",
 					"space/2",
+					"space/3",
+					"size/hit-touch",
 					"radius/s",
 					"radius/m",
 					"line/hair"
@@ -20753,13 +20762,13 @@
 				},
 				slots: {},
 				tokens: [
-					"color/ground",
 					"color/surface",
 					"color/hover",
+					"color/press",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
-					"color/line",
+					"color/line-control",
 					"type/label",
 					"type/small",
 					"space/1",
@@ -20811,12 +20820,14 @@
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
-					"color/ink-4",
+					"color/line-control",
 					"color/accent",
 					"color/ok",
 					"color/danger",
+					"type/body",
 					"type/label",
 					"type/small",
+					"space/1",
 					"space/2",
 					"radius/pill"
 				],
@@ -21068,7 +21079,7 @@
 			const draw = (state) => {
 				$$9(".ui-agent-steps", el).outerHTML = agentSteps({ state }, st);
 				$$$7(".ui-agent-steps li", el).forEach((li, i) => {
-					if (secs[i]) $$9(".ui-agent-steps__end", li).innerHTML = `<span class="ui-mono">${secs[i]}</span>`;
+					if (secs[i]) $$9(".ui-agent-steps__end", li).innerHTML = `<span class="ui-tabular">${secs[i]}</span>`;
 				});
 			};
 			for (let i = 0; i < STEPS.length; i++) {

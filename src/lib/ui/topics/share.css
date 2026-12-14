@@ -11,7 +11,7 @@
   padding: 0;
 }
 .ui-share-button[aria-expanded='true'] {
-  background: var(--color-press);
+  background: var(--color-hover);
 }
 
 /* ===== share-sheet · 공유 시트 =====
@@ -53,10 +53,9 @@
   text-overflow: ellipsis;
 }
 .ui-share-sheet__what span {
-  font-family: var(--font-mono);
   font-size: var(--type-small);
-  letter-spacing: 0;
   color: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
 }
 .ui-share-sheet__targets {
   padding-top: var(--space-1);
@@ -78,17 +77,22 @@
   line-height: 1.3;
   color: var(--color-ink-2);
   white-space: nowrap;
+  font-weight: 500;
 }
 .ui-share-sheet__glyph {
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  background: var(--color-ground-2);
+  width: 3rem;
+  height: 3rem;
+  background: var(--color-surface);
   border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-pill);
   color: var(--color-ink);
   transition: background var(--motion-fast);
+}
+.ui-share-sheet__glyph > .ui-icon {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 .ui-share-sheet__target:hover .ui-share-sheet__glyph {
   background: var(--color-hover);
@@ -244,11 +248,12 @@ button.ui-qr-code:hover .ui-qr-code__tile {
 
 /* ===== invite-field · 초대 입력 =====
    Figma: Share / Invite field   State=Default|Focus|Error|Disabled
-   A text field: the caret shows where you are; the edge of the box only darkens a step. */
+   The field's well with the people in it as small quiet boxes. It takes the field's focus edge and ring, and the
+   danger colour when it is wrong. */
 .ui-invite-field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   width: 100%;
   min-width: 0;
 }
@@ -259,11 +264,11 @@ button.ui-qr-code:hover .ui-qr-code__tile {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.125rem;
+  gap: var(--space-1);
   min-height: var(--size-control);
-  max-height: 3.5rem;
+  max-height: 4.5rem;
   overflow-y: auto;
-  padding: 0.125rem;
+  padding: 0.3125rem;
   background: var(--color-surface);
   border: var(--line-hair) solid var(--color-line-control);
   border-radius: var(--radius-s);
@@ -273,17 +278,23 @@ button.ui-qr-code:hover .ui-qr-code__tile {
 .ui-invite-field__box:hover {
   border-color: var(--color-ink-3);
 }
-.ui-invite-field__box:focus-within,
+.ui-invite-field__box:has(.ui-invite-field__input:focus-visible),
 .ui-invite-field[data-state='focus'] .ui-invite-field__box {
   border-color: var(--color-focus);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline-offset: 0;
 }
 .ui-invite-field[data-state='error'] .ui-invite-field__box {
   border-color: var(--color-danger);
 }
+.ui-invite-field[data-state='error']
+  .ui-invite-field__box:has(.ui-invite-field__input:focus-visible) {
+  outline-color: color-mix(in srgb, var(--color-danger) 50%, transparent);
+}
 .ui-invite-field[data-state='disabled'] .ui-invite-field__box {
-  background: var(--color-ground-2);
-  border-color: var(--color-line-2);
+  border-color: var(--color-line);
   cursor: default;
+  opacity: 0.5;
 }
 .ui-invite-field__box .ui-chip {
   max-width: 100%;
@@ -315,7 +326,6 @@ button.ui-qr-code:hover .ui-qr-code__tile {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  margin-top: 0.125rem;
 }
 .ui-invite-field__send {
   flex: none;
@@ -337,9 +347,9 @@ button.ui-qr-code:hover .ui-qr-code__tile {
 .ui-access-level__button {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: 0.375rem;
   min-height: var(--size-control-s);
-  padding: 0 0.375rem 0 var(--space-2);
+  padding: 0 var(--space-2) 0 0.625rem;
   background: var(--color-surface);
   border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-s);
@@ -347,35 +357,44 @@ button.ui-qr-code:hover .ui-qr-code__tile {
   line-height: 1;
   white-space: nowrap;
   transition: background var(--motion-fast);
+  font-weight: 500;
 }
 .ui-access-level__button .ui-icon {
   width: 0.875rem;
   height: 0.875rem;
   color: var(--color-ink-3);
-  transition: transform var(--motion-fast);
 }
 .ui-access-level__button:hover,
 .ui-access-level[data-state='hover'] .ui-access-level__button {
   background: var(--color-hover);
 }
-.ui-access-level__button:active,
-.ui-access-level__button[aria-expanded='true'] {
+.ui-access-level__button:active {
   background: var(--color-press);
 }
-.ui-access-level__button[aria-expanded='true'] .ui-icon {
-  transform: rotate(180deg);
+/* open, it wears the focus edge and ring, as a select does */
+.ui-access-level__button[aria-expanded='true'] {
+  background: var(--color-surface);
+  border-color: var(--color-focus);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline-offset: 0;
 }
 .ui-access-level[data-state='focus'] .ui-access-level__button {
   outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
   outline-offset: 0;
 }
 .ui-access-level__button:disabled {
-  opacity: 0.4;
+  opacity: 0.5;
   cursor: default;
   background: var(--color-surface);
 }
 .ui-access-level .ui-float {
   min-width: 8.5rem;
+}
+@media (pointer: coarse) {
+  .ui-access-level__button {
+    min-width: var(--size-hit-touch);
+    min-height: var(--size-hit-touch);
+  }
 }
 
 /* ===== embed-code · 임베드 코드 =====
@@ -394,12 +413,12 @@ button.ui-qr-code:hover .ui-qr-code__tile {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  min-height: 1.875rem;
-  padding: 0.125rem 0.125rem 0.125rem var(--space-2);
+  min-height: 2.125rem;
+  padding: 0 0.1875rem 0 var(--space-3);
   border-bottom: var(--line-hair) solid var(--color-line);
 }
 .ui-embed-code__bar > .ui-segmented-control {
-  margin-left: calc(0.125rem - var(--space-2));
+  margin-left: calc(0.1875rem - var(--space-3));
 }
 .ui-embed-code__lang {
   font-family: var(--font-mono);
@@ -412,18 +431,19 @@ button.ui-qr-code:hover .ui-qr-code__tile {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-1);
+  gap: 0.375rem;
   min-width: 3.75rem;
-  min-height: var(--size-control-s);
+  min-height: 1.75rem;
   padding: 0 var(--space-2);
   border-radius: var(--radius-s);
   font-size: var(--type-label);
   line-height: 1;
   white-space: nowrap;
-  color: var(--color-ink-2);
+  color: var(--color-ink);
   transition:
     background var(--motion-fast),
     color var(--motion-fast);
+  font-weight: 500;
 }
 .ui-embed-code__copy:hover {
   background: var(--color-hover);
@@ -432,25 +452,21 @@ button.ui-qr-code:hover .ui-qr-code__tile {
 .ui-embed-code__copy:active {
   background: var(--color-press);
 }
-.ui-embed-code[data-state='copied'] .ui-embed-code__copy {
-  color: var(--color-ink);
-  font-weight: 600;
-}
 .ui-embed-code[data-state='copied'] .ui-embed-code__copy .ui-icon {
   color: var(--color-ok);
 }
 .ui-embed-code__code {
   margin: 0;
-  padding: 0.25rem var(--space-2);
+  padding: 0.375rem var(--space-3);
   overflow-x: auto;
   border-radius: 0 0 var(--radius-m) var(--radius-m);
   font-family: var(--font-mono);
   font-size: var(--type-small);
-  line-height: 1.35;
+  line-height: 1.4;
   letter-spacing: 0;
   white-space: pre;
   tab-size: 2;
-  color: var(--color-ink-2);
+  color: var(--color-ink);
 }
 .ui-embed-code__code:focus-visible {
   outline-offset: -2px;
@@ -485,16 +501,12 @@ button.ui-qr-code:hover .ui-qr-code__tile {
   padding-right: var(--space-2);
 }
 .ui-export-menu__button > .ui-icon:last-child {
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 1rem;
+  height: 1rem;
   color: var(--color-ink-3);
-  transition: transform var(--motion-fast);
 }
 .ui-export-menu__button[aria-expanded='true'] {
-  background: var(--color-press);
-}
-.ui-export-menu__button[aria-expanded='true'] > .ui-icon:last-child {
-  transform: rotate(180deg);
+  background: var(--color-hover);
 }
 .ui-export-menu .ui-float {
   min-width: 11rem;
@@ -502,15 +514,19 @@ button.ui-qr-code:hover .ui-qr-code__tile {
 .ui-export-menu__ext {
   margin-left: auto;
   padding-left: var(--space-4);
-  font-family: var(--font-mono);
   font-size: var(--type-small);
-  letter-spacing: 0;
   color: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+/* on the press ground the third grey falls under 4.5:1 in the dark theme */
+.ui-export-menu .ui-opt:active > .ui-export-menu__ext {
+  color: var(--color-ink-2);
 }
 
 /* ===== collaborator-avatars · 협업자 아바타 =====
    Figma: Share / Collaborator avatars   Size=M|S  Overflow=True|False
-   --_ring is the colour of the gap between two faces: the colour of whatever is behind. */
+   Faces whose edges lie over each other, the letter of each whole, and how many more. --_ring is the colour of
+   the gap between two faces: the colour of whatever is behind. */
 .ui-collaborator-avatars {
   --_ring: var(--color-surface);
   display: inline-flex;
@@ -521,32 +537,26 @@ button.ui-qr-code:hover .ui-qr-code__tile {
   display: inline-flex;
 }
 .ui-collaborator-avatars__item + .ui-collaborator-avatars__item {
-  margin-left: -0.375rem;
+  margin-left: -0.25rem;
 }
 .ui-collaborator-avatars[data-size='s']
   .ui-collaborator-avatars__item
   + .ui-collaborator-avatars__item {
-  margin-left: -0.25rem;
+  margin-left: -0.125rem;
 }
 .ui-collaborator-avatars__face {
   box-shadow: 0 0 0 0.125rem var(--_ring);
   cursor: default;
-  transition: transform var(--motion-fast);
 }
 .ui-collaborator-avatars__item:hover,
 .ui-collaborator-avatars__item:focus-within {
   z-index: 1;
 }
-.ui-collaborator-avatars__item:hover > .ui-collaborator-avatars__face,
-.ui-collaborator-avatars__face:focus-visible {
-  transform: translateY(-0.125rem);
-}
 .ui-collaborator-avatars__more {
   background: var(--color-surface);
-  font-family: var(--font-mono);
   font-size: var(--type-small);
-  letter-spacing: 0;
   cursor: pointer;
+  font-variant-numeric: tabular-nums;
 }
 .ui-collaborator-avatars__more:hover {
   background: var(--color-hover);
@@ -562,7 +572,7 @@ button.ui-qr-code:hover .ui-qr-code__tile {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 1.875rem;
+  min-height: var(--size-control-s);
   padding: 0 var(--space-2);
   white-space: nowrap;
 }
@@ -593,11 +603,10 @@ button.ui-qr-code:hover .ui-qr-code__tile {
   display: inline-flex;
 }
 .demo-share-meta {
-  font-family: var(--font-mono);
   font-size: var(--type-small);
-  letter-spacing: 0;
   line-height: 1.35;
   color: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
 }
 .demo-share-note {
   font-size: var(--type-small);
@@ -695,7 +704,7 @@ button.ui-qr-code:hover .ui-qr-code__tile {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 2rem;
+  min-height: 2.25rem;
   padding: 0 0.125rem;
   border-bottom: var(--line-hair) solid var(--color-line);
 }
