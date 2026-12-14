@@ -14155,6 +14155,60 @@
 		if (!b || !panel) return;
 		on$18(b, "click", UI.float(b, panel).toggle);
 	});
+	// src/lib/ui/fold.ts
+	/** Where the stop at the end of the text is, spaces after it aside; -1 when it does not end in one. */
+	function stopAt(text) {
+		const end = text.trimEnd().length - 1;
+		return end >= 0 && ".。".includes(text[end]) ? end : -1;
+	}
+	var NAME = "ui-fold-stop";
+	/** The stop just before the "…" of a clamped box, if its last line seen ends in one. */
+	function lastStop(box) {
+		const bottom = box.getBoundingClientRect().bottom;
+		const range = document.createRange();
+		const seen = (node, i) => {
+			range.setStart(node, i);
+			range.setEnd(node, i + 1);
+			const r = range.getClientRects()[0];
+			return !r || (r.top + r.bottom) / 2 < bottom;
+		};
+		const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+		let last = null;
+		for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+			const text = n.textContent ?? "";
+			const first = text.search(/\S/);
+			if (first < 0) continue;
+			if (!seen(n, first)) break;
+			last = {
+				node: n,
+				text
+			};
+		}
+		if (!last) return null;
+		let from = 0, to = last.text.length;
+		while (from < to) {
+			const mid = from + to + 1 >> 1;
+			if (seen(last.node, mid - 1)) from = mid;
+			else to = mid - 1;
+		}
+		const at = stopAt(last.text.slice(0, from));
+		if (at < 0) return null;
+		range.setStart(last.node, at);
+		range.setEnd(last.node, at + 1);
+		return range;
+	}
+	/** Hides that stop in a folded box; what it returns shows it again. Call it again when the lines may have changed. */
+	function hideLastStop(box) {
+		if (typeof Highlight === "undefined" || !CSS.highlights) return () => {};
+		if (box.scrollHeight <= box.clientHeight + 1) return () => {};
+		const stop = lastStop(box);
+		if (!stop) return () => {};
+		let all = CSS.highlights.get(NAME);
+		if (!all) CSS.highlights.set(NAME, all = new Highlight());
+		const held = all;
+		held.add(stop);
+		return () => void held.delete(stop);
+	}
 	// src/lib/ui/mention.ts
 	var ASKED = /(?:^|[\s(])@([^\s@]*)$/;
 	/** What is typed after the `@` the caret stands behind, '' just after it; null when no name is being asked for. An
@@ -14284,12 +14338,22 @@
 			note: "시공"
 		}
 	];
-	UI.part("comment-fold", (el) => on$17($$16(".ui-comment-item__more", el), "click", (e) => {
-		const b = e.currentTarget, open = b.getAttribute("aria-expanded") !== "true";
-		$$16(".ui-comment-item__text", el).dataset.open = String(open);
-		b.setAttribute("aria-expanded", String(open));
-		b.textContent = open ? "접기" : "펼치기";
-	}));
+	UI.part("comment-fold", (el) => {
+		const text = $$16(".ui-comment-item__text", el);
+		let show = () => {};
+		const look = () => {
+			show();
+			show = text.dataset.open === "true" ? () => {} : hideLastStop(text);
+		};
+		new ResizeObserver(look).observe(text);
+		on$17($$16(".ui-comment-item__more", el), "click", (e) => {
+			const b = e.currentTarget, open = b.getAttribute("aria-expanded") !== "true";
+			text.dataset.open = String(open);
+			b.setAttribute("aria-expanded", String(open));
+			b.textContent = open ? "접기" : "펼치기";
+			look();
+		});
+	});
 	UI.part("comment-box", (el) => {
 		const field = $$16("textarea", el), send = $$16(".ui-comment-box__answers > .ui-button", el);
 		const list = document.createElement("div");

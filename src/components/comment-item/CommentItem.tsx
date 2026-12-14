@@ -11,6 +11,7 @@ import {
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/content.css';
+import { hideLastStop } from '../../lib/ui/fold';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { MarkdownView } from '../markdown-view/MarkdownView';
 
@@ -185,11 +186,19 @@ function Fold({
     const el = box.current;
     // opened there is nothing to measure against: it stays as long as it was found to be
     if (!el || open) return;
-    const look = () => setLong(el.scrollHeight > el.clientHeight + 1);
+    let show = () => {};
+    const look = () => {
+      setLong(el.scrollHeight > el.clientHeight + 1);
+      show();
+      show = hideLastStop(el);
+    };
     look();
     const seen = new ResizeObserver(look);
     seen.observe(el);
-    return () => seen.disconnect();
+    return () => {
+      seen.disconnect();
+      show();
+    };
   }, [open, children, lines]);
   return (
     <>

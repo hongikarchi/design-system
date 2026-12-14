@@ -398,6 +398,10 @@
   line-clamp: var(--_lines, 6);
   overflow: hidden;
 }
+/* the full stop just before the three dots (fold.ts): not painted, so they are three and not four */
+::highlight(ui-fold-stop) {
+  color: transparent;
+}
 .ui-comment-item__more {
   min-height: 1.625rem;
   padding: 0 0.625rem;

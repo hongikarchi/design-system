@@ -13,6 +13,7 @@
    "<input> text") from its item's text, and a React host does the same. */
 import { UI, type Topic, type Props } from '../ui';
 import { copyText } from '../copy';
+import { hideLastStop } from '../fold';
 import { askedName, matching, putName } from '../mention';
 import { copiedLabel, copyLabel, copySaid, splitPath } from './content-path';
 
@@ -113,15 +114,23 @@ const NAMES = [
 ];
 
 /* a folded comment opens and closes */
-UI.part('comment-fold', (el) =>
+UI.part('comment-fold', (el) => {
+  const text = $('.ui-comment-item__text', el);
+  let show = () => {};
+  const look = () => {
+    show();
+    show = text.dataset.open === 'true' ? () => {} : hideLastStop(text);
+  };
+  new ResizeObserver(look).observe(text);
   on($('.ui-comment-item__more', el), 'click', (e) => {
     const b = e.currentTarget as HTMLElement,
       open = b.getAttribute('aria-expanded') !== 'true';
-    $('.ui-comment-item__text', el).dataset.open = String(open);
+    text.dataset.open = String(open);
     b.setAttribute('aria-expanded', String(open));
     b.textContent = open ? '접기' : '펼치기';
-  }),
-);
+    look();
+  });
+});
 
 /* the comment box grows when it is taken and goes back when it is left empty; an @ opens the names */
 UI.part('comment-box', (el) => {
