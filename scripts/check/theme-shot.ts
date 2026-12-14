@@ -15,6 +15,7 @@ import path from 'node:path';
 import type { Page } from 'playwright';
 import { ROOT, SHOTS as OUT, call, launch } from './edge.ts';
 import { page as served } from './served.ts';
+import { drawn, settled } from './wait.ts';
 
 const LIB = path.join(ROOT, 'src', 'lib');
 const THEMES = path.join(ROOT, 'src', 'tokens', 'ui', 'themes');
@@ -91,7 +92,7 @@ async function themed(page: Page, theme: string): Promise<void> {
     });
   }
   await page.evaluate(`document.documentElement.dataset.theme = '${theme}'`);
-  await page.waitForTimeout(500);
+  await settled(page);
 }
 
 const args = process.argv.slice(2);
@@ -123,7 +124,7 @@ const errs: string[] = [];
 page.on('pageerror', (e) => errs.push(e.message));
 for (const t of topics) {
   await page.goto(await served('catalog', `?topic=${t}`));
-  await page.waitForTimeout(500);
+  await drawn(page);
   await themed(page, theme);
   const r: Probe = await page.evaluate(
     call(PROBE, '.cell[data-id] .cell__stage, .cell[data-id] .cell__stage *'),
@@ -138,7 +139,7 @@ for (const t of topics) {
 }
 if (withTemplates) {
   await page.goto(await served('templates'));
-  await page.waitForTimeout(800);
+  await drawn(page);
   await themed(page, theme);
   const r: Probe = await page.evaluate(call(PROBE, '.layout-page, .layout-page *'));
   const [, sPage, sPaper] = judge(theme, r);

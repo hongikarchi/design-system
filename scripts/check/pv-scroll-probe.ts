@@ -5,12 +5,13 @@ import path from 'node:path';
 import type { Page } from 'playwright';
 import { SHOTS as OUT, launch } from './edge.ts';
 import { page as served } from './served.ts';
+import { drawn, settled } from './wait.ts';
 
 async function edges(page: Page): Promise<string> {
   await page.evaluate(
     "const pv = document.querySelector('#pv'); pv.scrollLeft = 0; pv.scrollTop = 0;",
   );
-  await page.waitForTimeout(150);
+  await settled(page);
   const r =
     await page.evaluate(`(() => { const pv = document.querySelector('#pv').getBoundingClientRect(),
       s = document.querySelector('#pv svg.draw-sheet').getBoundingClientRect();
@@ -23,21 +24,21 @@ const page = await b.newPage({ viewport: { width: 1600, height: 900 } });
 const errs: string[] = [];
 page.on('pageerror', (e) => errs.push(e.message));
 await page.goto(await served('catalog', '?visit=link&topic=frames'));
-await page.waitForTimeout(600);
+await drawn(page);
 await page.evaluate("UI.goto('sheet-frame')");
-await page.waitForTimeout(300);
+await settled(page);
 const sel = page
   .locator("#insp select[data-prop='paper'], #insp [data-prop='paper'] [data-value='a1']")
   .first();
 if ((await sel.evaluate((e) => e.tagName)) === 'SELECT') await sel.selectOption('a1');
 else await sel.click();
-await page.waitForTimeout(300);
+await settled(page);
 await page.click('#pvZoom [data-value="big"]');
-await page.waitForTimeout(300);
+await settled(page);
 console.log('a1:', await edges(page));
 await page.screenshot({ path: path.join(OUT, 'pv_a1_1600.png') });
 await page.click('#pvZoom [data-value="actual"]');
-await page.waitForTimeout(300);
+await settled(page);
 console.log('a1 true size:', await edges(page));
 console.log('errors:', JSON.stringify(errs));
 await b.close();

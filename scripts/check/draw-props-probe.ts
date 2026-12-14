@@ -3,6 +3,7 @@
 //   node scripts/check/draw-props-probe.ts
 import { call, launch } from './edge.ts';
 import { page as served } from './served.ts';
+import { drawn } from './wait.ts';
 
 const JS = String.raw`
 () => {
@@ -41,7 +42,7 @@ const JS = String.raw`
 const br = await launch();
 const pg = await br.newPage({ viewport: { width: 1600, height: 900 } });
 await pg.goto(await served('catalog'));
-await pg.waitForTimeout(800);
+await drawn(pg);
 const r: { n: number; bad: string[] } = await pg.evaluate(call(JS));
 await br.close();
 console.log('renders:', r.n);

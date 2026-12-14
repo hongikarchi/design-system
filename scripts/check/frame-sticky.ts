@@ -6,6 +6,7 @@
 import path from 'node:path';
 import { SHOTS, launch } from './edge.ts';
 import { page as served } from './served.ts';
+import { drawn, settled } from './wait.ts';
 
 const mount = (form: string, top: boolean): string => `(() => {
   document.querySelector('#probe-frame')?.remove();
@@ -47,10 +48,10 @@ for (const [w, h, form] of [
   const pg = await b.newPage({ viewport: { width: w, height: h } });
   pg.on('pageerror', (e) => errs.push(e.message));
   await pg.goto(await served('catalog'));
-  await pg.waitForTimeout(500);
+  await drawn(pg);
   for (const top of [false, true]) {
     await pg.evaluate(mount(form, top));
-    await pg.waitForTimeout(100);
+    await settled(pg);
     const r = (await pg.evaluate(measure)) as {
       before: { top: number; left: number; right: number };
       after: { top: number; left: number; right: number };

@@ -10,6 +10,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { SHOTS as OUT, call, launch } from './edge.ts';
 import { page as served } from './served.ts';
+import { drawn, settled } from './wait.ts';
 
 // The page's own template strings are written as joined strings here, so that this file's template literal holds them.
 const SHEET = String.raw`
@@ -67,7 +68,7 @@ page.on('console', (m) => {
 });
 page.on('pageerror', (e) => logs.push(`pageerror: ${e.message}`));
 await page.goto(await served('catalog', q));
-await page.waitForTimeout(700);
+await drawn(page);
 // set on the root, as the menu offers only light and dark: `sample` is there for the checks
 if (a.theme) await page.evaluate(`document.documentElement.dataset.theme = '${a.theme}'`);
 await page.screenshot({ path: path.join(OUT, `draw_${topic}_page${suffix}.png`) });
@@ -80,7 +81,7 @@ if (res.error) {
   process.exit(1);
 }
 await page.setViewportSize({ width: 1920, height: Math.min(Math.max(res.h + 40, 400), 6000) });
-await page.waitForTimeout(200);
+await settled(page);
 const shot = path.join(OUT, `draw_${topic}${suffix}.png`);
 await page.screenshot({ path: shot, fullPage: true });
 for (const e of [...res.errors, ...logs]) {

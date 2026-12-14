@@ -6,6 +6,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { SHOTS, call, launch } from './edge.ts';
 import { page as served } from './served.ts';
+import { drawn, settled } from './wait.ts';
 
 const { values: a } = parseArgs({ options: { size: { type: 'string', default: '1600x900' } } });
 const [w, h] = a.size.split('x').map(Number) as [number, number];
@@ -34,7 +35,7 @@ const page = await br.newPage({ viewport: { width: w, height: h } });
 const errs: string[] = [];
 page.on('pageerror', (e) => errs.push(e.message));
 await page.goto(await served('catalog', '?visit=link&topic=sys:drawing'));
-await page.waitForTimeout(800);
+await drawn(page);
 const ids: string[] = await page.evaluate(
   "[...UI.items.values()].filter(i => i.system === 'drawing').map(i => i.id)",
 );
@@ -50,22 +51,22 @@ for (const [i, u] of uses) {
 }
 for (const i of ids) {
   await page.evaluate(`UI.goto('${i}')`);
-  await page.waitForTimeout(120);
+  await settled(page);
   bad = bad.concat(await page.evaluate(call(JS, i)));
 }
 await page.evaluate("UI.goto('title-block')");
-await page.waitForTimeout(150);
+await settled(page);
 await page.screenshot({ path: path.join(SHOTS, `pv_fit_title-block_${w}.png`) });
 await page.click('#pvZoom [data-value="big"]');
-await page.waitForTimeout(200);
+await settled(page);
 const z = await page.getAttribute('#pv svg.draw-sheet', 'data-zoom');
 if (!z || parseFloat(z) <= 1) bad.push('크게 does not zoom');
 await page.click('#pvZoom [data-value="actual"]');
-await page.waitForTimeout(200);
+await settled(page);
 if ((await page.getAttribute('#pv svg.draw-sheet', 'data-zoom')) !== '1')
   bad.push('실제 크기 is not 1');
 await page.click('#pvZoom [data-value="fit"]');
-await page.waitForTimeout(200);
+await settled(page);
 if (await page.locator('#pv svg.draw-sheet--zoomed').count())
   bad.push('맞춤 does not return to the fitted preview');
 await br.close();

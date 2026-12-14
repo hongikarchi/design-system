@@ -8,10 +8,12 @@
 //   import { page } from './served.ts';
 //   await page('catalog', '?topic=form')      ->  http://127.0.0.1:<port>/?topic=form
 //   await page('templates', '#cover/wide')    ->  http://127.0.0.1:<port>/templates#cover/wide
-import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
+import { spawn, type ChildProcess } from 'node:child_process';
+import { once } from 'node:events';
 import net from 'node:net';
 import path from 'node:path';
 import { ROOT } from './edge.ts';
+import { turn } from './turn.ts';
 
 // node itself, so stopping it frees the port
 const VITE = [path.join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js')];
@@ -31,16 +33,22 @@ function freePort(): Promise<number> {
 
 /** Build the app with the sample content (src/lib/program/api.ts): no check needs the program's server. Then start `vite preview` on a free port. */
 export async function start(): Promise<{ proc: ChildProcess; url: string }> {
-  execFileSync(process.execPath, [...VITE, 'build', '--mode', 'sample', '--logLevel', 'error'], {
-    cwd: ROOT,
-    stdio: 'inherit',
-  });
+  await turn();
+  const build = spawn(
+    process.execPath,
+    [...VITE, 'build', '--mode', 'sample', '--logLevel', 'error'],
+    { cwd: ROOT, stdio: 'inherit' },
+  );
+  const [code] = (await once(build, 'exit')) as [number | null];
+  if (code !== 0) throw new Error(`vite build ended with ${code}`);
   const port = await freePort();
   const proc = spawn(
     process.execPath,
     [...VITE, 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'],
-    { cwd: ROOT, stdio: 'ignore' },
+    // Vite ends when its input does: the pipe closes with this process, also when that is killed
+    { cwd: ROOT, stdio: ['pipe', 'ignore', 'ignore'] },
   );
+  (proc.stdin as unknown as { unref(): void }).unref();
   proc.unref(); // a check that started its own server may end without waiting for it
   const url = `http://127.0.0.1:${port}`;
   for (let i = 0; i < 150; i++) {
