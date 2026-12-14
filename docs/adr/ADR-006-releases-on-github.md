@@ -12,13 +12,13 @@ Status: accepted, 2026-12-14 (the user, issue #61). What it left to #68 (the nam
 
 Release it the way AccountSwitch does.
 
-- **Packed by GitHub Actions on a version tag.** A tag `v<version>` that matches `package.json` runs a release workflow: a Windows job and a macOS job each run the checks, pack the program and attach the files to a GitHub release of that tag. Run by hand, the workflow builds the same files as workflow artifacts without releasing.
+- **Packed by GitHub Actions on a version tag.** A tag `v<version>` that matches `package.json` runs a release workflow: a Windows job and a macOS job each run the checks and pack the program; the files go to a GitHub release of that tag. Run by hand, the workflow builds the same files as workflow artifacts without releasing.
 - **Published on this repository's GitHub Releases**, which are public like the repository. Windows gets an installer (installed per user, no administrator rights) and a portable zip; macOS gets a `.dmg` and a zip of the app.
 - **The installed program updates itself** from the latest release: it checks now and then, downloads the new version and applies it when the program is closed.
 - **No paid signing.** Windows files are unsigned; the macOS app is signed ad hoc only (no Apple developer certificate, no notarization). It costs nothing.
 - **A short guide for the first open** goes with the release (in `README.md`, in plain Korean): what warning each system shows and how to allow it once.
 
-Copied from AccountSwitch: the tag trigger and the version check against `package.json`, the two jobs (Windows first creates the release, macOS adds its files), the kinds of files, how the update works (Velopack on Windows, with a small delta from the previous release; Sparkle on macOS, from an update list attached to the release), the ad hoc signing and the first-open guide.
+Copied from AccountSwitch: the tag trigger and the version check against `package.json`, the two jobs (there Windows creates the release and macOS adds its files; here a third job gives out both at once, ADR-010), the kinds of files, how the update works (Velopack on Windows, with a small delta from the previous release; Sparkle on macOS, from an update list attached to the release), the ad hoc signing and the first-open guide.
 
 May differ, and is chosen when it is built (#68): the program's name and therefore every file and folder name; the update feed, which must point at this repository's releases and not at AccountSwitch's; the key that signs the macOS update list (a repository secret of its own, never shared with AccountSwitch); the checks the jobs run (this repository's own, `scripts/check/README.md`); and what the macOS job opens once to see that the packed program starts. AccountSwitch builds macOS for Apple silicon only; whether this program also needs Intel Macs is asked when the Mac build is made.
 

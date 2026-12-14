@@ -1,9 +1,13 @@
 import AppKit
+import Sparkle
 
 /// The program on macOS: starts the server, shows its page in a window, and ends both together.
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private static let restartsAtMost = 3
     private let server = ServerProcess()
+    /// Looks at the latest release now and then, fetches a newer one and puts it in place once the program has ended; what
+    /// it looks at and the key it trusts are in Info.plist (scripts/program/build-mac.ts).
+    private let updater = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
     private var shell: ShellWindow!
     private var restarts = 0
     private var ending = false

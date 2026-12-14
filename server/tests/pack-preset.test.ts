@@ -1,0 +1,69 @@
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterAll, expect, test } from 'vitest';
+import { packPreset } from '../../scripts/program/pack-preset.ts';
+import { contentOfOld, valuesAt } from '../src/preset/history.ts';
+import { presetOf, versionOf } from '../src/preset/presets.ts';
+
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'design-system-preset-'));
+afterAll(() => fs.rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }));
+const source = path.join(temp, 'source');
+const packed = path.join(temp, 'packed');
+const git = (folder: string, ...args: string[]): string =>
+  execFileSync('git', ['-C', folder, ...args], { encoding: 'utf8' }).trim();
+function commit(files: Record<string, string>, message: string): string {
+  for (const [file, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(source, file)), { recursive: true });
+    fs.writeFileSync(path.join(source, file), text);
+  }
+  git(source, 'add', '-A');
+  git(
+    source,
+    ...['-c', 'user.name=Somebody', '-c', 'user.email=somebody@example.com'],
+    ...['commit', '-q', '-m', message],
+  );
+  return git(source, 'rev-parse', 'HEAD');
+}
+
+test('a packed preset tells what its versions held, and nothing of who made them or what else lay there', async () => {
+  fs.mkdirSync(source);
+  git(source, 'init', '-q', '-b', 'main');
+  const before = commit({ 'src/tokens/ui/a.css': ':root { --a: 0; }\n' }, 'before the map');
+  const map = { tokens: { 'src/tokens/ui': 'ui' }, components: { 'src/components/link': 'link' } };
+  const old = ':root { --a: 1; }\n';
+  const first = commit(
+    {
+      'design-system.map.json': JSON.stringify(map),
+      'src/tokens/ui/a.css': old,
+      'src/components/link/Link.tsx': 'old part',
+      'src/lib/catalog/catalog.json': '{}',
+      'examples/somewhere/secret.html': 'of a project',
+    },
+    'first, at somewhere',
+  );
+  const last = commit(
+    { 'src/tokens/ui/a.css': ':root { --a: 2; }\n', 'src/components/link/Link.tsx': 'new part' },
+    'last',
+  );
+
+  fs.mkdirSync(packed);
+  expect(packPreset(source, packed)).toEqual({ version: last, versions: 2 });
+
+  const preset = { id: 'one', name: 'One', root: packed };
+  expect(await versionOf(preset)).toBe(last);
+  expect(await presetOf([preset], first)).toBe(preset);
+  expect(await presetOf([preset], before)).toBeNull();
+  expect((await valuesAt(preset, first))?.texts.get('src/tokens/ui/a.css')).toBe(old);
+  const sha256 = createHash('sha256').update(old).digest('hex');
+  expect(await contentOfOld(preset, first, { from: 'src/tokens/ui/a.css', sha256 })).toBe(old);
+  expect(fs.readFileSync(path.join(packed, 'src/components/link/Link.tsx'), 'utf8')).toBe(
+    'new part',
+  );
+
+  const everything = git(packed, 'cat-file', '--batch-all-objects', '--batch');
+  for (const word of ['omebody', 'somewhere', 'of a project', 'old part', 'before the map'])
+    expect(everything).not.toContain(word);
+});

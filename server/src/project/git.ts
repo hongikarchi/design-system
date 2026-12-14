@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { refuse } from '../errors.ts';
 import { keepListing, keptListing, type Listing } from './listing.ts';
@@ -53,13 +54,26 @@ export async function branchOf(folder: string): Promise<string | null> {
 export const commitOf = async (folder: string): Promise<string | null> =>
   commitAt(folder) ?? ((await git(folder, 'rev-parse', '--verify', 'HEAD'))?.trim() || null);
 
+/** The version a preset packed with the program is at, or null for any other folder. Such a preset is a repository
+    without the commits it was made from: what each held lies there as `refs/versions/<commit>`
+    (scripts/program/pack-preset.ts). */
+export function packedVersion(folder: string): string | null {
+  try {
+    return fs.readFileSync(path.join(folder, '.git', 'design-system-version'), 'utf8').trim();
+  } catch {
+    return null;
+  }
+}
+const nameOf = (folder: string, commit: string): string =>
+  packedVersion(folder) ? `refs/versions/${commit}` : commit;
+
 /** A file as a commit has it, its path from the folder; null when the commit or the file is not there. */
 export const contentAt = (folder: string, commit: string, file: string): Promise<Buffer | null> =>
   new Promise((done) => {
     if (!/^[\da-f]{7,64}$/i.test(commit)) return done(null);
     execFile(
       'git',
-      ['--no-optional-locks', '-C', folder, 'show', `${commit}:./${file}`],
+      ['--no-optional-locks', '-C', folder, 'show', `${nameOf(folder, commit)}:./${file}`],
       { encoding: 'buffer', maxBuffer: 256 * 1024 * 1024, env, windowsHide: true },
       (error, out) => done(error ? null : out),
     );
@@ -68,14 +82,24 @@ export const contentAt = (folder: string, commit: string, file: string): Promise
 /** The files a commit has at or below these paths, from the folder. */
 export async function filesAt(folder: string, commit: string, paths: string[]): Promise<string[]> {
   if (!paths.length || !/^[\da-f]{7,64}$/i.test(commit)) return [];
-  const out = await git(folder, 'ls-tree', '-r', '-z', '--name-only', commit, '--', ...paths);
+  const out = await git(
+    folder,
+    'ls-tree',
+    '-r',
+    '-z',
+    '--name-only',
+    nameOf(folder, commit),
+    '--',
+    ...paths,
+  );
   return (out ?? '').split('\0').filter(Boolean);
 }
 
 /** Whether the folder's repository has a commit. */
 export const hasCommit = async (folder: string, commit: string): Promise<boolean> =>
   /^[\da-f]{7,64}$/i.test(commit) &&
-  (await git(folder, 'cat-file', '-t', commit))?.trim() === 'commit';
+  (await git(folder, 'cat-file', '-t', nameOf(folder, commit)))?.trim() ===
+    (packedVersion(folder) ? 'tree' : 'commit');
 
 /** The files of the project under its root, from it: those git tracks and those it would (not the ignored ones), or
     with `tracked` the first only. A file may be listed and gone from disk. */

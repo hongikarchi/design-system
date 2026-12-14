@@ -1,6 +1,6 @@
 // Builds the program without its window into release/program: the server as one executable that needs no Node on the PC
 // (Node's single executable application), and beside it what it brings: page/ (the built screens) and preset/ (the
-// office preset as a git repository with its history, from which an older version's values are read).
+// office preset with the values of its earlier versions, pack-preset.ts).
 //
 //   node scripts/program/build-server.ts
 //
@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { build } from 'esbuild';
+import { packPreset } from './pack-preset.ts';
 
 export const ROOT = path.resolve(import.meta.dirname, '..', '..');
 export const RELEASE = path.join(ROOT, 'release');
@@ -17,8 +18,6 @@ export const PROGRAM = path.join(RELEASE, 'program');
 export const SERVER =
   process.platform === 'win32' ? 'design-system-server.exe' : 'design-system-server';
 const WORK = path.join(ROOT, '.build', 'server');
-/** The preset's files that are not named by its map: the map itself and the catalogue the screens draw from. */
-const ALSO = ['design-system.map.json', 'src/lib/catalog/catalog.json'];
 
 export const run = (command: string, args: string[], cwd = ROOT): void =>
   void execFileSync(command, args, { cwd, stdio: 'inherit', windowsHide: true });
@@ -50,7 +49,8 @@ async function buildServer(): Promise<void> {
   fs.writeFileSync(
     config,
     JSON.stringify({
-      main,
+      // from the repository: the place is kept in the program
+      main: path.relative(ROOT, main),
       output: blob,
       disableExperimentalSEAWarning: true,
       useCodeCache: false,
@@ -108,67 +108,11 @@ function buildPage(): void {
   ]);
 }
 
-/** The preset at the commit that is built, checked out as far as the program reads it, with every commit before it. */
 function buildPreset(): void {
   const folder = path.join(PROGRAM, 'preset');
   fs.mkdirSync(folder);
-  const git = (...args: string[]): string =>
-    execFileSync('git', ['-C', folder, ...args], { encoding: 'utf8', windowsHide: true }).trim();
-  const commit = execFileSync('git', ['-C', ROOT, 'rev-parse', 'HEAD'], {
-    encoding: 'utf8',
-  }).trim();
-  if (
-    execFileSync('git', ['-C', ROOT, 'rev-parse', '--is-shallow-repository'], {
-      encoding: 'utf8',
-    }).trim() === 'true'
-  )
-    throw new Error('the history is cut short: an older version of the preset could not be read');
-  git('init', '--quiet', '--initial-branch=main', '--template=');
-  for (const [name, value] of [
-    ['core.hideDotFiles', 'false'],
-    ['core.autocrlf', 'false'],
-    ['core.logAllRefUpdates', 'false'],
-    ['gc.auto', '0'],
-  ])
-    git('config', name!, value!);
-  // every commit, with the files of all but the examples: those are a project's, and nothing here reads them
-  const objects = [
-    ['--filter=blob:none', commit],
-    [commit, '--', '.', ':(exclude)examples'],
-  ].flatMap((what) =>
-    execFileSync('git', ['-C', ROOT, 'rev-list', '--objects', ...what], {
-      encoding: 'utf8',
-      maxBuffer: 256 * 1024 * 1024,
-    })
-      .split('\n')
-      .map((line) => line.split(' ')[0]!)
-      .filter(Boolean),
-  );
-  const packs = path.join(folder, '.git', 'objects', 'pack');
-  fs.mkdirSync(packs, { recursive: true });
-  execFileSync('git', ['-C', ROOT, 'pack-objects', '--quiet', path.join(packs, 'pack')], {
-    input: [...new Set(objects)].join('\n') + '\n',
-    maxBuffer: 256 * 1024 * 1024,
-  });
-  const map = JSON.parse(
-    fs.readFileSync(path.join(ROOT, 'design-system.map.json'), 'utf8'),
-  ) as Record<string, Record<string, string>>;
-  const read = [...Object.values(map).flatMap((entries) => Object.keys(entries)), ...ALSO];
-  git('sparse-checkout', 'set', '--no-cone', ...read.map((one) => '/' + one));
-  // git complains of every example it does not find, and goes on: the status below tells whether all is there
-  execFileSync('git', ['-C', folder, 'checkout', '--quiet', '-B', 'main', commit], {
-    stdio: ['ignore', 'ignore', 'ignore'],
-    windowsHide: true,
-  });
-  // git keeps its packs read-only, and an update could then not replace them
-  for (const entry of fs.readdirSync(path.join(folder, '.git'), {
-    recursive: true,
-    withFileTypes: true,
-  }))
-    if (entry.isFile()) fs.chmodSync(path.join(entry.parentPath, entry.name), 0o644);
-  if (git('status', '--porcelain'))
-    throw new Error('the packed preset is not as its commit has it');
-  console.log(`preset: ${commit.slice(0, 7)}, ${git('rev-list', '--count', 'HEAD')} commits`);
+  const { version, versions } = packPreset(ROOT, folder);
+  console.log(`preset: ${version.slice(0, 7)}, with the values of ${versions} versions`);
 }
 
 export async function buildProgram(): Promise<void> {
