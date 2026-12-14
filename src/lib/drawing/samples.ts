@@ -1,11 +1,12 @@
 /* samples.ts: the neutral building drawings. It fills the plan and section grounds of UI.draw.GROUNDS (1:300, under the
-   marks of the catalogue) and gives the item building-view its three drawings at 1/100 and 1/20, with every mark of the
-   system on them. They are nobody's building. Lines, materials and notes come from building.ts, marks from cad-marks.ts
+   marks of the catalogue), gives the item building-view its four drawings at 1/100 and 1/20, with every mark of the system on them,
+   and the item building-sheet its elevation, section and detail on the A3 sheet, each with the key map. They are nobody's building. Lines, materials and notes come from building.ts, marks from cad-marks.ts
    and the topics (UI.draw.room, title, entry). */
 import { UI } from '../ui/ui';
 import './draw';
 import { building as B, type Note } from './building';
 import { cadMarks as M } from './cad-marks';
+import { keyMap, type KeyPlan, type Looking, type Taken } from './keymap';
 import { chain, checkChain, stepAt, type Box, type Point } from './rules';
 
 const D = UI.draw;
@@ -139,8 +140,36 @@ const Z = [0, 3300, 6600];
 export interface Sample {
   svg: string;
   view: [number, number, number, number];
+  /** what it covers, for the sheet that has a key map to place */
+  taken?: Taken[];
 }
-const fullPlan = (): Sample => {
+/** How a drawing is put on its paper: its scale, its upper left corner, its title; and what is switched off in it. */
+export interface Put {
+  scale?: number;
+  at?: Point;
+  title?: Point;
+  number?: string;
+  removed?: boolean;
+}
+const around = (name: string, x0: number, y0: number, x1: number, y1: number): Taken => ({
+  name,
+  box: [x0, y0, x1 - x0, y1 - y0],
+});
+const titled = (scale: number, [x, y]: Point, number: string, name: string, size = 'sheet') =>
+  D.title({ form: 'firm', size, scale: String(scale), 'scale-text': 'true' }, x, y, number, name);
+
+/* the plan as the key map's data: the same outline, site and north as fullPlan */
+const NORTH = 15;
+const CUT_Y = 3650;
+const DETAIL_Y = 1900;
+export const KEY_PLAN: KeyPlan = {
+  building: [rect(0, 0, 7400, 5600)],
+  site: rect(-500, -700, 7900, 6000),
+  neighbours: [rect(-3600, 700, -700, 4900), rect(1200, 6900, 6800, 8700)],
+  north: NORTH,
+};
+
+const fullPlan = ({ removed }: Put = {}): Sample => {
   const [ox, oy] = [30, 32];
   const P = (x: number, y: number): Point => [ox + x / 100, oy + (5600 - y) / 100];
   const X = (x: number) => P(x, 0)[0];
@@ -166,14 +195,14 @@ const fullPlan = (): Sample => {
   const free = [box(8080, -600, 10800, 3000), box(3200, 3050, 7150, 3850)];
   const rooms = [R(200, 200, 3050, 5400), R(3150, 200, 7200, 5400)];
   return {
-    view: [2, 10, 136, 108],
+    view: [2, 10, 138, 110],
     svg:
       B.line(open([P(-900, -1000), P(8300, -1000)], [P(-900, -1300), P(8300, -1300)]), 'context') +
       B.line(path(-500, -700, 7900, 6000), 'site') +
       B.line(open(...AX.map((x) => [P(x, 6950), P(x, -300)])), 'axis') +
       B.line(open(...AY.map((y) => [P(-1700, y), P(7700, y)])), 'axis') +
       B.line(open([P(3150, 3000), P(7200, 3000)], [P(3150, 2700), P(7200, 2700)]), 'above') +
-      B.line(path(3150, 3900, 5900, 4000), 'removed') +
+      B.layer('removed', B.line(path(3150, 3900, 5900, 4000), 'removed'), removed) +
       B.line(
         path(4400, 4350, 6000, 5050) +
           desks.join('') +
@@ -207,6 +236,13 @@ const fullPlan = (): Sample => {
       D.room(X(5000), Y(2000), '회의실', '21.1 m²') +
       part('level-mark', M.planLevel(X(5750), Y(900), 0, -60)) +
       D.entry({ kind: 'main', medium: 'firm' }, X(5200), Y(-100)) +
+      /* beside the two cabinets, 0.6 off, toward the room */
+      M.useSide(X(850) + 0.6, Y(4925), 90) +
+      M.useSide(X(700) + 0.6, Y(3150), 90) +
+      D.key({ medium: 'firm' }, 5, 105, Object.values(D.keyRows)) +
+      /* after the key's first row, what is taken down */
+      B.offNote('removed', 27, 111) +
+      D.north({ form: 'firm', letter: 'true', rotation: String(NORTH) }, 127, 44) +
       part(
         'grid-bubble',
         AX.map((x, i) => M.bubble(X(x), oy - 16.5, `X${i + 1}`)).join('') +
@@ -217,30 +253,58 @@ const fullPlan = (): Sample => {
       upward(AY.map(Y), ox - 14, [cy.total], 2.4) +
       part(
         'section-mark',
-        M.sectionMark(ox - 6.6, Y(3650), 'A', '02', { cut: 1 }) +
-          M.sectionMark(X(7400) + 8.2, Y(3650), 'A', '02', { cut: -1 }),
+        M.sectionMark(ox - 6.6, Y(CUT_Y), 'A', '02', { cut: 1 }) +
+          M.sectionMark(X(7400) + 8.2, Y(CUT_Y), 'A', '02', { cut: -1 }),
       ) +
       part('note-leader', B.leaders(notes, { words: free, rooms })) +
-      D.title(
-        { form: 'firm', size: 'sheet', scale: '100', 'scale-text': 'true' },
-        60,
-        113,
-        '1',
-        '1층 평면도',
-      ),
+      titled(100, [72, 115], '1', '1층 평면도'),
   };
 };
 
-const fullSection = (): Sample => {
-  const [ox, oy] = [27, 22];
-  const P = (x: number, z: number): Point => [ox + x / 100, oy + (7100 - z) / 100];
+/* the ground runs 15 mm past the wall, short of the levels */
+const END = (scale: number) => 7400 + 15 * scale;
+
+/* the axes of an elevation or a section, from their bubbles down to y, and the lines of the floors to their levels */
+const axes = (
+  X: (x: number) => number,
+  top: number,
+  foot: number,
+  Y: (z: number) => number,
+  right: number,
+) =>
+  B.line(
+    open(
+      ...AX.map((x): Point[] => [
+        [X(x), top - 8],
+        [X(x), foot],
+      ]),
+    ),
+    'axis',
+  ) +
+  B.line(
+    open(
+      ...Z.map((z): Point[] => [
+        [right + 12.5, Y(z)],
+        [right + 18.5, Y(z)],
+      ]),
+    ),
+    'axis',
+  );
+
+const fullSection = ({
+  scale = 100,
+  at: [ox, oy] = [27, 22],
+  title = [60, 111],
+  number = '2',
+}: Put = {}): Sample => {
+  const P = (x: number, z: number): Point => [ox + x / scale, oy + (7100 - z) / scale];
   const X = (x: number) => P(x, 0)[0];
   const Y = (z: number) => P(0, z)[1];
   const path = (x0: number, z0: number, x1: number, z1: number) =>
     B.pathOf([P(x0, z0), P(x1, z0), P(x1, z1), P(x0, z1)]);
   const box = boxOf(P);
   const floors = [0, 3300];
-  const cz = figures(Z, 100);
+  const cz = figures(Z, scale);
   const notes: Note[] = [
     { at: P(100, 5700), text: '외벽 THK200', end: 'dot' },
     { at: P(0, 4700), text: '외단열', end: 'arrow' },
@@ -251,8 +315,14 @@ const fullSection = (): Sample => {
     [P(200, z), P(3050, z), P(3050, z + 3100), P(200, z + 3100)],
     [P(3150, z), P(7200, z), P(7200, z + 3100), P(3150, z + 3100)],
   ]);
+  const ground = Y(-800);
   return {
     view: [1, 6, 136, 112],
+    taken: [
+      around('the section', X(-1500), Y(7100), X(END(scale)), ground),
+      around('a dimension or an axis', X(AX[0]!) - 3, oy - 14, X(7400) + 11, ground),
+      around('a level', X(7400) + 18, Y(Z[2]!) - 3, X(7400) + 34, Y(0) + 3),
+    ],
     svg:
       B.hatch(
         'earth',
@@ -262,18 +332,17 @@ const fullSection = (): Sample => {
           P(0, -400),
           P(7400, -400),
           P(7400, 0),
-          P(8900, 0),
-          P(8900, -800),
+          P(END(scale), 0),
+          P(END(scale), -800),
           P(-1500, -800),
         ],
-        100,
+        scale,
       ) +
       B.line(
         path(-1500, 0, -700, 4500) + path(-1300, 2900, -900, 4000) + path(-1300, 800, -900, 2100),
         'context',
       ) +
-      B.line(open(...AX.map((x) => [P(x, 7900), P(x, -700)])), 'axis') +
-      B.line(open(...Z.map((z) => [P(7500, z), P(9250, z)])), 'axis') +
+      axes(X, oy, Y(-700), Y, X(7400)) +
       B.line(
         floors
           .map(
@@ -298,11 +367,11 @@ const fullSection = (): Sample => {
         box(0, 6400, 7400, 6600),
       ]) +
       B.line(floors.map((z) => path(7280, z + 800, 7320, z + 2300)).join(''), 'part') +
-      B.line(open([P(-1500, 0), P(0, 0)], [P(7400, 0), P(8900, 0)]), 'cut') +
+      B.line(open([P(-1500, 0), P(0, 0)], [P(7400, 0), P(END(scale), 0)]), 'cut') +
       D.room(X(4500), Y(1900), '회의실') +
       D.room(X(1600), Y(400), '사무실') +
       part('grid-bubble', AX.map((x, i) => M.bubble(X(x), oy - 11, `X${i + 1}`)).join('')) +
-      across(AX.map(X), oy - 3.8, figures(AX, 100).values, 2) +
+      across(AX.map(X), oy - 3.8, figures(AX, scale).values, 2) +
       upward(Z.map(Y), X(7400) + 6, cz.values, -2.6) +
       upward([Y(0), Y(6600)], X(7400) + 11, [cz.total], -2.6) +
       part(
@@ -310,36 +379,100 @@ const fullSection = (): Sample => {
         ['1F', '2F', 'RF'].map((n, i) => M.level(X(7400) + 20, Y(Z[i]!), n, Z[i]!)).join(''),
       ) +
       part('note-leader', B.leaders(notes, { words: free, rooms })) +
-      D.title(
-        { form: 'firm', size: 'sheet', scale: '100', 'scale-text': 'true' },
-        60,
-        111,
-        '2',
-        '단면도 A',
-      ),
+      titled(scale, title, number, '단면도 A'),
   };
 };
 
-const fullDetail = (): Sample => {
-  const d = B.detail(20, { window: [-620, -440, 980, 900] });
-  const [gx, gy] = [25, 14];
+/* the south side, the one with the entrance */
+const fullElevation = ({
+  scale = 100,
+  at: [ox, oy] = [27, 22],
+  title = [60, 111],
+  number = '3',
+}: Put = {}): Sample => {
+  const P = (x: number, z: number): Point => [ox + x / scale, oy + (7100 - z) / scale];
+  const X = (x: number) => P(x, 0)[0];
+  const Y = (z: number) => P(0, z)[1];
+  const path = (x0: number, z0: number, x1: number, z1: number) =>
+    B.pathOf([P(x0, z0), P(x1, z0), P(x1, z1), P(x0, z1)]);
+  const box = boxOf(P);
+  const cz = figures(Z, scale);
+  const window = (x0: number, x1: number, z0: number, z1: number) =>
+    path(x0, z0, x1, z1) + open([P((x0 + x1) / 2, z0), P((x0 + x1) / 2, z1)]);
+  const notes: Note[] = [
+    { at: P(1600, 2950), text: '외장 패널 30T', end: 'dot' },
+    { at: P(4500, 2370), text: '캐노피', end: 'arrow', side: 'end' },
+  ];
+  /* free paper: the blank wall of the ground floor, left of the door */
+  const free = [box(250, 250, 4400, 2850)];
+  return {
+    view: [1, 6, 136, 112],
+    taken: [
+      around('the elevation', X(-1500), Y(7100), X(END(scale)), Y(0) + 1),
+      around('a dimension or an axis', X(AX[0]!) - 3, oy - 14, X(7400) + 11, Y(-700)),
+      around('a level', X(7400) + 18, Y(Z[2]!) - 3, X(7400) + 34, Y(0) + 3),
+    ],
+    svg:
+      B.line(
+        path(-1500, 0, -700, 4500) + path(-1300, 2900, -900, 4000) + path(-1300, 800, -900, 2100),
+        'context',
+      ) +
+      axes(X, oy, Y(-700), Y, X(7400)) +
+      `<path class="draw-build-area" d="${path(0, 0, 7400, 7100)}"/>` +
+      B.line(open([P(0, 3100), P(7400, 3100)], [P(0, 6900), P(7400, 6900)]), 'furniture') +
+      B.line(
+        path(0, 0, 7400, 7100) +
+          window(900, 2400, 4200, 5400) +
+          window(4200, 6200, 4200, 5400) +
+          path(4700, 0, 5700, 2100) +
+          path(4500, 2300, 5900, 2440) +
+          open([P(5560, 900), P(5560, 1200)]),
+        'seen',
+      ) +
+      B.line(open([P(-1500, 0), P(END(scale), 0)]), 'cut') +
+      part('grid-bubble', AX.map((x, i) => M.bubble(X(x), oy - 11, `X${i + 1}`)).join('')) +
+      across(AX.map(X), oy - 3.8, figures(AX, scale).values, 2) +
+      upward(Z.map(Y), X(7400) + 6, cz.values, -2.6) +
+      upward([Y(0), Y(6600)], X(7400) + 11, [cz.total], -2.6) +
+      part(
+        'level-mark',
+        ['1F', '2F', 'RF'].map((n, i) => M.level(X(7400) + 20, Y(Z[i]!), n, Z[i]!)).join(''),
+      ) +
+      part('note-leader', B.leaders(notes, { words: free })) +
+      titled(scale, title, number, '남측 입면도'),
+  };
+};
+
+const fullDetail = ({
+  scale = 20,
+  at: [gx, gy] = [25, 14],
+  title = [60, 90],
+  number = '4',
+}: Put = {}): Sample => {
+  const d = B.detail(scale, { window: [-620, -440, 980, 900] });
   const at = (x: number, y: number): Point => [gx + d.at(x, y)[0], gy + d.at(x, y)[1]];
   const xs = [-200, -120, 0, 200];
-  const c = figures(xs, 20);
+  const c = figures(xs, scale);
   const notes: Note[] = [
     { at: at(213, 700), text: '석고보드 12.5T', end: 'arrow' },
-    { at: at(100, 500), text: '콘크리트 THK200', end: 'dot' },
+    { at: at(120, 500), text: '콘크리트 THK200', end: 'dot' },
     { at: at(330, 0), text: '포세린타일 12T', end: 'arrow' },
     { at: at(480, -36), text: '모르타르 48T', end: 'dot' },
     { at: at(-185, 700), text: '외장 패널 30T', end: 'dot' },
-    { at: at(-60, 540), text: '단열재 THK120', end: 'dot' },
+    { at: at(-100, 540), text: '단열재 THK120', end: 'dot' },
     { at: at(-140, 400), text: '고정 철물 12T', end: 'arrow' },
   ];
-  /* free paper: the room on the right of the wall, the air on its left */
-  const free = [boxOf(at)(260, 30, 980, 880), boxOf(at)(-1060, 20, -260, 880)];
+  /* free paper: the room on the right of the wall, the air on its left, 2 mm off it */
+  const free = [
+    boxOf(at)(213 + 2 * scale, 30, 980, 880),
+    boxOf(at)(-1060, 20, -200 - 2 * scale, 880),
+  ];
   const over = d.over.map((pts) => pts.map(([x, y]): Point => [gx + x, gy + y]));
   return {
     view: [1, 2, 134, 93],
+    taken: [around('the detail', gx, gy, gx + d.w, gy + d.h)].concat(
+      around('a dimension', at(-200, 0)[0], gy - 11, at(200, 0)[0], gy),
+    ),
     svg:
       `<g transform="translate(${gx} ${gy})">${d.svg}</g>` +
       across(
@@ -350,17 +483,65 @@ const fullDetail = (): Sample => {
       ) +
       across([at(-200, 0)[0], at(200, 0)[0]], gy - 8, [c.total], 2) +
       part('note-leader', B.leaders(notes, { words: free, over })) +
-      D.title(
-        { form: 'firm', size: 'detail', scale: '20', 'scale-text': 'true' },
-        60,
-        90,
-        '3',
-        '외벽 단면 상세도',
-      ),
+      titled(scale, title, number, '외벽 단면 상세도', scale === 20 ? 'detail' : 'sheet'),
   };
 };
-export const samples: Record<string, () => Sample> = {
+export const samples: Record<string, (put?: Put) => Sample> = {
   plan: fullPlan,
+  elevation: fullElevation,
   section: fullSection,
   detail: fullDetail,
+};
+
+/* ---------- on the A3 sheet, with the key map (the item building-sheet) ---------- */
+
+/** One sheet of the set: the drawing, how it is put, its name and number in the strip, and where it looks. */
+interface Page {
+  put: Put & { scale: number };
+  name: string;
+  look: Looking;
+}
+export const PAGES: Record<string, Page> = {
+  elevation: {
+    put: { scale: 50, at: [106, 80], title: [294, 270], number: '3' },
+    name: '남측 입면도',
+    look: {
+      kind: 'elevation',
+      faces: [
+        [
+          [0, 0],
+          [7400, 0],
+        ],
+      ],
+      look: [0, 1],
+    },
+  },
+  section: {
+    put: { scale: 50, at: [106, 80], title: [294, 270], number: '2' },
+    name: '단면도 A',
+    look: {
+      kind: 'section',
+      line: [
+        [0, CUT_Y],
+        [7400, CUT_Y],
+      ],
+      look: [0, 1],
+      name: 'A',
+      sheet: '02',
+    },
+  },
+  detail: {
+    put: { scale: 10, at: [104, 80], title: [294, 270], number: '4' },
+    name: '외벽 단면 상세도',
+    look: { kind: 'detail', at: [0, DETAIL_Y], along: [1, 0] },
+  },
+};
+export const onSheet = (view: string, theme = 'paper'): string => {
+  const { put, name, look } = PAGES[view] ?? PAGES.elevation!;
+  const { svg, taken = [] } = samples[look.kind]!(put);
+  return D.a3.sheet(
+    svg,
+    { name, scale: `1/${put.scale} (A3)`, number: put.number!.padStart(2, '0') },
+    { theme, over: keyMap.draw(KEY_PLAN, look, { field: D.a3.field, taken }) },
+  );
 };

@@ -2,7 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { building, type Note } from '../src/lib/drawing/building';
 import '../src/lib/drawing/topics';
 import { UI } from '../src/lib/ui/ui';
-import { samples } from '../src/lib/drawing/samples';
+import { keyMap, type Field, type Seen } from '../src/lib/drawing/keymap';
+import { KEY_PLAN, onSheet, PAGES, samples } from '../src/lib/drawing/samples';
 import {
   chain,
   checkChain,
@@ -317,4 +318,75 @@ test('every sample drawing keeps the rules, and no line type is told from anothe
   for (const draw of Object.values(samples)) expect(draw().svg).toContain('draw-view-title');
   const looks = Object.values(building.LINES).map((t) => `${t.weight} ${t.dash ?? ''}`);
   expect(new Set(looks).size).toBe(looks.length);
+});
+
+describe('the key map', () => {
+  const field: Field = UI.draw.a3.field;
+  const look = PAGES.elevation!.look;
+  test('on A3 it stands 5 mm inside the upper right corner of the field, 52 x 41', () => {
+    expect(field).toEqual({ x0: 20, y0: 10, x1: 365, y1: 287 });
+    expect(keyMap.place(field)).toEqual([308, 15, 52, 41]);
+  });
+  test('a drawing that leaves no room is refused by name; the map is not made smaller', () => {
+    const taken = [
+      { name: 'the level RF', box: [300, 40, 12, 5] as [number, number, number, number] },
+    ];
+    expect(() => keyMap.draw(KEY_PLAN, look, { field, taken })).toThrow(
+      'no room for the key map: the level RF reaches 4.0 mm',
+    );
+    taken[0]!.box = [296, 40, 12, 5];
+    expect(keyMap.draw(KEY_PLAN, look, { field, taken })).toContain('width="52" height="41"');
+    taken[0]!.box = [330, 58, 5, 5]; // under the map, on its words
+    expect(() => keyMap.draw(KEY_PLAN, look, { field, taken })).toThrow('no room');
+  });
+  test('a sheet with something in its place, another place or another size fails', () => {
+    const at = (name: string, more: Partial<Seen> = {}): Seen => ({
+      name,
+      map: [308, 15, 52, 41],
+      inside: [],
+      ...more,
+    });
+    expect(keyMap.check([at('a'), at('b')], field)).toEqual([]);
+    expect(keyMap.check([at('a', { inside: ['+6600'] })], field)).toEqual([
+      'a: "+6600" lies in the place of the key map',
+    ]);
+    expect(keyMap.check([at('a'), at('b', { map: [308, 15, 26, 20.5] })], field)).toEqual([
+      'b: the key map is at 308 15 26 20.5, not 308 15 52 41',
+      'b: the key map is not where, or not as large as, on a',
+    ]);
+    expect(keyMap.check([at('a', { map: null })], field)).toEqual(['a: no key map']);
+  });
+  test('each sheet has its own mark, the section the one of the plan; north is on all', () => {
+    const svg = Object.fromEntries(Object.keys(PAGES).map((v) => [v, onSheet(v)]));
+    for (const s of Object.values(svg)) expect(s).toMatch(/draw-key-map.*draw-north-arrow/s);
+    expect(svg.elevation!.split('draw-key-map__head')).toHaveLength(2);
+    expect(svg.section!.split('draw-section-mark__end')).toHaveLength(3);
+    expect(samples.plan!().svg).toContain('draw-section-mark__end');
+    expect(svg.detail).toContain('draw-key-map__ring');
+  });
+  test('it turns with the plan, and a plan of another size still fits or is refused', () => {
+    const o = { field, taken: [] };
+    expect(keyMap.draw({ ...KEY_PLAN, turn: 30 }, look, o)).toContain('rotate(45)');
+    const far = KEY_PLAN.building.map((r) => r.map(([x, y]): Point => [x * 9, y * 9]));
+    expect(keyMap.draw({ building: far, north: 0 }, look, o)).toContain('KEY MAP');
+    expect(() => keyMap.draw({ ...KEY_PLAN, scale: 100 }, look, o)).toThrow('does not fit');
+  });
+});
+
+describe('what a building drawing says on the plan', () => {
+  test('what is taken down is on from the start, and goes only when it is switched off', () => {
+    expect(building.LAYERS.removed!.on).toBe(true);
+    const it = UI.items.get('building-view')!;
+    expect(UI.defaults(it).removed).toBe('shown');
+    expect(samples.plan!().svg).toContain('<g data-layer="removed" data-print="screen">');
+    expect(it.render!({ ...UI.defaults(it), removed: 'hidden' })).toContain(
+      'data-layer="removed" data-print="screen" data-off',
+    );
+  });
+  test('a drawing with triangles beside its equipment says in its key what they mean', () => {
+    const drawn = Object.values(samples).map((d) => d().svg);
+    expect(drawn.filter((s) => s.includes('draw-use-side__tri'))).toHaveLength(1);
+    for (const s of drawn.filter((s) => s.includes('draw-use-side__tri')))
+      expect(s).toContain(UI.draw.keyRows.use.name);
+  });
 });

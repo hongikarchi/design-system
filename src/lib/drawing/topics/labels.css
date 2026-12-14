@@ -82,7 +82,19 @@
 /* ---------- key ----------
    Head in the label size, bold; rows draw/size-key-pitch apart; swatch w x h; text gap after it. */
 .draw-key .draw-tx {
-  font-size: calc(var(--draw-text-label) * 1px);
+  font-size: calc(var(--_t, var(--draw-text-label)) * 1px);
+}
+/* beside a building drawing: the height of its notes, rows closer, the head no heavier than a note */
+.draw-key[data-medium='firm'] {
+  --_t: var(--draw-text-note);
+  --_pitch: 4.2;
+}
+.draw-key[data-medium='firm'] .draw-key__head {
+  font-weight: var(--_light);
+}
+/* a swatch that is the drawing's own line or mark, on the row's middle */
+.draw-key__own {
+  transform: translateY(calc(var(--draw-size-swatch-h) * 0.5px));
 }
 .draw-key__head {
   transform: translateY(calc(var(--draw-size-swatch-h) * 0.5px));
@@ -95,7 +107,7 @@
 .draw-key__row {
   transform: translate(
     calc(var(--_c, 0) * var(--_col) * 1px),
-    calc(var(--draw-size-key-pitch) * var(--_i) * 1px)
+    calc(var(--_pitch, var(--draw-size-key-pitch)) * var(--_i) * 1px)
   );
 }
 .draw-key__text {

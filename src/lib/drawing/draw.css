@@ -47,6 +47,28 @@
   stroke-dasharray: calc(var(--draw-dash-site-on) * 1px) calc(var(--draw-dash-site-off) * 1px);
 }
 
+/* a part of a drawing switched off by the reader (building.ts, layer) */
+.draw-sheet [data-layer][data-off] {
+  display: none;
+}
+/* said on the screen while a part is off, before anyone prints; never on the paper */
+.draw-tx.draw-off-note {
+  display: none;
+  font-size: calc(var(--draw-text-note) * 1px);
+  dominant-baseline: central;
+}
+.draw-sheet:has([data-layer][data-off]) .draw-tx.draw-off-note {
+  display: inline;
+}
+@media print {
+  .draw-sheet [data-layer][data-print='always'] {
+    display: inline;
+  }
+  .draw-sheet .draw-off-note {
+    display: none !important;
+  }
+}
+
 /* text on paper: the ink role, no halo or box behind it (the office rule: move the text instead) */
 .draw-tx {
   fill: var(--_ink, var(--draw-ink));
@@ -71,6 +93,9 @@
 .draw-grid-bubble,
 .draw-section-mark,
 .draw-callout,
+.draw-key-map,
+.draw-use-side,
+.draw-key[data-medium='firm'],
 .draw-line-type,
 .draw-note-leader,
 .draw-material,

@@ -148,6 +148,8 @@
   --draw-text-tb-project: 4.25; /* title strip: project name */
   --draw-size-grid-bubble: 6;
   --draw-size-section: 5.8; /* the circle of the section mark and the callout */
+  --draw-size-keymap-north: 5.6; /* the north arrow in the key map of a sheet */
+  --draw-text-keymap: 1.7; /* the words KEY MAP */
   --draw-size-dim-tick: 1.5; /* the 45 degree slash, its whole length */
   --draw-size-dim-gap: 0.65; /* dimension text baseline above the line */
   --draw-weight-hatch: 0.05; /* earth hatch line */

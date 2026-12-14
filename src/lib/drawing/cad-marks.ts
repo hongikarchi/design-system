@@ -10,6 +10,9 @@
                                             Heights are true mm; they are printed on the 10 mm, on a detail as they are
      bubble(x, y, name)                     a grid axis's name in a circle
      sectionMark(x, y, name, sheet, o)      a split circle in a black corner that points the way one looks
+                                            turn: the whole mark turned, degrees clockwise, its letters upright
+     useSide(x, y, turn)                    a hollow triangle beside equipment or furniture, pointing to the side people
+                                            use it from: the middle of its base at x, y, pointing up, turned clockwise
      split(top, ref)                        the split circle alone (section mark, callout) */
 import { UI } from '../ui/ui';
 import './draw';
@@ -85,13 +88,25 @@ const sectionMark = (
   y: number,
   name: string,
   sheet: string,
-  { look = 'up', cut = 1 }: { look?: string; cut?: 1 | -1 } = {},
+  { look = 'up', cut = 1, turn = 0 }: { look?: string; cut?: 1 | -1; turn?: number } = {},
 ): string =>
   `<g class="draw-section-mark__end" transform="translate(${f(x)} ${f(y)})">` +
-  `<path class="draw-section-mark__cut" d="M0 0H${7 * cut}"/>` +
-  `<g transform="rotate(${look === 'down' ? 180 : 0})"><g class="draw-cad-circle__unit"><path class="draw-section-mark__pointer" d="M0 ${f(-CORNER)}L${f(CORNER)} 0H${f(-CORNER)}Z"/></g></g>` +
+  `<path class="draw-section-mark__cut" d="M0 0H${7 * cut}"${turn ? ` transform="rotate(${f(turn)})"` : ''}/>` +
+  `<g transform="rotate(${f((look === 'down' ? 180 : 0) + turn)})"><g class="draw-cad-circle__unit"><path class="draw-section-mark__pointer" d="M0 ${f(-CORNER)}L${f(CORNER)} 0H${f(-CORNER)}Z"/></g></g>` +
   split(name, sheet) +
   '</g>';
 
-export const cadMarks = { dimension, vertical, level, planLevel, bubble, split, sectionMark };
+const useSide = (x: number, y: number, turn = 0): string =>
+  `<g class="draw-use-side"><path class="draw-use-side__tri" d="M-1.1 0H1.1L0 -1.9Z" transform="translate(${f(x)} ${f(y)}) rotate(${f(turn)})"/></g>`;
+
+export const cadMarks = {
+  dimension,
+  vertical,
+  level,
+  planLevel,
+  bubble,
+  split,
+  sectionMark,
+  useSide,
+};
 UI.draw.cad = cadMarks;

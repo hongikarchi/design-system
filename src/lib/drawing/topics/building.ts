@@ -3,7 +3,9 @@
    are roles, positions are here. */
 import { UI, type Topic, type Props } from '../../ui/ui';
 import { building as B, type Note } from '../building';
-import { samples } from '../samples';
+import { cadMarks as M } from '../cad-marks';
+import { keyMap } from '../keymap';
+import { KEY_PLAN, onSheet, PAGES, samples } from '../samples';
 import type { Point } from '../rules';
 
 const { attrs } = UI;
@@ -135,10 +137,57 @@ UI.draw.revision = (p: Props) => revision({ filled: 'false', ...p });
 
 /* ---------- a whole building drawing, every mark in its place ---------- */
 const view = (p: Props) => {
-  const s = (samples[p.view] ?? samples.plan!)();
+  const s = (samples[p.view] ?? samples.plan!)({ removed: p.removed !== 'hidden' });
   return D.sheet(
     { ground: 'none', view: s.view, theme: p.theme, label: '견본 건물 도면' },
     `<g ${attrs('building-view', p)} data-mark>${s.svg}</g>`,
+  );
+};
+
+/* ---------- a whole A3 sheet with its key map ---------- */
+const sheet = (p: Props) =>
+  D.sheet(
+    {
+      ground: 'none',
+      view: [0, 0, D.a3.w, D.a3.h],
+      theme: p.theme,
+      label: '키맵이 있는 도면 한 장',
+    },
+    `<g ${attrs('building-sheet', p)} data-mark>${onSheet(p.view, p.theme)}</g>`,
+  );
+
+/* ---------- the key map alone, in the corner of the sheet's field ---------- */
+const corner = (p: Props) => {
+  const { x1, y0 } = D.a3.field;
+  const { look } = PAGES[p.view] ?? PAGES.elevation!;
+  return D.sheet(
+    {
+      ground: 'none',
+      view: [x1 - 66, y0 - 3, 70, 56],
+      theme: p.theme,
+      label: '도면 오른쪽 위의 키맵',
+    },
+    `<path class="draw-frame__line" d="M${x1 - 66} ${y0}H${x1}V${y0 + 53}"/>` +
+      `<g ${attrs('key-map', p)}>${keyMap.draw(KEY_PLAN, look, { field: D.a3.field, taken: [] })}</g>`,
+  );
+};
+
+/* ---------- the side of use: a cabinet and a machine seen from above, the triangle 0.6 off the side people stand at,
+   and the key that says so ---------- */
+const TURNS: Record<string, number> = { up: 0, right: 90, down: 180, left: 270 };
+const useSide = (p: Props) => {
+  const turn = TURNS[p.direction] ?? 90;
+  const a = (turn * Math.PI) / 180;
+  const side = (cx: number, cy: number, w: number, h: number) =>
+    M.useSide(cx + Math.sin(a) * (w / 2 + 0.6), cy - Math.cos(a) * (h / 2 + 0.6), turn);
+  return (
+    '<g class="draw-ground">' +
+    B.line(
+      D.rect(5, 5, 6, 9) + 'M5 9.5H11' + D.rect(19, 5, 9, 9) + D.rect(20.5, 6.5, 6, 6),
+      'furniture',
+    ) +
+    `</g><g ${attrs('use-side', p)} data-mark>${side(8, 9.5, 6, 9)}${side(23.5, 9.5, 9, 9)}</g>` +
+    D.key({ medium: 'firm' }, 4, 18, [D.keyRows.use])
   );
 };
 
@@ -148,7 +197,7 @@ export const buildings: Topic = {
   en: 'Building drawings',
   group: 'parts',
   system: 'drawing',
-  note: '1/100, 1/20, 1/5 도면의 견본, 선 종류, 재료 무늬, 지시선, 개정표',
+  note: '1/100, 1/20, 1/5 도면의 견본, 키맵, 선 종류, 재료 무늬, 지시선, 개정표',
   items: [
     {
       zoom: 1.5,
@@ -156,21 +205,30 @@ export const buildings: Topic = {
       id: 'building-view',
       ko: '건물 도면 견본',
       en: 'Building drawing',
-      also: ['평면도 견본', '단면도 견본', '상세도 견본'],
+      also: ['평면도 견본', '입면도 견본', '단면도 견본', '상세도 견본'],
       keywords: ['1층 평면도', '단면도', '외벽 상세도', '모든 표시를 쓴 도면', '선 굵기 보기'],
-      use: '건물 평면도, 단면도, 상세도에 표시를 어떻게 함께 쓰는지 볼 때.',
+      use: '건물 평면도, 입면도, 단면도, 상세도에 표시를 어떻게 함께 쓰는지 볼 때.',
       rules: [
         '잘린 벽은 회색 면에 검은 테두리로 그린다.',
         '방 이름은 건물 도면에서만 네모 칸에 넣는다.',
         '배치도(1:1200부터)는 따로 정한 선 굵기를 쓴다.',
+        '철거할 것을 켜고 끌 수 있는 도면에서는 처음부터 켜 둔다.',
       ],
       diff: { 'line-type': '견본은 도면 한 장, 선 종류는 선마다의 뜻이다' },
-      props: { view: ['plan', 'section', 'detail'], theme: D.THEMES },
+      props: {
+        view: ['plan', 'elevation', 'section', 'detail'],
+        removed: ['shown', 'hidden'],
+        theme: D.THEMES,
+      },
       labels: {
         view: '도면',
         plan: '평면도 1/100',
+        elevation: '입면도 1/100',
         section: '단면도 1/100',
         detail: '상세도 1/20',
+        removed: '철거할 것 (평면도)',
+        shown: '켬',
+        hidden: '끔',
       },
       parts: {},
       tokens: [
@@ -197,6 +255,138 @@ export const buildings: Topic = {
         'draw/text-title',
       ],
       render: view,
+    },
+    {
+      /* the smallest words of a sheet are 1.63 high: 11 px at 1.8 */
+      zoom: 1.8,
+      wide: true,
+      id: 'building-sheet',
+      ko: '키맵이 있는 도면 한 장',
+      en: 'Building sheet',
+      also: ['입면도 한 장', '단면도 한 장', '상세도 한 장'],
+      keywords: ['A3 도면', '표제란과 도면', '오른쪽 위 키맵', '입면도 시트', '제출 도면'],
+      use: '입면도, 단면도, 상세도 한 장이 종이 위에서 어떻게 놓이는지 볼 때.',
+      rules: [
+        '키맵은 모든 장에서 같은 자리에, 같은 크기로 둔다.',
+        '키맵을 놓을 자리가 없으면 키맵을 줄이지 않고 도면을 옮기거나 축척을 바꾼다.',
+      ],
+      diff: {
+        'building-view': '견본은 도면만, 이것은 도면 틀과 키맵까지 있는 종이 한 장이다',
+        'sheet-frame': '도면 틀은 빈 종이, 이것은 도면이 들어간 종이다',
+      },
+      props: { view: ['elevation', 'section', 'detail'], theme: D.THEMES },
+      labels: {
+        view: '도면',
+        elevation: '입면도 1/50',
+        section: '단면도 1/50',
+        detail: '상세도 1/10',
+      },
+      parts: {},
+      tokens: [
+        'draw/build-ink',
+        'draw/build-grey',
+        'draw/fill-cut',
+        'draw/paper',
+        'draw/weight-frame',
+        'draw/weight-cell',
+        'draw/text-keymap',
+        'draw/text-tb-value',
+        'draw/text-title',
+      ],
+      render: sheet,
+    },
+    {
+      zoom: 2,
+      wide: true,
+      id: 'key-map',
+      ko: '키맵',
+      en: 'Key map',
+      also: ['키 플랜', '위치도', '안내 도면'],
+      keywords: [
+        '지금 어디를 보고 있는지',
+        '오른쪽 위 작은 평면도',
+        '보는 면',
+        '자른 자리',
+        'KEY MAP',
+      ],
+      use: '입면도, 단면도, 상세도가 건물의 어디를 그린 것인지 알려 줄 때.',
+      rules: [
+        '도면 영역의 오른쪽 위, 테두리에서 5mm 안쪽에 52 x 41mm로 둔다. 모든 장에서 같다.',
+        '방향은 평면도와 같고, 방위표를 넣는다.',
+        '입면도는 보는 면을 굵은 선과 화살표 하나로, 단면도는 평면도와 같은 단면 표시로, 상세도는 원과 짧은 굵은 선으로 나타낸다.',
+        '그림, 레벨, 치수와 겹치지 않는다. 자리가 없으면 줄이지 않고 도면을 옮긴다.',
+      ],
+      diff: {
+        'section-mark': '단면 표시는 평면도 위에, 키맵은 다른 도면의 모서리에 둔다',
+        callout: '상세 표시는 크게 그릴 부분을, 키맵은 그 부분이 건물 어디인지를 알려 준다',
+      },
+      props: { view: ['elevation', 'section', 'detail'], theme: D.THEMES },
+      labels: { view: '도면', elevation: '입면도', section: '단면도', detail: '상세도' },
+      parts: {
+        frame: '테두리',
+        building: '건물',
+        site: '대지 경계선',
+        next: '옆 건물',
+        view: '보는 면, 상세의 자른 자리',
+        head: '화살표',
+        ring: '상세 원',
+        words: 'KEY MAP',
+      },
+      tokens: [
+        'draw/text-keymap',
+        'draw/size-keymap-north',
+        'draw/paper',
+        'draw/build-ink',
+        'draw/build-grey',
+        'draw/fill-cut',
+        'draw/weight-build-context',
+        'draw/weight-build-thin',
+        'draw/weight-build-mark',
+        'draw/weight-build-part',
+        'draw/weight-cap',
+        'draw/weight-floor',
+        'draw/size-section',
+        'draw/text-section',
+        'draw/text-section-sheet',
+        'draw/text-room-number',
+      ],
+      render: corner,
+    },
+    {
+      zoom: 2,
+      wide: true,
+      id: 'use-side',
+      ko: '쓰는 쪽 표시',
+      en: 'Side of use',
+      also: ['방향 삼각형', '장비 방향', '사용 방향'],
+      keywords: ['장비 옆 삼각형', '가구 앞쪽', '사람이 서는 쪽', '범례의 세모'],
+      use: '평면도에서 장비나 가구를 사람이 어느 쪽에서 쓰는지 알려 줄 때.',
+      rules: [
+        '쓰는 쪽 변 바로 앞에 두고, 세모의 끝이 사람이 서는 쪽을 가리킨다.',
+        '이 표시를 쓴 도면에는 범례에 뜻을 적는다.',
+        '속을 비운다. 속을 채운 세모는 출입구다.',
+      ],
+      diff: { 'entry-mark': '출입구 표시는 건물로 들어가는 곳, 이 표시는 장비를 쓰는 쪽이다' },
+      props: { direction: ['right', 'down', 'left', 'up'], theme: D.THEMES },
+      labels: { direction: '쓰는 쪽', right: '오른쪽', down: '아래', left: '왼쪽', up: '위' },
+      parts: { tri: '세모' },
+      tokens: [
+        'draw/paper',
+        'draw/build-ink',
+        'draw/weight-build-thin',
+        'draw/weight-floor',
+        'draw/text-note',
+      ],
+      render: (p) =>
+        D.sheet(
+          {
+            ground: 'none',
+            view: [0, 0, 56, 27],
+            theme: p.theme,
+            label: '장비와 가구 옆의 쓰는 쪽 표시',
+          },
+          useSide(p),
+        ),
     },
     {
       zoom: 2,
