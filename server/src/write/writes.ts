@@ -2,18 +2,22 @@ import { createHash, randomUUID } from 'node:crypto';
 import type {
   ActivityEntry,
   ApiErrorBody,
+  DiffFile,
+  DiffLine,
   Note,
   OperationName,
   Preview,
+  PreviewPage,
   ProgramEvent,
   Source,
   Written,
 } from '../../../contracts/operations.ts';
 import { refuse } from '../errors.ts';
-import { readBytes } from '../project/files.ts';
+import { isUnder, posix, readBytes } from '../project/files.ts';
 import { branchOf, uncommitted } from '../project/git.ts';
 import { applyAll } from './apply.ts';
 import { diffOf } from './diff.ts';
+import { rowOf } from './summary.ts';
 import { targetOf } from './target.ts';
 
 /* The two steps every write into a project takes (docs/SPEC.md, "Writing"): a preview, then exactly that preview. This
@@ -25,6 +29,16 @@ export const HELD_FOR = 10 * 60 * 1000;
 /** A change of more files than this names its wholly new and deleted files without their lines: a whole preset is some
     500 files, more than a person reads or an agent takes in. A file of the project that changes is always shown whole. */
 export const MANY = 20;
+
+/** How much of a change one page of `get_preview` holds: files, or characters of one file's lines. */
+export const PAGE_FILES = 200;
+export const PAGE_TEXT = 24_000;
+/** A line longer than this (a packed script, a drawing) is cut, with how much of it is gone. */
+const LINE = 2_000;
+const cutLine = (line: DiffLine): DiffLine =>
+  line.text.length > LINE
+    ? { ...line, text: `${line.text.slice(0, LINE)}… (${line.text.length - LINE} more characters)` }
+    : line;
 
 /** What a file of the project will hold; null deletes it. A text is written as UTF-8. */
 export interface Change {
@@ -80,6 +94,8 @@ export class Writes {
   /** Every preview and write since the program started, the oldest first. */
   readonly #entries: ActivityEntry[] = [];
   readonly #held = new Map<string, Held>();
+  /** Of every preview, the whole diff and the notes: an entry of many files holds them without their lines. */
+  readonly #whole = new Map<string, { files: DiffFile[]; notes: Note[] }>();
   /** Per root, the end of the last task asked of it: the next one waits for it. */
   readonly #queue = new Map<string, Promise<unknown>>();
 
@@ -94,6 +110,41 @@ export class Writes {
     return this.#entries
       .filter((entry) => project === undefined || entry.project === project)
       .sort((a, b) => b.time.localeCompare(a.time));
+  }
+
+  /** A previewed change read file by file: the files at or below a path and, for one file, its lines. */
+  page(project: string, id: string, path = '.', from = 0): PreviewPage {
+    const whole = this.#whole.get(id);
+    if (!whole || this.#entries.find((entry) => entry.id === id)?.project !== project)
+      throw refuse(
+        'preview_unknown',
+        'This project has no preview with that id.',
+        [],
+        ['list_activity'],
+      );
+    const at = posix(path).replace(/(.)\/$/, '$1');
+    const files = whole.files.filter((file) => isUnder(file.path, at));
+    if (!files.length)
+      throw refuse('invalid_input', `The preview changes nothing at ${path}.`, [path]);
+    const { lines } = files[0]!;
+    if (files[0]!.path !== at) {
+      const next = from + PAGE_FILES;
+      return {
+        files: files.slice(from, next).map(rowOf),
+        lines: [],
+        notes: from ? [] : whole.notes,
+        next: next < files.length ? next : null,
+      };
+    }
+    let end = from;
+    for (let room = PAGE_TEXT; end < lines.length && (room > 0 || end === from); end += 1)
+      room -= lines[end]!.text.length + 1;
+    return {
+      files: [rowOf(files[0]!)],
+      lines: lines.slice(from, end).map(cutLine),
+      notes: [],
+      next: end < lines.length ? end : null,
+    };
   }
 
   /** The first step with `dry_run`, the second with `preview`, a refusal with neither. */
@@ -149,7 +200,7 @@ export class Writes {
     const { root } = request.project;
     const plan = await request.plan();
     const files: Held['files'] = [];
-    const diffs: ActivityEntry['files'] = [];
+    const whole: DiffFile[] = [];
     for (const { path, after } of plan.changes) {
       const target = targetOf(root, plan.places, path);
       const before = readBytes(root, path);
@@ -157,7 +208,7 @@ export class Writes {
       if (before && bytes ? before.equals(bytes) : before === bytes) continue; // nothing changes
       if (files.some((file) => file.target === target)) throw new Error(`${path} is changed twice`);
       files.push({ path, target, before: before && hash(before), after: bytes });
-      diffs.push(diffOf(path, before, bytes));
+      whole.push({ ...diffOf(path, before, bytes), size: (bytes ?? before)!.length });
     }
     const [branch, open] = await Promise.all([
       branchOf(root),
@@ -166,16 +217,21 @@ export class Writes {
         files.map((file) => file.path),
       ),
     ]);
-    for (const diff of diffs) {
-      if (open.has(diff.path)) diff.uncommitted = true;
-      if (diffs.length > MANY && diff.change !== 'changed' && diff.lines.length) {
-        diff.left_out = diff.lines.filter((line) => line.kind !== 'gap').length;
-        diff.lines = [];
-      }
-    }
+    for (const diff of whole) if (open.has(diff.path)) diff.uncommitted = true;
+    const diffs = whole.map((diff) =>
+      whole.length > MANY && diff.change !== 'changed' && diff.lines.length
+        ? {
+            ...diff,
+            left_out: diff.lines.filter((line) => line.kind !== 'gap').length,
+            lines: [],
+          }
+        : diff,
+    );
     this.#dropExpired();
     const entry = this.#record(request, 'previewed');
     entry.files = diffs;
+    const notes = plan.notes ?? [];
+    this.#whole.set(entry.id, { files: whole, notes });
     const expires = this.#now() + HELD_FOR;
     const { places } = plan;
     this.#held.set(entry.id, {
@@ -194,7 +250,7 @@ export class Writes {
       branch,
       files: diffs,
       also: plan.also ?? { values: [], parts: [] },
-      notes: plan.notes ?? [],
+      notes,
     };
   }
 

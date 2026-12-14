@@ -61,6 +61,8 @@ const notes: Record<Note['code'], string> = {
   placeholders_go:
     '임시 값이 사라집니다. 그 값을 쓰던 곳은 같은 이름의 값을 더할 때까지 값 없이 보입니다',
   design_doc: '문서에 아직 디자인 시스템이 없다고 적혀 있습니다. 그 줄을 고치세요',
+  other_version:
+    '이 부품이 읽는 파일인데 프로젝트에는 프리셋의 다른 판이 있습니다. 그대로 두므로 모양이나 점검이 맞지 않을 수 있습니다',
 };
 /** What a note of a preview says on the screen. */
 export const noteWords = ({ code, list, message }: Note): string =>

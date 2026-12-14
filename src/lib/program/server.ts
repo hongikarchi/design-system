@@ -86,6 +86,7 @@ const names = [
   'list_code_parts',
   'get_figma_variables',
   'list_activity',
+  'get_preview',
 ] as const satisfies OperationName[];
 /* a name of the contract that is missing above fails here */
 const all: Record<OperationName, unknown> = Object.fromEntries(

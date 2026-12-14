@@ -8,7 +8,7 @@ import {
 } from '../../../contracts/operations.ts';
 import { refuse } from '../errors.ts';
 import { readCss } from '../project/css.ts';
-import { filesUnder, isUnder, kindOf, readBytes, readText } from '../project/files.ts';
+import { filesUnder, isUnder, kindOf, readBytes, readJson, readText } from '../project/files.ts';
 import { uncommitted } from '../project/git.ts';
 import {
   MAP_FILE,
@@ -26,6 +26,7 @@ import { readValueFiles, readValues } from '../project/values.ts';
 import type { Change, Plan } from '../write/writes.ts';
 import { bringValues } from './bring-values.ts';
 import { needsOf } from './closure.ts';
+import { isLoaded, names, usesVite, withImport } from './load-fonts.ts';
 import { versionOf, type OpenPreset, type PresetPart, type Sent } from './presets.ts';
 
 /* What `create_part` and `create_design_system` write (docs/SPEC.md, "Presets"). */
@@ -108,8 +109,8 @@ class Taking {
     this.changes.set(RECORD_FILE, { path: RECORD_FILE, after: record });
   }
 
-  notes(): Note[] {
-    const notes: Note[] = this.kept.length
+  keptNote(): Note[] {
+    return this.kept.length
       ? [
           note(
             'kept',
@@ -118,19 +119,29 @@ class Taking {
           ),
         ]
       : [];
-    const page = readText(this.root, 'index.html') ?? '';
-    for (const { kind, to } of this.taken) {
-      const served = to.replace(/^public\//, '');
-      if (kind === 'fonts' && to.endsWith('.css') && this.changes.has(to) && !page.includes(served))
-        notes.push(
-          note('link_fonts', `The page does not load the fonts yet: link /${served} in its HTML.`, [
-            `/${served}`,
-          ]),
-        );
-    }
-    return notes;
+  }
+
+  /** The served address of the fonts' stylesheet taken, when nothing of the project loads it. */
+  async unloadedFonts(): Promise<string[]> {
+    const sheets = this.taken
+      .filter(({ kind, to }) => kind === 'fonts' && to.endsWith('.css'))
+      .map(({ to }) => to.replace(/^public/, ''));
+    const left: string[] = [];
+    for (const sheet of sheets) if (!(await isLoaded(this.root, sheet))) left.push(sheet);
+    return left;
   }
 }
+
+const linkFonts = (sheets: string[]): Note[] =>
+  sheets.length
+    ? [
+        note(
+          'link_fonts',
+          `Nothing loads the fonts yet: link ${sheets.join(', ')} in the page's HTML.`,
+          sheets,
+        ),
+      ]
+    : [];
 
 /** The entries of a preset's map that bring these files. */
 function entriesOf(preset: OpenPreset, files: Sent[]): Partial<MapEntries> {
@@ -197,25 +208,36 @@ export async function planPart(
       note('comes_with', `It needs these parts, which come with it: ${others.join(', ')}.`, others),
     );
   for (const part of keptParts) {
-    const differs = part.files.filter((file) => {
-      const there = readBytes(root, file.to);
-      return !there?.equals(readBytes(preset.layout.root, file.from)!);
-    });
-    if (differs.length)
+    const asTaken: string[] = [];
+    const own: string[] = [];
+    for (const { from, to } of part.files.filter((file) => needs.read.has(file.from))) {
+      const there = readBytes(root, to);
+      if (there?.equals(readBytes(preset.layout.root, from)!)) continue;
+      (there && recordedHash(root, to) === sha(there) ? asTaken : own).push(to);
+    }
+    if (own.length)
       notes.push(
         note(
           'kept',
-          `It needs ${part.id}. The project's own is kept, and it is not the same as the preset's: ${differs.map((file) => file.to).join(', ')}.`,
-          differs.map((file) => file.to),
+          `It reads these files of ${part.id}. The project's own are kept, and they are not the same as the preset's: ${own.join(', ')}.`,
+          own,
+        ),
+      );
+    if (asTaken.length)
+      notes.push(
+        note(
+          'other_version',
+          `It reads these files of ${part.id}, which the project took from another version of the preset and which are kept as they are: ${asTaken.join(', ')}. The part may lack its look, or fail its test, until both are of one version.`,
+          asTaken,
         ),
       );
   }
 
   const places = [...project.places];
+  const choices = project.layout === 'web' ? [WEB_VALUES] : project.valueFiles;
+  const at = valueFile ?? (choices.length === 1 ? choices[0] : undefined);
+  const file = files.find((one) => one.file === at && choices.includes(one.file));
   if (needs.values.length) {
-    const choices = project.layout === 'web' ? [WEB_VALUES] : project.valueFiles;
-    const at = valueFile ?? (choices.length === 1 ? choices[0] : undefined);
-    const file = files.find((one) => one.file === at && choices.includes(one.file));
     if (!file)
       throw refuse(
         choices.length ? 'file_required' : 'no_layout',
@@ -265,6 +287,12 @@ export async function planPart(
         );
     }
   }
+  const fonts = await taking.unloadedFonts();
+  if (file && fonts.length && usesVite(root)) {
+    const text = (taking.changes.get(file.file)?.after as string | undefined) ?? file.text;
+    const after = fonts.reduce(withImport, text);
+    taking.changes.set(file.file, { path: file.file, after });
+  } else notes.push(...linkFonts(fonts));
   const different = needs.known
     .filter((value) => known.get(value.name)!.resolved !== value.resolved)
     .map(
@@ -289,9 +317,15 @@ export async function planPart(
   return {
     changes: [...taking.changes.values()],
     places,
-    notes: [...notes, ...taking.notes()],
+    notes: [...notes, ...taking.keptNote()],
   };
 }
+
+/** The SHA-256 the project's record has of a file taken from a preset. */
+const recordedHash = (root: string, file: string): string | undefined =>
+  (readJson(root, RECORD_FILE) as { files?: Record<string, { sha256?: string }> } | null)?.files?.[
+    file
+  ]?.sha256;
 
 /** Entries of a preset's map as a project's own map names them: by where they landed. */
 const landed = (entries: Partial<MapEntries>): Partial<MapEntries> =>
@@ -372,11 +406,16 @@ export async function planWhole(project: ProjectLayout, preset: OpenPreset): Pro
   }
   taking.clear();
   await taking.record(preset.layout.map);
+  const unloaded = (await taking.unloadedFonts()).filter(
+    (sheet) =>
+      !(usesVite(root) && taking.taken.some((file) => names(preset.layout.root, file.from, sheet))),
+  );
   return {
     changes: [...taking.changes.values()],
     places: Object.values(WEB_PLACES),
     notes: [
-      ...taking.notes(),
+      ...taking.keptNote(),
+      ...linkFonts(unloaded),
       ...toDo(root, `write the preset's name there, "${preset.folder.name}"`),
     ],
   };

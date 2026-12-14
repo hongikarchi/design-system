@@ -5,6 +5,7 @@ import { createDesignSystem, createPart, getPreset, listPresets } from './preset
 import {
   createProject,
   deleteProject,
+  getPreview,
   getProject,
   listActivity,
   listProjects,
@@ -33,4 +34,5 @@ export const operations: Operation[] = [
   getPreset,
   createDesignSystem,
   listActivity,
+  getPreview,
 ];
