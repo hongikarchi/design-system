@@ -19,7 +19,7 @@ const doneButton = (p: Props, label = '완료로 표시') =>
   `<button type="button" ${attrs('done-button', p, 'ui-button')} data-size="s" aria-pressed="${p.done === 'true'}">${icon('check')}<span data-off>${label}</span><span data-on>완료함</span></button>`;
 
 const task = (t: string, done: boolean, meta = '') =>
-  `<label ${attrs('strikethrough-done', { done: String(done) })}><span class="ui-checkbox" data-ui="checkbox" data-checked="${done}"><input type="checkbox"${done ? ' checked' : ''}><span class="ui-checkbox__box"></span></span><span class="ui-strikethrough-done__text">${t}</span>${meta ? `<span class="ui-strikethrough-done__meta ui-mono">${meta}</span>` : ''}</label>`;
+  `<label ${attrs('strikethrough-done', { done: String(done) })}><span class="ui-checkbox" data-ui="checkbox" data-checked="${done}"><input type="checkbox"${done ? ' checked' : ''}><span class="ui-checkbox__box"></span></span><span class="ui-strikethrough-done__text">${t}</span>${meta ? `<span class="ui-strikethrough-done__meta ui-tabular">${meta}</span>` : ''}</label>`;
 
 const meter = (p: Props, done = 3, all = 5, title = '오늘 할 일') =>
   `<div ${attrs('completion-meter', p)} role="meter" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${done}" aria-label="${title}" style="--_at:${Math.round((done / all) * 100)}%"><b>${title}</b><span class="ui-completion-meter__count ui-tabular">${done}/${all}</span><span class="ui-completion-meter__bar"></span></div>`;
@@ -28,7 +28,10 @@ const badge = (p: Props, name = '첫 제출', glyph = 'award') =>
   `<button type="button" ${attrs('achievement-badge', p)} aria-label="${name}${p.state === 'locked' ? ', 아직 못 받음' : ''}"><span class="ui-achievement-badge__medal">${icon(p.state === 'locked' ? 'lock' : glyph)}</span><span class="ui-achievement-badge__name">${name}</span></button>`;
 
 const receipt = (p: Props) =>
-  `<div ${attrs('receipt-summary', p)}><header><b>${p.status === 'received' ? '접수 완료' : '접수 대기'}</b>${UI.tag(p.status === 'received' ? 'ok' : 'warn', p.status === 'received' ? '접수됨' : '확인 중')}</header><dl><div><dt>접수 번호</dt><dd class="ui-mono">0412<button type="button" class="ui-receipt-summary__copy" aria-label="접수 번호 복사" data-ui="completion-copy" data-copy-text="0412">${icon('copy')}</button></dd></div><div><dt>제출물</dt><dd>패널 2장, 설명서 1부</dd></div><div><dt>접수 시각</dt><dd class="ui-mono">12.10 16:42</dd></div></dl></div>`;
+  `<div ${attrs('receipt-summary', p)}><header><b>${p.status === 'received' ? '접수 완료' : '접수 대기'}</b>${UI.tag(p.status === 'received' ? 'ok' : 'warn', p.status === 'received' ? '접수됨' : '확인 중')}</header><dl><div><dt>접수 번호</dt><dd class="ui-mono">0412<button type="button" class="ui-receipt-summary__copy" aria-label="접수 번호 복사" data-ui="completion-copy" data-copy-text="0412">${icon('copy')}</button></dd></div><div><dt>제출물</dt><dd>패널 2장, 설명서 1부</dd></div><div><dt>접수 시각</dt><dd class="ui-tabular">12.10 16:42</dd></div></dl></div>`;
+
+/* how far a still piece of paper has flown, so the pieces fill the burst and do not stand in a ring */
+const reach = [1, 0.45, 0.8, 0.65];
 
 export const completion: Topic = {
   id: 'completion',
@@ -48,7 +51,16 @@ export const completion: Topic = {
       props: { motion: ['draw', 'none'], size: ['m', 'l'] },
       labels: { draw: '그려짐', none: '그대로' },
       parts: { 원: 'ring', 체크: 'check', 낱말: 'label' },
-      tokens: ['color/ink', 'color/ok', 'color/ok-subtle', 'space/2', 'motion/slow', 'motion/ease'],
+      tokens: [
+        'color/ink',
+        'color/ok',
+        'color/ok-subtle',
+        'type/title',
+        'space/2',
+        'space/3',
+        'motion/slow',
+        'motion/ease',
+      ],
       render: (p) => check(p),
       stage: () =>
         `<div class="demo-done-stack" data-ui="done-check" data-demo-motion><div class="demo-done-slot" data-slot>${check({ motion: 'none', size: 'm' })}</div>${btn({ variant: 'primary', size: 's', label: '다시 제출' })}</div>`,
@@ -64,7 +76,7 @@ export const completion: Topic = {
       props: { type: ['done', 'received'] },
       labels: { done: '마침', received: '접수' },
       parts: { 체크: 'check', 제목: 'title', 곁글: 'text', '다음 길': 'next-actions' },
-      tokens: ['color/ink-3', 'type/small', 'space/1', 'space/2'],
+      tokens: ['color/ink-3', 'type/title', 'space/1', 'space/2', 'space/4'],
       wide: true,
       render: (p) => successScreen(p),
       stage: () =>
@@ -81,9 +93,9 @@ export const completion: Topic = {
       props: { amount: ['few', 'many'] },
       labels: { few: '조금', many: '많이' },
       parts: { 조각: 'piece' },
-      tokens: ['color/ink', 'color/ink-3', 'color/ink-4', 'radius/pill'],
+      tokens: ['color/ink', 'color/ink-3', 'color/line-control', 'radius/pill'],
       render: (p) =>
-        `<span ${attrs('confetti', p)} aria-hidden="true" data-static>${Array.from({ length: p.amount === 'many' ? 18 : 9 }, (_, i) => `<i style="--_x:${Math.round(Math.cos(i * 2.4) * 46)}px;--_y:${Math.round(Math.sin(i * 2.4) * 26)}px;--_r:${i * 40}deg" data-k="${i % 3}"></i>`).join('')}</span>`,
+        `<span ${attrs('confetti', p)} aria-hidden="true" data-static>${Array.from({ length: p.amount === 'many' ? 18 : 9 }, (_, i) => `<i style="--_x:${Math.round(Math.cos(i * 2.4) * 46 * reach[i % 4]!)}px;--_y:${Math.round(Math.sin(i * 2.4) * 26 * reach[i % 4]!)}px;--_r:${i * 40}deg" data-k="${i % 3}"></i>`).join('')}</span>`,
       stage: () =>
         `<div class="demo-done-confetti" data-ui="done-confetti" data-demo-motion><span class="demo-done-confetti__at">${btn({ variant: 'primary', icon: 'start', glyph: 'flag', label: '마감 완료' })}</span><span class="demo-done-hint">한 해의 마지막 제출</span></div>`,
     },
@@ -97,16 +109,7 @@ export const completion: Topic = {
       diff: { toast: '자리를 지키며 조용히 바뀐다', 'status-dot': '저장 하나만 말한다' },
       props: { state: ['saved', 'saving', 'unsaved'] },
       labels: { saved: '저장됨', saving: '저장 중', unsaved: '안 저장됨' },
-      tokens: [
-        'color/ink-2',
-        'color/ink-3',
-        'color/line',
-        'color/ok',
-        'type/small',
-        'space/1',
-        'radius/pill',
-        'line/strong',
-      ],
+      tokens: ['color/ink', 'color/ink-3', 'color/ok', 'type/label', 'radius/pill'],
       render: (p) => saved(p),
       stage: () =>
         `<div class="demo-screen demo-done-editor" data-ui="done-autosave"><header><b>설계 설명</b>${saved({ state: 'saved' })}</header><textarea aria-label="설계 설명">대지는 남쪽으로 완만하게 내려간다.</textarea></div>`,
@@ -121,7 +124,7 @@ export const completion: Topic = {
       diff: { checkbox: '글과 함께 버튼으로', 'state-success': '눌러 둔 채 남는다' },
       props: { done: ['false', 'true'] },
       labels: { false: '안 함', true: '완료함' },
-      tokens: ['color/press', 'color/ink-3', 'color/ok'],
+      tokens: ['color/press', 'color/ink-3', 'color/line-control', 'color/ok'],
       render: (p) => doneButton(p),
       stage: () =>
         `<div class="ui-card demo-done-task" data-ui="done-task"><span class="demo-done-task__body"><b>단면도 검토</b><span>12.10 · 김설계</span></span>${doneButton({ done: 'false' })}</div>`,
@@ -139,11 +142,14 @@ export const completion: Topic = {
       parts: { 체크: 'checkbox', 글: 'label' },
       tokens: [
         'color/hover',
+        'color/press',
         'color/ink',
+        'color/ink-2',
         'color/ink-3',
         'type/small',
-        'space/1',
         'space/2',
+        'size/control-s',
+        'size/hit-touch',
         'radius/s',
         'line/hair',
         'motion/fast',
@@ -178,7 +184,7 @@ export const completion: Topic = {
       ],
       render: (p) => meter(p, p.state === 'all' ? 5 : 3),
       stage: () =>
-        `<div class="demo-done-meter" data-ui="done-meter">${meter({ state: 'some' }, 1, 3)}<div class="demo-done-list">${task('배치도 고치기', true)}${task('모형 사진 찍기', false)}${task('패널 출력', false)}</div></div>`,
+        `<div class="demo-done-meter" data-ui="done-meter">${meter({ state: 'some' }, 1, 2)}<div class="demo-done-list">${task('배치도 고치기', true)}${task('모형 사진 찍기', false)}</div></div>`,
     },
     {
       id: 'achievement-badge',
@@ -192,18 +198,19 @@ export const completion: Topic = {
       labels: { earned: '받음', locked: '아직' },
       parts: { 메달: 'medal', 이름: 'name' },
       tokens: [
-        'color/surface',
-        'color/ground-2',
         'color/hover',
+        'color/press',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
-        'color/ink-4',
+        'color/line-control',
+        'color/cta',
+        'color/on-cta',
         'type/small',
-        'space/1',
+        'space/2',
         'radius/s',
         'radius/pill',
-        'line/strong',
+        'line/hair',
         'motion/fast',
         'motion/slow',
         'motion/ease',
@@ -225,22 +232,27 @@ export const completion: Topic = {
       parts: { 머리: 'header', 번호: 'number', 줄: 'row', 복사: 'copy-button' },
       tokens: [
         'color/surface',
+        'color/hover',
         'color/press',
         'color/ink',
         'color/ink-3',
         'color/line',
         'color/ok',
         'type/body',
-        'type/label',
         'space/1',
         'space/2',
         'space/3',
+        'space/4',
+        'size/row',
         'radius/s',
         'radius/m',
         'line/hair',
+        'motion/fast',
       ],
       wide: true,
       render: (p) => receipt(p),
+      /* the cell shows a piece: the head, the number and what was handed in */
+      stage: (p) => receipt(p).replace(/<div><dt>접수 시각.*?<\/div>/, ''),
     },
   ],
 };

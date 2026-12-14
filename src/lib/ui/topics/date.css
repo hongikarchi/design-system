@@ -1,8 +1,8 @@
 /* Topic: 날짜와 시간 (Date and time). One marked block per component. Semantic roles only.
    The month grid (inline-calendar, and the pickers that open it): hairline-free days in tabular figures of the text
    face, the picked day filled with the near-black of the primary action, today the quiet ground inside a hairline.
-   The week strip still marks today with a filled circle in that near-black. Neither is the point colour: "today"
-   is not one of the places the point colour is allowed. */
+   The week strip and the month picker mark the picked and the current one the same way. Neither is the point colour:
+   "today" is not one of the places the point colour is allowed. */
 
 /* ===== shared: the step buttons (‹ ›) and the floating panel in the top layer ===== */
 .ui-inline-calendar__step {
@@ -159,12 +159,14 @@
 
 /* ===== date-picker · 데이트 피커 =====
    Figma: Date and time / Date picker   Expanded=False|True
-   A field that opens the month grid in a floating panel; a pick fills the field and closes it. */
+   The text field's name and well as a button with a quiet calendar at its end, which opens the month grid in a
+   floating panel as wide as the month; a pick fills the field and closes it. Under the pointer and open it is the
+   select's button: its edge steps up, then takes the focus edge and band. */
 .ui-date-picker {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   width: 100%;
   min-width: 0;
 }
@@ -175,6 +177,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 .ui-date-picker__button .ui-icon {
@@ -183,27 +186,29 @@
   height: 1rem;
   color: var(--color-ink-3);
 }
-.ui-date-picker__button:hover {
-  background: var(--color-hover);
-}
-.ui-date-picker__button[aria-expanded='true'] {
+.ui-date-picker__button:active {
   background: var(--color-press);
 }
-.ui-date-picker__button:focus-visible {
+.ui-input.ui-date-picker__button[aria-expanded='true'] {
+  background: var(--color-surface);
+  border-color: var(--color-focus);
   outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
-  outline-offset: 0;
 }
 .ui-date-picker__pop {
-  padding: var(--space-2);
+  padding: var(--space-3);
+}
+.ui-date-picker__pop[data-static] {
+  align-self: flex-start;
 }
 
 /* ===== date-field · 날짜 입력 칸 =====
    Figma: Date and time / Date field   State=Default|Error|Disabled
-   One well with three number boxes; the weekday follows what is typed. */
+   One well with the field's edges and states holding three number boxes in tabular figures of the text face; the box
+   being typed into stands on the press ground, and the weekday, quiet, follows what is typed. */
 .ui-date-field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   width: 100%;
   min-width: 0;
 }
@@ -211,46 +216,55 @@
   display: flex;
   align-items: center;
   gap: 0.0625rem;
+  padding: 0 var(--space-2);
   cursor: text;
 }
 .ui-date-field__box.ui-input:read-only {
   background: var(--color-surface);
   border-color: var(--color-line-control);
 } /* a div is read-only to CSS; this well is not */
+.ui-date-field__box.ui-input:hover {
+  border-color: var(--color-ink-3);
+}
 .ui-date-field__box.ui-input:focus-within {
   border-color: var(--color-focus);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
 }
 .ui-date-field__box.ui-input[aria-invalid='true'] {
   border-color: var(--color-danger);
 }
+.ui-date-field__box.ui-input[aria-invalid='true']:focus-within {
+  outline-color: color-mix(in srgb, var(--color-danger) 70%, transparent);
+}
 .ui-date-field__box input {
-  width: 1.375rem;
-  height: 1.375rem;
+  width: 1.5rem;
+  height: 1.5rem;
   padding: 0;
   border: 0;
-  border-radius: 0.25rem;
+  border-radius: var(--radius-s);
   background: transparent;
   outline: 0;
-  font-family: var(--font-mono);
-  letter-spacing: 0;
   font-size: var(--type-body);
+  font-variant-numeric: tabular-nums;
   text-align: center;
   color: var(--color-ink);
 }
 /* the number boxes are typed into: under a finger they take the field's touch size (type/input-touch, as the well of form.css) */
 @media (pointer: coarse) {
   .ui-date-field__box input {
+    width: 1.625rem;
     font-size: var(--type-input-touch);
   }
 }
 .ui-date-field__box input[data-seg='y'] {
-  width: 2.5rem;
+  width: 2.75rem;
+  padding-left: var(
+    --space-1
+  ); /* with the well's own padding the year starts where a text field's words do */
+  text-align: left;
 }
 .ui-date-field__box input:focus {
   background: var(--color-press);
-}
-.ui-date-field__box input:disabled {
-  color: var(--color-ink-4);
 }
 .ui-date-field__box i {
   font-style: normal;
@@ -258,37 +272,34 @@
 }
 .ui-date-field__wd {
   margin-left: var(--space-1);
-  font-size: var(--type-label);
   color: var(--color-ink-3);
 }
 .ui-date-field[data-state='disabled'] .ui-date-field__box.ui-input {
-  background: var(--color-ground-2);
-  border-color: var(--color-line-2);
+  border-color: var(--color-line);
 }
 
 /* ===== date-range-picker · 기간 선택 =====
    Figma: Date and time / Date range picker   Expanded=False|True
-   The same field and grid: the days between the two ends share the selected ground. */
+   The date picker's field and grid: the two dates and how many days they hold, quiet; in the grid the days between the
+   two ends are one quiet band. The line under the grid says the same in words. */
 .ui-date-range-picker {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   width: 100%;
   min-width: 0;
 }
 .ui-date-range-picker__value {
   display: flex;
   align-items: baseline;
-  gap: var(--space-1);
+  gap: 0.375rem;
   min-width: 0;
   overflow: hidden;
   white-space: nowrap; /* a field narrower than its value (below about 12rem) clips it; the icon never moves down */
-  font-family: var(--font-mono);
-  letter-spacing: 0;
 }
 .ui-date-range-picker__value b {
-  font-weight: 500;
+  font-weight: 400;
 }
 .ui-date-range-picker__value i {
   font-style: normal;
@@ -297,25 +308,34 @@
 .ui-date-range-picker__value em {
   margin-left: var(--space-1);
   font-style: normal;
-  font-size: var(--type-small);
+  font-size: var(--type-label);
   color: var(--color-ink-3);
 }
 .ui-date-range-picker__note {
-  margin-top: var(--space-1);
-  padding-top: var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
   border-top: var(--line-hair) solid var(--color-line);
-  font-size: var(--type-small);
+  font-size: var(--type-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-3);
+}
+
+/* on the press ground the third grey falls under 4.5:1 in the dark theme */
+.ui-date-picker__button:active .ui-date-range-picker__value :is(i, em) {
   color: var(--color-ink-2);
 }
 
 /* ===== month-picker · 월 선택 =====
    Figma: Date and time / Month picker   State=Default|Hover
-   Twelve months in four columns; the picked month is the selected ground and weight 600. */
+   The month grid's look for a year: the year at weight 500 between two small steps, twelve months in four columns. The
+   picked month is filled with the action colour; the current one, when it is not picked, is the quiet ground inside a
+   hairline, as today is in the month grid. */
 .ui-month-picker {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  width: 12rem;
+  gap: 0.125rem;
+  width: 14rem;
+  max-width: 100%;
 }
 .ui-month-picker__head {
   display: flex;
@@ -323,47 +343,72 @@
   justify-content: space-between;
 }
 .ui-month-picker__head b {
-  font-weight: 600;
+  font-weight: 500;
 }
 .ui-month-picker__grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 0.125rem;
+  column-gap: 0.125rem;
 }
 .ui-month-picker__grid button {
-  height: 1.375rem;
+  height: 1.6875rem;
   border-radius: var(--radius-s);
-  font-size: var(--type-label);
-  color: var(--color-ink-2);
+  font-size: var(--type-body);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--color-ink);
   transition: background var(--motion-fast);
 }
 .ui-month-picker__grid button:hover,
 .ui-month-picker[data-state='hover'] .ui-month-picker__grid button:nth-child(6) {
   background: var(--color-hover);
 }
+.ui-month-picker__grid button:active {
+  background: var(--color-press);
+}
 .ui-month-picker__grid button:focus-visible {
-  outline-offset: -2px;
+  position: relative;
+  z-index: 1;
 }
 .ui-month-picker__grid button[data-now] {
-  color: var(--color-ink);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  text-decoration-color: var(--color-ink-4);
+  background: var(--color-hover);
+  box-shadow: inset 0 0 0 var(--line-hair) var(--color-line-control);
+  font-weight: 500;
 }
-.ui-month-picker__grid button[aria-pressed='true'] {
-  background: var(--color-selected);
-  color: var(--color-ink);
-  font-weight: 600;
+.ui-month-picker__grid button[data-now]:hover {
+  background: var(--color-press);
+}
+.ui-month-picker__grid button[aria-pressed='true'],
+.ui-month-picker__grid button[aria-pressed='true']:hover {
+  background: var(--color-cta);
+  box-shadow: none;
+  color: var(--color-on-cta);
+}
+.ui-month-picker__grid button[aria-pressed='true']:active {
+  background: var(--color-cta-hover);
+}
+@media (pointer: coarse) {
+  .ui-month-picker {
+    width: 18rem;
+  }
+  .ui-month-picker .ui-inline-calendar__step {
+    width: var(--size-hit-touch);
+    height: var(--size-hit-touch);
+  }
+  .ui-month-picker__grid button {
+    height: var(--size-hit-touch);
+  }
 }
 
 /* ===== time-picker · 시간 선택 =====
    Figma: Date and time / Time picker   Expanded=False|True  State=Default|Disabled
-   A field with a clock; times in steps of 30 minutes in a floating list. */
+   The date picker's field with a clock; times in steps of 30 minutes in the select's floating list, in tabular figures
+   of the text face. */
 .ui-time-picker {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   width: 100%;
   min-width: 0;
 }
@@ -380,40 +425,36 @@
   height: 1rem;
   color: var(--color-ink-3);
 }
-.ui-time-picker__button:hover {
-  background: var(--color-hover);
-}
-.ui-time-picker__button[aria-expanded='true'] {
+.ui-time-picker__button:active {
   background: var(--color-press);
 }
-.ui-time-picker__button:focus-visible {
+.ui-input.ui-time-picker__button[aria-expanded='true'] {
+  background: var(--color-surface);
+  border-color: var(--color-focus);
   outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
-  outline-offset: 0;
 }
-.ui-time-picker__button:disabled {
-  background: var(--color-ground-2);
-  border-color: var(--color-line-2);
-  color: var(--color-ink-4);
-  cursor: default;
+.ui-input.ui-time-picker__button:disabled {
+  background: var(--color-surface);
+  cursor: not-allowed;
 }
-.ui-time-picker__pop {
-  width: 8rem;
-  max-height: 10.5rem;
+.ui-float.ui-time-picker__pop {
+  width: 9rem;
+  max-height: 10.625rem;
+  padding: var(--space-1);
   overflow: auto;
-}
-.ui-time-picker__pop .ui-mono {
-  font-size: var(--type-label);
 }
 
 /* ===== wheel-picker · 휠 피커 =====
    Figma: Date and time / Wheel picker
-   Columns that scroll and snap; the row in the band is the value, in ink and weight 600. */
+   Columns that scroll and snap; the row in the quiet band is the value, in ink at weight 500, the others are quiet.
+   Its figures are tabular, so a column does not move as it turns. --_row is a row's height; three rows show. */
 .ui-wheel-picker {
+  --_row: 2rem;
   position: relative;
   display: flex;
   justify-content: center;
   gap: var(--space-1);
-  height: 4.5rem;
+  height: calc(3 * var(--_row));
   padding: 0 var(--space-2);
 }
 .ui-wheel-picker__band {
@@ -422,8 +463,8 @@
   left: var(--space-2);
   right: var(--space-2);
   top: 50%;
-  height: 1.5rem;
-  margin-top: -0.75rem;
+  height: var(--_row);
+  margin-top: calc(var(--_row) / -2);
   border-radius: var(--radius-s);
   background: var(--color-hover);
   pointer-events: none;
@@ -435,7 +476,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 1.5rem 0;
+  padding: var(--_row) 0;
   overflow-y: auto;
   scroll-snap-type: y mandatory;
   scrollbar-width: none;
@@ -451,44 +492,50 @@
   cursor: grabbing;
 }
 .ui-wheel-picker__col:focus-visible {
-  outline-offset: -2px;
+  outline-offset: -0.1875rem;
 }
 .ui-wheel-picker__col [role='option'] {
   flex: none;
   display: grid;
   place-items: center;
-  height: 1.5rem;
+  height: var(--_row);
   scroll-snap-align: center;
-  font-size: var(--type-label);
+  font-size: var(--type-body);
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink-3);
   user-select: none;
   transition: color var(--motion-fast);
 }
 .ui-wheel-picker__col [role='option'][aria-selected='true'] {
-  font-size: var(--type-body);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-ink);
+}
+@media (pointer: coarse) {
+  .ui-wheel-picker {
+    --_row: var(--size-hit-touch);
+  }
 }
 
 /* ===== date-presets · 빠른 기간 =====
    Figma: Date and time / Date presets
-   Filter chips of which one is on: ink hairline and weight 600, as a pressed chip. */
+   Filter chips of which one is on: the chosen one is filled with the press ground and its word is ink, as a chosen
+   chip is. */
 .ui-date-presets {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 .ui-date-presets .ui-chip[aria-checked='true'] {
-  border-color: var(--color-ink);
-  font-weight: 600;
-}
-.ui-date-presets .ui-chip:focus-visible {
-  outline-offset: 1px;
+  border-color: transparent;
+  background: var(--color-press);
+  color: var(--color-ink);
 }
 
 /* ===== week-strip · 주간 띠 =====
    Figma: Date and time / Week strip
-   Seven days in a row between two steps; weekday over date, today the filled circle. */
+   Seven days in a row between two steps: the weekday small and quiet over its date, drawn as a day of the month grid
+   (inline-calendar): the chosen day is filled with the action colour, today is the quiet ground inside a hairline. A
+   day with something on it carries a small dot. */
 .ui-week-strip {
   display: flex;
   align-items: center;
@@ -506,43 +553,49 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.0625rem;
-  padding: 0.125rem 0 0.25rem;
+  gap: 0.125rem;
+  padding: 0.125rem 0 0.4375rem;
   border-radius: var(--radius-s);
-  transition: background var(--motion-fast);
 }
 .ui-week-strip__day small {
   font-size: var(--type-small);
-  line-height: 1.2;
+  line-height: 1.3;
   color: var(--color-ink-3);
 }
 .ui-week-strip__day > span {
   display: grid;
   place-items: center;
-  min-width: 1.375rem;
-  height: 1.375rem;
-  border-radius: var(--radius-pill);
-  font-family: var(--font-mono);
-  letter-spacing: 0;
-  font-size: var(--type-label);
-  color: var(--color-ink-2);
+  width: 100%;
+  max-width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-s);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--color-ink);
+  transition: background var(--motion-fast);
 }
-.ui-week-strip__day:hover {
+.ui-week-strip__day:hover > span {
   background: var(--color-hover);
 }
-.ui-week-strip__day:focus-visible {
-  outline-offset: -2px;
-}
-.ui-week-strip__day[aria-pressed='true'] {
-  background: var(--color-selected);
-}
-.ui-week-strip__day[aria-pressed='true'] > span {
-  color: var(--color-ink);
-  font-weight: 600;
+.ui-week-strip__day:active > span {
+  background: var(--color-press);
 }
 .ui-week-strip__day[data-today] > span {
+  background: var(--color-hover);
+  box-shadow: inset 0 0 0 var(--line-hair) var(--color-line-control);
+  font-weight: 500;
+}
+.ui-week-strip__day[data-today]:hover > span {
+  background: var(--color-press);
+}
+.ui-week-strip__day[aria-pressed='true'] > span,
+.ui-week-strip__day[aria-pressed='true']:hover > span {
   background: var(--color-cta);
+  box-shadow: none;
   color: var(--color-on-cta);
+}
+.ui-week-strip__day:focus-visible {
+  outline-offset: -0.1875rem;
 }
 .ui-week-strip__day[data-dot]::after {
   content: '';
@@ -555,6 +608,10 @@
 }
 
 /* frames for the samples of this topic */
+/* the phone sample is a small piece of one: its wheel turns in lower rows */
+.demo-phone .ui-wheel-picker {
+  --_row: 1.5rem;
+}
 .demo-date-stack {
   display: flex;
   flex-direction: column;

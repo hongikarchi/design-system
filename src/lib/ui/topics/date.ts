@@ -97,7 +97,7 @@ const rangeField = (from: string, to: string, open: boolean) => {
 
 const monthPicker = (p: Props, value = '2026-12') => {
   const y = +value.slice(0, 4);
-  return `<div ${attrs('month-picker', p)} data-ui="month-picker" data-year="${y}" data-value="${value}"><div class="ui-month-picker__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 해">${icon('chevron-left')}</button><b class="ui-mono">${y}</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 해">${icon('chevron-right')}</button></div><div class="ui-month-picker__grid">${Array.from(
+  return `<div ${attrs('month-picker', p)} data-ui="month-picker" data-year="${y}" data-value="${value}"><div class="ui-month-picker__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 해">${icon('chevron-left')}</button><b class="ui-tabular">${y}</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 해">${icon('chevron-right')}</button></div><div class="ui-month-picker__grid">${Array.from(
     { length: 12 },
     (_, i) => {
       const v = `${y}-${pad(i + 1)}`;
@@ -116,10 +116,10 @@ const timePicker = (p: Props, value = '14:30') => {
   const list = times
     .map(
       (t) =>
-        `<li class="ui-opt" role="option" tabindex="-1" aria-selected="${t === value}" data-time="${t}"><span class="ui-mono">${t}</span></li>`,
+        `<li class="ui-opt" role="option" tabindex="-1" aria-selected="${t === value}" data-time="${t}"><span class="ui-tabular">${t}</span></li>`,
     )
     .join('');
-  return `<div ${attrs('time-picker', p)} data-ui="time-picker"><span class="ui-label">회의 시각</span><button type="button" class="ui-input ui-time-picker__button" aria-haspopup="listbox" aria-expanded="${open}"${open ? '' : ` popovertarget="${id}"`}${p.state === 'disabled' ? ' disabled' : ''}><span class="ui-time-picker__value ui-mono">${value}</span>${icon('clock')}</button>${
+  return `<div ${attrs('time-picker', p)} data-ui="time-picker"><span class="ui-label">회의 시각</span><button type="button" class="ui-input ui-time-picker__button" aria-haspopup="listbox" aria-expanded="${open}"${open ? '' : ` popovertarget="${id}"`}${p.state === 'disabled' ? ' disabled' : ''}><span class="ui-time-picker__value ui-tabular">${value}</span>${icon('clock')}</button>${
     open
       ? `<ul class="ui-float ui-time-picker__pop" data-static role="listbox" aria-label="시각">${list}</ul>`
       : `<ul class="ui-float ui-date-picker__pop ui-time-picker__pop" id="${id}" popover role="listbox" aria-label="시각">${list}</ul>`
@@ -135,7 +135,7 @@ const wheel = (p: Props, v: Record<string, string> = { half: '오후', hour: '2'
   `<div ${attrs('wheel-picker', p)} data-ui="wheel-picker">${Object.entries(wheelCols)
     .map(
       ([k, list]) =>
-        `<div class="ui-wheel-picker__col" data-col="${k}" role="listbox" tabindex="0" aria-label="${({ half: '오전 오후', hour: '시', minute: '분' } as Record<string, string>)[k]}">${list.map((x) => `<span role="option" aria-selected="${x === v[k]}"${k !== 'half' ? ' class="ui-mono"' : ''}>${x}</span>`).join('')}</div>`,
+        `<div class="ui-wheel-picker__col" data-col="${k}" role="listbox" tabindex="0" aria-label="${({ half: '오전 오후', hour: '시', minute: '분' } as Record<string, string>)[k]}">${list.map((x) => `<span role="option" aria-selected="${x === v[k]}">${x}</span>`).join('')}</div>`,
     )
     .join('')}<span class="ui-wheel-picker__band" aria-hidden="true"></span></div>`;
 
@@ -182,7 +182,15 @@ export const date: Topic = {
       needs: ['form'],
       props: { expanded: ['false', 'true'] },
       parts: { 칸: 'field', '달력 판': 'popover', 달력: 'calendar' },
-      tokens: ['color/hover', 'color/press', 'color/ink-3', 'color/focus', 'space/1', 'space/2'],
+      tokens: [
+        'color/surface',
+        'color/press',
+        'color/ink-3',
+        'color/focus',
+        'space/1',
+        'space/2',
+        'space/3',
+      ],
       wide: true,
       render: (p) => pickerField('2026-12-14', p.expanded === 'true'),
     },
@@ -207,20 +215,18 @@ export const date: Topic = {
       slots: { props: ['label', 'helper-text'] },
       tokens: [
         'color/surface',
-        'color/ground-2',
         'color/press',
         'color/ink',
         'color/ink-3',
-        'color/ink-4',
-        'color/line-2',
+        'color/line',
         'color/line-control',
         'color/focus',
         'color/danger',
         'type/body',
         'type/input-touch',
-        'type/label',
-        'font/mono',
         'space/1',
+        'space/2',
+        'radius/s',
       ],
       wide: true,
       render: (p) => dateField(p),
@@ -242,10 +248,10 @@ export const date: Topic = {
         'color/ink-2',
         'color/ink-3',
         'color/line',
-        'type/small',
-        'font/mono',
+        'type/label',
         'space/1',
         'space/2',
+        'space/3',
         'line/hair',
       ],
       wide: true,
@@ -265,13 +271,16 @@ export const date: Topic = {
       slots: {},
       tokens: [
         'color/hover',
-        'color/selected',
+        'color/press',
         'color/ink',
-        'color/ink-2',
-        'color/ink-4',
-        'type/label',
-        'space/1',
+        'color/line-control',
+        'color/cta',
+        'color/cta-hover',
+        'color/on-cta',
+        'type/body',
+        'size/hit-touch',
         'radius/s',
+        'line/hair',
         'motion/fast',
       ],
       render: (p) => monthPicker(p),
@@ -287,18 +296,7 @@ export const date: Topic = {
       needs: ['form'],
       props: { expanded: ['false', 'true'], state: ['default', 'disabled'] },
       parts: { 칸: 'field', '시각 목록': 'listbox' },
-      tokens: [
-        'color/ground-2',
-        'color/hover',
-        'color/press',
-        'color/ink-3',
-        'color/ink-4',
-        'color/line-2',
-        'color/focus',
-        'type/label',
-        'space/1',
-        'space/2',
-      ],
+      tokens: ['color/surface', 'color/press', 'color/ink-3', 'color/focus', 'space/1', 'space/2'],
       wide: true,
       render: (p) => timePicker(p),
     },
@@ -319,15 +317,15 @@ export const date: Topic = {
         'color/ink',
         'color/ink-3',
         'type/body',
-        'type/label',
         'space/1',
         'space/2',
+        'size/hit-touch',
         'radius/s',
         'motion/fast',
       ],
       render: (p) => wheel(p),
       stage: () =>
-        `<div class="demo-phone" data-edge="bottom"><p class="demo-date-phone__head">알림 시각 <b class="ui-mono" data-wheel-out>오후 2:30</b></p>${wheel({})}</div>`,
+        `<div class="demo-phone" data-edge="bottom"><p class="demo-date-phone__head">알림 시각 <b class="ui-tabular" data-wheel-out>오후 2:30</b></p>${wheel({})}</div>`,
     },
     {
       id: 'date-presets',
@@ -343,11 +341,11 @@ export const date: Topic = {
       parts: { '기간 알약': 'preset-chip', '고른 기간': 'range-readout' },
       /* slots: none; the chips come from a data prop, and the readout of the dates is the caller's own line */
       slots: {},
-      tokens: ['color/ink', 'space/1'],
+      tokens: ['color/press', 'color/ink', 'space/2'],
       wide: true,
       render: (p) => presetChips(p),
       stage: () =>
-        `<div class="demo-date-stack" data-ui="date-presets-demo">${presetChips({})}<p class="demo-date-readout"><span>보는 기간</span><b class="ui-mono" data-out>${short(addDays(TODAY, -4))} – ${short(addDays(TODAY, 2))}</b><i class="ui-mono" data-n>7일</i></p></div>`,
+        `<div class="demo-date-stack" data-ui="date-presets-demo">${presetChips({})}<p class="demo-date-readout"><span>보는 기간</span><b class="ui-tabular" data-out>${short(addDays(TODAY, -4))} – ${short(addDays(TODAY, 2))}</b><i class="ui-tabular" data-n>7일</i></p></div>`,
     },
     {
       id: 'week-strip',
@@ -360,21 +358,21 @@ export const date: Topic = {
       parts: { 요일: 'weekday', 날짜: 'day', 넘기기: 'step' },
       tokens: [
         'color/hover',
-        'color/selected',
+        'color/press',
         'color/ink',
-        'color/ink-2',
         'color/ink-3',
+        'color/line-control',
         'color/cta',
         'color/on-cta',
-        'type/label',
         'type/small',
-        'font/mono',
         'radius/s',
         'radius/pill',
+        'line/hair',
         'motion/fast',
       ],
       wide: true,
-      render: (p) => weekStrip(p),
+      /* a day other than today is chosen, so both marks are seen */
+      render: (p) => weekStrip(p, '2026-12-06', '2026-12-08'),
       stage: () =>
         `<div class="demo-screen demo-date-week" data-ui="week-agenda">${weekStrip({})}<p class="demo-date-agenda" data-agenda>${agenda(TODAY)}</p></div>`,
     },

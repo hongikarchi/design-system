@@ -4,18 +4,20 @@
 
 /* ===== success-check · 성공 체크 =====
    Figma: Completion / Success check   Motion=Draw|None  Size=M|L
-   The ring and then the check are drawn once, in the ok colour, beside the words. */
+   The ring and then the check are drawn once, in the ok colour, beside the words in ink at weight 500. */
 .ui-success-check {
   --_d: 1.25rem;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   color: var(--color-ok);
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
 }
 .ui-success-check[data-size='l'] {
   --_d: 2.5rem;
+  gap: var(--space-3);
+  font-size: var(--type-title);
 }
 .ui-success-check svg {
   flex: none;
@@ -59,33 +61,36 @@
 
 /* ===== success-screen · 완료 화면 =====
    Figma: Completion / Success screen   Type=Done|Received
-   Centred and quiet: a large check, one title line, the number, then where to go next. */
+   The empty state's anatomy with a good end: a large check, one title line, the number quiet under it, then where to
+   go next. */
 .ui-success-screen {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.125rem;
+  gap: var(--space-1);
   width: 100%;
   height: 100%;
-  padding: var(--space-2);
+  padding: var(--space-4);
   text-align: center;
 }
 .ui-success-screen .ui-success-check {
-  --_d: 1.75rem;
-  margin-bottom: var(--space-1);
+  margin-bottom: var(--space-2);
 }
 .ui-success-screen__title {
-  font-weight: 600;
+  font-size: var(--type-title);
+  font-weight: 500;
+  line-height: 1.4;
 }
 .ui-success-screen__text {
-  font-size: var(--type-small);
   color: var(--color-ink-3);
 }
 .ui-success-screen__foot {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: var(--space-2);
-  margin-top: var(--space-2);
+  margin-top: var(--space-4);
 }
 
 /* ===== confetti · 콘페티 =====
@@ -103,22 +108,22 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: 0.375rem;
-  height: 0.1875rem;
+  width: 0.4375rem;
+  height: 0.25rem;
   border-radius: 0.0625rem;
   background: var(--color-ink);
   animation: ui-confetti-fly 1.3s cubic-bezier(0.15, 0.6, 0.35, 1) both;
 }
 .ui-confetti > i[data-k='1'] {
-  width: 0.25rem;
-  height: 0.25rem;
+  width: 0.3125rem;
+  height: 0.3125rem;
   border-radius: var(--radius-pill);
   background: var(--color-ink-3);
 }
 .ui-confetti > i[data-k='2'] {
-  width: 0.1875rem;
-  height: 0.4375rem;
-  background: var(--color-ink-4);
+  width: 0.25rem;
+  height: 0.5rem;
+  background: var(--color-line-control);
 }
 .ui-confetti[data-static] {
   position: relative;
@@ -152,42 +157,44 @@
 
 /* ===== saved-indicator · 저장 표시 =====
    Figma: Completion / Saved indicator   State=Saved|Saving|Unsaved
-   Small grey words in a corner; a tick when saved, a turning ring while saving, a hollow dot when not. */
+   Small quiet words in a corner, each with its sign: a tick when saved, the spinner's open arc while saving, a hollow
+   ring when something is not saved yet. */
 .ui-saved-indicator {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  font-size: var(--type-small);
+  gap: 0.375rem;
+  font-size: var(--type-label);
   line-height: 1.2;
   color: var(--color-ink-3);
   white-space: nowrap;
 }
 .ui-saved-indicator .ui-icon {
-  width: 0.75rem;
-  height: 0.75rem;
+  width: 0.875rem;
+  height: 0.875rem;
   color: var(--color-ok);
 }
 .ui-saved-indicator__spin {
-  width: 0.6875rem;
-  height: 0.6875rem;
-  border: var(--line-strong) solid var(--color-line);
-  border-top-color: var(--color-ink-3);
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 1.5px solid currentColor;
+  border-top-color: transparent;
   border-radius: var(--radius-pill);
   animation: ui-spin 0.8s linear infinite;
 }
 .ui-saved-indicator__dot {
-  width: 0.4375rem;
-  height: 0.4375rem;
-  border: var(--line-strong) solid var(--color-ink-3);
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1.5px var(--color-ink-3);
 }
 .ui-saved-indicator[data-state='unsaved'] {
-  color: var(--color-ink-2);
+  color: var(--color-ink);
 }
 
 /* ===== done-button · 완료 버튼 =====
    Figma: Completion / Done button   Done=False|True
-   The plain small button; done, it stays pressed (pressed ground, weight 600) and its tick turns ok. */
+   The small outlined button; done, it keeps its border and stays pressed (the press ground, at the same weight) and
+   its tick turns the ok colour. */
 .ui-done-button .ui-icon {
   color: var(--color-ink-3);
 }
@@ -196,8 +203,8 @@
 }
 .ui-done-button[aria-pressed='true'],
 .ui-done-button[data-done='true'] {
+  border-color: var(--color-line-control);
   background: var(--color-press);
-  font-weight: 600;
 }
 .ui-done-button[aria-pressed='true'] .ui-icon,
 .ui-done-button[data-done='true'] .ui-icon {
@@ -214,18 +221,23 @@
 
 /* ===== strikethrough-done · 취소선 완료 =====
    Figma: Completion / Strikethrough done   Done=True|False
-   A checked line is struck through and turns the third grey, as done items in the office's month view. */
+   A line a small control high with its box; a checked one is struck through and turns quiet. When it is due stands at
+   the end, small and quiet, in tabular figures. Under a finger a line is a finger high. */
 .ui-strikethrough-done {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 1.5rem;
-  padding: 0 var(--space-1);
+  min-height: var(--size-control-s);
+  padding: 0 var(--space-2);
   border-radius: var(--radius-s);
   cursor: pointer;
+  transition: background var(--motion-fast);
 }
 .ui-strikethrough-done:hover {
   background: var(--color-hover);
+}
+.ui-strikethrough-done:active {
+  background: var(--color-press);
 }
 .ui-strikethrough-done .ui-checkbox {
   min-height: 0;
@@ -242,11 +254,21 @@
 }
 .ui-strikethrough-done__meta {
   font-size: var(--type-small);
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink-3);
 }
 .ui-strikethrough-done[data-done='true'] .ui-strikethrough-done__text {
   color: var(--color-ink-3);
   text-decoration-color: currentColor;
+}
+/* on the press ground the third grey falls under 4.5:1 in the dark theme */
+.ui-strikethrough-done:active :is(.ui-strikethrough-done__meta, .ui-strikethrough-done__text) {
+  color: var(--color-ink-2);
+}
+@media (pointer: coarse) {
+  .ui-strikethrough-done {
+    min-height: var(--size-hit-touch);
+  }
 }
 
 /* ===== completion-meter · 완료 비율 =====
@@ -315,51 +337,58 @@
 
 /* ===== achievement-badge · 성취 배지 =====
    Figma: Completion / Achievement badge   State=Earned|Locked
-   A round medal with a line icon and a name under it. Earned: ink ring. Locked: dashed, faint, a lock. */
+   A round medal with a line icon and a name under it. Earned, the medal is filled with the action colour, as a step
+   that is done; locked, it is a dashed ring with a lock, and both are quiet. */
 .ui-achievement-badge {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-1);
-  width: 4rem;
-  padding: var(--space-1) 0;
+  gap: 0.375rem;
+  width: 4.5rem;
+  padding: var(--space-2) 0;
   border-radius: var(--radius-s);
   transition: background var(--motion-fast);
 }
 .ui-achievement-badge:hover {
   background: var(--color-hover);
 }
+.ui-achievement-badge:active {
+  background: var(--color-press);
+}
 .ui-achievement-badge:focus-visible {
-  outline-offset: -2px;
+  outline-offset: -0.1875rem;
 }
 .ui-achievement-badge__medal {
   display: grid;
   place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: var(--line-hair) solid transparent;
   border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  box-shadow: inset 0 0 0 var(--line-strong) var(--color-ink);
-  color: var(--color-ink);
+  background: var(--color-cta);
+  color: var(--color-on-cta);
 }
 .ui-achievement-badge__medal .ui-icon {
-  width: 1.125rem;
-  height: 1.125rem;
+  width: 1.25rem;
+  height: 1.25rem;
 }
 .ui-achievement-badge__name {
   font-size: var(--type-small);
-  line-height: 1.2;
-  color: var(--color-ink-2);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--color-ink);
   white-space: nowrap;
 }
 .ui-achievement-badge[data-state='locked'] .ui-achievement-badge__medal {
-  box-shadow: none;
-  border: var(--line-strong) dashed var(--color-ink-4);
-  background: var(--color-ground-2);
-  color: var(--color-ink-4);
+  border: var(--line-hair) dashed var(--color-line-control);
+  background: none;
+  color: var(--color-ink-3);
 }
 .ui-achievement-badge[data-state='locked'] .ui-achievement-badge__name {
   color: var(--color-ink-3);
+}
+.ui-achievement-badge[data-state='locked']:active .ui-achievement-badge__name {
+  color: var(--color-ink-2);
 }
 .ui-achievement-badge[data-new] .ui-achievement-badge__medal {
   animation: ui-achievement-badge-in var(--motion-slow) var(--motion-ease);
@@ -372,63 +401,73 @@
 
 /* ===== receipt-summary · 접수 요약 =====
    Figma: Completion / Receipt summary   Status=Received|Pending
-   A hairline card: the head with its state tag, then name and value rows; the number can be copied. */
+   A hairline box: a head a row high with the title at weight 600 and its state tag, then the key-value list's rows,
+   the names quiet, the values in ink at the end. The number is a code and can be copied; the time is in tabular
+   figures of the text face. */
 .ui-receipt-summary {
   width: 100%;
   border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-m);
   background: var(--color-surface);
-  font-size: var(--type-label);
+  font-size: var(--type-body);
 }
 .ui-receipt-summary header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: 0.375rem var(--space-3);
-  border-bottom: var(--line-hair) dashed var(--color-line);
+  min-height: var(--size-row);
+  padding: 0 var(--space-3) 0 var(--space-4);
+  border-bottom: var(--line-hair) solid var(--color-line);
 }
 .ui-receipt-summary header b {
-  font-size: var(--type-body);
   font-weight: 600;
 }
 .ui-receipt-summary dl {
   display: flex;
   flex-direction: column;
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-4);
 }
 .ui-receipt-summary dl > div {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  min-height: 1.25rem;
+  min-height: 1.625rem;
 }
 .ui-receipt-summary dt {
+  flex: none;
   color: var(--color-ink-3);
 }
 .ui-receipt-summary dd {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  min-width: 0;
   margin: 0;
   color: var(--color-ink);
+  text-align: right;
 }
 .ui-receipt-summary__copy {
   display: grid;
   place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: calc(-1 * var(--space-1));
   border-radius: var(--radius-s);
   color: var(--color-ink-3);
+  transition: background var(--motion-fast);
 }
 .ui-receipt-summary__copy .ui-icon {
-  width: 0.75rem;
-  height: 0.75rem;
+  width: 0.875rem;
+  height: 0.875rem;
 }
 .ui-receipt-summary__copy:hover {
-  background: var(--color-press);
+  background: var(--color-hover);
   color: var(--color-ink);
+}
+.ui-receipt-summary__copy:active {
+  background: var(--color-press);
 }
 .ui-receipt-summary__copy[data-done] {
   color: var(--color-ok);
@@ -453,6 +492,24 @@
 .demo-done-flow {
   align-items: center;
   justify-content: center;
+}
+/* the sample is a low piece of a screen: the success screen closes up in it, its number left out */
+.demo-done-flow .ui-success-screen {
+  gap: 0;
+  padding: 0;
+}
+.demo-done-flow .ui-success-check {
+  --_d: 1.25rem;
+  margin-bottom: 0;
+}
+.demo-done-flow .ui-success-screen__title {
+  font-size: var(--type-body);
+}
+.demo-done-flow .ui-success-screen__text {
+  display: none;
+}
+.demo-done-flow .ui-success-screen__foot {
+  margin-top: var(--space-1);
 }
 .demo-done-form {
   display: flex;

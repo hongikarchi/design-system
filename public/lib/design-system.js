@@ -4549,7 +4549,7 @@
 	};
 	var monthPicker = (p, value = "2026-12") => {
 		const y = +value.slice(0, 4);
-		return `<div ${attrs$26("month-picker", p)} data-ui="month-picker" data-year="${y}" data-value="${value}"><div class="ui-month-picker__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 해">${icon$28("chevron-left")}</button><b class="ui-mono">${y}</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 해">${icon$28("chevron-right")}</button></div><div class="ui-month-picker__grid">${Array.from({ length: 12 }, (_, i) => {
+		return `<div ${attrs$26("month-picker", p)} data-ui="month-picker" data-year="${y}" data-value="${value}"><div class="ui-month-picker__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 해">${icon$28("chevron-left")}</button><b class="ui-tabular">${y}</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 해">${icon$28("chevron-right")}</button></div><div class="ui-month-picker__grid">${Array.from({ length: 12 }, (_, i) => {
 			const v = `${y}-${pad(i + 1)}`;
 			return `<button type="button" data-month="${v}" aria-pressed="${v === value}"${v === TODAY.slice(0, 7) ? " data-now" : ""}>${i + 1}월</button>`;
 		}).join("")}</div></div>`;
@@ -4557,8 +4557,8 @@
 	var times = Array.from({ length: 19 }, (_, i) => `${pad(9 + Math.floor(i / 2))}:${i % 2 ? "30" : "00"}`);
 	var timePicker = (p, value = "14:30") => {
 		const id = UI.uid("tp"), open = p.expanded === "true";
-		const list = times.map((t) => `<li class="ui-opt" role="option" tabindex="-1" aria-selected="${t === value}" data-time="${t}"><span class="ui-mono">${t}</span></li>`).join("");
-		return `<div ${attrs$26("time-picker", p)} data-ui="time-picker"><span class="ui-label">회의 시각</span><button type="button" class="ui-input ui-time-picker__button" aria-haspopup="listbox" aria-expanded="${open}"${open ? "" : ` popovertarget="${id}"`}${p.state === "disabled" ? " disabled" : ""}><span class="ui-time-picker__value ui-mono">${value}</span>${icon$28("clock")}</button>${open ? `<ul class="ui-float ui-time-picker__pop" data-static role="listbox" aria-label="시각">${list}</ul>` : `<ul class="ui-float ui-date-picker__pop ui-time-picker__pop" id="${id}" popover role="listbox" aria-label="시각">${list}</ul>`}</div>`;
+		const list = times.map((t) => `<li class="ui-opt" role="option" tabindex="-1" aria-selected="${t === value}" data-time="${t}"><span class="ui-tabular">${t}</span></li>`).join("");
+		return `<div ${attrs$26("time-picker", p)} data-ui="time-picker"><span class="ui-label">회의 시각</span><button type="button" class="ui-input ui-time-picker__button" aria-haspopup="listbox" aria-expanded="${open}"${open ? "" : ` popovertarget="${id}"`}${p.state === "disabled" ? " disabled" : ""}><span class="ui-time-picker__value ui-tabular">${value}</span>${icon$28("clock")}</button>${open ? `<ul class="ui-float ui-time-picker__pop" data-static role="listbox" aria-label="시각">${list}</ul>` : `<ul class="ui-float ui-date-picker__pop ui-time-picker__pop" id="${id}" popover role="listbox" aria-label="시각">${list}</ul>`}</div>`;
 	};
 	var wheelCols = {
 		half: ["오전", "오후"],
@@ -4580,7 +4580,7 @@
 		half: "오전 오후",
 		hour: "시",
 		minute: "분"
-	}[k]}">${list.map((x) => `<span role="option" aria-selected="${x === v[k]}"${k !== "half" ? " class=\"ui-mono\"" : ""}>${x}</span>`).join("")}</div>`).join("")}<span class="ui-wheel-picker__band" aria-hidden="true"></span></div>`;
+	}[k]}">${list.map((x) => `<span role="option" aria-selected="${x === v[k]}">${x}</span>`).join("")}</div>`).join("")}<span class="ui-wheel-picker__band" aria-hidden="true"></span></div>`;
 	var presets = [
 		[
 			"today",
@@ -4650,12 +4650,13 @@
 					달력: "calendar"
 				},
 				tokens: [
-					"color/hover",
+					"color/surface",
 					"color/press",
 					"color/ink-3",
 					"color/focus",
 					"space/1",
-					"space/2"
+					"space/2",
+					"space/3"
 				],
 				wide: true,
 				render: (p) => pickerField("2026-12-14", p.expanded === "true")
@@ -4696,20 +4697,18 @@
 				slots: { props: ["label", "helper-text"] },
 				tokens: [
 					"color/surface",
-					"color/ground-2",
 					"color/press",
 					"color/ink",
 					"color/ink-3",
-					"color/ink-4",
-					"color/line-2",
+					"color/line",
 					"color/line-control",
 					"color/focus",
 					"color/danger",
 					"type/body",
 					"type/input-touch",
-					"type/label",
-					"font/mono",
-					"space/1"
+					"space/1",
+					"space/2",
+					"radius/s"
 				],
 				wide: true,
 				render: (p) => dateField(p)
@@ -4746,10 +4745,10 @@
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
-					"type/small",
-					"font/mono",
+					"type/label",
 					"space/1",
 					"space/2",
+					"space/3",
 					"line/hair"
 				],
 				wide: true,
@@ -4775,13 +4774,16 @@
 				slots: {},
 				tokens: [
 					"color/hover",
-					"color/selected",
+					"color/press",
 					"color/ink",
-					"color/ink-2",
-					"color/ink-4",
-					"type/label",
-					"space/1",
+					"color/line-control",
+					"color/cta",
+					"color/cta-hover",
+					"color/on-cta",
+					"type/body",
+					"size/hit-touch",
 					"radius/s",
+					"line/hair",
 					"motion/fast"
 				],
 				render: (p) => monthPicker(p)
@@ -4811,14 +4813,10 @@
 					"시각 목록": "listbox"
 				},
 				tokens: [
-					"color/ground-2",
-					"color/hover",
+					"color/surface",
 					"color/press",
 					"color/ink-3",
-					"color/ink-4",
-					"color/line-2",
 					"color/focus",
-					"type/label",
 					"space/1",
 					"space/2"
 				],
@@ -4853,14 +4851,14 @@
 					"color/ink",
 					"color/ink-3",
 					"type/body",
-					"type/label",
 					"space/1",
 					"space/2",
+					"size/hit-touch",
 					"radius/s",
 					"motion/fast"
 				],
 				render: (p) => wheel(p),
-				stage: () => `<div class="demo-phone" data-edge="bottom"><p class="demo-date-phone__head">알림 시각 <b class="ui-mono" data-wheel-out>오후 2:30</b></p>${wheel({})}</div>`
+				stage: () => `<div class="demo-phone" data-edge="bottom"><p class="demo-date-phone__head">알림 시각 <b class="ui-tabular" data-wheel-out>오후 2:30</b></p>${wheel({})}</div>`
 			},
 			{
 				id: "date-presets",
@@ -4886,10 +4884,14 @@
 					"고른 기간": "range-readout"
 				},
 				slots: {},
-				tokens: ["color/ink", "space/1"],
+				tokens: [
+					"color/press",
+					"color/ink",
+					"space/2"
+				],
 				wide: true,
 				render: (p) => presetChips(p),
-				stage: () => `<div class="demo-date-stack" data-ui="date-presets-demo">${presetChips({})}<p class="demo-date-readout"><span>보는 기간</span><b class="ui-mono" data-out>${short$2(addDays(TODAY, -4))} – ${short$2(addDays(TODAY, 2))}</b><i class="ui-mono" data-n>7일</i></p></div>`
+				stage: () => `<div class="demo-date-stack" data-ui="date-presets-demo">${presetChips({})}<p class="demo-date-readout"><span>보는 기간</span><b class="ui-tabular" data-out>${short$2(addDays(TODAY, -4))} – ${short$2(addDays(TODAY, 2))}</b><i class="ui-tabular" data-n>7일</i></p></div>`
 			},
 			{
 				id: "week-strip",
@@ -4917,21 +4919,20 @@
 				},
 				tokens: [
 					"color/hover",
-					"color/selected",
+					"color/press",
 					"color/ink",
-					"color/ink-2",
 					"color/ink-3",
+					"color/line-control",
 					"color/cta",
 					"color/on-cta",
-					"type/label",
 					"type/small",
-					"font/mono",
 					"radius/s",
 					"radius/pill",
+					"line/hair",
 					"motion/fast"
 				],
 				wide: true,
-				render: (p) => weekStrip(p),
+				render: (p) => weekStrip(p, "2026-12-06", "2026-12-08"),
 				stage: () => `<div class="demo-screen demo-date-week" data-ui="week-agenda">${weekStrip({})}<p class="demo-date-agenda" data-agenda>${agenda(TODAY)}</p></div>`
 			},
 			{
@@ -8579,10 +8580,16 @@
 		unsaved: "<i class=\"ui-saved-indicator__dot\" aria-hidden=\"true\"></i>바뀐 내용 있음"
 	}[p.state]}</span>`;
 	var doneButton = (p, label = "완료로 표시") => `<button type="button" ${attrs$21("done-button", p, "ui-button")} data-size="s" aria-pressed="${p.done === "true"}">${icon$23("check")}<span data-off>${label}</span><span data-on>완료함</span></button>`;
-	var task$1 = (t, done, meta = "") => `<label ${attrs$21("strikethrough-done", { done: String(done) })}><span class="ui-checkbox" data-ui="checkbox" data-checked="${done}"><input type="checkbox"${done ? " checked" : ""}><span class="ui-checkbox__box"></span></span><span class="ui-strikethrough-done__text">${t}</span>${meta ? `<span class="ui-strikethrough-done__meta ui-mono">${meta}</span>` : ""}</label>`;
+	var task$1 = (t, done, meta = "") => `<label ${attrs$21("strikethrough-done", { done: String(done) })}><span class="ui-checkbox" data-ui="checkbox" data-checked="${done}"><input type="checkbox"${done ? " checked" : ""}><span class="ui-checkbox__box"></span></span><span class="ui-strikethrough-done__text">${t}</span>${meta ? `<span class="ui-strikethrough-done__meta ui-tabular">${meta}</span>` : ""}</label>`;
 	var meter = (p, done = 3, all = 5, title = "오늘 할 일") => `<div ${attrs$21("completion-meter", p)} role="meter" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${done}" aria-label="${title}" style="--_at:${Math.round(done / all * 100)}%"><b>${title}</b><span class="ui-completion-meter__count ui-tabular">${done}/${all}</span><span class="ui-completion-meter__bar"></span></div>`;
 	var badge = (p, name = "첫 제출", glyph = "award") => `<button type="button" ${attrs$21("achievement-badge", p)} aria-label="${name}${p.state === "locked" ? ", 아직 못 받음" : ""}"><span class="ui-achievement-badge__medal">${icon$23(p.state === "locked" ? "lock" : glyph)}</span><span class="ui-achievement-badge__name">${name}</span></button>`;
-	var receipt = (p) => `<div ${attrs$21("receipt-summary", p)}><header><b>${p.status === "received" ? "접수 완료" : "접수 대기"}</b>${UI.tag(p.status === "received" ? "ok" : "warn", p.status === "received" ? "접수됨" : "확인 중")}</header><dl><div><dt>접수 번호</dt><dd class="ui-mono">0412<button type="button" class="ui-receipt-summary__copy" aria-label="접수 번호 복사" data-ui="completion-copy" data-copy-text="0412">${icon$23("copy")}</button></dd></div><div><dt>제출물</dt><dd>패널 2장, 설명서 1부</dd></div><div><dt>접수 시각</dt><dd class="ui-mono">12.10 16:42</dd></div></dl></div>`;
+	var receipt = (p) => `<div ${attrs$21("receipt-summary", p)}><header><b>${p.status === "received" ? "접수 완료" : "접수 대기"}</b>${UI.tag(p.status === "received" ? "ok" : "warn", p.status === "received" ? "접수됨" : "확인 중")}</header><dl><div><dt>접수 번호</dt><dd class="ui-mono">0412<button type="button" class="ui-receipt-summary__copy" aria-label="접수 번호 복사" data-ui="completion-copy" data-copy-text="0412">${icon$23("copy")}</button></dd></div><div><dt>제출물</dt><dd>패널 2장, 설명서 1부</dd></div><div><dt>접수 시각</dt><dd class="ui-tabular">12.10 16:42</dd></div></dl></div>`;
+	var reach = [
+		1,
+		.45,
+		.8,
+		.65
+	];
 	var completion = {
 		id: "completion",
 		ko: "완료와 성공",
@@ -8626,7 +8633,9 @@
 					"color/ink",
 					"color/ok",
 					"color/ok-subtle",
+					"type/title",
 					"space/2",
+					"space/3",
 					"motion/slow",
 					"motion/ease"
 				],
@@ -8672,9 +8681,10 @@
 				},
 				tokens: [
 					"color/ink-3",
-					"type/small",
+					"type/title",
 					"space/1",
-					"space/2"
+					"space/2",
+					"space/4"
 				],
 				wide: true,
 				render: (p) => successScreen(p),
@@ -8712,10 +8722,10 @@
 				tokens: [
 					"color/ink",
 					"color/ink-3",
-					"color/ink-4",
+					"color/line-control",
 					"radius/pill"
 				],
-				render: (p) => `<span ${attrs$21("confetti", p)} aria-hidden="true" data-static>${Array.from({ length: p.amount === "many" ? 18 : 9 }, (_, i) => `<i style="--_x:${Math.round(Math.cos(i * 2.4) * 46)}px;--_y:${Math.round(Math.sin(i * 2.4) * 26)}px;--_r:${i * 40}deg" data-k="${i % 3}"></i>`).join("")}</span>`,
+				render: (p) => `<span ${attrs$21("confetti", p)} aria-hidden="true" data-static>${Array.from({ length: p.amount === "many" ? 18 : 9 }, (_, i) => `<i style="--_x:${Math.round(Math.cos(i * 2.4) * 46 * reach[i % 4])}px;--_y:${Math.round(Math.sin(i * 2.4) * 26 * reach[i % 4])}px;--_r:${i * 40}deg" data-k="${i % 3}"></i>`).join("")}</span>`,
 				stage: () => `<div class="demo-done-confetti" data-ui="done-confetti" data-demo-motion><span class="demo-done-confetti__at">${btn$2({
 					variant: "primary",
 					icon: "start",
@@ -8753,14 +8763,11 @@
 					unsaved: "안 저장됨"
 				},
 				tokens: [
-					"color/ink-2",
+					"color/ink",
 					"color/ink-3",
-					"color/line",
 					"color/ok",
-					"type/small",
-					"space/1",
-					"radius/pill",
-					"line/strong"
+					"type/label",
+					"radius/pill"
 				],
 				render: (p) => saved(p),
 				stage: () => `<div class="demo-screen demo-done-editor" data-ui="done-autosave"><header><b>설계 설명</b>${saved({ state: "saved" })}</header><textarea aria-label="설계 설명">대지는 남쪽으로 완만하게 내려간다.</textarea></div>`
@@ -8792,6 +8799,7 @@
 				tokens: [
 					"color/press",
 					"color/ink-3",
+					"color/line-control",
 					"color/ok"
 				],
 				render: (p) => doneButton(p),
@@ -8827,11 +8835,14 @@
 				},
 				tokens: [
 					"color/hover",
+					"color/press",
 					"color/ink",
+					"color/ink-2",
 					"color/ink-3",
 					"type/small",
-					"space/1",
 					"space/2",
+					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"line/hair",
 					"motion/fast"
@@ -8881,7 +8892,7 @@
 					"motion/ease"
 				],
 				render: (p) => meter(p, p.state === "all" ? 5 : 3),
-				stage: () => `<div class="demo-done-meter" data-ui="done-meter">${meter({ state: "some" }, 1, 3)}<div class="demo-done-list">${task$1("배치도 고치기", true)}${task$1("모형 사진 찍기", false)}${task$1("패널 출력", false)}</div></div>`
+				stage: () => `<div class="demo-done-meter" data-ui="done-meter">${meter({ state: "some" }, 1, 2)}<div class="demo-done-list">${task$1("배치도 고치기", true)}${task$1("모형 사진 찍기", false)}</div></div>`
 			},
 			{
 				id: "achievement-badge",
@@ -8912,18 +8923,19 @@
 					이름: "name"
 				},
 				tokens: [
-					"color/surface",
-					"color/ground-2",
 					"color/hover",
+					"color/press",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
-					"color/ink-4",
+					"color/line-control",
+					"color/cta",
+					"color/on-cta",
 					"type/small",
-					"space/1",
+					"space/2",
 					"radius/s",
 					"radius/pill",
-					"line/strong",
+					"line/hair",
 					"motion/fast",
 					"motion/slow",
 					"motion/ease"
@@ -8963,22 +8975,26 @@
 				},
 				tokens: [
 					"color/surface",
+					"color/hover",
 					"color/press",
 					"color/ink",
 					"color/ink-3",
 					"color/line",
 					"color/ok",
 					"type/body",
-					"type/label",
 					"space/1",
 					"space/2",
 					"space/3",
+					"space/4",
+					"size/row",
 					"radius/s",
 					"radius/m",
-					"line/hair"
+					"line/hair",
+					"motion/fast"
 				],
 				wide: true,
-				render: (p) => receipt(p)
+				render: (p) => receipt(p),
+				stage: (p) => receipt(p).replace(/<div><dt>접수 시각.*?<\/div>/, "")
 			}
 		]
 	};
@@ -14327,7 +14343,7 @@
 				tokens: [
 					"color/surface",
 					"color/ink-3",
-					"color/line-2",
+					"color/line",
 					"type/label",
 					"space/2",
 					"radius/s",
@@ -17606,7 +17622,7 @@
 	var bioInner = (p, static_) => {
 		const t = BIO[p.type];
 		return `<h2 class="ui-biometric-prompt__title">${t.title}</h2><button type="button" class="ui-biometric-prompt__sensor" aria-label="${t.press}">${glyph(p.state === "success" ? "check" : t.glyph)}</button><p class="ui-biometric-prompt__text" aria-live="polite">${BIO_SAYS[p.state] || t.wait}</p>
-      <div class="ui-biometric-prompt__foot"><button type="button" class="ui-button" data-variant="ghost"${static_ ? "" : " data-close"}>취소</button><button type="button" class="ui-button" data-variant="ghost"${static_ ? "" : " data-close data-say=\"비밀번호 입력으로 바꿉니다\""}>비밀번호 사용</button></div>`;
+      <div class="ui-biometric-prompt__foot"><button type="button" class="ui-button" data-variant="secondary"${static_ ? "" : " data-close"}>취소</button><button type="button" class="ui-button" data-variant="secondary"${static_ ? "" : " data-close data-say=\"비밀번호 입력으로 바꿉니다\""}>비밀번호 사용</button></div>`;
 	};
 	var login = {
 		id: "login",
@@ -17650,7 +17666,7 @@
 					"color/surface",
 					"space/1",
 					"space/2",
-					"space/3",
+					"space/4",
 					"radius/s",
 					"line/strong"
 				],
@@ -17704,12 +17720,10 @@
 				},
 				tokens: [
 					"color/ground",
-					"color/ink-2",
+					"color/ink-3",
 					"color/line",
 					"type/display",
 					"type/body",
-					"space/2",
-					"space/4",
 					"space/5",
 					"size/hit-touch",
 					"radius/s",
@@ -17758,16 +17772,16 @@
 				},
 				tokens: [
 					"color/ink",
-					"color/line",
+					"color/cta",
 					"color/on-cta",
 					"type/small",
-					"font/mono",
 					"space/2",
+					"space/3",
 					"size/control",
+					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
-					"line/hair",
-					"line/strong"
+					"line/hair"
 				],
 				wide: true,
 				render: (p) => socialGroup(p, p.layout === "icons" ? [
@@ -17875,13 +17889,13 @@
 				tokens: [
 					"color/ink",
 					"color/ink-3",
-					"color/line",
+					"color/line-control",
+					"color/cta",
 					"color/danger",
-					"type/small",
+					"type/label",
 					"space/1",
 					"space/2",
 					"space/3",
-					"radius/s",
 					"radius/pill",
 					"line/hair",
 					"motion/fast"
@@ -17932,11 +17946,15 @@
 				parts: { 칸: "digit-box" },
 				tokens: [
 					"color/ink",
+					"color/ink-3",
 					"color/line-control",
-					"type/body",
+					"type/title",
 					"type/input-touch",
-					"font/mono",
-					"space/2"
+					"space/2",
+					"size/control",
+					"size/hit-touch",
+					"radius/s",
+					"line/hair"
 				],
 				render: (p) => otp(p),
 				stage: () => `<div class="demo-login-stack" data-fit="content" data-ui="login-otp"><div class="demo-login-head"><span class="ui-label">인증번호</span><button type="button" class="ui-forgot-password-link ui-link" data-again>다시 받기</button></div>${otp({ state: "default" }, "412")}<span class="ui-inline-error" data-type="hint" aria-live="polite">메일로 보낸 숫자 6자리</span></div>`
@@ -17973,7 +17991,7 @@
 					체크: "checkbox",
 					곁글: "note"
 				},
-				tokens: ["space/2"],
+				tokens: ["type/label", "space/2"],
 				render: (p) => remember(p),
 				stage: () => `<div class="demo-login-stack" data-gap="2" data-ui="login-remember"><input class="ui-input demo-login-pw" type="password" value="plan-2026" aria-label="비밀번호" autocomplete="off"><div class="demo-login-split">${remember({
 					checked: "false",
@@ -18001,7 +18019,8 @@
 				tokens: [
 					"color/ink",
 					"color/ink-2",
-					"type/small"
+					"color/line-control",
+					"type/label"
 				],
 				render: (p) => `<a href="#" ${attrs$9("forgot-password-link", p, "ui-link")}>비밀번호를 잊으셨나요?</a>`,
 				stage: () => {
@@ -18056,15 +18075,17 @@
 					"color/hover",
 					"color/press",
 					"color/ink",
-					"color/ink-2",
 					"color/ink-3",
 					"color/line",
 					"type/small",
 					"space/1",
 					"space/2",
+					"size/control",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
-					"line/hair"
+					"line/hair",
+					"motion/fast"
 				],
 				wide: true,
 				render: (p) => terms$1(p),
@@ -18117,16 +18138,18 @@
 					"color/hover",
 					"color/press",
 					"color/ink",
-					"color/ink-2",
+					"color/ink-3",
 					"color/line",
+					"color/cta",
 					"color/on-cta",
 					"color/danger",
-					"type/body",
+					"color/danger-subtle",
+					"type/title",
 					"space/2",
-					"space/3",
 					"space/4",
 					"space/5",
 					"space/6",
+					"radius/m",
 					"radius/pill",
 					"line/hair",
 					"line/strong",

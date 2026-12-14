@@ -81,7 +81,7 @@ export function MonthPicker({
         >
           {uiIcon('chevron-left')}
         </button>
-        <b className="ui-mono">{shown}</b>
+        <b className="ui-tabular">{shown}</b>
         <button
           type="button"
           className="ui-inline-calendar__step"
