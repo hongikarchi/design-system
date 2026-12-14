@@ -11,6 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
 import { ROOT, SHOTS } from './edge.ts';
+import { turn } from './turn.ts';
 
 const given = process.argv.slice(2).find((one) => !one.startsWith('--'));
 const exe = path.resolve(given ?? path.join(ROOT, 'release/windows/app/DesignSystem.exe'));
@@ -66,6 +67,7 @@ git('init', '-q', '-b', 'main');
 git('add', '-A');
 git('commit', '-q', '-m', 'start');
 
+await turn(); // before anything is started
 const port = await freePort();
 const debug = await freePort();
 /** Without Node, npm or anything of this repository on the way programs are looked for. */
