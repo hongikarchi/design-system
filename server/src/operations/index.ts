@@ -17,6 +17,7 @@ import {
   listProjects,
   updateProjectMap,
 } from './projects.ts';
+import { getFigmaVariables } from './figma.ts';
 import type { Operation } from './registry.ts';
 import { createValue, deleteValue, listValues, updateValue } from './values.ts';
 
@@ -40,6 +41,7 @@ export const operations: Operation[] = [
   getPreset,
   createDesignSystem,
   updateDesignSystem,
+  getFigmaVariables,
   listActivity,
   getPreview,
 ];
