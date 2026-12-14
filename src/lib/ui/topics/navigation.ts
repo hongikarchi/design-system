@@ -173,6 +173,103 @@ const appFrame = (p: Props, live = false) =>
     <main class="ui-app-frame__screen"><i class="demo-lines"></i></main>${p.aside === 'right' ? '<aside class="ui-app-frame__aside" aria-label="자세히"><i class="demo-lines"></i></aside>' : ''}${p.form === 'pc' ? '' : `<div class="ui-app-frame__tab-bar">${tabBar({ labels: 'true', badge: 'false', side: 'bottom' })}</div>`}
   </div>`;
 
+/* side nav: the labelled side column of an application. A head (the mark and name of the product), the places in
+   words, then labelled groups of things to open, and a foot (the person). The second place carries the shown state.
+   A count is read with its words; a mark in its place (a tick for a closed thing) has its word hidden beside it. */
+const sidePlaces: [string, string, number?][] = [
+  ['folder', '도면'],
+  ['check-circle', '내 작업', 7],
+  ['calendar', '일정'],
+  ['settings', '설정'],
+];
+const sideThings: [string, string, string, number][] = [
+  ['증축 설계', 'P-01', '실시설계', 15],
+  ['주택 신축', 'P-02', '계획설계', 6],
+  ['전시장 개보수', 'P-03', '준공', 0],
+];
+const sideNav = (
+  p: Props,
+  { places = sidePlaces.length, things = sideThings.length, ends = true } = {},
+) => {
+  const v = { lines: 'one', state: 'default', ...p };
+  const label = UI.uid('side-nav');
+  const shown = v.state !== 'default' ? ` data-state="${v.state}"` : '';
+  return `<div ${attrs('side-nav', v)}>${ends ? `<div class="ui-side-nav__head"><span class="ui-side-nav__mark">${icon('layers')}</span><span class="ui-side-nav__names"><b class="ui-side-nav__name">작업판</b><span class="ui-side-nav__note">설계 사무소</span></span></div>` : ''}<div class="ui-side-nav__body"><div class="ui-side-nav__group" role="group" aria-label="주 메뉴"><ul class="ui-side-nav__list" data-ui="pick">${sidePlaces
+    .slice(0, places)
+    .map(
+      ([g, t, n], i) =>
+        `<li><a href="#" class="ui-side-nav__item" data-pick${i === 0 ? ' aria-current="page"' : ''}${i === 1 ? shown + (v.state === 'disabled' ? ' aria-disabled="true"' : '') : ''}>${icon(g)}<span class="ui-side-nav__title">${t}</span>${n ? `<span class="ui-side-nav__count">${UI.countWords(n)}</span>` : ''}</a></li>`,
+    )
+    .join('')}</ul></div>${
+    things
+      ? `<div class="ui-side-nav__group" role="group" aria-labelledby="${label}"><div class="ui-side-nav__label"><span id="${label}">프로젝트</span><span class="ui-side-nav__action">${UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'plus', label: '새 프로젝트' })}</span></div><ul class="ui-side-nav__list" data-ui="pick" data-current="true">${sideThings
+          .slice(0, things)
+          .map(
+            ([t, code, phase, open], i) =>
+              `<li><button type="button" class="ui-side-nav__item" data-pick${i === 0 ? ' aria-current="true"' : ''}><span class="ui-side-nav__text"><span class="ui-side-nav__title">${t}</span><span class="ui-side-nav__meta"><span class="ui-mono">${code}</span> · ${phase}</span></span><span class="ui-side-nav__count">${open ? UI.countWords(open, `열린 일 ${open}건`) : `${icon('check', 's')}<span class="ui-vh">닫힘</span>`}</span></button></li>`,
+          )
+          .join('')}</ul></div>`
+      : ''
+  }</div>${ends ? `<div class="ui-side-nav__foot">${UI.person({ layout: 'stack' })}</div>` : ''}</div>`;
+};
+
+/* page header: the head of a screen. The title is the screen's h1 (size m); the head of an opened thing inside a
+   panel is the small size, an h2. Facts are a description list, each a name and a value; the actions come last.
+   scale=large sets the title larger (the headline size; in the small head the heading size), where the title is the
+   name of the place the screen stands in. */
+const pageHeader = (
+  p: Props,
+  {
+    title = '증축 설계',
+    marks = `${UI.tag('neutral', '실시설계')}<span class="ui-mono">P-01</span>`,
+    line = '지상 3층, 도서 제출까지 74일.',
+    facts = true,
+    actions = true,
+  } = {},
+) => {
+  const v = { size: 'm', 'has-line': 'true', scale: 'default', ...p };
+  const h = v.size === 's' ? 'h2' : 'h1';
+  return `<header ${attrs('page-header', v)}><div class="ui-page-header__main"><div class="ui-page-header__heading"><${h} class="ui-page-header__title">${title}</${h}>${marks ? `<span class="ui-page-header__marks">${marks}</span>` : ''}</div>${v['has-line'] === 'true' ? `<p class="ui-page-header__line">${line}</p>` : ''}</div>${facts ? `<dl class="ui-page-header__facts"><div class="ui-page-header__fact"><dt>담당</dt><dd>${UI.person({ role: 'hidden' })}</dd></div><div class="ui-page-header__fact"><dt>마감</dt><dd class="ui-tabular">12.18</dd></div></dl>` : ''}${actions ? `<div class="ui-page-header__actions">${UI.button({ variant: 'primary', size: 's', icon: 'start', glyph: 'plus', label: '새 작업' })}</div>` : ''}</header>`;
+};
+
+/* detail panel: the opened thing as a column. The head says where it is and closes it; the body scrolls and is made
+   of sections, each under a heading with an optional count; the foot stays: a writing line with its send button,
+   then the thing's actions, the primary one last. write=end puts the writing line at the end of the body instead,
+   after the last section, with or without a foot. */
+const panelFiles: [string, string][] = [
+  ['2층 평면도 rev3.pdf', '2.4MB'],
+  ['구조 협의 메모.pdf', '310KB'],
+];
+const panelSection = (title: string, count: number | '', inner: string) => {
+  const id = UI.uid('detail');
+  return `<section class="ui-detail-panel__section" aria-labelledby="${id}"><div class="ui-detail-panel__section-head"><h3 id="${id}">${title}</h3>${count === '' ? '' : `<span class="ui-detail-panel__count">${UI.countWords(count)}</span>`}</div>${inner}</section>`;
+};
+const detailPanel = (p: Props, { short = false } = {}) => {
+  const v = { foot: 'none', rules: 'none', write: 'foot', ...p };
+  const write = `<form class="ui-detail-panel__write" onsubmit="return false"><input class="ui-input" type="text" placeholder="의견 쓰기" aria-label="의견 쓰기">${UI.button({ variant: 'secondary', icon: 'only', glyph: 'arrow-up', label: '의견 올리기', more: 'data-toast="의견을 올렸습니다"' }).replace('type="button"', 'type="submit"')}</form>`;
+  const files = `<ul class="ui-list" data-density="compact" data-leading="icon" data-row="plain">${panelFiles
+    .slice(0, short ? 1 : 2)
+    .map(
+      ([name, size]) =>
+        `<li><div class="ui-list__row">${icon('file-text')}<span class="ui-list__title">${name}</span><span class="ui-list__meta">${size}</span></div></li>`,
+    )
+    .join('')}</ul>`;
+  return `<section ${attrs('detail-panel', v)} aria-label="2층 평면도 수정"><header class="ui-detail-panel__head"><span class="ui-detail-panel__where"><span>증축 설계</span>${icon('chevron-right', 's')}<b class="ui-mono">W-112</b></span>${UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'close', label: '닫기' })}</header><div class="ui-detail-panel__body">${pageHeader(
+    { size: 's', 'has-line': short ? 'false' : 'true' },
+    {
+      title: '2층 평면도 수정',
+      marks: UI.statusTag('review') + UI.tag('neutral', '도면'),
+      line: '열람실과 서가 사이 통로 폭을 넓힌다.',
+      facts: false,
+      actions: false,
+    },
+  )}${panelSection('파일', short ? 1 : 2, files)}${short ? '' : panelSection('남길 말', '', '<p>면적표만 고치면 닫아도 됩니다.</p>')}${v.write === 'end' ? write : ''}</div>${
+    v.foot === 'pinned'
+      ? `<footer class="ui-detail-panel__foot">${v.write === 'foot' ? write : ''}<div class="ui-detail-panel__actions"><span class="ui-detail-panel__more">${UI.button({ variant: 'ghost', size: 's', icon: 'start', glyph: 'more-horizontal', label: '더 보기' })}</span>${UI.button({ variant: 'secondary', size: 's', label: '돌려보내기' })}${UI.button({ variant: 'primary', size: 's', icon: 'start', glyph: 'check', label: '검토 완료' })}</div></footer>`
+      : ''
+  }</section>`;
+};
+
 export const navigation: Topic = {
   id: 'navigation',
   ko: '내비게이션',
@@ -228,9 +325,10 @@ export const navigation: Topic = {
         'color/ink',
         'color/ink-3',
         'color/line',
-        'color/line-2',
         'type/small',
+        'space/1',
         'space/2',
+        'size/control',
         'size/hit-touch',
         'size/icon',
         'radius/s',
@@ -243,6 +341,82 @@ export const navigation: Topic = {
         p.side === 'left' ? `<div class="demo-navigation-railbox">${tabBar(p)}</div>` : tabBar(p),
       stage: (p) =>
         `<div class="demo-phone demo-navigation-phone" data-edge="bottom" data-ui="navigation-screens"><div class="demo-navigation-view"><b>홈</b><div class="demo-lines"></div></div>${tabBar({ ...p, badge: 'true' })}</div>`,
+    },
+    {
+      id: 'side-nav',
+      ko: '옆 메뉴',
+      en: 'Side navigation',
+      also: ['사이드바', '사이드 내비게이션', '왼쪽 메뉴', '옆 기둥 메뉴'],
+      keywords: [
+        '왼쪽에 글자로 적힌 메뉴 기둥',
+        '아이콘과 이름이 한 줄씩',
+        '아래에 프로젝트 목록이 이어지는 메뉴',
+        '맨 아래 내 이름',
+      ],
+      use: '프로그램의 갈 곳과 열 것을 왼쪽 기둥에 글자로 세울 때. 맨 위에 제품 이름, 갈 곳 묶음, 이름이 붙은 묶음(프로젝트 목록), 맨 아래에 사람. 앱 틀의 옆 기둥(side) 자리에 넣으면 그 폭을 쓰고, 가운데만 스크롤된다. 지금 있는 곳은 바탕으로 알리고 글자를 굵게 하지 않는다.',
+      rules: [
+        '앱 틀 밖에서 쓸 때는 nav 요소 안에 넣는다. 앱 틀의 옆 기둥은 이미 nav다.',
+        '묶음 이름 옆의 동작은 하나만 둔다.',
+      ],
+      diff: {
+        'tab-bar': '아이콘 줄이 아니라 글자로 적힌 기둥',
+        drawer: '밀려 나오지 않고 늘 서 있다',
+        'tree-view': '접고 펴는 가지가 아니라 갈 곳과 열 것의 묶음',
+        list: '목록 하나가 아니라 머리, 묶음, 발을 갖춘 기둥',
+      },
+      props: {
+        lines: ['one', 'two'],
+        state: ['default', 'hover', 'pressed', 'focus', 'disabled'],
+      },
+      labels: {
+        lines: '곁글 자리',
+        one: '제목 옆',
+        two: '제목 아래',
+        disabled: '갈 수 없음',
+      },
+      parts: {
+        머리: 'head',
+        표지: 'mark',
+        이름: 'name',
+        '이름 아래 한 줄': 'note',
+        묶음: 'group',
+        '묶음 이름': 'label',
+        '묶음 동작': 'action',
+        줄: 'item',
+        제목: 'title',
+        곁글: 'meta',
+        개수: 'count',
+        발: 'foot',
+      },
+      slots: { children: 'group', props: ['mark', 'name', 'note', 'foot'] },
+      needs: ['basics'],
+      tokens: [
+        'color/hover',
+        'color/press',
+        'color/selected',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'color/line',
+        'color/cta',
+        'color/on-cta',
+        'type/body',
+        'type/small',
+        'space/1',
+        'space/2',
+        'space/3',
+        'space/4',
+        'size/control-s',
+        'size/hit-touch',
+        'radius/s',
+        'line/hair',
+        'motion/fast',
+      ],
+      wide: true,
+      render: (p) => sideNav(p),
+      /* the cell shows a piece: the first places of a side column, cut off below */
+      stage: (p) =>
+        `<nav class="demo-navigation-side" aria-label="곳">${sideNav(p, { places: 3, things: 0, ends: false })}</nav>`,
     },
     {
       id: 'top-tabs',
@@ -268,8 +442,7 @@ export const navigation: Topic = {
       slots: { children: 'panel' },
       tokens: [
         'color/surface',
-        'color/ground-2',
-        'color/hover',
+        'color/recessed',
         'color/press',
         'color/ink',
         'color/ink-3',
@@ -279,7 +452,10 @@ export const navigation: Topic = {
         'space/1',
         'space/2',
         'space/3',
+        'space/4',
+        'size/control',
         'radius/s',
+        'radius/m',
         'line/hair',
         'line/strong',
         'motion/fast',
@@ -365,12 +541,13 @@ export const navigation: Topic = {
         'color/hover',
         'color/press',
         'color/ink',
+        'color/ink-2',
         'color/ink-3',
-        'color/ink-4',
-        'type/label',
+        'type/body',
         'space/2',
         'size/control-s',
         'radius/s',
+        'motion/fast',
       ],
       wide: true,
       render: (p) => crumbs(['홈', '공모', '도면', '평면도'], p),
@@ -402,6 +579,70 @@ export const navigation: Topic = {
         `<header ${attrs('sticky-header', p)} data-ui="sticky-header"><b class="ui-sticky-header__title">도면 목록</b><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="찾기">${icon('search')}</button></header>`,
       stage: (p) =>
         `<div class="demo-screen"><div class="demo-navigation-scroller" tabindex="0" role="region" aria-label="도면 목록">${UI.items.get('sticky-header')!.render!(p)}<ul class="demo-navigation-rows">${sheets.map(row).join('')}</ul></div></div>`,
+    },
+    {
+      id: 'page-header',
+      ko: '화면 머리',
+      en: 'Page header',
+      also: ['페이지 헤더', '화면 제목 줄', '제목 영역', '상세 머리'],
+      keywords: [
+        '화면 맨 위 큰 제목',
+        '제목 옆 꼬리표와 번호',
+        '제목 아래 흐린 한 줄',
+        '제목 줄 끝의 담당과 마감',
+      ],
+      use: '화면이나 연 것 하나의 머리를 세울 때. 제목, 그 옆의 표시(번호, 태그), 아래 흐린 한 줄, 제목 줄 끝의 사실(담당, 마감)과 화면의 동작. 화면의 제목은 h1(size=m), 판 안에서 연 것의 제목은 작게(size=s, h2). 좁으면 사실과 동작이 제목 아래로 내려간다. 제목이 그 화면이 선 곳의 이름이어서 화면을 이끌어야 하면 제목을 크게(scale=large: 화면 머리는 24, 판 안 머리는 18).',
+      diff: {
+        'sticky-header': '붙어 있는 얇은 줄이 아니라 화면을 여는 머리',
+        breadcrumb: '경로가 아니라 지금 화면의 이름',
+        'key-value-list': '사실 한둘만 제목 줄에 둔다',
+      },
+      props: { size: ['m', 's'], 'has-line': ['true', 'false'], scale: ['default', 'large'] },
+      labels: {
+        size: '크기',
+        m: '화면',
+        s: '판 안',
+        'has-line': '아래 한 줄',
+        true: '있음',
+        false: '없음',
+        scale: '제목 크기',
+        'scale.default': '보통',
+        large: '크게',
+      },
+      parts: {
+        제목: 'title',
+        표시: 'marks',
+        '아래 한 줄': 'line',
+        사실: 'facts',
+        동작: 'actions',
+      },
+      slots: { children: 'title', props: ['marks', 'line', 'facts', 'actions'] },
+      needs: ['basics'],
+      tokens: [
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'type/display',
+        'type/title',
+        'type/body',
+        'type/label',
+        'type/small',
+        'type/headline',
+        'type/heading',
+        'space/1',
+        'space/2',
+        'space/4',
+        'space/5',
+      ],
+      wide: true,
+      render: (p) => pageHeader(p),
+      /* the cell is narrow: the title with one mark, the line, and the facts under them */
+      stage: (p) =>
+        pageHeader(p, {
+          marks: UI.tag('neutral', '실시설계'),
+          line: '도서 제출까지 74일.',
+          actions: false,
+        }),
     },
     {
       id: 'floating-action-button',
@@ -541,10 +782,9 @@ export const navigation: Topic = {
         'color/hover',
         'color/press',
         'color/ink',
-        'color/ink-2',
         'type/body',
-        'space/1',
         'space/2',
+        'space/3',
         'size/control',
         'size/hit-touch',
         'radius/s',
@@ -625,6 +865,77 @@ export const navigation: Topic = {
       wide: true,
       render: (p) => appFrame(p),
       stage: (p) => appFrame(p, true),
+    },
+    {
+      id: 'detail-panel',
+      ko: '자세히 칸',
+      en: 'Detail panel',
+      also: ['상세 패널', '인스펙터', '옆 상세', '사이드 패널'],
+      keywords: [
+        '목록 옆에 열리는 자세한 내용',
+        '위에 어디인지와 닫기',
+        '가운데만 스크롤되는 옆 칸',
+        '아래에 붙은 의견 칸과 단추',
+      ],
+      use: '목록에서 연 것 하나를 옆 칸에 자세히 보일 때. 머리(어디인지, 닫기)는 서 있고, 몸은 단락으로 나뉘어 스크롤되고, 발(쓰는 줄과 동작, 으뜸 동작이 맨 끝)은 아래에 붙는다. 쓰는 줄은 발 안에 두거나(write=foot), 답할 말 바로 아래에서 쓰도록 몸의 끝, 마지막 단락 뒤에 둔다(write=end). 앱 틀의 오른쪽 판(aside)에 넣으면 제 폭으로 선다. 휴대폰에서는 화면 자리에 넣어 화면 전체가 된다. 발이 붙어 있으면(foot=pinned) 휴대폰에서도 발이 화면 아래, 탭 바 위에 서 있고 몸만 스크롤되며, 발의 동작 단추는 손가락 크기가 된다. 발이 없으면 화면이 스크롤된다.',
+      rules: [
+        '단락 제목은 h3로 쓰고, 개수는 제목 옆에 흐리게 둔다.',
+        '휴대폰에서 위 막대에 뒤로 가기가 있으면 머리는 두지 않는다.',
+      ],
+      diff: {
+        drawer: '덮지 않고 목록 옆에 선다',
+        modal: '화면을 막지 않는다',
+        'master-detail': '그 모양의 오른쪽 칸에 들어가는 부품',
+        'app-frame': '틀의 오른쪽 판 자리에 들어간다',
+        'bottom-sheet': '아래에서 올라오지 않고 옆에 선다',
+      },
+      props: { foot: ['none', 'pinned'], rules: ['none', 'hair'], write: ['foot', 'end'] },
+      labels: {
+        foot: '발',
+        'foot.none': '없음',
+        pinned: '아래에 붙음',
+        rules: '단락 사이',
+        'rules.none': '여백만',
+        hair: '가는 선',
+        write: '쓰는 줄 자리',
+        'write.foot': '발 안',
+        'write.end': '몸 끝',
+      },
+      parts: {
+        머리: 'head',
+        어디인지: 'where',
+        닫기: 'close',
+        몸: 'body',
+        단락: 'section',
+        '단락 머리': 'section-head',
+        개수: 'count',
+        '단락 머리 끝 글': 'note',
+        발: 'foot',
+        '쓰는 줄': 'write',
+        동작: 'actions',
+        '그 밖의 동작': 'more',
+      },
+      slots: { children: 'body', props: ['where', 'write', 'actions', 'more'] },
+      needs: ['basics', 'form'],
+      tokens: [
+        'color/ground',
+        'color/ink',
+        'color/ink-3',
+        'color/line',
+        'type/body',
+        'type/small',
+        'space/1',
+        'space/2',
+        'space/3',
+        'space/4',
+        'space/5',
+        'size/hit-touch',
+        'line/hair',
+      ],
+      wide: true,
+      render: (p) => detailPanel(p),
+      /* the cell shows a piece: the head and the start of the body, cut off below */
+      stage: (p) => `<div class="demo-navigation-panel">${detailPanel(p, { short: true })}</div>`,
     },
   ],
 };

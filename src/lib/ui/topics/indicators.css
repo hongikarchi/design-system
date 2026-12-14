@@ -446,12 +446,12 @@
 
 /* ===== sort-indicator · 정렬 표시 =====
    Figma: Indicators / Sort indicator   Direction=Ascending|Descending|None
-   An arrow in ink for the sorted column; a faint double chevron where a press would sort. */
+   An arrow in ink for the sorted column; a quiet double chevron where a press would sort. */
 .ui-sort-indicator {
   display: inline-grid;
   place-items: center;
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 1rem;
+  height: 1rem;
   color: var(--color-ink);
 }
 .ui-sort-indicator .ui-icon {
@@ -459,7 +459,7 @@
   height: 0.75rem;
 }
 .ui-sort-indicator[data-direction='none'] {
-  color: var(--color-ink-4);
+  color: var(--color-ink-3);
 }
 
 /* ===== required-mark · 필수 표시 =====

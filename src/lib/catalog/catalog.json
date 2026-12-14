@@ -100,7 +100,7 @@
             "실행하는 것",
             "저장 버튼"
           ],
-          "use": "일을 실행할 때. 주 버튼은 한 화면에 하나.",
+          "use": "일을 실행할 때. 주 버튼은 한 화면에 하나. 지우기 버튼은 조용하게(danger: 빨간 글자, 보통 테두리), 빨갛게 채운 버튼(danger-filled)은 지우기를 실행하는 마지막 확인에서만.",
           "diff": {
             "link": "옮겨 가지 않고 일을 한다"
           },
@@ -111,7 +111,8 @@
                 "Primary",
                 "Secondary",
                 "Ghost",
-                "Danger"
+                "Danger",
+                "Danger filled"
               ],
               "Size": [
                 "M",
@@ -138,7 +139,8 @@
                 "primary",
                 "secondary",
                 "ghost",
-                "danger"
+                "danger",
+                "danger-filled"
               ],
               "data-size": [
                 "m",
@@ -184,12 +186,10 @@
             "color/cta-hover",
             "color/on-cta",
             "color/danger",
-            "color/danger-subtle",
             "type/body",
-            "type/label",
-            "space/1",
             "space/2",
             "space/3",
+            "space/4",
             "size/control",
             "size/control-s",
             "radius/s",
@@ -325,19 +325,19 @@
           },
           "tokens": [
             "color/surface",
-            "color/ground-2",
             "color/hover",
             "color/press",
             "color/ink",
+            "color/ink-2",
             "color/ink-3",
             "color/line",
-            "color/line-2",
             "color/focus",
             "type/label",
             "space/1",
             "space/2",
             "space/3",
-            "radius/m",
+            "space/4",
+            "radius/l",
             "line/hair",
             "motion/fast"
           ]
@@ -359,7 +359,7 @@
             "현황판 맨 위 숫자 칸",
             "숫자 요약 상자"
           ],
-          "use": "한 화면의 핵심 수치를 크게 보일 때.",
+          "use": "한 화면의 핵심 수치를 크게 보일 때. 여럿을 나란히 둘 때는 숫자 줄(stat-row)에 담는다. 테두리 없는 모양(frame=none)은 숫자 줄의 띠 안이나 이미 테두리가 있는 칸 안에서 쓴다.",
           "diff": {
             "card": "그림 대신 숫자가 주인",
             "gauge": "한도 없이 수와 변화",
@@ -386,6 +386,10 @@
               "State": [
                 "Default",
                 "Empty"
+              ],
+              "Frame": [
+                "Box",
+                "None"
               ]
             }
           },
@@ -410,6 +414,10 @@
               "data-state": [
                 "default",
                 "empty"
+              ],
+              "data-frame": [
+                "box",
+                "none"
               ]
             }
           },
@@ -417,7 +425,8 @@
             "delta": "up",
             "tone": "neutral",
             "size": "m",
-            "state": "default"
+            "state": "default",
+            "frame": "box"
           },
           "parts": {
             "이름": "label",
@@ -440,21 +449,91 @@
           "tokens": [
             "color/surface",
             "color/ink",
-            "color/ink-2",
             "color/ink-3",
             "color/line",
             "color/ok",
             "color/danger",
             "type/display",
-            "type/title",
             "type/body",
             "type/label",
             "type/small",
-            "font/mono",
+            "type/figure",
             "space/1",
             "space/2",
             "space/3",
             "space/4",
+            "radius/l",
+            "line/hair"
+          ]
+        },
+        {
+          "id": "stat-row",
+          "ko": "숫자 줄",
+          "en": "Stat row",
+          "also": [
+            "지표 줄",
+            "KPI 줄",
+            "숫자 띠",
+            "통계 줄"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "큰 숫자 칸이 나란히",
+            "현황판 맨 위 숫자 네 칸",
+            "가는 선으로 나뉜 숫자 띠",
+            "좁으면 두 칸씩"
+          ],
+          "use": "큰 숫자 칸 여럿을 한 줄에 나란히 둘 때. 자리가 넉넉하면 한 줄, 좁으면 두 칸씩 놓이고 셋은 셋 그대로다. 화면 머리의 숫자는 따로 선 칸(tiles), 연 것 하나에 딸린 숫자는 테두리 하나에 가는 선으로 나뉜 띠(strip)로.",
+          "diff": {
+            "stat-tile": "칸 하나가 아니라 여러 칸의 자리",
+            "key-value-list": "필드가 아니라 견주는 숫자",
+            "table": "줄과 열이 아니라 숫자 몇 개"
+          },
+          "figma": {
+            "component": "Basics / Stat row",
+            "properties": {
+              "Type": [
+                "Tiles",
+                "Strip"
+              ],
+              "Columns": [
+                "Auto",
+                "2",
+                "3",
+                "4"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-stat-row",
+            "attributes": {
+              "data-type": [
+                "tiles",
+                "strip"
+              ],
+              "data-columns": [
+                "auto",
+                "2",
+                "3",
+                "4"
+              ]
+            }
+          },
+          "defaults": {
+            "type": "tiles",
+            "columns": "auto"
+          },
+          "parts": {
+            "칸": "tile"
+          },
+          "slots": {
+            "children": "tile"
+          },
+          "tokens": [
+            "color/surface",
+            "color/line",
+            "space/3",
             "radius/m",
             "line/hair"
           ]
@@ -562,16 +641,18 @@
             "color/hover",
             "color/press",
             "color/selected",
+            "color/ink",
+            "color/ink-2",
             "color/ink-3",
             "color/ink-4",
-            "type/label",
             "type/small",
-            "font/mono",
             "space/1",
             "space/2",
-            "size/control",
+            "space/3",
             "size/control-s",
-            "radius/s"
+            "size/row",
+            "radius/s",
+            "motion/fast"
           ]
         },
         {
@@ -589,7 +670,7 @@
             "엑셀 같은 표",
             "머리줄을 누르면 정렬"
           ],
-          "use": "여러 값을 가로세로로 견줄 때. 금액 표의 마지막 합계는 합계 줄(tfoot)로 둔다. 줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다. 휴대폰처럼 좁아 옆으로 밀리는 표는 첫 열(줄 이름)을 고정하고, 옆으로 더 있는 쪽 끝에 표시가 선다.",
+          "use": "여러 값을 가로세로로 견줄 때. 금액 표의 마지막 합계는 합계 줄(tfoot)로 둔다. 줄을 눌러 그 줄의 것을 열 수 있으면 줄 이름(th scope=row) 안에 링크나 버튼을 두어 키보드로도 열게 한다. 줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다. 휴대폰처럼 좁아 옆으로 밀리는 표는 첫 열(줄 이름)을 고정하고, 옆으로 더 있는 쪽 끝에 표시가 선다.",
           "diff": {},
           "figma": {
             "component": "Basics / Table",
@@ -658,21 +739,22 @@
           },
           "tokens": [
             "color/surface",
-            "color/ground-2",
             "color/hover",
+            "color/press",
             "color/selected",
             "color/ink",
             "color/ink-3",
-            "color/ink-4",
             "color/line",
+            "type/body",
             "type/label",
-            "font/sans",
-            "font/mono",
-            "space/1",
-            "space/2",
+            "space/3",
+            "size/control-s",
+            "size/row",
             "size/hit-touch",
             "radius/s",
-            "line/hair"
+            "radius/m",
+            "line/hair",
+            "motion/fast"
           ]
         },
         {
@@ -692,7 +774,7 @@
             "값이 한 줄로 맞춰진 목록",
             "빈 값은 줄표"
           ],
-          "use": "한 가지의 여러 필드를 이름과 값으로 보일 때.",
+          "use": "한 가지의 여러 필드를 이름과 값으로 보일 때. 필드가 많고 자리가 넓으면 두 단으로(columns=2): 첫 단을 위에서 아래로 읽고 다음 단으로 넘어가며, 목록이 좁아지면 같은 순서의 한 단이 된다. 서로 이어지는 필드(사람끼리, 사실끼리)를 순서대로 두면 한 단에 모인다.",
           "diff": {
             "table": "여러 가지가 아니라 한 가지의 필드",
             "list": "누르는 줄이 아니라 읽는 값",
@@ -712,6 +794,10 @@
               "Density": [
                 "Regular",
                 "Compact"
+              ],
+              "Columns": [
+                "1",
+                "2"
               ]
             }
           },
@@ -729,13 +815,18 @@
               "data-density": [
                 "regular",
                 "compact"
+              ],
+              "data-columns": [
+                "1",
+                "2"
               ]
             }
           },
           "defaults": {
             "align": "start",
             "rules": "hair",
-            "density": "regular"
+            "density": "regular",
+            "columns": "1"
           },
           "parts": {
             "줄": "row",
@@ -747,8 +838,7 @@
             "color/ink",
             "color/ink-3",
             "color/line",
-            "type/label",
-            "space/1",
+            "type/body",
             "space/4",
             "size/control-s",
             "line/hair"
@@ -901,7 +991,6 @@
           },
           "tokens": [
             "color/surface",
-            "color/ground-2",
             "color/hover",
             "color/press",
             "color/ink",
@@ -911,6 +1000,8 @@
             "type/label",
             "type/small",
             "space/1",
+            "space/2",
+            "space/3",
             "size/control-s",
             "radius/s",
             "radius/pill",
@@ -975,13 +1066,17 @@
             "children": "label"
           },
           "tokens": [
-            "color/ground-2",
-            "color/ink-2",
+            "color/hover",
+            "color/ink",
+            "color/ink-3",
+            "color/line",
             "color/ok",
             "color/warn",
             "color/danger",
             "color/info",
             "type/small",
+            "space/1",
+            "space/2",
             "radius/pill",
             "line/hair"
           ]
@@ -1044,13 +1139,16 @@
             "children": "label"
           },
           "tokens": [
-            "color/ground-2",
-            "color/ink-2",
+            "color/ink",
+            "color/ink-3",
+            "color/line",
             "color/ok",
             "color/warn",
             "color/danger",
             "color/info",
             "type/small",
+            "space/1",
+            "space/2",
             "radius/pill",
             "line/hair"
           ]
@@ -1142,6 +1240,7 @@
           "tokens": [
             "color/surface",
             "color/hover",
+            "color/press",
             "color/ink",
             "color/ink-2",
             "color/ink-3",
@@ -1152,8 +1251,7 @@
             "color/info",
             "type/label",
             "type/small",
-            "font/mono",
-            "space/1",
+            "space/3",
             "size/control-s",
             "radius/pill",
             "line/hair",
@@ -1226,17 +1324,105 @@
           },
           "tokens": [
             "color/surface",
-            "color/ground-2",
-            "color/ink-2",
+            "color/hover",
+            "color/ink",
             "color/line",
             "color/cta",
             "color/on-cta",
             "color/ok",
             "type/title",
-            "type/label",
+            "type/body",
             "type/small",
             "radius/pill",
             "line/hair"
+          ]
+        },
+        {
+          "id": "person",
+          "ko": "사람",
+          "en": "Person",
+          "also": [
+            "담당자",
+            "사용자 칩",
+            "이름표",
+            "프로필 줄"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "동그란 얼굴 옆에 이름",
+            "이름 아래 역할",
+            "담당자 표시",
+            "여러 사람이 이름과 함께 나란히"
+          ],
+          "use": "사람을 얼굴과 이름으로 보일 때. 자리가 있으면 역할도 붙인다. 표의 칸이나 한 줄 안에서는 옆으로(inline), 옆 메뉴의 발이나 댓글 머리에서는 이름 아래 역할로(stack). 여러 사람은 얼굴을 겹치지 않고 저마다 이름과 함께 나란히 둔다(ui-person-group).",
+          "diff": {
+            "avatar": "얼굴만이 아니라 이름이 함께",
+            "collaborator-avatars": "겹친 얼굴 묶음이 아니라 이름이 다 보인다",
+            "chip": "누르는 것이 아니라 사람 표시"
+          },
+          "figma": {
+            "component": "Basics / Person",
+            "properties": {
+              "Size": [
+                "M",
+                "S"
+              ],
+              "Role": [
+                "Shown",
+                "Hidden"
+              ],
+              "Layout": [
+                "Inline",
+                "Stack"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-person",
+            "attributes": {
+              "data-size": [
+                "m",
+                "s"
+              ],
+              "data-role": [
+                "shown",
+                "hidden"
+              ],
+              "data-layout": [
+                "inline",
+                "stack"
+              ]
+            }
+          },
+          "defaults": {
+            "size": "m",
+            "role": "shown",
+            "layout": "inline"
+          },
+          "parts": {
+            "얼굴": "avatar",
+            "글 묶음": "text",
+            "이름": "name",
+            "역할": "role",
+            "여러 사람": "group"
+          },
+          "slots": {
+            "children": "name",
+            "props": [
+              "avatar",
+              "role"
+            ]
+          },
+          "tokens": [
+            "color/ink",
+            "color/ink-3",
+            "type/body",
+            "type/label",
+            "type/small",
+            "space/1",
+            "space/2",
+            "space/3"
           ]
         },
         {
@@ -1418,7 +1604,8 @@
                 "Primary",
                 "Secondary",
                 "Ghost",
-                "Danger"
+                "Danger",
+                "Danger filled"
               ]
             }
           },
@@ -1429,7 +1616,8 @@
                 "primary",
                 "secondary",
                 "ghost",
-                "danger"
+                "danger",
+                "danger-filled"
               ]
             }
           },
@@ -1467,7 +1655,8 @@
                 "Primary",
                 "Secondary",
                 "Ghost",
-                "Danger"
+                "Danger",
+                "Danger filled"
               ]
             }
           },
@@ -1478,7 +1667,8 @@
                 "primary",
                 "secondary",
                 "ghost",
-                "danger"
+                "danger",
+                "danger-filled"
               ]
             }
           },
@@ -1519,7 +1709,8 @@
                 "Primary",
                 "Secondary",
                 "Ghost",
-                "Danger"
+                "Danger",
+                "Danger filled"
               ]
             }
           },
@@ -1530,7 +1721,8 @@
                 "primary",
                 "secondary",
                 "ghost",
-                "danger"
+                "danger",
+                "danger-filled"
               ]
             }
           },
@@ -1570,7 +1762,8 @@
                 "Primary",
                 "Secondary",
                 "Ghost",
-                "Danger"
+                "Danger",
+                "Danger filled"
               ]
             }
           },
@@ -1581,7 +1774,8 @@
                 "primary",
                 "secondary",
                 "ghost",
-                "danger"
+                "danger",
+                "danger-filled"
               ]
             }
           },
@@ -1621,7 +1815,8 @@
                 "Primary",
                 "Secondary",
                 "Ghost",
-                "Danger"
+                "Danger",
+                "Danger filled"
               ]
             }
           },
@@ -1632,7 +1827,8 @@
                 "primary",
                 "secondary",
                 "ghost",
-                "danger"
+                "danger",
+                "danger-filled"
               ]
             }
           },
@@ -1788,7 +1984,7 @@
             "지우기 버튼",
             "되돌릴 수 없는 일"
           ],
-          "use": "지우기처럼 되돌리기 어려운 일을 할 때.",
+          "use": "지우기처럼 되돌리기 어려운 일을 할 때. 조용하게 둔다: 글자만 빨갛고 테두리는 보통이다. 빨갛게 채운 버튼(danger-filled)은 정말 지울지 되묻는 마지막 확인에서만 쓴다.",
           "diff": {
             "button": "버튼의 위험 종류",
             "alert-dialog": "누르면 되묻기도 한다"
@@ -1820,8 +2016,7 @@
           },
           "parts": {},
           "tokens": [
-            "color/danger",
-            "color/danger-subtle"
+            "color/danger"
           ]
         }
       ]
@@ -1901,18 +2096,16 @@
             "color/surface",
             "color/ground-2",
             "color/ink",
-            "color/ink-2",
             "color/ink-3",
-            "color/ink-4",
             "color/line",
-            "color/line-2",
+            "color/line-control",
+            "color/focus",
             "color/danger",
             "type/body",
             "type/input-touch",
-            "type/label",
-            "type/small",
             "space/1",
             "space/2",
+            "space/3",
             "size/control",
             "radius/s",
             "line/hair",
@@ -1979,19 +2172,17 @@
             "color/surface",
             "color/ground-2",
             "color/ink",
-            "color/ink-2",
             "color/ink-3",
-            "color/ink-4",
             "color/line",
-            "color/line-2",
+            "color/line-control",
+            "color/focus",
             "color/danger",
             "type/body",
             "type/input-touch",
-            "type/label",
             "type/small",
-            "font/mono",
             "space/1",
             "space/2",
+            "space/3",
             "size/control",
             "radius/s",
             "line/hair",
@@ -2070,18 +2261,15 @@
             "color/hover",
             "color/press",
             "color/ink",
-            "color/ink-2",
             "color/ink-3",
-            "color/ink-4",
             "color/line",
-            "color/line-2",
+            "color/line-control",
             "color/focus",
             "color/danger",
             "type/body",
             "type/input-touch",
-            "type/label",
-            "space/1",
             "space/2",
+            "space/3",
             "size/control",
             "radius/s",
             "line/hair",
@@ -2154,12 +2342,13 @@
           },
           "tokens": [
             "color/surface",
-            "color/ink",
             "color/ink-3",
+            "color/line-control",
             "color/cta",
             "color/on-cta",
             "color/focus",
             "space/2",
+            "radius/s",
             "line/hair",
             "motion/fast"
           ]
@@ -2228,7 +2417,7 @@
           "tokens": [
             "color/surface",
             "color/ink",
-            "color/ink-3",
+            "color/line-control",
             "color/cta",
             "color/focus",
             "space/2",
@@ -2446,6 +2635,8 @@
             "color/ink-3",
             "color/cta-hover",
             "color/focus",
+            "color/danger",
+            "type/body",
             "type/label",
             "font/mono",
             "space/3",
@@ -2505,6 +2696,7 @@
             "color/press",
             "color/ink",
             "color/line",
+            "color/line-control",
             "type/input-touch",
             "type/label",
             "font/mono",
@@ -2584,17 +2776,17 @@
             "color/surface",
             "color/ground-2",
             "color/ink",
-            "color/ink-2",
             "color/ink-3",
             "color/ink-4",
             "color/line",
-            "color/line-2",
+            "color/line-control",
+            "color/focus",
             "color/danger",
             "type/body",
             "type/input-touch",
-            "type/label",
             "space/1",
             "space/2",
+            "space/3",
             "size/control",
             "radius/s",
             "line/hair",
@@ -2765,16 +2957,15 @@
             "color/surface",
             "color/ground-2",
             "color/ink",
-            "color/ink-2",
             "color/ink-3",
             "color/ink-4",
             "color/line",
             "color/line-2",
+            "color/line-control",
             "color/focus",
             "color/danger",
             "type/body",
             "type/input-touch",
-            "type/label",
             "type/small",
             "font/mono",
             "space/1",
@@ -2875,8 +3066,6 @@
             "color/ink-3",
             "color/ink-4",
             "type/small",
-            "font/mono",
-            "space/2",
             "radius/s",
             "radius/pill",
             "motion/fast"
@@ -3549,8 +3738,9 @@
             "color/ink",
             "color/ink-3",
             "color/ink-4",
-            "color/line",
             "color/line-2",
+            "color/line-control",
+            "color/focus",
             "color/danger",
             "type/body",
             "type/input-touch",
@@ -4293,18 +4483,14 @@
           },
           "tokens": [
             "color/surface",
-            "color/ground-2",
+            "color/hover",
             "color/ink-2",
-            "color/ink-4",
-            "color/line",
+            "color/ink-3",
             "color/cta",
             "color/on-cta",
             "color/danger",
-            "color/danger-subtle",
             "type/small",
-            "font/mono",
-            "radius/pill",
-            "line/hair"
+            "radius/pill"
           ]
         },
         {
@@ -4485,11 +4671,15 @@
             ]
           },
           "tokens": [
+            "color/ink",
+            "color/ink-3",
             "color/scrim",
             "type/title",
             "space/2",
             "space/3",
             "space/4",
+            "space/5",
+            "radius/m",
             "motion/slow",
             "motion/ease",
             "screen/aside"
@@ -4511,7 +4701,7 @@
             "확인 취소만 있는 작은 창",
             "되묻는 창"
           ],
-          "use": "짧게 묻고 답을 받아야 넘어갈 때.",
+          "use": "짧게 묻고 답을 받아야 넘어갈 때. 지울지 되묻는 창(tone=danger)에서 지우기를 실행하는 버튼만 빨갛게 채운 버튼(button의 danger-filled)이다.",
           "diff": {
             "modal": "묻기만 한다. 답해야 닫힌다"
           },
@@ -4550,12 +4740,13 @@
             ]
           },
           "tokens": [
-            "color/surface",
-            "color/ink-2",
+            "color/ink",
+            "color/ink-3",
+            "color/on-cta",
             "color/danger",
             "type/title",
-            "space/1",
             "space/2",
+            "space/4",
             "space/5",
             "radius/m"
           ]
@@ -5146,8 +5337,8 @@
             ]
           },
           "tokens": [
-            "space/1",
             "space/2",
+            "line/strong",
             "motion/fast",
             "motion/ease"
           ]
@@ -5925,7 +6116,7 @@
           "slots": {},
           "tokens": [
             "color/ink",
-            "color/ink-4"
+            "color/ink-3"
           ]
         },
         {
@@ -6110,22 +6301,28 @@
           "parts": {
             "아이콘": "icon",
             "글": "message",
-            "버튼": "action"
+            "버튼": "action",
+            "안내": "note"
           },
           "slots": {
             "children": "message",
             "props": [
+              "note",
               "action"
             ]
           },
           "tokens": [
+            "color/hover",
             "color/ink",
-            "color/ink-2",
             "color/ink-3",
+            "type/title",
             "type/body",
             "type/small",
             "space/1",
-            "space/2"
+            "space/2",
+            "space/3",
+            "radius/s",
+            "radius/m"
           ]
         },
         {
@@ -6185,13 +6382,17 @@
             ]
           },
           "tokens": [
+            "color/hover",
             "color/ink",
-            "color/ink-2",
             "color/ink-3",
+            "type/title",
             "type/body",
             "type/small",
             "space/1",
-            "space/2"
+            "space/2",
+            "space/3",
+            "radius/s",
+            "radius/m"
           ]
         },
         {
@@ -6250,13 +6451,18 @@
             ]
           },
           "tokens": [
+            "color/hover",
             "color/ink",
             "color/ink-2",
             "color/ink-3",
+            "type/title",
             "type/body",
             "type/small",
             "space/1",
-            "space/2"
+            "space/2",
+            "space/3",
+            "radius/s",
+            "radius/m"
           ]
         },
         {
@@ -6317,13 +6523,17 @@
             "버튼": "action"
           },
           "tokens": [
+            "color/hover",
             "color/ink",
-            "color/ink-2",
             "color/ink-3",
+            "type/title",
             "type/body",
             "type/small",
             "space/1",
             "space/2",
+            "space/3",
+            "radius/s",
+            "radius/m",
             "motion/slow"
           ]
         },
@@ -6392,14 +6602,18 @@
             ]
           },
           "tokens": [
+            "color/hover",
             "color/ink",
-            "color/ink-2",
             "color/ink-3",
             "color/ink-4",
+            "type/title",
             "type/body",
             "type/small",
             "space/1",
-            "space/2"
+            "space/2",
+            "space/3",
+            "radius/s",
+            "radius/m"
           ]
         },
         {
@@ -6456,13 +6670,17 @@
             ]
           },
           "tokens": [
+            "color/hover",
             "color/ink",
-            "color/ink-2",
             "color/ink-3",
+            "type/title",
             "type/body",
             "type/small",
             "space/1",
-            "space/2"
+            "space/2",
+            "space/3",
+            "radius/s",
+            "radius/m"
           ]
         },
         {
@@ -6520,13 +6738,17 @@
             ]
           },
           "tokens": [
+            "color/hover",
             "color/ink",
-            "color/ink-2",
             "color/ink-3",
+            "type/title",
             "type/body",
             "type/small",
             "space/1",
-            "space/2"
+            "space/2",
+            "space/3",
+            "radius/s",
+            "radius/m"
           ]
         },
         {
@@ -6595,15 +6817,19 @@
             ]
           },
           "tokens": [
+            "color/hover",
             "color/ink",
-            "color/ink-2",
             "color/ink-3",
             "color/danger",
+            "type/title",
             "type/body",
             "type/small",
             "font/mono",
             "space/1",
-            "space/2"
+            "space/2",
+            "space/3",
+            "radius/s",
+            "radius/m"
           ]
         },
         {
@@ -6679,13 +6905,17 @@
             ]
           },
           "tokens": [
+            "color/hover",
             "color/ink",
-            "color/ink-2",
             "color/ink-3",
+            "type/title",
             "type/body",
             "type/small",
             "space/1",
-            "space/2"
+            "space/2",
+            "space/3",
+            "radius/s",
+            "radius/m"
           ]
         },
         {
@@ -6754,13 +6984,18 @@
             ]
           },
           "tokens": [
+            "color/hover",
             "color/ink",
             "color/ink-2",
             "color/ink-3",
+            "type/title",
             "type/body",
             "type/small",
             "space/1",
-            "space/2"
+            "space/2",
+            "space/3",
+            "radius/s",
+            "radius/m"
           ]
         }
       ]
@@ -7396,15 +7631,123 @@
             "color/ink",
             "color/ink-3",
             "color/line",
-            "color/line-2",
             "type/small",
+            "space/1",
             "space/2",
+            "size/control",
             "size/hit-touch",
             "size/icon",
             "radius/s",
             "line/hair",
             "motion/fast",
             "screen/rail"
+          ]
+        },
+        {
+          "id": "side-nav",
+          "ko": "옆 메뉴",
+          "en": "Side navigation",
+          "also": [
+            "사이드바",
+            "사이드 내비게이션",
+            "왼쪽 메뉴",
+            "옆 기둥 메뉴"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "왼쪽에 글자로 적힌 메뉴 기둥",
+            "아이콘과 이름이 한 줄씩",
+            "아래에 프로젝트 목록이 이어지는 메뉴",
+            "맨 아래 내 이름"
+          ],
+          "use": "프로그램의 갈 곳과 열 것을 왼쪽 기둥에 글자로 세울 때. 맨 위에 제품 이름, 갈 곳 묶음, 이름이 붙은 묶음(프로젝트 목록), 맨 아래에 사람. 앱 틀의 옆 기둥(side) 자리에 넣으면 그 폭을 쓰고, 가운데만 스크롤된다. 지금 있는 곳은 바탕으로 알리고 글자를 굵게 하지 않는다.",
+          "diff": {
+            "tab-bar": "아이콘 줄이 아니라 글자로 적힌 기둥",
+            "drawer": "밀려 나오지 않고 늘 서 있다",
+            "tree-view": "접고 펴는 가지가 아니라 갈 곳과 열 것의 묶음",
+            "list": "목록 하나가 아니라 머리, 묶음, 발을 갖춘 기둥"
+          },
+          "figma": {
+            "component": "Navigation / Side navigation",
+            "properties": {
+              "Lines": [
+                "One",
+                "Two"
+              ],
+              "State": [
+                "Default",
+                "Hover",
+                "Pressed",
+                "Focus",
+                "Disabled"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-side-nav",
+            "attributes": {
+              "data-lines": [
+                "one",
+                "two"
+              ],
+              "data-state": [
+                "default",
+                "hover",
+                "pressed",
+                "focus",
+                "disabled"
+              ]
+            }
+          },
+          "defaults": {
+            "lines": "one",
+            "state": "default"
+          },
+          "parts": {
+            "머리": "head",
+            "표지": "mark",
+            "이름": "name",
+            "이름 아래 한 줄": "note",
+            "묶음": "group",
+            "묶음 이름": "label",
+            "묶음 동작": "action",
+            "줄": "item",
+            "제목": "title",
+            "곁글": "meta",
+            "개수": "count",
+            "발": "foot"
+          },
+          "slots": {
+            "children": "group",
+            "props": [
+              "mark",
+              "name",
+              "note",
+              "foot"
+            ]
+          },
+          "tokens": [
+            "color/hover",
+            "color/press",
+            "color/selected",
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "color/line",
+            "color/cta",
+            "color/on-cta",
+            "type/body",
+            "type/small",
+            "space/1",
+            "space/2",
+            "space/3",
+            "space/4",
+            "size/control-s",
+            "size/hit-touch",
+            "radius/s",
+            "line/hair",
+            "motion/fast"
           ]
         },
         {
@@ -7473,8 +7816,7 @@
           },
           "tokens": [
             "color/surface",
-            "color/ground-2",
-            "color/hover",
+            "color/recessed",
             "color/press",
             "color/ink",
             "color/ink-3",
@@ -7484,7 +7826,10 @@
             "space/1",
             "space/2",
             "space/3",
+            "space/4",
+            "size/control",
             "radius/s",
+            "radius/m",
             "line/hair",
             "line/strong",
             "motion/fast"
@@ -7622,12 +7967,13 @@
             "color/hover",
             "color/press",
             "color/ink",
+            "color/ink-2",
             "color/ink-3",
-            "color/ink-4",
-            "type/label",
+            "type/body",
             "space/2",
             "size/control-s",
-            "radius/s"
+            "radius/s",
+            "motion/fast"
           ]
         },
         {
@@ -7689,6 +8035,102 @@
             "space/3",
             "line/hair",
             "motion/fast"
+          ]
+        },
+        {
+          "id": "page-header",
+          "ko": "화면 머리",
+          "en": "Page header",
+          "also": [
+            "페이지 헤더",
+            "화면 제목 줄",
+            "제목 영역",
+            "상세 머리"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "화면 맨 위 큰 제목",
+            "제목 옆 꼬리표와 번호",
+            "제목 아래 흐린 한 줄",
+            "제목 줄 끝의 담당과 마감"
+          ],
+          "use": "화면이나 연 것 하나의 머리를 세울 때. 제목, 그 옆의 표시(번호, 태그), 아래 흐린 한 줄, 제목 줄 끝의 사실(담당, 마감)과 화면의 동작. 화면의 제목은 h1(size=m), 판 안에서 연 것의 제목은 작게(size=s, h2). 좁으면 사실과 동작이 제목 아래로 내려간다. 제목이 그 화면이 선 곳의 이름이어서 화면을 이끌어야 하면 제목을 크게(scale=large: 화면 머리는 24, 판 안 머리는 18).",
+          "diff": {
+            "sticky-header": "붙어 있는 얇은 줄이 아니라 화면을 여는 머리",
+            "breadcrumb": "경로가 아니라 지금 화면의 이름",
+            "key-value-list": "사실 한둘만 제목 줄에 둔다"
+          },
+          "figma": {
+            "component": "Navigation / Page header",
+            "properties": {
+              "Size": [
+                "M",
+                "S"
+              ],
+              "Has line": [
+                "True",
+                "False"
+              ],
+              "Scale": [
+                "Default",
+                "Large"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-page-header",
+            "attributes": {
+              "data-size": [
+                "m",
+                "s"
+              ],
+              "data-has-line": [
+                "true",
+                "false"
+              ],
+              "data-scale": [
+                "default",
+                "large"
+              ]
+            }
+          },
+          "defaults": {
+            "size": "m",
+            "has-line": "true",
+            "scale": "default"
+          },
+          "parts": {
+            "제목": "title",
+            "표시": "marks",
+            "아래 한 줄": "line",
+            "사실": "facts",
+            "동작": "actions"
+          },
+          "slots": {
+            "children": "title",
+            "props": [
+              "marks",
+              "line",
+              "facts",
+              "actions"
+            ]
+          },
+          "tokens": [
+            "color/ink",
+            "color/ink-2",
+            "color/ink-3",
+            "type/display",
+            "type/title",
+            "type/body",
+            "type/label",
+            "type/small",
+            "type/headline",
+            "type/heading",
+            "space/1",
+            "space/2",
+            "space/4",
+            "space/5"
           ]
         },
         {
@@ -7976,10 +8418,9 @@
             "color/hover",
             "color/press",
             "color/ink",
-            "color/ink-2",
             "type/body",
-            "space/1",
             "space/2",
+            "space/3",
             "size/control",
             "size/hit-touch",
             "radius/s",
@@ -8089,6 +8530,110 @@
             "screen/side",
             "screen/aside",
             "screen/phone"
+          ]
+        },
+        {
+          "id": "detail-panel",
+          "ko": "자세히 칸",
+          "en": "Detail panel",
+          "also": [
+            "상세 패널",
+            "인스펙터",
+            "옆 상세",
+            "사이드 패널"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "목록 옆에 열리는 자세한 내용",
+            "위에 어디인지와 닫기",
+            "가운데만 스크롤되는 옆 칸",
+            "아래에 붙은 의견 칸과 단추"
+          ],
+          "use": "목록에서 연 것 하나를 옆 칸에 자세히 보일 때. 머리(어디인지, 닫기)는 서 있고, 몸은 단락으로 나뉘어 스크롤되고, 발(쓰는 줄과 동작, 으뜸 동작이 맨 끝)은 아래에 붙는다. 쓰는 줄은 발 안에 두거나(write=foot), 답할 말 바로 아래에서 쓰도록 몸의 끝, 마지막 단락 뒤에 둔다(write=end). 앱 틀의 오른쪽 판(aside)에 넣으면 제 폭으로 선다. 휴대폰에서는 화면 자리에 넣어 화면 전체가 된다. 발이 붙어 있으면(foot=pinned) 휴대폰에서도 발이 화면 아래, 탭 바 위에 서 있고 몸만 스크롤되며, 발의 동작 단추는 손가락 크기가 된다. 발이 없으면 화면이 스크롤된다.",
+          "diff": {
+            "drawer": "덮지 않고 목록 옆에 선다",
+            "modal": "화면을 막지 않는다",
+            "master-detail": "그 모양의 오른쪽 칸에 들어가는 부품",
+            "app-frame": "틀의 오른쪽 판 자리에 들어간다",
+            "bottom-sheet": "아래에서 올라오지 않고 옆에 선다"
+          },
+          "figma": {
+            "component": "Navigation / Detail panel",
+            "properties": {
+              "Foot": [
+                "None",
+                "Pinned"
+              ],
+              "Rules": [
+                "None",
+                "Hair"
+              ],
+              "Write": [
+                "Foot",
+                "End"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-detail-panel",
+            "attributes": {
+              "data-foot": [
+                "none",
+                "pinned"
+              ],
+              "data-rules": [
+                "none",
+                "hair"
+              ],
+              "data-write": [
+                "foot",
+                "end"
+              ]
+            }
+          },
+          "defaults": {
+            "foot": "none",
+            "rules": "none",
+            "write": "foot"
+          },
+          "parts": {
+            "머리": "head",
+            "어디인지": "where",
+            "닫기": "close",
+            "몸": "body",
+            "단락": "section",
+            "단락 머리": "section-head",
+            "개수": "count",
+            "단락 머리 끝 글": "note",
+            "발": "foot",
+            "쓰는 줄": "write",
+            "동작": "actions",
+            "그 밖의 동작": "more"
+          },
+          "slots": {
+            "children": "body",
+            "props": [
+              "where",
+              "write",
+              "actions",
+              "more"
+            ]
+          },
+          "tokens": [
+            "color/ground",
+            "color/ink",
+            "color/ink-3",
+            "color/line",
+            "type/body",
+            "type/small",
+            "space/1",
+            "space/2",
+            "space/3",
+            "space/4",
+            "space/5",
+            "size/hit-touch",
+            "line/hair"
           ]
         }
       ]
@@ -9426,7 +9971,7 @@
             "몇 개 했나 막대",
             "할 일 목록"
           ],
-          "use": "해야 할 일을 하나씩 지워 갈 때.",
+          "use": "해야 할 일을 하나씩 지워 갈 때. 남은 일이 눈에 먼저 들어와야 하면 안 한 줄을 굵게(emphasis=remaining).",
           "diff": {
             "checkbox": "체크 칸이 모인 일의 목록",
             "setup-checklist": "처음 설정이 아니라 아무 일이나",
@@ -9439,6 +9984,10 @@
               "Progress": [
                 "True",
                 "False"
+              ],
+              "Emphasis": [
+                "Default",
+                "Remaining"
               ]
             }
           },
@@ -9448,11 +9997,16 @@
               "data-progress": [
                 "true",
                 "false"
+              ],
+              "data-emphasis": [
+                "default",
+                "remaining"
               ]
             }
           },
           "defaults": {
-            "progress": "true"
+            "progress": "true",
+            "emphasis": "default"
           },
           "parts": {
             "머리": "header",
@@ -9466,18 +10020,15 @@
             ]
           },
           "tokens": [
-            "color/recessed",
-            "color/ink-2",
+            "color/press",
+            "color/ink",
             "color/ink-3",
-            "color/line-2",
             "color/ok",
-            "type/label",
+            "type/body",
             "type/small",
-            "font/mono",
             "space/1",
             "space/2",
             "radius/pill",
-            "line/hair",
             "motion/fast",
             "motion/slow",
             "motion/ease"
@@ -10537,9 +11088,9 @@
             "color/surface",
             "color/ground-2",
             "color/ink-3",
-            "color/ink-4",
-            "color/line",
             "color/line-2",
+            "color/line-control",
+            "color/focus",
             "color/danger",
             "type/body",
             "type/input-touch",
@@ -11050,18 +11601,16 @@
           "tokens": [
             "color/surface",
             "color/hover",
+            "color/press",
             "color/selected",
             "color/ink",
             "color/ink-2",
             "color/ink-3",
             "color/line",
-            "color/line-2",
             "type/body",
-            "type/label",
             "type/small",
             "space/1",
             "space/2",
-            "size/control-s",
             "radius/s",
             "line/hair",
             "motion/fast"
@@ -13792,7 +14341,6 @@
             "space/2",
             "space/3",
             "radius/s",
-            "line/hair",
             "line/strong"
           ]
         },
@@ -14146,7 +14694,7 @@
           },
           "tokens": [
             "color/ink",
-            "color/line",
+            "color/line-control",
             "type/body",
             "type/input-touch",
             "font/mono",
@@ -15201,12 +15749,13 @@
             "color/ink-2",
             "color/ink-3",
             "color/ink-4",
-            "color/line",
+            "color/line-control",
             "color/cta",
             "color/cta-hover",
             "color/on-cta",
             "color/accent-muted",
             "color/accent-subtle",
+            "color/focus",
             "type/body",
             "type/input-touch",
             "type/small",
@@ -20871,6 +21420,7 @@
             "color/ground",
             "color/ink",
             "color/accent",
+            "type/tracking",
             "font/sans",
             "layout/type-body",
             "layout/leading-body",
@@ -24441,6 +24991,15 @@
       "derived": false
     },
     {
+      "path": "color/line-control",
+      "css": "--color-line-control",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "입력 칸과 체크 칸의 테두리",
+      "derived": false
+    },
+    {
       "path": "color/scrim",
       "css": "--color-scrim",
       "type": "color",
@@ -24855,6 +25414,33 @@
       "derived": false
     },
     {
+      "path": "type/figure",
+      "css": "--type-figure",
+      "type": "size",
+      "group": "type",
+      "system": "shared",
+      "ko": "큰 숫자",
+      "derived": false
+    },
+    {
+      "path": "type/headline",
+      "css": "--type-headline",
+      "type": "size",
+      "group": "type",
+      "system": "shared",
+      "ko": "화면의 큰 이름",
+      "derived": false
+    },
+    {
+      "path": "type/heading",
+      "css": "--type-heading",
+      "type": "size",
+      "group": "type",
+      "system": "shared",
+      "ko": "연 것의 이름",
+      "derived": false
+    },
+    {
       "path": "type/tracking",
       "css": "--type-tracking",
       "type": "size",
@@ -24963,6 +25549,15 @@
       "derived": false
     },
     {
+      "path": "size/row",
+      "css": "--size-row",
+      "type": "size",
+      "group": "size, radius, line",
+      "system": "shared",
+      "ko": "표와 목록의 줄 높이",
+      "derived": false
+    },
+    {
       "path": "size/hit",
       "css": "--size-hit",
       "type": "size",
@@ -25013,7 +25608,7 @@
       "type": "size",
       "group": "size, radius, line",
       "system": "shared",
-      "ko": "카드, 떠 있는 판",
+      "ko": "떠 있는 판, 창",
       "derived": false
     },
     {
@@ -25022,7 +25617,7 @@
       "type": "size",
       "group": "size, radius, line",
       "system": "shared",
-      "ko": "창",
+      "ko": "카드",
       "derived": false
     },
     {

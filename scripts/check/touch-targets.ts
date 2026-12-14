@@ -138,7 +138,6 @@ const WAITING: Record<string, 'touching' | 'field' | 'covered'> = {
   // the hit area lies under a neighbouring box that is drawn above it (the next crumb, the bar above or below, the
   // tour's own card); lifting the control would draw it over its neighbours, so only a visibly larger control helps
   'breadcrumb|a': 'covered',
-  'breadcrumb|button': 'covered',
   'timeline|button.ui-button': 'covered',
   'utility-nav|a': 'covered',
   'sub-navigation|a.ui-sub-navigation__item': 'covered',

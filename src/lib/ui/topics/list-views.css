@@ -377,8 +377,8 @@
   inset: 0;
 } /* the whole card opens */
 .ui-kanban-board__card:has(.ui-kanban-board__open:focus-visible) {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: 3px solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline-offset: 0;
 }
 .ui-kanban-board__open:focus-visible {
   outline: 0;
@@ -864,17 +864,20 @@ button.ui-grouped-list__head:hover {
 }
 
 /* ===== checklist · 체크리스트 =====
-   Figma: List views / Checklist   Progress=True|False
-   The tick is the form's checkbox. A done line turns grey and struck through; the bar is ink. */
+   Figma: List views / Checklist   Progress=True|False  Emphasis=Default|Remaining
+   The tick is the form's checkbox, one line a small control high, with no rules between the lines. A done line
+   turns quiet; its tick says it is done. The count is in tabular figures beside a thin bar in ink.
+   Emphasis=Remaining: what is left to do leads. A line that is not ticked is weight 600 in ink, a ticked one stays
+   quiet at the text weight; the rule reads the box itself, so a line follows its tick. */
 .ui-checklist {
   width: 100%;
-  font-size: var(--type-label);
+  font-size: var(--type-body);
 }
 .ui-checklist__head {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 1.25rem;
+  min-height: 1.5rem;
 }
 .ui-checklist__head b {
   font-weight: 600;
@@ -882,32 +885,31 @@ button.ui-grouped-list__head:hover {
 .ui-checklist__count {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: var(--space-2);
   margin-left: auto;
-  font-family: var(--font-mono);
-  letter-spacing: 0;
   font-size: var(--type-small);
-  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-3);
 }
 .ui-checklist__bar {
   display: block;
-  width: 3rem;
+  width: 4rem;
   height: 0.25rem;
   overflow: hidden;
-  background: var(--color-recessed);
+  background: var(--color-press);
   border-radius: var(--radius-pill);
 }
 .ui-checklist__bar > i {
   display: block;
   height: 100%;
-  background: var(--color-ink-2);
+  background: var(--color-ink);
   border-radius: var(--radius-pill);
   transition: width var(--motion-slow) var(--motion-ease);
 }
 .ui-checklist__done {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--space-1);
   margin-left: auto;
   font-size: var(--type-small);
   color: var(--color-ok);
@@ -921,21 +923,21 @@ button.ui-grouped-list__head:hover {
 }
 .ui-checklist__items {
   margin-top: var(--space-1);
-  border-top: var(--line-hair) solid var(--color-line-2);
 }
 .ui-checklist__items li {
   display: flex;
   align-items: center;
-  min-height: 1.5rem;
-  padding: 0 0.25rem;
-  border-bottom: var(--line-hair) solid var(--color-line-2);
+  min-height: 1.75rem;
 }
 .ui-checklist__text {
   transition: color var(--motion-fast);
 }
 .ui-checklist li:has(input:checked) .ui-checklist__text {
   color: var(--color-ink-3);
-  text-decoration: line-through;
+}
+.ui-checklist[data-emphasis='remaining'] li:has(input:not(:checked)) .ui-checklist__text {
+  font-weight: 600;
+  color: var(--color-ink);
 }
 
 /* ===== consent-list · 동의 목록 =====

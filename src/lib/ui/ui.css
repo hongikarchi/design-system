@@ -1,14 +1,18 @@
 /* ui.css: what every component shares. Needs tokens.raw.css and tokens.semantic.css.
    The components themselves live in topics/<topic>.css, one marked block each,
    under the class "ui-" + the element id. This file holds only the ground they stand on:
-   the base, the icon, the focus ring, forced states, the floating surface, the layer
-   (dialog) base, and the small frames a sample is shown in.
+   the base, the helpers any markup may carry (.ui-mono for a code, .ui-tabular for numbers that are
+   compared, .ui-quiet for text that stands back, .ui-vh for words only a screen reader gets), the icon,
+   the focus ring, forced states, the floating surface, the layer (dialog) base, and the small frames a
+   sample is shown in.
    Rule for every file here: semantic roles only (--color-*, --type-*, --space-* ...),
    never a raw value and never a level 1 token.
 
-   The look in short: warm neutral surfaces in brightness steps, every border a hairline, text in
-   four grey steps, one point colour kept for focus and "now", a near-black primary action,
-   radii of three sizes, one shadow for what floats. Selection is a faint ground and weight 600. */
+   The look in short: white grounds and neutral greys, every border a hairline, text in four grey steps, one point
+   colour kept for "now", a near-black primary action, radii of three sizes, one shadow for what floats, a soft grey
+   ring for focus. Controls, labels and table heads are weight 500, titles 600; selection is a ground, never a heavier
+   weight. Where the anatomy and proportions of the parts come from is said in docs/ui.md, "Where the look comes
+   from"; the notice is in LICENSES/. */
 
 /* ---------- base ---------- */
 
@@ -113,6 +117,11 @@ svg {
 .ui-tabular {
   font-variant-numeric: tabular-nums;
 }
+/* quiet text: what supports the thing a row or a line is about (a number beside a name, a kind, a count) stands back
+   in the quietest ink that still reads (4.5:1 on every ground); the caller says which text that is */
+.ui-quiet {
+  color: var(--color-ink-3);
+}
 .ui-vh {
   position: absolute;
   width: 1px;
@@ -164,22 +173,13 @@ svg {
      :focus-visible  [data-state="focus"]
      :disabled       [data-state="disabled"]
    The forced form is what a specimen (and a Figma variant) shows.
-   The focus ring is the point colour, on controls only. A text field shows its caret and no ring. */
+   The focus ring is a soft band of the focus grey around the control, as shadcn/ui draws it (ring-[3px] ring-ring/50);
+   a field takes it too, with its edge in the focus grey (topics/form.css). */
 
 :focus-visible,
 [data-state='focus'] {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-input:not(
-    [type='checkbox'],
-    [type='radio'],
-    [type='range'],
-    [type='color'],
-    [type='file']
-  ):focus-visible,
-textarea:focus-visible {
-  outline: none;
+  outline: 3px solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline-offset: 0;
 }
 
 /* ---------- floating surface: anything that lifts off the page under its trigger ---------- */
@@ -213,13 +213,14 @@ textarea:focus-visible {
   animation: none;
 }
 
-/* option row: one line inside a floating surface (a menu item, a select option) */
+/* option row: one line inside a floating surface (a menu item, a select option). The row under the pointer or the
+   keys is the hover ground; the chosen one is the selected ground with a tick at its end, at the text weight. */
 .ui-opt {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   width: 100%;
-  min-height: 1.75rem;
+  min-height: var(--size-control-s);
   padding: 0 var(--space-2);
   border-radius: var(--radius-s);
   text-align: left;
@@ -229,7 +230,7 @@ textarea:focus-visible {
 .ui-opt > .ui-icon {
   width: 1rem;
   height: 1rem;
-  color: var(--color-ink-2);
+  color: var(--color-ink-3);
 }
 .ui-opt:hover,
 .ui-opt[data-state='hover'],
@@ -240,22 +241,25 @@ textarea:focus-visible {
 .ui-opt[data-state='pressed'] {
   background: var(--color-press);
 }
+/* the row the keys are on takes the hover ground, as a menu's rows do; its ring stays inside the surface */
 .ui-opt:focus-visible,
 .ui-opt[data-state='focus'] {
-  outline-offset: -2px;
+  background: var(--color-hover);
+  outline-offset: -0.1875rem;
 }
 .ui-opt[aria-selected='true'],
 .ui-opt[aria-checked='true'] {
-  font-weight: 600;
+  background: var(--color-selected);
 }
 .ui-opt[aria-selected='true']::after,
 .ui-opt[aria-checked='true']::after {
   content: '';
+  flex: none;
   margin-left: auto;
   width: 0.625rem;
   height: 0.3125rem;
-  border-left: 1.5px solid;
-  border-bottom: 1.5px solid;
+  border-left: 1.5px solid var(--color-ink-3);
+  border-bottom: 1.5px solid var(--color-ink-3);
   transform: translateY(-1px) rotate(-45deg);
 }
 .ui-opt[data-tone='danger'],

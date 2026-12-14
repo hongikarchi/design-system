@@ -1,6 +1,6 @@
 # design-system design
 
-How the project looks. This repository is the design system itself: its look is taken from the office's own finished work, never invented (`AGENTS.md`); AI design tools may raise its finish on that base, with the user picking each change (`docs/adr/ADR-007-ai-tools-for-the-preset.md`).
+How the project looks. This repository is the design system itself: the UI system's look is drawn after shadcn/ui (MIT), built as this system's own values and parts, and the layout and drawing systems' look is taken from the office's own documents (`AGENTS.md`); AI tools compose and polish it, with the user picking each change from before and after (`docs/adr/ADR-007-ai-tools-for-the-preset.md`). Where the UI look comes from, value by value, is `docs/ui.md`, "Where the look comes from".
 
 Design system: this repository. How the three systems share one value frame, and what each keeps on purpose, is in `docs/ui.md`, "Systems"; each system's own rules are in `docs/ui.md`, `docs/layout.md` and `docs/drawing.md`.
 
@@ -58,7 +58,7 @@ The dark values are set by `themes/dark.css`. A document page keeps its own ligh
 
 ### Checks
 
-Run with the `dataviz` skill's validator (`scripts/validate_palette.js`) on 2026-12-14, against the light ground `#fafaf8` and the dark surface `#222222`. A ramp is checked as a ramp (`--ordinal`: lightness in order, steps at least 0.06 apart, light end at 2:1, one hue); the categorical checks are only read for how far the two sides of the diverging ramp are apart, since they fail a ramp by design. On the quieter fill `ground-2` (`#f5f4f0`, `#272727`) the same steps fail and pass.
+Run with the `dataviz` skill's validator (`scripts/validate_palette.js`) on 2026-12-14, against the light ground `#fafaf8` and the dark surface `#222222`, the grounds of the UI system before its look changed that day (issue #251); on the grounds since (`#ffffff`, and `#18181b` for a dark surface) the checks are still to be run again, and a document page's grounds did not change. A ramp is checked as a ramp (`--ordinal`: lightness in order, steps at least 0.06 apart, light end at 2:1, one hue); the categorical checks are only read for how far the two sides of the diverging ramp are apart, since they fail a ramp by design. On the quieter fill `ground-2` (`#f5f4f0`, `#272727`) the same steps fail and pass.
 
 | What | Command (`--ordinal` unless stated) | Result |
 |---|---|---|
@@ -79,7 +79,7 @@ What each screen shows and does is `docs/SPEC.md`, "Screens", which names the sc
 
 ### References
 
-The screens stand on the catalogue's page and its frame (ADR-008). The references give the structure of the screens and the flow between them. The look is this design system's own, taken from the office's finished work (`AGENTS.md`); nothing of the references' look, icons or pictures is used.
+The screens stand on the catalogue's page and its frame (ADR-008). The references give the structure of the screens and the flow between them. The look is this design system's own (`docs/ui.md`, "Where the look comes from"); nothing of the references' look, icons or pictures is used.
 
 | Product | Where | What is taken |
 |---|---|---|
@@ -94,7 +94,7 @@ The screens stand on the catalogue's page and its frame (ADR-008). The reference
 - The window is made for a desktop screen 1280 to 1920 wide, in the catalogue's frame (`src/lib/catalog/catalog.css`). Below `--screen-pc-from` it takes a phone form, one region at a time (SPEC, "The frame").
 - The head of the left column keeps the bar's height, so the project's name and branch stand on one line in it; a long branch is cut, never the window.
 - A card of a part only the preset has draws its picture at 40% and its name in `--color-ink-2` at normal weight: what the project has leads, and every name stays readable.
-- One thing leads on each screen (SPEC). The screen's main action is the one primary button; in the change dialog it is 쓰기, and a delete's 쓰기 is the danger button. Category colours are not used: nothing on these screens is a category.
+- One thing leads on each screen (SPEC). The screen's main action is the one primary button; in the change dialog it is 쓰기, and a delete's 쓰기 is the filled danger button (`danger-filled`): the one place a red button stands, the final confirmation. A button that only starts a deletion (지우기) is the quiet `danger` form, red words on a plain outline. Category colours are not used: nothing on these screens is a category.
 - Names of values, paths, branches, values and diffs are set in `--font-mono`; everything else in `--font-sans` with the UI type roles (`--type-title` for a screen's title, `--type-body`, `--type-label` for small print).
 - A change made outside the program is marked with an `info` tag (밖에서 바뀜) beside the row's name, since a table row has no tone of its own; an uncommitted file in a preview with a `warn` tag.
 
@@ -106,14 +106,14 @@ Ids are the catalogue's (`src/lib/catalog/catalog.json`); a part in *italics* wa
 |---|---|
 | The frame | the catalogue's own rail, columns and bar; `button` with `dropdown-menu` (프로젝트 고르기), `tree-view`, `search-bar`, `switch` (이 프로젝트 것만), `segmented-control`, `toast` (a write done) |
 | Shared states | `skeleton` (reading), `error-state` (folder missing, unreadable file, errors), `locked-state` with four `button`s (no design system), `snackbar` (an agent's change), `banner` (AI access off), `tag` (`info`: 밖에서 바뀜), `status-dot` (AI access, in the list of projects) |
-| Change dialog | `modal` at *size `l`*, *`diff-view`*, `tag` (`warn`: uncommitted; branch), `list` (what else changes; what uses it), `banner` (`danger`: stale, expired), `button` (primary 쓰기, danger 쓰기 for a delete, secondary 취소), `button-loading` (`primary`, and *`danger`* for a delete), `skeleton` (making the preview) |
+| Change dialog | `modal` at *size `l`*, *`diff-view`*, `tag` (`warn`: uncommitted; branch), `list` (what else changes; what uses it), `banner` (`danger`: stale, expired), `button` (primary 쓰기, `danger-filled` 쓰기 for a delete, secondary 취소), `button-loading` (`primary`, and *`danger`* for a delete), `skeleton` (making the preview) |
 | 프로젝트 고르기 | `dropdown-menu`, `alert-dialog` (`neutral`: unlink) |
 | 프로젝트 연결 | `modal`, `text-field` (what is wrong with the folder is its helper text), `radio` (a web part), `banner` (already linked), `button`, `button-loading` |
 | 개요 | the cards of 부품; at the right the facts as name and value, `list` (`compact`: a value group and its count) |
 | 값 | a row per value, the catalogue's: a colour with its swatch and code, a size as a `slider` with its number; at the right the change, `link` (the value referred to), `list` (`compact`: what changes with it), `button` (변경에서 보기, 되돌리기) |
 | 변경 | the changed values, each with what it was and is, `button` (primary 미리보기, ghost 전부 되돌리기) |
 | 값 추가 | `modal`, `text-field`, `select` (group; value file), *`color-picker`* |
-| 부품 | a card per item, the catalogue's: its live sample, its name, `tag` (쓰임, 안 쓰임); at the right `tag`, the path, `button` (primary 이 프로젝트에 추가, danger 지우기), the files that use it, the properties, the values |
+| 부품 | a card per item, the catalogue's: its live sample, its name, `tag` (쓰임, 안 쓰임); at the right `tag`, the path, `button` (primary 이 프로젝트에 추가, the quiet `danger` 지우기), the files that use it, the properties, the values |
 | 코드에서 찾기 | `top-tabs` with `badge`, `filter-chips` (kind), `table` with `checkbox` and *`value-swatch`*, `link` (the row's name), `progress-bar` (`indeterminate`, reading), `button` (디자인 시스템에 넣기), `modal` with `text-field` and `select` per entry, `first-use-empty`, `no-filter-results`; at the right the places |
 | 대응 파일 | `table` per kind with `text-field`s, `button` (primary 저장, `ghost`: add a row, remove), `banner` (`danger`: a row half filled) |
 | Figma 변수 | `accordion` per collection with `badge`, `table` (`compact`), *`value-swatch`*, `tag` (alias), `button` (primary 복사), `toast` (copied), `banner` (`info`: an agent writes them), `first-use-empty` |
@@ -131,7 +131,7 @@ The side column is made of existing parts (`tree-view`, `list`, `divider`): a pa
 | `value-swatch`, 값 견본 | indicators | The sample of one value by its group: a colour chip with a hairline, a line of type at the size, a bar of the length, a corner of the radius, a line of the thickness | `kind`: color, type, space, radius, line; `size`: m, s | `--color-line`, `--color-ink`, `--color-ground-2`, `--line-hair`, `--radius-s`, `--space-1`, `--space-2` |
 | `color-picker`, 색 고르기 | form | A colour field: a swatch and the value as text; pressing the swatch opens a panel with the colour plane and the project's colour values, to write a literal or a reference | `state`: default, hover, focus, error, disabled; `expanded`: false, true | the roles of `text-field` and `popover`, and `value-swatch` |
 | `diff-view`, 바뀐 내용 | code (a new topic, 코드 보기) | A change file by file: a head per file on the quiet ground (its path, whose folders are cut before the file name; how many lines were added and removed; a mark when it has uncommitted changes), then the lines with their numbers, removed and added lines marked by sign and ground, and in words for a screen reader | `layout`: unified, split; `state`: default, collapsed | `--font-mono`, `--type-label`, `--color-ground-2`, `--color-recessed`, `--color-ok`, `--color-danger`, `--color-ok-subtle`, `--color-danger-subtle`, `--color-ink-2`, `--color-ink-3`, `--color-line`, `--line-hair`, `--radius-m`, `--space-1`, `--space-2`, `--space-3` |
-| `button-loading` variant `danger` | loading | The danger button while it writes, for a delete's 쓰기 | `variant`: primary, secondary, danger | as `button-loading`, and `--color-danger` |
+| `button-loading` variant `danger` | loading | The filled danger button while it writes, for a delete's 쓰기 | `variant`: primary, secondary, danger | as `button-loading`, and `--color-danger` |
 | `modal` size `l` | feedback | A third size of the existing `modal`, for a dialog that holds a diff; its width is set from the frame's roles when it is built | `size`: m, s, l | as `modal` |
 
 ### React components the screens use

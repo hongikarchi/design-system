@@ -17,8 +17,9 @@ const words: Record<string, string> = {
   secondary: '취소',
   ghost: '건너뛰기',
   danger: '지우기',
+  'danger-filled': '지우기',
 };
-const variants = { variant: ['primary', 'secondary', 'ghost', 'danger'] };
+const variants = { variant: ['primary', 'secondary', 'ghost', 'danger', 'danger-filled'] };
 
 /* the drawn state on the left, the live button on the right */
 const pair = (drawn: string, name: string, liveHtml: string, before = '') =>
@@ -44,7 +45,7 @@ export const buttonStates: Topic = {
       use: '아무 일도 없을 때 버튼의 모습.',
       diff: { 'state-disabled': '누를 수 있다' },
       props: variants,
-      labels: { danger: '위험' },
+      labels: { danger: '위험', 'danger-filled': '위험 (채움)' },
       tokens: [],
       render: (p) => btn({ variant: p.variant, label: words[p.variant] }),
       stage: () =>
@@ -66,7 +67,7 @@ export const buttonStates: Topic = {
       use: '포인터가 올라와 누를 수 있다고 알릴 때.',
       diff: { 'state-focus': '포인터로 온 것', tooltip: '버튼 자체가 바뀐다' },
       props: variants,
-      labels: { danger: '위험' },
+      labels: { danger: '위험', 'danger-filled': '위험 (채움)' },
       tokens: ['color/hover', 'color/cta-hover'],
       render: (p) => btn({ variant: p.variant, state: 'hover', label: words[p.variant] }),
       stage: () =>
@@ -81,7 +82,7 @@ export const buttonStates: Topic = {
       use: '누르는 그 순간을 손에 느끼게 할 때.',
       diff: { 'state-selected': '손을 떼면 풀린다', 'state-hover': '누르는 동안만' },
       props: variants,
-      labels: { danger: '위험' },
+      labels: { danger: '위험', 'danger-filled': '위험 (채움)' },
       tokens: ['color/press'],
       render: (p) => btn({ variant: p.variant, state: 'pressed', label: words[p.variant] }),
       stage: () =>
@@ -96,7 +97,7 @@ export const buttonStates: Topic = {
       use: '키보드로 지금 어디 있는지 보일 때.',
       diff: { 'state-hover': '키보드로 온 것', 'state-selected': '잠시 머문 곳일 뿐' },
       props: variants,
-      labels: { danger: '위험' },
+      labels: { danger: '위험', 'danger-filled': '위험 (채움)' },
       tokens: ['color/focus'],
       render: (p) => btn({ variant: p.variant, state: 'focus', label: words[p.variant] }),
       stage: () =>
@@ -111,7 +112,7 @@ export const buttonStates: Topic = {
       use: '조건이 안 차서 아직 누를 수 없을 때.',
       diff: { 'state-loading': '기다림이 아니라 못 누름', 'state-default': '누를 수 없다' },
       props: variants,
-      labels: { danger: '위험' },
+      labels: { danger: '위험', 'danger-filled': '위험 (채움)' },
       tokens: [],
       render: (p) => btn({ variant: p.variant, state: 'disabled', label: words[p.variant] }),
       stage: () =>
@@ -217,10 +218,10 @@ export const buttonStates: Topic = {
       en: 'Destructive',
       also: ['삭제 버튼', '데인저', '빨간 버튼'],
       keywords: ['빨간 글자 버튼', '지우기 버튼', '되돌릴 수 없는 일'],
-      use: '지우기처럼 되돌리기 어려운 일을 할 때.',
+      use: '지우기처럼 되돌리기 어려운 일을 할 때. 조용하게 둔다: 글자만 빨갛고 테두리는 보통이다. 빨갛게 채운 버튼(danger-filled)은 정말 지울지 되묻는 마지막 확인에서만 쓴다.',
       diff: { button: '버튼의 위험 종류', 'alert-dialog': '누르면 되묻기도 한다' },
       props: { state: ['default', 'hover', 'focus', 'disabled'] },
-      tokens: ['color/danger', 'color/danger-subtle'],
+      tokens: ['color/danger'],
       render: (p) =>
         btn({ variant: 'danger', state: p.state, icon: 'start', glyph: 'trash', label: '지우기' }),
       stage: () =>

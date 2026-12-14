@@ -15,7 +15,8 @@ const FOCUSABLE =
 
 /** 다이얼로그 (Alert dialog): asks one short question and waits for the answer. Registry: `alert-dialog` in
     src/lib/ui/topics/feedback.ts. Open is the caller's state: `open` shows it; the answers are the caller's
-    buttons in `actions` (취소 first, then the primary; with `tone="danger"` the primary is drawn red), and Escape
+    buttons in `actions` (취소 first, then the one that carries it out: a primary Button, or with `tone="danger"` a
+    Button of the variant `danger-filled`; a primary left there is drawn red too), and Escape
     calls `onClose` as a 취소. A press on the scrim does nothing: it closes only by an answer. Drawn in place, a
     `<div role="alertdialog">` fixed over its own scrim (feedback.css); the focus moves to the first answer and
     stays inside, and goes back on close. */

@@ -61,6 +61,7 @@ export const pageFrame: Topic = {
         'color/ground',
         'color/ink',
         'color/accent',
+        'type/tracking',
         'font/sans',
         'layout/type-body',
         'layout/leading-body',

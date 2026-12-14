@@ -87,10 +87,10 @@ checks are in `docs/DESIGN.md`, "Chart colours".
 
 | | UI | Layout (documents) | Drawing | Why |
 |---|---|---|---|---|
-| Type sizes | 11 / 12 / 13 body / 15 / 20; 16 in a field under a finger | 46 / 25 / 17.6 / 15.2 / 14 / 11 (`--layout-type-*`) | text heights in mm (`--draw-text-*`) | An application, a page read at arm's length or projected, a drawing on paper |
+| Type sizes | 12 / 13 / 14 body / 16 / 20, 18 for the name of an opened thing, 24 for a figure and a headline; 16 in a field under a finger | 46 / 25 / 17.6 / 15.2 / 14 / 11 (`--layout-type-*`) | text heights in mm (`--draw-text-*`) | An application, a page read at arm's length or projected, a drawing on paper |
 | Unit | rem, px | px on a fixed page scaled as a whole | paper mm | Each is checked against its source in its own unit |
-| Lines | 0.5 px hairline | 1 px rule, 2 px strong rule | pen weights per scale | A half pixel does not survive scaling a page |
-| Colours | warm greys, coral `#d0664a` | white paper, ink `#16181d`, the office's accent `#ff4d1a` | white paper, ink `#231f20` | The documents' and the firm's own values; same roles, another medium |
+| Lines | 1 px hairline, 2 px for the current tab | 1 px rule, 2 px strong rule | pen weights per scale | Each from its own source; a drawing's are pens |
+| Colours | zinc greys on white, a near-black action, coral `#d0664a` for a few marks | white paper, ink `#16181d`, the office's accent `#ff4d1a` | white paper, ink `#231f20` | The documents' and the firm's own values; same roles, another medium |
 | Dark | a theme of the whole screen | a mode of one page | no dark paper (`deck-dark` is a sheet theme) | A document mixes light and dark pages |
 
 - The systems are listed once, in `ui.ts` (`UI.system(...)`). A topic says which one it belongs to:
@@ -133,16 +133,29 @@ purpose. Such a stylesheet carries the comment `lint: raw-values-allowed`.
 
 ## Where the look comes from
 
-The default theme is the office's own desktop application VIDE (the VIDE repository, read-only):
-`Design.md` §01, §02, §06, §07, §09, §11; `src/ui/tokens.css` (the raw values, light and dark);
-`src/ui/kit/kit.css` and `src/ui/style.css` (how a button, a table, a tab strip, a toast are drawn).
-Values are taken as they are there, not approximated, except the third text grey (`--raw-light-text-3`,
-`--raw-dark-text-3`), moved to reach 4.5:1 on every ground it sits on (the user, 2026-12-14, issue #240). In short: warm neutral greys, 0.5px hairlines,
-one coral point colour only where `tokens.semantic.css` allows it, a near-black primary button,
-radii 6 / 10 / 14, one float shadow, Inter with Noto Sans KR and JetBrains Mono, body 13px with 11,
-12, 15, 20 around it, spacing 4 / 8 / 12 / 16 / 24, selection as a faint ground plus weight 600,
-the current tab as a 1.5px ink underline, state colours apart from the point colour and always with
-a sign. The component files never name the application.
+Since 2026-12-14 (the user, issue #251) the default theme is drawn after shadcn/ui (https://github.com/shadcn-ui/ui, MIT;
+its notice is `src/lib/ui/LICENSES/shadcn-ui.txt`): the values of its zinc theme and the sizes, weights and anatomy of its
+components (style new-york-v4), restated in this system's roles and classes. No file of it is copied, and nothing is
+taken from a catalogue site of other people's components. In a blind comparison of nine versions of one product page
+the look taken from the office's application came last and this one first; the comparison and what it found weak are
+on the issue.
+
+In short: white surfaces on a white page with zinc 50 and 100 as the quiet fills, 1px lines, text in three zinc steps
+that keep 4.5:1 on every ground they sit on, a near-black primary button, radii 4 / 6 / 10, one two-layer shadow for what
+floats, body 14px with 12, 13, 16, 20 around it, 18 for the name of an opened thing and 24 for a figure and a headline,
+controls 36 and 32 high, rows 40, spacing
+4 / 8 / 12 / 16 / 24, weight 500 for controls and labels and 600 for titles, selection as a ground, the current tab as a
+2px ink underline, a 3px grey ring around the focused control, state colours always with a sign.
+
+Kept from before, and this system's own: the fonts (Inter with Noto Sans KR and JetBrains Mono), the role names and the
+three levels of value, the coral point colour for the few marks `tokens.semantic.css` allows it (no longer the focus
+ring), the category and chart colours, the screen widths and the sizes under a finger. Moved from shadcn/ui's own
+values to reach 4.5:1: the quiet text (`--raw-light-text-3`) and the warning colour; and to reach 3:1 (the user,
+2026-12-14): the edge of a field, a checkbox and a radio, which has its own role (`--color-line-control`; every other
+outline keeps `--color-line`), and the focus ring (`--raw-light-ring`, `--raw-dark-ring`), whose band at half strength
+keeps 3:1 on the grounds it lies on. A delete button is quiet (red words in a plain outline); the filled red button
+stands only in a final confirmation. The component files never name
+their source.
 
 ## An item
 

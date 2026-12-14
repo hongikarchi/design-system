@@ -223,8 +223,6 @@ export const search: Topic = {
         'color/ink-3',
         'color/ink-4',
         'type/small',
-        'font/mono',
-        'space/2',
         'radius/s',
         'radius/pill',
         'motion/fast',

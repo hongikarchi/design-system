@@ -74,7 +74,7 @@ test('a value is added, refused when it does not fit, and deleted when nothing u
   expect(await valueOf('--color-new')).toBeUndefined();
   const used = await refusal(api.delete_value({ project, name: '--color-accent', dry_run: true }));
   expect(used?.code).toBe('in_use');
-  expect(used?.list).toContain('--color-focus');
+  expect(used?.list).toContain('--color-accent-muted');
 });
 
 test('a part comes from the preset into one project only, and one in use stays', async () => {

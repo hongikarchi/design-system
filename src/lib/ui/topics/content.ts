@@ -48,7 +48,7 @@ UI.markdownView =
 const commentPhotos = (n: number) =>
   `<div class="ui-comment-item__photos">${Array.from({ length: n }, (_, i) => `<button type="button" class="ui-comment-item__photo" aria-label="사진 ${i + 1} 크게 보기" data-toast="사진 ${i + 1} 크게 보기">${pic()}</button>`).join('')}</div>`;
 const commentFile = (name: string, size: string) =>
-  `<a href="#" class="ui-comment-item__file">${icon('file')}<span class="ui-comment-item__file-name">${name}</span><i class="ui-mono">${size}</i></a>`;
+  `<a href="#" class="ui-comment-item__file">${icon('file')}<span class="ui-comment-item__file-name">${name}</span><i class="ui-tabular">${size}</i></a>`;
 const commentItem = (
   p: Props,
   c: { who?: string; time?: string; at?: string; body?: string } = {},
@@ -311,18 +311,16 @@ export const content: Topic = {
       tokens: [
         'color/surface',
         'color/hover',
+        'color/press',
         'color/selected',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
         'color/line',
-        'color/line-2',
         'type/body',
-        'type/label',
         'type/small',
         'space/1',
         'space/2',
-        'size/control-s',
         'radius/s',
         'line/hair',
         'motion/fast',

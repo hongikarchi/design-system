@@ -18,7 +18,7 @@ export interface StatusCountProps extends ButtonHTMLAttributes<HTMLButtonElement
   onSelectedChange?: (selected: 'false' | 'true') => void;
   /** A shown state, for pictures; `disabled` also disables the button. */
   state?: 'default' | 'hover' | 'focus' | 'disabled';
-  /** The number of items in the status, set in mono. A number, or a string of digits (3, '3'), is shown as digits and
+  /** The number of items in the status, in tabular figures. A number, or a string of digits (3, '3'), is shown as digits and
       read with `countLabel`'s words; anything else (a word, an element) is shown and read as given. */
   count?: ReactNode;
   /** The words a numeric count is read with (3개, 3건); the digits alone are what is shown. A string, as it is hidden

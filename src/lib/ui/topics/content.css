@@ -263,14 +263,15 @@
 
 /* ===== comment-item · 댓글 한 개 =====
    Figma: Text and photos / Comment item   Media=None|Photos|File  State=Default|Selected
-   The avatar of the basics, the author in weight 600 and the time in the third grey, the body a compact
-   markdown view. Photos are square thumbnails in hairlines; a file is a hairline row with its size in mono.
+   The avatar of the basics, the author at weight 500 (an item's title) and the time small in the third grey with
+   tabular figures, the body a compact markdown view. Photos are square thumbnails in hairlines; a file is a
+   hairline row with its size in tabular figures.
    Selected is the comment a link points to: the faint ground of a selected row, no side bar. */
 .ui-comment-item {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
-  gap: 0 var(--space-2);
+  gap: 0 0.625rem;
   width: 100%;
   padding: var(--space-2);
   border-radius: var(--radius-s);
@@ -298,11 +299,12 @@
 }
 .ui-comment-item__author {
   font-size: var(--type-body);
-  font-weight: 600;
+  font-weight: 500;
 }
 .ui-comment-item__time {
   color: var(--color-ink-3);
-  font-size: var(--type-label);
+  font-size: var(--type-small);
+  font-variant-numeric: tabular-nums;
 }
 /* on the selected ground the third grey falls under 4.5:1; the second keeps it readable */
 .ui-comment-item[data-state='selected'] .ui-comment-item__time,
@@ -318,7 +320,7 @@
   width: 4.5rem;
   height: 4.5rem;
   overflow: hidden;
-  border: var(--line-hair) solid var(--color-line-2);
+  border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-s);
   transition: border-color var(--motion-fast);
 }
@@ -331,25 +333,31 @@
 .ui-comment-item__file {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: 0.375rem;
   max-width: 100%;
-  height: var(--size-control-s);
+  height: 1.75rem;
   padding: 0 var(--space-2);
   border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-s);
   background: var(--color-surface);
   color: var(--color-ink);
-  font-size: var(--type-label);
+  font-size: var(--type-body);
   text-decoration: none;
   transition: background var(--motion-fast);
 }
 .ui-comment-item__file:hover {
   background: var(--color-hover);
 }
+.ui-comment-item__file:active {
+  background: var(--color-press);
+}
+.ui-comment-item__file:active > i {
+  color: var(--color-ink-2);
+}
 .ui-comment-item__file > .ui-icon {
   flex: none;
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 1rem;
+  height: 1rem;
   color: var(--color-ink-3);
 }
 .ui-comment-item__file-name {
@@ -362,6 +370,7 @@
   flex: none;
   font-style: normal;
   font-size: var(--type-small);
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink-3);
 }
 

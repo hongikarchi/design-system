@@ -16,7 +16,7 @@ export interface CommentPhoto {
 /** One file put on a comment. */
 export interface CommentFile {
   name: ReactNode;
-  /** Its size, set in mono ("2.4MB"). */
+  /** Its size, set in tabular figures ("2.4MB"). */
   size?: ReactNode;
   /** Where it opens. Without it the file is shown, not a link. */
   href?: string;
@@ -112,7 +112,7 @@ function FileLink({ file }: { file: CommentFile }) {
     <>
       {uiIcon('file')}
       <span className="ui-comment-item__file-name">{file.name}</span>
-      {file.size != null && <i className="ui-mono">{file.size}</i>}
+      {file.size != null && <i className="ui-tabular">{file.size}</i>}
     </>
   );
   return file.href ? (

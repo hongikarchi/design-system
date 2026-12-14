@@ -190,42 +190,39 @@
 
 /* ===== badge · 뱃지 =====
    Figma: Feedback / Badge   Type=Count|Dot  Tone=Strong|Neutral|Danger
-   A count is neutral or near-black. The point colour is not a notification colour. */
+   A count in a small pill, in tabular figures of the text face at weight 500: near-black, the
+   quiet ground, or filled with the danger colour. The point colour is not a
+   notification colour. */
 .ui-badge {
   display: inline-grid;
   place-items: center;
   min-width: 1rem;
   height: 1rem;
-  padding: 0 0.3125rem;
+  padding: 0 0.25rem;
   background: var(--color-cta);
   color: var(--color-on-cta);
   border-radius: var(--radius-pill);
-  font-family: var(--font-mono);
-  letter-spacing: 0;
   font-size: var(--type-small);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 .ui-badge[data-tone='neutral'] {
-  background: var(--color-ground-2);
+  background: var(--color-hover);
   color: var(--color-ink-2);
-  box-shadow: inset 0 0 0 var(--line-hair) var(--color-line);
 }
 .ui-badge[data-tone='danger'] {
-  background: var(--color-danger-subtle);
-  color: var(--color-danger);
+  background: var(--color-danger);
+  color: var(--color-on-cta);
 }
 .ui-badge[data-type='dot'] {
   min-width: 0;
-  width: 0.4375rem;
-  height: 0.4375rem;
+  width: 0.5rem;
+  height: 0.5rem;
   padding: 0;
 }
-.ui-badge[data-type='dot'][data-tone='danger'] {
-  background: var(--color-danger);
-}
 .ui-badge[data-type='dot'][data-tone='neutral'] {
-  background: var(--color-ink-4);
-  box-shadow: none;
+  background: var(--color-ink-3);
 }
 /* a badge pinned to the corner of what it counts */
 .ui-badge-anchor {
@@ -372,9 +369,12 @@
 
 /* ===== modal · 모달 =====
    Figma: Feedback / Modal   Size=M|S|L
-   The largest radius is for dialogs only. Head, body and foot are spaced, not ruled. */
+   A surface at the middle radius with a hairline and the one shadow, a wide even margin
+   inside. Head, body and foot are spaced, not ruled: the title at weight 600 with the close button in the corner, the
+   body, then the answers at the foot's end. */
 .ui-modal {
   width: 26rem;
+  border-radius: var(--radius-m);
 }
 .ui-modal[data-size='s'] {
   width: 20rem;
@@ -397,26 +397,38 @@ dialog.ui-alert-dialog[open] {
 }
 .ui-modal__head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-4) var(--space-4) 0 1.25rem;
+  padding: var(--space-5) var(--space-5) 0;
 }
 .ui-modal__head h2 {
   font-size: var(--type-title);
   font-weight: 600;
+  line-height: 1.3;
+}
+/* the close button sits in the corner, outside the title's line */
+.ui-modal__head > .ui-button {
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0;
+  color: var(--color-ink-3);
+}
+.ui-modal__head > .ui-button:hover {
+  color: var(--color-ink);
 }
 .ui-modal__body {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-3) 1.25rem 1.25rem;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+}
+.ui-modal__body > p {
+  color: var(--color-ink-3);
 }
 .ui-modal__foot {
   display: flex;
   justify-content: flex-end;
   gap: var(--space-2);
-  padding: 0 1.25rem 1.25rem;
+  padding: 0 var(--space-5) var(--space-5);
 }
 
 /* a modal or alert dialog drawn by a React component: a <div> in place, fixed to the middle of the window
@@ -443,34 +455,39 @@ dialog.ui-alert-dialog[open] {
 
 /* ===== alert-dialog · 다이얼로그 =====
    Figma: Feedback / Alert dialog   Tone=Neutral|Danger
-   Small and centred: one question, two answers. */
+   The same dialog, small: one question at weight 600, a quiet line under it, and two answers at the foot's end.
+   Its text starts at the left, as the dialog's does. The answer that carries out a destructive question
+   (Tone=Danger) is the button's Danger filled, the one place a filled red button stands; a primary button left in
+   such a dialog is drawn the same, so a dialog written before that variant keeps its filled confirm. */
 .ui-alert-dialog {
-  width: 21.875rem;
-  padding: var(--space-5) 1.125rem 1.125rem;
+  width: 24rem;
+  padding: var(--space-5);
   border-radius: var(--radius-m);
-  text-align: center;
 }
 .ui-alert-dialog h2 {
   font-size: var(--type-title);
   font-weight: 600;
+  line-height: 1.3;
 }
 .ui-alert-dialog p {
-  margin-top: var(--space-1);
-  color: var(--color-ink-2);
+  margin-top: var(--space-2);
+  color: var(--color-ink-3);
 }
 .ui-alert-dialog__foot {
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
   gap: var(--space-2);
-  margin-top: 1.125rem;
-}
-.ui-alert-dialog__foot .ui-button {
-  flex: 1;
+  margin-top: var(--space-4);
 }
 .ui-alert-dialog[data-tone='danger'] .ui-button[data-variant='primary'] {
   background: var(--color-danger);
-  border-color: var(--color-danger);
-  color: var(--color-surface);
+  color: var(--color-on-cta);
+}
+.ui-alert-dialog[data-tone='danger'] .ui-button[data-variant='primary']:hover {
+  background: color-mix(in srgb, var(--color-danger) 88%, var(--color-ink));
+}
+.ui-alert-dialog[data-tone='danger'] .ui-button[data-variant='primary']:active {
+  background: color-mix(in srgb, var(--color-danger) 76%, var(--color-ink));
 }
 
 /* ===== bottom-sheet · 바텀시트 =====

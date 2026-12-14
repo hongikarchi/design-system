@@ -77,7 +77,8 @@ export interface ListItemProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   reason?: ReactNode;
   /** The icon or avatar the row leads with (the list's `leading` says which kind). */
   leadingContent?: ReactNode;
-  /** The small mono text after the title (a code, a count). */
+  /** The small quiet text after the title (a code, a count), in the text face with tabular figures; a code in it is
+      given as `<span className="ui-mono">`. */
   meta?: ReactNode;
   /** What ends the row; by default a chevron (a lock when disabled), `null` for nothing. A plain row has none unless
       given. */

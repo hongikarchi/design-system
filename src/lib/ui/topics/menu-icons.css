@@ -114,9 +114,14 @@
 
 /* ===== kebab · 케밥 메뉴 =====
    Figma: Menu icons / Kebab   Size=M|S  State=Default|Hover|Pressed|Focus
-   Three dots standing; at the end of a row, it opens what can be done with that row. */
+   Three dots standing; at the end of a row, it opens what can be done with that row. A ghost icon button in the
+   quiet ink, its dots an icon wide. */
 .ui-kebab {
   color: var(--color-ink-3);
+}
+.ui-kebab > .ui-icon {
+  width: 1rem;
+  height: 1rem;
 }
 
 /* ===== meatballs · 미트볼 메뉴 =====

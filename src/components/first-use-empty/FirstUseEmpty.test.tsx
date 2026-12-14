@@ -14,8 +14,20 @@ test('the root matches the registry for the defaults and every single-prop varia
   ).toEqual([]);
 });
 
-test("the line and the action are the caller's; with no action there is no action row", () => {
+test("the line and the action are the caller's; with no action there is no action row, with no note no note", () => {
   const html = renderToStaticMarkup(<FirstUseEmpty>아직 없습니다</FirstUseEmpty>);
   expect(html).toContain('<p class="ui-empty-state__text">아직 없습니다</p>');
   expect(html).not.toContain('ui-empty-state__action');
+  expect(html).not.toContain('ui-empty-state__note');
+});
+
+test('a note is a quiet line between the message and the action', () => {
+  const html = renderToStaticMarkup(
+    <FirstUseEmpty note="올리면 여기에 모입니다" action={<Button size="s">올리기</Button>}>
+      아직 없습니다
+    </FirstUseEmpty>,
+  );
+  expect(html).toContain(
+    '<p class="ui-empty-state__text">아직 없습니다</p><p class="ui-empty-state__note">올리면 여기에 모입니다</p><div class="ui-empty-state__action">',
+  );
 });

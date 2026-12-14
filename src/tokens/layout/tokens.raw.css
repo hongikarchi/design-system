@@ -46,6 +46,9 @@
   /* type: the families are the shared ones (--raw-font-sans, --raw-font-mono in ../ui/tokens.raw.css);
      A sets Latin in a client face, left out */
   /* A: the one type scale, tokens.yaml:15-30 (size, line height, letter spacing) */
+  /* the letter spacing of every text of a page: the value the pages were drawn with, kept here so that the screens' own
+     spacing can change without moving a page */
+  --raw-doc-tracking: -0.2px;
   --raw-doc-fs-mark: 10px;
   --raw-doc-lh-mark: 1.45;
   --raw-doc-fs-stepbar: 11px;

@@ -13,11 +13,14 @@ export interface ChecklistItem {
 
 /** 체크리스트 (Checklist): things to tick off, with how many are done. Registry: `checklist` in
     src/lib/ui/topics/list-views.ts. Each line is a checkbox; with `progress="true"` the head shows the title, the
-    count and a bar that follow the ticks, and says so with a sign when all are done. `className`, `ref` and the
-    root's attributes go to the root. */
+    count and a bar that follow the ticks, and says so with a sign when all are done. With `emphasis="remaining"`
+    the lines not yet ticked lead (weight 600 in ink) and follow their boxes. `className`, `ref` and the root's
+    attributes go to the root. */
 export interface ChecklistProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
   /** `true` shows the head with the count and the bar. */
   progress?: 'true' | 'false';
+  /** `remaining`: a line that is not ticked is heavier, so what is left to do leads; a ticked line stays quiet. */
+  emphasis?: 'default' | 'remaining';
   /** The title in the head (제출 준비). */
   header?: ReactNode;
   /** The things to tick off, in order. */
@@ -32,6 +35,7 @@ export interface ChecklistProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
 
 export function Checklist({
   progress = 'true',
+  emphasis = 'default',
   header,
   items,
   value,
@@ -49,7 +53,7 @@ export function Checklist({
     onChange?.(next);
   };
   return (
-    <div className={cx('ui-checklist', className)} {...dataProps({ progress })} {...rest}>
+    <div className={cx('ui-checklist', className)} {...dataProps({ progress, emphasis })} {...rest}>
       {progress === 'true' && (
         <p className="ui-checklist__head">
           <b>{header}</b>

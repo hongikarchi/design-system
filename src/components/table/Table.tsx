@@ -169,9 +169,11 @@ export function TableRow({ selected, state = 'default', children, ...rest }: Tab
 
 /** One cell of a row. */
 export interface TableCellProps extends TdHTMLAttributes<HTMLTableCellElement> {
-  /** A number: right-aligned in mono figures. */
+  /** A number: right-aligned, in tabular figures of the text face. */
   num?: boolean;
-  /** The row's name (a total row's 합계): a row header, th scope="row", so the row's other cells are read with it. */
+  /** The row's name (a total row's 합계): a row header, th scope="row", so the row's other cells are read with it.
+      Where the row opens its thing, give the name as a link or a `<button type="button">`: it is drawn as the name
+      and is what a keyboard reaches. */
   header?: boolean;
   children?: ReactNode;
 }

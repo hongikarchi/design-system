@@ -402,7 +402,7 @@ export const indicators: Topic = {
       props: { direction: ['ascending', 'descending', 'none'] },
       labels: { ascending: '오름', descending: '내림', none: '안 함' },
       slots: {},
-      tokens: ['color/ink', 'color/ink-4'],
+      tokens: ['color/ink', 'color/ink-3'],
       render: (p) => `<span class="demo-ind-sorthead">날짜${sort(p)}</span>`,
       stage: () =>
         `<div class="demo-ind-sort" data-ui="ind-sort"><div class="demo-ind-sort__head">${[

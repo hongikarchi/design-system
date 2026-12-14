@@ -37,16 +37,15 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.ui-login-form[data-density='compact'] .ui-login-form__field + .ui-login-form__field {
-  margin-top: calc(-1 * var(--line-hair));
-}
 .ui-login-form[data-density='compact'] .ui-login-form__field:first-child .ui-login-form__input {
   border-radius: var(--radius-s) var(--radius-s) 0 0;
 }
+/* the second field gives up its top edge instead of lying over the first: two targets never overlap */
 .ui-login-form[data-density='compact']
   .ui-login-form__field
   + .ui-login-form__field
   .ui-login-form__input {
+  border-top-width: 0;
   border-radius: 0 0 var(--radius-s) var(--radius-s);
 }
 .ui-login-form[data-density='compact']
@@ -390,7 +389,7 @@
 }
 /* the forced focus specimen shows one box focused, as the live row does */
 .ui-otp-input[data-state='focus'] > .ui-otp-input__box:not([data-state='focus']) {
-  border-color: var(--color-line);
+  border-color: var(--color-line-control);
   box-shadow: none;
 }
 

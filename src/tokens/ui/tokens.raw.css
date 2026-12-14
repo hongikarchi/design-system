@@ -1,60 +1,73 @@
 /* Level 1: raw values. Only tokens.semantic.css and the theme files read these names.
-   The values are the office application's own (README, "Where the look comes from"): warm neutral
-   greys, one fixed coral point colour, four state colours, three radii, one shadow, a 13 px body. */
+   The neutral greys, the near-black action, the lines, the state reds and the sizes are shadcn/ui's (its zinc theme
+   and the classes of its components, style new-york-v4; MIT, src/lib/ui/LICENSES/shadcn-ui.txt), written here as hex
+   and px, on the user's decision of 2026-12-14 (issue #251, docs/ui.md, "Where the look comes from"). Ours: the
+   fonts, the coral point colour, the category and chart colours, the screen widths, the touch target, and the greys
+   moved to reach 4.5:1 (text-3, warn). */
 :root {
-  /* light: surfaces are brightness steps, not colours */
-  --raw-light-bg: #fafaf8;
+  /* light: white surfaces on a white page; the quiet fills are zinc 50 and 100 */
+  --raw-light-bg: #ffffff;
   --raw-light-bg-elevated: #ffffff;
-  --raw-light-bg-surface: #f5f4f0;
-  --raw-light-bg-hover: #eeedea;
-  --raw-light-bg-active: #e5e4e0;
-  --raw-light-bg-recessed: #f2f1ee;
-  --raw-light-bg-selected: #0000000a;
-  --raw-light-scrim: #12121247;
-  --raw-light-text-1: #121212;
-  --raw-light-text-2: #555555;
-  --raw-light-text-3: #666666;
-  --raw-light-text-4: #a0a0a0;
-  --raw-light-border: #dddcd8;
-  --raw-light-border-subtle: #e8e7e3;
-  --raw-light-cta-bg: #121212;
-  --raw-light-cta-bg-hover: #3a3a3a;
-  --raw-light-cta-text: #ffffff;
+  --raw-light-bg-surface: #fafafa;
+  --raw-light-bg-hover: #f4f4f5;
+  --raw-light-bg-active: #e4e4e7;
+  --raw-light-bg-recessed: #f4f4f5;
+  --raw-light-bg-selected: #09090b12;
+  --raw-light-scrim: #00000080;
+  --raw-light-text-1: #09090b;
+  --raw-light-text-2: #52525c;
+  --raw-light-text-3: #65656f;
+  --raw-light-text-4: #9f9fa9;
+  --raw-light-border: #e4e4e7;
+  --raw-light-border-subtle: #ebebee;
+  /* the edge of a field, a checkbox, a radio: 3:1 on white (3.37), the quiet fill (3.23) and a hovered row (3.07) */
+  --raw-light-border-control: #8b8b95;
+  --raw-light-cta-bg: #18181b;
+  --raw-light-cta-bg-hover: #2f2f32;
+  --raw-light-cta-text: #fafafa;
+  /* the ring of a focused control: zinc 900, a clear step stronger than a field's resting edge, so that the 3px band
+     drawn at half its strength keeps 3:1 on every ground it lies on (3.36 on white, 3.31 on a hovered row); shadcn/ui's
+     own zinc 400 gave 1.55 */
+  --raw-light-ring: #18181b;
   --raw-light-accent: #d0664a;
   --raw-light-accent-strong: #b4532f;
-  --raw-light-ok: #2f7d4f;
-  --raw-light-warn: #a8660b;
-  --raw-light-ng: #b42323;
-  --raw-light-info: #2f5aa8;
-  --raw-light-na: #a0a0a0;
-  --raw-light-shadow: 0 4px 16px #00000014;
+  --raw-light-ok: #24744d;
+  --raw-light-warn: #92600b;
+  --raw-light-ng: #c9302d;
+  --raw-light-info: #32669a;
+  --raw-light-na: #9f9fa9;
+  --raw-light-shadow: 0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a;
 
-  /* dark: one step lighter than pure black */
-  --raw-dark-bg: #1b1b1b;
-  --raw-dark-bg-elevated: #222222;
-  --raw-dark-bg-surface: #272727;
-  --raw-dark-bg-hover: #2e2e2e;
-  --raw-dark-bg-active: #363636;
-  --raw-dark-bg-recessed: #161616;
-  --raw-dark-bg-selected: #ffffff12;
-  --raw-dark-scrim: #0000008c;
-  --raw-dark-text-1: #f2f2f0;
-  --raw-dark-text-2: #b0b0ac;
-  --raw-dark-text-3: #a2a29e;
-  --raw-dark-text-4: #5e5e5b;
-  --raw-dark-border: #3a3a38;
-  --raw-dark-border-subtle: #2e2e2c;
-  --raw-dark-cta-bg: #f3f1ec;
-  --raw-dark-cta-bg-hover: #d8d6d0;
-  --raw-dark-cta-text: #121212;
+  /* dark: zinc 950 under zinc 900 surfaces; lines are white at 10% */
+  --raw-dark-bg: #09090b;
+  --raw-dark-bg-elevated: #18181b;
+  --raw-dark-bg-surface: #18181b;
+  --raw-dark-bg-hover: #27272a;
+  --raw-dark-bg-active: #3f3f46;
+  --raw-dark-bg-recessed: #09090b;
+  --raw-dark-bg-selected: #ffffff14;
+  --raw-dark-scrim: #00000080;
+  --raw-dark-text-1: #fafafa;
+  --raw-dark-text-2: #d4d4d8;
+  --raw-dark-text-3: #9f9fa9;
+  --raw-dark-text-4: #52525c;
+  --raw-dark-border: #ffffff1a;
+  --raw-dark-border-subtle: #ffffff0f;
+  /* 3:1 on the surface (3.67), the page (4.12) and a hovered row (3.09) */
+  --raw-dark-border-control: #71717b;
+  --raw-dark-cta-bg: #e4e4e7;
+  --raw-dark-cta-bg-hover: #ceced1;
+  --raw-dark-cta-text: #18181b;
+  /* zinc 300: the band at half strength keeps 3.97 on the page, 3.92 on a surface, 3.68 on a hovered row */
+  --raw-dark-ring: #d4d4d8;
   --raw-dark-accent: #e48a6c;
   --raw-dark-accent-strong: #eea086;
   --raw-dark-ok: #5fbf85;
   --raw-dark-warn: #e0b04a;
-  --raw-dark-ng: #f07a6e;
+  --raw-dark-ng: #ff6467;
   --raw-dark-info: #7fa6ea;
-  --raw-dark-na: #5e5e5b;
-  --raw-dark-shadow: 0 4px 16px #00000066;
+  --raw-dark-na: #52525c;
+  --raw-dark-shadow: 0 10px 15px -3px #00000080, 0 4px 6px -4px #00000080;
 
   /* categories: twelve colours that tell categories apart (lanes, kinds, panel types), the same in both themes.
      The order and values of VIDE's categorical overlay (Design.md §02, src/ui/tokens.css --ov-cat-1 to -12) */
@@ -85,23 +98,31 @@
   --raw-orange-62: #b67339;
   --raw-orange-49: #845328;
   --raw-orange-46: #794c26;
+  /* the neutral middle of the diverging scale: the pressed greys the ramps were checked with (docs/DESIGN.md), kept
+     under their own names so that a change of the pressed grey does not move a chart or a document page */
+  --raw-chart-mid-light: #e5e4e0;
+  --raw-chart-mid-dark: #363636;
 
-  /* shape */
-  --raw-hairline: 0.5px;
+  /* shape: 4 for controls, 6 for boxes, 10 for cards and dialogs; 14 is the document cards' (src/tokens/layout/) */
+  --raw-hairline: 1px;
+  --raw-radius-xs: 4px;
   --raw-radius-sm: 6px;
   --raw-radius-md: 10px;
   --raw-radius-lg: 14px;
 
-  /* type: 11, 12, 13 (body), 15, 20, and 16 for text typed under a finger; nothing at 10 px or below */
+  /* type: 12, 13, 14 (body), 16, 18 for the name of an opened thing, 20, 24 for a figure and a headline, and 16 for
+     text typed under a finger; nothing under 12 px */
   --raw-font-sans: 'Inter Variable', 'Noto Sans KR Variable', 'Malgun Gothic', sans-serif;
   --raw-font-mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
-  --raw-fs-xs: 11px;
-  --raw-fs-sm: 12px;
-  --raw-fs-md: 13px;
-  --raw-fs-lg: 15px;
+  --raw-fs-xs: 12px;
+  --raw-fs-sm: 13px;
+  --raw-fs-md: 14px;
+  --raw-fs-lg: 16px;
+  --raw-fs-lg-plus: 18px;
   --raw-fs-xl: 20px;
+  --raw-fs-2xl: 24px;
   --raw-fs-touch: 16px;
-  --raw-tracking: -0.2px;
+  --raw-tracking: 0px;
 
   /* spacing and targets */
   --raw-s1: 4px;

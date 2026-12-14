@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
 import { Checklist, type ChecklistItem } from './Checklist';
+import listViewsCss from '../../lib/ui/topics/list-views.css?raw';
 
 const items: ChecklistItem[] = [
   { id: 'no', label: '도면 번호 맞추기', done: true },
@@ -22,6 +23,17 @@ test('every variant is the registry list: head, count, bar and the boxes', () =>
     const want = v.html.replace(' data-ui="checklist"', '').replace(/>\s+</g, '><');
     expect(normalizeMarkup(got)).toBe(normalizeMarkup(want));
   }
+});
+
+// What is left to do leads only when asked; the rule reads the box, so a line follows its tick without a script.
+test('emphasis is written on the root, and the remaining lines take the heavier weight from the box', () => {
+  expect(renderToStaticMarkup(sample({}))).toContain('data-emphasis="default"');
+  expect(renderToStaticMarkup(sample({ emphasis: 'remaining' }))).toContain(
+    'data-emphasis="remaining"',
+  );
+  expect(listViewsCss).toMatch(
+    /\.ui-checklist\[data-emphasis='remaining'\] li:has\(input:not\(:checked\)\) \.ui-checklist__text \{\s*font-weight: 600;\s*color: var\(--color-ink\);/,
+  );
 });
 
 test('all ticked, the count gives way to the sign', () => {
