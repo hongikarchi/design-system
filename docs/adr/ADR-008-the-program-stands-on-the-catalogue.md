@@ -24,8 +24,8 @@ Status: accepted, 2026-12-14 (the user, issue #60).
 
 ## Consequences
 
-- The move is made in two batches. Until the second is done, the screens that have not moved open in the old window; which ones is `docs/SPEC.md`, "Where each screen is now". Then `/app`, the sitemap, the wireframes and their Figma frames are retired or made again.
-- The catalogue draws with the registry's markup (`src/lib/catalog/catalog.ts`); what it shows of a project is `src/lib/catalog/project-view.ts`, what is true of the project `src/lib/program/open-project.ts` (sample content until #64), and the change dialog is made of the React components (`src/pages/CatalogChange.tsx`).
+- The move was made in two batches, both 2026-12-14. `/app` is gone; an address under it opens the catalogue. The sitemap and the wireframes are drawn from the new frame. The Figma frames show the old window until they are captured again.
+- The catalogue draws with the registry's markup (`src/lib/catalog/catalog.ts`); what it shows of a project is `src/lib/catalog/project-view.ts`, what is true of the project `src/lib/program/session.ts`, which reads it through one door (`src/lib/program/api.ts`; sample content until #64). The screens and dialogs are React components (`src/pages/`).
 - The catalogue gets a phone form, which it lacked: below `--screen-pc-from` the two columns lie over the cards, one at a time.
 - The two columns' widths are the person's (the user, 2026-12-14, after the office's desktop tool): their edge is the split view's divider (`UI.divider`), not a handle of the page's own.
 - `scripts/check/app-drive.ts` keeps guarding the catalogue with no project open; `scripts/check/program-drive.ts` guards the program on it.

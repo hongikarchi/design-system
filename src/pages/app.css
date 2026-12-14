@@ -1,3 +1,0 @@
-/* The program's screens: the values only. Every look and every arrangement comes from the components and the frame
-   (src/components/, app-frame); the pages have no layout of their own (AGENTS.md). The fonts are linked in index.html. */
-@import '../tokens/tokens.css';

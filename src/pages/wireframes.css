@@ -19,6 +19,30 @@ body {
   background: var(--color-ground);
   font-size: 13px;
 }
+.wf-rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 92px;
+  flex-shrink: 0;
+  padding: var(--space-2);
+  box-sizing: border-box;
+  border-right: var(--line-hair) solid var(--color-line);
+}
+.wf-rail [data-now] {
+  font-weight: 600;
+  border-color: var(--color-ink);
+}
+.wf-right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: var(--screen-aside);
+  flex-shrink: 0;
+  padding: var(--space-3);
+  box-sizing: border-box;
+  border-left: var(--line-hair) solid var(--color-line);
+}
 .wf-side {
   display: flex;
   flex-direction: column;
@@ -111,10 +135,6 @@ body {
   background: var(--color-ground);
   border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-s);
-}
-.wf-dialog[data-large] {
-  width: 960px;
-  height: 680px;
 }
 .wf-note {
   position: absolute;

@@ -1,40 +1,46 @@
-/* Figma 변수 (Figma): the project's values as Figma variables, one collection per group (docs/SPEC.md, "Figma 변수").
-   States: `copied` (the notice after 복사), `empty`. */
+/* Figma 변수 (docs/SPEC.md, "Figma 변수"): the project's values as Figma variables, one collection per group, and 복사
+   for the JSON an agent writes from. */
 import { Accordion } from '../components/accordion/Accordion';
 import { Badge } from '../components/badge/Badge';
 import { Banner } from '../components/banner/Banner';
 import { Button } from '../components/button/Button';
 import { FirstUseEmpty } from '../components/first-use-empty/FirstUseEmpty';
-import { WaysIn } from './Overview';
-import { StickyHeader } from '../components/sticky-header/StickyHeader';
 import { Table, TableCell, TableHead, TableRow } from '../components/table/Table';
 import { Tag } from '../components/tag/Tag';
-import { Toast } from '../components/toast/Toast';
 import { ValueSwatch } from '../components/value-swatch/ValueSwatch';
-import { to, type Place } from '../lib/program/nav';
-import { groups, projectOf, valuesOf } from '../lib/program/sample';
+import { api } from '../lib/program/api';
+import { groups } from '../lib/program/session';
+import { useLoad } from '../lib/program/use-load';
+import { copyText } from '../lib/ui/copy';
 import { uiIcon } from '../lib/ui/react';
+import { UI } from '../lib/ui/ui';
+import { Failed, Reading, ScreenHead, type ScreenProps } from './ProgramScreen';
 
-const figmaName = (css: string) => css.slice(2).replace('-', '/');
-const figmaType = (g: string, v: string) =>
-  g === 'color' ? 'COLOR' : /px$|^\d/.test(v) ? 'FLOAT' : 'STRING';
+const types = { COLOR: '색', FLOAT: '숫자', STRING: '글' };
 
-export default function FigmaVariables({ place }: { place: Place }) {
-  const noSystem = !!projectOf(place).noDesignSystem;
-  const empty = place.state === 'empty' || noSystem;
+export default function FigmaVariables({ open, ask }: ScreenProps) {
+  const project = open.project.id;
+  const { data, error, again } = useLoad(
+    () => api.get_figma_variables({ project }),
+    `${project} ${open.values.map((v) => v.name + v.value).join()}`,
+  );
+  const count = data?.reduce((n, c) => n + c.variables.length, 0) ?? 0;
+  const copy = async () => {
+    const did = await copyText(JSON.stringify(data, null, 2));
+    if (did) UI.toast(`변수 ${count}개를 JSON으로 복사했습니다`, { type: 'success' });
+    else UI.toast('복사하지 못했습니다', { type: 'danger' });
+  };
   return (
     <>
-      <StickyHeader
-        scrolled="false"
-        data-figma="section:title"
+      <ScreenHead
         action={
-          !empty && (
+          count > 0 && (
             <Button
-              variant="secondary"
+              variant="primary"
+              size="s"
               icon="start"
               iconContent={uiIcon('copy')}
-              data-figma="button:copy"
-              {...to({ screen: 'figma', state: 'copied' })}
+              onClick={() => void copy()}
             >
               복사
             </Button>
@@ -42,22 +48,18 @@ export default function FigmaVariables({ place }: { place: Place }) {
         }
       >
         Figma 변수
-      </StickyHeader>
-      <Banner
-        type="info"
-        hasAction="false"
-        detail="이 프로그램은 Figma에 직접 연결하지 않습니다. 복사한 JSON을 에이전트가 씁니다."
-        data-figma="banner:agent-writes"
-      >
-        에이전트가 자기 Figma 연결로 프로젝트의 Figma 파일에 씁니다
-      </Banner>
-      {noSystem ? (
-        <WaysIn />
-      ) : empty ? (
+      </ScreenHead>
+      {error ? (
+        <Failed error={error} again={again} />
+      ) : !data ? (
+        <Reading>값을 Figma 변수로 바꾸고 있습니다.</Reading>
+      ) : !count ? (
         <FirstUseEmpty
-          data-figma="section:empty"
           action={
-            <Button variant="primary" {...to({ screen: 'values', state: 'add' })}>
+            <Button
+              variant="primary"
+              onClick={() => void ask({ kind: 'add-value', group: 'color' })}
+            >
               값 추가
             </Button>
           }
@@ -65,57 +67,55 @@ export default function FigmaVariables({ place }: { place: Place }) {
           아직 값이 없어 Figma 변수로 바꿀 것이 없습니다.
         </FirstUseEmpty>
       ) : (
-        groups.map((g) => (
-          <Accordion
-            key={g.id}
-            expanded={g.id === 'color' ? 'true' : 'false'}
-            data-figma={`section:${g.id}`}
-            header={
-              <>
-                모음 <code>{g.id}</code> <Badge tone="neutral">{valuesOf(g.id).length}</Badge>
-              </>
-            }
+        <>
+          <Banner
+            type="info"
+            hasAction="false"
+            detail="이 프로그램은 Figma에 직접 연결하지 않습니다. 복사한 JSON을 에이전트에게 주세요."
           >
-            <Table
-              density="compact"
-              headerRow={
+            에이전트가 자기 Figma 연결로 프로젝트의 Figma 파일에 씁니다
+          </Banner>
+          {data.map((c, i) => (
+            <Accordion
+              key={c.name}
+              defaultExpanded={i === 0 ? 'true' : 'false'}
+              header={
                 <>
-                  <TableHead>Figma 이름</TableHead>
-                  <TableHead>종류</TableHead>
-                  <TableHead>값 또는 별칭</TableHead>
+                  {groups.find((g) => g.id === c.name)?.ko} <code>{c.name}</code>{' '}
+                  <Badge tone="neutral">{c.variables.length}</Badge>
                 </>
               }
             >
-              {valuesOf(g.id)
-                .slice(0, 12)
-                .map((v) => (
+              <Table
+                density="compact"
+                headerRow={
+                  <>
+                    <TableHead plain>Figma 이름</TableHead>
+                    <TableHead plain>종류</TableHead>
+                    <TableHead plain>값</TableHead>
+                  </>
+                }
+              >
+                {c.variables.map((v) => (
                   <TableRow key={v.name}>
                     <TableCell>
-                      <code>{figmaName(v.name)}</code>
+                      <code>{v.name}</code>
                     </TableCell>
+                    <TableCell>{types[v.type]}</TableCell>
                     <TableCell>
-                      <Tag>{figmaType(g.id, v.resolved)}</Tag>
-                    </TableCell>
-                    <TableCell>
-                      {g.id === 'color' && (
-                        <ValueSwatch kind="color" size="s" value={`var(${v.name})`} />
-                      )}{' '}
-                      {v.ref && !v.ref.startsWith('--raw') ? (
-                        <Tag tone="info">별칭 → {figmaName(v.ref)}</Tag>
-                      ) : (
-                        <code>{v.resolved}</code>
-                      )}
+                      <span className="screen__value">
+                        {v.type === 'COLOR' && (
+                          <ValueSwatch kind="color" size="s" value={String(v.value)} />
+                        )}
+                        {v.alias ? <Tag tone="info">별칭 {v.alias}</Tag> : <code>{v.value}</code>}
+                      </span>
                     </TableCell>
                   </TableRow>
                 ))}
-            </Table>
-          </Accordion>
-        ))
-      )}
-      {place.state === 'copied' && (
-        <Toast type="success" data-figma="toast:copied">
-          변수 {groups.reduce((n, g) => n + valuesOf(g.id).length, 0)}개를 JSON으로 복사했습니다
-        </Toast>
+              </Table>
+            </Accordion>
+          ))}
+        </>
       )}
     </>
   );

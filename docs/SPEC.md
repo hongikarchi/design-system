@@ -142,29 +142,22 @@ Each screen is described by what leads (the one thing seen first), what comes ne
 ### The frame
 
 - The page is the catalogue's: a rail of icons, the left column with the tree, the bar, the cards in the middle, and the right column with what is chosen.
-- **프로젝트 고르기** stands in the head of the left column and opens the list of linked projects. A project whose folder is gone (폴더 없음) or that has no design system (디자인 시스템 없음) says so in the list. The list ends with 프로젝트 연결, and with 프로젝트 고르지 않음 while a project is open.
+- **프로젝트 고르기** stands in the head of the left column and opens the list of linked projects. A project whose folder is gone (폴더 없음) or that has no design system (디자인 시스템 없음) says so in the list. With none linked it says so. The list ends with 프로젝트 연결 and whether AI access is on; while a project is open also with 프로젝트 고르지 않음 and 이 프로젝트 연결 끊기.
 - **With no project open** the page is the catalogue of the office preset: the cards, the tree, the values, and 변경 with the changed values taken away as a theme file. Nothing on it speaks of a project.
 - **With a project open** the head of the left column shows its name and checked-out branch (the bar shows the name while that column is closed), and the same page shows the project: 개요, 부품 and 값 below. The switch in the bar, 이 프로젝트 것만, leaves only the parts the project has.
-- The address names the open project, the place in the tree and the search; opening it again opens the same.
-- **변경** in the rail collects the values changed on the page, per project, with their count on its icon. They stay until they are written or taken back, also when the page is closed. 미리보기 opens the change dialog for all of them at once; 되돌리기 takes one back, 전부 되돌리기 all.
-- Narrower than `--screen-pc-from`, the cards take the window, the rail lies at the bottom, and the left and right columns lie over the cards one at a time, opened from the bar. A press in the tree shows the cards again; a pressed card opens the right column.
+- **The rail leads to four screens of the project:** 코드에서 찾기, 대응 파일, Figma 변수 and 활동. Each takes the middle in place of the cards, and the right column where it has something to say of the chosen row; a press in the tree, a search or 탐색 brings the cards back.
+- The address names the open project, the screen, the place in the tree and the search; opening it again opens the same.
+- **변경** in the rail collects the values changed on the page, per project, with their count on its icon. A change made while the dark theme is shown is the dark value's when the value has one, and says so; otherwise it is the `:root` value's. A value that does not fit (`invalid_value`) is said over 미리보기. They stay until they are written or taken back, also when the page is closed. 미리보기 opens the change dialog for all of them at once; 되돌리기 takes one back, 전부 되돌리기 all.
+- Narrower than `--screen-pc-from`, the cards take the window, the rail lies at the bottom, and the left and right columns lie over the cards one at a time, opened from the bar. A press in the tree shows the cards again; a pressed card or row opens the right column.
 - The left and the right column are made wider or narrower by their edge: dragged, or with the arrow keys by 16 px when it has the focus; Home gives the column its own width back, End its widest. The left one goes from 200 to 480 px, the right one from 280 to 640, and the cards between them always keep 340. The widths are remembered in this browser, with a project open or not. A column closed from the bar has no edge, and neither has the phone form.
 - The theme button in the rail offers light and dark.
 - A project's screens show what is on disk: a change from anywhere shows within 2 seconds ("Watching projects"), and what was changed by anything other than this screen's own write is marked as changed until the person leaves the screen. A branch switch shows the same way.
 - When an agent makes a preview or a write (the event stream), a short notice names the project and the operation; pressing it opens that entry's diff in 활동.
-- The program shows whether AI access is on; when the port is taken it says that AI access is off and why ("Installing and running").
+- When the program's port is taken a notice over every screen says that AI access is off and why ("Installing and running").
 
-### Where each screen is now
+### The sample content
 
-The screens move onto the catalogue's page in two batches (ADR-008). The content is a sample until the API exists (#64): what is written on the page holds until it is reloaded, and no file is read or written.
-
-| Screen | Now |
-|---|---|
-| 프로젝트 고르기, 개요, 부품 with the preset, 값 with 변경, the change dialog | on the catalogue's page |
-| 값 추가, 지우기 on a value, a value's change under a theme | in the old window, `/app/values`. On the catalogue's page a change is made to the `:root` value, whichever theme is shown |
-| 코드에서 찾기, 대응 파일, Figma 변수, 활동 | in the old window, `/app/from-code`, `/app/map`, `/app/figma`, `/app/activity` |
-| 프로젝트 연결, 연결 끊기, a project whose folder is gone or that has no design system | in the old window; 프로젝트 고르기 leads there |
-| The states of the change dialog other than the preview and `in_use`, the states every screen shares, the marks and notices of changes made elsewhere, AI access | shown in the old window as samples |
+Until the server answers every operation (#64) the screens work on a sample: `src/lib/program/sample.ts`, behind the one door `src/lib/program/api.ts`. What is written holds until the page is reloaded, and no file is read or written. `?sample=<situation>` in the address makes the operations fail, wait or find nothing as they would, so that every state below can be opened; `/sitemap` links them all, and `/wireframes` draws the screens as boxes.
 
 ### States every screen shares
 
@@ -172,8 +165,8 @@ The screens move onto the catalogue's page in two batches (ADR-008). The content
 |---|---|
 | Loading | the screen shows that it is loading in the places the answer will fill; nothing is called empty before the answer comes |
 | Empty | a sentence that says what is missing and the one action that fills it; each screen below names it |
-| Error | the error's sentence where it happened, and the next operation of "Errors and limits" as a button where one is named (`project_not_found` opens 프로젝트) |
-| Root missing (`root_missing`) | every screen of that project is replaced by a notice that the folder is gone, with 다시 보기 (`get_project`) and 연결 끊기 (`delete_project`) |
+| Error | the error's sentence where it happened, and the next operation of "Errors and limits" as a button where one is named (`project_not_found` opens 프로젝트 고르기) |
+| Root missing (`root_missing`) | every screen of that project is replaced, and the tree taken away, by a notice that the folder is gone, with 다시 보기 (`get_project`) and 연결 끊기 (`delete_project`) |
 | Unreadable file (`unreadable_file`) | the notice names the file and the line, with 다시 보기 |
 | No design system (layout none, or the web template's placeholders) | values and parts cannot be changed (`no_layout`): 개요, 값 and 부품 say so and offer the ways in ("개요") instead of their own add actions; 대응 파일 stays open for writing and 코드에서 찾기 for reading |
 
@@ -193,6 +186,7 @@ Every write made on the screen passes through this one dialog, in the two steps 
 | `preview_stale` | the files that changed since (the error names them), and 다시 미리보기; the old diff cannot be written |
 | `preview_unknown` (the dialog was left open past the 10 minutes a preview is held) | that the preview expired, with 다시 미리보기 |
 | Any other error | its sentence; nothing was written, since a write is all or nothing |
+| Another change it names (`notes`) | a sentence each, under the diff |
 | Written | the dialog closes, a short notice says how many files were written, and the screen shows the new state |
 
 ### 프로젝트 (Projects)
@@ -246,15 +240,16 @@ The systems, groups and topics of the tree, shown as cards.
 - **On press:**
   - 이 프로젝트에 추가, on a part only the preset has, calls `create_part` through the change dialog (PRD **Add a part**). An item without a component of its own is brought by its whole system, and the button says so ("UI 시스템 전체 추가").
   - 지우기, on a part the project has, calls `delete_part` through the change dialog; when it is refused, the dialog lists what uses it. For a whole system the button says so.
-- **Empty:** a project with no parts shows every card stepped back. With no design system, the ways in of 개요 instead.
+- **The project's own parts**, which no item of the preset shows, stand first, in a group of their own: their look is only in the project's code, so the card names the folder.
+- **Empty:** a project with no parts shows every card stepped back, and 개요 says so. With no design system, the ways in of 개요 instead.
 - **Left out:** the part's code; the preset's files.
 
 ### 코드에서 찾기 (From code)
 
-- **Leads:** two lists, shown one at a time: 값, the literal values found in the code (`list_code_values`), and 컴포넌트, the components found outside the parts (`list_code_parts`).
-- **값 tab:** each entry shows its kind (colour, type size, spacing), a sample, how often it is used and where (file and line). It can be filtered by kind and sorted by use. Chosen entries are kept with 디자인 시스템에 넣기: each gets a name and a group (the group its kind suggests), and the value file when the project has several (`file_required`), then one `create_value` through the change dialog per entry, in turn (PRD **Build back**). In a project with no design system the button offers the ways in of 개요 instead.
+- **Leads:** two tables, shown one at a time: 값, the literal values found in the code (`list_code_values`), and 컴포넌트, the components found outside the parts (`list_code_parts`).
+- **값 tab:** each entry shows its kind (colour, type size, spacing), a sample, how often it is used and the first place; the right column lists every place (file and line) of the chosen one. The table can be filtered by kind and sorted by use or value. Chosen entries are kept with 디자인 시스템에 넣기: each gets a name and a group (the group its kind suggests), and the value file when the project has several (`file_required`), then one `create_value` through the change dialog per entry, in turn (PRD **Build back**); what does not fit is said at the entry's name, and 취소 in a preview goes back to the entries left. In a project with no design system the button offers the ways in of 개요 instead.
 - **컴포넌트 tab:** each component with the files that use it, read-only; one line says that turning a component into a part is an agent's work in the project's code ("Building a design system back from code").
-- **Small print:** the files skipped for size.
+- **Small print:** the files not read, for their size or because their code does not parse.
 - **Loading:** the reading takes as long as the code is large; the screen says it is reading and can be left.
 - **Empty:** nothing found, said per tab.
 - **Left out:** the literals inside the value files (값 has them).
@@ -262,15 +257,16 @@ The systems, groups and topics of the tree, shown as cards.
 ### 대응 파일 (Map)
 
 - **Leads:** the project's `design-system.map.json` (its entries from `get_project`) as rows by kind (`tokens`, `components`, `lib`, `fonts`, `images`, `public`): a path of the project and where it goes. A one-line note per kind says what it is.
-- **On press:** rows are added, changed and removed on the screen; 저장 calls `update_project_map` through the change dialog. After the write the layout is read again and 개요 shows it.
+- **On press:** rows are added, changed and removed on the screen; 저장, offered once something differs, calls `update_project_map` through the change dialog. After the write the layout is read again and 개요 shows it.
 - **Empty:** a project with no map shows the kinds with no rows, and the note that a map is how a project whose values already live elsewhere is managed.
+- **Refused:** a row with one of its two paths missing is said on the screen, before any preview.
 - **Left out:** the map's JSON text.
 
 ### Figma 변수 (Figma)
 
 - **Leads:** the project's values as Figma variables (`get_figma_variables`): one collection per group, each variable with its Figma name, type, and value or alias (PRD **Figma**).
 - **On press:** 복사 copies them all as JSON, the form an agent writes from. A line says that an agent writes them into the project's Figma file with its own Figma connection ("Figma").
-- **Empty:** a project with no values says so: with 값 추가 (opens 값) when it has a layout, with the ways in of 개요 when it has no design system.
+- **Empty:** a project with no values says so: with 값 추가 when it has a layout, with the ways in of 개요 when it has no design system.
 
 ### 프리셋 (Presets)
 
@@ -278,15 +274,16 @@ Not a screen of its own (ADR-008): its items are the cards of 부품, its name a
 
 ### 활동 (Activity)
 
-- **Leads:** every preview and write since the program started (`list_activity`), newest first: time, project, operation, where it came from (the screen, or an agent) and its state (previewed, written, expired, stale, refused).
-- **On press:** an entry opens its diff. An agent's preview is shown here as it is made; the person does not confirm an agent's write on the screen ("Writing").
+- **Leads:** a table of every preview and write since the program started (`list_activity`), of every linked project, newest first: time, operation, what it was asked to change, where it came from (the screen, or an agent), project and its state (previewed, written, expired, stale, refused).
+- **On press:** an entry shows its diff in the right column, with a sentence on what its state means. An agent's preview is shown here as it is made; the person does not confirm an agent's write on the screen ("Writing").
 - **Empty:** nothing previewed or written since the program started.
 - **Left out:** anything from before the program started; the history of a project's files is in git.
 
 ### Flow
 
 - 프로젝트 고르기 → a project → its 개요, or 프로젝트 연결 → the new project's 개요. 프로젝트 고르지 않음 → the catalogue.
-- 개요 → 부품 and 값 by the cards, the groups and the tree; 코드에서 찾기, 대응 파일, Figma 변수 and 활동 by the rail, once they have moved ("Where each screen is now").
+- 개요 → 부품 and 값 by the cards, the groups and the tree; 코드에서 찾기, 대응 파일, Figma 변수 and 활동 by the rail.
+- 코드에서 찾기 → the rows ticked → 디자인 시스템에 넣기 → one change dialog per value → back to the table.
 - 부품 → the change dialog → back to the same card, which shows the part as added or gone. 값 → 변경 → the change dialog → back to 값, with nothing left to write.
 - Every action that writes → the change dialog → back to where it came from.
 - No screen is a dead end: the tree and the rail stay, and every empty, error and read-only state names the action that leads on.
@@ -298,7 +295,7 @@ Not a screen of its own (ADR-008): its items are the cards of 부품, its name a
 | `list_projects` | 프로젝트 고르기 |
 | `create_project` | 프로젝트 연결 |
 | `get_project` | 개요, 대응 파일, 다시 보기 |
-| `delete_project` | 프로젝트, the root-missing notice |
+| `delete_project` | 프로젝트 고르기, the root-missing notice |
 | `update_project_map` | 대응 파일 |
 | `list_values` | 값 |
 | `create_value` | 값, 코드에서 찾기 |

@@ -106,13 +106,29 @@ export interface TableHeadProps extends Omit<ButtonHTMLAttributes<HTMLButtonElem
   num?: boolean;
   /** The order the rows are sorted by this column, if they are. */
   sort?: 'ascending' | 'descending';
+  /** The table is not sorted by this column: the label is words, not a button. */
+  plain?: boolean;
   /** Called when the label is pressed; the caller sorts its rows. */
   onSort?: () => void;
   children?: ReactNode;
 }
 
-export function TableHead({ num, sort, onSort, onClick, children, ...rest }: TableHeadProps) {
+export function TableHead({
+  num,
+  sort,
+  plain,
+  onSort,
+  onClick,
+  children,
+  ...rest
+}: TableHeadProps) {
   if (children == null || children === '') return <th {...(num ? { 'data-type': 'num' } : {})} />;
+  if (plain)
+    return (
+      <th {...(num ? { 'data-type': 'num' } : {})}>
+        <span className="ui-table__label">{children}</span>
+      </th>
+    );
   return (
     <th {...(num ? { 'data-type': 'num' } : {})} {...(sort ? { 'aria-sort': sort } : {})}>
       <button

@@ -1,130 +1,168 @@
-/* 대응 파일 (Map): the project's design-system.map.json as rows by kind (docs/SPEC.md, "대응 파일"). The open sample
-   project keeps its values in the web template's places and has no map, so the screen opens empty; the state `rows`
-   shows a mapped project's rows being edited. */
-import { useState } from 'react';
-import { Accordion } from '../components/accordion/Accordion';
-import { Badge } from '../components/badge/Badge';
+/* 대응 파일 (docs/SPEC.md, "대응 파일"): the project's design-system.map.json as rows by kind, changed on the screen and
+   written with 저장. */
+import { useRef, useState } from 'react';
+import { Banner } from '../components/banner/Banner';
 import { Button } from '../components/button/Button';
-import { FirstUseEmpty } from '../components/first-use-empty/FirstUseEmpty';
-import { StickyHeader } from '../components/sticky-header/StickyHeader';
 import { Table, TableCell, TableHead, TableRow } from '../components/table/Table';
 import { TextField } from '../components/text-field/TextField';
+import { steps } from '../lib/catalog/project-view';
+import { api, mapKinds, type MapEntries, type MapKind } from '../lib/program/api';
+import { asApiError } from '../lib/program/session';
 import { uiIcon } from '../lib/ui/react';
-import { to, type Place } from '../lib/program/nav';
-import { mapKinds, mapRows, projectOf } from '../lib/program/sample';
+import { ScreenHead, type ScreenProps } from './ProgramScreen';
 
+const names: Record<MapKind, [string, string]> = {
+  tokens: ['값', '값이 선언된 CSS 파일'],
+  components: ['부품', '부품 하나가 폴더 하나'],
+  lib: ['시스템', '통째로 가져온 시스템 폴더'],
+  fonts: ['글꼴', '글꼴 파일이 있는 폴더'],
+  images: ['그림', '페이지가 그대로 불러오는 그림'],
+  public: ['공개 파일', '그 밖에 그대로 내보내는 파일'],
+};
 interface Row {
-  id: string;
+  id: number;
+  kind: MapKind;
   from: string;
-  dest: string;
+  to: string;
 }
-let next = 0;
 
-export default function ProjectMap({ place }: { place: Place }) {
-  /* a project that keeps a map shows its rows; the web template's places need none */
-  const rows = place.state === 'rows' || projectOf(place).layout === '대응 파일';
-  /* rows added and removed on the screen, kept until 저장 (no back end: nothing is written) */
-  const start = () =>
-    Object.fromEntries(
-      mapKinds.map((k) => [
-        k.id,
-        (rows ? mapRows[k.id] || [] : []).map(([from, dest]) => ({ id: from, from, dest })),
-      ]),
+export default function ProjectMap({ open, ask }: ScreenProps) {
+  const map = open.details?.map ?? null;
+  const next = useRef(0);
+  const rowsOf = (m: MapEntries | null): Row[] =>
+    mapKinds.flatMap((kind) =>
+      Object.entries(m?.[kind] ?? {}).map(([from, to]) => ({
+        id: (next.current += 1),
+        kind,
+        from,
+        to,
+      })),
     );
-  const [edit, setEdit] = useState({ rows, list: start() });
-  const lists = edit.rows === rows ? edit.list : start();
-  const change = (kind: string, next: Row[]) => setEdit({ rows, list: { ...lists, [kind]: next } });
+  const [rows, setRows] = useState(() => rowsOf(map));
+  const [error, setError] = useState<string>();
+  const filled = rows.filter((r) => r.from.trim() || r.to.trim());
+  const half = filled.find((r) => !r.from.trim() || !r.to.trim());
+  /* the order of the rows says nothing */
+  const text = (list: Pick<Row, 'kind' | 'from' | 'to'>[]) =>
+    list
+      .map((r) => `${r.kind} ${r.from.trim()} ${r.to.trim()}`)
+      .sort()
+      .join('\n');
+  const changed = text(filled) !== text(rowsOf(map));
+  const put = (id: number, more: Partial<Row>) => {
+    setError(undefined);
+    setRows((all) => all.map((r) => (r.id === id ? { ...r, ...more } : r)));
+  };
+  const save = async () => {
+    if (half) return setError('빈 칸이 있는 줄이 있습니다. 두 칸을 모두 채우거나 줄을 지우세요.');
+    const entries = Object.fromEntries(
+      mapKinds.map((kind) => [
+        kind,
+        Object.fromEntries(
+          filled.filter((r) => r.kind === kind).map((r) => [r.from.trim(), r.to.trim()]),
+        ),
+      ]),
+    ) as MapEntries;
+    try {
+      await ask({
+        kind: 'write',
+        title: '대응 파일 저장',
+        ...steps(api.update_project_map, { project: open.project.id, map: entries }),
+      });
+    } catch (e) {
+      setError(asApiError(e).message);
+    }
+  };
   return (
     <>
-      <StickyHeader
-        scrolled="false"
-        data-figma="section:title"
+      <ScreenHead
         action={
-          <Button
-            variant="primary"
-            data-figma="button:save"
-            {...to({ screen: 'map', dialog: 'change', dstate: 'map' })}
-          >
+          <Button variant="primary" size="s" disabled={!changed} onClick={() => void save()}>
             저장
           </Button>
         }
       >
-        대응 파일 <code>design-system.map.json</code>
-      </StickyHeader>
-      {!rows && (
-        <FirstUseEmpty layout="row" data-figma="section:no-map">
-          {projectOf(place).noDesignSystem
-            ? '이 프로젝트에는 대응 파일이 없습니다. 값이 이미 다른 파일에 있다면, 대응 파일로 그 자리를 알려 주면 디자인 시스템으로 다룹니다.'
-            : '이 프로젝트에는 대응 파일이 없습니다. 값과 부품이 web 틀의 자리에 있기 때문입니다. 값이 이미 다른 파일에 있는 프로젝트는 대응 파일로 그 자리를 알려 줍니다.'}
-        </FirstUseEmpty>
+        대응 파일
+      </ScreenHead>
+      {error && (
+        <Banner type="danger" hasAction="false">
+          {error}
+        </Banner>
       )}
-      {mapKinds.map((k) => {
-        const list = lists[k.id] || [];
+      <p className="screen__note">
+        {map
+          ? '프로젝트의 어느 파일과 폴더가 디자인 시스템인지 적은 파일입니다: '
+          : '이 프로젝트에는 대응 파일이 없습니다. 값과 부품이 web 틀의 자리가 아닌 곳에 있는 프로젝트는 여기에 그 자리를 적습니다: '}
+        <code>design-system.map.json</code>
+      </p>
+      {mapKinds.map((kind) => {
+        const list = rows.filter((r) => r.kind === kind);
+        const [ko, note] = names[kind];
         return (
-          <Accordion
-            key={k.id}
-            expanded="true"
-            data-figma={`section:${k.id}`}
-            header={
-              <>
-                {k.ko} <code>{k.id}</code> <Badge tone="neutral">{list.length}</Badge>
-              </>
-            }
-          >
-            <small>{k.note}</small>
-            <Table
-              density="compact"
-              headerRow={
-                <>
-                  <TableHead>프로젝트의 경로</TableHead>
-                  <TableHead>가는 곳</TableHead>
-                  <TableHead />
-                </>
-              }
-            >
-              {list.map((r) => (
-                <TableRow key={r.id}>
-                  <TableCell>
-                    <TextField
-                      defaultValue={r.from}
-                      placeholder="src/…"
-                      aria-label="프로젝트의 경로"
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <TextField defaultValue={r.dest} aria-label="가는 곳" />
-                  </TableCell>
-                  <TableCell>
-                    <Button
-                      variant="ghost"
-                      size="s"
-                      icon="only"
-                      iconContent={uiIcon('trash')}
-                      aria-label="줄 지우기"
-                      onClick={() =>
-                        change(
-                          k.id,
-                          list.filter((x) => x !== r),
-                        )
-                      }
-                    />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </Table>
-            <Button
-              variant="ghost"
-              size="s"
-              icon="start"
-              iconContent={uiIcon('plus')}
-              data-figma={`button:add-${k.id}`}
-              onClick={() =>
-                change(k.id, [...list, { id: `new-${(next += 1)}`, from: '', dest: '' }])
-              }
-            >
-              줄 추가
-            </Button>
-          </Accordion>
+          <section key={kind} className="screen__stack">
+            <h3 className="screen__kind">
+              {ko} <code>{kind}</code> <small>{note}</small>
+            </h3>
+            {list.length > 0 && (
+              <Table
+                density="compact"
+                headerRow={
+                  <>
+                    <TableHead plain>프로젝트의 경로</TableHead>
+                    <TableHead plain>가는 곳</TableHead>
+                    <TableHead plain>
+                      <span className="ui-vh">줄 지우기</span>
+                    </TableHead>
+                  </>
+                }
+              >
+                {list.map((r) => (
+                  <TableRow key={r.id}>
+                    <TableCell>
+                      <TextField
+                        value={r.from}
+                        placeholder="src/…"
+                        spellCheck={false}
+                        aria-label={`${ko}: 프로젝트의 경로`}
+                        onChange={(e) => put(r.id, { from: e.target.value })}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <TextField
+                        value={r.to}
+                        spellCheck={false}
+                        aria-label={`${ko}: 가는 곳`}
+                        onChange={(e) => put(r.id, { to: e.target.value })}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <Button
+                        variant="ghost"
+                        size="s"
+                        icon="only"
+                        iconContent={uiIcon('trash')}
+                        aria-label={`${r.from || '빈 줄'} 지우기`}
+                        onClick={() => setRows((all) => all.filter((x) => x !== r))}
+                      />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </Table>
+            )}
+            <div>
+              <Button
+                variant="ghost"
+                size="s"
+                icon="start"
+                iconContent={uiIcon('plus')}
+                onClick={() =>
+                  setRows((all) => [...all, { id: (next.current += 1), kind, from: '', to: '' }])
+                }
+              >
+                {ko} 줄 추가
+              </Button>
+            </div>
+          </section>
         );
       })}
     </>

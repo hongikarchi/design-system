@@ -1,8 +1,11 @@
 import { expect, test } from 'vitest';
 import { allFrames } from './frames';
+import { situations } from './sample';
 
-test('every frame has a name of its own, by the scheme', () => {
-  const names = allFrames.map((f) => f.name);
-  expect(new Set(names).size).toBe(names.length);
-  for (const n of names) expect(n).toMatch(/^page:[a-z-]+@pc$/);
+test('every picture has a name of its own, and every sample situation is in one', () => {
+  const ids = allFrames.map((f) => f.id);
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(new Set(allFrames.flatMap((f) => f.sample ?? []))).toEqual(
+    new Set(Object.keys(situations)),
+  );
 });

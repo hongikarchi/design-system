@@ -100,25 +100,24 @@ The screens stand on the catalogue's page and its frame (ADR-008). The reference
 
 ### Parts of each screen
 
-Ids are the catalogue's (`src/lib/catalog/catalog.json`); a part in *italics* was missing and is listed below. Rows marked (old window) are the screens that have not moved onto the catalogue's page yet (SPEC, "Where each screen is now").
+Ids are the catalogue's (`src/lib/catalog/catalog.json`); a part in *italics* was missing and is listed below.
 
 | Screen | Parts |
 |---|---|
 | The frame | the catalogue's own rail, columns and bar; `button` with `dropdown-menu` (프로젝트 고르기), `tree-view`, `search-bar`, `switch` (이 프로젝트 것만), `segmented-control`, `toast` (a write done) |
-| The frame (old window) | *`app-frame`* (side column, top bar, screen), `tree-view` (the projects, and the open project's screens under it; the current place `selected`), `list` (`compact`: 프리셋, 활동; the current place `selected`), `divider` (`label`: the headings of the side column), `status-dot` (a missing root; AI access), `sticky-header` (project, root), `tag` (layout, branch), `banner` (AI access off), `toast` (an agent's change, a write done), `tooltip` |
-| Shared states (old window) | `skeleton`, `top-loading-bar`, `first-use-empty`, `error-state` (root missing, unreadable file, errors), `locked-state` (no design system), `no-search-results`, `inline-error` |
+| Shared states | `skeleton` (reading), `error-state` (folder missing, unreadable file, errors), `locked-state` with four `button`s (no design system), `snackbar` (an agent's change), `banner` (AI access off), `tag` (`info`: 밖에서 바뀜), `status-dot` (AI access, in the list of projects) |
 | Change dialog | `modal` at *size `l`*, *`diff-view`*, `tag` (`warn`: uncommitted; branch), `list` (what else changes; what uses it), `banner` (`danger`: stale, expired), `button` (primary 쓰기, danger 쓰기 for a delete, secondary 취소), `button-loading` (`primary`, and *`danger`* for a delete), `skeleton` (making the preview) |
-| 프로젝트 (old window) | `table`, `status-dot` (missing root), `tag`, `kebab` with `dropdown-menu` (연결 끊기), `alert-dialog` (`neutral`: unlink), `first-use-empty`, `button` |
-| 프로젝트 연결 (old window) | `modal`, `text-field` with a `button` (폴더 고르기), `radio` (a web part), `inline-error`, `button`, `button-loading` |
+| 프로젝트 고르기 | `dropdown-menu`, `alert-dialog` (`neutral`: unlink) |
+| 프로젝트 연결 | `modal`, `text-field` (what is wrong with the folder is its helper text), `radio` (a web part), `banner` (already linked), `button`, `button-loading` |
 | 개요 | the cards of 부품; at the right the facts as name and value, `list` (`compact`: a value group and its count) |
 | 값 | a row per value, the catalogue's: a colour with its swatch and code, a size as a `slider` with its number; at the right the change, `link` (the value referred to), `list` (`compact`: what changes with it), `button` (변경에서 보기, 되돌리기) |
 | 변경 | the changed values, each with what it was and is, `button` (primary 미리보기, ghost 전부 되돌리기) |
-| 값 추가, 지우기 (old window) | `top-tabs`, `table` (`compact`), *`value-swatch`*, *`color-picker`*, `text-field`, `select`, `kebab` with `dropdown-menu`, `modal`, `inline-error`, `first-use-empty`, `locked-state` |
+| 값 추가 | `modal`, `text-field`, `select` (group; value file), *`color-picker`* |
 | 부품 | a card per item, the catalogue's: its live sample, its name, `tag` (쓰임, 안 쓰임); at the right `tag`, the path, `button` (primary 이 프로젝트에 추가, danger 지우기), the files that use it, the properties, the values |
-| 코드에서 찾기 (old window) | `top-tabs`, `filter-chips` (kind), `sort-control`, `table` with `checkbox`, *`value-swatch`*, `badge` (count), `accordion` (where used), `button` (디자인 시스템에 넣기), `modal` (name, group and value file per entry) with `text-field` and `select`, `progress-bar` (`indeterminate`, reading), `first-use-empty`, `banner` (`info`: the agent's work) |
-| 대응 파일 (old window) | `table` per kind, `text-field`, `button` (`ghost`: add a row, remove), `accordion` (what a kind is), `first-use-empty` |
-| Figma 변수 (old window) | `accordion` per collection, `table` (`compact`), *`value-swatch`*, `tag` (type, alias), `button` (`secondary`: 복사), `toast` (copied), `banner` (`info`: an agent writes them), `first-use-empty` |
-| 활동 (old window) | `timeline`, `tag` (state, where from), *`diff-view`*, `first-use-empty` |
+| 코드에서 찾기 | `top-tabs` with `badge`, `filter-chips` (kind), `table` with `checkbox` and *`value-swatch`*, `link` (the row's name), `progress-bar` (`indeterminate`, reading), `button` (디자인 시스템에 넣기), `modal` with `text-field` and `select` per entry, `first-use-empty`, `no-filter-results`; at the right the places |
+| 대응 파일 | `table` per kind with `text-field`s, `button` (primary 저장, `ghost`: add a row, remove), `banner` (`danger`: a row half filled) |
+| Figma 변수 | `accordion` per collection with `badge`, `table` (`compact`), *`value-swatch`*, `tag` (alias), `button` (primary 복사), `toast` (copied), `banner` (`info`: an agent writes them), `first-use-empty` |
+| 활동 | `table` (`compact`), `link` (what was changed), `tag` (state), `first-use-empty`; at the right *`diff-view`* |
 
 ### Missing parts
 
@@ -139,4 +138,4 @@ The side column is made of existing parts (`tree-view`, `list`, `divider`): a pa
 
 By ADR-005. A React component exists for every part named in "Parts of each screen", the missing ones included, and `popover`, which `color-picker` opens: one folder each under `src/components/`, listed under `components` in `design-system.map.json`, each with its test against the registry (`src/lib/catalog/markup.ts`). They were built with the mockups (issue #53) so that the screens stage (issue #60) composes them.
 
-The old window is those screens with sample content (an office web site), under `/app` (`src/pages/App.tsx` and a file per screen). Each screen, state and dialog opens by its own address and is one Figma frame by its name (`src/lib/program/nav.ts`); `src/lib/program/frames.ts` lists them, and `/sitemap` draws the list with the flow. It stays until the rest of the screens have moved onto the catalogue's page (ADR-008); that page's project parts are `src/lib/catalog/project-view.ts` and `src/pages/CatalogChange.tsx`.
+On the catalogue's page React draws what is not the catalogue's own: the screens of the rail (`src/pages/ProgramScreen.tsx` and a file per screen), what they say at the right, and the dialogs; the catalogue draws the cards, the values and their columns (`src/lib/catalog/catalog.ts`, `project-view.ts`). Both read one state (`src/lib/program/session.ts`). Every screen and state opens by its address: `src/lib/program/frames.ts` lists them, with what to press for a dialog, and `/sitemap` links them.
