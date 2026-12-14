@@ -1,0 +1,490 @@
+import type { MapEntries, Note } from '../../../contracts/operations.ts';
+import { refuse } from '../errors.ts';
+import { contentOf } from '../project/contents.ts';
+import { readCss, withoutComments } from '../project/css.ts';
+import { applyEdits, removal, type Edit } from '../project/edit-css.ts';
+import {
+  filesUnder,
+  isUnder,
+  kindOf,
+  READ,
+  readBytes,
+  readText,
+  textOf,
+} from '../project/files.ts';
+import { projectFiles, uncommitted } from '../project/git.ts';
+import { readImports } from '../project/imports.ts';
+import {
+  MAP_FILE,
+  needDesignSystem,
+  readMap,
+  RECORD_FILE,
+  WEB_MIRROR,
+  WEB_PLACES,
+  type ProjectLayout,
+} from '../project/layout.ts';
+import { changeMirror } from '../project/mirror.ts';
+import { jsonText, readRecord, type RecordedFile } from '../project/record.ts';
+import {
+  readValueFiles,
+  readValues,
+  refsOf,
+  type Found,
+  type ReadValue,
+  type ValueFile,
+} from '../project/values.ts';
+import type { Change, Plan } from '../write/writes.ts';
+import { addRules, bringValues, holding } from './bring-values.ts';
+import { needsOf } from './closure.ts';
+import { contentOfOld, key, plain, valuesAt, type Old } from './history.ts';
+import { isLoaded, usesVite, withImport } from './load-fonts.ts';
+import { mergeValues } from './merge-values.ts';
+import { versionOf, type OpenPreset, type PresetPart, type Sent } from './presets.ts';
+import {
+  entriesOf,
+  isScaffold,
+  landed,
+  linkFonts,
+  needValueFile,
+  note,
+  sha,
+  valueFileFor,
+} from './taking.ts';
+
+/* What `update_design_system` writes (docs/SPEC.md, "A newer version of a preset"): everything the project took and did
+   not change moves to the preset's version together; what the project made of it stays. */
+
+/** Whether the preset now holds other content than the project took of it. */
+export function isBehind(root: string, preset: OpenPreset): boolean {
+  const record = readRecord(root);
+  if (!record) return false;
+  const now = new Map(preset.files.map((file) => [file.from, file]));
+  return Object.entries(record.files).some(([to, { from, sha256, commit }]) => {
+    // what the project changed or took out was looked at when the update before left it
+    const mine = contentOf(root, to);
+    if (commit && commit !== record.source.commit && (!mine || sha(mine) !== sha256)) return false;
+    const file = now.get(from);
+    if (!file) return mine !== null && sha(mine) === sha256 && !commit;
+    return file.to !== to || sha(contentOf(preset.layout.root, from)!) !== sha256;
+  });
+}
+
+const isValueFile = (file: Sent): boolean => file.kind === 'tokens' && file.to.endsWith('.css');
+const asValueFile = (file: string, text: string): ValueFile => ({
+  file,
+  text,
+  sheet: readCss(text, file),
+});
+/** Every custom property a text names, and the beginnings of those it puts together. */
+function namesIn(file: string, text: string): (name: string) => boolean {
+  const said = file.endsWith('.css') ? withoutComments(text) : text;
+  const named = new Set(said.match(/--[\w-]+/g) ?? []);
+  const starts = [...said.matchAll(/(--[\w-]+)\$\{/g)].map((found) => found[1]!);
+  return (name) => named.has(name) || starts.some((start) => name.startsWith(start));
+}
+
+export async function planUpdate(
+  project: ProjectLayout,
+  preset: OpenPreset,
+  valueFile?: string,
+): Promise<Plan> {
+  needDesignSystem(project);
+  const { root } = project;
+  const record = readRecord(root);
+  if (!record)
+    throw refuse(
+      'not_from_preset',
+      'The project took nothing from a preset: no design-system.json says so.',
+    );
+  const from = preset.layout.root;
+  const now = new Map(preset.files.map((file) => [file.from, readBytes(from, file.from)!]));
+  const recorded = Object.entries(record.files);
+  const byOrigin = new Map(recorded.map(([to, file]) => [file.from, { to, ...file }]));
+  const there = (file: string): Buffer | null => readBytes(root, file);
+  const isThere = new Set(recorded.map(([to]) => to).filter((to) => there(to)));
+  const unchanged = (to: string, file: RecordedFile): boolean => sha(there(to)!) === file.sha256;
+  const commitOf = (file: RecordedFile): string => file.commit ?? record.source.commit;
+
+  // what the project took and still has: a part by its folder, the rest by the entry of the map that brought it
+  const took = (file: Sent): boolean => {
+    const one = byOrigin.get(file.from);
+    return one !== undefined && isThere.has(one.to);
+  };
+  const parts = new Set(preset.parts.filter((part) => part.files.some(took)));
+  const inPart = new Set(preset.parts.flatMap((part) => part.files));
+  const entryOf = (file: Sent): string | undefined =>
+    Object.keys(preset.layout.map[file.kind]).find((entry) => isUnder(file.from, entry));
+  const others = preset.files.filter((file) => !inPart.has(file));
+  const tookEntries = new Set(others.filter(took).map(entryOf));
+  const want = new Set([
+    ...[...parts].flatMap((part) => part.files),
+    ...others.filter((file) => tookEntries.has(entryOf(file))),
+  ]);
+  // a file the preset moved as it was comes at its new place, with what it lies among
+  const moved = new Set(
+    recorded
+      .filter(([to, file]) => isThere.has(to) && !now.has(file.from))
+      .map(([, f]) => f.sha256),
+  );
+  if (moved.size)
+    for (const file of preset.files) {
+      if (want.has(file) || byOrigin.has(file.from) || !moved.has(sha(now.get(file.from)!)))
+        continue;
+      const part = preset.parts.find((one) => one.files.includes(file));
+      if (part) parts.add(part);
+      for (const one of part?.files ?? [file]) want.add(one);
+    }
+
+  const changes = new Map<string, Change>();
+  const files: Record<string, RecordedFile> = {};
+  const kept: { path: string; preset: Buffer }[] = [];
+  const keptValues: { name: string; mine: string; preset: string }[] = [];
+  const removed: string[] = [];
+  const presetValues = readValues(readValueFiles(preset.layout));
+  const olds = new Map<string, Old | null>();
+  for (const commit of new Set(recorded.map(([, file]) => commitOf(file))))
+    olds.set(commit, await valuesAt(preset.folder, commit));
+  const known = [...olds.values()].filter((old) => old !== null);
+  const wasPresets = (d: Pick<Found, 'name' | 'selector' | 'value'>): boolean =>
+    known.some((old) => old.values.get(key(d)) === plain(d.value));
+  const declares = new Set(presetValues.map((value) => value.name));
+
+  const stays = (to: string, file: RecordedFile): void => {
+    const { commit: _, ...rest } = file;
+    files[to] = { ...rest, commit: commitOf(file) };
+    if (!file.commit && record.source.uncommitted) files[to]!.uncommitted = true;
+  };
+  const write = (file: Sent, after: Buffer | string = now.get(file.from)!): void => {
+    files[file.to] = { from: file.from, sha256: sha(now.get(file.from)!) };
+    changes.set(file.to, { path: file.to, after });
+  };
+  const bring = async (file: Sent, needed = false): Promise<void> => {
+    const bytes = now.get(file.from)!;
+    const mine = there(file.to);
+    const one = record.files[file.to];
+    const origin = byOrigin.get(file.from);
+    if (mine?.equals(bytes)) return write(file);
+    if (!mine) {
+      // taken out by the project, not moved by the preset
+      if (!needed && origin && !isThere.has(origin.to)) {
+        removed.push(origin.to);
+        return stays(origin.to, origin);
+      }
+      return write(file);
+    }
+    if (!one) {
+      if (isScaffold(mine)) return write(file);
+      kept.push({ path: file.to, preset: bytes });
+      return;
+    }
+    if (unchanged(file.to, one)) return write(file);
+    const base = isValueFile(file) && (await contentOfOld(preset.folder, commitOf(one), one));
+    const merged =
+      base &&
+      mergeValues(
+        file.to,
+        base,
+        textOf(mine) ?? '',
+        bytes.toString('utf8'),
+        (d) => declares.has(d.name) && wasPresets(d),
+      );
+    if (merged) {
+      keptValues.push(...merged.kept);
+      return write(file, merged.text);
+    }
+    if (sha(bytes) === one.sha256) {
+      files[file.to] = { from: file.from, sha256: one.sha256 };
+      return;
+    }
+    kept.push({ path: file.to, preset: bytes });
+    stays(file.to, one);
+  };
+  for (const file of want) await bring(file);
+
+  // what the preset no longer has goes, unless something of the project's own still uses it
+  const lands = new Set(preset.files.map((file) => file.to));
+  const places = [...project.places, ...Object.values(WEB_PLACES)];
+  const gone = recorded.filter(
+    ([to]) => isThere.has(to) && !lands.has(to) && places.some((place) => isUnder(to, place)),
+  );
+  const going = new Set(gone.filter(([to, file]) => unchanged(to, file)).map(([to]) => to));
+  const present = await projectFiles(root);
+  const own = present.filter(
+    (file) => READ.test(file) && !changes.has(file) && !going.has(file) && there(file),
+  );
+  const imports = readImports(root, [...new Set([...present, ...isThere])]);
+  const reach = [...own];
+  for (const file of reach)
+    // grows while it is walked
+    for (const target of READ.test(file) ? imports(file) : [])
+      if (going.delete(target)) reach.push(target);
+  const dropped = gone.map(([to]) => to).filter((to) => !going.has(to));
+  for (const to of going) changes.set(to, { path: to, after: null });
+  for (const to of dropped) stays(to, record.files[to]!);
+
+  // the values
+  const beforeFiles = readValueFiles(project);
+  const before = readValues(beforeFiles);
+  const texts = new Map(beforeFiles.map(({ file, text }) => [file, text]));
+  const textAfter = (file: string): string | null => {
+    const change = changes.get(file);
+    if (!change) return texts.get(file) ?? null;
+    return change.after === null ? null : change.after.toString();
+  };
+  const valueFiles = (): ValueFile[] => {
+    const all = [...new Set([...texts.keys(), ...[...want].filter(isValueFile).map((f) => f.to)])];
+    return all.flatMap((file) => {
+      const text = textAfter(file);
+      return text === null ? [] : [asValueFile(file, text)];
+    });
+  };
+  const put = (file: string, text: string): void =>
+    void changes.set(file, { path: file, after: text });
+  const presetText = (file: string): string => readText(from, file)!;
+
+  // a value brought one by one into the project's own file: the preset's where the project left it as it came
+  const ownValueFiles = [...texts.keys()].filter((file) => !record.files[file]);
+  const mineByName = new Map<string, Found[]>();
+  for (const file of ownValueFiles)
+    for (const d of readCss(texts.get(file)!, file).declarations)
+      mineByName.set(d.name, [...(mineByName.get(d.name) ?? []), { ...d, file }]);
+  const edits = new Map<string, Edit[]>();
+  const addTo = new Map<string, Found[]>();
+  for (const value of presetValues) {
+    const mine = mineByName.get(value.name);
+    if (!mine || !known.some((old) => old.names.has(value.name))) continue;
+    const next = new Map(holding(value).map((d) => [key(d), d]));
+    const same = (d: Found): boolean => plain(next.get(key(d))?.value ?? '') === plain(d.value);
+    if (mine.every(same) && [...next.keys()].every((k) => mine.some((d) => key(d) === k))) continue;
+    if (!mine.every(wasPresets)) {
+      const moved = [...next].some(([k, d]) =>
+        known.every((old) => old.values.get(k) !== plain(d.value)),
+      );
+      const changed = mine.find((d) => !wasPresets(d))!;
+      if (moved && !same(changed))
+        keptValues.push({
+          name: value.name,
+          mine: changed.value,
+          preset: next.get(key(changed))?.value ?? value.value ?? '',
+        });
+      continue;
+    }
+    const at = mine[0]!.file;
+    for (const d of mine) {
+      const there = next.get(key(d));
+      const all = edits.get(d.file) ?? [];
+      edits.set(d.file, all);
+      if (!there) all.push(removal(texts.get(d.file)!, d));
+      else if (!same(d))
+        all.push({
+          start: d.valueStart,
+          end: d.valueEnd,
+          text:
+            plain(there.value).length < 90
+              ? plain(there.value)
+              : presetText(there.file).slice(there.valueStart, there.valueEnd),
+        });
+    }
+    const fresh = [...next].filter(([k]) => !mine.some((d) => key(d) === k)).map(([, d]) => d);
+    if (fresh.length) addTo.set(at, [...(addTo.get(at) ?? []), ...fresh]);
+  }
+  for (const file of ownValueFiles) {
+    const text = applyEdits(texts.get(file)!, edits.get(file) ?? []);
+    const after = addRules(asValueFile(file, text), presetText, addTo.get(file) ?? []).text;
+    if (after !== texts.get(file)) put(file, after);
+  }
+
+  // what the parts need that is not in the project yet
+  const hasFiles = (part: PresetPart): boolean =>
+    filesUnder(root, part.path).some((file) => !going.has(file) && !isScaffold(there(file)!));
+  const declared = new Set(readValues(valueFiles()).map((value) => value.name));
+  const needs = needsOf(
+    preset,
+    [...parts],
+    (part) => parts.has(part) || hasFiles(part),
+    (name) => declared.has(name),
+  );
+  const extra = needs.parts.filter((part) => !parts.has(part));
+  for (const part of extra) for (const file of part.files) await bring(file, true);
+  const wanted = new Set([...want, ...needs.files, ...extra.flatMap((part) => part.files)]);
+  for (const file of needs.files) if (!want.has(file)) await bring(file);
+
+  // a value the preset no longer has, which the project's own files or values still name, becomes the project's
+  const users = own.map((file) => namesIn(file, textOf(there(file)!) ?? ''));
+  const stillDeclared = new Set([...declared, ...needs.values.map((value) => value.name)]);
+  const lost = before.filter(
+    (value) => !stillDeclared.has(value.name) && !mineByName.has(value.name),
+  );
+  const named = (value: ReadValue): boolean =>
+    users.some((uses) => uses(value.name)) ||
+    [...mineByName.values()].flat().some((d) => refsOf(d.value).includes(value.name)) ||
+    readValues(valueFiles()).some((one) =>
+      holding(one).some((d) => refsOf(d.value).includes(value.name)),
+    );
+  const carried = lost.filter(named);
+  for (const value of carried)
+    for (const ref of holding(value).flatMap((d) => refsOf(d.value))) {
+      const other = lost.find((one) => one.name === ref);
+      if (other && !carried.includes(other)) carried.push(other);
+    }
+
+  // fonts that come only now have to be loaded; how those it had are loaded is the project's
+  const notes: Note[] = [];
+  const page = await Promise.all(
+    [...wanted]
+      .filter((file) => file.kind === 'fonts' && file.to.endsWith('.css') && !there(file.to))
+      .map((file) => file.to.replace(/^public/, ''))
+      .map(async (sheet) => ((await isLoaded(root, sheet)) ? null : sheet)),
+  );
+  const fonts = page
+    .filter((sheet) => sheet !== null)
+    .filter((sheet) => !valueFiles().some(({ text }) => withoutComments(text).includes(sheet)));
+  const target = valueFileFor(project, beforeFiles, valueFile);
+  if (needs.values.length || carried.length || (fonts.length && target && usesVite(root))) {
+    if (!target) throw needValueFile(project, 'update_design_system');
+    let text = textAfter(target.file) ?? '';
+    const brought = bringValues(asValueFile(target.file, text), from, needs.values);
+    if (brought.left.length)
+      notes.push(
+        note(
+          'not_brought',
+          `These values change under a condition in the preset, which is not brought: ${brought.left.join(', ')}.`,
+          brought.left,
+        ),
+      );
+    text = addRules(
+      asValueFile(target.file, brought.text),
+      (file) => texts.get(file)!,
+      carried.flatMap(holding),
+    ).text;
+    if (fonts.length && usesVite(root)) text = fonts.reduce(withImport, text);
+    put(target.file, text);
+  }
+  if (!target || !usesVite(root)) notes.push(...linkFonts(fonts));
+
+  // the mirror holds what each value comes to
+  const mirror = readText(root, WEB_MIRROR);
+  if (mirror !== null && !record.files[WEB_MIRROR]) {
+    const old = new Map(before.map((value) => [value.name, value.resolved]));
+    const after = readValues(valueFiles());
+    const next = changeMirror(
+      mirror,
+      after
+        .filter((value) => value.resolved !== null && old.get(value.name) !== value.resolved)
+        .map(({ name, resolved }) => ({ name, resolved, add: true })),
+    );
+    if (next && next.text !== mirror) put(WEB_MIRROR, next.text);
+    if (next?.left.length)
+      notes.push(
+        note(
+          'css_only',
+          `In the CSS only, with no place in ${WEB_MIRROR}: ${next.left.join(', ')}.`,
+          next.left,
+        ),
+      );
+  }
+
+  // a part of which nothing is left is out, as if deleted through the program
+  const outParts = preset.parts.filter(
+    (part) =>
+      !parts.has(part) && !extra.includes(part) && part.files.some((f) => byOrigin.has(f.from)),
+  );
+  const out = [...outParts.map((part) => part.id), ...new Set(removed)];
+  const list = (what: string[]): string => what.join(', ');
+  if (extra.length)
+    notes.unshift(
+      note(
+        'comes_with',
+        `The newer version needs these parts, which come with it: ${list(extra.map((part) => part.id))}.`,
+        extra.map((part) => part.id),
+      ),
+    );
+  if (kept.length)
+    notes.push(
+      note(
+        'kept',
+        `These files the project changed, or has of its own, and they stay: ${list(kept.map((file) => file.path))}. \`kept\` shows what the preset has instead.`,
+        kept.map((file) => file.path),
+      ),
+    );
+  if (keptValues.length)
+    notes.push(
+      note(
+        'kept',
+        `These values the project changed, and they stay: ${list(keptValues.map((v) => `${v.name} (${v.mine}; the preset's is now ${v.preset})`))}.`,
+        keptValues.map((value) => value.name),
+      ),
+    );
+  if (out.length)
+    notes.push(
+      note('removed', `The project took these out, and they stay out: ${list(out)}.`, out),
+    );
+  const stillUsed = [...dropped, ...carried.map((value) => value.name)];
+  if (stillUsed.length)
+    notes.push(
+      note(
+        'dropped',
+        `The preset no longer has these. The project uses or changed them, so they stay as the project's: ${list(stillUsed)}.`,
+        stillUsed,
+      ),
+    );
+
+  // the map and the record
+  const held = preset.files.filter((file) => files[file.to]);
+  const map: MapEntries = {
+    tokens: {},
+    components: {},
+    lib: {},
+    fonts: {},
+    images: {},
+    public: {},
+  };
+  for (const [kind, entries] of Object.entries(record.map) as [keyof MapEntries, object][])
+    for (const [entry, to] of Object.entries(entries) as [string, string][])
+      if (Object.values(files).some((file) => isUnder(file.from, entry))) map[kind][entry] = to;
+  for (const [kind, entries] of Object.entries(entriesOf(preset, held)))
+    Object.assign(map[kind as keyof MapEntries], entries);
+  const taken = held.filter((file) => changes.has(file.to)).map((file) => file.from);
+  const commit = await versionOf(preset.folder);
+  const source = {
+    commit,
+    preset: preset.folder.id,
+    ...((await uncommitted(from, taken)).size ? { uncommitted: true } : {}),
+  };
+  for (const file of Object.values(files)) if (file.commit === commit) delete file.commit;
+  const sorted = Object.fromEntries(
+    Object.entries(files).sort(([a], [b]) => a.localeCompare(b, 'en')),
+  );
+  const real = [...changes.values()].filter(({ path: file, after }) => {
+    const mine = there(file);
+    return after === null ? mine !== null : !mine?.equals(Buffer.from(after));
+  });
+  const hashes = (all: Record<string, RecordedFile>): string =>
+    JSON.stringify(
+      Object.entries(all)
+        .map(([to, f]) => [to, f.from, f.sha256])
+        .sort(),
+    );
+  if (real.length || hashes(files) !== hashes(record.files)) {
+    real.push({ path: RECORD_FILE, after: jsonText({ ...record, source, map, files: sorted }) });
+    const ownMap = project.layout === 'mapped' ? readMap(root) : null;
+    if (ownMap) {
+      const next = landed(map);
+      for (const [kind, entries] of Object.entries(ownMap))
+        for (const [entry, to] of Object.entries(entries)) {
+          const files = [...isThere].filter((file) => isUnder(file, entry));
+          const left = !files.length || files.some((file) => !going.has(file));
+          if (left)
+            next[kind as keyof MapEntries] = { ...next[kind as keyof MapEntries], [entry]: to };
+        }
+      const text = jsonText(next);
+      if (text !== readText(root, MAP_FILE)) real.push({ path: MAP_FILE, after: text });
+    }
+  }
+  return {
+    changes: real,
+    places,
+    notes,
+    kept,
+  };
+}

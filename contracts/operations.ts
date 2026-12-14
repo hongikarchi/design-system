@@ -40,9 +40,15 @@ export interface ProjectDetails extends Project {
   /** How many parts it has, and how many of them are used. */
   parts: { total: number; used: number };
   fonts: { name: string; path: string }[];
-  /** The preset and version it came from; null for one made otherwise. `id` and `name` are null when the version is
-      not one of a preset this program holds. */
-  preset: { id: string | null; name: string | null; version: string } | null;
+  /** The preset and version it came from; null for one made otherwise. `id` and `name` are null when no
+      preset this program holds ever had that version. */
+  preset: {
+    id: string | null;
+    name: string | null;
+    version: string;
+    /** Whether the preset now holds other content than the project took: `update_design_system` brings it. */
+    update: boolean;
+  } | null;
   /** Null when the project has no map. */
   map: MapEntries | null;
 }
@@ -128,8 +134,9 @@ export interface Note {
       project's own content stays where the preset's differs; `comes_with`: other parts the part needs; `link_fonts`: a
       page does not load this file yet; `not_brought`: values the preset declares under a condition, whose change there is
       left out; `placeholders_go`: the web template's placeholder values are taken away; `design_doc`: this document
-      still says that no design system is set; `other_version`: files the part reads, which the project took from
-      another version of the preset and which stay. */
+      still says that no design system is set; `removed`: what the project took out, left
+      out of a newer version; `dropped`: what a newer version of the preset no longer has and the project still uses, so
+      that it stays. */
   code:
     | 'css_only'
     | 'not_in_git'
@@ -139,7 +146,8 @@ export interface Note {
     | 'not_brought'
     | 'placeholders_go'
     | 'design_doc'
-    | 'other_version';
+    | 'removed'
+    | 'dropped';
   /** The sentence, in English, as an agent reads it. */
   message: string;
   /** What it names: values, files. */
@@ -155,6 +163,9 @@ export interface Preview {
   files: DiffFile[];
   /** What else changes, through references (`update_value`). */
   also: { values: string[]; parts: string[] };
+  /** Files the project changed itself, which stay (`update_design_system`): their lines go from the project's file to
+      the preset's. They are not written. */
+  kept?: DiffFile[];
   /** What the diff does not show. */
   notes: Note[];
 }
@@ -176,12 +187,20 @@ export interface PreviewPage {
   next: number | null;
 }
 /** The first step of a write as an agent gets it over MCP: told within a fixed size, whatever the change. */
-export interface PreviewSummary extends Omit<Preview, 'files' | 'notes'> {
+export interface PreviewSummary extends Omit<Preview, 'files' | 'kept' | 'notes'> {
   total: { files: number; added: number; changed: number; deleted: number; size: number };
-  /** Every changed and deleted file, and the new ones unless they are many. */
+  /** The files one by one; the new, the changed or the deleted ones only when they are not many. */
   files: FileSummary[];
-  /** The new files when they are many: by folder. */
-  folders: { path: string; files: number; lines: number; size: number }[];
+  /** The others, by folder; `lines` counts those that come and go. */
+  folders: {
+    path: string;
+    change: DiffFile['change'];
+    files: number;
+    lines: number;
+    size: number;
+  }[];
+  /** Files that stay as the project's: the diff goes from them to the preset's. Not written. */
+  kept?: FileSummary[];
   notes: string[];
   /** What of the change is not here and how to read it; null when all of it is. */
   left_out: string | null;
@@ -287,6 +306,8 @@ export type ErrorCode =
   | 'invalid_value'
   | 'in_use'
   | 'has_design_system'
+  | 'older_version'
+  | 'not_from_preset'
   | 'preview_required'
   | 'preview_unknown'
   | 'preview_stale'
@@ -367,6 +388,8 @@ export interface Operations {
   list_presets(): Promise<Preset[]>;
   get_preset(input: { preset: string }): Promise<PresetDetails>;
   create_design_system: Write<{ project: string; preset?: string }>;
+  /** `file` as in `create_part`. */
+  update_design_system: Write<{ project: string; preset: string; file?: string }>;
   list_code_values(input: { project: string }): Promise<{ values: CodeValue[]; skipped: string[] }>;
   list_code_parts(input: { project: string }): Promise<{ parts: CodePart[]; skipped: string[] }>;
   get_figma_variables(input: { project: string }): Promise<FigmaCollection[]>;

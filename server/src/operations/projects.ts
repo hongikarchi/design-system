@@ -2,7 +2,8 @@ import { z } from 'zod';
 import { groups, mapKinds, type Group } from '../../../contracts/operations.ts';
 import { refuse } from '../errors.ts';
 import { kindOf, readJson } from '../project/files.ts';
-import { presetAt } from '../preset/presets.ts';
+import { openPreset, presetOf } from '../preset/presets.ts';
+import { isBehind } from '../preset/update.ts';
 import { projectFiles } from '../project/git.ts';
 import { checkMap, MAP_FILE, RECORD_FILE, WEB_PLACES } from '../project/layout.ts';
 import { checkNotLinked, fontsOf, rootOf } from '../project/link.ts';
@@ -56,7 +57,7 @@ export const getProject = defineOperation({
     const count = (group: Group): number => values.filter((v) => v.group === group).length;
     const record = readJson(open.root, RECORD_FILE) as { source?: { commit?: unknown } } | null;
     const version = record?.source?.commit;
-    const from = typeof version === 'string' ? await presetAt(program.presets, version) : null;
+    const from = typeof version === 'string' ? await presetOf(program.presets, version) : null;
     return {
       ...(await describeProject(open)),
       value_files: layout.valueFiles,
@@ -68,7 +69,12 @@ export const getProject = defineOperation({
       fonts: fontsOf(places, await projectFiles(open.root)),
       preset:
         typeof version === 'string'
-          ? { id: from?.id ?? null, name: from?.name ?? null, version }
+          ? {
+              id: from?.id ?? null,
+              name: from?.name ?? null,
+              version,
+              update: from !== null && isBehind(open.root, openPreset(from)),
+            }
           : null,
       map: layout.map,
     };

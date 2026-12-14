@@ -38,7 +38,7 @@ test('a whole preset is told within a fixed size, and the rest is read file by f
     whole.files.length,
   );
   expect(told.folders.length).toBeLessThanOrEqual(NAMED);
-  expect(told.left_out).toMatch(/new files are told by folder only.*get_preview/);
+  expect(told.left_out).toMatch(/files are told by folder only.*get_preview/);
 
   const read = async (input: object) =>
     call('get_preview', { project: id, preview: whole.preview, ...input });

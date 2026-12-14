@@ -1,0 +1,308 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { expect, test } from 'vitest';
+import type { Note } from '../../contracts/operations.ts';
+import { git, read, write, codeOf, type Files } from './fixture.ts';
+import { FRESH, PRESET, setUp } from './preset-fixture.ts';
+
+/** The preset's next version: the repository of the preset moves on by one commit. */
+function release(root: string, files: Files, gone: string[] = []): string {
+  write(root, files);
+  for (const file of gone) fs.rmSync(path.join(root, file), { recursive: true });
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '-m', 'next');
+  return git(root, 'rev-parse', 'HEAD').trim();
+}
+const has = (root: string, file: string): boolean => fs.existsSync(path.join(root, file));
+const told = (notes: Note[]) => Object.fromEntries(notes.map(({ code, list }) => [code, list]));
+const UPDATE = { preset: 'small' };
+const VALUES = 'src/tokens/ui/values.css';
+const next = (changes: [string, string][]): string =>
+  changes.reduce((text, [from, to]) => {
+    if (!text.includes(from)) throw new Error(from);
+    return text.replace(from, to);
+  }, PRESET[VALUES] as string);
+
+/** A project that took the whole preset. */
+async function whole(files: Files = {}) {
+  const all = setUp({ ...FRESH, ...files });
+  await all.commit('create_design_system', UPDATE);
+  return all;
+}
+
+test('every file the project left as it was moves to the new version together', async () => {
+  const { root, presetRoot, version, read: ask, commit } = await whole();
+  expect(await ask('get_project')).toMatchObject({
+    preset: { id: 'small', version, update: false },
+  });
+  const now = release(presetRoot, {
+    [VALUES]: next([
+      ['#121212', '#0a0a0a'],
+      ['  --color-unused', '  --space-new: 4px;\n  --color-unused'],
+    ]),
+    'src/lib/ui/ui.css': '.ui-button { margin: var(--space-new); }\n',
+    'src/lib/ui/added.ts': 'export const added = 1;\n',
+    'src/components/button/Button.tsx': `import '../../lib/ui/ui.css';\nexport const Button = () => null;\n`,
+  });
+  expect(await ask('get_project')).toMatchObject({
+    preset: { id: 'small', version, update: true },
+  });
+  const { written, notes, kept } = await commit('update_design_system', UPDATE);
+  expect(written.sort()).toEqual([
+    'design-system.json',
+    'src/components/button/Button.tsx',
+    'src/lib/ui/added.ts',
+    'src/lib/ui/ui.css',
+    'src/tokens/tokens.ts',
+    VALUES,
+  ]);
+  expect([notes, kept]).toEqual([[], []]);
+  for (const file of [VALUES, 'src/lib/ui/ui.css', 'src/components/button/Button.tsx'])
+    expect(read(root, file)).toBe(read(presetRoot, file));
+  const record = JSON.parse(read(root, 'design-system.json'));
+  expect(record.source).toEqual({ commit: now, preset: 'small' });
+  expect(Object.values<object>(record.files).some((file) => 'commit' in file)).toBe(false);
+  expect(await ask('get_project')).toMatchObject({ preset: { version: now, update: false } });
+  expect((await commit('update_design_system', UPDATE)).written).toEqual([]);
+});
+
+test('a file the project changed stays, and the preview shows what the preset has instead', async () => {
+  const { root, id, presetRoot, version, read: ask, call, commit } = await whole();
+  const mine = `export const cx = (name: string): string => 'mine ' + name;\n`;
+  write(root, {
+    'src/lib/ui/cx.ts': mine,
+    'src/components/tag/Tag.tsx': 'export const Tag = 1;\n',
+  });
+  release(presetRoot, { 'src/lib/ui/cx.ts': 'the next one\n', 'src/lib/ui/ui.css': '.next {}\n' });
+  const { written, notes, kept, preview } = await commit('update_design_system', UPDATE);
+  expect(written.sort()).toEqual(['design-system.json', 'src/lib/ui/ui.css']);
+  expect(read(root, 'src/lib/ui/cx.ts')).toBe(mine);
+  // Tag.tsx is the project's too, but the preset did not change it: there is nothing to tell
+  expect(told(notes)).toEqual({ kept: ['src/lib/ui/cx.ts'] });
+  expect(kept!.map((file) => file.path)).toEqual(['src/lib/ui/cx.ts']);
+  expect(kept![0]!.lines.filter((line) => line.kind !== 'gap').map((line) => line.text)).toEqual([
+    mine.trimEnd(),
+    'the next one',
+  ]);
+  const page = await call('get_preview', { project: id, preview, path: 'src/lib/ui/cx.ts' });
+  expect(page.lines).toEqual(kept![0]!.lines);
+  // its record stays at the version it was taken at, so that the next update knows it as changed again
+  const record = JSON.parse(read(root, 'design-system.json'));
+  expect(record.files['src/lib/ui/cx.ts'].commit).toBe(version);
+  expect(await ask('get_project')).toMatchObject({ preset: { update: false } });
+});
+
+test('values the project re-pointed stay in the new version of their file', async () => {
+  const { root, presetRoot, commit } = await whole();
+  await commit('update_value', {
+    changes: [
+      { name: '--raw-ink', value: '#2f5aa8' },
+      { name: '--color-ink', value: 'var(--raw-ink)', theme: 'dark' },
+    ],
+  });
+  write(root, {
+    [VALUES]: read(root, VALUES).replace('  --raw-paper', '  --color-own: #010203;\n  --raw-paper'),
+  });
+  release(presetRoot, {
+    [VALUES]: next([
+      ['#121212', '#0a0a0a'],
+      ['#fafaf8', '#ffffff'],
+      ['  --color-unused', '  --space-new: 4px;\n  --color-unused'],
+    ]),
+  });
+  const { notes } = await commit('update_design_system', UPDATE);
+  const css = read(root, VALUES);
+  expect(css).toContain('--raw-ink: #2f5aa8;');
+  expect(css).toContain('--raw-paper: #ffffff;');
+  expect(css).toContain('--space-new: 4px;');
+  expect(css).toContain('--color-own: #010203;');
+  expect(read(root, 'src/tokens/ui/dark.css')).toContain('--color-ink: var(--raw-ink);');
+  expect(told(notes)).toEqual({ kept: ['--raw-ink'] });
+  expect(notes[0]!.message).toContain("--raw-ink (#2f5aa8; the preset's is now #0a0a0a)");
+  // and through the next version as well
+  release(presetRoot, {
+    [VALUES]: next([
+      ['#121212', '#0a0a0a'],
+      ['#fafaf8', '#eeeeee'],
+    ]),
+  });
+  await commit('update_design_system', UPDATE);
+  expect(read(root, VALUES)).toContain('--raw-ink: #2f5aa8;');
+  expect(read(root, VALUES)).toContain('--raw-paper: #eeeeee;');
+});
+
+test('a value file changed beyond its values stays whole, and the parts get the values they lack', async () => {
+  const { root, presetRoot, commit } = await whole();
+  const mine = read(root, VALUES) + '.own { color: red; }\n';
+  write(root, { [VALUES]: mine });
+  release(presetRoot, {
+    [VALUES]: next([['  --color-unused', '  --space-new: 4px;\n  --color-unused']]),
+    'src/lib/ui/ui.css': '.ui-button { margin: var(--space-new); }\n',
+  });
+  const { notes } = await commit('update_design_system', UPDATE);
+  expect(read(root, VALUES)).toBe(mine);
+  expect(told(notes)).toEqual({ kept: [VALUES] });
+  expect(read(root, 'src/tokens/tokens.css')).toContain('--space-new: 4px;');
+});
+
+test('what the preset dropped goes, unless the project uses or changed it', async () => {
+  const {
+    root,
+    presetRoot,
+    read: ask,
+    commit,
+  } = await whole({
+    'src/pages/Home.tsx': `import { Tag } from '../components/tag/Tag';\nexport const Home = () => <Tag style={{ color: 'var(--color-unused)' }} />;\n`,
+  });
+  write(root, { 'public/images/brand/mark.png': 'mine' });
+  const map = JSON.parse(PRESET['design-system.map.json'] as string);
+  delete map.components['src/components/tag'];
+  delete map.components['src/components/mark'];
+  delete map.images;
+  release(
+    presetRoot,
+    {
+      'design-system.map.json': JSON.stringify(map),
+      [VALUES]: next([['  --color-unused: #ff0000;\n', '']]),
+    },
+    ['src/components/tag', 'src/components/mark', 'public/images'],
+  );
+  const { files, notes } = await commit('update_design_system', UPDATE);
+  expect(files.filter((file) => file.change === 'deleted').map((file) => file.path)).toEqual([
+    'src/components/mark/Mark.tsx',
+  ]);
+  expect(has(root, 'src/components/tag/Tag.tsx')).toBe(true);
+  expect(read(root, 'public/images/brand/mark.png')).toBe('mine');
+  expect(read(root, 'src/tokens/tokens.css')).toContain('--color-unused: #ff0000;');
+  expect(told(notes)).toEqual({
+    dropped: ['public/images/brand/mark.png', 'src/components/tag/Tag.tsx', '--color-unused'],
+  });
+  const record = JSON.parse(read(root, 'design-system.json'));
+  expect(record.map.components).toEqual({
+    'src/components/button': 'button',
+    'src/components/tag': 'tag',
+  });
+  expect(await ask('get_project')).toMatchObject({ preset: { update: false } });
+  // once nothing uses it any more, the next update takes it away
+  write(root, { 'src/pages/Home.tsx': 'export const Home = () => null;\n' });
+  await commit('update_design_system', UPDATE);
+  expect(has(root, 'src/components/tag')).toBe(false);
+});
+
+test('a part the preset renamed comes under its new name', async () => {
+  const { root, presetRoot, commit } = await whole();
+  const map = JSON.parse(PRESET['design-system.map.json'] as string);
+  delete map.components['src/components/mark'];
+  map.components['src/components/brand-mark'] = 'brand-mark';
+  release(
+    presetRoot,
+    {
+      'design-system.map.json': JSON.stringify(map),
+      'src/components/brand-mark/BrandMark.tsx': PRESET['src/components/mark/Mark.tsx']!,
+      'src/components/brand-mark/BrandMark.css': '.mark {}\n',
+    },
+    ['src/components/mark'],
+  );
+  await commit('update_design_system', UPDATE);
+  expect(has(root, 'src/components/mark')).toBe(false);
+  expect(has(root, 'src/components/brand-mark/BrandMark.css')).toBe(true);
+});
+
+test('parts the project took out stay out, new ones are not pushed, and one that is needed comes', async () => {
+  const { root, presetRoot, commit, preview } = await whole();
+  await commit('delete_part', { part: 'mark' });
+  fs.rmSync(path.join(root, 'src/components/tag'), { recursive: true });
+  const map = JSON.parse(PRESET['design-system.map.json'] as string);
+  map.components['src/components/chip'] = 'chip';
+  map.components['src/components/dot'] = 'dot';
+  release(presetRoot, {
+    'design-system.map.json': JSON.stringify(map),
+    'src/components/mark/Mark.tsx': 'newer\n',
+    'src/components/tag/Tag.tsx': 'newer\n',
+    'src/components/chip/Chip.tsx': `import '../../lib/ui/ui.css';\nexport const Chip = 1;\n`,
+    'src/components/dot/Dot.tsx': 'export const Dot = 1;\n',
+    'src/lib/ui/ui.css': '.next {}\n',
+    'src/components/button/Button.tsx': `import '../dot/Dot';\nexport const Button = 1;\n`,
+  });
+  expect(await codeOf(() => preview('create_part', { ...UPDATE, part: 'chip' }))).toBe(
+    'older_version',
+  );
+  const { notes } = await commit('update_design_system', UPDATE);
+  expect(told(notes)).toEqual({ comes_with: ['dot'], removed: ['tag'] });
+  for (const gone of ['mark', 'tag', 'chip'])
+    expect(has(root, `src/components/${gone}`)).toBe(false);
+  expect(has(root, 'src/components/dot/Dot.tsx')).toBe(true);
+  await commit('create_part', { ...UPDATE, part: 'chip' });
+  expect(has(root, 'src/components/chip/Chip.tsx')).toBe(true);
+});
+
+test('a project that took single parts gets the new values too, but for those it changed', async () => {
+  const { root, presetRoot, commit } = setUp();
+  await commit('create_design_system', {});
+  await commit('create_value', { name: '--color-mine', value: '#010203', group: 'color' });
+  await commit('create_part', { ...UPDATE, part: 'button' });
+  await commit('update_value', { changes: [{ name: '--raw-paper', value: '#333333' }] });
+  release(presetRoot, {
+    [VALUES]: next([
+      ['#121212', '#0a0a0a'],
+      ['#fafaf8', '#ffffff'],
+      ['  --color-unused', '  --space-new: 4px;\n  --color-unused'],
+    ]),
+    'src/tokens/ui/dark.css': `:root[data-theme='dark'],\n:root[data-mode='dark'] {\n  --color-line: var(--raw-paper);\n}\n`,
+    'src/lib/ui/ui.css': `${PRESET['src/lib/ui/ui.css'] as string}.x { margin: var(--space-new); }\n`,
+  });
+  const { notes } = await commit('update_design_system', UPDATE);
+  const css = read(root, 'src/tokens/tokens.css');
+  expect(css).toContain('--raw-ink: #0a0a0a;');
+  expect(css).toContain('--raw-paper: #333333;');
+  expect(css).toContain('--color-mine: #010203;');
+  expect(css).toContain('--space-new: 4px;');
+  const dark = css.slice(css.indexOf('[data-theme'));
+  expect(dark).toContain('--color-line: var(--raw-paper);');
+  expect(dark).not.toContain('--color-ink');
+  expect(told(notes)).toEqual({ kept: ['--raw-paper'] });
+  const mirror = read(root, 'src/tokens/tokens.ts');
+  expect(mirror).toContain(`ink: '#0a0a0a'`);
+  expect(mirror).toContain('new: 4');
+});
+
+test('an update writes all or nothing, and one broken off in the middle is finished by the next', async () => {
+  const { root, presetRoot, version, preview, commit, call, id } = await whole();
+  release(presetRoot, { 'src/lib/ui/ui.css': '.next {}\n', 'src/lib/ui/zz.ts': 'zz\n' });
+  const { preview: first } = await preview('update_design_system', UPDATE);
+  // a folder stands where a new file should go
+  fs.mkdirSync(path.join(root, 'src/lib/ui/zz.ts/held'), { recursive: true });
+  expect(
+    await codeOf(() => call('update_design_system', { project: id, ...UPDATE, preview: first })),
+  ).toBe('write_failed');
+  expect(read(root, 'src/lib/ui/ui.css')).toBe(PRESET['src/lib/ui/ui.css']);
+  expect(JSON.parse(read(root, 'design-system.json')).source.commit).toBe(version);
+  fs.rmSync(path.join(root, 'src/lib/ui/zz.ts'), { recursive: true });
+  write(root, { 'src/lib/ui/ui.css': '.next {}\n' });
+  const { notes } = await commit('update_design_system', UPDATE);
+  expect(notes).toEqual([]);
+  expect(read(root, 'src/lib/ui/zz.ts')).toBe('zz\n');
+});
+
+test('without the old version at hand every value in doubt stays, and nothing breaks', async () => {
+  const { root, presetRoot, commit } = await whole();
+  await commit('update_value', { changes: [{ name: '--raw-ink', value: '#2f5aa8' }] });
+  const record = JSON.parse(read(root, 'design-system.json'));
+  record.source.commit = '0'.repeat(40);
+  write(root, { 'design-system.json': JSON.stringify(record) });
+  release(presetRoot, {
+    [VALUES]: next([['#121212', '#0a0a0a']]),
+    'src/lib/ui/ui.css': '.next {}\n',
+  });
+  const { notes } = await commit('update_design_system', UPDATE);
+  expect(told(notes)).toEqual({ kept: [VALUES] });
+  expect(read(root, VALUES)).toContain('--raw-ink: #2f5aa8;');
+  expect(read(root, 'src/lib/ui/ui.css')).toBe('.next {}\n');
+});
+
+test('a project that took nothing from a preset is refused', async () => {
+  const { preview, commit } = setUp();
+  expect(await codeOf(() => preview('update_design_system', UPDATE))).toBe('no_layout');
+  await commit('create_design_system', {});
+  expect(await codeOf(() => preview('update_design_system', UPDATE))).toBe('not_from_preset');
+});

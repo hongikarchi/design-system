@@ -45,6 +45,8 @@ const merged = (map: Entries, added: Entries): Entries => {
 
 interface Source {
   commit: string;
+  /** The preset's id; code-manager's command does not know it. */
+  preset?: string;
   uncommitted?: boolean;
 }
 /** The record with what was taken from a preset added. The version a file was taken at is the record's own, or the
@@ -53,10 +55,12 @@ export function recordWith(
   root: string,
   {
     commit,
+    preset,
     uncommitted,
     map,
     files,
   }: {
+    preset: string;
     commit: string;
     /** Whether a file was taken as it stood, not as that commit has it. */
     uncommitted: boolean;
@@ -69,11 +73,12 @@ export function recordWith(
     map?: Entries;
     files?: Record<string, object>;
   } | null;
-  const now: Source = { commit, ...(uncommitted ? { uncommitted } : {}) };
+  const taken = { commit, ...(uncommitted ? { uncommitted } : {}) };
+  const now: Source = { ...taken, preset };
   const source = record?.source ?? now;
   const same = source.commit === commit;
   const added = Object.fromEntries(
-    Object.entries(files).map(([to, file]) => [to, same ? file : { ...file, ...now }]),
+    Object.entries(files).map(([to, file]) => [to, same ? file : { ...file, ...taken }]),
   );
   const all = Object.entries({ ...record?.files, ...added });
   return jsonText({
@@ -83,6 +88,26 @@ export function recordWith(
     map: merged(record?.map ?? {}, map),
     files: Object.fromEntries(all.sort(([a], [b]) => a.localeCompare(b, 'en'))),
   });
+}
+
+/** One file the record tells of. */
+export interface RecordedFile {
+  from: string;
+  sha256: string;
+  /** Of the version it was taken at, when that is not the record's. */
+  commit?: string;
+  uncommitted?: boolean;
+}
+export interface DesignRecord {
+  source: Source;
+  map: Entries;
+  files: Record<string, RecordedFile>;
+}
+/** What a project took from a preset; null when it took nothing, or the record does not say what. */
+export function readRecord(root: string): DesignRecord | null {
+  const json = readJson(root, RECORD_FILE) as Partial<DesignRecord> | null;
+  if (!json?.source?.commit || !json.files || !Object.keys(json.files).length) return null;
+  return { ...json, source: json.source, files: json.files, map: json.map ?? {} };
 }
 
 /** The project's own map with entries added. */

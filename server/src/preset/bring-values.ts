@@ -1,36 +1,43 @@
 import { readCss, splitSelectors } from '../project/css.ts';
 import { applyEdits } from '../project/edit-css.ts';
 import { readText } from '../project/files.ts';
-import type { ReadValue, ValueFile } from '../project/values.ts';
+import type { Found, ReadValue, ValueFile } from '../project/values.ts';
 
 interface Rule {
   selector: string;
   lines: string[];
 }
 
-/** The declarations of the values as their files write them, by the selector they stand under. */
-function rulesOf(presetRoot: string, values: ReadValue[]): { rules: Rule[]; left: string[] } {
-  const texts = new Map<string, string>();
+/** The declarations of a value that hold: at the root and under each theme. */
+export const holding = ({ atRoot, atThemes }: ReadValue): Found[] => [
+  ...atRoot.slice(-1),
+  ...[...atThemes.values()].map((all) => all.at(-1)!),
+];
+
+/** Declarations as their files write them, by the selector they stand under. */
+function rulesOf(
+  textOf: (file: string) => string,
+  declarations: Found[],
+): { rules: Rule[]; left: string[] } {
   const rules = new Map<string, Rule>();
   const left = new Set<string>();
-  for (const { name, atRoot, atThemes } of values)
-    for (const d of [...atRoot.slice(-1), ...[...atThemes.values()].map((all) => all.at(-1)!)]) {
-      if (d.selector.startsWith('@')) {
-        left.add(name);
-        continue;
-      }
-      const text = texts.get(d.file) ?? readText(presetRoot, d.file)!;
-      texts.set(d.file, text);
-      const rule = rules.get(d.selector) ?? { selector: d.selector, lines: [] };
-      rules.set(d.selector, rule);
-      // a number kept as written stays kept in the project
-      if (/\/\*\s*prettier-ignore\s*\*\/\s*$/.test(text.slice(0, d.start)))
-        rule.lines.push('/* prettier-ignore */');
-      // a value put over several lines for a comment beside it stands on one again, where it fits
-      const short = `${name}: ${d.value.replace(/\(\s+/g, '(').replace(/\s+\)/g, ')')};`;
-      const own = text.slice(d.valueStart, d.valueEnd);
-      rule.lines.push(own.includes('\n') && short.length < 98 ? short : `${name}: ${own};`);
+  for (const d of declarations) {
+    const { name } = d;
+    if (d.selector.startsWith('@')) {
+      left.add(name);
+      continue;
     }
+    const text = textOf(d.file);
+    const rule = rules.get(d.selector) ?? { selector: d.selector, lines: [] };
+    rules.set(d.selector, rule);
+    // a number kept as written stays kept in the project
+    if (/\/\*\s*prettier-ignore\s*\*\/\s*$/.test(text.slice(0, d.start)))
+      rule.lines.push('/* prettier-ignore */');
+    // a value put over several lines for a comment beside it stands on one again, where it fits
+    const short = `${name}: ${d.value.replace(/\(\s+/g, '(').replace(/\s+\)/g, ')')};`;
+    const own = text.slice(d.valueStart, d.valueEnd);
+    rule.lines.push(own.includes('\n') && short.length < 98 ? short : `${name}: ${own};`);
+  }
   // the root first: a theme must come after what it changes
   const list = [...rules.values()];
   const root = (rule: Rule): number => (rule.selector === ':root' ? 0 : 1);
@@ -45,7 +52,16 @@ export function bringValues(
   presetRoot: string,
   values: ReadValue[],
 ): { text: string; left: string[] } {
-  const { rules, left } = rulesOf(presetRoot, values);
+  return addRules(file, (from) => readText(presetRoot, from)!, values.flatMap(holding));
+}
+
+/** The same of any declarations; `textOf` gives the text of the file each stands in. */
+export function addRules(
+  file: ValueFile,
+  textOf: (file: string) => string,
+  declarations: Found[],
+): { text: string; left: string[] } {
+  const { rules, left } = rulesOf(textOf, declarations);
   const eol = file.text.includes('\r\n') ? '\r\n' : '\n';
   let { text } = file;
   for (const { selector, lines } of rules) {

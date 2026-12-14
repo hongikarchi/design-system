@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Preset } from '../../../contracts/operations.ts';
 import { planEmpty, planPart, planWhole } from '../preset/plans.ts';
+import { planUpdate } from '../preset/update.ts';
 import { findPreset, itemsOf, openPreset, versionOf, type OpenPreset } from '../preset/presets.ts';
 import { readValueFiles, readValues } from '../project/values.ts';
 import { defineOperation, defineWrite } from './registry.ts';
@@ -44,7 +45,7 @@ export const getPreset = defineOperation({
 export const createPart = defineWrite({
   name: 'create_part',
   description:
-    "Adds a part of a preset to a project, with what it needs and the project lacks: the parts it imports, the values it uses, its fonts and pictures. What the project has already is kept, and the preview's notes say where it differs. Call get_preset for the part's id. A project with no design system needs create_design_system first.",
+    "Adds a part of a preset to a project, with what it needs and the project lacks: the parts it imports, the values it uses, its fonts and pictures. What the project has already is kept, and the preview's notes say where it differs. Refuses when the project took another version of the preset and the part would not fit (older_version): update_design_system first. Call get_preset for the part's id. A project with no design system needs create_design_system first.",
   input: {
     preset,
     part: z.string().describe("The part's id, as get_preset gives it."),
@@ -61,6 +62,22 @@ export const createPart = defineWrite({
       input.part,
       input.file,
     ),
+});
+
+export const updateDesignSystem = defineWrite({
+  name: 'update_design_system',
+  description:
+    "Brings a preset's version of now into a project that took an earlier one (get_project says so with `preset.update`): every file the project has not changed, its new files, and the values it left as they came, all in one write. What the project changed stays, and `kept` shows how the preset's differs; parts it took out stay out, and new parts come with create_part.",
+  input: {
+    preset,
+    file: z
+      .string()
+      .optional()
+      .describe('The value file new values go into, when the project has several.'),
+  },
+  subject: (input) => input.preset,
+  plan: (open, input, { program }) =>
+    planUpdate(open.layout(), openPreset(findPreset(program.presets, input.preset)), input.file),
 });
 
 export const createDesignSystem = defineWrite({
