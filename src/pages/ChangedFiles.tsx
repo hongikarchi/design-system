@@ -27,7 +27,10 @@ function Folded({ file, name, of }: { file: DiffFile; name: string; of: Change }
   const [page, setPage] = useState<{ lines: DiffLine[]; next: number | null } | undefined>(
     file.left_out ? undefined : { lines: shown(file).lines, next: null },
   );
-  const count = file.left_out ?? file.lines.filter((l) => /^(add|del)$/.test(l.kind)).length;
+  const left = file.left_out_counts;
+  const count = left
+    ? left.added + left.removed
+    : file.lines.filter((l) => /^(add|del)$/.test(l.kind)).length;
   const [error, setError] = useState<ApiError>();
   const read = async () => {
     setError(undefined);

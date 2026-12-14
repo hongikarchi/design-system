@@ -14,7 +14,7 @@ import { RECORD_FILE, WEB_PLACES, WEB_VALUES, type ProjectLayout } from '../proj
 import { recordWith } from '../project/record.ts';
 import type { ValueFile } from '../project/values.ts';
 import type { Change } from '../write/writes.ts';
-import { isLoaded } from './load-fonts.ts';
+import { isLoaded, loadedTwice } from './load-fonts.ts';
 import { versionOf, type OpenPreset, type Sent } from './presets.ts';
 
 /* What every write of a preset's content has in common: the files that go into the project and what is written down of
@@ -133,6 +133,24 @@ export const linkFonts = (sheets: string[]): Note[] =>
         ),
       ]
     : [];
+
+/** Which line goes is the project's to choose: the program writes no page. */
+export async function fontsTwice(
+  root: string,
+  preset: OpenPreset,
+  changes: Map<string, Change>,
+): Promise<Note[]> {
+  const where = await loadedTwice(root, preset, changes);
+  return where.length
+    ? [
+        note(
+          'fonts_twice',
+          `The same fonts are loaded more than once: ${where.join(', ')}. Keep one of these lines and take the others out.`,
+          where,
+        ),
+      ]
+    : [];
+}
 
 /** The entries of a preset's map that bring these files. */
 export function entriesOf(preset: OpenPreset, files: Sent[]): Partial<MapEntries> {

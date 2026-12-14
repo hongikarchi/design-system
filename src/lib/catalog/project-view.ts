@@ -123,6 +123,15 @@ export function headHTML(): string {
     }</div></span>`;
 }
 
+/** The parts a newer version has that do not come by themselves, by name; of many, the first ones. */
+const newPartsLine = (ids: string[]): string => {
+  const named = ids.slice(0, 6).map((id) => UI.items.get(id)?.ko ?? id);
+  const more = ids.length - named.length;
+  return ids.length
+    ? `<p class="proj__line" data-new-parts>새 부품 ${ids.length}개: ${esc(named.join(', '))}${more ? ` 외 ${more}개` : ''}. 새 판을 받은 뒤 카드를 골라 추가합니다.</p>`
+    : '';
+};
+
 /** 개요: the project at a glance, beside the cards. */
 export function overviewHTML(): string {
   const { project, details, values, parts } = getSession().open!;
@@ -171,7 +180,7 @@ export function overviewHTML(): string {
         ? block(
             '프리셋에 새 판이 있습니다',
             null,
-            `<div class="proj__acts">${button('data-preset-update', { label: '새 판 받기' })}</div>`,
+            `${newPartsLine(preset.new_parts)}<div class="proj__acts">${button('data-preset-update', { label: '새 판 받기' })}</div>`,
           )
         : ''
     }

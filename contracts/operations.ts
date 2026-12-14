@@ -48,6 +48,9 @@ export interface ProjectDetails extends Project {
     version: string;
     /** Whether the preset now holds other content than the project took: `update_design_system` brings it. */
     update: boolean;
+    /** The parts it offers now and did not at the version the project took, which the project does not have: an update
+        does not bring them, `create_part` adds one. Only while there is an update. */
+    new_parts: string[];
   } | null;
   /** Null when the project has no map. */
   map: MapEntries | null;
@@ -126,6 +129,8 @@ export interface DiffFile {
   size?: number;
   /** How many lines are not in `lines`: a change of many files names its wholly new and deleted ones without them. */
   left_out?: number;
+  /** Of those left out, how many come and how many go; the rest are kept ones around them. */
+  left_out_counts?: { added: number; removed: number };
   lines: DiffLine[];
 }
 /** Something a person should know of a write that its diff does not show. */
@@ -136,7 +141,8 @@ export interface Note {
       left out; `placeholders_go`: the web template's placeholder values are taken away; `design_doc`: this document
       still says that no design system is set; `removed`: what the project took out, left
       out of a newer version; `dropped`: what a newer version of the preset no longer has and the project still uses, so
-      that it stays. */
+      that it stays; `new_parts`: parts a newer version of the preset has that do not come by themselves; `fonts_twice`:
+      the lines of the project, as `file:line`, that each load the same fonts once this is written. */
   code:
     | 'css_only'
     | 'not_in_git'
@@ -147,7 +153,9 @@ export interface Note {
     | 'placeholders_go'
     | 'design_doc'
     | 'removed'
-    | 'dropped';
+    | 'dropped'
+    | 'new_parts'
+    | 'fonts_twice';
   /** The sentence, in English, as an agent reads it. */
   message: string;
   /** What it names: values, files. */
@@ -170,7 +178,7 @@ export interface Preview {
   notes: Note[];
 }
 /** A file of a change told without its lines: how many come and go. */
-export interface FileSummary extends Omit<DiffFile, 'lines' | 'left_out'> {
+export interface FileSummary extends Omit<DiffFile, 'lines' | 'left_out' | 'left_out_counts'> {
   added: number;
   removed: number;
   /** Its diff as text, where a summary shows it. */

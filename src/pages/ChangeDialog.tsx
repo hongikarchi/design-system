@@ -11,7 +11,7 @@ import { Select } from '../components/select/Select';
 import { Skeleton } from '../components/skeleton/Skeleton';
 import { Tag } from '../components/tag/Tag';
 import type { WriteAsk } from '../lib/catalog/project-view';
-import type { ApiError, Preview } from '../lib/program/api';
+import type { ApiError, Note, Preview } from '../lib/program/api';
 import { asApiError, getSession, readAgain } from '../lib/program/session';
 import { noteWords } from '../lib/program/words';
 import { UI } from '../lib/ui/ui';
@@ -79,6 +79,11 @@ export default function ChangeDialog({
       setError(asApiError(e));
     }
   };
+  /* what a person has to do, or would miss under many files, stands before them; the other notes under them */
+  const noteOf = (code: Note['code']) => preview?.notes.find((note) => note.code === code);
+  const twice = noteOf('fonts_twice');
+  const fresh = noteOf('new_parts');
+  const others = preview?.notes.filter((note) => note !== twice && note !== fresh) ?? [];
   const lead = (to: () => void) => () => {
     done(false);
     to();
@@ -214,6 +219,19 @@ export default function ChangeDialog({
         </>
       ) : preview ? (
         <>
+          {twice && (
+            <Banner type="warn" ground="tinted" hasAction="false" detail={twice.list.join(', ')}>
+              {noteWords({ ...twice, list: [] })}
+            </Banner>
+          )}
+          {fresh && (
+            <>
+              <Divider type="label">새 부품 {fresh.list.length}</Divider>
+              <p className="screen__note" data-new-parts>
+                {noteWords({ ...fresh, list: fresh.list.map(partName) })}
+              </p>
+            </>
+          )}
           {!!preview.kept?.length && (
             <>
               <Divider type="label">그대로 두는 파일 {preview.kept.length}</Divider>
@@ -225,7 +243,7 @@ export default function ChangeDialog({
           )}
           <Divider type="label">바뀌는 파일 {preview.files.length}</Divider>
           <ChangedFiles files={preview.files} of={of} />
-          {preview.notes.map((note, i) => (
+          {others.map((note, i) => (
             <p key={i} className="screen__note">
               {noteWords(note)}
             </p>

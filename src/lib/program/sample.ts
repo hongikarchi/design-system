@@ -692,6 +692,7 @@ const delete_part = write<{ project: string; part: string }>('delete_part', (inp
 /* the sample's project has the preset's version of now, except in the situation `newer`, until it is brought */
 let brought = false;
 const older = () => is('newer') && !brought;
+const newOnes = ['stat-row', 'person', 'side-nav', 'page-header', 'detail-panel'];
 const update_design_system = write<{ project: string; preset: string; file?: string }>(
   'update_design_system',
   (input) => {
@@ -728,7 +729,17 @@ const update_design_system = write<{ project: string; preset: string; file?: str
       kept: older()
         ? [line('src/components/card/Card.tsx', 21, '  padded = false,', '  padded = true,')]
         : undefined,
-      notes: older() ? [{ code: 'removed', message: '', list: ['src/components/toast'] }] : [],
+      notes: older()
+        ? [
+            { code: 'removed', message: '', list: ['src/components/toast'] },
+            { code: 'new_parts', message: '', list: newOnes },
+            {
+              code: 'fonts_twice',
+              message: '',
+              list: ['index.html:8', 'src/tokens/tokens.css:6'],
+            },
+          ]
+        : [],
       apply: () => {
         brought = true;
       },
@@ -916,6 +927,7 @@ export const sampleApi: Api = {
             name: preset.name,
             version: older() ? '9c1f2e0' : preset.version,
             update: older(),
+            new_parts: older() ? newOnes : [],
           }
         : null,
       map: h.map,

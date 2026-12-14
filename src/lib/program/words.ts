@@ -67,7 +67,9 @@ const notes: Record<Note['code'], string> = {
   design_doc: '문서에 아직 디자인 시스템이 없다고 적혀 있습니다. 그 줄을 고치세요',
   removed: '프로젝트가 지운 것이라 다시 넣지 않습니다',
   dropped: '프리셋의 새 판에는 없지만 프로젝트가 쓰거나 고쳐서 그대로 둡니다',
+  new_parts: '저절로 들어오지 않습니다. 새 판을 받은 뒤 부품 화면에서 카드를 골라 추가하세요',
+  fonts_twice: '같은 글꼴을 두 번 불러오게 됩니다. 아래에서 한 줄만 남기고 지우세요',
 };
 /** What a note of a preview says on the screen. */
 export const noteWords = ({ code, list, message }: Note): string =>
-  code in notes ? `${notes[code]}: ${list.join(', ')}` : message;
+  code in notes ? [notes[code], list.join(', ')].filter(Boolean).join(': ') : message;

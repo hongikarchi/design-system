@@ -65,6 +65,7 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
   - A part lands where the web template has it (`src/components/<name>/`, `src/lib/<name>/`, fonts and pictures under `public/`), in a mapped project as well, since the parts find each other by those paths; its entries are then added to the project's `design-system.map.json`.
   - The fonts are loaded without a hand edit: where nothing of the project loads their stylesheet yet, the value file the part's values go into imports it by its served address (`@import '/fonts/fonts.css'`, before every rule), and the first preset's `src/tokens/tokens.css` does so itself. This holds in a project built by Vite, which the web template is; its build then holds the font files twice, once as served and once for the stylesheet, and a page loads one of them. In another project it is a note of the preview.
   - When the project took another version of the preset and a file the part reads differs between the two, `create_part` is refused (`older_version`, naming the files): the part would lack its look or fail its test. `update_design_system` comes first. A file the part reads that the project changed itself stays, and a note names it.
+  - What loads the same fonts twice on a page is named in a note, by file and line, for `update_design_system`, `create_part` and `create_design_system`: a link of a page, an import of a stylesheet or a script, whether of the preset's stylesheet, of a package or of a font service, or a declaration of the project's own. Which line goes is the project's to choose.
   - What lies outside the places of a design system is not written: that `docs/DESIGN.md` still says no design system is set is a note of the preview.
 - A preset's parts are what its map names under `components` and `lib` ("Values and parts"). In the first preset these are one part per React component (`src/components/<name>/`, ADR-005) and the four systems of `src/lib/` (`ui`, `drawing`, `layout`, `templates`), which are taken whole. A map may also send single files of a `lib` folder (the first preset's `src/lib/catalog/markup.*`, which the components' tests read): they come with the parts that import them and are not offered as a part. A preset may also carry its catalogue (the first preset's `src/lib/catalog/catalog.json`): per item, its system, its kind, its variants and its markup. `get_preset` returns it with the parts, and says for each item which part brings it: its own component, or the system it belongs to.
 - Making a new preset and sharing it between PCs are not specified: issue #56.
@@ -77,7 +78,7 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 |---|---|
 | A file the project has not changed (its hash is the recorded one) | moves to the new version |
 | A new file of a part, or of a folder of values, fonts or pictures, the project has | comes |
-| A new part | does not come by itself; `create_part` adds it. One that the new version of a part in the project needs comes with it |
+| A new part | does not come by itself; `create_part` adds it. `get_project` (`preset.new_parts`) and a note of the preview name those the project does not have. One that the new version of a part in the project needs comes with it |
 | A file the project changed | stays; `kept` in the preview holds its difference from the preset's, which is shown and not written. Nothing is told when the preset did not change it since |
 | A value file in which the project changed values only | moves to the new version with the project's values put back in, those it added too. A value the preset changed as well is named in a note with both contents. A value the project deleted from such a file comes back |
 | A value file changed in more than its values | stays like any changed file; values the parts need and the project lacks go where a new value goes |
@@ -242,6 +243,7 @@ Every write made on the screen passes through this one dialog, in the two steps 
 | `preview_stale` | the files that changed since (the error names them), and 다시 미리보기; the old diff cannot be written |
 | `preview_unknown` (the dialog was left open past the 10 minutes a preview is held) | that the preview expired, with 다시 미리보기 |
 | Any other error | its sentence; nothing was written, since a write is all or nothing |
+| Fonts loaded twice, new parts (`fonts_twice`, `new_parts`) | before the files, since many files would hide them: the first as a tinted banner with the lines, the second by the parts' names |
 | Another change it names (`notes`) | a sentence each, under the diff |
 | Written | the dialog closes, a short notice says how many files were written, and the screen shows the new state |
 
@@ -264,7 +266,7 @@ The whole tree (전체) with nothing chosen.
 
 - **Leads:** the cards of 부품, each part by its own look, and under them the project's values (`get_project`, PRD **See**).
 - **Next, in the right column:** how many parts the project has, used and not used; its values by group, with their counts; its fonts.
-- **Small print:** the layout, the root, the value file, and the preset and version the design system came from. When the preset holds newer content (`preset.update`), it says so beside the version, with 새 판 받기 (`update_design_system`, through the change dialog, which shows what stays as the project's before what changes).
+- **Small print:** the layout, the root, the value file, and the preset and version the design system came from. When the preset holds newer content (`preset.update`), it says so beside the version, names the parts that are new in it, and offers 새 판 받기 (`update_design_system`, through the change dialog, which shows what stays as the project's before what changes).
 - **On press:** a card opens its part; a group opens 값 at that group's first value.
 - **No design system:** a notice that values and parts cannot be changed yet, with the four ways in: 대응 파일 만들기 (opens 대응 파일), 프리셋으로 시작 (전체 적용: `create_design_system` with the preset, through the change dialog), 빈 디자인 시스템 만들기 (`create_design_system` without a preset, through the change dialog) and 코드에서 찾기.
 - **Left out:** where each value is declared (값) and what uses each part (부품).
