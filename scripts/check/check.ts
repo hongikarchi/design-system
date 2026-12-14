@@ -168,6 +168,8 @@ async function main(): Promise<number> {
   page.on('pageerror', (e) => logs.push(`pageerror: ${String(e.message ?? e)}`));
   await page.goto(url);
   await page.waitForTimeout(700);
+  // set on the root, as the menu offers only light and dark: `sample` is there for the checks
+  if (a.theme) await page.evaluate(`document.documentElement.dataset.theme = '${a.theme}'`);
   const res: CheckResult = await page.evaluate(call(CHECK));
   const missing = logs.filter((l) => l.includes('ERR_FILE_NOT_FOUND'));
   const real = logs.filter((l) => !l.includes('ERR_FILE_NOT_FOUND'));

@@ -470,12 +470,21 @@
   transition: background var(--motion-fast);
 }
 .ui-split-view__divider:hover,
-.ui-split-view[data-drag='true'] .ui-split-view__divider {
+.ui-split-view__divider[data-drag='true'] {
   background: var(--color-line);
 }
 .ui-split-view__divider:focus-visible {
   outline-offset: 0;
   background: var(--color-line);
+}
+/* under a finger the strip is taken from beside it too; where controls stand close to it, the place that uses it says
+   how far (--_grip-start, --_grip-end) */
+@media (pointer: coarse) {
+  .ui-split-view__divider::after {
+    content: '';
+    position: absolute;
+    inset: 0 calc(-1 * var(--_grip-end, 1.1875rem)) 0 calc(-1 * var(--_grip-start, 1.1875rem));
+  }
 }
 .ui-split-view__ratio {
   position: absolute;

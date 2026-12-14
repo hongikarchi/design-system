@@ -114,7 +114,7 @@ await dialog(page).getByRole('button', { name: '취소' }).click();
 ok((await page.locator('[data-part-add]').count()) === 1, '취소 adds nothing');
 await page.click('[data-part-add]');
 ok(
-  (await dialog(page).innerText()).includes('src/components/link/Link.tsx'),
+  /src\/components\/link\/\s*Link\.tsx/.test(await dialog(page).innerText()),
   '이 프로젝트에 추가 shows the files first',
 );
 await page.click('[data-write]');
@@ -203,6 +203,113 @@ ok(
   '프로젝트 고르지 않음 gives the catalogue back as it was',
 );
 
+// ---- the columns' edges ----
+const edge = (p: Page, w: string) => p.locator(`.edge[data-edge="${w}"]`);
+const widthOf = async (p: Page, id: string) =>
+  Math.round((await p.locator('#' + id).boundingBox())!.width);
+async function drag(p: Page, w: string, by: number): Promise<void> {
+  const r = (await edge(p, w).boundingBox())!;
+  const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
+  await p.mouse.move(x, y);
+  await p.mouse.down();
+  await p.mouse.move(x + by / 2, y);
+  await p.mouse.move(x + by, y);
+  await p.mouse.up();
+}
+const [side0, insp0] = [await widthOf(page, 'side'), await widthOf(page, 'insp')];
+await drag(page, 'side', 80);
+await drag(page, 'insp', -60);
+ok(
+  (await widthOf(page, 'side')) === side0 + 80 && (await widthOf(page, 'insp')) === insp0 + 60,
+  'an edge dragged makes its column wider, with no project open',
+);
+await edge(page, 'side').press('ArrowLeft');
+await edge(page, 'insp').press('ArrowLeft');
+ok(
+  (await widthOf(page, 'side')) === side0 + 64 &&
+    (await widthOf(page, 'insp')) === insp0 + 76 &&
+    (await edge(page, 'side').getAttribute('aria-valuenow')) === String(side0 + 64),
+  'the arrow keys move an edge by 16, and it says its width',
+);
+await page.reload();
+await page.waitForSelector('.cell:visible');
+await page.waitForTimeout(500);
+await choose(page, 'office-site');
+ok(
+  (await widthOf(page, 'side')) === side0 + 64 && (await widthOf(page, 'insp')) === insp0 + 76,
+  'the widths are there after a reload, and with a project open',
+);
+await drag(page, 'side', -900);
+const least = await widthOf(page, 'side');
+await drag(page, 'side', 1300);
+await drag(page, 'insp', -1300);
+ok(
+  least === 200 &&
+    (await widthOf(page, 'side')) === 480 &&
+    (await widthOf(page, 'insp')) === 640 &&
+    (await widthOf(page, 'canvas')) >= 340,
+  'a column stops at its limits',
+);
+await page.setViewportSize({ width: 1100, height: 800 });
+await page.waitForTimeout(200);
+ok((await widthOf(page, 'canvas')) >= 340, 'a narrower window keeps room for the cards');
+await page.setViewportSize({ width: 1600, height: 900 });
+await page.waitForTimeout(200);
+await edge(page, 'side').press('Home');
+await edge(page, 'insp').press('Home');
+ok(
+  (await widthOf(page, 'side')) === side0 && (await widthOf(page, 'insp')) === insp0,
+  'Home gives a column its own width back',
+);
+await page.click('#sideBtn');
+ok(
+  !(await edge(page, 'side').isVisible()) && (await edge(page, 'insp').isVisible()),
+  'a closed column has no edge',
+);
+await page.click('#sideBtn');
+
+// a tablet: a finger takes the edge from the margins beside it, and nothing pressed lies under it
+const tablet = await (
+  await b.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true })
+).newPage();
+await tablet.goto(await served('catalog', '#project=office-site&topic=values'));
+await tablet.waitForSelector('#values .trow:visible');
+await tablet.waitForTimeout(500);
+const taken = (await tablet.evaluate(`(() => {
+  const out = [];
+  for (const e of document.querySelectorAll('.edge')) {
+    const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+    let from = x, to = x;
+    while (document.elementFromPoint(from - 1, y) === e) from -= 1;
+    while (document.elementFromPoint(to + 1, y) === e) to += 1;
+    const over = [...document.querySelectorAll('button, input, a[href], summary')].filter((b) => {
+      if (!b.checkVisibility()) return false;
+      const q = b.getBoundingClientRect();
+      return q.width && q.right > from && q.left < to && q.bottom > r.top && q.top < r.bottom;
+    });
+    out.push([to - from, over.length]);
+  }
+  return out;
+})()`)) as [number, number][];
+ok(
+  taken.length === 2 && taken.every(([wide, over]) => wide >= 23 && over === 0),
+  `a finger has 24 px of each edge, over no control (${JSON.stringify(taken)})`,
+);
+
+// ---- the themes a person chooses between ----
+await page.click('#themeBtn');
+ok(
+  (await page.locator('#themes [role=menuitemradio]').allInnerTexts()).join() === '밝게,어둡게',
+  'the theme menu offers light and dark',
+);
+await page.keyboard.press('Escape');
+page = await open(1600, 900, '?theme=sample');
+ok(
+  (await page.evaluate('document.documentElement.dataset.theme')) === 'default' &&
+    (await page.locator('#themeBtn').innerText()).includes('밝게'),
+  'an address that still names the sample theme opens light',
+);
+
 // ---- the chooser is inside the window, and the bars keep their height ----
 for (const [w, h] of [
   [1600, 900],
@@ -215,6 +322,7 @@ for (const [w, h] of [
       !(await page.locator('#side').isVisible()) && !(await page.locator('#insp').isVisible()),
       `${w}: both columns start closed`,
     );
+    ok((await page.locator('.edge:visible').count()) === 0, `${w}: no edge to drag`);
     await page.click('#sideBtn');
   }
   const box = (await page.locator(OPEN).boundingBox())!;

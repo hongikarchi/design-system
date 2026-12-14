@@ -18,10 +18,12 @@ body {
 
 .app {
   --_rail: var(--screen-rail);
-  --_side: var(--screen-side);
-  --_insp: var(--screen-aside);
+  /* a width the person gave a column (catalog.ts, "the columns' widths"), else its role */
+  --_side: var(--_side-w, var(--screen-side));
+  --_insp: var(--_insp-w, var(--screen-aside));
   --_bar: 2.5rem;
   --_pad: var(--space-3);
+  position: relative;
   display: grid;
   height: 100vh;
   grid-template-columns: var(--_rail) var(--_side) minmax(0, 1fr) var(--_insp);
@@ -35,8 +37,29 @@ body {
   --_insp: 0rem;
 }
 .app.no-side .side,
-.app.no-insp .insp {
+.app.no-insp .insp,
+.app.no-side .edge[data-edge='side'],
+.app.no-insp .edge[data-edge='insp'] {
   display: none;
+}
+/* the columns' edges: the split view's divider (ui-split-view__divider) on each side of the middle column */
+.edge {
+  grid-area: 1 / 3 / -1 / 4;
+  --_at: 0%;
+}
+.edge[data-edge='insp'] {
+  --_at: 100%;
+}
+/* under a finger it is taken from the empty margins beside it, below the bar, so it covers no row, card or button */
+@media (pointer: coarse) {
+  .edge {
+    grid-row-start: 2;
+    --_grip-start: 0.8125rem;
+    --_grip-end: 0.8125rem;
+  }
+  .edge[data-edge='side'] {
+    --_grip-start: 0.3125rem;
+  }
 }
 
 .mark {
@@ -548,6 +571,17 @@ div.tree__sys {
   padding: 0 var(--_pad) 0 var(--space-2);
   background: var(--color-ground);
   border-bottom: var(--line-hair) solid var(--color-line);
+}
+/* at its narrowest, with both columns open, the bar has no room for the place: the tree says it */
+@media (width >= 64rem) {
+  .bar {
+    container-type: inline-size;
+  }
+  @container (width < 25rem) {
+    .crumb {
+      display: none;
+    }
+  }
 }
 .bar__gap {
   flex: 1;
@@ -1644,6 +1678,7 @@ html[data-print] .rail {
     border-right: 0;
     border-top: var(--line-hair) solid var(--color-line);
   }
+  .edge,
   .rail__logo,
   .bar .ui-segmented-control,
   .crumb > button {

@@ -101,12 +101,17 @@ export function startCatalog(host: CatalogHost): void {
     { id: 'terms', ko: '용어' },
     { id: 'templates', ko: '템플릿' },
   ];
-  /* a theme is a file under src/tokens/ui/themes/, imported by src/pages/catalog.css */
+  /* the themes a person chooses between. A theme is a file under src/tokens/ui/themes/, imported by
+     src/pages/catalog.css; `sample` is one more, for the checks of the re-skin, and is not offered */
   const THEMES = [
     { id: 'default', ko: '밝게', glyph: 'sun' },
     { id: 'dark', ko: '어둡게', glyph: 'moon' },
-    { id: 'sample', ko: '견본', glyph: 'layers' },
   ];
+
+  /* how wide the two columns can be made, in pixels, and what always stays for the cards between them: one whole card
+     and the bar over it */
+  const WIDTHS = { side: { min: 200, max: 480 }, insp: { min: 280, max: 640 } };
+  const MIDDLE = 340;
 
   /* how a property and its values are said in Korean; an item can add its own in item.labels */
   const PROPS: Record<string, string> = {
@@ -336,6 +341,15 @@ export function startCatalog(host: CatalogHost): void {
       )}
       <button type="button" class="tb" id="inspBtn" aria-pressed="true" title="오른쪽 판">${icon('panel-right')}<span class="ui-vh">오른쪽 판</span></button>`;
 
+    app.insertAdjacentHTML(
+      'beforeend',
+      (['side', 'insp'] as const)
+        .map(
+          (w) =>
+            `<span class="ui-split-view__divider edge" data-edge="${w}" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="${w}" aria-label="${w === 'side' ? '왼쪽' : '오른쪽'} 판 너비" aria-valuemin="${WIDTHS[w].min}" aria-valuemax="${WIDTHS[w].max}"></span>`,
+        )
+        .join(''),
+    );
     insp.innerHTML = `<div class="insp__head"><b>속성</b></div><div class="insp__body" id="props"></div>`;
     document.body.insertAdjacentHTML(
       'beforeend',
@@ -1065,6 +1079,7 @@ export function startCatalog(host: CatalogHost): void {
       /* private mode */
     }
     refresh();
+    fitColumns(); /* the columns' roles are values too */
     if (UI.lay) UI.lay.refit();
   };
 
@@ -1338,6 +1353,7 @@ export function startCatalog(host: CatalogHost): void {
     /* on a phone the two columns lie over the canvas, one at a time */
     const other = which === 'side' ? 'insp' : 'side';
     if (!off && narrow.matches && !app.classList.contains('no-' + other)) togglePanel(other);
+    fitColumns();
   }
   /* below --screen-pc-from (64rem; a media query cannot read a role) the columns are drawers, closed at first */
   const narrow = matchMedia('(width < 64rem)');
@@ -1349,6 +1365,84 @@ export function startCatalog(host: CatalogHost): void {
   function closeDrawers() {
     if (narrow.matches) fitPanels();
   }
+
+  /* ---------- the columns' widths ----------
+     A column is as wide as its role (screen/side, screen/aside) until a person drags its edge; that width is kept in
+     this browser, and Home gives the role's back. A window too narrow for both takes from the right one first; the
+     width asked for returns with the room. */
+  type Column = keyof typeof WIDTHS;
+  const WIDTH_KEY = 'ui-system.columns';
+  let asked: Partial<Record<Column, number>> = {};
+  try {
+    const kept = JSON.parse(localStorage.getItem(WIDTH_KEY) || '{}');
+    (['side', 'insp'] as const).forEach((w) => {
+      if (Number.isFinite(kept?.[w])) asked[w] = kept[w];
+    });
+  } catch (e) {
+    asked = {};
+  }
+  const within = (w: Column, v: number) =>
+    Math.round(Math.max(WIDTHS[w].min, Math.min(WIDTHS[w].max, v)));
+  const edges = () => $$('.edge', app);
+  const columnWidths = (): Record<Column, number> => {
+    probe.style.width = 'var(--screen-rail)';
+    const rail = parseFloat(getComputedStyle(probe).width);
+    const role = (w: Column) => {
+      probe.style.width = `var(--screen-${w === 'side' ? 'side' : 'aside'})`;
+      return parseFloat(getComputedStyle(probe).width);
+    };
+    const side = asked.side ?? role('side'),
+      insp = asked.insp ?? role('insp');
+    probe.style.width = '';
+    const shown = (w: Column) => !app.classList.contains('no-' + w);
+    const room = innerWidth - rail - MIDDLE;
+    const over = (shown('side') ? side : 0) + (shown('insp') ? insp : 0) - room;
+    if (over <= 0) return { side, insp };
+    const fromInsp = shown('insp') ? Math.min(over, Math.max(0, insp - WIDTHS.insp.min)) : 0;
+    return {
+      side: shown('side') ? Math.max(WIDTHS.side.min, side - (over - fromInsp)) : side,
+      insp: insp - fromInsp,
+    };
+  };
+  const fitColumns = () => {
+    const now = columnWidths();
+    edges().forEach((d) => {
+      const w = d.dataset.edge as Column;
+      app.style.setProperty(`--_${w}-w`, `${now[w]}px`);
+      d.setAttribute('aria-valuenow', String(Math.round(now[w])));
+    });
+  };
+  const wireEdges = () =>
+    edges().forEach((d) => {
+      const w = d.dataset.edge as Column,
+        way = w === 'side' ? 1 : -1;
+      const set = (v: number) => {
+        asked[w] = within(w, v);
+        fitColumns();
+      };
+      UI.divider(d, {
+        now: () => columnWidths()[w],
+        set,
+        perPixel: () => way,
+        step: 16 * way,
+        home: () => {
+          delete asked[w];
+          fitColumns();
+        },
+        end: () => set(WIDTHS[w].max),
+        done: () => {
+          /* what the window had no room for is not kept */
+          if (asked[w] !== undefined) asked[w] = within(w, columnWidths()[w]);
+          try {
+            localStorage.setItem(WIDTH_KEY, JSON.stringify(asked));
+          } catch (e) {
+            /* private mode */
+          }
+          zoomNotes();
+          UI.lay?.refit();
+        },
+      });
+    });
 
   /* ---------- events ---------- */
 
@@ -1613,11 +1707,15 @@ export function startCatalog(host: CatalogHost): void {
       setQuery('');
     }
   });
-  on(window, 'resize', () => refresh());
+  on(window, 'resize', () => {
+    fitColumns();
+    refresh();
+  });
 
   /* ---------- start ---------- */
 
   buildChrome();
+  wireEdges();
   on(byId('big'), 'close', () => {
     big.id = null;
     byId('big').innerHTML = '';

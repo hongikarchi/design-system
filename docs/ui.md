@@ -14,7 +14,7 @@ window 1600 to 1920 wide.
 | `src/tokens/ui/tokens.semantic.css` | Level 2, semantic roles: what a value is for (`color/ink`, `size/control`). |
 | `src/tokens/tokens.ts` (`ui`) | The list of roles with their Korean names; the on-screen editor and the Figma export read it. The drawing and layout roles are its two other lists. |
 | `src/tokens/tokens.css` | The one `@import` list of every value file of the three systems, for a new page that imports its values in one line. |
-| `src/tokens/ui/themes/<name>.css` | One theme: a small file that points roles at other values. `dark` is the default look's own dark mode; `sample` is a neutral second look that proves the re-skin. |
+| `src/tokens/ui/themes/<name>.css` | One theme: a small file that points roles at other values. `dark` is the default look's own dark mode; `sample` is a neutral second look that proves the re-skin: the checks set it (`scripts/check/theme-shot.ts`), and the catalogue offers only light and dark. |
 | `public/figma/variables.json`, `public/figma/variables-<mode>.json` | The roles as Figma variables, one file per mode (default, then each theme), written by `scripts/export-figma-variables.ts`. Never edited by hand. |
 | `public/figma/components.json` | Every component's HTML: the default and each single-property variant, with its Figma variant name and the CSS files it needs. Written by `scripts/export-catalog.ts`. |
 | `src/lib/catalog/markup.json` | The same variants, props and HTML only, of the items that have a React component, and the shared line icons by name; their tests compare against it (`src/lib/catalog/markup.ts`). Written by `scripts/export-catalog.ts`; under `src/` so a project that brings the components does not ship it. |
