@@ -1344,6 +1344,8 @@ dialog.ui-drawer.is-closing {
    they do. Focused, it stands at the window's top left corner over everything, drawn as a primary button; pressed,
    it moves the focus to the screen, past the rail, the side column and the top bar. */
 .ui-app-frame {
+  /* the inner margin of the screen and the top bar: 24 on a PC, 16 in the phone form (the user, 2026-12-15, issue #285) */
+  --_frame-inset: var(--space-5);
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr) auto;
   grid-template-rows: auto minmax(0, 1fr);
@@ -1384,7 +1386,7 @@ dialog.ui-drawer.is-closing {
   align-items: center;
   gap: var(--space-3);
   min-width: 0;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--_frame-inset);
   border-bottom: var(--line-hair) solid var(--color-line);
 }
 /* the screen lays out what a page puts in it (a page has no layout code of its own): its parts stacked in a column,
@@ -1400,7 +1402,7 @@ dialog.ui-drawer.is-closing {
   min-height: 0;
   overflow: auto;
   --_frame-pad: var(
-    --space-4
+    --_frame-inset
   ); /* the screen's padding, which a sticky header put first reaches over */
   padding: var(--_frame-pad);
 }
@@ -1416,7 +1418,7 @@ dialog.ui-drawer.is-closing {
   top: calc(-1 * var(--_frame-pad));
   width: auto;
   margin: calc(-1 * var(--_frame-pad)) calc(-1 * var(--_frame-pad)) 0;
-  padding-inline: var(--space-4);
+  padding-inline: var(--_frame-inset);
 }
 /* a sticky header in the top bar is the bar's title (the open project): it takes the room the bar's other parts leave,
    so they sit at the bar's end, and it lies on the bar's ground */
@@ -1482,6 +1484,7 @@ dialog.ui-drawer.is-closing {
 /* the phone form: forced, or auto below --screen-pc-from. Written twice because a media query cannot share a selector
    list with the forced form. */
 .ui-app-frame[data-form='phone'] {
+  --_frame-inset: var(--space-4);
   padding-inline: env(safe-area-inset-left, 0) env(safe-area-inset-right, 0);
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
@@ -1503,6 +1506,7 @@ dialog.ui-drawer.is-closing {
 }
 @media (width < 64rem) {
   .ui-app-frame[data-form='auto'] {
+    --_frame-inset: var(--space-4);
     padding-inline: env(safe-area-inset-left, 0) env(safe-area-inset-right, 0);
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
