@@ -49,12 +49,19 @@ function brief(files: DiffFile[]): DiffFile[] {
   let room = LINES;
   return files.map((diff) => {
     if (!diff.lines.length) return diff;
-    const count = diff.lines.filter((line) => line.kind !== 'gap').length;
+    const of = (...kinds: DiffLine['kind'][]): number =>
+      diff.lines.filter((line) => kinds.includes(line.kind)).length;
+    const count = of('add', 'del', 'same');
     if (diff.change === 'changed' && count <= room) {
       room -= count;
       return diff;
     }
-    return { ...diff, left_out: count, lines: [] };
+    return {
+      ...diff,
+      left_out: count,
+      left_out_counts: { added: of('add'), removed: of('del') },
+      lines: [],
+    };
   });
 }
 

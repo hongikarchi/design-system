@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { PreviewPageText, PreviewSummary } from '../../contracts/operations.ts';
+import type { Preview, PreviewPageText, PreviewSummary } from '../../contracts/operations.ts';
 import { operations } from '../src/operations/index.ts';
 import { ALL_DIFFS, diffText, forAgent, NAMED, summarizePreview } from '../src/write/summary.ts';
 import { PAGE_FILES } from '../src/write/writes.ts';
@@ -69,6 +69,36 @@ test('a whole preset is told within a fixed size, and the rest is read file by f
   expect(lines).toBe(folderFile(whole, path));
   expect(await codeOf(() => read({ path: 'src/nothing' }))).toBe('invalid_input');
   expect(await codeOf(() => read({ preview: 'other' }))).toBe('preview_unknown');
+});
+test('the lines of a folder are counted, also those of files too long to show', async () => {
+  const long = (mark: string): string =>
+    Array.from({ length: 4_000 }, (_, i) => `${mark} ${i}\n`).join('');
+  const files = Object.fromEntries(
+    Array.from({ length: NAMED + 1 }, (_, i) => [`src/lib/ui/f${i}.ts`, 'a\nb\n']),
+  );
+  const { program, id, root } = linked({ ...WEB, ...files, 'src/lib/ui/f0.ts': long('a') });
+  const whole = (await program.writes.run({
+    operation: 'update_design_system',
+    project: { id, root },
+    input: { dry_run: true },
+    subject: 'x',
+    source: 'agent',
+    plan: () => ({
+      changes: Object.keys(files).map((path) => ({
+        path,
+        after: path.endsWith('/f0.ts') ? long('b') : 'a\nc\n',
+      })),
+      places: ['src'],
+    }),
+  })) as Preview;
+  expect(whole.files.find((file) => file.path.endsWith('/f0.ts'))).toMatchObject({
+    left_out: 8_000,
+    left_out_counts: { added: 4_000, removed: 4_000 },
+    lines: [],
+  });
+  expect(summarizePreview(whole).folders).toMatchObject([
+    { path: 'src/lib/ui', change: 'changed', files: NAMED + 1, lines: 8_000 + NAMED * 2 },
+  ]);
 });
 const folderFile = (whole: { files: { path: string; left_out?: number }[] }, path: string) =>
   whole.files.find((file) => file.path === path)!.left_out;

@@ -708,6 +708,10 @@ await ok(
   async () => (await page.locator('#insp').innerText()).includes('프리셋에 새 판이 있습니다'),
   '개요 says that the preset has a newer version',
 );
+await ok(
+  async () => /새 부품 5개: 숫자 줄/.test(await page.locator('#insp').innerText()),
+  'and names the parts that are new in it',
+);
 await pick(page, 'link');
 await page.click('#props [data-part-add]');
 await dialog(page).getByRole('button', { name: '새 판 받기' }).waitFor();
@@ -726,6 +730,13 @@ await ok(
     bringing.includes('쓰지 않습니다') &&
     !bringing.includes('padded = true'),
   "what stays the project's own comes first, folded, and is said not to be written",
+);
+await ok(
+  bringing.indexOf('두 번 불러오게') > 0 &&
+    bringing.includes('index.html:8') &&
+    bringing.indexOf('두 번 불러오게') < bringing.indexOf('새 부품 5') &&
+    bringing.indexOf('새 부품 5') < bringing.indexOf('그대로 두는 파일 1'),
+  'fonts loaded twice and new parts are told before the files',
 );
 await page.locator('[data-kept] summary').click();
 await ok(

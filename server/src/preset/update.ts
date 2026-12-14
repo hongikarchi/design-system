@@ -36,12 +36,13 @@ import {
 import type { Change, Plan } from '../write/writes.ts';
 import { addRules, bringValues, holding } from './bring-values.ts';
 import { needsOf } from './closure.ts';
-import { contentOfOld, key, plain, valuesAt, type Old } from './history.ts';
+import { contentOfOld, key, partsAt, plain, valuesAt, type Old } from './history.ts';
 import { isLoaded, usesVite, withImport } from './load-fonts.ts';
 import { mergeValues } from './merge-values.ts';
 import { versionOf, type OpenPreset, type PresetPart, type Sent } from './presets.ts';
 import {
   entriesOf,
+  fontsTwice,
   isScaffold,
   landed,
   linkFonts,
@@ -67,6 +68,20 @@ export function isBehind(root: string, preset: OpenPreset): boolean {
     if (!file) return mine !== null && sha(mine) === sha256 && !commit;
     return file.to !== to || sha(contentOf(preset.layout.root, from)!) !== sha256;
   });
+}
+
+/** The parts the preset offers now that it did not at the version the project took, and that the project does not have.
+    Where that version is not at hand nothing is said: which are new is not known. */
+export async function newParts(root: string, preset: OpenPreset): Promise<PresetPart[]> {
+  const record = readRecord(root);
+  const old = record && (await partsAt(preset.folder, record.source.commit));
+  if (!old) return [];
+  return preset.parts.filter(
+    (part) =>
+      part.offered &&
+      !old.has(part.id) &&
+      !filesUnder(root, part.path).some((file) => !isScaffold(readBytes(root, file)!)),
+  );
 }
 
 const isValueFile = (file: Sent): boolean => file.kind === 'tokens' && file.to.endsWith('.css');
@@ -384,6 +399,10 @@ export async function planUpdate(
       );
   }
 
+  const fresh = (await newParts(root, preset)).filter(
+    (part) => !parts.has(part) && !extra.includes(part),
+  );
+
   // a part of which nothing is left is out, as if deleted through the program
   const outParts = preset.parts.filter(
     (part) =>
@@ -419,6 +438,15 @@ export async function planUpdate(
     notes.push(
       note('removed', `The project took these out, and they stay out: ${list(out)}.`, out),
     );
+  if (fresh.length)
+    notes.push(
+      note(
+        'new_parts',
+        `The newer version has parts this update does not bring: ${list(fresh.map((part) => part.id))}. Once it is written, create_part adds one of them by its id.`,
+        fresh.map((part) => part.id),
+      ),
+    );
+  notes.push(...(await fontsTwice(root, preset, changes)));
   const stillUsed = [...dropped, ...carried.map((value) => value.name)];
   if (stillUsed.length)
     notes.push(

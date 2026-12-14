@@ -24,16 +24,37 @@ export const key = (d: Pick<Declaration, 'name' | 'selector'>): string =>
 /** A value as written, whatever lines it was put on. */
 export const plain = (value: string): string => value.replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
 
-/** The value files of a preset at a commit of its repository, and what they declared; null when the commit is not there. */
-export async function valuesAt(preset: PresetFolder, commit: string): Promise<Old | null> {
+/** The parts a map names, by the folder each entry goes to (project/parts.ts reads the same from the files). */
+function partsOf(map: MapEntries): Set<string> {
+  const ids = new Set<string>();
+  for (const kind of ['components', 'lib'] as const)
+    for (const [from, to] of Object.entries(map[kind])) {
+      const at = to === '.' ? path.posix.basename(from) : to;
+      const folder = at.split('/')[0]!.replace(/\..*$/, '');
+      ids.add(kind === 'lib' ? `lib/${folder}` : folder);
+    }
+  return ids;
+}
+
+async function mapAt(preset: PresetFolder, commit: string): Promise<MapEntries | null> {
   const json = await contentAt(preset.root, commit, MAP_FILE);
   if (!json) return null;
-  let map: MapEntries;
   try {
-    map = checkMap(JSON.parse(json.toString('utf8')) as Record<string, unknown>, Error);
+    return checkMap(JSON.parse(json.toString('utf8')) as Record<string, unknown>, Error);
   } catch {
     return null;
   }
+}
+/** The parts a preset had at a commit of its repository, by their ids; null when the commit is not there. */
+export async function partsAt(preset: PresetFolder, commit: string): Promise<Set<string> | null> {
+  const map = await mapAt(preset, commit);
+  return map && partsOf(map);
+}
+
+/** The value files of a preset at a commit of its repository, and what they declared; null when the commit is not there. */
+export async function valuesAt(preset: PresetFolder, commit: string): Promise<Old | null> {
+  const map = await mapAt(preset, commit);
+  if (!map) return null;
   const files = await filesAt(preset.root, commit, Object.keys(map.tokens));
   const texts = new Map<string, string>();
   for (const file of files.filter((one) => path.posix.extname(one) === '.css')) {

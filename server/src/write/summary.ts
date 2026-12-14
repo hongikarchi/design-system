@@ -30,13 +30,18 @@ export const diffText = (lines: DiffLine[]): string =>
   lines.map(({ kind, text }) => SIGN[kind] + text).join('\n');
 
 /** A file of a change without its lines. */
-export function rowOf({ lines, left_out: left = 0, ...file }: DiffFile): FileSummary {
+export function rowOf({
+  lines,
+  left_out: _,
+  left_out_counts: left = { added: 0, removed: 0 },
+  ...file
+}: DiffFile): FileSummary {
   const count = (kind: DiffLine['kind']): number =>
     lines.filter((line) => line.kind === kind).length;
   return {
     ...file,
-    added: count('add') + (file.change === 'added' ? left : 0),
-    removed: count('del') + (file.change === 'deleted' ? left : 0),
+    added: count('add') + left.added,
+    removed: count('del') + left.removed,
   };
 }
 

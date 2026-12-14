@@ -228,7 +228,7 @@ test('parts the project took out stay out, new ones are not pushed, and one that
     'older_version',
   );
   const { notes } = await commit('update_design_system', UPDATE);
-  expect(told(notes)).toEqual({ comes_with: ['dot'], removed: ['tag'] });
+  expect(told(notes)).toEqual({ comes_with: ['dot'], removed: ['tag'], new_parts: ['chip'] });
   for (const gone of ['mark', 'tag', 'chip'])
     expect(has(root, `src/components/${gone}`)).toBe(false);
   expect(has(root, 'src/components/dot/Dot.tsx')).toBe(true);
@@ -305,4 +305,58 @@ test('a project that took nothing from a preset is refused', async () => {
   expect(await codeOf(() => preview('update_design_system', UPDATE))).toBe('no_layout');
   await commit('create_design_system', {});
   expect(await codeOf(() => preview('update_design_system', UPDATE))).toBe('not_from_preset');
+});
+
+test('new parts are told by name, before the update and in it, and only once', async () => {
+  const { presetRoot, read: ask, commit } = await whole();
+  const map = JSON.parse(PRESET['design-system.map.json'] as string);
+  map.components['src/components/chip'] = 'chip';
+  release(presetRoot, {
+    'design-system.map.json': JSON.stringify(map),
+    'src/components/chip/Chip.tsx': 'export const Chip = 1;\n',
+    'src/lib/ui/ui.css': '.next {}\n',
+  });
+  expect(await ask('get_project')).toMatchObject({ preset: { update: true, new_parts: ['chip'] } });
+  const { notes, written } = await commit('update_design_system', UPDATE);
+  expect(told(notes)).toEqual({ new_parts: ['chip'] });
+  expect(notes[0]!.message).toContain('create_part');
+  expect(written.some((file) => file.includes('chip'))).toBe(false);
+  expect(await ask('get_project')).toMatchObject({ preset: { update: false, new_parts: [] } });
+});
+
+test('lines that load the same fonts twice are named, with the one the update adds', async () => {
+  const VITE = { 'package.json': '{ "devDependencies": { "vite": "8" } }\n' };
+  const sheet = `@import '/fonts/fonts.css';\n${PRESET['src/tokens/tokens.css'] as string}`;
+  const twice = async (files: Files) => {
+    const { presetRoot, commit } = await whole({ ...VITE, ...files });
+    release(presetRoot, { 'src/tokens/tokens.css': sheet });
+    return told((await commit('update_design_system', UPDATE)).notes).fonts_twice;
+  };
+  const link = (href: string) => `<head>\n<link rel="stylesheet" href="${href}" />\n</head>\n`;
+  const first = 'src/tokens/tokens.css:1';
+  expect(await twice({ 'index.html': link('/fonts/fonts.css') })).toEqual(['index.html:2', first]);
+  expect(
+    await twice({
+      'src/main.tsx': `import '@fontsource/inter/400.css';\nimport '@fontsource/inter/700.css';\n`,
+    }),
+  ).toEqual(['src/main.tsx:1', first]);
+  expect(
+    await twice({
+      'index.html': link('https://fonts.googleapis.com/css2?family=Inter:wght@400;700'),
+    }),
+  ).toEqual(['index.html:2', first]);
+  // another family, a comment, a word in a script: nothing is loaded twice
+  expect(
+    await twice({
+      'index.html': `<!-- ${link('/fonts/fonts.css')} -->`,
+      'src/main.tsx': `import '@fontsource/lora';\nconst path = 'fonts/fonts.css';\n`,
+    }),
+  ).toBeUndefined();
+});
+
+test('two pages that each load the fonts are no fault', async () => {
+  const link = '<link rel="stylesheet" href="/fonts/fonts.css" />\n';
+  const { presetRoot, commit } = await whole({ 'index.html': link, 'deck.html': link });
+  release(presetRoot, { 'src/lib/ui/ui.css': '.next {}\n' });
+  expect((await commit('update_design_system', UPDATE)).notes).toEqual([]);
 });

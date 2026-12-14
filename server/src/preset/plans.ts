@@ -1,5 +1,6 @@
 import {
   entriesOf,
+  fontsTwice,
   isScaffold,
   landed,
   linkFonts,
@@ -180,7 +181,11 @@ export async function planPart(
   return {
     changes: [...taking.changes.values()],
     places,
-    notes: [...notes, ...taking.keptNote()],
+    notes: [
+      ...notes,
+      ...taking.keptNote(),
+      ...(fonts.length ? await fontsTwice(root, preset, taking.changes) : []),
+    ],
   };
 }
 
@@ -259,6 +264,7 @@ export async function planWhole(project: ProjectLayout, preset: OpenPreset): Pro
     notes: [
       ...taking.keptNote(),
       ...linkFonts(unloaded),
+      ...(await fontsTwice(root, preset, taking.changes)),
       ...toDo(root, `write the preset's name there, "${preset.folder.name}"`),
     ],
   };

@@ -3,7 +3,7 @@ import { groups, mapKinds, type Group } from '../../../contracts/operations.ts';
 import { refuse } from '../errors.ts';
 import { kindOf, readJson } from '../project/files.ts';
 import { openPreset, presetOf } from '../preset/presets.ts';
-import { isBehind } from '../preset/update.ts';
+import { isBehind, newParts } from '../preset/update.ts';
 import { projectFiles } from '../project/git.ts';
 import { checkMap, MAP_FILE, RECORD_FILE, WEB_PLACES } from '../project/layout.ts';
 import { checkNotLinked, fontsOf, rootOf } from '../project/link.ts';
@@ -58,6 +58,8 @@ export const getProject = defineOperation({
     const record = readJson(open.root, RECORD_FILE) as { source?: { commit?: unknown } } | null;
     const version = record?.source?.commit;
     const from = typeof version === 'string' ? await presetOf(program.presets, version) : null;
+    const preset = from && openPreset(from);
+    const update = preset !== null && isBehind(open.root, preset);
     return {
       ...(await describeProject(open)),
       value_files: layout.valueFiles,
@@ -73,7 +75,8 @@ export const getProject = defineOperation({
               id: from?.id ?? null,
               name: from?.name ?? null,
               version,
-              update: from !== null && isBehind(open.root, openPreset(from)),
+              update,
+              new_parts: update ? (await newParts(open.root, preset)).map((part) => part.id) : [],
             }
           : null,
       map: layout.map,
