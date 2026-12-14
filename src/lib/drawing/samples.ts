@@ -6,7 +6,7 @@ import { UI } from '../ui/ui';
 import './draw';
 import { building as B, type Note } from './building';
 import { cadMarks as M } from './cad-marks';
-import { chain, checkChain, type Box, type Point } from './rules';
+import { chain, checkChain, stepAt, type Box, type Point } from './rules';
 
 const D = UI.draw;
 const f = D.f;
@@ -107,7 +107,7 @@ const boxOf =
   };
 /** a chain through places in the building, checked before it is drawn */
 const figures = (points: number[], scale: number) => {
-  const c = chain(points, scale > 20 ? 10 : 1);
+  const c = chain(points, stepAt(scale));
   const bad = checkChain({ ...c, scale });
   if (bad.length) throw new Error(bad.join('; '));
   return c;

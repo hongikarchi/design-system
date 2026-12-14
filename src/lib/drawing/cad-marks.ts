@@ -4,13 +4,16 @@
 
      dimension(at, o)                       a chain along x: its points, the line's height, the figures
      vertical(svg, x)                       a chain turned to run up the paper, read from the right; its points are -y
-     level(x, y, name, height)              section and elevation: a triangle on the level, the floor over the height
-     planLevel(x, y, finished, structural)  plan: a quartered circle, the finished level over the structural one
+     level(x, y, name, height, scale)       section and elevation: a triangle on the level, the floor over the height
+     planLevel(x, y, finished, structural, scale)
+                                            plan: a quartered circle, the finished level over the structural one.
+                                            Heights are true mm; they are printed on the 10 mm, on a detail as they are
      bubble(x, y, name)                     a grid axis's name in a circle
      sectionMark(x, y, name, sheet, o)      a split circle in a black corner that points the way one looks
      split(top, ref)                        the split circle alone (section mark, callout) */
 import { UI } from '../ui/ui';
 import './draw';
+import { levelAt, stepAt } from './rules';
 
 const f = UI.draw.f;
 const tx = (cls: string, x: number, y: number, s: string | number, more = '') =>
@@ -42,21 +45,29 @@ const vertical = (svg: string, x: number): string =>
   `<g transform="translate(${f(x)} 0) rotate(-90)">${svg}</g>`;
 
 /** ±0, +4200, -150: no comma, as a dimension */
-export const signed = (n: number): string =>
-  n === 0 ? '±0' : (n > 0 ? '+' : '-') + Math.abs(Math.round(n));
-const level = (x: number, y: number, name: string, height: number): string =>
+const signed = (height: number, scale: number): string => {
+  const n = levelAt(height, stepAt(scale));
+  return n === 0 ? '±0' : (n > 0 ? '+' : '-') + Math.abs(n);
+};
+const level = (x: number, y: number, name: string, height: number, scale = 100): string =>
   `<g class="draw-level-mark__one" data-view="section" transform="translate(${f(x)} ${f(y)})">` +
   '<rect class="draw-level-mark__line"/><path class="draw-level-mark__tri" d="M-1 -1.7H1L0 0Z"/>' +
   tx('draw-level-mark__name', 0, 0, name) +
-  tx('draw-level-mark__height', 0, 0, signed(height)) +
+  tx('draw-level-mark__height', 0, 0, signed(height, scale)) +
   '</g>';
-const planLevel = (x: number, y: number, finished: number, structural: number): string =>
+const planLevel = (
+  x: number,
+  y: number,
+  finished: number,
+  structural: number,
+  scale = 100,
+): string =>
   `<g class="draw-level-mark__one" data-view="plan" transform="translate(${f(x)} ${f(y)})">` +
   '<rect class="draw-level-mark__line"/><path class="draw-level-mark__cross" d="M0 -1.6V1.6"/>' +
   '<circle class="draw-level-mark__ring" r="0.95"/>' +
   '<path class="draw-level-mark__tri" d="M0 0V-0.95A0.95 0.95 0 0 1 0.95 0ZM0 0V0.95A0.95 0.95 0 0 1 -0.95 0Z"/>' +
-  tx('draw-level-mark__name', 0, 0, 'FL ' + signed(finished)) +
-  tx('draw-level-mark__height', 0, 0, 'SL ' + signed(structural)) +
+  tx('draw-level-mark__name', 0, 0, 'FL ' + signed(finished, scale)) +
+  tx('draw-level-mark__height', 0, 0, 'SL ' + signed(structural, scale)) +
   '</g>';
 
 const bubble = (x: number, y: number, name: string): string =>

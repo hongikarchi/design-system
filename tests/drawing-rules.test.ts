@@ -8,9 +8,12 @@ import {
   checkChain,
   checkLeaders,
   checkShape,
+  clear,
   level,
+  levelAt,
   place,
   slant,
+  stepAt,
   type Leader,
   type Point,
   type Thing,
@@ -252,10 +255,46 @@ test('both leader items draw in every variant', () => {
   }
 });
 
+describe('clear widths and levels', () => {
+  test('a clear width is rounded down, on a detail to the whole mm', () => {
+    expect([899.6, 900, 1199.9999999, 905].map((w) => clear(w))).toEqual([890, 900, 1200, 900]);
+    expect(clear(899.6, stepAt(20))).toBe(899);
+  });
+  test('in a chain the wall beside it takes up the difference', () => {
+    const points = [0, 204, 1099, 1300];
+    expect(chain(points).values).toEqual([200, 900, 200]); // 895 wide: printed wider than it is
+    const c = chain(points, 10, [1]);
+    expect(c).toMatchObject({ values: [200, 890, 210], total: 1300 });
+    expect(checkChain({ ...c, scale: 100 })).toEqual([]);
+  });
+  test('at the end of a chain, alone, beside another, and drawn from right to left', () => {
+    expect(chain([0, 204, 1099], 10, [1])).toMatchObject({ values: [210, 890], total: 1100 });
+    expect(chain([4, 899], 10, [0])).toMatchObject({ values: [890], total: 890 });
+    expect(chain([0, 895, 1790, 2000], 10, [1, 0]).values).toEqual([890, 890, 220]);
+    expect(chain([1300, 1099, 204, 0], 10, [1]).values).toEqual([-200, -890, -210]);
+    expect(() => chain([0, 200, 1095, 1990], 10, [1, 2])).toThrow('no wall between');
+    expect(() => chain([0, 200], 10, [1])).toThrow('no figure 1');
+  });
+  test('one printed wider than it is fails', () => {
+    expect(checkChain({ values: [900], scale: 100, clear: [{ figure: 0, mm: 895 }] })).toEqual([
+      'a clear width of 895 is printed as 900',
+    ]);
+  });
+  test('levels go in steps of 10 mm and agree with the storey heights; a detail prints the true mm', () => {
+    const floors = [0, 3296, 6604];
+    expect(floors.map((z) => levelAt(z))).toEqual([0, 3300, 6600]);
+    expect(chain(floors).values).toEqual([3300, 3300]);
+    const { level: mark, planLevel } = UI.draw.cad;
+    expect(mark(0, 0, '2F', 3296)).toContain('+3300');
+    expect(mark(0, 0, '2F', 3296, 20)).toContain('+3296');
+    expect(planLevel(0, 0, -4, -62)).toMatch(/FL ±0.*SL -60/);
+  });
+});
+
 describe('dimensions', () => {
   test('rounded figures still add up', () => {
     const c = chain([0, 1234, 2468, 3702]);
-    expect(c).toEqual({ values: [1230, 1240, 1230], total: 3700 });
+    expect(c).toMatchObject({ values: [1230, 1240, 1230], total: 3700 });
     expect(checkChain({ ...c, scale: 100 })).toEqual([]);
   });
   test('a chain that does not add up fails', () => {
