@@ -34,3 +34,9 @@ test('the action replaces the second line when there is one', () => {
   expect(without).toContain('<span>연결을 확인해 주세요.</span>');
   expect(without).toContain('class="ui-banner__close"');
 });
+
+test('a warning and a failure are told apart by their signs, not by colour alone', () => {
+  const sign = (type: 'warn' | 'danger') =>
+    /<svg.*?<\/svg>/.exec(renderToStaticMarkup(<Banner type={type}>알림</Banner>))![0];
+  expect(sign('warn')).not.toBe(sign('danger'));
+});

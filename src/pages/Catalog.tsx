@@ -70,6 +70,7 @@ export default function Catalog() {
           {session.ai && !session.ai.on && (
             <Banner
               type="danger"
+              ground="tinted"
               hasAction="false"
               detail={
                 session.ai.why === 'not_running'

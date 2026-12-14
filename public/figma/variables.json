@@ -13,6 +13,8 @@
   "color/line": "#e4e4e7",
   "color/line-2": "#ebebee",
   "color/line-control": "#8b8b95",
+  "color/skeleton": "#e4e4e7",
+  "color/skeleton-sweep": "#ffffff8c",
   "color/scrim": "#00000080",
   "color/cta": "#18181b",
   "color/cta-hover": "#2f2f32",

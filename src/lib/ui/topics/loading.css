@@ -38,7 +38,7 @@
 /* ===== skeleton · 스켈레톤 =====
    Figma: Loading / Skeleton   Shape=Text|Block|Circle  Motion=Shimmer|Pulse|None
    A quiet fill at the small radius where content will stand: a line as high as its letters, a block, a circle an
-   avatar wide. Pulse breathes the fill; shimmer passes a slightly stronger band over it. */
+   avatar wide. Pulse breathes the fill; shimmer passes a band of light over it. */
 .ui-skeleton {
   position: relative;
   display: block;
@@ -46,7 +46,7 @@
   width: 100%;
   height: 0.75rem;
   overflow: hidden;
-  background: var(--color-hover);
+  background: var(--color-skeleton);
   border-radius: var(--radius-s);
 }
 .ui-skeleton[data-shape='block'] {
@@ -65,7 +65,7 @@
   background: linear-gradient(
     100deg,
     transparent 20%,
-    color-mix(in srgb, var(--color-press) 70%, transparent) 50%,
+    var(--color-skeleton-sweep) 50%,
     transparent 80%
   ); /* look: ok, the skeleton sweep */
   animation: ui-skeleton-shimmer 1.6s ease-in-out infinite;

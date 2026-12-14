@@ -11,6 +11,10 @@
   --color-press: var(--raw-light-bg-active); /* pressed, and the chosen segment */
   --color-selected: var(--raw-light-bg-selected); /* the selected row: ground only, no side bar */
   --color-scrim: var(--raw-light-scrim); /* the veil behind a dialog */
+  /* where content will stand: on white the hover grey is hardly seen, so a step darker (1.27:1), with a light band
+     passing over it; on dark the hover grey is seen (dark.css) */
+  --color-skeleton: var(--color-press);
+  --color-skeleton-sweep: color-mix(in srgb, var(--color-surface) 55%, transparent);
   /* color: text, four grey steps carry the hierarchy */
   --color-ink: var(--raw-light-text-1);
   --color-ink-2: var(--raw-light-text-2);

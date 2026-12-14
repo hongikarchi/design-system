@@ -4333,7 +4333,12 @@
               "Type": [
                 "Info",
                 "Success",
+                "Warn",
                 "Danger"
+              ],
+              "Ground": [
+                "Quiet",
+                "Tinted"
               ],
               "Has action": [
                 "True",
@@ -4347,7 +4352,12 @@
               "data-type": [
                 "info",
                 "success",
+                "warn",
                 "danger"
+              ],
+              "data-ground": [
+                "quiet",
+                "tinted"
               ],
               "data-has-action": [
                 "true",
@@ -4357,6 +4367,7 @@
           },
           "defaults": {
             "type": "info",
+            "ground": "quiet",
             "has-action": "true"
           },
           "parts": {
@@ -4383,8 +4394,13 @@
             "color/ink-4",
             "color/line",
             "color/ok",
+            "color/warn",
             "color/danger",
             "color/info",
+            "color/ok-subtle",
+            "color/warn-subtle",
+            "color/danger-subtle",
+            "color/info-subtle",
             "space/3",
             "space/4",
             "radius/s",
@@ -5060,8 +5076,8 @@
           "parts": {},
           "slots": {},
           "tokens": [
-            "color/hover",
-            "color/press",
+            "color/skeleton",
+            "color/skeleton-sweep",
             "radius/s",
             "radius/pill"
           ]
@@ -25060,6 +25076,24 @@
       "system": "shared",
       "ko": "입력 칸과 체크 칸의 테두리",
       "derived": false
+    },
+    {
+      "path": "color/skeleton",
+      "css": "--color-skeleton",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "불러오는 자리",
+      "derived": true
+    },
+    {
+      "path": "color/skeleton-sweep",
+      "css": "--color-skeleton-sweep",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "불러오는 자리를 지나는 빛",
+      "derived": true
     },
     {
       "path": "color/scrim",

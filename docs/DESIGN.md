@@ -105,8 +105,8 @@ Ids are the catalogue's (`src/lib/catalog/catalog.json`); a part in *italics* wa
 | Screen | Parts |
 |---|---|
 | The frame | the catalogue's own rail, columns and bar; `button` with `dropdown-menu` (프로젝트 고르기), `tree-view`, `search-bar`, `switch` (이 프로젝트 것만), `segmented-control`, `toast` (a write done) |
-| Shared states | `skeleton` (reading), `error-state` (folder missing, unreadable file, errors), `locked-state` with four `button`s (no design system), `snackbar` (an agent's change), `banner` (AI access off), `tag` (`info`: 밖에서 바뀜), `status-dot` (AI access, in the list of projects) |
-| Change dialog | `modal` at *size `l`*, *`diff-view`*, `tag` (`warn`: uncommitted; branch), `list` (what else changes; what uses it), `banner` (`danger`: stale, expired), `button` (primary 쓰기, `danger-filled` 쓰기 for a delete, secondary 취소), `button-loading` (`primary`, and *`danger`* for a delete), `skeleton` (making the preview) |
+| Shared states | `skeleton` (reading), `error-state` (folder missing, unreadable file, errors), `locked-state` with four `button`s (no design system), `snackbar` (an agent's change), `banner` (`tinted` `danger`: AI access off), `tag` (`info`: 밖에서 바뀜), `status-dot` (AI access, in the list of projects) |
+| Change dialog | `modal` at *size `l`*, *`diff-view`*, `tag` (`warn`: uncommitted; branch), `list` (what else changes; what uses it), `banner` (`tinted` `danger`: stale, expired, not written), `button` (primary 쓰기, `danger-filled` 쓰기 for a delete, secondary 취소), `button-loading` (`primary`, and *`danger`* for a delete), `skeleton` (making the preview) |
 | 프로젝트 고르기 | `dropdown-menu`, `alert-dialog` (`neutral`: unlink) |
 | 프로젝트 연결 | `modal`, `text-field` (what is wrong with the folder is its helper text), `radio` (a web part), `banner` (already linked), `button`, `button-loading` |
 | 개요 | the cards of 부품; at the right the facts as name and value, `list` (`compact`: a value group and its count) |
@@ -115,8 +115,8 @@ Ids are the catalogue's (`src/lib/catalog/catalog.json`); a part in *italics* wa
 | 값 추가 | `modal`, `text-field`, `select` (group; value file), *`color-picker`* |
 | 부품 | a card per item, the catalogue's: its live sample, its name, `tag` (쓰임, 안 쓰임); at the right `tag`, the path, `button` (primary 이 프로젝트에 추가, the quiet `danger` 지우기), the files that use it, the properties, the values |
 | 코드에서 찾기 | `top-tabs` with `badge`, `filter-chips` (kind), `table` with `checkbox` and *`value-swatch`*, `link` (the row's name), `progress-bar` (`indeterminate`, reading), `button` (디자인 시스템에 넣기), `modal` with `text-field` and `select` per entry, `first-use-empty`, `no-filter-results`; at the right the places |
-| 대응 파일 | `table` per kind with `text-field`s, `button` (primary 저장, `ghost`: add a row, remove), `banner` (`danger`: a row half filled) |
-| Figma 변수 | `accordion` per collection with `badge`, `table` (`compact`), *`value-swatch`*, `tag` (alias), `button` (primary 복사), `toast` (copied), `banner` (`info`: an agent writes them), `first-use-empty` |
+| 대응 파일 | `table` per kind with `text-field`s, `button` (primary 저장, `ghost`: add a row, remove), `banner` (`tinted` `danger`: a row half filled) |
+| Figma 변수 | `accordion` per collection with `badge`, `table` (`compact`), *`value-swatch`*, `tag` (alias), `button` (primary 복사), `toast` (copied), `first-use-empty` |
 | 활동 | `table` (`compact`), `link` (what was changed), `tag` (state), `first-use-empty`; at the right *`diff-view`* |
 
 ### Missing parts
