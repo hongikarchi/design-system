@@ -6,6 +6,7 @@
    Every number written in a sample is read from the roles when it is drawn, never typed. */
 import { roleHost, watchRoles } from '../role-host';
 import { UI, type Topic, type El, type Props } from '../ui';
+import { wireDivider } from '../divider';
 
 const { icon, attrs, pic, $, $$, on } = UI;
 
@@ -45,6 +46,19 @@ const layoutGrid = (p: Props) => {
       <span class="ui-layout-grid__frame"><span class="ui-layout-grid__cols">${'<i></i>'.repeat(n)}</span><span class="ui-layout-grid__blocks">${spans.map((s) => `<i style="grid-column:span ${s}"><span class="ui-mono">${s}</span></i>`).join('')}</span></span>
       <span class="ui-layout-grid__marks" data-row="bottom"><span class="ui-layout-grid__mark" data-is="gutter"><span>거터 ${val(w.g)}</span></span></span>
     </span>`;
+};
+
+/* ---------- split view ---------- */
+/* a small screen at the catalogue's size: the widths are the specimen's, the markup is the component's */
+const splitRow = (name: string, when: string) =>
+  `<li class="ui-list__row"><span class="ui-list__title">${name}</span><span class="ui-list__meta">${when}</span></li>`;
+const splitView = (p: Props) => {
+  const moves = p.resizable === 'true' && p.narrow !== 'none';
+  const list = `<ul class="ui-list" data-density="compact" data-row="plain">${splitRow('1층 평면도', '2일')}${splitRow('2층 평면도', '3일')}${splitRow('배치도', '5일')}</ul>`;
+  const pane = (side: string, head: string, body: string) =>
+    `<section class="ui-split-view__pane" data-side="${side}" aria-label="${head}"><header class="ui-split-view__head"><b>${head}</b></header><div class="ui-split-view__body">${body}</div></section>`;
+  const narrow = p.narrow === 'end';
+  return `<div ${attrs('split-view', p)} data-ui="split-view" data-static style="--_width:128px;--_least:96px;--_other:96px"><header class="ui-split-view__bar"><h3 class="ui-split-view__heading">도면</h3></header>${narrow ? pane('start', '1층 평면도', pic('plan')) : pane('start', '목록', list)}${moves ? '<span class="ui-split-view__divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="두 칸의 너비" aria-valuemin="96" aria-valuemax="200" aria-valuenow="128"></span>' : ''}${narrow ? pane('end', '목록', list) : pane('end', '1층 평면도', pic('plan'))}</div>`;
 };
 
 /* ---------- column splits ---------- */
@@ -230,19 +244,66 @@ export const layout: Topic = {
       id: 'split-view',
       ko: '스플릿 뷰',
       en: 'Split view',
+      kind: 'component',
       also: ['분할 화면', '창 나누기', '디바이더'],
-      keywords: ['화면을 둘로 나눔', '가운데 막대를 끌어 넓힘', '좌우 두 창', '둘을 나란히 견줌'],
-      use: '두 가지를 나란히 놓고 폭을 바꿔 볼 때.',
-      diff: { 'master-detail': '두 판이 대등하다', 'sidebar-layout': '가운데 막대로 폭을 바꾼다' },
-      parts: { '왼쪽 판': 'start-pane', '나눔 막대': 'divider', '오른쪽 판': 'end-pane' },
-      tokens: [],
+      keywords: [
+        '화면을 둘로 나눔',
+        '가운데 막대를 끌어 넓힘',
+        '좌우 두 창',
+        '둘을 나란히 견줌',
+        '칸마다 따로 스크롤',
+      ],
+      use: '넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때.',
+      diff: {
+        'master-detail': '칸의 너비, 머리와 발, 위의 한 줄까지 갖춘 틀',
+        'sidebar-layout': '옆 칸이 메뉴가 아니라 내용이다',
+        'app-frame': '창 전체가 아니라 본문 안을 나눈다',
+      },
+      props: {
+        narrow: ['start', 'end', 'none'],
+        resizable: ['false', 'true'],
+        form: ['auto', 'pc', 'phone'],
+        show: ['start', 'end'],
+      },
+      labels: {
+        narrow: '좁은 칸',
+        start: '왼쪽',
+        end: '오른쪽',
+        none: '없음 (같은 너비)',
+        resizable: '막대로 너비 바꾸기',
+        form: '모양',
+        auto: '창 너비대로',
+        pc: 'PC',
+        phone: '휴대폰 (한 칸)',
+        show: '휴대폰에서 보이는 칸',
+      },
+      parts: {
+        '위의 한 줄': 'bar',
+        '왼쪽 칸': 'start-pane',
+        '나눔 막대': 'divider',
+        '오른쪽 칸': 'end-pane',
+        '칸의 머리': 'head',
+        '칸의 발': 'foot',
+      },
+      slots: { props: ['heading', 'tabs', 'actions', 'start', 'end'] },
+      tokens: [
+        'color/ground',
+        'color/ink',
+        'color/line',
+        'type/body',
+        'space/1',
+        'space/2',
+        'space/3',
+        'space/4',
+        'space/5',
+        'size/control',
+        'radius/s',
+        'line/hair',
+        'motion/fast',
+      ],
       wide: true,
-      stage: () => `<div class="demo-screen ui-split-view" data-ui="split-view" style="--_at:50%">
-          <span class="ui-split-view__pane"><b>평면</b>${pic('plan')}</span>
-          <span class="ui-split-view__divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="두 판의 폭" aria-valuemin="20" aria-valuemax="80" aria-valuenow="50"></span>
-          <span class="ui-split-view__pane"><b>단면</b>${pic('section')}</span>
-          <span class="ui-split-view__ratio ui-mono" aria-hidden="true">50 : 50</span>
-        </div>`,
+      render: (p) => splitView(p),
+      stage: () => splitView({ narrow: 'start', resizable: 'true', form: 'pc', show: 'start' }),
     },
     {
       id: 'master-detail',
@@ -444,56 +505,31 @@ UI.part('sidebar-layout', (el) => {
   });
 });
 
-/* a divider: the pointer drags it from where it was taken, and the keys move it. The split view has one, and so do
-   the side columns of the catalogue (src/lib/catalog/catalog.ts) */
-UI.divider = (d, opt) => {
-  on(d, 'pointerdown', (e) => {
-    if (e.button) return;
-    const x = e.clientX,
-      from = opt.now();
-    e.preventDefault(); /* no text is selected under the drag */
-    d.focus({ preventScroll: true });
-    d.setPointerCapture(e.pointerId);
-    d.dataset.drag = 'true';
-    const move = (ev: any) => opt.set(from + (ev.clientX - x) * opt.perPixel());
-    const up = () => {
-      if (!d.dataset.drag) return;
-      delete d.dataset.drag;
-      d.removeEventListener('pointermove', move);
-      opt.done?.();
-    };
-    on(d, 'pointermove', move);
-    on(d, 'pointerup', up, { once: true });
-    on(d, 'lostpointercapture', up, { once: true });
-  });
-  on(d, 'keydown', (e) => {
-    const k = ({ ArrowLeft: -1, ArrowRight: 1 } as Record<string, number>)[e.key];
-    if (k) opt.set(opt.now() + k * opt.step);
-    else if (e.key === 'Home') opt.home();
-    else if (e.key === 'End') opt.end();
-    else return;
-    e.preventDefault();
-    opt.done?.();
-  });
-};
+/* the split view has a divider, and so do the side columns of the catalogue (src/lib/catalog/catalog.ts) */
+UI.divider = (d, opt) => void wireDivider(d, opt);
 
-/* split view: the divider in per cent of the width, 5 a step */
+/* split view: the divider gives the narrow pane its width, 16px a step; the tabs of the bar are top-tabs' own part */
 UI.part('split-view', (el) => {
-  const d = $('.ui-split-view__divider', el),
-    ratio = $('.ui-split-view__ratio', el);
+  const d = $('.ui-split-view__divider', el);
+  if (!d) return;
+  const end = el.dataset.narrow === 'end',
+    way = end ? -1 : 1,
+    least = +d.getAttribute('aria-valuemin')!,
+    most = +d.getAttribute('aria-valuemax')!,
+    own = +d.getAttribute('aria-valuenow')!;
   const set = (v: number) => {
-    v = Math.round(Math.max(20, Math.min(80, v)));
-    el.style.setProperty('--_at', v + '%');
+    v = Math.round(Math.max(least, Math.min(most, v)));
+    el.style.setProperty('--_width', v + 'px');
     d.setAttribute('aria-valuenow', String(v));
-    ratio.textContent = `${v} : ${100 - v}`;
   };
   UI.divider(d, {
-    now: () => +d.getAttribute('aria-valuenow')!,
+    now: () =>
+      $(`:scope > [data-side="${end ? 'end' : 'start'}"]`, el).getBoundingClientRect().width,
     set,
-    perPixel: () => 100 / el.getBoundingClientRect().width,
-    step: 5,
-    home: () => set(20),
-    end: () => set(80),
+    perPixel: () => way,
+    step: 16 * way,
+    home: () => set(own),
+    end: () => set(most),
   });
 });
 

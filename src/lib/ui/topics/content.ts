@@ -13,6 +13,7 @@
    "<input> text") from its item's text, and a React host does the same. */
 import { UI, type Topic, type Props } from '../ui';
 import { copyText } from '../copy';
+import { askedName, matching, putName } from '../mention';
 import { copiedLabel, copyLabel, copySaid, splitPath } from './content-path';
 
 const { attrs, icon, pic, esc, $, $$, on } = UI;
@@ -50,26 +51,165 @@ const commentPhotos = (n: number) =>
 const commentFile = (name: string, size: string) =>
   `<a href="#" class="ui-comment-item__file">${icon('file')}<span class="ui-comment-item__file-name">${name}</span><i class="ui-tabular">${size}</i></a>`;
 const commentItem = (
-  p: Props,
-  c: { who?: string; time?: string; at?: string; body?: string } = {},
+  given: Props,
+  c: {
+    who?: string;
+    time?: string;
+    at?: string;
+    body?: string;
+    marks?: string;
+    tools?: string;
+  } = {},
 ) => {
-  const who = c.who ?? '김설계';
+  const p: Props = {
+    media: 'none',
+    state: 'default',
+    by: 'person',
+    size: 'm',
+    fold: 'none',
+    ...given,
+  };
+  const ai = p.by === 'ai',
+    folds = p.fold !== 'none';
+  const who = c.who ?? (ai ? '도우미' : '김설계');
+  const marks = c.marks ?? (ai ? UI.tag('neutral', 'AI') : '');
   const body =
     c.body ??
-    (p.media === 'file'
-      ? '<p>검토 자료를 올립니다. 고칠 곳은 <a href="#">회의 기록</a>에 적었습니다.</p>'
-      : p.media === 'photos'
-        ? '<p>현장 사진 세 장입니다. 둘째 사진의 <strong>창 위치</strong>를 봐 주세요.</p>'
-        : '<p>내일 회의는 <strong>오후 두 시</strong>로 옮깁니다.</p>');
+    (folds
+      ? '<p>계단 폭을 1.2m로 넓히면 복도가 줄어듭니다. 피난 거리는 그대로이고, 창고 문의 위치만 옮기면 됩니다. 옮긴 도면을 오늘 올리겠습니다.</p>'
+      : p.media === 'file'
+        ? '<p>검토 자료를 올립니다. 고칠 곳은 <a href="#">회의 기록</a>에 적었습니다.</p>'
+        : p.media === 'photos'
+          ? '<p>현장 사진 세 장입니다. 둘째 사진의 <strong>창 위치</strong>를 봐 주세요.</p>'
+          : '<p>내일 회의는 <strong>오후 두 시</strong>로 옮깁니다.</p>');
   const media =
     p.media === 'photos'
       ? commentPhotos(3)
       : p.media === 'file'
         ? commentFile('검토 자료.pdf', '2.4MB')
         : '';
-  return `<article ${attrs('comment-item', p)}><span class="ui-avatar" data-size="m" aria-hidden="true">${who[0]}</span><div class="ui-comment-item__main"><header class="ui-comment-item__head"><b class="ui-comment-item__author">${who}</b><time class="ui-comment-item__time" datetime="${c.at ?? '2026-12-14T09:20'}">${c.time ?? '2시간 전'}</time></header>${markdownView({ density: 'compact', tasks: 'read-only' }, body)}${media}</div></article>`;
+  const view = markdownView({ density: 'compact', tasks: 'read-only' }, body);
+  const opened = p.fold === 'open';
+  const text = folds
+    ? `<div class="ui-comment-item__text" data-open="${opened}" style="--_lines:2">${view}</div><button type="button" class="ui-comment-item__more" aria-expanded="${opened}">${opened ? '접기' : '펼치기'}</button>`
+    : view;
+  return `<article ${attrs('comment-item', p)}${folds ? ' data-ui="comment-fold"' : ''}><span class="ui-avatar" data-size="${p.size}" aria-hidden="true">${ai ? icon('bot') : who[0]}</span><div class="ui-comment-item__main"><header class="ui-comment-item__head"><b class="ui-comment-item__author">${who}</b>${marks}<time class="ui-comment-item__time" datetime="${c.at ?? '2026-12-14T09:20'}">${c.time ?? '2시간 전'}</time>${c.tools ? `<span class="ui-comment-item__tools">${c.tools}</span>` : ''}</header>${text}${media}</div></article>`;
 };
 UI.commentItem = commentItem;
+
+/* comment-thread: a comment, and its replies a step in */
+const commentThread = () =>
+  `<div ${attrs('comment-thread', {})}>${commentItem({}, { tools: UI.button({ size: 's', label: '답글' }) })}<div class="ui-comment-thread__replies" role="group" aria-label="답글">${commentItem({ size: 's' }, { who: '이구조', time: '1시간 전', at: '2026-12-14T10:20', body: '<p>확인했습니다.</p>' })}</div></div>`;
+
+/* comment-box: one line until it is taken (the part below), then three with the foot */
+const commentBox = (p: Props) => {
+  const open = p.state === 'open';
+  return `<div ${attrs('comment-box', p)} data-ui="comment-box"><textarea rows="1" aria-label="댓글" aria-autocomplete="list" placeholder="댓글 쓰기">${open ? '창고 문을 옮겨 주세요.' : ''}</textarea><div class="ui-comment-box__foot">${UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'paperclip', label: '파일 붙이기' })}<span class="ui-comment-box__answers">${UI.button({ variant: 'primary', size: 's', label: '보내기', more: `title="보내기 (Ctrl+Enter)"${open ? '' : ' disabled'}` })}</span></div></div>`;
+};
+const NAMES = [
+  { name: '김설계', note: '건축' },
+  { name: '이구조', note: '구조' },
+  { name: '박시공', note: '시공' },
+];
+
+/* a folded comment opens and closes */
+UI.part('comment-fold', (el) =>
+  on($('.ui-comment-item__more', el), 'click', (e) => {
+    const b = e.currentTarget as HTMLElement,
+      open = b.getAttribute('aria-expanded') !== 'true';
+    $('.ui-comment-item__text', el).dataset.open = String(open);
+    b.setAttribute('aria-expanded', String(open));
+    b.textContent = open ? '접기' : '펼치기';
+  }),
+);
+
+/* the comment box grows when it is taken and goes back when it is left empty; an @ opens the names */
+UI.part('comment-box', (el) => {
+  const field = $<HTMLTextAreaElement>('textarea', el),
+    send = $<HTMLButtonElement>('.ui-comment-box__answers > .ui-button', el);
+  const list = document.createElement('div');
+  list.className = 'ui-float';
+  list.id = UI.uid('names');
+  list.setAttribute('role', 'listbox');
+  list.setAttribute('aria-label', '이름 고르기');
+  let found: typeof NAMES = [],
+    at = 0;
+  const draw = () => {
+    list.innerHTML = found
+      .map(
+        (n, i) =>
+          `<div class="ui-opt" role="option" id="${list.id}-${i}" aria-selected="${i === at}" data-i="${i}"><span class="ui-avatar" data-size="s" aria-hidden="true">${n.name[0]}</span>${n.name}<span class="ui-comment-box__note">${n.note}</span></div>`,
+      )
+      .join('');
+    if (found.length) {
+      el.append(list);
+      field.setAttribute('aria-controls', list.id);
+      field.setAttribute('aria-activedescendant', `${list.id}-${at}`);
+    } else {
+      list.remove();
+      field.removeAttribute('aria-controls');
+      field.removeAttribute('aria-activedescendant');
+    }
+  };
+  const close = () => {
+    found = [];
+    draw();
+  };
+  const look = () => {
+    el.dataset.state = field.value || el.contains(document.activeElement) ? 'open' : 'rest';
+    send.disabled = !field.value.trim();
+  };
+  const choose = (i: number) => {
+    const put = putName(field.value, field.selectionStart, found[i]!.name);
+    field.value = put.text;
+    field.focus();
+    field.setSelectionRange(put.caret, put.caret);
+    close();
+    look();
+  };
+  const sent = () => {
+    if (!field.value.trim()) return;
+    field.value = '';
+    close();
+    look();
+    UI.toast('댓글을 남겼습니다');
+  };
+  on(el, 'focusin', look);
+  on(el, 'focusout', () =>
+    setTimeout(() => {
+      if (el.contains(document.activeElement)) return;
+      close();
+      look();
+    }),
+  );
+  on(field, 'input', () => {
+    const typed = askedName(field.value, field.selectionStart);
+    found = typed === null ? [] : matching(NAMES, typed);
+    at = 0;
+    draw();
+    look();
+  });
+  on(field, 'keydown', (e) => {
+    if (e.isComposing) return;
+    if (found.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      at = (at + (e.key === 'ArrowDown' ? 1 : found.length - 1)) % found.length;
+      draw();
+    } else if (found.length && (e.key === 'Enter' || e.key === 'Tab') && !e.ctrlKey) choose(at);
+    else if (found.length && e.key === 'Escape') {
+      close();
+      e.stopPropagation();
+    } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) sent();
+    else return;
+    e.preventDefault();
+  });
+  on(send, 'click', sent);
+  on(list, 'pointerdown', (e) => e.preventDefault());
+  on(list, 'mousedown', (e) => e.preventDefault());
+  on(list, 'click', (e) => {
+    const o = e.target.closest('.ui-opt');
+    if (o) choose(+o.dataset.i);
+  });
+});
 
 /* file-path: the kind's sign, the path in mono, the copy button (the ghost icon button of the basics), and a
    short note under the path. A long path is cut as the middle truncation of 글자 다루기 cuts a name (content-path.ts):
@@ -283,7 +423,14 @@ export const content: Topic = {
       ko: '댓글 한 개',
       en: 'Comment item',
       also: ['댓글', '코멘트', '답글'],
-      keywords: ['프로필과 이름과 시간', '댓글 본문', '사진이 붙은 댓글', '파일이 붙은 댓글'],
+      keywords: [
+        '프로필과 이름과 시간',
+        '댓글 본문',
+        '사진이 붙은 댓글',
+        '파일이 붙은 댓글',
+        'AI가 쓴 댓글',
+        '길면 접히는 글',
+      ],
       use: '한 사람이 남긴 글 하나를 쓴 사람, 때, 본문, 사진이나 파일과 함께 보일 때.',
       diff: {
         timeline: '일어난 일이 아니라 사람이 쓴 글',
@@ -294,10 +441,19 @@ export const content: Topic = {
       props: {
         media: ['none', 'photos', 'file'],
         state: ['default', 'selected'],
+        by: ['person', 'ai'],
+        size: ['m', 's'],
+        fold: ['none', 'folded', 'open'],
       },
       labels: {
         media: '붙은 것',
-        none: '글만',
+        none: '없음',
+        by: '쓴 쪽',
+        person: '사람',
+        ai: 'AI',
+        fold: '길면 접기',
+        folded: '접힘',
+        open: '펼침',
         photos: '사진',
         file: '파일',
         selected: '가리킨 댓글',
@@ -305,15 +461,19 @@ export const content: Topic = {
       parts: {
         프로필: 'avatar',
         '쓴 사람': 'author',
+        표시: 'marks',
         시간: 'time',
+        단추: 'tools',
         본문: 'body',
+        펼치기: 'more',
         사진: 'photo',
         파일: 'file',
       },
       /* the photos and the file come from data props (photos, file), each drawn by the component */
-      slots: { children: 'body', props: ['avatar', 'author', 'time'] },
+      slots: { children: 'body', props: ['avatar', 'author', 'marks', 'time', 'tools'] },
       tokens: [
         'color/surface',
+        'color/ground-2',
         'color/hover',
         'color/press',
         'color/selected',
@@ -322,10 +482,13 @@ export const content: Topic = {
         'color/ink-3',
         'color/line',
         'type/body',
+        'type/label',
         'type/small',
         'space/1',
         'space/2',
+        'size/hit-touch',
         'radius/s',
+        'radius/m',
         'line/hair',
         'motion/fast',
       ],
@@ -336,6 +499,71 @@ export const content: Topic = {
           { media: 'file', state: 'default' },
           { body: '<p>검토 자료를 올립니다. <a href="#">회의 기록</a>도 봐 주세요.</p>' },
         ),
+    },
+    {
+      id: 'comment-thread',
+      ko: '댓글 묶음',
+      en: 'Comment thread',
+      also: ['답글', '대댓글', '스레드'],
+      keywords: ['댓글 아래 답글', '한 단 들여 쓴 답글', '댓글에 이어 쓰기'],
+      use: '댓글 하나와 거기에 달린 답글을 한 묶음으로 보일 때.',
+      diff: {
+        'comment-item': '글 하나가 아니라 답글까지',
+        timeline: '일어난 일이 아니라 주고받은 말',
+      },
+      parts: { 댓글: 'comment', 답글: 'replies', '답글 쓰는 칸': 'write' },
+      slots: { children: 'comment', props: ['replies', 'write'] },
+      tokens: ['space/1', 'space/2'],
+      wide: true,
+      render: () => commentThread(),
+      stage: () => `<div class="demo-content-thread">${commentThread()}</div>`,
+    },
+    {
+      id: 'comment-box',
+      ko: '댓글 쓰는 칸',
+      en: 'Comment box',
+      also: ['댓글 입력', '멘션 입력', '답글 쓰기'],
+      keywords: [
+        '누르면 커지는 한 줄 칸',
+        '골뱅이로 이름 부르기',
+        '댓글 보내기',
+        '평소에는 한 줄인 입력 칸',
+      ],
+      use: '댓글이나 답글을 쓰고, 쓰면서 사람을 이름으로 부를 때.',
+      diff: {
+        'text-area': '평소에는 한 줄이고, 보내는 단추를 안에 둔다',
+        'prompt-input': 'AI가 아니라 사람에게 쓴다',
+        autocomplete: '칸 전체가 아니라 @ 뒤의 이름만 고른다',
+      },
+      props: { state: ['rest', 'open'] },
+      labels: { rest: '쉬는 중 (한 줄)', open: '쓰는 중' },
+      parts: { 입력: 'input', 도구: 'tools', '보내는 단추': 'answers', '이름 목록': 'listbox' },
+      slots: { props: ['tools'] },
+      tokens: [
+        'color/surface',
+        'color/hover',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'color/line',
+        'color/line-control',
+        'color/focus',
+        'type/body',
+        'type/input-touch',
+        'type/small',
+        'space/1',
+        'space/2',
+        'space/3',
+        'space/4',
+        'size/control',
+        'size/hit-touch',
+        'radius/s',
+        'line/hair',
+        'motion/fast',
+      ],
+      wide: true,
+      render: (p) => commentBox(p),
+      stage: () => commentBox({ state: 'rest' }),
     },
     {
       id: 'file-path',

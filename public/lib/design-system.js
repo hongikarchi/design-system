@@ -2627,6 +2627,32 @@
 		const error = p.state === "error", note = "건축물대장에 적힌 연면적";
 		return `<label ${attrs$28("number-field", p)} data-ui="number-field" data-decimals="2" data-max="1000000"><span class="ui-label">연면적</span><span class="ui-number-field__box"><input class="ui-input" type="text" inputmode="decimal" autocomplete="off" value="${error ? "1,250,000" : "12,480.25"}"${error ? " aria-invalid=\"true\"" : ""}${off$1(p)}${p.state === "readonly" ? " readonly" : ""}><span class="ui-number-field__unit">㎡</span></span><span class="ui-help"${error ? ` data-tone="error" data-note="${note}"` : ""}>${error ? icon$30("alert", "s") + "1,000,000보다 클 수 없습니다" : note}</span></label>`;
 	};
+	var PEOPLE = [
+		[
+			"김설계",
+			"건축",
+			true
+		],
+		[
+			"이구조",
+			"구조",
+			true
+		],
+		[
+			"박시공",
+			"시공",
+			false
+		]
+	];
+	var select = (p) => {
+		const many = p.many === "true";
+		const rows = many ? PEOPLE.map(([n, note, on]) => `<li class="ui-opt" role="option" tabindex="-1" aria-selected="${on}" data-label="${n}"><span class="ui-avatar" data-size="s" aria-hidden="true">${n[0]}</span>${n}<span class="ui-select__note">${note}</span></li>`).join("") : options$1(sizes$1, sizes$1[0]);
+		return `<div ${attrs$28("select", {
+			expanded: p.expanded,
+			state: p.state,
+			many: many ? "true" : void 0
+		})} data-ui="select"><span class="ui-label">${many ? "함께 하는 사람" : "종이 크기"}</span><div class="ui-select__box"><button type="button" class="ui-input ui-select__button" aria-haspopup="listbox" aria-expanded="${p.expanded}"${off$1(p)}><span class="ui-select__value">${many ? "김설계, 이구조" : sizes$1[0]}</span>${icon$30("chevron-down")}</button><ul class="ui-float" role="listbox"${many ? " aria-multiselectable=\"true\"" : ""}${p.expanded === "true" ? " data-static" : " hidden"}>${rows}</ul></div></div>`;
+	};
 	var form = {
 		id: "form",
 		ko: "입력 폼",
@@ -2750,9 +2776,10 @@
 				keywords: [
 					"누르면 목록이 펼쳐지는 칸",
 					"아래 화살표 칸",
-					"여럿 중 하나 고르기"
+					"여럿 중 하나 고르기",
+					"여러 사람 고르기"
 				],
-				use: "정해진 것 중 하나를 고를 때. 다섯 개가 넘으면.",
+				use: "정해진 것 중 하나나 여럿을 고를 때. 다섯 개가 넘으면.",
 				diff: { radio: "목록을 접어 둔다" },
 				props: {
 					expanded: ["false", "true"],
@@ -2761,8 +2788,10 @@
 						"hover",
 						"focus",
 						"disabled"
-					]
+					],
+					many: ["false", "true"]
 				},
+				labels: { many: "여럿 고르기" },
 				parts: {
 					라벨: "label",
 					"고른 값": "value",
@@ -2777,6 +2806,7 @@
 					"color/hover",
 					"color/press",
 					"color/ink",
+					"color/ink-2",
 					"color/ink-3",
 					"color/line",
 					"color/line-control",
@@ -2784,6 +2814,7 @@
 					"color/danger",
 					"type/body",
 					"type/input-touch",
+					"type/small",
 					"space/2",
 					"space/3",
 					"size/control",
@@ -2792,7 +2823,7 @@
 					"motion/fast"
 				],
 				wide: true,
-				render: (p) => `<div ${attrs$28("select", p)} data-ui="select"><span class="ui-label">종이 크기</span><div class="ui-select__box"><button type="button" class="ui-input ui-select__button" aria-haspopup="listbox" aria-expanded="${p.expanded}"${off$1(p)}><span class="ui-select__value">${sizes$1[0]}</span>${icon$30("chevron-down")}</button><ul class="ui-float" role="listbox"${p.expanded === "true" ? " data-static" : " hidden"}>${options$1(sizes$1, sizes$1[0])}</ul></div></div>`,
+				render: (p) => select(p),
 				stage: () => `<div class="ui-select" data-ui="select"><span class="ui-label">종이 크기</span><div class="ui-select__box"><button type="button" class="ui-input ui-select__button" aria-haspopup="listbox" aria-expanded="false"><span class="ui-select__value">${sizes$1[0]}</span>${icon$30("chevron-down")}</button><ul class="ui-float" role="listbox" hidden>${options$1(sizes$1, sizes$1[0])}</ul></div></div>`
 			},
 			{
@@ -3327,6 +3358,13 @@
 		const opts = () => $$$28("[role=option]", list);
 		const f = UI.float(btn, list, { onOpen: () => (opts().find((o) => o.getAttribute("aria-selected") === "true") || opts()[0]).focus() });
 		const pick = (o) => {
+			if (el.dataset.many === "true") {
+				o.setAttribute("aria-selected", String(o.getAttribute("aria-selected") !== "true"));
+				const on = opts().filter((x) => x.getAttribute("aria-selected") === "true");
+				val.textContent = on.map((x) => x.dataset.label).join(", ") || "고르기";
+				val.dataset.empty = String(!on.length);
+				return;
+			}
 			opts().forEach((x) => x.setAttribute("aria-selected", String(x === o)));
 			val.textContent = o.textContent;
 			f.close(true);
@@ -14117,6 +14155,29 @@
 		if (!b || !panel) return;
 		on$18(b, "click", UI.float(b, panel).toggle);
 	});
+	// src/lib/ui/mention.ts
+	var ASKED = /(?:^|[\s(])@([^\s@]*)$/;
+	/** What is typed after the `@` the caret stands behind, '' just after it; null when no name is being asked for. An
+	`@` inside a word (a mail address) asks for nobody. */
+	function askedName(text, caret) {
+		return ASKED.exec(text.slice(0, caret))?.[1] ?? null;
+	}
+	/** Those whose name holds what was typed, the ones that begin with it first. */
+	function matching(names, typed) {
+		const q = typed.toLowerCase();
+		const held = names.filter((n) => n.name.toLowerCase().includes(q));
+		const begins = (n) => n.name.toLowerCase().startsWith(q);
+		return [...held.filter(begins), ...held.filter((n) => !begins(n))];
+	}
+	/** The text with the name put where it was asked for, and where the caret then stands: after the name and a space. */
+	function putName(text, caret, name) {
+		const from = caret - (askedName(text, caret)?.length ?? 0);
+		const after = text.slice(caret).replace(/^ /, "");
+		return {
+			text: `${text.slice(0, from)}${name} ${after}`,
+			caret: from + name.length + 1
+		};
+	}
 	// src/lib/ui/topics/content-path.ts
 	/** The button's name: what it copies, by the path's last name, so several paths in a list are told apart. */
 	var copyLabel = (last) => `경로 복사: ${last}`;
@@ -14162,16 +14223,150 @@
 	UI.markdownView = markdownView;
 	var commentPhotos = (n) => `<div class="ui-comment-item__photos">${Array.from({ length: n }, (_, i) => `<button type="button" class="ui-comment-item__photo" aria-label="사진 ${i + 1} 크게 보기" data-toast="사진 ${i + 1} 크게 보기">${pic$6()}</button>`).join("")}</div>`;
 	var commentFile = (name, size) => `<a href="#" class="ui-comment-item__file">${icon$17("file")}<span class="ui-comment-item__file-name">${name}</span><i class="ui-tabular">${size}</i></a>`;
-	var commentItem = (p, c = {}) => {
-		const who = c.who ?? "김설계";
-		const body = c.body ?? (p.media === "file" ? "<p>검토 자료를 올립니다. 고칠 곳은 <a href=\"#\">회의 기록</a>에 적었습니다.</p>" : p.media === "photos" ? "<p>현장 사진 세 장입니다. 둘째 사진의 <strong>창 위치</strong>를 봐 주세요.</p>" : "<p>내일 회의는 <strong>오후 두 시</strong>로 옮깁니다.</p>");
+	var commentItem = (given, c = {}) => {
+		const p = {
+			media: "none",
+			state: "default",
+			by: "person",
+			size: "m",
+			fold: "none",
+			...given
+		};
+		const ai = p.by === "ai", folds = p.fold !== "none";
+		const who = c.who ?? (ai ? "도우미" : "김설계");
+		const marks = c.marks ?? (ai ? UI.tag("neutral", "AI") : "");
+		const body = c.body ?? (folds ? "<p>계단 폭을 1.2m로 넓히면 복도가 줄어듭니다. 피난 거리는 그대로이고, 창고 문의 위치만 옮기면 됩니다. 옮긴 도면을 오늘 올리겠습니다.</p>" : p.media === "file" ? "<p>검토 자료를 올립니다. 고칠 곳은 <a href=\"#\">회의 기록</a>에 적었습니다.</p>" : p.media === "photos" ? "<p>현장 사진 세 장입니다. 둘째 사진의 <strong>창 위치</strong>를 봐 주세요.</p>" : "<p>내일 회의는 <strong>오후 두 시</strong>로 옮깁니다.</p>");
 		const media = p.media === "photos" ? commentPhotos(3) : p.media === "file" ? commentFile("검토 자료.pdf", "2.4MB") : "";
-		return `<article ${attrs$15("comment-item", p)}><span class="ui-avatar" data-size="m" aria-hidden="true">${who[0]}</span><div class="ui-comment-item__main"><header class="ui-comment-item__head"><b class="ui-comment-item__author">${who}</b><time class="ui-comment-item__time" datetime="${c.at ?? "2026-12-14T09:20"}">${c.time ?? "2시간 전"}</time></header>${markdownView({
+		const view = markdownView({
 			density: "compact",
 			tasks: "read-only"
-		}, body)}${media}</div></article>`;
+		}, body);
+		const opened = p.fold === "open";
+		const text = folds ? `<div class="ui-comment-item__text" data-open="${opened}" style="--_lines:2">${view}</div><button type="button" class="ui-comment-item__more" aria-expanded="${opened}">${opened ? "접기" : "펼치기"}</button>` : view;
+		return `<article ${attrs$15("comment-item", p)}${folds ? " data-ui=\"comment-fold\"" : ""}><span class="ui-avatar" data-size="${p.size}" aria-hidden="true">${ai ? icon$17("bot") : who[0]}</span><div class="ui-comment-item__main"><header class="ui-comment-item__head"><b class="ui-comment-item__author">${who}</b>${marks}<time class="ui-comment-item__time" datetime="${c.at ?? "2026-12-14T09:20"}">${c.time ?? "2시간 전"}</time>${c.tools ? `<span class="ui-comment-item__tools">${c.tools}</span>` : ""}</header>${text}${media}</div></article>`;
 	};
 	UI.commentItem = commentItem;
+	var commentThread = () => `<div ${attrs$15("comment-thread", {})}>${commentItem({}, { tools: UI.button({
+		size: "s",
+		label: "답글"
+	}) })}<div class="ui-comment-thread__replies" role="group" aria-label="답글">${commentItem({ size: "s" }, {
+		who: "이구조",
+		time: "1시간 전",
+		at: "2026-12-14T10:20",
+		body: "<p>확인했습니다.</p>"
+	})}</div></div>`;
+	var commentBox = (p) => {
+		const open = p.state === "open";
+		return `<div ${attrs$15("comment-box", p)} data-ui="comment-box"><textarea rows="1" aria-label="댓글" aria-autocomplete="list" placeholder="댓글 쓰기">${open ? "창고 문을 옮겨 주세요." : ""}</textarea><div class="ui-comment-box__foot">${UI.button({
+			variant: "ghost",
+			size: "s",
+			icon: "only",
+			glyph: "paperclip",
+			label: "파일 붙이기"
+		})}<span class="ui-comment-box__answers">${UI.button({
+			variant: "primary",
+			size: "s",
+			label: "보내기",
+			more: `title="보내기 (Ctrl+Enter)"${open ? "" : " disabled"}`
+		})}</span></div></div>`;
+	};
+	var NAMES = [
+		{
+			name: "김설계",
+			note: "건축"
+		},
+		{
+			name: "이구조",
+			note: "구조"
+		},
+		{
+			name: "박시공",
+			note: "시공"
+		}
+	];
+	UI.part("comment-fold", (el) => on$17($$16(".ui-comment-item__more", el), "click", (e) => {
+		const b = e.currentTarget, open = b.getAttribute("aria-expanded") !== "true";
+		$$16(".ui-comment-item__text", el).dataset.open = String(open);
+		b.setAttribute("aria-expanded", String(open));
+		b.textContent = open ? "접기" : "펼치기";
+	}));
+	UI.part("comment-box", (el) => {
+		const field = $$16("textarea", el), send = $$16(".ui-comment-box__answers > .ui-button", el);
+		const list = document.createElement("div");
+		list.className = "ui-float";
+		list.id = UI.uid("names");
+		list.setAttribute("role", "listbox");
+		list.setAttribute("aria-label", "이름 고르기");
+		let found = [], at = 0;
+		const draw = () => {
+			list.innerHTML = found.map((n, i) => `<div class="ui-opt" role="option" id="${list.id}-${i}" aria-selected="${i === at}" data-i="${i}"><span class="ui-avatar" data-size="s" aria-hidden="true">${n.name[0]}</span>${n.name}<span class="ui-comment-box__note">${n.note}</span></div>`).join("");
+			if (found.length) {
+				el.append(list);
+				field.setAttribute("aria-controls", list.id);
+				field.setAttribute("aria-activedescendant", `${list.id}-${at}`);
+			} else {
+				list.remove();
+				field.removeAttribute("aria-controls");
+				field.removeAttribute("aria-activedescendant");
+			}
+		};
+		const close = () => {
+			found = [];
+			draw();
+		};
+		const look = () => {
+			el.dataset.state = field.value || el.contains(document.activeElement) ? "open" : "rest";
+			send.disabled = !field.value.trim();
+		};
+		const choose = (i) => {
+			const put = putName(field.value, field.selectionStart, found[i].name);
+			field.value = put.text;
+			field.focus();
+			field.setSelectionRange(put.caret, put.caret);
+			close();
+			look();
+		};
+		const sent = () => {
+			if (!field.value.trim()) return;
+			field.value = "";
+			close();
+			look();
+			UI.toast("댓글을 남겼습니다");
+		};
+		on$17(el, "focusin", look);
+		on$17(el, "focusout", () => setTimeout(() => {
+			if (el.contains(document.activeElement)) return;
+			close();
+			look();
+		}));
+		on$17(field, "input", () => {
+			const typed = askedName(field.value, field.selectionStart);
+			found = typed === null ? [] : matching(NAMES, typed);
+			at = 0;
+			draw();
+			look();
+		});
+		on$17(field, "keydown", (e) => {
+			if (e.isComposing) return;
+			if (found.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+				at = (at + (e.key === "ArrowDown" ? 1 : found.length - 1)) % found.length;
+				draw();
+			} else if (found.length && (e.key === "Enter" || e.key === "Tab") && !e.ctrlKey) choose(at);
+			else if (found.length && e.key === "Escape") {
+				close();
+				e.stopPropagation();
+			} else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) sent();
+			else return;
+			e.preventDefault();
+		});
+		on$17(send, "click", sent);
+		on$17(list, "pointerdown", (e) => e.preventDefault());
+		on$17(list, "mousedown", (e) => e.preventDefault());
+		on$17(list, "click", (e) => {
+			const o = e.target.closest(".ui-opt");
+			if (o) choose(+o.dataset.i);
+		});
+	});
 	var filePath = (p, path, note) => {
 		const folder = p.kind === "folder";
 		const full = path ?? (folder ? "자료/2026-12/현장 사진/" : "자료/2026-12/현장 사진/남쪽 입면.jpg");
@@ -14366,7 +14561,9 @@
 					"프로필과 이름과 시간",
 					"댓글 본문",
 					"사진이 붙은 댓글",
-					"파일이 붙은 댓글"
+					"파일이 붙은 댓글",
+					"AI가 쓴 댓글",
+					"길면 접히는 글"
 				],
 				use: "한 사람이 남긴 글 하나를 쓴 사람, 때, 본문, 사진이나 파일과 함께 보일 때.",
 				diff: {
@@ -14381,11 +14578,24 @@
 						"photos",
 						"file"
 					],
-					state: ["default", "selected"]
+					state: ["default", "selected"],
+					by: ["person", "ai"],
+					size: ["m", "s"],
+					fold: [
+						"none",
+						"folded",
+						"open"
+					]
 				},
 				labels: {
 					media: "붙은 것",
-					none: "글만",
+					none: "없음",
+					by: "쓴 쪽",
+					person: "사람",
+					ai: "AI",
+					fold: "길면 접기",
+					folded: "접힘",
+					open: "펼침",
 					photos: "사진",
 					file: "파일",
 					selected: "가리킨 댓글"
@@ -14393,8 +14603,11 @@
 				parts: {
 					프로필: "avatar",
 					"쓴 사람": "author",
+					표시: "marks",
 					시간: "time",
+					단추: "tools",
 					본문: "body",
+					펼치기: "more",
 					사진: "photo",
 					파일: "file"
 				},
@@ -14403,11 +14616,14 @@
 					props: [
 						"avatar",
 						"author",
-						"time"
+						"marks",
+						"time",
+						"tools"
 					]
 				},
 				tokens: [
 					"color/surface",
+					"color/ground-2",
 					"color/hover",
 					"color/press",
 					"color/selected",
@@ -14416,10 +14632,13 @@
 					"color/ink-3",
 					"color/line",
 					"type/body",
+					"type/label",
 					"type/small",
 					"space/1",
 					"space/2",
+					"size/hit-touch",
 					"radius/s",
+					"radius/m",
 					"line/hair",
 					"motion/fast"
 				],
@@ -14429,6 +14648,98 @@
 					media: "file",
 					state: "default"
 				}, { body: "<p>검토 자료를 올립니다. <a href=\"#\">회의 기록</a>도 봐 주세요.</p>" })
+			},
+			{
+				id: "comment-thread",
+				ko: "댓글 묶음",
+				en: "Comment thread",
+				also: [
+					"답글",
+					"대댓글",
+					"스레드"
+				],
+				keywords: [
+					"댓글 아래 답글",
+					"한 단 들여 쓴 답글",
+					"댓글에 이어 쓰기"
+				],
+				use: "댓글 하나와 거기에 달린 답글을 한 묶음으로 보일 때.",
+				diff: {
+					"comment-item": "글 하나가 아니라 답글까지",
+					timeline: "일어난 일이 아니라 주고받은 말"
+				},
+				parts: {
+					댓글: "comment",
+					답글: "replies",
+					"답글 쓰는 칸": "write"
+				},
+				slots: {
+					children: "comment",
+					props: ["replies", "write"]
+				},
+				tokens: ["space/1", "space/2"],
+				wide: true,
+				render: () => commentThread(),
+				stage: () => `<div class="demo-content-thread">${commentThread()}</div>`
+			},
+			{
+				id: "comment-box",
+				ko: "댓글 쓰는 칸",
+				en: "Comment box",
+				also: [
+					"댓글 입력",
+					"멘션 입력",
+					"답글 쓰기"
+				],
+				keywords: [
+					"누르면 커지는 한 줄 칸",
+					"골뱅이로 이름 부르기",
+					"댓글 보내기",
+					"평소에는 한 줄인 입력 칸"
+				],
+				use: "댓글이나 답글을 쓰고, 쓰면서 사람을 이름으로 부를 때.",
+				diff: {
+					"text-area": "평소에는 한 줄이고, 보내는 단추를 안에 둔다",
+					"prompt-input": "AI가 아니라 사람에게 쓴다",
+					autocomplete: "칸 전체가 아니라 @ 뒤의 이름만 고른다"
+				},
+				props: { state: ["rest", "open"] },
+				labels: {
+					rest: "쉬는 중 (한 줄)",
+					open: "쓰는 중"
+				},
+				parts: {
+					입력: "input",
+					도구: "tools",
+					"보내는 단추": "answers",
+					"이름 목록": "listbox"
+				},
+				slots: { props: ["tools"] },
+				tokens: [
+					"color/surface",
+					"color/hover",
+					"color/ink",
+					"color/ink-2",
+					"color/ink-3",
+					"color/line",
+					"color/line-control",
+					"color/focus",
+					"type/body",
+					"type/input-touch",
+					"type/small",
+					"space/1",
+					"space/2",
+					"space/3",
+					"space/4",
+					"size/control",
+					"size/hit-touch",
+					"radius/s",
+					"line/hair",
+					"motion/fast"
+				],
+				wide: true,
+				render: (p) => commentBox(p),
+				stage: () => commentBox({ state: "rest" })
 			},
 			{
 				id: "file-path",
@@ -15350,6 +15661,55 @@
 			"data-roles"
 		]
 	});
+	// src/lib/ui/divider.ts
+	/** Wires a divider; what it returns takes the listeners off again. */
+	function wireDivider(d, opt) {
+		let letGo;
+		const down = (e) => {
+			if (e.button) return;
+			const x = e.clientX, from = opt.now();
+			e.preventDefault();
+			d.dataset.held = "true";
+			d.focus({ preventScroll: true });
+			d.setPointerCapture(e.pointerId);
+			d.dataset.drag = "true";
+			const move = (ev) => opt.set(from + (ev.clientX - x) * opt.perPixel());
+			const up = () => {
+				letGo?.();
+				opt.done?.();
+			};
+			letGo = () => {
+				delete d.dataset.drag;
+				d.removeEventListener("pointermove", move);
+				d.removeEventListener("pointerup", up);
+				d.removeEventListener("lostpointercapture", up);
+				letGo = void 0;
+			};
+			d.addEventListener("pointermove", move);
+			d.addEventListener("pointerup", up);
+			d.addEventListener("lostpointercapture", up);
+		};
+		const key = (e) => {
+			delete d.dataset.held;
+			const k = {
+				ArrowLeft: -1,
+				ArrowRight: 1
+			}[e.key];
+			if (k) opt.set(opt.now() + k * opt.step);
+			else if (e.key === "Home") opt.home();
+			else if (e.key === "End") opt.end();
+			else return;
+			e.preventDefault();
+			opt.done?.();
+		};
+		d.addEventListener("pointerdown", down);
+		d.addEventListener("keydown", key);
+		return () => {
+			letGo?.();
+			d.removeEventListener("pointerdown", down);
+			d.removeEventListener("keydown", key);
+		};
+	}
 	// src/lib/ui/topics/layout.ts
 	var { icon: icon$15, attrs: attrs$13, pic: pic$5, $: $$15, $$: $$$13, on: on$15 } = UI;
 	var read$2 = (name) => getComputedStyle(roleHost()).getPropertyValue(name).trim().replace(/px$/, "");
@@ -15428,6 +15788,14 @@
       <span class="ui-layout-grid__frame"><span class="ui-layout-grid__cols">${"<i></i>".repeat(n)}</span><span class="ui-layout-grid__blocks">${spans.map((s) => `<i style="grid-column:span ${s}"><span class="ui-mono">${s}</span></i>`).join("")}</span></span>
       <span class="ui-layout-grid__marks" data-row="bottom"><span class="ui-layout-grid__mark" data-is="gutter"><span>거터 ${val(w.g)}</span></span></span>
     </span>`;
+	};
+	var splitRow = (name, when) => `<li class="ui-list__row"><span class="ui-list__title">${name}</span><span class="ui-list__meta">${when}</span></li>`;
+	var splitView = (p) => {
+		const moves = p.resizable === "true" && p.narrow !== "none";
+		const list = `<ul class="ui-list" data-density="compact" data-row="plain">${splitRow("1층 평면도", "2일")}${splitRow("2층 평면도", "3일")}${splitRow("배치도", "5일")}</ul>`;
+		const pane = (side, head, body) => `<section class="ui-split-view__pane" data-side="${side}" aria-label="${head}"><header class="ui-split-view__head"><b>${head}</b></header><div class="ui-split-view__body">${body}</div></section>`;
+		const narrow = p.narrow === "end";
+		return `<div ${attrs$13("split-view", p)} data-ui="split-view" data-static style="--_width:128px;--_least:96px;--_other:96px"><header class="ui-split-view__bar"><h3 class="ui-split-view__heading">도면</h3></header>${narrow ? pane("start", "1층 평면도", pic$5("plan")) : pane("start", "목록", list)}${moves ? "<span class=\"ui-split-view__divider\" role=\"separator\" tabindex=\"0\" aria-orientation=\"vertical\" aria-label=\"두 칸의 너비\" aria-valuemin=\"96\" aria-valuemax=\"200\" aria-valuenow=\"128\"></span>" : ""}${narrow ? pane("end", "목록", list) : pane("end", "1층 평면도", pic$5("plan"))}</div>`;
 	};
 	var COLS$1 = {
 		"1-1": "1 : 1",
@@ -15670,6 +16038,7 @@
 				id: "split-view",
 				ko: "스플릿 뷰",
 				en: "Split view",
+				kind: "component",
 				also: [
 					"분할 화면",
 					"창 나누기",
@@ -15679,26 +16048,79 @@
 					"화면을 둘로 나눔",
 					"가운데 막대를 끌어 넓힘",
 					"좌우 두 창",
-					"둘을 나란히 견줌"
+					"둘을 나란히 견줌",
+					"칸마다 따로 스크롤"
 				],
-				use: "두 가지를 나란히 놓고 폭을 바꿔 볼 때.",
+				use: "넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때.",
 				diff: {
-					"master-detail": "두 판이 대등하다",
-					"sidebar-layout": "가운데 막대로 폭을 바꾼다"
+					"master-detail": "칸의 너비, 머리와 발, 위의 한 줄까지 갖춘 틀",
+					"sidebar-layout": "옆 칸이 메뉴가 아니라 내용이다",
+					"app-frame": "창 전체가 아니라 본문 안을 나눈다"
+				},
+				props: {
+					narrow: [
+						"start",
+						"end",
+						"none"
+					],
+					resizable: ["false", "true"],
+					form: [
+						"auto",
+						"pc",
+						"phone"
+					],
+					show: ["start", "end"]
+				},
+				labels: {
+					narrow: "좁은 칸",
+					start: "왼쪽",
+					end: "오른쪽",
+					none: "없음 (같은 너비)",
+					resizable: "막대로 너비 바꾸기",
+					form: "모양",
+					auto: "창 너비대로",
+					pc: "PC",
+					phone: "휴대폰 (한 칸)",
+					show: "휴대폰에서 보이는 칸"
 				},
 				parts: {
-					"왼쪽 판": "start-pane",
+					"위의 한 줄": "bar",
+					"왼쪽 칸": "start-pane",
 					"나눔 막대": "divider",
-					"오른쪽 판": "end-pane"
+					"오른쪽 칸": "end-pane",
+					"칸의 머리": "head",
+					"칸의 발": "foot"
 				},
-				tokens: [],
+				slots: { props: [
+					"heading",
+					"tabs",
+					"actions",
+					"start",
+					"end"
+				] },
+				tokens: [
+					"color/ground",
+					"color/ink",
+					"color/line",
+					"type/body",
+					"space/1",
+					"space/2",
+					"space/3",
+					"space/4",
+					"space/5",
+					"size/control",
+					"radius/s",
+					"line/hair",
+					"motion/fast"
+				],
 				wide: true,
-				stage: () => `<div class="demo-screen ui-split-view" data-ui="split-view" style="--_at:50%">
-          <span class="ui-split-view__pane"><b>평면</b>${pic$5("plan")}</span>
-          <span class="ui-split-view__divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="두 판의 폭" aria-valuemin="20" aria-valuemax="80" aria-valuenow="50"></span>
-          <span class="ui-split-view__pane"><b>단면</b>${pic$5("section")}</span>
-          <span class="ui-split-view__ratio ui-mono" aria-hidden="true">50 : 50</span>
-        </div>`
+				render: (p) => splitView(p),
+				stage: () => splitView({
+					narrow: "start",
+					resizable: "true",
+					form: "pc",
+					show: "start"
+				})
 			},
 			{
 				id: "master-detail",
@@ -15905,53 +16327,23 @@
 			b.setAttribute("aria-label", open ? "옆 판 접기" : "옆 판 펴기");
 		});
 	});
-	UI.divider = (d, opt) => {
-		on$15(d, "pointerdown", (e) => {
-			if (e.button) return;
-			const x = e.clientX, from = opt.now();
-			e.preventDefault();
-			d.focus({ preventScroll: true });
-			d.setPointerCapture(e.pointerId);
-			d.dataset.drag = "true";
-			const move = (ev) => opt.set(from + (ev.clientX - x) * opt.perPixel());
-			const up = () => {
-				if (!d.dataset.drag) return;
-				delete d.dataset.drag;
-				d.removeEventListener("pointermove", move);
-				opt.done?.();
-			};
-			on$15(d, "pointermove", move);
-			on$15(d, "pointerup", up, { once: true });
-			on$15(d, "lostpointercapture", up, { once: true });
-		});
-		on$15(d, "keydown", (e) => {
-			const k = {
-				ArrowLeft: -1,
-				ArrowRight: 1
-			}[e.key];
-			if (k) opt.set(opt.now() + k * opt.step);
-			else if (e.key === "Home") opt.home();
-			else if (e.key === "End") opt.end();
-			else return;
-			e.preventDefault();
-			opt.done?.();
-		});
-	};
+	UI.divider = (d, opt) => void wireDivider(d, opt);
 	UI.part("split-view", (el) => {
-		const d = $$15(".ui-split-view__divider", el), ratio = $$15(".ui-split-view__ratio", el);
+		const d = $$15(".ui-split-view__divider", el);
+		if (!d) return;
+		const end = el.dataset.narrow === "end", way = end ? -1 : 1, least = +d.getAttribute("aria-valuemin"), most = +d.getAttribute("aria-valuemax"), own = +d.getAttribute("aria-valuenow");
 		const set = (v) => {
-			v = Math.round(Math.max(20, Math.min(80, v)));
-			el.style.setProperty("--_at", v + "%");
+			v = Math.round(Math.max(least, Math.min(most, v)));
+			el.style.setProperty("--_width", v + "px");
 			d.setAttribute("aria-valuenow", String(v));
-			ratio.textContent = `${v} : ${100 - v}`;
 		};
 		UI.divider(d, {
-			now: () => +d.getAttribute("aria-valuenow"),
+			now: () => $$15(`:scope > [data-side="${end ? "end" : "start"}"]`, el).getBoundingClientRect().width,
 			set,
-			perPixel: () => 100 / el.getBoundingClientRect().width,
-			step: 5,
-			home: () => set(20),
-			end: () => set(80)
+			perPixel: () => way,
+			step: 16 * way,
+			home: () => set(own),
+			end: () => set(most)
 		});
 	});
 	UI.part("master-detail", (el) => on$15(el, "click", (e) => {

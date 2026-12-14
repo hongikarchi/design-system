@@ -1211,6 +1211,11 @@ dialog.ui-drawer.is-closing {
   gap: var(--space-1);
   min-width: 0;
 }
+/* a comment's face stands on the panel's edge, and its ground a step out of it */
+.ui-detail-panel__section > :is(.ui-comment-item, .ui-comment-thread) {
+  width: auto;
+  margin-inline: calc(-1 * var(--space-2));
+}
 .ui-detail-panel__section-head {
   display: flex;
   align-items: center;

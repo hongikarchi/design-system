@@ -36,3 +36,21 @@ test('a select without a visible label is named by aria-label', () => {
   expect(html).toContain(`aria-labelledby="${id} ${id.replace(/label$/, 'value')}"`);
   expect(html).toContain(`role="listbox" hidden="" aria-labelledby="${id}"`);
 });
+
+test('several may be chosen: the field names them in the order of the choices, or says none is', () => {
+  const people = [
+    { value: 'a', label: '김설계', leading: <i />, note: '건축' },
+    { value: 'b', label: '이구조' },
+    { value: 'c', label: '박시공' },
+  ];
+  const html = renderToStaticMarkup(
+    <Select many="true" label="사람" options={people} defaultValues={['c', 'a']} />,
+  );
+  expect(html).toMatch(/ui-select__value"[^>]*>김설계, 박시공</);
+  expect(html).toContain('aria-multiselectable="true"');
+  expect(html.match(/aria-selected="true"/g)).toHaveLength(2);
+  expect(html).toContain('<i></i>김설계<span class="ui-select__note">건축</span>');
+  expect(renderToStaticMarkup(<Select many="true" options={people} />)).toMatch(
+    /data-empty="true">고르기</,
+  );
+});
