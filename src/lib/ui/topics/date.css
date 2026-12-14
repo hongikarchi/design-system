@@ -263,6 +263,12 @@
   ); /* with the well's own padding the year starts where a text field's words do */
   text-align: left;
 }
+/* four digits at the touch size */
+@media (pointer: coarse) {
+  .ui-date-field__box input[data-seg='y'] {
+    width: 3.125rem;
+  }
+}
 .ui-date-field__box input:focus {
   background: var(--color-press);
 }
