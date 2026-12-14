@@ -3,8 +3,8 @@
 //   npm run check:all [-- --fast] [-- --only ui|drawing|layout]
 //   node scripts/check/run-all.ts [--fast] [--only ui|drawing|layout]
 //
-// --fast leaves out the 1600 x 900 and dark repeats and the full theme pass (about two minutes instead of
-// five). Full output of each check goes to _check_shots/logs/<name>.txt. Exit code 0 when all passed.
+// --fast leaves out the 1600 x 900 and dark repeats and the full theme pass (two and a half
+// minutes less). Full output of each check goes to _check_shots/logs/<name>.txt. Exit code 0 when all passed.
 // The catalogue and the template viewer are served: the app is built once and one `vite preview` serves it to every
 // check (served.ts, DESIGN_SYSTEM_URL); it stops when the run ends.
 // One run at a time on a PC: a second one, from any worktree, says what it waits for and starts after it (turn.ts).

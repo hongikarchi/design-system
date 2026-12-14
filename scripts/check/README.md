@@ -1,6 +1,6 @@
 # Checks
 
-Every check of the design system (UI, drawing, layout and templates) is here, with one entry point. Run from the repository root. They are TypeScript that Node runs directly (Node 22.18 or newer), driving Microsoft Edge through Playwright for Node (`channel: 'msedge'`, so no browser is downloaded), or Google Chrome (`channel: 'chrome'`) where Edge is not installed, as on a Mac; `npm install` must have been run. Screenshots and logs go to `_check_shots/` (git-ignored). `edge.ts` holds what they share (the repository root, starting the browser, calling a browser-side function kept as text).
+Every check of the design system (UI, drawing, layout and templates) is here, with one entry point. Run from the repository root. They are TypeScript that Node runs directly (Node 22.18 or newer), driving Microsoft Edge through Playwright for Node (`channel: 'msedge'`, so no browser is downloaded), or Google Chrome (`channel: 'chrome'`) where Edge is not installed, as on a Mac; `npm install` must have been run. Screenshots and logs go to `_check_shots/` (git-ignored). `edge.ts` holds what they share (the repository root, starting the browser, calling a browser-side function kept as text), `wait.ts` how they wait.
 
 The catalogue and the template viewer are React pages, so the checks open them served: `served.ts` builds the app and starts `vite preview`, and gives each check the address. `run-all.ts` does this once for the whole run and passes the address in `DESIGN_SYSTEM_URL`; a check run on its own starts its own server (a few seconds more). To check the dev server instead, set `DESIGN_SYSTEM_URL` to its address. Decks (`deck-shot.ts`, `check-packed.ts`) still open from disk.
 
@@ -10,7 +10,7 @@ The catalogue and the template viewer are React pages, so the checks open them s
 npm run check:all
 ```
 
-It prints one line per check (`ok` or `FAIL`, the time, the check's last line) and `all passed` at the end; the full output of each check is in `_check_shots/logs/`. About four and a half minutes. `npm run check:all -- --fast` leaves out the 1600 x 900 and dark repeats and the theme pass over every topic (about two minutes); `-- --only ui|drawing|layout` runs the checks of one system and the shared ones.
+It prints one line per check (`ok` or `FAIL`, the time, the check's last line) and `all passed` at the end; the full output of each check is in `_check_shots/logs/`. About nine minutes, measured on 2026-12-14 with the processor full of other work; alone it has not been measured since the program and its server came in. `npm run check:all -- --fast` leaves out the 1600 x 900 and dark repeats and the theme pass over every topic (two and a half minutes less); `-- --only ui|drawing|layout` runs the checks of one system and the shared ones.
 
 Before a pull request run what covers the change: `--only <system>` for one system's files; the whole run when the shared values, the catalogue (`src/lib/catalog/catalog.ts`, `catalog.css`, `src/pages/`, `src/lib/ui/ui.ts`, `behaviours.ts`) or a theme changed.
 
