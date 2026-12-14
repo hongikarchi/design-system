@@ -549,7 +549,7 @@ export const basics: Topic = {
         '줄을 눌러 그 줄의 것을 열 수 있으면 줄 이름을 링크나 버튼으로 두어 키보드로도 열게 한다.',
         '줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다.',
         '휴대폰처럼 좁아 옆으로 밀리는 표는 첫 열(줄 이름)을 고정한다. 옆으로 더 있는 쪽 끝에는 표시가 선다.',
-        '빽빽한 표(density=compact)의 줄에는 테가 있는 버튼을 두지 않는다. 글자와 아이콘만 둔다.',
+        '빽빽한 표(density=compact)의 줄에 두는 버튼은 PC에서는 테두리를 지키고 줄보다 낮아 위아래가 닿지 않는다. 휴대폰에서는 테두리 없이 글자와 아이콘만 두고 줄을 44로 높인다.',
       ],
       props: {
         density: ['regular', 'compact'],
@@ -583,7 +583,6 @@ export const basics: Topic = {
         'color/line',
         'type/body',
         'type/label',
-        'space/2',
         'space/3',
         'size/control-s',
         'size/row',

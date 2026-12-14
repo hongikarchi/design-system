@@ -866,31 +866,33 @@
   color: var(--color-ink);
 }
 
-/* no boxed button in a dense row (the table's rules in basics.ts; the user, 2026-12-14, issue #285). A dense row is as
-   high as a small button, so the boxes of two rows would touch: a button in a cell loses its box and stands a step
-   lower than the row; its ground comes under the pointer, its words and colour stay. Filled buttons are not for rows. */
+/* a button in a dense row (the table's rules in basics.ts; the user, 2026-12-14, issue #285). A dense row is as high as
+   a small button, so the boxes of two rows would touch: with a fine pointer the button keeps its border and is 26 high,
+   with 3px of air above and below; words and icons stand on one line in the middle of the row. Under a finger it is
+   words and an icon with no border, a finger high, and the row grows with it. */
 .ui-table[data-density='compact'] tbody td .ui-button {
-  min-height: 1.5rem;
+  min-height: 1.625rem;
   vertical-align: middle;
-  border-color: transparent;
-}
-.ui-table[data-density='compact']
-  tbody
-  td
-  .ui-button:not(:hover, :active, [data-variant='primary'], [data-variant='danger-filled']) {
-  background: transparent;
+  font-size: var(--type-label);
 }
 .ui-table[data-density='compact'] tbody td .ui-button:not([data-icon='only']) {
-  padding: 0 var(--space-2);
+  padding: 0 0.625rem;
 }
 .ui-table[data-density='compact'] tbody td .ui-button[data-icon='only'] {
-  width: 1.5rem;
+  width: 1.625rem;
 }
-/* under a finger the buttons are a finger high, and their rows grow with them */
 @media (pointer: coarse) {
   .ui-table[data-density='compact'] tbody td .ui-button {
     min-width: var(--size-hit-touch);
     min-height: var(--size-hit-touch);
+    border-color: transparent;
+    font-size: var(--type-body);
+  }
+  .ui-table[data-density='compact']
+    tbody
+    td
+    .ui-button:not(:hover, :active, [data-variant='primary'], [data-variant='danger-filled']) {
+    background: transparent;
   }
 }
 
