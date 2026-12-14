@@ -285,7 +285,7 @@ The whole tree (전체) with nothing chosen.
 
 The systems, groups and topics of the tree, shown as cards.
 
-- **Leads:** the catalogue of the preset (`get_preset`; "Presets") as cards, each item by its own look. A card of a part the project has (`list_parts`) says 쓰임 or 안 쓰임; one only the preset has steps back, its name still readable.
+- **Leads:** the catalogue of the preset (`get_preset`; "Presets") as cards, each item by its own look. A card of a part the project has (`list_parts`) and does not use says 안 쓰임, one it uses says nothing; one only the preset has steps back, its name still readable.
 - **Next, for the chosen card, in the right column:** where the part lies in the project, the files that use it, its properties, and the values it uses that the project declares, changed there as in 값.
 - **On press:**
   - 이 프로젝트에 추가, on a part only the preset has, calls `create_part` through the change dialog (PRD **Add a part**). An item without a component of its own is brought by its whole system, and the button says so ("UI 시스템 전체 추가").

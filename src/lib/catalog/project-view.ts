@@ -207,7 +207,11 @@ export function cardTag(it: Item): { inside: boolean; html: string } {
   if (!part) return { inside: false, html: '<span class="ui-vh">프리셋에만 있음</span>' };
   return {
     inside: true,
-    html: getSession().open!.outside.has(part.id) ? outsideTag() : usedTag(part),
+    html: getSession().open!.outside.has(part.id)
+      ? outsideTag()
+      : part.used_by.length
+        ? '<span class="ui-vh">쓰임</span>'
+        : usedTag(part),
   };
 }
 
@@ -251,7 +255,7 @@ export const ownHTML = (parts: Part[]) => `<section class="frame" data-frame="ow
         .map(
           (p) => `<article class="cell" data-own="${esc(p.id)}">
       <div class="cell__stage"><span class="proj__own">${icon('folder')}<span class="ui-mono">${esc(p.path)}</span></span></div>
-      <div class="cell__cap"><button type="button" class="cell__pick"><b class="cell__name">${esc(p.id)}</b><span class="cell__en">모양은 프로젝트의 코드에만 있습니다</span></button><span class="proj__card">${usedTag(p)}</span></div>
+      <div class="cell__cap"><button type="button" class="cell__pick"><b class="cell__name">${esc(p.id)}</b><span class="cell__en">모양은 프로젝트의 코드에만 있습니다</span></button><span class="proj__card">${p.used_by.length ? '' : usedTag(p)}</span></div>
     </article>`,
         )
         .join('')}</div></section>`;
