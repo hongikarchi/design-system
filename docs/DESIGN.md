@@ -85,7 +85,7 @@ The screens stand on the catalogue's page and its frame (ADR-008). The reference
 |---|---|---|
 | GitHub Desktop | https://desktop.github.com/, its diff view: https://docs.github.com/en/desktop/making-changes-in-a-branch/committing-and-reviewing-changes-to-your-project-in-github-desktop | A desktop program over repositories on this PC: the repositories in a side column, the checked-out branch always in the top bar, and a change shown file by file, line by line, before it is kept. A project's name and branch at the top of the left column, and the change dialog |
 | Tokens Studio for Figma | https://tokens.studio/plugin, https://docs.tokens.studio/ | Values listed by group with a sample beside each; a reference shown with what it resolves to; a theme's value beside the base value; a value changed in its row. The rows of 값 |
-| Supernova | https://www.supernova.io/, https://learn.supernova.io/ | A design system seen at a glance: with the source and version stated. 개요 |
+| Supernova | https://www.supernova.io/, https://learn.supernova.io/ | A design system seen at a glance, with the source and version stated. 개요 |
 | Storybook | https://storybook.js.org/docs/essentials/controls | A component shown live, its props set beside it. A card of 부품 and its right column, as the catalogue shows them |
 
 ### Look
