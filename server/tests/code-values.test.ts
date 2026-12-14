@@ -92,6 +92,20 @@ test('a minified file reads right, and a mistake costs no more than its block', 
   ).toEqual(['color red', 'color blue']);
 });
 
+test('SCSS: its comments, variables, maps and interpolation', () => {
+  const text = `// color: #111;
+$brand: #222; $name: red; $family: Tan, serif;
+$map: (red: #333, size: 4px);
+.a { .red-#{$x} & { color: rgba(#444, .5); margin: $gap 5px; padding: #{$a}px; } }`;
+  expect(found('a.scss', text)).toEqual([
+    'color #222',
+    'color red',
+    'color #333',
+    'color #444',
+    'space 5px',
+  ]);
+});
+
 test('HTML: style elements, style attributes, colours of SVG and old tags, and scripts', () => {
   const page = `<!-- <p style="color:#111"> -->
 <style>.a { color: #222 } </style>
