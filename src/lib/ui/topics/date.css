@@ -1,8 +1,8 @@
 /* Topic: 날짜와 시간 (Date and time). One marked block per component. Semantic roles only.
-   The month grid is drawn as in the office's own month view: hairline-free days in mono figures,
-   the picked day a faint selected ground and weight 600 (no side bar), today a filled circle.
-   Today's circle is the near-black of the primary action, not the point colour: "today" is not one
-   of the places the point colour is allowed. */
+   The month grid (inline-calendar, and the pickers that open it): hairline-free days in tabular figures of the text
+   face, the picked day filled with the near-black of the primary action, today the quiet ground inside a hairline.
+   The week strip still marks today with a filled circle in that near-black. Neither is the point colour: "today"
+   is not one of the places the point colour is allowed. */
 
 /* ===== shared: the step buttons (‹ ›) and the floating panel in the top layer ===== */
 .ui-inline-calendar__step {
@@ -39,13 +39,17 @@
 
 /* ===== inline-calendar · 인라인 달력 =====
    Figma: Date and time / Inline calendar   Dots=True|False
-   Head (‹ month ›), a row of weekdays, then the days. */
+   Head (‹ month ›, the month at weight 500 between two small ghost buttons), a row of quiet weekdays, then the
+   days: square cells two rem across at the small radius, the figures at the text size in tabular figures of the
+   text face. A day under the pointer takes the hover ground. The chosen day is filled with the action colour, its
+   figure in that colour's text; today is marked by the quiet ground inside a hairline in the control edge (which
+   keeps 3:1 on the ground around it and on its own) and weight 500; a day of another month is quiet. A range (the date range picker) runs as one band of the quiet ground between two ends in the action
+   colour. A day with something on it carries a small dot under its figure. */
 .ui-inline-calendar {
-  --_cell: 1.75rem;
-  --_row: 1.625rem;
+  --_cell: 2rem;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   width: max-content;
   color: var(--color-ink);
 }
@@ -57,16 +61,18 @@
 }
 .ui-inline-calendar__title {
   font-size: var(--type-body);
-  font-weight: 600;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 .ui-inline-calendar__grid {
   display: grid;
   grid-template-columns: repeat(7, var(--_cell));
+  row-gap: 0.125rem;
 }
 .ui-inline-calendar__wd {
   display: grid;
   place-items: center;
-  height: 1.25rem;
+  height: 1.5rem;
   font-size: var(--type-small);
   color: var(--color-ink-3);
 }
@@ -74,43 +80,58 @@
   position: relative;
   display: grid;
   place-items: center;
-  height: var(--_row);
+  height: var(--_cell);
   border-radius: var(--radius-s);
-  font-family: var(--font-mono);
-  letter-spacing: 0;
-  font-size: var(--type-small);
-  color: var(--color-ink-2);
-  transition: background var(--motion-fast);
-}
-.ui-inline-calendar__day > span {
-  display: grid;
-  place-items: center;
-  min-width: 1.25rem;
-  height: 1.25rem;
-  border-radius: var(--radius-pill);
+  font-size: var(--type-body);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--color-ink);
+  transition:
+    background var(--motion-fast),
+    color var(--motion-fast);
 }
 .ui-inline-calendar__day:hover {
   background: var(--color-hover);
 }
+.ui-inline-calendar__day:active {
+  background: var(--color-press);
+}
 .ui-inline-calendar__day:focus-visible {
-  outline-offset: -2px;
+  z-index: 1;
+  outline-offset: 0;
 }
 .ui-inline-calendar__day[data-outside] {
-  color: var(--color-ink-4);
+  color: var(--color-ink-3);
 }
-.ui-inline-calendar__day[data-today] > span {
+/* today: the quiet ground inside a hairline, and a heavier figure; under the pointer it steps to the press ground */
+.ui-inline-calendar__day[data-today] {
+  background: var(--color-hover);
+  box-shadow: inset 0 0 0 var(--line-hair) var(--color-line-control);
+  font-weight: 500;
+}
+.ui-inline-calendar__day[data-today]:hover {
+  background: var(--color-press);
+}
+/* a range: one band from end to end; the ends are chosen days, round on their outer side only */
+.ui-inline-calendar__day[data-in] {
+  background: var(--color-hover);
+  border-radius: 0;
+}
+.ui-inline-calendar__day[data-in]:hover {
+  background: var(--color-press);
+}
+/* on the press ground the third grey falls under 4.5:1 in the dark theme; the second keeps a quiet day readable */
+.ui-inline-calendar__day[data-outside]:is(:active, [data-in]:hover) {
+  color: var(--color-ink-2);
+}
+.ui-inline-calendar__day[aria-pressed='true'],
+.ui-inline-calendar__day[aria-pressed='true']:hover {
   background: var(--color-cta);
+  box-shadow: none;
   color: var(--color-on-cta);
 }
-.ui-inline-calendar__day[aria-pressed='true'] {
-  background: var(--color-selected);
-  color: var(--color-ink);
-  font-weight: 600;
-}
-.ui-inline-calendar__day[data-in] {
-  background: var(--color-selected);
-  border-radius: 0;
-  color: var(--color-ink);
+.ui-inline-calendar__day[aria-pressed='true']:active {
+  background: var(--color-cta-hover);
 }
 .ui-inline-calendar__day[data-edge='start'] {
   border-radius: var(--radius-s) 0 0 var(--radius-s);
@@ -121,19 +142,19 @@
 .ui-inline-calendar__day[data-edge='start']:not([data-in]) {
   border-radius: var(--radius-s);
 }
-.ui-inline-calendar__day[data-edge] > span {
-  box-shadow: 0 0 0 var(--line-hair) var(--color-ink-3);
-}
 .ui-inline-calendar__day[data-dot]::after {
   content: '';
   position: absolute;
-  bottom: 0.0625rem;
+  bottom: 0.1875rem;
   left: 50%;
   width: 0.25rem;
   height: 0.25rem;
   margin-left: -0.125rem;
   border-radius: var(--radius-pill);
   background: var(--color-ink-3);
+}
+.ui-inline-calendar__day[aria-pressed='true'][data-dot]::after {
+  background: var(--color-on-cta);
 }
 
 /* ===== date-picker · 데이트 피커 =====
@@ -611,10 +632,16 @@
   padding: 0 var(--space-1);
   scrollbar-width: thin;
 }
+/* the sample is a small calendar: its cells and figures a step under the part's own */
 .demo-date-cal .ui-inline-calendar {
-  --_cell: 1.25rem;
-  --_row: 1.375rem;
+  --_cell: 1.375rem;
   gap: 0;
+}
+.demo-date-cal .ui-inline-calendar__day {
+  font-size: var(--type-small);
+}
+.demo-date-cal .ui-inline-calendar__day[data-dot]::after {
+  bottom: 0;
 }
 .demo-date-cal .ui-inline-calendar__head,
 .demo-date-cal .ui-inline-calendar__wd {

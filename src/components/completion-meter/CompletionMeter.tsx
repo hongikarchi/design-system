@@ -43,7 +43,7 @@ export function CompletionMeter({
       {...rest}
     >
       {children != null && <b>{children}</b>}
-      <span className="ui-completion-meter__count ui-mono">
+      <span className="ui-completion-meter__count ui-tabular">
         {done}/{total}
       </span>
       <span className="ui-completion-meter__bar"></span>

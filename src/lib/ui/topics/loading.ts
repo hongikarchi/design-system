@@ -106,15 +106,7 @@ export const loading: Topic = {
       labels: { label: '글' },
       parts: { 고리: 'ring', 글: 'label' },
       slots: { children: 'label' },
-      tokens: [
-        'color/ink',
-        'type/label',
-        'type/small',
-        'space/1',
-        'space/2',
-        'radius/pill',
-        'line/strong',
-      ],
+      tokens: ['color/ink', 'type/body', 'type/small', 'space/2', 'radius/pill', 'line/strong'],
       render: (p) => spinner(p),
       stage: () =>
         `<div class="demo-screen demo-loading-panel" data-ui="loading-panel" data-state="loading" data-demo-motion><header>도면<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-icon="only" aria-label="다시 불러오기">${icon('refresh')}</button></header><div class="demo-loading-panel__body" aria-live="polite">${spinner({ label: 'true' })}<ul class="ui-list" data-density="compact" data-ui="pick" data-current="true" hidden>${[
@@ -154,7 +146,7 @@ export const loading: Topic = {
         none: '가만히',
       },
       slots: {},
-      tokens: ['color/surface', 'color/line', 'radius/s', 'radius/pill'],
+      tokens: ['color/hover', 'color/press', 'radius/s', 'radius/pill'],
       wide: true,
       render: (p) => `<span ${attrs('skeleton', p)} role="status" aria-label="불러오는 중"></span>`,
       stage: () =>
@@ -178,13 +170,11 @@ export const loading: Topic = {
       slots: { children: 'label' },
       tokens: [
         'color/ink',
-        'color/ink-2',
-        'color/line',
-        'type/small',
-        'font/mono',
-        'space/1',
+        'color/ink-3',
+        'color/cta',
+        'type/label',
         'space/2',
-        'radius/s',
+        'radius/pill',
         'motion/slow',
         'motion/ease',
       ],
@@ -323,7 +313,7 @@ export const loading: Topic = {
       parts: { '흐린 그림': 'placeholder', 원본: 'full-image' },
       /* slots: none; the picture, its placeholder and its alt text are data props */
       slots: {},
-      tokens: ['color/ground-2', 'radius/s', 'motion/slow'],
+      tokens: ['color/hover', 'radius/m', 'motion/slow'],
       wide: true,
       render: (p) => image(p),
       stage: () =>

@@ -22,7 +22,7 @@ const task = (t: string, done: boolean, meta = '') =>
   `<label ${attrs('strikethrough-done', { done: String(done) })}><span class="ui-checkbox" data-ui="checkbox" data-checked="${done}"><input type="checkbox"${done ? ' checked' : ''}><span class="ui-checkbox__box"></span></span><span class="ui-strikethrough-done__text">${t}</span>${meta ? `<span class="ui-strikethrough-done__meta ui-mono">${meta}</span>` : ''}</label>`;
 
 const meter = (p: Props, done = 3, all = 5, title = '오늘 할 일') =>
-  `<div ${attrs('completion-meter', p)} role="meter" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${done}" aria-label="${title}" style="--_at:${Math.round((done / all) * 100)}%"><b>${title}</b><span class="ui-completion-meter__count ui-mono">${done}/${all}</span><span class="ui-completion-meter__bar"></span></div>`;
+  `<div ${attrs('completion-meter', p)} role="meter" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${done}" aria-label="${title}" style="--_at:${Math.round((done / all) * 100)}%"><b>${title}</b><span class="ui-completion-meter__count ui-tabular">${done}/${all}</span><span class="ui-completion-meter__bar"></span></div>`;
 
 const badge = (p: Props, name = '첫 제출', glyph = 'award') =>
   `<button type="button" ${attrs('achievement-badge', p)} aria-label="${name}${p.state === 'locked' ? ', 아직 못 받음' : ''}"><span class="ui-achievement-badge__medal">${icon(p.state === 'locked' ? 'lock' : glyph)}</span><span class="ui-achievement-badge__name">${name}</span></button>`;
@@ -166,15 +166,13 @@ export const completion: Topic = {
       /* the count and the bar are drawn from the two numbers, which are data props */
       slots: { children: 'title' },
       tokens: [
-        'color/recessed',
-        'color/ink-2',
-        'color/line',
-        'color/accent',
+        'color/ink-3',
+        'color/cta',
         'color/ok',
         'type/body',
-        'type/label',
+        'type/small',
+        'space/2',
         'radius/pill',
-        'line/hair',
         'motion/slow',
         'motion/ease',
       ],

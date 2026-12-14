@@ -1773,10 +1773,6 @@ html[data-print] .rail {
   color: var(--color-ink-2);
   text-wrap: pretty;
 }
-/* what a head says to a screen reader only stays with its table, and does not widen the page */
-.screen .ui-table-wrap {
-  position: relative;
-}
 /* a screen too narrow for its tables: nothing scrolls sideways. A table keeps the columns that tell its rows apart; what
    it leaves out stands in the right column. A row of 활동 and of 대응 파일 becomes lines of its own. */
 .screen {

@@ -110,7 +110,7 @@ const photoAttachment = (p: Props, name = '남쪽 입면.jpg', fileSize = '1.8MB
     ? `<div class="ui-progress-bar" data-type="determinate" data-size="s"><span class="ui-progress-bar__label">올리는 중</span><output class="ui-progress-bar__value">${at}%</output><progress max="100" value="${at}" aria-label="${esc(name)} 올리는 중"></progress></div>`
     : failed
       ? `<span class="ui-help" data-tone="error">${icon('alert', 's')}올리지 못했습니다</span>`
-      : `<span class="ui-photo-attachment__size ui-mono">${esc(fileSize)}</span>`;
+      : `<span class="ui-photo-attachment__size ui-tabular">${esc(fileSize)}</span>`;
   const retry = failed
     ? UI.button({
         variant: 'ghost',
@@ -244,26 +244,30 @@ export const content: Topic = {
       slots: {},
       tokens: [
         'color/surface',
-        'color/ground-2',
+        'color/hover',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
         'color/line',
-        'color/line-2',
+        'color/line-control',
         'color/cta',
         'color/on-cta',
-        'color/info',
+        'color/focus',
         'type/display',
         'type/title',
         'type/body',
         'type/label',
+        'type/heading',
         'font/mono',
         'space/1',
         'space/2',
         'space/3',
+        'space/4',
         'space/5',
         'radius/s',
+        'radius/m',
         'line/hair',
+        'line/strong',
         'motion/fast',
       ],
       wide: true,
@@ -356,15 +360,7 @@ export const content: Topic = {
       labels: { kind: '가리키는 것', file: '파일', folder: '폴더', copied: '복사됨' },
       parts: { 표지: 'sign', 경로: 'path', '복사 단추': 'copy-button', 설명: 'note' },
       slots: { children: 'path', props: ['note'] },
-      tokens: [
-        'color/ink',
-        'color/ink-3',
-        'color/ok',
-        'type/label',
-        'font/mono',
-        'space/2',
-        'space/3',
-      ],
+      tokens: ['color/ink', 'color/ink-3', 'color/ok', 'type/label', 'font/mono', 'space/2'],
       wide: true,
       render: (p) => filePath(p),
       stage: () =>
@@ -408,11 +404,11 @@ export const content: Topic = {
         'color/ink',
         'color/ink-3',
         'color/line',
-        'color/line-2',
+        'type/body',
         'type/label',
         'type/small',
-        'space/1',
         'space/2',
+        'space/3',
         'size/control-s',
         'radius/s',
         'radius/m',
@@ -454,19 +450,22 @@ export const content: Topic = {
       slots: { children: 'photo', props: ['title', 'actions', 'caption', 'uploader', 'time'] },
       tokens: [
         'color/recessed',
+        'color/ink',
         'color/ink-3',
         'color/line',
-        'color/line-2',
         'color/scrim',
         'type/title',
         'type/body',
         'type/label',
+        'type/small',
         'space/1',
         'space/2',
         'space/3',
         'space/4',
+        'space/5',
         'space/6',
         'radius/s',
+        'radius/m',
         'line/hair',
         'motion/slow',
         'motion/ease',
@@ -594,7 +593,7 @@ UI.part('photo-attachment', (el) => {
       if (at < 100) return void setTimeout(step, 300);
       el.dataset.state = 'done';
       bar.closest('.ui-progress-bar')!.outerHTML =
-        `<span class="ui-photo-attachment__size ui-mono">${esc(el.dataset.fileSize || '')}</span>`;
+        `<span class="ui-photo-attachment__size ui-tabular">${esc(el.dataset.fileSize || '')}</span>`;
       const said = $('[role="status"]', el);
       if (said) said.textContent = attachSaid.done!;
     };

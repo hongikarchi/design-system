@@ -82,7 +82,7 @@ export function PhotoAttachment({
             </>
           ) : (
             fileSize != null && (
-              <span className="ui-photo-attachment__size ui-mono">{fileSize}</span>
+              <span className="ui-photo-attachment__size ui-tabular">{fileSize}</span>
             )
           )}
           {/* says when the photo went up or failed; empty while it goes up */}

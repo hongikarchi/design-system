@@ -105,7 +105,7 @@
 
 /* ===== no-search-results · 검색 결과 없음 =====
    Figma: Empty states / No search results   Layout=Row|Stack
-   The searched word comes back in the line, cut short when it is long. */
+   The searched word comes back in the line, cut short when it is long; the note says what to try next. */
 .ui-no-search-results .ui-empty-state__text b {
   display: inline-block;
   max-width: 6.5rem;
@@ -131,14 +131,15 @@
 }
 
 /* ===== permission-request · 권한 요청 화면 =====
-   Figma: Empty states / Permission request   Layout=Row|Stack  State=Default|Denied */
+   Figma: Empty states / Permission request   Layout=Row|Stack  State=Default|Denied
+   Refused, the sign stands back in the quiet ink (it still reads on its box); the line says so in words. */
 .ui-permission-request[data-state='denied'] .ui-empty-state__icon {
-  color: var(--color-ink-4);
+  color: var(--color-ink-3);
 }
 
 /* ===== all-done · 모두 완료 =====
    Figma: Empty states / All done   Layout=Stack|Row
-   Calm: a check, the line, how many were done. No celebration. */
+   Calm: a check, the line, how many were done in the note. No celebration. */
 .ui-all-done .ui-empty-state__note {
   font-variant-numeric: tabular-nums;
 }

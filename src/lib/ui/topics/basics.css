@@ -141,24 +141,28 @@
 }
 
 /* ===== link · 링크 =====
-   Figma: Basics / Link   Type=Inline|External|Standalone  State=Default|Hover|Visited|Focus */
+   Figma: Basics / Link   Type=Inline|External|Standalone  State=Default|Hover|Visited|Focus
+   A link in running text is ink at weight 500 with a hairline under it, a step off the letters: the line and the
+   weight tell it from the words around it, not a colour. Under the pointer the line thickens. External is the same
+   link with its arrow. Standalone stands on its own with its arrow (the link form of a button): no line at rest,
+   one under the pointer. A visited link is the quiet ink. Focus is the shared ring. */
 .ui-link {
-  color: var(--color-info);
+  color: var(--color-ink);
+  font-weight: 500;
   cursor: pointer;
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
-  text-underline-offset: 0.2em;
+  text-decoration-thickness: var(--line-hair);
+  text-underline-offset: 0.25em;
   border-radius: 0.125rem;
 }
 .ui-link[data-type='external'],
 .ui-link[data-type='standalone'] {
   display: inline-flex;
   align-items: center;
-  gap: 0.125rem;
+  gap: var(--space-1);
 }
 .ui-link[data-type='standalone'] {
-  text-decoration: none;
-  color: var(--color-ink-2);
+  text-decoration-line: none;
 }
 .ui-link .ui-icon {
   width: 0.875rem;
@@ -166,11 +170,12 @@
 }
 .ui-link:hover,
 .ui-link[data-state='hover'] {
-  text-decoration-color: currentColor;
+  text-decoration-thickness: var(--line-strong);
 }
 .ui-link[data-type='standalone']:hover,
 .ui-link[data-type='standalone'][data-state='hover'] {
-  color: var(--color-ink);
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--line-hair);
 }
 .ui-link:visited,
 .ui-link[data-state='visited'] {
@@ -675,6 +680,9 @@
   --_row: var(--size-control-s);
 }
 .ui-table-wrap {
+  /* what is placed inside (a head only a screen reader gets, .ui-vh) is held by the frame: it scrolls with the
+     table and is cut with it, and does not widen the page */
+  position: relative;
   isolation: isolate; /* its pinned cells and strips stand above each other, not above the page */
   display: grid;
   grid-template-columns: minmax(max-content, 1fr);
@@ -1152,6 +1160,30 @@
 .ui-chip[data-type='add'] {
   border-style: dashed;
   color: var(--color-ink-2);
+}
+/* under a finger a chip that is pressed and a status count are a finger high (--size-hit-touch). They stand in rows
+   that wrap, where an unseen hit area would take the taps of the row above, so the pill itself grows. The same
+   where they stand in the phone form of the app frame (forced, or auto below --screen-pc-from: written twice, as
+   app-frame's, since a media query cannot share a selector list with the forced form). An input chip is not
+   pressed (its remove button is) and keeps its height. */
+@media (pointer: coarse) {
+  .ui-chip:not([data-type='input']),
+  .ui-status-count {
+    min-height: var(--size-hit-touch);
+    padding: 0 var(--space-4);
+  }
+}
+.ui-app-frame[data-form='phone']:not([data-static])
+  :is(.ui-chip:not([data-type='input']), .ui-status-count) {
+  min-height: var(--size-hit-touch);
+  padding: 0 var(--space-4);
+}
+@media (width < 64rem) {
+  .ui-app-frame[data-form='auto']:not([data-static])
+    :is(.ui-chip:not([data-type='input']), .ui-status-count) {
+    min-height: var(--size-hit-touch);
+    padding: 0 var(--space-4);
+  }
 }
 
 /* ===== tag · 태그, status-tag · 작업 상태 태그 =====

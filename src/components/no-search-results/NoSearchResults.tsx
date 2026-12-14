@@ -9,6 +9,8 @@ export interface NoSearchResultsProps extends HTMLAttributes<HTMLDivElement> {
   layout?: 'row' | 'stack';
   /** The words searched for, given back in quotes at the start of the line (cut short when long). */
   query?: ReactNode;
+  /** A quiet line under the message: what to try next. */
+  note?: ReactNode;
   /** The one action, usually a secondary `Button` of size `s` that clears the search. */
   action?: ReactNode;
   /** The rest of the line, after the words searched for. */
@@ -18,6 +20,7 @@ export interface NoSearchResultsProps extends HTMLAttributes<HTMLDivElement> {
 export function NoSearchResults({
   layout = 'row',
   query,
+  note,
   action,
   children,
   className,
@@ -36,6 +39,7 @@ export function NoSearchResults({
           {query !== undefined && children !== undefined && ' '}
           {children}
         </p>
+        {note !== undefined && <p className="ui-empty-state__note">{note}</p>}
         {action !== undefined && <div className="ui-empty-state__action">{action}</div>}
       </div>
     </div>

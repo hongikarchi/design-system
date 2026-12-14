@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import { useId, useRef, type HTMLAttributes, type ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/navigation.css';
 import { cx, dataProps } from '../../lib/ui/react';
@@ -11,6 +11,9 @@ import { cx, dataProps } from '../../lib/ui/react';
     puts the list or the detail into the screen, with a BackNavigation first in the top bar a level down). `auto`
     switches between them at `--screen-pc-from`, in CSS alone. On a phone the frame keeps clear of the notch and the
     rounded corners when the page's viewport meta has `viewport-fit=cover`.
+    With `skipLink="true"` a link is the first thing in the frame, so the first thing the keyboard reaches; it is not
+    seen until then, and pressing it moves the focus to the screen (`main`), past the rail, the side column and the
+    top bar. Off by default: a frame without it is drawn exactly as before.
     Registry: `app-frame` in src/lib/ui/topics/navigation.ts. */
 export interface AppFrameProps extends HTMLAttributes<HTMLDivElement> {
   /** The form: `pc` (the default), `phone`, or `auto` (phone below `--screen-pc-from`, PC from it up). */
@@ -36,6 +39,10 @@ export interface AppFrameProps extends HTMLAttributes<HTMLDivElement> {
   asideLabel?: string;
   /** The tab bar at the bottom of the phone form (a TabBar with `side="bottom"`); not drawn with `form="pc"`. */
   tabBar?: ReactNode;
+  /** A link first in the frame that takes the keyboard's focus to the screen; hidden until it is focused. */
+  skipLink?: 'false' | 'true';
+  /** The skip link's words; by default '본문으로 건너뛰기', the catalogue's. */
+  skipLabel?: string;
   /** The screen. */
   children?: ReactNode;
 }
@@ -54,14 +61,37 @@ export function AppFrame({
   asideContent,
   railContent,
   tabBar,
+  skipLink = 'false',
+  skipLabel = '본문으로 건너뛰기',
   sideLabel = '곳',
   asideLabel = '자세히',
   children,
   className,
   ...rest
 }: AppFrameProps) {
+  const screenId = useId();
+  const screen = useRef<HTMLElement>(null);
+  const skip = skipLink === 'true';
   return (
-    <div className={cx('ui-app-frame', className)} {...dataProps({ form, aside, rail })} {...rest}>
+    <div
+      className={cx('ui-app-frame', className)}
+      {...dataProps({ form, aside, rail })}
+      {...(skip ? { 'data-skip-link': 'true' } : {})}
+      {...rest}
+    >
+      {skip && (
+        <a
+          className="ui-app-frame__skip"
+          href={`#${screenId}`}
+          onClick={(e) => {
+            // the focus moves; the page's address stays as it is
+            e.preventDefault();
+            screen.current?.focus();
+          }}
+        >
+          {skipLabel}
+        </a>
+      )}
       {rail === 'true' && <div className="ui-app-frame__rail">{railContent}</div>}
       {given(side) && (
         <nav className="ui-app-frame__side" aria-label={sideLabel || undefined}>
@@ -69,7 +99,12 @@ export function AppFrame({
         </nav>
       )}
       {given(topBar) && <header className="ui-app-frame__top">{topBar}</header>}
-      <main className="ui-app-frame__screen">{children}</main>
+      <main
+        className="ui-app-frame__screen"
+        {...(skip ? { id: screenId, tabIndex: -1, ref: screen } : {})}
+      >
+        {children}
+      </main>
       {aside === 'right' && (
         <aside className="ui-app-frame__aside" aria-label={asideLabel || undefined}>
           {asideContent}

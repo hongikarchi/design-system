@@ -164,14 +164,24 @@ const back = (p: Props, more = '') =>
 
 /* app frame: the window of a program or a web screen, in its PC or phone form. On a screen it fills the window and only
    the screen scrolls; the specimen (data-static) is the same frame at 0.4 of its size, so it fits a cell. In the sample
-   a place in the side column, the rail or the tab bar opens its screen: the top bar takes its name. */
+   a place in the side column, the rail or the tab bar opens its screen: the top bar takes its name.
+   skip-link: a link that is the first thing in the frame and takes the focus to the screen (the part app-frame, below;
+   without script its address still goes there). The screen is then named by an id and can take the focus
+   (tabindex="-1"). data-skip-link is written only when the link is there, so a frame drawn before the property
+   keeps its markup to the letter. */
 const framePlaces = ['개요', '값', '부품', '활동'];
-const appFrame = (p: Props, live = false) =>
-  `<div ${attrs('app-frame', p)} data-static${live ? ' data-ui="navigation-frame"' : ''}>${p.rail === 'true' ? `<div class="ui-app-frame__rail">${tabBar({ labels: 'false', badge: 'false', side: 'left' })}</div>` : ''}
+const skipWords = '본문으로 건너뛰기';
+const appFrame = (p: Props, live = false) => {
+  const { 'skip-link': skipLink, ...v } = p;
+  const skip = skipLink === 'true';
+  const screen = skip ? UI.uid('screen') : '';
+  const parts = [skip ? 'app-frame' : '', live ? 'navigation-frame' : ''].filter(Boolean).join(' ');
+  return `<div ${attrs('app-frame', v)}${skip ? ' data-skip-link="true"' : ''} data-static${parts ? ` data-ui="${parts}"` : ''}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ''}${p.rail === 'true' ? `<div class="ui-app-frame__rail">${tabBar({ labels: 'false', badge: 'false', side: 'left' })}</div>` : ''}
     <nav class="ui-app-frame__side" aria-label="곳" data-ui="pick">${framePlaces.map((t, i) => `<button type="button" class="ui-opt" data-pick${i === 1 ? ' aria-current="page"' : ''}>${t}</button>`).join('')}</nav>
     <header class="ui-app-frame__top">${p.form === 'phone' ? back({ type: 'arrow', state: 'default' }) : ''}<b>${framePlaces[1]}</b></header>
-    <main class="ui-app-frame__screen"><i class="demo-lines"></i></main>${p.aside === 'right' ? '<aside class="ui-app-frame__aside" aria-label="자세히"><i class="demo-lines"></i></aside>' : ''}${p.form === 'pc' ? '' : `<div class="ui-app-frame__tab-bar">${tabBar({ labels: 'true', badge: 'false', side: 'bottom' })}</div>`}
+    <main class="ui-app-frame__screen"${skip ? ` id="${screen}" tabindex="-1"` : ''}><i class="demo-lines"></i></main>${p.aside === 'right' ? '<aside class="ui-app-frame__aside" aria-label="자세히"><i class="demo-lines"></i></aside>' : ''}${p.form === 'pc' ? '' : `<div class="ui-app-frame__tab-bar">${tabBar({ labels: 'true', badge: 'false', side: 'bottom' })}</div>`}
   </div>`;
+};
 
 /* side nav: the labelled side column of an application. A head (the mark and name of the product), the places in
    words, then labelled groups of things to open, and a foot (the person). The second place carries the shown state.
@@ -571,6 +581,7 @@ export const navigation: Topic = {
         'space/1',
         'space/2',
         'space/3',
+        'size/row',
         'line/hair',
         'motion/fast',
       ],
@@ -817,13 +828,18 @@ export const navigation: Topic = {
         '휴대폰에서는 아래 탭, 넓은 화면에서는 옆 기둥',
         '창이 좁아지면 휴대폰 모양이 되는 틀',
       ],
-      use: '프로그램 창이나 웹 화면의 바깥 틀을 세울 때. 넓은 화면은 아이콘 줄, 옆 기둥, 위 막대, 화면, 오른쪽 판이고, 휴대폰은 위 막대, 화면 하나, 아래 탭 막대다. 옆 기둥과 위 막대는 줄 때만 그리고, 주지 않으면 화면이 그 자리를 쓴다. 화면 안의 부품은 틀이 세로로 쌓고, 맨 앞의 스티키 헤더가 화면 제목 줄이 된다.',
+      use: '프로그램 창이나 웹 화면의 바깥 틀을 세울 때. 넓은 화면은 아이콘 줄, 옆 기둥, 위 막대, 화면, 오른쪽 판이고, 휴대폰은 위 막대, 화면 하나, 아래 탭 막대다. 옆 기둥과 위 막대는 줄 때만 그리고, 주지 않으면 화면이 그 자리를 쓴다. 화면 안의 부품은 틀이 세로로 쌓고, 맨 앞의 스티키 헤더가 화면 제목 줄이 된다. 키보드로 쓰는 사람이 메뉴를 건너 바로 화면으로 가도록 "본문으로 건너뛰기" 링크를 켤 수 있다.',
       diff: {
         'sidebar-layout': '그 모양을 쓰는 부품. 창을 채우고 화면만 스크롤된다',
         drawer: '옆 기둥이 늘 서 있다',
         'tab-bar': '틀이 탭 바를 아이콘 줄과 아래 막대 자리에 담는다',
       },
-      props: { form: ['pc', 'phone', 'auto'], aside: ['none', 'right'], rail: ['false', 'true'] },
+      props: {
+        form: ['pc', 'phone', 'auto'],
+        aside: ['none', 'right'],
+        rail: ['false', 'true'],
+        'skip-link': ['false', 'true'],
+      },
       labels: {
         form: '모양',
         pc: '넓은 화면',
@@ -833,6 +849,7 @@ export const navigation: Topic = {
         none: '없음',
         right: '오른쪽',
         rail: '아이콘 줄',
+        'skip-link': '본문으로 건너뛰기',
         false: '없음',
         true: '있음',
       },
@@ -843,6 +860,7 @@ export const navigation: Topic = {
         화면: 'screen',
         '오른쪽 판': 'aside',
         '아래 탭 막대': 'tab-bar',
+        '본문으로 건너뛰기': 'skip-link',
       },
       slots: { children: 'screen', props: ['side', 'top-bar', 'aside', 'rail', 'tab-bar'] },
       tokens: [
@@ -850,11 +868,16 @@ export const navigation: Topic = {
         'color/surface',
         'color/ground-2',
         'color/line',
+        'color/cta',
+        'color/on-cta',
+        'type/body',
         'type/small',
         'space/1',
         'space/2',
         'space/3',
         'space/4',
+        'size/control',
+        'size/control-s',
         'radius/s',
         'line/hair',
         'screen/rail',
@@ -994,6 +1017,15 @@ UI.part('sticky-header', (el) => {
       el.dataset.scrolled = String(box.scrollTop > 0);
     });
 });
+
+/* app-frame: the skip link takes the focus to the frame's screen, and leaves the page's address as it is */
+UI.part('app-frame', (el) =>
+  on(el, 'click', (e) => {
+    if (!e.target.closest('.ui-app-frame__skip')) return;
+    e.preventDefault();
+    $('.ui-app-frame__screen', el)?.focus();
+  }),
+);
 
 /* navigation-frame (sample): a place in the side column, the rail or the tab bar names the top bar */
 UI.part('navigation-frame', (el) =>

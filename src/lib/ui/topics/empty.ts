@@ -28,10 +28,11 @@ const firstUse = (p: Props) =>
     note: '도면을 올리면 여기에 모입니다',
     action: act('첫 도면 올리기', { variant: 'primary', icon: 'start', glyph: 'plus' }),
   });
-const noSearch = (p: Props, word = '입면 상세') =>
+const noSearch = (p: Props, note = true, word = '입면 상세') =>
   empty('no-search-results', p, {
     icon: 'search',
     text: `<b>‘${esc(word)}’</b> 결과가 없습니다`,
+    note: note ? '다른 낱말로 찾아 보세요' : '',
     action: act('검색어 지우기'),
   });
 const noFilter = (p: Props, note = true) =>
@@ -71,6 +72,7 @@ const allDone = (p: Props) =>
   empty('all-done', p, {
     icon: 'check-circle',
     text: '오늘 할 일을 모두 마쳤습니다',
+    note: '3개를 끝냈습니다',
     action: act('할 일 더하기', { icon: 'start', glyph: 'plus' }),
   });
 const afterDelete = (p: Props) =>
@@ -251,15 +253,15 @@ export const emptyTopic: Topic = {
       diff: { 'no-filter-results': '낱말로 찾았다', 'first-use-empty': '있는데 못 찾은 것' },
       props: { layout: ['row', 'stack'] },
       labels: layout,
-      parts: { ...base, '찾은 말': 'query' },
-      slots: { children: 'message', props: ['query', 'action'] },
+      parts: { ...base, '찾은 말': 'query', 안내: 'note' },
+      slots: { children: 'message', props: ['query', 'note', 'action'] },
       tokens: roles(),
       render: (p) => noSearch(p),
       stage: () =>
         screen(
           'search',
           `<label class="demo-empty-find">${icon('search', 's')}<input type="search" value="입면 상세" aria-label="도면 이름으로 찾기" autocomplete="off" spellcheck="false"></label>` +
-            noSearch({ layout: 'row' }) +
+            noSearch({ layout: 'row' }, false) +
             filled(''),
         ),
     },
@@ -344,7 +346,7 @@ export const emptyTopic: Topic = {
       labels: { ...layout, denied: '거절한 뒤' },
       parts: { ...base, 까닭: 'reason' },
       slots: { children: 'message', props: ['reason', 'action'] },
-      tokens: roles('color/ink-4'),
+      tokens: roles(),
       render: permission,
       stage: () =>
         screen(
@@ -380,8 +382,8 @@ export const emptyTopic: Topic = {
       },
       props: { layout: ['stack', 'row'] },
       labels: layout,
-      parts: base,
-      slots: { children: 'message', props: ['action'] },
+      parts: { ...base, '끝낸 수': 'note' },
+      slots: { children: 'message', props: ['note', 'action'] },
       tokens: roles(),
       render: allDone,
       stage: () =>

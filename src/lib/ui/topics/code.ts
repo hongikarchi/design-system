@@ -324,6 +324,7 @@ export const code: Topic = {
       slots: {},
       tokens: [
         'color/hover',
+        'color/press',
         'color/selected',
         'color/ink',
         'color/ink-2',
@@ -343,7 +344,6 @@ export const code: Topic = {
         'type/label',
         'type/small',
         'font/mono',
-        'space/1',
         'space/2',
         'radius/s',
         'radius/pill',
