@@ -86,6 +86,8 @@ try {
   const was = path.join(temp, 'older');
   fs.mkdirSync(was);
   execFileSync('tar', ['-xf', 'older.tar', '-C', 'older'], { cwd: temp });
+  const VALUES = 'src/tokens/ui/tokens.raw.css';
+  const valuesNow = fs.readFileSync(at(VALUES), 'utf8');
   const record = JSON.parse(fs.readFileSync(at('design-system.json'), 'utf8')) as {
     source: { commit: string };
     files: Record<string, { from: string; sha256: string }>;
@@ -104,7 +106,6 @@ try {
   record.source.commit = older;
   fs.writeFileSync(at('design-system.json'), JSON.stringify(record, null, 2) + '\n');
   // what one person made of it
-  const VALUES = 'src/tokens/ui/tokens.raw.css';
   const mine = fs
     .readFileSync(at(VALUES), 'utf8')
     .replace(/--raw-light-accent: #[0-9a-f]+/i, '--raw-light-accent: #123456');
@@ -129,7 +130,11 @@ try {
   ok(codes.includes('fonts_twice'), `what to know is told: ${codes}`);
   const after = fs.readFileSync(at(VALUES), 'utf8');
   ok(after.includes('--raw-light-accent: #123456'), 'the value changed by hand is kept');
-  ok(after !== mine, 'and the file around it is the new one');
+  const value = /(--raw-light-accent: )#[0-9a-f]+/i;
+  ok(
+    after.replace(value, '$1') === valuesNow.replace(value, '$1'),
+    'and the file around it is the one of now',
+  );
   const held = JSON.parse(fs.readFileSync(at('design-system.json'), 'utf8')) as typeof record;
   ok(held.source.commit === now, 'the project is at the version of now');
   ok(
