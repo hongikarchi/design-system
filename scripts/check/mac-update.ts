@@ -48,6 +48,8 @@ function copy(version: string): string {
   run('ditto', BUILT, app);
   const plist = path.join(app, 'Contents', 'Info.plist');
   for (const [key, value] of [
+    // another program than the person's: when that one last looked for an update does not count here
+    ['CFBundleIdentifier', 'com.hongikarchi.design-system.trial'],
     ['CFBundleVersion', version],
     ['CFBundleShortVersionString', version],
     ['SUFeedURL', feed],
