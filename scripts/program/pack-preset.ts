@@ -12,6 +12,12 @@ const CATALOG = 'src/lib/catalog/catalog.json';
 const NOBODY = { name: 'Design System', email: 'design-system@localhost' };
 type DesignMap = Record<string, Record<string, string>>;
 
+function dropEmpty(folder: string): void {
+  for (const entry of fs.readdirSync(folder, { withFileTypes: true }))
+    if (entry.isDirectory()) dropEmpty(path.join(folder, entry.name));
+  if (!fs.readdirSync(folder).length) fs.rmdirSync(folder);
+}
+
 /** Packs the preset that lies at the top of `source`, at the commit checked out there, into the empty folder `folder`. */
 export function packPreset(source: string, folder: string): { version: string; versions: number } {
   const big = { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, windowsHide: true } as const;
@@ -110,12 +116,20 @@ export function packPreset(source: string, folder: string): { version: string; v
   to(['pack-refs', '--all']);
   fs.writeFileSync(path.join(git, 'design-system-version'), version + '\n');
   fs.rmSync(env.GIT_INDEX_FILE, { force: true });
+  // An installer leaves empty folders out, and without `refs` git sees no repository: one ref stays a file of its own.
+  // What is empty goes here already, so that what follows looks at the preset as it is installed.
+  fs.mkdirSync(path.join(git, 'refs', 'heads'), { recursive: true });
+  fs.writeFileSync(path.join(git, 'refs', 'heads', 'main'), commit + '\n');
+  dropEmpty(git);
 
   // from here on as the program finds it, without this repository's objects at hand
   const alone = (...args: string[]): string =>
     execFileSync('git', ['-C', folder, ...args], big).trim();
   alone('checkout', '--quiet', '--force', 'main');
   alone('fsck', '--full', '--strict');
+  // git looks further up when it sees no repository here
+  if (path.resolve(folder, alone('rev-parse', '--git-dir')) !== path.resolve(git))
+    throw new Error('git does not see the packed preset as a repository');
   if (alone('status', '--porcelain'))
     throw new Error('the packed preset is not as its commit has it');
   // git keeps its packs read-only, and an update could then not replace them

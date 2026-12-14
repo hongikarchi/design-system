@@ -48,6 +48,7 @@ export const situations = {
   making: 'a preview is made for ever',
   writing: 'a write waits for another for ever',
   newer: 'the preset has a newer version than the project took',
+  'preset-unreadable': "the program cannot read its presets' earlier versions",
   stale: 'a file changed after the preview',
   expired: 'the preview is no longer held',
   failed: 'a write fails',
@@ -928,6 +929,9 @@ export const sampleApi: Api = {
             version: older() ? '9c1f2e0' : preset.version,
             update: older(),
             new_parts: older() ? newOnes : [],
+            ...(is('preset-unreadable') && {
+              problem: { code: 'preset_unreadable' as const, message: '', next: [], list: [] },
+            }),
           }
         : null,
       map: h.map,

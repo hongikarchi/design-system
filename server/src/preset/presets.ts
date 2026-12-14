@@ -59,11 +59,27 @@ export function findPreset(presets: PresetFolder[], id: string): PresetFolder {
 export const versionOf = async (preset: PresetFolder): Promise<string> =>
   packedVersion(preset.root) ?? (await commitOf(preset.root)) ?? 'unknown';
 
+const readable = new Set<string>();
+/** Refuses when a preset that is packed with the program does not give what its versions held. Without that an update
+    would take everything in doubt for the project's, and say nothing of why (issue #284). */
+export async function needHistory(preset: PresetFolder): Promise<void> {
+  const version = packedVersion(preset.root);
+  if (!version || readable.has(preset.root)) return;
+  if (!(await hasCommit(preset.root, version)))
+    throw refuse(
+      'preset_unreadable',
+      `This copy of the program is damaged: it cannot read what its preset "${preset.id}" held in earlier versions, so it cannot tell what is new or what the project changed. Install the program again from its releases page.`,
+      [preset.id],
+    );
+  readable.add(preset.root);
+}
+
 /** The preset whose history has a version, or null. */
 export async function presetOf(
   presets: PresetFolder[],
   version: string,
 ): Promise<PresetFolder | null> {
+  for (const preset of presets) await needHistory(preset);
   for (const preset of presets)
     if ((await versionOf(preset)) === version || (await hasCommit(preset.root, version)))
       return preset;

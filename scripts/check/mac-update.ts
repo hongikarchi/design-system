@@ -88,6 +88,8 @@ try {
   if (!ok) throw new Error(`after it was closed the version is ${version()}`);
   run('codesign', '--verify', '--deep', '--strict', app);
   console.log('ok   an older copy became the newer one after it was closed');
+  const server = path.join(app, 'Contents', 'MacOS', 'design-system-server');
+  console.log(run(process.execPath, path.join(import.meta.dirname, 'installed-preset.ts'), server));
 } catch (error) {
   ok = false;
   console.log(`FAIL ${String(error)}`);

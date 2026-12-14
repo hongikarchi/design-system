@@ -4,6 +4,9 @@
 //
 //   node scripts/program/build-windows.ts
 //   node scripts/check/packed-program.ts [<DesignSystem.exe>] [--shots]
+//
+// release.yml gives it the program as it comes out of the installer's package, which is not the build folder: an
+// installer leaves out what it has no use for, empty folders among it.
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -234,6 +237,17 @@ try {
     { encoding: 'utf8' },
   );
   ok(held.includes('--raw-'), `and what an older one held (${older.slice(0, 7)})`);
+  // a project that took that version: the program knows the preset it came from, and that it is behind
+  const RECORD = path.join(root, 'design-system.json');
+  const record = JSON.parse(fs.readFileSync(RECORD, 'utf8')) as { source: { commit: string } };
+  record.source.commit = older;
+  const asTaken = fs.readFileSync(RECORD, 'utf8');
+  fs.writeFileSync(RECORD, JSON.stringify(record));
+  const behind = (await api('get_project', { project: 'trial-site' })) as unknown as {
+    preset: { id: string | null };
+  };
+  fs.writeFileSync(RECORD, asTaken);
+  ok(behind.preset.id === 'office', 'the preset of a project that took that older one is known');
   ok(!errors.length, 'no error on the page: ' + errors.join('; ').slice(0, 300));
 
   // a second start

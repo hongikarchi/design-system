@@ -51,6 +51,9 @@ export interface ProjectDetails extends Project {
     /** The parts it offers now and did not at the version the project took, which the project does not have: an update
         does not bring them, `create_part` adds one. Only while there is an update. */
     new_parts: string[];
+    /** Why the program cannot tell what its presets held earlier (`preset_unreadable`): nothing above but `version` is
+        then known. */
+    problem?: ApiErrorBody;
   } | null;
   /** Null when the project has no map. */
   map: MapEntries | null;
@@ -316,6 +319,7 @@ export type ErrorCode =
   | 'in_use'
   | 'has_design_system'
   | 'older_version'
+  | 'preset_unreadable'
   | 'not_from_preset'
   | 'preview_required'
   | 'preview_unknown'

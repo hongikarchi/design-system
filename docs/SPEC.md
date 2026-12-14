@@ -266,7 +266,7 @@ The whole tree (전체) with nothing chosen.
 
 - **Leads:** the cards of 부품, each part by its own look, and under them the project's values (`get_project`, PRD **See**).
 - **Next, in the right column:** how many parts the project has, used and not used; its values by group, with their counts; its fonts.
-- **Small print:** the layout, the root, the value file, and the preset and version the design system came from. When the preset holds newer content (`preset.update`), it says so beside the version, names the parts that are new in it, and offers 새 판 받기 (`update_design_system`, through the change dialog, which shows what stays as the project's before what changes).
+- **Small print:** the layout, the root, the value file, and the preset and version the design system came from. When the preset holds newer content (`preset.update`), it says so beside the version, names the parts that are new in it, and offers 새 판 받기 (`update_design_system`, through the change dialog, which shows what stays as the project's before what changes). When the program cannot read its presets' earlier versions (`preset.problem`), a tinted banner there says so and that the program has to be installed again.
 - **On press:** a card opens its part; a group opens 값 at that group's first value.
 - **No design system:** a notice that values and parts cannot be changed yet, with the four ways in: 대응 파일 만들기 (opens 대응 파일), 프리셋으로 시작 (전체 적용: `create_design_system` with the preset, through the change dialog), 빈 디자인 시스템 만들기 (`create_design_system` without a preset, through the change dialog) and 코드에서 찾기.
 - **Left out:** where each value is declared (값) and what uses each part (부품).
@@ -395,6 +395,7 @@ Every error is returned as a code, a sentence that says what happened, and the o
 | `value_exists`, `part_exists` | `create_value` or `create_part` is given a name the project already has | `update_value`, `list_parts` |
 | `invalid_value` | a value does not fit its group (a colour that is not a colour, a size without a unit) | |
 | `in_use` | `delete_value` or `delete_part` is refused; the message lists what uses it | |
+| `preset_unreadable` | the program's own copy of a preset does not give what its earlier versions held; `get_project` then says it as `preset.problem`, and `update_design_system` is refused, since it would take everything in doubt for the project's. The program has to be installed again | |
 | `older_version` | `create_part` in a project that took another version of the preset, when a file the part reads differs; the message names the files | `update_design_system` |
 | `not_from_preset` | `update_design_system` in a project that took nothing from a preset | `create_part` |
 | `has_design_system` | `create_design_system` is given a project that has a design system ("Layouts") | `create_part` |

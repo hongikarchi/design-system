@@ -48,7 +48,16 @@ jobs:
       - run: node scripts/check/packed-files.ts release/windows/app
       # the machine's own screen is narrower than the window
       - run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
-      - run: node scripts/check/packed-program.ts --shots
+      # the program as the installer lays it down, and outside this repository, which git would else find above it
+      - run: |
+          $package = Get-Item release/windows/installer/*-full.nupkg | Sort-Object LastWriteTime | Select-Object -Last 1
+          Copy-Item $package "$env:RUNNER_TEMP/installed.zip"
+          Expand-Archive "$env:RUNNER_TEMP/installed.zip" "$env:RUNNER_TEMP/installed"
+          $empty = Get-ChildItem "$env:RUNNER_TEMP/installed" -Recurse -Directory -Force | Where-Object { -not (Get-ChildItem $_.FullName -Force) }
+          if ($empty) { throw "empty folders: $($empty.FullName)" }
+          node scripts/check/installed-preset.ts "$env:RUNNER_TEMP/installed/lib/app/program/design-system-server.exe"
+          if ($LASTEXITCODE) { exit 1 }
+          node scripts/check/packed-program.ts "$env:RUNNER_TEMP/installed/lib/app/DesignSystem.exe" --shots
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -112,9 +121,24 @@ jobs:
           cat words.txt
           grep -q Button words.txt
           osascript -e 'tell application "Design System" to quit'
-          for i in $(seq 20); do pgrep -f design-system-server > /dev/null || break; sleep 1; done
-          if pgrep -fl 'design-system-server|DesignSystem'; then echo "still running"; exit 1; fi
+          # the window's own process ends a moment after its server: both are waited for, and the time is told
+          SECONDS=0
+          while pgrep -f 'design-system-server|DesignSystem' > /dev/null && [ $SECONDS -lt 20 ]; do sleep 0.2; done
+          if pgrep -fl 'design-system-server|DesignSystem'; then echo "still running after ${SECONDS}s"; exit 1; fi
+          echo "ended after ${SECONDS}s"
           codesign --verify --deep --strict "release/mac/Design System.app"
+      # the files as they are given out, each unpacked as a person does it
+      - name: A project of an earlier preset, with the program from the zip and from the image
+        run: |
+          ditto -x -k release/mac/DesignSystem-mac.zip "$RUNNER_TEMP/zip"
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/image" release/mac/DesignSystem.dmg
+          ditto "$RUNNER_TEMP/image/Design System.app" "$RUNNER_TEMP/applications/Design System.app"
+          hdiutil detach "$RUNNER_TEMP/image"
+          for from in zip applications; do
+            echo "from $from"
+            node scripts/check/installed-preset.ts "$RUNNER_TEMP/$from/Design System.app/Contents/MacOS/design-system-server"
+          done
+          shasum -a 256 release/mac/DesignSystem-mac.zip release/mac/DesignSystem.dmg
       - run: node scripts/check/mac-update.ts
       - uses: actions/upload-artifact@v4
         if: always()

@@ -12,6 +12,7 @@ import {
   refOf,
   valueOf,
 } from '../program/session';
+import { wordsOf } from '../program/words';
 
 /** The screens that take the middle in place of the cards, by their button in the rail. */
 export const screens = [
@@ -79,6 +80,9 @@ const button = (data: string, opt: { label: string; variant?: string }) =>
   UI.button({ size: 's', variant: 'secondary', ...opt }).replace('<button', `<button ${data}`);
 const tag = (tone: string, text: string, sign = '') =>
   `<span class="ui-tag" data-tone="${tone}">${sign ? icon(sign) : ''}${text}</span>`;
+/** The banner of something that failed and a person has to mend; it stays until they have. */
+const failure = (title: string, text: string) =>
+  `<div class="ui-banner" data-type="danger" data-ground="tinted" data-has-action="false" role="status">${icon('x-circle')}<p class="ui-banner__text"><b>${title}</b><span>${text}</span></p></div>`;
 export const outsideTag = () => tag('info', '밖에서 바뀜', 'info');
 
 /** The head of the left column: the catalogue's name and 프로젝트 고르기, or the open project. */
@@ -175,6 +179,11 @@ export function overviewHTML(): string {
   const { fonts } = details;
   return `<div class="proj__view" data-level="overview"><h2 class="insp__level">개요</h2>
     <dl class="spec">${facts.map(([k, v, mono]) => `<dt>${k}</dt><dd${mono ? ' class="ui-mono"' : ''}>${esc(v)}</dd>`).join('')}</dl></div>
+    ${
+      preset?.problem
+        ? `<div class="proj__view">${failure('프로그램을 다시 설치해야 합니다', wordsOf(preset.problem))}</div>`
+        : ''
+    }
     ${
       preset?.update && preset.id
         ? block(

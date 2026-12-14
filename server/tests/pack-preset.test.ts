@@ -6,6 +6,7 @@ import path from 'node:path';
 import { afterAll, expect, test } from 'vitest';
 import { packPreset } from '../../scripts/program/pack-preset.ts';
 import { contentOfOld, valuesAt } from '../src/preset/history.ts';
+import { codeOf, linked } from './fixture.ts';
 import { presetOf, versionOf } from '../src/preset/presets.ts';
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'design-system-preset-'));
@@ -14,7 +15,7 @@ const source = path.join(temp, 'source');
 const packed = path.join(temp, 'packed');
 const git = (folder: string, ...args: string[]): string =>
   execFileSync('git', ['-C', folder, ...args], { encoding: 'utf8' }).trim();
-function commit(files: Record<string, string>, message: string): string {
+function release(files: Record<string, string>, message: string): string {
   for (const [file, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(source, file)), { recursive: true });
     fs.writeFileSync(path.join(source, file), text);
@@ -31,10 +32,10 @@ function commit(files: Record<string, string>, message: string): string {
 test('a packed preset tells what its versions held, and nothing of who made them or what else lay there', async () => {
   fs.mkdirSync(source);
   git(source, 'init', '-q', '-b', 'main');
-  const before = commit({ 'src/tokens/ui/a.css': ':root { --a: 0; }\n' }, 'before the map');
+  const before = release({ 'src/tokens/ui/a.css': ':root { --a: 0; }\n' }, 'before the map');
   const map = { tokens: { 'src/tokens/ui': 'ui' }, components: { 'src/components/link': 'link' } };
   const old = ':root { --a: 1; }\n';
-  const first = commit(
+  const first = release(
     {
       'design-system.map.json': JSON.stringify(map),
       'src/tokens/ui/a.css': old,
@@ -44,13 +45,21 @@ test('a packed preset tells what its versions held, and nothing of who made them
     },
     'first, at somewhere',
   );
-  const last = commit(
+  const last = release(
     { 'src/tokens/ui/a.css': ':root { --a: 2; }\n', 'src/components/link/Link.tsx': 'new part' },
     'last',
   );
 
   fs.mkdirSync(packed);
   expect(packPreset(source, packed)).toEqual({ version: last, versions: 2 });
+
+  // as an installer lays it down: the files, and no folder that holds none
+  const empty = fs
+    .readdirSync(packed, { recursive: true, withFileTypes: true })
+    .filter((one) => one.isDirectory())
+    .map((one) => path.join(one.parentPath, one.name))
+    .filter((folder) => !fs.readdirSync(folder).length);
+  expect(empty).toEqual([]);
 
   const preset = { id: 'one', name: 'One', root: packed };
   expect(await versionOf(preset)).toBe(last);
@@ -66,4 +75,32 @@ test('a packed preset tells what its versions held, and nothing of who made them
   const everything = git(packed, 'cat-file', '--batch-all-objects', '--batch');
   for (const word of ['omebody', 'somewhere', 'of a project', 'old part', 'before the map'])
     expect(everything).not.toContain(word);
+});
+
+test('a program that cannot read what its preset held says so, and updates nothing', async () => {
+  const { program, commit, read: ask, preview, root } = linked({ 'tsconfig.json': '{}\n' });
+  const map = { tokens: { 'src/tokens/tokens.css': 'tokens.css' } };
+  release(
+    {
+      'design-system.map.json': JSON.stringify(map),
+      'src/tokens/tokens.css': ':root { --a: 3; }\n',
+    },
+    'x',
+  );
+  const damaged = path.join(temp, 'damaged');
+  fs.mkdirSync(damaged);
+  packPreset(source, damaged);
+  program.presets = [{ id: 'one', name: 'One', root: damaged }];
+  await commit('create_design_system', { preset: 'one' });
+  // the file that makes it a repository to git
+  fs.rmSync(path.join(damaged, '.git', 'HEAD'));
+  expect((await ask('get_project')).preset).toMatchObject({
+    id: null,
+    update: false,
+    problem: { code: 'preset_unreadable', list: ['one'] },
+  });
+  expect(await codeOf(() => preview('update_design_system', { preset: 'one' }))).toBe(
+    'preset_unreadable',
+  );
+  expect(fs.existsSync(path.join(root, 'design-system.json'))).toBe(true);
 });

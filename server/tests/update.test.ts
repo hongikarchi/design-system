@@ -360,3 +360,19 @@ test('two pages that each load the fonts are no fault', async () => {
   release(presetRoot, { 'src/lib/ui/ui.css': '.next {}\n' });
   expect((await commit('update_design_system', UPDATE)).notes).toEqual([]);
 });
+
+test('a value file an update left whole for want of the old version is offered again, and merged', async () => {
+  const { root, presetRoot, version, read: ask, commit } = await whole();
+  await commit('update_value', { changes: [{ name: '--raw-ink', value: '#2f5aa8' }] });
+  const now = release(presetRoot, { [VALUES]: next([['#fafaf8', '#ffffff']]) });
+  // as an installed program before 0.2.2 wrote it down
+  const record = JSON.parse(read(root, 'design-system.json'));
+  record.source.commit = now;
+  record.files[VALUES].commit = version;
+  write(root, { 'design-system.json': JSON.stringify(record) });
+  expect(await ask('get_project')).toMatchObject({ preset: { version: now, update: true } });
+  await commit('update_design_system', UPDATE);
+  expect(read(root, VALUES)).toContain('--raw-ink: #2f5aa8;');
+  expect(read(root, VALUES)).toContain('--raw-paper: #ffffff;');
+  expect(await ask('get_project')).toMatchObject({ preset: { update: false } });
+});
