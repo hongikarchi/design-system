@@ -64,7 +64,9 @@ const info: Record<string, string | number | boolean> = {
   NSHighResolutionCapable: true,
   // updates: looked for every six hours, put in place when the program ends
   SUFeedURL: `${REPOSITORY}/releases/latest/download/appcast.xml`,
-  SUPublicEDKey: fs.readFileSync(path.join(SHELL, 'sparkle-public-key.txt'), 'utf8').trim(),
+  SUPublicEDKey: fs
+    .readFileSync(path.join(SHELL, 'assets', 'sparkle-public-key.txt'), 'utf8')
+    .trim(),
   SUEnableAutomaticChecks: true,
   SUAutomaticallyUpdate: true,
   SUScheduledCheckInterval: 21600,

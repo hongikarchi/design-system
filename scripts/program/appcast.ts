@@ -1,5 +1,5 @@
 // The update list for macOS (Sparkle): release/mac/appcast.xml names DesignSystem-mac.zip of this version with its
-// signature, which an installed copy checks against the public key it holds (desktop/mac/sparkle-public-key.txt).
+// signature, which an installed copy checks against the public key it holds (desktop/mac/assets/sparkle-public-key.txt).
 //
 //   SPARKLE_PRIVATE_KEY=<the key> node scripts/program/appcast.ts
 //
@@ -64,9 +64,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
   const archive = fs.readFileSync(path.join(out, ARCHIVE));
   const signature = signatureOf(archive, key);
   // with another key every installed copy would refuse the update
-  const held = fs.readFileSync(path.join(ROOT, 'desktop', 'mac', 'sparkle-public-key.txt'), 'utf8');
+  const held = fs.readFileSync(
+    path.join(ROOT, 'desktop', 'mac', 'assets', 'sparkle-public-key.txt'),
+    'utf8',
+  );
   if (!accepts(archive, signature, held))
-    throw new Error('SPARKLE_PRIVATE_KEY does not fit desktop/mac/sparkle-public-key.txt');
+    throw new Error('SPARKLE_PRIVATE_KEY does not fit desktop/mac/assets/sparkle-public-key.txt');
   const url = `${REPOSITORY}/releases/download/v${version}/${ARCHIVE}`;
   fs.writeFileSync(path.join(out, 'appcast.xml'), appcast(version, url, archive.length, signature));
   console.log('built release/mac/appcast.xml');
