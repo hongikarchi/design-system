@@ -1709,15 +1709,30 @@ html[data-print] .rail {
   margin-bottom: var(--space-3);
 }
 .screen__head {
+  position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
   min-height: 1.75rem;
 }
-.screen__head h2 {
-  font-size: var(--type-title);
-  font-weight: 600;
+.screen__head > .ui-button {
+  flex: none;
+  margin-left: auto;
+}
+/* with nothing to stand beside, it lies at the right end of the tabs under it */
+.screen__head[data-over] {
+  z-index: 1;
+  height: 0;
+  min-height: 0;
+  margin-bottom: calc(-1 * var(--space-4));
+}
+/* the bar says the name of the one frame shown, and its count */
+.frame__label.is-said > :is(button, i) {
+  display: none;
+}
+.frame__label.is-said:not(:has(.frame__act:not(:empty))) {
+  display: none;
 }
 .screen__sub {
   font-size: var(--type-body);

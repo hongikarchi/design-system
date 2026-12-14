@@ -76,6 +76,14 @@ export default function ProjectMap({ open, ask }: ScreenProps) {
   return (
     <>
       <ScreenHead
+        note={
+          <>
+            {map
+              ? '프로젝트의 어느 파일과 폴더가 디자인 시스템인지 적은 파일입니다: '
+              : '이 프로젝트에는 대응 파일이 없습니다. 값과 부품이 web 틀의 자리가 아닌 곳에 있는 프로젝트는 여기에 그 자리를 적습니다: '}
+            <code>design-system.map.json</code>
+          </>
+        }
         action={
           <Button variant="primary" size="s" disabled={!changed} onClick={() => void save()}>
             저장
@@ -89,12 +97,6 @@ export default function ProjectMap({ open, ask }: ScreenProps) {
           {error}
         </Banner>
       )}
-      <p className="screen__note">
-        {map
-          ? '프로젝트의 어느 파일과 폴더가 디자인 시스템인지 적은 파일입니다: '
-          : '이 프로젝트에는 대응 파일이 없습니다. 값과 부품이 web 틀의 자리가 아닌 곳에 있는 프로젝트는 여기에 그 자리를 적습니다: '}
-        <code>design-system.map.json</code>
-      </p>
       {mapKinds.map((kind) => {
         const list = rows.filter((r) => r.kind === kind);
         const [ko, note] = names[kind];

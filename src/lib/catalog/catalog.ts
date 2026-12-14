@@ -607,6 +607,10 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
             : !(state.topic === 'all' || state.topic === 'values')
           : !$('.cell:not([hidden])', f);
     });
+    $('[data-frame="values"] .frame__label', sheet)!.classList.toggle(
+      'is-said',
+      state.topic === 'values' && !searching,
+    );
     /* with "쓰는 것만" on, every count says how many are in use */
     $$('.frame[data-frame]', sheet).forEach((f) => {
       const n = $('.frame__label > i', f),
