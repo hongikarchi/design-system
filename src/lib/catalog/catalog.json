@@ -906,12 +906,17 @@
           },
           "tokens": [
             "color/hover",
+            "color/press",
             "color/ink",
             "color/ink-2",
             "color/ink-3",
             "color/line",
-            "type/label",
-            "space/1",
+            "type/body",
+            "space/2",
+            "space/3",
+            "size/row",
+            "size/hit-touch",
+            "radius/s",
             "line/hair",
             "motion/fast"
           ]
@@ -2579,6 +2584,7 @@
             "space/3",
             "size/control",
             "size/control-s",
+            "size/hit-touch",
             "radius/s",
             "radius/m",
             "line/hair",
@@ -2635,20 +2641,16 @@
           },
           "tokens": [
             "color/surface",
-            "color/press",
             "color/ink",
-            "color/ink-2",
-            "color/ink-3",
-            "color/cta-hover",
+            "color/cta",
             "color/focus",
             "color/danger",
             "type/body",
             "type/label",
-            "font/mono",
             "space/3",
             "radius/s",
             "radius/pill",
-            "line/hair"
+            "motion/fast"
           ]
         },
         {
@@ -2701,13 +2703,15 @@
             "color/hover",
             "color/press",
             "color/ink",
+            "color/ink-4",
             "color/line",
             "color/line-control",
+            "color/focus",
+            "type/body",
             "type/input-touch",
-            "type/label",
-            "font/mono",
             "space/1",
             "size/control-s",
+            "size/hit-touch",
             "radius/s",
             "line/hair",
             "motion/fast"
@@ -2783,7 +2787,6 @@
             "color/ground-2",
             "color/ink",
             "color/ink-3",
-            "color/ink-4",
             "color/line",
             "color/line-control",
             "color/focus",
@@ -2962,23 +2965,23 @@
           },
           "tokens": [
             "color/surface",
-            "color/ground-2",
             "color/ink",
             "color/ink-3",
-            "color/ink-4",
             "color/line",
-            "color/line-2",
             "color/line-control",
+            "color/cta",
             "color/focus",
             "color/danger",
             "type/body",
             "type/input-touch",
+            "type/label",
             "type/small",
             "font/mono",
             "space/1",
             "space/2",
             "space/3",
             "size/control",
+            "size/hit-touch",
             "radius/s",
             "radius/pill",
             "line/hair",
@@ -3139,6 +3142,8 @@
             "친 글자": "typed-part"
           },
           "tokens": [
+            "color/hover",
+            "color/ink-2",
             "color/ink-3",
             "type/body",
             "type/small",
@@ -3208,13 +3213,15 @@
             "color/press",
             "color/ink",
             "color/ink-3",
-            "color/ink-4",
-            "type/label",
+            "type/body",
             "type/small",
             "space/1",
             "space/2",
-            "space/3",
-            "radius/s"
+            "space/4",
+            "size/control-s",
+            "size/hit-touch",
+            "radius/s",
+            "motion/fast"
           ]
         },
         {
@@ -3271,13 +3278,15 @@
             "color/press",
             "color/ink-2",
             "color/ink-3",
+            "type/body",
             "type/label",
             "type/small",
-            "font/mono",
             "space/1",
             "space/2",
             "size/control-s",
-            "radius/s"
+            "size/hit-touch",
+            "radius/s",
+            "motion/fast"
           ]
         },
         {
@@ -3415,7 +3424,7 @@
           },
           "slots": {},
           "tokens": [
-            "color/press",
+            "color/hover",
             "color/ink-3",
             "type/body",
             "space/1",
@@ -3470,7 +3479,7 @@
           "tokens": [
             "color/ink",
             "color/warn",
-            "line/strong"
+            "radius/s"
           ]
         },
         {
@@ -3528,20 +3537,24 @@
             "발": "footer-hint"
           },
           "tokens": [
-            "color/surface",
-            "color/ground-2",
+            "color/hover",
+            "color/press",
+            "color/ink-2",
             "color/ink-3",
             "color/line",
             "type/body",
             "type/input-touch",
             "type/small",
-            "font/mono",
+            "font/sans",
             "space/1",
             "space/2",
             "space/3",
             "space/4",
             "space/5",
+            "size/control",
+            "size/hit-touch",
             "radius/s",
+            "radius/m",
             "line/hair",
             "motion/slow",
             "motion/ease"
@@ -3605,12 +3618,13 @@
             "color/ink",
             "color/ink-3",
             "color/line",
-            "type/label",
+            "color/line-control",
+            "type/body",
             "type/small",
-            "font/mono",
             "space/1",
             "space/2",
             "space/3",
+            "space/4",
             "size/control",
             "radius/s",
             "line/hair",
@@ -4594,7 +4608,7 @@
             "color/cta",
             "color/on-cta",
             "type/small",
-            "space/2",
+            "space/3",
             "radius/s",
             "motion/fast"
           ]
@@ -4924,7 +4938,7 @@
             "color/accent",
             "color/accent-muted",
             "type/small",
-            "font/mono",
+            "space/1",
             "space/2",
             "space/3",
             "space/4",
@@ -5217,9 +5231,8 @@
           },
           "tokens": [
             "color/ink",
-            "color/line",
-            "type/small",
-            "font/mono",
+            "color/cta",
+            "type/label",
             "motion/slow"
           ]
         },
@@ -5284,16 +5297,15 @@
             "잇는 줄": "connector"
           },
           "tokens": [
+            "color/surface",
             "color/ink",
-            "color/ink-2",
             "color/ink-3",
             "color/line",
             "color/cta",
             "color/on-cta",
+            "type/label",
             "type/small",
-            "font/mono",
-            "space/1",
-            "size/control-s",
+            "space/2",
             "radius/pill",
             "line/hair",
             "motion/fast",
@@ -5541,6 +5553,8 @@
           "slots": {},
           "tokens": [
             "color/ink",
+            "color/cta",
+            "radius/pill",
             "motion/slow",
             "motion/ease"
           ]
@@ -5605,8 +5619,9 @@
           },
           "tokens": [
             "color/ink",
-            "color/ink-3",
-            "color/ink-4",
+            "color/ink-2",
+            "color/line-control",
+            "space/2",
             "radius/pill",
             "motion/fast",
             "motion/slow",
@@ -5669,15 +5684,13 @@
             "children": "label"
           },
           "tokens": [
+            "color/ink",
             "color/ink-2",
-            "color/ink-4",
+            "color/ink-3",
             "color/ok",
             "color/warn",
             "color/danger",
-            "color/ok-subtle",
-            "color/warn-subtle",
-            "color/danger-subtle",
-            "type/small",
+            "type/label",
             "radius/pill"
           ]
         },
@@ -5726,6 +5739,7 @@
           "parts": {},
           "tokens": [
             "color/ink-3",
+            "space/1",
             "radius/pill",
             "motion/ease"
           ]
@@ -5779,10 +5793,8 @@
           "tokens": [
             "color/ink",
             "color/ink-3",
-            "color/ink-4",
             "color/accent",
-            "color/accent-muted",
-            "type/small",
+            "type/label",
             "radius/pill"
           ]
         },
@@ -5836,13 +5848,14 @@
           },
           "slots": {},
           "tokens": [
-            "color/press",
             "color/ink",
             "color/ink-2",
             "color/ink-3",
+            "color/cta",
             "color/danger",
-            "type/title",
+            "type/display",
             "type/small",
+            "space/1",
             "motion/fast",
             "motion/slow",
             "motion/ease"
@@ -5924,18 +5937,20 @@
             ]
           },
           "tokens": [
+            "color/surface",
             "color/ink",
             "color/ink-2",
             "color/ink-3",
-            "color/line",
+            "color/cta",
             "color/ok",
             "color/danger",
-            "type/body",
             "type/label",
             "type/small",
             "space/1",
             "space/2",
-            "radius/s",
+            "space/3",
+            "radius/pill",
+            "line/hair",
             "line/strong",
             "motion/slow",
             "motion/ease"
@@ -5990,12 +6005,17 @@
           "slots": {},
           "tokens": [
             "color/hover",
+            "color/press",
+            "color/ink-2",
             "color/line",
             "space/1",
             "space/2",
             "space/3",
+            "size/control-s",
+            "size/row",
             "radius/s",
-            "line/hair"
+            "line/hair",
+            "motion/fast"
           ]
         },
         {
@@ -6045,8 +6065,8 @@
             "막대": "bar"
           },
           "tokens": [
-            "color/ink",
-            "color/line-2",
+            "color/line",
+            "color/cta",
             "motion/fast"
           ]
         },
@@ -6103,7 +6123,7 @@
             "color/ink-3",
             "color/line",
             "space/1",
-            "space/3",
+            "space/4",
             "size/control",
             "radius/s",
             "line/hair",
@@ -6276,7 +6296,7 @@
           },
           "slots": {},
           "tokens": [
-            "color/ground-2",
+            "color/recessed",
             "color/ink",
             "color/ink-3",
             "color/line-control",
@@ -7935,14 +7955,13 @@
           "tokens": [
             "color/selected",
             "color/ink",
-            "color/ink-2",
             "type/title",
             "space/1",
             "space/2",
             "space/3",
             "space/4",
             "size/hit",
-            "radius/m",
+            "size/hit-touch",
             "line/hair",
             "shadow/float",
             "motion/fast",
@@ -8238,16 +8257,16 @@
             "글": "label"
           },
           "tokens": [
+            "color/surface",
             "color/cta",
             "color/cta-hover",
             "color/on-cta",
             "type/body",
             "space/2",
-            "space/3",
             "space/4",
+            "space/5",
             "size/hit-touch",
             "radius/pill",
-            "line/hair",
             "shadow/float",
             "motion/fast"
           ]
@@ -8319,12 +8338,11 @@
             "color/ink-2",
             "color/ink-3",
             "color/line",
-            "type/label",
-            "font/sans",
-            "font/mono",
+            "type/body",
             "space/1",
-            "space/2",
+            "space/3",
             "size/control-s",
+            "size/hit-touch",
             "radius/s",
             "line/hair",
             "motion/fast"
@@ -8383,14 +8401,16 @@
           "tokens": [
             "color/surface",
             "color/ink",
-            "color/ink-2",
             "color/ink-3",
             "color/line",
-            "type/label",
+            "type/body",
             "type/small",
             "font/mono",
             "space/2",
+            "space/3",
+            "size/control-s",
             "radius/s",
+            "radius/m",
             "line/hair",
             "motion/slow"
           ]
@@ -8768,7 +8788,6 @@
             "color/hover",
             "color/press",
             "color/ink",
-            "color/ink-2",
             "size/control",
             "size/control-s",
             "radius/s",
@@ -8835,7 +8854,6 @@
             "color/hover",
             "color/press",
             "color/ink",
-            "color/ink-2",
             "color/ink-3",
             "size/control",
             "size/control-s",
@@ -8903,7 +8921,6 @@
             "color/hover",
             "color/press",
             "color/ink",
-            "color/ink-2",
             "color/ink-3",
             "size/control",
             "size/control-s",
@@ -8969,12 +8986,16 @@
           "parts": {},
           "tokens": [
             "color/hover",
+            "color/press",
             "color/ink",
             "color/ink-2",
             "type/small",
             "space/1",
             "space/2",
-            "radius/s"
+            "size/control",
+            "size/control-s",
+            "radius/s",
+            "motion/fast"
           ]
         },
         {
@@ -9163,7 +9184,6 @@
             "color/hover",
             "color/press",
             "color/ink",
-            "color/ink-2",
             "size/control",
             "size/control-s",
             "radius/s",
@@ -9230,7 +9250,6 @@
             "color/hover",
             "color/press",
             "color/ink",
-            "color/ink-2",
             "size/control",
             "size/control-s",
             "radius/s",
@@ -9297,7 +9316,6 @@
             "color/hover",
             "color/press",
             "color/ink",
-            "color/ink-2",
             "size/control",
             "size/control-s",
             "radius/s",
@@ -9378,16 +9396,20 @@
             "곁글": "meta"
           },
           "tokens": [
-            "color/ground-2",
+            "color/hover",
+            "color/press",
             "color/selected",
             "color/ink-2",
             "color/ink-3",
             "color/line",
-            "color/line-2",
+            "type/body",
             "type/label",
-            "type/small",
             "font/mono",
             "space/2",
+            "space/3",
+            "size/control-s",
+            "size/row",
+            "size/hit-touch",
             "line/hair",
             "motion/fast"
           ]
@@ -9518,9 +9540,9 @@
             "칸": "tile"
           },
           "tokens": [
-            "color/line-2",
-            "space/1",
-            "radius/s",
+            "color/line",
+            "space/2",
+            "radius/m",
             "line/hair",
             "motion/slow",
             "motion/ease"
@@ -9578,14 +9600,15 @@
           "tokens": [
             "color/surface",
             "color/hover",
+            "color/press",
             "color/ink",
-            "color/ink-4",
             "color/line",
-            "color/line-2",
-            "type/small",
+            "color/line-control",
+            "type/label",
             "space/2",
+            "space/3",
             "size/control-s",
-            "radius/s",
+            "radius/m",
             "radius/pill",
             "line/hair",
             "motion/fast"
@@ -9720,10 +9743,8 @@
           "slots": {},
           "tokens": [
             "color/surface",
-            "color/ground-2",
             "color/hover",
             "color/ink",
-            "color/ink-2",
             "color/ink-3",
             "color/line",
             "type/body",
@@ -9814,20 +9835,22 @@
           },
           "tokens": [
             "color/hover",
+            "color/press",
             "color/ink",
             "color/ink-2",
             "color/ink-3",
-            "color/line",
             "color/ok-subtle",
             "color/danger-subtle",
+            "type/body",
             "type/label",
             "type/small",
             "font/mono",
             "space/1",
+            "space/2",
             "space/4",
-            "space/5",
+            "size/control-s",
+            "size/hit-touch",
             "radius/s",
-            "line/hair",
             "motion/fast"
           ]
         },
@@ -9894,14 +9917,17 @@
           "slots": {},
           "tokens": [
             "color/hover",
+            "color/press",
             "color/selected",
             "color/ink",
             "color/ink-2",
             "color/ink-3",
-            "color/ink-4",
-            "type/label",
+            "type/body",
             "type/small",
-            "font/mono",
+            "space/1",
+            "space/2",
+            "size/control-s",
+            "size/hit-touch",
             "radius/s",
             "motion/fast"
           ]
@@ -12111,6 +12137,7 @@
             "color/ground-2",
             "color/recessed",
             "color/hover",
+            "color/press",
             "color/ink-2",
             "color/ink-3",
             "color/line",
@@ -12119,11 +12146,14 @@
             "color/ok-subtle",
             "color/danger-subtle",
             "type/label",
+            "type/small",
             "font/sans",
             "font/mono",
             "space/1",
             "space/2",
             "space/3",
+            "size/row",
+            "size/hit-touch",
             "radius/m",
             "line/hair",
             "motion/fast"

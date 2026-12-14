@@ -4,18 +4,18 @@
 
 /* ===== page-dots · 페이지 점 =====
    Figma: Indicators / Page dots   Style=Bar|Dot
-   Quiet dots; the current one is ink, and in the bar style it stretches. */
+   Dots in the control edge (3:1 on the ground); the current one is ink, and in the bar style it stretches. */
 .ui-page-dots {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
+  gap: var(--space-2);
 }
 .ui-page-dots [role='tab'] {
   position: relative;
-  width: 0.375rem;
-  height: 0.375rem;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: var(--radius-pill);
-  background: var(--color-ink-4);
+  background: var(--color-line-control);
   transition:
     width var(--motion-slow) var(--motion-ease),
     background var(--motion-fast);
@@ -23,54 +23,50 @@
 .ui-page-dots [role='tab']::before {
   content: '';
   position: absolute;
-  inset: -0.375rem -0.1875rem;
+  inset: -0.5rem -0.25rem;
 } /* a bigger target than the dot */
 .ui-page-dots [role='tab']:hover {
-  background: var(--color-ink-3);
+  background: var(--color-ink-2);
 }
 .ui-page-dots [role='tab'][aria-selected='true'] {
   background: var(--color-ink);
 }
 .ui-page-dots[data-style='bar'] [role='tab'][aria-selected='true'] {
-  width: 1rem;
+  width: 1.5rem;
 }
 
 /* ===== status-dot · 상태 점 =====
    Figma: Indicators / Status dot   Tone=Ok|Warn|Danger|Neutral
-   A dot in the state colour with a faint ring, and always its word. */
+   A dot in the state colour, and always its word in ink; off is a hollow ring, so it is told from on without the
+   colour. */
 .ui-status-dot {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  font-size: var(--type-small);
+  font-size: var(--type-label);
   line-height: 1.2;
-  color: var(--color-ink-2);
+  color: var(--color-ink);
   white-space: nowrap;
 }
 .ui-status-dot > i {
   flex: none;
-  width: 0.4375rem;
-  height: 0.4375rem;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: var(--radius-pill);
-  background: var(--_c);
-  box-shadow: 0 0 0 0.125rem var(--_r);
-  --_c: var(--color-ok);
-  --_r: var(--color-ok-subtle);
+  background: var(--color-ok);
 }
 .ui-status-dot[data-tone='warn'] > i {
-  --_c: var(--color-warn);
-  --_r: var(--color-warn-subtle);
+  background: var(--color-warn);
 }
 .ui-status-dot[data-tone='danger'] > i {
-  --_c: var(--color-danger);
-  --_r: var(--color-danger-subtle);
+  background: var(--color-danger);
+}
+.ui-status-dot[data-tone='neutral'] {
+  color: var(--color-ink-2);
 }
 .ui-status-dot[data-tone='neutral'] > i {
-  --_c: var(--color-ink-4);
-  --_r: transparent;
-}
-.ui-status-dot[data-tone='danger'] {
-  color: var(--color-danger);
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--color-ink-3);
 }
 
 /* ===== typing-indicator · 입력 중 표시 =====
@@ -79,12 +75,12 @@
 .ui-typing-indicator {
   display: inline-flex;
   align-items: center;
-  gap: 0.1875rem;
-  height: 1rem;
+  gap: var(--space-1);
+  height: 1.25rem;
 }
 .ui-typing-indicator > i {
-  width: 0.3125rem;
-  height: 0.3125rem;
+  width: 0.375rem;
+  height: 0.375rem;
   border-radius: var(--radius-pill);
   background: var(--color-ink-3);
 }
@@ -105,40 +101,39 @@
     opacity: 0.5;
   }
   30% {
-    transform: translateY(-0.1875rem);
+    transform: translateY(-0.25rem);
     opacity: 1;
   }
 }
 
 /* ===== live-indicator · 라이브 표시 =====
    Figma: Indicators / Live indicator   State=Live|Paused
-   The point colour's "working now" dot; it breathes while live (a live dot may), and rests grey when paused. */
+   The point colour's "working now" dot with its word at weight 500; it breathes while live (a live dot may), and is a
+   hollow grey ring with a quiet word when paused. */
 .ui-live-indicator {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  font-size: var(--type-small);
-  font-weight: 600;
+  font-size: var(--type-label);
+  font-weight: 500;
   line-height: 1.2;
   color: var(--color-ink);
   white-space: nowrap;
 }
 .ui-live-indicator > i {
   flex: none;
-  width: 0.4375rem;
-  height: 0.4375rem;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: var(--radius-pill);
   background: var(--color-accent);
-  box-shadow: 0 0 0 0.125rem var(--color-accent-muted);
   animation: ui-live-indicator-breathe 1.6s ease-in-out infinite;
 } /* look: ok, the live dot is an allowed accent use */
 .ui-live-indicator[data-state='paused'] {
   color: var(--color-ink-3);
-  font-weight: 500;
 }
 .ui-live-indicator[data-state='paused'] > i {
-  background: var(--color-ink-4);
-  box-shadow: none;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--color-ink-3);
   animation: none;
 }
 @keyframes ui-live-indicator-breathe {
@@ -149,32 +144,32 @@
 
 /* ===== gauge · 게이지 =====
    Figma: Indicators / Gauge   State=Within|Over
-   A half ring in ink up to the value, a short tick at the limit, the figure in mono under it.
-   Over the limit the ring turns the danger colour and the line says so in words with a cross. */
+   A half ring filled with the action colour up to the value over a faint tint of it, as the progress bar, with a short
+   tick at the limit. The figure stands inside the ring in tabular figures, the limit under it, clear of the ring.
+   Over the limit the ring turns the danger colour and the line says so in words with a cross in that colour. */
 .ui-gauge {
   --_at: 54;
   --_max: 60;
-  position: relative;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   width: 7.5rem;
 }
-.ui-gauge svg {
+.ui-gauge svg:not(.ui-icon) {
   width: 100%;
   height: auto;
   overflow: visible;
 }
-.ui-gauge path {
+.ui-gauge path:is(.ui-gauge__track, .ui-gauge__value) {
   fill: none;
-  stroke-width: 7;
+  stroke-width: 6;
   stroke-linecap: round;
 }
 .ui-gauge__track {
-  stroke: var(--color-press);
+  stroke: color-mix(in srgb, var(--color-cta) 16%, transparent);
 }
 .ui-gauge__value {
-  stroke: var(--color-ink);
+  stroke: var(--color-cta);
   stroke-dasharray: var(--_at) 100;
   transition:
     stroke-dasharray var(--motion-slow) var(--motion-ease),
@@ -188,39 +183,41 @@
   stroke-width: 1.5;
 }
 .ui-gauge__read {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  line-height: 1.15;
+  gap: var(--space-1);
+  margin-top: -1.75rem; /* the figure stands inside the ring, the line under it clear of the ring's ends */
+  line-height: 1.2;
+  white-space: nowrap;
 }
 .ui-gauge__read b {
-  font-size: var(--type-title);
+  font-size: var(--type-display);
   font-weight: 600;
 }
 .ui-gauge__read small {
   display: inline-flex;
   align-items: center;
-  gap: 0.125rem;
+  gap: var(--space-1);
   font-size: var(--type-small);
   color: var(--color-ink-3);
 }
 .ui-gauge__read small .ui-icon {
-  width: 0.6875rem;
-  height: 0.6875rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  color: var(--color-danger);
 }
 .ui-gauge[data-over] .ui-gauge__read small {
-  color: var(--color-danger);
+  color: var(--color-ink);
 }
 
 /* ===== linear-meter · 가로 막대 측정기 =====
    Figma: Indicators / Linear meter   Layout=Stacked|Inline  Bound=Limit|Target  State=Under|Over
-   The gauge on a straight track: the progress bar's track, the fill in ink up to the value, a short tick at
-   the limit or target, the figure in mono. Past a limit the fill and the note turn the danger colour and
-   the note says so with a cross; at a target the note says so with a tick in the ok colour.
+   The gauge on a straight track, drawn as the progress bar: a round-ended track in a faint tint of the action colour,
+   filled with that colour up to the value, a short tick at the limit or target that stays seen over the fill. The
+   name is weight 500, the figure in tabular figures of the text face at its end, the limit small and quiet. Past a
+   limit the fill turns the danger colour and the note says so with a cross in that colour; at a target the note says so
+   with a tick in the ok colour; the words stay in ink.
    Stacked puts the name and figure over the track; inline puts name, track, figure and note on one line. */
 .ui-linear-meter {
   --_at: 54%;
@@ -232,7 +229,7 @@
     'track track'
     'note note';
   align-items: baseline;
-  gap: var(--space-1) var(--space-2);
+  gap: 0.375rem var(--space-2);
   width: 100%;
   font-size: var(--type-label);
   line-height: 1.3;
@@ -241,11 +238,12 @@
   grid-template-columns: minmax(4em, auto) minmax(4rem, 1fr) auto auto;
   grid-template-areas: 'label track value note';
   align-items: center;
+  gap: var(--space-1) var(--space-3);
 }
 .ui-linear-meter__label {
   grid-area: label;
   font-weight: 500;
-  color: var(--color-ink-2);
+  color: var(--color-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -255,19 +253,20 @@
   position: relative;
   display: block;
   height: 0.375rem;
-  border-radius: var(--radius-s);
-  background: var(--color-line);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-cta) 16%, transparent);
 }
 .ui-linear-meter__fill {
   position: absolute;
   inset: 0 auto 0 0;
   width: var(--_at);
-  border-radius: var(--radius-s);
-  background: var(--color-ink);
+  border-radius: var(--radius-pill);
+  background: var(--color-cta);
   transition:
     width var(--motion-slow) var(--motion-ease),
     background var(--motion-slow);
 }
+/* the tick stands over the track with a thin band of the surface round it, so it is seen over the fill too */
 .ui-linear-meter__limit {
   position: absolute;
   top: -0.1875rem;
@@ -276,11 +275,12 @@
   width: var(--line-strong);
   transform: translateX(-50%);
   background: var(--color-ink-2);
+  box-shadow: 0 0 0 var(--line-hair) var(--color-surface);
 }
 .ui-linear-meter__value {
   grid-area: value;
-  font-size: var(--type-body);
-  font-weight: 600;
+  font-size: var(--type-label);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   text-align: right;
   color: var(--color-ink);
@@ -289,7 +289,7 @@
   grid-area: note;
   display: inline-flex;
   align-items: center;
-  gap: 0.125rem;
+  gap: var(--space-1);
   font-size: var(--type-small);
   color: var(--color-ink-3);
   white-space: nowrap;
@@ -298,60 +298,77 @@
   white-space: normal;
 } /* when the row is narrow the note wraps, so the name keeps its room */
 .ui-linear-meter__note .ui-icon {
-  width: 0.6875rem;
-  height: 0.6875rem;
+  width: 0.75rem;
+  height: 0.75rem;
 }
 .ui-linear-meter[data-bound='limit'][data-state='over'] .ui-linear-meter__fill {
   background: var(--color-danger);
 }
-.ui-linear-meter[data-bound='limit'][data-state='over'] .ui-linear-meter__note {
+.ui-linear-meter[data-state='over'] .ui-linear-meter__note {
+  color: var(--color-ink);
+}
+.ui-linear-meter[data-bound='limit'][data-state='over'] .ui-linear-meter__note .ui-icon {
   color: var(--color-danger);
 }
 .ui-linear-meter[data-bound='target'][data-state='over'] .ui-linear-meter__note .ui-icon {
   color: var(--color-ok);
 }
-.ui-linear-meter[data-bound='target'][data-state='over'] .ui-linear-meter__note {
-  color: var(--color-ink-2);
-}
 
 /* ===== meter-list · 측정기 목록 =====
    Figma: Indicators / Meter list   Density=Regular|Compact
-   Inline linear meters in one grid, so names, tracks, figures and notes line up down the list;
-   hairlines between the rows, as the document's facts list. A row may be a link: an <a class="ui-meter-list__link">
-   inside the <li>, around the meter, passing the columns on (subgrid) and taking the hover ground. */
+   Inline linear meters in one grid, so names, tracks, figures and notes line up down the list; rows a row high
+   (compact: a small control high) with hairlines between them, as a table's. A row may be a link: an
+   <a class="ui-meter-list__link"> inside the <li>, around the meter, passing the columns on (subgrid) and taking the
+   hover ground. */
 .ui-meter-list {
+  --_row: var(--size-row);
   display: grid;
   grid-template-columns: minmax(4em, auto) minmax(4rem, 1fr) auto auto;
   column-gap: var(--space-3);
   width: 100%;
 }
+.ui-meter-list[data-density='compact'] {
+  --_row: var(--size-control-s);
+}
 .ui-meter-list > li {
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
-  padding: var(--space-2) 0;
+  align-items: center;
+  min-height: var(--_row);
 }
 .ui-meter-list > li + li {
   border-top: var(--line-hair) solid var(--color-line);
 }
-.ui-meter-list[data-density='compact'] > li {
-  padding: var(--space-1) 0;
-}
 .ui-meter-list .ui-linear-meter {
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
+  padding: var(--space-1) 0;
   column-gap: normal; /* the list's gap, through the subgrid */
 }
 .ui-meter-list__link {
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
+  align-items: center;
+  align-self: stretch;
   color: inherit;
   text-decoration: none;
   border-radius: var(--radius-s);
+  transition: background var(--motion-fast);
 }
 .ui-meter-list__link:hover {
   background: var(--color-hover);
+}
+.ui-meter-list__link:active {
+  background: var(--color-press);
+}
+/* on the press ground the third grey falls under 4.5:1 in the dark theme */
+.ui-meter-list__link:active .ui-linear-meter__note {
+  color: var(--color-ink-2);
+}
+.ui-meter-list__link:focus-visible {
+  outline-offset: -0.1875rem;
 }
 /* the narrow form, where a list is narrow: in a phone's window (below 30rem), in the app frame's phone form and in
    its side column. Each name takes its own line over its track, figure and note, so a long name beside a full amount
@@ -362,6 +379,7 @@
   grid-template-areas:
     'label label label label'
     'track track value note';
+  padding: var(--space-2) 0;
 }
 :is(.ui-app-frame[data-form='phone'], .ui-app-frame__side) .ui-meter-list .ui-linear-meter__label {
   white-space: normal;
@@ -371,6 +389,7 @@
     grid-template-areas:
       'label label label label'
       'track track value note';
+    padding: var(--space-2) 0;
   }
   .ui-meter-list .ui-linear-meter__label {
     white-space: normal;
@@ -379,51 +398,53 @@
 
 /* ===== scroll-progress · 스크롤 진행 표시 =====
    Figma: Indicators / Scroll progress   At=30|0|100
-   A thin ink line along the top edge that fills as far as the text is scrolled. */
+   A thin line along the top edge, in the action colour over the hairline grey, that fills as far as the text is
+   scrolled. */
 .ui-scroll-progress {
   --_at: 30%;
   flex: none;
   width: 100%;
   height: 0.125rem;
-  background: var(--color-line-2);
+  background: var(--color-line);
 }
 .ui-scroll-progress::before {
   content: '';
   display: block;
   width: var(--_at);
   height: 100%;
-  background: var(--color-ink);
+  background: var(--color-cta);
   transition: width var(--motion-fast) linear;
 }
 
 /* ===== active-indicator · 현재 위치 표시 =====
    Figma: Indicators / Active indicator   At=1|2|3
-   Ink text and weight 600 for the current tab, and one ink bar of the strong line that slides to it. */
+   The tabs' row (navigation.css, top-tabs): words at weight 500, quiet until they are the current one, which is ink,
+   and one ink bar of the strong line that slides to it. */
 .ui-active-indicator {
   --_x: 0px;
   --_w: 0px;
   position: relative;
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-4);
   border-bottom: var(--line-hair) solid var(--color-line);
 }
 .ui-active-indicator [role='tab'] {
   min-height: var(--size-control);
   padding: 0 var(--space-1);
   color: var(--color-ink-3);
+  font-weight: 500;
   white-space: nowrap;
   transition: color var(--motion-fast);
 }
-.ui-active-indicator [role='tab']:hover {
+.ui-active-indicator [role='tab']:is(:hover, :active) {
   color: var(--color-ink);
 }
 .ui-active-indicator [role='tab']:focus-visible {
-  outline-offset: -2px;
+  outline-offset: -0.1875rem;
   border-radius: var(--radius-s);
 }
 .ui-active-indicator [role='tab'][aria-selected='true'] {
   color: var(--color-ink);
-  font-weight: 600;
 }
 .ui-active-indicator__bar {
   position: absolute;
@@ -553,7 +574,7 @@
 .ui-value-swatch[data-kind='radius'] .ui-value-swatch__mark {
   width: var(--_box);
   height: var(--_box);
-  background: var(--color-ground-2);
+  background: var(--color-recessed);
   border-top: var(--line-hair) solid var(--color-ink);
   border-left: var(--line-hair) solid var(--color-ink);
   border-top-left-radius: var(--_v);

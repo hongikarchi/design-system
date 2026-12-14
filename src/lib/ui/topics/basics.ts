@@ -549,6 +549,7 @@ export const basics: Topic = {
         '줄을 눌러 그 줄의 것을 열 수 있으면 줄 이름을 링크나 버튼으로 두어 키보드로도 열게 한다.',
         '줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다.',
         '휴대폰처럼 좁아 옆으로 밀리는 표는 첫 열(줄 이름)을 고정한다. 옆으로 더 있는 쪽 끝에는 표시가 선다.',
+        '빽빽한 표(density=compact)의 줄에 두는 버튼은 PC에서는 테두리를 지키고 줄보다 낮아 위아래가 닿지 않는다. 휴대폰에서는 테두리 없이 글자와 아이콘만 두고 줄을 44로 높인다.',
       ],
       props: {
         density: ['regular', 'compact'],
@@ -672,12 +673,17 @@ export const basics: Topic = {
       slots: { children: 'panel', props: ['header'] },
       tokens: [
         'color/hover',
+        'color/press',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
         'color/line',
-        'type/label',
-        'space/1',
+        'type/body',
+        'space/2',
+        'space/3',
+        'size/row',
+        'size/hit-touch',
+        'radius/s',
         'line/hair',
         'motion/fast',
       ],
@@ -686,7 +692,7 @@ export const basics: Topic = {
         `<div ${attrs('accordion', p)}><details${p.expanded === 'true' ? ' open' : ''}><summary${p.state === 'hover' ? ' data-state="hover"' : ''}>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details></div>`,
       stage: () => {
         const n = UI.uid('acc');
-        return `<div class="ui-accordion"><details name="${n}" open><summary>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details><details name="${n}"><summary>일정</summary><p class="ui-accordion__panel">접수는 금요일 17시까지.</p></details><details name="${n}"><summary>문의</summary><p class="ui-accordion__panel">게시판에 남겨 주세요.</p></details></div>`;
+        return `<div class="ui-accordion"><details name="${n}" open><summary>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details><details name="${n}"><summary>일정</summary><p class="ui-accordion__panel">접수는 금요일 17시까지.</p></details></div>`;
       },
     },
     {

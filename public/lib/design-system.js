@@ -1262,7 +1262,8 @@
 					"금액 표의 마지막 합계는 합계 줄로 둔다.",
 					"줄을 눌러 그 줄의 것을 열 수 있으면 줄 이름을 링크나 버튼으로 두어 키보드로도 열게 한다.",
 					"줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다.",
-					"휴대폰처럼 좁아 옆으로 밀리는 표는 첫 열(줄 이름)을 고정한다. 옆으로 더 있는 쪽 끝에는 표시가 선다."
+					"휴대폰처럼 좁아 옆으로 밀리는 표는 첫 열(줄 이름)을 고정한다. 옆으로 더 있는 쪽 끝에는 표시가 선다.",
+					"빽빽한 표(density=compact)의 줄에 두는 버튼은 PC에서는 테두리를 지키고 줄보다 낮아 위아래가 닿지 않는다. 휴대폰에서는 테두리 없이 글자와 아이콘만 두고 줄을 44로 높인다."
 				],
 				props: {
 					density: ["regular", "compact"],
@@ -1413,12 +1414,17 @@
 				},
 				tokens: [
 					"color/hover",
+					"color/press",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
-					"type/label",
-					"space/1",
+					"type/body",
+					"space/2",
+					"space/3",
+					"size/row",
+					"size/hit-touch",
+					"radius/s",
 					"line/hair",
 					"motion/fast"
 				],
@@ -1426,7 +1432,7 @@
 				render: (p) => `<div ${attrs$29("accordion", p)}><details${p.expanded === "true" ? " open" : ""}><summary${p.state === "hover" ? " data-state=\"hover\"" : ""}>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details></div>`,
 				stage: () => {
 					const n = UI.uid("acc");
-					return `<div class="ui-accordion"><details name="${n}" open><summary>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details><details name="${n}"><summary>일정</summary><p class="ui-accordion__panel">접수는 금요일 17시까지.</p></details><details name="${n}"><summary>문의</summary><p class="ui-accordion__panel">게시판에 남겨 주세요.</p></details></div>`;
+					return `<div class="ui-accordion"><details name="${n}" open><summary>제출물</summary><p class="ui-accordion__panel">패널 2장, 설명서 1부.</p></details><details name="${n}"><summary>일정</summary><p class="ui-accordion__panel">접수는 금요일 17시까지.</p></details></div>`;
 				}
 			},
 			{
@@ -2856,6 +2862,7 @@
 					"space/3",
 					"size/control",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"radius/m",
 					"line/hair",
@@ -2909,20 +2916,16 @@
 				},
 				tokens: [
 					"color/surface",
-					"color/press",
 					"color/ink",
-					"color/ink-2",
-					"color/ink-3",
-					"color/cta-hover",
+					"color/cta",
 					"color/focus",
 					"color/danger",
 					"type/body",
 					"type/label",
-					"font/mono",
 					"space/3",
 					"radius/s",
 					"radius/pill",
-					"line/hair"
+					"motion/fast"
 				],
 				wide: true,
 				render: (p) => `<div ${attrs$28("slider", p)} data-ui="slider"><input type="range" min="0" max="100" value="40" aria-label="투명도"${off$1(p)}><output>40%</output></div>`,
@@ -2958,13 +2961,15 @@
 					"color/hover",
 					"color/press",
 					"color/ink",
+					"color/ink-4",
 					"color/line",
 					"color/line-control",
+					"color/focus",
+					"type/body",
 					"type/input-touch",
-					"type/label",
-					"font/mono",
 					"space/1",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"line/hair",
 					"motion/fast"
@@ -3016,7 +3021,6 @@
 					"color/ground-2",
 					"color/ink",
 					"color/ink-3",
-					"color/ink-4",
 					"color/line",
 					"color/line-control",
 					"color/focus",
@@ -3139,23 +3143,23 @@
 				slots: { props: ["label", "helper-text"] },
 				tokens: [
 					"color/surface",
-					"color/ground-2",
 					"color/ink",
 					"color/ink-3",
-					"color/ink-4",
 					"color/line",
-					"color/line-2",
 					"color/line-control",
+					"color/cta",
 					"color/focus",
 					"color/danger",
 					"type/body",
 					"type/input-touch",
+					"type/label",
 					"type/small",
 					"font/mono",
 					"space/1",
 					"space/2",
 					"space/3",
 					"size/control",
+					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
 					"line/hair",
@@ -3606,7 +3610,7 @@
 			shape
 		})} data-ui="search-bar"${landmark ? " role=\"search\"" : ""}>${icon$29("search")}<input class="ui-input" type="${type}" placeholder="${esc$10(placeholder)}" aria-label="${esc$10(label)}" value="${esc$10(value)}" autocomplete="off" spellcheck="false"${state === "disabled" ? " disabled" : ""}${more ? " " + more : ""}><output class="ui-search-bar__count"></output><button type="button" class="ui-search-bar__clear" aria-label="지우기"${value && state !== "disabled" ? "" : " hidden"}>${icon$29("close", "s")}</button></div>`;
 	};
-	var rows$2 = (list, key = "code") => list.map((s) => `<li><span>${esc$10(s.name)}</span><i>${s[key]}</i></li>`).join("");
+	var rows$2 = (list, key = "code") => list.map((s) => `<li><span>${esc$10(s.name)}</span><i${key === "code" ? " class=\"ui-mono\"" : ""}>${s[key]}</i></li>`).join("");
 	var options = (q, id) => {
 		const list = q.trim() ? find(q) : sheets$3;
 		return list.length ? list.map((s, i) => `<li class="ui-opt" role="option" id="${id}-${i}" aria-selected="false" data-value="${esc$10(s.name)}"><span>${hit$1(s.name, q, "bold")}</span><span class="ui-autocomplete__meta">${s.code}</span></li>`).join("") : `<li class="ui-opt" role="option" aria-disabled="true">맞는 도면이 없습니다</li>`;
@@ -3621,10 +3625,10 @@
 			more: `role="combobox" aria-expanded="${open}" aria-controls="${id}" aria-autocomplete="list"`
 		})}<ul class="ui-float" id="${id}" role="listbox" aria-label="맞는 도면"${open ? " data-static" : " hidden"}>${options(value, id)}</ul></div>`;
 	};
-	var recent = (p) => {
+	var recent = (p, terms = recents) => {
 		const none = p.state === "empty";
 		const item = (t) => p.type === "chips" ? `<li><span class="ui-chip" data-type="input"><button type="button" class="ui-recent-searches__term" data-term>${esc$10(t)}</button><button type="button" class="ui-chip__remove" data-remove aria-label="${esc$10(t)} 지우기">${icon$29("close", "s")}</button></span></li>` : `<li><button type="button" class="ui-recent-searches__term" data-term>${icon$29("history", "s")}<span>${esc$10(t)}</span></button><button type="button" class="ui-recent-searches__remove" data-remove aria-label="${esc$10(t)} 지우기">${icon$29("close", "s")}</button></li>`;
-		return `<div ${attrs$27("recent-searches", p)} data-ui="recent-searches"><div class="ui-recent-searches__head"><span class="ui-label">최근 검색어</span><button type="button" class="ui-recent-searches__clear"${none ? " hidden" : ""}>전체 삭제</button></div><ul class="ui-recent-searches__list">${none ? "" : recents.map(item).join("")}</ul><p class="ui-recent-searches__none"${none ? "" : " hidden"}>최근 검색어가 없습니다</p></div>`;
+		return `<div ${attrs$27("recent-searches", p)} data-ui="recent-searches"><div class="ui-recent-searches__head"><span class="ui-label">최근 검색어</span><button type="button" class="ui-recent-searches__clear"${none ? " hidden" : ""}>전체 삭제</button></div><ul class="ui-recent-searches__list">${none ? "" : terms.map(item).join("")}</ul><p class="ui-recent-searches__none"${none ? "" : " hidden"}>최근 검색어가 없습니다</p></div>`;
 	};
 	var suggest = (p, label = true) => `<div ${attrs$27("suggested-searches", p)}>${label ? "<span class=\"ui-label\">추천 검색어</span>" : ""}${p.type === "ranked" ? `<ol class="ui-suggested-searches__list">${suggested$1.map(([t, trend], i) => `<li><button type="button" class="ui-suggested-searches__term" data-term="${t}"><i>${i + 1}</i><span>${t}</span>${trend === "up" ? icon$29("arrow-up", "s") : trend === "new" ? "<em>새로</em>" : icon$29("minus", "s")}</button></li>`).join("")}</ol>` : `<ul class="ui-suggested-searches__list" aria-label="추천 검색어">${suggested$1.map(([t]) => `<li><button type="button" class="ui-chip ui-suggested-searches__term" data-term="${t}">${t}</button></li>`).join("")}</ul>`}</div>`;
 	var filterChips = (p, kinds = [
@@ -3768,6 +3772,8 @@
 					"친 글자": "typed-part"
 				},
 				tokens: [
+					"color/hover",
+					"color/ink-2",
 					"color/ink-3",
 					"type/body",
 					"type/small",
@@ -3815,20 +3821,22 @@
 					"color/press",
 					"color/ink",
 					"color/ink-3",
-					"color/ink-4",
-					"type/label",
+					"type/body",
 					"type/small",
 					"space/1",
 					"space/2",
-					"space/3",
-					"radius/s"
+					"space/4",
+					"size/control-s",
+					"size/hit-touch",
+					"radius/s",
+					"motion/fast"
 				],
 				wide: true,
 				render: (p) => recent(p),
 				stage: () => `<div class="demo-search-stack" data-ui="search-recent">${recent({
 					type: "list",
 					state: "default"
-				})}</div>`
+				}, recents.slice(0, 2))}</div>`
 			},
 			{
 				id: "suggested-searches",
@@ -3866,13 +3874,15 @@
 					"color/press",
 					"color/ink-2",
 					"color/ink-3",
+					"type/body",
 					"type/label",
 					"type/small",
-					"font/mono",
 					"space/1",
 					"space/2",
 					"size/control-s",
-					"radius/s"
+					"size/hit-touch",
+					"radius/s",
+					"motion/fast"
 				],
 				wide: true,
 				render: (p) => suggest(p),
@@ -3975,7 +3985,7 @@
 				},
 				slots: {},
 				tokens: [
-					"color/press",
+					"color/hover",
 					"color/ink-3",
 					"type/body",
 					"space/1",
@@ -4017,7 +4027,7 @@
 				tokens: [
 					"color/ink",
 					"color/warn",
-					"line/strong"
+					"radius/s"
 				],
 				render: (p) => `<span>${hit$1("1층 평면도", "평면", p.type)}</span>`,
 				stage: () => `<div class="demo-search-stack" data-ui="search-mark">${bar$2({
@@ -4064,20 +4074,24 @@
 					발: "footer-hint"
 				},
 				tokens: [
-					"color/surface",
-					"color/ground-2",
+					"color/hover",
+					"color/press",
+					"color/ink-2",
 					"color/ink-3",
 					"color/line",
 					"type/body",
 					"type/input-touch",
 					"type/small",
-					"font/mono",
+					"font/sans",
 					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
 					"space/5",
+					"size/control",
+					"size/hit-touch",
 					"radius/s",
+					"radius/m",
 					"line/hair",
 					"motion/slow",
 					"motion/ease"
@@ -4128,12 +4142,13 @@
 					"color/ink",
 					"color/ink-3",
 					"color/line",
-					"type/label",
+					"color/line-control",
+					"type/body",
 					"type/small",
-					"font/mono",
 					"space/1",
 					"space/2",
 					"space/3",
+					"space/4",
 					"size/control",
 					"radius/s",
 					"line/hair",
@@ -5678,12 +5693,12 @@
 					"color/cta",
 					"color/on-cta",
 					"type/small",
-					"space/2",
+					"space/3",
 					"radius/s",
 					"motion/fast"
 				],
 				render: (p) => `<span ${attrs$25("tooltip", p)} data-static role="tooltip">내려받기</span>`,
-				stage: () => `<div class="demo-fb-row" style="align-self:flex-end;padding-bottom:1rem" data-ui="tooltips">${[
+				stage: () => `<div class="demo-fb-row" style="align-self:flex-end;padding-bottom:0.5rem" data-ui="tooltips">${[
 					["download", "내려받기"],
 					["share", "공유"],
 					["trash", "지우기"]
@@ -5910,7 +5925,7 @@
 					"color/accent",
 					"color/accent-muted",
 					"type/small",
-					"font/mono",
+					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
@@ -6368,9 +6383,8 @@
 				},
 				tokens: [
 					"color/ink",
-					"color/line",
-					"type/small",
-					"font/mono",
+					"color/cta",
+					"type/label",
 					"motion/slow"
 				],
 				render: (p) => ring$2(p, 60, "올리기"),
@@ -6417,16 +6431,15 @@
 					"잇는 줄": "connector"
 				},
 				tokens: [
+					"color/surface",
 					"color/ink",
-					"color/ink-2",
 					"color/ink-3",
 					"color/line",
 					"color/cta",
 					"color/on-cta",
+					"type/label",
 					"type/small",
-					"font/mono",
-					"space/1",
-					"size/control-s",
+					"space/2",
 					"radius/pill",
 					"line/hair",
 					"motion/fast",
@@ -6612,6 +6625,8 @@
 				slots: {},
 				tokens: [
 					"color/ink",
+					"color/cta",
+					"radius/pill",
 					"motion/slow",
 					"motion/ease"
 				],
@@ -6864,7 +6879,7 @@
 		const over = v > max;
 		return `<div ${attrs$23("gauge", p)} role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${name}" style="--_at:${v};--_max:${max}"${over ? " data-over" : ""}>
       <svg viewBox="0 0 100 56" aria-hidden="true"><path class="ui-gauge__track" d="M8 50a42 42 0 0 1 84 0" pathLength="100"/><path class="ui-gauge__value" d="M8 50a42 42 0 0 1 84 0" pathLength="100"/>${tick(max)}</svg>
-      <span class="ui-gauge__read"><b class="ui-mono" data-v>${v}%</b><small>${over ? `${icon$25("x-circle", "s")}한도 ${max}% 초과` : `한도 ${max}%`}</small></span></div>`;
+      <span class="ui-gauge__read"><b class="ui-tabular" data-v>${v}%</b><small>${over ? `${icon$25("x-circle", "s")}한도 ${max}% 초과` : `한도 ${max}%`}</small></span></div>`;
 	};
 	var meterWords = (bound, over, max) => `${bound === "target" ? "목표" : "한도"} ${max}${over ? bound === "target" ? " 도달" : " 초과" : ""}`;
 	var meterNote = (bound, over, max) => `${over ? icon$25(bound === "target" ? "check-circle" : "x-circle", "s") : ""}${meterWords(bound, over, max)}`;
@@ -6877,7 +6892,7 @@
 		};
 		const over = m.state === "over";
 		const bound = groupNumber(max) + unit;
-		return `<div ${attrs$23("linear-meter", m)} role="meter" aria-valuemin="0" aria-valuemax="${scale}" aria-valuenow="${v}" aria-valuetext="${groupNumber(v)}${unit}, ${meterWords(m.bound, over, bound)}" aria-label="${name}" style="--_at:${Math.min(100, v / scale * 100)}%;--_max:${max / scale * 100}%"><span class="ui-linear-meter__label">${name}</span><span class="ui-linear-meter__track" aria-hidden="true"><i class="ui-linear-meter__fill"></i><i class="ui-linear-meter__limit"></i></span><b class="ui-linear-meter__value ui-mono">${groupNumber(v)}${unit}</b><small class="ui-linear-meter__note">${meterNote(m.bound, over, bound)}</small></div>`;
+		return `<div ${attrs$23("linear-meter", m)} role="meter" aria-valuemin="0" aria-valuemax="${scale}" aria-valuenow="${v}" aria-valuetext="${groupNumber(v)}${unit}, ${meterWords(m.bound, over, bound)}" aria-label="${name}" style="--_at:${Math.min(100, v / scale * 100)}%;--_max:${max / scale * 100}%"><span class="ui-linear-meter__label">${name}</span><span class="ui-linear-meter__track" aria-hidden="true"><i class="ui-linear-meter__fill"></i><i class="ui-linear-meter__limit"></i></span><b class="ui-linear-meter__value ui-tabular">${groupNumber(v)}${unit}</b><small class="ui-linear-meter__note">${meterNote(m.bound, over, bound)}</small></div>`;
 	};
 	var meterRows = [
 		[
@@ -6992,8 +7007,9 @@
 				},
 				tokens: [
 					"color/ink",
-					"color/ink-3",
-					"color/ink-4",
+					"color/ink-2",
+					"color/line-control",
+					"space/2",
 					"radius/pill",
 					"motion/fast",
 					"motion/slow",
@@ -7046,15 +7062,13 @@
 				},
 				slots: { children: "label" },
 				tokens: [
+					"color/ink",
 					"color/ink-2",
-					"color/ink-4",
+					"color/ink-3",
 					"color/ok",
 					"color/warn",
 					"color/danger",
-					"color/ok-subtle",
-					"color/warn-subtle",
-					"color/danger-subtle",
-					"type/small",
+					"type/label",
 					"radius/pill"
 				],
 				render: (p) => statusDot(p),
@@ -7093,6 +7107,7 @@
 				},
 				tokens: [
 					"color/ink-3",
+					"space/1",
 					"radius/pill",
 					"motion/ease"
 				],
@@ -7136,10 +7151,8 @@
 				tokens: [
 					"color/ink",
 					"color/ink-3",
-					"color/ink-4",
 					"color/accent",
-					"color/accent-muted",
-					"type/small",
+					"type/label",
 					"radius/pill"
 				],
 				render: (p) => live(p),
@@ -7182,13 +7195,14 @@
 				},
 				slots: {},
 				tokens: [
-					"color/press",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
+					"color/cta",
 					"color/danger",
-					"type/title",
+					"type/display",
 					"type/small",
+					"space/1",
 					"motion/fast",
 					"motion/slow",
 					"motion/ease"
@@ -7253,18 +7267,20 @@
 					props: ["note"]
 				},
 				tokens: [
+					"color/surface",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
-					"color/line",
+					"color/cta",
 					"color/ok",
 					"color/danger",
-					"type/body",
 					"type/label",
 					"type/small",
 					"space/1",
 					"space/2",
-					"radius/s",
+					"space/3",
+					"radius/pill",
+					"line/hair",
 					"line/strong",
 					"motion/slow",
 					"motion/ease"
@@ -7322,12 +7338,17 @@
 				slots: {},
 				tokens: [
 					"color/hover",
+					"color/press",
+					"color/ink-2",
 					"color/line",
 					"space/1",
 					"space/2",
 					"space/3",
+					"size/control-s",
+					"size/row",
 					"radius/s",
-					"line/hair"
+					"line/hair",
+					"motion/fast"
 				],
 				wide: true,
 				render: (p) => meterList(p),
@@ -7356,8 +7377,8 @@
 				labels: { at: "내린 곳" },
 				parts: { 막대: "bar" },
 				tokens: [
-					"color/ink",
-					"color/line-2",
+					"color/line",
+					"color/cta",
 					"motion/fast"
 				],
 				wide: true,
@@ -7398,7 +7419,7 @@
 					"color/ink-3",
 					"color/line",
 					"space/1",
-					"space/3",
+					"space/4",
 					"size/control",
 					"radius/s",
 					"line/hair",
@@ -7520,7 +7541,7 @@
 				parts: { 견본: "mark" },
 				slots: {},
 				tokens: [
-					"color/ground-2",
+					"color/recessed",
 					"color/ink",
 					"color/ink-3",
 					"color/line-control",
@@ -9614,14 +9635,13 @@
 				tokens: [
 					"color/selected",
 					"color/ink",
-					"color/ink-2",
 					"type/title",
 					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
 					"size/hit",
-					"radius/m",
+					"size/hit-touch",
 					"line/hair",
 					"shadow/float",
 					"motion/fast",
@@ -9849,16 +9869,16 @@
 					글: "label"
 				},
 				tokens: [
+					"color/surface",
 					"color/cta",
 					"color/cta-hover",
 					"color/on-cta",
 					"type/body",
 					"space/2",
-					"space/3",
 					"space/4",
+					"space/5",
 					"size/hit-touch",
 					"radius/pill",
-					"line/hair",
 					"shadow/float",
 					"motion/fast"
 				],
@@ -9911,12 +9931,11 @@
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
-					"type/label",
-					"font/sans",
-					"font/mono",
+					"type/body",
 					"space/1",
-					"space/2",
+					"space/3",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"line/hair",
 					"motion/fast"
@@ -9965,14 +9984,16 @@
 				tokens: [
 					"color/surface",
 					"color/ink",
-					"color/ink-2",
 					"color/ink-3",
 					"color/line",
-					"type/label",
+					"type/body",
 					"type/small",
 					"font/mono",
 					"space/2",
+					"space/3",
+					"size/control-s",
 					"radius/s",
+					"radius/m",
 					"line/hair",
 					"motion/slow"
 				],
@@ -10456,7 +10477,6 @@
 					"color/hover",
 					"color/press",
 					"color/ink",
-					"color/ink-2",
 					"size/control",
 					"size/control-s",
 					"radius/s",
@@ -10494,7 +10514,6 @@
 					"color/hover",
 					"color/press",
 					"color/ink",
-					"color/ink-2",
 					"color/ink-3",
 					"size/control",
 					"size/control-s",
@@ -10531,7 +10550,6 @@
 					"color/hover",
 					"color/press",
 					"color/ink",
-					"color/ink-2",
 					"color/ink-3",
 					"size/control",
 					"size/control-s",
@@ -10566,12 +10584,16 @@
 				props: variants,
 				tokens: [
 					"color/hover",
+					"color/press",
 					"color/ink",
 					"color/ink-2",
 					"type/small",
 					"space/1",
 					"space/2",
-					"radius/s"
+					"size/control",
+					"size/control-s",
+					"radius/s",
+					"motion/fast"
 				],
 				render: (p) => iconBtn("waffle", p, "다른 앱"),
 				stage: () => {
@@ -10675,7 +10697,6 @@
 					"color/hover",
 					"color/press",
 					"color/ink",
-					"color/ink-2",
 					"size/control",
 					"size/control-s",
 					"radius/s",
@@ -10711,7 +10732,6 @@
 					"color/hover",
 					"color/press",
 					"color/ink",
-					"color/ink-2",
 					"size/control",
 					"size/control-s",
 					"radius/s",
@@ -10751,7 +10771,6 @@
 					"color/hover",
 					"color/press",
 					"color/ink",
-					"color/ink-2",
 					"size/control",
 					"size/control-s",
 					"radius/s",
@@ -11225,22 +11244,29 @@
 					곁글: "meta"
 				},
 				tokens: [
-					"color/ground-2",
+					"color/hover",
+					"color/press",
 					"color/selected",
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
-					"color/line-2",
+					"type/body",
 					"type/label",
-					"type/small",
 					"font/mono",
 					"space/2",
+					"space/3",
+					"size/control-s",
+					"size/row",
+					"size/hit-touch",
 					"line/hair",
 					"motion/fast"
 				],
 				wide: true,
 				render: (p) => listView(p),
-				stage: (p) => `<div class="demo-list-views-frame">${listView(p, 4)}</div>`
+				stage: (p) => `<div class="demo-list-views-frame">${listView({
+					...p,
+					density: "compact"
+				}, 2)}</div>`
 			},
 			{
 				id: "grid-view",
@@ -11330,9 +11356,9 @@
 					칸: "tile"
 				},
 				tokens: [
-					"color/line-2",
-					"space/1",
-					"radius/s",
+					"color/line",
+					"space/2",
+					"radius/m",
 					"line/hair",
 					"motion/slow",
 					"motion/ease"
@@ -11376,14 +11402,15 @@
 				tokens: [
 					"color/surface",
 					"color/hover",
+					"color/press",
 					"color/ink",
-					"color/ink-4",
 					"color/line",
-					"color/line-2",
-					"type/small",
+					"color/line-control",
+					"type/label",
 					"space/2",
+					"space/3",
 					"size/control-s",
-					"radius/s",
+					"radius/m",
 					"radius/pill",
 					"line/hair",
 					"motion/fast"
@@ -11485,10 +11512,8 @@
 				slots: {},
 				tokens: [
 					"color/surface",
-					"color/ground-2",
 					"color/hover",
 					"color/ink",
-					"color/ink-2",
 					"color/ink-3",
 					"color/line",
 					"type/body",
@@ -11545,25 +11570,27 @@
 				slots: { props: ["who", "time"] },
 				tokens: [
 					"color/hover",
+					"color/press",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
-					"color/line",
 					"color/ok-subtle",
 					"color/danger-subtle",
+					"type/body",
 					"type/label",
 					"type/small",
 					"font/mono",
 					"space/1",
+					"space/2",
 					"space/4",
-					"space/5",
+					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
-					"line/hair",
 					"motion/fast"
 				],
 				wide: true,
 				render: (p) => changeEntry(p),
-				stage: () => `<div class="demo-list-views-changes">${changeEntry({ expanded: "true" }, { rows: changes.slice(0, 2) })}${changeEntry({ expanded: "false" }, {
+				stage: () => `<div class="demo-list-views-changes">${changeEntry({ expanded: "true" }, { rows: changes.slice(1, 2) })}${changeEntry({ expanded: "false" }, {
 					who: "이",
 					name: "이구조",
 					time: "12.12 10:05",
@@ -11614,14 +11641,17 @@
 				slots: {},
 				tokens: [
 					"color/hover",
+					"color/press",
 					"color/selected",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
-					"color/ink-4",
-					"type/label",
+					"type/body",
 					"type/small",
-					"font/mono",
+					"space/1",
+					"space/2",
+					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"motion/fast"
 				],
@@ -14788,6 +14818,7 @@
 				"color/ground-2",
 				"color/recessed",
 				"color/hover",
+				"color/press",
 				"color/ink-2",
 				"color/ink-3",
 				"color/line",
@@ -14796,11 +14827,14 @@
 				"color/ok-subtle",
 				"color/danger-subtle",
 				"type/label",
+				"type/small",
 				"font/sans",
 				"font/mono",
 				"space/1",
 				"space/2",
 				"space/3",
+				"size/row",
+				"size/hit-touch",
 				"radius/m",
 				"line/hair",
 				"motion/fast"

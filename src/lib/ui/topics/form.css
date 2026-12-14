@@ -444,7 +444,8 @@
    Figma: Form / Segmented control   Size=M|S  State=Default|Hover|Focus|Disabled
    The boxed tabs' form (navigation.css, top-tabs): the segments stand in a recessed trough at the middle radius,
    their words quiet at weight 500; the chosen one is a raised surface with a hairline and its words in ink, never a
-   heavier weight. A segment under the pointer turns ink, a pressed one takes the press ground. */
+   heavier weight. A segment under the pointer turns ink, a pressed one takes the press ground. Under a finger, and in
+   the phone form of the app frame, the control is a finger high (--size-hit-touch) at either size. */
 .ui-segmented-control {
   display: inline-flex;
   padding: 0.1875rem;
@@ -515,9 +516,28 @@
   color: var(--color-ink-3);
 }
 
+/* the trough is a finger high, the segments that less its edge (written three times, as the chips of basics.css: a
+   media query cannot share a selector list with the forced phone form) */
+@media (pointer: coarse) {
+  .ui-segmented-control [role='radio'],
+  .ui-segmented-control[data-size='s'] [role='radio'] {
+    min-height: calc(var(--size-hit-touch) - 0.375rem);
+  }
+}
+.ui-app-frame[data-form='phone']:not([data-static]) .ui-segmented-control [role='radio'] {
+  min-height: calc(var(--size-hit-touch) - 0.375rem);
+}
+@media (width < 64rem) {
+  .ui-app-frame[data-form='auto']:not([data-static]) .ui-segmented-control [role='radio'] {
+    min-height: calc(var(--size-hit-touch) - 0.375rem);
+  }
+}
+
 /* ===== slider · 슬라이더 =====
    Figma: Form / Slider   State=Default|Hover|Focus|Disabled
-   The filled part and the thumb are ink, not the point colour. The value is always written beside it. */
+   A round-ended track, a faint tint of the action colour, filled with that colour up to the value, as the progress
+   bar; the thumb is a surface disc with an edge in the action colour, which takes a soft band under the pointer and
+   the focus band when it has the focus. The value is always written beside it, in tabular figures. */
 .ui-slider {
   display: flex;
   align-items: center;
@@ -526,6 +546,7 @@
 }
 .ui-slider input {
   --_at: 40%;
+  --_band: transparent;
   flex: 1;
   min-width: 0;
   height: 1.5rem;
@@ -537,83 +558,108 @@
   border-radius: var(--radius-s);
 }
 .ui-slider input::-webkit-slider-runnable-track {
-  height: 0.1875rem;
+  height: 0.375rem;
   border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, var(--color-ink) var(--_at), var(--color-press) var(--_at));
+  background: linear-gradient(
+    90deg,
+    var(--color-cta) var(--_at),
+    color-mix(in srgb, var(--color-cta) 16%, transparent) var(--_at)
+  );
 } /* look: ok, the filled part of the track */
 .ui-slider input::-moz-range-track {
-  height: 0.1875rem;
+  height: 0.375rem;
   border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, var(--color-ink) var(--_at), var(--color-press) var(--_at));
+  background: linear-gradient(
+    90deg,
+    var(--color-cta) var(--_at),
+    color-mix(in srgb, var(--color-cta) 16%, transparent) var(--_at)
+  );
 } /* look: ok, the filled part of the track */
 .ui-slider input::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 0.875rem;
-  height: 0.875rem;
-  margin-top: -0.34375rem;
-  border: 0.125rem solid var(--color-surface);
+  box-sizing: border-box;
+  width: 1rem;
+  height: 1rem;
+  margin-top: -0.3125rem;
+  border: 1.5px solid var(--color-cta);
   border-radius: var(--radius-pill);
-  background: var(--color-ink);
-  box-shadow: 0 0 0 var(--line-hair) var(--color-ink-3);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 0.1875rem var(--_band);
+  transition: box-shadow var(--motion-fast);
 }
 .ui-slider input::-moz-range-thumb {
-  width: 0.625rem;
-  height: 0.625rem;
-  border: 0.125rem solid var(--color-surface);
+  box-sizing: border-box;
+  width: 1rem;
+  height: 1rem;
+  border: 1.5px solid var(--color-cta);
   border-radius: var(--radius-pill);
-  background: var(--color-ink);
-  box-shadow: 0 0 0 var(--line-hair) var(--color-ink-3);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 0.1875rem var(--_band);
 }
-.ui-slider input:hover::-webkit-slider-thumb,
-.ui-slider[data-state='hover'] input::-webkit-slider-thumb {
-  background: var(--color-cta-hover);
+.ui-slider input:hover,
+.ui-slider[data-state='hover'] input {
+  --_band: color-mix(in srgb, var(--color-focus) 20%, transparent);
 }
+/* the focus band stands around the thumb, the thing the keys move */
 .ui-slider input:focus-visible,
 .ui-slider[data-state='focus'] input {
-  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
-  outline-offset: 0;
+  --_band: color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline: 0;
 }
 .ui-slider[data-state='focus'] {
   outline: 0;
 }
 .ui-slider:has(input:disabled) {
-  opacity: 0.45;
+  opacity: 0.5;
 }
 .ui-slider input:disabled {
-  cursor: default;
+  --_band: transparent;
+  cursor: not-allowed;
 }
 .ui-slider output {
   flex: none;
   min-width: 2.25rem;
   text-align: right;
-  font-family: var(--font-mono);
-  letter-spacing: 0;
   font-size: var(--type-label);
-  color: var(--color-ink-2);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
 }
 
 /* ===== number-stepper · 수량 스테퍼 =====
    Figma: Form / Number stepper   State=Default|Minimum|Disabled
-   Two small squares beside a right-aligned number in tabular figures. */
+   One box in the field's edge, a small control high: minus, the number in tabular figures between two hairlines, plus.
+   The box takes the field's focus when the number has it. Under a finger each of the three is a finger's size. */
 .ui-number-stepper {
+  --_h: calc(var(--size-control-s) - 2 * var(--line-hair)); /* the box less its edge */
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  border: var(--line-hair) solid var(--color-line-control);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+}
+.ui-number-stepper:has(input:focus-visible) {
+  border-color: var(--color-focus);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
 }
 .ui-number-stepper button {
   display: grid;
   place-items: center;
   width: var(--size-control-s);
-  height: var(--size-control-s);
-  border: var(--line-hair) solid var(--color-line);
-  border-radius: var(--radius-s);
-  background: var(--color-surface);
+  height: var(--_h);
   color: var(--color-ink);
   transition: background var(--motion-fast);
 }
+/* the inner corner of the box: its own less the edge */
+.ui-number-stepper button:first-child {
+  border-radius: calc(var(--radius-s) - 1px) 0 0 calc(var(--radius-s) - 1px);
+}
+.ui-number-stepper button:last-child {
+  border-radius: 0 calc(var(--radius-s) - 1px) calc(var(--radius-s) - 1px) 0;
+}
 .ui-number-stepper button .ui-icon {
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 1rem;
+  height: 1rem;
 }
 .ui-number-stepper button:hover {
   background: var(--color-hover);
@@ -622,42 +668,48 @@
   background: var(--color-press);
 }
 .ui-number-stepper button:disabled {
-  opacity: 0.45;
-  cursor: default;
-  background: var(--color-surface);
+  color: var(--color-ink-4);
+  cursor: not-allowed;
+  background: none;
 }
 .ui-number-stepper input {
-  width: 3.5rem;
-  height: var(--size-control-s);
-  padding: 0 0.375rem;
-  background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-line-control);
-  border-radius: var(--radius-s);
+  width: 3rem;
+  height: var(--_h);
+  padding: 0 var(--space-1);
+  background: transparent;
+  border: 0 solid var(--color-line);
+  border-width: 0 var(--line-hair);
   outline: 0;
-  font-family: var(--font-mono);
-  letter-spacing: 0;
-  font-size: var(--type-label);
+  font-size: var(--type-body);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: center;
 }
-/* under a finger: the field's touch size (type/input-touch, as the well of form.css), so iOS Safari does not zoom into it */
+.ui-number-stepper[data-state='disabled'] {
+  opacity: 0.5;
+  border-color: var(--color-line);
+}
+/* under a finger: each part a finger's size, and the number the field's touch size (type/input-touch, as the well of
+   form.css), so iOS Safari does not zoom into it */
 @media (pointer: coarse) {
+  .ui-number-stepper {
+    --_h: var(--size-hit-touch);
+  }
+  .ui-number-stepper button {
+    width: var(--size-hit-touch);
+  }
   .ui-number-stepper input {
     font-size: var(--type-input-touch);
   }
 }
-.ui-number-stepper[data-state='disabled'] {
-  opacity: 0.45;
-}
 
 /* ===== number-field · 숫자 필드 =====
    Figma: Form / Number field   State=Default|Hover|Focus|Error|Disabled|Readonly
-   A text field for a whole number: the digits right-aligned in tabular figures and grouped by
-   threes, the unit after them inside the well. Focused: the caret and a darker hairline, no ring. */
+   A text field for a whole number, with the text field's gaps, edges and states: the digits right-aligned in tabular
+   figures and grouped by threes, the unit quiet after them inside the well. */
 .ui-number-field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   width: 100%;
   min-width: 0;
 }
@@ -666,14 +718,14 @@
   display: block;
 }
 .ui-number-field__box > .ui-input {
-  padding-right: calc(var(--space-2) + var(--_unit, 1.25rem) + var(--space-1));
+  padding-right: calc(var(--space-3) + var(--_unit, 1.25rem) + var(--space-1));
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
 .ui-number-field__unit {
   position: absolute;
   top: 0;
-  right: var(--space-2);
+  right: var(--space-3);
   bottom: 0;
   display: flex;
   align-items: center;
@@ -695,7 +747,7 @@
   outline: 0;
 }
 .ui-number-field:has(.ui-input:disabled) .ui-number-field__unit {
-  color: var(--color-ink-4);
+  opacity: 0.5;
 }
 
 /* ===== file-upload · 파일 업로드 =====
@@ -854,13 +906,14 @@
 
 /* ===== color-picker · 색 고르기 =====
    Figma: Form / Color picker   State=Default|Hover|Focus|Error|Disabled  Open=False|True
-   A text field with the value's swatch in front; the swatch opens a floating panel (the popover's padding and gap)
-   with the plane at the value's hue, the hue strip and the project's colours. The plane and the strip are pictures
-   of colour, not of the theme: their colours are set inline from the value, never here. */
+   A text field with the value's swatch in front, with the field's edges and states; the swatch opens a floating panel
+   with the plane at the value's hue, the hue strip and the project's colours under a small quiet name. Both thumbs are
+   surface discs. The plane and the strip are pictures of colour, not of the theme: their colours are set inline from
+   the value, never here. */
 .ui-color-picker {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   width: 100%;
   min-width: 0;
 }
@@ -872,7 +925,7 @@
   align-items: center;
   gap: var(--space-2);
   height: var(--size-control);
-  padding: 0 var(--space-2) 0 var(--space-1);
+  padding: 0 var(--space-3) 0 0.3125rem;
   background: var(--color-surface);
   border: var(--line-hair) solid var(--color-line-control);
   border-radius: var(--radius-s);
@@ -882,18 +935,25 @@
 .ui-color-picker[data-state='hover'] .ui-color-picker__field {
   border-color: var(--color-ink-3);
 }
-.ui-color-picker__field:focus-within,
+.ui-color-picker__field:has(.ui-color-picker__value:focus-visible),
 .ui-color-picker[data-state='focus'] .ui-color-picker__field {
   border-color: var(--color-focus);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+}
+.ui-color-picker[data-state='focus'] {
+  outline: 0;
 }
 .ui-color-picker[data-state='error'] .ui-color-picker__field,
 .ui-color-picker__field:has([aria-invalid='true']) {
   border-color: var(--color-danger);
 }
-.ui-color-picker[data-state='disabled'] .ui-color-picker__field {
-  background: var(--color-ground-2);
-  border-color: var(--color-line-2);
-  color: var(--color-ink-4);
+.ui-color-picker__field:has([aria-invalid='true']:focus-visible) {
+  outline-color: color-mix(in srgb, var(--color-danger) 70%, transparent);
+}
+.ui-color-picker[data-state='disabled'] .ui-color-picker__field,
+.ui-color-picker__field:has(.ui-color-picker__value:disabled) {
+  border-color: var(--color-line);
+  opacity: 0.5;
 }
 .ui-color-picker__swatch {
   flex: none;
@@ -908,8 +968,7 @@
   outline-offset: 0;
 }
 .ui-color-picker__swatch:disabled {
-  cursor: default;
-  opacity: 0.45;
+  cursor: not-allowed;
 }
 .ui-color-picker__value {
   flex: 1;
@@ -922,7 +981,7 @@
   outline: 0;
   font-family: var(--font-mono);
   letter-spacing: 0;
-  font-size: var(--type-body);
+  font-size: var(--type-label);
 }
 /* under a finger: the field's touch size (type/input-touch, as the well of form.css), so iOS Safari does not zoom into it */
 @media (pointer: coarse) {
@@ -931,14 +990,14 @@
   }
 }
 .ui-color-picker__value:disabled {
-  color: var(--color-ink-4);
+  cursor: not-allowed;
 }
 .ui-color-picker__panel {
   width: 100%;
   padding: var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 /* in a modal, which scrolls and so would clip a float, the panel opens in the flow under the field and the modal grows */
 .ui-modal .ui-color-picker__panel {
@@ -952,15 +1011,15 @@
 .ui-color-picker__plane {
   position: relative;
   aspect-ratio: 2;
-  border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-s);
+  box-shadow: inset 0 0 0 var(--line-hair) var(--color-line);
   cursor: crosshair;
   touch-action: none;
 }
 .ui-color-picker__thumb {
   position: absolute;
-  width: var(--space-3);
-  height: var(--space-3);
+  width: 0.875rem;
+  height: 0.875rem;
   border: var(--line-strong) solid var(--color-surface);
   border-radius: var(--radius-pill);
   box-shadow: 0 0 0 var(--line-hair) var(--color-ink);
@@ -971,38 +1030,51 @@
   appearance: none;
   display: block;
   width: 100%;
-  height: var(--space-2);
-  margin: 0;
+  height: 0.5rem;
+  margin: var(--space-1) 0;
   border-radius: var(--radius-pill);
   cursor: pointer;
 }
 .ui-color-picker__hue::-webkit-slider-thumb {
   appearance: none;
-  width: var(--space-3);
-  height: var(--space-3);
+  box-sizing: border-box;
+  width: 1rem;
+  height: 1rem;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-ink);
+  border: 1.5px solid var(--color-cta);
   border-radius: var(--radius-pill);
 }
 .ui-color-picker__hue::-moz-range-thumb {
-  width: var(--space-3);
-  height: var(--space-3);
+  box-sizing: border-box;
+  width: 1rem;
+  height: 1rem;
   background: var(--color-surface);
-  border: var(--line-hair) solid var(--color-ink);
+  border: 1.5px solid var(--color-cta);
   border-radius: var(--radius-pill);
 }
 .ui-color-picker__hue:focus-visible {
   outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
   outline-offset: 0;
 }
+.ui-color-picker__panel > .ui-label {
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}
+/* the rows reach the panel's edge by the float's own padding, so their grounds stand as a menu's do */
 .ui-color-picker__values {
   display: flex;
   flex-direction: column;
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) calc(-1 * var(--space-2));
 }
 .ui-color-picker__values .ui-opt {
   font-family: var(--font-mono);
   letter-spacing: 0;
-  font-size: var(--type-small);
+  font-size: var(--type-label);
+}
+@media (pointer: coarse) {
+  .ui-color-picker__values .ui-opt {
+    min-height: var(--size-hit-touch);
+  }
 }
 
 /* frames for the samples of this topic */

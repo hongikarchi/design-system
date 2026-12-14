@@ -4,7 +4,7 @@ import '../../lib/ui/topics/indicators.css';
 import { groupNumber } from '../../lib/ui/number-text';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
-/** 가로 막대 측정기 (Linear meter): one value against a limit or a target on a straight track, the value in mono and a
+/** 가로 막대 측정기 (Linear meter): one value against a limit or a target on a straight track, the value in tabular figures and a
     note that says the limit or target. Registry: `linear-meter` in src/lib/ui/topics/indicators.ts. */
 export interface LinearMeterProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** Stacked puts the name over the track; inline puts name, track and value on one line (a meter list's rows). */
@@ -83,7 +83,7 @@ export function LinearMeter({
         <i className="ui-linear-meter__fill" />
         <i className="ui-linear-meter__limit" />
       </span>
-      <b className="ui-linear-meter__value ui-mono">{`${groupNumber(value)}${unit}`}</b>
+      <b className="ui-linear-meter__value ui-tabular">{`${groupNumber(value)}${unit}`}</b>
       <small className="ui-linear-meter__note">
         {over && uiIcon(bound === 'target' ? 'check-circle' : 'x-circle', 's')}
         {own ?? words}
