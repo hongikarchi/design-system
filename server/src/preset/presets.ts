@@ -5,6 +5,7 @@ import { filesUnder, isUnder, kindOf, readJson } from '../project/files.ts';
 import { commitOf, hasCommit } from '../project/git.ts';
 import { detectLayout, MAP_FILE, WEB_PLACES, type ProjectLayout } from '../project/layout.ts';
 import { partFiles } from '../project/parts.ts';
+import { PRESET } from '../resources.ts';
 
 /* The presets the program holds (docs/SPEC.md, "Presets"): a preset is a folder with a map, read like a project. */
 
@@ -22,7 +23,7 @@ export const BUILT_IN: PresetFolder[] = [
   {
     id: 'office',
     name: '사무실 기본',
-    root: path.resolve(import.meta.dirname, '../../..'),
+    root: PRESET,
     catalog: 'src/lib/catalog/catalog.json',
   },
 ];

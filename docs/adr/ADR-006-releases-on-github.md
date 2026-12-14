@@ -1,6 +1,6 @@
 # ADR-006 The program is released on this repository's GitHub Releases, without paid signing
 
-Status: accepted, 2026-12-14 (the user, issue #61).
+Status: accepted, 2026-12-14 (the user, issue #61). What it left to #68 (the names, the window, what is packed) is ADR-010.
 
 ## Context
 

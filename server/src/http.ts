@@ -1,10 +1,11 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { API_PATH, MCP_PATH, type ErrorCode } from '../../contracts/operations.ts';
+import { API_PATH, MCP_PATH, type AiAccess, type ErrorCode } from '../../contracts/operations.ts';
 import { CHECKOUT, CHECKOUT_HEADER } from './checkout.ts';
 import { errorBody, refuse } from './errors.ts';
 import { mcpHandler } from './mcp.ts';
 import { operations } from './operations/index.ts';
+import { sendPage } from './page.ts';
 import { runOperation } from './operations/registry.ts';
 import type { Program } from './program.ts';
 
@@ -118,17 +119,43 @@ export interface Running {
   close(): Promise<void>;
 }
 
-/** Starts the server; rejects with `EADDRINUSE` when another program has the port. Port 0 takes a free one. */
-export function startServer(program: Program, port: number): Promise<Running> {
+/** Starts the server; rejects with `EADDRINUSE` when another program has the port. Port 0 takes a free one. `page` is
+    the folder of the program's built page, when this server serves it. */
+export function startServer(
+  program: Program,
+  port: number,
+  page: string | null = null,
+): Promise<Running> {
   const mcp = mcpHandler(program);
-  const server: Server = createServer((request, response) => {
-    const at = (request.url ?? '/').replace(/[?#].*$/, '');
-    if (!isOwn(request, (server.address() as AddressInfo).port))
-      return send(response, 403, errorBody(refuse('invalid_input', 'Not from this address.')));
+  return listen(port, (at, request, response) => {
     if (at === MCP_PATH) return void mcp(request, response);
     if (at.startsWith(API_PATH + '/'))
       return void answerApi(program, request, response, at.slice(API_PATH.length));
+    if (page) return sendPage(page, request, response);
     send(response, 404, errorBody(refuse('invalid_input', 'Nothing is served here.')));
+  });
+}
+
+/** Serves the page alone, at a free port, when another program has the program's own: it says that AI access is off and
+    why. Nothing can be read or written until that port is free and the program is started again. */
+export const startScreenOnly = (page: string, taken: number): Promise<Running> =>
+  listen(0, (at, request, response) => {
+    if (!at.startsWith(API_PATH + '/')) return sendPage(page, request, response);
+    if (at === API_PATH + '/ai_access') {
+      const access: AiAccess = { on: false, port: taken, why: 'port_taken' };
+      return send(response, 200, access);
+    }
+    send(response, 503, errorBody(refuse('unreachable', 'The program has no port to answer at.')));
+  });
+
+type Answer = (at: string, request: IncomingMessage, response: ServerResponse) => void;
+
+/** Listens on 127.0.0.1 and answers what comes from this server's own page or from no page. */
+function listen(port: number, answer: Answer): Promise<Running> {
+  const server: Server = createServer((request, response) => {
+    if (!isOwn(request, (server.address() as AddressInfo).port))
+      return send(response, 403, errorBody(refuse('invalid_input', 'Not from this address.')));
+    answer((request.url ?? '/').replace(/[?#].*$/, ''), request, response);
   });
   return new Promise((done, failed) => {
     server.once('error', failed);

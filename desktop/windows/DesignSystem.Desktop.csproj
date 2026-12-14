@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The program's window on Windows (docs/adr/ADR-010-the-packed-program.md): WebView2 around the server's page, and
+       updates (Velopack). .NET Framework 4.8 comes with Windows 10 and 11, so nothing else has to be installed. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AssemblyName>DesignSystem</AssemblyName>
+    <RootNamespace>DesignSystem.Desktop</RootNamespace>
+    <ApplicationIcon>assets/app.ico</ApplicationIcon>
+    <ApplicationManifest>assets/app.manifest</ApplicationManifest>
+    <Version>0.0.0</Version>
+    <Product>Design System</Product>
+    <AssemblyTitle>Design System</AssemblyTitle>
+    <OutputPath>../../.build/windows/bin/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4258.31" />
+    <PackageReference Include="Velopack" Version="1.2.158" />
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="assets/app.ico" LogicalName="app.ico" />
+  </ItemGroup>
+</Project>

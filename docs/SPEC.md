@@ -373,6 +373,7 @@ Every error is returned as a code, a sentence that says what happened, and the o
 | `project_not_found` | the `project` id is not linked | `list_projects` |
 | `root_missing` | the project's root is gone | `list_projects`, `delete_project` |
 | `not_a_repository` | the folder given to `create_project`, or a linked root, is not inside a git working folder | |
+| `git_missing` | git is not installed on this PC; the program reads a project's files and branch with it | |
 | `part_required` | `create_project` is given a repository whose `structure.json` names several web parts and no `part`; the message lists them | `create_project` with `part` |
 | `already_linked` | `create_project` is given a root that is already linked | `list_projects` |
 | `no_layout` | a write other than `create_design_system` or `update_project_map` is asked of a project with no layout, or with the web template's placeholders only ("Layouts") | `create_design_system`; with no layout also `update_project_map` |
@@ -401,6 +402,8 @@ Every error is returned as a code, a sentence that says what happened, and the o
 ## Installing and running
 
 - The program is installed as an app on Windows and on macOS and opened like any other app. How it is packed, how it reaches the team's PCs, how it updates itself and how it is signed: ADR-006.
+- The program has a window of its own. Closing it ends the program and its server; a write that has begun is finished first.
 - Only one copy of the program runs on a PC; opening it again brings the running one to the front.
+- It needs git on the PC, and says so when git is missing (`git_missing`).
 - When the program's port (ADR-004) is taken by another program, the screen still opens and says that AI access is off and why; the API and tools cannot be reached until the port is free and the program is restarted.
 - When the program is not running, the tools cannot be reached; the `design-system` skill then has Claude ask the person to open it.

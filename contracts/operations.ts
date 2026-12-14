@@ -293,6 +293,7 @@ export type ErrorCode =
   | 'project_not_found'
   | 'root_missing'
   | 'not_a_repository'
+  | 'git_missing'
   | 'part_required'
   | 'already_linked'
   | 'no_layout'
