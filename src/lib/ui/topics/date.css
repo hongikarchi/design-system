@@ -774,6 +774,8 @@
   } /* look: ok, the hairline between two days */
   .ui-month-view:not([data-form='narrow']) .ui-month-view__date {
     align-self: flex-start;
+    min-width: 0;
+    padding: 0 0.375rem; /* one figure or two, a date starts where the names under it do */
   }
   .ui-month-view:not([data-form='narrow']) .ui-month-view__names {
     display: flex;
