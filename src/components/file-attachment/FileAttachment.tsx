@@ -147,7 +147,7 @@ export function FileAttachment({
             >
               {uiIcon(f.image ? 'image' : 'file')}
               <span className="ui-file-attachment__name">{f.name}</span>
-              <i className="ui-mono">{mb(f.size)}</i>
+              <i className="ui-tabular">{mb(f.size)}</i>
               <button
                 type="button"
                 aria-label={`${f.name} 빼기`}

@@ -65,7 +65,7 @@ const tour = (p: Props) => {
 const setup = ['프로필', '첫 도면', '동료 초대', '알림 켜기'];
 const checklist = (p: Props) => {
   const done = p.state === 'done' ? 4 : 2;
-  return `<div ${attrs('setup-checklist', p)} data-ui="setup-checklist"><p class="ui-setup-checklist__head"><b>시작하기</b><span class="ui-setup-checklist__count"><span data-count>${done}/4</span><i class="ui-setup-checklist__bar"><i style="width:${done * 25}%"></i></i></span><span class="ui-setup-checklist__all">${icon('check-circle')}준비를 마쳤습니다</span></p><ol class="ui-setup-checklist__steps">${setup
+  return `<div ${attrs('setup-checklist', p)} data-ui="setup-checklist"><p class="ui-setup-checklist__head"><b>시작하기</b><span class="ui-setup-checklist__count"><span data-count>${done}/4</span></span><span class="ui-setup-checklist__all">${icon('check-circle')}준비를 마쳤습니다</span></p><ol class="ui-setup-checklist__steps">${setup
     .map(
       (t, i) =>
         `<li data-step-state="${i < done ? 'done' : i === done ? 'current' : 'todo'}"><button type="button" class="ui-setup-checklist__row"${i < done ? ' aria-disabled="true"' : ''}><span class="ui-setup-checklist__mark">${icon('check')}</span><span class="ui-setup-checklist__name">${t}</span></button></li>`,
@@ -131,7 +131,7 @@ export const onboarding: Topic = {
       props: { mark: ['logo', 'logo-name'] },
       labels: { mark: '표지', logo: '로고만', 'logo-name': '로고와 이름' },
       parts: { 로고: 'logo', 이름: 'name' },
-      tokens: ['color/surface', 'type/label', 'space/2', 'motion/slow', 'motion/ease'],
+      tokens: ['color/surface', 'type/body', 'space/2', 'motion/slow', 'motion/ease'],
       render: (p) => phone(splash(p)),
       stage: (p) =>
         phone(
@@ -157,11 +157,11 @@ export const onboarding: Topic = {
       parts: { 장: 'page', 그림: 'image', 점: 'page-dots', 다음: 'next-button', 건너뛰기: 'skip' },
       tokens: [
         'color/surface',
+        'color/hover',
         'color/ink',
-        'color/ink-2',
         'color/ink-3',
-        'color/ink-4',
-        'color/line-2',
+        'color/line',
+        'color/line-control',
         'type/label',
         'type/small',
         'space/1',
@@ -192,11 +192,10 @@ export const onboarding: Topic = {
       labels: { m: '보통', s: '작게' },
       parts: { 표지: 'mark', 제목: 'title', 요점: 'points', 시작: 'start-button', 나중에: 'later' },
       tokens: [
-        'color/ink-2',
         'color/ink-3',
         'color/line',
         'type/display',
-        'type/label',
+        'type/body',
         'space/1',
         'space/2',
         'space/3',
@@ -240,15 +239,14 @@ export const onboarding: Topic = {
       },
       tokens: [
         'color/surface',
-        'color/ink-2',
         'color/ink-3',
         'color/line',
         'color/scrim',
         'color/accent',
         'type/small',
-        'font/mono',
         'space/1',
         'space/2',
+        'space/3',
         'radius/m',
         'line/hair',
         'shadow/float',
@@ -275,27 +273,24 @@ export const onboarding: Topic = {
       parts: { 머리: 'header', 진행: 'progress', 단계: 'step', '지금 표시': 'current-mark' },
       tokens: [
         'color/surface',
-        'color/ground-2',
         'color/hover',
         'color/selected',
-        'color/ink-2',
         'color/ink-3',
-        'color/ink-4',
         'color/line',
+        'color/line-control',
         'color/accent',
         'color/ok',
         'type/label',
         'type/small',
-        'font/mono',
         'space/1',
         'space/2',
+        'size/hit-touch',
         'radius/s',
         'radius/m',
         'radius/pill',
         'line/hair',
         'motion/fast',
         'motion/slow',
-        'motion/ease',
       ],
       wide: true,
       render: (p) => checklist(p),
@@ -326,7 +321,6 @@ export const onboarding: Topic = {
         'color/scrim',
         'type/label',
         'type/small',
-        'space/1',
         'space/2',
         'space/3',
         'size/control-s',
@@ -361,9 +355,9 @@ export const onboarding: Topic = {
         'color/ink-3',
         'type/label',
         'type/small',
-        'font/mono',
         'space/1',
         'space/2',
+        'space/3',
       ],
       wide: true,
       render: (p) => personal(p),
@@ -394,9 +388,11 @@ export const onboarding: Topic = {
         'color/ink-3',
         'color/line',
         'type/label',
+        'space/1',
         'space/2',
         'space/3',
         'radius/s',
+        'radius/m',
         'line/hair',
       ],
       wide: true,
@@ -423,11 +419,10 @@ export const onboarding: Topic = {
       labels: { closed: '점만', open: '설명 열림' },
       parts: { 점: 'beacon', 설명: 'callout' },
       tokens: [
-        'color/ink-2',
+        'color/ink-3',
         'color/accent',
         'color/accent-muted',
         'type/label',
-        'space/2',
         'space/3',
         'radius/pill',
       ],
@@ -577,7 +572,6 @@ UI.part('setup-checklist', (el) =>
       $('button', nextUp).focus();
     }
     $('[data-count]', el).textContent = `${n}/${items.length}`;
-    $('.ui-setup-checklist__bar > i', el).style.width = `${(n / items.length) * 100}%`;
     if (n === items.length) {
       el.dataset.state = 'done';
       setTimeout(() => {
@@ -589,7 +583,6 @@ UI.part('setup-checklist', (el) =>
           else b.removeAttribute('aria-disabled');
         });
         $('[data-count]', el).textContent = `2/${items.length}`;
-        $('.ui-setup-checklist__bar > i', el).style.width = '50%';
         el.dataset.state = 'in-progress';
       }, 2400);
     }

@@ -55,7 +55,7 @@ const promptInput = (p: Props) => {
 };
 
 const thinking = (p: Props, text = THOUGHT) =>
-  `<details ${attrs('thinking-indicator', p)}><summary>${p.state === 'thinking' ? '<i class="ui-thinking-indicator__spin" aria-hidden="true"></i><span data-word>생각하는 중</span>' : `${icon('chevron-right')}<span data-word>4초 동안 생각함</span>`}<span class="ui-mono" data-sec>${p.state === 'thinking' ? '2초' : ''}</span></summary><p>${text}</p></details>`;
+  `<details ${attrs('thinking-indicator', p)}><summary>${p.state === 'thinking' ? '<i class="ui-thinking-indicator__spin" aria-hidden="true"></i><span data-word>생각하는 중</span>' : `${icon('chevron-right')}<span data-word>4초 동안 생각함</span>`}<span class="ui-tabular" data-sec>${p.state === 'thinking' ? '2초' : ''}</span></summary><p>${text}</p></details>`;
 
 const streaming = (p: Props) =>
   `<div ${attrs('streaming-response', p)}><p class="ui-streaming-response__text"><span data-text>${p.state === 'streaming' ? A.slice(0, 34) : p.state === 'stopped' ? A.slice(0, 40) : A}</span><i class="ui-streaming-response__caret" aria-hidden="true"></i></p><div class="ui-streaming-response__foot">${p.state === 'streaming' ? `${stateTag('running')}<button type="button" class="ui-streaming-response__act" data-stop>${icon('stop')}멈추기</button>` : p.state === 'stopped' ? `${stateTag('stopped')}<button type="button" class="ui-streaming-response__act" data-go>이어 쓰기</button>` : `<button type="button" class="ui-streaming-response__act" data-go>${icon('refresh')}다시 받기</button>`}</div></div>`;
@@ -69,7 +69,7 @@ const suggested = (p: Props) =>
   `<div ${attrs('suggested-prompts', p)} role="group" aria-label="추천 질문">${suggestions.map(([t, q]) => `<button type="button" class="ui-suggested-prompts__item" data-q="${q}">${p.layout === 'list' ? icon('arrow-up-right') : ''}<span>${p.layout === 'list' ? q : t}</span></button>`).join('')}</div>`;
 
 const regenerate = (p: Props, n = 2) =>
-  `<div ${attrs('regenerate', p)}><p class="ui-regenerate__text" data-text>${VERSIONS[p.versions === 'many' ? n - 1 : 0]}</p><div class="ui-regenerate__foot">${ib('ui-regenerate__act', 'copy', '복사')}${ib('ui-regenerate__act', 'refresh', '다시 만들기', ' data-again')}${p.versions === 'many' ? `<span class="ui-regenerate__pager">${ib('ui-regenerate__act', 'chevron-left', '앞 답', ' data-prev')}<span class="ui-mono" data-at>${n}/${n}</span>${ib('ui-regenerate__act', 'chevron-right', '다음 답', ' data-next')}</span>` : ''}</div></div>`;
+  `<div ${attrs('regenerate', p)}><p class="ui-regenerate__text" data-text>${VERSIONS[p.versions === 'many' ? n - 1 : 0]}</p><div class="ui-regenerate__foot">${ib('ui-regenerate__act', 'copy', '복사')}${ib('ui-regenerate__act', 'refresh', '다시 만들기', ' data-again')}${p.versions === 'many' ? `<span class="ui-regenerate__pager">${ib('ui-regenerate__act', 'chevron-left', '앞 답', ' data-prev')}<span class="ui-tabular" data-at>${n}/${n}</span>${ib('ui-regenerate__act', 'chevron-right', '다음 답', ' data-next')}</span>` : ''}</div></div>`;
 
 const sources: [string, string][] = [
   ['건축법 시행령 제119조', '법령'],
@@ -79,8 +79,8 @@ const citations = (p: Props) => {
   const mark = (n: number) =>
     p.style === 'source'
       ? `<button type="button" class="ui-citations__chip" data-n="${n}" aria-pressed="false">${sources[n - 1]![1]}</button>`
-      : `<button type="button" class="ui-citations__mark ui-mono" data-n="${n}" aria-pressed="false" aria-label="출처 ${n}">${n}</button>`;
-  return `<div ${attrs('citations', p)}><p>바닥 면적에는 계단실을 넣습니다${mark(1)} 테라스는 지붕이 없으면 뺍니다${mark(2)}</p><ol class="ui-citations__list">${sources.map(([t, k], i) => `<li data-n="${i + 1}"><span class="ui-citations__n ui-mono">${i + 1}</span><span>${t}</span><i>${k}</i></li>`).join('')}</ol></div>`;
+      : `<button type="button" class="ui-citations__mark ui-tabular" data-n="${n}" aria-pressed="false" aria-label="출처 ${n}">${n}</button>`;
+  return `<div ${attrs('citations', p)}><p>바닥 면적에는 계단실을 넣습니다${mark(1)} 테라스는 지붕이 없으면 뺍니다${mark(2)}</p><ol class="ui-citations__list">${sources.map(([t, k], i) => `<li data-n="${i + 1}"><span class="ui-citations__n ui-tabular">${i + 1}</span><span>${t}</span><i>${k}</i></li>`).join('')}</ol></div>`;
 };
 
 const feedback = (p: Props) =>
@@ -92,7 +92,7 @@ const editPrompt = (p: Props, q = Q) =>
     : `<div ${attrs('edit-prompt', p)}><p class="ui-edit-prompt__bubble" data-q>${esc(q)}</p>${ib('ui-edit-prompt__edit', 'edit', '질문 고치기', ' data-edit')}</div>`;
 
 const chip = (name: string, size: string, glyph = 'file', state = 'done') =>
-  `<span class="ui-file-attachment__chip" data-state="${state}">${icon(glyph)}<span class="ui-file-attachment__name">${esc(name)}</span><i class="ui-mono">${size}</i><button type="button" aria-label="${esc(name)} 빼기">${icon('close')}</button>${state === 'uploading' ? '<span class="ui-file-attachment__bar" style="--_at:45%"></span>' : ''}</span>`;
+  `<span class="ui-file-attachment__chip" data-state="${state}">${icon(glyph)}<span class="ui-file-attachment__name">${esc(name)}</span><i class="ui-tabular">${size}</i><button type="button" aria-label="${esc(name)} 빼기">${icon('close')}</button>${state === 'uploading' ? '<span class="ui-file-attachment__bar" style="--_at:45%"></span>' : ''}</span>`;
 const attachment = (p: Props) =>
   `<div ${attrs('file-attachment', p)}><div class="ui-file-attachment__chips">${chip('현장 사진.jpg', '1.8MB', 'image')}${p.state === 'uploading' ? chip('평면도.pdf', '2.4MB', 'file', 'uploading') : ''}</div><textarea rows="1" aria-label="질문" placeholder="파일에 대해 물어보세요"></textarea><div class="ui-file-attachment__foot">${ib('ui-file-attachment__add', 'paperclip', '파일 붙이기')}<span class="ui-file-attachment__hint">끌어다 놓아도 됩니다</span></div><span class="ui-file-attachment__drop" aria-hidden="true">${icon('upload')}여기에 놓기</span></div>`;
 
@@ -106,7 +106,7 @@ const stepMark: Record<string, string> = {
 };
 const stepWord: Record<string, string> = { failed: '실패', skipped: '생략' };
 const stepRow = (t: string, s: string, sec = '') =>
-  `<li data-step="${s}"${s === 'running' ? ' aria-current="step"' : ''}><span class="ui-agent-steps__mark">${s === 'running' ? '<i></i>' : icon(stepMark[s]!)}</span><span>${t}</span><span class="ui-agent-steps__end">${stepWord[s] || (sec ? `<span class="ui-mono">${sec}</span>` : '')}</span></li>`;
+  `<li data-step="${s}"${s === 'running' ? ' aria-current="step"' : ''}><span class="ui-agent-steps__mark">${s === 'running' ? '<i></i>' : icon(stepMark[s]!)}</span><span>${t}</span><span class="ui-agent-steps__end">${stepWord[s] || (sec ? `<span class="ui-tabular">${sec}</span>` : '')}</span></li>`;
 const agentSteps = (p: Props, states?: string[]) => {
   const st =
     states ||
@@ -118,7 +118,7 @@ const agentSteps = (p: Props, states?: string[]) => {
       } as Record<string, string[]>
     )[p.state]!;
   const doneN = st.filter((s) => s === 'done').length;
-  return `<div ${attrs('agent-steps', p)}><header><b>면적 표 만들기</b><span class="ui-mono" data-count>${doneN}/${STEPS.length}</span>${p.state === 'running' ? UI.tag('info', '하는 중') : stateTag(p.state)}</header><ol>${STEPS.map((t, i) => stepRow(t, st[i]!, st[i] === 'done' ? `${(0.6 + i * 0.3).toFixed(1)}초` : '')).join('')}</ol></div>`;
+  return `<div ${attrs('agent-steps', p)}><header><b>면적 표 만들기</b><span class="ui-tabular" data-count>${doneN}/${STEPS.length}</span>${p.state === 'running' ? UI.tag('info', '하는 중') : stateTag(p.state)}</header><ol>${STEPS.map((t, i) => stepRow(t, st[i]!, st[i] === 'done' ? `${(0.6 + i * 0.3).toFixed(1)}초` : '')).join('')}</ol></div>`;
 };
 
 const shared = [
@@ -159,18 +159,15 @@ export const ai: Topic = {
       },
       tokens: [
         'color/surface',
-        'color/ground-2',
         'color/hover',
+        'color/press',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
-        'color/ink-4',
         'color/line-control',
         'color/cta',
         'color/cta-hover',
         'color/on-cta',
-        'color/accent-muted',
-        'color/accent-subtle',
         'color/focus',
         'type/body',
         'type/input-touch',
@@ -229,16 +226,18 @@ export const ai: Topic = {
       labels: { streaming: '나오는 중', done: '다 나옴', stopped: '멈춤' },
       parts: { 커서: 'caret', '멈추기 단추': 'stop-button' },
       tokens: [
+        'color/surface',
         'color/hover',
+        'color/press',
         'color/ink',
-        'color/ink-2',
         'color/line',
-        'type/small',
+        'type/label',
         'space/1',
         'space/2',
         'size/control-s',
         'radius/s',
         'line/hair',
+        'motion/fast',
       ],
       wide: true,
       render: (p) => streaming(p),
@@ -256,15 +255,20 @@ export const ai: Topic = {
       props: { layout: ['chips', 'list'] },
       labels: { chips: '칩', list: '줄' },
       tokens: [
+        'color/surface',
         'color/hover',
+        'color/press',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
         'color/line',
-        'color/line-2',
+        'type/body',
         'type/label',
-        'space/1',
         'space/2',
+        'space/3',
+        'space/4',
+        'size/control-s',
+        'size/hit-touch',
         'radius/s',
         'radius/pill',
         'line/hair',
@@ -286,7 +290,15 @@ export const ai: Topic = {
       props: { versions: ['many', 'one'] },
       labels: { many: '여러 답', one: '답 하나' },
       parts: { '다시 만들기 단추': 'regenerate-button', '답 넘기기': 'version-pager' },
-      tokens: ['color/hover', 'color/ink', 'color/ink-3', 'type/small', 'space/2', 'radius/s'],
+      tokens: [
+        'color/hover',
+        'color/press',
+        'color/ink',
+        'color/ink-3',
+        'type/small',
+        'space/2',
+        'radius/s',
+      ],
       wide: true,
       render: (p) => regenerate(p),
       stage: () =>
@@ -304,7 +316,7 @@ export const ai: Topic = {
       labels: { number: '번호', source: '출처 이름' },
       parts: { 번호: 'marker', '출처 목록': 'source-list' },
       tokens: [
-        'color/ground-2',
+        'color/surface',
         'color/hover',
         'color/press',
         'color/selected',
@@ -312,10 +324,12 @@ export const ai: Topic = {
         'color/ink-2',
         'color/ink-3',
         'color/line',
-        'color/line-2',
+        'type/label',
         'type/small',
         'space/1',
         'space/2',
+        'size/hit-touch',
+        'radius/s',
         'radius/pill',
         'line/hair',
       ],
@@ -334,14 +348,7 @@ export const ai: Topic = {
       diff: { 'thumbs-rating': '답 하나에 붙고 까닭을 묻는다', regenerate: '새 답이 아니라 평가' },
       props: { state: ['default', 'up', 'down'] },
       labels: { default: '안 누름', up: '좋음', down: '아쉬움' },
-      tokens: [
-        'color/hover',
-        'color/selected',
-        'color/ink',
-        'color/ink-3',
-        'radius/s',
-        'motion/fast',
-      ],
+      tokens: ['color/hover', 'color/press', 'color/ink', 'color/ink-3', 'radius/s', 'motion/fast'],
       render: (p) => feedback(p),
       stage: () =>
         `<div class="demo-ai-wrap" data-ui="ai-feedback"><p class="demo-ai-a">${VERSIONS[0]}</p>${feedback({ state: 'default' })}<div class="demo-ai-why" hidden><span>무엇이 아쉬웠나요?</span>${['틀렸음', '너무 김', '출처 없음'].map((t) => `<button type="button" class="ui-chip" aria-pressed="false">${t}</button>`).join('')}<button type="button" class="ui-button" data-size="s" data-variant="primary" data-send>보내기</button></div><p class="demo-ai-thanks" role="status"></p></div>`,
@@ -359,13 +366,15 @@ export const ai: Topic = {
       parts: { 말풍선: 'bubble', '연필 단추': 'edit-button' },
       tokens: [
         'color/surface',
-        'color/ground-2',
         'color/hover',
         'color/ink',
         'color/ink-3',
+        'color/line-control',
+        'color/focus',
         'type/input-touch',
-        'space/1',
         'space/2',
+        'space/3',
+        'size/hit-touch',
         'radius/s',
         'radius/m',
         'line/hair',
@@ -389,13 +398,13 @@ export const ai: Topic = {
       /* slots: none; the files come from a data prop, each with its name and progress */
       slots: {},
       tokens: [
-        'color/ground',
         'color/surface',
         'color/hover',
+        'color/press',
         'color/ink',
         'color/ink-2',
         'color/ink-3',
-        'color/line',
+        'color/line-control',
         'type/label',
         'type/small',
         'space/1',
@@ -429,12 +438,14 @@ export const ai: Topic = {
         'color/ink',
         'color/ink-2',
         'color/ink-3',
-        'color/ink-4',
+        'color/line-control',
         'color/accent',
         'color/ok',
         'color/danger',
+        'type/body',
         'type/label',
         'type/small',
+        'space/1',
         'space/2',
         'radius/pill',
       ],
@@ -747,7 +758,7 @@ UI.part('ai-steps', (el) => {
       $('.ui-agent-steps', el).outerHTML = agentSteps({ state }, st);
       $$('.ui-agent-steps li', el).forEach((li, i) => {
         if (secs[i])
-          $('.ui-agent-steps__end', li).innerHTML = `<span class="ui-mono">${secs[i]}</span>`;
+          $('.ui-agent-steps__end', li).innerHTML = `<span class="ui-tabular">${secs[i]}</span>`;
       });
     };
     for (let i = 0; i < STEPS.length; i++) {

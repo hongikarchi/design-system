@@ -1,5 +1,5 @@
 /* Topic: 온보딩 (Onboarding). One marked block per component. Semantic roles only.
-   First things stay quiet: hairline cards, one near-black action per view, ink for the chosen.
+   First things stay quiet: hairline cards, one near-black action per view, what is chosen on a ground.
    The point colour only rings a tour's target, marks the current setup step and the inviting dot. */
 
 /* ===== splash-screen · 스플래시 화면 =====
@@ -17,7 +17,7 @@
   background: var(--color-surface);
 }
 .ui-splash-screen__name {
-  font-size: var(--type-label);
+  font-size: var(--type-body);
   font-weight: 600;
 }
 .ui-splash-screen:not([data-static]) {
@@ -91,7 +91,7 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  border: var(--line-hair) solid var(--color-line-2);
+  border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-s);
 }
 .ui-walkthrough__page b {
@@ -103,15 +103,18 @@
   position: absolute;
   top: 0.75rem;
   right: 0.75rem;
-  padding: 0 0.3125rem;
+  padding: 0 var(--space-2);
   border-radius: var(--radius-s);
   background: var(--color-surface);
   font-size: var(--type-small);
-  color: var(--color-ink-2);
+  color: var(--color-ink);
   cursor: pointer;
+  min-height: 1.5rem;
+  border: var(--line-hair) solid var(--color-line);
+  font-weight: 500;
 }
 .ui-walkthrough__skip:hover {
-  color: var(--color-ink);
+  background: var(--color-hover);
 }
 .ui-walkthrough__foot {
   display: flex;
@@ -122,19 +125,18 @@
 }
 .ui-walkthrough__dots {
   display: flex;
-  gap: 0.25rem;
+  gap: 0.375rem;
 }
 .ui-walkthrough__dots i {
   width: 0.375rem;
   height: 0.375rem;
   border-radius: var(--radius-pill);
-  background: var(--color-ink-4);
+  background: var(--color-line-control);
   transition:
     width var(--motion-fast),
     background var(--motion-fast);
 }
 .ui-walkthrough__dots i[data-on] {
-  width: 0.875rem;
   background: var(--color-ink);
 }
 .ui-walkthrough__hint {
@@ -167,11 +169,11 @@
 
 /* ===== welcome-modal · 웰컴 모달 =====
    Figma: Onboarding / Welcome modal   Size=M|S
-   Drawn as the first-run card: hairline, the dialog radius, generous padding, a 20px title, a small
-   grey lead, and the one action across the full width with a quiet "later" under it. */
+   The modal's surface with the mark, the title, one quiet line, the points under a hairline, and the one action
+   across the full width with a quiet "later" under it. */
 .ui-welcome-modal {
   width: 22rem;
-  padding: 1.75rem;
+  padding: var(--space-5);
 }
 .ui-welcome-modal[data-size='s'] {
   width: 18rem;
@@ -186,21 +188,21 @@ dialog.ui-welcome-modal[open] {
   animation: none;
 }
 .ui-welcome-modal h2 {
-  margin: var(--space-3) 0 0.375rem;
+  margin: var(--space-4) 0 var(--space-1);
   font-size: var(--type-display);
   font-weight: 600;
   line-height: 1.25;
 }
 .ui-welcome-modal__lead {
-  font-size: var(--type-label);
+  font-size: var(--type-body);
   color: var(--color-ink-3);
 }
 .ui-welcome-modal__points {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
   margin: var(--space-4) 0 0;
-  padding: var(--space-3) 0 0;
+  padding: var(--space-4) 0 0;
   list-style: none;
   border-top: var(--line-hair) solid var(--color-line);
 }
@@ -212,7 +214,7 @@ dialog.ui-welcome-modal[open] {
 .ui-welcome-modal__points .ui-icon {
   width: 1rem;
   height: 1rem;
-  color: var(--color-ink-2);
+  color: var(--color-ink-3);
 }
 .ui-welcome-modal__foot {
   display: flex;
@@ -232,13 +234,13 @@ dialog.ui-welcome-modal[open] {
   position: absolute;
   z-index: 3;
   top: 2.125rem;
-  width: min(10.5rem, calc(100% - 2 * var(--space-2)));
+  width: min(13rem, calc(100% - 2 * var(--space-2)));
   left: clamp(
     var(--space-2),
     calc(var(--_at, 1.5rem) - 1.25rem),
-    calc(100% - min(10.5rem, calc(100% - 2 * var(--space-2))) - var(--space-2))
+    calc(100% - min(13rem, calc(100% - 2 * var(--space-2))) - var(--space-2))
   );
-  padding: 0.375rem var(--space-2);
+  padding: var(--space-2) var(--space-3);
   background: var(--color-surface);
   border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-m);
@@ -257,20 +259,19 @@ dialog.ui-welcome-modal[open] {
   font-weight: 600;
 }
 .ui-product-tour__text span {
-  color: var(--color-ink-2);
+  color: var(--color-ink-3);
 }
 .ui-product-tour__foot {
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  margin-top: 0.25rem;
+  margin-top: var(--space-1);
 }
 .ui-product-tour__step {
   margin-right: auto;
-  font-family: var(--font-mono);
-  letter-spacing: 0;
   font-size: var(--type-small);
   color: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
 }
 [data-touring]::after {
   content: '';
@@ -288,9 +289,9 @@ dialog.ui-welcome-modal[open] {
 
 /* ===== setup-checklist · 시작 체크리스트 =====
    Figma: Onboarding / Setup checklist   State=In progress|Done
-   Drawn as the step rail: compact rows, the current one on the selected ground with a point-colour
-   mark, done ones with a green tick and grey text, the rest with an empty ring. A count and a thin
-   ink bar say how far; when all are done the head says so with a sign. */
+   Compact rows, the current one on the selected ground with a point-colour mark, done ones with a green tick and
+   quiet text, the rest with an empty ring. The count says how far; no bar repeats it. When all are done the head
+   says so with a sign. */
 .ui-setup-checklist {
   width: 100%;
   max-width: 24rem;
@@ -313,24 +314,12 @@ dialog.ui-welcome-modal[open] {
   align-items: center;
   gap: var(--space-2);
   margin-left: auto;
-  font-family: var(--font-mono);
-  letter-spacing: 0;
   font-size: var(--type-small);
   color: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
 }
 .ui-setup-checklist__bar {
-  display: block;
-  width: 4rem;
-  height: 0.25rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-ground-2);
-  overflow: hidden;
-}
-.ui-setup-checklist__bar > i {
-  display: block;
-  height: 100%;
-  background: var(--color-ink-2);
-  transition: width var(--motion-slow) var(--motion-ease);
+  display: none;
 }
 .ui-setup-checklist__all {
   display: none;
@@ -338,12 +327,13 @@ dialog.ui-welcome-modal[open] {
   gap: var(--space-1);
   margin-left: auto;
   font-size: var(--type-label);
-  font-weight: 600;
-  color: var(--color-ok);
+  font-weight: 500;
+  white-space: nowrap;
 }
 .ui-setup-checklist__all .ui-icon {
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-ok);
 }
 .ui-setup-checklist[data-state='done'] .ui-setup-checklist__all {
   display: inline-flex;
@@ -366,7 +356,7 @@ dialog.ui-welcome-modal[open] {
   align-items: center;
   gap: var(--space-1);
   width: 100%;
-  min-height: 1.625rem;
+  min-height: 1.75rem;
   padding: 0 var(--space-1);
   border-radius: var(--radius-s);
   text-align: left;
@@ -402,11 +392,11 @@ dialog.ui-welcome-modal[open] {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: var(--radius-pill);
-  border: var(--line-hair) solid var(--color-ink-4);
+  border: var(--line-hair) solid var(--color-line-control);
 }
 [data-step-state='current'] > .ui-setup-checklist__row {
   background: var(--color-selected);
-  font-weight: 600;
+  font-weight: 500;
 }
 [data-step-state='current'] .ui-setup-checklist__mark::before {
   border-color: var(--color-accent);
@@ -425,6 +415,11 @@ dialog.ui-welcome-modal[open] {
 [data-step-state='done'] .ui-setup-checklist__mark .ui-icon {
   visibility: visible;
   animation: ui-fade var(--motion-fast);
+}
+@media (pointer: coarse) {
+  .ui-setup-checklist__row {
+    min-height: var(--size-hit-touch);
+  }
 }
 
 /* ===== permission-priming · 권한 사전 안내 =====
@@ -455,7 +450,7 @@ dialog.ui-welcome-modal[open] {
   width: 2rem;
   height: 2rem;
   border-radius: var(--radius-pill);
-  background: var(--color-ground-2);
+  background: var(--color-hover);
 }
 .ui-permission-priming__icon .ui-icon {
   width: 1rem;
@@ -476,7 +471,7 @@ dialog.ui-welcome-modal[open] {
 }
 .ui-permission-priming__foot {
   display: flex;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 .ui-permission-priming__foot .ui-button[data-variant='primary'] {
   flex: 1;
@@ -544,11 +539,11 @@ dialog.ui-welcome-modal[open] {
 
 /* ===== personalization · 관심사 선택 =====
    Figma: Onboarding / Personalization   State=Empty|Picked
-   Filter chips that stay pressed (ink hairline, 600); continue wakes once one is chosen. */
+   Filter chips that stay pressed, on the press ground; continue wakes once one is chosen. */
 .ui-personalization {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
   width: 100%;
   max-width: 24rem;
 }
@@ -566,11 +561,10 @@ dialog.ui-welcome-modal[open] {
   margin-left: auto;
 }
 .ui-personalization__count {
-  font-family: var(--font-mono);
-  letter-spacing: 0;
   font-size: var(--type-small);
   color: var(--color-ink-3);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .ui-personalization__q:has(.ui-personalization__said:not(:empty)) .ui-personalization__count {
   display: none;
@@ -591,36 +585,40 @@ dialog.ui-welcome-modal[open] {
 
 /* ===== template-picker · 템플릿 선택 =====
    Figma: Onboarding / Template picker   Layout=Grid|List
-   Small cards with a preview; the chosen card is on the selected ground with its name in 600. */
+   Small cards with a preview; the chosen card stands on the selected ground. */
 .ui-template-picker {
   display: flex;
   align-items: flex-end;
-  gap: var(--space-3);
+  gap: var(--space-2) var(--space-3);
   width: 100%;
   max-width: 26rem;
+  flex-wrap: wrap;
 }
 .ui-template-picker__grid {
-  flex: 1;
+  flex: 1 1 11rem;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-2);
   min-width: 0;
 }
+.ui-template-picker > .ui-button {
+  margin-left: auto;
+}
 .ui-template-picker__card {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border-radius: var(--radius-s);
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-m);
   text-align: left;
   cursor: pointer;
+  font-weight: 500;
 }
 .ui-template-picker__card:hover {
   background: var(--color-hover);
 }
 .ui-template-picker__card[aria-checked='true'] {
   background: var(--color-selected);
-  font-weight: 600;
 }
 .ui-template-picker__pic {
   display: grid;
@@ -658,6 +656,7 @@ dialog.ui-welcome-modal[open] {
   flex-direction: row;
   align-items: center;
   gap: var(--space-2);
+  border-radius: var(--radius-s);
 }
 .ui-template-picker[data-layout='list'] .ui-template-picker__pic {
   width: 1.75rem;
@@ -720,9 +719,9 @@ dialog.ui-welcome-modal[open] {
   left: -3rem;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  width: 12.5rem;
-  padding: var(--space-2) var(--space-3);
+  gap: var(--space-3);
+  width: 14rem;
+  padding: var(--space-3);
 }
 .ui-hotspot__card[hidden] {
   display: none;
@@ -738,7 +737,7 @@ dialog.ui-welcome-modal[open] {
 }
 .ui-hotspot__text span {
   font-size: var(--type-label);
-  color: var(--color-ink-2);
+  color: var(--color-ink-3);
 }
 
 /* frames for the samples of this topic */

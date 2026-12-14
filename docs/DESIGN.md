@@ -45,29 +45,33 @@ The dark values are set by `themes/dark.css`. A document page keeps its own ligh
 - Continuous magnitude (a heatmap, a choropleth) takes all five sequential steps; the first may fade towards the ground. Discrete ordered marks (stages, tiers) start at `sequential-2`, which still stands off the ground.
 - The diverging ramp has the same number of steps on each side; `diverging-mid` is the baseline, the neutral grey, never a hue. Discrete marks on either side of a baseline (bars above and below zero) take the ends, `diverging-low-2` and `diverging-high-2`; the inner steps and the middle are for continuous fills, since the light inner steps are under the 2:1 a discrete mark needs.
 - Some steps are under 3:1 against the ground (light `sequential-1` and `-2`, `diverging-low-1` and `-high-1`; dark `sequential-1`, `diverging-low-1` and `-high-1`; `diverging-mid` in both, on purpose, as it means nothing), so a chart that uses them carries visible labels or a table view, as the `dataviz` skill requires. Every chart with these ramps has a legend; a number on a fill wears the ink roles, never a chart colour.
-- The state colours and the point colour keep their meanings. No chart step is one of their values, and none is within ΔE 10 (OKLab × 100, normal vision) of `ok`, `warn`, `danger`, `accent`, `accent-strong` or a document page's accent `#ff4d1a` (11.3 at the closest). Under colour blindness the orange arm comes close to the warm state and point colours, and the blue steps sit near `info`; the pairs under the `dataviz` skill's colour-blind target of ΔE 8 are below. They are accepted because a state always carries its sign and label, a chart its legend, and chart text wears ink, never a chart colour; `info` is the colour of links and notes, and category 1 already sits as near it (10.0).
+- The state colours and the point colour keep their meanings. No chart step is one of their values, and none is within ΔE 11 (OKLab × 100, normal vision) of `ok`, `danger`, `accent`, `accent-strong` or a document page's accent `#ff4d1a`; the darkest orange step stands at 8.0 from the light `warn`, which moved nearer when the state colours changed (issue #251). Under colour blindness the orange arm comes close to the warm state and point colours, and the blue steps sit near `info`; the pairs under the `dataviz` skill's colour-blind target of ΔE 8 are below. They are accepted because a state always carries its sign and label, a chart its legend, and chart text wears ink, never a chart colour; `info` is the colour of links and notes, and category 1 already sits as near it (6.7).
 
 | Chart step | Near | Colour-blind ΔE | Normal ΔE |
 |---|---|---|---|
-| light `diverging-high-2` `#794c26` | `danger` `#b42323` | 2.6 | 12.7 |
+| light `diverging-high-2` `#794c26` | `danger` `#c9302d` | 2.1 | 15.8 |
+| dark `diverging-high-2` `#b67339` | `danger` `#ff6467` | 6.0 | 14.8 |
 | light `diverging-high-2` `#794c26` | `accent-strong` `#b4532f` | 6.6 | 11.8 |
-| light `diverging-high-2` `#794c26` | `ok` `#2f7d4f` | 7.1 | 15.5 |
-| light `diverging-low-2` `#426286` | `info` `#2f5aa8` | 6.8 | 6.7 |
+| light `diverging-high-2` `#794c26` | `ok` `#24744d` | 5.4 | 14.3 |
+| light `diverging-high-2` `#794c26` | `warn` `#92600b` | 7.8 | 8.0 |
+| light `diverging-low-2` `#426286` | `info` `#32669a` | 3.3 | 3.4 |
+| light `sequential-3` `#4e79a7` | `info` `#32669a` | 6.4 | 6.7 |
+| light `sequential-4` `#3b5876` | `info` `#32669a` | 6.0 | 6.3 |
 | dark `diverging-high-2` `#b67339` | a document page's accent `#ff4d1a` | 2.8 | 13.8 |
 | dark `sequential-3` `#76a1c7` | `info` `#7fa6ea` | 5.0 | 5.3 |
 
 ### Checks
 
-Run with the `dataviz` skill's validator (`scripts/validate_palette.js`) on 2026-12-14, against the light ground `#fafaf8` and the dark surface `#222222`, the grounds of the UI system before its look changed that day (issue #251); on the grounds since (`#ffffff`, and `#18181b` for a dark surface) the checks are still to be run again, and a document page's grounds did not change. A ramp is checked as a ramp (`--ordinal`: lightness in order, steps at least 0.06 apart, light end at 2:1, one hue); the categorical checks are only read for how far the two sides of the diverging ramp are apart, since they fail a ramp by design. On the quieter fill `ground-2` (`#f5f4f0`, `#272727`) the same steps fail and pass.
+Run with the `dataviz` skill's validator (`scripts/validate_palette.js`) on 2026-12-15, against the light ground `#ffffff` and the dark surface `#18181b` (issue #285). A document page's grounds did not change with the UI system's look (issue #251): the light ground `#fafaf8` and the dark `#222222` were checked on 2026-12-14, with the same passes and fails but for the darkest step (1.80:1 there). A ramp is checked as a ramp (`--ordinal`: lightness in order, steps at least 0.06 apart, light end at 2:1, one hue); the categorical checks are only read for how far the two sides of the diverging ramp are apart, since they fail a ramp by design. On the hover fill (`#f4f4f5`, `#27272a`) the same steps pass, but for the darkest (1.68:1), so it stays for continuous fills.
 
 | What | Command (`--ordinal` unless stated) | Result |
 |---|---|---|
-| Sequential, light, steps 1–5 | `"#a0cbe8,#76a1c7,#4e79a7,#3b5876,#2c3d4f" --mode light --surface "#fafaf8"` | FAIL on light end (1.65:1); in order, gaps ≥ 0.06, one hue (13°). Hence step 1 only for continuous fills |
-| Sequential, light, steps 2–5 | `"#76a1c7,#4e79a7,#3b5876,#2c3d4f" --mode light --surface "#fafaf8"` | all pass, light end 2.61:1 |
-| Sequential, dark, steps 1–5 | `"#384c61,#4e79a7,#76a1c7,#a0cbe8,#dae6ee" --mode dark --surface "#222222"` | FAIL on dark end (1.80:1); in order, gaps ≥ 0.06, one hue (14°). Hence step 1 only for continuous fills |
-| Sequential, dark, steps 2–5 | `"#4e79a7,#76a1c7,#a0cbe8,#dae6ee" --mode dark --surface "#222222"` | all pass, dark end 3.50:1 |
-| Diverging arms, light | `"#a0cbe8,#426286"`, `"#efb788,#794c26"` | FAIL on pale end (1.65:1, 1.70:1); in order, one hue (14°, 2°). Hence the inner steps only for continuous fills |
-| Diverging arms, dark | `"#426286,#5e89b4"`, `"#845328,#b67339"` | all pass (2.52:1, 2.46:1) |
+| Sequential, light, steps 1–5 | `"#a0cbe8,#76a1c7,#4e79a7,#3b5876,#2c3d4f" --mode light --surface "#ffffff"` | FAIL on light end (1.72:1); in order, gaps ≥ 0.06, one hue (13°). Hence step 1 only for continuous fills |
+| Sequential, light, steps 2–5 | `"#76a1c7,#4e79a7,#3b5876,#2c3d4f" --mode light --surface "#ffffff"` | all pass, light end 2.73:1 |
+| Sequential, dark, steps 1–5 | `"#384c61,#4e79a7,#76a1c7,#a0cbe8,#dae6ee" --mode dark --surface "#18181b"` | all pass, dark end 2.00:1, just at the floor. Step 1 stays for continuous fills, as in the light theme |
+| Sequential, dark, steps 2–5 | `"#4e79a7,#76a1c7,#a0cbe8,#dae6ee" --mode dark --surface "#18181b"` | all pass, dark end 3.90:1 |
+| Diverging arms, light | `"#a0cbe8,#426286"`, `"#efb788,#794c26"` | FAIL on pale end (1.72:1, 1.78:1); in order, one hue (14°, 2°). Hence the inner steps only for continuous fills |
+| Diverging arms, dark | `"#426286,#5e89b4"`, `"#845328,#b67339"` | all pass (2.80:1, 2.74:1) |
 | Light, the two ends apart | `"#426286,#794c26" --mode light` (categorical) | colour-blind ΔE 14.2, normal 15.1 |
 | Light, the two inner steps apart | `"#a0cbe8,#efb788" --mode light` (categorical) | colour-blind ΔE 12.9, normal 15.1 |
 | Dark, the two ends apart | `"#5e89b4,#b67339" --mode dark` (categorical) | colour-blind ΔE 17.2, normal 19.2 |
