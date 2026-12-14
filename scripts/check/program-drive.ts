@@ -552,6 +552,14 @@ ok(
     !(await page.locator('#bar').innerText()).includes('0'),
   'while a project is read nothing is called empty',
 );
+page = await at('project=office-site', 'reading-parts');
+ok(
+  (await page.locator('#insp').innerText()).includes('부품과 쓰는 곳을 읽고 있습니다') &&
+    (await page.locator('#values .trow').count()) > 0 &&
+    (await page.locator('.cell[data-inside]').count()) === 0 &&
+    (await page.locator('#usedSw').isDisabled()),
+  'its values are there before its parts, and no card says yet whether the project has it',
+);
 page = await at('project=office-site', 'unreadable');
 ok(
   (await screen()).includes('tokens.semantic.css:41'),

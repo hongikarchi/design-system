@@ -1394,6 +1394,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     $$('.cell[data-id] .proj__card', sheet).forEach((x) => x.remove());
     $$('.frame[data-frame="own"]', sheet).forEach((x) => x.remove());
     const on = ready() && !open()!.reading;
+    (byId('usedSw') as unknown as HTMLInputElement).disabled = !!open()?.reading;
     $$('.cell[data-id]', sheet).forEach((c) => {
       delete c.dataset.inside;
       if (!on) return;

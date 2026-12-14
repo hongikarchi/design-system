@@ -184,7 +184,7 @@ The screens work on the program's server. For looking at them and checking them 
 
 | State | What shows |
 |---|---|
-| Loading | the screen shows that it is loading in the places the answer will fill; nothing is called empty before the answer comes |
+| Loading | the screen shows that it is loading in the places the answer will fill; nothing is called empty before the answer comes. A project being opened shows its values as soon as they are read; its parts follow, and until then no card says whether the project has it, and 개요 says that the parts are being read |
 | Empty | a sentence that says what is missing and the one action that fills it; each screen below names it |
 | Error | the error's sentence where it happened, and the next operation of "Errors and limits" as a button where one is named (`project_not_found` opens 프로젝트 고르기) |
 | Root missing (`root_missing`) | every screen of that project is replaced, and the tree taken away, by a notice that the folder is gone, with 다시 보기 (`get_project`) and 연결 끊기 (`delete_project`) |
