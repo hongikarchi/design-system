@@ -88,6 +88,7 @@
   "screen/side": "266",
   "screen/aside": "370",
   "screen/status": "28",
+  "screen/column": "360",
   "screen/phone": "390",
   "screen/pc": "1440",
   "screen/pc-from": "1024"

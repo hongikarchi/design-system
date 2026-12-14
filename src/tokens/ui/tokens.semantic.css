@@ -126,6 +126,9 @@
   --screen-side: 266px;
   --screen-aside: 370px;
   --screen-status: 28px;
+  /* the one column of a screen that does one thing (sign-in, sign-up): its width, padding included, as on the
+     office's account site */
+  --screen-column: 360px;
   /* the widths of a web screen's two forms, raw-backed because they come from the office's common rule
      (tokens.raw.css). The phone and PC widths are where a screen is drawn and checked, not limits. */
   /* the width a phone screen is drawn and checked at */

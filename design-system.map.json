@@ -13,6 +13,7 @@
     "src/components/alert-dialog": "alert-dialog",
     "src/components/all-done": "all-done",
     "src/components/app-frame": "app-frame",
+    "src/components/single-column-frame": "single-column-frame",
     "src/components/avatar": "avatar",
     "src/components/back-navigation": "back-navigation",
     "src/components/badge": "badge",
