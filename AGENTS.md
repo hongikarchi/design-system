@@ -24,7 +24,7 @@ Each line is its own track with its own issues and branches.
 | Drawing system: marks and rules on drawings | `src/lib/drawing/` |
 | Layout system: frames, grid, type roles and parts of a page or deck, and the page templates built on it | `src/lib/layout/`, `src/lib/templates/` |
 | The program's server: the API and the MCP tools (ADR-009) | `server/`; the shapes it shares with the screens: `contracts/operations.ts` |
-| The program as it is installed: its window on Windows and macOS, and how it is packed (ADR-010) | `desktop/windows/`, `desktop/mac/`, `scripts/program/`, `.github/workflows/release.yml`; the text of each release: `docs/releases/` |
+| The program as it is installed: its window on Windows and macOS, and how it is packed (ADR-010) | `desktop/windows/`, `desktop/mac/`, `scripts/program/`, `.github/workflows/release.yml`; the steps of a release and its texts: `docs/releases/` |
 | The one set of fonts | `public/fonts/` |
 | The way of making a page from the systems | `docs/making-a-page.md` |
 | Examples: real pages built that way. Their content comes from the project's own repository and session; this repository does not invent it | `examples/<project>/` |
@@ -39,11 +39,16 @@ Each line is its own track with its own issues and branches.
 - No Figma library file is kept; Figma is generated on demand from the registry (`src/lib/catalog/catalog.json`, `public/figma/`).
 - A project's content (its name, client, pictures, facts) lives only under `examples/<project>/`. Components and the reference name no project.
 - Pictures and other heavy files stay out of git (`.gitignore`); `examples/<project>/assets/` is filled on each PC from the project's own folder.
-- The full check set (`npm run check:all`, `scripts/check/run-all.ts`) takes about nine minutes beside other work and runs one at a time on a PC, the next one waiting its turn (`scripts/check/README.md`, "One run at a time"): run it once on the final content of a change; while working, run only the checks that cover the files touched (`scripts/check/README.md` says which script covers what).
+- The full check set (`npm run check:all`, `scripts/check/run-all.ts`) takes about eight and a half minutes beside other work and runs one at a time on a PC, the next one waiting its turn (`scripts/check/README.md`, "One run at a time"): run it once on the final content of a change; while working, run only the checks that cover the files touched (`scripts/check/README.md` says which script covers what). The sample theme is read once over all topics, with no picture per topic (the user's decision, 2026-12-14, issue #254).
 - **Structure.** Folders, file names and where tests live follow the `code-manager` skill (`references/structure.md`), web template; this project's exceptions are in `structure.json`. The move into that tree runs step by step (`docs/restructure-plan.md`). Before a pull request: `npm run check` (types, tests, format, structure), besides the checks above.
 - Throwaway probes and notes go into `.scratch/` and are deleted when the task ends.
 - A procedure that proves itself here becomes a common skill on the side that keeps the office's shared skills. That side is public, so nothing from `examples/` goes there.
-- Commit and push only when asked. No secrets in the repository, issues or commit messages.
+- **Releases** (the user's standing approval, 2026-12-14, issue #68). When a useful batch is on `main` and its checks passed, a new version is published without asking each time. The coordinator decides when; one tab does it, by the steps of `docs/releases/README.md`.
+  - A batch is released when it changes something a person using the program notices.
+  - Patch version for fixes, minor version for new functions or a new look.
+  - The release text is Korean, for people who are not developers; the packed files are looked through every time.
+  - Choices of look and behaviour still go to the user first, before they are on `main`.
+- Commit and push only when asked; for a task handed out with leave to merge, and for a release under the rule above, that leave is the asking. No secrets in the repository, issues or commit messages.
 - Commits, tracked files and issues are public text: no local paths, account names, file keys or personal data in them. A source is named as "the X repository, `path`". Before a commit, scan what it adds for local paths (`C:\Users`, `Z:\`), account names and Figma file keys.
 
 ## Environment
