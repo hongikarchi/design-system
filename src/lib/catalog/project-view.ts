@@ -283,8 +283,7 @@ export function valueHTML(v: {
   const also = changesWith(v.css);
   const ref = refOf(d.value);
   const open = getSession().open!;
-  return `<header class="insp__id"><h2>${esc(v.ko)}</h2>${v.ko === v.css ? '' : `<p class="insp__en"><span class="ui-mono">${v.css}</span></p>`}
-      <div class="proj__part">${open.outside.has(v.css) ? outsideTag() : ''}${button('data-value-delete', { label: '지우기', variant: 'danger' })}</div></header>
+  return `<header class="insp__id"><div class="insp__top"><h2>${esc(v.ko)}</h2>${button('data-value-delete', { label: '지우기', variant: 'danger' })}</div>${v.ko === v.css ? '' : `<p class="insp__en"><span class="ui-mono">${v.css}</span></p>`}${open.outside.has(v.css) ? `<div class="proj__part">${outsideTag()}</div>` : ''}</header>
     ${block(
       '값',
       null,
