@@ -941,10 +941,10 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
             )}</div>`
           : ''
       }
-      ${inProject ? usedByHTML(it) : ''}
       ${sec('속성', props)}
       ${sec('수치', spec(it))}
       ${sec('값', values)}
+      ${inProject ? usedByHTML(it) : ''}
       ${sec('규칙', (it.rules || []).length ? '<ul class="rules">' + it.rules.map((r: string) => '<li>' + esc(r) + '</li>').join('') + '</ul>' : '', false)}`;
     UI.init(box);
     if (UI.lay) UI.lay.watch(box);
