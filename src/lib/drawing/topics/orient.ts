@@ -15,13 +15,13 @@ const { attrs } = UI;
 const D = UI.draw;
 
 /* north arrow. Deck form: a circle with a bar from the centre to the north edge, no letter
-   (circle 17 pt = 6.0 mm, line as thick as the scale bar line). Firm form: the office's CAD block,
-   a 12 mm circle with a half-filled pointer and N above (circle unit inferred as mm).
+   (circle 17 pt = 6.0 mm, line as thick as the scale bar line). Firm form: the office's CAD mark, a circle with two
+   diameters, the half to the north heavy, and N above.
    The letter, the rotation and the theme are properties of either form. */
 const north = (p: Props, x: number, y: number) => {
   const shape =
     p.form === 'firm'
-      ? '<g class="draw-north-arrow__block"><circle r="6"/><path d="M0 6V-6"/><path class="draw-north-arrow__head" d="M0 -6L2.2 3L0 1.6Z"/></g>'
+      ? '<g class="draw-north-arrow__block"><circle r="6"/><path d="M0 6V-6M-6 0H6"/><path class="draw-north-arrow__head" d="M-0.375 -6H0.375V0H-0.375Z"/></g>'
       : '<circle class="draw-north-arrow__ring"/><rect class="draw-north-arrow__bar"/>';
   const letter =
     p.letter === 'true'
@@ -59,21 +59,22 @@ export const orient: Topic = {
         letter: 'N 글자',
         rotation: '회전',
         deck: '장표 (원과 막대)',
-        firm: '사무소 CAD 블록',
+        firm: '사무소 CAD',
         0: '0°',
         330: '-30°',
         15: '15°',
         90: '90°',
       },
-      parts: { ring: '원', bar: '북쪽 막대', head: '화살 (CAD 블록)', n: 'N 글자' },
+      parts: { ring: '원', bar: '북쪽 막대', head: '굵은 북쪽 반지름 (CAD)', n: 'N 글자' },
       tokens: [
         'draw/size-north-deck',
         'draw/size-north-firm',
         'draw/size-bar-line',
+        'draw/weight-build-thin',
         'draw/text-north',
         'draw/text-mark',
         'draw/mark-ink',
-        'draw/paper',
+        'draw/build-ink',
       ],
       render: (p) =>
         D.sheet(

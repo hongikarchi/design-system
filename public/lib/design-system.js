@@ -8017,7 +8017,7 @@
 	};
 	var action = (e) => e.target.closest(".ui-empty-state__action button");
 	var control = (e) => e.target.closest(".demo-empty-head button");
-	var view = (el, v) => {
+	var view$1 = (el, v) => {
 		const had = el.contains(document.activeElement);
 		el.dataset.view = v;
 		if (!had) return;
@@ -8040,8 +8040,8 @@
 	};
 	UI.part("empty-gone", (el) => {
 		on$24(el, "click", (e) => {
-			if (action(e)) view(el, "filled");
-			else if (control(e)) view(el, "empty");
+			if (action(e)) view$1(el, "filled");
+			else if (control(e)) view$1(el, "empty");
 		});
 	});
 	UI.part("empty-first-use", (el) => {
@@ -8062,11 +8062,11 @@
 			const x = e.target.closest(".demo-empty-row button");
 			if (action(e)) {
 				add();
-				view(el, "filled");
+				view$1(el, "filled");
 			} else if (control(e)) add();
 			else if (x) {
 				x.closest("li").remove();
-				if (!sync()) view(el, "empty");
+				if (!sync()) view$1(el, "empty");
 				else plus.focus();
 			}
 		});
@@ -8120,19 +8120,19 @@
 					text.textContent = said$2.offline.failed;
 				} else {
 					text.textContent = said$2.offline.default;
-					view(el, "filled");
+					view$1(el, "filled");
 				}
 			});
 			else if (control(e)) {
 				st.dataset.state = "default";
-				view(el, "empty");
+				view$1(el, "empty");
 			}
 		});
 	});
 	UI.part("empty-permission", (el) => {
 		on$24(el, "click", (e) => {
-			if (action(e)) view(el, "filled");
-			else if (control(e)) view(el, "empty");
+			if (action(e)) view$1(el, "filled");
+			else if (control(e)) view$1(el, "empty");
 		});
 	});
 	UI.part("empty-all-done", (el) => {
@@ -8167,7 +8167,7 @@
 				list.innerHTML = "";
 				plus.disabled = false;
 				n.textContent = "0";
-				view(el, "empty");
+				view$1(el, "empty");
 			}, 420);
 		});
 	});
@@ -8178,12 +8178,12 @@
 				bar.remove();
 				bar = null;
 			}
-			view(el, "filled");
+			view$1(el, "filled");
 		};
 		on$24(el, "click", (e) => {
 			if (action(e)) restore();
 			else if (e.target.closest(".demo-empty-row button")) {
-				view(el, "empty");
+				view$1(el, "empty");
 				bar = UI.snackbar("도면 1장을 지웠습니다", {
 					action: "되돌리기",
 					onAction: () => {
@@ -8198,12 +8198,12 @@
 		const st = $$23(".ui-error-state", el);
 		on$24(el, "click", (e) => {
 			const r = control(e);
-			if (action(e)) busy(st, "불러오는 중", 800, () => view(el, "filled"));
+			if (action(e)) busy(st, "불러오는 중", 800, () => view$1(el, "filled"));
 			else if (r && r.dataset.busy !== "true") {
 				r.dataset.busy = "true";
 				setTimeout(() => {
 					delete r.dataset.busy;
-					view(el, "empty");
+					view$1(el, "empty");
 				}, 500);
 			}
 		});
@@ -8219,10 +8219,10 @@
 			if (action(e)) {
 				if (st.dataset.state === "unlocked") return;
 				set("unlocked");
-				setTimeout(() => view(el, "filled"), 520);
+				setTimeout(() => view$1(el, "filled"), 520);
 			} else if (control(e)) {
 				set("locked");
-				view(el, "empty");
+				view$1(el, "empty");
 			}
 		});
 	});
@@ -10174,7 +10174,7 @@
 		});
 	});
 	// src/lib/ui/tree-keys.ts
-	var level$1 = (r) => Number(r.getAttribute("aria-level")) || 1;
+	var level$2 = (r) => Number(r.getAttribute("aria-level")) || 1;
 	var INITIALS = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 	/** Whether a name starts with a typed letter: the same letter in any case, or a Hangul syllable the consonant begins. */
 	function startsWith(name, letter) {
@@ -10234,12 +10234,12 @@
 				if (open === "false") return { toggle: true };
 				if (open === "true") {
 					const next = shown[i + 1];
-					return { to: next && level$1(next) > level$1(row) ? next : void 0 };
+					return { to: next && level$2(next) > level$2(row) ? next : void 0 };
 				}
 				return {};
 			case "ArrowLeft":
 				if (open === "true") return { toggle: true };
-				return { to: shown.slice(0, i).reverse().find((r) => level$1(r) < level$1(row)) };
+				return { to: shown.slice(0, i).reverse().find((r) => level$2(r) < level$2(row)) };
 			default: return null;
 		}
 	}
@@ -16756,7 +16756,7 @@
 			(v) => /[!-/:-@[-`{-~]/.test(v)
 		]
 	];
-	var LEVELS$1 = {
+	var LEVELS = {
 		empty: ["입력 전", 0],
 		weak: ["약함", 1],
 		fair: ["보통", 2],
@@ -16782,7 +16782,7 @@
 		][n];
 	};
 	var strength = (level, value, target) => {
-		const [word, n] = LEVELS$1[level];
+		const [word, n] = LEVELS[level];
 		return `<div class="ui-password-strength" data-level="${level}" data-ui="password-strength"${target ? ` data-for="${target}"` : ""}><div class="ui-password-strength__meter" role="meter" aria-label="비밀번호 강도" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${n}" aria-valuetext="${word}"><span class="ui-password-strength__bars"><i></i><i></i><i></i><i></i></span><span class="ui-password-strength__word">${word}</span></div><ul class="ui-password-strength__rules" aria-label="조건">${RULES.map(([k, t, f]) => `<li data-rule="${k}" data-met="${f(value)}">${t}</li>`).join("")}</ul></div>`;
 	};
 	var otp = (p, digits = "") => {
@@ -17455,9 +17455,9 @@
 		const sync = () => {
 			const v = input.value, level = grade(v);
 			el.dataset.level = level;
-			word.textContent = LEVELS$1[level][0];
-			meter.setAttribute("aria-valuenow", LEVELS$1[level][1]);
-			meter.setAttribute("aria-valuetext", LEVELS$1[level][0]);
+			word.textContent = LEVELS[level][0];
+			meter.setAttribute("aria-valuenow", LEVELS[level][1]);
+			meter.setAttribute("aria-valuetext", LEVELS[level][0]);
 			RULES.forEach(([k, , f]) => {
 				$$11(`[data-rule="${k}"]`, el).dataset.met = String(f(v));
 			});
@@ -20329,7 +20329,7 @@
 			4
 		].map((i) => `<rect x="${(i * 40 * s.gap / (s.ms + 4 * s.gap)).toFixed(2)}" y="${4 + i * 7.5}" width="${w.toFixed(2)}" height="4" rx="1"/>`).join("")}</svg>`;
 	};
-	var figures$1 = (id) => {
+	var figures$2 = (id) => {
 		const s = spec[id];
 		return [
 			s.change,
@@ -20371,7 +20371,7 @@
 				use: "화면 밖으로 사라지는 것을 움직일 때.",
 				diff: { "ease-out": "느리게 시작해 빠르게 끝난다" },
 				tokens: [],
-				spec: figures$1("ease-in"),
+				spec: figures$2("ease-in"),
 				wide: true,
 				stage: () => frame$3("ease-in", "이즈 인", plot("ease-in"), rails)
 			},
@@ -20396,7 +20396,7 @@
 					spring: "넘치지 않고 곧게 선다"
 				},
 				tokens: ["motion/ease"],
-				spec: figures$1("ease-out"),
+				spec: figures$2("ease-out"),
 				wide: true,
 				stage: () => frame$3("ease-out", "이즈 아웃", plot("ease-out"), rails)
 			},
@@ -20421,7 +20421,7 @@
 					"ease-out": "한 번 넘쳤다 선다"
 				},
 				tokens: [],
-				spec: figures$1("spring"),
+				spec: figures$2("spring"),
 				wide: true,
 				stage: () => frame$3("spring", "스프링", plot("spring", -.1, 1.3), rails)
 			},
@@ -20443,7 +20443,7 @@
 				use: "떨어져 닿는 느낌을 가볍게 줄 때.",
 				diff: { spring: "넘지 않고 바닥에서 되튄다" },
 				tokens: [],
-				spec: figures$1("bounce"),
+				spec: figures$2("bounce"),
 				wide: true,
 				stage: () => frame$3("bounce", "바운스", plot("bounce"), "<span class=\"demo-motion__drop\"><i></i></span>")
 			},
@@ -20468,7 +20468,7 @@
 					fade: "같은 움직임에 시차를 둔다"
 				},
 				tokens: [],
-				spec: figures$1("stagger"),
+				spec: figures$2("stagger"),
 				wide: true,
 				stage: () => frame$3("stagger", "스태거", stairs("stagger"), `<span class="demo-motion__rows">${[
 					0,
@@ -20499,7 +20499,7 @@
 					slide: "움직이지 않고 진해진다"
 				},
 				tokens: [],
-				spec: figures$1("fade"),
+				spec: figures$2("fade"),
 				wide: true,
 				stage: () => frame$3("fade", "페이드", plot("fade"), mini("<span class=\"demo-motion__toast\">저장했습니다</span>"))
 			},
@@ -20520,7 +20520,7 @@
 					fade: "흐려지지 않고 움직인다"
 				},
 				tokens: [],
-				spec: figures$1("slide"),
+				spec: figures$2("slide"),
 				wide: true,
 				stage: () => frame$3("slide", "슬라이드", plot("slide"), mini("<span class=\"demo-motion__panel\"><b>필터</b><span class=\"demo-lines\"></span></span>"))
 			},
@@ -20545,7 +20545,7 @@
 					"shared-element-transition": "이어지는 것 없이 화면째 커진다"
 				},
 				tokens: [],
-				spec: figures$1("zoom-transition"),
+				spec: figures$2("zoom-transition"),
 				wide: true,
 				stage: () => frame$3("zoom-transition", "줌 전환", plot("zoom-transition"), mini(`<span class="demo-motion__tiles"><i></i><i></i><i></i></span><span class="demo-motion__zoomed">${UI.pic("plan")}</span>`))
 			},
@@ -20570,7 +20570,7 @@
 					"zoom-transition": "같은 그림이 자리를 옮긴다"
 				},
 				tokens: [],
-				spec: figures$1("shared-element-transition"),
+				spec: figures$2("shared-element-transition"),
 				wide: true,
 				stage: () => frame$3("shared-element-transition", "공유 요소 전환", plot("shared-element-transition"), mini(`<span class="demo-motion__list"><i></i><i></i><i></i></span><span class="demo-motion__detail"><b>배치 검토</b><span class="demo-lines"></span></span><span class="demo-motion__shared">${UI.pic("site")}</span>`))
 			}
@@ -20771,7 +20771,7 @@
 		specs[id];
 		return `<button type="button" class="demo-tr" data-ui="transition-demo" data-for="${id}" data-at="a" data-demo-motion aria-label="${label}, 화면 바꾸기">${screens(id)}<b class="demo-tr__dir">목록 → 상세</b><span class="demo-tr__again" aria-hidden="true">${icon$6("rotate-ccw")}</span></button>`;
 	};
-	var figures = (id) => {
+	var figures$1 = (id) => {
 		const s = specs[id];
 		return [
 			...s.lines,
@@ -20781,7 +20781,7 @@
 	};
 	var item = (o) => ({
 		...o,
-		spec: figures(o.id),
+		spec: figures$1(o.id),
 		wide: true,
 		stage: () => frame$2(o.id, o.ko)
 	});
@@ -23005,6 +23005,11 @@
 	var CAP = .5;
 	var FLOOR = .02;
 	var SCALES = [
+		5,
+		10,
+		20,
+		50,
+		100,
 		200,
 		250,
 		300,
@@ -23032,13 +23037,13 @@
 		100,
 		200
 	];
-	var f$4 = (n) => Math.round(n * 100) / 100;
+	var f$6 = (n) => Math.round(n * 100) / 100;
 	var pen = (base, scale = BASE, rule = "B") => {
 		const k = rule === "A" ? BASE / scale : Math.sqrt(BASE / scale);
 		return Math.min(CAP, Math.max(FLOOR, Math.round(base * k * 1e3) / 1e3));
 	};
-	var penK = (scale = BASE, rule = "B") => f$4(rule === "A" ? BASE / scale : Math.sqrt(BASE / scale));
-	var role$2 = (name, d) => {
+	var penK = (scale = BASE, rule = "B") => f$6(rule === "A" ? BASE / scale : Math.sqrt(BASE / scale));
+	var role$3 = (name, d) => {
 		try {
 			const v = parseFloat(getComputedStyle(roleHost()).getPropertyValue(name));
 			return isNaN(v) ? d : v;
@@ -23046,12 +23051,12 @@
 			return d;
 		}
 	};
-	var barLength = (scale, max = role$2("--draw-size-bar-max", 28.2), min = role$2("--draw-size-bar-min", 14.1)) => {
+	var barLength = (scale, max = role$3("--draw-size-bar-max", 28.2), min = role$3("--draw-size-bar-min", 14.1)) => {
 		const fits = BAR_M.filter((m) => m * 1e3 / scale <= max);
 		const m = fits.length ? fits[fits.length - 1] : BAR_M[0];
 		return {
 			m,
-			mm: f$4(m * 1e3 / scale),
+			mm: f$6(m * 1e3 / scale),
 			short: m * 1e3 / scale < min
 		};
 	};
@@ -23068,8 +23073,8 @@
 		cell: "cut"
 	};
 	var line$1 = (d, tier = "outline", extra = "") => `<path class="draw-ln" d="${d}" style="--_w:var(--draw-weight-${tier});--_c:var(--draw-line-${COLOUR[tier] || "outline"})"${extra ? " " + extra : ""}/>`;
-	var text$1 = (x, y, s, size = "note", extra = "") => `<text class="draw-tx" x="${f$4(x)}" y="${f$4(y)}" style="font-size:calc(var(--draw-text-${size}) * 1px)"${extra ? " " + extra : ""}>${s}</text>`;
-	var rect = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}z`;
+	var text$1 = (x, y, s, size = "note", extra = "") => `<text class="draw-tx" x="${f$6(x)}" y="${f$6(y)}" style="font-size:calc(var(--draw-text-${size}) * 1px)"${extra ? " " + extra : ""}>${s}</text>`;
+	var rect$1 = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}z`;
 	var contours = (ys, tier) => ys.map((y, i) => line$1(`M-20 ${y}C40 ${y - 9} 110 ${y + 11} 220 ${y - 5}`, i % 5 === 0 ? "faint" : tier)).join("");
 	var tree = (x, y, r = 2.2) => `<circle class="draw-fill" cx="${x}" cy="${y}" r="${r}" style="--_f:var(--draw-planting)"/>`;
 	var site = () => `<rect class="draw-fill" x="-60" y="-60" width="320" height="250" style="--_f:var(--draw-ground)"/>
@@ -23093,7 +23098,7 @@
 		136
 	], "hair")}
     ${line$1("M-20 108L220 108", "grey")}${line$1("M-20 116L220 116", "grey")}${line$1("M14 -20L14 108", "grey")}${line$1("M22 -20L22 108", "grey")}
-    <path class="draw-fill" d="${rect(62, 36, 88, 48)}" style="--_f:var(--draw-platform)"/>
+    <path class="draw-fill" d="${rect$1(62, 36, 88, 48)}" style="--_f:var(--draw-platform)"/>
     <ellipse class="draw-fill" cx="160" cy="34" rx="9" ry="5" style="--_f:var(--draw-water)"/>
     ${[
 		[50, 30],
@@ -23103,153 +23108,9 @@
 		[46, 60],
 		[168, 76]
 	].map(([x, y]) => tree(x, y)).join("")}
-    <path class="draw-fill" d="${rect(70, 42, 70, 36)}" style="--_f:var(--draw-fill-room)"/>
-    ${line$1(rect(70, 42, 70, 36), "cut")}${line$1("M94 42V78M116 42V78M116 60H140", "opening")}
+    <path class="draw-fill" d="${rect$1(70, 42, 70, 36)}" style="--_f:var(--draw-fill-room)"/>
+    ${line$1(rect$1(70, 42, 70, 36), "cut")}${line$1("M94 42V78M116 42V78M116 60H140", "opening")}
     <path class="draw-edge" d="M34 20L176 14L184 98L40 102Z"/>`;
-	var W = .67;
-	var walls = [
-		[
-			40,
-			30,
-			120,
-			W
-		],
-		[
-			40,
-			93.33,
-			56,
-			W
-		],
-		[
-			104,
-			93.33,
-			56,
-			W
-		],
-		[
-			40,
-			30,
-			W,
-			64
-		],
-		[
-			159.33,
-			30,
-			W,
-			64
-		],
-		[
-			80 - W / 2,
-			30,
-			W,
-			26
-		],
-		[
-			80 - W / 2,
-			62,
-			W,
-			32
-		],
-		[
-			120 - W / 2,
-			30,
-			W,
-			22
-		],
-		[
-			120 - W / 2,
-			58,
-			W,
-			36
-		],
-		[
-			120,
-			62 - W / 2,
-			16,
-			W
-		],
-		[
-			142,
-			62 - W / 2,
-			18,
-			W
-		]
-	];
-	var plan = () => `<rect class="draw-fill" x="-60" y="-60" width="320" height="250" style="--_f:var(--draw-site)"/>
-    ${[
-		40,
-		80,
-		120,
-		160
-	].map((x) => line$1(`M${x} 18V106`, "hair", "stroke-dasharray=\"4 1 1 1\"")).join("")}
-    ${[
-		30,
-		62,
-		94
-	].map((y) => line$1(`M28 ${y}H172`, "hair", "stroke-dasharray=\"4 1 1 1\"")).join("")}
-    <path class="draw-fill" d="${rect(40, 30, 120, 64)}" style="--_f:var(--draw-fill-room)"/>
-    ${walls.map(([x, y, w, h]) => `<path class="draw-poche" d="${rect(x, y, w, h)}"/>`).join("")}
-    ${line$1("M80 56A6 6 0 0 1 86 62M120 52A6 6 0 0 0 114 58M136 62A6 6 0 0 0 142 56", "opening")}
-    ${line$1("M52 30V31M68 30V31M92 30V31M108 30V31M132 30V31M148 30V31", "opening")}
-    ${line$1("M40 101H160", "faint")}${line$1("M96 94V101M104 94V101", "faint")}`;
-	var section$1 = () => `<rect class="draw-fill" x="-60" y="70" width="320" height="8" style="--_f:var(--draw-line-hair)"/>
-    ${[56, 42].map((y) => [
-		50,
-		66,
-		82,
-		98,
-		114,
-		130,
-		146
-	].map((x) => line$1(rect(x, y + 3, 8, 8), "elevation")).join("")).join("")}
-    ${[
-		50,
-		66,
-		82,
-		98,
-		114,
-		130,
-		146
-	].map((x) => line$1(rect(x, 59, 8, 8), "elevation")).join("")}
-    ${[
-		[
-			40,
-			69.2,
-			120,
-			.8
-		],
-		[
-			40,
-			55.2,
-			120,
-			.8
-		],
-		[
-			40,
-			41.2,
-			120,
-			.8
-		],
-		[
-			38,
-			27,
-			124,
-			1
-		],
-		[
-			40,
-			28,
-			W,
-			42
-		],
-		[
-			159.33,
-			28,
-			W,
-			42
-		]
-	].map(([x, y, w, h]) => `<path class="draw-poche" d="${rect(x, y, w, h)}"/>`).join("")}
-    ${line$1("M-20 70H220", "cut")}`;
 	var GROUNDS = {
 		site: {
 			draw: site,
@@ -23261,28 +23122,6 @@
 				130
 			],
 			ko: "배치도"
-		},
-		plan: {
-			draw: plan,
-			scale: 300,
-			box: [
-				0,
-				0,
-				200,
-				130
-			],
-			ko: "평면도"
-		},
-		section: {
-			draw: section$1,
-			scale: 300,
-			box: [
-				0,
-				0,
-				200,
-				100
-			],
-			ko: "단면도"
 		},
 		none: {
 			draw: () => "",
@@ -23304,9 +23143,9 @@
 		if (z) {
 			const zz = z === "fit" ? 1 : +z;
 			UI.draw.lastZoom = zz;
-			zoomed = ` width="${f$4(view[2] * zz * PX)}" height="${f$4(view[3] * zz * PX)}" data-zoom="${zz}"`;
+			zoomed = ` width="${f$6(view[2] * zz * PX)}" height="${f$6(view[3] * zz * PX)}" data-zoom="${zz}"`;
 		}
-		return `<svg class="draw-sheet${zoomed ? " draw-sheet--zoomed" : ""}"${zoomed} data-draw-theme="${o.theme || "paper"}" viewBox="${view.map(f$4).join(" ")}" preserveAspectRatio="xMidYMid meet" style="--_k:${penK(scale, rule)}" role="img" aria-label="${o.label || g.ko}"><g class="draw-ground" aria-hidden="true">${g.draw()}</g>${marks}</svg>`;
+		return `<svg class="draw-sheet${zoomed ? " draw-sheet--zoomed" : ""}"${zoomed} data-draw-theme="${o.theme || "paper"}" viewBox="${view.map(f$6).join(" ")}" preserveAspectRatio="xMidYMid meet" style="--_k:${penK(scale, rule)}" role="img" aria-label="${o.label || g.ko}"><g class="draw-ground" aria-hidden="true">${g.draw()}</g>${marks}</svg>`;
 	};
 	UI.draw = {
 		PT,
@@ -23320,9 +23159,9 @@
 		barLength,
 		line: line$1,
 		text: text$1,
-		rect,
+		rect: rect$1,
 		sheet,
-		f: f$4,
+		f: f$6,
 		labels: {
 			theme: "도면 테마",
 			paper: "밝은 종이",
@@ -23337,9 +23176,9 @@
 	};
 	// src/lib/drawing/topics/orient.ts
 	var { attrs: attrs$6 } = UI;
-	var D$5 = UI.draw;
+	var D$6 = UI.draw;
 	var north = (p, x, y) => {
-		const shape = p.form === "firm" ? "<g class=\"draw-north-arrow__block\"><circle r=\"6\"/><path d=\"M0 6V-6\"/><path class=\"draw-north-arrow__head\" d=\"M0 -6L2.2 3L0 1.6Z\"/></g>" : "<circle class=\"draw-north-arrow__ring\"/><rect class=\"draw-north-arrow__bar\"/>";
+		const shape = p.form === "firm" ? "<g class=\"draw-north-arrow__block\"><circle r=\"6\"/><path d=\"M0 6V-6M-6 0H6\"/><path class=\"draw-north-arrow__head\" d=\"M-0.375 -6H0.375V0H-0.375Z\"/></g>" : "<circle class=\"draw-north-arrow__ring\"/><rect class=\"draw-north-arrow__bar\"/>";
 		const letter = p.letter === "true" ? "<text class=\"draw-tx draw-north-arrow__n\" data-anchor=\"middle\" x=\"0\" y=\"0\">N</text>" : "";
 		return `<g ${attrs$6("north-arrow", p)} data-mark transform="translate(${x} ${y}) rotate(${+p.rotation || 0})">${shape}${letter}</g>`;
 	};
@@ -23379,14 +23218,14 @@
 						"15",
 						"90"
 					],
-					theme: D$5.THEMES
+					theme: D$6.THEMES
 				},
 				labels: {
 					form: "모양",
 					letter: "N 글자",
 					rotation: "회전",
 					deck: "장표 (원과 막대)",
-					firm: "사무소 CAD 블록",
+					firm: "사무소 CAD",
 					0: "0°",
 					330: "-30°",
 					15: "15°",
@@ -23395,19 +23234,20 @@
 				parts: {
 					ring: "원",
 					bar: "북쪽 막대",
-					head: "화살 (CAD 블록)",
+					head: "굵은 북쪽 반지름 (CAD)",
 					n: "N 글자"
 				},
 				tokens: [
 					"draw/size-north-deck",
 					"draw/size-north-firm",
 					"draw/size-bar-line",
+					"draw/weight-build-thin",
 					"draw/text-north",
 					"draw/text-mark",
 					"draw/mark-ink",
-					"draw/paper"
+					"draw/build-ink"
 				],
-				render: (p) => D$5.sheet({
+				render: (p) => D$6.sheet({
 					ground: "site",
 					view: [
 						150,
@@ -23458,7 +23298,7 @@
 						"web",
 						"cad-sheet"
 					],
-					theme: D$5.THEMES
+					theme: D$6.THEMES
 				},
 				labels: {
 					1200: "1:1200",
@@ -23484,7 +23324,7 @@
 					"draw/mark-ink",
 					"draw/ink"
 				],
-				render: (p) => p.medium === "cad-sheet" ? D$5.sheet({
+				render: (p) => p.medium === "cad-sheet" ? D$6.sheet({
 					ground: "site",
 					view: [
 						88,
@@ -23495,7 +23335,7 @@
 					theme: p.theme,
 					scale: +p.scale,
 					label: "CAD 도면의 축척 글자"
-				}, bar(p, 90, 28)) : D$5.sheet({
+				}, bar(p, 90, 28)) : D$6.sheet({
 					ground: "site",
 					view: [
 						82,
@@ -23546,7 +23386,7 @@
 						"2000",
 						"300"
 					],
-					theme: D$5.THEMES
+					theme: D$6.THEMES
 				},
 				labels: {
 					corner: "모서리",
@@ -23575,20 +23415,20 @@
 					"draw/text-bar",
 					"draw/mark-ink"
 				],
-				render: (p) => D$5.sheet({
+				render: (p) => D$6.sheet({
 					ground: "site",
 					view: PAIR_VIEW,
 					theme: p.theme,
 					scale: +p.scale,
 					label: "도면 모서리의 방위·축척 세트"
-				}, D$5.line(D$5.rect(...PAIR_VIEW), "opening") + pair(p))
+				}, D$6.line(D$6.rect(...PAIR_VIEW), "opening") + pair(p))
 			}
 		]
 	};
 	var bar = (p, x, y) => {
 		const s = +p.scale || 1200;
 		if (p.medium === "cad-sheet") return `<g ${attrs$6("scale-bar", p)} data-mark transform="translate(${x} ${y})"><text class="draw-tx draw-scale-bar__ratio" x="0" y="0">SCALE : 1/${s}</text></g>`;
-		const L = D$5.barLength(s);
+		const L = D$6.barLength(s);
 		return `<g ${attrs$6("scale-bar", p)} data-mark transform="translate(${x} ${y})" style="--_L:${L.mm}"><rect class="draw-scale-bar__line"/><rect class="draw-scale-bar__tick"/><rect class="draw-scale-bar__tick" data-end="end"/><text class="draw-tx draw-scale-bar__fig" data-anchor="middle" x="0" y="0">0</text><text class="draw-tx draw-scale-bar__fig" data-anchor="middle" data-end="end" x="0" y="0">${L.m} m</text></g>`;
 	};
 	var PAIR_VIEW = [
@@ -23606,7 +23446,7 @@
 			}
 		};
 		const d = role("size-north-deck", 6), gap = role("size-pair-gap", 2.82), inset = role("size-inset", 3.53);
-		const L = D$5.barLength(+p.scale || 1200).mm;
+		const L = D$6.barLength(+p.scale || 1200).mm;
 		const only = p["bar-only"] === "true";
 		const w = only ? L : d + gap + L;
 		const [vx, vy, vw, vh] = PAIR_VIEW;
@@ -23618,7 +23458,7 @@
 			rotation: "0",
 			theme: p.theme
 		}, 0, 0);
-		return `<g ${attrs$6("north-scale-pair", p)} data-mark transform="translate(${D$5.f(left)} ${D$5.f(base)})">` + (only ? "" : `<g class="draw-north-scale-pair__arrow">${arrow}</g>`) + `<g class="draw-north-scale-pair__bar">${bar({
+		return `<g ${attrs$6("north-scale-pair", p)} data-mark transform="translate(${D$6.f(left)} ${D$6.f(base)})">` + (only ? "" : `<g class="draw-north-scale-pair__arrow">${arrow}</g>`) + `<g class="draw-north-scale-pair__bar">${bar({
 			scale: p.scale,
 			medium: "deck",
 			theme: p.theme
@@ -23628,12 +23468,12 @@
 	UI.draw.bar = bar;
 	// src/lib/drawing/topics/marks.ts
 	var { attrs: attrs$5 } = UI;
-	var D$4 = UI.draw;
+	var D$5 = UI.draw;
 	var numbered = (id, p, x, y, n) => `<g ${attrs$5(id, {
 		...p,
 		number: String(n)
 	})} data-mark transform="translate(${x} ${y})"><circle class="${"draw-" + id}__dot"/><text class="draw-tx ${"draw-" + id}__fig" data-anchor="middle" x="0" y="0">${n}</text></g>`;
-	var mass = () => `<path class="draw-fill" d="${D$4.rect(70, 42, 70, 36)}" style="--_f:var(--draw-building)"/>`;
+	var mass$1 = () => `<path class="draw-fill" d="${D$5.rect(70, 42, 70, 36)}" style="--_f:var(--draw-building)"/>`;
 	var STAGE_X = [
 		76,
 		85,
@@ -23688,7 +23528,7 @@
 						"2",
 						"12"
 					],
-					theme: D$4.THEMES
+					theme: D$5.THEMES
 				},
 				labels: { number: "숫자" },
 				parts: {
@@ -23703,7 +23543,7 @@
 				],
 				render: (p) => {
 					const n = +p.number || 1;
-					return D$4.sheet({
+					return D$5.sheet({
 						ground: "site",
 						view: [
 							116,
@@ -23742,7 +23582,7 @@
 						"2",
 						"12"
 					],
-					theme: D$4.THEMES
+					theme: D$5.THEMES
 				},
 				labels: { number: "숫자" },
 				parts: {
@@ -23759,7 +23599,7 @@
 				],
 				render: (p) => {
 					const n = +p.number || 1;
-					return D$4.sheet({
+					return D$5.sheet({
 						ground: "site",
 						view: [
 							104,
@@ -23769,7 +23609,7 @@
 						],
 						theme: p.theme,
 						label: "검게 칠한 건물 위의 순서 번호"
-					}, mass() + numbered("sequence-mark", p, 113, 64, n) + numbered("sequence-mark", p, 124, 72, n + 1) + numbered("sequence-mark", p, 134, 63, n + 2));
+					}, mass$1() + numbered("sequence-mark", p, 113, 64, n) + numbered("sequence-mark", p, 124, 72, n + 1) + numbered("sequence-mark", p, 134, 63, n + 2));
 				}
 			},
 			{
@@ -23797,7 +23637,7 @@
 						"past",
 						"next"
 					],
-					theme: D$4.THEMES
+					theme: D$5.THEMES
 				},
 				labels: {
 					state: "상태",
@@ -23817,7 +23657,7 @@
 					"draw/line-secondary",
 					"draw/paper"
 				],
-				render: (p) => D$4.sheet({
+				render: (p) => D$5.sheet({
 					ground: "none",
 					view: [
 						70,
@@ -23861,7 +23701,7 @@
 						"180",
 						"270"
 					],
-					theme: D$4.THEMES
+					theme: D$5.THEMES
 				},
 				labels: {
 					kind: "종류",
@@ -23877,11 +23717,12 @@
 				tokens: [
 					"draw/size-entry-base",
 					"draw/size-entry-height",
+					"draw/size-entry-base-deck",
+					"draw/size-entry-height-deck",
 					"draw/size-entry-edge",
-					"draw/size-deck-k",
 					"draw/mark-ink"
 				],
-				render: (p) => D$4.sheet({
+				render: (p) => D$5.sheet({
 					ground: "plan",
 					view: [
 						88,
@@ -23895,1576 +23736,8 @@
 			}
 		]
 	};
+	UI.draw.entry = entry;
 	UI.draw.mark = (kind, n, x = 0, y = 0, p = {}) => numbered(kind === "sequence" ? "sequence-mark" : "place-mark", p, x, y, n);
-	// src/lib/drawing/topics/labels.ts
-	var { attrs: attrs$4 } = UI;
-	var D$3 = UI.draw;
-	var tx$2 = (cls, x, y, s, more = "") => `<text class="draw-tx ${cls}" x="${D$3.f(x)}" y="${D$3.f(y)}"${more ? " " + more : ""}>${s}</text>`;
-	var LEADERS = [{
-		name: "포장면",
-		dot: [114, 39.5],
-		row: 34
-	}, {
-		name: "건물",
-		dot: [119, 48],
-		row: 38
-	}];
-	var LEAD_COL = 126;
-	var leader$1 = (p) => {
-		const m = (x) => p.side === "left" ? 256 - x : x;
-		const col = m(LEAD_COL), anchor = p.side === "left" ? " data-anchor=\"end\"" : "";
-		const one = (l) => {
-			const [x, y] = [m(l.dot[0]), l.dot[1]];
-			return `<path class="draw-leader-label__line" d="${p.bend === "elbow" ? `M${x} ${y}V${l.row}H${col}` : `M${x} ${y}L${col} ${l.row}`}"/>` + (p.dot === "true" ? `<circle class="draw-leader-label__dot" cx="${x}" cy="${y}"/>` : "") + tx$2("draw-leader-label__name", col, l.row, l.name, anchor.trim());
-		};
-		return `<g ${attrs$4("leader-label", p)} data-mark>${LEADERS.map(one).join("")}</g>`;
-	};
-	var ROOMS = [
-		{
-			n: 1,
-			name: "다목적실",
-			area: "230 m²",
-			at: [60, 62]
-		},
-		{
-			n: 2,
-			name: "로비",
-			area: "230 m²",
-			at: [108, 47]
-		},
-		{
-			n: 3,
-			name: "사무실",
-			area: "115 m²",
-			at: [140, 46]
-		},
-		{
-			n: 4,
-			name: "창고",
-			area: "115 m²",
-			at: [140, 65.6]
-		}
-	];
-	var ROOMS_SITE = [
-		{
-			n: 1,
-			name: "다목적실",
-			area: "1,244 m²",
-			at: [82, 60.5]
-		},
-		{
-			n: 2,
-			name: "로비",
-			area: "1,140 m²",
-			at: [105, 60.5]
-		},
-		{
-			n: 3,
-			name: "사무실",
-			area: "622 m²",
-			at: [128, 56.5]
-		},
-		{
-			n: 4,
-			name: "창고",
-			area: "622 m²",
-			at: [128, 64.5]
-		}
-	];
-	var room = (p) => {
-		const two = p.lines === "two";
-		let body;
-		if (p.mode === "number") body = ROOMS_SITE.map((r) => tx$2("draw-room-name__number", r.at[0], r.at[1], r.n, "data-anchor=\"middle\"")).join("") + `<g class="draw-room-name__list">${ROOMS_SITE.map((r, i) => `<text class="draw-tx draw-room-name__row" x="144" y="56" style="--_i:${i}">${r.n}  ${r.name}${two ? `<tspan class="draw-room-name__row-area">  ${r.area}</tspan>` : ""}</text>`).join("")}</g>`;
-		else body = ROOMS.slice(1, 3).map((r) => tx$2("draw-room-name__name", r.at[0], r.at[1], r.name, "data-anchor=\"middle\"") + (two ? tx$2("draw-room-name__area", r.at[0], r.at[1], r.area, "data-anchor=\"middle\"") : "")).join("");
-		return `<g ${attrs$4("room-name", p)} data-mark>${body}</g>`;
-	};
-	var KEY_ROWS = {
-		site: {
-			kind: "fill",
-			role: "site",
-			name: "대지"
-		},
-		edge: {
-			kind: "dash",
-			name: "대지 경계"
-		},
-		building: {
-			kind: "line",
-			name: "건물"
-		},
-		planting: {
-			kind: "mark",
-			role: "planting",
-			name: "식재"
-		},
-		platform: {
-			kind: "fill",
-			role: "platform",
-			name: "포장면"
-		},
-		water: {
-			kind: "fill",
-			role: "water",
-			name: "수공간"
-		}
-	};
-	var KEY_SETS = {
-		5: [
-			"site",
-			"edge",
-			"building",
-			"planting",
-			"water"
-		],
-		3: [
-			"edge",
-			"building",
-			"planting"
-		],
-		6: [
-			"site",
-			"edge",
-			"building",
-			"platform",
-			"planting",
-			"water"
-		]
-	};
-	var swatch = (r) => {
-		if (r.kind === "fill") return `<rect class="draw-key__swatch draw-key__fill" style="--_f:${r.color || `var(--draw-${r.role})`}"/>`;
-		if (r.kind === "mark") return `<circle class="draw-key__mark" style="--_f:${r.color || `var(--draw-${r.role})`}"/>`;
-		return `<g class="draw-key__run"><path class="draw-key__${r.kind}" d="M0 0H1"/></g>`;
-	};
-	var key = (p, x, y, list) => {
-		const rows = (list || (KEY_SETS[p.rows] || KEY_SETS[5]).map((k) => KEY_ROWS[k])).map((r, i) => {
-			return `<g class="draw-key__row" data-kind="${r.kind}" style="--_i:${i % 3 + 1};--_c:${Math.floor(i / 3)}">${swatch(r)}<text class="draw-tx draw-key__text">${r.name}</text></g>`;
-		}).join("");
-		return `<g ${attrs$4("key", p)} data-mark transform="translate(${x} ${y})"><text class="draw-tx draw-key__head" data-w="bold">범례</text>${rows}</g>`;
-	};
-	var PIC = {
-		x: 4,
-		y: 2,
-		w: 56,
-		h: 17
-	};
-	var caption = (p) => {
-		const pic = `<svg class="draw-caption__pic" x="${PIC.x}" y="${PIC.y}" width="${PIC.w}" height="${PIC.h}" viewBox="62 30 100 30.4" preserveAspectRatio="xMidYMid slice" style="--_k:1"><g class="draw-ground" aria-hidden="true">${D$3.GROUNDS.site.draw()}</g></svg>`;
-		const y = PIC.y + PIC.h;
-		const lines = tx$2("draw-caption__text", PIC.x, y, "대지와 건물 배치, 1:1200") + (p.lines === "two" ? tx$2("draw-caption__text", PIC.x, y, "점선은 대지 경계, 가운데 사각형이 건물", "data-line=\"2\"") : "");
-		return `<g ${attrs$4("caption", p)} data-mark>${pic}${lines}</g>`;
-	};
-	var title = (p) => {
-		const s = p["scale-text"] === "true";
-		if (p.form === "firm") return `<g ${attrs$4("view-title", p)} data-mark transform="translate(116 110)"><rect class="draw-view-title__line"/>` + tx$2("draw-view-title__name", 0, 0, "1층 평면도") + tx$2("draw-view-title__number", 0, 0, "01", "data-anchor=\"end\"") + (s ? tx$2("draw-view-title__scale", 0, 0, `SCALE : 1/${p.scale}`) : "") + "</g>";
-		return `<g ${attrs$4("view-title", p)} data-mark>` + tx$2("draw-view-title__name", 40, 26, `1층 평면도${s ? `<tspan class="draw-view-title__scale" dx="2">1:${p.scale}</tspan>` : ""}`) + "</g>";
-	};
-	var labels = {
-		id: "labels",
-		ko: "이름과 글",
-		en: "Names and text",
-		group: "parts",
-		system: "drawing",
-		note: "도면 위의 이름, 범례, 캡션, 도면 제목: 글자 높이는 종이 위 mm",
-		items: [
-			{
-				zoom: 2,
-				wide: true,
-				id: "leader-label",
-				ko: "지시선 이름",
-				en: "Leader label",
-				also: [
-					"지시선",
-					"인출선",
-					"리더"
-				],
-				keywords: [
-					"점과 선으로 가리키는 이름",
-					"도면 속 물건 이름",
-					"꺾인 선",
-					"상자 없는 이름"
-				],
-				use: "도면 안에 이름을 넣을 자리가 없을 때 선을 끌어내 이름을 달 때.",
-				rules: [
-					"점으로 물건을 짚고, 선은 곧게 또는 한 번만 직각으로 꺾는다.",
-					"한 도면의 이름들은 같은 세로선에 맞춘다.",
-					"상자나 흰 테두리는 두지 않는다."
-				],
-				diff: { "room-name": "실명은 방 안에 바로 쓰고, 지시선 이름은 밖으로 끌어낸다" },
-				props: {
-					bend: ["straight", "elbow"],
-					side: ["right", "left"],
-					dot: ["true", "false"],
-					medium: ["firm", "deck"],
-					theme: D$3.THEMES
-				},
-				labels: {
-					bend: "선 모양",
-					straight: "곧은 선",
-					elbow: "한 번 꺾임",
-					side: "이름 쪽",
-					right: "오른쪽",
-					left: "왼쪽",
-					dot: "끝 점",
-					true: "있음",
-					false: "없음",
-					firm: "사무소 CAD (0.1 mm 선)",
-					deck: "장표 (CAD x 1.2)"
-				},
-				parts: {
-					line: "지시선",
-					dot: "끝 점",
-					name: "이름"
-				},
-				tokens: [
-					"draw/size-leader-line",
-					"draw/size-leader-max",
-					"draw/size-leader-dot",
-					"draw/size-deck-k",
-					"draw/text-note",
-					"draw/text-label",
-					"draw/mark-ink",
-					"draw/ink",
-					"draw/paper"
-				],
-				render: (p) => D$3.sheet({
-					ground: "site",
-					view: [
-						108,
-						29,
-						40,
-						20
-					],
-					theme: p.theme,
-					label: "배치도의 지시선 이름"
-				}, leader$1(p))
-			},
-			{
-				zoom: 2,
-				wide: true,
-				id: "room-name",
-				ko: "실명",
-				en: "Room name",
-				also: [
-					"방 이름",
-					"실 이름",
-					"실 번호"
-				],
-				keywords: [
-					"방 안에 쓰는 이름",
-					"면적 둘째 줄",
-					"번호와 목록",
-					"평면도 글자"
-				],
-				use: "평면도에 방 이름을 쓸 때.",
-				rules: ["방 한가운데에 실명을 쓰고, 필요하면 아래 줄에 면적을 쓴다.", "1:600보다 작게 줄인 도면에서는 방에 번호만 쓰고 도면 옆에 번호와 이름 목록을 둔다."],
-				diff: { "leader-label": "지시선 이름은 방이 좁을 때 밖으로 끌어낸다" },
-				props: {
-					mode: ["inside", "number"],
-					lines: ["one", "two"],
-					theme: D$3.THEMES
-				},
-				labels: {
-					mode: "쓰는 방식",
-					inside: "방 안에 이름",
-					number: "번호와 목록",
-					lines: "줄 수",
-					one: "이름만",
-					two: "이름과 면적"
-				},
-				parts: {
-					name: "실명",
-					area: "면적",
-					number: "실 번호",
-					list: "번호 목록"
-				},
-				tokens: [
-					"draw/text-room",
-					"draw/text-room-number",
-					"draw/text-note",
-					"draw/fill-room",
-					"draw/ink",
-					"draw/line-secondary"
-				],
-				render: (p) => p.mode === "number" ? D$3.sheet({
-					ground: "site",
-					view: [
-						76,
-						44,
-						86,
-						32
-					],
-					at: [124, 60],
-					theme: p.theme,
-					label: "1:1200 배치도의 실 번호와 목록"
-				}, room(p)) : D$3.sheet({
-					ground: "plan",
-					view: [
-						96,
-						34,
-						52,
-						26
-					],
-					theme: p.theme,
-					label: "평면도의 실명"
-				}, room(p))
-			},
-			{
-				zoom: 1,
-				wide: true,
-				id: "key",
-				ko: "범례",
-				en: "Key",
-				also: [
-					"레전드",
-					"도면 범례",
-					"지도 범례"
-				],
-				keywords: [
-					"색 칩과 이름",
-					"선 종류 설명",
-					"점선은 대지 경계",
-					"도면 옆 설명 상자"
-				],
-				use: "도면에 쓴 색, 선, 기호가 무엇인지 알려 줄 때.",
-				rules: [
-					"범례 하나는 한 덩어리로 둔다.",
-					"도면의 범례와 그래프의 범례를 섞지 않는다.",
-					"도면에 실제로 쓴 것만 넣는다."
-				],
-				props: {
-					rows: [
-						"3",
-						"5",
-						"6"
-					],
-					theme: D$3.THEMES
-				},
-				labels: {
-					rows: "줄 수",
-					5: "5줄 (면, 점선, 선, 기호)",
-					3: "3줄",
-					6: "6줄 (포장면 포함)"
-				},
-				parts: {
-					head: "제목",
-					swatch: "색 칩",
-					mark: "기호 칩",
-					run: "선 칩",
-					text: "이름"
-				},
-				tokens: [
-					"draw/size-swatch-w",
-					"draw/size-swatch-h",
-					"draw/size-key-pitch",
-					"draw/size-key-gap",
-					"draw/text-label",
-					"draw/site",
-					"draw/platform",
-					"draw/planting",
-					"draw/water",
-					"draw/site-edge",
-					"draw/dash-site-w",
-					"draw/dash-site-on",
-					"draw/dash-site-off",
-					"draw/line-cut",
-					"draw/weight-cut",
-					"draw/line-faint",
-					"draw/ink"
-				],
-				render: (p) => D$3.sheet({
-					ground: "site",
-					view: [
-						-14,
-						50,
-						90,
-						45
-					],
-					at: [22, 64],
-					theme: p.theme,
-					label: "배치도 옆 범례"
-				}, key(p, -11, 55))
-			},
-			{
-				zoom: 1,
-				id: "caption",
-				ko: "캡션",
-				en: "Caption",
-				also: ["그림 설명", "사진 설명"],
-				keywords: [
-					"그림 아래 글",
-					"왼쪽 맞춤 설명",
-					"이름표 크기 글자"
-				],
-				use: "그림이나 도면 아래에 무엇인지 적을 때.",
-				rules: ["그림 아래 가장자리에서 조금 띄우고, 그림 왼쪽 끝에 맞춘다."],
-				diff: { "view-title": "도면 제목은 도면 이름과 축척, 캡션은 그림에 대한 설명" },
-				props: {
-					lines: ["one", "two"],
-					theme: D$3.THEMES
-				},
-				labels: {
-					lines: "줄 수",
-					one: "한 줄",
-					two: "두 줄"
-				},
-				parts: {
-					pic: "그림",
-					text: "캡션 글"
-				},
-				tokens: [
-					"draw/text-label",
-					"draw/size-caption-gap",
-					"draw/ink",
-					"draw/paper"
-				],
-				render: (p) => D$3.sheet({
-					ground: "none",
-					view: [
-						0,
-						0,
-						64,
-						32
-					],
-					theme: p.theme,
-					label: "그림과 캡션"
-				}, caption(p))
-			},
-			{
-				zoom: 2,
-				wide: true,
-				id: "view-title",
-				ko: "도면 제목",
-				en: "View title",
-				also: [
-					"도면명",
-					"도면 이름",
-					"타이틀"
-				],
-				keywords: [
-					"도면 이름과 축척",
-					"도면 번호",
-					"오른쪽 아래 제목",
-					"SCALE 글자"
-				],
-				use: "도면마다 이름과 축척을 달 때.",
-				rules: [
-					"장표에서는 도면 위 가장자리에 이름과 작은 축척 글자를 쓴다.",
-					"사무소 CAD 도면에서는 오른쪽 아래 선 위에 이름, 왼쪽에 번호, 아래에 SCALE : 1/n을 쓴다. 이때 축척 막대는 두지 않는다.",
-					"건물 평면도는 1:1200이 기본이다."
-				],
-				diff: { caption: "캡션은 그림 설명, 도면 제목은 이름과 축척" },
-				props: {
-					form: ["deck", "firm"],
-					scale: [
-						"1200",
-						"300",
-						"5000"
-					],
-					"scale-text": ["true", "false"],
-					theme: D$3.THEMES
-				},
-				labels: {
-					form: "형식",
-					deck: "장표 (도면 위)",
-					firm: "사무소 CAD (오른쪽 아래)",
-					"scale-text": "축척 글자",
-					true: "있음",
-					false: "없음",
-					1200: "1:1200",
-					300: "1:300",
-					5e3: "1:5000"
-				},
-				parts: {
-					name: "도면 이름",
-					number: "도면 번호",
-					line: "제목 선",
-					scale: "축척 글자"
-				},
-				tokens: [
-					"draw/text-title",
-					"draw/text-number",
-					"draw/text-scale",
-					"draw/size-deck-k",
-					"draw/size-title-line",
-					"draw/weight-outline",
-					"draw/ink"
-				],
-				render: (p) => p.form === "firm" ? D$3.sheet({
-					ground: "plan",
-					view: [
-						106,
-						92,
-						58,
-						29
-					],
-					theme: p.theme,
-					scale: p.scale,
-					label: "평면도 오른쪽 아래의 도면 제목"
-				}, title(p)) : D$3.sheet({
-					ground: "plan",
-					view: [
-						34,
-						14,
-						64,
-						32
-					],
-					at: [66, 28],
-					theme: p.theme,
-					scale: p.scale,
-					label: "평면도 위의 도면 제목"
-				}, title(p))
-			}
-		]
-	};
-	UI.draw.key = key;
-	UI.draw.leader = (p, d, dot) => `<g ${attrs$4("leader-label", p)} data-mark><path class="draw-leader-label__line" d="${d}"/>` + (dot ? `<circle class="draw-leader-label__dot" cx="${D$3.f(dot[0])}" cy="${D$3.f(dot[1])}"/>` : "") + "</g>";
-	// src/lib/drawing/topics/frames.ts
-	var { attrs: attrs$3 } = UI;
-	var D$2 = UI.draw;
-	var f$3 = D$2.f;
-	var PAPER = {
-		a3: [420, 297],
-		a2: [594, 420],
-		a1: [841, 594]
-	};
-	var MARGIN = 10;
-	var BIND = 20;
-	var STRIP_V = 45;
-	var STRIP_H = 26;
-	var frameOf = (W, H, form) => {
-		const fr = {
-			x0: BIND,
-			y0: MARGIN,
-			x1: W - MARGIN,
-			y1: H - MARGIN
-		};
-		return {
-			W,
-			H,
-			fr,
-			field: form === "vertical" ? {
-				...fr,
-				x1: fr.x1 - STRIP_V
-			} : {
-				...fr,
-				y1: fr.y1 - STRIP_H
-			}
-		};
-	};
-	var FIELDS = {
-		project: ["프로젝트 이름", "○○ 신축 공사"],
-		name: ["도면 이름", "1층 평면도"],
-		number: ["도면 번호", "A-101"],
-		scale: ["축척", "1/300"],
-		date: ["날짜", "2026. 12. 10"],
-		design: ["설계", "○○○"],
-		check: ["검토", "○○○"]
-	};
-	var TX = {
-		inset: 1.5,
-		label: 2.4,
-		value: 7.6,
-		project: 9.8
-	};
-	var MARK_BOX = [16, 8.4];
-	var cellsOf = (form, mark, xr, yb) => {
-		const c = [];
-		if (form === "vertical") {
-			const x = xr - STRIP_V, top = yb - 50;
-			if (mark) c.push([
-				x,
-				top,
-				19,
-				12.4,
-				"mark"
-			], [
-				x + 19,
-				top,
-				26,
-				12.4,
-				"project"
-			]);
-			else c.push([
-				x,
-				top,
-				45,
-				12.4,
-				"project"
-			]);
-			c.push([
-				x,
-				top + 12.4,
-				45,
-				9.4,
-				"name"
-			], [
-				x,
-				top + 21.8,
-				45,
-				9.4,
-				"number"
-			], [
-				x,
-				top + 31.2,
-				22.5,
-				9.4,
-				"scale"
-			], [
-				x + 22.5,
-				top + 31.2,
-				22.5,
-				9.4,
-				"date"
-			], [
-				x,
-				top + 40.6,
-				22.5,
-				9.4,
-				"design"
-			], [
-				x + 22.5,
-				top + 40.6,
-				22.5,
-				9.4,
-				"check"
-			]);
-		} else {
-			const s = xr - 203, t = yb - STRIP_H;
-			if (mark) c.push([
-				s,
-				t,
-				22,
-				26,
-				"mark"
-			]);
-			c.push([
-				s + 22,
-				t,
-				50,
-				26,
-				"project"
-			], [
-				s + 72,
-				t,
-				45,
-				26,
-				"name"
-			], [
-				s + 117,
-				t,
-				30,
-				26,
-				"number"
-			], [
-				s + 147,
-				t,
-				28,
-				13,
-				"scale"
-			], [
-				s + 147,
-				t + 13,
-				28,
-				13,
-				"date"
-			], [
-				s + 175,
-				t,
-				28,
-				13,
-				"design"
-			], [
-				s + 175,
-				t + 13,
-				28,
-				13,
-				"check"
-			]);
-		}
-		return c;
-	};
-	var ems = (s) => [...s].reduce((n, ch) => n + (/[ㄱ-힣○]/.test(ch) ? 1 : ch === " " ? .3 : .58), 0);
-	var blockBody = (cells, mode, cls) => cells.map(([x, y, w, h, k]) => {
-		const cell = `<path class="${cls}__cell" d="${D$2.rect(f$3(x), f$3(y), f$3(w), f$3(h))}"/>`;
-		if (k === "mark") {
-			const [bw, bh] = MARK_BOX;
-			return cell + `<rect class="${cls}__mark" x="${f$3(x + (w - bw) / 2)}" y="${f$3(y + 2)}" width="${bw}" height="${bh}"/>`;
-		}
-		const [label, value] = FIELDS[k], big = k === "project";
-		const lx = f$3(x + TX.inset), vy = f$3(y + (big ? TX.project : TX.value)), ly = f$3(y + TX.label);
-		if (mode === "bars") return cell + `<rect class="${cls}__bar" data-t="label" x="${lx}" y="${ly}" style="--_em:${f$3(ems(label))}"/><rect class="${cls}__bar" data-t="${big ? "project" : "value"}" x="${lx}" y="${vy}" style="--_em:${f$3(ems(value))}"/>`;
-		return cell + `<text class="draw-tx ${cls}__label" x="${lx}" y="${ly}">${label}</text><text class="draw-tx ${cls}__${big ? "project" : "value"}" x="${lx}" y="${vy}">${value}</text>`;
-	}).join("");
-	var zpx = (view) => +UI.draw.zoomNow ? +UI.draw.zoomNow * D$2.PX : Math.min(535 / view[2], 184 / view[3]);
-	var TB_VIEW = {
-		vertical: [
-			358,
-			234,
-			64,
-			56
-		],
-		horizontal: [
-			203,
-			257,
-			220,
-			34
-		]
-	};
-	var titleBlock = (p) => {
-		const form = p.orientation === "horizontal" ? "horizontal" : "vertical";
-		const { fr, field } = frameOf(420, 297, form);
-		const view = TB_VIEW[form];
-		const sep = form === "vertical" ? `M${field.x1} ${fr.y0}V${fr.y1}` : `M${fr.x0} ${field.y1}H${fr.x1}`;
-		const ctx = `<g class="draw-title-block__context" style="--_zpx:${f$3(zpx(view))}"><path class="draw-frame__edge" d="${D$2.rect(0, 0, 420, 297)}"/><path class="draw-frame__line" d="${D$2.rect(fr.x0, fr.y0, fr.x1 - fr.x0, fr.y1 - fr.y0)}${sep}"/></g>`;
-		const cells = cellsOf(form, p.mark !== "none", fr.x1, fr.y1);
-		return D$2.sheet({
-			ground: "none",
-			view,
-			theme: p.theme,
-			label: "A3 도면의 표제란"
-		}, ctx + `<g ${attrs$3("title-block", p)} data-mark>${blockBody(cells, "text", "draw-title-block")}</g>`);
-	};
-	var sheetFrame = (p) => {
-		const [a, b] = PAPER[p.paper] || PAPER.a3;
-		const [W, H] = p.orientation === "portrait" ? [b, a] : [a, b];
-		const form = p.orientation === "portrait" ? "horizontal" : "vertical";
-		const { fr, field } = frameOf(W, H, form);
-		const m = H * .03, view = [
-			-m,
-			-m,
-			W + 2 * m,
-			H + 2 * m
-		];
-		const sep = form === "vertical" ? `M${field.x1} ${fr.y0}V${fr.y1}` : `M${fr.x0} ${field.y1}H${fr.x1}`;
-		const cells = cellsOf(form, true, fr.x1, fr.y1);
-		const body = `<path class="draw-frame__edge" d="${D$2.rect(0, 0, W, H)}"/><path class="draw-frame__line" d="${D$2.rect(fr.x0, fr.y0, fr.x1 - fr.x0, fr.y1 - fr.y0)}${sep}"/><g class="draw-sheet-frame__block">${blockBody(cells, "bars", "draw-sheet-frame")}</g>`;
-		return D$2.sheet({
-			ground: "none",
-			view,
-			theme: p.theme,
-			label: `${p.paper.toUpperCase()} 도면 한 장`
-		}, `<g ${attrs$3("sheet-frame", p)} data-mark style="--_zpx:${f$3(zpx(view))};--_ph:${H}">${body}</g>`);
-	};
-	var TIERS = [
-		["cut", "벽, 구조"],
-		["outline", "윤곽"],
-		["opening", "창, 문"],
-		["mark", "기호, 그리드"],
-		["elevation", "입면"],
-		["grey", "회색 펜"],
-		["faint", "길, 5 m 등고선"],
-		["hair", "1 m 등고선, 주차"]
-	];
-	var BOX = [
-		2,
-		2,
-		100,
-		46
-	];
-	var DB_VIEW = [
-		0,
-		0,
-		150,
-		50
-	];
-	var PLOT = {
-		300: {
-			ground: "plan",
-			c: [100, 70]
-		},
-		1200: {
-			ground: "site",
-			c: [105, 60]
-		},
-		5e3: {
-			ground: "site",
-			c: [108, 58]
-		}
-	};
-	var role$1 = (n, d) => {
-		try {
-			const v = parseFloat(getComputedStyle(roleHost()).getPropertyValue(n));
-			return isNaN(v) ? d : v;
-		} catch (e) {
-			return d;
-		}
-	};
-	var BASE_W = {
-		cut: .3,
-		outline: .25,
-		opening: .18,
-		mark: .13,
-		elevation: .12,
-		grey: .06,
-		faint: .02,
-		hair: .01
-	};
-	var baseOf = (t) => role$1("--draw-weight-" + t, BASE_W[t]);
-	var drawingBox = (p) => {
-		const s = +p.scale || 1200, R = p.rule === "a" ? "A" : "B";
-		const pl = PLOT[s] || PLOT[1200], gr = D$2.GROUNDS[pl.ground];
-		const g = gr.scale / s;
-		const [bx, by, bw, bh] = BOX, vw = bw / g, vh = bh / g;
-		const rot = p.rotation === "90" ? ` transform="rotate(-90 ${pl.c[0]} ${pl.c[1]})"` : "";
-		const plot = `<svg class="draw-drawing-box__plot" x="${bx}" y="${by}" width="${bw}" height="${bh}" viewBox="${f$3(pl.c[0] - vw / 2)} ${f$3(pl.c[1] - vh / 2)} ${f$3(vw)} ${f$3(vh)}" style="--_g:${f$3(g)}"><g class="draw-ground"${rot}>${gr.draw()}</g></svg>`;
-		const arrow = D$2.north({
-			form: "deck",
-			letter: "false",
-			rotation: p.rotation === "90" ? "0" : "90",
-			theme: p.theme
-		}, bx + bw - 6.5, by + 6.5);
-		const note = `<text class="draw-tx draw-drawing-box__note" x="108" y="6">1:${s} · 규칙 ${R}</text><text class="draw-tx draw-drawing-box__note" x="108" y="10.6">펜 ×${D$2.penK(s, R)}${s === D$2.BASE ? " (A = B)" : ""}</text>`;
-		const ladder = TIERS.map(([t], i) => D$2.line(`M108 ${f$3(16 + i * 4.3)}H148`, t)).join("");
-		return `<g ${attrs$3("drawing-box", p)} data-mark>${plot}<path class="draw-drawing-box__edge" d="${D$2.rect(bx, by, bw, bh)}"/>${arrow}${note}<g class="draw-drawing-box__ladder">${ladder}</g></g>`;
-	};
-	var frames = {
-		id: "frames",
-		ko: "도면의 틀",
-		en: "Sheet and frame",
-		group: "parts",
-		system: "drawing",
-		note: "도면 한 장의 종이, 여백, 도곽선, 표제란, 그리고 도면을 담는 상자와 축척별 펜 굵기",
-		items: [
-			{
-				zoom: 1.95,
-				wide: true,
-				id: "title-block",
-				ko: "도곽 표제란",
-				en: "Title block",
-				also: [
-					"표제란",
-					"타이틀 블록",
-					"도곽"
-				],
-				keywords: [
-					"프로젝트 이름과 도면 번호",
-					"오른쪽 띠",
-					"아래쪽 띠",
-					"설계 검토 칸",
-					"회사 표시 자리"
-				],
-				use: "사무소 CAD 도면 한 장에 표제란을 달 때.",
-				rules: ["세로형은 오른쪽 세로 띠, 가로형은 아래 가로 띠다.", "회사 표시 자리에는 실제 로고 대신 회색 상자를 둔다."],
-				diff: { "sheet-frame": "표제란은 칸과 글자, 도면 틀은 종이 한 장 전체" },
-				props: {
-					orientation: ["vertical", "horizontal"],
-					mark: ["box", "none"],
-					theme: D$2.THEMES
-				},
-				labels: {
-					orientation: "띠 방향",
-					vertical: "세로형 (오른쪽 띠)",
-					horizontal: "가로형 (아래 띠)",
-					mark: "회사 표시",
-					box: "회색 상자",
-					none: "없음"
-				},
-				parts: {
-					cell: "칸 선",
-					label: "항목 이름",
-					value: "값",
-					project: "프로젝트 이름",
-					mark: "회사 표시 상자 (회색)"
-				},
-				tokens: [
-					"draw/weight-frame",
-					"draw/weight-cell",
-					"draw/ink",
-					"draw/line-cut",
-					"draw/line-faint",
-					"draw/fill-room",
-					"draw/paper"
-				],
-				render: titleBlock
-			},
-			{
-				zoom: .25,
-				wide: true,
-				id: "sheet-frame",
-				ko: "도면 틀",
-				en: "Sheet frame",
-				also: [
-					"도곽",
-					"도면 테두리",
-					"시트"
-				],
-				keywords: [
-					"종이와 여백",
-					"굵은 도곽선",
-					"도면 영역",
-					"표제란 띠",
-					"A3 A2 A1"
-				],
-				use: "도면 한 장 전체(종이, 여백, 도곽선, 표제란)를 잡을 때.",
-				rules: ["왼쪽 철하는 쪽 여백을 더 넓게 둔다.", "화면에서 종이를 작게 보이면 인쇄용 도곽선이 사라지므로, 화면용 도곽선은 따로 굵게 긋는다."],
-				diff: {
-					"title-block": "도면 틀은 종이 한 장 전체, 표제란은 그 안의 칸과 글자",
-					"drawing-box": "도면 상자는 장표 위에 CAD 출력을 담는 상자"
-				},
-				props: {
-					paper: [
-						"a3",
-						"a2",
-						"a1"
-					],
-					orientation: ["landscape", "portrait"],
-					medium: ["screen", "print"],
-					theme: D$2.THEMES
-				},
-				labels: {
-					paper: "종이",
-					a3: "A3 (420 x 297)",
-					a2: "A2 (594 x 420)",
-					a1: "A1 (841 x 594)",
-					orientation: "종이 방향",
-					landscape: "가로 (표제란 오른쪽)",
-					portrait: "세로 (표제란 아래)",
-					screen: "화면 (굵은 도곽선)",
-					print: "인쇄 (0.5 mm)"
-				},
-				parts: {
-					edge: "종이 가장자리",
-					line: "도곽선",
-					bar: "글자 자리 (회색 막대)",
-					cell: "표제란 칸",
-					mark: "회사 표시 상자"
-				},
-				tokens: [
-					"draw/paper",
-					"draw/weight-frame",
-					"draw/weight-cell",
-					"draw/line-cut",
-					"draw/line-faint",
-					"draw/fill-room"
-				],
-				render: sheetFrame
-			},
-			{
-				zoom: .95,
-				wide: true,
-				id: "drawing-box",
-				ko: "도면 상자",
-				en: "Drawing box",
-				also: [
-					"CAD 도면 상자",
-					"도면 칸",
-					"플롯 상자"
-				],
-				keywords: [
-					"CAD 출력을 상자에",
-					"축척대로 놓기",
-					"펜 굵기 표",
-					"흐린 배경 도면",
-					"90도 돌리기"
-				],
-				use: "장표나 피그마 상자에 CAD 출력을 축척 그대로 넣을 때.",
-				rules: [
-					"상자 크기는 출력 종이 크기와 같다.",
-					"펜 굵기는 축척에 따라 정하고, 정한 범위보다 가늘거나 굵게 하지 않는다. 펜 표는 수치에 있다.",
-					"페이지의 주인공이 아닌 도면은 흐린 펜으로 배경처럼 넣는다.",
-					"CAD의 +x가 북쪽이면 90도 돌려 북쪽을 위로 둔다."
-				],
-				diff: { "sheet-frame": "도면 틀은 CAD 도면 한 장, 도면 상자는 장표 위에 그 출력을 담는 칸" },
-				props: {
-					scale: [
-						"1200",
-						"300",
-						"5000"
-					],
-					rule: ["b", "a"],
-					focus: ["bright", "faint"],
-					rotation: ["0", "90"],
-					theme: D$2.THEMES
-				},
-				labels: {
-					rule: "펜 규칙",
-					b: "B (제곱근, 기본)",
-					a: "A (비례)",
-					focus: "보이기",
-					bright: "선명 (주인공 도면)",
-					faint: "흐림 (배경 도면)",
-					rotation: "회전",
-					0: "그대로",
-					90: "90° (CAD +x 를 위로)",
-					1200: "1:1200",
-					300: "1:300",
-					5e3: "1:5000"
-				},
-				parts: {
-					plot: "CAD 출력",
-					edge: "상자 테두리",
-					note: "축척과 규칙",
-					ladder: "펜 굵기 사다리"
-				},
-				tokens: [
-					"draw/weight-cut",
-					"draw/weight-outline",
-					"draw/weight-opening",
-					"draw/weight-mark",
-					"draw/weight-elevation",
-					"draw/weight-grey",
-					"draw/weight-faint",
-					"draw/weight-hair",
-					"draw/weight-floor",
-					"draw/weight-cap",
-					"draw/line-cut",
-					"draw/line-faint",
-					"draw/text-label",
-					"draw/size-north-deck",
-					"draw/mark-ink",
-					"draw/ink"
-				],
-				spec: (p) => {
-					const s = +p.scale || 1200, R = p.rule === "a" ? "A" : "B";
-					return [
-						["축척", `1:${s}`],
-						["규칙", R === "A" ? "A: 굵기 x 1200/n" : "B: 굵기 x √(1200/n)"],
-						["배수", `×${D$2.penK(s, R)}`]
-					].concat(TIERS.map(([t, ko]) => {
-						const b = baseOf(t), w = D$2.pen(b, s, R), raw = Math.round(b * (R === "A" ? D$2.BASE / s : Math.sqrt(D$2.BASE / s)) * 1e3) / 1e3;
-						return [`${ko} (${t})`, `${w.toFixed(3).replace(/0$/, "")} mm` + (w !== raw ? w > raw ? "  (최소값)" : "  (최대값)" : "")];
-					}));
-				},
-				render: (p) => D$2.sheet({
-					ground: "none",
-					view: DB_VIEW,
-					theme: p.theme,
-					scale: +p.scale,
-					rule: p.rule === "a" ? "A" : "B",
-					label: "장표 위 도면 상자와 펜 굵기"
-				}, drawingBox(p))
-			}
-		]
-	};
-	// src/lib/drawing/topics/cad.ts
-	var { attrs: attrs$2 } = UI;
-	var D$1 = UI.draw;
-	var f$2 = D$1.f;
-	var tx$1 = (cls, x, y, s, more = "") => `<text class="draw-tx ${cls}" x="${f$2(x)}" y="${f$2(y)}"${more ? " " + more : ""}>${s}</text>`;
-	var comma = (n) => Math.round(n).toLocaleString("en-US");
-	var DIM = {
-		single: [80, 120],
-		chain: [
-			40,
-			80,
-			96,
-			104,
-			120,
-			160
-		],
-		outer: {
-			line: 103,
-			from: 95,
-			past: 1
-		},
-		inner: {
-			line: 89,
-			from: 92.33,
-			past: -1
-		}
-	};
-	var dimRun = (xs, o, s, ticksAt = xs) => {
-		const y = o.line, end = y + o.past;
-		return `<path class="draw-dimension__ext" d="${ticksAt.map((x) => `M${x} ${o.from}V${end}`).join("")}"/><path class="draw-dimension__line" d="M${xs[0]} ${y}H${xs[xs.length - 1]}"/>` + ticksAt.map((x) => `<g transform="translate(${x} ${y})"><rect class="draw-dimension__tick"/></g>`).join("") + xs.slice(1).map((x, i) => tx$1("draw-dimension__text", (x + xs[i]) / 2, y, comma((x - xs[i]) * s), "data-anchor=\"middle\"")).join("");
-	};
-	var dimension = (p) => {
-		const s = +p.scale || 300, o = DIM[p.side] || DIM.outer;
-		return `<g ${attrs$2("dimension", p)} data-mark>${dimRun(p.kind === "chain" ? DIM.chain : DIM.single, o, s)}</g>`;
-	};
-	var lv = (n) => n === 0 ? "±0" : (n > 0 ? "+" : "-") + comma(Math.abs(n));
-	var LEVELS = [
-		[70, 0],
-		[56, 4200],
-		[42, 8400],
-		[28, 12600]
-	];
-	var level = (p) => {
-		const sl = p.type === "sl", pre = sl ? "SL" : "FL", fin = sl ? -150 : 0;
-		const one = (x, y, v, withLine) => `<g class="draw-level-mark__one" transform="translate(${x} ${y})">` + (withLine ? "<rect class=\"draw-level-mark__line\"/>" : "") + "<g class=\"draw-level-mark__tri-g\"><path class=\"draw-level-mark__tri\" d=\"M-0.577 -1H0.577L0 0Z\"/></g>" + tx$1("draw-level-mark__text", 0, 0, pre + lv(v + fin)) + "</g>";
-		const plan = p.view === "plan";
-		const ctx = plan ? "" : LEVELS.filter(([y]) => y === 42).map(([y, v]) => one(168, y, v, true)).join("");
-		const main = plan ? one(54, 80, 0, false) : one(168, 56, 4200, true);
-		return `<g ${attrs$2("level-mark", p, "draw-level-mark__context")}>${ctx}</g><g ${attrs$2("level-mark", p)} data-mark>${main}</g>`;
-	};
-	var grid = (p) => {
-		const both = p.side !== "one", letter = p.label === "letter";
-		const xs = [
-			40,
-			80,
-			120,
-			160
-		], ys = [
-			94,
-			62,
-			30
-		];
-		const xl = (i) => letter ? String(i + 1) : "X" + (i + 1);
-		const yl = (i) => letter ? "ABC"[i] : "Y" + (i + 1);
-		const b = (x, y, end, s) => `<g class="draw-grid-bubble__one" data-end="${end}" transform="translate(${x} ${y})"><g class="draw-grid-bubble__at"><circle class="draw-grid-bubble__ring"/>${tx$1("draw-grid-bubble__label", 0, 0, s, "data-anchor=\"middle\"")}</g></g>`;
-		let all = xs.map((x, i) => b(x, 18, "top", xl(i)) + (both ? b(x, 106, "bottom", xl(i)) : "")).join("");
-		all += ys.map((y, i) => b(28, y, "left", yl(i)) + (both ? b(172, y, "right", yl(i)) : "")).join("");
-		return `<g ${attrs$2("grid-bubble", p)} data-mark>${all}</g>`;
-	};
-	var split = (cls, top, ref) => `<circle class="draw-cad-circle__ring"/><rect class="draw-cad-circle__split"/>` + tx$1(`draw-cad-circle__top ${cls}__top`, 0, 0, top, "data-anchor=\"middle\"") + tx$1(`draw-cad-circle__ref ${cls}__ref`, 0, 0, ref, "data-anchor=\"middle\"");
-	var section = (p) => {
-		const top = p.label === "letter" ? "A" : "1";
-		const rot = p.direction === "down" ? 180 : 0;
-		const end = (x) => `<g class="draw-section-mark__end" transform="translate(${x} 46)">${split("draw-section-mark", top, "A-301")}<g transform="rotate(${rot})"><g class="draw-cad-circle__unit"><path class="draw-section-mark__pointer" d="M-2.34 -1.875A3 3 0 0 1 2.34 -1.875L0 -4.8Z"/></g></g></g>`;
-		return `<g ${attrs$2("section-mark", p)} data-mark><path class="draw-section-mark__cut" d="M25 46H175"/>${end(22)}${end(178)}</g>`;
-	};
-	var CALL = {
-		at: [83, 59],
-		r: 4.5,
-		gap: 14
-	};
-	var callout = (p) => {
-		const top = p.label === "letter" ? "A" : "1";
-		const k = p.side === "left" ? -1 : 1;
-		const [cx, cy] = CALL.at, bx = cx + k * CALL.gap, by = cy - 1;
-		const a = Math.atan2(by - cy, bx - cx), d = Math.hypot(bx - cx, by - cy);
-		const p0 = [cx + Math.cos(a) * CALL.r, cy + Math.sin(a) * CALL.r], p1 = [cx + Math.cos(a) * (d - 3), cy + Math.sin(a) * (d - 3)];
-		return `<g ${attrs$2("callout", p)} data-mark><circle class="draw-callout__area" cx="${cx}" cy="${cy}" r="${CALL.r}"/><path class="draw-callout__leader" d="M${f$2(p0[0])} ${f$2(p0[1])}L${f$2(p1[0])} ${f$2(p1[1])}"/><g class="draw-callout__bubble" transform="translate(${bx} ${by})">${split("draw-callout", top, "A-501")}</g></g>`;
-	};
-	var seq$1 = 0;
-	var HATCH$1 = {
-		earth: 1.5,
-		concrete: 2.4,
-		depth: 8,
-		ref: 100
-	};
-	var hatch$1 = (p) => {
-		const id = "cad-hatch-" + ++seq$1;
-		const k = p.fixed === "model" ? HATCH$1.ref / 300 : 1;
-		const m = p.material || "earth";
-		if (m === "section-earth") {
-			const band = (x, w) => `<rect class="draw-hatch__solid" x="${x}" y="70" width="${w}" height="${f$2(HATCH$1.depth * k)}"/>`;
-			return `<g ${attrs$2("hatch", p, "draw-hatch__context")}>${band(-60, 143)}${band(117, 143)}</g><g ${attrs$2("hatch", p)} data-mark>${band(83, 34)}</g>`;
-		}
-		if (m === "concrete") {
-			const s = f$2(HATCH$1.concrete * k);
-			const pat = `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${s}" height="${s}" patternTransform="rotate(45)"><path class="draw-hatch__stroke" d="M${f$2(s / 2)} 0V${s}"/><circle class="draw-hatch__dot" cx="${f$2(s * .15)}" cy="${f$2(s * .3)}" r="${f$2(.12 * k)}"/><circle class="draw-hatch__dot" cx="${f$2(s * .8)}" cy="${f$2(s * .75)}" r="${f$2(.09 * k)}"/></pattern>`;
-			return `<g ${attrs$2("hatch", p, "draw-hatch__context")}><defs>${pat}</defs></g><g ${attrs$2("hatch", p)} data-mark><rect class="draw-hatch__area" x="84" y="70" width="32" height="3" style="fill:url(#${id})"/><rect class="draw-hatch__outline" x="84" y="70" width="32" height="3"/></g>`;
-		}
-		const s = f$2(HATCH$1.earth * k);
-		const pat = `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${s}" height="${s}" patternTransform="rotate(45)"><path class="draw-hatch__stroke" d="M${f$2(s / 2)} 0V${s}"/></pattern>`;
-		return `<g ${attrs$2("hatch", p, "draw-hatch__context")}><defs>${pat}</defs></g><g ${attrs$2("hatch", p)} data-mark><rect class="draw-hatch__area" x="84" y="22" width="32" height="8" style="fill:url(#${id})"/><rect class="draw-hatch__outline" x="84" y="22" width="32" height="8"/></g>`;
-	};
-	var FIRM_RULE = "사무소 CAD 블록을 따른 기호다. 예전 사무소 규칙에 남은 크기대로 다시 그렸다.";
-	var cad = {
-		id: "cad",
-		ko: "CAD 표시",
-		en: "CAD marks",
-		group: "parts",
-		system: "drawing",
-		note: "평면도와 단면도에 쓰는 치수, 레벨, 축번호, 단면과 상세 기호, 해치",
-		items: [
-			{
-				zoom: 2.1,
-				wide: true,
-				id: "dimension",
-				ko: "치수선",
-				en: "Dimension line",
-				also: [
-					"치수",
-					"디멘션",
-					"연속 치수"
-				],
-				keywords: [
-					"두 점 사이 길이",
-					"사선 눈금",
-					"천 단위 쉼표",
-					"축 사이 거리"
-				],
-				use: "평면도와 단면도에서 두 점 사이의 실제 길이를 적을 때.",
-				rules: [
-					"길이는 mm로 쓰고 천 단위 쉼표를 넣는다.",
-					"끝은 사선 눈금이고, 축척이 크면 눈금도 커진다.",
-					"한 도면에는 축척마다 치수 모양을 하나만 쓴다."
-				],
-				props: {
-					kind: ["single", "chain"],
-					side: ["outer", "inner"],
-					scale: ["300", "200"],
-					theme: D$1.THEMES
-				},
-				labels: {
-					kind: "종류",
-					single: "한 구간",
-					chain: "연속 치수",
-					side: "위치",
-					outer: "건물 밖",
-					inner: "건물 안",
-					scale: "축척",
-					300: "1:300 (눈금 0.75 mm)",
-					200: "1:200 (눈금 1.0 mm)"
-				},
-				parts: {
-					line: "치수선",
-					ext: "보조선",
-					tick: "사선 눈금",
-					text: "치수 글자"
-				},
-				tokens: [
-					"draw/text-dim",
-					"draw/line-secondary",
-					"draw/weight-hair",
-					"draw/weight-mark",
-					"draw/weight-floor",
-					"draw/mark-ink",
-					"draw/ink"
-				],
-				render: (p) => D$1.sheet({
-					ground: "plan",
-					view: p.kind === "chain" ? [
-						34,
-						82,
-						132,
-						25
-					] : [
-						72,
-						82,
-						56,
-						25
-					],
-					theme: p.theme,
-					scale: +p.scale,
-					label: "평면도 남쪽 벽의 치수선"
-				}, dimension(p))
-			},
-			{
-				zoom: 2,
-				id: "level-mark",
-				ko: "레벨 표시",
-				en: "Level mark",
-				also: [
-					"레벨",
-					"FL 표시",
-					"높이 표시"
-				],
-				keywords: [
-					"바닥 높이",
-					"삼각형과 숫자",
-					"FL 과 SL",
-					"층 높이"
-				],
-				use: "바닥 높이를 적을 때.",
-				rules: ["단면도에서는 바닥선 끝에 삼각형을 얹고 옆에 높이를 쓴다. 평면도에서는 방 안에 삼각형과 높이 글자만 둔다.", "FL은 마감 바닥, SL은 구조체(슬래브) 윗면이다."],
-				props: {
-					view: ["section", "plan"],
-					type: ["fl", "sl"],
-					theme: D$1.THEMES
-				},
-				labels: {
-					view: "도면",
-					section: "단면도",
-					plan: "평면도",
-					type: "종류",
-					fl: "FL (마감 바닥)",
-					sl: "SL (슬래브 윗면)"
-				},
-				parts: {
-					tri: "삼각형",
-					line: "레벨 선",
-					text: "높이 글자"
-				},
-				tokens: [
-					"draw/text-level",
-					"draw/weight-mark",
-					"draw/weight-hair",
-					"draw/line-secondary",
-					"draw/mark-ink",
-					"draw/ink"
-				],
-				render: (p) => p.view === "plan" ? D$1.sheet({
-					ground: "plan",
-					view: [
-						44,
-						72,
-						28,
-						14
-					],
-					theme: p.theme,
-					label: "평면도의 레벨 표시"
-				}, level(p)) : D$1.sheet({
-					ground: "section",
-					view: [
-						148,
-						36,
-						44,
-						26
-					],
-					theme: p.theme,
-					label: "단면도의 레벨 표시"
-				}, level(p))
-			},
-			{
-				zoom: 1.5,
-				wide: true,
-				firm: true,
-				id: "grid-bubble",
-				ko: "축번호",
-				en: "Grid bubble",
-				also: [
-					"그리드 번호",
-					"통리 번호",
-					"축선 번호"
-				],
-				keywords: [
-					"축선 끝의 원",
-					"X1 Y1",
-					"1 2 3 과 A B C",
-					"기둥 줄 번호"
-				],
-				use: "평면도의 축선 끝에 축 이름을 달 때.",
-				rules: ["가로 방향 축은 X1, X2 (또는 1, 2), 세로 방향 축은 아래부터 Y1, Y2 (또는 A, B)다.", FIRM_RULE],
-				props: {
-					label: ["number", "letter"],
-					side: ["both", "one"],
-					theme: D$1.THEMES
-				},
-				labels: {
-					label: "이름 방식",
-					number: "X1·Y1",
-					letter: "1·2 와 A·B",
-					side: "붙이는 끝",
-					both: "양 끝",
-					one: "위와 왼쪽만"
-				},
-				parts: {
-					ring: "원",
-					label: "축 이름"
-				},
-				tokens: [
-					"draw/weight-mark",
-					"draw/weight-floor",
-					"draw/mark-ink",
-					"draw/ink"
-				],
-				render: (p) => D$1.sheet({
-					ground: "plan",
-					view: [
-						22,
-						12,
-						156,
-						100
-					],
-					theme: p.theme,
-					label: "평면도 축선 끝의 축번호"
-				}, grid(p))
-			},
-			{
-				zoom: 1.5,
-				wide: true,
-				firm: true,
-				id: "section-mark",
-				ko: "단면 표시",
-				en: "Section mark",
-				also: [
-					"단면 기호",
-					"절단선",
-					"섹션 마크"
-				],
-				keywords: [
-					"자르는 선",
-					"보는 방향 화살",
-					"단면 번호와 도면 번호",
-					"평면도 위 기호"
-				],
-				use: "평면도에서 단면도를 자른 자리와 보는 방향을 알려 줄 때.",
-				rules: [
-					"자르는 선 양 끝 원의 위에 단면 번호, 아래에 그 단면이 그려진 도면 번호를 쓴다.",
-					"채운 화살이 보는 쪽을 가리킨다.",
-					FIRM_RULE
-				],
-				diff: { callout: "단면 표시는 자른 자리, 상세 표시는 확대해 그린 부분을 가리킨다" },
-				props: {
-					direction: ["up", "down"],
-					label: ["number", "letter"],
-					theme: D$1.THEMES
-				},
-				labels: {
-					direction: "보는 방향",
-					up: "위쪽",
-					down: "아래쪽",
-					label: "단면 이름",
-					number: "숫자 (1)",
-					letter: "글자 (A)"
-				},
-				parts: {
-					cut: "자르는 선",
-					ring: "원",
-					split: "가름선",
-					top: "단면 번호",
-					ref: "도면 번호",
-					pointer: "보는 방향 화살"
-				},
-				tokens: [
-					"draw/text-note",
-					"draw/weight-mark",
-					"draw/weight-hair",
-					"draw/weight-floor",
-					"draw/line-secondary",
-					"draw/mark-ink",
-					"draw/ink"
-				],
-				render: (p) => D$1.sheet({
-					ground: "plan",
-					view: [
-						14,
-						38,
-						172,
-						16
-					],
-					theme: p.theme,
-					label: "평면도의 단면 표시"
-				}, section(p))
-			},
-			{
-				zoom: 2,
-				firm: true,
-				id: "callout",
-				ko: "상세 표시",
-				en: "Callout",
-				also: [
-					"상세 기호",
-					"디테일 마크",
-					"확대 표시"
-				],
-				keywords: [
-					"점선 원으로 둘러싼 부분",
-					"상세 번호",
-					"도면 번호",
-					"확대 도면 찾기"
-				],
-				use: "도면의 한 부분을 다른 도면에서 크게 그렸음을 알릴 때.",
-				rules: ["그 부분을 점선 원으로 두르고, 지시선 끝 원에 상세 번호와 도면 번호를 쓴다.", FIRM_RULE],
-				diff: { "section-mark": "상세 표시는 확대한 부분, 단면 표시는 자른 자리를 가리킨다" },
-				props: {
-					side: ["right", "left"],
-					label: ["number", "letter"],
-					theme: D$1.THEMES
-				},
-				labels: {
-					side: "원 위치",
-					right: "오른쪽",
-					left: "왼쪽",
-					label: "상세 이름",
-					number: "숫자 (1)",
-					letter: "글자 (A)"
-				},
-				parts: {
-					area: "상세 범위 (점선 원)",
-					leader: "지시선",
-					ring: "원",
-					split: "가름선",
-					top: "상세 번호",
-					ref: "도면 번호"
-				},
-				tokens: [
-					"draw/text-note",
-					"draw/weight-mark",
-					"draw/weight-hair",
-					"draw/weight-floor",
-					"draw/line-secondary",
-					"draw/mark-ink",
-					"draw/ink"
-				],
-				render: (p) => D$1.sheet({
-					ground: "plan",
-					view: p.side === "left" ? [
-						62,
-						50,
-						30,
-						18
-					] : [
-						74,
-						50,
-						30,
-						18
-					],
-					theme: p.theme,
-					label: "평면도의 상세 표시"
-				}, callout(p))
-			},
-			{
-				zoom: 2,
-				id: "hatch",
-				ko: "해치",
-				en: "Hatch",
-				also: [
-					"해칭",
-					"재료 무늬",
-					"패턴 채움"
-				],
-				keywords: [
-					"빗금 채움",
-					"흙 표시",
-					"콘크리트 무늬",
-					"잘린 바닥"
-				],
-				use: "잘린 바닥, 흙, 재료를 무늬로 채울 때.",
-				rules: [
-					"흐린 펜으로 그린다.",
-					"평면의 흙은 45° 빗금, 단면의 흙은 지반선 아래 회색 채움이다.",
-					"재료 무늬는 축척 구간마다 정한다. 1/50과 그보다 작은 도면의 콘크리트는 간단한 무늬로 쓴다.",
-					"종이 고정이면 어느 축척에서도 간격이 종이 위에서 같다."
-				],
-				props: {
-					material: [
-						"earth",
-						"section-earth",
-						"concrete"
-					],
-					fixed: ["paper", "model"],
-					theme: D$1.THEMES
-				},
-				labels: {
-					material: "재료",
-					earth: "평면의 흙 (45° 빗금)",
-					"section-earth": "단면의 흙 (회색 채움)",
-					concrete: "콘크리트 (간단한 무늬)",
-					fixed: "간격 기준",
-					paper: "종이에 고정",
-					model: "도면 축척 따라"
-				},
-				parts: {
-					area: "무늬 채움",
-					stroke: "빗금",
-					dot: "골재 점",
-					outline: "테두리",
-					solid: "회색 채움"
-				},
-				tokens: [
-					"draw/line-secondary",
-					"draw/line-faint",
-					"draw/line-cut",
-					"draw/weight-cut",
-					"draw/weight-floor"
-				],
-				render: (p) => p.material === "earth" ? D$1.sheet({
-					ground: "plan",
-					view: [
-						80,
-						16,
-						40,
-						18
-					],
-					theme: p.theme,
-					label: "평면도 북쪽 벽 옆의 흙 해치"
-				}, hatch$1(p)) : D$1.sheet({
-					ground: "section",
-					view: [
-						80,
-						63,
-						40,
-						18
-					],
-					theme: p.theme,
-					label: p.material === "concrete" ? "단면도 기초의 콘크리트 해치" : "단면도 지반선 아래의 흙"
-				}, hatch$1(p))
-			}
-		]
-	};
 	// src/lib/drawing/rules.ts
 	var rules_exports = /* @__PURE__ */ __exportAll({
 		DETAIL: () => 20,
@@ -25551,71 +23824,645 @@
 		}
 		return bad;
 	}
+	// src/lib/drawing/topics/labels.ts
+	var { attrs: attrs$4 } = UI;
+	var D$4 = UI.draw;
+	var tx$2 = (cls, x, y, s, more = "") => `<text class="draw-tx ${cls}" x="${D$4.f(x)}" y="${D$4.f(y)}"${more ? " " + more : ""}>${s}</text>`;
+	var LEADERS = {
+		right: {
+			col: 126,
+			things: [{
+				name: "포장면",
+				dot: [114, 39.5],
+				edge: [115, 36],
+				row: 33
+			}, {
+				name: "건물",
+				dot: [113, 46.5],
+				edge: [115, 42],
+				row: 38
+			}]
+		},
+		left: {
+			col: 120,
+			things: [{
+				name: "포장면",
+				dot: [132, 39.5],
+				edge: [131, 36],
+				row: 33
+			}, {
+				name: "건물",
+				dot: [133, 46.5],
+				edge: [131, 42],
+				row: 38
+			}]
+		}
+	};
+	var leader$1 = (p) => {
+		const left = p.side === "left";
+		const side = left ? "end" : "start";
+		const { col, things } = LEADERS[left ? "left" : "right"];
+		const drawn = things.map((l) => ({
+			name: l.name,
+			side,
+			points: bend(p.end === "arrow" ? l.edge : l.dot, [col, l.row], side)
+		}));
+		const bad = checkLeaders(drawn);
+		if (bad.length) throw new Error(bad.join("; "));
+		const one = ({ name, points }) => {
+			const [[x, y], [nx, ny]] = [points[0], points[1]];
+			const way = Math.atan2(ny - y, nx - x) * 180 / Math.PI;
+			const tip = p.end === "arrow" ? `<path class="draw-leader-label__line" d="M1.5 -0.4L0 0L1.5 0.4" transform="translate(${x} ${y}) rotate(${D$4.f(way)})"/>` : `<circle class="draw-leader-label__dot" cx="${x}" cy="${y}"/>`;
+			return `<path class="draw-leader-label__line" d="M${points.map((q) => q.map(D$4.f).join(" ")).join("L")}"/>${tip}` + tx$2("draw-leader-label__name", col, points.at(-1)[1], name, left ? "data-anchor=\"end\"" : "");
+		};
+		return `<g ${attrs$4("leader-label", p)} data-mark>${drawn.map(one).join("")}</g>`;
+	};
+	var ROOMS = [
+		{
+			n: 1,
+			name: "다목적실",
+			area: "230 m²",
+			at: [60, 62]
+		},
+		{
+			n: 2,
+			name: "로비",
+			area: "230 m²",
+			at: [108, 47]
+		},
+		{
+			n: 3,
+			name: "사무실",
+			area: "115 m²",
+			at: [140, 46]
+		},
+		{
+			n: 4,
+			name: "창고",
+			area: "115 m²",
+			at: [140, 65.6]
+		}
+	];
+	var ROOMS_SITE = [
+		{
+			n: 1,
+			name: "다목적실",
+			area: "1,244 m²",
+			at: [82, 60.5]
+		},
+		{
+			n: 2,
+			name: "로비",
+			area: "1,140 m²",
+			at: [105, 60.5]
+		},
+		{
+			n: 3,
+			name: "사무실",
+			area: "622 m²",
+			at: [128, 56.5]
+		},
+		{
+			n: 4,
+			name: "창고",
+			area: "622 m²",
+			at: [128, 64.5]
+		}
+	];
+	var role$2 = (n, d) => {
+		try {
+			return parseFloat(getComputedStyle(roleHost()).getPropertyValue("--draw-" + n)) || d;
+		} catch {
+			return d;
+		}
+	};
+	var boxed = (x, y, name, area = "") => {
+		const w = D$4.f(Math.max(name.length * role$2("text-room", 2.63) * .92 + 3.2, 11));
+		return `<g transform="translate(${D$4.f(x)} ${D$4.f(y)})"><rect class="draw-room-name__box" x="${-w / 2}" width="${w}"/>` + tx$2("draw-room-name__name", 0, 0, name, "data-anchor=\"middle\"") + (area ? tx$2("draw-room-name__area", 0, 0, area, "data-anchor=\"middle\"") : "") + "</g>";
+	};
+	UI.draw.room = (x, y, name, area) => `<g class="draw-room-name" data-mode="inside">${boxed(x, y, name, area)}</g>`;
+	var room = (p) => {
+		const two = p.lines === "two";
+		let body;
+		if (p.mode === "number") body = ROOMS_SITE.map((r) => tx$2("draw-room-name__number", r.at[0], r.at[1], r.n, "data-anchor=\"middle\"")).join("") + `<g class="draw-room-name__list">${ROOMS_SITE.map((r, i) => `<text class="draw-tx draw-room-name__row" x="144" y="56" style="--_i:${i}">${r.n}  ${r.name}${two ? `<tspan class="draw-room-name__row-area">  ${r.area}</tspan>` : ""}</text>`).join("")}</g>`;
+		else body = ROOMS.slice(1, 3).map((r) => boxed(r.at[0], r.at[1], r.name, two ? r.area : "")).join("");
+		return `<g ${attrs$4("room-name", p)} data-mark>${body}</g>`;
+	};
+	var KEY_ROWS = {
+		site: {
+			kind: "fill",
+			role: "site",
+			name: "대지"
+		},
+		edge: {
+			kind: "dash",
+			name: "대지 경계"
+		},
+		building: {
+			kind: "line",
+			name: "건물"
+		},
+		planting: {
+			kind: "mark",
+			role: "planting",
+			name: "식재"
+		},
+		platform: {
+			kind: "fill",
+			role: "platform",
+			name: "포장면"
+		},
+		water: {
+			kind: "fill",
+			role: "water",
+			name: "수공간"
+		}
+	};
+	var KEY_SETS = {
+		5: [
+			"site",
+			"edge",
+			"building",
+			"planting",
+			"water"
+		],
+		3: [
+			"edge",
+			"building",
+			"planting"
+		],
+		6: [
+			"site",
+			"edge",
+			"building",
+			"platform",
+			"planting",
+			"water"
+		]
+	};
+	var swatch = (r) => {
+		if (r.kind === "fill") return `<rect class="draw-key__swatch draw-key__fill" style="--_f:${r.color || `var(--draw-${r.role})`}"/>`;
+		if (r.kind === "mark") return `<circle class="draw-key__mark" style="--_f:${r.color || `var(--draw-${r.role})`}"/>`;
+		return `<g class="draw-key__run"><path class="draw-key__${r.kind}" d="M0 0H1"/></g>`;
+	};
+	var key = (p, x, y, list) => {
+		const rows = (list || (KEY_SETS[p.rows] || KEY_SETS[5]).map((k) => KEY_ROWS[k])).map((r, i) => {
+			return `<g class="draw-key__row" data-kind="${r.kind}" style="--_i:${i % 3 + 1};--_c:${Math.floor(i / 3)}">${swatch(r)}<text class="draw-tx draw-key__text">${r.name}</text></g>`;
+		}).join("");
+		return `<g ${attrs$4("key", p)} data-mark transform="translate(${x} ${y})"><text class="draw-tx draw-key__head" data-w="bold">범례</text>${rows}</g>`;
+	};
+	var PIC = {
+		x: 4,
+		y: 2,
+		w: 56,
+		h: 17
+	};
+	var caption = (p) => {
+		const pic = `<svg class="draw-caption__pic" x="${PIC.x}" y="${PIC.y}" width="${PIC.w}" height="${PIC.h}" viewBox="62 30 100 30.4" preserveAspectRatio="xMidYMid slice" style="--_k:1"><g class="draw-ground" aria-hidden="true">${D$4.GROUNDS.site.draw()}</g></svg>`;
+		const y = PIC.y + PIC.h;
+		const lines = tx$2("draw-caption__text", PIC.x, y, "대지와 건물 배치, 1:1200") + (p.lines === "two" ? tx$2("draw-caption__text", PIC.x, y, "점선은 대지 경계, 가운데 사각형이 건물", "data-line=\"2\"") : "");
+		return `<g ${attrs$4("caption", p)} data-mark>${pic}${lines}</g>`;
+	};
+	var title = (p, x = 112, y = 113, no = "1", name = "1층 평면도") => {
+		const s = p["scale-text"] === "true";
+		if (p.form === "firm") return `<g ${attrs$4("view-title", p)} data-mark transform="translate(${x} ${y})"><rect class="draw-view-title__line"/>` + tx$2("draw-view-title__name", 0, 0, name) + tx$2("draw-view-title__number", 0, 0, no, "data-anchor=\"end\"") + (s ? tx$2("draw-view-title__scale", 0, 0, `SCALE : 1/${p.scale}`) : "") + "</g>";
+		return `<g ${attrs$4("view-title", p)} data-mark>` + tx$2("draw-view-title__name", 42, 26, `1층 평면도${s ? `<tspan class="draw-view-title__scale" dx="2">1:${p.scale}</tspan>` : ""}`) + "</g>";
+	};
+	UI.draw.title = title;
+	var labels = {
+		id: "labels",
+		ko: "이름과 글",
+		en: "Names and text",
+		group: "parts",
+		system: "drawing",
+		note: "도면 위의 이름, 범례, 캡션, 도면 제목: 글자 높이는 종이 위 mm",
+		items: [
+			{
+				zoom: 2,
+				wide: true,
+				id: "leader-label",
+				ko: "지시선 이름",
+				en: "Leader label",
+				also: [
+					"지시선",
+					"인출선",
+					"리더"
+				],
+				keywords: [
+					"점과 선으로 가리키는 이름",
+					"도면 속 물건 이름",
+					"45도로 꺾인 선",
+					"상자 없는 이름"
+				],
+				use: "도면 안에 이름을 넣을 자리가 없을 때 선을 끌어내 이름을 달 때.",
+				rules: [
+					"기울어진 부분은 늘 45도이고, 나머지는 가로나 세로다. 지시선끼리 엇갈리지 않는다.",
+					"점은 면과 공간을, 화살표는 모서리와 선을 가리킨다.",
+					"한 도면의 이름들은 같은 세로선에 맞춘다.",
+					"상자나 흰 테두리는 두지 않는다."
+				],
+				diff: { "room-name": "실명은 방 안에 바로 쓰고, 지시선 이름은 밖으로 끌어낸다" },
+				props: {
+					end: ["dot", "arrow"],
+					side: ["right", "left"],
+					medium: ["firm", "deck"],
+					theme: D$4.THEMES
+				},
+				labels: {
+					end: "끝",
+					dot: "점 (면)",
+					arrow: "화살표 (모서리)",
+					side: "이름 쪽",
+					right: "오른쪽",
+					left: "왼쪽",
+					firm: "사무소 CAD",
+					deck: "장표"
+				},
+				parts: {
+					line: "지시선",
+					dot: "끝 점",
+					name: "이름"
+				},
+				tokens: [
+					"draw/size-leader-line",
+					"draw/size-leader-dot",
+					"draw/size-note-dot",
+					"draw/size-deck-k",
+					"draw/text-note",
+					"draw/text-label",
+					"draw/mark-ink",
+					"draw/build-ink",
+					"draw/ink",
+					"draw/paper"
+				],
+				render: (p) => D$4.sheet({
+					ground: "site",
+					view: [
+						108,
+						29,
+						40,
+						20
+					],
+					theme: p.theme,
+					label: "배치도의 지시선 이름"
+				}, leader$1(p))
+			},
+			{
+				zoom: 2,
+				wide: true,
+				id: "room-name",
+				ko: "실명",
+				en: "Room name",
+				also: [
+					"방 이름",
+					"실 이름",
+					"실 번호"
+				],
+				keywords: [
+					"방 안에 쓰는 이름",
+					"면적 둘째 줄",
+					"번호와 목록",
+					"평면도 글자"
+				],
+				use: "평면도에 방 이름을 쓸 때.",
+				rules: ["건물 평면도에서는 방 한가운데의 네모 칸에 실명을 쓰고, 필요하면 칸 아래에 면적을 쓴다.", "1:600보다 작게 줄인 도면에서는 방에 번호만 쓰고 도면 옆에 번호와 이름 목록을 둔다."],
+				diff: { "leader-label": "지시선 이름은 방이 좁을 때 밖으로 끌어낸다" },
+				props: {
+					mode: ["inside", "number"],
+					lines: ["one", "two"],
+					theme: D$4.THEMES
+				},
+				labels: {
+					mode: "쓰는 방식",
+					inside: "방 안에 이름",
+					number: "번호와 목록",
+					lines: "줄 수",
+					one: "이름만",
+					two: "이름과 면적"
+				},
+				parts: {
+					box: "네모 칸",
+					name: "실명",
+					area: "면적",
+					number: "실 번호",
+					list: "번호 목록"
+				},
+				tokens: [
+					"draw/text-room",
+					"draw/text-room-number",
+					"draw/text-dim",
+					"draw/size-room-box",
+					"draw/weight-build-mark",
+					"draw/build-ink",
+					"draw/paper",
+					"draw/ink",
+					"draw/line-secondary"
+				],
+				render: (p) => p.mode === "number" ? D$4.sheet({
+					ground: "site",
+					view: [
+						76,
+						44,
+						86,
+						32
+					],
+					at: [124, 60],
+					theme: p.theme,
+					label: "1:1200 배치도의 실 번호와 목록"
+				}, room(p)) : D$4.sheet({
+					ground: "plan",
+					view: [
+						96,
+						34,
+						52,
+						26
+					],
+					theme: p.theme,
+					label: "평면도의 실명"
+				}, room(p))
+			},
+			{
+				zoom: 1,
+				wide: true,
+				id: "key",
+				ko: "범례",
+				en: "Key",
+				also: [
+					"레전드",
+					"도면 범례",
+					"지도 범례"
+				],
+				keywords: [
+					"색 칩과 이름",
+					"선 종류 설명",
+					"점선은 대지 경계",
+					"도면 옆 설명 상자"
+				],
+				use: "도면에 쓴 색, 선, 기호가 무엇인지 알려 줄 때.",
+				rules: [
+					"범례 하나는 한 덩어리로 둔다.",
+					"도면의 범례와 그래프의 범례를 섞지 않는다.",
+					"도면에 실제로 쓴 것만 넣는다."
+				],
+				props: {
+					rows: [
+						"3",
+						"5",
+						"6"
+					],
+					theme: D$4.THEMES
+				},
+				labels: {
+					rows: "줄 수",
+					5: "5줄 (면, 점선, 선, 기호)",
+					3: "3줄",
+					6: "6줄 (포장면 포함)"
+				},
+				parts: {
+					head: "제목",
+					swatch: "색 칩",
+					mark: "기호 칩",
+					run: "선 칩",
+					text: "이름"
+				},
+				tokens: [
+					"draw/size-swatch-w",
+					"draw/size-swatch-h",
+					"draw/size-key-pitch",
+					"draw/size-key-gap",
+					"draw/text-label",
+					"draw/site",
+					"draw/platform",
+					"draw/planting",
+					"draw/water",
+					"draw/site-edge",
+					"draw/dash-site-w",
+					"draw/dash-site-on",
+					"draw/dash-site-off",
+					"draw/line-cut",
+					"draw/weight-cut",
+					"draw/line-faint",
+					"draw/ink"
+				],
+				render: (p) => D$4.sheet({
+					ground: "site",
+					view: [
+						-14,
+						50,
+						90,
+						45
+					],
+					at: [22, 64],
+					theme: p.theme,
+					label: "배치도 옆 범례"
+				}, key(p, -11, 55))
+			},
+			{
+				zoom: 1,
+				id: "caption",
+				ko: "캡션",
+				en: "Caption",
+				also: ["그림 설명", "사진 설명"],
+				keywords: [
+					"그림 아래 글",
+					"왼쪽 맞춤 설명",
+					"이름표 크기 글자"
+				],
+				use: "그림이나 도면 아래에 무엇인지 적을 때.",
+				rules: ["그림 아래 가장자리에서 조금 띄우고, 그림 왼쪽 끝에 맞춘다."],
+				diff: { "view-title": "도면 제목은 도면 이름과 축척, 캡션은 그림에 대한 설명" },
+				props: {
+					lines: ["one", "two"],
+					theme: D$4.THEMES
+				},
+				labels: {
+					lines: "줄 수",
+					one: "한 줄",
+					two: "두 줄"
+				},
+				parts: {
+					pic: "그림",
+					text: "캡션 글"
+				},
+				tokens: [
+					"draw/text-label",
+					"draw/size-caption-gap",
+					"draw/ink",
+					"draw/paper"
+				],
+				render: (p) => D$4.sheet({
+					ground: "none",
+					view: [
+						0,
+						0,
+						64,
+						32
+					],
+					theme: p.theme,
+					label: "그림과 캡션"
+				}, caption(p))
+			},
+			{
+				zoom: 2,
+				wide: true,
+				id: "view-title",
+				ko: "도면 제목",
+				en: "View title",
+				also: [
+					"도면명",
+					"도면 이름",
+					"타이틀"
+				],
+				keywords: [
+					"도면 이름과 축척",
+					"도면 번호",
+					"오른쪽 아래 제목",
+					"SCALE 글자"
+				],
+				use: "도면마다 이름과 축척을 달 때.",
+				rules: ["장표에서는 도면 위 가장자리에 이름과 작은 축척 글자를 쓴다.", "사무소 CAD 도면에서는 오른쪽 아래 선 위에 이름, 왼쪽에 번호, 아래에 SCALE : 1/n을 쓴다. 이때 축척 막대는 두지 않는다."],
+				diff: { caption: "캡션은 그림 설명, 도면 제목은 이름과 축척" },
+				props: {
+					form: ["deck", "firm"],
+					size: ["sheet", "detail"],
+					scale: [
+						"300",
+						"100",
+						"20",
+						"1200"
+					],
+					"scale-text": ["true", "false"],
+					theme: D$4.THEMES
+				},
+				labels: {
+					form: "형식",
+					deck: "장표 (도면 위)",
+					firm: "사무소 CAD (오른쪽 아래)",
+					size: "크기 (사무소 CAD)",
+					sheet: "한 장에 하나",
+					detail: "여러 상세 중 하나",
+					20: "1:20",
+					"scale-text": "축척 글자",
+					true: "있음",
+					false: "없음",
+					1200: "1:1200",
+					300: "1:300",
+					100: "1:100"
+				},
+				parts: {
+					name: "도면 이름",
+					number: "도면 번호",
+					line: "제목 선",
+					scale: "축척 글자"
+				},
+				tokens: [
+					"draw/text-title",
+					"draw/text-number",
+					"draw/text-title-detail",
+					"draw/text-number-detail",
+					"draw/text-scale",
+					"draw/text-title-deck",
+					"draw/text-scale-deck",
+					"draw/size-title-line",
+					"draw/size-title-line-detail",
+					"draw/weight-build-mark",
+					"draw/build-ink",
+					"draw/ink"
+				],
+				render: (p) => p.form === "firm" ? D$4.sheet({
+					ground: "plan",
+					view: [
+						102,
+						94,
+						66,
+						29
+					],
+					theme: p.theme,
+					scale: p.scale,
+					label: "평면도 오른쪽 아래의 도면 제목"
+				}, title(p)) : D$4.sheet({
+					ground: "plan",
+					view: [
+						34,
+						14,
+						64,
+						32
+					],
+					at: [66, 28],
+					theme: p.theme,
+					scale: p.scale,
+					label: "평면도 위의 도면 제목"
+				}, title(p))
+			}
+		]
+	};
+	UI.draw.key = key;
+	UI.draw.leader = (p, d, dot) => `<g ${attrs$4("leader-label", p)} data-mark><path class="draw-leader-label__line" d="${d}"/>` + (dot ? `<circle class="draw-leader-label__dot" cx="${D$4.f(dot[0])}" cy="${D$4.f(dot[1])}"/>` : "") + "</g>";
 	// src/lib/drawing/building.ts
-	var f$1 = UI.draw.f;
+	var f$5 = UI.draw.f;
 	var LINES = {
 		cut: {
 			ko: "잘린 선",
 			weight: "cut",
-			colour: "line-cut",
+			colour: "build-ink",
 			means: "자른 자리의 벽, 바닥, 지반"
 		},
 		part: {
 			ko: "얇은 부재",
 			weight: "part",
-			colour: "line-cut",
+			colour: "build-ink",
 			means: "잘린 철골, 유리, 판"
 		},
 		seen: {
 			ko: "보이는 선",
 			weight: "seen",
-			colour: "line-cut",
+			colour: "build-ink",
 			means: "자른 자리 너머로 보이는 것"
 		},
 		furniture: {
 			ko: "가구",
 			weight: "thin",
-			colour: "line-cut",
+			colour: "build-ink",
 			means: "가구, 붙박이"
 		},
 		swing: {
 			ko: "여닫는 자리",
 			weight: "thin",
-			colour: "line-cut",
+			colour: "build-ink",
 			dash: "0.9 0.5",
 			means: "문이 열리며 지나는 자리"
 		},
 		context: {
 			ko: "주변",
 			weight: "context",
-			colour: "line-faint",
+			colour: "build-grey",
 			means: "옆 건물, 길, 포장"
 		},
 		site: {
 			ko: "대지 경계선",
 			weight: "site",
-			colour: "line-faint",
+			colour: "build-grey",
 			dash: "9 1.1 1.1 1.1 1.1 1.1",
 			means: "대지의 끝"
 		},
 		axis: {
 			ko: "중심선",
 			weight: "context",
-			colour: "line-faint",
+			colour: "build-grey",
 			dash: "6 1 1 1",
 			means: "기둥 줄과 벽의 가운데"
 		},
 		above: {
 			ko: "위에 있는 것",
 			weight: "context",
-			colour: "line-secondary",
+			colour: "build-over",
 			dash: "1.5 0.8",
 			means: "자른 자리보다 위에 있는 보"
 		},
 		hidden: {
 			ko: "숨은 선",
 			weight: "context",
-			colour: "line-secondary",
+			colour: "build-over",
 			dash: "1 0.6",
 			means: "다른 것에 가려진 것"
 		},
@@ -25623,7 +24470,7 @@
 			ko: "철거할 것",
 			weight: "removed",
 			colour: "line-removed",
-			dash: "1.2 0.7",
+			dash: "2.4 0.7 0.5 0.7 0.5 0.7",
 			means: "지금 있지만 없앨 것"
 		}
 	};
@@ -25632,7 +24479,7 @@
 		const t = LINES[type];
 		return `<path class="draw-build-ln" d="${d}" style="--_w:var(--draw-weight-build-${t.weight});--_c:var(--draw-${t.colour})"${t.dash ? ` stroke-dasharray="${t.dash}"` : ""}${extra ? " " + extra : ""}/>`;
 	};
-	var pathOf = (pts, close = true) => "M" + pts.map(([x, y]) => `${f$1(x)} ${f$1(y)}`).join("L") + (close ? "Z" : "");
+	var pathOf = (pts, close = true) => "M" + pts.map(([x, y]) => `${f$5(x)} ${f$5(y)}`).join("L") + (close ? "Z" : "");
 	/** How a material is drawn per scale band, as the distance of its strokes on paper, mm. 0: a plain grey fill, since the
 	pattern would close up. A scale takes the band at or above it: 1/10 that of 1/20, 1/50 that of 1/100. */
 	var HATCH = {
@@ -25697,9 +24544,9 @@
 		}
 		return t0 < t1 ? pathOf([[a[0] + dx * t0, a[1] + dy * t0], [a[0] + dx * t1, a[1] + dy * t1]], false) : "";
 	};
-	var seq = 0;
+	var seq$1 = 0;
 	/** A material inside an area (paper mm): the fill and the strokes, without the cut line round it. */
-	var hatch = (material, pts, scale) => {
+	var hatch$1 = (material, pts, scale) => {
 		const step = HATCH[material][band(scale)];
 		const area = `<path class="draw-build-area" data-fill="${step ? material === "earth" || material === "insulation" ? "none" : material : "solid"}" d="${pathOf(pts)}"/>`;
 		if (!step) return area;
@@ -25760,23 +24607,22 @@
 			const [sx, rise] = [x + k * step * .16, (i + j) % 2 ? step * .32 : -step * .32];
 			d += stroke([sx, y], [sx + step * .32, y + rise], limits);
 		}
-		const id = `draw-build-clip-${++seq}`;
+		const id = `draw-build-clip-${++seq$1}`;
 		return `${area}<clipPath id="${id}"><path d="${pathOf(pts)}"/></clipPath><path class="draw-build-hatch" clip-path="url(#${id})" d="${d}"/>`;
 	};
 	var ARROW = {
 		long: 1.5,
 		half: .4
 	};
-	var DOT = .42;
 	/** One leader with its note, the words at `x`. */
 	var leader = (side, x, { at, y, text, end }) => {
 		const pts = bend(at, [x, y], side);
 		const [a, b] = [pts[0], pts[1]];
 		const way = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
-		const tip = end === "dot" ? `<circle class="draw-note__dot" cx="${f$1(a[0])}" cy="${f$1(a[1])}" r="${DOT}"/>` : `<path class="draw-note__line" d="M${ARROW.long} ${-ARROW.half}L0 0L${ARROW.long} ${ARROW.half}" transform="translate(${f$1(a[0])} ${f$1(a[1])}) rotate(${f$1(way)})"/>`;
+		const tip = end === "dot" ? `<circle class="draw-note__dot" cx="${f$5(a[0])}" cy="${f$5(a[1])}"/>` : `<path class="draw-note__line" d="M${ARROW.long} ${-ARROW.half}L0 0L${ARROW.long} ${ARROW.half}" transform="translate(${f$5(a[0])} ${f$5(a[1])}) rotate(${f$5(way)})"/>`;
 		const k = side === "start" ? 1 : -1;
-		const words = text.split("\n").map((s, i) => `<tspan x="${f$1(x + k * .9)}" dy="${i ? "1.4em" : "0.34em"}">${s}</tspan>`).join("");
-		return `<path class="draw-note__line" d="${pathOf(pts, false)}"/>${tip}<text class="draw-tx draw-note__text" y="${f$1(y)}"${side === "end" ? " data-anchor=\"end\"" : ""}>${words}</text>`;
+		const words = text.split("\n").map((s, i) => `<tspan x="${f$5(x + k * .9)}" dy="${i ? "1.4em" : "0.34em"}">${s}</tspan>`).join("");
+		return `<path class="draw-note__line" d="${pathOf(pts, false)}"/>${tip}<text class="draw-tx draw-note__text" y="${f$5(y)}"${side === "end" ? " data-anchor=\"end\"" : ""}>${words}</text>`;
 	};
 	/** A column of notes. It refuses one that breaks the office's rules, so a drawing that shows is a drawing that passes. */
 	var leaders = (side, x, notes) => {
@@ -25866,27 +24712,27 @@
 	var detail = (scale, o = {}) => {
 		const [x0, y0, x1, y1] = o.window ?? DETAIL_WINDOW;
 		const at = (x, y) => [(x - x0) / scale, (y1 - y) / scale];
-		const draw = o.draw ?? ((pts, material, type) => (material ? hatch(material, pts, scale) : `<path class="draw-build-area" d="${pathOf(pts)}"/>`) + (type ? line(pathOf(pts), type) : ""));
-		const id = `draw-build-clip-${++seq}`;
+		const draw = o.draw ?? ((pts, material, type) => (material ? hatch$1(material, pts, scale) : `<path class="draw-build-area" d="${pathOf(pts)}"/>`) + (type ? line(pathOf(pts), type) : ""));
+		const id = `draw-build-clip-${++seq$1}`;
 		const body = DETAIL.map(([pts, material, type]) => draw(pts.map(([x, y]) => at(x, y)), material, type)).join("") + draw([at(-620, -20), at(-120, -20)], "", "cut");
 		return {
 			at,
 			w: (x1 - x0) / scale,
 			h: (y1 - y0) / scale,
-			svg: `<clipPath id="${id}"><rect width="${f$1((x1 - x0) / scale)}" height="${f$1((y1 - y0) / scale)}"/></clipPath><g clip-path="url(#${id})">${body}</g>`
+			svg: `<clipPath id="${id}"><rect width="${f$5((x1 - x0) / scale)}" height="${f$5((y1 - y0) / scale)}"/></clipPath><g clip-path="url(#${id})">${body}</g>`
 		};
 	};
 	/** The break: the drawing goes on, a piece is left out. */
 	var breakLine = (x0, x1, y) => {
 		const c = (x0 + x1) / 2;
-		return line(`M${f$1(x0)} ${f$1(y)}H${f$1(c - .8)}L${f$1(c - .3)} ${f$1(y - 1.6)}L${f$1(c + .3)} ${f$1(y + 1.6)}L${f$1(c + .8)} ${f$1(y)}H${f$1(x1)}`, "furniture");
+		return line(`M${f$5(x0)} ${f$5(y)}H${f$5(c - .8)}L${f$5(c - .3)} ${f$5(y - 1.6)}L${f$5(c + .3)} ${f$5(y + 1.6)}L${f$5(c + .8)} ${f$5(y)}H${f$5(x1)}`, "furniture");
 	};
 	var building$1 = {
 		LINES,
 		HATCH,
 		band,
 		line,
-		hatch,
+		hatch: hatch$1,
 		leader,
 		leaders,
 		detail,
@@ -25895,6 +24741,1594 @@
 	};
 	UI.draw.building = building$1;
 	UI.draw.rules = rules_exports;
+	// src/lib/drawing/topics/frames.ts
+	var { attrs: attrs$3 } = UI;
+	var D$3 = UI.draw;
+	var f$4 = D$3.f;
+	/** Whose sheet it is: the name in DRAWN BY and the mark in the first cell, on light and on dark paper. A project with
+	another office sets its own: Object.assign(UI.draw.office, { name, ink, white }). */
+	D$3.office = {
+		name: "삶것",
+		ink: "/images/brand/mark-ink.png",
+		white: "/images/brand/mark-white.png"
+	};
+	var PAPER = {
+		a3: [420, 297],
+		a2: [594, 420],
+		a1: [841, 594]
+	};
+	var MARGIN = 10;
+	var BIND = 20;
+	var STRIP_V = 45;
+	var STRIP_H = 26;
+	var frameOf = (W, H, form) => {
+		const fr = {
+			x0: BIND,
+			y0: MARGIN,
+			x1: W - MARGIN,
+			y1: H - MARGIN
+		};
+		return {
+			W,
+			H,
+			fr,
+			field: form === "vertical" ? {
+				...fr,
+				x1: fr.x1 - STRIP_V
+			} : {
+				...fr,
+				y1: fr.y1 - STRIP_H
+			}
+		};
+	};
+	var FIELDS = {
+		note: ["NOTE", ""],
+		project: ["PROJECT TITLE", "○○ 신축 공사"],
+		name: ["DRAWING TITLE", "1층 평면도"],
+		drawn: ["DRAWN BY", () => D$3.office.name],
+		scale: ["SCALE", "1/100 (A3)"],
+		sheets: ["SHEETS", "11"],
+		date: ["DATE", "2026.12"],
+		place: ["LOCATION", "○○시 ○○동"],
+		number: ["DRAWING NO.", "01"]
+	};
+	var NOTES = ["치수 단위 : mm", "지시선 끝 : 점은 면과 재료,\n화살표는 모서리와 선"];
+	var REVISIONS = 7;
+	var stripCells = (x, y0, y1) => {
+		const foot = (d) => y1 - d;
+		const row = (d, h, key) => [
+			x,
+			foot(d),
+			STRIP_V,
+			h,
+			key
+		];
+		return [
+			[
+				x,
+				y0,
+				STRIP_V,
+				23.6,
+				"mark"
+			],
+			[
+				x,
+				y0 + 23.6,
+				STRIP_V,
+				15.4,
+				"office"
+			],
+			[
+				x,
+				y0 + 39,
+				STRIP_V,
+				foot(95.8) - y0 - 39,
+				"note"
+			],
+			row(95.8, 48, "revisions"),
+			row(47.8, 18.1, "project"),
+			row(29.7, 5.9, "name"),
+			[
+				x,
+				foot(23.8),
+				22.5,
+				5.9,
+				"drawn"
+			],
+			[
+				x + 22.5,
+				foot(23.8),
+				22.5,
+				5.9,
+				"scale"
+			],
+			[
+				x,
+				foot(17.9),
+				22.5,
+				5.9,
+				"sheets"
+			],
+			[
+				x + 22.5,
+				foot(17.9),
+				22.5,
+				5.9,
+				"date"
+			],
+			row(12, 6, "place"),
+			row(6, 6, "number")
+		];
+	};
+	var bandCells = (xr, yb) => {
+		const [s, t] = [xr - 203, yb - STRIP_H];
+		return [
+			[
+				s,
+				t,
+				22,
+				26,
+				"mark"
+			],
+			[
+				s + 22,
+				t,
+				50,
+				26,
+				"project"
+			],
+			[
+				s + 72,
+				t,
+				45,
+				26,
+				"name"
+			],
+			[
+				s + 117,
+				t,
+				30,
+				26,
+				"number"
+			],
+			[
+				s + 147,
+				t,
+				28,
+				13,
+				"scale"
+			],
+			[
+				s + 147,
+				t + 13,
+				28,
+				13,
+				"date"
+			],
+			[
+				s + 175,
+				t,
+				28,
+				13,
+				"drawn"
+			],
+			[
+				s + 175,
+				t + 13,
+				28,
+				13,
+				"sheets"
+			]
+		];
+	};
+	var ems = (s) => [...s].reduce((n, ch) => n + (/[ㄱ-힣○]/.test(ch) ? 1 : ch === " " ? .3 : .58), 0);
+	var blockBody = (cells, mode, cls, p) => cells.map(([x, y, w, h, k]) => {
+		const cell = `<path class="${cls}__cell" d="${D$3.rect(f$4(x), f$4(y), f$4(w), f$4(h))}"/>`;
+		if (k === "mark") {
+			const src = p.theme === "deck-dark" ? D$3.office.white : D$3.office.ink;
+			const size = Math.min(w, h) - 4;
+			return cell + (p.mark === "empty" ? "" : `<image class="${cls}__mark" href="${src}" x="${f$4(x + 2)}" y="${f$4(y + (h - size) / 2)}" width="${f$4(size)}" height="${f$4(size)}"/>`);
+		}
+		if (k === "office") return cell;
+		if (k === "revisions") return `<g transform="translate(${f$4(x)} ${f$4(y)})">${D$3.revision({
+			rows: REVISIONS,
+			bars: String(mode === "bars")
+		})}</g>`;
+		const [label, given] = FIELDS[k];
+		const value = typeof given === "function" ? given() : given;
+		const kind = k === "project" ? "project" : "value";
+		const low = h < 7;
+		const lx = f$4(x + .9), ly = f$4(y + (low ? 2 : 2.4));
+		const [vx, vy, anchor] = low ? [
+			f$4(x + w - 1.5),
+			f$4(y + h - 1.4),
+			"end"
+		] : [
+			f$4(x + w / 2),
+			f$4(y + h / 2 + 1.6),
+			"middle"
+		];
+		if (mode === "bars") return cell + `<rect class="${cls}__bar" data-t="label" x="${lx}" y="${ly}" style="--_em:${f$4(ems(label))}"/>` + (value ? `<rect class="${cls}__bar" data-t="${kind}" data-anchor="${anchor}" x="${vx}" y="${vy}" style="--_em:${f$4(ems(value))}"/>` : "");
+		let notes = "";
+		if (k === "note") {
+			let row = 0;
+			notes = NOTES.map((n, i) => n.split("\n").map((s, j) => {
+				const ty = f$4(y + 7.4 + 2.9 * row++ + .4 * i);
+				return (j ? "" : `<text class="draw-tx ${cls}__note" x="${f$4(x + 1.6)}" y="${ty}">${i + 1}.</text>`) + `<text class="draw-tx ${cls}__note" x="${f$4(x + 4.4)}" y="${ty}">${s}</text>`;
+			}).join("")).join("");
+		}
+		return cell + `<text class="draw-tx ${cls}__label" x="${lx}" y="${ly}">${label}</text>` + (value ? `<text class="draw-tx ${cls}__${kind}" data-anchor="${anchor}" x="${vx}" y="${vy}">${value}</text>` : "") + notes;
+	}).join("");
+	var zpx = (view) => +UI.draw.zoomNow ? +UI.draw.zoomNow * D$3.PX : Math.min(535 / view[2], 184 / view[3]);
+	var titleBlock = (p) => {
+		const form = p.orientation === "horizontal" ? "horizontal" : "vertical";
+		const { fr, field } = frameOf(420, 297, form);
+		const part = form === "vertical" ? p.part || "fields" : "band";
+		const all = form === "vertical" ? stripCells(field.x1, fr.y0, fr.y1) : bandCells(fr.x1, fr.y1);
+		const HEAD = ["mark", "office"];
+		const cells = all.filter(([, , , , k]) => part === "fields" ? ![
+			...HEAD,
+			"note",
+			"revisions"
+		].includes(k) : part === "head" ? HEAD.includes(k) : true);
+		if (part === "head") cells.push([
+			field.x1,
+			fr.y0 + 39,
+			STRIP_V,
+			26,
+			"note"
+		]);
+		const view = {
+			fields: [
+				358,
+				234,
+				64,
+				56
+			],
+			head: [
+				358,
+				6,
+				64,
+				72
+			],
+			whole: [
+				355,
+				4,
+				66,
+				289
+			],
+			band: [
+				203,
+				257,
+				220,
+				34
+			]
+		}[part];
+		const sep = form === "vertical" ? `M${field.x1} ${fr.y0}V${fr.y1}` : `M${fr.x0} ${field.y1}H${fr.x1}`;
+		const ctx = `<g class="draw-title-block__context" style="--_zpx:${f$4(zpx(view))}"><path class="draw-frame__edge" d="${D$3.rect(0, 0, 420, 297)}"/><path class="draw-frame__line" d="${D$3.rect(fr.x0, fr.y0, fr.x1 - fr.x0, fr.y1 - fr.y0)}${sep}"/></g>`;
+		return D$3.sheet({
+			ground: "none",
+			view,
+			theme: p.theme,
+			label: "A3 도면의 표제란"
+		}, ctx + `<g ${attrs$3("title-block", p)} data-mark>${blockBody(cells, "text", "draw-title-block", p)}</g>`);
+	};
+	var sheetFrame = (p) => {
+		const [a, b] = PAPER[p.paper] || PAPER.a3;
+		const [W, H] = p.orientation === "portrait" ? [b, a] : [a, b];
+		const form = p.orientation === "portrait" ? "horizontal" : "vertical";
+		const { fr, field } = frameOf(W, H, form);
+		const m = H * .03, view = [
+			-m,
+			-m,
+			W + 2 * m,
+			H + 2 * m
+		];
+		const sep = form === "vertical" ? `M${field.x1} ${fr.y0}V${fr.y1}` : `M${fr.x0} ${field.y1}H${fr.x1}`;
+		const cells = form === "vertical" ? stripCells(field.x1, fr.y0, fr.y1) : bandCells(fr.x1, fr.y1);
+		const body = `<path class="draw-frame__edge" d="${D$3.rect(0, 0, W, H)}"/><path class="draw-frame__line" d="${D$3.rect(fr.x0, fr.y0, fr.x1 - fr.x0, fr.y1 - fr.y0)}${sep}"/><g class="draw-sheet-frame__block">${blockBody(cells, "bars", "draw-sheet-frame", p)}</g>`;
+		return D$3.sheet({
+			ground: "none",
+			view,
+			theme: p.theme,
+			label: `${p.paper.toUpperCase()} 도면 한 장`
+		}, `<g ${attrs$3("sheet-frame", p)} data-mark style="--_zpx:${f$4(zpx(view))}">${body}</g>`);
+	};
+	var TIERS = [
+		["cut", "벽, 구조"],
+		["outline", "윤곽"],
+		["opening", "창, 문"],
+		["mark", "기호, 그리드"],
+		["elevation", "입면"],
+		["grey", "회색 펜"],
+		["faint", "길, 5 m 등고선"],
+		["hair", "1 m 등고선, 주차"]
+	];
+	var PENS = [
+		"cut",
+		"part",
+		"seen",
+		"furniture",
+		"context",
+		"axis",
+		"above",
+		"hidden"
+	];
+	var BOX = [
+		2,
+		2,
+		100,
+		46
+	];
+	var DB_VIEW = [
+		0,
+		0,
+		150,
+		50
+	];
+	var PLOT = {
+		300: {
+			ground: "plan",
+			c: [100, 70]
+		},
+		1200: {
+			ground: "site",
+			c: [105, 60]
+		},
+		5e3: {
+			ground: "site",
+			c: [108, 58]
+		}
+	};
+	var role$1 = (n, d) => {
+		try {
+			const v = parseFloat(getComputedStyle(roleHost()).getPropertyValue(n));
+			return isNaN(v) ? d : v;
+		} catch (e) {
+			return d;
+		}
+	};
+	var BASE_W = {
+		cut: .3,
+		outline: .25,
+		opening: .18,
+		mark: .13,
+		elevation: .12,
+		grey: .06,
+		faint: .02,
+		hair: .01
+	};
+	var baseOf = (t) => role$1("--draw-weight-" + t, BASE_W[t]);
+	var drawingBox = (p) => {
+		const s = +p.scale || 1200, R = p.rule === "a" ? "A" : "B";
+		const pl = PLOT[s] || PLOT[1200], gr = D$3.GROUNDS[pl.ground];
+		const g = gr.scale / s;
+		const [bx, by, bw, bh] = BOX, vw = bw / g, vh = bh / g;
+		const rot = p.rotation === "90" ? ` transform="rotate(-90 ${pl.c[0]} ${pl.c[1]})"` : "";
+		const plot = `<svg class="draw-drawing-box__plot" x="${bx}" y="${by}" width="${bw}" height="${bh}" viewBox="${f$4(pl.c[0] - vw / 2)} ${f$4(pl.c[1] - vh / 2)} ${f$4(vw)} ${f$4(vh)}" style="--_g:${f$4(g)}"><g class="draw-ground"${rot}>${gr.draw()}</g></svg>`;
+		const arrow = D$3.north({
+			form: "deck",
+			letter: "false",
+			rotation: p.rotation === "90" ? "0" : "90",
+			theme: p.theme
+		}, bx + bw - 6.5, by + 6.5);
+		const k = D$3.penK(s, R);
+		const own = s <= 300;
+		const note = own ? `<text class="draw-tx draw-drawing-box__note" x="108" y="6">1:${s}</text><text class="draw-tx draw-drawing-box__note" x="108" y="10.6">건물 도면의 펜</text>` : `<text class="draw-tx draw-drawing-box__note" x="108" y="6">1:${s} · 규칙 ${R}</text><text class="draw-tx draw-drawing-box__note" x="108" y="10.6">펜 ×${k}${s === D$3.BASE ? " (A = B)" : ""}</text>`;
+		const ladder = own ? PENS.map((t, i) => building$1.line(`M108 ${f$4(16 + i * 4.3)}H148`, t)).join("") : TIERS.map(([t], i) => D$3.line(`M108 ${f$4(16 + i * 4.3)}H148`, t)).join("");
+		return `<g ${attrs$3("drawing-box", p)} data-mark>${plot}<path class="draw-drawing-box__edge" d="${D$3.rect(bx, by, bw, bh)}"/>${arrow}${note}<g class="draw-drawing-box__ladder">${ladder}</g></g>`;
+	};
+	var frames = {
+		id: "frames",
+		ko: "도면의 틀",
+		en: "Sheet and frame",
+		group: "parts",
+		system: "drawing",
+		note: "도면 한 장의 종이, 여백, 도곽선, 표제란, 그리고 도면을 담는 상자와 축척별 펜 굵기",
+		items: [
+			{
+				zoom: 1.95,
+				wide: true,
+				id: "title-block",
+				ko: "도곽 표제란",
+				en: "Title block",
+				also: [
+					"표제란",
+					"타이틀 블록",
+					"도곽"
+				],
+				keywords: [
+					"프로젝트 이름과 도면 번호",
+					"오른쪽 띠",
+					"아래쪽 띠",
+					"NOTE",
+					"DRAWN BY",
+					"사무소 마크 자리"
+				],
+				use: "사무소 CAD 도면 한 장에 표제란을 달 때.",
+				rules: [
+					"세로형은 오른쪽 세로 띠, 가로형은 아래 가로 띠다.",
+					"DRAWN BY 칸에는 사무소 이름만 쓴다. 사람 이름은 어느 칸에도 넣지 않는다.",
+					"첫 칸에는 사무소 마크를 둔다. 프로젝트에서 다른 마크로 바꿀 수 있다."
+				],
+				diff: { "sheet-frame": "표제란은 칸과 글자, 도면 틀은 종이 한 장 전체" },
+				props: {
+					orientation: ["vertical", "horizontal"],
+					part: [
+						"fields",
+						"head",
+						"whole"
+					],
+					mark: ["office", "empty"],
+					theme: D$3.THEMES
+				},
+				labels: {
+					orientation: "띠 방향",
+					vertical: "세로형 (오른쪽 띠)",
+					horizontal: "가로형 (아래 띠)",
+					part: "보이는 부분 (세로형)",
+					fields: "아래 칸들",
+					head: "마크와 NOTE",
+					whole: "띠 전체",
+					mark: "마크 칸",
+					office: "사무소 마크",
+					empty: "비움"
+				},
+				parts: {
+					cell: "칸 선",
+					label: "항목 이름",
+					value: "값",
+					project: "프로젝트 이름",
+					note: "주기",
+					mark: "사무소 마크"
+				},
+				tokens: [
+					"draw/weight-frame",
+					"draw/weight-cell",
+					"draw/weight-build-mark",
+					"draw/text-tb-label",
+					"draw/text-tb-note",
+					"draw/text-tb-value",
+					"draw/text-tb-project",
+					"draw/build-ink",
+					"draw/line-faint",
+					"draw/paper"
+				],
+				render: titleBlock
+			},
+			{
+				zoom: .25,
+				wide: true,
+				id: "sheet-frame",
+				ko: "도면 틀",
+				en: "Sheet frame",
+				also: [
+					"도곽",
+					"도면 테두리",
+					"시트"
+				],
+				keywords: [
+					"종이와 여백",
+					"도곽선",
+					"도면 영역",
+					"표제란 띠",
+					"A3 A2 A1"
+				],
+				use: "도면 한 장 전체(종이, 여백, 도곽선, 표제란)를 잡을 때.",
+				rules: ["왼쪽 철하는 쪽 여백을 더 넓게 둔다.", "화면에서 종이를 작게 보이면 도곽선이 사라지므로, 화면용은 1 px보다 가늘어지지 않게 긋는다."],
+				diff: {
+					"title-block": "도면 틀은 종이 한 장 전체, 표제란은 그 안의 칸과 글자",
+					"drawing-box": "도면 상자는 장표 위에 CAD 출력을 담는 상자"
+				},
+				props: {
+					paper: [
+						"a3",
+						"a2",
+						"a1"
+					],
+					orientation: ["landscape", "portrait"],
+					medium: ["screen", "print"],
+					theme: D$3.THEMES
+				},
+				labels: {
+					paper: "종이",
+					a3: "A3 (420 x 297)",
+					a2: "A2 (594 x 420)",
+					a1: "A1 (841 x 594)",
+					orientation: "종이 방향",
+					landscape: "가로 (표제란 오른쪽)",
+					portrait: "세로 (표제란 아래)",
+					screen: "화면 (적어도 1 px)",
+					print: "인쇄 (0.191 mm)"
+				},
+				parts: {
+					edge: "종이 가장자리",
+					line: "도곽선",
+					bar: "글자 자리 (회색 막대)",
+					cell: "표제란 칸",
+					mark: "사무소 마크"
+				},
+				tokens: [
+					"draw/paper",
+					"draw/weight-frame",
+					"draw/weight-cell",
+					"draw/weight-build-mark",
+					"draw/build-ink",
+					"draw/build-grey",
+					"draw/line-faint"
+				],
+				render: sheetFrame
+			},
+			{
+				zoom: .95,
+				wide: true,
+				id: "drawing-box",
+				ko: "도면 상자",
+				en: "Drawing box",
+				also: [
+					"CAD 도면 상자",
+					"도면 칸",
+					"플롯 상자"
+				],
+				keywords: [
+					"CAD 출력을 상자에",
+					"축척대로 놓기",
+					"펜 굵기 표",
+					"흐린 배경 도면",
+					"90도 돌리기"
+				],
+				use: "장표나 피그마 상자에 CAD 출력을 축척 그대로 넣을 때.",
+				rules: [
+					"상자 크기는 출력 종이 크기와 같다.",
+					"1:1200부터는 펜 굵기를 축척에 따라 정하고, 정한 범위보다 가늘거나 굵게 하지 않는다. 펜 표는 수치에 있다.",
+					"1:300과 그보다 큰 건물 도면은 축척이 바뀌어도 같은 펜을 쓴다.",
+					"페이지의 주인공이 아닌 도면은 흐린 펜으로 배경처럼 넣는다.",
+					"CAD의 +x가 북쪽이면 90도 돌려 북쪽을 위로 둔다."
+				],
+				diff: { "sheet-frame": "도면 틀은 CAD 도면 한 장, 도면 상자는 장표 위에 그 출력을 담는 칸" },
+				props: {
+					scale: [
+						"1200",
+						"300",
+						"5000"
+					],
+					rule: ["b", "a"],
+					focus: ["bright", "faint"],
+					rotation: ["0", "90"],
+					theme: D$3.THEMES
+				},
+				labels: {
+					rule: "펜 규칙",
+					b: "B (제곱근, 기본)",
+					a: "A (비례)",
+					focus: "보이기",
+					bright: "선명 (주인공 도면)",
+					faint: "흐림 (배경 도면)",
+					rotation: "회전",
+					0: "그대로",
+					90: "90° (CAD +x 를 위로)",
+					1200: "1:1200",
+					300: "1:300",
+					5e3: "1:5000"
+				},
+				parts: {
+					plot: "CAD 출력",
+					edge: "상자 테두리",
+					note: "축척과 규칙",
+					ladder: "펜 굵기 사다리"
+				},
+				tokens: [
+					"draw/weight-cut",
+					"draw/weight-outline",
+					"draw/weight-opening",
+					"draw/weight-mark",
+					"draw/weight-elevation",
+					"draw/weight-grey",
+					"draw/weight-faint",
+					"draw/weight-hair",
+					"draw/weight-floor",
+					"draw/weight-cap",
+					"draw/line-cut",
+					"draw/line-faint",
+					"draw/text-label",
+					"draw/size-north-deck",
+					"draw/mark-ink",
+					"draw/ink"
+				],
+				spec: (p) => {
+					const s = +p.scale || 1200, R = p.rule === "a" ? "A" : "B";
+					if (s <= 300) return [["축척", `1:${s}`]].concat(PENS.map((t) => {
+						const { ko, weight } = building$1.LINES[t];
+						return [ko, `${role$1("--draw-weight-build-" + weight, .127)} mm`];
+					}));
+					return [
+						["축척", `1:${s}`],
+						["규칙", R === "A" ? "A: 굵기 x 1200/n" : "B: 굵기 x √(1200/n)"],
+						["배수", `×${D$3.penK(s, R)}`]
+					].concat(TIERS.map(([t, ko]) => {
+						const b = baseOf(t), w = D$3.pen(b, s, R), raw = Math.round(b * (R === "A" ? D$3.BASE / s : Math.sqrt(D$3.BASE / s)) * 1e3) / 1e3;
+						return [`${ko} (${t})`, `${w.toFixed(3).replace(/0$/, "")} mm` + (w !== raw ? w > raw ? "  (최소값)" : "  (최대값)" : "")];
+					}));
+				},
+				render: (p) => D$3.sheet({
+					ground: "none",
+					view: DB_VIEW,
+					theme: p.theme,
+					scale: +p.scale,
+					rule: p.rule === "a" ? "A" : "B",
+					label: "장표 위 도면 상자와 펜 굵기"
+				}, drawingBox(p))
+			}
+		]
+	};
+	// src/lib/drawing/cad-marks.ts
+	var f$3 = UI.draw.f;
+	var tx$1 = (cls, x, y, s, more = "") => `<text class="draw-tx ${cls}" x="${f$3(x)}" y="${f$3(y)}"${more ? " " + more : ""}>${s}</text>`;
+	var MID = "data-anchor=\"middle\"";
+	var dimension$1 = (at, { line, from, past, values }) => `<path class="draw-dimension__ext" d="${at.map((x) => `M${f$3(x)} ${f$3(from)}V${f$3(line + past)}`).join("")}"/><path class="draw-dimension__line" d="M${f$3(at[0])} ${f$3(line)}H${f$3(at.at(-1))}"/>` + at.map((x) => `<g transform="translate(${f$3(x)} ${f$3(line)})"><rect class="draw-dimension__tick"/></g>`).join("") + values.map((v, i) => tx$1("draw-dimension__text", (at[i] + at[i + 1]) / 2, line, Math.round(v), MID)).join("");
+	var vertical = (svg, x) => `<g transform="translate(${f$3(x)} 0) rotate(-90)">${svg}</g>`;
+	/** ±0, +4200, -150: no comma, as a dimension */
+	var signed = (n) => n === 0 ? "±0" : (n > 0 ? "+" : "-") + Math.abs(Math.round(n));
+	var level$1 = (x, y, name, height) => `<g class="draw-level-mark__one" data-view="section" transform="translate(${f$3(x)} ${f$3(y)})"><rect class="draw-level-mark__line"/><path class="draw-level-mark__tri" d="M-1 -1.7H1L0 0Z"/>` + tx$1("draw-level-mark__name", 0, 0, name) + tx$1("draw-level-mark__height", 0, 0, signed(height)) + "</g>";
+	var planLevel = (x, y, finished, structural) => `<g class="draw-level-mark__one" data-view="plan" transform="translate(${f$3(x)} ${f$3(y)})"><rect class="draw-level-mark__line"/><path class="draw-level-mark__cross" d="M0 -1.6V1.6"/><circle class="draw-level-mark__ring" r="0.95"/><path class="draw-level-mark__tri" d="M0 0V-0.95A0.95 0.95 0 0 1 0.95 0ZM0 0V0.95A0.95 0.95 0 0 1 -0.95 0Z"/>` + tx$1("draw-level-mark__name", 0, 0, "FL " + signed(finished)) + tx$1("draw-level-mark__height", 0, 0, "SL " + signed(structural)) + "</g>";
+	var bubble = (x, y, name) => `<g transform="translate(${f$3(x)} ${f$3(y)})"><circle class="draw-grid-bubble__ring"/>${tx$1("draw-grid-bubble__label", 0, 0, name, MID)}</g>`;
+	var split = (top, ref) => "<circle class=\"draw-cad-circle__ring\"/><rect class=\"draw-cad-circle__split\"/>" + tx$1("draw-cad-circle__top", 0, 0, top, MID) + tx$1("draw-cad-circle__ref", 0, 0, ref, MID);
+	var CORNER = 3 * Math.SQRT2;
+	var sectionMark = (x, y, name, sheet, { look = "up", cut = 1 } = {}) => `<g class="draw-section-mark__end" transform="translate(${f$3(x)} ${f$3(y)})"><path class="draw-section-mark__cut" d="M0 0H${7 * cut}"/><g transform="rotate(${look === "down" ? 180 : 0})"><g class="draw-cad-circle__unit"><path class="draw-section-mark__pointer" d="M0 ${f$3(-CORNER)}L${f$3(CORNER)} 0H${f$3(-CORNER)}Z"/></g></g>` + split(name, sheet) + "</g>";
+	var cadMarks = {
+		dimension: dimension$1,
+		vertical,
+		level: level$1,
+		planLevel,
+		bubble,
+		split,
+		sectionMark
+	};
+	UI.draw.cad = cadMarks;
+	// src/lib/drawing/topics/cad.ts
+	var { attrs: attrs$2 } = UI;
+	var D$2 = UI.draw;
+	var f$2 = D$2.f;
+	var DIM = {
+		outer: {
+			line: 99,
+			from: 95,
+			past: .8,
+			total: 103
+		},
+		inner: {
+			line: 89,
+			from: 92.33,
+			past: -.8,
+			total: 85
+		}
+	};
+	var dimension = (p) => {
+		const o = DIM[p.side] ?? DIM.outer;
+		const run = (at, line) => {
+			const c = chain(at.map((x) => x * 300));
+			const bad = checkChain({
+				...c,
+				scale: 300
+			});
+			if (bad.length) throw new Error(bad.join("; "));
+			return cadMarks.dimension(at, {
+				line,
+				from: o.from,
+				past: o.past,
+				values: c.values
+			});
+		};
+		return `<g ${attrs$2("dimension", p)} data-mark>` + (p.kind === "chain" ? run([
+			40,
+			80,
+			96,
+			104,
+			120,
+			160
+		], o.line) + run([40, 160], o.total) : run([80, 120], o.line)) + "</g>";
+	};
+	var level = (p) => p.view === "plan" ? `<g ${attrs$2("level-mark", p)} data-mark>${cadMarks.planLevel(54, 80, 0, -150)}</g>` : `<g ${attrs$2("level-mark", p, "draw-level-mark__context")}>${cadMarks.level(168, 42, "3F", 8400)}</g><g ${attrs$2("level-mark", p)} data-mark>${cadMarks.level(168, 56, "2F", 4200)}</g>`;
+	var grid = (p) => {
+		const both = p.side !== "one", letter = p.label === "letter";
+		const xs = [
+			40,
+			80,
+			120,
+			160
+		], ys = [
+			94,
+			62,
+			30
+		];
+		const xl = (i) => letter ? String(i + 1) : "X" + (i + 1);
+		const yl = (i) => letter ? "ABC"[i] : "Y" + (i + 1);
+		const b = (x, y, end, s) => `<g class="draw-grid-bubble__one" data-end="${end}" transform="translate(${x} ${y})"><g class="draw-grid-bubble__at">${cadMarks.bubble(0, 0, s)}</g></g>`;
+		let all = xs.map((x, i) => b(x, 18, "top", xl(i)) + (both ? b(x, 106, "bottom", xl(i)) : "")).join("");
+		all += ys.map((y, i) => b(28, y, "left", yl(i)) + (both ? b(172, y, "right", yl(i)) : "")).join("");
+		return `<g ${attrs$2("grid-bubble", p)} data-mark>${all}</g>`;
+	};
+	var section$1 = (p) => {
+		const top = p.label === "letter" ? "A" : "1";
+		const end = (x, cut) => cadMarks.sectionMark(x, 46, top, "301", {
+			look: p.direction,
+			cut
+		});
+		return `<g ${attrs$2("section-mark", p)} data-mark>${end(24, 1)}${end(176, -1)}</g>`;
+	};
+	var CALL = {
+		at: [83, 59],
+		r: 4.5,
+		gap: 14
+	};
+	var callout = (p) => {
+		const top = p.label === "letter" ? "A" : "1";
+		const k = p.side === "left" ? -1 : 1;
+		const [cx, cy] = CALL.at, bx = cx + k * CALL.gap;
+		return `<g ${attrs$2("callout", p)} data-mark><circle class="draw-callout__area" cx="${cx}" cy="${cy}" r="${CALL.r}"/><path class="draw-callout__leader" d="M${cx + k * CALL.r} ${cy}H${bx}"/><g class="draw-callout__bubble" transform="translate(${bx} ${cy})">${cadMarks.split(top, "501")}</g></g>`;
+	};
+	var seq = 0;
+	var hatch = (p) => {
+		const id = "cad-hatch-" + ++seq;
+		const s = f$2(1.5 * (p.fixed === "model" ? 100 / 300 : 1));
+		const pat = `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${s}" height="${s}" patternTransform="rotate(45)"><path class="draw-hatch__stroke" d="M${f$2(s / 2)} 0V${s}"/></pattern>`;
+		return `<g ${attrs$2("hatch", p, "draw-hatch__context")}><defs>${pat}</defs></g><g ${attrs$2("hatch", p)} data-mark><rect class="draw-hatch__area" x="84" y="22" width="32" height="8" style="fill:url(#${id})"/><rect class="draw-hatch__outline" x="84" y="22" width="32" height="8"/></g>`;
+	};
+	var FIRM_RULE = "사무소의 납품 도면에 쓰인 모양을 따랐다.";
+	var cad = {
+		id: "cad",
+		ko: "CAD 표시",
+		en: "CAD marks",
+		group: "parts",
+		system: "drawing",
+		note: "평면도와 단면도에 쓰는 치수, 레벨, 축번호, 단면과 상세 기호, 해치",
+		items: [
+			{
+				zoom: 2.1,
+				wide: true,
+				id: "dimension",
+				ko: "치수선",
+				en: "Dimension line",
+				also: [
+					"치수",
+					"디멘션",
+					"연속 치수"
+				],
+				keywords: [
+					"두 점 사이 길이",
+					"사선 눈금",
+					"쉼표 없는 숫자",
+					"전체 치수",
+					"축 사이 거리"
+				],
+				use: "평면도와 단면도에서 두 점 사이의 실제 길이를 적을 때.",
+				rules: [
+					"길이는 mm로, 쉼표 없이 쓴다.",
+					"10 mm 단위로 적고, 나눈 치수의 합은 전체 치수와 같다. 상세도(1/20부터)는 실제 mm를 쓴다.",
+					"법으로 정한 최솟값은 올려 적지 않는다."
+				],
+				props: {
+					kind: ["single", "chain"],
+					side: ["outer", "inner"],
+					theme: D$2.THEMES
+				},
+				labels: {
+					kind: "종류",
+					single: "한 구간",
+					chain: "나눈 치수와 전체",
+					side: "위치",
+					outer: "건물 밖",
+					inner: "건물 안"
+				},
+				parts: {
+					line: "치수선",
+					ext: "보조선",
+					tick: "사선 눈금",
+					text: "치수 글자"
+				},
+				tokens: [
+					"draw/text-dim",
+					"draw/size-dim-tick",
+					"draw/size-dim-gap",
+					"draw/weight-build-dim",
+					"draw/weight-build-part",
+					"draw/weight-floor",
+					"draw/build-ink"
+				],
+				render: (p) => D$2.sheet({
+					ground: "plan",
+					view: p.kind === "chain" ? [
+						34,
+						82,
+						132,
+						25
+					] : [
+						72,
+						82,
+						56,
+						25
+					],
+					theme: p.theme,
+					label: "평면도 남쪽 벽의 치수선"
+				}, dimension(p))
+			},
+			{
+				zoom: 2,
+				id: "level-mark",
+				ko: "레벨 표시",
+				en: "Level mark",
+				also: [
+					"레벨",
+					"FL 표시",
+					"높이 표시"
+				],
+				keywords: [
+					"바닥 높이",
+					"삼각형과 층 이름",
+					"FL 과 SL",
+					"층 높이",
+					"나눈 원"
+				],
+				use: "바닥 높이를 적을 때.",
+				rules: [
+					"단면도와 입면도에서는 바닥선에 채운 삼각형을 얹고, 선 위에 층 이름, 아래에 높이를 쓴다.",
+					"평면도에서는 네 쪽으로 나눈 원 옆에 FL을 위, SL을 아래에 쓴다.",
+					"FL은 마감 바닥, SL은 구조체(슬래브) 윗면이다."
+				],
+				props: {
+					view: ["section", "plan"],
+					theme: D$2.THEMES
+				},
+				labels: {
+					view: "도면",
+					section: "단면도",
+					plan: "평면도"
+				},
+				parts: {
+					tri: "삼각형, 나눈 원의 채움",
+					line: "레벨 선",
+					ring: "원",
+					cross: "세로선",
+					name: "층 이름, FL",
+					height: "높이, SL"
+				},
+				tokens: [
+					"draw/text-level",
+					"draw/weight-build-mark",
+					"draw/weight-floor",
+					"draw/build-ink"
+				],
+				render: (p) => p.view === "plan" ? D$2.sheet({
+					ground: "plan",
+					view: [
+						44,
+						73,
+						30,
+						14
+					],
+					theme: p.theme,
+					label: "평면도의 레벨 표시"
+				}, level(p)) : D$2.sheet({
+					ground: "section",
+					view: [
+						148,
+						36,
+						44,
+						26
+					],
+					theme: p.theme,
+					label: "단면도의 레벨 표시"
+				}, level(p))
+			},
+			{
+				zoom: 1.5,
+				wide: true,
+				firm: true,
+				id: "grid-bubble",
+				ko: "축번호",
+				en: "Grid bubble",
+				also: [
+					"그리드 번호",
+					"통리 번호",
+					"축선 번호"
+				],
+				keywords: [
+					"축선 끝의 원",
+					"X1 Y1",
+					"1 2 3 과 A B C",
+					"기둥 줄 번호"
+				],
+				use: "평면도의 축선 끝에 축 이름을 달 때.",
+				rules: ["가로 방향 축은 X1, X2 (또는 1, 2), 세로 방향 축은 아래부터 Y1, Y2 (또는 A, B)다.", FIRM_RULE],
+				props: {
+					label: ["number", "letter"],
+					side: ["both", "one"],
+					theme: D$2.THEMES
+				},
+				labels: {
+					label: "이름 방식",
+					number: "X1·Y1",
+					letter: "1·2 와 A·B",
+					side: "붙이는 끝",
+					both: "양 끝",
+					one: "위와 왼쪽만"
+				},
+				parts: {
+					ring: "원",
+					label: "축 이름"
+				},
+				tokens: [
+					"draw/size-grid-bubble",
+					"draw/text-grid",
+					"draw/weight-build-mark",
+					"draw/weight-floor",
+					"draw/build-ink",
+					"draw/paper"
+				],
+				render: (p) => D$2.sheet({
+					ground: "plan",
+					view: [
+						22,
+						12,
+						156,
+						100
+					],
+					theme: p.theme,
+					label: "평면도 축선 끝의 축번호"
+				}, grid(p))
+			},
+			{
+				zoom: 1.5,
+				wide: true,
+				firm: true,
+				id: "section-mark",
+				ko: "단면 표시",
+				en: "Section mark",
+				also: [
+					"단면 기호",
+					"절단선",
+					"섹션 마크"
+				],
+				keywords: [
+					"자르는 선",
+					"보는 쪽 검은 모서리",
+					"단면 번호와 도면 번호",
+					"평면도 위 기호"
+				],
+				use: "평면도에서 단면도를 자른 자리와 보는 방향을 알려 줄 때.",
+				rules: [
+					"자르는 선 양 끝 원의 위에 단면 번호, 아래에 그 단면이 그려진 도면 번호를 쓴다.",
+					"검은 모서리가 보는 쪽을 가리킨다. 자르는 선은 양 끝에만 짧게 긋는다.",
+					FIRM_RULE
+				],
+				diff: { callout: "단면 표시는 자른 자리, 상세 표시는 확대해 그린 부분을 가리킨다" },
+				props: {
+					direction: ["up", "down"],
+					label: ["number", "letter"],
+					theme: D$2.THEMES
+				},
+				labels: {
+					direction: "보는 방향",
+					up: "위쪽",
+					down: "아래쪽",
+					label: "단면 이름",
+					number: "숫자 (1)",
+					letter: "글자 (A)"
+				},
+				parts: {
+					cut: "자르는 선",
+					ring: "원",
+					split: "가름선",
+					top: "단면 번호",
+					ref: "도면 번호",
+					pointer: "보는 쪽 모서리"
+				},
+				tokens: [
+					"draw/size-section",
+					"draw/text-section",
+					"draw/text-section-sheet",
+					"draw/weight-build-mark",
+					"draw/weight-build-part",
+					"draw/weight-floor",
+					"draw/build-ink",
+					"draw/paper"
+				],
+				render: (p) => D$2.sheet({
+					ground: "plan",
+					view: [
+						14,
+						38,
+						172,
+						16
+					],
+					theme: p.theme,
+					label: "평면도의 단면 표시"
+				}, section$1(p))
+			},
+			{
+				zoom: 2,
+				firm: true,
+				id: "callout",
+				ko: "상세 표시",
+				en: "Callout",
+				also: [
+					"상세 기호",
+					"디테일 마크",
+					"확대 표시"
+				],
+				keywords: [
+					"점선 원으로 둘러싼 부분",
+					"상세 번호",
+					"도면 번호",
+					"확대 도면 찾기"
+				],
+				use: "도면의 한 부분을 다른 도면에서 크게 그렸음을 알릴 때.",
+				rules: ["그 부분을 점선 원으로 두르고, 지시선 끝 원에 상세 번호와 도면 번호를 쓴다.", FIRM_RULE],
+				diff: { "section-mark": "상세 표시는 확대한 부분, 단면 표시는 자른 자리를 가리킨다" },
+				props: {
+					side: ["right", "left"],
+					label: ["number", "letter"],
+					theme: D$2.THEMES
+				},
+				labels: {
+					side: "원 위치",
+					right: "오른쪽",
+					left: "왼쪽",
+					label: "상세 이름",
+					number: "숫자 (1)",
+					letter: "글자 (A)"
+				},
+				parts: {
+					area: "상세 범위 (점선 원)",
+					leader: "지시선",
+					ring: "원",
+					split: "가름선",
+					top: "상세 번호",
+					ref: "도면 번호"
+				},
+				tokens: [
+					"draw/size-section",
+					"draw/text-section",
+					"draw/text-section-sheet",
+					"draw/weight-build-mark",
+					"draw/weight-floor",
+					"draw/build-ink",
+					"draw/paper"
+				],
+				render: (p) => D$2.sheet({
+					ground: "plan",
+					view: p.side === "left" ? [
+						62,
+						50,
+						30,
+						18
+					] : [
+						74,
+						50,
+						30,
+						18
+					],
+					theme: p.theme,
+					label: "평면도의 상세 표시"
+				}, callout(p))
+			},
+			{
+				zoom: 2,
+				id: "hatch",
+				ko: "해치",
+				en: "Hatch",
+				also: [
+					"해칭",
+					"빗금",
+					"패턴 채움"
+				],
+				keywords: [
+					"빗금 채움",
+					"흙 표시",
+					"평면의 흙",
+					"배치도"
+				],
+				use: "배치도와 평면도에서 흙을 빗금으로 채울 때.",
+				rules: [
+					"흐린 펜으로 그린다.",
+					"잘린 재료와 단면의 흙은 재료 무늬로 그린다.",
+					"종이 고정이면 어느 축척에서도 간격이 종이 위에서 같다."
+				],
+				props: {
+					fixed: ["paper", "model"],
+					theme: D$2.THEMES
+				},
+				labels: {
+					fixed: "간격 기준",
+					paper: "종이에 고정",
+					model: "도면 축척 따라"
+				},
+				parts: {
+					area: "무늬 채움",
+					stroke: "빗금",
+					outline: "테두리"
+				},
+				tokens: [
+					"draw/line-secondary",
+					"draw/line-faint",
+					"draw/weight-hatch",
+					"draw/weight-hatch-edge",
+					"draw/weight-floor"
+				],
+				render: (p) => D$2.sheet({
+					ground: "plan",
+					view: [
+						80,
+						16,
+						40,
+						18
+					],
+					theme: p.theme,
+					label: "평면도 북쪽 벽 옆의 흙 해치"
+				}, hatch(p))
+			}
+		]
+	};
+	// src/lib/drawing/samples.ts
+	var D$1 = UI.draw;
+	var f$1 = D$1.f;
+	var rect = (x0, y0, x1, y1) => [
+		[x0, y0],
+		[x1, y0],
+		[x1, y1],
+		[x0, y1]
+	];
+	var open = (...runs) => runs.map((r) => building$1.pathOf(r, false)).join("");
+	/** What is cut, as one mass: the boxes' union filled, and the cut line along its outer edges only. */
+	var mass = (boxes) => {
+		const sorted = (v) => [...new Set(v)].sort((a, b) => a - b);
+		const xs = sorted(boxes.flatMap(([x, , w]) => [x, x + w]));
+		const ys = sorted(boxes.flatMap(([, y, , h]) => [y, y + h]));
+		const full = (i, j) => {
+			const [x, y] = [(xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2];
+			return boxes.some(([bx, by, w, h]) => x > bx && x < bx + w && y > by && y < by + h);
+		};
+		let edges = "";
+		for (let j = 0; j < ys.length; j++) for (let i = 0; i < xs.length; i++) {
+			if (i + 1 < xs.length && full(i, j - 1) !== full(i, j)) edges += `M${f$1(xs[i])} ${f$1(ys[j])}H${f$1(xs[i + 1])}`;
+			if (j + 1 < ys.length && full(i - 1, j) !== full(i, j)) edges += `M${f$1(xs[i])} ${f$1(ys[j])}V${f$1(ys[j + 1])}`;
+		}
+		return `<path class="draw-build-area" data-fill="solid" d="${boxes.map(([x, y, w, h]) => D$1.rect(x, y, w, h)).join("")}"/>` + building$1.line(edges, "cut", "stroke-linecap=\"square\"");
+	};
+	var W = .67;
+	var WINDOWS = [
+		52,
+		92,
+		132
+	];
+	var plan = () => [
+		40,
+		80,
+		120,
+		160
+	].map((x) => building$1.line(`M${x} 18V106`, "axis")).join("") + [
+		30,
+		62,
+		94
+	].map((y) => building$1.line(`M28 ${y}H172`, "axis")).join("") + mass([
+		[
+			40,
+			30,
+			12,
+			W
+		],
+		[
+			68,
+			30,
+			24,
+			W
+		],
+		[
+			108,
+			30,
+			24,
+			W
+		],
+		[
+			148,
+			30,
+			12,
+			W
+		],
+		[
+			40,
+			93.33,
+			56,
+			W
+		],
+		[
+			104,
+			93.33,
+			56,
+			W
+		],
+		[
+			40,
+			30,
+			W,
+			64
+		],
+		[
+			159.33,
+			30,
+			W,
+			64
+		],
+		[
+			80 - W / 2,
+			30,
+			W,
+			26
+		],
+		[
+			80 - W / 2,
+			62,
+			W,
+			32
+		],
+		[
+			120 - W / 2,
+			30,
+			W,
+			22
+		],
+		[
+			120 - W / 2,
+			58,
+			W,
+			36
+		],
+		[
+			120,
+			62 - W / 2,
+			16,
+			W
+		],
+		[
+			142,
+			62 - W / 2,
+			18,
+			W
+		]
+	]) + building$1.line(WINDOWS.map((x) => D$1.rect(x, 30, 16, W) + `M${x} 30.335h16`).join(""), "part") + building$1.line("M80 62H86M120 58H114M142 62V56", "seen") + building$1.line("M80 56A6 6 0 0 1 86 62M120 52A6 6 0 0 0 114 58M136 62A6 6 0 0 1 142 56", "swing");
+	var section = () => {
+		const bays = [
+			50,
+			66,
+			82,
+			98,
+			114,
+			130,
+			146
+		];
+		return building$1.hatch("earth", rect(-20, 70, 220, 76), 100) + building$1.line([
+			31.5,
+			45.5,
+			59.5
+		].map((y) => bays.map((x) => D$1.rect(x, y, 8, 7)).join("")).join(""), "seen") + mass([
+			[
+				40,
+				69.2,
+				120,
+				2.2
+			],
+			[
+				40,
+				55.2,
+				120,
+				.8
+			],
+			[
+				40,
+				41.2,
+				120,
+				.8
+			],
+			[
+				38,
+				27,
+				124,
+				1
+			],
+			[
+				40,
+				28,
+				W,
+				42
+			],
+			[
+				159.33,
+				28,
+				W,
+				42
+			]
+		]) + building$1.line("M-20 70H40M160 70H220", "cut");
+	};
+	Object.assign(D$1.GROUNDS, {
+		plan: {
+			draw: plan,
+			scale: 300,
+			box: [
+				0,
+				0,
+				200,
+				130
+			],
+			ko: "평면도"
+		},
+		section: {
+			draw: section,
+			scale: 300,
+			box: [
+				0,
+				0,
+				200,
+				100
+			],
+			ko: "단면도"
+		}
+	});
+	/** [x0, y0, x1, y1] in the building as a box on the paper */
+	var boxOf = (P) => (x0, y0, x1, y1) => {
+		const [[ax, ay], [bx, by]] = [P(x0, y1), P(x1, y0)];
+		return [
+			ax,
+			ay,
+			bx - ax,
+			by - ay
+		];
+	};
+	/** a chain through places in the building, checked before it is drawn */
+	var figures = (points, scale) => {
+		const c = chain(points, scale > 20 ? 10 : 1);
+		const bad = checkChain({
+			...c,
+			scale
+		});
+		if (bad.length) throw new Error(bad.join("; "));
+		return c;
+	};
+	var part = (id, svg) => `<g class="draw-${id}">${svg}</g>`;
+	var across = (xs, y, values, ext) => part("dimension", cadMarks.dimension(xs, {
+		line: y,
+		from: y + ext,
+		past: -.8 * Math.sign(ext),
+		values
+	}));
+	var upward = (ys, x, values, ext) => part("dimension", cadMarks.vertical(cadMarks.dimension(ys.map((y) => -y), {
+		line: 0,
+		from: ext,
+		past: -.8 * Math.sign(ext),
+		values
+	}), x));
+	var AX = [
+		100,
+		3100,
+		7300
+	];
+	var AY = [100, 5500];
+	var Z = [
+		0,
+		3300,
+		6600
+	];
+	var fullPlan = () => {
+		const [ox, oy] = [30, 32];
+		const P = (x, y) => [ox + x / 100, oy + (5600 - y) / 100];
+		const X = (x) => P(x, 0)[0];
+		const Y = (y) => P(0, y)[1];
+		const R = (x0, y0, x1, y1) => [
+			P(x0, y0),
+			P(x1, y0),
+			P(x1, y1),
+			P(x0, y1)
+		];
+		const path = (x0, y0, x1, y1) => building$1.pathOf(R(x0, y0, x1, y1));
+		const box = boxOf(P);
+		const desks = [
+			4600,
+			5050,
+			5500
+		].map((x) => path(x, 4120, x + 350, 4300) + path(x, 5100, x + 350, 5200));
+		const [cx, cy] = [figures(AX, 100), figures(AY, 100)];
+		const notes = [
+			{
+				at: P(7300, 2300),
+				y: Y(2500),
+				text: "외벽 THK200",
+				end: "dot"
+			},
+			{
+				at: P(6700, 1500),
+				y: Y(1900),
+				text: "바닥 타일",
+				end: "dot"
+			},
+			{
+				at: P(7400, 900),
+				y: Y(1300),
+				text: "외단열",
+				end: "arrow"
+			}
+		];
+		return {
+			view: [
+				2,
+				10,
+				136,
+				108
+			],
+			svg: building$1.line(open([P(-900, -1e3), P(8300, -1e3)], [P(-900, -1300), P(8300, -1300)]), "context") + building$1.line(path(-500, -700, 7900, 6e3), "site") + building$1.line(open(...AX.map((x) => [P(x, 6950), P(x, -300)])), "axis") + building$1.line(open(...AY.map((y) => [P(-1700, y), P(7700, y)])), "axis") + building$1.line(open([P(3150, 3e3), P(7200, 3e3)], [P(3150, 2700), P(7200, 2700)]), "above") + building$1.line(path(3150, 3900, 5900, 4e3), "removed") + building$1.line(path(4400, 4350, 6e3, 5050) + desks.join("") + path(250, 4500, 850, 5350) + path(250, 2400, 700, 3900), "furniture") + mass([
+				box(0, 0, 200, 5600),
+				box(7200, 0, 7400, 5600),
+				box(0, 0, 4700, 200),
+				box(5700, 0, 7400, 200),
+				box(0, 5400, 900, 5600),
+				box(2400, 5400, 4200, 5600),
+				box(6200, 5400, 7400, 5600),
+				box(3050, 0, 3150, 800),
+				box(3050, 1700, 3150, 5600)
+			]) + building$1.line(path(900, 5400, 2400, 5600) + path(4200, 5400, 6200, 5600) + open([P(900, 5500), P(2400, 5500)], [P(4200, 5500), P(6200, 5500)]), "part") + building$1.line(open([P(3050, 800), P(2150, 800)], [P(4700, 200), P(4700, 1200)]), "seen") + building$1.line(`M${f$1(X(2150))} ${f$1(Y(800))}A9 9 0 0 1 ${f$1(X(3050))} ${f$1(Y(1700))}M${f$1(X(4700))} ${f$1(Y(1200))}A10 10 0 0 1 ${f$1(X(5700))} ${f$1(Y(200))}`, "swing") + D$1.room(X(1650), Y(3300), "사무실", "14.8 m²") + D$1.room(X(5e3), Y(2e3), "회의실", "21.1 m²") + part("level-mark", cadMarks.planLevel(X(5750), Y(900), 0, -60)) + D$1.entry({
+				kind: "main",
+				medium: "firm"
+			}, X(5200), Y(-100)) + part("grid-bubble", AX.map((x, i) => cadMarks.bubble(X(x), oy - 16.5, `X${i + 1}`)).join("") + AY.map((y, i) => cadMarks.bubble(ox - 20, Y(y), `Y${i + 1}`)).join("")) + across(AX.map(X), oy - 7.2, cx.values, 2.6) + across([X(100), X(7300)], oy - 11, [cx.total], 1.6) + upward(AY.map(Y), ox - 14, [cy.total], 2.4) + part("section-mark", cadMarks.sectionMark(ox - 6.6, Y(3650), "A", "02", { cut: 1 }) + cadMarks.sectionMark(X(7400) + 8.2, Y(3650), "A", "02", { cut: -1 })) + part("note-leader", building$1.leaders("start", X(7400) + 8, notes)) + D$1.title({
+				form: "firm",
+				size: "sheet",
+				scale: "100",
+				"scale-text": "true"
+			}, 60, 113, "1", "1층 평면도")
+		};
+	};
+	var fullSection = () => {
+		const [ox, oy] = [27, 22];
+		const P = (x, z) => [ox + x / 100, oy + (7100 - z) / 100];
+		const X = (x) => P(x, 0)[0];
+		const Y = (z) => P(0, z)[1];
+		const path = (x0, z0, x1, z1) => building$1.pathOf([
+			P(x0, z0),
+			P(x1, z0),
+			P(x1, z1),
+			P(x0, z1)
+		]);
+		const box = boxOf(P);
+		const floors = [0, 3300];
+		const cz = figures(Z, 100);
+		const notes = [{
+			at: P(100, 5700),
+			y: Y(5900),
+			text: "외벽 THK200",
+			end: "dot"
+		}, {
+			at: P(0, 4700),
+			y: Y(4900),
+			text: "외단열",
+			end: "arrow"
+		}];
+		return {
+			view: [
+				1,
+				6,
+				136,
+				112
+			],
+			svg: building$1.hatch("earth", [
+				P(-1500, 0),
+				P(0, 0),
+				P(0, -400),
+				P(7400, -400),
+				P(7400, 0),
+				P(8900, 0),
+				P(8900, -800),
+				P(-1500, -800)
+			], 100) + building$1.line(path(-1500, 0, -700, 4500) + path(-1300, 2900, -900, 4e3) + path(-1300, 800, -900, 2100), "context") + building$1.line(open(...AX.map((x) => [P(x, 7900), P(x, -700)])), "axis") + building$1.line(open(...Z.map((z) => [P(7500, z), P(9250, z)])), "axis") + building$1.line(floors.map((z) => path(800, z + 900, 2300, z + 2100) + open([P(1550, z + 900), P(1550, z + 2100)]) + path(5600, z, 6500, z + 2100)).join(""), "seen") + building$1.line(floors.map((z) => path(3800, z, 5300, z + 720)).join(""), "furniture") + building$1.line(open(...floors.map((z) => [P(3150, z + 2600), P(7200, z + 2600)])), "hidden") + mass([
+				box(0, -400, 200, 7100),
+				box(7200, -400, 7400, 800),
+				box(7200, 2300, 7400, 4100),
+				box(7200, 5600, 7400, 7100),
+				box(3050, 0, 3150, 6600),
+				box(0, -400, 7400, 0),
+				box(0, 3100, 7400, 3300),
+				box(0, 6400, 7400, 6600)
+			]) + building$1.line(floors.map((z) => path(7280, z + 800, 7320, z + 2300)).join(""), "part") + building$1.line(open([P(-1500, 0), P(0, 0)], [P(7400, 0), P(8900, 0)]), "cut") + D$1.room(X(4500), Y(1900), "회의실") + D$1.room(X(1600), Y(400), "사무실") + part("grid-bubble", AX.map((x, i) => cadMarks.bubble(X(x), oy - 11, `X${i + 1}`)).join("")) + across(AX.map(X), oy - 3.8, figures(AX, 100).values, 2) + upward(Z.map(Y), X(7400) + 6, cz.values, -2.6) + upward([Y(0), Y(6600)], X(7400) + 11, [cz.total], -2.6) + part("level-mark", [
+				"1F",
+				"2F",
+				"RF"
+			].map((n, i) => cadMarks.level(X(7400) + 20, Y(Z[i]), n, Z[i])).join("")) + part("note-leader", building$1.leaders("end", ox - 5, notes)) + D$1.title({
+				form: "firm",
+				size: "sheet",
+				scale: "100",
+				"scale-text": "true"
+			}, 60, 111, "2", "단면도 A")
+		};
+	};
+	var fullDetail = () => {
+		const d = building$1.detail(20, { window: [
+			-620,
+			-440,
+			980,
+			900
+		] });
+		const [gx, gy] = [25, 14];
+		const at = (x, y) => [gx + d.at(x, y)[0], gy + d.at(x, y)[1]];
+		const xs = [
+			-200,
+			-120,
+			0,
+			200
+		];
+		const c = figures(xs, 20);
+		const line = (n) => gy - 2 + 8 * n;
+		const right = [
+			{
+				at: at(213, 700),
+				y: line(1),
+				text: "석고보드 12.5T",
+				end: "arrow"
+			},
+			{
+				at: at(100, 500),
+				y: line(2),
+				text: "콘크리트 THK200",
+				end: "dot"
+			},
+			{
+				at: at(500, 0),
+				y: line(3),
+				text: "포세린타일 12T",
+				end: "arrow"
+			},
+			{
+				at: at(820, -36),
+				y: line(4),
+				text: "모르타르 48T",
+				end: "dot"
+			}
+		];
+		const left = [
+			{
+				at: at(-185, 700),
+				y: line(1),
+				text: "외장 패널 30T",
+				end: "dot"
+			},
+			{
+				at: at(-60, 540),
+				y: line(2),
+				text: "단열재 THK120",
+				end: "dot"
+			},
+			{
+				at: at(-140, 400),
+				y: line(3),
+				text: "고정 철물 12T",
+				end: "arrow"
+			}
+		];
+		return {
+			view: [
+				1,
+				2,
+				134,
+				93
+			],
+			svg: `<g transform="translate(${gx} ${gy})">${d.svg}</g>` + across(xs.map((x) => at(x, 0)[0]), gy - 3.4, c.values, 2) + across([at(-200, 0)[0], at(200, 0)[0]], gy - 8, [c.total], 2) + part("note-leader", building$1.leaders("start", gx + 84, right) + building$1.leaders("end", gx - 3, left)) + D$1.title({
+				form: "firm",
+				size: "detail",
+				scale: "20",
+				"scale-text": "true"
+			}, 60, 90, "3", "외벽 단면 상세도")
+		};
+	};
+	var samples = {
+		plan: fullPlan,
+		section: fullSection,
+		detail: fullDetail
+	};
 	// src/lib/drawing/topics/building.ts
 	var { attrs: attrs$1 } = UI;
 	var D = UI.draw;
@@ -26031,9 +26465,21 @@
 			return `<path class="draw-revision-table__mark" d="M3.5 ${f(y - 1.2)}L4.7 ${f(y + .9)}H2.3Z"/>`;
 		}).join("");
 		const filled = p.filled === "true" ? tx("draw-revision-table__text", 8, 9, "계단 위치 변경") + tx("draw-revision-table__text", 36, 9, "2026.12", "data-anchor=\"middle\"") : "";
-		return `<g ${attrs$1("revision-table", p)} data-mark><path class="draw-revision-table__cell" d="${d}"/>${tri}${filled}` + COLS.map(([x, s]) => tx("draw-revision-table__head", x, 3, s, "data-anchor=\"middle\"")).join("") + "</g>";
+		return `<g ${attrs$1("revision-table", p)} data-mark><path class="draw-revision-table__cell" d="${d}"/>${tri}${filled}` + COLS.map(([x, s]) => p.bars === "true" ? `<rect class="draw-revision-table__bar" x="${x - s.length * .4}" y="2.4" width="${f(s.length * .8)}" height="1.1"/>` : tx("draw-revision-table__head", x, 3, s, "data-anchor=\"middle\"")).join("") + "</g>";
 	};
-	UI.draw.revision = revision;
+	UI.draw.revision = (p) => revision({
+		filled: "false",
+		...p
+	});
+	var view = (p) => {
+		const s = (samples[p.view] ?? samples.plan)();
+		return D.sheet({
+			ground: "none",
+			view: s.view,
+			theme: p.theme,
+			label: "견본 건물 도면"
+		}, `<g ${attrs$1("building-view", p)} data-mark>${s.svg}</g>`);
+	};
 	[
 		orient,
 		marks,
@@ -26046,8 +26492,73 @@
 			en: "Building drawings",
 			group: "parts",
 			system: "drawing",
-			note: "1/100, 1/20, 1/5 도면의 선 종류, 재료 무늬, 지시선, 개정표",
+			note: "1/100, 1/20, 1/5 도면의 견본, 선 종류, 재료 무늬, 지시선, 개정표",
 			items: [
+				{
+					zoom: 1.5,
+					wide: true,
+					id: "building-view",
+					ko: "건물 도면 견본",
+					en: "Building drawing",
+					also: [
+						"평면도 견본",
+						"단면도 견본",
+						"상세도 견본"
+					],
+					keywords: [
+						"1층 평면도",
+						"단면도",
+						"외벽 상세도",
+						"모든 표시를 쓴 도면",
+						"선 굵기 보기"
+					],
+					use: "건물 평면도, 단면도, 상세도에 표시를 어떻게 함께 쓰는지 볼 때.",
+					rules: [
+						"잘린 벽은 회색 면에 검은 테두리로 그린다.",
+						"방 이름은 건물 도면에서만 네모 칸에 넣는다.",
+						"배치도(1:1200부터)는 따로 정한 선 굵기를 쓴다."
+					],
+					diff: { "line-type": "견본은 도면 한 장, 선 종류는 선마다의 뜻이다" },
+					props: {
+						view: [
+							"plan",
+							"section",
+							"detail"
+						],
+						theme: D.THEMES
+					},
+					labels: {
+						view: "도면",
+						plan: "평면도 1/100",
+						section: "단면도 1/100",
+						detail: "상세도 1/20"
+					},
+					parts: {},
+					tokens: [
+						"draw/build-ink",
+						"draw/build-grey",
+						"draw/build-over",
+						"draw/line-removed",
+						"draw/fill-cut",
+						"draw/fill-concrete",
+						"draw/paper",
+						"draw/weight-build-cut",
+						"draw/weight-build-part",
+						"draw/weight-build-seen",
+						"draw/weight-build-mark",
+						"draw/weight-build-dim",
+						"draw/weight-build-thin",
+						"draw/weight-build-context",
+						"draw/weight-build-site",
+						"draw/weight-build-removed",
+						"draw/weight-hatch",
+						"draw/text-dim",
+						"draw/text-note",
+						"draw/text-room",
+						"draw/text-title"
+					],
+					render: view
+				},
 				{
 					zoom: 2,
 					wide: true,
@@ -26083,11 +26594,10 @@
 						means: "뜻"
 					},
 					tokens: [
-						"draw/line-cut",
-						"draw/line-secondary",
-						"draw/line-faint",
+						"draw/build-ink",
+						"draw/build-grey",
+						"draw/build-over",
 						"draw/line-removed",
-						"draw/ink",
 						"draw/weight-build-cut",
 						"draw/weight-build-part",
 						"draw/weight-build-seen",
@@ -26096,7 +26606,7 @@
 						"draw/weight-build-site",
 						"draw/weight-build-removed",
 						"draw/weight-floor",
-						"draw/text-build-note"
+						"draw/text-note"
 					],
 					render: (p) => D.sheet({
 						ground: "none",
@@ -26147,11 +26657,11 @@
 						text: "글"
 					},
 					tokens: [
-						"draw/mark-ink",
-						"draw/ink",
+						"draw/build-ink",
 						"draw/weight-build-mark",
 						"draw/weight-floor",
-						"draw/text-build-note"
+						"draw/size-note-dot",
+						"draw/text-note"
 					],
 					render: noteLeader
 				},
@@ -26193,15 +26703,14 @@
 					tokens: [
 						"draw/fill-cut",
 						"draw/fill-concrete",
-						"draw/line-cut",
-						"draw/line-faint",
-						"draw/ink",
+						"draw/build-ink",
+						"draw/build-grey",
 						"draw/weight-hatch",
 						"draw/weight-build-cut",
 						"draw/weight-build-part",
 						"draw/weight-build-thin",
 						"draw/weight-floor",
-						"draw/text-build-note"
+						"draw/text-note"
 					],
 					render: (p) => D.sheet({
 						ground: "none",
@@ -26231,7 +26740,7 @@
 					props: { theme: D.THEMES },
 					parts: { ln: "끊는 선" },
 					tokens: [
-						"draw/line-cut",
+						"draw/build-ink",
 						"draw/weight-build-thin",
 						"draw/weight-floor"
 					],
@@ -26282,8 +26791,7 @@
 						text: "내용"
 					},
 					tokens: [
-						"draw/line-cut",
-						"draw/ink",
+						"draw/build-ink",
 						"draw/weight-build-mark",
 						"draw/text-tb-label",
 						"draw/text-tb-value"

@@ -59,8 +59,8 @@
 /* entry mark: firm triangle, base x height (mm), tip at the origin pointing up, base below.
    A rect of that size clipped to the triangle, so the roles redraw it. Main: filled. Secondary:
    hollow, an evenodd clip leaves an edge of draw/size-entry-edge measured square to each side
-   (inner apex down by e*s/(b/2), inner base up by e, s = side length). Deck: the firm size x
-   draw/size-deck-k, scaled about the tip. */
+   (inner apex down by e*s/(b/2), inner base up by e, s = side length). Deck: its own
+   two roles. */
 .draw-entry-mark__tri {
   --_b: var(--draw-size-entry-base);
   --_h: var(--draw-size-entry-height);
@@ -92,5 +92,6 @@
   );
 }
 .draw-entry-mark[data-medium='deck'] .draw-entry-mark__tri {
-  transform: scale(var(--draw-size-deck-k));
+  --_b: var(--draw-size-entry-base-deck);
+  --_h: var(--draw-size-entry-height-deck);
 }

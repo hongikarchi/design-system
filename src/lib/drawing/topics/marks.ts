@@ -39,7 +39,7 @@ const stages = (p: Props) => {
 
 /* entry mark: a triangle whose tip sits on the building outline and points inward. Drawn with
    the tip at the origin pointing up (toward -y), base below; the rotation turns it about the tip.
-   Deck size = firm x draw/size-deck-k, scaled about the tip in CSS. */
+   A CAD drawing and a deck page each have their own size. */
 const entry = (p: Props, x: number, y: number) =>
   `<g ${attrs('entry-mark', p)} data-mark transform="translate(${x} ${y}) rotate(${+p.rotation || 0})"><rect class="draw-entry-mark__tri"/></g>`;
 
@@ -182,8 +182,9 @@ export const marks: Topic = {
       tokens: [
         'draw/size-entry-base',
         'draw/size-entry-height',
+        'draw/size-entry-base-deck',
+        'draw/size-entry-height-deck',
         'draw/size-entry-edge',
-        'draw/size-deck-k',
         'draw/mark-ink',
       ],
       render: (p) =>
@@ -200,6 +201,7 @@ export const marks: Topic = {
   ],
 };
 
+UI.draw.entry = entry;
 /* for pages outside the catalogue (the layout helpers): a place mark (filled) or a sequence mark (outlined),
    centred on (x, y), drawn exactly as the items above */
 UI.draw.mark = (kind: string, n: number | string, x = 0, y = 0, p: Props = {}) =>

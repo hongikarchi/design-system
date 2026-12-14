@@ -18676,17 +18676,18 @@
           "parts": {
             "ring": "원",
             "bar": "북쪽 막대",
-            "head": "화살 (CAD 블록)",
+            "head": "굵은 북쪽 반지름 (CAD)",
             "n": "N 글자"
           },
           "tokens": [
             "draw/size-north-deck",
             "draw/size-north-firm",
             "draw/size-bar-line",
+            "draw/weight-build-thin",
             "draw/text-north",
             "draw/text-mark",
             "draw/mark-ink",
-            "draw/paper"
+            "draw/build-ink"
           ]
         },
         {
@@ -19163,8 +19164,9 @@
           "tokens": [
             "draw/size-entry-base",
             "draw/size-entry-height",
+            "draw/size-entry-base-deck",
+            "draw/size-entry-height-deck",
             "draw/size-entry-edge",
-            "draw/size-deck-k",
             "draw/mark-ink"
           ]
         }
@@ -19193,7 +19195,7 @@
           "keywords": [
             "점과 선으로 가리키는 이름",
             "도면 속 물건 이름",
-            "꺾인 선",
+            "45도로 꺾인 선",
             "상자 없는 이름"
           ],
           "use": "도면 안에 이름을 넣을 자리가 없을 때 선을 끌어내 이름을 달 때.",
@@ -19203,17 +19205,13 @@
           "figma": {
             "component": "Names and text / Leader label",
             "properties": {
-              "Bend": [
-                "Straight",
-                "Elbow"
+              "End": [
+                "Dot",
+                "Arrow"
               ],
               "Side": [
                 "Right",
                 "Left"
-              ],
-              "Dot": [
-                "True",
-                "False"
               ],
               "Medium": [
                 "Firm",
@@ -19229,17 +19227,13 @@
           "html": {
             "class": "draw-leader-label",
             "attributes": {
-              "data-bend": [
-                "straight",
-                "elbow"
+              "data-end": [
+                "dot",
+                "arrow"
               ],
               "data-side": [
                 "right",
                 "left"
-              ],
-              "data-dot": [
-                "true",
-                "false"
               ],
               "data-medium": [
                 "firm",
@@ -19253,9 +19247,8 @@
             }
           },
           "defaults": {
-            "bend": "straight",
+            "end": "dot",
             "side": "right",
-            "dot": "true",
             "medium": "firm",
             "theme": "paper"
           },
@@ -19266,12 +19259,13 @@
           },
           "tokens": [
             "draw/size-leader-line",
-            "draw/size-leader-max",
             "draw/size-leader-dot",
+            "draw/size-note-dot",
             "draw/size-deck-k",
             "draw/text-note",
             "draw/text-label",
             "draw/mark-ink",
+            "draw/build-ink",
             "draw/ink",
             "draw/paper"
           ]
@@ -19339,6 +19333,7 @@
             "theme": "paper"
           },
           "parts": {
+            "box": "네모 칸",
             "name": "실명",
             "area": "면적",
             "number": "실 번호",
@@ -19347,8 +19342,11 @@
           "tokens": [
             "draw/text-room",
             "draw/text-room-number",
-            "draw/text-note",
-            "draw/fill-room",
+            "draw/text-dim",
+            "draw/size-room-box",
+            "draw/weight-build-mark",
+            "draw/build-ink",
+            "draw/paper",
             "draw/ink",
             "draw/line-secondary"
           ]
@@ -19523,10 +19521,15 @@
                 "Deck",
                 "Firm"
               ],
+              "Size": [
+                "Sheet",
+                "Detail"
+              ],
               "Scale": [
-                "1200",
                 "300",
-                "5000"
+                "100",
+                "20",
+                "1200"
               ],
               "Scale text": [
                 "True",
@@ -19546,10 +19549,15 @@
                 "deck",
                 "firm"
               ],
+              "data-size": [
+                "sheet",
+                "detail"
+              ],
               "data-scale": [
-                "1200",
                 "300",
-                "5000"
+                "100",
+                "20",
+                "1200"
               ],
               "data-scale-text": [
                 "true",
@@ -19564,7 +19572,8 @@
           },
           "defaults": {
             "form": "deck",
-            "scale": "1200",
+            "size": "sheet",
+            "scale": "300",
             "scale-text": "true",
             "theme": "paper"
           },
@@ -19577,10 +19586,15 @@
           "tokens": [
             "draw/text-title",
             "draw/text-number",
+            "draw/text-title-detail",
+            "draw/text-number-detail",
             "draw/text-scale",
-            "draw/size-deck-k",
+            "draw/text-title-deck",
+            "draw/text-scale-deck",
             "draw/size-title-line",
-            "draw/weight-outline",
+            "draw/size-title-line-detail",
+            "draw/weight-build-mark",
+            "draw/build-ink",
             "draw/ink"
           ]
         }
@@ -19610,8 +19624,9 @@
             "프로젝트 이름과 도면 번호",
             "오른쪽 띠",
             "아래쪽 띠",
-            "설계 검토 칸",
-            "회사 표시 자리"
+            "NOTE",
+            "DRAWN BY",
+            "사무소 마크 자리"
           ],
           "use": "사무소 CAD 도면 한 장에 표제란을 달 때.",
           "diff": {
@@ -19624,9 +19639,14 @@
                 "Vertical",
                 "Horizontal"
               ],
+              "Part": [
+                "Fields",
+                "Head",
+                "Whole"
+              ],
               "Mark": [
-                "Box",
-                "None"
+                "Office",
+                "Empty"
               ],
               "Theme": [
                 "Paper",
@@ -19642,9 +19662,14 @@
                 "vertical",
                 "horizontal"
               ],
+              "data-part": [
+                "fields",
+                "head",
+                "whole"
+              ],
               "data-mark": [
-                "box",
-                "none"
+                "office",
+                "empty"
               ],
               "data-theme": [
                 "paper",
@@ -19655,7 +19680,8 @@
           },
           "defaults": {
             "orientation": "vertical",
-            "mark": "box",
+            "part": "fields",
+            "mark": "office",
             "theme": "paper"
           },
           "parts": {
@@ -19663,15 +19689,19 @@
             "label": "항목 이름",
             "value": "값",
             "project": "프로젝트 이름",
-            "mark": "회사 표시 상자 (회색)"
+            "note": "주기",
+            "mark": "사무소 마크"
           },
           "tokens": [
             "draw/weight-frame",
             "draw/weight-cell",
-            "draw/ink",
-            "draw/line-cut",
+            "draw/weight-build-mark",
+            "draw/text-tb-label",
+            "draw/text-tb-note",
+            "draw/text-tb-value",
+            "draw/text-tb-project",
+            "draw/build-ink",
             "draw/line-faint",
-            "draw/fill-room",
             "draw/paper"
           ]
         },
@@ -19688,7 +19718,7 @@
           "avoid": false,
           "keywords": [
             "종이와 여백",
-            "굵은 도곽선",
+            "도곽선",
             "도면 영역",
             "표제란 띠",
             "A3 A2 A1"
@@ -19755,15 +19785,16 @@
             "line": "도곽선",
             "bar": "글자 자리 (회색 막대)",
             "cell": "표제란 칸",
-            "mark": "회사 표시 상자"
+            "mark": "사무소 마크"
           },
           "tokens": [
             "draw/paper",
             "draw/weight-frame",
             "draw/weight-cell",
-            "draw/line-cut",
-            "draw/line-faint",
-            "draw/fill-room"
+            "draw/weight-build-mark",
+            "draw/build-ink",
+            "draw/build-grey",
+            "draw/line-faint"
           ]
         },
         {
@@ -19899,7 +19930,8 @@
           "keywords": [
             "두 점 사이 길이",
             "사선 눈금",
-            "천 단위 쉼표",
+            "쉼표 없는 숫자",
+            "전체 치수",
             "축 사이 거리"
           ],
           "use": "평면도와 단면도에서 두 점 사이의 실제 길이를 적을 때.",
@@ -19914,10 +19946,6 @@
               "Side": [
                 "Outer",
                 "Inner"
-              ],
-              "Scale": [
-                "300",
-                "200"
               ],
               "Theme": [
                 "Paper",
@@ -19937,10 +19965,6 @@
                 "outer",
                 "inner"
               ],
-              "data-scale": [
-                "300",
-                "200"
-              ],
               "data-theme": [
                 "paper",
                 "deck-dark",
@@ -19951,7 +19975,6 @@
           "defaults": {
             "kind": "single",
             "side": "outer",
-            "scale": "300",
             "theme": "paper"
           },
           "parts": {
@@ -19962,12 +19985,12 @@
           },
           "tokens": [
             "draw/text-dim",
-            "draw/line-secondary",
-            "draw/weight-hair",
-            "draw/weight-mark",
+            "draw/size-dim-tick",
+            "draw/size-dim-gap",
+            "draw/weight-build-dim",
+            "draw/weight-build-part",
             "draw/weight-floor",
-            "draw/mark-ink",
-            "draw/ink"
+            "draw/build-ink"
           ]
         },
         {
@@ -19983,9 +20006,10 @@
           "avoid": false,
           "keywords": [
             "바닥 높이",
-            "삼각형과 숫자",
+            "삼각형과 층 이름",
             "FL 과 SL",
-            "층 높이"
+            "층 높이",
+            "나눈 원"
           ],
           "use": "바닥 높이를 적을 때.",
           "diff": {},
@@ -19995,10 +20019,6 @@
               "View": [
                 "Section",
                 "Plan"
-              ],
-              "Type": [
-                "Fl",
-                "Sl"
               ],
               "Theme": [
                 "Paper",
@@ -20014,10 +20034,6 @@
                 "section",
                 "plan"
               ],
-              "data-type": [
-                "fl",
-                "sl"
-              ],
               "data-theme": [
                 "paper",
                 "deck-dark",
@@ -20027,21 +20043,21 @@
           },
           "defaults": {
             "view": "section",
-            "type": "fl",
             "theme": "paper"
           },
           "parts": {
-            "tri": "삼각형",
+            "tri": "삼각형, 나눈 원의 채움",
             "line": "레벨 선",
-            "text": "높이 글자"
+            "ring": "원",
+            "cross": "세로선",
+            "name": "층 이름, FL",
+            "height": "높이, SL"
           },
           "tokens": [
             "draw/text-level",
-            "draw/weight-mark",
-            "draw/weight-hair",
-            "draw/line-secondary",
-            "draw/mark-ink",
-            "draw/ink"
+            "draw/weight-build-mark",
+            "draw/weight-floor",
+            "draw/build-ink"
           ]
         },
         {
@@ -20109,10 +20125,12 @@
             "label": "축 이름"
           },
           "tokens": [
-            "draw/weight-mark",
+            "draw/size-grid-bubble",
+            "draw/text-grid",
+            "draw/weight-build-mark",
             "draw/weight-floor",
-            "draw/mark-ink",
-            "draw/ink"
+            "draw/build-ink",
+            "draw/paper"
           ]
         },
         {
@@ -20128,7 +20146,7 @@
           "avoid": false,
           "keywords": [
             "자르는 선",
-            "보는 방향 화살",
+            "보는 쪽 검은 모서리",
             "단면 번호와 도면 번호",
             "평면도 위 기호"
           ],
@@ -20183,16 +20201,17 @@
             "split": "가름선",
             "top": "단면 번호",
             "ref": "도면 번호",
-            "pointer": "보는 방향 화살"
+            "pointer": "보는 쪽 모서리"
           },
           "tokens": [
-            "draw/text-note",
-            "draw/weight-mark",
-            "draw/weight-hair",
+            "draw/size-section",
+            "draw/text-section",
+            "draw/text-section-sheet",
+            "draw/weight-build-mark",
+            "draw/weight-build-part",
             "draw/weight-floor",
-            "draw/line-secondary",
-            "draw/mark-ink",
-            "draw/ink"
+            "draw/build-ink",
+            "draw/paper"
           ]
         },
         {
@@ -20266,13 +20285,13 @@
             "ref": "도면 번호"
           },
           "tokens": [
-            "draw/text-note",
-            "draw/weight-mark",
-            "draw/weight-hair",
+            "draw/size-section",
+            "draw/text-section",
+            "draw/text-section-sheet",
+            "draw/weight-build-mark",
             "draw/weight-floor",
-            "draw/line-secondary",
-            "draw/mark-ink",
-            "draw/ink"
+            "draw/build-ink",
+            "draw/paper"
           ]
         },
         {
@@ -20281,7 +20300,7 @@
           "en": "Hatch",
           "also": [
             "해칭",
-            "재료 무늬",
+            "빗금",
             "패턴 채움"
           ],
           "kind": "component",
@@ -20289,19 +20308,14 @@
           "keywords": [
             "빗금 채움",
             "흙 표시",
-            "콘크리트 무늬",
-            "잘린 바닥"
+            "평면의 흙",
+            "배치도"
           ],
-          "use": "잘린 바닥, 흙, 재료를 무늬로 채울 때.",
+          "use": "배치도와 평면도에서 흙을 빗금으로 채울 때.",
           "diff": {},
           "figma": {
             "component": "CAD marks / Hatch",
             "properties": {
-              "Material": [
-                "Earth",
-                "Section earth",
-                "Concrete"
-              ],
               "Fixed": [
                 "Paper",
                 "Model"
@@ -20316,11 +20330,6 @@
           "html": {
             "class": "draw-hatch",
             "attributes": {
-              "data-material": [
-                "earth",
-                "section-earth",
-                "concrete"
-              ],
               "data-fixed": [
                 "paper",
                 "model"
@@ -20333,22 +20342,19 @@
             }
           },
           "defaults": {
-            "material": "earth",
             "fixed": "paper",
             "theme": "paper"
           },
           "parts": {
             "area": "무늬 채움",
             "stroke": "빗금",
-            "dot": "골재 점",
-            "outline": "테두리",
-            "solid": "회색 채움"
+            "outline": "테두리"
           },
           "tokens": [
             "draw/line-secondary",
             "draw/line-faint",
-            "draw/line-cut",
-            "draw/weight-cut",
+            "draw/weight-hatch",
+            "draw/weight-hatch-edge",
             "draw/weight-floor"
           ]
         }
@@ -20361,8 +20367,89 @@
       "system": "drawing",
       "group": "parts",
       "kind": "component",
-      "note": "1/100, 1/20, 1/5 도면의 선 종류, 재료 무늬, 지시선, 개정표",
+      "note": "1/100, 1/20, 1/5 도면의 견본, 선 종류, 재료 무늬, 지시선, 개정표",
       "items": [
+        {
+          "id": "building-view",
+          "ko": "건물 도면 견본",
+          "en": "Building drawing",
+          "also": [
+            "평면도 견본",
+            "단면도 견본",
+            "상세도 견본"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "1층 평면도",
+            "단면도",
+            "외벽 상세도",
+            "모든 표시를 쓴 도면",
+            "선 굵기 보기"
+          ],
+          "use": "건물 평면도, 단면도, 상세도에 표시를 어떻게 함께 쓰는지 볼 때.",
+          "diff": {
+            "line-type": "견본은 도면 한 장, 선 종류는 선마다의 뜻이다"
+          },
+          "figma": {
+            "component": "Building drawings / Building drawing",
+            "properties": {
+              "View": [
+                "Plan",
+                "Section",
+                "Detail"
+              ],
+              "Theme": [
+                "Paper",
+                "Deck dark",
+                "Cad"
+              ]
+            }
+          },
+          "html": {
+            "class": "draw-building-view",
+            "attributes": {
+              "data-view": [
+                "plan",
+                "section",
+                "detail"
+              ],
+              "data-theme": [
+                "paper",
+                "deck-dark",
+                "cad"
+              ]
+            }
+          },
+          "defaults": {
+            "view": "plan",
+            "theme": "paper"
+          },
+          "parts": {},
+          "tokens": [
+            "draw/build-ink",
+            "draw/build-grey",
+            "draw/build-over",
+            "draw/line-removed",
+            "draw/fill-cut",
+            "draw/fill-concrete",
+            "draw/paper",
+            "draw/weight-build-cut",
+            "draw/weight-build-part",
+            "draw/weight-build-seen",
+            "draw/weight-build-mark",
+            "draw/weight-build-dim",
+            "draw/weight-build-thin",
+            "draw/weight-build-context",
+            "draw/weight-build-site",
+            "draw/weight-build-removed",
+            "draw/weight-hatch",
+            "draw/text-dim",
+            "draw/text-note",
+            "draw/text-room",
+            "draw/text-title"
+          ]
+        },
         {
           "id": "line-type",
           "ko": "선 종류",
@@ -20422,11 +20509,10 @@
             "means": "뜻"
           },
           "tokens": [
-            "draw/line-cut",
-            "draw/line-secondary",
-            "draw/line-faint",
+            "draw/build-ink",
+            "draw/build-grey",
+            "draw/build-over",
             "draw/line-removed",
-            "draw/ink",
             "draw/weight-build-cut",
             "draw/weight-build-part",
             "draw/weight-build-seen",
@@ -20435,7 +20521,7 @@
             "draw/weight-build-site",
             "draw/weight-build-removed",
             "draw/weight-floor",
-            "draw/text-build-note"
+            "draw/text-note"
           ]
         },
         {
@@ -20497,11 +20583,11 @@
             "text": "글"
           },
           "tokens": [
-            "draw/mark-ink",
-            "draw/ink",
+            "draw/build-ink",
             "draw/weight-build-mark",
             "draw/weight-floor",
-            "draw/text-build-note"
+            "draw/size-note-dot",
+            "draw/text-note"
           ]
         },
         {
@@ -20565,15 +20651,14 @@
           "tokens": [
             "draw/fill-cut",
             "draw/fill-concrete",
-            "draw/line-cut",
-            "draw/line-faint",
-            "draw/ink",
+            "draw/build-ink",
+            "draw/build-grey",
             "draw/weight-hatch",
             "draw/weight-build-cut",
             "draw/weight-build-part",
             "draw/weight-build-thin",
             "draw/weight-floor",
-            "draw/text-build-note"
+            "draw/text-note"
           ]
         },
         {
@@ -20620,7 +20705,7 @@
             "ln": "끊는 선"
           },
           "tokens": [
-            "draw/line-cut",
+            "draw/build-ink",
             "draw/weight-build-thin",
             "draw/weight-floor"
           ]
@@ -20693,8 +20778,7 @@
             "text": "내용"
           },
           "tokens": [
-            "draw/line-cut",
-            "draw/ink",
+            "draw/build-ink",
             "draw/weight-build-mark",
             "draw/text-tb-label",
             "draw/text-tb-value"
@@ -25221,6 +25305,33 @@
       "derived": false
     },
     {
+      "path": "draw/build-ink",
+      "css": "--draw-build-ink",
+      "type": "color",
+      "group": "draw color",
+      "system": "drawing",
+      "ko": "건물 도면의 선과 글자",
+      "derived": false
+    },
+    {
+      "path": "draw/build-grey",
+      "css": "--draw-build-grey",
+      "type": "color",
+      "group": "draw color",
+      "system": "drawing",
+      "ko": "건물 도면의 주변, 중심선, 무늬",
+      "derived": false
+    },
+    {
+      "path": "draw/build-over",
+      "css": "--draw-build-over",
+      "type": "color",
+      "group": "draw color",
+      "system": "drawing",
+      "ko": "건물 도면의 위에 있는 것, 숨은 것",
+      "derived": false
+    },
+    {
       "path": "draw/line-removed",
       "css": "--draw-line-removed",
       "type": "color",
@@ -25419,6 +25530,15 @@
       "derived": false
     },
     {
+      "path": "draw/weight-build-dim",
+      "css": "--draw-weight-build-dim",
+      "type": "size",
+      "group": "draw weight",
+      "system": "drawing",
+      "ko": "치수선",
+      "derived": false
+    },
+    {
       "path": "draw/weight-build-thin",
       "css": "--draw-weight-build-thin",
       "type": "size",
@@ -25473,12 +25593,48 @@
       "derived": false
     },
     {
+      "path": "draw/text-title-detail",
+      "css": "--draw-text-title-detail",
+      "type": "size",
+      "group": "draw text",
+      "system": "drawing",
+      "ko": "상세도 이름",
+      "derived": false
+    },
+    {
+      "path": "draw/text-number-detail",
+      "css": "--draw-text-number-detail",
+      "type": "size",
+      "group": "draw text",
+      "system": "drawing",
+      "ko": "상세도 번호",
+      "derived": false
+    },
+    {
       "path": "draw/text-scale",
       "css": "--draw-text-scale",
       "type": "size",
       "group": "draw text",
       "system": "drawing",
       "ko": "축척 글자",
+      "derived": false
+    },
+    {
+      "path": "draw/text-title-deck",
+      "css": "--draw-text-title-deck",
+      "type": "size",
+      "group": "draw text",
+      "system": "drawing",
+      "ko": "장표 도면 이름",
+      "derived": false
+    },
+    {
+      "path": "draw/text-scale-deck",
+      "css": "--draw-text-scale-deck",
+      "type": "size",
+      "group": "draw text",
+      "system": "drawing",
+      "ko": "장표 축척 글자",
       "derived": false
     },
     {
@@ -25523,7 +25679,7 @@
       "type": "size",
       "group": "draw text",
       "system": "drawing",
-      "ko": "주기",
+      "ko": "지시선, 재료 글",
       "derived": false
     },
     {
@@ -25586,16 +25742,25 @@
       "type": "size",
       "group": "draw text",
       "system": "drawing",
-      "ko": "축번호, 원 기호 글자",
+      "ko": "축번호",
       "derived": false
     },
     {
-      "path": "draw/text-build-note",
-      "css": "--draw-text-build-note",
+      "path": "draw/text-section",
+      "css": "--draw-text-section",
       "type": "size",
       "group": "draw text",
       "system": "drawing",
-      "ko": "건물 도면의 글",
+      "ko": "단면, 상세 이름",
+      "derived": false
+    },
+    {
+      "path": "draw/text-section-sheet",
+      "css": "--draw-text-section-sheet",
+      "type": "size",
+      "group": "draw text",
+      "system": "drawing",
+      "ko": "단면, 상세의 도면 번호",
       "derived": false
     },
     {
@@ -25605,6 +25770,15 @@
       "group": "draw text",
       "system": "drawing",
       "ko": "표제란 항목 이름",
+      "derived": false
+    },
+    {
+      "path": "draw/text-tb-note",
+      "css": "--draw-text-tb-note",
+      "type": "size",
+      "group": "draw text",
+      "system": "drawing",
+      "ko": "표제란 주기",
       "derived": false
     },
     {
@@ -25734,6 +25908,24 @@
       "derived": false
     },
     {
+      "path": "draw/size-entry-base-deck",
+      "css": "--draw-size-entry-base-deck",
+      "type": "size",
+      "group": "draw size",
+      "system": "drawing",
+      "ko": "진입 삼각형 밑변 (장표)",
+      "derived": false
+    },
+    {
+      "path": "draw/size-entry-height-deck",
+      "css": "--draw-size-entry-height-deck",
+      "type": "size",
+      "group": "draw size",
+      "system": "drawing",
+      "ko": "진입 삼각형 높이 (장표)",
+      "derived": false
+    },
+    {
       "path": "draw/size-entry-edge",
       "css": "--draw-size-entry-edge",
       "type": "size",
@@ -25766,7 +25958,16 @@
       "type": "size",
       "group": "draw size",
       "system": "drawing",
-      "ko": "지시선 점",
+      "ko": "지시선 점 (장표)",
+      "derived": false
+    },
+    {
+      "path": "draw/size-note-dot",
+      "css": "--draw-size-note-dot",
+      "type": "size",
+      "group": "draw size",
+      "system": "drawing",
+      "ko": "지시선 점 (사무소 CAD)",
       "derived": false
     },
     {
@@ -25824,6 +26025,24 @@
       "derived": false
     },
     {
+      "path": "draw/size-title-line-detail",
+      "css": "--draw-size-title-line-detail",
+      "type": "size",
+      "group": "draw size",
+      "system": "drawing",
+      "ko": "상세도 제목 선 길이",
+      "derived": false
+    },
+    {
+      "path": "draw/size-room-box",
+      "css": "--draw-size-room-box",
+      "type": "size",
+      "group": "draw size",
+      "system": "drawing",
+      "ko": "방 이름 칸 높이",
+      "derived": false
+    },
+    {
       "path": "draw/size-grid-bubble",
       "css": "--draw-size-grid-bubble",
       "type": "size",
@@ -25833,12 +26052,12 @@
       "derived": false
     },
     {
-      "path": "draw/size-callout",
-      "css": "--draw-size-callout",
+      "path": "draw/size-section",
+      "css": "--draw-size-section",
       "type": "size",
       "group": "draw size",
       "system": "drawing",
-      "ko": "상세 표시 원",
+      "ko": "단면, 상세 표시 원",
       "derived": false
     },
     {
@@ -25848,15 +26067,6 @@
       "group": "draw size",
       "system": "drawing",
       "ko": "치수 눈금",
-      "derived": false
-    },
-    {
-      "path": "draw/size-dim-tick-large",
-      "css": "--draw-size-dim-tick-large",
-      "type": "size",
-      "group": "draw size",
-      "system": "drawing",
-      "ko": "치수 눈금 (1/200 이상)",
       "derived": false
     },
     {
@@ -25874,7 +26084,7 @@
       "type": "size",
       "group": "draw size",
       "system": "drawing",
-      "ko": "장표 배율 (사무소 mm 기준)",
+      "ko": "장표 지시선 배율",
       "derived": false
     },
     {

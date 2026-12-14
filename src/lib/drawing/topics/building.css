@@ -25,7 +25,7 @@
 }
 .draw-build-hatch {
   fill: none;
-  stroke: var(--draw-line-faint);
+  stroke: var(--draw-build-grey);
   stroke-width: calc(max(var(--draw-weight-floor), var(--draw-weight-hatch)) * 1px);
 }
 
@@ -38,27 +38,28 @@
 .draw-line-type__name,
 .draw-line-type__means,
 .draw-material__name {
-  font-size: calc(var(--draw-text-build-note) * 1px);
+  font-size: calc(var(--draw-text-note) * 1px);
 }
 
 /* ---------- notes with leaders ---------- */
 .draw-note__line {
   fill: none;
-  stroke: var(--draw-mark-ink);
+  stroke: var(--draw-build-ink);
   stroke-width: calc(max(var(--draw-weight-floor), var(--draw-weight-build-mark)) * 1px);
 }
 .draw-note__dot {
-  fill: var(--draw-mark-ink);
+  r: calc(var(--draw-size-note-dot) * 0.5px);
+  fill: var(--draw-build-ink);
 }
 .draw-note__text {
-  font-size: calc(var(--draw-text-build-note) * 1px);
+  font-size: calc(var(--draw-text-note) * 1px);
 }
 
 /* ---------- revision table: lines as the title strip's cells ---------- */
 .draw-revision-table__cell,
 .draw-revision-table__mark {
   fill: none;
-  stroke: var(--draw-line-cut);
+  stroke: var(--draw-build-ink);
   stroke-width: calc(var(--draw-weight-build-mark) * 1px);
 }
 .draw-revision-table__head {
@@ -66,4 +67,7 @@
 }
 .draw-revision-table__text {
   font-size: calc(var(--draw-text-tb-value) * 1px);
+}
+.draw-revision-table__bar {
+  fill: var(--draw-build-grey);
 }

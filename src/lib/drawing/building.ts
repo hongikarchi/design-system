@@ -1,4 +1,4 @@
-/* building.ts: what the drawings of the building scales (1/100, 1/20, 1/5) share. It sets UI.draw.building; the topic
+/* building.ts: what the drawings of the building scales (1/300 and larger) share. It sets UI.draw.building; the topic
    building draws its items with it.
 
      line(d, type, extra)          a path in one of LINES: the line types that carry a meaning
@@ -24,48 +24,48 @@ export interface LineType {
   means: string;
 }
 export const LINES: Record<string, LineType> = {
-  cut: { ko: '잘린 선', weight: 'cut', colour: 'line-cut', means: '자른 자리의 벽, 바닥, 지반' },
-  part: { ko: '얇은 부재', weight: 'part', colour: 'line-cut', means: '잘린 철골, 유리, 판' },
+  cut: { ko: '잘린 선', weight: 'cut', colour: 'build-ink', means: '자른 자리의 벽, 바닥, 지반' },
+  part: { ko: '얇은 부재', weight: 'part', colour: 'build-ink', means: '잘린 철골, 유리, 판' },
   seen: {
     ko: '보이는 선',
     weight: 'seen',
-    colour: 'line-cut',
+    colour: 'build-ink',
     means: '자른 자리 너머로 보이는 것',
   },
-  furniture: { ko: '가구', weight: 'thin', colour: 'line-cut', means: '가구, 붙박이' },
+  furniture: { ko: '가구', weight: 'thin', colour: 'build-ink', means: '가구, 붙박이' },
   swing: {
     ko: '여닫는 자리',
     weight: 'thin',
-    colour: 'line-cut',
+    colour: 'build-ink',
     dash: '0.9 0.5',
     means: '문이 열리며 지나는 자리',
   },
-  context: { ko: '주변', weight: 'context', colour: 'line-faint', means: '옆 건물, 길, 포장' },
+  context: { ko: '주변', weight: 'context', colour: 'build-grey', means: '옆 건물, 길, 포장' },
   site: {
     ko: '대지 경계선',
     weight: 'site',
-    colour: 'line-faint',
+    colour: 'build-grey',
     dash: '9 1.1 1.1 1.1 1.1 1.1',
     means: '대지의 끝',
   },
   axis: {
     ko: '중심선',
     weight: 'context',
-    colour: 'line-faint',
+    colour: 'build-grey',
     dash: '6 1 1 1',
     means: '기둥 줄과 벽의 가운데',
   },
   above: {
     ko: '위에 있는 것',
     weight: 'context',
-    colour: 'line-secondary',
+    colour: 'build-over',
     dash: '1.5 0.8',
     means: '자른 자리보다 위에 있는 보',
   },
   hidden: {
     ko: '숨은 선',
     weight: 'context',
-    colour: 'line-secondary',
+    colour: 'build-over',
     dash: '1 0.6',
     means: '다른 것에 가려진 것',
   },
@@ -73,7 +73,8 @@ export const LINES: Record<string, LineType> = {
     ko: '철거할 것',
     weight: 'removed',
     colour: 'line-removed',
-    dash: '1.2 0.7',
+    /* short strokes with two dots between: it must read without its red */
+    dash: '2.4 0.7 0.5 0.7 0.5 0.7',
     means: '지금 있지만 없앨 것',
   },
 };
@@ -207,7 +208,6 @@ export interface Note {
   end: 'dot' | 'arrow';
 }
 const ARROW = { long: 1.5, half: 0.4 };
-const DOT = 0.42;
 /** One leader with its note, the words at `x`. */
 const leader = (side: Side, x: number, { at, y, text, end }: Note): string => {
   const pts = rules.bend(at, [x, y], side);
@@ -215,7 +215,7 @@ const leader = (side: Side, x: number, { at, y, text, end }: Note): string => {
   const way = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
   const tip =
     end === 'dot'
-      ? `<circle class="draw-note__dot" cx="${f(a[0])}" cy="${f(a[1])}" r="${DOT}"/>`
+      ? `<circle class="draw-note__dot" cx="${f(a[0])}" cy="${f(a[1])}"/>`
       : `<path class="draw-note__line" d="M${ARROW.long} ${-ARROW.half}L0 0L${ARROW.long} ${ARROW.half}" transform="translate(${f(a[0])} ${f(a[1])}) rotate(${f(way)})"/>`;
   const k = side === 'start' ? 1 : -1;
   const words = text

@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { building, type Note } from '../src/lib/drawing/building';
+import '../src/lib/drawing/topics';
+import { samples } from '../src/lib/drawing/samples';
 import { bend, chain, checkChain, checkLeaders, type Leader } from '../src/lib/drawing/rules';
 
 const good = (): Leader[] => [
@@ -81,4 +83,11 @@ describe('dimensions', () => {
       checkChain({ values: [1205, 1795], total: 3000, scale: 100, exact: [1205, 1795] }),
     ).toEqual([]);
   });
+});
+
+test('every sample drawing keeps the rules, and no line type is told from another by colour alone', () => {
+  // a chain or a column of notes that breaks a rule throws while it is drawn
+  for (const draw of Object.values(samples)) expect(draw().svg).toContain('draw-view-title');
+  const looks = Object.values(building.LINES).map((t) => `${t.weight} ${t.dash ?? ''}`);
+  expect(new Set(looks).size).toBe(looks.length);
 });

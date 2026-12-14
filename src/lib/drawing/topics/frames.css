@@ -1,18 +1,5 @@
 /* Topic: 도면의 틀. Lengths are draw/* roles in paper mm, used as calc(n * 1px) inside the sheet.
-   Frame and cell lines are paper constants: they do not follow the drawing's pen factor (--_k).
-   Locals below stand in for roles the token files do not have yet (listed for adding):
-     --_tb-label   1.5   title block field label height, mm     (firm title block)
-     --_tb-value   2.0   title block field value height, mm     (firm title block)
-     --_tb-project 3.0   title block project name height, mm   (firm title block)
-     --_scr-min    2     screen frame line minimum, screen px    (screen sheet frame: max(2px, ...))
-     --_scr-k      0.0025 screen frame line, share of the paper height (... 0.25 % of height) */
-
-.draw-title-block,
-.draw-sheet-frame {
-  --_tb-label: var(--draw-text-tb-label);
-  --_tb-value: var(--draw-text-tb-value);
-  --_tb-project: var(--draw-text-tb-project);
-}
+   Frame and cell lines are paper constants: they do not follow the drawing's pen factor (--_k). */
 
 /* ---------- shared: paper edge and frame line ----------
    The paper edge is a screen picture of the trim, one screen px (--_zpx: screen px per mm, set
@@ -24,7 +11,7 @@
 }
 .draw-frame__line {
   fill: none;
-  stroke: var(--draw-line-cut);
+  stroke: var(--draw-build-ink);
   stroke-width: calc(var(--draw-weight-frame) * 1px);
 }
 
@@ -32,54 +19,51 @@
 .draw-title-block__cell,
 .draw-sheet-frame__cell {
   fill: none;
-  stroke: var(--draw-line-cut);
+  stroke: var(--draw-build-ink);
   stroke-width: calc(var(--draw-weight-cell) * 1px);
 }
 .draw-title-block__label {
-  font-size: calc(var(--_tb-label) * 1px);
-  fill: var(--draw-ink);
+  font-size: calc(var(--draw-text-tb-label) * 1px);
+}
+.draw-title-block__note {
+  font-size: calc(var(--draw-text-tb-note) * 1px);
 }
 .draw-title-block__value {
-  font-size: calc(var(--_tb-value) * 1px);
-  fill: var(--draw-ink);
+  font-size: calc(var(--draw-text-tb-value) * 1px);
 }
 .draw-title-block__project {
-  font-size: calc(var(--_tb-project) * 1px);
-  fill: var(--draw-ink);
-}
-/* the identity box: a grey box where the firm's mark would be (never a real logo); in the CAD
-   theme the fill drops out and the edge remains */
-.draw-title-block__mark,
-.draw-sheet-frame__mark {
-  fill: var(--draw-fill-room);
-  stroke: var(--draw-line-faint);
-  stroke-width: calc(var(--draw-weight-cell) * 1px);
+  font-size: calc(var(--draw-text-tb-project) * 1px);
 }
 
 /* ---------- sheet frame ----------
-   screen: the frame line is max(2 px, 0.25 % of the paper height), so it stays a line when a
-   whole sheet is shown small; print: draw/weight-frame. Field text is drawn as grey bars, a
-   bar as tall as 0.7 of its text height (about the glyph body) and as long as its text. */
+   screen: no line thinner than one screen px, so the frame and its cells stay when a whole sheet is shown small; print:
+   the weights themselves. Field text is drawn as grey bars, a bar as tall as 0.7 of its text height (about the glyph
+   body) and as long as its text. */
 .draw-sheet-frame[data-medium='screen'] .draw-frame__line {
-  --_scr-min: 2;
-  --_scr-k: 0.0025;
-  stroke-width: max(
-    calc(var(--_scr-min) * 1px / var(--_zpx, 1)),
-    calc(var(--_ph) * var(--_scr-k) * 1px)
-  );
+  stroke-width: max(1px / var(--_zpx, 1), calc(var(--draw-weight-frame) * 1px));
+}
+.draw-sheet-frame[data-medium='screen'] .draw-sheet-frame__cell,
+.draw-sheet-frame[data-medium='screen'] .draw-revision-table__cell {
+  stroke-width: max(0.7px / var(--_zpx, 1), calc(var(--draw-weight-cell) * 1px));
 }
 .draw-sheet-frame__bar {
-  --_t: var(--_tb-value);
-  fill: var(--draw-line-faint);
+  --_t: var(--draw-text-tb-value);
+  fill: var(--draw-build-grey);
   width: calc(var(--_em) * var(--_t) * 1px);
   height: calc(var(--_t) * 0.7px);
   transform: translateY(calc(var(--_t) * -0.7px));
 }
 .draw-sheet-frame__bar[data-t='label'] {
-  --_t: var(--_tb-label);
+  --_t: var(--draw-text-tb-label);
 }
 .draw-sheet-frame__bar[data-t='project'] {
-  --_t: var(--_tb-project);
+  --_t: var(--draw-text-tb-project);
+}
+.draw-sheet-frame__bar[data-anchor='middle'] {
+  transform: translate(calc(var(--_em) * var(--_t) * -0.5px), calc(var(--_t) * -0.7px));
+}
+.draw-sheet-frame__bar[data-anchor='end'] {
+  transform: translate(calc(var(--_em) * var(--_t) * -1px), calc(var(--_t) * -0.7px));
 }
 
 /* ---------- drawing box ----------
@@ -113,6 +97,13 @@
       ) *
       1px / var(--_g, 1)
   );
+}
+.draw-drawing-box[data-focus='faint'] .draw-drawing-box__plot .draw-build-ln {
+  stroke: var(--draw-line-faint);
+  stroke-width: calc(max(var(--draw-weight-floor), var(--draw-weight-build-context)) * 1px);
+}
+.draw-drawing-box[data-focus='faint'] .draw-drawing-box__plot .draw-build-area {
+  fill: var(--draw-fill-concrete);
 }
 .draw-drawing-box[data-focus='faint'] .draw-drawing-box__plot .draw-fill {
   fill: none;

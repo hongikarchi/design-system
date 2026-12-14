@@ -5,6 +5,8 @@
 
 :root {
   --draw-font: var(--raw-font-sans);
+  --draw-font-cad:
+    'Noto Sans KR Variable', 'Malgun Gothic', sans-serif; /* CAD drawings: one face for both scripts */
 }
 
 .draw-sheet {
@@ -47,9 +49,9 @@
 
 /* text on paper: the ink role, no halo or box behind it (the office rule: move the text instead) */
 .draw-tx {
-  fill: var(--draw-ink);
-  font-family: var(--draw-font);
-  font-weight: 400;
+  fill: var(--_ink, var(--draw-ink));
+  font-family: var(--_face, var(--draw-font));
+  font-weight: var(--_light, 400);
   letter-spacing: 0;
   dominant-baseline: alphabetic;
 }
@@ -61,6 +63,29 @@
 }
 .draw-tx[data-w='bold'] {
   font-weight: 600;
+}
+
+/* the letters of a CAD drawing, in every mark that belongs to one: the light face in the building drawings' ink */
+.draw-dimension,
+.draw-level-mark,
+.draw-grid-bubble,
+.draw-section-mark,
+.draw-callout,
+.draw-line-type,
+.draw-note-leader,
+.draw-material,
+.draw-revision-table,
+.draw-building-view,
+.draw-title-block,
+.draw-sheet-frame,
+.draw-room-name[data-mode='inside'],
+.draw-view-title[data-form='firm'],
+.draw-leader-label[data-medium='firm'],
+.draw-north-arrow[data-form='firm'],
+.draw-scale-bar[data-medium='cad-sheet'] {
+  --_ink: var(--draw-build-ink);
+  --_face: var(--draw-font-cad);
+  --_light: 300;
 }
 
 /* marks share the mark ink; a mark's own stylesheet adds only its shape */

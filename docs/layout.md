@@ -155,7 +155,7 @@ Medium: both frames take the drawing system's deck forms and sizes (the deck nor
 
 Theme: drawing paper stays white. On a dark page the marks take the drawing theme `deck-dark` (`theme: "deck-dark"`), which the template passes: a helper sees neither the page's mode nor the frame (`bleed` and `building` are dark on A3).
 
-The browser build (`public/lib/design-system.js`) carries the drawing system, so a page that uses the helpers loads only its CSS: `tokens.draw.css`, `draw.css` and the CSS of the topics orient, marks and labels (the template viewer does). A React page imports `src/lib/drawing/topics` besides the layout modules. Without the drawing system a helper writes an error to the console and leaves the mark out.
+The browser build (`public/lib/design-system.js`) carries the drawing system, so a page that uses the helpers loads only its CSS: `tokens.draw.css`, `draw.css` and the CSS of the topics orient, marks and labels; a page that shows a building drawing made by the drawing system (`building-view`) loads cad and building too (the template viewer loads all five). On a page such a drawing has no line under half a px of the page (0.11 mm, `parts.css`). A React page imports `src/lib/drawing/topics` besides the layout modules. Without the drawing system a helper writes an error to the console and leaves the mark out.
 
 ## Page types and templates
 

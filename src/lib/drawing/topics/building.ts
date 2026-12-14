@@ -3,6 +3,7 @@
    are roles, positions are here. */
 import { UI, type Topic, type Props } from '../../ui/ui';
 import { building as B, type Note } from '../building';
+import { samples } from '../samples';
 import type { Point } from '../rules';
 
 const { attrs } = UI;
@@ -121,13 +122,25 @@ const revision = (p: Props) => {
       : '';
   return (
     `<g ${attrs('revision-table', p)} data-mark><path class="draw-revision-table__cell" d="${d}"/>${tri}${filled}` +
-    COLS.map(([x, s]) => tx('draw-revision-table__head', x, 3, s, 'data-anchor="middle"')).join(
-      '',
-    ) +
+    COLS.map(([x, s]) =>
+      p.bars === 'true'
+        ? `<rect class="draw-revision-table__bar" x="${x - s.length * 0.4}" y="2.4" width="${f(s.length * 0.8)}" height="1.1"/>`
+        : tx('draw-revision-table__head', x, 3, s, 'data-anchor="middle"'),
+    ).join('') +
     '</g>'
   );
 };
-UI.draw.revision = revision;
+/* for the title strip (frames.ts), which holds one */
+UI.draw.revision = (p: Props) => revision({ filled: 'false', ...p });
+
+/* ---------- a whole building drawing, every mark in its place ---------- */
+const view = (p: Props) => {
+  const s = (samples[p.view] ?? samples.plan!)();
+  return D.sheet(
+    { ground: 'none', view: s.view, theme: p.theme, label: '견본 건물 도면' },
+    `<g ${attrs('building-view', p)} data-mark>${s.svg}</g>`,
+  );
+};
 
 export const buildings: Topic = {
   id: 'building',
@@ -135,8 +148,56 @@ export const buildings: Topic = {
   en: 'Building drawings',
   group: 'parts',
   system: 'drawing',
-  note: '1/100, 1/20, 1/5 도면의 선 종류, 재료 무늬, 지시선, 개정표',
+  note: '1/100, 1/20, 1/5 도면의 견본, 선 종류, 재료 무늬, 지시선, 개정표',
   items: [
+    {
+      zoom: 1.5,
+      wide: true,
+      id: 'building-view',
+      ko: '건물 도면 견본',
+      en: 'Building drawing',
+      also: ['평면도 견본', '단면도 견본', '상세도 견본'],
+      keywords: ['1층 평면도', '단면도', '외벽 상세도', '모든 표시를 쓴 도면', '선 굵기 보기'],
+      use: '건물 평면도, 단면도, 상세도에 표시를 어떻게 함께 쓰는지 볼 때.',
+      rules: [
+        '잘린 벽은 회색 면에 검은 테두리로 그린다.',
+        '방 이름은 건물 도면에서만 네모 칸에 넣는다.',
+        '배치도(1:1200부터)는 따로 정한 선 굵기를 쓴다.',
+      ],
+      diff: { 'line-type': '견본은 도면 한 장, 선 종류는 선마다의 뜻이다' },
+      props: { view: ['plan', 'section', 'detail'], theme: D.THEMES },
+      labels: {
+        view: '도면',
+        plan: '평면도 1/100',
+        section: '단면도 1/100',
+        detail: '상세도 1/20',
+      },
+      parts: {},
+      tokens: [
+        'draw/build-ink',
+        'draw/build-grey',
+        'draw/build-over',
+        'draw/line-removed',
+        'draw/fill-cut',
+        'draw/fill-concrete',
+        'draw/paper',
+        'draw/weight-build-cut',
+        'draw/weight-build-part',
+        'draw/weight-build-seen',
+        'draw/weight-build-mark',
+        'draw/weight-build-dim',
+        'draw/weight-build-thin',
+        'draw/weight-build-context',
+        'draw/weight-build-site',
+        'draw/weight-build-removed',
+        'draw/weight-hatch',
+        'draw/text-dim',
+        'draw/text-note',
+        'draw/text-room',
+        'draw/text-title',
+      ],
+      render: view,
+    },
     {
       zoom: 2,
       wide: true,
@@ -155,11 +216,10 @@ export const buildings: Topic = {
       labels: { set: '묶음', solid: '이어진 선', dashed: '끊어진 선' },
       parts: { name: '이름', means: '뜻' },
       tokens: [
-        'draw/line-cut',
-        'draw/line-secondary',
-        'draw/line-faint',
+        'draw/build-ink',
+        'draw/build-grey',
+        'draw/build-over',
         'draw/line-removed',
-        'draw/ink',
         'draw/weight-build-cut',
         'draw/weight-build-part',
         'draw/weight-build-seen',
@@ -168,7 +228,7 @@ export const buildings: Topic = {
         'draw/weight-build-site',
         'draw/weight-build-removed',
         'draw/weight-floor',
-        'draw/text-build-note',
+        'draw/text-note',
       ],
       render: (p) =>
         D.sheet(
@@ -198,11 +258,11 @@ export const buildings: Topic = {
       labels: { side: '글 자리', right: '오른쪽', left: '왼쪽' },
       parts: { line: '지시선', dot: '점 (면)', text: '글' },
       tokens: [
-        'draw/mark-ink',
-        'draw/ink',
+        'draw/build-ink',
         'draw/weight-build-mark',
         'draw/weight-floor',
-        'draw/text-build-note',
+        'draw/size-note-dot',
+        'draw/text-note',
       ],
       render: noteLeader,
     },
@@ -227,15 +287,14 @@ export const buildings: Topic = {
       tokens: [
         'draw/fill-cut',
         'draw/fill-concrete',
-        'draw/line-cut',
-        'draw/line-faint',
-        'draw/ink',
+        'draw/build-ink',
+        'draw/build-grey',
         'draw/weight-hatch',
         'draw/weight-build-cut',
         'draw/weight-build-part',
         'draw/weight-build-thin',
         'draw/weight-floor',
-        'draw/text-build-note',
+        'draw/text-note',
       ],
       render: (p) =>
         D.sheet(
@@ -254,7 +313,7 @@ export const buildings: Topic = {
       rules: ['남은 두 쪽의 끝에 하나씩, 나란히 긋는다.'],
       props: { theme: D.THEMES },
       parts: { ln: '끊는 선' },
-      tokens: ['draw/line-cut', 'draw/weight-build-thin', 'draw/weight-floor'],
+      tokens: ['draw/build-ink', 'draw/weight-build-thin', 'draw/weight-floor'],
       render: (p) =>
         D.sheet(
           {
@@ -287,8 +346,7 @@ export const buildings: Topic = {
       },
       parts: { cell: '칸 선', head: '칸 이름', mark: '개정 세모', text: '내용' },
       tokens: [
-        'draw/line-cut',
-        'draw/ink',
+        'draw/build-ink',
         'draw/weight-build-mark',
         'draw/text-tb-label',
         'draw/text-tb-value',

@@ -24,28 +24,24 @@
   height: calc(var(--_d) * 0.5px);
   fill: var(--draw-mark-ink);
 }
-/* the CAD block is drawn on a 12 mm circle and scaled to the role */
+/* the CAD mark is drawn on a circle of 12 and scaled to the role */
 .draw-north-arrow__block {
   transform: scale(calc(var(--_d) / 12));
 }
 .draw-north-arrow__block circle,
 .draw-north-arrow__block path {
   fill: none;
-  stroke: var(--draw-mark-ink);
+  stroke: var(--draw-build-ink);
   stroke-width: calc(
-    clamp(
-        var(--draw-weight-floor),
-        var(--draw-weight-mark) * var(--_k, 1),
-        var(--draw-weight-cap)
-      ) *
-      1px * 12 / var(--_d)
+    max(var(--draw-weight-floor), var(--draw-weight-build-thin)) * 1px * 12 / var(--_d)
   );
 }
 .draw-north-arrow__block .draw-north-arrow__head {
-  fill: var(--draw-mark-ink);
+  fill: var(--draw-build-ink);
+  stroke: none;
 }
 .draw-north-arrow__n {
-  fill: var(--draw-mark-ink);
+  fill: var(--_ink, var(--draw-mark-ink));
   font-size: calc(var(--_t) * 1px);
   transform: translateY(calc(var(--_d) * -0.5px - var(--_t) * 0.3px));
 }
@@ -94,7 +90,6 @@
 }
 /* CAD sheet: no bar, the scale as text in the scale text role */
 .draw-scale-bar__ratio {
-  fill: var(--draw-ink);
   font-size: calc(var(--draw-text-scale) * 1px);
 }
 
