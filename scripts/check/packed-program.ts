@@ -11,6 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
 import { ROOT, SHOTS } from './edge.ts';
+import { turn } from './turn.ts';
 
 const given = process.argv.slice(2).find((one) => !one.startsWith('--'));
 const exe = path.resolve(given ?? path.join(ROOT, 'release/windows/app/DesignSystem.exe'));
@@ -43,7 +44,10 @@ const powershell = (script: string): string =>
     windowsHide: true,
   }).trim();
 
-const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'design-system-packed-')));
+// the long names, as the folder dialog gives them: CI's temporary folder comes as RUNNER~1
+const temp = fs.realpathSync.native(
+  fs.mkdtempSync(path.join(os.tmpdir(), 'design-system-packed-')),
+);
 const root = path.join(temp, '한글 폴더', 'trial-site');
 const data = path.join(temp, 'settings');
 const CSS = path.join(root, 'src/tokens/tokens.css');
@@ -63,6 +67,7 @@ git('init', '-q', '-b', 'main');
 git('add', '-A');
 git('commit', '-q', '-m', 'start');
 
+await turn(); // before anything is started
 const port = await freePort();
 const debug = await freePort();
 /** Without Node, npm or anything of this repository on the way programs are looked for. */
@@ -76,6 +81,16 @@ const env: NodeJS.ProcessEnv = {
   DESIGN_SYSTEM_DATA: data,
   WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${debug}`,
 };
+// CI runs as an administrator, where WebView2 takes its arguments from the machine's policy and not from the environment.
+if (process.env.GITHUB_ACTIONS)
+  execFileSync('reg', [
+    ...[
+      'add',
+      'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments',
+      '/f',
+    ],
+    ...['/v', path.basename(exe), '/t', 'REG_SZ', '/d', `--remote-debugging-port=${debug}`],
+  ]);
 const open = (...args: string[]): ChildProcess => spawn(exe, args, { env, stdio: 'ignore' });
 /** The processes of this copy: the window, its server and the browser of this check's settings. */
 const running = (): string[] =>
@@ -89,12 +104,29 @@ async function attach(): Promise<{ browser: Browser; page: Page }> {
   await until(async () => {
     browser = await chromium.connectOverCDP(`http://127.0.0.1:${debug}`).catch(() => undefined);
     return browser;
-  });
-  const context = browser!.contexts()[0]!;
+  }, 90000);
+  if (!browser) throw new Error(`no page to drive; running: ${running().join(', ') || 'nothing'}`);
+  const context = browser.contexts()[0]!;
   await until(() => context.pages().some((one) => one.url().startsWith('http://127.0.0.1')));
   const page = context.pages().find((one) => one.url().startsWith('http://127.0.0.1'))!;
   await page.waitForSelector('#projHead *', { timeout: 30000 });
-  return { browser: browser!, page };
+  return { browser, page };
+}
+/** The whole screen of the CI machine when something failed: a window that never came has no page to take a picture of. */
+function screen(): void {
+  if (!process.env.GITHUB_ACTIONS) return;
+  fs.mkdirSync(SHOTS, { recursive: true });
+  try {
+    powershell(`
+      Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+      $area = [Windows.Forms.SystemInformation]::VirtualScreen
+      $picture = New-Object Drawing.Bitmap $area.Width, $area.Height
+      [Drawing.Graphics]::FromImage($picture).CopyFromScreen($area.Location, [Drawing.Point]::Empty, $area.Size)
+      $picture.Save('${path.join(SHOTS, 'packed-failed.png')}')
+    `);
+  } catch {
+    console.log('     no picture of the screen');
+  }
 }
 const shot = async (page: Page, name: string) => {
   if (!process.argv.includes('--shots')) return;
@@ -151,7 +183,8 @@ try {
   const field = page.locator('#dialogs input');
   ok(
     await until(async () => (await field.inputValue()) === root, 10000),
-    'the system dialog gives the chosen folder, Korean names included',
+    'the system dialog gives the chosen folder, Korean names included: ' +
+      (await field.inputValue()),
   );
   await page.locator('#dialogs').getByRole('button', { name: '연결', exact: true }).click();
   await page.locator('#projHead', { hasText: 'trial-site' }).waitFor();
@@ -239,6 +272,11 @@ try {
   );
 } catch (error) {
   ok(false, String(error).slice(0, 600));
+  screen();
+  const logs = path.join(data, 'logs');
+  if (fs.existsSync(logs))
+    for (const one of fs.readdirSync(logs))
+      console.log(fs.readFileSync(path.join(logs, one), 'utf8'));
 } finally {
   open('--quit');
   await until(() => !running().length, 20000);

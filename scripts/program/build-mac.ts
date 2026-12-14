@@ -62,6 +62,12 @@ fs.writeFileSync(
 <plist version="1.0">
 <dict>
 ${entries.join('\n')}
+  <!-- the page comes from this Mac's own server, without https -->
+  <key>NSAppTransportSecurity</key>
+  <dict>
+  <key>NSAllowsLocalNetworking</key>
+  <true/>
+  </dict>
 </dict>
 </plist>
 `,
