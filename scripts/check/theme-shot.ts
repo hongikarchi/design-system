@@ -1,8 +1,9 @@
-// Screenshot topics under a theme and report what did not follow it.
+// Look at topics under a theme and report what did not follow it.
 //
 //   node scripts/check/theme-shot.ts sample [topic ...]
 //   node scripts/check/theme-shot.ts dark [topic ...]
-//   (no topic: every topic of the three systems, then the template viewer; "templates" alone: the viewer only)
+//   (no topic: every topic of the three systems, read once on the page that holds them all, then the template viewer;
+//   "templates" alone: the viewer only. A picture of a topic is taken when the topic is named)
 //
 // The theme file is loaded even if a page does not link it. Per topic it reports:
 // - UI elements whose colour is still a default-theme colour the theme re-points (a hard-coded value);
@@ -17,7 +18,6 @@ import { ROOT, SHOTS as OUT, call, launch } from './edge.ts';
 import { page as served } from './served.ts';
 import { drawn, settled } from './wait.ts';
 
-const LIB = path.join(ROOT, 'src', 'lib');
 const THEMES = path.join(ROOT, 'src', 'tokens', 'ui', 'themes');
 
 const PROBE = String.raw`
@@ -105,37 +105,58 @@ let asked = args.slice(1);
 const withTemplates = !asked.length || asked.includes('templates');
 asked = asked.filter((a) => a !== 'templates');
 const onlyTemplates = args.length === 2 && args[1] === 'templates';
-const stems = (d: string) =>
-  fs
-    .readdirSync(path.join(LIB, d))
-    .filter((f) => f.endsWith('.ts') || f.endsWith('.js'))
-    .map((f) => path.basename(f, path.extname(f)))
-    .filter((s) => s !== 'index');
-const topics = onlyTemplates
-  ? []
-  : asked.length
-    ? asked
-    : [...new Set(['ui/topics', 'drawing/topics', 'catalog/layout'].flatMap(stems))].sort();
 fs.mkdirSync(OUT, { recursive: true });
 let bad = 0;
 const b = await launch();
 const page = await b.newPage({ viewport: { width: 1920, height: 1080 } });
 const errs: string[] = [];
 page.on('pageerror', (e) => errs.push(e.message));
-for (const t of topics) {
-  await page.goto(await served('catalog', `?topic=${t}`));
+/** What the theme did to the elements of these topics on the page that is open, a line for each. Read at once, since a
+    sample that plays by itself shows parts for a moment only, and again after they have played; the worse counts. */
+async function look(topics: string[]): Promise<string[]> {
+  const scopes = topics.map((topic) => {
+    const stage = `.cell[data-topic="${topic}"] .cell__stage`;
+    return `${stage}, ${stage} *`;
+  });
+  const read = (): Promise<Probe[]> =>
+    page.evaluate(`${JSON.stringify(scopes)}.map(${PROBE.trim().replace(/;$/, '')})`);
+  const first = await read();
+  await new Promise((done) => setTimeout(done, 2000));
+  const second = await read();
+  return topics.map((topic, i) => {
+    const [one, two] = [first[i]!, second[i]!];
+    const was = judge(theme!, one);
+    const is = judge(theme!, two);
+    const [sUi, sPage, sPaper] = was.map((count, k) => Math.max(count, is[k]!));
+    bad += sUi! + sPage! + sPaper!;
+    const most = (of: 'ui' | 'page'): number => Math.max(one[of].length, two[of].length);
+    if (!most('ui') && !most('page') && !one.sheets.length) bad += 1; // nothing was read: no such topic
+    return `${topic}: ${most('ui')} ui, ${most('page')} page elements | not following the theme: ui ${sUi}, pages ${sPage}, drawing paper ${sPaper}`;
+  });
+}
+async function open(query: string): Promise<void> {
+  await page.goto(await served('catalog', query));
   await drawn(page);
-  await themed(page, theme);
-  const r: Probe = await page.evaluate(
-    call(PROBE, '.cell[data-id] .cell__stage, .cell[data-id] .cell__stage *'),
-  );
-  const [sUi, sPage, sPaper] = judge(theme, r);
-  bad += sUi + sPage + sPaper;
-  const shot = `${t}_${theme}_1920.png`;
+  await themed(page, theme!);
+}
+const picture = async (name: string): Promise<string> => {
+  const shot = `${name}_${theme}_1920.png`;
   await page.screenshot({ path: path.join(OUT, shot) });
-  console.log(
-    `${t}: ${r.ui.length} ui, ${r.page.length} page elements | not following the theme: ui ${sUi}, pages ${sPage}, drawing paper ${sPaper}  -> ${shot}`,
+  return shot;
+};
+if (!asked.length && !onlyTemplates) {
+  // every topic lies on the one page, so it is opened once (the user's decision, issue #254)
+  await open('');
+  const topics: string[] = await page.evaluate(
+    "[...new Set([...document.querySelectorAll('.cell[data-id]')].map((c) => c.dataset.topic))]",
   );
+  if (!topics.length) bad += 1;
+  for (const line of await look(topics)) console.log(line);
+  console.log(`${topics.length} topics  -> ${await picture('catalog')}`);
+}
+for (const t of asked) {
+  await open(`?topic=${t}`);
+  console.log(`${(await look([t]))[0]}  -> ${await picture(t)}`);
 }
 if (withTemplates) {
   await page.goto(await served('templates'));
@@ -144,8 +165,7 @@ if (withTemplates) {
   const r: Probe = await page.evaluate(call(PROBE, '.layout-page, .layout-page *'));
   const [, sPage, sPaper] = judge(theme, r);
   bad += sPage + sPaper;
-  const shot = `template-viewer_${theme}_1920.png`;
-  await page.screenshot({ path: path.join(OUT, shot) });
+  const shot = await picture('template-viewer');
   console.log(
     `templates: ${r.papers.length} pages, ${r.page.length} elements | not following the theme: pages ${sPage}, drawing paper ${sPaper}  -> ${shot}`,
   );
