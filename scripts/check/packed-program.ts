@@ -43,7 +43,10 @@ const powershell = (script: string): string =>
     windowsHide: true,
   }).trim();
 
-const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'design-system-packed-')));
+// the long names, as the folder dialog gives them: CI's temporary folder comes as RUNNER~1
+const temp = fs.realpathSync.native(
+  fs.mkdtempSync(path.join(os.tmpdir(), 'design-system-packed-')),
+);
 const root = path.join(temp, '한글 폴더', 'trial-site');
 const data = path.join(temp, 'settings');
 const CSS = path.join(root, 'src/tokens/tokens.css');
@@ -178,7 +181,8 @@ try {
   const field = page.locator('#dialogs input');
   ok(
     await until(async () => (await field.inputValue()) === root, 10000),
-    'the system dialog gives the chosen folder, Korean names included',
+    'the system dialog gives the chosen folder, Korean names included: ' +
+      (await field.inputValue()),
   );
   await page.locator('#dialogs').getByRole('button', { name: '연결', exact: true }).click();
   await page.locator('#projHead', { hasText: 'trial-site' }).waitFor();
