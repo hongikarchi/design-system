@@ -3,9 +3,11 @@
    text heights in paper mm read at cell size. Lengths a role sets are CSS geometry in labels.css,
    so editing the role in the right panel redraws the mark; positions on the sample are here.
    Names are generic (no project): rooms are 다목적실, 로비, 사무실, 창고. */
+import { roleHost } from '../../ui/role-host';
 import { UI, type Topic, type Props } from '../../ui/ui';
 import '../draw';
 import type { SheetOptions } from '../draw';
+import { bend, checkLeaders, type Leader, type Point } from '../rules';
 
 const { attrs } = UI;
 const D = UI.draw;
@@ -13,30 +15,56 @@ const tx = (cls: string, x: number, y: number, s: string | number, more = '') =>
   `<text class="draw-tx ${cls}" x="${D.f(x)}" y="${D.f(y)}"${more ? ' ' + more : ''}>${s}</text>`;
 
 /* ---------- leader label ----------
-   A dot on the thing, a straight line or one right-angle bend, the name at the end; the names
-   of one drawing start on a shared line (one column). Firm: line 0.1 mm, at most 18 mm long;
-   deck sizes = firm x deck-k, except the deck dot (4 pt). Here two leaders on the site sample
-   point at the building and the paved platform; every leader is shorter than 18 mm. */
-const LEADERS: { name: string; dot: [number, number]; row: number }[] = [
-  { name: '포장면', dot: [114, 39.5], row: 34 },
-  { name: '건물', dot: [119, 48], row: 38 },
-];
-const LEAD_COL = 126,
-  LEAD_MID = 128; /* the shared column; the crop's centre for side=left */
+   An end on the thing, a line by the office's rule (rules.ts: 45 degrees, then level), the name at the end; the names of
+   one drawing stand in one column. Here two leaders on the site sample point at the building and the paved platform, with
+   a dot since both are surfaces; as an arrow they touch the edges of the same two. */
+interface Thing {
+  name: string;
+  dot: Point;
+  edge: Point;
+  row: number;
+}
+/* the names to the right of their things, and to the left; col: the line the names stand on */
+const LEADERS: Record<string, { col: number; things: Thing[] }> = {
+  right: {
+    col: 126,
+    things: [
+      { name: '포장면', dot: [114, 39.5], edge: [115, 36], row: 33 },
+      { name: '건물', dot: [113, 46.5], edge: [115, 42], row: 38 },
+    ],
+  },
+  left: {
+    col: 120,
+    things: [
+      { name: '포장면', dot: [132, 39.5], edge: [131, 36], row: 33 },
+      { name: '건물', dot: [133, 46.5], edge: [131, 42], row: 38 },
+    ],
+  },
+};
 const leader = (p: Props) => {
-  const m = (x: number) => (p.side === 'left' ? 2 * LEAD_MID - x : x);
-  const col = m(LEAD_COL),
-    anchor = p.side === 'left' ? ' data-anchor="end"' : '';
-  const one = (l: (typeof LEADERS)[number]) => {
-    const [x, y] = [m(l.dot[0]), l.dot[1]];
-    const d = p.bend === 'elbow' ? `M${x} ${y}V${l.row}H${col}` : `M${x} ${y}L${col} ${l.row}`;
+  const left = p.side === 'left';
+  const side = left ? 'end' : 'start';
+  const { col, things } = LEADERS[left ? 'left' : 'right']!;
+  const drawn: Leader[] = things.map((l) => ({
+    name: l.name,
+    side,
+    points: bend(p.end === 'arrow' ? l.edge : l.dot, [col, l.row], side),
+  }));
+  const bad = checkLeaders(drawn);
+  if (bad.length) throw new Error(bad.join('; '));
+  const one = ({ name, points }: Leader) => {
+    const [[x, y], [nx, ny]] = [points[0]!, points[1]!];
+    const way = (Math.atan2(ny - y, nx - x) * 180) / Math.PI;
+    const tip =
+      p.end === 'arrow'
+        ? `<path class="draw-leader-label__line" d="M1.5 -0.4L0 0L1.5 0.4" transform="translate(${x} ${y}) rotate(${D.f(way)})"/>`
+        : `<circle class="draw-leader-label__dot" cx="${x}" cy="${y}"/>`;
     return (
-      `<path class="draw-leader-label__line" d="${d}"/>` +
-      (p.dot === 'true' ? `<circle class="draw-leader-label__dot" cx="${x}" cy="${y}"/>` : '') +
-      tx('draw-leader-label__name', col, l.row, l.name, anchor.trim())
+      `<path class="draw-leader-label__line" d="M${points.map((q) => q.map(D.f).join(' ')).join('L')}"/>${tip}` +
+      tx('draw-leader-label__name', col, points.at(-1)![1], name, left ? 'data-anchor="end"' : '')
     );
   };
-  return `<g ${attrs('leader-label', p)} data-mark>${LEADERS.map(one).join('')}</g>`;
+  return `<g ${attrs('leader-label', p)} data-mark>${drawn.map(one).join('')}</g>`;
 };
 
 /* ---------- room name ----------
@@ -54,6 +82,26 @@ const ROOMS_SITE: { n: number; name: string; area: string; at: [number, number] 
   { n: 3, name: '사무실', area: '622 m²', at: [128, 56.5] },
   { n: 4, name: '창고', area: '622 m²', at: [128, 64.5] },
 ];
+/* on a building plan a name stands in a box filled with paper, since walls, furniture and axes lie close round it; the
+   area under it. The box is as wide as its name, 1.6 at each side, and 11 at least. */
+const role = (n: string, d: number) => {
+  try {
+    return parseFloat(getComputedStyle(roleHost()).getPropertyValue('--draw-' + n)) || d;
+  } catch {
+    return d;
+  }
+};
+const boxed = (x: number, y: number, name: string, area = '') => {
+  const w = D.f(Math.max(name.length * role('text-room', 2.63) * 0.92 + 3.2, 11));
+  return (
+    `<g transform="translate(${D.f(x)} ${D.f(y)})"><rect class="draw-room-name__box" x="${-w / 2}" width="${w}"/>` +
+    tx('draw-room-name__name', 0, 0, name, 'data-anchor="middle"') +
+    (area ? tx('draw-room-name__area', 0, 0, area, 'data-anchor="middle"') : '') +
+    '</g>'
+  );
+};
+UI.draw.room = (x: number, y: number, name: string, area?: string) =>
+  `<g class="draw-room-name" data-mode="inside">${boxed(x, y, name, area)}</g>`;
 const room = (p: Props) => {
   const two = p.lines === 'two';
   let body;
@@ -71,11 +119,7 @@ const room = (p: Props) => {
     body = nums + `<g class="draw-room-name__list">${list}</g>`;
   } else {
     body = ROOMS.slice(1, 3)
-      .map(
-        (r) =>
-          tx('draw-room-name__name', r.at[0], r.at[1], r.name, 'data-anchor="middle"') +
-          (two ? tx('draw-room-name__area', r.at[0], r.at[1], r.area, 'data-anchor="middle"') : ''),
-      )
+      .map((r) => boxed(r.at[0], r.at[1], r.name, two ? r.area : ''))
       .join('');
   }
   return `<g ${attrs('room-name', p)} data-mark>${body}</g>`;
@@ -143,18 +187,16 @@ const caption = (p: Props) => {
 
 /* ---------- view title ----------
    deck: above the drawing at the row edge, the name with the scale small after it.
-   firm: lower right; a 45 mm line, the name above it, the number to its left, SCALE : 1/n
+   firm: lower right; a line, the name above it, the number to its left, SCALE : 1/n
    below it. The firm form allows no graphic scale beside it. */
-const title = (p: Props) => {
+const title = (p: Props, x = 112, y = 113, no = '1', name = '1층 평면도') => {
   const s = p['scale-text'] === 'true';
   if (p.form === 'firm') {
-    const x = 116,
-      y = 110;
     return (
       `<g ${attrs('view-title', p)} data-mark transform="translate(${x} ${y})">` +
       '<rect class="draw-view-title__line"/>' +
-      tx('draw-view-title__name', 0, 0, '1층 평면도') +
-      tx('draw-view-title__number', 0, 0, '01', 'data-anchor="end"') +
+      tx('draw-view-title__name', 0, 0, name) +
+      tx('draw-view-title__number', 0, 0, no, 'data-anchor="end"') +
       (s ? tx('draw-view-title__scale', 0, 0, `SCALE : 1/${p.scale}`) : '') +
       '</g>'
     );
@@ -163,13 +205,15 @@ const title = (p: Props) => {
     `<g ${attrs('view-title', p)} data-mark>` +
     tx(
       'draw-view-title__name',
-      40,
+      42,
       26,
       `1층 평면도${s ? `<tspan class="draw-view-title__scale" dx="2">1:${p.scale}</tspan>` : ''}`,
     ) +
     '</g>'
   );
 };
+
+UI.draw.title = title;
 
 export const labels: Topic = {
   id: 'labels',
@@ -186,43 +230,46 @@ export const labels: Topic = {
       ko: '지시선 이름',
       en: 'Leader label',
       also: ['지시선', '인출선', '리더'],
-      keywords: ['점과 선으로 가리키는 이름', '도면 속 물건 이름', '꺾인 선', '상자 없는 이름'],
+      keywords: [
+        '점과 선으로 가리키는 이름',
+        '도면 속 물건 이름',
+        '45도로 꺾인 선',
+        '상자 없는 이름',
+      ],
       use: '도면 안에 이름을 넣을 자리가 없을 때 선을 끌어내 이름을 달 때.',
       rules: [
-        '점으로 물건을 짚고, 선은 곧게 또는 한 번만 직각으로 꺾는다.',
+        '기울어진 부분은 늘 45도이고, 나머지는 가로나 세로다. 지시선끼리 엇갈리지 않는다.',
+        '점은 면과 공간을, 화살표는 모서리와 선을 가리킨다.',
         '한 도면의 이름들은 같은 세로선에 맞춘다.',
         '상자나 흰 테두리는 두지 않는다.',
       ],
       diff: { 'room-name': '실명은 방 안에 바로 쓰고, 지시선 이름은 밖으로 끌어낸다' },
       props: {
-        bend: ['straight', 'elbow'],
+        end: ['dot', 'arrow'],
         side: ['right', 'left'],
-        dot: ['true', 'false'],
         medium: ['firm', 'deck'],
         theme: D.THEMES,
       },
       labels: {
-        bend: '선 모양',
-        straight: '곧은 선',
-        elbow: '한 번 꺾임',
+        end: '끝',
+        dot: '점 (면)',
+        arrow: '화살표 (모서리)',
         side: '이름 쪽',
         right: '오른쪽',
         left: '왼쪽',
-        dot: '끝 점',
-        true: '있음',
-        false: '없음',
-        firm: '사무소 CAD (0.1 mm 선)',
-        deck: '장표 (CAD x 1.2)',
+        firm: '사무소 CAD',
+        deck: '장표',
       },
       parts: { line: '지시선', dot: '끝 점', name: '이름' },
       tokens: [
         'draw/size-leader-line',
-        'draw/size-leader-max',
         'draw/size-leader-dot',
+        'draw/size-note-dot',
         'draw/size-deck-k',
         'draw/text-note',
         'draw/text-label',
         'draw/mark-ink',
+        'draw/build-ink',
         'draw/ink',
         'draw/paper',
       ],
@@ -247,7 +294,7 @@ export const labels: Topic = {
       keywords: ['방 안에 쓰는 이름', '면적 둘째 줄', '번호와 목록', '평면도 글자'],
       use: '평면도에 방 이름을 쓸 때.',
       rules: [
-        '방 한가운데에 실명을 쓰고, 필요하면 아래 줄에 면적을 쓴다.',
+        '건물 평면도에서는 방 한가운데의 네모 칸에 실명을 쓰고, 필요하면 칸 아래에 면적을 쓴다.',
         '1:600보다 작게 줄인 도면에서는 방에 번호만 쓰고 도면 옆에 번호와 이름 목록을 둔다.',
       ],
       diff: { 'leader-label': '지시선 이름은 방이 좁을 때 밖으로 끌어낸다' },
@@ -260,12 +307,15 @@ export const labels: Topic = {
         one: '이름만',
         two: '이름과 면적',
       },
-      parts: { name: '실명', area: '면적', number: '실 번호', list: '번호 목록' },
+      parts: { box: '네모 칸', name: '실명', area: '면적', number: '실 번호', list: '번호 목록' },
       tokens: [
         'draw/text-room',
         'draw/text-room-number',
-        'draw/text-note',
-        'draw/fill-room',
+        'draw/text-dim',
+        'draw/size-room-box',
+        'draw/weight-build-mark',
+        'draw/build-ink',
+        'draw/paper',
         'draw/ink',
         'draw/line-secondary',
       ],
@@ -366,12 +416,12 @@ export const labels: Topic = {
       rules: [
         '장표에서는 도면 위 가장자리에 이름과 작은 축척 글자를 쓴다.',
         '사무소 CAD 도면에서는 오른쪽 아래 선 위에 이름, 왼쪽에 번호, 아래에 SCALE : 1/n을 쓴다. 이때 축척 막대는 두지 않는다.',
-        '건물 평면도는 1:1200이 기본이다.',
       ],
       diff: { caption: '캡션은 그림 설명, 도면 제목은 이름과 축척' },
       props: {
         form: ['deck', 'firm'],
-        scale: ['1200', '300', '5000'],
+        size: ['sheet', 'detail'],
+        scale: ['300', '100', '20', '1200'],
         'scale-text': ['true', 'false'],
         theme: D.THEMES,
       },
@@ -379,21 +429,30 @@ export const labels: Topic = {
         form: '형식',
         deck: '장표 (도면 위)',
         firm: '사무소 CAD (오른쪽 아래)',
+        size: '크기 (사무소 CAD)',
+        sheet: '한 장에 하나',
+        detail: '여러 상세 중 하나',
+        20: '1:20',
         'scale-text': '축척 글자',
         true: '있음',
         false: '없음',
         1200: '1:1200',
         300: '1:300',
-        5000: '1:5000',
+        100: '1:100',
       },
       parts: { name: '도면 이름', number: '도면 번호', line: '제목 선', scale: '축척 글자' },
       tokens: [
         'draw/text-title',
         'draw/text-number',
+        'draw/text-title-detail',
+        'draw/text-number-detail',
         'draw/text-scale',
-        'draw/size-deck-k',
+        'draw/text-title-deck',
+        'draw/text-scale-deck',
         'draw/size-title-line',
-        'draw/weight-outline',
+        'draw/size-title-line-detail',
+        'draw/weight-build-mark',
+        'draw/build-ink',
         'draw/ink',
       ],
       render: (p) =>
@@ -401,7 +460,7 @@ export const labels: Topic = {
           ? D.sheet(
               {
                 ground: 'plan',
-                view: [106, 92, 58, 29],
+                view: [102, 94, 66, 29],
                 theme: p.theme,
                 scale: p.scale,
                 label: '평면도 오른쪽 아래의 도면 제목',

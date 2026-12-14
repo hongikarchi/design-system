@@ -3,22 +3,26 @@
    puts it on UI.draw.sheet. A catalogue cell fits the item's view whole; the item's zoom is used
    only by the right panel's preview. Line weights and text heights are roles or locals in CSS.
 
-   The sheet geometry comes from the firm's A3 sheet (survey, "Title block"): drawing field on A3
-   vertical form [20,10,365,287], horizontal form [20,10,410,261] mm. These four numbers are read
-   as two corners (x0, y0, x1, y1), not as x, y, width, height: read as corners both forms keep a
-   10 mm margin at top, right and bottom and a 20 mm binding margin at the left, and the rest is
-   the title block strip:
-     vertical   = an upright strip on the right side, 410 - 365 = 45 mm wide, full field height;
-     horizontal = a band along the bottom, 287 - 261 = 26 mm tall, full field width.
-   (Read as x, y, w, h the vertical field would run to the paper's bottom edge with no margin.)
-   Both forms are on a landscape A3. Cell sizes inside the strip are not in the source: inferred. */
-import { roleHost } from '../../ui/role-host';
+   The office's A3 sheet, measured on its delivered working drawings (A3, 2023): the frame 10 mm inside the paper and
+   20 at the binding side, a strip 45 wide at its right with the cells of stripCells. The band at the foot (26 high) is
+   the older horizontal form; its cells are inferred. Both are on a landscape A3. No cell holds a person's name: the
+   cell DRAWN BY holds the office's. */
 import { UI, type Topic, type Props } from '../../ui/ui';
+import { roleHost } from '../../ui/role-host';
 import '../draw';
+import { building as B } from '../building';
 
 const { attrs } = UI;
 const D = UI.draw;
 const f = D.f;
+
+/** Whose sheet it is: the name in DRAWN BY and the mark in the first cell, on light and on dark paper. A project with
+    another office sets its own: Object.assign(UI.draw.office, { name, ink, white }). */
+D.office = {
+  name: '삶것',
+  ink: '/images/brand/mark-ink.png',
+  white: '/images/brand/mark-white.png',
+};
 
 /* ---------- sheet geometry, paper mm ---------- */
 const PAPER: Record<string, [number, number]> = {
@@ -27,9 +31,9 @@ const PAPER: Record<string, [number, number]> = {
   a1: [841, 594],
 }; /* ISO 216 A-series */
 const MARGIN = 10,
-  BIND = 20; /* from the A3 corners above */
+  BIND = 20;
 const STRIP_V = 45,
-  STRIP_H = 26; /* the title block strip, from the A3 corners above */
+  STRIP_H = 26;
 /* for A2 and A1 the source gives no numbers: the same margins and the same fixed-size strip
    are assumed (inferred; a title block keeps its size on every paper) */
 const frameOf = (W: number, H: number, form: string) => {
@@ -39,55 +43,54 @@ const frameOf = (W: number, H: number, form: string) => {
   return { W, H, fr, field };
 };
 
-/* ---------- the title block's fields (generic placeholders, no project) ---------- */
-const FIELDS: Record<string, [string, string]> = {
-  project: ['프로젝트 이름', '○○ 신축 공사'],
-  name: ['도면 이름', '1층 평면도'],
-  number: ['도면 번호', 'A-101'],
-  scale: ['축척', '1/300'],
-  date: ['날짜', '2026. 12. 10'],
-  design: ['설계', '○○○'],
-  check: ['검토', '○○○'],
+/* ---------- the title block's cells (generic values, no project) ---------- */
+const FIELDS: Record<string, [string, string | (() => string)]> = {
+  note: ['NOTE', ''],
+  project: ['PROJECT TITLE', '○○ 신축 공사'],
+  name: ['DRAWING TITLE', '1층 평면도'],
+  drawn: ['DRAWN BY', () => D.office.name],
+  scale: ['SCALE', '1/100 (A3)'],
+  sheets: ['SHEETS', '11'],
+  date: ['DATE', '2026.12'],
+  place: ['LOCATION', '○○시 ○○동'],
+  number: ['DRAWING NO.', '01'],
 };
-/* cell layout (inferred). Text sits from the cell's top-left: label baseline 2.4 mm down,
-   value baseline 7.6 mm, project name baseline 9.8 mm; 1.5 mm in from the left line. */
-const TX = { inset: 1.5, label: 2.4, value: 7.6, project: 9.8 };
-const MARK_BOX: [number, number] = [
-  16, 8.4,
-]; /* the identity box (stands in for the firm's mark), inferred */
+const NOTES = ['치수 단위 : mm', '지시선 끝 : 점은 면과 재료,\n화살표는 모서리와 선'];
+type Cell = [x: number, y: number, w: number, h: number, key: string];
+const REVISIONS = 7;
 
-/* the cells of a block: [x, y, w, h, key]. vertical: a stack of rows standing on the frame's
-   bottom line at the right; horizontal: a row of cells ending at the frame's right line. */
-const cellsOf = (form: string, mark: boolean, xr: number, yb: number) => {
-  const c: [number, number, number, number, string][] = [];
-  if (form === 'vertical') {
-    const x = xr - STRIP_V,
-      top = yb - 50;
-    if (mark) c.push([x, top, 19, 12.4, 'mark'], [x + 19, top, 26, 12.4, 'project']);
-    else c.push([x, top, 45, 12.4, 'project']);
-    c.push(
-      [x, top + 12.4, 45, 9.4, 'name'],
-      [x, top + 21.8, 45, 9.4, 'number'],
-      [x, top + 31.2, 22.5, 9.4, 'scale'],
-      [x + 22.5, top + 31.2, 22.5, 9.4, 'date'],
-      [x, top + 40.6, 22.5, 9.4, 'design'],
-      [x + 22.5, top + 40.6, 22.5, 9.4, 'check'],
-    );
-  } else {
-    const s = xr - 203,
-      t = yb - STRIP_H;
-    if (mark) c.push([s, t, 22, 26, 'mark']);
-    c.push(
-      [s + 22, t, 50, 26, 'project'],
-      [s + 72, t, 45, 26, 'name'],
-      [s + 117, t, 30, 26, 'number'],
-      [s + 147, t, 28, 13, 'scale'],
-      [s + 147, t + 13, 28, 13, 'date'],
-      [s + 175, t, 28, 13, 'design'],
-      [s + 175, t + 13, 28, 13, 'check'],
-    );
-  }
-  return c;
+/* the strip at the right: the mark and the notes hang from the frame's top, the rest stands on its foot, so a larger
+   paper only gives the notes more room */
+const stripCells = (x: number, y0: number, y1: number): Cell[] => {
+  const foot = (d: number) => y1 - d;
+  const row = (d: number, h: number, key: string): Cell => [x, foot(d), STRIP_V, h, key];
+  return [
+    [x, y0, STRIP_V, 23.6, 'mark'],
+    [x, y0 + 23.6, STRIP_V, 15.4, 'office'],
+    [x, y0 + 39, STRIP_V, foot(95.8) - y0 - 39, 'note'],
+    row(95.8, 6 * (REVISIONS + 1), 'revisions'),
+    row(47.8, 18.1, 'project'),
+    row(29.7, 5.9, 'name'),
+    [x, foot(23.8), 22.5, 5.9, 'drawn'],
+    [x + 22.5, foot(23.8), 22.5, 5.9, 'scale'],
+    [x, foot(17.9), 22.5, 5.9, 'sheets'],
+    [x + 22.5, foot(17.9), 22.5, 5.9, 'date'],
+    row(12, 6, 'place'),
+    row(6, 6, 'number'),
+  ];
+};
+const bandCells = (xr: number, yb: number): Cell[] => {
+  const [s, t] = [xr - 203, yb - STRIP_H];
+  return [
+    [s, t, 22, 26, 'mark'],
+    [s + 22, t, 50, 26, 'project'],
+    [s + 72, t, 45, 26, 'name'],
+    [s + 117, t, 30, 26, 'number'],
+    [s + 147, t, 28, 13, 'scale'],
+    [s + 147, t + 13, 28, 13, 'date'],
+    [s + 175, t, 28, 13, 'drawn'],
+    [s + 175, t + 13, 28, 13, 'sheets'],
+  ];
 };
 
 /* rough text length in em, for the grey bars that stand in for text on a whole-sheet view */
@@ -95,33 +98,65 @@ const ems = (s: string) =>
   [...s].reduce((n, ch) => n + (/[ㄱ-힣○]/.test(ch) ? 1 : ch === ' ' ? 0.3 : 0.58), 0);
 
 /* the block's contents. text: real text; bars: grey bars where the text would be (whole sheet) */
-const blockBody = (cells: [number, number, number, number, string][], mode: string, cls: string) =>
+const blockBody = (cells: Cell[], mode: string, cls: string, p: Props) =>
   cells
     .map(([x, y, w, h, k]) => {
       const cell = `<path class="${cls}__cell" d="${D.rect(f(x), f(y), f(w), f(h))}"/>`;
       if (k === 'mark') {
-        const [bw, bh] = MARK_BOX;
+        const src = p.theme === 'deck-dark' ? D.office.white : D.office.ink;
+        const size = Math.min(w, h) - 4;
         return (
           cell +
-          `<rect class="${cls}__mark" x="${f(x + (w - bw) / 2)}" y="${f(y + 2)}" width="${bw}" height="${bh}"/>`
+          (p.mark === 'empty'
+            ? ''
+            : `<image class="${cls}__mark" href="${src}" x="${f(x + 2)}" y="${f(y + (h - size) / 2)}" width="${f(size)}" height="${f(size)}"/>`)
         );
       }
-      const [label, value] = FIELDS[k]!,
-        big = k === 'project';
-      const lx = f(x + TX.inset),
-        vy = f(y + (big ? TX.project : TX.value)),
-        ly = f(y + TX.label);
-      if (mode === 'bars') {
+      if (k === 'office') return cell; /* the office's address and site: the project writes them */
+      if (k === 'revisions')
+        return `<g transform="translate(${f(x)} ${f(y)})">${D.revision({ rows: REVISIONS, bars: String(mode === 'bars') })}</g>`;
+      const [label, given] = FIELDS[k]!;
+      const value = typeof given === 'function' ? given() : given;
+      const kind = k === 'project' ? 'project' : 'value';
+      const low = h < 7; /* a low cell: the value at its right end, on the cell's foot */
+      const lx = f(x + 0.9),
+        ly = f(y + (low ? 2 : 2.4));
+      const [vx, vy, anchor] = low
+        ? [f(x + w - 1.5), f(y + h - 1.4), 'end']
+        : [f(x + w / 2), f(y + h / 2 + 1.6), 'middle'];
+      if (mode === 'bars')
         return (
           cell +
           `<rect class="${cls}__bar" data-t="label" x="${lx}" y="${ly}" style="--_em:${f(ems(label))}"/>` +
-          `<rect class="${cls}__bar" data-t="${big ? 'project' : 'value'}" x="${lx}" y="${vy}" style="--_em:${f(ems(value))}"/>`
+          (value
+            ? `<rect class="${cls}__bar" data-t="${kind}" data-anchor="${anchor}" x="${vx}" y="${vy}" style="--_em:${f(ems(value))}"/>`
+            : '')
         );
+      let notes = '';
+      if (k === 'note') {
+        let row = 0;
+        notes = NOTES.map((n, i) =>
+          n
+            .split('\n')
+            .map((s, j) => {
+              const ty = f(y + 7.4 + 2.9 * row++ + 0.4 * i);
+              return (
+                (j
+                  ? ''
+                  : `<text class="draw-tx ${cls}__note" x="${f(x + 1.6)}" y="${ty}">${i + 1}.</text>`) +
+                `<text class="draw-tx ${cls}__note" x="${f(x + 4.4)}" y="${ty}">${s}</text>`
+              );
+            })
+            .join(''),
+        ).join('');
       }
       return (
         cell +
         `<text class="draw-tx ${cls}__label" x="${lx}" y="${ly}">${label}</text>` +
-        `<text class="draw-tx ${cls}__${big ? 'project' : 'value'}" x="${lx}" y="${vy}">${value}</text>`
+        (value
+          ? `<text class="draw-tx ${cls}__${kind}" data-anchor="${anchor}" x="${vx}" y="${vy}">${value}</text>`
+          : '') +
+        notes
       );
     })
     .join('');
@@ -133,31 +168,45 @@ const zpx = (view: number[]) =>
 
 /* ---------- title block ----------
    Drawn on the A3 sheet of its form. The frame, the field/strip line and the paper edge are
-   context around the mark; the mark (data-mark) is the block of cells and fields. */
-const TB_VIEW = { vertical: [358, 234, 64, 56], horizontal: [203, 257, 220, 34] };
+   context around the mark; the mark (data-mark) is the block of cells and fields. The strip is as high as the sheet, so
+   it is shown in parts: its foot with the fields, its head with the mark and the notes, or whole. */
 const titleBlock = (p: Props) => {
   const form = p.orientation === 'horizontal' ? 'horizontal' : 'vertical';
-  const s = frameOf(420, 297, form),
-    { fr, field } = s;
-  const view = TB_VIEW[form];
+  const { fr, field } = frameOf(420, 297, form);
+  const part = form === 'vertical' ? p.part || 'fields' : 'band';
+  const all = form === 'vertical' ? stripCells(field.x1, fr.y0, fr.y1) : bandCells(fr.x1, fr.y1);
+  const HEAD = ['mark', 'office'];
+  const cells = all.filter(([, , , , k]) =>
+    part === 'fields'
+      ? ![...HEAD, 'note', 'revisions'].includes(k)
+      : part === 'head'
+        ? HEAD.includes(k)
+        : true,
+  );
+  /* the head shows the first 26 mm of the notes' cell, which runs on to the revision table */
+  if (part === 'head') cells.push([field.x1, fr.y0 + 39, STRIP_V, 26, 'note']);
+  const view = {
+    fields: [358, 234, 64, 56],
+    head: [358, 6, 64, 72],
+    whole: [355, 4, 66, 289],
+    band: [203, 257, 220, 34],
+  }[part as 'fields' | 'head' | 'whole' | 'band'];
   const sep =
     form === 'vertical' ? `M${field.x1} ${fr.y0}V${fr.y1}` : `M${fr.x0} ${field.y1}H${fr.x1}`;
   const ctx =
     `<g class="draw-title-block__context" style="--_zpx:${f(zpx(view))}">` +
     `<path class="draw-frame__edge" d="${D.rect(0, 0, 420, 297)}"/>` +
     `<path class="draw-frame__line" d="${D.rect(fr.x0, fr.y0, fr.x1 - fr.x0, fr.y1 - fr.y0)}${sep}"/></g>`;
-  const cells = cellsOf(form, p.mark !== 'none', fr.x1, fr.y1);
   return D.sheet(
     { ground: 'none', view, theme: p.theme, label: 'A3 도면의 표제란' },
     ctx +
-      `<g ${attrs('title-block', p)} data-mark>${blockBody(cells, 'text', 'draw-title-block')}</g>`,
+      `<g ${attrs('title-block', p)} data-mark>${blockBody(cells, 'text', 'draw-title-block', p)}</g>`,
   );
 };
 
 /* ---------- sheet frame ----------
    The whole sheet: paper edge, margins, frame line, drawing field, title block strip. A
-   landscape sheet takes the vertical strip at the right (as the source's screen frame: "title
-   block on the right"); a portrait sheet takes the horizontal band at the bottom (inferred).
+   landscape sheet takes the strip at the right; a portrait sheet takes the band at the bottom (inferred).
    Nothing on a whole sheet is read, so the fields are grey bars, not text. */
 const sheetFrame = (p: Props) => {
   const [a, b] = PAPER[p.paper] || PAPER.a3!;
@@ -168,19 +217,19 @@ const sheetFrame = (p: Props) => {
     view = [-m, -m, W + 2 * m, H + 2 * m];
   const sep =
     form === 'vertical' ? `M${field.x1} ${fr.y0}V${fr.y1}` : `M${fr.x0} ${field.y1}H${fr.x1}`;
-  const cells = cellsOf(form, true, fr.x1, fr.y1);
+  const cells = form === 'vertical' ? stripCells(field.x1, fr.y0, fr.y1) : bandCells(fr.x1, fr.y1);
   const body =
     `<path class="draw-frame__edge" d="${D.rect(0, 0, W, H)}"/>` +
     `<path class="draw-frame__line" d="${D.rect(fr.x0, fr.y0, fr.x1 - fr.x0, fr.y1 - fr.y0)}${sep}"/>` +
-    `<g class="draw-sheet-frame__block">${blockBody(cells, 'bars', 'draw-sheet-frame')}</g>`;
+    `<g class="draw-sheet-frame__block">${blockBody(cells, 'bars', 'draw-sheet-frame', p)}</g>`;
   return D.sheet(
     { ground: 'none', view, theme: p.theme, label: `${p.paper.toUpperCase()} 도면 한 장` },
-    `<g ${attrs('sheet-frame', p)} data-mark style="--_zpx:${f(zpx(view))};--_ph:${H}">${body}</g>`,
+    `<g ${attrs('sheet-frame', p)} data-mark style="--_zpx:${f(zpx(view))}">${body}</g>`,
   );
 };
 
 /* ---------- drawing box ----------
-   A CAD plot placed 1:1 in a page box (the plotted paper equals the box). The plot is the
+   At 1:300 the plot is a building drawing with its own pens (building.ts), so rule and factor do not apply. A CAD plot placed 1:1 in a page box (the plotted paper equals the box). The plot is the
    shared sample drawn at the chosen scale: 1:300 the plan, 1:1200 the site, 1:5000 the site
    shrunk by 1200/5000. Pens follow UI.draw.pen through the sheet's pen factor (--_k); the
    plot's own shrink (--_g) is divided out in CSS so a pen keeps its paper weight. Beside the
@@ -197,6 +246,8 @@ const TIERS: [string, string][] = [
   ['faint', '길, 5 m 등고선'],
   ['hair', '1 m 등고선, 주차'],
 ];
+/* the pens of a building drawing, as line types */
+const PENS = ['cut', 'part', 'seen', 'furniture', 'context', 'axis', 'above', 'hidden'];
 const BOX: [number, number, number, number] = [2, 2, 100, 46];
 const DB_VIEW = [0, 0, 150, 50];
 const PLOT: Record<number, { ground: string; c: [number, number] }> = {
@@ -241,10 +292,14 @@ const drawingBox = (p: Props) => {
     by + 6.5,
   );
   const k = D.penK(s, R);
-  const note =
-    `<text class="draw-tx draw-drawing-box__note" x="108" y="6">1:${s} · 규칙 ${R}</text>` +
-    `<text class="draw-tx draw-drawing-box__note" x="108" y="10.6">펜 ×${k}${s === D.BASE ? ' (A = B)' : ''}</text>`;
-  const ladder = TIERS.map(([t], i) => D.line(`M108 ${f(16 + i * 4.3)}H148`, t)).join('');
+  const own = s <= 300;
+  const note = own
+    ? `<text class="draw-tx draw-drawing-box__note" x="108" y="6">1:${s}</text><text class="draw-tx draw-drawing-box__note" x="108" y="10.6">건물 도면의 펜</text>`
+    : `<text class="draw-tx draw-drawing-box__note" x="108" y="6">1:${s} · 규칙 ${R}</text>` +
+      `<text class="draw-tx draw-drawing-box__note" x="108" y="10.6">펜 ×${k}${s === D.BASE ? ' (A = B)' : ''}</text>`;
+  const ladder = own
+    ? PENS.map((t, i) => B.line(`M108 ${f(16 + i * 4.3)}H148`, t)).join('')
+    : TIERS.map(([t], i) => D.line(`M108 ${f(16 + i * 4.3)}H148`, t)).join('');
   return `<g ${attrs('drawing-box', p)} data-mark>${plot}<path class="draw-drawing-box__edge" d="${D.rect(bx, by, bw, bh)}"/>${arrow}${note}<g class="draw-drawing-box__ladder">${ladder}</g></g>`;
 };
 
@@ -268,38 +323,53 @@ export const frames: Topic = {
         '프로젝트 이름과 도면 번호',
         '오른쪽 띠',
         '아래쪽 띠',
-        '설계 검토 칸',
-        '회사 표시 자리',
+        'NOTE',
+        'DRAWN BY',
+        '사무소 마크 자리',
       ],
       use: '사무소 CAD 도면 한 장에 표제란을 달 때.',
       rules: [
         '세로형은 오른쪽 세로 띠, 가로형은 아래 가로 띠다.',
-        '회사 표시 자리에는 실제 로고 대신 회색 상자를 둔다.',
+        'DRAWN BY 칸에는 사무소 이름만 쓴다. 사람 이름은 어느 칸에도 넣지 않는다.',
+        '첫 칸에는 사무소 마크를 둔다. 프로젝트에서 다른 마크로 바꿀 수 있다.',
       ],
       diff: { 'sheet-frame': '표제란은 칸과 글자, 도면 틀은 종이 한 장 전체' },
-      props: { orientation: ['vertical', 'horizontal'], mark: ['box', 'none'], theme: D.THEMES },
+      props: {
+        orientation: ['vertical', 'horizontal'],
+        part: ['fields', 'head', 'whole'],
+        mark: ['office', 'empty'],
+        theme: D.THEMES,
+      },
       labels: {
         orientation: '띠 방향',
         vertical: '세로형 (오른쪽 띠)',
         horizontal: '가로형 (아래 띠)',
-        mark: '회사 표시',
-        box: '회색 상자',
-        none: '없음',
+        part: '보이는 부분 (세로형)',
+        fields: '아래 칸들',
+        head: '마크와 NOTE',
+        whole: '띠 전체',
+        mark: '마크 칸',
+        office: '사무소 마크',
+        empty: '비움',
       },
       parts: {
         cell: '칸 선',
         label: '항목 이름',
         value: '값',
         project: '프로젝트 이름',
-        mark: '회사 표시 상자 (회색)',
+        note: '주기',
+        mark: '사무소 마크',
       },
       tokens: [
         'draw/weight-frame',
         'draw/weight-cell',
-        'draw/ink',
-        'draw/line-cut',
+        'draw/weight-build-mark',
+        'draw/text-tb-label',
+        'draw/text-tb-note',
+        'draw/text-tb-value',
+        'draw/text-tb-project',
+        'draw/build-ink',
         'draw/line-faint',
-        'draw/fill-room',
         'draw/paper',
       ],
       render: titleBlock,
@@ -313,11 +383,11 @@ export const frames: Topic = {
       ko: '도면 틀',
       en: 'Sheet frame',
       also: ['도곽', '도면 테두리', '시트'],
-      keywords: ['종이와 여백', '굵은 도곽선', '도면 영역', '표제란 띠', 'A3 A2 A1'],
+      keywords: ['종이와 여백', '도곽선', '도면 영역', '표제란 띠', 'A3 A2 A1'],
       use: '도면 한 장 전체(종이, 여백, 도곽선, 표제란)를 잡을 때.',
       rules: [
         '왼쪽 철하는 쪽 여백을 더 넓게 둔다.',
-        '화면에서 종이를 작게 보이면 인쇄용 도곽선이 사라지므로, 화면용 도곽선은 따로 굵게 긋는다.',
+        '화면에서 종이를 작게 보이면 도곽선이 사라지므로, 화면용은 1 px보다 가늘어지지 않게 긋는다.',
       ],
       diff: {
         'title-block': '도면 틀은 종이 한 장 전체, 표제란은 그 안의 칸과 글자',
@@ -337,23 +407,24 @@ export const frames: Topic = {
         orientation: '종이 방향',
         landscape: '가로 (표제란 오른쪽)',
         portrait: '세로 (표제란 아래)',
-        screen: '화면 (굵은 도곽선)',
-        print: '인쇄 (0.5 mm)',
+        screen: '화면 (적어도 1 px)',
+        print: '인쇄 (0.191 mm)',
       },
       parts: {
         edge: '종이 가장자리',
         line: '도곽선',
         bar: '글자 자리 (회색 막대)',
         cell: '표제란 칸',
-        mark: '회사 표시 상자',
+        mark: '사무소 마크',
       },
       tokens: [
         'draw/paper',
         'draw/weight-frame',
         'draw/weight-cell',
-        'draw/line-cut',
+        'draw/weight-build-mark',
+        'draw/build-ink',
+        'draw/build-grey',
         'draw/line-faint',
-        'draw/fill-room',
       ],
       render: sheetFrame,
     },
@@ -375,7 +446,8 @@ export const frames: Topic = {
       use: '장표나 피그마 상자에 CAD 출력을 축척 그대로 넣을 때.',
       rules: [
         '상자 크기는 출력 종이 크기와 같다.',
-        '펜 굵기는 축척에 따라 정하고, 정한 범위보다 가늘거나 굵게 하지 않는다. 펜 표는 수치에 있다.',
+        '1:1200부터는 펜 굵기를 축척에 따라 정하고, 정한 범위보다 가늘거나 굵게 하지 않는다. 펜 표는 수치에 있다.',
+        '1:300과 그보다 큰 건물 도면은 축척이 바뀌어도 같은 펜을 쓴다.',
         '페이지의 주인공이 아닌 도면은 흐린 펜으로 배경처럼 넣는다.',
         'CAD의 +x가 북쪽이면 90도 돌려 북쪽을 위로 둔다.',
       ],
@@ -429,6 +501,13 @@ export const frames: Topic = {
       spec: (p: Props) => {
         const s = +p.scale || 1200,
           R = p.rule === 'a' ? 'A' : 'B';
+        if (s <= 300)
+          return [['축척', `1:${s}`]].concat(
+            PENS.map((t) => {
+              const { ko, weight } = B.LINES[t]!;
+              return [ko, `${role('--draw-weight-build-' + weight, 0.127)} mm`];
+            }),
+          );
         return [
           ['축척', `1:${s}`],
           ['규칙', R === 'A' ? 'A: 굵기 x 1200/n' : 'B: 굵기 x √(1200/n)'],

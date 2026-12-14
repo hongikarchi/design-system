@@ -150,6 +150,11 @@
   height: calc(var(--_vh) * var(--_mm) * 1px);
   font-family: var(--draw-font);
 }
+/* a drawing set on a page at its paper size: its thinnest pens (0.07 mm) are a third of a px there, and fade when the page
+   is shown smaller; none is drawn under half a px of the page (0.11 mm) */
+.layout-drawing .draw-sheet {
+  --draw-weight-floor: 0.11;
+}
 /* north arrow and scale bar as one pair at the drawing's lower left, draw/size-inset (10 pt) in (DESIGN.md:82-84) */
 .layout-drawing > .layout-draw[data-draw='north-scale-pair'],
 .layout-drawing > .layout-draw[data-draw='north-arrow'] {

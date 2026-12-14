@@ -10,6 +10,8 @@
 @import '../lib/drawing/topics/orient.css';
 @import '../lib/drawing/topics/marks.css';
 @import '../lib/drawing/topics/labels.css';
+@import '../lib/drawing/topics/cad.css';
+@import '../lib/drawing/topics/building.css';
 @import '../lib/layout/layout.css';
 @import '../lib/layout/parts.css';
 @import '../lib/layout/parts.a3.css';

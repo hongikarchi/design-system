@@ -9,31 +9,32 @@
 }
 
 /* ---------- leader label ----------
-   firm: line draw/size-leader-line, name at the firm note height (the survey gives no firm label
-   height; note 1.5 mm is inferred). The firm dot is the deck dot / deck-k (inferred: the firm gives
-   no dot). deck: line and gap = firm x deck-k, dot draw/size-leader-dot (4 pt), name the deck label.
-   --_gap: line end to name, 3 pt on the deck (0.3528 x 3 = 1.06 mm); firm = deck / deck-k. */
+   firm: line draw/size-leader-line, the filled dot draw/size-note-dot, the name at the note height. deck: the line x
+   draw/size-deck-k, so that it holds on a screen, the dot draw/size-leader-dot (4 pt), the name the deck label.
+   --_gap: line end to name, 0.9 mm on a CAD drawing, 3 pt on the deck (0.3528 x 3 = 1.06 mm). */
 .draw-leader-label {
   --_lw: var(--draw-size-leader-line);
-  --_dot: calc(var(--draw-size-leader-dot) / var(--draw-size-deck-k));
+  --_dot: var(--draw-size-note-dot);
   --_t: var(--draw-text-note);
-  --_gap: calc(1.06 / var(--draw-size-deck-k));
+  --_gap: 0.9;
+  --_c: var(--draw-build-ink);
 }
 .draw-leader-label[data-medium='deck'] {
   --_lw: calc(var(--draw-size-leader-line) * var(--draw-size-deck-k));
   --_dot: var(--draw-size-leader-dot);
   --_t: var(--draw-text-label);
   --_gap: 1.06;
+  --_c: var(--draw-mark-ink);
 }
 .draw-leader-label__line {
   fill: none;
-  stroke: var(--draw-mark-ink);
+  stroke: var(--_c);
   stroke-width: calc(max(var(--_lw), var(--draw-weight-floor)) * 1px);
 }
 /* firm: a filled dot; deck: a paper dot with an ink edge */
 .draw-leader-label__dot {
   r: calc(var(--_dot) * 0.5px);
-  fill: var(--draw-mark-ink);
+  fill: var(--_c);
   stroke: none;
 }
 .draw-leader-label[data-medium='deck'] .draw-leader-label__dot {
@@ -50,18 +51,20 @@
 }
 
 /* ---------- room name ----------
-   Name draw/text-room in the room's middle; the second line (area) at the note height. The
-   second line sits 8.8 / 8.7 of the name height below (the deck room labels' pitch). */
+   On a building plan: the name in a box draw/size-room-box high, the area at the dimension height under it. */
+.draw-room-name__box {
+  y: calc(var(--draw-size-room-box) * -0.5px);
+  height: calc(var(--draw-size-room-box) * 1px);
+  fill: var(--draw-paper);
+  stroke: var(--draw-build-ink);
+  stroke-width: calc(max(var(--draw-weight-floor), var(--draw-weight-build-mark)) * 1px);
+}
 .draw-room-name__name {
   font-size: calc(var(--draw-text-room) * 1px);
 }
-.draw-room-name[data-lines='two'] .draw-room-name__name {
-  transform: translateY(calc(var(--draw-text-room) * -0.5px));
-}
 .draw-room-name__area {
-  font-size: calc(var(--draw-text-note) * 1px);
-  fill: var(--draw-line-secondary);
-  transform: translateY(calc(var(--draw-text-room) * 0.51px));
+  font-size: calc(var(--draw-text-dim) * 1px);
+  transform: translateY(calc((var(--draw-size-room-box) * 0.5 + var(--draw-text-dim) * 0.9) * 1px));
 }
 /* number mode: a number in the room, the list beside the drawing; row pitch 1.6 x the
    number height (inferred: the firm gives the height only) */
@@ -148,38 +151,42 @@
 }
 
 /* ---------- view title ----------
-   firm: the 45 mm line (draw/size-title-line), the name
-   draw/text-title above it, the number draw/text-number to its left, the scale draw/text-scale
-   below it. Gaps 1 mm (inferred). deck: name = firm title x deck-k, scale = firm scale x deck-k,
-   semibold name, the scale after it on the same baseline. */
+   firm: a line draw/size-title-line long, the name over it, the number to its left, the scale under it; a detail among
+   others on a sheet takes the smaller set. deck: its own two heights, semibold name, the scale after it on the same
+   baseline. */
 .draw-view-title {
   --_line: var(--draw-size-title-line);
+  --_name: var(--draw-text-title);
+  --_no: var(--draw-text-number);
+}
+.draw-view-title[data-size='detail'] {
+  --_line: var(--draw-size-title-line-detail);
+  --_name: var(--draw-text-title-detail);
+  --_no: var(--draw-text-number-detail);
 }
 .draw-view-title__line {
   width: calc(var(--_line) * 1px);
-  height: calc(var(--draw-weight-outline) * 1px);
-  y: calc(var(--draw-weight-outline) * -0.5px);
-  fill: var(--draw-ink);
+  height: calc(var(--draw-weight-build-mark) * 1px);
+  y: calc(var(--draw-weight-build-mark) * -0.5px);
+  fill: var(--draw-build-ink);
 }
 .draw-view-title[data-form='firm'] .draw-view-title__name {
-  font-size: calc(var(--draw-text-title) * 1px);
-  transform: translateY(-1px);
+  font-size: calc(var(--_name) * 1px);
+  transform: translateY(-1.5px);
 }
 .draw-view-title__number {
-  font-size: calc(var(--draw-text-number) * 1px);
-  dominant-baseline: central;
-  transform: translateX(-1.5px);
+  font-size: calc(var(--_no) * 1px);
+  transform: translate(-1.4px, calc(var(--_no) * 0.2px));
 }
 .draw-view-title[data-form='firm'] .draw-view-title__scale {
   font-size: calc(var(--draw-text-scale) * 1px);
-  dominant-baseline: text-before-edge;
-  transform: translateY(1px);
+  transform: translateY(calc((var(--draw-text-scale) * 0.73 + 1.1) * 1px));
 }
 .draw-view-title[data-form='deck'] .draw-view-title__name {
-  font-size: calc(var(--draw-text-title) * var(--draw-size-deck-k) * 1px);
+  font-size: calc(var(--draw-text-title-deck) * 1px);
   font-weight: 600;
 }
 .draw-view-title[data-form='deck'] .draw-view-title__scale {
-  font-size: calc(var(--draw-text-scale) * var(--draw-size-deck-k) * 1px);
+  font-size: calc(var(--draw-text-scale-deck) * 1px);
   font-weight: 400;
 }

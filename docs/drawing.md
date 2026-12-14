@@ -14,7 +14,11 @@ rules in pt (1 pt = 0.3528 mm). Client items (the client's colours, logo and typ
 |---|---|
 | `src/tokens/drawing/tokens.draw.css` | Level 1 raw drawing values and level 2 `draw/*` roles; the drawing themes `deck-dark` and `cad`. |
 | `src/tokens/tokens.ts` (`drawing`) | The `draw/*` roles with Korean names, for the values editor and the exports. |
-| `src/lib/drawing/draw.css`, `draw.ts` | The sheet every mark sits on (`UI.draw.sheet`), pen tiers, text, the pen rule, the neutral sample drawings (site 1:1200, plan 1:300, section 1:300). |
+| `src/lib/drawing/draw.css`, `draw.ts` | The sheet every mark sits on (`UI.draw.sheet`), pen tiers, text, the pen rule of the site scales, the neutral site at 1:1200. |
+| `src/lib/drawing/cad-marks.ts` | The CAD marks as functions of a place on the paper: dimension, level, bubble, section mark (`UI.draw.cad`). |
+| `src/lib/drawing/samples.ts` | The neutral building: the plan and section at 1:300 under the marks, and the three whole drawings of the item `building-view`. |
+| `src/lib/drawing/building.ts` | What building drawings (1/300 and larger) share: line types, material patterns, notes, the neutral detail (`UI.draw.building`). |
+| `src/lib/drawing/rules.ts` | The office's rules for leaders and dimensions as functions that draw and check (`UI.draw.rules`); tests in `tests/drawing-rules.test.ts`. |
 | `src/lib/drawing/topics/<topic>.css`, `<topic>.ts` | Level 3: the marks of one topic and their registry entries. `topics/index.ts` registers them after the UI topics. |
 
 The Figma export writes the roles as their own collection: `public/figma/variables-draw.json`
@@ -27,10 +31,11 @@ The Figma export writes the roles as their own collection: `public/figma/variabl
 | `orient` 방향과 축척 | north arrow, scale bar, north and scale pair |
 | `marks` 번호와 표시 | place mark, sequence mark, stage point, entry mark |
 | `labels` 이름과 글 | leader label, room name, key, caption, view title |
-| `frames` 도면의 틀 | title block, sheet frame, drawing box (with the pen table per scale and rule in the panel) |
+| `frames` 도면의 틀 | title block (the office's strip), sheet frame, drawing box (with the pen table per scale and rule in the panel) |
 | `cad` CAD 표시 | dimension, level mark, grid bubble, section mark, callout, hatch |
+| `building` 건물 도면 | whole sample drawings, line types, note leader, material pattern, break line, revision table |
 
-The grid bubble, section mark and callout follow the firm's CAD blocks (`firm: true`, badge "CAD 블록"), drawn from the archived sizes.
+The CAD marks take the shapes of the office's delivered working drawings (`firm: true`, badge "CAD 블록", on the ones that are blocks there).
 
 ## On pages
 
@@ -58,34 +63,62 @@ The page templates (`src/lib/templates/`) use these marks through the layout hel
   | `cad` | a monochrome CAD plot: every pen black, fills drop out, weight alone gives the order |
 
   Every drawing item has a `theme` property, so each theme can be tried in the right panel.
-- **Pens.** Weights are given at the base scale 1:1200 (the firm's A3 pen table: walls 0.30, outlines
+- **Pens of site drawings.** For scales smaller than 1:300, most of all 1:1200 and on (the user kept them, 2026-12-14); a building drawing has its own ("Building scales"). Weights are given at the base scale 1:1200 (the firm's A3 pen table: walls 0.30, outlines
   0.25, openings 0.18, marks and grid 0.13, elevation 0.12, grey 0.06, roads and 5 m contours 0.02,
-  1 m contours 0.01; frame 0.50, cells 0.18). At another scale a pen is
+  1 m contours 0.01; the sheet's frame and cells are under "The sheet"). At another scale a pen is
   rule A `w x 1200/scale` or rule B `w x sqrt(1200/scale)` (default), never below 0.02 mm nor above
   `draw/weight-cap` 0.50 mm (`UI.draw.pen`). On screen no line is thinner than `draw/weight-floor`.
 - **Marks are paper-sized.** A mark keeps its paper size at every scale; only the scale bar's length
   follows the scale.
-- **Firm values are the source; deck sizes are derived.** For the entry mark and the leader, deck size
-  = firm mm x `draw/size-deck-k` (1.2: the 2.6 mm entry triangle becomes 3.1 mm, the deck's 9 pt).
-- **No backing.** No halo or white box behind any text or mark; move or shrink the text instead.
+- **A CAD form and a deck form each have their sizes.** Entry mark, view title, north arrow and leader have both; the CAD form is the office's working drawing, the deck form the pt sizes of its deck. Only the deck leader's line is derived: the CAD leader x `draw/size-deck-k` = 0.18 mm, the half point the deck draws.
+- **Text heights are the em.** A role is used as a font size; a figure or a capital stands 0.73 of it high. CAD text is set in the light face (`--draw-font-cad`, 300).
+- **No backing.** No halo or white box behind any text or mark; move or shrink the text instead. Two exceptions, both of the CAD drawing: a room's name on a building plan stands in a box, and a bubble, section mark or callout is filled with paper, since it stands on a line.
 - **Scale bar on CAD sheets: no.** A CAD sheet gives its scale as text in the view title. The bar is
   a deck and web mark.
-- **Building plans default to 1:1200.**
 - **The sample drawings name no project.** Every mark is shown on the shared site, plan or section.
+
+## Building scales
+
+For drawings at 1/300 and larger (issue #265; the user compared the same drawing in the earlier and the new values and chose the new, 2026-12-14).
+
+- **Pens are fixed on the paper.** A cut is as heavy at 1/5 as at 1/100: `draw/weight-build-*`, colours `draw/build-*`. The pen rule of the site scales is not used; at 1/100 it brings cut, outline and opening all to the 0.50 cap.
+- **Line types** and what each says are `LINES`, pattern pitches per scale `HATCH` (`building.ts`). What is taken down is red and also has its own pattern, a short stroke and two dots, so that it reads on a black and white print: the dashed lines have no dots, and the site boundary is long strokes 0.42 wide.
+- A cut at 1/100 is a grey area with a black edge, since a pattern would close up; at 1/20 and 1/5 the material shows. Earth under a section is short strokes in threes.
+- **Figures carry no comma** (3000, +4200). Every size of a mark is a role or stands in `cad-marks.ts` and `cad.css`.
+
+Where the values come from. "Measured" is measured on the office's delivered working drawings (A3, 2023). "By eye" follows their shape, with sizes set by eye in a drawing set the office made after them in 2026, which the user took as the model. "Chosen" was set in that drawing set or here.
+
+| | Measured | By eye | Chosen |
+|---|---|---|---|
+| Pens | 0.254 cut, 0.191 thin parts, 0.127 marks and leaders | 0.42 site boundary (0.51 there) | 0.127 edges seen (0.042 there), 0.10 dimensions (0.127 there), 0.09 furniture, 0.07 context, axes and dashed lines (0.042 and 0.021 there, too thin for a screen), 0.16 taken down, 0.05 patterns |
+| Dashes | | the order of strokes in the site boundary (long stroke 9, 20 there) and the axis (6, 12 there) | above, hidden, door swing, taken down |
+| Text | no comma in figures | heights, beside glyphs that stand 1.5 (figures), 2.5 (room names), 4.1 and 7.0 (title) there | the light face |
+| Marks | | the shape of bubble, level, section, entry, north, title, tick, room box, arrow and dot | their sizes; the callout and the break line |
+| Patterns | | concrete, earth, insulation | steel, the grey of a cut, every pitch |
+| Sheet | the frame, the strip's width, 0.191 and 0.127 | the strip's cells | the band at the foot |
+
+## The sheet
+
+A3 landscape: the frame 10 inside the paper, 20 at the left, in 0.191; a strip 45 wide at its right with cells in 0.127 (`frames.ts`, `stripCells`): mark, office, NOTE, revision table, project, drawing title, drawn by and scale, sheets and date, location, drawing number.
+
+- **No person's name in any cell.** DRAWN BY holds the office's name.
+- The first cell holds the office's mark (`public/images/brand/`, the user's choice, 2026-12-14). Mark and name are `UI.draw.office`; a project with another office sets its own there. `mark: 'empty'` leaves the cell free. The office cell under it is empty here: an address is the project's to write.
+
+## Leaders and dimensions
+
+The office's rules (user, 2026-12-14); `rules.ts` holds them and fails on a break. They hold for every leader: CAD, site plan and deck.
+
+- The slanted piece of a leader is always at 45 degrees, the rest level or upright. The words of one side stand in one column at even steps. No two leaders cross (`checkLeaders`; the items and `leaders()` refuse to draw a column that fails).
+- A dot lies in a surface, a material or a room; an arrow touches an edge, a line or a thin part.
+- Dimensions go in steps of 10 mm and a chain adds up to its total: `chain` rounds the places, not the lengths between them. A detail, 1/20 and larger (user, 2026-12-14), prints the true mm. A minimum set by law is never rounded up; name it in `exact` (`checkChain`).
 
 ## Open
 
-- **1:800 or 1:1200 for building plans.** One line of the source rules says building plans are drawn
-  at 1:800; the tables and the rest say 1:1200. 1:1200 is used; the conflict is not settled.
-- **Inferred units.** The firm north arrow's circle "12" is taken as mm. The stage point has no size in
-  the source; it is derived from the number mark. The outline pen 0.25 mm is the firm's room-text pen,
-  used here for outlines.
-- **Deck leader.** The deck drew leaders 0.5 pt (0.18 mm); derived from the firm's 0.1 mm it becomes
-  0.12 mm. Not checked against a deck yet.
+- **1:800 or 1:1200 for a building on its site.** One line of the older source rules says 1:800; the tables and the rest say 1:1200. 1:1200 is used; the conflict is not settled.
+- **Inferred.** The stage point has no size in the source; it is derived from the number mark. The outline pen 0.25 of the site drawings was the pen of room text there.
 - **Not yet:** the zoning palette (solid zone fills, read from an earlier masterplan; whether it is
   office-generic is open); the full firm set for stairs, doors, windows, trees and parking; a binary
   `.ctb` writer (the pen table per scale is data only, shown in the drawing box panel).
 - **Hair pen at the base scale.** The firm table gives 0.01 mm for 1 m contours and parking, but the firm floor is 0.02 mm, so the pen rule plots it at 0.02. Which wins is open.
-- **Still local values** (not roles yet): the hatch grey (#808080 in the source, now a mix of two line roles), the section earth fill (20 % grey), the screen frame line (at least 2 px, 0.25 % of the paper height), the title block's cell layout, strip sizes and margins (inferred from the A3 field corners).
-- **Inferred shapes:** the level mark (the firm block is not in the archive), the section mark pointer, the concrete hatch.
-- **Material hatches per scale band:** only a simplified concrete pattern; the full set (1/10, 1/20-30, 1/50, 1/100 and smaller) is not drawn.
+- **Still a local value:** the plan-earth hatch grey (a mix of two line roles).
+- **Material hatches:** concrete, steel, insulation and earth for 1/100, 1/20 and 1/5 (topic `building`); 1/10 takes the pitch of 1/20, 1/50 that of 1/100. Other materials are not drawn.

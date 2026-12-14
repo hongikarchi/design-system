@@ -91,6 +91,11 @@ const layoutCss = [...css.matchAll(/@import ['"]([^'"]+)['"];/g)]
 const have = (list: string[]) => list.filter((c) => fs.existsSync(path.join(root, c)));
 const T = 'src/tokens/',
   L = 'src/lib/';
+/* the topics whose marks a drawing topic also draws: a whole drawing, the revision table in the title strip */
+const DRAWN_WITH: Record<string, string[]> = {
+  building: ['marks', 'labels', 'cad'],
+  frames: ['orient', 'building'],
+};
 const cssFor = (t: string, it: any) => {
   const sys = (UI.topics.find((x: any) => x.id === t) || {}).system;
   if (sys === 'drawing')
@@ -98,6 +103,7 @@ const cssFor = (t: string, it: any) => {
       T + 'ui/tokens.raw.css',
       T + 'drawing/tokens.draw.css',
       L + 'drawing/draw.css',
+      ...(DRAWN_WITH[t] ?? []).map((n) => `${L}drawing/topics/${n}.css`),
       `${L}drawing/topics/${t}.css`,
     ]);
   if (sys === 'layout') {

@@ -22,6 +22,12 @@
   --raw-draw-garden: #8dbb63;
   --raw-draw-building: #6e3f24;
   --raw-draw-water: #c7dfec;
+  --raw-draw-cut-fill: #d9d9d9;
+  --raw-draw-concrete: #f1f1f1;
+  --raw-draw-grey-build: #808080;
+  --raw-draw-grey-over: #666666;
+  --raw-draw-removed: #d00000;
+  --raw-draw-removed-light: #e78080; /* the same on a dark page */
 
   /* ---- level 2: colour roles (theme "paper": light paper, print) ---- */
   --draw-paper: var(--raw-draw-white);
@@ -38,6 +44,12 @@
   --draw-water: var(--raw-draw-water);
   --draw-building: var(--raw-draw-building); /* a building drawn as a solid mass */
   --draw-fill-room: color-mix(in srgb, var(--raw-draw-ink) 10%, transparent);
+  --draw-fill-cut: var(--raw-draw-cut-fill); /* a cut too thin for its pattern, 1/100 */
+  --draw-fill-concrete: var(--raw-draw-concrete); /* under the concrete pattern, 1/20 and 1/5 */
+  --draw-build-ink: var(--raw-draw-black); /* building drawings: lines, marks and letters */
+  --draw-build-grey: var(--raw-draw-grey-build); /* what is around, axes, patterns */
+  --draw-build-over: var(--raw-draw-grey-over); /* what is not seen: above or hidden */
+  --draw-line-removed: var(--raw-draw-removed); /* what is taken down */
   --draw-site-edge: var(--raw-draw-site-edge);
   --draw-mark-ink: var(--raw-draw-ink); /* marks: arrows, numbers, symbols */
   --draw-mark-on-ink: var(--raw-draw-white); /* a figure inside a filled mark */
@@ -53,23 +65,41 @@
   --draw-weight-grey: 0.06;
   --draw-weight-faint: 0.02;
   --draw-weight-hair: 0.01;
-  /* prettier-ignore */
-  --draw-weight-frame: 0.50;
-  --draw-weight-cell: 0.18;
+  --draw-weight-frame: 0.191; /* the sheet's frame */
+  --draw-weight-cell: 0.127;
   --draw-weight-floor: 0.06; /* on screen no line is drawn thinner than this; 0 on a CAD plot */
 
-  /* ---- text heights on paper, mm ---- */
-  --draw-text-title: 3.5;
+  /* ---- line weights of building drawings, mm on paper at every scale from 1/100 up ----
+     Source and what is measured: docs/drawing.md, "Building scales". Text heights below are the em: a figure or a
+     capital stands 0.73 of it high. */
+  --draw-weight-build-cut: 0.254;
+  --draw-weight-build-part: 0.191;
+  --draw-weight-build-seen: 0.127;
+  --draw-weight-build-mark: 0.127; /* leaders, symbols, table lines */
   /* prettier-ignore */
-  --draw-text-number: 6.0;
-  --draw-text-scale: 1.5;
-  --draw-text-room: 1.8;
-  --draw-text-room-number: 1.5;
-  --draw-text-level: 1.5;
-  --draw-text-dim: 1.4;
-  --draw-text-note: 1.5;
-  --draw-text-note-head: 2.5;
-  --draw-text-north: 3.6;
+  --draw-weight-build-dim: 0.10; /* dimension and witness lines */
+  --draw-weight-build-thin: 0.09;
+  --draw-weight-build-context: 0.07;
+  --draw-weight-build-site: 0.42;
+  --draw-weight-build-removed: 0.16;
+
+  /* ---- text heights on paper, mm ---- */
+  --draw-text-title: 5.38;
+  /* prettier-ignore */
+  --draw-text-number: 8.0;
+  --draw-text-title-detail: 3.75; /* a detail's title among others on one sheet */
+  --draw-text-number-detail: 5.75;
+  --draw-text-scale: 2.13;
+  --draw-text-title-deck: 4.2; /* the title over a drawing on a deck page */
+  --draw-text-scale-deck: 1.8;
+  --draw-text-room: 2.63;
+  --draw-text-room-number: 2.13;
+  --draw-text-level: 2.25;
+  --draw-text-dim: 2.13;
+  --draw-text-note: 2.38;
+  --draw-text-note-head: 2.63;
+  /* prettier-ignore */
+  --draw-text-north: 4.0;
   --draw-text-label: 3.07; /* deck label, 8.7 pt */
   /* prettier-ignore */
   --draw-text-deck-note: 2.40; /* deck note, 6.8 pt */
@@ -80,7 +110,7 @@
   /* prettier-ignore */
   --draw-size-north-deck: 6.0; /* circle 17 pt */
   /* prettier-ignore */
-  --draw-size-north-firm: 12.0; /* the firm block's circle; unit inferred */
+  --draw-size-north-firm: 11.2;
   --draw-size-bar-line: 0.35; /* scale bar line, 1 pt */
   --draw-size-bar-tick: 1.41; /* scale bar end ticks, 4 pt */
   --draw-size-bar-min: 14.1; /* a bar is 40 to 80 pt long */
@@ -89,34 +119,37 @@
   --draw-size-inset: 3.53; /* the pair's inset from the drawing edge, 10 pt */
   --draw-size-mark: 3.53; /* place and sequence marks, circle 10 pt */
   --draw-size-mark-edge: 0.28; /* sequence mark edge, 0.8 pt */
-  --draw-size-entry-base: 2.6; /* firm entry triangle */
-  --draw-size-entry-height: 1.6;
+  --draw-size-entry-base: 5.8; /* the entry triangle on a CAD drawing */
+  --draw-size-entry-height: 3.4;
+  --draw-size-entry-base-deck: 3.12; /* on a deck page, 9 pt */
+  --draw-size-entry-height-deck: 1.92;
   --draw-size-entry-edge: 0.13; /* hollow (secondary) entry edge */
-  /* prettier-ignore */
-  --draw-size-leader-line: 0.10; /* firm leader */
+  --draw-size-leader-line: 0.127; /* CAD leader; on a deck page x deck-k */
   --draw-size-leader-max: 18;
   --draw-size-leader-dot: 1.41; /* deck dot, 4 pt */
+  --draw-size-note-dot: 0.84; /* the filled dot of a CAD leader */
   --draw-size-swatch-w: 7.06; /* key swatch 20 x 10 pt */
   --draw-size-swatch-h: 3.53;
   --draw-size-key-pitch: 5.64; /* key rows 16 pt apart */
   --draw-size-key-gap: 2.82; /* swatch to text, 8 pt */
   --draw-size-caption-gap: 2.12; /* caption top under the picture, 6 pt */
-  --draw-size-deck-k: 1.2; /* deck size = firm mm x this (entry 2.6 mm -> 3.1 mm = 9 pt) */
-  --draw-size-title-line: 45; /* firm view title: the line under the name */
+  --draw-size-deck-k: 1.4; /* a deck leader's line = the CAD leader's x this: 0.18 mm, the half point the deck draws */
+  --draw-size-title-line: 52; /* CAD view title: the line under the name */
+  --draw-size-title-line-detail: 44;
+  --draw-size-room-box: 3.8; /* the box round a room's name on a building plan */
   /* firm CAD marks (groups 4 and 5) */
+  --draw-text-grid: 2.63; /* grid bubble */
+  --draw-text-section: 2.19; /* section mark and callout: the name, and the sheet under it */
+  --draw-text-section-sheet: 1.88;
+  --draw-text-tb-label: 1.63; /* title strip: field names */
   /* prettier-ignore */
-  --draw-text-grid: 2.0; /* grid bubble and circle symbol figures ("medium" text) */
-  --draw-text-tb-label: 1.5; /* title block: field names */
-  /* prettier-ignore */
-  --draw-text-tb-value: 2.0; /* title block: values */
-  /* prettier-ignore */
-  --draw-text-tb-project: 3.0; /* title block: project name */
-  --draw-size-grid-bubble: 5;
-  --draw-size-callout: 6; /* callout circle; the section mark uses it too (inferred) */
-  --draw-size-dim-tick: 0.75; /* architectural tick */
-  /* prettier-ignore */
-  --draw-size-dim-tick-large: 1.0; /* tick from 1/200 and larger */
-  --draw-size-dim-gap: 0.6; /* dimension text baseline above the line */
+  --draw-text-tb-note: 2.0; /* title strip: the notes */
+  --draw-text-tb-value: 2.63; /* title strip: values */
+  --draw-text-tb-project: 4.25; /* title strip: project name */
+  --draw-size-grid-bubble: 6;
+  --draw-size-section: 5.8; /* the circle of the section mark and the callout */
+  --draw-size-dim-tick: 1.5; /* the 45 degree slash, its whole length */
+  --draw-size-dim-gap: 0.65; /* dimension text baseline above the line */
   --draw-weight-hatch: 0.05; /* earth hatch line */
   --draw-weight-hatch-edge: 0.13; /* earth hatch outline */
   /* prettier-ignore */
@@ -146,6 +179,12 @@
   --draw-water: color-mix(in srgb, var(--raw-draw-water) 30%, transparent);
   --draw-building: var(--raw-draw-white);
   --draw-fill-room: color-mix(in srgb, var(--raw-draw-white) 10%, transparent);
+  --draw-fill-cut: color-mix(in srgb, var(--raw-draw-white) 25%, transparent);
+  --draw-fill-concrete: color-mix(in srgb, var(--raw-draw-white) 8%, transparent);
+  --draw-build-ink: var(--raw-draw-white);
+  --draw-build-grey: color-mix(in srgb, var(--raw-draw-white) 50%, transparent);
+  --draw-build-over: color-mix(in srgb, var(--raw-draw-white) 65%, transparent);
+  --draw-line-removed: var(--raw-draw-removed-light);
   --draw-site-edge: var(--raw-draw-white);
   --draw-mark-ink: var(--raw-draw-white);
   --draw-mark-on-ink: var(--raw-draw-ink);
@@ -168,6 +207,12 @@
   --draw-water: var(--raw-draw-white);
   --draw-building: var(--raw-draw-black);
   --draw-fill-room: transparent;
+  --draw-fill-cut: var(--raw-draw-white);
+  --draw-fill-concrete: var(--raw-draw-white);
+  --draw-build-ink: var(--raw-draw-black);
+  --draw-build-grey: var(--raw-draw-black);
+  --draw-build-over: var(--raw-draw-black);
+  --draw-line-removed: var(--raw-draw-black);
   --draw-site-edge: var(--raw-draw-black);
   --draw-mark-ink: var(--raw-draw-black);
   --draw-mark-on-ink: var(--raw-draw-white);
