@@ -536,8 +536,8 @@
 .ui-value-swatch[data-kind='space'] .ui-value-swatch__mark {
   width: var(--_v);
   height: var(--space-2);
-  background: var(--color-ground-2);
-  border: var(--line-hair) solid var(--color-line);
+  /* a length is read by its ends: a faint bar is not seen on either theme */
+  background: var(--color-ink-3);
 }
 .ui-value-swatch[data-kind='space'][data-size='s'] .ui-value-swatch__mark {
   height: var(--space-1);

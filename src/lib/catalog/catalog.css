@@ -274,7 +274,10 @@ kbd {
   font-size: var(--type-small);
   color: var(--color-ink-2);
 }
-.find:focus-within kbd,
+/* the hint goes, its room stays: the field keeps its width when it is pressed */
+.find:focus-within kbd {
+  visibility: hidden;
+}
 .find output:not(:empty) + kbd {
   display: none;
 }
@@ -1306,6 +1309,9 @@ html[data-print] .rail {
   height: 100vh;
   align-self: start;
 }
+.bar__used[hidden] {
+  display: none;
+}
 .bar__used {
   margin-right: var(--space-3);
   font-size: var(--type-label);
@@ -1684,6 +1690,9 @@ html[data-print] .rail {
   margin-left: auto;
   align-self: center;
 }
+.frame__label:has(.frame__act:not(:empty)) {
+  margin-bottom: var(--space-2);
+}
 
 /* ---------- a screen of the program in the middle, in place of the cards ---------- */
 
@@ -1833,6 +1842,14 @@ html[data-print] .rail {
   .psel .ui-input,
   .trow__v {
     font-size: var(--type-input-touch);
+  }
+  /* a colour with its share, in the larger type */
+  .trow[data-type='color'] {
+    grid-template-columns: minmax(0, 1fr) 1.125rem 7.75rem;
+  }
+  /* a row of a screen's table is pressed whole */
+  .screen tbody tr:has(.ui-link) td {
+    height: var(--size-hit-touch);
   }
 }
 /* on a phone the bar and the rail are pressed with a thumb */

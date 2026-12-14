@@ -687,7 +687,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       $('[data-sys-toggle]', s).setAttribute('aria-expanded', String(openNow));
     });
     $$('.tree__row[data-topic], .tree__row[data-view]', side).forEach((r) =>
-      !searching && (r.dataset.topic || r.dataset.view) === state.topic
+      !searching && !state.screen && (r.dataset.topic || r.dataset.view) === state.topic
         ? r.setAttribute('aria-current', 'true')
         : r.removeAttribute('aria-current'),
     );
@@ -695,6 +695,9 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     treePlaces();
 
     const t = UI.topics.find((x) => x.id === state.topic);
+    /* the switch keeps parts: over a project's values alone it has nothing to do */
+    byId('usedSw').closest<HTMLElement>('.bar__used')!.hidden =
+      !!state.project && state.topic === 'values' && !searching;
     byId('crumb').innerHTML =
       state.screen || (state.project && !ready())
         ? state.screen
