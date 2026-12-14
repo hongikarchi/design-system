@@ -1423,10 +1423,14 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       html = headHTML();
     if (head.dataset.html === html) return;
     const focused = head.contains(document.activeElement);
+    /* an open list stays open when what it lists arrives or changes */
+    const listed = head.querySelector('#projMenu [aria-expanded="true"]');
     head.dataset.html = html;
     head.innerHTML = html;
     UI.init(head);
-    if (focused) $<HTMLElement>('#projMenu [aria-haspopup]').focus();
+    const trigger = $<HTMLElement>('#projMenu [aria-haspopup]');
+    if (focused) trigger.focus();
+    if (listed) trigger.click();
   };
   const dressProject = () => {
     const on = !!state.project;
