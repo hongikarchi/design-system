@@ -444,7 +444,7 @@ await ok(
   async () => (await page.locator('.tree__row[aria-current]').count()) === 0,
   'on a screen the tree marks no place of its own',
 );
-await page.locator('.screen tbody a', { hasText: '--color-accent' }).focus();
+await page.locator('.screen tbody th button', { hasText: '--color-accent' }).focus();
 await page.keyboard.press('Enter');
 await ok(
   async () => (await said()).includes('아무것도 쓰지 않았습니다'),

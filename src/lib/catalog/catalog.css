@@ -1783,7 +1783,7 @@ html[data-print] .rail {
   gap: var(--space-2);
 }
 .screen tr[aria-selected],
-.screen tbody tr:has(.ui-link) {
+.screen tbody tr:has(th button) {
   cursor: pointer;
 }
 /* what is said of the chosen row takes the right column in place of the properties */
@@ -1892,7 +1892,7 @@ html[data-print] .rail {
     grid-template-columns: minmax(0, 1fr) 1.125rem 7.75rem;
   }
   /* a row of a screen's table is pressed whole */
-  .screen tbody tr:has(.ui-link) td {
+  .screen tbody tr:has(th button) :is(td, th) {
     height: var(--size-hit-touch);
   }
 }

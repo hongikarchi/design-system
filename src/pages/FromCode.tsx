@@ -8,7 +8,6 @@ import { Button } from '../components/button/Button';
 import { Checkbox } from '../components/checkbox/Checkbox';
 import { FilterChips } from '../components/filter-chips/FilterChips';
 import { FirstUseEmpty } from '../components/first-use-empty/FirstUseEmpty';
-import { Link } from '../components/link/Link';
 import { NoFilterResults } from '../components/no-filter-results/NoFilterResults';
 import { ProgressBar } from '../components/progress-bar/ProgressBar';
 import { Table, TableCell, TableHead, TableRow } from '../components/table/Table';
@@ -258,16 +257,11 @@ const Places = ({ name, kind, files }: { name: string; kind: string; files: stri
 
 /** A row's name: a press on it, or anywhere on its row, chooses the row. */
 const Pick = ({ on, now, children }: { on: () => void; now: boolean; children: string }) => (
-  <Link
-    href="#"
-    onClick={(e) => {
-      e.preventDefault();
-      on();
-    }}
-    {...(now ? { 'aria-current': 'true' as const } : {})}
-  >
-    <code>{children}</code>
-  </Link>
+  <TableCell header>
+    <button type="button" onClick={on} {...(now ? { 'aria-current': 'true' as const } : {})}>
+      <code>{children}</code>
+    </button>
+  </TableCell>
 );
 
 function ValueRows({
@@ -331,11 +325,9 @@ function ValueRows({
             <TableCell>
               <ValueSwatch kind={v.kind} size="s" value={v.value} />
             </TableCell>
-            <TableCell>
-              <Pick on={() => setChosen(key)} now={v === current}>
-                {v.value}
-              </Pick>
-            </TableCell>
+            <Pick on={() => setChosen(key)} now={v === current}>
+              {v.value}
+            </Pick>
             <TableCell>{kinds[v.kind]}</TableCell>
             <TableCell num>{v.where.length}</TableCell>
             <TableCell>
@@ -371,11 +363,9 @@ const PartRows = ({
   >
     {parts.map((c) => (
       <TableRow key={c.file} selected={c === current} onClick={() => setChosen(c.file)}>
-        <TableCell>
-          <Pick on={() => setChosen(c.file)} now={c === current}>
-            {c.name}
-          </Pick>
-        </TableCell>
+        <Pick on={() => setChosen(c.file)} now={c === current}>
+          {c.name}
+        </Pick>
         <TableCell>
           <code>{c.file}</code>
         </TableCell>

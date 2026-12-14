@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Banner } from '../components/banner/Banner';
 import { FirstUseEmpty } from '../components/first-use-empty/FirstUseEmpty';
-import { Link } from '../components/link/Link';
 import { Table, TableCell, TableHead, TableRow } from '../components/table/Table';
 import { Tag } from '../components/tag/Tag';
 import { api, type ActivityEntry, type OperationName } from '../lib/program/api';
@@ -73,17 +72,14 @@ export default function Activity({ aside }: ScreenProps) {
                 <time dateTime={e.time}>{clock(e.time)}</time>
               </TableCell>
               <TableCell>{operations[e.operation] ?? e.operation}</TableCell>
-              <TableCell>
-                <Link
-                  href="#"
-                  onClick={(x) => {
-                    x.preventDefault();
-                    setChosen(e.id);
-                  }}
+              <TableCell header>
+                <button
+                  type="button"
+                  onClick={() => setChosen(e.id)}
                   {...(e === entry ? { 'aria-current': 'true' as const } : {})}
                 >
                   <code>{e.subject}</code>
-                </Link>
+                </button>
               </TableCell>
               <TableCell>
                 <Tag tone={states[e.state].tone}>{states[e.state].ko}</Tag>
