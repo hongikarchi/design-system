@@ -54,6 +54,7 @@ export default function Activity({ aside }: ScreenProps) {
         </FirstUseEmpty>
       ) : (
         <Table
+          className="rows rows--activity"
           density="compact"
           headerRow={
             <>

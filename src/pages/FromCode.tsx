@@ -286,6 +286,7 @@ function ValueRows({
 }) {
   return (
     <Table
+      className="rows rows--values"
       density="compact"
       headerRow={
         <>
@@ -351,6 +352,7 @@ const PartRows = ({
   setChosen: (file: string) => void;
 }) => (
   <Table
+    className="rows rows--parts"
     density="compact"
     headerRow={
       <>

@@ -107,6 +107,7 @@ export default function ProjectMap({ open, ask }: ScreenProps) {
             </h3>
             {list.length > 0 && (
               <Table
+                className="rows rows--map"
                 density="compact"
                 headerRow={
                   <>
@@ -120,7 +121,7 @@ export default function ProjectMap({ open, ask }: ScreenProps) {
               >
                 {list.map((r) => (
                   <TableRow key={r.id}>
-                    <TableCell>
+                    <TableCell data-label="프로젝트의 경로">
                       <TextField
                         value={r.from}
                         placeholder="src/…"
@@ -129,7 +130,7 @@ export default function ProjectMap({ open, ask }: ScreenProps) {
                         onChange={(e) => put(r.id, { from: e.target.value })}
                       />
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-label="가는 곳">
                       <TextField
                         value={r.to}
                         spellCheck={false}

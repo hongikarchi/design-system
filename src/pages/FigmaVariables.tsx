@@ -83,6 +83,7 @@ export default function FigmaVariables({ open, ask }: ScreenProps) {
               }
             >
               <Table
+                className="rows rows--figma"
                 density="compact"
                 headerRow={
                   <>
