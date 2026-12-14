@@ -5751,7 +5751,7 @@
 			dlg = document.createElement("dialog");
 			dlg.className = "ui-coach-tour";
 			dlg.innerHTML = `<div class="ui-coach-tour__hole"></div><div class="ui-coach-mark" data-side="bottom"><p class="ui-coach-mark__step"></p><p class="ui-coach-mark__title"></p><p class="ui-coach-mark__text"></p><div class="ui-coach-mark__foot"><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-skip>건너뛰기</button><button type="button" class="ui-button" data-variant="primary" data-size="s" data-next>다음</button></div></div>`;
-			document.body.append(dlg);
+			el.append(dlg);
 			hole = $$26(".ui-coach-tour__hole", dlg);
 			card = $$26(".ui-coach-mark", dlg);
 			on$27(dlg, "click", (e) => {
@@ -14179,9 +14179,23 @@
 			go(list[Math.max(0, Math.min(list.length - 1, to))]);
 		});
 	});
+	// src/lib/ui/role-host.ts
+	/** The element whose computed style has the roles a sample is drawn with. */
+	var roleHost = () => document.querySelector("[data-role-host]") ?? document.documentElement;
+	/** Calls back whenever the roles may have changed: the theme, a value set on the root, or data-roles, which the page
+	that marks a host sets anew when it gave the host others. */
+	var watchRoles = (changed) => new MutationObserver(changed).observe(document.documentElement, {
+		attributes: true,
+		attributeFilter: [
+			"style",
+			"class",
+			"data-theme",
+			"data-roles"
+		]
+	});
 	// src/lib/ui/topics/layout.ts
 	var { icon: icon$15, attrs: attrs$12, pic: pic$5, $: $$15, $$: $$$13, on: on$15 } = UI;
-	var read$1 = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim().replace(/px$/, "");
+	var read$1 = (name) => getComputedStyle(roleHost()).getPropertyValue(name).trim().replace(/px$/, "");
 	var val = (name) => `<span class="ui-mono" data-val="${name}">${UI.esc(read$1(name))}</span>`;
 	var seg$1 = (label, list, current) => `<span class="ui-segmented-control" data-size="s" role="radiogroup" aria-label="${label}" data-ui="radios">${list.map(([v, html, name]) => `<button type="button" role="radio" data-value="${v}" aria-checked="${v === current}" tabindex="${v === current ? 0 : -1}"${name ? ` aria-label="${name}"` : ""}>${html}</button>`).join("")}</span>`;
 	var GRID = {
@@ -14663,14 +14677,7 @@
 			const v = read$1(x.dataset.val);
 			if (x.textContent !== v) x.textContent = v;
 		});
-		new MutationObserver(fresh).observe(document.documentElement, {
-			attributes: true,
-			attributeFilter: [
-				"style",
-				"data-theme",
-				"class"
-			]
-		});
+		watchRoles(fresh);
 		fresh();
 	});
 	UI.part("layout-grid", (el) => {
@@ -14724,10 +14731,7 @@
 			e.preventDefault();
 			pick(steps[(i + k + steps.length) % steps.length], true);
 		});
-		new MutationObserver(() => pick($$15("[aria-checked=true]", el))).observe(document.documentElement, {
-			attributes: true,
-			attributeFilter: ["style", "data-theme"]
-		});
+		watchRoles(() => pick($$15("[aria-checked=true]", el)));
 		pick($$15("[aria-checked=true]", el));
 	});
 	UI.part("layout-single", (el) => on$15(el, "click", () => {
@@ -21046,7 +21050,7 @@
 	});
 	// src/lib/ui/topics/type-styles.ts
 	var { icon: icon$5, $: $$5, $$: $$$4, on: on$5 } = UI;
-	var read = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+	var read = (name) => getComputedStyle(roleHost()).getPropertyValue(name).trim();
 	var lhPx = (k) => `${Math.round(parseFloat(read("--type-label")) * k * 10) / 10}px`;
 	var num = (name) => read(name).replace(/px$/, "");
 	var sw = (id, label, list, current, body, out) => `<div class="demo-type-switch" data-ui="type-styles-switch" data-for="${id}" data-v="${current}">
@@ -21498,13 +21502,10 @@
 			say();
 			new ResizeObserver(() => say()).observe($$5(".ui-line-length p", el));
 		}
-		if (el.dataset.for === "letter-spacing") new MutationObserver(() => {
+		if (el.dataset.for === "letter-spacing") watchRoles(() => {
 			const b = $$5("[data-value=\"base\"]", el);
 			b.dataset.out = read("--type-tracking");
 			if (el.dataset.v === "base") out.textContent = b.dataset.out;
-		}).observe(document.documentElement, {
-			attributes: true,
-			attributeFilter: ["style", "data-theme"]
 		});
 	});
 	UI.part("text-decoration", (el) => {
@@ -21540,10 +21541,7 @@
 		const fresh = () => $$$4("[data-val]", el).forEach((x) => {
 			x.textContent = num(x.dataset.val);
 		});
-		new MutationObserver(fresh).observe(document.documentElement, {
-			attributes: true,
-			attributeFilter: ["style", "data-theme"]
-		});
+		watchRoles(fresh);
 	});
 	// src/lib/ui/topics/type-motion.ts
 	var { icon: icon$4, $: $$4, $$: $$$3, on: on$4 } = UI;
@@ -23031,7 +23029,7 @@
 	var penK = (scale = BASE, rule = "B") => f$2(rule === "A" ? BASE / scale : Math.sqrt(BASE / scale));
 	var role$2 = (name, d) => {
 		try {
-			const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+			const v = parseFloat(getComputedStyle(roleHost()).getPropertyValue(name));
 			return isNaN(v) ? d : v;
 		} catch (e) {
 			return d;
@@ -23591,7 +23589,7 @@
 	var pair = (p) => {
 		const role = (n, d) => {
 			try {
-				return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--draw-" + n)) || d;
+				return parseFloat(getComputedStyle(roleHost()).getPropertyValue("--draw-" + n)) || d;
 			} catch (e) {
 				return d;
 			}
@@ -24674,7 +24672,7 @@
 	};
 	var role$1 = (n, d) => {
 		try {
-			const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n));
+			const v = parseFloat(getComputedStyle(roleHost()).getPropertyValue(n));
 			return isNaN(v) ? d : v;
 		} catch (e) {
 			return d;
@@ -25495,7 +25493,7 @@
 	}
 	function role(n, d) {
 		try {
-			const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--draw-" + n));
+			const v = parseFloat(getComputedStyle(roleHost()).getPropertyValue("--draw-" + n));
 			return isNaN(v) ? d : v;
 		} catch {
 			return d;

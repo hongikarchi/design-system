@@ -594,7 +594,7 @@ UI.part('coach-tour', (el) => {
     dlg = document.createElement('dialog');
     dlg.className = 'ui-coach-tour';
     dlg.innerHTML = `<div class="ui-coach-tour__hole"></div><div class="ui-coach-mark" data-side="bottom"><p class="ui-coach-mark__step"></p><p class="ui-coach-mark__title"></p><p class="ui-coach-mark__text"></p><div class="ui-coach-mark__foot"><button type="button" class="ui-button" data-variant="ghost" data-size="s" data-skip>건너뛰기</button><button type="button" class="ui-button" data-variant="primary" data-size="s" data-next>다음</button></div></div>`;
-    document.body.append(dlg);
+    el.append(dlg);
     hole = $('.ui-coach-tour__hole', dlg);
     card = $('.ui-coach-mark', dlg);
     on(dlg, 'click', (e) => {

@@ -1092,7 +1092,14 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   let overrides = stored();
   const probe = document.createElement('i');
   probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none';
+  /* what the values are read from: it wears an open project's, as its samples do */
+  probe.className = 'is-worn';
+  probe.dataset.roleHost = '';
   document.body.append(probe);
+  /* and one for the program's own roles */
+  const own = document.createElement('i');
+  own.style.cssText = probe.style.cssText;
+  document.body.append(own);
 
   const hex2 = (n: number) =>
     Math.round(Math.max(0, Math.min(255, n)))
@@ -1129,7 +1136,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     return { hex, text: a < 1 ? `${hex} ${Math.round(a * 100)}%` : hex };
   };
   const rawValue = (path: string) =>
-    getComputedStyle(root).getPropertyValue(UI.cssVar(path)).trim();
+    getComputedStyle(probe).getPropertyValue(UI.cssVar(path)).trim();
   /* a size as { n, unit }: the unit the value was written in, or rem when it is computed */
   const readSize = (path: string): { n: number; unit: string } => {
     const raw = rawValue(path),
@@ -1173,21 +1180,82 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     root.style.setProperty(css, text);
     painted.push(css);
   };
+  /* An open project's values are worn by what shows the project: the samples of the cards, the preview at the right,
+     the large view, and whatever a sample puts elsewhere on the page. The program around them keeps its own, so that no
+     project can make it unreadable (docs/SPEC.md, "The frame"). */
+  const WORN = ':where(.cell__stage, .insp__view, .big__view, .is-worn)';
+  const worn = document.createElement('style');
+  document.head.append(worn);
+  /* what the catalogue's own stylesheets declare on the root, under a theme: a value that is worked out from another
+     has to be said again where the other one changes */
+  const declared = new Map<string, [string, string][]>();
+  const declaredIn = (id: string): [string, string][] => {
+    const known = declared.get(id);
+    if (known) return known;
+    const found: [string, string][] = [];
+    const wanted = id ? `:root[data-theme="${id}"]` : ':root';
+    for (const sheet of document.styleSheets)
+      for (const rule of sheet.cssRules)
+        if (
+          rule instanceof CSSStyleRule &&
+          rule.selectorText.split(',').some((one) => one.trim() === wanted)
+        )
+          for (const name of rule.style)
+            if (name.startsWith('--')) found.push([name, rule.style.getPropertyValue(name)]);
+    declared.set(id, found);
+    return found;
+  };
+  let changes = 0;
+  const wear = (edits: [string, string][]) => {
+    const { values } = open()!;
+    /* the program's dark switch asks for the project's dark values; a project that has none stays as it is, whole */
+    const id = theme() && values.some((v) => v.themes[theme()]) ? theme() : '';
+    const all = new Map([...declaredIn(''), ...(id ? declaredIn(id) : [])]);
+    for (const v of values) all.set(v.name, v.themes[id]?.value ?? v.value ?? '');
+    for (const [css, text] of edits) all.set(css, text);
+    /* set one by one, so that a text that is no value is left out and cannot reach past its own */
+    const { style } = document.createElement('i');
+    all.forEach((text, css) => style.setProperty(css, text));
+    const text = `${WORN} {
+      ${style.cssText}
+      color-scheme: ${id === 'dark' ? 'dark' : 'light'};
+      color: var(--color-ink);
+      font-family: var(--font-sans);
+      font-size: var(--type-body);
+      letter-spacing: var(--type-tracking);
+    }`;
+    /* dressing anew costs the whole page's styles: not for the same values */
+    if (text === worn.textContent) return;
+    worn.textContent = text;
+    root.dataset.roles = String((changes += 1));
+  };
+  const undress = () => {
+    if (!worn.textContent) return;
+    worn.textContent = '';
+    root.dataset.roles = String((changes += 1));
+  };
+
+  /* which values `clean` was read from: it is read again when the project's are, or the theme */
+  let cleanOf: { values: Value[] | null; theme: string } = { values: null, theme: '' };
   const applyOverrides = () => {
     painted.forEach((css) => root.style.removeProperty(css));
     allTokens.forEach((t) => root.style.removeProperty(UI.cssVar(t.path)));
     painted = [];
-    /* an open project is drawn with its own values */
-    (ready() ? open()!.values : []).forEach((v) =>
-      paint(v.name, v.themes[theme()]?.value ?? v.value ?? ''),
-    );
-    clean = snapshot();
-    Object.entries(overrides).forEach(([k, v]) => {
+    if (!ready()) undress();
+    const of = ready() ? open()!.values : null;
+    if (!of || of !== cleanOf.values || theme() !== cleanOf.theme) {
+      if (of) wear([]);
+      clean = snapshot();
+      cleanOf = { values: of, theme: theme() };
+    }
+    const edits = Object.entries(overrides).flatMap(([k, v]): [string, string][] => {
       const [path = '', of] = k.split('@');
       const t = token(path);
-      if (!t) return;
-      if (!state.project || (of ? of === theme() : slot(t) === path)) paint(UI.cssVar(path), v);
+      const shown = t && (!state.project || (of ? of === theme() : slot(t) === path));
+      return shown ? [[UI.cssVar(path), v]] : [];
     });
+    if (!state.project) edits.forEach(([css, text]) => paint(css, text));
+    else if (ready()) wear(edits);
     try {
       localStorage.setItem(key(), JSON.stringify(overrides));
     } catch (e) {
@@ -1197,6 +1265,26 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     fitColumns(); /* the columns' roles are values too */
     if (UI.lay) UI.lay.refit();
   };
+  /* a message a sample gives is the sample's, though it stands at the page's edge with the program's own */
+  let inSample = false;
+  for (const ev of ['pointerdown', 'keydown'])
+    on(
+      document,
+      ev,
+      (e) => {
+        inSample = !!(e.target as Element).closest?.(
+          '.cell__stage, .insp__view, .big__view, .is-worn',
+        );
+      },
+      true,
+    );
+  const ofSample = (el: HTMLElement) => {
+    if (inSample) el.classList.add('is-worn');
+    return el;
+  };
+  const { toast, snackbar } = UI;
+  UI.toast = (text, opt) => ofSample(toast(text, opt));
+  UI.snackbar = (text, opt) => ofSample(snackbar(text, opt));
 
   const swatch = (text: string | undefined) =>
     text && /^#/.test(text) ? `<i class="sw" style="background:${text.split(' ')[0]}"></i>` : '';
@@ -1498,7 +1586,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   const ask = async (
     what: Ask,
     focus?: string,
-    refused = (say: string) => void UI.toast(say, { type: 'danger' }),
+    refused = (say: string) => void toast(say, { type: 'danger' }),
   ): Promise<boolean> => {
     if (asking) return false;
     asking = true;
@@ -1589,7 +1677,8 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   follow((e) => {
     if (e.kind === 'changed' || e.source !== 'agent') return;
     const name = getSession().projects?.find((p) => p.id === e.project)?.name ?? e.project;
-    UI.snackbar(
+    /* the program speaks, whatever was pressed last */
+    snackbar(
       `에이전트가 ${name}의 ${e.entry.subject} 바꾸기를 ${e.kind === 'written' ? '썼습니다' : '미리 봤습니다'}`,
       {
         action: '활동에서 보기',
@@ -1685,15 +1774,15 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     Math.round(Math.max(WIDTHS[w].min, Math.min(WIDTHS[w].max, v)));
   const edges = () => $$('.edge', app);
   const columnWidths = (): Record<Column, number> => {
-    probe.style.width = 'var(--screen-rail)';
-    const rail = parseFloat(getComputedStyle(probe).width);
+    own.style.width = 'var(--screen-rail)';
+    const rail = parseFloat(getComputedStyle(own).width);
     const role = (w: Column) => {
-      probe.style.width = `var(--screen-${w === 'side' ? 'side' : 'aside'})`;
-      return parseFloat(getComputedStyle(probe).width);
+      own.style.width = `var(--screen-${w === 'side' ? 'side' : 'aside'})`;
+      return parseFloat(getComputedStyle(own).width);
     };
     const side = asked.side ?? role('side'),
       insp = asked.insp ?? role('insp');
-    probe.style.width = '';
+    own.style.width = '';
     const shown = (w: Column) =>
       !app.classList.contains('no-' + w) && !(w === 'insp' && app.classList.contains('no-aside'));
     const room = innerWidth - rail - MIDDLE;

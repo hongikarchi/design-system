@@ -12,6 +12,7 @@
      horizontal = a band along the bottom, 287 - 261 = 26 mm tall, full field width.
    (Read as x, y, w, h the vertical field would run to the paper's bottom edge with no margin.)
    Both forms are on a landscape A3. Cell sizes inside the strip are not in the source: inferred. */
+import { roleHost } from '../../ui/role-host';
 import { UI, type Topic, type Props } from '../../ui/ui';
 import '../draw';
 
@@ -205,7 +206,7 @@ const PLOT: Record<number, { ground: string; c: [number, number] }> = {
 };
 const role = (n: string, d: number) => {
   try {
-    const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n));
+    const v = parseFloat(getComputedStyle(roleHost()).getPropertyValue(n));
     return isNaN(v) ? d : v;
   } catch (e) {
     return d;

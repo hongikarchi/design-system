@@ -13,7 +13,10 @@ import type { DialogProps } from './dialog';
 
 /** The colours of the open project, for a field that takes a colour or a reference to one. */
 export const projectColours = () =>
-  (getSession().open?.values ?? []).filter((v) => v.group === 'color').map((v) => v.name);
+  (getSession().open?.values ?? [])
+    .filter((v) => v.group === 'color')
+    /* with what each comes to: the program around the field does not know the project's values */
+    .map((v) => ({ name: v.name, value: v.resolved ?? undefined }));
 const start = (group: Group) => (group === 'other' ? '--' : `--${group}-`);
 
 export default function AddValue({

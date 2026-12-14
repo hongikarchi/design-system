@@ -4,13 +4,14 @@
    frame changes with the width. The work-screen frame (rail, side panel, main, aside, status bar)
    is drawn from the layout roles (--layout-*), to scale, so a theme that changes them redraws it.
    Every number written in a sample is read from the roles when it is drawn, never typed. */
+import { roleHost, watchRoles } from '../role-host';
 import { UI, type Topic, type El, type Props } from '../ui';
 
 const { icon, attrs, pic, $, $$, on } = UI;
 
 /* the value of a role as a plain number ("32px" -> "32"); kept fresh by the part layout-values */
 const read = (name: string) =>
-  getComputedStyle(document.documentElement).getPropertyValue(name).trim().replace(/px$/, '');
+  getComputedStyle(roleHost()).getPropertyValue(name).trim().replace(/px$/, '');
 const val = (name: string) =>
   `<span class="ui-mono" data-val="${name}">${UI.esc(read(name))}</span>`;
 const seg = (label: string, list: string[][], current: string) =>
@@ -359,10 +360,7 @@ UI.part('layout-values', (el) => {
       const v = read(x.dataset.val!);
       if (x.textContent !== v) x.textContent = v;
     });
-  new MutationObserver(fresh).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['style', 'data-theme', 'class'],
-  });
+  watchRoles(fresh);
   fresh();
 });
 
@@ -422,10 +420,7 @@ UI.part('spacing-scale', (el) => {
     e.preventDefault();
     pick(steps[(i + k + steps.length) % steps.length]!, true);
   });
-  new MutationObserver(() => pick($('[aria-checked=true]', el))).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['style', 'data-theme'],
-  });
+  watchRoles(() => pick($('[aria-checked=true]', el)));
   pick($('[aria-checked=true]', el));
 });
 

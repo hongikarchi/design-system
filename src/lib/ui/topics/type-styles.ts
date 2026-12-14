@@ -3,12 +3,12 @@
    lines drawn on text, marking, figures of one width, the order of sizes and the length of a line.
    Each sample is one specimen and a switch; what the switch sets is written beside it in mono.
    Values that are roles (the type sizes, the tracking) are read from the roles when drawn. */
+import { roleHost, watchRoles } from '../role-host';
 import { UI, type Topic, type El } from '../ui';
 
 const { icon, $, $$, on } = UI;
 
-const read = (name: string) =>
-  getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const read = (name: string) => getComputedStyle(roleHost()).getPropertyValue(name).trim();
 const lhPx = (k: number) => `${Math.round(parseFloat(read('--type-label')) * k * 10) / 10}px`;
 const num = (name: string) => read(name).replace(/px$/, '');
 
@@ -345,13 +345,10 @@ UI.part('type-styles-switch', (el) => {
     new ResizeObserver(() => say()).observe($('.ui-line-length p', el));
   }
   if (el.dataset.for === 'letter-spacing')
-    new MutationObserver(() => {
+    watchRoles(() => {
       const b = $('[data-value="base"]', el);
       b.dataset.out = read('--type-tracking');
       if (el.dataset.v === 'base') out.textContent = b.dataset.out;
-    }).observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['style', 'data-theme'],
     });
 });
 
@@ -404,8 +401,5 @@ UI.part('type-hierarchy', (el) => {
     $$('[data-val]', el).forEach((x) => {
       x.textContent = num(x.dataset.val!);
     });
-  new MutationObserver(fresh).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['style', 'data-theme'],
-  });
+  watchRoles(fresh);
 });
