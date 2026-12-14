@@ -1409,6 +1409,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       now: display(t),
       was: slot(t) in overrides ? clean[t.path]! : null,
       swatch,
+      colour: (css) => colourOf(css).text,
     });
   }
   const selectValue = (path: string) => {

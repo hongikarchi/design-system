@@ -278,8 +278,14 @@ export function valueHTML(v: {
   now: string;
   was: string | null;
   swatch: (text: string) => string;
+  /** A colour as it comes to: its code, and its share when it is see-through. */
+  colour: (css: string) => string;
 }): string {
   const d = valueOf(v.css)!;
+  const comesTo = (text: string | null) => {
+    const now = d.group === 'color' && text ? v.colour(text) : (text ?? '');
+    return v.swatch(now) + esc(now);
+  };
   const also = changesWith(v.css);
   const ref = refOf(d.value);
   const open = getSession().open!;
@@ -294,7 +300,7 @@ export function valueHTML(v: {
       )
         .map(
           ([theme, text]) =>
-            `<dt>${theme === 'dark' ? '어두운 테마' : esc(theme)}</dt><dd class="ui-mono">${esc(text.value)}</dd>`,
+            `<dt>${theme === 'dark' ? '어두운 테마' : esc(theme)}</dt><dd class="ui-mono proj__theme">${comesTo(text.resolved ?? text.value)}</dd>`,
         )
         .join('')}<dt>선언된 곳</dt><dd class="ui-mono">${esc(d.file)}:${d.line}</dd></dl>`,
     )}

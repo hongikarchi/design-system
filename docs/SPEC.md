@@ -268,7 +268,7 @@ The whole tree (전체) with nothing chosen.
 색, 글자, 간격 in the tree.
 
 - **Leads:** the values the project's value files declare (`list_values`), by group; each shows a sample of itself, its name and its value, and is changed in its place.
-- **Next, for the chosen value, in the right column:** what it was and is now when it is changed, the value it refers to, its value under the dark theme, and what changes with it: the other values and the project's parts, through references.
+- **Next, for the chosen value, in the right column:** what it was and is now when it is changed, the value it refers to, its value under the dark theme (a colour as its swatch and code, every reference followed), and what changes with it: the other values and the project's parts, through references.
 - **Small print:** the file and line where the value is declared.
 - **On press:**
   - A new literal or a reference (`var(--other)`) typed in a value's place changes it on the page at once and adds it to 변경; typed back to what it was, it leaves 변경.
