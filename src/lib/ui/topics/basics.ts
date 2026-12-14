@@ -40,6 +40,7 @@ const tagSigns: Record<string, string> = {
   warn: 'alert',
   danger: 'x-circle',
   info: 'info',
+  accent: 'user',
 };
 /* sample words that are not a work item's status: those belong to status-tag alone */
 const tagWords: Record<string, string> = {
@@ -48,13 +49,17 @@ const tagWords: Record<string, string> = {
   warn: '주의',
   danger: '반려',
   info: '안내',
+  accent: '내 차례',
 };
-const tag = (tone: string, word?: string) =>
-  `<span ${attrs('tag', { tone })}>${tagSigns[tone] ? icon(tagSigns[tone]) : ''}${word || tagWords[tone]}</span>`;
+/* sign: the tone's own (auto, not written on the root), none, or another icon by its name */
+const tag = (tone: string, word?: string, sign = 'auto') => {
+  const drawn = sign === 'auto' ? tagSigns[tone] : sign === 'none' ? '' : sign;
+  return `<span ${attrs('tag', { tone, sign: sign === 'auto' ? undefined : sign })}>${drawn ? icon(drawn) : ''}${word || tagWords[tone]}</span>`;
+};
 UI.tag = tag;
 
-/* status tag: the status of a work item, four open and closed. The hue follows what the item asks of a person:
-   nothing yet (neutral), it is moving (info), someone must look (warn), it is stuck (danger), it is done (ok).
+/* status tag: the status of a work item, five open and closed. The hue follows what the item asks of a person:
+   nothing yet or on hold (neutral), it is moving (info), someone must look (warn), it is stuck (danger), it is done (ok).
    These are the state roles of tag, with a sign of their own per status, so the word, the sign and the hue
    always come together. */
 const statusSigns: Record<string, string> = {
@@ -62,6 +67,7 @@ const statusSigns: Record<string, string> = {
   doing: 'clock',
   review: 'eye',
   blocked: 'x-circle',
+  hold: 'pause',
   closed: 'check-circle',
 };
 const statusWords: Record<string, string> = {
@@ -69,6 +75,7 @@ const statusWords: Record<string, string> = {
   doing: '진행 중',
   review: '검토 중',
   blocked: '막힘',
+  hold: '보류',
   closed: '닫힘',
 };
 const statusTag = (status: string, word?: string) =>
@@ -86,6 +93,25 @@ const statusCount = (status: string, n: number, p: Record<string, string> = {}) 
   return `<button type="button" ${attrs('status-count', v)} data-value="${status}" aria-pressed="${v.selected}"${v.state === 'disabled' ? ' disabled' : ''}>${icon(statusSigns[status] ?? 'circle')}<span class="ui-status-count__label">${word}</span><span class="ui-status-count__count">${UI.countWords(n)}</span></button>`;
 };
 UI.statusCount = statusCount;
+
+/* a box: what holds rows or a short text. The sample rows are plain rows of a list, each with its own button */
+const boxRows = (n = 3, lines = 'two') =>
+  `<ul class="ui-list" data-density="regular" data-leading="none" data-row="plain" data-lines="${lines}">${[
+    ['이름', '증축 설계'],
+    ['마감', '12월 18일'],
+    ['알림', '마감 하루 전'],
+  ]
+    .slice(0, n)
+    .map(
+      ([t, m]) =>
+        `<li><div class="ui-list__row">${lines === 'two' ? '<span class="ui-list__text">' : ''}<span class="ui-list__title">${t}</span><span class="ui-list__meta">${m}</span>${lines === 'two' ? '</span>' : ''}<span class="ui-list__action">${button({ size: 's', label: '고치기' })}</span></div></li>`,
+    )
+    .join('')}</ul>`;
+const box = (p: Props, { head = true, rows = 3, lines = 'two' } = {}) => {
+  const id = UI.uid('box'),
+    words = p.content === 'text';
+  return `<section ${attrs('box', p)}${head ? ` aria-labelledby="${id}"` : ''}>${head ? `<div class="ui-box__head"><h2 class="ui-box__title" id="${id}">${words ? '정한 것' : '프로젝트 설정'}</h2></div>` : ''}<div class="ui-box__content">${words ? '<p>계단 폭을 1.2m로 정했습니다. 도면은 12월 16일까지 고칩니다.</p>' : boxRows(rows, lines)}</div></section>`;
+};
 
 /* a stat tile: one figure with its name and when it was counted; the change, when shown, carries
    its sign (an arrow, or a dash when flat), and colour only when the caller says the direction is good or bad */
@@ -365,6 +391,52 @@ export const basics: Topic = {
       ],
       render: (p) =>
         `<article ${attrs('card', p)}><span class="ui-card__pic">${pic('plan')}</span><span class="ui-card__body"><a href="#" class="ui-card__title">1층 평면도</a><span class="ui-card__meta">A-101 / 1:200</span></span><span class="ui-card__action">${button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'bookmark', label: '담아 두기', more: 'aria-pressed="false" data-toggle' })}</span></article>`,
+    },
+    {
+      id: 'box',
+      ko: '상자',
+      en: 'Box',
+      also: ['묶음 상자', '설정 상자', '패널'],
+      keywords: [
+        '줄 여러 개를 담은 네모',
+        '설정이 한 줄씩 있는 상자',
+        '본문 위 요약 상자',
+        '테두리 있는 틀',
+      ],
+      use: '따로 누르는 줄이나 짧은 글을 테두리 하나로 묶을 때. 상자 자체는 누르지 않는다.',
+      diff: {
+        card: '상자는 누르지 않고 안의 것을 누른다. 카드는 전체가 하나의 링크',
+        banner: '알림이 아니라 내용을 담는 틀',
+        'detail-panel': '화면의 한 칸이 아니라 글 사이의 상자',
+      },
+      props: { content: ['rows', 'text'], ground: ['surface', 'quiet'] },
+      labels: {
+        content: '담는 것',
+        rows: '줄',
+        text: '글',
+        ground: '바탕',
+        surface: '흰 바탕',
+        quiet: '옅은 바탕',
+      },
+      parts: { 머리: 'head', 제목: 'heading', 동작: 'action', 속: 'body', 발: 'foot' },
+      slots: { children: 'body', props: ['heading', 'action', 'foot'] },
+      tokens: [
+        'color/surface',
+        'color/ground-2',
+        'color/ink',
+        'color/ink-3',
+        'color/line',
+        'type/label',
+        'space/1',
+        'space/2',
+        'space/3',
+        'space/4',
+        'radius/l',
+        'line/hair',
+      ],
+      wide: true,
+      render: (p) => box(p),
+      stage: (p) => box(p, { head: false, rows: 2, lines: 'one' }),
     },
     {
       id: 'stat-tile',
@@ -755,8 +827,29 @@ export const basics: Topic = {
         badge: '수가 아니라 글',
         'status-tag': '상태를 마음대로 고른다',
       },
-      props: { tone: ['neutral', 'ok', 'warn', 'danger', 'info'] },
-      labels: { ok: '끝남', warn: '주의', danger: '오류', info: '정보' },
+      rules: [
+        '강조(accent)는 보는 사람이 할 일이 남았다는 뜻으로만 쓴다: 부름(at-sign), 검토(eye), 담당(user).',
+        '상태 색은 표지에만 들어가므로, 표지를 빼면(none) 색도 없다.',
+      ],
+      props: {
+        tone: ['neutral', 'ok', 'warn', 'danger', 'info', 'accent'],
+        /* a React caller may name any other shared icon */
+        sign: ['auto', 'none', 'at-sign', 'eye', 'user', 'alert'],
+      },
+      labels: {
+        ok: '끝남',
+        warn: '주의',
+        danger: '오류',
+        info: '정보',
+        accent: '내 차례',
+        sign: '표지',
+        auto: '색에 맞게',
+        none: '없음',
+        'at-sign': '부름',
+        eye: '검토',
+        user: '담당',
+        alert: '경고',
+      },
       parts: { 표지: 'sign', 글: 'label' },
       slots: { children: 'label' },
       tokens: [
@@ -764,6 +857,7 @@ export const basics: Topic = {
         'color/ink',
         'color/ink-3',
         'color/line',
+        'color/accent-strong',
         'color/ok',
         'color/warn',
         'color/danger',
@@ -774,8 +868,12 @@ export const basics: Topic = {
         'radius/pill',
         'line/hair',
       ],
-      render: (p) => tag(p.tone),
-      stage: () => ['neutral', 'ok', 'warn', 'danger'].map((t) => tag(t)).join(''),
+      render: (p) => tag(p.tone, undefined, p.sign),
+      stage: () =>
+        tag('neutral') +
+        tag('ok') +
+        tag('danger', '12.08', 'alert') +
+        tag('accent', '검토 부탁', 'eye'),
     },
     {
       id: 'status-tag',
@@ -783,19 +881,20 @@ export const basics: Topic = {
       en: 'Status tag',
       also: ['작업 상태', '이슈 상태', '진행 상태'],
       keywords: ['할 일 진행 중 닫힘', '작업 상태 꼬리표', '열림 닫힘 표시', '일감 상태 글자'],
-      use: '작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 넷과, 끝내고 닫은 닫힘.',
+      use: '작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 다섯과, 끝내고 닫은 닫힘. 막힘은 누가 풀어 주기를 기다리는 것이고, 보류는 일부러 쉬어 두는 것이다.',
       diff: {
-        tag: '다섯 상태가 정해져 있고 상태마다 표지가 다르다',
+        tag: '여섯 상태가 정해져 있고 상태마다 표지가 다르다',
         'status-dot': '작업 항목의 상태, 테 안의 표지와 낱말',
         'status-count': '누르지 않는다, 항목 하나의 상태',
       },
-      props: { status: ['todo', 'doing', 'review', 'blocked', 'closed'] },
+      props: { status: ['todo', 'doing', 'review', 'blocked', 'hold', 'closed'] },
       labels: {
         status: '상태',
         todo: '할 일',
         doing: '진행 중',
         review: '검토 중',
         blocked: '막힘',
+        hold: '보류',
         closed: '닫힘',
       },
       parts: { 표지: 'sign', 글: 'label' },
@@ -838,7 +937,7 @@ export const basics: Topic = {
         badge: '수만이 아니라 상태와 함께',
       },
       props: {
-        status: ['todo', 'doing', 'review', 'blocked', 'closed'],
+        status: ['todo', 'doing', 'review', 'blocked', 'hold', 'closed'],
         selected: ['false', 'true'],
         state: ['default', 'hover', 'focus', 'disabled'],
       },
@@ -848,6 +947,7 @@ export const basics: Topic = {
         doing: '진행 중',
         review: '검토 중',
         blocked: '막힘',
+        hold: '보류',
         closed: '닫힘',
       },
       parts: { 표지: 'sign', 글: 'label', 개수: 'count' },

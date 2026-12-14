@@ -5,29 +5,28 @@
    "date-pop" places them under their button. The samples use a fixed "today" (10 December 2026)
    so that the screen does not change from day to day; a project passes its own. */
 import { UI, type Topic, type El, type Props } from '../ui';
+import {
+  addDays,
+  addMonths,
+  dayKey,
+  dayWords,
+  iso,
+  longDay as long,
+  monthDays,
+  monthTitle,
+  NAMES_SHOWN,
+  pad,
+  parseDay as parse,
+  WEEKDAYS as WD,
+  type DayEntry,
+} from '../days';
 
 const { icon, attrs, $, $$, on } = UI;
 
 const TODAY = '2026-12-10';
-const WD = ['일', '월', '화', '수', '목', '금', '토'];
-const pad = (n: number | string) => String(n).padStart(2, '0');
-const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const parse = (s: string) => {
-  const [y, m, d] = s.split('-').map(Number);
-  return new Date(y!, m! - 1, d || 1);
-};
-const addDays = (s: string, n: number) => {
-  const d = parse(s);
-  d.setDate(d.getDate() + n);
-  return iso(d);
-};
 const short = (s: string) => {
   const d = parse(s);
   return `${d.getMonth() + 1}.${pad(d.getDate())}`;
-};
-const long = (s: string) => {
-  const d = parse(s);
-  return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;
 };
 const dayCount = (a: string, b: string) =>
   Math.round(((parse(b) as any) - (parse(a) as any)) / 864e5) + 1;
@@ -65,6 +64,48 @@ const calendar = (o: Props, more = '') =>
   `<div class="ui-inline-calendar" data-ui="calendar" data-month="${o.month}"${o.value ? ` data-value="${o.value}"` : ''}${o.mode ? ` data-mode="${o.mode}"` : ''}${o.from ? ` data-from="${o.from}"` : ''}${o.to ? ` data-to="${o.to}"` : ''}${o.dots ? ' data-dots' : ''}${more}>${gridHTML(o)}</div>`;
 
 /* ---------- the other parts ---------- */
+
+/* ---------- the month of a schedule (month-view) ---------- */
+
+const work: Record<string, DayEntry> = {
+  '2026-12-03': { names: ['구조 검토'] },
+  '2026-12-07': { late: 2 },
+  '2026-12-09': { late: 1 },
+  '2026-12-10': { due: 1 },
+  '2026-12-14': { names: ['설계 회의'], due: 3 },
+  '2026-12-16': { due: 2 },
+  '2026-12-18': { names: ['중간 도면 제출과 설명서 묶기', '모형 사진 찍기', '패널 출력'], due: 4 },
+  '2026-12-22': { names: ['현장 답사'] },
+  '2026-12-29': { due: 1 },
+  '2027-01-07': { names: ['모형 반입'] },
+};
+const countMark = (kind: 'late' | 'due', n?: number) =>
+  n
+    ? `<span class="ui-month-view__count" data-kind="${kind}">${icon(kind === 'late' ? 'alert' : 'clock')}<span class="ui-month-view__word">${kind === 'late' ? '지연' : '마감'}</span>${n}</span>`
+    : '';
+const viewDay = (s: string, month: string, value: string | undefined, stop: string | undefined) => {
+  const e = work[s] ?? {},
+    names = e.names ?? [],
+    more = names.length - NAMES_SHOWN;
+  return `<button type="button" class="ui-month-view__day" data-date="${s}"${s.slice(0, 7) !== month ? ' data-outside' : ''}${s === TODAY ? ' data-today aria-current="date"' : ''} aria-pressed="${s === value}" tabindex="${s === stop ? 0 : -1}" aria-label="${dayWords(s, e, { today: TODAY })}"><span class="ui-month-view__date">${parse(s).getDate()}</span>${
+    names.length
+      ? `<span class="ui-month-view__names">${names
+          .slice(0, NAMES_SHOWN)
+          .map((n) => `<span class="ui-month-view__name">${n}</span>`)
+          .join('')}</span>`
+      : ''
+  }${e.late || e.due || more > 0 ? `<span class="ui-month-view__counts">${more > 0 ? `<span class="ui-month-view__more">+${more}</span>` : ''}${countMark('late', e.late)}${countMark('due', e.due)}</span>` : ''}</button>`;
+};
+const viewInner = (month: string, value?: string) => {
+  const days = monthDays(month);
+  /* the one day in the tab order: the chosen one, else today, else the first of the month, whichever is shown */
+  const stop = [value, TODAY, `${month}-01`].find((s) => s && days.includes(s));
+  const step = (n: number, glyph: string, label: string) =>
+    UI.button({ size: 's', icon: 'only', glyph, label, more: `data-step="${n}"` });
+  return `<div class="ui-month-view__head"><h2 class="ui-month-view__title" aria-live="polite">${monthTitle(month)}</h2><div class="ui-month-view__steps">${UI.button({ size: 's', label: '오늘', more: 'data-now' })}${step(-1, 'chevron-left', '이전 달')}${step(1, 'chevron-right', '다음 달')}</div></div><div class="ui-month-view__weekdays" aria-hidden="true">${WD.map((w) => `<span>${w}</span>`).join('')}</div><div class="ui-month-view__grid" role="group" aria-label="${monthTitle(month)}">${days.map((s) => viewDay(s, month, value, stop)).join('')}</div>`;
+};
+const monthView = (p: Props, month = '2026-12', value = '2026-12-14') =>
+  `<div ${attrs('month-view', p)} data-ui="month-view" data-month="${month}" data-value="${value}">${viewInner(month, value)}</div>`;
 
 const dateField = (p: Props, value = '2026-12-14') => {
   const d = parse(value),
@@ -414,6 +455,72 @@ export const date: Topic = {
       stage: () =>
         `<div class="demo-screen demo-date-cal" data-ui="calendar-agenda"><div class="demo-date-cal__scroll">${calendar({ month: '2026-12', value: TODAY, dots: true })}</div><p class="demo-date-agenda" data-agenda>${agenda(TODAY)}</p></div>`,
     },
+    {
+      id: 'month-view',
+      ko: '월 일정',
+      en: 'Month view',
+      also: ['일정 달력', '큰 달력', '월간 일정'],
+      keywords: [
+        '칸마다 일정 이름이 적힌 달력',
+        '며칠에 마감이 몇 개인지',
+        '화면을 채우는 큰 달력',
+        '지연 개수가 보이는 달력',
+      ],
+      use: '한 달의 일정 이름과 마감 개수를 날짜 칸에서 읽을 때. 그날의 내용은 옆이나 아래에 따로 둔다.',
+      rules: [
+        '칸에는 이름을 둘까지 적고, 더 있으면 몇 개 더 있는지 적는다. 나머지는 고른 날의 목록에서 보인다.',
+        '자리가 좁으면(휴대폰) 이름은 점이 되고, 지연과 마감은 표지와 수로 남는다.',
+      ],
+      diff: {
+        'inline-calendar': '날짜를 고르는 것이 아니라 일정을 읽는다. 놓인 자리의 폭을 채운다',
+        'week-strip': '한 달을 다 본다',
+      },
+      needs: ['basics'],
+      props: { form: ['auto', 'narrow'] },
+      labels: { form: '모양', auto: '자리 폭 따라', narrow: '좁은 자리' },
+      parts: {
+        머리: 'head',
+        달: 'title',
+        '머리 단추': 'action',
+        넘기기: 'steps',
+        요일: 'weekday',
+        날: 'day',
+        날짜: 'date',
+        '일정 이름': 'name',
+        '더 있음': 'more',
+        개수: 'count',
+      },
+      /* the month, the chosen day and what each day holds are data props */
+      slots: { props: ['action'] },
+      tokens: [
+        'color/surface',
+        'color/hover',
+        'color/press',
+        'color/selected',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'color/line',
+        'color/line-control',
+        'color/cta',
+        'color/on-cta',
+        'color/danger',
+        'type/title',
+        'type/label',
+        'type/small',
+        'space/1',
+        'space/2',
+        'radius/s',
+        'radius/m',
+        'radius/pill',
+        'line/hair',
+        'motion/fast',
+      ],
+      wide: true,
+      render: (p) => monthView(p),
+      /* the cell shows a piece: the month in its narrow form, which scrolls inside the cell */
+      stage: () => `<div class="demo-date-month">${monthView({ form: 'narrow' })}</div>`,
+    },
   ],
 };
 
@@ -481,6 +588,42 @@ UI.part('calendar', (el) => {
     }
     const t = $(`[data-date="${s}"]`, el);
     if (t) t.focus();
+  });
+});
+
+/* month-view: the steps and 오늘 turn the month, a press chooses a day, the keys move among the days */
+UI.part('month-view', (el) => {
+  const draw = (focus?: string) => {
+    el.innerHTML = viewInner(el.dataset.month!, el.dataset.value);
+    const day = focus && $(`[data-date="${focus}"]`, el);
+    if (!day) return;
+    $('[data-date][tabindex="0"]', el).tabIndex = -1;
+    day.tabIndex = 0;
+    day.focus();
+  };
+  const choose = (s: string) => {
+    el.dataset.value = s;
+    el.dataset.month = s.slice(0, 7);
+    draw(s);
+    el.dispatchEvent(new CustomEvent('ui-date', { bubbles: true, detail: { value: s } }));
+  };
+  on(el, 'click', (e) => {
+    const step = e.target.closest('[data-step]'),
+      day = e.target.closest('[data-date]');
+    if (step) {
+      el.dataset.month = addMonths(el.dataset.month!, +step.dataset.step);
+      draw();
+      $(`[data-step="${step.dataset.step}"]`, el).focus();
+    } else if (e.target.closest('[data-now]')) choose(TODAY);
+    else if (day) choose(day.dataset.date);
+  });
+  on(el, 'keydown', (e) => {
+    const day = e.target.closest('[data-date]'),
+      to = day && dayKey(day.dataset.date, e.key);
+    if (!to) return;
+    e.preventDefault();
+    el.dataset.month = to.slice(0, 7);
+    draw(to);
   });
 });
 
