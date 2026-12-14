@@ -139,6 +139,9 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 ## Figma
 
 - `get_figma_variables` returns a project's values as Figma variables: one collection per group, the names with `/` between words, colours and numbers typed as Figma types, and references kept as aliases.
+  - A colour is `#rrggbb`, with two more digits when it is not opaque. A length in `px` and a number without a unit are numbers, a `rem` as 16 pixels. A list of font families is its first family, since a text in Figma has one. Anything else is a text as CSS has it: a time, a shadow, a size that depends on the window, a colour only a browser can work out.
+  - A reference has its variable's name as `alias`, and beside it what it comes to. A value that mixes others in is its result.
+  - What `:root` declares is given. What a theme gives a value instead is not: whether a theme becomes a mode in Figma is not specified.
 - The program does not connect to Figma and records no Figma file. An agent writes the variables into the project's Figma file with its own Figma connection, and finds the file from the person or the project's own notes.
 - Only code to Figma is specified. Whether a change made in Figma also comes back to the code, and whether the program records each project's Figma file: issue #57.
 

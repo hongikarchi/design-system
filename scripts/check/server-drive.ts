@@ -286,6 +286,26 @@ try {
   );
   ok(true, 'a change made in the folder shows by itself');
 
+  // the values as Figma variables, with what was just written
+  await p.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await p.click('[data-screen-go="figma"]');
+  await p.locator('.screen tbody tr').first().waitFor();
+  await shot('figma');
+  await p.locator('.screen__head button').click();
+  await p.locator('.ui-toast', { hasText: '복사했습니다' }).waitFor();
+  const copied = JSON.parse(String(await p.evaluate('navigator.clipboard.readText()'))) as {
+    name: string;
+    variables: { name: string; type: string; value: string | number; alias?: string }[];
+  }[];
+  const variable = (name: string) =>
+    JSON.stringify(copied.flatMap((c) => c.variables).find((one) => one.name === name));
+  ok(
+    variable('color/focus') ===
+      '{"name":"color/focus","type":"COLOR","value":"#336699","alias":"color/accent"}' &&
+      variable('space/gutter') === '{"name":"space/gutter","type":"FLOAT","value":32}',
+    'the values as Figma variables have what was written, a reference as an alias',
+  );
+
   // a part of the preset, with the choice of a value file once the project has several
   const add = async () => {
     await p.goto(url + '#project=trial-site&open=link');
