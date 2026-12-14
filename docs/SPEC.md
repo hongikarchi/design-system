@@ -337,7 +337,7 @@ Every error is returned as a code, a sentence that says what happened, and the o
 | `no_layout` | a write other than `create_design_system` or `update_project_map` is asked of a project with no layout, or with the web template's placeholders only ("Layouts") | `create_design_system`; with no layout also `update_project_map` |
 | `file_required` | `create_value` or `create_part` in a mapped project with several value files, without `file`; the message lists them | the same operation with `file` |
 | `unreadable_file` | a value file or the map cannot be parsed; the message names the file and line | |
-| `value_not_found`, `part_not_found`, `preset_not_found` | the name or id does not exist | the matching `list_` operation |
+| `value_not_found`, `part_not_found`, `preset_not_found` | the name or id does not exist | the matching `list_` operation; for a part of a preset `get_preset` |
 | `value_exists`, `part_exists` | `create_value` or `create_part` is given a name the project already has | `update_value`, `list_parts` |
 | `invalid_value` | a value does not fit its group (a colour that is not a colour, a size without a unit) | |
 | `in_use` | `delete_value` or `delete_part` is refused; the message lists what uses it | |
