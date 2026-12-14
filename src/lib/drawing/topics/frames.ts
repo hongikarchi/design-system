@@ -98,7 +98,13 @@ const ems = (s: string) =>
   [...s].reduce((n, ch) => n + (/[ㄱ-힣○]/.test(ch) ? 1 : ch === ' ' ? 0.3 : 0.58), 0);
 
 /* the block's contents. text: real text; bars: grey bars where the text would be (whole sheet) */
-const blockBody = (cells: Cell[], mode: string, cls: string, p: Props) =>
+const blockBody = (
+  cells: Cell[],
+  mode: string,
+  cls: string,
+  p: Props,
+  own: Record<string, string> = {},
+) =>
   cells
     .map(([x, y, w, h, k]) => {
       const cell = `<path class="${cls}__cell" d="${D.rect(f(x), f(y), f(w), f(h))}"/>`;
@@ -116,7 +122,7 @@ const blockBody = (cells: Cell[], mode: string, cls: string, p: Props) =>
       if (k === 'revisions')
         return `<g transform="translate(${f(x)} ${f(y)})">${D.revision({ rows: REVISIONS, bars: String(mode === 'bars') })}</g>`;
       const [label, given] = FIELDS[k]!;
-      const value = typeof given === 'function' ? given() : given;
+      const value = own[k] ?? (typeof given === 'function' ? given() : given);
       const kind = k === 'project' ? 'project' : 'value';
       const low = h < 7; /* a low cell: the value at its right end, on the cell's foot */
       const lx = f(x + 0.9),
@@ -226,6 +232,36 @@ const sheetFrame = (p: Props) => {
     { ground: 'none', view, theme: p.theme, label: `${p.paper.toUpperCase()} 도면 한 장` },
     `<g ${attrs('sheet-frame', p)} data-mark style="--_zpx:${f(zpx(view))}">${body}</g>`,
   );
+};
+
+/* ---------- a drawing on its sheet ----------
+   The office's A3 sheet round a drawing in sheet coordinates, the strip written. cells: the drawing's own values, by the
+   names of FIELDS (name, scale, number ...). What the sheet itself draws is in draw-sheet-own, so that a check can tell
+   it from the drawing. over: what stands above the drawing and no switch hides, the key map. */
+const A3 = frameOf(420, 297, 'vertical');
+D.a3 = {
+  w: A3.W,
+  h: A3.H,
+  field: A3.field,
+  sheet: (
+    svg: string,
+    cells: Record<string, string>,
+    { over = '', theme = 'paper' }: { over?: string; theme?: string } = {},
+  ): string => {
+    const { fr, field } = A3;
+    const strip = blockBody(
+      stripCells(field.x1, fr.y0, fr.y1),
+      'text',
+      'draw-title-block',
+      { theme, mark: 'office' },
+      cells,
+    );
+    return (
+      '<g class="draw-sheet-own draw-title-block">' +
+      `<path class="draw-frame__line" d="${D.rect(fr.x0, fr.y0, fr.x1 - fr.x0, fr.y1 - fr.y0)}M${field.x1} ${fr.y0}V${fr.y1}"/>` +
+      `${strip}</g>${svg}${over}`
+    );
+  },
 };
 
 /* ---------- drawing box ----------

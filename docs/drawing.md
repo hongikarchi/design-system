@@ -15,9 +15,10 @@ rules in pt (1 pt = 0.3528 mm). Client items (the client's colours, logo and typ
 | `src/tokens/drawing/tokens.draw.css` | Level 1 raw drawing values and level 2 `draw/*` roles; the drawing themes `deck-dark` and `cad`. |
 | `src/tokens/tokens.ts` (`drawing`) | The `draw/*` roles with Korean names, for the values editor and the exports. |
 | `src/lib/drawing/draw.css`, `draw.ts` | The sheet every mark sits on (`UI.draw.sheet`), pen tiers, text, the pen rule of the site scales, the neutral site at 1:1200. |
-| `src/lib/drawing/cad-marks.ts` | The CAD marks as functions of a place on the paper: dimension, level, bubble, section mark (`UI.draw.cad`). |
-| `src/lib/drawing/samples.ts` | The neutral building: the plan and section at 1:300 under the marks, and the three whole drawings of the item `building-view`. |
-| `src/lib/drawing/building.ts` | What building drawings (1/300 and larger) share: line types, material patterns, notes, the neutral detail (`UI.draw.building`). |
+| `src/lib/drawing/cad-marks.ts` | The CAD marks as functions of a place on the paper: dimension, level, bubble, section mark, side of use (`UI.draw.cad`). |
+| `src/lib/drawing/keymap.ts` | The key map of a sheet: its place, its drawing from a project's plan, what measures and checks it (`UI.draw.keyMap`). |
+| `src/lib/drawing/samples.ts` | The neutral building: the plan and section at 1:300 under the marks, the four whole drawings of the item `building-view`, and the three A3 sheets of `building-sheet`. |
+| `src/lib/drawing/building.ts` | What building drawings (1/300 and larger) share: line types, the parts that can be switched, material patterns, notes, the neutral detail (`UI.draw.building`). |
 | `src/lib/drawing/rules.ts` | The office's rules for leaders and dimensions as functions that draw and check (`UI.draw.rules`); tests in `tests/drawing-rules.test.ts`. |
 | `src/lib/drawing/topics/<topic>.css`, `<topic>.ts` | Level 3: the marks of one topic and their registry entries. `topics/index.ts` registers them after the UI topics. |
 
@@ -33,7 +34,7 @@ The Figma export writes the roles as their own collection: `public/figma/variabl
 | `labels` 이름과 글 | leader label, room name, key, caption, view title |
 | `frames` 도면의 틀 | title block (the office's strip), sheet frame, drawing box (with the pen table per scale and rule in the panel) |
 | `cad` CAD 표시 | dimension, level mark, grid bubble, section mark, callout, hatch |
-| `building` 건물 도면 | whole sample drawings, line types, note leader, material pattern, break line, revision table |
+| `building` 건물 도면 | whole sample drawings, a whole A3 sheet, key map, side of use, line types, note leader, material pattern, break line, revision table |
 
 The CAD marks take the shapes of the office's delivered working drawings (`firm: true`, badge "CAD 블록", on the ones that are blocks there).
 
@@ -103,6 +104,28 @@ A3 landscape: the frame 10 inside the paper, 20 at the left, in 0.191; a strip 4
 
 - **No person's name in any cell.** DRAWN BY holds the office's name.
 - The first cell holds the office's mark (`public/images/brand/`, the user's choice, 2026-12-14). Mark and name are `UI.draw.office`; a project with another office sets its own there. `mark: 'empty'` leaves the cell free. The office cell under it is empty here: an address is the project's to write.
+
+- `UI.draw.a3.sheet(svg, cells, { over })` draws the sheet round a drawing, with the strip written; `over` is what no switch hides, the key map. `UI.draw.a3.field` is the field the drawing stands in.
+
+## The key map
+
+Every elevation, section and detail has one (user, 2026-12-14, issue #287): a small plan that says where one is looking. A plan has none.
+
+- **Place and size:** 52 x 41, at the upper right of the field, 5 inside its frame, the same on every sheet (`SIZE` in `keymap.ts`). KEY MAP stands under it at the right.
+- It lies the way the plan lies on its sheet, and always has the north arrow. The rule that a key map with north up has none is for the key plan of a deck page (`docs/layout.md`), not for this one.
+- The building is pale grey; the site line and the houses next door are faint.
+- One mark says where: an **elevation** the viewed face as a heavy line and one arrow; a **section** the section mark of the plan, the same part (`cad-marks.ts`, `sectionMark`); a **detail** a circle and the cut it is taken on as a short heavy line.
+- **The project gives data, not a drawing:** `KeyPlan` (outline, site, neighbours, how the plan is turned, north), once for the set, and per sheet what it looks at (`Looking`). The map's scale is the largest round one that leaves room for the marks.
+- **No room is said, not solved by shrinking.** `keyMap.draw` takes what the drawing covers (`taken`) and throws, naming the part and by how much it reaches in. Then move the drawing or change its scale.
+- **Checked on the drawn sheet:** `keyMap.read` measures every line and letter on the page and `keyMap.check` fails when one lies in the map's place, or when its place or size is another than on the other sheets. `scripts/check/draw-props-probe.ts` does this for the samples, on the screen and as printed. A project runs the same two on its own sheets.
+
+Only the place, the size and the kinds of mark are the user's. Every other size is chosen (the words 1.7 high, 8 of paper round the building, the arrow 5.4, the circle 8.8, the section mark 0.72 of the plan's).
+
+## What can be switched, and the side of use
+
+- **What is taken down is on from the start** in a drawing where it can be switched (user, 2026-12-14). Such a part is drawn through `building.layer(id, svg)`; `LAYERS` holds what is on from the start, and `switchLayer` switches it on a page.
+- **A print follows the screen** (user, 2026-12-15): what is switched off is not printed. While it is off, `building.offNote` says so beside the key, on the screen only. `LAYERS.removed.print` is the one place to turn this: `always` prints it whatever the switch says, and the words follow.
+- **A hollow triangle beside equipment or furniture points to the side people use it from** (user, 2026-12-14): `cad.useSide`, 0.6 off that side, paper-sized like every mark. The drawing's key says what it means: `UI.draw.key({ medium: 'firm' }, x, y, rows)` with the rows of `UI.draw.keyRows`. The filled triangle is an entry.
 
 ## Leaders and dimensions
 

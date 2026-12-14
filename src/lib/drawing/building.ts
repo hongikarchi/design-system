@@ -4,6 +4,9 @@
      line(d, type, extra)          a path in one of LINES: the line types that carry a meaning
      hatch(material, area, scale)  a cut material: its pattern changes with the scale (HATCH)
      leaders(notes, where)         notes with their leaders, each given a place by rules.ts; throws when none fits
+     layer(id, svg, on)            a part of a drawing that can be switched; LAYERS says what is on from the start
+     switchLayer(root, id, on)     switches it in a drawing on the page
+     offNote(id, x, y)             words beside the key that show, on the screen only, while the part is switched off
      detail(scale, o)              the neutral sample: a floor slab, an outer wall and the ground
 
    Pens here are fixed on the paper: a cut is as heavy at 1/5 as at 1/100, so the pen rule of the site scales (draw.ts,
@@ -90,6 +93,19 @@ const line = (d: string, type = 'seen', extra = ''): string => {
 
 const pathOf = (pts: Point[], close = true): string =>
   'M' + pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L') + (close ? 'Z' : '');
+
+/** The parts of a drawing a page may switch on and off, and whether they are on from the start. What is taken down is:
+    a reader who has touched nothing sees it (user, 2026-12-14). print: what a print shows of a part switched off, as the
+    screen does or always the part. This word is the one place to turn it (user, 2026-12-15: as the screen). */
+export const LAYERS: Record<string, { ko: string; on: boolean; print: 'screen' | 'always' }> = {
+  removed: { ko: '철거할 것', on: true, print: 'screen' },
+};
+const layer = (id: string, svg: string, on = LAYERS[id]!.on): string =>
+  `<g data-layer="${id}" data-print="${LAYERS[id]!.print}"${on ? '' : ' data-off'}>${svg}</g>`;
+const offNote = (id: string, x: number, y: number): string =>
+  `<text class="draw-tx draw-off-note" x="${f(x)}" y="${f(y)}">${LAYERS[id]!.print === 'always' ? '꺼짐: 인쇄에는 나옴' : '꺼짐: 인쇄에도 나오지 않음'}</text>`;
+const switchLayer = (root: ParentNode, id: string, on: boolean): void =>
+  root.querySelectorAll(`[data-layer="${id}"]`).forEach((g) => g.toggleAttribute('data-off', !on));
 
 /* ---------- materials ---------- */
 
@@ -336,6 +352,10 @@ const breakLine = (x0: number, x1: number, y: number): string => {
 
 export const building = {
   LINES,
+  LAYERS,
+  layer,
+  switchLayer,
+  offNote,
   HATCH,
   band,
   line,

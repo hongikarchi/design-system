@@ -71,3 +71,55 @@
 .draw-revision-table__bar {
   fill: var(--draw-build-grey);
 }
+
+/* ---------- key map ----------
+   Its place and size are ../keymap.ts. Pens are the building drawings'; the viewed face and the cut of a detail take the
+   heaviest pen there is. What is not the building itself is faint. */
+.draw-key-map__paper {
+  fill: var(--draw-paper);
+}
+.draw-key-map__frame,
+.draw-key-map__next {
+  fill: none;
+  stroke: var(--draw-build-grey);
+  stroke-width: calc(max(var(--draw-weight-floor), var(--draw-weight-build-context)) * 1px);
+}
+.draw-key-map__site {
+  fill: none;
+  stroke: var(--draw-build-grey);
+  stroke-width: calc(var(--draw-weight-build-mark) * 1px);
+}
+.draw-key-map__building {
+  fill: var(--draw-fill-cut);
+  stroke: var(--draw-build-ink);
+  stroke-width: calc(max(var(--draw-weight-floor), var(--draw-weight-build-thin)) * 1px);
+}
+.draw-key-map__view {
+  fill: none;
+  stroke: var(--draw-build-ink);
+  stroke-width: calc(var(--draw-weight-cap) * 1px);
+}
+.draw-key-map__ring,
+.draw-key-map__stem {
+  fill: none;
+  stroke: var(--draw-build-ink);
+  stroke-width: calc(var(--draw-weight-build-part) * 1px);
+}
+.draw-key-map__head {
+  fill: var(--draw-build-ink);
+}
+.draw-key-map__words {
+  font-size: calc(var(--draw-text-keymap) * 1px);
+}
+.draw-key-map .draw-north-arrow[data-form='firm'] {
+  --_d: var(--draw-size-keymap-north);
+  --_t: var(--draw-text-room-number);
+}
+
+/* ---------- side of use ----------
+   Hollow, so that it is not taken for the filled triangle of an entry. */
+.draw-use-side__tri {
+  fill: var(--draw-paper);
+  stroke: var(--draw-build-ink);
+  stroke-width: calc(max(var(--draw-weight-floor), var(--draw-weight-build-thin)) * 1px);
+}

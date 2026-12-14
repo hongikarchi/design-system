@@ -8,6 +8,7 @@ import { UI, type Topic, type Props } from '../../ui/ui';
 import '../draw';
 import type { SheetOptions } from '../draw';
 import { building as B } from '../building';
+import { cadMarks as M } from '../cad-marks';
 import { checkLeaders, checkShape, place, type Box, type Leader, type Point } from '../rules';
 
 const { attrs } = UI;
@@ -140,7 +141,8 @@ const room = (p: Props) => {
 
 /* ---------- key ----------
    One block per key, the sample's own roles, so the key reads the drawing it sits beside.
-   Rows: swatch kind fill, line, mark or dash. Sizes are the deck's (pt x 0.3528). */
+   Rows: swatch kind fill, line, mark or dash. Sizes are the deck's (pt x 0.3528). medium firm, beside a building drawing,
+   takes the height and face of its notes. */
 const KEY_ROWS: Record<string, { kind: string; role?: string; color?: string; name: string }> = {
   site: { kind: 'fill', role: 'site', name: '대지' },
   edge: { kind: 'dash', name: '대지 경계' },
@@ -148,6 +150,12 @@ const KEY_ROWS: Record<string, { kind: string; role?: string; color?: string; na
   planting: { kind: 'mark', role: 'planting', name: '식재' },
   platform: { kind: 'fill', role: 'platform', name: '포장면' },
   water: { kind: 'fill', role: 'water', name: '수공간' },
+};
+/** the rows of a building drawing's key: what is taken down, and the triangle beside equipment. Each is drawn as it is
+    on the drawing. */
+const KEY_BUILDING = {
+  removed: { kind: 'removed', name: '철거할 것' },
+  use: { kind: 'use', name: '장비, 가구를 쓰는 쪽' },
 };
 const KEY_SETS: Record<string, string[]> = {
   5: ['site', 'edge', 'building', 'planting', 'water'],
@@ -159,6 +167,8 @@ const swatch = (r: { kind: string; role?: string; color?: string; name: string }
     return `<rect class="draw-key__swatch draw-key__fill" style="--_f:${r.color || `var(--draw-${r.role})`}"/>`;
   if (r.kind === 'mark')
     return `<circle class="draw-key__mark" style="--_f:${r.color || `var(--draw-${r.role})`}"/>`;
+  if (r.kind === 'removed') return `<g class="draw-key__own">${B.line('M0 0H7.06', 'removed')}</g>`;
+  if (r.kind === 'use') return `<g class="draw-key__own">${M.useSide(2.6, 0, 90)}</g>`;
   /* line and dash: a unit line stretched to the swatch width (labels.css) */
   return `<g class="draw-key__run"><path class="draw-key__${r.kind}" d="M0 0H1"/></g>`;
 };
@@ -500,6 +510,7 @@ export const labels: Topic = {
 /* for pages outside the catalogue (the layout helpers): the key, and one leader (its points by the rule of rules.ts, a
    dot at [x, y] or none) drawn with the leader label's own classes; p.medium firm or deck as in the item */
 UI.draw.key = key;
+UI.draw.keyRows = KEY_BUILDING;
 UI.draw.leader = (p: Props, points: Point[], dot?: Point | null) => {
   const bad = checkShape(points);
   if (bad.length) throw new Error('leader: ' + bad.join('; '));
