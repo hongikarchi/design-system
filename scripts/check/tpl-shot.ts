@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { SHOTS as out, call, launch } from './edge.ts';
 import { page as served } from './served.ts';
+import { drawn } from './wait.ts';
 
 fs.mkdirSync(out, { recursive: true });
 const args = process.argv.slice(2);
@@ -55,8 +56,7 @@ pg.on('requestfailed', (r) => {
     errs.push('FAILED ' + r.url().split('/').pop() + ' ' + why);
 });
 await pg.goto(url);
-await pg.evaluate('document.fonts.ready');
-await pg.waitForTimeout(1200);
+await drawn(pg);
 if (!ids.length) {
   await pg.screenshot({ path: path.join(out, `tpl_${w}_overview.png`), fullPage: true });
   console.log(
@@ -70,8 +70,7 @@ for (const it of ids) {
   const tid = it.split('/')[0];
   await pg.goto(url + '#' + it);
   await pg.reload();
-  await pg.evaluate('document.fonts.ready');
-  await pg.waitForTimeout(900);
+  await drawn(pg);
   const frame: string = await pg.evaluate(
     "document.querySelector('#open .layout-page').dataset.frame",
   );

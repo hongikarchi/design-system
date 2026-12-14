@@ -3,16 +3,18 @@
 //   npm run check:all [-- --fast] [-- --only ui|drawing|layout]
 //   node scripts/check/run-all.ts [--fast] [--only ui|drawing|layout]
 //
-// --fast leaves out the 1600 x 900 and dark repeats and the full theme pass (about two minutes instead of
-// five). Full output of each check goes to _check_shots/logs/<name>.txt. Exit code 0 when all passed.
+// --fast leaves out the 1600 x 900 and dark repeats and the full theme pass (two and a half
+// minutes less). Full output of each check goes to _check_shots/logs/<name>.txt. Exit code 0 when all passed.
 // The catalogue and the template viewer are served: the app is built once and one `vite preview` serves it to every
 // check (served.ts, DESIGN_SYSTEM_URL); it stops when the run ends.
-import { spawnSync } from 'node:child_process';
+// One run at a time on a PC: a second one, from any worktree, says what it waits for and starts after it (turn.ts).
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { ROOT, SHOTS } from './edge.ts';
 import * as served from './served.ts';
+import { HOLD, turn } from './turn.ts';
 
 const CHECK = 'scripts/check';
 const TPL = CHECK;
@@ -129,24 +131,53 @@ function plan(fast: boolean, only: System | undefined): [string, string[], Ok][]
   return c;
 }
 
-function run(checks: [string, string[], Ok][], failed: string[]): void {
+/** The longest one check may take; a check that hangs is stopped and fails, and the rest still run. */
+const LONGEST = 10 * 60_000;
+
+/** A command to its end: what it printed, and whether it ended well. The rest of this process goes on meanwhile, so a
+    run waiting for its turn is answered. */
+function sh(cmd: string[]): Promise<{ out: string; status: number | null }> {
+  const [exe, ...args] = cmd as [string, ...string[]];
+  // npm is npm.cmd on Windows, which only a shell starts (given as one line: its words need no quoting)
+  const c =
+    exe === 'npm'
+      ? spawn(cmd.join(' '), { cwd: ROOT, shell: true })
+      : spawn(exe, args, { cwd: ROOT });
+  const parts: Buffer[] = [];
+  c.stdout.on('data', (d: Buffer) => parts.push(d));
+  c.stderr.on('data', (d: Buffer) => parts.push(d));
+  // with everything it started: npm's checks and a check's browser are children of their own
+  const stop = () =>
+    process.platform === 'win32'
+      ? void spawnSync('taskkill', ['/pid', String(c.pid), '/T', '/F'])
+      : c.kill();
+  process.on('exit', stop);
+  const timer = setTimeout(() => {
+    parts.push(Buffer.from(`\nstopped after ${LONGEST / 60_000} minutes`));
+    stop();
+  }, LONGEST);
+  return new Promise((done) => {
+    const end = (status: number | null, more = '') => {
+      clearTimeout(timer);
+      process.off('exit', stop);
+      done({ out: Buffer.concat(parts).toString('utf8') + more, status });
+    };
+    c.on('error', (e) => end(null, String(e)));
+    c.on('close', (status) => end(status));
+  });
+}
+
+async function run(checks: [string, string[], Ok][], failed: string[]): Promise<void> {
   for (const [name, cmd, ok] of checks) {
     const t = Date.now();
-    const [exe, ...args] = cmd as [string, ...string[]];
-    const opts = { cwd: ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 } as const;
-    // npm is npm.cmd on Windows, which only a shell starts (given as one line: its words need no quoting)
-    const r =
-      exe === 'npm'
-        ? spawnSync(cmd.join(' '), { ...opts, shell: true })
-        : spawnSync(exe, args, opts);
-    const out = (r.stdout ?? '') + (r.stderr ?? '') + (r.error ? String(r.error) : '');
+    const { out, status } = await sh(cmd);
     const log =
       name
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '') + '.txt';
     fs.writeFileSync(path.join(LOGS, log), out, 'utf8');
-    const good = r.status === 0 && ok(out);
+    const good = status === 0 && ok(out);
     const tail = lines(out).at(-1)?.trim() ?? '';
     console.log(
       `${good ? 'ok  ' : 'FAIL'} ${name.padEnd(32)} ${((Date.now() - t) / 1000).toFixed(0).padStart(5)}s  ${tail.slice(0, 90)}`,
@@ -164,6 +195,7 @@ if (a.only !== undefined && !['ui', 'drawing', 'layout'].includes(a.only)) {
 }
 fs.mkdirSync(LOGS, { recursive: true });
 const failed: string[] = [];
+await turn(HOLD.all, 'check:all');
 const t = Date.now();
 const server = await served.start();
 process.env[served.ENV] = server.url;
@@ -171,9 +203,11 @@ console.log(
   `ok   ${'build and serve the pages'.padEnd(32)} ${((Date.now() - t) / 1000).toFixed(0).padStart(5)}s  ${server.url}`,
 );
 try {
-  run(plan(a.fast, a.only as System | undefined), failed);
+  await run(plan(a.fast, a.only as System | undefined), failed);
 } finally {
   served.stop(server.proc);
 }
+const took = Math.round((Date.now() - t) / 1000);
+console.log(`${Math.floor(took / 60)} min ${took % 60} s`);
 console.log(!failed.length ? 'all passed' : `${failed.length} failed: ` + failed.join(', '));
 process.exitCode = failed.length ? 1 : 0;

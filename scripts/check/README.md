@@ -1,8 +1,8 @@
 # Checks
 
-Every check of the design system (UI, drawing, layout and templates) is here, with one entry point. Run from the repository root. They are TypeScript that Node runs directly (Node 22.18 or newer), driving Microsoft Edge through Playwright for Node (`channel: 'msedge'`, so no browser is downloaded), or Google Chrome (`channel: 'chrome'`) where Edge is not installed, as on a Mac; `npm install` must have been run. Screenshots and logs go to `_check_shots/` (git-ignored). `edge.ts` holds what they share (the repository root, starting the browser, calling a browser-side function kept as text).
+Every check of the design system (UI, drawing, layout and templates) is here, with one entry point. Run from the repository root. They are TypeScript that Node runs directly (Node 22.18 or newer), driving Microsoft Edge through Playwright for Node (`channel: 'msedge'`, so no browser is downloaded), or Google Chrome (`channel: 'chrome'`) where Edge is not installed, as on a Mac; `npm install` must have been run. Screenshots and logs go to `_check_shots/` (git-ignored). `edge.ts` holds what they share (the repository root, starting the browser, calling a browser-side function kept as text), `wait.ts` how they wait.
 
-The catalogue and the template viewer are React pages, so the checks open them served: `served.ts` builds the app and starts `vite preview`, and gives each check the address. `run-all.ts` does this once for the whole run and passes the address in `DESIGN_SYSTEM_URL`; a check run on its own starts its own server (a few seconds more). Vite allows one preview server per project, so a single check run while `run-all.ts` is running should be given `DESIGN_SYSTEM_URL`. To check the dev server instead, set `DESIGN_SYSTEM_URL` to its address. Decks (`deck-shot.ts`, `check-packed.ts`) still open from disk.
+The catalogue and the template viewer are React pages, so the checks open them served: `served.ts` builds the app and starts `vite preview`, and gives each check the address. `run-all.ts` does this once for the whole run and passes the address in `DESIGN_SYSTEM_URL`; a check run on its own starts its own server (a few seconds more). To check the dev server instead, set `DESIGN_SYSTEM_URL` to its address. Decks (`deck-shot.ts`, `check-packed.ts`) still open from disk.
 
 ## Everything at once
 
@@ -10,9 +10,21 @@ The catalogue and the template viewer are React pages, so the checks open them s
 npm run check:all
 ```
 
-It prints one line per check (`ok` or `FAIL`, the time, the check's last line) and `all passed` at the end; the full output of each check is in `_check_shots/logs/`. About four and a half minutes. `npm run check:all -- --fast` leaves out the 1600 x 900 and dark repeats and the theme pass over every topic (about two minutes); `-- --only ui|drawing|layout` runs the checks of one system and the shared ones.
+It prints one line per check (`ok` or `FAIL`, the time, the check's last line) and `all passed` at the end; the full output of each check is in `_check_shots/logs/`. About nine minutes, measured on 2026-12-14 with the processor full of other work; alone it has not been measured since the program and its server came in. `npm run check:all -- --fast` leaves out the 1600 x 900 and dark repeats and the theme pass over every topic (two and a half minutes less); `-- --only ui|drawing|layout` runs the checks of one system and the shared ones.
 
 Before a pull request run what covers the change: `--only <system>` for one system's files; the whole run when the shared values, the catalogue (`src/lib/catalog/catalog.ts`, `catalog.css`, `src/pages/`, `src/lib/ui/ui.ts`, `behaviours.ts`) or a theme changed.
+
+## One run at a time
+
+A PC runs one check at a time, whichever worktree it is started from: two beside each other are both slow and run out of time. A second `check:all`, or any single check that opens a browser, prints what it waits for and its place in the line, and starts when the one before it is done (`turn.ts`). `npm run check` opens no browser and does not wait.
+
+- The turn is a port of this PC (47189), not a file: a run that crashes or is stopped frees it at once. A run that hangs gives it up after 40 minutes (`check:all`) or 15 (a single check); one check inside `check:all` is stopped after 10.
+- A check that ends in any way takes its browser and its preview server with it.
+- A worktree whose branch does not have `turn.ts` yet does not wait, and is not waited for: rebase it on `main`.
+
+## Writing a check
+
+Wait for what the check looks at, never for a number of milliseconds (`wait.ts`): `ok` is given a question and asks it until the answer is yes, `drawn` waits for a served page, `settled` for the end of what a press set moving. `DESIGN_SYSTEM_SLOW=4 node scripts/check/<script>` runs the pages four times slower, as on a busy PC; a check that passes only on a quiet one fails there.
 
 ## Token lists
 

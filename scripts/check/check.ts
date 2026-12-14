@@ -11,6 +11,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { ROOT, SHOTS, call, launch } from './edge.ts';
 import { page as served } from './served.ts';
+import { drawn } from './wait.ts';
 
 const OUT = SHOTS;
 
@@ -167,7 +168,7 @@ async function main(): Promise<number> {
   });
   page.on('pageerror', (e) => logs.push(`pageerror: ${String(e.message ?? e)}`));
   await page.goto(url);
-  await page.waitForTimeout(700);
+  await drawn(page);
   // set on the root, as the menu offers only light and dark: `sample` is there for the checks
   if (a.theme) await page.evaluate(`document.documentElement.dataset.theme = '${a.theme}'`);
   const res: CheckResult = await page.evaluate(call(CHECK));

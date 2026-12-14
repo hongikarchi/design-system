@@ -17,6 +17,7 @@
 import { parseArgs } from 'node:util';
 import { call, launch } from './edge.ts';
 import { page as served } from './served.ts';
+import { drawn } from './wait.ts';
 
 const { values: a } = parseArgs({
   options: {
@@ -303,7 +304,7 @@ const b = await launch();
 const ctx = await b.newContext({ viewport: { width, height: 844 }, hasTouch: true });
 const page = await ctx.newPage();
 await page.goto(await served('catalog', '?topic=sys:ui'));
-await page.waitForTimeout(800);
+await drawn(page);
 const coarse = await page.evaluate("matchMedia('(pointer: coarse)').matches");
 if (!coarse) {
   console.log('the page does not see a coarse pointer; nothing measured');

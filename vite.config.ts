@@ -24,6 +24,8 @@ export default defineConfig({
   test: {
     // tokens.test.ts reads the value files as text; without this a test sees every CSS file as empty.
     css: true,
+    // a worker per core (20 here) fills the memory of a PC where several worktrees test at once
+    maxWorkers: 4,
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
   },
 });

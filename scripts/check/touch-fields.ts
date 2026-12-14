@@ -8,6 +8,7 @@
 //   node scripts/check/touch-fields.ts
 import { launch } from './edge.ts';
 import { page as served } from './served.ts';
+import { drawn } from './wait.ts';
 
 const MEASURE = `(() => {
   const coarse = matchMedia('(pointer: coarse)').matches;
@@ -76,7 +77,7 @@ const page = await ctx.newPage();
 const errors: string[] = [];
 page.on('pageerror', (e) => errors.push(String(e.message ?? e)));
 await page.goto(await served('catalog'));
-await page.waitForTimeout(700);
+await drawn(page);
 const r = (await page.evaluate(MEASURE)) as {
   coarse: boolean;
   least: number;
@@ -88,7 +89,7 @@ const own = { fields: 0, small: [] as string[] };
 for (const rest of ['', '?open=button']) {
   if (rest) {
     await page.goto(await served('catalog', rest));
-    await page.waitForTimeout(700);
+    await drawn(page);
   }
   const o = (await page.evaluate(PAGE)) as { fields: number; small: string[] };
   own.fields += o.fields;

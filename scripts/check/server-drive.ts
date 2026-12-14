@@ -9,14 +9,10 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { launch, ROOT, SHOTS } from './edge.ts';
+import { turn } from './turn.ts';
+import { checks } from './wait.ts';
 
-const fails: string[] = [];
-let n = 0;
-function ok(cond: unknown, what: string): void {
-  n += 1;
-  console.log((cond ? 'ok   ' : 'FAIL ') + what);
-  if (!cond) fails.push(what);
-}
+const { ok, end } = checks();
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const freePort = (): Promise<number> =>
   new Promise((done) => {
@@ -25,6 +21,8 @@ const freePort = (): Promise<number> =>
       s.close(() => done(port));
     });
   });
+
+await turn(); // before anything is started, not only before the browser
 
 // ---- the project ----
 const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'design-system-drive-')));
@@ -78,7 +76,8 @@ const vite = spawn(
     path.join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js'),
     ...['--host', '127.0.0.1', '--port', String(page), '--strictPort', '--bypass-lock'],
   ],
-  { cwd: ROOT, env, stdio: 'ignore' },
+  // Vite ends when its input does: the pipe closes with this process, also when that is killed
+  { cwd: ROOT, env, stdio: ['pipe', 'ignore', 'ignore'] },
 );
 const url = `http://127.0.0.1:${page}/`;
 for (let i = 0; i < 100; i += 1) {
@@ -136,38 +135,47 @@ try {
   await p.click(menu);
   await p.waitForSelector('#projMenu [data-ask="link"]');
   await p.locator('#projMenu', { hasText: '연결한 프로젝트가 없습니다' }).waitFor();
-  ok(true, 'no project yet');
+  await ok(true, 'no project yet');
   await p.click('#projMenu [data-ask="link"]');
   const link = dialog.getByRole('button', { name: '연결', exact: true });
   await dialog.locator('input').fill(path.join(temp, 'nowhere'));
   await link.click();
   await dialog.getByText('git 저장소 안에 있지 않습니다').waitFor();
-  ok(true, 'a folder that is not there is refused at the field, in Korean');
+  await ok(true, 'a folder that is not there is refused at the field, in Korean');
   await dialog.locator('input').fill(root);
   await link.click();
   await p.locator('#projHead', { hasText: 'trial-site' }).waitFor();
   await p.getByRole('heading', { name: '개요' }).waitFor();
   await shot('overview');
   const overview = await p.locator('#insp').innerText();
-  ok(
+  await ok(
     overview.includes(root) && overview.includes('web 틀') && overview.includes(CSS),
     'linked: the overview says the folder, the layout and the value file',
   );
-  ok((await p.locator('#projHead').innerText()).includes('main'), 'and the branch');
+  await ok(
+    async () => (await p.locator('#projHead').innerText()).includes('main'),
+    'and the branch',
+  );
 
   // the cards wear the project's values, also a changed one that is not written yet
   const button = () =>
     p.evaluate(
       `getComputedStyle(document.querySelector('.cell[data-id="button"] .ui-button')).backgroundColor`,
     );
-  ok((await button()) === 'rgb(10, 125, 79)', "a card's button has the project's own colour");
+  await ok(
+    async () => (await button()) === 'rgb(10, 125, 79)',
+    "a card's button has the project's own colour",
+  );
   await p.click('[data-topic="values"]');
   const cta = row('color/cta').locator('[data-kind=hex]');
   await cta.fill('#c01f5b');
-  ok((await button()) === 'rgb(192, 31, 91)', 'and a changed one before it is written');
+  await ok(
+    async () => (await button()) === 'rgb(192, 31, 91)',
+    'and a changed one before it is written',
+  );
   await cta.fill('#0a7d4f');
-  ok(
-    (await button()) === 'rgb(10, 125, 79)' && !css().includes('#c01f5b'),
+  await ok(
+    async () => (await button()) === 'rgb(10, 125, 79)' && !css().includes('#c01f5b'),
     'and not once taken back',
   );
 
@@ -198,36 +206,45 @@ try {
   );
   await p.click('[data-topic="all"]');
   await shot('unreadable');
-  ok(
-    (await styleOf(STAGE, 'backgroundColor')) === GREY &&
+  await ok(
+    async () =>
+      (await styleOf(STAGE, 'backgroundColor')) === GREY &&
       (await styleOf(STAGE, 'fontSize')) === '40px',
     'an unreadable project is unreadable on its cards',
   );
-  ok(
-    (await program()) === light,
+  await ok(
+    async () => (await program()) === light,
     'and the program around them is as it was: ' + (await differs(light)),
   );
   await theme('dark');
   await shot('unreadable-dark');
-  ok(
-    (await styleOf(STAGE, 'backgroundColor')) === 'rgb(51, 51, 51)' && (await program()) === dark,
+  await ok(
+    async () =>
+      (await styleOf(STAGE, 'backgroundColor')) === 'rgb(51, 51, 51)' && (await program()) === dark,
     'in the dark the cards have its dark values, and the program its own: ' + (await differs(dark)),
   );
   await theme('default');
   const cell = (id: string) => p.locator(`.cell[data-id="${id}"]`);
   await cell('dropdown-menu').scrollIntoViewIfNeeded();
   await cell('dropdown-menu').locator('[aria-haspopup]').first().click();
-  ok(
-    (await styleOf('.cell[data-id="dropdown-menu"] [role=menu]', 'backgroundColor')) === GREY,
+  await ok(
+    async () =>
+      (await styleOf('.cell[data-id="dropdown-menu"] [role=menu]', 'backgroundColor')) === GREY,
     "a sample's open menu is the project's",
   );
   await p.keyboard.press('Escape');
   await cell('toast').scrollIntoViewIfNeeded();
   await cell('toast').locator('button').first().click();
-  ok((await p.locator('.ui-toast.is-worn').count()) > 0, 'and so is a message a sample gives');
+  await ok(
+    async () => (await p.locator('.ui-toast.is-worn').count()) > 0,
+    'and so is a message a sample gives',
+  );
   await cell('modal').scrollIntoViewIfNeeded();
   await cell('modal').locator('button').first().click();
-  ok((await styleOf('dialog.ui-layer[open]', 'backgroundColor')) === GREY, 'and its dialog');
+  await ok(
+    async () => (await styleOf('dialog.ui-layer[open]', 'backgroundColor')) === GREY,
+    'and its dialog',
+  );
   await p.keyboard.press('Escape');
   await p.waitForFunction(`!document.querySelector('dialog[open]')`);
   fs.writeFileSync(path.join(root, CSS), good);
@@ -237,8 +254,8 @@ try {
     { timeout: 15000 },
   );
   await theme('dark');
-  ok(
-    (await styleOf(STAGE, 'colorScheme')) === 'light' && (await program()) === dark,
+  await ok(
+    async () => (await styleOf(STAGE, 'colorScheme')) === 'light' && (await program()) === dark,
     'a project without dark values stays as it is while the program is dark',
   );
   await theme('default');
@@ -248,15 +265,15 @@ try {
   await p.reload();
   await row('color/accent').waitFor();
   await shot('values');
-  ok(
-    (await row('space/gutter').count()) === 1,
+  await ok(
+    async () => (await row('space/gutter').count()) === 1,
     "the project's own values are listed, whatever their names",
   );
   const field = row('color/accent').locator('input[type=text], .trow__v').first();
   await field.click();
   await field.fill('#336699');
   await field.press('Enter');
-  ok(css().includes('#d0664a'), 'a typed value writes nothing yet');
+  await ok(css().includes('#d0664a'), 'a typed value writes nothing yet');
   await p.click('.rail__b[data-pane-go="changes"]');
   await p
     .getByRole('button', { name: /미리보기/ })
@@ -265,17 +282,17 @@ try {
   await dialog.locator('.ui-diff-view').waitFor();
   await shot('preview');
   const shown = await dialog.innerText();
-  ok(
+  await ok(
     shown.includes('--color-accent: #336699;') &&
       shown.includes('main') &&
       shown.includes('--color-focus'),
     'the preview shows the change, the branch and what changes with it',
   );
-  ok(css().includes('#d0664a'), 'the preview writes nothing');
+  await ok(css().includes('#d0664a'), 'the preview writes nothing');
   await dialog.locator('[data-write]').click();
   await dialog.waitFor({ state: 'detached' });
-  ok(css().includes('--color-accent: #336699;'), 'the write is in the file');
-  ok(git('diff', '--name-only').trim() === CSS, 'and in no other file');
+  await ok(css().includes('--color-accent: #336699;'), 'the write is in the file');
+  await ok(git('diff', '--name-only').trim() === CSS, 'and in no other file');
 
   // a change made elsewhere
   fs.writeFileSync(path.join(root, CSS), css().replace('24px', '32px'));
@@ -284,7 +301,7 @@ try {
     null,
     { timeout: 5000 },
   );
-  ok(true, 'a change made in the folder shows by itself');
+  await ok(true, 'a change made in the folder shows by itself');
 
   // the values as Figma variables, with what was just written
   await p.context().grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -299,7 +316,7 @@ try {
   }[];
   const variable = (name: string) =>
     JSON.stringify(copied.flatMap((c) => c.variables).find((one) => one.name === name));
-  ok(
+  await ok(
     variable('color/focus') ===
       '{"name":"color/focus","type":"COLOR","value":"#336699","alias":"color/accent"}' &&
       variable('space/gutter') === '{"name":"space/gutter","type":"FLOAT","value":32}',
@@ -315,8 +332,8 @@ try {
   await add();
   await dialog.locator('.ui-accordion').first().waitFor();
   await shot('part');
-  ok(
-    (await dialog.innerText()).includes('src/components/link'),
+  await ok(
+    async () => (await dialog.innerText()).includes('src/components/link'),
     'a part only the preset has: the preview names its folder',
   );
   const folder = dialog.locator('.ui-accordion', { hasText: 'src/components/link' }).first();
@@ -324,14 +341,14 @@ try {
   await folder.locator('summary', { hasText: 'Link.tsx' }).click();
   await folder.locator('.ui-diff-view').waitFor();
   await shot('part-file');
-  ok(
-    (await folder.innerText()).includes('export function Link'),
+  await ok(
+    async () => (await folder.innerText()).includes('export function Link'),
     'and a file opens with its lines',
   );
   await dialog.locator('[data-write]').click();
   await dialog.waitFor({ state: 'detached' });
   await p.locator('#props [data-part-delete]').waitFor();
-  ok(
+  await ok(
     fs.existsSync(path.join(root, 'src/components/link/Link.tsx')),
     'written, and the card says the project has it',
   );
@@ -361,26 +378,26 @@ try {
   await p.locator('[data-kept] summary').first().click();
   await shot('update');
   const bringing = await dialog.innerText();
-  ok(
+  await ok(
     bringing.includes(TEST) && bringing.includes("// the project's own test"),
     'a newer version: the file changed here is shown first, as one that stays',
   );
   await dialog.locator('[data-write]').click();
   await dialog.waitFor({ state: 'detached' });
-  ok(
+  await ok(
     fs.readFileSync(path.join(root, LINK), 'utf8') === link2 &&
       fs.readFileSync(path.join(root, TEST), 'utf8') === "// the project's own test\n",
     'written: the older file is the new one, and the one changed here is as it was',
   );
   await p.waitForFunction(`!document.querySelector('[data-preset-update]')`);
-  ok(true, 'and there is nothing left to bring');
+  await ok(true, 'and there is nothing left to bring');
 
   // the activity
   await p.click('[data-screen-go="activity"]');
   await p.locator('.screen tbody tr').first().waitFor();
   await shot('activity');
-  ok(
-    (await p.locator('.screen tbody').innerText()).includes('--color-accent'),
+  await ok(
+    async () => (await p.locator('.screen tbody').innerText()).includes('--color-accent'),
     'the activity lists the write',
   );
 
@@ -391,19 +408,18 @@ try {
   await p.locator('#dialogs').getByRole('button', { name: /끊기/ }).click();
   await p.waitForFunction(`!document.querySelector('#dialogs > *')`);
   await p.click(menu);
-  ok(
-    (await p.locator('#projMenu').innerText()).includes('연결한 프로젝트가 없습니다'),
+  await ok(
+    async () => (await p.locator('#projMenu').innerText()).includes('연결한 프로젝트가 없습니다'),
     'unlinked: the list is empty',
   );
-  ok(css().includes('#336699') && css().includes('32px'), 'and the folder is as it was');
-  ok(!errors.length, 'no error on the page: ' + errors.join('; '));
+  await ok(css().includes('#336699') && css().includes('32px'), 'and the folder is as it was');
+  await ok(!errors.length, 'no error on the page: ' + errors.join('; '));
 } catch (error) {
-  ok(false, String(error).slice(0, 400));
+  await ok(false, String(error).slice(0, 400));
 } finally {
   await b.close();
   vite.kill();
   await wait(1000); // the server ends with it
   fs.rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }
-console.log(`${n - fails.length} of ${n} ok`);
-process.exit(fails.length ? 1 : 0);
+process.exit(end() ? 0 : 1);
