@@ -1,0 +1,76 @@
+import { z } from 'zod';
+import type { Preset } from '../../../contracts/operations.ts';
+import { planEmpty, planPart, planWhole } from '../preset/plans.ts';
+import { findPreset, itemsOf, openPreset, versionOf, type OpenPreset } from '../preset/presets.ts';
+import { readValueFiles, readValues } from '../project/values.ts';
+import { defineOperation, defineWrite } from './registry.ts';
+
+const preset = z.string().describe('The id of a preset.');
+
+const describePreset = async (open: OpenPreset): Promise<Preset> => ({
+  id: open.folder.id,
+  name: open.folder.name,
+  version: await versionOf(open.folder),
+  values: readValues(readValueFiles(open.layout)).length,
+  parts: open.parts.filter((part) => part.offered).length,
+});
+
+export const listPresets = defineOperation({
+  name: 'list_presets',
+  description:
+    'Lists the presets inside the program: sets of values, parts and fonts a project can take, each with its id, name, version and how many values and parts it has.',
+  input: {},
+  run: ({ program }) =>
+    Promise.all(program.presets.map((folder) => describePreset(openPreset(folder)))),
+});
+
+export const getPreset = defineOperation({
+  name: 'get_preset',
+  description:
+    "Reads a preset: the parts it offers, each with the folder it lands in and whether it is a whole system, and for each item of its catalogue the part that brings it. create_part takes a part's id from here.",
+  input: { preset },
+  run: async ({ program }, input) => {
+    const open = openPreset(findPreset(program.presets, input.preset));
+    return {
+      ...(await describePreset(open)),
+      offers: open.parts
+        .filter((part) => part.offered)
+        .map(({ id, path }) => ({ id, path, whole: id.startsWith('lib/') })),
+      items: itemsOf(open),
+    };
+  },
+});
+
+export const createPart = defineWrite({
+  name: 'create_part',
+  description:
+    "Adds a part of a preset to a project, with what it needs and the project lacks: the parts it imports, the values it uses, its fonts and pictures. What the project has already is kept, and the preview's notes say where it differs. Call get_preset for the part's id. A project with no design system needs create_design_system first.",
+  input: {
+    preset,
+    part: z.string().describe("The part's id, as get_preset gives it."),
+    file: z
+      .string()
+      .optional()
+      .describe('The value file its values go into, when the project has several.'),
+  },
+  subject: (input) => input.part,
+  plan: (open, input, { program }) =>
+    planPart(
+      open.layout(),
+      openPreset(findPreset(program.presets, input.preset)),
+      input.part,
+      input.file,
+    ),
+});
+
+export const createDesignSystem = defineWrite({
+  name: 'create_design_system',
+  description:
+    "Gives a project with no design system the web template's places: filled with a whole preset, or empty without `preset`, ready for create_value and create_part. The web template's placeholder values are replaced.",
+  input: { preset: preset.optional() },
+  subject: (input) => input.preset ?? '',
+  plan: (open, input, { program }) =>
+    input.preset === undefined
+      ? planEmpty(open.layout())
+      : planWhole(open.layout(), openPreset(findPreset(program.presets, input.preset))),
+});

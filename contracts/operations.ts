@@ -94,7 +94,7 @@ export interface Preset {
   values: number;
   parts: number;
 }
-/** `get_preset`: the parts it offers, and for each item of its catalogue the part that brings it. */
+/** `get_preset`: the parts it offers, each with the folder it lands in, and for each item of its catalogue the part that brings it. */
 export interface PresetDetails extends Preset {
   offers: { id: string; path: string; whole: boolean }[];
   items: Record<string, string>;
@@ -263,7 +263,8 @@ export interface Operations {
   update_value: Write<{ project: string; changes: ValueChange[] }>;
   delete_value: Write<{ project: string; name: string }>;
   list_parts(input: { project: string }): Promise<Part[]>;
-  create_part: Write<{ project: string; preset: string; part: string }>;
+  /** `file` is the value file its values go into, asked for in a mapped project with several. */
+  create_part: Write<{ project: string; preset: string; part: string; file?: string }>;
   delete_part: Write<{ project: string; part: string }>;
   list_presets(): Promise<Preset[]>;
   get_preset(input: { preset: string }): Promise<PresetDetails>;

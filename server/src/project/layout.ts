@@ -149,6 +149,9 @@ export function needDesignSystem(project: ProjectLayout): void {
     project.layout === 'web'
       ? `The project has the web template's placeholder values only, not a design system.`
       : `The project has no design system the program can find: neither ${MAP_FILE} nor ${WEB_VALUES}.`,
+    [],
+    // a web project starts with a design system; one whose values lie elsewhere may take a map instead
+    project.layout === 'web' ? ['create_design_system'] : undefined,
   );
 }
 

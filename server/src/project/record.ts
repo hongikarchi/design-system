@@ -35,6 +35,60 @@ export function recordWithout(root: string, files: string[], folder: string): st
   return JSON.stringify(next) === JSON.stringify(record) ? null : jsonText(next);
 }
 
+/** Entries put into a map, each kind's after those it has. */
+const merged = (map: Entries, added: Entries): Entries => {
+  const next = { ...map };
+  for (const [kind, entries] of Object.entries(added) as [MapKind, Record<string, string>][])
+    next[kind] = { ...next[kind], ...entries };
+  return next;
+};
+
+interface Source {
+  commit: string;
+  uncommitted?: boolean;
+}
+/** The record with what was taken from a preset added. The version a file was taken at is the record's own, or the
+    file's when the record has an older one. */
+export function recordWith(
+  root: string,
+  {
+    commit,
+    uncommitted,
+    map,
+    files,
+  }: {
+    commit: string;
+    /** Whether a file was taken as it stood, not as that commit has it. */
+    uncommitted: boolean;
+    map: Entries;
+    files: Record<string, { from: string; sha256: string }>;
+  },
+): string {
+  const record = readJson(root, RECORD_FILE) as {
+    source?: Source;
+    map?: Entries;
+    files?: Record<string, object>;
+  } | null;
+  const now: Source = { commit, ...(uncommitted ? { uncommitted } : {}) };
+  const source = record?.source ?? now;
+  const same = source.commit === commit;
+  const added = Object.fromEntries(
+    Object.entries(files).map(([to, file]) => [to, same ? file : { ...file, ...now }]),
+  );
+  const all = Object.entries({ ...record?.files, ...added });
+  return jsonText({
+    version: 1,
+    ...record,
+    source: same ? { ...source, ...now } : source,
+    map: merged(record?.map ?? {}, map),
+    files: Object.fromEntries(all.sort(([a], [b]) => a.localeCompare(b, 'en'))),
+  });
+}
+
+/** The project's own map with entries added. */
+export const mapWith = (root: string, added: Entries): string =>
+  jsonText(merged(readJson(root, MAP_FILE) as Entries, added));
+
 /** The project's own map without the entries that name a part's files only; null when it does not change. A map that
     went on naming them would name what is not there. */
 export function mapWithout(root: string, files: string[], left: string[]): string | null {

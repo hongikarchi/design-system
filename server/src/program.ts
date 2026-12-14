@@ -1,5 +1,6 @@
 import { EventEmitter } from 'node:events';
 import type { ProgramEvent } from '../../contracts/operations.ts';
+import { BUILT_IN, type PresetFolder } from './preset/presets.ts';
 import { ProjectList } from './project/project-list.ts';
 import { Watcher } from './watch.ts';
 import { Writes } from './write/writes.ts';
@@ -7,6 +8,7 @@ import { Writes } from './write/writes.ts';
 /** What the operations work on: the linked projects, the writes, and whoever listens to what happens. */
 export interface Program {
   projects: ProjectList;
+  presets: PresetFolder[];
   writes: Writes;
   /** Tells every listener. */
   tell(event: ProgramEvent): void;
@@ -15,7 +17,11 @@ export interface Program {
 }
 
 /** `folder` is where the program keeps its own settings; `now` is the clock, replaced in tests. */
-export function createProgram(folder: string, now: () => number = Date.now): Program {
+export function createProgram(
+  folder: string,
+  now: () => number = Date.now,
+  presets: PresetFolder[] = BUILT_IN,
+): Program {
   const events = new EventEmitter().setMaxListeners(0);
   const tell = (event: ProgramEvent): void => void events.emit('event', event);
   const projects = new ProjectList(folder);
@@ -25,6 +31,7 @@ export function createProgram(folder: string, now: () => number = Date.now): Pro
   });
   return {
     projects,
+    presets,
     writes: new Writes(now, tell),
     tell,
     listen(listener) {

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { groups, mapKinds, type Group } from '../../../contracts/operations.ts';
 import { refuse } from '../errors.ts';
 import { kindOf, readJson } from '../project/files.ts';
+import { presetAt } from '../preset/presets.ts';
 import { projectFiles } from '../project/git.ts';
 import { checkMap, MAP_FILE, RECORD_FILE, WEB_PLACES } from '../project/layout.ts';
 import { checkNotLinked, fontsOf, rootOf } from '../project/link.ts';
@@ -55,6 +56,7 @@ export const getProject = defineOperation({
     const count = (group: Group): number => values.filter((v) => v.group === group).length;
     const record = readJson(open.root, RECORD_FILE) as { source?: { commit?: unknown } } | null;
     const version = record?.source?.commit;
+    const from = typeof version === 'string' ? await presetAt(program.presets, version) : null;
     return {
       ...(await describeProject(open)),
       value_files: layout.valueFiles,
@@ -64,7 +66,10 @@ export const getProject = defineOperation({
       >,
       parts: { total: parts.length, used: parts.filter((part) => part.used_by.length).length },
       fonts: fontsOf(places, await projectFiles(open.root)),
-      preset: typeof version === 'string' ? { id: null, name: null, version } : null,
+      preset:
+        typeof version === 'string'
+          ? { id: from?.id ?? null, name: from?.name ?? null, version }
+          : null,
       map: layout.map,
     };
   },
