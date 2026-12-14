@@ -227,6 +227,8 @@ Every write made on the screen passes through this one dialog, in the two steps 
 | Making the preview | the dialog shows that the preview is being made; 쓰기 is not offered yet |
 | Refused before a preview (`invalid_value`, `value_exists`, `part_exists`, `file_required`, `has_design_system`, `no_layout`) | the dialog does not open; the sentence shows at the field or action that caused it, with the next step where one is named (`value_exists`: change that value instead) |
 | `in_use` | no diff: the list of what uses the value or part. A value in the list opens it in 값, a part in 부품; a file is named with its path |
+| `older_version` | no diff: that the project's version of the preset is older, the files it is told by, and 새 판 받기; once that is written, the part is asked for again |
+| Files that stay (`kept`, 새 판 받기) | first, before the changed files: the project's own files that stay, with the words that they are not written; each opens with what differs from the preset's |
 | Writing | 쓰기 shows that it is writing; a write to the same project that comes meanwhile, from the screen or an agent, waits for it ("Writing"), and a dialog whose write waits says so |
 | `preview_stale` | the files that changed since (the error names them), and 다시 미리보기; the old diff cannot be written |
 | `preview_unknown` (the dialog was left open past the 10 minutes a preview is held) | that the preview expired, with 다시 미리보기 |

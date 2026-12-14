@@ -1632,7 +1632,20 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       },
     );
   };
-  const askPart = (add: boolean) => {
+  const askUpdate = async (): Promise<boolean> => {
+    const preset = open()?.details?.preset;
+    if (!preset?.id) return false;
+    return ask(
+      {
+        kind: 'write',
+        title: `프리셋의 새 판 받기${preset.name ? ': ' + preset.name : ''}`,
+        takesFile: true,
+        ...steps(api.update_design_system, { project: state.project!, preset: preset.id }),
+      },
+      '#projMenu [aria-haspopup]',
+    );
+  };
+  const askPart = (add: boolean): Promise<boolean> | undefined => {
     const it = state.sel ? UI.items.get(state.sel)! : null,
       part = it ? partOf(it) : { id: state.own!, ko: state.own!, whole: false };
     if (!part) return;
@@ -1644,6 +1657,8 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
         title: `${name} ${add ? '추가' : '지우기'}`,
         danger: !add,
         takesFile: add,
+        /* once the dialog is closed; with the new version in, the part is asked for again */
+        update: () => void setTimeout(() => void askUpdate().then((did) => did && askPart(true))),
         ...(add
           ? steps(api.create_part, { project, preset: getSession().preset!.id, part: part.id })
           : steps(api.delete_part, { project, part: part.id })),
@@ -1882,6 +1897,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       /* 탐색 leads back to the cards */
       if (t.closest('.rail__b[data-pane-go="tree"]') && state.screen) openScreen(null);
       if (t.closest('[data-preview]')) return void askValues();
+      if (t.closest('[data-preset-update]')) return void askUpdate();
       if (t.closest('[data-part-add]')) return void askPart(true);
       if (t.closest('[data-part-delete]')) return void askPart(false);
       if (t.closest('[data-value-add]')) return void askAddValue();

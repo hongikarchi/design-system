@@ -61,6 +61,7 @@ export const frameGroups: FrameGroup[] = [
     frames: [
       frame('overview', '카드와 요약'),
       frame('overview-empty', '값과 부품이 없음', office, { sample: 'bare' }),
+      frame('overview-newer', '프리셋에 새 판이 있음', office, { sample: 'newer' }),
     ],
   },
   {
@@ -125,6 +126,14 @@ export const frameGroups: FrameGroup[] = [
     ko: '변경 미리보기',
     frames: [
       frame('change-part', '부품 추가', `${office}&open=link`, { press: ['[data-part-add]'] }),
+      frame('change-update', '프리셋의 새 판 받기', office, {
+        sample: 'newer',
+        press: ['[data-preset-update]'],
+      }),
+      frame('change-older', '새 판이 먼저', `${office}&open=link`, {
+        sample: 'newer',
+        press: ['[data-part-add]'],
+      }),
       frame('change-map', '대응 파일 저장', 'project=competition', { press: PREVIEW }),
       frame('change-in-use', '쓰는 곳이 있어 못 지움', `${office}&open=button`, {
         press: ['[data-part-delete]'],

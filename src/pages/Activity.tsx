@@ -20,6 +20,7 @@ const operations: Partial<Record<OperationName, string>> = {
   create_part: '부품 추가',
   delete_part: '부품 지우기',
   create_design_system: '디자인 시스템 만들기',
+  update_design_system: '새 판 받기',
   update_project_map: '대응 파일 저장',
 };
 const states: Record<
@@ -30,7 +31,7 @@ const states: Record<
   written: { ko: '씀', tone: 'ok', say: '파일에 썼습니다. 되돌리려면 git을 쓰세요.' },
   expired: { ko: '지남', tone: 'neutral', say: '10분이 지나 쓸 수 없습니다.' },
   stale: { ko: '낡음', tone: 'warn', say: '미리 본 뒤 파일이 바뀌어 쓸 수 없습니다.' },
-  refused: { ko: '거절됨', tone: 'danger', say: '쓰는 곳이 있어 아무것도 쓰지 않았습니다.' },
+  refused: { ko: '거절됨', tone: 'danger', say: '아무것도 쓰지 않았습니다.' },
 };
 const clock = (iso: string) =>
   new Date(iso).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });

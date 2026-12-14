@@ -621,6 +621,43 @@ ok(
   page.url().includes('project=office-site') && page.url().includes('screen=activity'),
   "an agent's preview is announced, and leads to 활동",
 );
+ok(
+  (await page.locator('[data-preset-update]').count()) === 0,
+  'with the version of now there is nothing to bring',
+);
+page = await at('project=office-site', 'newer');
+ok(
+  (await page.locator('#insp').innerText()).includes('프리셋에 새 판이 있습니다'),
+  '개요 says that the preset has a newer version',
+);
+await pick(page, 'link');
+await page.click('#props [data-part-add]');
+await dialog(page).getByRole('button', { name: '새 판 받기' }).waitFor();
+ok(
+  (await dialog(page).innerText()).includes('src/lib/ui/ui.css') &&
+    (await page.locator('[data-write]').count()) === 0,
+  'a part that needs the newer version is not added, and the dialog leads to it',
+);
+await dialog(page).getByRole('button', { name: '새 판 받기' }).click();
+await page.locator('[data-kept]').waitFor();
+const bringing = await dialog(page).innerText();
+ok(
+  bringing.indexOf('그대로 두는 파일 1') > 0 &&
+    bringing.indexOf('그대로 두는 파일 1') < bringing.indexOf('바뀌는 파일 3') &&
+    bringing.includes('쓰지 않습니다') &&
+    !bringing.includes('padded = true'),
+  "what stays the project's own comes first, folded, and is said not to be written",
+);
+await page.locator('[data-kept] summary').click();
+ok((await dialog(page).innerText()).includes('padded = true'), 'and opens with what differs');
+await page.click('[data-write]');
+await page.waitForFunction(
+  `document.querySelector('#dialogs > .ui-modal')?.innerText.includes('링크 추가')`,
+);
+ok(true, 'once it is written the part is asked for again');
+await page.locator('[data-write]:not(:disabled)').click();
+await page.locator('#props [data-part-delete]').waitFor();
+ok((await page.locator('[data-preset-update]').count()) === 0, 'and the newer version is in');
 page = await at('project=office-site', 'ai-off');
 ok(
   (await page.locator('#canvas').innerText()).includes('47180 포트'),

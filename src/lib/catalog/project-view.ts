@@ -29,6 +29,8 @@ export interface WriteAsk {
   danger?: boolean;
   /** Whether the operation can be told which value file to write into, when the project has several. */
   takesFile?: boolean;
+  /** The way on when the project has an older version of the preset (`older_version`): brings the newer one. */
+  update?(): void;
   preview(file?: string): Promise<Preview>;
   write(preview: string, file?: string): Promise<Written>;
 }
@@ -164,6 +166,15 @@ export function overviewHTML(): string {
   const { fonts } = details;
   return `<div class="proj__view" data-level="overview"><h2 class="insp__level">개요</h2>
     <dl class="spec">${facts.map(([k, v, mono]) => `<dt>${k}</dt><dd${mono ? ' class="ui-mono"' : ''}>${esc(v)}</dd>`).join('')}</dl></div>
+    ${
+      preset?.update && preset.id
+        ? block(
+            '프리셋에 새 판이 있습니다',
+            null,
+            `<div class="proj__acts">${button('data-preset-update', { label: '새 판 받기' })}</div>`,
+          )
+        : ''
+    }
     ${block(
       '부품',
       parts.size,
