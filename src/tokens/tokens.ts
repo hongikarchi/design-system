@@ -170,6 +170,7 @@ export const ui: TokenGroup[] = [
       { path: 'screen/side', type: 'size', ko: '왼쪽 판 폭' },
       { path: 'screen/aside', type: 'size', ko: '오른쪽 판 폭' },
       { path: 'screen/status', type: 'size', ko: '상태 줄 높이' },
+      { path: 'screen/column', type: 'size', ko: '한 단 화면의 단 폭' },
       { path: 'screen/phone', type: 'size', ko: '휴대폰 화면을 그려 보는 폭' },
       { path: 'screen/pc', type: 'size', ko: '넓은 화면을 그려 보는 폭' },
       { path: 'screen/pc-from', type: 'size', ko: '넓은 화면으로 바뀌는 폭' },

@@ -13782,6 +13782,80 @@
           ]
         },
         {
+          "id": "single-column-frame",
+          "ko": "한 단 틀",
+          "en": "Single-column frame",
+          "also": [
+            "로그인 화면 틀",
+            "가입 화면 틀",
+            "가운데 한 단",
+            "한 가지 일 화면"
+          ],
+          "kind": "component",
+          "avoid": false,
+          "keywords": [
+            "가운데 좁은 한 줄만 있는 화면",
+            "로그인 화면의 바깥 틀",
+            "위에서 조금 내려온 가운데 칸",
+            "옆 기둥도 탭도 없는 화면"
+          ],
+          "use": "로그인, 가입, 새 비밀번호, 프로젝트 들어가기, AI 허락처럼 한 가지 일만 하는 화면의 바깥 틀을 세울 때. 가운데 한 단이 360 폭이고, 넓은 화면에서는 위에서 화면 높이의 12%, 휴대폰에서는 6% 내려온다. 휴대폰 모양에서는 단추가 손가락 높이가 된다.",
+          "diff": {
+            "app-frame": "옆 기둥과 탭 없이 가운데 한 단만 있다",
+            "login-form": "칸 모음을 담는 바깥 틀"
+          },
+          "figma": {
+            "component": "Login / Single-column frame",
+            "properties": {
+              "Form": [
+                "Pc",
+                "Phone",
+                "Auto"
+              ]
+            }
+          },
+          "html": {
+            "class": "ui-single-column-frame",
+            "attributes": {
+              "data-form": [
+                "pc",
+                "phone",
+                "auto"
+              ]
+            }
+          },
+          "defaults": {
+            "form": "pc"
+          },
+          "parts": {
+            "제목": "heading",
+            "단": "column",
+            "아래 줄": "foot"
+          },
+          "slots": {
+            "children": "column",
+            "props": [
+              "heading",
+              "foot"
+            ]
+          },
+          "tokens": [
+            "color/ground",
+            "color/ink-2",
+            "color/line",
+            "type/display",
+            "type/body",
+            "space/2",
+            "space/4",
+            "space/5",
+            "size/hit-touch",
+            "radius/s",
+            "line/hair",
+            "screen/column",
+            "screen/phone"
+          ]
+        },
+        {
           "id": "social-login",
           "ko": "소셜 로그인",
           "en": "Social login",
@@ -24601,6 +24675,15 @@
       "group": "screen",
       "system": "shared",
       "ko": "상태 줄 높이",
+      "derived": false
+    },
+    {
+      "path": "screen/column",
+      "css": "--screen-column",
+      "type": "size",
+      "group": "screen",
+      "system": "shared",
+      "ko": "한 단 화면의 단 폭",
       "derived": false
     },
     {
