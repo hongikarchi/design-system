@@ -112,8 +112,11 @@ jobs:
           cat words.txt
           grep -q Button words.txt
           osascript -e 'tell application "Design System" to quit'
-          for i in $(seq 20); do pgrep -f design-system-server > /dev/null || break; sleep 1; done
-          if pgrep -fl 'design-system-server|DesignSystem'; then echo "still running"; exit 1; fi
+          # the window's own process ends a moment after its server: both are waited for, and the time is told
+          SECONDS=0
+          while pgrep -f 'design-system-server|DesignSystem' > /dev/null && [ $SECONDS -lt 20 ]; do sleep 0.2; done
+          if pgrep -fl 'design-system-server|DesignSystem'; then echo "still running after ${SECONDS}s"; exit 1; fi
+          echo "ended after ${SECONDS}s"
           codesign --verify --deep --strict "release/mac/Design System.app"
       - run: node scripts/check/mac-update.ts
       - uses: actions/upload-artifact@v4
