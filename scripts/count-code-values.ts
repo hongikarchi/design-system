@@ -4,7 +4,7 @@
 //   node scripts/count-code-values.ts <project folder> [--list]
 //
 // It reads the same files (those git tracks under the folder, without the value files; CSS, SCSS, HTML, JavaScript and
-// TypeScript, up to 1 MB) and looks for what docs/SPEC.md, "Building a design system back from code", lists. It shares
+// TypeScript, up to 1 MB without their packed pictures) and looks for what docs/SPEC.md, "Building a design system back from code", lists. It shares
 // no reading code with the scanner, or it would prove nothing: where the scanner walks stylesheets, tags and syntax
 // trees, this matches patterns on lines of text, and the browser says which colour a text is. From `server/` it takes
 // only the answer to check and the list of value files.
@@ -237,8 +237,13 @@ const files = execFileSync('git', ['-C', root, 'ls-files', '-z'], {
 let read = 0;
 for (const file of files) {
   const full = path.join(root, file);
-  if (!fs.existsSync(full) || fs.statSync(full).size > 1024 * 1024) continue;
-  const text = fs.readFileSync(full, 'latin1').replace(/\r\n/g, '\n');
+  if (!fs.existsSync(full) || fs.statSync(full).size > 32 * 1024 * 1024) continue;
+  const text = fs
+    .readFileSync(full, 'latin1')
+    .replace(/\r\n/g, '\n')
+    .replace(/;base64,[\w+/=]+/g, ';base64,')
+    .replace(/(data:image\/svg\+xml[^,]{0,40},)(%3C[^"'`)\s]*)/gi, '$1');
+  if (text.length > 1024 * 1024) continue;
   read += 1;
   raw(text, (index) => `${file}:${text.slice(0, index).split('\n').length}`);
   const at: At = (index) => `${file}:${text.slice(0, index).split('\n').length}`;
