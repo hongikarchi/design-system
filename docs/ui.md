@@ -157,6 +157,50 @@ keeps 3:1 on the grounds it lies on. A delete button is quiet (red words in a pl
 stands only in a final confirmation. The component files never name
 their source.
 
+## Bringing a part into the look
+
+How an existing part is redrawn in the look above, or a new one is added. Why and in which order of work is ADR-007
+(built first, then composed and polished, the user picks from before and after); which script covers what is
+`scripts/check/README.md`.
+
+**Steps**
+
+1. Shoot the part before: every variant, light and dark (`/?open=<id>`), and one real screen that uses it, at 1440 and
+   at 390.
+2. Read the component of the same job in shadcn/ui, from its author's own registry
+   (`https://ui.shadcn.com/r/styles/new-york-v4/<name>.json`, MIT) or its repository: its anatomy, sizes, weights and
+   states. Nothing is taken from a catalogue site of other people's components, and a site's terms are read before it
+   is read by script.
+3. Redraw the part by the rules below; where its markup must change, change its `render` and `stage`, its React
+   component and that component's test together, then write the exports again (`## Checks`).
+4. Shoot it again, look at the pairs in both themes, and run the checks below.
+5. Show before and after; what the user does not pick is taken out.
+6. Once a group is merged, bring it into a real project's copy with the program's own 새 판 받기 and look at that
+   project's screens at 1440 and 390: faults of a part show there that its cell does not show.
+
+**Rules a redrawn part keeps**
+
+| What | Rule |
+|---|---|
+| Names | The id, the classes and every existing property value stay. A new property or value may be added; none is renamed or removed. A part never writes `data-write`: it is the program's hook for the button that writes a change |
+| Values | Roles only. From a Tailwind class to a role: `h-9` `--size-control`, `h-8` `--size-control-s`, a row `--size-row`, `text-sm` `--type-body`, `text-xs` `--type-small`, `rounded-md` `--radius-s`, `rounded-lg` `--radius-m`, `rounded-xl` `--radius-l`, `border` `--line-hair` in `--color-line`, `bg-muted` and `bg-accent` `--color-hover` or `--color-recessed`, `text-muted-foreground` `--color-ink-3`, `bg-primary` `--color-cta`. A part's own geometry in rem or a private `--_name`; no px above 2; no shadow but `--shadow-float`, rings and offset lines |
+| Weight and selection | 500 for controls, labels and table heads, 600 for titles. What is chosen or current stands on a ground (`--color-selected`, `--color-press`), never in a heavier weight |
+| Edges and focus | An outline is `--color-line`. The edge of what is typed into or ticked (a field, a checkbox, a radio, a switch's track) is `--color-line-control`, 3:1. Focus is the shared band of `ui.css`; a field also takes its edge in `--color-focus`, a wrong one in `--color-danger` |
+| States | Default, hover, pressed, focus, disabled (0.5) are told apart, and selected, wrong, waiting where they apply; a forced state shares its rule with the real one |
+| Text | 4.5:1 on every ground the part puts it on, hover, selected and press grounds included, in both themes: measure it. Quiet text is `--color-ink-3`; on the press ground it steps to `--color-ink-2`. `--color-ink-4` is for disabled marks only |
+| Status and tone | A status is a sign and a word; the state colour goes on the sign, the words stay in ink. A tinted ground is a property for where a person must act, not the default |
+| Numbers and codes | Mono (`ui-mono`) only for codes and identifiers. Numbers that are compared are the text face with tabular figures (`ui-tabular`). No band, bar or ornament repeats a number shown beside it |
+| Destructive | A button that starts a deletion is the quiet `danger` form; `danger-filled` only on the button that carries it out in the final confirmation |
+| Under a finger | What is pressed is `--size-hit-touch` high under a coarse pointer and in the phone form of `app-frame`; a field's text is `--type-input-touch` there |
+| Scrolling | A part that scrolls and can hold visually hidden words (`.ui-vh`) is positioned, so they do not widen the page. In a column that scrolls, its children do not shrink. A row of actions wraps before it is cut |
+| Cell and words | The sample fits its cell at the new sizes: show a piece, not the whole. The `use` line is one plain sentence for a person; names of properties belong to the component's comment |
+
+**Checks for a redrawn part**, one at a time, the browser ones last: `npm run check`; `node scripts/sync-tokens.ts --check`;
+`npm run build:lib` and `npm run check:lib`; `lint-look.ts`; `check.ts --app --topic sys:ui --size 1920x1080` and with
+`--size 1600x900 --theme dark`; `touch-targets.ts`; `touch-fields.ts`; `app-drive.ts`; `program-drive.ts`;
+`frame-sticky.ts` when the frame or a header changed. A check that expected the old look of the part is edited by the
+smallest line; one that guards a rule is kept, and the part is fixed. Before the pull request, `npm run check:all` once.
+
 ## An item
 
 The fields are listed once, in the comment at the top of `src/lib/ui/topics/basics.ts`. Three topics are the
