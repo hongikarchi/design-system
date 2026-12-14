@@ -7,7 +7,8 @@ import { roleHost } from '../../ui/role-host';
 import { UI, type Topic, type Props } from '../../ui/ui';
 import '../draw';
 import type { SheetOptions } from '../draw';
-import { bend, checkLeaders, type Leader, type Point } from '../rules';
+import { building as B } from '../building';
+import { checkLeaders, checkShape, place, type Box, type Leader, type Point } from '../rules';
 
 const { attrs } = UI;
 const D = UI.draw;
@@ -15,42 +16,53 @@ const tx = (cls: string, x: number, y: number, s: string | number, more = '') =>
   `<text class="draw-tx ${cls}" x="${D.f(x)}" y="${D.f(y)}"${more ? ' ' + more : ''}>${s}</text>`;
 
 /* ---------- leader label ----------
-   An end on the thing, a line by the office's rule (rules.ts: 45 degrees, then level), the name at the end; the names of
-   one drawing stand in one column. Here two leaders on the site sample point at the building and the paved platform, with
-   a dot since both are surfaces; as an arrow they touch the edges of the same two. */
-interface Thing {
-  name: string;
-  dot: Point;
-  edge: Point;
-  row: number;
-}
-/* the names to the right of their things, and to the left; col: the line the names stand on */
-const LEADERS: Record<string, { col: number; things: Thing[] }> = {
-  right: {
-    col: 126,
-    things: [
-      { name: '포장면', dot: [114, 39.5], edge: [115, 36], row: 33 },
-      { name: '건물', dot: [113, 46.5], edge: [115, 42], row: 38 },
-    ],
-  },
-  left: {
-    col: 120,
-    things: [
-      { name: '포장면', dot: [132, 39.5], edge: [131, 36], row: 33 },
-      { name: '건물', dot: [133, 46.5], edge: [131, 42], row: 38 },
-    ],
-  },
+   An end on the thing, a line by the office's rule (rules.ts: 45 degrees, then a short shelf), the name at its end, each
+   name where the line of its own thing reaches. Here two leaders on the site sample point at the building and the paved
+   platform, with a dot since both are surfaces; as an arrow they touch the edges of the same two. */
+const THINGS: Record<string, { name: string; dot: Point; edge: Point }[]> = {
+  right: [
+    { name: '포장면', dot: [118, 39.5], edge: [120, 36] },
+    { name: '건물', dot: [122, 46], edge: [124, 42] },
+  ],
+  left: [
+    { name: '포장면', dot: [138, 39.5], edge: [136, 36] },
+    { name: '건물', dot: [134, 46], edge: [132, 42] },
+  ],
 };
+/* free paper in the cell: over the platform, on each side of a contour, and on it, over the building */
+const FREE: Box[] = [
+  [109, 26.6, 38, 4.1],
+  [109, 31.8, 38, 3.9],
+  [109, 36.4, 38, 4.7],
+];
+/* the building's four rooms on the site sample (draw.ts) */
+const SITE_ROOMS: Point[][] = (
+  [
+    [70, 42, 94, 78],
+    [94, 42, 116, 78],
+    [116, 42, 140, 60],
+    [116, 60, 140, 78],
+  ] as const
+).map(([x0, y0, x1, y1]) => [
+  [x0, y0],
+  [x1, y0],
+  [x1, y1],
+  [x0, y1],
+]);
 const leader = (p: Props) => {
   const left = p.side === 'left';
-  const side = left ? 'end' : 'start';
-  const { col, things } = LEADERS[left ? 'left' : 'right']!;
-  const drawn: Leader[] = things.map((l) => ({
-    name: l.name,
-    side,
-    points: bend(p.end === 'arrow' ? l.edge : l.dot, [col, l.row], side),
-  }));
-  const bad = checkLeaders(drawn);
+  const em =
+    p.medium === 'deck' ? D.role('--draw-text-label', 3.07) : D.role('--draw-text-note', 2.38);
+  const drawn = place(
+    THINGS[left ? 'left' : 'right']!.map(({ name, dot, edge }) => ({
+      name,
+      at: p.end === 'arrow' ? edge : dot,
+      side: left ? 'end' : 'start',
+      size: B.sizeOf(name, em),
+    })),
+    { words: FREE, rooms: SITE_ROOMS },
+  );
+  const bad = checkLeaders(drawn, SITE_ROOMS);
   if (bad.length) throw new Error(bad.join('; '));
   const one = ({ name, points }: Leader) => {
     const [[x, y], [nx, ny]] = [points[0]!, points[1]!];
@@ -59,9 +71,10 @@ const leader = (p: Props) => {
       p.end === 'arrow'
         ? `<path class="draw-leader-label__line" d="M1.5 -0.4L0 0L1.5 0.4" transform="translate(${x} ${y}) rotate(${D.f(way)})"/>`
         : `<circle class="draw-leader-label__dot" cx="${x}" cy="${y}"/>`;
+    const [ex, ey] = points.at(-1)!;
     return (
-      `<path class="draw-leader-label__line" d="M${points.map((q) => q.map(D.f).join(' ')).join('L')}"/>${tip}` +
-      tx('draw-leader-label__name', col, points.at(-1)![1], name, left ? 'data-anchor="end"' : '')
+      `<path class="draw-leader-label__line" d="${B.pathOf(points, false)}"/>${tip}` +
+      tx('draw-leader-label__name', ex, ey, name, left ? 'data-anchor="end"' : '')
     );
   };
   return `<g ${attrs('leader-label', p)} data-mark>${drawn.map(one).join('')}</g>`;
@@ -238,9 +251,11 @@ export const labels: Topic = {
       ],
       use: '도면 안에 이름을 넣을 자리가 없을 때 선을 끌어내 이름을 달 때.',
       rules: [
-        '기울어진 부분은 늘 45도이고, 나머지는 가로나 세로다. 지시선끼리 엇갈리지 않는다.',
+        '가리키는 것에서 곧은 45도 선을 긋고, 이름 옆에서 3mm쯤 가로로 끝낸다. 꺾는 곳은 많아야 한 번이다.',
+        '이름이 바로 옆에 있으면 꺾지 않은 가로 선 하나로 잇는다.',
+        '지시선은 다른 지시선이나 다른 방을 가로지르지 않는다.',
         '점은 면과 공간을, 화살표는 모서리와 선을 가리킨다.',
-        '한 도면의 이름들은 같은 세로선에 맞춘다.',
+        '이름은 가리키는 것 가까이 둔다. 줄을 맞추는 것보다 짧은 지시선이 먼저다.',
         '상자나 흰 테두리는 두지 않는다.',
       ],
       diff: { 'room-name': '실명은 방 안에 바로 쓰고, 지시선 이름은 밖으로 끌어낸다' },
@@ -277,7 +292,7 @@ export const labels: Topic = {
         D.sheet(
           {
             ground: 'site',
-            view: [108, 29, 40, 20],
+            view: [108, 26, 40, 23],
             theme: p.theme,
             label: '배치도의 지시선 이름',
           },
@@ -482,10 +497,17 @@ export const labels: Topic = {
   ],
 };
 
-/* for pages outside the catalogue (the layout helpers): the key, and one leader (the line d, a dot at [x, y]
-   or none) drawn with the leader label's own classes; p.medium firm or deck as in the item */
+/* for pages outside the catalogue (the layout helpers): the key, and one leader (its points by the rule of rules.ts, a
+   dot at [x, y] or none) drawn with the leader label's own classes; p.medium firm or deck as in the item */
 UI.draw.key = key;
-UI.draw.leader = (p: Props, d: string, dot?: [number, number] | null) =>
-  `<g ${attrs('leader-label', p)} data-mark><path class="draw-leader-label__line" d="${d}"/>` +
-  (dot ? `<circle class="draw-leader-label__dot" cx="${D.f(dot[0])}" cy="${D.f(dot[1])}"/>` : '') +
-  '</g>';
+UI.draw.leader = (p: Props, points: Point[], dot?: Point | null) => {
+  const bad = checkShape(points);
+  if (bad.length) throw new Error('leader: ' + bad.join('; '));
+  return (
+    `<g ${attrs('leader-label', p)} data-mark><path class="draw-leader-label__line" d="${B.pathOf(points, false)}"/>` +
+    (dot
+      ? `<circle class="draw-leader-label__dot" cx="${D.f(dot[0])}" cy="${D.f(dot[1])}"/>`
+      : '') +
+    '</g>'
+  );
+};

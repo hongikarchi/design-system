@@ -33,20 +33,20 @@ const lineType = (p: Props) =>
     .join('') +
   '</g>';
 
-/* ---------- notes with leaders: a column beside the detail at 1/20 ---------- */
+/* ---------- notes with leaders, beside the detail at 1/20: the words stand in the air on one side of the wall ---------- */
 const noteLeader = (p: Props) => {
   const d = B.detail(20);
   const left = p.side === 'left';
   const notes: Note[] = left
     ? [
-        { at: d.at(-200, 780), y: 6, text: '외장 패널 30T', end: 'arrow' },
-        { at: d.at(-60, 560), y: 14, text: '단열재 THK120', end: 'dot' },
-        { at: d.at(-140, 400), y: 22, text: '고정 철물 12T', end: 'arrow' },
+        { at: d.at(-200, 780), text: '외장 패널 30T', end: 'arrow' },
+        { at: d.at(-60, 560), text: '단열재 THK120', end: 'dot' },
+        { at: d.at(-140, 400), text: '고정 철물 12T', end: 'arrow' },
       ]
     : [
-        { at: d.at(213, 700), y: 6, text: '석고보드 12.5T', end: 'arrow' },
-        { at: d.at(100, 480), y: 15, text: '콘크리트 THK200', end: 'dot' },
-        { at: d.at(380, -36), y: 24, text: '바닥 모르타르 48T', end: 'dot' },
+        { at: d.at(213, 700), text: '석고보드 12.5T', end: 'arrow' },
+        { at: d.at(100, 480), text: '콘크리트 THK200', end: 'dot' },
+        { at: d.at(380, -36), text: '바닥 모르타르 48T', end: 'dot' },
       ];
   return D.sheet(
     {
@@ -56,7 +56,7 @@ const noteLeader = (p: Props) => {
       label: '상세도의 재료 지시선',
     },
     `<g class="draw-ground">${d.svg}</g><g ${attrs('note-leader', p)} data-mark>` +
-      (left ? B.leaders('end', 6, notes) : B.leaders('start', 66, notes)) +
+      B.leaders(notes, { words: [left ? [-17, 0, 35, 45] : [44, 0, 49, 45]], over: d.over }) +
       '</g>',
   );
 };
@@ -246,9 +246,10 @@ export const buildings: Topic = {
       keywords: ['45도 지시선', '재료 이름', '두께 표기', '점과 화살표', '상세도 글'],
       use: '단면도와 상세도 옆에 재료와 두께를 적을 때.',
       rules: [
-        '기울어진 부분은 늘 45도이고, 나머지는 가로나 세로다.',
-        '한쪽의 글은 한 세로선에 맞추고 간격을 고르게 한다.',
-        '지시선끼리 엇갈리지 않는다.',
+        '가리키는 것에서 곧은 45도 선을 긋고, 글 옆에서 3mm쯤 가로로 끝낸다. 꺾는 곳은 많아야 한 번이다.',
+        '글이 바로 옆에 있으면 꺾지 않은 가로 선 하나로 잇는다.',
+        '글은 가리키는 것 가까이 둔다. 글줄을 맞추는 것보다 짧은 지시선이 먼저다.',
+        '지시선은 다른 지시선이나 다른 방을 가로지르지 않는다.',
         '점은 면, 재료, 공간을 가리키고, 화살표는 모서리, 선, 얇은 부재를 가리킨다.',
       ],
       diff: {

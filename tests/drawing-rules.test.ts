@@ -1,67 +1,255 @@
 import { describe, expect, test } from 'vitest';
 import { building, type Note } from '../src/lib/drawing/building';
 import '../src/lib/drawing/topics';
+import { UI } from '../src/lib/ui/ui';
 import { samples } from '../src/lib/drawing/samples';
-import { bend, chain, checkChain, checkLeaders, type Leader } from '../src/lib/drawing/rules';
+import {
+  chain,
+  checkChain,
+  checkLeaders,
+  checkShape,
+  level,
+  place,
+  slant,
+  type Leader,
+  type Point,
+  type Thing,
+} from '../src/lib/drawing/rules';
 
-const good = (): Leader[] => [
-  { name: 'a', side: 'start', points: bend([0, 10], [20, 4]) },
-  { name: 'b', side: 'start', points: bend([2, 12], [20, 10]) },
-  { name: 'c', side: 'start', points: bend([1, 16], [20, 16]) },
-];
+const one = (points: Point[], more: Partial<Leader> = {}): Leader => ({
+  name: 'a',
+  side: 'start',
+  points,
+  ...more,
+});
 
-describe('leaders', () => {
-  test('a drawn leader is 45 degrees, then level', () => {
-    expect(bend([0, 10], [20, 4])).toEqual([
+describe('the shape of a leader', () => {
+  test('45 degrees and a short shelf, or one level line; both ways', () => {
+    expect(slant([0, 10], -6)).toEqual([
       [0, 10],
       [6, 4],
-      [20, 4],
+      [9, 4],
     ]);
-    expect(checkLeaders(good())).toEqual([]);
-  });
-  test('words far above start with an upright piece; the left side mirrors', () => {
-    expect(bend([0, 30], [-10, 0], 'end')).toEqual([
-      [0, 30],
-      [0, 7],
-      [-7, 0],
-      [-10, 0],
-    ]);
-  });
-  test('a leader at another angle fails', () => {
-    const l = good();
-    l[0]!.points = [
+    expect(slant([0, 10], 6, 'end')).toEqual([
       [0, 10],
-      [12, 4],
-      [20, 4],
-    ];
-    expect(checkLeaders(l)).toEqual(['a: 26.6 degrees, not 45']);
+      [-6, 16],
+      [-9, 16],
+    ]);
+    expect(checkShape(slant([0, 10], -6), { side: 'start' })).toEqual([]);
+    expect(checkShape(level([0, 10], 28), { side: 'start' })).toEqual([]);
+    expect(() => slant([0, 10], 0)).toThrow('level');
   });
-  test('two leaders that cross fail', () => {
-    const l: Leader[] = [
-      { name: 'a', side: 'start', points: bend([0, 0], [20, 8]) },
-      { name: 'b', side: 'start', points: bend([0, 8], [20, 0]) },
-    ];
-    expect(checkLeaders(l)).toEqual(['b crosses a']);
+  test.each<[string, Point[], string]>([
+    [
+      'upright, 45, level',
+      [
+        [0, 30],
+        [0, 7],
+        [7, 0],
+        [10, 0],
+      ],
+      'bends 2 times, once at most',
+    ],
+    [
+      'a cut corner',
+      [
+        [0, 0],
+        [10, 0],
+        [12, 2],
+        [12, 8],
+        [15, 8],
+      ],
+      'bends 3 times, once at most',
+    ],
+    [
+      'another angle',
+      [
+        [0, 10],
+        [12, 4],
+        [15, 4],
+      ],
+      '26.6 degrees, not 45',
+    ],
+    [
+      'no shelf',
+      [
+        [0, 10],
+        [6, 4],
+      ],
+      'no level shelf beside its words',
+    ],
+    [
+      'an overlong shelf',
+      [
+        [0, 10],
+        [6, 4],
+        [20, 4],
+      ],
+      'a shelf of 14.0 mm, not about 3',
+    ],
+    [
+      'a stub of a shelf',
+      [
+        [0, 10],
+        [6, 4],
+        [7, 4],
+      ],
+      'a shelf of 1.0 mm, not about 3',
+    ],
+    [
+      'a shelf folded back',
+      [
+        [0, 10],
+        [6, 4],
+        [3, 4],
+      ],
+      'its shelf folds back',
+    ],
+    [
+      'a right angle',
+      [
+        [0, 10],
+        [0, 4],
+        [3, 4],
+      ],
+      'a right angle; move the words so that 45 degrees reach them',
+    ],
+  ])('%s fails', (_, points, fault) => {
+    expect(checkShape(points)).toEqual([fault]);
   });
-  test('words off the column or unevenly spaced fail', () => {
-    const off = good();
-    off[2]!.points = bend([1, 16], [21, 16]);
-    expect(checkLeaders(off)).toEqual(['the words on the side "start" do not stand in one column']);
-    const uneven = good();
-    uneven[2]!.points = bend([1, 18], [20, 18]);
-    expect(checkLeaders(uneven)).toEqual(['the words on the side "start" are not evenly spaced']);
+  test('a right angle said on purpose passes; a place on a straight line is no bend', () => {
+    expect(
+      checkShape(
+        [
+          [0, 10],
+          [0, 4],
+          [3, 4],
+        ],
+        { square: true },
+      ),
+    ).toEqual([]);
+    expect(
+      checkShape([
+        [0, 10],
+        [3, 7],
+        [6, 4],
+        [9, 4],
+      ]),
+    ).toEqual([]);
   });
 });
 
-test('a column of notes that breaks the rules is not drawn', () => {
-  const note = (x: number, y0: number, y: number): Note => ({
-    at: [x, y0],
-    y,
-    text: 'n' + y,
-    end: 'dot',
+describe('the leaders of one drawing', () => {
+  const room = (x: number): Point[] => [
+    [x, 0],
+    [x + 10, 0],
+    [x + 10, 10],
+    [x, 10],
+  ];
+  test('words that stand in no column and at uneven steps are no fault', () => {
+    const l = [slant([0, 10], -6), slant([4, 14], -5), slant([1, 30], -8)].map((p) => one(p));
+    expect(checkLeaders(l)).toEqual([]);
   });
-  expect(building.leaders('start', 30, [note(0, 0, 4), note(0, 12, 12)])).toContain('draw-note');
-  expect(() => building.leaders('start', 30, [note(0, 0, 8), note(0, 8, 0)])).toThrow('crosses');
+  test('two that cross fail', () => {
+    const l = [one(slant([0, 0], 8)), one(slant([0, 8], -8), { name: 'b' })];
+    expect(checkLeaders(l)).toEqual(['b crosses a']);
+  });
+  test('one that runs through another room fails; out of its own room it may go', () => {
+    expect(checkLeaders([one(level([5, 5], 20))], [room(0), room(11)])).toEqual([
+      'a runs through another room (2)',
+    ]);
+    expect(checkLeaders([one(level([5, 5], 20))], [room(0)])).toEqual([]);
+  });
+  test('one that runs through words fails, and so do words on words', () => {
+    const b = one(level([0, 20], 5), { name: 'b', words: [6, 19, 8, 2] });
+    expect(checkLeaders([b, one(level([4, 20.5], 20))])).toContain('a runs through the words of b');
+    const c = one(level([0, 21.5], 5), { words: [6, 20.5, 8, 2] });
+    expect(checkLeaders([b, c])).toEqual(['the words of a lie on those of b']);
+  });
+});
+
+describe('words find their place', () => {
+  const thing = (name: string, at: Point, more: Partial<Thing> = {}): Thing => ({
+    name,
+    at,
+    size: [8, 2],
+    ...more,
+  });
+  test('on the nearer side, at 45 degrees, clear of each other', () => {
+    const l = place([thing('a', [0, 20]), thing('b', [0, 22])], {
+      words: [
+        [12, 0, 20, 40],
+        [-20, 0, 18, 40],
+      ],
+    });
+    expect(l.map((x) => x.side)).toEqual(['end', 'end']);
+    expect(l.every((x) => x.points.length === 3)).toBe(true);
+    expect(checkLeaders(l)).toEqual([]);
+  });
+  test('it goes round other materials where a side without them exists', () => {
+    const [l] = place([thing('a', [0, 20])], {
+      words: [
+        [6, 0, 20, 40],
+        [-28, 0, 20, 40],
+      ],
+      over: [
+        [
+          [1, 0],
+          [6, 0],
+          [6, 40],
+          [1, 40],
+        ],
+      ],
+    });
+    expect(l!.side).toBe('end');
+  });
+  test('a level line where it is asked for, and where 45 degrees do not fit', () => {
+    const free = { words: [[4, 0, 20, 40]] as [number, number, number, number][] };
+    expect(place([thing('a', [0, 20], { level: true })], free)[0]!.points).toHaveLength(2);
+    expect(place([thing('a', [0, 20])], { words: [[4, 18.9, 20, 2.2]] })[0]!.points).toHaveLength(
+      2,
+    );
+  });
+  test('a right angle only where it is allowed and nothing else reaches', () => {
+    const above = { words: [[3, 0, 9.5, 12]] as [number, number, number, number][] };
+    const [l] = place([thing('a', [0, 20], { square: true })], above);
+    expect(l!.square).toBe(true);
+    expect(checkLeaders([l!])).toEqual([]);
+    expect(() => place([thing('a', [0, 20])], above)).toThrow('a: no leader reaches a free place');
+    const roomy = { words: [[3, 0, 30, 40]] as [number, number, number, number][] };
+    expect(place([thing('a', [0, 20], { square: true })], roomy)[0]!.square).toBeFalsy();
+  });
+  test('notes without room are refused, not drawn badly', () => {
+    const note = (y: number): Note => ({ at: [0, y], text: 'n' + y, end: 'dot' });
+    expect(building.leaders([note(4), note(12)], { words: [[4, 0, 30, 30]] })).toContain(
+      'draw-note',
+    );
+    expect(() => building.leaders([note(4)], { words: [[60, 0, 30, 30]] })).toThrow(
+      'n4: no leader',
+    );
+  });
+});
+
+test('a board cannot draw a leader of another shape', () => {
+  expect(UI.draw.leader({ medium: 'deck' }, level([0, 0], 28))).toContain('draw-leader-label');
+  const twice = [
+    [0, 30],
+    [0, 7],
+    [7, 0],
+    [10, 0],
+  ];
+  expect(() => UI.draw.leader({ medium: 'deck' }, twice)).toThrow('bends 2 times');
+});
+
+test('both leader items draw in every variant', () => {
+  const items = UI.topics.flatMap((t) => t.items);
+  for (const id of ['leader-label', 'note-leader']) {
+    const it = items.find((i) => i.id === id)!;
+    for (const side of it.props!.side!)
+      for (const end of it.props!.end ?? ['dot'])
+        for (const medium of it.props!.medium ?? ['firm'])
+          expect(it.render!({ ...UI.defaults(it), side, end, medium })).toContain('<svg');
+  }
 });
 
 describe('dimensions', () => {
@@ -86,7 +274,7 @@ describe('dimensions', () => {
 });
 
 test('every sample drawing keeps the rules, and no line type is told from another by colour alone', () => {
-  // a chain or a column of notes that breaks a rule throws while it is drawn
+  // a chain or a note that breaks a rule throws while it is drawn
   for (const draw of Object.values(samples)) expect(draw().svg).toContain('draw-view-title');
   const looks = Object.values(building.LINES).map((t) => `${t.weight} ${t.dash ?? ''}`);
   expect(new Set(looks).size).toBe(looks.length);

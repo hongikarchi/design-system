@@ -3,7 +3,7 @@
 
      line(d, type, extra)          a path in one of LINES: the line types that carry a meaning
      hatch(material, area, scale)  a cut material: its pattern changes with the scale (HATCH)
-     leaders(side, x, notes)       notes in one column, each leader at 45 degrees; throws when they break rules.ts
+     leaders(notes, where)         notes with their leaders, each given a place by rules.ts; throws when none fits
      detail(scale, o)              the neutral sample: a floor slab, an outer wall and the ground
 
    Pens here are fixed on the paper: a cut is as heavy at 1/5 as at 1/100, so the pen rule of the site scales (draw.ts,
@@ -11,7 +11,7 @@
 import { UI } from '../ui/ui';
 import './draw';
 import * as rules from './rules';
-import type { Point, Side } from './rules';
+import type { Leader, Point, Side, Where } from './rules';
 
 const f = UI.draw.f;
 
@@ -104,15 +104,6 @@ export const HATCH: Record<string, Record<number, number>> = {
 const BANDS = [5, 20, 100];
 export const band = (scale: number): number => BANDS.find((b) => scale <= b) ?? 100;
 
-const inside = ([x, y]: Point, pts: Point[]): boolean => {
-  let odd = false;
-  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-    const [[xi, yi], [xj, yj]] = [pts[i]!, pts[j]!];
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) odd = !odd;
-  }
-  return odd;
-};
-
 /** The part of a stroke inside a box, as path data; nothing when it passes by. The box keeps the strokes from running
     out of the mark; the clip path in hatch() cuts them to the area itself. */
 const stroke = (a: Point, b: Point, [x0, y0, x1, y1]: [number, number, number, number]): string => {
@@ -166,7 +157,7 @@ const hatch = (material: string, pts: Point[], scale: number): string => {
           return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)];
         };
         const t = [at(0), at(1), at(2)];
-        if (t.every((p) => inside(p, pts))) d += pathOf(t);
+        if (t.every((p) => rules.inside(p, pts))) d += pathOf(t);
       }
   } else if (material === 'steel') {
     for (let x = x0 - (y1 - y0); x < x1; x += step) d += stroke([x, y1], [x + y1 - y0, y0], limits);
@@ -200,40 +191,56 @@ const hatch = (material: string, pts: Point[], scale: number): string => {
 /* ---------- leaders ---------- */
 
 /** One note. at: the place on the thing. end: a dot lies in a surface, a material or a room, an arrow touches an edge, a
-    line or a thin part. */
+    line or a thin part. side, level and square as in rules.ts: the words find their own place. */
 export interface Note {
   at: Point;
-  y: number;
   text: string;
   end: 'dot' | 'arrow';
+  side?: Side;
+  level?: boolean;
+  square?: boolean;
 }
 const ARROW = { long: 1.5, half: 0.4 };
-/** One leader with its note, the words at `x`. */
-const leader = (side: Side, x: number, { at, y, text, end }: Note): string => {
-  const pts = rules.bend(at, [x, y], side);
-  const [a, b] = [pts[0]!, pts[1]!];
+/** What words cover at a text height: a Korean letter is nearly as wide as high, a figure or a Latin letter 0.6 of it. */
+const sizeOf = (text: string, em: number): [number, number] => {
+  const rows = text.split('\n');
+  const wide = (s: string) =>
+    [...s].reduce((n, c) => n + (c > '\u10ff' ? 0.92 : c === ' ' ? 0.3 : 0.6), 0);
+  return [Math.max(...rows.map(wide)) * em, (1 + 1.4 * (rows.length - 1)) * em];
+};
+/** One leader with its note, as rules.ts placed it. */
+const leader = ({ end }: Note, { name, side, points }: Leader): string => {
+  const [a, b] = [points[0]!, points[1]!];
   const way = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
   const tip =
     end === 'dot'
       ? `<circle class="draw-note__dot" cx="${f(a[0])}" cy="${f(a[1])}"/>`
       : `<path class="draw-note__line" d="M${ARROW.long} ${-ARROW.half}L0 0L${ARROW.long} ${ARROW.half}" transform="translate(${f(a[0])} ${f(a[1])}) rotate(${f(way)})"/>`;
+  const [x, y] = points.at(-1)!;
   const k = side === 'start' ? 1 : -1;
-  const words = text
-    .split('\n')
-    .map((s, i) => `<tspan x="${f(x + k * 0.9)}" dy="${i ? '1.4em' : '0.34em'}">${s}</tspan>`)
+  const rows = name.split('\n');
+  const words = rows
+    .map(
+      (s, i) =>
+        `<tspan x="${f(x + k * rules.GAP)}" dy="${i ? '1.4em' : `${f(0.34 - 0.7 * (rows.length - 1))}em`}">${s}</tspan>`,
+    )
     .join('');
   return (
-    `<path class="draw-note__line" d="${pathOf(pts, false)}"/>${tip}` +
+    `<path class="draw-note__line" d="${pathOf(points, false)}"/>${tip}` +
     `<text class="draw-tx draw-note__text" y="${f(y)}"${side === 'end' ? ' data-anchor="end"' : ''}>${words}</text>`
   );
 };
-/** A column of notes. It refuses one that breaks the office's rules, so a drawing that shows is a drawing that passes. */
-const leaders = (side: Side, x: number, notes: Note[]): string => {
-  const bad = rules.checkLeaders(
-    notes.map((n) => ({ name: n.text, side, points: rules.bend(n.at, [x, n.y], side) })),
+/** The notes of one drawing. Each gets the place a leader of the office's shapes reaches; where there is none this
+    throws, so a drawing that shows is a drawing that passes. */
+const leaders = (notes: Note[], where: Where): string => {
+  const em = UI.draw.role('--draw-text-note', 2.38);
+  const placed = rules.place(
+    notes.map((n) => ({ ...n, name: n.text, size: sizeOf(n.text, em) })),
+    where,
   );
+  const bad = rules.checkLeaders(placed, where.rooms);
   if (bad.length) throw new Error(bad.join('; '));
-  return notes.map((n) => leader(side, x, n)).join('');
+  return notes.map((n, i) => leader(n, placed[i]!)).join('');
 };
 
 /* ---------- the neutral detail ----------
@@ -308,6 +315,8 @@ const detail = (scale: number, o: DetailOptions = {}) => {
     ).join('') + draw([at(-620, -20), at(-120, -20)], '', 'cut');
   return {
     at,
+    /** the materials and parts, which a leader crosses as little as it can */
+    over: DETAIL.map(([pts]) => pts.map(([x, y]) => at(x, y))),
     w: (x1 - x0) / scale,
     h: (y1 - y0) / scale,
     svg:
@@ -331,7 +340,7 @@ export const building = {
   band,
   line,
   hatch,
-  leader,
+  sizeOf,
   leaders,
   detail,
   breakLine,

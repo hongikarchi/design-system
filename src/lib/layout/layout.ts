@@ -385,7 +385,14 @@ const h: Helpers = {
         'layout-draw',
         kind,
         [0, -1, len, 2],
-        D.leader({ medium: 'deck' }, 'M0 0H' + len, o.dot ? [o.dot === 'end' ? len : 0, 0] : null),
+        D.leader(
+          { medium: 'deck' },
+          [
+            [0, 0],
+            [len, 0],
+          ],
+          o.dot ? [o.dot === 'end' ? len : 0, 0] : null,
+        ),
         o,
       );
     }
