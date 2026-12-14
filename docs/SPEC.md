@@ -314,7 +314,7 @@ Every error is returned as a code, a sentence that says what happened, and the o
 
 ## Installing and running
 
-- The program is installed as an app on Windows and on macOS and opened like any other app. How it is packed, how it reaches the team's PCs and how it is signed are chosen when the first version is built (ADR-003, issue #61).
+- The program is installed as an app on Windows and on macOS and opened like any other app. How it is packed, how it reaches the team's PCs, how it updates itself and how it is signed: ADR-006.
 - Only one copy of the program runs on a PC; opening it again brings the running one to the front.
 - When the program's port (ADR-004) is taken by another program, the screen still opens and says that AI access is off and why; the API and tools cannot be reached until the port is free and the program is restarted.
 - When the program is not running, the tools cannot be reached; the `design-system` skill then has Claude ask the person to open it.
