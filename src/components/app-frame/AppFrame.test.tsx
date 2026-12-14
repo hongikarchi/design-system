@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry } from '../../lib/catalog/markup';
+import { matchRegistry, registryVariants } from '../../lib/catalog/markup';
 import { AppFrame } from './AppFrame';
 import navigationCss from '../../lib/ui/topics/navigation.css?raw';
 
@@ -15,10 +15,40 @@ const values = Object.values(
 
 test('the root matches the registry for the defaults and every single-prop variant', () => {
   // data-static: the registry draws the frame as a still specimen at 0.4 of its size to fit a catalogue cell; the
-  // component is the live frame that fills the window.
+  // component is the live frame that fills the window. data-ui: the registry's hook for the part that moves the focus
+  // from the skip link; the component does it in its own click handler (ADR-005, "Behaviour").
   expect(
-    matchRegistry('app-frame', (p) => <AppFrame {...p}>화면</AppFrame>, { ignoreData: ['static'] }),
+    matchRegistry('app-frame', (p) => <AppFrame {...p}>화면</AppFrame>, {
+      ignoreData: ['static', 'ui'],
+    }),
   ).toEqual([]);
+});
+
+test('the skip link is off by default, and on it is the first thing in the frame and points at the screen', () => {
+  expect(renderToStaticMarkup(<AppFrame side="곳">화면</AppFrame>)).not.toMatch(
+    /skip|tabindex|<main[^>]* id=/,
+  );
+  const html = renderToStaticMarkup(
+    <AppFrame skipLink="true" rail="true" railContent="줄" side="곳" topBar="막대">
+      화면
+    </AppFrame>,
+  );
+  const m =
+    /^<div class="ui-app-frame"[^>]* data-skip-link="true"[^>]*><a class="ui-app-frame__skip" href="#([^"]+)">본문으로 건너뛰기<\/a><div class="ui-app-frame__rail">/.exec(
+      html,
+    );
+  expect(m).not.toBeNull();
+  expect(html).toContain(
+    `<main class="ui-app-frame__screen" id="${m![1]}" tabindex="-1">화면</main>`,
+  );
+  // the registry's piece, with its own id
+  const want = registryVariants('app-frame').find((v) => v.changed['skip-link'] === 'true')!.html;
+  const id = /<a class="ui-app-frame__skip" href="#([^"]+)">본문으로 건너뛰기<\/a>/.exec(want)?.[1];
+  expect(id).toBeDefined();
+  expect(want).toContain(`<main class="ui-app-frame__screen" id="${id}" tabindex="-1">`);
+  expect(renderToStaticMarkup(<AppFrame skipLink="true" skipLabel="화면으로 가기" />)).toContain(
+    '>화면으로 가기</a>',
+  );
 });
 
 test('the side, the top bar and the screen are drawn when given; the aside and the rail only when asked', () => {

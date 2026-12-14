@@ -102,37 +102,43 @@
 
 /* ===== copy-link · 링크 복사 =====
    Figma: Share / Copy link   Type=Field|Button  State=Default|Hover|Focus|Copied
-   Type=Button is <button class="ui-button ui-copy-link">. The address is a text field: it shows
-   its selection when focused and no ring; the forced focus state marks the edge the same way. */
+   Type=Field is a read-only field with its button inside it: the well of a field that is not typed into (the quiet
+   fill, a plain hairline), the address in mono (it is an identifier), and at its end a small ghost button set in from
+   the edge. The address is a text field: focused, the well takes the field's focus edge and ring; the forced focus
+   state marks it the same way. Copied, the button shows a tick in the colour of success and says so, at the same
+   weight. Type=Button is <button class="ui-button ui-copy-link">. */
 .ui-copy-link[data-type='field'] {
   display: flex;
+  align-items: center;
   width: 100%;
   min-width: 0;
   height: var(--size-control);
-  background: var(--color-surface);
+  padding: 0 0.1875rem 0 0;
+  background: var(--color-ground-2);
   border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-s);
   transition: border-color var(--motion-fast);
 }
 .ui-copy-link[data-type='field']:hover,
 .ui-copy-link[data-type='field'][data-state='hover'] {
-  border-color: var(--color-ink-4);
-}
-.ui-copy-link[data-type='field']:has(.ui-copy-link__url:focus),
-.ui-copy-link[data-type='field'][data-state='focus'] {
   border-color: var(--color-ink-3);
-  outline: 0;
+}
+.ui-copy-link[data-type='field']:has(.ui-copy-link__url:focus-visible),
+.ui-copy-link[data-type='field'][data-state='focus'] {
+  border-color: var(--color-focus);
+  outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
+  outline-offset: 0;
 }
 .ui-copy-link__url {
   flex: 1;
+  align-self: stretch;
   min-width: 0;
-  height: 100%;
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-2) 0 var(--space-3);
   border: 0;
   outline: 0;
   background: transparent;
   font-family: var(--font-mono);
-  font-size: var(--type-small);
+  font-size: var(--type-label);
   letter-spacing: 0;
   text-overflow: ellipsis;
 }
@@ -149,32 +155,27 @@
   justify-content: center;
   gap: 0.375rem;
   min-width: 4.75rem;
+  height: 1.75rem;
   padding: 0 var(--space-2);
-  border-left: var(--line-hair) solid var(--color-line);
-  border-radius: 0 calc(var(--radius-s) - 1px) calc(var(--radius-s) - 1px) 0;
-  font-size: var(--type-body);
+  border-radius: calc(var(--radius-s) - 1px);
+  font-size: var(--type-label);
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
   transition: background var(--motion-fast);
 }
 .ui-copy-link__button > .ui-icon {
-  width: 1rem;
-  height: 1rem;
+  width: 0.875rem;
+  height: 0.875rem;
 }
 .ui-copy-link__button:hover {
-  background: var(--color-hover);
-}
-.ui-copy-link__button:active {
   background: var(--color-press);
 }
-.ui-copy-link__button:focus-visible {
-  outline-offset: -2px;
+.ui-copy-link__button:active {
+  background: color-mix(in srgb, var(--color-press) 80%, var(--color-ink));
 }
 .ui-copy-link[data-type='button'] {
   min-width: 6.25rem;
-}
-.ui-copy-link[data-state='copied'] .ui-copy-link__label {
-  font-weight: 600;
 }
 .ui-copy-link[data-state='copied'] .ui-icon {
   color: var(--color-ok);

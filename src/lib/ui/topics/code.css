@@ -186,11 +186,14 @@
    Figma: Code / Git graph   State=Default|Hover|Focus|Selected (of the second row)
    One row per commit, newest first: its slice of the graph, the branch names on its tip, the message, the short id
    and the date. The marks are the lane graph's (src/lib/layout/lane-graph.css), at the UI's sizes: a column takes the
-   category role of its number, lines and the ring at the strong line, the node filled. Rows are the tree view's:
-   hover ground, selected ground and weight 600, the focus ring inside. Narrower than 24rem (a phone) the short id
+   category role of its number, lines and the ring at the strong line, the node filled. Rows are the list's, kept
+   low so a history stays dense: the hover and press grounds under the pointer, the current row on the selected
+   ground at the text weight, the focus ring inside. The message is ink; the short id is a code, so it is mono, and
+   the date stands in tabular figures of the text face, both quiet. Narrower than 24rem (a phone) the short id
    gives way; the message is cut, never the graph. code.ts draws the graph in the same units: a row 1.75rem, a column
    1rem, half a column at each side. */
 .ui-git-graph {
+  position: relative; /* words only a screen reader gets (.ui-vh) stay inside what scrolls, and do not widen the page */
   container-type: inline-size;
   width: 100%;
   max-height: 100%; /* in a box of set height, a longer history scrolls inside it, the lines with the rows */
@@ -209,7 +212,7 @@
   height: 1.75rem;
   padding: 0 var(--space-2) 0 0;
   border-radius: var(--radius-s);
-  color: var(--color-ink-2);
+  color: var(--color-ink);
   text-align: left;
   transition: background var(--motion-fast);
 }
@@ -217,15 +220,20 @@
 .ui-git-graph__row[data-state='hover'] {
   background: var(--color-hover);
 }
+.ui-git-graph__row:active {
+  background: var(--color-press);
+}
+/* on the press ground the third grey falls under 4.5:1 in the dark theme; the second keeps the id and date readable */
+.ui-git-graph__row:active :is(.ui-git-graph__id, .ui-git-graph__date) {
+  color: var(--color-ink-2);
+}
 .ui-git-graph__row:focus-visible,
 .ui-git-graph__row[data-state='focus'] {
-  outline-offset: -2px;
+  outline-offset: -0.1875rem;
 }
 .ui-git-graph__row[aria-current],
 .ui-git-graph__row[data-state='selected'] {
   background: var(--color-selected);
-  color: var(--color-ink);
-  font-weight: 600;
 }
 
 /* the graph: as wide as its columns, as tall as the row; the lines meet the next row's at the edge */
@@ -292,7 +300,7 @@
   flex: 1;
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: 0.375rem;
   min-width: 0;
 }
 .ui-git-graph__ref {
@@ -314,11 +322,13 @@
 .ui-git-graph__id,
 .ui-git-graph__date {
   flex: none;
-  font-family: var(--font-mono);
   font-size: var(--type-small);
-  font-weight: 400;
   color: var(--color-ink-3);
   font-variant-numeric: tabular-nums;
+}
+.ui-git-graph__id {
+  font-family: var(--font-mono);
+  letter-spacing: 0;
 }
 @container (max-width: 24rem) {
   .ui-git-graph__id {

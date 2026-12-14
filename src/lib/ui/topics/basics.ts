@@ -259,7 +259,14 @@ export const basics: Topic = {
       en: 'Button',
       also: ['CTA', '단추'],
       keywords: ['누르는 네모', '검은 단추', '확인 취소', '실행하는 것', '저장 버튼'],
-      use: '일을 실행할 때. 주 버튼은 한 화면에 하나. 지우기 버튼은 조용하게(danger: 빨간 글자, 보통 테두리), 빨갛게 채운 버튼(danger-filled)은 지우기를 실행하는 마지막 확인에서만.',
+      /* the line a person reads beside the part: no property or variant names in it. Which variant is which
+         (danger, the quiet delete button; danger-filled, the filled one of a final confirmation) is said in
+         basics.css, the React component and docs/ui.md */
+      use: '일을 실행할 때 쓰고, 지우는 버튼은 마지막 확인 전까지 조용한 모양으로 둔다.',
+      rules: [
+        '주 버튼은 한 화면에 하나만 둔다.',
+        '빨갛게 채운 버튼은 지우기를 실행하는 마지막 확인에서만 쓴다.',
+      ],
       diff: { link: '옮겨 가지 않고 일을 한다' },
       props: {
         variant: ['primary', 'secondary', 'ghost', 'danger', 'danger-filled'],
@@ -321,7 +328,7 @@ export const basics: Topic = {
         state: ['default', 'hover', 'visited', 'focus'],
       },
       labels: { inline: '글 속', external: '바깥으로', standalone: '홀로', visited: '가 본 곳' },
-      tokens: ['color/ink', 'color/ink-2', 'color/ink-3', 'color/info'],
+      tokens: ['color/ink', 'color/ink-3', 'space/1', 'line/hair', 'line/strong'],
       render: (p) =>
         `<a href="#" ${attrs('link', p)}>${({ inline: '제출 안내', external: '원문 보기', standalone: '전체 보기' } as Record<string, string>)[p.type]}${p.type === 'external' ? icon('arrow-up-right', 's') : p.type === 'standalone' ? icon('arrow-right', 's') : ''}</a>`,
       stage: () =>
@@ -534,7 +541,15 @@ export const basics: Topic = {
       en: 'Table',
       also: ['표', '데이터 그리드'],
       keywords: ['가로세로 칸', '엑셀 같은 표', '머리줄을 누르면 정렬'],
-      use: '여러 값을 가로세로로 견줄 때. 금액 표의 마지막 합계는 합계 줄(tfoot)로 둔다. 줄을 눌러 그 줄의 것을 열 수 있으면 줄 이름(th scope=row) 안에 링크나 버튼을 두어 키보드로도 열게 한다. 줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다. 휴대폰처럼 좁아 옆으로 밀리는 표는 첫 열(줄 이름)을 고정하고, 옆으로 더 있는 쪽 끝에 표시가 선다.',
+      /* in the markup: the total row is the table's tfoot, a row's name a th scope="row" (basics.css says how each
+         is drawn) */
+      use: '여러 값을 가로세로로 견줄 때.',
+      rules: [
+        '금액 표의 마지막 합계는 합계 줄로 둔다.',
+        '줄을 눌러 그 줄의 것을 열 수 있으면 줄 이름을 링크나 버튼으로 두어 키보드로도 열게 한다.',
+        '줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다.',
+        '휴대폰처럼 좁아 옆으로 밀리는 표는 첫 열(줄 이름)을 고정한다. 옆으로 더 있는 쪽 끝에는 표시가 선다.',
+      ],
       props: {
         density: ['regular', 'compact'],
         state: ['default', 'hover', 'selected'],
@@ -707,7 +722,9 @@ export const basics: Topic = {
         'space/1',
         'space/2',
         'space/3',
+        'space/4',
         'size/control-s',
+        'size/hit-touch',
         'radius/s',
         'radius/pill',
         'line/hair',
@@ -844,7 +861,9 @@ export const basics: Topic = {
         'type/label',
         'type/small',
         'space/3',
+        'space/4',
         'size/control-s',
+        'size/hit-touch',
         'radius/pill',
         'line/hair',
         'motion/fast',
@@ -972,7 +991,8 @@ export const basics: Topic = {
         '돋보기 화살표 같은 표시',
         '글 옆 작은 그림',
       ],
-      use: '글이나 단추에 뜻을 더하는 작은 선 그림. 그림은 이름(name)으로 고르고, 이름과 Figma 이름은 catalog.json의 icons에서 찾는다.',
+      /* the drawing is chosen by its name; the names, with their Figma names, are the `icons` of catalog.json */
+      use: '글이나 단추 옆에서 뜻을 더하는 작은 선 그림이 필요할 때.',
       diff: { avatar: '사람이 아니라 뜻', 'status-dot': '상태가 아니라 뜻, 색 없이' },
       props: { size: ['m', 's', 'l'] },
       labels: { size: '크기', m: '보통', s: '작게', l: '크게' },

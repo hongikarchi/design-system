@@ -436,7 +436,7 @@ export const indicators: Topic = {
       props: { type: ['asterisk', 'word'] },
       labels: { asterisk: '별표', word: '낱말' },
       slots: {},
-      tokens: ['color/ink', 'color/ink-3', 'type/small', 'space/1'],
+      tokens: ['color/ink', 'color/ink-3', 'type/small'],
       render: (p) => required(p),
       stage: () =>
         `<form class="demo-ind-form" data-ui="ind-required" novalidate><label class="ui-text-field">${required({ type: 'asterisk' }, '도면 이름')}<input class="ui-input" type="text" required placeholder="예: 1층 평면도" autocomplete="off"><span class="ui-help" hidden></span></label>${btn({ variant: 'primary', size: 's', label: '올리기' }).replace('type="button"', 'type="submit"')}</form>`,
@@ -467,7 +467,7 @@ export const indicators: Topic = {
         'color/ground-2',
         'color/ink',
         'color/ink-3',
-        'color/line',
+        'color/line-control',
         'space/1',
         'space/2',
         'radius/s',

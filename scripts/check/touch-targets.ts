@@ -98,9 +98,6 @@ const WAITING: Record<string, 'touching' | 'field' | 'covered'> = {
   'utility-nav|a.ui-gnb__item': 'touching',
   'week-strip|button.ui-inline-calendar__step': 'touching',
   'week-strip|button.ui-week-strip__day': 'touching',
-  // chips and counts that wrap onto a second row on a narrow screen (measured at 320px too)
-  'status-count|button.ui-status-count': 'touching',
-  'personalization|button.ui-chip': 'touching',
   // a table whose rows hold controls: its sort buttons and its rows' controls lie a row apart (issue #229)
   'table (compact table, buttons in cells)|button': 'touching',
   'table (compact table, buttons in cells)|button.ui-button': 'touching',
@@ -112,7 +109,6 @@ const WAITING: Record<string, 'touching' | 'field' | 'covered'> = {
   'chip|button.ui-chip__remove': 'touching',
   'color-picker|button.ui-color-picker__swatch': 'touching',
   'invite-field|button.ui-chip__remove': 'touching',
-  'suggested-searches|button.ui-chip': 'touching',
   // text fields: an <input> or <textarea> carries no ::after and is not inside a <label>
   'slider|input': 'field',
   'number-stepper|input': 'field',
@@ -138,7 +134,6 @@ const WAITING: Record<string, 'touching' | 'field' | 'covered'> = {
   // the hit area lies under a neighbouring box that is drawn above it (the next crumb, the bar above or below, the
   // tour's own card); lifting the control would draw it over its neighbours, so only a visibly larger control helps
   'breadcrumb|a': 'covered',
-  'timeline|button.ui-button': 'covered',
   'utility-nav|a': 'covered',
   'sub-navigation|a.ui-sub-navigation__item': 'covered',
   'product-tour|button.ui-button': 'covered',

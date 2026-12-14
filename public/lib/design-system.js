@@ -826,7 +826,8 @@
 					"실행하는 것",
 					"저장 버튼"
 				],
-				use: "일을 실행할 때. 주 버튼은 한 화면에 하나. 지우기 버튼은 조용하게(danger: 빨간 글자, 보통 테두리), 빨갛게 채운 버튼(danger-filled)은 지우기를 실행하는 마지막 확인에서만.",
+				use: "일을 실행할 때 쓰고, 지우는 버튼은 마지막 확인 전까지 조용한 모양으로 둔다.",
+				rules: ["주 버튼은 한 화면에 하나만 둔다.", "빨갛게 채운 버튼은 지우기를 실행하는 마지막 확인에서만 쓴다."],
 				diff: { link: "옮겨 가지 않고 일을 한다" },
 				props: {
 					variant: [
@@ -934,9 +935,10 @@
 				},
 				tokens: [
 					"color/ink",
-					"color/ink-2",
 					"color/ink-3",
-					"color/info"
+					"space/1",
+					"line/hair",
+					"line/strong"
 				],
 				render: (p) => `<a href="#" ${attrs$29("link", p)}>${{
 					inline: "제출 안내",
@@ -1255,7 +1257,13 @@
 					"엑셀 같은 표",
 					"머리줄을 누르면 정렬"
 				],
-				use: "여러 값을 가로세로로 견줄 때. 금액 표의 마지막 합계는 합계 줄(tfoot)로 둔다. 줄을 눌러 그 줄의 것을 열 수 있으면 줄 이름(th scope=row) 안에 링크나 버튼을 두어 키보드로도 열게 한다. 줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다. 휴대폰처럼 좁아 옆으로 밀리는 표는 첫 열(줄 이름)을 고정하고, 옆으로 더 있는 쪽 끝에 표시가 선다.",
+				use: "여러 값을 가로세로로 견줄 때.",
+				rules: [
+					"금액 표의 마지막 합계는 합계 줄로 둔다.",
+					"줄을 눌러 그 줄의 것을 열 수 있으면 줄 이름을 링크나 버튼으로 두어 키보드로도 열게 한다.",
+					"줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다.",
+					"휴대폰처럼 좁아 옆으로 밀리는 표는 첫 열(줄 이름)을 고정한다. 옆으로 더 있는 쪽 끝에는 표시가 선다."
+				],
 				props: {
 					density: ["regular", "compact"],
 					state: [
@@ -1475,7 +1483,9 @@
 					"space/1",
 					"space/2",
 					"space/3",
+					"space/4",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/s",
 					"radius/pill",
 					"line/hair",
@@ -1678,7 +1688,9 @@
 					"type/label",
 					"type/small",
 					"space/3",
+					"space/4",
 					"size/control-s",
+					"size/hit-touch",
 					"radius/pill",
 					"line/hair",
 					"motion/fast"
@@ -1838,7 +1850,7 @@
 					"돋보기 화살표 같은 표시",
 					"글 옆 작은 그림"
 				],
-				use: "글이나 단추에 뜻을 더하는 작은 선 그림. 그림은 이름(name)으로 고르고, 이름과 Figma 이름은 catalog.json의 icons에서 찾는다.",
+				use: "글이나 단추 옆에서 뜻을 더하는 작은 선 그림이 필요할 때.",
 				diff: {
 					avatar: "사람이 아니라 뜻",
 					"status-dot": "상태가 아니라 뜻, 색 없이"
@@ -3908,11 +3920,16 @@
 				},
 				slots: {},
 				tokens: [
+					"color/hover",
+					"color/press",
 					"color/ink",
 					"color/ink-3",
-					"type/small",
-					"space/1",
-					"radius/s"
+					"type/label",
+					"space/2",
+					"size/control-s",
+					"size/hit-touch",
+					"radius/s",
+					"motion/fast"
 				],
 				wide: true,
 				render: (p) => filterChips(p),
@@ -4934,17 +4951,17 @@
 				tokens: [
 					"color/hover",
 					"color/press",
-					"color/selected",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
-					"color/ink-4",
+					"color/line-control",
 					"color/cta",
+					"color/cta-hover",
 					"color/on-cta",
 					"type/body",
 					"type/small",
-					"font/mono",
 					"space/1",
+					"space/2",
 					"size/control-s",
 					"radius/s",
 					"radius/pill",
@@ -7430,8 +7447,7 @@
 				tokens: [
 					"color/ink",
 					"color/ink-3",
-					"type/small",
-					"space/1"
+					"type/small"
 				],
 				render: (p) => required(p),
 				stage: () => `<form class="demo-ind-form" data-ui="ind-required" novalidate><label class="ui-text-field">${required({ type: "asterisk" }, "도면 이름")}<input class="ui-input" type="text" required placeholder="예: 1층 평면도" autocomplete="off"><span class="ui-help" hidden></span></label>${btn$4({
@@ -7485,7 +7501,7 @@
 					"color/ground-2",
 					"color/ink",
 					"color/ink-3",
-					"color/line",
+					"color/line-control",
 					"space/1",
 					"space/2",
 					"radius/s",
@@ -8521,7 +8537,7 @@
 	}[p.state]}</span>`;
 	var doneButton = (p, label = "완료로 표시") => `<button type="button" ${attrs$21("done-button", p, "ui-button")} data-size="s" aria-pressed="${p.done === "true"}">${icon$23("check")}<span data-off>${label}</span><span data-on>완료함</span></button>`;
 	var task$1 = (t, done, meta = "") => `<label ${attrs$21("strikethrough-done", { done: String(done) })}><span class="ui-checkbox" data-ui="checkbox" data-checked="${done}"><input type="checkbox"${done ? " checked" : ""}><span class="ui-checkbox__box"></span></span><span class="ui-strikethrough-done__text">${t}</span>${meta ? `<span class="ui-strikethrough-done__meta ui-mono">${meta}</span>` : ""}</label>`;
-	var meter = (p, done = 3, all = 5, title = "오늘 할 일") => `<div ${attrs$21("completion-meter", p)} role="meter" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${done}" aria-label="${title}" style="--_at:${Math.round(done / all * 100)}%"><b>${title}</b><span class="ui-completion-meter__count ui-mono">${done}/${all}</span><span class="ui-completion-meter__bar"></span></div>`;
+	var meter = (p, done = 3, all = 5, title = "오늘 할 일") => `<div ${attrs$21("completion-meter", p)} role="meter" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${done}" aria-label="${title}" style="--_at:${Math.round(done / all * 100)}%"><b>${title}</b><span class="ui-completion-meter__count ui-tabular">${done}/${all}</span><span class="ui-completion-meter__bar"></span></div>`;
 	var badge = (p, name = "첫 제출", glyph = "award") => `<button type="button" ${attrs$21("achievement-badge", p)} aria-label="${name}${p.state === "locked" ? ", 아직 못 받음" : ""}"><span class="ui-achievement-badge__medal">${icon$23(p.state === "locked" ? "lock" : glyph)}</span><span class="ui-achievement-badge__name">${name}</span></button>`;
 	var receipt = (p) => `<div ${attrs$21("receipt-summary", p)}><header><b>${p.status === "received" ? "접수 완료" : "접수 대기"}</b>${UI.tag(p.status === "received" ? "ok" : "warn", p.status === "received" ? "접수됨" : "확인 중")}</header><dl><div><dt>접수 번호</dt><dd class="ui-mono">0412<button type="button" class="ui-receipt-summary__copy" aria-label="접수 번호 복사" data-ui="completion-copy" data-copy-text="0412">${icon$23("copy")}</button></dd></div><div><dt>제출물</dt><dd>패널 2장, 설명서 1부</dd></div><div><dt>접수 시각</dt><dd class="ui-mono">12.10 16:42</dd></div></dl></div>`;
 	var completion = {
@@ -8811,15 +8827,13 @@
 				},
 				slots: { children: "title" },
 				tokens: [
-					"color/recessed",
-					"color/ink-2",
-					"color/line",
-					"color/accent",
+					"color/ink-3",
+					"color/cta",
 					"color/ok",
 					"type/body",
-					"type/label",
+					"type/small",
+					"space/2",
 					"radius/pill",
-					"line/hair",
 					"motion/slow",
 					"motion/ease"
 				],
@@ -9164,22 +9178,29 @@
 		"부품",
 		"활동"
 	];
-	var appFrame = (p, live = false) => `<div ${attrs$20("app-frame", p)} data-static${live ? " data-ui=\"navigation-frame\"" : ""}>${p.rail === "true" ? `<div class="ui-app-frame__rail">${tabBar({
-		labels: "false",
-		badge: "false",
-		side: "left"
-	})}</div>` : ""}
+	var skipWords = "본문으로 건너뛰기";
+	var appFrame = (p, live = false) => {
+		const { "skip-link": skipLink, ...v } = p;
+		const skip = skipLink === "true";
+		const screen = skip ? UI.uid("screen") : "";
+		const parts = [skip ? "app-frame" : "", live ? "navigation-frame" : ""].filter(Boolean).join(" ");
+		return `<div ${attrs$20("app-frame", v)}${skip ? " data-skip-link=\"true\"" : ""} data-static${parts ? ` data-ui="${parts}"` : ""}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ""}${p.rail === "true" ? `<div class="ui-app-frame__rail">${tabBar({
+			labels: "false",
+			badge: "false",
+			side: "left"
+		})}</div>` : ""}
     <nav class="ui-app-frame__side" aria-label="곳" data-ui="pick">${framePlaces.map((t, i) => `<button type="button" class="ui-opt" data-pick${i === 1 ? " aria-current=\"page\"" : ""}>${t}</button>`).join("")}</nav>
     <header class="ui-app-frame__top">${p.form === "phone" ? back({
-		type: "arrow",
-		state: "default"
-	}) : ""}<b>${framePlaces[1]}</b></header>
-    <main class="ui-app-frame__screen"><i class="demo-lines"></i></main>${p.aside === "right" ? "<aside class=\"ui-app-frame__aside\" aria-label=\"자세히\"><i class=\"demo-lines\"></i></aside>" : ""}${p.form === "pc" ? "" : `<div class="ui-app-frame__tab-bar">${tabBar({
-		labels: "true",
-		badge: "false",
-		side: "bottom"
-	})}</div>`}
+			type: "arrow",
+			state: "default"
+		}) : ""}<b>${framePlaces[1]}</b></header>
+    <main class="ui-app-frame__screen"${skip ? ` id="${screen}" tabindex="-1"` : ""}><i class="demo-lines"></i></main>${p.aside === "right" ? "<aside class=\"ui-app-frame__aside\" aria-label=\"자세히\"><i class=\"demo-lines\"></i></aside>" : ""}${p.form === "pc" ? "" : `<div class="ui-app-frame__tab-bar">${tabBar({
+			labels: "true",
+			badge: "false",
+			side: "bottom"
+		})}</div>`}
   </div>`;
+	};
 	var sidePlaces = [
 		["folder", "도면"],
 		[
@@ -9684,6 +9705,7 @@
 					"space/1",
 					"space/2",
 					"space/3",
+					"size/row",
 					"line/hair",
 					"motion/fast"
 				],
@@ -10018,7 +10040,7 @@
 					"휴대폰에서는 아래 탭, 넓은 화면에서는 옆 기둥",
 					"창이 좁아지면 휴대폰 모양이 되는 틀"
 				],
-				use: "프로그램 창이나 웹 화면의 바깥 틀을 세울 때. 넓은 화면은 아이콘 줄, 옆 기둥, 위 막대, 화면, 오른쪽 판이고, 휴대폰은 위 막대, 화면 하나, 아래 탭 막대다. 옆 기둥과 위 막대는 줄 때만 그리고, 주지 않으면 화면이 그 자리를 쓴다. 화면 안의 부품은 틀이 세로로 쌓고, 맨 앞의 스티키 헤더가 화면 제목 줄이 된다.",
+				use: "프로그램 창이나 웹 화면의 바깥 틀을 세울 때. 넓은 화면은 아이콘 줄, 옆 기둥, 위 막대, 화면, 오른쪽 판이고, 휴대폰은 위 막대, 화면 하나, 아래 탭 막대다. 옆 기둥과 위 막대는 줄 때만 그리고, 주지 않으면 화면이 그 자리를 쓴다. 화면 안의 부품은 틀이 세로로 쌓고, 맨 앞의 스티키 헤더가 화면 제목 줄이 된다. 키보드로 쓰는 사람이 메뉴를 건너 바로 화면으로 가도록 \"본문으로 건너뛰기\" 링크를 켤 수 있다.",
 				diff: {
 					"sidebar-layout": "그 모양을 쓰는 부품. 창을 채우고 화면만 스크롤된다",
 					drawer: "옆 기둥이 늘 서 있다",
@@ -10031,7 +10053,8 @@
 						"auto"
 					],
 					aside: ["none", "right"],
-					rail: ["false", "true"]
+					rail: ["false", "true"],
+					"skip-link": ["false", "true"]
 				},
 				labels: {
 					form: "모양",
@@ -10042,6 +10065,7 @@
 					none: "없음",
 					right: "오른쪽",
 					rail: "아이콘 줄",
+					"skip-link": "본문으로 건너뛰기",
 					false: "없음",
 					true: "있음"
 				},
@@ -10051,7 +10075,8 @@
 					"위 막대": "top-bar",
 					화면: "screen",
 					"오른쪽 판": "aside",
-					"아래 탭 막대": "tab-bar"
+					"아래 탭 막대": "tab-bar",
+					"본문으로 건너뛰기": "skip-link"
 				},
 				slots: {
 					children: "screen",
@@ -10068,11 +10093,16 @@
 					"color/surface",
 					"color/ground-2",
 					"color/line",
+					"color/cta",
+					"color/on-cta",
+					"type/body",
 					"type/small",
 					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
+					"size/control",
+					"size/control-s",
 					"radius/s",
 					"line/hair",
 					"screen/rail",
@@ -10216,6 +10246,11 @@
 			el.dataset.scrolled = String(box.scrollTop > 0);
 		});
 	});
+	UI.part("app-frame", (el) => on$22(el, "click", (e) => {
+		if (!e.target.closest(".ui-app-frame__skip")) return;
+		e.preventDefault();
+		$$21(".ui-app-frame__screen", el)?.focus();
+	}));
 	UI.part("navigation-frame", (el) => on$22(el, "click", (e) => {
 		const b = e.target.closest(".ui-opt, .ui-tab-bar__item");
 		if (b) $$21(".ui-app-frame__top b", el).textContent = b.textContent.trim() || b.getAttribute("aria-label");
@@ -11226,13 +11261,15 @@
 				slots: { children: "tile" },
 				tokens: [
 					"color/hover",
+					"color/press",
 					"color/selected",
 					"color/ink",
-					"color/ink-2",
-					"color/line-2",
+					"color/line",
+					"type/label",
 					"type/small",
 					"space/1",
 					"radius/s",
+					"radius/m",
 					"line/hair",
 					"motion/fast"
 				],
@@ -11370,16 +11407,20 @@
 				tokens: [
 					"color/surface",
 					"color/ground-2",
+					"color/hover",
+					"color/press",
 					"color/selected",
-					"color/ink-2",
+					"color/ink",
 					"color/ink-3",
-					"color/ink-4",
 					"color/line",
 					"color/focus",
+					"type/label",
 					"type/small",
-					"font/mono",
 					"space/1",
+					"space/2",
+					"size/control-s",
 					"radius/s",
+					"radius/m",
 					"line/hair",
 					"motion/fast",
 					"motion/slow",
@@ -11423,14 +11464,16 @@
 				tokens: [
 					"color/surface",
 					"color/ground-2",
+					"color/hover",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
+					"type/body",
 					"type/label",
 					"type/small",
-					"font/mono",
 					"space/1",
+					"space/2",
 					"radius/pill",
 					"line/hair",
 					"motion/slow",
@@ -11582,7 +11625,14 @@
 					"내려도 제목이 남는 목록",
 					"날짜별 묶음"
 				],
-				use: "긴 목록을 날짜나 종류로 묶어 보일 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로; 그 단추는 아이콘 단추나 글자 단추(ghost, s). 접을 까닭이 없는 묶음은 접지 않는 머리(fold=false)로. 제목이 길거나 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 묶음마다 머리 아래 짧은 설명(has-note)을 둘 수 있다. 금액이나 크기처럼 줄마다 견줄 값은 곁글에 섞지 말고 줄 끝 값(has-value)으로: 오른쪽 맞춤에 숫자 폭이 같다. 누르지 않는 줄에 값을 두면 줄마다 같은 단추로 끝내야 값의 끝이 맞는다. 폭이 좁으면 곁글을 제목 아래(lines=two)로.",
+				use: "긴 목록을 날짜나 종류로 묶어 보일 때. 묶음마다 머리 아래에 짧은 설명을 둘 수 있다.",
+				rules: [
+					"줄 끝에 따로 누를 단추가 있으면 줄 자체는 누르지 않는 줄로 하고, 그 단추는 작은 아이콘 단추나 글자 단추로 둔다.",
+					"접을 까닭이 없는 묶음의 머리는 접지 않는 제목으로 둔다.",
+					"제목이나 곁글이 길거나 폭이 좁으면 곁글을 제목 아래 둘째 줄로 내린다.",
+					"금액이나 크기처럼 줄마다 견줄 값은 곁글에 섞지 않고 줄 끝 값으로 둔다: 오른쪽 맞춤에 숫자 폭이 같다.",
+					"누르지 않는 줄에 값을 두면 줄마다 같은 단추로 끝내야 값의 끝이 맞는다."
+				],
 				diff: {
 					"list-view": "묶음 머리로 나뉜다",
 					"tree-view": "한 층만 묶는다"
@@ -11627,17 +11677,20 @@
 				tokens: [
 					"color/ground-2",
 					"color/hover",
+					"color/press",
 					"color/selected",
+					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
-					"color/line",
-					"color/line-2",
-					"type/label",
+					"type/body",
 					"type/small",
-					"font/mono",
 					"space/1",
 					"space/2",
-					"line/hair"
+					"space/3",
+					"size/control-s",
+					"size/row",
+					"radius/s",
+					"motion/fast"
 				],
 				wide: true,
 				render: (p) => `<div class="demo-list-views-frame">${groupedList(p)}</div>`,
@@ -11735,7 +11788,8 @@
 					"모두 허용",
 					"권한마다 왜 쓰는지"
 				],
-				use: "무엇을 허용할지 하나씩 고르게 할 때. 줄마다 왜 쓰는지 한 줄로 적고, 처음엔 비워 둔다. 서비스가 그것 없이 돌지 않는 것만 필수 줄로: 늘 켜져 있고 끌 수 없다. 있으면 좋은 정도를 켜 두면 pre-checked-consent가 된다.",
+				use: "무엇을 허용할지 하나씩 고르게 할 때. 줄마다 왜 쓰는지 한 줄로 적고, 처음엔 비워 둔다.",
+				rules: ["그것 없이는 서비스가 돌지 않는 것만 필수 줄로 둔다: 늘 켜져 있고 끌 수 없다.", "있으면 좋은 정도의 허용을 미리 켜 두지 않는다."],
 				diff: {
 					checkbox: "체크 칸마다 이름과 까닭 한 줄",
 					checklist: "한 일이 아니라 허용할 것",
@@ -11770,17 +11824,18 @@
 					"color/ink",
 					"color/ink-3",
 					"color/line",
-					"color/line-2",
+					"type/body",
 					"type/label",
-					"type/small",
+					"space/1",
+					"size/control-s",
 					"line/hair"
 				],
 				wide: true,
 				render: (p) => consentList(p),
-				stage: () => consentList({
+				stage: () => `<div class="demo-list-views-frame" data-pad>${consentList({
 					all: "true",
 					required: "true"
-				}, consents.slice(0, 2), false)
+				}, consents.slice(0, 2), false)}</div>`
 			}
 		]
 	};
@@ -13075,18 +13130,18 @@
 				},
 				slots: {},
 				tokens: [
-					"color/surface",
-					"color/hover",
+					"color/ground-2",
 					"color/press",
+					"color/ink",
 					"color/ink-3",
-					"color/ink-4",
 					"color/line",
+					"color/focus",
 					"color/ok",
-					"type/body",
 					"type/input-touch",
-					"type/small",
+					"type/label",
 					"font/mono",
 					"space/2",
+					"space/3",
 					"size/control",
 					"radius/s",
 					"line/hair",
@@ -13723,7 +13778,7 @@
 	};
 	var photoAttachment = (p, name = "남쪽 입면.jpg", fileSize = "1.8MB", at = 45) => {
 		const up = p.state === "uploading", failed = p.state === "failed";
-		const line = up ? `<div class="ui-progress-bar" data-type="determinate" data-size="s"><span class="ui-progress-bar__label">올리는 중</span><output class="ui-progress-bar__value">${at}%</output><progress max="100" value="${at}" aria-label="${esc$5(name)} 올리는 중"></progress></div>` : failed ? `<span class="ui-help" data-tone="error">${icon$17("alert", "s")}올리지 못했습니다</span>` : `<span class="ui-photo-attachment__size ui-mono">${esc$5(fileSize)}</span>`;
+		const line = up ? `<div class="ui-progress-bar" data-type="determinate" data-size="s"><span class="ui-progress-bar__label">올리는 중</span><output class="ui-progress-bar__value">${at}%</output><progress max="100" value="${at}" aria-label="${esc$5(name)} 올리는 중"></progress></div>` : failed ? `<span class="ui-help" data-tone="error">${icon$17("alert", "s")}올리지 못했습니다</span>` : `<span class="ui-photo-attachment__size ui-tabular">${esc$5(fileSize)}</span>`;
 		const retry = failed ? UI.button({
 			variant: "ghost",
 			size: "s",
@@ -13846,26 +13901,30 @@
 				slots: {},
 				tokens: [
 					"color/surface",
-					"color/ground-2",
+					"color/hover",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/line",
-					"color/line-2",
+					"color/line-control",
 					"color/cta",
 					"color/on-cta",
-					"color/info",
+					"color/focus",
 					"type/display",
 					"type/title",
 					"type/body",
 					"type/label",
+					"type/heading",
 					"font/mono",
 					"space/1",
 					"space/2",
 					"space/3",
+					"space/4",
 					"space/5",
 					"radius/s",
+					"radius/m",
 					"line/hair",
+					"line/strong",
 					"motion/fast"
 				],
 				wide: true,
@@ -14003,8 +14062,7 @@
 					"color/ok",
 					"type/label",
 					"font/mono",
-					"space/2",
-					"space/3"
+					"space/2"
 				],
 				wide: true,
 				render: (p) => filePath(p),
@@ -14069,11 +14127,11 @@
 					"color/ink",
 					"color/ink-3",
 					"color/line",
-					"color/line-2",
+					"type/body",
 					"type/label",
 					"type/small",
-					"space/1",
 					"space/2",
+					"space/3",
 					"size/control-s",
 					"radius/s",
 					"radius/m",
@@ -14133,19 +14191,22 @@
 				},
 				tokens: [
 					"color/recessed",
+					"color/ink",
 					"color/ink-3",
 					"color/line",
-					"color/line-2",
 					"color/scrim",
 					"type/title",
 					"type/body",
 					"type/label",
+					"type/small",
 					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
+					"space/5",
 					"space/6",
 					"radius/s",
+					"radius/m",
 					"line/hair",
 					"motion/slow",
 					"motion/ease"
@@ -14277,7 +14338,7 @@
 				out.textContent = `${at}%`;
 				if (at < 100) return void setTimeout(step, 300);
 				el.dataset.state = "done";
-				bar.closest(".ui-progress-bar").outerHTML = `<span class="ui-photo-attachment__size ui-mono">${esc$5(el.dataset.fileSize || "")}</span>`;
+				bar.closest(".ui-progress-bar").outerHTML = `<span class="ui-photo-attachment__size ui-tabular">${esc$5(el.dataset.fileSize || "")}</span>`;
 				const said = $$16("[role=\"status\"]", el);
 				if (said) said.textContent = attachSaid.done;
 			};
@@ -14766,6 +14827,7 @@
 			slots: {},
 			tokens: [
 				"color/hover",
+				"color/press",
 				"color/selected",
 				"color/ink",
 				"color/ink-2",
@@ -14785,7 +14847,6 @@
 				"type/label",
 				"type/small",
 				"font/mono",
-				"space/1",
 				"space/2",
 				"radius/s",
 				"radius/pill",
@@ -15692,7 +15753,7 @@
 					children: "menu",
 					props: ["trigger"]
 				},
-				tokens: ["type/label"],
+				tokens: ["type/body"],
 				wide: true,
 				render: (p) => page(dropdown(p, false) + body(), p.state === "open" ? " data-open-float" : ""),
 				stage: (p) => page(dropdown(p, true) + body("자료"), " data-open-float")
@@ -17704,11 +17765,11 @@
 					"color/hover",
 					"color/press",
 					"color/ink",
-					"color/ink-2",
+					"color/ink-3",
 					"color/ink-4",
 					"space/1",
+					"space/2",
 					"size/control",
-					"size/control-s",
 					"radius/s",
 					"motion/fast"
 				],

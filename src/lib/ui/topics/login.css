@@ -217,11 +217,14 @@
 }
 
 /* ===== password-field · 비밀번호 필드 =====
-   Figma: Login / Password field   Visible=False|True  State=Default|Focus|Error|Disabled */
+   Figma: Login / Password field   Visible=False|True  State=Default|Focus|Error|Disabled
+   The text field (its name at weight 500, the well with the control edge, the help line) with a small ghost
+   button set into the well's end: the eye in the quiet ink, which takes the hover ground and ink under the pointer
+   and stays ink while the password is shown. */
 .ui-password-field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   width: 100%;
   min-width: 0;
 }
@@ -248,12 +251,18 @@
   right: var(--space-1);
   display: grid;
   place-items: center;
-  width: var(--size-control-s);
-  height: var(--size-control-s);
-  margin-top: calc(var(--size-control-s) / -2);
-  border-radius: var(--radius-s);
-  color: var(--color-ink-2);
-  transition: background var(--motion-fast);
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-top: -0.875rem;
+  border-radius: calc(var(--radius-s) - 1px);
+  color: var(--color-ink-3);
+  transition:
+    background var(--motion-fast),
+    color var(--motion-fast);
+}
+.ui-password-field__toggle > .ui-icon {
+  width: 1rem;
+  height: 1rem;
 }
 .ui-password-field__toggle:hover,
 .ui-password-field__toggle[data-state='hover'] {
@@ -263,6 +272,10 @@
 .ui-password-field__toggle:active,
 .ui-password-field__toggle[data-state='pressed'] {
   background: var(--color-press);
+  color: var(--color-ink);
+}
+.ui-password-field__toggle:focus-visible {
+  outline-offset: -0.0625rem;
 }
 .ui-password-field__toggle[aria-pressed='true'] {
   color: var(--color-ink);
@@ -271,6 +284,10 @@
   background: transparent;
   color: var(--color-ink-4);
   cursor: not-allowed;
+}
+/* a field that is off dims as the text field does; its eye is dimmed with the well */
+.ui-password-field[data-state='disabled'] .ui-password-field__toggle {
+  opacity: 0.5;
 }
 
 /* ===== password-strength · 비밀번호 강도 =====

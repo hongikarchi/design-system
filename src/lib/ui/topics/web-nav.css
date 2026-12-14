@@ -104,21 +104,26 @@
 }
 
 /* ===== dropdown-menu · 드롭다운 메뉴 =====
-   Figma: Web navigation / Dropdown menu   State=Closed|Open */
+   Figma: Web navigation / Dropdown menu   State=Closed|Open
+   A bar item that opens the floating surface under itself (ui.css: the middle radius, a hairline, the one shadow,
+   a small margin inside), at least eight rem wide, a small step under the bar. Its rows are the option rows: a small
+   control high at the body size, the hover ground under the pointer or the keys, an action that removes something
+   in the danger colour. The menu's text is the body's size whatever the bar's own type is. */
 .ui-dropdown-menu {
   position: relative;
   display: inline-flex;
 }
 .ui-dropdown-menu > .ui-float {
-  top: calc(100% - 0.125rem);
-  min-width: 6.5rem;
+  min-width: 8rem;
+  font-size: var(--type-body);
+  font-weight: 400;
+  line-height: 1.4;
 }
 .ui-dropdown-menu > .ui-float[data-static] {
   position: absolute;
 }
+/* a row that is a link keeps the option row's look: its colour is the surface's ink, or the row's own tone */
 .ui-dropdown-menu .ui-opt {
-  min-height: 1.5rem;
-  font-size: var(--type-label);
   text-decoration: none;
 }
 

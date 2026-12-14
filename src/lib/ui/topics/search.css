@@ -335,15 +335,18 @@
 
 /* ===== filter-chips · 필터 칩 =====
    Figma: Search / Filter chips   Selection=Multi|Single  Overflow=Wrap|Scroll
-   The chips are the chip of the basics: a chosen one is the ink hairline and weight 600. */
+   The chips are the chip of the basics: a chosen one is filled with the press ground, at the same weight. They
+   stand a small step apart and wrap, or with Overflow=Scroll stay on one line that scrolls sideways. The clear
+   button ends the row as quiet words, a chip high: under the pointer it takes the hover ground and ink. */
 .ui-filter-chips {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
   min-width: 0;
 }
 .ui-filter-chips[data-overflow='scroll'] {
+  position: relative; /* words only a screen reader gets (.ui-vh) stay inside what scrolls, and do not widen the page */
   flex-wrap: nowrap;
   overflow-x: auto;
   scrollbar-width: none;
@@ -354,17 +357,32 @@
   flex: none;
 }
 .ui-filter-chips__clear {
-  margin-left: var(--space-1);
-  padding: 0 var(--space-1);
-  font-size: var(--type-small);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-control-s);
+  padding: 0 var(--space-2);
+  font-size: var(--type-label);
+  font-weight: 500;
   color: var(--color-ink-3);
   white-space: nowrap;
-  border-radius: calc(var(--radius-s) - 2px);
+  border-radius: var(--radius-s);
+  transition:
+    background var(--motion-fast),
+    color var(--motion-fast);
 }
 .ui-filter-chips__clear:hover {
+  background: var(--color-hover);
   color: var(--color-ink);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+}
+.ui-filter-chips__clear:active {
+  background: var(--color-press);
+  color: var(--color-ink);
+}
+/* under a finger the clear button is as high as the chips beside it (basics.css raises those) */
+@media (pointer: coarse) {
+  .ui-filter-chips__clear {
+    min-height: var(--size-hit-touch);
+  }
 }
 
 /* ===== sort-control · 정렬 =====
@@ -513,6 +531,7 @@ dialog.ui-command-palette[open] {
   margin-left: auto;
 }
 .ui-command-palette__list {
+  position: relative; /* words only a screen reader gets (.ui-vh) stay inside what scrolls, and do not widen the page */
   display: block;
   min-height: 0;
   max-height: 16rem;

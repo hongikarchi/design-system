@@ -3,7 +3,7 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/list-views.css';
 import { uiCountWords, cx, dataProps } from '../../lib/ui/react';
 
-/** One row: its key, its title and its meta (a time, a date, in mono; with `lines="two"` under the title). */
+/** One row: its key, its title and its meta (a time, a date, quiet in tabular figures; with `lines="two"` under the title). */
 export interface GroupedListRow {
   id: string;
   title: ReactNode;

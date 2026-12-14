@@ -7,7 +7,7 @@ import { cx, dataProps } from '../../lib/ui/react';
 export interface TimelineEntry {
   /** Kept across renders; the index when left out. */
   id?: string;
-  /** When: a date or a time, set in mono. */
+  /** When: a date or a time, quiet in tabular figures. */
   time: ReactNode;
   /** What happened. */
   content: ReactNode;
