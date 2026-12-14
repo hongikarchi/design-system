@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { API_PATH, MCP_PATH, type ErrorCode } from '../../contracts/operations.ts';
+import { CHECKOUT, CHECKOUT_HEADER } from './checkout.ts';
 import { errorBody, refuse } from './errors.ts';
 import { mcpHandler } from './mcp.ts';
 import { operations } from './operations/index.ts';
@@ -69,13 +70,15 @@ async function answerApi(
   program: Program,
   request: IncomingMessage,
   response: ServerResponse,
-  path: string,
+  at: string,
 ) {
   const { port } = request.socket.address() as AddressInfo;
-  if (request.method === 'GET' && path === '/ai_access')
+  if (request.method === 'GET' && at === '/ai_access') {
+    response.setHeader(CHECKOUT_HEADER, CHECKOUT);
     return send(response, 200, { on: true, port });
-  if (request.method === 'GET' && path === '/events') return sendEvents(program, response);
-  const operation = byName.get(path.slice(1));
+  }
+  if (request.method === 'GET' && at === '/events') return sendEvents(program, response);
+  const operation = byName.get(at.slice(1));
   if (!operation)
     return send(response, 404, errorBody(refuse('invalid_input', 'No such operation.')));
   if (request.method !== 'POST')
@@ -119,22 +122,22 @@ export interface Running {
 export function startServer(program: Program, port: number): Promise<Running> {
   const mcp = mcpHandler(program);
   const server: Server = createServer((request, response) => {
-    const path = (request.url ?? '/').replace(/[?#].*$/, '');
+    const at = (request.url ?? '/').replace(/[?#].*$/, '');
     if (!isOwn(request, (server.address() as AddressInfo).port))
       return send(response, 403, errorBody(refuse('invalid_input', 'Not from this address.')));
-    if (path === MCP_PATH) return void mcp(request, response);
-    if (path.startsWith(API_PATH + '/'))
-      return void answerApi(program, request, response, path.slice(API_PATH.length));
+    if (at === MCP_PATH) return void mcp(request, response);
+    if (at.startsWith(API_PATH + '/'))
+      return void answerApi(program, request, response, at.slice(API_PATH.length));
     send(response, 404, errorBody(refuse('invalid_input', 'Nothing is served here.')));
   });
   return new Promise((done, failed) => {
     server.once('error', failed);
     server.listen(port, '127.0.0.1', () => {
       server.off('error', failed);
-      const at = (server.address() as AddressInfo).port;
+      const { port: own } = server.address() as AddressInfo;
       done({
-        url: `http://127.0.0.1:${at}`,
-        port: at,
+        url: `http://127.0.0.1:${own}`,
+        port: own,
         close: () =>
           new Promise((closed) => {
             server.close(() => closed());

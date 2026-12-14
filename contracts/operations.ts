@@ -116,7 +116,30 @@ export interface DiffFile {
   uncommitted?: boolean;
   /** Not text: it has no lines to show. */
   binary?: boolean;
+  /** How many lines are not in `lines`: a change of many files names its wholly new and deleted ones without them. */
+  left_out?: number;
   lines: DiffLine[];
+}
+/** Something a person should know of a write that its diff does not show. */
+export interface Note {
+  /** `css_only`: the value has no place in the mirror; `not_in_git`: git cannot bring the deleted file back; `kept`: the
+      project's own content stays where the preset's differs; `comes_with`: other parts the part needs; `link_fonts`: a
+      page does not load this file yet; `not_brought`: values the preset declares under a condition, whose change there is
+      left out; `placeholders_go`: the web template's placeholder values are taken away; `design_doc`: this document
+      still says that no design system is set. */
+  code:
+    | 'css_only'
+    | 'not_in_git'
+    | 'kept'
+    | 'comes_with'
+    | 'link_fonts'
+    | 'not_brought'
+    | 'placeholders_go'
+    | 'design_doc';
+  /** The sentence, in English, as an agent reads it. */
+  message: string;
+  /** What it names: values, files. */
+  list: string[];
 }
 /** The first step of a write (`dry_run: true`): what would change. Nothing is written. */
 export interface Preview {
@@ -128,8 +151,8 @@ export interface Preview {
   files: DiffFile[];
   /** What else changes, through references (`update_value`). */
   also: { values: string[]; parts: string[] };
-  /** What the diff does not show, a sentence each (a value kept as the project's own). */
-  notes: string[];
+  /** What the diff does not show. */
+  notes: Note[];
 }
 /** The second step (`preview`: the first one's id): exactly that diff is written. */
 export interface Written {
@@ -220,7 +243,22 @@ export type ErrorCode =
   | 'outside_project'
   | 'write_failed'
   | 'invalid_input'
-  | 'failed';
+  | 'failed'
+  /** The program's server does not answer; told by the client, never by the server. */
+  | 'unreachable';
+/** Why a value is an `invalid_value`, for a caller that says it in its own words. */
+export type InvalidReason =
+  | 'name'
+  | 'empty'
+  | 'comment'
+  | 'not_one_value'
+  | 'not_a_colour'
+  | 'a_colour'
+  | 'no_unit'
+  | 'not_a_size'
+  | 'refers_to_itself'
+  | 'other_group'
+  | 'twice';
 /** An error as it is sent. */
 export interface ApiErrorBody {
   code: ErrorCode;
@@ -230,18 +268,28 @@ export interface ApiErrorBody {
   next: OperationName[];
   /** What the sentence lists: the users, the files, the parts. */
   list: string[];
+  /** With `invalid_value` only. */
+  reason?: InvalidReason;
 }
 /** Every refusal, as the server throws it and the screens catch it. */
 export class ApiError extends Error {
   code: ErrorCode;
   list: string[];
   next: OperationName[];
-  constructor(code: ErrorCode, message: string, list: string[] = [], next: OperationName[] = []) {
+  reason: InvalidReason | undefined;
+  constructor(
+    code: ErrorCode,
+    message: string,
+    list: string[] = [],
+    next: OperationName[] = [],
+    reason?: InvalidReason,
+  ) {
     super(message);
     this.name = 'ApiError';
     this.code = code;
     this.list = list;
     this.next = next;
+    this.reason = reason;
   }
 }
 
@@ -276,10 +324,18 @@ export interface Operations {
 }
 export type OperationName = keyof Operations;
 
+/** `why` says why it is off: another program has the port, or the program's server does not run. */
+export interface AiAccess {
+  on: boolean;
+  port: number;
+  why?: 'port_taken' | 'not_running';
+}
+
 /** What the screens call: the operations, and the two things of the API that no MCP tool wraps. */
 export interface Api extends Operations {
-  /** The event stream (`GET <API_PATH>/events`); returns what stops listening. */
-  events(listen: (event: ProgramEvent) => void): () => void;
+  /** The event stream (`GET <API_PATH>/events`); returns what stops listening. `reach` is told when the stream is lost
+      and when it is back: what happened in between was not heard, so everything is read again then. */
+  events(listen: (event: ProgramEvent) => void, reach?: (reached: boolean) => void): () => void;
   /** Whether agents can reach the program, and the port they reach it at (`GET <API_PATH>/ai_access`). */
-  ai_access(): Promise<{ on: boolean; port: number }>;
+  ai_access(): Promise<AiAccess>;
 }

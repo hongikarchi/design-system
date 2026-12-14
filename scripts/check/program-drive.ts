@@ -597,7 +597,7 @@ ok(
 );
 page = await at('project=office-site', 'ai-off');
 ok(
-  (await page.locator('#canvas').innerText()).includes('포트 47180'),
+  (await page.locator('#canvas').innerText()).includes('47180 포트'),
   'AI access off is said, with the port',
 );
 

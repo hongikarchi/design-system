@@ -1,4 +1,4 @@
-/* sample.ts: the sample content behind api.ts until the server exists (#64): every operation answered from memory, and
+/* sample.ts: the sample content behind api.ts for looking at the screens and checking them without a server: every operation answered from memory, and
    every write kept until the page is reloaded. No file is read or written.
    The open project, 사무실 웹사이트, took this repository's office preset, so its values are read from this repository's
    own value files (their text, through Vite's ?raw) and its parts' values from the catalogue: nothing shown as a value
@@ -23,6 +23,7 @@ import {
   type DiffLine,
   type Group,
   type MapEntries,
+  type Note,
   type OperationName,
   type Part,
   type Preview,
@@ -415,7 +416,7 @@ interface Plan {
   names: string[];
   files: DiffFile[];
   also?: Preview['also'];
-  notes?: string[];
+  notes?: Note[];
   apply(): void;
 }
 /** An operation that writes: `plan` refuses or says what would change; the first step shows it, the second does it. */
@@ -654,9 +655,7 @@ const create_part = write<{ project: string; preset: string; part: string }>(
       subject: part,
       names: [part],
       files: partFiles(part),
-      notes: h.values.length
-        ? ['이 부품이 쓰는 값 가운데 이름이 같은 것은 프로젝트의 값을 그대로 둡니다.']
-        : [],
+      notes: h.values.length ? [{ code: 'kept', message: '', list: ['--space-2'] }] : [],
       apply: () => {
         h.parts = [...h.parts, presetPart(part)];
       },
@@ -934,6 +933,6 @@ export const sampleApi: Api = {
     };
   },
   async ai_access() {
-    return { on: !is('ai-off'), port: 47180 };
+    return is('ai-off') ? { on: false, port: 47180, why: 'port_taken' } : { on: true, port: 47180 };
   },
 };

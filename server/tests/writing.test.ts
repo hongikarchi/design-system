@@ -197,3 +197,14 @@ test('a project is refused when its root is gone, and unknown input is told', as
   program.projects.remove(id);
   expect(await codeOf(() => call({ files: {}, dry_run: true }))).toBe('project_not_found');
 });
+
+test('a change of many files names the new ones without their lines, and shows a changed one whole', async () => {
+  const { root, preview, commit } = setUp({ ...WEB, [A]: 'a\n' });
+  const many = Array.from({ length: 30 }, (_, i) => [`src/components/p${i}/P.css`, 'x\ny\n']);
+  const files = { ...Object.fromEntries(many), [A]: 'b\n' } as Record<string, string>;
+  const shown = await preview(files);
+  expect(shown.files[0]).toMatchObject({ change: 'added', left_out: 2, lines: [] });
+  expect(shown.files.at(-1)!.lines.filter((line) => line.kind === 'add')).toHaveLength(1);
+  await commit(files, shown.preview);
+  expect(read(root, 'src/components/p29/P.css')).toBe('x\ny\n');
+});

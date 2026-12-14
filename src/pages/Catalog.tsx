@@ -71,9 +71,13 @@ export default function Catalog() {
             <Banner
               type="danger"
               hasAction="false"
-              detail={`포트 ${session.ai.port}을 다른 프로그램이 쓰고 있습니다. 그 프로그램을 끄고 이 프로그램을 다시 켜면 AI가 다시 쓸 수 있습니다.`}
+              detail={
+                session.ai.why === 'not_running'
+                  ? '프로그램을 다시 열어 주세요. 연결되면 이 화면이 이어집니다.'
+                  : `다른 프로그램이 ${session.ai.port} 포트를 쓰고 있어 AI 연결이 꺼져 있습니다. 그 프로그램을 닫고 다시 열어 주세요.`
+              }
             >
-              AI 연결이 꺼져 있습니다
+              프로그램의 서버에 연결할 수 없습니다
             </Banner>
           )}
           <div className="screen" id="screen" hidden>

@@ -4,6 +4,7 @@
 import {
   api,
   ApiError,
+  type AiAccess,
   type Group,
   type Part,
   type PresetDetails,
@@ -28,10 +29,12 @@ export interface Session {
   projects: Project[] | null;
   preset: PresetDetails | null;
   open: OpenProject | null;
-  ai: { on: boolean; port: number } | null;
+  ai: AiAccess | null;
+  /** Why `projects` or `preset` is null once it was read. */
+  problem: { projects?: ApiError; preset?: ApiError };
 }
 
-let session: Session = { projects: null, preset: null, open: null, ai: null };
+let session: Session = { projects: null, preset: null, open: null, ai: null, problem: {} };
 const listeners = new Set<() => void>();
 const set = (next: Partial<Session>) => {
   session = { ...session, ...next };
@@ -46,15 +49,25 @@ export const subscribe = (fn: () => void) => {
 export const asApiError = (e: unknown) =>
   e instanceof ApiError ? e : new ApiError('failed', e instanceof Error ? e.message : String(e));
 
-/** The linked projects and the preset, read once when the page opens. */
+/** The linked projects and the preset, read when the page opens and when the server is back. Each on its own: one that
+    cannot be read leaves the others standing. */
 export async function startSession(): Promise<void> {
-  const [projects, presets, ai] = await Promise.all([
-    api.list_projects(),
-    api.list_presets(),
+  const problem: Session['problem'] = {};
+  const [projects, preset, ai] = await Promise.all([
+    api.list_projects().catch((e: unknown) => {
+      problem.projects = asApiError(e);
+      return null;
+    }),
+    api
+      .list_presets()
+      .then(([first]) => (first ? api.get_preset({ preset: first.id }) : null))
+      .catch((e: unknown) => {
+        problem.preset = asApiError(e);
+        return null;
+      }),
     api.ai_access(),
   ]);
-  const preset = presets[0] ? await api.get_preset({ preset: presets[0].id }) : null;
-  set({ projects, preset, ai });
+  set({ projects, preset, ai, problem });
 }
 
 /* a read that a later one has overtaken changes nothing */
@@ -113,7 +126,7 @@ export async function unlinkProject(id: string): Promise<void> {
   if (session.open?.project.id === id) await openProject(null);
 }
 export async function readProjects(): Promise<void> {
-  set({ projects: await api.list_projects() });
+  set({ projects: await api.list_projects(), problem: { preset: session.problem.preset } });
 }
 
 /** The person has left the place: what changed elsewhere is no longer marked. */
@@ -121,16 +134,23 @@ export function seen(): void {
   if (session.open?.outside.size) set({ open: { ...session.open, outside: new Set() } });
 }
 
-/** Follows the event stream: a change made elsewhere is read and marked. */
+/** Follows the event stream: a change made elsewhere is read and marked. Nothing is heard while the server is away, so
+    everything is read again when it is back. */
 export const follow = (notice: (event: ProgramEvent) => void) =>
-  api.events((e) => {
-    if (e.kind === 'changed' && e.source !== 'screen') {
-      if (e.project === session.open?.project.id) void readAgain(e.names);
+  api.events(
+    (e) => {
+      if (e.kind === 'changed' && e.project === session.open?.project.id)
+        /* a write of the screen may be another window's: it is read, and not marked */
+        void readAgain(e.source === 'screen' ? [] : e.names);
       /* with no names it is the project itself that changed: its branch, its folder, or whether it is linked */
-      if (!e.names.length) void readProjects();
-    }
-    notice(e);
-  });
+      if (e.kind === 'changed' && !e.names.length) void readProjects().catch(() => {});
+      notice(e);
+    },
+    (reached) => {
+      if (reached) void startSession().then(() => readAgain());
+      else void api.ai_access().then((ai) => set({ ai }));
+    },
+  );
 
 /* ---------- what is true of the open project ---------- */
 

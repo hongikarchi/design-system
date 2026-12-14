@@ -27,8 +27,10 @@ export interface WriteAsk {
   kind: 'write';
   title: string;
   danger?: boolean;
-  preview(): Promise<Preview>;
-  write(preview: string): Promise<Written>;
+  /** Whether the operation can be told which value file to write into, when the project has several. */
+  takesFile?: boolean;
+  preview(file?: string): Promise<Preview>;
+  write(preview: string, file?: string): Promise<Written>;
 }
 /** What the page around the catalogue is asked to show over it. */
 export type Ask =
@@ -55,8 +57,9 @@ export interface CatalogControl {
 }
 /** The two steps of an operation that writes, with its input. */
 export const steps = <Input>(operation: Write<Input>, input: Input) => ({
-  preview: () => operation({ ...input, dry_run: true }),
-  write: (preview: string) => operation({ ...input, preview }),
+  preview: (file?: string) => operation({ ...input, ...(file && { file }), dry_run: true }),
+  write: (preview: string, file?: string) =>
+    operation({ ...input, ...(file && { file }), preview }),
 });
 
 const { esc, icon } = UI;
@@ -78,7 +81,7 @@ export const outsideTag = () => tag('info', '밖에서 바뀜', 'info');
 
 /** The head of the left column: the catalogue's name and 프로젝트 고르기, or the open project. */
 export function headHTML(): string {
-  const { projects, open: now, ai } = getSession();
+  const { projects, open: now, ai, problem } = getSession();
   const open = now?.project;
   const why = (p: Project) =>
     p.missing
@@ -106,7 +109,7 @@ export function headHTML(): string {
     <div class="ui-float" role="menu" aria-label="프로젝트"${open ? '' : ' data-align="end"'} hidden>${
       projects?.length
         ? projects.map(item).join('')
-        : `<p class="proj__none">${projects ? '연결한 프로젝트가 없습니다' : '프로젝트를 읽는 중입니다'}</p>`
+        : `<p class="proj__none">${projects ? '연결한 프로젝트가 없습니다' : (problem.projects?.message ?? '프로젝트를 읽는 중입니다')}</p>`
     }<hr>${open ? opt('data-value=""', '프로젝트 고르지 않음') : ''}${opt('data-ask="link"', '프로젝트 연결')}${
       open && projects?.some((p) => p.id === open.id)
         ? opt('data-ask="unlink"', '이 프로젝트 연결 끊기')

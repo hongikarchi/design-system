@@ -89,7 +89,9 @@ export function readCss(text: string, file: string): Sheet {
     return low + 1;
   };
   const fail = (at: number, what: string): never => {
-    throw refuse('unreadable_file', `${file}:${lineOf(at)} cannot be read: ${what}.`);
+    throw refuse('unreadable_file', `${file}:${lineOf(at)} cannot be read: ${what}.`, [
+      `${file}:${lineOf(at)}`,
+    ]);
   };
 
   const sheet: Sheet = { declarations: [], imports: [], rootBlocks: [] };

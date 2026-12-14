@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import type {
   ActivityEntry,
   ApiErrorBody,
+  Note,
   OperationName,
   Preview,
   ProgramEvent,
@@ -21,6 +22,10 @@ import { targetOf } from './target.ts';
 /** How long a preview is held. */
 export const HELD_FOR = 10 * 60 * 1000;
 
+/** A change of more files than this names its wholly new and deleted files without their lines: a whole preset is some
+    500 files, more than a person reads or an agent takes in. A file of the project that changes is always shown whole. */
+export const MANY = 20;
+
 /** What a file of the project will hold; null deletes it. A text is written as UTF-8. */
 export interface Change {
   path: string;
@@ -32,7 +37,7 @@ export interface Plan {
   /** The files and folders this write may touch, besides the map and the record: the layout's `places`. */
   places: string[];
   also?: Preview['also'];
-  notes?: string[];
+  notes?: Note[];
 }
 export interface WriteRequest {
   operation: OperationName;
@@ -161,7 +166,13 @@ export class Writes {
         files.map((file) => file.path),
       ),
     ]);
-    for (const diff of diffs) if (open.has(diff.path)) diff.uncommitted = true;
+    for (const diff of diffs) {
+      if (open.has(diff.path)) diff.uncommitted = true;
+      if (diffs.length > MANY && diff.change !== 'changed' && diff.lines.length) {
+        diff.left_out = diff.lines.filter((line) => line.kind !== 'gap').length;
+        diff.lines = [];
+      }
+    }
     this.#dropExpired();
     const entry = this.#record(request, 'previewed');
     entry.files = diffs;

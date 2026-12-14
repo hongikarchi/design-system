@@ -47,7 +47,7 @@ export function readMap(root: string): MapEntries | null {
   return checkMap(json, (what, word) => {
     const text = readText(root, MAP_FILE) ?? '';
     const line = text.slice(0, Math.max(0, text.indexOf(JSON.stringify(word)))).split('\n').length;
-    return refuse('unreadable_file', `${MAP_FILE}:${line} ${what}`, [MAP_FILE]);
+    return refuse('unreadable_file', `${MAP_FILE}:${line} ${what}`, [`${MAP_FILE}:${line}`]);
   });
 }
 
@@ -96,7 +96,7 @@ function withImports(root: string, entries: string[]): string[] {
         visit(at);
       } else if (to.startsWith('.'))
         throw refuse('unreadable_file', `${file}:${line} imports ${to}, which is not there.`, [
-          file,
+          `${file}:${line}`,
         ]);
     }
     order.push(file);

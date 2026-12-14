@@ -9,6 +9,7 @@
   "scripts": {
     "postinstall": "npm ci --prefix server --no-fund --no-audit",
     "dev": "vite",
+    "dev:sample": "vite --mode sample",
     "dev:server": "npm run dev --prefix server",
     "build": "vite build",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",

@@ -1,8 +1,13 @@
 /* api.ts: the one door between the screens and the program's operations. Their names and shapes are the shared contract
-   (contracts/operations.ts). Until the server answers them all (#64) `api` answers from the sample content (sample.ts);
-   the real one replaces that one line, and no screen changes. No screen imports sample.ts. */
+   (contracts/operations.ts). They are answered by the program's server (server.ts), or from the sample content
+   (sample.ts) in Vite's modes `sample` and `test` and wherever the address asks for it with `?sample`. No screen
+   imports either. */
 import type { Api } from '../../../contracts/operations';
 import { sampleApi } from './sample';
+import { serverApi } from './server';
 
 export * from '../../../contracts/operations';
-export const api: Api = sampleApi;
+const { MODE } = import.meta.env;
+const sample =
+  MODE === 'sample' || MODE === 'test' || new URLSearchParams(location.search).has('sample');
+export const api: Api = sample ? sampleApi : serverApi;

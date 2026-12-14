@@ -1,3 +1,4 @@
+import type { Note } from '../../contracts/operations.ts';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -99,6 +100,8 @@ function setUp(files: Files = FRESH, preset: Files = PRESET) {
 const sha = (data: Buffer): string => createHash('sha256').update(data).digest('hex');
 const has = (root: string, file: string): boolean => fs.existsSync(path.join(root, file));
 
+const said = (notes: Note[]): string => notes.map((note) => note.message).join('\n');
+
 test('a preset says what it holds and which part brings each item', async () => {
   const { call, version } = setUp();
   const small = { id: 'small', name: 'Small', version, values: 8, parts: 4 };
@@ -141,7 +144,7 @@ test('a project with placeholders gets an empty design system first, then a part
   });
   const { files, notes } = await commit('create_design_system', {});
   expect(files.map((file) => file.path)).toEqual(['src/tokens/tokens.css', 'src/tokens/tokens.ts']);
-  expect(notes.join()).toContain('docs/DESIGN.md');
+  expect(said(notes)).toContain('docs/DESIGN.md');
   expect(read(root, 'src/tokens/tokens.css')).toMatch(/:root \{\n\}\n$/);
   expect(read(root, 'src/tokens/tokens.ts')).toContain('tokens = {} as const');
   expect(has(root, 'design-system.json')).toBe(false);
@@ -176,8 +179,8 @@ test('a part comes with what it needs: parts, values to the end, themes, fonts, 
     /:root \{\n {2}--raw-ink: #121212;\n {2}--raw-paper: #fafaf8;\n {2}--raw-face: 'Inter Variable', sans-serif;\n {2}--color-ink: var\(--raw-ink\);\n {2}--color-line: var\(--raw-ink\);\n {2}--type-body-font-family: var\(--raw-face\);\n\}\n\n:root\[data-theme='dark'\],\n:root\[data-mode='dark'\] \{\n {2}--color-ink: var\(--raw-paper\);\n\}\n$/,
   );
   expect(read(root, 'src/tokens/tokens.ts')).toContain(`ink: '#121212'`);
-  expect(notes.join('\n')).toContain('lib/catalog, lib/ui');
-  expect(notes.join('\n')).toContain('/fonts/fonts.css');
+  expect(said(notes)).toContain('lib/catalog, lib/ui');
+  expect(said(notes)).toContain('/fonts/fonts.css');
 
   const record = JSON.parse(read(root, 'design-system.json'));
   expect(record).toMatchObject({
@@ -242,9 +245,9 @@ test('what the project has of its own stays, and the preview says where it diffe
   expect(read(root, 'src/components/button/Button.tsx')).toContain('mine');
   expect(read(root, 'src/components/button/Button.css')).toBe(SCAFFOLD_CSS);
   expect(has(root, 'src/lib/ui')).toBe(false);
-  expect(notes.join()).toMatch(/needs button\..*src\/components\/button\/Button\.tsx/);
+  expect(said(notes)).toMatch(/needs button\..*src\/components\/button\/Button\.tsx/);
   const ui = await commit('create_part', { ...PART, part: 'lib/ui' });
-  expect(ui.notes.join('\n')).toContain("--color-ink (#00ff00; the preset's is #121212)");
+  expect(said(ui.notes)).toContain("--color-ink (#00ff00; the preset's is #121212)");
   const css = read(root, 'src/tokens/tokens.css');
   expect(css.match(/--color-ink:/g)).toHaveLength(1);
   expect(css.match(/--raw-ink:/g)).toHaveLength(1);
@@ -311,7 +314,7 @@ test('the whole preset replaces the placeholders and keeps what the project made
   expect(has(root, 'src/components/button/Button.css')).toBe(false);
   expect(has(root, 'src/pages/Own.tsx')).toBe(false);
   expect(read(root, 'src/components/tag/Tag.tsx')).toBe(own);
-  expect(notes.join('\n')).toContain('src/components/tag/Tag.tsx');
+  expect(said(notes)).toContain('src/components/tag/Tag.tsx');
   const record = JSON.parse(read(root, 'design-system.json'));
   expect(record.source).toEqual({ commit: version });
   expect(record.files).not.toHaveProperty(['src/components/tag/Tag.tsx']);
