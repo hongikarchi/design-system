@@ -24374,11 +24374,14 @@
 		checkChain: () => checkChain,
 		checkLeaders: () => checkLeaders,
 		checkShape: () => checkShape,
+		clear: () => clear,
 		crosses: () => crosses,
 		inside: () => inside,
 		level: () => level$2,
+		levelAt: () => levelAt,
 		place: () => place,
-		slant: () => slant
+		slant: () => slant,
+		stepAt: () => stepAt
 	});
 	/** from the end of the line to the words, mm */
 	var GAP = .9;
@@ -24556,23 +24559,46 @@
 		}
 		throw new Error(`no places for all of these words together: ${things.map((t) => t.name).join(", ")}; give them more room`);
 	}
+	var stepAt = (scale) => scale > 20 ? 10 : 1;
+	/** The figure of a clear width, the width one really passes through: rounded down, since one printed wider than it is
+	would hide that it falls short of a legal minimum. A hair under a step, left by the arithmetic, is that step. */
+	var clear = (width, step = 10) => Math.floor(width / step + 1e-6) * step;
+	/** The figure of a level. Rounded as a chain rounds its places, so levels and the storey heights between them agree. */
+	var levelAt = (height, step = 10) => Math.round(height / step) * step;
 	/** The figures of a chain through points in model mm. The places are rounded, not the lengths between them, so the
-	figures always add up to the total. step 1 on a detail. */
-	function chain(points, step = 10) {
+	figures always add up to the total. step: stepAt(scale). clears: which figures are clear widths; each is rounded
+	down, and what it gives up goes to its neighbour, the wall. The total is a clear width only where it is the one
+	figure there is. */
+	function chain(points, step = 10, clears = []) {
 		const at = points.map((p) => Math.round(p / step) * step);
+		const held = [...clears].sort((a, b) => a - b).map((i) => {
+			const [from, to] = [points[i], points[i + 1]];
+			if (from === void 0 || to === void 0) throw new Error(`the chain has no figure ${i}`);
+			const width = clear(Math.abs(to - from), step) * Math.sign(to - from);
+			if (i + 2 < at.length || i === 0) at[i + 1] = at[i] + width;
+			else if (!clears.includes(i - 1)) at[i] = at[i + 1] - width;
+			else if (at[i + 1] - at[i] !== width) throw new Error("clear widths side by side to the end of a chain leave no wall between");
+			return {
+				figure: i,
+				mm: Math.abs(to - from)
+			};
+		});
 		return {
 			values: at.slice(1).map((p, i) => p - at[i]),
-			total: at.at(-1) - at[0]
+			total: at.at(-1) - at[0],
+			clear: held
 		};
 	}
-	/** The figures add up to the total and go in steps of 10 mm; a detail prints the true mm. */
-	function checkChain({ values, total, scale, exact = [] }) {
+	/** The figures add up to the total and go in steps of 10 mm; a detail prints the true mm. No clear width is printed
+	wider than it is. */
+	function checkChain({ values, total, scale, exact = [], clear = [] }) {
 		const bad = [];
 		const sum = values.reduce((a, b) => a + b, 0);
 		if (total !== void 0 && !near(sum, total)) bad.push(`the figures add up to ${sum}, the total says ${total}`);
 		if (scale > 20) {
 			for (const v of [...values, ...total === void 0 ? [] : [total]]) if (v % 10 !== 0 && !exact.includes(v)) bad.push(`${v} is not in steps of 10 mm`);
 		}
+		for (const { figure, mm } of clear) if (Math.abs(values[figure]) > mm + NEAR) bad.push(`a clear width of ${Number(mm.toFixed(1))} is printed as ${Math.abs(values[figure])}`);
 		return bad;
 	}
 	// src/lib/drawing/building.ts
@@ -26174,9 +26200,12 @@
 	var dimension$1 = (at, { line, from, past, values }) => `<path class="draw-dimension__ext" d="${at.map((x) => `M${f$3(x)} ${f$3(from)}V${f$3(line + past)}`).join("")}"/><path class="draw-dimension__line" d="M${f$3(at[0])} ${f$3(line)}H${f$3(at.at(-1))}"/>` + at.map((x) => `<g transform="translate(${f$3(x)} ${f$3(line)})"><rect class="draw-dimension__tick"/></g>`).join("") + values.map((v, i) => tx$1("draw-dimension__text", (at[i] + at[i + 1]) / 2, line, Math.round(v), MID)).join("");
 	var vertical = (svg, x) => `<g transform="translate(${f$3(x)} 0) rotate(-90)">${svg}</g>`;
 	/** ±0, +4200, -150: no comma, as a dimension */
-	var signed = (n) => n === 0 ? "±0" : (n > 0 ? "+" : "-") + Math.abs(Math.round(n));
-	var level$1 = (x, y, name, height) => `<g class="draw-level-mark__one" data-view="section" transform="translate(${f$3(x)} ${f$3(y)})"><rect class="draw-level-mark__line"/><path class="draw-level-mark__tri" d="M-1 -1.7H1L0 0Z"/>` + tx$1("draw-level-mark__name", 0, 0, name) + tx$1("draw-level-mark__height", 0, 0, signed(height)) + "</g>";
-	var planLevel = (x, y, finished, structural) => `<g class="draw-level-mark__one" data-view="plan" transform="translate(${f$3(x)} ${f$3(y)})"><rect class="draw-level-mark__line"/><path class="draw-level-mark__cross" d="M0 -1.6V1.6"/><circle class="draw-level-mark__ring" r="0.95"/><path class="draw-level-mark__tri" d="M0 0V-0.95A0.95 0.95 0 0 1 0.95 0ZM0 0V0.95A0.95 0.95 0 0 1 -0.95 0Z"/>` + tx$1("draw-level-mark__name", 0, 0, "FL " + signed(finished)) + tx$1("draw-level-mark__height", 0, 0, "SL " + signed(structural)) + "</g>";
+	var signed = (height, scale) => {
+		const n = levelAt(height, stepAt(scale));
+		return n === 0 ? "±0" : (n > 0 ? "+" : "-") + Math.abs(n);
+	};
+	var level$1 = (x, y, name, height, scale = 100) => `<g class="draw-level-mark__one" data-view="section" transform="translate(${f$3(x)} ${f$3(y)})"><rect class="draw-level-mark__line"/><path class="draw-level-mark__tri" d="M-1 -1.7H1L0 0Z"/>` + tx$1("draw-level-mark__name", 0, 0, name) + tx$1("draw-level-mark__height", 0, 0, signed(height, scale)) + "</g>";
+	var planLevel = (x, y, finished, structural, scale = 100) => `<g class="draw-level-mark__one" data-view="plan" transform="translate(${f$3(x)} ${f$3(y)})"><rect class="draw-level-mark__line"/><path class="draw-level-mark__cross" d="M0 -1.6V1.6"/><circle class="draw-level-mark__ring" r="0.95"/><path class="draw-level-mark__tri" d="M0 0V-0.95A0.95 0.95 0 0 1 0.95 0ZM0 0V0.95A0.95 0.95 0 0 1 -0.95 0Z"/>` + tx$1("draw-level-mark__name", 0, 0, "FL " + signed(finished, scale)) + tx$1("draw-level-mark__height", 0, 0, "SL " + signed(structural, scale)) + "</g>";
 	var bubble = (x, y, name) => `<g transform="translate(${f$3(x)} ${f$3(y)})"><circle class="draw-grid-bubble__ring"/>${tx$1("draw-grid-bubble__label", 0, 0, name, MID)}</g>`;
 	var split = (top, ref) => "<circle class=\"draw-cad-circle__ring\"/><rect class=\"draw-cad-circle__split\"/>" + tx$1("draw-cad-circle__top", 0, 0, top, MID) + tx$1("draw-cad-circle__ref", 0, 0, ref, MID);
 	var CORNER = 3 * Math.SQRT2;
@@ -26211,8 +26240,8 @@
 	};
 	var dimension = (p) => {
 		const o = DIM[p.side] ?? DIM.outer;
-		const run = (at, line) => {
-			const c = chain(at.map((x) => x * 300));
+		const run = (at, line, clears = []) => {
+			const c = chain(at.map((x) => x * 300), stepAt(300), clears);
 			const bad = checkChain({
 				...c,
 				scale: 300
@@ -26232,7 +26261,7 @@
 			104,
 			120,
 			160
-		], o.line) + run([40, 160], o.total) : run([80, 120], o.line)) + "</g>";
+		], o.line, [2]) + run([40, 160], o.total) : run([80, 120], o.line)) + "</g>";
 	};
 	var level = (p) => p.view === "plan" ? `<g ${attrs$2("level-mark", p)} data-mark>${cadMarks.planLevel(54, 80, 0, -150)}</g>` : `<g ${attrs$2("level-mark", p, "draw-level-mark__context")}>${cadMarks.level(168, 42, "3F", 8400)}</g><g ${attrs$2("level-mark", p)} data-mark>${cadMarks.level(168, 56, "2F", 4200)}</g>`;
 	var grid = (p) => {
@@ -26311,6 +26340,7 @@
 				rules: [
 					"길이는 mm로, 쉼표 없이 쓴다.",
 					"10 mm 단위로 적고, 나눈 치수의 합은 전체 치수와 같다. 상세도(1/20부터)는 실제 mm를 쓴다.",
+					"유효폭(실제로 지나가는 폭)은 10 mm 단위로 내려 적는다. 줄인 만큼은 옆 벽의 치수에 더한다.",
 					"법으로 정한 최솟값은 올려 적지 않는다."
 				],
 				props: {
@@ -26379,7 +26409,8 @@
 				rules: [
 					"단면도와 입면도에서는 바닥선에 채운 삼각형을 얹고, 선 위에 층 이름, 아래에 높이를 쓴다.",
 					"평면도에서는 네 쪽으로 나눈 원 옆에 FL을 위, SL을 아래에 쓴다.",
-					"FL은 마감 바닥, SL은 구조체(슬래브) 윗면이다."
+					"FL은 마감 바닥, SL은 구조체(슬래브) 윗면이다.",
+					"높이는 10 mm 단위로 적는다. 상세도(1/20부터)는 실제 mm를 쓴다."
 				],
 				props: {
 					view: ["section", "plan"],
@@ -26891,7 +26922,7 @@
 	};
 	/** a chain through places in the building, checked before it is drawn */
 	var figures = (points, scale) => {
-		const c = chain(points, scale > 20 ? 10 : 1);
+		const c = chain(points, stepAt(scale));
 		const bad = checkChain({
 			...c,
 			scale

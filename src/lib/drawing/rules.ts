@@ -7,7 +7,10 @@
      place(things, where)          finds the words a place that one of the two reaches; throws when none does
      checkShape(points, o)         what is wrong with the shape of one leader, in words; [] when nothing is
      checkLeaders(leaders, rooms)  what is wrong with the leaders of one drawing, in words; [] when nothing is
-     chain(points, step)           the figures of a chain and its total, rounded so that they add up
+     stepAt(scale)                 the step figures go in at a scale: 10 mm, on a detail 1
+     clear(width, step)            the figure of a clear width, rounded down
+     levelAt(height, step)         the figure of a level, rounded as the places of a chain from ±0 are
+     chain(points, step, clears)   the figures of a chain and its total, rounded so that they add up
      checkChain(c)                 what is wrong with a chain, in words; [] when nothing is */
 
 export type Point = [number, number];
@@ -55,6 +58,8 @@ export interface Chain {
   scale: number;
   /** figures printed as they are, off the step: a minimum set by law is never rounded up */
   exact?: number[];
+  /** the clear widths among the figures: which one, and its true mm */
+  clear?: { figure: number; mm: number }[];
 }
 
 /** the level piece beside the words, mm, and how far it may be off that */
@@ -288,15 +293,47 @@ export function place(things: Thing[], { words, rooms = [], over = [] }: Where):
   );
 }
 
+export const stepAt = (scale: number): number => (scale > DETAIL ? STEP : 1);
+
+/** The figure of a clear width, the width one really passes through: rounded down, since one printed wider than it is
+    would hide that it falls short of a legal minimum. A hair under a step, left by the arithmetic, is that step. */
+export const clear = (width: number, step = STEP): number => Math.floor(width / step + 1e-6) * step;
+
+/** The figure of a level. Rounded as a chain rounds its places, so levels and the storey heights between them agree. */
+export const levelAt = (height: number, step = STEP): number => Math.round(height / step) * step;
+
 /** The figures of a chain through points in model mm. The places are rounded, not the lengths between them, so the
-    figures always add up to the total. step 1 on a detail. */
-export function chain(points: number[], step = STEP): { values: number[]; total: number } {
+    figures always add up to the total. step: stepAt(scale). clears: which figures are clear widths; each is rounded
+    down, and what it gives up goes to its neighbour, the wall. The total is a clear width only where it is the one
+    figure there is. */
+export function chain(
+  points: number[],
+  step = STEP,
+  clears: number[] = [],
+): { values: number[]; total: number; clear: { figure: number; mm: number }[] } {
   const at = points.map((p) => Math.round(p / step) * step);
-  return { values: at.slice(1).map((p, i) => p - at[i]!), total: at.at(-1)! - at[0]! };
+  const held = [...clears]
+    .sort((a, b) => a - b)
+    .map((i) => {
+      const [from, to] = [points[i], points[i + 1]];
+      if (from === undefined || to === undefined) throw new Error(`the chain has no figure ${i}`);
+      const width = clear(Math.abs(to - from), step) * Math.sign(to - from);
+      if (i + 2 < at.length || i === 0) at[i + 1] = at[i]! + width;
+      else if (!clears.includes(i - 1)) at[i] = at[i + 1]! - width;
+      else if (at[i + 1]! - at[i]! !== width)
+        throw new Error('clear widths side by side to the end of a chain leave no wall between');
+      return { figure: i, mm: Math.abs(to - from) };
+    });
+  return {
+    values: at.slice(1).map((p, i) => p - at[i]!),
+    total: at.at(-1)! - at[0]!,
+    clear: held,
+  };
 }
 
-/** The figures add up to the total and go in steps of 10 mm; a detail prints the true mm. */
-export function checkChain({ values, total, scale, exact = [] }: Chain): string[] {
+/** The figures add up to the total and go in steps of 10 mm; a detail prints the true mm. No clear width is printed
+    wider than it is. */
+export function checkChain({ values, total, scale, exact = [], clear = [] }: Chain): string[] {
   const bad: string[] = [];
   const sum = values.reduce((a, b) => a + b, 0);
   if (total !== undefined && !near(sum, total))
@@ -304,5 +341,10 @@ export function checkChain({ values, total, scale, exact = [] }: Chain): string[
   if (scale > DETAIL)
     for (const v of [...values, ...(total === undefined ? [] : [total])])
       if (v % STEP !== 0 && !exact.includes(v)) bad.push(`${v} is not in steps of ${STEP} mm`);
+  for (const { figure, mm } of clear)
+    if (Math.abs(values[figure]!) > mm + NEAR)
+      bad.push(
+        `a clear width of ${Number(mm.toFixed(1))} is printed as ${Math.abs(values[figure]!)}`,
+      );
   return bad;
 }

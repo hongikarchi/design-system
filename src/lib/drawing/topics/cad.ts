@@ -6,7 +6,7 @@
 import { UI, type Topic, type Props } from '../../ui/ui';
 import '../draw';
 import { cadMarks as M } from '../cad-marks';
-import { chain, checkChain } from '../rules';
+import { chain, checkChain, stepAt } from '../rules';
 
 const { attrs } = UI;
 const D = UI.draw;
@@ -14,15 +14,20 @@ const f = D.f;
 
 /* ---------- dimension ----------
    Along the plan's south wall (outer face y 94, inner face y 93.33). Single: axis 80 to axis 120. Chain: the axes and
-   the entrance jambs, 40-80-96-104-120-160, under it the whole length. Outer: below the wall; inner: inside it. */
+   the entrance jambs, 40-80-96-104-120-160, under it the whole length. The entrance (the
+   third figure) is a clear width. Outer: below the wall; inner: inside it. */
 const DIM: Record<string, { line: number; from: number; past: number; total: number }> = {
   outer: { line: 99, from: 95, past: 0.8, total: 103 },
   inner: { line: 89, from: 92.33, past: -0.8, total: 85 },
 };
 const dimension = (p: Props) => {
   const o = DIM[p.side] ?? DIM.outer!;
-  const run = (at: number[], line: number) => {
-    const c = chain(at.map((x) => x * 300));
+  const run = (at: number[], line: number, clears: number[] = []) => {
+    const c = chain(
+      at.map((x) => x * 300),
+      stepAt(300),
+      clears,
+    );
     const bad = checkChain({ ...c, scale: 300 });
     if (bad.length) throw new Error(bad.join('; '));
     return M.dimension(at, { line, from: o.from, past: o.past, values: c.values });
@@ -30,7 +35,7 @@ const dimension = (p: Props) => {
   return (
     `<g ${attrs('dimension', p)} data-mark>` +
     (p.kind === 'chain'
-      ? run([40, 80, 96, 104, 120, 160], o.line) + run([40, 160], o.total)
+      ? run([40, 80, 96, 104, 120, 160], o.line, [2]) + run([40, 160], o.total)
       : run([80, 120], o.line)) +
     '</g>'
   );
@@ -136,6 +141,7 @@ export const cad: Topic = {
       rules: [
         '길이는 mm로, 쉼표 없이 쓴다.',
         '10 mm 단위로 적고, 나눈 치수의 합은 전체 치수와 같다. 상세도(1/20부터)는 실제 mm를 쓴다.',
+        '유효폭(실제로 지나가는 폭)은 10 mm 단위로 내려 적는다. 줄인 만큼은 옆 벽의 치수에 더한다.',
         '법으로 정한 최솟값은 올려 적지 않는다.',
       ],
       props: {
@@ -184,6 +190,7 @@ export const cad: Topic = {
         '단면도와 입면도에서는 바닥선에 채운 삼각형을 얹고, 선 위에 층 이름, 아래에 높이를 쓴다.',
         '평면도에서는 네 쪽으로 나눈 원 옆에 FL을 위, SL을 아래에 쓴다.',
         'FL은 마감 바닥, SL은 구조체(슬래브) 윗면이다.',
+        '높이는 10 mm 단위로 적는다. 상세도(1/20부터)는 실제 mm를 쓴다.',
       ],
       props: { view: ['section', 'plan'], theme: D.THEMES },
       labels: {
