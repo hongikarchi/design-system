@@ -6,12 +6,19 @@ import { runOperation } from '../src/operations/registry.ts';
 import { detectLayout } from '../src/project/layout.ts';
 import { makeProgram, makeProject, WEB, write } from './fixture.ts';
 
-/** What a text gives, as `kind written` in the order it is written. */
+const sure = (file: string, text: string) =>
+  literalsIn(file, text).literals.filter((one) => !one.loose && !one.variable);
+/** What the styles of a text give, as `kind written` in the order it is written. */
 const found = (file: string, text: string): string[] =>
-  literalsIn(file, text).literals.map(({ kind, text: written }) => `${kind} ${written}`);
+  sure(file, text).map(({ kind, text: written }) => `${kind} ${written}`);
+/** What only a script's own text gives. */
+const loose = (file: string, text: string): string[] =>
+  literalsIn(file, text)
+    .literals.filter((one) => one.loose)
+    .map(({ kind, text: written }) => `${kind} ${written}`);
 const inCss = (text: string): string[] => found('a.css', `.a { ${text} }`);
 const keys = (file: string, text: string): string[] => [
-  ...new Set(literalsIn(file, text).literals.map((one) => one.key)),
+  ...new Set(sure(file, text).map((one) => one.key)),
 ];
 
 test('the same colour or size written differently is one entry', () => {
@@ -86,7 +93,7 @@ test('what only looks like a literal is none', () => {
 test('a minified file reads right, and a mistake costs no more than its block', () => {
   const min = 'a{color:#FFF;margin:0 2px}@media(max-width:9px){b:hover{font:12px/1 a;gap:1px}}';
   expect(found('a.min.css', min)).toEqual(['color #FFF', 'space 2px', 'type 12px', 'space 1px']);
-  expect(literalsIn('a.css', min).literals.every((one) => one.line === 1)).toBe(true);
+  expect(sure('a.css', min).every((one) => one.line === 1)).toBe(true);
   expect(
     found('a.css', `a { b: (; color: tan }\n} c { content: "x\n; color: red } d { color: blue }`),
   ).toEqual(['color red', 'color blue']);
@@ -122,7 +129,7 @@ test('HTML: style elements, style attributes, colours of SVG and old tags, and s
     'type 12px',
     'color #555',
   ]);
-  expect(literalsIn('a.html', page).literals.map((one) => one.line)).toEqual([2, 3, 3, 4, 4, 4, 5]);
+  expect(sure('a.html', page).map((one) => one.line)).toEqual([2, 3, 3, 4, 4, 4, 5]);
 });
 
 test('scripts: style objects, wherever they are declared', () => {
@@ -172,7 +179,7 @@ const re = /style="color:#999"/; // style="color:#888"`;
     'space 9px',
     'color #666',
   ]);
-  expect(literalsIn('a.js', text).literals.at(-1)!.line).toBe(7);
+  expect(sure('a.js', text).at(-1)!.line).toBe(7);
 });
 
 test('a style attribute filled by an expression', () => {
@@ -242,4 +249,74 @@ test('both operations answer for a project without a design system', async () =>
     skipped: [],
   });
   expect(await run('list_code_parts')).toEqual({ parts: [], skipped: [] });
+});
+
+test('outside the styles: what a script draws with, its named colours, the SVG and the sheets it writes', () => {
+  const text = `
+const palette = { a: '#111111', b: 'teal', c: ['tan', 0x222222] }, tones = ['#333', 'hsl(0 50% 50%)'];
+function line(x, color = '#444', width = 1) { return \`<path stroke="\${color}" fill="#555" d="M0"/>\`; }
+const text = (p, t, size = 14, fill = '#666') => \`<text font-size="\${size}" fill="\${fill}">\${t}</text>\`;
+const label = (p, t, big) => text(p, t, big);
+line(1, on ? '#777' : '#888', 2); text(p, 'x', 11); label(p, 'y', 22);
+ctx.font = '700 13px Arial'; ctx.fillStyle = 'navy'; node.setAttribute('font-size', 12);
+css = '.a { color: #999; margin: 4px; font-size: 15px }'; css += '<style>b { color: #aaa }</style>';
+grid = '1px solid #bbb'; s += '<text font-size="9">' + '<text font-size=".2">';`;
+  expect(loose('a.js', text)).toEqual([
+    ...['#111111', 'teal', 'tan', '#222222', '#333', 'hsl(0 50% 50%)'].map((c) => `color ${c}`),
+    ...['color #444', 'color #555', 'type 14px', 'color #666', 'color #777', 'color #888'],
+    ...['type 11px', 'type 22px', 'type 13px', 'color navy', 'type 12px'],
+    ...['color #999', 'type 15px', 'color #aaa', 'color #bbb', 'type 9px'],
+  ]);
+});
+
+test('an address, a key, a number or a word that only looks like a colour is none', () => {
+  const text = `
+document.querySelector('#abc123'); $('#fff'); go('#add'); go('#face'); link.href = '#a1b2c3';
+const x = { href: '#def', id: '#123456', '#999999': 1 }; if (location.hash === '#111') map['#222222'];
+fix = 'see #123 and #a1b2c3'; issue = '#1234'; log('red'); const size = 14; mask = 0xffffff;
+expect(y).toBe('#000102'); a = '<a href="#fed">'; b = 'url(#abc)'; c = '#12345'; // '#333'`;
+  expect(loose('a.js', text)).toEqual([]);
+});
+
+test('a type size in a drawing with units of its own is no size in pixels', () => {
+  const svg = (head: string, size: string) =>
+    found('a.html', `<svg ${head}><text font-size="${size}">a</text></svg>`);
+  expect(svg('viewBox="0 0 42 29"', '12')).toEqual([]);
+  expect(svg('width="420" viewBox="0 0 42000 29700"', '250')).toEqual([]);
+  expect(svg('width="400" viewBox="0 0 400 200"', '.23')).toEqual([]);
+  expect(svg('viewBox="0 0 640 200"', '11')).toEqual(['type 11px']);
+  expect(svg('viewBox="0 0 42 29"', '12px')).toEqual(['type 12px']);
+  expect(found('a.html', '<svg viewBox="0 0 9 9"></svg><text font-size="11">')).toEqual([
+    'type 11px',
+  ]);
+});
+
+test('list_code_values: what only scripts have is marked, and a variable type is set in gives its size', async () => {
+  const root = makeProject({
+    'a.css': `:root { --fs-a: 13px; --fs-b: var(--fs-c); --fs-c: 1.2rem; --gap: 7px; --font: 600 17px/20px x }
+.a { font-size: var(--fs-a); font: 700 var(--fs-b)/var(--gap) x; color: #111 } .b { font: var(--font) }`,
+    'b.js': `const ink = '#111', line = '#222222', more = ['#222222'];`,
+  });
+  const { values } = await readCodeValues(detectLayout(root));
+  expect(values).toEqual([
+    { kind: 'color', value: '#111', where: ['a.css:2', 'b.js:1'] },
+    { kind: 'color', value: '#222222', where: ['b.js:1', 'b.js:1'], in_script: true },
+    { kind: 'type', value: '1.2rem', where: ['a.css:1'] },
+    { kind: 'type', value: '13px', where: ['a.css:1'] },
+    { kind: 'type', value: '17px', where: ['a.css:1'] },
+  ]);
+});
+
+test('a built file adds only what no other file has', async () => {
+  const bundle = `(() => {\n  // src/a.js\n  // src/b.js\n  // node_modules/c/c.js\n  x.style.color = '#111'; x.style.color = '#222';\n})();`;
+  const root = makeProject({
+    'src/a.js': `x.style.color = '#111';`,
+    'public/all.js': bundle,
+    'public/a.min.css': 'a{color:#111;margin:3px}',
+  });
+  expect(byValue((await readCodeValues(detectLayout(root))).values)).toEqual({
+    'color #111': ['src/a.js:1'],
+    'color #222': ['public/all.js:5'],
+    'space 3px': ['public/a.min.css:1'],
+  });
 });

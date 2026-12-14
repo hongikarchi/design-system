@@ -34,6 +34,17 @@ export function literalsOf(property: string, value: string): Literal[] {
   ];
 }
 
+/** The type size a variable would give, if it is used for one; `sizeNames` says which are. */
+export const sizeOfVariable = (value: string): Literal[] => sizesOf('type', value, true);
+
+/** The variables a `font-size` or the size of a `font` is taken from. */
+export function sizeNames(property: string, value: string): string[] {
+  if (!TYPE.test(property)) return [];
+  return variablesIn(property === 'font' ? value.split('/')[0]! : value);
+}
+export const variablesIn = (value: string): string[] =>
+  (value.match(/(?<=var\(\s*)--[\w-]+|\$[\w-]+/g) ?? []).map((name) => name.toLowerCase());
+
 const WORD = /[\w$@.\-\u0080-￿]/;
 
 function colorsOf(property: string, value: string): Literal[] {

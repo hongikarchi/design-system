@@ -8,6 +8,8 @@ export interface MarkupPiece {
   text: string;
   /** Where the text starts in the page. */
   at: number;
+  /** In a drawing with units of its own: a bare number there is no number of pixels. */
+  scaled: boolean;
 }
 
 /** Attributes whose whole value is a CSS value, with the property they stand for. */
@@ -32,6 +34,7 @@ const plain = (text: string): string =>
 
 export function markupOf(text: string): MarkupPiece[] {
   const pieces: MarkupPiece[] = [];
+  let scaled = false;
   for (let i = text.indexOf('<'); i >= 0; i = text.indexOf('<', i)) {
     if (text.startsWith('<!--', i)) {
       const close = text.indexOf('-->', i + 4);
@@ -40,21 +43,23 @@ export function markupOf(text: string): MarkupPiece[] {
     }
     const tag = /^<([a-z][^\s/>"'<]*)/i.exec(text.slice(i, i + 80))?.[1]?.toLowerCase();
     if (!tag) {
+      if (/^<\/svg/i.test(text.slice(i, i + 5))) scaled = false;
       i += 1;
       continue;
     }
     const from = i + 1 + tag.length;
     const end = afterTag(text, from);
     let type = '';
+    if (tag === 'svg') scaled = hasOwnUnits(text.slice(from, end));
     for (const m of text.slice(from, end).matchAll(ATTRIBUTE)) {
       const value = m[2] ?? m[3] ?? m[4];
       if (value === undefined) continue;
       const name = m[1]!.toLowerCase();
       const at = from + m.index + m[0].length - value.length - (m[4] === undefined ? 1 : 0);
       if (name === 'type') type = value.toLowerCase();
-      if (name === 'style') pieces.push({ kind: 'style', name, text: plain(value), at });
+      if (name === 'style') pieces.push({ kind: 'style', name, text: plain(value), at, scaled });
       else if (Object.hasOwn(LOOK_ATTRIBUTES, name))
-        pieces.push({ kind: 'attribute', name, text: value, at });
+        pieces.push({ kind: 'attribute', name, text: value, at, scaled });
     }
     i = end;
     if (tag !== 'style' && tag !== 'script') continue;
@@ -65,10 +70,26 @@ export function markupOf(text: string): MarkupPiece[] {
       name: type,
       text: text.slice(end, stop),
       at: end,
+      scaled,
     });
     i = stop;
   }
   return pieces;
+}
+
+/** Whether an <svg> counts in other units than pixels: its `viewBox` is not as wide as its `width` says, or, with no
+    width in pixels, is not of a screen's size (a drawing in metres or millimetres). */
+function hasOwnUnits(attributes: string): boolean {
+  const given = (name: string): string =>
+    new RegExp(`\\s${name}\\s*=\\s*["']([^"']*)`, 'i').exec(attributes)?.[1] ?? '';
+  const wide = Number(
+    given('viewBox')
+      .trim()
+      .split(/[\s,]+/)[2],
+  );
+  if (!wide) return false;
+  const width = /^\s*([\d.]+)(px)?\s*$/.exec(given('width'))?.[1];
+  return width ? Math.abs(Number(width) / wide - 1) > 0.01 : wide < 100 || wide > 4000;
 }
 
 /** After the `>` that ends a tag; quotes hide one. */

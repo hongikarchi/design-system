@@ -57,6 +57,15 @@ export function walk(root: Node, visit: (node: Node) => void): void {
   }
 }
 
+/** What each node stands in. */
+export function parentsOf(root: Node): Map<Node, Node> {
+  const parents = new Map<Node, Node>();
+  walk(root, (node) => {
+    for (const child of childrenOf(node)) parents.set(child, node);
+  });
+  return parents;
+}
+
 /** A node without what only wraps it: brackets, `as`, `satisfies`, `!`. */
 export function unwrapped(node: Node): Node {
   while (
