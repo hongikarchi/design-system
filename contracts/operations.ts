@@ -171,7 +171,7 @@ export interface ValueChange {
 }
 
 /** `list_code_values`: one literal, wherever it is written. `skipped`, here and in `list_code_parts`, names the files
-    not read whole: larger than 1 MB, or a script that does not parse. */
+    not read whole: larger than 1 MB without the pictures and fonts packed into them, or a script that does not parse. */
 export interface CodeValue {
   kind: 'color' | 'type' | 'space';
   /** The writing used most, of those that come to the same colour or size. */

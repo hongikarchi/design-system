@@ -357,7 +357,7 @@ Every error is returned as a code, a sentence that says what happened, and the o
 
 - The sentence is written for agents, in English. A screen says the same in Korean, from the code, what the sentence lists and, for `invalid_value`, the reason that comes with it.
 - When the program's server does not answer, every action of the screen says so (`unreachable`, a code only the screen knows), and the screen reads everything again as soon as the server is back.
-- `list_code_values` and `list_code_parts` skip files larger than 1 MB and list them as skipped, with the files they could not read whole (a script that does not parse).
+- `list_code_values` and `list_code_parts` skip files larger than 1 MB and list them as skipped. The size is counted without the pictures and fonts packed into a file as `data:` addresses, which are never searched, so a page with its pictures in it is read; a file larger than 32 MB as it stands is not opened at all. Listed as skipped too are the files they could not read whole (a script that does not parse).
 - The program does not limit how many projects are linked.
 
 ## Installing and running
