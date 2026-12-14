@@ -51,14 +51,20 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 ### `design-system.json`
 
 - `design-system.json` at a project's root records what came from a preset, in the format code-manager's `design-system add` writes (the source and its commit, the mapping, and each file's origin and SHA-256). The program and that command read and write the same file and keep each other's records: `create_part` adds the part's entries to the recorded mapping as well as its files, so that the command's `update` knows them.
+- The source's commit is that of the first thing taken. A file taken later at another version carries its own `commit`; a source or a file taken as it stood on disk, not as that commit has it, is marked `uncommitted`. Values added to a project's own value file are the project's from then on and are not recorded: the record holds whole files only.
 
 ## Presets
 
 - A preset is a named set of values, parts and fonts a project can take, laid out as a source for code-manager's `design-system` command: a folder with a `design-system.map.json`.
 - The presets are inside the program and installed with it (ADR-003). The first preset is this repository's own: its values (`src/tokens/`), the UI, drawing and layout systems and the page templates (`src/lib/`), the React components of its parts (`src/components/`, ADR-005), and its fonts (`public/fonts/`).
 - A preset's version is the commit of the repository it was built from. What a project takes from a preset is recorded in its `design-system.json` with that version and each file's hash, so that a later version can tell which files the project has changed since.
+- A project with placeholders or nothing gets its design system first: `create_part` is refused there (`no_layout`) and names `create_design_system`, whose empty form is enough for a part to be added.
 - `create_part` brings the part with what it needs and the project lacks: the parts it imports, the values it uses, the values those refer to, and the fonts and images they name, each followed to the end. `create_design_system` brings everything the preset's map names, as code-manager's `design-system add` does. A value the project already has under the same name is kept as the project's and listed in the preview when its content differs from the preset's.
-- A preset's parts are what its map names under `components` and `lib` ("Values and parts"). In the first preset these are one part per React component (`src/components/<name>/`, ADR-005) and the four systems of `src/lib/` (`ui`, `drawing`, `layout`, `templates`), which are taken whole. A preset may also carry its catalogue (the first preset's `src/lib/catalog/catalog.json`): per item, its system, its kind, its variants and its markup. `get_preset` returns it with the parts, and says for each item which part brings it: its own component, or the system it belongs to.
+  - A part the project already has is kept too, and so is any file of its own where the preset has another; the preview's notes list the ones that differ. Only what the web template left as a stand-in (its button, its empty `.gitkeep` files) gives way.
+  - A value comes with its declarations under every theme, into the value file "Where a new value goes" names; in a mapped project with several, `create_part` takes `file` too.
+  - A part lands where the web template has it (`src/components/<name>/`, `src/lib/<name>/`, fonts and pictures under `public/`), in a mapped project as well, since the parts find each other by those paths; its entries are then added to the project's `design-system.map.json`.
+  - What lies outside the places of a design system is not written: that the page must load the fonts' stylesheet, or that `docs/DESIGN.md` still says no design system is set, is a note of the preview.
+- A preset's parts are what its map names under `components` and `lib` ("Values and parts"). In the first preset these are one part per React component (`src/components/<name>/`, ADR-005) and the four systems of `src/lib/` (`ui`, `drawing`, `layout`, `templates`), which are taken whole. A map may also send single files of a `lib` folder (the first preset's `src/lib/catalog/markup.*`, which the components' tests read): they come with the parts that import them and are not offered as a part. A preset may also carry its catalogue (the first preset's `src/lib/catalog/catalog.json`): per item, its system, its kind, its variants and its markup. `get_preset` returns it with the parts, and says for each item which part brings it: its own component, or the system it belongs to.
 - Making a new preset, sharing it between PCs, and bringing a preset's newer version into a project are not specified: issue #56.
 
 ## Watching projects
@@ -124,7 +130,7 @@ The program's screen and its MCP server use the same API, served on this PC only
 | `update_value` | changes one or more values (`changes`: for each its `name`, `value`, and `theme` when not `:root`), all in one preview and one write | value files |
 | `delete_value` | removes a value nothing under the root uses; refuses when any file or another value uses it, and lists them | value files |
 | `list_parts` | a project's parts, with the values each uses and the files that use it | no |
-| `create_part` | adds a part from a preset (`preset`, `part`), with what it needs ("Presets") | parts, value files, fonts, `design-system.json` |
+| `create_part` | adds a part from a preset (`preset`, `part`, and `file` where "Where a new value goes" asks for it), with what it needs ("Presets") | parts, value files, fonts, pictures, `design-system.json`, and in a mapped project `design-system.map.json` |
 | `delete_part` | removes a part nothing uses; refuses when a page or another part does, and lists them | parts, `design-system.json`, and in a mapped project its entries of `design-system.map.json` |
 | `list_presets` | the presets: id, name, version, how many values and parts | no |
 | `get_preset` | a preset's values and parts | no |
@@ -328,10 +334,10 @@ Every error is returned as a code, a sentence that says what happened, and the o
 | `not_a_repository` | the folder given to `create_project`, or a linked root, is not inside a git working folder | |
 | `part_required` | `create_project` is given a repository whose `structure.json` names several web parts and no `part`; the message lists them | `create_project` with `part` |
 | `already_linked` | `create_project` is given a root that is already linked | `list_projects` |
-| `no_layout` | a write other than `create_design_system` or `update_project_map` is asked of a project with no layout, or with the web template's placeholders only ("Layouts") | `update_project_map`, `create_design_system` |
-| `file_required` | `create_value` in a mapped project with several value files, without `file`; the message lists them | `create_value` with `file` |
+| `no_layout` | a write other than `create_design_system` or `update_project_map` is asked of a project with no layout, or with the web template's placeholders only ("Layouts") | `create_design_system`; with no layout also `update_project_map` |
+| `file_required` | `create_value` or `create_part` in a mapped project with several value files, without `file`; the message lists them | the same operation with `file` |
 | `unreadable_file` | a value file or the map cannot be parsed; the message names the file and line | |
-| `value_not_found`, `part_not_found`, `preset_not_found` | the name or id does not exist | the matching `list_` operation |
+| `value_not_found`, `part_not_found`, `preset_not_found` | the name or id does not exist | the matching `list_` operation; for a part of a preset `get_preset` |
 | `value_exists`, `part_exists` | `create_value` or `create_part` is given a name the project already has | `update_value`, `list_parts` |
 | `invalid_value` | a value does not fit its group (a colour that is not a colour, a size without a unit) | |
 | `in_use` | `delete_value` or `delete_part` is refused; the message lists what uses it | |

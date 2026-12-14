@@ -96,8 +96,13 @@ function aliases(
 /** Gives the files of the project that an address in a file leads to: one, none, or every likely one in doubt. */
 export type AddressReader = (from: string, address: string) => string[];
 
-/** Follows the addresses of a project whose files are these (each from its root). */
-export function readAddresses(root: string, projectFiles: string[]): AddressReader {
+/** Follows the addresses of a project whose files are these (each from its root). With `sure` a doubt is left
+    out: what a file needs is asked then, not what it may use. */
+export function readAddresses(
+  root: string,
+  projectFiles: string[],
+  { sure = false } = {},
+): AddressReader {
   const files = new Set([...projectFiles, 'tsconfig.json', 'jsconfig.json']);
   const named = aliases(root, files);
   const manifest = readLoose(root, 'package.json') ?? {};
@@ -141,6 +146,7 @@ export function readAddresses(root: string, projectFiles: string[]): AddressRead
     if (isPackage(clean)) return [];
     const own = at(clean);
     if (own) return [own];
+    if (sure) return [];
     // a short name set elsewhere (a bundler's settings): whatever ends the same is taken for it
     const end = clean.replace(/^[^/]*\//, '');
     if (end === clean) return [];
@@ -151,8 +157,12 @@ export function readAddresses(root: string, projectFiles: string[]): AddressRead
 }
 
 /** Reads the imports of a project whose files are these (each from its root). */
-export function readImports(root: string, projectFiles: string[]): ImportReader {
-  const find = readAddresses(root, projectFiles);
+export function readImports(
+  root: string,
+  projectFiles: string[],
+  options: { sure?: boolean } = {},
+): ImportReader {
+  const find = readAddresses(root, projectFiles, options);
   return (file) => {
     const text = textOf(readBytes(root, file) ?? Buffer.alloc(0));
     if (text === null) return [];

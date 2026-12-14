@@ -12,7 +12,7 @@ const NEXT: Partial<Record<ErrorCode, OperationName[]>> = {
   root_missing: ['list_projects', 'delete_project'],
   part_required: ['create_project'],
   already_linked: ['list_projects'],
-  no_layout: ['update_project_map', 'create_design_system'],
+  no_layout: ['create_design_system', 'update_project_map'],
   file_required: ['create_value'],
   value_not_found: ['list_values'],
   part_not_found: ['list_parts'],

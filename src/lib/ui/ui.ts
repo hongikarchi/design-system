@@ -23,7 +23,6 @@
    A page without a build step gets UI on window from the browser build (src/lib/browser.ts). */
 import { icon, icons } from './icons';
 import type { DrawApi } from '../drawing/draw';
-import type { TokenGroup } from '../../tokens/tokens';
 
 /** An element as the topics use it: any HTML element, which may also carry a sample's own state (el._t, el.uiReady). */
 export type El = HTMLElement & { [key: string]: any };
@@ -85,8 +84,19 @@ export interface System {
   issue?: number;
 }
 
-/** A group of roles; the registries are src/tokens/tokens.ts. */
-export type { TokenGroup };
+/** A group of roles; the registries are src/tokens/tokens.ts, whose own types this repeats and the registration checks
+    against them: that file is this preset's, and another project that takes this folder has its own values in its place. */
+export interface TokenGroup {
+  group: string;
+  en: string;
+  system?: 'drawing' | 'layout';
+  items: {
+    path: string;
+    type: 'color' | 'size' | 'time' | 'text' | 'number';
+    ko: string;
+    edit?: false;
+  }[];
+}
 
 export interface DividerOptions {
   /** Where it stands now, in its own unit. */

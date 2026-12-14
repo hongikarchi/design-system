@@ -31,6 +31,10 @@ export const headFile = async (folder: string): Promise<string | null> =>
 export const branchOf = async (folder: string): Promise<string | null> =>
   (await git(folder, 'symbolic-ref', '--quiet', '--short', 'HEAD'))?.trim() || null;
 
+/** The commit a folder's repository is at, or null without one. */
+export const commitOf = async (folder: string): Promise<string | null> =>
+  (await git(folder, 'rev-parse', '--verify', 'HEAD'))?.trim() || null;
+
 /** The files of the project under its root, from it: those git tracks and those it would (not the ignored ones), or
     with `tracked` the first only. A file may be listed and gone from disk. */
 export async function projectFiles(root: string, { tracked = false } = {}): Promise<string[]> {
