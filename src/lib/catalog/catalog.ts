@@ -894,6 +894,55 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       ? `<dl class="spec">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd class="ui-mono">${esc(v)}</dd>`).join('')}</dl>`
       : '';
   };
+  /* the part's CAD records (src/lib/drawing/cad-records.ts) for the form shown: what it is in the office's DWG */
+  const CAD_OBJECT: Record<string, string> = {
+    block: '블록',
+    dimension: '치수 객체',
+    leader: '지시선 객체 (LEADER)',
+    hatch: '해치',
+  };
+  const CAD_MISSING: Record<string, string> = {
+    block: '블록 이름',
+    source: '사무소 블록인지',
+    layer: '레이어',
+    attributes: '속성',
+    'attributes.tag': '속성 이름',
+    'attributes.from': '속성마다 채우는 값',
+    insert: '놓는 방법',
+    pattern: '해치 무늬 이름',
+  };
+  const cadHTML = (it: Item) =>
+    ((it.cad || []) as any[])
+      .filter((r) => Object.entries(r.when || {}).every(([k, v]) => state.p[k] === v))
+      .map((r) => {
+        const rows: [string, string][] = [['종류', CAD_OBJECT[r.object] || r.object]];
+        if (r.block)
+          rows.push([
+            '블록',
+            `${r.block} (${r.source === 'office' ? '사무소 블록' : '우리가 만든 블록'})`,
+          ]);
+        if (r.layer) rows.push(['레이어', r.layer]);
+        if (r.layers)
+          rows.push([
+            '재료별 레이어',
+            Object.entries(r.layers)
+              .map(([k, v]) => `${k} ${v}`)
+              .join(', '),
+          ]);
+        for (const a of r.attributes || [])
+          rows.push([
+            '속성 ' + (a.tag || '(이름 모름)'),
+            a.from.startsWith('value:') ? a.from.slice(6) : (it.parts || {})[a.from] || a.from,
+          ]);
+        if (r.text) rows.push(['글자', `${r.text.style}, ${r.text.layer}, 높이 ${r.text.height}`]);
+        if (r.dimstyle) rows.push(['치수 스타일', r.dimstyle.replace('{s}', '<축척>')]);
+        if (r.leader) rows.push(['화살표, 점', `${r.leader.arrow}, ${r.leader.dot}`]);
+        if (r.insert) rows.push(['삽입 축척', String(r.insert.scale)]);
+        if ((r.missing || []).length)
+          rows.push(['받지 못한 값', r.missing.map((m: string) => CAD_MISSING[m] || m).join(', ')]);
+        return `<dl class="spec" data-cad>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd class="ui-mono">${esc(v)}</dd>`).join('')}</dl>`;
+      })
+      .join('');
   const renderProps = (): void => {
     const box = byId('props'),
       it = state.sel ? UI.items.get(state.sel) : undefined;
@@ -974,6 +1023,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       ${sec('수치', spec(it))}
       ${sec('값', values)}
       ${inProject ? usedByHTML(it) : ''}
+      <div id="cadBox">${sec('CAD', cadHTML(it))}</div>
       ${sec('규칙', (it.rules || []).length ? '<ul class="rules">' + it.rules.map((r: string) => '<li>' + esc(r) + '</li>').join('') + '</ul>' : '', false)}`;
     UI.init(box);
     if (UI.lay) UI.lay.watch(box);
@@ -989,8 +1039,10 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     UI.init(pv);
     if (UI.lay) UI.lay.watch(pv);
     requestAnimationFrame(() => zoomNotes(pv));
-    const sp = byId('props').querySelector('.spec');
+    const sp = byId('props').querySelector('.spec:not([data-cad])');
     if (sp && typeof it.spec === 'function') sp.outerHTML = spec(it);
+    const cb = byId('cadBox');
+    if (cb && it.cad) cb.innerHTML = sec('CAD', cadHTML(it));
   };
 
   const select = (id: string | null | undefined) => {

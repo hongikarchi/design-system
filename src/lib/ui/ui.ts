@@ -281,6 +281,7 @@ UI.catalog = () => ({
       defaults: UI.defaults(it),
       parts: it.parts || {},
       ...(it.slots ? { slots: it.slots } : {}),
+      ...(it.cad ? { cad: it.cad } : {}),
       tokens: it.tokens || [],
     })),
   })),
