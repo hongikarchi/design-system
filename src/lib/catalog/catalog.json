@@ -22330,10 +22330,7 @@
                     ]
                   }
                 ]
-              },
-              "missing": [
-                "patterns.scale"
-              ]
+              }
             }
           ],
           "tokens": [
@@ -23049,10 +23046,7 @@
                     "line": "BATTING"
                   }
                 ]
-              },
-              "missing": [
-                "patterns.scale"
-              ]
+              }
             }
           ],
           "tokens": [

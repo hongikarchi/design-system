@@ -43,7 +43,7 @@ export type CadShape =
 export interface CadPattern {
   min?: number;
   max?: number;
-  /** `scale` and `angle` as they stand in the table; `color`: an ACI colour of its own */
+  /** `scale` as it stands in the table, at 1/`patternScale.base`; `angle` as it stands; `color`: an ACI colour of its own */
   hatch: { pattern: string; scale?: number; angle?: number; color?: number }[];
   /** the linetype of a line drawn along the middle of the cut */
   line?: string;
@@ -112,6 +112,11 @@ export const cadStandard = {
   dimScalesRule:
     "{s} in a style's name is the one of dimScales nearest to the drawing's scale denominator",
   dimScales: [10, 20, 30, 40, 50, 60, 80, 100, 150, 200, 300, 400],
+  /** a pattern's scale goes with the drawing's, so its spacing on the paper is the same at every scale (user, 2026-12-15) */
+  patternScale: {
+    base: 100,
+    rule: "a pattern's scale in `patterns` is its value at 1/base; at 1/n multiply by n/base",
+  },
   /** text heights by layer: a word's height on the paper (mm) up to `upTo` goes on `layer` at `height` */
   textSizesUnit:
     'upTo: the height of a figure or capital on the paper, mm (the em is that / 0.80); height: model mm at 1/100',
@@ -666,7 +671,6 @@ export const cadRecords: Record<string, CadRecord[]> = {
       object: 'hatch',
       layer: 'A-HATCH-earth',
       patterns: { earth: EARTH },
-      missing: ['patterns.scale'],
     },
   ],
   material: [
@@ -691,7 +695,6 @@ export const cadRecords: Record<string, CadRecord[]> = {
         '#f1f1f1': 254,
       },
       patterns: PATTERNS,
-      missing: ['patterns.scale'],
     },
   ],
 };
