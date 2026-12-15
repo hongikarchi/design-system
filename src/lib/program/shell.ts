@@ -41,10 +41,14 @@ export function pickFolder(): Promise<string | null> {
 /** What the window says of itself: its version, its update, whether it starts with the computer. */
 export interface ShellState {
   version: string;
-  /** `ready`: a newer one is fetched and waits; `unavailable`: a copy that is not installed has none. On macOS the
-      updates are Sparkle's, which says nothing before it is asked: `ask`. */
-  update: 'checking' | 'current' | 'ready' | 'unavailable' | 'error' | 'ask';
+  /** `idle`: not looked yet; `ready`: a newer one is fetched and waits; `unavailable`: a copy that is not
+      installed has none. On macOS the updates are Sparkle's, which says nothing before it is asked: `ask`. */
+  update:
+    'idle' | 'checking' | 'downloading' | 'current' | 'ready' | 'unavailable' | 'error' | 'ask';
+  /** The version found newer, while it is fetched and once it waits. */
   available: string | null;
+  /** When the last look answered (ISO), on Windows. */
+  checkedAt?: string | null;
   autostart: boolean;
 }
 
@@ -68,6 +72,7 @@ export function shellState(listen: (state: ShellState) => void): () => void {
     window.removeEventListener('shell', take);
   };
 }
+/** 업데이트 확인 and 지금 업데이트: the window looks now, or puts a fetched version in place and starts again. */
 export const updateNow = () => tell('update-now');
 export const setAutostart = (on: boolean) => tell(on ? 'autostart-on' : 'autostart-off');
 export const openAccountSwitch = () => tell('open-accountswitch');

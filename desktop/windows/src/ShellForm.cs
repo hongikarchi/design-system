@@ -8,6 +8,7 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
+using Microsoft.Win32;
 
 namespace DesignSystem.Desktop
 {
@@ -34,6 +35,7 @@ namespace DesignSystem.Desktop
         };
         private readonly NotifyIcon tray = new NotifyIcon { Text = Title };
         private readonly ToolStripMenuItem updateItem = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem autostartItem = new ToolStripMenuItem("Windows 시작 시 실행");
         private readonly ToolStripMenuItem aiItem = new ToolStripMenuItem { Enabled = false };
         private readonly Startup startup = Startup.Load();
         private Task<string> address;
@@ -43,6 +45,8 @@ namespace DesignSystem.Desktop
         private bool quitting;
         private bool begun;
         private bool settingsAsked;
+        private Icon trayIcon;
+        private int trayIconSize;
 
         public ShellForm(bool background = false)
         {
@@ -65,14 +69,19 @@ namespace DesignSystem.Desktop
             open.Font = new Font(open.Font, FontStyle.Bold);
             menu.Items.Add("설정", null, (s, e) => OpenSettings());
             menu.Items.Add(new ToolStripSeparator());
-            updateItem.Click += (s, e) => UpdateNow();
+            autostartItem.Click += (s, e) => SetAutostart(!startup.Autostart);
+            autostartItem.Checked = startup.Autostart;
+            menu.Items.Add(autostartItem);
+            menu.Items.Add(new ToolStripSeparator());
+            updateItem.Click += (s, e) => OnUpdateClick();
             menu.Items.Add(updateItem);
             menu.Items.Add(aiItem);
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("끝내기", null, (s, e) => Quit());
+            menu.Items.Add("종료", null, (s, e) => Quit());
             menu.Opening += (s, e) => _ = ReadAiAccess();
             tray.ContextMenuStrip = menu;
-            tray.Icon = Icon;
+            ShowTrayIcon();
+            SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
             tray.MouseClick += (s, e) =>
             {
                 if (e.Button == MouseButtons.Left) ComeForward();
@@ -223,7 +232,7 @@ namespace DesignSystem.Desktop
                     PostState();
                     return;
                 case "update-now":
-                    UpdateNow();
+                    OnUpdateClick();
                     return;
                 case "autostart-on":
                 case "autostart-off":
@@ -275,33 +284,53 @@ namespace DesignSystem.Desktop
                 ["version"] = Paths.Version,
                 ["update"] = updater.State,
                 ["available"] = updater.Available,
+                ["checkedAt"] = updater.CheckedAt?.ToString("o"),
                 ["autostart"] = startup.Autostart,
             };
             view.CoreWebView2.PostWebMessageAsJson(new JavaScriptSerializer().Serialize(state));
         }
 
+        /// <summary>The update in the tray, as AccountSwitch's: pressable but while it looks or fetches.</summary>
         private void OnUpdateChanged()
         {
             switch (updater.State)
             {
                 case "ready":
-                    updateItem.Text = "다시 시작하여 업데이트 (" + updater.Available + ")";
+                    updateItem.Text = "재시작하여 업데이트 (" + updater.Available + ")";
                     updateItem.Enabled = true;
+                    if (begun) tray.ShowBalloonTip(5000, Title + " 업데이트 준비됨", updater.Available + " 버전을 설치할 수 있습니다. 종료하면 적용됩니다.", ToolTipIcon.Info);
                     break;
-                case "checking":
-                    updateItem.Text = "새 버전을 보는 중…";
-                    updateItem.Enabled = false;
-                    break;
-                case "unavailable":
-                    updateItem.Text = "설치하지 않고 쓰는 " + Paths.Version;
-                    updateItem.Enabled = false;
-                    break;
-                default:
-                    updateItem.Text = "최신 버전 " + Paths.Version;
-                    updateItem.Enabled = false;
-                    break;
+                case "checking": updateItem.Text = "업데이트 확인 중…"; updateItem.Enabled = false; break;
+                case "downloading": updateItem.Text = "업데이트 내려받는 중 (" + updater.Available + ")…"; updateItem.Enabled = false; break;
+                case "current": updateItem.Text = "최신 버전 " + Paths.Version; updateItem.Enabled = true; break;
+                case "unavailable": updateItem.Text = "업데이트 없음 (설치본 아님)"; updateItem.Enabled = false; break;
+                case "error": updateItem.Text = "업데이트 확인 실패 · 다시 시도"; updateItem.Enabled = true; break;
+                default: updateItem.Text = "업데이트 확인"; updateItem.Enabled = true; break;
             }
             PostState();
+        }
+
+        // The event may come on another thread; any category may have changed the display scale.
+        private void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
+        {
+            if (IsHandleCreated && !IsDisposed) BeginInvoke(new Action(ShowTrayIcon));
+        }
+
+        /// <summary>
+        /// The tray icon at the size the display scale asks for (16 px at 100 %, 20, 24, 32 at 200 % and above), from
+        /// the sizes app.ico holds. AccountSwitch also tells a light from a dark taskbar; there is no such pair here yet.
+        /// </summary>
+        private void ShowTrayIcon()
+        {
+            int wanted = SystemInformation.SmallIconSize.Width;
+            int size = wanted <= 16 ? 16 : wanted <= 20 ? 20 : wanted <= 24 ? 24 : 32;
+            if (trayIcon != null && size == trayIconSize) return;
+            Icon next;
+            using (var stream = typeof(ShellForm).Assembly.GetManifestResourceStream("app.ico")) next = new Icon(stream, size, size);
+            tray.Icon = next;
+            trayIcon?.Dispose(); // only after the tray holds the new one
+            trayIcon = next;
+            trayIconSize = size;
         }
 
         private async Task ReadAiAccess()
@@ -338,6 +367,7 @@ namespace DesignSystem.Desktop
                 startup.Autostart = !on;
                 tray.ShowBalloonTip(5000, Title, "PC를 켤 때 같이 켜기를 바꾸지 못했습니다: " + error.Message, ToolTipIcon.Warning);
             }
+            autostartItem.Checked = startup.Autostart;
             PostState();
         }
 
@@ -355,10 +385,17 @@ namespace DesignSystem.Desktop
             }
         }
 
-        /// <summary>Puts the fetched version in place now: the program ends and starts again as the new one.</summary>
-        private void UpdateNow()
+        /// <summary>
+        /// 업데이트 확인, from the tray or 설정: with a version fetched, the program ends and starts again as the new one;
+        /// otherwise it looks now.
+        /// </summary>
+        private void OnUpdateClick()
         {
-            if (updater.State != "ready") return;
+            if (updater.State != "ready")
+            {
+                _ = updater.Check();
+                return;
+            }
             End();
             updater.ApplyNow();
         }
@@ -387,7 +424,7 @@ namespace DesignSystem.Desktop
             if (startup.TrayHintShown) return;
             startup.TrayHintShown = true;
             try { startup.Save(); } catch (IOException) { /* Told again next time. */ }
-            tray.ShowBalloonTip(5000, Title, "창을 닫아도 알림 영역에서 계속 실행됩니다. 끝내려면 알림 영역 메뉴의 끝내기를 누르세요.", ToolTipIcon.Info);
+            tray.ShowBalloonTip(5000, Title, "창을 닫아도 알림 영역에서 계속 실행됩니다. 끝내려면 알림 영역 메뉴의 종료를 누르세요.", ToolTipIcon.Info);
         }
 
         private bool ended;
@@ -397,6 +434,7 @@ namespace DesignSystem.Desktop
             ended = true;
             if (Visible) WindowPlace.Keep(this);
             updates.Stop();
+            SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
             tray.Visible = false;
             Hide();
             view.Dispose();
@@ -408,6 +446,7 @@ namespace DesignSystem.Desktop
             End();
             updater.ApplyAtEnd();
             tray.Dispose();
+            trayIcon?.Dispose();
             base.OnFormClosed(e);
             Application.ExitThread();
         }

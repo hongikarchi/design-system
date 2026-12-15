@@ -26,6 +26,14 @@ const Row = ({ title, line, end }: { title: ReactNode; line: ReactNode; end?: Re
   </ListItem>
 );
 const yes = (text: string) => <Tag tone="ok">{text}</Tag>;
+/** "오늘 오후 2:05", or with its day when it was not today. */
+const when = (iso: string) => {
+  const at = new Date(iso);
+  const time = at.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
+  return at.toDateString() === new Date().toDateString()
+    ? `오늘 ${time}`
+    : `${at.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })} ${time}`;
+};
 
 export default function Settings({ ask }: { ask(what: Ask): Promise<boolean> }) {
   const { data, error, again } = useLoad(() => api.get_ai_connection(), 'settings');
@@ -60,23 +68,26 @@ export default function Settings({ ask }: { ask(what: Ask): Promise<boolean> }) 
       title: `AI 연결하기: ${name}`,
       ...steps(api.connect_ai, { project: id }),
     }).then((did) => did && again());
+  const check = (
+    <Button variant="secondary" size="s" onClick={updateNow}>
+      업데이트 확인
+    </Button>
+  );
+  const checked = shell?.checkedAt ? ` · ${when(shell.checkedAt)}에 확인` : '';
   const update: Record<ShellState['update'], [string, ReactNode?]> = {
+    idle: ['아직 새 버전을 보지 않았습니다', check],
     checking: ['새 버전이 있는지 보는 중입니다'],
-    current: ['최신 버전입니다'],
+    downloading: [`새 버전 ${shell?.available ?? ''}을 받는 중입니다`],
+    current: [`최신 버전입니다${checked}`, check],
     ready: [
-      `새 버전 ${shell?.available ?? ''}을 받아 두었습니다. 프로그램을 끝내면 바뀝니다. 지금 바꾸려면 누르세요`,
+      `새 버전 ${shell?.available ?? ''}을 받아 두었습니다. 프로그램을 종료하면 바뀝니다. 지금 바꾸려면 누르세요`,
       <Button variant="primary" size="s" onClick={updateNow}>
         지금 업데이트
       </Button>,
     ],
     unavailable: ['설치하지 않고 쓰는 프로그램이라 스스로 업데이트하지 않습니다'],
-    error: ['새 버전이 있는지 보지 못했습니다. 인터넷 연결을 확인하세요'],
-    ask: [
-      '새 버전이 있는지 지금 봅니다. 있으면 받을지 묻습니다',
-      <Button variant="secondary" size="s" onClick={updateNow}>
-        업데이트 확인
-      </Button>,
-    ],
+    error: [`새 버전이 있는지 보지 못했습니다. 인터넷 연결을 확인하세요${checked}`, check],
+    ask: ['새 버전이 있는지 지금 봅니다. 있으면 받을지 묻습니다', check],
   };
   return (
     <>
