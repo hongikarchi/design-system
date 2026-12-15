@@ -161,6 +161,7 @@ await ok(
     /--radius-s[\s\S]*tokens\.semantic\.css:\d+[\s\S]*같이 바뀌는 것/.test(await props(page)),
   'a value says where it is declared and what changes with it',
 );
+await ok((await props(page)).includes('변경 2개 확인'), 'the inspector names all pending edits');
 await page.click('#props [data-pane-go="changes"]');
 await ok(
   async () =>
@@ -172,6 +173,7 @@ await page.click('[data-preview]');
 const shown = await dialog(page).innerText();
 await ok(
   shown.includes('값 2개 바꾸기') &&
+    shown.includes('프로젝트에 저장') &&
     shown.includes('--color-accent: #c4553a;') &&
     shown.includes('--radius-s: 10px;'),
   'one preview shows every value',
@@ -488,6 +490,17 @@ await ok(
   async () => (await page.locator('.tree__row[aria-current]').count()) === 0,
   'on a screen the tree marks no place of its own',
 );
+// Previewing undo creates another activity entry, so inspect the original write first.
+await page.locator('.insp--screen').getByRole('button', { name: '화면 비교' }).click();
+await page.locator('.screen__head').getByRole('button', { name: '쓰기 전으로 되돌리기' }).click();
+await dialog(page).locator('[data-write]').waitFor();
+await ok(
+  (await dialog(page).innerText()).includes('이전 상태로 되돌리기'),
+  'undo names the outcome',
+);
+await dialog(page).getByRole('button', { name: '취소' }).click();
+await page.locator('.screen__head').getByRole('button', { name: '마치기' }).click();
+await rail('activity');
 await page.locator('.screen tbody th button', { hasText: '--color-accent' }).focus();
 await page.keyboard.press('Enter');
 await ok(

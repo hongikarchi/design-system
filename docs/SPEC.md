@@ -141,7 +141,7 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
   - A project with no design system gets one in the same change, as `create_design_system` without a preset gives it; the values go where a new value goes.
   - Each use of a value, and of the near entries it takes in, becomes `var(--name)` where it is written, in every file of the change. A bare number of a style object becomes the string `'var(--name)'`.
   - Not changed, and listed in the preview with why: uses in a file left out; uses only a script has outside its styles (`in_script`); attributes that take no `var()` (`fill`, `stroke`, `bgcolor`, `font-size` written as an attribute); uses in a built file; and a literal whose text in the file is not what was read (the file changed meanwhile, which the preview catches as stale).
-  - An HTML page with a changed use, or that loads a changed stylesheet, gets a `<link rel="stylesheet">` to the value file, by its path from the page, before its first stylesheet, unless it loads it already. Where no page of the change loads the values (a project whose pages are built), a note names the files that do not load it, for the project's entry to import it.
+  - An HTML page with a changed use, or that loads a changed stylesheet, gets a `<link rel="stylesheet">` to the value file, by its path from the page, unless it loads it already. Keep the first stylesheet on its own line when possible. Inline heads, including those with attributes, take the link inside the head without depending on line breaks. If the opening head is missing, refuse the whole change (`page_needs_values`) and list the pages. Excluding a page that would lose its values is refused until included again. Where no HTML page is known (a project whose pages are built), a note names the files that do not load it, for the project's entry to import it.
   - The preview says, besides the diff, what shifts: each near entry taken in, with the value it becomes, its name and its number of uses (`shifts`); and per file how many uses change and how many of those shift (`files`). A value taken in exactly looks the same; one merged does not, by the difference shown.
   - A name the project already has is refused as for `create_value` (`value_exists`), and so is a value that does not fit its group (`invalid_value`).
 - What belongs in the design system is chosen by a person or an agent, then written with `create_values_from_code`, or one at a time with `create_value`. Turning scattered code into a part is the agent's work in the project's code; the part then shows in `list_parts`.
@@ -204,13 +204,13 @@ Each screen is described by what leads (the one thing seen first), what comes ne
 ### The frame
 
 - The page is the catalogue's: a rail of icons, the left column with the tree, the bar, the cards in the middle, and the right column with what is chosen.
-- **프로젝트 고르기** stands in the head of the left column and opens the list of linked projects. A project whose folder is gone (폴더 없음) or that has no design system (디자인 시스템 없음) says so in the list. With none linked it says so. The list ends with 프로젝트 연결 and whether AI access is on; while a project is open also with 프로젝트 고르지 않음 and 이 프로젝트 연결 끊기.
+- **프로젝트 고르기** stands in the head of the left column and opens the list of linked projects. A project whose folder is gone (폴더 없음) or that has no design system (디자인 시스템 없음) says so in the list. With none linked the header shows 사무실 기본 and 프로젝트 연결 opens the link dialog directly. The list ends with 프로젝트 연결 and whether AI access is on; while a project is open also with 프로젝트 고르지 않음 and 이 프로젝트 연결 끊기.
 - **With no project open** the page is the catalogue of the office preset: the cards, the tree, the values, and 변경 with the changed values taken away as a theme file. Nothing on it speaks of a project.
 - **With a project open** the head of the left column shows its name and checked-out branch (the bar shows the name while that column is closed), and the same page shows the project: 개요, 부품 and 값 below. The switch in the bar, 이 프로젝트 것만, leaves only the parts the project has.
 - **설정**, at the foot of the rail above the theme button, opens with or without a project ("설정").
 - **The rail leads to four screens of the project:** 코드에서 찾기, 대응 파일, Figma 변수 and 활동. Each takes the middle in place of the cards, and the right column where it has something to say of the chosen row; a press in the tree, a search or 탐색 brings the cards back.
 - The address names the open project, the screen, the place in the tree and the search; opening it again opens the same.
-- **변경** in the rail collects the values changed on the page, per project, with their count on its icon. A change made while the dark theme is shown is the dark value's when the value has one, and says so; otherwise it is the `:root` value's. A value that does not fit (`invalid_value`) is said over 미리보기. They stay until they are written or taken back, also when the page is closed. 미리보기 opens the change dialog for all of them at once; 되돌리기 takes one back, 전부 되돌리기 all.
+- **변경** in the rail collects the values changed on the page, per project, with their count on its icon. A change made while the dark theme is shown is the dark value's when the value has one, and says so; otherwise it is the `:root` value's. A value that does not fit (`invalid_value`) is said over 미리보기. They stay until they are written or taken back, also when the page is closed. 저장 전 미리보기 opens the change dialog for all of them at once; 되돌리기 takes one back, 전부 되돌리기 all.
 - Narrower than `--screen-pc-from`, the cards take the window, the rail lies at the bottom, and the left and right columns lie over the cards one at a time, opened from the bar. A press in the tree shows the cards again; a pressed card or row opens the right column.
 - The left and the right column are made wider or narrower by their edge: dragged, or with the arrow keys by 16 px when it has the focus; Home gives the column its own width back, End its widest. The left one goes from 200 to 480 px, the right one from 280 to 640, and the cards between them always keep 340. The widths are remembered in this browser, with a project open or not. A column closed from the bar has no edge, and neither has the phone form.
 - **Whose values are worn where.** An open project's values, with the changes not yet written, are worn only where the project is shown: the cards' samples, the values' samples, the preview in the right column and a template's large view, and what a sample opens over the page (a menu, a dialog, a message). Everything else is the program and keeps the program's own look, so that no project can make the program unreadable.
@@ -242,10 +242,10 @@ The screens work on the program's server. For looking at them and checking them 
 
 ### Change dialog (변경 미리보기)
 
-Every write made on the screen passes through this one dialog, in the two steps of "Writing".
+Long previews keep the footer in view and summarize added and existing files before the scrollable list. Every write made on the screen passes through this one dialog, in the two steps of "Writing".
 
 1. The action calls its operation with `dry_run: true`. The dialog then shows the diff file by file, the branch it will be written on, which of those files have uncommitted changes, and, for `update_value`, which may hold several values at once ("값"), every other value and part that changes through references. Where a run of changed lines begins is said in words (187번째 줄부터); agents get git's own form.
-2. 쓰기 calls the operation again with the preview's id and the same input. 취소 closes the dialog and writes nothing.
+2. The confirmation (쓰기 unless specified below) calls the operation again with the preview's id and the same input. 취소 closes the dialog and writes nothing.
 
 | State | What shows |
 |---|---|
@@ -261,13 +261,14 @@ Every write made on the screen passes through this one dialog, in the two steps 
 | Fonts loaded twice, new parts (`fonts_twice`, `new_parts`) | before the files, since many files would hide them: the first as a tinted banner with the lines, the second by the parts' names |
 | Another change it names (`notes`) | a sentence each, under the diff |
 | Values from code (`create_values_from_code`) | titled 값 N개 넣기, with a sentence on what 넣기 does (the design system made, when there is none, and the files below changed to use the values). Only what the person decides on is shown: first what shifts (`shifts`), a row each with what it is now and becomes, its name, its number of uses and 합치지 않기, which takes it out of the merge and makes the preview again; then the files (`files`), a row each with a tick to leave it out, how many uses change and how many shift, the first five shown and the rest folded. A file's lines open under the table when its row is pressed. The uses not changed are not listed here: they stay in 코드에서 찾기. The write button is 넣기 |
+| `page_needs_values` | show the affected paths and explain that the link has no insertion point. Offer only 닫기 |
 | Written | the dialog closes, a short notice says how many files were written, and the screen shows the new state |
 
 ### 프로젝트 (Projects)
 
 - **Leads:** the linked projects (`list_projects`), one row each in 프로젝트 고르기: the name, and 폴더 없음 or 디자인 시스템 없음 where it applies.
 - **On press:** a row opens its 개요. 프로젝트 연결 opens the link dialog. 연결 끊기 unlinks a project (`delete_project`) after a confirmation that nothing in the folder changes; it writes only the program's own list, so it has no diff.
-- **Empty:** on first use, one sentence on what the program does, and 프로젝트 연결.
+- **Empty:** on first use, the direct action in the frame.
 - **Left out:** each project's values and parts (개요).
 
 ### 프로젝트 연결 (Link a project), a dialog
@@ -299,8 +300,8 @@ The whole tree (전체) with nothing chosen.
 - **Small print:** the file and line where the value is declared.
 - **On press:**
   - A new literal or a reference (`var(--other)`) typed in a value's place changes it on the page at once and adds it to 변경; typed back to what it was, it leaves 변경.
-  - 변경에서 보기 opens 변경; 되돌리기 takes the change back.
-  - 미리보기 under 변경 asks `update_value` for one preview of every collected change; 쓰기 in the dialog writes them all or none.
+  - 아직 저장 전 and 변경 N개 확인 show the pending total and open 변경; 되돌리기 takes the change back.
+  - 저장 전 미리보기 under 변경 asks `update_value` for one preview of every collected change; 프로젝트에 저장 in the dialog writes them all or none.
   - A value or part listed with the chosen value opens it.
   - 값 추가: name, group and value, and the value file when the project has several (`file_required` lists them); then `create_value`.
   - 지우기 on a value: `delete_value`; when it is refused, the change dialog lists what uses it.
@@ -324,7 +325,7 @@ The systems, groups and topics of the tree, shown as cards.
 ### 코드에서 찾기 (From code)
 
 - **Leads:** two tables, shown one at a time: 값, the literal values found in the code (`list_code_values`), and 컴포넌트, the components found outside the parts (`list_code_parts`).
-- **값 tab:** a table per kind (색, 글자 크기, 간격). Leads: the entries used at least 5 times, ticked already, each with its sample, its suggested name in a field to change it in, its value, its use (the two most common, in words), its number of uses and its near entries as samples or values. The tables of a kind are ordered by use for colours and by size for sizes. The entries used less stand in one folded row under them (4곳 이하에서 쓴 값), unticked. What only a script outside its styles has (`in_script`) stands in a table of its own, 스크립트에서 찾음, with a line that says it is a guess by its form, unticked. The kinds can be filtered.
+- **값 tab:** a table per kind (색, 글자 크기, 간격). Leads: the entries used at least 5 times, ticked already, each with its sample, its suggested name in a field to change it in, its value, its use (the two most common, in words), its number of uses and its near entries as samples or values. The tables of a kind are ordered by use for colours and by size for sizes. The entries used less stand in one folded row under them (4곳 이하에서 쓴 값), unticked. What only a script outside its styles has (`in_script`) stands in a table of its own, 스크립트에서 찾음, with a line that says it is a guess by its form, unticked. The kinds can be filtered. When none of the visible styles reach five uses, open the less-used group by default. The inspector says 살펴보는 값 independently of the checked count.
 - **Right column, for the chosen entry:** its name and value; its near entries, each with its number of uses and a choice of three, 그대로 두기 (the default: its uses stay as they are), 합치기 (its uses take this value) and 따로 넣기 (it becomes a value of its own, ticked, with a name of its own); then the files that use it, each with its number of uses.
 - **On press:** 고른 값 N개 확인, the screen's one primary button, opens the change dialog of `create_values_from_code` for the ticked entries ("Change dialog"); a name that does not fit is said at its field, before the dialog opens. After the write, 화면 비교 opens.
 - **컴포넌트 tab:** each component with the files that use it, read-only; one line says that turning a component into a part is an agent's work in the project's code ("Building a design system back from code").
@@ -342,7 +343,7 @@ Opens after a write of `create_values_from_code`, and from that write's entry in
 - **How:** each HTML page git tracks that the write changed, or that loads a file it changed, is opened twice in the screen, as it was before the write and as it is now (`/api/v1/pages`), at the window's width, and the computed style of each element is compared with its counterpart's. A page differs where an element's style or box differs; a difference at a use that was merged is expected and named as such, any other is not. Pages whose look comes from a build (no HTML page of the change) are not compared, and the screen says so.
 - **Next:** the chosen page, before and after side by side, scaled to fit, the differing elements outlined; under them each difference close up, with what it was and is.
 - **Right column:** the pages, those that differ first, then those that are the same, each with its count.
-- **On press:** a page shows it. 마치기 goes back to 코드에서 찾기. 쓰기 전으로 되돌리기 calls `undo_write` through the change dialog.
+- **On press:** a page shows it. 마치기 goes back to 코드에서 찾기. 쓰기 전으로 되돌리기 calls `undo_write` through the change dialog. The dialog summarizes restored and removed files and confirms with 이전 상태로 되돌리기.
 - **Left out:** pages the write did not touch.
 
 ### 대응 파일 (Map)
@@ -386,7 +387,7 @@ Not a screen of its own (ADR-008): its items are the cards of 부품, its name a
 - 프로젝트 고르기 → a project → its 개요, or 프로젝트 연결 → the new project's 개요. 프로젝트 고르지 않음 → the catalogue.
 - 개요 → 부품 and 값 by the cards, the groups and the tree; 코드에서 찾기, 대응 파일, Figma 변수 and 활동 by the rail.
 - 개요 of a project with no design system → 넣을 값 고르기 → 코드에서 찾기 → 고른 값 N개 확인 → the change dialog (넣기) → 화면 비교 → 마치기 → 코드에서 찾기, with what was put in gone from it.
-- 부품 → the change dialog → back to the same card, which shows the part as added or gone. 값 → 변경 → the change dialog → back to 값, with nothing left to write.
+- 부품 → the change dialog → back to the same card, which shows the part as added or gone. 값 → 변경 N개 확인 → 저장 전 미리보기 → 프로젝트에 저장 → back to 값, with nothing left to write.
 - Every action that writes → the change dialog → back to where it came from.
 - No screen is a dead end: the tree and the rail stay, and every empty, error and read-only state names the action that leads on.
 

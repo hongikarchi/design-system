@@ -6153,6 +6153,7 @@
 				tokens: [
 					"color/ink",
 					"color/ink-3",
+					"color/line",
 					"color/scrim",
 					"type/title",
 					"space/2",
@@ -6160,6 +6161,7 @@
 					"space/4",
 					"space/5",
 					"radius/m",
+					"line/hair",
 					"motion/slow",
 					"motion/ease",
 					"screen/aside"

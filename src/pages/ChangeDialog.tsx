@@ -95,6 +95,10 @@ export default function ChangeDialog({
   const of = { project: getSession().open?.project.id ?? '', preview: preview?.preview ?? '' };
   const gone = error?.code === 'preview_stale' || error?.code === 'preview_unknown';
   const also = preview ? [...preview.also.values, ...preview.also.parts] : [];
+  const undo = what.action === 'undo';
+  const files = preview?.files ?? [];
+  const added = files.filter((f) => f.change === 'added').length;
+  const removed = files.filter((f) => f.change === 'deleted').length;
   const branch = preview?.branch ?? getSession().open?.project.branch;
   return (
     <Modal
@@ -148,7 +152,11 @@ export default function ChangeDialog({
                 data-write
                 onClick={() => void write()}
               >
-                쓰기
+                {undo
+                  ? '이전 상태로 되돌리기'
+                  : what.action === 'save'
+                    ? '프로젝트에 저장'
+                    : '쓰기'}
               </ButtonLoading>
             )}
           </>
@@ -241,7 +249,23 @@ export default function ChangeDialog({
               <KeptFiles files={preview.kept} of={of} />
             </>
           )}
-          <Divider type="label">바뀌는 파일 {preview.files.length}</Divider>
+          {undo && files.length > 0 && (
+            <p>
+              파일 {files.length - removed}개를 복구하고 새로 만든 파일 {removed}개를 지웁니다.
+            </p>
+          )}
+          <Divider type="label">
+            {!undo && files.length > 5
+              ? [
+                  added && `새 파일 ${added}개`,
+                  files.length - added - removed > 0 &&
+                    `기존 파일 수정 ${files.length - added - removed}개`,
+                  removed && `삭제 ${removed}개`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')
+              : `바뀌는 파일 ${files.length}`}
+          </Divider>
           <ChangedFiles files={preview.files} of={of} />
           {others.map((note, i) => (
             <p key={i} className="screen__note">
