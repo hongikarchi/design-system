@@ -2,7 +2,7 @@
    project chooser, the overview, a value's panel, a part's place in the project. Strings only; catalog.ts places them
    and answers the presses. What is true of the project comes from src/lib/program/session.ts. */
 import { UI, type Item } from '../ui/ui';
-import type { Group, Part, Preview, Project, Write, Written } from '../program/api';
+import type { Group, Part, Preview, Project, ValueFromCode, Write, Written } from '../program/api';
 import {
   changesWith,
   getSession,
@@ -42,7 +42,13 @@ export type Ask =
   | WriteAsk
   | { kind: 'link' }
   | { kind: 'unlink'; project: Project }
-  | { kind: 'add-value'; group: Group };
+  | { kind: 'add-value'; group: Group }
+  /** The change dialog of create_values_from_code; `written` is told the write's id and files. */
+  | {
+      kind: 'from-code';
+      values: ValueFromCode[];
+      written(id: string, files: string[], shifts: { from: string; to: string }[]): void;
+    };
 /** The page around the catalogue (src/pages/Catalog.tsx). */
 export interface CatalogHost {
   /** Shows a dialog; answers once it is closed, with true when it did what it asks about. A write refused before its

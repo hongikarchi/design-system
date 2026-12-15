@@ -8,6 +8,7 @@ import { pixels, scriptLiterals } from './script-literals.ts';
 import { scriptStyles } from './script-styles.ts';
 import { parseScript } from './script.ts';
 import { stylesOf, type Style } from './styles.ts';
+import { suggest } from './suggest.ts';
 
 /* `list_code_values` (docs/SPEC.md, "Building a design system back from code"). */
 
@@ -21,7 +22,7 @@ const LOOKS =
 const JAVASCRIPT = /^(|module|(text|application)\/(javascript|babel|jsx))$/;
 
 /** A declaration, and whether it is only a script's own text outside every style. */
-type Placed = Style & { loose?: boolean };
+type Placed = Style & { loose?: boolean; attribute?: boolean };
 
 /** The declarations of a file, each at its place in it; `whole` is false when a script in it does not parse. */
 function stylesIn(file: string, text: string): { styles: Placed[]; whole: boolean } {
@@ -39,7 +40,7 @@ function stylesIn(file: string, text: string): { styles: Placed[]; whole: boolea
       const value = pixels(piece.text, piece.scaled);
       return value === null
         ? []
-        : [{ property: LOOK_ATTRIBUTES[piece.name]!, value, at: piece.at }];
+        : [{ property: LOOK_ATTRIBUTES[piece.name]!, value, at: piece.at, attribute: true }];
     }
     let inside: Placed[] = [];
     if (piece.kind !== 'script') inside = stylesOf(piece.text);
@@ -59,6 +60,10 @@ export interface FileLiteral extends Literal {
   loose: boolean;
   /** The variable it is the value of, for a size that counts only if type is set in that variable. */
   variable?: string;
+  /** The property it stands in, in lower case. */
+  property: string;
+  /** Written as an attribute of HTML or SVG (`fill="#fff"`), which takes no `var()`. */
+  attribute: boolean;
 }
 export interface FileLiterals {
   /** In the order they are written. */
@@ -74,19 +79,24 @@ export function literalsIn(file: string, text: string): FileLiterals {
   const found = new Map<string, Omit<FileLiteral, 'line'>>();
   const sizes: string[] = [];
   const refers: FileLiterals['refers'] = [];
-  const add = (one: Literal, from: number, more: { loose: boolean; variable?: string }): void => {
+  const add = (
+    one: Literal,
+    from: number,
+    more: { loose: boolean; variable?: string; property: string; attribute: boolean },
+  ): void => {
     const at = from + one.at;
     // what a style says is read first: the same characters are not counted again as a script's own
     const id = `${one.kind} ${at}`;
     if (!found.has(id)) found.set(id, { ...one, at, ...more });
   };
-  for (const { property, value, at, loose = false } of styles) {
+  for (const { property, value, at, loose = false, attribute = false } of styles) {
     for (const one of literalsOf(property, value))
-      if (!loose || one.kind !== 'space') add(one, at, { loose });
+      if (!loose || one.kind !== 'space') add(one, at, { loose, property, attribute });
     sizes.push(...sizeNames(property, value));
     if (!/^(--|\$)/.test(property)) continue;
     refers.push([property, variablesIn(value)]);
-    for (const one of sizeOfVariable(value)) add(one, at, { loose, variable: property });
+    for (const one of sizeOfVariable(value))
+      add(one, at, { loose, variable: property, property, attribute });
   }
   let line = 1;
   let read = 0;
@@ -115,11 +125,35 @@ const literalsOfFile = (file: string, text: string) => {
   return { found: { ...found, built: isBuilt(file, text) }, whole };
 };
 
-/** Every literal colour, type size and spacing of a project's code, the most used first within its kind. */
-export async function readCodeValues({
+/** One use of a literal, where it is written in the file as git has it. */
+export interface CodeUse extends Omit<FileLiteral, 'variable' | 'key' | 'kind'> {
+  file: string;
+  built: boolean;
+}
+/** An entry of `list_code_values` with each of its uses. */
+export interface CodeEntry {
+  kind: CodeValue['kind'];
+  key: string;
+  value: string;
+  uses: CodeUse[];
+  in_script: boolean;
+}
+
+/** Every literal colour, type size and spacing of a project's code, the most used first within its kind, near ones
+    together, each with its use and a suggested name. */
+export async function readCodeValues(
+  layout: ProjectLayout,
+): Promise<{ values: CodeValue[]; skipped: string[] }> {
+  const { entries, skipped } = await readCodeEntries(layout);
+  return { values: suggest(entries), skipped };
+}
+
+/** Every literal colour, type size and spacing of a project's code with each of its uses, the most used first within
+    its kind. */
+export async function readCodeEntries({
   root,
   valueFiles,
-}: ProjectLayout): Promise<{ values: CodeValue[]; skipped: string[] }> {
+}: ProjectLayout): Promise<{ entries: CodeEntry[]; skipped: string[] }> {
   // the mirror says the value files' values again
   const own = new Set([...valueFiles, WEB_MIRROR]);
   const files = (await projectFiles(root, { tracked: true })).filter(
@@ -139,7 +173,10 @@ export async function readCodeValues({
     for (const [name, to] of refers) if (sizes.has(name)) for (const one of to) sizes.add(one);
   }
 
-  interface Entry extends CodeValue {
+  interface Entry {
+    kind: CodeValue['kind'];
+    key: string;
+    uses: CodeUse[];
     texts: Map<string, number>;
     loose: boolean;
   }
@@ -148,38 +185,38 @@ export async function readCodeValues({
     // a built file repeats its sources: it adds only what no other file has
     const known = new Set(built ? entries.keys() : []);
     for (const { file, literals } of read.filter((one) => one.built === built))
-      for (const { kind, key, text, line, loose, variable } of literals) {
+      for (const { kind, key, variable, ...use } of literals) {
         const id = `${kind} ${key}`;
         if (known.has(id) || (variable && !sizes.has(variable))) continue;
         const entry = entries.get(id) ?? {
           kind,
-          value: '',
-          where: [],
+          key,
+          uses: [],
           texts: new Map<string, number>(),
           loose: true,
         };
         entries.set(id, entry);
-        entry.where.push(`${file}:${line}`);
-        entry.loose &&= loose;
-        entry.texts.set(text, (entry.texts.get(text) ?? 0) + 1);
+        entry.uses.push({ ...use, file, built });
+        entry.loose &&= use.loose;
+        entry.texts.set(use.text, (entry.texts.get(use.text) ?? 0) + 1);
       }
   };
   enter(false);
   enter(true);
 
   const order = ['color', 'type', 'space'];
-  const values = [...entries.values()]
-    .map(({ kind, where, texts, loose }): CodeValue => {
+  const found = [...entries.values()]
+    .map(({ kind, key, uses, texts, loose }): CodeEntry => {
       // of several writings of the same value, the one used most
       const value = [...texts].reduce((most, one) => (one[1] > most[1] ? one : most))[0];
-      return { kind, value, where, ...(loose ? { in_script: true as const } : {}) };
+      return { kind, key, value, uses, in_script: loose };
     })
     .sort(
       (a, b) =>
         order.indexOf(a.kind) - order.indexOf(b.kind) ||
-        Number(a.in_script ?? false) - Number(b.in_script ?? false) ||
-        b.where.length - a.where.length ||
+        Number(a.in_script) - Number(b.in_script) ||
+        b.uses.length - a.uses.length ||
         a.value.localeCompare(b.value, 'en', { numeric: true }),
     );
-  return { values, skipped };
+  return { entries: found, skipped };
 }

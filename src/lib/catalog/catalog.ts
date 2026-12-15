@@ -1539,7 +1539,10 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     byId('screen').hidden = !covered();
     app.dataset.screen = state.screen ?? (shut ? 'project' : '');
     app.classList.toggle('is-shut', shut && open()?.state !== 'loading');
-    app.classList.toggle('no-aside', covered() && !(ready() && asides.includes(state.screen!)));
+    app.classList.toggle(
+      'no-aside',
+      covered() && !((ready() || open()?.state === 'locked') && asides.includes(state.screen!)),
+    );
     $$('[data-screen-go]', rail).forEach((b) => {
       b.hidden = !state.project && b.dataset.screenGo !== 'settings';
       b.setAttribute('aria-pressed', String(b.dataset.screenGo === state.screen));

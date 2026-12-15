@@ -196,6 +196,8 @@ b = '<b style="' + (on ? 'color:#333' : x) + '" title="' + (on ? 'color:#444' : 
   ]);
 });
 
+/** An entry without what is suggested of it. */
+const bare = ({ use: _use, name: _name, ...rest }: CodeValue) => rest;
 const byValue = (values: CodeValue[]) =>
   Object.fromEntries(values.map((one) => [`${one.kind} ${one.value}`, one.where]));
 
@@ -245,7 +247,9 @@ test('both operations answer for a project without a design system', async () =>
       { project: id },
     );
   expect(await run('list_code_values')).toEqual({
-    values: [{ kind: 'color', value: 'red', where: ['a.css:1'] }],
+    values: [
+      { kind: 'color', value: 'red', where: ['a.css:1'], use: { text: 1 }, name: '--color-accent' },
+    ],
     skipped: [],
   });
   expect(await run('list_code_parts')).toEqual({ parts: [], skipped: [] });
@@ -298,7 +302,7 @@ test('list_code_values: what only scripts have is marked, and a variable type is
     'b.js': `const ink = '#111', line = '#222222', more = ['#222222'];`,
   });
   const { values } = await readCodeValues(detectLayout(root));
-  expect(values).toEqual([
+  expect(values.map(bare)).toEqual([
     { kind: 'color', value: '#111', where: ['a.css:2', 'b.js:1'] },
     { kind: 'color', value: '#222222', where: ['b.js:1', 'b.js:1'], in_script: true },
     { kind: 'type', value: '1.2rem', where: ['a.css:1'] },

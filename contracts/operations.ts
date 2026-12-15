@@ -145,7 +145,8 @@ export interface Note {
       still says that no design system is set; `removed`: what the project took out, left
       out of a newer version; `dropped`: what a newer version of the preset no longer has and the project still uses, so
       that it stays; `new_parts`: parts a newer version of the preset has that do not come by themselves; `fonts_twice`:
-      the lines of the project, as `file:line`, that each load the same fonts once this is written. */
+      the lines of the project, as `file:line`, that each load the same fonts once this is written; `values_not_loaded`: files
+      changed to use the values that no page of the change loads the value file for. */
   code:
     | 'css_only'
     | 'not_in_git'
@@ -158,7 +159,8 @@ export interface Note {
     | 'removed'
     | 'dropped'
     | 'new_parts'
-    | 'fonts_twice';
+    | 'fonts_twice'
+    | 'values_not_loaded';
   /** The sentence, in English, as an agent reads it. */
   message: string;
   /** What it names: values, files. */
@@ -179,6 +181,17 @@ export interface Preview {
   kept?: DiffFile[];
   /** What the diff does not show. */
   notes: Note[];
+  /** `create_values_from_code`: what shifts, the files with their counts, and the uses left as they are. */
+  from_code?: FromCode;
+}
+/** What a person decides on in a change of `create_values_from_code`. */
+export interface FromCode {
+  /** Each near entry taken in: its value, the value it becomes, that value's name, and how often it is used. */
+  shifts: { from: string; to: string; name: string; uses: number }[];
+  /** Each code file of the change: how many uses change, and how many of those shift. */
+  files: { path: string; uses: number; shifted: number }[];
+  /** The uses not changed, as `file:line`, with why: `left_out`, `in_script`, `attribute`, `built`. */
+  left: { at: string; value: string; why: 'left_out' | 'in_script' | 'attribute' | 'built' }[];
 }
 /** A file of a change told without its lines: how many come and go. */
 export interface FileSummary extends Omit<DiffFile, 'lines' | 'left_out' | 'left_out_counts'> {
@@ -253,6 +266,22 @@ export interface CodeValue {
   /** Every use is in a script outside its styles (what it draws with, its named colours, the SVG it writes): a
       guess by its form and name, listed apart for a person to pick from. Absent when a style uses it too. */
   in_script?: true;
+  /** How it is used: its uses counted by the role of the property they stand in. */
+  use: Partial<Record<CodeUse, number>>;
+  /** A name to keep it under (docs/SPEC.md, "Building a design system back from code"). */
+  name: string;
+  /** Near-identical entries of its kind, listed here and not on their own. */
+  near?: CodeValue[];
+}
+export type CodeUse = 'text' | 'ground' | 'line' | 'inner' | 'outer' | 'gap' | 'type';
+/** One value of `create_values_from_code`: an entry of `list_code_values` by its `kind` and `value`, the name and group it
+    is kept under, and the values of its near entries whose uses take it too. */
+export interface ValueFromCode {
+  kind: CodeValue['kind'];
+  value: string;
+  name: string;
+  group: Group;
+  merge?: string[];
 }
 /** `list_code_parts`. */
 export interface CodePart {
@@ -287,6 +316,8 @@ export interface ActivityEntry {
   state: 'previewed' | 'written' | 'expired' | 'stale' | 'refused';
   /** Its diff; none for a write refused without a preview. */
   files: DiffFile[];
+  /** `create_values_from_code`: what shifted, for 화면 비교 to tell what was chosen. */
+  from_code?: FromCode;
 }
 
 /** An entry of `list_activity` as an agent gets it: how many files; `get_preview` reads them. */
@@ -404,6 +435,14 @@ export interface Operations {
   /** `file` as in `create_part`. */
   update_design_system: Write<{ project: string; preset: string; file?: string }>;
   list_code_values(input: { project: string }): Promise<{ values: CodeValue[]; skipped: string[] }>;
+  create_values_from_code: Write<{
+    project: string;
+    values: ValueFromCode[];
+    leave_out?: string[];
+    file?: string;
+  }>;
+  /** `write` is the id of a written entry of `create_values_from_code` in `list_activity`. */
+  undo_write: Write<{ project: string; write: string }>;
   list_code_parts(input: { project: string }): Promise<{ parts: CodePart[]; skipped: string[] }>;
   get_figma_variables(input: { project: string }): Promise<FigmaCollection[]>;
   list_activity(input?: { project?: string }): Promise<ActivityEntry[]>;

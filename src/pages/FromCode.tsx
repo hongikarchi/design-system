@@ -1,21 +1,25 @@
-/* 코드에서 찾기 (docs/SPEC.md, "코드에서 찾기"): the literal values and the components in the project's code. The rows
-   ticked are kept with 디자인 시스템에 넣기 (KeepValues.tsx); where the chosen one is used stands at the right. */
-import { useState } from 'react';
+/* 코드에서 찾기 (docs/SPEC.md, "코드에서 찾기"): the literal values and the components in the project's code. The values
+   used often come ticked with a suggested name; 고른 값 N개 확인 opens the one change dialog that puts them in and
+   changes the code (FromCodeDialog.tsx); 화면 비교 follows (Compare.tsx). */
+import { useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
+import { Accordion } from '../components/accordion/Accordion';
 import { Badge } from '../components/badge/Badge';
-import { Banner } from '../components/banner/Banner';
 import { Button } from '../components/button/Button';
 import { Checkbox } from '../components/checkbox/Checkbox';
 import { FilterChips } from '../components/filter-chips/FilterChips';
 import { FirstUseEmpty } from '../components/first-use-empty/FirstUseEmpty';
 import { NoFilterResults } from '../components/no-filter-results/NoFilterResults';
 import { ProgressBar } from '../components/progress-bar/ProgressBar';
+import { SegmentedControl } from '../components/segmented-control/SegmentedControl';
 import { Table, TableCell, TableHead, TableRow } from '../components/table/Table';
+import { TextField } from '../components/text-field/TextField';
 import { TopTabs } from '../components/top-tabs/TopTabs';
 import { ValueSwatch } from '../components/value-swatch/ValueSwatch';
-import { api, type CodePart, type CodeValue } from '../lib/program/api';
+import { api, type CodePart, type CodeValue, type ValueFromCode } from '../lib/program/api';
+import { comparing, compareWrite } from '../lib/program/compare-target';
 import { useLoad } from '../lib/program/use-load';
-import KeepValues from './KeepValues';
+import Compare from './Compare';
 import { Failed, ScreenHead, type ScreenProps } from './ProgramScreen';
 
 export const kinds: Record<CodeValue['kind'], string> = {
@@ -24,8 +28,35 @@ export const kinds: Record<CodeValue['kind'], string> = {
   space: '간격',
 };
 export const keyOf = (v: CodeValue) => `${v.kind} ${v.value}`;
+/** Entries used this often come ticked. */
+const OFTEN = 5;
+const uses: Record<keyof CodeValue['use'], string> = {
+  text: '글자',
+  ground: '배경',
+  line: '선',
+  inner: '안쪽 여백',
+  outer: '바깥 여백',
+  gap: '사이',
+  type: '글자 크기',
+};
+/** The two most common uses, in words. */
+const useWords = (v: CodeValue) =>
+  Object.entries(v.use)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([u]) => uses[u as keyof typeof uses])
+    .join(', ');
+const size = (v: CodeValue) => parseFloat(v.value) || 0;
+type NearChoice = 'stay' | 'merge' | 'own';
 
-export default function FromCode({ open, control, ask, aside }: ScreenProps) {
+export default function FromCode(props: ScreenProps) {
+  const write = useSyncExternalStore(comparing.subscribe, comparing.get);
+  if (write && write.project === props.open.project.id)
+    return <Compare {...props} write={write} done={() => compareWrite(null)} />;
+  return <Find {...props} />;
+}
+
+function Find({ open, ask, aside }: ScreenProps) {
   const project = open.project.id;
   const found = useLoad(
     () =>
@@ -35,45 +66,73 @@ export default function FromCode({ open, control, ask, aside }: ScreenProps) {
     project,
   );
   const [tab, setTab] = useState('values');
-  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
+  /* what the person changed of the suggestion: ticks, names, near entries */
+  const [ticks, setTicks] = useState<ReadonlyMap<string, boolean>>(new Map());
+  const [names, setNames] = useState<ReadonlyMap<string, string>>(new Map());
+  const [near, setNear] = useState<ReadonlyMap<string, NearChoice>>(new Map());
   const [shownKinds, setShownKinds] = useState(Object.keys(kinds));
-  const [by, setBy] = useState<'count' | 'value'>('count');
   const [chosen, setChosen] = useState<string>();
-  const [keeping, setKeeping] = useState(false);
   const { data } = found;
-  const values = (data?.values.values ?? [])
-    .filter((v) => shownKinds.includes(v.kind))
-    .sort((a, b) =>
-      by === 'count' ? b.where.length - a.where.length : a.value.localeCompare(b.value),
-    );
-  /* what only a script outside its styles has is a guess by its form: listed apart */
-  const inStyles = values.filter((v) => !v.in_script);
+  const all = data?.values.values ?? [];
+  const values = all.filter((v) => shownKinds.includes(v.kind));
+  const ticked = (v: CodeValue) => ticks.get(keyOf(v)) ?? (!v.in_script && v.where.length >= OFTEN);
+  const nameOf = (v: CodeValue) => names.get(keyOf(v)) ?? v.name;
+  const choiceOf = (n: CodeValue) => near.get(keyOf(n)) ?? 'stay';
+  const set = <T,>(map: ReadonlyMap<string, T>, key: string, to: T) => new Map(map).set(key, to);
+  /* the values asked for: the ticked entries, with the near ones merged, and those kept on their own */
+  const chosenValues = all.filter(ticked);
+  const asked: ValueFromCode[] = chosenValues.flatMap((v) => [
+    {
+      kind: v.kind,
+      value: v.value,
+      name: nameOf(v),
+      group: v.kind,
+      merge: (v.near ?? []).filter((n) => choiceOf(n) === 'merge').map((n) => n.value),
+    },
+    ...(v.near ?? [])
+      .filter((n) => choiceOf(n) === 'own')
+      .map((n) => ({ kind: n.kind, value: n.value, name: nameOf(n), group: n.kind })),
+  ]);
+  /* a name that does not fit is said at its field, before the dialog opens */
+  const wrong = new Map<string, string>();
+  const seen = new Set<string>();
+  for (const one of asked) {
+    const key = `${one.kind} ${one.value}`;
+    if (!/^--[a-z][\w-]*$/i.test(one.name)) wrong.set(key, '--로 시작하고 글자, 숫자, -만 씁니다');
+    else if (seen.has(one.name)) wrong.set(key, '같은 이름이 또 있습니다');
+    else if (open.values.some((v) => v.name === one.name)) wrong.set(key, '이미 있는 이름입니다');
+    seen.add(one.name);
+  }
+  const often = values.filter((v) => !v.in_script && v.where.length >= OFTEN);
+  const seldom = values.filter((v) => !v.in_script && v.where.length < OFTEN);
   const inScripts = values.filter((v) => v.in_script);
   const parts = data?.parts.parts ?? [];
-  /* a row the filter hides is not kept */
-  const keep = values.filter((v) => ticked.has(keyOf(v)));
-  const tick = (key: string) =>
-    setTicked((was) => {
-      const now = new Set(was);
-      if (!now.delete(key)) now.add(key);
-      return now;
-    });
-  const value = values.find((v) => keyOf(v) === chosen) ?? inStyles[0] ?? inScripts[0];
+  const value = all.find((v) => keyOf(v) === chosen) ?? often[0] ?? values[0];
   const part = parts.find((p) => p.file === chosen) ?? parts[0];
   const skipped = (tab === 'values' ? data?.values : data?.parts)?.skipped ?? [];
+  const confirm = () =>
+    void ask({
+      kind: 'from-code',
+      values: asked,
+      written: (id, files, shifts) => compareWrite({ project, id, files, shifts }),
+    }).catch(() => {});
   const head = (
     <ScreenHead
+      note={
+        tab === 'values' && often.length > 0
+          ? `${OFTEN}곳 이상에서 쓴 값을 미리 골라 두었습니다.`
+          : undefined
+      }
       action={
-        open.state === 'ready' &&
         tab === 'values' &&
-        values.length > 0 && (
+        all.length > 0 && (
           <Button
             variant="primary"
             size="s"
-            disabled={!keep.length}
-            onClick={() => setKeeping(true)}
+            disabled={!asked.length || wrong.size > 0}
+            onClick={confirm}
           >
-            디자인 시스템에 넣기{keep.length ? ` (${keep.length})` : ''}
+            고른 값 {asked.length}개 확인
           </Button>
         )
       }
@@ -97,45 +156,33 @@ export default function FromCode({ open, control, ask, aside }: ScreenProps) {
         </ProgressBar>
       </>
     );
+  const rows = (list: CodeValue[]) => (
+    <ValueRows
+      values={list}
+      current={value}
+      ticked={ticked}
+      tick={(v) => setTicks((was) => set(was, keyOf(v), !ticked(v)))}
+      nameOf={nameOf}
+      rename={(v, to) => setNames((was) => set(was, keyOf(v), to))}
+      wrong={wrong}
+      setChosen={setChosen}
+    />
+  );
   return (
     <>
       {head}
-      {open.state === 'locked' && (
-        <Banner
-          type="info"
-          hasAction="true"
-          action="시작 방법 보기"
-          onAction={() => control.current?.openScreen(null)}
-        >
-          찾은 값은 디자인 시스템이 생긴 뒤에 넣을 수 있습니다
-        </Banner>
-      )}
       <TopTabs
         listLabel="찾은 것"
         selected={tab}
         onSelectedChange={setTab}
         tabs={[
-          {
-            id: 'values',
-            label: (
-              <>
-                값 <Badge tone="neutral">{data.values.values.length}</Badge>
-              </>
-            ),
-          },
-          {
-            id: 'parts',
-            label: (
-              <>
-                컴포넌트 <Badge tone="neutral">{parts.length}</Badge>
-              </>
-            ),
-          },
+          { id: 'values', label: '값', count: all.length },
+          { id: 'parts', label: '컴포넌트', count: parts.length },
         ]}
       >
         <div className="screen__stack">
           {tab === 'values' ? (
-            !data.values.values.length ? (
+            !all.length ? (
               <FirstUseEmpty>값 파일 밖에서 쓴 색, 글자 크기, 간격이 없습니다.</FirstUseEmpty>
             ) : (
               <>
@@ -146,12 +193,31 @@ export default function FromCode({ open, control, ask, aside }: ScreenProps) {
                   value={shownKinds}
                   onChange={setShownKinds}
                 />
-                {inStyles.length > 0 && (
-                  <ValueRows
-                    {...{ values: inStyles, ticked, tick, by, setBy, setChosen }}
-                    tickable={open.state === 'ready'}
-                    current={value}
-                  />
+                {(Object.keys(kinds) as CodeValue['kind'][]).map((kind) => {
+                  const these = often
+                    .filter((v) => v.kind === kind)
+                    .sort((a, b) =>
+                      kind === 'color' ? b.where.length - a.where.length : size(a) - size(b),
+                    );
+                  return (
+                    these.length > 0 && (
+                      <section key={kind} className="screen__stack" data-kind={kind}>
+                        <h3 className="screen__sub">{kinds[kind]}</h3>
+                        {rows(these)}
+                      </section>
+                    )
+                  );
+                })}
+                {seldom.length > 0 && (
+                  <Accordion
+                    header={
+                      <>
+                        {OFTEN - 1}곳 이하에서 쓴 값 {seldom.length}개
+                      </>
+                    }
+                  >
+                    {rows(seldom)}
+                  </Accordion>
                 )}
                 {inScripts.length > 0 && (
                   <section className="screen__stack" data-found="scripts">
@@ -159,14 +225,10 @@ export default function FromCode({ open, control, ask, aside }: ScreenProps) {
                       스크립트에서 찾음 <Badge tone="neutral">{inScripts.length}</Badge>
                     </h3>
                     <p className="screen__note">
-                      스타일이 아닌 코드에 적힌 값이라 색이나 글자 크기가 아닐 수도 있습니다. 쓴
-                      곳을 보고 고르세요.
+                      스타일이 아닌 코드에 적힌 값이라 색이나 글자 크기가 아닐 수도 있습니다. 넣어도
+                      코드는 바꾸지 않습니다.
                     </p>
-                    <ValueRows
-                      {...{ values: inScripts, ticked, tick, by, setBy, setChosen }}
-                      tickable={open.state === 'ready'}
-                      current={value}
-                    />
+                    {rows(inScripts)}
                   </section>
                 )}
                 {!values.length && (
@@ -205,28 +267,59 @@ export default function FromCode({ open, control, ask, aside }: ScreenProps) {
           )}
         </div>
       </TopTabs>
-      {keeping && (
-        <KeepValues
-          values={keep}
-          ask={ask}
-          onKept={(v) => tick(keyOf(v))}
-          onClose={() => setKeeping(false)}
-        />
-      )}
       {aside &&
         (tab === 'values' ? value : part) &&
         createPortal(
           <>
             <div className="insp__head">
-              <b>쓴 곳</b>
+              <b>{tab === 'values' ? '고른 값' : '쓴 곳'}</b>
             </div>
             <div className="insp__body">
               {tab === 'values' && value && (
-                <Places name={value.value} kind={kinds[value.kind]} files={value.where} />
+                <>
+                  <header className="insp__id">
+                    <h2 className="screen__name">{nameOf(value)}</h2>
+                    <p className="insp__en screen__value">
+                      <ValueSwatch kind={value.kind} size="s" value={value.value} />
+                      <code className="ui-mono">{value.value}</code>
+                    </p>
+                  </header>
+                  {!!value.near?.length && (
+                    <section className="proj__sec">
+                      <h3>비슷한 값</h3>
+                      <p className="screen__note">
+                        똑같은 값이 아닙니다. 합치면 그 값을 쓴 곳이 조금 달라집니다.
+                      </p>
+                      {value.near.map((n) => (
+                        <div key={n.value} className="screen__near">
+                          <span className="screen__split">
+                            <span className="screen__value">
+                              <ValueSwatch kind={n.kind} size="s" value={n.value} />
+                              <code className="ui-mono">{n.value}</code>
+                            </span>
+                            <span className="screen__note">{n.where.length}곳</span>
+                          </span>
+                          <SegmentedControl
+                            size="s"
+                            aria-label={`${n.value}을 어떻게 할지`}
+                            value={choiceOf(n)}
+                            onChange={(to) =>
+                              setNear((was) => set(was, keyOf(n), to as NearChoice))
+                            }
+                            options={[
+                              { value: 'stay', label: '그대로 두기' },
+                              { value: 'merge', label: '합치기' },
+                              { value: 'own', label: '따로 넣기' },
+                            ]}
+                          />
+                        </div>
+                      ))}
+                    </section>
+                  )}
+                  <Places files={value.where} />
+                </>
               )}
-              {tab === 'parts' && part && (
-                <Places name={part.name} kind={part.file} files={part.used_by} />
-              )}
+              {tab === 'parts' && part && <Places files={part.used_by} />}
             </div>
           </>,
           aside,
@@ -235,26 +328,131 @@ export default function FromCode({ open, control, ask, aside }: ScreenProps) {
   );
 }
 
-/** The chosen row's uses, for the right column. */
-const Places = ({ name, kind, files }: { name: string; kind: string; files: string[] }) => (
-  <>
-    <header className="insp__id">
-      <h2 className="screen__name">{name}</h2>
-      <p className="insp__en">{kind}</p>
-    </header>
+/** Where the chosen row is used: each file with how many times. */
+function Places({ files }: { files: string[] }) {
+  const counts = new Map<string, number>();
+  for (const at of files) {
+    const file = at.replace(/:\d+$/, '');
+    counts.set(file, (counts.get(file) ?? 0) + 1);
+  }
+  return (
     <section className="proj__sec">
-      <h3>
-        쓴 곳 <i className="ui-mono">{files.length}</i>
-      </h3>
+      <h3>쓴 곳</h3>
       <ul className="proj__files ui-mono">
-        {/* a line that uses the value twice is in the list twice */}
-        {files.map((f, i) => (
-          <li key={i}>{f}</li>
-        ))}
+        {[...counts]
+          .sort((a, b) => b[1] - a[1])
+          .map(([file, n]) => (
+            <li key={file} className="screen__split">
+              <span>{file}</span>
+              <span>{n}</span>
+            </li>
+          ))}
       </ul>
     </section>
-  </>
-);
+  );
+}
+
+function ValueRows({
+  values,
+  current,
+  ticked,
+  tick,
+  nameOf,
+  rename,
+  wrong,
+  setChosen,
+}: {
+  values: CodeValue[];
+  current?: CodeValue;
+  ticked(v: CodeValue): boolean;
+  tick(v: CodeValue): void;
+  nameOf(v: CodeValue): string;
+  rename(v: CodeValue, to: string): void;
+  wrong: ReadonlyMap<string, string>;
+  setChosen(key: string): void;
+}) {
+  const all = values.every(ticked);
+  return (
+    <Table
+      className="rows rows--values"
+      density="compact"
+      headerRow={
+        <>
+          <th>
+            <span className="ui-table__label">
+              <Checkbox
+                checked={all}
+                indeterminate={!all && values.some(ticked)}
+                onChange={() => values.filter((v) => ticked(v) === all).forEach(tick)}
+                aria-label="모두 고르기"
+              />
+            </span>
+          </th>
+          <TableHead plain>견본</TableHead>
+          <TableHead plain>이름</TableHead>
+          <TableHead plain>값</TableHead>
+          <TableHead plain>쓰임</TableHead>
+          <TableHead plain num>
+            쓴 곳
+          </TableHead>
+          <TableHead plain>비슷한 값</TableHead>
+        </>
+      }
+    >
+      {values.map((v) => {
+        const key = keyOf(v);
+        return (
+          <TableRow key={key} selected={v === current} onClick={() => setChosen(key)}>
+            <TableCell onClick={(e) => e.stopPropagation()}>
+              <Checkbox
+                checked={ticked(v)}
+                onChange={() => tick(v)}
+                aria-label={`${v.value} 고르기`}
+              />
+            </TableCell>
+            <TableCell>
+              <ValueSwatch kind={v.kind} size="s" value={v.value} />
+            </TableCell>
+            <TableCell onClick={(e) => e.stopPropagation()}>
+              <TextField
+                aria-label={`${v.value}의 이름`}
+                value={nameOf(v)}
+                spellCheck={false}
+                disabled={!ticked(v)}
+                state={wrong.has(key) ? 'error' : 'default'}
+                helperText={wrong.get(key)}
+                onFocus={() => setChosen(key)}
+                onChange={(e) => rename(v, e.target.value)}
+              />
+            </TableCell>
+            <TableCell header>
+              <button
+                type="button"
+                onClick={() => setChosen(key)}
+                {...(v === current ? { 'aria-current': 'true' as const } : {})}
+              >
+                <code>{v.value}</code>
+              </button>
+            </TableCell>
+            <TableCell>{useWords(v)}</TableCell>
+            <TableCell num>{v.where.length}</TableCell>
+            <TableCell>
+              {!!v.near?.length && (
+                <span className="screen__value">
+                  {v.kind === 'color'
+                    ? v.near.map((n) => (
+                        <ValueSwatch key={n.value} kind="color" size="s" value={n.value} />
+                      ))
+                    : v.near.map((n) => n.value).join(', ')}
+                </span>
+              )}
+            </TableCell>
+          </TableRow>
+        );
+      })}
+    </Table>
+  );
+}
 
 /** A row's name: a press on it, or anywhere on its row, chooses the row. */
 const Pick = ({ on, now, children }: { on: () => void; now: boolean; children: string }) => (
@@ -264,83 +462,6 @@ const Pick = ({ on, now, children }: { on: () => void; now: boolean; children: s
     </button>
   </TableCell>
 );
-
-function ValueRows({
-  values,
-  current,
-  ticked,
-  tick,
-  tickable,
-  by,
-  setBy,
-  setChosen,
-}: {
-  values: CodeValue[];
-  current?: CodeValue;
-  ticked: ReadonlySet<string>;
-  tick: (key: string) => void;
-  tickable: boolean;
-  by: 'count' | 'value';
-  setBy: (by: 'count' | 'value') => void;
-  setChosen: (key: string) => void;
-}) {
-  return (
-    <Table
-      className="rows rows--values"
-      density="compact"
-      headerRow={
-        <>
-          {tickable && (
-            <TableHead plain>
-              <span className="ui-vh">고르기</span>
-            </TableHead>
-          )}
-          <TableHead plain>견본</TableHead>
-          <TableHead sort={by === 'value' ? 'ascending' : undefined} onSort={() => setBy('value')}>
-            값
-          </TableHead>
-          <TableHead plain>종류</TableHead>
-          <TableHead
-            num
-            sort={by === 'count' ? 'descending' : undefined}
-            onSort={() => setBy('count')}
-          >
-            쓴 횟수
-          </TableHead>
-          <TableHead plain>쓴 곳</TableHead>
-        </>
-      }
-    >
-      {values.map((v) => {
-        const key = keyOf(v);
-        return (
-          <TableRow key={key} selected={v === current} onClick={() => setChosen(key)}>
-            {tickable && (
-              <TableCell onClick={(e) => e.stopPropagation()}>
-                <Checkbox
-                  checked={ticked.has(key)}
-                  onChange={() => tick(key)}
-                  aria-label={`${v.value} 고르기`}
-                />
-              </TableCell>
-            )}
-            <TableCell>
-              <ValueSwatch kind={v.kind} size="s" value={v.value} />
-            </TableCell>
-            <Pick on={() => setChosen(key)} now={v === current}>
-              {v.value}
-            </Pick>
-            <TableCell>{kinds[v.kind]}</TableCell>
-            <TableCell num>{v.where.length}</TableCell>
-            <TableCell>
-              <code>{v.where[0]}</code>
-            </TableCell>
-          </TableRow>
-        );
-      })}
-    </Table>
-  );
-}
 
 const PartRows = ({
   parts,

@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import path from 'node:path';
 import { API_PATH, MCP_PATH, type AiAccess, type ErrorCode } from '../../contracts/operations.ts';
 import { CHECKOUT, CHECKOUT_HEADER } from './checkout.ts';
 import { errorBody, refuse } from './errors.ts';
@@ -8,6 +9,9 @@ import { operations } from './operations/index.ts';
 import { sendPage } from './page.ts';
 import { runOperation } from './operations/registry.ts';
 import type { Program } from './program.ts';
+import { readBytes } from './project/files.ts';
+import { projectFiles } from './project/git.ts';
+import { openProject } from './project/project-list.ts';
 
 /* The program's address (ADR-004): the API for the screen and the MCP server for agents, on 127.0.0.1 only. There is no
    sign-in, so what keeps other web pages out is here: the Host and Origin checks, and JSON bodies only. */
@@ -79,6 +83,8 @@ async function answerApi(
     return send(response, 200, { on: true, port });
   }
   if (request.method === 'GET' && at === '/events') return sendEvents(program, response);
+  if (request.method === 'GET' && at.startsWith('/pages/'))
+    return sendProjectFile(program, at, response);
   const operation = byName.get(at.slice(1));
   if (!operation)
     return send(response, 404, errorBody(refuse('invalid_input', 'No such operation.')));
@@ -94,6 +100,51 @@ async function answerApi(
   } catch (error) {
     const body = errorBody(error);
     send(response, STATUS[body.code] ?? 409, body);
+  }
+}
+
+const TYPES: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.htm': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+};
+
+/** A project's file as it is now, or as it was before a write of create_values_from_code, for 화면 비교
+    (docs/SPEC.md, "API and MCP tools"): only files git tracks under the project's root, and those the write made. */
+async function sendProjectFile(program: Program, at: string, response: ServerResponse) {
+  const [, , id = '', write = '', when = '', ...rest] = at.split('/').map(decodeURIComponent);
+  const file = rest.join('/');
+  try {
+    const project = await openProject(program.projects, id);
+    const { root } = project;
+    // a file the write made is not tracked yet
+    const before = program.writes.before(id, write, file);
+    if (
+      !['before', 'now'].includes(when) ||
+      (before === undefined && !(await projectFiles(root, { tracked: true })).includes(file))
+    )
+      throw refuse('invalid_input', 'No such file of the project.');
+    const bytes = when === 'before' && before !== undefined ? before : readBytes(root, file);
+    if (!bytes) throw refuse('invalid_input', 'No such file of the project.');
+    response.writeHead(200, {
+      'content-type': TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream',
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
+    });
+    response.end(bytes);
+  } catch (error) {
+    const body = errorBody(error);
+    send(response, STATUS[body.code] ?? 404, body);
   }
 }
 

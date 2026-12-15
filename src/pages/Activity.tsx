@@ -3,10 +3,12 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Banner } from '../components/banner/Banner';
+import { Button } from '../components/button/Button';
 import { FirstUseEmpty } from '../components/first-use-empty/FirstUseEmpty';
 import { Table, TableCell, TableHead, TableRow } from '../components/table/Table';
 import { Tag } from '../components/tag/Tag';
 import { api, type ActivityEntry, type OperationName } from '../lib/program/api';
+import { compareWrite, knownWrite } from '../lib/program/compare-target';
 import { getSession } from '../lib/program/session';
 import { useLoad } from '../lib/program/use-load';
 import { ChangedFiles } from './ChangedFiles';
@@ -21,6 +23,8 @@ const operations: Partial<Record<OperationName, string>> = {
   create_design_system: '디자인 시스템 만들기',
   update_design_system: '새 판 받기',
   update_project_map: '대응 파일 저장',
+  create_values_from_code: '코드에서 값 넣기',
+  undo_write: '되돌리기',
 };
 const states: Record<
   ActivityEntry['state'],
@@ -36,7 +40,7 @@ const clock = (iso: string) =>
   new Date(iso).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
 const nameOf = (id: string) => getSession().projects?.find((p) => p.id === id)?.name ?? id;
 
-export default function Activity({ aside }: ScreenProps) {
+export default function Activity({ aside, control }: ScreenProps) {
   const { data, error, again } = useLoad(() => api.list_activity(), 'activity');
   const [chosen, setChosen] = useState<string>();
   useEffect(() => api.events((e) => e.kind !== 'changed' && again()), [again]);
@@ -104,7 +108,30 @@ export default function Activity({ aside }: ScreenProps) {
                 <p className="insp__en">
                   <span className="ui-mono">{entry.subject}</span>
                 </p>
-                <p className="insp__use">{states[entry.state].say}</p>
+                <p className="insp__use">
+                  {entry.operation === 'create_values_from_code' && entry.state === 'written'
+                    ? '파일에 썼습니다. 쓰기 전 모습은 프로그램을 끌 때까지 남아 있습니다.'
+                    : states[entry.state].say}
+                </p>
+                {entry.operation === 'create_values_from_code' && entry.state === 'written' && (
+                  <Button
+                    size="s"
+                    variant="secondary"
+                    onClick={() => {
+                      compareWrite(
+                        knownWrite(entry.id) ?? {
+                          project: entry.project,
+                          id: entry.id,
+                          files: entry.files.map((f) => f.path),
+                          shifts: entry.from_code?.shifts ?? [],
+                        },
+                      );
+                      control.current?.openScreen('from-code');
+                    }}
+                  >
+                    화면 비교
+                  </Button>
+                )}
               </header>
               <div className="screen__part">
                 {entry.files.length ? (

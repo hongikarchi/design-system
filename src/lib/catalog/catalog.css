@@ -1908,13 +1908,6 @@ html[data-print] .rail {
 .screen__part {
   padding: 0 var(--space-4);
 }
-.screen__entry {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-3) 0;
-  border-top: var(--line-hair) solid var(--color-line-2);
-}
 
 /* ---------- a phone: one region at a time ----------
    Below --screen-pc-from (a media query cannot read a role; app-frame writes it the same way) the canvas takes the
@@ -2009,4 +2002,111 @@ html[data-print] .rail {
 .screen__settings {
   max-width: 46rem;
   gap: var(--space-4);
+}
+
+/* ---------- building a design system back from code (docs/SPEC.md, "개요", "코드에서 찾기", "화면 비교") ---------- */
+
+/* the ways into a project with no design system: one recommended, the others under it */
+.screen__start {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 46rem;
+  padding-top: var(--space-3);
+}
+.screen__title {
+  font-size: var(--type-title);
+  font-weight: 600;
+}
+.screen__box {
+  padding: var(--space-1) var(--space-4);
+  background: var(--color-surface);
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-m);
+}
+.screen__kind-row,
+.screen__way {
+  display: grid;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 2.75rem;
+  padding: var(--space-2) 0;
+}
+.screen__kind-row {
+  grid-template-columns: 6rem minmax(0, 1fr) auto;
+  font-variant-numeric: tabular-nums;
+}
+.screen__way {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: var(--space-3) 0;
+}
+:is(.screen__kind-row, .screen__way) + :is(.screen__kind-row, .screen__way) {
+  border-top: var(--line-hair) solid var(--color-line);
+}
+.screen__value {
+  flex-wrap: wrap;
+}
+/* a name field inside a row keeps the row's height */
+.rows--values .ui-text-field input {
+  min-height: 0;
+  height: 1.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+}
+.rows--values td:has(.ui-text-field) {
+  width: 14rem;
+}
+.screen__head .screen__acts,
+.screen__acts {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.screen__split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.screen__near {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+}
+.screen__near + .screen__near {
+  border-top: var(--line-hair) solid var(--color-line);
+}
+/* 화면 비교: before and after side by side */
+.screen__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.screen__pair figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+}
+.screen__shot {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-s);
+}
+.screen__shot iframe {
+  display: block;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.screen__shot i {
+  position: absolute;
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+  pointer-events: none;
 }

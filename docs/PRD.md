@@ -32,7 +32,7 @@ One item per promised feature. Other documents name an item by its bold word.
 - **Add a part.** Success when a part from a preset is added to a project in one action, and the project's own check passes.
 - **Apply a preset.** Success when the office preset is applied to an empty project in one action, and the project's own check passes without a hand edit.
 - **Update from a preset.** Success when a project that took an earlier version of a preset gets the newer one in one action: what the project did not change is new, what it changed is as it was and is shown, and the project's own check passes.
-- **Build back.** Success when, for a repository with no design system, at least 9 in 10 of the colours and type sizes used in its code are found and offered as the start of its design system.
+- **Build back.** Success when, for a repository with no design system, at least 9 in 10 of the colours and type sizes used in its code are found and offered as the start of its design system, near-identical ones together and each with a suggested name; and when the values a person chooses are put in and the code changed to use them in one confirmation, after which the project's pages look as they did, but for the places the person chose to merge, which were shown before the write.
 - **Figma.** Success when a value changed in the program shows in the project's code and in its Figma file the same way, with nothing copied by hand.
 - **Agents.** Success when an agent in Claude does everything a person does in the program (change a value, add a part, apply a preset) through the program, and every change is shown to the user before it is written.
 - **Install.** Success when the program installs and runs on Windows and on macOS.

@@ -97,6 +97,7 @@ function plan(fast: boolean, only: System | undefined): [string, string[], Ok][]
     ]);
   add(null, 'open project presses', [...NODE, `${CHECK}/program-drive.ts`]);
   add(null, 'a real folder through the server', [...NODE, `${CHECK}/server-drive.ts`]);
+  add(null, 'values from code keep the look', [...NODE, `${CHECK}/from-code-look.ts`]);
   add('ui', 'app frame sticky header 1440, 390', [...NODE, `${CHECK}/frame-sticky.ts`]);
   add('ui', 'typed fields 16px under touch', [...NODE, `${CHECK}/touch-fields.ts`]);
   add('drawing', 'drawing marks per property', [...NODE, `${CHECK}/draw-props-probe.ts`]);
