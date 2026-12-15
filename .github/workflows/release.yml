@@ -122,6 +122,16 @@ jobs:
           done
           cat words.txt
           grep -q Button words.txt
+          # the window closed as with ⌘W: the program stays in the menu bar and agents still reach it. Pressing a key
+          # needs System Events, which a runner may not allow; then this is said and not checked.
+          if osascript -e 'tell application "Design System" to activate' -e 'delay 1' -e 'tell application "System Events" to keystroke "w" using command down'; then
+            sleep 3
+            pgrep -f 'MacOS/DesignSystem' > /dev/null
+            curl -sf -X POST -H 'content-type: application/json' -d '{}' "$api/list_projects" > /dev/null
+            echo "closed the window: still running and answering"
+          else
+            echo "NOT CHECKED: closing the window, System Events may not press keys here"
+          fi
           osascript -e 'tell application "Design System" to quit'
           # the window's own process ends a moment after its server: both are waited for, and the time is told
           SECONDS=0

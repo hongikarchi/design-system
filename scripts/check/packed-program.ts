@@ -1,6 +1,6 @@
 // Opens the packed Windows program as a person does and drives its window: the page, a project linked through the
-// system's folder dialog, a value written, a second start, a taken port, an end that leaves nothing running, also when
-// the window is killed. Ports and settings are the check's own, so that the person's program is not touched.
+// system's folder dialog, a value written, a second start, 설정's start with Windows, a window closed into the tray, a
+// taken port, an end that leaves nothing running, also when the window is killed. Ports and settings are the check's own, so that the person's program is not touched.
 //
 //   node scripts/program/build-windows.ts
 //   node scripts/check/packed-program.ts [<DesignSystem.exe>] [--shots]
@@ -255,10 +255,59 @@ try {
   ok(await until(() => second.exitCode !== null, 15000), 'a second start ends at once');
   ok(running().filter((one) => one === 'DesignSystem.exe').length === 1, 'and one program runs');
 
-  // closed as by the window's cross
+  // 설정: what the window says of itself, and the start with Windows, on and off
+  const said = (await page.evaluate(`new Promise((done) => {
+    const take = (e) => e.data?.type === 'state' && (chrome.webview.removeEventListener('message', take), done(e.data));
+    chrome.webview.addEventListener('message', take);
+    chrome.webview.postMessage('state');
+  })`)) as { version: string; update: string; autostart: boolean };
+  ok(
+    /^\d+\.\d+\.\d+$/.test(said.version) && said.autostart === false,
+    `설정 reads the window: ${JSON.stringify(said)}`,
+  );
+  const run = () =>
+    powershell(
+      `(Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' -EA SilentlyContinue).PSObject.Properties | Where-Object { $_.Name -like 'DesignSystem-*' } | ForEach-Object { $_.Value }`,
+    );
+  await page.evaluate(`chrome.webview.postMessage('autostart-on')`);
+  ok(
+    await until(() => run().includes('--background')),
+    'PC를 켤 때 같이 켜기 writes its start: ' + run(),
+  );
+  const background = open('--background');
+  ok(
+    await until(() => background.exitCode !== null, 15000),
+    'which, with the program running, starts nothing',
+  );
+  await page.evaluate(`chrome.webview.postMessage('autostart-off')`);
+  ok(await until(() => !run()), 'and off takes it away');
+
+  // closed as by the window's cross: it stays in the tray, and agents still reach it
   await browser.close();
+  powershell(`
+    Add-Type -Namespace Win -Name Close -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr w, int m, IntPtr a, IntPtr b);'
+    $w = (Get-Process -Id ${program.pid}).MainWindowHandle
+    [void][Win.Close]::PostMessage($w, 0x0112, [IntPtr]0xF060, [IntPtr]::Zero)
+  `);
+  ok(
+    await until(async () => {
+      if (
+        program.exitCode !== null ||
+        powershell(`(Get-Process -Id ${program.pid}).MainWindowHandle`) !== '0'
+      )
+        return false;
+      return (
+        await fetch(`http://127.0.0.1:${port}/api/v1/list_projects`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: '{}',
+        }).catch(() => null)
+      )?.ok;
+    }, 20000),
+    'closing the window keeps the program, and agents reach it',
+  );
   open('--quit');
-  ok(await until(() => program.exitCode !== null, 20000), 'closing the window ends the program');
+  ok(await until(() => program.exitCode !== null, 20000), "its tray menu's 끝내기 ends it");
   ok(
     await until(() => !running().length, 20000),
     'and leaves nothing running: ' + running().join(', '),
@@ -292,6 +341,10 @@ try {
     for (const one of fs.readdirSync(logs))
       console.log(fs.readFileSync(path.join(logs, one), 'utf8'));
 } finally {
+  // the check's own start with Windows never outlives it
+  powershell(
+    "Get-Item 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' | ForEach-Object { $_.GetValueNames() } | Where-Object { $_ -like 'DesignSystem-*' } | ForEach-Object { Remove-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' -Name $_ }",
+  );
   open('--quit');
   await until(() => !running().length, 20000);
   fs.rmSync(temp, { recursive: true, force: true, maxRetries: 20, retryDelay: 300 });

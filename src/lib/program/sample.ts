@@ -792,6 +792,40 @@ const create_design_system = write<{ project: string; preset?: string }>(
   },
 );
 
+/* the projects whose own files name the program: the first one from the start */
+const aiLinked = new Set(['office-site']);
+const connect_ai = write<{ project: string }>('connect_ai', ({ project }) => {
+  const p = projectOf(project);
+  const added = (path: string, lines: string[]): DiffFile => ({
+    path,
+    change: 'added',
+    lines: lines.map((text, i) => ({ kind: 'add', new: i + 1, text })),
+  });
+  return {
+    subject: '.mcp.json',
+    names: [],
+    files: aiLinked.has(p.id)
+      ? []
+      : [
+          added('.mcp.json', [
+            '{',
+            '  "mcpServers": {',
+            '    "design-system": {',
+            '      "type": "http",',
+            '      "url": "http://127.0.0.1:47180/mcp"',
+            '    }',
+            '  }',
+            '}',
+          ]),
+          added('.codex/config.toml', [
+            '[mcp_servers.design-system]',
+            'url = "http://127.0.0.1:47180/mcp"',
+          ]),
+        ],
+    apply: () => void aiLinked.add(p.id),
+  };
+});
+
 const noMap = () => Object.fromEntries(mapKinds.map((k) => [k, {}])) as MapEntries;
 const update_project_map = write<{ project: string; map: Partial<MapEntries> }>(
   'update_project_map',
@@ -1000,6 +1034,21 @@ export const sampleApi: Api = {
       }))
       .filter((c) => c.variables.length);
   },
+  async get_ai_connection() {
+    return {
+      claude: { installed: true, skill: true },
+      codex: { installed: true, skill: !is('bare') },
+      projects: projects
+        .filter((p) => !p.missing)
+        .map((p) => ({
+          id: p.id,
+          name: p.name,
+          claude: aiLinked.has(p.id),
+          codex: aiLinked.has(p.id),
+        })),
+    };
+  },
+  connect_ai,
   async list_activity(input) {
     return activity
       .filter((e) => !input?.project || e.project === input.project)

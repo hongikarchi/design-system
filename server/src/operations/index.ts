@@ -17,6 +17,7 @@ import {
   listProjects,
   updateProjectMap,
 } from './projects.ts';
+import { connectAi, getAiConnection } from './ai.ts';
 import { getFigmaVariables } from './figma.ts';
 import type { Operation } from './registry.ts';
 import { createValue, deleteValue, listValues, updateValue } from './values.ts';
@@ -42,6 +43,8 @@ export const operations: Operation[] = [
   createDesignSystem,
   updateDesignSystem,
   getFigmaVariables,
+  getAiConnection,
+  connectAi,
   listActivity,
   getPreview,
 ];

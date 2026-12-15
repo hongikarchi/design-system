@@ -11,11 +11,14 @@ import LinkProject from './LinkProject';
 import ProgramScreen from './ProgramScreen';
 import UnlinkProject from './UnlinkProject';
 import './catalog.css';
+// after catalog.css: its parts' stylesheets are then in the catalogue's order already
+import Settings from './Settings';
 import '../lib/catalog/registry';
 import { startCatalog } from '../lib/catalog/catalog';
 import type { Ask, CatalogControl, ScreenId } from '../lib/catalog/project-view';
 import { setBrandDir } from '../lib/catalog/layout/sample';
 import { getSession, subscribe } from '../lib/program/session';
+import { onOpenSettings } from '../lib/program/shell';
 
 document.documentElement.dataset.theme = 'default';
 document.title = 'UI 시스템';
@@ -59,6 +62,8 @@ export default function Catalog() {
     setBrandDir(import.meta.env.BASE_URL + 'images/brand/');
     control.current = startCatalog({ ask, show: setScreen }) ?? control.current;
   }, [ask]);
+  /* 설정 in the window's tray menu */
+  useEffect(() => onOpenSettings(() => control.current?.openScreen('settings')), []);
   /* views on the left, the canvas in the middle, the selected element's properties and the values on the right */
   return (
     <>
@@ -82,15 +87,19 @@ export default function Catalog() {
             </Banner>
           )}
           <div className="screen" id="screen" hidden>
-            {session.open && (
-              <ProgramScreen
-                key={session.open.project.id}
-                open={session.open}
-                screen={screen}
-                control={control}
-                ask={ask}
-                aside={aside}
-              />
+            {screen === 'settings' ? (
+              <Settings ask={ask} />
+            ) : (
+              session.open && (
+                <ProgramScreen
+                  key={session.open.project.id}
+                  open={session.open}
+                  screen={screen}
+                  control={control}
+                  ask={ask}
+                  aside={aside}
+                />
+              )
             )}
           </div>
           <div className="sheet" id="sheet"></div>

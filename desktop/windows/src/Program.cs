@@ -19,12 +19,16 @@ namespace DesignSystem.Desktop
         private static int Main(string[] args)
         {
             // Installing, updating and removing call the program with arguments of their own; it then ends here.
-            VelopackApp.Build().Run();
+            // removing it takes its start with Windows away too
+            VelopackApp.Build().OnBeforeUninstallFastCallback(v => Startup.Remove()).Run();
             bool quit = Array.IndexOf(args, "--quit") >= 0;
+            bool background = Array.IndexOf(args, Startup.Background) >= 0;
             using (var one = new Mutex(true, Name, out bool first))
             {
                 if (!first)
                 {
+                    // a start with Windows finds it running already: nothing to show
+                    if (background) return 0;
                     // It runs already: its window comes to the front, or it is asked to end.
                     try
                     {
@@ -41,13 +45,14 @@ namespace DesignSystem.Desktop
                 Application.SetCompatibleTextRenderingDefault(false);
                 using (var show = new EventWaitHandle(false, EventResetMode.AutoReset, ShowName))
                 using (var end = new EventWaitHandle(false, EventResetMode.AutoReset, QuitName))
-                using (var form = new ShellForm())
+                using (var form = new ShellForm(background))
                 {
                     // the window's handle is made here, so that a signal can reach it before it shows
                     _ = form.Handle;
                     On(show, form, form.ComeForward);
-                    On(end, form, form.Close);
-                    Application.Run(form);
+                    On(end, form, form.Quit);
+                    if (background) Application.Run();
+                    else Application.Run(form);
                 }
                 GC.KeepAlive(one);
                 return 0;
@@ -75,6 +80,19 @@ namespace DesignSystem.Desktop
         /// <summary>Where this program lies: in an installation, the folder an update replaces.</summary>
         public static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;
 
+        public static readonly string DefaultData =
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "design-system");
+
+        /// <summary>What starts the program: in an installation the launcher beside it, which an update leaves where it is.</summary>
+        public static string Launcher
+        {
+            get
+            {
+                string beside = Path.Combine(Path.GetDirectoryName(Root.TrimEnd('\\')) ?? Root, "Design System.exe");
+                return File.Exists(beside) ? beside : Application.ExecutablePath;
+            }
+        }
+
         /// <summary>
         /// The person's own settings, the folder the server uses too (server/src/main.ts). Installing, updating and
         /// removing the program leave it alone: the installation is %LOCALAPPDATA%\DesignSystem.App.
@@ -82,7 +100,7 @@ namespace DesignSystem.Desktop
         public static readonly string Data =
             Environment.GetEnvironmentVariable("DESIGN_SYSTEM_DATA") is string custom && custom.Length > 0
                 ? Path.GetFullPath(custom)
-                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "design-system");
+                : DefaultData;
 
         public static readonly string Server = Path.Combine(Root, "program", "design-system-server.exe");
 

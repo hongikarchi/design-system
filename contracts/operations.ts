@@ -408,6 +408,10 @@ export interface Operations {
   get_figma_variables(input: { project: string }): Promise<FigmaCollection[]>;
   list_activity(input?: { project?: string }): Promise<ActivityEntry[]>;
   /** `preview` is the id of a preview or of an entry of `list_activity`; `from` the `next` of the page before. */
+  /** What reaches the program from the AI tools on this PC, and which linked projects name it in their own files. */
+  get_ai_connection(): Promise<AiConnection>;
+  /** Names the program in a project's `.mcp.json` and `.codex/config.toml`, at the top of its repository. */
+  connect_ai: Write<{ project: string }>;
   get_preview(input: {
     project: string;
     preview: string;
@@ -416,6 +420,19 @@ export interface Operations {
   }): Promise<PreviewPage>;
 }
 export type OperationName = keyof Operations;
+
+/** One AI tool on this PC: whether it is there, and whether the program's skill is installed for it. */
+export interface AiTool {
+  installed: boolean;
+  skill: boolean;
+}
+/** `get_ai_connection`. Registering a tool is AccountSwitch's (its issue #237); the program only reads. */
+export interface AiConnection {
+  claude: AiTool;
+  codex: AiTool;
+  /** Per linked project: whether the files at the top of its repository name the program, for each tool. */
+  projects: { id: string; name: string; claude: boolean; codex: boolean }[];
+}
 
 /** `why` says why it is off: another program has the port, or the program's server does not run. */
 export interface AiAccess {

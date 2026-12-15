@@ -37,3 +37,51 @@ export function pickFolder(): Promise<string | null> {
     (windows ?? mac)!.postMessage('pick-folder');
   });
 }
+
+/** What the window says of itself: its version, its update, whether it starts with the computer. */
+export interface ShellState {
+  version: string;
+  /** `ready`: a newer one is fetched and waits; `unavailable`: a copy that is not installed has none. On macOS the
+      updates are Sparkle's, which says nothing before it is asked: `ask`. */
+  update: 'checking' | 'current' | 'ready' | 'unavailable' | 'error' | 'ask';
+  available: string | null;
+  autostart: boolean;
+}
+
+/** Sends the window one thing to do; its answer, and any later change, comes as a `state`. */
+function tell(message: string): void {
+  (shell().chrome?.webview ?? shell().webkit?.messageHandlers?.shell)?.postMessage(message);
+}
+
+/** Listens to what the window says of itself; asks for it at once. Gives what stops listening. */
+export function shellState(listen: (state: ShellState) => void): () => void {
+  const windows = shell().chrome?.webview;
+  const take = (e: Event) => {
+    const answer = (e as MessageEvent).data as ({ type?: string } & ShellState) | null;
+    if (answer?.type === 'state') listen(answer);
+  };
+  if (windows) windows.addEventListener('message', take);
+  else window.addEventListener('shell', take);
+  tell('state');
+  return () => {
+    windows?.removeEventListener('message', take);
+    window.removeEventListener('shell', take);
+  };
+}
+export const updateNow = () => tell('update-now');
+export const setAutostart = (on: boolean) => tell(on ? 'autostart-on' : 'autostart-off');
+export const openAccountSwitch = () => tell('open-accountswitch');
+
+/** The window's tray menu asks for the settings: the page opens that screen. */
+export function onOpenSettings(open: () => void): () => void {
+  const windows = shell().chrome?.webview;
+  const take = (e: Event) => {
+    if (((e as MessageEvent).data as { type?: string } | null)?.type === 'open-settings') open();
+  };
+  if (windows) windows.addEventListener('message', take);
+  else window.addEventListener('shell', take);
+  return () => {
+    windows?.removeEventListener('message', take);
+    window.removeEventListener('shell', take);
+  };
+}
