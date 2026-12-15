@@ -38,6 +38,9 @@ export interface KeyPlan {
   north: number;
   /** left out, the largest round scale that leaves room for the marks round the building */
   scale?: number;
+  /** what the map shows, as the office's drawing set gives it: a window on the plan [x0, x1, y0, y1], its middle in
+      the map's middle, at `scale` (left out, the scale that fills the map with it); what runs past is cut off */
+  seen?: [number, number, number, number];
 }
 /** What the sheet shows. look: the direction one looks in, as a vector in the plan. */
 export type Looking =
@@ -131,15 +134,19 @@ const draw = (
     x * Math.cos(a) + y * Math.sin(a),
     x * Math.sin(a) - y * Math.cos(a),
   ];
-  const outline = plan.building.flat().map(way);
+  const sn = plan.seen;
+  const outline = sn
+    ? [way([sn[0], sn[2]]), way([sn[1], sn[3]])]
+    : plan.building.flat().map(way);
   const [[ax, bx], [ay, by]] = [span(outline, [1, 0]), span(outline, [0, 1])];
   const [mx, my] = [(ax + bx) / 2, (ay + by) / 2];
   const site = (plan.site ?? []).map(way);
   const fits = (s: number): boolean =>
-    (bx - ax) / s + 2 * PAD <= w + 0.01 &&
-    (by - ay) / s + 2 * PAD <= h + 0.01 &&
-    site.every(([x, y]) => Math.abs(x - mx) / s <= w / 2 - 1 && Math.abs(y - my) / s <= h / 2 - 1);
-  const scale = plan.scale ?? SCALES.find(fits);
+    !!sn ||
+    ((bx - ax) / s + 2 * PAD <= w + 0.01 &&
+      (by - ay) / s + 2 * PAD <= h + 0.01 &&
+      site.every(([x, y]) => Math.abs(x - mx) / s <= w / 2 - 1 && Math.abs(y - my) / s <= h / 2 - 1));
+  const scale = plan.scale ?? (sn ? Math.max((bx - ax) / w, (by - ay) / h) : SCALES.find(fits));
   if (!scale || !fits(scale))
     throw new Error(
       scale
