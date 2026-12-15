@@ -31,8 +31,10 @@ export interface DimensionOptions {
   past: number;
   /** the figures, mm in the building, printed without a comma; one per space */
   values: number[];
+  /** how far each figure moves along the line, paper mm, where its space is too small (the office drawing set's `put`) */
+  put?: number[];
 }
-const dimension = (at: number[], { line, from, past, values }: DimensionOptions): string =>
+const dimension = (at: number[], { line, from, past, values, put = [] }: DimensionOptions): string =>
   `<path class="draw-dimension__ext" d="${at.map((x) => `M${f(x)} ${f(from)}V${f(line + past)}`).join('')}"/>` +
   `<path class="draw-dimension__line" d="M${f(at[0]!)} ${f(line)}H${f(at.at(-1)!)}"/>` +
   at
@@ -42,7 +44,9 @@ const dimension = (at: number[], { line, from, past, values }: DimensionOptions)
     )
     .join('') +
   values
-    .map((v, i) => tx('draw-dimension__text', (at[i]! + at[i + 1]!) / 2, line, Math.round(v), MID))
+    .map((v, i) =>
+      tx('draw-dimension__text', (at[i]! + at[i + 1]!) / 2 + (put[i] ?? 0), line, Math.round(v), MID),
+    )
     .join('');
 const vertical = (svg: string, x: number): string =>
   `<g transform="translate(${f(x)} 0) rotate(-90)">${svg}</g>`;
