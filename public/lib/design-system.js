@@ -29376,6 +29376,11 @@
 			300,
 			400
 		],
+		/** a pattern's scale goes with the drawing's, so its spacing on the paper is the same at every scale (user, 2026-12-15) */
+		patternScale: {
+			base: 100,
+			rule: "a pattern's scale in `patterns` is its value at 1/base; at 1/n multiply by n/base"
+		},
 		/** text heights by layer: a word's height on the paper (mm) up to `upTo` goes on `layer` at `height` */
 		textSizesUnit: "upTo: the height of a figure or capital on the paper, mm (the em is that / 0.80); height: model mm at 1/100",
 		textSizes: [
@@ -30011,8 +30016,7 @@
 		hatch: [{
 			object: "hatch",
 			layer: "A-HATCH-earth",
-			patterns: { earth: EARTH },
-			missing: ["patterns.scale"]
+			patterns: { earth: EARTH }
 		}],
 		material: [{
 			object: "hatch",
@@ -30124,8 +30128,7 @@
 						line: "BATTING"
 					}
 				]
-			},
-			missing: ["patterns.scale"]
+			}
 		}]
 	};
 	// src/lib/drawing/topics/index.ts

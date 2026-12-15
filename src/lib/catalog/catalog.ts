@@ -914,7 +914,6 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     attributes: '속성',
     'attributes.tag': '속성 이름',
     insert: '놓는 방법',
-    'patterns.scale': '축척마다 다른 해치 크기',
   };
   const cadHTML = (it: Item) =>
     ((it.cad || []) as any[])

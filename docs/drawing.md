@@ -52,7 +52,7 @@ Every part that is a block or a styled object in the office's CAD files carries 
 - **Read from the office's files** (2026-12-15, #320): the tags of the office's blocks and the hatches from its 일반사항 DWG, the layers `steel`, `T-Steel` and `A-DOOR-plan` from a working x-plan, their width on paper from its plot style. `LEVEL-PL` has the tag FL on both attributes, so it is filled by order; the delivered set writes SL below and FL above.
 - **The callout is a block of ours**, `상세기호` (user, 2026-12-15, #320): the 일반사항 DWG and the delivered set draw it loose; its look is theirs. Its range and leader are plain lines outside the block (`lines`).
 - **Hatches by scale:** `patterns` is the office's table "축척별 재료 표기". It names 1/10 and larger, 1/20 and 1/30, up to 1/50, and 1/100 and smaller; a scale between is not in it. `fills` are the greys of the writer the user accepted.
-- **Still missing:** how a pattern's scale changes with the drawing's scale. The table gives one value and no rule, and the delivered details follow none.
+- **A pattern's scale follows the drawing's** (user, 2026-12-15): the table's value holds at 1/100, twice that at 1/200, half at 1/50, so the spacing on the paper is the same at every scale (`standard.patternScale`). Nothing is missing now.
 - Sheets, xrefs and the delivered folder are in `cadStandard.delivery`; which building part lies on which layer is the drawing's own (a project's), not a part's.
 
 ## On pages
