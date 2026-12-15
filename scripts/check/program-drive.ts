@@ -360,13 +360,34 @@ const at = (hash: string, sample = '', w = 1600) =>
   open(w, 900, `${sample ? `?sample=${sample}` : ''}#${hash}`);
 page = await open(1600, 900);
 await ok(
-  async () => (await page.locator('[data-screen-go]:visible').count()) === 0,
-  'no project: the rail has only what the catalogue has',
+  async () => (await page.locator('[data-screen-go]:visible').count()) === 1,
+  'no project: the rail has what the catalogue has, and 설정',
 );
 page = await at('project=office-site');
 await ok(
-  async () => (await page.locator('[data-screen-go]:visible').count()) === 4,
-  'a project: four screens more',
+  async () => (await page.locator('[data-screen-go]:visible').count()) === 5,
+  'a project: four screens more, and 설정',
+);
+await rail('settings');
+await ok(
+  async () => /준비됨[\s\S]*사무실 웹사이트[\s\S]*연결됨/.test(await screen()),
+  '설정 says what reaches the program, and which projects name it',
+);
+await page
+  .locator('.screen li', { hasText: '공모전 제출 페이지' })
+  .getByRole('button', { name: 'AI 연결하기' })
+  .click();
+await ok(
+  async () => (await dialog(page).innerText()).includes('[mcp_servers.design-system]'),
+  'AI 연결하기 shows the two files first',
+);
+await page.click('[data-write]');
+await ok(
+  async () =>
+    (await page.locator('.screen li', { hasText: '공모전 제출 페이지' }).innerText()).includes(
+      '연결됨',
+    ),
+  'and once they are written the project is connected',
 );
 await rail('from-code');
 await ok(

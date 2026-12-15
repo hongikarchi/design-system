@@ -9,9 +9,10 @@ import AddValue from './AddValue';
 import ChangeDialog from './ChangeDialog';
 import LinkProject from './LinkProject';
 import ProgramScreen from './ProgramScreen';
-import Settings from './Settings';
 import UnlinkProject from './UnlinkProject';
 import './catalog.css';
+// after catalog.css: its parts' stylesheets are then in the catalogue's order already
+import Settings from './Settings';
 import '../lib/catalog/registry';
 import { startCatalog } from '../lib/catalog/catalog';
 import type { Ask, CatalogControl, ScreenId } from '../lib/catalog/project-view';

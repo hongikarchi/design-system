@@ -91,8 +91,9 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     /* the open project; null is the catalogue alone */
     project: params.get('project') || null,
     /* the screen in the middle in place of the cards */
-    screen: ((params.get('project') || params.get('screen') === 'settings') &&
-      screens.find((x) => x.id === params.get('screen'))?.id) as ScreenId | null,
+    screen: ((params.get('project') || params.get('screen') === 'settings'
+      ? screens.find((x) => x.id === params.get('screen'))?.id
+      : null) ?? null) as ScreenId | null,
     sel: null as string | null,
     /* in an open project: the chosen value, or the chosen part that only the project has */
     val: null as string | null,
