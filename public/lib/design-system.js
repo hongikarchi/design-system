@@ -26641,15 +26641,24 @@
 	var { attrs: attrs$3 } = UI;
 	var D$3 = UI.draw;
 	var f$4 = D$3.f;
-	/** Whose sheet it is: the name in DRAWN BY, the mark in the first cell, on light and on dark paper, and the office's
-	web address and address in the cell under it, as the office's drawing set writes them. This public repository
-	leaves web and address empty: a page sets them. Another office sets its own: Object.assign(UI.draw.office, {...}). */
+	/** Whose sheet it is, in one place: the name in DRAWN BY; the mark of screens and boards (ink, white); the mark of the
+	title strip, the one the office's drawing set draws there (sheetInk, sheetWhite); and the office's web address and
+	address in the cell under it (the user's choice, 2026-12-15, issue #318, knowing the repository is public). Another
+	office, or a project, sets its own: Object.assign(UI.draw.office, {...}). */
 	D$3.office = {
 		name: "삶것",
 		ink: "/images/brand/mark-ink.png",
 		white: "/images/brand/mark-white.png",
-		web: "",
-		address: []
+		sheetInk: "/images/brand/sheet-mark-ink.svg",
+		sheetWhite: "/images/brand/sheet-mark-white.svg",
+		web: "www.lifethings.in",
+		address: [
+			"서울특별시 강남구",
+			"도산대로25길 36 2층",
+			"2nd floor, 36,",
+			"Dosan-daero 25-gil,",
+			"Gangnam-gu, Seoul"
+		]
 	};
 	var PAPER = {
 		a3: [420, 297],
@@ -26703,9 +26712,9 @@
 	};
 	var MARK_BOX = [
 		1.48,
-		1.65,
-		42.32,
-		20.24
+		1.649,
+		42.321,
+		20.235
 	];
 	var REVISIONS = 7;
 	var stripCells = (x, y0, y1) => {
@@ -26839,8 +26848,13 @@
 	var blockBody = (cells, mode, cls, p, own = {}, noteRows = NOTES) => cells.map(([x, y, w, h, k]) => {
 		const cell = `<path class="${cls}__cell" d="${D$3.rect(f$4(x), f$4(y), f$4(w), f$4(h))}"/>`;
 		if (k === "mark") {
-			const src = p.theme === "deck-dark" ? D$3.office.white : D$3.office.ink;
-			const [mx, my, mw, mh] = MARK_BOX;
+			const src = p.theme === "deck-dark" ? D$3.office.sheetWhite : D$3.office.sheetInk;
+			const [mx, my, mw, mh] = w >= MARK_BOX[0] + MARK_BOX[2] ? MARK_BOX : [
+				1,
+				1,
+				w - 2,
+				h - 2
+			];
 			return cell + (p.mark === "empty" ? "" : `<image class="${cls}__mark" href="${src}" x="${f$4(x + mx)}" y="${f$4(y + my)}" width="${f$4(mw)}" height="${f$4(mh)}" preserveAspectRatio="xMinYMid meet"/>`);
 		}
 		if (k === "office") return cell + (D$3.office.web ? `<text class="draw-tx ${cls}__web" x="${f$4(x + 1)}" y="${f$4(y + 3)}">${D$3.office.web}</text>` : "") + D$3.office.address.map((s, i) => `<text class="draw-tx ${cls}__address" x="${f$4(x + 23.4)}" y="${f$4(y + 3 + 2.7 * i)}">${s}</text>`).join("");

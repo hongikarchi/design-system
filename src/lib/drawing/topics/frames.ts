@@ -16,15 +16,24 @@ const { attrs } = UI;
 const D = UI.draw;
 const f = D.f;
 
-/** Whose sheet it is: the name in DRAWN BY, the mark in the first cell, on light and on dark paper, and the office's
-    web address and address in the cell under it, as the office's drawing set writes them. This public repository
-    leaves web and address empty: a page sets them. Another office sets its own: Object.assign(UI.draw.office, {...}). */
+/** Whose sheet it is, in one place: the name in DRAWN BY; the mark of screens and boards (ink, white); the mark of the
+    title strip, the one the office's drawing set draws there (sheetInk, sheetWhite); and the office's web address and
+    address in the cell under it (the user's choice, 2026-12-15, issue #318, knowing the repository is public). Another
+    office, or a project, sets its own: Object.assign(UI.draw.office, {...}). */
 D.office = {
   name: '삶것',
   ink: '/images/brand/mark-ink.png',
   white: '/images/brand/mark-white.png',
-  web: '',
-  address: [] as string[],
+  sheetInk: '/images/brand/sheet-mark-ink.svg',
+  sheetWhite: '/images/brand/sheet-mark-white.svg',
+  web: 'www.lifethings.in',
+  address: [
+    '서울특별시 강남구',
+    '도산대로25길 36 2층',
+    '2nd floor, 36,',
+    'Dosan-daero 25-gil,',
+    'Gangnam-gu, Seoul',
+  ] as string[],
 };
 
 /* ---------- sheet geometry, paper mm ---------- */
@@ -70,7 +79,7 @@ const AT = {
   project: [9.0, 14.4],
   note: 7.4,
 };
-const MARK_BOX = [1.48, 1.65, 42.32, 20.24];
+const MARK_BOX = [1.48, 1.649, 42.321, 20.235];
 type Cell = [x: number, y: number, w: number, h: number, key: string];
 const REVISIONS = 7;
 
@@ -125,8 +134,11 @@ const blockBody = (
     .map(([x, y, w, h, k]) => {
       const cell = `<path class="${cls}__cell" d="${D.rect(f(x), f(y), f(w), f(h))}"/>`;
       if (k === 'mark') {
-        const src = p.theme === 'deck-dark' ? D.office.white : D.office.ink;
-        const [mx, my, mw, mh] = MARK_BOX as [number, number, number, number];
+        const src = p.theme === 'deck-dark' ? D.office.sheetWhite : D.office.sheetInk;
+        /* the drawing set's box in a strip as wide as its; in a narrower cell (the band) the mark fills the cell */
+        const [mx, my, mw, mh] = (
+          w >= MARK_BOX[0]! + MARK_BOX[2]! ? MARK_BOX : [1, 1, w - 2, h - 2]
+        ) as [number, number, number, number];
         return (
           cell +
           (p.mark === 'empty'

@@ -84,7 +84,13 @@ export function setBrandDir(dir: string): void {
   if (!b) return;
   b.ink = dir + 'mark-ink.png';
   b.white = dir + 'mark-white.png';
-  if (UI.draw?.office) Object.assign(UI.draw.office, { ink: b.ink, white: b.white });
+  if (UI.draw?.office)
+    Object.assign(UI.draw.office, {
+      ink: b.ink,
+      white: b.white,
+      sheetInk: dir + 'sheet-mark-ink.svg',
+      sheetWhite: dir + 'sheet-mark-white.svg',
+    });
 }
 
 /* a page of a passing template: it is put in the registry for the one call and taken out again */
