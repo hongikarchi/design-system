@@ -11,6 +11,12 @@ namespace DesignSystem.Desktop
     /// </summary>
     internal sealed class Updater
     {
+        /// <summary>checking, current, ready, unavailable (not an installation) or error, as 설정 says it.</summary>
+        public string State { get; private set; } = "current";
+        public string Available => ready?.Version?.ToString();
+        /// <summary>The state changed. Comes on another thread.</summary>
+        public event Action Changed;
+
         private const string Releases = "https://github.com/hongikarchi/design-system";
         private readonly UpdateManager manager;
         private VelopackAsset ready;
@@ -24,31 +30,54 @@ namespace DesignSystem.Desktop
                 var found = string.IsNullOrWhiteSpace(trial)
                     ? new UpdateManager(new GithubSource(Releases, null, false))
                     : new UpdateManager(trial);
-                if (!found.IsInstalled) return;
+                if (!found.IsInstalled)
+                {
+                    State = "unavailable";
+                    return;
+                }
                 manager = found;
                 ready = found.UpdatePendingRestart;
+                if (ready != null) State = "ready";
             }
             catch (Exception)
             {
-                /* Not an installation: there is nothing to update. */
+                State = "unavailable"; // not an installation: there is nothing to update
             }
         }
 
         /// <summary>Looks for a newer version and fetches it. Without a connection or a release nothing happens.</summary>
         public async Task Check()
         {
-            if (manager == null) return;
+            if (manager == null || ready != null) return;
+            Set("checking");
             try
             {
                 var newer = await manager.CheckForUpdatesAsync().ConfigureAwait(false);
-                if (newer == null) return;
+                if (newer == null)
+                {
+                    Set("current");
+                    return;
+                }
                 await manager.DownloadUpdatesAsync(newer).ConfigureAwait(false);
                 ready = newer.TargetFullRelease;
+                Set("ready");
             }
             catch (Exception)
             {
-                /* Asked again later. */
+                Set("error"); // asked again later
             }
+        }
+
+        private void Set(string state)
+        {
+            State = state;
+            Changed?.Invoke();
+        }
+
+        /// <summary>Puts the fetched version in place now and starts it again; this process ends.</summary>
+        public void ApplyNow()
+        {
+            if (manager != null && ready != null) manager.ApplyUpdatesAndRestart(ready);
         }
 
         /// <summary>Puts a fetched version in place after this program has ended, without starting it again.</summary>

@@ -2,7 +2,13 @@ import AppKit
 import WebKit
 
 /// The program's window: the server's page without a browser around it. Closing it ends the program.
-final class ShellWindow: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
+final class ShellWindow: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, NSWindowDelegate {
+    /// What the page asks of the program besides the folder dialog (src/lib/program/shell.ts): state, update-now,
+    /// autostart-on, autostart-off, open-accountswitch. The answer comes back through `send`.
+    var asked: ((String) -> Void)?
+    /// The window was closed; the program stays in the menu bar.
+    var closed: (() -> Void)?
+    private var settingsAsked = false
     private let window: NSWindow
     private let view: WKWebView
     private let said = NSTextField(wrappingLabelWithString: "\(appName)을 여는 중입니다…")
@@ -20,6 +26,7 @@ final class ShellWindow: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptM
             defer: false
         )
         super.init()
+        window.delegate = self
         configuration.userContentController.add(self, name: "shell")
         window.title = appName
         window.minSize = NSSize(width: 420, height: 480)
@@ -49,7 +56,31 @@ final class ShellWindow: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptM
         window.contentView = content
     }
 
+    func windowWillClose(_ notification: Notification) {
+        closed?()
+    }
+
+    /// Tells the page something, as the folder dialog's answer is told.
+    func send(_ object: [String: Any]) {
+        guard let data = try? JSONSerialization.data(withJSONObject: object) else { return }
+        let text = String(decoding: data, as: UTF8.self)
+        view.evaluateJavaScript("window.dispatchEvent(new MessageEvent('shell', { data: \(text) }))")
+    }
+
+    /// The menu bar's 설정: the page opens that screen, once it is there.
+    func openSettings() {
+        show()
+        if origin != nil && !view.isLoading { send(["type": "open-settings"]) } else { settingsAsked = true }
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard settingsAsked else { return }
+        settingsAsked = false
+        send(["type": "open-settings"])
+    }
+
     func show() {
+        NSApp.setActivationPolicy(.regular)
         if window.isMiniaturized { window.deminiaturize(nil) }
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
@@ -114,9 +145,13 @@ final class ShellWindow: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptM
     /// The one thing the page asks of the window (src/lib/program/shell.ts): the system's folder dialog, for
     /// 프로젝트 연결. It is answered with the folder, or null when none was chosen.
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.body as? String == "pick-folder", !picking,
-            message.frameInfo.isMainFrame, isOwn(message.frameInfo.request.url)
+        guard let body = message.body as? String, message.frameInfo.isMainFrame, isOwn(message.frameInfo.request.url)
         else { return }
+        guard body == "pick-folder" else {
+            asked?(body)
+            return
+        }
+        guard !picking else { return }
         picking = true
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
