@@ -14,6 +14,10 @@ export interface CadAttribute {
   tag?: string;
   /** what fills it: a part name of the catalogue item (`parts`), or `value:<what>` for a word the item does not draw */
   from: string;
+  /** the written form, {value} standing for what fills it */
+  format?: string;
+  /** `given`: stands at the drawing's own place for it where the drawing gives one, else at the definition's */
+  place?: 'given';
   /** ours: where the definition puts it (its alignment point), its height, layer and justification */
   at?: [number, number];
   height?: number;
@@ -47,7 +51,7 @@ export interface CadRecord {
   lineLayer?: string;
   attributes?: CadAttribute[];
   /** words that go with the object: text style, layer, height */
-  text?: { style: string; layer: string; height: number };
+  text?: { style: string; layer: string; height: number; justify?: 'right' | 'away-from-leader' };
   /** how it is placed: the insert scale at 1/100 (x n/100 at 1/n), where its base point goes and how it is turned, by
       the names of `cadStandard.insert`; `upright`: its words stand upright however it is turned; `stretch`: how it
       widens to its words */
@@ -55,7 +59,7 @@ export interface CadRecord {
     scale: number;
     base?: keyof typeof cadStandard.insert.base;
     rotation?: keyof typeof cadStandard.insert.rotation;
-    upright?: boolean;
+    upright?: keyof typeof cadStandard.insert.upright;
     stretch?: 'box-to-name';
   };
   /** ours: the block's definition, so it can be made where the template lacks it */
@@ -67,7 +71,9 @@ export interface CadRecord {
   /** hatch: a solid fill's colour by its grey on the screen (ACI), and fills that are left out */
   fills?: Record<string, number>;
   /** words written over a block without attributes, right-justified at these points of the block (1/100) */
-  words?: Record<string, [number, number]>;
+  words?: Record<string, { at: [number, number]; format?: string }>;
+  /** the same object as that part's: one insert a sheet serves both, the record stands there */
+  sameAs?: string;
   /** what the hand-off did not give: the converter stops on it */
   missing?: string[];
 }
@@ -84,8 +90,12 @@ export const cadStandard = {
   cell: [42000, 29700],
   ltscale: 100,
   textStyle: '돋움',
+  dimScalesRule:
+    "{s} in a style's name is the one of dimScales nearest to the drawing's scale denominator",
   dimScales: [10, 20, 30, 40, 50, 60, 80, 100, 150, 200, 300, 400],
   /** text heights by layer: a word's height on the paper (mm) up to `upTo` goes on `layer` at `height` */
+  textSizesUnit:
+    'upTo: the height of a figure or capital on the paper, mm (the em is that / 0.80); height: model mm at 1/100',
   textSizes: [
     { upTo: 1.45, layer: '2-Tx_SIZE 1.5', height: 120 },
     { upTo: 2.05, layer: '2-Tx_SIZE 1.5', height: 150 },
@@ -95,6 +105,12 @@ export const cadStandard = {
   ],
   /** every word of a block is justified at its middle height; `justify` says left, centre or right */
   justifyVertical: 'middle',
+  /** words beside an object, by name: `text.justify` */
+  justify: {
+    right: 'right-justified at the point',
+    'away-from-leader':
+      "left-justified 90 to the right of the leader's end, or right-justified 90 to its left, the first line level with the end, the next 270 lower",
+  },
   /** what the hand-off did not give for the set: these layers' colour, linetype and weight */
   missing: ['addedLayers.steel', 'addedLayers.T-Steel', 'addedLayers.A-DOOR-plan'],
   /** layers the template lacks: A-DEMO added, the others taken from the office's working x-plan */
@@ -123,6 +139,11 @@ export const cadStandard = {
       north: 'the direction of north on the drawing, less 90',
       'way-in': 'the direction into the building, less 180 (the tip points to -x unturned)',
     },
+    upright: {
+      'place-turns': 'the words stand upright; the place of each turns with the block',
+      'place-stays':
+        'the words stand upright; the place of each does not turn (a name stays over its number)',
+    },
     stretch: {
       'box-to-name':
         'x only: to the width of the name plus 150 in all, never narrower than the block',
@@ -142,14 +163,18 @@ const DIMSTYLE = 'LFTH_{s}';
 
 /** the office's frame: no attributes, so the sheet's title, scales and number are text over it, right-justified */
 const FRAME: CadRecord = {
-  /* the title, the scales as `1/n, ... (A3)` and the number, right-justified at these points of the cell (1/100) */
-  words: { title: [40850, 3650], scale: [40850, 3050], number: [40850, 1250] },
+  /* `text` holds for all three; the scale is every scale of the sheet, `1/n, 1/m` */
+  words: {
+    title: { at: [40850, 3650] },
+    scale: { at: [40850, 3050], format: '{value} (A3)' },
+    number: { at: [40850, 1250] },
+  },
   object: 'block',
   block: 'LIFETHINGSSHEET',
   source: 'office',
   layer: '0-Sheet',
   attributes: [],
-  text: { style: TEXT, layer: '2-Tx_SIZE 2.5', height: 200 },
+  text: { style: TEXT, layer: '2-Tx_SIZE 2.5', height: 200, justify: 'right' },
   insert: {
     scale: 1,
     base: 'cell-corner',
@@ -180,7 +205,7 @@ export const cadRecords: Record<string, CadRecord[]> = {
         scale: 1,
         base: 'centre',
         rotation: 'tail-to-axis',
-        upright: true,
+        upright: 'place-turns',
       },
       definition: [
         { circle: [0, 0, 250] },
@@ -223,7 +248,7 @@ export const cadRecords: Record<string, CadRecord[]> = {
         scale: 1,
         base: 'centre',
         rotation: 'look',
-        upright: true,
+        upright: 'place-stays',
       },
       definition: [
         { circle: [0, 0, 290] },
@@ -268,9 +293,9 @@ export const cadRecords: Record<string, CadRecord[]> = {
       source: 'office',
       layer: '1-SYM_level',
       insert: { scale: 0.5, base: 'level-plan', rotation: 'none' },
-      attributes: [{ from: 'value:the lower level' }, { from: 'value:the upper level' }],
-      /* the writer passes two levels in an order; which of FL and SL each is was not handed over */
-      missing: ['attributes.tag', 'attributes.from'],
+      /* the block's first word is the one below (SL), its second the one above (FL) */
+      attributes: [{ from: 'height' }, { from: 'name' }],
+      missing: ['attributes.tag'],
     },
   ],
   'room-name': [
@@ -363,6 +388,7 @@ export const cadRecords: Record<string, CadRecord[]> = {
         {
           tag: '축척',
           from: 'scale',
+          format: 'SCALE : {value}',
           at: [0, -195],
           height: 150,
           layer: '2-Tx_SIZE 1.5',
@@ -441,7 +467,7 @@ export const cadRecords: Record<string, CadRecord[]> = {
         },
       ],
       text: { style: TEXT, layer: '2-Tx_SIZE 2.0', height: 200 },
-      insert: { scale: 1, base: 'entry-middle', rotation: 'way-in' },
+      insert: { scale: 1, base: 'entry-middle', rotation: 'way-in', upright: 'place-turns' },
       definition: [
         {
           solid: [
@@ -471,6 +497,7 @@ export const cadRecords: Record<string, CadRecord[]> = {
         {
           tag: '명칭',
           from: 'value:the entrance name',
+          place: 'given',
           at: [340, 0],
           height: 150,
           layer: '2-Tx_SIZE 1.5',
@@ -482,6 +509,7 @@ export const cadRecords: Record<string, CadRecord[]> = {
         scale: 1,
         base: 'entry-middle',
         rotation: 'way-in',
+        upright: 'place-turns',
       },
       definition: [
         {
@@ -496,7 +524,7 @@ export const cadRecords: Record<string, CadRecord[]> = {
     },
   ],
   'sheet-frame': [FRAME],
-  'title-block': [FRAME],
+  'title-block': [{ object: 'block', sameAs: 'sheet-frame' }],
   dimension: [
     {
       when: { side: 'outer' },
@@ -518,7 +546,7 @@ export const cadRecords: Record<string, CadRecord[]> = {
       layer: '2-SYM_arrow',
       dimstyle: DIMSTYLE,
       leader: { arrow: 150, dot: 84, dotBlock: 'DOT' },
-      text: { style: TEXT, layer: '2-Tx_SIZE 1.5', height: 150 },
+      text: { style: TEXT, layer: '2-Tx_SIZE 1.5', height: 150, justify: 'away-from-leader' },
     },
   ],
   'note-leader': [
@@ -527,7 +555,7 @@ export const cadRecords: Record<string, CadRecord[]> = {
       layer: '2-SYM_arrow',
       dimstyle: DIMSTYLE,
       leader: { arrow: 150, dot: 84, dotBlock: 'DOT' },
-      text: { style: TEXT, layer: '2-Tx_SIZE 1.5', height: 150 },
+      text: { style: TEXT, layer: '2-Tx_SIZE 1.5', height: 150, justify: 'away-from-leader' },
     },
   ],
   hatch: [

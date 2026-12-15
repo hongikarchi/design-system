@@ -30,6 +30,10 @@ describe('CAD records', () => {
       }
       for (const r of records) {
         const at = `${id}${r.when ? ' ' + JSON.stringify(r.when) : ''}`;
+        if (r.sameAs) {
+          if (!cadRecords[r.sameAs] || r.sameAs === id) gaps.push(`${at}: sameAs ${r.sameAs}`);
+          continue;
+        }
         const missing = r.missing ?? [];
         for (const k of NEEDS[r.object])
           if (r[k] === undefined && !missing.includes(k)) gaps.push(`${at}: ${k}`);

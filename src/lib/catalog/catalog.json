@@ -20464,7 +20464,8 @@
               "insert": {
                 "scale": 1,
                 "base": "entry-middle",
-                "rotation": "way-in"
+                "rotation": "way-in",
+                "upright": "place-turns"
               },
               "definition": [
                 {
@@ -20516,6 +20517,7 @@
                 {
                   "tag": "명칭",
                   "from": "value:the entrance name",
+                  "place": "given",
                   "at": [
                     340,
                     0
@@ -20533,7 +20535,8 @@
               "insert": {
                 "scale": 1,
                 "base": "entry-middle",
-                "rotation": "way-in"
+                "rotation": "way-in",
+                "upright": "place-turns"
               },
               "definition": [
                 {
@@ -20668,7 +20671,8 @@
               "text": {
                 "style": "돋움",
                 "layer": "2-Tx_SIZE 1.5",
-                "height": 150
+                "height": 150,
+                "justify": "away-from-leader"
               }
             }
           ],
@@ -21130,6 +21134,7 @@
                 {
                   "tag": "축척",
                   "from": "scale",
+                  "format": "SCALE : {value}",
                   "at": [
                     0,
                     -195
@@ -21276,35 +21281,8 @@
           },
           "cad": [
             {
-              "words": {
-                "title": [
-                  40850,
-                  3650
-                ],
-                "scale": [
-                  40850,
-                  3050
-                ],
-                "number": [
-                  40850,
-                  1250
-                ]
-              },
               "object": "block",
-              "block": "LIFETHINGSSHEET",
-              "source": "office",
-              "layer": "0-Sheet",
-              "attributes": [],
-              "text": {
-                "style": "돋움",
-                "layer": "2-Tx_SIZE 2.5",
-                "height": 200
-              },
-              "insert": {
-                "scale": 1,
-                "base": "cell-corner",
-                "rotation": "none"
-              }
+              "sameAs": "sheet-frame"
             }
           ],
           "tokens": [
@@ -21405,18 +21383,25 @@
           "cad": [
             {
               "words": {
-                "title": [
-                  40850,
-                  3650
-                ],
-                "scale": [
-                  40850,
-                  3050
-                ],
-                "number": [
-                  40850,
-                  1250
-                ]
+                "title": {
+                  "at": [
+                    40850,
+                    3650
+                  ]
+                },
+                "scale": {
+                  "at": [
+                    40850,
+                    3050
+                  ],
+                  "format": "{value} (A3)"
+                },
+                "number": {
+                  "at": [
+                    40850,
+                    1250
+                  ]
+                }
               },
               "object": "block",
               "block": "LIFETHINGSSHEET",
@@ -21426,7 +21411,8 @@
               "text": {
                 "style": "돋움",
                 "layer": "2-Tx_SIZE 2.5",
-                "height": 200
+                "height": 200,
+                "justify": "right"
               },
               "insert": {
                 "scale": 1,
@@ -21760,15 +21746,14 @@
               },
               "attributes": [
                 {
-                  "from": "value:the lower level"
+                  "from": "height"
                 },
                 {
-                  "from": "value:the upper level"
+                  "from": "name"
                 }
               ],
               "missing": [
-                "attributes.tag",
-                "attributes.from"
+                "attributes.tag"
               ]
             }
           ],
@@ -21872,7 +21857,7 @@
                 "scale": 1,
                 "base": "centre",
                 "rotation": "tail-to-axis",
-                "upright": true
+                "upright": "place-turns"
               },
               "definition": [
                 {
@@ -22016,7 +22001,7 @@
                 "scale": 1,
                 "base": "centre",
                 "rotation": "look",
-                "upright": true
+                "upright": "place-stays"
               },
               "definition": [
                 {
@@ -22711,7 +22696,8 @@
               "text": {
                 "style": "돋움",
                 "layer": "2-Tx_SIZE 1.5",
-                "height": 150
+                "height": 150,
+                "justify": "away-from-leader"
               }
             }
           ],

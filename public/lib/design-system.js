@@ -29361,6 +29361,7 @@
 		cell: [42e3, 29700],
 		ltscale: 100,
 		textStyle: "돋움",
+		dimScalesRule: "{s} in a style's name is the one of dimScales nearest to the drawing's scale denominator",
 		dimScales: [
 			10,
 			20,
@@ -29376,6 +29377,7 @@
 			400
 		],
 		/** text heights by layer: a word's height on the paper (mm) up to `upTo` goes on `layer` at `height` */
+		textSizesUnit: "upTo: the height of a figure or capital on the paper, mm (the em is that / 0.80); height: model mm at 1/100",
 		textSizes: [
 			{
 				upTo: 1.45,
@@ -29405,6 +29407,11 @@
 		],
 		/** every word of a block is justified at its middle height; `justify` says left, centre or right */
 		justifyVertical: "middle",
+		/** words beside an object, by name: `text.justify` */
+		justify: {
+			right: "right-justified at the point",
+			"away-from-leader": "left-justified 90 to the right of the leader's end, or right-justified 90 to its left, the first line level with the end, the next 270 lower"
+		},
 		/** what the hand-off did not give for the set: these layers' colour, linetype and weight */
 		missing: [
 			"addedLayers.steel",
@@ -29439,6 +29446,10 @@
 				north: "the direction of north on the drawing, less 90",
 				"way-in": "the direction into the building, less 180 (the tip points to -x unturned)"
 			},
+			upright: {
+				"place-turns": "the words stand upright; the place of each turns with the block",
+				"place-stays": "the words stand upright; the place of each does not turn (a name stays over its number)"
+			},
 			stretch: { "box-to-name": "x only: to the width of the name plus 150 in all, never narrower than the block" }
 		},
 		/** the delivered folder: the main file with every sheet over the X files, attached by a path beside it */
@@ -29455,29 +29466,6 @@
 		}
 	}.textStyle;
 	var DIMSTYLE = "LFTH_{s}";
-	/** the office's frame: no attributes, so the sheet's title, scales and number are text over it, right-justified */
-	var FRAME = {
-		words: {
-			title: [40850, 3650],
-			scale: [40850, 3050],
-			number: [40850, 1250]
-		},
-		object: "block",
-		block: "LIFETHINGSSHEET",
-		source: "office",
-		layer: "0-Sheet",
-		attributes: [],
-		text: {
-			style: TEXT,
-			layer: "2-Tx_SIZE 2.5",
-			height: 200
-		},
-		insert: {
-			scale: 1,
-			base: "cell-corner",
-			rotation: "none"
-		}
-	};
 	var cadRecords = {
 		"grid-bubble": [{
 			object: "block",
@@ -29502,7 +29490,7 @@
 				scale: 1,
 				base: "centre",
 				rotation: "tail-to-axis",
-				upright: true
+				upright: "place-turns"
 			},
 			definition: [{ circle: [
 				0,
@@ -29540,7 +29528,7 @@
 				scale: 1,
 				base: "centre",
 				rotation: "look",
-				upright: true
+				upright: "place-stays"
 			},
 			definition: [
 				{ circle: [
@@ -29597,8 +29585,8 @@
 				base: "level-plan",
 				rotation: "none"
 			},
-			attributes: [{ from: "value:the lower level" }, { from: "value:the upper level" }],
-			missing: ["attributes.tag", "attributes.from"]
+			attributes: [{ from: "height" }, { from: "name" }],
+			missing: ["attributes.tag"]
 		}],
 		"room-name": [{
 			when: {
@@ -29691,6 +29679,7 @@
 				{
 					tag: "축척",
 					from: "scale",
+					format: "SCALE : {value}",
 					at: [0, -195],
 					height: 150,
 					layer: "2-Tx_SIZE 1.5",
@@ -29776,7 +29765,8 @@
 			insert: {
 				scale: 1,
 				base: "entry-middle",
-				rotation: "way-in"
+				rotation: "way-in",
+				upright: "place-turns"
 			},
 			definition: [{ solid: [
 				[-170, 0],
@@ -29803,6 +29793,7 @@
 			attributes: [{
 				tag: "명칭",
 				from: "value:the entrance name",
+				place: "given",
 				at: [340, 0],
 				height: 150,
 				layer: "2-Tx_SIZE 1.5",
@@ -29816,7 +29807,8 @@
 			insert: {
 				scale: 1,
 				base: "entry-middle",
-				rotation: "way-in"
+				rotation: "way-in",
+				upright: "place-turns"
 			},
 			definition: [{
 				polyline: [
@@ -29827,8 +29819,36 @@
 				closed: true
 			}]
 		}],
-		"sheet-frame": [FRAME],
-		"title-block": [FRAME],
+		"sheet-frame": [{
+			words: {
+				title: { at: [40850, 3650] },
+				scale: {
+					at: [40850, 3050],
+					format: "{value} (A3)"
+				},
+				number: { at: [40850, 1250] }
+			},
+			object: "block",
+			block: "LIFETHINGSSHEET",
+			source: "office",
+			layer: "0-Sheet",
+			attributes: [],
+			text: {
+				style: TEXT,
+				layer: "2-Tx_SIZE 2.5",
+				height: 200,
+				justify: "right"
+			},
+			insert: {
+				scale: 1,
+				base: "cell-corner",
+				rotation: "none"
+			}
+		}],
+		"title-block": [{
+			object: "block",
+			sameAs: "sheet-frame"
+		}],
 		dimension: [{
 			when: { side: "outer" },
 			object: "dimension",
@@ -29853,7 +29873,8 @@
 			text: {
 				style: TEXT,
 				layer: "2-Tx_SIZE 1.5",
-				height: 150
+				height: 150,
+				justify: "away-from-leader"
 			}
 		}],
 		"note-leader": [{
@@ -29868,7 +29889,8 @@
 			text: {
 				style: TEXT,
 				layer: "2-Tx_SIZE 1.5",
-				height: 150
+				height: 150,
+				justify: "away-from-leader"
 			}
 		}],
 		hatch: [{

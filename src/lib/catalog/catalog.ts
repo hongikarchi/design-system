@@ -907,12 +907,12 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     layer: '레이어',
     attributes: '속성',
     'attributes.tag': '속성 이름',
-    'attributes.from': '속성마다 채우는 값',
     insert: '놓는 방법',
     pattern: '해치 무늬 이름',
   };
   const cadHTML = (it: Item) =>
     ((it.cad || []) as any[])
+      .flatMap((r) => (r.sameAs ? UI.items.get(r.sameAs)?.cad || [] : [r]))
       .filter((r) => Object.entries(r.when || {}).every(([k, v]) => state.p[k] === v))
       .map((r) => {
         const rows: [string, string][] = [['종류', CAD_OBJECT[r.object] || r.object]];
