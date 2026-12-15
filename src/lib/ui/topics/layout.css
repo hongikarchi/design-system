@@ -441,7 +441,8 @@
    Phone: one pane at a time, with no divider; the bar's tabs take a line of their own. `auto` is that form below
    --screen-pc-from, written as 64rem, as the app frame does. */
 .ui-split-view {
-  --_pad: var(--space-4);
+  /* the frame's inner margin: 24 on a PC, 16 in the phone form */
+  --_pad: var(--space-5);
   position: relative;
   display: grid;
   grid-template-columns: clamp(var(--_least), 100% - var(--_other), var(--_width)) minmax(0, 1fr);
@@ -621,6 +622,7 @@
 /* the phone form, forced or below --screen-pc-from: written twice, as app-frame's, since a media query cannot share a
    selector list with the forced form */
 .ui-split-view[data-form='phone'] {
+  --_pad: var(--space-4);
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: 'bar' 'start';
 }
@@ -645,6 +647,7 @@
 }
 @media (width < 64rem) {
   .ui-split-view[data-form='auto'] {
+    --_pad: var(--space-4);
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'bar' 'start';
   }

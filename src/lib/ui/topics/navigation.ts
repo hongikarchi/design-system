@@ -913,6 +913,7 @@ export const navigation: Topic = {
         'space/2',
         'space/3',
         'space/4',
+        'space/5',
         'size/control',
         'size/control-s',
         'radius/s',
