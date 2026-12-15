@@ -26857,7 +26857,17 @@
 			];
 			return cell + (p.mark === "empty" ? "" : `<image class="${cls}__mark" href="${src}" x="${f$4(x + mx)}" y="${f$4(y + my)}" width="${f$4(mw)}" height="${f$4(mh)}" preserveAspectRatio="xMinYMid meet"/>`);
 		}
-		if (k === "office") return cell + (D$3.office.web ? `<text class="draw-tx ${cls}__web" x="${f$4(x + 1)}" y="${f$4(y + 3)}">${D$3.office.web}</text>` : "") + D$3.office.address.map((s, i) => `<text class="draw-tx ${cls}__address" x="${f$4(x + 23.4)}" y="${f$4(y + 3 + 2.7 * i)}">${s}</text>`).join("");
+		if (k === "office") return cell + [[
+			D$3.office.web,
+			"web",
+			1,
+			3
+		], ...D$3.office.address.map((s, i) => [
+			s,
+			"address",
+			23.4,
+			3 + 2.7 * i
+		])].filter(([s]) => s).map(([s, c, dx, dy]) => mode === "bars" ? `<rect class="${cls}__bar" data-t="label" x="${f$4(x + dx)}" y="${f$4(y + dy)}" style="--_em:${f$4(ems(s))}"/>` : `<text class="draw-tx ${cls}__${c}" x="${f$4(x + dx)}" y="${f$4(y + dy)}">${s}</text>`).join("");
 		if (k === "revisions") return `<g transform="translate(${f$4(x)} ${f$4(y)})">${D$3.revision({
 			rows: REVISIONS,
 			bars: String(mode === "bars")

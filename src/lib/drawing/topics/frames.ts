@@ -147,15 +147,20 @@ const blockBody = (
         );
       }
       if (k === 'office')
+        /* a whole sheet shown small draws grey bars where the words would be, as in the other cells */
         return (
           cell +
-          (D.office.web
-            ? `<text class="draw-tx ${cls}__web" x="${f(x + 1)}" y="${f(y + 3)}">${D.office.web}</text>`
-            : '') +
-          (D.office.address as string[])
-            .map(
-              (s, i) =>
-                `<text class="draw-tx ${cls}__address" x="${f(x + 23.4)}" y="${f(y + 3 + 2.7 * i)}">${s}</text>`,
+          (
+            [
+              [D.office.web, 'web', 1, 3],
+              ...(D.office.address as string[]).map((s, i) => [s, 'address', 23.4, 3 + 2.7 * i]),
+            ] as [string, string, number, number][]
+          )
+            .filter(([s]) => s)
+            .map(([s, c, dx, dy]) =>
+              mode === 'bars'
+                ? `<rect class="${cls}__bar" data-t="label" x="${f(x + dx)}" y="${f(y + dy)}" style="--_em:${f(ems(s))}"/>`
+                : `<text class="draw-tx ${cls}__${c}" x="${f(x + dx)}" y="${f(y + dy)}">${s}</text>`,
             )
             .join('')
         );
