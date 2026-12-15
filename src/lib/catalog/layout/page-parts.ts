@@ -219,6 +219,7 @@ export const pageParts: Topic = {
       classes: ['draw-place-mark', 'draw-sequence-mark'],
       tokens: [
         'draw/paper',
+        'draw/build-ink',
         'draw/mark-ink',
         'draw/mark-on-ink',
         'draw/text-mark',

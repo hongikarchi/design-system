@@ -47,6 +47,15 @@
   stroke-dasharray: calc(var(--draw-dash-site-on) * 1px) calc(var(--draw-dash-site-off) * 1px);
 }
 
+/* what a sample mark points at (UI.draw.sheet's ground): a few quiet lines, no fills or patterns (issue #318) */
+.draw-sheet > svg.draw-ground :is(.draw-ln, .draw-build-ln) {
+  stroke: var(--draw-line-faint);
+  stroke-width: calc(max(var(--draw-weight-floor), var(--draw-weight-build-context)) * 1px);
+}
+.draw-sheet > svg.draw-ground :is(.draw-build-area, .draw-build-hatch, .draw-fill) {
+  display: none;
+}
+
 /* a part of a drawing switched off by the reader (building.ts, layer) */
 .draw-sheet [data-layer][data-off] {
   display: none;
@@ -87,7 +96,8 @@
   font-weight: 600;
 }
 
-/* the letters of a CAD drawing, in every mark that belongs to one: the light face in the building drawings' ink */
+/* the letters of every mark: the light face in the building drawings' ink. The site plan's marks and the deck's take
+   the same as the CAD drawing's (issue #318), so the system has one look */
 .draw-dimension,
 .draw-level-mark,
 .draw-grid-bubble,
@@ -103,14 +113,36 @@
 .draw-building-view,
 .draw-title-block,
 .draw-sheet-frame,
-.draw-room-name[data-mode='inside'],
-.draw-view-title[data-form='firm'],
-.draw-leader-label[data-medium='firm'],
-.draw-north-arrow[data-form='firm'],
-.draw-scale-bar[data-medium='cad-sheet'] {
+.draw-room-name,
+.draw-view-title,
+.draw-leader-label,
+.draw-key,
+.draw-caption,
+.draw-north-arrow,
+.draw-scale-bar,
+.draw-north-scale-pair,
+.draw-place-mark,
+.draw-sequence-mark,
+.draw-stage-point,
+.draw-entry-mark {
   --_ink: var(--draw-build-ink);
   --_face: var(--draw-font-cad);
   --_light: 300;
+}
+
+/* on a deck or a board, which the drawing set has no answer for, the face keeps its regular weight: read on a screen,
+   small, the light one is too weak there */
+.draw-place-mark,
+.draw-sequence-mark,
+.draw-stage-point,
+.draw-scale-bar:not([data-medium='cad-sheet']),
+.draw-north-scale-pair,
+.draw-key:not([data-medium='firm']),
+.draw-leader-label:not([data-medium='firm']),
+.draw-caption,
+.draw-view-title[data-form='deck'],
+.draw-entry-mark[data-medium='deck'] {
+  --_light: 400;
 }
 
 /* marks share the mark ink; a mark's own stylesheet adds only its shape */

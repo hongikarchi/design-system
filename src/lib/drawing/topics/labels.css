@@ -177,10 +177,9 @@
   --_no: var(--draw-text-number-detail);
 }
 .draw-view-title__line {
-  width: calc(var(--_line) * 1px);
-  height: calc(var(--draw-weight-build-mark) * 1px);
-  y: calc(var(--draw-weight-build-mark) * -0.5px);
-  fill: var(--draw-build-ink);
+  fill: none;
+  stroke: var(--draw-build-ink);
+  stroke-width: calc(var(--draw-weight-build-mark) * 1px);
 }
 .draw-view-title[data-form='firm'] .draw-view-title__name {
   font-size: calc(var(--_name) * 1px);

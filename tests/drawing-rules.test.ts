@@ -179,6 +179,18 @@ describe('words find their place', () => {
     size: [8, 2],
     ...more,
   });
+  test('the drawer gives the leader, as the office drawing set does: no search, no longest, any shelf', () => {
+    const [down, flat] = place(
+      [
+        thing('a', [0, 0], { rise: 16, shelf: 4, side: 'start' }),
+        thing('b', [0, -30], { rise: 0, side: 'start' }),
+      ],
+      { words: [] },
+    );
+    expect(down!.points).toEqual(slant([0, 0], 16, 'start', 4));
+    expect(flat!.points).toEqual(level([0, -30], 6, 'start'));
+    expect(checkLeaders([down!, flat!])).toEqual([]);
+  });
   test('on the nearer side, at 45 degrees, clear of each other', () => {
     const l = place([thing('a', [0, 20]), thing('b', [0, 22])], {
       words: [

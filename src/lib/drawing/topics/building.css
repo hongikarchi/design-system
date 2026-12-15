@@ -25,7 +25,7 @@
 }
 .draw-build-hatch {
   fill: none;
-  stroke: var(--draw-build-grey);
+  stroke: var(--draw-build-hatch);
   stroke-width: calc(max(var(--draw-weight-floor), var(--draw-weight-hatch)) * 1px);
 }
 
@@ -62,8 +62,12 @@
   stroke: var(--draw-build-ink);
   stroke-width: calc(var(--draw-weight-build-mark) * 1px);
 }
+/* the triangles in the drawing set's thin pen */
+.draw-revision-table__mark {
+  stroke-width: calc(var(--draw-weight-build-thin) * 1px);
+}
 .draw-revision-table__head {
-  font-size: calc(var(--draw-text-tb-label) * 1px);
+  font-size: calc(var(--draw-text-tb-head) * 1px);
 }
 .draw-revision-table__text {
   font-size: calc(var(--draw-text-tb-value) * 1px);
@@ -78,16 +82,21 @@
 .draw-key-map__paper {
   fill: var(--draw-paper);
 }
-.draw-key-map__frame,
+/* the pens of the drawing set's key map: the frame in the axis pen, the site and the houses next door in a darker grey */
+.draw-key-map__frame {
+  fill: none;
+  stroke: var(--draw-build-axis);
+  stroke-width: calc(max(var(--draw-weight-floor), var(--draw-weight-build-axis)) * 1px);
+}
 .draw-key-map__next {
   fill: none;
-  stroke: var(--draw-build-grey);
-  stroke-width: calc(max(var(--draw-weight-floor), var(--draw-weight-build-context)) * 1px);
+  stroke: var(--draw-build-key);
+  stroke-width: calc(max(var(--draw-weight-floor), var(--draw-weight-keymap-next)) * 1px);
 }
 .draw-key-map__site {
   fill: none;
-  stroke: var(--draw-build-grey);
-  stroke-width: calc(var(--draw-weight-build-mark) * 1px);
+  stroke: var(--draw-build-key);
+  stroke-width: calc(var(--draw-weight-keymap-site) * 1px);
 }
 .draw-key-map__building {
   fill: var(--draw-fill-cut);
@@ -97,7 +106,7 @@
 .draw-key-map__view {
   fill: none;
   stroke: var(--draw-build-ink);
-  stroke-width: calc(var(--draw-weight-cap) * 1px);
+  stroke-width: calc(var(--draw-weight-keymap-view) * 1px);
 }
 .draw-key-map__ring,
 .draw-key-map__stem {
@@ -113,7 +122,7 @@
 }
 .draw-key-map .draw-north-arrow[data-form='firm'] {
   --_d: var(--draw-size-keymap-north);
-  --_t: var(--draw-text-room-number);
+  --_t: var(--draw-text-keymap-north);
 }
 
 /* ---------- side of use ----------

@@ -403,10 +403,30 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
 
   /* ---------- canvas: frames of cells ---------- */
 
-  /* the note in a drawing cell says how large the fitted sheet really is (filled by zoomNotes()) */
-  const zoomNote = (it: Item) =>
-    it.system === 'drawing' ? '<i class="zoom-note ui-mono" data-zoom-note></i>' : '';
-  const zoomNotes = (scope: ParentNode = document) =>
+  /* A drawing cell shows its part alone on its paper, at its true size (1 mm = 3.7795 px) and centred: the sheet's
+     view is widened to the cell, so only paper is added round it. A view larger than the cell is fitted whole.
+     The preview's note says how large its fitted sheet really is. Both run again when the size changes. */
+  const zoomNotes = (scope: ParentNode = document) => {
+    $$<SVGSVGElement>('.cell[data-system="drawing"] .cell__stage > svg.draw-sheet', scope).forEach(
+      (svg) => {
+        /* with nothing under the part, it is centred on what is drawn; else on the view, which holds the lines under it */
+        const own = svg.dataset.view || svg.getAttribute('viewBox')!,
+          b = svg.querySelector(':scope > svg.draw-ground') ? null : svg.getBBox(),
+          [x, y, w, h] = (
+            b && b.width
+              ? [b.x - 2, b.y - 2, b.width + 4, b.height + 4]
+              : own.split(' ').map(Number)
+          ) as [number, number, number, number],
+          r = svg.getBoundingClientRect(),
+          [cw, ch] = [r.width / 3.7795, r.height / 3.7795];
+        svg.setAttribute(
+          'viewBox',
+          !r.width || w > cw || h > ch
+            ? own
+            : `${x - (cw - w) / 2} ${y - (ch - h) / 2} ${cw} ${ch}`,
+        );
+      },
+    );
     $$('[data-zoom-note]', scope).forEach((n) => {
       const svg = n.parentElement!.querySelector<SVGSVGElement>('svg.draw-sheet'),
         r = svg && svg.getBoundingClientRect(),
@@ -416,11 +436,12 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       n.textContent = '×' + Math.round(z * 10) / 10;
       n.title = `화면에서 실제 크기의 ${Math.round(z * 10) / 10}배`;
     });
+  };
   UI.zoomNotes = zoomNotes;
   const cellHTML = (
     it: Item,
   ) => `<article class="cell" id="${it.id}" data-id="${it.id}" data-topic="${it.topic}" data-kind="${it.kind}" data-system="${it.system || 'ui'}"${it.wide && it.system === 'drawing' ? ' data-wide' : ''}>
-      <div class="cell__stage">${stage(it)}${zoomNote(it)}</div>
+      <div class="cell__stage">${stage(it)}</div>
       <div class="cell__cap"><button type="button" class="cell__pick"><b class="cell__name">${esc(it.ko)}</b><span class="cell__en">${esc(it.en)}</span></button>${mark(it)}${bigBtn(it)}</div>
     </article>`;
   const frameHTML = (t: Topic) => `<section class="frame" data-frame="${t.id}">

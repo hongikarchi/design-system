@@ -93,6 +93,7 @@ export const a3Parts: Topic = {
         'color/line-2',
         'line/hair',
         'draw/paper',
+        'draw/build-ink',
         'draw/mark-ink',
         'draw/text-mark',
         'draw/size-mark',
@@ -129,6 +130,7 @@ export const a3Parts: Topic = {
       labels,
       classes: ['draw-place-mark'],
       tokens: [
+        'draw/build-ink',
         'draw/mark-ink',
         'draw/mark-on-ink',
         'draw/text-mark',

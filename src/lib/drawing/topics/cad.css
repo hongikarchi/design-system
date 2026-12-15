@@ -21,13 +21,14 @@
   stroke: var(--draw-build-ink);
   stroke-width: calc(max(var(--draw-weight-floor), var(--draw-weight-build-dim)) * 1px);
 }
+/* on a chain up the paper the tick is mirrored, so that it slants as on a level one */
+[data-up] .draw-dimension__tick {
+  transform: scaleX(-1);
+}
 .draw-dimension__tick {
-  x: calc(var(--draw-size-dim-tick) * -0.5px);
-  y: calc(var(--draw-weight-build-part) * -0.5px);
-  width: calc(var(--draw-size-dim-tick) * 1px);
-  height: calc(var(--draw-weight-build-part) * 1px);
-  fill: var(--draw-build-ink);
-  transform: rotate(-45deg);
+  fill: none;
+  stroke: var(--draw-build-ink);
+  stroke-width: calc(var(--draw-weight-build-part) * 1px);
 }
 .draw-dimension__text {
   font-size: calc(var(--draw-text-dim) * 1px);
@@ -38,15 +39,9 @@
    Section: a filled triangle on the level, a line from it, the floor's name over the line and the height under it.
    Plan: a quartered circle of 1.9 with the same line. 0.73 is the height of a figure per em. */
 .draw-level-mark__line {
-  x: -1.4px;
-  y: calc(var(--_pen) * -0.5px);
-  width: calc(1px * 15.4);
-  height: calc(var(--_pen) * 1px);
-  fill: var(--draw-build-ink);
-}
-.draw-level-mark__one[data-view='plan'] .draw-level-mark__line {
-  x: -1.6px;
-  width: calc(1px * 12.6);
+  fill: none;
+  stroke: var(--draw-build-ink);
+  stroke-width: calc(var(--_pen) * 1px);
 }
 .draw-level-mark__tri {
   fill: var(--draw-build-ink);
@@ -62,8 +57,12 @@
   font-size: calc(var(--draw-text-level) * 1px);
   transform: translate(1.9px, -0.6px);
 }
+/* the name a size larger than the height, as the drawing set writes them (1.9 and 1.8 high) */
+.draw-level-mark__one[data-view='section'] .draw-level-mark__name {
+  font-size: calc(var(--draw-text-level-name) * 1px);
+}
 .draw-level-mark__height {
-  transform: translate(1.9px, calc((var(--draw-text-level) * 0.73 + 0.65) * 1px));
+  transform: translate(1.9px, calc((var(--draw-text-level) * 0.73 + 0.75) * 1px));
 }
 
 /* ---------- grid bubble ----------

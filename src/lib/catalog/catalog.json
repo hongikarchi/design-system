@@ -19798,7 +19798,7 @@
           "avoid": false,
           "keywords": [
             "북쪽이 어디인지",
-            "원 안에 막대",
+            "원 안에 십자",
             "N 글자",
             "도면 방향"
           ],
@@ -19861,9 +19861,8 @@
             "theme": "paper"
           },
           "parts": {
-            "ring": "원",
-            "bar": "북쪽 막대",
-            "head": "굵은 북쪽 반지름 (CAD)",
+            "block": "원과 두 지름",
+            "head": "굵은 북쪽 반지름",
             "n": "N 글자"
           },
           "tokens": [
@@ -19873,7 +19872,6 @@
             "draw/weight-build-thin",
             "draw/text-north",
             "draw/text-mark",
-            "draw/mark-ink",
             "draw/build-ink"
           ]
         },
@@ -23608,6 +23606,7 @@
           "parts": {},
           "tokens": [
             "draw/paper",
+            "draw/build-ink",
             "draw/mark-ink",
             "draw/mark-on-ink",
             "draw/text-mark",
@@ -24256,6 +24255,7 @@
             "color/line-2",
             "line/hair",
             "draw/paper",
+            "draw/build-ink",
             "draw/mark-ink",
             "draw/text-mark",
             "draw/size-mark",
@@ -24304,6 +24304,7 @@
           },
           "parts": {},
           "tokens": [
+            "draw/build-ink",
             "draw/mark-ink",
             "draw/mark-on-ink",
             "draw/text-mark",
@@ -26806,7 +26807,43 @@
       "type": "color",
       "group": "draw color",
       "system": "drawing",
-      "ko": "건물 도면의 주변, 중심선, 무늬",
+      "ko": "건물 도면의 주변, 무늬",
+      "derived": false
+    },
+    {
+      "path": "draw/build-axis",
+      "css": "--draw-build-axis",
+      "type": "color",
+      "group": "draw color",
+      "system": "drawing",
+      "ko": "건물 도면의 중심선",
+      "derived": false
+    },
+    {
+      "path": "draw/build-key",
+      "css": "--draw-build-key",
+      "type": "color",
+      "group": "draw color",
+      "system": "drawing",
+      "ko": "키맵의 대지와 옆 건물",
+      "derived": false
+    },
+    {
+      "path": "draw/build-hatch",
+      "css": "--draw-build-hatch",
+      "type": "color",
+      "group": "draw color",
+      "system": "drawing",
+      "ko": "건물 도면의 재료 무늬",
+      "derived": false
+    },
+    {
+      "path": "draw/build-glass",
+      "css": "--draw-build-glass",
+      "type": "color",
+      "group": "draw color",
+      "system": "drawing",
+      "ko": "입면의 유리",
       "derived": false
     },
     {
@@ -27040,7 +27077,52 @@
       "type": "size",
       "group": "draw weight",
       "system": "drawing",
-      "ko": "주변, 중심선, 숨은 선",
+      "ko": "주변, 숨은 선",
+      "derived": false
+    },
+    {
+      "path": "draw/weight-build-axis",
+      "css": "--draw-weight-build-axis",
+      "type": "size",
+      "group": "draw weight",
+      "system": "drawing",
+      "ko": "중심선",
+      "derived": false
+    },
+    {
+      "path": "draw/weight-build-glass",
+      "css": "--draw-weight-build-glass",
+      "type": "size",
+      "group": "draw weight",
+      "system": "drawing",
+      "ko": "입면의 유리",
+      "derived": false
+    },
+    {
+      "path": "draw/weight-keymap-site",
+      "css": "--draw-weight-keymap-site",
+      "type": "size",
+      "group": "draw weight",
+      "system": "drawing",
+      "ko": "키맵의 대지선",
+      "derived": false
+    },
+    {
+      "path": "draw/weight-keymap-next",
+      "css": "--draw-weight-keymap-next",
+      "type": "size",
+      "group": "draw weight",
+      "system": "drawing",
+      "ko": "키맵의 옆 건물",
+      "derived": false
+    },
+    {
+      "path": "draw/weight-keymap-view",
+      "css": "--draw-weight-keymap-view",
+      "type": "size",
+      "group": "draw weight",
+      "system": "drawing",
+      "ko": "키맵의 보는 면",
       "derived": false
     },
     {
@@ -27284,6 +27366,78 @@
       "group": "draw text",
       "system": "drawing",
       "ko": "표제란 값",
+      "derived": false
+    },
+    {
+      "path": "draw/text-tb-head",
+      "css": "--draw-text-tb-head",
+      "type": "size",
+      "group": "draw text",
+      "system": "drawing",
+      "ko": "개정표 머리글",
+      "derived": false
+    },
+    {
+      "path": "draw/text-level-name",
+      "css": "--draw-text-level-name",
+      "type": "size",
+      "group": "draw text",
+      "system": "drawing",
+      "ko": "레벨 이름",
+      "derived": false
+    },
+    {
+      "path": "draw/text-keymap-north",
+      "css": "--draw-text-keymap-north",
+      "type": "size",
+      "group": "draw text",
+      "system": "drawing",
+      "ko": "키맵 방위표의 N",
+      "derived": false
+    },
+    {
+      "path": "draw/text-tb-project-2",
+      "css": "--draw-text-tb-project-2",
+      "type": "size",
+      "group": "draw text",
+      "system": "drawing",
+      "ko": "표제란 프로젝트 둘째 줄",
+      "derived": false
+    },
+    {
+      "path": "draw/text-tb-title",
+      "css": "--draw-text-tb-title",
+      "type": "size",
+      "group": "draw text",
+      "system": "drawing",
+      "ko": "표제란 도면 이름과 번호",
+      "derived": false
+    },
+    {
+      "path": "draw/text-tb-place",
+      "css": "--draw-text-tb-place",
+      "type": "size",
+      "group": "draw text",
+      "system": "drawing",
+      "ko": "표제란 위치",
+      "derived": false
+    },
+    {
+      "path": "draw/text-tb-web",
+      "css": "--draw-text-tb-web",
+      "type": "size",
+      "group": "draw text",
+      "system": "drawing",
+      "ko": "표제란 사무소 웹 주소",
+      "derived": false
+    },
+    {
+      "path": "draw/text-tb-address",
+      "css": "--draw-text-tb-address",
+      "type": "size",
+      "group": "draw text",
+      "system": "drawing",
+      "ko": "표제란 사무소 주소",
       "derived": false
     },
     {

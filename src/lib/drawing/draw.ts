@@ -1,6 +1,6 @@
 /* draw.ts: what every drawing mark shares. It sets UI.draw (../ui/ui.ts); the drawing topics import it.
 
-     UI.draw.sheet(opts, marks)   an SVG sheet in paper mm with a neutral sample drawing under the marks
+     UI.draw.sheet(opts, marks)   an SVG sheet in paper mm: the mark alone, or over a few quiet lines it points at
      UI.draw.line(d, tier, extra)  a path drawn with one pen tier (cut, outline, opening, mark, ...)
      UI.draw.text(x, y, s, size, extra)  text on paper; size is a --draw-text-* role name
      UI.draw.pen(base, scale, rule)  a pen weight in mm at a scale (rule A or B, floor, cap)
@@ -122,39 +122,12 @@ const rect = (x: number, y: number, w: number, h: number): string => `M${x} ${y}
 
 /* ---------- the sample drawings, in paper mm at their own scale ---------- */
 
-const contours = (ys: number[], tier: string): string =>
-  ys
-    .map((y, i) =>
-      line(`M-20 ${y}C40 ${y - 9} 110 ${y + 11} 220 ${y - 5}`, i % 5 === 0 ? 'faint' : tier),
-    )
-    .join('');
-const tree = (x: number, y: number, r: number = 2.2): string =>
-  `<circle class="draw-fill" cx="${x}" cy="${y}" r="${r}" style="--_f:var(--draw-planting)"/>`;
-
-/* site, 1:1200: land, contours, two roads, a dashed site edge, a level platform, one building
-   of four rooms, a few trees and a pond. Building corners: (70,42)-(140,78). */
-const site =
-  () => `<rect class="draw-fill" x="-60" y="-60" width="320" height="250" style="--_f:var(--draw-ground)"/>
-    <path class="draw-fill" d="M34 20L176 14L184 98L40 102Z" style="--_f:var(--draw-site)"/>
-    ${contours([6, 14, 22, 30, 38, 46, 54, 62, 70, 78, 86, 96, 104, 120, 128, 136], 'hair')}
-    ${line('M-20 108L220 108', 'grey')}${line('M-20 116L220 116', 'grey')}${line('M14 -20L14 108', 'grey')}${line('M22 -20L22 108', 'grey')}
-    <path class="draw-fill" d="${rect(62, 36, 88, 48)}" style="--_f:var(--draw-platform)"/>
-    <ellipse class="draw-fill" cx="160" cy="34" rx="9" ry="5" style="--_f:var(--draw-water)"/>
-    ${(
-      [
-        [50, 30],
-        [56, 88],
-        [154, 88],
-        [166, 60],
-        [46, 60],
-        [168, 76],
-      ] as [number, number][]
-    )
-      .map(([x, y]) => tree(x, y))
-      .join('')}
-    <path class="draw-fill" d="${rect(70, 42, 70, 36)}" style="--_f:var(--draw-fill-room)"/>
-    ${line(rect(70, 42, 70, 36), 'cut')}${line('M94 42V78M116 42V78M116 60H140', 'opening')}
-    <path class="draw-edge" d="M34 20L176 14L184 98L40 102Z"/>`;
+/* site, 1:1200, as a catalogue sample (issue #318): only what a mark may point at, in a few quiet lines, with no
+   fills, roads or contours: the site edge and one building of four rooms. Building corners: (70,42)-(140,78). */
+const site = (): string =>
+  line('M34 20L176 14L184 98L40 102Z', 'grey') +
+  line(rect(70, 42, 70, 36), 'grey') +
+  line('M94 42V78M116 42V78M116 60H140', 'grey');
 
 /* the plan and the section (1:300) are building drawings: samples.ts adds them */
 const GROUNDS: Record<string, Ground> = {
@@ -179,7 +152,14 @@ const sheet = (o: SheetOptions = {}, marks: string = ''): string => {
     UI.draw.lastZoom = zz;
     zoomed = ` width="${f(view[2]! * zz * PX)}" height="${f(view[3]! * zz * PX)}" data-zoom="${zz}"`;
   }
-  return `<svg class="draw-sheet${zoomed ? ' draw-sheet--zoomed' : ''}"${zoomed} data-draw-theme="${o.theme || 'paper'}" viewBox="${view.map(f).join(' ')}" preserveAspectRatio="xMidYMid meet" style="--_k:${penK(scale, rule)}" role="img" aria-label="${o.label || g.ko}"><g class="draw-ground" aria-hidden="true">${g.draw()}</g>${marks}</svg>`;
+  /* the lines under the marks stay inside the view: a catalogue cell may widen the view to show the mark at its true
+     size (catalog.ts), and then only paper is added round it */
+  const vb = view.map(f).join(' ');
+  const under = g.draw();
+  const ground = under
+    ? `<svg class="draw-ground" aria-hidden="true" x="${f(view[0]!)}" y="${f(view[1]!)}" width="${f(view[2]!)}" height="${f(view[3]!)}" viewBox="${vb}" overflow="hidden">${under}</svg>`
+    : '';
+  return `<svg class="draw-sheet${zoomed ? ' draw-sheet--zoomed' : ''}"${zoomed} data-draw-theme="${o.theme || 'paper'}" viewBox="${vb}" data-view="${vb}" preserveAspectRatio="xMidYMid meet" style="--_k:${penK(scale, rule)}" role="img" aria-label="${o.label || g.ko}">${ground}${marks}</svg>`;
 };
 
 const draw: DrawApi = {

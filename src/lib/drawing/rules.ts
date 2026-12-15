@@ -29,6 +29,8 @@ export interface Leader {
   words?: Box;
   /** a right angle, said on purpose: neither of the two usual shapes reaches */
   square?: boolean;
+  /** the shelf the drawer gave, mm; left out, about SHELF */
+  shelf?: number;
 }
 /** Something to be named. size: the width and height of its words. */
 export interface Thing {
@@ -41,6 +43,11 @@ export interface Thing {
   level?: boolean;
   /** allows a right angle, taken only when neither usual shape reaches */
   square?: boolean;
+  /** the drawer's own leader, as the office's drawing set gives it: how far down the paper the words stand (below 0 up),
+      0 for a level line. Given, place() draws exactly that and searches nothing. */
+  rise?: number;
+  /** the level piece at the words, mm, with rise: SHELF after 45 degrees, LEVEL for a level line */
+  shelf?: number;
 }
 /** Where the words may stand, and what their leaders may not or should not cross. */
 export interface Where {
@@ -71,8 +78,10 @@ export const GAP = 0.9;
 const BESIDE = 10;
 /** the slanted piece goes at least this far up or down, mm: shorter, beside its shelf, it looks like a cut corner */
 const LEAST = 4;
-/** the longest leader place() draws, mm: the value of draw/size-leader-max */
-export const LONGEST = 18;
+/** a level leader the drawer gives no length, mm (the office's drawing set) */
+export const LEVEL = 6;
+/** how far place() looks for words, mm. No rule: the office's drawing set sets no longest leader */
+const REACH = 60;
 /** the least paper between two notes, mm */
 const AIR = 1.5;
 /** figures go in steps of this many mm, except on details */
@@ -87,10 +96,10 @@ const way = (side: Side): 1 | -1 => (side === 'start' ? 1 : -1);
 
 /** The usual leader: 45 degrees from the thing, then the shelf. rise: how far down the paper its words stand from the
     thing, below 0 up. Where the words stand along the paper follows from it, so no second bend can come about. */
-export function slant(at: Point, rise: number, side: Side = 'start'): Point[] {
+export function slant(at: Point, rise: number, side: Side = 'start', shelf = SHELF): Point[] {
   if (near(rise, 0)) throw new Error('words on the height of their thing take a level leader');
   const x = at[0] + way(side) * Math.abs(rise);
-  return [at, [x, at[1] + rise], [x + way(side) * SHELF, at[1] + rise]];
+  return [at, [x, at[1] + rise], [x + way(side) * shelf, at[1] + rise]];
 }
 /** The leader of words beside their thing: one level line. */
 export const level = (at: Point, length: number, side: Side = 'start'): Point[] => [
@@ -173,7 +182,7 @@ const strange = (points: Point[], rooms: Point[][]): number[] => {
     where it is said on purpose. side: where the words stand; left out, either. */
 export function checkShape(
   points: Point[],
-  { side, square = false }: { side?: Side; square?: boolean } = {},
+  { side, square = false, shelf: given }: { side?: Side; square?: boolean; shelf?: number } = {},
 ): string[] {
   const bad: string[] = [];
   const pieces = points
@@ -197,7 +206,7 @@ export function checkShape(
   if (near(first[0], 0) && !square)
     bad.push('a right angle; move the words so that 45 degrees reach them');
   if (first[0] * last[0] < 0) bad.push('its shelf folds back');
-  if (Math.abs(shelf - SHELF) > SHELF_OFF + NEAR)
+  if (given === undefined && Math.abs(shelf - SHELF) > SHELF_OFF + NEAR)
     bad.push(`a shelf of ${shelf.toFixed(1)} mm, not about ${SHELF}`);
   return bad;
 }
@@ -232,8 +241,17 @@ export function checkLeaders(leaders: Leader[], rooms: Point[][] = []): string[]
 export function place(things: Thing[], { words, rooms = [], over = [] }: Where): Leader[] {
   const shapes = (t: Thing): { l: Leader; cost: number }[] => {
     const sides: Side[] = t.side ? [t.side] : ['start', 'end'];
+    if (t.rise !== undefined) {
+      const side = sides[0]!;
+      const shelf = t.shelf ?? (near(t.rise, 0) ? LEVEL : SHELF);
+      const points = near(t.rise, 0) ? level(t.at, shelf, side) : slant(t.at, t.rise, side, shelf);
+      const [x, y] = points.at(-1)!;
+      const [w, h] = t.size;
+      const box: Box = [side === 'start' ? x + GAP : x - GAP - w, y - h / 2, w, h];
+      return [{ l: { name: t.name, side, points, words: box, shelf }, cost: 0 }];
+    }
     const rises: number[] = [];
-    for (let d = LEAST; d <= (LONGEST - SHELF) / Math.SQRT2; d += 0.25) rises.push(-d, d);
+    for (let d = LEAST; d <= REACH; d += 0.25) rises.push(-d, d);
     const found = sides.flatMap((side) => {
       const lines: { points: Point[]; square?: boolean; last?: number }[] = [];
       for (let d = SHELF; d <= BESIDE; d += 0.25)

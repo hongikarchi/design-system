@@ -14,15 +14,12 @@ import '../draw';
 const { attrs } = UI;
 const D = UI.draw;
 
-/* north arrow. Deck form: a circle with a bar from the centre to the north edge, no letter
-   (circle 17 pt = 6.0 mm, line as thick as the scale bar line). Firm form: the office's CAD mark, a circle with two
-   diameters, the half to the north heavy, and N above.
-   The letter, the rotation and the theme are properties of either form. */
+/* north arrow: one shape for every drawing (issue #318), the office's CAD mark: a circle with two diameters, the
+   half to the north heavy, N above when asked. The form gives only its size: the deck circle (6.0) or the CAD
+   circle (11.2), roles draw/size-north-deck and draw/size-north-firm. Letter, rotation and theme are properties. */
 const north = (p: Props, x: number, y: number) => {
   const shape =
-    p.form === 'firm'
-      ? '<g class="draw-north-arrow__block"><circle r="6"/><path d="M0 6V-6M-6 0H6"/><path class="draw-north-arrow__head" d="M-0.375 -6H0.375V0H-0.375Z"/></g>'
-      : '<circle class="draw-north-arrow__ring"/><rect class="draw-north-arrow__bar"/>';
+    '<g class="draw-north-arrow__block"><circle r="6"/><path d="M0 6V-6M-6 0H6"/><path class="draw-north-arrow__head" d="M-0.375 -6H0.375V0H-0.375Z"/></g>';
   const letter =
     p.letter === 'true'
       ? '<text class="draw-tx draw-north-arrow__n" data-anchor="middle" x="0" y="0">N</text>'
@@ -44,7 +41,7 @@ export const orient: Topic = {
       ko: '방위표',
       en: 'North arrow',
       also: ['방위', '북쪽 표시', '노스 마크'],
-      keywords: ['북쪽이 어디인지', '원 안에 막대', 'N 글자', '도면 방향'],
+      keywords: ['북쪽이 어디인지', '원 안에 십자', 'N 글자', '도면 방향'],
       use: '평면도와 배치도에서 북쪽을 알려 줄 때.',
       rules: [
         '축척 막대 왼쪽에 둔다.',
@@ -62,14 +59,14 @@ export const orient: Topic = {
         form: '모양',
         letter: 'N 글자',
         rotation: '회전',
-        deck: '장표 (원과 막대)',
-        firm: '사무소 CAD',
+        deck: '장표 크기',
+        firm: 'CAD 도면 크기',
         0: '0°',
         330: '-30°',
         15: '15°',
         90: '90°',
       },
-      parts: { ring: '원', bar: '북쪽 막대', head: '굵은 북쪽 반지름 (CAD)', n: 'N 글자' },
+      parts: { block: '원과 두 지름', head: '굵은 북쪽 반지름', n: 'N 글자' },
       tokens: [
         'draw/size-north-deck',
         'draw/size-north-firm',
@@ -77,12 +74,11 @@ export const orient: Topic = {
         'draw/weight-build-thin',
         'draw/text-north',
         'draw/text-mark',
-        'draw/mark-ink',
         'draw/build-ink',
       ],
       render: (p) =>
         D.sheet(
-          { ground: 'site', view: [150, 108, 48, 28], theme: p.theme, label: '배치도의 방위표' },
+          { ground: 'none', view: [150, 108, 48, 28], theme: p.theme, label: '방위표' },
           north(p, 174, 123),
         ),
     },
@@ -137,7 +133,7 @@ export const orient: Topic = {
         p.medium === 'cad-sheet'
           ? D.sheet(
               {
-                ground: 'site',
+                ground: 'none',
                 view: [88, 20, 26, 13],
                 theme: p.theme,
                 scale: +p.scale,
@@ -147,11 +143,11 @@ export const orient: Topic = {
             )
           : D.sheet(
               {
-                ground: 'site',
+                ground: 'none',
                 view: [82, 21, 48, 24],
                 theme: p.theme,
                 scale: +p.scale,
-                label: '배치도의 축척 막대',
+                label: '축척 막대',
               },
               bar(p, 90, 36),
             ),
@@ -204,7 +200,7 @@ export const orient: Topic = {
       render: (p) =>
         D.sheet(
           {
-            ground: 'site',
+            ground: 'none',
             view: PAIR_VIEW,
             theme: p.theme,
             scale: +p.scale,

@@ -34,6 +34,23 @@
 .draw-title-block__project {
   font-size: calc(var(--draw-text-tb-project) * 1px);
 }
+/* as the office's drawing set writes them: the project's second line, the drawing's title and number, its place, and
+   the office's web address and address */
+.draw-title-block__project-2 {
+  font-size: calc(var(--draw-text-tb-project-2) * 1px);
+}
+.draw-title-block__value:is([data-key='name'], [data-key='number']) {
+  font-size: calc(var(--draw-text-tb-title) * 1px);
+}
+.draw-title-block__value[data-key='place'] {
+  font-size: calc(var(--draw-text-tb-place) * 1px);
+}
+.draw-title-block__web {
+  font-size: calc(var(--draw-text-tb-web) * 1px);
+}
+.draw-title-block__address {
+  font-size: calc(var(--draw-text-tb-address) * 1px);
+}
 
 /* ---------- sheet frame ----------
    screen: no line thinner than one screen px, so the frame and its cells stay when a whole sheet is shown small; print:

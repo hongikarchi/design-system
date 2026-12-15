@@ -217,7 +217,7 @@ const title = (p: Props, x = 112, y = 113, no = '1', name = '1층 평면도') =>
   if (p.form === 'firm') {
     return (
       `<g ${attrs('view-title', p)} data-mark transform="translate(${x} ${y})">` +
-      '<rect class="draw-view-title__line"/>' +
+      `<path class="draw-view-title__line" d="M0 0H${D.role(p.size === 'detail' ? '--draw-size-title-line-detail' : '--draw-size-title-line', p.size === 'detail' ? 44 : 52)}"/>` +
       tx('draw-view-title__name', 0, 0, name) +
       tx('draw-view-title__number', 0, 0, no, 'data-anchor="end"') +
       (s ? tx('draw-view-title__scale', 0, 0, `SCALE : 1/${p.scale}`) : '') +
@@ -400,7 +400,7 @@ export const labels: Topic = {
       render: (p) =>
         D.sheet(
           {
-            ground: 'site',
+            ground: 'none',
             view: [-14, 50, 90, 45],
             at: [22, 64],
             theme: p.theme,
@@ -484,7 +484,7 @@ export const labels: Topic = {
         p.form === 'firm'
           ? D.sheet(
               {
-                ground: 'plan',
+                ground: 'none',
                 view: [102, 94, 66, 29],
                 theme: p.theme,
                 scale: p.scale,
@@ -494,7 +494,7 @@ export const labels: Topic = {
             )
           : D.sheet(
               {
-                ground: 'plan',
+                ground: 'none',
                 view: [34, 14, 64, 32],
                 at: [66, 28],
                 theme: p.theme,

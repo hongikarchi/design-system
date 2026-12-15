@@ -44,6 +44,7 @@ export const LINES: Record<string, LineType> = {
     means: '문이 열리며 지나는 자리',
   },
   context: { ko: '주변', weight: 'context', colour: 'build-grey', means: '옆 건물, 길, 포장' },
+  glass: { ko: '유리', weight: 'glass', colour: 'build-glass', means: '입면에 보이는 유리' },
   site: {
     ko: '대지 경계선',
     weight: 'site',
@@ -53,8 +54,8 @@ export const LINES: Record<string, LineType> = {
   },
   axis: {
     ko: '중심선',
-    weight: 'context',
-    colour: 'build-grey',
+    weight: 'axis',
+    colour: 'build-axis',
     dash: '6 1 1 1',
     means: '기둥 줄과 벽의 가운데',
   },
@@ -115,7 +116,7 @@ export const HATCH: Record<string, Record<number, number>> = {
   concrete: { 5: 8, 20: 7, 100: 0 },
   steel: { 5: 1.8, 20: 2.4, 100: 0 },
   insulation: { 5: 3, 20: 2, 100: 0.6 },
-  earth: { 5: 8, 20: 6.5, 100: 5 },
+  earth: { 5: 8, 20: 6.5, 100: 5.2 } /* 1/100: the office drawing set's 520 in the model */,
 };
 const BANDS = [5, 20, 100];
 export const band = (scale: number): number => BANDS.find((b) => scale <= b) ?? 100;
@@ -215,6 +216,9 @@ export interface Note {
   side?: Side;
   level?: boolean;
   square?: boolean;
+  /** the drawer's own leader (rules.ts, Thing): how far down the words stand, 0 level; and the shelf, mm */
+  rise?: number;
+  shelf?: number;
 }
 const ARROW = { long: 1.5, half: 0.4 };
 /** What words cover at a text height: a Korean letter is nearly as wide as high, a figure or a Latin letter 0.6 of it. */
