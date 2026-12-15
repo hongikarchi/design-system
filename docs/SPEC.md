@@ -174,6 +174,8 @@ The program's screen and its MCP server use the same API, served on this PC only
 | `list_code_values` | the literal values in a project's code ("Building a design system back from code") | no |
 | `list_code_parts` | the components in a project's code outside its parts | no |
 | `get_figma_variables` | a project's values as Figma variables ("Figma") | no |
+| `get_ai_connection` | whether Claude Code and Codex are on this PC with the program's skill, and which linked projects name the program in their own files ("설정") | no |
+| `connect_ai` | names the program in a project's `.mcp.json` and `.codex/config.toml`, at the top of its repository ("설정") | yes |
 | `get_preview` | a previewed change read file by file (`preview`, `path`, `from`), also one written or expired: a file's whole diff in pages, or the files of a folder ("Writing") | no |
 | `list_activity` | the previews and writes since the program started, newest first, each with its project, operation, source (the screen or an agent), state and diff ("Writing"); `project` narrows it to one project | no |
 
@@ -193,6 +195,7 @@ Each screen is described by what leads (the one thing seen first), what comes ne
 - **프로젝트 고르기** stands in the head of the left column and opens the list of linked projects. A project whose folder is gone (폴더 없음) or that has no design system (디자인 시스템 없음) says so in the list. With none linked it says so. The list ends with 프로젝트 연결 and whether AI access is on; while a project is open also with 프로젝트 고르지 않음 and 이 프로젝트 연결 끊기.
 - **With no project open** the page is the catalogue of the office preset: the cards, the tree, the values, and 변경 with the changed values taken away as a theme file. Nothing on it speaks of a project.
 - **With a project open** the head of the left column shows its name and checked-out branch (the bar shows the name while that column is closed), and the same page shows the project: 개요, 부품 and 값 below. The switch in the bar, 이 프로젝트 것만, leaves only the parts the project has.
+- **설정**, at the foot of the rail above the theme button, opens with or without a project ("설정").
 - **The rail leads to four screens of the project:** 코드에서 찾기, 대응 파일, Figma 변수 and 활동. Each takes the middle in place of the cards, and the right column where it has something to say of the chosen row; a press in the tree, a search or 탐색 brings the cards back.
 - The address names the open project, the screen, the place in the tree and the search; opening it again opens the same.
 - **변경** in the rail collects the values changed on the page, per project, with their count on its icon. A change made while the dark theme is shown is the dark value's when the value has one, and says so; otherwise it is the `:root` value's. A value that does not fit (`invalid_value`) is said over 미리보기. They stay until they are written or taken back, also when the page is closed. 미리보기 opens the change dialog for all of them at once; 되돌리기 takes one back, 전부 되돌리기 all.
@@ -341,6 +344,13 @@ Not a screen of its own (ADR-008): its items are the cards of 부품, its name a
 - **Empty:** nothing previewed or written since the program started.
 - **Left out:** anything from before the program started; the history of a project's files is in git.
 
+### 설정 (Settings)
+
+- **Leads:** whether the AI tools reach the program: Claude Code and Codex, each found on this PC or not, with or without the program's skill (`get_ai_connection`). Registering them is AccountSwitch's (its issue #237): where something is missing the screen says so and, in the program's window, offers AccountSwitch 열기; it registers nothing itself.
+- **Next:** each linked project, connected when the top of its repository names the program in `.mcp.json` and in `.codex/config.toml`; otherwise **AI 연결하기**, which writes the two files through the change dialog (`connect_ai`), the same entries as the `mcp-in-project` skill writes, with the program's fixed address. What the files hold besides stays. A new conversation is needed afterwards.
+- **In the program's window only** (in a browser one line says so): the version, the update (`지금 업데이트` when a newer one waits on Windows; on macOS `업데이트 확인`, which asks Sparkle), and **PC를 켤 때 같이 켜기**, off at first.
+- **Left out:** registering the tools; the program's own settings folder.
+
 ### Flow
 
 - 프로젝트 고르기 → a project → its 개요, or 프로젝트 연결 → the new project's 개요. 프로젝트 고르지 않음 → the catalogue.
@@ -373,6 +383,7 @@ Not a screen of its own (ADR-008): its items are the cards of 부품, its name a
 | `list_code_values` | 코드에서 찾기, 값 tab |
 | `list_code_parts` | 코드에서 찾기, 컴포넌트 tab |
 | `get_figma_variables` | Figma 변수 |
+| `get_ai_connection`, `connect_ai` | 설정 |
 | `get_preview` | the change dialog and 활동: a file whose lines were left out |
 | `list_activity` | 활동, the notice of an agent's change |
 
@@ -415,8 +426,9 @@ Every error is returned as a code, a sentence that says what happened, and the o
 ## Installing and running
 
 - The program is installed as an app on Windows and on macOS and opened like any other app. How it is packed, how it reaches the team's PCs, how it updates itself and how it is signed: ADR-006.
-- The program has a window of its own. Closing it ends the program and its server; a write that has begun is finished first.
-- Only one copy of the program runs on a PC; opening it again brings the running one to the front.
+- The program has a window of its own and an icon in the tray (on macOS the menu bar). Closing the window keeps the program and its server running, so agents still reach it; the first time, a notice says so. The tray menu has: open, 설정, the update (`다시 시작하여 업데이트` with the version when one is fetched, else the version, dimmed; on macOS `업데이트 확인`), the AI connection's state, dimmed, and 끝내기. 끝내기 ends the program and its server; a write that has begun is finished first.
+- **PC를 켤 때 같이 켜기**, in 설정, is off until the person turns it on, as in AccountSwitch: an entry of the person's Run key on Windows, a login item on macOS. Started so, the program waits in the tray without a window. Removing the program removes the entry on Windows; on macOS a login item of an app moved to the bin no longer starts.
+- Only one copy of the program runs on a PC; opening it again brings the running one to the front, and a start with the computer while it runs does nothing.
 - It needs git on the PC, and says so when git is missing (`git_missing`).
 - When the program's port (ADR-004) is taken by another program, the screen still opens and says that AI access is off and why; the API and tools cannot be reached until the port is free and the program is restarted.
 - When the program is not running, the tools cannot be reached; the `design-system` skill then has Claude ask the person to open it.
