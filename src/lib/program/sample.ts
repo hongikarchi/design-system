@@ -18,6 +18,7 @@ import {
   type ActivityEntry,
   type Api,
   type CodeValue,
+  type ValueFromCode,
   type Declared,
   type DiffFile,
   type DiffLine,
@@ -422,6 +423,7 @@ interface Plan {
   also?: Preview['also'];
   kept?: DiffFile[];
   notes?: Note[];
+  fromCode?: Preview['from_code'];
   apply(): void;
 }
 /** An operation that writes: `plan` refuses or says what would change; the first step shows it, the second does it. */
@@ -459,6 +461,7 @@ function write<Input extends { project: string }>(
       also: p.also ?? { values: [], parts: [] },
       notes: p.notes ?? [],
       ...(p.kept && { kept: p.kept }),
+      ...(p.fromCode && { from_code: p.fromCode }),
     };
   };
   const keep = async (project: string, id: string): Promise<Written> => {
@@ -868,39 +871,66 @@ const update_project_map = write<{ project: string; map: Partial<MapEntries> }>(
 
 /* ---------- what the code holds ---------- */
 
-const codeValues: CodeValue[] = [
+/* a hand-made site's values: the same colours and sizes written page by page, some a shade off */
+const pages = ['index', 'exhibitions', 'light', 'paper', 'program', 'visit', 'ticket', 'archive'];
+const placed = (n: number, from = 0): string[] =>
+  Array.from(
+    { length: n },
+    (_, i) => `${pages[(from + i) % pages.length]}.html:${12 + ((i * 7) % 40)}`,
+  );
+const found = (
+  kind: CodeValue['kind'],
+  value: string,
+  name: string,
+  n: number,
+  use: CodeValue['use'],
+  near?: CodeValue[],
+  from = 0,
+): CodeValue => ({ kind, value, where: placed(n, from), use, name, ...(near && { near }) });
+const startValues = (): CodeValue[] => [
+  found('color', '#666666', '--color-ink-3', 55, { text: 55 }, [
+    found('color', '#676767', '--color-ink-5', 6, { text: 6 }, undefined, 3),
+    found('color', '#6b6b6b', '--color-ink-6', 3, { text: 3 }, undefined, 5),
+  ]),
+  found('color', '#d9481c', '--color-accent', 54, { text: 52, ground: 2 }, [
+    found('color', '#d94a1e', '--color-accent-2', 5, { text: 5 }, undefined, 2),
+  ]),
+  found('color', '#1a1a1a', '--color-ink', 47, { text: 46, ground: 1 }, [
+    found('color', '#1b1b1b', '--color-ink-7', 5, { text: 5 }, undefined, 4),
+  ]),
+  found('color', '#ffffff', '--color-ground', 23, { ground: 22, text: 1 }),
+  found('color', '#e2e2de', '--color-line', 21, { line: 21 }),
+  found('color', '#f5f5f3', '--color-ground-2', 12, { ground: 10, text: 2 }),
+  found('color', '#777777', '--color-ink-4', 6, { text: 6 }),
+  found('color', '#222222', '--color-ink-2', 6, { text: 6 }),
+  found('type', '13px', '--type-13', 13, { type: 13 }),
+  found('type', '14px', '--type-14', 16, { type: 16 }),
+  found('type', '15px', '--type-15', 15, { type: 15 }),
+  found('type', '16px', '--type-16', 16, { type: 16 }),
+  found('type', '18px', '--type-18', 30, { type: 30 }, [
+    found('type', '17px', '--type-17', 8, { type: 8 }),
+  ]),
+  found('type', '28px', '--type-28', 6, { type: 6 }),
+  found('type', '44px', '--type-44', 10, { type: 10 }, [
+    found('type', '43px', '--type-43', 1, { type: 1 }),
+  ]),
+  found('space', '8px', '--space-8', 17, { outer: 10, inner: 7 }),
+  found('space', '16px', '--space-16', 25, { inner: 16, outer: 9 }),
+  found('space', '24px', '--space-24', 35, { outer: 16, gap: 10, inner: 9 }, [
+    found('space', '25px', '--space-25', 11, { outer: 11 }),
+  ]),
+  found('space', '48px', '--space-48', 40, { inner: 28, gap: 10, outer: 2 }),
+  found('space', '64px', '--space-64', 19, { inner: 19 }),
+  found('color', '#9db8c4', '--color-accent-3', 1, { text: 1 }),
+  found('space', '19px', '--space-19', 3, { inner: 3 }),
+  found('space', '37px', '--space-37', 1, { outer: 1 }),
   {
-    kind: 'type',
-    value: '15px',
-    where: [
-      'src/styles/home.css:20',
-      'src/styles/home.css:34',
-      'src/styles/news.css:9',
-      'src/pages/Contact.tsx:52',
-    ],
-  },
-  {
-    kind: 'color',
-    value: '#1a1a1a',
-    where: ['src/styles/home.css:12', 'src/styles/news.css:4', 'src/pages/Contact.tsx:88'],
-  },
-  { kind: 'space', value: '24px', where: ['src/styles/layout.css:14', 'src/styles/home.css:51'] },
-  {
-    kind: 'color',
-    value: '#ff4d1a',
-    where: ['src/styles/home.css:40', 'src/components/Hero.tsx:17'],
-  },
-  { kind: 'color', value: '#f5f5f3', where: ['src/styles/layout.css:3'] },
-  { kind: 'type', value: '28px', where: ['src/pages/Contact.tsx:41'] },
-  {
-    kind: 'color',
-    value: '#2e7d32',
-    where: ['src/pages/Map.tsx:64', 'src/pages/Map.tsx:71'],
+    ...found('color', '#2e7d32', '--color-accent-4', 2, {}),
+    where: ['js/map.js:4', 'js/map.js:5'],
     in_script: true,
   },
-  { kind: 'type', value: '11px', where: ['src/pages/Map.tsx:80'], in_script: true },
-  { kind: 'space', value: '13px', where: ['src/styles/news.css:30'] },
 ];
+let codeValues = startValues();
 const codeParts = [
   { name: 'Hero', file: 'src/components/Hero.tsx', used_by: ['src/pages/Home.tsx'] },
   {
@@ -911,6 +941,97 @@ const codeParts = [
   { name: 'Footer', file: 'src/components/Footer.tsx', used_by: ['src/App.tsx'] },
 ];
 const skipped = ['public/data/news.json'];
+
+/** The code files a change from code rewrites, with how many uses change in each. */
+const create_values_from_code = write<{
+  project: string;
+  values: ValueFromCode[];
+  leave_out?: string[];
+  file?: string;
+}>('create_values_from_code', ({ project, values, leave_out = [] }) => {
+  const p = projectOf(project);
+  const all = codeValues.flatMap((v) => [v, ...(v.near ?? [])]);
+  const out = new Set(leave_out);
+  const files = new Map<string, { uses: number; shifted: number }>();
+  const shifts: NonNullable<Preview['from_code']>['shifts'] = [];
+  const left: NonNullable<Preview['from_code']>['left'] = [];
+  const taken: CodeValue[] = [];
+  for (const one of values) {
+    if (p.design_system && held[p.id]?.values.some((v) => v.name === one.name))
+      throw new ApiError('value_exists', '이미 있는 이름입니다.', [one.name]);
+    for (const value of [one.value, ...(one.merge ?? [])]) {
+      const entry = all.find((v) => v.kind === one.kind && v.value === value);
+      if (!entry) throw new ApiError('invalid_input', '코드에 없는 값입니다.', [value]);
+      taken.push(entry);
+      const shifted = value !== one.value;
+      if (shifted)
+        shifts.push({ from: value, to: one.value, name: one.name, uses: entry.where.length });
+      for (const at of entry.where) {
+        const file = at.split(':')[0]!;
+        if (entry.in_script || out.has(file)) {
+          left.push({ at, value, why: entry.in_script ? 'in_script' : 'left_out' });
+          continue;
+        }
+        const f = files.get(file) ?? { uses: 0, shifted: 0 };
+        files.set(file, { uses: f.uses + 1, shifted: f.shifted + Number(shifted) });
+      }
+    }
+  }
+  const list = [...files]
+    .map(([path, n]) => ({ path, ...n }))
+    .sort((a, b) => b.shifted - a.shifted || b.uses - a.uses);
+  return {
+    subject: values.map((v) => v.name).join(', '),
+    names: values.map((v) => v.name),
+    files: [
+      {
+        path: 'src/tokens/tokens.css',
+        change: p.design_system ? 'changed' : 'added',
+        lines: [':root {', ...values.map((v) => `  ${v.name}: ${v.value};`), '}'].map(
+          (text, i) => ({ kind: 'add', new: i + 1, text }),
+        ),
+      },
+      ...list.map(({ path }): DiffFile => ({
+        path,
+        change: 'changed',
+        lines: [
+          {
+            kind: 'del',
+            old: 9,
+            text: '    .hero h1 { margin: 0 0 16px; font-size: 44px; color: #1a1a1a; }',
+          },
+          {
+            kind: 'add',
+            new: 10,
+            text: '    .hero h1 { margin: 0 0 var(--space-16); font-size: var(--type-44); color: var(--color-ink); }',
+          },
+        ],
+      })),
+    ],
+    fromCode: { shifts, files: list, left },
+    apply: () => {
+      if (!p.design_system) {
+        nowHas(p, 'web');
+        held[p.id] = nothing();
+      }
+      held[p.id]!.values.push(
+        ...values.map((v) => ({ name: v.name, group: v.group, value: v.value, line: 2 })),
+      );
+      codeValues = codeValues
+        .filter((v) => !taken.includes(v))
+        .map((v) => ({ ...v, near: v.near?.filter((n) => !taken.includes(n)) }));
+    },
+  };
+});
+const undo_write = write<{ project: string; write: string }>('undo_write', ({ project }) => ({
+  subject: '되돌리기',
+  names: [],
+  files: [],
+  apply: () => {
+    codeValues = startValues();
+    held[project] = nothing();
+  },
+}));
 
 const figmaName = (css: string) => css.slice(2).replaceAll('-', '/');
 
@@ -1001,6 +1122,8 @@ export const sampleApi: Api = {
   },
   create_design_system,
   update_design_system,
+  create_values_from_code,
+  undo_write,
   async list_code_values({ project }) {
     projectOf(project);
     if (is('reading')) return never();

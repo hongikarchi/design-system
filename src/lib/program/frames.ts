@@ -92,8 +92,11 @@ export const frameGroups: FrameGroup[] = [
       frame('from-code-parts', '컴포넌트', `${office}&screen=from-code`, {
         press: ['.screen [role=tab]:nth-of-type(2)'],
       }),
-      frame('from-code-keep', '디자인 시스템에 넣기', `${office}&screen=from-code`, {
-        press: ['.screen tbody .ui-checkbox', '.screen__head button'],
+      frame('from-code-keep', '값 넣기 확인', 'project=exhibition&screen=from-code', {
+        press: ['.screen__head button'],
+      }),
+      frame('from-code-compare', '화면 비교', 'project=exhibition&screen=from-code', {
+        press: ['.screen__head button', '[data-write]'],
       }),
       frame('from-code-reading', '읽는 중', `${office}&screen=from-code`, { sample: 'reading' }),
       frame('from-code-empty', '찾은 것 없음', `${office}&screen=from-code`, { sample: 'nothing' }),

@@ -395,54 +395,77 @@ await ok(
     page.url().includes('screen=from-code') &&
     (await page.locator('#sheet').isHidden()) &&
     (await page.locator('#insp').isHidden()) &&
-    /15px[\s\S]*쓴 곳[\s\S]*Contact\.tsx:52/.test(await said()),
-  '코드에서 찾기 takes the middle, and the right column says where the chosen value is used',
+    /#666666[\s\S]*비슷한 값[\s\S]*쓴 곳[\s\S]*index\.html/.test(await said()),
+  '코드에서 찾기 takes the middle, and the right column says the chosen value, its near ones and where it is used',
 );
 const apart = page.locator('[data-found="scripts"]');
 await ok(
   async () =>
     (await apart.innerText()).includes('스크립트에서 찾음') &&
-    (await apart.locator('tbody tr').count()) === 2 &&
-    (await page.locator('.screen tbody').first().innerText()).includes('#1a1a1a') &&
+    (await apart.locator('tbody tr').count()) === 1 &&
+    (await page.locator('.screen tbody').first().innerText()).includes('#666666') &&
     !(await page.locator('.screen tbody').first().innerText()).includes('#2e7d32'),
   'what only a script has is listed apart',
 );
-await page.locator('.screen tbody tr', { hasText: '#ff4d1a' }).click();
-await ok(async () => (await said()).includes('Hero.tsx:17'), 'a press on a row chooses it');
-await page.locator('.screen').getByRole('button', { name: '값', exact: true }).first().click();
 await ok(
-  async () => (await page.locator('.screen tbody tr').first().innerText()).includes('#1a1a1a'),
-  'a head sorts the table',
+  async () =>
+    (await page.getByLabel('#666666 고르기').isChecked()) &&
+    !(await page.getByLabel('#2e7d32 고르기').isChecked()),
+  'the values used often come ticked, what a script has does not',
 );
-for (const v of ['#1a1a1a', '13px']) await page.getByLabel(`${v} 고르기`).check();
+// only two: the point colour and a type size
+for (const all of await page.locator('.screen thead input[aria-label="모두 고르기"]:visible').all())
+  await all.uncheck({ force: true });
+for (const v of ['#d9481c', '13px']) await page.getByLabel(`${v} 고르기`).check();
+await page.locator('.screen tbody tr', { hasText: '#d9481c' }).locator('th button').click();
+await ok(async () => (await said()).includes('#d94a1e'), 'a press on a row chooses it');
+await ok(
+  async () =>
+    (await screen()).includes('이미 있는 이름입니다') &&
+    (await page.locator('.screen__head button').isDisabled()),
+  'a suggested name the project has is said at its field, and nothing is asked yet',
+);
+await page.getByLabel('#d9481c의 이름').fill('--color-point');
+await page.locator('.insp--screen').getByRole('radio', { name: '합치기' }).first().click();
 await page.locator('.screen__head button').click();
-await dialog(page).getByLabel('이름').first().fill('--color-accent');
-await dialog(page).getByLabel('이름').last().fill('--space-tight');
-await button(/미리보기/).click();
 await settled(page);
 await ok(
-  async () => (await dialog(page).innerText()).includes('이미 있는 이름입니다'),
-  'a name that is taken is said at its field',
+  async () =>
+    /값 2개 넣기[\s\S]*합쳐서 조금 달라지는 곳[\s\S]*#d94a1e[\s\S]*바뀌는 파일/.test(
+      await dialog(page).innerText(),
+    ),
+  'one dialog: what shifts, then the files',
 );
-await dialog(page).getByLabel('이름').first().fill('--color-heading');
-await button(/미리보기/).click();
+await button('합치지 않기').click();
+await settled(page);
+await ok(
+  async () => (await dialog(page).innerText()).includes('그대로'),
+  '합치지 않기 takes it out',
+);
+await dialog(page).locator('tbody th button').first().click();
+await ok(
+  async () => (await dialog(page).locator('.ui-diff-view').count()) === 1,
+  'a file pressed shows its lines',
+);
 await page.click('[data-write]');
 await settled(page);
 await ok(
-  async () => (await dialog(page).innerText()).includes('--space-tight: 13px;'),
-  'each value found is previewed and written in turn',
+  async () =>
+    (await dialog(page).count()) === 0 && (await screen()).includes('쓰기 전으로 되돌리기'),
+  '넣기 writes once, and 화면 비교 follows',
 );
-await page.click('[data-write]');
-await settled(page);
-await ok(async () => (await dialog(page).count()) === 0, 'and the last one closes the dialog');
+await page.locator('.screen__head').getByRole('button', { name: '마치기' }).click();
+await ok(
+  async () => !(await screen()).includes('#d9481c') && (await screen()).includes('#666666'),
+  'what was put in is gone from the list',
+);
 await page.locator('.screen [role=tab]').nth(1).click();
 await ok(async () => (await screen()).includes('NewsCard'), 'the second tab lists the components');
 
 await rail('figma');
 await ok(
   async () =>
-    (await screen()).includes('color/heading') &&
-    (await page.locator('.insp:visible').count()) === 0,
+    (await screen()).includes('color/point') && (await page.locator('.insp:visible').count()) === 0,
   'Figma 변수 has the values just kept, and no right column',
 );
 await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -450,15 +473,15 @@ await page.locator('.screen__head button').click();
 await settled(page);
 await ok(
   async () =>
-    String(await page.evaluate('navigator.clipboard.readText()')).includes('"color/heading"'),
+    String(await page.evaluate('navigator.clipboard.readText()')).includes('"color/point"'),
   '복사 puts the variables on the clipboard as JSON',
 );
 
 await rail('activity');
 await ok(
   async () =>
-    (await page.locator('.screen tbody tr').first().innerText()).includes('--space-tight') &&
-    (await said()).includes('--space-tight: 13px;'),
+    (await page.locator('.screen tbody tr').first().innerText()).includes('--color-point') &&
+    (await said()).includes('--color-point: #d9481c;'),
   '활동 has the last write first, with its diff at the right',
 );
 await ok(
@@ -630,13 +653,14 @@ await settled(page);
 await ok(
   async () =>
     page.url().includes('project=museum-web') &&
-    (await screen()).includes('아직 디자인 시스템이 없습니다'),
-  'a new project opens with its ways in',
+    (await screen()).includes('코드에 있는 값으로 시작하세요') &&
+    (await page.locator('.screen').getByRole('button', { name: '넣을 값 고르기' }).isVisible()),
+  'a new project opens with one way in recommended, and the others under it',
 );
-await page.locator('.screen').getByRole('button', { name: '대응 파일 만들기' }).click();
+await page.locator('.screen').getByRole('button', { name: '파일 지정하기' }).click();
 await ok(async () => (await screen()).includes('대응 파일이 없습니다'), 'one leads to 대응 파일');
 await page.click('.rail__b[data-pane-go="tree"]');
-await page.locator('.screen').getByRole('button', { name: '프리셋으로 시작' }).click();
+await page.locator('.screen').getByRole('button', { name: '프리셋 보기' }).click();
 await page.click('[data-write]');
 await settled(page);
 await ok(

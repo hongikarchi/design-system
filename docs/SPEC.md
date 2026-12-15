@@ -101,6 +101,7 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 ## Writing
 
 - The program writes only inside a linked project's root, and only into the places its layout names, `design-system.json` and `design-system.map.json`. It never writes outside the root, not even elsewhere in the same repository.
+- One operation writes into the project's own code besides: `create_values_from_code` ("Building a design system back from code") replaces, in files git tracks under the root, the literals it found with the values that take their place, and adds the one line that loads the value file. It changes nothing else in those files, and only the files its preview lists; a file it is told to leave out stays as it is (user, 2026-12-15, #321).
 - **Every write is shown before it is written.** Each operation that writes into a project's root runs in two steps:
   1. With `dry_run: true` it returns the change as a diff, the branch it would be written on, which of those files have changes not yet committed, and a `preview` id. Nothing is written.
      A change of more than 20 files (a whole preset) names its wholly new and deleted files with how many lines each has, without the lines; the files that change are shown with their lines, up to 3,000 in all, and the rest like the new ones.
@@ -119,7 +120,7 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 - Writes to one project run one at a time, whether they come from the screen or an agent; a write that comes while another is running waits for it.
 - The program writes into the folder on the branch that is checked out. It does not create branches, commit, push or open pull requests: the person or the agent does that, in the way chosen for that change (ADR-003). Whether the program should do it itself: issue #55.
 - Uncommitted changes in the project do not stop a write; the preview says which of the files to be written have them.
-- The program keeps no undo of its own: a written change is undone with git.
+- The program keeps no undo of its own: a written change is undone with git. The one exception is a write of `create_values_from_code`, whose files the program holds as they were until it closes: 쓰기 전으로 되돌리기 ("화면 비교") writes them back through the change dialog, and is refused as stale when any of them changed since (user, 2026-12-15, #321).
 
 ## Building a design system back from code
 
@@ -134,8 +135,17 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
   - A built file in git (a bundle, a minified copy) repeats its sources: it adds only the values no other file has, and its repeats are not counted as uses.
   - The `tokens.ts` mirror is left out with the value files.
 - `list_code_parts` lists the components defined in the project's code outside its parts (React function components exported from `.tsx` and `.jsx` files), each with the files that use it: those that import it by its name, directly or through a file that passes it on.
-- What belongs in the design system is chosen by a person or an agent, then written with `create_value`. Turning scattered code into a part is the agent's work in the project's code; the part then shows in `list_parts`.
-- A project with no design system first gets one with `create_design_system`: the web template's places, filled with a `preset`, or empty without one and ready for `create_value`. A project whose values already live elsewhere gets a map instead (`update_project_map`), so that nothing is declared twice.
+- Near-identical entries are put together: an entry joins another of its kind that is used at least 5 times and at least twice as often as it, when the two are a colour within 3 of each other in CIELAB (ΔE 1976), or sizes of the same unit within 1 px. It is listed under that entry as `near`, not on its own; nothing is merged by this, only shown together.
+- Each entry says how it is used, by the properties its uses stand in, counted (`use`: text, ground, line, inner spacing, outer spacing, gap, type size), and comes with a suggested `name`: a colour by its most common use and its lightness among the colours of that use (text: `--color-ink`, `--color-ink-2`, … from the darkest; grounds: `--color-ground`, … from the lightest; lines: `--color-line`, …; a colour of chroma above 20 in any use: `--color-accent`, …, the most used first), a type size and a spacing by its number (`--type-16`, `--space-24`; a size not in `px` keeps its unit: `--space-1-5rem`). The names are a start; the person changes them (user, 2026-12-15, #321: numbers for sizes, colours by use).
+- `create_values_from_code` puts chosen entries in and changes the code to use them, in one preview and one write (PRD **Build back**). It is given, per value, its `name`, its `group`, the entry's `value`, and the near entries to take in (`merge`); and the files to leave as they are (`leave_out`).
+  - A project with no design system gets one in the same change, as `create_design_system` without a preset gives it; the values go where a new value goes.
+  - Each use of a value, and of the near entries it takes in, becomes `var(--name)` where it is written, in every file of the change. A bare number of a style object becomes the string `'var(--name)'`.
+  - Not changed, and listed in the preview with why: uses in a file left out; uses only a script has outside its styles (`in_script`); attributes that take no `var()` (`fill`, `stroke`, `bgcolor`, `font-size` written as an attribute); uses in a built file; and a literal whose text in the file is not what was read (the file changed meanwhile, which the preview catches as stale).
+  - An HTML page with a changed use, or that loads a changed stylesheet, gets a `<link rel="stylesheet">` to the value file, by its path from the page, before its first stylesheet, unless it loads it already. Where no page of the change loads the values (a project whose pages are built), a note names the files that do not load it, for the project's entry to import it.
+  - The preview says, besides the diff, what shifts: each near entry taken in, with the value it becomes, its name and its number of uses (`shifts`); and per file how many uses change and how many of those shift (`files`). A value taken in exactly looks the same; one merged does not, by the difference shown.
+  - A name the project already has is refused as for `create_value` (`value_exists`), and so is a value that does not fit its group (`invalid_value`).
+- What belongs in the design system is chosen by a person or an agent, then written with `create_values_from_code`, or one at a time with `create_value`. Turning scattered code into a part is the agent's work in the project's code; the part then shows in `list_parts`.
+- A project with no design system gets one with `create_values_from_code`, or first with `create_design_system`: the web template's places, filled with a `preset`, or empty without one and ready for `create_value`. A project whose values already live elsewhere gets a map instead (`update_project_map`), so that nothing is declared twice.
 
 ## Figma
 
@@ -171,7 +181,9 @@ The program's screen and its MCP server use the same API, served on this PC only
 | `get_preset` | a preset's values and parts | no |
 | `update_design_system` | brings a preset's version of now into a project that took an earlier one (`preset`, and `file` where "Where a new value goes" asks for it): "A newer version of a preset" | parts, value files, fonts, pictures, `design-system.json`, and in a mapped project `design-system.map.json` |
 | `create_design_system` | gives a project with no design system the web template's places, filled with a whole preset (`preset`) or empty without one | value files, parts, fonts, `design-system.json` |
-| `list_code_values` | the literal values in a project's code ("Building a design system back from code") | no |
+| `list_code_values` | the literal values in a project's code, near ones together, each with its use and a suggested name ("Building a design system back from code") | no |
+| `create_values_from_code` | puts chosen values in and changes the code to use them (`values`, `leave_out`, and `file` where "Where a new value goes" asks for it); gives a project with no design system one in the same change | value files, `tokens.ts`, the code files of the change |
+| `undo_write` | writes back the files of a write of `create_values_from_code` as they were before it (`write`) | the files of that write |
 | `list_code_parts` | the components in a project's code outside its parts | no |
 | `get_figma_variables` | a project's values as Figma variables ("Figma") | no |
 | `get_ai_connection` | whether Claude Code and Codex are on this PC with the program's skill, and which linked projects name the program in their own files ("설정") | no |
@@ -179,7 +191,7 @@ The program's screen and its MCP server use the same API, served on this PC only
 | `get_preview` | a previewed change read file by file (`preview`, `path`, `from`), also one written or expired: a file's whole diff in pages, or the files of a folder ("Writing") | no |
 | `list_activity` | the previews and writes since the program started, newest first, each with its project, operation, source (the screen or an agent), state and diff ("Writing"); `project` narrows it to one project | no |
 
-- Besides the operations, the API serves the screen two things no MCP tool wraps. `GET /api/v1/ai_access` says whether agents can reach the program, at which port, and why not when they cannot. `GET /api/v1/events` is one event stream: a project's watched files or branch changed, a preview was made, a write was done, each with its project and source. An agent learns the same by reading again and from `list_activity`.
+- Besides the operations, the API serves the screen three things no MCP tool wraps. `GET /api/v1/ai_access` says whether agents can reach the program, at which port, and why not when they cannot. `GET /api/v1/pages/<project>/<write>/<before | now>/<path>` serves a project's file as it is now, or as it was before a write of `create_values_from_code`, so that 화면 비교 opens a page of the project with what it loads; it serves only files git tracks under the root and those the write made, and only to the program's own page. `GET /api/v1/events` is one event stream: a project's watched files or branch changed, a preview was made, a write was done, each with its project and source. An agent learns the same by reading again and from `list_activity`.
 - A tool that reads is marked `readOnlyHint: true`; a tool that writes is marked `destructiveHint: true`.
 - A tool's description says what it reads or changes and which tool to call before it: `list_projects` before any tool that takes `project`, `list_presets` before any that takes `preset`, and the same tool with `dry_run` before a write.
 
@@ -248,6 +260,7 @@ Every write made on the screen passes through this one dialog, in the two steps 
 | Any other error | its sentence; nothing was written, since a write is all or nothing |
 | Fonts loaded twice, new parts (`fonts_twice`, `new_parts`) | before the files, since many files would hide them: the first as a tinted banner with the lines, the second by the parts' names |
 | Another change it names (`notes`) | a sentence each, under the diff |
+| Values from code (`create_values_from_code`) | titled 값 N개 넣기, with a sentence on what 넣기 does (the design system made, when there is none, and the files below changed to use the values). Only what the person decides on is shown: first what shifts (`shifts`), a row each with what it is now and becomes, its name, its number of uses and 합치지 않기, which takes it out of the merge and makes the preview again; then the files (`files`), a row each with a tick to leave it out, how many uses change and how many shift, the first five shown and the rest folded. A file's lines open under the table when its row is pressed. The uses not changed are not listed here: they stay in 코드에서 찾기. The write button is 넣기 |
 | Written | the dialog closes, a short notice says how many files were written, and the screen shows the new state |
 
 ### 프로젝트 (Projects)
@@ -271,7 +284,10 @@ The whole tree (전체) with nothing chosen.
 - **Next, in the right column:** how many parts the project has, used and not used; its values by group, with their counts; its fonts.
 - **Small print:** the layout, the root, the value file, and the preset and version the design system came from. When the preset holds newer content (`preset.update`), it says so beside the version, names the parts that are new in it, and offers 새 판 받기 (`update_design_system`, through the change dialog, which shows what stays as the project's before what changes). When the program cannot read its presets' earlier versions (`preset.problem`), a tinted banner there says so and that the program has to be installed again.
 - **On press:** a card opens its part; a group opens 값 at that group's first value.
-- **No design system:** a notice that values and parts cannot be changed yet, with the four ways in: 대응 파일 만들기 (opens 대응 파일), 프리셋으로 시작 (전체 적용: `create_design_system` with the preset, through the change dialog), 빈 디자인 시스템 만들기 (`create_design_system` without a preset, through the change dialog) and 코드에서 찾기.
+- **No design system:** one way in is recommended, with its reason in a sentence, and the others stand under it, smaller (PRD **Build back**):
+  - Leads: the recommended way and its button. When `list_code_values` finds values in styles, it is 넣을 값 고르기 (opens 코드에서 찾기), and the reason says over how many files the values lie; beside it, each kind's samples (the most used) and how many different ones were found. With nothing found, it is 프리셋으로 시작.
+  - Next, under 다른 방법, a row each with a line on when it fits and its button: 이미 있는 값 파일 쓰기 (opens 대응 파일), 사무실 프리셋으로 시작 (`create_design_system` with the preset, through the change dialog), 빈 채로 시작 (`create_design_system` without a preset); the recommended one is not repeated there.
+  - While the code is read, the place of the recommendation shows that it is reading.
 - **Left out:** where each value is declared (값) and what uses each part (부품).
 
 ### 값 (Values)
@@ -308,13 +324,26 @@ The systems, groups and topics of the tree, shown as cards.
 ### 코드에서 찾기 (From code)
 
 - **Leads:** two tables, shown one at a time: 값, the literal values found in the code (`list_code_values`), and 컴포넌트, the components found outside the parts (`list_code_parts`).
-- **값 tab:** each entry shows its kind (colour, type size, spacing), a sample, how often it is used and the first place; the right column lists every place (file and line) of the chosen one. What only a script outside its styles has (`in_script`) stands in a table of its own below, 스크립트에서 찾음, with a line that says it is a guess by its form; filter, order, choice and keeping are the same for both. The tables can be filtered by kind and sorted by use or value. Chosen entries are kept with 디자인 시스템에 넣기: each gets a name and a group (the group its kind suggests), and the value file when the project has several (`file_required`), then one `create_value` through the change dialog per entry, in turn (PRD **Build back**); what does not fit is said at the entry's name, and 취소 in a preview goes back to the entries left. In a project with no design system the button offers the ways in of 개요 instead.
+- **값 tab:** a table per kind (색, 글자 크기, 간격). Leads: the entries used at least 5 times, ticked already, each with its sample, its suggested name in a field to change it in, its value, its use (the two most common, in words), its number of uses and its near entries as samples or values. The tables of a kind are ordered by use for colours and by size for sizes. The entries used less stand in one folded row under them (4곳 이하에서 쓴 값), unticked. What only a script outside its styles has (`in_script`) stands in a table of its own, 스크립트에서 찾음, with a line that says it is a guess by its form, unticked. The kinds can be filtered.
+- **Right column, for the chosen entry:** its name and value; its near entries, each with its number of uses and a choice of three, 그대로 두기 (the default: its uses stay as they are), 합치기 (its uses take this value) and 따로 넣기 (it becomes a value of its own, ticked, with a name of its own); then the files that use it, each with its number of uses.
+- **On press:** 고른 값 N개 확인, the screen's one primary button, opens the change dialog of `create_values_from_code` for the ticked entries ("Change dialog"); a name that does not fit is said at its field, before the dialog opens. After the write, 화면 비교 opens.
 - **컴포넌트 tab:** each component with the files that use it, read-only; one line says that turning a component into a part is an agent's work in the project's code ("Building a design system back from code").
 - **On a phone** the tables leave out the first place and the number of files; the right column has both.
 - **Small print:** the files not read, for their size or because their code does not parse.
 - **Loading:** the reading takes as long as the code is large; the screen says it is reading and can be left.
 - **Empty:** nothing found, said per tab.
 - **Left out:** the literals inside the value files (값 has them).
+
+### 화면 비교 (Compare)
+
+Opens after a write of `create_values_from_code`, and from that write's entry in 활동, as long as the program holds the write.
+
+- **Leads:** one sentence: whether anything differs other than what was chosen to shift.
+- **How:** each HTML page git tracks that the write changed, or that loads a file it changed, is opened twice in the screen, as it was before the write and as it is now (`/api/v1/pages`), at the window's width, and the computed style of each element is compared with its counterpart's. A page differs where an element's style or box differs; a difference at a use that was merged is expected and named as such, any other is not. Pages whose look comes from a build (no HTML page of the change) are not compared, and the screen says so.
+- **Next:** the chosen page, before and after side by side, scaled to fit, the differing elements outlined; under them each difference close up, with what it was and is.
+- **Right column:** the pages, those that differ first, then those that are the same, each with its count.
+- **On press:** a page shows it. 마치기 goes back to 코드에서 찾기. 쓰기 전으로 되돌리기 calls `undo_write` through the change dialog.
+- **Left out:** pages the write did not touch.
 
 ### 대응 파일 (Map)
 
@@ -355,7 +384,7 @@ Not a screen of its own (ADR-008): its items are the cards of 부품, its name a
 
 - 프로젝트 고르기 → a project → its 개요, or 프로젝트 연결 → the new project's 개요. 프로젝트 고르지 않음 → the catalogue.
 - 개요 → 부품 and 값 by the cards, the groups and the tree; 코드에서 찾기, 대응 파일, Figma 변수 and 활동 by the rail.
-- 코드에서 찾기 → the rows ticked → 디자인 시스템에 넣기 → one change dialog per value → back to the table.
+- 개요 of a project with no design system → 넣을 값 고르기 → 코드에서 찾기 → 고른 값 N개 확인 → the change dialog (넣기) → 화면 비교 → 마치기 → 코드에서 찾기, with what was put in gone from it.
 - 부품 → the change dialog → back to the same card, which shows the part as added or gone. 값 → 변경 → the change dialog → back to 값, with nothing left to write.
 - Every action that writes → the change dialog → back to where it came from.
 - No screen is a dead end: the tree and the rail stay, and every empty, error and read-only state names the action that leads on.
@@ -370,7 +399,9 @@ Not a screen of its own (ADR-008): its items are the cards of 부품, its name a
 | `delete_project` | 프로젝트 고르기, the root-missing notice |
 | `update_project_map` | 대응 파일 |
 | `list_values` | 값 |
-| `create_value` | 값, 코드에서 찾기 |
+| `create_value` | 값 |
+| `create_values_from_code` | 코드에서 찾기 |
+| `undo_write` | 화면 비교 |
 | `update_value` | 값 and 부품, through 변경 |
 | `delete_value` | 값 |
 | `list_parts` | 부품 |
@@ -380,7 +411,7 @@ Not a screen of its own (ADR-008): its items are the cards of 부품, its name a
 | `get_preset` | 부품 |
 | `create_design_system` | 개요 (프리셋으로 시작, 빈 디자인 시스템 만들기) |
 | `update_design_system` | 개요 (새 판 받기), and the next step when 부품 is refused with `older_version` |
-| `list_code_values` | 코드에서 찾기, 값 tab |
+| `list_code_values` | 코드에서 찾기, 값 tab; 개요 of a project with no design system |
 | `list_code_parts` | 코드에서 찾기, 컴포넌트 tab |
 | `get_figma_variables` | Figma 변수 |
 | `get_ai_connection`, `connect_ai` | 설정 |

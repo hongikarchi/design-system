@@ -37,7 +37,7 @@ test('a page is measured without its pictures, and still named when it is too la
     'huge.html': page + `<img src="data:image/jpeg;base64,${'QUJD'.repeat(9 * 1024 * 1024)}">`,
   });
   const { values, skipped } = await readCodeValues(detectLayout(root));
-  expect(values).toEqual([
+  expect(values.map(({ use: _use, name: _name, ...rest }) => rest)).toEqual([
     { kind: 'color', value: '#112233', where: ['page.html:3'] },
     { kind: 'color', value: '#445566', where: ['a.js:1'], in_script: true },
   ]);

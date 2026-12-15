@@ -1,5 +1,6 @@
 import { listCodeParts } from './code-parts.ts';
 import { listCodeValues } from './code-values.ts';
+import { createValuesFromCode, undoWrite } from './from-code.ts';
 import { deletePart, listParts } from './parts.ts';
 import {
   createDesignSystem,
@@ -37,6 +38,8 @@ export const operations: Operation[] = [
   createPart,
   deletePart,
   listCodeValues,
+  createValuesFromCode,
+  undoWrite,
   listCodeParts,
   listPresets,
   getPreset,

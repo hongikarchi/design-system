@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Banner } from '../components/banner/Banner';
 import AddValue from './AddValue';
 import ChangeDialog from './ChangeDialog';
+import FromCodeDialog from './FromCodeDialog';
 import LinkProject from './LinkProject';
 import ProgramScreen from './ProgramScreen';
 import UnlinkProject from './UnlinkProject';
@@ -119,6 +120,10 @@ export default function Catalog() {
               return <LinkProject key={id} {...props} />;
             case 'unlink':
               return <UnlinkProject key={id} {...props} project={what.project} />;
+            case 'from-code':
+              return (
+                <FromCodeDialog key={id} {...props} values={what.values} written={what.written} />
+              );
             case 'add-value':
               return <AddValue key={id} {...props} group={what.group} />;
           }

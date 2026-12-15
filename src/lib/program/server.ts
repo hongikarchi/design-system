@@ -84,6 +84,8 @@ const names = [
   'create_design_system',
   'update_design_system',
   'list_code_values',
+  'create_values_from_code',
+  'undo_write',
   'list_code_parts',
   'get_figma_variables',
   'get_ai_connection',

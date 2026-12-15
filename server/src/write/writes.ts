@@ -4,6 +4,7 @@ import type {
   ApiErrorBody,
   DiffFile,
   DiffLine,
+  FromCode,
   Note,
   OperationName,
   Preview,
@@ -79,6 +80,8 @@ export interface Plan {
   notes?: Note[];
   /** Files that stay as they are, with what the preset has in their place: shown, never written. */
   kept?: { path: string; preset: Buffer }[];
+  /** `create_values_from_code`: what the person decides on. */
+  fromCode?: FromCode;
 }
 export interface WriteRequest {
   operation: OperationName;
@@ -123,6 +126,11 @@ export class Writes {
   readonly #held = new Map<string, Held>();
   /** Of every preview, the whole diff and the notes: an entry of many files holds them without their lines. */
   readonly #whole = new Map<string, { files: DiffFile[]; kept: DiffFile[]; notes: Note[] }>();
+  /** Of each write of `create_values_from_code`, its files as they were and as it wrote them, for `undo_write`. */
+  readonly #undoable = new Map<
+    string,
+    { project: string; files: { path: string; before: Buffer | null; after: Buffer | null }[] }
+  >();
   /** Per root, the end of the last task asked of it: the next one waits for it. */
   readonly #queue = new Map<string, Promise<unknown>>();
 
@@ -173,6 +181,46 @@ export class Writes {
       notes: [],
       next: end < lines.length ? end : null,
     };
+  }
+
+  /** A held write of `create_values_from_code`, or a refusal that the program does not hold it. */
+  #undoableOf(project: string, id: string) {
+    const held = this.#undoable.get(id);
+    if (!held || held.project !== project)
+      throw refuse(
+        'preview_unknown',
+        'The program does not hold that write: it was undone already, was not one of create_values_from_code, or the program started again since.',
+        [],
+        ['list_activity'],
+      );
+    return held;
+  }
+
+  /** The change that writes back what a write of `create_values_from_code` changed; refused as stale when any of its
+      files changed since (docs/SPEC.md, "Writing"). */
+  undoPlan(project: string, root: string, id: string): Plan {
+    const held = this.#undoableOf(project, id);
+    const changed = held.files
+      .filter(({ path, after }) => {
+        const now = readBytes(root, path);
+        return now && after ? !now.equals(after) : now !== after;
+      })
+      .map(({ path }) => path);
+    if (changed.length)
+      throw refuse(
+        'preview_stale',
+        `Not undone: changed since the write: ${changed.join(', ')}.`,
+        changed,
+      );
+    return {
+      changes: held.files.map(({ path, before }) => ({ path, after: before })),
+      places: held.files.map(({ path }) => path),
+    };
+  }
+
+  /** A file as it was before a write of `create_values_from_code`; undefined when that write did not change it. */
+  before(project: string, id: string, path: string): Buffer | null | undefined {
+    return this.#undoableOf(project, id).files.find((file) => file.path === path)?.before;
   }
 
   /** Once every write and preview asked for so far has ended. */
@@ -259,6 +307,7 @@ export class Writes {
     this.#dropExpired();
     const entry = this.#record(request, 'previewed');
     entry.files = diffs;
+    if (plan.fromCode) entry.from_code = plan.fromCode;
     const notes = plan.notes ?? [];
     this.#whole.set(entry.id, { files: whole, kept, notes });
     const expires = this.#now() + HELD_FOR;
@@ -281,6 +330,7 @@ export class Writes {
       also: plan.also ?? { values: [], parts: [] },
       ...(plan.kept ? { kept: brief(kept) } : {}),
       notes,
+      ...(plan.fromCode ? { from_code: plan.fromCode } : {}),
     };
   }
 
@@ -353,6 +403,12 @@ export class Writes {
       this.#end(id, 'refused');
       throw error;
     }
+    if (request.operation === 'create_values_from_code')
+      this.#undoable.set(id, {
+        project: held.entry.project,
+        files: writes.map(({ file, before }) => ({ path: file.path, before, after: file.after })),
+      });
+    if (request.operation === 'undo_write') this.#undoable.delete(String(request.input.write));
     held.entry.state = 'written';
     held.entry.time = this.#time();
     this.#held.delete(id);

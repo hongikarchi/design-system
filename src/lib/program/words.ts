@@ -71,6 +71,8 @@ const notes: Record<Note['code'], string> = {
   dropped: '프리셋의 새 판에는 없지만 프로젝트가 쓰거나 고쳐서 그대로 둡니다',
   new_parts: '저절로 들어오지 않습니다. 새 판을 받은 뒤 부품 화면에서 카드를 골라 추가하세요',
   fonts_twice: '같은 글꼴을 두 번 불러오게 됩니다. 아래에서 한 줄만 남기고 지우세요',
+  values_not_loaded:
+    '이 파일은 새 값을 불러오는 쪽이 없어 값 없이 보입니다. 프로젝트 첫 파일에서 값 파일을 불러오세요',
 };
 /** What a note of a preview says on the screen. */
 export const noteWords = ({ code, list, message }: Note): string =>
