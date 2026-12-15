@@ -215,6 +215,9 @@ export interface Note {
   side?: Side;
   level?: boolean;
   square?: boolean;
+  /** the drawer's own leader (rules.ts, Thing): how far down the words stand, 0 level; and the shelf, mm */
+  rise?: number;
+  shelf?: number;
 }
 const ARROW = { long: 1.5, half: 0.4 };
 /** What words cover at a text height: a Korean letter is nearly as wide as high, a figure or a Latin letter 0.6 of it. */
