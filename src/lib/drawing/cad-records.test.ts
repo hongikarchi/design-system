@@ -8,7 +8,8 @@ const NEEDS: Record<CadRecord['object'], (keyof CadRecord)[]> = {
   block: ['block', 'source', 'layer', 'attributes', 'insert'],
   dimension: ['layer', 'dimstyle'],
   leader: ['layer', 'dimstyle', 'leader', 'text'],
-  hatch: ['layer'],
+  hatch: ['layer', 'patterns'],
+  loose: ['layer', 'definition', 'words', 'lines', 'insert'],
 };
 
 const drawing = [...UI.items.values()].filter((it) => it.system === 'drawing');
@@ -35,6 +36,13 @@ describe('CAD records', () => {
           continue;
         }
         const missing = r.missing ?? [];
+        for (const k of r.none ?? [])
+          if (missing.includes(k)) gaps.push(`${at}: ${k} is both none and missing`);
+        for (const k of [
+          ...Object.keys(r.lines ?? {}),
+          ...Object.values(r.words ?? {}).flatMap((w) => w.from ?? []),
+        ])
+          if (!(it.parts ?? {})[k]) gaps.push(`${at}: ${k} is no part of the item`);
         for (const k of NEEDS[r.object])
           if (r[k] === undefined && !missing.includes(k)) gaps.push(`${at}: ${k}`);
         if (r.source === 'ours' && !r.definition) gaps.push(`${at}: definition of a block of ours`);

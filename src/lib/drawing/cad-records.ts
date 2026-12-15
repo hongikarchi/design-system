@@ -16,6 +16,8 @@ export interface CadAttribute {
   from: string;
   /** the written form, {value} standing for what fills it */
   format?: string;
+  /** which of two words one over the other it is, where the tags do not tell */
+  stands?: 'above' | 'below';
   /** `given`: stands at the drawing's own place for it where the drawing gives one, else at the definition's */
   place?: 'given';
   /** ours: where the definition puts it (its alignment point), its height, layer and justification */
@@ -36,10 +38,22 @@ export type CadShape =
   /** a fixed word, not an attribute */
   | { text: string; at: [number, number]; height: number; layer: string; justify: 'center' };
 
+/** How the office's table draws a cut material on a band of scales (denominators, both ends included). A scale no band
+    holds is not in the table. `hatch` empty: the outline alone. */
+export interface CadPattern {
+  min?: number;
+  max?: number;
+  /** `scale` and `angle` as they stand in the table; `color`: an ACI colour of its own */
+  hatch: { pattern: string; scale?: number; angle?: number; color?: number }[];
+  /** the linetype of a line drawn along the middle of the cut */
+  line?: string;
+}
+
 export interface CadRecord {
   /** which form of the item this record is for, by its props; the record holds for no other form */
   when?: Record<string, string>;
-  object: 'block' | 'dimension' | 'leader' | 'hatch';
+  /** `loose`: the office draws it without a block, as the lines of `definition` and `lines` and the texts of `words` */
+  object: 'block' | 'dimension' | 'leader' | 'hatch' | 'loose';
   /** block: its name, and whether it is the office's (in the 일반사항 DWG) or ours (an attributed block made in a project
       and taken as the office standard, user 2026-12-15) */
   block?: string;
@@ -68,14 +82,31 @@ export interface CadRecord {
   dimstyle?: string;
   /** leader: the arrow's size and the dot's (dimasz), and the block that makes the head a dot (dimldrblk) */
   leader?: { arrow: number; dot: number; dotBlock: string };
+  /** hatch: the office's table of hatches by scale, by the item's material */
+  patterns?: Record<string, CadPattern[]>;
   /** hatch: a solid fill's colour by its grey on the screen (ACI), and fills that are left out */
   fills?: Record<string, number>;
   /** words written over a block without attributes, right-justified at these points of the block (1/100) */
-  words?: Record<string, { at: [number, number]; format?: string }>;
+  words?: Record<
+    string,
+    {
+      at: [number, number];
+      format?: string;
+      /** loose: what fills it, its height, layer and justification; a block's words take them from `text` */
+      from?: string;
+      height?: number;
+      layer?: string;
+      justify?: 'center';
+    }
+  >;
+  /** loose: the lines that follow the drawing, by the item's part; {s} in a linetype is the nearest of `scales` */
+  lines?: Record<string, { layer: string; linetype?: string; scales?: number[] }>;
   /** the same object as that part's: one insert a sheet serves both, the record stands there */
   sameAs?: string;
   /** what the hand-off did not give: the converter stops on it */
   missing?: string[];
+  /** what the office's file was looked through for and does not have: nothing is wanted, the converter goes on */
+  none?: string[];
 }
 
 export const cadStandard = {
@@ -111,14 +142,13 @@ export const cadStandard = {
     'away-from-leader':
       "left-justified 90 to the right of the leader's end, or right-justified 90 to its left, the first line level with the end, the next 270 lower",
   },
-  /** what the hand-off did not give for the set: these layers' colour, linetype and weight */
-  missing: ['addedLayers.steel', 'addedLayers.T-Steel', 'addedLayers.A-DOOR-plan'],
   /** layers the template lacks: A-DEMO added, the others taken from the office's working x-plan */
+  /** `plot`: the line's width on the paper, mm, that the plot style gives the layer's colour */
   addedLayers: {
-    'A-DEMO': { color: 10, linetype: 'HID-100' },
-    steel: {},
-    'T-Steel': {},
-    'A-DOOR-plan': {},
+    'A-DEMO': { color: 10, linetype: 'HID-100', lineweight: 'default', plot: 0.12 },
+    steel: { color: 3, linetype: 'Continuous', lineweight: 'default', plot: 0.25 },
+    'T-Steel': { color: 3, linetype: 'Continuous', lineweight: 'default', plot: 0.25 },
+    'A-DOOR-plan': { color: 44, linetype: 'Continuous', lineweight: 'default', plot: 0.06 },
   },
   /** where an insert's base point goes and how it is turned, by name (degrees counter-clockwise) */
   insert: {
@@ -144,6 +174,8 @@ export const cadStandard = {
       'place-stays':
         'the words stand upright; the place of each does not turn (a name stays over its number)',
     },
+    /** the lengths the rules above and below name, as numbers */
+    numbers: { 'box-to-name': 150, 'level-apex': 1.73, 'level-plan': 295 },
     stretch: {
       'box-to-name':
         'x only: to the width of the name plus 150 in all, never narrower than the block',
@@ -174,12 +206,48 @@ const FRAME: CadRecord = {
   source: 'office',
   layer: '0-Sheet',
   attributes: [],
+  none: ['attributes'],
   text: { style: TEXT, layer: '2-Tx_SIZE 2.5', height: 200, justify: 'right' },
   insert: {
     scale: 1,
     base: 'cell-corner',
     rotation: 'none',
   },
+};
+
+/** the office's "축척별 재료 표기" (일반사항 DWG): how each cut material is drawn, by scale */
+const EARTH: CadPattern[] = [
+  { max: 10, hatch: [{ pattern: 'AR-PARQ1', scale: 1, angle: 45 }] },
+  { min: 20, max: 30, hatch: [{ pattern: 'AR-PARQ1', scale: 1, angle: 45 }] },
+  { min: 31, max: 50, hatch: [{ pattern: 'SOLID' }] },
+  { min: 100, hatch: [{ pattern: 'SOLID' }] },
+];
+const PATTERNS: Record<string, CadPattern[]> = {
+  earth: EARTH,
+  concrete: [
+    {
+      max: 10,
+      hatch: [
+        { pattern: 'JIS_RC_15', scale: 50, angle: 0 },
+        { pattern: 'AR-CONC', scale: 39.602, angle: 0, color: 254 },
+      ],
+    },
+    { min: 20, max: 30, hatch: [{ pattern: 'JIS_RC_15', scale: 50, angle: 0 }] },
+    { min: 31, max: 50, hatch: [{ pattern: 'JIS_RC_15', scale: 50, angle: 0 }] },
+    { min: 100, hatch: [] },
+  ],
+  steel: [
+    { max: 10, hatch: [{ pattern: 'ANSI32', scale: 10, angle: 0 }] },
+    { min: 20, max: 30, hatch: [] },
+    { min: 31, max: 50, hatch: [] },
+    { min: 100, hatch: [] },
+  ],
+  insulation: [
+    { max: 10, hatch: [{ pattern: 'ANSI37', scale: 10, angle: 0 }] },
+    { min: 20, max: 30, hatch: [], line: 'BATTING' },
+    { min: 31, max: 50, hatch: [], line: 'BATTING' },
+    { min: 100, hatch: [], line: 'BATTING' },
+  ],
 };
 
 export const cadRecords: Record<string, CadRecord[]> = {
@@ -260,9 +328,9 @@ export const cadRecords: Record<string, CadRecord[]> = {
         },
         {
           solid: [
-            [0, 410.12],
-            [-410.12, 0],
-            [410.12, 0],
+            [0, 290 * Math.SQRT2],
+            [-290 * Math.SQRT2, 0],
+            [290 * Math.SQRT2, 0],
           ],
           minus: [0, 0, 290],
         },
@@ -271,8 +339,39 @@ export const cadRecords: Record<string, CadRecord[]> = {
   ],
   callout: [
     {
-      object: 'block',
-      missing: ['block', 'source', 'layer', 'attributes', 'insert'],
+      /* the 일반사항 DWG and the delivered set draw it loose: the bubble, plain lines without an arrow, the range */
+      object: 'loose',
+      none: ['block', 'attributes'],
+      layer: '1-SYM',
+      words: {
+        top: { from: 'top', at: [0, 150], height: 150, layer: '2-Tx_SIZE 1.5', justify: 'center' },
+        ref: {
+          from: 'ref',
+          at: [10, -120],
+          height: 150,
+          layer: '2-Tx_SIZE 1.5',
+          justify: 'center',
+        },
+      },
+      text: { style: TEXT, layer: '2-Tx_SIZE 1.5', height: 150 },
+      insert: { scale: 1, base: 'centre', rotation: 'none' },
+      definition: [
+        { circle: [0, 0, 300] },
+        {
+          line: [
+            [-300, 0],
+            [300, 0],
+          ],
+        },
+      ],
+      lines: {
+        area: {
+          layer: '1-Sym_detail',
+          linetype: 'DETAIL-{s}',
+          scales: [10, 20, 30, 40, 50, 60, 80, 100, 150, 200, 250, 300],
+        },
+        leader: { layer: '1-SYM' },
+      },
     },
   ],
   'level-mark': [
@@ -282,9 +381,11 @@ export const cadRecords: Record<string, CadRecord[]> = {
       block: '입단면LEVEL(FL)',
       source: 'office',
       layer: '1-SYM_level',
-      attributes: [{ from: 'name' }, { from: 'height' }],
+      attributes: [
+        { tag: '층레벨', from: 'name', stands: 'above' },
+        { tag: 'LEVEL', from: 'height', stands: 'below' },
+      ],
       insert: { scale: 50, base: 'level-apex', rotation: 'none' },
-      missing: ['attributes.tag'],
     },
     {
       when: { view: 'plan' },
@@ -293,9 +394,12 @@ export const cadRecords: Record<string, CadRecord[]> = {
       source: 'office',
       layer: '1-SYM_level',
       insert: { scale: 0.5, base: 'level-plan', rotation: 'none' },
-      /* the block's first word is the one below (SL), its second the one above (FL) */
-      attributes: [{ from: 'height' }, { from: 'name' }],
-      missing: ['attributes.tag'],
+      /* both attributes of the office's block have the tag FL: they are filled by their order. The delivered set writes
+         SL below and FL above throughout */
+      attributes: [
+        { tag: 'FL', from: 'height', stands: 'below' },
+        { tag: 'FL', from: 'name', stands: 'above' },
+      ],
     },
   ],
   'room-name': [
@@ -305,14 +409,13 @@ export const cadRecords: Record<string, CadRecord[]> = {
       block: '실명박스(단면)1',
       source: 'office',
       layer: '1-SYM_room',
-      attributes: [{ from: 'name' }],
+      attributes: [{ tag: '실명', from: 'name' }],
       insert: {
         scale: 50,
         base: 'box-corner',
         rotation: 'none',
         stretch: 'box-to-name',
       },
-      missing: ['attributes.tag'],
     },
     {
       when: { mode: 'inside', lines: 'two' },
@@ -562,7 +665,8 @@ export const cadRecords: Record<string, CadRecord[]> = {
     {
       object: 'hatch',
       layer: 'A-HATCH-earth',
-      missing: ['pattern'],
+      patterns: { earth: EARTH },
+      missing: ['patterns.scale'],
     },
   ],
   material: [
@@ -582,9 +686,12 @@ export const cadRecords: Record<string, CadRecord[]> = {
         '#bdbdbd': 253,
         '#d4d4d4': 254,
         '#d9d9d9': 254,
+        '#dcdcdc': 254,
+        '#e4e4e4': 254,
         '#f1f1f1': 254,
       },
-      missing: ['pattern'],
+      patterns: PATTERNS,
+      missing: ['patterns.scale'],
     },
   ],
 };
