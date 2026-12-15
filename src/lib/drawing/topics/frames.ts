@@ -16,12 +16,15 @@ const { attrs } = UI;
 const D = UI.draw;
 const f = D.f;
 
-/** Whose sheet it is: the name in DRAWN BY and the mark in the first cell, on light and on dark paper. A project with
-    another office sets its own: Object.assign(UI.draw.office, { name, ink, white }). */
+/** Whose sheet it is: the name in DRAWN BY, the mark in the first cell, on light and on dark paper, and the office's
+    web address and address in the cell under it, as the office's drawing set writes them. This public repository
+    leaves web and address empty: a page sets them. Another office sets its own: Object.assign(UI.draw.office, {...}). */
 D.office = {
   name: '삶것',
   ink: '/images/brand/mark-ink.png',
   white: '/images/brand/mark-white.png',
+  web: '',
+  address: [] as string[],
 };
 
 /* ---------- sheet geometry, paper mm ---------- */
@@ -55,7 +58,12 @@ const FIELDS: Record<string, [string, string | (() => string)]> = {
   place: ['LOCATION', '○○시 ○○동'],
   number: ['DRAWING NO.', '01'],
 };
+/** the sheet's notes when it gives none (UI.draw.a3.sheet, notes) */
 const NOTES = ['치수 단위 : mm', '지시선 끝 : 점은 면과 재료,\n화살표는 모서리와 선'];
+/* where the office's drawing set writes in the strip, paper mm from a cell's top: a label, a value in a low cell, the
+   two lines of the project, the notes, the mark's box (its file is the office's own) */
+const AT = { label: 2.0, labelNote: 2.6, labelProject: 2.1, low: 4.65, project: [9.0, 14.4], note: 7.4 };
+const MARK_BOX = [1.48, 1.65, 42.32, 20.24];
 type Cell = [x: number, y: number, w: number, h: number, key: string];
 const REVISIONS = 7;
 
@@ -104,21 +112,34 @@ const blockBody = (
   cls: string,
   p: Props,
   own: Record<string, string> = {},
+  noteRows: string[] = NOTES,
 ) =>
   cells
     .map(([x, y, w, h, k]) => {
       const cell = `<path class="${cls}__cell" d="${D.rect(f(x), f(y), f(w), f(h))}"/>`;
       if (k === 'mark') {
         const src = p.theme === 'deck-dark' ? D.office.white : D.office.ink;
-        const size = Math.min(w, h) - 4;
+        const [mx, my, mw, mh] = MARK_BOX as [number, number, number, number];
         return (
           cell +
           (p.mark === 'empty'
             ? ''
-            : `<image class="${cls}__mark" href="${src}" x="${f(x + 2)}" y="${f(y + (h - size) / 2)}" width="${f(size)}" height="${f(size)}"/>`)
+            : `<image class="${cls}__mark" href="${src}" x="${f(x + mx)}" y="${f(y + my)}" width="${f(mw)}" height="${f(mh)}" preserveAspectRatio="xMinYMid meet"/>`)
         );
       }
-      if (k === 'office') return cell; /* the office's address and site: the project writes them */
+      if (k === 'office')
+        return (
+          cell +
+          (D.office.web
+            ? `<text class="draw-tx ${cls}__web" x="${f(x + 1)}" y="${f(y + 3)}">${D.office.web}</text>`
+            : '') +
+          (D.office.address as string[])
+            .map(
+              (s, i) =>
+                `<text class="draw-tx ${cls}__address" x="${f(x + 23.4)}" y="${f(y + 3 + 2.7 * i)}">${s}</text>`,
+            )
+            .join('')
+        );
       if (k === 'revisions')
         return `<g transform="translate(${f(x)} ${f(y)})">${D.revision({ rows: REVISIONS, bars: String(mode === 'bars') })}</g>`;
       const [label, given] = FIELDS[k]!;
@@ -126,10 +147,11 @@ const blockBody = (
       const kind = k === 'project' ? 'project' : 'value';
       const low = h < 7; /* a low cell: the value at its right end, on the cell's foot */
       const lx = f(x + 0.9),
-        ly = f(y + (low ? 2 : 2.4));
+        ly = f(y + (low ? AT.label : k === 'note' ? AT.labelNote : AT.labelProject));
+      const two = k === 'project' && value.includes('\n');
       const [vx, vy, anchor] = low
-        ? [f(x + w - 1.5), f(y + h - 1.4), 'end']
-        : [f(x + w / 2), f(y + h / 2 + 1.6), 'middle'];
+        ? [f(x + w - 1.5), f(y + AT.low), 'end']
+        : [f(x + w / 2), f(y + (two ? AT.project[0]! : h / 2 + 1.6)), 'middle'];
       if (mode === 'bars')
         return (
           cell +
@@ -141,15 +163,15 @@ const blockBody = (
       let notes = '';
       if (k === 'note') {
         let row = 0;
-        notes = NOTES.map((n, i) =>
+        notes = noteRows.map((n, i) =>
           n
             .split('\n')
             .map((s, j) => {
-              const ty = f(y + 7.4 + 2.9 * row++ + 0.4 * i);
+              const ty = f(y + AT.note + 2.9 * row++ + 0.4 * i);
               return (
                 (j
                   ? ''
-                  : `<text class="draw-tx ${cls}__note" x="${f(x + 1.6)}" y="${ty}">${i + 1}.</text>`) +
+                  : `<text class="draw-tx ${cls}__note" data-anchor="end" x="${f(x + 3.7)}" y="${ty}">${i + 1}.</text>`) +
                 `<text class="draw-tx ${cls}__note" x="${f(x + 4.4)}" y="${ty}">${s}</text>`
               );
             })
@@ -159,9 +181,18 @@ const blockBody = (
       return (
         cell +
         `<text class="draw-tx ${cls}__label" x="${lx}" y="${ly}">${label}</text>` +
-        (value
-          ? `<text class="draw-tx ${cls}__${kind}" data-anchor="${anchor}" x="${vx}" y="${vy}">${value}</text>`
-          : '') +
+        (two
+          ? value
+              .split('\n')
+              .slice(0, 2)
+              .map(
+                (s, i) =>
+                  `<text class="draw-tx ${cls}__${i ? 'project-2' : 'project'}" data-anchor="middle" x="${vx}" y="${f(y + AT.project[i]!)}">${s}</text>`,
+              )
+              .join('')
+          : value
+            ? `<text class="draw-tx ${cls}__${kind}" data-key="${k}" data-anchor="${anchor}" x="${vx}" y="${vy}">${value}</text>`
+            : '') +
         notes
       );
     })
@@ -246,7 +277,11 @@ D.a3 = {
   sheet: (
     svg: string,
     cells: Record<string, string>,
-    { over = '', theme = 'paper' }: { over?: string; theme?: string } = {},
+    {
+      over = '',
+      theme = 'paper',
+      notes = NOTES,
+    }: { over?: string; theme?: string; notes?: string[] } = {},
   ): string => {
     const { fr, field } = A3;
     const strip = blockBody(
@@ -255,6 +290,7 @@ D.a3 = {
       'draw-title-block',
       { theme, mark: 'office' },
       cells,
+      notes,
     );
     return (
       '<g class="draw-sheet-own draw-title-block">' +

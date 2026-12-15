@@ -104,9 +104,10 @@ Where the values come from. "Measured" is measured on the office's delivered wor
 A3 landscape: the frame 10 inside the paper, 20 at the left, in 0.191; a strip 45 wide at its right with cells in 0.127 (`frames.ts`, `stripCells`): mark, office, NOTE, revision table, project, drawing title, drawn by and scale, sheets and date, location, drawing number.
 
 - **No person's name in any cell.** DRAWN BY holds the office's name.
-- The first cell holds the office's mark (`public/images/brand/`, the user's choice, 2026-12-14). Mark and name are `UI.draw.office`; a project with another office sets its own there. `mark: 'empty'` leaves the cell free. The office cell under it is empty here: an address is the project's to write.
+- The first cell holds the office's mark (`public/images/brand/`, the user's choice, 2026-12-14). Mark and name are `UI.draw.office`; a project with another office sets its own there. `mark: 'empty'` leaves the cell free. The mark stands in the box the office's drawing set gives its own (42.3 x 20.2, `MARK_BOX` in `frames.ts`). The cell under it holds the office's web address and address where the drawing set writes them (`UI.draw.office.web`, `address`); this public repository leaves them empty, a page sets them (issue #318).
+- Every place and text height in the strip is the drawing set's (`AT` in `frames.ts`, `draw/text-tb-*`): the project in two lines when its value has a line break (name, then the lot), the drawing title and number larger than the other values, the location smaller.
 
-- `UI.draw.a3.sheet(svg, cells, { over })` draws the sheet round a drawing, with the strip written; `over` is what no switch hides, the key map. `UI.draw.a3.field` is the field the drawing stands in.
+- `UI.draw.a3.sheet(svg, cells, { over, notes })` draws the sheet round a drawing, with the strip written; `over` is what no switch hides, the key map; `notes` the sheet's own notes (the drawing set gives each sheet its own). `UI.draw.a3.field` is the field the drawing stands in.
 
 ## The key map
 

@@ -149,6 +149,11 @@
   --draw-text-tb-note: 2.0; /* title strip: the notes */
   --draw-text-tb-value: 2.63; /* title strip: values */
   --draw-text-tb-project: 4.25; /* title strip: project name */
+  --draw-text-tb-project-2: 3.38; /* title strip: the project's second line */
+  --draw-text-tb-title: 2.88; /* title strip: drawing title and number */
+  --draw-text-tb-place: 2.5; /* title strip: location */
+  --draw-text-tb-web: 1.81; /* title strip: the office's web address */
+  --draw-text-tb-address: 1.69; /* title strip: the office's address */
   --draw-size-grid-bubble: 6;
   --draw-size-section: 5.8; /* the circle of the section mark and the callout */
   --draw-size-keymap-north: 5.6; /* the north arrow in the key map of a sheet */
