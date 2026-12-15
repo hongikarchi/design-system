@@ -32,6 +32,8 @@ export interface KeyPlan {
   site?: Point[];
   /** the houses next door; what runs past the map is cut off */
   neighbours?: Point[][];
+  /** lines next door that are not closed: lots and streets, as cut from a larger map (the drawing set's key map) */
+  lines?: Point[][];
   /** how far the plan is turned on its own sheet from these coordinates, degrees clockwise: the map lies the same way */
   turn?: number;
   /** where north is, degrees clockwise from y */
@@ -175,9 +177,24 @@ const draw = (
     const turn = (Math.atan2(u[0], -u[1]) * 180) / Math.PI; // 0 up, clockwise
     if (look.kind === 'elevation') {
       const faces = look.faces.map((s) => s.map(P));
-      const [near] = span(faces.flat(), u);
-      const [s, e] = span(faces.flat(), v);
-      const [tx, ty] = from(u, near - ARROW.gap, v, (s + e) / 2);
+      /* as the drawing set places it: on the line through the middle of the building, the way one looks, before the
+         place where that line meets the building */
+      const all = built.flat();
+      const [[x0b, x1b], [y0b, y1b]] = [span(all, [1, 0]), span(all, [0, 1])];
+      const mid: Point = [(x0b + x1b) / 2, (y0b + y1b) / 2];
+      const hits = built.flatMap((r) =>
+        r.flatMap((a, i) => {
+          const b = r[(i + 1) % r.length]!;
+          const [ex, ey] = [b[0] - a[0], b[1] - a[1]];
+          const den = u[0] * ey - u[1] * ex;
+          if (Math.abs(den) < 1e-9) return [];
+          const t = ((a[0] - mid[0]) * ey - (a[1] - mid[1]) * ex) / den;
+          const k = ((a[0] - mid[0]) * u[1] - (a[1] - mid[1]) * u[0]) / den;
+          return k >= 0 && k <= 1 ? [t] : [];
+        }),
+      );
+      const near = dot(mid, u) + (hits.length ? Math.min(...hits) : span(faces.flat(), u)[0] - dot(mid, u));
+      const [tx, ty] = from(u, near - ARROW.gap, v, dot(mid, v));
       mark =
         path('view', faces.map((s) => B.pathOf(s, false)).join('')) +
         `<g transform="translate(${f(tx)} ${f(ty)}) rotate(${f(turn)})">` +
@@ -210,6 +227,7 @@ const draw = (
     `<rect class="draw-key-map__paper" x="${x0}" y="${y0}" width="${w}" height="${h}"/>` +
     `<g clip-path="url(#${id})">` +
     (plan.neighbours ? path('next', plan.neighbours.map((r) => B.pathOf(r.map(P))).join('')) : '') +
+    (plan.lines ? path('next', plan.lines.map((r) => B.pathOf(r.map(P), false)).join('')) : '') +
     (plan.site
       ? path('site', B.pathOf(plan.site.map(P)), ` stroke-dasharray="${SITE_DASH}"`)
       : '') +

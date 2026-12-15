@@ -44,6 +44,7 @@ export const LINES: Record<string, LineType> = {
     means: '문이 열리며 지나는 자리',
   },
   context: { ko: '주변', weight: 'context', colour: 'build-grey', means: '옆 건물, 길, 포장' },
+  glass: { ko: '유리', weight: 'glass', colour: 'build-glass', means: '입면에 보이는 유리' },
   site: {
     ko: '대지 경계선',
     weight: 'site',

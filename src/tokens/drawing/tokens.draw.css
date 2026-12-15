@@ -27,6 +27,9 @@
   --raw-draw-grey-build: #808080;
   --raw-draw-grey-over: #666666;
   --raw-draw-grey-axis: #999999; /* axes: the office drawing set's grid pen */
+  --raw-draw-grey-key: #777777; /* the key map's site and houses next door */
+  --raw-draw-grey-hatch: #8c8c8c; /* the earth hatch */
+  --raw-draw-grey-glass: #333333; /* glass seen in an elevation */
   --raw-draw-removed: #d00000;
   --raw-draw-removed-light: #e78080; /* the same on a dark page */
 
@@ -51,6 +54,9 @@
   --draw-build-grey: var(--raw-draw-grey-build); /* what is around, patterns */
   --draw-build-over: var(--raw-draw-grey-over); /* what is not seen: above or hidden */
   --draw-build-axis: var(--raw-draw-grey-axis); /* axes */
+  --draw-build-key: var(--raw-draw-grey-key); /* the key map's site and houses next door */
+  --draw-build-hatch: var(--raw-draw-grey-hatch); /* patterns of cut material */
+  --draw-build-glass: var(--raw-draw-grey-glass); /* glass seen in an elevation */
   --draw-line-removed: var(--raw-draw-removed); /* what is taken down */
   --draw-site-edge: var(--raw-draw-site-edge);
   --draw-mark-ink: var(--raw-draw-black); /* marks: arrows, numbers, symbols; the building drawings' ink */
@@ -69,7 +75,7 @@
   --draw-weight-hair: 0.01;
   --draw-weight-frame: 0.191; /* the sheet's frame */
   --draw-weight-cell: 0.127;
-  --draw-weight-floor: 0.06; /* on screen no line is drawn thinner than this; 0 on a CAD plot */
+  --draw-weight-floor: 0.05; /* on screen no line is drawn thinner than this (the drawing set's thinnest); 0 on a CAD plot */
 
   /* ---- line weights of building drawings, mm on paper at every scale from 1/100 up ----
      Source and what is measured: docs/drawing.md, "Building scales". Text heights below are the em: a figure or a
@@ -83,6 +89,10 @@
   --draw-weight-build-thin: 0.09;
   --draw-weight-build-context: 0.07;
   --draw-weight-build-axis: 0.06; /* axes, as the office drawing set draws them */
+  --draw-weight-build-glass: 0.06; /* glass seen in an elevation */
+  --draw-weight-keymap-site: 0.13; /* the key map's site line */
+  --draw-weight-keymap-next: 0.055; /* the key map's houses next door */
+  --draw-weight-keymap-view: 0.6; /* the key map's viewed face */
   --draw-weight-build-site: 0.42;
   --draw-weight-build-removed: 0.16;
 
@@ -98,6 +108,7 @@
   --draw-text-room: 2.63;
   --draw-text-room-number: 2.13;
   --draw-text-level: 2.25;
+  --draw-text-level-name: 2.38; /* the name of a level in a section or elevation */
   --draw-text-dim: 2.13;
   --draw-text-note: 2.38;
   --draw-text-note-head: 2.63;
@@ -145,6 +156,7 @@
   --draw-text-section: 2.19; /* section mark and callout: the name, and the sheet under it */
   --draw-text-section-sheet: 1.88;
   --draw-text-tb-label: 1.63; /* title strip: field names */
+  --draw-text-tb-head: 1.75; /* revision table: the heads of its columns */
   /* prettier-ignore */
   --draw-text-tb-note: 2.0; /* title strip: the notes */
   --draw-text-tb-value: 2.63; /* title strip: values */
@@ -157,7 +169,8 @@
   --draw-size-grid-bubble: 6;
   --draw-size-section: 5.8; /* the circle of the section mark and the callout */
   --draw-size-keymap-north: 5.6; /* the north arrow in the key map of a sheet */
-  --draw-text-keymap: 1.7; /* the words KEY MAP */
+  --draw-text-keymap: 2.13; /* the words KEY MAP */
+  --draw-text-keymap-north: 2.0; /* the N of the key map's north arrow */
   --draw-size-dim-tick: 1.5; /* the 45 degree slash, its whole length */
   --draw-size-dim-gap: 0.65; /* dimension text baseline above the line */
   --draw-weight-hatch: 0.05; /* earth hatch line */
@@ -193,6 +206,9 @@
   --draw-fill-concrete: color-mix(in srgb, var(--raw-draw-white) 8%, transparent);
   --draw-build-ink: var(--raw-draw-white);
   --draw-build-grey: color-mix(in srgb, var(--raw-draw-white) 50%, transparent);
+  --draw-build-key: color-mix(in srgb, var(--raw-draw-white) 55%, transparent);
+  --draw-build-hatch: color-mix(in srgb, var(--raw-draw-white) 45%, transparent);
+  --draw-build-glass: color-mix(in srgb, var(--raw-draw-white) 80%, transparent);
   --draw-build-axis: color-mix(in srgb, var(--raw-draw-white) 40%, transparent);
   --draw-build-over: color-mix(in srgb, var(--raw-draw-white) 65%, transparent);
   --draw-line-removed: var(--raw-draw-removed-light);
@@ -222,6 +238,9 @@
   --draw-fill-concrete: var(--raw-draw-white);
   --draw-build-ink: var(--raw-draw-black);
   --draw-build-grey: var(--raw-draw-black);
+  --draw-build-key: var(--raw-draw-black);
+  --draw-build-hatch: var(--raw-draw-black);
+  --draw-build-glass: var(--raw-draw-black);
   --draw-build-axis: var(--raw-draw-black);
   --draw-build-over: var(--raw-draw-black);
   --draw-line-removed: var(--raw-draw-black);

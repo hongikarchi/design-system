@@ -22,6 +22,8 @@ const f = UI.draw.f;
 const tx = (cls: string, x: number, y: number, s: string | number, more = '') =>
   `<text class="draw-tx ${cls}" x="${f(x)}" y="${f(y)}"${more ? ' ' + more : ''}>${s}</text>`;
 const MID = 'data-anchor="middle"';
+/* half the 45 degree tick along each axis: the drawing set's 0.75 x 0.7 (a tick 1.48 long) */
+const TICK = 0.525;
 
 export interface DimensionOptions {
   /** where the line runs, mm */
@@ -40,7 +42,7 @@ const dimension = (at: number[], { line, from, past, values, put = [] }: Dimensi
   at
     .map(
       (x) =>
-        `<g transform="translate(${f(x)} ${f(line)})"><rect class="draw-dimension__tick"/></g>`,
+        `<g transform="translate(${f(x)} ${f(line)})"><path class="draw-dimension__tick" d="M${-TICK} ${TICK}L${TICK} ${-TICK}"/></g>`,
     )
     .join('') +
   values
@@ -49,7 +51,7 @@ const dimension = (at: number[], { line, from, past, values, put = [] }: Dimensi
     )
     .join('');
 const vertical = (svg: string, x: number): string =>
-  `<g transform="translate(${f(x)} 0) rotate(-90)">${svg}</g>`;
+  `<g data-up transform="translate(${f(x)} 0) rotate(-90)">${svg}</g>`;
 
 /** ±0, +4200, -150: no comma, as a dimension */
 const signed = (height: number, scale: number): string => {
@@ -58,7 +60,7 @@ const signed = (height: number, scale: number): string => {
 };
 const level = (x: number, y: number, name: string, height: number, scale = 100): string =>
   `<g class="draw-level-mark__one" data-view="section" transform="translate(${f(x)} ${f(y)})">` +
-  '<rect class="draw-level-mark__line"/><path class="draw-level-mark__tri" d="M-1 -1.7H1L0 0Z"/>' +
+  '<path class="draw-level-mark__line" d="M-1.4 0H15"/><path class="draw-level-mark__tri" d="M-1 -1.7H1L0 0Z"/>' +
   tx('draw-level-mark__name', 0, 0, name) +
   tx('draw-level-mark__height', 0, 0, signed(height, scale)) +
   '</g>';
@@ -70,7 +72,7 @@ const planLevel = (
   scale = 100,
 ): string =>
   `<g class="draw-level-mark__one" data-view="plan" transform="translate(${f(x)} ${f(y)})">` +
-  '<rect class="draw-level-mark__line"/><path class="draw-level-mark__cross" d="M0 -1.6V1.6"/>' +
+  '<path class="draw-level-mark__line" d="M-1.6 0H11"/><path class="draw-level-mark__cross" d="M0 -1.6V1.6"/>' +
   '<circle class="draw-level-mark__ring" r="0.95"/>' +
   '<path class="draw-level-mark__tri" d="M0 0V-0.95A0.95 0.95 0 0 1 0.95 0ZM0 0V0.95A0.95 0.95 0 0 1 -0.95 0Z"/>' +
   tx('draw-level-mark__name', 0, 0, 'FL ' + signed(finished, scale)) +

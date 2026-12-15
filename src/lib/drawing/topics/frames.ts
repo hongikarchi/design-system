@@ -294,7 +294,7 @@ D.a3 = {
     );
     return (
       '<g class="draw-sheet-own draw-title-block">' +
-      `<path class="draw-frame__line" d="${D.rect(fr.x0, fr.y0, fr.x1 - fr.x0, fr.y1 - fr.y0)}M${field.x1} ${fr.y0}V${fr.y1}"/>` +
+      `<path class="draw-frame__line" d="${D.rect(fr.x0, fr.y0, fr.x1 - fr.x0, fr.y1 - fr.y0)}"/>` +
       `${strip}</g>${svg}${over}`
     );
   },

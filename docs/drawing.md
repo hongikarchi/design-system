@@ -68,7 +68,7 @@ The page templates (`src/lib/templates/`) use these marks through the layout hel
   0.25, openings 0.18, marks and grid 0.13, elevation 0.12, grey 0.06, roads and 5 m contours 0.02,
   1 m contours 0.01; the sheet's frame and cells are under "The sheet"). At another scale a pen is
   rule A `w x 1200/scale` or rule B `w x sqrt(1200/scale)` (default), never below 0.02 mm nor above
-  `draw/weight-cap` 0.50 mm (`UI.draw.pen`). On screen no line is thinner than `draw/weight-floor`.
+  `draw/weight-cap` 0.50 mm (`UI.draw.pen`). On screen no line is thinner than `draw/weight-floor`, 0.05, the thinnest the office's 2026 drawing set draws.
 - **Marks are paper-sized.** A mark keeps its paper size at every scale; only the scale bar's length
   follows the scale.
 - **One look for every mark** (issue #318): the site plan's and the deck's marks take the building drawings' ink, the light CAD face and their pens (scale bar line 0.191, the pen of thin parts; a number ring 0.127, the pen of marks). There is one north arrow, the office's CAD mark. If a site plan at 1:1200 needs heavier marks, that is a value, not another shape.
@@ -92,7 +92,7 @@ Where the values come from. "Measured" is measured on the office's delivered wor
 
 | | Measured | By eye | Chosen |
 |---|---|---|---|
-| Pens | 0.254 cut, 0.191 thin parts, 0.127 marks and leaders | 0.42 site boundary (0.51 there) | 0.127 edges seen (0.042 there), 0.10 dimensions (0.127 there), 0.09 furniture, 0.07 context and dashed lines (0.042 and 0.021 there, too thin for a screen), axes 0.06 in grey #999 as in the 2026 drawing set (issue #318), 0.16 taken down, 0.05 patterns |
+| Pens | 0.254 cut, 0.191 thin parts, 0.127 marks and leaders | 0.42 site boundary (0.51 there) | 0.127 edges seen (0.042 there), 0.10 dimensions (0.127 there), 0.09 furniture, 0.07 context and dashed lines (0.042 and 0.021 there, too thin for a screen), axes 0.06 in grey #999 as in the 2026 drawing set (issue #318), 0.16 taken down, 0.05 patterns in grey #8c8c8c, glass seen in an elevation 0.06 in #333 (line type `glass`) |
 | Dashes | | the order of strokes in the site boundary (long stroke 9, 20 there) and the axis (6, 12 there) | above, hidden, door swing, taken down |
 | Text | no comma in figures | heights, beside glyphs that stand 1.5 (figures), 2.5 (room names), 4.1 and 7.0 (title) there | the light face |
 | Marks | | the shape of bubble, level, section, entry, north, title, tick, room box, arrow and dot | their sizes; the callout and the break line |
@@ -121,7 +121,7 @@ Every elevation, section and detail has one (user, 2026-12-14, issue #287): a sm
 - **No room is said, not solved by shrinking.** `keyMap.draw` takes what the drawing covers (`taken`) and throws, naming the part and by how much it reaches in. Then move the drawing or change its scale.
 - **Checked on the drawn sheet:** `keyMap.read` measures every line and letter on the page and `keyMap.check` fails when one lies in the map's place, or when its place or size is another than on the other sheets. `scripts/check/draw-props-probe.ts` does this for the samples, on the screen and as printed. A project runs the same two on its own sheets.
 
-Only the place, the size and the kinds of mark are the user's. Every other size is chosen (the words 1.7 high, 8 of paper round the building, the arrow 5.4, the circle 8.8, the section mark 0.72 of the plan's).
+Its pens and words are the 2026 drawing set's (issue #318): the frame in the axis pen, the site 0.13 and the houses and lots next door 0.055 in grey #777 (`lines` for those that are not closed), the viewed face 0.6, KEY MAP 1.7 high, the arrow on the line through the middle of the building, 1.4 before it. Only the place, the size and the kinds of mark are the user's. Every other size is chosen (the words 1.7 high, 8 of paper round the building, the arrow 5.4, the circle 8.8, the section mark 0.72 of the plan's).
 
 ## What can be switched, and the side of use
 
