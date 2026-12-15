@@ -23,6 +23,10 @@
     max(var(--draw-weight-floor), var(--draw-weight-build-thin)) * 1px * 12 / var(--_d)
   );
 }
+/* on a deck or a board the drawing set has no answer: the arrow keeps the deck's own line, as thick as the scale bar's */
+.draw-north-arrow[data-form='deck'] .draw-north-arrow__block :is(circle, path) {
+  stroke-width: calc(var(--draw-size-bar-line) * 1px * 12 / var(--_d));
+}
 .draw-north-arrow__block .draw-north-arrow__head {
   fill: var(--draw-build-ink);
   stroke: none;

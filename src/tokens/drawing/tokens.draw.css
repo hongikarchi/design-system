@@ -125,14 +125,14 @@
   --draw-size-north-deck: 6.0; /* circle 17 pt */
   /* prettier-ignore */
   --draw-size-north-firm: 11.2;
-  --draw-size-bar-line: 0.191; /* scale bar line: the building drawings' pen of thin parts */
+  --draw-size-bar-line: 0.35; /* scale bar line, 1 pt: a deck and board mark, which the drawing set has not */
   --draw-size-bar-tick: 1.41; /* scale bar end ticks, 4 pt */
   --draw-size-bar-min: 14.1; /* a bar is 40 to 80 pt long */
   --draw-size-bar-max: 28.2;
   --draw-size-pair-gap: 2.82; /* north arrow to scale bar, 8 pt */
   --draw-size-inset: 3.53; /* the pair's inset from the drawing edge, 10 pt */
   --draw-size-mark: 3.53; /* place and sequence marks, circle 10 pt */
-  --draw-size-mark-edge: 0.127; /* sequence mark edge: the building drawings' pen of marks */
+  --draw-size-mark-edge: 0.28; /* sequence mark edge, 0.8 pt: a deck and board mark, which the drawing set has not */
   --draw-size-entry-base: 5.8; /* the entry triangle on a CAD drawing */
   --draw-size-entry-height: 3.4;
   --draw-size-entry-base-deck: 3.12; /* on a deck page, 9 pt */
