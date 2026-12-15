@@ -7,7 +7,7 @@ import { Button } from '../components/button/Button';
 import { List, ListItem } from '../components/list/List';
 import { ProgressBar } from '../components/progress-bar/ProgressBar';
 import { steps } from '../lib/catalog/project-view';
-import { api, API_PATH } from '../lib/program/api';
+import { api, API_PATH, servesPages } from '../lib/program/api';
 import { differences, snapshotOf, type Difference } from '../lib/program/compare';
 import type { CompareTarget } from '../lib/program/compare-target';
 import { ScreenHead, type ScreenProps } from './ProgramScreen';
@@ -101,6 +101,7 @@ export default function Compare({
       for (const path of htmls) {
         if (gone) return;
         try {
+          if (!servesPages) throw new Error('no server');
           const before = await opened(pageAddress(write, 'before', path));
           const now = await opened(pageAddress(write, 'now', path));
           const found = differences(snapshotOf(before.doc), snapshotOf(now.doc));

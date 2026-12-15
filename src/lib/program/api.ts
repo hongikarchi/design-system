@@ -11,3 +11,5 @@ const { MODE } = import.meta.env;
 const sample =
   MODE === 'sample' || MODE === 'test' || new URLSearchParams(location.search).has('sample');
 export const api: Api = sample ? sampleApi : serverApi;
+/** Whether the server is there to serve a project's pages (화면 비교); the sample content has none. */
+export const servesPages = !sample;
