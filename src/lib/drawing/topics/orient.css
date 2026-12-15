@@ -2,7 +2,7 @@
    Geometry that a role sets (radius, bar size) is a CSS geometry property, so editing the role in
    the right panel redraws the mark. */
 
-/* north arrow: --_d is the circle's diameter, --_t the letter height, per form */
+/* north arrow, one shape: --_d is the circle's diameter, --_t the letter height, per form (deck or CAD size) */
 .draw-north-arrow {
   --_d: var(--draw-size-north-deck);
   --_t: var(--draw-text-mark);
@@ -10,19 +10,6 @@
 .draw-north-arrow[data-form='firm'] {
   --_d: var(--draw-size-north-firm);
   --_t: var(--draw-text-north);
-}
-.draw-north-arrow__ring {
-  r: calc(var(--_d) * 0.5px);
-  fill: none;
-  stroke: var(--draw-mark-ink);
-  stroke-width: calc(var(--draw-size-bar-line) * 1px);
-}
-.draw-north-arrow__bar {
-  x: calc(var(--draw-size-bar-line) * -0.5px);
-  y: calc(var(--_d) * -0.5px);
-  width: calc(var(--draw-size-bar-line) * 1px);
-  height: calc(var(--_d) * 0.5px);
-  fill: var(--draw-mark-ink);
 }
 /* the CAD mark is drawn on a circle of 12 and scaled to the role */
 .draw-north-arrow__block {
@@ -41,7 +28,6 @@
   stroke: none;
 }
 .draw-north-arrow__n {
-  fill: var(--_ink, var(--draw-mark-ink));
   font-size: calc(var(--_t) * 1px);
   transform: translateY(calc(var(--_d) * -0.5px - var(--_t) * 0.3px));
 }
