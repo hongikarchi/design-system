@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { NOTICES } from '../program/notices.ts';
+import { mailWords, plain } from './mail-words.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const folder = path.resolve(process.argv[2] ?? '');
@@ -14,12 +15,10 @@ if (!process.argv[2] || !fs.existsSync(folder)) throw new Error('name the folder
 const git = (at: string, ...args: string[]): Buffer =>
   execFileSync('git', ['-C', at, ...args], { maxBuffer: 1024 * 1024 * 1024 });
 
-const plain = (text: string): string => text.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&');
-/** Whoever committed here under an address that is not GitHub's or Anthropic's for the purpose, and its domain. */
+/** Whoever committed here under an address that is not GitHub's or Anthropic's for the purpose. */
 const addresses = [
   ...new Set(git(ROOT, 'log', '--format=%ae%n%ce').toString('utf8').split('\n')),
 ].filter((one) => one && !/@(users\.noreply\.)?github\.com$|@anthropic\.com$/i.test(one));
-const domains = addresses.map((one) => one.split('@')[1]!);
 const projects = fs
   .readdirSync(path.join(ROOT, 'examples'), { withFileTypes: true })
   .filter((one) => one.isDirectory())
@@ -31,7 +30,7 @@ const WORDS: [string, RegExp][] = [
     "a person's folder",
     /(?:[A-Z]:[\\/]+Users|\/Users|\/home)[\\/]+(?!runner|Public|Shared)[\w.-]+[\\/]/gi,
   ],
-  ['a mail address', new RegExp([...addresses, ...domains].map(plain).join('|') || '$^', 'gi')],
+  ['a mail address', mailWords(addresses)],
   ["a project's files", new RegExp(projects.join('|') || '$^', 'gi')],
   ['a private key', /-----BEGIN [A-Z ]*PRIVATE KEY-----\\?r?\\?n?\s*[A-Za-z0-9+/]{40}/g],
   [
