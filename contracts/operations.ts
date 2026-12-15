@@ -340,6 +340,8 @@ export type ErrorCode =
   | 'already_linked'
   | 'no_layout'
   | 'file_required'
+  | 'page_needs_values'
+  | 'page_excluded'
   | 'unreadable_file'
   | 'value_not_found'
   | 'part_not_found'

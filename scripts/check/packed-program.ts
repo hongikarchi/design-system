@@ -151,7 +151,6 @@ const shot = async (page: Page, name: string) => {
     .screenshot({ path: path.join(SHOTS, `packed-${name}.png`), timeout: 8000 })
     .catch(() => console.log(`     no picture of ${name}`));
 };
-const MENU = '#projMenu [aria-haspopup]';
 
 let program = open();
 try {
@@ -170,13 +169,8 @@ try {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.reload();
-  await page
-    .locator('#projMenu', { hasText: '연결한 프로젝트가 없습니다' })
-    .waitFor({ state: 'attached' });
-
   // the folder dialog, answered as a person would
-  await page.click(MENU);
-  await page.click('#projMenu [data-ask="link"]');
+  await page.click('#projMenu > [data-ask="link"]');
   await page.getByRole('button', { name: '폴더 고르기' }).click();
   powershell(`
     Add-Type -Namespace Win -Name Dialog -MemberDefinition @'

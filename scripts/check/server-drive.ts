@@ -132,11 +132,13 @@ try {
   await theme('default');
 
   // link
-  await p.click(menu);
-  await p.waitForSelector('#projMenu [data-ask="link"]');
-  await p.locator('#projMenu', { hasText: '연결한 프로젝트가 없습니다' }).waitFor();
-  await ok(true, 'no project yet');
-  await p.click('#projMenu [data-ask="link"]');
+  const firstLink = p.locator('#projMenu > [data-ask="link"]');
+  await firstLink.waitFor();
+  await ok(
+    (await p.locator('#projHead > b').innerText()) === '사무실 기본',
+    'first link beside the preset name',
+  );
+  await firstLink.click();
   const link = dialog.getByRole('button', { name: '연결', exact: true });
   await dialog.locator('input').fill(path.join(temp, 'nowhere'));
   await link.click();
@@ -407,11 +409,7 @@ try {
   await p.click('#projMenu [data-ask="unlink"]');
   await p.locator('#dialogs').getByRole('button', { name: /끊기/ }).click();
   await p.waitForFunction(`!document.querySelector('#dialogs > *')`);
-  await p.click(menu);
-  await ok(
-    async () => (await p.locator('#projMenu').innerText()).includes('연결한 프로젝트가 없습니다'),
-    'unlinked: the list is empty',
-  );
+  await ok(async () => firstLink.isVisible(), 'unlinked: the list is empty');
   await ok(css().includes('#336699') && css().includes('32px'), 'and the folder is as it was');
   await ok(!errors.length, 'no error on the page: ' + errors.join('; '));
 } catch (error) {

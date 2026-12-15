@@ -1510,6 +1510,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       return renderProps();
     }
     byId('props').innerHTML = valueHTML({
+      pending: Object.keys(overrides).length,
       ko: t.ko,
       css: UI.cssVar(t.path),
       now: display(t),
@@ -1642,9 +1643,9 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     head.dataset.html = html;
     head.innerHTML = html;
     UI.init(head);
-    const trigger = $<HTMLElement>('#projMenu [aria-haspopup]');
+    const trigger = $<HTMLElement>('#projMenu > button');
     if (focused) trigger.focus();
-    if (listed) trigger.click();
+    if (listed && trigger.hasAttribute('aria-haspopup')) trigger.click();
   };
   const dressProject = () => {
     const on = !!state.project;
@@ -1692,7 +1693,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     setTopic('all');
     if (!state.project) select(UI.topics[0]!.items[0]!.id);
     closeDrawers();
-    $<HTMLElement>('#projMenu [aria-haspopup]').focus();
+    $<HTMLElement>('#projMenu > button').focus();
   };
 
   /* a dialog over the page: every write is shown in one first, and 쓰기 in it writes */
@@ -1731,6 +1732,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       {
         kind: 'write',
         title: `값 ${names}개 바꾸기`,
+        action: 'save',
         ...call,
         /* what is written no longer waits, before the project is read again */
         write: async (id) => {
@@ -2005,6 +2007,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       setQuery('');
       return byId('q').focus();
     }
+    if (t.closest('#projMenu > [data-ask="link"]')) return void ask({ kind: 'link' });
     if (t.closest('[data-screen-go="settings"]')) return openScreen('settings');
     /* 탐색 leads back to the cards, also from 설정 with no project open */
     if (!state.project && state.screen && t.closest('.rail__b[data-pane-go="tree"]'))
@@ -2315,7 +2318,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     chooseProject: () => {
       if (narrow.matches && app.classList.contains('no-side')) togglePanel('side');
       if (state.side !== 'tree') setSide('tree');
-      const b = $<HTMLElement>('#projMenu [aria-haspopup]');
+      const b = $<HTMLElement>('#projMenu > button');
       if (b.getAttribute('aria-expanded') !== 'true') b.click();
     },
   };

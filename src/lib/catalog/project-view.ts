@@ -30,6 +30,7 @@ export interface WriteAsk {
   kind: 'write';
   title: string;
   danger?: boolean;
+  action?: 'undo' | 'save';
   /** Whether the operation can be told which value file to write into, when the project has several. */
   takesFile?: boolean;
   /** The way on when the project has an older version of the preset (`older_version`): brings the newer one. */
@@ -113,6 +114,8 @@ export function headHTML(): string {
       `<span class="proj__name">${esc(p.name)}</span>${why(p) ? `<span class="proj__why">${why(p)}</span>` : ''}`,
       'menuitemradio',
     );
+  if (!open && projects?.length === 0)
+    return `<b>사무실 기본</b><span class="proj" id="projMenu" data-open="false">${button('data-ask="link"', { label: '프로젝트 연결' })}</span>`;
   const trigger = open
     ? `<button type="button" class="proj__open" aria-haspopup="menu" aria-expanded="false" title="${esc(open.root)}"><span class="ui-vh">프로젝트 바꾸기: </span><b>${esc(open.name)}</b><span class="ui-mono">${esc(open.branch ?? '')}</span>${icon('chevrons-up-down', 's')}</button>`
     : UI.button({ label: '프로젝트 고르기', size: 's', variant: 'secondary' }).replace(
@@ -303,6 +306,7 @@ export function ownPartHTML(part: Part, names: Set<string>): string {
 
 /** A value's panel: what it is now, where it is declared, and what changes with it. */
 export function valueHTML(v: {
+  pending: number;
   ko: string;
   css: string;
   now: string;
@@ -324,7 +328,7 @@ export function valueHTML(v: {
       '값',
       null,
       `<p class="proj__now ui-mono">${v.was === null ? '' : `<s>${v.swatch(v.was)}${esc(v.was)}</s>${icon('arrow-right', 's')}`}<b>${v.swatch(v.now)}${esc(v.now)}</b></p>
-      ${v.was === null ? '' : `<div class="proj__acts">${button('data-pane-go="changes"', { label: '변경에서 보기' })}${button('data-value-revert', { label: '되돌리기', variant: 'ghost' })}</div>`}
+      ${v.was === null ? '' : `<p class="proj__line">아직 저장 전</p><div class="proj__acts">${button('data-pane-go="changes"', { label: `변경 ${v.pending}개 확인` })}${button('data-value-revert', { label: '되돌리기' })}</div>`}
       <dl class="spec">${ref ? `<dt>가리키는 값</dt><dd class="ui-mono">${valueOf(ref) ? `<button type="button" class="ui-link" data-type="inline" data-value-open="${ref}">${ref}</button>` : ref}</dd>` : ''}${Object.entries(
         d.themes,
       )
@@ -348,5 +352,5 @@ export function valueHTML(v: {
 
 /** The foot of 변경 for an open project: one preview for every collected value. */
 export const footHTML = () =>
-  `<p class="ui-inline-error proj__refused" data-type="error" role="alert" id="refused"></p>${UI.button({ variant: 'primary', label: '미리보기' }).replace('<button', '<button data-preview')}
+  `<p class="ui-inline-error proj__refused" data-type="error" role="alert" id="refused"></p>${UI.button({ variant: 'primary', label: '저장 전 미리보기' }).replace('<button', '<button data-preview')}
    <div class="pane__pair">${button('data-reset', { label: '전부 되돌리기', variant: 'ghost' })}</div>`;

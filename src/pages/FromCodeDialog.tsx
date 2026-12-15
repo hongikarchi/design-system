@@ -39,6 +39,7 @@ export default function FromCodeDialog({
   const [kept, setKept] = useState<ReadonlySet<string>>(new Set());
   const [preview, setPreview] = useState<Preview>();
   const [error, setError] = useState<ApiError>();
+  const [readyKey, setReadyKey] = useState<string>();
   const [writing, setWriting] = useState(false);
   const [opened, setOpened] = useState<string>();
   const [round, setRound] = useState(0);
@@ -54,12 +55,16 @@ export default function FromCodeDialog({
     const mine = (turn.current += 1);
     setError(undefined);
     api.create_values_from_code({ ...input, dry_run: true }).then(
-      (p) => mine === turn.current && setPreview(p),
+      (p) => {
+        if (mine !== turn.current) return;
+        setPreview(p);
+        setReadyKey(key);
+      },
       (e: unknown) => {
         if (mine !== turn.current) return;
         const why = asApiError(e);
-        /* a refusal of the first preview is said where it was asked; a later one here */
-        if (!preview) refused(why);
+        /* A missing head needs a visible explanation even on the first preview. */
+        if (!preview && why.code !== 'page_needs_values') refused(why);
         else setError(why);
       },
     );
@@ -153,6 +158,24 @@ export default function FromCodeDialog({
     </Table>
   );
   const openedFile = preview?.files.find((f) => f.path === opened);
+  if (error?.code === 'page_needs_values')
+    return (
+      <Modal
+        open={open}
+        onClose={() => done(false)}
+        header="값을 넣지 못했습니다"
+        footer={
+          <Button variant="secondary" onClick={() => done(false)}>
+            닫기
+          </Button>
+        }
+      >
+        <p>{error.message}</p>
+        {error.list.map((page) => (
+          <code key={page}>{page}</code>
+        ))}
+      </Modal>
+    );
   const notes =
     preview?.notes.filter((n) => n.code !== 'placeholders_go' && n.code !== 'design_doc') ?? [];
   return (
@@ -176,7 +199,9 @@ export default function FromCodeDialog({
           <Button variant="secondary" disabled={writing} onClick={() => done(false)}>
             취소
           </Button>
-          {error && error.code !== 'invalid_value' && error.code !== 'value_exists' ? (
+          {error?.code === 'page_excluded' ? null : error &&
+            error.code !== 'invalid_value' &&
+            error.code !== 'value_exists' ? (
             <Button variant="primary" onClick={() => setRound((n) => n + 1)}>
               다시 미리보기
             </Button>
@@ -185,7 +210,7 @@ export default function FromCodeDialog({
               variant="primary"
               state={writing ? 'loading' : 'default'}
               busyLabel="넣는 중"
-              disabled={!preview || !!error}
+              disabled={!preview || readyKey !== key || !!error}
               data-write
               onClick={() => void write()}
             >
@@ -205,6 +230,7 @@ export default function FromCodeDialog({
         <Banner
           type="danger"
           ground="tinted"
+          closable="false"
           hasAction="false"
           detail={error.list.join(', ') || undefined}
         >
@@ -214,10 +240,12 @@ export default function FromCodeDialog({
         </Banner>
       )}
       {!preview ? (
-        <>
-          <Skeleton shape="text" />
-          <Skeleton shape="block" aria-hidden />
-        </>
+        error ? null : (
+          <>
+            <Skeleton shape="text" />
+            <Skeleton shape="block" aria-hidden />
+          </>
+        )
       ) : (
         <>
           {shifts.length > 0 && (

@@ -25,6 +25,8 @@ const said: Record<Exclude<ErrorCode, 'invalid_value'>, string> = {
   part_required: '이 저장소에는 웹 부분이 여러 개 있습니다.',
   already_linked: '이미 연결한 프로젝트입니다',
   no_layout: '이 프로젝트에는 아직 바꿀 디자인 시스템이 없습니다.',
+  page_needs_values: '새 값 파일을 연결할 위치를 찾지 못했습니다. 파일을 바꾸지 않았습니다.',
+  page_excluded: '새 값을 불러오려면 아래 페이지도 함께 바꿔야 합니다. 목록에서 다시 선택하세요.',
   file_required: '값 파일이 여러 개입니다. 어느 파일에 넣을지 고르세요.',
   unreadable_file: '파일을 읽을 수 없습니다.',
   value_not_found: '그런 이름의 값이 없습니다.',

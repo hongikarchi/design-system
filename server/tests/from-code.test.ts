@@ -3,7 +3,7 @@ import { codeOf, git, linked, read, write, type Files } from './fixture.ts';
 
 /* create_values_from_code and undo_write (docs/SPEC.md, "Building a design system back from code", "Writing"). */
 
-const SITE: Files = {
+const SITE = {
   'css/site.css': 'body { color: #1a1a1a; padding: 24px; }\n.quiet { color: #666; }\n',
   'index.html': `<!doctype html>
 <html>
@@ -28,7 +28,7 @@ const SITE: Files = {
 `,
   'js/map.js': "const tone = { here: '#1a1a1a' };\nctx.fillStyle = tone.here;\n",
   'README.md': 'not code\n',
-};
+} satisfies Files;
 const INK = { kind: 'color', value: '#1a1a1a', name: '--color-ink', group: 'color' } as const;
 const GAP = { kind: 'space', value: '24px', name: '--space-24', group: 'space' } as const;
 
@@ -80,8 +80,56 @@ test('the values go in and only the listed files change; a project without a des
   expect((await ask('get_project')).design_system).toBe(true);
 });
 
+test('one-line pages load the new values inside the head without manual changes', async () => {
+  const head = '<HEAD data-label="a > b">';
+  const rest = '<link rel="stylesheet" href="css/site.css"></HEAD><body>One</body>';
+  const { root, commit } = linked({
+    ...SITE,
+    'one.html': head + rest,
+    'two.html': '<head>' + rest,
+  });
+  const done = await commit('create_values_from_code', { values: [INK] });
+  for (const [page, opening] of [
+    ['one.html', head],
+    ['two.html', '<head>'],
+  ] as const) {
+    expect(done.written).toContain(page);
+    expect(read(root, page)).toBe(
+      opening + '<link rel="stylesheet" href="src/tokens/tokens.css">' + rest,
+    );
+  }
+});
+
+test('a page without a head stops the whole write', async () => {
+  const { root, commit } = linked({
+    ...SITE,
+    'one.html': '<!doctype html><link rel="stylesheet" href="css/site.css"><body>One</body>',
+  });
+  await expect(commit('create_values_from_code', { values: [INK] })).rejects.toMatchObject({
+    code: 'page_needs_values',
+    list: ['one.html'],
+  });
+  expect(git(root, 'status', '--porcelain')).toBe('');
+});
+
+test('an excluded page must already load the values when it uses a changed stylesheet', async () => {
+  const { preview } = linked(SITE);
+  await expect(
+    preview('create_values_from_code', { values: [INK], leave_out: ['about.html'] }),
+  ).rejects.toMatchObject({
+    code: 'page_excluded',
+    list: ['about.html'],
+  });
+});
+
 test('a file left out stays untouched, and a merge is shown as a shift', async () => {
-  const { root, commit } = linked(SITE);
+  const { root, commit } = linked({
+    ...SITE,
+    'about.html': SITE['about.html'].replace(
+      '<head>',
+      '<head><link rel="stylesheet" href="src/tokens/tokens.css">',
+    ),
+  });
   const before = read(root, 'about.html');
   const done = await commit('create_values_from_code', {
     values: [
@@ -99,8 +147,7 @@ test('a file left out stays untouched, and a merge is shown as a shift', async (
   expect(done.from_code!.files.find((one) => one.path === 'index.html')).toMatchObject({
     shifted: 1,
   });
-  // about.html still loads the changed stylesheet without the values: named
-  expect(done.notes.find((one) => one.code === 'values_not_loaded')?.list).toContain('about.html');
+  expect(done.notes.some((one) => one.code === 'values_not_loaded')).toBe(false);
 });
 
 test('a name the project has, or a value not in the code, is refused', async () => {

@@ -107,7 +107,7 @@ function Find({ open, ask, aside }: ScreenProps) {
   const seldom = values.filter((v) => !v.in_script && v.where.length < OFTEN);
   const inScripts = values.filter((v) => v.in_script);
   const parts = data?.parts.parts ?? [];
-  const value = all.find((v) => keyOf(v) === chosen) ?? often[0] ?? values[0];
+  const value = values.find((v) => keyOf(v) === chosen) ?? often[0] ?? values[0];
   const part = parts.find((p) => p.file === chosen) ?? parts[0];
   const skipped = (tab === 'values' ? data?.values : data?.parts)?.skipped ?? [];
   const confirm = () =>
@@ -210,6 +210,8 @@ function Find({ open, ask, aside }: ScreenProps) {
                 })}
                 {seldom.length > 0 && (
                   <Accordion
+                    key={often.length ? 'more' : 'only'}
+                    defaultExpanded={often.length ? 'false' : 'true'}
                     header={
                       <>
                         {OFTEN - 1}곳 이하에서 쓴 값 {seldom.length}개
@@ -272,7 +274,7 @@ function Find({ open, ask, aside }: ScreenProps) {
         createPortal(
           <>
             <div className="insp__head">
-              <b>{tab === 'values' ? '고른 값' : '쓴 곳'}</b>
+              <b>{tab === 'values' ? '살펴보는 값' : '쓴 곳'}</b>
             </div>
             <div className="insp__body">
               {tab === 'values' && value && (

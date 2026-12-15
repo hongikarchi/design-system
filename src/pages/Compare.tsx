@@ -137,6 +137,7 @@ export default function Compare({
     void ask({
       kind: 'write',
       title: '쓰기 전으로 되돌리기',
+      action: 'undo',
       ...steps(api.undo_write, { project: open.project.id, write: write.id }),
     }).then(
       (did) => did && done(),

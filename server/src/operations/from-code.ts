@@ -77,26 +77,33 @@ function linksOf(page: string, text: string): string[] {
   for (const [tag] of text.matchAll(/<link\b[^>]*>/gi)) {
     if (!/\brel\s*=\s*["']?stylesheet/i.test(tag)) continue;
     const href = /\bhref\s*=\s*["']?([^"'\s>]+)/i.exec(tag)?.[1];
-    if (!href || /^([a-z]+:)?\/\//i.test(href) || href.startsWith('/')) continue;
+    if (!href || /^([a-z]+:)?\/\//i.test(href)) continue;
     links.push(
-      path.posix.normalize(path.posix.join(path.posix.dirname(page), href.replace(/[?#].*$/, ''))),
+      path.posix.normalize(
+        path.posix.join(
+          href.startsWith('/') ? '.' : path.posix.dirname(page),
+          href.replace(/[?#].*$/, ''),
+        ),
+      ),
     );
   }
   return links;
 }
 
-/** The page with a link to the value file before its first stylesheet, or null when it has no place for one. */
+/** Keep a line-based diff when possible. Inline heads can take the link immediately after the opening tag. */
 function withLink(page: string, text: string, valueFile: string): string | null {
   const href = path.posix.relative(path.posix.dirname(page), valueFile);
+  const head = /<head(?=[\s>])(?:[^>"']|"[^"]*"|'[^']*')*>/i.exec(text);
+  if (!head) return null;
+  const start = head.index + head[0].length;
+  const end = text.slice(start).search(/<\/head\s*>/i);
   const first = /^([ \t]*)<(link\b[^>]*\brel\s*=\s*["']?stylesheet|style\b)/im.exec(text);
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
-  if (first) {
+  if (first && first.index >= start && (end < 0 || first.index < start + end)) {
     const at = first.index;
     return `${text.slice(0, at)}${first[1]}<link rel="stylesheet" href="${href}">${eol}${text.slice(at)}`;
   }
-  const head = /^([ \t]*)<\/head>/im.exec(text);
-  if (!head) return null;
-  return `${text.slice(0, head.index)}${head[1]}  <link rel="stylesheet" href="${href}">${eol}${text.slice(head.index)}`;
+  return `${text.slice(0, start)}<link rel="stylesheet" href="${href}">${text.slice(start)}`;
 }
 
 export const createValuesFromCode = defineWrite({
@@ -281,6 +288,7 @@ export const createValuesFromCode = defineWrite({
     const loaded = new Set<string>();
     let linked = 0;
     const unloaded: string[] = [];
+    const excluded: string[] = [];
     for (const page of pages) {
       const before = changes.find((one) => one.path === page)?.after as string | undefined;
       const text = before ?? readText(root, page);
@@ -289,25 +297,39 @@ export const createValuesFromCode = defineWrite({
       if (!changed.has(page) && !links.some((link) => changed.has(link))) continue;
       // a page left as it is that loads a changed stylesheet would lose those values: it is named
       if (leaveOut.has(page)) {
-        if (!links.includes(valueFile)) unloaded.push(page);
+        if (!links.includes(valueFile)) excluded.push(page);
+        continue;
+      }
+      const after = links.includes(valueFile) ? text : withLink(page, text, valueFile);
+      if (after === null) {
+        unloaded.push(page);
         continue;
       }
       for (const link of links) loaded.add(link);
       loaded.add(page);
       linked += 1;
-      if (links.includes(valueFile)) continue;
-      const after = withLink(page, text, valueFile);
-      if (after === null) continue;
+      if (after === text) continue;
       if (before === undefined) {
         changes.push({ path: page, after });
         codeFiles.push(page);
         fromCode.files.push({ path: page, uses: 0, shifted: 0 });
       } else changes.find((one) => one.path === page)!.after = after;
     }
-    const notLoaded = [
-      ...codeFiles.filter((file) => !loaded.has(file) && (!SCRIPT.test(file) || linked === 0)),
-      ...unloaded,
-    ];
+    if (unloaded.length)
+      throw refuse(
+        'page_needs_values',
+        `No head found for a link to ${valueFile} in: ${unloaded.join(', ')}.`,
+        unloaded,
+      );
+    if (excluded.length)
+      throw refuse(
+        'page_excluded',
+        `Include these pages so they can load ${valueFile}: ${excluded.join(', ')}.`,
+        excluded,
+      );
+    const notLoaded = codeFiles.filter(
+      (file) => !loaded.has(file) && (!SCRIPT.test(file) || linked === 0),
+    );
     if (notLoaded.length)
       notes.push(
         note(
