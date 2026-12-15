@@ -46,6 +46,18 @@ const powershell = (script: string): string =>
     encoding: 'utf8',
     windowsHide: true,
   }).trim();
+/* Windows' list of what starts with it: the check takes away only the entries it made, whatever stood there before
+   (a person's own program, another trial) is left as it was (issue #324) */
+const RUN = `'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run'`;
+const starts = (): Record<string, string> =>
+  JSON.parse(
+    powershell(
+      `$o = @{}; (Get-ItemProperty ${RUN} -EA SilentlyContinue).PSObject.Properties | Where-Object { $_.Name -like 'DesignSystem*' } | ForEach-Object { $o[$_.Name] = [string]$_.Value }; $o | ConvertTo-Json -Compress`,
+    ) || '{}',
+  );
+const before = starts();
+/** the start entries this check made: new names only */
+const own = (): string[] => Object.keys(starts()).filter((name) => !(name in before));
 
 // the long names, as the folder dialog gives them: CI's temporary folder comes as RUNNER~1
 const temp = fs.realpathSync.native(
@@ -265,10 +277,12 @@ try {
     /^\d+\.\d+\.\d+$/.test(said.version) && said.autostart === false,
     `설정 reads the window: ${JSON.stringify(said)}`,
   );
-  const run = () =>
-    powershell(
-      `(Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' -EA SilentlyContinue).PSObject.Properties | Where-Object { $_.Name -like 'DesignSystem-*' } | ForEach-Object { $_.Value }`,
-    );
+  const run = () => {
+    const now = starts();
+    return own()
+      .map((name) => now[name])
+      .join('\n');
+  };
   await page.evaluate(`chrome.webview.postMessage('autostart-on')`);
   ok(
     await until(() => run().includes('--background')),
@@ -342,8 +356,11 @@ try {
       console.log(fs.readFileSync(path.join(logs, one), 'utf8'));
 } finally {
   // the check's own start with Windows never outlives it
-  powershell(
-    "Get-Item 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' | ForEach-Object { $_.GetValueNames() } | Where-Object { $_ -like 'DesignSystem-*' } | ForEach-Object { Remove-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' -Name $_ }",
+  for (const name of own()) powershell(`Remove-ItemProperty ${RUN} -Name '${name}'`);
+  const after = starts();
+  ok(
+    Object.entries(before).every(([name, value]) => after[name] === value),
+    'the start entries that were there before are as they were: ' + Object.keys(before).join(', '),
   );
   open('--quit');
   await until(() => !running().length, 20000);
