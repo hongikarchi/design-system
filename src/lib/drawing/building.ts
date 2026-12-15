@@ -53,8 +53,8 @@ export const LINES: Record<string, LineType> = {
   },
   axis: {
     ko: '중심선',
-    weight: 'context',
-    colour: 'build-grey',
+    weight: 'axis',
+    colour: 'build-axis',
     dash: '6 1 1 1',
     means: '기둥 줄과 벽의 가운데',
   },

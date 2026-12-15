@@ -92,7 +92,7 @@ Where the values come from. "Measured" is measured on the office's delivered wor
 
 | | Measured | By eye | Chosen |
 |---|---|---|---|
-| Pens | 0.254 cut, 0.191 thin parts, 0.127 marks and leaders | 0.42 site boundary (0.51 there) | 0.127 edges seen (0.042 there), 0.10 dimensions (0.127 there), 0.09 furniture, 0.07 context, axes and dashed lines (0.042 and 0.021 there, too thin for a screen), 0.16 taken down, 0.05 patterns |
+| Pens | 0.254 cut, 0.191 thin parts, 0.127 marks and leaders | 0.42 site boundary (0.51 there) | 0.127 edges seen (0.042 there), 0.10 dimensions (0.127 there), 0.09 furniture, 0.07 context and dashed lines (0.042 and 0.021 there, too thin for a screen), axes 0.06 in grey #999 as in the 2026 drawing set (issue #318), 0.16 taken down, 0.05 patterns |
 | Dashes | | the order of strokes in the site boundary (long stroke 9, 20 there) and the axis (6, 12 there) | above, hidden, door swing, taken down |
 | Text | no comma in figures | heights, beside glyphs that stand 1.5 (figures), 2.5 (room names), 4.1 and 7.0 (title) there | the light face |
 | Marks | | the shape of bubble, level, section, entry, north, title, tick, room box, arrow and dot | their sizes; the callout and the break line |

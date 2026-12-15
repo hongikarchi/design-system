@@ -26,6 +26,7 @@
   --raw-draw-concrete: #f1f1f1;
   --raw-draw-grey-build: #808080;
   --raw-draw-grey-over: #666666;
+  --raw-draw-grey-axis: #999999; /* axes: the office drawing set's grid pen */
   --raw-draw-removed: #d00000;
   --raw-draw-removed-light: #e78080; /* the same on a dark page */
 
@@ -47,8 +48,9 @@
   --draw-fill-cut: var(--raw-draw-cut-fill); /* a cut too thin for its pattern, 1/100 */
   --draw-fill-concrete: var(--raw-draw-concrete); /* under the concrete pattern, 1/20 and 1/5 */
   --draw-build-ink: var(--raw-draw-black); /* building drawings: lines, marks and letters */
-  --draw-build-grey: var(--raw-draw-grey-build); /* what is around, axes, patterns */
+  --draw-build-grey: var(--raw-draw-grey-build); /* what is around, patterns */
   --draw-build-over: var(--raw-draw-grey-over); /* what is not seen: above or hidden */
+  --draw-build-axis: var(--raw-draw-grey-axis); /* axes */
   --draw-line-removed: var(--raw-draw-removed); /* what is taken down */
   --draw-site-edge: var(--raw-draw-site-edge);
   --draw-mark-ink: var(--raw-draw-black); /* marks: arrows, numbers, symbols; the building drawings' ink */
@@ -80,6 +82,7 @@
   --draw-weight-build-dim: 0.10; /* dimension and witness lines */
   --draw-weight-build-thin: 0.09;
   --draw-weight-build-context: 0.07;
+  --draw-weight-build-axis: 0.06; /* axes, as the office drawing set draws them */
   --draw-weight-build-site: 0.42;
   --draw-weight-build-removed: 0.16;
 
@@ -185,6 +188,7 @@
   --draw-fill-concrete: color-mix(in srgb, var(--raw-draw-white) 8%, transparent);
   --draw-build-ink: var(--raw-draw-white);
   --draw-build-grey: color-mix(in srgb, var(--raw-draw-white) 50%, transparent);
+  --draw-build-axis: color-mix(in srgb, var(--raw-draw-white) 40%, transparent);
   --draw-build-over: color-mix(in srgb, var(--raw-draw-white) 65%, transparent);
   --draw-line-removed: var(--raw-draw-removed-light);
   --draw-site-edge: var(--raw-draw-white);
@@ -213,6 +217,7 @@
   --draw-fill-concrete: var(--raw-draw-white);
   --draw-build-ink: var(--raw-draw-black);
   --draw-build-grey: var(--raw-draw-black);
+  --draw-build-axis: var(--raw-draw-black);
   --draw-build-over: var(--raw-draw-black);
   --draw-line-removed: var(--raw-draw-black);
   --draw-site-edge: var(--raw-draw-black);
