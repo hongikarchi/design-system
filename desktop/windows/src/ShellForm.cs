@@ -302,7 +302,7 @@ namespace DesignSystem.Desktop
                     break;
                 case "checking": updateItem.Text = "업데이트 확인 중…"; updateItem.Enabled = false; break;
                 case "downloading": updateItem.Text = "업데이트 내려받는 중 (" + updater.Available + ")…"; updateItem.Enabled = false; break;
-                case "current": updateItem.Text = "최신 버전 " + Paths.Version; updateItem.Enabled = true; break;
+                case "current": updateItem.Text = "업데이트 확인 (지금 " + Paths.Version + ")"; updateItem.Enabled = true; break;
                 case "unavailable": updateItem.Text = "업데이트 없음 (설치본 아님)"; updateItem.Enabled = false; break;
                 case "error": updateItem.Text = "업데이트 확인 실패 · 다시 시도"; updateItem.Enabled = true; break;
                 default: updateItem.Text = "업데이트 확인"; updateItem.Enabled = true; break;
