@@ -29412,21 +29412,33 @@
 			right: "right-justified at the point",
 			"away-from-leader": "left-justified 90 to the right of the leader's end, or right-justified 90 to its left, the first line level with the end, the next 270 lower"
 		},
-		/** what the hand-off did not give for the set: these layers' colour, linetype and weight */
-		missing: [
-			"addedLayers.steel",
-			"addedLayers.T-Steel",
-			"addedLayers.A-DOOR-plan"
-		],
 		/** layers the template lacks: A-DEMO added, the others taken from the office's working x-plan */
+		/** `plot`: the line's width on the paper, mm, that the plot style gives the layer's colour */
 		addedLayers: {
 			"A-DEMO": {
 				color: 10,
-				linetype: "HID-100"
+				linetype: "HID-100",
+				lineweight: "default",
+				plot: .12
 			},
-			steel: {},
-			"T-Steel": {},
-			"A-DOOR-plan": {}
+			steel: {
+				color: 3,
+				linetype: "Continuous",
+				lineweight: "default",
+				plot: .25
+			},
+			"T-Steel": {
+				color: 3,
+				linetype: "Continuous",
+				lineweight: "default",
+				plot: .25
+			},
+			"A-DOOR-plan": {
+				color: 44,
+				linetype: "Continuous",
+				lineweight: "default",
+				plot: .06
+			}
 		},
 		/** where an insert's base point goes and how it is turned, by name (degrees counter-clockwise) */
 		insert: {
@@ -29450,6 +29462,12 @@
 				"place-turns": "the words stand upright; the place of each turns with the block",
 				"place-stays": "the words stand upright; the place of each does not turn (a name stays over its number)"
 			},
+			/** the lengths the rules above and below name, as numbers */
+			numbers: {
+				"box-to-name": 150,
+				"level-apex": 1.73,
+				"level-plan": 295
+			},
 			stretch: { "box-to-name": "x only: to the width of the name plus 150 in all, never narrower than the block" }
 		},
 		/** the delivered folder: the main file with every sheet over the X files, attached by a path beside it */
@@ -29466,6 +29484,63 @@
 		}
 	}.textStyle;
 	var DIMSTYLE = "LFTH_{s}";
+	/** the office's frame: no attributes, so the sheet's title, scales and number are text over it, right-justified */
+	var FRAME = {
+		words: {
+			title: { at: [40850, 3650] },
+			scale: {
+				at: [40850, 3050],
+				format: "{value} (A3)"
+			},
+			number: { at: [40850, 1250] }
+		},
+		object: "block",
+		block: "LIFETHINGSSHEET",
+		source: "office",
+		layer: "0-Sheet",
+		attributes: [],
+		none: ["attributes"],
+		text: {
+			style: TEXT,
+			layer: "2-Tx_SIZE 2.5",
+			height: 200,
+			justify: "right"
+		},
+		insert: {
+			scale: 1,
+			base: "cell-corner",
+			rotation: "none"
+		}
+	};
+	/** the office's "축척별 재료 표기" (일반사항 DWG): how each cut material is drawn, by scale */
+	var EARTH = [
+		{
+			max: 10,
+			hatch: [{
+				pattern: "AR-PARQ1",
+				scale: 1,
+				angle: 45
+			}]
+		},
+		{
+			min: 20,
+			max: 30,
+			hatch: [{
+				pattern: "AR-PARQ1",
+				scale: 1,
+				angle: 45
+			}]
+		},
+		{
+			min: 31,
+			max: 50,
+			hatch: [{ pattern: "SOLID" }]
+		},
+		{
+			min: 100,
+			hatch: [{ pattern: "SOLID" }]
+		}
+	];
 	var cadRecords = {
 		"grid-bubble": [{
 			object: "block",
@@ -29539,9 +29614,9 @@
 				{ line: [[-290, 0], [290, 0]] },
 				{
 					solid: [
-						[0, 410.12],
-						[-410.12, 0],
-						[410.12, 0]
+						[0, 290 * Math.SQRT2],
+						[-290 * Math.SQRT2, 0],
+						[290 * Math.SQRT2, 0]
 					],
 					minus: [
 						0,
@@ -29553,13 +29628,62 @@
 		}],
 		callout: [{
 			object: "block",
-			missing: [
-				"block",
-				"source",
-				"layer",
-				"attributes",
-				"insert"
-			]
+			block: "상세기호",
+			source: "ours",
+			layer: "1-SYM",
+			lineLayer: "1-SYM",
+			attributes: [{
+				tag: "구분",
+				from: "top",
+				at: [0, 150],
+				height: 150,
+				layer: "2-Tx_SIZE 1.5",
+				justify: "center"
+			}, {
+				tag: "번호",
+				from: "ref",
+				at: [10, -120],
+				height: 150,
+				layer: "2-Tx_SIZE 1.5",
+				justify: "center"
+			}],
+			text: {
+				style: TEXT,
+				layer: "2-Tx_SIZE 1.5",
+				height: 150
+			},
+			insert: {
+				scale: 1,
+				base: "centre",
+				rotation: "none",
+				upright: "place-stays"
+			},
+			definition: [{ circle: [
+				0,
+				0,
+				300
+			] }, { line: [[-300, 0], [300, 0]] }],
+			lines: {
+				area: {
+					layer: "1-Sym_detail",
+					linetype: "DETAIL-{s}",
+					scales: [
+						10,
+						20,
+						30,
+						40,
+						50,
+						60,
+						80,
+						100,
+						150,
+						200,
+						250,
+						300
+					]
+				},
+				leader: { layer: "1-SYM" }
+			}
 		}],
 		"level-mark": [{
 			when: { view: "section" },
@@ -29567,13 +29691,20 @@
 			block: "입단면LEVEL(FL)",
 			source: "office",
 			layer: "1-SYM_level",
-			attributes: [{ from: "name" }, { from: "height" }],
+			attributes: [{
+				tag: "층레벨",
+				from: "name",
+				stands: "above"
+			}, {
+				tag: "LEVEL",
+				from: "height",
+				stands: "below"
+			}],
 			insert: {
 				scale: 50,
 				base: "level-apex",
 				rotation: "none"
-			},
-			missing: ["attributes.tag"]
+			}
 		}, {
 			when: { view: "plan" },
 			object: "block",
@@ -29585,8 +29716,15 @@
 				base: "level-plan",
 				rotation: "none"
 			},
-			attributes: [{ from: "height" }, { from: "name" }],
-			missing: ["attributes.tag"]
+			attributes: [{
+				tag: "FL",
+				from: "height",
+				stands: "below"
+			}, {
+				tag: "FL",
+				from: "name",
+				stands: "above"
+			}]
 		}],
 		"room-name": [{
 			when: {
@@ -29597,14 +29735,16 @@
 			block: "실명박스(단면)1",
 			source: "office",
 			layer: "1-SYM_room",
-			attributes: [{ from: "name" }],
+			attributes: [{
+				tag: "실명",
+				from: "name"
+			}],
 			insert: {
 				scale: 50,
 				base: "box-corner",
 				rotation: "none",
 				stretch: "box-to-name"
-			},
-			missing: ["attributes.tag"]
+			}
 		}, {
 			when: {
 				mode: "inside",
@@ -29819,32 +29959,7 @@
 				closed: true
 			}]
 		}],
-		"sheet-frame": [{
-			words: {
-				title: { at: [40850, 3650] },
-				scale: {
-					at: [40850, 3050],
-					format: "{value} (A3)"
-				},
-				number: { at: [40850, 1250] }
-			},
-			object: "block",
-			block: "LIFETHINGSSHEET",
-			source: "office",
-			layer: "0-Sheet",
-			attributes: [],
-			text: {
-				style: TEXT,
-				layer: "2-Tx_SIZE 2.5",
-				height: 200,
-				justify: "right"
-			},
-			insert: {
-				scale: 1,
-				base: "cell-corner",
-				rotation: "none"
-			}
-		}],
+		"sheet-frame": [FRAME],
 		"title-block": [{
 			object: "block",
 			sameAs: "sheet-frame"
@@ -29896,7 +30011,8 @@
 		hatch: [{
 			object: "hatch",
 			layer: "A-HATCH-earth",
-			missing: ["pattern"]
+			patterns: { earth: EARTH },
+			missing: ["patterns.scale"]
 		}],
 		material: [{
 			object: "hatch",
@@ -29914,9 +30030,102 @@
 				"#bdbdbd": 253,
 				"#d4d4d4": 254,
 				"#d9d9d9": 254,
+				"#dcdcdc": 254,
+				"#e4e4e4": 254,
 				"#f1f1f1": 254
 			},
-			missing: ["pattern"]
+			patterns: {
+				earth: EARTH,
+				concrete: [
+					{
+						max: 10,
+						hatch: [{
+							pattern: "JIS_RC_15",
+							scale: 50,
+							angle: 0
+						}, {
+							pattern: "AR-CONC",
+							scale: 39.602,
+							angle: 0,
+							color: 254
+						}]
+					},
+					{
+						min: 20,
+						max: 30,
+						hatch: [{
+							pattern: "JIS_RC_15",
+							scale: 50,
+							angle: 0
+						}]
+					},
+					{
+						min: 31,
+						max: 50,
+						hatch: [{
+							pattern: "JIS_RC_15",
+							scale: 50,
+							angle: 0
+						}]
+					},
+					{
+						min: 100,
+						hatch: []
+					}
+				],
+				steel: [
+					{
+						max: 10,
+						hatch: [{
+							pattern: "ANSI32",
+							scale: 10,
+							angle: 0
+						}]
+					},
+					{
+						min: 20,
+						max: 30,
+						hatch: []
+					},
+					{
+						min: 31,
+						max: 50,
+						hatch: []
+					},
+					{
+						min: 100,
+						hatch: []
+					}
+				],
+				insulation: [
+					{
+						max: 10,
+						hatch: [{
+							pattern: "ANSI37",
+							scale: 10,
+							angle: 0
+						}]
+					},
+					{
+						min: 20,
+						max: 30,
+						hatch: [],
+						line: "BATTING"
+					},
+					{
+						min: 31,
+						max: 50,
+						hatch: [],
+						line: "BATTING"
+					},
+					{
+						min: 100,
+						hatch: [],
+						line: "BATTING"
+					}
+				]
+			},
+			missing: ["patterns.scale"]
 		}]
 	};
 	// src/lib/drawing/topics/index.ts
