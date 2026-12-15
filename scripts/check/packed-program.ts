@@ -178,23 +178,40 @@ try {
       [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
       [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr dialog, int id);
       [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr SendMessage(IntPtr window, int message, IntPtr w, string text);
+      [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr SendMessage(IntPtr window, int message, IntPtr w, System.Text.StringBuilder text);
       [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, int message, IntPtr w, IntPtr l);
+      [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
 '@
     $dialog = [IntPtr]::Zero
     for ($i = 0; $i -lt 60 -and $dialog -eq [IntPtr]::Zero; $i++) { Start-Sleep -Milliseconds 250; $dialog = [Win.Dialog]::FindWindow('#32770', '연결할 프로젝트 폴더') }
     $owner = 0; [void][Win.Dialog]::GetWindowThreadProcessId($dialog, [ref]$owner)
     if ($owner -ne ${program.pid}) { throw 'no folder dialog of this program' }
-    Start-Sleep -Milliseconds 700
+    # OK only once the dialog is showing and its name box holds our folder: while it opens it fills the box with the
+    # folder Windows remembers from the person's own use, a real project, and gives that one (issue #337)
     $name = [Win.Dialog]::GetDlgItem($dialog, 1152)
-    [void][Win.Dialog]::SendMessage($name, 0x000C, [IntPtr]::Zero, '${root}')
+    for ($i = 0; $i -lt 60 -and -not ([Win.Dialog]::IsWindowVisible($dialog) -and [Win.Dialog]::IsWindowVisible($name)); $i++) { Start-Sleep -Milliseconds 250 }
+    Start-Sleep -Milliseconds 500
+    $held = ''
+    for ($i = 0; $i -lt 40 -and $held -ne '${root}'; $i++) {
+      Start-Sleep -Milliseconds 250
+      $name = [Win.Dialog]::GetDlgItem($dialog, 1152)
+      if ($name -eq [IntPtr]::Zero) { continue }
+      [void][Win.Dialog]::SendMessage($name, 0x000C, [IntPtr]::Zero, '${root}')
+      $text = New-Object System.Text.StringBuilder 1024
+      [void][Win.Dialog]::SendMessage($name, 0x000D, [IntPtr]1024, $text)
+      $held = $text.ToString()
+    }
+    if ($held -ne '${root}') { throw 'the folder dialog did not take the trial folder' }
     [void][Win.Dialog]::PostMessage([Win.Dialog]::GetDlgItem($dialog, 1), 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero)
   `);
   const field = page.locator('#dialogs input');
-  ok(
-    await until(async () => (await field.inputValue()) === root, 10000),
-    'the system dialog gives the chosen folder, Korean names included: ' +
-      (await field.inputValue()),
-  );
+  const chosen = await until(async () => (await field.inputValue()) === root, 10000);
+  /* any other folder may be a person's real project: stop before it is linked or written (issue #337) */
+  if (!chosen)
+    throw new Error(
+      'the folder dialog gave a folder that is not the trial one; stopped before linking it',
+    );
+  ok(chosen, 'the system dialog gives the chosen folder, Korean names included: ' + root);
   await page.locator('#dialogs').getByRole('button', { name: '연결', exact: true }).click();
   await page.locator('#projHead', { hasText: 'trial-site' }).waitFor();
   await shot(page, 'overview');
