@@ -321,7 +321,7 @@ try {
     'closing the window keeps the program, and agents reach it',
   );
   open('--quit');
-  ok(await until(() => program.exitCode !== null, 20000), "its tray menu's 끝내기 ends it");
+  ok(await until(() => program.exitCode !== null, 20000), "its tray menu's 종료 ends it");
   ok(
     await until(() => !running().length, 20000),
     'and leaves nothing running: ' + running().join(', '),
