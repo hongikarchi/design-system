@@ -400,7 +400,7 @@ export const labels: Topic = {
       render: (p) =>
         D.sheet(
           {
-            ground: 'site',
+            ground: 'none',
             view: [-14, 50, 90, 45],
             at: [22, 64],
             theme: p.theme,
@@ -484,7 +484,7 @@ export const labels: Topic = {
         p.form === 'firm'
           ? D.sheet(
               {
-                ground: 'plan',
+                ground: 'none',
                 view: [102, 94, 66, 29],
                 theme: p.theme,
                 scale: p.scale,
@@ -494,7 +494,7 @@ export const labels: Topic = {
             )
           : D.sheet(
               {
-                ground: 'plan',
+                ground: 'none',
                 view: [34, 14, 64, 32],
                 at: [66, 28],
                 theme: p.theme,

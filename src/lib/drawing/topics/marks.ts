@@ -15,9 +15,9 @@ const D = UI.draw;
 const numbered = (id: string, p: Props, x: number, y: number, n: number | string) =>
   `<g ${attrs(id, { ...p, number: String(n) })} data-mark transform="translate(${x} ${y})"><circle class="${'draw-' + id}__dot"/><text class="draw-tx ${'draw-' + id}__fig" data-anchor="middle" x="0" y="0">${n}</text></g>`;
 
-/* a building drawn as a solid mass over the site's building, for marks used on such drawings */
+/* a building drawn as a solid mass, only as large as the marks on it need, in the drawings' ink (issue #318) */
 const mass = () =>
-  `<path class="draw-fill" d="${D.rect(70, 42, 70, 36)}" style="--_f:var(--draw-building)"/>`;
+  `<path class="draw-fill" d="${D.rect(106, 57, 35, 21)}" style="--_f:var(--draw-build-ink)"/>`;
 
 /* stage point on a progress line: two past points, this point (its state is the property), two
    next points. Done part of the line in ink, the rest in the secondary line colour. */

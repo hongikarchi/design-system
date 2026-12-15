@@ -44,7 +44,7 @@ The page templates (`src/lib/templates/`) use these marks through the layout hel
 
 ## In the catalogue
 
-- A cell fits the item's `view` whole; a mark never crosses the cell edge (checked). Long marks take two columns (`wide`).
+- **A cell shows the part alone, at its true size on paper, centred on white paper** (user, 2026-12-15, issue #318): no cropped site, roads, colour fills or zoom note. `catalog.ts` widens the sheet's view to the cell, so only paper is added round the part; a part with nothing under it is centred on what is drawn. A view larger than the cell is fitted whole, so a mark never crosses the cell edge (checked). Long marks take two columns (`wide`). Whole drawings and A3 sheets (`building-view`, `building-sheet`, `sheet-frame`) stay whole.
 - The right panel's preview opens fitted like the cell. "크게" draws the view at `item.zoom` (chosen so the smallest paper text is at least 11 px) and "실제 크기" at 1; both scroll. Checked by `scripts/check/pv-fit-probe.ts`.
 - `use` is one plain line saying when to use the mark; measurements live in the 값 rows. Rules that are not values go in `rules`, shown in a folded "규칙" section.
 
@@ -71,12 +71,13 @@ The page templates (`src/lib/templates/`) use these marks through the layout hel
   `draw/weight-cap` 0.50 mm (`UI.draw.pen`). On screen no line is thinner than `draw/weight-floor`.
 - **Marks are paper-sized.** A mark keeps its paper size at every scale; only the scale bar's length
   follows the scale.
-- **A CAD form and a deck form each have their sizes.** Entry mark, view title, north arrow and leader have both; the CAD form is the office's working drawing, the deck form the pt sizes of its deck. Only the deck leader's line is derived: the CAD leader x `draw/size-deck-k` = 0.18 mm, the half point the deck draws.
+- **One look for every mark** (issue #318): the site plan's and the deck's marks take the building drawings' ink, the light CAD face and their pens (scale bar line 0.191, the pen of thin parts; a number ring 0.127, the pen of marks). There is one north arrow, the office's CAD mark. If a site plan at 1:1200 needs heavier marks, that is a value, not another shape.
+- **A CAD form and a deck form each have their sizes.** Entry mark, view title, north arrow and leader have both (the north arrow only its size); the CAD form is the office's working drawing, the deck form the pt sizes of its deck. Only the deck leader's line is derived: the CAD leader x `draw/size-deck-k` = 0.18 mm, the half point the deck draws.
 - **Text heights are the em.** A role is used as a font size; a figure or a capital stands 0.73 of it high. CAD text is set in the light face (`--draw-font-cad`, 300).
 - **No backing.** No halo or white box behind any text or mark; move or shrink the text instead. Two exceptions, both of the CAD drawing: a room's name on a building plan stands in a box, and a bubble, section mark or callout is filled with paper, since it stands on a line.
 - **Scale bar on CAD sheets: no.** A CAD sheet gives its scale as text in the view title. The bar is
   a deck and web mark.
-- **The sample drawings name no project.** Every mark is shown on the shared site, plan or section.
+- **The sample drawings name no project.** A mark is shown alone on paper. Only a part that must point at something (a leader, a place or sequence mark, a room name, an entry, a dimension, a level, a grid bubble, a section mark, a callout, a hatch) stands over a few lines of the shared site, plan or section, drawn quiet: the faint line in the context pen, no fills or patterns, cut at the sheet's view (`draw.css`, `UI.draw.sheet`).
 
 ## Building scales
 
