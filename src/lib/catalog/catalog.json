@@ -19865,6 +19865,92 @@
             "head": "굵은 북쪽 반지름",
             "n": "N 글자"
           },
+          "cad": [
+            {
+              "when": {
+                "form": "firm"
+              },
+              "object": "block",
+              "block": "방위",
+              "source": "ours",
+              "layer": "1-SYM",
+              "lineLayer": "1-SYM",
+              "attributes": [],
+              "text": {
+                "style": "돋움",
+                "layer": "2-Tx_SIZE 3.5",
+                "height": 320
+              },
+              "insert": {
+                "scale": 1,
+                "base": "centre",
+                "rotation": "north"
+              },
+              "definition": [
+                {
+                  "circle": [
+                    0,
+                    0,
+                    560
+                  ]
+                },
+                {
+                  "line": [
+                    [
+                      0,
+                      -560
+                    ],
+                    [
+                      0,
+                      560
+                    ]
+                  ]
+                },
+                {
+                  "line": [
+                    [
+                      -560,
+                      0
+                    ],
+                    [
+                      560,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "solid": [
+                    [
+                      -35,
+                      0
+                    ],
+                    [
+                      35,
+                      0
+                    ],
+                    [
+                      35,
+                      560
+                    ],
+                    [
+                      -35,
+                      560
+                    ]
+                  ]
+                },
+                {
+                  "text": "N",
+                  "at": [
+                    0,
+                    778.4
+                  ],
+                  "height": 320,
+                  "layer": "2-Tx_SIZE 3.5",
+                  "justify": "center"
+                }
+              ]
+            }
+          ],
           "tokens": [
             "draw/size-north-deck",
             "draw/size-north-firm",
@@ -20346,6 +20432,133 @@
           "parts": {
             "tri": "삼각형"
           },
+          "cad": [
+            {
+              "when": {
+                "medium": "firm",
+                "kind": "main"
+              },
+              "object": "block",
+              "block": "주출입구",
+              "source": "ours",
+              "layer": "1-SYM",
+              "lineLayer": "1-SYM",
+              "attributes": [
+                {
+                  "tag": "명칭",
+                  "from": "value:the entrance name",
+                  "at": [
+                    340,
+                    0
+                  ],
+                  "height": 200,
+                  "layer": "2-Tx_SIZE 2.0",
+                  "justify": "left"
+                }
+              ],
+              "text": {
+                "style": "돋움",
+                "layer": "2-Tx_SIZE 2.0",
+                "height": 200
+              },
+              "insert": {
+                "scale": 1,
+                "base": "entry-middle",
+                "rotation": "way-in",
+                "upright": "place-turns"
+              },
+              "definition": [
+                {
+                  "solid": [
+                    [
+                      -170,
+                      0
+                    ],
+                    [
+                      170,
+                      290
+                    ],
+                    [
+                      170,
+                      -290
+                    ]
+                  ]
+                },
+                {
+                  "polyline": [
+                    [
+                      -170,
+                      0
+                    ],
+                    [
+                      170,
+                      290
+                    ],
+                    [
+                      170,
+                      -290
+                    ]
+                  ],
+                  "closed": true
+                }
+              ]
+            },
+            {
+              "when": {
+                "medium": "firm",
+                "kind": "secondary"
+              },
+              "object": "block",
+              "block": "부출입구",
+              "source": "ours",
+              "layer": "1-SYM",
+              "lineLayer": "1-SYM",
+              "attributes": [
+                {
+                  "tag": "명칭",
+                  "from": "value:the entrance name",
+                  "place": "given",
+                  "at": [
+                    340,
+                    0
+                  ],
+                  "height": 150,
+                  "layer": "2-Tx_SIZE 1.5",
+                  "justify": "left"
+                }
+              ],
+              "text": {
+                "style": "돋움",
+                "layer": "2-Tx_SIZE 1.5",
+                "height": 150
+              },
+              "insert": {
+                "scale": 1,
+                "base": "entry-middle",
+                "rotation": "way-in",
+                "upright": "place-turns"
+              },
+              "definition": [
+                {
+                  "polyline": [
+                    [
+                      -122.4,
+                      0
+                    ],
+                    [
+                      122.4,
+                      208.8
+                    ],
+                    [
+                      122.4,
+                      -208.8
+                    ]
+                  ],
+                  "closed": true
+                }
+              ]
+            }
+          ],
           "tokens": [
             "draw/size-entry-base",
             "draw/size-entry-height",
@@ -20442,6 +20655,27 @@
             "dot": "끝 점",
             "name": "이름"
           },
+          "cad": [
+            {
+              "when": {
+                "medium": "firm"
+              },
+              "object": "leader",
+              "layer": "2-SYM_arrow",
+              "dimstyle": "LFTH_{s}",
+              "leader": {
+                "arrow": 150,
+                "dot": 84,
+                "dotBlock": "DOT"
+              },
+              "text": {
+                "style": "돋움",
+                "layer": "2-Tx_SIZE 1.5",
+                "height": 150,
+                "justify": "away-from-leader"
+              }
+            }
+          ],
           "tokens": [
             "draw/size-leader-line",
             "draw/size-leader-dot",
@@ -20524,6 +20758,102 @@
             "number": "실 번호",
             "list": "번호 목록"
           },
+          "cad": [
+            {
+              "when": {
+                "mode": "inside",
+                "lines": "one"
+              },
+              "object": "block",
+              "block": "실명박스(단면)1",
+              "source": "office",
+              "layer": "1-SYM_room",
+              "attributes": [
+                {
+                  "from": "name"
+                }
+              ],
+              "insert": {
+                "scale": 50,
+                "base": "box-corner",
+                "rotation": "none",
+                "stretch": "box-to-name"
+              },
+              "missing": [
+                "attributes.tag"
+              ]
+            },
+            {
+              "when": {
+                "mode": "inside",
+                "lines": "two"
+              },
+              "object": "block",
+              "block": "실명박스-면적",
+              "source": "ours",
+              "layer": "1-SYM_room",
+              "lineLayer": "1-SYM",
+              "attributes": [
+                {
+                  "tag": "실명",
+                  "from": "name",
+                  "at": [
+                    7.5,
+                    3
+                  ],
+                  "height": 3,
+                  "layer": "2-Tx_SIZE 1.6",
+                  "justify": "center"
+                },
+                {
+                  "tag": "면적",
+                  "from": "area",
+                  "at": [
+                    7.5,
+                    -4.8
+                  ],
+                  "height": 2.4,
+                  "layer": "2-Tx_room",
+                  "justify": "center"
+                }
+              ],
+              "text": {
+                "style": "돋움",
+                "layer": "2-Tx_room",
+                "height": 120
+              },
+              "insert": {
+                "scale": 50,
+                "base": "box-corner",
+                "rotation": "none",
+                "stretch": "box-to-name"
+              },
+              "definition": [
+                {
+                  "polyline": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      15,
+                      0
+                    ],
+                    [
+                      15,
+                      6
+                    ],
+                    [
+                      0,
+                      6
+                    ]
+                  ],
+                  "closed": true,
+                  "color": 1
+                }
+              ]
+            }
+          ],
           "tokens": [
             "draw/text-room",
             "draw/text-room-number",
@@ -20768,6 +21098,78 @@
             "line": "제목 선",
             "scale": "축척 글자"
           },
+          "cad": [
+            {
+              "when": {
+                "form": "firm"
+              },
+              "object": "block",
+              "block": "도면명",
+              "source": "ours",
+              "layer": "1-SYM",
+              "lineLayer": "1-SYM",
+              "attributes": [
+                {
+                  "tag": "번호",
+                  "from": "number",
+                  "at": [
+                    -140,
+                    140
+                  ],
+                  "height": 600,
+                  "layer": "2-Tx_SIZE 3.5",
+                  "justify": "right"
+                },
+                {
+                  "tag": "도면명",
+                  "from": "name",
+                  "at": [
+                    0,
+                    325
+                  ],
+                  "height": 350,
+                  "layer": "2-Tx_SIZE 3.5",
+                  "justify": "left"
+                },
+                {
+                  "tag": "축척",
+                  "from": "scale",
+                  "format": "SCALE : {value}",
+                  "at": [
+                    0,
+                    -195
+                  ],
+                  "height": 150,
+                  "layer": "2-Tx_SIZE 1.5",
+                  "justify": "left"
+                }
+              ],
+              "text": {
+                "style": "돋움",
+                "layer": "2-Tx_SIZE 3.5",
+                "height": 350
+              },
+              "insert": {
+                "scale": 1,
+                "base": "line-start",
+                "rotation": "none"
+              },
+              "definition": [
+                {
+                  "line": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      5200,
+                      0
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
           "tokens": [
             "draw/text-title",
             "draw/text-number",
@@ -20877,6 +21279,12 @@
             "note": "주기",
             "mark": "사무소 마크"
           },
+          "cad": [
+            {
+              "object": "block",
+              "sameAs": "sheet-frame"
+            }
+          ],
           "tokens": [
             "draw/weight-frame",
             "draw/weight-cell",
@@ -20972,6 +21380,47 @@
             "cell": "표제란 칸",
             "mark": "사무소 마크"
           },
+          "cad": [
+            {
+              "words": {
+                "title": {
+                  "at": [
+                    40850,
+                    3650
+                  ]
+                },
+                "scale": {
+                  "at": [
+                    40850,
+                    3050
+                  ],
+                  "format": "{value} (A3)"
+                },
+                "number": {
+                  "at": [
+                    40850,
+                    1250
+                  ]
+                }
+              },
+              "object": "block",
+              "block": "LIFETHINGSSHEET",
+              "source": "office",
+              "layer": "0-Sheet",
+              "attributes": [],
+              "text": {
+                "style": "돋움",
+                "layer": "2-Tx_SIZE 2.5",
+                "height": 200,
+                "justify": "right"
+              },
+              "insert": {
+                "scale": 1,
+                "base": "cell-corner",
+                "rotation": "none"
+              }
+            }
+          ],
           "tokens": [
             "draw/paper",
             "draw/weight-frame",
@@ -21168,6 +21617,24 @@
             "tick": "사선 눈금",
             "text": "치수 글자"
           },
+          "cad": [
+            {
+              "when": {
+                "side": "outer"
+              },
+              "object": "dimension",
+              "layer": "1-Dim_axis",
+              "dimstyle": "LFTH_{s}"
+            },
+            {
+              "when": {
+                "side": "inner"
+              },
+              "object": "dimension",
+              "layer": "1-Dim_axis-in",
+              "dimstyle": "LFTH_{s}(I)"
+            }
+          ],
           "tokens": [
             "draw/text-dim",
             "draw/size-dim-tick",
@@ -21238,6 +21705,58 @@
             "name": "층 이름, FL",
             "height": "높이, SL"
           },
+          "cad": [
+            {
+              "when": {
+                "view": "section"
+              },
+              "object": "block",
+              "block": "입단면LEVEL(FL)",
+              "source": "office",
+              "layer": "1-SYM_level",
+              "attributes": [
+                {
+                  "from": "name"
+                },
+                {
+                  "from": "height"
+                }
+              ],
+              "insert": {
+                "scale": 50,
+                "base": "level-apex",
+                "rotation": "none"
+              },
+              "missing": [
+                "attributes.tag"
+              ]
+            },
+            {
+              "when": {
+                "view": "plan"
+              },
+              "object": "block",
+              "block": "LEVEL-PL",
+              "source": "office",
+              "layer": "1-SYM_level",
+              "insert": {
+                "scale": 0.5,
+                "base": "level-plan",
+                "rotation": "none"
+              },
+              "attributes": [
+                {
+                  "from": "height"
+                },
+                {
+                  "from": "name"
+                }
+              ],
+              "missing": [
+                "attributes.tag"
+              ]
+            }
+          ],
           "tokens": [
             "draw/text-level",
             "draw/weight-build-mark",
@@ -21309,6 +21828,60 @@
             "ring": "원",
             "label": "축 이름"
           },
+          "cad": [
+            {
+              "object": "block",
+              "block": "축기호",
+              "source": "ours",
+              "layer": "1-SYM_axis",
+              "lineLayer": "1-SYM_axis",
+              "attributes": [
+                {
+                  "tag": "축",
+                  "from": "label",
+                  "at": [
+                    0,
+                    0
+                  ],
+                  "height": 200,
+                  "layer": "2-Tx_SIZE 2.0",
+                  "justify": "center"
+                }
+              ],
+              "text": {
+                "style": "돋움",
+                "layer": "2-Tx_SIZE 2.0",
+                "height": 200
+              },
+              "insert": {
+                "scale": 1,
+                "base": "centre",
+                "rotation": "tail-to-axis",
+                "upright": "place-turns"
+              },
+              "definition": [
+                {
+                  "circle": [
+                    0,
+                    0,
+                    250
+                  ]
+                },
+                {
+                  "line": [
+                    [
+                      0,
+                      -250
+                    ],
+                    [
+                      0,
+                      -500
+                    ]
+                  ]
+                }
+              ]
+            }
+          ],
           "tokens": [
             "draw/size-grid-bubble",
             "draw/text-grid",
@@ -21388,6 +21961,92 @@
             "ref": "도면 번호",
             "pointer": "보는 쪽 모서리"
           },
+          "cad": [
+            {
+              "object": "block",
+              "block": "단면기호-ATT",
+              "source": "ours",
+              "layer": "1-SYM",
+              "lineLayer": "1-SYM",
+              "attributes": [
+                {
+                  "tag": "구분",
+                  "from": "top",
+                  "at": [
+                    0,
+                    142
+                  ],
+                  "height": 175,
+                  "layer": "2-Tx_SIZE 1.5",
+                  "justify": "center"
+                },
+                {
+                  "tag": "번호",
+                  "from": "ref",
+                  "at": [
+                    0,
+                    -135
+                  ],
+                  "height": 150,
+                  "layer": "2-Tx_SIZE 1.5",
+                  "justify": "center"
+                }
+              ],
+              "text": {
+                "style": "돋움",
+                "layer": "2-Tx_SIZE 1.5",
+                "height": 150
+              },
+              "insert": {
+                "scale": 1,
+                "base": "centre",
+                "rotation": "look",
+                "upright": "place-stays"
+              },
+              "definition": [
+                {
+                  "circle": [
+                    0,
+                    0,
+                    290
+                  ]
+                },
+                {
+                  "line": [
+                    [
+                      -290,
+                      0
+                    ],
+                    [
+                      290,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "solid": [
+                    [
+                      0,
+                      410.12
+                    ],
+                    [
+                      -410.12,
+                      0
+                    ],
+                    [
+                      410.12,
+                      0
+                    ]
+                  ],
+                  "minus": [
+                    0,
+                    0,
+                    290
+                  ]
+                }
+              ]
+            }
+          ],
           "tokens": [
             "draw/size-section",
             "draw/text-section",
@@ -21469,6 +22128,18 @@
             "top": "상세 번호",
             "ref": "도면 번호"
           },
+          "cad": [
+            {
+              "object": "block",
+              "missing": [
+                "block",
+                "source",
+                "layer",
+                "attributes",
+                "insert"
+              ]
+            }
+          ],
           "tokens": [
             "draw/size-section",
             "draw/text-section",
@@ -21535,6 +22206,15 @@
             "stroke": "빗금",
             "outline": "테두리"
           },
+          "cad": [
+            {
+              "object": "hatch",
+              "layer": "A-HATCH-earth",
+              "missing": [
+                "pattern"
+              ]
+            }
+          ],
           "tokens": [
             "draw/line-secondary",
             "draw/line-faint",
@@ -22003,6 +22683,24 @@
             "dot": "점 (면)",
             "text": "글"
           },
+          "cad": [
+            {
+              "object": "leader",
+              "layer": "2-SYM_arrow",
+              "dimstyle": "LFTH_{s}",
+              "leader": {
+                "arrow": 150,
+                "dot": 84,
+                "dotBlock": "DOT"
+              },
+              "text": {
+                "style": "돋움",
+                "layer": "2-Tx_SIZE 1.5",
+                "height": 150,
+                "justify": "away-from-leader"
+              }
+            }
+          ],
           "tokens": [
             "draw/build-ink",
             "draw/weight-build-mark",
@@ -22069,6 +22767,30 @@
           "parts": {
             "name": "재료 이름"
           },
+          "cad": [
+            {
+              "object": "hatch",
+              "layer": "A-HATCH",
+              "layers": {
+                "concrete": "T-Concrete-ha",
+                "steel": "T-Metal-ha",
+                "insulation": "T-Insulation-ha",
+                "earth": "A-HATCH-earth"
+              },
+              "fills": {
+                "#555": 250,
+                "#8f8f8f": 252,
+                "#bbb": 253,
+                "#bdbdbd": 253,
+                "#d4d4d4": 254,
+                "#d9d9d9": 254,
+                "#f1f1f1": 254
+              },
+              "missing": [
+                "pattern"
+              ]
+            }
+          ],
           "tokens": [
             "draw/fill-cut",
             "draw/fill-concrete",

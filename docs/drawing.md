@@ -10,33 +10,46 @@ rules in pt (1 pt = 0.3528 mm). Client items (the client's colours, logo and typ
 
 ## Files
 
-| File | What it holds |
-|---|---|
-| `src/tokens/drawing/tokens.draw.css` | Level 1 raw drawing values and level 2 `draw/*` roles; the drawing themes `deck-dark` and `cad`. |
-| `src/tokens/tokens.ts` (`drawing`) | The `draw/*` roles with Korean names, for the values editor and the exports. |
-| `src/lib/drawing/draw.css`, `draw.ts` | The sheet every mark sits on (`UI.draw.sheet`), pen tiers, text, the pen rule of the site scales, the neutral site at 1:1200. |
-| `src/lib/drawing/cad-marks.ts` | The CAD marks as functions of a place on the paper: dimension, level, bubble, section mark, side of use (`UI.draw.cad`). |
-| `src/lib/drawing/keymap.ts` | The key map of a sheet: its place, its drawing from a project's plan, what measures and checks it (`UI.draw.keyMap`). |
-| `src/lib/drawing/samples.ts` | The neutral building: the plan and section at 1:300 under the marks, the four whole drawings of the item `building-view`, and the three A3 sheets of `building-sheet`. |
-| `src/lib/drawing/building.ts` | What building drawings (1/300 and larger) share: line types, the parts that can be switched, material patterns, notes, the neutral detail (`UI.draw.building`). |
-| `src/lib/drawing/rules.ts` | The office's rules for leaders and dimensions as functions that draw and check (`UI.draw.rules`); tests in `tests/drawing-rules.test.ts`. |
-| `src/lib/drawing/topics/<topic>.css`, `<topic>.ts` | Level 3: the marks of one topic and their registry entries. `topics/index.ts` registers them after the UI topics. |
+| File                                               | What it holds                                                                                                                                                          |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/tokens/drawing/tokens.draw.css`               | Level 1 raw drawing values and level 2 `draw/*` roles; the drawing themes `deck-dark` and `cad`.                                                                       |
+| `src/tokens/tokens.ts` (`drawing`)                 | The `draw/*` roles with Korean names, for the values editor and the exports.                                                                                           |
+| `src/lib/drawing/draw.css`, `draw.ts`              | The sheet every mark sits on (`UI.draw.sheet`), pen tiers, text, the pen rule of the site scales, the neutral site at 1:1200.                                          |
+| `src/lib/drawing/cad-marks.ts`                     | The CAD marks as functions of a place on the paper: dimension, level, bubble, section mark, side of use (`UI.draw.cad`).                                               |
+| `src/lib/drawing/cad-records.ts`                   | What each part is in the office's CAD files: block, attributes, layer, text, dimension and leader style ("CAD records"). Written as `src/lib/catalog/cad.json`.        |
+| `src/lib/drawing/keymap.ts`                        | The key map of a sheet: its place, its drawing from a project's plan, what measures and checks it (`UI.draw.keyMap`).                                                  |
+| `src/lib/drawing/samples.ts`                       | The neutral building: the plan and section at 1:300 under the marks, the four whole drawings of the item `building-view`, and the three A3 sheets of `building-sheet`. |
+| `src/lib/drawing/building.ts`                      | What building drawings (1/300 and larger) share: line types, the parts that can be switched, material patterns, notes, the neutral detail (`UI.draw.building`).        |
+| `src/lib/drawing/rules.ts`                         | The office's rules for leaders and dimensions as functions that draw and check (`UI.draw.rules`); tests in `tests/drawing-rules.test.ts`.                              |
+| `src/lib/drawing/topics/<topic>.css`, `<topic>.ts` | Level 3: the marks of one topic and their registry entries. `topics/index.ts` registers them after the UI topics.                                                      |
 
 The Figma export writes the roles as their own collection: `public/figma/variables-draw.json`
 (paper) and `variables-draw-<theme>.json`.
 
 ## Topics
 
-| Topic | Marks |
-|---|---|
-| `orient` 방향과 축척 | north arrow, scale bar, north and scale pair |
-| `marks` 번호와 표시 | place mark, sequence mark, stage point, entry mark |
-| `labels` 이름과 글 | leader label, room name, key, caption, view title |
-| `frames` 도면의 틀 | title block (the office's strip), sheet frame, drawing box (with the pen table per scale and rule in the panel) |
-| `cad` CAD 표시 | dimension, level mark, grid bubble, section mark, callout, hatch |
+| Topic                | Marks                                                                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `orient` 방향과 축척 | north arrow, scale bar, north and scale pair                                                                                         |
+| `marks` 번호와 표시  | place mark, sequence mark, stage point, entry mark                                                                                   |
+| `labels` 이름과 글   | leader label, room name, key, caption, view title                                                                                    |
+| `frames` 도면의 틀   | title block (the office's strip), sheet frame, drawing box (with the pen table per scale and rule in the panel)                      |
+| `cad` CAD 표시       | dimension, level mark, grid bubble, section mark, callout, hatch                                                                     |
 | `building` 건물 도면 | whole sample drawings, a whole A3 sheet, key map, side of use, line types, note leader, material pattern, break line, revision table |
 
 The CAD marks take the shapes of the office's delivered working drawings (`firm: true`, badge "CAD 블록", on the ones that are blocks there).
+
+## CAD records
+
+Every part that is a block or a styled object in the office's CAD files carries what it is there (issue #320), so that the shared skill that turns a drawing into the office's DWG (drawing-to-cad, AccountSwitch) writes it without guessing. The field names were agreed with that side.
+
+- **One place:** `src/lib/drawing/cad-records.ts` (`cadStandard` for the whole set, `cadRecords` per catalogue item). `scripts/export-catalog.ts` writes it as `src/lib/catalog/cad.json`, the file the converter reads, and catalog.json carries each item's records as `cad`. The catalogue's right panel shows them under "CAD" for the form shown.
+- **Units:** model mm at 1/100, as the office's files and the writer the user accepted have them; at 1/n multiply by n/100. A block's definition and its attributes' places and heights are in block units, multiplied by the insert scale first. A dimension's or leader's style is `LFTH_<s>`, s the nearest of `dimScales`.
+- **A record:** `object` (block, dimension, leader, hatch); a block's name and `source`, `office` (in the office's 일반사항 DWG) or `ours`; `layer`; `attributes` in the block's order, each a `tag` and `from`, the item's part that fills it; `text` (style 돋움, layer, height); `insert` (scale at 1/100, base point, rotation); a block of ours also its `definition`. `when` picks the form of the item it is for (a level mark in plan or section).
+- **Ours as the office's** (user, 2026-12-15, #320): where the office has no block, the attributed blocks made for the first project on this standard are the standard: 축기호, 도면명, 방위, 주출입구, 부출입구, 단면기호-ATT, and 실명박스-면적 for a room with its area.
+- **Nothing guessed.** A value that was not handed over stands in the record's `missing`, and the converter stops there. `cad-records.test.ts` fails a `firm` part without a record, and a record with a field its object needs that is neither given nor named missing; `tests/cad-json.test.ts` fails a cad.json that is not the records.
+- **Still missing:** the callout's block (the office's is not known); the colour, linetype and weight of the layers `steel`, `T-Steel` and `A-DOOR-plan`, which the office's working x-plan has and its 일반사항 DWG does not; the attribute tags of the office's blocks `실명박스(단면)1`, `입단면LEVEL(FL)` and `LEVEL-PL`; the pattern names of the material and earth hatches (the first project wrote solid fills only). The tags can be read from the office's 일반사항 DWG; the callout and the patterns are to be looked for in it and in a delivered set.
+- Sheets, xrefs and the delivered folder are in `cadStandard.delivery`; which building part lies on which layer is the drawing's own (a project's), not a part's.
 
 ## On pages
 
@@ -57,13 +70,14 @@ The page templates (`src/lib/templates/`) use these marks through the layout hel
   set `--draw-*`, and a UI theme exported from the editor leaves drawing roles out. Only a drawing
   theme re-points drawing roles, on an element with `data-draw-theme`:
 
-  | Drawing theme | For |
-  |---|---|
-  | `paper` (default) | light paper, print |
-  | `deck-dark` | a drawing on a dark deck page: greys become white with opacity, marks white |
-  | `cad` | a monochrome CAD plot: every pen black, fills drop out, weight alone gives the order |
+  | Drawing theme     | For                                                                                  |
+  | ----------------- | ------------------------------------------------------------------------------------ |
+  | `paper` (default) | light paper, print                                                                   |
+  | `deck-dark`       | a drawing on a dark deck page: greys become white with opacity, marks white          |
+  | `cad`             | a monochrome CAD plot: every pen black, fills drop out, weight alone gives the order |
 
   Every drawing item has a `theme` property, so each theme can be tried in the right panel.
+
 - **Pens of site drawings.** For scales smaller than 1:300, most of all 1:1200 and on (the user kept them, 2026-12-14); a building drawing has its own ("Building scales"). Weights are given at the base scale 1:1200 (the firm's A3 pen table: walls 0.30, outlines
   0.25, openings 0.18, marks and grid 0.13, elevation 0.12, grey 0.06, roads and 5 m contours 0.02,
   1 m contours 0.01; the sheet's frame and cells are under "The sheet"). At another scale a pen is
@@ -90,14 +104,14 @@ For drawings at 1/300 and larger (issue #265; the user compared the same drawing
 
 Where the values come from. "Measured" is measured on the office's delivered working drawings (A3, 2023). "By eye" follows their shape, with sizes set by eye in a drawing set the office made after them in 2026, which the user took as the model. "Chosen" was set in that drawing set or here.
 
-| | Measured | By eye | Chosen |
-|---|---|---|---|
-| Pens | 0.254 cut, 0.191 thin parts, 0.127 marks and leaders | 0.42 site boundary (0.51 there) | 0.127 edges seen (0.042 there), 0.10 dimensions (0.127 there), 0.09 furniture, 0.07 context and dashed lines (0.042 and 0.021 there, too thin for a screen), axes 0.06 in grey #999 as in the 2026 drawing set (issue #318), 0.16 taken down, 0.05 patterns in grey #8c8c8c, glass seen in an elevation 0.06 in #333 (line type `glass`) |
-| Dashes | | the order of strokes in the site boundary (long stroke 9, 20 there) and the axis (6, 12 there) | above, hidden, door swing, taken down |
-| Text | no comma in figures | heights, beside glyphs that stand 1.5 (figures), 2.5 (room names), 4.1 and 7.0 (title) there | the light face |
-| Marks | | the shape of bubble, level, section, entry, north, title, tick, room box, arrow and dot | their sizes; the callout and the break line |
-| Patterns | | concrete, earth, insulation | steel, the grey of a cut, every pitch |
-| Sheet | the frame, the strip's width, 0.191 and 0.127 | the strip's cells | the band at the foot |
+|          | Measured                                             | By eye                                                                                         | Chosen                                                                                                                                                                                                                                                                                                                                   |
+| -------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pens     | 0.254 cut, 0.191 thin parts, 0.127 marks and leaders | 0.42 site boundary (0.51 there)                                                                | 0.127 edges seen (0.042 there), 0.10 dimensions (0.127 there), 0.09 furniture, 0.07 context and dashed lines (0.042 and 0.021 there, too thin for a screen), axes 0.06 in grey #999 as in the 2026 drawing set (issue #318), 0.16 taken down, 0.05 patterns in grey #8c8c8c, glass seen in an elevation 0.06 in #333 (line type `glass`) |
+| Dashes   |                                                      | the order of strokes in the site boundary (long stroke 9, 20 there) and the axis (6, 12 there) | above, hidden, door swing, taken down                                                                                                                                                                                                                                                                                                    |
+| Text     | no comma in figures                                  | heights, beside glyphs that stand 1.5 (figures), 2.5 (room names), 4.1 and 7.0 (title) there   | the light face                                                                                                                                                                                                                                                                                                                           |
+| Marks    |                                                      | the shape of bubble, level, section, entry, north, title, tick, room box, arrow and dot        | their sizes; the callout and the break line                                                                                                                                                                                                                                                                                              |
+| Patterns |                                                      | concrete, earth, insulation                                                                    | steel, the grey of a cut, every pitch                                                                                                                                                                                                                                                                                                    |
+| Sheet    | the frame, the strip's width, 0.191 and 0.127        | the strip's cells                                                                              | the band at the foot                                                                                                                                                                                                                                                                                                                     |
 
 ## The sheet
 
