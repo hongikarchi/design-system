@@ -116,7 +116,7 @@ export const HATCH: Record<string, Record<number, number>> = {
   concrete: { 5: 8, 20: 7, 100: 0 },
   steel: { 5: 1.8, 20: 2.4, 100: 0 },
   insulation: { 5: 3, 20: 2, 100: 0.6 },
-  earth: { 5: 8, 20: 6.5, 100: 5.2 }, /* 1/100: the office drawing set's 520 in the model */
+  earth: { 5: 8, 20: 6.5, 100: 5.2 } /* 1/100: the office drawing set's 520 in the model */,
 };
 const BANDS = [5, 20, 100];
 export const band = (scale: number): number => BANDS.find((b) => scale <= b) ?? 100;

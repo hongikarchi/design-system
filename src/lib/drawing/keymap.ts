@@ -137,9 +137,7 @@ const draw = (
     x * Math.sin(a) - y * Math.cos(a),
   ];
   const sn = plan.seen;
-  const outline = sn
-    ? [way([sn[0], sn[2]]), way([sn[1], sn[3]])]
-    : plan.building.flat().map(way);
+  const outline = sn ? [way([sn[0], sn[2]]), way([sn[1], sn[3]])] : plan.building.flat().map(way);
   const [[ax, bx], [ay, by]] = [span(outline, [1, 0]), span(outline, [0, 1])];
   const [mx, my] = [(ax + bx) / 2, (ay + by) / 2];
   const site = (plan.site ?? []).map(way);
@@ -147,7 +145,9 @@ const draw = (
     !!sn ||
     ((bx - ax) / s + 2 * PAD <= w + 0.01 &&
       (by - ay) / s + 2 * PAD <= h + 0.01 &&
-      site.every(([x, y]) => Math.abs(x - mx) / s <= w / 2 - 1 && Math.abs(y - my) / s <= h / 2 - 1));
+      site.every(
+        ([x, y]) => Math.abs(x - mx) / s <= w / 2 - 1 && Math.abs(y - my) / s <= h / 2 - 1,
+      ));
   const scale = plan.scale ?? (sn ? Math.max((bx - ax) / w, (by - ay) / h) : SCALES.find(fits));
   if (!scale || !fits(scale))
     throw new Error(
@@ -193,7 +193,8 @@ const draw = (
           return k >= 0 && k <= 1 ? [t] : [];
         }),
       );
-      const near = dot(mid, u) + (hits.length ? Math.min(...hits) : span(faces.flat(), u)[0] - dot(mid, u));
+      const near =
+        dot(mid, u) + (hits.length ? Math.min(...hits) : span(faces.flat(), u)[0] - dot(mid, u));
       const [tx, ty] = from(u, near - ARROW.gap, v, dot(mid, v));
       mark =
         path('view', faces.map((s) => B.pathOf(s, false)).join('')) +

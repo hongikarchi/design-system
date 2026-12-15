@@ -59,7 +59,9 @@
   --draw-build-glass: var(--raw-draw-grey-glass); /* glass seen in an elevation */
   --draw-line-removed: var(--raw-draw-removed); /* what is taken down */
   --draw-site-edge: var(--raw-draw-site-edge);
-  --draw-mark-ink: var(--raw-draw-black); /* marks: arrows, numbers, symbols; the building drawings' ink */
+  --draw-mark-ink: var(
+    --raw-draw-black
+  ); /* marks: arrows, numbers, symbols; the building drawings' ink */
   --draw-mark-on-ink: var(--raw-draw-white); /* a figure inside a filled mark */
 
   /* ---- line weights, mm, at the base scale 1:1200 (the firm's A3 pen table) ---- */
@@ -170,7 +172,7 @@
   --draw-size-section: 5.8; /* the circle of the section mark and the callout */
   --draw-size-keymap-north: 5.6; /* the north arrow in the key map of a sheet */
   --draw-text-keymap: 2.13; /* the words KEY MAP */
-  --draw-text-keymap-north: 2.0; /* the N of the key map's north arrow */
+  --draw-text-keymap-north: 2; /* the N of the key map's north arrow */
   --draw-size-dim-tick: 1.5; /* the 45 degree slash, its whole length */
   --draw-size-dim-gap: 0.65; /* dimension text baseline above the line */
   --draw-weight-hatch: 0.05; /* earth hatch line */

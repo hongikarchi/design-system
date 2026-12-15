@@ -407,20 +407,26 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
      view is widened to the cell, so only paper is added round it. A view larger than the cell is fitted whole.
      The preview's note says how large its fitted sheet really is. Both run again when the size changes. */
   const zoomNotes = (scope: ParentNode = document) => {
-    $$<SVGSVGElement>('.cell[data-system="drawing"] .cell__stage > svg.draw-sheet', scope).forEach((svg) => {
-      /* with nothing under the part, it is centred on what is drawn; else on the view, which holds the lines under it */
-      const own = svg.dataset.view || svg.getAttribute('viewBox')!,
-        b = svg.querySelector(':scope > svg.draw-ground') ? null : svg.getBBox(),
-        [x, y, w, h] = (
-          b && b.width ? [b.x - 2, b.y - 2, b.width + 4, b.height + 4] : own.split(' ').map(Number)
-        ) as [number, number, number, number],
-        r = svg.getBoundingClientRect(),
-        [cw, ch] = [r.width / 3.7795, r.height / 3.7795];
-      svg.setAttribute(
-        'viewBox',
-        !r.width || w > cw || h > ch ? own : `${x - (cw - w) / 2} ${y - (ch - h) / 2} ${cw} ${ch}`,
-      );
-    });
+    $$<SVGSVGElement>('.cell[data-system="drawing"] .cell__stage > svg.draw-sheet', scope).forEach(
+      (svg) => {
+        /* with nothing under the part, it is centred on what is drawn; else on the view, which holds the lines under it */
+        const own = svg.dataset.view || svg.getAttribute('viewBox')!,
+          b = svg.querySelector(':scope > svg.draw-ground') ? null : svg.getBBox(),
+          [x, y, w, h] = (
+            b && b.width
+              ? [b.x - 2, b.y - 2, b.width + 4, b.height + 4]
+              : own.split(' ').map(Number)
+          ) as [number, number, number, number],
+          r = svg.getBoundingClientRect(),
+          [cw, ch] = [r.width / 3.7795, r.height / 3.7795];
+        svg.setAttribute(
+          'viewBox',
+          !r.width || w > cw || h > ch
+            ? own
+            : `${x - (cw - w) / 2} ${y - (ch - h) / 2} ${cw} ${ch}`,
+        );
+      },
+    );
     $$('[data-zoom-note]', scope).forEach((n) => {
       const svg = n.parentElement!.querySelector<SVGSVGElement>('svg.draw-sheet'),
         r = svg && svg.getBoundingClientRect(),

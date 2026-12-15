@@ -181,7 +181,10 @@ describe('words find their place', () => {
   });
   test('the drawer gives the leader, as the office drawing set does: no search, no longest, any shelf', () => {
     const [down, flat] = place(
-      [thing('a', [0, 0], { rise: 16, shelf: 4, side: 'start' }), thing('b', [0, -30], { rise: 0, side: 'start' })],
+      [
+        thing('a', [0, 0], { rise: 16, shelf: 4, side: 'start' }),
+        thing('b', [0, -30], { rise: 0, side: 'start' }),
+      ],
       { words: [] },
     );
     expect(down!.points).toEqual(slant([0, 0], 16, 'start', 4));

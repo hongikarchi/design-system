@@ -62,7 +62,14 @@ const FIELDS: Record<string, [string, string | (() => string)]> = {
 const NOTES = ['치수 단위 : mm', '지시선 끝 : 점은 면과 재료,\n화살표는 모서리와 선'];
 /* where the office's drawing set writes in the strip, paper mm from a cell's top: a label, a value in a low cell, the
    two lines of the project, the notes, the mark's box (its file is the office's own) */
-const AT = { label: 2.0, labelNote: 2.6, labelProject: 2.1, low: 4.65, project: [9.0, 14.4], note: 7.4 };
+const AT = {
+  label: 2.0,
+  labelNote: 2.6,
+  labelProject: 2.1,
+  low: 4.65,
+  project: [9.0, 14.4],
+  note: 7.4,
+};
 const MARK_BOX = [1.48, 1.65, 42.32, 20.24];
 type Cell = [x: number, y: number, w: number, h: number, key: string];
 const REVISIONS = 7;
@@ -163,20 +170,22 @@ const blockBody = (
       let notes = '';
       if (k === 'note') {
         let row = 0;
-        notes = noteRows.map((n, i) =>
-          n
-            .split('\n')
-            .map((s, j) => {
-              const ty = f(y + AT.note + 2.9 * row++ + 0.4 * i);
-              return (
-                (j
-                  ? ''
-                  : `<text class="draw-tx ${cls}__note" data-anchor="end" x="${f(x + 3.7)}" y="${ty}">${i + 1}.</text>`) +
-                `<text class="draw-tx ${cls}__note" x="${f(x + 4.4)}" y="${ty}">${s}</text>`
-              );
-            })
-            .join(''),
-        ).join('');
+        notes = noteRows
+          .map((n, i) =>
+            n
+              .split('\n')
+              .map((s, j) => {
+                const ty = f(y + AT.note + 2.9 * row++ + 0.4 * i);
+                return (
+                  (j
+                    ? ''
+                    : `<text class="draw-tx ${cls}__note" data-anchor="end" x="${f(x + 3.7)}" y="${ty}">${i + 1}.</text>`) +
+                  `<text class="draw-tx ${cls}__note" x="${f(x + 4.4)}" y="${ty}">${s}</text>`
+                );
+              })
+              .join(''),
+          )
+          .join('');
       }
       return (
         cell +
