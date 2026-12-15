@@ -130,6 +130,21 @@
   --_light: 300;
 }
 
+/* on a deck or a board, which the drawing set has no answer for, the face keeps its regular weight: read on a screen,
+   small, the light one is too weak there */
+.draw-place-mark,
+.draw-sequence-mark,
+.draw-stage-point,
+.draw-scale-bar:not([data-medium='cad-sheet']),
+.draw-north-scale-pair,
+.draw-key:not([data-medium='firm']),
+.draw-leader-label:not([data-medium='firm']),
+.draw-caption,
+.draw-view-title[data-form='deck'],
+.draw-entry-mark[data-medium='deck'] {
+  --_light: 400;
+}
+
 /* marks share the mark ink; a mark's own stylesheet adds only its shape */
 .draw-sheet [data-mark] {
   color: var(--draw-mark-ink);
