@@ -247,12 +247,16 @@ function Shown({ write, page }: { write: CompareTarget; page: Page }) {
   const found = page.found ?? [];
   /* the elements whose own look changed; the rest only follow them */
   const own = found.filter((d) => d.changes.length);
+  /* a close-up shows the changed element alone: what lies outside its box is masked, so that no neighbour is cut
+     through, and it is made smaller where it would not fit */
+  const PAD = 16;
+  const TALL = 160;
   const frame = (when: 'before' | 'now', clip?: Difference['box']) => {
     const [x, y, w, h] = clip ?? [0, 0, WIDTH, page.height];
-    const pad = clip ? 16 : 0;
-    const s = clip ? 1 : scale;
+    const s = clip ? Math.min(1, (width - PAD * 2) / w, (TALL - PAD * 2) / h) : scale;
+    const pad = clip ? PAD : 0;
     return (
-      <div className="screen__shot" style={{ height: (clip ? Math.min(h + pad * 2, 160) : h) * s }}>
+      <div className="screen__shot" style={{ height: clip ? h * s + PAD * 2 : h * s }}>
         <iframe
           title={`${page.title} ${when === 'before' ? '쓰기 전' : '쓴 뒤'}`}
           src={pageAddress(write, when, page.path)}
@@ -260,7 +264,10 @@ function Shown({ write, page }: { write: CompareTarget; page: Page }) {
           style={{
             width: WIDTH,
             height: page.height,
-            transform: `scale(${s}) translate(${-(clip ? Math.max(0, x - pad) : 0)}px, ${-(clip ? Math.max(0, y - pad) : 0)}px)`,
+            transform: `translate(${pad - x * s}px, ${pad - y * s}px) scale(${s})`,
+            ...(clip && {
+              clipPath: `inset(${y}px ${WIDTH - x - w}px ${page.height - y - h}px ${x}px)`,
+            }),
           }}
         />
         {!clip &&
