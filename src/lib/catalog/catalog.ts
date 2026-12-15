@@ -900,7 +900,6 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     dimension: '치수 객체',
     leader: '지시선 객체 (LEADER)',
     hatch: '해치',
-    loose: '블록 없이 선과 글자',
   };
   const CAD_MATERIAL: Record<string, string> = {
     earth: '흙',

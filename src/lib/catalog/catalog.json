@@ -22133,14 +22133,14 @@
           },
           "cad": [
             {
-              "object": "loose",
-              "none": [
-                "block",
-                "attributes"
-              ],
+              "object": "block",
+              "block": "상세기호",
+              "source": "ours",
               "layer": "1-SYM",
-              "words": {
-                "top": {
+              "lineLayer": "1-SYM",
+              "attributes": [
+                {
+                  "tag": "구분",
                   "from": "top",
                   "at": [
                     0,
@@ -22150,7 +22150,8 @@
                   "layer": "2-Tx_SIZE 1.5",
                   "justify": "center"
                 },
-                "ref": {
+                {
+                  "tag": "번호",
                   "from": "ref",
                   "at": [
                     10,
@@ -22160,7 +22161,7 @@
                   "layer": "2-Tx_SIZE 1.5",
                   "justify": "center"
                 }
-              },
+              ],
               "text": {
                 "style": "돋움",
                 "layer": "2-Tx_SIZE 1.5",
@@ -22169,7 +22170,8 @@
               "insert": {
                 "scale": 1,
                 "base": "centre",
-                "rotation": "none"
+                "rotation": "none",
+                "upright": "place-stays"
               },
               "definition": [
                 {

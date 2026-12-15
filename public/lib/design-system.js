@@ -29627,25 +29627,26 @@
 			]
 		}],
 		callout: [{
-			object: "loose",
-			none: ["block", "attributes"],
+			object: "block",
+			block: "상세기호",
+			source: "ours",
 			layer: "1-SYM",
-			words: {
-				top: {
-					from: "top",
-					at: [0, 150],
-					height: 150,
-					layer: "2-Tx_SIZE 1.5",
-					justify: "center"
-				},
-				ref: {
-					from: "ref",
-					at: [10, -120],
-					height: 150,
-					layer: "2-Tx_SIZE 1.5",
-					justify: "center"
-				}
-			},
+			lineLayer: "1-SYM",
+			attributes: [{
+				tag: "구분",
+				from: "top",
+				at: [0, 150],
+				height: 150,
+				layer: "2-Tx_SIZE 1.5",
+				justify: "center"
+			}, {
+				tag: "번호",
+				from: "ref",
+				at: [10, -120],
+				height: 150,
+				layer: "2-Tx_SIZE 1.5",
+				justify: "center"
+			}],
 			text: {
 				style: TEXT,
 				layer: "2-Tx_SIZE 1.5",
@@ -29654,7 +29655,8 @@
 			insert: {
 				scale: 1,
 				base: "centre",
-				rotation: "none"
+				rotation: "none",
+				upright: "place-stays"
 			},
 			definition: [{ circle: [
 				0,

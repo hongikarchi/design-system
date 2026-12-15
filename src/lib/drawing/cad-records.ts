@@ -52,8 +52,7 @@ export interface CadPattern {
 export interface CadRecord {
   /** which form of the item this record is for, by its props; the record holds for no other form */
   when?: Record<string, string>;
-  /** `loose`: the office draws it without a block, as the lines of `definition` and `lines` and the texts of `words` */
-  object: 'block' | 'dimension' | 'leader' | 'hatch' | 'loose';
+  object: 'block' | 'dimension' | 'leader' | 'hatch';
   /** block: its name, and whether it is the office's (in the 일반사항 DWG) or ours (an attributed block made in a project
       and taken as the office standard, user 2026-12-15) */
   block?: string;
@@ -87,19 +86,8 @@ export interface CadRecord {
   /** hatch: a solid fill's colour by its grey on the screen (ACI), and fills that are left out */
   fills?: Record<string, number>;
   /** words written over a block without attributes, right-justified at these points of the block (1/100) */
-  words?: Record<
-    string,
-    {
-      at: [number, number];
-      format?: string;
-      /** loose: what fills it, its height, layer and justification; a block's words take them from `text` */
-      from?: string;
-      height?: number;
-      layer?: string;
-      justify?: 'center';
-    }
-  >;
-  /** loose: the lines that follow the drawing, by the item's part; {s} in a linetype is the nearest of `scales` */
+  words?: Record<string, { at: [number, number]; format?: string }>;
+  /** lines outside the block that follow the drawing, by the item's part; {s} in a linetype is the nearest of `scales` */
   lines?: Record<string, { layer: string; linetype?: string; scales?: number[] }>;
   /** the same object as that part's: one insert a sheet serves both, the record stands there */
   sameAs?: string;
@@ -339,22 +327,33 @@ export const cadRecords: Record<string, CadRecord[]> = {
   ],
   callout: [
     {
-      /* the 일반사항 DWG and the delivered set draw it loose: the bubble, plain lines without an arrow, the range */
-      object: 'loose',
-      none: ['block', 'attributes'],
+      /* the office's 일반사항 DWG and its delivered set draw it loose: this block of ours is the user's choice
+         (2026-12-15, #320), with the office's look. The range and the leader stay plain lines outside the block */
+      object: 'block',
+      block: '상세기호',
+      source: 'ours',
       layer: '1-SYM',
-      words: {
-        top: { from: 'top', at: [0, 150], height: 150, layer: '2-Tx_SIZE 1.5', justify: 'center' },
-        ref: {
+      lineLayer: '1-SYM',
+      attributes: [
+        {
+          tag: '구분',
+          from: 'top',
+          at: [0, 150],
+          height: 150,
+          layer: '2-Tx_SIZE 1.5',
+          justify: 'center',
+        },
+        {
+          tag: '번호',
           from: 'ref',
           at: [10, -120],
           height: 150,
           layer: '2-Tx_SIZE 1.5',
           justify: 'center',
         },
-      },
+      ],
       text: { style: TEXT, layer: '2-Tx_SIZE 1.5', height: 150 },
-      insert: { scale: 1, base: 'centre', rotation: 'none' },
+      insert: { scale: 1, base: 'centre', rotation: 'none', upright: 'place-stays' },
       definition: [
         { circle: [0, 0, 300] },
         {
@@ -370,6 +369,7 @@ export const cadRecords: Record<string, CadRecord[]> = {
           linetype: 'DETAIL-{s}',
           scales: [10, 20, 30, 40, 50, 60, 80, 100, 150, 200, 250, 300],
         },
+        /* plain lines, no arrow */
         leader: { layer: '1-SYM' },
       },
     },
