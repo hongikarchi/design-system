@@ -86,6 +86,8 @@ const names = [
   'list_code_values',
   'list_code_parts',
   'get_figma_variables',
+  'get_ai_connection',
+  'connect_ai',
   'list_activity',
   'get_preview',
 ] as const satisfies OperationName[];

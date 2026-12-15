@@ -2004,3 +2004,9 @@ html[data-print] .rail {
     height: var(--size-hit-touch);
   }
 }
+
+/* 설정: boxes of rows, a column of reading width */
+.screen__settings {
+  max-width: 46rem;
+  gap: var(--space-4);
+}

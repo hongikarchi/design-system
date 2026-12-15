@@ -20,6 +20,8 @@ export const screens = [
   { id: 'map', ko: '대응 파일', glyph: 'file-text' },
   { id: 'figma', ko: 'Figma 변수', glyph: 'layers' },
   { id: 'activity', ko: '활동', glyph: 'history' },
+  /* of the program, not of a project: at the foot of the rail, also with none open */
+  { id: 'settings', ko: '설정', glyph: 'settings' },
 ] as const;
 export type ScreenId = (typeof screens)[number]['id'];
 

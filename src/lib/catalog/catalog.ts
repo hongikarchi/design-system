@@ -91,7 +91,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     /* the open project; null is the catalogue alone */
     project: params.get('project') || null,
     /* the screen in the middle in place of the cards */
-    screen: (params.get('project') &&
+    screen: ((params.get('project') || params.get('screen') === 'settings') &&
       screens.find((x) => x.id === params.get('screen'))?.id) as ScreenId | null,
     sel: null as string | null,
     /* in an open project: the chosen value, or the chosen part that only the project has */
@@ -309,8 +309,15 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     rail.innerHTML = `<span class="rail__logo" aria-hidden="true">UI</span>
       <button type="button" class="rail__b" data-pane-go="tree" aria-pressed="true" title="탐색: 주제와 요소">${icon('folder')}<span class="ui-vh">탐색</span></button>
       <button type="button" class="rail__b" data-pane-go="changes" aria-pressed="false" title="변경: 고친 값">${icon('branch')}<span class="ui-vh">변경</span><b class="count" id="railCount"></b></button>
-      ${screens.map((x) => `<button type="button" class="rail__b" data-screen-go="${x.id}" aria-pressed="false" title="${x.ko}" hidden>${icon(x.glyph)}<span class="ui-vh">${x.ko}</span></button>`).join('')}
+      ${screens
+        .filter((x) => x.id !== 'settings')
+        .map(
+          (x) =>
+            `<button type="button" class="rail__b" data-screen-go="${x.id}" aria-pressed="false" title="${x.ko}" hidden>${icon(x.glyph)}<span class="ui-vh">${x.ko}</span></button>`,
+        )
+        .join('')}
       <span class="rail__gap"></span>
+      <button type="button" class="rail__b" data-screen-go="settings" aria-pressed="false" title="설정">${icon('settings')}<span class="ui-vh">설정</span></button>
       <span class="themes" id="themes" data-ui="menu" data-part="dropdown-menu"><button type="button" class="rail__b" id="themeBtn" aria-haspopup="menu" aria-expanded="false" title="테마"></button>
         <div class="ui-float" role="menu" aria-label="테마" data-side="top" hidden>${THEMES.map((t) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="false" data-value="${t.id}">${icon(t.glyph)}${t.ko}</button>`).join('')}</div></span>`;
 
@@ -1449,7 +1456,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   }
   function showScreen(id: ScreenId | null) {
     if (id !== state.screen) seen();
-    state.screen = state.project ? id : null;
+    state.screen = state.project || id === 'settings' ? id : null;
     dressScreen();
   }
   function dressScreen() {
@@ -1460,7 +1467,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     app.classList.toggle('is-shut', shut && open()?.state !== 'loading');
     app.classList.toggle('no-aside', covered() && !(ready() && asides.includes(state.screen!)));
     $$('[data-screen-go]', rail).forEach((b) => {
-      b.hidden = !state.project;
+      b.hidden = !state.project && b.dataset.screenGo !== 'settings';
       b.setAttribute('aria-pressed', String(b.dataset.screenGo === state.screen));
     });
     $$('.rail__b[data-pane-go]', rail).forEach((b) =>
@@ -1896,6 +1903,10 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       setQuery('');
       return byId('q').focus();
     }
+    if (t.closest('[data-screen-go="settings"]')) return openScreen('settings');
+    /* 탐색 leads back to the cards, also from 설정 with no project open */
+    if (!state.project && state.screen && t.closest('.rail__b[data-pane-go="tree"]'))
+      openScreen(null);
     if (state.project) {
       const sc = t.closest<HTMLElement>('[data-screen-go]');
       if (sc) return openScreen(sc.dataset.screenGo as ScreenId);
