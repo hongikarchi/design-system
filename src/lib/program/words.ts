@@ -44,8 +44,8 @@ const said: Record<Exclude<ErrorCode, 'invalid_value'>, string> = {
   preview_required: '먼저 미리보기를 만들어야 합니다.',
   preview_unknown: '미리보기가 지났습니다.',
   preview_stale: '미리 본 뒤 파일이나 브랜치가 바뀌었습니다.',
-  outside_project: '프로젝트 폴더 밖이거나 디자인 시스템의 자리가 아니라서 쓰지 않았습니다.',
-  write_failed: '파일을 쓰지 못했습니다. 다른 프로그램이 파일을 잡고 있는지 확인하세요.',
+  outside_project: '프로젝트 폴더 밖이거나 디자인 시스템의 자리가 아니라서 저장하지 않았습니다.',
+  write_failed: '파일을 저장하지 못했습니다. 다른 프로그램이 파일을 잡고 있는지 확인하세요.',
   invalid_input: '입력을 읽을 수 없습니다.',
   failed: '프로그램에서 오류가 났습니다.',
   unreachable: '프로그램의 서버에 연결할 수 없습니다. 프로그램을 다시 열어 주세요.',
@@ -60,7 +60,7 @@ export const wordsOf = ({ code, reason }: Pick<ApiErrorBody, 'code' | 'reason'>)
     : (said[code] ?? said.failed);
 
 const notes: Record<Note['code'], string> = {
-  css_only: 'tokens.ts에는 자리가 없어 CSS에만 씁니다',
+  css_only: 'tokens.ts에는 자리가 없어 CSS에만 저장합니다',
   not_in_git: 'git이 기억하지 않는 파일이라 지우면 되돌릴 수 없습니다',
   kept: '이름은 같고 내용이 달라 프로젝트의 것을 그대로 둡니다',
   comes_with: '이 부품에 필요해 함께 들어옵니다',

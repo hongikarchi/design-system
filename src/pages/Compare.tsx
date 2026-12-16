@@ -136,7 +136,7 @@ export default function Compare({
   const undo = () =>
     void ask({
       kind: 'write',
-      title: '쓰기 전으로 되돌리기',
+      title: '저장 전으로 되돌리기',
       action: 'undo',
       ...steps(api.undo_write, { project: open.project.id, write: write.id }),
     }).then(
@@ -146,7 +146,7 @@ export default function Compare({
   const lead = !htmls.length
     ? '바꾼 HTML 쪽이 없어 비교하지 않았습니다. 화면은 프로젝트를 띄워 확인하세요.'
     : reading
-      ? '쓰기 전과 뒤의 화면을 비교하고 있습니다.'
+      ? '저장 전과 저장 후의 화면을 비교하고 있습니다.'
       : failed.length === htmls.length
         ? '화면을 열지 못해 비교하지 못했습니다. 화면은 프로젝트를 띄워 확인하세요.'
         : unexpected.length
@@ -161,7 +161,7 @@ export default function Compare({
         action={
           <span className="screen__acts">
             <Button size="s" variant="secondary" onClick={undo}>
-              쓰기 전으로 되돌리기
+              저장 전으로 되돌리기
             </Button>
             <Button size="s" variant="primary" onClick={done}>
               마치기
@@ -259,7 +259,7 @@ function Shown({ write, page }: { write: CompareTarget; page: Page }) {
     return (
       <div className="screen__shot" style={{ height: clip ? h * s + PAD * 2 : h * s }}>
         <iframe
-          title={`${page.title} ${when === 'before' ? '쓰기 전' : '쓴 뒤'}`}
+          title={`${page.title} ${when === 'before' ? '저장 전' : '저장 후'}`}
           src={pageAddress(write, when, page.path)}
           tabIndex={-1}
           style={{
@@ -294,11 +294,11 @@ function Shown({ write, page }: { write: CompareTarget; page: Page }) {
         </h3>
         <div className="screen__pair" ref={box}>
           <figure>
-            <figcaption className="screen__note">쓰기 전</figcaption>
+            <figcaption className="screen__note">저장 전</figcaption>
             {width > 0 && frame('before')}
           </figure>
           <figure>
-            <figcaption className="screen__note">쓴 뒤</figcaption>
+            <figcaption className="screen__note">저장 후</figcaption>
             {width > 0 && frame('now')}
           </figure>
         </div>

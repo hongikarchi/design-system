@@ -32,10 +32,7 @@ export default function FigmaVariables({ open, ask }: ScreenProps) {
   return (
     <>
       <ScreenHead
-        note={
-          count > 0 &&
-          '복사한 JSON을 에이전트에게 주면, 에이전트가 자기 Figma 연결로 프로젝트의 Figma 파일에 씁니다.'
-        }
+        note={count > 0 && 'Figma에 연결된 AI에게 이 값을 주세요'}
         action={
           count > 0 && (
             <Button

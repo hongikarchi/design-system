@@ -728,6 +728,17 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     treePlaces();
 
     const t = UI.topics.find((x) => x.id === state.topic);
+    byId('sampleNote').hidden =
+      !ready() || !!state.screen || state.used || searching || state.topic !== 'all';
+    byId('templateLink').hidden =
+      !!state.screen ||
+      (!!state.project && !ready()) ||
+      searching ||
+      !(
+        state.topic === 'sys:layout' ||
+        state.topic.startsWith('grp:layout:') ||
+        t?.system === 'layout'
+      );
     /* the switch keeps parts: over a project's values alone it has nothing to do */
     byId('usedSw').closest<HTMLElement>('.bar__used')!.hidden =
       !!state.project && state.topic === 'values' && !searching;
@@ -1044,6 +1055,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
             )}</div>`
           : ''
       }
+      ${inProject && props ? '<p class="screen__note">속성은 모양을 시험하는 곳입니다. 부품을 추가해도 화면에 자동으로 배치되지는 않습니다.</p>' : ''}
       ${sec('속성', props)}
       ${sec('수치', spec(it))}
       ${sec('값', values)}
@@ -1696,7 +1708,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     $<HTMLElement>('#projMenu > button').focus();
   };
 
-  /* a dialog over the page: every write is shown in one first, and 쓰기 in it writes */
+  /* a dialog over the page: every write is shown in one first, and 프로젝트에 저장 in it writes */
   let asking = false;
   const ask = async (
     what: Ask,
@@ -1771,6 +1783,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       {
         kind: 'write',
         title: `${name} ${add ? '추가' : '지우기'}`,
+        action: add ? 'part' : undefined,
         danger: !add,
         takesFile: add,
         /* once the dialog is closed; with the new version in, the part is asked for again */
@@ -1810,7 +1823,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     const name = getSession().projects?.find((p) => p.id === e.project)?.name ?? e.project;
     /* the program speaks, whatever was pressed last */
     snackbar(
-      `에이전트가 ${name}의 ${e.entry.subject} 바꾸기를 ${e.kind === 'written' ? '썼습니다' : '미리 봤습니다'}`,
+      `에이전트가 ${name}의 ${e.entry.subject} 변경을 ${e.kind === 'written' ? '저장했습니다' : '미리 봤습니다'}`,
       {
         action: '활동에서 보기',
         duration: 12000,

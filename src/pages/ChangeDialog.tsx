@@ -1,5 +1,5 @@
 /* 변경 미리보기 (docs/SPEC.md, "Change dialog"): every write made on the page passes through it. It asks the operation
-   for the preview, shows what would change, and writes exactly that on 쓰기. */
+   for the preview, shows what would change, and writes exactly that on 프로젝트에 저장. */
 import { useEffect, useRef, useState } from 'react';
 import { Banner } from '../components/banner/Banner';
 import { Button } from '../components/button/Button';
@@ -72,7 +72,9 @@ export default function ChangeDialog({
     try {
       const { files } = await what.write(preview!.preview, file);
       await readAgain();
-      UI.toast(`파일 ${files.length}개를 썼습니다`, { type: 'success' });
+      UI.toast(`프로젝트에 저장했습니다. 파일 ${files.length}개가 바뀌었습니다.`, {
+        type: 'success',
+      });
       done(true);
     } catch (e) {
       setWriting(false);
@@ -97,6 +99,15 @@ export default function ChangeDialog({
   const also = preview ? [...preview.also.values, ...preview.also.parts] : [];
   const undo = what.action === 'undo';
   const files = preview?.files ?? [];
+  const supporting =
+    what.action === 'part' &&
+    [
+      files.some((f) => getSession().open?.details?.value_files.includes(f.path)) && '값 파일',
+      files.some((f) => /\.(woff2?|ttf|otf)$/i.test(f.path)) && '글꼴',
+      noteOf('comes_with') && '다른 부품',
+    ]
+      .filter(Boolean)
+      .join(', ');
   const added = files.filter((f) => f.change === 'added').length;
   const removed = files.filter((f) => f.change === 'deleted').length;
   const branch = preview?.branch ?? getSession().open?.project.branch;
@@ -147,16 +158,12 @@ export default function ChangeDialog({
               <ButtonLoading
                 variant={what.danger ? 'danger' : 'primary'}
                 state={writing ? 'loading' : 'default'}
-                busyLabel="쓰는 중"
+                busyLabel={undo ? '되돌리는 중' : '저장 중'}
                 disabled={!preview}
                 data-write
                 onClick={() => void write()}
               >
-                {undo
-                  ? '이전 상태로 되돌리기'
-                  : what.action === 'save'
-                    ? '프로젝트에 저장'
-                    : '쓰기'}
+                {undo ? '이전 상태로 되돌리기' : '프로젝트에 저장'}
               </ButtonLoading>
             )}
           </>
@@ -179,10 +186,10 @@ export default function ChangeDialog({
           detail={error.list.join(', ') || undefined}
         >
           {error.code === 'preview_stale'
-            ? '미리 본 뒤 파일이 바뀌어 이 내용은 쓸 수 없습니다'
+            ? '미리 본 뒤 파일이 바뀌었습니다. 다시 미리 본 뒤 저장하세요.'
             : error.code === 'preview_unknown'
-              ? '미리보기가 지났습니다. 10분 안에만 쓸 수 있습니다'
-              : `${error.message} 아무것도 쓰지 않았습니다.`}
+              ? '미리보기 시간이 지났습니다. 다시 미리 본 뒤 10분 안에 저장하세요.'
+              : `${error.message} 아무것도 저장하지 않았습니다.`}
         </Banner>
       )}
       {older ? (
@@ -244,10 +251,13 @@ export default function ChangeDialog({
             <>
               <Divider type="label">그대로 두는 파일 {preview.kept.length}</Divider>
               <p className="screen__note">
-                프로젝트가 직접 고친 파일이라 쓰지 않습니다. 누르면 새 판과 다른 곳이 보입니다.
+                직접 고친 파일은 덮어쓰지 않습니다. 누르면 새 판과 다른 곳이 보입니다.
               </p>
               <KeptFiles files={preview.kept} of={of} />
             </>
+          )}
+          {supporting && (
+            <p className="screen__note">이 부품에 필요한 {supporting}도 함께 저장합니다.</p>
           )}
           {undo && files.length > 0 && (
             <p>
@@ -310,7 +320,7 @@ function WaitingLine() {
   }, []);
   return shown ? (
     <Banner type="info" hasAction="false">
-      같은 프로젝트의 다른 쓰기가 끝나기를 기다리고 있습니다
+      같은 프로젝트에서 다른 저장 작업이 끝나기를 기다리고 있습니다
     </Banner>
   ) : null;
 }

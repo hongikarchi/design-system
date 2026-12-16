@@ -12,7 +12,7 @@ import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 export interface ButtonLoadingProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> {
   type?: 'replace' | 'inline';
   state?: 'default' | 'loading' | 'success';
-  /** `danger` for a delete's 쓰기: it stays the filled red button (the Button's `danger-filled`), the final
+  /** `danger` for a delete's 프로젝트에 저장: it stays the filled red button (the Button's `danger-filled`), the final
       confirmation's button while it writes. */
   variant?: 'primary' | 'secondary' | 'danger';
   /** Said while it runs (`저장 중`); shown beside the spinner with `type="inline"`. */

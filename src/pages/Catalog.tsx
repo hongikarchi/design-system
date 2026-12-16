@@ -4,6 +4,9 @@
    chosen row at the right, and the dialogs. Its stylesheets are listed in catalog.css, imported last: the components
    import some of the same files, and the catalogue's order has to win. */
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Button } from '../components/button/Button';
+import { Modal } from '../components/modal/Modal';
+import { UI } from '../lib/ui/ui';
 import { Banner } from '../components/banner/Banner';
 import AddValue from './AddValue';
 import ChangeDialog from './ChangeDialog';
@@ -87,6 +90,14 @@ export default function Catalog() {
               프로그램의 서버에 연결할 수 없습니다
             </Banner>
           )}
+          {!screen && !session.open && session.projects?.length === 0 && (
+            <div className="screen__head" id="firstUse">
+              <p>웹 화면을 만드는 팀이 색·글자·버튼을 눈으로 고치고 프로젝트 파일에 저장합니다.</p>
+              <Button variant="secondary" size="s" onClick={() => void ask({ kind: 'link' })}>
+                프로젝트 연결
+              </Button>
+            </div>
+          )}
           <div className="screen" id="screen" hidden>
             {screen === 'settings' ? (
               <Settings ask={ask} />
@@ -103,6 +114,14 @@ export default function Catalog() {
               )
             )}
           </div>
+          <p className="screen__note" id="sampleNote" hidden>
+            흐린 카드는 프리셋 견본입니다. 내 부품만 보려면 ‘이 프로젝트 것만’을 켜세요.
+          </p>
+          <div id="templateLink" hidden>
+            <a className="ui-button" data-size="s" href="/templates">
+              템플릿 모아 보기
+            </a>
+          </div>
           <div className="sheet" id="sheet"></div>
           <div className="dict" id="dict" hidden></div>
         </main>
@@ -116,6 +135,48 @@ export default function Catalog() {
           switch (what.kind) {
             case 'write':
               return <ChangeDialog key={id} {...props} what={what} />;
+            case 'preset':
+              return (
+                <Modal
+                  key={id}
+                  open={props.open}
+                  size="l"
+                  onClose={() => done(false)}
+                  header={what.name + ' 프리셋'}
+                  footer={
+                    <>
+                      <Button variant="secondary" onClick={() => done(false)}>
+                        취소
+                      </Button>
+                      <Button variant="primary" onClick={() => done(true)}>
+                        프리셋 적용
+                      </Button>
+                    </>
+                  }
+                >
+                  <p>
+                    색과 글꼴, 부품을 함께 가져옵니다. 적용을 누르면 먼저 바뀔 파일을 보여 줍니다.
+                  </p>
+                  <div className="frame__grid">
+                    {['button', 'text-field', 'card', 'tag'].map((id) => {
+                      const item = UI.items.get(id)!;
+                      const draw = item.stage ?? item.render!;
+                      return (
+                        <article key={id} className="cell">
+                          <div
+                            className="cell__stage"
+                            inert
+                            dangerouslySetInnerHTML={{ __html: draw(UI.defaults(item)) }}
+                          />
+                          <div className="cell__cap">
+                            <b className="cell__name">{item.ko}</b>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </Modal>
+              );
             case 'link':
               return <LinkProject key={id} {...props} />;
             case 'unlink':

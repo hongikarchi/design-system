@@ -1,6 +1,6 @@
-/* 값 N개 넣기 (docs/SPEC.md, "Change dialog", values from code): the change dialog of create_values_from_code. It shows
+/* 값 N개 저장 (docs/SPEC.md, "Change dialog", values from code): the change dialog of create_values_from_code. It shows
    only what the person decides on: what shifts, each with 합치지 않기, and the files, each with a tick to leave it out;
-   a file's lines open when its row is pressed. 넣기 puts the values in and changes the code in one write. */
+   a file's lines open when its row is pressed. 프로젝트에 저장 adds the values and changes the code in one write. */
 import { useEffect, useRef, useState } from 'react';
 import { Accordion } from '../components/accordion/Accordion';
 import { Banner } from '../components/banner/Banner';
@@ -76,7 +76,7 @@ export default function FromCodeDialog({
     try {
       const { files } = await api.create_values_from_code({ ...input, preview: preview.preview });
       await readAgain();
-      UI.toast(`값 ${values.length}개를 넣고 파일 ${files.length}개를 바꿨습니다`, {
+      UI.toast(`값 ${values.length}개를 저장하고 파일 ${files.length}개를 바꿨습니다`, {
         type: 'success',
       });
       written(preview.preview, files, preview.from_code?.shifts ?? []);
@@ -163,7 +163,7 @@ export default function FromCodeDialog({
       <Modal
         open={open}
         onClose={() => done(false)}
-        header="값을 넣지 못했습니다"
+        header="값을 저장할 수 없습니다"
         footer={
           <Button variant="secondary" onClick={() => done(false)}>
             닫기
@@ -185,7 +185,7 @@ export default function FromCodeDialog({
       onClose={() => !writing && done(false)}
       header={
         <>
-          값 {values.length}개 넣기{' '}
+          값 {values.length}개 저장{' '}
           {branch && (
             <Tag>
               {uiIcon('branch', 's')}
@@ -209,12 +209,12 @@ export default function FromCodeDialog({
             <ButtonLoading
               variant="primary"
               state={writing ? 'loading' : 'default'}
-              busyLabel="넣는 중"
+              busyLabel="저장 중"
               disabled={!preview || readyKey !== key || !!error}
               data-write
               onClick={() => void write()}
             >
-              넣기
+              프로젝트에 저장
             </ButtonLoading>
           )}
         </>
@@ -222,8 +222,8 @@ export default function FromCodeDialog({
     >
       <p>
         {getSession().open?.state === 'locked'
-          ? '디자인 시스템을 새로 만들어 값을 넣고'
-          : '값을 넣고'}
+          ? '디자인 시스템을 새로 만들어 값을 저장하고'
+          : '값을 저장하고'}
         , 아래 파일이 그 값을 쓰도록 바꿉니다.
       </p>
       {error && (
@@ -236,7 +236,7 @@ export default function FromCodeDialog({
         >
           {error.code === 'preview_stale'
             ? '읽은 뒤 코드가 바뀌었습니다. 다시 미리보세요'
-            : `${error.message} 아무것도 쓰지 않았습니다.`}
+            : `${error.message} 아무것도 저장하지 않았습니다.`}
         </Banner>
       )}
       {!preview ? (

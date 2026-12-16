@@ -127,6 +127,10 @@ await ok(
   async () => /src\/components\/link\/\s*Link\.tsx/.test(await dialog(page).innerText()),
   '이 프로젝트에 추가 shows the files first',
 );
+await ok(
+  async () => await dialog(page).getByRole('button', { name: '프로젝트에 저장' }).isEnabled(),
+  'adding a part has the same save action',
+);
 await page.click('[data-write]');
 await settled(page);
 await ok(
@@ -134,7 +138,7 @@ await ok(
     (await page.locator('.cell[data-id="link"] .ui-tag:visible').last().innerText()) ===
       '안 쓰임' &&
     (await page.evaluate("document.activeElement?.matches('[data-part-delete]')")) === true,
-  '쓰기 adds the part, and the focus goes to what stands in the place of the button',
+  '프로젝트에 저장 adds the part, and the focus goes to what stands in the place of the button',
 );
 await page.click('label:has(#usedSw)');
 await ok(
@@ -185,7 +189,7 @@ await ok(
     (await page.locator('#changes .chg').count()) === 0 &&
     (await page.locator('[data-preview]').isDisabled()) &&
     (await value('color/accent').inputValue()) === '#c4553a',
-  '쓰기 writes them all: nothing waits, and the values stay',
+  '프로젝트에 저장 writes them all: nothing waits, and the values stay',
 );
 await page.click('.rail__b[data-pane-go="tree"]');
 await value('color/accent').fill('#224488');
@@ -360,28 +364,46 @@ const button = (name: string | RegExp) => dialog(page).getByRole('button', { nam
 /** A project's page, with what is wrong in the sample content. */
 const at = (hash: string, sample = '', w = 1600) =>
   open(w, 900, `${sample ? `?sample=${sample}` : ''}#${hash}`);
-page = await open(1600, 900);
+page = await at('', 'no-projects');
+await ok(
+  async () =>
+    (await page.locator('#firstUse').innerText()).includes('프로젝트 파일에 저장') &&
+    (await page.locator('#firstUse').isVisible()) &&
+    (await page.locator('#projHead [data-ask="link"]').isVisible()),
+  'first use explains the outcome beside the link action',
+);
 await ok(
   async () => (await page.locator('[data-screen-go]:visible').count()) === 1,
   'no project: the rail has what the catalogue has, and 설정',
 );
+page = await at('', 'no-projects', 390);
+await page.locator('#firstUse').getByRole('button', { name: '프로젝트 연결' }).click();
+await ok(
+  async () => await dialog(page).getByLabel('폴더').isVisible(),
+  'the first action is available even with the tree closed',
+);
 page = await at('project=office-site');
 await ok(
-  async () => (await page.locator('[data-screen-go]:visible').count()) === 5,
+  async () =>
+    !(await page.locator('#firstUse').isVisible()) &&
+    (await page.locator('[data-screen-go]:visible').count()) === 5,
   'a project: four screens more, and 설정',
 );
 await rail('settings');
 await ok(
-  async () => /준비됨[\s\S]*사무실 웹사이트[\s\S]*연결됨/.test(await screen()),
+  async () =>
+    /도구 준비됨[\s\S]*AI 연결 켜짐[\s\S]*사무실 웹사이트[\s\S]*AI 연결됨[\s\S]*새 대화/.test(
+      await screen(),
+    ),
   '설정 says what reaches the program, and which projects name it',
 );
 await page
   .locator('.screen li', { hasText: '공모전 제출 페이지' })
-  .getByRole('button', { name: 'AI 연결하기' })
+  .getByRole('button', { name: '이 프로젝트에 AI 연결' })
   .click();
 await ok(
   async () => (await dialog(page).innerText()).includes('[mcp_servers.design-system]'),
-  'AI 연결하기 shows the two files first',
+  '이 프로젝트에 AI 연결 shows the two files first',
 );
 await page.click('[data-write]');
 await ok(
@@ -433,7 +455,8 @@ await page.locator('.screen__head button').click();
 await settled(page);
 await ok(
   async () =>
-    /값 2개 넣기[\s\S]*합쳐서 조금 달라지는 곳[\s\S]*#d94a1e[\s\S]*바뀌는 파일/.test(
+    (await button('프로젝트에 저장').isEnabled()) &&
+    /값 2개 저장[\s\S]*합쳐서 조금 달라지는 곳[\s\S]*#d94a1e[\s\S]*바뀌는 파일/.test(
       await dialog(page).innerText(),
     ),
   'one dialog: what shifts, then the files',
@@ -453,8 +476,8 @@ await page.click('[data-write]');
 await settled(page);
 await ok(
   async () =>
-    (await dialog(page).count()) === 0 && (await screen()).includes('쓰기 전으로 되돌리기'),
-  '넣기 writes once, and 화면 비교 follows',
+    (await dialog(page).count()) === 0 && (await screen()).includes('저장 전으로 되돌리기'),
+  '프로젝트에 저장 writes once, and 화면 비교 follows',
 );
 await page.locator('.screen__head').getByRole('button', { name: '마치기' }).click();
 await ok(
@@ -492,7 +515,7 @@ await ok(
 );
 // Previewing undo creates another activity entry, so inspect the original write first.
 await page.locator('.insp--screen').getByRole('button', { name: '화면 비교' }).click();
-await page.locator('.screen__head').getByRole('button', { name: '쓰기 전으로 되돌리기' }).click();
+await page.locator('.screen__head').getByRole('button', { name: '저장 전으로 되돌리기' }).click();
 await dialog(page).locator('[data-write]').waitFor();
 await ok(
   (await dialog(page).innerText()).includes('이전 상태로 되돌리기'),
@@ -504,7 +527,7 @@ await rail('activity');
 await page.locator('.screen tbody th button', { hasText: '--color-accent' }).focus();
 await page.keyboard.press('Enter');
 await ok(
-  async () => (await said()).includes('아무것도 쓰지 않았습니다'),
+  async () => (await said()).includes('아무것도 저장하지 않았습니다'),
   'a refused write says that it wrote nothing',
 );
 
@@ -594,10 +617,13 @@ await ok(
   'the light value is as it was',
 );
 
-// ---- 대응 파일 ----
+// ---- 디자인 파일 위치 ----
 page = await at('project=competition&screen=map');
 const save = page.locator('.screen__head button');
-await ok(async () => await save.isDisabled(), '대응 파일: nothing to save until a row changes');
+await ok(
+  async () => await save.isDisabled(),
+  '디자인 파일 위치: nothing to save until a row changes',
+);
 await page.getByRole('button', { name: '시스템 줄 추가' }).click();
 await page.getByLabel('시스템: 프로젝트의 경로').fill('src/lib/ui');
 await save.click();
@@ -605,7 +631,7 @@ await ok(
   async () => (await screen()).includes('빈 칸이 있는 줄'),
   'a half-filled row is said before anything else',
 );
-await page.getByLabel('시스템: 가는 곳').fill('ui');
+await page.getByLabel('시스템: 기준 위치').fill('ui');
 await save.click();
 await settled(page);
 await ok(
@@ -646,6 +672,10 @@ await ok(
 );
 await page.click('#projMenu [data-ask="link"]');
 const folder = dialog(page).getByLabel('폴더');
+await ok(
+  async () => (await dialog(page).innerText()).includes('Git으로 관리'),
+  'the Git requirement is visible before linking',
+);
 await folder.fill('/work/notes');
 await button('연결').click();
 await ok(
@@ -666,15 +696,28 @@ await settled(page);
 await ok(
   async () =>
     page.url().includes('project=museum-web') &&
+    (await screen()).includes('Git에 등록된 파일') &&
     (await screen()).includes('코드에 있는 값으로 시작하세요') &&
     (await page.locator('.screen').getByRole('button', { name: '넣을 값 고르기' }).isVisible()),
   'a new project opens with one way in recommended, and the others under it',
 );
 await page.locator('.screen').getByRole('button', { name: '파일 지정하기' }).click();
-await ok(async () => (await screen()).includes('대응 파일이 없습니다'), 'one leads to 대응 파일');
+await ok(
+  async () =>
+    (await screen()).includes('파일은 옮기지 않습니다') &&
+    (await page.getByLabel('값: 기준 위치').isVisible()),
+  'one leads to 디자인 파일 위치',
+);
 await page.click('.rail__b[data-pane-go="tree"]');
 await page.locator('.screen').getByRole('button', { name: '프리셋 보기' }).click();
-await page.click('[data-write]');
+await ok(
+  async () =>
+    (await dialog(page).locator('.cell__stage').count()) > 0 &&
+    (await page.locator('[data-write]').count()) === 0,
+  'the appearance comes before any file preview',
+);
+await button('프리셋 적용').click();
+await button('프로젝트에 저장').click();
 await settled(page);
 await ok(
   async () =>
@@ -726,7 +769,7 @@ await page.click('[data-part-add]');
 await page.click('[data-write]');
 await settled(page);
 await ok(
-  async () => (await dialog(page).innerText()).includes('아무것도 쓰지 않았습니다'),
+  async () => (await dialog(page).innerText()).includes('아무것도 저장하지 않았습니다'),
   'a write that fails says that nothing was written',
 );
 page = await at('project=office-site&topic=values', 'outside');
@@ -785,7 +828,7 @@ const bringing = await dialog(page).innerText();
 await ok(
   bringing.indexOf('그대로 두는 파일 1') > 0 &&
     bringing.indexOf('그대로 두는 파일 1') < bringing.indexOf('바뀌는 파일 3') &&
-    bringing.includes('쓰지 않습니다') &&
+    bringing.includes('덮어쓰지 않습니다') &&
     !bringing.includes('padded = true'),
   "what stays the project's own comes first, folded, and is said not to be written",
 );

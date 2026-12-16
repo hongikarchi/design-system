@@ -63,7 +63,7 @@ export function startViewer(): void {
   tv.innerHTML =
     '<header class="tv-top"><h1>템플릿</h1><span>' +
     list.length +
-    '</span></header>' +
+    '</span><span>문서와 발표 자료의 쪽 배치를 살펴보는 곳입니다.</span><a href="/#topic=sys:layout">카탈로그</a></header>' +
     GROUPS.map(function (g) {
       const ts = list.filter(function (t) {
         return t.documents === g[0];

@@ -478,7 +478,7 @@ function write<Input extends { project: string }>(
     if (is('writing')) return never();
     await pause();
     if (is('failed'))
-      throw new ApiError('write_failed', '파일을 쓸 수 없습니다.', paths.slice(0, 1));
+      throw new ApiError('write_failed', '파일을 저장할 수 없습니다.', paths.slice(0, 1));
     waiting.delete(id);
     w.plan.apply();
     w.entry.state = 'written';

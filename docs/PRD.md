@@ -27,10 +27,11 @@ Beyond that, the program applies a preset to a project, builds a design system b
 
 One item per promised feature. Other documents name an item by its bold word.
 
+- **First use.** Before linking a folder, a team member can tell who can change what, where it is saved, and how to begin. They can distinguish an example from a project file, and know that an external AI tool is optional and can perform the same project operations.
 - **See.** Success when a team member opens a project's repository in the program and sees its colours, type, spacing and parts at a glance within 1 minute, without reading code.
 - **Change.** Success when the point colour, a type size, a spacing or a margin changed in the program lands in the project's own code, and the project's own page shows the change, with no hand edit of code. Before saving, the person can tell what is still pending and how to save it.
 - **Add a part.** Success when a part from a preset is added to a project in one action, and the project's own check passes.
-- **Apply a preset.** Success when the office preset is applied to an empty project in one action, and the project's own check passes without a hand edit.
+- **Apply a preset.** Success when a team member can see the office preset before deciding and it is applied to an empty project in one action, and the project's own check passes without a hand edit.
 - **Update from a preset.** Success when a project that took an earlier version of a preset gets the newer one in one action: what the project did not change is new, what it changed is as it was and is shown, and the project's own check passes.
 - **Build back.** Success when, for a repository with no design system, at least 9 in 10 of the colours and type sizes used in its code are found and offered as the start of its design system, near-identical ones together and each with a suggested name; and when the values a person chooses are put in and the code changed to use them in one confirmation, after which the project's pages look as they did, but for the places the person chose to merge, which were shown before the write. This includes one-line pages, without manual edits. If an affected HTML page cannot load the new values, stop before writing and explain which page needs attention.
 - **Figma.** Success when a value changed in the program shows in the project's code and in its Figma file the same way, with nothing copied by hand.

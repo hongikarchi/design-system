@@ -177,7 +177,7 @@ const systemNames: Record<string, string> = {
 };
 export const layoutNames: Record<Project['layout'], string> = {
   web: 'web 틀',
-  mapped: '대응 파일',
+  mapped: '디자인 파일 위치',
   none: '없음',
 };
 

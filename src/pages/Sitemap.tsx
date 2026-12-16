@@ -34,7 +34,7 @@ const flows = [
     at('parts', '부품'),
     at('values', '값'),
     at('from-code', '코드에서 찾기'),
-    at('map', '대응 파일'),
+    at('map', '디자인 파일 위치'),
     at('figma', 'Figma 변수'),
     at('activity', '활동'),
   ],
