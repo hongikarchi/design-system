@@ -84,7 +84,7 @@ export async function isBehind(root: string, preset: OpenPreset): Promise<boolea
     const next = textOf(contentOf(preset.layout.root, file.from)!);
     if (!mine || !next || sha(next) === one.sha256) continue;
     const base = await contentOfOld(preset.folder, one.commit, one);
-    if (base && mergeValues(to, base, textOf(mine) ?? '', next, () => true)) return true;
+    if (base && mergeValues(to, base, textOf(mine) ?? '', next, () => false)) return true;
   }
   const { selected } = selection(root, record, preset);
   const recorded = new Set(Object.values(record.files).map((file) => file.from));
@@ -456,11 +456,37 @@ export async function planUpdate(
   }
   if (!target || !usesVite(root)) notes.push(...linkFonts(fonts));
 
+  // A removed declaration can return in its own sheet or elsewhere as a dependency of a part.
+  const afterFiles = valueFiles();
+  const prior = new Map(
+    beforeFiles.map(({ file, sheet }) => [file, new Set(sheet.declarations.map(key))]),
+  );
+  const added = new Set<string>();
+  for (const { file, sheet } of afterFiles)
+    for (const d of sheet.declarations) if (!prior.get(file)?.has(key(d))) added.add(key(d));
+  const restored = new Set<string>();
+  for (const { file, text } of beforeFiles) {
+    const one = record.files[file];
+    if (!one || sha(text) === one.sha256) continue;
+    const base = olds.get(commitOf(one))?.texts.get(one.from);
+    if (!base || sha(base) !== one.sha256) continue;
+    for (const d of readCss(base, file).declarations)
+      if (!prior.get(file)!.has(key(d)) && added.has(key(d))) restored.add(d.name);
+  }
+  if (restored.size)
+    notes.push(
+      note(
+        'restored_values',
+        `These values deleted from preset files come back: ${[...restored].join(', ')}.`,
+        [...restored],
+      ),
+    );
+
   // the mirror holds what each value comes to
   const mirror = readText(root, WEB_MIRROR);
   if (mirror !== null && !record.files[WEB_MIRROR]) {
     const old = new Map(before.map((value) => [value.name, value.resolved]));
-    const after = readValues(valueFiles());
+    const after = readValues(afterFiles);
     const next = changeMirror(
       mirror,
       after
@@ -573,7 +599,7 @@ export async function planUpdate(
   const hashes = (all: Record<string, RecordedFile>): string =>
     JSON.stringify(
       Object.entries(all)
-        .map(([to, f]) => [to, f.from, f.sha256])
+        .map(([to, f]) => [to, f.from, f.sha256, f.commit])
         .sort(),
     );
   if (real.length || hashes(files) !== hashes(record.files)) {

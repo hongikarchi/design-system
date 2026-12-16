@@ -1023,15 +1023,38 @@ const create_values_from_code = write<{
     },
   };
 });
-const undo_write = write<{ project: string; write: string }>('undo_write', ({ project }) => ({
-  subject: '되돌리기',
-  names: [],
-  files: [],
-  apply: () => {
-    codeValues = startValues();
-    held[project] = nothing();
-  },
-}));
+const undo_write = write<{ project: string; write: string }>('undo_write', ({ project, write }) => {
+  const update = activity.find(
+    (e) => e.id === write && e.project === project && e.operation === 'update_design_system',
+  );
+  if (update)
+    return {
+      subject: write,
+      names: [],
+      files: update.files.map((f) => ({
+        ...f,
+        lines: f.lines.map((l) =>
+          l.kind === 'del'
+            ? { kind: 'add', new: l.old, text: l.text }
+            : l.kind === 'add'
+              ? { kind: 'del', old: l.new, text: l.text }
+              : l,
+        ),
+      })),
+      apply: () => {
+        brought = false;
+      },
+    };
+  return {
+    subject: write,
+    names: [],
+    files: [],
+    apply: () => {
+      codeValues = startValues();
+      held[project] = nothing();
+    },
+  };
+});
 
 const figmaName = (css: string) => css.slice(2).replaceAll('-', '/');
 

@@ -10,7 +10,7 @@ test('the root matches the registry for the defaults and every single-prop varia
       'banner',
       (p) => (
         <Banner action="새로 고침" detail="곧 자동으로 바뀝니다." {...p}>
-          새 판이 있습니다
+          새 버전이 있습니다
         </Banner>
       ),
       { ignoreData: ['ui'] },
@@ -21,7 +21,7 @@ test('the root matches the registry for the defaults and every single-prop varia
 test('the action replaces the second line when there is one', () => {
   const withAction = renderToStaticMarkup(
     <Banner action="새로 고침" detail="곧 자동으로 바뀝니다.">
-      새 판이 있습니다
+      새 버전이 있습니다
     </Banner>,
   );
   expect(withAction).toContain('class="ui-banner__action"');

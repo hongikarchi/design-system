@@ -46,7 +46,9 @@ export default function ChangeDialog({
         const why = asApiError(e);
         /* what uses it is listed here, the value file is chosen here, and an older version of the preset is brought up
            from here; any other refusal is said where it was asked */
-        if (why.code === 'in_use' || (why.code === 'older_version' && what.update)) setError(why);
+        if (what.action === 'undo') setError(why);
+        else if (why.code === 'in_use' || (why.code === 'older_version' && what.update))
+          setError(why);
         else if (why.code === 'file_required' && what.takesFile) {
           setError(why);
           setFile(why.list[0]);
@@ -85,7 +87,9 @@ export default function ChangeDialog({
   const noteOf = (code: Note['code']) => preview?.notes.find((note) => note.code === code);
   const twice = noteOf('fonts_twice');
   const fresh = noteOf('new_parts');
-  const others = preview?.notes.filter((note) => note !== twice && note !== fresh) ?? [];
+  const restored = noteOf('restored_values');
+  const others =
+    preview?.notes.filter((note) => note !== twice && note !== fresh && note !== restored) ?? [];
   const lead = (to: () => void) => () => {
     done(false);
     to();
@@ -94,10 +98,14 @@ export default function ChangeDialog({
   const inUse = error?.code === 'in_use';
   const choosing = error?.code === 'file_required';
   const older = error?.code === 'older_version';
-  const of = { project: getSession().open?.project.id ?? '', preview: preview?.preview ?? '' };
+  const of = {
+    project: what.project ?? getSession().open?.project.id ?? '',
+    preview: preview?.preview ?? '',
+  };
   const gone = error?.code === 'preview_stale' || error?.code === 'preview_unknown';
   const also = preview ? [...preview.also.values, ...preview.also.parts] : [];
   const undo = what.action === 'undo';
+  const blocked = undo && error && !preview;
   const files = preview?.files ?? [];
   const supporting =
     what.action === 'part' &&
@@ -110,7 +118,7 @@ export default function ChangeDialog({
       .join(', ');
   const added = files.filter((f) => f.change === 'added').length;
   const removed = files.filter((f) => f.change === 'deleted').length;
-  const branch = preview?.branch ?? getSession().open?.project.branch;
+  const branch = preview ? preview.branch : !what.project && getSession().open?.project.branch;
   return (
     <Modal
       open={open}
@@ -121,7 +129,7 @@ export default function ChangeDialog({
           {inUse
             ? `지울 수 없습니다: ${what.title}`
             : older
-              ? `새 판이 먼저입니다: ${what.title}`
+              ? `새 버전이 먼저입니다: ${what.title}`
               : `변경 미리보기 · ${what.title}`}{' '}
           {branch && (
             <Tag>
@@ -132,7 +140,7 @@ export default function ChangeDialog({
         </>
       }
       footer={
-        inUse ? (
+        inUse || blocked ? (
           <Button variant="secondary" onClick={close}>
             닫기
           </Button>
@@ -142,7 +150,7 @@ export default function ChangeDialog({
               취소
             </Button>
             <Button variant="primary" onClick={lead(() => what.update?.())}>
-              새 판 받기
+              프리셋 새 버전 받기
             </Button>
           </>
         ) : (
@@ -185,11 +193,17 @@ export default function ChangeDialog({
           hasAction="false"
           detail={error.list.join(', ') || undefined}
         >
-          {error.code === 'preview_stale'
-            ? '미리 본 뒤 파일이 바뀌었습니다. 다시 미리 본 뒤 저장하세요.'
-            : error.code === 'preview_unknown'
-              ? '미리보기 시간이 지났습니다. 다시 미리 본 뒤 10분 안에 저장하세요.'
-              : `${error.message} 아무것도 저장하지 않았습니다.`}
+          {blocked
+            ? error.code === 'preview_stale'
+              ? '저장 후 파일이 바뀌어 되돌릴 수 없습니다.'
+              : error.code === 'preview_unknown'
+                ? '저장 전 파일이 남아 있지 않아 되돌릴 수 없습니다.'
+                : error.message
+            : error.code === 'preview_stale'
+              ? '미리 본 뒤 파일이 바뀌었습니다. 다시 미리 본 뒤 저장하세요.'
+              : error.code === 'preview_unknown'
+                ? '미리보기 시간이 지났습니다. 다시 미리 본 뒤 10분 안에 저장하세요.'
+                : `${error.message} 아무것도 저장하지 않았습니다.`}
         </Banner>
       )}
       {older ? (
@@ -197,7 +211,7 @@ export default function ChangeDialog({
           <p>{error.message}</p>
           <List density="compact">
             {error.list.map((name) => (
-              <ListItem key={name} trailing={null} meta="옛 판">
+              <ListItem key={name} trailing={null} meta="이전 버전">
                 <code>{name}</code>
               </ListItem>
             ))}
@@ -234,6 +248,13 @@ export default function ChangeDialog({
         </>
       ) : preview ? (
         <>
+          {what.action === 'update' && (
+            <p>
+              직접 고친 값과 파일은 그대로 남습니다. 손대지 않은 프리셋 파일이 바뀌어 화면 모양이
+              달라질 수 있습니다.
+            </p>
+          )}
+          {restored && <p>{noteWords(restored)}</p>}
           {twice && (
             <Banner type="warn" ground="tinted" hasAction="false" detail={twice.list.join(', ')}>
               {noteWords({ ...twice, list: [] })}
@@ -250,9 +271,7 @@ export default function ChangeDialog({
           {!!preview.kept?.length && (
             <>
               <Divider type="label">그대로 두는 파일 {preview.kept.length}</Divider>
-              <p className="screen__note">
-                직접 고친 파일은 덮어쓰지 않습니다. 누르면 새 판과 다른 곳이 보입니다.
-              </p>
+              <p className="screen__note">파일을 누르면 새 버전과 다른 곳이 보입니다.</p>
               <KeptFiles files={preview.kept} of={of} />
             </>
           )}
@@ -299,7 +318,7 @@ export default function ChangeDialog({
             </>
           )}
         </>
-      ) : choosing ? null : (
+      ) : choosing || blocked ? null : (
         <>
           <p>미리보기를 만들고 있습니다.</p>
           <Skeleton shape="text" />

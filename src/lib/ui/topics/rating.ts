@@ -100,7 +100,7 @@ const review = (p: Props) =>
 
 /* rating prompt: a card that asks once, at a good moment, and can be put off */
 const prompt = (p: Props, live?: boolean) =>
-  `<div ${attrs('rating-prompt', p)}${live ? ' data-ui="rating-prompt"' : ''} role="dialog" aria-label="평가 요청"><p class="ui-rating-prompt__head"><span>제출을 마쳤습니다</span>${live ? `<button type="button" class="ui-rating-prompt__close" aria-label="나중에">${icon('close')}</button>` : ''}</p><p class="ui-rating-prompt__title">이 도구가 쓸 만했나요?</p>${stars({ value: '0', size: 's', state: 'default' }, '도구 평가')}<p class="ui-rating-prompt__thanks" hidden>${icon('check')}고맙습니다. 다음 판에 반영합니다.</p></div>`;
+  `<div ${attrs('rating-prompt', p)}${live ? ' data-ui="rating-prompt"' : ''} role="dialog" aria-label="평가 요청"><p class="ui-rating-prompt__head"><span>제출을 마쳤습니다</span>${live ? `<button type="button" class="ui-rating-prompt__close" aria-label="나중에">${icon('close')}</button>` : ''}</p><p class="ui-rating-prompt__title">이 도구가 쓸 만했나요?</p>${stars({ value: '0', size: 's', state: 'default' }, '도구 평가')}<p class="ui-rating-prompt__thanks" hidden>${icon('check')}고맙습니다. 다음 버전에 반영합니다.</p></div>`;
 
 export const rating: Topic = {
   id: 'rating',
@@ -302,7 +302,7 @@ export const rating: Topic = {
       wide: true,
       render: (p) => reactions(p),
       stage: (p) =>
-        `<div class="demo-rating-note"><p><b>김설계</b> 1층 평면도 고친 판 올렸습니다.</p>${reactions(p)}</div>`,
+        `<div class="demo-rating-note"><p><b>김설계</b> 1층 평면도 고친 버전 올렸습니다.</p>${reactions(p)}</div>`,
     },
     {
       id: 'nps-scale',

@@ -84,7 +84,7 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 | A new file under a folder taken whole | comes with that folder unless the project made a file selection |
 | A new part | does not come by itself; `create_part` adds it. `get_project` (`preset.new_parts`) and a note of the preview name those the project does not have. One that the new version of a part in the project needs comes with it |
 | A file the project changed | stays; `kept` in the preview holds its difference from the preset's, which is shown and not written. Nothing is told when the preset did not change it since |
-| A value file in which the project changed values only | moves to the new version with the project's values put back in, those it added too. A value the preset changed as well is named in a note with both contents. A value the project deleted from such a file comes back |
+| A value file in which the project changed values only | moves to the new version with the project's values put back in, those it added too. A value the preset changed as well is named in a note with both contents. A value the project deleted from such a file comes back and a preview note names it |
 | A value file changed in more than its values | stays like any changed file; values the parts need and the project lacks go where a new value goes |
 | Values that came one by one into the project's own value file | one the project left as it came gets the preset's new content, under every theme; one it changed stays and is named; `tokens.ts` follows |
 | A file or part the preset dropped | goes, unless a file of the project's own still uses it or the project changed it: then it stays, is named, and is looked at again at the next update |
@@ -124,7 +124,7 @@ Where the values, parts and fonts are depends on how the project is laid out. Th
 - Writes to one project run one at a time, whether they come from the screen or an agent; a write that comes while another is running waits for it.
 - The program writes into the folder on the branch that is checked out. It does not create branches, commit, push or open pull requests: the person or the agent does that, in the way chosen for that change (ADR-003). Whether the program should do it itself: issue #55.
 - Uncommitted changes in the project do not stop a write; the preview says which of the files to be written have them.
-- The program keeps no undo of its own: a written change is undone with git. The one exception is a write of `create_values_from_code`, whose files the program holds as they were until it closes: 저장 전으로 되돌리기 ("화면 비교") writes them back through the change dialog, and is refused as stale when any of them changed since (user, 2026-12-15, #321).
+- Use git to undo a write, with two exceptions decided by the user: `create_values_from_code` (2026-12-15, #321) and `update_design_system` (2026-12-16, #345). Until the program closes, 저장 전으로 되돌리기 calls `undo_write` through the change dialog. It restores changed and deleted files, including the preset record, and removes files the write added. Any difference since the write, including a recreated or missing file, makes the undo stale.
 
 ## Building a design system back from code
 
@@ -187,7 +187,7 @@ The program's screen and its MCP server use the same API, served on this PC only
 | `create_design_system` | gives a project with no design system the web template's places, filled with a whole preset (`preset`) or empty without one | value files, parts, fonts, `design-system.json` |
 | `list_code_values` | the literal values in a project's code, near ones together, each with its use and a suggested name ("Building a design system back from code") | no |
 | `create_values_from_code` | puts chosen values in and changes the code to use them (`values`, `leave_out`, and `file` where "Where a new value goes" asks for it); gives a project with no design system one in the same change | value files, `tokens.ts`, the code files of the change |
-| `undo_write` | writes back the files of a write of `create_values_from_code` as they were before it (`write`) | the files of that write |
+| `undo_write` | writes back the files of a write of `create_values_from_code` or `update_design_system` as they were before it (`write`) | the files of that write |
 | `list_code_parts` | the components in a project's code outside its parts | no |
 | `get_figma_variables` | a project's values as Figma variables ("Figma") | no |
 | `get_ai_connection` | whether Claude Code and Codex are on this PC with the program's skill, and which linked projects name the program in their own files ("설정") | no |
@@ -258,8 +258,9 @@ Long previews keep the footer in view and summarize added and existing files bef
 | Making the preview | the dialog shows that the preview is being made; 프로젝트에 저장 is not offered yet |
 | Refused before a preview (`invalid_value`, `value_exists`, `part_exists`, `file_required`, `has_design_system`, `no_layout`) | the dialog does not open; the sentence shows at the field or action that caused it, with the next step where one is named (`value_exists`: change that value instead) |
 | `in_use` | no diff: the list of what uses the value or part. A value in the list opens it in 값, a part in 부품; a file is named with its path |
-| `older_version` | no diff: that the project's version of the preset is older, the files it is told by, and 새 판 받기; once that is written, the part is asked for again |
-| Files that stay (`kept`, 새 판 받기) | first, before the changed files: the project's own files that stay, with the words that they are not written; each opens with what differs from the preset's |
+| `older_version` | no diff: that the project's version of the preset is older, the files it is told by, and 프리셋 새 버전 받기; once that is written, the part is asked for again |
+| Preset update (`update_design_system`) | plain text before the files: 직접 고친 값과 파일은 그대로 남습니다. 손대지 않은 프리셋 파일이 바뀌어 화면 모양이 달라질 수 있습니다. Name any returning values here |
+| Files that stay (`kept`, 프리셋 새 버전 받기) | first, before the changed files: the project's own files that stay, with the words that they are not written; each opens with what differs from the preset's |
 | Writing | 프로젝트에 저장 shows that it is writing; a write to the same project that comes meanwhile, from the screen or an agent, waits for it ("Writing"), and a dialog whose write waits says so |
 | `preview_stale` | the files that changed since (the error names them), and 다시 미리보기; the old diff cannot be written |
 | `preview_unknown` (the dialog was left open past the 10 minutes a preview is held) | that the preview expired, with 다시 미리보기 |
@@ -289,7 +290,7 @@ The whole tree (전체) with nothing chosen.
 
 - **Leads:** the cards of 부품, each part by its own look, and under them the project's values (`get_project`, PRD **See**).
 - **Next, in the right column:** how many parts the project has, used and not used; its values by group, with their counts; its fonts.
-- **Small print:** the layout, the root, the value file, and the preset and version the design system came from. When the preset holds newer content (`preset.update`), it says so beside the version, names the parts that are new in it, and offers 새 판 받기 (`update_design_system`, through the change dialog, which shows what stays as the project's before what changes). An unknown version uses the same plain section as an available update, with an explanation and no action. When the program cannot read its presets' earlier versions (`preset_unreadable`), a tinted banner there says so and that the program has to be installed again.
+- **Small print:** the layout, the root, the value file, and the preset and version the design system came from. When the preset holds newer content (`preset.update`), it says so beside the version, names the parts that are new in it, and offers 프리셋 새 버전 받기 (`update_design_system`, through the change dialog, which shows what stays as the project's before what changes). After the update, the same section offers 저장 전으로 되돌리기 through the change dialog without a page comparison. An unknown version uses the same plain section as an available update, with an explanation and no action. When the program cannot read its presets' earlier versions (`preset_unreadable`), a tinted banner there says so and that the program has to be installed again.
 - **On press:** a card opens its part; a group opens 값 at that group's first value.
 - **No design system:** one way in is recommended, with its reason in a sentence, and the others stand under it, smaller (PRD **Build back**):
   - Leads: the recommended way and its button. When `list_code_values` finds values in styles, it is 넣을 값 고르기 (opens 코드에서 찾기), and the reason says over how many files the values lie; beside it, each kind's samples (the most used) and how many different ones were found. When no values are found, the reason specifies the search scope (files tracked by Git).
@@ -377,7 +378,7 @@ Not a screen of its own (ADR-008): its items are the cards of 부품, its name a
 
 - **Leads:** a table of every preview and write since the program started (`list_activity`), of every linked project, newest first: time, operation, what it was asked to change, where it came from (the screen, or an agent), project and its state (previewed, written, expired, stale, refused).
 - **On a phone** an entry is three lines: what was done and its state, what it changed, then the project, where it came from and the time.
-- **On press:** an entry shows its diff in the right column, with a sentence on what its state means. The activity spans all projects during this run. A stale preview is 다시 미리보기 필요 and a completed save is 저장됨. An agent's preview is shown here as it is made; the person does not confirm an agent's write on the screen ("Writing").
+- **On press:** an entry shows its diff in the right column, with a sentence on what its state means. A saved preset update offers 저장 전으로 되돌리기 here while held. The activity spans all projects during this run. A stale preview is 다시 미리보기 필요 and a completed save is 저장됨. An agent's preview is shown here as it is made; the person does not confirm an agent's write on the screen ("Writing").
 - **Empty:** nothing previewed or written since the program started.
 - **Left out:** anything from before the program started; the history of a project's files is in git.
 
@@ -410,7 +411,7 @@ Not a screen of its own (ADR-008): its items are the cards of 부품, its name a
 | `list_values` | 값 |
 | `create_value` | 값 |
 | `create_values_from_code` | 코드에서 찾기 |
-| `undo_write` | 화면 비교 |
+| `undo_write` | 화면 비교, 개요, 활동 |
 | `update_value` | 값 and 부품, through 변경 |
 | `delete_value` | 값 |
 | `list_parts` | 부품 |
@@ -419,7 +420,7 @@ Not a screen of its own (ADR-008): its items are the cards of 부품, its name a
 | `list_presets` | 개요 |
 | `get_preset` | 부품 |
 | `create_design_system` | 개요 (프리셋 보기, 프리셋 적용, 빈 디자인 시스템 만들기) |
-| `update_design_system` | 개요 (새 판 받기), and the next step when 부품 is refused with `older_version` |
+| `update_design_system` | 개요 (프리셋 새 버전 받기), and the next step when 부품 is refused with `older_version` |
 | `list_code_values` | 코드에서 찾기, 값 tab; 개요 of a project with no design system |
 | `list_code_parts` | 코드에서 찾기, 컴포넌트 tab |
 | `get_figma_variables` | Figma 변수 |

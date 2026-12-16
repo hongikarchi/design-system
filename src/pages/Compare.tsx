@@ -6,8 +6,8 @@ import { createPortal } from 'react-dom';
 import { Button } from '../components/button/Button';
 import { List, ListItem } from '../components/list/List';
 import { ProgressBar } from '../components/progress-bar/ProgressBar';
-import { steps } from '../lib/catalog/project-view';
-import { api, API_PATH, servesPages } from '../lib/program/api';
+import { undoAsk } from '../lib/catalog/project-view';
+import { API_PATH, servesPages } from '../lib/program/api';
 import { differences, snapshotOf, type Difference } from '../lib/program/compare';
 import type { CompareTarget } from '../lib/program/compare-target';
 import { ScreenHead, type ScreenProps } from './ProgramScreen';
@@ -134,12 +134,7 @@ export default function Compare({
   const failed = (pages ?? []).filter((p) => !p.found);
   const page = pages?.find((p) => p.path === chosen) ?? differ[0] ?? pages?.[0];
   const undo = () =>
-    void ask({
-      kind: 'write',
-      title: '저장 전으로 되돌리기',
-      action: 'undo',
-      ...steps(api.undo_write, { project: open.project.id, write: write.id }),
-    }).then(
+    void ask(undoAsk(open.project.id, write.id)).then(
       (did) => did && done(),
       () => {},
     );

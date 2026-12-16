@@ -144,7 +144,7 @@ export interface Note {
       left out; `placeholders_go`: the web template's placeholder values are taken away; `design_doc`: this document
       still says that no design system is set; `removed`: what the project took out, left
       out of a newer version; `dropped`: what a newer version of the preset no longer has and the project still uses, so
-      that it stays; `new_parts`: parts a newer version of the preset has that do not come by themselves; `fonts_twice`:
+      that it stays; `restored_values`: deleted declarations the update brings back; `new_parts`: parts a newer version of the preset has that do not come by themselves; `fonts_twice`:
       the lines of the project, as `file:line`, that each load the same fonts once this is written; `values_not_loaded`: files
       changed to use the values that no page of the change loads the value file for. */
   code:
@@ -159,6 +159,7 @@ export interface Note {
     | 'design_doc'
     | 'removed'
     | 'dropped'
+    | 'restored_values'
     | 'new_parts'
     | 'fonts_twice'
     | 'values_not_loaded';
@@ -445,7 +446,7 @@ export interface Operations {
     leave_out?: string[];
     file?: string;
   }>;
-  /** `write` is the id of a written entry of `create_values_from_code` in `list_activity`. */
+  /** `write` is the id of a written entry of `create_values_from_code` or `update_design_system` in `list_activity`. */
   undo_write: Write<{ project: string; write: string }>;
   list_code_parts(input: { project: string }): Promise<{ parts: CodePart[]; skipped: string[] }>;
   get_figma_variables(input: { project: string }): Promise<FigmaCollection[]>;

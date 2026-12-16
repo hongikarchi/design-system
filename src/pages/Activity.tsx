@@ -7,6 +7,7 @@ import { Button } from '../components/button/Button';
 import { FirstUseEmpty } from '../components/first-use-empty/FirstUseEmpty';
 import { Table, TableCell, TableHead, TableRow } from '../components/table/Table';
 import { Tag } from '../components/tag/Tag';
+import { undoAsk } from '../lib/catalog/project-view';
 import { api, type ActivityEntry, type OperationName } from '../lib/program/api';
 import { compareWrite, knownWrite } from '../lib/program/compare-target';
 import { getSession } from '../lib/program/session';
@@ -21,7 +22,7 @@ const operations: Partial<Record<OperationName, string>> = {
   create_part: '부품 추가',
   delete_part: '부품 지우기',
   create_design_system: '디자인 시스템 만들기',
-  update_design_system: '새 판 받기',
+  update_design_system: '프리셋 새 버전 받기',
   update_project_map: '디자인 파일 위치 저장',
   create_values_from_code: '코드에서 찾은 값 저장',
   connect_ai: 'AI 연결',
@@ -45,11 +46,23 @@ const clock = (iso: string) =>
   new Date(iso).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
 const nameOf = (id: string) => getSession().projects?.find((p) => p.id === id)?.name ?? id;
 
-export default function Activity({ aside, control }: ScreenProps) {
+export default function Activity({ aside, control, ask }: ScreenProps) {
   const { data, error, again } = useLoad(() => api.list_activity(), 'activity');
   const [chosen, setChosen] = useState<string>();
   useEffect(() => api.events((e) => e.kind !== 'changed' && again()), [again]);
   const entry = data?.find((e) => e.id === chosen) ?? data?.[0];
+  const update = entry?.operation === 'update_design_system' && entry.state === 'written';
+  const fromCode = entry?.operation === 'create_values_from_code' && entry.state === 'written';
+  const undone =
+    (update || fromCode) &&
+    data?.some(
+      (e) => e.operation === 'undo_write' && e.state === 'written' && e.subject === entry.id,
+    );
+  const subject = (e: ActivityEntry) => {
+    if (e.operation !== 'undo_write') return e.subject;
+    const original = data?.find((one) => one.id === e.subject);
+    return (original && operations[original.operation]) || '저장 전으로 되돌리기';
+  };
   return (
     <>
       <ScreenHead note="프로그램을 켠 뒤 모든 프로젝트에서 미리 보거나 저장한 기록입니다.">
@@ -88,7 +101,7 @@ export default function Activity({ aside, control }: ScreenProps) {
                   onClick={() => setChosen(e.id)}
                   {...(e === entry ? { 'aria-current': 'true' as const } : {})}
                 >
-                  <code>{e.subject}</code>
+                  <code>{subject(e)}</code>
                 </button>
               </TableCell>
               <TableCell>
@@ -111,14 +124,30 @@ export default function Activity({ aside, control }: ScreenProps) {
               <header className="insp__id">
                 <h2>{operations[entry.operation] ?? entry.operation}</h2>
                 <p className="insp__en">
-                  <span className="ui-mono">{entry.subject}</span>
+                  <span className="ui-mono">{subject(entry)}</span>
                 </p>
                 <p className="insp__use">
-                  {entry.operation === 'create_values_from_code' && entry.state === 'written'
-                    ? '프로젝트에 저장했습니다. 저장 전 모습은 프로그램을 끌 때까지 남아 있습니다.'
-                    : states[entry.state].say}
+                  {undone
+                    ? '저장 전으로 되돌렸습니다.'
+                    : update || fromCode
+                      ? '프로젝트에 저장했습니다. 저장 전 모습은 프로그램을 끌 때까지 남아 있습니다.'
+                      : states[entry.state].say}
                 </p>
-                {entry.operation === 'create_values_from_code' && entry.state === 'written' && (
+                {update && !undone && (
+                  <Button
+                    size="s"
+                    variant="secondary"
+                    onClick={() =>
+                      void ask({
+                        ...undoAsk(entry.project, entry.id),
+                        title: `저장 전으로 되돌리기 · ${nameOf(entry.project)}`,
+                      }).catch(() => {})
+                    }
+                  >
+                    저장 전으로 되돌리기
+                  </Button>
+                )}
+                {fromCode && !undone && (
                   <Button
                     size="s"
                     variant="secondary"

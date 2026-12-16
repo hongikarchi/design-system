@@ -8,9 +8,7 @@ import { key, plain } from './history.ts';
 function besideValues(file: string, text: string): string {
   const { declarations } = readCss(text, file);
   const edits = declarations.map(({ start, end }): Edit => ({ start, end, text: '' }));
-  let rest = withoutComments(applyEdits(text, edits))
-    .replace(/@import\s+'\/[^']*';/g, '') // the fonts' stylesheet, which the program adds
-    .replace(/\s+/g, ' ');
+  let rest = withoutComments(applyEdits(text, edits)).replace(/\s+/g, ' ');
   for (let before = ''; before !== rest;) {
     before = rest;
     rest = rest.replace(/[^{};]*\{\s*;?\s*\}/g, '');
@@ -34,6 +32,9 @@ export function mergeValues(
   next: string,
   elsewhere: (d: Declaration) => boolean,
 ): Merged | null {
+  // A deleted declaration can take its old comment with it. A new comment belongs to the project.
+  for (const [comment] of mine.matchAll(/\/\*[\s\S]*?\*\//g))
+    if (!base.includes(comment)) return null;
   if (besideValues(file, base) !== besideValues(file, mine)) return null;
   const was = new Map(readCss(base, file).declarations.map((d) => [key(d), plain(d.value)]));
   const now = new Map(readCss(next, file).declarations.map((d) => [key(d), d]));
@@ -59,5 +60,6 @@ export function mergeValues(
   }
   const text = applyEdits(next, [...edits.values()]);
   const target: ValueFile = { file, text, sheet: readCss(text, file) };
-  return { text: addRules(target, () => mine, [...added.values()]).text, kept };
+  const merged = addRules(target, () => mine, [...added.values()]);
+  return merged.left.length ? null : { text: merged.text, kept };
 }

@@ -249,7 +249,7 @@ export const scrollEffects: Topic = {
         frame(
           'top',
           '맨 위로 버튼',
-          `<div class="ui-back-to-top"><ul class="demo-sc__rows">${rows(sheets.concat(sheets.slice(0, 3).map(([t, m]): [string, string] => [t + ' (이전 판)', m])))}</ul><button type="button" class="ui-back-to-top__button" aria-label="맨 위로" hidden>${icon('arrow-up')}</button></div>`,
+          `<div class="ui-back-to-top"><ul class="demo-sc__rows">${rows(sheets.concat(sheets.slice(0, 3).map(([t, m]): [string, string] => [t + ' (이전 버전)', m])))}</ul><button type="button" class="ui-back-to-top__button" aria-label="맨 위로" hidden>${icon('arrow-up')}</button></div>`,
         ),
     },
     {

@@ -349,8 +349,12 @@ export const createValuesFromCode = defineWrite({
 export const undoWrite = defineWrite({
   name: 'undo_write',
   description:
-    'Writes back the files of a write of create_values_from_code as they were before it. Refused when any of them changed since (preview_stale). Call list_activity first for the id of the write.',
-  input: { write: z.string().describe('The id of the written entry of create_values_from_code.') },
+    'Writes back the files of a write of create_values_from_code or update_design_system as they were before it. Refused when any of them changed since (preview_stale). Call list_activity first for the id of the write.',
+  input: {
+    write: z
+      .string()
+      .describe('The id of the written entry of create_values_from_code or update_design_system.'),
+  },
   subject: (input) => input.write,
   plan: (open, input, { program }) =>
     program.writes.undoPlan(open.id, open.layout().root, input.write),

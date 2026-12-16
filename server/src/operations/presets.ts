@@ -67,7 +67,7 @@ export const createPart = defineWrite({
 export const updateDesignSystem = defineWrite({
   name: 'update_design_system',
   description:
-    "Brings a preset's version of now into a project that took an earlier one (get_project says so with `preset.update`): the files and values the project took and left as they came, all in one write. What the project changed stays, and `kept` shows how the preset's differs; parts it took out stay out. For file selections, needed_files names each new dependency and its user. Unrelated new parts are listed for create_part. The notes also name the lines that load the same fonts twice, for the project to take one out.",
+    "Brings a preset's version of now into a project that took an earlier one (get_project says so with `preset.update`): the files and values the project took and left as they came, all in one write. What the project changed stays, and `kept` shows how the preset's differs; parts it took out stay out. For file selections, needed_files names each new dependency and its user. Unrelated new parts are listed for create_part. restored_values names deleted values that return. The notes also name the lines that load the same fonts twice, for the project to take one out.",
   input: {
     preset,
     file: z
