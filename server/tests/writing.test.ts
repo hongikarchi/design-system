@@ -5,7 +5,17 @@ import { z } from 'zod';
 import type { Preview, ProgramEvent, Written } from '../../contracts/operations.ts';
 import { defineWrite, runOperation } from '../src/operations/registry.ts';
 import { HELD_FOR } from '../src/write/writes.ts';
-import { codeOf, git, makeProgram, makeProject, read, tempFolder, WEB, write } from './fixture.ts';
+import {
+  codeOf,
+  git,
+  linked,
+  makeProgram,
+  makeProject,
+  read,
+  tempFolder,
+  WEB,
+  write,
+} from './fixture.ts';
 
 /** A write that puts given texts into given files: what an operation is, at its smallest. */
 const put = defineWrite({
@@ -175,6 +185,33 @@ test('a write changes all its files or none', async () => {
   expect(fs.existsSync(path.join(root, 'src/components/new'))).toBe(false);
   expect(git(root, 'status', '--porcelain').trim()).toBe('');
   expect(program.writes.activity()[0]!.state).toBe('refused');
+});
+
+test('a built link prevents a deletion preview while an unused mapped part can be deleted', async () => {
+  const {
+    root,
+    read: ask,
+    preview,
+    commit,
+  } = linked({
+    'design-system.map.json': JSON.stringify({
+      lib: { 'src/lib/deck': 'deck', 'src/lib/unused': 'unused' },
+    }),
+    'src/lib/deck/page.css': '',
+    'src/lib/unused/old.css': '',
+    'src/page/index.html': '<link rel="stylesheet" href="../built/src/lib/deck/page.css">',
+  });
+  expect(await ask('list_parts')).toMatchObject([
+    { id: 'lib/deck', used_by: ['src/page/index.html'] },
+    { id: 'lib/unused', used_by: [] },
+  ]);
+  await expect(preview('delete_part', { part: 'lib/deck' })).rejects.toMatchObject({
+    code: 'in_use',
+    list: ['src/page/index.html'],
+  });
+  await commit('delete_part', { part: 'lib/unused' });
+  expect(fs.existsSync(path.join(root, 'src/lib/unused'))).toBe(false);
+  expect(read(root, 'src/lib/deck/page.css')).toBe('');
 });
 
 test('a file is deleted, with the folder it leaves empty', async () => {

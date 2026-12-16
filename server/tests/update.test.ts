@@ -3,6 +3,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import type { Note } from '../../contracts/operations.ts';
 import { git, read, write, codeOf, type Files } from './fixture.ts';
+import { sha } from '../src/preset/taking.ts';
 import { FRESH, PRESET, setUp } from './preset-fixture.ts';
 
 /** The preset's next version: the repository of the preset moves on by one commit. */
@@ -29,6 +30,101 @@ async function whole(files: Files = {}) {
   await all.commit('create_design_system', UPDATE);
   return all;
 }
+
+test('a mapped selection follows only the files it takes and their actual dependencies across updates', async () => {
+  const sheet = 'src/lib/ui/ui.css';
+  const own = 'src/lib/ui/cx.ts';
+  const base = 'src/lib/ui/base.css';
+  const icon = 'public/images/brand/new.png';
+  const bundle = 'public/lib/site.js';
+  const map = JSON.parse(PRESET['design-system.map.json'] as string);
+  map.public = { 'public/lib': 'lib' };
+  const mark = 'public/images/brand/mark.png';
+  const preset: Files = {
+    ...PRESET,
+    [sheet]: '.x { margin: var(--host); }',
+    'src/tokens/ui/unused.css': ':root { --host: 3px; --own: 0; }',
+    [bundle]: 'old',
+    'public/lib/other.js': 'unused',
+    'design-system.map.json': JSON.stringify(map),
+  };
+  const files = [sheet, own, VALUES, bundle, mark];
+  const selection = {
+    tokens: { [VALUES]: 'ui/values.css' },
+    lib: { [sheet]: 'ui/ui.css', [own]: 'ui/cx.ts' },
+    public: { [bundle]: 'lib/site.js' },
+    images: map.images,
+  };
+  const {
+    root,
+    presetRoot,
+    version,
+    read: ask,
+    commit,
+  } = setUp(
+    {
+      ...Object.fromEntries(files.map((file) => [file, preset[file]!])),
+      'design-system.map.json': JSON.stringify({
+        tokens: { 'src/tokens/ui': 'ui', 'src/theme.css': 'theme.css' },
+        lib: { 'src/lib/ui': 'ui' },
+        public: map.public,
+        images: map.images,
+      }),
+      'src/theme.css': ':root { --mine: 1; }',
+      'src/page/index.html': '<link href="../built/ui/ui.css">',
+    },
+    preset,
+  );
+  write(root, {
+    [own]: 'my helper',
+    'design-system.json': JSON.stringify({
+      version: 1,
+      source: { commit: version },
+      map: selection,
+      files: Object.fromEntries(
+        files.map((file) => [file, { from: file, sha256: sha(preset[file]!) }]),
+      ),
+    }),
+  });
+  release(presetRoot, {
+    [sheet]: "@import './base.css'; .x { margin: var(--host); --own: 1; }",
+    [base]: ".x { background: url('/images/brand/new.png'); }",
+    [icon]: Buffer.from([1, 2]),
+    'public/images/brand/unused.png': Buffer.from([3]),
+    [own]: "import './other';",
+    'src/lib/ui/other.ts': 'unneeded',
+    [bundle]: 'updated',
+    [VALUES]: next([['#121212', '#010101']]),
+  });
+  expect((await ask('get_project')).preset).toMatchObject({ id: 'small', update: true });
+  const { written, notes, kept } = await commit('update_design_system', UPDATE);
+  expect(written.sort()).toEqual([sheet, base, icon, bundle, VALUES, 'design-system.json'].sort());
+  expect(told(notes).needed_files).toEqual([`${base} (${sheet})`, `${icon} (${base})`]);
+  expect(kept?.map((file) => file.path)).toEqual([own]);
+  expect(read(root, own)).toBe('my helper');
+  const record = JSON.parse(read(root, 'design-system.json'));
+  expect(record.map.lib).toEqual({ ...selection.lib, [base]: 'ui/base.css' });
+  expect(record.map.tokens).toEqual(selection.tokens);
+  expect(record.map.public).toEqual(selection.public);
+  expect(Object.keys(record.files).sort()).toEqual([...files, base, icon].sort());
+  expect((await ask('get_project')).preset).toMatchObject({ update: false });
+  release(presetRoot, { 'src/lib/ui/later.css': '.unused {}', [bundle]: 'again' });
+  expect((await commit('update_design_system', UPDATE)).written.sort()).toEqual([
+    'design-system.json',
+    bundle,
+  ]);
+});
+
+test('a whole folder still receives a new file even when no other content changed', async () => {
+  const { presetRoot, read: ask, commit } = await whole();
+  const added = 'src/lib/ui/added.css';
+  release(presetRoot, { [added]: '.new {}' });
+  expect((await ask('get_project')).preset).toMatchObject({ update: true });
+  expect((await commit('update_design_system', UPDATE)).written.sort()).toEqual([
+    'design-system.json',
+    added,
+  ]);
+});
 
 test('every file the project left as it was moves to the new version together', async () => {
   const { root, presetRoot, version, read: ask, commit } = await whole();

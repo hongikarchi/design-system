@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import type { Part } from '../../contracts/operations.ts';
+import { readImports } from '../src/project/imports.ts';
 import { detectLayout } from '../src/project/layout.ts';
 import { readParts } from '../src/project/parts.ts';
 import { changedWith, readValueFiles, readValues } from '../src/project/values.ts';
@@ -73,6 +74,26 @@ test('a use is found however it is written', async () => {
   });
   const { button } = byId(await readParts(detectLayout(root)));
   expect(button!.used_by).toEqual([...Object.keys(uses), 'src/components/card/Card.tsx'].sort());
+});
+
+test('built addresses use the longest matching tail, with every match in doubt', async () => {
+  const files = {
+    'design-system.map.json': JSON.stringify({ lib: { 'src/lib': '.' } }),
+    'src/lib/cards/base.css': '',
+    'src/lib/tags/base.css': '',
+    'src/lib/icons/font.css': '',
+    'src/page/index.html': '<link href="../built/lib/cards/base.css?v=1">',
+    'src/page/theme.css': '@import "/assets/css/base.css#main";',
+    'scripts/build.ts': "copy('font.css'); copy('src/lib/tags/base.css');",
+  };
+  const root = makeProject(files);
+  const parts = byId(await readParts(detectLayout(root)));
+  expect(parts['lib/cards']!.used_by).toEqual(['src/page/index.html', 'src/page/theme.css']);
+  expect(parts['lib/tags']!.used_by).toEqual(['scripts/build.ts', 'src/page/theme.css']);
+  expect(parts['lib/icons']!.used_by).toEqual(['scripts/build.ts']);
+  const sure = readImports(root, Object.keys(files), { sure: true });
+  for (const file of ['src/page/index.html', 'src/page/theme.css', 'scripts/build.ts'])
+    expect(sure(file)).toEqual([]);
 });
 
 test('a mapped project: its own places, one part per destination folder', async () => {
