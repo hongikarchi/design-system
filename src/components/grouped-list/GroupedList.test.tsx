@@ -176,7 +176,7 @@ test('a head that does not fold is a plain heading, may hold a tag, and its grou
                 평면도<span className="ui-tag">승인</span>
               </>
             ),
-            note: '구조 검토를 마친 판',
+            note: '구조 검토를 마친 버전',
             'data-stage': 'done',
             expanded: false,
             rows: [{ id: 'a', title: '1층 평면도', meta: 'A-101' }],
@@ -188,7 +188,7 @@ test('a head that does not fold is a plain heading, may hold a tag, and its grou
   expect(html).toContain('data-fold="false"');
   expect(html).toContain('data-has-note="true"');
   expect(html).toContain(
-    '<section class="ui-grouped-list__group" data-stage="done"><h3><span class="ui-grouped-list__head">평면도<span class="ui-tag">승인</span><span class="ui-grouped-list__count"><span class="ui-vh"> 1개</span><span aria-hidden="true">1</span></span></span></h3><p class="ui-grouped-list__note" id="ID">구조 검토를 마친 판</p><div class="ui-grouped-list__rows">',
+    '<section class="ui-grouped-list__group" data-stage="done"><h3><span class="ui-grouped-list__head">평면도<span class="ui-tag">승인</span><span class="ui-grouped-list__count"><span class="ui-vh"> 1개</span><span aria-hidden="true">1</span></span></span></h3><p class="ui-grouped-list__note" id="ID">구조 검토를 마친 버전</p><div class="ui-grouped-list__rows">',
   );
   // nothing folds it, so it is open even when asked to start closed
   expect(html).not.toContain(' hidden=');
@@ -216,7 +216,7 @@ test('the catalogue cell is what React draws: a static head with a tag and a not
               평면도<Tag tone="ok">승인</Tag>
             </>
           ),
-          note: '구조 검토를 마친 판',
+          note: '구조 검토를 마친 버전',
           rows: [
             {
               id: 'a101',

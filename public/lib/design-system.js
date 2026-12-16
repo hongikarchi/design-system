@@ -5926,12 +5926,12 @@
 					warn: "alert",
 					danger: "x-circle"
 				}[p.type])}<p class="ui-banner__text"><b>${{
-					info: "새 판이 있습니다",
+					info: "새 버전이 있습니다",
 					success: "제출을 마쳤습니다",
 					warn: "마감이 하루 남았습니다",
 					danger: "저장하지 못했습니다"
 				}[p.type]}</b>${p["has-action"] === "true" ? `<button type="button" class="ui-banner__action" data-toast="${{
-					info: "새 판으로 바꿨습니다",
+					info: "새 버전으로 바꿨습니다",
 					success: "접수증을 엽니다",
 					warn: "남은 일을 엽니다",
 					danger: "다시 저장했습니다"
@@ -7838,7 +7838,7 @@
 				stage: () => `<div class="demo-ind-sort" data-ui="ind-sort"><div class="demo-ind-sort__head">${[
 					["name", "이름"],
 					["date", "날짜"],
-					["n", "판"]
+					["n", "버전"]
 				].map(([k, t], i) => `<button type="button" data-key="${k}" aria-sort="${i === 1 ? "descending" : "none"}">${t}${sort({ direction: i === 1 ? "descending" : "none" })}</button>`).join("")}</div><ul>${rows$1.slice().sort((a, b) => b[1].localeCompare(a[1])).map((r) => `<li><span>${r[0]}</span><span class="ui-mono">${r[1]}</span><span class="ui-mono">${r[2]}</span></li>`).join("")}</ul></div>`
 			},
 			{
@@ -11152,7 +11152,7 @@
 					return `<div class="demo-mi-list" data-ui="mi-pop mi-sort"><header class="demo-mi-bar"><b data-title>이름순</b><span class="demo-mi-gap"></span>${iconBtn("stairs", { size: "s" }, "정렬", id)}</header><ul>${files$1.slice().sort((a, b) => a[0].localeCompare(b[0], "ko")).map(([f, d, n]) => `<li data-name="${f}" data-date="${d}" data-n="${n}">${icon$21("file")}<span>${f}</span><i class="ui-mono">${d}</i></li>`).join("")}</ul>${menuPanel(id, "정렬", [
 						["name", "이름순"],
 						["date", "날짜순"],
-						["n", "판이 많은 순"]
+						["n", "버전이 많은 순"]
 					].map(([k, t], i) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="${i === 0}" data-key="${k}">${t}</button>`).join(""), " data-align=\"end\"")}</div>`;
 				}
 			},
@@ -12164,7 +12164,7 @@
 					"has-value": "true"
 				}, [["평면도", [["1층 평면도", "A-101"], ["2층 평면도", "A-102"]]]], {
 					heads: { 평면도: UI.tag("ok", "승인") },
-					notes: { 평면도: "구조 검토를 마친 판" },
+					notes: { 평면도: "구조 검토를 마친 버전" },
 					who: ["구조팀이 3일 전 고침, 기둥 위치를 옮기고 계단 폭을 넓힘", "설계팀이 오늘 고침"],
 					values: {
 						"1층 평면도": "24.6 MB",
@@ -12566,7 +12566,7 @@
 		value: "0",
 		size: "s",
 		state: "default"
-	}, "도구 평가")}<p class="ui-rating-prompt__thanks" hidden>${icon$19("check")}고맙습니다. 다음 판에 반영합니다.</p></div>`;
+	}, "도구 평가")}<p class="ui-rating-prompt__thanks" hidden>${icon$19("check")}고맙습니다. 다음 버전에 반영합니다.</p></div>`;
 	var rating = {
 		id: "rating",
 		ko: "평가",
@@ -12874,7 +12874,7 @@
 				],
 				wide: true,
 				render: (p) => reactions(p),
-				stage: (p) => `<div class="demo-rating-note"><p><b>김설계</b> 1층 평면도 고친 판 올렸습니다.</p>${reactions(p)}</div>`
+				stage: (p) => `<div class="demo-rating-note"><p><b>김설계</b> 1층 평면도 고친 버전 올렸습니다.</p>${reactions(p)}</div>`
 			},
 			{
 				id: "nps-scale",
@@ -23646,7 +23646,7 @@
 				diff: { "scroll-progress": "진행이 아니라 되돌아가기" },
 				tokens: [],
 				wide: true,
-				stage: () => frame("top", "맨 위로 버튼", `<div class="ui-back-to-top"><ul class="demo-sc__rows">${rows(sheets.concat(sheets.slice(0, 3).map(([t, m]) => [t + " (이전 판)", m])))}</ul><button type="button" class="ui-back-to-top__button" aria-label="맨 위로" hidden>${icon$3("arrow-up")}</button></div>`)
+				stage: () => frame("top", "맨 위로 버튼", `<div class="ui-back-to-top"><ul class="demo-sc__rows">${rows(sheets.concat(sheets.slice(0, 3).map(([t, m]) => [t + " (이전 버전)", m])))}</ul><button type="button" class="ui-back-to-top__button" aria-label="맨 위로" hidden>${icon$3("arrow-up")}</button></div>`)
 			},
 			{
 				id: "scroll-scrub",

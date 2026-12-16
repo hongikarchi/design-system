@@ -806,7 +806,7 @@ await ok(
 );
 page = await at('project=office-site', 'newer');
 await ok(
-  async () => (await page.locator('#insp').innerText()).includes('프리셋에 새 판이 있습니다'),
+  async () => (await page.locator('#insp').innerText()).includes('프리셋에 새 버전이 있습니다'),
   '개요 says that the preset has a newer version',
 );
 await ok(
@@ -815,20 +815,22 @@ await ok(
 );
 await pick(page, 'link');
 await page.click('#props [data-part-add]');
-await dialog(page).getByRole('button', { name: '새 판 받기' }).waitFor();
+await dialog(page).getByRole('button', { name: '프리셋 새 버전 받기' }).waitFor();
 await ok(
   async () =>
     (await dialog(page).innerText()).includes('src/lib/ui/ui.css') &&
     (await page.locator('[data-write]').count()) === 0,
   'a part that needs the newer version is not added, and the dialog leads to it',
 );
-await dialog(page).getByRole('button', { name: '새 판 받기' }).click();
+await dialog(page).getByRole('button', { name: '프리셋 새 버전 받기' }).click();
 await page.locator('[data-kept]').waitFor();
 const bringing = await dialog(page).innerText();
 await ok(
   bringing.indexOf('그대로 두는 파일 1') > 0 &&
     bringing.indexOf('그대로 두는 파일 1') < bringing.indexOf('바뀌는 파일 3') &&
-    bringing.includes('덮어쓰지 않습니다') &&
+    bringing.includes(
+      '직접 고친 값과 파일은 그대로 남습니다. 손대지 않은 프리셋 파일이 바뀌어 화면 모양이 달라질 수 있습니다.',
+    ) &&
     !bringing.includes('padded = true'),
   "what stays the project's own comes first, folded, and is said not to be written",
 );

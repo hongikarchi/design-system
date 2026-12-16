@@ -31,6 +31,7 @@ import {
   groups as valueGroups,
   openProject as readProject,
   partOf,
+  presetUpdates,
   refOf,
   seen,
   startSession,
@@ -50,6 +51,7 @@ import {
   partHTML,
   screens,
   steps,
+  undoAsk,
   usedByHTML,
   valueHTML,
   type Ask,
@@ -1766,11 +1768,12 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     return ask(
       {
         kind: 'write',
-        title: `프리셋의 새 판 받기${preset.name ? ': ' + preset.name : ''}`,
+        action: 'update',
+        title: `프리셋 새 버전 받기${preset.name ? ': ' + preset.name : ''}`,
         takesFile: true,
         ...steps(api.update_design_system, { project: state.project!, preset: preset.id }),
       },
-      '#projMenu [aria-haspopup]',
+      '[data-preset-undo]',
     );
   };
   const askPart = (add: boolean): Promise<boolean> | undefined => {
@@ -2032,6 +2035,11 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       if (t.closest('.rail__b[data-pane-go="tree"]') && state.screen) openScreen(null);
       if (t.closest('[data-preview]')) return void askValues();
       if (t.closest('[data-preset-update]')) return void askUpdate();
+      if (t.closest('[data-preset-undo]') && state.project) {
+        const write = presetUpdates.get(state.project);
+        if (write) void ask(undoAsk(state.project, write), '[data-preset-update]');
+        return;
+      }
       if (t.closest('[data-part-add]')) return void askPart(true);
       if (t.closest('[data-part-delete]')) return void askPart(false);
       if (t.closest('[data-value-add]')) return void askAddValue();

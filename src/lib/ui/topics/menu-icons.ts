@@ -282,7 +282,7 @@ export const menuIcons: Topic = {
           [
             ['name', '이름순'],
             ['date', '날짜순'],
-            ['n', '판이 많은 순'],
+            ['n', '버전이 많은 순'],
           ]
             .map(
               ([k, t], i) =>

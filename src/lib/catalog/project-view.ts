@@ -2,13 +2,23 @@
    project chooser, the overview, a value's panel, a part's place in the project. Strings only; catalog.ts places them
    and answers the presses. What is true of the project comes from src/lib/program/session.ts. */
 import { UI, type Item } from '../ui/ui';
-import type { Group, Part, Preview, Project, ValueFromCode, Write, Written } from '../program/api';
+import {
+  api,
+  type Group,
+  type Part,
+  type Preview,
+  type Project,
+  type ValueFromCode,
+  type Write,
+  type Written,
+} from '../program/api';
 import {
   changesWith,
   getSession,
   groups,
   layoutNames,
   partOf,
+  presetUpdates,
   refOf,
   valueOf,
 } from '../program/session';
@@ -30,7 +40,8 @@ export interface WriteAsk {
   kind: 'write';
   title: string;
   danger?: boolean;
-  action?: 'undo' | 'save' | 'part';
+  action?: 'undo' | 'save' | 'part' | 'update';
+  project?: string;
   /** Whether the operation can be told which value file to write into, when the project has several. */
   takesFile?: boolean;
   /** The way on when the project has an older version of the preset (`older_version`): brings the newer one. */
@@ -73,6 +84,14 @@ export const steps = <Input>(operation: Write<Input>, input: Input) => ({
   preview: (file?: string) => operation({ ...input, ...(file && { file }), dry_run: true }),
   write: (preview: string, file?: string) =>
     operation({ ...input, ...(file && { file }), preview }),
+});
+
+export const undoAsk = (project: string, write: string): WriteAsk => ({
+  kind: 'write',
+  title: '저장 전으로 되돌리기',
+  action: 'undo',
+  project,
+  ...steps(api.undo_write, { project, write }),
 });
 
 const { esc, icon } = UI;
@@ -144,7 +163,7 @@ const newPartsLine = (ids: string[]): string => {
   const named = ids.slice(0, 6).map((id) => UI.items.get(id)?.ko ?? id);
   const more = ids.length - named.length;
   return ids.length
-    ? `<p class="proj__line" data-new-parts>새 부품 ${ids.length}개: ${esc(named.join(', '))}${more ? ` 외 ${more}개` : ''}. 새 판을 받은 뒤 카드를 골라 추가합니다.</p>`
+    ? `<p class="proj__line" data-new-parts>새 부품 ${ids.length}개: ${esc(named.join(', '))}${more ? ` 외 ${more}개` : ''}. 새 버전을 받은 뒤 카드를 골라 추가합니다.</p>`
     : '';
 };
 
@@ -194,7 +213,7 @@ export function overviewHTML(): string {
     ${
       preset?.problem?.code === 'preset_version_unknown'
         ? block(
-            '새 판이 있는지 알 수 없습니다',
+            '새 버전이 있는지 알 수 없습니다',
             null,
             `<p class="proj__line">${wordsOf(preset.problem)}</p>`,
           )
@@ -205,11 +224,17 @@ export function overviewHTML(): string {
     ${
       preset?.update && preset.id
         ? block(
-            '프리셋에 새 판이 있습니다',
+            '프리셋에 새 버전이 있습니다',
             null,
-            `${newPartsLine(preset.new_parts)}<div class="proj__acts">${button('data-preset-update', { label: '새 판 받기' })}</div>`,
+            `${newPartsLine(preset.new_parts)}<div class="proj__acts">${button('data-preset-update', { label: '프리셋 새 버전 받기' })}</div>`,
           )
-        : ''
+        : preset && presetUpdates.has(project.id)
+          ? block(
+              '프리셋 새 버전을 받았습니다',
+              null,
+              `<div class="proj__acts">${button('data-preset-undo', { label: '저장 전으로 되돌리기' })}</div>`,
+            )
+          : ''
     }
     ${block(
       '부품',

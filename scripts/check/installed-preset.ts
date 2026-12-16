@@ -1,4 +1,4 @@
-// 새 판 받기 through the program's own server as it lies on a person's computer: after the installer, after an update of
+// 프리셋 새 버전 받기 through the program's own server as it lies on a person's computer: after the installer, after an update of
 // the program, out of the zip or off the disk image. A project that took the office preset at an earlier version, with one
 // value of its own, has to be told what is new and be brought up to date. (A build folder passing says nothing of these:
 // an installer left out an empty folder, and no installed copy could read its preset's history, issue #284.)

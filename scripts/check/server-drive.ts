@@ -383,7 +383,9 @@ try {
   await shot('update');
   const bringing = await dialog.innerText();
   await ok(
-    bringing.includes(TEST) && bringing.includes("// the project's own test"),
+    bringing.includes('직접 고친 값과 파일은 그대로 남습니다.') &&
+      bringing.includes(TEST) &&
+      bringing.includes("// the project's own test"),
     'a newer version: the file changed here is shown first, as one that stays',
   );
   await dialog.locator('[data-write]').click();
@@ -394,7 +396,14 @@ try {
     'written: the older file is the new one, and the one changed here is as it was',
   );
   await p.waitForFunction(`!document.querySelector('[data-preset-update]')`);
-  await ok(true, 'and there is nothing left to bring');
+  await p.locator('[data-preset-undo]').click();
+  await dialog.locator('[data-write]').waitFor();
+  await ok(
+    (await dialog.innerText()).includes('이전 상태로 되돌리기'),
+    'the overview offers undo through the change dialog',
+  );
+  await dialog.getByRole('button', { name: '취소' }).click();
+  await dialog.waitFor({ state: 'detached' });
 
   // the activity
   await p.click('[data-screen-go="activity"]');
@@ -403,6 +412,24 @@ try {
   await ok(
     async () => (await p.locator('.screen tbody').innerText()).includes('--color-accent'),
     'the activity lists the write',
+  );
+
+  await p
+    .locator('.screen tbody tr')
+    .filter({ hasText: '프리셋 새 버전 받기' })
+    .filter({ hasText: '저장됨' })
+    .first()
+    .click();
+  await p.locator('.insp--screen').getByRole('button', { name: '저장 전으로 되돌리기' }).click();
+  await ok(
+    (await dialog.innerText()).includes('저장 전으로 되돌리기'),
+    'the activity opens the undo dialog',
+  );
+  await dialog.locator('[data-write]').click();
+  await dialog.waitFor({ state: 'detached' });
+  await ok(
+    fs.readFileSync(path.join(root, LINK), 'utf8') === '// an older one\n',
+    '활동 undoes the update',
   );
 
   // unlink
@@ -416,7 +443,7 @@ try {
   await ok(!errors.length, 'no error on the page: ' + errors.join('; '));
 } catch (error) {
   await ok(false, String(error).slice(0, 400));
-  // what the screen showed and what the server says at that moment: 새 판 받기 once did not come, and left no trace
+  // what the screen showed and what the server says at that moment: 프리셋 새 버전 받기 once did not come, and left no trace
   const now = b.contexts()[0]?.pages()[0];
   const answer = now?.evaluate(`(async () => {
     const ask = (name, input) => fetch('/api/v1/' + name, { method: 'POST',

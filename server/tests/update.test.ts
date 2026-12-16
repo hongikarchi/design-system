@@ -227,6 +227,43 @@ test('values the project re-pointed stay in the new version of their file', asyn
   expect(read(root, VALUES)).toContain('--raw-paper: #eeeeee;');
 });
 
+test('the preview names deleted values that return, apart from new and dropped values', async () => {
+  const { root, presetRoot, commit, preview } = await whole();
+  await commit('delete_value', { name: '--color-unused' });
+  const dark = 'src/tokens/ui/dark.css';
+  write(root, {
+    [VALUES]: read(root, VALUES).replace('  --line-thin: 0.30;\n', ''),
+    [dark]: read(root, dark).replace('  --color-ink: var(--raw-paper);\n', ''),
+  });
+  release(presetRoot, {
+    [VALUES]: next([
+      ['  --line-thin: 0.30;', '  --space-new: 4px;'],
+      ['#ff0000', '#0000ff'],
+    ]),
+  });
+  const { notes } = await preview('update_design_system', UPDATE);
+  expect(told(notes).restored_values?.sort()).toEqual(['--color-ink', '--color-unused']);
+  expect(read(root, VALUES)).not.toContain('--color-unused');
+  await commit('update_design_system', UPDATE);
+  expect(read(root, VALUES)).toContain('--color-unused: #0000ff;');
+  expect(read(root, dark)).toContain('--color-ink: var(--raw-paper);');
+});
+
+test.each([
+  "@import '/local.css';",
+  '/* Keep this note. */',
+  '@media print { :root { --color-ink: black; } }',
+])('a project addition stays in its value file: %s', async (addition) => {
+  const { root, presetRoot, commit, read: ask } = await whole();
+  const mine = addition + '\n' + read(root, VALUES);
+  write(root, { [VALUES]: mine });
+  release(presetRoot, { [VALUES]: next([['#121212', '#000000']]) });
+  const { notes } = await commit('update_design_system', UPDATE);
+  expect(told(notes).kept).toEqual([VALUES]);
+  expect(read(root, VALUES)).toBe(mine);
+  expect((await ask('get_project')).preset).toMatchObject({ update: false });
+});
+
 test('a value file changed beyond its values stays whole, and the parts get the values they lack', async () => {
   const { root, presetRoot, commit } = await whole();
   const mine = read(root, VALUES) + '.own { color: red; }\n';
@@ -471,4 +508,48 @@ test('a value file an update left whole for want of the old version is offered a
   expect(read(root, VALUES)).toContain('--raw-ink: #2f5aa8;');
   expect(read(root, VALUES)).toContain('--raw-paper: #ffffff;');
   expect(await ask('get_project')).toMatchObject({ preset: { update: false } });
+});
+
+test('undo restores a preset update byte for byte and refuses intervening edits', async () => {
+  const { root, presetRoot, commit, preview, call, id, program } = await whole();
+  const gone = 'src/lib/ui/old.css';
+  const added = 'src/lib/ui/new.css';
+  const sheet = 'src/lib/ui/ui.css';
+  const record = 'design-system.json';
+  release(presetRoot, { [gone]: '.old {}' });
+  await commit('update_design_system', UPDATE);
+  const original = read(root, record);
+  const before = read(root, sheet);
+  release(presetRoot, { [sheet]: '.changed {}', [added]: '.new {}' }, [gone]);
+  const { preview: writeId } = await commit('update_design_system', UPDATE);
+  const input = { write: writeId };
+  expect(has(root, gone)).toBe(false);
+  expect(read(root, added)).toBe('.new {}');
+  expect(read(root, sheet)).toBe('.changed {}');
+  expect(read(root, record)).not.toBe(original);
+  expect(() => program.writes.before(id, writeId, sheet)).toThrow();
+  const undo = await preview('undo_write', input);
+  expect(Object.fromEntries(undo.files.map((f) => [f.path, f.change]))).toEqual({
+    [record]: 'changed',
+    [sheet]: 'changed',
+    [added]: 'deleted',
+    [gone]: 'added',
+  });
+  write(root, { [added]: 'my edit' });
+  expect(
+    await codeOf(() => call('undo_write', { project: id, ...input, preview: undo.preview })),
+  ).toBe('preview_stale');
+  expect(await codeOf(() => preview('undo_write', input))).toBe('preview_stale');
+  expect(read(root, added)).toBe('my edit');
+  expect(read(root, sheet)).toBe('.changed {}');
+  expect(has(root, gone)).toBe(false);
+  write(root, { [added]: '.new {}', [gone]: 'recreated' });
+  expect(await codeOf(() => preview('undo_write', input))).toBe('preview_stale');
+  fs.unlinkSync(path.join(root, gone));
+  await commit('undo_write', input);
+  expect(read(root, record)).toBe(original);
+  expect(read(root, sheet)).toBe(before);
+  expect(read(root, gone)).toBe('.old {}');
+  expect(has(root, added)).toBe(false);
+  expect(await codeOf(() => preview('undo_write', input))).toBe('preview_unknown');
 });

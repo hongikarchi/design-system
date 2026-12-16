@@ -22,5 +22,5 @@ Status: accepted, 2026-12-14 (the user, issue #238); amended the same day (the u
 ## Consequences
 
 - `AGENTS.md`, `docs/DESIGN.md` and `docs/ui.md` state the base and point here.
-- The values of the UI system no longer equal the office application's; a project that brought the preset before takes the new values with the preset's next version (the program's 새 판 받기), and its screens grow: body 13 to 14, controls 30 to 36, rows to 40.
+- The values of the UI system no longer equal the office application's; a project that brought the preset before takes the new values with the preset's next version (the program's 프리셋 새 버전 받기), and its screens grow: body 13 to 14, controls 30 to 36, rows to 40.
 - Which tools were tried and what each found is on issues #238 and #251. The parts are redrawn in groups; until a part is redrawn it wears the new values on its old anatomy.

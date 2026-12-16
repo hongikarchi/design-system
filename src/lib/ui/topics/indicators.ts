@@ -409,7 +409,7 @@ export const indicators: Topic = {
         `<div class="demo-ind-sort" data-ui="ind-sort"><div class="demo-ind-sort__head">${[
           ['name', '이름'],
           ['date', '날짜'],
-          ['n', '판'],
+          ['n', '버전'],
         ]
           .map(
             ([k, t], i) =>

@@ -175,7 +175,7 @@ How an existing part is redrawn in the look above, or a new one is added. Why an
    component and that component's test together, then write the exports again (`## Checks`).
 4. Shoot it again, look at the pairs in both themes, and run the checks below.
 5. Show before and after; what the user does not pick is taken out.
-6. Once a group is merged, bring it into a real project's copy with the program's own 새 판 받기 and look at that
+6. Once a group is merged, bring it into a real project's copy with the program's own 프리셋 새 버전 받기 and look at that
    project's screens at 1440 and 390: faults of a part show there that its cell does not show.
 
 **Rules a redrawn part keeps**

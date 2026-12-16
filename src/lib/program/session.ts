@@ -36,6 +36,9 @@ export interface Session {
   problem: { projects?: ApiError; preset?: ApiError };
 }
 
+/** The most recent preset update seen in this window, by project. Earlier writes remain in 활동. */
+export const presetUpdates = new Map<string, string>();
+
 let session: Session = { projects: null, preset: null, open: null, ai: null, problem: {} };
 const listeners = new Set<() => void>();
 const set = (next: Partial<Session>) => {
@@ -146,6 +149,11 @@ export function seen(): void {
 export const follow = (notice: (event: ProgramEvent) => void) =>
   api.events(
     (e) => {
+      if (e.kind === 'written') {
+        if (e.entry.operation === 'update_design_system') presetUpdates.set(e.project, e.entry.id);
+        if (e.entry.operation === 'undo_write' && presetUpdates.get(e.project) === e.entry.subject)
+          presetUpdates.delete(e.project);
+      }
       if (e.kind === 'changed' && e.project === session.open?.project.id)
         /* a write of the screen may be another window's: it is read, and not marked */
         void readAgain(e.source === 'screen' ? [] : e.names);
@@ -154,8 +162,10 @@ export const follow = (notice: (event: ProgramEvent) => void) =>
       notice(e);
     },
     (reached) => {
-      if (reached) void startSession().then(() => readAgain());
-      else void api.ai_access().then((ai) => set({ ai }));
+      if (reached) {
+        presetUpdates.clear();
+        void startSession().then(() => readAgain());
+      } else void api.ai_access().then((ai) => set({ ai }));
     },
   );
 
