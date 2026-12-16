@@ -87,7 +87,10 @@ test('a project at a glance, and unlinked without a change in its folder', async
       { name: 'Mono', path: 'public/fonts/Mono.ttf' },
       { name: 'inter', path: 'public/fonts/inter' },
     ],
-    preset: { version: 'abc' },
+    preset: {
+      version: 'abc',
+      problem: { code: 'preset_version_unknown', list: ['abc'] },
+    },
     map: null,
   });
   expect(await ask('delete_project')).toBeNull();

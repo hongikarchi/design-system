@@ -74,15 +74,18 @@ export async function needHistory(preset: PresetFolder): Promise<void> {
   readable.add(preset.root);
 }
 
-/** The preset whose history has a version, or null. */
+/** A source without a preset id is identified by its commit alone. */
 export async function presetOf(
   presets: PresetFolder[],
   version: string,
+  id?: string,
 ): Promise<PresetFolder | null> {
-  for (const preset of presets) await needHistory(preset);
-  for (const preset of presets)
+  for (const preset of presets) {
+    if (id && preset.id !== id) continue;
+    await needHistory(preset);
     if ((await versionOf(preset)) === version || (await hasCommit(preset.root, version)))
       return preset;
+  }
   return null;
 }
 

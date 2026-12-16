@@ -51,7 +51,7 @@ export const createProject = defineOperation({
 export const getProject = defineOperation({
   name: 'get_project',
   description:
-    "Reads a project's design system at a glance: its layout, how many values each group has, its parts, its fonts, the preset version it came from and its map.",
+    "Reads a project's design system at a glance: its layout, how many values each group has, its parts, its fonts, the preset version it came from and its map. Check preset.problem before preset.update: a version outside the installed history cannot be compared.",
   input: { project },
   run: async ({ program }, input) => {
     const open = await openProject(program.projects, input.project);
@@ -61,18 +61,30 @@ export const getProject = defineOperation({
     const places =
       layout.layout === 'web' ? [WEB_PLACES.fonts] : Object.keys(layout.map?.fonts ?? {});
     const count = (group: Group): number => values.filter((v) => v.group === group).length;
-    const record = readJson(open.root, RECORD_FILE) as { source?: { commit?: unknown } } | null;
+    const record = readJson(open.root, RECORD_FILE) as {
+      source?: { commit?: unknown; preset?: string };
+    } | null;
     const version = record?.source?.commit;
     let problem: ApiErrorBody | undefined;
     const from =
       typeof version === 'string'
-        ? await presetOf(program.presets, version).catch((error: unknown) => {
-            if (!(error instanceof ApiError && error.code === 'preset_unreadable')) throw error;
-            // the rest of the project is read all the same
-            problem = errorBody(error);
-            return null;
-          })
+        ? await presetOf(program.presets, version, record?.source?.preset).catch(
+            (error: unknown) => {
+              if (!(error instanceof ApiError && error.code === 'preset_unreadable')) throw error;
+              // the rest of the project is read all the same
+              problem = errorBody(error);
+              return null;
+            },
+          )
         : null;
+    if (typeof version === 'string' && !from && !problem)
+      problem = errorBody(
+        refuse(
+          'preset_version_unknown',
+          'The recorded commit is not in the installed preset history. The program cannot tell whether an update is available.',
+          [version],
+        ),
+      );
     const preset = from && openPreset(from);
     const update = preset !== null && (await isBehind(open.root, preset));
     return {

@@ -78,9 +78,11 @@ export function packPreset(source: string, folder: string): { version: string; v
         map,
         Object.keys((JSON.parse(from(['cat-file', 'blob', map])) as DesignMap).tokens ?? {}),
       );
-  const held = commits.flatMap((commit, i) =>
-    maps[i] ? [{ commit, map: maps[i], values: valuesOf.get(maps[i])! }] : [],
-  );
+  // Projects could select files before the first map. Keep those commit ids with an empty tree.
+  const held = commits.map((commit, i) => {
+    const map = maps[i];
+    return { commit, map, values: map ? valuesOf.get(map)! : [] };
+  });
   const places = objects(
     held.flatMap(({ commit, values }) => values.map((one) => `${commit}:${one}`)),
   );

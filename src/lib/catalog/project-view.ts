@@ -192,9 +192,15 @@ export function overviewHTML(): string {
   return `<div class="proj__view" data-level="overview"><h2 class="insp__level">개요</h2>
     <dl class="spec">${facts.map(([k, v, mono]) => `<dt>${k}</dt><dd${mono ? ' class="ui-mono"' : ''}>${esc(v)}</dd>`).join('')}</dl></div>
     ${
-      preset?.problem
-        ? `<div class="proj__view">${failure('프로그램을 다시 설치해야 합니다', wordsOf(preset.problem))}</div>`
-        : ''
+      preset?.problem?.code === 'preset_version_unknown'
+        ? block(
+            '새 판이 있는지 알 수 없습니다',
+            null,
+            `<p class="proj__line">${wordsOf(preset.problem)}</p>`,
+          )
+        : preset?.problem
+          ? `<div class="proj__view">${failure('프로그램을 다시 설치해야 합니다', wordsOf(preset.problem))}</div>`
+          : ''
     }
     ${
       preset?.update && preset.id

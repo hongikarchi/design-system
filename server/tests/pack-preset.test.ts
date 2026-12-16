@@ -32,7 +32,9 @@ function release(files: Record<string, string>, message: string): string {
 test('a packed preset tells what its versions held, and nothing of who made them or what else lay there', async () => {
   fs.mkdirSync(source);
   git(source, 'init', '-q', '-b', 'main');
-  const before = release({ 'src/tokens/ui/a.css': ':root { --a: 0; }\n' }, 'before the map');
+  const file = 'src/tokens/ui/a.css';
+  const original = ':root { --a: 0; }\n';
+  const before = release({ [file]: original }, 'before the map');
   const map = { tokens: { 'src/tokens/ui': 'ui' }, components: { 'src/components/link': 'link' } };
   const old = ':root { --a: 1; }\n';
   const first = release(
@@ -51,7 +53,7 @@ test('a packed preset tells what its versions held, and nothing of who made them
   );
 
   fs.mkdirSync(packed);
-  expect(packPreset(source, packed)).toEqual({ version: last, versions: 2 });
+  expect(packPreset(source, packed)).toEqual({ version: last, versions: 3 });
 
   // as an installer lays it down: the files, and no folder that holds none
   const empty = fs
@@ -64,7 +66,29 @@ test('a packed preset tells what its versions held, and nothing of who made them
   const preset = { id: 'one', name: 'One', root: packed };
   expect(await versionOf(preset)).toBe(last);
   expect(await presetOf([preset], first)).toBe(preset);
-  expect(await presetOf([preset], before)).toBeNull();
+  expect(await presetOf([preset], before)).toBe(preset);
+  expect(await presetOf([preset], first, 'another')).toBeNull();
+  // A project with a mapping of its own could take files before the preset had a map.
+  const { program, read } = linked({
+    [file]: original,
+    'design-system.map.json': JSON.stringify({ tokens: map.tokens }),
+    'design-system.json': JSON.stringify({
+      version: 1,
+      source: { commit: before },
+      map: { tokens: { [file]: 'ui/a.css' } },
+      files: {
+        [file]: { from: file, sha256: createHash('sha256').update(original).digest('hex') },
+      },
+    }),
+  });
+  program.presets = [preset];
+  expect((await read('get_project')).preset).toEqual({
+    id: 'one',
+    name: 'One',
+    version: before,
+    update: true,
+    new_parts: [],
+  });
   expect((await valuesAt(preset, first))?.texts.get('src/tokens/ui/a.css')).toBe(old);
   const sha256 = createHash('sha256').update(old).digest('hex');
   expect(await contentOfOld(preset, first, { from: 'src/tokens/ui/a.css', sha256 })).toBe(old);

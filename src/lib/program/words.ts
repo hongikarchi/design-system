@@ -40,6 +40,7 @@ const said: Record<Exclude<ErrorCode, 'invalid_value'>, string> = {
     '프로젝트가 가져간 프리셋이 옛 판이라 이 부품과 맞지 않습니다. 새 판을 먼저 받으세요.',
   preset_unreadable:
     '프로그램에 들어 있는 프리셋의 지난 판을 읽을 수 없어, 새 판이 있는지 알 수 없습니다. 프로그램을 다시 설치해 주세요.',
+  preset_version_unknown: '프로젝트가 가져온 판이 이 프로그램의 프리셋 기록에 없습니다.',
   not_from_preset: '프리셋에서 가져온 것이 없는 프로젝트입니다.',
   preview_required: '먼저 미리보기를 만들어야 합니다.',
   preview_unknown: '미리보기가 지났습니다.',
@@ -64,6 +65,7 @@ const notes: Record<Note['code'], string> = {
   not_in_git: 'git이 기억하지 않는 파일이라 지우면 되돌릴 수 없습니다',
   kept: '이름은 같고 내용이 달라 프로젝트의 것을 그대로 둡니다',
   comes_with: '이 부품에 필요해 함께 들어옵니다',
+  needed_files: '새 판에 필요한 파일도 함께 가져옵니다. 괄호 안은 이 파일을 쓰는 곳입니다',
   link_fonts: '페이지가 이 글꼴 파일을 아직 불러오지 않습니다. HTML에 넣으세요',
   not_brought: '조건(화면 폭 같은)에 따라 달라지는 부분은 가져오지 않는 값',
   placeholders_go:

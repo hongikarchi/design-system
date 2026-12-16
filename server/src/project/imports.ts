@@ -24,7 +24,7 @@ const SUFFIXES = [
 ].concat(['ts', 'tsx', 'js', 'jsx', 'mjs', 'css', 'scss'].map((ending) => `/index.${ending}`));
 
 /** The addresses a script, a stylesheet or a page loads. */
-function addresses(file: string, text: string): string[] {
+function addresses(file: string, text: string, sure: boolean): string[] {
   const all = (...patterns: RegExp[]): string[] =>
     patterns.flatMap((re) => [...text.matchAll(re)].map((m) => m[1]!));
   const css = [
@@ -42,6 +42,8 @@ function addresses(file: string, text: string): string[] {
     /\bnew URL\(\s*['"`]([^'"`\n]+)['"`]\s*,\s*import\.meta\.url/g,
     /\bvi\.mock\(\s*['"`]([^'"`\n]+)['"`]/g,
     /\b(?:src|href)\s*=\s*["']([^"'\n]+)["']/g,
+    // A build script may only name the file it copies, without importing it.
+    ...(sure ? [] : [/['"`]([^'"`\n?#]+\.\w+)(?:[?#][^'"`\n]*)?['"`]/g]),
     ...(/\.(vue|svelte|html?)$/i.test(file) ? css : []),
   );
 }
@@ -144,14 +146,28 @@ export function readAddresses(
     return null;
   };
 
+  // A build may put a file under another folder. Prefer the longest matching tail;
+  // a file name alone can point to several parts. Never guess a dependency this way.
+  const built = (address: string): string[] => {
+    if (sure || !path.posix.extname(address)) return [];
+    const clean = posix(address);
+    for (let at = 0; at >= 0; at = clean.indexOf('/', at) + 1 || -1) {
+      const matches = endings().get(clean.slice(at));
+      if (matches) return matches;
+    }
+    return [];
+  };
+
   return (from, address) => {
     const clean = address.replace(/[?#].*$/, '');
     if (!clean || /^[a-z][a-z\d+.-]*:/i.test(clean) || clean.startsWith('//')) return [];
     const beside = at(path.posix.join(path.posix.dirname(from), clean));
     if (beside) return [beside];
-    if (clean.startsWith('.')) return [];
-    if (clean.startsWith('/'))
-      return [at(clean.slice(1)) ?? at('public' + clean)].filter((f) => f !== null);
+    if (clean.startsWith('.')) return built(clean);
+    if (clean.startsWith('/')) {
+      const served = at(clean.slice(1)) ?? at('public' + clean);
+      return served ? [served] : built(clean);
+    }
     for (const { name, star, to } of named) {
       if (star ? !clean.startsWith(name) : clean !== name) continue;
       for (const folder of to) {
@@ -163,6 +179,8 @@ export function readAddresses(
     const own = at(clean);
     if (own) return [own];
     if (sure) return [];
+    const matches = built(clean);
+    if (matches.length) return matches;
     // a short name set elsewhere (a bundler's settings): whatever ends the same is taken for it
     const end = clean.replace(/^[^/]*\//, '');
     if (end === clean) return [];
@@ -178,8 +196,8 @@ export function readImports(
 ): ImportReader {
   const find = readAddresses(root, projectFiles, options);
   return (file) => {
-    const named = textFactOf(root, file, 'addresses', (text) => ({
-      addresses: [...new Set(addresses(file, text))],
+    const named = textFactOf(root, file, options.sure ? 'imports' : 'addresses', (text) => ({
+      addresses: [...new Set(addresses(file, text, !!options.sure))],
       globs: globs(text),
     }));
     if (!named) return [];

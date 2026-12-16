@@ -17,11 +17,13 @@ export interface Needs {
   known: ReadValue[];
   /** Fonts and pictures. */
   files: Sent[];
+  /** The part file or value that names each asset. */
+  users: Map<Sent, string>;
   /** Every file of the preset the parts read, also in the parts the project has: from the preset's root. */
   read: Set<string>;
 }
 
-const textAt = (root: string, file: string): string => {
+export const textAt = (root: string, file: string): string => {
   if (!READ.test(file)) return '';
   const text = textOf(contentOf(root, file) ?? Buffer.alloc(0)) ?? '';
   return /\.(css|scss|sass|less)$/i.test(file) ? withoutComments(text) : text;
@@ -39,6 +41,7 @@ export function needsOf(
   asked: PresetPart[],
   hasPart: (part: PresetPart) => boolean,
   hasValue: (name: string) => boolean,
+  partText: (file: Sent) => string = (file) => textAt(preset.layout.root, file.from),
 ): Needs {
   const { root } = preset.layout;
   const sent = preset.files.map((file) => file.from);
@@ -58,7 +61,10 @@ export function needsOf(
     // grows while it is walked
     for (const target of READ.test(from) ? imports(from) : []) read.add(target);
 
-  const texts = parts.flatMap((part) => part.files.map((file) => textAt(root, file.from)));
+  const sources = parts.flatMap((part) =>
+    part.files.map((file) => ({ name: file.to, text: partText(file) })),
+  );
+  const texts = sources.map(({ text }) => text);
   const all = readValues(readValueFiles(preset.layout));
   // any naming of a value counts, also in a script, and one put together there (`--color-${tone}`)
   const named = new Set(texts.flatMap((text) => text.match(/--[\w-]+/g) ?? []));
@@ -76,7 +82,7 @@ export function needsOf(
       if (other && !hasValue(ref) && !values.includes(other)) values.push(other);
     }
 
-  const said = [...texts, ...values.flatMap(written)].join('\n');
+  for (const value of values) sources.push({ name: value.name, text: written(value).join('\n') });
   const ofKind = (kind: MapKind): Sent[] => preset.files.filter((file) => file.kind === kind);
   const fonts = ofKind('fonts');
   const families = fonts
@@ -84,15 +90,21 @@ export function needsOf(
     .flatMap((file) =>
       [...textAt(root, file.from).matchAll(/font-family:\s*['"]?([^'";}]+)/g)].map((m) => m[1]!),
     );
+  const users = new Map<Sent, string>();
+  const family = sources.find(({ text }) => families.some((name) => text.includes(name.trim())));
+  // The font stylesheet names every file in the set.
+  if (family) for (const file of fonts) users.set(file, family.name);
+  for (const file of ofKind('images')) {
+    const address = file.to.replace(/^public\//, '');
+    const source = sources.find(({ text }) => text.includes(address));
+    if (source) users.set(file, source.name);
+  }
   return {
     parts,
     read,
     values: all.filter((value) => values.includes(value)),
     known: used.filter(({ name }) => hasValue(name)),
-    files: [
-      // the fonts are one set: the stylesheet that declares them names every file
-      ...(families.some((family) => said.includes(family.trim())) ? fonts : []),
-      ...ofKind('images').filter((file) => said.includes(file.to.replace(/^public\//, ''))),
-    ],
+    files: [...users.keys()],
+    users,
   };
 }

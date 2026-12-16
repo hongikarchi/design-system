@@ -40,8 +40,8 @@ export interface ProjectDetails extends Project {
   /** How many parts it has, and how many of them are used. */
   parts: { total: number; used: number };
   fonts: { name: string; path: string }[];
-  /** The preset and version it came from; null for one made otherwise. `id` and `name` are null when no
-      preset this program holds ever had that version. */
+  /** The preset and version it came from; null for one made otherwise. `id` and `name` are null when
+      the recorded source cannot be matched to an installed version. */
   preset: {
     id: string | null;
     name: string | null;
@@ -51,8 +51,7 @@ export interface ProjectDetails extends Project {
     /** The parts it offers now and did not at the version the project took, which the project does not have: an update
         does not bring them, `create_part` adds one. Only while there is an update. */
     new_parts: string[];
-    /** Why the program cannot tell what its presets held earlier (`preset_unreadable`): nothing above but `version` is
-        then known. */
+    /** With `preset_unreadable` or `preset_version_unknown` only `version` is known. Check this before `update`. */
     problem?: ApiErrorBody;
   } | null;
   /** Null when the project has no map. */
@@ -94,7 +93,7 @@ export interface Part {
   files: string[];
   /** The values its files name. */
   values: string[];
-  /** The files outside it that import from it; none means unused. */
+  /** The files outside it that import from it or name its files by a built address; none means unused. */
   used_by: string[];
 }
 
@@ -139,7 +138,8 @@ export interface DiffFile {
 /** Something a person should know of a write that its diff does not show. */
 export interface Note {
   /** `css_only`: the value has no place in the mirror; `not_in_git`: git cannot bring the deleted file back; `kept`: the
-      project's own content stays where the preset's differs; `comes_with`: other parts the part needs; `link_fonts`: a
+      project's own content stays where the preset's differs; `comes_with`: other parts the part needs;
+      `needed_files`: extra files with the files or values that need them in parentheses; `link_fonts`: a
       page does not load this file yet; `not_brought`: values the preset declares under a condition, whose change there is
       left out; `placeholders_go`: the web template's placeholder values are taken away; `design_doc`: this document
       still says that no design system is set; `removed`: what the project took out, left
@@ -152,6 +152,7 @@ export interface Note {
     | 'not_in_git'
     | 'kept'
     | 'comes_with'
+    | 'needed_files'
     | 'link_fonts'
     | 'not_brought'
     | 'placeholders_go'
@@ -353,6 +354,7 @@ export type ErrorCode =
   | 'has_design_system'
   | 'older_version'
   | 'preset_unreadable'
+  | 'preset_version_unknown'
   | 'not_from_preset'
   | 'preview_required'
   | 'preview_unknown'
