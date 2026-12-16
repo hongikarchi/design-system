@@ -17,7 +17,7 @@ import { wordsOf } from '../program/words';
 /** The screens that take the middle in place of the cards, by their button in the rail. */
 export const screens = [
   { id: 'from-code', ko: '코드에서 찾기', glyph: 'code' },
-  { id: 'map', ko: '대응 파일', glyph: 'file-text' },
+  { id: 'map', ko: '디자인 파일 위치', glyph: 'file-text' },
   { id: 'figma', ko: 'Figma 변수', glyph: 'layers' },
   { id: 'activity', ko: '활동', glyph: 'history' },
   /* of the program, not of a project: at the foot of the rail, also with none open */
@@ -30,7 +30,7 @@ export interface WriteAsk {
   kind: 'write';
   title: string;
   danger?: boolean;
-  action?: 'undo' | 'save';
+  action?: 'undo' | 'save' | 'part';
   /** Whether the operation can be told which value file to write into, when the project has several. */
   takesFile?: boolean;
   /** The way on when the project has an older version of the preset (`older_version`): brings the newer one. */
@@ -41,6 +41,7 @@ export interface WriteAsk {
 /** What the page around the catalogue is asked to show over it. */
 export type Ask =
   | WriteAsk
+  | { kind: 'preset'; name: string }
   | { kind: 'link' }
   | { kind: 'unlink'; project: Project }
   | { kind: 'add-value'; group: Group }

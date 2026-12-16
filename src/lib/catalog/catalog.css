@@ -1743,6 +1743,14 @@ html[data-print] .rail {
   gap: var(--space-3);
   min-height: 1.75rem;
 }
+#sampleNote,
+#templateLink,
+#firstUse {
+  margin-bottom: var(--space-3);
+}
+.app:not(.no-side) #firstUse > .ui-button {
+  display: none;
+}
 .screen__head > .ui-button {
   flex: none;
   margin-left: auto;
@@ -1787,7 +1795,7 @@ html[data-print] .rail {
   text-wrap: pretty;
 }
 /* a screen too narrow for its tables: nothing scrolls sideways. A table keeps the columns that tell its rows apart; what
-   it leaves out stands in the right column. A row of 활동 and of 대응 파일 becomes lines of its own. */
+   it leaves out stands in the right column. A row of 활동 and of 디자인 파일 위치 becomes lines of its own. */
 .screen {
   container-type: inline-size;
 }

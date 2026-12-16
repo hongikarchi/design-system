@@ -36,7 +36,7 @@ export const frameGroups: FrameGroup[] = [
     frames: [
       frame('catalogue', '고르지 않음 (목록 화면)', ''),
       frame('projects', '프로젝트 목록', '', { press: [MENU] }),
-      frame('projects-empty', '연결한 프로젝트 없음', '', { sample: 'no-projects', press: [MENU] }),
+      frame('projects-empty', '연결한 프로젝트 없음', '', { sample: 'no-projects' }),
       frame('link-project', '프로젝트 연결', '', { press: [MENU, '#projMenu [data-ask="link"]'] }),
       frame('unlink', '연결 끊기 확인', office, { press: [MENU, '#projMenu [data-ask="unlink"]'] }),
     ],
@@ -92,7 +92,7 @@ export const frameGroups: FrameGroup[] = [
       frame('from-code-parts', '컴포넌트', `${office}&screen=from-code`, {
         press: ['.screen [role=tab]:nth-of-type(2)'],
       }),
-      frame('from-code-keep', '값 넣기 확인', 'project=exhibition&screen=from-code', {
+      frame('from-code-keep', '값 저장 확인', 'project=exhibition&screen=from-code', {
         press: ['.screen__head button'],
       }),
       frame('from-code-compare', '화면 비교', 'project=exhibition&screen=from-code', {
@@ -108,10 +108,10 @@ export const frameGroups: FrameGroup[] = [
     ],
   },
   {
-    ko: '대응 파일',
+    ko: '디자인 파일 위치',
     frames: [
       frame('map', '채운 것', 'project=competition&screen=map'),
-      frame('map-empty', '대응 파일 없음', `${office}&screen=map`),
+      frame('map-empty', '디자인 파일 위치 없음', `${office}&screen=map`),
     ],
   },
   {
@@ -140,7 +140,7 @@ export const frameGroups: FrameGroup[] = [
         sample: 'newer',
         press: ['[data-part-add]'],
       }),
-      frame('change-map', '대응 파일 저장', 'project=competition', { press: PREVIEW }),
+      frame('change-map', '디자인 파일 위치 저장', 'project=competition', { press: PREVIEW }),
       frame('change-in-use', '쓰는 곳이 있어 못 지움', `${office}&open=button`, {
         press: ['[data-part-delete]'],
       }),
@@ -150,10 +150,10 @@ export const frameGroups: FrameGroup[] = [
       }),
       ...(
         [
-          ['writing', '다른 쓰기를 기다림'],
+          ['writing', '다른 저장을 기다림'],
           ['stale', '파일이 바뀜'],
           ['expired', '미리보기 지남'],
-          ['failed', '쓰지 못함'],
+          ['failed', '저장하지 못함'],
         ] as const
       ).map(([sample, ko]) =>
         frame(`change-${sample}`, ko, `${office}&open=link`, {

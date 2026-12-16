@@ -101,13 +101,14 @@ function WaysIn({ open, control, ask }: ScreenProps) {
   const values = (found.data?.values ?? []).filter((v) => !v.in_script);
   const fromCode = values.length > 0;
   const files = new Set(values.flatMap((v) => v.where.map((w) => w.replace(/:\d+$/, '')))).size;
-  const withPreset = () =>
-    preset &&
-    void ask({
+  const withPreset = async () => {
+    if (!preset || !(await ask({ kind: 'preset', name: preset.name }))) return;
+    await ask({
       kind: 'write',
       title: `프리셋 전체 적용: ${preset.name}`,
       ...steps(api.create_design_system, { project, preset: preset.id }),
     });
+  };
   const empty = () =>
     void ask({
       kind: 'write',
@@ -116,7 +117,7 @@ function WaysIn({ open, control, ask }: ScreenProps) {
     });
   const others = [
     [
-      '이미 있는 값 파일 쓰기',
+      '기존 값 파일 연결',
       '색과 크기를 모아 둔 CSS 파일이 따로 있을 때',
       '파일 지정하기',
       () => control.current?.openScreen('map'),
@@ -125,13 +126,13 @@ function WaysIn({ open, control, ask }: ScreenProps) {
       ? [
           [
             '사무실 프리셋으로 시작',
-            '아직 화면이 없는 새 프로젝트일 때',
+            '새 프로젝트에 사무실의 색·글꼴·부품을 함께 가져올 때',
             '프리셋 보기',
             withPreset,
           ] as const,
         ]
       : []),
-    ['빈 채로 시작', '값을 하나씩 직접 넣을 때', '빈 채로 만들기', empty] as const,
+    ['빈 채로 시작', '색과 크기를 하나씩 직접 정할 때', '빈 채로 만들기', empty] as const,
   ];
   if (found.error) return <Failed error={found.error} again={found.again} />;
   if (!found.data) return <Reading>코드를 읽고 어떻게 시작할지 고르고 있습니다.</Reading>;
@@ -143,8 +144,8 @@ function WaysIn({ open, control, ask }: ScreenProps) {
         </h2>
         <p>
           {fromCode
-            ? `디자인 시스템이 아직 없고, 같은 색과 크기가 파일 ${files}개에 흩어져 있습니다.`
-            : '디자인 시스템도, 코드에 쓴 색과 크기도 아직 없습니다.'}
+            ? `Git에 등록된 파일 ${files}개에서 쓰던 값을 찾았습니다.`
+            : 'Git에 등록된 파일에서 색과 크기를 찾지 못했습니다. 프리셋은 사무실의 색·글꼴·부품을 모아 둔 묶음입니다.'}
         </p>
       </section>
       {fromCode && (
@@ -178,7 +179,7 @@ function WaysIn({ open, control, ask }: ScreenProps) {
         ) : (
           preset && (
             <Button variant="primary" onClick={withPreset}>
-              프리셋으로 시작
+              프리셋 보기
             </Button>
           )
         )}
@@ -232,7 +233,8 @@ export default function ProgramScreen({
       </Failed>
     );
   if (screen === 'from-code') return <FromCode {...props} />;
-  if (screen === 'map' && !open.details) return <Reading>대응 파일을 읽고 있습니다.</Reading>;
+  if (screen === 'map' && !open.details)
+    return <Reading>디자인 파일 위치를 읽고 있습니다.</Reading>;
   if (screen === 'map') return <ProjectMap {...props} />;
   if (screen === 'activity') return <Activity {...props} />;
   if (open.state === 'locked') return <WaysIn {...props} />;

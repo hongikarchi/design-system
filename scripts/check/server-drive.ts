@@ -335,8 +335,10 @@ try {
   await dialog.locator('.ui-accordion').first().waitFor();
   await shot('part');
   await ok(
-    async () => (await dialog.innerText()).includes('src/components/link'),
-    'a part only the preset has: the preview names its folder',
+    async () =>
+      (await dialog.innerText()).includes('src/components/link') &&
+      (await dialog.innerText()).includes('함께 저장합니다'),
+    'the part preview names its folder and explains the supporting files',
   );
   const folder = dialog.locator('.ui-accordion', { hasText: 'src/components/link' }).first();
   await folder.locator('summary').first().click();

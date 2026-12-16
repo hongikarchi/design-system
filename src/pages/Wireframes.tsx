@@ -134,7 +134,7 @@ const screens: Screen[] = [
     spec: '코드에서 찾기 (From code)',
     rail: '코드에서 찾기',
     middle: [
-      head('코드에서 찾기', '디자인 시스템에 넣기'),
+      head('코드에서 찾기', '프로젝트에 저장'),
       b('top-tabs', '값 · 컴포넌트', { h: 36 }),
       b('filter-chips', '색 · 글자 크기 · 간격', { h: 36 }),
       table(
@@ -149,13 +149,15 @@ const screens: Screen[] = [
   },
   {
     id: 'map',
-    title: '대응 파일',
-    spec: '대응 파일 (Map)',
-    rail: '대응 파일',
+    title: '디자인 파일 위치',
+    spec: '디자인 파일 위치 (Map)',
+    rail: '디자인 파일 위치',
     middle: [
-      head('대응 파일', '저장'),
+      head('디자인 파일 위치', '저장'),
       ...['값', '부품', '시스템', '글꼴', '그림', '공개 파일'].map((k) =>
-        b('table + text-field', `${k}: 프로젝트의 경로 · 가는 곳 · 줄 지우기 · 줄 추가`, { h: 84 }),
+        b('table + text-field', `${k}: 프로젝트의 경로 · 기준 위치 · 줄 지우기 · 줄 추가`, {
+          h: 84,
+        }),
       ),
     ],
   },
@@ -199,7 +201,7 @@ const screens: Screen[] = [
       b('modal header + tag', '변경 미리보기 · 무엇 · 브랜치'),
       b('diff-view', '바뀌는 파일마다 바뀐 줄', { h: 220 }),
       b('list (compact)', '같이 바뀌는 것', { h: 90 }),
-      answers('쓰기'),
+      answers('프로젝트에 저장'),
     ],
   },
   {
@@ -225,8 +227,8 @@ const screens: Screen[] = [
       b('locked-state', '이 프로젝트에는 아직 디자인 시스템이 없습니다', {
         row: true,
         kids: [
-          b('button (primary)', '프리셋으로 시작'),
-          b('button', '대응 파일 만들기'),
+          b('button (primary)', '프리셋 보기'),
+          b('button', '디자인 파일 위치 만들기'),
           b('button', '빈 디자인 시스템 만들기'),
           b('button (ghost)', '코드에서 찾기'),
         ],
@@ -273,7 +275,7 @@ function BoxView({ box }: { box: Box }): ReactNode {
 }
 const Boxes = ({ of }: { of: Box[] }) => of.map((x, i) => <BoxView key={i} box={x} />);
 
-const rail = ['탐색', '변경', '코드에서 찾기', '대응 파일', 'Figma 변수', '활동'];
+const rail = ['탐색', '변경', '코드에서 찾기', '디자인 파일 위치', 'Figma 변수', '활동'];
 
 function Frame({ screen }: { screen: Screen }) {
   return (

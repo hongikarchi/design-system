@@ -22,19 +22,24 @@ const operations: Partial<Record<OperationName, string>> = {
   delete_part: '부품 지우기',
   create_design_system: '디자인 시스템 만들기',
   update_design_system: '새 판 받기',
-  update_project_map: '대응 파일 저장',
-  create_values_from_code: '코드에서 값 넣기',
+  update_project_map: '디자인 파일 위치 저장',
+  create_values_from_code: '코드에서 찾은 값 저장',
+  connect_ai: 'AI 연결',
   undo_write: '되돌리기',
 };
 const states: Record<
   ActivityEntry['state'],
   { ko: string; tone: 'neutral' | 'ok' | 'warn' | 'danger' | 'info'; say: string }
 > = {
-  previewed: { ko: '미리 봄', tone: 'info', say: '아직 쓰지 않았습니다.' },
-  written: { ko: '썼음', tone: 'ok', say: '파일에 썼습니다. 되돌리려면 git을 쓰세요.' },
-  expired: { ko: '시간 지남', tone: 'neutral', say: '10분이 지나 쓸 수 없습니다.' },
-  stale: { ko: '파일 바뀜', tone: 'warn', say: '미리 본 뒤 파일이 바뀌어 쓸 수 없습니다.' },
-  refused: { ko: '거절됨', tone: 'danger', say: '아무것도 쓰지 않았습니다.' },
+  previewed: { ko: '미리 봄', tone: 'info', say: '아직 저장하지 않았습니다.' },
+  written: { ko: '저장됨', tone: 'ok', say: '프로젝트에 저장했습니다. 되돌리려면 Git을 쓰세요.' },
+  expired: { ko: '시간 지남', tone: 'neutral', say: '미리 본 뒤 10분이 지나 저장할 수 없습니다.' },
+  stale: {
+    ko: '다시 미리보기 필요',
+    tone: 'warn',
+    say: '미리 본 뒤 원본이 바뀌어 저장하지 않았습니다. 다시 미리 본 뒤 저장하세요.',
+  },
+  refused: { ko: '거절됨', tone: 'danger', say: '아무것도 저장하지 않았습니다.' },
 };
 const clock = (iso: string) =>
   new Date(iso).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -47,15 +52,15 @@ export default function Activity({ aside, control }: ScreenProps) {
   const entry = data?.find((e) => e.id === chosen) ?? data?.[0];
   return (
     <>
-      <ScreenHead>활동</ScreenHead>
+      <ScreenHead note="프로그램을 켠 뒤 모든 프로젝트에서 미리 보거나 저장한 기록입니다.">
+        활동
+      </ScreenHead>
       {error ? (
         <Failed error={error} again={again} />
       ) : !data ? (
         <Reading>활동을 읽고 있습니다.</Reading>
       ) : !data.length ? (
-        <FirstUseEmpty>
-          프로그램을 켠 뒤로 미리보기나 쓰기가 없습니다. 그 전의 기록은 git에 있습니다.
-        </FirstUseEmpty>
+        <FirstUseEmpty>아직 기록이 없습니다.</FirstUseEmpty>
       ) : (
         <Table
           className="rows rows--activity"
@@ -110,7 +115,7 @@ export default function Activity({ aside, control }: ScreenProps) {
                 </p>
                 <p className="insp__use">
                   {entry.operation === 'create_values_from_code' && entry.state === 'written'
-                    ? '파일에 썼습니다. 쓰기 전 모습은 프로그램을 끌 때까지 남아 있습니다.'
+                    ? '프로젝트에 저장했습니다. 저장 전 모습은 프로그램을 끌 때까지 남아 있습니다.'
                     : states[entry.state].say}
                 </p>
                 {entry.operation === 'create_values_from_code' && entry.state === 'written' && (

@@ -72,7 +72,7 @@ export default function LinkProject({ open, done, control }: DialogProps) {
         placeholder="/work/my-site"
         spellCheck={false}
         state={wrong ? 'error' : 'default'}
-        helperText={wrong ?? '저장소의 맨 위 폴더나, 그 안의 웹 부분 폴더(web/ 같은)'}
+        helperText={wrong ?? 'Git으로 관리하는 프로젝트 폴더나 그 안의 웹 폴더를 고르세요.'}
         onChange={(e) => {
           setPath(e.target.value);
           setError(undefined);

@@ -1,4 +1,4 @@
-/* 대응 파일 (docs/SPEC.md, "대응 파일"): the project's design-system.map.json as rows by kind, changed on the screen and
+/* 디자인 파일 위치 (docs/SPEC.md, "디자인 파일 위치"): the project's design-system.map.json as rows by kind, changed on the screen and
    written with 저장. */
 import { useRef, useState } from 'react';
 import { Banner } from '../components/banner/Banner';
@@ -12,7 +12,7 @@ import { uiIcon } from '../lib/ui/react';
 import { ScreenHead, type ScreenProps } from './ProgramScreen';
 
 const names: Record<MapKind, [string, string]> = {
-  tokens: ['값', '값이 선언된 CSS 파일'],
+  tokens: ['값', '색과 크기를 모아 둔 CSS 파일'],
   components: ['부품', '부품 하나가 폴더 하나'],
   lib: ['시스템', '통째로 가져온 시스템 폴더'],
   fonts: ['글꼴', '글꼴 파일이 있는 폴더'],
@@ -38,7 +38,9 @@ export default function ProjectMap({ open, ask }: ScreenProps) {
         to,
       })),
     );
-  const [rows, setRows] = useState(() => rowsOf(map));
+  const [rows, setRows] = useState<Row[]>(() =>
+    map ? rowsOf(map) : [{ id: 0, kind: 'tokens', from: '', to: '' }],
+  );
   const [error, setError] = useState<string>();
   const filled = rows.filter((r) => r.from.trim() || r.to.trim());
   const half = filled.find((r) => !r.from.trim() || !r.to.trim());
@@ -66,7 +68,7 @@ export default function ProjectMap({ open, ask }: ScreenProps) {
     try {
       await ask({
         kind: 'write',
-        title: '대응 파일 저장',
+        title: '디자인 파일 위치 저장',
         ...steps(api.update_project_map, { project: open.project.id, map: entries }),
       });
     } catch (e) {
@@ -78,10 +80,8 @@ export default function ProjectMap({ open, ask }: ScreenProps) {
       <ScreenHead
         note={
           <>
-            {map
-              ? '프로젝트의 어느 파일과 폴더가 디자인 시스템인지 적은 파일입니다: '
-              : '이 프로젝트에는 대응 파일이 없습니다. 값과 부품이 web 틀의 자리가 아닌 곳에 있는 프로젝트는 여기에 그 자리를 적습니다: '}
-            <code>design-system.map.json</code>
+            현재 파일과 기본 구조에서의 위치를 <code>design-system.map.json</code>에 짝지어
+            기록합니다. 파일은 옮기지 않습니다.
           </>
         }
         action={
@@ -90,7 +90,7 @@ export default function ProjectMap({ open, ask }: ScreenProps) {
           </Button>
         }
       >
-        대응 파일
+        디자인 파일 위치
       </ScreenHead>
       {error && (
         <Banner type="danger" ground="tinted" hasAction="false">
@@ -112,7 +112,7 @@ export default function ProjectMap({ open, ask }: ScreenProps) {
                 headerRow={
                   <>
                     <TableHead plain>프로젝트의 경로</TableHead>
-                    <TableHead plain>가는 곳</TableHead>
+                    <TableHead plain>기준 위치</TableHead>
                     <TableHead plain>
                       <span className="ui-vh">줄 지우기</span>
                     </TableHead>
@@ -124,17 +124,18 @@ export default function ProjectMap({ open, ask }: ScreenProps) {
                     <TableCell data-label="프로젝트의 경로">
                       <TextField
                         value={r.from}
-                        placeholder="src/…"
+                        placeholder={kind === 'tokens' ? 'src/styles/colors.css' : 'src/…'}
                         spellCheck={false}
                         aria-label={`${ko}: 프로젝트의 경로`}
                         onChange={(e) => put(r.id, { from: e.target.value })}
                       />
                     </TableCell>
-                    <TableCell data-label="가는 곳">
+                    <TableCell data-label="기준 위치">
                       <TextField
                         value={r.to}
+                        placeholder={kind === 'tokens' ? 'tokens.css' : undefined}
                         spellCheck={false}
-                        aria-label={`${ko}: 가는 곳`}
+                        aria-label={`${ko}: 기준 위치`}
                         onChange={(e) => put(r.id, { to: e.target.value })}
                       />
                     </TableCell>

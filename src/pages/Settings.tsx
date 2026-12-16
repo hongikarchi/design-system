@@ -45,15 +45,15 @@ export default function Settings({ ask }: { ask(what: Ask): Promise<boolean> }) 
         title={name}
         line={
           t.skill
-            ? `이 PC에 있고, 이 프로그램을 쓰는 방법(design-system 스킬)을 알고 있습니다`
-            : '이 PC에 있지만 design-system 스킬이 없습니다. AccountSwitch의 설치 탭에서 넣습니다'
+            ? '이 PC에서 도구와 사용 안내(design-system 스킬)를 찾았습니다'
+            : 'AccountSwitch의 설치 탭에서 design-system 스킬을 추가하세요'
         }
-        end={t.skill ? yes('준비됨') : registerButton}
+        end={t.skill ? yes('도구 준비됨') : registerButton}
       />
     ) : (
       <Row
         title={name}
-        line="이 PC에서 찾지 못했습니다. AccountSwitch의 설치 탭에서 설치합니다"
+        line="이 PC에서 찾지 못했습니다. AccountSwitch의 설치 탭에서 설치하세요"
         end={registerButton}
       />
     );
@@ -65,7 +65,7 @@ export default function Settings({ ask }: { ask(what: Ask): Promise<boolean> }) 
   const connect = (id: string, name: string) =>
     void ask({
       kind: 'write',
-      title: `AI 연결하기: ${name}`,
+      title: `이 프로젝트에 AI 연결 · ${name}`,
       ...steps(api.connect_ai, { project: id }),
     }).then((did) => did && again());
   const check = (
@@ -98,7 +98,10 @@ export default function Settings({ ask }: { ask(what: Ask): Promise<boolean> }) 
         <Reading>AI 연결을 읽고 있습니다.</Reading>
       ) : (
         <div className="screen__stack screen__settings">
-          <Box heading="AI 연결">
+          <Box
+            heading="AI 연결"
+            foot="AI 연결은 선택입니다. 메뉴의 ‘AI 연결 켜짐’은 프로그램이 AI 요청을 받을 준비가 됐다는 뜻입니다. 프로젝트는 아래에서 따로 연결합니다."
+          >
             <List row="plain" lines="two">
               {tool('Claude Code', data.claude)}
               {tool('Codex', data.codex)}
@@ -106,7 +109,7 @@ export default function Settings({ ask }: { ask(what: Ask): Promise<boolean> }) 
           </Box>
           <Box
             heading="프로젝트마다 AI 연결"
-            foot="연결하면 프로젝트의 .mcp.json과 .codex/config.toml에 이 프로그램을 적습니다. 쓰기 전에 바뀌는 내용을 보여 주고, 연결 뒤에는 새 대화를 열어야 합니다."
+            foot="연결 후 새 대화에서 화면과 같은 일을 AI에게 맡길 수 있습니다. “강조색을 바꾸기 전에 달라질 곳을 보여 줘”라고 요청해 보세요."
           >
             <List row="plain" lines="two">
               {data.projects.length ? (
@@ -115,17 +118,17 @@ export default function Settings({ ask }: { ask(what: Ask): Promise<boolean> }) 
                     <Row
                       key={p.id}
                       title={p.name}
-                      line=".mcp.json과 .codex/config.toml에 적혀 있습니다"
-                      end={yes('연결됨')}
+                      line="Claude Code나 Codex에서 이 프로젝트의 새 대화를 여세요"
+                      end={yes('AI 연결됨')}
                     />
                   ) : (
                     <Row
                       key={p.id}
                       title={p.name}
-                      line={`${p.claude ? 'Codex' : p.codex ? 'Claude Code' : 'Claude Code와 Codex'}의 대화에서는 아직 이 프로그램을 쓸 수 없습니다`}
+                      line={`${p.claude ? 'Codex' : p.codex ? 'Claude Code' : 'Claude Code와 Codex'}에 아직 연결하지 않았습니다`}
                       end={
                         <Button variant="secondary" size="s" onClick={() => connect(p.id, p.name)}>
-                          AI 연결하기
+                          이 프로젝트에 AI 연결
                         </Button>
                       }
                     />
@@ -134,7 +137,7 @@ export default function Settings({ ask }: { ask(what: Ask): Promise<boolean> }) 
               ) : (
                 <Row
                   title="연결한 프로젝트가 없습니다"
-                  line="프로젝트를 연결하면 여기에 나옵니다"
+                  line="먼저 프로젝트 연결에서 작업할 폴더를 고르세요"
                 />
               )}
             </List>
@@ -151,7 +154,10 @@ export default function Settings({ ask }: { ask(what: Ask): Promise<boolean> }) 
                   />
                 </List>
               </Box>
-              <Box heading="시작">
+              <Box
+                heading="시작"
+                foot="창을 닫아도 계속 실행됩니다. 프로그램을 종료하면 AI 요청도 받지 않습니다."
+              >
                 <List row="plain" lines="two">
                   <Row
                     title={
