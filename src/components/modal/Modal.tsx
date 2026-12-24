@@ -100,7 +100,17 @@ export function Modal({
         <div className="ui-modal__body">{children}</div>
         {footer && <footer className="ui-modal__foot">{footer}</footer>}
       </div>
-      <div className="ui-modal__scrim" aria-hidden="true" onClick={onClose} />
+      <div
+        className="ui-modal__scrim"
+        aria-hidden="true"
+        // a press on the scrim leaves the field it was in, but not the dialog: Escape and Tab go on
+        onMouseDown={(e) => {
+          e.preventDefault();
+          // the cast: TypeScript before 6 does not know the option
+          box.current?.focus({ focusVisible: false } as FocusOptions);
+        }}
+        onClick={onClose}
+      />
     </>
   );
 }
