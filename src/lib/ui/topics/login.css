@@ -80,9 +80,12 @@
    `auto` is the phone form below --screen-pc-from, as app-frame: a media query cannot read a role, so the width is
    written in rem (64rem = 1024px) and SingleColumnFrame.test.tsx holds it to the role. In the phone form a button and
    a field take a finger's height (--size-hit-touch); text typed into a field is already --type-input-touch under a
-   finger (form.css). On a phone the frame keeps clear of the notch (the safe-area insets, with viewport-fit=cover). */
+   finger (form.css). On a phone the frame keeps clear of the notch (the safe-area insets, with viewport-fit=cover).
+   The frame is its own block formatting context (flow-root), so the column's top margin stays inside it instead of
+   collapsing through and making the page a window plus that margin high (issue #308, single-column-height.ts). */
 .ui-single-column-frame {
   --_top: 0.12;
+  display: flow-root;
   box-sizing: border-box;
   min-height: 100vh;
   min-height: 100dvh;
