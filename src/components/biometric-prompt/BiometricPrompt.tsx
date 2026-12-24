@@ -87,6 +87,8 @@ export function BiometricPrompt({
       onClose?.();
     } else if (e.key === 'Tab') {
       const list = [...e.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled])')];
+      // Safari's Tab passes over a button or a link without a tabindex of its own, and so out of the layer
+      for (const el of list) if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
       const at = list.indexOf(document.activeElement as HTMLElement);
       if (e.shiftKey && at <= 0) {
         e.preventDefault();
