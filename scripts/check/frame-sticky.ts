@@ -2,6 +2,7 @@
 // and after the screen scrolls, and the next part follows it a role gap (--space-4) below. Measured on a live frame
 // (no data-static) mounted over the served catalogue, which loads the real stylesheets, in the PC form at 1440 and the
 // phone form (auto) at 390, with and without a top bar.
+// A sticky header put right in the screen, the side column or the aside has the colour of that column, light and dark.
 // Then what a page places by the roles --screen-pad-top and --screen-pad, in every part that writes them: a row pulled
 // over the inner margin and stuck lies on the scroller's edges, at its sides and, scrolled, at its top, or right under
 // the head that already stays there. So does a tab row that stays (top-tabs, place=sticky), and such a row right under
@@ -176,6 +177,24 @@ const stays = (scroller: string, under?: string): string => `(() => {
     toEdges: Math.round(b.left - s.left) === 0 && Math.round(s.right - b.right) === 0 && Math.round(s.bottom - b.bottom) === 0,
   };
 })()`;
+const columns = `${header}</main><nav class="ui-app-frame__side">${header}</nav><aside class="ui-app-frame__aside">${header}</aside><main>`;
+/** the headers whose colour is not the colour they lie on: the nearest one painted around them */
+const strips = `(() => {
+  const ground = (el) => {
+    const c = getComputedStyle(el).backgroundColor;
+    return c === 'rgba(0, 0, 0, 0)' ? ground(el.parentElement) : c;
+  };
+  const found = [];
+  for (const theme of ['light', 'dark']) {
+    document.documentElement.dataset.theme = theme;
+    for (const head of document.querySelectorAll('#probe-frame .ui-sticky-header')) {
+      const [own, under] = [getComputedStyle(head).backgroundColor, ground(head.parentElement)];
+      if (own !== under) found.push(theme + ', ' + head.parentElement.className + ': ' + own + ' on ' + under);
+    }
+  }
+  delete document.documentElement.dataset.theme;
+  return found;
+})()`;
 
 const b = await launch();
 const errs: string[] = [];
@@ -233,6 +252,9 @@ for (const [w, h, form] of [
     if (!r.screenHolds) bad.push(`${label}: the screen scrolls as well`);
     if (bleed && !r.toEdges) bad.push(`${label}: what scrolls does not reach the screen's edges`);
   }
+  await pg.evaluate(place(form, columns));
+  for (const strip of (await pg.evaluate(strips)) as string[])
+    bad.push(`${w} ${form}: a sticky header stands out as a strip (${strip})`);
   const low = `<div style="height: ${h}px">위</div><div data-last>${row}</div>`;
   await pg.evaluate(place(form, low, true));
   await settled(pg);
