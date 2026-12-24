@@ -48,7 +48,8 @@ test('the table inside the frame matches the registry, and so does the whole mar
   // registry's hooks for UI.init; in React the caller sorts its rows (TableHead's `sort` and `onSort`) and the frame
   // works out its own data-scrolls.
   for (const v of registryVariants('table')) {
-    const got = renderToStaticMarkup(sample(v.changed));
+    const { 'name-width': nameWidth, ...changed } = v.changed;
+    const got = renderToStaticMarkup(sample({ ...changed, nameWidth }));
     const want = rootOf(v.html.slice(v.html.indexOf('<table')));
     delete want.data['data-ui'];
     expect(rootOf(got.slice(got.indexOf('<table')))).toEqual(want);
@@ -89,6 +90,13 @@ test('a pinned table says so, and the frame marks no side before it is laid out'
   expect(html).toContain('data-pin="first"');
   expect(html).not.toContain('data-scrolls');
   expect(renderToStaticMarkup(<Table />)).toContain('data-pin="none"');
+});
+
+test('how wide the pinned names may be is said on the table', () => {
+  expect(renderToStaticMarkup(<Table pin="first" />)).toContain('data-name-width="fixed"');
+  expect(renderToStaticMarkup(<Table pin="first" nameWidth="longest" />)).toContain(
+    'data-pin="first" data-name-width="longest"',
+  );
 });
 
 test('a head the table is not sorted by is words, not a button', () => {

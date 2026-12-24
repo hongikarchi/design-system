@@ -19,6 +19,7 @@
      render(p) the component alone, for one combination of props (used for the variants)
      stage(p)  the cell sample: the component in a small context, working when pressed */
 import { UI, type Topic, type El, type Props } from '../ui';
+import { clearNames } from '../pinned-names';
 
 const { icon, attrs, pic, $, $$, on } = UI;
 
@@ -667,6 +668,7 @@ export const basics: Topic = {
         '줄을 눌러 그 줄의 것을 열 수 있으면 줄 이름을 링크나 버튼으로 두어 키보드로도 열게 한다.',
         '줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다.',
         '휴대폰처럼 좁아 옆으로 밀리는 표는 첫 열(줄 이름)을 고정한다. 옆으로 더 있는 쪽 끝에는 표시가 선다.',
+        '고정한 줄 이름이 잘리거나 여러 줄로 접히면 이름 칸을 가장 긴 이름만큼(name-width=longest) 넓힌다. 표 틀의 절반까지만 넓어져 나머지 열을 읽을 자리가 남는다. 이때 표는 너비가 정해진 자리에 둔다. 내용만큼 줄어드는 상자에서는 너비가 없어져 보이지 않는다.',
         '빽빽한 표(density=compact)의 줄에 두는 버튼은 PC에서는 테두리를 지키고 줄보다 낮아 위아래가 닿지 않는다. 휴대폰에서는 테두리 없이 글자와 아이콘만 두고 줄을 44로 높인다.',
       ],
       props: {
@@ -674,6 +676,7 @@ export const basics: Topic = {
         state: ['default', 'hover', 'selected'],
         total: ['false', 'true'],
         pin: ['none', 'first'],
+        'name-width': ['fixed', 'longest'],
       },
       labels: {
         regular: '보통',
@@ -681,6 +684,9 @@ export const basics: Topic = {
         total: '합계 줄',
         pin: '고정 열',
         first: '첫 열',
+        'name-width': '이름 칸 너비',
+        fixed: '정해진 너비',
+        longest: '가장 긴 이름만큼',
       },
       parts: {
         머리줄: 'header-row',
@@ -1249,7 +1255,8 @@ UI.part('table-sort', (el) => {
 });
 
 /* table-scroll: the frame says on which sides it has more to scroll to (data-scrolls="start end"), for the cue; it
-   is read again as the frame scrolls and as it or its table changes size */
+   is read again as the frame scrolls and as it or its table changes size. What the keys reach comes out from behind
+   names as wide as the longest */
 UI.part('table-scroll', (el) => {
   const read = () => {
     const more = [
@@ -1263,6 +1270,7 @@ UI.part('table-scroll', (el) => {
     } else delete el.dataset.scrolls;
   };
   on(el, 'scroll', read, { passive: true });
+  on(el, 'focusin', (e) => clearNames(el, e.target));
   if (typeof ResizeObserver !== 'undefined') {
     const seen = new ResizeObserver(read);
     seen.observe(el);

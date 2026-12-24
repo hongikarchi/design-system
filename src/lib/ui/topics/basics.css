@@ -809,6 +809,7 @@
 
 /* ===== table · 테이블 =====
    Figma: Basics / Table   Density=Regular|Compact  State=Default|Hover|Selected (of the second row)  Total=False|True
+   Pin=None|First  Name width=Fixed|Longest (of the pinned column)
    Rows a row high parted by hairlines, no filled band behind the head. The head is weight 500
    in the quiet ink; the column the table is sorted by is in ink and shows its chevron, the others show one only under
    the pointer or the keys. A row under the pointer takes half the hover ground, the selected row the selected
@@ -820,11 +821,12 @@
    read as the total: weight 500 on a quiet ground under a hairline.
    On a frame too narrow for it (a phone) the table scrolls sideways. Pinned (Pin=First), its first column, the rows'
    names, stays while the rest scroll under it, held to 7.5rem (a longer name ends in an ellipsis), on the surface so
-   nothing shows through, and a line parts it from what is under it. The frame says where it has more to scroll to
-   (data-scrolls="start end", set by its script as it scrolls and changes size), and each such edge shows a strip with a
-   chevron over the table's end (Part: more cue); a pinned table (its frame says so too) shows no start strip, its line
-   is the cue there. The strips stand in the frame's one grid cell with the table, held at the edge with sticky. The
-   frame is a surface, so the strips and the pinned cells match the rows on any ground. */
+   nothing shows through, and a line parts it from what is under it. Name width=Longest lets it take the width of the
+   longest name, up to half the frame, so the other half is left to read and scroll the rest in. The frame says where
+   it has more to scroll to (data-scrolls="start end", set by its script as it scrolls and changes size), and each such
+   edge shows a strip with a chevron over the table's end (Part: more cue); a pinned table (its frame says so too) shows
+   no start strip, its line is the cue there. The strips stand in the frame's one grid cell with the table, held at the
+   edge with sticky. The frame is a surface, so the strips and the pinned cells match the rows on any ground. */
 .ui-table-wrap,
 .ui-table {
   --_row: var(--size-row);
@@ -883,6 +885,10 @@
 }
 .ui-table-wrap[data-pin='first']::before {
   content: none;
+}
+.ui-table-wrap:has(> .ui-table[data-pin='first'][data-name-width='longest']) {
+  container-type: inline-size; /* half of it is the most the names take */
+  scroll-padding-inline-start: 50%;
 }
 .ui-table {
   width: 100%;
@@ -1058,6 +1064,19 @@
   max-width: 7.5rem;
   overflow: hidden;
   text-overflow: ellipsis;
+  background: none;
+}
+.ui-table[data-pin='first'][data-name-width='longest'] :is(th, td):first-child {
+  max-width: 50cqi;
+}
+/* its ground stands inside the row lines, not on the cell itself: a line is shared by two rows and is set on whole
+   pixels apart from the cells, so a cell's own ground, which is drawn over the table's lines, covered it wherever the
+   two were rounded to the same pixel. So a cell that wants another ground sets --color-surface on itself */
+.ui-table[data-pin='first'] :is(th, td):first-child::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
   background: var(--color-surface);
 }
 .ui-table[data-pin='first'] thead th:first-child {
@@ -1069,14 +1088,11 @@
   text-align: left;
 }
 /* the row's see-through tint over the surface, drawn as a fill inside the cell */
-.ui-table[data-pin='first'] tbody tr:is(:hover, [data-state='hover']) > :first-child,
-.ui-table[data-pin='first'] tfoot tr > :first-child {
+.ui-table[data-pin='first'] tbody tr:is(:hover, [data-state='hover']) > :first-child::before,
+.ui-table[data-pin='first'] tfoot tr > :first-child::before {
   box-shadow: inset 0 0 0 100vmax var(--_hover);
 }
-.ui-table[data-pin='first'] tfoot tr > :first-child {
-  background: var(--color-surface);
-}
-.ui-table[data-pin='first'] tr[data-state='selected'] > :first-child {
+.ui-table[data-pin='first'] tr[data-state='selected'] > :first-child::before {
   box-shadow: inset 0 0 0 100vmax var(--color-selected);
 }
 .ui-table-wrap[data-scrolls~='start'] .ui-table[data-pin='first'] :is(th, td):first-child::after {
