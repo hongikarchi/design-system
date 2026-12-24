@@ -195,17 +195,27 @@
   outline-color: var(--color-focus);
   box-shadow: 0 0 0 0.3125rem var(--color-surface);
 }
-/* it stands alone on the tile, so under a finger it takes the reach of ui.css's touch block, which leaves a kebab out:
-   out to the tile's corner first, and only what is still missing down and to the left, over the tile */
+/* it stands alone on the tile, so under a finger it takes a reach, which ui.css's touch block leaves a kebab out of: out
+   to the tile's corner, and down and to the left, over the tile, what --size-hit-touch still misses. That only on a
+   tile whose half holds a finger and 0.5rem more: on a narrower one the middle of the picture has to open the tile */
 @media (pointer: coarse) {
+  .ui-grid-view__cell {
+    container-type: inline-size;
+    contain-intrinsic-inline-size: 6.5rem; /* its content gives it no width now, where the place asks for one */
+  }
   .ui-grid-view__menu .ui-kebab {
     position: relative;
   }
   .ui-grid-view__menu .ui-kebab::after {
-    --_in: min(0px, calc(100% + 0.625rem - var(--size-hit-touch)));
+    --_in: 0px;
     content: '';
     position: absolute;
     inset: -0.625rem -0.625rem var(--_in) var(--_in);
+  }
+  @container (width >= 6.5rem) {
+    .ui-grid-view__menu .ui-kebab::after {
+      --_in: min(0px, calc(100% + 0.625rem - var(--size-hit-touch)));
+    }
   }
 }
 
