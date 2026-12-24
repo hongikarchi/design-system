@@ -586,11 +586,12 @@
 		info: "안내",
 		accent: "내 차례"
 	};
-	var tag$1 = (tone, word, sign = "auto") => {
+	var tag$1 = (tone, word, sign = "auto", ground = "quiet") => {
 		const drawn = sign === "auto" ? tagSigns[tone] : sign === "none" ? "" : sign;
 		return `<span ${attrs$29("tag", {
 			tone,
-			sign: sign === "auto" ? void 0 : sign
+			sign: sign === "auto" ? void 0 : sign,
+			ground: ground === "quiet" ? void 0 : ground
 		})}>${drawn ? icon$31(drawn) : ""}${word || tagWords[tone]}</span>`;
 	};
 	UI.tag = tag$1;
@@ -1621,7 +1622,11 @@
 					badge: "수가 아니라 글",
 					"status-tag": "상태를 마음대로 고른다"
 				},
-				rules: ["강조(accent)는 보는 사람이 할 일이 남았다는 뜻으로만 쓴다: 부름(at-sign), 검토(eye), 담당(user).", "상태 색은 표지에만 들어가므로, 표지를 빼면(none) 색도 없다."],
+				rules: [
+					"강조(accent)는 보는 사람이 할 일이 남았다는 뜻으로만 쓴다: 부름(at-sign), 검토(eye), 담당(user).",
+					"상태 색은 표지에만 들어가므로, 표지를 빼면(none) 색도 없다.",
+					"옅은 바탕(tinted)은 보는 사람이 할 일이 남은 태그에만 깐다. 휴대폰에서 다른 태그 사이에서 바로 보인다."
+				],
 				props: {
 					tone: [
 						"neutral",
@@ -1638,7 +1643,8 @@
 						"eye",
 						"user",
 						"alert"
-					]
+					],
+					ground: ["quiet", "tinted"]
 				},
 				labels: {
 					ok: "끝남",
@@ -1652,7 +1658,10 @@
 					"at-sign": "부름",
 					eye: "검토",
 					user: "담당",
-					alert: "경고"
+					alert: "경고",
+					ground: "바탕",
+					quiet: "조용하게",
+					tinted: "옅은 색"
 				},
 				parts: {
 					표지: "sign",
@@ -1665,18 +1674,23 @@
 					"color/ink-3",
 					"color/line",
 					"color/accent-strong",
+					"color/accent-muted",
 					"color/ok",
 					"color/warn",
 					"color/danger",
 					"color/info",
+					"color/ok-subtle",
+					"color/warn-subtle",
+					"color/danger-subtle",
+					"color/info-subtle",
 					"type/small",
 					"space/1",
 					"space/2",
 					"radius/pill",
 					"line/hair"
 				],
-				render: (p) => tag$1(p.tone, void 0, p.sign),
-				stage: () => tag$1("neutral") + tag$1("ok") + tag$1("danger", "12.08", "alert") + tag$1("accent", "검토 부탁", "eye")
+				render: (p) => tag$1(p.tone, void 0, p.sign, p.ground),
+				stage: () => tag$1("neutral") + tag$1("ok") + tag$1("danger", "12.08", "alert") + tag$1("accent", "검토 부탁", "eye", "tinted")
 			},
 			{
 				id: "status-tag",

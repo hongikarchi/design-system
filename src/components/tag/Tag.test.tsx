@@ -30,3 +30,14 @@ test('a state tone carries its sign before the label; neutral has none', () => {
   );
   expect(renderToStaticMarkup(<Tag>진행 중</Tag>)).not.toContain('ui-icon');
 });
+
+test('a tinted ground is written on the root; the quiet default is not', () => {
+  expect(
+    renderToStaticMarkup(
+      <Tag tone="accent" ground="tinted">
+        내 차례
+      </Tag>,
+    ),
+  ).toContain('data-ground="tinted"');
+  expect(renderToStaticMarkup(<Tag tone="accent">내 차례</Tag>)).not.toContain('data-ground');
+});

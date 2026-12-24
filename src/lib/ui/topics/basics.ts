@@ -52,9 +52,10 @@ const tagWords: Record<string, string> = {
   accent: '내 차례',
 };
 /* sign: the tone's own (auto, not written on the root), none, or another icon by its name */
-const tag = (tone: string, word?: string, sign = 'auto') => {
+/* ground: quiet (not written on the root) or tinted, the tone's palest colour under the pill */
+const tag = (tone: string, word?: string, sign = 'auto', ground = 'quiet') => {
   const drawn = sign === 'auto' ? tagSigns[tone] : sign === 'none' ? '' : sign;
-  return `<span ${attrs('tag', { tone, sign: sign === 'auto' ? undefined : sign })}>${drawn ? icon(drawn) : ''}${word || tagWords[tone]}</span>`;
+  return `<span ${attrs('tag', { tone, sign: sign === 'auto' ? undefined : sign, ground: ground === 'quiet' ? undefined : ground })}>${drawn ? icon(drawn) : ''}${word || tagWords[tone]}</span>`;
 };
 UI.tag = tag;
 
@@ -838,11 +839,13 @@ export const basics: Topic = {
       rules: [
         '강조(accent)는 보는 사람이 할 일이 남았다는 뜻으로만 쓴다: 부름(at-sign), 검토(eye), 담당(user).',
         '상태 색은 표지에만 들어가므로, 표지를 빼면(none) 색도 없다.',
+        '옅은 바탕(tinted)은 보는 사람이 할 일이 남은 태그에만 깐다. 휴대폰에서 다른 태그 사이에서 바로 보인다.',
       ],
       props: {
         tone: ['neutral', 'ok', 'warn', 'danger', 'info', 'accent'],
         /* a React caller may name any other shared icon */
         sign: ['auto', 'none', 'at-sign', 'eye', 'user', 'alert'],
+        ground: ['quiet', 'tinted'],
       },
       labels: {
         ok: '끝남',
@@ -857,6 +860,9 @@ export const basics: Topic = {
         eye: '검토',
         user: '담당',
         alert: '경고',
+        ground: '바탕',
+        quiet: '조용하게',
+        tinted: '옅은 색',
       },
       parts: { 표지: 'sign', 글: 'label' },
       slots: { children: 'label' },
@@ -866,22 +872,27 @@ export const basics: Topic = {
         'color/ink-3',
         'color/line',
         'color/accent-strong',
+        'color/accent-muted',
         'color/ok',
         'color/warn',
         'color/danger',
         'color/info',
+        'color/ok-subtle',
+        'color/warn-subtle',
+        'color/danger-subtle',
+        'color/info-subtle',
         'type/small',
         'space/1',
         'space/2',
         'radius/pill',
         'line/hair',
       ],
-      render: (p) => tag(p.tone, undefined, p.sign),
+      render: (p) => tag(p.tone, undefined, p.sign, p.ground),
       stage: () =>
         tag('neutral') +
         tag('ok') +
         tag('danger', '12.08', 'alert') +
-        tag('accent', '검토 부탁', 'eye'),
+        tag('accent', '검토 부탁', 'eye', 'tinted'),
     },
     {
       id: 'status-tag',
