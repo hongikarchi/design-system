@@ -14946,51 +14946,70 @@
             "아이디 비번 넣는 곳",
             "들어가는 화면"
           ],
-          "use": "메일과 비밀번호로 들어오게 할 때.",
+          "use": "메일이나 아이디와 비밀번호로 들어오게 할 때.",
           "diff": {
             "social-login": "칸에 직접 적어 넣는다"
           },
           "figma": {
             "component": "Login / Login form",
             "properties": {
+              "Identity": [
+                "Email",
+                "Id"
+              ],
               "Density": [
                 "Regular",
                 "Compact"
               ],
               "State": [
                 "Default",
-                "Error"
+                "Error",
+                "Refused"
               ]
             }
           },
           "html": {
             "class": "ui-login-form",
             "attributes": {
+              "data-identity": [
+                "email",
+                "id"
+              ],
               "data-density": [
                 "regular",
                 "compact"
               ],
               "data-state": [
                 "default",
-                "error"
+                "error",
+                "refused"
               ]
             }
           },
           "defaults": {
+            "identity": "email",
             "density": "regular",
             "state": "default"
           },
           "parts": {
             "메일 칸": "email-field",
+            "아이디 칸": "id-field",
             "비밀번호 칸": "password-field",
             "오류 글": "inline-error",
+            "거절 글": "refusal",
             "보내기": "submit"
+          },
+          "slots": {
+            "props": [
+              "refusal"
+            ]
           },
           "tokens": [
             "color/surface",
             "space/1",
             "space/2",
             "space/4",
+            "size/control",
             "radius/s",
             "line/strong"
           ]
@@ -15129,6 +15148,7 @@
             "표시": "provider-mark",
             "글": "label"
           },
+          "slots": {},
           "tokens": [
             "color/ink",
             "color/cta",
@@ -15277,6 +15297,7 @@
             "낱말": "level-word",
             "조건": "rules"
           },
+          "slots": {},
           "tokens": [
             "color/ink",
             "color/ink-3",
@@ -15344,6 +15365,7 @@
           "parts": {
             "칸": "digit-box"
           },
+          "slots": {},
           "tokens": [
             "color/ink",
             "color/ink-3",
@@ -15413,6 +15435,11 @@
           "parts": {
             "체크": "checkbox",
             "곁글": "note"
+          },
+          "slots": {
+            "props": [
+              "note"
+            ]
           },
           "tokens": [
             "type/label",
@@ -15523,6 +15550,7 @@
             "전문 보기": "view-link",
             "남은 수": "status"
           },
+          "slots": {},
           "tokens": [
             "color/hover",
             "color/press",
@@ -15603,12 +15631,18 @@
             "다른 방법": "fallback-action",
             "막": "scrim"
           },
+          "slots": {
+            "props": [
+              "fallback-action"
+            ]
+          },
           "tokens": [
             "color/hover",
             "color/press",
             "color/ink",
             "color/ink-3",
             "color/line",
+            "color/scrim",
             "color/cta",
             "color/on-cta",
             "color/danger",
