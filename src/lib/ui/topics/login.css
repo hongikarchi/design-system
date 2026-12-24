@@ -84,7 +84,10 @@
    The frame of a screen that does one thing (sign in, sign up, a new password, joining a project, allowing an AI),
    after the office's account site: one column --screen-column wide with its padding (--space-5) inside, centred and
    set down from the top by 12% of the window's height on a wide screen, 6% on a phone. What a page puts in it is
-   stacked one wide gap (--space-5) apart: a heading first, then the form, then a quiet foot line.
+   stacked one wide gap (--space-5) apart: a heading first, then the form, then a quiet foot line. A kicker is one quiet
+   line close over the heading (what one was invited to).
+   A banner (no connection) stands over the column at the window's top, inside the frame, so it takes its height from
+   the window's and a short screen still does not scroll; the column starts its 12% or 6% under it.
    Unlike app-frame the page itself scrolls, so a column under a phone's keyboard still reaches its button.
    `auto` is the phone form below --screen-pc-from, as app-frame: a media query cannot read a role, so the width is
    written in rem (64rem = 1024px) and SingleColumnFrame.test.tsx holds it to the role. In the phone form a button and
@@ -118,6 +121,11 @@
   width: auto;
   height: var(--size-logo);
   max-width: 100%;
+}
+.ui-single-column-frame__kicker {
+  margin: 0 0 calc(var(--space-2) - var(--space-5));
+  color: var(--color-ink-3);
+  font-size: var(--type-body);
 }
 .ui-single-column-frame__heading {
   margin: 0;

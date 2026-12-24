@@ -2230,6 +2230,12 @@
         },
         {
           "changed": {
+            "full-bleed": "true"
+          },
+          "html": "<div class=\"ui-app-frame\" data-form=\"pc\" data-aside=\"none\" data-rail=\"false\" data-full-bleed=\"true\" data-static>\n    <nav class=\"ui-app-frame__side\" aria-label=\"곳\" data-ui=\"pick\"><button type=\"button\" class=\"ui-opt\" data-pick>개요</button><button type=\"button\" class=\"ui-opt\" data-pick aria-current=\"page\">값</button><button type=\"button\" class=\"ui-opt\" data-pick>부품</button><button type=\"button\" class=\"ui-opt\" data-pick>활동</button></nav>\n    <header class=\"ui-app-frame__top\"><b>값</b></header>\n    <main class=\"ui-app-frame__screen\"><div class=\"demo-navigation-lanes\"><i></i><i></i><i></i></div></main>\n  </div>"
+        },
+        {
+          "changed": {
             "skip-link": "true"
           },
           "html": "<div class=\"ui-app-frame\" data-form=\"pc\" data-aside=\"none\" data-rail=\"false\" data-skip-link=\"true\" data-static data-ui=\"app-frame\"><a class=\"ui-app-frame__skip\" href=\"#screen-37\">본문으로 건너뛰기</a>\n    <nav class=\"ui-app-frame__side\" aria-label=\"곳\" data-ui=\"pick\"><button type=\"button\" class=\"ui-opt\" data-pick>개요</button><button type=\"button\" class=\"ui-opt\" data-pick aria-current=\"page\">값</button><button type=\"button\" class=\"ui-opt\" data-pick>부품</button><button type=\"button\" class=\"ui-opt\" data-pick>활동</button></nav>\n    <header class=\"ui-app-frame__top\"><b>값</b></header>\n    <main class=\"ui-app-frame__screen\" id=\"screen-37\" tabindex=\"-1\"><i class=\"demo-lines\"></i></main>\n  </div>"

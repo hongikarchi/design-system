@@ -315,6 +315,8 @@ export const layout: Topic = {
         'radius/s',
         'line/hair',
         'motion/fast',
+        'screen/pad',
+        'screen/pad-top',
       ],
       wide: true,
       render: (p) => splitView(p),

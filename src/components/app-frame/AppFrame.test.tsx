@@ -51,6 +51,13 @@ test('the skip link is off by default, and on it is the first thing in the frame
   );
 });
 
+test('a full-bleed frame says so on its root, and any other keeps its markup', () => {
+  expect(renderToStaticMarkup(<AppFrame fullBleed="true">보드</AppFrame>)).toBe(
+    '<div class="ui-app-frame" data-form="pc" data-aside="none" data-rail="false" data-full-bleed="true"><main class="ui-app-frame__screen">보드</main></div>',
+  );
+  expect(renderToStaticMarkup(<AppFrame fullBleed="false">보드</AppFrame>)).not.toContain('bleed');
+});
+
 test('the side, the top bar and the screen are drawn when given; the aside and the rail only when asked', () => {
   const html = renderToStaticMarkup(
     <AppFrame side="곳" topBar="막대" asideContent="자세히" railContent="줄" tabBar="탭">
