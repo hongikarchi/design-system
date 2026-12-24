@@ -240,7 +240,7 @@ const sideNav = (
 /* page header: the head of a screen. The title is the screen's h1 (size m); the head of an opened thing inside a
    panel is the small size, an h2. Facts are a description list, each a name and a value; the actions come last.
    scale=large sets the title larger (the headline size; in the small head the heading size), where the title is the
-   name of the place the screen stands in. */
+   name of the place the screen stands in. actions-place=beside keeps the small head's actions on the title's line. */
 const pageHeader = (
   p: Props,
   {
@@ -251,7 +251,7 @@ const pageHeader = (
     actions = true,
   } = {},
 ) => {
-  const v = { size: 'm', 'has-line': 'true', scale: 'default', ...p };
+  const v = { size: 'm', 'has-line': 'true', scale: 'default', 'actions-place': 'below', ...p };
   const h = v.size === 's' ? 'h2' : 'h1';
   return `<header ${attrs('page-header', v)}><div class="ui-page-header__main"><div class="ui-page-header__heading"><${h} class="ui-page-header__title">${title}</${h}>${marks ? `<span class="ui-page-header__marks">${marks}</span>` : ''}</div>${v['has-line'] === 'true' ? `<p class="ui-page-header__line">${line}</p>` : ''}</div>${facts ? `<dl class="ui-page-header__facts"><div class="ui-page-header__fact"><dt>담당</dt><dd>${UI.person({ role: 'hidden' })}</dd></div><div class="ui-page-header__fact"><dt>마감</dt><dd class="ui-tabular">12.18</dd></div></dl>` : ''}${actions ? `<div class="ui-page-header__actions">${UI.button({ variant: 'primary', size: 's', icon: 'start', glyph: 'plus', label: '새 작업' })}</div>` : ''}</header>`;
 };
@@ -638,13 +638,18 @@ export const navigation: Topic = {
         '제목 아래 흐린 한 줄',
         '제목 줄 끝의 담당과 마감',
       ],
-      use: '화면이나 연 것 하나의 머리를 세울 때. 제목, 그 옆의 표시(번호, 태그), 아래 흐린 한 줄, 제목 줄 끝의 사실(담당, 마감)과 화면의 동작. 화면의 제목은 h1(size=m), 판 안에서 연 것의 제목은 작게(size=s, h2). 좁으면 사실과 동작이 제목 아래로 내려간다. 제목이 그 화면이 선 곳의 이름이어서 화면을 이끌어야 하면 제목을 크게(scale=large: 화면 머리는 24, 판 안 머리는 18).',
+      use: '화면이나 연 것 하나의 머리를 세울 때. 제목, 그 옆의 표시(번호, 태그), 아래 흐린 한 줄, 제목 줄 끝의 사실(담당, 마감)과 화면의 동작. 화면의 제목은 h1(size=m), 판 안에서 연 것의 제목은 작게(size=s, h2). 좁으면 사실과 동작이 제목 아래로 내려간다. 제목이 그 화면이 선 곳의 이름이어서 화면을 이끌어야 하면 제목을 크게(scale=large: 화면 머리는 24, 판 안 머리는 18). 판 안 머리의 동작은 제목 아래에 서고, 제목 옆에 두려면 동작 자리를 바꾼다(actions-place=beside: 제목은 한 줄이고 길면 끝을 줄인다).',
       diff: {
         'sticky-header': '붙어 있는 얇은 줄이 아니라 화면을 여는 머리',
         breadcrumb: '경로가 아니라 지금 화면의 이름',
         'key-value-list': '사실 한둘만 제목 줄에 둔다',
       },
-      props: { size: ['m', 's'], 'has-line': ['true', 'false'], scale: ['default', 'large'] },
+      props: {
+        size: ['m', 's'],
+        'has-line': ['true', 'false'],
+        scale: ['default', 'large'],
+        'actions-place': ['below', 'beside'],
+      },
       labels: {
         size: '크기',
         m: '화면',
@@ -655,6 +660,9 @@ export const navigation: Topic = {
         scale: '제목 크기',
         'scale.default': '보통',
         large: '크게',
+        'actions-place': '판 안 머리의 동작 자리',
+        below: '제목 아래',
+        beside: '제목 옆',
       },
       parts: {
         제목: 'title',
@@ -680,16 +688,22 @@ export const navigation: Topic = {
         'space/2',
         'space/4',
         'space/5',
+        'size/control-s',
       ],
       wide: true,
       render: (p) => pageHeader(p),
-      /* the cell is narrow: the title with one mark, the line, and the facts under them */
+      /* the cell is small: a screen's title with one mark and the line, then the head of an opened thing with its
+         action beside the title */
       stage: (p) =>
-        pageHeader(p, {
+        `<div class="demo-navigation-heads">${pageHeader(p, {
           marks: UI.tag('neutral', '실시설계'),
           line: '도서 제출까지 74일.',
+          facts: false,
           actions: false,
-        }),
+        })}${pageHeader(
+          { size: 's', 'has-line': 'false', 'actions-place': 'beside' },
+          { title: '2층 평면도 통로 폭 수정', marks: '', facts: false },
+        )}</div>`,
     },
     {
       id: 'floating-action-button',

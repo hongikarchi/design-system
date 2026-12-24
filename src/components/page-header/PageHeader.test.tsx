@@ -95,6 +95,25 @@ test('the large scale sets the title at the headline size, or at the heading siz
   expect(size(".ui-page-header[data-size='s'][data-scale='large']")).toBe('--type-heading');
 });
 
+// The markup is the same in both places; the small head's own rules move the actions and cut the title.
+test('the actions of the small head go under the title unless beside is asked for', () => {
+  const small = (p: PageHeaderProps) =>
+    renderToStaticMarkup(
+      <PageHeader size="s" actions="동작" {...p}>
+        도면
+      </PageHeader>,
+    );
+  expect(small({})).toContain('data-actions-place="below"');
+  expect(small({ actionsPlace: 'beside' })).toBe(
+    small({}).replace('data-actions-place="below"', 'data-actions-place="beside"'),
+  );
+  // every rule of the new place names it and the small size, so no other head changes
+  const rules = navigationCss.match(/^[^{}]*\[data-actions-place[^{}]*\{/gm) ?? [];
+  expect(rules.length).toBeGreaterThan(0);
+  for (const rule of rules)
+    expect(rule).toContain(".ui-page-header[data-size='s'][data-actions-place='beside']");
+});
+
 test('marks, facts and actions not given are not drawn', () => {
   expect(renderToStaticMarkup(<PageHeader>도면</PageHeader>)).not.toMatch(
     /__marks|__facts|__actions/,
