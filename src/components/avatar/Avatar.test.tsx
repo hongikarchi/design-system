@@ -1,15 +1,47 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, registryVariants } from '../../lib/catalog/markup';
-import { Avatar, AvatarGroup } from './Avatar';
+import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
+import { Avatar, AvatarGroup, AvatarPicture } from './Avatar';
 
 test('the root matches the registry for the defaults and every single-prop variant', () => {
   expect(matchRegistry('avatar', (p) => <Avatar {...p}>김</Avatar>)).toEqual([]);
 });
 
-test('every variant is the registry markup, the letter or the person icon inside', () => {
-  for (const v of registryVariants('avatar'))
-    expect(renderToStaticMarkup(<Avatar {...v.changed}>김</Avatar>)).toBe(v.html);
+test('every variant is the registry markup, the letter, the person icon or the picture inside', () => {
+  // data-ui="avatar-picture" is the hook of UI.init; that the picture does not open is React state here.
+  for (const v of registryVariants('avatar')) {
+    const src = /src="([^"]+)"/.exec(v.html)?.[1];
+    expect(
+      normalizeMarkup(
+        renderToStaticMarkup(
+          <Avatar {...v.changed} src={src} alt={src && '김설계'}>
+            김
+          </Avatar>,
+        ),
+      ),
+    ).toBe(normalizeMarkup(v.html.replace(' data-ui="avatar-picture"', '')));
+  }
+});
+
+test('a picture is nothing to a screen reader beside a name, and its alt where it stands alone', () => {
+  const html = renderToStaticMarkup(
+    <Avatar src="a.jpg" tone="solid" faded="true">
+      김
+    </Avatar>,
+  );
+  expect(html).toContain('data-type="picture"');
+  expect(html).toContain('data-tone="solid" data-faded="true"');
+  // the letter waits beside it, hidden from everyone
+  expect(html).toContain(
+    '<img class="ui-avatar__picture" src="a.jpg" alt=""/><span hidden="">김</span>',
+  );
+  expect(renderToStaticMarkup(<AvatarPicture src="a.jpg" alt="김설계" />)).toContain(
+    'alt="김설계"',
+  );
+  // someone without a picture is read the same
+  expect(renderToStaticMarkup(<Avatar alt="김설계">김</Avatar>)).toContain(
+    '<span role="img" aria-label="김설계">김</span>',
+  );
 });
 
 test('a group draws the first faces, says how many more, and is named by everyone', () => {

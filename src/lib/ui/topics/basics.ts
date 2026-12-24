@@ -19,6 +19,7 @@
      render(p) the component alone, for one combination of props (used for the variants)
      stage(p)  the cell sample: the component in a small context, working when pressed */
 import { UI, type Topic, type El, type Props } from '../ui';
+import { clearNames } from '../pinned-names';
 
 const { icon, attrs, pic, $, $$, on } = UI;
 
@@ -240,6 +241,19 @@ const tableWide = [
   ['모형', 3, '진행', '모형팀', '12월 22일'],
   ['현장 사진', 48, '대기', '감리팀', '12월 27일'],
 ];
+
+/* avatar: tone and faded are written on the root only when they are not the default. picture: a plain generated sample
+   (a gable against the sky), of no person; it stands alone here, so its alternative text is the name. The letter after
+   it is for when it cannot be opened (the part avatar-picture) */
+const face = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><path fill="#d4d4d8" d="M0 0h80v80H0z"/><path fill="#71717b" d="M16 80V42l24-20 24 20v38z"/><path fill="#e4e4e7" d="M34 54h12v26H34z"/></svg>')}`;
+const avatar = ({ tone, faded, ...p }: Props) =>
+  `<span ${attrs('avatar', { ...p, tone: tone === 'solid' ? tone : undefined, faded: faded === 'true' ? faded : undefined })}>${
+    p.type === 'icon'
+      ? icon('user')
+      : p.type === 'picture'
+        ? `<img class="ui-avatar__picture" src="${face}" alt="김설계" data-ui="avatar-picture"><span hidden>김</span>`
+        : '김'
+  }</span>`;
 
 /* a list of drawings; the second row carries the shown state. row=field: plain rows whose field fills them after its
    name; name-width=longest lets the names take the width of the longest one. has-match: what a search for 평면 matched in a title is a <mark>. */
@@ -655,6 +669,7 @@ export const basics: Topic = {
         '줄을 눌러 그 줄의 것을 열 수 있으면 줄 이름을 링크나 버튼으로 두어 키보드로도 열게 한다.',
         '줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다.',
         '휴대폰처럼 좁아 옆으로 밀리는 표는 첫 열(줄 이름)을 고정한다. 옆으로 더 있는 쪽 끝에는 표시가 선다.',
+        '고정한 줄 이름이 잘리거나 여러 줄로 접히면 이름 칸을 가장 긴 이름만큼(name-width=longest) 넓힌다. 표 틀의 절반까지만 넓어져 나머지 열을 읽을 자리가 남는다. 이때 표는 너비가 정해진 자리에 둔다. 내용만큼 줄어드는 상자에서는 너비가 없어져 보이지 않는다.',
         '빽빽한 표(density=compact)의 줄에 두는 버튼은 PC에서는 테두리를 지키고 줄보다 낮아 위아래가 닿지 않는다. 휴대폰에서는 테두리 없이 글자와 아이콘만 두고 줄을 44로 높인다.',
       ],
       props: {
@@ -662,6 +677,7 @@ export const basics: Topic = {
         state: ['default', 'hover', 'selected'],
         total: ['false', 'true'],
         pin: ['none', 'first'],
+        'name-width': ['fixed', 'longest'],
       },
       labels: {
         regular: '보통',
@@ -669,6 +685,9 @@ export const basics: Topic = {
         total: '합계 줄',
         pin: '고정 열',
         first: '첫 열',
+        'name-width': '이름 칸 너비',
+        fixed: '정해진 너비',
+        longest: '가장 긴 이름만큼',
       },
       parts: {
         머리줄: 'header-row',
@@ -1043,16 +1062,37 @@ export const basics: Topic = {
       also: ['프로필 사진', '프로필 이미지'],
       keywords: ['동그란 얼굴', '이름 첫 글자 동그라미', '사람 표시'],
       use: '사람을 작은 원으로 나타낼 때.',
-      props: { type: ['initial', 'icon'], size: ['m', 's', 'l'], status: ['none', 'online'] },
-      labels: { initial: '첫 글자', online: '접속 중' },
-      parts: { 글자: 'initial' },
+      rules: [
+        '진한 바탕은 "나"에게만 쓴다.',
+        '흐린 상태는 참여하지 않거나 이제 없는 사람에게 쓰고, 그 뜻을 곁의 글이나 대체 글에 말로 적는다.',
+        '사진 곁에 이름이 있으면 대체 글을 비우고, 사진만 있으면 이름을 대체 글로 적는다. 사진이 열리지 않을 때 보일 첫 글자도 함께 준다.',
+      ],
+      props: {
+        type: ['initial', 'icon', 'picture'],
+        size: ['m', 's', 'l'],
+        status: ['none', 'online'],
+        tone: ['neutral', 'solid'],
+        faded: ['false', 'true'],
+      },
+      labels: {
+        initial: '첫 글자',
+        picture: '사진',
+        online: '접속 중',
+        tone: '바탕',
+        solid: '진하게 (나)',
+        faded: '흐린 상태',
+      },
+      parts: { 글자: 'initial', 사진: 'picture' },
       slots: { children: 'initial' },
       tokens: [
+        'color/ground',
         'color/surface',
         'color/hover',
         'color/ink',
         'color/ink-2',
+        'color/ink-3',
         'color/line',
+        'color/line-control',
         'color/cta',
         'color/on-cta',
         'color/ok',
@@ -1063,8 +1103,7 @@ export const basics: Topic = {
         'radius/pill',
         'line/hair',
       ],
-      render: (p) =>
-        `<span ${attrs('avatar', p)}>${p.type === 'icon' ? icon('user') : '김'}</span>`,
+      render: (p) => avatar(p),
       stage: () =>
         `<span class="demo-basics-person"><span class="ui-avatar" data-status="online">김</span><span><b>김설계</b><span>건축가</span></span></span><span class="ui-avatar-group"><span class="ui-avatar" data-tone="solid">이</span><span class="ui-avatar">박</span><span class="ui-avatar ui-tabular">+3</span></span>`,
     },
@@ -1217,7 +1256,8 @@ UI.part('table-sort', (el) => {
 });
 
 /* table-scroll: the frame says on which sides it has more to scroll to (data-scrolls="start end"), for the cue; it
-   is read again as the frame scrolls and as it or its table changes size */
+   is read again as the frame scrolls and as it or its table changes size. What the keys reach comes out from behind
+   names as wide as the longest */
 UI.part('table-scroll', (el) => {
   const read = () => {
     const more = [
@@ -1231,12 +1271,31 @@ UI.part('table-scroll', (el) => {
     } else delete el.dataset.scrolls;
   };
   on(el, 'scroll', read, { passive: true });
+  on(el, 'focusin', (e) => clearNames(el, e.target));
   if (typeof ResizeObserver !== 'undefined') {
     const seen = new ResizeObserver(read);
     seen.observe(el);
     if (el.firstElementChild) seen.observe(el.firstElementChild);
   }
   read();
+});
+
+/* avatar-picture: while the picture cannot be opened, the letter written after it stands in its place, read as the
+   picture is */
+UI.part('avatar-picture', (img) => {
+  const letter = img.nextElementSibling as El | null;
+  if (!letter) return;
+  const show = (broken: boolean) => {
+    img.hidden = broken;
+    letter.hidden = !broken;
+    letter.setAttribute('role', 'img');
+    letter.setAttribute('aria-label', img.alt);
+    letter.setAttribute('aria-hidden', String(!img.alt));
+  };
+  on(img, 'error', () => show(true));
+  on(img, 'load', () => show(false));
+  /* one that failed before this ran told nobody: it is opened again */
+  if (img.complete && !img.naturalWidth) img.src = img.src;
 });
 
 /* chips: the cross removes an input chip; the dashed chip puts it back */

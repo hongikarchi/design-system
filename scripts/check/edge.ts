@@ -2,26 +2,65 @@
 // every office PC; Google Chrome where Edge is not installed, as on a Mac; no browser download) and a way to run a browser-side function kept as text, so the probes stay the same text the checks always ran.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium, type Browser, type Page } from 'playwright';
+import { chromium, errors, type Browser, type Page } from 'playwright';
 import { turn } from './turn.ts';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const SHOTS = path.join(ROOT, '_check_shots');
 
-/** A browser, once it is this run's turn on the PC (turn.ts). */
-export async function launch(): Promise<Browser> {
+/** The longest a browser may take to show a first empty page; it takes about a second, a few on a busy PC. */
+const START = 60_000;
+/** Begins what is said of a browser that did not: run-all.ts shows these lines beside the check's own. */
+export const SILENT = 'browser: no answer';
+
+/** A browser, once it is this run's turn on the PC (turn.ts). One that does not answer is started once more. */
+export async function launch(longest = START): Promise<Browser> {
   await turn();
-  return slowed(await start());
+  const late = `${SILENT} within ${longest / 1000} s`;
+  try {
+    return slowed(await start(longest));
+  } catch (e) {
+    if (!(e instanceof errors.TimeoutError)) throw e;
+    console.log(`${late} (${e.message.split('\n')[0]}); starting it a second time`);
+  }
+  try {
+    return slowed(await start(longest));
+  } catch (e) {
+    if (!(e instanceof errors.TimeoutError)) throw e;
+    throw new Error(`${late} at the second start either; nothing was checked`, { cause: e });
+  }
 }
 
-async function start(): Promise<Browser> {
+/** A browser that has shown a page. Playwright limits only the start of the browser: the first page of one that stands
+    still after it would be waited for without end. */
+async function start(longest: number): Promise<Browser> {
+  const until = Date.now() + longest;
+  const browser = await installed(longest);
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<never>((_, fail) => {
+    const stop = () => fail(new errors.TimeoutError('it started, but showed no page'));
+    timer = setTimeout(stop, until - Date.now());
+  });
   try {
-    return await chromium.launch({ channel: 'msedge' });
+    await Promise.race([browser.newPage().then((page) => page.close()), late]);
+    return browser;
+  } catch (e) {
+    void browser.close(); // not waited for: what does not close within 30 s, or by the check's end, Playwright kills
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function installed(timeout: number): Promise<Browser> {
+  try {
+    return await chromium.launch({ channel: 'msedge', timeout });
   } catch (edgeError) {
+    if (edgeError instanceof errors.TimeoutError) throw edgeError; // it is there, and silent
     try {
-      return await chromium.launch({ channel: 'chrome' });
-    } catch {
-      throw edgeError;
+      return await chromium.launch({ channel: 'chrome', timeout });
+    } catch (e) {
+      throw e instanceof errors.TimeoutError ? e : edgeError;
     }
   }
 }

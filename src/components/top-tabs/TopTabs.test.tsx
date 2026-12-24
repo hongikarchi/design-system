@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry } from '../../lib/catalog/markup';
+import { uiIcon } from '../../lib/ui/react';
 import { TopTabs, type TopTab } from './TopTabs';
 
 const tabs: TopTab[] = [
@@ -54,4 +55,28 @@ test('a tab may say how many, or that something is new; without a panel nothing 
   expect(html).toContain('<span class="ui-vh"> 12건</span><span aria-hidden="true">12</span>');
   expect(html).toContain('<span class="ui-vh"> 새 글</span>');
   expect(html).not.toMatch(/aria-controls|tabpanel/);
+});
+
+test('an icon stands before the label, and the root says that there is one', () => {
+  const html = renderToStaticMarkup(
+    <TopTabs panel="none" tabs={[{ id: 'a', label: '일', icon: uiIcon('grid') }, ...tabs]} />,
+  );
+  expect(html).toContain('data-panel="none" data-icon="true"');
+  expect(html).toMatch(/<svg class="ui-icon"[^>]*aria-hidden="true">.*?<\/svg>일</);
+  expect(html.match(/<svg/g)).toHaveLength(1);
+});
+
+test('a row that stays or stands in a bar has no panel; one that is only put somewhere says nothing', () => {
+  for (const place of ['sticky', 'bar'] as const) {
+    const html = renderToStaticMarkup(
+      <TopTabs tabs={tabs} place={place}>
+        속
+      </TopTabs>,
+    );
+    expect(html).toContain(`data-panel="none" data-place="${place}"`);
+    expect(html).not.toMatch(/aria-controls|tabpanel|속/);
+  }
+  expect(renderToStaticMarkup(<TopTabs tabs={tabs} place="flow" />)).toBe(
+    renderToStaticMarkup(<TopTabs tabs={tabs} />),
+  );
 });

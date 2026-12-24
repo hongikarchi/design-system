@@ -801,6 +801,10 @@
               "Pin": [
                 "None",
                 "First"
+              ],
+              "Name width": [
+                "Fixed",
+                "Longest"
               ]
             }
           },
@@ -823,6 +827,10 @@
               "data-pin": [
                 "none",
                 "first"
+              ],
+              "data-name-width": [
+                "fixed",
+                "longest"
               ]
             }
           },
@@ -830,7 +838,8 @@
             "density": "regular",
             "state": "default",
             "total": "false",
-            "pin": "none"
+            "pin": "none",
+            "name-width": "fixed"
           },
           "parts": {
             "머리줄": "header-row",
@@ -1457,7 +1466,8 @@
             "properties": {
               "Type": [
                 "Initial",
-                "Icon"
+                "Icon",
+                "Picture"
               ],
               "Size": [
                 "M",
@@ -1467,6 +1477,14 @@
               "Status": [
                 "None",
                 "Online"
+              ],
+              "Tone": [
+                "Neutral",
+                "Solid"
+              ],
+              "Faded": [
+                "False",
+                "True"
               ]
             }
           },
@@ -1475,7 +1493,8 @@
             "attributes": {
               "data-type": [
                 "initial",
-                "icon"
+                "icon",
+                "picture"
               ],
               "data-size": [
                 "m",
@@ -1485,26 +1504,40 @@
               "data-status": [
                 "none",
                 "online"
+              ],
+              "data-tone": [
+                "neutral",
+                "solid"
+              ],
+              "data-faded": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
             "type": "initial",
             "size": "m",
-            "status": "none"
+            "status": "none",
+            "tone": "neutral",
+            "faded": "false"
           },
           "parts": {
-            "글자": "initial"
+            "글자": "initial",
+            "사진": "picture"
           },
           "slots": {
             "children": "initial"
           },
           "tokens": [
+            "color/ground",
             "color/surface",
             "color/hover",
             "color/ink",
             "color/ink-2",
+            "color/ink-3",
             "color/line",
+            "color/line-control",
             "color/cta",
             "color/on-cta",
             "color/ok",
@@ -8144,6 +8177,15 @@
               "Badge": [
                 "False",
                 "True"
+              ],
+              "Icon": [
+                "False",
+                "True"
+              ],
+              "Place": [
+                "Flow",
+                "Sticky",
+                "Bar"
               ]
             }
           },
@@ -8166,6 +8208,15 @@
               "data-badge": [
                 "false",
                 "true"
+              ],
+              "data-icon": [
+                "false",
+                "true"
+              ],
+              "data-place": [
+                "flow",
+                "sticky",
+                "bar"
               ]
             }
           },
@@ -8173,11 +8224,14 @@
             "type": "underline",
             "state": "default",
             "panel": "shown",
-            "badge": "false"
+            "badge": "false",
+            "icon": "false",
+            "place": "flow"
           },
           "parts": {
             "탭 줄": "tab-list",
             "탭": "tab",
+            "기호": "icon",
             "지금 표시": "indicator",
             "수": "count",
             "새 소식 점": "dot",
@@ -8187,6 +8241,7 @@
             "children": "panel"
           },
           "tokens": [
+            "color/ground",
             "color/surface",
             "color/recessed",
             "color/press",
@@ -8197,18 +8252,24 @@
             "color/accent",
             "color/focus",
             "type/body",
+            "type/label",
             "type/small",
             "space/1",
             "space/2",
             "space/3",
             "space/4",
+            "space/5",
             "size/control",
+            "size/row",
+            "size/hit-touch",
             "radius/s",
             "radius/m",
             "radius/pill",
             "line/hair",
             "line/strong",
-            "motion/fast"
+            "motion/fast",
+            "screen/pad",
+            "screen/pad-top"
           ]
         },
         {
@@ -9781,6 +9842,10 @@
                 "Default",
                 "Hover",
                 "Selected"
+              ],
+              "Menu": [
+                "False",
+                "True"
               ]
             }
           },
@@ -9795,30 +9860,41 @@
                 "default",
                 "hover",
                 "selected"
+              ],
+              "data-menu": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
             "size": "m",
-            "state": "default"
+            "state": "default",
+            "menu": "false"
           },
           "parts": {
             "칸": "tile",
             "그림": "thumbnail",
-            "이름": "name"
+            "이름": "name",
+            "메뉴": "menu"
           },
           "slots": {
             "children": "tile"
           },
           "tokens": [
+            "color/surface",
             "color/hover",
             "color/press",
             "color/selected",
             "color/ink",
+            "color/ink-2",
             "color/line",
+            "color/focus",
             "type/label",
             "type/small",
             "space/1",
+            "space/2",
+            "size/hit-touch",
             "radius/s",
             "radius/m",
             "line/hair",
