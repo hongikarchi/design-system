@@ -1281,7 +1281,7 @@
 					"줄 목록",
 					"오른쪽 화살표가 있는 줄"
 				],
-				use: "같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.",
+				use: "같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로 두고, 이름이 짧으면 이름 칸을 가장 긴 이름만큼(name-width=longest) 좁힌다. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.",
 				props: {
 					leading: [
 						"none",
@@ -1301,7 +1301,8 @@
 						"field"
 					],
 					lines: ["one", "two"],
-					"has-match": ["false", "true"]
+					"has-match": ["false", "true"],
+					"name-width": ["fixed", "longest"]
 				},
 				needs: ["form"],
 				labels: {
@@ -1317,7 +1318,10 @@
 					lines: "곁글 자리",
 					one: "제목 옆",
 					two: "제목 아래",
-					"has-match": "검색어와 맞는 곳"
+					"has-match": "검색어와 맞는 곳",
+					"name-width": "이름 칸 너비",
+					fixed: "정해진 너비",
+					longest: "가장 긴 이름만큼"
 				},
 				parts: {
 					앞머리: "leading",
@@ -11617,6 +11621,8 @@
 		"현장 사진": "126.4 MB",
 		"모형 사진": "88.0 MB"
 	};
+	var groupMarks = { 배치도: `<span class="ui-vh"> 붙임 있음</span>${icon$20("paperclip")}` };
+	var groupEmpty = { 어제: "이날 연 도면이 없습니다" };
 	var groupedList = (p, data = groups, opt = {}) => {
 		const plain = p.row === "plain";
 		const two = p.lines === "two";
@@ -11624,31 +11630,37 @@
 		const notes = opt.notes || (p["has-note"] === "true" ? groupNotes : {});
 		const who = opt.who || groupWho;
 		const values = opt.values || (p["has-value"] === "true" ? groupValues : {});
+		const marks = p["has-trailing"] === "true" ? groupMarks : {};
+		const empty = p["has-empty"] === "true" ? groupEmpty : {};
 		const row = (t, m, k) => {
 			const meta = `<span class="ui-grouped-list__meta">${two ? `${m} · ${who[k % who.length]}` : m}</span>`;
 			const text = two ? `<span class="ui-grouped-list__text"><span class="ui-grouped-list__title">${t}</span>${meta}</span>` : `<span class="ui-grouped-list__title">${t}</span>${meta}`;
 			const value = values[t] ? `<span class="ui-grouped-list__value ui-tabular">${values[t]}</span>` : "";
+			const mark = marks[t] ? `<span class="ui-grouped-list__trailing">${marks[t]}</span>` : "";
 			return plain ? `<div class="ui-grouped-list__row">${text}${value}<span class="ui-grouped-list__action">${opt.action ? opt.action(t) : UI.button({
 				variant: "ghost",
 				size: "s",
 				icon: "only",
 				glyph: "more-vertical",
 				label: `${t} 더 보기`
-			})}</span></div>` : `<button type="button" class="ui-grouped-list__row" data-pick>${text}${value}</button>`;
+			})}</span>${mark}</div>` : `<button type="button" class="ui-grouped-list__row" data-pick>${text}${value}${mark}</button>`;
 		};
 		const head = (h, n, note) => {
 			const count = p.count === "false" ? "" : `<span class="ui-grouped-list__count">${UI.countWords(n)}</span>`;
 			const inner = `${h}${opt.heads?.[h] || ""}${count}`;
 			return fold ? `<button type="button" class="ui-grouped-list__head" aria-expanded="true"${note ? ` aria-describedby="${note}"` : ""}>${inner}</button>` : `<span class="ui-grouped-list__head">${inner}</span>`;
 		};
-		return `<div ${attrs$18("grouped-list", {
+		const drawn = {
 			...p,
 			fold: fold ? "true" : "false",
 			"has-note": data.some(([h]) => notes[h]) ? "true" : "false",
 			"has-value": data.some(([, rows]) => rows.some(([t]) => values[t])) ? "true" : "false"
-		})} data-ui="grouped-list${plain ? "" : " pick"}"${plain ? "" : " data-current=\"true\""} tabindex="0" role="region" aria-label="최근 연 도면">${data.map(([h, rows]) => {
+		};
+		const own = p.scroll !== "page";
+		return `<div ${attrs$18("grouped-list", drawn)} data-ui="grouped-list${plain ? "" : " pick"}"${plain ? "" : " data-current=\"true\""}${own ? " tabindex=\"0\"" : ""} role="region" aria-label="최근 연 도면">${data.map(([h, all]) => {
+			const rows = empty[h] ? [] : all;
 			const note = notes[h] ? UI.uid("grouped-note") : "";
-			return `<section class="ui-grouped-list__group"><h3>${head(h, rows.length, note)}</h3>${note ? `<p class="ui-grouped-list__note" id="${note}">${notes[h]}</p>` : ""}<div class="ui-grouped-list__rows">${rows.map(([t, m], k) => row(t, m, k)).join("")}</div></section>`;
+			return `<section class="ui-grouped-list__group"><h3>${head(h, rows.length, note)}</h3>${note ? `<p class="ui-grouped-list__note" id="${note}">${notes[h]}</p>` : ""}<div class="ui-grouped-list__rows">${empty[h] ? `<p class="ui-grouped-list__empty">${empty[h]}</p>` : rows.map(([t, m], k) => row(t, m, k)).join("")}</div></section>`;
 		}).join("")}</div>`;
 	};
 	var todo = [
@@ -12166,7 +12178,10 @@
 					"접을 까닭이 없는 묶음의 머리는 접지 않는 제목으로 둔다.",
 					"제목이나 곁글이 길거나 폭이 좁으면 곁글을 제목 아래 둘째 줄로 내린다.",
 					"금액이나 크기처럼 줄마다 견줄 값은 곁글에 섞지 않고 줄 끝 값으로 둔다: 오른쪽 맞춤에 숫자 폭이 같다.",
-					"누르지 않는 줄에 값을 두면 줄마다 같은 단추로 끝내야 값의 끝이 맞는다."
+					"누르지 않는 줄에 값을 두면 줄마다 같은 단추로 끝내야 값의 끝이 맞는다.",
+					"새 내용이 있다는 점처럼 누르지 않는 표시는 줄의 맨 끝에 둔다.",
+					"줄이 없는 묶음을 남겨 둘 때는 비어 있다는 한 줄을 적는다.",
+					"목록이 놓인 화면이 스크롤되면 스크롤을 화면으로 둔다: Tab이 목록 전체에 멈추지 않는다. 목록이 스스로 스크롤되면 그대로 둔다: 키보드로 스크롤할 자리가 있어야 한다."
 				],
 				diff: {
 					"list-view": "묶음 머리로 나뉜다",
@@ -12179,7 +12194,12 @@
 					count: ["true", "false"],
 					lines: ["one", "two"],
 					"has-note": ["false", "true"],
-					"has-value": ["false", "true"]
+					"has-value": ["false", "true"],
+					"has-trailing": ["false", "true"],
+					"has-empty": ["false", "true"],
+					ground: ["quiet", "page"],
+					gap: ["s", "m"],
+					scroll: ["own", "page"]
 				},
 				needs: ["basics"],
 				labels: {
@@ -12197,7 +12217,16 @@
 					one: "제목 옆",
 					two: "제목 아래",
 					"has-note": "묶음 설명",
-					"has-value": "줄 끝 값"
+					"has-value": "줄 끝 값",
+					"has-trailing": "줄 끝 표시",
+					"has-empty": "빈 묶음 안내",
+					ground: "머리 바탕",
+					quiet: "옅은 띠",
+					"ground.page": "화면 바탕",
+					gap: "묶음 사이",
+					scroll: "스크롤",
+					own: "목록",
+					"scroll.page": "화면"
 				},
 				parts: {
 					"묶음 머리": "section-header",
@@ -12208,10 +12237,13 @@
 					제목: "title",
 					곁글: "meta",
 					값: "value",
-					동작: "action"
+					동작: "action",
+					"끝 표시": "trailing",
+					"빈 묶음 안내": "empty"
 				},
 				slots: {},
 				tokens: [
+					"color/ground",
 					"color/ground-2",
 					"color/hover",
 					"color/press",
@@ -12224,10 +12256,13 @@
 					"space/1",
 					"space/2",
 					"space/3",
+					"space/4",
 					"size/control-s",
 					"size/row",
 					"radius/s",
-					"motion/fast"
+					"motion/fast",
+					"screen/pad",
+					"screen/pad-top"
 				],
 				wide: true,
 				render: (p) => `<div class="demo-list-views-frame">${groupedList(p)}</div>`,
@@ -12238,7 +12273,12 @@
 					count: "true",
 					lines: "two",
 					"has-note": "true",
-					"has-value": "true"
+					"has-value": "true",
+					"has-trailing": "false",
+					"has-empty": "false",
+					ground: "quiet",
+					gap: "s",
+					scroll: "own"
 				}, [["평면도", [["1층 평면도", "A-101"], ["2층 평면도", "A-102"]]]], {
 					heads: { 평면도: UI.tag("ok", "승인") },
 					notes: { 평면도: "구조 검토를 마친 버전" },

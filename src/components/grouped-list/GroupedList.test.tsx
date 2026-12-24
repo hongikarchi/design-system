@@ -71,16 +71,26 @@ const values: Record<string, string> = {
   p1: '126.4 MB',
   p2: '88.0 MB',
 };
+/** The registry's mark at a row's end (has-trailing=true) and the line of a group with no rows (has-empty=true). */
+const attached = (
+  <>
+    <span className="ui-vh"> 붙임 있음</span>
+    {uiIcon('paperclip')}
+  </>
+);
+const nothing = '이날 연 도면이 없습니다';
 const sample = (p: Record<string, any>) => (
   <GroupedList
     groups={groups.map((g) => ({
       ...g,
       ...(p['has-note'] === 'true' ? { note: notes[g.id] } : {}),
-      rows: g.rows.map((r, k) => ({
+      empty: nothing,
+      rows: (p['has-empty'] === 'true' && g.id === 'yesterday' ? [] : g.rows).map((r, k) => ({
         ...r,
         ...(p.lines === 'two' ? { meta: `${r.meta} · ${who[k % 2]}` } : {}),
         ...(p.row === 'plain' ? { action: more(String(r.title)) } : {}),
         ...(p['has-value'] === 'true' ? { value: values[r.id] } : {}),
+        ...(p['has-trailing'] === 'true' && r.id === 'a001' ? { trailing: attached } : {}),
       })),
     }))}
     aria-label="최근 연 도면"
@@ -323,17 +333,15 @@ test('a link row ends with its value too, and an empty value draws nothing', () 
   expect(empty).toContain('data-has-value="false"');
 });
 
-test('values with two-line rows, button and plain, are what the registry draws', () => {
+test('values and marks with two-line rows, button and plain, are what the registry draws', () => {
   const entry = listViews.items.find((it) => it.id === 'grouped-list')!;
   for (const row of ['button', 'plain']) {
-    const p = {
-      header: 'sticky',
+    const p: Record<string, string> = {
+      ...UI.defaults(entry),
       row,
-      fold: 'true',
-      count: 'true',
       lines: 'two',
-      'has-note': 'false',
       'has-value': 'true',
+      'has-trailing': 'true',
     };
     const want = own(entry.render!(p))
       .replace(/ data-ui="grouped-list( pick)?"( data-current="true")?/, '')
@@ -360,4 +368,49 @@ test('a row may lead with an icon, and a group may end with what brings the rest
   expect(html).toContain('<span aria-hidden="true">20</span>');
   expect(html).toContain('<i>표</i><span class="ui-grouped-list__title">배치도</span>');
   expect(html).toContain('<div class="ui-grouped-list__more"><button>더 보기</button></div>');
+});
+
+test('a row ends with its mark, after its value or its action; no mark draws nothing', () => {
+  const html = (row: 'button' | 'plain', href?: string) =>
+    renderToStaticMarkup(
+      <GroupedList
+        row={row}
+        groups={[
+          {
+            id: 'g',
+            title: '오늘',
+            rows: [
+              { id: 'a', title: '배치도', value: '4.6 MB', action: <i />, trailing: <b />, href },
+              { id: 'b', title: '정면도', trailing: '' },
+            ],
+          },
+        ]}
+      />,
+    );
+  const mark = '<span class="ui-grouped-list__trailing"><b></b></span>';
+  expect(html('button')).toContain(`4.6 MB</span>${mark}</button>`);
+  expect(html('button', '#a')).toContain(`4.6 MB</span>${mark}</a>`);
+  expect(html('plain')).toContain(`<i></i></span>${mark}</div>`);
+  expect(html('plain')).toContain('data-has-trailing="true"');
+  expect(html('plain').match(/__trailing/g)).toHaveLength(1);
+});
+
+test('a group with no rows shows its line, which folds away with it; without one it is its heading alone', () => {
+  const html = (group: Partial<GroupedListGroup>) =>
+    renderToStaticMarkup(<GroupedList groups={[{ id: 'g', title: '오늘', rows: [], ...group }]} />);
+  expect(html({ empty: nothing })).toContain(
+    `<div class="ui-grouped-list__rows"><p class="ui-grouped-list__empty">${nothing}</p></div>`,
+  );
+  expect(html({ empty: nothing, expanded: false })).toContain(
+    '<div class="ui-grouped-list__rows" hidden=""><p class="ui-grouped-list__empty">',
+  );
+  expect(html({})).toContain('<div class="ui-grouped-list__rows"></div>');
+  expect(html({ empty: nothing, rows: groups[0]!.rows })).not.toContain(nothing);
+});
+
+test('the list is a stop for Tab while it is what scrolls, and none where the page scrolls', () => {
+  const html = (scroll?: 'own' | 'page') =>
+    renderToStaticMarkup(<GroupedList groups={groups} scroll={scroll} aria-label="도면" />);
+  expect(html()).toMatch(/^<div [^>]*tabindex="0"/);
+  expect(html('page')).not.toContain('tabindex');
 });

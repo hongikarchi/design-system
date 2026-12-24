@@ -20,6 +20,10 @@ export interface GroupedListRow {
   /** In a `plain` list: what is pressed at the row's end, a button part (an icon-only or a text ghost `Button` of size
       `s`, a `Kebab`). */
   action?: ReactNode;
+  /** A mark that is not pressed, last in the row (a `Badge` dot for something new, an icon). Give it words for a screen
+      reader: hidden ones (`ui-vh`) beside it, inside the same node. In a list with values the values line up when every
+      row has one or none has. */
+  trailing?: ReactNode;
   /** The row's own data attributes (`'data-id': 'a101'`), written on the row element. */
   [data: `data-${string}`]: string | number | boolean | undefined;
 }
@@ -33,6 +37,9 @@ export interface GroupedListGroup {
       when the group is closed. */
   note?: ReactNode;
   rows: GroupedListRow[];
+  /** The line shown where the rows would be while `rows` is empty (이날 연 도면이 없습니다). Left out, an empty group is
+      its heading alone. */
+  empty?: ReactNode;
   /** What ends the group after its rows: a small `Button` (더 보기). It folds away with them. */
   more?: ReactNode;
   /** How many the heading says there are, where not all of them are in `rows` (the rest waits for `more`). */
@@ -42,7 +49,8 @@ export interface GroupedListGroup {
   [data: `data-${string}`]: string | number | boolean | undefined;
 }
 
-/** whether a row's value is drawn: left out, null and the empty string are no value (as in the registry) */
+/** whether a row's value (or its mark, or a group's empty line) is drawn: left out, null and the empty string are none
+    (as in the registry) */
 const hasIt = (v: ReactNode) => v != null && v !== '' && v !== false;
 
 /** only the data-* of a loosely typed object */
@@ -52,7 +60,8 @@ const dataOf = (o: object) =>
 /** 그룹 리스트 (Grouped list): a long list in groups (today, yesterday), each under a heading with its count that
     closes and opens it. Registry: `grouped-list` in src/lib/ui/topics/list-views.ts. The caller gives it a height to
     scroll in; with `header="sticky"` each heading stays on top while its rows scroll. The root is a scrolling region,
-    reachable by Tab: name it with `aria-label`. */
+    reachable by Tab so it can be scrolled from the keyboard: name it with `aria-label`. Where the page scrolls and not
+    the list, say so with `scroll="page"`. */
 export interface GroupedListProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSelect'> {
   header?: 'sticky' | 'plain';
   /** `button`: each row is pressed (a button, or a link with `href`). `plain`: a row is not pressed; what is pressed is
@@ -73,6 +82,22 @@ export interface GroupedListProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /** Whether the rows have values at their ends, written as data-has-value, for pictures (no rule reads it). It is
       worked out from the rows' `value`; a value given here only changes the attribute. */
   hasValue?: 'false' | 'true';
+  /** Whether rows end with a mark, written as data-has-trailing, for pictures (no rule reads it). It is worked out from
+      the rows' `trailing`; a value given here only changes the attribute. */
+  hasTrailing?: 'false' | 'true';
+  /** Whether a group shows its empty line, written as data-has-empty, for pictures (no rule reads it). It is worked out
+      from the groups; a value given here only changes the attribute. */
+  hasEmpty?: 'false' | 'true';
+  /** What the headings stand on. `quiet`: a quiet band where they stay in view, in the third grey. `page`: the page's
+      own ground, in the second grey, so a heading that stays is no band. */
+  ground?: 'quiet' | 'page';
+  /** How far apart the groups stand: `m`, as the parts of a screen do. */
+  gap?: 's' | 'm';
+  /** What scrolls. `own`: the list, in the height the caller gives it; it is a stop for Tab, without which not every
+      browser lets the keyboard scroll a list whose rows are not pressed. `page`: the screen or pane the list stands
+      in; the list is no stop, and a heading that stays goes up to that box's top edge, over its padding
+      (`--screen-pad-top`). Not for a list with a height and a scroll of its own. */
+  scroll?: 'own' | 'page';
   /** The words a heading's count is read with (3개, 도면 3장); the digits alone are what is shown. A string, as it is
       hidden text. */
   countLabel?: (count: number) => string;
@@ -95,6 +120,11 @@ export function GroupedList({
   lines = 'one',
   hasNote,
   hasValue,
+  hasTrailing,
+  hasEmpty,
+  ground = 'quiet',
+  gap = 's',
+  scroll = 'own',
   countLabel,
   groups,
   selected,
@@ -119,6 +149,7 @@ export function GroupedList({
     if (selected === undefined) setOwn(id);
     onSelectedChange?.(id);
   };
+  const isEmpty = (g: GroupedListGroup) => g.rows.length === 0 && hasIt(g.empty);
   return (
     <div
       className={cx('ui-grouped-list', className)}
@@ -130,8 +161,14 @@ export function GroupedList({
         lines,
         'has-note': hasNote ?? String(groups.some((g) => g.note != null)),
         'has-value': hasValue ?? String(groups.some((g) => g.rows.some((r) => hasIt(r.value)))),
+        'has-trailing':
+          hasTrailing ?? String(groups.some((g) => g.rows.some((r) => hasIt(r.trailing)))),
+        'has-empty': hasEmpty ?? String(groups.some(isEmpty)),
+        ground,
+        gap,
+        scroll,
       })}
-      tabIndex={0}
+      tabIndex={scroll === 'own' ? 0 : undefined}
       role="region"
       {...rest}
     >
@@ -172,7 +209,8 @@ export function GroupedList({
               </p>
             )}
             <div className="ui-grouped-list__rows" hidden={!open}>
-              {g.rows.map(({ id, title, icon, meta, value, href, action, ...more }) => {
+              {isEmpty(g) && <p className="ui-grouped-list__empty">{g.empty}</p>}
+              {g.rows.map(({ id, title, icon, meta, value, href, action, trailing, ...more }) => {
                 // only the row's data-* go on it; any other key of a loosely typed row is left
                 const data = dataOf(more);
                 const at = id === current ? { 'aria-current': true } : {};
@@ -181,6 +219,9 @@ export function GroupedList({
                 );
                 const valueEl = hasIt(value) && (
                   <span className="ui-grouped-list__value ui-tabular">{value}</span>
+                );
+                const markEl = hasIt(trailing) && (
+                  <span className="ui-grouped-list__trailing">{trailing}</span>
                 );
                 // with two lines the meta goes under the title, inside the text
                 const text = (titleEl: ReactNode) =>
@@ -210,6 +251,7 @@ export function GroupedList({
                       )}
                       {valueEl}
                       {action != null && <span className="ui-grouped-list__action">{action}</span>}
+                      {markEl}
                     </div>
                   );
                 const inner = (
@@ -229,6 +271,7 @@ export function GroupedList({
                   >
                     {inner}
                     {valueEl}
+                    {markEl}
                   </a>
                 ) : (
                   <button
@@ -241,6 +284,7 @@ export function GroupedList({
                   >
                     {inner}
                     {valueEl}
+                    {markEl}
                   </button>
                 );
               })}
