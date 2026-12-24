@@ -288,7 +288,7 @@
 }
 
 /* ===== kanban-board · 칸반 보드 =====
-   Figma: List views / Kanban board   State=Default|Dragging
+   Figma: List views / Kanban board   State=Default|Dragging  Count=True|False  Action=Shown|Hover  Height=Content|Fill
    Lanes on the quiet fill, cards on the surface. A lane's head is its name at weight 500 with the count beside it,
    quiet, in tabular figures. A card is a hairline box a control high with its title at weight 500; it is pressed, so
    it takes the hover and press grounds as a card does. A lane under a dragged card takes the selected ground; the
@@ -452,6 +452,32 @@
 /* a small icon button there keeps the card's quiet look */
 .ui-kanban-board__action :is(.ui-kebab, .ui-button) {
   color: var(--color-ink-3);
+}
+/* Action=Hover: the corner keeps its place and shows while the pointer is on the card, the focus is in it, or what it
+   opens is open. Only where the main pointer hovers, as a comment's tools: where it is a finger (a phone, a tablet) the
+   corner always shows */
+@media (hover: hover) and (pointer: fine) {
+  .ui-kanban-board[data-action='hover'] .ui-kanban-board__action {
+    opacity: 0;
+    transition: opacity var(--motion-fast);
+  }
+  .ui-kanban-board[data-action='hover']
+    .ui-kanban-board__card:is(:hover, :focus-within, :has([aria-expanded='true']))
+    > .ui-kanban-board__action {
+    opacity: 1;
+  }
+}
+/* Height=Fill: in a column with height to spare (a split view's body, an app frame's screen) the board takes what the
+   others in it leave, and each lane, its ground and where a card is dropped, reaches the foot. A longer board keeps its
+   own height, and the column scrolls */
+.ui-kanban-board[data-height='fill'] {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+.ui-kanban-board[data-height='fill'] > .ui-kanban-board__lanes {
+  flex: 1 0 auto;
+  align-items: stretch;
 }
 
 /* ===== timeline · 타임라인 =====

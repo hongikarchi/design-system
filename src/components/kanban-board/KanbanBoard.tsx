@@ -66,6 +66,15 @@ export type KanbanLane = {
 export interface KanbanBoardProps extends HTMLAttributes<HTMLDivElement> {
   /** A shown state, for pictures: `dragging` draws the first card as being dragged. */
   state?: 'default' | 'dragging';
+  /** Whether a lane's head has the number of its cards at its end. `false` where the number already stands elsewhere (on
+      a filter, a tab). */
+  count?: 'true' | 'false';
+  /** When a card's `action` shows: always, or (`hover`) while the pointer is on the card, the focus is in it or what
+      the action opens is open. Where the main pointer is a finger (a phone, a tablet) it always shows. */
+  action?: 'shown' | 'hover';
+  /** How high the board is: as its lanes need, or (`fill`) at least what is left of the column it stands in, with every
+      lane down to the foot. The column is a flex one that has a height: a SplitPane, an AppFrame's screen. */
+  height?: 'content' | 'fill';
   /** The lanes and their cards. Given, they are controlled (update them from `onMove`); left out, the board keeps
       its own, starting from `defaultLanes`. */
   lanes?: KanbanLane[];
@@ -113,6 +122,9 @@ const nameOf = (c: KanbanCard) =>
 
 export function KanbanBoard({
   state = 'default',
+  count = 'true',
+  action: shows = 'shown',
+  height = 'content',
   lanes,
   defaultLanes = [],
   onMove,
@@ -157,7 +169,11 @@ export function KanbanBoard({
     onMove?.(cardId, laneId);
   };
   return (
-    <div className={cx('ui-kanban-board', className)} {...dataProps({ state })} {...rest}>
+    <div
+      className={cx('ui-kanban-board', className)}
+      {...dataProps({ state, count, action: shows, height })}
+      {...rest}
+    >
       <div className="ui-kanban-board__lanes">
         {shown.map((lane, li) => (
           <section
@@ -181,7 +197,9 @@ export function KanbanBoard({
           >
             <h3 className="ui-kanban-board__head">
               {lane.title}
-              <span className="ui-kanban-board__count">{lane.cards.length}</span>
+              {count === 'true' && (
+                <span className="ui-kanban-board__count">{lane.cards.length}</span>
+              )}
             </h3>
             <div className="ui-kanban-board__cards">
               {lane.cards.map((c, ci) => {
