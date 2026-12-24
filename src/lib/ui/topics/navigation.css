@@ -1595,10 +1595,12 @@ dialog.ui-drawer.is-closing {
 }
 /* tabs that stay there: the last part scrolls under them, not the screen, so nothing in it has to clear them; their
    first word keeps the frame's inner margin, as a sticky header's does */
-.ui-app-frame[data-full-bleed='true']
-  > .ui-app-frame__screen
-  > .ui-top-tabs[data-place='sticky']
-  ~ * {
+:where(
+  .ui-app-frame[data-full-bleed='true']
+    > .ui-app-frame__screen
+    > .ui-top-tabs[data-place='sticky']
+    ~ *
+) {
   --screen-pad-top: 0px;
 }
 .ui-app-frame[data-full-bleed='true']
