@@ -2,6 +2,7 @@
    A model topic: it shows how an overlay is registered. render(p) draws the overlay in place
    (a <div data-static>), stage() draws a small diagram of it on a screen beside the button
    that opens the real one. */
+import { keepFocus } from '../keep-focus';
 import { UI, type Topic, type El, type Props } from '../ui';
 
 const { icon, attrs, $, $$, on } = UI;
@@ -489,12 +490,15 @@ export const feedback: Topic = {
   ],
 };
 
-/* banner: the cross hides it; in the sample a link brings it back */
+/* banner: the cross hides it, and a key that did so finds the focus on what follows; in the sample a link brings it
+   back and takes the focus itself */
 UI.part('banner', (el) =>
   on(el, 'click', (e) => {
     if (e.target.closest('.ui-banner__close')) {
+      const refocus = keepFocus(el, e);
       el.hidden = true;
       el.dispatchEvent(new CustomEvent('ui-dismiss', { bubbles: true }));
+      refocus();
     }
   }),
 );

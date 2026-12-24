@@ -5747,6 +5747,86 @@
 	});
 	UI.part("week-agenda", agendaPart);
 	UI.part("calendar-agenda", agendaPart);
+	// src/lib/ui/keep-focus.ts
+	var STOPS = "a[href], button, input, select, textarea, summary, [contenteditable], [tabindex]";
+	/** Call it with the click that closes `part`, before the part goes, and call what it returns once it is gone. The focus
+	then moves to the next control after the part, or the last one before it, in the dialog the part stands in, if in
+	one. The page never scrolls for it: when that control is out of view, what follows the part has the focus instead,
+	and the Tab key goes on from there. It is left alone when the part did not have it, when somebody has moved it by
+	then, and after a press of the pointer (a field on a phone would bring up its keyboard). */
+	function keepFocus(part, by) {
+		if (by.detail || !part.contains(document.activeElement)) return () => {};
+		const room = part.closest("dialog, [role=dialog], [role=alertdialog]");
+		const place = document.createRange();
+		place.setStartAfter(part);
+		const follows = (el) => place.comparePoint(el, 0) > 0;
+		return () => {
+			const now = document.activeElement;
+			if (now && now !== document.body && !part.contains(now)) return;
+			if (room && !room.isConnected) return;
+			const stops = [...(room ?? document).querySelectorAll(STOPS)].filter(isStop);
+			const before = stops.filter((el) => !follows(el)).reverse();
+			for (const stop of [...stops.filter(follows), ...before]) {
+				if (!inView(stop)) break;
+				if (takes(stop)) return letGo();
+			}
+			const end = room?.parentElement ?? document.documentElement;
+			let at = place.startContainer;
+			for (; at && at !== end; at = at.parentElement) {
+				const next = [...at.children].find((el) => follows(el) && isShown(el));
+				for (const el of [next, at]) {
+					if (!el || !isShown(el) || el === document.body) continue;
+					if (el.tabIndex < 0) lendStop(el);
+					else if (!inView(el)) continue;
+					if (takes(el)) return letGo();
+				}
+			}
+		};
+	}
+	/** Safari has checkVisibility from 17.4. */
+	var isShown = (el) => el.checkVisibility?.({ visibilityProperty: true }) ?? el.getClientRects().length > 0;
+	/** Whether the Tab key stops at it; of a group of radio buttons, only at the chosen one. */
+	function isStop(el) {
+		if (el.tabIndex < 0 || el.matches(":disabled, [inert], [inert] *") || !isShown(el)) return false;
+		if (!el.matches("[type=radio][name]:not(:checked)")) return true;
+		const { form, name } = el;
+		return !(form ?? document).querySelector(`[type=radio][name="${CSS.escape(name)}"]:checked`);
+	}
+	/** Whether its middle can be seen: not scrolled away, in the window or in a box that scrolls. */
+	function inView(el) {
+		const { x, y, width, height } = el.getBoundingClientRect();
+		const there = document.elementFromPoint(x + width / 2, y + height / 2);
+		return !!there && (el.contains(there) || !!there.closest("label")?.contains(el));
+	}
+	/** Lets what is no control take the focus, and have it back from a dialog, until the next press of the pointer: a press
+	on its text would give it the focus again, and the keys that scroll would miss a box that scrolls inside it. */
+	function lendStop(el) {
+		if (el.hasAttribute("tabindex")) return;
+		el.tabIndex = -1;
+		const back = () => el.removeAttribute("tabindex");
+		document.addEventListener("pointerdown", back, {
+			capture: true,
+			once: true
+		});
+	}
+	/** No ring on what is no control (it is not in the order of the Tab key). */
+	function takes(el) {
+		el.focus({
+			preventScroll: true,
+			...el.tabIndex < 0 && { focusVisible: false }
+		});
+		return document.activeElement === el;
+	}
+	/** Enter may still be held from the press that closed the part: it does not press what has the focus now. */
+	function letGo() {
+		const held = (e) => {
+			if (e.repeat) return e.preventDefault();
+			document.removeEventListener("keydown", held, true);
+			document.removeEventListener("keyup", held, true);
+		};
+		document.addEventListener("keydown", held, true);
+		document.addEventListener("keyup", held, true);
+	}
 	// src/lib/ui/topics/feedback.ts
 	var { icon: icon$27, attrs: attrs$25, $: $$26, $$: $$$25, on: on$27 } = UI;
 	var btn$6 = UI.button;
@@ -6373,8 +6453,10 @@
 	};
 	UI.part("banner", (el) => on$27(el, "click", (e) => {
 		if (e.target.closest(".ui-banner__close")) {
+			const refocus = keepFocus(el, e);
 			el.hidden = true;
 			el.dispatchEvent(new CustomEvent("ui-dismiss", { bubbles: true }));
+			refocus();
 		}
 	}));
 	UI.part("banner-demo", (el) => {

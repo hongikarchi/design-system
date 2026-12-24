@@ -104,6 +104,7 @@ function plan(fast: boolean, only: System | undefined): [string, string[], Ok][]
     `${CHECK}/single-column-height.ts`,
   ]);
   add('ui', 'overlays: focus, top layer', [...NODE, `${CHECK}/overlays.ts`]);
+  add('ui', 'banner closed by a key', [...NODE, `${CHECK}/banner-focus.ts`]);
   add('ui', 'typed fields 16px under touch', [...NODE, `${CHECK}/touch-fields.ts`]);
   add('drawing', 'drawing marks per property', [...NODE, `${CHECK}/draw-props-probe.ts`]);
   add('drawing', 'drawing preview fits', [...NODE, `${CHECK}/pv-fit-probe.ts`]);
