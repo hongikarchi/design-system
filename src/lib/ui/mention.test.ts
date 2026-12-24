@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { askedName, matching, putName } from './mention';
+import { askedName, matching, nobody, putName } from './mention';
 
 test('a name is asked for right after an @ that begins a word', () => {
   expect(askedName('@', 1)).toBe('');
@@ -13,6 +13,16 @@ test('names that begin with what was typed come first', () => {
   const names = ['박이나', '이구조', '김설계'].map((name) => ({ name }));
   expect(matching(names, '이').map((n) => n.name)).toEqual(['이구조', '박이나']);
   expect(matching(names, '')).toHaveLength(3);
+});
+
+test('nobody is meant only when no name can still come of what was typed', () => {
+  const names = ['김설계', '기리나', '최안전', 'Kim'].map((name) => ({ name }));
+  for (const typed of ['', 'ㄱ', '기', '김', '김ㅅ', '김서', '길', '초', '설계', 'kI'])
+    expect(nobody(names, typed), typed).toBe(false);
+  for (const typed of ['ㅂ', '박', '김박', 'kin']) expect(nobody(names, typed), typed).toBe(true);
+  // the name is whole, and the sentence goes on
+  expect(nobody(names, '김설계님께')).toBe(false);
+  expect(nobody([], '')).toBe(true);
 });
 
 test('the chosen name takes the place of what was typed, with one space after it', () => {

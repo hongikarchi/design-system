@@ -14,7 +14,7 @@
 import { UI, type Topic, type Props } from '../ui';
 import { copyText } from '../copy';
 import { hideLastStop } from '../fold';
-import { askedName, matching, putName } from '../mention';
+import { askedName, matching, nobody, putName } from '../mention';
 import { copiedLabel, copyLabel, copySaid, splitPath } from './content-path';
 
 const { attrs, icon, pic, esc, $, $$, on } = UI;
@@ -49,8 +49,13 @@ UI.markdownView =
    body as a compact markdown view, then the photos (each opens large) or the files */
 const commentPhotos = (n: number) =>
   `<div class="ui-comment-item__photos">${Array.from({ length: n }, (_, i) => `<button type="button" class="ui-comment-item__photo" aria-label="사진 ${i + 1} 크게 보기" data-toast="사진 ${i + 1} 크게 보기">${pic()}</button>`).join('')}</div>`;
-const commentFile = (name: string, size: string) =>
-  `<a href="#" class="ui-comment-item__file">${icon('file')}<span class="ui-comment-item__file-name">${name}</span><i class="ui-tabular">${size}</i></a>`;
+const commentFile = (name: string, size: string, note?: string) => {
+  const nameEl = `<span class="ui-comment-item__file-name">${name}</span>`;
+  return `<a href="#" class="ui-comment-item__file">${icon('file')}${note ? `<span class="ui-comment-item__file-text">${nameEl}<span class="ui-comment-item__file-note">${note}</span></span>` : nameEl}<i class="ui-tabular">${size}</i></a>`;
+};
+/* several files, each with a line about it, under the text and its fold */
+const commentFiles = () =>
+  `<ul class="ui-comment-item__files" aria-label="붙은 파일"><li>${commentFile('검토 자료.pdf', '2.4MB', '계단 폭과 피난 거리')}</li><li>${commentFile('창고 문 비교.xlsx', '0.3MB', '옮기기 전과 후')}</li></ul>`;
 const commentItem = (
   given: Props,
   c: {
@@ -78,7 +83,7 @@ const commentItem = (
     c.body ??
     (folds
       ? '<p>계단 폭을 1.2m로 넓히면 복도가 줄어듭니다. 피난 거리는 그대로이고, 창고 문의 위치만 옮기면 됩니다. 옮긴 도면을 오늘 올리겠습니다.</p>'
-      : p.media === 'file'
+      : p.media === 'file' || p.media === 'files'
         ? '<p>검토 자료를 올립니다. 고칠 곳은 <a href="#">회의 기록</a>에 적었습니다.</p>'
         : p.media === 'photos'
           ? '<p>현장 사진 세 장입니다. 둘째 사진의 <strong>창 위치</strong>를 봐 주세요.</p>'
@@ -88,7 +93,9 @@ const commentItem = (
       ? commentPhotos(3)
       : p.media === 'file'
         ? commentFile('검토 자료.pdf', '2.4MB')
-        : '';
+        : p.media === 'files'
+          ? commentFiles()
+          : '';
   const view = markdownView({ density: 'compact', tasks: 'read-only' }, body);
   const opened = p.fold === 'open';
   const text = folds
@@ -104,8 +111,10 @@ const commentThread = () =>
 
 /* comment-box: one line until it is taken (the part below), then three with the foot */
 const commentBox = (p: Props) => {
-  const open = p.state === 'open';
-  return `<div ${attrs('comment-box', p)} data-ui="comment-box"><textarea rows="1" aria-label="댓글" aria-autocomplete="list" placeholder="댓글 쓰기">${open ? '창고 문을 옮겨 주세요.' : ''}</textarea><div class="ui-comment-box__foot">${UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'paperclip', label: '파일 붙이기' })}<span class="ui-comment-box__answers">${UI.button({ variant: 'primary', size: 's', label: '보내기', more: `title="보내기 (Ctrl+Enter)"${open ? '' : ' disabled'}` })}</span></div></div>`;
+  const open = p.state !== 'rest',
+    blocked = p.state === 'blocked';
+  const why = blocked ? UI.uid('comment-why') : '';
+  return `<div ${attrs('comment-box', p)} data-ui="comment-box"><textarea rows="1" aria-label="댓글" aria-autocomplete="list" placeholder="댓글 쓰기">${open ? '창고 문을 옮겨 주세요.' : ''}</textarea>${blocked ? `<span class="ui-help ui-comment-box__reason" id="${why}" role="status">${icon('alert', 's')}<span>연결이 끊겨 보낼 수 없습니다</span></span>` : ''}<div class="ui-comment-box__foot">${UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'paperclip', label: '파일 붙이기' })}<span class="ui-comment-box__answers">${UI.button({ variant: 'primary', size: 's', label: '보내기', more: `title="보내기 (Ctrl+Enter)"${blocked ? ` aria-disabled="true" aria-describedby="${why}"` : open ? '' : ' disabled'}` })}</span></div></div>`;
 };
 const NAMES = [
   { name: '김설계', note: '건축' },
@@ -133,7 +142,8 @@ UI.part('comment-fold', (el) => {
 });
 
 /* the comment box grows when it is taken and goes back when it is left empty; an @ opens the names. A page that
-   attached a photo or a file sets data-attached="true" on the box: it stays open and can be sent without text */
+   attached a photo or a file sets data-attached="true" on the box: it stays open and can be sent without text. While
+   the box holds the line that says why (.ui-comment-box__reason) the text stays and nothing is sent */
 UI.part('comment-box', (el) => {
   const field = $<HTMLTextAreaElement>('textarea', el),
     send = $<HTMLButtonElement>('.ui-comment-box__answers > .ui-button', el);
@@ -142,6 +152,10 @@ UI.part('comment-box', (el) => {
   list.id = UI.uid('names');
   list.setAttribute('role', 'listbox');
   list.setAttribute('aria-label', '이름 고르기');
+  const none = document.createElement('div');
+  none.className = 'ui-float ui-comment-box__none';
+  none.setAttribute('role', 'status');
+  none.textContent = '맞는 사람이 없습니다';
   let found: typeof NAMES = [],
     at = 0;
   const draw = () => {
@@ -164,12 +178,14 @@ UI.part('comment-box', (el) => {
   const close = () => {
     found = [];
     draw();
+    none.remove();
   };
   const attached = () => el.dataset.attached === 'true';
+  const blocked = () => !!$('.ui-comment-box__reason', el);
   const look = () => {
-    el.dataset.state =
-      field.value || attached() || el.contains(document.activeElement) ? 'open' : 'rest';
-    send.disabled = !field.value.trim() && !attached();
+    const open = field.value || attached() || el.contains(document.activeElement);
+    el.dataset.state = !open ? 'rest' : blocked() ? 'blocked' : 'open';
+    send.disabled = !blocked() && !field.value.trim() && !attached();
   };
   const choose = (i: number) => {
     const put = putName(field.value, field.selectionStart, found[i]!.name);
@@ -180,7 +196,7 @@ UI.part('comment-box', (el) => {
     look();
   };
   const sent = () => {
-    if (!field.value.trim() && !attached()) return;
+    if (blocked() || (!field.value.trim() && !attached())) return;
     field.value = '';
     delete el.dataset.attached;
     close();
@@ -200,6 +216,8 @@ UI.part('comment-box', (el) => {
     found = typed === null ? [] : matching(NAMES, typed);
     at = 0;
     draw();
+    if (typed !== null && nobody(NAMES, typed)) el.append(none);
+    else none.remove();
     look();
   });
   on(field, 'keydown', (e) => {
@@ -208,7 +226,7 @@ UI.part('comment-box', (el) => {
       at = (at + (e.key === 'ArrowDown' ? 1 : found.length - 1)) % found.length;
       draw();
     } else if (found.length && (e.key === 'Enter' || e.key === 'Tab') && !e.ctrlKey) choose(at);
-    else if (found.length && e.key === 'Escape') {
+    else if ((found.length || none.isConnected) && e.key === 'Escape') {
       close();
       e.stopPropagation();
     } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) sent();
@@ -441,10 +459,11 @@ export const content: Topic = {
         '댓글 본문',
         '사진이 붙은 댓글',
         '파일이 붙은 댓글',
+        '파일 여러 개와 설명',
         'AI가 쓴 댓글',
         '길면 접히는 글',
       ],
-      use: '한 사람이 남긴 글 하나를 쓴 사람, 때, 본문, 사진이나 파일과 함께 보일 때.',
+      use: '한 사람이 남긴 글 하나를 쓴 사람, 때, 본문, 사진이나 파일과 함께 보일 때. 파일은 접힌 글 아래에 그대로 보인다.',
       diff: {
         timeline: '일어난 일이 아니라 사람이 쓴 글',
         'markdown-view': '글만이 아니라 쓴 사람과 때까지',
@@ -452,7 +471,7 @@ export const content: Topic = {
         list: '줄이 아니라 본문까지 다 보인다',
       },
       props: {
-        media: ['none', 'photos', 'file'],
+        media: ['none', 'photos', 'file', 'files'],
         state: ['default', 'selected'],
         by: ['person', 'ai'],
         size: ['m', 's'],
@@ -469,6 +488,7 @@ export const content: Topic = {
         open: '펼침',
         photos: '사진',
         file: '파일',
+        files: '파일 여러 개',
         selected: '가리킨 댓글',
       },
       parts: {
@@ -481,8 +501,9 @@ export const content: Topic = {
         펼치기: 'more',
         사진: 'photo',
         파일: 'file',
+        '파일 설명': 'file-note',
       },
-      /* the photos and the file come from data props (photos, file), each drawn by the component */
+      /* the photos and the files come from data props (photos, file, files), each drawn by the component */
       slots: { children: 'body', props: ['avatar', 'author', 'marks', 'time', 'tools'] },
       tokens: [
         'color/surface',
@@ -541,17 +562,26 @@ export const content: Topic = {
         '골뱅이로 이름 부르기',
         '댓글 보내기',
         '평소에는 한 줄인 입력 칸',
+        '연결이 끊겨 보낼 수 없는 칸',
       ],
-      use: '댓글이나 답글을 쓰고, 쓰면서 사람을 이름으로 부를 때.',
+      use: '댓글이나 답글을 쓰고, 쓰면서 사람을 이름으로 부를 때. 보낼 수 없는 동안에는 글을 두고 까닭을 한 줄로 보인다.',
       diff: {
         'text-area': '평소에는 한 줄이고, 보내는 단추를 안에 둔다',
         'prompt-input': 'AI가 아니라 사람에게 쓴다',
         autocomplete: '칸 전체가 아니라 @ 뒤의 이름만 고른다',
       },
-      props: { state: ['rest', 'open'] },
-      labels: { rest: '쉬는 중 (한 줄)', open: '쓰는 중' },
-      parts: { 입력: 'input', 도구: 'tools', '보내는 단추': 'answers', '이름 목록': 'listbox' },
-      slots: { props: ['tools'] },
+      props: { state: ['rest', 'open', 'blocked'] },
+      needs: ['form'],
+      labels: { rest: '쉬는 중 (한 줄)', open: '쓰는 중', blocked: '보낼 수 없음' },
+      parts: {
+        입력: 'input',
+        '보낼 수 없는 까닭': 'blocked-reason',
+        도구: 'tools',
+        '보내는 단추': 'answers',
+        '이름 목록': 'listbox',
+        '맞는 사람 없음': 'no-match',
+      },
+      slots: { props: ['blocked-reason', 'tools', 'no-match'] },
       tokens: [
         'color/surface',
         'color/hover',
@@ -561,8 +591,10 @@ export const content: Topic = {
         'color/line',
         'color/line-control',
         'color/focus',
+        'color/warn',
         'type/body',
         'type/input-touch',
+        'type/label',
         'type/small',
         'space/1',
         'space/2',

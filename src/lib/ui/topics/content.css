@@ -291,11 +291,13 @@
 }
 
 /* ===== comment-item · 댓글 한 개 =====
-   Figma: Text and photos / Comment item   Media=None|Photos|File  State=Default|Selected  By=Person|Ai  Size=M|S  Fold=None|Folded|Open
+   Figma: Text and photos / Comment item   Media=None|Photos|File|Files  State=Default|Selected  By=Person|Ai  Size=M|S  Fold=None|Folded|Open
    The avatar of the basics, the author at weight 500 (an item's title) and the time small in the third grey with
    tabular figures, the body a compact markdown view. Photos are square thumbnails in hairlines; a file is a
    hairline row with its size in tabular figures; a name longer than the row takes a second line, and is cut only after
-   it, so in a narrow column the part that tells two files apart (a floor, a revision) is still read.
+   it, so in a narrow column the part that tells two files apart (a floor, a revision) is still read. Several files are
+   such rows of one width, each with a quiet line about it under its name, and stand under the fold: a folded comment
+   still shows them. A file-path among them wears the same row.
    Selected is the comment a link points to: the faint ground of a selected row, no side bar.
    What the AI wrote has a bot for a face and stands on the second ground. A reply (Size=S) has the small face. What can
    be done with a comment waits at the head's end until the pointer or the focus is in the comment; under a finger it
@@ -512,6 +514,63 @@
   font-variant-numeric: tabular-nums;
   color: var(--color-ink-3);
 }
+.ui-comment-item__file-text {
+  min-width: 0;
+}
+/* over a second line the name is a title */
+.ui-comment-item__file-text > .ui-comment-item__file-name {
+  font-weight: 500;
+}
+.ui-comment-item__file-note {
+  display: block;
+  color: var(--color-ink-3);
+  font-size: var(--type-label);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.ui-comment-item__file:active .ui-comment-item__file-note {
+  color: var(--color-ink-2);
+}
+/* as wide as the widest of them, so the rows end on one line */
+.ui-comment-item__files {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  max-width: 100%;
+}
+.ui-comment-item__files .ui-comment-item__file {
+  display: flex;
+}
+.ui-comment-item__files .ui-comment-item__file > i {
+  margin-left: auto;
+  padding-left: var(--space-2);
+}
+.ui-comment-item__files .ui-file-path {
+  column-gap: 0.375rem;
+  padding: 0.1875rem var(--space-2);
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+}
+/* over a note, its sign and its button stand in the middle of both lines, as a row's sign and size do */
+.ui-comment-item__files .ui-file-path:has(> .ui-file-path__note) > :is(.ui-icon, .ui-button) {
+  grid-row: 1 / span 2;
+}
+.ui-comment-item__files .ui-file-path > .ui-button {
+  grid-column: 3;
+}
+.ui-comment-item__files .ui-file-path__note {
+  grid-column: 2;
+}
+@media (pointer: coarse) {
+  .ui-comment-item__files .ui-comment-item__file {
+    min-height: var(--size-hit-touch);
+  }
+  /* clear of the fold's button, which reaches below its words */
+  .ui-comment-item__more + .ui-comment-item__files {
+    margin-top: var(--space-1);
+  }
+}
 
 /* ===== comment-thread · 댓글 묶음 =====
    Figma: Text and photos / Comment thread
@@ -538,10 +597,13 @@
 }
 
 /* ===== comment-box · 댓글 쓰는 칸 =====
-   Figma: Text and photos / Comment box   State=Rest|Open
+   Figma: Text and photos / Comment box   State=Rest|Open|Blocked
    The field's well, one control high while nobody writes in it. Taken, it is three lines of text over a foot inside
    the same well: the tools at its start, the answers at its end. It grows with the text up to twelve lines and then
-   scrolls. The names an @ asks for are the shared floating surface, as a select's. */
+   scrolls. The names an @ asks for are the shared floating surface, as a select's; where nobody matches, one quiet line
+   on it says so.
+   Blocked (no connection): the text stays and is written on, the send button is unavailable, and a line over the foot
+   says why, with the sign of a warning. An empty box nobody writes in stays the one line. */
 .ui-comment-box {
   position: relative;
   width: 100%;
@@ -590,8 +652,16 @@
   gap: var(--space-1);
   padding: 0 0.375rem 0.375rem;
 }
-.ui-comment-box[data-state='rest'] > .ui-comment-box__foot {
+.ui-comment-box[data-state='rest'] > :is(.ui-comment-box__reason, .ui-comment-box__foot) {
   display: none;
+}
+.ui-comment-box > .ui-comment-box__reason {
+  padding: 0 var(--space-3) var(--space-2);
+  font-size: var(--type-label);
+}
+.ui-comment-box__reason > .ui-icon {
+  flex: none;
+  color: var(--color-warn);
 }
 .ui-comment-box__answers {
   display: inline-flex;
@@ -609,6 +679,10 @@
 }
 .ui-comment-box .ui-opt[aria-selected='true']::after {
   content: none;
+}
+.ui-comment-box > .ui-comment-box__none {
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-ink-3);
 }
 .ui-comment-box__note {
   margin-left: auto;
