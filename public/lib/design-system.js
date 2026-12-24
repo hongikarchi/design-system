@@ -14766,7 +14766,7 @@
 		};
 		on$17(el, "focusin", look);
 		on$17(el, "focusout", (e) => {
-			if (!e.relatedTarget) $$$15(".ui-comment-box__foot :enabled:active", el)[0]?.focus();
+			if (!el.contains(e.relatedTarget)) $$$15(".ui-comment-box__foot :enabled:active", el)[0]?.focus();
 			setTimeout(() => {
 				if (el.contains(document.activeElement)) return;
 				close();
