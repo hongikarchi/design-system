@@ -4,9 +4,11 @@
    A piece here always adds its own class beside the borrowed one and styles only that. */
 
 /* ===== login-form · 로그인 폼 =====
-   Figma: Login / Login form   Density=Regular|Compact  State=Default|Error
+   Figma: Login / Login form   Identity=Email|Id  Density=Regular|Compact  State=Default|Error|Refused
    The text field's gaps: a name over its well, a wide step between the fields, the primary button as wide as they are.
-   Compact has no names above: the two fields share an edge and a message sits inside its field. */
+   Compact has no names above: the two fields share an edge and a message sits inside its field.
+   With an id the password is a .ui-password-field (its eye) inside the form's field. What the server refuses is about
+   both fields, so its line stands under them, in the compact form too, and wraps. */
 .ui-login-form {
   display: flex;
   flex-direction: column;
@@ -31,7 +33,7 @@
 .ui-login-form[data-density='compact'] {
   gap: 0;
 }
-.ui-login-form[data-density='compact'] .ui-login-form__label {
+.ui-login-form[data-density='compact'] .ui-label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -65,6 +67,13 @@
   background: var(--color-surface);
   pointer-events: none;
   white-space: nowrap;
+}
+/* beside the eye, not over it */
+.ui-login-form[data-density='compact'] .ui-password-field + .ui-login-form__error {
+  right: var(--size-control);
+}
+.ui-login-form[data-density='compact'] .ui-login-form__refusal {
+  margin-top: var(--space-2);
 }
 .ui-login-form[data-density='compact'] .ui-login-form__submit {
   margin-top: var(--space-2);
@@ -224,6 +233,10 @@
   border-top-color: transparent;
   border-radius: var(--radius-pill);
   animation: ui-spin 0.7s linear infinite;
+}
+/* a mark that is a picture has no colour to take away */
+.ui-social-login[data-state='connecting'] .ui-social-login__mark > * {
+  visibility: hidden;
 }
 .ui-social-login[data-state='connecting'][data-layout='stacked'] .ui-social-login__mark {
   left: 0.875rem;
@@ -484,7 +497,7 @@
 .ui-remember-me[data-state='focus'] {
   outline: 0;
 }
-.ui-remember-me__note {
+.ui-help.ui-remember-me__note {
   padding-left: calc(1rem + var(--space-2));
   font-size: var(--type-label);
 }
@@ -495,8 +508,9 @@
 /* ===== forgot-password-link · 비밀번호 찾기 =====
    Figma: Login / Forgot password link   State=Default|Hover|Focus
    A .ui-link that sits beside the password field, one step quieter than the label it faces; its line stays at rest,
-   so it is seen to be pressed. */
-.ui-forgot-password-link {
+   so it is seen to be pressed. The element in the selector puts it over .ui-link whichever stylesheet a page loads
+   first, and still under .ui-link:visited. */
+:is(a, button).ui-forgot-password-link {
   font-size: var(--type-label);
   font-weight: 400;
   line-height: 1.35;
@@ -551,9 +565,9 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-2);
-  white-space: nowrap;
 }
 .ui-terms-consent__name em {
+  flex: none;
   font-style: normal;
   font-size: var(--type-small);
   color: var(--color-ink-3);
@@ -602,7 +616,8 @@
    A small dialog the device raises near the lower edge, with the dialog's corner, margin and title. The sensor is a
    round button on the quiet ground inside a hairline; while it reads an open arc turns around it, when it has read it
    is filled with the action colour. A failure colours the sensor, its words stay in ink. The two ways out are
-   outlined buttons that share the foot. Live it is a <dialog class="ui-layer">. */
+   outlined buttons that share the foot. Live it is a <dialog class="ui-layer">, or a <div> drawn in place by the
+   React component over its sibling __scrim. */
 .ui-biometric-prompt {
   width: 18rem;
   padding: var(--space-5);
@@ -610,12 +625,24 @@
   text-align: center;
   box-shadow: var(--shadow-float);
 }
-dialog.ui-biometric-prompt {
+dialog.ui-biometric-prompt,
+.ui-biometric-prompt:not(dialog, [data-static]) {
   position: fixed;
   inset: auto 0 var(--space-6) 0;
   margin: 0 auto;
 }
-dialog.ui-biometric-prompt[open] {
+.ui-biometric-prompt:not(dialog, [data-static]) {
+  z-index: 50;
+}
+.ui-biometric-prompt__scrim {
+  position: fixed;
+  z-index: 49;
+  inset: 0;
+  background: var(--color-scrim);
+  animation: ui-fade var(--motion-slow);
+}
+dialog.ui-biometric-prompt[open],
+.ui-biometric-prompt:not(dialog, [data-static]) {
   animation: ui-rise var(--motion-slow) var(--motion-ease);
 }
 dialog.ui-biometric-prompt.is-closing {

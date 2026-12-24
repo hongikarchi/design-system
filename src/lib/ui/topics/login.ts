@@ -2,37 +2,60 @@
    The pieces of a sign-in or sign-up screen. Fields borrow the atoms of the Form topic and the
    message line of Feedback; nothing here names a brand: another account is a letter in a circle. */
 import { UI, type Topic, type El, type Props } from '../ui';
+import {
+  loginErrors,
+  mailError,
+  PASSWORD_LEVELS,
+  PASSWORD_RULES,
+  passwordLevel,
+  type LoginIdentity,
+  type PasswordLevel,
+} from '../login-rules';
 
 const { icon, attrs, esc, $, $$, on } = UI;
 
-const MAIL = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
 const off = (p: Props) => (p.state === 'disabled' ? ' disabled' : '');
 const warn = (text: string) => icon('alert', 's') + esc(text);
 
 /* ---------- login form ---------- */
 
-const CHECK: Record<string, (v: string) => string> = {
-  mail: (v) => {
-    v = v.trim();
-    return !v
-      ? '메일을 적어 주세요'
-      : !v.includes('@')
-        ? '@가 빠졌습니다'
-        : !MAIL.test(v)
-          ? '주소를 마저 적어 주세요'
-          : '';
-  },
-  password: (v) => (!v ? '비밀번호를 적어 주세요' : v.length < 8 ? '8자 이상 적어 주세요' : ''),
-};
+/* identity: a mail address (its password under eight characters is refused), or an id, whose password is a password
+   field with its eye. state: error is a field left wrong, said under it; refused is the server's answer, which does not say
+   which field is wrong: both are marked and the line stands under them. */
 const loginForm = (p: Props) => {
   const id = UI.uid('login'),
-    err = p.state === 'error',
-    compact = p.density === 'compact';
-  const field = (key: string, label: string, type: string, hint: string, value: string) => {
-    const said = err ? CHECK[key]!(value) : '';
-    return `<div class="ui-login-form__field"><label class="ui-label ui-login-form__label" for="${id}-${key}">${label}</label><input class="ui-input ui-login-form__input" id="${id}-${key}" name="${key}" type="${type}" placeholder="${compact ? label : hint}" value="${value}" autocomplete="off" spellcheck="false" aria-describedby="${id}-${key}-say"${said ? ' aria-invalid="true"' : ''}><span class="ui-inline-error ui-login-form__error" id="${id}-${key}-say" data-type="error" aria-live="polite"${said ? '' : ' hidden'}>${said ? warn(said) : ''}</span></div>`;
-  };
-  return `<form ${attrs('login-form', p)} data-ui="login-form" novalidate>${field('mail', '메일', 'email', 'name@example.com', err ? 'name.example' : '')}${field('password', '비밀번호', 'password', '8자 이상', '')}<button type="submit" class="ui-button ui-login-form__submit" data-variant="primary">로그인</button></form>`;
+    byId = p.identity === 'id',
+    compact = p.density === 'compact',
+    refused = p.state === 'refused',
+    login =
+      p.state === 'default' ? '' : byId ? 'studio' : refused ? 'name@example.com' : 'name.example',
+    said = p.state === 'error' ? loginErrors(p.identity, login, '') : { login: '', password: '' };
+  const wrong = (key: string, text: string) =>
+    ` aria-describedby="${id}-${key}-say${refused ? ` ${id}-refusal` : ''}"${text || refused ? ' aria-invalid="true"' : ''}`;
+  const error = (key: string, text: string) =>
+    `<span class="ui-inline-error ui-login-form__error" id="${id}-${key}-say" data-type="error" aria-live="polite"${text ? '' : ' hidden'}>${text ? warn(text) : ''}</span>`;
+  const field = (
+    key: string,
+    label: string,
+    type: string,
+    hint: string,
+    value: string,
+    text: string,
+  ) =>
+    `<div class="ui-login-form__field"><label class="ui-label ui-login-form__label" for="${id}-${key}">${label}</label><input class="ui-input ui-login-form__input" id="${id}-${key}" name="${key}" type="${type}"${compact || hint ? ` placeholder="${compact ? label : hint}"` : ''}${byId ? ' autocapitalize="none"' : ''} value="${value}" autocomplete="off" spellcheck="false"${wrong(key, text)}>${error(key, text)}</div>`;
+  const password = byId
+    ? `<div class="ui-login-form__field">${passwordField(
+        { visible: 'false', state: 'default' },
+        {
+          id: `${id}-password`,
+          value: '',
+          help: false,
+          inputClass: 'ui-login-form__input',
+          more: ` name="password"${compact ? ' placeholder="비밀번호"' : ''}${wrong('password', said.password)}`,
+        },
+      )}${error('password', said.password)}</div>`
+    : field('password', '비밀번호', 'password', '8자 이상', '', said.password);
+  return `<form ${attrs('login-form', p)} data-ui="login-form" novalidate>${byId ? field('username', '아이디', 'text', '', login, said.login) : field('mail', '메일', 'email', 'name@example.com', login, said.login)}${password}${refused ? `<span class="ui-inline-error ui-login-form__refusal" id="${id}-refusal" data-type="error" role="alert">${warn(`${byId ? '아이디' : '메일'} 또는 비밀번호가 맞지 않습니다`)}</span>` : ''}<button type="submit" class="ui-button ui-login-form__submit" data-variant="primary">로그인</button></form>`;
 };
 
 /* ---------- single-column frame ---------- */
@@ -40,7 +63,7 @@ const loginForm = (p: Props) => {
 /* the specimen: the frame at a fifth of its size with the sign-in sample in it (a title, the login form, a line to
    sign up). It is a picture of the screen, so it takes no presses (inert); the live frame is SingleColumnFrame. */
 const signIn = () =>
-  `<h1 class="ui-single-column-frame__heading">로그인</h1>${loginForm({ density: 'compact', state: 'default' })}<p class="ui-single-column-frame__foot">처음이면 <a href="#" class="ui-link" data-type="inline">가입하기</a></p>`;
+  `<h1 class="ui-single-column-frame__heading">로그인</h1>${loginForm({ identity: 'email', density: 'compact', state: 'default' })}<p class="ui-single-column-frame__foot">처음이면 <a href="#" class="ui-link" data-type="inline">가입하기</a></p>`;
 const singleColumnFrame = (p: Props) =>
   `<div ${attrs('single-column-frame', p)} data-static inert><main class="ui-single-column-frame__column">${signIn()}</main></div>`;
 
@@ -57,6 +80,8 @@ const socialGroup = (p: Props, marks: string[]) =>
 
 /* ---------- password field and strength ---------- */
 
+/* o: the field's id, label and value, help: false for none, and what a form adds to the input (inputClass, more:
+   attributes written as they are) */
 const passwordField = (p: Props, o: Props = {}) => {
   const id = o.id || UI.uid('pw'),
     shown = p.visible === 'true',
@@ -66,38 +91,19 @@ const passwordField = (p: Props, o: Props = {}) => {
     o.help === false
       ? ''
       : `<span class="ui-help"${err ? ' data-tone="error"' : ''} aria-live="polite">${err ? warn('8자 이상 적어 주세요') : '8자 이상, 숫자를 섞어서'}</span>`;
-  return `<div ${attrs('password-field', p)} data-ui="password-field"><label class="ui-label" for="${id}">${o.label || '비밀번호'}</label><span class="ui-password-field__box"><input class="ui-input ui-password-field__input" id="${id}" type="${shown ? 'text' : 'password'}" value="${esc(value)}" autocomplete="off" spellcheck="false"${err ? ' aria-invalid="true"' : ''}${p.state === 'focus' ? ' data-state="focus"' : ''}${off(p)}><button type="button" class="ui-password-field__toggle" aria-label="비밀번호 보기" aria-pressed="${shown}"${off(p)}>${icon(shown ? 'eye-off' : 'eye')}</button></span>${help}</div>`;
+  return `<div ${attrs('password-field', p)} data-ui="password-field"><label class="ui-label" for="${id}">${o.label || '비밀번호'}</label><span class="ui-password-field__box"><input class="ui-input ui-password-field__input${o.inputClass ? ' ' + o.inputClass : ''}" id="${id}" type="${shown ? 'text' : 'password'}" value="${esc(value)}" autocomplete="off" spellcheck="false"${err ? ' aria-invalid="true"' : ''}${p.state === 'focus' ? ' data-state="focus"' : ''}${off(p)}${o.more || ''}><button type="button" class="ui-password-field__toggle" aria-label="비밀번호 보기" aria-pressed="${shown}"${off(p)}>${icon(shown ? 'eye-off' : 'eye')}</button></span>${help}</div>`;
 };
 
-const RULES: [string, string, (v: string) => boolean][] = [
-  ['length', '8자 이상', (v) => v.length >= 8],
-  ['letter', '영문', (v) => /[A-Za-z]/.test(v)],
-  ['digit', '숫자', (v) => /\d/.test(v)],
-  ['symbol', '기호', (v) => /[!-/:-@[-`{-~]/.test(v)],
-];
-const LEVELS: Record<string, [string, number]> = {
-  empty: ['입력 전', 0],
-  weak: ['약함', 1],
-  fair: ['보통', 2],
-  good: ['좋음', 3],
-  strong: ['강함', 4],
-};
-const SAMPLES: Record<string, string> = {
+const SAMPLES: Record<PasswordLevel, string> = {
   empty: '',
   weak: 'plan26',
   fair: 'planplan',
   good: 'plan2026',
   strong: 'plan-2026!',
 };
-/* a short password is weak whatever it is made of; from eight characters on, every kind adds a bar */
-const grade = (v: string) => {
-  if (!v) return 'empty';
-  const n = RULES.filter((r) => r[2](v)).length;
-  return v.length < 8 || n < 2 ? 'weak' : ['fair', 'fair', 'fair', 'good', 'strong'][n];
-};
-const strength = (level: string, value: string, target?: string) => {
-  const [word, n] = LEVELS[level]!;
-  return `<div class="ui-password-strength" data-level="${level}" data-ui="password-strength"${target ? ` data-for="${target}"` : ''}><div class="ui-password-strength__meter" role="meter" aria-label="비밀번호 강도" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${n}" aria-valuetext="${word}"><span class="ui-password-strength__bars"><i></i><i></i><i></i><i></i></span><span class="ui-password-strength__word">${word}</span></div><ul class="ui-password-strength__rules" aria-label="조건">${RULES.map(([k, t, f]) => `<li data-rule="${k}" data-met="${f(value)}">${t}</li>`).join('')}</ul></div>`;
+const strength = (level: PasswordLevel, value: string, target?: string) => {
+  const [word, n] = PASSWORD_LEVELS[level];
+  return `<div class="ui-password-strength" data-level="${level}" data-ui="password-strength"${target ? ` data-for="${target}"` : ''}><div class="ui-password-strength__meter" role="meter" aria-label="비밀번호 강도" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${n}" aria-valuetext="${word}"><span class="ui-password-strength__bars"><i></i><i></i><i></i><i></i></span><span class="ui-password-strength__word">${word}</span></div><ul class="ui-password-strength__rules" aria-label="조건">${PASSWORD_RULES.map(([k, t, f]) => `<li data-rule="${k}" data-met="${f(value)}">${t}</li>`).join('')}</ul></div>`;
 };
 
 /* ---------- one-time code ---------- */
@@ -191,20 +197,42 @@ export const login: Topic = {
         '아이디 비번 넣는 곳',
         '들어가는 화면',
       ],
-      use: '메일과 비밀번호로 들어오게 할 때.',
+      use: '메일이나 아이디와 비밀번호로 들어오게 할 때.',
       diff: { 'social-login': '칸에 직접 적어 넣는다' },
-      props: { density: ['regular', 'compact'], state: ['default', 'error'] },
-      labels: { regular: '라벨 위에', compact: '붙여서' },
+      props: {
+        identity: ['email', 'id'],
+        density: ['regular', 'compact'],
+        state: ['default', 'error', 'refused'],
+      },
+      labels: {
+        identity: '적는 것',
+        email: '메일',
+        id: '아이디',
+        regular: '라벨 위에',
+        compact: '붙여서',
+        refused: '거절됨',
+      },
       parts: {
         '메일 칸': 'email-field',
+        '아이디 칸': 'id-field',
         '비밀번호 칸': 'password-field',
         '오류 글': 'inline-error',
+        '거절 글': 'refusal',
         보내기: 'submit',
       },
-      tokens: ['color/surface', 'space/1', 'space/2', 'space/4', 'radius/s', 'line/strong'],
+      slots: { props: ['refusal'] },
+      tokens: [
+        'color/surface',
+        'space/1',
+        'space/2',
+        'space/4',
+        'size/control',
+        'radius/s',
+        'line/strong',
+      ],
       wide: true,
       render: (p) => loginForm(p),
-      stage: () => loginForm({ density: 'compact', state: 'default' }),
+      stage: () => loginForm({ identity: 'email', density: 'compact', state: 'default' }),
     },
     {
       id: 'single-column-frame',
@@ -264,6 +292,7 @@ export const login: Topic = {
       },
       labels: { stacked: '긴 단추', icons: '표시만', connecting: '연결 중' },
       parts: { 표시: 'provider-mark', 글: 'label' },
+      slots: {},
       tokens: [
         'color/ink',
         'color/cta',
@@ -348,6 +377,7 @@ export const login: Topic = {
         strong: '강함',
       },
       parts: { 막대: 'bars', 낱말: 'level-word', 조건: 'rules' },
+      slots: {},
       tokens: [
         'color/ink',
         'color/ink-3',
@@ -363,10 +393,10 @@ export const login: Topic = {
         'motion/fast',
       ],
       wide: true,
-      render: (p) => strength(p.level, SAMPLES[p.level]!),
+      render: (p) => strength(p.level, SAMPLES[p.level as PasswordLevel]),
       stage: () => {
         const id = UI.uid('pw');
-        return `<div class="demo-login-stack">${passwordField({ visible: 'false', state: 'default' }, { id, value: SAMPLES.weak, label: '새 비밀번호', help: false })}${strength('weak', SAMPLES.weak!, id)}</div>`;
+        return `<div class="demo-login-stack">${passwordField({ visible: 'false', state: 'default' }, { id, value: SAMPLES.weak, label: '새 비밀번호', help: false })}${strength('weak', SAMPLES.weak, id)}</div>`;
       },
     },
     {
@@ -385,6 +415,7 @@ export const login: Topic = {
       props: { state: ['default', 'focus', 'filled', 'error', 'disabled'] },
       labels: { filled: '다 채움' },
       parts: { 칸: 'digit-box' },
+      slots: {},
       tokens: [
         'color/ink',
         'color/ink-3',
@@ -417,6 +448,7 @@ export const login: Topic = {
       props: { checked: ['false', 'true'], state: ['default', 'focus', 'disabled'] },
       labels: { false: '유지 안 함', true: '유지' },
       parts: { 체크: 'checkbox', 곁글: 'note' },
+      slots: { props: ['note'] },
       tokens: ['type/label', 'space/2'],
       render: (p) => remember(p),
       stage: () =>
@@ -475,6 +507,7 @@ export const login: Topic = {
         '전문 보기': 'view-link',
         '남은 수': 'status',
       },
+      slots: {},
       tokens: [
         'color/hover',
         'color/press',
@@ -524,12 +557,14 @@ export const login: Topic = {
         '다른 방법': 'fallback-action',
         막: 'scrim',
       },
+      slots: { props: ['fallback-action'] },
       tokens: [
         'color/hover',
         'color/press',
         'color/ink',
         'color/ink-3',
         'color/line',
+        'color/scrim',
         'color/cta',
         'color/on-cta',
         'color/danger',
@@ -563,27 +598,36 @@ export const login: Topic = {
 
 /* login-form: checks both fields on submit and writes each message beside its field */
 UI.part('login-form', (el) => {
-  const fields = $$('.ui-login-form__input', el);
+  const [login, password] = $$('.ui-login-form__input', el);
   const say = (input: El, text: string) => {
-    const msg = $('.ui-login-form__error', input.parentElement!);
+    const msg = $('.ui-login-form__error', input.closest('.ui-login-form__field') as El);
     if (text) input.setAttribute('aria-invalid', 'true');
     else input.removeAttribute('aria-invalid');
     msg.hidden = !text;
     msg.innerHTML = text ? warn(text) : '';
   };
+  /* the server's answer is about both fields: it leaves with the next word typed, or the next try */
+  const forget = () => {
+    if (el.dataset.state !== 'refused') return;
+    $('.ui-login-form__refusal', el)?.remove();
+    say(login!, '');
+    say(password!, '');
+    el.dataset.state = 'default';
+  };
   on(el, 'submit', (e) => {
     e.preventDefault();
-    const bad = fields.filter((i) => {
-      const text = CHECK[i.name]!(i.value);
-      say(i, text);
-      return text;
-    });
-    el.dataset.state = bad.length ? 'error' : 'default';
-    if (bad.length) bad[0]!.focus();
+    forget();
+    const said = loginErrors(el.dataset.identity as LoginIdentity, login!.value, password!.value);
+    say(login!, said.login);
+    say(password!, said.password);
+    const bad = said.login ? login : said.password ? password : null;
+    el.dataset.state = bad ? 'error' : 'default';
+    if (bad) bad.focus();
     else UI.toast('로그인했습니다', { type: 'success' });
   });
   /* a message leaves as soon as its field is corrected */
   on(el, 'input', (e) => {
+    forget();
     if (e.target.getAttribute('aria-invalid') === 'true') {
       say(e.target, '');
       if (!$('[aria-invalid="true"]', el)) el.dataset.state = 'default';
@@ -650,12 +694,12 @@ UI.part('password-strength', (el) => {
     word = $('.ui-password-strength__word', el);
   const sync = () => {
     const v = input.value,
-      level = grade(v)!;
+      level = passwordLevel(v);
     el.dataset.level = level;
-    word.textContent = LEVELS[level]![0];
-    meter.setAttribute('aria-valuenow', LEVELS[level]![1] as any);
-    meter.setAttribute('aria-valuetext', LEVELS[level]![0]);
-    RULES.forEach(([k, , f]) => {
+    word.textContent = PASSWORD_LEVELS[level][0];
+    meter.setAttribute('aria-valuenow', PASSWORD_LEVELS[level][1] as any);
+    meter.setAttribute('aria-valuetext', PASSWORD_LEVELS[level][0]);
+    PASSWORD_RULES.forEach(([k, , f]) => {
       $(`[data-rule="${k}"]`, el).dataset.met = String(f(v));
     });
   };
@@ -862,7 +906,7 @@ UI.part('login-forgot', (el) => {
   });
   on(form, 'submit', (e) => {
     e.preventDefault();
-    const text = CHECK.mail!(mail.value);
+    const text = mailError(mail.value);
     if (text) {
       say('error', text);
       mail.focus();
