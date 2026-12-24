@@ -2,7 +2,9 @@
 // file that lands somewhere else in the other project than its relative import expects. Each kind goes under a fixed
 // folder of the project (the code-manager skill, "Design system (web template)"); this lays every mapped file out
 // there and follows its relative imports on both sides. Not followed: import.meta.glob patterns, and specifiers
-// that do not start with ./ or ../.
+// that do not start with ./ or ../. It also fails when a component writes a class of a stylesheet that neither it nor
+// what it imports loads: a project that takes that component alone would show it without its look (#376). Not seen: a
+// class whose only rule is written with others (`:is(a, button).ui-..`).
 //   node scripts/check-map.ts
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -106,8 +108,53 @@ for (const [file, to] of dest) {
   }
 }
 
+const read = (file: string): string => fs.readFileSync(path.join(root, file), 'utf8');
+const uncommented = (text: string): string =>
+  text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
+
+/** The mapped stylesheets with a rule of a class alone (`.ui-input {`), by class; what stands in brackets, as in
+    `:is(..)`, is not one. */
+const looks = new Map<string, Set<string>>();
+for (const file of dest.keys()) {
+  if (!file.startsWith('src/lib/') || !file.endsWith('.css')) continue;
+  let css = uncommented(read(file));
+  for (let was = ''; was !== css;) css = (was = css).replace(/\([^()]*\)/g, '');
+  for (const [, name] of css.matchAll(/(?:^|[{},;])\s*\.([a-z][\w-]*)\s*(?=[,{])/g))
+    looks.set(name!, (looks.get(name!) ?? new Set()).add(file));
+}
+
+/** What every part of a screen stands on: its icons, its focus ring, the area a finger takes. */
+const UI = 'src/lib/ui/ui.css';
+
+/** A file and every file it imports, one through another. */
+function loaded(file: string, seen = new Set<string>()): Set<string> {
+  if (seen.has(file)) return seen;
+  seen.add(file);
+  if (SCANNED.test(file))
+    for (const spec of specifiers(file)) {
+      const next = resolve(file, spec, (p) => dest.has(p));
+      if (next) loaded(next, seen);
+    }
+  return seen;
+}
+for (const file of dest.keys()) {
+  if (!/^src\/components\/.*(?<!\.test)\.tsx$/.test(file)) continue;
+  const has = loaded(file);
+  const names = uncommented(read(file)).match(/(?<![\w-])(?:ui|draw|layout)-[a-z][\w-]*/g) ?? [];
+  if (names.some((name) => name.startsWith('ui-')) && !has.has(UI))
+    problems.push(`${file} writes a class of a screen's part, but does not load ${UI}`);
+  for (const name of new Set(names)) {
+    const files = [...(looks.get(name) ?? [])];
+    if (files.length && !files.some((f) => has.has(f)))
+      problems.push(`${file} writes the class ${name}, but does not load ${files.join(' or ')}`);
+  }
+}
+
 if (problems.length) {
   for (const p of problems) console.error(p);
   console.error(`${problems.length} problem(s) in what design-system.map.json sends`);
   process.exitCode = 1;
-} else console.log(`design-system.map.json: ${dest.size} files, every relative import lands`);
+} else
+  console.log(
+    `design-system.map.json: ${dest.size} files, every relative import lands, every component loads its look`,
+  );

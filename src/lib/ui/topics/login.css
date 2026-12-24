@@ -4,11 +4,14 @@
    A piece here always adds its own class beside the borrowed one and styles only that. */
 
 /* ===== login-form · 로그인 폼 =====
-   Figma: Login / Login form   Identity=Email|Id  Density=Regular|Compact  State=Default|Error|Refused
+   Figma: Login / Login form   Identity=Email|Id  Empty=Each|Once  Density=Regular|Tight|Compact
+                               State=Default|Error|Refused
    The text field's gaps: a name over its well, a wide step between the fields, the primary button as wide as they are.
+   Tight puts every row, the refusal and the button too, one smaller step apart.
    Compact has no names above: the two fields share an edge and a message sits inside its field.
    With an id the password is a .ui-password-field (its eye) inside the form's field. What the server refuses is about
-   both fields, so its line stands under them, in the compact form too, and wraps. */
+   both fields, so its line stands under them, in the compact form too, and wraps; Empty=Once says a field left empty
+   there too. */
 .ui-login-form {
   display: flex;
   flex-direction: column;
@@ -29,6 +32,12 @@
 .ui-login-form__submit {
   width: 100%;
   margin-top: var(--space-1);
+}
+.ui-login-form[data-density='tight'] {
+  gap: var(--space-3);
+}
+.ui-login-form[data-density='tight'] .ui-login-form__submit {
+  margin-top: 0;
 }
 .ui-login-form[data-density='compact'] {
   gap: 0;
