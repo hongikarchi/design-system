@@ -18,6 +18,13 @@ test('a text not sent yet keeps the box open; an empty one cannot be sent', () =
   expect(empty).toContain('disabled');
 });
 
+test('a photo or a file attached without text keeps the box open and can be sent', () => {
+  const photo = renderToStaticMarkup(<CommentBox attached />);
+  expect(photo).toContain('data-state="open"');
+  expect(photo).not.toContain('disabled');
+  expect(renderToStaticMarkup(<CommentBox attached={false} />)).toContain('disabled');
+});
+
 test('a reply can be given up; the field says an @ brings a list only when there are names', () => {
   expect(renderToStaticMarkup(<CommentBox onCancel={() => {}} />)).toContain('취소');
   expect(renderToStaticMarkup(<CommentBox />)).not.toContain('취소');

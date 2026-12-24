@@ -132,7 +132,8 @@ UI.part('comment-fold', (el) => {
   });
 });
 
-/* the comment box grows when it is taken and goes back when it is left empty; an @ opens the names */
+/* the comment box grows when it is taken and goes back when it is left empty; an @ opens the names. A page that
+   attached a photo or a file sets data-attached="true" on the box: it stays open and can be sent without text */
 UI.part('comment-box', (el) => {
   const field = $<HTMLTextAreaElement>('textarea', el),
     send = $<HTMLButtonElement>('.ui-comment-box__answers > .ui-button', el);
@@ -164,9 +165,11 @@ UI.part('comment-box', (el) => {
     found = [];
     draw();
   };
+  const attached = () => el.dataset.attached === 'true';
   const look = () => {
-    el.dataset.state = field.value || el.contains(document.activeElement) ? 'open' : 'rest';
-    send.disabled = !field.value.trim();
+    el.dataset.state =
+      field.value || attached() || el.contains(document.activeElement) ? 'open' : 'rest';
+    send.disabled = !field.value.trim() && !attached();
   };
   const choose = (i: number) => {
     const put = putName(field.value, field.selectionStart, found[i]!.name);
@@ -177,8 +180,9 @@ UI.part('comment-box', (el) => {
     look();
   };
   const sent = () => {
-    if (!field.value.trim()) return;
+    if (!field.value.trim() && !attached()) return;
     field.value = '';
+    delete el.dataset.attached;
     close();
     look();
     UI.toast('댓글을 남겼습니다');

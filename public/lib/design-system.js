@@ -14389,9 +14389,10 @@
 			found = [];
 			draw();
 		};
+		const attached = () => el.dataset.attached === "true";
 		const look = () => {
-			el.dataset.state = field.value || el.contains(document.activeElement) ? "open" : "rest";
-			send.disabled = !field.value.trim();
+			el.dataset.state = field.value || attached() || el.contains(document.activeElement) ? "open" : "rest";
+			send.disabled = !field.value.trim() && !attached();
 		};
 		const choose = (i) => {
 			const put = putName(field.value, field.selectionStart, found[i].name);
@@ -14402,8 +14403,9 @@
 			look();
 		};
 		const sent = () => {
-			if (!field.value.trim()) return;
+			if (!field.value.trim() && !attached()) return;
 			field.value = "";
+			delete el.dataset.attached;
 			close();
 			look();
 			UI.toast("댓글을 남겼습니다");
