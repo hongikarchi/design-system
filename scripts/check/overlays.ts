@@ -1,4 +1,7 @@
 // What opens over the page, as a person presses it: the React components themselves, mounted on a page of their own.
+//   modal, bottom-sheet, photo-viewer: while the screen does not take the close (it is saving), a press on the scrim
+//     leaves the focus inside, so Tab still goes round and Escape still asks; otherwise the press closes it. Either way
+//     a field in it is left first, so what is saved on leaving is saved (#380)
 //   alert-dialog: a press on its scrim leaves the focus inside, so Escape still closes it and Tab still goes round (#375)
 //   bottom-sheet: with topLayer, opened from a spot that has faded out, it and its scrim are seen and pressed; a press on
 //     the scrim closes it; it stays open when the list moves its row; in place or in the top layer it looks the same (#361)
@@ -18,6 +21,8 @@ import './src/tokens/tokens.css';
 import { AlertDialog } from './src/components/alert-dialog/AlertDialog';
 import { BottomSheet, BottomSheetOption } from './src/components/bottom-sheet/BottomSheet';
 import { Button } from './src/components/button/Button';
+import { Modal } from './src/components/modal/Modal';
+import { PhotoViewer } from './src/components/photo-viewer/PhotoViewer';
 import { Tooltip, TooltipAnchor } from './src/components/tooltip/Tooltip';
 
 function Ask() {
@@ -39,6 +44,17 @@ function Sheet({ id, topLayer, faded }) {
       <BottomSheetOption icon="mail">메일로 보내기</BottomSheetOption>
     </BottomSheet>
   </div>;
+}
+window.asked = 0;
+window.left = [];
+/* a dialog whose screen counts the asks to close it, and does not take them while it is busy */
+function Busy({ id, of: Part, children, ...rest }) {
+  const [open, setOpen] = useState(false);
+  const close = () => { window.asked += 1; if (!window.busy) setOpen(false); };
+  return <>
+    <Button id={id} onClick={() => setOpen(true)}>열기</Button>
+    <Part {...rest} open={open} onClose={close}>{children}</Part>
+  </>;
 }
 function Rows() {
   const [rows, setRows] = useState(['a', 'b', 'c']);
@@ -63,7 +79,12 @@ const Tip = ({ side, id, show }) => <TooltipAnchor id={id}>
 </TooltipAnchor>;
 const sides = ['top', 'bottom', 'right', 'left'];
 createRoot(document.querySelector('#app')).render(<>
-  <Ask /><Sheet id="plain" /><Sheet id="lifted" topLayer /><Sheet id="faded" topLayer faded />
+  <Ask />
+  <Busy id="modal" of={Modal} header="이름 바꾸기" footer={<Button>저장</Button>}><input aria-label="이름" onBlur={() => window.left.push(window.asked)} /></Busy>
+  <Busy id="sheet" of={BottomSheet} title="공유"><BottomSheetOption>링크 복사</BottomSheetOption><BottomSheetOption>메일</BottomSheetOption></Busy>
+  <Busy id="top-sheet" of={BottomSheet} topLayer title="공유"><BottomSheetOption>링크 복사</BottomSheetOption><BottomSheetOption>메일</BottomSheetOption></Busy>
+  <Busy id="photo" of={PhotoViewer} title="현장"><img alt="현장" /></Busy>
+  <Sheet id="plain" /><Sheet id="lifted" topLayer /><Sheet id="faded" topLayer faded />
   <div style={{ display: 'flex', gap: 120, padding: '60px 120px' }}>{sides.map((s) => <Tip key={s} side={s} id={'open-' + s} />)}</div>
   <div style={{ display: 'flex', gap: 120, padding: '60px 120px' }}>
     {sides.map((s) => <div key={s} style={{ overflow: 'hidden' }}><Tip side={s} id={'cut-' + s} /></div>)}
@@ -120,6 +141,51 @@ await pg.mouse.click(5, 795);
 await pg.keyboard.press('Escape');
 await ok(gone('.ui-alert-dialog'), 'alert-dialog: and Escape closes it');
 await ok(async () => (await focused()) === 'ask', 'alert-dialog: the focus goes back');
+
+/* modal, bottom-sheet, photo-viewer: the screen does not take the close */
+const inside = "[...document.querySelectorAll('[role=dialog] :is(button, input)')]";
+const place = () => pg.evaluate<number>(`${inside}.indexOf(document.activeElement)`);
+const held = () => pg.evaluate<boolean>("!!document.activeElement.closest('[role=dialog]')");
+const plain = () =>
+  pg.evaluate<boolean>("getComputedStyle(document.activeElement).outlineStyle === 'none'");
+const left = () => pg.evaluate<string>('left.join()');
+const asked = () => pg.evaluate<number>('asked');
+for (const [id, css] of [
+  ['modal', '.ui-modal'],
+  ['sheet', '.ui-bottom-sheet'],
+  ['top-sheet', '.ui-bottom-sheet'],
+  ['photo', '.ui-photo-viewer'],
+] as const) {
+  await pg.evaluate('busy = true');
+  await press(id);
+  await ok(async () => (await place()) >= 0, `${id}: the focus moves in`);
+  const [was, before] = [await place(), await asked()];
+  await ok(at(5, 5, `${css}__scrim`), `${id}: its scrim can be pressed`);
+  await pg.mouse.click(5, 5);
+  await ok((await asked()) === before + 1, `${id}: a press on it asks to close`);
+  await ok(await held(), `${id}: not taken, the focus stays inside`);
+  const last = (await pg.evaluate<number>(`${inside}.length`)) - 1;
+  await pg.evaluate(`${inside}[0].focus()`);
+  await pg.mouse.click(5, 5);
+  await pg.keyboard.press('Shift+Tab');
+  await ok((await place()) === last, `${id}: then Shift+Tab goes round to the last`);
+  await pg.mouse.click(5, 5);
+  await ok(await plain(), `${id}: a press after a key puts no ring around the dialog`);
+  await pg.keyboard.press('Tab');
+  await ok((await place()) === 0, `${id}: and Tab to the first`);
+  await pg.mouse.click(5, 5);
+  await pg.keyboard.press('Escape');
+  await ok((await asked()) === before + 5, `${id}: and Escape asks too`);
+  await pg.evaluate(`busy = false; ${inside}[${was}].focus()`);
+  await pg.mouse.click(5, 5);
+  await ok(gone(css), `${id}: taken, a press on the scrim closes it`);
+  if (id === 'modal')
+    await ok(
+      (await left()) === `${before},${before + 5}`,
+      'modal: its field was left before each of the two asks',
+    );
+  await ok(async () => (await focused()) === id, `${id}: the focus goes back`);
+}
 
 /* bottom-sheet */
 const shots: Record<string, { all: Buffer; low: Buffer }> = {};

@@ -134,6 +134,12 @@ export function BottomSheet({
         className="ui-bottom-sheet__scrim"
         aria-hidden="true"
         popover={popover}
+        // a press on the scrim leaves the field it was in, but not the dialog: Escape and Tab go on
+        onMouseDown={(e) => {
+          e.preventDefault();
+          // the cast: TypeScript before 6 does not know the option
+          box.current?.focus({ focusVisible: false } as FocusOptions);
+        }}
         onClick={onClose}
       />
     </>
