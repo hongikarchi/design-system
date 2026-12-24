@@ -5,9 +5,9 @@
 // wide as the phone, so nothing of the catalogue's own panes lies over them; a compact and a regular table with two
 // buttons in every row are added, as a page's tables hold them and the table's own sample does not, and the small page
 // header with a menu alone, in both places of its actions (it must also be no higher than without the menu, #391),
-// the tiles of a grid view with a menu each, in both sizes (the menu reaches half a finger up and to the right by itself:
-// a ray that stops on the tile under it says nothing), and a tab row that stays and one in a bar (what scrolls in it is
-// itself as high as a finger: it cuts the tabs' reach).
+// the tiles of a grid view with a menu each, in both sizes (the menu reaches half a finger on all four sides by itself: a
+// ray that stops on the tile under it says nothing; what it takes of its own tile for that is no steal), and a tab row
+// that stays and one in a bar (what scrolls in it is itself as high as a finger: it cuts the tabs' reach).
 // For each target:
 // - from its centre, each of the four rays reaches half of --size-hit-touch on the target's own hit area, stops on
 //   another target's (two controls side by side share the room between them), or leaves the box that clips the part
@@ -240,6 +240,8 @@ const MEASURE = `(w) => {
     [...e.classList].some((k) => k.startsWith('demo-')) ||
     !e.closest('[class^="ui-"], [class*=" ui-"]') ||
     e.matches(':is(p, .ui-text, .ui-markdown-view) a[href], .ui-markdown-view :is(label, input)');
+  // a tile's own menu lies on it: what it takes there, its reach too, is drawn on purpose
+  const menuOf = (e, by) => !!by && e.matches('.ui-grid-view__tile') && by.closest('.ui-grid-view__menu')?.parentElement === e.parentElement;
   const kinds = new Map([...UI.items.values()].map((it) => [it.id, it.kind || 'component']));
   const out = [];
   for (const sec of host.children) {
@@ -256,7 +258,7 @@ const MEASURE = `(w) => {
       out.push(f);
       if (!mine(cx, cy)) {
         const by = document.elementFromPoint(cx, cy);
-        f.covered = !isTarget(by);
+        f.covered = !isTarget(by) || menuOf(owner, by);
         if (!f.covered) { f.stolen = true; f.short.push('centre taken by ' + (by ? desc(by) : 'nothing')); }
         continue;
       }
@@ -290,7 +292,7 @@ const MEASURE = `(w) => {
       ]) {
         if (mine(x, y)) continue;
         const by = document.elementFromPoint(x, y);
-        if (!isTarget(by)) continue; // lying under a part of the sample that is not pressed is its layout, not a steal
+        if (!isTarget(by) || menuOf(owner, by)) continue; // lying under a part of the sample that is not pressed is its layout, not a steal
         // under the other control's own visible box (a card's button over the card's link) the overlap is drawn on
         // purpose; a steal is a point the other one takes with its invisible area only
         // the innermost control that holds the point: a button inside a link card is the thief, not the card
@@ -379,7 +381,7 @@ const thin = [
     .map(([k, h]) => `top-tabs (${k}) is ${h}px high, lower than a finger`),
   ...found
     .filter((f) => f.id.startsWith('grid-view (') && f.what === 'button.ui-kebab')
-    .filter((f) => f.reach[1] < half || f.reach[2] < half)
+    .filter((f) => f.reach.some((n) => n < half))
     .map((f) => `${f.id}: the menu reaches ${f.reach.join(' ')}`),
 ];
 for (const line of new Set(thin)) console.log(`FAIL ${line}`);

@@ -86,20 +86,24 @@ export function AvatarPicture({ src, alt = '', children }: AvatarPictureProps) {
     const el = img.current;
     if (el?.complete && !el.naturalWidth) el.src = src;
   }, [src]);
-  if (broken === src)
-    return (
-      <span {...(alt ? { role: 'img', 'aria-label': alt } : { 'aria-hidden': true })}>
+  const letter = broken === src;
+  return (
+    <>
+      <img
+        ref={img}
+        className="ui-avatar__picture"
+        src={src}
+        alt={alt}
+        hidden={letter}
+        onError={() => setBroken(src)}
+      />
+      <span
+        hidden={!letter}
+        {...(letter && (alt ? { role: 'img', 'aria-label': alt } : { 'aria-hidden': true }))}
+      >
         {children}
       </span>
-    );
-  return (
-    <img
-      ref={img}
-      className="ui-avatar__picture"
-      src={src}
-      alt={alt}
-      onError={() => setBroken(src)}
-    />
+    </>
   );
 }
 

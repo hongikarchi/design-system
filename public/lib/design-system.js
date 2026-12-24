@@ -817,7 +817,7 @@
 		...p,
 		tone: tone === "solid" ? tone : void 0,
 		faded: faded === "true" ? faded : void 0
-	})}>${p.type === "icon" ? icon$31("user") : p.type === "picture" ? `<img class="ui-avatar__picture" src="${face}" alt="김설계">` : "김"}</span>`;
+	})}>${p.type === "icon" ? icon$31("user") : p.type === "picture" ? `<img class="ui-avatar__picture" src="${face}" alt="김설계" data-ui="avatar-picture"><span hidden>김</span>` : "김"}</span>`;
 	var list = (p, rows = p.row === "field" ? listFields : listRows) => {
 		const field = p.row === "field";
 		const plain = p.row === "plain" || field;
@@ -2127,6 +2127,21 @@
 			if (el.firstElementChild) seen.observe(el.firstElementChild);
 		}
 		read();
+	});
+	UI.part("avatar-picture", (img) => {
+		const letter = img.nextElementSibling;
+		if (!letter) return;
+		const show = (broken) => {
+			img.hidden = broken;
+			letter.hidden = !broken;
+		};
+		if (img.alt) {
+			letter.setAttribute("role", "img");
+			letter.setAttribute("aria-label", img.alt);
+		} else letter.setAttribute("aria-hidden", "true");
+		on$32(img, "error", () => show(true));
+		on$32(img, "load", () => show(false));
+		if (img.complete && !img.naturalWidth) img.src = img.src;
 	});
 	UI.part("chips", (el) => {
 		const add = $$31("[data-type=\"add\"]", el);
@@ -11951,10 +11966,12 @@
 					"color/ink",
 					"color/ink-2",
 					"color/line",
+					"color/focus",
 					"type/label",
 					"type/small",
 					"space/1",
 					"space/2",
+					"size/hit-touch",
 					"radius/s",
 					"radius/m",
 					"line/hair",
