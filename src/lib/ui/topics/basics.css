@@ -1493,9 +1493,12 @@
 }
 
 /* ===== avatar · 아바타 =====
-   Figma: Basics / Avatar   Type=Initial|Icon  Size=M|S|L  Status=None|Online
+   Figma: Basics / Avatar   Type=Initial|Icon|Picture  Size=M|S|L  Status=None|Online  Tone=Neutral|Solid  Faded=False|True
    A round quiet ground 32 across (24 small, 40 large), the initial in ink at weight 500. It
-   keeps a hairline, so it holds on a row that carries the same ground (a hovered or selected row). */
+   keeps a hairline, so it holds on a row that carries the same ground (a hovered or selected row).
+   Picture: it fills the circle inside the hairline, cut to it. Solid: me, on the near-black ground (a picture keeps
+   it as its edge). Faded: someone not taking part or no longer here, a dashed edge and the third grey, which is
+   still read (4.5:1); on the solid ground the ground goes to that grey. */
 .ui-avatar {
   position: relative;
   flex: none;
@@ -1537,6 +1540,27 @@
   border-color: transparent;
   background: var(--color-cta);
   color: var(--color-on-cta);
+}
+.ui-avatar[data-faded='true'] {
+  border-style: dashed;
+  border-color: var(--color-line-control);
+  background: var(--color-surface);
+  color: var(--color-ink-3);
+}
+.ui-avatar[data-faded='true'][data-tone='solid'] {
+  border-color: transparent;
+  background: var(--color-ink-3);
+  color: var(--color-ground);
+}
+.ui-avatar__picture {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.ui-avatar[data-faded='true'] > .ui-avatar__picture {
+  opacity: 0.5;
+  filter: grayscale(1);
 }
 .ui-avatar[data-status='online']::after {
   content: '';

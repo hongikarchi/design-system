@@ -4,7 +4,8 @@
 // phone form (auto) at 390, with and without a top bar.
 // Then what a page places by the roles --screen-pad-top and --screen-pad, in every part that writes them: a row pulled
 // over the inner margin and stuck lies on the scroller's edges, at its sides and, scrolled, at its top, or right under
-// the head that already stays there. And a full-bleed screen: it holds still, and what is last in it, whatever floats
+// the head that already stays there. So does a tab row that stays (top-tabs, place=sticky), and such a row right under
+// it. And a full-bleed screen: it holds still, and what is last in it, whatever floats
 // after it, reaches the screen's edges and scrolls; on a window too low for what stands above it, the screen scrolls.
 //   node scripts/check/frame-sticky.ts
 import path from 'node:path';
@@ -51,6 +52,9 @@ const pinned = panel(' data-foot="pinned">');
 const panelHead = '<header class="ui-detail-panel__head">어디</header>';
 const header =
   '<header class="ui-sticky-header"><b class="ui-sticky-header__title">제목</b></header>';
+const tabs = (mark = '', type = 'underline'): string =>
+  `<div class="ui-top-tabs"${mark} data-type="${type}" data-panel="none" data-place="sticky"><div class="ui-top-tabs__list" role="tablist"><button type="button" role="tab" aria-selected="true">개요</button><button type="button" role="tab" aria-selected="false">파일</button></div></div>`;
+const lines = `<div>${'<div>줄</div>'.repeat(80)}</div>`;
 const split = (body: string): string =>
   `<div class="ui-split-view" data-panes="one" data-form="auto"><section class="ui-split-view__pane" data-side="start"><div class="ui-split-view__body">${body}</div></section></div>`;
 const floats =
@@ -89,6 +93,36 @@ const places: Place[] = [
     pcOnly: true,
   },
   { name: 'a pane', screen: split(`<div>${row}</div>`), scroller: '.ui-split-view__body' },
+  { name: 'the screen, a tab row', screen: tabs(' data-stay') + lines, scroller: screenPart },
+  {
+    name: 'the screen, a tab row under a sticky header',
+    screen: header + tabs(' data-stay') + lines,
+    scroller: screenPart,
+    under: '.ui-sticky-header',
+  },
+  {
+    name: 'the screen under a tab row',
+    screen: `${tabs()}<div>${row}</div>`,
+    scroller: screenPart,
+    under: '.ui-top-tabs',
+  },
+  {
+    name: 'the screen under a boxed tab row and a sticky header',
+    screen: `${header}${tabs('', 'boxed')}<div>${row}</div>`,
+    scroller: screenPart,
+    under: '.ui-top-tabs',
+  },
+  {
+    name: 'a pane, a tab row',
+    screen: split(tabs(' data-stay') + lines),
+    scroller: '.ui-split-view__body',
+  },
+  {
+    name: 'a pane under a tab row',
+    screen: split(`${tabs()}<div>${row}</div>`),
+    scroller: '.ui-split-view__body',
+    under: '.ui-top-tabs',
+  },
   { name: 'a detail panel', screen: panel('>'), scroller: screenPart },
   {
     name: 'a detail panel under its head',

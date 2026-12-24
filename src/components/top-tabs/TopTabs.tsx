@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useId,
   useRef,
   useState,
@@ -10,11 +11,15 @@ import {
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/navigation.css';
 import { cx, dataProps, uiCountWords } from '../../lib/ui/react';
+import { wireTabsRow } from '../../lib/ui/tabs-row';
 
-/** One tab: its key, its label, and what stands after it. */
+/** One tab: its key, its label, and what stands beside it. */
 export interface TopTab {
   id: string;
   label: ReactNode;
+  /** A line icon before the label. The label says what the tab is, so the icon is hidden from screen readers
+      (`uiIcon`'s are). */
+  icon?: ReactNode;
   /** How many things are behind the tab, small and quiet after the label; read with `countLabel`'s words. */
   count?: number;
   /** The dot of something new behind the tab. The text is what a screen reader hears (새 소식 when `true`). */
@@ -32,6 +37,15 @@ export interface TopTabsProps extends HTMLAttributes<HTMLDivElement> {
   panel?: 'shown' | 'none';
   /** Whether a tab has a count or a dot, for pictures (no rule reads it); worked out from the tabs. */
   badge?: 'false' | 'true';
+  /** Whether a tab has an icon, for pictures (no rule reads it); worked out from the tabs. */
+  icon?: 'false' | 'true';
+  /** Where a row of tabs alone stands. `flow`: where it is put, with no line under it. `sticky`: it stays at the top
+      of what scrolls, on the page's ground, with a hairline from edge to edge: put it right in what scrolls (the
+      screen of an AppFrame, a pane, a panel's body), before what it changes. `bar`: in a bar that draws its own line
+      (an AppFrame's top bar, however deep, or a flex row of the caller's): as high as the bar, the current tab's
+      underline on that line. SplitView's bar lays its tabs itself. With `sticky` and `bar` the tabs have no panel,
+      whatever `panel` says, and scroll sideways where there is no room (`boxed` ones do not). */
+  place?: 'flow' | 'sticky' | 'bar';
   /** The words a tab's count is read with (3개); the digits alone are what is shown. */
   countLabel?: (count: number) => string;
   /** A shown state of the second tab, for pictures; on a live screen hover and focus come from CSS. */
@@ -54,6 +68,8 @@ export function TopTabs({
   type = 'underline',
   panel = 'shown',
   badge,
+  icon,
+  place = 'flow',
   countLabel,
   state = 'default',
   tabs,
@@ -69,6 +85,12 @@ export function TopTabs({
   const [own, setOwn] = useState(defaultSelected ?? tabs[0]?.id);
   const current = selected ?? own;
   const list = useRef<HTMLDivElement>(null);
+  const placed = place !== 'flow';
+  const bare = panel === 'none' || placed;
+  useEffect(() => {
+    const root = list.current?.parentElement;
+    if (placed && root) return wireTabsRow(root);
+  }, [placed]);
   const at = Math.max(
     0,
     tabs.findIndex((t) => t.id === current),
@@ -93,11 +115,13 @@ export function TopTabs({
       {...dataProps({
         type,
         state,
-        panel: panel === 'none' ? panel : undefined,
+        panel: bare ? 'none' : undefined,
         badge:
           (badge ?? String(tabs.some((t) => t.count != null || t.dot))) === 'true'
             ? 'true'
             : undefined,
+        icon: (icon ?? String(tabs.some((t) => t.icon != null))) === 'true' ? 'true' : undefined,
+        place: placed ? place : undefined,
       })}
       {...rest}
     >
@@ -114,7 +138,7 @@ export function TopTabs({
             type="button"
             role="tab"
             id={`${base}-t${i}`}
-            aria-controls={i === at && panel !== 'none' ? `${base}-p` : undefined}
+            aria-controls={i === at && !bare ? `${base}-p` : undefined}
             aria-selected={i === at}
             tabIndex={i === at ? 0 : -1}
             {...t.tabProps}
@@ -123,6 +147,7 @@ export function TopTabs({
               pick(i);
             }}
           >
+            {t.icon}
             {t.label}
             {t.count != null && (
               <span className="ui-top-tabs__count">{uiCountWords(t.count, countLabel)}</span>
@@ -135,7 +160,7 @@ export function TopTabs({
           </button>
         ))}
       </div>
-      {panel !== 'none' && (
+      {!bare && (
         <div
           className="ui-top-tabs__panel"
           role="tabpanel"

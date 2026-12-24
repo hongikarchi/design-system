@@ -513,6 +513,10 @@
   justify-content: center;
   height: auto;
 }
+/* this bar lays its tabs on its line itself: a place they name adds nothing */
+.ui-split-view__tabs > .ui-top-tabs[data-place='bar'] {
+  margin-block: 0;
+}
 .ui-split-view__tabs > .ui-top-tabs[data-type='underline'] > .ui-top-tabs__list {
   flex: 1 1 auto;
 }

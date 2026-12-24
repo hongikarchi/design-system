@@ -1,6 +1,7 @@
 /* Topic: 내비게이션 (Navigation). Registry and behaviour; the look is in navigation.css.
    How a person moves between screens and along a long one. Every sample sits on a piece of
    a phone or of a desktop page and really moves: tabs switch, the drawer slides in, pages turn. */
+import { wireTabsRow } from '../tabs-row';
 import { UI, type Topic, type El, type Props } from '../ui';
 
 const { icon, attrs, pic, $, $$, on } = UI;
@@ -64,10 +65,13 @@ const kinds: [string, string, string, string][] = [
   ['단면', 'section', '종단면도', 'A-201'],
   ['배치', 'site', '배치도', 'A-001'],
 ];
-/* panel and badge are written on the root only when they are not the default */
-const topTabs = ({ panel, badge, ...v }: Props) => {
+const tabIcons = ['grid', 'layers', 'map'];
+/* panel, badge, icon and place are written on the root only when they are not the default; a row with a place of its
+   own (it stays, or it stands in a bar) has no panel, and scrolls sideways where there is no room (tabs-row.ts) */
+const topTabs = ({ panel, badge, icon: sign, place, ...v }: Props) => {
   const id = UI.uid('tabs'),
-    bare = panel === 'none';
+    placed = place === 'sticky' || place === 'bar',
+    bare = panel === 'none' || placed;
   /* badge: the first tab says how many, the last that something is new */
   const mark = (i: number) =>
     badge !== 'true' || i === 1
@@ -79,11 +83,13 @@ const topTabs = ({ panel, badge, ...v }: Props) => {
     ...v,
     panel: bare ? 'none' : undefined,
     badge: badge === 'true' ? 'true' : undefined,
+    icon: sign === 'true' ? 'true' : undefined,
+    place: placed ? place : undefined,
   };
-  return `<div ${attrs('top-tabs', p)}${bare ? '' : ' data-ui="tabs"'}><div class="ui-top-tabs__list" role="tablist" aria-label="도면 종류">${kinds
+  return `<div ${attrs('top-tabs', p)}${placed ? ' data-ui="tabs tabs-row"' : bare ? '' : ' data-ui="tabs"'}><div class="ui-top-tabs__list" role="tablist" aria-label="도면 종류">${kinds
     .map(
       ([t], i) =>
-        `<button type="button" role="tab" id="${id}-t${i}" ${bare ? '' : ` aria-controls="${id}-p${i}"`} aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${t}${mark(i)}</button>`,
+        `<button type="button" role="tab" id="${id}-t${i}" ${bare ? '' : ` aria-controls="${id}-p${i}"`} aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${sign === 'true' ? icon(tabIcons[i]!) : ''}${t}${mark(i)}</button>`,
     )
     .join('')}</div>${(bare ? [] : kinds)
     .map(
@@ -453,7 +459,13 @@ export const navigation: Topic = {
         '누르면 아래 내용이 바뀜',
         '서류철 꼬리표',
       ],
+      /* a row that stays place=sticky, a row in a bar place=bar: both have no panel of their own */
       use: '한 화면 안에서 내용을 갈래로 나눠 볼 때.',
+      rules: [
+        '내용이 스크롤되어도 탭 줄이 보여야 하면 머무는 탭 줄로 하고, 스크롤되는 칸에 바로 넣는다. 선은 탭 줄이 긋는다.',
+        '아래에 선이 있는 막대에 탭을 넣을 때는 막대 안으로 둔다: 지금 탭의 밑줄이 막대의 선 위에 놓여 선이 두 겹이 되지 않는다.',
+        '기호는 이름 앞에 두고, 이름 없이 기호만 두지 않는다.',
+      ],
       diff: {
         'segmented-control': '보기가 아니라 내용이 바뀐다',
         'tab-bar': '한 화면 안쪽만 가른다',
@@ -464,6 +476,8 @@ export const navigation: Topic = {
         state: ['default', 'hover', 'focus'],
         panel: ['shown', 'none'],
         badge: ['false', 'true'],
+        icon: ['false', 'true'],
+        place: ['flow', 'sticky', 'bar'],
       },
       labels: {
         underline: '밑줄',
@@ -472,10 +486,16 @@ export const navigation: Topic = {
         shown: '함께',
         none: '탭 줄만',
         badge: '수와 점',
+        icon: '이름 앞 기호',
+        place: '탭 줄이 놓이는 곳',
+        flow: '놓인 그 자리',
+        sticky: '스크롤해도 위에 머묾',
+        bar: '선이 있는 막대 안',
       },
       parts: {
         '탭 줄': 'tab-list',
         탭: 'tab',
+        기호: 'icon',
         '지금 표시': 'indicator',
         수: 'count',
         '새 소식 점': 'dot',
@@ -484,6 +504,7 @@ export const navigation: Topic = {
       /* the tabs come from a data prop; the panel of the current tab is the main content */
       slots: { children: 'panel' },
       tokens: [
+        'color/ground',
         'color/surface',
         'color/recessed',
         'color/press',
@@ -494,18 +515,23 @@ export const navigation: Topic = {
         'color/accent',
         'color/focus',
         'type/body',
+        'type/label',
         'type/small',
         'space/1',
         'space/2',
         'space/3',
         'space/4',
         'size/control',
+        'size/row',
+        'size/hit-touch',
         'radius/s',
         'radius/m',
         'radius/pill',
         'line/hair',
         'line/strong',
         'motion/fast',
+        'screen/pad',
+        'screen/pad-top',
       ],
       wide: true,
       render: (p) => topTabs(p),
@@ -1062,6 +1088,9 @@ UI.part('navigation-path', (el) => {
   });
   draw(false);
 });
+
+/* top-tabs with a place: the row scrolls sideways where there is no room for its tabs */
+UI.part('tabs-row', (el) => void wireTabsRow(el));
 
 /* sticky-header: marks itself once the pane it sticks to has been scrolled */
 UI.part('sticky-header', (el) => {

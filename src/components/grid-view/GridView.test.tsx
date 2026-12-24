@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry, registryVariants } from '../../lib/catalog/markup';
+import { DropdownMenu, DropdownMenuItem } from '../dropdown-menu/DropdownMenu';
+import { Kebab } from '../kebab/Kebab';
 import { GridView, GridViewTile } from './GridView';
 
 const pic = (
@@ -40,4 +42,33 @@ test('the selected tile is current and a shown state sits on its tile', () => {
   );
   expect(html).toContain('data-state="selected"');
   expect(html).toContain('aria-current="true"');
+});
+
+test('a tile with a menu stands in a cell, the menu beside the button and not in it', () => {
+  const plain = renderToStaticMarkup(
+    <GridViewTile thumbnail={pic} className="mine" id="a">
+      배치도
+    </GridViewTile>,
+  );
+  const menu = (
+    <DropdownMenu align="end" trigger={<Kebab size="s" aria-label="배치도 메뉴" />}>
+      <DropdownMenuItem>이름 바꾸기</DropdownMenuItem>
+    </DropdownMenu>
+  );
+  const html = renderToStaticMarkup(
+    <GridViewTile thumbnail={pic} className="mine" id="a" menu={menu}>
+      배치도
+    </GridViewTile>,
+  );
+  expect(html).toBe(
+    `<div class="ui-grid-view__cell">${plain}<span class="ui-grid-view__menu">${renderToStaticMarkup(menu)}</span></div>`,
+  );
+  // no menu, no cell: a condition that says no leaves the tile as it is
+  expect(
+    renderToStaticMarkup(
+      <GridViewTile thumbnail={pic} className="mine" id="a" menu={false}>
+        배치도
+      </GridViewTile>,
+    ),
+  ).toBe(plain);
 });

@@ -4,7 +4,8 @@
 // The samples of the UI system are taken out of the catalogue's cells and laid one under another in a column as
 // wide as the phone, so nothing of the catalogue's own panes lies over them; a compact and a regular table with two
 // buttons in every row are added, as a page's tables hold them and the table's own sample does not, and the small page
-// header with a menu alone, in both places of its actions (it must also be no higher than without the menu, #391).
+// header with a menu alone, in both places of its actions (it must also be no higher than without the menu, #391),
+// the tiles of a grid view with a menu each, in both sizes, and a tab row that stays and one in a bar.
 // For each target:
 // - from its centre, each of the four rays reaches half of --size-hit-touch on the target's own hit area, stops on
 //   another target's (two controls side by side share the room between them), or leaves the box that clips the part
@@ -190,6 +191,26 @@ const MEASURE = `(w) => {
       host.append(box);
       heads[box.dataset.extra] = box.firstElementChild;
     }
+  // tiles with a menu each: the menu's button lies on the tile's button, a small one at size s
+  const grid = [...UI.items.values()].find((it) => it.id === 'grid-view');
+  for (const size of ['m', 's']) {
+    const box = document.createElement('section');
+    box.dataset.id = 'grid-view';
+    box.dataset.extra = 'a menu on each tile, ' + size;
+    box.style.cssText = 'display:block;padding:1rem';
+    box.innerHTML = grid.render({ size, state: 'default', menu: 'true' });
+    host.append(box);
+  }
+  // a tab row in the places that clip it: it is as high as a finger itself
+  const tabs = [...UI.items.values()].find((it) => it.id === 'top-tabs');
+  for (const place of ['sticky', 'bar']) {
+    const box = document.createElement('section');
+    box.dataset.id = 'top-tabs';
+    box.dataset.extra = place;
+    box.style.cssText = 'display:block;padding:1rem';
+    box.innerHTML = tabs.render({ type: 'underline', state: 'default', panel: 'shown', badge: 'true', icon: 'true', place });
+    host.append(box);
+  }
   document.body.append(host);
   // moving a sample restarts its entry animations; a box half faded in stacks over its neighbours for a moment,
   // so the samples are measured settled (an endless animation cannot finish and is left running)

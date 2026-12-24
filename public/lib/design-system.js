@@ -812,6 +812,12 @@
 			"12월 27일"
 		]
 	];
+	var face = `data:image/svg+xml,${encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\"><path fill=\"#d4d4d8\" d=\"M0 0h80v80H0z\"/><path fill=\"#71717b\" d=\"M16 80V42l24-20 24 20v38z\"/><path fill=\"#e4e4e7\" d=\"M34 54h12v26H34z\"/></svg>")}`;
+	var avatar = ({ tone, faded, ...p }) => `<span ${attrs$29("avatar", {
+		...p,
+		tone: tone === "solid" ? tone : void 0,
+		faded: faded === "true" ? faded : void 0
+	})}>${p.type === "icon" ? icon$31("user") : p.type === "picture" ? `<img class="ui-avatar__picture" src="${face}" alt="김설계">` : "김"}</span>`;
 	var list = (p, rows = p.row === "field" ? listFields : listRows) => {
 		const field = p.row === "field";
 		const plain = p.row === "plain" || field;
@@ -1883,27 +1889,48 @@
 					"사람 표시"
 				],
 				use: "사람을 작은 원으로 나타낼 때.",
+				rules: [
+					"진한 바탕은 \"나\"에게만 쓴다.",
+					"흐린 상태는 참여하지 않거나 이제 없는 사람에게 쓰고, 그 뜻을 곁의 글이나 대체 글에 말로 적는다.",
+					"사진 곁에 이름이 있으면 대체 글을 비우고, 사진만 있으면 이름을 대체 글로 적는다. 사진이 열리지 않을 때 보일 첫 글자도 함께 준다."
+				],
 				props: {
-					type: ["initial", "icon"],
+					type: [
+						"initial",
+						"icon",
+						"picture"
+					],
 					size: [
 						"m",
 						"s",
 						"l"
 					],
-					status: ["none", "online"]
+					status: ["none", "online"],
+					tone: ["neutral", "solid"],
+					faded: ["false", "true"]
 				},
 				labels: {
 					initial: "첫 글자",
-					online: "접속 중"
+					picture: "사진",
+					online: "접속 중",
+					tone: "바탕",
+					solid: "진하게 (나)",
+					faded: "흐린 상태"
 				},
-				parts: { 글자: "initial" },
+				parts: {
+					글자: "initial",
+					사진: "picture"
+				},
 				slots: { children: "initial" },
 				tokens: [
+					"color/ground",
 					"color/surface",
 					"color/hover",
 					"color/ink",
 					"color/ink-2",
+					"color/ink-3",
 					"color/line",
+					"color/line-control",
 					"color/cta",
 					"color/on-cta",
 					"color/ok",
@@ -1914,7 +1941,7 @@
 					"radius/pill",
 					"line/hair"
 				],
-				render: (p) => `<span ${attrs$29("avatar", p)}>${p.type === "icon" ? icon$31("user") : "김"}</span>`,
+				render: (p) => avatar(p),
 				stage: () => `<span class="demo-basics-person"><span class="ui-avatar" data-status="online">김</span><span><b>김설계</b><span>건축가</span></span></span><span class="ui-avatar-group"><span class="ui-avatar" data-tone="solid">이</span><span class="ui-avatar">박</span><span class="ui-avatar ui-tabular">+3</span></span>`
 			},
 			{
@@ -9528,6 +9555,76 @@
 			}, 1200);
 		});
 	});
+	// src/lib/ui/tabs-row.ts
+	function wireTabsRow(box) {
+		/** The tab last brought to the middle. */
+		let chosen = null;
+		/** Whether it was in sight when the row last stood still. */
+		let seen = false;
+		/** The row, its current tab, and how far that one is from the middle of the row's `width`. */
+		const now = () => {
+			const row = box.firstElementChild;
+			const tab = row?.querySelector("[role=tab][aria-selected=true]") ?? null;
+			if (!row || !tab) return {
+				row,
+				tab,
+				off: 0,
+				width: 0,
+				cut: false
+			};
+			const r = row.getBoundingClientRect();
+			const t = tab.getBoundingClientRect();
+			const off = (t.left + t.right - r.left - r.right) / 2;
+			return {
+				row,
+				tab,
+				off,
+				width: r.width,
+				cut: Math.abs(off) > (r.width - t.width) / 2 + 1
+			};
+		};
+		const read = () => {
+			const { row, tab, off, width } = now();
+			const more = [row && row.scrollLeft > 1 ? "start" : "", row && row.scrollLeft + row.clientWidth < row.scrollWidth - 1 ? "end" : ""].filter(Boolean).join(" ");
+			if (more) box.dataset.scrolls = more;
+			else delete box.dataset.scrolls;
+			seen = tab !== null && Math.abs(off) < width / 2;
+		};
+		const show = () => {
+			const { row, tab, off } = now();
+			if (row) row.scrollLeft += off;
+			chosen = tab;
+			read();
+		};
+		show();
+		const reach = ({ target }) => {
+			const tab = target;
+			if (tab.matches(":focus-visible")) tab.scrollIntoView({
+				block: "nearest",
+				inline: "nearest"
+			});
+		};
+		box.addEventListener("focusin", reach);
+		box.addEventListener("scroll", read, {
+			capture: true,
+			passive: true
+		});
+		const changed = new MutationObserver(() => now().tab === chosen ? read() : show());
+		changed.observe(box, {
+			subtree: true,
+			childList: true,
+			characterData: true,
+			attributeFilter: ["aria-selected"]
+		});
+		const sized = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => seen && now().cut ? show() : read());
+		sized?.observe(box);
+		return () => {
+			box.removeEventListener("focusin", reach);
+			box.removeEventListener("scroll", read, { capture: true });
+			changed.disconnect();
+			sized?.disconnect();
+		};
+	}
 	// src/lib/ui/topics/navigation.ts
 	var { icon: icon$22, attrs: attrs$20, pic: pic$9, $: $$21, $$: $$$20, on: on$22 } = UI;
 	var sheets$2 = [
@@ -9591,14 +9688,21 @@
 			"A-001"
 		]
 	];
-	var topTabs = ({ panel, badge, ...v }) => {
-		const id = UI.uid("tabs"), bare = panel === "none";
+	var tabIcons = [
+		"grid",
+		"layers",
+		"map"
+	];
+	var topTabs = ({ panel, badge, icon: sign, place, ...v }) => {
+		const id = UI.uid("tabs"), placed = place === "sticky" || place === "bar", bare = panel === "none" || placed;
 		const mark = (i) => badge !== "true" || i === 1 ? "" : i ? "<span class=\"ui-top-tabs__dot\"><span class=\"ui-vh\"> 새 소식</span></span>" : `<span class="ui-top-tabs__count">${UI.countWords(12)}</span>`;
 		return `<div ${attrs$20("top-tabs", {
 			...v,
 			panel: bare ? "none" : void 0,
-			badge: badge === "true" ? "true" : void 0
-		})}${bare ? "" : " data-ui=\"tabs\""}><div class="ui-top-tabs__list" role="tablist" aria-label="도면 종류">${kinds.map(([t], i) => `<button type="button" role="tab" id="${id}-t${i}" ${bare ? "" : ` aria-controls="${id}-p${i}"`} aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${t}${mark(i)}</button>`).join("")}</div>${(bare ? [] : kinds).map(([, g, name, no], i) => `<div class="ui-top-tabs__panel" role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}"${i ? " hidden" : ""}><span class="demo-navigation-sheet"><i>${pic$9(g)}</i><span><b>${name}</b><span>${no}</span></span></span></div>`).join("")}</div>`;
+			badge: badge === "true" ? "true" : void 0,
+			icon: sign === "true" ? "true" : void 0,
+			place: placed ? place : void 0
+		})}${placed ? " data-ui=\"tabs tabs-row\"" : bare ? "" : " data-ui=\"tabs\""}><div class="ui-top-tabs__list" role="tablist" aria-label="도면 종류">${kinds.map(([t], i) => `<button type="button" role="tab" id="${id}-t${i}" ${bare ? "" : ` aria-controls="${id}-p${i}"`} aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${sign === "true" ? icon$22(tabIcons[i]) : ""}${t}${mark(i)}</button>`).join("")}</div>${(bare ? [] : kinds).map(([, g, name, no], i) => `<div class="ui-top-tabs__panel" role="tabpanel" id="${id}-p${i}" aria-labelledby="${id}-t${i}"${i ? " hidden" : ""}><span class="demo-navigation-sheet"><i>${pic$9(g)}</i><span><b>${name}</b><span>${no}</span></span></span></div>`).join("")}</div>`;
 	};
 	var menuPlaces = [
 		["home", "홈"],
@@ -9995,6 +10099,11 @@
 					"서류철 꼬리표"
 				],
 				use: "한 화면 안에서 내용을 갈래로 나눠 볼 때.",
+				rules: [
+					"내용이 스크롤되어도 탭 줄이 보여야 하면 머무는 탭 줄로 하고, 스크롤되는 칸에 바로 넣는다. 선은 탭 줄이 긋는다.",
+					"아래에 선이 있는 막대에 탭을 넣을 때는 막대 안으로 둔다: 지금 탭의 밑줄이 막대의 선 위에 놓여 선이 두 겹이 되지 않는다.",
+					"기호는 이름 앞에 두고, 이름 없이 기호만 두지 않는다."
+				],
 				diff: {
 					"segmented-control": "보기가 아니라 내용이 바뀐다",
 					"tab-bar": "한 화면 안쪽만 가른다",
@@ -10008,7 +10117,13 @@
 						"focus"
 					],
 					panel: ["shown", "none"],
-					badge: ["false", "true"]
+					badge: ["false", "true"],
+					icon: ["false", "true"],
+					place: [
+						"flow",
+						"sticky",
+						"bar"
+					]
 				},
 				labels: {
 					underline: "밑줄",
@@ -10016,11 +10131,17 @@
 					panel: "내용 칸",
 					shown: "함께",
 					none: "탭 줄만",
-					badge: "수와 점"
+					badge: "수와 점",
+					icon: "이름 앞 기호",
+					place: "탭 줄이 놓이는 곳",
+					flow: "놓인 그 자리",
+					sticky: "스크롤해도 위에 머묾",
+					bar: "선이 있는 막대 안"
 				},
 				parts: {
 					"탭 줄": "tab-list",
 					탭: "tab",
+					기호: "icon",
 					"지금 표시": "indicator",
 					수: "count",
 					"새 소식 점": "dot",
@@ -10028,6 +10149,7 @@
 				},
 				slots: { children: "panel" },
 				tokens: [
+					"color/ground",
 					"color/surface",
 					"color/recessed",
 					"color/press",
@@ -10038,18 +10160,23 @@
 					"color/accent",
 					"color/focus",
 					"type/body",
+					"type/label",
 					"type/small",
 					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
 					"size/control",
+					"size/row",
+					"size/hit-touch",
 					"radius/s",
 					"radius/m",
 					"radius/pill",
 					"line/hair",
 					"line/strong",
-					"motion/fast"
+					"motion/fast",
+					"screen/pad",
+					"screen/pad-top"
 				],
 				wide: true,
 				render: (p) => topTabs(p),
@@ -10754,6 +10881,7 @@
 		});
 		draw(false);
 	});
+	UI.part("tabs-row", (el) => void wireTabsRow(el));
 	UI.part("sticky-header", (el) => {
 		let box = el.parentElement;
 		while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
@@ -11483,7 +11611,20 @@
 	var listView = (p, n = 3) => `<div ${attrs$18("list-view", p)} data-ui="pick" data-current="true">
     <div class="ui-list-view__head" aria-hidden="true"><span>이름</span><span>번호</span><span>고친 날</span></div>
     ${files.slice(0, n).map((f, i) => `<button type="button" class="ui-list-view__row" data-pick${forced(i, p)}>${icon$20("file")}<span class="ui-list-view__name">${f[0]}</span><span class="ui-list-view__no">${f[1]}</span><span class="ui-list-view__date">${f[2]}</span></button>`).join("")}</div>`;
-	var gridView = (p, n = 6) => `<div ${attrs$18("grid-view", p)} data-ui="pick" data-current="true">${files.slice(0, n).map((f, i) => `<button type="button" class="ui-grid-view__tile" data-pick${forced(i, p)}><span class="ui-grid-view__pic">${pic$8(f[3])}</span><span class="ui-grid-view__name">${f[0]}</span></button>`).join("")}</div>`;
+	var tileMenu = (t, id = UI.uid("tile-menu")) => `<span class="ui-grid-view__menu" data-ui="mi-pop"><button type="button" ${attrs$18("kebab", {
+		size: "s",
+		state: "default"
+	})} aria-label="${t} 메뉴" popovertarget="${id}" aria-haspopup="menu" aria-expanded="false">${icon$20("more-vertical")}</button><div class="ui-float demo-mi-pop" id="${id}" popover role="menu" aria-label="${t}" data-align="end"><button type="button" class="ui-opt" role="menuitem">${icon$20("edit")}이름 바꾸기</button><button type="button" class="ui-opt" role="menuitem">${icon$20("download")}내려받기</button></div></span>`;
+	var gridView = ({ menu, ...p }, n = 6) => {
+		const more = menu === "true";
+		return `<div ${attrs$18("grid-view", {
+			...p,
+			menu: more ? menu : void 0
+		})} data-ui="pick" data-current="true">${files.slice(0, n).map((f, i) => {
+			const tile = `<button type="button" class="ui-grid-view__tile" data-pick${forced(i, p)}><span class="ui-grid-view__pic">${pic$8(f[3])}</span><span class="ui-grid-view__name">${f[0]}</span></button>`;
+			return more ? `<div class="ui-grid-view__cell">${tile}${tileMenu(f[0])}</div>` : tile;
+		}).join("")}</div>`;
+	};
 	var heights = [
 		3,
 		1.75,
@@ -11765,6 +11906,7 @@
 					"그림 아래 이름"
 				],
 				use: "그림으로 알아보는 것을 고를 때.",
+				rules: ["칸마다 할 일이 있으면 그림 오른쪽 위에 메뉴 단추를 얹는다. 칸 단추 안에 넣지 않고 옆에 둔다: 메뉴를 눌러도 칸이 열리지 않는다."],
 				diff: {
 					masonry: "칸 높이가 모두 같다",
 					"bento-grid": "칸 크기가 모두 같다",
@@ -11776,27 +11918,34 @@
 						"default",
 						"hover",
 						"selected"
-					]
+					],
+					menu: ["false", "true"]
 				},
 				labels: {
 					m: "보통",
-					s: "작게"
+					s: "작게",
+					menu: "칸마다 메뉴"
 				},
 				parts: {
 					칸: "tile",
 					그림: "thumbnail",
-					이름: "name"
+					이름: "name",
+					메뉴: "menu"
 				},
 				slots: { children: "tile" },
+				needs: ["menu-icons"],
 				tokens: [
+					"color/surface",
 					"color/hover",
 					"color/press",
 					"color/selected",
 					"color/ink",
+					"color/ink-2",
 					"color/line",
 					"type/label",
 					"type/small",
 					"space/1",
+					"space/2",
 					"radius/s",
 					"radius/m",
 					"line/hair",
@@ -15952,76 +16101,6 @@
 			letGo?.();
 			d.removeEventListener("pointerdown", down);
 			d.removeEventListener("keydown", key);
-		};
-	}
-	// src/lib/ui/tabs-row.ts
-	function wireTabsRow(box) {
-		/** The tab last brought to the middle. */
-		let chosen = null;
-		/** Whether it was in sight when the row last stood still. */
-		let seen = false;
-		/** The row, its current tab, and how far that one is from the middle of the row's `width`. */
-		const now = () => {
-			const row = box.firstElementChild;
-			const tab = row?.querySelector("[role=tab][aria-selected=true]") ?? null;
-			if (!row || !tab) return {
-				row,
-				tab,
-				off: 0,
-				width: 0,
-				cut: false
-			};
-			const r = row.getBoundingClientRect();
-			const t = tab.getBoundingClientRect();
-			const off = (t.left + t.right - r.left - r.right) / 2;
-			return {
-				row,
-				tab,
-				off,
-				width: r.width,
-				cut: Math.abs(off) > (r.width - t.width) / 2 + 1
-			};
-		};
-		const read = () => {
-			const { row, tab, off, width } = now();
-			const more = [row && row.scrollLeft > 1 ? "start" : "", row && row.scrollLeft + row.clientWidth < row.scrollWidth - 1 ? "end" : ""].filter(Boolean).join(" ");
-			if (more) box.dataset.scrolls = more;
-			else delete box.dataset.scrolls;
-			seen = tab !== null && Math.abs(off) < width / 2;
-		};
-		const show = () => {
-			const { row, tab, off } = now();
-			if (row) row.scrollLeft += off;
-			chosen = tab;
-			read();
-		};
-		show();
-		const reach = ({ target }) => {
-			const tab = target;
-			if (tab.matches(":focus-visible")) tab.scrollIntoView({
-				block: "nearest",
-				inline: "nearest"
-			});
-		};
-		box.addEventListener("focusin", reach);
-		box.addEventListener("scroll", read, {
-			capture: true,
-			passive: true
-		});
-		const changed = new MutationObserver(() => now().tab === chosen ? read() : show());
-		changed.observe(box, {
-			subtree: true,
-			childList: true,
-			characterData: true,
-			attributeFilter: ["aria-selected"]
-		});
-		const sized = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => seen && now().cut ? show() : read());
-		sized?.observe(box);
-		return () => {
-			box.removeEventListener("focusin", reach);
-			box.removeEventListener("scroll", read, { capture: true });
-			changed.disconnect();
-			sized?.disconnect();
 		};
 	}
 	// src/lib/ui/topics/layout.ts

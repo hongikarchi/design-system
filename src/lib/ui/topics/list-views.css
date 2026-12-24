@@ -94,10 +94,12 @@
 }
 
 /* ===== grid-view · 그리드 뷰 =====
-   Figma: List views / Grid view   Size=M|S  State=Default|Hover|Selected (of the second tile)
+   Figma: List views / Grid view   Size=M|S  State=Default|Hover|Selected (of the second tile)  Menu=False|True
    Tiles of one size: the picture in a hairline frame of one proportion (16 to 10, whatever the tile's width), the
    name under it at weight 500. A tile is pressed, so it takes the hover and press grounds; the current tile is the
-   selected ground at the same weight. */
+   selected ground at the same weight.
+   Menu=True: a tile with a menu stands in a cell, and the menu's button lies on the picture's top corner, beside the
+   tile's button and not in it. It has a ground of its own, so its dots are read on any picture. */
 .ui-grid-view {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -160,6 +162,44 @@
 .ui-grid-view__tile[aria-current],
 .ui-grid-view__tile[data-state='selected'] {
   background: var(--color-selected);
+}
+
+.ui-grid-view__cell {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+/* a small step in from the picture's corner */
+.ui-grid-view__menu {
+  position: absolute;
+  top: calc(0.375rem + var(--space-1));
+  right: calc(0.375rem + var(--space-1));
+  display: flex;
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+}
+.ui-grid-view[data-size='s'] .ui-grid-view__menu {
+  top: var(--space-2);
+  right: var(--space-2);
+}
+.ui-grid-view__menu .ui-kebab {
+  color: var(--color-ink-2);
+}
+.ui-grid-view[data-size='s'] .ui-grid-view__menu .ui-kebab {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+/* it stands alone on the tile, so under a finger it takes a reach, which ui.css leaves it out of: only outwards, to the
+   tile's corner, since the rest of a small tile stays the tile's */
+@media (pointer: coarse) {
+  .ui-grid-view__menu .ui-kebab {
+    position: relative;
+  }
+  .ui-grid-view__menu .ui-kebab::after {
+    content: '';
+    position: absolute;
+    inset: -0.625rem -0.625rem 0 0;
+  }
 }
 
 /* ===== masonry · 메이슨리 =====

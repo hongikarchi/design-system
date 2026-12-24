@@ -130,8 +130,9 @@ Two roles are written by parts, not by the value files: `--screen-pad` and `--sc
 in view is pulled out of what scrolls, at its sides to the edges and at its top to the edge or to the head that already
 stays there (a sticky header put first in the screen, a panel's head). The screen, the side column and the aside of
 `app-frame`, a pane's body in `split-view` and the body of `detail-panel` write their own; outside them, and in a dialog,
-they are 0. A page's own box that scrolls inside one of them writes its own inner margin into both. A row reads them for
-its place only:
+they are 0. A tab row that stays (`top-tabs`, `place="sticky"`) writes `--screen-pad-top` lower for the parts after it,
+so a row in them stays under the tabs. A page's own box that scrolls inside one of them writes its own inner margin into
+both. A row reads them for its place only:
 
 ```css
 .group-head {
