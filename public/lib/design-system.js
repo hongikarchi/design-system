@@ -14312,12 +14312,13 @@
 		return FIRST[Math.floor(n / 588)] + VOWEL[Math.floor(n % 588 / 28)] + LAST[n % 28];
 	});
 	/** Whether what was typed after the `@` names nobody, and typing on will not change it. Not while a syllable is half
-	made (`기` on the way to `김`), nor after a whole name, where the sentence goes on (`@김설계님`). */
+	made (`기` on the way to `김`), nor after a whole name, where the sentence goes on (`@김설계님`, and `@김설곈` on
+	the way to it). */
 	function nobody(names, typed) {
 		const q = letters(typed);
 		return !names.some((n) => {
 			const name = letters(n.name);
-			return name.includes(q) || name !== "" && q.startsWith(name);
+			return name.includes(q) || typed.toLowerCase().startsWith(n.name.toLowerCase()) || q.startsWith(name) && q.length === name.length + 1;
 		});
 	}
 	/** The text with the name put where it was asked for, and where the caret then stands: after the name and a space. */
@@ -14413,7 +14414,7 @@
 	var commentBox = (p) => {
 		const open = p.state !== "rest", blocked = p.state === "blocked";
 		const why = blocked ? UI.uid("comment-why") : "";
-		return `<div ${attrs$15("comment-box", p)} data-ui="comment-box"><textarea rows="1" aria-label="댓글" aria-autocomplete="list" placeholder="댓글 쓰기">${open ? "창고 문을 옮겨 주세요." : ""}</textarea>${blocked ? `<span class="ui-help ui-comment-box__reason" id="${why}" role="status">${icon$17("alert", "s")}<span>연결이 끊겨 보낼 수 없습니다</span></span>` : ""}<div class="ui-comment-box__foot">${UI.button({
+		return `<div ${attrs$15("comment-box", p)} data-ui="comment-box"><textarea rows="1" aria-label="댓글" aria-autocomplete="list" placeholder="댓글 쓰기">${open ? "창고 문을 옮겨 주세요." : ""}</textarea><div aria-live="polite">${blocked ? `<span class="ui-help ui-comment-box__reason" id="${why}">${icon$17("alert", "s")}<span>연결이 끊겨 보낼 수 없습니다</span></span>` : ""}</div><div class="ui-comment-box__foot">${UI.button({
 			variant: "ghost",
 			size: "s",
 			icon: "only",
@@ -14465,7 +14466,6 @@
 		list.setAttribute("aria-label", "이름 고르기");
 		const none = document.createElement("div");
 		none.className = "ui-float ui-comment-box__none";
-		none.setAttribute("role", "status");
 		none.textContent = "맞는 사람이 없습니다";
 		let found = [], at = 0;
 		const draw = () => {
@@ -14519,7 +14519,7 @@
 			found = typed === null ? [] : matching(NAMES, typed);
 			at = 0;
 			draw();
-			if (typed !== null && nobody(NAMES, typed)) el.append(none);
+			if (typed !== null && nobody(NAMES, typed)) $$16("[aria-live]", el).append(none);
 			else none.remove();
 			look();
 		});

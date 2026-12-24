@@ -44,12 +44,17 @@ const letters = (text: string) =>
   });
 
 /** Whether what was typed after the `@` names nobody, and typing on will not change it. Not while a syllable is half
-    made (`기` on the way to `김`), nor after a whole name, where the sentence goes on (`@김설계님`). */
+    made (`기` on the way to `김`), nor after a whole name, where the sentence goes on (`@김설계님`, and `@김설곈` on
+    the way to it). */
 export function nobody(names: { name: string }[], typed: string): boolean {
   const q = letters(typed);
   return !names.some((n) => {
     const name = letters(n.name);
-    return name.includes(q) || (name !== '' && q.startsWith(name));
+    return (
+      name.includes(q) ||
+      typed.toLowerCase().startsWith(n.name.toLowerCase()) ||
+      (q.startsWith(name) && q.length === name.length + 1)
+    );
   });
 }
 

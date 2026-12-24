@@ -21,7 +21,9 @@ test('nobody is meant only when no name can still come of what was typed', () =>
     expect(nobody(names, typed), typed).toBe(false);
   for (const typed of ['ㅂ', '박', '김박', 'kin']) expect(nobody(names, typed), typed).toBe(true);
   // the name is whole, and the sentence goes on
-  expect(nobody(names, '김설계님께')).toBe(false);
+  for (const typed of ['김설계님께', '김설곈']) expect(nobody(names, typed), typed).toBe(false);
+  // another name that only begins with the letters of a shorter one
+  expect(nobody([{ name: '이지' }], '이진수')).toBe(true);
   expect(nobody([], '')).toBe(true);
 });
 

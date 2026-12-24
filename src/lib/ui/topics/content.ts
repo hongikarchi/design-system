@@ -114,7 +114,7 @@ const commentBox = (p: Props) => {
   const open = p.state !== 'rest',
     blocked = p.state === 'blocked';
   const why = blocked ? UI.uid('comment-why') : '';
-  return `<div ${attrs('comment-box', p)} data-ui="comment-box"><textarea rows="1" aria-label="댓글" aria-autocomplete="list" placeholder="댓글 쓰기">${open ? '창고 문을 옮겨 주세요.' : ''}</textarea>${blocked ? `<span class="ui-help ui-comment-box__reason" id="${why}" role="status">${icon('alert', 's')}<span>연결이 끊겨 보낼 수 없습니다</span></span>` : ''}<div class="ui-comment-box__foot">${UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'paperclip', label: '파일 붙이기' })}<span class="ui-comment-box__answers">${UI.button({ variant: 'primary', size: 's', label: '보내기', more: `title="보내기 (Ctrl+Enter)"${blocked ? ` aria-disabled="true" aria-describedby="${why}"` : open ? '' : ' disabled'}` })}</span></div></div>`;
+  return `<div ${attrs('comment-box', p)} data-ui="comment-box"><textarea rows="1" aria-label="댓글" aria-autocomplete="list" placeholder="댓글 쓰기">${open ? '창고 문을 옮겨 주세요.' : ''}</textarea><div aria-live="polite">${blocked ? `<span class="ui-help ui-comment-box__reason" id="${why}">${icon('alert', 's')}<span>연결이 끊겨 보낼 수 없습니다</span></span>` : ''}</div><div class="ui-comment-box__foot">${UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'paperclip', label: '파일 붙이기' })}<span class="ui-comment-box__answers">${UI.button({ variant: 'primary', size: 's', label: '보내기', more: `title="보내기 (Ctrl+Enter)"${blocked ? ` aria-disabled="true" aria-describedby="${why}"` : open ? '' : ' disabled'}` })}</span></div></div>`;
 };
 const NAMES = [
   { name: '김설계', note: '건축' },
@@ -154,7 +154,6 @@ UI.part('comment-box', (el) => {
   list.setAttribute('aria-label', '이름 고르기');
   const none = document.createElement('div');
   none.className = 'ui-float ui-comment-box__none';
-  none.setAttribute('role', 'status');
   none.textContent = '맞는 사람이 없습니다';
   let found: typeof NAMES = [],
     at = 0;
@@ -216,7 +215,7 @@ UI.part('comment-box', (el) => {
     found = typed === null ? [] : matching(NAMES, typed);
     at = 0;
     draw();
-    if (typed !== null && nobody(NAMES, typed)) el.append(none);
+    if (typed !== null && nobody(NAMES, typed)) $('[aria-live]', el).append(none);
     else none.remove();
     look();
   });

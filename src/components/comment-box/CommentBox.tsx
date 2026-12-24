@@ -208,12 +208,20 @@ export function CommentBox({
         onSelect={ask}
         onKeyDown={keys}
       />
-      {why && (
-        <span className="ui-help ui-comment-box__reason" id={`${id}-why`} role="status">
-          {uiIcon('alert', 's')}
-          <span>{blockedReason}</span>
-        </span>
-      )}
+      {/* always there, so what comes to stand in it is read out */}
+      <div aria-live="polite">
+        {why && (
+          <span className="ui-help ui-comment-box__reason" id={`${id}-why`}>
+            {uiIcon('alert', 's')}
+            <span>{blockedReason}</span>
+          </span>
+        )}
+        {none && (
+          <div className="ui-float ui-comment-box__none" {...(above ? { 'data-side': 'top' } : {})}>
+            {noMatch}
+          </div>
+        )}
+      </div>
       <div className="ui-comment-box__foot">
         {tools}
         <span className="ui-comment-box__answers">
@@ -264,15 +272,6 @@ export function CommentBox({
               {n.note != null && <span className="ui-comment-box__note">{n.note}</span>}
             </div>
           ))}
-        </div>
-      )}
-      {none && (
-        <div
-          className="ui-float ui-comment-box__none"
-          role="status"
-          {...(above ? { 'data-side': 'top' } : {})}
-        >
-          {noMatch}
         </div>
       )}
     </div>

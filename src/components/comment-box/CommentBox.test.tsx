@@ -31,7 +31,7 @@ test('blocked, the text stays, the reason is said and the send button is describ
   );
   expect(html).toContain('data-state="blocked"');
   expect(html).toContain('문을 옮겨 주세요</textarea>');
-  const id = /ui-comment-box__reason" id="([^"]+)" role="status"/.exec(html)![1];
+  const id = /ui-comment-box__reason" id="([^"]+)"/.exec(html)![1];
   expect(html).toContain(`aria-disabled="true" aria-describedby="${id}"`);
   expect(html).not.toContain(' disabled');
   // nobody writes in it: the one line, as ever
