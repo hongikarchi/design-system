@@ -18,7 +18,7 @@ import { Button } from '../button/Button';
 export type { CommentName };
 
 /** 댓글 쓰는 칸 (Comment box): one line while it is not used; taken, it grows to three and shows its tools and its send
-    button, and it grows with the text. It goes back to one line when it is left empty. `@` opens the list of `names`,
+    button, and it grows with the text. It goes back to one line when it is left empty, with nothing attached. `@` opens the list of `names`,
     chosen with the arrows and Enter or with the pointer. Ctrl+Enter (⌘+Enter) sends.
     Registry: `comment-box` in src/lib/ui/topics/content.ts. */
 export interface CommentBoxProps extends Omit<
@@ -34,8 +34,12 @@ export interface CommentBoxProps extends Omit<
   value?: string;
   defaultValue?: string;
   onValueChange?: (text: string) => void;
-  /** Sends the text. The box empties itself; when a promise is returned it waits, and keeps the text if it fails. */
+  /** Sends the text, which may be empty when something is attached. The box empties itself; when a promise is
+      returned it waits, and keeps the text if it fails. What was attached is the page's to clear. */
   onSend?: (text: string) => void | Promise<unknown>;
+  /** A photo or a file is attached (shown by the page, picked with its `tools`): the box stays open and can be sent
+      without text. */
+  attached?: boolean;
   /** With it there is a button that gives up, and Esc does the same: for a reply, or for changing what was written. */
   onCancel?: () => void;
   sendLabel?: string;
@@ -59,6 +63,7 @@ export function CommentBox({
   onValueChange,
   onSend,
   onCancel,
+  attached = false,
   sendLabel = '보내기',
   cancelLabel = '취소',
   names = [],
@@ -81,7 +86,8 @@ export function CommentBox({
   const [at, setAt] = useState(0);
   const [above, setAbove] = useState(false);
 
-  const open = used || text !== '';
+  const open = used || text !== '' || attached;
+  const sendable = text.trim() !== '' || attached;
   const found = asked === null ? [] : matching(names, asked);
   const listed = found.length > 0;
 
@@ -115,7 +121,7 @@ export function CommentBox({
   });
 
   const send = async () => {
-    if (!text.trim() || busy || !onSend) return;
+    if (!sendable || busy || !onSend) return;
     setAsked(null);
     const answer = onSend(text.trim());
     if (answer) {
@@ -198,7 +204,7 @@ export function CommentBox({
             variant="primary"
             size="s"
             title={`${sendLabel} (Ctrl+Enter)`}
-            disabled={!text.trim() || busy}
+            disabled={!sendable || busy}
             onClick={() => void send()}
           >
             {sendLabel}
