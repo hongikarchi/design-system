@@ -578,7 +578,7 @@
 }
 
 /* ===== list · 리스트 =====
-   Figma: Basics / List   Leading=None|Icon|Avatar  Density=Regular|Compact  State=Default|Hover|Selected|Disabled (of the second row)  Row=Button|Plain  Lines=One|Two
+   Figma: Basics / List   Leading=None|Icon|Avatar  Density=Regular|Compact  State=Default|Hover|Selected|Disabled (of the second row)  Row=Button|Plain|Field  Lines=One|Two  Has match=False|True
    Rounded rows a row high without rules between them, the leading mark, the title, a quiet
    meta, and what ends the row. The current row is the selected ground at the text weight: no side bar, no heavier
    title. A title that stands over a second line (Lines=Two, or a reason) is weight 500, as an item's title is.
@@ -589,6 +589,9 @@
    Row=Plain: the row is not a button (a div); what is pressed is the button in .ui-list__action at its end, so no
    button sits inside another. It has no hover ground of its own, as it is not pressed. When it cannot be chosen, the
    action carries aria-disabled="true" (described by the reason) and the row is drawn unavailable from it.
+   Row=Field: such rows whose field fills them (.ui-list__field) after its name, the row's title; a reason stands
+   under the field. The names take one width, so the fields of stacked rows start on one line.
+   Has match=True: the part of a title that a search matched is a bare <mark>, drawn as the match highlight.
    Lines=Two: the meta goes under the title, inside .ui-list__text, running to two lines and cut there with an
    ellipsis, so a long meta never narrows the title.
    The meta is in the text face with tabular digits; a code in it carries .ui-mono in the markup. */
@@ -628,11 +631,37 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* a field in a plain row's title's place fills it */
+/* the part a search matched: the match highlight's pen (search.css), the found word in the title's own ink. The
+   third grey falls under 4.5:1 on the pen, so in a meta the word is in ink */
+.ui-list mark {
+  padding: 0.0625rem 0.125rem;
+  background: color-mix(in srgb, var(--color-warn) 22%, transparent);
+  color: inherit;
+  border-radius: calc(var(--radius-s) / 2);
+}
+.ui-list__meta mark {
+  color: var(--color-ink);
+}
+.ui-list__row:is(
+    [aria-disabled='true'],
+    [data-state='disabled'],
+    :has(> .ui-list__action [aria-disabled='true'])
+  )
+  mark {
+  color: inherit;
+}
+/* a field in a plain row fills it, or (Row=Field) what its name leaves */
+.ui-list__title:has(+ .ui-list__field) {
+  flex: 0 0 min(30%, 12rem);
+}
 .ui-list__field {
   flex: 1;
   min-width: 0;
   padding: var(--space-1) 0;
+}
+.ui-list__field > .ui-list__reason {
+  display: block;
+  margin-top: var(--space-1);
 }
 .ui-list__text {
   flex: 1;
@@ -658,10 +687,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.ui-list[data-row='plain'] .ui-list__row {
+.ui-list:is([data-row='plain'], [data-row='field']) .ui-list__row {
   cursor: default;
 }
-.ui-list[data-row='plain']
+.ui-list:is([data-row='plain'], [data-row='field'])
   .ui-list__row:is(:hover, :active, [data-state='hover']):not(
     [aria-current],
     [data-state='selected']

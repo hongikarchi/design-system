@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
 import { UI } from '../../lib/ui/ui';
 import '../../lib/ui/icons';
+import { Button } from '../button/Button';
 import { List, ListItem, listRow, type ListItemProps } from './List';
 
 // the registry's own render, for combinations markup.json does not hold; its behaviours are not wired here
@@ -234,6 +235,56 @@ test('with two lines the meta is under the title, and a row keeps its chevron', 
   expect(
     row({ row: 'plain', lines: 'two' }, { meta, action: action(), children: '1층 평면도' }),
   ).toBe(registryRow({ row: 'plain', lines: 'two' }));
+});
+
+/** the registry's field: a text field that says the row's name, as the caller would pass it */
+const field = (disabled = false) => (
+  <label className="ui-text-field" data-state={disabled ? 'disabled' : 'default'}>
+    <input
+      className="ui-input"
+      type="text"
+      defaultValue="A-101"
+      aria-label="번호"
+      disabled={disabled}
+    />
+  </label>
+);
+const save = <Button variant="ghost" size="s" aria-label="번호 저장" children="저장" />;
+
+test("a field's row in a list of fields: its name, the field with its reason, and its action", () => {
+  const props = { field: field(), action: save, children: '번호' };
+  expect(row({ row: 'field' }, props)).toBe(registryRow({ row: 'field' }));
+  const reason = '다른 사람이 고치는 중';
+  expect(row({ row: 'field' }, { ...props, field: field(true), state: 'disabled', reason })).toBe(
+    registryRow({ row: 'field', state: 'disabled' }),
+  );
+  // a row without a field is a plain one
+  const other = { meta: code('A-101'), action: action(), children: '1층 평면도' };
+  expect(row({ row: 'field' }, other)).toBe(registryRow({ row: 'plain' }));
+});
+
+test("without a name, or in a plain list, the field takes the title's place", () => {
+  const alone = /^<li><div class="ui-list__row"><span class="ui-list__field">/;
+  for (const children of [undefined, false, ''])
+    expect(row({ row: 'field' }, { field: field(), children })).toMatch(alone);
+  const plain = row(
+    { row: 'plain' },
+    { field: field(), action: save, children: '번호', disabled: true, reason: '까닭' },
+  );
+  expect(plain).toMatch(alone);
+  // its reason is not drawn there, so nothing points to it
+  expect(plain).not.toMatch(/까닭|aria-describedby/);
+});
+
+test('the part of a title a search matched is a mark in it', () => {
+  const children = (
+    <>
+      1층 <mark>평면</mark>도
+    </>
+  );
+  expect(row({ hasMatch: 'true' }, { meta: code('A-101'), children })).toBe(
+    registryRow({ 'has-match': 'true' }),
+  );
 });
 
 test('a selected row is current', () => {

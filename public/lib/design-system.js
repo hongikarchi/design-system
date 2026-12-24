@@ -767,6 +767,11 @@
 		"구조팀이 3일 전 고침, 기둥 위치를 옮기고 계단 폭을 넓힘",
 		"설계팀이 지난주 고침"
 	];
+	var listFields = [
+		["이름", "1층 평면도"],
+		["번호", "A-101"],
+		["축척", "1:100"]
+	];
 	var tableRows = [
 		[
 			"도면",
@@ -807,23 +812,28 @@
 			"12월 27일"
 		]
 	];
-	var list = (p, rows = listRows) => {
-		const plain = p.row === "plain";
+	var list = (p, rows = p.row === "field" ? listFields : listRows) => {
+		const field = p.row === "field";
+		const plain = p.row === "plain" || field;
 		return `<ul ${attrs$29("list", p)}${plain ? "" : " data-ui=\"pick\" data-current=\"true\""}>${rows.map(([t, m], i) => {
 			const off = i === 1 && p.state === "disabled";
+			const words = p["has-match"] === "true" ? t.replace("평면", "<mark>평면</mark>") : t;
 			const lead = p.leading === "icon" ? icon$31("file") : p.leading === "avatar" ? `<span class="ui-avatar" data-size="s">${t[0]}</span>` : "";
 			const two = p.lines === "two";
 			const code = `<span class="ui-mono">${m}</span>`;
 			const meta = `<span class="ui-list__meta">${two ? `${code} · ${listWho[i]}` : code}</span>`;
 			const why = off && plain ? UI.uid("list-why") : "";
-			const under = (two ? meta : "") + (off ? `<span class="ui-list__reason"${why ? ` id="${why}"` : ""}>다른 사람이 고치는 중</span>` : "");
-			const inner = `${lead}${under ? `<span class="ui-list__text"><span class="ui-list__title">${t}</span>${under}</span>` : `<span class="ui-list__title">${t}</span>`}${two ? "" : meta}`;
+			const reason = off ? `<span class="ui-list__reason"${why ? ` id="${why}"` : ""}>다른 사람이 고치는 중</span>` : "";
+			const under = (two ? meta : "") + reason;
+			const text = under ? `<span class="ui-list__text"><span class="ui-list__title">${words}</span>${under}</span>` : `<span class="ui-list__title">${words}</span>`;
+			const inner = field ? `${lead}<span class="ui-list__title">${t}</span><span class="ui-list__field"><label class="ui-text-field" data-state="${off ? "disabled" : "default"}"><input class="ui-input" type="text" value="${m}" aria-label="${t}"${off ? " disabled" : ""}></label>${reason}</span>` : `${lead}${text}${two ? "" : meta}`;
+			const act = field ? "저장" : "연결";
 			const st = i === 1 && p.state !== "default" ? ` data-state="${p.state}"` : "";
 			return plain ? `<li><div class="ui-list__row"${st}>${inner}<span class="ui-list__action">${button({
 				variant: "ghost",
 				size: "s",
-				label: "연결"
-			}).replace("<button", `<button aria-label="${t} 연결"${why ? ` aria-disabled="true" aria-describedby="${why}"` : ""}`)}</span></div></li>` : `<li><button type="button" class="ui-list__row" data-pick${st}${off ? ` aria-disabled="true"` : ""}>${inner}${icon$31(off ? "lock" : "chevron-right", "s")}</button></li>`;
+				label: act
+			}).replace("<button", `<button aria-label="${t} ${act}"${why ? ` aria-disabled="true" aria-describedby="${why}"` : ""}`)}</span></div></li>` : `<li><button type="button" class="ui-list__row" data-pick${st}${off ? ` aria-disabled="true"` : ""}>${inner}${icon$31(off ? "lock" : "chevron-right", "s")}</button></li>`;
 		}).join("")}</ul>`;
 	};
 	var tabularList = (on) => `<ul ${on ? attrs$29("tabular", {}, "demo-basics-counts") : "class=\"demo-basics-counts\""}>${[
@@ -1271,7 +1281,7 @@
 					"줄 목록",
 					"오른쪽 화살표가 있는 줄"
 				],
-				use: "같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.",
+				use: "같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.",
 				props: {
 					leading: [
 						"none",
@@ -1285,9 +1295,15 @@
 						"selected",
 						"disabled"
 					],
-					row: ["button", "plain"],
-					lines: ["one", "two"]
+					row: [
+						"button",
+						"plain",
+						"field"
+					],
+					lines: ["one", "two"],
+					"has-match": ["false", "true"]
 				},
+				needs: ["form"],
 				labels: {
 					leading: "앞머리",
 					regular: "보통",
@@ -1297,16 +1313,20 @@
 					row: "줄",
 					button: "누르는 줄",
 					plain: "누르지 않는 줄",
+					field: "입력 칸이 있는 줄",
 					lines: "곁글 자리",
 					one: "제목 옆",
-					two: "제목 아래"
+					two: "제목 아래",
+					"has-match": "검색어와 맞는 곳"
 				},
 				parts: {
 					앞머리: "leading",
 					"글 묶음": "text",
 					제목: "title",
+					"맞는 말": "match",
 					까닭: "reason",
 					곁글: "meta",
+					"입력 칸": "field",
 					꼬리: "trailing",
 					동작: "action"
 				},
@@ -1316,6 +1336,7 @@
 						"leading",
 						"reason",
 						"meta",
+						"field",
 						"trailing",
 						"action"
 					]
@@ -1328,6 +1349,7 @@
 					"color/ink-2",
 					"color/ink-3",
 					"color/ink-4",
+					"color/warn",
 					"type/small",
 					"space/1",
 					"space/2",
@@ -11607,7 +11629,8 @@
 			})}</span></div>` : `<button type="button" class="ui-grouped-list__row" data-pick>${text}${value}</button>`;
 		};
 		const head = (h, n, note) => {
-			const inner = `${h}${opt.heads?.[h] || ""}<span class="ui-grouped-list__count">${UI.countWords(n)}</span>`;
+			const count = p.count === "false" ? "" : `<span class="ui-grouped-list__count">${UI.countWords(n)}</span>`;
+			const inner = `${h}${opt.heads?.[h] || ""}${count}`;
 			return fold ? `<button type="button" class="ui-grouped-list__head" aria-expanded="true"${note ? ` aria-describedby="${note}"` : ""}>${inner}</button>` : `<span class="ui-grouped-list__head">${inner}</span>`;
 		};
 		return `<div ${attrs$18("grouped-list", {
@@ -12145,6 +12168,7 @@
 					header: ["sticky", "plain"],
 					row: ["button", "plain"],
 					fold: ["true", "false"],
+					count: ["true", "false"],
 					lines: ["one", "two"],
 					"has-note": ["false", "true"],
 					"has-value": ["false", "true"]
@@ -12160,6 +12184,7 @@
 					fold: "머리로 접기",
 					"fold.true": "접음",
 					"fold.false": "접지 않음",
+					count: "머리의 수",
 					lines: "곁글 자리",
 					one: "제목 옆",
 					two: "제목 아래",
@@ -12202,6 +12227,7 @@
 					header: "sticky",
 					row: "plain",
 					fold: "false",
+					count: "true",
 					lines: "two",
 					"has-note": "true",
 					"has-value": "true"

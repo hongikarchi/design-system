@@ -305,7 +305,9 @@ const groupedList = (
       : `<button type="button" class="ui-grouped-list__row" data-pick>${text}${value}</button>`;
   };
   const head = (h: string, n: number, note: string) => {
-    const inner = `${h}${opt.heads?.[h] || ''}<span class="ui-grouped-list__count">${UI.countWords(n)}</span>`;
+    const count =
+      p.count === 'false' ? '' : `<span class="ui-grouped-list__count">${UI.countWords(n)}</span>`;
+    const inner = `${h}${opt.heads?.[h] || ''}${count}`;
     return fold
       ? `<button type="button" class="ui-grouped-list__head" aria-expanded="true"${note ? ` aria-describedby="${note}"` : ''}>${inner}</button>`
       : `<span class="ui-grouped-list__head">${inner}</span>`;
@@ -718,6 +720,7 @@ export const listViews: Topic = {
         header: ['sticky', 'plain'],
         row: ['button', 'plain'],
         fold: ['true', 'false'],
+        count: ['true', 'false'],
         lines: ['one', 'two'],
         'has-note': ['false', 'true'],
         'has-value': ['false', 'true'],
@@ -733,6 +736,7 @@ export const listViews: Topic = {
         fold: '머리로 접기',
         'fold.true': '접음',
         'fold.false': '접지 않음',
+        count: '머리의 수',
         lines: '곁글 자리',
         one: '제목 옆',
         two: '제목 아래',
@@ -781,6 +785,7 @@ export const listViews: Topic = {
             header: 'sticky',
             row: 'plain',
             fold: 'false',
+            count: 'true',
             lines: 'two',
             'has-note': 'true',
             'has-value': 'true',

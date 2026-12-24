@@ -253,6 +253,15 @@ test('a count is shown as digits and read with its words, which the caller may c
     ).toContain(count('도면 2장', 2));
 });
 
+test('count="false" leaves a heading its title alone, folding or not', () => {
+  const head = (fold: 'true' | 'false') =>
+    renderToStaticMarkup(
+      <GroupedList groups={[{ ...groups[0]!, count: 20 }]} fold={fold} count="false" />,
+    );
+  expect(head('true')).toMatch(/<button[^>]*class="ui-grouped-list__head"[^>]*>오늘<\/button>/);
+  expect(head('false')).toContain('<span class="ui-grouped-list__head">오늘</span>');
+});
+
 test("a row's value sits at its end, after the meta and before the action, in tabular figures", () => {
   const html = renderToStaticMarkup(
     <GroupedList
@@ -321,6 +330,7 @@ test('values with two-line rows, button and plain, are what the registry draws',
       header: 'sticky',
       row,
       fold: 'true',
+      count: 'true',
       lines: 'two',
       'has-note': 'false',
       'has-value': 'true',

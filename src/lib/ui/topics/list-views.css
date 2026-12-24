@@ -849,15 +849,15 @@
 }
 
 /* ===== grouped-list · 그룹 리스트 =====
-   Figma: List views / Grouped list   Header=Sticky|Plain  Row=Button|Plain  Fold=True|False  Lines=One|Two  Has note=False|True  Has value=False|True
+   Figma: List views / Grouped list   Header=Sticky|Plain  Row=Button|Plain  Fold=True|False  Count=True|False  Lines=One|Two  Has note=False|True  Has value=False|True
    The rows of the list (basics.css) under a quiet head per group: rounded rows a row high with no rules between
    them, the hover and press grounds under the pointer, the current row on the selected ground at the text weight.
    The head is a small label at weight 500 in the quiet ink, with no band behind it; only a sticky head, which stays at
    the top while its rows scroll under it, stands on the quiet fill so nothing shows through. The head is a button
    that folds its group and then shows a chevron that turns (down when open), or with Fold=False a plain heading (a
    span); it may hold a tag beside its title, and ends with the count in tabular figures (__count; its digits are
-   shown, and a hidden copy with its words is what is read and copied). With Has note=True a short note in ink-3 sits
-   under the head (and stays when the group is closed). A row is a title and its meta (a time, a date: quiet, in
+   shown, and a hidden copy with its words is what is read and copied), or with Count=False has none. With Has
+   note=True a short note in ink-3 sits under the head (and stays when the group is closed). A row is a title and its meta (a time, a date: quiet, in
    tabular figures of the text face; a code in it carries .ui-mono), and may be a button, a link (<a>), or with
    Row=Plain a div that ends with its own button part in __action (an icon or a text ghost button of size s), so no
    button sits inside another; a plain row has no hover ground. With Lines=Two the meta goes under the title inside

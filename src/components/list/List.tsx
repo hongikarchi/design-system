@@ -25,17 +25,21 @@ export interface ListProps extends HTMLAttributes<HTMLUListElement> {
       its `disabled`. */
   state?: 'default' | 'hover' | 'selected' | 'disabled';
   /** `button`: each row is a button (it opens or picks the thing). `plain`: a row is not a button; what is pressed is
-      its own `action` at the end, so no button sits inside another. */
-  row?: 'button' | 'plain';
+      its own `action` at the end, so no button sits inside another. `field`: the same rows, where one with a
+      `field` keeps its title as the field's name before it; rows without a field may stand among them. */
+  row?: 'button' | 'plain' | 'field';
   /** `one`: the meta beside the title. `two`: the meta under the title, so a long meta (a tag, a face, a name) never
       narrows the title. */
   lines?: 'one' | 'two';
+  /** Whether titles have a `<mark>` (the part a search matched), written as data-has-match, for pictures (no rule reads
+      it). */
+  hasMatch?: 'false' | 'true';
   /** The rows: ListItems. */
   children?: ReactNode;
 }
 
 /** The list's row form, for its ListItems. */
-const Form = createContext<{ row: 'button' | 'plain'; lines: 'one' | 'two' }>({
+const Form = createContext<{ row: 'button' | 'plain' | 'field'; lines: 'one' | 'two' }>({
   row: 'button',
   lines: 'one',
 });
@@ -46,6 +50,7 @@ export function List({
   state = 'default',
   row = 'button',
   lines = 'one',
+  hasMatch = 'false',
   children,
   className,
   ...rest
@@ -54,7 +59,7 @@ export function List({
   return (
     <ul
       className={cx('ui-list', className)}
-      {...dataProps({ leading, density, state, row, lines })}
+      {...dataProps({ leading, density, state, row, lines, 'has-match': hasMatch })}
       {...rest}
     >
       <Form.Provider value={form}>{children}</Form.Provider>
@@ -85,15 +90,17 @@ export interface ListItemProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   trailing?: ReactNode;
   /** In a plain row: what is pressed at its end, usually a ghost `Button` of size `s` (연결, 해제). */
   action?: ReactNode;
-  /** In a plain row: a field that takes the title's place and fills the row (a name being written). Give it its own
-      name (`aria-label`). */
+  /** In a plain row: a field that takes the title's place and fills the row (a name being written). In a list with
+      `row="field"` the title stands before it as its name, and the `reason` under it. Give it its own name
+      (`aria-label`; the title's words where it has one). */
   field?: ReactNode;
   /** The current row (the current place in the side column): written as aria-current="true", as the registry's pick
       does; give `aria-current="page"` instead for a place in the app. */
   selected?: boolean;
   /** A shown state of this row, for pictures. */
   state?: 'default' | 'hover' | 'selected' | 'disabled';
-  /** The title. */
+  /** The title; in a list with `row="field"`, the name of the row's `field`. A `<mark>` in it, or in the meta, is the
+      part a search matched. */
   children?: ReactNode;
 }
 
@@ -126,25 +133,27 @@ export function listRow(
     onClickCapture,
     ...rest
   }: ListItemProps,
-  { row, lines }: { row: 'button' | 'plain'; lines: 'one' | 'two' },
+  { row, lines }: { row: 'button' | 'plain' | 'field'; lines: 'one' | 'two' },
   id: string,
 ) {
   const off = disabled || state === 'disabled';
-  const plain = row === 'plain';
-  const why = plain && off && reason != null ? `${id}-why` : undefined;
+  const plain = row !== 'button';
+  const named = row === 'field' && field != null;
+  const why = plain && off && reason != null && (field == null || named) ? `${id}-why` : undefined;
   const title = <span className="ui-list__title">{children}</span>;
   const metaEl = meta != null && <span className="ui-list__meta">{meta}</span>;
+  const reasonEl = reason != null && (
+    <span className="ui-list__reason" id={why}>
+      {reason}
+    </span>
+  );
   const two = lines === 'two';
   const under = (two && meta != null) || reason != null;
   const text = under ? (
     <span className="ui-list__text">
       {title}
       {two && metaEl}
-      {reason != null && (
-        <span className="ui-list__reason" id={why}>
-          {reason}
-        </span>
-      )}
+      {reasonEl}
     </span>
   ) : (
     title
@@ -180,7 +189,15 @@ export function listRow(
           {...(selected ? { 'aria-current': true } : {})}
         >
           {leadingContent}
-          {field != null ? <span className="ui-list__field">{field}</span> : text}
+          {named && children != null && children !== false && children !== '' && title}
+          {field != null ? (
+            <span className="ui-list__field">
+              {field}
+              {named && reasonEl}
+            </span>
+          ) : (
+            text
+          )}
           {field == null && !two && metaEl}
           {act != null && <span className="ui-list__action">{act}</span>}
           {trailing}
