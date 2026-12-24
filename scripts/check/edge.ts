@@ -21,7 +21,7 @@ export async function launch(longest = START): Promise<Browser> {
     return slowed(await start(longest));
   } catch (e) {
     if (!(e instanceof errors.TimeoutError)) throw e;
-    console.log(`${late}; starting it a second time`);
+    console.log(`${late} (${e.message.split('\n')[0]}); starting it a second time`);
   }
   try {
     return slowed(await start(longest));

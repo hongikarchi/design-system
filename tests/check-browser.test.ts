@@ -67,7 +67,7 @@ test.skipIf(process.platform === 'win32')(
   async () => {
     const { text, status } = await check(1);
     expect(status).toBe(0);
-    expect(text).toMatch(/^browser: no answer within 1 s; starting it a second time$/m);
+    expect(text).toMatch(/^browser: no answer within 1 s \(.+\); starting it a second time$/m);
     expect(text).toContain('went on');
     expect(started()).toHaveLength(1);
     await expect.poll(running, { timeout: 5000 }).toEqual([]);
