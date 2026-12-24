@@ -3,6 +3,7 @@
    The rows, the table head and the tree are drawn the way the office's desktop tool draws its file
    list, its tables and its layer tree. Every sample is a piece of a screen and works when pressed. */
 import { UI, type Topic, type El, type Props } from '../ui';
+import { wireStickyHead } from '../sticky-head';
 import { treeMove } from '../tree-keys';
 
 const { icon, attrs, pic, $, $$, on } = UI;
@@ -1112,15 +1113,16 @@ UI.part('tree-view', (el) => {
 });
 
 /* grouped list: the heading closes and opens its group (a head that does not fold is not a button) */
-UI.part('grouped-list', (el) =>
+UI.part('grouped-list', (el) => {
+  if (el.dataset.header === 'sticky') $$('h3', el).forEach(wireStickyHead);
   on(el, 'click', (e) => {
     const h = e.target.closest('button.ui-grouped-list__head');
     if (!h) return;
     const open = h.getAttribute('aria-expanded') !== 'true';
     h.setAttribute('aria-expanded', String(open));
     h.closest('.ui-grouped-list__group').querySelector('.ui-grouped-list__rows').hidden = !open;
-  }),
-);
+  });
+});
 
 /* checklist: the count and the bar follow the ticks; all ticked says so with a sign */
 UI.part('checklist', (el) =>

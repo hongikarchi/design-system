@@ -912,12 +912,17 @@
   top: calc(-1 * var(--screen-pad-top));
 }
 /* going back with Shift+Tab, what takes the focus stops under what stays above it, not behind: a head under a sticky
-   header, what is in a row under the head as well */
+   header, what is in a row under the head as well, as high as that is (sticky-head.ts) */
+.ui-grouped-list[data-header='sticky'] .ui-grouped-list__rows * {
+  scroll-margin-top: var(--_group-head, var(--size-control-s));
+}
 .ui-grouped-list[data-header='sticky'][data-scroll='page'] .ui-grouped-list__head {
   scroll-margin-top: calc(var(--screen-pad) - var(--screen-pad-top));
 }
 .ui-grouped-list[data-header='sticky'][data-scroll='page'] .ui-grouped-list__rows * {
-  scroll-margin-top: calc(var(--size-control-s) + var(--screen-pad) - var(--screen-pad-top));
+  scroll-margin-top: calc(
+    var(--_group-head, var(--size-control-s)) + var(--screen-pad) - var(--screen-pad-top)
+  );
 }
 .ui-grouped-list[data-header='sticky'][data-ground='page'] .ui-grouped-list__group h3 {
   background: var(--color-ground);

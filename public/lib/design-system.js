@@ -11369,6 +11369,14 @@
 			set(false);
 		});
 	});
+	// src/lib/ui/sticky-head.ts
+	/** Watches one head (the group's h3); what it returns lets go of it. Written as a React ref, which may be given null. */
+	function wireStickyHead(head) {
+		if (!head || typeof ResizeObserver === "undefined") return () => {};
+		const sized = new ResizeObserver(([now]) => head.parentElement?.style.setProperty("--_group-head", `${now.contentRect.height}px`));
+		sized.observe(head);
+		return () => sized.disconnect();
+	}
 	// src/lib/ui/tree-keys.ts
 	var level$3 = (r) => Number(r.getAttribute("aria-level")) || 1;
 	var INITIALS = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -12552,13 +12560,16 @@
 			else move.to?.focus();
 		});
 	});
-	UI.part("grouped-list", (el) => on$20(el, "click", (e) => {
-		const h = e.target.closest("button.ui-grouped-list__head");
-		if (!h) return;
-		const open = h.getAttribute("aria-expanded") !== "true";
-		h.setAttribute("aria-expanded", String(open));
-		h.closest(".ui-grouped-list__group").querySelector(".ui-grouped-list__rows").hidden = !open;
-	}));
+	UI.part("grouped-list", (el) => {
+		if (el.dataset.header === "sticky") $$$18("h3", el).forEach(wireStickyHead);
+		on$20(el, "click", (e) => {
+			const h = e.target.closest("button.ui-grouped-list__head");
+			if (!h) return;
+			const open = h.getAttribute("aria-expanded") !== "true";
+			h.setAttribute("aria-expanded", String(open));
+			h.closest(".ui-grouped-list__group").querySelector(".ui-grouped-list__rows").hidden = !open;
+		});
+	});
 	UI.part("checklist", (el) => on$20(el, "change", () => {
 		const boxes = $$$18("input[type=checkbox]", el), n = boxes.filter((b) => b.checked).length;
 		const count = $$19("[data-count]", el);

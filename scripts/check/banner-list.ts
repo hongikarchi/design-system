@@ -1,0 +1,152 @@
+// The split view's place for banners and the grouped list, used with the keys: each as the React component and as the
+// same markup in a plain page, wired by UI.init.
+//   split-view: once every banner in its place is closed, the place takes no room; one shown again brings it back (#386)
+//   grouped-list: going back with Shift+Tab, no row stops under the head that stays, however many lines that has, in the
+//     list's own scroll and in the page's (#389)
+//   node scripts/check/banner-list.ts
+import path from 'node:path';
+import { build } from 'esbuild';
+import { ROOT, launch } from './edge.ts';
+import { checks } from './wait.ts';
+
+const app = `
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
+import './src/tokens/tokens.css';
+import { AppFrame } from './src/components/app-frame/AppFrame';
+import { Banner } from './src/components/banner/Banner';
+import { GroupedList } from './src/components/grouped-list/GroupedList';
+import { SplitPane, SplitView } from './src/components/split-view/SplitView';
+import { UI } from './src/lib/ui/ui';
+import './src/lib/ui/topics';
+
+const Note = (p) => <Banner hasAction="false" {...p}>알림</Banner>;
+const view = (banner, panes = 'two') => <div style={{ height: 600 }}>
+  <SplitView panes={panes} heading="업무" banner={banner} start={<SplitPane side="start">글</SplitPane>}
+    end={<SplitPane side="end">글</SplitPane>} /></div>;
+const groups = (n) => Array.from({ length: n }, (_, g) => ({ id: 'g' + g, title: '이름이 긴 묶음 '.repeat(g ? 1 : 12),
+  rows: Array.from({ length: 12 }, (_, i) => ({ id: g + '-' + i, title: '도면 ' + i })) }));
+const list = (scroll, n = 2) => scroll === 'own'
+  ? <GroupedList groups={groups(n)} style={{ height: 300, overflow: 'auto' }} />
+  : <AppFrame style={{ height: 500 }}><GroupedList groups={groups(n)} scroll="page" /></AppFrame>;
+const scenes = {
+  one: view(<Note />), 'one pane': view(<Note />, 'one'), two: view(<><Note /><Note type="warn" /></>), words: view('알림'),
+  own: list('own'), page: list('page'), more: list('own', 3),
+};
+let root;
+window.show = (name, html, again) => {
+  const host = document.querySelector('#app');
+  if (!again) { root?.unmount(); root = null; host.innerHTML = ''; }
+  if (!html) return flushSync(() => (root ??= createRoot(host)).render(scenes[name]));
+  host.innerHTML = renderToStaticMarkup(scenes[name])
+    .replaceAll('role="status"', 'role="status" data-ui="banner"')
+    .replaceAll('class="ui-grouped-list"', 'class="ui-grouped-list" data-ui="grouped-list"');
+  UI.init(host);
+};
+`;
+
+const built = await build({
+  stdin: { contents: app, resolveDir: ROOT, loader: 'tsx' },
+  bundle: true,
+  write: false,
+  outdir: ROOT,
+  jsx: 'automatic',
+  external: ['/fonts/*'],
+  define: { 'process.env.NODE_ENV': '"production"' },
+  logLevel: 'error',
+});
+const file = (ext: string) => built.outputFiles.find((f) => path.extname(f.path) === ext)!.text;
+
+const { ok, end } = checks();
+const b = await launch();
+const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
+const errs: string[] = [];
+pg.on('pageerror', (e) => errs.push(e.message));
+await pg.setContent('<!doctype html><div id="app"></div>');
+await pg.addStyleTag({ content: file('.css') });
+await pg.addScriptTag({ content: file('.js') });
+
+const cross = pg.locator('.ui-banner__close:visible');
+const close = async (key: string) => {
+  await cross.first().focus();
+  await pg.keyboard.press(key);
+};
+/** How far a row with the focus reaches under the head of its group, the most of all rows, going back from the last. */
+const hidden = async (): Promise<number> => {
+  await pg.locator('.ui-grouped-list__row').last().focus();
+  let most = 0;
+  for (;;) {
+    const under = await pg.evaluate<number | null>(`(() => {
+      const row = document.activeElement.closest('.ui-grouped-list__row');
+      if (!row) return document.activeElement.closest('.ui-grouped-list__head') ? 0 : null;
+      const head = row.closest('section').querySelector('h3').getBoundingClientRect();
+      return head.bottom - row.getBoundingClientRect().top;
+    })()`);
+    if (under === null) return most;
+    most = Math.max(most, under);
+    await pg.keyboard.press('Shift+Tab');
+  }
+};
+
+for (const html of [false, true]) {
+  const how = html ? 'plain page' : 'React';
+  const show = (name: string, again = false) => pg.evaluate(`show('${name}', ${html}, ${again})`);
+
+  /* split-view: how far the panes start under the bar */
+  const gap = () =>
+    pg.evaluate<number>(
+      "document.querySelector('.ui-split-view__pane').getBoundingClientRect().top - document.querySelector('.ui-split-view__bar').getBoundingClientRect().bottom",
+    );
+  for (const width of [390, 1440]) {
+    await pg.setViewportSize({ width, height: 844 });
+    for (const name of ['one', 'one pane', 'two']) {
+      await show(name);
+      const full = await gap();
+      await ok(full > 40, `split-view, ${how}, ${width}, ${name}: the banners have their place`);
+      if (name === 'two') {
+        await close('Enter');
+        await ok(
+          async () => (await gap()) > 40 && (await gap()) < full - 40,
+          `split-view, ${how}, ${width}: one of two closed, the other keeps its own`,
+        );
+      }
+      await close('Enter');
+      await ok(
+        async () => (await gap()) === 0,
+        `split-view, ${how}, ${width}, ${name}: closed, none`,
+      );
+      if (html) {
+        await pg.evaluate("document.querySelector('.ui-banner').hidden = false");
+        await ok(
+          async () => (await gap()) > 40,
+          `split-view, ${how}, ${width}, ${name}: shown again, it has it back`,
+        );
+      }
+    }
+    await show('words');
+    await ok((await gap()) > 20, `split-view, ${how}, ${width}: words alone have their place too`);
+  }
+
+  /* grouped-list */
+  for (const width of [390, 1440])
+    for (const name of ['own', 'page']) {
+      await pg.setViewportSize({ width, height: 844 });
+      await show(name);
+      await ok(
+        (await hidden()) < 0.5,
+        `grouped-list, ${how}, ${width}, scroll ${name}: no row stops under the head`,
+      );
+    }
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await ok((await hidden()) < 0.5, `grouped-list, ${how}: nor once the window is narrower`);
+  if (!html) {
+    await show('own');
+    await show('more', true);
+    await ok((await hidden()) < 0.5, 'grouped-list, React: nor in a group that came later');
+  }
+}
+
+await b.close();
+if (errs.length) console.log(`errors: ${JSON.stringify(errs)}`);
+process.exit(end() && !errs.length ? 0 : 1);
