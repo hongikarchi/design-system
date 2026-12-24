@@ -67,7 +67,7 @@ await pg.setContent('<!doctype html><div id="app"></div>');
 await pg.addStyleTag({ content: file('.css') });
 await pg.addScriptTag({ content: file('.js') });
 
-const cross = pg.locator('.ui-banner__close');
+const cross = pg.locator('.ui-banner__close:visible');
 const close = async (key: string) => {
   await cross.first().focus();
   await pg.keyboard.press(key);
