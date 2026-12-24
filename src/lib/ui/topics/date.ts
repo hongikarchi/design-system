@@ -755,15 +755,21 @@ UI.part('date-field', (el) => {
         all[i - 1]!.focus();
       }
     });
-    on(inp, 'input', () => {
+    on(inp, 'input', (e) => {
       inp.value = inp.value.replace(/\D/g, '');
-      if (inp.value.length >= +inp.maxLength && all[i + 1]) {
+      /* a full box takes no digit, and Safari alone still says input, with '': the next box is not to get the rest */
+      if (e.data !== '' && inp.value.length >= +inp.maxLength && all[i + 1]) {
         all[i + 1]!.focus();
         all[i + 1]!.select();
       }
       check();
     });
     on(inp, 'focus', () => inp.select());
+    /* Safari puts the caret where the press was as it ends, which undoes the selection made on focus */
+    on(inp, 'mousedown', () => {
+      if (inp !== document.activeElement)
+        document.addEventListener('mouseup', (up) => up.preventDefault(), { once: true });
+    });
     on(inp, 'blur', () => {
       if (inp.dataset.seg !== 'y' && inp.value.length === 1) {
         inp.value = pad(inp.value);

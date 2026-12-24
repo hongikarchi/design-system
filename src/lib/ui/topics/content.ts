@@ -203,13 +203,15 @@ UI.part('comment-box', (el) => {
     UI.toast('댓글을 남겼습니다');
   };
   on(el, 'focusin', look);
-  on(el, 'focusout', () =>
+  on(el, 'focusout', (e) => {
+    /* Safari gives a pressed button no focus: folding now would take it from under the finger */
+    if (!e.relatedTarget) $$('.ui-comment-box__foot :enabled:active', el)[0]?.focus();
     setTimeout(() => {
       if (el.contains(document.activeElement)) return;
       close();
       look();
-    }),
-  );
+    });
+  });
   on(field, 'input', () => {
     const typed = askedName(field.value, field.selectionStart);
     found = typed === null ? [] : matching(NAMES, typed);
