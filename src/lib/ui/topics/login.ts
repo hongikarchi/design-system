@@ -3,6 +3,7 @@
    message line of Feedback; nothing here names a brand: another account is a letter in a circle. */
 import { UI, type Topic, type El, type Props } from '../ui';
 import {
+  leftEmpty,
   LOGIN_REFUSAL,
   loginErrors,
   mailError,
@@ -26,17 +27,20 @@ const refusal = (id: string, identity: LoginIdentity) =>
 /* identity: a mail address (its password under eight characters is refused), or an id, whose password is a password
    field with its eye. state: error is a field left wrong, said under it; refused is the server's answer, which does not say
    which field is wrong: both are marked and the line stands under them. empty: a field left empty is said under it, or
-   once, as a refusal; the sample's error has an empty password, so there it is one. */
+   once, as a refusal: there the sample's error has its password filled and only the mail address wrong, and with an id,
+   where nothing but an empty field can be wrong, it is the refusal. */
 const loginForm = (p: Props) => {
   const once = p.empty === 'once';
-  if (once && p.state === 'error') p = { ...p, state: 'refused' };
+  if (once && p.identity === 'id' && p.state === 'error') p = { ...p, state: 'refused' };
   const id = UI.uid('login'),
     byId = p.identity === 'id',
     compact = p.density === 'compact',
     refused = p.state === 'refused',
     login =
       p.state === 'default' ? '' : byId ? 'studio' : refused ? 'name@example.com' : 'name.example',
-    said = p.state === 'error' ? loginErrors(p.identity, login, '') : { login: '', password: '' };
+    typed = once && p.state === 'error' ? 'password' : '',
+    said =
+      p.state === 'error' ? loginErrors(p.identity, login, typed) : { login: '', password: '' };
   const wrong = (key: string, text: string) =>
     ` aria-describedby="${id}-${key}-say${refused || once ? ` ${id}-refusal` : ''}"${text || refused ? ' aria-invalid="true"' : ''}`;
   const error = (key: string, text: string) =>
@@ -61,7 +65,7 @@ const loginForm = (p: Props) => {
           more: ` name="password"${compact ? ' placeholder="비밀번호"' : ''}${wrong('password', said.password)}`,
         },
       )}${error('password', said.password)}</div>`
-    : field('password', '비밀번호', 'password', '8자 이상', '', said.password);
+    : field('password', '비밀번호', 'password', '8자 이상', typed, said.password);
   return `<form ${attrs('login-form', p)} data-ui="login-form" novalidate>${byId ? field('username', '아이디', 'text', '', login, said.login) : field('mail', '메일', 'email', 'name@example.com', login, said.login)}${password}${refused ? refusal(`${id}-refusal`, p.identity) : ''}<button type="submit" class="ui-button ui-login-form__submit" data-variant="primary">로그인</button></form>`;
 };
 
@@ -642,7 +646,7 @@ UI.part('login-form', (el) => {
     const identity = el.dataset.identity as LoginIdentity;
     const said = loginErrors(identity, login!.value, password!.value);
     const bad = said.login ? login : said.password ? password : null;
-    const once = el.dataset.empty === 'once' && !(login!.value.trim() && password!.value);
+    const once = el.dataset.empty === 'once' && leftEmpty(login!.value, password!.value);
     say(login!, once ? '' : said.login);
     say(password!, once ? '' : said.password);
     if (once) {

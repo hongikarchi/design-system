@@ -4,7 +4,12 @@ import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/form.css';
 import '../../lib/ui/topics/feedback.css';
 import '../../lib/ui/topics/login.css';
-import { LOGIN_REFUSAL, loginErrors, type LoginIdentity } from '../../lib/ui/login-rules';
+import {
+  leftEmpty,
+  LOGIN_REFUSAL,
+  loginErrors,
+  type LoginIdentity,
+} from '../../lib/ui/login-rules';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { PasswordField } from '../password-field/PasswordField';
 
@@ -24,7 +29,8 @@ export interface LoginFormProps extends Omit<FormHTMLAttributes<HTMLFormElement>
       and may be of any length. */
   identity?: LoginIdentity;
   /** How a field left empty is said: `each` under the field, `once` in the one line of a `refusal`, which does not say
-      which field is wrong (메일 또는 비밀번호가 맞지 않습니다). Anything else that is wrong is still said under its field. */
+      which field is wrong (메일 또는 비밀번호가 맞지 않습니다). With neither empty, what is wrong is said under its
+      field. */
   empty?: 'each' | 'once';
   /** `tight` puts the rows a smaller step apart, the button too; `compact` joins the two fields, with their names
       inside them. */
@@ -72,7 +78,8 @@ export function LoginForm({
   const byId = identity === 'id';
   const compact = density === 'compact';
   const name = byId ? '아이디' : '메일';
-  const line = refusal || (blank > 0 && LOGIN_REFUSAL[identity]);
+  // the last try's own answer: an older refusal does not stand in its place
+  const line = empty === 'once' && blank > 0 ? LOGIN_REFUSAL[identity] : refusal;
   const refused = Boolean(line);
   const submit: FormHTMLAttributes<HTMLFormElement>['onSubmit'] = (e) => {
     onSubmit?.(e);
@@ -80,7 +87,7 @@ export function LoginForm({
     e.preventDefault();
     const values = { login: login.current!.value.trim(), password: password.current!.value };
     const found = loginErrors(identity, values.login, values.password);
-    const once = empty === 'once' && !(values.login && values.password);
+    const once = empty === 'once' && leftEmpty(values.login, values.password);
     setWrong(once ? { login: '', password: '' } : found);
     setBlank((n) => (once ? n + 1 : 0));
     if (found.login) login.current!.focus();

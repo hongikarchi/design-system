@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { loginErrors, mailError, passwordLevel } from './login-rules';
+import { leftEmpty, loginErrors, mailError, passwordLevel } from './login-rules';
 
 test('a mail address is asked for, step by step', () => {
   expect(mailError('  ')).toBe('메일을 적어 주세요');
@@ -18,6 +18,12 @@ test('with a mail address the password has eight characters or more; with an id 
     login: '아이디를 적어 주세요',
     password: '비밀번호를 적어 주세요',
   });
+});
+
+test('a field is left empty when nothing but spaces is in the first, or nothing at all in the password', () => {
+  expect(leftEmpty(' ', 'plan2026')).toBe(true);
+  expect(leftEmpty('studio', '')).toBe(true);
+  expect(leftEmpty('studio', ' ')).toBe(false);
 });
 
 test('a short password is weak whatever is in it; then every kind adds a bar', () => {

@@ -18473,6 +18473,8 @@
 		login: identity === "id" ? login.trim() ? "" : "아이디를 적어 주세요" : mailError(login),
 		password: !password ? "비밀번호를 적어 주세요" : identity !== "id" && password.length < 8 ? "8자 이상 적어 주세요" : ""
 	});
+	/** Whether a sign-in was sent with a field left empty: a form that says it once (`empty`) answers with LOGIN_REFUSAL. */
+	var leftEmpty = (login, password) => !(login.trim() && password);
 	/** The one line about both fields: what the server's refusal says in the samples, and an empty field where the form says
 	it once (`empty`). It does not say which field is wrong. */
 	var LOGIN_REFUSAL = {
@@ -18525,11 +18527,11 @@
 	var refusal = (id, identity) => `<span class="ui-inline-error ui-login-form__refusal" id="${id}" data-type="error" role="alert">${warn(LOGIN_REFUSAL[identity])}</span>`;
 	var loginForm = (p) => {
 		const once = p.empty === "once";
-		if (once && p.state === "error") p = {
+		if (once && p.identity === "id" && p.state === "error") p = {
 			...p,
 			state: "refused"
 		};
-		const id = UI.uid("login"), byId = p.identity === "id", compact = p.density === "compact", refused = p.state === "refused", login = p.state === "default" ? "" : byId ? "studio" : refused ? "name@example.com" : "name.example", said = p.state === "error" ? loginErrors(p.identity, login, "") : {
+		const id = UI.uid("login"), byId = p.identity === "id", compact = p.density === "compact", refused = p.state === "refused", login = p.state === "default" ? "" : byId ? "studio" : refused ? "name@example.com" : "name.example", typed = once && p.state === "error" ? "password" : "", said = p.state === "error" ? loginErrors(p.identity, login, typed) : {
 			login: "",
 			password: ""
 		};
@@ -18545,7 +18547,7 @@
 			help: false,
 			inputClass: "ui-login-form__input",
 			more: ` name="password"${compact ? " placeholder=\"비밀번호\"" : ""}${wrong("password", said.password)}`
-		})}${error("password", said.password)}</div>` : field("password", "비밀번호", "password", "8자 이상", "", said.password);
+		})}${error("password", said.password)}</div>` : field("password", "비밀번호", "password", "8자 이상", typed, said.password);
 		return `<form ${attrs$9("login-form", p)} data-ui="login-form" novalidate>${byId ? field("username", "아이디", "text", "", login, said.login) : field("mail", "메일", "email", "name@example.com", login, said.login)}${password}${refused ? refusal(`${id}-refusal`, p.identity) : ""}<button type="submit" class="ui-button ui-login-form__submit" data-variant="primary">로그인</button></form>`;
 	};
 	var signIn = () => `<h1 class="ui-single-column-frame__heading">로그인</h1>${loginForm({
@@ -19241,7 +19243,7 @@
 			const identity = el.dataset.identity;
 			const said = loginErrors(identity, login.value, password.value);
 			const bad = said.login ? login : said.password ? password : null;
-			const once = el.dataset.empty === "once" && !(login.value.trim() && password.value);
+			const once = el.dataset.empty === "once" && leftEmpty(login.value, password.value);
 			say(login, once ? "" : said.login);
 			say(password, once ? "" : said.password);
 			if (once) {

@@ -33,6 +33,9 @@ export const loginErrors = (
       : '',
 });
 
+/** Whether a sign-in was sent with a field left empty: a form that says it once (`empty`) answers with LOGIN_REFUSAL. */
+export const leftEmpty = (login: string, password: string): boolean => !(login.trim() && password);
+
 /** The one line about both fields: what the server's refusal says in the samples, and an empty field where the form says
     it once (`empty`). It does not say which field is wrong. */
 export const LOGIN_REFUSAL: Record<LoginIdentity, string> = {
