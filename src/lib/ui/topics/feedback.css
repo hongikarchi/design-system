@@ -313,8 +313,9 @@
   background: var(--color-cta);
   color: var(--color-on-cta);
   border-radius: var(--radius-s);
-  font-size: var(--type-small);
-  line-height: 1.35;
+  /* the whole type, so nothing of the spot it stands in (a bold card, a code) shows in it */
+  font: 400 var(--type-small) / 1.35 var(--font-sans);
+  letter-spacing: var(--type-tracking);
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
@@ -597,6 +598,11 @@ dialog.ui-alert-dialog[open] {
   padding: 0 var(--space-2) var(--space-2);
   border-bottom: 0;
   border-radius: var(--radius-m) var(--radius-m) 0 0;
+  /* the page's own type (ui.css, body), whatever the spot it is written in has: a bold card, a row kept to one line */
+  font: 400 var(--type-body) / 1.5 var(--font-sans);
+  letter-spacing: var(--type-tracking);
+  text-align: start;
+  white-space: normal;
 }
 /* a <dialog> opened by UI.init, or a <div> drawn in place by a React component over its sibling __scrim */
 dialog.ui-bottom-sheet,

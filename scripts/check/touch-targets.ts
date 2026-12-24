@@ -3,7 +3,9 @@
 //   node scripts/check/touch-targets.ts [--width 390] [--list]
 // The samples of the UI system are taken out of the catalogue's cells and laid one under another in a column as
 // wide as the phone, so nothing of the catalogue's own panes lies over them; a compact and a regular table with two
-// buttons in every row are added, as a page's tables hold them and the table's own sample does not. For each target:
+// buttons in every row are added, as a page's tables hold them and the table's own sample does not, and the small page
+// header with a menu alone, in both places of its actions (it must also be no higher than without the menu, #391).
+// For each target:
 // - from its centre, each of the four rays reaches half of --size-hit-touch on the target's own hit area, stops on
 //   another target's (two controls side by side share the room between them), or leaves the box that clips the part
 //   (a phone frame, a scrolling list: the edge of the screen); a ray that stops on dead space fails;
@@ -171,6 +173,23 @@ const MEASURE = `(w) => {
   for (const td of named.querySelectorAll('tbody tr > td:first-child'))
     td.outerHTML = '<th scope="row"><a href="#">' + td.textContent + '</a></th>';
   host.append(named);
+  // the small page header with a menu alone, a button of either size, over the line under the title
+  const head = [...UI.items.values()].find((it) => it.id === 'page-header');
+  const heads = {};
+  for (const place of ['below', 'beside'])
+    for (const size of ['', 's', 'm']) {
+      const box = document.createElement('section');
+      box.dataset.id = 'page-header';
+      box.dataset.extra = place + ', ' + (size ? 'a menu alone, ' + size : 'no action');
+      box.style.cssText = 'display:block;padding:1rem';
+      box.innerHTML = head.render({ size: 's', 'has-line': 'true', scale: 'default', 'actions-place': place });
+      box.querySelectorAll('.ui-page-header__marks, .ui-page-header__facts').forEach((e) => e.remove());
+      const actions = box.querySelector('.ui-page-header__actions');
+      if (size) actions.innerHTML = UI.button({ variant: 'ghost', size, icon: 'only', glyph: 'more-horizontal', label: '더 보기' });
+      else actions.remove();
+      host.append(box);
+      heads[box.dataset.extra] = box.firstElementChild;
+    }
   document.body.append(host);
   // moving a sample restarts its entry animations; a box half faded in stacks over its neighbours for a moment,
   // so the samples are measured settled (an endless animation cannot finish and is left running)
@@ -260,7 +279,8 @@ const MEASURE = `(w) => {
       }
     }
   }
-  return { half, out };
+  const high = Object.entries(heads).map(([k, e]) => [k, e.getBoundingClientRect().height]);
+  return { half, out, high };
 }`;
 
 const b = await launch();
@@ -274,7 +294,11 @@ if (!coarse) {
   process.exit(1);
 }
 if (a['no-rule']) await page.evaluate(call(DROP_RULE));
-const { half, out: found }: { half: number; out: Found[] } = await page.evaluate(
+const {
+  half,
+  out: found,
+  high,
+}: { half: number; out: Found[]; high: [string, number][] } = await page.evaluate(
   call(MEASURE, width),
 );
 await b.close();
@@ -316,9 +340,14 @@ for (const [k, v] of by)
   console.log(
     `FAIL ${k} x${v.length}: ${[...new Set(v.flatMap((f) => f.short))].join(', ')} (reach ${v[0]!.reach.join(' ')})`,
   );
-if (!by.size && !healed.length && !stale.length) {
+// a menu alone hangs out of the title's line: the head is as high as the one without an action
+const bare = high.find(([k]) => k === 'below, no action')![1];
+const tall = high.filter(([k, h]) => k.includes('a menu alone') && Math.abs(h - bare) > 0.5);
+for (const [k, h] of tall)
+  console.log(`FAIL page-header (${k}) is ${h}px high, without the menu ${bare}px`);
+if (!by.size && !healed.length && !stale.length && !tall.length) {
   console.log('OK');
   process.exit(0);
 }
-console.log(`${by.size + healed.length + stale.length} problem(s)`);
+console.log(`${by.size + healed.length + stale.length + tall.length} problem(s)`);
 process.exit(1);
