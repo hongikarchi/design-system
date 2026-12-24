@@ -432,12 +432,17 @@
 }
 
 /* ===== split-view · 스플릿 뷰 =====
-   Figma: Layout / Split view   Narrow=Start|End|None  Resizable=False|True  Form=Auto|Pc|Phone  Show=Start|End
+   Figma: Layout / Split view   Panes=Two|One  Narrow=Start|End|None  Resizable=False|True  Form=Auto|Pc|Phone
+   Show=Start|End
    Two panes side by side on one ground with a hairline between them, each scrolling on its own, and one bar over both:
    the name at weight 600, the tabs standing on the bar's own hairline, the buttons at its end. The narrow pane is as
    wide as it was asked to be and gives way first, down to its least; the other takes the rest. A pane's head and foot
    stay and only what is between them scrolls. The divider is a 6px strip on the hairline that shows under the pointer,
    as the program's own columns have; drag it, or move it with the arrow keys.
+   Panes=One is a screen that is not divided (a board over the whole width, a screen with nothing in it yet): the same
+   bar over one pane that takes the whole width.
+   What stands before the name in the bar (a logo, the button of a list) is __leading; the menu of what a pane shows is
+   __menu, last in its head.
    Phone: one pane at a time, with no divider; the bar's tabs take a line of their own. `auto` is that form below
    --screen-pc-from, written as 64rem, as the app frame does. */
 .ui-split-view {
@@ -470,6 +475,14 @@
   min-height: 3rem;
   padding: 0 var(--_pad);
   border-bottom: var(--line-hair) solid var(--color-line);
+}
+/* nearer to the name it goes with than the bar's gap */
+.ui-split-view__leading {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-right: calc(var(--space-3) - var(--space-5));
 }
 .ui-split-view__heading {
   flex: 0 1 auto;
@@ -532,6 +545,30 @@
 .ui-split-view__head > :is(b, h2, h3, h4) {
   font-size: var(--type-body);
   font-weight: 600;
+}
+/* on the middle of a head of one line, at the top of a taller one */
+.ui-split-view__menu {
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  max-height: var(--size-control);
+  margin-left: auto;
+}
+/* its button adds nothing to the head's height: two heads side by side keep one hairline, with a menu or without */
+.ui-split-view__menu > * {
+  margin-block: calc(-1 * var(--space-1));
+}
+/* a lone kebab touches nothing here, so under a finger it takes the reach ui.css leaves it out of */
+@media (pointer: coarse) {
+  .ui-split-view__menu .ui-kebab {
+    position: relative;
+  }
+  .ui-split-view__menu .ui-kebab::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc((100% - var(--size-hit-touch)) / 2));
+  }
 }
 .ui-split-view__body {
   /* words only a screen reader gets (.ui-vh) stay inside what scrolls */
@@ -642,8 +679,14 @@
   order: 1;
   flex-basis: 100%;
 }
-.ui-split-view[data-form='phone'] > .ui-split-view__bar > :is(h1, h2, h3, .ui-split-view__actions) {
+.ui-split-view[data-form='phone']
+  > .ui-split-view__bar
+  > :is(h1, h2, h3, .ui-split-view__leading, .ui-split-view__actions) {
   margin-block: var(--space-2);
+}
+/* a long name is cut on the line of what leads it, instead of going under it */
+.ui-split-view[data-form='phone'] .ui-split-view__leading + .ui-split-view__heading {
+  flex: 1 1 6rem;
 }
 @media (width < 64rem) {
   .ui-split-view[data-form='auto'] {
@@ -669,9 +712,22 @@
   }
   .ui-split-view[data-form='auto']
     > .ui-split-view__bar
-    > :is(h1, h2, h3, .ui-split-view__actions) {
+    > :is(h1, h2, h3, .ui-split-view__leading, .ui-split-view__actions) {
     margin-block: var(--space-2);
   }
+  .ui-split-view[data-form='auto'] .ui-split-view__leading + .ui-split-view__heading {
+    flex: 1 1 6rem;
+  }
+}
+/* one pane, in every form: after the forms, and seen whatever `show` says */
+.ui-split-view[data-panes='one'] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'bar' 'start';
+}
+.ui-split-view[data-panes='one'][data-show] > .ui-split-view__pane {
+  grid-area: start;
+  display: flex;
+  border: 0;
 }
 /* alone in the frame's screen: edge to edge, and the screen holds still, so only the panes scroll */
 .ui-app-frame__screen:has(> .ui-split-view) {
@@ -692,6 +748,16 @@
 .ui-split-view[data-static] :is(.ui-split-view__bar, .ui-split-view__head) {
   min-height: 1.75rem;
   padding-block: 0;
+}
+/* a smaller button, not a zoomed one: a zoom would scale the menu it opens and move it off */
+.ui-split-view[data-static] .ui-split-view__menu .ui-kebab {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+@media (pointer: coarse) {
+  .ui-split-view[data-static] .ui-split-view__head {
+    min-height: var(--size-hit-touch);
+  }
 }
 .ui-split-view[data-static] .ui-split-view__body {
   padding-top: var(--space-1);

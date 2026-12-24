@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry } from '../../lib/catalog/markup';
-import { SplitPane, SplitView } from './SplitView';
+import { SplitPane, SplitView, type SplitPaneProps } from './SplitView';
 
 test('the root matches the registry for the defaults and every single-prop variant', () => {
   // the registry draws a small specimen of it (data-static), and gives its part the divider (data-ui)
@@ -47,4 +47,43 @@ test('the divider says its width and limits, and is not there for two equal pane
   expect(
     renderToStaticMarkup(<SplitView resizable="true" narrow="none" {...panes} />),
   ).not.toContain('separator');
+});
+
+test('one pane is the same bar over the start pane alone, with nothing to move', () => {
+  const html = renderToStaticMarkup(
+    <SplitView
+      panes="one"
+      resizable="true"
+      leading="표시"
+      heading="도면"
+      tabs="탭"
+      actions="단추"
+      {...panes}
+    />,
+  );
+  expect(html).toContain('data-panes="one"');
+  expect(html).toContain(
+    '<header class="ui-split-view__bar"><div class="ui-split-view__leading">표시</div><h2 class="ui-split-view__heading">도면</h2><div class="ui-split-view__tabs">탭</div><div class="ui-split-view__actions">단추</div></header><section class="ui-split-view__pane" data-side="start"',
+  );
+  expect(html).not.toContain('data-side="end"');
+  expect(html).not.toContain('separator');
+});
+
+test('the menu of a pane is last in its head, which it needs no name for, and an empty slot draws nothing', () => {
+  const pane = (p: Partial<SplitPaneProps>) =>
+    renderToStaticMarkup(
+      <SplitPane side="end" {...p}>
+        글
+      </SplitPane>,
+    );
+  expect(pane({ head: <b>1층 평면도</b>, menu: '메뉴' })).toContain(
+    '<header class="ui-split-view__head"><b>1층 평면도</b><div class="ui-split-view__menu">메뉴</div></header>',
+  );
+  expect(pane({ menu: '메뉴' })).toContain(
+    '<header class="ui-split-view__head"><div class="ui-split-view__menu">메뉴</div></header>',
+  );
+  for (const none of [false, '']) expect(pane({ menu: none })).not.toContain('ui-split-view__head');
+  expect(renderToStaticMarkup(<SplitView leading="" {...panes} />)).not.toContain(
+    'ui-split-view__bar',
+  );
 });

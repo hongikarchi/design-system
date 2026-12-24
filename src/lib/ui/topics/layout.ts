@@ -52,13 +52,21 @@ const layoutGrid = (p: Props) => {
 /* a small screen at the catalogue's size: the widths are the specimen's, the markup is the component's */
 const splitRow = (name: string, when: string) =>
   `<li class="ui-list__row"><span class="ui-list__title">${name}</span><span class="ui-list__meta">${when}</span></li>`;
-const splitView = (p: Props) => {
-  const moves = p.resizable === 'true' && p.narrow !== 'none';
+/* the menu of what a pane shows; it opens in the top layer (mi-pop, menu-icons.ts), so the cell does not cut it */
+const paneMenu = (id = UI.uid('split-menu')) =>
+  `<span data-ui="mi-pop"><button type="button" ${attrs('kebab', { size: 's', state: 'default' })} aria-label="1층 평면도 더 보기" popovertarget="${id}" aria-haspopup="menu" aria-expanded="false">${icon('more-vertical')}</button><div class="ui-float demo-mi-pop" id="${id}" popover role="menu" aria-label="1층 평면도" data-align="end"><button type="button" class="ui-opt" role="menuitem">${icon('edit')}이름 바꾸기</button><button type="button" class="ui-opt" role="menuitem">${icon('download')}내려받기</button></div></span>`;
+const splitView = (p: Props, menu = '') => {
+  const one = p.panes === 'one';
+  const moves = p.resizable === 'true' && p.narrow !== 'none' && !one;
   const list = `<ul class="ui-list" data-density="compact" data-row="plain">${splitRow('1층 평면도', '2일')}${splitRow('2층 평면도', '3일')}${splitRow('배치도', '5일')}</ul>`;
-  const pane = (side: string, head: string, body: string) =>
-    `<section class="ui-split-view__pane" data-side="${side}" aria-label="${head}"><header class="ui-split-view__head"><b>${head}</b></header><div class="ui-split-view__body">${body}</div></section>`;
+  const pane = (side: string, head: string, body: string, menu = '') =>
+    `<section class="ui-split-view__pane" data-side="${side}" aria-label="${head}"><header class="ui-split-view__head"><b>${head}</b>${menu ? `<div class="ui-split-view__menu">${menu}</div>` : ''}</header><div class="ui-split-view__body">${body}</div></section>`;
   const narrow = p.narrow === 'end';
-  return `<div ${attrs('split-view', p)} data-ui="split-view" data-static style="--_width:128px;--_least:96px;--_other:96px"><header class="ui-split-view__bar"><h3 class="ui-split-view__heading">도면</h3></header>${narrow ? pane('start', '1층 평면도', pic('plan')) : pane('start', '목록', list)}${moves ? '<span class="ui-split-view__divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="두 칸의 너비" aria-valuemin="96" aria-valuemax="200" aria-valuenow="128"></span>' : ''}${narrow ? pane('end', '목록', list) : pane('end', '1층 평면도', pic('plan'))}</div>`;
+  const root = `<div ${attrs('split-view', p)} data-ui="split-view" data-static style="--_width:128px;--_least:96px;--_other:96px"><header class="ui-split-view__bar">`;
+  /* not divided: the same bar, here with a mark before the name, over one pane */
+  if (one)
+    return `${root}<div class="ui-split-view__leading">${icon('layers')}</div><h3 class="ui-split-view__heading">도면</h3></header>${pane('start', '1층 평면도', pic('plan'), menu)}</div>`;
+  return `${root}<h3 class="ui-split-view__heading">도면</h3></header>${narrow ? pane('start', '1층 평면도', pic('plan')) : pane('start', '목록', list)}${moves ? '<span class="ui-split-view__divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="두 칸의 너비" aria-valuemin="96" aria-valuemax="200" aria-valuenow="128"></span>' : ''}${narrow ? pane('end', '목록', list) : pane('end', '1층 평면도', pic('plan'), menu)}</div>`;
 };
 
 /* ---------- column splits ---------- */
@@ -253,19 +261,23 @@ export const layout: Topic = {
         '둘을 나란히 견줌',
         '칸마다 따로 스크롤',
       ],
-      use: '넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때.',
+      use: '넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때. 나누지 않은 화면(전체 너비 보드, 빈 화면)에 같은 위 막대를 둘 때는 칸을 하나로 한다(panes=one).',
       diff: {
         'master-detail': '칸의 너비, 머리와 발, 위의 한 줄까지 갖춘 틀',
         'sidebar-layout': '옆 칸이 메뉴가 아니라 내용이다',
         'app-frame': '창 전체가 아니라 본문 안을 나눈다',
       },
       props: {
+        panes: ['two', 'one'],
         narrow: ['start', 'end', 'none'],
         resizable: ['false', 'true'],
         form: ['auto', 'pc', 'phone'],
         show: ['start', 'end'],
       },
       labels: {
+        panes: '칸 수',
+        two: '둘',
+        one: '하나 (나누지 않은 화면)',
         narrow: '좁은 칸',
         start: '왼쪽',
         end: '오른쪽',
@@ -279,13 +291,15 @@ export const layout: Topic = {
       },
       parts: {
         '위의 한 줄': 'bar',
+        '이름 앞자리': 'leading',
         '왼쪽 칸': 'start-pane',
         '나눔 막대': 'divider',
         '오른쪽 칸': 'end-pane',
         '칸의 머리': 'head',
+        '칸의 메뉴': 'menu',
         '칸의 발': 'foot',
       },
-      slots: { props: ['heading', 'tabs', 'actions', 'start', 'end'] },
+      slots: { props: ['leading', 'heading', 'tabs', 'actions', 'start', 'end'] },
       tokens: [
         'color/ground',
         'color/ink',
@@ -297,13 +311,18 @@ export const layout: Topic = {
         'space/4',
         'space/5',
         'size/control',
+        'size/hit-touch',
         'radius/s',
         'line/hair',
         'motion/fast',
       ],
       wide: true,
       render: (p) => splitView(p),
-      stage: () => splitView({ narrow: 'start', resizable: 'true', form: 'pc', show: 'start' }),
+      stage: () =>
+        splitView(
+          { panes: 'two', narrow: 'start', resizable: 'true', form: 'pc', show: 'start' },
+          paneMenu(),
+        ),
     },
     {
       id: 'master-detail',
