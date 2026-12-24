@@ -1,8 +1,9 @@
-/* tabs-row.ts: the tabs beside the name in a split view's bar (`tabs-place=beside`), in one place for the registry and
-   the React SplitView. Where there is no room for them they scroll sideways: their box (`.ui-split-view__tabs`) says on
-   which sides there are more (data-scrolls="start end", as a table's frame does), for the cue. The current tab is
-   brought to the middle when another one is chosen, and again when the room changes and cuts it. A person who scrolled
-   it away keeps the row where they left it. */
+/* tabs-row.ts: a row of tabs with no more room than its place has: the tabs beside the name in a split view's bar
+   (`tabs-place=beside`) and top-tabs' own row that stays or stands in a bar (`place`), in one place for the registry and
+   the React parts. Where there is no room for them they scroll sideways: their box (`.ui-split-view__tabs`,
+   `.ui-top-tabs`; its first child is what scrolls) says on which sides there are more (data-scrolls="start end", as a
+   table's frame does), for the cue. The current tab is brought to the middle when another one is chosen, and again when
+   the room changes and cuts it. A person who scrolled it away keeps the row where they left it. */
 
 export function wireTabsRow(box: HTMLElement): () => void {
   /** The tab last brought to the middle. */
