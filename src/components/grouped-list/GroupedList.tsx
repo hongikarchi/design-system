@@ -2,6 +2,7 @@ import { useId, useState, type HTMLAttributes, type ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/list-views.css';
 import { uiCountWords, cx, dataProps } from '../../lib/ui/react';
+import { wireStickyHead } from '../../lib/ui/sticky-head';
 
 /** One row: its key, its title and its meta (a time, a date, quiet in tabular figures; with `lines="two"` under the title). */
 export interface GroupedListRow {
@@ -184,7 +185,7 @@ export function GroupedList({
         const noteId = g.note != null ? `${base}-${g.id}-note` : undefined;
         return (
           <section key={g.id} className="ui-grouped-list__group" {...dataOf(g)}>
-            <h3>
+            <h3 ref={header === 'sticky' ? wireStickyHead : undefined}>
               {folds ? (
                 <button
                   type="button"
