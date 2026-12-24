@@ -375,6 +375,27 @@
 .ui-tooltip-anchor[data-off='true'] > .ui-tooltip {
   opacity: 0;
 }
+/* while it shows, the React component lifts it into the browser's top layer, where no frame around it cuts it. It hangs
+   from the same point of its anchor (--_at, written by the component) at the same distance. */
+.ui-tooltip[data-side]:popover-open {
+  position: fixed;
+  inset: var(--_at);
+  margin: 0;
+  border: 0;
+  overflow: visible; /* the arrow stands half outside the box */
+}
+.ui-tooltip[data-side='top']:popover-open {
+  transform: translate(-50%, calc(-100% - var(--_off)));
+}
+.ui-tooltip[data-side='bottom']:popover-open {
+  transform: translate(-50%, var(--_off));
+}
+.ui-tooltip[data-side='right']:popover-open {
+  transform: translate(var(--_off), -50%);
+}
+.ui-tooltip[data-side='left']:popover-open {
+  transform: translate(calc(-100% - var(--_off)), -50%);
+}
 .ui-tooltip[data-static] {
   position: relative;
   display: inline-block;
@@ -599,6 +620,18 @@ dialog.ui-bottom-sheet.is-closing {
   from {
     transform: translateY(100%);
   }
+}
+/* in the browser's top layer (the React component's topLayer) the scrim stays the sibling, without what the browser gives
+   a popover: a popover's own ::backdrop lets presses through to the page */
+.ui-bottom-sheet[popover]::backdrop {
+  display: none;
+}
+.ui-bottom-sheet__scrim[popover] {
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 .ui-bottom-sheet__handle {
   display: block;
