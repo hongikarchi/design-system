@@ -6103,6 +6103,8 @@
 					"color/cta",
 					"color/on-cta",
 					"type/small",
+					"type/tracking",
+					"font/sans",
 					"space/3",
 					"radius/s",
 					"motion/fast"
@@ -6287,6 +6289,9 @@
 					"color/press",
 					"color/ink-3",
 					"type/title",
+					"type/body",
+					"type/tracking",
+					"font/sans",
 					"space/1",
 					"space/2",
 					"space/3",

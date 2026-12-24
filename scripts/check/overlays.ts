@@ -5,6 +5,7 @@
 //   alert-dialog: a press on its scrim leaves the focus inside, so Escape still closes it and Tab still goes round (#375)
 //   bottom-sheet: with topLayer, opened from a spot that has faded out, it and its scrim are seen and pressed; a press on
 //     the scrim closes it; it stays open when the list moves its row; in place or in the top layer it looks the same (#361)
+//   bottom-sheet, tooltip: put in a spot with a type of its own (large, bold, centred), they look as anywhere else (#388)
 //   tooltip: on each side, a frame that clips does not cut it, by hover and by keys, where in the open it stands at the
 //     same place as the stylesheet alone puts it; it goes along with a scroll until its anchor leaves the frame or is
 //     covered by a dialog, and leaves with the pointer (#370)
@@ -35,13 +36,15 @@ function Ask() {
     </AlertDialog>
   </>;
 }
-function Sheet({ id, topLayer, faded }) {
+const loud = { font: 'italic 700 22px/2 serif', letterSpacing: '0.1em', textAlign: 'center', whiteSpace: 'nowrap' };
+function Sheet({ id, topLayer, faded, style }) {
   const [open, setOpen] = useState(false);
-  return <div style={{ opacity: open && faded ? 0 : 1, overflow: 'hidden', transform: faded ? 'translateX(0)' : undefined }}>
+  return <div style={{ opacity: open && faded ? 0 : 1, overflow: 'hidden', transform: faded ? 'translateX(0)' : undefined, ...style }}>
     <Button id={id} onClick={() => setOpen(true)}>공유</Button>
     <BottomSheet topLayer={topLayer} open={open} onClose={() => setOpen(false)} title="공유">
       <BottomSheetOption icon="link">링크 복사</BottomSheetOption>
       <BottomSheetOption icon="mail">메일로 보내기</BottomSheetOption>
+      <p>{'링크를 아는 사람은 누구나 볼 수 있습니다. '.repeat(6)}</p>
     </BottomSheet>
   </div>;
 }
@@ -85,12 +88,14 @@ createRoot(document.querySelector('#app')).render(<>
   <Busy id="top-sheet" of={BottomSheet} topLayer title="공유"><BottomSheetOption>링크 복사</BottomSheetOption><BottomSheetOption>메일</BottomSheetOption></Busy>
   <Busy id="photo" of={PhotoViewer} title="현장"><img alt="현장" /></Busy>
   <Sheet id="plain" /><Sheet id="lifted" topLayer /><Sheet id="faded" topLayer faded />
+  <Sheet id="loud" topLayer style={loud} /><Sheet id="loud-plain" style={loud} />
   <div style={{ display: 'flex', gap: 120, padding: '60px 120px' }}>{sides.map((s) => <Tip key={s} side={s} id={'open-' + s} />)}</div>
   <div style={{ display: 'flex', gap: 120, padding: '60px 120px' }}>
     {sides.map((s) => <div key={s} style={{ overflow: 'hidden' }}><Tip side={s} id={'cut-' + s} /></div>)}
   </div>
   <div style={{ display: 'flex', gap: 120 }}>
     <Rows /><Late /><div style={{ zoom: 0.5 }}><Tip side="right" id="small" /></div><Tip side="right" id="pinned" show />
+    <div style={loud}><Tip side="right" id="tip-loud" /></div>
   </div>
   <div id="list" style={{ height: 80, width: 300, overflow: 'auto' }}>
     {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} style={{ height: 60, overflow: 'hidden' }}><Tip side="right" id={'row-' + i} /></div>)}
@@ -188,13 +193,14 @@ for (const [id, css] of [
 }
 
 /* bottom-sheet */
-const shots: Record<string, { all: Buffer; low: Buffer }> = {};
-for (const id of ['plain', 'lifted', 'faded']) {
+const shots: Record<string, { all: Buffer; low: Buffer; own: Buffer }> = {};
+for (const id of ['plain', 'lifted', 'faded', 'loud', 'loud-plain']) {
   await press(id);
   await ok(async () => (await focused()) !== id, `bottom-sheet: the focus moves in (${id})`);
   shots[id] = {
     all: await pg.screenshot(),
     low: await pg.screenshot({ clip: { x: 0, y: 400, width: 1000, height: 400 } }),
+    own: await pg.locator('.ui-bottom-sheet').screenshot(),
   };
   await pg.keyboard.press('Escape');
   await ok(gone('.ui-bottom-sheet'), `bottom-sheet: Escape closes it (${id})`);
@@ -208,6 +214,11 @@ await ok(
   shots.faded!.low.equals(shots.plain!.low),
   'bottom-sheet: a spot that fades and clips does neither to it',
 );
+for (const id of ['loud', 'loud-plain'])
+  await ok(
+    shots[id]!.own.equals(shots.plain!.own),
+    `bottom-sheet: it takes no type from the spot it stands in (${id})`,
+  );
 await press('faded');
 await ok(at(500, 780, '.ui-bottom-sheet'), 'bottom-sheet: there it can be pressed');
 await ok(at(500, 300, '.ui-bottom-sheet__scrim'), 'bottom-sheet: and so can its scrim');
@@ -249,6 +260,17 @@ await pg.locator('#small button').hover();
 await settled(pg);
 const zoomed = await tip('small');
 await ok(zoomed.up && same(zoomed, small), 'tooltip: in a zoomed frame too');
+const type = (id: string) =>
+  pg.evaluate<string>(`(() => {
+    const t = document.querySelector('#${id} .ui-tooltip'), s = getComputedStyle(t);
+    return [s.font, s.letterSpacing, t.offsetWidth, t.offsetHeight].join();
+  })()`);
+await pg.locator('#tip-loud button').hover();
+await settled(pg);
+await ok(
+  async () => (await tip('tip-loud')).up && (await type('tip-loud')) === (await type('open-right')),
+  'tooltip: it takes no type from the spot it stands in',
+);
 await pg.locator('#late button').hover();
 await pg.evaluate('late()');
 await ok(async () => (await tip('late')).up, 'tooltip: put in while its anchor is hovered');

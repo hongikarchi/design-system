@@ -1090,13 +1090,16 @@ dialog.ui-drawer.is-closing {
   order: 2;
   flex: 1 0 100%;
 }
-/* one icon button alone (the menu of the thing) stands at the end of the title's line, not on a line of its own */
+/* one icon button alone (the menu of the thing) stands at the end of the title's line, not on a line of its own. It is
+   higher than that line and hangs out of it, so what is under the title does not move down for it */
 .ui-page-header[data-size='s']
   > .ui-page-header__actions:has(
     > :is(.ui-kebab, .ui-meatballs, .ui-button[data-icon='only'], .ui-dropdown-menu):only-child
   ) {
   order: 1;
   flex: none;
+  position: relative; /* over the line under it, so all of the button takes a press */
+  height: 1.5rem;
 }
 .ui-page-header[data-size='s'] .ui-page-header__heading {
   gap: var(--space-2);
@@ -1122,6 +1125,7 @@ dialog.ui-drawer.is-closing {
 }
 .ui-page-header[data-size='s'][data-actions-place='beside'] > .ui-page-header__actions {
   grid-area: 1 / 2;
+  align-content: center;
   justify-content: flex-end;
   margin-left: var(--space-4);
 }
@@ -1137,6 +1141,14 @@ dialog.ui-drawer.is-closing {
   line-height: var(--size-control-s); /* centred on the small buttons beside it */
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* beside a menu alone the title's line is only as high as with the actions below, and the menu is centred on it */
+.ui-page-header[data-size='s'][data-actions-place='beside']:has(
+    > .ui-page-header__actions
+      > :is(.ui-kebab, .ui-meatballs, .ui-button[data-icon='only'], .ui-dropdown-menu):only-child
+  )
+  .ui-page-header__title {
+  line-height: max(1.5rem, 1.4em);
 }
 /* the large scale: one type step up for each size */
 .ui-page-header[data-scale='large'] .ui-page-header__title {
