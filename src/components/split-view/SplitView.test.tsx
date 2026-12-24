@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry } from '../../lib/catalog/markup';
-import { SplitPane, SplitView, type SplitPaneProps } from './SplitView';
+import { SplitPane, SplitView, type SplitPaneProps, type SplitViewProps } from './SplitView';
 
 test('the root matches the registry for the defaults and every single-prop variant', () => {
   // the registry draws a small specimen of it (data-static), and gives its part the divider (data-ui)
@@ -86,4 +86,13 @@ test('the menu of a pane is last in its head, which it needs no name for, and an
   expect(renderToStaticMarkup(<SplitView leading="" {...panes} />)).not.toContain(
     'ui-split-view__bar',
   );
+});
+
+test('the notices stand between the bar and the panes, and an empty slot draws nothing', () => {
+  const view = (p: SplitViewProps) => renderToStaticMarkup(<SplitView {...panes} {...p} />);
+  expect(view({ heading: '도면', banner: '알림' })).toContain(
+    '</header><div class="ui-split-view__banner">알림</div><section class="ui-split-view__pane" data-side="start"',
+  );
+  for (const none of [undefined, false, ''])
+    expect(view({ banner: none })).not.toContain('ui-split-view__banner');
 });

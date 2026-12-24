@@ -13158,6 +13158,14 @@
               "Show": [
                 "Start",
                 "End"
+              ],
+              "Bar": [
+                "Default",
+                "Page"
+              ],
+              "Tabs place": [
+                "Below",
+                "Beside"
               ]
             }
           },
@@ -13185,6 +13193,14 @@
               "data-show": [
                 "start",
                 "end"
+              ],
+              "data-bar": [
+                "default",
+                "page"
+              ],
+              "data-tabs-place": [
+                "below",
+                "beside"
               ]
             }
           },
@@ -13193,11 +13209,14 @@
             "narrow": "start",
             "resizable": "false",
             "form": "auto",
-            "show": "start"
+            "show": "start",
+            "bar": "default",
+            "tabs-place": "below"
           },
           "parts": {
             "위의 한 줄": "bar",
             "이름 앞자리": "leading",
+            "알림 자리": "banner",
             "왼쪽 칸": "start-pane",
             "나눔 막대": "divider",
             "오른쪽 칸": "end-pane",
@@ -13211,6 +13230,7 @@
               "heading",
               "tabs",
               "actions",
+              "banner",
               "start",
               "end"
             ]
@@ -13218,8 +13238,11 @@
           "tokens": [
             "color/ground",
             "color/ink",
+            "color/ink-3",
             "color/line",
+            "type/title",
             "type/body",
+            "type/label",
             "space/1",
             "space/2",
             "space/3",

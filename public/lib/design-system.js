@@ -15954,6 +15954,76 @@
 			d.removeEventListener("keydown", key);
 		};
 	}
+	// src/lib/ui/tabs-row.ts
+	function wireTabsRow(box) {
+		/** The tab last brought to the middle. */
+		let chosen = null;
+		/** Whether it was in sight when the row last stood still. */
+		let seen = false;
+		/** The row, its current tab, and how far that one is from the middle of the row's `width`. */
+		const now = () => {
+			const row = box.firstElementChild;
+			const tab = row?.querySelector("[role=tab][aria-selected=true]") ?? null;
+			if (!row || !tab) return {
+				row,
+				tab,
+				off: 0,
+				width: 0,
+				cut: false
+			};
+			const r = row.getBoundingClientRect();
+			const t = tab.getBoundingClientRect();
+			const off = (t.left + t.right - r.left - r.right) / 2;
+			return {
+				row,
+				tab,
+				off,
+				width: r.width,
+				cut: Math.abs(off) > (r.width - t.width) / 2 + 1
+			};
+		};
+		const read = () => {
+			const { row, tab, off, width } = now();
+			const more = [row && row.scrollLeft > 1 ? "start" : "", row && row.scrollLeft + row.clientWidth < row.scrollWidth - 1 ? "end" : ""].filter(Boolean).join(" ");
+			if (more) box.dataset.scrolls = more;
+			else delete box.dataset.scrolls;
+			seen = tab !== null && Math.abs(off) < width / 2;
+		};
+		const show = () => {
+			const { row, tab, off } = now();
+			if (row) row.scrollLeft += off;
+			chosen = tab;
+			read();
+		};
+		show();
+		const reach = ({ target }) => {
+			const tab = target;
+			if (tab.matches(":focus-visible")) tab.scrollIntoView({
+				block: "nearest",
+				inline: "nearest"
+			});
+		};
+		box.addEventListener("focusin", reach);
+		box.addEventListener("scroll", read, {
+			capture: true,
+			passive: true
+		});
+		const changed = new MutationObserver(() => now().tab === chosen ? read() : show());
+		changed.observe(box, {
+			subtree: true,
+			childList: true,
+			characterData: true,
+			attributeFilter: ["aria-selected"]
+		});
+		const sized = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => seen && now().cut ? show() : read());
+		sized?.observe(box);
+		return () => {
+			box.removeEventListener("focusin", reach);
+			box.removeEventListener("scroll", read, { capture: true });
+			changed.disconnect();
+			sized?.disconnect();
+		};
+	}
 	// src/lib/ui/topics/layout.ts
 	var { icon: icon$15, attrs: attrs$13, pic: pic$5, $: $$15, $$: $$$13, on: on$15 } = UI;
 	var read$2 = (name) => getComputedStyle(roleHost()).getPropertyValue(name).trim().replace(/px$/, "");
@@ -16044,9 +16114,21 @@
 		const list = `<ul class="ui-list" data-density="compact" data-row="plain">${splitRow("1층 평면도", "2일")}${splitRow("2층 평면도", "3일")}${splitRow("배치도", "5일")}</ul>`;
 		const pane = (side, head, body, menu = "") => `<section class="ui-split-view__pane" data-side="${side}" aria-label="${head}"><header class="ui-split-view__head"><b>${head}</b>${menu ? `<div class="ui-split-view__menu">${menu}</div>` : ""}</header><div class="ui-split-view__body">${body}</div></section>`;
 		const narrow = p.narrow === "end";
+		const tabs = p["tabs-place"] === "beside" ? `<div class="ui-split-view__tabs"><div ${attrs$13("top-tabs", {
+			type: "underline",
+			state: "default",
+			panel: "none"
+		})}><div class="ui-top-tabs__list" role="tablist" aria-label="도면 종류">${[
+			"평면도",
+			"입면도",
+			"단면도",
+			"배치도",
+			"상세도",
+			"투시도"
+		].map((t, i) => `<button type="button" role="tab" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${t}</button>`).join("")}</div></div></div>` : "";
 		const root = `<div ${attrs$13("split-view", p)} data-ui="split-view" data-static style="--_width:128px;--_least:96px;--_other:96px"><header class="ui-split-view__bar">`;
-		if (one) return `${root}<div class="ui-split-view__leading">${icon$15("layers")}</div><h3 class="ui-split-view__heading">도면</h3></header>${pane("start", "1층 평면도", pic$5("plan"), menu)}</div>`;
-		return `${root}<h3 class="ui-split-view__heading">도면</h3></header>${narrow ? pane("start", "1층 평면도", pic$5("plan")) : pane("start", "목록", list)}${moves ? "<span class=\"ui-split-view__divider\" role=\"separator\" tabindex=\"0\" aria-orientation=\"vertical\" aria-label=\"두 칸의 너비\" aria-valuemin=\"96\" aria-valuemax=\"200\" aria-valuenow=\"128\"></span>" : ""}${narrow ? pane("end", "목록", list) : pane("end", "1층 평면도", pic$5("plan"), menu)}</div>`;
+		if (one) return `${root}<div class="ui-split-view__leading">${icon$15("layers")}</div><h3 class="ui-split-view__heading">도면</h3>${tabs}</header>${pane("start", "1층 평면도", pic$5("plan"), menu)}</div>`;
+		return `${root}<h3 class="ui-split-view__heading">도면</h3>${tabs}</header>${narrow ? pane("start", "1층 평면도", pic$5("plan")) : pane("start", "목록", list)}${moves ? "<span class=\"ui-split-view__divider\" role=\"separator\" tabindex=\"0\" aria-orientation=\"vertical\" aria-label=\"두 칸의 너비\" aria-valuemin=\"96\" aria-valuemax=\"200\" aria-valuenow=\"128\"></span>" : ""}${narrow ? pane("end", "목록", list) : pane("end", "1층 평면도", pic$5("plan"), menu)}</div>`;
 	};
 	var COLS$1 = {
 		"1-1": "1 : 1",
@@ -16321,8 +16403,11 @@
 						"pc",
 						"phone"
 					],
-					show: ["start", "end"]
+					show: ["start", "end"],
+					bar: ["default", "page"],
+					"tabs-place": ["below", "beside"]
 				},
+				needs: ["navigation"],
 				labels: {
 					panes: "칸 수",
 					two: "둘",
@@ -16336,11 +16421,18 @@
 					auto: "창 너비대로",
 					pc: "PC",
 					phone: "휴대폰 (한 칸)",
-					show: "휴대폰에서 보이는 칸"
+					show: "휴대폰에서 보이는 칸",
+					bar: "위의 한 줄",
+					default: "보통",
+					page: "페이지 제목 막대 (높고 이름이 크다)",
+					"tabs-place": "탭 자리",
+					below: "휴대폰에서는 이름 아래 한 줄",
+					beside: "늘 이름 옆 (넘치면 옆으로 넘긴다)"
 				},
 				parts: {
 					"위의 한 줄": "bar",
 					"이름 앞자리": "leading",
+					"알림 자리": "banner",
 					"왼쪽 칸": "start-pane",
 					"나눔 막대": "divider",
 					"오른쪽 칸": "end-pane",
@@ -16353,14 +16445,18 @@
 					"heading",
 					"tabs",
 					"actions",
+					"banner",
 					"start",
 					"end"
 				] },
 				tokens: [
 					"color/ground",
 					"color/ink",
+					"color/ink-3",
 					"color/line",
+					"type/title",
 					"type/body",
+					"type/label",
 					"space/1",
 					"space/2",
 					"space/3",
@@ -16381,7 +16477,9 @@
 					narrow: "start",
 					resizable: "true",
 					form: "pc",
-					show: "start"
+					show: "start",
+					bar: "default",
+					"tabs-place": "below"
 				}, paneMenu())
 			},
 			{
@@ -16591,6 +16689,8 @@
 	});
 	UI.divider = (d, opt) => void wireDivider(d, opt);
 	UI.part("split-view", (el) => {
+		const tabs = $$15(".ui-split-view__tabs", el);
+		if (tabs && el.dataset.tabsPlace === "beside") wireTabsRow(tabs);
 		const d = $$15(".ui-split-view__divider", el);
 		if (!d) return;
 		const end = el.dataset.narrow === "end", way = end ? -1 : 1, least = +d.getAttribute("aria-valuemin"), most = +d.getAttribute("aria-valuemax"), own = +d.getAttribute("aria-valuenow");

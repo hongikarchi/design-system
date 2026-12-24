@@ -11,6 +11,7 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/layout.css';
 import { wireDivider } from '../../lib/ui/divider';
 import { cx, dataProps } from '../../lib/ui/react';
+import { wireTabsRow } from '../../lib/ui/tabs-row';
 
 /** 스플릿 뷰 (Split view): a wide screen in two panes side by side, each scrolling on its own, with one bar over both.
     One pane is the narrow one (`narrow`): it is `width` wide and gives way first, down to `least`, while the other
@@ -34,6 +35,13 @@ export interface SplitViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   form?: 'auto' | 'pc' | 'phone';
   /** The pane seen on a phone. */
   show?: 'start' | 'end';
+  /** What the bar looks like: `default`, or `page`, the title bar of a page: the name at the title size, the bar's parts
+      nearer each other, and as high as an AppFrame's `topBar` is with a control in it (buttons may be of size `m`). */
+  bar?: 'default' | 'page';
+  /** Where the tabs stand: `below` gives them a line of their own under the name in the phone form; `beside` keeps them
+      on the name's line in every form. Where there is no room for both, the name is cut and the tabs scroll sideways.
+      Buttons with words leave little of a phone's line: give them an icon alone there. */
+  tabsPlace?: 'below' | 'beside';
   /** The narrow pane's width in pixels, 480 by default. Moved by the user, it is kept here until this changes. */
   width?: number;
   /** The narrow pane is never narrower than this. */
@@ -48,11 +56,15 @@ export interface SplitViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   dividerLabel?: string;
   /** What stands in the bar before the name: a logo, an icon-only Button (size `s`) that opens a list. */
   leading?: ReactNode;
-  /** The bar over the panes: what the screen is, its tabs (TopTabs with `panel="none"`) and its buttons (size `s`). */
+  /** The bar over the panes: what the screen is, its tabs (TopTabs with `panel="none"`, in no other element) and its
+      buttons (size `s`). */
   heading?: ReactNode;
   headingLevel?: 1 | 2 | 3;
   tabs?: ReactNode;
   actions?: ReactNode;
+  /** The notices of the whole screen, between the bar and the panes: a Banner, or several under one another, in no
+      other element. Once nothing is left of them their place is gone too. */
+  banner?: ReactNode;
   /** The two panes: SplitPanes. */
   start?: ReactNode;
   end?: ReactNode;
@@ -68,6 +80,8 @@ export function SplitView({
   resizable = 'false',
   form = 'auto',
   show = 'start',
+  bar = 'default',
+  tabsPlace = 'below',
   width = 480,
   least = 320,
   most = 720,
@@ -79,6 +93,7 @@ export function SplitView({
   headingLevel = 2,
   tabs,
   actions,
+  banner,
   start,
   end,
   className,
@@ -86,7 +101,8 @@ export function SplitView({
   ...rest
 }: SplitViewProps) {
   const root = useRef<HTMLDivElement>(null);
-  const bar = useRef<HTMLSpanElement>(null);
+  const divider = useRef<HTMLSpanElement>(null);
+  const tabsBox = useRef<HTMLDivElement>(null);
   const [asked, setAsked] = useState({ width, from: width });
   if (asked.from !== width) setAsked({ width, from: width });
   const one = panes === 'one';
@@ -99,7 +115,7 @@ export function SplitView({
     live.current = { narrow, width, least, most, otherLeast, onWidthChange, moved: at };
   });
   useEffect(() => {
-    if (!moves || !bar.current) return;
+    if (!moves || !divider.current) return;
     const way = narrow === 'end' ? -1 : 1;
     /** As wide as it is drawn: the window may have no room for what was asked. */
     const drawn = () =>
@@ -112,7 +128,7 @@ export function SplitView({
       l.moved = to;
       setAsked((a) => ({ ...a, width: to }));
     };
-    return wireDivider(bar.current, {
+    return wireDivider(divider.current, {
       now: drawn,
       set,
       perPixel: () => way,
@@ -122,13 +138,17 @@ export function SplitView({
       done: () => live.current.onWidthChange?.(live.current.moved),
     });
   }, [moves, narrow]);
+  const beside = tabsPlace === 'beside' && tabs != null;
+  useEffect(() => {
+    if (beside && tabsBox.current) return wireTabsRow(tabsBox.current);
+  }, [beside]);
 
   const barred = given(leading) || heading != null || tabs != null || actions != null;
   return (
     <div
       ref={root}
       className={cx('ui-split-view', className)}
-      {...dataProps({ panes, narrow, resizable, form, show })}
+      {...dataProps({ panes, narrow, resizable, form, show, bar, 'tabs-place': tabsPlace })}
       style={
         {
           '--_width': `${at}px`,
@@ -144,14 +164,19 @@ export function SplitView({
           {given(leading) && <div className="ui-split-view__leading">{leading}</div>}
           {heading != null &&
             createElement(`h${headingLevel}`, { className: 'ui-split-view__heading' }, heading)}
-          {tabs != null && <div className="ui-split-view__tabs">{tabs}</div>}
+          {tabs != null && (
+            <div ref={tabsBox} className="ui-split-view__tabs">
+              {tabs}
+            </div>
+          )}
           {actions != null && <div className="ui-split-view__actions">{actions}</div>}
         </header>
       )}
+      {given(banner) && <div className="ui-split-view__banner">{banner}</div>}
       {start}
       {moves && (
         <span
-          ref={bar}
+          ref={divider}
           className="ui-split-view__divider"
           role="separator"
           tabIndex={0}
