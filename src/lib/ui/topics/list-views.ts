@@ -33,15 +33,20 @@ const listView = (
       )
       .join('')}</div>`;
 
-/* grid view: the same things as tiles of one size */
-const gridView = (p: Props, n = 6) =>
-  `<div ${attrs('grid-view', p)} data-ui="pick" data-current="true">${files
+/* grid view: the same things as tiles of one size. menu=true (written on the root only then): each tile stands in a cell
+   with its menu's button beside it, over the picture; the menu opens in the top layer (mi-pop, menu-icons.ts) */
+const tileMenu = (t: string, id = UI.uid('tile-menu')) =>
+  `<span class="ui-grid-view__menu" data-ui="mi-pop"><button type="button" ${attrs('kebab', { size: 's', state: 'default' })} aria-label="${t} 메뉴" popovertarget="${id}" aria-haspopup="menu" aria-expanded="false">${icon('more-vertical')}</button><div class="ui-float demo-mi-pop" id="${id}" popover role="menu" aria-label="${t}" data-align="end"><button type="button" class="ui-opt" role="menuitem">${icon('edit')}이름 바꾸기</button><button type="button" class="ui-opt" role="menuitem">${icon('download')}내려받기</button></div></span>`;
+const gridView = ({ menu, ...p }: Props, n = 6) => {
+  const more = menu === 'true';
+  return `<div ${attrs('grid-view', { ...p, menu: more ? menu : undefined })} data-ui="pick" data-current="true">${files
     .slice(0, n)
-    .map(
-      (f, i) =>
-        `<button type="button" class="ui-grid-view__tile" data-pick${forced(i, p)}><span class="ui-grid-view__pic">${pic(f[3])}</span><span class="ui-grid-view__name">${f[0]}</span></button>`,
-    )
+    .map((f, i) => {
+      const tile = `<button type="button" class="ui-grid-view__tile" data-pick${forced(i, p)}><span class="ui-grid-view__pic">${pic(f[3])}</span><span class="ui-grid-view__name">${f[0]}</span></button>`;
+      return more ? `<div class="ui-grid-view__cell">${tile}${tileMenu(f[0])}</div>` : tile;
+    })
     .join('')}</div>`;
+};
 
 /* masonry: tiles of their own height in columns; a new tile goes to the shortest column */
 const heights = [3, 1.75, 2.5, 2, 3.25, 1.5];
@@ -422,25 +427,37 @@ export const listViews: Topic = {
       also: ['격자 보기', '썸네일 보기', '갤러리 보기'],
       keywords: ['같은 크기 그림 칸이 줄 맞춰', '썸네일 바둑판', '사진첩 모양', '그림 아래 이름'],
       use: '그림으로 알아보는 것을 고를 때.',
+      rules: [
+        '칸마다 할 일이 있으면 그림 오른쪽 위에 메뉴 단추를 얹는다. 칸 단추 안에 넣지 않고 옆에 둔다: 메뉴를 눌러도 칸이 열리지 않는다.',
+      ],
       diff: {
         masonry: '칸 높이가 모두 같다',
         'bento-grid': '칸 크기가 모두 같다',
         'list-view': '글줄 대신 그림 칸',
       },
-      props: { size: ['m', 's'], state: ['default', 'hover', 'selected'] },
-      labels: { m: '보통', s: '작게' },
-      parts: { 칸: 'tile', 그림: 'thumbnail', 이름: 'name' },
-      /* the tiles are the main content; each tile is given its thumbnail and name */
+      props: {
+        size: ['m', 's'],
+        state: ['default', 'hover', 'selected'],
+        menu: ['false', 'true'],
+      },
+      labels: { m: '보통', s: '작게', menu: '칸마다 메뉴' },
+      parts: { 칸: 'tile', 그림: 'thumbnail', 이름: 'name', 메뉴: 'menu' },
+      /* the tiles are the main content; each tile is given its thumbnail, its name and its menu */
       slots: { children: 'tile' },
+      /* the sample's menus: a kebab whose menu opens in the top layer (mi-pop) */
+      needs: ['menu-icons'],
       tokens: [
+        'color/surface',
         'color/hover',
         'color/press',
         'color/selected',
         'color/ink',
+        'color/ink-2',
         'color/line',
         'type/label',
         'type/small',
         'space/1',
+        'space/2',
         'radius/s',
         'radius/m',
         'line/hair',

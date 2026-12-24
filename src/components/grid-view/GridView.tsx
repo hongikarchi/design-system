@@ -9,6 +9,8 @@ export interface GridViewProps extends HTMLAttributes<HTMLDivElement> {
   size?: 'm' | 's';
   /** A shown state of a tile, for pictures; a live tile is selected with GridViewTile's `selected`. */
   state?: 'default' | 'hover' | 'selected';
+  /** Whether the tiles have menus, for pictures (no rule reads it); a live tile's is its own `menu`. */
+  menu?: 'false' | 'true';
   /** The tiles: GridViewTiles. */
   children?: ReactNode;
 }
@@ -16,12 +18,17 @@ export interface GridViewProps extends HTMLAttributes<HTMLDivElement> {
 export function GridView({
   size = 'm',
   state = 'default',
+  menu = 'false',
   children,
   className,
   ...rest
 }: GridViewProps) {
   return (
-    <div className={cx('ui-grid-view', className)} {...dataProps({ size, state })} {...rest}>
+    <div
+      className={cx('ui-grid-view', className)}
+      {...dataProps({ size, state, menu: menu === 'true' ? menu : undefined })}
+      {...rest}
+    >
       {children}
     </div>
   );
@@ -35,6 +42,12 @@ export interface GridViewTileProps extends ButtonHTMLAttributes<HTMLButtonElemen
   selected?: boolean;
   /** A shown state of this tile, for pictures. */
   state?: 'default' | 'hover' | 'selected';
+  /** What can be done with this tile: a DropdownMenu (`align="end"`) with a Kebab of size `s` as its trigger, named for
+      the tile (`aria-label`, 배치도 메뉴). It lies on the picture's top corner, beside the tile's button and not in it, so
+      pressing it does not press the tile; the next Tab stop after the tile. With it the tile stands in a cell of its
+      own; the class, the ref and every other attribute stay the button's. For a menu that comes and goes give `false`
+      while there is none, not `undefined`: the cell stays, and the tile keeps the focus. */
+  menu?: ReactNode;
   /** The name. */
   children?: ReactNode;
 }
@@ -43,12 +56,13 @@ export function GridViewTile({
   thumbnail,
   selected,
   state = 'default',
+  menu,
   children,
   className,
   type = 'button',
   ...rest
 }: GridViewTileProps) {
-  return (
+  const tile = (
     <button
       type={type}
       className={cx('ui-grid-view__tile', className)}
@@ -59,5 +73,12 @@ export function GridViewTile({
       <span className="ui-grid-view__pic">{thumbnail}</span>
       <span className="ui-grid-view__name">{children}</span>
     </button>
+  );
+  if (menu === undefined) return tile;
+  return (
+    <div className="ui-grid-view__cell">
+      {tile}
+      {menu != null && menu !== false && <span className="ui-grid-view__menu">{menu}</span>}
+    </div>
   );
 }

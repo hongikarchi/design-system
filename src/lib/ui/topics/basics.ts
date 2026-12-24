@@ -241,6 +241,18 @@ const tableWide = [
   ['현장 사진', 48, '대기', '감리팀', '12월 27일'],
 ];
 
+/* avatar: tone and faded are written on the root only when they are not the default. picture: a plain generated sample
+   (a gable against the sky), of no person; it stands alone here, so its alternative text is the name */
+const face = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><path fill="#d4d4d8" d="M0 0h80v80H0z"/><path fill="#71717b" d="M16 80V42l24-20 24 20v38z"/><path fill="#e4e4e7" d="M34 54h12v26H34z"/></svg>')}`;
+const avatar = ({ tone, faded, ...p }: Props) =>
+  `<span ${attrs('avatar', { ...p, tone: tone === 'solid' ? tone : undefined, faded: faded === 'true' ? faded : undefined })}>${
+    p.type === 'icon'
+      ? icon('user')
+      : p.type === 'picture'
+        ? `<img class="ui-avatar__picture" src="${face}" alt="김설계">`
+        : '김'
+  }</span>`;
+
 /* a list of drawings; the second row carries the shown state. row=field: plain rows whose field fills them after its
    name; name-width=longest lets the names take the width of the longest one. has-match: what a search for 평면 matched in a title is a <mark>. */
 const list = (p: Props, rows = p.row === 'field' ? listFields : listRows) => {
@@ -1043,16 +1055,37 @@ export const basics: Topic = {
       also: ['프로필 사진', '프로필 이미지'],
       keywords: ['동그란 얼굴', '이름 첫 글자 동그라미', '사람 표시'],
       use: '사람을 작은 원으로 나타낼 때.',
-      props: { type: ['initial', 'icon'], size: ['m', 's', 'l'], status: ['none', 'online'] },
-      labels: { initial: '첫 글자', online: '접속 중' },
-      parts: { 글자: 'initial' },
+      rules: [
+        '진한 바탕은 "나"에게만 쓴다.',
+        '흐린 상태는 참여하지 않거나 이제 없는 사람에게 쓰고, 그 뜻을 곁의 글이나 대체 글에 말로 적는다.',
+        '사진 곁에 이름이 있으면 대체 글을 비우고, 사진만 있으면 이름을 대체 글로 적는다. 사진이 열리지 않을 때 보일 첫 글자도 함께 준다.',
+      ],
+      props: {
+        type: ['initial', 'icon', 'picture'],
+        size: ['m', 's', 'l'],
+        status: ['none', 'online'],
+        tone: ['neutral', 'solid'],
+        faded: ['false', 'true'],
+      },
+      labels: {
+        initial: '첫 글자',
+        picture: '사진',
+        online: '접속 중',
+        tone: '바탕',
+        solid: '진하게 (나)',
+        faded: '흐린 상태',
+      },
+      parts: { 글자: 'initial', 사진: 'picture' },
       slots: { children: 'initial' },
       tokens: [
+        'color/ground',
         'color/surface',
         'color/hover',
         'color/ink',
         'color/ink-2',
+        'color/ink-3',
         'color/line',
+        'color/line-control',
         'color/cta',
         'color/on-cta',
         'color/ok',
@@ -1063,8 +1096,7 @@ export const basics: Topic = {
         'radius/pill',
         'line/hair',
       ],
-      render: (p) =>
-        `<span ${attrs('avatar', p)}>${p.type === 'icon' ? icon('user') : '김'}</span>`,
+      render: (p) => avatar(p),
       stage: () =>
         `<span class="demo-basics-person"><span class="ui-avatar" data-status="online">김</span><span><b>김설계</b><span>건축가</span></span></span><span class="ui-avatar-group"><span class="ui-avatar" data-tone="solid">이</span><span class="ui-avatar">박</span><span class="ui-avatar ui-tabular">+3</span></span>`,
     },

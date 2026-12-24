@@ -145,12 +145,17 @@
 
 /* ===== top-tabs · 탭 =====
    Figma: Navigation / Tabs   Type=Underline|Boxed  State=Default|Hover|Focus (of the second tab)  Panel=Shown|None  Badge=False|True
+   Icon=False|True  Place=Flow|Sticky|Bar
    Underline: one control-high row on a hairline, the titles quiet at
    weight 500 and a role gap apart; the current tab is ink with a strong underline in ink over the hairline. Boxed:
    the titles in a recessed trough at the middle radius, the current one a raised surface with a
    hairline. The current tab is never a heavier weight; a title under the pointer turns ink.
    Badge=True: a tab may end with how many things are behind it, small and quiet, or with the dot of something new.
-   Panel=None: the row of tabs alone and as wide as it is, for a bar that draws its own line. */
+   Panel=None: the row of tabs alone and as wide as it is, with no line of its own.
+   Icon=True: a line icon before the title, in its colour.
+   Place: where the row alone stands. Sticky: it stays at the top of what scrolls, a row high on the page's ground, its
+   hairline from edge to edge. Bar: in a bar that draws its own line, as high as the bar, so the current tab's underline
+   lies on that line and there are not two. */
 .ui-top-tabs {
   display: flex;
   flex-direction: column;
@@ -254,6 +259,113 @@
 .ui-top-tabs[data-panel='none'][data-type='underline'] .ui-top-tabs__list {
   padding: 0;
   border-bottom: 0;
+}
+.ui-top-tabs[data-place='sticky'] {
+  position: sticky;
+  top: calc(-1 * var(--screen-pad-top));
+  z-index: 2; /* over a head that stays under it (a group's) */
+  flex: none;
+  align-self: stretch;
+  justify-content: center;
+  height: var(--_tabs-high);
+  margin-inline: calc(-1 * var(--screen-pad));
+  border-bottom: var(--line-hair) solid var(--color-line);
+  background: var(--color-ground);
+}
+.ui-top-tabs[data-place='sticky'][data-type='boxed'] {
+  padding-inline: var(--screen-pad);
+}
+/* what comes after the row stays under it: the role is written lower for it, as a sticky header put first in the screen
+   does (docs/ui.md, "Three levels of value") */
+:has(> .ui-top-tabs[data-place='sticky']) {
+  --_tabs-high: var(--size-row);
+  --_tabs-top: var(--screen-pad-top);
+}
+:has(> .ui-top-tabs[data-place='sticky'][data-type='boxed']) {
+  --_tabs-high: calc(var(--size-control) + 2 * var(--space-2));
+}
+:where(.ui-top-tabs[data-place='sticky'] ~ *) {
+  --screen-pad-top: calc(var(--_tabs-top) - var(--_tabs-high));
+}
+/* and what the focus goes back to stops under it, its ring too: the row's end is the scroller's inner margin (24 at most)
+   less the role below its edge. Only what takes the focus: a scroll margin also moves where a list that snaps comes to
+   rest */
+:where(.ui-top-tabs[data-place='sticky'] ~ *, .ui-top-tabs[data-place='sticky'] ~ * *):where(
+  a[href],
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [tabindex]
+) {
+  scroll-margin-top: calc(var(--space-5) + var(--space-1) - var(--screen-pad-top));
+}
+.ui-top-tabs[data-place='bar'][data-type='underline'] {
+  position: relative;
+  align-self: stretch;
+  /* over the bar's inner margin and its hairline */
+  margin-block: calc(-1 * var(--_top-pad, 0px)) calc(-1 * var(--_top-pad, 0px) - var(--line-hair));
+}
+.ui-top-tabs[data-place][data-type='underline'] [role='tab'] {
+  height: auto;
+  margin-bottom: 0;
+}
+.ui-top-tabs[data-place='bar'][data-type='underline'] [role='tab'] {
+  min-height: calc(var(--size-control) + 2 * var(--_top-pad, 0px));
+}
+/* where there is no room for the tabs they scroll sideways, with the table's cue (data-scrolls, tabs-row.ts) */
+.ui-top-tabs[data-place][data-type='underline'] > .ui-top-tabs__list {
+  position: relative; /* words only a screen reader gets (.ui-vh) stay inside what scrolls, and do not widen the page */
+  flex: 1 1 auto;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 1rem; /* a tab brought into view by focus clears the cues */
+  scrollbar-width: none;
+}
+.ui-top-tabs[data-place='sticky'][data-type='underline'] > .ui-top-tabs__list {
+  margin-bottom: calc(-1 * var(--line-hair));
+  padding-inline: var(--screen-pad);
+}
+.ui-top-tabs[data-place][data-type='underline'] [role='tab']:focus-visible,
+.ui-top-tabs[data-place][data-type='underline'][data-state='focus'] [role='tab']:nth-child(2) {
+  outline-offset: -0.1875rem;
+}
+.ui-top-tabs[data-place][data-type='underline'][data-scrolls~='start']::before,
+.ui-top-tabs[data-place][data-type='underline'][data-scrolls~='end']::after {
+  position: absolute;
+  inset: 0 auto var(--line-hair) 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1rem;
+  background: var(--color-ground);
+  font-size: var(--type-label);
+  color: var(--color-ink-3);
+  pointer-events: none;
+}
+.ui-top-tabs[data-place][data-type='underline'][data-scrolls~='start']::before {
+  content: '‹';
+  content: '‹' / '';
+}
+.ui-top-tabs[data-place][data-type='underline'][data-scrolls~='end']::after {
+  content: '›';
+  content: '›' / '';
+  right: 0;
+  left: auto;
+}
+/* as high as a finger: what scrolls cuts the reach ui.css gives a tab. The last one's ends with it: it is nothing to
+   scroll to */
+@media (pointer: coarse) {
+  :has(> .ui-top-tabs[data-place='sticky'][data-type='underline']) {
+    --_tabs-high: max(var(--size-row), var(--size-hit-touch));
+  }
+  .ui-top-tabs[data-place='bar'][data-type='underline'] {
+    min-height: var(--size-hit-touch);
+  }
+  .ui-top-tabs[data-place][data-type='underline'] [role='tab']:last-child::after {
+    right: 0;
+  }
 }
 .ui-top-tabs__panel {
   flex: 1;
@@ -1443,7 +1555,8 @@ dialog.ui-drawer.is-closing {
   align-items: center;
   gap: var(--space-3);
   min-width: 0;
-  padding: var(--space-3) var(--_frame-inset);
+  --_top-pad: var(--space-3); /* which tabs in the bar reach over, to its line */
+  padding: var(--_top-pad) var(--_frame-inset);
   border-bottom: var(--line-hair) solid var(--color-line);
 }
 /* the screen lays out what a page puts in it (a page has no layout code of its own): its parts stacked in a column,
@@ -1479,6 +1592,25 @@ dialog.ui-drawer.is-closing {
   --_frame-pad: 0px;
   --screen-pad-top: 0px; /* a sticky header stands over what scrolls, not in it */
   gap: 0;
+}
+/* tabs that stay there: the last part scrolls under them, not the screen, so nothing in it has to clear them; their
+   first word keeps the frame's inner margin, as a sticky header's does */
+:where(
+  .ui-app-frame[data-full-bleed='true']
+    > .ui-app-frame__screen
+    > .ui-top-tabs[data-place='sticky']
+    ~ *
+) {
+  --screen-pad-top: 0px;
+}
+.ui-app-frame[data-full-bleed='true']
+  > .ui-app-frame__screen
+  > .ui-top-tabs[data-place='sticky'][data-type='boxed'],
+.ui-app-frame[data-full-bleed='true']
+  > .ui-app-frame__screen
+  > .ui-top-tabs[data-place='sticky'][data-type='underline']
+  > .ui-top-tabs__list {
+  padding-inline: var(--_frame-inset);
 }
 /* the last part that is not one of those that float over the screen */
 .ui-app-frame[data-full-bleed='true']
@@ -1526,6 +1658,10 @@ dialog.ui-drawer.is-closing {
   min-height: var(--size-control-s);
   padding: 0;
   background: none;
+}
+/* tabs in it lie on the bar's line: its own, which is not seen here, would hold them off it */
+.ui-app-frame__top > .ui-sticky-header:has(.ui-top-tabs[data-place='bar'][data-type='underline']) {
+  border-bottom: 0;
 }
 .ui-app-frame__screen:focus-visible {
   outline-offset: -0.1875rem;
@@ -1660,7 +1796,8 @@ dialog.ui-drawer.is-closing {
 }
 .ui-app-frame[data-static] .ui-app-frame__top {
   gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
+  --_top-pad: var(--space-1);
+  padding: var(--_top-pad) var(--space-2);
 }
 .ui-app-frame[data-static] .ui-app-frame__top > .ui-back-navigation {
   zoom: var(--_k);
