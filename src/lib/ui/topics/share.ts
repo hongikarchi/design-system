@@ -604,10 +604,22 @@ UI.part('copy-link', (el) => {
     done = icon('check') + '<span class="ui-copy-link__label">복사됨</span>';
   let timer: ReturnType<typeof setTimeout> | undefined;
   if (field) {
-    on(field, 'focus', () => field.select());
+    let pressed = false,
+      tap = false;
+    on(field, 'focus', () => {
+      field.select();
+      /* a dialog that opens on it: Safari puts the caret at the start after this */
+      queueMicrotask(() => field.selectionEnd || field.select());
+    });
+    /* as in Chrome, the first tap on one that had the focus already keeps it selected; the next places the caret */
+    on(field, 'pointerdown', (e) => {
+      tap = e.pointerType === 'touch' && !pressed;
+      pressed = true;
+    });
+    on(field, 'blur', () => (pressed = false));
     /* Safari puts the caret where the press was as it ends, which undoes the selection made on focus */
     on(field, 'mousedown', () => {
-      if (field !== document.activeElement)
+      if (tap || field !== document.activeElement)
         document.addEventListener('mouseup', (up) => up.preventDefault(), { once: true });
     });
   }
