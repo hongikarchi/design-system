@@ -182,8 +182,15 @@ export function CommentBox({
       }}
       onBlur={(e: FocusEvent<HTMLDivElement>) => {
         if (!e.currentTarget.contains(e.relatedTarget)) {
-          setUsed(false);
-          setAsked(null);
+          // Safari gives a pressed button no focus: folding now would take it from under the finger
+          const pressed = e.currentTarget.querySelector<HTMLElement>(
+            '.ui-comment-box__foot :enabled:active',
+          );
+          if (pressed) pressed.focus();
+          else {
+            setUsed(false);
+            setAsked(null);
+          }
         }
         onBlur?.(e);
       }}
