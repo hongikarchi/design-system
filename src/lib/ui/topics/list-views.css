@@ -196,13 +196,13 @@
   box-shadow: 0 0 0 0.3125rem var(--color-surface);
 }
 /* it stands alone on the tile, so under a finger it takes the reach of ui.css's touch block, which leaves a kebab out:
-   up and to the right as far as the tile's corner, down and to the left over the tile, which keeps the rest */
+   out to the tile's corner first, and only what is still missing down and to the left, over the tile */
 @media (pointer: coarse) {
   .ui-grid-view__menu .ui-kebab {
     position: relative;
   }
   .ui-grid-view__menu .ui-kebab::after {
-    --_in: min(0px, calc((100% - var(--size-hit-touch)) / 2));
+    --_in: min(0px, calc(100% + 0.625rem - var(--size-hit-touch)));
     content: '';
     position: absolute;
     inset: -0.625rem -0.625rem var(--_in) var(--_in);

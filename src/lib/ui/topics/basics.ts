@@ -1280,11 +1280,10 @@ UI.part('avatar-picture', (img) => {
   const show = (broken: boolean) => {
     img.hidden = broken;
     letter.hidden = !broken;
-  };
-  if (img.alt) {
     letter.setAttribute('role', 'img');
     letter.setAttribute('aria-label', img.alt);
-  } else letter.setAttribute('aria-hidden', 'true');
+    letter.setAttribute('aria-hidden', String(!img.alt));
+  };
   on(img, 'error', () => show(true));
   on(img, 'load', () => show(false));
   /* one that failed before this ran told nobody: it is opened again */

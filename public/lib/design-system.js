@@ -2134,11 +2134,10 @@
 		const show = (broken) => {
 			img.hidden = broken;
 			letter.hidden = !broken;
-		};
-		if (img.alt) {
 			letter.setAttribute("role", "img");
 			letter.setAttribute("aria-label", img.alt);
-		} else letter.setAttribute("aria-hidden", "true");
+			letter.setAttribute("aria-hidden", String(!img.alt));
+		};
 		on$32(img, "error", () => show(true));
 		on$32(img, "load", () => show(false));
 		if (img.complete && !img.naturalWidth) img.src = img.src;
