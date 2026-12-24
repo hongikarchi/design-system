@@ -1,6 +1,6 @@
 # ADR-004 AI access follows the office rule
 
-Status: accepted, 2026-12-14. The user decided that agents reach the program through an MCP-like connection (issue #46) and set the office rule (AccountSwitch issue #175); the choices below apply that rule and depart from it nowhere.
+Status: accepted, 2026-12-14. The user decided that agents reach the program through an MCP-like connection (issue #46) and set the office rule (AccountSwitch issue #175); the choices below apply that rule and depart from it nowhere. Amended 2026-12-24 (issue #372): the connection is registered per project.
 
 ## Context
 
@@ -13,7 +13,7 @@ Status: accepted, 2026-12-14. The user decided that agents reach the program thr
 |---|---|
 | Ways in | API, MCP and a skill. No CLI for now: nobody needs the program from a terminal |
 | Transport | Streamable HTTP on `127.0.0.1`, port 47180, `Origin` checked; no sign-in |
-| Server name | `design-system`, registered for Claude Code and Codex in user scope by AccountSwitch, like the office's other connections, under its lock |
+| Server name | `design-system`, registered for Claude Code and Codex in each project that uses it, in the project's own two files (`docs/SPEC.md`, "설정"), not in user scope: the AccountSwitch repository's `docs/adr/ADR-033-mcp-servers-per-project.md`, applied to this program in its issue #237 |
 | Tools | one per API operation, listed in `docs/SPEC.md`, "API and MCP tools" |
 | Skill | `design-system`, shipped with the other skills through AccountSwitch's `setup-content` |
 | `dry_run` | required before every write into a project's folder; how is `docs/SPEC.md`, "Writing". The rule allows a `dry_run` where a program needs it; this program writes into repositories that are not its own, and the PRD promises that each change is shown before it is written |
