@@ -264,6 +264,12 @@ const groupValues: Record<string, string> = {
   '현장 사진': '126.4 MB',
   '모형 사진': '88.0 MB',
 };
+/* the mark at a row's end (has-trailing=true), read with its words */
+const groupMarks: Record<string, string> = {
+  배치도: `<span class="ui-vh"> 붙임 있음</span>${icon('paperclip')}`,
+};
+/* the line of a group with no rows (has-empty=true) */
+const groupEmpty: Record<string, string> = { 어제: '이날 연 도면이 없습니다' };
 /* row=button: each row is a button (it opens the thing; a row the caller gives a place to is an <a> instead, drawn by
    the React component). row=plain: the row is a div, and what is pressed is the button part in __action at its end,
    so no button sits inside another. fold names what the head can do (expanded is the state of one group): with
@@ -273,8 +279,11 @@ const groupValues: Record<string, string> = {
    copy. lines=two: the meta goes under the title, in the text face, up to
    two lines (the title stays one line, cut with an ellipsis). has-value: a value at the row's end, after the title
    and its meta and before the action (an amount, a size), right-aligned in tabular figures (ui-tabular) as the
-   numbers of a table are, so the values of stacked rows line up. data-has-note, data-has-value and data-fold are for
-   pictures: what is drawn decides them, and no rule reads them. */
+   numbers of a table are, so the values of stacked rows line up. has-trailing: a mark that is not pressed, last in the
+   row. has-empty: a group with no rows says so in one line. scroll=own: the list scrolls in the height its page gives
+   it, so it is a stop for Tab (not every browser lets the keyboard into a scroller whose rows are not pressed);
+   scroll=page: what it stands in scrolls, and it is no stop. The data-has-* and data-fold are for pictures: what is
+   drawn decides them, and no rule reads them. */
 const groupedList = (
   p: Props,
   data = groups,
@@ -292,6 +301,8 @@ const groupedList = (
   const notes = opt.notes || (p['has-note'] === 'true' ? groupNotes : {});
   const who = opt.who || groupWho;
   const values = opt.values || (p['has-value'] === 'true' ? groupValues : {});
+  const marks = p['has-trailing'] === 'true' ? groupMarks : {};
+  const empty = p['has-empty'] === 'true' ? groupEmpty : {};
   const row = (t: string, m: string, k: number) => {
     const meta = `<span class="ui-grouped-list__meta">${two ? `${m} · ${who[k % who.length]}` : m}</span>`;
     const text = two
@@ -300,9 +311,10 @@ const groupedList = (
     const value = values[t]
       ? `<span class="ui-grouped-list__value ui-tabular">${values[t]}</span>`
       : '';
+    const mark = marks[t] ? `<span class="ui-grouped-list__trailing">${marks[t]}</span>` : '';
     return plain
-      ? `<div class="ui-grouped-list__row">${text}${value}<span class="ui-grouped-list__action">${opt.action ? opt.action(t) : UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'more-vertical', label: `${t} 더 보기` })}</span></div>`
-      : `<button type="button" class="ui-grouped-list__row" data-pick>${text}${value}</button>`;
+      ? `<div class="ui-grouped-list__row">${text}${value}<span class="ui-grouped-list__action">${opt.action ? opt.action(t) : UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'more-vertical', label: `${t} 더 보기` })}</span>${mark}</div>`
+      : `<button type="button" class="ui-grouped-list__row" data-pick>${text}${value}${mark}</button>`;
   };
   const head = (h: string, n: number, note: string) => {
     const count =
@@ -318,10 +330,12 @@ const groupedList = (
     'has-note': data.some(([h]) => notes[h]) ? 'true' : 'false',
     'has-value': data.some(([, rows]) => rows.some(([t]) => values[t])) ? 'true' : 'false',
   };
-  return `<div ${attrs('grouped-list', drawn)} data-ui="grouped-list${plain ? '' : ' pick'}"${plain ? '' : ' data-current="true"'} tabindex="0" role="region" aria-label="최근 연 도면">${data
-    .map(([h, rows]) => {
+  const own = p.scroll !== 'page';
+  return `<div ${attrs('grouped-list', drawn)} data-ui="grouped-list${plain ? '' : ' pick'}"${plain ? '' : ' data-current="true"'}${own ? ' tabindex="0"' : ''} role="region" aria-label="최근 연 도면">${data
+    .map(([h, all]) => {
+      const rows = empty[h] ? [] : all;
       const note = notes[h] ? UI.uid('grouped-note') : '';
-      return `<section class="ui-grouped-list__group"><h3>${head(h, rows.length, note)}</h3>${note ? `<p class="ui-grouped-list__note" id="${note}">${notes[h]}</p>` : ''}<div class="ui-grouped-list__rows">${rows.map(([t, m], k) => row(t, m, k)).join('')}</div></section>`;
+      return `<section class="ui-grouped-list__group"><h3>${head(h, rows.length, note)}</h3>${note ? `<p class="ui-grouped-list__note" id="${note}">${notes[h]}</p>` : ''}<div class="ui-grouped-list__rows">${empty[h] ? `<p class="ui-grouped-list__empty">${empty[h]}</p>` : rows.map(([t, m], k) => row(t, m, k)).join('')}</div></section>`;
     })
     .join('')}</div>`;
 };
@@ -706,7 +720,8 @@ export const listViews: Topic = {
       ],
       /* which property each rule below is: a row that is not pressed row=plain (its button a ghost button of size s),
          a head that does not fold fold=false, the meta under the title lines=two, the note has-note, the value at
-         the row's end has-value */
+         the row's end has-value, the mark after it has-trailing, the line of an empty group has-empty, what scrolls
+         scroll */
       use: '긴 목록을 날짜나 종류로 묶어 보일 때. 묶음마다 머리 아래에 짧은 설명을 둘 수 있다.',
       rules: [
         '줄 끝에 따로 누를 단추가 있으면 줄 자체는 누르지 않는 줄로 하고, 그 단추는 작은 아이콘 단추나 글자 단추로 둔다.',
@@ -714,6 +729,9 @@ export const listViews: Topic = {
         '제목이나 곁글이 길거나 폭이 좁으면 곁글을 제목 아래 둘째 줄로 내린다.',
         '금액이나 크기처럼 줄마다 견줄 값은 곁글에 섞지 않고 줄 끝 값으로 둔다: 오른쪽 맞춤에 숫자 폭이 같다.',
         '누르지 않는 줄에 값을 두면 줄마다 같은 단추로 끝내야 값의 끝이 맞는다.',
+        '새 내용이 있다는 점처럼 누르지 않는 표시는 줄의 맨 끝에 둔다.',
+        '줄이 없는 묶음을 남겨 둘 때는 비어 있다는 한 줄을 적는다.',
+        '목록이 놓인 화면이 스크롤되면 스크롤을 화면으로 둔다: Tab이 목록 전체에 멈추지 않는다. 목록이 스스로 스크롤되면 그대로 둔다: 키보드로 스크롤할 자리가 있어야 한다.',
       ],
       diff: { 'list-view': '묶음 머리로 나뉜다', 'tree-view': '한 층만 묶는다' },
       props: {
@@ -724,6 +742,11 @@ export const listViews: Topic = {
         lines: ['one', 'two'],
         'has-note': ['false', 'true'],
         'has-value': ['false', 'true'],
+        'has-trailing': ['false', 'true'],
+        'has-empty': ['false', 'true'],
+        ground: ['quiet', 'page'],
+        gap: ['s', 'm'],
+        scroll: ['own', 'page'],
       },
       needs: ['basics'],
       labels: {
@@ -742,6 +765,15 @@ export const listViews: Topic = {
         two: '제목 아래',
         'has-note': '묶음 설명',
         'has-value': '줄 끝 값',
+        'has-trailing': '줄 끝 표시',
+        'has-empty': '빈 묶음 안내',
+        ground: '머리 바탕',
+        quiet: '옅은 띠',
+        'ground.page': '화면 바탕',
+        gap: '묶음 사이',
+        scroll: '스크롤',
+        own: '목록',
+        'scroll.page': '화면',
       },
       parts: {
         '묶음 머리': 'section-header',
@@ -753,11 +785,14 @@ export const listViews: Topic = {
         곁글: 'meta',
         값: 'value',
         동작: 'action',
+        '끝 표시': 'trailing',
+        '빈 묶음 안내': 'empty',
       },
-      /* slots: none; the groups come from a data prop, each with its title (which may hold a tag), note, data-* and rows
-         (a row's title, meta, link, action and data-*) */
+      /* slots: none; the groups come from a data prop, each with its title (which may hold a tag), note, the line it shows with
+         no rows, data-* and rows (a row's title, meta, link, action, trailing mark and data-*) */
       slots: {},
       tokens: [
+        'color/ground',
         'color/ground-2',
         'color/hover',
         'color/press',
@@ -770,10 +805,13 @@ export const listViews: Topic = {
         'space/1',
         'space/2',
         'space/3',
+        'space/4',
         'size/control-s',
         'size/row',
         'radius/s',
         'motion/fast',
+        'screen/pad',
+        'screen/pad-top',
       ],
       wide: true,
       render: (p) => `<div class="demo-list-views-frame">${groupedList(p)}</div>`,
@@ -789,6 +827,11 @@ export const listViews: Topic = {
             lines: 'two',
             'has-note': 'true',
             'has-value': 'true',
+            'has-trailing': 'false',
+            'has-empty': 'false',
+            ground: 'quiet',
+            gap: 's',
+            scroll: 'own',
           },
           [
             [

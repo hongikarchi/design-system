@@ -242,7 +242,7 @@ const tableWide = [
 ];
 
 /* a list of drawings; the second row carries the shown state. row=field: plain rows whose field fills them after its
-   name. has-match: what a search for 평면 matched in a title is a <mark>. */
+   name; name-width=longest lets the names take the width of the longest one. has-match: what a search for 평면 matched in a title is a <mark>. */
 const list = (p: Props, rows = p.row === 'field' ? listFields : listRows) => {
   const field = p.row === 'field';
   const plain = p.row === 'plain' || field;
@@ -566,7 +566,7 @@ export const basics: Topic = {
       en: 'List',
       also: ['목록', '리스트 아이템'],
       keywords: ['한 줄씩 쌓인 것', '줄 목록', '오른쪽 화살표가 있는 줄'],
-      use: '같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.',
+      use: '같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로 두고, 이름이 짧으면 이름 칸을 가장 긴 이름만큼(name-width=longest) 좁힌다. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.',
       props: {
         leading: ['none', 'icon', 'avatar'],
         density: ['regular', 'compact'],
@@ -574,6 +574,7 @@ export const basics: Topic = {
         row: ['button', 'plain', 'field'],
         lines: ['one', 'two'],
         'has-match': ['false', 'true'],
+        'name-width': ['fixed', 'longest'],
       },
       needs: ['form'],
       labels: {
@@ -590,6 +591,9 @@ export const basics: Topic = {
         one: '제목 옆',
         two: '제목 아래',
         'has-match': '검색어와 맞는 곳',
+        'name-width': '이름 칸 너비',
+        fixed: '정해진 너비',
+        longest: '가장 긴 이름만큼',
       },
       parts: {
         앞머리: 'leading',

@@ -34,6 +34,11 @@ export interface ListProps extends HTMLAttributes<HTMLUListElement> {
   /** Whether titles have a `<mark>` (the part a search matched), written as data-has-match, for pictures (no rule reads
       it). */
   hasMatch?: 'false' | 'true';
+  /** In a list with `row="field"`, how wide the names before the fields are. `fixed`: 30% of the row, 12rem at most.
+      `longest`: as wide as the longest name, up to 40% of the list; a longer one is cut with an ellipsis, so give its
+      field the whole name (`aria-label`). The rows then lie in shared columns: give `leadingContent` and `trailing`
+      one element each, no bare text. */
+  nameWidth?: 'fixed' | 'longest';
   /** The rows: ListItems. */
   children?: ReactNode;
 }
@@ -51,6 +56,7 @@ export function List({
   row = 'button',
   lines = 'one',
   hasMatch = 'false',
+  nameWidth = 'fixed',
   children,
   className,
   ...rest
@@ -59,7 +65,15 @@ export function List({
   return (
     <ul
       className={cx('ui-list', className)}
-      {...dataProps({ leading, density, state, row, lines, 'has-match': hasMatch })}
+      {...dataProps({
+        leading,
+        density,
+        state,
+        row,
+        lines,
+        'has-match': hasMatch,
+        'name-width': nameWidth,
+      })}
       {...rest}
     >
       <Form.Provider value={form}>{children}</Form.Provider>

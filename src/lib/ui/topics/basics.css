@@ -578,7 +578,7 @@
 }
 
 /* ===== list · 리스트 =====
-   Figma: Basics / List   Leading=None|Icon|Avatar  Density=Regular|Compact  State=Default|Hover|Selected|Disabled (of the second row)  Row=Button|Plain|Field  Lines=One|Two  Has match=False|True
+   Figma: Basics / List   Leading=None|Icon|Avatar  Density=Regular|Compact  State=Default|Hover|Selected|Disabled (of the second row)  Row=Button|Plain|Field  Lines=One|Two  Has match=False|True  Name width=Fixed|Longest
    Rounded rows a row high without rules between them, the leading mark, the title, a quiet
    meta, and what ends the row. The current row is the selected ground at the text weight: no side bar, no heavier
    title. A title that stands over a second line (Lines=Two, or a reason) is weight 500, as an item's title is.
@@ -590,7 +590,8 @@
    button sits inside another. It has no hover ground of its own, as it is not pressed. When it cannot be chosen, the
    action carries aria-disabled="true" (described by the reason) and the row is drawn unavailable from it.
    Row=Field: such rows whose field fills them (.ui-list__field) after its name, the row's title; a reason stands
-   under the field. The names take one width, so the fields of stacked rows start on one line.
+   under the field. The names take one width, so the fields of stacked rows start on one line: a fixed share of the
+   row, or with Name width=Longest that of the longest name, up to two fifths of the list. A name past it is cut.
    Has match=True: the part of a title that a search matched is a bare <mark>, drawn as the match highlight.
    Lines=Two: the meta goes under the title, inside .ui-list__text, running to two lines and cut there with an
    ellipsis, so a long meta never narrows the title.
@@ -658,6 +659,58 @@
   flex: 1;
   min-width: 0;
   padding: var(--space-1) 0;
+}
+/* Name width=Longest: the rows that have a named field share the list's columns (a subgrid); any other row lies across
+   them all. The rows' padding and gaps are columns and margins here, so where no row has a leading mark its empty column
+   takes no room. */
+.ui-list[data-row='field'][data-name-width='longest'] {
+  --_pad: var(--space-3);
+  --_gap: 0.625rem;
+  display: grid;
+  grid-template-columns:
+    var(--_pad) [leading] auto [name] fit-content(40%) [field] minmax(0, 1fr) [action] auto
+    [trailing] auto [end] var(--_pad);
+  column-gap: 0;
+}
+.ui-list[data-density='compact'][data-row='field'][data-name-width='longest'] {
+  --_pad: var(--space-2);
+  --_gap: var(--space-2);
+}
+.ui-list[data-name-width='longest'] > li {
+  grid-column: 1 / -1;
+}
+.ui-list[data-name-width='longest'] :is(li, .ui-list__row):has(.ui-list__title + .ui-list__field) {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  gap: 0;
+  padding: 0;
+}
+.ui-list[data-name-width='longest'] :has(+ .ui-list__title + .ui-list__field) {
+  grid-column: leading;
+  margin-right: var(--_gap);
+}
+.ui-list[data-name-width='longest'] .ui-list__title:has(+ .ui-list__field) {
+  grid-column: name;
+}
+.ui-list[data-name-width='longest'] .ui-list__title + .ui-list__field {
+  grid-column: field;
+  margin-left: var(--_gap);
+}
+.ui-list[data-name-width='longest'] .ui-list__title + .ui-list__field:last-child {
+  grid-column: field / end;
+}
+.ui-list[data-name-width='longest']
+  .ui-list__title
+  + .ui-list__field:has(+ :not(.ui-list__action)) {
+  grid-column: field / trailing;
+}
+.ui-list[data-name-width='longest'] .ui-list__title + .ui-list__field ~ * {
+  grid-column: trailing;
+  margin-left: var(--_gap);
+}
+.ui-list[data-name-width='longest'] .ui-list__title + .ui-list__field ~ .ui-list__action {
+  grid-column: action;
 }
 .ui-list__field > .ui-list__reason {
   display: block;
