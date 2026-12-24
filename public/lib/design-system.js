@@ -5750,36 +5750,68 @@
 	// src/lib/ui/keep-focus.ts
 	var STOPS = "a[href], button, input, select, textarea, summary, [contenteditable], [tabindex]";
 	/** Call it with the click that closes `part`, before the part goes, and call what it returns once it is gone. The focus
-	then moves to the next stop of the Tab key after the part, or the last one before it, in the dialog the part stands
-	in, if in one. It is left alone when the part did not have it, when somebody has moved it by then, and after a press
-	of the pointer (a field on a phone would bring up its keyboard). */
+	then moves to the next control after the part, or the last one before it, in the dialog the part stands in, if in
+	one. The page never scrolls for it: when that control is out of view, what follows the part has the focus instead,
+	and the Tab key goes on from there. It is left alone when the part did not have it, when somebody has moved it by
+	then, and after a press of the pointer (a field on a phone would bring up its keyboard). */
 	function keepFocus(part, by) {
 		if (by.detail || !part.contains(document.activeElement)) return () => {};
-		const room = part.closest("dialog, [role=dialog], [role=alertdialog]") ?? document;
-		const [before, after] = [[], []];
-		for (const stop of room.querySelectorAll(STOPS)) {
-			if (stop.tabIndex < 0 || part.contains(stop)) continue;
-			(part.compareDocumentPosition(stop) & Node.DOCUMENT_POSITION_FOLLOWING ? after : before).push(stop);
-		}
+		const room = part.closest("dialog, [role=dialog], [role=alertdialog]");
+		const place = document.createRange();
+		place.setStartAfter(part);
+		const follows = (el) => place.comparePoint(el, 0) > 0;
 		return () => {
 			const now = document.activeElement;
 			if (now && now !== document.body && !part.contains(now)) return;
-			for (const stop of [...after, ...before.reverse()]) {
-				stop.focus();
-				if (document.activeElement === stop) return letGo();
+			if (room && !room.isConnected) return;
+			const stops = [...(room ?? document).querySelectorAll(STOPS)].filter(isStop);
+			const before = stops.filter((el) => !follows(el)).reverse();
+			for (const stop of [...stops.filter(follows), ...before]) {
+				if (!inView(stop)) break;
+				if (takes(stop)) return letGo();
+			}
+			let at = place.startContainer;
+			for (; at && at !== room?.parentElement; at = at.parentElement) {
+				const next = [...at.children].find((el) => follows(el) && isShown(el));
+				for (const el of [next, at]) {
+					if (!el || !isShown(el) || el === document.body) continue;
+					if (el.tabIndex < 0) el.tabIndex = -1;
+					if (takes(el)) return letGo();
+				}
 			}
 		};
+	}
+	var isShown = (el) => el.checkVisibility({ visibilityProperty: true });
+	/** Whether the Tab key stops at it; of a group of radio buttons, only at the chosen one. */
+	function isStop(el) {
+		if (el.tabIndex < 0 || el.matches(":disabled") || !isShown(el)) return false;
+		if (!el.matches("[type=radio][name]:not(:checked)")) return true;
+		const { form, name } = el;
+		return !(form ?? document).querySelector(`[type=radio][name="${CSS.escape(name)}"]:checked`);
+	}
+	/** Whether its middle can be seen: not scrolled away, in the window or in a box that scrolls. */
+	function inView(el) {
+		const { x, y, width, height } = el.getBoundingClientRect();
+		const there = document.elementFromPoint(x + width / 2, y + height / 2);
+		return !!there && (el.contains(there) || !!there.closest("label")?.contains(el));
+	}
+	/** No ring on what is no control (it is not in the order of the Tab key). */
+	function takes(el) {
+		el.focus({
+			preventScroll: true,
+			...el.tabIndex < 0 && { focusVisible: false }
+		});
+		return document.activeElement === el;
 	}
 	/** Enter may still be held from the press that closed the part: it does not press what has the focus now. */
 	function letGo() {
 		const held = (e) => {
-			if (e.repeat && e.key === "Enter") e.preventDefault();
+			if (e.repeat) return e.preventDefault();
+			document.removeEventListener("keydown", held, true);
+			document.removeEventListener("keyup", held, true);
 		};
 		document.addEventListener("keydown", held, true);
-		document.addEventListener("keyup", () => document.removeEventListener("keydown", held, true), {
-			capture: true,
-			once: true
-		});
+		document.addEventListener("keyup", held, true);
 	}
 	// src/lib/ui/topics/feedback.ts
 	var { icon: icon$27, attrs: attrs$25, $: $$26, $$: $$$25, on: on$27 } = UI;

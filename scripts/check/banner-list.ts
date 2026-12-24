@@ -1,8 +1,9 @@
 // The banner, the split view's place for it and the grouped list, used with the keys: each as the React component and as
 // the same markup in a plain page, wired by UI.init.
 //   banner: closed by a key, the focus goes to the next control after it, or the last one before it, and stays in the
-//     dialog it is in; not when the page moves it itself, and not after a press of the mouse; Enter held on does not
-//     press what has it then
+//     dialog it is in; when that control is out of view the page stays where it is, and what follows the banner has
+//     it; not when the page moves it itself, and not after a press of the mouse; Enter held on does not press what has
+//     it then
 //   split-view: once every banner in its place is closed, the place takes no room; one shown again brings it back (#386)
 //   grouped-list: going back with Shift+Tab, no row stops under the head that stays, however many lines that has, in the
 //     list's own scroll and in the page's (#389)
@@ -22,6 +23,7 @@ import { AppFrame } from './src/components/app-frame/AppFrame';
 import { Banner } from './src/components/banner/Banner';
 import { Button } from './src/components/button/Button';
 import { GroupedList } from './src/components/grouped-list/GroupedList';
+import { Modal } from './src/components/modal/Modal';
 import { SplitPane, SplitView } from './src/components/split-view/SplitView';
 import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/topics';
@@ -40,6 +42,17 @@ function Moves({ late }) {
   return <><Note onDismiss={() => { setGone(true); if (!late) to.current.focus(); }} />
     <B id="next" /><button id="own" ref={to}>여기로</button></>;
 }
+/* one whose closing opens a dialog, and one whose closing makes what follows anew */
+function Asks() {
+  const [open, setOpen] = useState(false);
+  return <><Note onDismiss={() => setOpen(true)} /><B id="next" />
+    <Modal open={open} onClose={() => setOpen(false)} title="묻기"><B id="inside" /></Modal></>;
+}
+function Anew() {
+  const [n, setN] = useState(0);
+  return <><Note onDismiss={() => setN(1)} /><div key={n}><B id="next" /></div><B id="after" /></>;
+}
+const text = Array.from({ length: 80 }, (_, i) => <p key={i} id={'p' + i}>글 {i}</p>);
 const view = (banner, panes = 'two') => <div style={{ height: 600 }}>
   <SplitView panes={panes} heading="업무" banner={banner} start={<SplitPane side="start"><B id="next" /></SplitPane>}
     end={<SplitPane side="end">글</SplitPane>} /></div>;
@@ -53,7 +66,12 @@ const scenes = {
   last: <><B id="first" /><B id="before" /><Note /></>,
   stacked: <><Note /><Note /><B id="next" /></>,
   dialog: <><div role="dialog"><B id="inside" /><Note /></div><B id="next" /></>,
-  away: <Away />, moves: <Moves />, late: <Moves late />,
+  far: <><Note />{text}<B id="next" /></>,
+  'far up': <><B id="before" />{text}<div id="foot" style={{ paddingBottom: 900 }}><Note /></div></>,
+  'far, in a frame': <AppFrame style={{ height: 500 }}><Note />{text}<B id="next" /></AppFrame>,
+  radios: <><Note /><input type="radio" name="r" /><input type="radio" name="r" id="chosen" defaultChecked /><B id="next" /></>,
+  field: <><Note /><textarea id="next" /></>,
+  asks: <Asks />, anew: <Anew />, away: <Away />, moves: <Moves />, late: <Moves late />,
   one: view(<Note />), 'one pane': view(<Note />, 'one'), two: view(<><Note /><Note type="warn" /></>), words: view('알림'),
   own: list('own'), page: list('page'), more: list('own', 3),
 };
@@ -129,12 +147,14 @@ for (const html of [false, true]) {
     ['next', 'next', 'the next control that can take it has the focus'],
     ['last', 'before', 'nothing follows, so the control before it has it'],
     ['dialog', 'inside', 'it stays in the dialog'],
+    ['radios', 'chosen', 'of radio buttons the chosen one has it, as with Tab'],
     ...(html
       ? []
       : ([
           ['away', 'next', 'the same when the page takes the banner away'],
           ['moves', 'own', 'a page that moves the focus itself keeps its say'],
           ['late', 'own', 'and one that does so after its own change'],
+          ['anew', 'next', 'what follows was made anew, and has it all the same'],
         ] as const)),
   ] as const)
     for (const key of ['Enter', 'Space']) {
@@ -142,6 +162,52 @@ for (const html of [false, true]) {
       await close(key);
       await ok(async () => (await focused()) === to, `banner, ${how}, ${key}: ${what}`);
     }
+  /* the next control is out of view: nothing scrolls, and Tab goes on from where the banner was */
+  const scrolled = () =>
+    pg.evaluate<string>(
+      "[scrollY, ...[...document.querySelectorAll('#app *')].map((el) => el.scrollTop)].filter(Boolean).join()",
+    );
+  for (const [name, to, tab] of [
+    ['far', 'p0', 'next'],
+    ['far, in a frame', 'p0', 'next'],
+    ['far up', 'foot', ''],
+  ]) {
+    await show(name!);
+    await cross.focus();
+    const was = await scrolled();
+    await pg.keyboard.press('Enter');
+    await ok(
+      async () => (await focused()) === to,
+      `banner, ${how}, ${name}: what is in its place has the focus`,
+    );
+    await ok((await scrolled()) === was, `banner, ${how}, ${name}: the page stays where it was`);
+    await ok(
+      () => pg.evaluate("getComputedStyle(document.activeElement).outlineStyle === 'none'"),
+      `banner, ${how}, ${name}: with no ring around the text`,
+    );
+    if (!tab) continue;
+    await pg.keyboard.press('Tab');
+    await ok(async () => (await focused()) === tab, `banner, ${how}, ${name}: Tab goes on from it`);
+  }
+  if (!html) {
+    await show('asks');
+    await close('Enter');
+    await ok(async () => (await focused()) === 'inside', 'banner, React: its dialog has the focus');
+    await pg.keyboard.press('Escape');
+    await ok(
+      async () => (await focused()) === 'next',
+      'banner, React: the dialog closed, the control after the banner has it',
+    );
+  }
+  await show('field');
+  await close('Space');
+  await ok(async () => (await focused()) === 'next', `banner, ${how}: a field after it has it`);
+  for (let i = 0; i < 3; i++) await pg.keyboard.down('Enter');
+  await pg.keyboard.up('Enter');
+  await ok(
+    () => pg.evaluate("document.activeElement.value === '\\n\\n\\n'"),
+    `banner, ${how}: closed with Space, Enter held after it repeats`,
+  );
   await show('stacked');
   await close('Enter');
   await ok(

@@ -10,7 +10,7 @@ const signs = { info: 'info', success: 'check-circle', warn: 'alert', danger: 'x
     src/lib/ui/topics/feedback.ts. The sign follows `type`, as a tag's does; the cross hides it (its own state) and calls
     `onDismiss`. `ground` is quiet for news and success; tinted when the person must act or something failed and the
     screen would otherwise be read past, and never on several at once. With `hasAction="true"` the second line is the `action` button (`onAction`), otherwise `detail`.
-    Closed by a key, it leaves the focus on the next control after it, unless `onDismiss` moves it elsewhere. */
+    Closed by a key, it leaves the focus on what follows it (keep-focus.ts), unless `onDismiss` moves it elsewhere. */
 export interface BannerProps extends HTMLAttributes<HTMLDivElement> {
   type?: 'info' | 'success' | 'warn' | 'danger';
   /** `tinted` lays the state's palest colour under the notice. */
@@ -44,11 +44,11 @@ export function Banner({
 }: BannerProps) {
   const [hidden, setHidden] = useState(false);
   const refocus = useRef<() => void>(undefined);
-  /* on the way out, whether it hides itself or the caller takes it away; after the caller's own effects, which may move
-     the focus too */
+  /* on the way out, whether it hides itself or the caller takes it away; before the caller's own effects, so a dialog
+     opened by onDismiss finds where to give the focus back */
   useEffect(
     () => () => {
-      if (refocus.current) queueMicrotask(refocus.current);
+      refocus.current?.();
       refocus.current = undefined;
     },
     [hidden],
