@@ -16,6 +16,9 @@ export interface PageHeaderProps extends HTMLAttributes<HTMLElement> {
   /** `large`: the title larger (the headline size for `m`, the heading size for `s`), where it is the name of the
       place the screen stands in and has to lead it. */
   scale?: 'default' | 'large';
+  /** Where the actions of size `s` stand: `below`, a line of their own under the title, or `beside`, the end of the
+      title's line, a long title cut with an ellipsis. Size `m` sets them beside the title already. */
+  actionsPlace?: 'below' | 'beside';
   /** The title's heading level, where the screen's outline asks for another than the size's own (1 for `m`, 2 for
       `s`). */
   level?: 1 | 2 | 3;
@@ -35,6 +38,7 @@ export function PageHeader({
   size = 'm',
   hasLine,
   scale = 'default',
+  actionsPlace = 'below',
   level,
   marks,
   line,
@@ -48,7 +52,7 @@ export function PageHeader({
   return (
     <header
       className={cx('ui-page-header', className)}
-      {...dataProps({ size, 'has-line': lined, scale })}
+      {...dataProps({ size, 'has-line': lined, scale, 'actions-place': actionsPlace })}
       {...rest}
     >
       <div className="ui-page-header__main">

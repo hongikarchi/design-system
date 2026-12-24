@@ -979,7 +979,7 @@ dialog.ui-drawer.is-closing {
 }
 
 /* ===== page-header · 화면 머리 =====
-   Figma: Navigation / Page header   Size=M|S  Has line=True|False  Scale=Default|Large
+   Figma: Navigation / Page header   Size=M|S  Has line=True|False  Scale=Default|Large  Actions place=Below|Beside
    The head of a screen: the title at the display size, weight 600 (the screen's h1), small marks beside it (a tag, a
    code in mono), one quiet line under it; at the end of the title's line the facts (a quiet name and its value: a
    person, a date in tabular figures) and then the screen's actions. The title's block takes the room; the facts and
@@ -989,7 +989,11 @@ dialog.ui-drawer.is-closing {
    is working text (what the opened thing asks for), a step darker than the quiet line of a screen's head.
    Scale=Large: the title leads the screen as the name of the place it stands in: the headline size for Size=M, and
    for Size=S the heading size, the name of an opened thing, clearly under the screen's; the weight and everything
-   else of the sizes stay. */
+   else of the sizes stay.
+   Actions place=Beside, for Size=S: the actions stand at the end of the title's line. The title is one line, cut with
+   an ellipsis before the actions leave it, and the actions wrap among themselves once the title is down to 8rem (40%
+   of a head narrower than 20rem); the marks, the facts and the line each take the whole width under them. Size=M sets
+   its actions beside the title already. */
 .ui-page-header {
   display: flex;
   flex-wrap: wrap;
@@ -1108,6 +1112,31 @@ dialog.ui-drawer.is-closing {
 }
 .ui-page-header[data-size='s'] .ui-page-header__line {
   color: var(--color-ink-2);
+}
+/* the small head with its actions beside the title: two columns, and what is not on the title's line takes both, so
+   the heading is taken apart too */
+.ui-page-header[data-size='s'][data-actions-place='beside'] {
+  display: grid;
+  grid-template-columns: minmax(min(8rem, 40%), 1fr) auto;
+  column-gap: 0; /* the actions bring the room before them, so a title without any runs to the end */
+}
+.ui-page-header[data-size='s'][data-actions-place='beside'] > .ui-page-header__actions {
+  grid-area: 1 / 2;
+  justify-content: flex-end;
+  margin-left: var(--space-4);
+}
+.ui-page-header[data-size='s'][data-actions-place='beside'] .ui-page-header__heading {
+  display: contents;
+}
+.ui-page-header[data-size='s'][data-actions-place='beside']
+  :is(.ui-page-header__marks, .ui-page-header__facts, .ui-page-header__line) {
+  grid-column: 1 / -1;
+}
+.ui-page-header[data-size='s'][data-actions-place='beside'] .ui-page-header__title {
+  overflow-x: clip;
+  line-height: var(--size-control-s); /* centred on the small buttons beside it */
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 /* the large scale: one type step up for each size */
 .ui-page-header[data-scale='large'] .ui-page-header__title {
@@ -1799,6 +1828,12 @@ dialog.ui-drawer.is-closing {
   border: var(--line-hair) solid var(--color-line);
   border-bottom: 0;
   border-radius: var(--radius-s) var(--radius-s) 0 0;
+}
+/* the page header's sample: a screen's head over an opened thing's */
+.demo-navigation-heads {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
 }
 /* the detail panel's sample: the top of the column, cut off below */
 .demo-navigation-panel {
