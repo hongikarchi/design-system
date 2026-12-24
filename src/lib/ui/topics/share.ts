@@ -603,7 +603,14 @@ UI.part('copy-link', (el) => {
   const glyph = b.innerHTML,
     done = icon('check') + '<span class="ui-copy-link__label">복사됨</span>';
   let timer: ReturnType<typeof setTimeout> | undefined;
-  if (field) on(field, 'focus', () => field.select());
+  if (field) {
+    on(field, 'focus', () => field.select());
+    /* Safari puts the caret where the press was as it ends, which undoes the selection made on focus */
+    on(field, 'mousedown', () => {
+      if (field !== document.activeElement)
+        document.addEventListener('mouseup', (up) => up.preventDefault(), { once: true });
+    });
+  }
   on(b, 'click', () => {
     copy(el.dataset.link!).then((ok) => {
       say(ok, '링크를 복사했습니다');
