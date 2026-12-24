@@ -154,6 +154,11 @@ export function DateField({
               onChange={typed(i, seg, max)}
               onKeyDown={keys(i, seg)}
               onFocus={(e) => e.currentTarget.select()}
+              onMouseDown={(e) => {
+                // Safari puts the caret where the press was as it ends, which undoes the selection made on focus
+                if (e.currentTarget !== document.activeElement)
+                  document.addEventListener('mouseup', (up) => up.preventDefault(), { once: true });
+              }}
             />
           </Fragment>
         ))}

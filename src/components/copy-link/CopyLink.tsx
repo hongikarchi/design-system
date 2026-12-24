@@ -90,6 +90,11 @@ export function CopyLink({
         value={url.replace(/^[a-z]+:\/\//i, '')}
         aria-label="공유 링크"
         onFocus={(e) => e.currentTarget.select()}
+        onMouseDown={(e) => {
+          // Safari puts the caret where the press was as it ends, which undoes the selection made on focus
+          if (e.currentTarget !== document.activeElement)
+            document.addEventListener('mouseup', (up) => up.preventDefault(), { once: true });
+        }}
       />
       <button type="button" className="ui-copy-link__button" onClick={press}>
         {uiIcon(done ? 'check' : 'copy')}
