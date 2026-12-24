@@ -8,11 +8,11 @@
 // The catalogue and the template viewer are served: the app is built once and one `vite preview` serves it to every
 // check (served.ts, DESIGN_SYSTEM_URL); it stops when the run ends.
 // One run at a time on a PC: a second one, from any worktree, says what it waits for and starts after it (turn.ts).
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { ROOT, SHOTS } from './edge.ts';
+import { ROOT, SHOTS, SILENT } from './edge.ts';
 import * as served from './served.ts';
 import { HOLD, turn } from './turn.ts';
 
@@ -141,6 +141,40 @@ function plan(fast: boolean, only: System | undefined): [string, string[], Ok][]
 /** The longest one check may take; a check that hangs is stopped and fails, and the rest still run. */
 const LONGEST = 10 * 60_000;
 
+/** Ends a check and everything it started, and comes back when they are gone: asked for five seconds, then killed. At
+    SIGTERM a check only asks its browser to close (Playwright), and waits without end for one that hangs.
+    They are found by parent, however deep, since a browser leads a process group of its own; and kept with the time
+    they started, since one whose parent is gone has another parent, and a number set free is given out again. */
+function endAll(c: ChildProcess): void {
+  const known = new Map<string, string>();
+  const ended = c.exitCode !== null || c.signalCode !== null; // its number may be another's by now
+  for (let i = 0; i < 40; i++) {
+    const { stdout } = spawnSync('ps', ['-axo', 'pid=,ppid=,stat=,lstart='], { encoding: 'utf8' });
+    const running = [...stdout.matchAll(/^ *(\d+) +(\d+) +([^Z\s]\S*) +(.+?) *$/gm)].map(
+      ([, pid, parent, , since]) => ({ pid: pid!, parent, since: since! }),
+    );
+    const left = running.filter(
+      (p) => known.get(p.pid) === p.since || (!ended && p.pid === String(c.pid)),
+    );
+    // the loop goes on over what it adds
+    for (const one of left)
+      left.push(...running.filter((p) => p.parent === one.pid && !left.includes(p)));
+    if (!left.length) break;
+    for (const { pid, since } of left) {
+      known.set(pid, since);
+      try {
+        process.kill(Number(pid), i < 20 ? 'SIGTERM' : 'SIGKILL');
+      } catch {
+        // ended meanwhile
+      }
+    }
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250); // it also runs while this process exits
+  }
+  // what got away before this may still hold them, and the check would not count as ended
+  c.stdout?.destroy();
+  c.stderr?.destroy();
+}
+
 /** A command to its end: what it printed, and whether it ended well. The rest of this process goes on meanwhile, so a
     run waiting for its turn is answered. */
 function sh(cmd: string[]): Promise<{ out: string; status: number | null }> {
@@ -157,7 +191,7 @@ function sh(cmd: string[]): Promise<{ out: string; status: number | null }> {
   const stop = () =>
     process.platform === 'win32'
       ? void spawnSync('taskkill', ['/pid', String(c.pid), '/T', '/F'])
-      : c.kill();
+      : endAll(c);
   process.on('exit', stop);
   const timer = setTimeout(() => {
     parts.push(Buffer.from(`\nstopped after ${LONGEST / 60_000} minutes`));
@@ -189,6 +223,7 @@ async function run(checks: [string, string[], Ok][], failed: string[]): Promise<
     console.log(
       `${good ? 'ok  ' : 'FAIL'} ${name.padEnd(32)} ${((Date.now() - t) / 1000).toFixed(0).padStart(5)}s  ${tail.slice(0, 90)}`,
     );
+    for (const l of lines(out)) if (l.includes(SILENT)) console.log(`     ${l.trim()}`);
     if (!good) failed.push(name);
   }
 }
