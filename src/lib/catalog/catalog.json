@@ -639,7 +639,7 @@
             "줄 목록",
             "오른쪽 화살표가 있는 줄"
           ],
-          "use": "같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.",
+          "use": "같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.",
           "diff": {},
           "figma": {
             "component": "Basics / List",
@@ -661,11 +661,16 @@
               ],
               "Row": [
                 "Button",
-                "Plain"
+                "Plain",
+                "Field"
               ],
               "Lines": [
                 "One",
                 "Two"
+              ],
+              "Has match": [
+                "False",
+                "True"
               ]
             }
           },
@@ -689,11 +694,16 @@
               ],
               "data-row": [
                 "button",
-                "plain"
+                "plain",
+                "field"
               ],
               "data-lines": [
                 "one",
                 "two"
+              ],
+              "data-has-match": [
+                "false",
+                "true"
               ]
             }
           },
@@ -702,14 +712,17 @@
             "density": "regular",
             "state": "default",
             "row": "button",
-            "lines": "one"
+            "lines": "one",
+            "has-match": "false"
           },
           "parts": {
             "앞머리": "leading",
             "글 묶음": "text",
             "제목": "title",
+            "맞는 말": "match",
             "까닭": "reason",
             "곁글": "meta",
+            "입력 칸": "field",
             "꼬리": "trailing",
             "동작": "action"
           },
@@ -719,6 +732,7 @@
               "leading",
               "reason",
               "meta",
+              "field",
               "trailing",
               "action"
             ]
@@ -731,6 +745,7 @@
             "color/ink-2",
             "color/ink-3",
             "color/ink-4",
+            "color/warn",
             "type/small",
             "space/1",
             "space/2",
@@ -10290,6 +10305,10 @@
                 "True",
                 "False"
               ],
+              "Count": [
+                "True",
+                "False"
+              ],
               "Lines": [
                 "One",
                 "Two"
@@ -10319,6 +10338,10 @@
                 "true",
                 "false"
               ],
+              "data-count": [
+                "true",
+                "false"
+              ],
               "data-lines": [
                 "one",
                 "two"
@@ -10337,6 +10360,7 @@
             "header": "sticky",
             "row": "button",
             "fold": "true",
+            "count": "true",
             "lines": "one",
             "has-note": "false",
             "has-value": "false"

@@ -61,6 +61,9 @@ export interface GroupedListProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /** What a heading can do (a group's own `expanded` is its state). `true`: each heading is a button that closes and
       opens its group. `false`: a plain heading; every group stays open. */
   fold?: 'true' | 'false';
+  /** Whether a heading has the number of its rows at its end. `false` where the number already stands elsewhere (on a
+      filter, a tab) or says nothing. */
+  count?: 'true' | 'false';
   /** `one`: the meta beside the title. `two`: the meta under the title, in the text face, up to two lines, so a long
       meta is not cut at once and never narrows the title (the title itself stays one line). */
   lines?: 'one' | 'two';
@@ -88,6 +91,7 @@ export function GroupedList({
   header = 'sticky',
   row = 'button',
   fold = 'true',
+  count = 'true',
   lines = 'one',
   hasNote,
   hasValue,
@@ -122,6 +126,7 @@ export function GroupedList({
         header,
         row,
         fold,
+        count,
         lines,
         'has-note': hasNote ?? String(groups.some((g) => g.note != null)),
         'has-value': hasValue ?? String(groups.some((g) => g.rows.some((r) => hasIt(r.value)))),
@@ -134,7 +139,7 @@ export function GroupedList({
         const folds = fold !== 'false';
         const open = !folds || !closed.has(g.id);
         // shown as digits, read with its unit: a heading is not read as a bare number
-        const count = (
+        const countEl = count === 'true' && (
           <span className="ui-grouped-list__count">
             {uiCountWords(g.count ?? g.rows.length, countLabel)}
           </span>
@@ -152,12 +157,12 @@ export function GroupedList({
                   onClick={() => toggle(g.id)}
                 >
                   {g.title}
-                  {count}
+                  {countEl}
                 </button>
               ) : (
                 <span className="ui-grouped-list__head">
                   {g.title}
-                  {count}
+                  {countEl}
                 </span>
               )}
             </h3>

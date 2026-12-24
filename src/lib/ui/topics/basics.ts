@@ -222,6 +222,12 @@ const listWho = [
   '구조팀이 3일 전 고침, 기둥 위치를 옮기고 계단 폭을 넓힘',
   '설계팀이 지난주 고침',
 ];
+/* the rows of a list of fields: a drawing's own facts, each written in its row */
+const listFields: [string, string][] = [
+  ['이름', '1층 평면도'],
+  ['번호', 'A-101'],
+  ['축척', '1:100'],
+];
 const tableRows = [
   ['도면', 12, '완료'],
   ['모형', 3, '진행'],
@@ -235,12 +241,15 @@ const tableWide = [
   ['현장 사진', 48, '대기', '감리팀', '12월 27일'],
 ];
 
-/* a list of drawings; the second row carries the shown state */
-const list = (p: Props, rows = listRows) => {
-  const plain = p.row === 'plain';
+/* a list of drawings; the second row carries the shown state. row=field: plain rows whose field fills them after its
+   name. has-match: what a search for 평면 matched in a title is a <mark>. */
+const list = (p: Props, rows = p.row === 'field' ? listFields : listRows) => {
+  const field = p.row === 'field';
+  const plain = p.row === 'plain' || field;
   return `<ul ${attrs('list', p)}${plain ? '' : ' data-ui="pick" data-current="true"'}>${rows
     .map(([t, m], i) => {
       const off = i === 1 && p.state === 'disabled';
+      const words = p['has-match'] === 'true' ? t.replace('평면', '<mark>평면</mark>') : t;
       const lead =
         p.leading === 'icon'
           ? icon('file')
@@ -251,18 +260,20 @@ const list = (p: Props, rows = listRows) => {
       const code = `<span class="ui-mono">${m}</span>`;
       const meta = `<span class="ui-list__meta">${two ? `${code} · ${listWho[i]}` : code}</span>`;
       const why = off && plain ? UI.uid('list-why') : '';
-      const under =
-        (two ? meta : '') +
-        (off
-          ? `<span class="ui-list__reason"${why ? ` id="${why}"` : ''}>다른 사람이 고치는 중</span>`
-          : '');
+      const reason = off
+        ? `<span class="ui-list__reason"${why ? ` id="${why}"` : ''}>다른 사람이 고치는 중</span>`
+        : '';
+      const under = (two ? meta : '') + reason;
       const text = under
-        ? `<span class="ui-list__text"><span class="ui-list__title">${t}</span>${under}</span>`
-        : `<span class="ui-list__title">${t}</span>`;
-      const inner = `${lead}${text}${two ? '' : meta}`;
+        ? `<span class="ui-list__text"><span class="ui-list__title">${words}</span>${under}</span>`
+        : `<span class="ui-list__title">${words}</span>`;
+      const inner = field
+        ? `${lead}<span class="ui-list__title">${t}</span><span class="ui-list__field"><label class="ui-text-field" data-state="${off ? 'disabled' : 'default'}"><input class="ui-input" type="text" value="${m}" aria-label="${t}"${off ? ' disabled' : ''}></label>${reason}</span>`
+        : `${lead}${text}${two ? '' : meta}`;
+      const act = field ? '저장' : '연결';
       const st = i === 1 && p.state !== 'default' ? ` data-state="${p.state}"` : '';
       return plain
-        ? `<li><div class="ui-list__row"${st}>${inner}<span class="ui-list__action">${button({ variant: 'ghost', size: 's', label: '연결' }).replace('<button', `<button aria-label="${t} 연결"${why ? ` aria-disabled="true" aria-describedby="${why}"` : ''}`)}</span></div></li>`
+        ? `<li><div class="ui-list__row"${st}>${inner}<span class="ui-list__action">${button({ variant: 'ghost', size: 's', label: act }).replace('<button', `<button aria-label="${t} ${act}"${why ? ` aria-disabled="true" aria-describedby="${why}"` : ''}`)}</span></div></li>`
         : `<li><button type="button" class="ui-list__row" data-pick${st}${off ? ` aria-disabled="true"` : ''}>${inner}${icon(off ? 'lock' : 'chevron-right', 's')}</button></li>`;
     })
     .join('')}</ul>`;
@@ -555,14 +566,16 @@ export const basics: Topic = {
       en: 'List',
       also: ['목록', '리스트 아이템'],
       keywords: ['한 줄씩 쌓인 것', '줄 목록', '오른쪽 화살표가 있는 줄'],
-      use: '같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.',
+      use: '같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.',
       props: {
         leading: ['none', 'icon', 'avatar'],
         density: ['regular', 'compact'],
         state: ['default', 'hover', 'selected', 'disabled'],
-        row: ['button', 'plain'],
+        row: ['button', 'plain', 'field'],
         lines: ['one', 'two'],
+        'has-match': ['false', 'true'],
       },
+      needs: ['form'],
       labels: {
         leading: '앞머리',
         regular: '보통',
@@ -572,20 +585,27 @@ export const basics: Topic = {
         row: '줄',
         button: '누르는 줄',
         plain: '누르지 않는 줄',
+        field: '입력 칸이 있는 줄',
         lines: '곁글 자리',
         one: '제목 옆',
         two: '제목 아래',
+        'has-match': '검색어와 맞는 곳',
       },
       parts: {
         앞머리: 'leading',
         '글 묶음': 'text',
         제목: 'title',
+        '맞는 말': 'match',
         까닭: 'reason',
         곁글: 'meta',
+        '입력 칸': 'field',
         꼬리: 'trailing',
         동작: 'action',
       },
-      slots: { children: 'title', props: ['leading', 'reason', 'meta', 'trailing', 'action'] },
+      slots: {
+        children: 'title',
+        props: ['leading', 'reason', 'meta', 'field', 'trailing', 'action'],
+      },
       tokens: [
         'color/hover',
         'color/press',
@@ -594,6 +614,7 @@ export const basics: Topic = {
         'color/ink-2',
         'color/ink-3',
         'color/ink-4',
+        'color/warn',
         'type/small',
         'space/1',
         'space/2',
@@ -609,7 +630,9 @@ export const basics: Topic = {
          inside another; when that row cannot be chosen, its action is what says so (aria-disabled, described by the
          reason), since a div is not something that can be unavailable. With two lines the meta goes under the title,
          inside the text with the reason, and may be long (who changed it, when). The meta is in the text face; the
-         drawing's code in it carries ui-mono. */
+         drawing's code in it carries ui-mono. A field's row is a plain one: its title is the field's name, before it,
+         the field carries the same words as its own name (aria-label), and a reason stands under the field. The part of a title a search matched is a
+         bare <mark>. */
       render: (p) => list(p),
       /* the cell shows the rows set close, so three fit it */
       stage: (p) => list({ ...p, density: 'compact' }),
