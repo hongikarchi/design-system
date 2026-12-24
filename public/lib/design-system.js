@@ -11488,7 +11488,7 @@
 	})} aria-label="${t}: 칸 옮기기" popovertarget="${id}" aria-haspopup="menu" aria-expanded="false">${icon$20("more-vertical")}</button><div class="ui-float demo-mi-pop" id="${id}" popover role="menu" aria-label="칸" data-align="end">${lanes.map(([name], i) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="${i === c}" data-lane="${i}">${name}</button>`).join("")}</div></span>`;
 	var kanban = (p) => {
 		const hint = UI.uid("kanban-hint");
-		return `<div ${attrs$18("kanban-board", p)} data-ui="kanban"><div class="ui-kanban-board__lanes">${lanes.map(([name, cards], c) => `<section class="ui-kanban-board__lane" aria-label="${name}"><h3 class="ui-kanban-board__head">${name}<span class="ui-kanban-board__count">${cards.length}</span></h3><div class="ui-kanban-board__cards">${cards.map(([t], k) => `<div class="ui-kanban-board__card" draggable="true"${p.state === "dragging" && c === 0 && k === 0 ? " data-state=\"dragging\"" : ""}><button type="button" class="ui-kanban-board__open" draggable="false" aria-describedby="${hint}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight">${t}</button><span class="ui-kanban-board__action">${kanbanMenu(t, c)}</span></div>`).join("")}</div></section>`).join("")}</div><p class="ui-vh" id="${hint}">Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.</p><p class="ui-vh" aria-live="polite"></p></div>`;
+		return `<div ${attrs$18("kanban-board", p)} data-ui="kanban"><div class="ui-kanban-board__lanes">${lanes.map(([name, cards], c) => `<section class="ui-kanban-board__lane" aria-label="${name}"><h3 class="ui-kanban-board__head">${name}${p.count === "false" ? "" : `<span class="ui-kanban-board__count">${cards.length}</span>`}</h3><div class="ui-kanban-board__cards">${cards.map(([t], k) => `<div class="ui-kanban-board__card" draggable="true"${p.state === "dragging" && c === 0 && k === 0 ? " data-state=\"dragging\"" : ""}><button type="button" class="ui-kanban-board__open" draggable="false" aria-describedby="${hint}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight">${t}</button><span class="ui-kanban-board__action">${kanbanMenu(t, c)}</span></div>`).join("")}</div></section>`).join("")}</div><p class="ui-vh" id="${hint}">Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.</p><p class="ui-vh" aria-live="polite"></p></div>`;
 	};
 	var events = [
 		[
@@ -11879,8 +11879,22 @@
 					checklist: "끝남만이 아니라 여러 상태",
 					"status-tag": "항목 하나에 붙는 상태 표가 아니라 상태별 기둥"
 				},
-				props: { state: ["default", "dragging"] },
-				labels: { dragging: "끄는 중" },
+				props: {
+					state: ["default", "dragging"],
+					count: ["true", "false"],
+					action: ["shown", "hover"],
+					height: ["content", "fill"]
+				},
+				labels: {
+					dragging: "끄는 중",
+					count: "머리의 수",
+					action: "카드 끝 버튼",
+					shown: "늘 보이기",
+					hover: "가리키거나 초점이 갈 때만",
+					height: "높이",
+					content: "내용만큼",
+					fill: "놓인 칸의 남은 높이만큼"
+				},
 				parts: {
 					기둥: "lane",
 					머리: "lane-header",
@@ -12366,7 +12380,8 @@
 		const lanes = $$$18(".ui-kanban-board__lane", el);
 		const said = $$19(":scope > [aria-live]", el);
 		const count = () => lanes.forEach((l) => {
-			$$19(".ui-kanban-board__count", l).textContent = $$$18(".ui-kanban-board__card", l).length;
+			const n = $$19(".ui-kanban-board__count", l);
+			if (n) n.textContent = String($$$18(".ui-kanban-board__card", l).length);
 		});
 		const move = (card, lane) => {
 			$$19(".ui-kanban-board__cards", lane).append(card);

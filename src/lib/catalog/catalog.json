@@ -9938,6 +9938,18 @@
               "State": [
                 "Default",
                 "Dragging"
+              ],
+              "Count": [
+                "True",
+                "False"
+              ],
+              "Action": [
+                "Shown",
+                "Hover"
+              ],
+              "Height": [
+                "Content",
+                "Fill"
               ]
             }
           },
@@ -9947,11 +9959,26 @@
               "data-state": [
                 "default",
                 "dragging"
+              ],
+              "data-count": [
+                "true",
+                "false"
+              ],
+              "data-action": [
+                "shown",
+                "hover"
+              ],
+              "data-height": [
+                "content",
+                "fill"
               ]
             }
           },
           "defaults": {
-            "state": "default"
+            "state": "default",
+            "count": "true",
+            "action": "shown",
+            "height": "content"
           },
           "parts": {
             "기둥": "lane",
