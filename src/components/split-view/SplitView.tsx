@@ -18,8 +18,14 @@ import { cx, dataProps } from '../../lib/ui/react';
     moved with the arrow keys; Home is the pane's own width, End its widest.
     On a phone one pane is seen at a time, the one `show` names; the page puts a BackNavigation in it.
     It fills what holds it: put alone in an AppFrame's screen it runs to the edges and the screen holds still.
+    With `panes="one"` it is the same frame on a screen that is not divided (a board over the whole width, a screen
+    with nothing in it yet): the same bar over the one pane `start`, so the bar stays where it is when a screen is
+    divided and when it is not.
     Registry: `split-view` in src/lib/ui/topics/layout.ts. */
 export interface SplitViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+  /** How many panes there are: `two` (the default), or `one`, where `start` takes the whole width, `end` is not drawn
+      and what is said of two panes (`narrow`, `resizable`, `show` and the widths) does nothing. */
+  panes?: 'two' | 'one';
   /** Which pane is the narrow one. */
   narrow?: 'start' | 'end' | 'none';
   /** Whether the bar between the panes is moved. Not with `narrow="none"`. */
@@ -40,7 +46,9 @@ export interface SplitViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   onWidthChange?: (width: number) => void;
   /** What a screen reader calls the bar between the panes. */
   dividerLabel?: string;
-  /** The bar over both panes: what the screen is, its tabs (TopTabs with `panel="none"`) and its buttons (size `s`). */
+  /** What stands in the bar before the name: a logo, an icon-only Button (size `s`) that opens a list. */
+  leading?: ReactNode;
+  /** The bar over the panes: what the screen is, its tabs (TopTabs with `panel="none"`) and its buttons (size `s`). */
   heading?: ReactNode;
   headingLevel?: 1 | 2 | 3;
   tabs?: ReactNode;
@@ -50,7 +58,12 @@ export interface SplitViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
   end?: ReactNode;
 }
 
+/** Whether a slot was filled: `undefined`, `null`, a boolean and `''` count as not given, as in AppFrame. */
+const given = (node: ReactNode): boolean =>
+  node != null && typeof node !== 'boolean' && node !== '';
+
 export function SplitView({
+  panes = 'two',
   narrow = 'start',
   resizable = 'false',
   form = 'auto',
@@ -61,6 +74,7 @@ export function SplitView({
   otherLeast = 384,
   onWidthChange,
   dividerLabel = '두 칸의 너비',
+  leading,
   heading,
   headingLevel = 2,
   tabs,
@@ -75,7 +89,8 @@ export function SplitView({
   const bar = useRef<HTMLSpanElement>(null);
   const [asked, setAsked] = useState({ width, from: width });
   if (asked.from !== width) setAsked({ width, from: width });
-  const moves = resizable === 'true' && narrow !== 'none';
+  const one = panes === 'one';
+  const moves = resizable === 'true' && narrow !== 'none' && !one;
   const at = Math.round(Math.max(least, Math.min(most, asked.width)));
 
   // the listeners are put on once; they read what is true now
@@ -108,12 +123,12 @@ export function SplitView({
     });
   }, [moves, narrow]);
 
-  const barred = heading != null || tabs != null || actions != null;
+  const barred = given(leading) || heading != null || tabs != null || actions != null;
   return (
     <div
       ref={root}
       className={cx('ui-split-view', className)}
-      {...dataProps({ narrow, resizable, form, show })}
+      {...dataProps({ panes, narrow, resizable, form, show })}
       style={
         {
           '--_width': `${at}px`,
@@ -126,6 +141,7 @@ export function SplitView({
     >
       {barred && (
         <header className="ui-split-view__bar">
+          {given(leading) && <div className="ui-split-view__leading">{leading}</div>}
           {heading != null &&
             createElement(`h${headingLevel}`, { className: 'ui-split-view__heading' }, heading)}
           {tabs != null && <div className="ui-split-view__tabs">{tabs}</div>}
@@ -146,7 +162,7 @@ export function SplitView({
           aria-valuenow={at}
         />
       )}
-      {end}
+      {!one && end}
     </div>
   );
 }
@@ -157,14 +173,30 @@ export interface SplitPaneProps extends HTMLAttributes<HTMLElement> {
   side: 'start' | 'end';
   /** Stays at the top: the pane's name, a search field, a BackNavigation on a phone. */
   head?: ReactNode;
+  /** At the end of the head: the menu of what the pane shows, a DropdownMenu (`align="end"`) with a Kebab of size `s` as
+      its trigger. A head that is a PageHeader has a place of its own for it (`actions`). */
+  menu?: ReactNode;
   /** Stays at the bottom: a CommentBox, buttons. */
   foot?: ReactNode;
 }
 
-export function SplitPane({ side, head, foot, children, className, ...rest }: SplitPaneProps) {
+export function SplitPane({
+  side,
+  head,
+  menu,
+  foot,
+  children,
+  className,
+  ...rest
+}: SplitPaneProps) {
   return (
     <section className={cx('ui-split-view__pane', className)} data-side={side} {...rest}>
-      {head != null && <header className="ui-split-view__head">{head}</header>}
+      {(head != null || given(menu)) && (
+        <header className="ui-split-view__head">
+          {head}
+          {given(menu) && <div className="ui-split-view__menu">{menu}</div>}
+        </header>
+      )}
       <div className="ui-split-view__body">{children}</div>
       {foot != null && <footer className="ui-split-view__foot">{foot}</footer>}
     </section>

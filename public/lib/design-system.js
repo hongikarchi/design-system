@@ -11488,7 +11488,7 @@
 	})} aria-label="${t}: 칸 옮기기" popovertarget="${id}" aria-haspopup="menu" aria-expanded="false">${icon$20("more-vertical")}</button><div class="ui-float demo-mi-pop" id="${id}" popover role="menu" aria-label="칸" data-align="end">${lanes.map(([name], i) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="${i === c}" data-lane="${i}">${name}</button>`).join("")}</div></span>`;
 	var kanban = (p) => {
 		const hint = UI.uid("kanban-hint");
-		return `<div ${attrs$18("kanban-board", p)} data-ui="kanban"><div class="ui-kanban-board__lanes">${lanes.map(([name, cards], c) => `<section class="ui-kanban-board__lane" aria-label="${name}"><h3 class="ui-kanban-board__head">${name}<span class="ui-kanban-board__count">${cards.length}</span></h3><div class="ui-kanban-board__cards">${cards.map(([t], k) => `<div class="ui-kanban-board__card" draggable="true"${p.state === "dragging" && c === 0 && k === 0 ? " data-state=\"dragging\"" : ""}><button type="button" class="ui-kanban-board__open" draggable="false" aria-describedby="${hint}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight">${t}</button><span class="ui-kanban-board__action">${kanbanMenu(t, c)}</span></div>`).join("")}</div></section>`).join("")}</div><p class="ui-vh" id="${hint}">Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.</p><p class="ui-vh" aria-live="polite"></p></div>`;
+		return `<div ${attrs$18("kanban-board", p)} data-ui="kanban"><div class="ui-kanban-board__lanes">${lanes.map(([name, cards], c) => `<section class="ui-kanban-board__lane" aria-label="${name}"><h3 class="ui-kanban-board__head">${name}${p.count === "false" ? "" : `<span class="ui-kanban-board__count">${cards.length}</span>`}</h3><div class="ui-kanban-board__cards">${cards.map(([t], k) => `<div class="ui-kanban-board__card" draggable="true"${p.state === "dragging" && c === 0 && k === 0 ? " data-state=\"dragging\"" : ""}><button type="button" class="ui-kanban-board__open" draggable="false" aria-describedby="${hint}" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight">${t}</button><span class="ui-kanban-board__action">${kanbanMenu(t, c)}</span></div>`).join("")}</div></section>`).join("")}</div><p class="ui-vh" id="${hint}">Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.</p><p class="ui-vh" aria-live="polite"></p></div>`;
 	};
 	var events = [
 		[
@@ -11879,8 +11879,22 @@
 					checklist: "끝남만이 아니라 여러 상태",
 					"status-tag": "항목 하나에 붙는 상태 표가 아니라 상태별 기둥"
 				},
-				props: { state: ["default", "dragging"] },
-				labels: { dragging: "끄는 중" },
+				props: {
+					state: ["default", "dragging"],
+					count: ["true", "false"],
+					action: ["shown", "hover"],
+					height: ["content", "fill"]
+				},
+				labels: {
+					dragging: "끄는 중",
+					count: "머리의 수",
+					action: "카드 끝 버튼",
+					shown: "늘 보이기",
+					hover: "가리키거나 초점이 갈 때만",
+					height: "높이",
+					content: "내용만큼",
+					fill: "놓인 칸의 남은 높이만큼"
+				},
 				parts: {
 					기둥: "lane",
 					머리: "lane-header",
@@ -12366,7 +12380,8 @@
 		const lanes = $$$18(".ui-kanban-board__lane", el);
 		const said = $$19(":scope > [aria-live]", el);
 		const count = () => lanes.forEach((l) => {
-			$$19(".ui-kanban-board__count", l).textContent = $$$18(".ui-kanban-board__card", l).length;
+			const n = $$19(".ui-kanban-board__count", l);
+			if (n) n.textContent = String($$$18(".ui-kanban-board__card", l).length);
 		});
 		const move = (card, lane) => {
 			$$19(".ui-kanban-board__cards", lane).append(card);
@@ -15896,12 +15911,19 @@
     </span>`;
 	};
 	var splitRow = (name, when) => `<li class="ui-list__row"><span class="ui-list__title">${name}</span><span class="ui-list__meta">${when}</span></li>`;
-	var splitView = (p) => {
-		const moves = p.resizable === "true" && p.narrow !== "none";
+	var paneMenu = (id = UI.uid("split-menu")) => `<span data-ui="mi-pop"><button type="button" ${attrs$13("kebab", {
+		size: "s",
+		state: "default"
+	})} aria-label="1층 평면도 더 보기" popovertarget="${id}" aria-haspopup="menu" aria-expanded="false">${icon$15("more-vertical")}</button><div class="ui-float demo-mi-pop" id="${id}" popover role="menu" aria-label="1층 평면도" data-align="end"><button type="button" class="ui-opt" role="menuitem">${icon$15("edit")}이름 바꾸기</button><button type="button" class="ui-opt" role="menuitem">${icon$15("download")}내려받기</button></div></span>`;
+	var splitView = (p, menu = "") => {
+		const one = p.panes === "one";
+		const moves = p.resizable === "true" && p.narrow !== "none" && !one;
 		const list = `<ul class="ui-list" data-density="compact" data-row="plain">${splitRow("1층 평면도", "2일")}${splitRow("2층 평면도", "3일")}${splitRow("배치도", "5일")}</ul>`;
-		const pane = (side, head, body) => `<section class="ui-split-view__pane" data-side="${side}" aria-label="${head}"><header class="ui-split-view__head"><b>${head}</b></header><div class="ui-split-view__body">${body}</div></section>`;
+		const pane = (side, head, body, menu = "") => `<section class="ui-split-view__pane" data-side="${side}" aria-label="${head}"><header class="ui-split-view__head"><b>${head}</b>${menu ? `<div class="ui-split-view__menu">${menu}</div>` : ""}</header><div class="ui-split-view__body">${body}</div></section>`;
 		const narrow = p.narrow === "end";
-		return `<div ${attrs$13("split-view", p)} data-ui="split-view" data-static style="--_width:128px;--_least:96px;--_other:96px"><header class="ui-split-view__bar"><h3 class="ui-split-view__heading">도면</h3></header>${narrow ? pane("start", "1층 평면도", pic$5("plan")) : pane("start", "목록", list)}${moves ? "<span class=\"ui-split-view__divider\" role=\"separator\" tabindex=\"0\" aria-orientation=\"vertical\" aria-label=\"두 칸의 너비\" aria-valuemin=\"96\" aria-valuemax=\"200\" aria-valuenow=\"128\"></span>" : ""}${narrow ? pane("end", "목록", list) : pane("end", "1층 평면도", pic$5("plan"))}</div>`;
+		const root = `<div ${attrs$13("split-view", p)} data-ui="split-view" data-static style="--_width:128px;--_least:96px;--_other:96px"><header class="ui-split-view__bar">`;
+		if (one) return `${root}<div class="ui-split-view__leading">${icon$15("layers")}</div><h3 class="ui-split-view__heading">도면</h3></header>${pane("start", "1층 평면도", pic$5("plan"), menu)}</div>`;
+		return `${root}<h3 class="ui-split-view__heading">도면</h3></header>${narrow ? pane("start", "1층 평면도", pic$5("plan")) : pane("start", "목록", list)}${moves ? "<span class=\"ui-split-view__divider\" role=\"separator\" tabindex=\"0\" aria-orientation=\"vertical\" aria-label=\"두 칸의 너비\" aria-valuemin=\"96\" aria-valuemax=\"200\" aria-valuenow=\"128\"></span>" : ""}${narrow ? pane("end", "목록", list) : pane("end", "1층 평면도", pic$5("plan"), menu)}</div>`;
 	};
 	var COLS$1 = {
 		"1-1": "1 : 1",
@@ -16157,13 +16179,14 @@
 					"둘을 나란히 견줌",
 					"칸마다 따로 스크롤"
 				],
-				use: "넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때.",
+				use: "넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때. 나누지 않은 화면(전체 너비 보드, 빈 화면)에 같은 위 막대를 둘 때는 칸을 하나로 한다(panes=one).",
 				diff: {
 					"master-detail": "칸의 너비, 머리와 발, 위의 한 줄까지 갖춘 틀",
 					"sidebar-layout": "옆 칸이 메뉴가 아니라 내용이다",
 					"app-frame": "창 전체가 아니라 본문 안을 나눈다"
 				},
 				props: {
+					panes: ["two", "one"],
 					narrow: [
 						"start",
 						"end",
@@ -16178,6 +16201,9 @@
 					show: ["start", "end"]
 				},
 				labels: {
+					panes: "칸 수",
+					two: "둘",
+					one: "하나 (나누지 않은 화면)",
 					narrow: "좁은 칸",
 					start: "왼쪽",
 					end: "오른쪽",
@@ -16191,13 +16217,16 @@
 				},
 				parts: {
 					"위의 한 줄": "bar",
+					"이름 앞자리": "leading",
 					"왼쪽 칸": "start-pane",
 					"나눔 막대": "divider",
 					"오른쪽 칸": "end-pane",
 					"칸의 머리": "head",
+					"칸의 메뉴": "menu",
 					"칸의 발": "foot"
 				},
 				slots: { props: [
+					"leading",
 					"heading",
 					"tabs",
 					"actions",
@@ -16215,6 +16244,7 @@
 					"space/4",
 					"space/5",
 					"size/control",
+					"size/hit-touch",
 					"radius/s",
 					"line/hair",
 					"motion/fast"
@@ -16222,11 +16252,12 @@
 				wide: true,
 				render: (p) => splitView(p),
 				stage: () => splitView({
+					panes: "two",
 					narrow: "start",
 					resizable: "true",
 					form: "pc",
 					show: "start"
-				})
+				}, paneMenu())
 			},
 			{
 				id: "master-detail",

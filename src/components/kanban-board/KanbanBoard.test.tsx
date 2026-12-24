@@ -90,6 +90,12 @@ test('a controlled board draws the lanes it is given', () => {
   expect(html).not.toContain('배치 수정');
 });
 
+test('count="false" leaves a lane\'s head its name alone', () => {
+  const html = renderToStaticMarkup(sample({ count: 'false' }));
+  expect(html).toContain('<h3 class="ui-kanban-board__head">할 일</h3>');
+  expect(html).not.toContain('ui-kanban-board__count');
+});
+
 test('each card is described by the hint the board writes', () => {
   const html = renderToStaticMarkup(sample({}));
   const id = /<p class="ui-vh" id="([^"]+)">/.exec(html)![1]!;
