@@ -11,6 +11,8 @@ import { cx, dataProps } from '../../lib/ui/react';
     puts the list or the detail into the screen, with a BackNavigation first in the top bar a level down). `auto`
     switches between them at `--screen-pc-from`, in CSS alone. On a phone the frame keeps clear of the notch and the
     rounded corners when the page's viewport meta has `viewport-fit=cover`.
+    What stays in view while the screen scrolls (the head of a group) is placed by the roles `--screen-pad-top` and
+    `--screen-pad` (docs/ui.md, "Three levels of value").
     With `skipLink="true"` a link is the first thing in the frame, so the first thing the keyboard reaches; it is not
     seen until then, and pressing it moves the focus to the screen (`main`), past the rail, the side column and the
     top bar. Off by default: a frame without it is drawn exactly as before.
@@ -23,6 +25,10 @@ export interface AppFrameProps extends HTMLAttributes<HTMLDivElement> {
   /** An icon rail at the far left, filled with `railContent` (a TabBar with `side="left"`): `--screen-rail` wide, wider
       for a rail with names (`labels="true"`). PC form only. */
   rail?: 'false' | 'true';
+  /** A screen that fills the frame to its edges (a board, a map, a column that scrolls by itself): no inner margin, no
+      gap, and the screen holds still. What stands last in it takes the height that is left and scrolls; what floats
+      over the screen (a dialog, a toast) may be written after it. */
+  fullBleed?: 'false' | 'true';
   /** The side column (`--screen-side` wide): the places of the program, a nav. PC form only. Not drawn when not given;
       the screen then takes its room. */
   side?: ReactNode;
@@ -56,6 +62,7 @@ export function AppFrame({
   form = 'pc',
   aside = 'none',
   rail = 'false',
+  fullBleed = 'false',
   side,
   topBar,
   asideContent,
@@ -76,6 +83,7 @@ export function AppFrame({
     <div
       className={cx('ui-app-frame', className)}
       {...dataProps({ form, aside, rail })}
+      {...(fullBleed === 'true' ? { 'data-full-bleed': 'true' } : {})}
       {...(skip ? { 'data-skip-link': 'true' } : {})}
       {...rest}
     >

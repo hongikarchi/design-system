@@ -44,6 +44,25 @@ test('the heading comes first and the foot last, each only when given', () => {
   );
 });
 
+test('a banner stands over the column and a kicker between the logo and the heading, each only when given', () => {
+  expect(
+    renderToStaticMarkup(
+      <SingleColumnFrame banner="연결 없음" logo="표시" kicker="프로젝트 초대" heading="도서관">
+        칸
+      </SingleColumnFrame>,
+    ),
+  ).toBe(
+    '<div class="ui-single-column-frame" data-form="pc"><div class="ui-single-column-frame__banner">연결 없음</div><main class="ui-single-column-frame__column"><div class="ui-single-column-frame__logo">표시</div><p class="ui-single-column-frame__kicker">프로젝트 초대</p><h1 class="ui-single-column-frame__heading">도서관</h1>칸</main></div>',
+  );
+  expect(
+    renderToStaticMarkup(
+      <SingleColumnFrame banner={false} kicker="">
+        칸
+      </SingleColumnFrame>,
+    ),
+  ).not.toMatch(/__banner|__kicker/);
+});
+
 // A media query cannot read a role, so login.css writes --screen-pc-from in rem; this holds the two together.
 test('the auto form switches at --screen-pc-from', () => {
   const role = /--screen-pc-from:\s*var\((--raw-[\w-]+)\)/.exec(values)?.[1];

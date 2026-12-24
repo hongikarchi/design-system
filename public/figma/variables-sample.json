@@ -98,5 +98,7 @@
   "screen/column": "360",
   "screen/phone": "390",
   "screen/pc": "1440",
-  "screen/pc-from": "1024"
+  "screen/pc-from": "1024",
+  "screen/pad": "0",
+  "screen/pad-top": "0"
 }

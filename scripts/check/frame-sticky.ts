@@ -2,6 +2,10 @@
 // and after the screen scrolls, and the next part follows it a role gap (--space-4) below. Measured on a live frame
 // (no data-static) mounted over the served catalogue, which loads the real stylesheets, in the PC form at 1440 and the
 // phone form (auto) at 390, with and without a top bar.
+// Then what a page places by the roles --screen-pad-top and --screen-pad, in every part that writes them: a row pulled
+// over the inner margin and stuck lies on the scroller's edges, at its sides and, scrolled, at its top, or right under
+// the head that already stays there. And a full-bleed screen: it holds still, and what is last in it, whatever floats
+// after it, reaches the screen's edges and scrolls; on a window too low for what stands above it, the screen scrolls.
 //   node scripts/check/frame-sticky.ts
 import path from 'node:path';
 import { SHOTS, launch } from './edge.ts';
@@ -36,6 +40,101 @@ const measure = `(() => {
   const after = at();
   screen.scrollTop = 0;
   return { before, after, follow, gap };
+})()`;
+
+const row =
+  '<div data-stay style="position: sticky; top: calc(-1 * var(--screen-pad-top)); margin-inline: calc(-1 * var(--screen-pad))">머리</div>' +
+  '<div>줄</div>'.repeat(80);
+const panel = (rest: string): string =>
+  `<section class="ui-detail-panel"${rest}<div class="ui-detail-panel__body"><div>${row}</div></div></section>`;
+const pinned = panel(' data-foot="pinned">');
+const panelHead = '<header class="ui-detail-panel__head">어디</header>';
+const header =
+  '<header class="ui-sticky-header"><b class="ui-sticky-header__title">제목</b></header>';
+const split = (body: string): string =>
+  `<div class="ui-split-view" data-panes="one" data-form="auto"><section class="ui-split-view__pane" data-side="start"><div class="ui-split-view__body">${body}</div></section></div>`;
+const floats =
+  '<div class="ui-modal ui-layer" role="dialog">창</div><div class="ui-modal__scrim"></div><p class="ui-vh">알림</p>';
+interface Place {
+  name: string;
+  /** what stands in the screen */
+  screen: string;
+  /** the part that scrolls */
+  scroller: string;
+  /** what already stays at its top */
+  under?: string;
+  bleed?: boolean;
+  /** the columns beside the screen are not shown in the phone form */
+  pcOnly?: boolean;
+}
+const screenPart = '.ui-app-frame__screen';
+const places: Place[] = [
+  { name: 'the screen', screen: `<div>${row}</div>`, scroller: screenPart },
+  {
+    name: 'the screen under a sticky header',
+    screen: `${header}<div>${row}</div>`,
+    scroller: screenPart,
+    under: '.ui-sticky-header',
+  },
+  {
+    name: 'the side column',
+    screen: `</main><nav class="ui-app-frame__side"><div>${row}</div></nav><main>`,
+    scroller: '.ui-app-frame__side',
+    pcOnly: true,
+  },
+  {
+    name: 'the aside',
+    screen: `</main><aside class="ui-app-frame__aside"><div>${row}</div></aside><main>`,
+    scroller: '.ui-app-frame__aside',
+    pcOnly: true,
+  },
+  { name: 'a pane', screen: split(`<div>${row}</div>`), scroller: '.ui-split-view__body' },
+  { name: 'a detail panel', screen: panel('>'), scroller: screenPart },
+  {
+    name: 'a detail panel under its head',
+    screen: panel(`>${panelHead}`),
+    scroller: screenPart,
+    under: '.ui-detail-panel__head',
+  },
+  { name: 'a pinned detail panel', screen: pinned, scroller: '.ui-detail-panel__body' },
+  { name: 'a pinned panel in a pane', screen: split(pinned), scroller: '.ui-detail-panel__body' },
+  {
+    name: 'a full-bleed screen',
+    screen: `${header}<div data-last>${row}</div>`,
+    scroller: '[data-last]',
+    bleed: true,
+  },
+  {
+    name: 'a full-bleed screen under a dialog',
+    screen: `<b>이름</b><div data-last>${row}</div>${floats}`,
+    scroller: '[data-last]',
+    bleed: true,
+  },
+];
+const place = (form: string, screen: string, bleed = false): string => `(() => {
+  document.querySelector('#probe-frame')?.remove();
+  const host = document.createElement('div');
+  host.id = 'probe-frame';
+  host.style.cssText = 'position: fixed; inset: 0; z-index: 9999';
+  host.innerHTML = ${JSON.stringify(`<div class="ui-app-frame" data-form="${form}" data-aside="none" data-rail="false"${bleed ? ' data-full-bleed="true"' : ''}><main class="ui-app-frame__screen">${screen}</main></div>`)};
+  document.body.append(host);
+})()`;
+const stays = (scroller: string, under?: string): string => `(() => {
+  const screen = document.querySelector('#probe-frame .ui-app-frame__screen');
+  const box = document.querySelector('#probe-frame ${scroller}');
+  const head = box.querySelector('[data-stay]');
+  const s = screen.getBoundingClientRect(), b = box.getBoundingClientRect();
+  box.scrollTop = 300;
+  const h = head.getBoundingClientRect();
+  const from = ${under ? `document.querySelector('#probe-frame ${under}').getBoundingClientRect().bottom` : 'b.top + box.clientTop'};
+  return {
+    scrolled: box.scrollTop,
+    top: Math.round(h.top - from),
+    left: Math.round(h.left - b.left - box.clientLeft),
+    right: Math.round(b.left + box.clientLeft + box.clientWidth - h.right),
+    screenHolds: screen === box || screen.scrollHeight === screen.clientHeight,
+    toEdges: Math.round(b.left - s.left) === 0 && Math.round(s.right - b.right) === 0 && Math.round(s.bottom - b.bottom) === 0,
+  };
 })()`;
 
 const b = await launch();
@@ -74,6 +173,40 @@ for (const [w, h, form] of [
       path: path.join(SHOTS, `frame-sticky_${w}_${top ? 'top' : 'no-top'}.png`),
     });
   }
+  for (const { name, screen, scroller, under, bleed, pcOnly } of places) {
+    if (pcOnly && form !== 'pc') continue;
+    await pg.evaluate(place(form, screen, bleed));
+    await settled(pg);
+    const r = (await pg.evaluate(stays(scroller, under))) as {
+      scrolled: number;
+      top: number;
+      left: number;
+      right: number;
+      screenHolds: boolean;
+      toEdges: boolean;
+    };
+    const label = `${w} ${form} in ${name}`;
+    console.log(`${label}: ${JSON.stringify(r)}`);
+    if (r.scrolled !== 300) bad.push(`${label}: it does not scroll`);
+    if (r.top || r.left || r.right)
+      bad.push(`${label}: the row stays ${r.top} / ${r.left} / ${r.right} off its edges`);
+    if (!r.screenHolds) bad.push(`${label}: the screen scrolls as well`);
+    if (bleed && !r.toEdges) bad.push(`${label}: what scrolls does not reach the screen's edges`);
+  }
+  const low = `<div style="height: ${h}px">위</div><div data-last>${row}</div>`;
+  await pg.evaluate(place(form, low, true));
+  await settled(pg);
+  const last = (await pg.evaluate(`(() => {
+    const screen = document.querySelector('#probe-frame ${screenPart}');
+    screen.scrollTop = screen.scrollHeight;
+    const s = screen.getBoundingClientRect(), l = screen.querySelector('[data-last]').getBoundingClientRect();
+    return { height: Math.round(l.height), below: Math.round(l.bottom - s.bottom) };
+  })()`)) as { height: number; below: number };
+  console.log(`${w} ${form} full-bleed, no room left: ${JSON.stringify(last)}`);
+  if (last.height < 100 || last.below)
+    bad.push(
+      `${w} ${form}: a full-bleed screen without room left does not scroll to its last part`,
+    );
   await pg.close();
 }
 await b.close();

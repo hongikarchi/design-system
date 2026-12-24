@@ -182,18 +182,18 @@ const back = (p: Props, more = '') =>
    skip-link: a link that is the first thing in the frame and takes the focus to the screen (the part app-frame, below;
    without script its address still goes there). The screen is then named by an id and can take the focus
    (tabindex="-1"). data-skip-link is written only when the link is there, so a frame drawn before the property
-   keeps its markup to the letter. */
+   keeps its markup to the letter; data-full-bleed the same. */
 const framePlaces = ['개요', '값', '부품', '활동'];
 const skipWords = '본문으로 건너뛰기';
 const appFrame = (p: Props, live = false) => {
-  const { 'skip-link': skipLink, ...v } = p;
+  const { 'skip-link': skipLink, 'full-bleed': fullBleed, ...v } = p;
   const skip = skipLink === 'true';
   const screen = skip ? UI.uid('screen') : '';
   const parts = [skip ? 'app-frame' : '', live ? 'navigation-frame' : ''].filter(Boolean).join(' ');
-  return `<div ${attrs('app-frame', v)}${skip ? ' data-skip-link="true"' : ''} data-static${parts ? ` data-ui="${parts}"` : ''}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ''}${p.rail === 'true' ? `<div class="ui-app-frame__rail">${tabBar({ labels: 'false', badge: 'false', side: 'left' })}</div>` : ''}
+  return `<div ${attrs('app-frame', v)}${fullBleed === 'true' ? ' data-full-bleed="true"' : ''}${skip ? ' data-skip-link="true"' : ''} data-static${parts ? ` data-ui="${parts}"` : ''}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ''}${p.rail === 'true' ? `<div class="ui-app-frame__rail">${tabBar({ labels: 'false', badge: 'false', side: 'left' })}</div>` : ''}
     <nav class="ui-app-frame__side" aria-label="곳" data-ui="pick">${framePlaces.map((t, i) => `<button type="button" class="ui-opt" data-pick${i === 1 ? ' aria-current="page"' : ''}>${t}</button>`).join('')}</nav>
     <header class="ui-app-frame__top">${p.form === 'phone' ? back({ type: 'arrow', state: 'default' }) : ''}<b>${framePlaces[1]}</b></header>
-    <main class="ui-app-frame__screen"${skip ? ` id="${screen}" tabindex="-1"` : ''}><i class="demo-lines"></i></main>${p.aside === 'right' ? '<aside class="ui-app-frame__aside" aria-label="자세히"><i class="demo-lines"></i></aside>' : ''}${p.form === 'pc' ? '' : `<div class="ui-app-frame__tab-bar">${tabBar({ labels: 'true', badge: 'false', side: 'bottom' })}</div>`}
+    <main class="ui-app-frame__screen"${skip ? ` id="${screen}" tabindex="-1"` : ''}>${fullBleed === 'true' ? '<div class="demo-navigation-lanes"><i></i><i></i><i></i></div>' : '<i class="demo-lines"></i>'}</main>${p.aside === 'right' ? '<aside class="ui-app-frame__aside" aria-label="자세히"><i class="demo-lines"></i></aside>' : ''}${p.form === 'pc' ? '' : `<div class="ui-app-frame__tab-bar">${tabBar({ labels: 'true', badge: 'false', side: 'bottom' })}</div>`}
   </div>`;
 };
 
@@ -879,7 +879,7 @@ export const navigation: Topic = {
         '휴대폰에서는 아래 탭, 넓은 화면에서는 옆 기둥',
         '창이 좁아지면 휴대폰 모양이 되는 틀',
       ],
-      use: '프로그램 창이나 웹 화면의 바깥 틀을 세울 때. 넓은 화면은 아이콘 줄, 옆 기둥, 위 막대, 화면, 오른쪽 판이고, 휴대폰은 위 막대, 화면 하나, 아래 탭 막대다. 옆 기둥과 위 막대는 줄 때만 그리고, 주지 않으면 화면이 그 자리를 쓴다. 화면 안의 부품은 틀이 세로로 쌓고, 맨 앞의 스티키 헤더가 화면 제목 줄이 된다. 키보드로 쓰는 사람이 메뉴를 건너 바로 화면으로 가도록 "본문으로 건너뛰기" 링크를 켤 수 있다.',
+      use: '프로그램 창이나 웹 화면의 바깥 틀을 세울 때. 넓은 화면은 아이콘 줄, 옆 기둥, 위 막대, 화면, 오른쪽 판이고, 휴대폰은 위 막대, 화면 하나, 아래 탭 막대다. 옆 기둥과 위 막대는 줄 때만 그리고, 주지 않으면 화면이 그 자리를 쓴다. 화면 안의 부품은 틀이 세로로 쌓고, 맨 앞의 스티키 헤더가 화면 제목 줄이 된다. 보드나 지도처럼 화면 끝까지 채울 때는 안쪽 여백과 화면 스크롤을 없앨 수 있다. 키보드로 쓰는 사람이 메뉴를 건너 바로 화면으로 가도록 "본문으로 건너뛰기" 링크를 켤 수 있다.',
       diff: {
         'sidebar-layout': '그 모양을 쓰는 부품. 창을 채우고 화면만 스크롤된다',
         drawer: '옆 기둥이 늘 서 있다',
@@ -889,6 +889,7 @@ export const navigation: Topic = {
         form: ['pc', 'phone', 'auto'],
         aside: ['none', 'right'],
         rail: ['false', 'true'],
+        'full-bleed': ['false', 'true'],
         'skip-link': ['false', 'true'],
       },
       labels: {
@@ -900,6 +901,7 @@ export const navigation: Topic = {
         none: '없음',
         right: '오른쪽',
         rail: '아이콘 줄',
+        'full-bleed': '여백 없이 채우기',
         'skip-link': '본문으로 건너뛰기',
         false: '없음',
         true: '있음',
@@ -930,6 +932,7 @@ export const navigation: Topic = {
         'space/5',
         'size/control',
         'size/control-s',
+        'size/row',
         'radius/s',
         'line/hair',
         'screen/rail',

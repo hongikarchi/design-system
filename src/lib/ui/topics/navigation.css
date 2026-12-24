@@ -1164,6 +1164,7 @@ dialog.ui-drawer.is-closing {
    screen's bottom over the frame's tab bar, and its actions are a finger high (--size-hit-touch). */
 .ui-detail-panel {
   --_pad: var(--space-4);
+  --_head: 3rem;
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
@@ -1189,7 +1190,7 @@ dialog.ui-drawer.is-closing {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 3rem;
+  min-height: var(--_head);
   padding: 0 var(--space-3) 0 var(--_pad);
   border-bottom: var(--line-hair) solid var(--color-line);
 }
@@ -1221,6 +1222,8 @@ dialog.ui-drawer.is-closing {
   flex-direction: column;
   gap: var(--space-5);
   min-height: 0;
+  --screen-pad: var(--_pad);
+  --screen-pad-top: var(--space-4);
   padding: var(--space-4) var(--_pad);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -1324,6 +1327,11 @@ dialog.ui-drawer.is-closing {
 .ui-app-frame__screen > .ui-detail-panel > .ui-detail-panel__body {
   flex: none;
   overflow: visible;
+  --screen-pad-top: var(--_frame-pad); /* the screen is what scrolls */
+}
+/* a row that stays in the body stays under the head, which stays at the screen's top */
+.ui-app-frame__screen > .ui-detail-panel > .ui-detail-panel__head + .ui-detail-panel__body {
+  --screen-pad-top: calc(var(--_frame-pad) - var(--_head));
 }
 .ui-app-frame__screen > .ui-detail-panel > .ui-detail-panel__head {
   position: sticky;
@@ -1343,6 +1351,7 @@ dialog.ui-drawer.is-closing {
 .ui-app-frame__screen > .ui-detail-panel[data-foot='pinned'] > .ui-detail-panel__body {
   flex: 1 1 auto;
   overflow-y: auto;
+  --screen-pad-top: var(--space-4);
 }
 .ui-app-frame__screen > .ui-detail-panel[data-foot='pinned'] > .ui-detail-panel__head {
   position: static;
@@ -1356,7 +1365,8 @@ dialog.ui-drawer.is-closing {
 }
 
 /* ===== app-frame · 앱 틀 =====
-   Figma: Navigation / App frame   Form=Pc|Phone|Auto  Aside=None|Right  Rail=False|True  Skip link=False|True
+   Figma: Navigation / App frame   Form=Pc|Phone|Auto  Aside=None|Right  Rail=False|True  Full bleed=False|True
+          Skip link=False|True
    The window of a program or a web screen, in two forms.
    PC: the icon rail (a tab bar at the left, `rail`), the side column the full height on the quiet ground, the top bar
    over the screen, the aside at the right; hairlines between them. A column that is not there takes no room.
@@ -1369,6 +1379,10 @@ dialog.ui-drawer.is-closing {
    (the safe-area insets, which a page gets with viewport-fit=cover).
    The frame fills the window and holds still; only the screen (and a column that runs long) scrolls. The specimen
    (data-static) is the same frame at 0.4 of its size, as the sidebar layout is drawn.
+   Full bleed=True: a screen that fills the frame to its edges (a board, a map, a column that scrolls by itself). It has
+   no inner margin and no gap and holds still; what stands last in it takes the height that is left and scrolls. What
+   floats over the screen (a dialog and its scrim, a toast, a floating button) may be written after it. On a window too
+   low for what stands above it, it keeps a height that can be used and the screen scrolls to it.
    Skip link=True: a link is the first thing in the frame, so the first thing the keys reach, and is not seen until
    they do. Focused, it stands at the window's top left corner over everything, drawn as a primary button; pressed,
    it moves the focus to the screen, past the rail, the side column and the top bar. */
@@ -1405,6 +1419,8 @@ dialog.ui-drawer.is-closing {
   width: calc(var(--screen-side) * var(--_k, 1));
   min-height: 0;
   overflow-y: auto;
+  --screen-pad: var(--space-3);
+  --screen-pad-top: var(--space-3);
   padding: var(--space-3);
   background: var(--color-ground-2);
   border-right: var(--line-hair) solid var(--color-line);
@@ -1433,13 +1449,52 @@ dialog.ui-drawer.is-closing {
   --_frame-pad: var(
     --_frame-inset
   ); /* the screen's padding, which a sticky header put first reaches over */
+  --screen-pad: var(--_frame-pad);
+  --screen-pad-top: var(--_frame-pad);
   padding: var(--_frame-pad);
+}
+/* a row that stays in the screen stays under a sticky header put first in it */
+.ui-app-frame__screen:has(> .ui-sticky-header:first-child) {
+  --screen-pad-top: calc(var(--_frame-pad) - var(--size-row));
 }
 /* what stands in the screen keeps its height and the screen scrolls: a child that clips its own content (a card)
    would otherwise be squeezed, its words cut, once the screen holds more than the window is high. A child that
    is meant to take the height left (a detail panel with a pinned foot) says so itself, below */
 .ui-app-frame__screen > * {
   flex-shrink: 0;
+}
+.ui-app-frame[data-full-bleed='true'] > .ui-app-frame__screen {
+  --_frame-pad: 0px;
+  --screen-pad-top: 0px; /* a sticky header stands over what scrolls, not in it */
+  gap: 0;
+}
+/* the last part that is not one of those that float over the screen */
+.ui-app-frame[data-full-bleed='true']
+  > .ui-app-frame__screen
+  > :nth-last-child(
+    1
+      of
+      :not(
+        dialog,
+        [popover],
+        [class*='__scrim'],
+        .ui-layer,
+        .ui-toast,
+        .ui-toast-region,
+        .ui-snackbar,
+        .ui-snackbar-region,
+        .ui-top-loading-bar,
+        .ui-floating-action-button,
+        .ui-vh
+      )
+  ) {
+  flex: 1 1 auto;
+  min-height: min(100%, 12rem);
+  /* so nothing is cut off when the page says nothing of it; a page's or a part's own rule wins (:where) */
+  :where(&) {
+    position: relative; /* words only a screen reader gets (.ui-vh) stay inside what scrolls */
+    overflow: auto;
+  }
 }
 /* a sticky header sticks at the scroller's padding edge, so it is pulled up by the screen's padding as well: it stands
    at the screen's top edge before and after the screen scrolls (scripts/check/frame-sticky.ts measures it) */
@@ -1500,6 +1555,8 @@ dialog.ui-drawer.is-closing {
   width: calc(var(--screen-aside) * var(--_k, 1));
   min-height: 0;
   overflow-y: auto;
+  --screen-pad: var(--space-3);
+  --screen-pad-top: var(--space-3);
   padding: var(--space-3);
   border-left: var(--line-hair) solid var(--color-line);
 }
@@ -1602,6 +1659,16 @@ dialog.ui-drawer.is-closing {
 }
 
 /* frames for the samples of this topic */
+.demo-navigation-lanes {
+  display: flex;
+}
+.demo-navigation-lanes > i {
+  flex: 1;
+  background: var(--color-recessed);
+}
+.demo-navigation-lanes > i + i {
+  border-left: var(--line-hair) solid var(--color-line);
+}
 .demo-navigation-row {
   display: flex;
   align-items: center;

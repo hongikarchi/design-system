@@ -13,7 +13,7 @@ export interface TokenRole {
   type: 'color' | 'size' | 'time' | 'text' | 'number';
   /** the Korean name */
   ko: string;
-  /** false for roles derived from other roles */
+  /** false for roles derived from other roles, or written by a part */
   edit?: false;
 }
 
@@ -181,6 +181,18 @@ export const ui: TokenGroup[] = [
       { path: 'screen/phone', type: 'size', ko: '휴대폰 화면을 그려 보는 폭' },
       { path: 'screen/pc', type: 'size', ko: '넓은 화면을 그려 보는 폭' },
       { path: 'screen/pc-from', type: 'size', ko: '넓은 화면으로 바뀌는 폭' },
+      {
+        path: 'screen/pad',
+        type: 'size',
+        ko: '머무는 줄을 옆으로 빼는 길이 (틀이 정함)',
+        edit: false,
+      },
+      {
+        path: 'screen/pad-top',
+        type: 'size',
+        ko: '머무는 줄을 위로 빼는 길이 (틀이 정함)',
+        edit: false,
+      },
     ],
   },
 ];

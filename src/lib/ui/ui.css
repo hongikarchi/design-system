@@ -299,6 +299,9 @@ svg {
   box-shadow: var(--shadow-float);
   max-width: calc(100vw - 2 * var(--space-6));
   max-height: calc(100vh - 2 * var(--space-6));
+  /* written in a frame's screen it is still no part of what scrolls there */
+  --screen-pad: 0px;
+  --screen-pad-top: 0px;
 }
 .ui-layer::backdrop {
   background: var(--color-scrim);

@@ -8,22 +8,22 @@ window 1600 to 1920 wide.
 
 ## Files
 
-| File | What it holds |
-|---|---|
-| `src/tokens/ui/tokens.raw.css` | Level 1, raw values: the palette (light and dark), the type scale, the spacing steps. |
-| `src/tokens/ui/tokens.semantic.css` | Level 2, semantic roles: what a value is for (`color/ink`, `size/control`). |
-| `src/tokens/tokens.ts` (`ui`) | The list of roles with their Korean names; the on-screen editor and the Figma export read it. The drawing and layout roles are its two other lists. |
-| `src/tokens/tokens.css` | The one `@import` list of every value file of the three systems, for a new page that imports its values in one line. |
-| `src/tokens/ui/themes/<name>.css` | One theme: a small file that points roles at other values. `dark` is the default look's own dark mode; `sample` is a neutral second look that proves the re-skin: the checks set it (`scripts/check/theme-shot.ts`), and the catalogue offers only light and dark. |
-| `public/figma/variables.json`, `public/figma/variables-<mode>.json` | The roles as Figma variables, one file per mode (default, then each theme), written by `scripts/export-figma-variables.ts`. Never edited by hand. |
-| `public/figma/components.json` | Every component's HTML: the default and each single-property variant, with its Figma variant name and the CSS files it needs. Written by `scripts/export-catalog.ts`. |
-| `src/lib/catalog/markup.json` | The same variants, props and HTML only, of the items that have a React component, and the shared line icons by name; their tests compare against it (`src/lib/catalog/markup.ts`). Written by `scripts/export-catalog.ts`; under `src/` so a project that brings the components does not ship it. |
+| File                                                                                             | What it holds                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/tokens/ui/tokens.raw.css`                                                                   | Level 1, raw values: the palette (light and dark), the type scale, the spacing steps.                                                                                                                                                                                                                                                                                                                                                                                   |
+| `src/tokens/ui/tokens.semantic.css`                                                              | Level 2, semantic roles: what a value is for (`color/ink`, `size/control`).                                                                                                                                                                                                                                                                                                                                                                                             |
+| `src/tokens/tokens.ts` (`ui`)                                                                    | The list of roles with their Korean names; the on-screen editor and the Figma export read it. The drawing and layout roles are its two other lists.                                                                                                                                                                                                                                                                                                                     |
+| `src/tokens/tokens.css`                                                                          | The one `@import` list of every value file of the three systems, for a new page that imports its values in one line.                                                                                                                                                                                                                                                                                                                                                    |
+| `src/tokens/ui/themes/<name>.css`                                                                | One theme: a small file that points roles at other values. `dark` is the default look's own dark mode; `sample` is a neutral second look that proves the re-skin: the checks set it (`scripts/check/theme-shot.ts`), and the catalogue offers only light and dark.                                                                                                                                                                                                      |
+| `public/figma/variables.json`, `public/figma/variables-<mode>.json`                              | The roles as Figma variables, one file per mode (default, then each theme), written by `scripts/export-figma-variables.ts`. Never edited by hand.                                                                                                                                                                                                                                                                                                                       |
+| `public/figma/components.json`                                                                   | Every component's HTML: the default and each single-property variant, with its Figma variant name and the CSS files it needs. Written by `scripts/export-catalog.ts`.                                                                                                                                                                                                                                                                                                   |
+| `src/lib/catalog/markup.json`                                                                    | The same variants, props and HTML only, of the items that have a React component, and the shared line icons by name; their tests compare against it (`src/lib/catalog/markup.ts`). Written by `scripts/export-catalog.ts`; under `src/` so a project that brings the components does not ship it.                                                                                                                                                                       |
 | `src/lib/ui/ui.css`, `ui.ts`, `icons.ts`, `behaviours.ts`, `paths.ts`, `git-lanes.ts`, `days.ts` | What every component shares: focus, the registry and markup helpers (`ui.ts`), icons (`icons.ts`), floating surfaces, layers and the shared parts (`behaviours.ts`), the SVG path strings of the graphs (`paths.ts`: the layout system's lane graph and the git graph of the topic `code` draw their bends, nodes and crosses with it), and the lanes of a git history from its parents (`git-lanes.ts`, for the git graph), and the days of the calendars (`days.ts`). |
-| `src/lib/ui/topics/<topic>.css`, `<topic>.ts` | Level 3, the components of one topic, and their registry entries. `topics/index.ts` registers them in the catalogue's order. |
-| `public/lib/design-system.js` | The browser build that carries the UI system with the drawing and layout systems (`docs/layout.md`, "Files"). |
-| `src/lib/catalog/catalog.css`, `catalog.ts`, `registry.ts`, `src/pages/Catalog.tsx` | The catalogue page. Not part of the system; nothing else may depend on it. |
-| `src/lib/catalog/catalog.json` | The registry as data, written by `scripts/export-catalog.ts`. Never edited by hand. |
-| `src/lib/catalog/plan.json` | The agreed topics and element ids in page order, including topics not written yet. |
+| `src/lib/ui/topics/<topic>.css`, `<topic>.ts`                                                    | Level 3, the components of one topic, and their registry entries. `topics/index.ts` registers them in the catalogue's order.                                                                                                                                                                                                                                                                                                                                            |
+| `public/lib/design-system.js`                                                                    | The browser build that carries the UI system with the drawing and layout systems (`docs/layout.md`, "Files").                                                                                                                                                                                                                                                                                                                                                           |
+| `src/lib/catalog/catalog.css`, `catalog.ts`, `registry.ts`, `src/pages/Catalog.tsx`              | The catalogue page. Not part of the system; nothing else may depend on it.                                                                                                                                                                                                                                                                                                                                                                                              |
+| `src/lib/catalog/catalog.json`                                                                   | The registry as data, written by `scripts/export-catalog.ts`. Never edited by hand.                                                                                                                                                                                                                                                                                                                                                                                     |
+| `src/lib/catalog/plan.json`                                                                      | The agreed topics and element ids in page order, including topics not written yet.                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ## Systems
 
@@ -31,11 +31,11 @@ The design system has three systems that share one set of values and one theme m
 Templates (`src/lib/templates/`) sit on top of them. This section is the one place that says how
 they fit; each system's doc (`docs/layout.md`, `docs/drawing.md`) says only what is its own.
 
-| System | Class prefix | Role prefix | Where |
-|---|---|---|---|
-| UI | `ui-` | the shared roles (`--color-*`, `--font-*`, `--type-*`, `--space-*`, `--radius-*`, `--line-*`, `--screen-*` ...) | `src/lib/ui/` |
-| Drawing (marks and rules on drawings) | `draw-` | `--draw-*`, lengths in paper mm | `src/lib/drawing/` |
-| Layout (frame, grid, type roles, parts of a page or deck) | `layout-` | `--layout-*`, px on a 1920-wide page | `src/lib/layout/` |
+| System                                                    | Class prefix | Role prefix                                                                                                     | Where              |
+| --------------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------- | ------------------ |
+| UI                                                        | `ui-`        | the shared roles (`--color-*`, `--font-*`, `--type-*`, `--space-*`, `--radius-*`, `--line-*`, `--screen-*` ...) | `src/lib/ui/`      |
+| Drawing (marks and rules on drawings)                     | `draw-`      | `--draw-*`, lengths in paper mm                                                                                 | `src/lib/drawing/` |
+| Layout (frame, grid, type roles, parts of a page or deck) | `layout-`    | `--layout-*`, px on a 1920-wide page                                                                            | `src/lib/layout/`  |
 
 ### One value frame
 
@@ -58,11 +58,11 @@ they fit; each system's doc (`docs/layout.md`, `docs/drawing.md`) says only what
 A theme is `data-theme` on the root and a file in `src/tokens/ui/themes/` that re-points roles. Two things are a
 medium rather than a theme, because they must look like what they are inside any screen:
 
-| Medium | Set on | What it fixes | Under a UI theme |
-|---|---|---|---|
-| A drawing sheet | `[data-draw-theme]` on the sheet (`paper` by default) | Paper stays white; pens and text in mm | Never changes: no `draw/*` role points at a `color/*` role |
+| Medium          | Set on                                                                                       | What it fixes                                                                      | Under a UI theme                                                                                                                                  |
+| --------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A drawing sheet | `[data-draw-theme]` on the sheet (`paper` by default)                                        | Paper stays white; pens and text in mm                                             | Never changes: no `draw/*` role points at a `color/*` role                                                                                        |
 | A document page | `.layout-page` (`src/tokens/layout/themes/document.css`), `data-mode="dark"` for a dark page | The shared colour and font roles at the documents' values; light and dark per page | Unchanged unless the theme has a page block; `themes/sample.css` has one (paper stays white, the rest from the theme), `themes/dark.css` has none |
-| The application | `:root` | The shared roles | The theme |
+| The application | `:root`                                                                                      | The shared roles                                                                   | The theme                                                                                                                                         |
 
 A role made of shared colour roles (`--layout-color-bar`) is declared on `.layout-page` too, because
 a `var()` resolves where it is declared.
@@ -85,13 +85,13 @@ checks are in `docs/DESIGN.md`, "Chart colours".
 
 ### Kept different on purpose
 
-| | UI | Layout (documents) | Drawing | Why |
-|---|---|---|---|---|
-| Type sizes | 12 / 13 / 14 body / 16 / 20, 18 for the name of an opened thing, 24 for a figure and a headline; 16 in a field under a finger | 46 / 25 / 17.6 / 15.2 / 14 / 11 (`--layout-type-*`) | text heights in mm (`--draw-text-*`) | An application, a page read at arm's length or projected, a drawing on paper |
-| Unit | rem, px | px on a fixed page scaled as a whole | paper mm | Each is checked against its source in its own unit |
-| Lines | 1 px hairline, 2 px for the current tab | 1 px rule, 2 px strong rule | pen weights per scale | Each from its own source; a drawing's are pens |
-| Colours | zinc greys on white, a near-black action, coral `#d0664a` for a few marks | white paper, ink `#16181d`, the office's accent `#ff4d1a` | white paper, ink `#231f20` | The documents' and the firm's own values; same roles, another medium |
-| Dark | a theme of the whole screen | a mode of one page | no dark paper (`deck-dark` is a sheet theme) | A document mixes light and dark pages |
+|            | UI                                                                                                                            | Layout (documents)                                        | Drawing                                      | Why                                                                          |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------- |
+| Type sizes | 12 / 13 / 14 body / 16 / 20, 18 for the name of an opened thing, 24 for a figure and a headline; 16 in a field under a finger | 46 / 25 / 17.6 / 15.2 / 14 / 11 (`--layout-type-*`)       | text heights in mm (`--draw-text-*`)         | An application, a page read at arm's length or projected, a drawing on paper |
+| Unit       | rem, px                                                                                                                       | px on a fixed page scaled as a whole                      | paper mm                                     | Each is checked against its source in its own unit                           |
+| Lines      | 1 px hairline, 2 px for the current tab                                                                                       | 1 px rule, 2 px strong rule                               | pen weights per scale                        | Each from its own source; a drawing's are pens                               |
+| Colours    | zinc greys on white, a near-black action, coral `#d0664a` for a few marks                                                     | white paper, ink `#16181d`, the office's accent `#ff4d1a` | white paper, ink `#231f20`                   | The documents' and the firm's own values; same roles, another medium         |
+| Dark       | a theme of the whole screen                                                                                                   | a mode of one page                                        | no dark paper (`deck-dark` is a sheet theme) | A document mixes light and dark pages                                        |
 
 - The systems are listed once, in `ui.ts` (`UI.system(...)`). A topic says which one it belongs to:
   `UI.topic({ system: 'drawing', ... })`. Without `system` it belongs to `ui`.
@@ -103,14 +103,14 @@ checks are in `docs/DESIGN.md`, "Chart colours".
 
 ## Names: one rule for HTML and Figma
 
-| Thing | In Figma | In HTML and CSS |
-|---|---|---|
-| Component | `Feedback / Toast` (`<Topic en> / <Item en>`) | `class="ui-toast"` (the system prefix + item id) |
-| Piece of a component | layer `action` | `class="ui-toast__action"` |
-| Variant property | `Type=Info` | `data-type="info"` on the root |
-| State | `State=Hover` | `data-state="hover"`, and the real `:hover` |
-| Value (variable) | `color/ink` | `var(--color-ink)` |
-| Theme | a variable mode | `<html data-theme="name">` (or `data-mode`, see Figma) + `themes/name.css` |
+| Thing                | In Figma                                      | In HTML and CSS                                                            |
+| -------------------- | --------------------------------------------- | -------------------------------------------------------------------------- |
+| Component            | `Feedback / Toast` (`<Topic en> / <Item en>`) | `class="ui-toast"` (the system prefix + item id)                           |
+| Piece of a component | layer `action`                                | `class="ui-toast__action"`                                                 |
+| Variant property     | `Type=Info`                                   | `data-type="info"` on the root                                             |
+| State                | `State=Hover`                                 | `data-state="hover"`, and the real `:hover`                                |
+| Value (variable)     | `color/ink`                                   | `var(--color-ink)`                                                         |
+| Theme                | a variable mode                               | `<html data-theme="name">` (or `data-mode`, see Figma) + `themes/name.css` |
 
 - Ids, property names and values are kebab-case English. In Figma the same words are written with a
   capital and spaces: `has-icon` is `Has icon`. `UI.figmaProp()` does this; nobody types it twice.
@@ -123,7 +123,26 @@ checks are in `docs/DESIGN.md`, "Chart colours".
 2. `tokens.semantic.css` names roles. These are the Figma variables.
 3. Components read roles only. A colour, a font or a size written directly in `ui.css` or
    `topics/*.css` is a defect, because a theme could not change it. The check in `scripts/check/check.ts`
-   reports them. A value private to one component is a custom property that starts with `--_`.
+   reports them. A value private to one component is a custom property that starts with `--_`: a project
+   never reads it, since it may change with any version.
+
+Two roles are written by parts, not by the value files: `--screen-pad` and `--screen-pad-top`, how far a row that stays
+in view is pulled out of what scrolls, at its sides to the edges and at its top to the edge or to the head that already
+stays there (a sticky header put first in the screen, a panel's head). The screen, the side column and the aside of
+`app-frame`, a pane's body in `split-view` and the body of `detail-panel` write their own; outside them, and in a dialog,
+they are 0. A page's own box that scrolls inside one of them writes its own inner margin into both. A row reads them for
+its place only:
+
+```css
+.group-head {
+  position: sticky;
+  top: calc(-1 * var(--screen-pad-top));
+  z-index: 1; /* over the rows, under a sticky header */
+  margin-inline: calc(-1 * var(--screen-pad)); /* only for a row that runs from edge to edge */
+  padding-inline: var(--screen-pad);
+  background: var(--color-ground);
+}
+```
 
 Sizes that belong to one component's own geometry (a 0.5rem dot, a 2.25rem track) are written in
 `rem`. Borders use `--line-hair` or `--line-strong`. No `px` above 2.
@@ -180,20 +199,20 @@ How an existing part is redrawn in the look above, or a new one is added. Why an
 
 **Rules a redrawn part keeps**
 
-| What | Rule |
-|---|---|
-| Names | The id, the classes and every existing property value stay. A new property or value may be added; none is renamed or removed. A part never writes `data-write`: it is the program's hook for the button that writes a change |
-| Values | Roles only. From a Tailwind class to a role: `h-9` `--size-control`, `h-8` `--size-control-s`, a row `--size-row`, `text-sm` `--type-body`, `text-xs` `--type-small`, `rounded-md` `--radius-s`, `rounded-lg` `--radius-m`, `rounded-xl` `--radius-l`, `border` `--line-hair` in `--color-line`, `bg-muted` and `bg-accent` `--color-hover` or `--color-recessed`, `text-muted-foreground` `--color-ink-3`, `bg-primary` `--color-cta`. A part's own geometry in rem or a private `--_name`; no px above 2; no shadow but `--shadow-float`, rings and offset lines |
-| Weight and selection | 500 for controls, labels and table heads, 600 for titles. What is chosen or current stands on a ground (`--color-selected`, `--color-press`), never in a heavier weight |
-| Edges and focus | An outline is `--color-line`. The edge of what is typed into or ticked (a field, a checkbox, a radio, a switch's track) is `--color-line-control`, 3:1. Focus is the shared band of `ui.css`; a field also takes its edge in `--color-focus`, a wrong one in `--color-danger` |
-| States | Default, hover, pressed, focus, disabled (0.5) are told apart, and selected, wrong, waiting where they apply; a forced state shares its rule with the real one |
-| Text | 4.5:1 on every ground the part puts it on, hover, selected and press grounds included, in both themes: measure it. Quiet text is `--color-ink-3`; on the press ground it steps to `--color-ink-2`. `--color-ink-4` is for disabled marks only |
-| Status and tone | A status is a sign and a word; the state colour goes on the sign, the words stay in ink. A tinted ground is a property for where a person must act, not the default |
-| Numbers and codes | Mono (`ui-mono`) only for codes and identifiers. Numbers that are compared are the text face with tabular figures (`ui-tabular`). No band, bar or ornament repeats a number shown beside it |
-| Destructive | A button that starts a deletion is the quiet `danger` form; `danger-filled` only on the button that carries it out in the final confirmation |
-| Under a finger | What is pressed is `--size-hit-touch` high under a coarse pointer and in the phone form of `app-frame`; a field's text is `--type-input-touch` there |
-| Scrolling | A part that scrolls and can hold visually hidden words (`.ui-vh`) is positioned, so they do not widen the page. In a column that scrolls, its children do not shrink. A row of actions wraps before it is cut |
-| Cell and words | The sample fits its cell at the new sizes: show a piece, not the whole. The `use` line is one plain sentence for a person; names of properties belong to the component's comment |
+| What                 | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Names                | The id, the classes and every existing property value stay. A new property or value may be added; none is renamed or removed. A part never writes `data-write`: it is the program's hook for the button that writes a change                                                                                                                                                                                                                                                                                                                                       |
+| Values               | Roles only. From a Tailwind class to a role: `h-9` `--size-control`, `h-8` `--size-control-s`, a row `--size-row`, `text-sm` `--type-body`, `text-xs` `--type-small`, `rounded-md` `--radius-s`, `rounded-lg` `--radius-m`, `rounded-xl` `--radius-l`, `border` `--line-hair` in `--color-line`, `bg-muted` and `bg-accent` `--color-hover` or `--color-recessed`, `text-muted-foreground` `--color-ink-3`, `bg-primary` `--color-cta`. A part's own geometry in rem or a private `--_name`; no px above 2; no shadow but `--shadow-float`, rings and offset lines |
+| Weight and selection | 500 for controls, labels and table heads, 600 for titles. What is chosen or current stands on a ground (`--color-selected`, `--color-press`), never in a heavier weight                                                                                                                                                                                                                                                                                                                                                                                            |
+| Edges and focus      | An outline is `--color-line`. The edge of what is typed into or ticked (a field, a checkbox, a radio, a switch's track) is `--color-line-control`, 3:1. Focus is the shared band of `ui.css`; a field also takes its edge in `--color-focus`, a wrong one in `--color-danger`                                                                                                                                                                                                                                                                                      |
+| States               | Default, hover, pressed, focus, disabled (0.5) are told apart, and selected, wrong, waiting where they apply; a forced state shares its rule with the real one                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Text                 | 4.5:1 on every ground the part puts it on, hover, selected and press grounds included, in both themes: measure it. Quiet text is `--color-ink-3`; on the press ground it steps to `--color-ink-2`. `--color-ink-4` is for disabled marks only                                                                                                                                                                                                                                                                                                                      |
+| Status and tone      | A status is a sign and a word; the state colour goes on the sign, the words stay in ink. A tinted ground is a property for where a person must act, not the default                                                                                                                                                                                                                                                                                                                                                                                                |
+| Numbers and codes    | Mono (`ui-mono`) only for codes and identifiers. Numbers that are compared are the text face with tabular figures (`ui-tabular`). No band, bar or ornament repeats a number shown beside it                                                                                                                                                                                                                                                                                                                                                                        |
+| Destructive          | A button that starts a deletion is the quiet `danger` form; `danger-filled` only on the button that carries it out in the final confirmation                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Under a finger       | What is pressed is `--size-hit-touch` high under a coarse pointer and in the phone form of `app-frame`; a field's text is `--type-input-touch` there                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Scrolling            | A part that scrolls and can hold visually hidden words (`.ui-vh`) is positioned, so they do not widen the page. In a column that scrolls, its children do not shrink. A row of actions wraps before it is cut                                                                                                                                                                                                                                                                                                                                                      |
+| Cell and words       | The sample fits its cell at the new sizes: show a piece, not the whole. The `use` line is one plain sentence for a person; names of properties belong to the component's comment                                                                                                                                                                                                                                                                                                                                                                                   |
 
 **Checks for a redrawn part**, one at a time, the browser ones last: `npm run check`; `node scripts/sync-tokens.ts --check`;
 `npm run build:lib` and `npm run check:lib`; `lint-look.ts`; `check.ts --app --topic sys:ui --size 1920x1080` and with
@@ -244,11 +263,11 @@ Focus is drawn once in `ui.css` for `:focus-visible` and `[data-state="focus"]`.
 
 ### Classes that are not components
 
-| Prefix | Meaning |
-|---|---|
-| `ui-` | A component or a piece of one. Copied into projects. |
-| `demo-` | Props of a sample: a piece of a screen, grey lines for text. `demo-<topic>-…` inside a topic. Never copied into a project. |
-| `cat-`, `cell`, `insp` … | The catalogue page. |
+| Prefix                   | Meaning                                                                                                                    |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `ui-`                    | A component or a piece of one. Copied into projects.                                                                       |
+| `demo-`                  | Props of a sample: a piece of a screen, grey lines for text. `demo-<topic>-…` inside a topic. Never copied into a project. |
+| `cat-`, `cell`, `insp` … | The catalogue page.                                                                                                        |
 
 ### The cell
 
@@ -262,7 +281,12 @@ a phone, three rows of a list), not the whole screen.
 A theme is one file, `src/tokens/ui/themes/<name>.css`, with one rule:
 
 ```css
-:root[data-theme="name"], :root[data-mode="name"] { --color-ground: …; --color-ink: …; --radius-s: …; }
+:root[data-theme='name'],
+:root[data-mode='name'] {
+  --color-ground: …;
+  --color-ink: …;
+  --radius-s: …;
+}
 ```
 
 It may set roles only, never a component's class. The editor on the page changes roles live and
@@ -270,12 +294,12 @@ writes this file ("테마 파일로 받기"). Figma variables come from `scripts
 
 ## Using it in a project
 
-| What | Where it lives in the project | Rule |
-|---|---|---|
-| The system | a copy brought by `code-manager`'s `design-system add`, as `design-system.map.json` at this repository's root says: `src/tokens/`, `src/lib/`, the fonts, the office's mark and `public/lib/` (`docs/making-a-page.md`, "Outside this repository") | Not edited in the project. A fix goes back here. |
-| The project's look | `ui/themes/<project>.css` | Roles only. Loaded after `tokens.semantic.css`. |
-| A part only this project has | `ui/project/<name>.css` and `.js` | Class `ui-<project>-<name>`; registered with `UI.topic` so it shows in the catalogue. |
-| A part the project wants different | first a theme value; if that is not enough, `ui/project/overrides.js` and `.css` | The override replaces that one entry and nothing else (below). |
+| What                               | Where it lives in the project                                                                                                                                                                                                                      | Rule                                                                                  |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| The system                         | a copy brought by `code-manager`'s `design-system add`, as `design-system.map.json` at this repository's root says: `src/tokens/`, `src/lib/`, the fonts, the office's mark and `public/lib/` (`docs/making-a-page.md`, "Outside this repository") | Not edited in the project. A fix goes back here.                                      |
+| The project's look                 | `ui/themes/<project>.css`                                                                                                                                                                                                                          | Roles only. Loaded after `tokens.semantic.css`.                                       |
+| A part only this project has       | `ui/project/<name>.css` and `.js`                                                                                                                                                                                                                  | Class `ui-<project>-<name>`; registered with `UI.topic` so it shows in the catalogue. |
+| A part the project wants different | first a theme value; if that is not enough, `ui/project/overrides.js` and `.css`                                                                                                                                                                   | The override replaces that one entry and nothing else (below).                        |
 
 What a project must not fork: the browser build and any file of `src/lib/ui/` (`ui.ts`, `ui.css`, the
 topics), and the role names of `tokens.semantic.css`. Renaming a role or an id breaks the link to
@@ -286,8 +310,11 @@ A project override is written after the topics are loaded, one entry at a time:
 ```js
 // ui/project/overrides.js: loaded after public/lib/design-system.js
 Object.assign(UI.items.get('button'), {
-  props: { ...UI.items.get('button').props, variant: ['primary', 'secondary', 'ghost', 'danger', 'outline'] },
-  render: p => `<button type="button" ${UI.attrs('button', p)}>…</button>`
+  props: {
+    ...UI.items.get('button').props,
+    variant: ['primary', 'secondary', 'ghost', 'danger', 'outline'],
+  },
+  render: (p) => `<button type="button" ${UI.attrs('button', p)}>…</button>`,
 });
 ```
 
@@ -303,18 +330,17 @@ properties, parts and roles, and the shared icons (`icons`).
 A project that changes only its theme re-uses all of it and exports only its own variable mode; a
 project with an override runs `scripts/export-catalog.ts` on its own copy, and only that entry differs.
 
-
 The rules for moving a design between Figma and code are the office's skills `figma-to-html` and
 `html-to-figma` (`references/rules.md`, `references/figma-map.schema.json`, `scripts/fth_tokens.py`).
 They are followed here, not restated:
 
-| What | The skill's rule | Here |
-|---|---|---|
-| Variable names | F8: `color/text/primary` is `--color-text-primary` | Every role in `src/tokens/tokens.ts` is a Figma variable under its path. |
-| Variable file | the saved answer of `get_variable_defs`: flat JSON, name to value string | `public/figma/variables.json` and `public/figma/variables-<mode>.json`; `figma_to_html.py tokens public/figma/variables.json --mode dark=public/figma/variables-dark.json` gives back the same custom properties. |
-| Another mode | `:root[data-mode="<name>"]` | Every theme file also answers to `data-mode`, so a page built by the skill switches it unchanged. |
-| Which side leads | `link-figma-and-html` holds the switch | The values start in CSS here; once a project's Figma file exists, that skill's switch says whether Figma or HTML leads, and the files here follow it. |
-| Role layers in a frame | `<role>:<name>` (section 2) | Not used inside components; they apply to the pages a project builds from them. |
+| What                   | The skill's rule                                                         | Here                                                                                                                                                                                                              |
+| ---------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Variable names         | F8: `color/text/primary` is `--color-text-primary`                       | Every role in `src/tokens/tokens.ts` is a Figma variable under its path.                                                                                                                                          |
+| Variable file          | the saved answer of `get_variable_defs`: flat JSON, name to value string | `public/figma/variables.json` and `public/figma/variables-<mode>.json`; `figma_to_html.py tokens public/figma/variables.json --mode dark=public/figma/variables-dark.json` gives back the same custom properties. |
+| Another mode           | `:root[data-mode="<name>"]`                                              | Every theme file also answers to `data-mode`, so a page built by the skill switches it unchanged.                                                                                                                 |
+| Which side leads       | `link-figma-and-html` holds the switch                                   | The values start in CSS here; once a project's Figma file exists, that skill's switch says whether Figma or HTML leads, and the files here follow it.                                                             |
+| Role layers in a frame | `<role>:<name>` (section 2)                                              | Not used inside components; they apply to the pages a project builds from them.                                                                                                                                   |
 
 Extensions (not in the skills; this system adds them):
 
