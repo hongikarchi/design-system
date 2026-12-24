@@ -3,6 +3,7 @@
    message line of Feedback; nothing here names a brand: another account is a letter in a circle. */
 import { UI, type Topic, type El, type Props } from '../ui';
 import {
+  LOGIN_REFUSAL,
   loginErrors,
   mailError,
   PASSWORD_LEVELS,
@@ -19,10 +20,16 @@ const warn = (text: string) => icon('alert', 's') + esc(text);
 
 /* ---------- login form ---------- */
 
+const refusal = (id: string, identity: LoginIdentity) =>
+  `<span class="ui-inline-error ui-login-form__refusal" id="${id}" data-type="error" role="alert">${warn(LOGIN_REFUSAL[identity])}</span>`;
+
 /* identity: a mail address (its password under eight characters is refused), or an id, whose password is a password
    field with its eye. state: error is a field left wrong, said under it; refused is the server's answer, which does not say
-   which field is wrong: both are marked and the line stands under them. */
+   which field is wrong: both are marked and the line stands under them. empty: a field left empty is said under it, or
+   once, as a refusal; the sample's error has an empty password, so there it is one. */
 const loginForm = (p: Props) => {
+  const once = p.empty === 'once';
+  if (once && p.state === 'error') p = { ...p, state: 'refused' };
   const id = UI.uid('login'),
     byId = p.identity === 'id',
     compact = p.density === 'compact',
@@ -31,7 +38,7 @@ const loginForm = (p: Props) => {
       p.state === 'default' ? '' : byId ? 'studio' : refused ? 'name@example.com' : 'name.example',
     said = p.state === 'error' ? loginErrors(p.identity, login, '') : { login: '', password: '' };
   const wrong = (key: string, text: string) =>
-    ` aria-describedby="${id}-${key}-say${refused ? ` ${id}-refusal` : ''}"${text || refused ? ' aria-invalid="true"' : ''}`;
+    ` aria-describedby="${id}-${key}-say${refused || once ? ` ${id}-refusal` : ''}"${text || refused ? ' aria-invalid="true"' : ''}`;
   const error = (key: string, text: string) =>
     `<span class="ui-inline-error ui-login-form__error" id="${id}-${key}-say" data-type="error" aria-live="polite"${text ? '' : ' hidden'}>${text ? warn(text) : ''}</span>`;
   const field = (
@@ -55,7 +62,7 @@ const loginForm = (p: Props) => {
         },
       )}${error('password', said.password)}</div>`
     : field('password', '비밀번호', 'password', '8자 이상', '', said.password);
-  return `<form ${attrs('login-form', p)} data-ui="login-form" novalidate>${byId ? field('username', '아이디', 'text', '', login, said.login) : field('mail', '메일', 'email', 'name@example.com', login, said.login)}${password}${refused ? `<span class="ui-inline-error ui-login-form__refusal" id="${id}-refusal" data-type="error" role="alert">${warn(`${byId ? '아이디' : '메일'} 또는 비밀번호가 맞지 않습니다`)}</span>` : ''}<button type="submit" class="ui-button ui-login-form__submit" data-variant="primary">로그인</button></form>`;
+  return `<form ${attrs('login-form', p)} data-ui="login-form" novalidate>${byId ? field('username', '아이디', 'text', '', login, said.login) : field('mail', '메일', 'email', 'name@example.com', login, said.login)}${password}${refused ? refusal(`${id}-refusal`, p.identity) : ''}<button type="submit" class="ui-button ui-login-form__submit" data-variant="primary">로그인</button></form>`;
 };
 
 /* ---------- single-column frame ---------- */
@@ -201,14 +208,19 @@ export const login: Topic = {
       diff: { 'social-login': '칸에 직접 적어 넣는다' },
       props: {
         identity: ['email', 'id'],
-        density: ['regular', 'compact'],
+        empty: ['each', 'once'],
+        density: ['regular', 'tight', 'compact'],
         state: ['default', 'error', 'refused'],
       },
       labels: {
         identity: '적는 것',
         email: '메일',
         id: '아이디',
+        empty: '빈 칸 안내',
+        each: '칸마다',
+        once: '한 줄로',
         regular: '라벨 위에',
+        tight: '줄 사이 좁게',
         compact: '붙여서',
         refused: '거절됨',
       },
@@ -225,6 +237,7 @@ export const login: Topic = {
         'color/surface',
         'space/1',
         'space/2',
+        'space/3',
         'space/4',
         'size/control',
         'radius/s',
@@ -604,7 +617,8 @@ export const login: Topic = {
   ],
 };
 
-/* login-form: checks both fields on submit and writes each message beside its field */
+/* login-form: checks both fields on submit and writes each message beside its field, or, with data-empty="once", an empty
+   one as a refusal of both */
 UI.part('login-form', (el) => {
   const [login, password] = $$('.ui-login-form__input', el);
   const say = (input: El, text: string) => {
@@ -614,7 +628,7 @@ UI.part('login-form', (el) => {
     msg.hidden = !text;
     msg.innerHTML = text ? warn(text) : '';
   };
-  /* the server's answer is about both fields: it leaves with the next word typed, or the next try */
+  /* a refusal is about both fields: it leaves with the next word typed, or the next try */
   const forget = () => {
     if (el.dataset.state !== 'refused') return;
     $('.ui-login-form__refusal', el)?.remove();
@@ -625,11 +639,18 @@ UI.part('login-form', (el) => {
   on(el, 'submit', (e) => {
     e.preventDefault();
     forget();
-    const said = loginErrors(el.dataset.identity as LoginIdentity, login!.value, password!.value);
-    say(login!, said.login);
-    say(password!, said.password);
+    const identity = el.dataset.identity as LoginIdentity;
+    const said = loginErrors(identity, login!.value, password!.value);
     const bad = said.login ? login : said.password ? password : null;
-    el.dataset.state = bad ? 'error' : 'default';
+    const once = el.dataset.empty === 'once' && !(login!.value.trim() && password!.value);
+    say(login!, once ? '' : said.login);
+    say(password!, once ? '' : said.password);
+    if (once) {
+      for (const input of [login!, password!]) input.setAttribute('aria-invalid', 'true');
+      const id = login!.getAttribute('aria-describedby')!.split(' ')[1]!;
+      $('.ui-login-form__submit', el)!.insertAdjacentHTML('beforebegin', refusal(id, identity));
+    }
+    el.dataset.state = once ? 'refused' : bad ? 'error' : 'default';
     if (bad) bad.focus();
     else UI.toast('로그인했습니다', { type: 'success' });
   });

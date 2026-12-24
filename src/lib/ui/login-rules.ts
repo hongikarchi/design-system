@@ -33,6 +33,13 @@ export const loginErrors = (
       : '',
 });
 
+/** The one line about both fields: what the server's refusal says in the samples, and an empty field where the form says
+    it once (`empty`). It does not say which field is wrong. */
+export const LOGIN_REFUSAL: Record<LoginIdentity, string> = {
+  email: '메일 또는 비밀번호가 맞지 않습니다',
+  id: '아이디 또는 비밀번호가 맞지 않습니다',
+};
+
 /** What a strong password has: a key, its words, and whether a password has it. */
 export const PASSWORD_RULES: [string, string, (v: string) => boolean][] = [
   ['length', '8자 이상', (v) => v.length >= 8],

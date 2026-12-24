@@ -2580,7 +2580,7 @@
 	var plain = (s) => s.replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 65248)).replace(/[−－]/g, "-").replace(/．/g, ".");
 	var digitsOf = (s) => s.replace(/\D/g, "");
 	/** Why an entry is refused, or '' when it is a number the field takes. */
-	function refusal(raw, min, decimals = 0) {
+	function refusal$1(raw, min, decimals = 0) {
 		const text = plain(raw);
 		const rest = (min < 0 ? text.replace(/^\s*-/, "") : text).replace(/[\d,\s]/g, "");
 		const points = (rest.match(/\./g) || []).length;
@@ -2597,7 +2597,7 @@
 	/** The field's text after an edit: `raw` as the input holds it, `at` its caret, `before` the text before the edit. */
 	function tidyNumber(raw, at, min, before, decimals = 0) {
 		const text = plain(raw);
-		const why = refusal(text, min, decimals);
+		const why = refusal$1(text, min, decimals);
 		if (why) return {
 			text: before,
 			caret: Math.max(0, at - (text.length - before.length)),
@@ -18473,6 +18473,12 @@
 		login: identity === "id" ? login.trim() ? "" : "아이디를 적어 주세요" : mailError(login),
 		password: !password ? "비밀번호를 적어 주세요" : identity !== "id" && password.length < 8 ? "8자 이상 적어 주세요" : ""
 	});
+	/** The one line about both fields: what the server's refusal says in the samples, and an empty field where the form says
+	it once (`empty`). It does not say which field is wrong. */
+	var LOGIN_REFUSAL = {
+		email: "메일 또는 비밀번호가 맞지 않습니다",
+		id: "아이디 또는 비밀번호가 맞지 않습니다"
+	};
 	/** What a strong password has: a key, its words, and whether a password has it. */
 	var PASSWORD_RULES = [
 		[
@@ -18516,12 +18522,18 @@
 	var { icon: icon$11, attrs: attrs$9, esc: esc$3, $: $$11, $$: $$$9, on: on$11 } = UI;
 	var off = (p) => p.state === "disabled" ? " disabled" : "";
 	var warn = (text) => icon$11("alert", "s") + esc$3(text);
+	var refusal = (id, identity) => `<span class="ui-inline-error ui-login-form__refusal" id="${id}" data-type="error" role="alert">${warn(LOGIN_REFUSAL[identity])}</span>`;
 	var loginForm = (p) => {
+		const once = p.empty === "once";
+		if (once && p.state === "error") p = {
+			...p,
+			state: "refused"
+		};
 		const id = UI.uid("login"), byId = p.identity === "id", compact = p.density === "compact", refused = p.state === "refused", login = p.state === "default" ? "" : byId ? "studio" : refused ? "name@example.com" : "name.example", said = p.state === "error" ? loginErrors(p.identity, login, "") : {
 			login: "",
 			password: ""
 		};
-		const wrong = (key, text) => ` aria-describedby="${id}-${key}-say${refused ? ` ${id}-refusal` : ""}"${text || refused ? " aria-invalid=\"true\"" : ""}`;
+		const wrong = (key, text) => ` aria-describedby="${id}-${key}-say${refused || once ? ` ${id}-refusal` : ""}"${text || refused ? " aria-invalid=\"true\"" : ""}`;
 		const error = (key, text) => `<span class="ui-inline-error ui-login-form__error" id="${id}-${key}-say" data-type="error" aria-live="polite"${text ? "" : " hidden"}>${text ? warn(text) : ""}</span>`;
 		const field = (key, label, type, hint, value, text) => `<div class="ui-login-form__field"><label class="ui-label ui-login-form__label" for="${id}-${key}">${label}</label><input class="ui-input ui-login-form__input" id="${id}-${key}" name="${key}" type="${type}"${compact || hint ? ` placeholder="${compact ? label : hint}"` : ""}${byId ? " autocapitalize=\"none\"" : ""} value="${value}" autocomplete="off" spellcheck="false"${wrong(key, text)}>${error(key, text)}</div>`;
 		const password = byId ? `<div class="ui-login-form__field">${passwordField({
@@ -18534,7 +18546,7 @@
 			inputClass: "ui-login-form__input",
 			more: ` name="password"${compact ? " placeholder=\"비밀번호\"" : ""}${wrong("password", said.password)}`
 		})}${error("password", said.password)}</div>` : field("password", "비밀번호", "password", "8자 이상", "", said.password);
-		return `<form ${attrs$9("login-form", p)} data-ui="login-form" novalidate>${byId ? field("username", "아이디", "text", "", login, said.login) : field("mail", "메일", "email", "name@example.com", login, said.login)}${password}${refused ? `<span class="ui-inline-error ui-login-form__refusal" id="${id}-refusal" data-type="error" role="alert">${warn(`${byId ? "아이디" : "메일"} 또는 비밀번호가 맞지 않습니다`)}</span>` : ""}<button type="submit" class="ui-button ui-login-form__submit" data-variant="primary">로그인</button></form>`;
+		return `<form ${attrs$9("login-form", p)} data-ui="login-form" novalidate>${byId ? field("username", "아이디", "text", "", login, said.login) : field("mail", "메일", "email", "name@example.com", login, said.login)}${password}${refused ? refusal(`${id}-refusal`, p.identity) : ""}<button type="submit" class="ui-button ui-login-form__submit" data-variant="primary">로그인</button></form>`;
 	};
 	var signIn = () => `<h1 class="ui-single-column-frame__heading">로그인</h1>${loginForm({
 		identity: "email",
@@ -18645,7 +18657,12 @@
 				diff: { "social-login": "칸에 직접 적어 넣는다" },
 				props: {
 					identity: ["email", "id"],
-					density: ["regular", "compact"],
+					empty: ["each", "once"],
+					density: [
+						"regular",
+						"tight",
+						"compact"
+					],
 					state: [
 						"default",
 						"error",
@@ -18656,7 +18673,11 @@
 					identity: "적는 것",
 					email: "메일",
 					id: "아이디",
+					empty: "빈 칸 안내",
+					each: "칸마다",
+					once: "한 줄로",
 					regular: "라벨 위에",
+					tight: "줄 사이 좁게",
 					compact: "붙여서",
 					refused: "거절됨"
 				},
@@ -18673,6 +18694,7 @@
 					"color/surface",
 					"space/1",
 					"space/2",
+					"space/3",
 					"space/4",
 					"size/control",
 					"radius/s",
@@ -19216,11 +19238,18 @@
 		on$11(el, "submit", (e) => {
 			e.preventDefault();
 			forget();
-			const said = loginErrors(el.dataset.identity, login.value, password.value);
-			say(login, said.login);
-			say(password, said.password);
+			const identity = el.dataset.identity;
+			const said = loginErrors(identity, login.value, password.value);
 			const bad = said.login ? login : said.password ? password : null;
-			el.dataset.state = bad ? "error" : "default";
+			const once = el.dataset.empty === "once" && !(login.value.trim() && password.value);
+			say(login, once ? "" : said.login);
+			say(password, once ? "" : said.password);
+			if (once) {
+				for (const input of [login, password]) input.setAttribute("aria-invalid", "true");
+				const id = login.getAttribute("aria-describedby").split(" ")[1];
+				$$11(".ui-login-form__submit", el).insertAdjacentHTML("beforebegin", refusal(id, identity));
+			}
+			el.dataset.state = once ? "refused" : bad ? "error" : "default";
 			if (bad) bad.focus();
 			else UI.toast("로그인했습니다", { type: "success" });
 		});

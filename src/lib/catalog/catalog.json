@@ -15051,8 +15051,13 @@
                 "Email",
                 "Id"
               ],
+              "Empty": [
+                "Each",
+                "Once"
+              ],
               "Density": [
                 "Regular",
+                "Tight",
                 "Compact"
               ],
               "State": [
@@ -15069,8 +15074,13 @@
                 "email",
                 "id"
               ],
+              "data-empty": [
+                "each",
+                "once"
+              ],
               "data-density": [
                 "regular",
+                "tight",
                 "compact"
               ],
               "data-state": [
@@ -15082,6 +15092,7 @@
           },
           "defaults": {
             "identity": "email",
+            "empty": "each",
             "density": "regular",
             "state": "default"
           },
@@ -15102,6 +15113,7 @@
             "color/surface",
             "space/1",
             "space/2",
+            "space/3",
             "space/4",
             "size/control",
             "radius/s",
