@@ -11,8 +11,8 @@ import {
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/form.css';
 import '../../lib/ui/topics/content.css';
-import { askedName, matching, putName, type CommentName } from '../../lib/ui/mention';
-import { cx, dataProps } from '../../lib/ui/react';
+import { askedName, matching, nobody, putName, type CommentName } from '../../lib/ui/mention';
+import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { Button } from '../button/Button';
 
 export type { CommentName };
@@ -25,8 +25,9 @@ export interface CommentBoxProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
   'children' | 'defaultValue'
 > {
-  /** How it starts: `rest` is the one line; `open` is ready to write in, for a reply just asked for. */
-  state?: 'rest' | 'open';
+  /** How it starts: `rest` is the one line; `open` is ready to write in, for a reply just asked for. `blocked` is for
+      pictures: on a live screen give `blockedReason`. */
+  state?: 'rest' | 'open' | 'blocked';
   /** What a screen reader calls the field. */
   label?: string;
   placeholder?: string;
@@ -40,6 +41,9 @@ export interface CommentBoxProps extends Omit<
   /** A photo or a file is attached (shown by the page, picked with its `tools`): the box stays open and can be sent
       without text. */
   attached?: boolean;
+  /** Why nothing can be sent now, in one line ("연결이 끊겨 보낼 수 없습니다"). While it is given the text stays and is
+      written on, and neither the button nor the keys send it. */
+  blockedReason?: ReactNode;
   /** With it there is a button that gives up, and Esc does the same: for a reply, or for changing what was written. */
   onCancel?: () => void;
   sendLabel?: string;
@@ -48,11 +52,18 @@ export interface CommentBoxProps extends Omit<
   names?: CommentName[];
   /** What a screen reader calls the list of names. */
   namesLabel?: string;
+  /** Said where the list would be when nobody can be chosen after the `@`: no name matches, or `names` is empty.
+      Leave it out while the names are still being fetched. */
+  noMatch?: ReactNode;
   /** At the start of the foot: Buttons with an icon only, size `s`. */
   tools?: ReactNode;
   /** Puts the keyboard in the field when it appears. */
   autoFocus?: boolean;
 }
+
+/** Whether a slot was filled: `offline && '…'` gives nothing when it is false. */
+const given = (node: ReactNode): boolean =>
+  node != null && typeof node !== 'boolean' && node !== '';
 
 export function CommentBox({
   state = 'rest',
@@ -64,10 +75,12 @@ export function CommentBox({
   onSend,
   onCancel,
   attached = false,
+  blockedReason,
   sendLabel = '보내기',
   cancelLabel = '취소',
   names = [],
   namesLabel = '이름 고르기',
+  noMatch,
   tools,
   autoFocus,
   className,
@@ -87,9 +100,12 @@ export function CommentBox({
   const [above, setAbove] = useState(false);
 
   const open = used || text !== '' || attached;
+  const why = given(blockedReason);
+  const blocked = why || state === 'blocked';
   const sendable = text.trim() !== '' || attached;
   const found = asked === null ? [] : matching(names, asked);
   const listed = found.length > 0;
+  const none = asked !== null && given(noMatch) && nobody(names, asked);
 
   const write = (next: string) => {
     if (value === undefined) setOwn(next);
@@ -121,7 +137,7 @@ export function CommentBox({
   });
 
   const send = async () => {
-    if (!sendable || busy || !onSend) return;
+    if (!sendable || blocked || busy || !onSend) return;
     setAsked(null);
     const answer = onSend(text.trim());
     if (answer) {
@@ -144,7 +160,7 @@ export function CommentBox({
       setAt((at + (e.key === 'ArrowDown' ? 1 : found.length - 1)) % found.length);
     } else if (listed && (e.key === 'Enter' || e.key === 'Tab') && !e.ctrlKey && !e.metaKey) {
       choose(found[at]!);
-    } else if (listed && e.key === 'Escape') {
+    } else if ((listed || none) && e.key === 'Escape') {
       setAsked(null);
       e.stopPropagation(); // a panel or a dialog around it stays open
     } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
@@ -159,7 +175,7 @@ export function CommentBox({
   return (
     <div
       className={cx('ui-comment-box', className)}
-      {...dataProps({ state: open ? 'open' : 'rest' })}
+      {...dataProps({ state: !open ? 'rest' : blocked ? 'blocked' : 'open' })}
       onFocus={(e: FocusEvent<HTMLDivElement>) => {
         setUsed(true);
         onFocus?.(e);
@@ -192,6 +208,20 @@ export function CommentBox({
         onSelect={ask}
         onKeyDown={keys}
       />
+      {/* always there, so what comes to stand in it is read out */}
+      <div aria-live="polite">
+        {why && (
+          <span className="ui-help ui-comment-box__reason" id={`${id}-why`}>
+            {uiIcon('alert', 's')}
+            <span>{blockedReason}</span>
+          </span>
+        )}
+        {none && (
+          <div className="ui-float ui-comment-box__none" {...(above ? { 'data-side': 'top' } : {})}>
+            {noMatch}
+          </div>
+        )}
+      </div>
       <div className="ui-comment-box__foot">
         {tools}
         <span className="ui-comment-box__answers">
@@ -204,7 +234,10 @@ export function CommentBox({
             variant="primary"
             size="s"
             title={`${sendLabel} (Ctrl+Enter)`}
-            disabled={!sendable || busy}
+            // blocked, it can still be reached, so the reason is read with it
+            disabled={busy || (!blocked && !sendable)}
+            aria-disabled={blocked || undefined}
+            aria-describedby={why ? `${id}-why` : undefined}
             onClick={() => void send()}
           >
             {sendLabel}

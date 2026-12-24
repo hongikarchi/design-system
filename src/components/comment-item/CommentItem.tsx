@@ -30,13 +30,16 @@ export interface CommentFile {
   size?: ReactNode;
   /** Where it opens. Without it the file is shown, not a link. */
   href?: string;
+  /** One line about it, under its name ("1층에서 3층까지 폭과 피난 거리"). */
+  note?: ReactNode;
 }
 
 /** 댓글 한 개 (Comment item): what one person wrote, with who and when, the text as a small read-only markdown view,
-    then the photos (each opens large) or a file. Comments and their replies are stacked by CommentThread. Registry: `comment-item` in src/lib/ui/topics/content.ts. */
+    then the photos (each opens large) or a file, and any number of `files`. Comments and their replies are stacked by CommentThread. Registry: `comment-item` in src/lib/ui/topics/content.ts. */
 export interface CommentItemProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
-  /** What is put on the comment; the caller gives the photos or the file it names. */
-  media?: 'none' | 'photos' | 'file';
+  /** What is put on the comment; the caller gives the photos or the file it names. `files` is for pictures: on a live
+      screen `files` are drawn whenever they are given, under photos too. */
+  media?: 'none' | 'photos' | 'file' | 'files';
   /** `selected` is the comment pointed at (a link to it was opened); which one is the caller's state. */
   state?: 'default' | 'selected';
   /** Who wrote it: a person, or the AI (`ai`): a bot for a face, on a quiet ground. Say so in words too, in
@@ -76,6 +79,9 @@ export interface CommentItemProps extends Omit<HTMLAttributes<HTMLElement>, 'chi
   onPhotoOpen?: (index: number) => void;
   /** The file, shown when `media` is `file`. */
   file?: CommentFile;
+  /** Several files, one row each, whatever `media` is. They stand under the text and its fold, so a folded comment
+      still shows them. A file that is no link is a `node` of the caller's: a FilePath, with its own `note`. */
+  files?: (CommentFile | { node: ReactNode })[];
 }
 
 /** The first letter of the first text in a node: of `<>이구조 <small>구조</small></>` it is 이. */
@@ -111,6 +117,7 @@ export function CommentItem({
   photos = [],
   onPhotoOpen,
   file,
+  files = [],
   className,
   ...rest
 }: CommentItemProps) {
@@ -160,6 +167,13 @@ export function CommentItem({
           </div>
         )}
         {media === 'file' && file && <FileLink file={file} />}
+        {files.length > 0 && (
+          <ul className="ui-comment-item__files" aria-label="붙은 파일">
+            {files.map((f, i) => (
+              <li key={i}>{'node' in f ? f.node : <FileLink file={f} />}</li>
+            ))}
+          </ul>
+        )}
       </div>
     </article>
   );
@@ -231,10 +245,18 @@ function Fold({
 
 /** The file: a link when it has an address, otherwise the same row as text. */
 function FileLink({ file }: { file: CommentFile }) {
+  const name = <span className="ui-comment-item__file-name">{file.name}</span>;
   const inner = (
     <>
       {uiIcon('file')}
-      <span className="ui-comment-item__file-name">{file.name}</span>
+      {file.note != null ? (
+        <span className="ui-comment-item__file-text">
+          {name}
+          <span className="ui-comment-item__file-note">{file.note}</span>
+        </span>
+      ) : (
+        name
+      )}
       {file.size != null && <i className="ui-tabular">{file.size}</i>}
     </>
   );

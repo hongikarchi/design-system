@@ -14304,6 +14304,23 @@
 		const begins = (n) => n.name.toLowerCase().startsWith(q);
 		return [...held.filter(begins), ...held.filter((n) => !begins(n))];
 	}
+	var FIRST = [..."ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"];
+	var VOWEL = "ㅏ ㅐ ㅑ ㅒ ㅓ ㅔ ㅕ ㅖ ㅗ ㅗㅏ ㅗㅐ ㅗㅣ ㅛ ㅜ ㅜㅓ ㅜㅔ ㅜㅣ ㅠ ㅡ ㅡㅣ ㅣ".split(" ");
+	var LAST = " ㄱ ㄲ ㄱㅅ ㄴ ㄴㅈ ㄴㅎ ㄷ ㄹ ㄹㄱ ㄹㅁ ㄹㅂ ㄹㅅ ㄹㅌ ㄹㅍ ㄹㅎ ㅁ ㅂ ㅂㅅ ㅅ ㅆ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ".split(" ");
+	var letters = (text) => text.toLowerCase().replace(/[가-힣]/g, (c) => {
+		const n = c.charCodeAt(0) - 44032;
+		return FIRST[Math.floor(n / 588)] + VOWEL[Math.floor(n % 588 / 28)] + LAST[n % 28];
+	});
+	/** Whether what was typed after the `@` names nobody, and typing on will not change it. Not while a syllable is half
+	made (`기` on the way to `김`), nor after a whole name, where the sentence goes on (`@김설계님`, and `@김설곈` on
+	the way to it). */
+	function nobody(names, typed) {
+		const q = letters(typed);
+		return !names.some((n) => {
+			const name = letters(n.name);
+			return name.includes(q) || typed.toLowerCase().startsWith(n.name.toLowerCase()) || q.startsWith(name) && q.length === name.length + 1;
+		});
+	}
 	/** The text with the name put where it was asked for, and where the caret then stands: after the name and a space. */
 	function putName(text, caret, name) {
 		const from = caret - (askedName(text, caret)?.length ?? 0);
@@ -14357,7 +14374,11 @@
 	})} data-ui="markdown-view">${body ?? noteBody(p)}</div>`;
 	UI.markdownView = markdownView;
 	var commentPhotos = (n) => `<div class="ui-comment-item__photos">${Array.from({ length: n }, (_, i) => `<button type="button" class="ui-comment-item__photo" aria-label="사진 ${i + 1} 크게 보기" data-toast="사진 ${i + 1} 크게 보기">${pic$6()}</button>`).join("")}</div>`;
-	var commentFile = (name, size) => `<a href="#" class="ui-comment-item__file">${icon$17("file")}<span class="ui-comment-item__file-name">${name}</span><i class="ui-tabular">${size}</i></a>`;
+	var commentFile = (name, size, note) => {
+		const nameEl = `<span class="ui-comment-item__file-name">${name}</span>`;
+		return `<a href="#" class="ui-comment-item__file">${icon$17("file")}${note ? `<span class="ui-comment-item__file-text">${nameEl}<span class="ui-comment-item__file-note">${note}</span></span>` : nameEl}<i class="ui-tabular">${size}</i></a>`;
+	};
+	var commentFiles = () => `<ul class="ui-comment-item__files" aria-label="붙은 파일"><li>${commentFile("검토 자료.pdf", "2.4MB", "계단 폭과 피난 거리")}</li><li>${commentFile("창고 문 비교.xlsx", "0.3MB", "옮기기 전과 후")}</li></ul>`;
 	var commentItem = (given, c = {}) => {
 		const p = {
 			media: "none",
@@ -14370,8 +14391,8 @@
 		const ai = p.by === "ai", folds = p.fold !== "none";
 		const who = c.who ?? (ai ? "도우미" : "김설계");
 		const marks = c.marks ?? (ai ? UI.tag("neutral", "AI") : "");
-		const body = c.body ?? (folds ? "<p>계단 폭을 1.2m로 넓히면 복도가 줄어듭니다. 피난 거리는 그대로이고, 창고 문의 위치만 옮기면 됩니다. 옮긴 도면을 오늘 올리겠습니다.</p>" : p.media === "file" ? "<p>검토 자료를 올립니다. 고칠 곳은 <a href=\"#\">회의 기록</a>에 적었습니다.</p>" : p.media === "photos" ? "<p>현장 사진 세 장입니다. 둘째 사진의 <strong>창 위치</strong>를 봐 주세요.</p>" : "<p>내일 회의는 <strong>오후 두 시</strong>로 옮깁니다.</p>");
-		const media = p.media === "photos" ? commentPhotos(3) : p.media === "file" ? commentFile("검토 자료.pdf", "2.4MB") : "";
+		const body = c.body ?? (folds ? "<p>계단 폭을 1.2m로 넓히면 복도가 줄어듭니다. 피난 거리는 그대로이고, 창고 문의 위치만 옮기면 됩니다. 옮긴 도면을 오늘 올리겠습니다.</p>" : p.media === "file" || p.media === "files" ? "<p>검토 자료를 올립니다. 고칠 곳은 <a href=\"#\">회의 기록</a>에 적었습니다.</p>" : p.media === "photos" ? "<p>현장 사진 세 장입니다. 둘째 사진의 <strong>창 위치</strong>를 봐 주세요.</p>" : "<p>내일 회의는 <strong>오후 두 시</strong>로 옮깁니다.</p>");
+		const media = p.media === "photos" ? commentPhotos(3) : p.media === "file" ? commentFile("검토 자료.pdf", "2.4MB") : p.media === "files" ? commentFiles() : "";
 		const view = markdownView({
 			density: "compact",
 			tasks: "read-only"
@@ -14391,8 +14412,9 @@
 		body: "<p>확인했습니다.</p>"
 	})}</div></div>`;
 	var commentBox = (p) => {
-		const open = p.state === "open";
-		return `<div ${attrs$15("comment-box", p)} data-ui="comment-box"><textarea rows="1" aria-label="댓글" aria-autocomplete="list" placeholder="댓글 쓰기">${open ? "창고 문을 옮겨 주세요." : ""}</textarea><div class="ui-comment-box__foot">${UI.button({
+		const open = p.state !== "rest", blocked = p.state === "blocked";
+		const why = blocked ? UI.uid("comment-why") : "";
+		return `<div ${attrs$15("comment-box", p)} data-ui="comment-box"><textarea rows="1" aria-label="댓글" aria-autocomplete="list" placeholder="댓글 쓰기">${open ? "창고 문을 옮겨 주세요." : ""}</textarea><div aria-live="polite">${blocked ? `<span class="ui-help ui-comment-box__reason" id="${why}">${icon$17("alert", "s")}<span>연결이 끊겨 보낼 수 없습니다</span></span>` : ""}</div><div class="ui-comment-box__foot">${UI.button({
 			variant: "ghost",
 			size: "s",
 			icon: "only",
@@ -14402,7 +14424,7 @@
 			variant: "primary",
 			size: "s",
 			label: "보내기",
-			more: `title="보내기 (Ctrl+Enter)"${open ? "" : " disabled"}`
+			more: `title="보내기 (Ctrl+Enter)"${blocked ? ` aria-disabled="true" aria-describedby="${why}"` : open ? "" : " disabled"}`
 		})}</span></div></div>`;
 	};
 	var NAMES = [
@@ -14442,6 +14464,9 @@
 		list.id = UI.uid("names");
 		list.setAttribute("role", "listbox");
 		list.setAttribute("aria-label", "이름 고르기");
+		const none = document.createElement("div");
+		none.className = "ui-float ui-comment-box__none";
+		none.textContent = "맞는 사람이 없습니다";
 		let found = [], at = 0;
 		const draw = () => {
 			list.innerHTML = found.map((n, i) => `<div class="ui-opt" role="option" id="${list.id}-${i}" aria-selected="${i === at}" data-i="${i}"><span class="ui-avatar" data-size="s" aria-hidden="true">${n.name[0]}</span>${n.name}<span class="ui-comment-box__note">${n.note}</span></div>`).join("");
@@ -14458,11 +14483,14 @@
 		const close = () => {
 			found = [];
 			draw();
+			none.remove();
 		};
 		const attached = () => el.dataset.attached === "true";
+		const blocked = () => !!$$16(".ui-comment-box__reason", el);
 		const look = () => {
-			el.dataset.state = field.value || attached() || el.contains(document.activeElement) ? "open" : "rest";
-			send.disabled = !field.value.trim() && !attached();
+			const open = field.value || attached() || el.contains(document.activeElement);
+			el.dataset.state = !open ? "rest" : blocked() ? "blocked" : "open";
+			send.disabled = !blocked() && !field.value.trim() && !attached();
 		};
 		const choose = (i) => {
 			const put = putName(field.value, field.selectionStart, found[i].name);
@@ -14473,7 +14501,7 @@
 			look();
 		};
 		const sent = () => {
-			if (!field.value.trim() && !attached()) return;
+			if (blocked() || !field.value.trim() && !attached()) return;
 			field.value = "";
 			delete el.dataset.attached;
 			close();
@@ -14491,6 +14519,8 @@
 			found = typed === null ? [] : matching(NAMES, typed);
 			at = 0;
 			draw();
+			if (typed !== null && nobody(NAMES, typed)) $$16("[aria-live]", el).append(none);
+			else none.remove();
 			look();
 		});
 		on$17(field, "keydown", (e) => {
@@ -14499,7 +14529,7 @@
 				at = (at + (e.key === "ArrowDown" ? 1 : found.length - 1)) % found.length;
 				draw();
 			} else if (found.length && (e.key === "Enter" || e.key === "Tab") && !e.ctrlKey) choose(at);
-			else if (found.length && e.key === "Escape") {
+			else if ((found.length || none.isConnected) && e.key === "Escape") {
 				close();
 				e.stopPropagation();
 			} else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) sent();
@@ -14709,10 +14739,11 @@
 					"댓글 본문",
 					"사진이 붙은 댓글",
 					"파일이 붙은 댓글",
+					"파일 여러 개와 설명",
 					"AI가 쓴 댓글",
 					"길면 접히는 글"
 				],
-				use: "한 사람이 남긴 글 하나를 쓴 사람, 때, 본문, 사진이나 파일과 함께 보일 때.",
+				use: "한 사람이 남긴 글 하나를 쓴 사람, 때, 본문, 사진이나 파일과 함께 보일 때. 파일은 접힌 글 아래에 그대로 보인다.",
 				diff: {
 					timeline: "일어난 일이 아니라 사람이 쓴 글",
 					"markdown-view": "글만이 아니라 쓴 사람과 때까지",
@@ -14723,7 +14754,8 @@
 					media: [
 						"none",
 						"photos",
-						"file"
+						"file",
+						"files"
 					],
 					state: ["default", "selected"],
 					by: ["person", "ai"],
@@ -14745,6 +14777,7 @@
 					open: "펼침",
 					photos: "사진",
 					file: "파일",
+					files: "파일 여러 개",
 					selected: "가리킨 댓글"
 				},
 				parts: {
@@ -14756,7 +14789,8 @@
 					본문: "body",
 					펼치기: "more",
 					사진: "photo",
-					파일: "file"
+					파일: "file",
+					"파일 설명": "file-note"
 				},
 				slots: {
 					children: "body",
@@ -14842,26 +14876,39 @@
 					"누르면 커지는 한 줄 칸",
 					"골뱅이로 이름 부르기",
 					"댓글 보내기",
-					"평소에는 한 줄인 입력 칸"
+					"평소에는 한 줄인 입력 칸",
+					"연결이 끊겨 보낼 수 없는 칸"
 				],
-				use: "댓글이나 답글을 쓰고, 쓰면서 사람을 이름으로 부를 때.",
+				use: "댓글이나 답글을 쓰고, 쓰면서 사람을 이름으로 부를 때. 보낼 수 없는 동안에는 글을 두고 까닭을 한 줄로 보인다.",
 				diff: {
 					"text-area": "평소에는 한 줄이고, 보내는 단추를 안에 둔다",
 					"prompt-input": "AI가 아니라 사람에게 쓴다",
 					autocomplete: "칸 전체가 아니라 @ 뒤의 이름만 고른다"
 				},
-				props: { state: ["rest", "open"] },
+				props: { state: [
+					"rest",
+					"open",
+					"blocked"
+				] },
+				needs: ["form"],
 				labels: {
 					rest: "쉬는 중 (한 줄)",
-					open: "쓰는 중"
+					open: "쓰는 중",
+					blocked: "보낼 수 없음"
 				},
 				parts: {
 					입력: "input",
+					"보낼 수 없는 까닭": "blocked-reason",
 					도구: "tools",
 					"보내는 단추": "answers",
-					"이름 목록": "listbox"
+					"이름 목록": "listbox",
+					"맞는 사람 없음": "no-match"
 				},
-				slots: { props: ["tools"] },
+				slots: { props: [
+					"blocked-reason",
+					"tools",
+					"no-match"
+				] },
 				tokens: [
 					"color/surface",
 					"color/hover",
@@ -14871,8 +14918,10 @@
 					"color/line",
 					"color/line-control",
 					"color/focus",
+					"color/warn",
 					"type/body",
 					"type/input-touch",
+					"type/label",
 					"type/small",
 					"space/1",
 					"space/2",

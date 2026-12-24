@@ -25,6 +25,25 @@ test('a photo or a file attached without text keeps the box open and can be sent
   expect(renderToStaticMarkup(<CommentBox attached={false} />)).toContain('disabled');
 });
 
+test('blocked, the text stays, the reason is said and the send button is described by it', () => {
+  const html = renderToStaticMarkup(
+    <CommentBox defaultValue="문을 옮겨 주세요" blockedReason="연결이 끊겼습니다" />,
+  );
+  expect(html).toContain('data-state="blocked"');
+  expect(html).toContain('문을 옮겨 주세요</textarea>');
+  const id = /ui-comment-box__reason" id="([^"]+)"/.exec(html)![1];
+  expect(html).toContain(`aria-disabled="true" aria-describedby="${id}"`);
+  expect(html).not.toContain(' disabled');
+  // nobody writes in it: the one line, as ever
+  expect(renderToStaticMarkup(<CommentBox blockedReason="연결이 끊겼습니다" />)).toContain(
+    'data-state="rest"',
+  );
+  for (const none of [false, null, ''])
+    expect(renderToStaticMarkup(<CommentBox blockedReason={none} />)).toBe(
+      renderToStaticMarkup(<CommentBox />),
+    );
+});
+
 test('a reply can be given up; the field says an @ brings a list only when there are names', () => {
   expect(renderToStaticMarkup(<CommentBox onCancel={() => {}} />)).toContain('취소');
   expect(renderToStaticMarkup(<CommentBox />)).not.toContain('취소');
