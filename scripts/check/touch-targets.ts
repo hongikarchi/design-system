@@ -8,7 +8,9 @@
 // the tiles of a grid view with a menu each, in both sizes (the menu's own area is a finger both ways: a ray that
 // stops on the tile under it says nothing; what it takes of its own tile for that is no steal, but a tile two fingers
 // wide keeps its middle), and a tab row that stays and one in a bar (what scrolls in it is itself as high as a finger:
-// it cuts the tabs' reach).
+// it cuts the tabs' reach). The back button, which its own sample holds hidden, stands alone, between two buttons and in
+// the header of a phone's screen, where the screen's top edge cuts its area: there the whole area is measured, both ways
+// (#400).
 // For each target:
 // - from its centre, each of the four rays reaches half of --size-hit-touch on the target's own hit area, stops on
 //   another target's (two controls side by side share the room between them), or leaves the box that clips the part
@@ -214,6 +216,26 @@ const MEASURE = `(w) => {
     box.innerHTML = tabs.render({ type: 'underline', state: 'default', panel: 'shown', badge: 'true', icon: 'true', place });
     host.append(box);
   }
+  // the back button where it stands: its sample shows it only once a row was pressed
+  const nav = [...UI.items.values()].find((it) => it.id === 'back-navigation');
+  const back = (type) => nav.render({ type, state: 'default' });
+  const beside = (label) => UI.button({ variant: 'ghost', size: 's', label });
+  const inScreen = (inner) => '<div class="ui-app-frame" data-form="phone" data-aside="none" data-rail="false" style="height:16rem"><main class="ui-app-frame__screen"><header class="ui-sticky-header">' + inner + '</header>' + beside('아래') + '</main></div>';
+  const backs = {
+    alone: back('arrow'),
+    'between two buttons': '<div style="display:flex;gap:var(--space-2)">' + beside('앞') + back('arrow') + beside('뒤') + '</div>',
+    "in a screen's header": inScreen(back('arrow') + '<b class="ui-sticky-header__title">제목</b>'),
+    "in the title of a screen's header": inScreen('<b class="ui-sticky-header__title">' + back('arrow') + ' 제목</b>'),
+    "named, in the title of a screen's header": inScreen('<b class="ui-sticky-header__title">' + back('arrow-label') + '</b>'),
+  };
+  for (const [place, html] of Object.entries(backs)) {
+    const box = document.createElement('section');
+    box.dataset.id = 'back-navigation';
+    box.dataset.extra = place;
+    box.style.cssText = 'display:block;padding:1rem';
+    box.innerHTML = html;
+    host.append(box);
+  }
   document.body.append(host);
   // moving a sample restarts its entry animations; a box half faded in stacks over its neighbours for a moment,
   // so the samples are measured settled (an endless animation cannot finish and is left running)
@@ -311,7 +333,20 @@ const MEASURE = `(w) => {
     const a = getComputedStyle(e, '::after');
     return [e.closest('section').dataset.extra, parseFloat(a.width), parseFloat(a.height)];
   });
-  return { half, out, high, rows, menus };
+  // the back button's whole area, across and down through its middle
+  const areas = [...host.querySelectorAll('[data-id="back-navigation"][data-extra] .ui-back-navigation')].map((e) => {
+    e.scrollIntoView({ block: 'center' });
+    const r = e.getBoundingClientRect();
+    const reach = (dx, dy) => {
+      let n = 0;
+      while (n < 60 && document.elementFromPoint(r.left + r.width / 2 + dx * (n + 0.25), r.top + r.height / 2 + dy * (n + 0.25)) === e) n += 0.25;
+      return n;
+    };
+    const icon = e.querySelector('svg');
+    icon.style.pointerEvents = 'none'; // the area is the button's own; its icon is in the way of the points
+    return [e.closest('section').dataset.extra, reach(-1, 0) + reach(1, 0), reach(0, -1) + reach(0, 1)];
+  });
+  return { half, out, high, rows, menus, areas };
 }`;
 
 const b = await launch();
@@ -331,12 +366,14 @@ const {
   high,
   rows,
   menus,
+  areas,
 }: {
   half: number;
   out: Found[];
   high: [string, number][];
   rows: [string, number][];
   menus: [string, number, number][];
+  areas: [string, number, number][];
 } = await page.evaluate(call(MEASURE, width));
 await b.close();
 
@@ -394,7 +431,14 @@ const thin = [
     .filter(([, w, h]) => !(Math.min(w, h) >= 2 * (half + 2) - 0.5))
     .map(([k, w, h]) => `grid-view (${k}): the menu's area is ${w} x ${h}`),
 ];
+// a quarter of a pixel less: the points fall between pixels
+for (const [place, w, h] of areas)
+  if (Math.min(w, h) < 2 * (half + 2) - 0.25)
+    thin.push(`back-navigation (${place}) is pressed at ${w} x ${h}px, less than a finger`);
+if (a.list)
+  for (const [place, w, h] of areas) console.log(`back-navigation (${place}): ${w} x ${h}`);
 for (const line of new Set(thin)) console.log(`FAIL ${line}`);
+if (areas.length !== 5) console.log(`FAIL ${areas.length} back buttons measured, not 5`);
 if (rows.length !== 2) console.log(`FAIL ${rows.length} placed tab rows measured, not 2`);
 if (
   !by.size &&
@@ -402,7 +446,8 @@ if (
   !stale.length &&
   !tall.length &&
   !thin.length &&
-  rows.length === 2
+  rows.length === 2 &&
+  areas.length === 5
 ) {
   console.log('OK');
   process.exit(0);

@@ -850,6 +850,25 @@ dialog.ui-drawer.is-closing {
   position: absolute;
   inset: calc((var(--size-control) - var(--size-hit-touch)) / 2) 0;
 }
+/* under a finger it is a finger wide as well (ui.css, "touch"). Two places cut the area, and it takes on the other side
+   what is cut: a sticky header's title at the start; and the screen's top edge over its own header, where the gap under
+   the header is. Once something has scrolled there, and in a full-bleed screen, which has no gap, it takes nothing from
+   what lies under the header and stays 41.5px high */
+@media (pointer: coarse) {
+  .ui-back-navigation::after {
+    inset: min(0px, calc((100% - var(--size-hit-touch)) / 2));
+  }
+  .ui-sticky-header__title > .ui-back-navigation::after {
+    left: 0;
+    right: min(0px, calc(100% - var(--size-hit-touch)));
+  }
+  .ui-app-frame:not([data-full-bleed='true'])
+    > .ui-app-frame__screen
+    > .ui-sticky-header:first-child:not([data-scrolled='true'])
+    .ui-back-navigation::after {
+    bottom: calc(100% - var(--size-hit-touch));
+  }
+}
 .ui-back-navigation[data-type='arrow-label'] {
   padding: 0 var(--space-3) 0 var(--space-2);
 }

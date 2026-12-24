@@ -10,6 +10,7 @@ import {
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
+import { clearNames } from '../../lib/ui/pinned-names';
 import { cx, dataProps } from '../../lib/ui/react';
 
 /** 테이블 (Table): values to compare across and down, in a frame that scrolls. Its header row is TableHeads, its rows
@@ -26,8 +27,12 @@ export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
   /** Whether the table ends in a total row. Left out, it follows from `totalRow` (ADR-005: a state the component's
       own values decide); given, it only marks the table (data-total), and the row is still `totalRow`. */
   total?: 'false' | 'true';
-  /** `first`: the first column (the rows' names, up to 7.5rem) stays while the rest scroll under it. */
+  /** `first`: the first column (the rows' names) stays while the rest scroll under it. */
   pin?: 'none' | 'first';
+  /** With `pin="first"`, how wide the pinned names may be. `fixed`: up to 7.5rem. `longest`: as wide as the longest
+      name, up to half the frame, so the rest keeps the other half; the frame then takes its width from what it stands
+      in, never from the table. */
+  nameWidth?: 'fixed' | 'longest';
   /** The cells of the header row: TableHeads. */
   headerRow?: ReactNode;
   /** The cells of the total row, drawn as the table's tfoot under a line, its figures bold: first a TableCell with
@@ -44,6 +49,7 @@ export function Table({
   state = 'default',
   total,
   pin = 'none',
+  nameWidth = 'fixed',
   headerRow,
   totalRow,
   children,
@@ -81,8 +87,13 @@ export function Table({
       className={cx('ui-table-wrap', className)}
       {...(pin === 'first' ? { 'data-pin': 'first' } : {})}
       {...(more ? { 'data-scrolls': more } : {})}
+      onFocus={(e) => clearNames(e.currentTarget, e.target)}
     >
-      <table className="ui-table" {...dataProps({ density, state, total: footed, pin })} {...rest}>
+      <table
+        className="ui-table"
+        {...dataProps({ density, state, total: footed, pin, 'name-width': nameWidth })}
+        {...rest}
+      >
         {headerRow != null && (
           <thead>
             <tr>{headerRow}</tr>

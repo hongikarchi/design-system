@@ -801,6 +801,10 @@
               "Pin": [
                 "None",
                 "First"
+              ],
+              "Name width": [
+                "Fixed",
+                "Longest"
               ]
             }
           },
@@ -823,6 +827,10 @@
               "data-pin": [
                 "none",
                 "first"
+              ],
+              "data-name-width": [
+                "fixed",
+                "longest"
               ]
             }
           },
@@ -830,7 +838,8 @@
             "density": "regular",
             "state": "default",
             "total": "false",
-            "pin": "none"
+            "pin": "none",
+            "name-width": "fixed"
           },
           "parts": {
             "머리줄": "header-row",
