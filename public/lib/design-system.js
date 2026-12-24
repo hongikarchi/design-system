@@ -5747,6 +5747,40 @@
 	});
 	UI.part("week-agenda", agendaPart);
 	UI.part("calendar-agenda", agendaPart);
+	// src/lib/ui/keep-focus.ts
+	var STOPS = "a[href], button, input, select, textarea, summary, [contenteditable], [tabindex]";
+	/** Call it with the click that closes `part`, before the part goes, and call what it returns once it is gone. The focus
+	then moves to the next stop of the Tab key after the part, or the last one before it, in the dialog the part stands
+	in, if in one. It is left alone when the part did not have it, when somebody has moved it by then, and after a press
+	of the pointer (a field on a phone would bring up its keyboard). */
+	function keepFocus(part, by) {
+		if (by.detail || !part.contains(document.activeElement)) return () => {};
+		const room = part.closest("dialog, [role=dialog], [role=alertdialog]") ?? document;
+		const [before, after] = [[], []];
+		for (const stop of room.querySelectorAll(STOPS)) {
+			if (stop.tabIndex < 0 || part.contains(stop)) continue;
+			(part.compareDocumentPosition(stop) & Node.DOCUMENT_POSITION_FOLLOWING ? after : before).push(stop);
+		}
+		return () => {
+			const now = document.activeElement;
+			if (now && now !== document.body && !part.contains(now)) return;
+			for (const stop of [...after, ...before.reverse()]) {
+				stop.focus();
+				if (document.activeElement === stop) return letGo();
+			}
+		};
+	}
+	/** Enter may still be held from the press that closed the part: it does not press what has the focus now. */
+	function letGo() {
+		const held = (e) => {
+			if (e.repeat && e.key === "Enter") e.preventDefault();
+		};
+		document.addEventListener("keydown", held, true);
+		document.addEventListener("keyup", () => document.removeEventListener("keydown", held, true), {
+			capture: true,
+			once: true
+		});
+	}
 	// src/lib/ui/topics/feedback.ts
 	var { icon: icon$27, attrs: attrs$25, $: $$26, $$: $$$25, on: on$27 } = UI;
 	var btn$6 = UI.button;
@@ -6373,8 +6407,10 @@
 	};
 	UI.part("banner", (el) => on$27(el, "click", (e) => {
 		if (e.target.closest(".ui-banner__close")) {
+			const refocus = keepFocus(el, e);
 			el.hidden = true;
 			el.dispatchEvent(new CustomEvent("ui-dismiss", { bubbles: true }));
+			refocus();
 		}
 	}));
 	UI.part("banner-demo", (el) => {
@@ -11369,6 +11405,14 @@
 			set(false);
 		});
 	});
+	// src/lib/ui/sticky-head.ts
+	/** Watches one head (the group's h3); what it returns lets go of it. Written as a React ref, which may be given null. */
+	function wireStickyHead(head) {
+		if (!head || typeof ResizeObserver === "undefined") return () => {};
+		const sized = new ResizeObserver(([now]) => head.parentElement?.style.setProperty("--_group-head", `${now.contentRect.height}px`));
+		sized.observe(head);
+		return () => sized.disconnect();
+	}
 	// src/lib/ui/tree-keys.ts
 	var level$3 = (r) => Number(r.getAttribute("aria-level")) || 1;
 	var INITIALS = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -12552,13 +12596,16 @@
 			else move.to?.focus();
 		});
 	});
-	UI.part("grouped-list", (el) => on$20(el, "click", (e) => {
-		const h = e.target.closest("button.ui-grouped-list__head");
-		if (!h) return;
-		const open = h.getAttribute("aria-expanded") !== "true";
-		h.setAttribute("aria-expanded", String(open));
-		h.closest(".ui-grouped-list__group").querySelector(".ui-grouped-list__rows").hidden = !open;
-	}));
+	UI.part("grouped-list", (el) => {
+		if (el.dataset.header === "sticky") $$$18("h3", el).forEach(wireStickyHead);
+		on$20(el, "click", (e) => {
+			const h = e.target.closest("button.ui-grouped-list__head");
+			if (!h) return;
+			const open = h.getAttribute("aria-expanded") !== "true";
+			h.setAttribute("aria-expanded", String(open));
+			h.closest(".ui-grouped-list__group").querySelector(".ui-grouped-list__rows").hidden = !open;
+		});
+	});
 	UI.part("checklist", (el) => on$20(el, "change", () => {
 		const boxes = $$$18("input[type=checkbox]", el), n = boxes.filter((b) => b.checked).length;
 		const count = $$19("[data-count]", el);

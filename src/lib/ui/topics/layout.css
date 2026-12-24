@@ -546,8 +546,8 @@
   padding: var(--space-3) var(--_pad);
   border-bottom: var(--line-hair) solid var(--color-line);
 }
-/* its notice was closed */
-.ui-split-view__banner:empty {
+/* its notices were closed: gone (React), or each one hidden (feedback.ts) */
+.ui-split-view__banner:is(:empty, :has(> [hidden]):not(:has(> :not([hidden])))) {
   display: none;
 }
 .ui-split-view__pane {
