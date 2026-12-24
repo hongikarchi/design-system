@@ -45,7 +45,8 @@ export interface GridViewTileProps extends ButtonHTMLAttributes<HTMLButtonElemen
   /** What can be done with this tile: a DropdownMenu (`align="end"`) with a Kebab of size `s` as its trigger, named for
       the tile (`aria-label`, 배치도 메뉴). It lies on the picture's top corner, beside the tile's button and not in it, so
       pressing it does not press the tile; the next Tab stop after the tile. With it the tile stands in a cell of its
-      own; the class, the ref and every other attribute stay the button's. */
+      own; the class, the ref and every other attribute stay the button's. For a menu that comes and goes give `false`
+      while there is none, not `undefined`: the cell stays, and the tile keeps the focus. */
   menu?: ReactNode;
   /** The name. */
   children?: ReactNode;
@@ -73,11 +74,11 @@ export function GridViewTile({
       <span className="ui-grid-view__name">{children}</span>
     </button>
   );
-  if (menu == null || menu === false) return tile;
+  if (menu === undefined) return tile;
   return (
     <div className="ui-grid-view__cell">
       {tile}
-      <span className="ui-grid-view__menu">{menu}</span>
+      {menu != null && menu !== false && <span className="ui-grid-view__menu">{menu}</span>}
     </div>
   );
 }

@@ -5,7 +5,9 @@
 // wide as the phone, so nothing of the catalogue's own panes lies over them; a compact and a regular table with two
 // buttons in every row are added, as a page's tables hold them and the table's own sample does not, and the small page
 // header with a menu alone, in both places of its actions (it must also be no higher than without the menu, #391),
-// the tiles of a grid view with a menu each, in both sizes, and a tab row that stays and one in a bar.
+// the tiles of a grid view with a menu each, in both sizes (the menu reaches half a finger up and to the right by itself:
+// a ray that stops on the tile under it says nothing), and a tab row that stays and one in a bar (what scrolls in it is
+// itself as high as a finger: it cuts the tabs' reach).
 // For each target:
 // - from its centre, each of the four rays reaches half of --size-hit-touch on the target's own hit area, stops on
 //   another target's (two controls side by side share the room between them), or leaves the box that clips the part
@@ -301,7 +303,8 @@ const MEASURE = `(w) => {
     }
   }
   const high = Object.entries(heads).map(([k, e]) => [k, e.getBoundingClientRect().height]);
-  return { half, out, high };
+  const rows = [...host.querySelectorAll('.ui-top-tabs[data-place] > .ui-top-tabs__list')].map((e) => [e.parentElement.dataset.place, e.getBoundingClientRect().height]);
+  return { half, out, high, rows };
 }`;
 
 const b = await launch();
@@ -319,9 +322,13 @@ const {
   half,
   out: found,
   high,
-}: { half: number; out: Found[]; high: [string, number][] } = await page.evaluate(
-  call(MEASURE, width),
-);
+  rows,
+}: {
+  half: number;
+  out: Found[];
+  high: [string, number][];
+  rows: [string, number][];
+} = await page.evaluate(call(MEASURE, width));
 await b.close();
 
 // nothing measured is no pass: the samples did not draw, or the hit size did not resolve
@@ -366,9 +373,27 @@ const bare = high.find(([k]) => k === 'below, no action')![1];
 const tall = high.filter(([k, h]) => k.includes('a menu alone') && Math.abs(h - bare) > 0.5);
 for (const [k, h] of tall)
   console.log(`FAIL page-header (${k}) is ${h}px high, without the menu ${bare}px`);
-if (!by.size && !healed.length && !stale.length && !tall.length) {
+const thin = [
+  ...rows
+    .filter(([, h]) => h < 2 * (half + 2) - 0.5)
+    .map(([k, h]) => `top-tabs (${k}) is ${h}px high, lower than a finger`),
+  ...found
+    .filter((f) => f.id.startsWith('grid-view (') && f.what === 'button.ui-kebab')
+    .filter((f) => f.reach[1] < half || f.reach[2] < half)
+    .map((f) => `${f.id}: the menu reaches ${f.reach.join(' ')}`),
+];
+for (const line of new Set(thin)) console.log(`FAIL ${line}`);
+if (rows.length !== 2) console.log(`FAIL ${rows.length} placed tab rows measured, not 2`);
+if (
+  !by.size &&
+  !healed.length &&
+  !stale.length &&
+  !tall.length &&
+  !thin.length &&
+  rows.length === 2
+) {
   console.log('OK');
   process.exit(0);
 }
-console.log(`${by.size + healed.length + stale.length + tall.length} problem(s)`);
+console.log(`${by.size + healed.length + stale.length + tall.length + thin.length} problem(s)`);
 process.exit(1);

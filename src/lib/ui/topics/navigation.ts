@@ -462,8 +462,8 @@ export const navigation: Topic = {
       /* a row that stays place=sticky, a row in a bar place=bar: both have no panel of their own */
       use: '한 화면 안에서 내용을 갈래로 나눠 볼 때.',
       rules: [
-        '내용이 스크롤되어도 탭 줄이 보여야 하면 머무는 탭 줄로 하고, 스크롤되는 칸에 바로 넣는다. 선은 탭 줄이 긋는다.',
-        '아래에 선이 있는 막대에 탭을 넣을 때는 막대 안으로 둔다: 지금 탭의 밑줄이 막대의 선 위에 놓여 선이 두 겹이 되지 않는다.',
+        '내용이 스크롤되어도 탭 줄이 보여야 하면 머무는 탭 줄로 하고, 스크롤되는 칸에 바로, 한 줄만 넣는다. 선은 탭 줄이 긋는다.',
+        '아래에 선이 있는 막대에 탭을 넣을 때는 막대 안으로 둔다: 지금 탭의 밑줄이 막대의 선 위에 놓여 선이 두 겹이 되지 않는다. 직접 만든 막대는 위아래 안쪽 여백 없이 높이로 정한다.',
         '기호는 이름 앞에 두고, 이름 없이 기호만 두지 않는다.',
       ],
       diff: {
@@ -521,6 +521,7 @@ export const navigation: Topic = {
         'space/2',
         'space/3',
         'space/4',
+        'space/5',
         'size/control',
         'size/row',
         'size/hit-touch',

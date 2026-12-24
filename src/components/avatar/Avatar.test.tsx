@@ -12,7 +12,7 @@ test('every variant is the registry markup, the letter, the person icon or the p
     const src = /src="([^"]+)"/.exec(v.html)?.[1];
     expect(
       renderToStaticMarkup(
-        <Avatar {...v.changed} src={src} alt="김설계">
+        <Avatar {...v.changed} src={src} alt={src && '김설계'}>
           김
         </Avatar>,
       ).replace(/(<img[^>]*)\/>/, '$1>'),
@@ -31,6 +31,10 @@ test('a picture is nothing to a screen reader beside a name, and its alt where i
   expect(html).toMatch(/<img class="ui-avatar__picture" src="a.jpg" alt=""\/>/);
   expect(renderToStaticMarkup(<AvatarPicture src="a.jpg" alt="김설계" />)).toContain(
     'alt="김설계"',
+  );
+  // someone without a picture is read the same
+  expect(renderToStaticMarkup(<Avatar alt="김설계">김</Avatar>)).toContain(
+    '<span role="img" aria-label="김설계">김</span>',
   );
 });
 

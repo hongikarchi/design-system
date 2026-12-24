@@ -275,8 +275,8 @@
 .ui-top-tabs[data-place='sticky'][data-type='boxed'] {
   padding-inline: var(--screen-pad);
 }
-/* what comes after the row stays, and stops when the focus goes back to it, under the row: the role is written lower
-   for it, as a sticky header put first in the screen does (docs/ui.md, "Three levels of value") */
+/* what comes after the row stays under it: the role is written lower for it, as a sticky header put first in the screen
+   does (docs/ui.md, "Three levels of value") */
 :has(> .ui-top-tabs[data-place='sticky']) {
   --_tabs-high: var(--size-row);
   --_tabs-top: var(--screen-pad-top);
@@ -287,8 +287,18 @@
 :where(.ui-top-tabs[data-place='sticky'] ~ *) {
   --screen-pad-top: calc(var(--_tabs-top) - var(--_tabs-high));
 }
-:where(.ui-top-tabs[data-place='sticky'] ~ *, .ui-top-tabs[data-place='sticky'] ~ * *) {
-  scroll-margin-top: calc(var(--screen-pad) - var(--screen-pad-top));
+/* and what the focus goes back to stops under it: the row's end is the scroller's inner margin (24 at most) less the role
+   below its edge. Only what takes the focus: a scroll margin also moves where a list that snaps comes to rest */
+:where(.ui-top-tabs[data-place='sticky'] ~ *, .ui-top-tabs[data-place='sticky'] ~ * *):where(
+  a[href],
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [tabindex]
+) {
+  scroll-margin-top: calc(var(--space-5) - var(--screen-pad-top));
 }
 .ui-top-tabs[data-place='bar'][data-type='underline'] {
   position: relative;
@@ -1582,6 +1592,22 @@ dialog.ui-drawer.is-closing {
   --screen-pad-top: 0px; /* a sticky header stands over what scrolls, not in it */
   gap: 0;
 }
+/* tabs that stay there: the last part scrolls under them, not the screen, so nothing in it has to clear them; their
+   first word keeps the frame's inner margin, as a sticky header's does */
+.ui-app-frame[data-full-bleed='true']
+  > .ui-app-frame__screen
+  > .ui-top-tabs[data-place='sticky']
+  ~ * {
+  --screen-pad-top: 0px;
+}
+.ui-app-frame[data-full-bleed='true']
+  > .ui-app-frame__screen
+  > :is(
+    .ui-top-tabs[data-place='sticky'][data-type='boxed'],
+    .ui-top-tabs[data-place='sticky'][data-type='underline'] > .ui-top-tabs__list
+  ) {
+  padding-inline: var(--_frame-inset);
+}
 /* the last part that is not one of those that float over the screen */
 .ui-app-frame[data-full-bleed='true']
   > .ui-app-frame__screen
@@ -1628,6 +1654,10 @@ dialog.ui-drawer.is-closing {
   min-height: var(--size-control-s);
   padding: 0;
   background: none;
+}
+/* tabs in it lie on the bar's line: its own, which is not seen here, would hold them off it */
+.ui-app-frame__top > .ui-sticky-header:has(.ui-top-tabs[data-place='bar'][data-type='underline']) {
+  border-bottom: 0;
 }
 .ui-app-frame__screen:focus-visible {
   outline-offset: -0.1875rem;

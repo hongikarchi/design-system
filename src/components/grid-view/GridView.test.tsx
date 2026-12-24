@@ -63,12 +63,12 @@ test('a tile with a menu stands in a cell, the menu beside the button and not in
   expect(html).toBe(
     `<div class="ui-grid-view__cell">${plain}<span class="ui-grid-view__menu">${renderToStaticMarkup(menu)}</span></div>`,
   );
-  // no menu, no cell: a condition that says no leaves the tile as it is
+  // a menu that is not there now keeps the cell, so the tile's button (and the focus on it) stays when it comes
   expect(
     renderToStaticMarkup(
       <GridViewTile thumbnail={pic} className="mine" id="a" menu={false}>
         배치도
       </GridViewTile>,
     ),
-  ).toBe(plain);
+  ).toBe(`<div class="ui-grid-view__cell">${plain}</div>`);
 });

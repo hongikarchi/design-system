@@ -41,10 +41,11 @@ export interface TopTabsProps extends HTMLAttributes<HTMLDivElement> {
   icon?: 'false' | 'true';
   /** Where a row of tabs alone stands. `flow`: where it is put, with no line under it. `sticky`: it stays at the top
       of what scrolls, on the page's ground, with a hairline from edge to edge: put it right in what scrolls (the
-      screen of an AppFrame, a pane, a panel's body), before what it changes. `bar`: in a bar that draws its own line
-      (an AppFrame's top bar, however deep, or a flex row of the caller's): as high as the bar, the current tab's
-      underline on that line. SplitView's bar lays its tabs itself. With `sticky` and `bar` the tabs have no panel,
-      whatever `panel` says, and scroll sideways where there is no room (`boxed` ones do not). */
+      screen of an AppFrame, a pane, a DetailPanel's children, not before the panel), before what it changes, and one
+      such row in what scrolls. `bar`: in a bar that draws its own line: an AppFrame's top bar, or a flex row of the
+      caller's with a height and no padding above or below. It is as high as the bar, the current tab's underline on that
+      line. SplitView's bar lays its tabs itself. With `sticky` and `bar` the tabs have no panel, whatever `panel` says,
+      and scroll sideways where there is no room (`boxed` ones do not). */
   place?: 'flow' | 'sticky' | 'bar';
   /** The words a tab's count is read with (3개); the digits alone are what is shown. */
   countLabel?: (count: number) => string;

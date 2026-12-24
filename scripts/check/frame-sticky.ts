@@ -139,6 +139,12 @@ const places: Place[] = [
     bleed: true,
   },
   {
+    name: 'a full-bleed screen after a tab row',
+    screen: `${tabs()}<div data-last>${row}</div>`,
+    scroller: '[data-last]',
+    bleed: true,
+  },
+  {
     name: 'a full-bleed screen under a dialog',
     screen: `<b>이름</b><div data-last>${row}</div>${floats}`,
     scroller: '[data-last]',

@@ -22,7 +22,8 @@ export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
       letter as well. */
   src?: string;
   /** What the picture is read as: the person's full name where it stands alone, nothing (the default) beside the name
-      or in an AvatarGroup, which says every name itself. The letter in its place is read the same. */
+      or in an AvatarGroup, which says every name itself. The letter in its place, of a picture that does not open or of
+      someone without one (no `src`), is read the same. */
   alt?: string;
   /** The first letter of the name (김). */
   children?: ReactNode;
@@ -57,6 +58,10 @@ export function Avatar({
         <AvatarPicture src={src} alt={alt}>
           {drawn}
         </AvatarPicture>
+      ) : alt ? (
+        <span role="img" aria-label={alt}>
+          {drawn}
+        </span>
       ) : (
         drawn
       )}

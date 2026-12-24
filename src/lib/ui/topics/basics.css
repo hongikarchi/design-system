@@ -1552,7 +1552,10 @@
   background: var(--color-ink-3);
   color: var(--color-ground);
 }
+/* out of the flow: in it, a tall picture makes the row it stands in as tall as itself */
 .ui-avatar__picture {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   border-radius: inherit;
