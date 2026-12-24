@@ -10,7 +10,7 @@ The catalogue and the template viewer are React pages, so the checks open them s
 npm run check:all
 ```
 
-It prints one line per check (`ok` or `FAIL`, the time, the check's last line) and `all passed` at the end; the full output of each check is in `_check_shots/logs/`. About eight and a half minutes, measured on 2026-12-14 beside other work; alone it has not been measured since the program and its server came in. `npm run check:all -- --fast` leaves out the 1600 x 900 and dark repeats and the theme pass over every topic (about a minute and a half less); `-- --only ui|drawing|layout` runs the checks of one system and the shared ones.
+It prints one line per check (`ok` or `FAIL`, the time, the check's last line) and `all passed` at the end; the full output of each check is in `_check_shots/logs/`. A browser that did not answer at its start is named in a line of its own under its check, also when the check passed. About eight and a half minutes, measured on 2026-12-14 beside other work; alone it has not been measured since the program and its server came in. `npm run check:all -- --fast` leaves out the 1600 x 900 and dark repeats and the theme pass over every topic (about a minute and a half less); `-- --only ui|drawing|layout` runs the checks of one system and the shared ones.
 
 Before a pull request run what covers the change: `--only <system>` for one system's files; the whole run when the shared values, the catalogue (`src/lib/catalog/catalog.ts`, `catalog.css`, `src/pages/`, `src/lib/ui/ui.ts`, `behaviours.ts`) or a theme changed.
 
@@ -18,7 +18,8 @@ Before a pull request run what covers the change: `--only <system>` for one syst
 
 A PC runs one check at a time, whichever worktree it is started from: two beside each other are both slow and run out of time. A second `check:all`, or any single check that opens a browser, prints what it waits for and its place in the line, and starts when the one before it is done (`turn.ts`). `npm run check` opens no browser and does not wait.
 
-- The turn is a port of this PC (47189), not a file: a run that crashes or is stopped frees it at once. A run that hangs gives it up after 40 minutes (`check:all`) or 15 (a single check); one check inside `check:all` is stopped after 10.
+- The turn is a port of this PC (47189), not a file: a run that crashes or is stopped frees it at once. A run that hangs gives it up after 40 minutes (`check:all`) or 15 (a single check); one check inside `check:all` is stopped after 10, with everything it started, and the next one runs.
+- A browser has 60 seconds to show a first page (`edge.ts`). One that does not is started once more; the second time the check fails.
 - A check that ends in any way takes its browser and its preview server with it.
 - A worktree whose branch does not have `turn.ts` yet does not wait, and is not waited for: rebase it on `main`.
 
