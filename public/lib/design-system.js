@@ -5655,15 +5655,18 @@
 					all[i - 1].focus();
 				}
 			});
-			on$28(inp, "input", () => {
+			on$28(inp, "input", (e) => {
 				inp.value = inp.value.replace(/\D/g, "");
-				if (inp.value.length >= +inp.maxLength && all[i + 1]) {
+				if (e.data !== "" && inp.value.length >= +inp.maxLength && all[i + 1]) {
 					all[i + 1].focus();
 					all[i + 1].select();
 				}
 				check();
 			});
 			on$28(inp, "focus", () => inp.select());
+			on$28(inp, "mousedown", () => {
+				if (inp !== document.activeElement) document.addEventListener("mouseup", (up) => up.preventDefault(), { once: true });
+			});
 			on$28(inp, "blur", () => {
 				if (inp.dataset.seg !== "y" && inp.value.length === 1) {
 					inp.value = pad(inp.value);
@@ -14269,7 +14272,12 @@
 		if (el.dataset.state === "copied") return;
 		const glyph = b.innerHTML, done = icon$18("check") + "<span class=\"ui-copy-link__label\">복사됨</span>";
 		let timer;
-		if (field) on$18(field, "focus", () => field.select());
+		if (field) {
+			on$18(field, "focus", () => field.select());
+			on$18(field, "mousedown", () => {
+				if (field !== document.activeElement) document.addEventListener("mouseup", (up) => up.preventDefault(), { once: true });
+			});
+		}
 		on$18(b, "click", () => {
 			copy(el.dataset.link).then((ok) => {
 				say$1(ok, "링크를 복사했습니다");
@@ -14757,11 +14765,14 @@
 			UI.toast("댓글을 남겼습니다");
 		};
 		on$17(el, "focusin", look);
-		on$17(el, "focusout", () => setTimeout(() => {
-			if (el.contains(document.activeElement)) return;
-			close();
-			look();
-		}));
+		on$17(el, "focusout", (e) => {
+			if (!e.relatedTarget) $$$15(".ui-comment-box__foot :enabled:active", el)[0]?.focus();
+			setTimeout(() => {
+				if (el.contains(document.activeElement)) return;
+				close();
+				look();
+			});
+		});
 		on$17(field, "input", () => {
 			const typed = askedName(field.value, field.selectionStart);
 			found = typed === null ? [] : matching(NAMES, typed);
