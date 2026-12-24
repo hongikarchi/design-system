@@ -1326,7 +1326,7 @@
 }
 
 /* ===== tag · 태그, status-tag · 작업 상태 태그 =====
-   Figma: Basics / Tag   Tone=Neutral|Ok|Warn|Danger|Info|Accent  Sign=Auto|None|At sign|Eye|User|Alert
+   Figma: Basics / Tag   Tone=Neutral|Ok|Warn|Danger|Info|Accent  Sign=Auto|None|At sign|Eye|User|Alert  Ground=Quiet|Tinted
    Figma: Basics / Status tag   Status=Todo|Doing|Review|Blocked|Hold|Closed
    A low pill with a hairline, the word in ink at the small size. A state colour never stands
    alone and never colours the word: the tag carries a sign, and only the sign takes the hue. A neutral tag has no
@@ -1385,6 +1385,29 @@
 .ui-tag[data-tone='info'],
 .ui-status-tag[data-status='doing'] {
   --_c: var(--color-info);
+}
+/* ground tinted: the tone's palest colour fills the pill, so a tag that waits for the one looking (accent) stands out
+   of a row of tags on a phone at a glance (issue #313). Accent takes its muted step: the subtle one is fainter than
+   the neutral pill, in the dark theme most of all. The sign and the word keep their colours (word 15.7:1, sign 3.9:1
+   light; 13:1 and 6.4:1 dark). */
+.ui-tag[data-ground='tinted'] {
+  border-color: transparent;
+  background: var(--_g, var(--color-hover));
+}
+.ui-tag[data-ground='tinted'][data-tone='accent'] {
+  --_g: var(--color-accent-muted);
+}
+.ui-tag[data-ground='tinted'][data-tone='ok'] {
+  --_g: var(--color-ok-subtle);
+}
+.ui-tag[data-ground='tinted'][data-tone='warn'] {
+  --_g: var(--color-warn-subtle);
+}
+.ui-tag[data-ground='tinted'][data-tone='danger'] {
+  --_g: var(--color-danger-subtle);
+}
+.ui-tag[data-ground='tinted'][data-tone='info'] {
+  --_g: var(--color-info-subtle);
 }
 
 /* ===== avatar · 아바타 =====

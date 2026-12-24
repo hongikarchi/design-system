@@ -1151,6 +1151,10 @@
                 "Eye",
                 "User",
                 "Alert"
+              ],
+              "Ground": [
+                "Quiet",
+                "Tinted"
               ]
             }
           },
@@ -1172,12 +1176,17 @@
                 "eye",
                 "user",
                 "alert"
+              ],
+              "data-ground": [
+                "quiet",
+                "tinted"
               ]
             }
           },
           "defaults": {
             "tone": "neutral",
-            "sign": "auto"
+            "sign": "auto",
+            "ground": "quiet"
           },
           "parts": {
             "표지": "sign",
@@ -1192,10 +1201,15 @@
             "color/ink-3",
             "color/line",
             "color/accent-strong",
+            "color/accent-muted",
             "color/ok",
             "color/warn",
             "color/danger",
             "color/info",
+            "color/ok-subtle",
+            "color/warn-subtle",
+            "color/danger-subtle",
+            "color/info-subtle",
             "type/small",
             "space/1",
             "space/2",

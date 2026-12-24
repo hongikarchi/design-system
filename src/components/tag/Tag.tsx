@@ -12,6 +12,9 @@ export interface TagProps extends HTMLAttributes<HTMLSpanElement> {
   /** The sign before the label: `auto` is the tone's own, `none` leaves it out (and the hue with it), any other value
       is a shared icon by its name (`at-sign`, `eye`, `user`, `alert`). */
   sign?: 'auto' | 'none' | 'at-sign' | 'eye' | 'user' | 'alert' | (string & {});
+  /** `tinted` lays the tone's palest colour under the pill: for a tag that asks the one looking to act (with
+      `accent`), so it stands out of a row of tags on a phone. `quiet` is the default. */
+  ground?: 'quiet' | 'tinted';
   /** The label. */
   children?: ReactNode;
 }
@@ -25,13 +28,24 @@ const signs: Record<string, string> = {
   accent: 'user',
 };
 
-export function Tag({ tone = 'neutral', sign = 'auto', children, className, ...rest }: TagProps) {
+export function Tag({
+  tone = 'neutral',
+  sign = 'auto',
+  ground = 'quiet',
+  children,
+  className,
+  ...rest
+}: TagProps) {
   const own = sign === 'auto';
   const drawn = own ? signs[tone] : sign === 'none' ? undefined : sign;
   return (
     <span
       className={cx('ui-tag', className)}
-      {...dataProps({ tone, sign: own ? undefined : sign })}
+      {...dataProps({
+        tone,
+        sign: own ? undefined : sign,
+        ground: ground === 'quiet' ? undefined : ground,
+      })}
       {...rest}
     >
       {drawn && uiIcon(drawn)}
