@@ -1,0 +1,280 @@
+// What opens over the page, as a person presses it: the React components themselves, mounted on a page of their own.
+//   modal, bottom-sheet, photo-viewer: while the screen does not take the close (it is saving), a press on the scrim
+//     leaves the focus inside, so Tab still goes round and Escape still asks; otherwise the press closes it. Either way
+//     a field in it is left first, so what is saved on leaving is saved (#380)
+//   alert-dialog: a press on its scrim leaves the focus inside, so Escape still closes it and Tab still goes round (#375)
+//   bottom-sheet: with topLayer, opened from a spot that has faded out, it and its scrim are seen and pressed; a press on
+//     the scrim closes it; it stays open when the list moves its row; in place or in the top layer it looks the same (#361)
+//   tooltip: on each side, a frame that clips does not cut it, by hover and by keys, where in the open it stands at the
+//     same place as the stylesheet alone puts it; it goes along with a scroll until its anchor leaves the frame or is
+//     covered by a dialog, and leaves with the pointer (#370)
+//   node scripts/check/overlays.ts
+import path from 'node:path';
+import { build } from 'esbuild';
+import { ROOT, launch } from './edge.ts';
+import { checks, settled } from './wait.ts';
+
+const app = `
+import { useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import './src/tokens/tokens.css';
+import { AlertDialog } from './src/components/alert-dialog/AlertDialog';
+import { BottomSheet, BottomSheetOption } from './src/components/bottom-sheet/BottomSheet';
+import { Button } from './src/components/button/Button';
+import { Modal } from './src/components/modal/Modal';
+import { PhotoViewer } from './src/components/photo-viewer/PhotoViewer';
+import { Tooltip, TooltipAnchor } from './src/components/tooltip/Tooltip';
+
+function Ask() {
+  const [open, setOpen] = useState(false);
+  return <>
+    <Button id="ask" onClick={() => setOpen(true)}>지우기</Button>
+    <AlertDialog open={open} onClose={() => setOpen(false)} title="지울까요?"
+      actions={<><Button id="no">취소</Button><Button id="yes" variant="danger-filled">지우기</Button></>}>
+      되돌릴 수 없습니다.
+    </AlertDialog>
+  </>;
+}
+function Sheet({ id, topLayer, faded }) {
+  const [open, setOpen] = useState(false);
+  return <div style={{ opacity: open && faded ? 0 : 1, overflow: 'hidden', transform: faded ? 'translateX(0)' : undefined }}>
+    <Button id={id} onClick={() => setOpen(true)}>공유</Button>
+    <BottomSheet topLayer={topLayer} open={open} onClose={() => setOpen(false)} title="공유">
+      <BottomSheetOption icon="link">링크 복사</BottomSheetOption>
+      <BottomSheetOption icon="mail">메일로 보내기</BottomSheetOption>
+    </BottomSheet>
+  </div>;
+}
+window.asked = 0;
+window.left = [];
+/* a dialog whose screen counts the asks to close it, and does not take them while it is busy */
+function Busy({ id, of: Part, children, ...rest }) {
+  const [open, setOpen] = useState(false);
+  const close = () => { window.asked += 1; if (!window.busy) setOpen(false); };
+  return <>
+    <Button id={id} onClick={() => setOpen(true)}>열기</Button>
+    <Part {...rest} open={open} onClose={close}>{children}</Part>
+  </>;
+}
+function Rows() {
+  const [rows, setRows] = useState(['a', 'b', 'c']);
+  const [open, setOpen] = useState(false);
+  window.reorder = () => setRows(['c', 'a', 'b']);
+  return rows.map((r) => <div key={r}>{r === 'a' && <>
+    <Button id="moving" onClick={() => setOpen(true)}>공유</Button>
+    <BottomSheet topLayer open={open} onClose={() => setOpen(false)} title="공유">
+      <BottomSheetOption id="first">링크 복사</BottomSheetOption>
+    </BottomSheet>
+  </>}</div>);
+}
+function Late() {
+  const [on, setOn] = useState(false);
+  window.late = () => setOn(true);
+  return <div style={{ overflow: 'hidden', width: 60 }}><TooltipAnchor id="late">
+    <Button size="s">가</Button>{on && <Tooltip side="right">내려받기</Tooltip>}
+  </TooltipAnchor></div>;
+}
+const Tip = ({ side, id, show }) => <TooltipAnchor id={id}>
+  <Button size="s">가</Button><Tooltip side={side} show={show}>내려받기</Tooltip>
+</TooltipAnchor>;
+const sides = ['top', 'bottom', 'right', 'left'];
+createRoot(document.querySelector('#app')).render(<>
+  <Ask />
+  <Busy id="modal" of={Modal} header="이름 바꾸기" footer={<Button>저장</Button>}><input aria-label="이름" onBlur={() => window.left.push(window.asked)} /></Busy>
+  <Busy id="sheet" of={BottomSheet} title="공유"><BottomSheetOption>링크 복사</BottomSheetOption><BottomSheetOption>메일</BottomSheetOption></Busy>
+  <Busy id="top-sheet" of={BottomSheet} topLayer title="공유"><BottomSheetOption>링크 복사</BottomSheetOption><BottomSheetOption>메일</BottomSheetOption></Busy>
+  <Busy id="photo" of={PhotoViewer} title="현장"><img alt="현장" /></Busy>
+  <Sheet id="plain" /><Sheet id="lifted" topLayer /><Sheet id="faded" topLayer faded />
+  <div style={{ display: 'flex', gap: 120, padding: '60px 120px' }}>{sides.map((s) => <Tip key={s} side={s} id={'open-' + s} />)}</div>
+  <div style={{ display: 'flex', gap: 120, padding: '60px 120px' }}>
+    {sides.map((s) => <div key={s} style={{ overflow: 'hidden' }}><Tip side={s} id={'cut-' + s} /></div>)}
+  </div>
+  <div style={{ display: 'flex', gap: 120 }}>
+    <Rows /><Late /><div style={{ zoom: 0.5 }}><Tip side="right" id="small" /></div><Tip side="right" id="pinned" show />
+  </div>
+  <div id="list" style={{ height: 80, width: 300, overflow: 'auto' }}>
+    {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} style={{ height: 60, overflow: 'hidden' }}><Tip side="right" id={'row-' + i} /></div>)}
+  </div>
+</>);`;
+
+const built = await build({
+  stdin: { contents: app, resolveDir: ROOT, loader: 'tsx' },
+  bundle: true,
+  write: false,
+  outdir: ROOT,
+  jsx: 'automatic',
+  external: ['/fonts/*'],
+  define: { 'process.env.NODE_ENV': '"production"' },
+  logLevel: 'error',
+});
+const file = (ext: string) => built.outputFiles.find((f) => path.extname(f.path) === ext)!.text;
+
+const { ok, end } = checks();
+const b = await launch();
+const pg = await b.newPage({ viewport: { width: 1000, height: 800 } });
+const errs: string[] = [];
+pg.on('pageerror', (e) => errs.push(e.message));
+await pg.setContent('<!doctype html><div id="app"></div>');
+await pg.addStyleTag({ content: file('.css') });
+await pg.addScriptTag({ content: file('.js') });
+
+const focused = () => pg.evaluate<string>('document.activeElement.id');
+const gone = (css: string) => async () => (await pg.locator(css).count()) === 0;
+const press = async (id: string) => {
+  await pg.locator('#' + id).click();
+  await settled(pg);
+};
+/** The element of that class is the one a press at the point would reach. */
+const at = (x: number, y: number, css: string) => () =>
+  pg.evaluate<boolean>(`!!document.elementFromPoint(${x}, ${y})?.closest('${css}')`);
+
+/* alert-dialog */
+await press('ask');
+await ok(async () => (await focused()) === 'no', 'alert-dialog: the focus is on the first answer');
+await pg.mouse.click(5, 795);
+await ok((await focused()) === 'no', 'alert-dialog: a press on the scrim leaves it there');
+await pg.keyboard.press('Shift+Tab');
+await ok((await focused()) === 'yes', 'alert-dialog: then Shift+Tab goes round to the last answer');
+await pg.keyboard.press('Tab');
+await ok((await focused()) === 'no', 'alert-dialog: and Tab to the first');
+await pg.mouse.click(5, 795);
+await pg.keyboard.press('Escape');
+await ok(gone('.ui-alert-dialog'), 'alert-dialog: and Escape closes it');
+await ok(async () => (await focused()) === 'ask', 'alert-dialog: the focus goes back');
+
+/* modal, bottom-sheet, photo-viewer: the screen does not take the close */
+const inside = "[...document.querySelectorAll('[role=dialog] :is(button, input)')]";
+const place = () => pg.evaluate<number>(`${inside}.indexOf(document.activeElement)`);
+const held = () => pg.evaluate<boolean>("!!document.activeElement.closest('[role=dialog]')");
+const plain = () =>
+  pg.evaluate<boolean>("getComputedStyle(document.activeElement).outlineStyle === 'none'");
+const left = () => pg.evaluate<string>('left.join()');
+const asked = () => pg.evaluate<number>('asked');
+for (const [id, css] of [
+  ['modal', '.ui-modal'],
+  ['sheet', '.ui-bottom-sheet'],
+  ['top-sheet', '.ui-bottom-sheet'],
+  ['photo', '.ui-photo-viewer'],
+] as const) {
+  await pg.evaluate('busy = true');
+  await press(id);
+  await ok(async () => (await place()) >= 0, `${id}: the focus moves in`);
+  const [was, before] = [await place(), await asked()];
+  await ok(at(5, 5, `${css}__scrim`), `${id}: its scrim can be pressed`);
+  await pg.mouse.click(5, 5);
+  await ok((await asked()) === before + 1, `${id}: a press on it asks to close`);
+  await ok(await held(), `${id}: not taken, the focus stays inside`);
+  const last = (await pg.evaluate<number>(`${inside}.length`)) - 1;
+  await pg.evaluate(`${inside}[0].focus()`);
+  await pg.mouse.click(5, 5);
+  await pg.keyboard.press('Shift+Tab');
+  await ok((await place()) === last, `${id}: then Shift+Tab goes round to the last`);
+  await pg.mouse.click(5, 5);
+  await ok(await plain(), `${id}: a press after a key puts no ring around the dialog`);
+  await pg.keyboard.press('Tab');
+  await ok((await place()) === 0, `${id}: and Tab to the first`);
+  await pg.mouse.click(5, 5);
+  await pg.keyboard.press('Escape');
+  await ok((await asked()) === before + 5, `${id}: and Escape asks too`);
+  await pg.evaluate(`busy = false; ${inside}[${was}].focus()`);
+  await pg.mouse.click(5, 5);
+  await ok(gone(css), `${id}: taken, a press on the scrim closes it`);
+  if (id === 'modal')
+    await ok(
+      (await left()) === `${before},${before + 5}`,
+      'modal: its field was left before each of the two asks',
+    );
+  await ok(async () => (await focused()) === id, `${id}: the focus goes back`);
+}
+
+/* bottom-sheet */
+const shots: Record<string, { all: Buffer; low: Buffer }> = {};
+for (const id of ['plain', 'lifted', 'faded']) {
+  await press(id);
+  await ok(async () => (await focused()) !== id, `bottom-sheet: the focus moves in (${id})`);
+  shots[id] = {
+    all: await pg.screenshot(),
+    low: await pg.screenshot({ clip: { x: 0, y: 400, width: 1000, height: 400 } }),
+  };
+  await pg.keyboard.press('Escape');
+  await ok(gone('.ui-bottom-sheet'), `bottom-sheet: Escape closes it (${id})`);
+  await ok(async () => (await focused()) === id, `bottom-sheet: the focus goes back (${id})`);
+}
+await ok(
+  shots.lifted!.all.equals(shots.plain!.all),
+  'bottom-sheet: in the top layer it looks as it does in place',
+);
+await ok(
+  shots.faded!.low.equals(shots.plain!.low),
+  'bottom-sheet: a spot that fades and clips does neither to it',
+);
+await press('faded');
+await ok(at(500, 780, '.ui-bottom-sheet'), 'bottom-sheet: there it can be pressed');
+await ok(at(500, 300, '.ui-bottom-sheet__scrim'), 'bottom-sheet: and so can its scrim');
+await pg.mouse.click(500, 300);
+await ok(gone('.ui-bottom-sheet'), 'bottom-sheet: a press on the scrim closes it');
+
+await press('moving');
+await pg.evaluate('reorder()');
+await ok(at(500, 780, '.ui-bottom-sheet'), 'bottom-sheet: it stays when the list moves its row');
+await ok(async () => (await focused()) === 'first', 'bottom-sheet: and keeps the focus');
+await pg.keyboard.press('Escape');
+await ok(gone('.ui-bottom-sheet'), 'bottom-sheet: Escape closes it there too');
+
+/* tooltip */
+const tip = (id: string) =>
+  pg.evaluate<{ up: boolean; seen: string; x: number; y: number }>(`(() => {
+    const anchor = document.querySelector('#${id}'), t = anchor.querySelector('.ui-tooltip');
+    const a = anchor.getBoundingClientRect(), r = t.getBoundingClientRect();
+    return { up: t.matches(':popover-open'), seen: getComputedStyle(t).opacity, x: r.left - a.left, y: r.top - a.top };
+  })()`);
+const same = (a: { x: number; y: number }, c: { x: number; y: number }) =>
+  Math.abs(a.x - c.x) < 0.1 && Math.abs(a.y - c.y) < 0.1;
+for (const side of ['top', 'bottom', 'right', 'left']) {
+  const rest = await tip(`open-${side}`);
+  await ok(!rest.up && rest.seen === '0', `tooltip ${side}: at rest it is hidden, in its place`);
+  for (const where of ['open', 'cut']) {
+    const id = `${where}-${side}`;
+    await pg.locator(`#${id} button`).hover();
+    await settled(pg);
+    const now = await tip(id);
+    await ok(now.up && now.seen === '1', `tooltip ${side}, ${where}: hover lifts it`);
+    await ok(same(now, rest), `tooltip ${side}, ${where}: it stands where the stylesheet puts it`);
+  }
+}
+await pg.mouse.move(500, 5);
+await ok(async () => !(await tip('cut-left')).up, 'tooltip: it leaves with the pointer');
+const small = await tip('small');
+await pg.locator('#small button').hover();
+await settled(pg);
+const zoomed = await tip('small');
+await ok(zoomed.up && same(zoomed, small), 'tooltip: in a zoomed frame too');
+await pg.locator('#late button').hover();
+await pg.evaluate('late()');
+await ok(async () => (await tip('late')).up, 'tooltip: put in while its anchor is hovered');
+
+await pg.locator('#row-0 button').focus();
+await pg.keyboard.press('Tab');
+await pg.keyboard.press('Tab');
+await settled(pg);
+const row = await tip('row-0');
+const stands = async () => {
+  const now = await tip('row-2');
+  return now.up && same(now, row);
+};
+await ok(stands, 'tooltip: by keys too, also when the focus scrolls the list');
+const scroll = (by: number) => pg.evaluate(`document.querySelector('#list').scrollTop += ${by}`);
+await scroll(20);
+await ok(stands, 'tooltip: it goes along with a scroll');
+await scroll(100);
+await ok(async () => !(await tip('row-2')).up, 'tooltip: in its place once its anchor has left');
+await scroll(-100);
+await ok(stands, 'tooltip: and back with it');
+
+await ok(async () => (await tip('pinned')).up, 'tooltip: show lifts it without hover');
+await press('ask');
+await ok(async () => !(await tip('pinned')).up, 'tooltip: a dialog covers it');
+
+await b.close();
+if (errs.length) console.log(`errors: ${JSON.stringify(errs)}`);
+process.exit(end() && !errs.length ? 0 : 1);

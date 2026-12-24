@@ -53,3 +53,15 @@ test('closed it draws nothing; open it is a labelled dialog with the scrim after
   expect(html).toContain('<p class="ui-bottom-sheet__text">링크를 아는 사람은');
   expect(html).toMatch(/<div class="ui-bottom-sheet__scrim" aria-hidden="true"><\/div>$/);
 });
+
+test('with topLayer the sheet and its scrim are popovers the component shows; without it neither is', () => {
+  const popovers = (topLayer?: boolean) =>
+    renderToStaticMarkup(<BottomSheet open title="공유" topLayer={topLayer} />).match(
+      /<div[^>]* popover="manual"/g,
+    ) ?? [];
+  expect(popovers()).toEqual([]);
+  expect(popovers(true).map((tag) => /class="(\S+?)[" ]/.exec(tag)![1])).toEqual([
+    'ui-bottom-sheet',
+    'ui-bottom-sheet__scrim',
+  ]);
+});
