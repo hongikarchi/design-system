@@ -287,8 +287,9 @@
 :where(.ui-top-tabs[data-place='sticky'] ~ *) {
   --screen-pad-top: calc(var(--_tabs-top) - var(--_tabs-high));
 }
-/* and what the focus goes back to stops under it: the row's end is the scroller's inner margin (24 at most) less the role
-   below its edge. Only what takes the focus: a scroll margin also moves where a list that snaps comes to rest */
+/* and what the focus goes back to stops under it, its ring too: the row's end is the scroller's inner margin (24 at most)
+   less the role below its edge. Only what takes the focus: a scroll margin also moves where a list that snaps comes to
+   rest */
 :where(.ui-top-tabs[data-place='sticky'] ~ *, .ui-top-tabs[data-place='sticky'] ~ * *):where(
   a[href],
   button,
@@ -298,7 +299,7 @@
   summary,
   [tabindex]
 ) {
-  scroll-margin-top: calc(var(--space-5) - var(--screen-pad-top));
+  scroll-margin-top: calc(var(--space-5) + var(--space-1) - var(--screen-pad-top));
 }
 .ui-top-tabs[data-place='bar'][data-type='underline'] {
   position: relative;
@@ -1602,10 +1603,11 @@ dialog.ui-drawer.is-closing {
 }
 .ui-app-frame[data-full-bleed='true']
   > .ui-app-frame__screen
-  > :is(
-    .ui-top-tabs[data-place='sticky'][data-type='boxed'],
-    .ui-top-tabs[data-place='sticky'][data-type='underline'] > .ui-top-tabs__list
-  ) {
+  > .ui-top-tabs[data-place='sticky'][data-type='boxed'],
+.ui-app-frame[data-full-bleed='true']
+  > .ui-app-frame__screen
+  > .ui-top-tabs[data-place='sticky'][data-type='underline']
+  > .ui-top-tabs__list {
   padding-inline: var(--_frame-inset);
 }
 /* the last part that is not one of those that float over the screen */
