@@ -90,7 +90,12 @@ export function AlertDialog({
         {children && <p id={textId}>{children}</p>}
         <div className="ui-alert-dialog__foot">{actions}</div>
       </div>
-      <div className="ui-alert-dialog__scrim" aria-hidden="true" />
+      <div
+        className="ui-alert-dialog__scrim"
+        aria-hidden="true"
+        // a press on the scrim does not take the focus out of the dialog
+        onMouseDown={(e) => e.preventDefault()}
+      />
     </>
   );
 }
