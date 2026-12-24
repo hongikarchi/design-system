@@ -243,14 +243,15 @@ const tableWide = [
 ];
 
 /* avatar: tone and faded are written on the root only when they are not the default. picture: a plain generated sample
-   (a gable against the sky), of no person; it stands alone here, so its alternative text is the name */
+   (a gable against the sky), of no person; it stands alone here, so its alternative text is the name. The letter after
+   it is for when it cannot be opened (the part avatar-picture) */
 const face = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><path fill="#d4d4d8" d="M0 0h80v80H0z"/><path fill="#71717b" d="M16 80V42l24-20 24 20v38z"/><path fill="#e4e4e7" d="M34 54h12v26H34z"/></svg>')}`;
 const avatar = ({ tone, faded, ...p }: Props) =>
   `<span ${attrs('avatar', { ...p, tone: tone === 'solid' ? tone : undefined, faded: faded === 'true' ? faded : undefined })}>${
     p.type === 'icon'
       ? icon('user')
       : p.type === 'picture'
-        ? `<img class="ui-avatar__picture" src="${face}" alt="김설계">`
+        ? `<img class="ui-avatar__picture" src="${face}" alt="김설계" data-ui="avatar-picture"><span hidden>김</span>`
         : '김'
   }</span>`;
 
@@ -1277,6 +1278,24 @@ UI.part('table-scroll', (el) => {
     if (el.firstElementChild) seen.observe(el.firstElementChild);
   }
   read();
+});
+
+/* avatar-picture: while the picture cannot be opened, the letter written after it stands in its place, read as the
+   picture is */
+UI.part('avatar-picture', (img) => {
+  const letter = img.nextElementSibling as El | null;
+  if (!letter) return;
+  const show = (broken: boolean) => {
+    img.hidden = broken;
+    letter.hidden = !broken;
+    letter.setAttribute('role', 'img');
+    letter.setAttribute('aria-label', img.alt);
+    letter.setAttribute('aria-hidden', String(!img.alt));
+  };
+  on(img, 'error', () => show(true));
+  on(img, 'load', () => show(false));
+  /* one that failed before this ran told nobody: it is opened again */
+  if (img.complete && !img.naturalWidth) img.src = img.src;
 });
 
 /* chips: the cross removes an input chip; the dashed chip puts it back */
