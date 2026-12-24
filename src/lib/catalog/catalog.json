@@ -12989,7 +12989,7 @@
             "둘을 나란히 견줌",
             "칸마다 따로 스크롤"
           ],
-          "use": "넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때.",
+          "use": "넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때. 나누지 않은 화면(전체 너비 보드, 빈 화면)에 같은 위 막대를 둘 때는 칸을 하나로 한다(panes=one).",
           "diff": {
             "master-detail": "칸의 너비, 머리와 발, 위의 한 줄까지 갖춘 틀",
             "sidebar-layout": "옆 칸이 메뉴가 아니라 내용이다",
@@ -12998,6 +12998,10 @@
           "figma": {
             "component": "Layout / Split view",
             "properties": {
+              "Panes": [
+                "Two",
+                "One"
+              ],
               "Narrow": [
                 "Start",
                 "End",
@@ -13021,6 +13025,10 @@
           "html": {
             "class": "ui-split-view",
             "attributes": {
+              "data-panes": [
+                "two",
+                "one"
+              ],
               "data-narrow": [
                 "start",
                 "end",
@@ -13042,6 +13050,7 @@
             }
           },
           "defaults": {
+            "panes": "two",
             "narrow": "start",
             "resizable": "false",
             "form": "auto",
@@ -13049,14 +13058,17 @@
           },
           "parts": {
             "위의 한 줄": "bar",
+            "이름 앞자리": "leading",
             "왼쪽 칸": "start-pane",
             "나눔 막대": "divider",
             "오른쪽 칸": "end-pane",
             "칸의 머리": "head",
+            "칸의 메뉴": "menu",
             "칸의 발": "foot"
           },
           "slots": {
             "props": [
+              "leading",
               "heading",
               "tabs",
               "actions",
@@ -13075,6 +13087,7 @@
             "space/4",
             "space/5",
             "size/control",
+            "size/hit-touch",
             "radius/s",
             "line/hair",
             "motion/fast"
