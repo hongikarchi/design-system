@@ -10,9 +10,11 @@ const RING = 4;
 export function clearNames(frame: HTMLElement, focused: Element): void {
   const table = frame.firstElementChild;
   if (!table?.matches("[data-pin='first'][data-name-width='longest']")) return;
-  const cell = focused.closest<HTMLTableCellElement>('th, td');
-  // a press takes the focus too, and a frame that moved under it would lose the press
-  if (!cell || cell.cellIndex === 0 || !focused.matches(':focus-visible')) return;
+  // a menu open from a cell stands in it but lies over the table, and closes when the frame scrolls
+  const cell = focused.closest('th, td, [popover], dialog');
+  if (!cell || !('cellIndex' in cell) || cell.cellIndex === 0) return;
+  // a pressed button stays under the pointer; a text field counts as reached by keys however it was
+  if (!focused.matches(':focus-visible')) return;
   const names = (cell.parentElement as HTMLTableRowElement).cells[0]!.getBoundingClientRect();
   const box = focused.getBoundingClientRect();
   const strip = parseFloat(getComputedStyle(frame).scrollPaddingRight) || 0;

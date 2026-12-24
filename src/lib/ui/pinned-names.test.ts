@@ -5,6 +5,7 @@ import { clearNames } from './pinned-names';
 let frame: { scrollLeft: number };
 let longest: boolean;
 let keys: boolean;
+let menu: boolean;
 
 /** Puts the focus on a control that lies from `left` to `right` in the frame, and says how far the frame moved. */
 const focus = (left: number, right: number, cellIndex = 2) => {
@@ -16,7 +17,7 @@ const focus = (left: number, right: number, cellIndex = 2) => {
   clearNames(
     frame as unknown as HTMLElement,
     {
-      closest: () => cell,
+      closest: (what: string) => (menu && what.includes('[popover]') ? {} : cell),
       matches: () => keys,
       getBoundingClientRect: () => ({ left, right }),
     } as unknown as Element,
@@ -25,7 +26,7 @@ const focus = (left: number, right: number, cellIndex = 2) => {
 };
 
 beforeEach(() => {
-  [longest, keys] = [true, true];
+  [longest, keys, menu] = [true, true, false];
   vi.stubGlobal('getComputedStyle', () => ({ scrollPaddingRight: '16px' }));
   frame = {
     scrollLeft: 0,
@@ -50,7 +51,12 @@ test('what is in sight stays where it is, and so do the names themselves', () =>
   expect(focus(12, 140, 0)).toBe(0);
 });
 
-test('a press moves nothing, nor does a table without the option', () => {
+test('a menu open from a cell moves nothing: it would close', () => {
+  menu = true;
+  expect(focus(90, 170)).toBe(0);
+});
+
+test('a pressed button moves nothing, nor does a table without the option', () => {
   keys = false;
   expect(focus(90, 170)).toBe(0);
   [keys, longest] = [true, false];

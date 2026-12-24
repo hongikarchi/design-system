@@ -564,8 +564,9 @@
 	/** Heard on the frame (`.ui-table-wrap`) when something in it takes the focus. */
 	function clearNames(frame, focused) {
 		if (!frame.firstElementChild?.matches("[data-pin='first'][data-name-width='longest']")) return;
-		const cell = focused.closest("th, td");
-		if (!cell || cell.cellIndex === 0 || !focused.matches(":focus-visible")) return;
+		const cell = focused.closest("th, td, [popover], dialog");
+		if (!cell || !("cellIndex" in cell) || cell.cellIndex === 0) return;
+		if (!focused.matches(":focus-visible")) return;
 		const names = cell.parentElement.cells[0].getBoundingClientRect();
 		const box = focused.getBoundingClientRect();
 		const strip = parseFloat(getComputedStyle(frame).scrollPaddingRight) || 0;
@@ -1408,7 +1409,7 @@
 					"줄을 눌러 그 줄의 것을 열 수 있으면 줄 이름을 링크나 버튼으로 두어 키보드로도 열게 한다.",
 					"줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다.",
 					"휴대폰처럼 좁아 옆으로 밀리는 표는 첫 열(줄 이름)을 고정한다. 옆으로 더 있는 쪽 끝에는 표시가 선다.",
-					"고정한 줄 이름이 잘리거나 여러 줄로 접히면 이름 칸을 가장 긴 이름만큼(name-width=longest) 넓힌다. 표 틀의 절반까지만 넓어져 나머지 열을 읽을 자리가 남는다.",
+					"고정한 줄 이름이 잘리거나 여러 줄로 접히면 이름 칸을 가장 긴 이름만큼(name-width=longest) 넓힌다. 표 틀의 절반까지만 넓어져 나머지 열을 읽을 자리가 남는다. 이때 표는 너비가 정해진 자리에 둔다. 내용만큼 줄어드는 상자에서는 너비가 없어져 보이지 않는다.",
 					"빽빽한 표(density=compact)의 줄에 두는 버튼은 PC에서는 테두리를 지키고 줄보다 낮아 위아래가 닿지 않는다. 휴대폰에서는 테두리 없이 글자와 아이콘만 두고 줄을 44로 높인다."
 				],
 				props: {

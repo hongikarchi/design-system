@@ -1071,7 +1071,7 @@
 }
 /* its ground stands inside the row lines, not on the cell itself: a line is shared by two rows and is set on whole
    pixels apart from the cells, so a cell's own ground, which is drawn over the table's lines, covered it wherever the
-   two were rounded to the same pixel */
+   two were rounded to the same pixel. So a cell that wants another ground sets --color-surface on itself */
 .ui-table[data-pin='first'] :is(th, td):first-child::before {
   content: '';
   position: absolute;
