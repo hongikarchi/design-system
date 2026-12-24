@@ -639,7 +639,7 @@
             "줄 목록",
             "오른쪽 화살표가 있는 줄"
           ],
-          "use": "같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.",
+          "use": "같은 종류를 한 줄씩 세워 보여 줄 때. 줄 끝에 따로 누를 단추가 있으면 줄은 누르지 않는 줄(row=plain)로. 곁글이 길면 제목 아래 둘째 줄(lines=two)로. 줄에서 바로 고쳐 쓰는 값은 이름 뒤에 입력 칸을 둔 줄(row=field)로 두고, 이름이 짧으면 이름 칸을 가장 긴 이름만큼(name-width=longest) 좁힌다. 고를 수 없는 줄은 aria-disabled로 두고 그 까닭을 제목 아래 한 줄로 붙인다.",
           "diff": {},
           "figma": {
             "component": "Basics / List",
@@ -671,6 +671,10 @@
               "Has match": [
                 "False",
                 "True"
+              ],
+              "Name width": [
+                "Fixed",
+                "Longest"
               ]
             }
           },
@@ -704,6 +708,10 @@
               "data-has-match": [
                 "false",
                 "true"
+              ],
+              "data-name-width": [
+                "fixed",
+                "longest"
               ]
             }
           },
@@ -713,7 +721,8 @@
             "state": "default",
             "row": "button",
             "lines": "one",
-            "has-match": "false"
+            "has-match": "false",
+            "name-width": "fixed"
           },
           "parts": {
             "앞머리": "leading",
@@ -10335,6 +10344,26 @@
               "Has value": [
                 "False",
                 "True"
+              ],
+              "Has trailing": [
+                "False",
+                "True"
+              ],
+              "Has empty": [
+                "False",
+                "True"
+              ],
+              "Ground": [
+                "Quiet",
+                "Page"
+              ],
+              "Gap": [
+                "S",
+                "M"
+              ],
+              "Scroll": [
+                "Own",
+                "Page"
               ]
             }
           },
@@ -10368,6 +10397,26 @@
               "data-has-value": [
                 "false",
                 "true"
+              ],
+              "data-has-trailing": [
+                "false",
+                "true"
+              ],
+              "data-has-empty": [
+                "false",
+                "true"
+              ],
+              "data-ground": [
+                "quiet",
+                "page"
+              ],
+              "data-gap": [
+                "s",
+                "m"
+              ],
+              "data-scroll": [
+                "own",
+                "page"
               ]
             }
           },
@@ -10378,7 +10427,12 @@
             "count": "true",
             "lines": "one",
             "has-note": "false",
-            "has-value": "false"
+            "has-value": "false",
+            "has-trailing": "false",
+            "has-empty": "false",
+            "ground": "quiet",
+            "gap": "s",
+            "scroll": "own"
           },
           "parts": {
             "묶음 머리": "section-header",
@@ -10389,10 +10443,13 @@
             "제목": "title",
             "곁글": "meta",
             "값": "value",
-            "동작": "action"
+            "동작": "action",
+            "끝 표시": "trailing",
+            "빈 묶음 안내": "empty"
           },
           "slots": {},
           "tokens": [
+            "color/ground",
             "color/ground-2",
             "color/hover",
             "color/press",
@@ -10405,10 +10462,13 @@
             "space/1",
             "space/2",
             "space/3",
+            "space/4",
             "size/control-s",
             "size/row",
             "radius/s",
-            "motion/fast"
+            "motion/fast",
+            "screen/pad",
+            "screen/pad-top"
           ]
         },
         {

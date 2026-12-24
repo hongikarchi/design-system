@@ -849,7 +849,7 @@
 }
 
 /* ===== grouped-list · 그룹 리스트 =====
-   Figma: List views / Grouped list   Header=Sticky|Plain  Row=Button|Plain  Fold=True|False  Count=True|False  Lines=One|Two  Has note=False|True  Has value=False|True
+   Figma: List views / Grouped list   Header=Sticky|Plain  Row=Button|Plain  Fold=True|False  Count=True|False  Lines=One|Two  Has note=False|True  Has value=False|True  Has trailing=False|True  Has empty=False|True  Ground=Quiet|Page  Gap=S|M  Scroll=Own|Page
    The rows of the list (basics.css) under a quiet head per group: rounded rows a row high with no rules between
    them, the hover and press grounds under the pointer, the current row on the selected ground at the text weight.
    The head is a small label at weight 500 in the quiet ink, with no band behind it; only a sticky head, which stays at
@@ -863,7 +863,13 @@
    button sits inside another; a plain row has no hover ground. With Lines=Two the meta goes under the title inside
    __text, up to two lines, and the title over it is weight 500. With Has value=True a value (an amount, a size) ends
    the row before its button, right-aligned in tabular figures; the meta then follows the title, so only the value is
-   pinned to the end, and the meta gives way before the title. */
+   pinned to the end, and the meta gives way before the title. With Has trailing=True a mark that is not pressed (a dot
+   for something new, an icon) is the last thing in a row, in __trailing. With Has empty=True a group with no rows says
+   so in one quiet line where its first row would be, in __empty.
+   Ground=Page: the head is in the second grey and a sticky one stands on the page's ground, so it is no band. Gap=M:
+   the groups stand as far apart as the parts of a screen. Scroll=Own: the list is the box that scrolls, so it is a stop
+   for Tab, the way to scroll it from the keyboard whatever its rows hold. Scroll=Page: what the list stands in scrolls;
+   the list is no stop, and a sticky head stays at that box's top edge, over its padding (--screen-pad-top). */
 .ui-grouped-list {
   width: 100%;
   font-size: var(--type-body);
@@ -873,6 +879,9 @@
 }
 .ui-grouped-list__group + .ui-grouped-list__group {
   margin-top: var(--space-2);
+}
+.ui-grouped-list[data-gap='m'] > .ui-grouped-list__group + .ui-grouped-list__group {
+  margin-top: var(--space-4);
 }
 .ui-grouped-list__head {
   display: flex;
@@ -889,12 +898,30 @@
     background var(--motion-fast),
     color var(--motion-fast);
 }
+:where(.ui-grouped-list[data-ground='page']) .ui-grouped-list__head {
+  color: var(--color-ink-2);
+}
 .ui-grouped-list[data-header='sticky'] .ui-grouped-list__group h3 {
   position: sticky;
   top: 0;
   z-index: 1;
   background: var(--color-ground-2);
   border-radius: var(--radius-s);
+}
+.ui-grouped-list[data-header='sticky'][data-scroll='page'] .ui-grouped-list__group h3 {
+  top: calc(-1 * var(--screen-pad-top));
+}
+/* going back with Shift+Tab, what takes the focus stops under what stays above it, not behind: a head under a sticky
+   header, what is in a row under the head as well */
+.ui-grouped-list[data-header='sticky'][data-scroll='page'] .ui-grouped-list__head {
+  scroll-margin-top: calc(var(--screen-pad) - var(--screen-pad-top));
+}
+.ui-grouped-list[data-header='sticky'][data-scroll='page'] .ui-grouped-list__rows * {
+  scroll-margin-top: calc(var(--size-control-s) + var(--screen-pad) - var(--screen-pad-top));
+}
+.ui-grouped-list[data-header='sticky'][data-ground='page'] .ui-grouped-list__group h3 {
+  background: var(--color-ground);
+  border-radius: 0; /* no row shows through a corner */
 }
 /* the fold mark: a chevron before the name, pointing down while the group is open and to the side when it is closed */
 button.ui-grouped-list__head::before {
@@ -973,6 +1000,13 @@ button.ui-grouped-list__head:active {
 .ui-grouped-list__more {
   padding: var(--space-1) var(--space-3);
 }
+/* the line of a group with no rows: a row high, its words where a row's title starts */
+.ui-grouped-list__empty {
+  min-height: var(--size-row);
+  padding: 0.625rem var(--space-3);
+  line-height: 1.4;
+  color: var(--color-ink-3);
+}
 .ui-grouped-list__title {
   flex: 1;
   min-width: 0;
@@ -1037,6 +1071,13 @@ button.ui-grouped-list__head:active {
   margin-right: calc(
     -1 * var(--space-1)
   ); /* an icon button's own room stands in for part of the row's padding */
+}
+.ui-grouped-list__trailing {
+  position: relative; /* its hidden words (.ui-vh) stay in the row */
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-ink-3);
 }
 .ui-grouped-list__row:hover {
   background: var(--color-hover);
@@ -1228,6 +1269,17 @@ button.ui-grouped-list__head:active {
   height: 100%;
   overflow: auto;
   scrollbar-width: thin;
+}
+.demo-list-views-frame:has(> .ui-grouped-list[data-ground='page']) {
+  background: var(--color-ground);
+}
+.demo-list-views-frame:has(> .ui-grouped-list[data-scroll='page']) {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.demo-list-views-frame > .ui-grouped-list[data-scroll='page'] {
+  height: auto;
+  overflow: visible;
 }
 .demo-list-views-frame > .ui-timeline {
   flex: 1;
