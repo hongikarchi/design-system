@@ -433,7 +433,7 @@
 
 /* ===== split-view · 스플릿 뷰 =====
    Figma: Layout / Split view   Panes=Two|One  Narrow=Start|End|None  Resizable=False|True  Form=Auto|Pc|Phone
-   Show=Start|End
+   Show=Start|End  Bar=Default|Page  Tabs place=Below|Beside
    Two panes side by side on one ground with a hairline between them, each scrolling on its own, and one bar over both:
    the name at weight 600, the tabs standing on the bar's own hairline, the buttons at its end. The narrow pane is as
    wide as it was asked to be and gives way first, down to its least; the other takes the rest. A pane's head and foot
@@ -442,9 +442,14 @@
    Panes=One is a screen that is not divided (a board over the whole width, a screen with nothing in it yet): the same
    bar over one pane that takes the whole width.
    What stands before the name in the bar (a logo, the button of a list) is __leading; the menu of what a pane shows is
-   __menu, last in its head.
+   __menu, last in its head. Notices of the whole screen stand in __banner, between the bar and the panes.
+   Bar=Page: the bar is the title bar of a page: the name at the title size, its parts nearer each other, and as high
+   as the app frame's top bar is with a control in it.
    Phone: one pane at a time, with no divider; the bar's tabs take a line of their own. `auto` is that form below
-   --screen-pc-from, written as 64rem, as the app frame does. */
+   --screen-pc-from, written as 64rem, as the app frame does.
+   Tabs place=Beside: the tabs stay on the name's line in every form. Where there is no room for both, the name is cut
+   with an ellipsis and the tabs scroll sideways, with the table's cue (data-scrolls) at an edge with more behind it.
+   Only where buttons leave no room for a cut name and a tab or two does the phone's bar still wrap: the buttons go. */
 .ui-split-view {
   /* the frame's inner margin: 24 on a PC, 16 in the phone form */
   --_pad: var(--space-5);
@@ -467,10 +472,13 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 .ui-split-view__bar {
+  --_bar-gap: var(--space-5);
+  /* over and under what stands on the name's line, where the bar has a second line */
+  --_bar-pad: var(--space-2);
   grid-area: bar;
   display: flex;
   align-items: center;
-  gap: 0 var(--space-5);
+  gap: 0 var(--_bar-gap);
   min-width: 0;
   min-height: 3rem;
   padding: 0 var(--_pad);
@@ -482,7 +490,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin-right: calc(var(--space-3) - var(--space-5));
+  margin-right: calc(var(--space-3) - var(--_bar-gap));
 }
 .ui-split-view__heading {
   flex: 0 1 auto;
@@ -520,6 +528,27 @@
   align-items: center;
   gap: var(--space-2);
   margin-left: auto;
+}
+.ui-split-view[data-bar='page'] > .ui-split-view__bar {
+  --_bar-gap: var(--space-3);
+  --_bar-pad: var(--space-3);
+  min-height: calc(var(--size-control) + 2 * var(--space-3) + var(--line-hair));
+}
+.ui-split-view[data-bar='page'] > .ui-split-view__bar > .ui-split-view__heading {
+  font-size: var(--type-title);
+}
+.ui-split-view__banner {
+  grid-area: banner;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3) var(--_pad);
+  border-bottom: var(--line-hair) solid var(--color-line);
+}
+/* its notice was closed */
+.ui-split-view__banner:empty {
+  display: none;
 }
 .ui-split-view__pane {
   grid-area: end;
@@ -684,7 +713,7 @@
 .ui-split-view[data-form='phone']
   > .ui-split-view__bar
   > :is(h1, h2, h3, .ui-split-view__leading, .ui-split-view__actions) {
-  margin-block: var(--space-2);
+  margin-block: var(--_bar-pad);
 }
 /* a long name is cut on the line of what leads it, instead of going under it */
 .ui-split-view[data-form='phone'] .ui-split-view__leading + .ui-split-view__heading {
@@ -715,11 +744,85 @@
   .ui-split-view[data-form='auto']
     > .ui-split-view__bar
     > :is(h1, h2, h3, .ui-split-view__leading, .ui-split-view__actions) {
-    margin-block: var(--space-2);
+    margin-block: var(--_bar-pad);
   }
   .ui-split-view[data-form='auto'] .ui-split-view__leading + .ui-split-view__heading {
     flex: 1 1 6rem;
   }
+}
+/* the tabs beside the name, in every form: after the forms. The two share the room, neither wider than it needs, and
+   the tabs keep enough for one between the cues */
+.ui-split-view[data-tabs-place='beside'] > .ui-split-view__bar > .ui-split-view__heading {
+  flex: 1 1 2.5rem;
+  max-width: max-content;
+}
+.ui-split-view[data-tabs-place='beside'] > .ui-split-view__bar > .ui-split-view__tabs {
+  position: relative;
+  order: 0;
+  flex: 1 0 5rem;
+  max-width: max-content;
+}
+/* one line is as high as on a PC, its hairline counted */
+.ui-split-view[data-tabs-place='beside']:not([data-bar='page']) > .ui-split-view__bar {
+  --_bar-pad: calc(var(--space-2) - var(--line-hair));
+}
+/* the tabs' whole box scrolls, as high as the bar, so a finger's reach is not cut */
+.ui-split-view[data-tabs-place='beside']
+  > .ui-split-view__bar
+  > .ui-split-view__tabs
+  > .ui-top-tabs {
+  position: relative; /* words only a screen reader gets (.ui-vh) stay inside what scrolls, and do not widen the page */
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 1rem; /* a tab brought into view by focus clears the cues */
+  scrollbar-width: none;
+}
+.ui-split-view[data-tabs-place='beside']
+  > .ui-split-view__bar
+  > .ui-split-view__tabs
+  > .ui-top-tabs
+  > .ui-top-tabs__list {
+  width: max-content;
+  max-width: none;
+  overflow-x: clip; /* the last tab's hit area under a finger is wider than the tab: it is nothing to scroll to */
+}
+/* where there are more tabs to scroll to, the table's cue: a strip with a chevron over that edge */
+.ui-split-view[data-tabs-place='beside']
+  > .ui-split-view__bar
+  > .ui-split-view__tabs[data-scrolls~='start']::before,
+.ui-split-view[data-tabs-place='beside']
+  > .ui-split-view__bar
+  > .ui-split-view__tabs[data-scrolls~='end']::after {
+  position: absolute;
+  inset: 0 auto var(--line-hair) 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1rem;
+  background: var(--color-ground);
+  font-size: var(--type-label);
+  color: var(--color-ink-3);
+  pointer-events: none;
+}
+.ui-split-view[data-tabs-place='beside']
+  > .ui-split-view__bar
+  > .ui-split-view__tabs[data-scrolls~='start']::before {
+  content: '‹';
+  content: '‹' / '';
+}
+.ui-split-view[data-tabs-place='beside']
+  > .ui-split-view__bar
+  > .ui-split-view__tabs[data-scrolls~='end']::after {
+  content: '›';
+  content: '›' / '';
+  right: 0;
+  left: auto;
+}
+.ui-split-view[data-tabs-place='beside']
+  > .ui-split-view__bar
+  > .ui-split-view__tabs
+  [role='tab']:focus-visible {
+  outline-offset: -0.1875rem;
 }
 /* one pane, in every form: after the forms, and seen whatever `show` says */
 .ui-split-view[data-panes='one'] {
@@ -730,6 +833,21 @@
   grid-area: start;
   display: flex;
   border: 0;
+}
+/* a row for the notices, only where there are some: after the forms and the one pane */
+.ui-split-view:has(> .ui-split-view__banner:not(:empty)) {
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas: 'bar bar' 'banner banner' 'start end';
+}
+.ui-split-view:is([data-form='phone'], [data-panes='one']):has(
+    > .ui-split-view__banner:not(:empty)
+  ) {
+  grid-template-areas: 'bar' 'banner' 'start';
+}
+@media (width < 64rem) {
+  .ui-split-view[data-form='auto']:has(> .ui-split-view__banner:not(:empty)) {
+    grid-template-areas: 'bar' 'banner' 'start';
+  }
 }
 /* alone in the frame's screen: edge to edge, and the screen holds still, so only the panes scroll */
 .ui-app-frame__screen:has(> .ui-split-view) {
@@ -750,6 +868,9 @@
 .ui-split-view[data-static] :is(.ui-split-view__bar, .ui-split-view__head) {
   min-height: 1.75rem;
   padding-block: 0;
+}
+.ui-split-view[data-static][data-bar='page'] > .ui-split-view__bar {
+  min-height: 2.25rem;
 }
 /* a smaller button, not a zoomed one: a zoom would scale the menu it opens and move it off */
 .ui-split-view[data-static] .ui-split-view__menu .ui-kebab {

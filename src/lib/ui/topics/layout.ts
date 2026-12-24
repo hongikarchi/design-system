@@ -7,6 +7,7 @@
 import { roleHost, watchRoles } from '../role-host';
 import { UI, type Topic, type El, type Props } from '../ui';
 import { wireDivider } from '../divider';
+import { wireTabsRow } from '../tabs-row';
 
 const { icon, attrs, pic, $, $$, on } = UI;
 
@@ -62,11 +63,15 @@ const splitView = (p: Props, menu = '') => {
   const pane = (side: string, head: string, body: string, menu = '') =>
     `<section class="ui-split-view__pane" data-side="${side}" aria-label="${head}"><header class="ui-split-view__head"><b>${head}</b>${menu ? `<div class="ui-split-view__menu">${menu}</div>` : ''}</header><div class="ui-split-view__body">${body}</div></section>`;
   const narrow = p.narrow === 'end';
+  const tabs =
+    p['tabs-place'] === 'beside'
+      ? `<div class="ui-split-view__tabs"><div ${attrs('top-tabs', { type: 'underline', state: 'default', panel: 'none' })}><div class="ui-top-tabs__list" role="tablist" aria-label="도면 종류">${['평면도', '입면도', '단면도', '배치도', '상세도', '투시도'].map((t, i) => `<button type="button" role="tab" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${t}</button>`).join('')}</div></div></div>`
+      : '';
   const root = `<div ${attrs('split-view', p)} data-ui="split-view" data-static style="--_width:128px;--_least:96px;--_other:96px"><header class="ui-split-view__bar">`;
   /* not divided: the same bar, here with a mark before the name, over one pane */
   if (one)
-    return `${root}<div class="ui-split-view__leading">${icon('layers')}</div><h3 class="ui-split-view__heading">도면</h3></header>${pane('start', '1층 평면도', pic('plan'), menu)}</div>`;
-  return `${root}<h3 class="ui-split-view__heading">도면</h3></header>${narrow ? pane('start', '1층 평면도', pic('plan')) : pane('start', '목록', list)}${moves ? '<span class="ui-split-view__divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="두 칸의 너비" aria-valuemin="96" aria-valuemax="200" aria-valuenow="128"></span>' : ''}${narrow ? pane('end', '목록', list) : pane('end', '1층 평면도', pic('plan'), menu)}</div>`;
+    return `${root}<div class="ui-split-view__leading">${icon('layers')}</div><h3 class="ui-split-view__heading">도면</h3>${tabs}</header>${pane('start', '1층 평면도', pic('plan'), menu)}</div>`;
+  return `${root}<h3 class="ui-split-view__heading">도면</h3>${tabs}</header>${narrow ? pane('start', '1층 평면도', pic('plan')) : pane('start', '목록', list)}${moves ? '<span class="ui-split-view__divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="두 칸의 너비" aria-valuemin="96" aria-valuemax="200" aria-valuenow="128"></span>' : ''}${narrow ? pane('end', '목록', list) : pane('end', '1층 평면도', pic('plan'), menu)}</div>`;
 };
 
 /* ---------- column splits ---------- */
@@ -273,7 +278,10 @@ export const layout: Topic = {
         resizable: ['false', 'true'],
         form: ['auto', 'pc', 'phone'],
         show: ['start', 'end'],
+        bar: ['default', 'page'],
+        'tabs-place': ['below', 'beside'],
       },
+      needs: ['navigation'],
       labels: {
         panes: '칸 수',
         two: '둘',
@@ -288,10 +296,17 @@ export const layout: Topic = {
         pc: 'PC',
         phone: '휴대폰 (한 칸)',
         show: '휴대폰에서 보이는 칸',
+        bar: '위의 한 줄',
+        default: '보통',
+        page: '페이지 제목 막대 (높고 이름이 크다)',
+        'tabs-place': '탭 자리',
+        below: '휴대폰에서는 이름 아래 한 줄',
+        beside: '늘 이름 옆 (넘치면 옆으로 넘긴다)',
       },
       parts: {
         '위의 한 줄': 'bar',
         '이름 앞자리': 'leading',
+        '알림 자리': 'banner',
         '왼쪽 칸': 'start-pane',
         '나눔 막대': 'divider',
         '오른쪽 칸': 'end-pane',
@@ -299,12 +314,15 @@ export const layout: Topic = {
         '칸의 메뉴': 'menu',
         '칸의 발': 'foot',
       },
-      slots: { props: ['leading', 'heading', 'tabs', 'actions', 'start', 'end'] },
+      slots: { props: ['leading', 'heading', 'tabs', 'actions', 'banner', 'start', 'end'] },
       tokens: [
         'color/ground',
         'color/ink',
+        'color/ink-3',
         'color/line',
+        'type/title',
         'type/body',
+        'type/label',
         'space/1',
         'space/2',
         'space/3',
@@ -322,7 +340,15 @@ export const layout: Topic = {
       render: (p) => splitView(p),
       stage: () =>
         splitView(
-          { panes: 'two', narrow: 'start', resizable: 'true', form: 'pc', show: 'start' },
+          {
+            panes: 'two',
+            narrow: 'start',
+            resizable: 'true',
+            form: 'pc',
+            show: 'start',
+            bar: 'default',
+            'tabs-place': 'below',
+          },
           paneMenu(),
         ),
     },
@@ -531,6 +557,8 @@ UI.divider = (d, opt) => void wireDivider(d, opt);
 
 /* split view: the divider gives the narrow pane its width, 16px a step; the tabs of the bar are top-tabs' own part */
 UI.part('split-view', (el) => {
+  const tabs = $('.ui-split-view__tabs', el);
+  if (tabs && el.dataset.tabsPlace === 'beside') wireTabsRow(tabs);
   const d = $('.ui-split-view__divider', el);
   if (!d) return;
   const end = el.dataset.narrow === 'end',
