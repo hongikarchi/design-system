@@ -21,6 +21,7 @@ window 1600 to 1920 wide.
 | `src/lib/ui/ui.css`, `ui.ts`, `icons.ts`, `behaviours.ts`, `paths.ts`, `git-lanes.ts`, `days.ts` | What every component shares: focus, the registry and markup helpers (`ui.ts`), icons (`icons.ts`), floating surfaces, layers and the shared parts (`behaviours.ts`), the SVG path strings of the graphs (`paths.ts`: the layout system's lane graph and the git graph of the topic `code` draw their bends, nodes and crosses with it), and the lanes of a git history from its parents (`git-lanes.ts`, for the git graph), and the days of the calendars (`days.ts`). |
 | `src/lib/ui/parts.css`                                                                           | `ui.css` for a page that keeps its own look around our parts ("Taking one part"): nothing in it reaches an element outside them. Written from `ui.css` by `scripts/sync-tokens.ts`. Never edited by hand.                                                                                                                                                                                                                                                               |
 | `src/lib/ui/float.ts`, `layer.ts`, `messages.ts`, `menu.ts`, `tabs.ts`, `radios.ts`, `pick.ts`   | What `behaviours.ts` puts on `UI`, one behaviour a file, on the few words of `dom.ts`; `select.ts` is the select. None needs the registry, a topic or React, and none does anything when it is imported: a project without React takes the one it needs with the files that one imports, and calls it (`wireSelect(el)`, `wireMenu(el)`, `openLayer(dialog)`; `wireLayers()` once for a page with dialogs, sheets or drawers).                                          |
+| `src/lib/ui/behaviours/<topic>/<part>.ts`                                                        | The behaviour of one part, on the same terms as the row above: one function, `wire<Part>(el)`, which the topic's script gives to `UI.part`. A part with no file here has its behaviour inside `topics/<topic>.ts` still, and cannot be taken alone (issue #429).                                                                                                                                                                                                        |
 | `src/lib/ui/topics/<topic>.css`, `<topic>.ts`                                                    | Level 3, the components of one topic, and their registry entries. `topics/index.ts` registers them in the catalogue's order.                                                                                                                                                                                                                                                                                                                                            |
 | `src/lib/ui/topics/<topic>.samples.css`                                                          | The frames the topic's samples stand in (`demo-` classes; those several topics share are in `ui.css`). Only the catalogue (`src/pages/catalog.css`) and the Figma export load it; no project does.                                                                                                                                                                                                                                                                      |
 | `public/lib/design-system.js`                                                                    | The browser build that carries the UI system with the drawing and layout systems (`docs/layout.md`, "Files").                                                                                                                                                                                                                                                                                                                                                           |
@@ -270,11 +271,26 @@ Focus is drawn once in `ui.css` for `:focus-visible` and `[data-state="focus"]`.
 - A layer over the page is a `<dialog class="ui-layer ui-…">` opened with `UI.open()`. Its still
   specimen is the same classes on a `<div data-static>`. While a phone's keyboard is up, it, `BottomSheet`,
   `Modal` and `AlertDialog` stand in what is still seen (`above-keyboard.ts`); one opened with `showModal()` does not.
+  So does the app frame (`AppFrame`; in plain HTML `data-ui="app-frame"` on `ui-app-frame`, or `aboveKeyboard(frame)` where
+  only parts are taken): the pinned foot of a detail panel and a comment box at the screen's end stay over the keyboard.
+  A notice may stand above it where the two fill the window together: a column of `100dvh` in which the frame has
+  `flex: 1; min-height: 0`, or a frame of `calc(100dvh - 40px)` under a notice of 40 px. A frame that keeps its `100dvh`
+  under one makes the page scroll, and its foot can stay partly behind the keyboard until what is seen moves. A frame of
+  the project's own `position: fixed; inset: 0` keeps that position. A page that scrolls by itself, and a frame that has
+  grown higher than the window (`height: auto`), are left to the browser; while its content is shorter than the window,
+  such a frame stands in what is still seen as any other. A frame in a frame or in a layer goes along with what it stands in.
   A menu, a date list or a popover open in one of them goes along with the control that opened it (`beside-opener.ts`).
+  Escape closes such an open panel first, wherever the focus is in the same layer, the innermost first, and the next one
+  what is around it (`press-focus.ts`, `escapeOutside`); a layer that has the focus and does not hold the panel keeps its
+  own Escape. The focus goes back to the opener, or stays in the field beside the panel that has it.
+  A project's own closing movement is written on `dialog.ui-….is-closing`; a project with an opening rule of its own
+  (`dialog.ui-modal[open]`) adds `:not(.is-closing)` to it, or its closing movement is not seen.
   A save refused in it, `BottomSheet` or `Modal` brings the first `aria-invalid="true"` field and its message into view
   (`refused-field.ts`); a page that sets no `aria-invalid`, or has neither a foot (`…__foot`) nor a `<form>`, does so itself.
 - `inline-error` takes a text button after its message: `ui-inline-error__action`, the message then in
   `ui-inline-error__message`; React `action`, `onAction`.
+- Shares of a whole (비율, 구성비) are a `meter-list`, one row per part: `value` the share, `max={100}`, `unit="%"`, `note`
+  the amount (left out, the row says 한도 100%). Not for counts that a filter, a tab or a tile already shows.
 - A sample whose subject is movement sits inside `[data-demo-motion]`; it replays when pressed and
   does not loop forever.
 - Under reduced motion a transition takes 1 ms, not 0, so that `transitionend` still comes (`ui.css`). A size read right
@@ -334,13 +350,13 @@ without such a class gets none, wherever it stands: give it the size of a finger
 A page without React that has a look of its own takes the files of one part and leaves the rest. The project builds with
 Vite and TypeScript, as the files are not built here.
 
-| What                 | Files                                                                                                                                                                                                     |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The values           | `src/tokens/ui/tokens.raw.css`, `tokens.semantic.css`                                                                                                                                                     |
-| What all parts share | `src/lib/ui/parts.css` in place of `ui.css`                                                                                                                                                               |
-| The part's look      | `topics/<topic>.css` of the part and of each part inside it: a dialog with buttons and a field takes `feedback`, `basics` and `form`                                                                      |
-| The part's behaviour | its file ("Files") and the files that one imports: a select `select.ts`, `float.ts`, `dom.ts`, `uncut-list.ts`; a dialog `layer.ts`, `dom.ts`, `above-keyboard.ts`, `refused-field.ts`, `second-press.ts` |
-| Its HTML             | `public/figma/components.json`, copied into the page                                                                                                                                                      |
+| What                 | Files                                                                                                                                                                                                                                                                                                                 |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The values           | `src/tokens/ui/tokens.raw.css`, `tokens.semantic.css`                                                                                                                                                                                                                                                                 |
+| What all parts share | `src/lib/ui/parts.css` in place of `ui.css`                                                                                                                                                                                                                                                                           |
+| The part's look      | `topics/<topic>.css` of the part and of each part inside it: a dialog with buttons and a field takes `feedback`, `basics` and `form`                                                                                                                                                                                  |
+| The part's behaviour | its file ("Files") and the files that one imports: a select `select.ts`, `float.ts`, `dom.ts`, `press-focus.ts`, `uncut-list.ts`; a dialog `layer.ts`, `dom.ts`, `above-keyboard.ts`, `refused-field.ts`, `second-press.ts`; a number field `behaviours/form/number-field.ts`, `number-text.ts`, `icons.ts`, `dom.ts` |
+| Its HTML             | `public/figma/components.json`, copied into the page                                                                                                                                                                                                                                                                  |
 
 As a mapping for `code-manager`'s `design-system add --map <file>`:
 
@@ -354,6 +370,7 @@ As a mapping for `code-manager`'s `design-system add --map <file>`:
     "src/lib/ui/topics/feedback.css": "ui/topics/feedback.css",
     "src/lib/ui/dom.ts": "ui/dom.ts",
     "src/lib/ui/float.ts": "ui/float.ts",
+    "src/lib/ui/press-focus.ts": "ui/press-focus.ts",
     "src/lib/ui/uncut-list.ts": "ui/uncut-list.ts",
     "src/lib/ui/select.ts": "ui/select.ts",
     "src/lib/ui/layer.ts": "ui/layer.ts",

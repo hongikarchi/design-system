@@ -94,6 +94,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'typed fields 16px under touch', [...NODE, `${CHECK}/touch-fields.ts`]);
   add('ui', 'looks on a phone', [...NODE, `${CHECK}/touch-look.ts`]);
   add('ui', 'a page with a look of its own', [...NODE, `${CHECK}/plain-page.ts`]);
+  add('ui', 'file upload in a form', [...NODE, `${CHECK}/file-upload.ts`]);
   add('drawing', 'drawing marks per property', [...NODE, `${CHECK}/draw-props-probe.ts`]);
   add('drawing', 'drawing preview fits', [...NODE, `${CHECK}/pv-fit-probe.ts`]);
   add(
@@ -167,7 +168,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [/^src\/lib\/ui\/topics\/index\.ts$/, 'all'],
   [/^src\/lib\/ui\/topics\/[a-z-]+(\.samples)?\.(css|ts)$/, UI],
   [
-    /^src\/lib\/ui\/(parts\.css|topics\/[a-z-]+\.css|select\.ts)$/,
+    /^src\/lib\/ui\/(parts\.css|topics\/[a-z-]+\.css|(press-focus|select)\.ts|behaviours\/[a-z-]+\/[a-z-]+\.ts)$/,
     ['a page with a look of its own'],
   ],
   [
@@ -187,11 +188,11 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['single-column frame fits the window 1440, 390'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/(basics|button-states|content|feedback|login|navigation)\.css|(beside-opener|press-focus|react)\.ts)$/,
+    /^src\/lib\/ui\/(topics\/((content|navigation)\.(css|ts)|(basics|button-states|feedback|form|login|onboarding|search)\.css)|(beside-opener|mention|press-focus|react)\.ts)$/,
     ['overlays: focus, top layer'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/((basics|content|feedback|form|layout|list-views|navigation)\.(css|ts)|(checkout|date|indicators|search)\.css)|(beside-opener|days|press-focus|react|select|sticky-head|tabs-row)\.ts)$/,
+    /^src\/lib\/ui\/(topics\/((basics|content|feedback|form|layout|list-views|navigation)\.(css|ts)|(checkout|date|indicators|search|web-nav)\.css)|(beside-opener|days|press-focus|react|select|sticky-head|tabs-row|uncut-list)\.ts)$/,
     ['split view banners, grouped list by keys'],
   ],
   [
@@ -206,7 +207,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['catalogue presses 1920', 'open project presses'],
   ],
   [
-    /^src\/components\/(alert-dialog|biometric-prompt|bottom-sheet|button|modal|photo-viewer|popover|tooltip)\//,
+    /^src\/components\/(alert-dialog|app-frame|biometric-prompt|bottom-sheet|button|comment-box|detail-panel|modal|photo-viewer|popover|tooltip)\//,
     ['overlays: focus, top layer'],
   ],
   [
@@ -219,12 +220,16 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ],
   ],
   [
-    /^src\/components\/(app-frame|banner|bottom-sheet|button|color-picker|date-range-picker|grouped-list|inline-calendar|modal|popover|sort-control|split-view|timeline|value-swatch)\//,
+    /^src\/components\/(app-frame|banner|bottom-sheet|button|color-picker|date-range-picker|dropdown-menu|grouped-list|inline-calendar|modal|popover|select|sort-control|split-view|timeline|value-swatch)\//,
     ['split view banners, grouped list by keys'],
   ],
   [
     /^src\/components\/(bottom-sheet|color-picker|date-range-picker|dropdown-menu|inline-calendar|kebab|popover|select|sort-control|value-swatch)\//,
     ['open lists over a phone keyboard'],
+  ],
+  [
+    /^src\/(lib\/ui\/(dropped-files|topics\/form)\.ts$|components\/file-upload\/)/,
+    ['file upload in a form'],
   ],
 
   // the drawing system; the templates show drawings
@@ -277,7 +282,14 @@ function asks(file: string, all: Check[]): string[] {
   const always = every.slice(0, 1); // `npm run check`
   const own = all.filter(([, cmd]) => cmd.includes(file)).map(([name]) => name);
   if (own.length) return [...always, ...own]; // a check's own script
-  const rows = COVERS.filter(([path]) => path.test(file)).map(([, names]) => names);
+  // the behaviour of one part is a piece of its topic's script: the rows of that script are its rows too
+  const script = file.replace(
+    /^(src\/lib\/ui)\/behaviours\/([a-z-]+)\/[a-z-]+\.ts$/,
+    '$1/topics/$2.ts',
+  );
+  const rows = COVERS.filter(([path]) => path.test(file) || path.test(script)).map(
+    ([, names]) => names,
+  );
   if (rows.includes('none')) return always;
   if (!rows.length || rows.includes('all')) return every;
   const names = [...always, ...rows.flat()];

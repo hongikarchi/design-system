@@ -506,7 +506,7 @@ dialog.ui-command-palette[open] {
 dialog.ui-command-palette {
   margin-top: 18vh;
 }
-dialog.ui-command-palette[open] {
+dialog.ui-command-palette[open]:where(:not(.is-closing)) {
   animation: ui-rise var(--motion-slow) var(--motion-ease);
 }
 .ui-command-palette__field {

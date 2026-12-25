@@ -9,6 +9,7 @@ import {
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/search.css';
+import { escapeOutside } from '../../lib/ui/press-focus';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
 /** One order: a value, and what is shown for it (the value itself when left out). */
@@ -82,7 +83,7 @@ export function SortControl({
     ...(menu.current?.querySelectorAll<HTMLElement>('[role=menuitemradio]') ?? []),
   ];
 
-  // on opening, focus the current order; a press outside closes
+  // on opening, focus the current order; a press outside closes, and Escape wherever the focus is
   useEffect(() => {
     if (open !== 'true') return;
     const all = items();
@@ -91,7 +92,11 @@ export function SortControl({
       if (!root.current?.contains(e.target as Node)) setOpen('false');
     };
     document.addEventListener('pointerdown', outside, true);
-    return () => document.removeEventListener('pointerdown', outside, true);
+    const endEscape = escapeOutside(menu.current!, (back) => setOpen('false', back));
+    return () => {
+      document.removeEventListener('pointerdown', outside, true);
+      endEscape();
+    };
     // setOpen reads the latest props on each render; the effect runs again only when the menu opens or closes
   }, [open]);
 
@@ -129,10 +134,6 @@ export function SortControl({
           if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
             e.preventDefault();
             setOpen('true');
-          } else if (e.key === 'Escape' && open === 'true') {
-            e.preventDefault();
-            e.stopPropagation();
-            setOpen('false');
           }
         }}
       >

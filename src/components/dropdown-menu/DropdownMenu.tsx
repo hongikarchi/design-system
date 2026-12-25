@@ -16,6 +16,7 @@ import { Fragment } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/web-nav.css';
 import { besideOpener, type Beside } from '../../lib/ui/beside-opener';
+import { escapeOutside } from '../../lib/ui/press-focus';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
 type State = 'closed' | 'open';
@@ -73,7 +74,8 @@ export function DropdownMenu({
     if (focusTrigger) root.current?.querySelector<HTMLElement>('[aria-haspopup]')?.focus();
   };
 
-  /* while open: a press outside closes it; a list in the top layer also closes when the page under it scrolls */
+  /* while open: a press outside closes it, and Escape wherever the focus is; a list in the top layer also closes when
+     the page under it scrolls */
   useEffect(() => {
     if (!open) return;
     const away = (e: Event) => {
@@ -83,12 +85,14 @@ export function DropdownMenu({
       if (!beside.current?.stays()) away(e);
     };
     const moved = () => set('closed');
+    const endEscape = escapeOutside(panel.current!, (back) => set('closed', back));
     document.addEventListener('pointerdown', away);
     if (custom) {
       addEventListener('scroll', scrolled, true);
       addEventListener('resize', moved);
     }
     return () => {
+      endEscape();
       document.removeEventListener('pointerdown', away);
       removeEventListener('scroll', scrolled, true);
       removeEventListener('resize', moved);
@@ -163,6 +167,7 @@ export function DropdownMenu({
             ? { 'data-static': '' }
             : { hidden: true })}
         onKeyDown={(e) => {
+          if (e.currentTarget.contains((e.target as Element).closest('dialog'))) return; // one in it closes before it
           const list = items(panel.current);
           const i = list.indexOf(document.activeElement as HTMLElement);
           const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];

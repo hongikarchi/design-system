@@ -1,6 +1,7 @@
 /* Topic: 내비게이션 (Navigation). Registry and behaviour; the look is in navigation.css.
    How a person moves between screens and along a long one. Every sample sits on a piece of
    a phone or of a desktop page and really moves: tabs switch, the drawer slides in, pages turn. */
+import { aboveKeyboard } from '../above-keyboard';
 import { wireTabsRow } from '../tabs-row';
 import { UI, type Topic, type El, type Props } from '../ui';
 
@@ -195,7 +196,7 @@ const appFrame = (p: Props, live = false) => {
   const { 'skip-link': skipLink, 'full-bleed': fullBleed, ...v } = p;
   const skip = skipLink === 'true';
   const screen = skip ? UI.uid('screen') : '';
-  const parts = [skip ? 'app-frame' : '', live ? 'navigation-frame' : ''].filter(Boolean).join(' ');
+  const parts = ['app-frame', live ? 'navigation-frame' : ''].filter(Boolean).join(' ');
   return `<div ${attrs('app-frame', v)}${fullBleed === 'true' ? ' data-full-bleed="true"' : ''}${skip ? ' data-skip-link="true"' : ''} data-static${parts ? ` data-ui="${parts}"` : ''}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ''}${p.rail === 'true' ? `<div class="ui-app-frame__rail">${tabBar({ labels: 'false', badge: 'false', side: 'left' })}</div>` : ''}
     <nav class="ui-app-frame__side" aria-label="곳" data-ui="pick">${framePlaces.map((t, i) => `<button type="button" class="ui-opt" data-pick${i === 1 ? ' aria-current="page"' : ''}>${t}</button>`).join('')}</nav>
     <header class="ui-app-frame__top">${p.form === 'phone' ? back({ type: 'arrow', state: 'default' }) : ''}<b>${framePlaces[1]}</b></header>
@@ -1105,14 +1106,16 @@ UI.part('sticky-header', (el) => {
     });
 });
 
-/* app-frame: the skip link takes the focus to the frame's screen, and leaves the page's address as it is */
-UI.part('app-frame', (el) =>
+/* app-frame: it stands over a phone's keyboard. The skip link takes the focus to the frame's screen, and leaves the
+   page's address as it is */
+UI.part('app-frame', (el) => {
+  aboveKeyboard(el);
   on(el, 'click', (e) => {
     if (!e.target.closest('.ui-app-frame__skip')) return;
     e.preventDefault();
     $('.ui-app-frame__screen', el)?.focus();
-  }),
-);
+  });
+});
 
 /* navigation-frame (sample): a place in the side column, the rail or the tab bar names the top bar */
 UI.part('navigation-frame', (el) =>
