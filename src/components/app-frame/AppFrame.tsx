@@ -1,6 +1,7 @@
-import { useId, useRef, type HTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type HTMLAttributes, type ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/navigation.css';
+import { aboveKeyboard } from '../../lib/ui/above-keyboard';
 import { cx, dataProps } from '../../lib/ui/react';
 
 /** 앱 틀 (App frame): the window of a program or a web screen. It fills the window and only the screen (and a column
@@ -11,6 +12,8 @@ import { cx, dataProps } from '../../lib/ui/react';
     puts the list or the detail into the screen, with a BackNavigation first in the top bar a level down). `auto`
     switches between them at `--screen-pc-from`, in CSS alone. On a phone the frame keeps clear of the notch and the
     rounded corners when the page's viewport meta has `viewport-fit=cover`.
+    While a phone's keyboard is up the frame is as high as what is still seen: a detail panel's pinned foot and a comment
+    box at the screen's end stand over the keyboard, and the tab bar stays behind it.
     What stays in view while the screen scrolls (the head of a group) is placed by the roles `--screen-pad-top` and
     `--screen-pad` (docs/ui.md, "Three levels of value").
     With `skipLink="true"` a link is the first thing in the frame, so the first thing the keyboard reaches; it is not
@@ -78,6 +81,8 @@ export function AppFrame({
 }: AppFrameProps) {
   const screenId = useId();
   const screen = useRef<HTMLElement>(null);
+  // the frame is found by its screen: a `ref` in `rest` is the caller's
+  useEffect(() => aboveKeyboard(screen.current!.parentElement!), []);
   const skip = skipLink === 'true';
   return (
     <div
@@ -108,8 +113,9 @@ export function AppFrame({
       )}
       {given(topBar) && <header className="ui-app-frame__top">{topBar}</header>}
       <main
+        ref={screen}
         className="ui-app-frame__screen"
-        {...(skip ? { id: screenId, tabIndex: -1, ref: screen } : {})}
+        {...(skip ? { id: screenId, tabIndex: -1 } : {})}
       >
         {children}
       </main>

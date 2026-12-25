@@ -308,9 +308,54 @@
 	UI.icons = icons;
 	UI.icon = icon$32;
 	UI.pic = () => "<svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg>";
+	// src/lib/ui/press-focus.ts
+	/** On a click in a panel: the focus goes to the pressed control, or to the panel itself where none was pressed, unless it
+	is in the panel or was moved elsewhere. */
+	function pressFocus(e) {
+		const panel = e.currentTarget;
+		if (!document.activeElement?.contains(panel)) return;
+		const control = e.target.closest("a[href], button, input");
+		if (!control) {
+			panel.tabIndex = -1;
+			panel.style.outline = "none";
+		}
+		(control ?? panel).focus({ preventScroll: true });
+	}
+	/** The panels that are open. */
+	var open$1 = /* @__PURE__ */ new Set();
+	var seen = (el) => el.checkVisibility?.({ visibilityProperty: true }) ?? el.getClientRects().length > 0;
+	/** Once per opened panel: Escape closes it first while the focus is outside it (on what opened it, in a field beside it,
+	nowhere), the innermost first where one stands in another; inside it, its own handler hears the key. Taken on its way
+	down: a dialog around the panel would close on it first. A layer that has the focus and does not hold the panel keeps
+	its own Escape, and a panel that is not seen takes none. While a syllable is composed the key is the composition's:
+	nothing closes. `close` is told whether the focus goes back to what opened the panel: not out of a field beside it.
+	Returns what ends it; a panel that was hidden or taken out of the page without it ends by itself. */
+	function escapeOutside(panel, close) {
+		const end = () => {
+			open$1.delete(panel);
+			document.removeEventListener("keydown", escape, true);
+		};
+		const escape = (e) => {
+			if (panel.hidden || !panel.isConnected) return end();
+			if (e.key !== "Escape" || e.defaultPrevented || !seen(panel)) return;
+			const path = e.composedPath();
+			const layer = path.find((el) => el.matches?.(".ui-float, dialog, [role$=\"dialog\"]"));
+			if (layer && !layer.contains(panel)) return;
+			const composing = e.isComposing || e.keyCode === 229;
+			const inner = [...open$1].some((el) => el !== panel && panel.contains(el) && seen(el));
+			if (!composing && (inner || path.includes(panel))) return;
+			e.preventDefault();
+			e.stopPropagation();
+			if (!composing) close(document.activeElement === document.body || path[0].contains(panel));
+		};
+		open$1.add(panel);
+		document.addEventListener("keydown", escape, true);
+		return end;
+	}
 	// src/lib/ui/float.ts
 	/** Opens the panel (a .ui-float, `hidden` at first) under its trigger; a press outside and Escape close it. */
 	function float(trigger, panel, opt = {}) {
+		let endEscape;
 		const outside = (e) => {
 			if (!panel.contains(e.target) && !trigger.contains(e.target)) api.close(false);
 		};
@@ -323,6 +368,8 @@
 				panel.hidden = false;
 				trigger.setAttribute("aria-expanded", "true");
 				document.addEventListener("pointerdown", outside, true);
+				endEscape?.();
+				endEscape = escapeOutside(panel, (back) => api.close(back));
 				if (opt.onOpen) opt.onOpen();
 			},
 			close(refocus) {
@@ -330,6 +377,7 @@
 				panel.hidden = true;
 				trigger.setAttribute("aria-expanded", "false");
 				document.removeEventListener("pointerdown", outside, true);
+				endEscape?.();
 				if (opt.onClose) opt.onClose();
 				if (refocus) trigger.focus();
 			},
@@ -337,14 +385,14 @@
 				panel.hidden ? api.open() : api.close(false);
 			}
 		};
-		const esc = (e) => {
+		on$33(panel, "keydown", (e) => {
+			if (panel.contains(e.target.closest("dialog"))) return;
 			if (e.key === "Escape" && !panel.hidden) {
+				e.preventDefault();
 				e.stopPropagation();
 				api.close(true);
 			}
-		};
-		on$33(panel, "keydown", esc);
-		on$33(trigger, "keydown", esc);
+		});
 		return api;
 	}
 	/** The arrow keys, Home and End move the focus among the panel's matches. */
@@ -371,6 +419,10 @@
 	var windowHeight = () => Math.max(window.innerHeight, document.documentElement.clientHeight);
 	/** Zoomed in with two fingers: what is seen is a piece that moves about, and says nothing of a keyboard. */
 	var zoomed = (view) => document.documentElement.clientWidth > view.width + 1;
+	var LAYER = ".ui-layer, dialog";
+	var FRAME$1 = ".ui-app-frame";
+	/** A field whose answers stand under it: they are seen together. */
+	var WRITING = ".ui-comment-box";
 	/** Told by the document when the keyboard has moved a layer: what stands beside something in it goes along
 	(beside-opener.ts). */
 	var MOVED = "ui-keyboard";
@@ -378,19 +430,23 @@
 		const view = window.visualViewport;
 		return !!view && !zoomed(view) && windowHeight() - view.height >= LEAST$1;
 	}
-	/** Once per opened layer, after the focus has moved in. Returns what ends it. */
+	/** Once per opened layer, after the focus has moved in, or once for a frame. Returns what ends it. */
 	function aboveKeyboard(box) {
 		const view = window.visualViewport;
-		if (!view) return () => {};
-		let was = 0;
+		const frame = box.matches(FRAME$1);
+		if (!view || frame && box.parentElement?.closest(`${FRAME$1}, ${LAYER}`)) return () => {};
+		let was = 0, over = 0;
 		const rest = () => {
+			over = 0;
 			box.removeAttribute("data-keyboard");
 			box.style.removeProperty("--_over");
 			box.style.removeProperty("--_seen");
 		};
-		/** The field typed in, if it is in the layer. A pressed button sends the keyboard away: no more room is kept for it. */
+		/** The field typed in, if it is in the layer. A pressed button sends the keyboard away: no more room is kept for it.
+		One in a dialog that is written in the frame is the dialog's. */
 		const typed = () => {
 			const field = document.activeElement;
+			if (frame && box.contains(field.closest(LAYER))) return null;
 			return box.contains(field) && field !== box && !field.matches("a, button") ? field : null;
 		};
 		const place = () => {
@@ -399,42 +455,57 @@
 			if (field && zoomed(view)) return;
 			if (keyboard >= LEAST$1 && field?.closest("[popover]")?.contains(box) === false) return;
 			if (Math.max(keyboard, was) < LEAST$1) return;
+			if (frame && was < LEAST$1 && box.offsetHeight > windowHeight() + 1) return;
 			const rose = keyboard > was;
 			was = keyboard;
 			const stood = box.style.cssText, running = transitions$1(box);
 			if (keyboard < LEAST$1) rest();
 			else {
+				const own = frame ? box.getBoundingClientRect().top - over : 0;
+				over = Math.max(view.offsetTop - own, 0);
 				box.setAttribute("data-keyboard", "");
-				box.style.setProperty("--_over", `${view.offsetTop}px`);
-				box.style.setProperty("--_seen", `${view.height}px`);
+				box.style.setProperty("--_over", `${over}px`);
+				box.style.setProperty("--_seen", `${view.height - Math.max(own - view.offsetTop, 0)}px`);
 			}
 			if (box.style.cssText === stood) return;
 			for (const t of transitions$1(box)) if (!running.includes(t)) t.finish();
-			if (rose) show$1(field, box);
+			if (rose) show$1(field.closest(WRITING) ?? field, box);
 			document.dispatchEvent(new Event(MOVED));
 		};
 		const moved = () => box.isConnected ? place() : end();
-		const back = () => typed() && place();
+		const grown = () => {
+			const writing = was < LEAST$1 ? null : typed()?.closest(WRITING);
+			if (writing) show$1(writing, box, true);
+		};
+		const back = () => {
+			if (!typed()) return;
+			place();
+			requestAnimationFrame(() => requestAnimationFrame(grown));
+		};
 		const end = () => {
 			view.removeEventListener("resize", moved);
 			view.removeEventListener("scroll", moved);
 			box.removeEventListener("focusin", back);
+			box.removeEventListener("input", grown);
 			rest();
 		};
 		view.addEventListener("resize", moved);
 		view.addEventListener("scroll", moved);
 		box.addEventListener("focusin", back);
+		box.addEventListener("input", grown);
 		place();
 		return end;
 	}
 	var transitions$1 = (box) => box.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition);
 	/** What is left between the field and an edge, in px: its focus band is seen too. */
 	var ROOM = 8;
-	/** Scrolls what scrolls in the layer until the field is seen, and nothing outside it, as scrollIntoView would. */
-	function show$1(field, box) {
+	/** Scrolls what scrolls in the layer until the field is seen, and nothing outside it, as scrollIntoView would. `whole`:
+	not where the field is higher than the room, which would take the line typed in out of sight. */
+	function show$1(field, box, whole = false) {
 		for (let el = field.parentElement; el && box.contains(el); el = el.parentElement) {
 			const [it, room] = [field.getBoundingClientRect(), el.getBoundingClientRect()];
 			const under = Math.max(it.bottom + ROOM - room.bottom, 0);
+			if (whole && it.height + 16 > room.height) continue;
 			el.scrollTop += Math.min(it.top - ROOM - room.top, under);
 		}
 	}
@@ -588,9 +659,13 @@
 		window.addEventListener("keydown", forget, true);
 	}
 	// src/lib/ui/layer.ts
+	/** What ends the closing of each layer that closes now. */
+	var closing$1 = /* @__PURE__ */ new WeakMap();
 	function openLayer(d) {
-		if (!d || d.open) return;
+		if (!d) return;
+		closing$1.delete(d);
 		d.classList.remove("is-closing");
+		if (d.open) return;
 		d.showModal();
 		on$33(d, "close", aboveKeyboard(d), { once: true });
 		on$33(d, "close", showRefused(d), { once: true });
@@ -598,15 +673,15 @@
 	function closeLayer(d) {
 		if (!d || !d.open || d.classList.contains("is-closing")) return;
 		d.classList.add("is-closing");
-		let done = false;
 		const end = () => {
-			if (done) return;
-			done = true;
+			if (closing$1.get(d) !== end) return;
+			closing$1.delete(d);
 			$$$31(".ui-toast-region, .ui-snackbar-region", d).forEach((r) => ($$$31("dialog[open]").filter((x) => x !== d && !x.classList.contains("is-closing")).pop() || document.body).append(r));
 			d.classList.remove("is-closing");
 			d.close();
 		};
-		on$33(d, "animationend", end, { once: true });
+		closing$1.set(d, end);
+		Promise.all(d.getAnimations().map((a) => a.finished)).then(end, end);
 		setTimeout(end, 260);
 	}
 	var onBackdrop = (e) => {
@@ -2906,6 +2981,87 @@
 		});
 		say();
 	});
+	// src/lib/ui/behaviours/form/checkbox.ts
+	function wireCheckbox(el) {
+		const input = $$32("input", el);
+		if (el.dataset.checked === "indeterminate") input.indeterminate = true;
+		on$33(input, "change", () => {
+			el.dataset.checked = String(input.checked);
+		});
+	}
+	// src/lib/ui/dropped-files.ts
+	/** A list made of these files; null in a browser that makes none (Safari before 14.1). */
+	function fileList(files) {
+		try {
+			const made = new DataTransfer();
+			files.forEach((f) => made.items.add(f));
+			return made.files;
+		} catch {
+			return null;
+		}
+	}
+	/** What a file input takes of a drop, read inside its event: no folder, since a form with one in it cannot be sent, and
+	one file unless `multiple`. Null when that is nothing, or a list this browser cannot make. */
+	function droppedFiles(data, multiple) {
+		const files = [...data.items].filter((item) => item.kind === "file" && !item.webkitGetAsEntry()?.isDirectory).map((item) => item.getAsFile()).slice(0, multiple ? void 0 : 1);
+		if (!files.length) return null;
+		return files.length === data.files.length ? data.files : fileList(files);
+	}
+	// src/lib/ui/behaviours/form/file-upload.ts
+	function wireFileUpload(el) {
+		const off = () => el.dataset.disabled === "true";
+		const sync = () => el.querySelectorAll("input, button").forEach((b) => {
+			b.disabled = off();
+		});
+		new MutationObserver(sync).observe(el, {
+			attributes: true,
+			attributeFilter: ["data-disabled"]
+		});
+		const input = $$32("input", el), others = () => [...el.childNodes].filter((n) => n !== input), empty = others();
+		const size = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + "MB" : Math.max(1, Math.round(b / 1024)) + "KB";
+		/** Draws what the input holds. */
+		const show = () => {
+			const files = input.files, f = files[0];
+			el.dataset.state = f ? "filled" : "default";
+			input.hidden = !!f;
+			others().forEach((n) => n.remove());
+			if (f) el.insertAdjacentHTML("beforeend", `<span class="ui-file-upload__file">${icon$32("file")}<span>${esc$12(f.name)}${files.length > 1 ? ` 외 ${files.length - 1}개` : ""}</span><i>${size(f.size)}</i><button type="button" aria-label="${esc$12(f.name)} 빼기">${icon$32("close", "s")}</button></span>`);
+			else el.append(...empty);
+			sync();
+		};
+		on$33(el, "change", show);
+		on$33(el, "dragover", (e) => {
+			e.preventDefault();
+			if (off()) {
+				e.dataTransfer.dropEffect = "none";
+				return;
+			}
+			if (el.dataset.state !== "filled") el.dataset.state = "dragover";
+		});
+		on$33(el, "dragleave", () => {
+			if (el.dataset.state === "dragover") el.dataset.state = "default";
+		});
+		on$33(el, "drop", (e) => {
+			e.preventDefault();
+			if (off()) return;
+			const files = droppedFiles(e.dataTransfer, input.multiple);
+			if (!files) return show();
+			input.files = files;
+			input.dispatchEvent(new Event("change", { bubbles: true }));
+		});
+		on$33(el, "click", (e) => {
+			if (!e.target.closest(".ui-file-upload__file button")) {
+				if (el.dataset.state === "filled") e.preventDefault();
+				return;
+			}
+			e.preventDefault();
+			if (off()) return;
+			input.value = "";
+			show();
+		});
+		if (input.form) on$33(input.form, "reset", () => setTimeout(show));
+		input.autocomplete = "off";
+	}
 	// src/lib/ui/number-text.ts
 	/** The whole part of `s` grouped by threes, the point and what follows it left as they are: `12480.25` is
 	`12,480.25`. A leading minus is kept. */
@@ -2983,18 +3139,119 @@
 		if (key === "Delete" && text[at] === ",") return at + 1;
 		return null;
 	}
-	// src/lib/ui/press-focus.ts
-	/** On a click in a panel: the focus goes to the pressed control, or to the panel itself where none was pressed, unless it
-	is in the panel or was moved elsewhere. */
-	function pressFocus(e) {
-		const panel = e.currentTarget;
-		if (!document.activeElement?.contains(panel)) return;
-		const control = e.target.closest("a[href], button, input");
-		if (!control) {
-			panel.tabIndex = -1;
-			panel.style.outline = "none";
+	// src/lib/ui/behaviours/form/number-field.ts
+	function wireNumberField(el) {
+		const input = $$32("input", el), unit = $$32(".ui-number-field__unit", el);
+		let help = $$32(".ui-help", el);
+		if (!help) {
+			help = document.createElement("span");
+			help.className = "ui-help";
+			el.append(help);
 		}
-		(control ?? panel).focus({ preventScroll: true });
+		help.setAttribute("aria-live", "polite");
+		const min = el.dataset.min ? Number(el.dataset.min) : 0, max = el.dataset.max ? Number(el.dataset.max) : 1e400, decimals = places$2(el.dataset.decimals), note = help.dataset.tone === "error" ? help.dataset.note ?? "" : help.innerHTML;
+		const say = (text) => {
+			help.dataset.tone = "error";
+			help.innerHTML = icon$32("alert", "s") + text;
+		};
+		const quiet = () => {
+			delete help.dataset.tone;
+			help.innerHTML = note;
+		};
+		const mark = () => {
+			const wrong = rangeError(input.value, min, max);
+			if (wrong) {
+				input.setAttribute("aria-invalid", "true");
+				say(wrong);
+			} else {
+				input.removeAttribute("aria-invalid");
+				quiet();
+				if (el.dataset.state === "error") el.dataset.state = "default";
+			}
+		};
+		const check = () => {
+			input.value = last = settleNumber(input.value);
+			input.dataset.value = last.replace(/,/g, "");
+			mark();
+		};
+		let last = input.value;
+		const sync = () => {
+			const raw = input.value;
+			const r = tidyNumber(raw, input.selectionStart ?? raw.length, min, last, decimals);
+			input.value = last = r.text;
+			input.dataset.value = r.text.replace(/,/g, "");
+			if (document.activeElement === input) input.setSelectionRange(r.caret, r.caret);
+			if (r.refused) say(r.refused);
+			else if (input.getAttribute("aria-invalid") === "true") mark();
+			else quiet();
+		};
+		on$33(input, "input", (e) => {
+			if (!e.isComposing) sync();
+		});
+		on$33(input, "compositionend", sync);
+		on$33(input, "keydown", (e) => {
+			const at = input.selectionStart;
+			if (at === null || at !== input.selectionEnd) return;
+			const to = pastComma(input.value, at, e.key);
+			if (to !== null) input.setSelectionRange(to, to);
+		});
+		on$33(input, "blur", check);
+		sync();
+		if (input.value) check();
+		if (unit) {
+			const fit = () => {
+				const w = unit.getBoundingClientRect().width;
+				if (w) el.style.setProperty("--_unit", w + "px");
+			};
+			new ResizeObserver(fit).observe(unit);
+			fit();
+		}
+	}
+	// src/lib/ui/behaviours/form/number-stepper.ts
+	function wireNumberStepper(el) {
+		const [minus, plus] = $$$31("button", el), input = $$32("input", el);
+		const min = +el.dataset.min || 0, max = +el.dataset.max || 99;
+		const set = (n) => {
+			n = Math.max(min, Math.min(max, isNaN(n) ? min : n));
+			input.value = n;
+			if (el.dataset.state === "disabled") return;
+			minus.disabled = n <= min;
+			plus.disabled = n >= max;
+		};
+		on$33(minus, "click", () => set(+input.value - 1));
+		on$33(plus, "click", () => set(+input.value + 1));
+		on$33(input, "change", () => set(parseInt(input.value, 10)));
+		on$33(input, "keydown", (e) => {
+			if (e.key === "ArrowUp") {
+				e.preventDefault();
+				set(+input.value + 1);
+			}
+			if (e.key === "ArrowDown") {
+				e.preventDefault();
+				set(+input.value - 1);
+			}
+		});
+		set(+input.value);
+	}
+	// src/lib/ui/behaviours/form/slider.ts
+	/** Where the number stands in the words beside the input: the one that is its value, the thousands set apart or not
+	(`1:100`, `1 200 kg`), or else the first; at the end where there is none. */
+	function place$2(words, value) {
+		const digits = value.replace("-", "[-−]").replace(".", "[.,]").replace(/\B(?=(\d{3})+\b)/g, "[\\s.,]?");
+		const at = new RegExp(`(^|[^\\d.,])\\+?${digits}([.,]0+)?(?![.,]?\\d)`).exec(words) ?? /[-+−]?\d+(?:[.,]\d+)*|$/.exec(words);
+		return [words.slice(0, at.index) + (at[1] ?? ""), words.slice(at.index + at[0].length)];
+	}
+	function wireSlider(el) {
+		const input = $$32("input", el), out = $$32("output", el);
+		const [before, after] = place$2(out?.textContent ?? "", input.value);
+		const sync = () => {
+			const min = Number(input.min), max = input.max === "" ? 100 : Number(input.max);
+			const at = (input.value - min) / (max - min) * 100 || 0;
+			input.style.setProperty("--_at", at + "%");
+			if (out) out.textContent = before + input.value + after;
+		};
+		on$33(input, "input", sync);
+		sync();
 	}
 	// src/lib/ui/uncut-list.ts
 	/** What stays free between the list and the edge of what is seen, in px. */
@@ -3746,7 +4003,7 @@
 					"motion/fast"
 				],
 				wide: true,
-				render: (p) => p.state === "filled" ? `<div ${attrs$28("file-upload", p)}><span class="ui-file-upload__file">${icon$30("file")}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기"${p.disabled === "true" ? " disabled" : ""}>${icon$30("close", "s")}</button></span></div>` : `<label ${attrs$28("file-upload", p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple${p.disabled === "true" ? " disabled" : ""}>${icon$30("upload")}<span class="ui-file-upload__text">끌어다 놓거나 <u>파일 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`
+				render: (p) => p.state === "filled" ? `<div ${attrs$28("file-upload", p)}><input type="file" class="ui-vh" hidden multiple${p.disabled === "true" ? " disabled" : ""}><span class="ui-file-upload__file">${icon$30("file")}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기"${p.disabled === "true" ? " disabled" : ""}>${icon$30("close", "s")}</button></span></div>` : `<label ${attrs$28("file-upload", p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple${p.disabled === "true" ? " disabled" : ""}>${icon$30("upload")}<span class="ui-file-upload__text">끌어다 놓거나 <u>파일 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`
 			},
 			{
 				id: "color-picker",
@@ -3842,13 +4099,7 @@
 		return `<div ${attrs$28("color-picker", p)} data-ui="color-picker"><span class="ui-label">선 색</span><div class="ui-color-picker__box"><div class="ui-color-picker__field"><button type="button" class="ui-color-picker__swatch" aria-haspopup="dialog" aria-expanded="${open}" aria-label="색 고르기"${off$1(p)}>${swatch$2(bad ? "transparent" : value)}</button><input class="ui-color-picker__value" type="text" value="${value}" aria-label="선 색 값" autocomplete="off" spellcheck="false"${bad ? " aria-invalid=\"true\"" : ""}${off$1(p)}></div><div class="ui-float ui-color-picker__panel" role="dialog" aria-label="색 고르기"${open ? " data-static" : " hidden"}><div class="ui-color-picker__plane" style="${planeStyle(210)}"><span class="ui-color-picker__thumb" style="left: 66%; top: 46%"></span></div><input class="ui-color-picker__hue" type="range" min="0" max="360" value="210" aria-label="색상" style="${hueStyle}"><span class="ui-label">프로젝트 색</span><div class="ui-color-picker__values" role="listbox" aria-label="프로젝트 색">${projectColors.map((c) => `<button type="button" class="ui-opt" role="option" aria-selected="false" data-value="var(${c})">${swatch$2(`var(${c})`)}<span>${c}</span></button>`).join("")}</div></div></div><span class="ui-help"${bad ? " data-tone=\"error\"" : ""}>${bad ? icon$30("alert", "s") + "색 값으로 읽을 수 없습니다" : "hex 값이나 var(--이름)"}</span></div>`;
 	};
 	UI.part("select", wireSelect);
-	UI.part("checkbox", (el) => {
-		const input = $$29("input", el);
-		if (el.dataset.checked === "indeterminate") input.indeterminate = true;
-		on$30(input, "change", () => {
-			el.dataset.checked = String(input.checked);
-		});
-	});
+	UI.part("checkbox", wireCheckbox);
 	UI.part("check-all", (el) => {
 		const [all, ...rest] = $$$28("input[type=checkbox]", el);
 		const sync = () => {
@@ -3874,159 +4125,10 @@
 		on$30(area, "input", sync);
 		sync();
 	});
-	UI.part("slider", (el) => {
-		const input = $$29("input", el), out = $$29("output", el);
-		const sync = () => {
-			const at = (input.value - input.min) / (input.max - input.min) * 100;
-			input.style.setProperty("--_at", at + "%");
-			if (out) out.textContent = input.value + "%";
-		};
-		on$30(input, "input", sync);
-		sync();
-	});
-	UI.part("number-stepper", (el) => {
-		const [minus, plus] = $$$28("button", el), input = $$29("input", el);
-		const min = +el.dataset.min || 0, max = +el.dataset.max || 99;
-		const set = (n) => {
-			n = Math.max(min, Math.min(max, isNaN(n) ? min : n));
-			input.value = n;
-			if (el.dataset.state === "disabled") return;
-			minus.disabled = n <= min;
-			plus.disabled = n >= max;
-		};
-		on$30(minus, "click", () => set(+input.value - 1));
-		on$30(plus, "click", () => set(+input.value + 1));
-		on$30(input, "change", () => set(parseInt(input.value, 10)));
-		on$30(input, "keydown", (e) => {
-			if (e.key === "ArrowUp") {
-				e.preventDefault();
-				set(+input.value + 1);
-			}
-			if (e.key === "ArrowDown") {
-				e.preventDefault();
-				set(+input.value - 1);
-			}
-		});
-		set(+input.value);
-	});
-	UI.part("number-field", (el) => {
-		const input = $$29("input", el), unit = $$29(".ui-number-field__unit", el);
-		let help = $$29(".ui-help", el);
-		if (!help) {
-			help = document.createElement("span");
-			help.className = "ui-help";
-			el.append(help);
-		}
-		help.setAttribute("aria-live", "polite");
-		const min = el.dataset.min ? Number(el.dataset.min) : 0, max = el.dataset.max ? Number(el.dataset.max) : 1e400, decimals = places$2(el.dataset.decimals), note = help.dataset.tone === "error" ? help.dataset.note ?? "" : help.innerHTML;
-		const say = (text) => {
-			help.dataset.tone = "error";
-			help.innerHTML = icon$30("alert", "s") + text;
-		};
-		const quiet = () => {
-			delete help.dataset.tone;
-			help.innerHTML = note;
-		};
-		const mark = () => {
-			const wrong = rangeError(input.value, min, max);
-			if (wrong) {
-				input.setAttribute("aria-invalid", "true");
-				say(wrong);
-			} else {
-				input.removeAttribute("aria-invalid");
-				quiet();
-				if (el.dataset.state === "error") el.dataset.state = "default";
-			}
-		};
-		const check = () => {
-			input.value = last = settleNumber(input.value);
-			input.dataset.value = last.replace(/,/g, "");
-			mark();
-		};
-		let last = input.value;
-		const sync = () => {
-			const raw = input.value;
-			const r = tidyNumber(raw, input.selectionStart ?? raw.length, min, last, decimals);
-			input.value = last = r.text;
-			input.dataset.value = r.text.replace(/,/g, "");
-			if (document.activeElement === input) input.setSelectionRange(r.caret, r.caret);
-			if (r.refused) say(r.refused);
-			else if (input.getAttribute("aria-invalid") === "true") mark();
-			else quiet();
-		};
-		on$30(input, "input", (e) => {
-			if (!e.isComposing) sync();
-		});
-		on$30(input, "compositionend", sync);
-		on$30(input, "keydown", (e) => {
-			const at = input.selectionStart;
-			if (at === null || at !== input.selectionEnd) return;
-			const to = pastComma(input.value, at, e.key);
-			if (to !== null) input.setSelectionRange(to, to);
-		});
-		on$30(input, "blur", check);
-		sync();
-		if (input.value) check();
-		if (unit) {
-			const fit = () => {
-				const w = unit.getBoundingClientRect().width;
-				if (w) el.style.setProperty("--_unit", w + "px");
-			};
-			new ResizeObserver(fit).observe(unit);
-			fit();
-		}
-	});
-	UI.part("file-upload", (el) => {
-		const off = () => el.dataset.disabled === "true";
-		const sync = () => el.querySelectorAll("input, button").forEach((b) => {
-			b.disabled = off();
-		});
-		new MutationObserver(sync).observe(el, {
-			attributes: true,
-			attributeFilter: ["data-disabled"]
-		});
-		$$29("input", el);
-		const empty = el.innerHTML;
-		const size = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + "MB" : Math.max(1, Math.round(b / 1024)) + "KB";
-		const show = (files) => {
-			if (!files || !files.length) return;
-			const f = files[0];
-			el.dataset.state = "filled";
-			el.innerHTML = `<span class="ui-file-upload__file">${icon$30("file")}<span>${esc$11(f.name)}${files.length > 1 ? ` 외 ${files.length - 1}개` : ""}</span><i>${size(f.size)}</i><button type="button" aria-label="${esc$11(f.name)} 빼기">${icon$30("close", "s")}</button></span>`;
-			sync();
-		};
-		on$30(el, "change", (e) => {
-			if (e.target.type === "file" && !off()) show(e.target.files);
-		});
-		on$30(el, "dragover", (e) => {
-			e.preventDefault();
-			if (off()) {
-				e.dataTransfer.dropEffect = "none";
-				return;
-			}
-			if (el.dataset.state !== "filled") el.dataset.state = "dragover";
-		});
-		on$30(el, "dragleave", () => {
-			if (el.dataset.state === "dragover") el.dataset.state = "default";
-		});
-		on$30(el, "drop", (e) => {
-			e.preventDefault();
-			if (off()) return;
-			el.dataset.state = "default";
-			show(e.dataTransfer.files);
-		});
-		on$30(el, "click", (e) => {
-			if (!e.target.closest(".ui-file-upload__file button")) {
-				if (el.dataset.state === "filled") e.preventDefault();
-				return;
-			}
-			e.preventDefault();
-			if (off()) return;
-			el.innerHTML = empty;
-			el.dataset.state = "default";
-			sync();
-		});
-	});
+	UI.part("slider", wireSlider);
+	UI.part("number-stepper", wireNumberStepper);
+	UI.part("number-field", wireNumberField);
+	UI.part("file-upload", wireFileUpload);
 	UI.part("color-picker", (el) => {
 		const btn = $$29(".ui-color-picker__swatch", el), panel = $$29(".ui-color-picker__panel", el), input = $$29(".ui-color-picker__value", el), chip = $$29(".ui-value-swatch", btn), plane = $$29(".ui-color-picker__plane", el), thumb = $$29(".ui-color-picker__thumb", el), hue = $$29(".ui-color-picker__hue", el);
 		if (panel.hasAttribute("data-static")) return;
@@ -8281,13 +8383,20 @@
 				id: "meter-list",
 				ko: "측정기 목록",
 				en: "Meter list",
-				also: ["막대 목록", "한도 목록"],
+				also: [
+					"막대 목록",
+					"한도 목록",
+					"비율 목록",
+					"구성비",
+					"shares"
+				],
 				keywords: [
 					"줄 맞춘 가로 막대 여러 개",
 					"이름 막대 숫자가 세로로 맞음",
-					"여러 한도를 한눈에"
+					"여러 한도를 한눈에",
+					"합계를 나눈 비율"
 				],
-				use: "여러 값을 같은 줄 맞춤으로 견줄 때.",
+				use: "여러 값을 같은 줄 맞춤으로 견주거나, 합계를 나눈 비율(구성비)을 볼 때.",
 				diff: {
 					"linear-meter": "여러 개를 이름, 막대, 값 칸을 맞춰 놓는다",
 					table: "숫자 대신 막대로 견준다"
@@ -10291,7 +10400,7 @@
 		const { "skip-link": skipLink, "full-bleed": fullBleed, ...v } = p;
 		const skip = skipLink === "true";
 		const screen = skip ? UI.uid("screen") : "";
-		const parts = [skip ? "app-frame" : "", live ? "navigation-frame" : ""].filter(Boolean).join(" ");
+		const parts = ["app-frame", live ? "navigation-frame" : ""].filter(Boolean).join(" ");
 		return `<div ${attrs$20("app-frame", v)}${fullBleed === "true" ? " data-full-bleed=\"true\"" : ""}${skip ? " data-skip-link=\"true\"" : ""} data-static${parts ? ` data-ui="${parts}"` : ""}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ""}${p.rail === "true" ? `<div class="ui-app-frame__rail">${tabBar({
 			labels: "false",
 			badge: "false",
@@ -11411,11 +11520,14 @@
 			el.dataset.scrolled = String(box.scrollTop > 0);
 		});
 	});
-	UI.part("app-frame", (el) => on$22(el, "click", (e) => {
-		if (!e.target.closest(".ui-app-frame__skip")) return;
-		e.preventDefault();
-		$$21(".ui-app-frame__screen", el)?.focus();
-	}));
+	UI.part("app-frame", (el) => {
+		aboveKeyboard(el);
+		on$22(el, "click", (e) => {
+			if (!e.target.closest(".ui-app-frame__skip")) return;
+			e.preventDefault();
+			$$21(".ui-app-frame__screen", el)?.focus();
+		});
+	});
 	UI.part("navigation-frame", (el) => on$22(el, "click", (e) => {
 		const b = e.target.closest(".ui-opt, .ui-tab-bar__item");
 		if (b) $$21(".ui-app-frame__top b", el).textContent = b.textContent.trim() || b.getAttribute("aria-label");

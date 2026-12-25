@@ -11,6 +11,7 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/form.css'; /* .ui-input and .ui-label of the field */
 import '../../lib/ui/topics/date.css';
 import { besideOpener } from '../../lib/ui/beside-opener';
+import { escapeOutside } from '../../lib/ui/press-focus';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { InlineCalendar, type DateRange } from '../inline-calendar/InlineCalendar';
 
@@ -142,26 +143,17 @@ export function DateRangePicker({
   }, [open, opened]);
 
   /* while open, a press outside the field and the panel closes it, and so does Escape wherever the focus is (a
-     manual popover has neither of the browser's own). The key is taken on its way down: a dialog around the picker
-     would close on it first (#455). A layer that has the focus and does not hold the panel keeps its own Escape */
+     manual popover has neither of the browser's own) */
   useEffect(() => {
     if (!open) return;
     const away = (e: Event) => {
       if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
     };
-    const escape = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented) return;
-      const layer = (e.target as Element).closest?.('.ui-float, dialog, [role$="dialog"]');
-      if (layer && !layer.contains(panel.current)) return;
-      e.preventDefault();
-      e.stopPropagation();
-      setOpen(false, true);
-    };
     document.addEventListener('pointerdown', away);
-    document.addEventListener('keydown', escape, true);
+    const endEscape = escapeOutside(panel.current!, (back) => setOpen(false, back));
     return () => {
       document.removeEventListener('pointerdown', away);
-      document.removeEventListener('keydown', escape, true);
+      endEscape();
     };
   });
 
@@ -226,6 +218,12 @@ export function DateRangePicker({
         popover="manual"
         role="dialog"
         aria-label="기간 고르기"
+        onKeyDown={(e) => {
+          if (e.key !== 'Escape') return;
+          e.preventDefault(); // the browser would close a <dialog> around it too
+          e.stopPropagation();
+          setOpen(false, true);
+        }}
       >
         <InlineCalendar
           key={opened}

@@ -6,8 +6,12 @@
 //     list's own scroll and in the page's (#389)
 //   popover, color-picker: a control inside pressed with the mouse in a browser that gives it no focus (Safari, played
 //     here in Chrome or Edge), Escape still closes the panel, and only the panel in a modal (#413)
-//   date-range-picker, color-picker, popover, sort-control, in a modal, a bottom sheet and a <dialog>: Escape closes the
-//     open panel alone, the next one what is around it, wherever a press or Tab has left the focus (#455)
+//   date-range-picker, color-picker, popover, select, sort-control, dropdown-menu, in a modal, a bottom sheet and a
+//     <dialog>: Escape closes the open panel alone, the next one what is around it, wherever a press or Tab has left the
+//     focus, or a mouse that gave it none (#455, #467); so do the popover, the colour picker, the select, the sort
+//     control and the export menu of a plain page. A field that has the focus keeps it. A panel in the popover closes
+//     before it, a field in it may keep the key, and a dialog that has the focus closes before a panel, in it or not.
+//     A panel hidden or taken out without being closed takes no key, and while a syllable is composed nothing closes
 //   bottom-sheet, drawer: opened inside a split view in a low window, the foot stays inside and only the body scrolls:
 //     the least width of a pane is not their body's least height (#452)
 //   number-field: with no script, the digits stop before a unit of several letters that is given 1em a letter (#431)
@@ -31,9 +35,11 @@ import { Banner } from './src/components/banner/Banner';
 import { BottomSheet } from './src/components/bottom-sheet/BottomSheet';
 import { ColorPicker } from './src/components/color-picker/ColorPicker';
 import { DateRangePicker } from './src/components/date-range-picker/DateRangePicker';
+import { DropdownMenu, DropdownMenuItem } from './src/components/dropdown-menu/DropdownMenu';
 import { GroupedList } from './src/components/grouped-list/GroupedList';
 import { Modal } from './src/components/modal/Modal';
 import { Popover, PopoverAnchor } from './src/components/popover/Popover';
+import { Select } from './src/components/select/Select';
 import { SortControl } from './src/components/sort-control/SortControl';
 import { SplitPane, SplitView } from './src/components/split-view/SplitView';
 import { UI } from './src/lib/ui/ui';
@@ -49,13 +55,13 @@ const list = (scroll, n = 2) => scroll === 'own'
   ? <GroupedList groups={groups(n)} style={{ height: 300, overflow: 'auto' }} />
   : <AppFrame style={{ height: 500 }}><GroupedList groups={groups(n)} scroll="page" /></AppFrame>;
 const inside = <><p id="text">글</p><input aria-label="이름" /><button id="in">안</button></>;
-function Pop() {
+function Pop({ children = inside }) {
   const [open, setOpen] = useState(false);
   return <PopoverAnchor><button aria-haspopup="dialog" onClick={() => setOpen(!open)}>열기</button>
-    <Popover open={open} onClose={() => setOpen(false)}>{inside}</Popover></PopoverAnchor>;
+    <Popover open={open} onClose={() => setOpen(false)}>{children}</Popover></PopoverAnchor>;
 }
-const PlainPop = () => <span className="ui-popover-anchor" data-ui="popover"><button aria-haspopup="dialog">열기</button>
-  <div className="ui-popover ui-float" hidden>{inside}</div></span>;
+const PlainPop = ({ html }) => <span className="ui-popover-anchor" data-ui="popover"><button aria-haspopup="dialog">열기</button>
+  <div className="ui-popover ui-float" hidden {...(html ? { dangerouslySetInnerHTML: { __html: html } } : { children: inside })} /></span>;
 const pick = <ColorPicker data-ui="color-picker" label="색" defaultValue="#2F5D8A" />;
 const pressed = (html) => ({ popover: <>{html ? <PlainPop /> : <Pop />}<button id="out">밖</button></>, 'color-picker': pick,
   'popover, in a modal': <Modal open><Pop /></Modal>, 'color-picker, in a modal': <Modal open>{pick}</Modal> });
@@ -64,7 +70,8 @@ const scenes = {
   own: list('own'), page: list('page'), more: list('own', 3),
 };
 const openers = { popover: <Pop />, 'color-picker': pick, 'sort-control': <SortControl options={['이름', '날짜']} />,
-  'date-range-picker': <DateRangePicker label="기간" today="2026-12-10" /> };
+  select: <Select label="단계" options={['계획', '실시']} />, 'date-range-picker': <DateRangePicker label="기간" today="2026-12-10" />,
+  'dropdown-menu': <DropdownMenu trigger={<button>더</button>}><DropdownMenuItem>복사</DropdownMenuItem></DropdownMenu> };
 function Around({ box, part }) {
   const [open, setOpen] = useState(true);
   const how = { open, onClose: () => setOpen(false) };
@@ -73,11 +80,58 @@ function Around({ box, part }) {
     : box === 'bottom sheet' ? <BottomSheet type="content" {...how}>{what}</BottomSheet>
     : <dialog ref={(el) => el && !el.open && el.showModal()}>{what}</dialog>;
 }
+const plain = (part, html) => part === 'popover' ? renderToStaticMarkup(<PlainPop html={html} />) : UI.items.get(part).render({});
 let root;
-window.around = (part, box) => {
+window.around = (part, box, html) => {
+  if (html) {
+    const kind = { modal: 'ui-layer ui-modal', 'bottom sheet': 'ui-layer ui-bottom-sheet' }[box];
+    put('<dialog class="' + (kind ?? '') + '">' + plain(part) + '<input id="next" aria-label="다음"></dialog>');
+    const layer = document.querySelector('dialog');
+    UI.init(layer);
+    return kind ? UI.open(layer) : layer.showModal();
+  }
   root?.unmount();
   root = createRoot(document.querySelector('#app'));
   flushSync(() => root.render(<Around part={part} box={box} />));
+};
+/* an open popover with one of the others in it, or with a field that keeps Escape, on the page or in a shadow root; or
+   one of them on the page, and a dialog */
+window.nested = (part, html, shadow) => {
+  put('');
+  const app = document.querySelector('#app');
+  const host = shadow ? app.appendChild(document.createElement('div')).attachShadow({ mode: 'open' }) : app;
+  if (html) {
+    host.innerHTML = plain('popover', '<input id="own" aria-label="이름"><span id="inner">' + plain(part) + '</span>') + '<input id="next" aria-label="다음">';
+    return UI.init(host);
+  }
+  root = createRoot(host);
+  flushSync(() => root.render(<><Pop><input id="own" aria-label="이름" onKeyDown={(e) => part === 'field' && e.preventDefault()} />
+    <span id="inner">{openers[part]}</span></Pop><input id="next" aria-label="다음" /></>));
+};
+/* Escape as the browser tells it while a syllable is composed: Chrome's way and Safari's; whether it was left to the browser */
+window.composing = (css) => [{ isComposing: true }, { keyCode: 229 }].map((how) =>
+  document.querySelector(css).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, composed: true, ...how })));
+/* what listens for keys on the document */
+window.ears = new Set();
+const { addEventListener: hear, removeEventListener: unhear } = document;
+document.addEventListener = (type, f, how) => { if (type === 'keydown') ears.add(f); hear.call(document, type, f, how); };
+document.removeEventListener = (type, f, how) => { if (type === 'keydown') ears.delete(f); unhear.call(document, type, f, how); };
+window.beside = (part) => {
+  root?.unmount();
+  root = createRoot(document.querySelector('#app'));
+  flushSync(() => root.render(<>{openers[part]}<dialog><input /></dialog></>));
+};
+/* a panel with a dialog of the page in it */
+window.within = (part, html) => {
+  if (html) {
+    put(plain(part, '<button>안</button><dialog class="ui-layer ui-modal"><input></dialog>'));
+    return UI.init(document.querySelector('#app'));
+  }
+  const inner = <dialog className="ui-layer ui-modal"><input /></dialog>;
+  put('');
+  root = createRoot(document.querySelector('#app'));
+  flushSync(() => root.render(part === 'popover' ? <Pop><button>안</button>{inner}</Pop>
+    : <DropdownMenu trigger={<button>더</button>}><DropdownMenuItem>복사</DropdownMenuItem>{inner}</DropdownMenu>));
 };
 window.show = (name, html, again) => {
   const host = document.querySelector('#app');
@@ -145,6 +199,7 @@ const hidden = async (): Promise<number> => {
   await pg.locator('.ui-grouped-list__row').last().focus();
   let most = 0;
   for (;;) {
+    await settled(pg); // Safari scrolls to what got the focus a moment later
     const under = await pg.evaluate<number | null>(`(() => {
       const row = document.activeElement.closest('.ui-grouped-list__row');
       if (!row) return document.activeElement.closest('.ui-grouped-list__head') ? 0 : null;
@@ -258,27 +313,43 @@ for (const html of [false, true]) {
 
 /* what opens a panel, in what a person may lose something with: one Escape, one of them */
 const press = (css: string) => pg.locator(css).first().click();
+const MOUSE = 'opened with the mouse, as in Safari';
 const left: Record<string, () => Promise<void>> = {
   'just opened': async () => {},
+  [MOUSE]: async () => {},
+  'the focus back on what opened it': () => pg.locator('[aria-haspopup]').first().focus(),
+  'the focus in the next field': () => pg.locator('#next').focus(),
   'a control in it pressed': () => press('.ui-inline-calendar__step, #in, .ui-color-picker__hue'),
   'text or a plane in it pressed': () =>
     press('.ui-date-range-picker__note, #text, .ui-color-picker__plane'),
-  'the focus in the next field': () => pg.locator('#next').focus(),
 };
-const AROUND = '.ui-modal, .ui-bottom-sheet, dialog';
-for (const [part, ways] of [
+const open = async (css: string, mouse = false) => {
+  if (mouse) return pg.locator(css).first().click();
+  await pg.locator(css).first().focus();
+  await pg.keyboard.press('Enter');
+};
+const AROUND = ':is(.ui-modal, .ui-bottom-sheet, dialog)';
+const focused = (css: string) => pg.evaluate<boolean>(`document.activeElement.matches('${css}')`);
+const PANELS = [
   ['date-range-picker', Object.keys(left)],
-  ['color-picker', Object.keys(left).slice(0, 3)],
-  ['popover', Object.keys(left).slice(0, 3)],
-  ['sort-control', ['just opened']],
-] as const)
+  ['color-picker', Object.keys(left)],
+  ['popover', Object.keys(left)],
+  ['select', Object.keys(left).slice(0, 4)],
+  ['sort-control', Object.keys(left).slice(0, 4)],
+  ['dropdown-menu', Object.keys(left).slice(0, 4)],
+  ['color-picker', Object.keys(left), true],
+  ['popover', Object.keys(left), true],
+  ['select', Object.keys(left).slice(0, 4), true],
+  ['sort-control', Object.keys(left).slice(0, 4), true],
+  ['export-menu', Object.keys(left).slice(0, 4), true],
+] as const;
+for (const [part, ways, html] of PANELS)
   for (const box of ['modal', 'bottom sheet', '<dialog>'])
     for (const way of ways) {
-      const what = `${part} in a ${box}, ${way}`;
-      await pg.evaluate(`around('${part}', '${box}')`);
+      const what = `${part}${html ? ', plain page,' : ''} in a ${box}, ${way}`;
+      await pg.evaluate(`around('${part}', '${box}', ${html})`);
       await settled(pg); // a panel opened while the sheet still rises stands where the sheet was
-      await pg.locator('[aria-haspopup]').focus();
-      await pg.keyboard.press('Enter');
+      await open('[aria-haspopup]', way === MOUSE);
       await ok(async () => (await shown('.ui-float')) === 1, `${what}: it is open`);
       await left[way]!();
       if (way === 'text or a plane in it pressed')
@@ -292,11 +363,139 @@ for (const [part, ways] of [
       await pg.keyboard.press('Escape');
       await ok(
         async () => (await shown('.ui-float')) === 0 && (await shown(AROUND)) === 1,
-        `${what}: Escape closes it alone (#455)`,
+        `${what}: Escape closes it alone (#455, #467)`,
       );
+      const has = way === 'the focus in the next field' ? '#next' : '[aria-haspopup]';
+      if (part !== 'popover' || html || way !== MOUSE)
+        // it gives the focus back to what had it: nothing
+        await ok(() => focused(has), `${what}: then ${has} has the focus`);
       await pg.keyboard.press('Escape');
       await ok(async () => (await shown(AROUND)) === 0, `${what}: the next closes the ${box}`);
     }
+/* what hides a panel without closing it: the key is not its own any more */
+const HID = 'its own hidden set by the page';
+const hides: Record<string, string> = {
+  [HID]: "document.querySelector('.ui-float').hidden = true",
+  'the row around it hidden':
+    "document.querySelector('.ui-float').parentElement.style.display = 'none'",
+  'the row around it taken out': "document.querySelector('.ui-float').parentElement.remove()",
+};
+for (const [part, , html] of PANELS) {
+  const name = `${part}${html ? ', plain page,' : ''} in a modal`;
+  for (const [how, code] of Object.entries(hides).slice(html ? 0 : 1)) {
+    await pg.evaluate(`around('${part}', 'modal', ${html})`);
+    await pg.keyboard.press('a'); // what the panel before this one left ends here
+    const before = await pg.evaluate<number>('ears.size');
+    await open('[aria-haspopup]');
+    if (how === HID) await pg.locator('#next').focus();
+    else await pg.locator('.ui-float').locator('button, input, [tabindex]').first().focus(); // as pressed there
+    await pg.evaluate(code);
+    await settled(pg);
+    if (how === HID) {
+      await pg.keyboard.press('a');
+      await ok((await pg.evaluate('ears.size')) === before, `${name}, ${how}: it listens no more`);
+      await open('[aria-haspopup]');
+      await pg.keyboard.press('Escape');
+      await ok(
+        async () => (await shown('.ui-float')) === 0 && (await shown(AROUND)) === 1,
+        `${name}, ${how}, opened again: Escape closes it alone`,
+      );
+    }
+    await pg.keyboard.press('Escape');
+    await ok(async () => (await shown(AROUND)) === 0, `${name}, ${how}: Escape closes the modal`);
+  }
+  await pg.evaluate(`around('${part}', 'modal', ${html})`);
+  await open('[aria-haspopup]');
+  for (const at of ['.ui-float :is(button, input, [tabindex])', '#next']) {
+    const left = await pg.evaluate<boolean[]>(`composing('${at}')`);
+    await settled(pg);
+    await ok(
+      !left.includes(true) && (await shown('.ui-float')) === 1 && (await shown(AROUND)) === 1,
+      `${name}, a syllable composed in ${at}: Escape closes neither`,
+    );
+  }
+}
+for (const [name, html] of [
+  ['date-range-picker'],
+  ['color-picker'],
+  ['select'],
+  ['sort-control'],
+  ['dropdown-menu'],
+  ['color-picker', true],
+  ['select', true],
+] as const) {
+  const part = html ? `${name}, plain page,` : name;
+  await pg.evaluate(`nested('${name}', ${html})`);
+  await open('[aria-haspopup]');
+  await open('#inner [aria-haspopup]');
+  await ok(async () => (await shown('.ui-float')) === 2, `${part} in a popover: both are open`);
+  await pg.locator('#own').focus();
+  await pg.keyboard.press('Escape');
+  await ok(
+    async () => (await shown('.ui-float')) === 1 && (await shown('#own')) === 1,
+    `${part} in a popover, the focus in a field of that: Escape closes the inner one alone`,
+  );
+  await pg.keyboard.press('Escape');
+  await ok(async () => (await shown('.ui-float')) === 0, `${part} in a popover: the next that`);
+  for (const shadow of [false, true]) {
+    const where = `${part} in a popover${shadow ? ', in a shadow root' : ''}`;
+    for (const focus of ['in the inner one', 'outside both']) {
+      await pg.evaluate(`nested('${name}', ${html}, ${shadow})`);
+      await open('[aria-haspopup]');
+      await open('#inner [aria-haspopup]');
+      if (focus === 'outside both') await pg.locator('#next').focus();
+      await pg.keyboard.press('Escape');
+      await ok(
+        async () => (await shown('.ui-float')) === 1 && (await shown('#own')) === 1,
+        `${where}, the focus ${focus}: Escape closes the inner one alone`,
+      );
+      await pg.keyboard.press('Escape');
+      await ok(
+        async () => (await shown('.ui-float')) === 0,
+        `${where}, the focus ${focus}: the next that`,
+      );
+    }
+  }
+}
+await pg.evaluate("nested('field')");
+await open('[aria-haspopup]');
+await pg.locator('#own').focus();
+await pg.keyboard.press('Escape');
+await ok(await shown('#own'), 'popover: a field in it that keeps Escape has it');
+for (const part of ['date-range-picker', 'color-picker', 'popover', 'select', 'sort-control']) {
+  await pg.evaluate(`beside('${part}')`);
+  await open('[aria-haspopup]');
+  await pg.evaluate("document.querySelector('dialog').showModal()");
+  await pg.keyboard.press('Escape');
+  await ok(
+    async () => (await shown('dialog')) === 0 && (await shown('.ui-float')) === 1,
+    `${part}, a dialog over it has the focus: Escape closes that alone`,
+  );
+}
+for (const [name, html] of [['popover', true], ['popover'], ['dropdown-menu']] as const) {
+  const part = html ? `${name}, plain page,` : name;
+  await pg.evaluate(`within('${name}', ${html})`);
+  await open('[aria-haspopup]');
+  await pg.evaluate("UI.open(document.querySelector('dialog'))");
+  await pg.keyboard.press('Escape');
+  await ok(
+    async () => (await shown('dialog')) === 0 && (await shown('.ui-float')) === 1,
+    `${part} with a dialog open in it: Escape closes the dialog alone`,
+  );
+  await pg.keyboard.press('Escape');
+  await ok(async () => (await shown('.ui-float')) === 0, `${part}: the next that`);
+}
+await pg.evaluate(
+  "put(UI.items.get('mega-menu').stage({ state: 'closed' })), UI.init(document.querySelector('#app'))",
+);
+await open('.ui-mega-menu__trigger');
+await pg.locator('.ui-mega-menu__panel a').first().focus();
+await ok(
+  () => focused('.ui-mega-menu__panel a'),
+  'mega-menu, its panel no .ui-float: open, the focus in it',
+);
+await pg.keyboard.press('Escape');
+await ok(async () => (await shown('.ui-mega-menu__panel')) === 0, 'mega-menu: Escape closes it');
 await pg.setViewportSize({ width: 900, height: 460 });
 for (const part of ['ui-bottom-sheet', 'ui-drawer']) {
   const m = await pg.evaluate<{ past: number; over: number; body: number }>(`low('${part}')`);

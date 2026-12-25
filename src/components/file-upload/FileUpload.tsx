@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useReducer,
   useRef,
   useState,
   type ChangeEvent,
@@ -9,6 +10,7 @@ import {
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/form.css';
+import { droppedFiles, fileList } from '../../lib/ui/dropped-files';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
 /** A file shown as uploaded: its name and its size in bytes (a `File` is one), or the size already written. */
@@ -25,10 +27,15 @@ const sizeOf = (b: number | string) =>
       ? (b / 1048576).toFixed(1) + 'MB'
       : Math.max(1, Math.round(b / 1024)) + 'KB';
 
+const isOf = (list: FileList | null, files: File[]) =>
+  list?.length === files.length && files.every((f, i) => f === list[i]);
+
 /** 파일 업로드 (File upload): a dashed place to drop files on, or to press to choose them. Registry: `file-upload` in
-    src/lib/ui/topics/form.ts. Empty, the root is a label around a hidden file input; with a file, a div that shows
-    the first file (and how many more) with a cross that takes them away; a drop on it takes the place of the files. Dragging over is React state. `className`,
-    handlers and `aria-*` go to the root, where the files are dropped; `accept`, `multiple` and `name` to the input. */
+    src/lib/ui/topics/form.ts. Empty, the root is a label around a file input that is not drawn; with a file, a
+    div that shows the first file (and how many more) with a cross that takes them away, and the input, hidden; a drop
+    on it takes the place of the files. A dropped file is told as a chosen one is, by one `change` of the input. With
+    `name`, a form sends what is shown, the files the input holds. Dragging over is React state. `className`, handlers
+    and `aria-*` go to the root, where the files are dropped; `accept`, `multiple` and `name` to the input. */
 export interface FileUploadProps extends Omit<HTMLAttributes<HTMLElement>, 'onChange'> {
   /** A shown state, for pictures; on a live screen hover comes from CSS, `dragover` from a drag over the root and
       `filled` from the files. */
@@ -40,11 +47,13 @@ export interface FileUploadProps extends Omit<HTMLAttributes<HTMLElement>, 'onCh
   label?: ReactNode;
   /** What may be uploaded, under the words (types, size). */
   hint?: ReactNode;
-  /** The files shown. Given, they are controlled; left out, the upload keeps the ones chosen or dropped. */
+  /** The files shown. Given, they are controlled; left out, the upload keeps the ones chosen or dropped. A form sends
+      those that are a `File`; one that is only a name and a size has nothing to send. */
   files?: UploadedFile[];
   /** Called with the files chosen or dropped. */
   onFiles?: (files: File[]) => void;
-  /** Called when the cross takes the files away. */
+  /** Called when the files are taken away: by the cross, or by a reset of the form where the upload has a `name` and no
+      `files`. Without a `name` the page sends the files itself, so a reset leaves them. */
   onRemove?: () => void;
   accept?: string;
   multiple?: boolean;
@@ -70,24 +79,69 @@ export function FileUpload({
 }: FileUploadProps) {
   const [own, setOwn] = useState<UploadedFile[]>([]);
   const [over, setOver] = useState(false);
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
   const input = useRef<HTMLInputElement>(null);
+  const picked = useRef<FileList>(null); // the files last taken in, until they are taken away
   const refocus = useRef(false);
-  /* the cross is gone once the file is taken away: the focus goes to the file input that comes back */
-  useEffect(() => {
-    if (refocus.current && input.current) {
-      refocus.current = false;
-      input.current.focus();
-    }
-  });
   const shown = files ?? own;
-  const take = (list: FileList | null) => {
-    const got = list ? [...list] : [];
-    if (!got.length) return;
-    if (files === undefined) setOwn(got);
-    onFiles?.(got);
+  useEffect(() => {
+    /* the input holds what is shown: that is what a form sends. Between empty and filled it is a new element (a label
+       and a div), which takes the list the last one held */
+    const el = input.current!;
+    const real = shown.filter((f) => f instanceof File);
+    if (!isOf(el.files, real)) {
+      el.value = '';
+      const list = isOf(picked.current, real) ? picked.current : fileList(real);
+      if (list?.length) el.files = list;
+    }
+    /* the cross is gone once the file is taken away: the focus goes to the file input that comes back */
+    if (refocus.current && !el.hidden) {
+      refocus.current = false;
+      el.focus();
+    }
+    /* the form empties the input after the event, if nobody holds it back */
+    const { form } = el;
+    const reset = (e: Event) =>
+      setTimeout(() => {
+        if (e.defaultPrevented) return;
+        if (files !== undefined || !name) return redraw(); // still shown: back into the input
+        setOwn([]);
+        if (picked.current) onRemove?.();
+        picked.current = null;
+      });
+    form?.addEventListener('reset', reset);
+    return () => form?.removeEventListener('reset', reset);
+  });
+  const drop = (e: DragEvent<HTMLElement>) => {
+    e.preventDefault();
+    const got = disabled ? null : droppedFiles(e.dataTransfer, multiple);
+    if (!got) return;
+    input.current!.files = got;
+    input.current!.dispatchEvent(new Event('change', { bubbles: true }));
   };
   const first = shown[0];
-  if (first || state === 'filled')
+  const filled = !!first || state === 'filled';
+  const field = (
+    <input
+      ref={input}
+      type="file"
+      className="ui-vh"
+      hidden={filled}
+      multiple={multiple}
+      accept={accept}
+      name={name}
+      disabled={disabled}
+      onChange={(e: ChangeEvent<HTMLInputElement>) => {
+        const got = [...e.target.files!];
+        if (!got.length) return;
+        picked.current = e.target.files;
+        if (files === undefined) setOwn(got);
+        else redraw(); // the input goes back to what the page shows
+        onFiles?.(got);
+      }}
+    />
+  );
+  if (filled)
     return (
       <div
         className={cx('ui-file-upload', className)}
@@ -100,11 +154,11 @@ export function FileUpload({
         onDragLeave={onDragLeave}
         onDrop={(e: DragEvent<HTMLElement>) => {
           onDrop?.(e);
-          e.preventDefault();
-          if (!disabled) take(e.dataTransfer.files);
+          drop(e);
         }}
         {...rest}
       >
+        {field}
         {first && (
           <span className="ui-file-upload__file">
             {uiIcon('file')}
@@ -119,6 +173,7 @@ export function FileUpload({
               disabled={disabled}
               onClick={() => {
                 refocus.current = true;
+                picked.current = null;
                 if (files === undefined) setOwn([]);
                 onRemove?.();
               }}
@@ -145,22 +200,12 @@ export function FileUpload({
       }}
       onDrop={(e: DragEvent<HTMLElement>) => {
         onDrop?.(e);
-        e.preventDefault();
         setOver(false);
-        if (!disabled) take(e.dataTransfer.files);
+        drop(e);
       }}
       {...rest}
     >
-      <input
-        ref={input}
-        type="file"
-        className="ui-vh"
-        multiple={multiple}
-        accept={accept}
-        name={name}
-        disabled={disabled}
-        onChange={(e: ChangeEvent<HTMLInputElement>) => take(e.target.files)}
-      />
+      {field}
       {uiIcon('upload')}
       <span className="ui-file-upload__text">
         {label ?? (

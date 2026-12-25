@@ -403,6 +403,7 @@ dialog.ui-drawer {
   position: fixed;
   inset: 0 auto 0 0;
   height: 100vh;
+  height: 100dvh; /* without what a phone's browser bars cover, its foot */
   max-height: none;
   margin: 0;
   border-width: 0 var(--line-hair) 0 0;
@@ -411,11 +412,16 @@ dialog.ui-drawer[data-side='right'] {
   inset: 0 0 0 auto;
   border-width: 0 0 0 var(--line-hair);
 }
-dialog.ui-drawer[open] {
+dialog.ui-drawer[open]:where(:not(.is-closing)) {
   animation: ui-drawer-in var(--motion-slow) var(--motion-ease);
 }
 dialog.ui-drawer.is-closing {
-  animation: ui-drawer-in var(--motion-fast) ease-in reverse forwards;
+  animation: ui-drawer-out var(--motion-fast) ease-in forwards;
+}
+@keyframes ui-drawer-out {
+  to {
+    transform: translateX(var(--_from));
+  }
 }
 /* while a phone's keyboard is up (above-keyboard.ts) it is as high as what is seen; on a phone held on its side a field
    stays in sight and the drawer scrolls as a whole */
@@ -1824,6 +1830,29 @@ dialog.ui-drawer[data-keyboard] {
   .ui-app-frame[data-form='auto'] > .ui-app-frame__tab-bar {
     display: none;
   }
+}
+
+/* while a phone's keyboard is up (above-keyboard.ts) the frame is as high as what is seen: a pinned foot and the
+   screen's end stand over the keyboard, the tab bar stays behind it. Where next to nothing is left, on a phone held on
+   its side, a field stays in sight and the screen scrolls as a whole. Where a project has it fill a column or a row, or
+   the window at least, it is no higher than that either; a position of the project's own (fixed) wins */
+:where(.ui-app-frame[data-keyboard]) {
+  position: relative;
+}
+.ui-app-frame[data-keyboard] {
+  top: var(--_over);
+  height: var(--_seen);
+  min-height: 0;
+  max-height: var(--_seen);
+}
+.ui-app-frame[data-keyboard] > .ui-app-frame__tab-bar {
+  display: none;
+}
+.ui-app-frame[data-keyboard] > .ui-app-frame__screen {
+  overflow: auto;
+}
+.ui-app-frame[data-keyboard] > .ui-app-frame__screen > .ui-detail-panel > .ui-detail-panel__body {
+  min-height: 4.5rem;
 }
 
 /* the specimen */

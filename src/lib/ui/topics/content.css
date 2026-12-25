@@ -877,7 +877,7 @@
 dialog.ui-photo-viewer:not([open]) {
   display: none;
 }
-dialog.ui-photo-viewer[open] {
+dialog.ui-photo-viewer[open]:where(:not(.is-closing)) {
   animation: ui-rise var(--motion-slow) var(--motion-ease);
 }
 .ui-photo-viewer[data-static] {

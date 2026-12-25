@@ -9,7 +9,7 @@ import {
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/feedback.css';
 import { besideOpener, type Beside } from '../../lib/ui/beside-opener';
-import { pressFocus } from '../../lib/ui/press-focus';
+import { escapeOutside, pressFocus } from '../../lib/ui/press-focus';
 import { cx, dataProps } from '../../lib/ui/react';
 
 /** 팝오버 (Popover): a small panel beside what opened it, with things to press inside; the screen behind stays
@@ -92,10 +92,12 @@ export function Popover({
       if (e.type === 'resize' || t === document || (t instanceof Node && t.contains(anchor)))
         close.current?.();
     };
+    const endEscape = escapeOutside(panel, () => close.current?.());
     document.addEventListener('pointerdown', outside);
     addEventListener('scroll', moved, true);
     addEventListener('resize', moved);
     return () => {
+      endEscape();
       document.removeEventListener('pointerdown', outside);
       removeEventListener('scroll', moved, true);
       removeEventListener('resize', moved);
@@ -106,6 +108,7 @@ export function Popover({
   if (!open) return null;
   const keys = (e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(e);
+    if (e.currentTarget.contains((e.target as Element).closest('dialog'))) return; // one in the panel closes before it
     if (!e.defaultPrevented && e.key === 'Escape') {
       e.preventDefault(); // the browser would close a <dialog> around it too
       e.stopPropagation();

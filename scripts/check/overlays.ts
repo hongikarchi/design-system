@@ -20,13 +20,20 @@
 //   bottom-sheet, drawer, modal and alert-dialog, as components and as plain HTML: while a phone's keyboard is up they stand in what
 //     is still seen, with their foot and the field typed in; two fingers, a hardware keyboard and a page's own code for
 //     it do not move them, closed they listen to nothing (#432). The keyboard is played: a computer's browser has none.
-//     With a form around the body and the foot only the body scrolls (#433)
+//     With a form around the body and the foot only the body scrolls (#433), in a large modal too (#445)
+//   app-frame, as a component and as plain HTML: while the keyboard is up it is as high as what is seen, so the foot of a
+//     detail panel, and a comment box at the screen's end with its button, also as it grows, stand over the keyboard; a
+//     field of a sheet written in the frame moves the sheet alone. Under a notice it is high from its own place on; one
+//     that grows with its page is left to the page's scroll, and one in a frame or in a layer to what it stands in; the
+//     caller's ref still gets the element (#445). drawer: no higher than a phone's bars leave (#445)
 //   bottom-sheet, drawer and modal: after a save that is refused, at once or a moment later, the first refused field is
 //     seen with its label and its message, with the keyboard up too; a page that scrolls or moves the focus by itself,
 //     and a person who has gone on, are not moved a second time (#458)
 //   the same four, under a real finger: the second press of a double press on what closes one does not reach the page
 //     under it, also when the answer closes it a moment later; every other place reacts at once, and so does the same one
 //     a moment later or after Escape (#461). A mouse press closes one only when it begins and ends on the backdrop (#463)
+//   the plain HTML ones, the photo viewer and the biometric prompt too: on closing, the dialog and its backdrop are seen
+//     on their way out; it closes when its own movement is over, not with one inside it, nor by the timer behind it (#468)
 //   node scripts/check/overlays.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -224,13 +231,18 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import './src/tokens/tokens.css';
 import { AlertDialog } from './src/components/alert-dialog/AlertDialog';
+import { AppFrame } from './src/components/app-frame/AppFrame';
 import { BottomSheet } from './src/components/bottom-sheet/BottomSheet';
 import { Button } from './src/components/button/Button';
+import { CommentBox } from './src/components/comment-box/CommentBox';
+import { DetailPanel } from './src/components/detail-panel/DetailPanel';
 import { Modal } from './src/components/modal/Modal';
 import { Popover, PopoverAnchor } from './src/components/popover/Popover';
 import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/behaviours';
+import './src/lib/ui/topics/content';
 import './src/lib/ui/topics/form.css';
+import './src/lib/ui/topics/navigation';
 import './src/lib/ui/topics/navigation.css';
 
 const view = Object.assign(new EventTarget(), { width: innerWidth, height: innerHeight, offsetTop: 0, scale: 1, held: 0 });
@@ -266,6 +278,7 @@ const scenes = {
     <div className="ui-bottom-sheet__foot">{answers}</div></form>),
   'React sheet, one column': sheet('content', undefined, <div>{fields}<div>{answers}</div></div>),
   'React modal': (p) => <Modal header="새 도면" footer={answers} {...p}>{fields[0]}</Modal>,
+  'React modal l, a form around it': (p) => <form><Modal size="l" header="새 도면" footer={answers} {...p}>{fields}</Modal></form>,
   'React alert dialog': (p) => <AlertDialog title="새 도면" actions={answers} {...p}><input className="ui-input" /></AlertDialog>,
 };
 const others = {
@@ -273,6 +286,28 @@ const others = {
   'React modal, long': (p) => <Modal header="새 도면" footer={answers} {...p}>{fields}</Modal>,
   'React modal l, long': (p) => <Modal size="l" header="새 도면" footer={answers} {...p}>{fields}</Modal>,
 };
+/* a phone's screen in the app frame */
+const framed = (children, className) => () => <AppFrame className={className} form="phone" topBar={<b>도면</b>} tabBar={<b>탭</b>}>{children}</AppFrame>;
+const line = <><input className="ui-input" /><Button size="s">보내기</Button></>;
+const rows = n.map((i) => <p key={i}>{'줄 ' + i}</p>);
+const send = () => { window.saved = true; };
+const written = <><input className="ui-input" />{rows}<CommentBox onSend={send} /></>;
+const panel = <DetailPanel actions={answers}>{fields}</DetailPanel>;
+const [Under, Fills, Auto, Fixed] = ['under', 'fills', 'auto', 'fixed'].map((name) => framed(panel, name));
+const notice = <p className="notice">알림</p>;
+Object.assign(others, {
+  'React frame, a panel that is written in': framed(panel),
+  'React frame, a panel with a writing line': framed(<DetailPanel actions={answers} write={line}>{rows}</DetailPanel>),
+  'React frame, a comment box at the end': framed(written),
+  'React frame, under a notice, a panel that is written in': () => <>{notice}<Under /></>,
+  'React frame that fills a column, a panel that is written in': () => <div className="column">{notice}<Fills /></div>,
+  'React frame that fills a row, a panel that is written in': () => <div className="row">{notice}<Auto /></div>,
+  'React frame, fixed, after a page, a panel that is written in': () => <><p className="before">앞</p><Fixed /></>,
+  'React frame that may grow, a comment box at the end': framed(<><input className="ui-input" />{rows.slice(0, 9)}<CommentBox onSend={send} /></>, 'least'),
+  'React frame in a frame, a comment box at the end': framed(<AppFrame className="inner" form="phone">{written}</AppFrame>),
+  'React frame, a sheet in it': framed(<>{rows}<BottomSheet open type="content" title="새 도면" footer={answers}>{fields}</BottomSheet></>),
+});
+others['React AppFrame, given a ref'] = () => <AppFrame ref={(el) => { window.given = el; }}>{rows}</AppFrame>;
 let root;
 function Scene({ of: Part }) {
   const [open, setOpen] = useState(true);
@@ -289,11 +324,16 @@ const top = '<span class="ui-bottom-sheet__handle"></span><p class="ui-bottom-sh
 const form = (html) => '<form>' + html + '</form>';
 const alertLine = '<p role="alert" style="flex: 1 0 100%"></p>';
 const failed = '<p role="alert">저장하지 못했습니다</p>';
+const large = 'data-size="l" role="dialog"', inModal = part('ui-modal');
+const modalHead = '<header class="ui-modal__head"><h2>새 도면</h2></header>';
 const pages = {
   'sheet': ['ui-bottom-sheet', top + inSheet('')],
   'sheet, form': ['ui-bottom-sheet', top + form(inSheet(''))],
   'sheet, form, parts of the drawer': ['ui-bottom-sheet', form(head + inDrawer(alertLine, 'fieldset'))],
   'sheet, form, an alert line, two fieldsets': ['ui-bottom-sheet', form(head + failed + '<fieldset><input class="ui-input"></fieldset>' + inDrawer('', 'fieldset'))],
+  'modal l': ['ui-modal', modalHead + inModal(''), large],
+  'modal l, form': ['ui-modal', modalHead + form(inModal('')), large],
+  'modal l, form around all': ['ui-modal', form(modalHead + failed + inModal(alertLine, 'fieldset')), large],
   'alert dialog': ['ui-alert-dialog', '<h2>새 도면</h2><input class="ui-input"><div class="ui-alert-dialog__foot">' + buttons + '</div>'],
   'drawer': ['ui-drawer', head + inDrawer('')],
   'drawer, form': ['ui-drawer', head + form(inDrawer(''))],
@@ -301,10 +341,36 @@ const pages = {
   'sheet, a page that moves it itself': ['own ui-bottom-sheet', form(head + inDrawer('', 'fieldset'))],
   'drawer, a page that moves it itself': ['own ui-drawer', form(head + inDrawer('', 'fieldset'))],
 };
+const framePage = (screen, more = '') => '<div class="ui-app-frame' + more + '" data-form="phone" data-ui="app-frame"><header class="ui-app-frame__top"><b>도면</b></header>' +
+  '<main class="ui-app-frame__screen">' + screen + '</main><div class="ui-app-frame__tab-bar"><b>탭</b></div></div>';
+const panelPage = (body, write, more) => framePage('<section class="ui-detail-panel" data-foot="pinned"><div class="ui-detail-panel__body">' + body +
+  '</div><footer class="ui-detail-panel__foot">' + write + '<div class="ui-detail-panel__actions">' + buttons + '</div></footer></section>', more);
+const lines = n.map((i) => '<p>줄 ' + i + '</p>').join('');
+const writtenPage = (lines) => '<input class="ui-input">' + lines + '<div class="ui-comment-box" data-state="rest" data-ui="comment-box"><textarea rows="1"></textarea><span aria-live="polite"></span>' +
+  '<div class="ui-comment-box__foot"><span class="ui-comment-box__answers"><button type="button" class="ui-button" data-variant="primary" data-size="s" onclick="saved = true">보내기</button></span></div></div>';
+const framePages = {
+  'frame, a panel that is written in': panelPage(inputs, ''),
+  'frame, a panel with a writing line': panelPage(lines, '<form class="ui-detail-panel__write"><input class="ui-input"><button class="ui-button" data-size="s">보내기</button></form>'),
+  'frame, a comment box at the end': framePage(writtenPage(lines)),
+  'frame, under a notice, a panel that is written in': '<p class="notice">알림</p>' + panelPage(inputs, '', ' under'),
+  'frame that fills a column, a panel that is written in': '<div class="column"><p class="notice">알림</p>' + panelPage(inputs, '', ' fills') + '</div>',
+  'frame that fills a row, a panel that is written in': '<div class="row"><p class="notice">알림</p>' + panelPage(inputs, '', ' auto') + '</div>',
+  'frame, fixed, after a page, a panel that is written in': '<p class="before">앞</p>' + panelPage(inputs, '', ' fixed'),
+  'frame that may grow, a comment box at the end': framePage(writtenPage(lines.split('</p>').slice(0, 9).join('</p>') + '</p>'), ' least'),
+  'frame in a frame, a comment box at the end': framePage(framePage(writtenPage(lines), ' inner').replace('<b>탭</b>', '')),
+  'frame, a sheet in it': framePage(lines + '<dialog class="ui-layer ui-bottom-sheet">' + top + inSheet('') + '</dialog>'),
+};
+window.framed = [...Object.keys(others).filter((name) => name.includes('frame')), ...Object.keys(framePages)];
+framePages['a frame that grows with its page'] = framePage(inputs, ' grows');
+framePages['a frame in a drawer'] = '<dialog class="ui-layer ui-drawer" data-side="right">' + framePage(inputs, ' inner') + '</dialog>';
 // what a page did about the keyboard before the part did: with both, the layer is not moved twice
 document.head.append(Object.assign(document.createElement('style'), { textContent: \`
   dialog.own.ui-bottom-sheet { inset: calc(var(--top, 0px) + var(--height, 100dvh)) 0 auto; translate: 0 -100%; max-height: calc(var(--height, 100dvh) - var(--space-5)); }
-  dialog.own.ui-drawer { inset: var(--top, 0px) 0 auto auto; height: var(--height, 100dvh); }\` }));
+  dialog.own.ui-drawer { inset: var(--top, 0px) 0 auto auto; height: var(--height, 100dvh); }
+  .notice { height: 40px; } .under { height: calc(100dvh - 40px); } .inner { height: 100%; } .grows { height: auto; overflow: visible; }
+  .column { display: flex; flex-direction: column; height: 100dvh; } .fills { flex: 1; min-height: 0; }
+  .row { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; } .row > .ui-app-frame.auto { height: auto; }
+  .before { height: 300px; } .fixed { position: fixed; inset: 0; } .least { min-height: 100dvh; height: auto; overflow: visible; }\` }));
 for (const kind of ['resize', 'scroll']) view.addEventListener(kind, () => {
   if (view.scale > 1.05) return;
   document.documentElement.style.setProperty('--top', view.offsetTop + 'px');
@@ -323,12 +389,13 @@ window.show = (name) => {
     window.gone = () => root.unmount();
     return;
   }
-  const [kind, html] = pages[name];
-  host.innerHTML = '<dialog class="ui-layer ' + kind + '" data-side="right" aria-label="새 도면">' + html + '</dialog>';
-  const dialog = host.firstChild;
+  const [kind, html, more = ''] = pages[name] ?? [];
+  host.innerHTML = framePages[name] ?? '<dialog class="ui-layer ' + kind + '" data-side="right" ' + more + ' aria-label="새 도면">' + html + '</dialog>';
+  UI.init(host);
+  const dialog = host.querySelector('dialog');
   window.shut = () => UI.close(dialog);
   window.gone = () => (host.innerHTML = '');
-  UI.open(dialog);
+  if (dialog) UI.open(dialog);
 };`;
 
 /* a page under each layer, which tells in `reached` what a press gets to there: the tabs at its foot under the foot of a
@@ -344,8 +411,12 @@ import { Button } from './src/components/button/Button';
 import { Modal } from './src/components/modal/Modal';
 import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/behaviours';
+import './src/lib/ui/topics/content.css';
 import './src/lib/ui/topics/form.css';
+import './src/lib/ui/topics/login.css';
 import './src/lib/ui/topics/navigation.css';
+import './src/lib/ui/topics/onboarding.css';
+import './src/lib/ui/topics/search.css';
 
 Object.assign(window, { reached: [], saves: 0, wait: 0 });
 const Page = () => <>
@@ -389,6 +460,71 @@ window.show = (name) => {
   const dialog = at.firstChild;
   dialog.querySelector('[data-save]').onclick = () => saved(() => UI.close(dialog));
   UI.open(dialog);
+};
+const plain = (kind) => {
+  root?.unmount();
+  root = null;
+  document.querySelector('#layer')?.remove();
+  const at = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'layer' }));
+  at.innerHTML = '<dialog class="ui-layer ' + kind + '" aria-label="새 도면">' + inside(kind) + '</dialog>';
+  UI.open(at.firstChild);
+  return at.firstChild;
+};
+/* a project's own closing movement, written after ours; which one runs */
+window.theirs = (kind, selector) => {
+  const d = plain(kind), style = document.head.appendChild(document.createElement('style'));
+  style.textContent = selector + ' { animation: theirs 1s } @keyframes theirs { to { opacity: 0 } }';
+  UI.close(d);
+  const name = getComputedStyle(d).animationName;
+  style.remove();
+  return name;
+};
+/* an HTML one opened again while it closes: whether it is open once all has run out; then closed again, whether the first
+   closing's timer cuts that short */
+window.again = async (kind, after) => {
+  const d = plain(kind), timer = window.setTimeout, timers = [];
+  window.setTimeout = (f) => timers.push(f);
+  UI.close(d);
+  window.setTimeout = timer;
+  await new Promise((r) => setTimeout(r, after));
+  UI.open(d);
+  const out = () => Promise.allSettled(d.getAnimations().map((a) => a.finished)).then(() => new Promise((r) => requestAnimationFrame(r)));
+  await out();
+  const stays = d.open && !d.matches('.is-closing');
+  UI.close(d);
+  timers[0]();
+  const whole = d.open;
+  await out();
+  return { stays, whole, closed: !d.open };
+};
+/* an HTML one told to close: how it stands before, half way and when only a movement inside it is over, and whether it
+   closes with its own; without the timer that closes it in any case */
+window.leaves = async (kind) => {
+  const d = plain(kind), title = d.querySelector('h2');
+  const look = () => {
+    const { left, top, right } = d.getBoundingClientRect();
+    const seen = right > 0 && top < innerHeight ? +getComputedStyle(d).opacity : 0;
+    return { left, top, seen, scrim: +getComputedStyle(d, '::backdrop').opacity };
+  };
+  const moving = () => d.getAnimations({ subtree: true }).filter((a) => a.playState === 'running');
+  await Promise.all(moving().map((a) => a.finished));
+  const before = look(), timer = window.setTimeout;
+  window.setTimeout = () => 0;
+  UI.close(d);
+  window.setTimeout = timer;
+  const own = moving();
+  for (const a of own) {
+    a.pause();
+    a.currentTime = a.effect.getComputedTiming().endTime / 2;
+  }
+  const half = look();
+  title.style.animation = 'ui-rise 1ms';
+  await Promise.allSettled(title.getAnimations().map((a) => a.finished));
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const waits = d.open;
+  for (const a of own) a.finish();
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  return { before, half, waits, closed: !d.open };
 };
 window.isOpen = () => [...document.querySelectorAll('#layer .ui-layer')].some((e) => e.checkVisibility());`;
 
@@ -984,9 +1120,11 @@ const layer = () =>
     const { top, bottom } = document.querySelector('.ui-layer').getBoundingClientRect();
     return { top, bottom };
   })()`);
-const seen = (css: string) => () =>
-  phone.evaluate<boolean>(`(() => {
-    const el = document.querySelector('.ui-layer ${css}'), r = el.getBoundingClientRect(), v = visualViewport;
+const seen =
+  (css: string, around = '.ui-layer') =>
+  () =>
+    phone.evaluate<boolean>(`(() => {
+    const el = document.querySelector('${around} ${css}'), r = el.getBoundingClientRect(), v = visualViewport;
     const hit = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
     return el.contains(hit) && r.top >= v.offsetTop && r.bottom <= v.offsetTop + v.height;
   })()`);
@@ -1038,6 +1176,13 @@ for (const id of await phone.evaluate<string[]>('layers')) {
   );
   await see({ height: 150 });
   await ok(seen('input:focus'), `${id}: the phone on its side, the field is still seen`);
+  if (id.includes('modal l')) {
+    await see({ height: 130 });
+    await ok(
+      () => phone.evaluate("document.querySelector('.ui-modal__body').offsetHeight >= 72"),
+      `${id}: and lower still, the body keeps a field's height`,
+    );
+  }
   await see({ ...up, offsetTop: 200 });
   await see({ width: 195, height: 210, offsetTop: 300, scale: 2 });
   await ok(above(200), `${id}: two fingers do not move it`);
@@ -1075,6 +1220,132 @@ for (const id of await phone.evaluate<string[]>('layers')) {
   await see();
   await ok(() => phone.evaluate('!visualViewport.held'), `${id}: taken off the page, neither`);
 }
+// a computer's browser has no bars that come and go, so only the rule can be asked
+await ok(
+  () =>
+    phone.evaluate(`[...document.styleSheets].flatMap((s) => [...s.cssRules])
+      .some((r) => r.selectorText === 'dialog.ui-drawer' && r.style.height === '100dvh')`),
+  "drawer: no higher than what a phone's bars leave (#445)",
+);
+
+/* the app frame: what stands at its foot, over the keyboard (#445) */
+for (const id of await phone.evaluate<string[]>('framed')) {
+  const [sheet, comment] = [id.includes('sheet'), id.includes('comment')];
+  await phone.evaluate(`show(${JSON.stringify(id)})`);
+  await settled(phone);
+  const frame = () =>
+    phone.evaluate<string>(
+      "JSON.stringify(document.querySelector('.ui-app-frame').getBoundingClientRect())",
+    );
+  const rest = await frame();
+  const own = JSON.parse(rest).top as number;
+  const field = sheet ? '.ui-layer input' : comment ? 'textarea' : 'input';
+  const last = comment ? '.ui-comment-box__answers .ui-button:last-child' : '[data-save]';
+  const here = (css: string) => seen(css, '.ui-app-frame');
+  await phone.evaluate(`[...document.querySelectorAll('.ui-app-frame ${field}')].at(-1).focus()`);
+  await see({ ...up, offsetTop: 200 });
+  await ok(here(`${field}:focus`), `${id}: the keyboard up, the field is seen (#445)`);
+  await ok(here(last), `${id}: and the last button`);
+  if (sheet) {
+    await ok(async () => (await frame()) === rest, `${id}: the frame behind the sheet stays`);
+    await phone.evaluate('gone()');
+    await see();
+    continue;
+  }
+  await ok(async () => {
+    const { top, bottom } = JSON.parse(await frame());
+    return top === 200 && bottom === 620;
+  }, `${id}: the frame stands in what is seen`);
+  await ok(async () => !(await here('.ui-app-frame__tab-bar b')()), `${id}: without the tab bar`);
+  for (const offsetTop of [330, 100, 0]) {
+    await see();
+    await see({ ...up, offsetTop });
+    await ok(async () => {
+      const { top, bottom } = JSON.parse(await frame());
+      return top === Math.max(own, offsetTop) && bottom === offsetTop + 420;
+    }, `${id}: moved by ${offsetTop}, the frame stands in what is seen, from its own place on`);
+    await ok(here(`${field}:focus`), `${id}: moved by ${offsetTop}, the field is seen`);
+    await ok(here(last), `${id}: moved by ${offsetTop}, and the last button`);
+  }
+  await see({ ...up, offsetTop: 200 }); // one event alone: what is put wrong is not put right by the next
+  await ok(here(last), `${id}: it goes along when what is seen moves`);
+  if (comment) {
+    await phone.evaluate("document.querySelector('.ui-app-frame input').focus()");
+    await settled(phone);
+    await phone.evaluate("document.querySelector('.ui-app-frame textarea').focus()");
+    await ok(here(last), `${id}: taken with the keyboard up, the button is seen`);
+    await phone.keyboard.type('하나\n둘\n셋\n넷\n다섯\n여섯');
+    await ok(here(last), `${id}: six lines on, the button is still seen`);
+    await ok(here(`${field}:focus`), `${id}: with all six`);
+  } else {
+    await see({ height: own + 150 });
+    await ok(here(`${field}:focus`), `${id}: the phone on its side, the field is still seen`);
+    // a finger on the foot moves the screen, which holds still without the keyboard
+    const [x, y] = await phone.evaluate<[number, number]>(`(() => {
+      const at = (css) => document.querySelector(css).getBoundingClientRect();
+      return [at('.ui-app-frame').width / 2, Math.min(at('.ui-app-frame').bottom, at('.ui-detail-panel__foot').bottom) - 4];
+    })()`);
+    await phone.mouse.move(x, y);
+    await phone.mouse.wheel(0, 9999);
+    await ok(here(last), `${id}: and the last button, scrolled to`);
+    if (id.includes('written in')) {
+      await see({ height: own + 125 });
+      await ok(
+        () =>
+          phone.evaluate(`(() => {
+            const [it, body] = ['input:focus', '.ui-detail-panel__body'].map((css) => document.querySelector(css).getBoundingClientRect());
+            return it.top >= body.top && it.bottom <= body.bottom;
+          })()`),
+        `${id}: and lower still, the body holds the whole field`,
+      );
+    }
+    await see(up);
+  }
+  await phone.locator(`.ui-app-frame ${last}`).click();
+  await ok(() => phone.evaluate('saved'), `${id}: it is pressed over the keyboard`);
+  await see();
+  await ok(async () => (await frame()) === rest, `${id}: the keyboard gone, it is back`);
+  await phone.evaluate('gone()');
+  await see(up);
+  await see();
+  await ok(
+    () => phone.evaluate('!visualViewport.held'),
+    `${id}: taken off the page, nothing listens`,
+  );
+}
+for (const [id, what, still] of [
+  [
+    'a frame that grows with its page',
+    'it is as high as it was, and the page where it was scrolled to',
+    '[scrollY, frame.offsetHeight]',
+  ],
+  [
+    'a frame in a drawer',
+    'the drawer alone is moved',
+    "frame.getBoundingClientRect().top - document.querySelector('.ui-drawer').getBoundingClientRect().top",
+  ],
+] as const) {
+  await phone.evaluate(`show('${id}')`);
+  await settled(phone);
+  await phone.evaluate("[...document.querySelectorAll('.ui-app-frame input')].at(-1).focus()");
+  await settled(phone); // WebKit scrolls to the field a frame later
+  const now = () =>
+    phone.evaluate(
+      `(() => { const frame = document.querySelector('.ui-app-frame'); return JSON.stringify(${still}); })()`,
+    );
+  const rest = await now();
+  await see(up);
+  await see({ ...up, offsetTop: 200 });
+  await ok(async () => (await now()) === rest, `${id}: ${what} (#445)`);
+  await phone.evaluate('gone()');
+  await see();
+}
+await phone.evaluate("show('React AppFrame, given a ref')");
+await ok(
+  () => phone.evaluate("!!given && given === document.querySelector('.ui-app-frame')"),
+  "React AppFrame: the caller's ref has the element (#445)",
+);
+await phone.evaluate('gone()');
 await phone.evaluate(`document.querySelector('#app').innerHTML =
   '<div popover class="ui-layer ui-bottom-sheet"><footer class="ui-bottom-sheet__foot">저장</footer></div>'`);
 await ok(
@@ -1372,6 +1643,46 @@ for (const name of await mouse.page.evaluate<string[]>('names')) {
   await mouse.show(name);
   await mouse.page.evaluate("document.querySelector('#layer dialog').click()");
   await ok(async () => !(await mouse.open()), `${name}: so does a click() by code`);
+}
+
+/* the closing movement of the HTML ones (#468) */
+type Look = Record<'left' | 'top' | 'seen' | 'scrim', number>;
+for (const kind of [
+  'ui-bottom-sheet',
+  'ui-drawer',
+  'ui-modal',
+  'ui-alert-dialog',
+  'ui-photo-viewer',
+  'ui-biometric-prompt',
+  'ui-welcome-modal',
+  'ui-command-palette',
+]) {
+  const { before, half, waits, closed } = await mouse.page.evaluate<{
+    before: Look;
+    half: Look;
+    waits: boolean;
+    closed: boolean;
+  }>(`leaves('${kind}')`);
+  const how = JSON.stringify(half);
+  await ok(
+    half.seen > 0 && (half.seen < 1 || half.top > before.top + 5 || half.left < before.left - 5),
+    `${kind}, half way out: it is seen, and on its way: ${how} (#468)`,
+  );
+  await ok(half.scrim > 0 && half.scrim < 1, `${kind}, half way out: so is its backdrop`);
+  await ok(waits, `${kind}: the end of a movement inside it does not close it`);
+  await ok(closed, `${kind}: the end of its own does`);
+  const own = /sheet|drawer|biometric/.test(kind); // has a closing rule of its own, with `dialog` in it
+  for (const css of [`dialog.${kind}.is-closing`, ...(own ? [] : [`.${kind}.is-closing`])]) {
+    const name = await mouse.page.evaluate<string>(`theirs('${kind}', '${css}')`);
+    await ok(name === 'theirs', `${css} of a project wins over ours: ${name}`);
+  }
+  for (const after of [0, 50]) {
+    const how = await mouse.page.evaluate<Record<string, boolean>>(`again('${kind}', ${after})`);
+    await ok(
+      how.stays && how.whole && how.closed,
+      `${kind}, opened again ${after} ms into its closing: it stays, and closes whole: ${JSON.stringify(how)}`,
+    );
+  }
 }
 
 await b.close();

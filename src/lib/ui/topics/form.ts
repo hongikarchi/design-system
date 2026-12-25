@@ -1,6 +1,10 @@
 /* Topic: 입력 폼 (Form). Registry and behaviour; the look is in form.css. A model topic. */
 import { UI, type Topic, type El, type Props } from '../ui';
-import { pastComma, places, rangeError, settleNumber, tidyNumber } from '../number-text';
+import { wireCheckbox } from '../behaviours/form/checkbox';
+import { wireFileUpload } from '../behaviours/form/file-upload';
+import { wireNumberField } from '../behaviours/form/number-field';
+import { wireNumberStepper } from '../behaviours/form/number-stepper';
+import { wireSlider } from '../behaviours/form/slider';
 import { pressFocus } from '../press-focus';
 import { wireSelect } from '../select';
 
@@ -475,7 +479,7 @@ export const form: Topic = {
       wide: true,
       render: (p) =>
         p.state === 'filled'
-          ? `<div ${attrs('file-upload', p)}><span class="ui-file-upload__file">${icon('file')}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기"${p.disabled === 'true' ? ' disabled' : ''}>${icon('close', 's')}</button></span></div>`
+          ? `<div ${attrs('file-upload', p)}><input type="file" class="ui-vh" hidden multiple${p.disabled === 'true' ? ' disabled' : ''}><span class="ui-file-upload__file">${icon('file')}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기"${p.disabled === 'true' ? ' disabled' : ''}>${icon('close', 's')}</button></span></div>`
           : `<label ${attrs('file-upload', p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple${p.disabled === 'true' ? ' disabled' : ''}>${icon('upload')}<span class="ui-file-upload__text">끌어다 놓거나 <u>파일 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`,
     },
     {
@@ -563,14 +567,7 @@ const colorPicker = (p: Props) => {
 /* select: a button that opens a listbox of .ui-opt[role=option] */
 UI.part('select', wireSelect);
 
-/* checkbox: keeps data-checked on the root in step with the native input */
-UI.part('checkbox', (el) => {
-  const input = $('input', el);
-  if (el.dataset.checked === 'indeterminate') input.indeterminate = true;
-  on(input, 'change', () => {
-    el.dataset.checked = String(input.checked);
-  });
-});
+UI.part('checkbox', wireCheckbox);
 
 /* check-all: the first checkbox stands for the rest */
 UI.part('check-all', (el) => {
@@ -603,184 +600,13 @@ UI.part('char-count', (el) => {
   sync();
 });
 
-/* slider: fills the track up to the thumb and shows the value */
-UI.part('slider', (el) => {
-  const input = $('input', el),
-    out = $('output', el);
-  const sync = () => {
-    const at = ((input.value - input.min) / (input.max - input.min)) * 100;
-    input.style.setProperty('--_at', at + '%');
-    if (out) out.textContent = input.value + '%';
-  };
-  on(input, 'input', sync);
-  sync();
-});
+UI.part('slider', wireSlider);
 
-/* number-stepper: minus and plus around a number, between data-min and data-max */
-UI.part('number-stepper', (el) => {
-  const [minus, plus] = $$('button', el) as [El, El],
-    input = $('input', el);
-  const min = +el.dataset.min! || 0,
-    max = +el.dataset.max! || 99;
-  const set = (n: number) => {
-    n = Math.max(min, Math.min(max, isNaN(n) ? min : n));
-    input.value = n;
-    if (el.dataset.state === 'disabled') return;
-    minus.disabled = n <= min;
-    plus.disabled = n >= max;
-  };
-  on(minus, 'click', () => set(+input.value - 1));
-  on(plus, 'click', () => set(+input.value + 1));
-  on(input, 'change', () => set(parseInt(input.value, 10)));
-  on(input, 'keydown', (e) => {
-    if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      set(+input.value + 1);
-    }
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      set(+input.value - 1);
-    }
-  });
-  set(+input.value);
-});
+UI.part('number-stepper', wireNumberStepper);
 
-/* number-field: a number, grouped by threes as it is typed; what is taken and refused is
-   number-text.ts, shared with the React component. data-decimals says how many places may follow the
-   point (none when left out); a minus, - or −, is taken when data-min is below zero. A refused entry
-   leaves the value and the helper line says why. On leaving the field a point with nothing after it
-   goes and the value is checked against data-min and data-max; a value outside them is marked
-   (aria-invalid) and the line says the limit. The plain number, without commas, is on the input as
-   data-value. */
-UI.part('number-field', (el) => {
-  const input = $('input', el),
-    unit = $('.ui-number-field__unit', el);
-  let help = $('.ui-help', el);
-  if (!help) {
-    help = document.createElement('span');
-    help.className = 'ui-help';
-    el.append(help);
-  }
-  help.setAttribute('aria-live', 'polite'); /* the reason is said when it appears */
-  const min = el.dataset.min ? Number(el.dataset.min) : 0,
-    max = el.dataset.max ? Number(el.dataset.max) : Infinity,
-    decimals = places(el.dataset.decimals),
-    note: string = help.dataset.tone === 'error' ? (help.dataset.note ?? '') : help.innerHTML;
-  const say = (text: string) => {
-    help.dataset.tone = 'error';
-    help.innerHTML = icon('alert', 's') + text;
-  };
-  const quiet = () => {
-    delete help.dataset.tone;
-    help.innerHTML = note;
-  };
-  /* the limits, while typing too once the field is marked; the text itself is left as typed */
-  const mark = () => {
-    const wrong = rangeError(input.value, min, max);
-    if (wrong) {
-      input.setAttribute('aria-invalid', 'true');
-      say(wrong);
-    } else {
-      input.removeAttribute('aria-invalid');
-      quiet();
-      if (el.dataset.state === 'error') el.dataset.state = 'default';
-    }
-  }; /* on leaving: a point with nothing after it goes, then the limits */
-  const check = () => {
-    input.value = last = settleNumber(input.value);
-    input.dataset.value = last.replace(/,/g, '');
-    mark();
-  };
+UI.part('number-field', wireNumberField);
 
-  let last: string = input.value;
-  const sync = () => {
-    const raw: string = input.value;
-    const r = tidyNumber(raw, input.selectionStart ?? raw.length, min, last, decimals);
-    input.value = last = r.text;
-    input.dataset.value = r.text.replace(/,/g, '');
-    if (document.activeElement === input) input.setSelectionRange(r.caret, r.caret);
-    if (r.refused) say(r.refused);
-    else if (input.getAttribute('aria-invalid') === 'true') mark();
-    else quiet();
-  };
-  on(input, 'input', (e) => {
-    if (!e.isComposing) sync();
-  });
-  on(input, 'compositionend', sync);
-  on(input, 'keydown', (e) => {
-    const at = input.selectionStart;
-    if (at === null || at !== input.selectionEnd) return;
-    const to = pastComma(input.value, at, e.key);
-    if (to !== null) input.setSelectionRange(to, to);
-  });
-  on(input, 'blur', check);
-  sync();
-  if (input.value) check();
-  /* the digits stop before the unit, however long it is, also once a hidden field is shown */
-  if (unit) {
-    const fit = () => {
-      const w = unit.getBoundingClientRect().width;
-      if (w) el.style.setProperty('--_unit', w + 'px');
-    };
-    new ResizeObserver(fit).observe(unit);
-    fit();
-  }
-});
-
-/* file-upload: shows the chosen or dropped file; the cross brings the dropzone back. Turned off
-   (data-disabled="true", which may change while the page is open), it takes no file and keeps the one shown: the
-   input and the cross follow it as their own `disabled`, and a drop is refused, not opened by the browser. */
-UI.part('file-upload', (el) => {
-  const off = () => el.dataset.disabled === 'true';
-  const sync = () =>
-    el.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, button').forEach((b) => {
-      b.disabled = off();
-    });
-  new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ['data-disabled'] });
-  const input = $('input', el),
-    empty = el.innerHTML;
-  const size = (b: number) =>
-    b > 1048576 ? (b / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(b / 1024)) + 'KB';
-  const show = (files: FileList | null) => {
-    if (!files || !files.length) return;
-    const f = files[0]!;
-    el.dataset.state = 'filled';
-    el.innerHTML = `<span class="ui-file-upload__file">${icon('file')}<span>${esc(f.name)}${files.length > 1 ? ` 외 ${files.length - 1}개` : ''}</span><i>${size(f.size)}</i><button type="button" aria-label="${esc(f.name)} 빼기">${icon('close', 's')}</button></span>`;
-    sync();
-  };
-  on(el, 'change', (e) => {
-    if (e.target.type === 'file' && !off()) show(e.target.files);
-  });
-  on(el, 'dragover', (e) => {
-    e.preventDefault();
-    if (off()) {
-      e.dataTransfer.dropEffect = 'none';
-      return;
-    }
-    if (el.dataset.state !== 'filled') el.dataset.state = 'dragover';
-  });
-  on(el, 'dragleave', () => {
-    if (el.dataset.state === 'dragover') el.dataset.state = 'default';
-  });
-  on(el, 'drop', (e) => {
-    e.preventDefault();
-    if (off()) return;
-    el.dataset.state = 'default';
-    show(e.dataTransfer.files);
-  });
-  on(el, 'click', (e) => {
-    if (!e.target.closest('.ui-file-upload__file button')) {
-      if (el.dataset.state === 'filled') e.preventDefault();
-      return;
-    }
-    e.preventDefault();
-    if (off()) return;
-    el.innerHTML = empty;
-    el.dataset.state = 'default';
-    sync();
-  });
-  void input;
-});
+UI.part('file-upload', wireFileUpload);
 
 /* color-picker: the swatch opens the panel; the plane and the hue write a hex literal, a project colour writes
    var(--name), and what is typed is shown on the swatch as it is. */

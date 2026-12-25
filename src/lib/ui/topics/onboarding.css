@@ -165,7 +165,7 @@
   width: 18rem;
   padding: var(--space-5);
 }
-dialog.ui-welcome-modal[open] {
+dialog.ui-welcome-modal[open]:where(:not(.is-closing)) {
   animation: ui-rise var(--motion-slow) var(--motion-ease);
 }
 .ui-welcome-modal[data-static] {

@@ -658,7 +658,7 @@ dialog.ui-biometric-prompt,
   background: var(--color-scrim);
   animation: ui-fade var(--motion-slow);
 }
-dialog.ui-biometric-prompt[open],
+dialog.ui-biometric-prompt[open]:where(:not(.is-closing)),
 .ui-biometric-prompt:not(dialog, [data-static]) {
   animation: ui-rise var(--motion-slow) var(--motion-ease);
 }
