@@ -13,7 +13,7 @@
 //   tooltip: on each side, a frame that clips does not cut it, by hover and by keys, where in the open it stands at the
 //     same place as the stylesheet alone puts it; it goes along with a scroll until its anchor leaves the frame or is
 //     covered by a dialog, and leaves with the pointer (#370)
-//   bottom-sheet, drawer and modal, as components and as plain HTML: while a phone's keyboard is up they stand in what
+//   bottom-sheet, drawer, modal and alert-dialog, as components and as plain HTML: while a phone's keyboard is up they stand in what
 //     is still seen, with their foot and the field typed in; two fingers, a hardware keyboard and a page's own code for
 //     it do not move them, closed they listen to nothing (#432). The keyboard is played: a computer's browser has none.
 //     With a form around the body and the foot only the body scrolls (#433)
@@ -136,6 +136,7 @@ import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import './src/tokens/tokens.css';
+import { AlertDialog } from './src/components/alert-dialog/AlertDialog';
 import { BottomSheet } from './src/components/bottom-sheet/BottomSheet';
 import { Button } from './src/components/button/Button';
 import { Modal } from './src/components/modal/Modal';
@@ -178,6 +179,7 @@ const scenes = {
     <div className="ui-bottom-sheet__foot">{answers}</div></form>),
   'React sheet, one column': sheet('content', undefined, <div>{fields}<div>{answers}</div></div>),
   'React modal': (p) => <Modal header="새 도면" footer={answers} {...p}>{fields[0]}</Modal>,
+  'React alert dialog': (p) => <AlertDialog title="새 도면" actions={answers} {...p}><input className="ui-input" /></AlertDialog>,
 };
 const hung = { 'popover in a sheet': sheet('content', answers, <>{fields}<Hung />{fields}</>) };
 let root;
@@ -201,6 +203,7 @@ const pages = {
   'sheet, form': ['ui-bottom-sheet', top + form(inSheet(''))],
   'sheet, form, parts of the drawer': ['ui-bottom-sheet', form(head + inDrawer(alertLine, 'fieldset'))],
   'sheet, form, an alert line, two fieldsets': ['ui-bottom-sheet', form(head + failed + '<fieldset><input class="ui-input"></fieldset>' + inDrawer('', 'fieldset'))],
+  'alert dialog': ['ui-alert-dialog', '<h2>새 도면</h2><input class="ui-input"><div class="ui-alert-dialog__foot">' + buttons + '</div>'],
   'drawer': ['ui-drawer', head + inDrawer('')],
   'drawer, form': ['ui-drawer', head + form(inDrawer(''))],
   'drawer, form around all': ['ui-drawer', form(head + inDrawer(alertLine, 'fieldset'))],
@@ -593,7 +596,7 @@ const into = (nth: 'first' | 'last') =>
     all[${nth === 'first' ? 0 : 'all.length - 1'}].focus();
   })()`);
 for (const id of await phone.evaluate<string[]>('layers')) {
-  const [modal, drawer] = [id === 'React modal', id.startsWith('drawer')];
+  const [modal, drawer] = [/modal|alert dialog/.test(id), id.startsWith('drawer')];
   const column = id === 'React sheet, one column';
   await phone.evaluate(`show(${JSON.stringify(id)})`);
   await settled(phone);
@@ -678,6 +681,18 @@ await ok(
   () => phone.evaluate("!document.querySelector('.ui-layer').checkVisibility()"),
   'a sheet that is a popover: closed, it is not seen',
 );
+// the focus comes back to a field while the keyboard is up, as when a layer over this one closes: nothing is told of it
+await phone.evaluate("show('React sheet, footer')");
+await settled(phone);
+await phone.evaluate('document.activeElement.blur()');
+await see(up);
+await into('first');
+await ok(
+  async () => (await layer()).bottom === 420,
+  'the focus back in a field: the sheet comes up',
+);
+await phone.evaluate('gone()');
+await see();
 // a field in a popover that hangs from a button in the sheet: the popover closes when what it hangs in scrolls
 for (const first of [true, false]) {
   const when = first ? 'before the keyboard' : 'the keyboard up';
