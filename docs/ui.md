@@ -274,6 +274,8 @@ Focus is drawn once in `ui.css` for `:focus-visible` and `[data-state="focus"]`.
   (`refused-field.ts`); a page that sets no `aria-invalid`, or has neither a foot (`…__foot`) nor a `<form>`, does so itself.
 - `inline-error` takes a text button after its message: `ui-inline-error__action`, the message then in
   `ui-inline-error__message`; React `action`, `onAction`.
+- Shares of a whole (비율, 구성비) are a `meter-list`, one row per part: `value` the share, `max={100}`, `unit="%"`, `note`
+  the amount (left out, the row says 한도 100%). Not for counts that a filter, a tab or a tile already shows.
 - A sample whose subject is movement sits inside `[data-demo-motion]`; it replays when pressed and
   does not loop forever.
 - Under reduced motion a transition takes 1 ms, not 0, so that `transitionend` still comes (`ui.css`). A size read right
