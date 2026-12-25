@@ -755,16 +755,34 @@ UI.part('date-field', (el) => {
         all[i - 1]!.focus();
       }
     });
-    on(inp, 'input', () => {
+    on(inp, 'input', (e) => {
       inp.value = inp.value.replace(/\D/g, '');
-      if (inp.value.length >= +inp.maxLength && all[i + 1]) {
+      /* a full box takes no digit, and Safari alone still says input, with '': the next box is not to get the rest */
+      if (e.data !== '' && inp.value.length >= +inp.maxLength && all[i + 1]) {
         all[i + 1]!.focus();
         all[i + 1]!.select();
       }
       check();
     });
-    on(inp, 'focus', () => inp.select());
+    let pressed = false,
+      tap = false;
+    on(inp, 'focus', () => {
+      inp.select();
+      /* a dialog that opens on it: Safari puts the caret at the start after this */
+      queueMicrotask(() => inp.selectionEnd || inp.select());
+    });
+    /* as in Chrome, the first tap on one that had the focus already keeps it selected; the next places the caret */
+    on(inp, 'pointerdown', (e) => {
+      tap = e.pointerType === 'touch' && !pressed;
+      pressed = true;
+    });
+    /* Safari puts the caret where the press was as it ends, which undoes the selection made on focus */
+    on(inp, 'mousedown', () => {
+      if (tap || inp !== document.activeElement)
+        document.addEventListener('mouseup', (up) => up.preventDefault(), { once: true });
+    });
     on(inp, 'blur', () => {
+      pressed = false;
       if (inp.dataset.seg !== 'y' && inp.value.length === 1) {
         inp.value = pad(inp.value);
         check();

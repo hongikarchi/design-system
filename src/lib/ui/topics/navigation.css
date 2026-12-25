@@ -1667,6 +1667,14 @@ dialog.ui-drawer.is-closing {
   margin: calc(-1 * var(--_frame-pad)) calc(-1 * var(--_frame-pad)) 0;
   padding-inline: var(--_frame-inset);
 }
+/* a sticky header put right in a column lies on the column's ground, and covers what scrolls under it. One inside a part
+   with a ground of its own (a card, a dialog) keeps the surface */
+:is(.ui-app-frame__screen, .ui-app-frame__aside) > .ui-sticky-header {
+  background: var(--color-ground);
+}
+.ui-app-frame__side > .ui-sticky-header {
+  background: var(--color-ground-2);
+}
 /* a sticky header in the top bar is the bar's title (the open project): it takes the room the bar's other parts leave,
    so they sit at the bar's end, and it lies on the bar's ground */
 .ui-app-frame__top > .ui-sticky-header {

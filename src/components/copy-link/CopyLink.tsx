@@ -40,6 +40,8 @@ export function CopyLink({
 }: CopyLinkProps) {
   const [copied, setCopied] = useState(false);
   const field = useRef<HTMLInputElement>(null);
+  const pressed = useRef(false);
+  const tap = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const done = state === 'copied' || copied;
@@ -90,6 +92,19 @@ export function CopyLink({
         value={url.replace(/^[a-z]+:\/\//i, '')}
         aria-label="공유 링크"
         onFocus={(e) => e.currentTarget.select()}
+        onBlur={() => {
+          pressed.current = false;
+        }}
+        onPointerDown={(e) => {
+          // as in Chrome, the first tap on one that had the focus already keeps it selected; the next places the caret
+          tap.current = e.pointerType === 'touch' && !pressed.current;
+          pressed.current = true;
+        }}
+        onMouseDown={(e) => {
+          // Safari puts the caret where the press was as it ends, which undoes the selection made on focus
+          if (tap.current || e.currentTarget !== document.activeElement)
+            document.addEventListener('mouseup', (up) => up.preventDefault(), { once: true });
+        }}
       />
       <button type="button" className="ui-copy-link__button" onClick={press}>
         {uiIcon(done ? 'check' : 'copy')}

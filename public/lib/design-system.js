@@ -5655,16 +5655,28 @@
 					all[i - 1].focus();
 				}
 			});
-			on$28(inp, "input", () => {
+			on$28(inp, "input", (e) => {
 				inp.value = inp.value.replace(/\D/g, "");
-				if (inp.value.length >= +inp.maxLength && all[i + 1]) {
+				if (e.data !== "" && inp.value.length >= +inp.maxLength && all[i + 1]) {
 					all[i + 1].focus();
 					all[i + 1].select();
 				}
 				check();
 			});
-			on$28(inp, "focus", () => inp.select());
+			let pressed = false, tap = false;
+			on$28(inp, "focus", () => {
+				inp.select();
+				queueMicrotask(() => inp.selectionEnd || inp.select());
+			});
+			on$28(inp, "pointerdown", (e) => {
+				tap = e.pointerType === "touch" && !pressed;
+				pressed = true;
+			});
+			on$28(inp, "mousedown", () => {
+				if (tap || inp !== document.activeElement) document.addEventListener("mouseup", (up) => up.preventDefault(), { once: true });
+			});
 			on$28(inp, "blur", () => {
+				pressed = false;
 				if (inp.dataset.seg !== "y" && inp.value.length === 1) {
 					inp.value = pad(inp.value);
 					check();
@@ -14269,7 +14281,21 @@
 		if (el.dataset.state === "copied") return;
 		const glyph = b.innerHTML, done = icon$18("check") + "<span class=\"ui-copy-link__label\">복사됨</span>";
 		let timer;
-		if (field) on$18(field, "focus", () => field.select());
+		if (field) {
+			let pressed = false, tap = false;
+			on$18(field, "focus", () => {
+				field.select();
+				queueMicrotask(() => field.selectionEnd || field.select());
+			});
+			on$18(field, "pointerdown", (e) => {
+				tap = e.pointerType === "touch" && !pressed;
+				pressed = true;
+			});
+			on$18(field, "blur", () => pressed = false);
+			on$18(field, "mousedown", () => {
+				if (tap || field !== document.activeElement) document.addEventListener("mouseup", (up) => up.preventDefault(), { once: true });
+			});
+		}
 		on$18(b, "click", () => {
 			copy(el.dataset.link).then((ok) => {
 				say$1(ok, "링크를 복사했습니다");
@@ -14757,11 +14783,14 @@
 			UI.toast("댓글을 남겼습니다");
 		};
 		on$17(el, "focusin", look);
-		on$17(el, "focusout", () => setTimeout(() => {
-			if (el.contains(document.activeElement)) return;
-			close();
-			look();
-		}));
+		on$17(el, "focusout", (e) => {
+			if (!el.contains(e.relatedTarget)) $$$15(".ui-comment-box__foot :enabled:active", el)[0]?.focus();
+			setTimeout(() => {
+				if (el.contains(document.activeElement)) return;
+				close();
+				look();
+			});
+		});
 		on$17(field, "input", () => {
 			const typed = askedName(field.value, field.selectionStart);
 			found = typed === null ? [] : matching(NAMES, typed);
