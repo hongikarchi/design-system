@@ -6209,23 +6209,24 @@
 				}
 				check();
 			});
-			let pressed = false, tap = false, mouse = false;
+			let pressed = false, keep = false, mouse = false;
 			on$28(inp, "focus", () => {
 				inp.select();
 				queueMicrotask(() => inp.selectionEnd || inp.select());
 			});
 			on$28(inp, "pointerdown", (e) => {
-				tap = e.pointerType === "touch" && !pressed;
+				const all = inp.selectionEnd - inp.selectionStart === inp.value.length;
+				keep = !inp.matches(":focus") || !pressed && (e.pointerType === "touch" || all);
 				pressed = true;
 				mouse = e.pointerType === "mouse";
 			});
 			on$28(inp, "mousedown", (e) => {
-				if (!tap && inp.matches(":focus")) return;
-				if (mouse) {
-					e.preventDefault();
-					inp.focus({ preventScroll: true });
-				} else document.addEventListener("mouseup", (up) => up.preventDefault(), { once: true });
+				if (!keep || !mouse) return;
+				e.preventDefault();
+				inp.focus({ preventScroll: true });
 			});
+			on$28(inp, "mouseup", (e) => keep && e.preventDefault());
+			on$28(inp, "dragstart", (e) => e.preventDefault());
 			on$28(inp, "blur", () => {
 				pressed = false;
 				if (inp.dataset.seg !== "y" && inp.value.length === 1) {
@@ -14881,24 +14882,23 @@
 		const glyph = b.innerHTML, done = icon$18("check") + "<span class=\"ui-copy-link__label\">복사됨</span>";
 		let timer;
 		if (field) {
-			let pressed = false, tap = false, mouse = false;
+			let pressed = false, keep = false, mouse = false;
 			on$18(field, "focus", () => {
 				field.select();
 				queueMicrotask(() => field.selectionEnd || field.select());
 			});
 			on$18(field, "pointerdown", (e) => {
-				tap = e.pointerType === "touch" && !pressed;
+				keep = !field.matches(":focus") || !pressed && e.pointerType === "touch";
 				pressed = true;
 				mouse = e.pointerType === "mouse";
 			});
 			on$18(field, "blur", () => pressed = false);
 			on$18(field, "mousedown", (e) => {
-				if (!tap && field.matches(":focus")) return;
-				if (mouse) {
-					e.preventDefault();
-					field.focus({ preventScroll: true });
-				} else document.addEventListener("mouseup", (up) => up.preventDefault(), { once: true });
+				if (!keep || !mouse) return;
+				e.preventDefault();
+				field.focus({ preventScroll: true });
 			});
+			on$18(field, "mouseup", (e) => keep && e.preventDefault());
 		}
 		on$18(b, "click", () => {
 			copy(el.dataset.link).then((ok) => {

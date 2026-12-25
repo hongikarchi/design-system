@@ -16,7 +16,9 @@
 //     with that root in a <dialog> or a popover, Escape in the field beside it closes the panel alone (#479)
 //   date-field, copy-link: the first press on a field selects all of it, also when the mouse moves meanwhile, with the
 //     browser dragging the text (Windows) and without (a Mac, played by holding the drag back), so the digits typed next
-//     go into that box; a second press places the caret, in a shadow root too (#413)
+//     go into that box; so does the first press on a box the focus came to by itself. A second press places the caret,
+//     in a shadow root too, and drags no digits into the next box; one at the same spot after the focus was elsewhere
+//     selects all again, and a press whose end never came holds back no other (#413)
 //   bottom-sheet, drawer: opened inside a split view in a low window, the foot stays inside and only the body scrolls:
 //     the least width of a pane is not their body's least height (#452)
 //   number-field: with no script, the digits stop before a unit of several letters that is given 1em a letter (#431)
@@ -135,6 +137,14 @@ window.chosen = (css) => {
   return !el.matches(css) ? 'nothing' : from === to ? 'a caret' : to - from === value.length ? 'all' : 'a part';
 };
 document.addEventListener('dragstart', (e) => window.held && e.preventDefault());
+/* whether a press on the field that never ends there holds back the end of another one */
+window.lost = (css) => ['mouse', 'touch'].some((pointerType) => {
+  const send = (to, type) => !to.dispatchEvent(new PointerEvent(type, { pointerType, bubbles: true, cancelable: true }));
+  document.activeElement.blur();
+  send(document.querySelector(css), 'pointerdown');
+  send(document.querySelector(css), 'mousedown');
+  return send(document.body, 'mouseup');
+});
 /* a dialog or a popover of the page that holds a shadow root with one of them in it */
 window.rooted = (part, box, html) => {
   put((box === 'popover' ? plain(box, '<div id="inner"></div>') : '<dialog><div id="inner"></div></dialog>') + '<input id="out" aria-label="밖">');
@@ -587,6 +597,7 @@ await ok(
 await pg.keyboard.press('Escape');
 await ok(async () => (await shown('.ui-mega-menu__panel')) === 0, 'mega-menu: Escape closes it');
 /* a press on a field of the date field or on the copy link, the mouse moving meanwhile (#413) */
+const YEAR = '[data-seg=y]';
 const MONTH = '[data-seg=m]';
 const LINK = '.ui-copy-link__url';
 const drag = async (css: string, dx: number) => {
@@ -599,6 +610,10 @@ const drag = async (css: string, dx: number) => {
   await settled(pg);
 };
 const chosen = (css: string) => pg.evaluate<string>(`chosen('${css}')`);
+const dated = () =>
+  pg.evaluate<string>(
+    "[...document.querySelectorAll('.ui-date-field input')].map((el) => el.value).join('-')",
+  );
 for (const html of [false, true]) {
   const how = html ? 'plain page' : 'React';
   for (const held of [true, false])
@@ -609,14 +624,31 @@ for (const html of [false, true]) {
       const month = await chosen(MONTH);
       await ok(month === 'all', `date-field, ${what}: all of the month is selected: ${month}`);
       await pg.keyboard.type('05');
-      const date = await pg.evaluate<string>(
-        "[...document.querySelectorAll('.ui-date-field input')].map((el) => el.value).join('-')",
-      );
+      const date = await dated();
       await ok(/-05-(?!05)\d\d$/.test(date), `date-field, ${what}: 05 typed is the month: ${date}`);
       await drag(LINK, dx);
       const link = await chosen(LINK);
       await ok(link === 'all', `copy-link, ${what}: all of the address is selected: ${link}`);
+      await drag(YEAR, 0);
+      await pg.keyboard.type('2027'); // the focus goes on to the month
+      await drag(MONTH, dx);
+      await pg.keyboard.type('07');
+      const next = await dated();
+      await ok(
+        /^2027-07-(?!07)\d\d$/.test(next),
+        `date-field, ${what}, on the month after the year was typed: 07 typed is the month: ${next}`,
+      );
     }
+  await pg.evaluate(`held = false, fields(${html})`);
+  for (const dx of [0, 30, 30]) {
+    await drag(MONTH, dx);
+    await pg.waitForTimeout(600); // Edge drags the text at the second press or at the third
+  }
+  const same = await dated();
+  await ok(
+    /^2026-12-\d\d$/.test(same),
+    `date-field, ${how}, a second and a third press that move 30px: the date is as it was: ${same}`,
+  );
   for (const shadow of [false, true])
     for (const css of [MONTH, LINK]) {
       await pg.evaluate(`fields(${html}, ${shadow})`);
@@ -628,6 +660,19 @@ for (const html of [false, true]) {
         second === 'a caret',
         `${css}, ${how}${shadow ? ', in a shadow root' : ''}: a second press places the caret: ${second}`,
       );
+      await pg.keyboard.press('Tab');
+      await pg.waitForTimeout(600);
+      await drag(css, 0);
+      const again = await chosen(css);
+      await ok(
+        again === 'all',
+        `${css}, ${how}${shadow ? ', in a shadow root' : ''}: after Tab, a press at the same spot selects all: ${again}`,
+      );
+      if (!shadow)
+        await ok(
+          !(await pg.evaluate<boolean>(`lost('${css}')`)),
+          `${css}, ${how}: a press that never ended holds back no other's end`,
+        );
     }
 }
 await pg.setViewportSize({ width: 900, height: 460 });
