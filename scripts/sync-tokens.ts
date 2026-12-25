@@ -1,6 +1,6 @@
-// Writes each item's `tokens: [...]` list from what its stylesheet block really uses.
+// Writes each item's `tokens: [...]` list from what its stylesheet block really uses, and src/lib/ui/parts.css from ui.css.
 //   node scripts/sync-tokens.ts [topic ...]      (no topic: every topic with both files, and every layout topic)
-//   node scripts/sync-tokens.ts --check          writes nothing; lists the topic files it would change and exits 1 if
+//   node scripts/sync-tokens.ts --check          writes nothing; lists the files it would change and exits 1 if
 //                                                 any (tests/sync-tokens.test.ts runs it, so `npm run check` does)
 // A block starts at the marked comment "/* ===== <id> · <name> =====" and runs to the next one.
 // Roles come from src/tokens/tokens.ts; a custom property that is not a role (a private --_x) is left out.
@@ -274,6 +274,49 @@ for (const t of topics) {
     `${t}: ${marks.length} blocks, ${changed} lists rewritten${missing.length ? ', no item for: ' + missing.join(', ') : ''}`,
   );
 }
+
+/* parts.css: ui.css for a page that keeps its own look around our parts (issue #428). What names a class of ours stays as
+   it is; every other rule is limited to our parts, at the same weight (:where); body becomes the class .ui-page; the
+   frames of the samples are left out. */
+const IN_OURS = `:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *)`;
+const PARTS_HEAD = `/* parts.css: what every component shares, for a page that keeps its own look around them. Written from ui.css by
+   scripts/sync-tokens.ts: change ui.css and run it. Needs tokens.raw.css and tokens.semantic.css. Load it instead of
+   ui.css, before the topics' stylesheets.
+   It changes no element outside our parts. A box with the class ui-page takes the ground, the ink and the type that
+   ui.css gives a whole page: put a finished screen in one, or a single part of ours on a page of another look. */`;
+/** the selectors of a list, parted at the commas outside every bracket */
+function selectors(list: string): string[] {
+  let depth = 0;
+  const at = [...list].flatMap((c, i) => {
+    if (c === '(') depth++;
+    if (c === ')') depth--;
+    return c === ',' && !depth ? [i] : [];
+  });
+  return [...at, list.length].map((end, i) => list.slice(i && at[i - 1]! + 1, end));
+}
+function partsOf(css: string): string {
+  const notes: string[] = [];
+  return css
+    .replace(/\/\*[\s\S]*?\*\//g, (note) => `\0${notes.push(note) - 1}\0`)
+    .replace(
+      /((?:\s|\0\d+\0)*)([^{}]*)\{([^{}]*)\}/g,
+      (_, before: string, list: string, body: string) => {
+        if (list.includes('.demo-')) return '';
+        const limited = selectors(list).map((one) => {
+          if (/\.ui-|^\s*(from|to)\s*$/.test(one)) return one;
+          if (/^\s*(html|body)\s*$/.test(one)) return '.ui-page';
+          return one.trim().replace(/(?=::)|$/, IN_OURS);
+        });
+        return `${before}${limited.join(',')}{${body}}`;
+      },
+    )
+    .replace(/\0(\d+)\0/g, (_, n: string) => (n === '0' ? PARTS_HEAD : notes[Number(n)]!));
+}
+pending.push([
+  path.join(root, 'parts.css'),
+  partsOf(fs.readFileSync(path.join(root, 'ui.css'), 'utf8')),
+]);
+
 const stale: string[] = [];
 for (const [file, text] of pending) {
   const out = await prettier.format(text, {
@@ -286,7 +329,7 @@ for (const [file, text] of pending) {
 }
 if (check && stale.length) {
   console.log(
-    `tokens lists out of step with their stylesheets (or not in Prettier's form): ${stale.join(', ')}`,
+    `tokens lists or parts.css out of step with the stylesheets (or not in Prettier's form): ${stale.join(', ')}`,
   );
   console.log('run `node scripts/sync-tokens.ts` and commit what it writes');
   process.exit(1);
