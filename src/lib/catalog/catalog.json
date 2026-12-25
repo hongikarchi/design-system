@@ -278,7 +278,7 @@
             "누르는 상자",
             "썸네일과 제목"
           ],
-          "use": "그림과 글을 한 덩어리로 묶어 누르게 할 때.",
+          "use": "그림과 글을 한 덩어리로 묶어 누르게 할 때. 사람이 지은 긴 이름은 끝까지 보이게(title-lines=all) 한다. 누르면 열린다는 표시는 동작 자리에 화살표 아이콘만 둔다.",
           "diff": {},
           "figma": {
             "component": "Basics / Card",
@@ -291,6 +291,10 @@
                 "Default",
                 "Hover",
                 "Selected"
+              ],
+              "Title lines": [
+                "One",
+                "All"
               ]
             }
           },
@@ -305,12 +309,17 @@
                 "default",
                 "hover",
                 "selected"
+              ],
+              "data-title-lines": [
+                "one",
+                "all"
               ]
             }
           },
           "defaults": {
             "layout": "horizontal",
-            "state": "default"
+            "state": "default",
+            "title-lines": "one"
           },
           "parts": {
             "그림": "media",
@@ -958,6 +967,7 @@
             "color/ink-3",
             "color/line",
             "type/body",
+            "space/3",
             "space/4",
             "size/control-s",
             "line/hair"
@@ -9025,7 +9035,8 @@
             "screen/rail",
             "screen/side",
             "screen/aside",
-            "screen/phone"
+            "screen/phone",
+            "screen/pad"
           ]
         },
         {

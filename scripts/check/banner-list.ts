@@ -16,6 +16,9 @@
 //   card: a chosen one that has a picture draws its whole edge over the picture (#424)
 // A key-value list in a box draws only the lines between its rows; outside a box, or with words over it, its outer
 // lines stay. In a box of rows its words start where a list's do.
+// A horizontal card's title ends before what ends the card, a button or an icon alone, and an icon alone stands in the
+// middle of its height; with title-lines=all a long title is not cut. A button of the project's own under the title's
+// link, with `all: unset`, is pressed itself, in a card and in a product card.
 //   node scripts/check/banner-list.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -28,6 +31,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import './src/tokens/tokens.css';
+import './src/lib/ui/topics/checkout.css';
 import './src/lib/ui/topics/navigation.css';
 import { AppFrame } from './src/components/app-frame/AppFrame';
 import { Banner } from './src/components/banner/Banner';
@@ -393,6 +397,46 @@ await ok(
       words: '0',
     }),
   `key-value-list: no outer line in a box, and its words where a list's are: ${JSON.stringify(lined)}`,
+);
+
+const ends = await pg.evaluate<Record<string, string>>(`(() => {
+  const card = (props, end) => {
+    put(UI.items.get('card').render({ layout: 'horizontal', state: 'default', ...props }));
+    const [root, title, action] = ['', '__title', '__action'].map((n) => document.querySelector('.ui-card' + n));
+    document.querySelector('.ui-card').style.width = '18rem';
+    title.textContent = '1층 평면도와 천장 평면도, 방화 구획과 피난 거리를 함께 적은 도면';
+    if (end) action.innerHTML = end;
+    const [c, t, a] = [root, title, action].map(at), middle = (r) => (r.top + r.bottom) / 2;
+    return (t.right <= a.left ? 'apart' : 'over it') + ', ' + (Math.abs(middle(a) - middle(c)) < 1 ? 'in the middle' : 'in the corner')
+      + ', ' + (title.scrollWidth > title.clientWidth ? 'cut' : 'whole');
+  };
+  const pressed = (id, title) => {
+    put(UI.items.get(id).render({ layout: 'horizontal', state: 'default' }));
+    const own = document.createElement('button');
+    own.style.cssText = 'all: unset';
+    own.textContent = '내 단추';
+    document.querySelector(title).parentElement.append(own);
+    const r = at(own);
+    return document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2) === own ? 'pressed' : 'under the link';
+  };
+  return {
+    button: card({ 'title-lines': 'one' }),
+    icon: card({ 'title-lines': 'one' }, UI.icon('chevron-right')),
+    lines: card({ 'title-lines': 'all' }),
+    unset: pressed('card', '.ui-card__title'),
+    product: pressed('product-card', '.ui-product-card__name'),
+  };
+})()`);
+await ok(
+  JSON.stringify(ends) ===
+    JSON.stringify({
+      button: 'apart, in the corner, cut',
+      icon: 'apart, in the middle, cut',
+      lines: 'apart, in the corner, whole',
+      unset: 'pressed',
+      product: 'pressed',
+    }),
+  `card: what ends it, its title, and a project's own button in it: ${JSON.stringify(ends)}`,
 );
 
 await b.close();

@@ -398,10 +398,20 @@ export const basics: Topic = {
       en: 'Card',
       also: ['카드 UI', '타일'],
       keywords: ['그림과 글이 든 네모 상자', '누르는 상자', '썸네일과 제목'],
-      use: '그림과 글을 한 덩어리로 묶어 누르게 할 때.',
-      props: { layout: ['horizontal', 'vertical'], state: ['default', 'hover', 'selected'] },
+      use: '그림과 글을 한 덩어리로 묶어 누르게 할 때. 사람이 지은 긴 이름은 끝까지 보이게(title-lines=all) 한다. 누르면 열린다는 표시는 동작 자리에 화살표 아이콘만 둔다.',
+      props: {
+        layout: ['horizontal', 'vertical'],
+        state: ['default', 'hover', 'selected'],
+        'title-lines': ['one', 'all'],
+      },
+      labels: {
+        'title-lines': '제목 줄',
+        'title-lines.one': '한 줄',
+        'title-lines.all': '끝까지',
+      },
       parts: { 그림: 'media', 제목: 'title', 곁글: 'meta', 동작: 'action' },
-      /* action: a corner that holds a button part (an icon-only ghost button, a kebab), never a button itself */
+      /* action: a corner that holds a button part (an icon-only ghost button, a kebab), never a button itself; or an
+         icon alone (chevron-right), which says that the card opens */
       slots: { children: 'title', props: ['media', 'meta', 'action'] },
       tokens: [
         'color/surface',
@@ -422,7 +432,7 @@ export const basics: Topic = {
         'motion/fast',
       ],
       render: (p) =>
-        `<article ${attrs('card', p)}><span class="ui-card__pic">${pic('plan')}</span><span class="ui-card__body"><a href="#" class="ui-card__title">1층 평면도</a><span class="ui-card__meta">A-101 / 1:200</span></span><span class="ui-card__action">${button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'bookmark', label: '담아 두기', more: 'aria-pressed="false" data-toggle' })}</span></article>`,
+        `<article ${attrs('card', p)}><span class="ui-card__pic">${pic('plan')}</span><span class="ui-card__body"><a href="#" class="ui-card__title">${p['title-lines'] === 'all' ? '1층 평면도와 천장 평면도, 방화 구획과 피난 거리를 함께 적은 도면' : '1층 평면도'}</a><span class="ui-card__meta">A-101 / 1:200</span></span><span class="ui-card__action">${button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'bookmark', label: '담아 두기', more: 'aria-pressed="false" data-toggle' })}</span></article>`,
     },
     {
       id: 'box',
@@ -778,6 +788,7 @@ export const basics: Topic = {
         'color/ink-3',
         'color/line',
         'type/body',
+        'space/3',
         'space/4',
         'size/control-s',
         'line/hair',

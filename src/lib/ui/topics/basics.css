@@ -183,10 +183,11 @@
 }
 
 /* ===== card · 카드 =====
-   Figma: Basics / Card   Layout=Horizontal|Vertical  State=Default|Hover|Selected
+   Figma: Basics / Card   Layout=Horizontal|Vertical  State=Default|Hover|Selected  Title lines=One|All
    No shadow (a card does not float): a hairline box at the large radius, the title at
    weight 600 over a quiet line. The whole card is its title's link, so it takes the hover and press grounds.
-   Selected is an ink edge two hairlines thick; the title keeps its weight. */
+   Selected is an ink edge two hairlines thick; the title keeps its weight.
+   Title lines=All: a name people wrote themselves may be long, so it is read to its end and the card grows with it. */
 .ui-card {
   position: relative;
   isolation: isolate; /* its lifted controls stay in its own layer, under a sticky header the card scrolls under */
@@ -240,6 +241,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.ui-card[data-title-lines='all'] .ui-card__title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .ui-card__title::after {
   content: '';
   position: absolute;
@@ -247,7 +252,8 @@
 } /* the whole card is the link */
 /* any other control in the card (a row of buttons in the meta, a link in a line of it) lies above that link, so it
    presses on its own; a press anywhere else still opens the title. Inside :where(), so a part's own position and
-   layer win */
+   layer win. A project's `all: unset` on a button wipes both: will-change keeps it above the link that comes before
+   it (as in ui.css) */
 :where(
   .ui-card
     :is(
@@ -269,6 +275,7 @@
 ) {
   position: relative;
   z-index: 1;
+  will-change: position !important;
 }
 .ui-card__meta {
   font-size: var(--type-label);
@@ -281,6 +288,24 @@
   right: var(--space-2);
   z-index: 1;
   display: flex;
+}
+/* in a horizontal card what ends it takes its own width, so the title is cut before it, not under it. A button stays
+   in the top corner. An icon alone says that the card opens: it stands beside the words, in the middle of the card's
+   height, in the third grey, and a press on it is a press on the card */
+.ui-card:not([data-layout='vertical']) > .ui-card__action {
+  position: relative;
+  top: auto;
+  right: auto;
+  flex: none;
+  align-self: flex-start;
+  margin: var(--space-2) var(--space-2) 0 calc(-1 * var(--space-2));
+}
+.ui-card:not([data-layout='vertical']) > .ui-card__action:has(> .ui-icon:only-child) {
+  z-index: auto;
+  align-self: center;
+  margin: 0 var(--space-4) 0 calc(-1 * var(--space-1));
+  color: var(--color-ink-3);
+  pointer-events: none;
 }
 /* the action corner holds a button part; an icon button there keeps the card's quiet look */
 .ui-card__action > .ui-button {

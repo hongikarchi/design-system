@@ -169,30 +169,37 @@
    ],
    "variants": [
     {
-     "figma": "Layout=Horizontal, State=Default",
+     "figma": "Layout=Horizontal, State=Default, Title lines=One",
      "changed": {},
-     "html": "<article class=\"ui-card\" data-layout=\"horizontal\" data-state=\"default\"><span class=\"ui-card__pic\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><span class=\"ui-card__body\"><a href=\"#\" class=\"ui-card__title\">1층 평면도</a><span class=\"ui-card__meta\">A-101 / 1:200</span></span><span class=\"ui-card__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-icon=\"only\" data-state=\"default\" aria-label=\"담아 두기\" aria-pressed=\"false\" data-toggle><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/></svg></button></span></article>"
+     "html": "<article class=\"ui-card\" data-layout=\"horizontal\" data-state=\"default\" data-title-lines=\"one\"><span class=\"ui-card__pic\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><span class=\"ui-card__body\"><a href=\"#\" class=\"ui-card__title\">1층 평면도</a><span class=\"ui-card__meta\">A-101 / 1:200</span></span><span class=\"ui-card__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-icon=\"only\" data-state=\"default\" aria-label=\"담아 두기\" aria-pressed=\"false\" data-toggle><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/></svg></button></span></article>"
     },
     {
-     "figma": "Layout=Vertical, State=Default",
+     "figma": "Layout=Vertical, State=Default, Title lines=One",
      "changed": {
       "layout": "vertical"
      },
-     "html": "<article class=\"ui-card\" data-layout=\"vertical\" data-state=\"default\"><span class=\"ui-card__pic\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><span class=\"ui-card__body\"><a href=\"#\" class=\"ui-card__title\">1층 평면도</a><span class=\"ui-card__meta\">A-101 / 1:200</span></span><span class=\"ui-card__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-icon=\"only\" data-state=\"default\" aria-label=\"담아 두기\" aria-pressed=\"false\" data-toggle><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/></svg></button></span></article>"
+     "html": "<article class=\"ui-card\" data-layout=\"vertical\" data-state=\"default\" data-title-lines=\"one\"><span class=\"ui-card__pic\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><span class=\"ui-card__body\"><a href=\"#\" class=\"ui-card__title\">1층 평면도</a><span class=\"ui-card__meta\">A-101 / 1:200</span></span><span class=\"ui-card__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-icon=\"only\" data-state=\"default\" aria-label=\"담아 두기\" aria-pressed=\"false\" data-toggle><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/></svg></button></span></article>"
     },
     {
-     "figma": "Layout=Horizontal, State=Hover",
+     "figma": "Layout=Horizontal, State=Hover, Title lines=One",
      "changed": {
       "state": "hover"
      },
-     "html": "<article class=\"ui-card\" data-layout=\"horizontal\" data-state=\"hover\"><span class=\"ui-card__pic\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><span class=\"ui-card__body\"><a href=\"#\" class=\"ui-card__title\">1층 평면도</a><span class=\"ui-card__meta\">A-101 / 1:200</span></span><span class=\"ui-card__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-icon=\"only\" data-state=\"default\" aria-label=\"담아 두기\" aria-pressed=\"false\" data-toggle><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/></svg></button></span></article>"
+     "html": "<article class=\"ui-card\" data-layout=\"horizontal\" data-state=\"hover\" data-title-lines=\"one\"><span class=\"ui-card__pic\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><span class=\"ui-card__body\"><a href=\"#\" class=\"ui-card__title\">1층 평면도</a><span class=\"ui-card__meta\">A-101 / 1:200</span></span><span class=\"ui-card__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-icon=\"only\" data-state=\"default\" aria-label=\"담아 두기\" aria-pressed=\"false\" data-toggle><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/></svg></button></span></article>"
     },
     {
-     "figma": "Layout=Horizontal, State=Selected",
+     "figma": "Layout=Horizontal, State=Selected, Title lines=One",
      "changed": {
       "state": "selected"
      },
-     "html": "<article class=\"ui-card\" data-layout=\"horizontal\" data-state=\"selected\"><span class=\"ui-card__pic\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><span class=\"ui-card__body\"><a href=\"#\" class=\"ui-card__title\">1층 평면도</a><span class=\"ui-card__meta\">A-101 / 1:200</span></span><span class=\"ui-card__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-icon=\"only\" data-state=\"default\" aria-label=\"담아 두기\" aria-pressed=\"false\" data-toggle><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/></svg></button></span></article>"
+     "html": "<article class=\"ui-card\" data-layout=\"horizontal\" data-state=\"selected\" data-title-lines=\"one\"><span class=\"ui-card__pic\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><span class=\"ui-card__body\"><a href=\"#\" class=\"ui-card__title\">1층 평면도</a><span class=\"ui-card__meta\">A-101 / 1:200</span></span><span class=\"ui-card__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-icon=\"only\" data-state=\"default\" aria-label=\"담아 두기\" aria-pressed=\"false\" data-toggle><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/></svg></button></span></article>"
+    },
+    {
+     "figma": "Layout=Horizontal, State=Default, Title lines=All",
+     "changed": {
+      "title-lines": "all"
+     },
+     "html": "<article class=\"ui-card\" data-layout=\"horizontal\" data-state=\"default\" data-title-lines=\"all\"><span class=\"ui-card__pic\"><svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg></span><span class=\"ui-card__body\"><a href=\"#\" class=\"ui-card__title\">1층 평면도와 천장 평면도, 방화 구획과 피난 거리를 함께 적은 도면</a><span class=\"ui-card__meta\">A-101 / 1:200</span></span><span class=\"ui-card__action\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-icon=\"only\" data-state=\"default\" aria-label=\"담아 두기\" aria-pressed=\"false\" data-toggle><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/></svg></button></span></article>"
     }
    ]
   },
