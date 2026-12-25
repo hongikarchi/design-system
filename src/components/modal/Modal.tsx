@@ -12,6 +12,7 @@ import { aboveKeyboard } from '../../lib/ui/above-keyboard';
 import { Button } from '../button/Button';
 import { FOCUSABLE, keepsKeys, tabGoesRound } from '../../lib/ui/dialog-tab';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
+import { showRefused } from '../../lib/ui/refused-field';
 
 /** 모달 (Modal): holds the screen back for one task. Registry: `modal` in src/lib/ui/topics/feedback.ts.
     Open is the caller's state: `open` shows it, `onClose` is called by the close button, the scrim and Escape.
@@ -53,9 +54,11 @@ export function Modal({
     );
     (first ?? box.current).focus();
     const down = aboveKeyboard(box.current);
+    const done = showRefused(box.current);
     return () => {
       end();
       down();
+      done();
       back?.focus?.();
     };
   }, [open]);

@@ -265,6 +265,8 @@ Focus is drawn once in `ui.css` for `:focus-visible` and `[data-state="focus"]`.
   specimen is the same classes on a `<div data-static>`. While a phone's keyboard is up, it, `BottomSheet`,
   `Modal` and `AlertDialog` stand in what is still seen (`above-keyboard.ts`); one opened with `showModal()` does not.
   A menu, a date list or a popover open in one of them goes along with the control that opened it (`beside-opener.ts`).
+  A save refused in it, `BottomSheet` or `Modal` brings the first `aria-invalid="true"` field and its message into view
+  (`refused-field.ts`); a page that sets no `aria-invalid`, or has neither a foot (`…__foot`) nor a `<form>`, does so itself.
 - A sample whose subject is movement sits inside `[data-demo-motion]`; it replays when pressed and
   does not loop forever.
 

@@ -21,6 +21,9 @@
 //     is still seen, with their foot and the field typed in; two fingers, a hardware keyboard and a page's own code for
 //     it do not move them, closed they listen to nothing (#432). The keyboard is played: a computer's browser has none.
 //     With a form around the body and the foot only the body scrolls (#433)
+//   bottom-sheet, drawer and modal: after a save that is refused, at once or a moment later, the first refused field is
+//     seen with its label and its message, with the keyboard up too; a page that scrolls or moves the focus by itself,
+//     and a person who has gone on, are not moved a second time (#458)
 //   the same four, under a real finger: the second press of a double press on what closes one does not reach the page
 //     under it, also when the answer closes it a moment later; every other place reacts at once, and so does the same one
 //     a moment later or after Escape (#461). A mouse press closes one only when it begins and ends on the backdrop (#463)
@@ -265,7 +268,11 @@ const scenes = {
   'React modal': (p) => <Modal header="새 도면" footer={answers} {...p}>{fields[0]}</Modal>,
   'React alert dialog': (p) => <AlertDialog title="새 도면" actions={answers} {...p}><input className="ui-input" /></AlertDialog>,
 };
-const hung = { 'popover in a sheet': sheet('content', answers, <>{fields}<Hung />{fields}</>) };
+const others = {
+  'popover in a sheet': sheet('content', answers, <>{fields}<Hung />{fields}</>),
+  'React modal, long': (p) => <Modal header="새 도면" footer={answers} {...p}>{fields}</Modal>,
+  'React modal l, long': (p) => <Modal size="l" header="새 도면" footer={answers} {...p}>{fields}</Modal>,
+};
 let root;
 function Scene({ of: Part }) {
   const [open, setOpen] = useState(true);
@@ -309,7 +316,7 @@ window.show = (name) => {
   window.gone?.();
   window.saved = false;
   const host = document.querySelector('#app');
-  const scene = scenes[name] ?? hung[name];
+  const scene = scenes[name] ?? others[name];
   if (scene) {
     root = createRoot(host);
     flushSync(() => root.render(<Scene of={scene} />));
@@ -1110,6 +1117,128 @@ for (const first of [true, false]) {
   );
   await phone.evaluate('gone()');
   await see();
+}
+
+/* a save that is refused: the page marks a field and writes why under it, at once or when its server has answered (#458) */
+const refused = async (id: string, from: 'first' | 'last') => {
+  await phone.evaluate(`show(${JSON.stringify(id)})`);
+  await phone.waitForTimeout(400); // sooner than that, the button of the layer before is pressed twice in haste (#461)
+  await settled(phone);
+  await into(from);
+};
+/** What the page does at the next press of the button, or when the form is sent; `refuse(nth)` is its answer. */
+const answer = (js: string, on = 'click') =>
+  phone.evaluate(`{
+    const all = [...document.querySelectorAll('.ui-layer input')];
+    const refuse = (nth) => {
+      const label = all[nth].closest('label');
+      label.dataset.refused = '';
+      label.insertAdjacentHTML('afterend', '<p id="why">이미 있는 이름입니다</p>');
+      all[nth].setAttribute('aria-describedby', 'why');
+      all[nth].ariaInvalid = 'true';
+    };
+    document.querySelector('.ui-layer ${on === 'click' ? '[data-save]' : 'form'}').addEventListener('${on}', (e) => {
+      e.preventDefault();
+      ${js}
+    }, { once: true });
+  }`);
+const save = () => phone.locator('.ui-layer [data-save]').click();
+const told = async (what: string) => {
+  await ok(seen('[data-refused] .ui-label'), `${what}: the field's label is seen (#458)`);
+  await ok(seen('[data-refused] input'), `${what}: the field too`);
+  await ok(seen('#why'), `${what}: and why`);
+};
+for (const id of [
+  'React sheet, footer',
+  'React sheet, form',
+  'React modal, long',
+  'React modal l, long',
+  'sheet, form, parts of the drawer',
+  'drawer',
+])
+  for (const typing of [false, true]) {
+    const what = `${id}, refused${typing ? ', the keyboard up' : ''}`;
+    await refused(id, 'last');
+    if (typing) await see(up);
+    await answer('refuse(2);');
+    await save();
+    await told(`${what}, above`);
+    await ok(
+      () => phone.evaluate("!document.activeElement.matches('[aria-invalid]')"),
+      `${what}: the focus is not moved`,
+    );
+    await phone.evaluate('gone()');
+    await see();
+    if (id === 'React modal, long') continue; // its button is under the fields
+    await refused(id, 'first');
+    if (typing) await see(up);
+    await answer('setTimeout(() => refuse(25), 300);');
+    await save();
+    await told(`${what}, below, a moment later`);
+    await phone.evaluate('gone()');
+    await see();
+  }
+for (const id of ['React sheet, form', 'sheet, form']) {
+  const away = async () => {
+    await phone.waitForTimeout(700); // a scroll of the part's own would have come by then
+    return !(await seen('[data-refused] input')());
+  };
+  // the marks of the save before are still there, with the sheet at its end: one taken off draws the scroll back
+  for (const [when, js] of [
+    ['one of two marks goes', 'refuse(2); old.remove();'],
+    [
+      'the old mark goes, the new one comes later',
+      'old.remove(); setTimeout(() => refuse(2), 300);',
+    ],
+  ] as const) {
+    await refused(id, 'last');
+    await phone.evaluate(`{
+      const field = document.querySelectorAll('.ui-layer input')[20];
+      field.ariaInvalid = 'true';
+      window.old = Object.assign(document.createElement('p'), { textContent: '비어 있습니다', style: 'height: 60px' });
+      field.closest('label').after(old);
+      old.closest('.ui-bottom-sheet__body').scrollTop = 9999;
+    }`);
+    await settled(phone);
+    await answer(`all[20].ariaInvalid = null; ${js}`);
+    await save();
+    await told(`${id}, ${when}`);
+  }
+  await refused(id, 'last');
+  await answer('refuse(2);', 'submit');
+  await phone.evaluate("document.querySelector('.ui-layer form').requestSubmit()");
+  await told(`${id}, sent without the button`);
+  await phone.emulateMedia({ reducedMotion: 'reduce' });
+  await refused(id, 'last');
+  await answer(`refuse(2);
+    const frames = (n) => n ? requestAnimationFrame(() => frames(n - 1)) : (window.at = all[2].getBoundingClientRect().top);
+    frames(6);`);
+  await save();
+  await told(`${id}, reduced motion`);
+  await ok(
+    () =>
+      phone.evaluate(
+        "at === document.querySelector('[data-refused] input').getBoundingClientRect().top",
+      ),
+    `${id}, reduced motion: at once`,
+  );
+  await phone.emulateMedia({ reducedMotion: 'no-preference' });
+  for (const [who, js] of [
+    ['scrolls', "all[12].scrollIntoView({ block: 'start' });"],
+    ['scrolls slowly', "all[12].scrollIntoView({ block: 'start', behavior: 'smooth' });"],
+    ['moves the focus', 'all[27].focus({ preventScroll: true });'],
+  ] as const) {
+    await refused(id, 'last');
+    await answer(`refuse(2); ${js}`);
+    await save();
+    await ok(away, `${id}, a page that ${who} by itself: the part does not move it again (#458)`);
+  }
+  await refused(id, 'last');
+  await answer('setTimeout(() => refuse(2), 300);');
+  await save();
+  await phone.locator('.ui-layer input').last().click();
+  await ok(away, `${id}, a person who has gone on is not moved (#458)`);
+  await phone.evaluate('gone()');
 }
 
 /* a layer over a page, 390 x 844, under a finger or a mouse */

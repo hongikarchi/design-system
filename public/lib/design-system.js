@@ -353,7 +353,7 @@
 			}
 			if (box.style.cssText === stood) return;
 			for (const t of transitions$1(box)) if (!running.includes(t)) t.finish();
-			if (rose) show(field, box);
+			if (rose) show$1(field, box);
 			document.dispatchEvent(new Event(MOVED));
 		};
 		const moved = () => box.isConnected ? place() : end();
@@ -374,12 +374,118 @@
 	/** What is left between the field and an edge, in px: its focus band is seen too. */
 	var ROOM = 8;
 	/** Scrolls what scrolls in the layer until the field is seen, and nothing outside it, as scrollIntoView would. */
-	function show(field, box) {
+	function show$1(field, box) {
 		for (let el = field.parentElement; el && box.contains(el); el = el.parentElement) {
 			const [it, room] = [field.getBoundingClientRect(), el.getBoundingClientRect()];
 			const under = Math.max(it.bottom + ROOM - room.bottom, 0);
 			el.scrollTop += Math.min(it.top - ROOM - room.top, under);
 		}
+	}
+	// src/lib/ui/refused-field.ts
+	/** How long an answer from a server is waited for, in ms. */
+	var WAIT = 1e4;
+	/** What is left between the field and an edge, in px. */
+	var EDGE$1 = 8;
+	var refusedIn = (layer) => [...layer.querySelectorAll("[aria-invalid=\"true\"]")].find((field) => field.getClientRects().length);
+	/** What scrolls around the field, no further out than the layer. */
+	var scrollerOf = (field, layer) => {
+		for (let el = field.parentElement; el && layer.contains(el); el = el.parentElement) if (el.scrollHeight > el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY)) return el;
+	};
+	/** From the top of the label to the end of the message, wherever the two stand. */
+	var placeOf = (field) => {
+		const told = ["aria-describedby", "aria-errormessage"].flatMap((name) => field.getAttribute(name)?.split(/\s+/) ?? []).map((id) => document.getElementById(id));
+		const rects = [
+			field,
+			field.closest("label, [role=\"group\"], [data-state=\"error\"]"),
+			...field.labels ?? [],
+			...told
+		].filter((el) => el?.getClientRects().length).map((el) => el.getBoundingClientRect());
+		return {
+			top: Math.min(...rects.map((rect) => rect.top)),
+			bottom: Math.max(...rects.map((rect) => rect.bottom))
+		};
+	};
+	var show = (field, layer) => {
+		const el = scrollerOf(field, layer);
+		if (!el) return;
+		const room = el.getBoundingClientRect();
+		let place = placeOf(field);
+		if (place.bottom - place.top > room.height - 16) place = field.getBoundingClientRect();
+		const under = Math.max(place.bottom + EDGE$1 - room.bottom, 0);
+		el.scrollBy({
+			top: Math.min(place.top - EDGE$1 - room.top, under),
+			behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
+		});
+	};
+	/** Four frames on: the message is laid out, and a scroll or a focus of the page's own has been told. */
+	var later = (done, frames = 4) => requestAnimationFrame(() => frames > 1 ? later(done, frames - 1) : done());
+	/** Once per opened layer. Returns what ends it. */
+	function showRefused(layer) {
+		let end = () => {};
+		const arm = () => {
+			end();
+			const armed = new AbortController();
+			const { signal } = armed;
+			const from = document.activeElement;
+			const stood = new Map([layer, ...layer.querySelectorAll("*")].filter((el) => el.scrollTop).map((el) => [el, el.scrollTop]));
+			for (const el of stood.keys()) el.style.setProperty("overflow-anchor", "none");
+			let looking = false;
+			const look = () => {
+				if (looking || !refusedIn(layer)) return;
+				looking = true;
+				later(() => {
+					if (signal.aborted) return;
+					looking = false;
+					const field = refusedIn(layer);
+					if (!field || layer.matches(".is-closing")) return;
+					end();
+					show(field, layer);
+				});
+			};
+			const scrolled = (e) => {
+				const el = e.target;
+				const nobody = el.scrollTop === (stood.get(el) ?? 0) || el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+				if (looking && !nobody) end();
+			};
+			const seen = new MutationObserver(look);
+			const timer = setTimeout(() => end(), WAIT);
+			end = () => {
+				armed.abort();
+				seen.disconnect();
+				clearTimeout(timer);
+				for (const el of stood.keys()) el.style.removeProperty("overflow-anchor");
+			};
+			seen.observe(layer, {
+				subtree: true,
+				childList: true,
+				attributeFilter: ["aria-invalid"]
+			});
+			for (const next of [
+				"pointerdown",
+				"wheel",
+				"keydown",
+				"input"
+			]) layer.addEventListener(next, end, {
+				signal,
+				capture: true
+			});
+			layer.addEventListener("scroll", scrolled, {
+				signal,
+				capture: true
+			});
+			layer.addEventListener("focusin", (e) => e.target !== from && end(), { signal });
+			look();
+		};
+		const pressed = (e) => {
+			if (e.type === "submit" || e.target.closest("[class*=\"__foot\"] button")) arm();
+		};
+		layer.addEventListener("click", pressed, true);
+		layer.addEventListener("submit", pressed, true);
+		return () => {
+			layer.removeEventListener("click", pressed, true);
+			layer.removeEventListener("submit", pressed, true);
+			end();
+		};
 	}
 	// src/lib/ui/second-press.ts
 	/** The longest between two presses that are one double press, in ms. Android takes 300, a computer 500. */
@@ -500,6 +606,7 @@
 		d.classList.remove("is-closing");
 		d.showModal();
 		on$33(d, "close", aboveKeyboard(d), { once: true });
+		on$33(d, "close", showRefused(d), { once: true });
 	};
 	UI.close = (d) => {
 		if (!d || !d.open || d.classList.contains("is-closing")) return;

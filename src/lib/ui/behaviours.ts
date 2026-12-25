@@ -2,6 +2,7 @@
    dialogs, toasts and snackbars; the shared parts menu, tabs, radios and pick, and the attribute data-toggle.
    It adds to UI (ui.ts) and listens on the document once, when it loads. */
 import { aboveKeyboard } from './above-keyboard';
+import { showRefused } from './refused-field';
 import { holdSecondPress } from './second-press';
 import { UI, $, $$, on, type El, type FloatApi } from './ui';
 
@@ -94,6 +95,7 @@ UI.open = (d) => {
   d.classList.remove('is-closing');
   d.showModal();
   on(d, 'close', aboveKeyboard(d), { once: true });
+  on(d, 'close', showRefused(d), { once: true });
 };
 UI.close = (d) => {
   if (!d || !d.open || d.classList.contains('is-closing')) return;
