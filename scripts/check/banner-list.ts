@@ -13,6 +13,7 @@
 //   number-field: with no script, the digits stop before a unit of several letters that is given 1em a letter (#431)
 //   inline-error: the button stands a gap after the words, and under them where the line is too narrow; under a finger
 //     it takes no press from the field above it (#437)
+//   card: a chosen one that has a picture draws its whole edge over the picture (#424)
 //   node scripts/check/banner-list.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -343,6 +344,17 @@ const taken = await touch.evaluate<string>(`(() => {
 await ok(
   taken === 'ui-input, ui-inline-error__action',
   `inline-error, under a finger: the field above the button, then the button's area: ${taken}`,
+);
+
+/* how parts of the basics lie in a plain page */
+const chosen = await pg.evaluate<string[]>(`(() => {
+  put(UI.items.get('card').render({ layout: 'horizontal', state: 'selected' }));
+  const card = document.querySelector('.ui-card'), over = getComputedStyle(card, '::after');
+  return [getComputedStyle(card).boxShadow, over.boxShadow, over.inset, over.pointerEvents];
+})()`);
+await ok(
+  chosen[0] !== 'none' && chosen[1] === chosen[0] && chosen[2] === '0px' && chosen[3] === 'none',
+  `card, chosen, with a picture: its inner hairline lies over the picture too: ${chosen}`,
 );
 
 await b.close();
