@@ -303,10 +303,12 @@ writes this file ("테마 파일로 받기"). Figma variables come from `scripts
 | A part the project wants different | first a theme value; if that is not enough, `ui/project/overrides.js` and `.css`                                                                                                                                                                   | The override replaces that one entry and nothing else (below).                        |
 
 Under a finger a control with a `ui-` class, a project's own `ui-<project>-<name>` included, gets an unseen press area of
-`--size-hit-touch` (`ui.css`, "touch"). The area stays on the control whatever the project's CSS does to it, `all: unset`
-and `position: static` included. A project's own control without such a class gets none, wherever it stands: give it the
-size of a finger, use `ui-button`, or name it as a part. Up to 0.15.0 it got one inside any part of the system, and with
-`all: unset` that one covered the whole screen (issue #422).
+`--size-hit-touch` on its `::after`, which a project therefore leaves free. The area stays on the control under
+`all: unset` and `position: static`, not under `all: unset !important` or `display: contents`; there is none in running
+text and in the parts the touch block of `ui.css` leaves out. Where a link's own `::after` has to cover its card, or a
+badge or an open panel inside a control has to lie over what is outside it, give that control
+`will-change: auto !important`. A project's own control without such a class gets none, wherever it stands: give it the size of a
+finger, use `ui-button`, or name it as a part.
 
 What a project must not fork: the browser build and any file of `src/lib/ui/` (`ui.ts`, `ui.css`, the
 topics), and the role names of `tokens.semantic.css`. Renaming a role or an id breaks the link to

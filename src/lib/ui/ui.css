@@ -444,13 +444,12 @@ button.demo-mini:hover {
    the box they stand right in. Standing anywhere inside a part is not enough: a project's whole screen stands inside
    the app frame, and a project's own control without such a class gets no area (docs/ui.md, "Using it in a project").
    Where the area stands: an ::after is placed by the nearest box that holds what is placed in it, and that has to be
-   the control, or the area lies over a whole screen and takes its taps (issue #422). position: relative makes it so, and
-   gives way to a part's or a project's own position; `all: unset` or `position: static` takes it away. So
-   `will-change: position` holds the area as well, whatever the position is: it moves nothing, and as an !important in a
-   layer it stands above a project's rules, `all: unset !important` included. It makes the control a stacking context: a
-   z-index inside the control counts only there. Safari does not take it from a link that runs in a line of text; there
-   --_lid shuts the area of a link (its bottom goes past its top) in any box more than 2px higher than a finger. A link
-   that is itself that high needs none, unless it is narrower than a finger: give that one its width.
+   the control, or the area lies over a whole screen and takes its taps (issue #422). `will-change: position` makes it so
+   whatever the control's position is; it moves nothing, but a z-index inside the control counts only there. Safari
+   ignores it on anything inline: position: relative holds the area there, until a project's `all: unset` or
+   `position: static` takes that away, and then --_lid shuts it (its bottom goes past its top) in any box more than 2px
+   higher than a finger. A control that is itself that high needs none, unless it is narrower than a finger: give that
+   one its width. Two things of a project's still send the area away: `all: unset !important` and `display: contents`.
    Left out:
    - links whose ::after already covers their card (card, product card), and controls with a mark placed against an
      outer box (checkout steps, a markdown task's tick), which a relative position would move; links in
@@ -462,137 +461,135 @@ button.demo-mini:hover {
      look decided apart (issue #191; scripts/check/touch-targets.ts, WAITING).
    scripts/check/touch-targets.ts measures it at phone width, steals and a project's own CSS included. */
 @media (pointer: coarse) {
-  @layer ui-touch {
-    :where(
-      :is(
-          button,
-          a[href],
-          summary,
-          label:has(> input[type='checkbox'], > input[type='radio']),
-          [role='button'],
-          [role='tab'],
-          [role='radio'],
-          [role='option'],
-          [role='menuitem'],
-          [role='menuitemradio'],
-          [role='switch'],
-          [role='checkbox']
-        ):is(
-          [class^='ui-'],
-          [class*=' ui-'],
-          :is(
-              .ui-active-indicator,
-              .ui-breadcrumb li,
-              .ui-breadcrumb__more,
-              .ui-coupon-field__applied,
-              .ui-file-attachment__chip,
-              .ui-file-upload__file,
-              .ui-mega-menu__col,
-              .ui-order-confirmation__no,
-              .ui-permission-priming__system span,
-              .ui-prompt-input__target,
-              .ui-search-scope__tabs,
-              .ui-segmented-control,
-              .ui-sneak-into-basket__sneak,
-              .ui-switch,
-              .ui-thinking-indicator,
-              .ui-top-tabs__list
-            )
-            > *
-        ):not(
-          :disabled,
-          [aria-disabled='true'],
-          .ui-card__title,
-          .ui-product-card__name,
-          .ui-checkout-steps__step,
-          :is(p, .ui-text, .ui-markdown-view) a[href],
-          .ui-markdown-view label,
-          .ui-checkbox,
-          .ui-radio,
-          .ui-switch,
-          .ui-opt,
-          .ui-list__row,
-          .ui-gnb__item,
-          .ui-kebab,
-          .ui-payment-method,
-          .ui-hotspot__dot,
-          .ui-forgot-password-link,
-          .ui-accordion *,
-          .ui-recent-searches *,
-          .ui-month-picker *,
-          .ui-inline-calendar *,
-          .ui-month-view__day,
-          .ui-week-strip *,
-          .ui-wheel-picker *,
-          .ui-page-dots *,
-          .ui-pagination *,
-          .ui-list-view *,
-          .ui-kanban-board *,
-          .ui-tree-view *,
-          .ui-grouped-list *,
-          .ui-checklist *,
-          .ui-star-rating *,
-          .ui-nps-scale *,
-          .ui-thumbs-rating *,
-          .ui-emoji-reactions *,
-          .ui-rating-distribution *,
-          .ui-access-level *,
-          .ui-git-graph *,
-          .ui-spacing-scale *,
-          .ui-terms-consent *,
-          .ui-regenerate *,
-          .ui-response-feedback *,
-          .ui-number-stepper *,
-          .ui-cart-item *,
-          .ui-utility-nav *,
-          .ui-sub-navigation *,
-          .ui-gauge *,
-          .ui-status-count,
-          .ui-personalization *,
-          .ui-tap *,
-          .ui-text-decoration *,
-          .ui-text-align *,
-          .ui-edge-swipe *,
-          .ui-fitts-law *,
-          .ui-table :is(th, td) *,
-          .ui-search-bar__clear,
-          .ui-password-field__toggle,
-          .ui-color-picker__swatch,
-          .ui-chip__remove,
-          .ui-suggested-searches *
-        )
-    ),
-    :where(
-      .ui-table:not(
-          :has(
-            :is(tbody, tfoot)
-              :is(
-                button,
-                a[href],
-                input,
-                select,
-                textarea,
-                summary,
-                label,
-                [role='button'],
-                [role='tab'],
-                [role='radio'],
-                [role='option'],
-                [role='menuitem'],
-                [role='menuitemradio'],
-                [role='switch'],
-                [role='checkbox'],
-                [tabindex]:not([tabindex='-1'])
-              )
+  :where(
+    :is(
+        button,
+        a[href],
+        summary,
+        label:has(> input[type='checkbox'], > input[type='radio']),
+        [role='button'],
+        [role='tab'],
+        [role='radio'],
+        [role='option'],
+        [role='menuitem'],
+        [role='menuitemradio'],
+        [role='switch'],
+        [role='checkbox']
+      ):is(
+        [class^='ui-'],
+        [class*=' ui-'],
+        :is(
+            .ui-active-indicator,
+            .ui-breadcrumb li,
+            .ui-breadcrumb__more,
+            .ui-coupon-field__applied,
+            .ui-file-attachment__chip,
+            .ui-file-upload__file,
+            .ui-mega-menu__col,
+            .ui-order-confirmation__no,
+            .ui-permission-priming__system span,
+            .ui-prompt-input__target,
+            .ui-search-scope__tabs,
+            .ui-segmented-control,
+            .ui-sneak-into-basket__sneak,
+            .ui-switch,
+            .ui-thinking-indicator,
+            .ui-top-tabs__list
           )
+          > *
+      ):not(
+        :disabled,
+        [aria-disabled='true'],
+        .ui-card__title,
+        .ui-product-card__name,
+        .ui-checkout-steps__step,
+        :is(p, .ui-text, .ui-markdown-view) a[href],
+        .ui-markdown-view label,
+        .ui-checkbox,
+        .ui-radio,
+        .ui-switch,
+        .ui-opt,
+        .ui-list__row,
+        .ui-gnb__item,
+        .ui-kebab,
+        .ui-payment-method,
+        .ui-hotspot__dot,
+        .ui-forgot-password-link,
+        .ui-accordion *,
+        .ui-recent-searches *,
+        .ui-month-picker *,
+        .ui-inline-calendar *,
+        .ui-month-view__day,
+        .ui-week-strip *,
+        .ui-wheel-picker *,
+        .ui-page-dots *,
+        .ui-pagination *,
+        .ui-list-view *,
+        .ui-kanban-board *,
+        .ui-tree-view *,
+        .ui-grouped-list *,
+        .ui-checklist *,
+        .ui-star-rating *,
+        .ui-nps-scale *,
+        .ui-thumbs-rating *,
+        .ui-emoji-reactions *,
+        .ui-rating-distribution *,
+        .ui-access-level *,
+        .ui-git-graph *,
+        .ui-spacing-scale *,
+        .ui-terms-consent *,
+        .ui-regenerate *,
+        .ui-response-feedback *,
+        .ui-number-stepper *,
+        .ui-cart-item *,
+        .ui-utility-nav *,
+        .ui-sub-navigation *,
+        .ui-gauge *,
+        .ui-status-count,
+        .ui-personalization *,
+        .ui-tap *,
+        .ui-text-decoration *,
+        .ui-text-align *,
+        .ui-edge-swipe *,
+        .ui-fitts-law *,
+        .ui-table :is(th, td) *,
+        .ui-search-bar__clear,
+        .ui-password-field__toggle,
+        .ui-color-picker__swatch,
+        .ui-chip__remove,
+        .ui-suggested-searches *
+      )
+  ),
+  :where(
+    .ui-table:not(
+        :has(
+          :is(tbody, tfoot)
+            :is(
+              button,
+              a[href],
+              input,
+              select,
+              textarea,
+              summary,
+              label,
+              [role='button'],
+              [role='tab'],
+              [role='radio'],
+              [role='option'],
+              [role='menuitem'],
+              [role='menuitemradio'],
+              [role='switch'],
+              [role='checkbox'],
+              [tabindex]:not([tabindex='-1'])
+            )
         )
-        thead
-        th
-        button:not(:disabled, [aria-disabled='true'])
-    ) {
-      position: relative;
-      will-change: position !important;
-    }
+      )
+      thead
+      th
+      button:not(:disabled, [aria-disabled='true'])
+  ) {
+    position: relative;
+    will-change: position !important;
   }
   :where(
     :is(
@@ -703,8 +700,12 @@ button.demo-mini:hover {
     position: absolute;
     inset: var(--_out) var(--_out) max(var(--_out), var(--_lid, var(--_out))) var(--_out);
   }
-  :where(a, summary, [role='button']) {
+  :where(a, summary, label, [role]) {
     --_lid: calc((100% - var(--size-hit-touch) - 0.125rem) * 99);
+  }
+  /* a button is never inline, and would inherit it from a dialog or a tab list */
+  :where(button) {
+    --_lid: initial;
   }
 }
 
