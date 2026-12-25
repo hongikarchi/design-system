@@ -580,15 +580,7 @@ export const basics: Topic = {
       },
       parts: { 칸: 'tile' },
       slots: { children: 'tile' },
-      tokens: [
-        'color/surface',
-        'color/line',
-        'type/small',
-        'space/2',
-        'space/3',
-        'radius/m',
-        'line/hair',
-      ],
+      tokens: ['color/surface', 'color/line', 'space/3', 'radius/m', 'line/hair'],
       wide: true,
       render: (p) => statRow(p),
       /* the cell shows a piece: the strip of three figures */
@@ -1052,7 +1044,6 @@ export const basics: Topic = {
       slots: { children: 'label', props: ['count'] },
       tokens: [
         'color/surface',
-        'color/ground-2',
         'color/hover',
         'color/press',
         'color/ink',
