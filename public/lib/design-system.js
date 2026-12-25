@@ -919,6 +919,15 @@
 		if (start < 0) frame.scrollLeft += start;
 		else if (end > 0) frame.scrollLeft += Math.min(start, end);
 	}
+	// src/lib/ui/sticky-head.ts
+	/** Watches one head (the group's h3, the table's thead); what it returns lets go of it. Written as a React ref, which
+	may be given null. */
+	function wireStickyHead(head) {
+		if (!head || typeof ResizeObserver === "undefined") return () => {};
+		const sized = new ResizeObserver(([now]) => head.closest(".ui-grouped-list__group, .ui-table-wrap")?.style.setProperty("--_sticky-head", `${now.contentRect.height}px`));
+		sized.observe(head);
+		return () => sized.disconnect();
+	}
 	// src/lib/ui/topics/basics.ts
 	var { icon: icon$31, attrs: attrs$29, pic: pic$10, $: $$31, $$: $$$30, on: on$32 } = UI;
 	var button = (p = {}) => {
@@ -1765,7 +1774,7 @@
 					"줄을 눌러 그 줄의 것을 열 수 있으면 줄 이름을 링크나 버튼으로 두어 키보드로도 열게 한다.",
 					"줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다.",
 					"의견이나 비고처럼 긴 글이 드는 칸은 줄을 바꾸는 칸(data-wrap)으로 둔다. 글이 끝까지 보이고 표가 옆으로 밀리지 않는다. 이름, 날짜, 수처럼 짧은 칸은 한 줄로 둔다.",
-					"화면보다 긴 표는 열 제목이 위에 남게 한다. 화면이 스크롤되면 아래로 스크롤을 화면(scroll=page)으로 두고, 표가 스스로 스크롤되면 틀에 높이를 준다. Safari와 Firefox는 옆으로도 밀리는 표의 제목을 화면 위에 남기지 못하니, 그런 표는 틀에 높이를 준다.",
+					"화면보다 긴 표는 열 제목이 위에 남게 한다. 화면이 스크롤되면 아래로 스크롤을 화면(scroll=page)으로 두고, 표가 스스로 스크롤되면 틀에 높이를 준다. Safari와 Firefox, 예전 Chrome과 Edge는 옆으로도 밀리는 표의 제목을 화면 위에 남기지 못하니, 그런 표는 틀에 높이를 준다.",
 					"휴대폰처럼 좁아 옆으로 밀리는 표는 첫 열(줄 이름)을 고정한다. 옆으로 더 있는 쪽 끝에는 표시가 선다.",
 					"고정한 줄 이름이 잘리거나 여러 줄로 접히면 이름 칸을 가장 긴 이름만큼(name-width=longest) 넓힌다. 표 틀의 절반까지만 넓어져 나머지 열을 읽을 자리가 남는다. 이때 표는 너비가 정해진 자리에 둔다. 내용만큼 줄어드는 상자에서는 너비가 없어져 보이지 않는다.",
 					"빽빽한 표(density=compact)의 줄에 두는 버튼은 PC에서는 테두리를 지키고 줄보다 낮아 위아래가 닿지 않는다. 휴대폰에서는 테두리 없이 글자와 아이콘만 두고 줄을 44로 높인다."
@@ -2520,6 +2529,7 @@
 		};
 		on$32(el, "scroll", read, { passive: true });
 		on$32(el, "focusin", (e) => clearNames(el, e.target));
+		wireStickyHead($$31("thead", el));
 		if (typeof ResizeObserver !== "undefined") {
 			const seen = new ResizeObserver(read);
 			seen.observe(el);
@@ -12168,14 +12178,6 @@
 			set(false);
 		});
 	});
-	// src/lib/ui/sticky-head.ts
-	/** Watches one head (the group's h3); what it returns lets go of it. Written as a React ref, which may be given null. */
-	function wireStickyHead(head) {
-		if (!head || typeof ResizeObserver === "undefined") return () => {};
-		const sized = new ResizeObserver(([now]) => head.parentElement?.style.setProperty("--_group-head", `${now.contentRect.height}px`));
-		sized.observe(head);
-		return () => sized.disconnect();
-	}
 	// src/lib/ui/tree-keys.ts
 	var level$3 = (r) => Number(r.getAttribute("aria-level")) || 1;
 	var INITIALS = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";

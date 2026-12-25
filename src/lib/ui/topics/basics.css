@@ -920,6 +920,11 @@
   --_row: var(--size-control-s);
 }
 .ui-table-wrap {
+  /* its own, whatever a part around it calls by these names; the head's height until its script has read it
+     (sticky-head.ts) */
+  --_top: 0px;
+  --_ground: var(--color-surface);
+  --_sticky-head: calc(var(--_row) + var(--line-hair));
   /* what is placed inside (a head only a screen reader gets, .ui-vh) is held by the frame: it scrolls with the
      table and is cut with it, and does not widen the page */
   position: relative;
@@ -928,9 +933,9 @@
   grid-template-columns: minmax(max-content, 1fr);
   width: 100%;
   overflow: auto;
-  /* a control brought into view by focus clears the head and the strips */
-  scroll-padding: calc(var(--_row) + var(--line-hair)) 1rem 0;
-  background: var(--_ground, var(--color-surface));
+  /* a control brought into view by focus clears the head, its ring too, and the strips */
+  scroll-padding: calc(var(--_sticky-head) + var(--space-1)) 1rem 0;
+  background: var(--_ground);
   border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-m);
 }
@@ -942,8 +947,8 @@
   --_ground: var(--color-ground-2);
 }
 /* Scroll=Page: the frame does not scroll down, so the heads go by the page: a table that fits (its script says so)
-   does not scroll at all, and a wider one scrolls sideways only. Where a browser cannot scroll one side alone the wider
-   one scrolls as any other, and its heads go up with it */
+   does not scroll at all, and a wider one scrolls sideways only. Where a browser cannot scroll one side alone (Safari,
+   Firefox, older Chrome and Edge) the wider one scrolls as any other, and its heads go up with it */
 .ui-table-wrap[data-scrolls='']:has(> .ui-table[data-scroll='page']) {
   overflow: clip;
   --_top: calc(-1 * var(--screen-pad-top));
@@ -963,7 +968,7 @@
   position: sticky;
   z-index: 3;
   width: 1rem;
-  background: var(--_ground, var(--color-surface));
+  background: var(--_ground);
   font-size: var(--type-label);
   line-height: var(--_row);
   text-align: center;
@@ -1012,14 +1017,14 @@
 }
 .ui-table thead {
   position: sticky;
-  top: var(--_top, 0);
+  top: var(--_top);
   z-index: 2; /* over the pinned names */
-  background: var(--_ground, var(--color-surface));
+  background: var(--_ground);
 }
-/* going back with Shift+Tab, what takes the focus stops under the head, not behind it */
+/* going back with Shift+Tab, what takes the focus stops under the head, not behind it, its ring too */
 .ui-table[data-scroll='page'] tbody * {
   scroll-margin-top: calc(
-    var(--_row) + var(--line-hair) + var(--screen-pad) - var(--screen-pad-top)
+    var(--_sticky-head) + var(--space-1) + var(--screen-pad) - var(--screen-pad-top)
   );
 }
 .ui-table th[aria-sort] {
@@ -1088,6 +1093,11 @@
 .ui-table > :last-child > tr:last-child > :is(td, th[scope='row']) {
   border-bottom-color: transparent;
 }
+@media (forced-colors: active) {
+  .ui-table > :last-child > tr:last-child > :is(td, th[scope='row']) {
+    border-bottom: 0; /* there a line of no colour is drawn too */
+  }
+}
 /* a cell of long words (data-wrap): they go on to the next line, in the width the other columns leave, so the table
    stays in its frame. Under 14rem, what is seen beside pinned names on a phone, it gets no narrower: the table scrolls
    sideways then. The row's other cells stand in its middle, as in every row, and a row of one line stays a row high */
@@ -1105,7 +1115,10 @@
   text-align: right;
 }
 .ui-table th[data-type='num'] button {
-  flex-direction: row-reverse; /* the mark before the words, which end where the numbers do */
+  justify-content: flex-end;
+}
+.ui-table th[data-type='num'] button::after {
+  order: -1; /* the mark before the words, which end where the numbers do */
 }
 .ui-table tbody tr {
   transition: background var(--motion-fast);
@@ -1196,7 +1209,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   /* the row's see-through tint over the ground */
-  background: var(--_ground, var(--color-surface));
+  background: var(--_ground);
   box-shadow: inset 0 0 0 100vmax var(--_tint, transparent);
 }
 .ui-table[data-pin='first'] > :last-child > tr:last-child > :first-child {

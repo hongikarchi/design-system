@@ -12,6 +12,7 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import { clearNames } from '../../lib/ui/pinned-names';
 import { cx, dataProps } from '../../lib/ui/react';
+import { wireStickyHead } from '../../lib/ui/sticky-head';
 
 /** 테이블 (Table): values to compare across and down, in a frame that scrolls. Its header row is TableHeads, its rows
     TableRows of TableCells, and a table of amounts may end in a total row. Registry: `table` in
@@ -37,8 +38,8 @@ export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
   /** What scrolls down past the rows; the column heads stay at its top. `own`: the frame, in the height the caller gives
       it. `page`: the screen or pane the table stands in, up to its top edge or the sticky header there
       (`--screen-pad-top`); not for a table with a height and a scroll of its own. A table wider than its frame still
-      scrolls sideways, but its heads then stay only where a browser can scroll one side alone, which Safari and
-      Firefox cannot yet: where that matters, give it a height and `own`. */
+      scrolls sideways, but its heads then stay only where a browser can scroll one side alone, which Safari, Firefox
+      and older Chrome and Edge cannot: where that matters, give it a height and `own`. */
   scroll?: 'own' | 'page';
   /** The cells of the header row: TableHeads. */
   headerRow?: ReactNode;
@@ -103,7 +104,7 @@ export function Table({
         {...rest}
       >
         {headerRow != null && (
-          <thead>
+          <thead ref={wireStickyHead}>
             <tr>{headerRow}</tr>
           </thead>
         )}

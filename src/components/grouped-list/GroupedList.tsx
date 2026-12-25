@@ -18,9 +18,10 @@ export interface GroupedListRow {
   /** Where the row goes. In a `button` list the row is then a link (<a>) and not a button; in a `plain` list the
       title is the link. */
   href?: string;
-  /** In a `plain` list: what is pressed at the row's end, a button part (an icon-only or a text ghost `Button` of size
-      `s`, a `Kebab`). One that is an icon alone may be on some rows only: the others keep its room, so the values line
-      up. A button of words is as wide as its words: with values, end every row with the same one. */
+  /** In a `plain` list: what is pressed at the row's end, a button part of size `s` (an icon-only or a text ghost
+      `Button`, a `Kebab`, also as what opens a menu). One that is an icon alone may be on some rows only, one to a row:
+      the others keep its room, so the values line up. A button of words is as wide as its words: with values, end every
+      row with the same one. */
   action?: ReactNode;
   /** A mark that is not pressed, last in the row (a `Badge` dot for something new, an icon). Give it words for a screen
       reader: hidden ones (`ui-vh`) beside it, inside the same node. It may be on some rows only: the others keep its
