@@ -20,6 +20,11 @@ export interface SingleColumnFrameProps extends HTMLAttributes<HTMLDivElement> {
   /** The product's own mark over the title: an `<img>` or an `<svg>`, drawn `--size-logo` high. Give it its name
       (`alt`), or an empty one when the title says it. */
   logo?: ReactNode;
+  /** Who is signed in, on a screen after signing in: the name, at the end of the logo's row. One too long is cut with an
+      ellipsis; the logo keeps its size. Not drawn when not given. */
+  account?: ReactNode;
+  /** The button beside that name: a small Button that signs out (로그아웃). Not drawn when not given. */
+  accountAction?: ReactNode;
   /** One quiet line close over the title (프로젝트 초대). Not drawn when not given. */
   kicker?: ReactNode;
   /** The screen's title, drawn first as its `h1` (로그인, 가입). Not drawn when not given. */
@@ -39,6 +44,8 @@ export function SingleColumnFrame({
   form = 'pc',
   banner,
   logo,
+  account,
+  accountAction,
   kicker,
   heading,
   foot,
@@ -46,11 +53,22 @@ export function SingleColumnFrame({
   className,
   ...rest
 }: SingleColumnFrameProps) {
+  const mark = given(logo) && <div className="ui-single-column-frame__logo">{logo}</div>;
   return (
     <div className={cx('ui-single-column-frame', className)} {...dataProps({ form })} {...rest}>
       {given(banner) && <div className="ui-single-column-frame__banner">{banner}</div>}
       <main className="ui-single-column-frame__column">
-        {given(logo) && <div className="ui-single-column-frame__logo">{logo}</div>}
+        {given(account) || given(accountAction) ? (
+          <div className="ui-single-column-frame__top">
+            {mark}
+            <div className="ui-single-column-frame__account">
+              {given(account) && <span className="ui-single-column-frame__name">{account}</span>}
+              {accountAction}
+            </div>
+          </div>
+        ) : (
+          mark
+        )}
         {given(kicker) && <p className="ui-single-column-frame__kicker">{kicker}</p>}
         {given(heading) && <h1 className="ui-single-column-frame__heading">{heading}</h1>}
         {children}

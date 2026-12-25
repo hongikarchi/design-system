@@ -1,6 +1,6 @@
 /* The frames the samples of login.css stand in: only the catalogue and the Figma export load this file. */
 
-/* the single-column frame at PC and at phone width side by side */
+/* the single-column frame at PC and at phone width side by side, and a phone's after signing in */
 .demo-login-frames {
   display: flex;
   align-items: flex-start;

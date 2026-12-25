@@ -19338,7 +19338,8 @@
 		density: "compact",
 		state: "default"
 	})}<p class="ui-single-column-frame__foot">처음이면 <a href="#" class="ui-link" data-type="inline">가입하기</a></p>`;
-	var singleColumnFrame = (p) => `<div ${attrs$9("single-column-frame", p)} data-static inert><main class="ui-single-column-frame__column">${signIn()}</main></div>`;
+	var signedIn = () => `<div class="ui-single-column-frame__top"><div class="ui-single-column-frame__logo"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="10" fill="currentColor"/></svg></div><div class="ui-single-column-frame__account"><span class="ui-single-column-frame__name">김설계</span><button type="button" class="ui-button" data-variant="outline" data-size="s">로그아웃</button></div></div><h1 class="ui-single-column-frame__heading">프로젝트</h1><button type="button" class="ui-button" data-variant="primary">새 프로젝트</button><p class="ui-single-column-frame__foot">아직 프로젝트가 없습니다</p>`;
+	var singleColumnFrame = (p, column = signIn()) => `<div ${attrs$9("single-column-frame", p)} data-static inert><main class="ui-single-column-frame__column">${column}</main></div>`;
 	var social = (p, mark = "a") => {
 		const name = mark.toUpperCase(), icons = p.layout === "icons", busy = p.state === "connecting";
 		return `<button type="button" ${attrs$9("social-login", p, "ui-button")} data-mark="${mark}"${icons ? ` aria-label="${name} 계정으로 계속"` : ""}${busy ? " aria-busy=\"true\"" : ""}${off(p)}><span class="ui-social-login__mark" aria-hidden="true">${name}</span>${icons ? "" : `<span class="ui-social-login__label">${busy ? "연결하는 중" : `${name} 계정으로 계속`}</span>`}</button>`;
@@ -19509,7 +19510,7 @@
 					"위에서 조금 내려온 가운데 칸",
 					"옆 기둥도 탭도 없는 화면"
 				],
-				use: "로그인, 가입, 새 비밀번호, 프로젝트 들어가기, AI 허락처럼 한 가지 일만 하는 화면의 바깥 틀을 세울 때. 가운데 한 단이 360 폭이고, 넓은 화면에서는 위에서 화면 높이의 12%, 휴대폰에서는 6% 내려온다. 휴대폰 모양에서는 단추가 손가락 높이가 된다. 단 위에는 알림을, 제목 위에는 짧은 한 줄을 둘 수 있다.",
+				use: "로그인, 가입, 새 비밀번호, 프로젝트 들어가기, AI 허락처럼 한 가지 일만 하는 화면의 바깥 틀을 세울 때. 가운데 한 단이 360 폭이고, 넓은 화면에서는 위에서 화면 높이의 12%, 휴대폰에서는 6% 내려온다. 휴대폰 모양에서는 단추가 손가락 높이가 된다. 단 위에는 알림을, 제목 위에는 짧은 한 줄을 둘 수 있다. 로그인한 뒤의 화면에서는 로고 줄 끝에 사람 이름과 로그아웃 단추를 둔다.",
 				diff: {
 					"app-frame": "옆 기둥과 탭 없이 가운데 한 단만 있다",
 					"login-form": "칸 모음을 담는 바깥 틀"
@@ -19528,6 +19529,8 @@
 				parts: {
 					"위 알림": "banner",
 					로고: "logo",
+					"로그인한 사람": "account",
+					"사람 옆 단추": "account-action",
 					"제목 위 줄": "kicker",
 					제목: "heading",
 					단: "column",
@@ -19538,6 +19541,8 @@
 					props: [
 						"banner",
 						"logo",
+						"account",
+						"account-action",
 						"kicker",
 						"heading",
 						"foot"
@@ -19545,11 +19550,14 @@
 				},
 				tokens: [
 					"color/ground",
+					"color/ink-2",
 					"color/ink-3",
 					"color/line",
 					"type/display",
 					"type/body",
 					"space/2",
+					"space/3",
+					"space/4",
 					"space/5",
 					"size/hit-touch",
 					"size/logo",
@@ -19560,7 +19568,7 @@
 				],
 				wide: true,
 				render: (p) => singleColumnFrame(p),
-				stage: () => `<div class="demo-login-frames">${singleColumnFrame({ form: "pc" })}${singleColumnFrame({ form: "phone" })}</div>`
+				stage: () => `<div class="demo-login-frames">${singleColumnFrame({ form: "pc" })}${singleColumnFrame({ form: "phone" })}${singleColumnFrame({ form: "phone" }, signedIn())}</div>`
 			},
 			{
 				id: "social-login",
