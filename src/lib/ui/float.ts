@@ -1,6 +1,7 @@
 /* float.ts: what opens beside its button (a menu, a list, a popover): open and close, and the keys inside. Its look is
    .ui-float. No DOM at import. */
 import { $$, on, type El } from './dom';
+import { escapeOutside } from './press-focus';
 
 export interface FloatApi {
   readonly isOpen: boolean;
@@ -15,6 +16,7 @@ export function float(
   panel: HTMLElement,
   opt: { onOpen?: () => void; onClose?: () => void } = {},
 ): FloatApi {
+  let endEscape: (() => void) | undefined;
   const outside = (e: any) => {
     if (!panel.contains(e.target) && !trigger.contains(e.target)) api.close(false);
   };
@@ -27,6 +29,7 @@ export function float(
       panel.hidden = false;
       trigger.setAttribute('aria-expanded', 'true');
       document.addEventListener('pointerdown', outside, true);
+      endEscape = escapeOutside(panel, () => api.close(true));
       if (opt.onOpen) opt.onOpen();
     },
     close(refocus?: boolean) {
@@ -34,6 +37,7 @@ export function float(
       panel.hidden = true;
       trigger.setAttribute('aria-expanded', 'false');
       document.removeEventListener('pointerdown', outside, true);
+      endEscape?.();
       if (opt.onClose) opt.onClose();
       if (refocus) trigger.focus();
     },
@@ -41,14 +45,13 @@ export function float(
       panel.hidden ? api.open() : api.close(false);
     },
   };
-  const esc = (e: any) => {
+  on(panel, 'keydown', (e) => {
     if (e.key === 'Escape' && !panel.hidden) {
+      e.preventDefault(); // the browser would close a <dialog> around it too
       e.stopPropagation();
       api.close(true);
     }
-  };
-  on(panel, 'keydown', esc);
-  on(trigger, 'keydown', esc);
+  });
   return api;
 }
 

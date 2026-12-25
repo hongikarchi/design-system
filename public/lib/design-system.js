@@ -308,9 +308,39 @@
 	UI.icons = icons;
 	UI.icon = icon$32;
 	UI.pic = () => "<svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg>";
+	// src/lib/ui/press-focus.ts
+	/** On a click in a panel: the focus goes to the pressed control, or to the panel itself where none was pressed, unless it
+	is in the panel or was moved elsewhere. */
+	function pressFocus(e) {
+		const panel = e.currentTarget;
+		if (!document.activeElement?.contains(panel)) return;
+		const control = e.target.closest("a[href], button, input");
+		if (!control) {
+			panel.tabIndex = -1;
+			panel.style.outline = "none";
+		}
+		(control ?? panel).focus({ preventScroll: true });
+	}
+	/** Once per opened panel: Escape closes it first while the focus is outside it (on what opened it, in a field beside it,
+	nowhere); inside it, its own handler hears the key. Taken on its way down: a dialog around the panel would close on
+	it first. A layer that has the focus and does not hold the panel keeps its own Escape. Returns what ends it. */
+	function escapeOutside(panel, close) {
+		const escape = (e) => {
+			const at = e.target;
+			if (e.key !== "Escape" || e.defaultPrevented || panel.contains(at)) return;
+			const layer = at.closest?.(".ui-float, dialog, [role$=\"dialog\"]");
+			if (layer && !layer.contains(panel)) return;
+			e.preventDefault();
+			e.stopPropagation();
+			close();
+		};
+		document.addEventListener("keydown", escape, true);
+		return () => document.removeEventListener("keydown", escape, true);
+	}
 	// src/lib/ui/float.ts
 	/** Opens the panel (a .ui-float, `hidden` at first) under its trigger; a press outside and Escape close it. */
 	function float(trigger, panel, opt = {}) {
+		let endEscape;
 		const outside = (e) => {
 			if (!panel.contains(e.target) && !trigger.contains(e.target)) api.close(false);
 		};
@@ -323,6 +353,7 @@
 				panel.hidden = false;
 				trigger.setAttribute("aria-expanded", "true");
 				document.addEventListener("pointerdown", outside, true);
+				endEscape = escapeOutside(panel, () => api.close(true));
 				if (opt.onOpen) opt.onOpen();
 			},
 			close(refocus) {
@@ -330,6 +361,7 @@
 				panel.hidden = true;
 				trigger.setAttribute("aria-expanded", "false");
 				document.removeEventListener("pointerdown", outside, true);
+				endEscape?.();
 				if (opt.onClose) opt.onClose();
 				if (refocus) trigger.focus();
 			},
@@ -337,14 +369,13 @@
 				panel.hidden ? api.open() : api.close(false);
 			}
 		};
-		const esc = (e) => {
+		on$33(panel, "keydown", (e) => {
 			if (e.key === "Escape" && !panel.hidden) {
+				e.preventDefault();
 				e.stopPropagation();
 				api.close(true);
 			}
-		};
-		on$33(panel, "keydown", esc);
-		on$33(trigger, "keydown", esc);
+		});
 		return api;
 	}
 	/** The arrow keys, Home and End move the focus among the panel's matches. */
@@ -2982,19 +3013,6 @@
 		if (key === "Backspace" && text[at - 1] === ",") return at - 1;
 		if (key === "Delete" && text[at] === ",") return at + 1;
 		return null;
-	}
-	// src/lib/ui/press-focus.ts
-	/** On a click in a panel: the focus goes to the pressed control, or to the panel itself where none was pressed, unless it
-	is in the panel or was moved elsewhere. */
-	function pressFocus(e) {
-		const panel = e.currentTarget;
-		if (!document.activeElement?.contains(panel)) return;
-		const control = e.target.closest("a[href], button, input");
-		if (!control) {
-			panel.tabIndex = -1;
-			panel.style.outline = "none";
-		}
-		(control ?? panel).focus({ preventScroll: true });
 	}
 	// src/lib/ui/uncut-list.ts
 	/** What stays free between the list and the edge of what is seen, in px. */

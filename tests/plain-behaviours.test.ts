@@ -7,7 +7,7 @@ import { expect, test } from 'vitest';
 // A project without React takes the behaviour of one part (issue #429): the file of its name in src/lib/ui/ and these
 // few beside it, no registry, no sample and no React. Imported, it does nothing: `document` is not there in this test.
 
-const FLOAT = ['dom', 'float'];
+const FLOAT = ['dom', 'float', 'press-focus'];
 
 test.each([
   ['select', 'wireSelect', [...FLOAT, 'uncut-list']],

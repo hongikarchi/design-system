@@ -271,6 +271,8 @@ Focus is drawn once in `ui.css` for `:focus-visible` and `[data-state="focus"]`.
   specimen is the same classes on a `<div data-static>`. While a phone's keyboard is up, it, `BottomSheet`,
   `Modal` and `AlertDialog` stand in what is still seen (`above-keyboard.ts`); one opened with `showModal()` does not.
   A menu, a date list or a popover open in one of them goes along with the control that opened it (`beside-opener.ts`).
+  Escape closes such an open panel first, wherever the focus is in the same layer, and the next one what is around it
+  (`press-focus.ts`, `escapeOutside`); a layer that has the focus and does not hold the panel keeps its own Escape.
   A save refused in it, `BottomSheet` or `Modal` brings the first `aria-invalid="true"` field and its message into view
   (`refused-field.ts`); a page that sets no `aria-invalid`, or has neither a foot (`…__foot`) nor a `<form>`, does so itself.
 - `inline-error` takes a text button after its message: `ui-inline-error__action`, the message then in
@@ -334,13 +336,13 @@ without such a class gets none, wherever it stands: give it the size of a finger
 A page without React that has a look of its own takes the files of one part and leaves the rest. The project builds with
 Vite and TypeScript, as the files are not built here.
 
-| What                 | Files                                                                                                                                                                                                     |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The values           | `src/tokens/ui/tokens.raw.css`, `tokens.semantic.css`                                                                                                                                                     |
-| What all parts share | `src/lib/ui/parts.css` in place of `ui.css`                                                                                                                                                               |
-| The part's look      | `topics/<topic>.css` of the part and of each part inside it: a dialog with buttons and a field takes `feedback`, `basics` and `form`                                                                      |
-| The part's behaviour | its file ("Files") and the files that one imports: a select `select.ts`, `float.ts`, `dom.ts`, `uncut-list.ts`; a dialog `layer.ts`, `dom.ts`, `above-keyboard.ts`, `refused-field.ts`, `second-press.ts` |
-| Its HTML             | `public/figma/components.json`, copied into the page                                                                                                                                                      |
+| What                 | Files                                                                                                                                                                                                                       |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The values           | `src/tokens/ui/tokens.raw.css`, `tokens.semantic.css`                                                                                                                                                                       |
+| What all parts share | `src/lib/ui/parts.css` in place of `ui.css`                                                                                                                                                                                 |
+| The part's look      | `topics/<topic>.css` of the part and of each part inside it: a dialog with buttons and a field takes `feedback`, `basics` and `form`                                                                                        |
+| The part's behaviour | its file ("Files") and the files that one imports: a select `select.ts`, `float.ts`, `dom.ts`, `press-focus.ts`, `uncut-list.ts`; a dialog `layer.ts`, `dom.ts`, `above-keyboard.ts`, `refused-field.ts`, `second-press.ts` |
+| Its HTML             | `public/figma/components.json`, copied into the page                                                                                                                                                                        |
 
 As a mapping for `code-manager`'s `design-system add --map <file>`:
 
@@ -354,6 +356,7 @@ As a mapping for `code-manager`'s `design-system add --map <file>`:
     "src/lib/ui/topics/feedback.css": "ui/topics/feedback.css",
     "src/lib/ui/dom.ts": "ui/dom.ts",
     "src/lib/ui/float.ts": "ui/float.ts",
+    "src/lib/ui/press-focus.ts": "ui/press-focus.ts",
     "src/lib/ui/uncut-list.ts": "ui/uncut-list.ts",
     "src/lib/ui/select.ts": "ui/select.ts",
     "src/lib/ui/layer.ts": "ui/layer.ts",

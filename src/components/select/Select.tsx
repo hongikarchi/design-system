@@ -11,6 +11,7 @@ import {
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/form.css';
+import { escapeOutside } from '../../lib/ui/press-focus';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { uncutList } from '../../lib/ui/uncut-list';
 
@@ -118,7 +119,7 @@ export function Select({
     () => (open === 'true' ? uncutList(button.current!, list.current!) : undefined),
     [open],
   );
-  // on opening, focus the chosen option; a press outside closes
+  // on opening, focus the chosen option; a press outside closes, and Escape wherever the focus is
   useEffect(() => {
     if (open !== 'true') return;
     const all = items();
@@ -127,7 +128,11 @@ export function Select({
       if (!root.current?.contains(e.target as Node)) setOpen('false');
     };
     document.addEventListener('pointerdown', outside, true);
-    return () => document.removeEventListener('pointerdown', outside, true);
+    const endEscape = escapeOutside(list.current!, () => setOpen('false', true));
+    return () => {
+      document.removeEventListener('pointerdown', outside, true);
+      endEscape();
+    };
     // setOpen reads the latest props on each render; the effect runs again only when the list opens or closes
   }, [open]);
 
@@ -143,6 +148,7 @@ export function Select({
       const v = (document.activeElement as HTMLElement | null)?.dataset.value;
       if (v !== undefined) pick(v);
     } else if (e.key === 'Escape') {
+      e.preventDefault(); // the browser would close a <dialog> around it too
       e.stopPropagation();
       setOpen('false', true);
     } else if (e.key === 'Tab') setOpen('false');
@@ -179,9 +185,6 @@ export function Select({
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
               e.preventDefault();
               setOpen('true');
-            } else if (e.key === 'Escape' && open === 'true') {
-              e.stopPropagation();
-              setOpen('false');
             }
           }}
         >

@@ -10,7 +10,7 @@ import {
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/form.css';
-import { pressFocus } from '../../lib/ui/press-focus';
+import { escapeOutside, pressFocus } from '../../lib/ui/press-focus';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { ValueSwatch } from '../value-swatch/ValueSwatch';
 
@@ -124,6 +124,7 @@ export function ColorPicker({
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const off = state === 'disabled';
   const error = state === 'error';
 
@@ -152,14 +153,18 @@ export function ColorPicker({
     if (refocus) button.current?.focus();
   };
 
-  // a press outside closes the panel
+  // a press outside closes the panel, and Escape wherever the focus is
   useEffect(() => {
     if (open !== 'true') return;
     const outside = (e: PointerEvent) => {
       if (!root.current?.contains(e.target as Node)) setOpen('false');
     };
     document.addEventListener('pointerdown', outside, true);
-    return () => document.removeEventListener('pointerdown', outside, true);
+    const endEscape = escapeOutside(panel.current!, () => setOpen('false', true));
+    return () => {
+      document.removeEventListener('pointerdown', outside, true);
+      endEscape();
+    };
     // setOpen reads the latest props on each render; the effect runs again only when the panel opens or closes
   }, [open]);
 
@@ -191,16 +196,7 @@ export function ColorPicker({
           {label}
         </span>
       )}
-      <div
-        className="ui-color-picker__box"
-        onKeyDown={(e) => {
-          if (e.key === 'Escape' && open === 'true') {
-            e.preventDefault(); // the browser would close a <dialog> around it too
-            e.stopPropagation();
-            setOpen('false', true);
-          }
-        }}
-      >
+      <div className="ui-color-picker__box">
         <div className="ui-color-picker__field">
           <button
             ref={button}
@@ -228,12 +224,19 @@ export function ColorPicker({
           />
         </div>
         <div
+          ref={panel}
           id={`${id}-panel`}
           className="ui-float ui-color-picker__panel"
           role="dialog"
           aria-label="색 고르기"
           hidden={open !== 'true'}
           onClick={pressFocus}
+          onKeyDown={(e) => {
+            if (e.key !== 'Escape') return;
+            e.preventDefault(); // the browser would close a <dialog> around it too
+            e.stopPropagation();
+            setOpen('false', true);
+          }}
         >
           <div className="ui-color-picker__plane" style={planeStyle(h)} onPointerDown={onPlane}>
             <span
