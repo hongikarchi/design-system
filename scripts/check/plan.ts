@@ -227,7 +227,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     /^src\/components\/(bottom-sheet|color-picker|date-range-picker|dropdown-menu|inline-calendar|kebab|popover|select|sort-control|value-swatch)\//,
     ['open lists over a phone keyboard'],
   ],
-  [/^src\/(lib\/ui\/topics\/form\.ts$|components\/file-upload\/)/, ['file upload in a form']],
+  [
+    /^src\/(lib\/ui\/(dropped-files|topics\/form)\.ts$|components\/file-upload\/)/,
+    ['file upload in a form'],
+  ],
 
   // the drawing system; the templates show drawings
   [/^src\/lib\/drawing\/draw\.ts$/, 'all'], // ui.ts stands on it

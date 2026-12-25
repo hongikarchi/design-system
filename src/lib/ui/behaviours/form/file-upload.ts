@@ -4,6 +4,7 @@
    page is open), it takes no file and keeps the one shown: the input and the cross follow it as their own `disabled`,
    and a drop is refused, not opened by the browser. */
 import { $, esc, on, type El } from '../../dom';
+import { droppedFiles } from '../../dropped-files';
 import { icon } from '../../icons';
 
 export function wireFileUpload(el: El): void {
@@ -48,11 +49,9 @@ export function wireFileUpload(el: El): void {
   on(el, 'drop', (e) => {
     e.preventDefault();
     if (off()) return;
-    const files: File[] = [...e.dataTransfer.files];
-    if (!files.length) return show(); // a text or a link: as it was
-    const held = new DataTransfer();
-    files.slice(0, input.multiple ? undefined : 1).forEach((f) => held.items.add(f));
-    input.files = held.files;
+    const files = droppedFiles(e.dataTransfer, input.multiple);
+    if (!files) return show(); // a text, a link, a folder: as it was
+    input.files = files;
     input.dispatchEvent(new Event('change', { bubbles: true }));
   });
   on(el, 'click', (e) => {

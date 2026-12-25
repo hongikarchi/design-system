@@ -2914,6 +2914,24 @@
 			el.dataset.checked = String(input.checked);
 		});
 	}
+	// src/lib/ui/dropped-files.ts
+	/** A list made of these files; null in a browser that makes none (Safari before 14.1). */
+	function fileList(files) {
+		try {
+			const made = new DataTransfer();
+			files.forEach((f) => made.items.add(f));
+			return made.files;
+		} catch {
+			return null;
+		}
+	}
+	/** What a file input takes of a drop, read inside its event: no folder, since a form with one in it cannot be sent, and
+	one file unless `multiple`. Null when that is nothing, or a list this browser cannot make. */
+	function droppedFiles(data, multiple) {
+		const files = [...data.items].filter((item) => item.kind === "file" && !item.webkitGetAsEntry()?.isDirectory).map((item) => item.getAsFile()).slice(0, multiple ? void 0 : 1);
+		if (!files.length) return null;
+		return files.length === data.files.length ? data.files : fileList(files);
+	}
 	// src/lib/ui/behaviours/form/file-upload.ts
 	function wireFileUpload(el) {
 		const off = () => el.dataset.disabled === "true";
@@ -2951,11 +2969,9 @@
 		on$33(el, "drop", (e) => {
 			e.preventDefault();
 			if (off()) return;
-			const files = [...e.dataTransfer.files];
-			if (!files.length) return show();
-			const held = new DataTransfer();
-			files.slice(0, input.multiple ? void 0 : 1).forEach((f) => held.items.add(f));
-			input.files = held.files;
+			const files = droppedFiles(e.dataTransfer, input.multiple);
+			if (!files) return show();
+			input.files = files;
 			input.dispatchEvent(new Event("change", { bubbles: true }));
 		});
 		on$33(el, "click", (e) => {

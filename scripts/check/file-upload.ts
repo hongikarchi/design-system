@@ -3,7 +3,11 @@
 //     cross, the form's reset or on going back to the page. Without `multiple`, one
 //   A dropped file is told as a chosen one is: one `change` from the file input, in React one onFiles
 //   While a file is shown, the input is seen by nobody and out of the Tab order, and a press on the box opens nothing
+//   A folder in a drop is left out: with one a form cannot be sent
 //   React with `files` from outside: those that are real files are sent, one the page did not take is not
+//   React: a reset that empties the box is told by onRemove; without `name` the file stays, as the page holds it. A box
+//     drawn anew leaves its input alone
+//   In a browser that makes no DataTransfer (Safari before 14.1, played here) a chosen file is sent, and nothing breaks
 //   node scripts/check/file-upload.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -24,6 +28,14 @@ window.UI = UI;
 window.told = []; // what was told since it was last emptied: a change by its input's name, onFiles by its files
 document.addEventListener('change', (e) => told.push('change ' + e.target.name));
 const onFiles = (files) => told.push('onFiles ' + files.map((f) => f.name));
+const onRemove = () => told.push('onRemove');
+/* a file by this name plays a folder: no script can put a real one in a drop */
+DataTransferItem.prototype.webkitGetAsEntry = function () { return { isDirectory: this.getAsFile().name === '폴더' }; };
+const Transfer = DataTransfer;
+window.old = () => { window.DataTransfer = function () { throw new TypeError('Illegal constructor'); }; };
+window.puts = 0; // how often files were put in an input
+const { set } = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'files');
+Object.defineProperty(HTMLInputElement.prototype, 'files', { set(files) { puts += 1; set.call(this, files); } });
 function Given({ first, keep }) {
   const [files, setFiles] = useState(first);
   return <FileUpload name="files" files={files} onFiles={(got) => { onFiles(got); if (keep) setFiles(got); }}
@@ -31,6 +43,7 @@ function Given({ first, keep }) {
 }
 function Saved() {
   const [times, setTimes] = useState(0);
+  window.again = () => flushSync(() => setTimes((n) => n + 1));
   return <form id="saved" onSubmit={(e) => { e.preventDefault(); e.currentTarget.reset(); setTimes(times + 1); }}>
     <FileUpload name="files" onFiles={onFiles} /><button id="save">저장 {times}</button></form>;
 }
@@ -45,7 +58,8 @@ window.show = (way) => {
   }
   const root = createRoot(host);
   flushSync(() => root.render(<>
-    <form id="many"><FileUpload name="files" onFiles={onFiles} /></form>
+    <form id="many"><FileUpload name="files" onFiles={onFiles} onRemove={onRemove} /></form>
+    <form id="kept" action={() => told.push('action')}><FileUpload onFiles={onFiles} onRemove={onRemove} /><button id="send">보내기</button></form>
     <form id="one"><FileUpload name="files" multiple={false} onFiles={onFiles} /></form>
     <form id="off"><FileUpload name="files" disabled onFiles={onFiles} /></form>
     <form id="given"><Given first={[file('받은 도면.pdf')]} keep /></form>
@@ -56,7 +70,7 @@ window.show = (way) => {
 };
 window.sent = (form) => new FormData(document.querySelector(form)).getAll('files').map((f) => f.name).filter(Boolean);
 window.drop = (form, names) => {
-  const dataTransfer = new DataTransfer();
+  const dataTransfer = new Transfer();
   if (names) names.forEach((name) => dataTransfer.items.add(file(name)));
   else dataTransfer.setData('text/plain', '글');
   const at = document.querySelector(form + ' .ui-file-upload').lastElementChild;
@@ -84,8 +98,9 @@ for (const way of ['plain', 'React']) {
   page.on('pageerror', (e) => errors.push(e.message));
   let choosers = 0;
   page.on('filechooser', () => (choosers += 1));
-  await page.setContent('<!doctype html><button id="start">시작</button><div id="app"></div>');
-  await page.addStyleTag({ content: code('.css') });
+  await page.setContent(
+    `<!doctype html><style>${code('.css')}</style><button id="start">시작</button><div id="app"></div>`,
+  );
   await page.addScriptTag({ content: code('.js') });
   await page.evaluate(call('(way) => show(way)', way));
 
@@ -169,6 +184,14 @@ for (const way of ['plain', 'React']) {
   await holds('#many', '다.pdf', ['다.pdf'], 1, 'a dropped file is sent');
   await drop('#many', '라.pdf', '마.pdf');
   await holds('#many', '라.pdf 외 1개', ['라.pdf', '마.pdf'], 1, 'several dropped are all sent');
+  await drop('#many', '폴더');
+  await holds(
+    '#many',
+    '라.pdf 외 1개',
+    ['라.pdf', '마.pdf'],
+    0,
+    'a dropped folder changes nothing',
+  );
   await page.evaluate(`{
     const form = document.querySelector('#many');
     form.addEventListener('reset', (e) => e.preventDefault(), { once: true });
@@ -177,11 +200,67 @@ for (const way of ['plain', 'React']) {
   await page.waitForTimeout(100);
   await holds('#many', '라.pdf 외 1개', ['라.pdf', '마.pdf'], 0, 'a reset that is held back');
   await page.evaluate(`document.querySelector('#many').reset()`);
+  if (way === 'React')
+    await ok(
+      () => page.evaluate(`told.join() === 'onRemove'`),
+      'React: a reset that takes the files away is told, once',
+    );
   await holds('#many', '', [], 0, 'after a reset none is shown and none is sent');
+  await page.evaluate(`document.querySelector('#many').reset()`);
+  await page.waitForTimeout(100);
+  await ok(await page.evaluate(`!told.length`), `${way}: a reset of an empty box tells nothing`);
+  await drop('#many', '폴더', '하.pdf');
+  await holds('#many', '하.pdf', ['하.pdf'], 1, 'of a folder and a file dropped, the file');
   await drop('#one', '바.pdf', '사.pdf');
   await holds('#one', '바.pdf', ['바.pdf'], 1, 'several dropped where one is allowed: the first');
   await drop('#off', '아.pdf');
   await holds('#off', '', [], 0, 'turned off, a drop is refused');
+
+  if (way === 'React') {
+    await choose('#kept', '카.pdf');
+    await holds('#kept', '카.pdf', [], 1, 'without a name, a file for the page to send');
+    await page.locator('#send').click();
+    await ok(() => page.evaluate(`told.includes('action')`), 'React: its form is sent');
+    await page.waitForTimeout(200); // React resets the form after it
+    await ok(await page.evaluate(`!told.includes('onRemove')`), 'React: nothing is told of it');
+    await holds('#kept', '카.pdf', [], 0, 'and the file the page holds is still shown');
+    await choose('#saved', '파.pdf');
+    await page.evaluate('puts = 0, again(), again()');
+    await ok(await page.evaluate('puts === 0'), 'React: drawn anew, the input is left alone');
+    await holds('#saved', '파.pdf', ['파.pdf'], 1, 'and holds the file');
+    await cross('#saved').click();
+    await holds('#given', '받은 도면.pdf', ['받은 도면.pdf'], 0, 'a real file given is sent');
+    await choose('#saved', '타.pdf');
+    await holds('#saved', '타.pdf', ['타.pdf'], 1, 'a file in a form that is drawn anew');
+    await page.locator('#save').click();
+    await page.waitForTimeout(100);
+    await holds('#saved', '', [], 0, 'reset and drawn anew at once: none');
+    await page.evaluate(`document.querySelector('#given').reset()`);
+    await page.waitForTimeout(100);
+    await holds('#given', '받은 도면.pdf', ['받은 도면.pdf'], 0, 'and is after a reset');
+    await cross('#given').click();
+    await holds('#given', '', [], 0, 'taken away by the page a moment after the cross: none');
+    await ok(focused('#given input'), 'React: and the focus is on the input that is back');
+    await holds('#record', '올린 도면.pdf', [], 0, 'a record that is no file is not sent');
+    await drop('#record', '자.pdf');
+    await holds('#record', '자.pdf', ['자.pdf'], 1, 'a file in its place is');
+    await choose('#refused', '차.pdf');
+    await holds('#refused', '', [], 1, 'a chosen file the page did not take is not sent');
+  }
+
+  await page.evaluate('old()');
+  await cross('#many').click();
+  await choose('#many', '거.pdf', '너.pdf');
+  await holds('#many', '거.pdf 외 1개', ['거.pdf', '너.pdf'], 1, 'an old browser: chosen files');
+  await drop('#many', '더.pdf');
+  await holds('#many', '더.pdf', ['더.pdf'], 1, 'an old browser: a dropped file');
+  await cross('#one').click();
+  await drop('#one', '러.pdf', '머.pdf');
+  await holds('#one', '', [], 0, 'an old browser: several where one is allowed, as it was');
+  await ok(
+    async () => (await box('#one').getAttribute('data-state')) === 'default',
+    `${way}: after it the box is not drawn as dragged over`,
+  );
 
   if (way === 'plain') {
     /* a page of its own, with the part in it from the start: only that one the browser fills again, and only with a
@@ -202,24 +281,6 @@ for (const way of ['plain', 'React']) {
     await page.goBack();
     await page.waitForTimeout(300);
     await holds('#many', '', [], 0, 'gone back to the page: none is shown and none is sent');
-  } else {
-    await holds('#given', '받은 도면.pdf', ['받은 도면.pdf'], 0, 'a real file given is sent');
-    await choose('#saved', '타.pdf');
-    await holds('#saved', '타.pdf', ['타.pdf'], 1, 'a file in a form that is drawn anew');
-    await page.locator('#save').click();
-    await page.waitForTimeout(100);
-    await holds('#saved', '', [], 0, 'reset and drawn anew at once: none');
-    await page.evaluate(`document.querySelector('#given').reset()`);
-    await page.waitForTimeout(100);
-    await holds('#given', '받은 도면.pdf', ['받은 도면.pdf'], 0, 'and is after a reset');
-    await cross('#given').click();
-    await holds('#given', '', [], 0, 'taken away by the page a moment after the cross: none');
-    await ok(focused('#given input'), 'React: and the focus is on the input that is back');
-    await holds('#record', '올린 도면.pdf', [], 0, 'a record that is no file is not sent');
-    await drop('#record', '자.pdf');
-    await holds('#record', '자.pdf', ['자.pdf'], 1, 'a file in its place is');
-    await choose('#refused', '차.pdf');
-    await holds('#refused', '', [], 1, 'a chosen file the page did not take is not sent');
   }
   await ok(!errors.length, `${way}: no error in the page: ${errors}`);
   await page.close();
