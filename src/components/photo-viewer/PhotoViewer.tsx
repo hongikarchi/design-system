@@ -11,6 +11,7 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/button-states.css';
 import '../../lib/ui/topics/content.css';
+import { remembersPress, tabGoesRound } from '../../lib/ui/dialog-tab';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { Button } from '../button/Button';
 
@@ -70,6 +71,7 @@ export function PhotoViewer({
   useEffect(() => {
     if (!open || !box.current) return;
     const back = document.activeElement as HTMLElement | null;
+    remembersPress(box.current);
     /* the close button is the last of the head's buttons */
     ((tools.current?.lastElementChild as HTMLElement | null) ?? box.current).focus();
     return () => back?.focus?.();
@@ -88,15 +90,7 @@ export function PhotoViewer({
       e.stopPropagation();
       onClose?.();
     } else if (e.key === 'Tab') {
-      const list = [...e.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)];
-      const at = list.indexOf(document.activeElement as HTMLElement);
-      if (e.shiftKey && at <= 0) {
-        e.preventDefault();
-        list[list.length - 1]?.focus();
-      } else if (!e.shiftKey && at === list.length - 1) {
-        e.preventDefault();
-        list[0]?.focus();
-      }
+      tabGoesRound(e, [...e.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)]);
     }
   };
   return (
