@@ -1054,7 +1054,7 @@
   text-align: right;
 }
 .ui-table th[data-type='num'] button {
-  justify-content: flex-end;
+  flex-direction: row-reverse; /* the mark before the words, which end where the numbers do */
 }
 .ui-table tbody tr {
   transition: background var(--motion-fast);

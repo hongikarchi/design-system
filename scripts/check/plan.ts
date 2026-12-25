@@ -90,6 +90,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   ]);
   add('ui', 'overlays: focus, top layer', [...NODE, `${CHECK}/overlays.ts`]);
   add('ui', 'split view banners, grouped list by keys', [...NODE, `${CHECK}/banner-list.ts`]);
+  add('ui', 'tables and grouped lists on a dense screen', [...NODE, `${CHECK}/dense-tables.ts`]);
   add('ui', 'open lists over a phone keyboard', [...NODE, `${CHECK}/open-lists.ts`]);
   add('ui', 'typed fields 16px under touch', [...NODE, `${CHECK}/touch-fields.ts`]);
   add('ui', 'looks on a phone', [...NODE, `${CHECK}/touch-look.ts`]);
@@ -196,6 +197,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['split view banners, grouped list by keys'],
   ],
   [
+    /^src\/lib\/ui\/(topics\/(basics|list-views|navigation)\.(css|ts)|(pinned-names|react|sticky-head)\.ts)$/,
+    ['tables and grouped lists on a dense screen'],
+  ],
+  [
     /^src\/lib\/ui\/(topics\/((date|feedback|form|menu-icons)\.(css|ts)|(basics|indicators|search|web-nav)\.css)|(above-keyboard|beside-opener|days|dialog-tab|press-focus|react|refused-field|second-press|select|uncut-list)\.ts)$/,
     ['open lists over a phone keyboard'],
   ],
@@ -223,6 +228,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     /^src\/components\/(app-frame|banner|bottom-sheet|button|color-picker|date-range-picker|dropdown-menu|grouped-list|inline-calendar|modal|popover|select|sort-control|split-view|timeline|value-swatch)\//,
     ['split view banners, grouped list by keys'],
   ],
+  [/^src\/components\/(grouped-list|table)\//, ['tables and grouped lists on a dense screen']],
   [
     /^src\/components\/(bottom-sheet|color-picker|date-range-picker|dropdown-menu|inline-calendar|kebab|popover|select|sort-control|value-swatch)\//,
     ['open lists over a phone keyboard'],
