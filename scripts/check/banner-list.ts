@@ -284,10 +284,9 @@ for (const [part, ways] of [
       if (way === 'text or a plane in it pressed')
         await ok(
           async () =>
-            (await pg
-              .locator('.ui-float')
-              .first()
-              .evaluate((el) => getComputedStyle(el).outlineStyle)) === 'none',
+            (await pg.evaluate(
+              "getComputedStyle(document.querySelector('.ui-float')).outlineStyle",
+            )) === 'none',
           `${what}: no focus ring around the panel`,
         );
       await pg.keyboard.press('Escape');
