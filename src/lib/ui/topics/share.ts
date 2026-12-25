@@ -605,23 +605,29 @@ UI.part('copy-link', (el) => {
   let timer: ReturnType<typeof setTimeout> | undefined;
   if (field) {
     let pressed = false,
-      tap = false;
+      keep = false,
+      mouse = false;
     on(field, 'focus', () => {
       field.select();
       /* a dialog that opens on it: Safari puts the caret at the start after this */
       queueMicrotask(() => field.selectionEnd || field.select());
     });
-    /* as in Chrome, the first tap on one that had the focus already keeps it selected; the next places the caret */
+    /* the press that brings the focus keeps all of it selected; so does, as in Chrome, the first tap on one that had it
+       already. The next places the caret */
     on(field, 'pointerdown', (e) => {
-      tap = e.pointerType === 'touch' && !pressed;
+      keep = !field.matches(':focus') || (!pressed && e.pointerType === 'touch');
       pressed = true;
+      mouse = e.pointerType === 'mouse';
     });
     on(field, 'blur', () => (pressed = false));
-    /* Safari puts the caret where the press was as it ends, which undoes the selection made on focus */
-    on(field, 'mousedown', () => {
-      if (tap || field !== document.activeElement)
-        document.addEventListener('mouseup', (up) => up.preventDefault(), { once: true });
+    /* a mouse that moves as it presses would select a part or drag the text away, and the end of a press puts the caret
+       where it was: Safari's after a finger, every browser's where a press before had put one */
+    on(field, 'mousedown', (e) => {
+      if (!keep || !mouse) return;
+      e.preventDefault();
+      field.focus({ preventScroll: true });
     });
+    on(field, 'mouseup', (e) => keep && e.preventDefault());
   }
   on(b, 'click', () => {
     copy(el.dataset.link!).then((ok) => {

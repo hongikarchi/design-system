@@ -83,7 +83,8 @@ export function DateField({
   const parts = split(value ?? own);
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
   const pressed = useRef<HTMLInputElement | null>(null);
-  const tap = useRef(false);
+  const keep = useRef(false);
+  const mouse = useRef(false);
   const off = state === 'disabled';
   const labelId = useId();
   const set = (seg: Seg, v: string) => {
@@ -160,15 +161,25 @@ export function DateField({
                 if (pressed.current === e.currentTarget) pressed.current = null;
               }}
               onPointerDown={(e) => {
-                // as in Chrome, the first tap on one that had the focus already keeps it selected; the next places the caret
-                tap.current = e.pointerType === 'touch' && pressed.current !== e.currentTarget;
-                pressed.current = e.currentTarget;
+                // the press that brings the focus keeps all of the box selected; so does the first one on a box that had it
+                // already: a tap, as in Chrome, and a mouse while all of it is selected. The next places the caret
+                const box = e.currentTarget;
+                const all = box.selectionEnd! - box.selectionStart! === box.value.length;
+                keep.current =
+                  !box.matches(':focus') ||
+                  (pressed.current !== box && (e.pointerType === 'touch' || all));
+                pressed.current = box;
+                mouse.current = e.pointerType === 'mouse';
               }}
               onMouseDown={(e) => {
-                // Safari puts the caret where the press was as it ends, which undoes the selection made on focus
-                if (tap.current || e.currentTarget !== document.activeElement)
-                  document.addEventListener('mouseup', (up) => up.preventDefault(), { once: true });
+                // a mouse that moves as it presses would select a part or drag the text away, and the end of a press puts the
+                // caret where it was: Safari's after a finger, every browser's where a press before had put one
+                if (!keep.current || !mouse.current) return;
+                e.preventDefault();
+                e.currentTarget.focus({ preventScroll: true });
               }}
+              onMouseUp={(e) => keep.current && e.preventDefault()}
+              onDragStart={(e) => e.preventDefault()} // digits dragged into the next box: a wrong date
             />
           </Fragment>
         ))}

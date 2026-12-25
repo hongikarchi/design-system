@@ -33,7 +33,8 @@
 //     under it, also when the answer closes it a moment later; every other place reacts at once, and so does the same one
 //     a moment later or after Escape (#461). A mouse press closes one only when it begins and ends on the backdrop (#463)
 //   the plain HTML ones, the photo viewer and the biometric prompt too: on closing, the dialog and its backdrop are seen
-//     on their way out; it closes when its own movement is over, not with one inside it, nor by the timer behind it (#468)
+//     on their way out; it closes when its own movement is over, not with one inside it, nor by the timer behind it (#468);
+//     opened again meanwhile it stays, by the page's own close() and showModal() too, with reduced motion as well (#479)
 //   node scripts/check/overlays.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -496,6 +497,18 @@ window.again = async (kind, after) => {
   const whole = d.open;
   await out();
   return { stays, whole, closed: !d.open };
+};
+/* the same by the page's own close() and showModal() */
+window.byPage = async (kind) => {
+  const d = plain(kind), past = () => new Promise((r) => setTimeout(r, 300)); // the closing's movement and its timer
+  UI.close(d);
+  d.close('said');
+  d.showModal();
+  await past();
+  const stays = d.open && !d.matches('.is-closing') && d.returnValue === 'said';
+  UI.close(d);
+  await past();
+  return { stays, closed: !d.open };
 };
 /* an HTML one told to close: how it stands before, half way and when only a movement inside it is over, and whether it
    closes with its own; without the timer that closes it in any case */
@@ -1683,6 +1696,15 @@ for (const kind of [
       `${kind}, opened again ${after} ms into its closing: it stays, and closes whole: ${JSON.stringify(how)}`,
     );
   }
+  for (const reducedMotion of [null, 'reduce'] as const) {
+    await mouse.page.emulateMedia({ reducedMotion });
+    const page = await mouse.page.evaluate<Record<string, boolean>>(`byPage('${kind}')`);
+    await ok(
+      page.stays && page.closed,
+      `${kind}, closed and opened again by the page itself${reducedMotion ? ', reduced motion' : ''}: it stays, and closes later: ${JSON.stringify(page)} (#479)`,
+    );
+  }
+  await mouse.page.emulateMedia({ reducedMotion: null });
 }
 
 await b.close();

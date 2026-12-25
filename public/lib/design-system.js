@@ -324,6 +324,11 @@
 	/** The panels that are open. */
 	var open$1 = /* @__PURE__ */ new Set();
 	var seen = (el) => el.checkVisibility?.({ visibilityProperty: true }) ?? el.getClientRects().length > 0;
+	/** Whether `el` holds the panel, also one in a shadow root in it. */
+	var holds = (el, panel) => {
+		const { host } = panel.getRootNode();
+		return el.contains(panel) || !!host && holds(el, host);
+	};
 	/** Once per opened panel: Escape closes it first while the focus is outside it (on what opened it, in a field beside it,
 	nowhere), the innermost first where one stands in another; inside it, its own handler hears the key. Taken on its way
 	down: a dialog around the panel would close on it first. A layer that has the focus and does not hold the panel keeps
@@ -340,13 +345,13 @@
 			if (e.key !== "Escape" || e.defaultPrevented || !seen(panel)) return;
 			const path = e.composedPath();
 			const layer = path.find((el) => el.matches?.(".ui-float, dialog, [role$=\"dialog\"]"));
-			if (layer && !layer.contains(panel)) return;
+			if (layer && !holds(layer, panel)) return;
 			const composing = e.isComposing || e.keyCode === 229;
-			const inner = [...open$1].some((el) => el !== panel && panel.contains(el) && seen(el));
+			const inner = [...open$1].some((el) => el !== panel && holds(panel, el) && seen(el));
 			if (!composing && (inner || path.includes(panel))) return;
 			e.preventDefault();
 			e.stopPropagation();
-			if (!composing) close(document.activeElement === document.body || path[0].contains(panel));
+			if (!composing) close(document.activeElement === document.body || holds(path[0], panel));
 		};
 		open$1.add(panel);
 		document.addEventListener("keydown", escape, true);
@@ -357,7 +362,8 @@
 	function float(trigger, panel, opt = {}) {
 		let endEscape;
 		const outside = (e) => {
-			if (!panel.contains(e.target) && !trigger.contains(e.target)) api.close(false);
+			const path = e.composedPath();
+			if (!path.includes(panel) && !path.includes(trigger)) api.close(false);
 		};
 		const api = {
 			get isOpen() {
@@ -673,14 +679,15 @@
 	function closeLayer(d) {
 		if (!d || !d.open || d.classList.contains("is-closing")) return;
 		d.classList.add("is-closing");
-		const end = () => {
+		const end = (by) => {
 			if (closing$1.get(d) !== end) return;
 			closing$1.delete(d);
 			$$$31(".ui-toast-region, .ui-snackbar-region", d).forEach((r) => ($$$31("dialog[open]").filter((x) => x !== d && !x.classList.contains("is-closing")).pop() || document.body).append(r));
 			d.classList.remove("is-closing");
-			d.close();
+			if (!(by instanceof Event)) d.close();
 		};
 		closing$1.set(d, end);
+		on$33(d, "beforetoggle", end, { once: true });
 		Promise.all(d.getAnimations().map((a) => a.finished)).then(end, end);
 		setTimeout(end, 260);
 	}
@@ -3058,8 +3065,10 @@
 			if (off()) return;
 			input.value = "";
 			show();
+			input.focus();
 		});
 		if (input.form) on$33(input.form, "reset", () => setTimeout(show));
+		if (input.files.length) show();
 		input.autocomplete = "off";
 	}
 	// src/lib/ui/number-text.ts
@@ -3251,6 +3260,7 @@
 			if (out) out.textContent = before + input.value + after;
 		};
 		on$33(input, "input", sync);
+		if (input.form) on$33(input.form, "reset", () => setTimeout(sync));
 		sync();
 	}
 	// src/lib/ui/uncut-list.ts
@@ -4914,7 +4924,7 @@
 			} else input.removeAttribute("aria-activedescendant");
 		};
 		const outside = (e) => {
-			if (!el.contains(e.target)) shut();
+			if (!e.composedPath().includes(el)) shut();
 		};
 		const open = () => {
 			if (!list.hidden) return;
@@ -6199,18 +6209,24 @@
 				}
 				check();
 			});
-			let pressed = false, tap = false;
+			let pressed = false, keep = false, mouse = false;
 			on$28(inp, "focus", () => {
 				inp.select();
 				queueMicrotask(() => inp.selectionEnd || inp.select());
 			});
 			on$28(inp, "pointerdown", (e) => {
-				tap = e.pointerType === "touch" && !pressed;
+				const all = inp.selectionEnd - inp.selectionStart === inp.value.length;
+				keep = !inp.matches(":focus") || !pressed && (e.pointerType === "touch" || all);
 				pressed = true;
+				mouse = e.pointerType === "mouse";
 			});
-			on$28(inp, "mousedown", () => {
-				if (tap || inp !== document.activeElement) document.addEventListener("mouseup", (up) => up.preventDefault(), { once: true });
+			on$28(inp, "mousedown", (e) => {
+				if (!keep || !mouse) return;
+				e.preventDefault();
+				inp.focus({ preventScroll: true });
 			});
+			on$28(inp, "mouseup", (e) => keep && e.preventDefault());
+			on$28(inp, "dragstart", (e) => e.preventDefault());
 			on$28(inp, "blur", () => {
 				pressed = false;
 				if (inp.dataset.seg !== "y" && inp.value.length === 1) {
@@ -6220,7 +6236,7 @@
 			});
 		});
 		on$28(box, "click", (e) => {
-			if (e.target === box) y.focus();
+			if (e.target === box && !box.matches(":focus-within")) y.focus();
 		});
 	});
 	UI.part("month-picker", (el) => {
@@ -14866,19 +14882,23 @@
 		const glyph = b.innerHTML, done = icon$18("check") + "<span class=\"ui-copy-link__label\">복사됨</span>";
 		let timer;
 		if (field) {
-			let pressed = false, tap = false;
+			let pressed = false, keep = false, mouse = false;
 			on$18(field, "focus", () => {
 				field.select();
 				queueMicrotask(() => field.selectionEnd || field.select());
 			});
 			on$18(field, "pointerdown", (e) => {
-				tap = e.pointerType === "touch" && !pressed;
+				keep = !field.matches(":focus") || !pressed && e.pointerType === "touch";
 				pressed = true;
+				mouse = e.pointerType === "mouse";
 			});
 			on$18(field, "blur", () => pressed = false);
-			on$18(field, "mousedown", () => {
-				if (tap || field !== document.activeElement) document.addEventListener("mouseup", (up) => up.preventDefault(), { once: true });
+			on$18(field, "mousedown", (e) => {
+				if (!keep || !mouse) return;
+				e.preventDefault();
+				field.focus({ preventScroll: true });
 			});
+			on$18(field, "mouseup", (e) => keep && e.preventDefault());
 		}
 		on$18(b, "click", () => {
 			copy(el.dataset.link).then((ok) => {
