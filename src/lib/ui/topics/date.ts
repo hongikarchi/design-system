@@ -764,13 +764,25 @@ UI.part('date-field', (el) => {
       }
       check();
     });
-    on(inp, 'focus', () => inp.select());
+    let pressed = false,
+      tap = false;
+    on(inp, 'focus', () => {
+      inp.select();
+      /* a dialog that opens on it: Safari puts the caret at the start after this */
+      queueMicrotask(() => inp.selectionEnd || inp.select());
+    });
+    /* as in Chrome, the first tap on one that had the focus already keeps it selected; the next places the caret */
+    on(inp, 'pointerdown', (e) => {
+      tap = e.pointerType === 'touch' && !pressed;
+      pressed = true;
+    });
     /* Safari puts the caret where the press was as it ends, which undoes the selection made on focus */
     on(inp, 'mousedown', () => {
-      if (inp !== document.activeElement)
+      if (tap || inp !== document.activeElement)
         document.addEventListener('mouseup', (up) => up.preventDefault(), { once: true });
     });
     on(inp, 'blur', () => {
+      pressed = false;
       if (inp.dataset.seg !== 'y' && inp.value.length === 1) {
         inp.value = pad(inp.value);
         check();

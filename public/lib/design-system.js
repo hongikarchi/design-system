@@ -5663,11 +5663,20 @@
 				}
 				check();
 			});
-			on$28(inp, "focus", () => inp.select());
+			let pressed = false, tap = false;
+			on$28(inp, "focus", () => {
+				inp.select();
+				queueMicrotask(() => inp.selectionEnd || inp.select());
+			});
+			on$28(inp, "pointerdown", (e) => {
+				tap = e.pointerType === "touch" && !pressed;
+				pressed = true;
+			});
 			on$28(inp, "mousedown", () => {
-				if (inp !== document.activeElement) document.addEventListener("mouseup", (up) => up.preventDefault(), { once: true });
+				if (tap || inp !== document.activeElement) document.addEventListener("mouseup", (up) => up.preventDefault(), { once: true });
 			});
 			on$28(inp, "blur", () => {
+				pressed = false;
 				if (inp.dataset.seg !== "y" && inp.value.length === 1) {
 					inp.value = pad(inp.value);
 					check();
@@ -14273,9 +14282,18 @@
 		const glyph = b.innerHTML, done = icon$18("check") + "<span class=\"ui-copy-link__label\">복사됨</span>";
 		let timer;
 		if (field) {
-			on$18(field, "focus", () => field.select());
+			let pressed = false, tap = false;
+			on$18(field, "focus", () => {
+				field.select();
+				queueMicrotask(() => field.selectionEnd || field.select());
+			});
+			on$18(field, "pointerdown", (e) => {
+				tap = e.pointerType === "touch" && !pressed;
+				pressed = true;
+			});
+			on$18(field, "blur", () => pressed = false);
 			on$18(field, "mousedown", () => {
-				if (field !== document.activeElement) document.addEventListener("mouseup", (up) => up.preventDefault(), { once: true });
+				if (tap || field !== document.activeElement) document.addEventListener("mouseup", (up) => up.preventDefault(), { once: true });
 			});
 		}
 		on$18(b, "click", () => {
