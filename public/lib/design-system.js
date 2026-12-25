@@ -343,8 +343,9 @@
 				box.setAttribute("data-keyboard", "");
 				box.style.setProperty("--_over", `${view.offsetTop}px`);
 				box.style.setProperty("--_seen", `${view.height}px`);
-				if (keyboard > was) show(field, box);
 			}
+			if (Math.max(keyboard, was) >= LEAST$1) arrive(box);
+			if (keyboard >= LEAST$1 && keyboard > was) show(field, box);
 			was = keyboard;
 		};
 		const moved = () => box.isConnected ? place() : end();
@@ -360,6 +361,12 @@
 		box.addEventListener("focusin", back);
 		place();
 		return end;
+	}
+	/** The layer stands where it goes at once: what is measured next, here and by beside-opener.ts, is measured there. Under
+	reduced motion ui.css gives every element a transition of 1 ms, so its edges and heights would still be the old ones.
+	The opening is left to run. */
+	function arrive(box) {
+		for (const a of box.getAnimations({ subtree: true })) if (a instanceof CSSTransition && /^(top|bottom|((min|max)-)?height)$/.test(a.transitionProperty)) a.finish();
 	}
 	/** What is left between the field and an edge, in px: its focus band is seen too. */
 	var ROOM = 8;

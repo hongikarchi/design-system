@@ -2,6 +2,8 @@
 // it: popover, menu, date lists, select, sort control, colour picker.
 //   When the phone's keyboard goes or comes and the sheet moves with it, the list stays open beside its opener (#447). The
 //     keyboard is played, as in overlays.ts: a computer's browser has none
+//   The field in use comes into view with the keyboard (#453). This and the lists also with reduced motion, where ui.css
+//     gives every element a transition of 1 ms and what is measured at once may be the old place
 //   A field in a popover is typed in and nothing jumps, also when a line is added under it
 //   A person's scroll and a new window size close what they always closed, with and without a keyboard before
 //   node scripts/check/open-lists.ts
@@ -101,6 +103,12 @@ window.list = () => {
   return { away: Math.max(r.top - opener.bottom, opener.top - r.bottom), pressed: panel.contains(hit), top: r.top,
     sheet: document.querySelector('.ui-layer').getBoundingClientRect().top };
 };
+/* the field typed in stands whole over the sheet's button */
+window.seen = () => {
+  const field = document.activeElement.getBoundingClientRect();
+  const sheet = document.querySelector('.ui-layer'), button = [...sheet.querySelectorAll('.ui-button')].at(-1);
+  return field.top >= sheet.getBoundingClientRect().top && field.bottom <= button.getBoundingClientRect().top;
+};
 `;
 
 const built = await build({
@@ -144,7 +152,8 @@ async function phone() {
       await page.evaluate(`see(${JSON.stringify(now)})`);
       await settled(page); // a scroll is told in the next frame, and may close the list
     },
-    show: async (name: string, html: boolean, after: number) => {
+    show: async (name: string, html: boolean, after: number, still = false) => {
+      await page.emulateMedia({ reducedMotion: still ? 'reduce' : 'no-preference' });
       await page.evaluate(`show('${name}', ${html}, ${after})`);
       await settled(page);
     },
@@ -171,30 +180,48 @@ for (const html of [false, true])
   for (const name of names[Number(html)]!)
     // after all the fields the sheet has scrolled over the keyboard, and scrolls back without it
     for (const after of [0, 6])
-      jobs.push(async ({ page, list, beside, see, show, field, open }) => {
-        const what = `${name}, ${html ? 'plain page' : 'React'}, after ${after} fields`;
-        const near = after ? 5 : 0;
-        await show(name, html, after);
-        await field(near);
-        await see(up);
-        await open();
-        await ok(beside, `${what}: opened over the keyboard, beside its opener`);
-        const over = await list();
-        await see();
-        const down = await list();
-        await ok(beside, `${what}: the keyboard gone, it is still there (#447)`);
-        await ok(over && down && down.sheet > over.sheet + 50, `${what}: the sheet has moved`);
-        // a list that is not in the top layer may lie under the edge of what scrolls, before and after
-        await ok(down && down.pressed >= over!.pressed, `${what}: and a press reaches it`);
-        await field(near);
-        await see(up);
-        await ok(beside, `${what}: the keyboard back, it is beside its opener (#447)`);
-        await see({ ...up, offsetTop: 200 });
-        await ok(beside, `${what}: and goes along when what is seen moves (#447)`);
-        await page.evaluate('gone()');
-        await see();
-        await ok(async () => !(await page.evaluate('listens()')), `${what}: gone, nothing listens`);
-      });
+      for (const still of [false, true])
+        jobs.push(async ({ page, list, beside, see, show, field, open }) => {
+          const what = `${name}, ${html ? 'plain page' : 'React'}, after ${after} fields${still ? ', reduced motion' : ''}`;
+          const near = after ? 5 : 0;
+          await show(name, html, after, still);
+          await field(near);
+          await see(up);
+          await open();
+          await ok(beside, `${what}: opened over the keyboard, beside its opener`);
+          const over = await list();
+          await see();
+          const down = await list();
+          await ok(beside, `${what}: the keyboard gone, it is still there (#447)`);
+          await ok(over && down && down.sheet > over.sheet + 50, `${what}: the sheet has moved`);
+          // a list that is not in the top layer may lie under the edge of what scrolls, before and after
+          await ok(down && down.pressed >= over!.pressed, `${what}: and a press reaches it`);
+          await field(near);
+          await see(up);
+          await ok(beside, `${what}: the keyboard back, it is beside its opener (#447)`);
+          await see({ ...up, offsetTop: 200 });
+          await ok(beside, `${what}: and goes along when what is seen moves (#447)`);
+          await page.evaluate('gone()');
+          await see();
+          await ok(
+            async () => !(await page.evaluate('listens()')),
+            `${what}: gone, nothing listens`,
+          );
+        });
+
+/* the field in use comes into view with the keyboard, over the sheet's button */
+for (const html of [false, true])
+  for (const still of [false, true])
+    jobs.push(async ({ page, see, show, field }) => {
+      await show('popover', html, 0, still);
+      await field(5);
+      await see(up);
+      await ok(
+        () => page.evaluate('seen()'),
+        `the last field, ${html ? 'plain page' : 'React'}, ${still ? 'reduced motion' : 'motion'}: the keyboard comes, and it is seen over the button (#453)`,
+      );
+      await see();
+    });
 
 /* a field in a popover: the keyboard comes for it, and the sheet stands still */
 jobs.push(async ({ page, list, beside, see, show, field, open }) => {
