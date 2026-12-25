@@ -91,12 +91,12 @@ What may stand in `index.js`: which template shows what; the few words the page 
 **Done.** From the repository root:
 
 ```
-npm run check:all
+npm run check:all -- --changed
 node scripts/check/deck-shot.ts examples/<project>/index.html 1920 1080 --pictures examples/<project>/content/<name>.json
 node scripts/check/deck-shot.ts examples/<project>/index.html 1600 900 --pictures examples/<project>/content/<name>.json
 ```
 
-`run-all.ts` covers the system, the templates among them; run it whenever a template or a part was changed. `deck-shot.ts` opens the page, shows every screen, shoots it to `_check_shots/deck_<W>_<n>_<id>.png` and measures it: nothing past the page, nothing past the content area, nothing under the previous and next buttons or the page number, no cut text, every picture loaded. Then it presses: next, back, a step, the mark, the address, a link inside a page, a picture opened and closed, a picture paged to the next of its others. With `--pictures` it also counts the pictures of the content file that can be reached (on a screen, or by paging); all must be. It ends with `OK`.
+The first covers what was changed in the system for the page, a template or a part (`scripts/check/README.md`, "The checks of a change"). `deck-shot.ts` opens the page, shows every screen, shoots it to `_check_shots/deck_<W>_<n>_<id>.png` and measures it: nothing past the page, nothing past the content area, nothing under the previous and next buttons or the page number, no cut text, every picture loaded. Then it presses: next, back, a step, the mark, the address, a link inside a page, a picture opened and closed, a picture paged to the next of its others. With `--pictures` it also counts the pictures of the content file that can be reached (on a screen, or by paging); all must be. It ends with `OK`.
 
 Then read the screenshots, every screen at both sizes. The measures do not see a picture cropped through its subject, a label over another label, a screen that is mostly empty, or a name broken over two lines.
 

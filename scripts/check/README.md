@@ -12,7 +12,17 @@ npm run check:all
 
 It prints one line per check (`ok` or `FAIL`, the time, the check's last line) and `all passed` at the end; the full output of each check is in `_check_shots/logs/`. A browser that did not answer at its start is named in a line of its own under its check, also when the check passed. About eight and a half minutes, measured on 2026-12-14 beside other work; alone it has not been measured since the program and its server came in. `npm run check:all -- --fast` leaves out the 1600 x 900 and dark repeats and the theme pass over every topic (about a minute and a half less); `-- --only ui|drawing|layout` runs the checks of one system and the shared ones.
 
-Before a pull request run what covers the change: `--only <system>` for one system's files; the whole run when the shared values, the catalogue (`src/lib/catalog/catalog.ts`, `catalog.css`, `src/pages/`, `src/lib/ui/ui.ts`, `behaviours.ts`) or a theme changed.
+When it runs: `AGENTS.md`, "Rules".
+
+## The checks of a change
+
+```
+npm run check:all -- --changed
+```
+
+Runs the checks that cover what differs from where the work left `origin/main`: commits, staged and unstaged edits, new files. It says first which checks it runs and for which files, and which it leaves out; with `--list` after it, it says only that. It ends as the full run does.
+
+Which path asks for which checks is one table, `COVERS` in `plan.ts`, beside the plan. `npm run check` is always among them; when it is the only one, no browser opens and the run does not wait for its turn. The full set runs for a path no row knows and for what every part stands on: the shared values and themes, the catalogue (`src/lib/catalog/catalog.ts`, `catalog.css`, `src/pages/`), `src/lib/ui/ui.css`, `ui.ts`, `behaviours.ts`, the runner itself. A new check needs a row there, and so does a component that the program's screens or a check start to use: `tests/check-plan.test.ts` fails until it has one.
 
 ## One run at a time
 
@@ -74,7 +84,7 @@ node scripts/check/<script> [options]
 | `deck-shot.ts`                                                      | a page made with `Layout.deck` (a run of template pages): every page shown, shot and measured (past the page, past the content area, under the buttons, cut text, pictures not loaded), then the presses: next, back, step bar, mark, address, a link inside a page, a picture opened and closed, a picture paged to its next; with `--pictures`, every picture of the content file reachable                                                                                                                                                                                                                                                                                                                                               | `<page.html> [W H] [--pictures <content.json>[#key]]`, paths from the repository root        | `OK`                                                                                                                                            |
 | `tpl-sheet.ts`                                                      | puts `tpl-shot.ts` screenshots side by side on one sheet (laid out and shot in Edge)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `<out> W <id>_<frame> ...`                                                                   |                                                                                                                                                 |
 
-The template ids with their frames, for `tpl-shot.ts`, are listed once in `run-all.ts` (`TEMPLATES`).
+The template ids with their frames, for `tpl-shot.ts`, are listed once in `plan.ts` (`TEMPLATES`).
 
 `deck-shot.ts` is not part of `run-all.ts`: the page it checks is a project's (`examples/<project>/index.html`), and a project's pictures are not in git, so it runs only on a PC that has them. Run it at 1920 x 1080 and at 1600 x 900 after a change to the page, to `src/lib/layout/deck.ts` or to a template the page uses.
 

@@ -162,12 +162,18 @@ function changed(all: Check[]): Check[] {
     console.log(
       `  ${name.padEnd(48)} ${first ?? 'always'}${more.length ? ` and ${more.length} more` : ''}`,
     );
-  if (asked.size === all.length)
+  const left = all.filter(([name]) => !asked.has(name));
+  if (left.length) {
+    console.log('leaves out, since no changed file asks for them (they run before a release):');
+    for (const [name] of left) console.log(`  ${name}`);
+  }
+  const full = files.filter(
+    (file) => !left.length && [...asked.values()].every((by) => by.includes(file)),
+  );
+  if (full.length)
     console.log(
-      'the full set: a file above is shared by every part, or no row of COVERS (scripts/check/plan.ts) knows it',
+      `the full set, for ${full.join(', ')}: shared by every part, or in no row of COVERS (scripts/check/plan.ts)`,
     );
-  else console.log('leaves out, since no changed file asks for them (they run before a release):');
-  for (const [name] of all) if (!asked.has(name)) console.log(`  ${name}`);
   return all.filter(([name]) => asked.has(name));
 }
 
