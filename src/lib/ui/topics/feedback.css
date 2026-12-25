@@ -564,6 +564,9 @@ dialog.ui-alert-dialog[open] {
   grid-template-columns: minmax(0, 1fr);
   min-height: 0;
 }
+.ui-modal[data-size='l'][role='dialog'] > form > .ui-modal__body {
+  min-height: var(--_least-high, 0);
+}
 :is(.ui-modal[data-size='l'][role='dialog'], .ui-modal[data-size='l'][role='dialog'] > form)
   > .ui-modal__body {
   overflow: auto;

@@ -19,6 +19,7 @@ export const windowHeight = () =>
 const zoomed = (view: VisualViewport) => document.documentElement.clientWidth > view.width + 1;
 
 const LAYER = '.ui-layer, dialog';
+const FRAME = '.ui-app-frame';
 /** A field whose answers stand under it: they are seen together. */
 const WRITING = '.ui-comment-box';
 
@@ -34,9 +35,13 @@ export function keyboardUp(): boolean {
 /** Once per opened layer, after the focus has moved in, or once for a frame. Returns what ends it. */
 export function aboveKeyboard(box: HTMLElement): () => void {
   const view = window.visualViewport;
-  if (!view) return () => {};
-  let was = 0;
+  const frame = box.matches(FRAME);
+  // a frame in a frame or in a layer goes along with what it stands in
+  if (!view || (frame && box.parentElement?.closest(`${FRAME}, ${LAYER}`))) return () => {};
+  let was = 0,
+    over = 0;
   const rest = () => {
+    over = 0;
     box.removeAttribute('data-keyboard');
     box.style.removeProperty('--_over');
     box.style.removeProperty('--_seen');
@@ -45,7 +50,7 @@ export function aboveKeyboard(box: HTMLElement): () => void {
       One in a dialog that is written in the frame is the dialog's. */
   const typed = () => {
     const field = document.activeElement!;
-    if (!box.matches(LAYER) && box.contains(field.closest(LAYER))) return null;
+    if (frame && box.contains(field.closest(LAYER))) return null;
     return box.contains(field) && field !== box && !field.matches('a, button') ? field : null;
   };
   const place = () => {
@@ -55,15 +60,20 @@ export function aboveKeyboard(box: HTMLElement): () => void {
     // and with a field in a popover of its own, which hangs from its opener and closes when that moves
     if (keyboard >= LEAST && field?.closest('[popover]')?.contains(box) === false) return;
     if (Math.max(keyboard, was) < LEAST) return;
+    // a frame that a project lets grow with its page is moved by the page's scroll
+    if (frame && was < LEAST && box.offsetHeight > windowHeight() + 1) return;
     const rose = keyboard > was;
     was = keyboard;
     const stood = box.style.cssText,
       running = transitions(box);
     if (keyboard < LEAST) rest();
     else {
+      // a frame may stand under something: it is moved, and is high, from its own place on
+      const own = frame ? box.getBoundingClientRect().top - over : 0;
+      over = Math.max(view.offsetTop - own, 0);
       box.setAttribute('data-keyboard', '');
-      box.style.setProperty('--_over', `${view.offsetTop}px`);
-      box.style.setProperty('--_seen', `${view.height}px`);
+      box.style.setProperty('--_over', `${over}px`);
+      box.style.setProperty('--_seen', `${view.height - Math.max(own - view.offsetTop, 0)}px`);
     }
     if (box.style.cssText === stood) return;
     // it stands there at once, for what is measured next: under reduced motion ui.css gives every element a transition of
@@ -73,12 +83,17 @@ export function aboveKeyboard(box: HTMLElement): () => void {
     document.dispatchEvent(new Event(MOVED));
   };
   const moved = () => (box.isConnected ? place() : end());
-  // the focus comes back while the keyboard is up, as when a layer over this one closes: the viewport tells nothing
-  const back = () => typed() && place();
-  // a comment box grows as it is written in, and the browser keeps only the line in sight: its answers come along
+  // a comment box grows as it is taken and written in, and the browser keeps only the line in sight: its answers come along
   const grown = () => {
     const writing = was < LEAST ? null : typed()?.closest(WRITING);
     if (writing) show(writing, box, true);
+  };
+  // the focus comes back while the keyboard is up, as when a layer over this one closes: the viewport tells nothing
+  const back = () => {
+    if (!typed()) return;
+    place();
+    // two frames on, a comment box has opened, under reduced motion too (the 1 ms above)
+    requestAnimationFrame(() => requestAnimationFrame(grown));
   };
   const end = () => {
     view.removeEventListener('resize', moved);

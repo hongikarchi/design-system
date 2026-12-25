@@ -80,13 +80,12 @@ export function AppFrame({
   ...rest
 }: AppFrameProps) {
   const screenId = useId();
-  const frame = useRef<HTMLDivElement>(null);
   const screen = useRef<HTMLElement>(null);
-  useEffect(() => aboveKeyboard(frame.current!), []);
+  // the frame is found by its screen: a `ref` in `rest` is the caller's
+  useEffect(() => aboveKeyboard(screen.current!.parentElement!), []);
   const skip = skipLink === 'true';
   return (
     <div
-      ref={frame}
       className={cx('ui-app-frame', className)}
       {...dataProps({ form, aside, rail })}
       {...(fullBleed === 'true' ? { 'data-full-bleed': 'true' } : {})}
@@ -114,8 +113,9 @@ export function AppFrame({
       )}
       {given(topBar) && <header className="ui-app-frame__top">{topBar}</header>}
       <main
+        ref={screen}
         className="ui-app-frame__screen"
-        {...(skip ? { id: screenId, tabIndex: -1, ref: screen } : {})}
+        {...(skip ? { id: screenId, tabIndex: -1 } : {})}
       >
         {children}
       </main>

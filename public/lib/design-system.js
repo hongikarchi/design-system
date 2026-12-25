@@ -315,6 +315,7 @@
 	/** Zoomed in with two fingers: what is seen is a piece that moves about, and says nothing of a keyboard. */
 	var zoomed = (view) => document.documentElement.clientWidth > view.width + 1;
 	var LAYER = ".ui-layer, dialog";
+	var FRAME$1 = ".ui-app-frame";
 	/** A field whose answers stand under it: they are seen together. */
 	var WRITING = ".ui-comment-box";
 	/** Told by the document when the keyboard has moved a layer: what stands beside something in it goes along
@@ -327,9 +328,11 @@
 	/** Once per opened layer, after the focus has moved in, or once for a frame. Returns what ends it. */
 	function aboveKeyboard(box) {
 		const view = window.visualViewport;
-		if (!view) return () => {};
-		let was = 0;
+		const frame = box.matches(FRAME$1);
+		if (!view || frame && box.parentElement?.closest(`${FRAME$1}, ${LAYER}`)) return () => {};
+		let was = 0, over = 0;
 		const rest = () => {
+			over = 0;
 			box.removeAttribute("data-keyboard");
 			box.style.removeProperty("--_over");
 			box.style.removeProperty("--_seen");
@@ -338,7 +341,7 @@
 		One in a dialog that is written in the frame is the dialog's. */
 		const typed = () => {
 			const field = document.activeElement;
-			if (!box.matches(LAYER) && box.contains(field.closest(LAYER))) return null;
+			if (frame && box.contains(field.closest(LAYER))) return null;
 			return box.contains(field) && field !== box && !field.matches("a, button") ? field : null;
 		};
 		const place = () => {
@@ -347,14 +350,17 @@
 			if (field && zoomed(view)) return;
 			if (keyboard >= LEAST$1 && field?.closest("[popover]")?.contains(box) === false) return;
 			if (Math.max(keyboard, was) < LEAST$1) return;
+			if (frame && was < LEAST$1 && box.offsetHeight > windowHeight() + 1) return;
 			const rose = keyboard > was;
 			was = keyboard;
 			const stood = box.style.cssText, running = transitions$1(box);
 			if (keyboard < LEAST$1) rest();
 			else {
+				const own = frame ? box.getBoundingClientRect().top - over : 0;
+				over = Math.max(view.offsetTop - own, 0);
 				box.setAttribute("data-keyboard", "");
-				box.style.setProperty("--_over", `${view.offsetTop}px`);
-				box.style.setProperty("--_seen", `${view.height}px`);
+				box.style.setProperty("--_over", `${over}px`);
+				box.style.setProperty("--_seen", `${view.height - Math.max(own - view.offsetTop, 0)}px`);
 			}
 			if (box.style.cssText === stood) return;
 			for (const t of transitions$1(box)) if (!running.includes(t)) t.finish();
@@ -362,10 +368,14 @@
 			document.dispatchEvent(new Event(MOVED));
 		};
 		const moved = () => box.isConnected ? place() : end();
-		const back = () => typed() && place();
 		const grown = () => {
 			const writing = was < LEAST$1 ? null : typed()?.closest(WRITING);
 			if (writing) show$1(writing, box, true);
+		};
+		const back = () => {
+			if (!typed()) return;
+			place();
+			requestAnimationFrame(() => requestAnimationFrame(grown));
 		};
 		const end = () => {
 			view.removeEventListener("resize", moved);

@@ -23,7 +23,9 @@
 //     With a form around the body and the foot only the body scrolls (#433), in a large modal too (#445)
 //   app-frame, as a component and as plain HTML: while the keyboard is up it is as high as what is seen, so the foot of a
 //     detail panel, and a comment box at the screen's end with its button, also as it grows, stand over the keyboard; a
-//     field of a sheet written in the frame moves the sheet alone (#445). drawer: no higher than a phone's bars leave (#445)
+//     field of a sheet written in the frame moves the sheet alone. Under a notice it is high from its own place on; one
+//     that grows with its page is left to the page's scroll, and one in a frame or in a layer to what it stands in; the
+//     caller's ref still gets the element (#445). drawer: no higher than a phone's bars leave (#445)
 //   bottom-sheet, drawer and modal: after a save that is refused, at once or a moment later, the first refused field is
 //     seen with its label and its message, with the keyboard up too; a page that scrolls or moves the focus by itself,
 //     and a person who has gone on, are not moved a second time (#458)
@@ -283,16 +285,21 @@ const others = {
   'React modal l, long': (p) => <Modal size="l" header="새 도면" footer={answers} {...p}>{fields}</Modal>,
 };
 /* a phone's screen in the app frame */
-const framed = (children) => () => <AppFrame form="phone" topBar={<b>도면</b>} tabBar={<b>탭</b>}>{children}</AppFrame>;
+const framed = (children, className) => () => <AppFrame className={className} form="phone" topBar={<b>도면</b>} tabBar={<b>탭</b>}>{children}</AppFrame>;
 const line = <><input className="ui-input" /><Button size="s">보내기</Button></>;
 const rows = n.map((i) => <p key={i}>{'줄 ' + i}</p>);
 const send = () => { window.saved = true; };
+const written = <><input className="ui-input" />{rows}<CommentBox onSend={send} /></>;
+const Under = framed(<DetailPanel actions={answers}>{fields}</DetailPanel>, 'under');
 Object.assign(others, {
   'React frame, a panel that is written in': framed(<DetailPanel actions={answers}>{fields}</DetailPanel>),
   'React frame, a panel with a writing line': framed(<DetailPanel actions={answers} write={line}>{rows}</DetailPanel>),
-  'React frame, a comment box at the end': framed(<>{rows}<CommentBox onSend={send} /></>),
+  'React frame, a comment box at the end': framed(written),
+  'React frame, under a notice, a panel that is written in': () => <><p className="notice">알림</p><Under /></>,
+  'React frame in a frame, a comment box at the end': framed(<AppFrame className="inner" form="phone">{written}</AppFrame>),
   'React frame, a sheet in it': framed(<>{rows}<BottomSheet open type="content" title="새 도면" footer={answers}>{fields}</BottomSheet></>),
 });
+others['React AppFrame, given a ref'] = () => <AppFrame ref={(el) => { window.given = el; }}>{rows}</AppFrame>;
 let root;
 function Scene({ of: Part }) {
   const [open, setOpen] = useState(true);
@@ -326,23 +333,29 @@ const pages = {
   'sheet, a page that moves it itself': ['own ui-bottom-sheet', form(head + inDrawer('', 'fieldset'))],
   'drawer, a page that moves it itself': ['own ui-drawer', form(head + inDrawer('', 'fieldset'))],
 };
-const framePage = (screen) => '<div class="ui-app-frame" data-form="phone" data-ui="app-frame"><header class="ui-app-frame__top"><b>도면</b></header>' +
+const framePage = (screen, more = '') => '<div class="ui-app-frame' + more + '" data-form="phone" data-ui="app-frame"><header class="ui-app-frame__top"><b>도면</b></header>' +
   '<main class="ui-app-frame__screen">' + screen + '</main><div class="ui-app-frame__tab-bar"><b>탭</b></div></div>';
-const panelPage = (body, write) => framePage('<section class="ui-detail-panel" data-foot="pinned"><div class="ui-detail-panel__body">' + body +
-  '</div><footer class="ui-detail-panel__foot">' + write + '<div class="ui-detail-panel__actions">' + buttons + '</div></footer></section>');
+const panelPage = (body, write, more) => framePage('<section class="ui-detail-panel" data-foot="pinned"><div class="ui-detail-panel__body">' + body +
+  '</div><footer class="ui-detail-panel__foot">' + write + '<div class="ui-detail-panel__actions">' + buttons + '</div></footer></section>', more);
 const lines = n.map((i) => '<p>줄 ' + i + '</p>').join('');
+const writtenPage = '<input class="ui-input">' + lines + '<div class="ui-comment-box" data-state="rest" data-ui="comment-box"><textarea rows="1"></textarea><span aria-live="polite"></span>' +
+  '<div class="ui-comment-box__foot"><span class="ui-comment-box__answers"><button type="button" class="ui-button" data-variant="primary" data-size="s" onclick="saved = true">보내기</button></span></div></div>';
 const framePages = {
   'frame, a panel that is written in': panelPage(inputs, ''),
   'frame, a panel with a writing line': panelPage(lines, '<form class="ui-detail-panel__write"><input class="ui-input"><button class="ui-button" data-size="s">보내기</button></form>'),
-  'frame, a comment box at the end': framePage(lines + '<div class="ui-comment-box" data-state="rest" data-ui="comment-box"><textarea rows="1"></textarea><span aria-live="polite"></span>' +
-    '<div class="ui-comment-box__foot"><span class="ui-comment-box__answers"><button type="button" class="ui-button" data-variant="primary" data-size="s" onclick="saved = true">보내기</button></span></div></div>'),
+  'frame, a comment box at the end': framePage(writtenPage),
+  'frame, under a notice, a panel that is written in': '<p class="notice">알림</p>' + panelPage(inputs, '', ' under'),
+  'frame in a frame, a comment box at the end': framePage(framePage(writtenPage, ' inner').replace('<b>탭</b>', '')),
   'frame, a sheet in it': framePage(lines + '<dialog class="ui-layer ui-bottom-sheet">' + top + inSheet('') + '</dialog>'),
 };
 window.framed = [...Object.keys(others).filter((name) => name.includes('frame')), ...Object.keys(framePages)];
+framePages['a frame that grows with its page'] = framePage(inputs, ' grows');
+framePages['a frame in a drawer'] = '<dialog class="ui-layer ui-drawer" data-side="right">' + framePage(inputs, ' inner') + '</dialog>';
 // what a page did about the keyboard before the part did: with both, the layer is not moved twice
 document.head.append(Object.assign(document.createElement('style'), { textContent: \`
   dialog.own.ui-bottom-sheet { inset: calc(var(--top, 0px) + var(--height, 100dvh)) 0 auto; translate: 0 -100%; max-height: calc(var(--height, 100dvh) - var(--space-5)); }
-  dialog.own.ui-drawer { inset: var(--top, 0px) 0 auto auto; height: var(--height, 100dvh); }\` }));
+  dialog.own.ui-drawer { inset: var(--top, 0px) 0 auto auto; height: var(--height, 100dvh); }
+  .notice { height: 40px; } .under { height: calc(100dvh - 40px); } .inner { height: 100%; } .grows { height: auto; overflow: visible; }\` }));
 for (const kind of ['resize', 'scroll']) view.addEventListener(kind, () => {
   if (view.scale > 1.05) return;
   document.documentElement.style.setProperty('--top', view.offsetTop + 'px');
@@ -1079,6 +1092,13 @@ for (const id of await phone.evaluate<string[]>('layers')) {
   );
   await see({ height: 150 });
   await ok(seen('input:focus'), `${id}: the phone on its side, the field is still seen`);
+  if (id.includes('modal l')) {
+    await see({ height: 130 });
+    await ok(
+      () => phone.evaluate("document.querySelector('.ui-modal__body').offsetHeight >= 72"),
+      `${id}: and lower still, the body keeps a field's height`,
+    );
+  }
   await see({ ...up, offsetTop: 200 });
   await see({ width: 195, height: 210, offsetTop: 300, scale: 2 });
   await ok(above(200), `${id}: two fingers do not move it`);
@@ -1134,6 +1154,7 @@ for (const id of await phone.evaluate<string[]>('framed')) {
       "JSON.stringify(document.querySelector('.ui-app-frame').getBoundingClientRect())",
     );
   const rest = await frame();
+  const own = JSON.parse(rest).top as number;
   const field = sheet ? '.ui-layer input' : comment ? 'textarea' : 'input';
   const last = comment ? '.ui-comment-box__answers .ui-button:last-child' : '[data-save]';
   const here = (css: string) => seen(css, '.ui-app-frame');
@@ -1152,15 +1173,43 @@ for (const id of await phone.evaluate<string[]>('framed')) {
     return top === 200 && bottom === 620;
   }, `${id}: the frame stands in what is seen`);
   await ok(async () => !(await here('.ui-app-frame__tab-bar b')()), `${id}: without the tab bar`);
+  await see(up);
+  await ok(async () => {
+    const { top, bottom } = JSON.parse(await frame());
+    return top === own && bottom === 420;
+  }, `${id}: from its own place on`);
+  await see({ ...up, offsetTop: 200 }); // one event alone: what is put wrong is not put right by the next
+  await ok(here(last), `${id}: it goes along when what is seen moves`);
   if (comment) {
+    await phone.evaluate("document.querySelector('.ui-app-frame input').focus()");
+    await settled(phone);
+    await phone.evaluate("document.querySelector('.ui-app-frame textarea').focus()");
+    await ok(here(last), `${id}: taken with the keyboard up, the button is seen`);
     await phone.keyboard.type('하나\n둘\n셋\n넷\n다섯\n여섯');
     await ok(here(last), `${id}: six lines on, the button is still seen`);
     await ok(here(`${field}:focus`), `${id}: with all six`);
   } else {
-    await see({ height: 150 });
+    await see({ height: own + 150 });
     await ok(here(`${field}:focus`), `${id}: the phone on its side, the field is still seen`);
-    await phone.evaluate("document.querySelector('.ui-app-frame__screen').scrollTop = 9999");
+    // a finger on the foot moves the screen, which holds still without the keyboard
+    const [x, y] = await phone.evaluate<[number, number]>(`(() => {
+      const at = (css) => document.querySelector(css).getBoundingClientRect();
+      return [at('.ui-app-frame').width / 2, Math.min(at('.ui-app-frame').bottom, at('.ui-detail-panel__foot').bottom) - 4];
+    })()`);
+    await phone.mouse.move(x, y);
+    await phone.mouse.wheel(0, 9999);
     await ok(here(last), `${id}: and the last button, scrolled to`);
+    if (id.includes('written in')) {
+      await see({ height: own + 125 });
+      await ok(
+        () =>
+          phone.evaluate(`(() => {
+            const [it, body] = ['input:focus', '.ui-detail-panel__body'].map((css) => document.querySelector(css).getBoundingClientRect());
+            return it.top >= body.top && it.bottom <= body.bottom;
+          })()`),
+        `${id}: and lower still, the body holds the whole field`,
+      );
+    }
     await see(up);
   }
   await phone.locator(`.ui-app-frame ${last}`).click();
@@ -1175,6 +1224,38 @@ for (const id of await phone.evaluate<string[]>('framed')) {
     `${id}: taken off the page, nothing listens`,
   );
 }
+for (const [id, what, still] of [
+  [
+    'a frame that grows with its page',
+    'it is as high as it was, and the page where it was scrolled to',
+    '[scrollY, frame.offsetHeight]',
+  ],
+  [
+    'a frame in a drawer',
+    'the drawer alone is moved',
+    "frame.getBoundingClientRect().top - document.querySelector('.ui-drawer').getBoundingClientRect().top",
+  ],
+] as const) {
+  await phone.evaluate(`show('${id}')`);
+  await settled(phone);
+  await phone.evaluate("[...document.querySelectorAll('.ui-app-frame input')].at(-1).focus()");
+  const now = () =>
+    phone.evaluate(
+      `(() => { const frame = document.querySelector('.ui-app-frame'); return JSON.stringify(${still}); })()`,
+    );
+  const rest = await now();
+  await see(up);
+  await see({ ...up, offsetTop: 200 });
+  await ok(async () => (await now()) === rest, `${id}: ${what} (#445)`);
+  await phone.evaluate('gone()');
+  await see();
+}
+await phone.evaluate("show('React AppFrame, given a ref')");
+await ok(
+  () => phone.evaluate("!!given && given === document.querySelector('.ui-app-frame')"),
+  "React AppFrame: the caller's ref has the element (#445)",
+);
+await phone.evaluate('gone()');
 await phone.evaluate(`document.querySelector('#app').innerHTML =
   '<div popover class="ui-layer ui-bottom-sheet"><footer class="ui-bottom-sheet__foot">저장</footer></div>'`);
 await ok(
