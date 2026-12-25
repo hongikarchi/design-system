@@ -738,12 +738,14 @@
   --_pad: var(--space-2);
   padding-block: var(--_pad);
 }
+/* the line, over the gap to the next entry; stretched, since centred an absolute one shrinks to no width */
 .ui-timeline[data-orientation='horizontal'] li::before,
 .ui-timeline[data-orientation='horizontal'] li > .ui-timeline__row::before {
   position: absolute;
   top: calc(var(--_mark) / 2);
   left: 0;
-  right: 0;
+  right: calc(-1 * var(--space-2));
+  justify-self: stretch;
   height: auto;
   margin: 0;
   border-left: 0;
@@ -752,18 +754,11 @@
 .ui-timeline[data-orientation='horizontal'] li > .ui-timeline__row::before {
   top: calc(var(--_pad) + var(--_mark) / 2);
 }
-/* centred, an absolute line shrinks to no width: a plain line of dots shows none; between nodes and pressed entries it
-   is drawn, over the gap to the next one */
-.ui-timeline[data-orientation='horizontal']:has(.ui-timeline__dot > .ui-icon) li::before,
-.ui-timeline[data-orientation='horizontal'] li > .ui-timeline__row::before {
-  justify-self: stretch;
-  right: calc(-1 * var(--space-2));
-}
 .ui-timeline[data-orientation='horizontal'] li:first-child::before,
 .ui-timeline[data-orientation='horizontal'] li:first-child > .ui-timeline__row::before {
   left: 50%;
 }
-.ui-timeline[data-orientation='horizontal'] li:last-child:last-child::before,
+.ui-timeline[data-orientation='horizontal'] li:last-child::before,
 .ui-timeline[data-orientation='horizontal'] li:last-child > .ui-timeline__row::before {
   right: 50%;
 }

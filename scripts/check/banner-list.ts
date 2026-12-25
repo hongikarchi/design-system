@@ -713,18 +713,18 @@ for (const how of ['React', 'a plain page']) {
 }
 const nodes = await pg.evaluate<
   string[]
->(`['vertical', 'horizontal'].flatMap((orientation) => ['plain', 'button'].map((row) => {
-  put(UI.items.get('timeline').render({ orientation, row, 'has-icon': 'true' }));
+>(`['vertical', 'horizontal'].flatMap((orientation) => ['plain', 'button'].flatMap((row) => ['true', 'false'].map((icons) => {
+  put(UI.items.get('timeline').render({ orientation, row, 'has-icon': icons }));
   const across = orientation === 'horizontal', entries = [...document.querySelectorAll('.ui-timeline li')];
-  entries[1].querySelector('.ui-icon').remove();
+  entries[1].querySelector('.ui-icon')?.remove();
   const mids = entries.map((el) => { const r = at(el.querySelector('.ui-timeline__dot')); return across ? r.top + r.bottom : r.left + r.right; });
   const line = getComputedStyle(entries[1].querySelector('.ui-timeline__row') ?? entries[1], '::before');
   const long = parseFloat(across ? line.width : line.height), next = across ? at(entries[2]).left - at(entries[1]).left : at(entries[2]).top - at(entries[1]).top;
-  return orientation + ', ' + row + ': ' + (Math.max(...mids) - Math.min(...mids) < 1 ? 'on one line' : mids.join(' ')) + (long > next - 1 ? '' : ', the line stops at ' + long + ' of ' + next);
-}))`);
+  return orientation + ', ' + row + (icons === 'true' ? ', icons: ' : ', dots: ') + (Math.max(...mids) - Math.min(...mids) < 1 ? 'on one line' : mids.join(' ')) + (long > next - 1 ? '' : ', the line stops at ' + long + ' of ' + next);
+})))`);
 await ok(
   nodes.every((s) => s.endsWith(': on one line')),
-  `timeline, with icons: ${nodes.join('; ')}`,
+  `timeline, the marks and the line: ${nodes.join('; ')}`,
 );
 
 const quiet = await pg.evaluate<Record<string, string>>(`(() => {
