@@ -110,7 +110,7 @@ window.act = (type, width, high = 0) => {
   const button = document.querySelector('.ui-inline-error__action');
   if (!button) return null;
   const [w, b, sign] = [at(button.previousSibling), at(button), document.querySelector('.ui-inline-error .ui-icon')];
-  return { right: b.left - w.right, under: b.top - w.bottom, indent: b.left - w.left, sign: sign ? (at(sign).top + at(sign).bottom - w.top - w.bottom) / 2 : 0, middle: (w.top + w.bottom) / 2 - at(document.querySelector('.ui-inline-error')).top };
+  return { right: b.left - w.right, under: b.top - w.bottom, indent: b.left - w.left, sign: sign ? (at(sign).top + at(sign).bottom) / 2 - w.top - parseFloat(getComputedStyle(button.previousSibling).lineHeight) / 2 : 0, middle: (w.top + w.bottom) / 2 - at(document.querySelector('.ui-inline-error')).top };
 };
 `;
 
