@@ -78,6 +78,7 @@ export default function Activity({ aside, control, ask }: ScreenProps) {
         <Table
           className="rows rows--activity"
           density="compact"
+          scroll="page"
           headerRow={
             <>
               <TableHead plain>시각</TableHead>
@@ -94,7 +95,7 @@ export default function Activity({ aside, control, ask }: ScreenProps) {
               <TableCell>
                 <time dateTime={e.time}>{clock(e.time)}</time>
               </TableCell>
-              <TableCell>{operations[e.operation] ?? e.operation}</TableCell>
+              <TableCell wrap>{operations[e.operation] ?? e.operation}</TableCell>
               <TableCell header>
                 <button
                   type="button"
@@ -108,7 +109,7 @@ export default function Activity({ aside, control, ask }: ScreenProps) {
                 <Tag tone={states[e.state].tone}>{states[e.state].ko}</Tag>
               </TableCell>
               <TableCell>{e.source === 'agent' ? '에이전트' : '화면'}</TableCell>
-              <TableCell>{nameOf(e.project)}</TableCell>
+              <TableCell wrap>{nameOf(e.project)}</TableCell>
             </TableRow>
           ))}
         </Table>

@@ -378,6 +378,7 @@ function ValueRows({
     <Table
       className="rows rows--values"
       density="compact"
+      scroll="page"
       headerRow={
         <>
           <th>
@@ -436,7 +437,7 @@ function ValueRows({
                 <code>{v.value}</code>
               </button>
             </TableCell>
-            <TableCell>{useWords(v)}</TableCell>
+            <TableCell wrap>{useWords(v)}</TableCell>
             <TableCell num>{v.where.length}</TableCell>
             <TableCell>
               {!!v.near?.length && (
@@ -477,6 +478,7 @@ const PartRows = ({
   <Table
     className="rows rows--parts"
     density="compact"
+    scroll="page"
     headerRow={
       <>
         <TableHead plain>컴포넌트</TableHead>
@@ -492,7 +494,7 @@ const PartRows = ({
         <Pick on={() => setChosen(c.file)} now={c === current}>
           {c.name}
         </Pick>
-        <TableCell>
+        <TableCell wrap>
           <code>{c.file}</code>
         </TableCell>
         <TableCell num>{c.used_by.length}</TableCell>
