@@ -306,12 +306,6 @@
 	UI.icons = icons;
 	UI.icon = icon$32;
 	UI.pic = () => "<svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg>";
-	// src/lib/ui/press-focus.ts
-	/** On a click in a panel: the focus goes to the pressed control, unless it is in the panel or was moved elsewhere. */
-	function pressFocus(e) {
-		if (!document.activeElement?.contains(e.currentTarget)) return;
-		e.target.closest("a[href], button, input")?.focus({ preventScroll: true });
-	}
 	// src/lib/ui/behaviours.ts
 	var parts = UI.parts;
 	UI.part = (name, fn) => {
@@ -366,7 +360,6 @@
 		};
 		on$33(panel, "keydown", esc);
 		on$33(trigger, "keydown", esc);
-		on$33(panel, "click", pressFocus);
 		return api;
 	};
 	UI.rove = (panel, selector, e) => {
@@ -2721,6 +2714,12 @@
 		if (key === "Delete" && text[at] === ",") return at + 1;
 		return null;
 	}
+	// src/lib/ui/press-focus.ts
+	/** On a click in a panel: the focus goes to the pressed control, unless it is in the panel or was moved elsewhere. */
+	function pressFocus(e) {
+		if (!document.activeElement?.contains(e.currentTarget)) return;
+		e.target.closest("a[href], button, input")?.focus({ preventScroll: true });
+	}
 	// src/lib/ui/topics/form.ts
 	var { icon: icon$30, attrs: attrs$28, esc: esc$11, $: $$29, $$: $$$28, on: on$30 } = UI;
 	var off$1 = (p) => p.state === "disabled" ? " disabled" : "";
@@ -3695,6 +3694,7 @@
 		const btn = $$29(".ui-color-picker__swatch", el), panel = $$29(".ui-color-picker__panel", el), input = $$29(".ui-color-picker__value", el), chip = $$29(".ui-value-swatch", btn), plane = $$29(".ui-color-picker__plane", el), thumb = $$29(".ui-color-picker__thumb", el), hue = $$29(".ui-color-picker__hue", el);
 		if (panel.hasAttribute("data-static")) return;
 		const f = UI.float(btn, panel);
+		on$30(panel, "click", pressFocus);
 		const show = (v) => {
 			input.value = v;
 			chip.style.setProperty("--_v", v);
@@ -6517,6 +6517,7 @@
 			const first = $$26("input, button", panel);
 			if (first) first.focus();
 		} }).toggle);
+		on$27(panel, "click", pressFocus);
 	});
 	UI.part("copy", (el) => {
 		const glyph = el.innerHTML;
