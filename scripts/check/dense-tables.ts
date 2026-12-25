@@ -2,6 +2,8 @@
 // a plain page, wired by UI.init.
 //   table: the head of a column of numbers ends where its numbers do, sorted by it, pointed at or neither, and no column
 //     changes its width with the order (#485)
+//   grouped list: with a mark, or a button that is an icon, on some rows only, every value ends on one edge and every
+//     mark stands on one; a list with neither keeps no room (#484)
 //   node scripts/check/dense-tables.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -13,11 +15,27 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import './src/tokens/tokens.css';
+import './src/lib/ui/topics/feedback.css';
+import { Badge } from './src/components/badge/Badge';
+import { Button } from './src/components/button/Button';
+import { GroupedList } from './src/components/grouped-list/GroupedList';
+import { Icon } from './src/components/icon/Icon';
+import { Kebab } from './src/components/kebab/Kebab';
 import { Table, TableCell, TableHead, TableRow } from './src/components/table/Table';
 import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/topics';
 
+const dot = <><Badge type="dot" tone="danger" /><span className="ui-vh">새 소식</span></>;
+const ends = {
+  none: [],
+  dots: [{}, { trailing: dot }, {}, { trailing: dot }],
+  icons: [{ trailing: dot }, {}, { trailing: <Icon name="lock" /> }, {}],
+  buttons: [{}, { action: <Button variant="ghost" size="s" icon="only" glyph="more-vertical" label="더 보기" /> }, {}, { action: <Kebab size="s" label="더 보기" /> }],
+  both: [{}, { action: <Kebab size="s" label="더 보기" />, trailing: dot }, { trailing: dot }, { action: <Kebab size="s" label="더 보기" /> }],
+};
 const scenes = {
+  ends: ({ end }) => <GroupedList row="plain" groups={[{ id: 'a', title: '오늘', rows: ['1,240', '86', '12,000', '7'].map((value, i) =>
+    ({ id: String(i), title: '도면 ' + i, meta: '10:30', value, ...ends[end][i] })) }]} />,
   numbers: ({ sort }) => <Table headerRow={<><TableHead>항목</TableHead><TableHead num sort={sort}>수량</TableHead><TableHead num plain>면적</TableHead></>}>
     {[['도면', 12, '1,024'], ['사진', 148, '86']].map(([a, b, c]) => <TableRow key={a}><TableCell>{a}</TableCell><TableCell num>{b}</TableCell>
       <TableCell num>{c}</TableCell></TableRow>)}</Table>,
@@ -83,6 +101,24 @@ for (const plain of [false, true]) {
     over.off < 1 && sorted.off < 1 && over.widths === rest.widths && sorted.widths === rest.widths,
     `table, ${how}: so it does pointed at and sorted by, and no column changes its width`,
   );
+
+  /* what only some rows of a grouped list end with */
+  /** How far from the list's end each of the parts named ends, one number a different place. */
+  const ends = (part: string, side = 'right') =>
+    pg.evaluate(
+      `(() => { const l = at(document.querySelector('.ui-grouped-list')).right; return [...new Set([...document.querySelectorAll('.ui-grouped-list__${part}')].map((e) => Math.round(l - (${side === 'middle'} ? (at(e).left + at(e).right) / 2 : at(e).right))))]; })()`,
+    ) as Promise<number[]>;
+  for (const end of ['dots', 'icons', 'buttons', 'both']) {
+    await show('ends', { end });
+    const values = await ends('value');
+    const marks = await ends('trailing', 'middle');
+    await ok(
+      values.length === 1 && marks.length < 2,
+      `grouped list, ${how}: ${end} on some rows leave the values on one edge (${values}) and the marks on one (${marks})`,
+    );
+  }
+  await show('ends', { end: 'none' });
+  await ok((await ends('value')).join() === '12', `grouped list, ${how}: nothing kept for none`);
 }
 
 await ok(!errs.length, `no script error ${errs.join('; ')}`);

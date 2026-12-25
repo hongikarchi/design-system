@@ -55,7 +55,13 @@ test("a part's behaviour asks for what its topic's script does, and for the page
 
 test('a component asks for the checks whose pages hold it', () => {
   expect(runs('src/components/comment-item/CommentItem.tsx')).toEqual([check]);
-  expect(runs('src/components/button/Button.tsx')).toEqual([check, ...SCREENS, OVERLAYS, BANNERS]);
+  expect(runs('src/components/button/Button.tsx')).toEqual([
+    check,
+    ...SCREENS,
+    OVERLAYS,
+    BANNERS,
+    DENSE,
+  ]);
   expect(runs('src/components/button/Button.test.tsx')).toEqual([check]);
 });
 
