@@ -424,10 +424,16 @@
 .ui-bento-style__tile[data-k='big'] b {
   font-size: 26px;
 }
-.ui-bento-style__tile[data-k='big']:hover,
+.ui-bento-style__tile[data-k='big']:hover:where(:active),
 .ui-bento-style__tile[aria-pressed='true'] {
   transform: scale(1.04);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+@media (hover: hover) {
+  .ui-bento-style__tile[data-k='big']:hover {
+    transform: scale(1.04);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  }
 }
 .ui-bento-style__tile[aria-pressed='true'] b {
   color: #0071e3;

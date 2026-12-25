@@ -185,9 +185,13 @@
   font-variant-numeric: tabular-nums;
   font-weight: 500;
 }
-.ui-option-picker [role='radio']:hover,
 .ui-option-picker [role='radio'][data-state='hover'] {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-option-picker [role='radio']:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-option-picker [role='radio']:active {
   background: var(--color-press);
@@ -739,9 +743,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.ui-payment-method:hover,
+.ui-payment-method:hover:where(:active),
 .ui-payment-method[data-state='hover'] {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-payment-method:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-payment-method:has(input:checked) {
   background: var(--color-selected);

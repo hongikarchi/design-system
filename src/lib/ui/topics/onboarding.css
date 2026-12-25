@@ -362,8 +362,13 @@ dialog.ui-welcome-modal[open] {
   text-align: left;
   cursor: pointer;
 }
-.ui-setup-checklist__row:hover {
+.ui-setup-checklist__row:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-setup-checklist__row:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-setup-checklist__row:focus-visible {
   outline-offset: -2px;
@@ -614,8 +619,13 @@ dialog.ui-welcome-modal[open] {
   cursor: pointer;
   font-weight: 500;
 }
-.ui-template-picker__card:hover {
+.ui-template-picker__card:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-template-picker__card:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-template-picker__card[aria-checked='true'] {
   background: var(--color-selected);

@@ -91,6 +91,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'overlays: focus, top layer', [...NODE, `${CHECK}/overlays.ts`]);
   add('ui', 'split view banners, grouped list by keys', [...NODE, `${CHECK}/banner-list.ts`]);
   add('ui', 'typed fields 16px under touch', [...NODE, `${CHECK}/touch-fields.ts`]);
+  add('ui', 'looks on a phone', [...NODE, `${CHECK}/touch-look.ts`]);
   add('drawing', 'drawing marks per property', [...NODE, `${CHECK}/draw-props-probe.ts`]);
   add('drawing', 'drawing preview fits', [...NODE, `${CHECK}/pv-fit-probe.ts`]);
   add(
@@ -132,6 +133,7 @@ const UI = [
   'touch targets 320',
   'catalogue presses 1920',
   'typed fields 16px under touch',
+  'looks on a phone',
   'sample theme, every topic',
 ];
 const TEMPLATE = [
