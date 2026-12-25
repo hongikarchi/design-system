@@ -8,6 +8,7 @@ import {
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/feedback.css';
+import { pressTakesFocus, tabGoesRound } from '../../lib/ui/dialog-tab';
 import { cx, dataProps } from '../../lib/ui/react';
 
 const FOCUSABLE =
@@ -50,6 +51,7 @@ export function AlertDialog({
   useEffect(() => {
     if (!open || !box.current) return;
     const back = document.activeElement as HTMLElement | null;
+    pressTakesFocus(box.current);
     (box.current.querySelector<HTMLElement>(FOCUSABLE) ?? box.current).focus();
     return () => back?.focus?.();
   }, [open]);
@@ -61,17 +63,7 @@ export function AlertDialog({
       e.stopPropagation();
       onClose?.();
     } else if (e.key === 'Tab') {
-      const list = [...e.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)];
-      // Safari's Tab passes over a button or a link without a tabindex of its own, and so out of the layer
-      for (const el of list) if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
-      const at = list.indexOf(document.activeElement as HTMLElement);
-      if (e.shiftKey && at <= 0) {
-        e.preventDefault();
-        list[list.length - 1]?.focus();
-      } else if (!e.shiftKey && at === list.length - 1) {
-        e.preventDefault();
-        list[0]?.focus();
-      }
+      tabGoesRound(e, [...e.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)]);
     }
   };
   return (

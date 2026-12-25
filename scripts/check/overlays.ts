@@ -3,6 +3,9 @@
 //     leaves the focus inside, so Tab still goes round and Escape still asks; otherwise the press closes it. Either way
 //     a field in it is left first, so what is saved on leaving is saved (#380)
 //   alert-dialog: a press on its scrim leaves the focus inside, so Escape still closes it and Tab still goes round (#375)
+//   those four and biometric-prompt, in place or in the top layer: Tab goes round also as Safari has it, played in this
+//     browser, since Safari's engine is not in the set: a pressed button takes no focus, Tab passes over what has no
+//     tabindex and goes on from the place last pressed (#413)
 //   bottom-sheet: with topLayer, opened from a spot that has faded out, it and its scrim are seen and pressed; a press on
 //     the scrim closes it; it stays open when the list moves its row; in place or in the top layer it looks the same (#361)
 //   bottom-sheet, tooltip: put in a spot with a type of its own (large, bold, centred), they look as anywhere else (#388)
@@ -20,6 +23,7 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './src/tokens/tokens.css';
 import { AlertDialog } from './src/components/alert-dialog/AlertDialog';
+import { BiometricPrompt } from './src/components/biometric-prompt/BiometricPrompt';
 import { BottomSheet, BottomSheetOption } from './src/components/bottom-sheet/BottomSheet';
 import { Button } from './src/components/button/Button';
 import { Modal } from './src/components/modal/Modal';
@@ -87,6 +91,7 @@ createRoot(document.querySelector('#app')).render(<>
   <Busy id="sheet" of={BottomSheet} title="공유"><BottomSheetOption>링크 복사</BottomSheetOption><BottomSheetOption>메일</BottomSheetOption></Busy>
   <Busy id="top-sheet" of={BottomSheet} topLayer title="공유"><BottomSheetOption>링크 복사</BottomSheetOption><BottomSheetOption>메일</BottomSheetOption></Busy>
   <Busy id="photo" of={PhotoViewer} title="현장"><img alt="현장" /></Busy>
+  <Busy id="bio" of={BiometricPrompt} fallbackAction={<Button>비밀번호 사용</Button>} />
   <Sheet id="plain" /><Sheet id="lifted" topLayer /><Sheet id="faded" topLayer faded />
   <Sheet id="loud" topLayer style={loud} /><Sheet id="loud-plain" style={loud} />
   <div style={{ display: 'flex', gap: 120, padding: '60px 120px' }}>{sides.map((s) => <Tip key={s} side={s} id={'open-' + s} />)}</div>
@@ -191,6 +196,53 @@ for (const [id, css] of [
     );
   await ok(async () => (await focused()) === id, `${id}: the focus goes back`);
 }
+
+/* the five as Safari has them, played here: when the mouse button is let go the dialog has the focus, not the button */
+await pg.evaluate(`{
+  const dialog = () => document.querySelector('[aria-modal]');
+  const all = () => [...document.querySelectorAll('[aria-modal] :is(button, input)')];
+  addEventListener('mouseup', () => window.safari && dialog()?.focus());
+  addEventListener('keydown', () => (window.stops = all().every((el) => el.hasAttribute('tabindex'))));
+  addEventListener('focusin', (e) => trail.push(e.target === dialog() ? 'dialog' : all().indexOf(e.target)));
+  window.trail = [];
+  window.marked = () => all().some((el) => el.hasAttribute('tabindex'));
+  window.spot = () => all().indexOf(document.activeElement);
+}`);
+const spot = () => pg.evaluate<number>('spot()');
+for (const id of ['ask', 'modal', 'sheet', 'top-sheet', 'photo', 'bio']) {
+  await pg.evaluate('busy = true');
+  await press(id);
+  await pg.evaluate('safari = true');
+  const controls = pg.locator('[aria-modal] :is(button, input)');
+  const last = (await controls.count()) - 1;
+  await controls.nth(last).click();
+  await ok((await spot()) === last, `${id}, as in Safari: a pressed button has the focus`);
+  await pg.keyboard.press('Shift+Tab');
+  await ok((await spot()) === last - 1, `${id}, as in Safari: then Shift+Tab goes one back`);
+  await ok(await pg.evaluate('stops'), `${id}, as in Safari: Tab can stop at every control`);
+  await ok(async () => !(await pg.evaluate('marked()')), `${id}, as in Safari: only for that key`);
+  await controls.nth(last).click();
+  await pg.keyboard.press('Tab');
+  await ok((await spot()) === 0, `${id}, as in Safari: Tab after a press on the last goes round`);
+  await pg.locator('[aria-modal] > :first-child').click({ position: { x: 1, y: 1 } });
+  await ok((await spot()) === -1, `${id}: a press beside the controls leaves the dialog the focus`);
+  await pg.evaluate('trail = []');
+  await pg.keyboard.press('Tab');
+  const trail = await pg.evaluate<string>('trail.join()');
+  await ok(trail === '-1,dialog,0', `${id}, as in Safari: then Tab starts at its head (${trail})`);
+  await pg.evaluate('safari = busy = false');
+  await pg.keyboard.press('Escape');
+  await ok(async () => (await focused()) === id, `${id}: Escape closes it, the focus goes back`);
+}
+/* what only a script does, or a screen forbids, moves no focus */
+await press('modal');
+await pg.locator('.ui-modal__head h2').click();
+await pg.evaluate("document.querySelector('.ui-modal__foot button').click()");
+await ok((await spot()) === -1, 'modal: a click made by a script gives the button no focus');
+await pg.evaluate("addEventListener('mousedown', (e) => e.preventDefault(), { once: true })");
+await pg.locator('.ui-modal__foot button').click();
+await ok((await spot()) === -1, 'modal: nor does a press whose focus the screen holds back');
+await pg.keyboard.press('Escape');
 
 /* bottom-sheet */
 const shots: Record<string, { all: Buffer; low: Buffer; own: Buffer }> = {};
