@@ -1483,6 +1483,7 @@
    and copied). */
 .ui-chip,
 .ui-status-count {
+  --_hover: var(--color-hover); /* its own: a table around it sets a fainter one for its rows */
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
@@ -1505,13 +1506,13 @@
 }
 .ui-chip[data-state='hover'],
 .ui-status-count[data-state='hover'] {
-  background: var(--_hover, var(--color-hover));
+  background: var(--_hover);
   color: var(--color-ink);
 }
 @media (hover: hover) {
   .ui-chip:hover,
   .ui-status-count:hover {
-    background: var(--_hover, var(--color-hover));
+    background: var(--_hover);
     color: var(--color-ink);
   }
 }
