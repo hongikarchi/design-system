@@ -701,7 +701,7 @@ dialog.ui-bottom-sheet.is-closing {
   position: relative; /* words only a screen reader gets (.ui-vh) stay inside what scrolls, and do not widen the page */
   flex: 0 1 auto;
   min-width: 0; /* a <fieldset> is no narrower than its content by itself */
-  min-height: var(--_least, 0);
+  min-height: var(--_least-high, 0); /* not --_least: a split view hands that down, a width */
   overflow: auto;
 }
 /* the focus band of a first field without a label is not cut at the top */
@@ -727,7 +727,7 @@ dialog.ui-bottom-sheet.is-closing {
 /* while a phone's keyboard is up (above-keyboard.ts) it stands on the edge of what is seen; a field stays in sight where
    next to nothing is left, on a phone held on its side: then the sheet scrolls as a whole */
 .ui-bottom-sheet[data-keyboard] {
-  --_least: 4.5rem;
+  --_least-high: 4.5rem;
   bottom: calc(100% - var(--_over) - var(--_seen));
   max-height: calc(var(--_seen) - 2 * var(--space-2));
 }

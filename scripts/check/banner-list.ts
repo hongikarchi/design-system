@@ -1,10 +1,12 @@
 // The split view's place for banners, the grouped list, the popover and the colour picker, used with the keys: each as
-// the React component and as the same markup in a plain page, wired by UI.init.
+// the React component and as the same markup in a plain page, wired by UI.init. Then how parts lie in a plain page.
 //   split-view: once every banner in its place is closed, the place takes no room; one shown again brings it back (#386)
 //   grouped-list: going back with Shift+Tab, no row stops under the head that stays, however many lines that has, in the
 //     list's own scroll and in the page's (#389)
 //   popover, color-picker: a control inside pressed with the mouse in a browser that gives it no focus (Safari, played
 //     here in Chrome or Edge), Escape still closes the panel, and only the panel in a modal (#413)
+//   bottom-sheet, drawer: opened inside a split view in a low window, the foot stays inside and only the body scrolls:
+//     the least width of a pane is not their body's least height (#452)
 //   node scripts/check/banner-list.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -17,6 +19,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import './src/tokens/tokens.css';
+import './src/lib/ui/topics/navigation.css';
 import { AppFrame } from './src/components/app-frame/AppFrame';
 import { Banner } from './src/components/banner/Banner';
 import { ColorPicker } from './src/components/color-picker/ColorPicker';
@@ -60,6 +63,16 @@ window.show = (name, html, again) => {
     .replaceAll('role="status"', 'role="status" data-ui="banner"')
     .replaceAll('class="ui-grouped-list"', 'class="ui-grouped-list" data-ui="grouped-list"');
   UI.init(host);
+};
+const put = (html) => { root?.unmount(); root = null; document.querySelector('#app').innerHTML = html; };
+const at = (e) => e.getBoundingClientRect();
+window.low = (part) => {
+  put(renderToStaticMarkup(<div style={{ height: '100vh' }}><SplitView least={400} start={<SplitPane side="start">
+    <dialog className={'ui-layer ' + part}><div className={part + '__body'}>{Array.from({ length: 30 }, (_, i) => <p key={i}>줄</p>)}</div>
+      <footer className={part + '__foot'}><button className="ui-button">저장</button></footer></dialog></SplitPane>} /></div>));
+  const layer = document.querySelector('dialog'), [body, foot] = layer.children;
+  layer.showModal();
+  return { past: at(foot).bottom - at(layer).bottom, over: layer.scrollHeight - layer.clientHeight, body: body.scrollHeight - body.clientHeight };
 };
 `;
 
@@ -202,6 +215,15 @@ for (const html of [false, true]) {
   await ok(
     () => pg.evaluate("document.activeElement.id === 'out'"),
     `popover, ${how}: a control that moves the focus out keeps its say`,
+  );
+}
+
+await pg.setViewportSize({ width: 900, height: 460 });
+for (const part of ['ui-bottom-sheet', 'ui-drawer']) {
+  const m = await pg.evaluate<{ past: number; over: number; body: number }>(`low('${part}')`);
+  await ok(
+    m.past < 0.5 && m.over === 0 && m.body > 0,
+    `${part} in a split view, 460 high: the foot is inside, only the body scrolls: ${JSON.stringify(m)}`,
   );
 }
 
