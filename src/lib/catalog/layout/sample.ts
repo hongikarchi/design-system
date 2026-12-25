@@ -44,7 +44,7 @@ export interface StageOptions {
 export interface Lay {
   page(o?: SamplePage): string;
   stage(html: string, o?: StageOptions): string;
-  fit(st: HTMLElement): boolean;
+  fit(sts: HTMLElement[]): HTMLElement[];
   watch(root?: ParentNode): void;
   refit(): void;
   role(name: string, frame?: Frame, mode?: Mode): string;
@@ -128,15 +128,11 @@ const page = (o: SamplePage = {}): string => {
 const stage = (html: string, o: StageOptions = {}): string =>
   `<div class="layout-stage"${o.live ? '' : ' inert'}${o.crop ? ` data-crop="${h.esc(o.crop)}"` : ''}${o.pad != null ? ` data-pad="${o.pad}"` : ''}${o.win ? ` data-win="${o.win}"` : ''}${o.at ? ` data-at="${o.at}"` : ''}${o.ink ? ' data-ink' : ''}>${html}</div>`;
 
-/* fit: the whole page (Layout.fit), or the window on the crop element, centred in the stage */
-const fit = (st: HTMLElement): boolean => {
-  const pg = st.querySelector<HTMLElement>('.layout-page');
-  if (!pg || !st.isConnected || !st.clientWidth || !st.clientHeight) return false;
-  pg.style.translate = '';
-  pg.style.removeProperty('--_k');
-  L.fit(st);
+/* the window on the crop element, centred in the stage: the scale and the place of the page; null: the whole page.
+   It only reads, from a page that stands whole in its stage */
+const windowOf = (st: HTMLElement, pg: HTMLElement): { k: number; translate: string } | null => {
   const el = st.dataset.crop && pg.querySelector(st.dataset.crop);
-  if (!el) return true;
+  if (!el) return null;
   /* data-ink: the box of what the element holds (pills in a row, words in a line), not of the element itself */
   const ink = () => {
     const rg = document.createRange();
@@ -147,7 +143,7 @@ const fit = (st: HTMLElement): boolean => {
   const P = pg.getBoundingClientRect(),
     k0 = P.width / pg.offsetWidth,
     r = st.dataset.ink != null ? ink() : el.getBoundingClientRect();
-  if (!k0 || !r.width) return true;
+  if (!k0 || !r.width) return null;
   const pad = st.dataset.pad != null ? +st.dataset.pad : 24;
   const [w, ht] = (
     st.dataset.win
@@ -165,9 +161,34 @@ const fit = (st: HTMLElement): boolean => {
     vh = st.clientHeight / k;
   const cx = st.dataset.win && !mid ? x + vw / 2 : x + w / 2,
     cy = st.dataset.win && !mid ? y + vh / 2 : y + ht / 2;
-  pg.style.setProperty('--_k', String(k));
-  pg.style.translate = `${-(cx - pg.offsetWidth / 2) * k}px ${-(cy - pg.offsetHeight / 2) * k}px`;
-  return true;
+  return {
+    k,
+    translate: `${-(cx - pg.offsetWidth / 2) * k}px ${-(cy - pg.offsetHeight / 2) * k}px`,
+  };
+};
+/* the size each stage was last fitted at; none: never, or it was hidden when asked for */
+const sizeOf = (st: Element): string => `${st.clientWidth} ${st.clientHeight}`;
+const fitted = new WeakMap<Element, string>();
+/* fit: the whole page (as Layout.fit has it), then the window on the crop element. Gives the stages that have a size.
+   Every step is done for all stages before the next: a read after a write brings the whole document up to date again,
+   and stage by stage that was several times each, 40 ms a stage on an older Mac (#493). */
+const fit = (sts: HTMLElement[]): HTMLElement[] => {
+  const put = (pg: HTMLElement, k: number, translate: string) => {
+    pg.style.setProperty('--_k', String(k));
+    pg.style.translate = translate;
+  };
+  const shown = sts.flatMap((st) => {
+    const pg = st.querySelector<HTMLElement>('.layout-page');
+    fitted.delete(st);
+    if (!pg || !st.isConnected || !st.clientWidth || !st.clientHeight) return [];
+    fitted.set(st, sizeOf(st));
+    const k = Math.min(st.clientWidth / pg.offsetWidth, st.clientHeight / pg.offsetHeight);
+    return [{ st, pg, k }];
+  });
+  shown.forEach(({ pg, k }) => put(pg, k, ''));
+  const windows = shown.map(({ st, pg }) => windowOf(st, pg));
+  windows.forEach((w, i) => w && put(shown[i]!.pg, w.k, w.translate));
+  return shown.map(({ st }) => st);
 };
 /* threads between lines (parts.deck.css): a template draws its own in its mount; a sample of the part draws them
    here the same way, from the end of each [data-to] line to the start of each line it names */
@@ -202,8 +223,12 @@ const threads = (sheet: HTMLElement) => {
   });
   svg.innerHTML = d;
 };
-const settle = (st: HTMLElement, waited = 0): void => {
-  if (!fit(st)) return;
+/* the stages that wait for the fonts. However often they were asked for meanwhile, the first wait to end takes them all
+   and the others find none */
+const late = new Set<HTMLElement>();
+const settle = (sts: HTMLElement[], waited = 0): void => {
+  const shown = fit(sts);
+  if (!shown.length) return;
   /* mounts measure the page, and some redraw once fonts load (flow.ts); run them only after fonts are in, while the
      stage is shown, so no later redraw lands on a hidden cell.
      In WebKit `ready` can be fulfilled while a face is still on its way, and to wait for it alone, again and again,
@@ -212,33 +237,43 @@ const settle = (st: HTMLElement, waited = 0): void => {
   if (document.fonts && document.fonts.status !== 'loaded') {
     const asked = [...document.fonts].filter((f) => f.status !== 'unloaded');
     if (asked.length > waited) {
-      void Promise.allSettled([document.fonts.ready, ...asked.map((f) => f.loaded)]).then(() =>
-        settle(st, asked.length),
-      );
+      shown.forEach((st) => late.add(st));
+      void Promise.allSettled([document.fonts.ready, ...asked.map((f) => f.loaded)]).then(() => {
+        const due = [...late];
+        late.clear();
+        settle(due, asked.length);
+      });
       return;
     }
   }
-  L.ready(st);
-  st.querySelectorAll<HTMLElement>('.layout-threads[data-sample]').forEach(threads);
+  shown.forEach((st) => {
+    L.ready(st);
+    st.querySelectorAll<HTMLElement>('.layout-threads[data-sample]').forEach(threads);
+  });
+  /* a part that draws itself (a lane graph) has its size, and so its window, only now */
+  fit(shown.filter((st) => st.dataset.crop && st.querySelector('[data-drawn]')));
 };
+/* it also calls when it begins to watch a stage and when one is hidden or shown again: a stage still fitted at the size
+   it has needs nothing */
 const ro: ResizeObserver | null =
   typeof ResizeObserver === 'function'
-    ? new ResizeObserver((es) =>
-        es.forEach((e) =>
-          e.target.isConnected ? settle(e.target as HTMLElement) : ro!.unobserve(e.target),
-        ),
-      )
+    ? new ResizeObserver((es) => {
+        const sts = es.map((e) => e.target as HTMLElement);
+        sts.filter((st) => !st.isConnected).forEach((st) => ro!.unobserve(st));
+        settle(sts.filter((st) => st.clientWidth && sizeOf(st) !== fitted.get(st)));
+      })
     : null;
-const watch = (root: ParentNode = document): void =>
-  root.querySelectorAll<El>('.layout-stage').forEach((st) => {
+const watch = (root: ParentNode = document): void => {
+  const sts = [...root.querySelectorAll<El>('.layout-stage')];
+  sts.forEach((st) => {
     if (ro && !st.layoutWatched) {
       st.layoutWatched = true;
       ro.observe(st);
     }
-    settle(st);
   });
-const refit = (): void =>
-  document.querySelectorAll<HTMLElement>('.layout-stage').forEach((st) => settle(st));
+  settle(sts);
+};
+const refit = (): void => settle([...document.querySelectorAll<HTMLElement>('.layout-stage')]);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
 
 /* a role's value on a page of a frame and mode: read from a hidden page, so edits on the page count */

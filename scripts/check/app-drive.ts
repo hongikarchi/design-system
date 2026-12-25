@@ -30,11 +30,20 @@ page.on('console', (m) => {
     logs.push(`${m.type()}: ${m.text()}`);
 });
 page.on('pageerror', (e) => logs.push(`pageerror: ${String(e.message ?? e)}`));
+// How often the layout pages have the whole document laid out again (#493): a box is read after a page's scale was
+// written. Counted from before the page's own script runs.
+await page.addInitScript(`(() => {
+  let wrote = false; window.fittings = 0;
+  const set = CSSStyleDeclaration.prototype.setProperty, box = Element.prototype.getBoundingClientRect;
+  CSSStyleDeclaration.prototype.setProperty = function (name, ...to) { if (name === '--_k') wrote = true; return set.call(this, name, ...to); };
+  Element.prototype.getBoundingClientRect = function () { if (wrote) { wrote = false; window.fittings++; } return box.call(this); };
+})()`);
 await page.goto(await served('catalog', a.theme ? `?theme=${a.theme}` : ''));
 await drawn(page);
 await page.evaluate("localStorage.removeItem('ui-system.overrides')");
 await page.reload();
 await drawn(page);
+const fittings = await page.evaluate<number>('window.fittings');
 const cell = (i: string) => page.locator(`.cell[data-id="${i}"]`);
 const stage = (i: string) => page.locator(`.cell[data-id="${i}"] .cell__stage`);
 const vis = (sel: string) => page.locator(sel).first().isVisible();
@@ -43,6 +52,10 @@ const vis = (sel: string) => page.locator(sel).first().isVisible();
 await ok(
   async () => (await page.locator('.cell[data-id]:visible').count()) > 30,
   'all cells are drawn',
+);
+await ok(
+  fittings > 0 && fittings <= 20,
+  `the layout pages are fitted all together, not one by one (${fittings} times for all of them)`,
 );
 // the tree starts fully closed: only the top rows (전체, the systems, 색·글자·간격) show
 await ok(
