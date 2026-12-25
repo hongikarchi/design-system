@@ -49,8 +49,8 @@ test('with the sample tiles, every variant is the registry markup', () => {
     expect(renderToStaticMarkup(sample(v.changed as StatRowProps))).toBe(v.html);
 });
 
-test('the strip takes the frame off a tile that kept it', () => {
+test('the strip takes the frame off a tile that kept it, but for the two hairlines between tiles', () => {
   const rule = /\.ui-stat-row\[data-type='strip'\] > \* \{([^}]*)\}/.exec(basicsCss)?.[1] ?? '';
-  expect(rule).toMatch(/border:\s*0/);
+  expect(rule).toMatch(/border-width:\s*var\(--line-hair\) 0 0 var\(--line-hair\);/);
   expect(rule).toMatch(/border-radius:\s*0/);
 });
