@@ -1,0 +1,277 @@
+// The checks of the design system: which ones run-all.ts runs (`plan`), and which of them a changed file asks for
+// (`COVERS`, for `npm run check:all -- --changed`).
+const CHECK = 'scripts/check';
+const TPL = CHECK;
+const NODE = [process.execPath];
+const TEMPLATES = (
+  'cover cover/wide bleed bleed/wide statement statement/wide picture-text picture-text/wide plan-key plan-key/wide picture-row picture-row/wide ' +
+  'terms terms/wide schedule schedule/wide work-table work-table/wide roles roles/wide profile profile/wide closing closing/wide ' +
+  'opener building map-tiles comparison comparison/wide phases phases/wide time-axis time-axis/wide contents big-number card-grid stage-card flow picture-wall'
+).split(' ');
+
+type Ok = (out: string) => boolean;
+export type System = 'ui' | 'drawing' | 'layout';
+/** Its name, its command, and whether what it printed says it passed. */
+export type Check = [string, string[], Ok];
+
+export const lines = (out: string) =>
+  out
+    .trim()
+    .split(/\r?\n/)
+    .filter((l) => l.trim());
+
+function lastOk(out: string): boolean {
+  const last = lines(out).at(-1)?.trim();
+  return last !== undefined && (last === 'OK' || /^(\d+) of \1 ok$/.test(last));
+}
+
+function tplOk(out: string): boolean {
+  const rows = out.split(/\r?\n/).filter((l) => l.includes('| past the page'));
+  return (
+    rows.length > 0 &&
+    out.includes('errors: []') &&
+    rows.every((l) => l.includes('past the page 0') && l.includes('nothing'))
+  );
+}
+
+const count = (s: string, part: string) => s.split(part).length - 1;
+
+export function plan(fast: boolean, only: System | undefined): Check[] {
+  const c: Check[] = [];
+  const add = (sys: System | null, name: string, cmd: string[], ok: Ok = lastOk) => {
+    if (only === undefined || only === sys) c.push([name, cmd, ok]);
+  };
+  add(null, 'npm run check (types, tests, format, structure)', ['npm', 'run', 'check'], (o) =>
+    o.includes('structure: 0 errors'),
+  );
+  add(null, 'look rules', [...NODE, `${CHECK}/lint-look.ts`]);
+  for (const s of ['ui', 'drawing', 'layout'] as const) {
+    add(s, `cells ${s} 1920`, [
+      ...NODE,
+      `${CHECK}/check.ts`,
+      '--app',
+      '--topic',
+      `sys:${s}`,
+      '--size',
+      '1920x1080',
+    ]);
+    if (!fast)
+      add(s, `cells ${s} 1600 dark`, [
+        ...NODE,
+        `${CHECK}/check.ts`,
+        '--app',
+        '--topic',
+        `sys:${s}`,
+        '--size',
+        '1600x900',
+        '--theme',
+        'dark',
+      ]);
+  }
+  add('ui', 'touch targets 390', [...NODE, `${CHECK}/touch-targets.ts`]);
+  add('ui', 'touch targets 320', [...NODE, `${CHECK}/touch-targets.ts`, '--width', '320']);
+  add(null, 'catalogue presses 1920', [...NODE, `${CHECK}/app-drive.ts`]);
+  if (!fast)
+    add(null, 'catalogue presses 1600 dark', [
+      ...NODE,
+      `${CHECK}/app-drive.ts`,
+      '--size',
+      '1600x900',
+      '--theme',
+      'dark',
+    ]);
+  add(null, 'open project presses', [...NODE, `${CHECK}/program-drive.ts`]);
+  add(null, 'a real folder through the server', [...NODE, `${CHECK}/server-drive.ts`]);
+  add(null, 'values from code keep the look', [...NODE, `${CHECK}/from-code-look.ts`]);
+  add('ui', 'app frame sticky header 1440, 390', [...NODE, `${CHECK}/frame-sticky.ts`]);
+  add('ui', 'single-column frame fits the window 1440, 390', [
+    ...NODE,
+    `${CHECK}/single-column-height.ts`,
+  ]);
+  add('ui', 'overlays: focus, top layer', [...NODE, `${CHECK}/overlays.ts`]);
+  add('ui', 'split view banners, grouped list by keys', [...NODE, `${CHECK}/banner-list.ts`]);
+  add('ui', 'typed fields 16px under touch', [...NODE, `${CHECK}/touch-fields.ts`]);
+  add('drawing', 'drawing marks per property', [...NODE, `${CHECK}/draw-props-probe.ts`]);
+  add('drawing', 'drawing preview fits', [...NODE, `${CHECK}/pv-fit-probe.ts`]);
+  add(
+    'drawing',
+    'drawing preview scrolls',
+    [...NODE, `${CHECK}/pv-scroll-probe.ts`],
+    (o) =>
+      count(o, '"leftOk":true') >= 2 && count(o, '"topOk":true') >= 2 && o.includes('errors: []'),
+  );
+  add(
+    'layout',
+    'templates 1920',
+    [...NODE, `${TPL}/tpl-shot.ts`, '1920', '1080', ...TEMPLATES],
+    tplOk,
+  );
+  if (!fast)
+    add(
+      'layout',
+      'templates 1600',
+      [...NODE, `${TPL}/tpl-shot.ts`, '1600', '900', ...TEMPLATES],
+      tplOk,
+    );
+  add('layout', 'template viewer presses', [...NODE, `${TPL}/tpl-act.ts`], (o) =>
+    o.includes('errors: []'),
+  );
+  add('layout', 'packed deck opens alone', [...NODE, 'scripts/pack/check-packed.ts']);
+  add(null, 'sample theme, templates', [...NODE, `${CHECK}/theme-shot.ts`, 'sample', 'templates']);
+  add(null, 'dark theme, templates', [...NODE, `${CHECK}/theme-shot.ts`, 'dark', 'templates']);
+  if (!fast) add(null, 'sample theme, every topic', [...NODE, `${CHECK}/theme-shot.ts`, 'sample']);
+  return c;
+}
+
+/** What a part of a screen can break, whichever topic it is in. */
+const UI = [
+  'look rules',
+  'cells ui 1920',
+  'cells ui 1600 dark',
+  'touch targets 390',
+  'touch targets 320',
+  'catalogue presses 1920',
+  'typed fields 16px under touch',
+  'sample theme, every topic',
+];
+const TEMPLATE = [
+  'templates 1920',
+  'templates 1600',
+  'sample theme, templates',
+  'dark theme, templates',
+];
+
+/** Which checks a changed file asks for, beside `npm run check`: those of every row its path matches, from the
+    repository's root. `none`: only `npm run check`, the release or a person reads it, whatever else matches. A path in
+    no row, or in one that says `all`, asks for the full set: what every part stands on (the values, ui.css, ui.ts, the
+    catalogue, the screens in src/pages, the runner, the packages) is left out of the table on purpose, and what nobody
+    thought of is too. The lists of parts follow what the program's screens and the checks import;
+    tests/check-plan.test.ts fails when they no longer do. */
+export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
+  [
+    /\.md$|\.test\.tsx?$|^(\.github|desktop|docs|examples|tests|server\/tests|public\/figma)\//,
+    'none',
+  ],
+  [/^scripts\/(program\/|(check|count|export|figma|import|sync)-)/, 'none'],
+  [
+    /^scripts\/check\/(deck-shot|draw-shot|installed-preset|mac-update|mail-words|packed-files|packed-program|tpl-sheet)\.ts$/,
+    'none',
+  ],
+  [/^src\/lib\/catalog\/(cad|markup|plan|plan-drafts)\.json$/, 'none'],
+
+  // the UI system: a topic's stylesheet and samples, and the code several parts share
+  [/^src\/lib\/ui\/topics\/index\.ts$/, 'all'],
+  [/^src\/lib\/ui\/topics\/[a-z-]+\.(css|ts)$/, UI],
+  [
+    /^src\/lib\/ui\/(copy|days|fold|git-lanes|login-rules|mention|number-text|pinned-names|react|sticky-head|tabs-row|tree-keys)\.ts$/,
+    [...UI, 'open project presses'],
+  ],
+  [
+    /^src\/lib\/ui\/topics\/(basics|code|empty|feedback|form|indicators|layout|loading|navigation|search)\.(css|ts)$/,
+    ['open project presses'],
+  ],
+  [
+    /^src\/lib\/ui\/(topics\/(feedback|layout|navigation)\.(css|ts)|tabs-row\.ts)$/,
+    ['app frame sticky header 1440, 390'],
+  ],
+  [
+    /^src\/lib\/ui\/topics\/(feedback|login)\.(css|ts)$/,
+    ['single-column frame fits the window 1440, 390'],
+  ],
+  [
+    /^src\/lib\/ui\/(topics\/(basics|button-states|content|feedback|login)\.css|react\.ts)$/,
+    ['overlays: focus, top layer'],
+  ],
+  [
+    /^src\/lib\/ui\/(topics\/(feedback|layout|list-views|navigation)\.(css|ts)|(react|sticky-head|tabs-row)\.ts)$/,
+    ['split view banners, grouped list by keys'],
+  ],
+
+  // the React components: a browser check sees only those the program's screens or the check itself use
+  [/^src\/components\//, []],
+  [
+    /^src\/components\/(accordion|alert-dialog|badge|banner|box|button|button-loading|checkbox|chip|color-picker|diff-view|divider|error-state|filter-chips|first-use-empty|list|modal|no-filter-results|progress-bar|radio|segmented-control|select|skeleton|switch|table|tag|text-field|top-tabs|value-swatch)\//,
+    ['catalogue presses 1920', 'open project presses'],
+  ],
+  [
+    /^src\/components\/(alert-dialog|biometric-prompt|bottom-sheet|button|modal|photo-viewer|tooltip)\//,
+    ['overlays: focus, top layer'],
+  ],
+  [
+    /^src\/lib\/ui\/dialog-tab\.ts$/, // the React dialogs only
+    ['overlays: focus, top layer', 'catalogue presses 1920', 'open project presses'],
+  ],
+  [
+    /^src\/components\/(app-frame|banner|grouped-list|split-view)\//,
+    ['split view banners, grouped list by keys'],
+  ],
+
+  // the drawing system; the templates show drawings
+  [/^src\/lib\/drawing\/draw\.ts$/, 'all'], // ui.ts stands on it
+  [
+    /^src\/lib\/drawing\//,
+    [
+      'look rules',
+      'cells drawing 1920',
+      'cells drawing 1600 dark',
+      'drawing marks per property',
+      'drawing preview fits',
+      'drawing preview scrolls',
+      'catalogue presses 1920',
+      'sample theme, every topic',
+      ...TEMPLATE,
+    ],
+  ],
+
+  // the layout system, the templates and the packed deck
+  [
+    /^src\/lib\/(layout|templates|catalog\/layout)\//,
+    [
+      'cells layout 1920',
+      'cells layout 1600 dark',
+      'template viewer presses',
+      'packed deck opens alone',
+      'catalogue presses 1920',
+      'sample theme, every topic',
+      ...TEMPLATE,
+    ],
+  ],
+  [/^(public\/lib|scripts\/pack)\/|^vite-lib\.config\.ts$/, ['packed deck opens alone']],
+
+  // the program and its server
+  [
+    /^(contracts|src\/lib\/program)\/|^src\/lib\/catalog\/catalog\.json$|^design-system\.map\.json$/,
+    ['open project presses', 'a real folder through the server'],
+  ],
+  [/^src\/lib\/program\//, ['catalogue presses 1920']],
+  [
+    /^(contracts|server|src\/lib\/program)\/|^scripts\/program-server\.ts$/,
+    ['a real folder through the server', 'values from code keep the look'],
+  ],
+];
+
+/** The names of the checks in `all`, the full plan, that a changed file asks for. */
+function asks(file: string, all: Check[]): string[] {
+  const every = all.map(([name]) => name);
+  const always = every.slice(0, 1); // `npm run check`
+  const own = all.filter(([, cmd]) => cmd.includes(file)).map(([name]) => name);
+  if (own.length) return [...always, ...own]; // a check's own script
+  const rows = COVERS.filter(([path]) => path.test(file)).map(([, names]) => names);
+  if (rows.includes('none')) return always;
+  if (!rows.length || rows.includes('all')) return every;
+  const names = [...always, ...rows.flat()];
+  return every.filter((name) => names.includes(name));
+}
+
+/** The checks of `all`, the full plan, that cover the changed files: each by name, with the files that ask for it. */
+export function choose(files: string[], all: Check[]): Map<string, string[]> {
+  const asked = files.map((file) => ({ file, names: asks(file, all) }));
+  return new Map(
+    all
+      .map(([name]): [string, string[]] => [
+        name,
+        asked.filter((one) => one.names.includes(name)).map((one) => one.file),
+      ])
+      .filter(([, by], i) => i === 0 || by.length),
+  );
+}
