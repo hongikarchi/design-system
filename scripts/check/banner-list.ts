@@ -7,6 +7,7 @@
 //     here in Chrome or Edge), Escape still closes the panel, and only the panel in a modal (#413)
 //   bottom-sheet, drawer: opened inside a split view in a low window, the foot stays inside and only the body scrolls:
 //     the least width of a pane is not their body's least height (#452)
+//   number-field: with no script, the digits stop before a unit of several letters that is given 1em a letter (#431)
 //   node scripts/check/banner-list.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -73,6 +74,12 @@ window.low = (part) => {
   const layer = document.querySelector('dialog'), [body, foot] = layer.children;
   layer.showModal();
   return { past: at(foot).bottom - at(layer).bottom, over: layer.scrollHeight - layer.clientHeight, body: body.scrollHeight - body.clientHeight };
+};
+window.unit = (word) => {
+  put(UI.items.get('number-field').render({ state: 'default' }).replace('㎡', word)
+    .replace('<label ', word.length > 1 ? '<label style="--number-field-unit:' + word.length + 'em" ' : '<label '));
+  const input = document.querySelector('.ui-input'), s = getComputedStyle(input);
+  return at(document.querySelector('.ui-number-field__unit')).left - (at(input).right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight));
 };
 `;
 
@@ -225,6 +232,10 @@ for (const part of ['ui-bottom-sheet', 'ui-drawer']) {
     m.past < 0.5 && m.over === 0 && m.body > 0,
     `${part} in a split view, 460 high: the foot is inside, only the body scrolls: ${JSON.stringify(m)}`,
   );
+}
+for (const word of ['㎡', 'mm', '원/㎡·년', '제곱미터']) {
+  const room = await pg.evaluate<number>(`unit('${word}')`);
+  await ok(room >= 4, `number-field, plain page, ${word}: ${room.toFixed(1)}px from the digits`);
 }
 
 await b.close();
