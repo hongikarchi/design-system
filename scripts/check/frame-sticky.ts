@@ -2,7 +2,8 @@
 // and after the screen scrolls, and the next part follows it a role gap (--space-4) below. Measured on a live frame
 // (no data-static) mounted over the served catalogue, which loads the real stylesheets, in the PC form at 1440 and the
 // phone form (auto) at 390, with and without a top bar.
-// A sticky header put right in the screen, the side column or the aside has the colour of that column, light and dark.
+// A sticky header put right in the screen, the side column or the aside has the colour of that column, light and dark,
+// and lies on the edges of that column.
 // Then what a page places by the roles --screen-pad-top and --screen-pad, in every part that writes them: a row pulled
 // over the inner margin and stuck lies on the scroller's edges, at its sides and, scrolled, at its top, or right under
 // the head that already stays there. So does a tab row that stays (top-tabs, place=sticky), and such a row right under
@@ -93,6 +94,26 @@ const places: Place[] = [
     scroller: '.ui-app-frame__aside',
     pcOnly: true,
   },
+  ...(['side', 'aside'] as const).flatMap((column): Place[] => {
+    const within = (html: string): string =>
+      `</main><div class="ui-app-frame__${column}">${html}</div><main>`;
+    const scroller = `.ui-app-frame__${column}`;
+    return [
+      {
+        name: `the ${column}, a sticky header`,
+        screen: within(header.replace('<header', '<header data-stay') + lines),
+        scroller,
+        pcOnly: true,
+      },
+      {
+        name: `the ${column} under a sticky header`,
+        screen: within(`${header}<div>${row}</div>`),
+        scroller,
+        under: `${scroller} .ui-sticky-header`,
+        pcOnly: true,
+      },
+    ];
+  }),
   { name: 'a pane', screen: split(`<div>${row}</div>`), scroller: '.ui-split-view__body' },
   { name: 'the screen, a tab row', screen: tabs(' data-stay') + lines, scroller: screenPart },
   {

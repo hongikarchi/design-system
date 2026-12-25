@@ -967,6 +967,7 @@ export const navigation: Topic = {
         'screen/side',
         'screen/aside',
         'screen/phone',
+        'screen/pad',
       ],
       wide: true,
       render: (p) => appFrame(p),
