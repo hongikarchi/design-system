@@ -637,7 +637,7 @@
 			d.classList.remove("is-closing");
 			d.close();
 		};
-		on$33(d, "animationend", end, { once: true });
+		Promise.all(d.getAnimations().map((a) => a.finished)).then(end, end);
 		setTimeout(end, 260);
 	}
 	var onBackdrop = (e) => {

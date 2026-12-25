@@ -314,15 +314,22 @@ svg {
   background: var(--color-scrim);
   animation: ui-fade var(--motion-slow);
 }
-.ui-layer.is-closing {
+/* closing: [open] puts it over a part's own opening rule (dialog.ui-modal[open]). Its keyframes are never those of the
+   opening, played backwards: under the same name the browser goes on with the animation that is over, and nothing moves */
+.ui-layer.is-closing[open] {
   animation: ui-sink var(--motion-fast) ease-in forwards;
 }
 .ui-layer.is-closing::backdrop {
-  animation: ui-fade var(--motion-fast) reverse forwards;
+  animation: ui-fade-out var(--motion-fast) forwards;
 }
 
 @keyframes ui-fade {
   from {
+    opacity: 0;
+  }
+}
+@keyframes ui-fade-out {
+  to {
     opacity: 0;
   }
 }

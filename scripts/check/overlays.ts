@@ -27,6 +27,8 @@
 //   the same four, under a real finger: the second press of a double press on what closes one does not reach the page
 //     under it, also when the answer closes it a moment later; every other place reacts at once, and so does the same one
 //     a moment later or after Escape (#461). A mouse press closes one only when it begins and ends on the backdrop (#463)
+//   the plain HTML ones, the photo viewer and the biometric prompt too: on closing, the dialog and its backdrop are seen
+//     on their way out; it closes when its own movement is over, not with one inside it, nor by the timer behind it (#468)
 //   node scripts/check/overlays.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -344,7 +346,9 @@ import { Button } from './src/components/button/Button';
 import { Modal } from './src/components/modal/Modal';
 import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/behaviours';
+import './src/lib/ui/topics/content.css';
 import './src/lib/ui/topics/form.css';
+import './src/lib/ui/topics/login.css';
 import './src/lib/ui/topics/navigation.css';
 
 Object.assign(window, { reached: [], saves: 0, wait: 0 });
@@ -389,6 +393,41 @@ window.show = (name) => {
   const dialog = at.firstChild;
   dialog.querySelector('[data-save]').onclick = () => saved(() => UI.close(dialog));
   UI.open(dialog);
+};
+/* an HTML one told to close: how it stands before, half way and when only a movement inside it is over, and whether it
+   closes with its own; without the timer that closes it in any case */
+window.leaves = async (kind) => {
+  root?.unmount();
+  root = null;
+  document.querySelector('#layer')?.remove();
+  const at = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'layer' }));
+  at.innerHTML = '<dialog class="ui-layer ' + kind + '" aria-label="새 도면">' + inside(kind) + '</dialog>';
+  const d = at.firstChild, title = d.querySelector('h2');
+  const look = () => {
+    const { left, top, right } = d.getBoundingClientRect();
+    const seen = right > 0 && top < innerHeight ? +getComputedStyle(d).opacity : 0;
+    return { left, top, seen, scrim: +getComputedStyle(d, '::backdrop').opacity };
+  };
+  const moving = () => d.getAnimations({ subtree: true }).filter((a) => a.playState === 'running');
+  UI.open(d);
+  await Promise.all(moving().map((a) => a.finished));
+  const before = look(), timer = window.setTimeout;
+  window.setTimeout = () => 0;
+  UI.close(d);
+  window.setTimeout = timer;
+  const own = moving();
+  for (const a of own) {
+    a.pause();
+    a.currentTime = a.effect.getComputedTiming().endTime / 2;
+  }
+  const half = look();
+  title.style.animation = 'ui-rise 1ms';
+  await Promise.allSettled(title.getAnimations().map((a) => a.finished));
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const waits = d.open;
+  for (const a of own) a.finish();
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  return { before, half, waits, closed: !d.open };
 };
 window.isOpen = () => [...document.querySelectorAll('#layer .ui-layer')].some((e) => e.checkVisibility());`;
 
@@ -1372,6 +1411,32 @@ for (const name of await mouse.page.evaluate<string[]>('names')) {
   await mouse.show(name);
   await mouse.page.evaluate("document.querySelector('#layer dialog').click()");
   await ok(async () => !(await mouse.open()), `${name}: so does a click() by code`);
+}
+
+/* the closing movement of the HTML ones (#468) */
+type Look = Record<'left' | 'top' | 'seen' | 'scrim', number>;
+for (const kind of [
+  'ui-bottom-sheet',
+  'ui-drawer',
+  'ui-modal',
+  'ui-alert-dialog',
+  'ui-photo-viewer',
+  'ui-biometric-prompt',
+]) {
+  const { before, half, waits, closed } = await mouse.page.evaluate<{
+    before: Look;
+    half: Look;
+    waits: boolean;
+    closed: boolean;
+  }>(`leaves('${kind}')`);
+  const how = JSON.stringify(half);
+  await ok(
+    half.seen > 0 && (half.seen < 1 || half.top > before.top + 5 || half.left < before.left - 5),
+    `${kind}, half way out: it is seen, and on its way: ${how} (#468)`,
+  );
+  await ok(half.scrim > 0 && half.scrim < 1, `${kind}, half way out: so is its backdrop`);
+  await ok(waits, `${kind}: the end of a movement inside it does not close it`);
+  await ok(closed, `${kind}: the end of its own does`);
 }
 
 await b.close();

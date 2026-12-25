@@ -653,8 +653,13 @@ dialog.ui-bottom-sheet[open],
 .ui-bottom-sheet:not(dialog, [data-static]) {
   animation: ui-sheet-up var(--motion-slow) var(--motion-ease);
 }
-dialog.ui-bottom-sheet.is-closing {
-  animation: ui-sheet-up var(--motion-fast) ease-in reverse forwards;
+dialog.ui-bottom-sheet.is-closing[open] {
+  animation: ui-sheet-down var(--motion-fast) ease-in forwards;
+}
+@keyframes ui-sheet-down {
+  to {
+    transform: translateY(100%);
+  }
 }
 @keyframes ui-sheet-up {
   from {

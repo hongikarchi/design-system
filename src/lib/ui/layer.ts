@@ -32,8 +32,9 @@ export function closeLayer(d: HTMLDialogElement | null | undefined): void {
     d.classList.remove('is-closing');
     d.close();
   };
-  on(d, 'animationend', end, { once: true });
-  setTimeout(end, 260);
+  /* its own movement: the end of one inside it is told here too, as an event */
+  Promise.all(d.getAnimations().map((a) => a.finished)).then(end, end);
+  setTimeout(end, 260); // where no frame is drawn, as in a tab in the background, it does not end
 }
 
 /* on the backdrop: the dialog itself is told, and the point is outside its box */

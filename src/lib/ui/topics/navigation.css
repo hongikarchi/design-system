@@ -414,8 +414,13 @@ dialog.ui-drawer[data-side='right'] {
 dialog.ui-drawer[open] {
   animation: ui-drawer-in var(--motion-slow) var(--motion-ease);
 }
-dialog.ui-drawer.is-closing {
-  animation: ui-drawer-in var(--motion-fast) ease-in reverse forwards;
+dialog.ui-drawer.is-closing[open] {
+  animation: ui-drawer-out var(--motion-fast) ease-in forwards;
+}
+@keyframes ui-drawer-out {
+  to {
+    transform: translateX(var(--_from));
+  }
 }
 /* while a phone's keyboard is up (above-keyboard.ts) it is as high as what is seen; on a phone held on its side a field
    stays in sight and the drawer scrolls as a whole */
