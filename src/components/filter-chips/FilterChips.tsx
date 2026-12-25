@@ -16,17 +16,21 @@ export interface FilterChipsProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
   'onChange' | 'defaultValue'
 > {
-  /** `single` keeps at most one condition on. */
+  /** `single` keeps at most one condition on. With `options` only, as `value`, `defaultValue` and `onChange`. */
   selection?: 'multi' | 'single';
   /** Too many for the width: wrap to a new line, or scroll sideways in one. `columns` wraps too, and in a place
       narrower than 32rem (512 px) makes each filter a tile, all of one width: its sign and number over its
-      name. It measures the place it stands in, so it takes a whole line there. */
+      name. It measures the place it stands in, so it takes the width there is. With `options`, the first press may
+      add a line for the clear button there, and what stands below moves down by it. */
   overflow?: 'wrap' | 'scroll' | 'columns';
   /** The conditions. */
   options?: FilterChipOption[];
-  /** The filters themselves, in place of `options`: `StatusCount` and `Chip`, each with its own `selected`. */
+  /** The filters themselves, in place of `options`: `StatusCount` and `Chip`, each with its own `selected` and
+      `onSelectedChange`. `columns` makes tiles of direct children only: one inside a `TooltipAnchor` or a
+      `PopoverAnchor` stays a pill. */
   children?: ReactNode;
-  /** The values that are on. Given, the chips are controlled; left out, they keep their own from `defaultValue`. */
+  /** The values that are on, of `options`. Given, the chips are controlled; left out, they keep their own from
+      `defaultValue`. */
   value?: string[];
   defaultValue?: string[];
   /** Called with the values that are on after a press or a clear. */

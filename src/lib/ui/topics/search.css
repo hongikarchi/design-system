@@ -428,35 +428,65 @@
 }
 /* overflow columns: in a place narrower than 32rem, where five small status counts with their numbers no longer stand
    on one line, each filter is a tile: the sign and the number over the name, which runs to more lines and is never cut.
-   The row measures its own place, not the window, so it needs a width from there: it takes a whole line. All filters
-   stand on one line while each keeps --_min; where they do not, fewer stand on a line (--_fold) and the rest under them
-   in the same columns. The share is switched by a length that turns from negative to huge there, as in stat-row. */
+   All filters stand on one line while each keeps --_min; where they do not, fewer stand on a line (--_fold) and the
+   rest under them in the same columns. The share is switched by a length that turns from negative to huge there, as in
+   stat-row.
+   The row measures its own place, not the window, so its width cannot come from the filters. It takes the width there
+   is, a margin of its own left out, and gives what stands beside it in a flex row its whole width, down to two tiles.
+   Where the place has no width of its own (a grid's auto track, a table cell) it asks for what the tiles need on one
+   line, and for no more than a phone has. */
 .ui-filter-chips[data-overflow='columns'] {
   --_min: 3.5rem;
+  --_gap: var(--space-2);
   --_n: 3;
   --_fold: 2;
   container-type: inline-size;
+  contain-intrinsic-inline-size: min(
+    var(--_n) * var(--_min) + (var(--_n) - 1) * var(--_gap),
+    22rem,
+    100vw - 2rem
+  );
+  align-content: center; /* beside something tall the tiles keep their own height */
+  flex-shrink: 99999;
   width: 100%;
+  min-width: min(100%, 2 * var(--_min) + var(--_gap));
+  /* 100% does not count a margin; stretch does, here with its older names. As the width itself it would keep a grid's
+     track from getting narrower in Firefox */
+  max-width: -moz-available;
+  max-width: -webkit-fill-available;
+  max-width: stretch;
 }
-/* how many filters there are: they come first, so the clear button after them does not count */
-.ui-filter-chips[data-overflow='columns']:has(> :is(.ui-chip, .ui-status-count):nth-child(4)) {
+/* how many filters are shown; the clear button is none */
+.ui-filter-chips[data-overflow='columns']:has(
+    > :nth-child(4 of :is(.ui-chip, .ui-status-count):not([hidden]))
+  ) {
   --_n: 4;
 }
-.ui-filter-chips[data-overflow='columns']:has(> :is(.ui-chip, .ui-status-count):nth-child(5)) {
+.ui-filter-chips[data-overflow='columns']:has(
+    > :nth-child(5 of :is(.ui-chip, .ui-status-count):not([hidden]))
+  ) {
   --_n: 5;
   --_fold: 3;
 }
-.ui-filter-chips[data-overflow='columns']:has(> :is(.ui-chip, .ui-status-count):nth-child(6)) {
+.ui-filter-chips[data-overflow='columns']:has(
+    > :nth-child(6 of :is(.ui-chip, .ui-status-count):not([hidden]))
+  ) {
   --_n: 6;
 }
-.ui-filter-chips[data-overflow='columns']:has(> :is(.ui-chip, .ui-status-count):nth-child(7)) {
+.ui-filter-chips[data-overflow='columns']:has(
+    > :nth-child(7 of :is(.ui-chip, .ui-status-count):not([hidden]))
+  ) {
   --_n: 7;
   --_fold: 4;
+}
+.ui-filter-chips[data-overflow='columns']:has(
+    > :nth-child(8 of :is(.ui-chip, .ui-status-count):not([hidden]))
+  ) {
+  --_n: 8;
 }
 @container (width < 32rem) {
   .ui-filter-chips[data-overflow='columns']
     > :is(.ui-chip:not([data-type='input']), .ui-status-count) {
-    --_gap: var(--space-2);
     flex-wrap: wrap;
     flex-shrink: 0;
     align-self: stretch;
@@ -473,8 +503,6 @@
         0.1px
     );
     min-height: var(--size-hit-touch);
-    /* the phone form of the app frame gives a chip its own padding by a longer selector */
-    padding: 0.375rem var(--space-1) !important;
     border-radius: var(--radius-m);
     font-size: var(--type-small);
     line-height: 1.25;
@@ -484,15 +512,26 @@
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
-  /* the numbers of a line stand on one line, however many lines the names take */
+  /* written for the app frame too, whose phone form gives a chip its own padding by a longer selector (basics.css) */
+  .ui-filter-chips[data-overflow='columns']
+    > :is(.ui-chip:not([data-type='input']), .ui-status-count),
+  .ui-app-frame[data-form]:not([data-static])
+    .ui-filter-chips[data-overflow='columns']
+    > :is(.ui-chip:not([data-type='input']), .ui-status-count) {
+    padding: 0.375rem var(--_side, var(--space-1));
+  }
+  /* the numbers of a line stand on one line, however many lines the names take; a number may come closer to the edge
+     than a name, so that four digits stand beside their sign in the narrowest tile */
   .ui-filter-chips[data-overflow='columns']
     > :is(.ui-chip, .ui-status-count):has(> :is(.ui-chip__label, .ui-status-count__label)) {
+    --_side: 0.125rem;
     align-content: start;
   }
   .ui-filter-chips[data-overflow='columns'] > * > :is(.ui-chip__label, .ui-status-count__label) {
     order: 1;
     flex: 0 0 100%;
     min-width: 0;
+    padding: 0 0.125rem;
   }
   .ui-filter-chips[data-overflow='columns']
     > :is(.ui-chip, .ui-status-count)

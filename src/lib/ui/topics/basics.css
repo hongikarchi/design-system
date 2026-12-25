@@ -1549,6 +1549,7 @@
   padding: 0 var(--space-2);
   font-size: var(--type-small);
 }
+.ui-chip[data-size='s']:has(> .ui-chip__label) > .ui-icon,
 .ui-status-count[data-size='s'] .ui-icon {
   width: 0.75rem;
   height: 0.75rem;
@@ -1580,6 +1581,11 @@
   width: 0.875rem;
   height: 0.875rem;
   color: var(--color-ink-3);
+}
+/* the sign of a chip that carries a number is as large as a status count's */
+.ui-chip:has(> .ui-chip__label) > .ui-icon {
+  width: 0.875rem;
+  height: 0.875rem;
 }
 .ui-status-count[data-status='doing'] .ui-icon {
   color: var(--color-info);
