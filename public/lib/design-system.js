@@ -2906,6 +2906,66 @@
 		});
 		say();
 	});
+	// src/lib/ui/behaviours/form/checkbox.ts
+	function wireCheckbox(el) {
+		const input = $$32("input", el);
+		if (el.dataset.checked === "indeterminate") input.indeterminate = true;
+		on$33(input, "change", () => {
+			el.dataset.checked = String(input.checked);
+		});
+	}
+	// src/lib/ui/behaviours/form/file-upload.ts
+	function wireFileUpload(el) {
+		const off = () => el.dataset.disabled === "true";
+		const sync = () => el.querySelectorAll("input, button").forEach((b) => {
+			b.disabled = off();
+		});
+		new MutationObserver(sync).observe(el, {
+			attributes: true,
+			attributeFilter: ["data-disabled"]
+		});
+		$$32("input", el);
+		const empty = el.innerHTML;
+		const size = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + "MB" : Math.max(1, Math.round(b / 1024)) + "KB";
+		const show = (files) => {
+			if (!files || !files.length) return;
+			const f = files[0];
+			el.dataset.state = "filled";
+			el.innerHTML = `<span class="ui-file-upload__file">${icon$32("file")}<span>${esc$12(f.name)}${files.length > 1 ? ` 외 ${files.length - 1}개` : ""}</span><i>${size(f.size)}</i><button type="button" aria-label="${esc$12(f.name)} 빼기">${icon$32("close", "s")}</button></span>`;
+			sync();
+		};
+		on$33(el, "change", (e) => {
+			if (e.target.type === "file" && !off()) show(e.target.files);
+		});
+		on$33(el, "dragover", (e) => {
+			e.preventDefault();
+			if (off()) {
+				e.dataTransfer.dropEffect = "none";
+				return;
+			}
+			if (el.dataset.state !== "filled") el.dataset.state = "dragover";
+		});
+		on$33(el, "dragleave", () => {
+			if (el.dataset.state === "dragover") el.dataset.state = "default";
+		});
+		on$33(el, "drop", (e) => {
+			e.preventDefault();
+			if (off()) return;
+			el.dataset.state = "default";
+			show(e.dataTransfer.files);
+		});
+		on$33(el, "click", (e) => {
+			if (!e.target.closest(".ui-file-upload__file button")) {
+				if (el.dataset.state === "filled") e.preventDefault();
+				return;
+			}
+			e.preventDefault();
+			if (off()) return;
+			el.innerHTML = empty;
+			el.dataset.state = "default";
+			sync();
+		});
+	}
 	// src/lib/ui/number-text.ts
 	/** The whole part of `s` grouped by threes, the point and what follows it left as they are: `12480.25` is
 	`12,480.25`. A leading minus is kept. */
@@ -2982,6 +3042,111 @@
 		if (key === "Backspace" && text[at - 1] === ",") return at - 1;
 		if (key === "Delete" && text[at] === ",") return at + 1;
 		return null;
+	}
+	// src/lib/ui/behaviours/form/number-field.ts
+	function wireNumberField(el) {
+		const input = $$32("input", el), unit = $$32(".ui-number-field__unit", el);
+		let help = $$32(".ui-help", el);
+		if (!help) {
+			help = document.createElement("span");
+			help.className = "ui-help";
+			el.append(help);
+		}
+		help.setAttribute("aria-live", "polite");
+		const min = el.dataset.min ? Number(el.dataset.min) : 0, max = el.dataset.max ? Number(el.dataset.max) : 1e400, decimals = places$2(el.dataset.decimals), note = help.dataset.tone === "error" ? help.dataset.note ?? "" : help.innerHTML;
+		const say = (text) => {
+			help.dataset.tone = "error";
+			help.innerHTML = icon$32("alert", "s") + text;
+		};
+		const quiet = () => {
+			delete help.dataset.tone;
+			help.innerHTML = note;
+		};
+		const mark = () => {
+			const wrong = rangeError(input.value, min, max);
+			if (wrong) {
+				input.setAttribute("aria-invalid", "true");
+				say(wrong);
+			} else {
+				input.removeAttribute("aria-invalid");
+				quiet();
+				if (el.dataset.state === "error") el.dataset.state = "default";
+			}
+		};
+		const check = () => {
+			input.value = last = settleNumber(input.value);
+			input.dataset.value = last.replace(/,/g, "");
+			mark();
+		};
+		let last = input.value;
+		const sync = () => {
+			const raw = input.value;
+			const r = tidyNumber(raw, input.selectionStart ?? raw.length, min, last, decimals);
+			input.value = last = r.text;
+			input.dataset.value = r.text.replace(/,/g, "");
+			if (document.activeElement === input) input.setSelectionRange(r.caret, r.caret);
+			if (r.refused) say(r.refused);
+			else if (input.getAttribute("aria-invalid") === "true") mark();
+			else quiet();
+		};
+		on$33(input, "input", (e) => {
+			if (!e.isComposing) sync();
+		});
+		on$33(input, "compositionend", sync);
+		on$33(input, "keydown", (e) => {
+			const at = input.selectionStart;
+			if (at === null || at !== input.selectionEnd) return;
+			const to = pastComma(input.value, at, e.key);
+			if (to !== null) input.setSelectionRange(to, to);
+		});
+		on$33(input, "blur", check);
+		sync();
+		if (input.value) check();
+		if (unit) {
+			const fit = () => {
+				const w = unit.getBoundingClientRect().width;
+				if (w) el.style.setProperty("--_unit", w + "px");
+			};
+			new ResizeObserver(fit).observe(unit);
+			fit();
+		}
+	}
+	// src/lib/ui/behaviours/form/number-stepper.ts
+	function wireNumberStepper(el) {
+		const [minus, plus] = $$$31("button", el), input = $$32("input", el);
+		const min = +el.dataset.min || 0, max = +el.dataset.max || 99;
+		const set = (n) => {
+			n = Math.max(min, Math.min(max, isNaN(n) ? min : n));
+			input.value = n;
+			if (el.dataset.state === "disabled") return;
+			minus.disabled = n <= min;
+			plus.disabled = n >= max;
+		};
+		on$33(minus, "click", () => set(+input.value - 1));
+		on$33(plus, "click", () => set(+input.value + 1));
+		on$33(input, "change", () => set(parseInt(input.value, 10)));
+		on$33(input, "keydown", (e) => {
+			if (e.key === "ArrowUp") {
+				e.preventDefault();
+				set(+input.value + 1);
+			}
+			if (e.key === "ArrowDown") {
+				e.preventDefault();
+				set(+input.value - 1);
+			}
+		});
+		set(+input.value);
+	}
+	// src/lib/ui/behaviours/form/slider.ts
+	function wireSlider(el) {
+		const input = $$32("input", el), out = $$32("output", el);
+		const sync = () => {
+			const at = (input.value - input.min) / (input.max - input.min) * 100;
+			input.style.setProperty("--_at", at + "%");
+			if (out) out.textContent = input.value + "%";
+		};
+		on$33(input, "input", sync);
+		sync();
 	}
 	// src/lib/ui/press-focus.ts
 	/** On a click in a panel: the focus goes to the pressed control, or to the panel itself where none was pressed, unless it
@@ -3842,13 +4007,7 @@
 		return `<div ${attrs$28("color-picker", p)} data-ui="color-picker"><span class="ui-label">선 색</span><div class="ui-color-picker__box"><div class="ui-color-picker__field"><button type="button" class="ui-color-picker__swatch" aria-haspopup="dialog" aria-expanded="${open}" aria-label="색 고르기"${off$1(p)}>${swatch$2(bad ? "transparent" : value)}</button><input class="ui-color-picker__value" type="text" value="${value}" aria-label="선 색 값" autocomplete="off" spellcheck="false"${bad ? " aria-invalid=\"true\"" : ""}${off$1(p)}></div><div class="ui-float ui-color-picker__panel" role="dialog" aria-label="색 고르기"${open ? " data-static" : " hidden"}><div class="ui-color-picker__plane" style="${planeStyle(210)}"><span class="ui-color-picker__thumb" style="left: 66%; top: 46%"></span></div><input class="ui-color-picker__hue" type="range" min="0" max="360" value="210" aria-label="색상" style="${hueStyle}"><span class="ui-label">프로젝트 색</span><div class="ui-color-picker__values" role="listbox" aria-label="프로젝트 색">${projectColors.map((c) => `<button type="button" class="ui-opt" role="option" aria-selected="false" data-value="var(${c})">${swatch$2(`var(${c})`)}<span>${c}</span></button>`).join("")}</div></div></div><span class="ui-help"${bad ? " data-tone=\"error\"" : ""}>${bad ? icon$30("alert", "s") + "색 값으로 읽을 수 없습니다" : "hex 값이나 var(--이름)"}</span></div>`;
 	};
 	UI.part("select", wireSelect);
-	UI.part("checkbox", (el) => {
-		const input = $$29("input", el);
-		if (el.dataset.checked === "indeterminate") input.indeterminate = true;
-		on$30(input, "change", () => {
-			el.dataset.checked = String(input.checked);
-		});
-	});
+	UI.part("checkbox", wireCheckbox);
 	UI.part("check-all", (el) => {
 		const [all, ...rest] = $$$28("input[type=checkbox]", el);
 		const sync = () => {
@@ -3874,159 +4033,10 @@
 		on$30(area, "input", sync);
 		sync();
 	});
-	UI.part("slider", (el) => {
-		const input = $$29("input", el), out = $$29("output", el);
-		const sync = () => {
-			const at = (input.value - input.min) / (input.max - input.min) * 100;
-			input.style.setProperty("--_at", at + "%");
-			if (out) out.textContent = input.value + "%";
-		};
-		on$30(input, "input", sync);
-		sync();
-	});
-	UI.part("number-stepper", (el) => {
-		const [minus, plus] = $$$28("button", el), input = $$29("input", el);
-		const min = +el.dataset.min || 0, max = +el.dataset.max || 99;
-		const set = (n) => {
-			n = Math.max(min, Math.min(max, isNaN(n) ? min : n));
-			input.value = n;
-			if (el.dataset.state === "disabled") return;
-			minus.disabled = n <= min;
-			plus.disabled = n >= max;
-		};
-		on$30(minus, "click", () => set(+input.value - 1));
-		on$30(plus, "click", () => set(+input.value + 1));
-		on$30(input, "change", () => set(parseInt(input.value, 10)));
-		on$30(input, "keydown", (e) => {
-			if (e.key === "ArrowUp") {
-				e.preventDefault();
-				set(+input.value + 1);
-			}
-			if (e.key === "ArrowDown") {
-				e.preventDefault();
-				set(+input.value - 1);
-			}
-		});
-		set(+input.value);
-	});
-	UI.part("number-field", (el) => {
-		const input = $$29("input", el), unit = $$29(".ui-number-field__unit", el);
-		let help = $$29(".ui-help", el);
-		if (!help) {
-			help = document.createElement("span");
-			help.className = "ui-help";
-			el.append(help);
-		}
-		help.setAttribute("aria-live", "polite");
-		const min = el.dataset.min ? Number(el.dataset.min) : 0, max = el.dataset.max ? Number(el.dataset.max) : 1e400, decimals = places$2(el.dataset.decimals), note = help.dataset.tone === "error" ? help.dataset.note ?? "" : help.innerHTML;
-		const say = (text) => {
-			help.dataset.tone = "error";
-			help.innerHTML = icon$30("alert", "s") + text;
-		};
-		const quiet = () => {
-			delete help.dataset.tone;
-			help.innerHTML = note;
-		};
-		const mark = () => {
-			const wrong = rangeError(input.value, min, max);
-			if (wrong) {
-				input.setAttribute("aria-invalid", "true");
-				say(wrong);
-			} else {
-				input.removeAttribute("aria-invalid");
-				quiet();
-				if (el.dataset.state === "error") el.dataset.state = "default";
-			}
-		};
-		const check = () => {
-			input.value = last = settleNumber(input.value);
-			input.dataset.value = last.replace(/,/g, "");
-			mark();
-		};
-		let last = input.value;
-		const sync = () => {
-			const raw = input.value;
-			const r = tidyNumber(raw, input.selectionStart ?? raw.length, min, last, decimals);
-			input.value = last = r.text;
-			input.dataset.value = r.text.replace(/,/g, "");
-			if (document.activeElement === input) input.setSelectionRange(r.caret, r.caret);
-			if (r.refused) say(r.refused);
-			else if (input.getAttribute("aria-invalid") === "true") mark();
-			else quiet();
-		};
-		on$30(input, "input", (e) => {
-			if (!e.isComposing) sync();
-		});
-		on$30(input, "compositionend", sync);
-		on$30(input, "keydown", (e) => {
-			const at = input.selectionStart;
-			if (at === null || at !== input.selectionEnd) return;
-			const to = pastComma(input.value, at, e.key);
-			if (to !== null) input.setSelectionRange(to, to);
-		});
-		on$30(input, "blur", check);
-		sync();
-		if (input.value) check();
-		if (unit) {
-			const fit = () => {
-				const w = unit.getBoundingClientRect().width;
-				if (w) el.style.setProperty("--_unit", w + "px");
-			};
-			new ResizeObserver(fit).observe(unit);
-			fit();
-		}
-	});
-	UI.part("file-upload", (el) => {
-		const off = () => el.dataset.disabled === "true";
-		const sync = () => el.querySelectorAll("input, button").forEach((b) => {
-			b.disabled = off();
-		});
-		new MutationObserver(sync).observe(el, {
-			attributes: true,
-			attributeFilter: ["data-disabled"]
-		});
-		$$29("input", el);
-		const empty = el.innerHTML;
-		const size = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + "MB" : Math.max(1, Math.round(b / 1024)) + "KB";
-		const show = (files) => {
-			if (!files || !files.length) return;
-			const f = files[0];
-			el.dataset.state = "filled";
-			el.innerHTML = `<span class="ui-file-upload__file">${icon$30("file")}<span>${esc$11(f.name)}${files.length > 1 ? ` 외 ${files.length - 1}개` : ""}</span><i>${size(f.size)}</i><button type="button" aria-label="${esc$11(f.name)} 빼기">${icon$30("close", "s")}</button></span>`;
-			sync();
-		};
-		on$30(el, "change", (e) => {
-			if (e.target.type === "file" && !off()) show(e.target.files);
-		});
-		on$30(el, "dragover", (e) => {
-			e.preventDefault();
-			if (off()) {
-				e.dataTransfer.dropEffect = "none";
-				return;
-			}
-			if (el.dataset.state !== "filled") el.dataset.state = "dragover";
-		});
-		on$30(el, "dragleave", () => {
-			if (el.dataset.state === "dragover") el.dataset.state = "default";
-		});
-		on$30(el, "drop", (e) => {
-			e.preventDefault();
-			if (off()) return;
-			el.dataset.state = "default";
-			show(e.dataTransfer.files);
-		});
-		on$30(el, "click", (e) => {
-			if (!e.target.closest(".ui-file-upload__file button")) {
-				if (el.dataset.state === "filled") e.preventDefault();
-				return;
-			}
-			e.preventDefault();
-			if (off()) return;
-			el.innerHTML = empty;
-			el.dataset.state = "default";
-			sync();
-		});
-	});
+	UI.part("slider", wireSlider);
+	UI.part("number-stepper", wireNumberStepper);
+	UI.part("number-field", wireNumberField);
+	UI.part("file-upload", wireFileUpload);
 	UI.part("color-picker", (el) => {
 		const btn = $$29(".ui-color-picker__swatch", el), panel = $$29(".ui-color-picker__panel", el), input = $$29(".ui-color-picker__value", el), chip = $$29(".ui-value-swatch", btn), plane = $$29(".ui-color-picker__plane", el), thumb = $$29(".ui-color-picker__thumb", el), hue = $$29(".ui-color-picker__hue", el);
 		if (panel.hasAttribute("data-static")) return;
