@@ -232,10 +232,14 @@ svg {
   height: 1rem;
   color: var(--color-ink-3);
 }
-.ui-opt:hover,
 .ui-opt[data-state='hover'],
 .ui-opt[data-active='true'] {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-opt:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-opt:active,
 .ui-opt[data-state='pressed'] {

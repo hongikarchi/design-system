@@ -593,9 +593,16 @@ dialog.ui-command-palette[open] {
   content: none;
 }
 /* on the row's own ground a key steps to the press ground, and its words to the second ink to keep 4.5:1 there */
-.ui-command-palette .ui-opt:is([aria-selected='true'], [data-active='true'], :hover) kbd {
+.ui-command-palette .ui-opt:hover:where(:active) kbd,
+.ui-command-palette .ui-opt:is([aria-selected='true'], [data-active='true']) kbd {
   background: var(--color-press);
   color: var(--color-ink-2);
+}
+@media (hover: hover) {
+  .ui-command-palette .ui-opt:hover kbd {
+    background: var(--color-press);
+    color: var(--color-ink-2);
+  }
 }
 .ui-command-palette__none {
   padding: var(--space-5) var(--space-3);
@@ -704,8 +711,13 @@ dialog.ui-command-palette[open] {
   white-space: nowrap;
   transition: color var(--motion-fast);
 }
-.ui-search-scope__tabs [role='radio']:is(:hover, :active) {
+.ui-search-scope__tabs [role='radio']:active {
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-search-scope__tabs [role='radio']:hover {
+    color: var(--color-ink);
+  }
 }
 .ui-search-scope__tabs [role='radio']:focus-visible {
   outline-offset: -0.1875rem;

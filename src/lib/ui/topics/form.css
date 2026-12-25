@@ -47,6 +47,12 @@
     border-color var(--motion-fast),
     background var(--motion-fast);
 }
+/* a date or time field: in a block box WebKit draws its text at the top, in a flex box Chrome draws its button beside
+   the text; in a grid of one full column both draw it as a text field's */
+.ui-input:is([type='date'], [type='time'], [type='datetime-local'], [type='month'], [type='week']) {
+  display: grid;
+  grid-template-columns: 100%;
+}
 /* under a finger (pointer: coarse) the text in the well is at least 16px, since iOS Safari zooms the page into a
    field set smaller when it takes the focus; with a mouse it keeps the body size. A rule that sets a field's size
    more specifically, or a field that is not this well, repeats this for coarse pointers;

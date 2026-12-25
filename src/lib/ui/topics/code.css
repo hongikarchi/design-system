@@ -240,9 +240,13 @@
   text-align: left;
   transition: background var(--motion-fast);
 }
-.ui-git-graph__row:hover,
 .ui-git-graph__row[data-state='hover'] {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-git-graph__row:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-git-graph__row:active {
   background: var(--color-press);
