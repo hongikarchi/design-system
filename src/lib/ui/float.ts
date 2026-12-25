@@ -47,6 +47,7 @@ export function float(
     },
   };
   on(panel, 'keydown', (e) => {
+    if (panel.contains(e.target.closest('dialog'))) return; // a dialog in the panel closes before it
     if (e.key === 'Escape' && !panel.hidden) {
       e.preventDefault(); // the browser would close a <dialog> around it too
       e.stopPropagation();
