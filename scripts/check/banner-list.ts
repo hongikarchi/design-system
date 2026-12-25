@@ -20,6 +20,8 @@
 // middle of its height; with title-lines=all a long title is not cut. A button of the project's own under the title's
 // link, with `all: unset`, is pressed itself, in a card and in a product card.
 // The figures of a strip of stat tiles stand on one line, whatever the lines of their names and what is under them.
+// A browser's own select, date and time fields with `.ui-input` have a text field's edge, ground and height; a
+// read-only field stays grey.
 //   node scripts/check/banner-list.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -467,6 +469,19 @@ const strips = await pg.evaluate<string[]>(`(() => {
 await ok(
   strips.every((s) => s.endsWith(': on one line')),
   `stat-row, a strip at 360: ${strips.join('; ')}`,
+);
+
+const wells = await pg.evaluate<string[]>(`(() => {
+  put('<input class="ui-input" value="글"><select class="ui-input"><option>A3</option></select><input class="ui-input" type="date"><input class="ui-input" type="time"><select class="ui-input" disabled></select><input class="ui-input" disabled><input class="ui-input" readonly>');
+  document.querySelectorAll('.ui-input').forEach((el) => (el.style.transition = 'none'));
+  return [...document.querySelectorAll('.ui-input')].map((el) => {
+    const c = getComputedStyle(el);
+    return [c.backgroundColor, c.borderTopColor, at(el).height].join(' ');
+  });
+})()`);
+await ok(
+  wells.slice(1, 4).every((w) => w === wells[0]) && wells[6] !== wells[0],
+  `ui-input on a select, a date and a time field is a text field's, a read-only one is not: ${wells.join('; ')}`,
 );
 
 await b.close();

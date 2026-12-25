@@ -3205,6 +3205,7 @@
 					"space/2",
 					"space/3",
 					"size/control",
+					"size/icon",
 					"radius/s",
 					"line/hair",
 					"motion/fast"
@@ -3253,6 +3254,7 @@
 					"space/2",
 					"space/3",
 					"size/control",
+					"size/icon",
 					"radius/s",
 					"line/hair",
 					"motion/fast"
@@ -3275,7 +3277,7 @@
 					"여럿 중 하나 고르기",
 					"여러 사람 고르기"
 				],
-				use: "정해진 것 중 하나나 여럿을 고를 때. 다섯 개가 넘으면.",
+				use: "정해진 것 중 하나나 여럿을 고를 때. 다섯 개가 넘으면. 휴대폰의 기본 목록이 나은 화면에서는 브라우저의 <select>에 ui-input 클래스를 붙인다. 모양은 이 칸과 같다.",
 				diff: { radio: "목록을 접어 둔다" },
 				props: {
 					expanded: ["false", "true"],
@@ -3314,6 +3316,7 @@
 					"space/2",
 					"space/3",
 					"size/control",
+					"size/icon",
 					"radius/s",
 					"line/hair",
 					"motion/fast"
@@ -3683,6 +3686,7 @@
 					"space/2",
 					"space/3",
 					"size/control",
+					"size/icon",
 					"radius/s",
 					"line/hair",
 					"motion/fast"
@@ -5452,7 +5456,7 @@
 					"달력에서 날짜 고르기",
 					"달력 아이콘 칸"
 				],
-				use: "날짜 하나를 달력에서 골라 넣을 때.",
+				use: "날짜 하나를 달력에서 골라 넣을 때. 휴대폰의 기본 달력이 나은 화면에서는 브라우저의 <input type=\"date\">에 ui-input 클래스를 붙인다. 모양은 이 칸과 같다.",
 				diff: {
 					"inline-calendar": "칸을 눌러야 달력이 뜬다",
 					"date-field": "달력에서 고른다"
@@ -5613,7 +5617,7 @@
 					"30분 단위 시각 목록",
 					"회의 시각 고르기"
 				],
-				use: "정해진 간격의 시각 하나를 고를 때.",
+				use: "정해진 간격의 시각 하나를 고를 때. 휴대폰의 기본 시계가 나은 화면에서는 브라우저의 <input type=\"time\">에 ui-input 클래스를 붙인다. 모양은 이 칸과 같다.",
 				diff: {
 					"wheel-picker": "목록에서 고른다",
 					select: "시각을 간격대로 늘어놓는다"
