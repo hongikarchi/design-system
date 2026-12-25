@@ -4865,22 +4865,38 @@
 			look();
 			lookNext();
 		};
-		const press = (e) => {
-			pressed = e.type === "pointerdown";
-			if (late) lookNext();
+		let lifted;
+		const press = () => {
+			clearTimeout(lifted);
+			pressed = true;
+		};
+		const release = () => {
+			clearTimeout(lifted);
+			pressed = false;
+			if (late) look();
 			late = false;
 		};
+		const lift = () => {
+			if (pressed) lifted = setTimeout(release, 350);
+		};
 		const open = new AbortController();
+		const { signal } = open;
 		const end = () => {
 			cancelAnimationFrame(frame);
+			clearTimeout(lifted);
 			open.abort();
 		};
-		document.addEventListener(MOVED, moved, open);
-		for (const kind of [
-			"pointerdown",
-			"pointercancel",
-			"click"
-		]) panel.addEventListener(kind, press, open);
+		document.addEventListener(MOVED, moved, { signal });
+		panel.addEventListener("pointerdown", press, { signal });
+		panel.addEventListener("click", release, { signal });
+		document.addEventListener("pointerup", lift, {
+			signal,
+			capture: true
+		});
+		document.addEventListener("pointercancel", lift, {
+			signal,
+			capture: true
+		});
 		place();
 		return {
 			place,

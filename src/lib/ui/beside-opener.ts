@@ -78,20 +78,34 @@ export function besideOpener(
     look();
     lookNext();
   };
-  // never from under a finger: the press would end on something else, and choose nothing
-  const press = (e: Event) => {
-    pressed = e.type === 'pointerdown';
-    if (late) lookNext();
+  // never from under a finger: the press would end on something else, and choose nothing. Its click ends it; one that
+  // has none (a disabled button, a finger lifted outside) ends as long after as a phone may wait for a second tap
+  let lifted: ReturnType<typeof setTimeout> | undefined;
+  const press = () => {
+    clearTimeout(lifted);
+    pressed = true;
+  };
+  const release = () => {
+    clearTimeout(lifted);
+    pressed = false;
+    if (late) look(); // at once: a scroll told before the next frame would close it
     late = false;
   };
+  const lift = () => {
+    if (pressed) lifted = setTimeout(release, 350);
+  };
   const open = new AbortController();
+  const { signal } = open;
   const end = () => {
     cancelAnimationFrame(frame);
+    clearTimeout(lifted);
     open.abort();
   };
-  document.addEventListener(MOVED, moved, open);
-  for (const kind of ['pointerdown', 'pointercancel', 'click'])
-    panel.addEventListener(kind, press, open);
+  document.addEventListener(MOVED, moved, { signal });
+  panel.addEventListener('pointerdown', press, { signal });
+  panel.addEventListener('click', release, { signal });
+  document.addEventListener('pointerup', lift, { signal, capture: true });
+  document.addEventListener('pointercancel', lift, { signal, capture: true });
   place();
   return { place, stays: () => followed && (late || still()), end };
 }

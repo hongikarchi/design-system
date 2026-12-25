@@ -6,7 +6,8 @@
 //     gives every element a transition of 1 ms and what is measured at once may be the old place
 //   Opened over the keyboard, a list that has the room is seen whole, also where an iPhone has moved the page up
 //   A field in a popover is typed in and nothing jumps, also when a line is added under it
-//   A day is chosen after the sheet was scrolled by hand, and by a press that holds while the keyboard goes
+//   A day is chosen after the sheet was scrolled by hand, and by a press that holds while the keyboard goes; a press that
+//     ends in no click holds the list no longer
 //   A list whose opener is gone or scrolled away stays in the window, and what else moves in the sheet moves on
 //   A person's scroll and a new window size close what they always closed, with and without a keyboard before
 //   node scripts/check/open-lists.ts
@@ -40,7 +41,7 @@ for (const [name, by] of [['addEventListener', 'add'], ['removeEventListener', '
   view[name] = (kind, fn) => { held[kind][by](fn); EventTarget.prototype[name].call(view, kind, fn); };
 const told = new Set(), hear = document.addEventListener;
 document.addEventListener = (kind, fn, how) => {
-  if (kind === 'ui-keyboard') { told.add(fn); how.signal.addEventListener('abort', () => told.delete(fn)); }
+  if (how?.signal) { const one = {}; told.add(one); how.signal.addEventListener('abort', () => told.delete(one)); }
   hear.call(document, kind, fn, how);
 };
 window.listens = () => held.resize.size + held.scroll.size + told.size;
@@ -317,6 +318,44 @@ for (const [name, html] of [
       await ok(async () => !before && (await chosen()), `${what}: the day is chosen`);
       // one day chosen, the list of a range is still open
       if (!scrolled && name === 'date range') await ok(beside, `${what}: then it goes along`);
+      await page.evaluate('gone()');
+      await see();
+    });
+
+/* a press that ends in no click is over all the same: the list goes along, and a scroll closes it */
+for (const [name, html] of [
+  ['popover', false],
+  ['row menu', false],
+  ['row menu', true],
+] as const)
+  for (const how of ['a disabled button tapped', 'a press released outside'])
+    jobs.push(async ({ page, list, beside, see, show, field, open }) => {
+      const what = `${name}, ${html ? 'plain page' : 'React'}, ${how}`;
+      await show(name, html, 3);
+      // a finger selects no text, as a mouse that is moved over it does: the browser scrolls then, and closes the menu
+      await page.evaluate(
+        "Object.assign(document.querySelector('.ui-layer').style, { maxHeight: '300px', userSelect: 'none', webkitUserSelect: 'none' })",
+      );
+      await field(0);
+      await see(up);
+      await open();
+      const item = page.locator('#part .ui-float button').first();
+      if (how.startsWith('a disabled')) await item.evaluate((e) => e.setAttribute('disabled', ''));
+      const { x, y, width, height } = (await item.boundingBox())!;
+      await page.mouse.move(x + width / 2, y + height / 2);
+      await page.mouse.down();
+      if (how.endsWith('outside')) {
+        // at the end of the opener's own row: a plain sheet closes at a click on its scrim or its margin
+        const row = (await page.locator('#part').boundingBox())!;
+        await page.mouse.move(row.x + row.width - 4, row.y + row.height / 2);
+      }
+      await page.mouse.up();
+      await see();
+      await ok(beside, `${what}: the keyboard gone, the list is beside its opener`);
+      await page.evaluate(
+        "document.querySelectorAll('.ui-layer *').forEach((e) => (e.scrollTop += 20))",
+      );
+      await ok(async () => !(await list()), `${what}: and a scroll closes it`);
       await page.evaluate('gone()');
       await see();
     });
