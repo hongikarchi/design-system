@@ -167,7 +167,9 @@ svg {
 }
 
 /* ---------- states ----------
-   A real state and a forced one always share a rule:
+   A real state and a forced one share a rule, but for a hover look that stands in @media (hover: hover) (docs/ui.md,
+   "Under a finger"): the forced form cannot stand in there with it, so the two are written one after the other with the
+   same declarations.
      :hover          [data-state="hover"]
      :active         [data-state="pressed"]
      :focus-visible  [data-state="focus"]
@@ -224,6 +226,7 @@ svg {
   padding: 0 var(--space-2);
   border-radius: var(--radius-s);
   text-align: left;
+  text-decoration: none; /* a row may be a link */
   white-space: nowrap;
   cursor: pointer;
 }
@@ -232,10 +235,14 @@ svg {
   height: 1rem;
   color: var(--color-ink-3);
 }
-.ui-opt:hover,
 .ui-opt[data-state='hover'],
 .ui-opt[data-active='true'] {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-opt:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-opt:active,
 .ui-opt[data-state='pressed'] {

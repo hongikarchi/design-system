@@ -27,6 +27,7 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
     'touch targets 320',
     'catalogue presses 1920',
     'typed fields 16px under touch',
+    'looks on a phone',
     'sample theme, every topic',
   ];
   expect(runs('src/lib/ui/topics/date.css')).toEqual(look);

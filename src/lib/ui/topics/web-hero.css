@@ -191,6 +191,7 @@
   border-radius: var(--radius-s);
   font-size: var(--type-small);
   color: var(--color-ink-3);
+  text-decoration: none; /* it may be a link */
   transition: color var(--motion-fast);
 }
 .ui-scroll-cue .ui-icon {

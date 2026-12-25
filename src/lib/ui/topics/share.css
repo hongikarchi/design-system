@@ -76,6 +76,7 @@
   font-size: var(--type-label);
   line-height: 1.3;
   color: var(--color-ink-2);
+  text-decoration: none; /* a place to send to may be a link */
   white-space: nowrap;
   font-weight: 500;
 }
