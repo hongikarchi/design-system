@@ -55,3 +55,14 @@ test('the action corner holds a button part without a button around it', () => {
   expect(html).toContain('<span class="ui-card__action"><button type="button" class="ui-kebab"');
   expect(html.match(/<button/g)).toHaveLength(1);
 });
+
+test('an icon alone may end the card: no button, and the title stays the only link', () => {
+  const html = renderToStaticMarkup(
+    <Card href="#" titleLines="all" action={uiIcon('chevron-right')}>
+      1층 평면도
+    </Card>,
+  );
+  expect(html).toContain('data-title-lines="all"');
+  expect(html).toContain('<span class="ui-card__action"><svg class="ui-icon"');
+  expect(html).not.toContain('<button');
+});

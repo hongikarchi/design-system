@@ -24,6 +24,22 @@
 //   number-field: with no script, the digits stop before a unit of several letters that is given 1em a letter (#431)
 //   inline-error: the button stands a gap after the words, and under them where the line is too narrow; under a finger
 //     it takes no press from the field above it (#437)
+//   card: a chosen one that has a picture draws its whole edge over the picture (#424)
+// A key-value list in a box draws only the lines between its rows; outside a box, or with words over it, its outer
+// lines stay. In a box of rows its words start where a list's do.
+// A horizontal card's title ends before what ends the card, a button or an icon alone, and an icon alone stands in the
+// middle of its height; with title-lines=all a long title is not cut. A button of the project's own under the title's
+// link, with `all: unset`, is pressed itself, in a card and in a product card.
+// The figures of a strip of stat tiles stand on one line, whatever the lines of their names and what is under them; a
+// long time runs over more lines, and a change and a time in one row leave no room under the next.
+// A browser's own select, date and time fields with `.ui-input` have a text field's edge, ground and height; a
+// read-only field stays grey. Each has its mark, on another ground, read-only, right to left and in forced colours
+// too; a text field with a list has none, and a select whose page draws the arrow has that one alone.
+// A timeline's entries that are pressed are chosen with a key, in React and in a plain page; its nodes, with an icon or
+// without, stand on one line that runs over each entry to the next, down the page and across it.
+// look=quiet: a status tag as a group's heading has no pill, starts where the rows' words do and is heavier than they
+// are; a status count has no outline, and its ground, a share of the ink, still says hovered and chosen; a comment's
+// author is no heavier than its words. Without it none of the three writes the attribute.
 //   node scripts/check/banner-list.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -36,6 +52,8 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import './src/tokens/tokens.css';
+import './src/lib/ui/topics/checkout.css';
+import './src/lib/ui/topics/content.css';
 import './src/lib/ui/topics/navigation.css';
 import { AppFrame } from './src/components/app-frame/AppFrame';
 import { Banner } from './src/components/banner/Banner';
@@ -51,6 +69,7 @@ import { Popover, PopoverAnchor } from './src/components/popover/Popover';
 import { Select } from './src/components/select/Select';
 import { SortControl } from './src/components/sort-control/SortControl';
 import { SplitPane, SplitView } from './src/components/split-view/SplitView';
+import { Timeline } from './src/components/timeline/Timeline';
 import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/topics';
 
@@ -77,6 +96,7 @@ const pressed = (html) => ({ popover: <>{html ? <PlainPop /> : <Pop />}<button i
 const scenes = {
   one: view(<Note />), 'one pane': view(<Note />, 'one'), two: view(<><Note /><Note type="warn" /></>), words: view('알림'),
   own: list('own'), page: list('page'), more: list('own', 3),
+  timeline: <Timeline row="button" defaultSelected="1" items={['올림', '회의', '착수'].map((content) => ({ time: '12.10', content }))} />,
 };
 const openers = { popover: <Pop />, 'color-picker': pick, 'sort-control': <SortControl options={['이름', '날짜']} />,
   select: <Select label="단계" options={['계획', '실시']} />, 'date-range-picker': <DateRangePicker label="기간" today="2026-12-10" />,
@@ -721,6 +741,294 @@ const taken = await touch.evaluate<string>(`(() => {
 await ok(
   taken === 'ui-input, ui-inline-error__action',
   `inline-error, under a finger: the field above the button, then the button's area: ${taken}`,
+);
+
+/* how parts of the basics lie in a plain page */
+const chosenCard = await pg.evaluate<string[]>(`(() => {
+  put(UI.items.get('card').render({ layout: 'horizontal', state: 'selected' }));
+  const card = document.querySelector('.ui-card'), over = getComputedStyle(card, '::after');
+  return [getComputedStyle(card).boxShadow, over.boxShadow, over.inset, over.pointerEvents];
+})()`);
+await ok(
+  chosenCard[0] !== 'none' &&
+    chosenCard[1] === chosenCard[0] &&
+    chosenCard[2] === '0px' &&
+    chosenCard[3] === 'none',
+  `card, chosen, with a picture: its inner hairline lies over the picture too: ${chosenCard}`,
+);
+
+const lined = await pg.evaluate<Record<string, string>>(`(() => {
+  const kv = (columns) => UI.items.get('key-value-list').render({ columns, rules: 'hair' });
+  const list = '<ul class="ui-list" data-row="plain"><li><div class="ui-list__row"><span class="ui-list__title">줄</span></div></li></ul>';
+  const box = (content, inner) => '<section class="ui-box" data-content="' + content + '"><div class="ui-box__content">' + inner + '</div></section>';
+  const outer = (html) => {
+    put(html);
+    const line = (el, side) => parseFloat(getComputedStyle(el)['border' + side + 'Width']) > 0;
+    const rows = [...document.querySelectorAll('.ui-key-value-list__row')], y = (el) => Math.round(at(el).top);
+    const top = Math.min(...rows.map(y)), low = Math.max(...rows.map(y));
+    return rows.filter((r) => y(r) === top && line(r, 'Top')).length + ' over, ' + rows.filter((r) => y(r) === low && line(r, 'Bottom')).length + ' under';
+  };
+  const left = (what) => Math.round(at(document.querySelector(what)).left);
+  const got = {};
+  for (const columns of ['1', '2']) {
+    got['alone, ' + columns] = outer(kv(columns));
+    got['box, ' + columns] = outer(box('rows', kv(columns)));
+    got['words over it, ' + columns] = outer(box('text', '<p>글</p>' + kv(columns)));
+  }
+  put(box('rows', kv('1')) + box('rows', list));
+  got.words = String(left('.ui-key-value-list__key') - left('.ui-list__title'));
+  return got;
+})()`);
+await ok(
+  JSON.stringify(lined) ===
+    JSON.stringify({
+      'alone, 1': '1 over, 1 under',
+      'box, 1': '0 over, 0 under',
+      'words over it, 1': '1 over, 0 under',
+      'alone, 2': '2 over, 2 under',
+      'box, 2': '0 over, 0 under',
+      'words over it, 2': '2 over, 0 under',
+      words: '0',
+    }),
+  `key-value-list: no outer line in a box, and its words where a list's are: ${JSON.stringify(lined)}`,
+);
+
+const ends = await pg.evaluate<Record<string, string>>(`(() => {
+  const card = (props, end) => {
+    put(UI.items.get('card').render({ layout: 'horizontal', state: 'default', ...props }));
+    const [root, title, action] = ['', '__title', '__action'].map((n) => document.querySelector('.ui-card' + n));
+    document.querySelector('.ui-card').style.width = '18rem';
+    title.textContent = '1층 평면도와 천장 평면도, 방화 구획과 피난 거리를 함께 적은 도면';
+    if (end) action.innerHTML = end;
+    const [c, t, a] = [root, title, action].map(at), middle = (r) => (r.top + r.bottom) / 2;
+    return (t.right <= a.left ? 'apart' : 'over it') + ', ' + (Math.abs(middle(a) - middle(c)) < 1 ? 'in the middle' : 'in the corner')
+      + ', ' + (title.scrollWidth > title.clientWidth ? 'cut' : 'whole');
+  };
+  const pressed = (id, title) => {
+    put(UI.items.get(id).render({ layout: 'horizontal', state: 'default' }));
+    const own = document.createElement('button');
+    own.style.cssText = 'all: unset';
+    own.textContent = '내 단추';
+    document.querySelector(title).parentElement.append(own);
+    const r = at(own);
+    return document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2) === own ? 'pressed' : 'under the link';
+  };
+  return {
+    button: card({ 'title-lines': 'one' }),
+    icon: card({ 'title-lines': 'one' }, UI.icon('chevron-right')),
+    lines: card({ 'title-lines': 'all' }),
+    unset: pressed('card', '.ui-card__title'),
+    product: pressed('product-card', '.ui-product-card__name'),
+  };
+})()`);
+await ok(
+  JSON.stringify(ends) ===
+    JSON.stringify({
+      button: 'apart, in the corner, cut',
+      icon: 'apart, in the middle, cut',
+      lines: 'apart, in the corner, whole',
+      unset: 'pressed',
+      product: 'pressed',
+    }),
+  `card: what ends it, its title, and a project's own button in it: ${JSON.stringify(ends)}`,
+);
+
+const strips = await pg.evaluate<string[]>(`(() => {
+  const tile = (label, delta, time) => {
+    const box = document.createElement('div');
+    box.innerHTML = UI.items.get('stat-tile').render({ size: 's', delta: delta ? 'up' : 'none', frame: 'none' });
+    box.querySelector('.ui-stat-tile__label').textContent = label;
+    const foot = box.querySelector('.ui-stat-tile__time');
+    if (time) foot.textContent = time;
+    else foot.remove();
+    return box.innerHTML;
+  };
+  const long = '구조 검토에서 고칠 도면', short = '남은 날', time = '오늘 오전 9시에 센 값과 견줌';
+  const rows = {
+    names: [tile(long), tile(short), tile(short)],
+    'a change, a time, neither': [tile(long, true), tile(short, false, time), tile(short)],
+    'both, one, neither': [tile(short, true, time), tile(long, false, time), tile(short)],
+    'one line': [tile(short, true), tile(short, false, '12.18까지'), tile(short)],
+  };
+  return Object.entries(rows).map(([name, tiles]) => {
+    put('<div style="width: 22.5rem"><div class="ui-stat-row" data-type="strip" data-columns="auto">' + tiles.join('') + '</div></div>');
+    const of = (part) => [...document.querySelectorAll('.ui-stat-tile__' + part)];
+    const low = of('figure').map((el) => at(el).bottom), cut = of('label').filter((el) => el.scrollHeight > el.clientHeight + 1);
+    return name + ': ' + (Math.max(...low) - Math.min(...low) < 0.5 ? 'on one line' : low.join(' ')) + (cut.length ? ', a name is cut' : '');
+  });
+})()`);
+await ok(
+  strips.every((s) => s.endsWith(': on one line')),
+  `stat-row, a strip at 360: ${strips.join('; ')}`,
+);
+
+const lines = await pg.evaluate<Record<string, string>>(`(() => {
+  const strip = (width, tiles) => {
+    put('<div style="' + width + '"><div class="ui-stat-row" data-type="strip" data-columns="auto">' + tiles.map((time) => {
+      const box = document.createElement('div');
+      box.innerHTML = UI.items.get('stat-tile').render({ size: 's', delta: time === 'both' ? 'up' : 'none', frame: 'none' });
+      box.querySelector('.ui-stat-tile__label').textContent = '남은 날';
+      const foot = box.querySelector('.ui-stat-tile__time');
+      if (time) foot.textContent = time === 'both' ? '12.14 기준' : time;
+      else foot.remove();
+      return box.innerHTML;
+    }).join('') + '</div></div>');
+    return [...document.querySelectorAll('.ui-stat-tile')].map(at);
+  };
+  const got = {};
+  strip('width: 22.375rem', ['오늘 오전 9시에 센 값과 견줌', '아직 한 번도 센 값이 없어서 비어 있음', '']);
+  const times = [...document.querySelectorAll('.ui-stat-tile__time')];
+  got['a long time'] = times.every((el) => el.scrollWidth <= el.clientWidth && at(el).height > 24) ? 'on more lines' : 'cut';
+  const bare = strip('width: 22.375rem', ['', '', '', '']), foot = strip('width: 22.375rem', ['both', '', '', '']);
+  got['four in two rows'] = foot[0].top === foot[1].top && foot[2].top > foot[0].bottom - 2 ? 'yes' : 'no';
+  got['room left under the second row'] = Math.round(foot[2].height - bare[2].height) + '';
+  got['in a holder as wide as it'] = strip('display: inline-block', ['', '', '']).every((r) => r.width > 64) ? 'as wide as its words' : 'squeezed';
+  return got;
+})()`);
+await ok(
+  JSON.stringify(lines) ===
+    JSON.stringify({
+      'a long time': 'on more lines',
+      'four in two rows': 'yes',
+      'room left under the second row': '0',
+      'in a holder as wide as it': 'as wide as its words',
+    }),
+  `stat-row, a strip at 358, what stands under the figures: ${JSON.stringify(lines)}`,
+);
+
+const wells = await pg.evaluate<string[]>(`(() => {
+  put('<input class="ui-input" value="글"><select class="ui-input"><option>A3</option></select><input class="ui-input" type="date"><input class="ui-input" type="time"><select class="ui-input" disabled></select><input class="ui-input" disabled><input class="ui-input" readonly>');
+  document.querySelectorAll('.ui-input').forEach((el) => (el.style.transition = 'none'));
+  return [...document.querySelectorAll('.ui-input')].map((el) => {
+    const c = getComputedStyle(el);
+    return [c.backgroundColor, c.borderTopColor, at(el).height].join(' ');
+  });
+})()`);
+await ok(
+  wells.slice(1, 4).every((w) => w === wells[0]) && wells[6] !== wells[0],
+  `ui-input on a select, a date and a time field is a text field's, a read-only one is not: ${wells.join('; ')}`,
+);
+
+// the marks of a browser's own fields, seen: the end of the field is not that of an empty text field
+const pictured = async (html: string, side = 'right') =>
+  pg.screenshot({
+    clip: await pg.evaluate(`(() => {
+      put(${JSON.stringify(html)});
+      const r = at(document.querySelector('.ui-input'));
+      return { x: ${side === 'left' ? 'r.left' : 'r.right - 32'}, y: r.top, width: 32, height: r.height };
+    })()`),
+  });
+const select = (more = '') => `<select class="ui-input" ${more}><option></option></select>`;
+const input = (more = '') => `<input class="ui-input" ${more}>`;
+const pink = 'style="background: #fdd"';
+for (const forcedColors of ['none', 'active'] as const) {
+  await pg.emulateMedia({ forcedColors });
+  const blank = await pictured(input());
+  const seen = {
+    select: !(await pictured(select())).equals(blank),
+    'on a ground of its own': !(await pictured(select(pink))).equals(await pictured(input(pink))),
+    'size 1': !(await pictured(select('size="1"'))).equals(blank),
+    'read-only': !(await pictured(`<div data-state="readonly">${select()}</div>`)).equals(
+      await pictured(input('readonly')),
+    ),
+    'right to left': !(await pictured(`<div dir="rtl">${select()}</div>`, 'left')).equals(
+      await pictured(input(), 'left'),
+    ),
+    date: !(await pictured(input('type="date"'))).equals(blank),
+    time: !(await pictured(input('type="time"'))).equals(blank),
+    'no mark: a text field with a list': (
+      await pictured(input('list="l"') + '<datalist id="l"><option>1</option></datalist>')
+    ).equals(blank),
+  };
+  await ok(
+    Object.values(seen).every(Boolean),
+    `the mark of a browser's own select, date and time field, forced colours ${forcedColors}: ${JSON.stringify(seen)}`,
+  );
+}
+await pg.emulateMedia({ forcedColors: null });
+
+const arrows = await pg.evaluate<string[]>(`(() => {
+  put('<style>.mine { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2714%27 height=%2714%27/%3E"); } .round select { appearance: none; } .round::after { content: "v"; }</style>'
+    + '<select class="ui-input mine"></select><div class="round"><select class="ui-input"></select></div>');
+  return [...document.querySelectorAll('select')].map((el) => {
+    const c = getComputedStyle(el);
+    return [c.appearance, c.backgroundImage.slice(0, 4), c.backgroundSize].join(' ');
+  });
+})()`);
+await ok(
+  arrows.join('; ') === 'none url( auto; none none auto',
+  `a select whose page draws the arrow, on it or round it, has that one alone: ${arrows.join('; ')}`,
+);
+
+for (const how of ['React', 'a plain page']) {
+  await pg.evaluate(
+    how === 'React'
+      ? `show('timeline')`
+      : `put(UI.items.get('timeline').render({ orientation: 'vertical', row: 'button', 'has-icon': 'true' })); UI.init(document.querySelector('#app'))`,
+  );
+  const current = () =>
+    pg.evaluate<string>(
+      `[...document.querySelectorAll('.ui-timeline__row')].map((r) => r.getAttribute('aria-current') ?? '-').join(' ')`,
+    );
+  const before = await current();
+  await pg.locator('.ui-timeline__row').first().focus();
+  await pg.keyboard.press('Tab');
+  await pg.keyboard.press('Tab');
+  await pg.keyboard.press('Enter');
+  await ok(
+    async () => before === '- true -' && (await current()) === '- - true',
+    `timeline, ${how}: Tab and Enter choose an entry, and only that one`,
+  );
+}
+const nodes = await pg.evaluate<
+  string[]
+>(`['vertical', 'horizontal'].flatMap((orientation) => ['plain', 'button'].flatMap((row) => ['true', 'false'].map((icons) => {
+  put(UI.items.get('timeline').render({ orientation, row, 'has-icon': icons }));
+  const across = orientation === 'horizontal', entries = [...document.querySelectorAll('.ui-timeline li')];
+  entries[1].querySelector('.ui-icon')?.remove();
+  const mids = entries.map((el) => { const r = at(el.querySelector('.ui-timeline__dot')); return across ? r.top + r.bottom : r.left + r.right; });
+  const line = getComputedStyle(entries[1].querySelector('.ui-timeline__row') ?? entries[1], '::before');
+  const long = parseFloat(across ? line.width : line.height), next = across ? at(entries[2]).left - at(entries[1]).left : at(entries[2]).top - at(entries[1]).top;
+  return orientation + ', ' + row + (icons === 'true' ? ', icons: ' : ', dots: ') + (Math.max(...mids) - Math.min(...mids) < 1 ? 'on one line' : mids.join(' ')) + (long > next - 1 ? '' : ', the line stops at ' + long + ' of ' + next);
+})))`);
+await ok(
+  nodes.every((s) => s.endsWith(': on one line')),
+  `timeline, the marks and the line: ${nodes.join('; ')}`,
+);
+
+const quiet = await pg.evaluate<Record<string, string>>(`(() => {
+  const draw = (id, props) => UI.items.get(id).render(props), of = (el) => getComputedStyle(el), find = (css) => document.querySelector(css);
+  const clear = (c) => c === 'transparent' || c === 'rgba(0, 0, 0, 0)';
+  const got = {};
+  for (const part of ['grouped-list', 'kanban-board']) {
+    put(draw(part, UI.defaults(UI.items.get(part))));
+    const head = find('.ui-' + part + '__head'), row = find('.ui-grouped-list__title, .ui-kanban-board__open');
+    head.innerHTML = draw('status-tag', { status: 'doing', look: 'quiet' });
+    const tag = find('.ui-status-tag'), s = of(tag);
+    got[part] = [clear(s.borderTopColor) ? 'no pill' : 'a pill', at(tag.firstChild).left - at(tag).left < 1.5 ? 'at the edge' : 'a step in',
+      parseFloat(s.fontSize) >= parseFloat(of(row).fontSize) && s.fontWeight > of(row).fontWeight ? 'a title' : s.fontSize + ' ' + s.fontWeight].join(', ');
+  }
+  const grounds = [{ look: 'default' }, {}, { state: 'hover' }, { selected: 'true' }].map((p) => {
+    put(draw('status-count', { status: 'doing', look: 'quiet', ...p }));
+    const s = of(find('.ui-status-count'));
+    return (clear(s.borderTopColor) ? '' : 'a line, ') + s.backgroundColor;
+  });
+  got.count = grounds[0].startsWith('a line') && !grounds.slice(1).some((g) => g.startsWith('a line')) && new Set(grounds.slice(1)).size === 3 && / 0?\\.0\\d+\\)$/.test(grounds[1]) ? 'no line, three grounds, a share of the ink' : grounds.join('; ');
+  put(draw('comment-thread', { look: 'quiet' }));
+  got.author = [...document.querySelectorAll('.ui-comment-item__author')].every((a) => of(a).fontWeight === of(find('.ui-markdown-view p')).fontWeight) ? 'as its words' : 'heavier';
+  got['not asked for'] = ['status-tag', 'status-count', 'comment-thread'].filter((id) => draw(id, UI.defaults(UI.items.get(id))).includes('data-look')).join() || 'not written';
+  return got;
+})()`);
+await ok(
+  JSON.stringify(quiet) ===
+    JSON.stringify({
+      'grouped-list': 'no pill, at the edge, a title',
+      'kanban-board': 'no pill, at the edge, a title',
+      count: 'no line, three grounds, a share of the ink',
+      author: 'as its words',
+      'not asked for': 'not written',
+    }),
+  `look=quiet: ${JSON.stringify(quiet)}`,
 );
 
 await b.close();

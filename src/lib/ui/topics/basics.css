@@ -183,10 +183,11 @@
 }
 
 /* ===== card · 카드 =====
-   Figma: Basics / Card   Layout=Horizontal|Vertical  State=Default|Hover|Selected
+   Figma: Basics / Card   Layout=Horizontal|Vertical  State=Default|Hover|Selected  Title lines=One|All
    No shadow (a card does not float): a hairline box at the large radius, the title at
    weight 600 over a quiet line. The whole card is its title's link, so it takes the hover and press grounds.
-   Selected is an ink edge two hairlines thick; the title keeps its weight. */
+   Selected is an ink edge two hairlines thick; the title keeps its weight.
+   Title lines=All: a name people wrote themselves may be long, so it is read to its end and the card grows with it. */
 .ui-card {
   position: relative;
   isolation: isolate; /* its lifted controls stay in its own layer, under a sticky header the card scrolls under */
@@ -240,6 +241,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.ui-card[data-title-lines='all'] .ui-card__title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .ui-card__title::after {
   content: '';
   position: absolute;
@@ -247,7 +252,8 @@
 } /* the whole card is the link */
 /* any other control in the card (a row of buttons in the meta, a link in a line of it) lies above that link, so it
    presses on its own; a press anywhere else still opens the title. Inside :where(), so a part's own position and
-   layer win */
+   layer win. A project's `all: unset` on a button wipes both: will-change keeps it above the link that comes before
+   it (as in ui.css) */
 :where(
   .ui-card
     :is(
@@ -269,6 +275,7 @@
 ) {
   position: relative;
   z-index: 1;
+  will-change: position !important;
 }
 .ui-card__meta {
   font-size: var(--type-label);
@@ -281,6 +288,24 @@
   right: var(--space-2);
   z-index: 1;
   display: flex;
+}
+/* in a horizontal card what ends it takes its own width, so the title is cut before it, not under it. A button stays
+   in the top corner. An icon alone says that the card opens: it stands beside the words, in the middle of the card's
+   height, in the third grey, and a press on it is a press on the card */
+.ui-card:not([data-layout='vertical']) > .ui-card__action {
+  position: relative;
+  top: auto;
+  right: auto;
+  flex: none;
+  align-self: flex-start;
+  margin: var(--space-2) var(--space-2) 0 calc(-1 * var(--space-2));
+}
+.ui-card:not([data-layout='vertical']) > .ui-card__action:has(> .ui-icon:only-child) {
+  z-index: auto;
+  align-self: center;
+  margin: 0 var(--space-4) 0 calc(-1 * var(--space-1));
+  color: var(--color-ink-3);
+  pointer-events: none;
 }
 /* the action corner holds a button part; an icon button there keeps the card's quiet look */
 .ui-card__action > .ui-button {
@@ -310,6 +335,15 @@
 .ui-card[data-state='selected'] {
   border-color: var(--color-ink);
   box-shadow: inset 0 0 0 var(--line-hair) var(--color-ink);
+}
+/* a picture covers the edge's inner hairline, so in a card that has one the hairline is drawn once more, over it */
+.ui-card[data-state='selected']:has(> .ui-card__pic)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--radius-l) - var(--line-hair));
+  box-shadow: inset 0 0 0 var(--line-hair) var(--color-ink);
+  pointer-events: none;
 }
 .ui-card:has(.ui-card__title:focus-visible) {
   outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
@@ -505,7 +539,8 @@
    from negative to huge where the row gets narrower than the tiles need. A number (2, 3, 4) fixes the tiles per row.
    Type=Strip: one hairline box parted by hairlines, for the figures of one opened thing; the tiles in it have no
    frame of their own (written Frame=None; the strip removes a frame left on). The box cuts off what reaches over
-   its edge, so a column that runs long could squeeze it: it keeps its own height there. */
+   its edge, so a column that runs long could squeeze it: it keeps its own height there. In a strip a name runs to two
+   lines and is cut there, and the figures of a row stay on one line. */
 .ui-stat-row {
   --_n: 4;
   --_gap: var(--space-3);
@@ -559,22 +594,110 @@
   --_n: 4;
   --_narrow: var(--_share);
 }
-/* the strip: the box is the row's; the tiles stand a hairline apart and each draws a hairline around itself, which
-   fills the gaps, and the box cuts off those at its own edge */
+/* the strip: the box is the row's. It is a grid, so that the tiles of one row share its lines: the name, the figure,
+   the change, the time. A row's columns are counted from the same basis; after each stands one of no width, which an
+   odd tile left at the end needs to take its whole row. Each tile draws a hairline over the edge at its left and its
+   top, and the box cuts off those at its own edge. */
 .ui-stat-row[data-type='strip'] {
   --_gap: var(--line-hair);
   --_min: 6rem;
+  --_lines: 2;
+  display: var(--_flow, grid);
+  grid-template-columns:
+    repeat(
+      auto-fit,
+      minmax(
+          clamp(
+            var(--_share),
+            (var(--_n) * var(--_min) + (var(--_n) - 1) * var(--_gap) - 100%) * 999,
+            var(--_narrow)
+          ),
+          1fr
+        )
+        0
+    )
+    0;
+  gap: var(--_gap) 0;
   flex-shrink: 0;
   overflow: hidden;
   background: var(--color-surface);
   border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-m);
 }
+.ui-stat-row[data-type='strip']:has(> * > :nth-child(3)) {
+  --_lines: 3;
+}
+.ui-stat-row[data-type='strip']:has(> * > :nth-child(4)) {
+  --_lines: 4;
+}
+/* a last row that is not full shares its width out, which the columns of a grid cannot: a wrapping row, as the tiles
+   are. Its figures line up at the foot, as long as nothing stands under them. */
+.ui-stat-row[data-type='strip']:is(
+    :not([data-columns='2'], [data-columns='3'], [data-columns='4']):has(> :nth-child(7)),
+    [data-columns='3']:has(> :nth-child(n + 4):last-child:not(:nth-child(3n))),
+    [data-columns='4']:has(> :nth-child(n + 6):last-child:not(:nth-child(4n))),
+    :has(> * > :nth-child(5))
+  ) {
+  --_flow: flex;
+  --_down: auto;
+}
+/* so it is in a browser that does not know subgrid (Chrome and Edge before 117, Safari before 16) or cannot count the
+   lines (Firefox before 121, no :has()): there the texts of a tile would lie over each other */
+@supports not ((grid-template-rows: subgrid) and selector(:has(a))) {
+  .ui-stat-row[data-type='strip'] {
+    --_flow: flex;
+    --_down: auto;
+  }
+}
+.ui-stat-row[data-type='strip']:not(:has(> * > :nth-child(3))) .ui-stat-tile__value {
+  margin-top: var(--_down, 0);
+}
 .ui-stat-row[data-type='strip'] > * {
+  grid-area: span var(--_lines) / span 2;
+  margin: calc(-1 * var(--line-hair)) 0 0 calc(-1 * var(--line-hair));
   background: none;
-  border: 0;
+  border: solid var(--color-line);
+  border-width: var(--line-hair) 0 0 var(--line-hair);
   border-radius: 0;
-  outline: var(--line-hair) solid var(--color-line);
+}
+.ui-stat-row[data-type='strip'] > :nth-child(odd):last-child {
+  grid-column: span 3;
+}
+.ui-stat-row[data-type='strip'] > .ui-stat-tile {
+  display: var(--_flow, grid);
+  grid-template: subgrid / minmax(0, 1fr);
+  row-gap: 0;
+}
+.ui-stat-row[data-type='strip'] > .ui-stat-tile > :not(:last-child) {
+  margin-bottom: 0.375rem;
+}
+.ui-stat-row[data-type='strip'] > .ui-stat-tile[data-size='s'] > :not(:last-child) {
+  margin-bottom: 0.125rem;
+}
+/* what stands last in its tile has the lines its neighbours need and it does not */
+.ui-stat-row[data-type='strip'] .ui-stat-tile__value:last-child {
+  grid-row: 2 / -1;
+}
+.ui-stat-row[data-type='strip'] .ui-stat-tile__time:nth-child(3) {
+  grid-row: 3 / -1;
+}
+.ui-stat-row[data-type='strip'] .ui-stat-tile__label {
+  grid-area: 1 / 1;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* where the strip is as wide as what it holds (in a flex item, say), a grid asks for one column only: this line, never
+   seen, asks for a row of them, and breaks where there is less room */
+.ui-stat-row[data-type='strip'] > .ui-stat-tile:first-child::before {
+  content: '. .';
+  grid-area: 1 / 1;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  word-spacing: calc(var(--_n) * var(--_min));
 }
 
 /* ===== list · 리스트 =====
@@ -1199,6 +1322,36 @@
     border-bottom: var(--line-hair) solid var(--color-line);
   }
 }
+/* in a box the box's own lines (its edge, its head's and its foot's) are the outer lines: the list draws only those
+   between its rows. A list with something over or under it in the box keeps the line on that side */
+.ui-box__content
+  > .ui-key-value-list[data-rules='hair']:first-child
+  > .ui-key-value-list__row:first-child {
+  border-top: 0;
+}
+.ui-box__content
+  > .ui-key-value-list[data-rules='hair']:last-child
+  > .ui-key-value-list__row:last-child {
+  border-bottom: 0;
+}
+/* side by side, each column has a first and a last row */
+@container (min-width: 24rem) {
+  .ui-box__content
+    > .ui-key-value-list[data-columns='2'][data-rules='hair']:first-child
+    > .ui-key-value-list__row:not([data-column='2'])
+    + .ui-key-value-list__row[data-column='2'] {
+    border-top: 0;
+  }
+  .ui-box__content
+    > .ui-key-value-list[data-columns='2'][data-rules='hair']:last-child
+    > .ui-key-value-list__row:has(+ [data-column='2']):not([data-column='2']) {
+    border-bottom: 0;
+  }
+}
+/* in a box of rows the words start where a list's do, not at the box's edge */
+.ui-box[data-content='rows'] > .ui-box__content > .ui-key-value-list > .ui-key-value-list__row {
+  padding-inline: var(--space-3);
+}
 
 /* ===== accordion · 아코디언 =====
    Figma: Basics / Accordion   Open=False|True  State=Default|Hover|Focus
@@ -1300,13 +1453,13 @@
 }
 .ui-chip[data-state='hover'],
 .ui-status-count[data-state='hover'] {
-  background: var(--color-hover);
+  background: var(--_hover, var(--color-hover));
   color: var(--color-ink);
 }
 @media (hover: hover) {
   .ui-chip:hover,
   .ui-status-count:hover {
-    background: var(--color-hover);
+    background: var(--_hover, var(--color-hover));
     color: var(--color-ink);
   }
 }
@@ -1402,6 +1555,16 @@
 .ui-status-count__count > [aria-hidden] {
   user-select: none;
 }
+/* look quiet, for a dense screen: a row of them is a quiet filter, with no outline and the word at the text's weight,
+   on a faint ground, so it still reads as something to press (issue #315). The ground is a share of the ink, not a
+   grey of its own, so it shows on whatever it stands on: the page, the side column, a card. Under the pointer the
+   share is larger; :where() lets the grounds of a hovered, a pressed and a chosen one win. */
+.ui-status-count:where([data-look='quiet']) {
+  --_hover: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  border-color: transparent;
+  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  font-weight: 400;
+}
 .ui-chip[data-type='add'] {
   border-style: dashed;
   color: var(--color-ink-2);
@@ -1447,7 +1610,7 @@
 
 /* ===== tag · 태그, status-tag · 작업 상태 태그 =====
    Figma: Basics / Tag   Tone=Neutral|Ok|Warn|Danger|Info|Accent  Sign=Auto|None|At sign|Eye|User|Alert  Ground=Quiet|Tinted
-   Figma: Basics / Status tag   Status=Todo|Doing|Review|Blocked|Hold|Closed
+   Figma: Basics / Status tag   Status=Todo|Doing|Review|Blocked|Hold|Closed  Look=Default|Quiet
    A low pill with a hairline, the word in ink at the small size. A state colour never stands
    alone and never colours the word: the tag carries a sign, and only the sign takes the hue. A neutral tag has no
    sign and no state, so it is the quiet filled pill (a secondary badge). A status tag is the same tag with its
@@ -1505,6 +1668,21 @@
 .ui-tag[data-tone='info'],
 .ui-status-tag[data-status='doing'] {
   --_c: var(--color-info);
+}
+/* look quiet: the heading of a group of items on a dense screen, so no pill. The sign and the word stand on the text's
+   own edge, at the body size and weight 600: a title over its rows (issue #315). */
+.ui-status-tag[data-look='quiet'] {
+  gap: 0.375rem;
+  height: auto;
+  padding: 0;
+  border-color: transparent;
+  font-size: var(--type-body);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.ui-status-tag[data-look='quiet'] .ui-icon {
+  width: 0.875rem;
+  height: 0.875rem;
 }
 /* ground tinted: the tone's palest colour fills the pill, so a tag that waits for the one looking (accent) stands out
    of a row of tags on a phone at a glance (issue #313). Accent takes its muted step: the subtle one is fainter than

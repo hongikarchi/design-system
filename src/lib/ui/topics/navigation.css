@@ -1714,6 +1714,23 @@ dialog.ui-drawer[data-keyboard] {
 .ui-app-frame__side > .ui-sticky-header {
   background: var(--color-ground-2);
 }
+/* put first in the side column or the aside it is that column's title row, as the screen's is: it runs to the column's
+   edges and stands at its top edge before and after it scrolls, its words where they stood. A column that a side menu
+   or a detail panel fills has no inner margin to reach over */
+:is(.ui-app-frame__side, .ui-app-frame__aside):not(:has(> .ui-side-nav, > .ui-detail-panel)):has(
+    > .ui-sticky-header:first-child
+  ) {
+  --screen-pad-top: calc(
+    var(--screen-pad) - var(--size-row)
+  ); /* a row that stays, stays under it */
+}
+:is(.ui-app-frame__side, .ui-app-frame__aside):not(:has(> .ui-side-nav, > .ui-detail-panel))
+  > .ui-sticky-header:first-child {
+  top: calc(-1 * var(--screen-pad));
+  width: auto;
+  margin: calc(-1 * var(--screen-pad)) calc(-1 * var(--screen-pad)) 0;
+  padding-inline: calc(var(--screen-pad) + var(--space-3)) calc(var(--screen-pad) + var(--space-1));
+}
 /* a sticky header in the top bar is the bar's title (the open project): it takes the room the bar's other parts leave,
    so they sit at the bar's end, and it lies on the bar's ground */
 .ui-app-frame__top > .ui-sticky-header {

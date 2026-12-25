@@ -8,6 +8,8 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
   layout?: 'horizontal' | 'vertical';
   /** A shown state, for pictures; `selected` is also the live chosen card (a chosen preset). */
   state?: 'default' | 'hover' | 'selected';
+  /** `all`: a long title is shown to its end, on as many lines as it takes; `one` cuts it with an ellipsis. */
+  titleLines?: 'one' | 'all';
   /** The picture, in the card's picture frame; left out, the card has no frame. */
   media?: ReactNode;
   /** The words under the title. It may hold controls (a row of buttons, a link): they lie above the card's link
@@ -15,8 +17,9 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
   meta?: ReactNode;
   /** Where the card goes: the title is a link that covers the whole card. Left out, the title is plain text. */
   href?: string;
-  /** The card's one action, in its corner: a button part (an icon-only ghost `Button`, a `Kebab`), given whole.
-      The corner is a container, so the card never draws a button around it. */
+  /** What ends the card: its one action, a button part (an icon-only ghost `Button`, a `Kebab`) given whole, in the
+      top corner. The corner is a container, so the card never draws a button around it. An icon alone (a chevron)
+      says that the card opens: in a horizontal card it stands beside the words, and a press on it opens the card. */
   action?: ReactNode;
   /** The title. */
   children?: ReactNode;
@@ -25,6 +28,7 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
 export function Card({
   layout = 'horizontal',
   state = 'default',
+  titleLines = 'one',
   media,
   meta,
   href,
@@ -34,7 +38,11 @@ export function Card({
   ...rest
 }: CardProps) {
   return (
-    <article className={cx('ui-card', className)} {...dataProps({ layout, state })} {...rest}>
+    <article
+      className={cx('ui-card', className)}
+      {...dataProps({ layout, state, 'title-lines': titleLines })}
+      {...rest}
+    >
       {media != null && <span className="ui-card__pic">{media}</span>}
       <span className="ui-card__body">
         {href !== undefined ? (

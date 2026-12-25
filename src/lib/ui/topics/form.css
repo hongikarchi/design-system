@@ -108,10 +108,45 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-.ui-input:read-only:not(button),
+/* to CSS a button and a select are always read-only */
+.ui-input:read-only:not(button, select),
 [data-state='readonly'] > .ui-input {
   background: var(--color-ground-2);
   border-color: var(--color-line);
+}
+/* a browser's own select keeps the browser's arrow: a page that takes it off (appearance: none) and draws its own then
+   has that one, whole, and there is never none or two. One that shows several rows at once is as high as they are */
+:where(select).ui-input:where([multiple], [size]:not([size='1'])) {
+  height: auto;
+}
+/* the browser's own date and time fields carry the marks of the date picker and the time picker: a small icon in the
+   third grey at the well's end. The shapes are those of icons.ts (tests/field-icons.test.ts holds the two together).
+   A text field with a list of suggestions has the same button, and keeps the browser's mark; so do all of them in
+   forced colours, which take a mask's ground away */
+@media (forced-colors: none) {
+  .ui-input:where(:not([list]))::-webkit-calendar-picker-indicator {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v3'/%3E%3Cpath d='M16 2v3'/%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Cpath d='M3 9h18'/%3E%3C/svg%3E");
+    box-sizing: border-box;
+    width: var(--size-icon);
+    height: var(--size-icon);
+    margin: 0;
+    margin-inline-start: var(--space-2);
+    padding: 0;
+    background: var(--color-ink-3);
+    mask: var(--_icon) center / contain no-repeat;
+    opacity: 1;
+    cursor: pointer;
+  }
+  .ui-input[type='time']::-webkit-calendar-picker-indicator {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E");
+  }
+  .ui-input:disabled::-webkit-calendar-picker-indicator {
+    cursor: not-allowed;
+  }
+}
+/* an iPhone sets the value in the middle of the well */
+.ui-input::-webkit-date-and-time-value {
+  text-align: left;
 }
 
 /* ===== text-field · 텍스트 필드 =====
