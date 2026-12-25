@@ -3140,10 +3140,12 @@
 	// src/lib/ui/behaviours/form/slider.ts
 	function wireSlider(el) {
 		const input = $$32("input", el), out = $$32("output", el);
+		const words = out?.textContent;
 		const sync = () => {
-			const at = (input.value - input.min) / (input.max - input.min) * 100;
+			const min = Number(input.min), max = input.max === "" ? 100 : Number(input.max);
+			const at = (input.value - min) / (max - min) * 100 || 0;
 			input.style.setProperty("--_at", at + "%");
-			if (out) out.textContent = input.value + "%";
+			if (out) out.textContent = words.replace(/[-+−]?\d+([.,]\d+)*|$/, input.value);
 		};
 		on$33(input, "input", sync);
 		sync();
