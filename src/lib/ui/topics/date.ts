@@ -4,6 +4,7 @@
    they sit in the top layer and are never cut by the frame around the cells; the part
    "date-pop" places them under their button. The samples use a fixed "today" (10 December 2026)
    so that the screen does not change from day to day; a project passes its own. */
+import { besideOpener, type Beside } from '../beside-opener';
 import { UI, type Topic, type El, type Props } from '../ui';
 import {
   addDays,
@@ -628,29 +629,22 @@ UI.part('month-view', (el) => {
 });
 
 /* date-pop: a popover panel stays under the button that opens it */
-const place = (button: El, panel: HTMLElement) => {
-  const r = button.getBoundingClientRect(),
-    p = panel.getBoundingClientRect(),
-    gap = 4;
-  let top = r.bottom + gap;
-  if (top + p.height > innerHeight - 8) top = Math.max(8, r.top - gap - p.height);
-  panel.style.left = Math.max(8, Math.min(r.left, innerWidth - p.width - 8)) + 'px';
-  panel.style.top = top + 'px';
-};
 const popover = (el: El, onOpen: (panel: HTMLElement) => void) => {
   const button = $('[popovertarget]', el),
     panel = button && document.getElementById(button.getAttribute('popovertarget')!);
   if (!panel) return null;
+  let beside: Beside | undefined;
   on(panel, 'toggle', (e) => {
     const open = e.newState === 'open';
     button.setAttribute('aria-expanded', String(open));
+    beside?.end();
     if (open) {
-      place(button, panel);
+      beside = besideOpener(button, panel);
       if (onOpen) onOpen(panel);
     }
   });
   addEventListener('resize', () => {
-    if (panel.matches(':popover-open')) place(button, panel);
+    if (panel.matches(':popover-open')) beside?.place();
   });
   return {
     button,

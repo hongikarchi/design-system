@@ -309,6 +309,18 @@
 	// src/lib/ui/above-keyboard.ts
 	/** Less than this, in px, is no keyboard: the bar that stays with a hardware one, a scrollbar, rounding. */
 	var LEAST$1 = 100;
+	/** The window's height, behind the keyboard too: on an iPhone innerHeight loses what the page is moved up by, where the
+	page itself does not scroll. */
+	var windowHeight = () => Math.max(window.innerHeight, document.documentElement.clientHeight);
+	/** Zoomed in with two fingers: what is seen is a piece that moves about, and says nothing of a keyboard. */
+	var zoomed = (view) => document.documentElement.clientWidth > view.width + 1;
+	/** Told by the document when the keyboard has moved a layer: what stands beside something in it goes along
+	(beside-opener.ts). */
+	var MOVED = "ui-keyboard";
+	function keyboardUp() {
+		const view = window.visualViewport;
+		return !!view && !zoomed(view) && windowHeight() - view.height >= LEAST$1;
+	}
 	/** Once per opened layer, after the focus has moved in. Returns what ends it. */
 	function aboveKeyboard(box) {
 		const view = window.visualViewport;
@@ -326,18 +338,23 @@
 		};
 		const place = () => {
 			const field = typed();
-			const { clientWidth, clientHeight } = document.documentElement;
-			const keyboard = field ? Math.max(window.innerHeight, clientHeight) - view.height : 0;
-			if (field && clientWidth > view.width + 1) return;
+			const keyboard = field ? windowHeight() - view.height : 0;
+			if (field && zoomed(view)) return;
 			if (keyboard >= LEAST$1 && field?.closest("[popover]")?.contains(box) === false) return;
+			if (Math.max(keyboard, was) < LEAST$1) return;
+			const rose = keyboard > was;
+			was = keyboard;
+			const stood = box.style.cssText, running = transitions$1(box);
 			if (keyboard < LEAST$1) rest();
 			else {
 				box.setAttribute("data-keyboard", "");
 				box.style.setProperty("--_over", `${view.offsetTop}px`);
 				box.style.setProperty("--_seen", `${view.height}px`);
-				if (keyboard > was) show(field, box);
 			}
-			was = keyboard;
+			if (box.style.cssText === stood) return;
+			for (const t of transitions$1(box)) if (!running.includes(t)) t.finish();
+			if (rose) show(field, box);
+			document.dispatchEvent(new Event(MOVED));
 		};
 		const moved = () => box.isConnected ? place() : end();
 		const back = () => typed() && place();
@@ -353,6 +370,7 @@
 		place();
 		return end;
 	}
+	var transitions$1 = (box) => box.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition);
 	/** What is left between the field and an edge, in px: its focus band is seen too. */
 	var ROOM = 8;
 	/** Scrolls what scrolls in the layer until the field is seen, and nothing outside it, as scrollIntoView would. */
@@ -4792,6 +4810,100 @@
 		on$29(input, "input", draw);
 		draw();
 	});
+	// src/lib/ui/beside-opener.ts
+	/** Once per opened panel, when it is shown: under its opener, or over it where there is no room, lined up with its start
+	edge, or its end edge with data-align="end". `side`: the side it keeps where neither has the room. */
+	function besideOpener(opener, panel, { gap = 4, side } = {}) {
+		let at;
+		let onTop = false;
+		let followed = false;
+		const still = () => {
+			const now = opener.getBoundingClientRect();
+			return [
+				"top",
+				"right",
+				"bottom",
+				"left"
+			].every((edge) => now[edge] === at?.[edge]);
+		};
+		const place = () => {
+			const up = keyboardUp(), typedIn = up && still();
+			const b = at = opener.getBoundingClientRect(), r = panel.getBoundingClientRect();
+			const below = b.bottom + gap, above = b.top - gap - r.height;
+			let fitsBelow = below + r.height <= (up ? windowHeight() : innerHeight) - 8, fitsAbove = above >= 8;
+			if (up && fitsBelow && fitsAbove) {
+				const { offsetTop, height } = window.visualViewport;
+				const hiddenBelow = Math.max(below + r.height + 8 - offsetTop - height, 0), hiddenAbove = Math.max(offsetTop + 8 - above, 0);
+				fitsBelow = hiddenBelow <= hiddenAbove;
+				fitsAbove = hiddenAbove <= hiddenBelow;
+			}
+			if (!typedIn) onTop = side === "top" ? fitsAbove || !fitsBelow : !fitsBelow && (fitsAbove || side !== "bottom");
+			const left = panel.dataset.align === "end" ? b.right - r.width : b.left;
+			Object.assign(panel.style, {
+				position: "fixed",
+				inset: "auto",
+				margin: "0",
+				top: `${onTop || side ? Math.max(8, onTop ? above : below) : below}px`,
+				left: `${Math.max(8, Math.min(left, innerWidth - r.width - 8))}px`
+			});
+		};
+		let frame = 0;
+		let pressed = false, late = false;
+		const look = () => {
+			const { top, bottom } = opener.getBoundingClientRect();
+			if (bottom <= 0 || top >= windowHeight() || still()) return;
+			if (pressed) late = true;
+			else place();
+		};
+		const lookNext = () => {
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(look);
+		};
+		const moved = () => {
+			if (!panel.isConnected) return end();
+			followed = true;
+			look();
+			lookNext();
+		};
+		let lifted;
+		const press = () => {
+			clearTimeout(lifted);
+			pressed = true;
+		};
+		const release = () => {
+			clearTimeout(lifted);
+			pressed = false;
+			if (late) look();
+			late = false;
+		};
+		const lift = () => {
+			if (pressed) lifted = setTimeout(release, 350);
+		};
+		const open = new AbortController();
+		const { signal } = open;
+		const end = () => {
+			cancelAnimationFrame(frame);
+			clearTimeout(lifted);
+			open.abort();
+		};
+		document.addEventListener(MOVED, moved, { signal });
+		panel.addEventListener("pointerdown", press, { signal });
+		panel.addEventListener("click", release, { signal });
+		document.addEventListener("pointerup", lift, {
+			signal,
+			capture: true
+		});
+		document.addEventListener("pointercancel", lift, {
+			signal,
+			capture: true
+		});
+		place();
+		return {
+			place,
+			stays: () => followed && (late || still()),
+			end
+		};
+	}
 	// src/lib/ui/days.ts
 	var WEEKDAYS = [
 		"일",
@@ -5603,26 +5715,21 @@
 			draw(to);
 		});
 	});
-	var place$2 = (button, panel) => {
-		const r = button.getBoundingClientRect(), p = panel.getBoundingClientRect(), gap = 4;
-		let top = r.bottom + gap;
-		if (top + p.height > innerHeight - 8) top = Math.max(8, r.top - gap - p.height);
-		panel.style.left = Math.max(8, Math.min(r.left, innerWidth - p.width - 8)) + "px";
-		panel.style.top = top + "px";
-	};
 	var popover = (el, onOpen) => {
 		const button = $$27("[popovertarget]", el), panel = button && document.getElementById(button.getAttribute("popovertarget"));
 		if (!panel) return null;
+		let beside;
 		on$28(panel, "toggle", (e) => {
 			const open = e.newState === "open";
 			button.setAttribute("aria-expanded", String(open));
+			beside?.end();
 			if (open) {
-				place$2(button, panel);
+				beside = besideOpener(button, panel);
 				if (onOpen) onOpen(panel);
 			}
 		});
 		addEventListener("resize", () => {
-			if (panel.matches(":popover-open")) place$2(button, panel);
+			if (panel.matches(":popover-open")) beside?.place();
 		});
 		return {
 			button,
@@ -11510,28 +11617,23 @@
 		$$$19("[popovertarget]", el).forEach((b) => {
 			const panel = document.getElementById(b.getAttribute("popovertarget"));
 			if (!panel) return;
-			const place = () => {
-				const r = b.getBoundingClientRect(), p = panel.getBoundingClientRect(), gap = 4;
-				let top = r.bottom + gap;
-				if (top + p.height > innerHeight - 8) top = Math.max(8, r.top - gap - p.height);
-				const left = panel.dataset.align === "end" ? r.right - p.width : r.left;
-				panel.style.left = Math.max(8, Math.min(left, innerWidth - p.width - 8)) + "px";
-				panel.style.top = top + "px";
-			};
+			let beside;
 			const stop = () => {
 				removeEventListener("scroll", moved, true);
 				removeEventListener("resize", moved);
 			};
 			function moved(e) {
 				if (!panel.isConnected) return stop();
+				if (e.type === "scroll" && beside?.stays()) return;
 				const t = e.target;
 				if (e.type === "resize" || t === document || t instanceof Node && t.contains(b)) panel.hidePopover();
 			}
 			on$21(panel, "toggle", (e) => {
 				const open = e.newState === "open";
 				b.setAttribute("aria-expanded", String(open));
+				beside?.end();
 				if (open) {
-					place();
+					beside = besideOpener(b, panel);
 					const f = $$20("[role^=menuitem], input, button", panel);
 					if (f) f.focus();
 					addEventListener("scroll", moved, true);

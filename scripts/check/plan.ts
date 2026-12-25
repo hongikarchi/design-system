@@ -90,6 +90,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   ]);
   add('ui', 'overlays: focus, top layer', [...NODE, `${CHECK}/overlays.ts`]);
   add('ui', 'split view banners, grouped list by keys', [...NODE, `${CHECK}/banner-list.ts`]);
+  add('ui', 'open lists over a phone keyboard', [...NODE, `${CHECK}/open-lists.ts`]);
   add('ui', 'typed fields 16px under touch', [...NODE, `${CHECK}/touch-fields.ts`]);
   add('ui', 'looks on a phone', [...NODE, `${CHECK}/touch-look.ts`]);
   add('drawing', 'drawing marks per property', [...NODE, `${CHECK}/draw-props-probe.ts`]);
@@ -165,7 +166,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [/^src\/lib\/ui\/topics\/index\.ts$/, 'all'],
   [/^src\/lib\/ui\/topics\/[a-z-]+\.(css|ts)$/, UI],
   [
-    /^src\/lib\/ui\/(copy|days|fold|git-lanes|login-rules|mention|number-text|pinned-names|press-focus|react|sticky-head|tabs-row|tree-keys)\.ts$/,
+    /^src\/lib\/ui\/(beside-opener|copy|days|fold|git-lanes|login-rules|mention|number-text|pinned-names|press-focus|react|sticky-head|tabs-row|tree-keys)\.ts$/,
     [...UI, 'open project presses'],
   ],
   [
@@ -181,12 +182,16 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['single-column frame fits the window 1440, 390'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/(basics|button-states|content|feedback|login|navigation)\.css|(press-focus|react)\.ts)$/,
+    /^src\/lib\/ui\/(topics\/(basics|button-states|content|feedback|login|navigation)\.css|(beside-opener|press-focus|react)\.ts)$/,
     ['overlays: focus, top layer'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/((feedback|form|layout|list-views|navigation)\.(css|ts)|(basics|indicators)\.css)|(press-focus|react|sticky-head|tabs-row)\.ts)$/,
+    /^src\/lib\/ui\/(topics\/((feedback|form|layout|list-views|navigation)\.(css|ts)|(basics|indicators)\.css)|(beside-opener|press-focus|react|sticky-head|tabs-row)\.ts)$/,
     ['split view banners, grouped list by keys'],
+  ],
+  [
+    /^src\/lib\/ui\/(topics\/((date|feedback|form|menu-icons)\.(css|ts)|(basics|indicators|search|web-nav)\.css)|(above-keyboard|beside-opener|days|dialog-tab|press-focus|react)\.ts)$/,
+    ['open lists over a phone keyboard'],
   ],
 
   // the React components: a browser check sees only those the program's screens or the check itself use
@@ -211,6 +216,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [
     /^src\/components\/(app-frame|banner|button|color-picker|grouped-list|modal|popover|split-view|value-swatch)\//,
     ['split view banners, grouped list by keys'],
+  ],
+  [
+    /^src\/components\/(bottom-sheet|color-picker|date-range-picker|dropdown-menu|inline-calendar|kebab|popover|select|sort-control|value-swatch)\//,
+    ['open lists over a phone keyboard'],
   ],
 
   // the drawing system; the templates show drawings

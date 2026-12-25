@@ -8,6 +8,7 @@ import {
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/feedback.css';
+import { besideOpener, type Beside } from '../../lib/ui/beside-opener';
 import { pressFocus } from '../../lib/ui/press-focus';
 import { cx, dataProps } from '../../lib/ui/react';
 
@@ -40,11 +41,13 @@ export function Popover({
   ...rest
 }: PopoverProps) {
   const box = useRef<HTMLDivElement>(null);
+  const beside = useRef<Beside>(null);
   const close = useRef(onClose);
   close.current = onClose;
   /* in the top layer: shown with the state and placed by the opener (the anchor's control that has aria-haspopup,
      else the element before the panel); on its side if there is room, else on the other; placed again when its
-     content changes size. With no opener it stays in its anchor, as before the top layer. */
+     content changes size, or a phone's keyboard moves the opener. With no opener it stays in its anchor, as before the
+     top layer. */
   useLayoutEffect(() => {
     const panel = box.current;
     if (!open || !panel?.showPopover) return;
@@ -56,28 +59,13 @@ export function Popover({
       return;
     }
     if (!panel.matches(':popover-open')) panel.showPopover();
-    const place = () => {
-      const b = opener.getBoundingClientRect(),
-        r = panel.getBoundingClientRect(),
-        gap = 6;
-      const below = b.bottom + gap,
-        above = b.top - gap - r.height;
-      const fitsBelow = below + r.height <= innerHeight - 8,
-        fitsAbove = above >= 8;
-      const onTop = side === 'top' ? fitsAbove || !fitsBelow : !(fitsBelow || !fitsAbove);
-      const left = panel.dataset.align === 'end' ? b.right - r.width : b.left;
-      Object.assign(panel.style, {
-        position: 'fixed',
-        inset: 'auto',
-        margin: '0',
-        top: `${Math.max(8, onTop ? above : below)}px`,
-        left: `${Math.max(8, Math.min(left, innerWidth - r.width - 8))}px`,
-      });
-    };
-    place();
+    const { place, end } = (beside.current = besideOpener(opener, panel, { gap: 6, side }));
     const grew = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
     grew?.observe(panel);
-    return () => grew?.disconnect();
+    return () => {
+      grew?.disconnect();
+      end();
+    };
   }, [open, side]);
   useEffect(() => {
     const panel = box.current;
@@ -99,6 +87,7 @@ export function Popover({
     /* what is under it moves: a frame that holds the opener (the table's) or the page scrolls, or the window resizes;
        a scroll elsewhere (inside the panel, a log beside it) leaves it open */
     const moved = (e: Event) => {
+      if (e.type === 'scroll' && beside.current?.stays()) return;
       const t = e.target;
       if (e.type === 'resize' || t === document || (t instanceof Node && t.contains(anchor)))
         close.current?.();
