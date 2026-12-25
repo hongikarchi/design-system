@@ -20,7 +20,8 @@
 //   bottom-sheet, drawer, modal and alert-dialog, as components and as plain HTML: while a phone's keyboard is up they stand in what
 //     is still seen, with their foot and the field typed in; two fingers, a hardware keyboard and a page's own code for
 //     it do not move them, closed they listen to nothing (#432). The keyboard is played: a computer's browser has none.
-//     With a form around the body and the foot only the body scrolls (#433), in a large modal too (#445)
+//     With a form around the body and the foot only the body scrolls (#433), in a large modal too (#445), and in one of
+//     any size; in a low window on a computer too (#488)
 //   app-frame, as a component and as plain HTML: while the keyboard is up it is as high as what is seen, so the foot of a
 //     detail panel, and a comment box at the screen's end with its button, also as it grows, stand over the keyboard; a
 //     field of a sheet written in the frame moves the sheet alone. Under a notice it is high from its own place on; one
@@ -279,12 +280,12 @@ const scenes = {
     <div className="ui-bottom-sheet__foot">{answers}</div></form>),
   'React sheet, one column': sheet('content', undefined, <div>{fields}<div>{answers}</div></div>),
   'React modal': (p) => <Modal header="새 도면" footer={answers} {...p}>{fields[0]}</Modal>,
+  'React modal, long': (p) => <Modal header="새 도면" footer={answers} {...p}>{fields}</Modal>,
   'React modal l, a form around it': (p) => <form><Modal size="l" header="새 도면" footer={answers} {...p}>{fields}</Modal></form>,
   'React alert dialog': (p) => <AlertDialog title="새 도면" actions={answers} {...p}><input className="ui-input" /></AlertDialog>,
 };
 const others = {
   'popover in a sheet': sheet('content', answers, <>{fields}<Hung />{fields}</>),
-  'React modal, long': (p) => <Modal header="새 도면" footer={answers} {...p}>{fields}</Modal>,
   'React modal l, long': (p) => <Modal size="l" header="새 도면" footer={answers} {...p}>{fields}</Modal>,
 };
 /* a phone's screen in the app frame */
@@ -332,6 +333,8 @@ const pages = {
   'sheet, form': ['ui-bottom-sheet', top + form(inSheet(''))],
   'sheet, form, parts of the drawer': ['ui-bottom-sheet', form(head + inDrawer(alertLine, 'fieldset'))],
   'sheet, form, an alert line, two fieldsets': ['ui-bottom-sheet', form(head + failed + '<fieldset><input class="ui-input"></fieldset>' + inDrawer('', 'fieldset'))],
+  'modal': ['ui-modal', modalHead + inModal('')],
+  'modal s, form around all': ['ui-modal', form(modalHead + failed + inModal(alertLine, 'fieldset')), 'data-size="s"'],
   'modal l': ['ui-modal', modalHead + inModal(''), large],
   'modal l, form': ['ui-modal', modalHead + form(inModal('')), large],
   'modal l, form around all': ['ui-modal', form(modalHead + failed + inModal(alertLine, 'fieldset')), large],
@@ -1189,7 +1192,7 @@ for (const id of await phone.evaluate<string[]>('layers')) {
   );
   await see({ height: 150 });
   await ok(seen('input:focus'), `${id}: the phone on its side, the field is still seen`);
-  if (id.includes('modal l')) {
+  if (id.includes('modal')) {
     await see({ height: 130 });
     await ok(
       () => phone.evaluate("document.querySelector('.ui-modal__body').offsetHeight >= 72"),
@@ -1233,6 +1236,22 @@ for (const id of await phone.evaluate<string[]>('layers')) {
   await see();
   await ok(() => phone.evaluate('!visualViewport.held'), `${id}: taken off the page, neither`);
 }
+// a low window on a computer: no keyboard, and the answers are in sight all the same
+await phone.setViewportSize({ width: 1280, height: 560 });
+for (const id of await phone.evaluate<string[]>("layers.filter((id) => id.includes('modal'))")) {
+  await phone.evaluate(`show(${JSON.stringify(id)})`);
+  await settled(phone);
+  await ok(seen('[data-save]'), `${id}: in a window 560 high its foot is seen (#488)`);
+  await into('last');
+  await ok(seen('input:focus'), `${id}: there the last field too`);
+  await ok(seen('[data-save]'), `${id}: with the foot still seen`);
+  await ok(
+    () => phone.evaluate("!document.querySelector('.ui-layer').scrollTop"),
+    `${id}: what scrolled is the body`,
+  );
+  await phone.evaluate('gone()');
+}
+await phone.setViewportSize({ width: 390, height: 750 });
 // a computer's browser has no bars that come and go, so only the rule can be asked
 await ok(
   () =>
@@ -1453,7 +1472,6 @@ for (const id of [
     );
     await phone.evaluate('gone()');
     await see();
-    if (id === 'React modal, long') continue; // its button is under the fields
     await refused(id, 'first');
     if (typing) await see(up);
     await answer('setTimeout(() => refuse(25), 300);');
