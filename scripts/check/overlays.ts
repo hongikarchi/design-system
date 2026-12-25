@@ -139,6 +139,7 @@ import './src/tokens/tokens.css';
 import { BottomSheet } from './src/components/bottom-sheet/BottomSheet';
 import { Button } from './src/components/button/Button';
 import { Modal } from './src/components/modal/Modal';
+import { Popover, PopoverAnchor } from './src/components/popover/Popover';
 import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/behaviours';
 import './src/lib/ui/topics/form.css';
@@ -149,15 +150,26 @@ for (const [name, by] of [['addEventListener', 1], ['removeEventListener', -1]])
   view[name] = (...of) => { view.held += by; EventTarget.prototype[name].apply(view, of); };
 }
 Object.defineProperty(window, 'visualViewport', { value: view });
+// as an iPhone has it where the page does not scroll: moving what is seen takes from innerHeight, and is told as a scroll
+const high = innerHeight;
+Object.defineProperty(window, 'innerHeight', { get: () => high - view.offsetTop });
 window.see = (now) => {
-  Object.assign(view, { width: innerWidth, height: innerHeight, offsetTop: 0, scale: 1 }, now);
-  view.dispatchEvent(new Event('resize'));
-  view.dispatchEvent(new Event('scroll'));
+  const { height, offsetTop } = view;
+  Object.assign(view, { width: innerWidth, height: high, offsetTop: 0, scale: 1 }, now);
+  if (view.height !== height) view.dispatchEvent(new Event('resize'));
+  if (view.offsetTop !== offsetTop) view.dispatchEvent(new Event('scroll'));
 };
 
 const n = Array.from({ length: 30 }, (_, i) => i); // more than the window holds
 const fields = n.map((i) => <label key={i} className="ui-text-field"><span className="ui-label">{'칸 ' + i}</span><input className="ui-input" /></label>);
 const answers = <><Button>취소</Button><Button variant="primary" data-save="" onClick={() => (window.saved = true)}>저장</Button></>;
+const Hung = () => {
+  const [open, setOpen] = useState(false);
+  return <PopoverAnchor>
+    <Button id="hung" aria-haspopup="dialog" onClick={() => setOpen(true)}>더</Button>
+    <Popover open={open} onClose={() => setOpen(false)}><input className="ui-input" /></Popover>
+  </PopoverAnchor>;
+};
 const sheet = (type, footer, children) => (p) => <BottomSheet type={type} title="새 도면" footer={footer} {...p}>{children}</BottomSheet>;
 const scenes = {
   'React sheet, footer': sheet('content', answers, fields),
@@ -167,6 +179,7 @@ const scenes = {
   'React sheet, one column': sheet('content', undefined, <div>{fields}<div>{answers}</div></div>),
   'React modal': (p) => <Modal header="새 도면" footer={answers} {...p}>{fields[0]}</Modal>,
 };
+const hung = { 'popover in a sheet': sheet('content', answers, <>{fields}<Hung />{fields}</>) };
 let root;
 function Scene({ of: Part }) {
   const [open, setOpen] = useState(true);
@@ -182,10 +195,12 @@ const head = '<header class="ui-drawer__head"><h2>새 도면</h2></header>';
 const top = '<span class="ui-bottom-sheet__handle"></span><p class="ui-bottom-sheet__title">새 도면</p>';
 const form = (html) => '<form>' + html + '</form>';
 const alertLine = '<p role="alert" style="flex: 1 0 100%"></p>';
+const failed = '<p role="alert">저장하지 못했습니다</p>';
 const pages = {
   'sheet': ['ui-bottom-sheet', top + inSheet('')],
   'sheet, form': ['ui-bottom-sheet', top + form(inSheet(''))],
   'sheet, form, parts of the drawer': ['ui-bottom-sheet', form(head + inDrawer(alertLine, 'fieldset'))],
+  'sheet, form, an alert line, two fieldsets': ['ui-bottom-sheet', form(head + failed + '<fieldset><input class="ui-input"></fieldset>' + inDrawer('', 'fieldset'))],
   'drawer': ['ui-drawer', head + inDrawer('')],
   'drawer, form': ['ui-drawer', head + form(inDrawer(''))],
   'drawer, form around all': ['ui-drawer', form(head + inDrawer(alertLine, 'fieldset'))],
@@ -196,7 +211,7 @@ const pages = {
 document.head.append(Object.assign(document.createElement('style'), { textContent: \`
   dialog.own.ui-bottom-sheet { inset: calc(var(--top, 0px) + var(--height, 100dvh)) 0 auto; translate: 0 -100%; max-height: calc(var(--height, 100dvh) - var(--space-5)); }
   dialog.own.ui-drawer { inset: var(--top, 0px) 0 auto auto; height: var(--height, 100dvh); }\` }));
-view.addEventListener('resize', () => {
+for (const kind of ['resize', 'scroll']) view.addEventListener(kind, () => {
   if (view.scale > 1.05) return;
   document.documentElement.style.setProperty('--top', view.offsetTop + 'px');
   document.documentElement.style.setProperty('--height', view.height + 'px');
@@ -207,9 +222,10 @@ window.show = (name) => {
   window.gone?.();
   window.saved = false;
   const host = document.querySelector('#app');
-  if (scenes[name]) {
+  const scene = scenes[name] ?? hung[name];
+  if (scene) {
     root = createRoot(host);
-    flushSync(() => root.render(<Scene of={scenes[name]} />));
+    flushSync(() => root.render(<Scene of={scene} />));
     window.gone = () => root.unmount();
     return;
   }
@@ -584,6 +600,12 @@ for (const id of await phone.evaluate<string[]>('layers')) {
   const rest = await layer();
   const back = async () => JSON.stringify(await layer()) === JSON.stringify(rest);
   if (!column) await ok(seen('[data-save]'), `${id}: its foot is seen`);
+  await ok(
+    () =>
+      phone.evaluate(`[...document.querySelector('.ui-layer [data-save]').parentElement.parentElement.children]
+        .map((e) => e.getBoundingClientRect()).every((r, i, all) => !i || r.top >= all[i - 1].bottom - 1)`),
+    `${id}: its parts stand one under the other`,
+  );
   await into('last');
   if (!column) await ok(seen('[data-save]'), `${id}: also at the last field (#433)`);
   await ok(seen('input:focus'), `${id}: and so is that field`);
@@ -599,6 +621,18 @@ for (const id of await phone.evaluate<string[]>('layers')) {
   await ok(seen('[data-save]'), `${id}: and its last button${column ? ', scrolled to' : ''}`);
   await see({ ...up, offsetTop: 200 });
   await ok(above(200), `${id}: it goes along when what is seen moves`);
+  await phone.evaluate(
+    "document.querySelectorAll('.ui-layer, .ui-layer *').forEach((e) => (e.scrollTop = 0))",
+  );
+  await see({ ...up, offsetTop: 310 });
+  await ok(above(310), `${id}: and when it moves as far as the keyboard is high`);
+  await ok(
+    () =>
+      phone.evaluate(
+        "[...document.querySelectorAll('.ui-layer, .ui-layer *')].every((e) => !e.scrollTop)",
+      ),
+    `${id}: what a person has scrolled stays there`,
+  );
   await see({ height: 150 });
   await ok(seen('input:focus'), `${id}: the phone on its side, the field is still seen`);
   await see({ ...up, offsetTop: 200 });
@@ -621,9 +655,9 @@ for (const id of await phone.evaluate<string[]>('layers')) {
   await ok(
     () =>
       phone.evaluate(
-        '!document.querySelector(".ui-layer:not(dialog:not([open]))") && !visualViewport.held',
+        "![...document.querySelectorAll('.ui-layer')].some((e) => e.checkVisibility()) && !visualViewport.held",
       ),
-    `${id}: closed, nothing listens any more`,
+    `${id}: closed, it is not seen and nothing listens any more`,
   );
   await phone.evaluate(`show(${JSON.stringify(id)})`);
   await into('first');
@@ -637,6 +671,37 @@ for (const id of await phone.evaluate<string[]>('layers')) {
   await phone.evaluate('gone()');
   await see();
   await ok(() => phone.evaluate('!visualViewport.held'), `${id}: taken off the page, neither`);
+}
+await phone.evaluate(`document.querySelector('#app').innerHTML =
+  '<div popover class="ui-layer ui-bottom-sheet"><footer class="ui-bottom-sheet__foot">저장</footer></div>'`);
+await ok(
+  () => phone.evaluate("!document.querySelector('.ui-layer').checkVisibility()"),
+  'a sheet that is a popover: closed, it is not seen',
+);
+// a field in a popover that hangs from a button in the sheet: the popover closes when what it hangs in scrolls
+for (const first of [true, false]) {
+  const when = first ? 'before the keyboard' : 'the keyboard up';
+  await phone.evaluate("show('popover in a sheet')");
+  await settled(phone);
+  if (!first) await into('first');
+  if (!first) await see(up);
+  await phone.locator('#hung').scrollIntoViewIfNeeded();
+  await phone.waitForTimeout(100); // a scroll is told in the next frame
+  await phone.locator('#hung').click();
+  const stood = JSON.stringify(await layer());
+  await see(up);
+  await see({ ...up, offsetTop: 100 });
+  await phone.waitForTimeout(100);
+  await ok(
+    () => phone.evaluate("document.activeElement.matches('.ui-popover:popover-open input')"),
+    `a popover opened ${when}: it stays, and is typed in`,
+  );
+  await ok(
+    async () => JSON.stringify(await layer()) === stood,
+    `a popover opened ${when}: the sheet stands still under it`,
+  );
+  await phone.evaluate('gone()');
+  await see();
 }
 
 await b.close();

@@ -540,7 +540,7 @@ dialog.ui-alert-dialog[open] {
   border-top: var(--line-hair) solid var(--color-line);
 }
 /* while a phone's keyboard is up (above-keyboard.ts) it stands in the middle of what is seen */
-.ui-modal[data-keyboard] {
+:is(.ui-modal, .ui-alert-dialog)[data-keyboard] {
   top: var(--_over);
   bottom: calc(100% - var(--_over) - var(--_seen));
   max-height: calc(var(--_seen) - 2 * var(--space-2));
@@ -672,8 +672,9 @@ dialog.ui-bottom-sheet.is-closing {
 }
 /* with a foot: only the body scrolls and the answers stay, spaced as the drawer's. The two stand in the sheet, or
    together in a <form> in it. A <dialog> that is a drawer on a wide window and a sheet on a narrow one keeps the drawer's
-   head, body and foot inside, so those are laid out here too. */
-.ui-bottom-sheet:not(dialog:not([open])):has(
+   head, body and foot inside, so those are laid out here too. Closed it stays hidden; a browser without popovers passes
+   over that word in :is() alone. */
+.ui-bottom-sheet:not(:is(dialog:not([open]), [popover]:not(:popover-open))):has(
     > :is(.ui-bottom-sheet__foot, .ui-drawer__foot),
     > form > :is(.ui-bottom-sheet__foot, .ui-drawer__foot)
   ),
@@ -703,16 +704,14 @@ dialog.ui-bottom-sheet.is-closing {
   min-height: var(--_least, 0);
   overflow: auto;
 }
+/* the focus band of a first field without a label is not cut at the top */
+.ui-bottom-sheet__text:has(~ .ui-bottom-sheet__foot) {
+  padding-top: var(--space-1);
+}
 /* a <fieldset> as the body: in a flex column no higher than its content Chrome does not let it scroll, in a grid it does */
 .ui-bottom-sheet > form:has(> fieldset):has(> :is(.ui-bottom-sheet__foot, .ui-drawer__foot)) {
   display: grid;
-  grid-template: auto minmax(var(--_least, 0), 1fr) auto / minmax(0, 1fr);
-}
-.ui-bottom-sheet > form > fieldset {
-  grid-row: 2;
-}
-.ui-bottom-sheet > form > fieldset ~ :is(.ui-bottom-sheet__foot, .ui-drawer__foot) {
-  grid-row: 3;
+  grid-template-columns: minmax(0, 1fr);
 }
 .ui-bottom-sheet__handle,
 .ui-bottom-sheet__foot {

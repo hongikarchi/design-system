@@ -1,6 +1,6 @@
 /* above-keyboard.ts: while a phone's keyboard is up, an open layer stands in the part of the window that is still seen.
-   For the React BottomSheet and Modal, and every dialog opened with UI.open; a page that opens one with showModal() can
-   call it itself. The keyboard takes its room from the visual viewport alone, in Safari and in Chrome (a page may ask
+   For the React BottomSheet, Modal and AlertDialog, and every dialog opened with UI.open(); one a page opens with
+   showModal() stays where it is. The keyboard takes its room from the visual viewport alone, in Safari and in Chrome (a page may ask
    for more with `interactive-widget`; then there is nothing left to do here), while what is fixed keeps to the whole
    window, behind the keyboard too. So the layer gets `data-keyboard` and two private lengths, where what is seen begins
    (--_over) and how high it is (--_seen), and its stylesheet stands it there by its edges and its height: `transform` is
@@ -19,30 +19,41 @@ export function aboveKeyboard(box: HTMLElement): () => void {
     box.style.removeProperty('--_over');
     box.style.removeProperty('--_seen');
   };
-  const place = () => {
+  /** The field typed in, if it is in the layer. A pressed button sends the keyboard away: no more room is kept for it. */
+  const typed = () => {
     const field = document.activeElement!;
-    // a button pressed in the layer sends the keyboard away: no more room is kept for it
-    const typing = box.contains(field) && field !== box && !field.matches('a, button');
+    return box.contains(field) && field !== box && !field.matches('a, button') ? field : null;
+  };
+  const place = () => {
+    const field = typed();
+    const { clientWidth, clientHeight } = document.documentElement;
+    // on an iPhone innerHeight loses what the page is moved up by, where the page itself does not scroll
+    const keyboard = field ? Math.max(window.innerHeight, clientHeight) - view.height : 0;
     // zoomed in with two fingers, what is seen is a piece that moves about: the layer stays as it is
-    if (typing && document.documentElement.clientWidth > view.width + 1) return;
-    const keyboard = typing ? window.innerHeight - view.height : 0;
+    if (field && clientWidth > view.width + 1) return;
+    // and with a field in a popover of its own, which hangs from its opener and closes when that moves
+    if (keyboard >= LEAST && field?.closest('[popover]')?.contains(box) === false) return;
     if (keyboard < LEAST) rest();
     else {
       box.setAttribute('data-keyboard', '');
       box.style.setProperty('--_over', `${view.offsetTop}px`);
       box.style.setProperty('--_seen', `${view.height}px`);
-      if (keyboard > was) show(field, box);
+      if (keyboard > was) show(field!, box);
     }
     was = keyboard;
   };
   const moved = () => (box.isConnected ? place() : end());
+  // the focus comes back while the keyboard is up, as when a layer over this one closes: the viewport tells nothing
+  const back = () => typed() && place();
   const end = () => {
     view.removeEventListener('resize', moved);
     view.removeEventListener('scroll', moved);
+    box.removeEventListener('focusin', back);
     rest();
   };
   view.addEventListener('resize', moved);
   view.addEventListener('scroll', moved);
+  box.addEventListener('focusin', back);
   place();
   return end;
 }

@@ -319,11 +319,17 @@
 			box.style.removeProperty("--_over");
 			box.style.removeProperty("--_seen");
 		};
-		const place = () => {
+		/** The field typed in, if it is in the layer. A pressed button sends the keyboard away: no more room is kept for it. */
+		const typed = () => {
 			const field = document.activeElement;
-			const typing = box.contains(field) && field !== box && !field.matches("a, button");
-			if (typing && document.documentElement.clientWidth > view.width + 1) return;
-			const keyboard = typing ? window.innerHeight - view.height : 0;
+			return box.contains(field) && field !== box && !field.matches("a, button") ? field : null;
+		};
+		const place = () => {
+			const field = typed();
+			const { clientWidth, clientHeight } = document.documentElement;
+			const keyboard = field ? Math.max(window.innerHeight, clientHeight) - view.height : 0;
+			if (field && clientWidth > view.width + 1) return;
+			if (keyboard >= LEAST$1 && field?.closest("[popover]")?.contains(box) === false) return;
 			if (keyboard < LEAST$1) rest();
 			else {
 				box.setAttribute("data-keyboard", "");
@@ -334,13 +340,16 @@
 			was = keyboard;
 		};
 		const moved = () => box.isConnected ? place() : end();
+		const back = () => typed() && place();
 		const end = () => {
 			view.removeEventListener("resize", moved);
 			view.removeEventListener("scroll", moved);
+			box.removeEventListener("focusin", back);
 			rest();
 		};
 		view.addEventListener("resize", moved);
 		view.addEventListener("scroll", moved);
+		box.addEventListener("focusin", back);
 		place();
 		return end;
 	}
