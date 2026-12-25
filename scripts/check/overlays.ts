@@ -21,6 +21,9 @@
 //     is still seen, with their foot and the field typed in; two fingers, a hardware keyboard and a page's own code for
 //     it do not move them, closed they listen to nothing (#432). The keyboard is played: a computer's browser has none.
 //     With a form around the body and the foot only the body scrolls (#433)
+//   the same four, under a real finger: the second press of a double press on what closes one does not reach the page
+//     under it, also when the answer closes it a moment later; every other place reacts at once, and so does the same one
+//     a moment later or after Escape (#461).
 //   node scripts/check/overlays.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -320,6 +323,67 @@ window.show = (name) => {
   window.gone = () => (host.innerHTML = '');
   UI.open(dialog);
 };`;
+
+/* a page under each layer, which tells in `reached` what a press gets to there: the tabs at its foot under the foot of a
+   sheet or a drawer, a field under the answers of a dialog, else a link */
+const touchApp = `
+import { useState } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import './src/tokens/tokens.css';
+import { AlertDialog } from './src/components/alert-dialog/AlertDialog';
+import { BottomSheet } from './src/components/bottom-sheet/BottomSheet';
+import { Button } from './src/components/button/Button';
+import { Modal } from './src/components/modal/Modal';
+import { UI } from './src/lib/ui/ui';
+import './src/lib/ui/behaviours';
+import './src/lib/ui/topics/form.css';
+import './src/lib/ui/topics/navigation.css';
+
+Object.assign(window, { reached: [], saves: 0, wait: 0 });
+const Page = () => <>
+  <a id="page" href="#gone" style={{ position: 'fixed', inset: 0 }} onClick={() => reached.push('page')}>뒤 화면</a>
+  <input id="field" style={{ position: 'fixed', width: 120, height: 44 }} onFocus={() => reached.push('field')} />
+  <nav className="ui-tab-bar" style={{ position: 'fixed', inset: 'auto 0 0' }}>{['홈', '도면', '알림', '설정'].map((t) =>
+    <button key={t} className="ui-tab-bar__item" onClick={() => reached.push(t)}><span>{t}</span></button>)}</nav>
+</>;
+const saved = (close) => { saves += 1; wait ? setTimeout(close, wait) : close(); };
+const layer = (Part, title, foot, rest) => () => {
+  const [open, setOpen] = useState(true);
+  const close = () => setOpen(false);
+  return <Part {...rest} {...{ [title]: <span data-words="">새 도면을 만듭니다</span> }} open={open} onClose={close}
+    {...{ [foot]: <><Button>취소</Button><Button data-save="" onClick={() => saved(close)}>저장</Button></> }}>되돌릴 수 없습니다.</Part>;
+};
+const react = {
+  'React sheet': layer(BottomSheet, 'title', 'footer', { type: 'content' }),
+  'React sheet, top layer': layer(BottomSheet, 'title', 'footer', { type: 'content', topLayer: true }),
+  'React modal': layer(Modal, 'header', 'footer'),
+  'React alert dialog': layer(AlertDialog, 'title', 'actions'),
+};
+const inside = (name) => '<h2><span data-words>새 도면을 만듭니다</span></h2><div class="' + name + '__body">되돌릴 수 없습니다.</div>' +
+  '<footer class="' + name + '__foot"><button class="ui-button">취소</button><button class="ui-button" data-save>저장</button></footer>';
+const html = { sheet: 'ui-bottom-sheet', drawer: 'ui-drawer', modal: 'ui-modal', 'alert dialog': 'ui-alert-dialog' };
+window.names = [...Object.keys(react), ...Object.keys(html)];
+createRoot(document.querySelector('#app')).render(<Page />);
+let root;
+window.show = (name) => {
+  root?.unmount();
+  root = null;
+  document.querySelector('#layer')?.remove();
+  document.activeElement.blur(); // what has the focus now gets it back when the layer closes
+  reached.length = 0;
+  const at = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'layer' }));
+  const Layer = react[name];
+  if (Layer) {
+    root = createRoot(at);
+    return flushSync(() => root.render(<Layer />));
+  }
+  at.innerHTML = '<dialog class="ui-layer ' + html[name] + '" data-side="right" aria-label="새 도면">' + inside(html[name]) + '</dialog>';
+  const dialog = at.firstChild;
+  dialog.querySelector('[data-save]').onclick = () => saved(() => UI.close(dialog));
+  UI.open(dialog);
+};
+window.isOpen = () => [...document.querySelectorAll('#layer .ui-layer')].some((e) => e.checkVisibility());`;
 
 const bundled = async (contents: string) => {
   const built = await build({
@@ -1046,6 +1110,94 @@ for (const first of [true, false]) {
   );
   await phone.evaluate('gone()');
   await see();
+}
+
+/* a layer over a page, 390 x 844, under a finger */
+const touchFile = await bundled(touchApp);
+const overPage = async (hasTouch: boolean) => {
+  const context = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch });
+  const page = await context.newPage();
+  page.on('pageerror', (e) => errs.push(e.message));
+  await page.setContent('<!doctype html><div id="app"></div>');
+  await page.addStyleTag({ content: touchFile('.css') });
+  await page.addScriptTag({ content: touchFile('.js') });
+  await page.waitForSelector('#page');
+  const box = async (css: string) => (await page.locator('#layer ' + css).boundingBox())!;
+  return {
+    page,
+    box,
+    open: () => page.evaluate<boolean>('isOpen()'),
+    reached: () => page.evaluate<string>('reached.join()'),
+    /** Shows it, and gives the middle of its button. */
+    async show(name: string): Promise<[number, number]> {
+      await page.evaluate(`show('${name}')`);
+      await settled(page);
+      const { x, y, width, height } = await box('[data-save]');
+      const field = /modal|alert/.test(name) ? { left: x, top: y } : { left: 0, top: 0 };
+      await page.evaluate(
+        `Object.assign(document.querySelector('#field').style, { left: '${field.left}px', top: '${field.top}px' })`,
+      );
+      return [x + width / 2, y + height / 2];
+    },
+  };
+};
+
+/* what closes a layer is pressed twice in haste (#461) */
+const finger = await overPage(true);
+const cdp = await finger.page.context().newCDPSession(finger.page);
+const tap = (at: readonly [number, number]) => finger.page.touchscreen.tap(...at);
+const closed = async () => !(await finger.open());
+const HOME = [48, 822] as const; // the first tab: under no button pressed here
+for (const name of await finger.page.evaluate<string[]>('names')) {
+  for (const [gap, wait] of [
+    [150, 0], // an HTML one still covers the page
+    [300, 0],
+    [150, 100],
+  ] as const) {
+    await finger.page.evaluate(`saves = 0; wait = ${wait}`);
+    const at = await finger.show(name);
+    const start = Date.now();
+    await tap(at);
+    await finger.page.waitForTimeout(gap - (Date.now() - start));
+    await tap(at);
+    const what = `${name}, its button pressed twice within ${gap} ms${wait ? `, closed after ${wait}` : ''}`;
+    await ok(closed, `${what}: it closes`);
+    await ok((await finger.reached()) === '', `${what}: the page under it hears nothing`);
+    if (!wait)
+      await ok((await finger.page.evaluate('saves')) === 1, `${what}: the button acts once`);
+  }
+  await finger.page.evaluate('wait = 0');
+  const [x0, y0] = await finger.show(name);
+  await tap([x0, y0]);
+  const touch = (type: 'touchStart' | 'touchEnd', touchPoints: { x: number; y: number }[]) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await touch('touchStart', [{ x: x0, y: y0 }]);
+  await finger.page.waitForTimeout(450);
+  await touch('touchEnd', []);
+  await finger.page.waitForTimeout(100);
+  await ok(
+    (await finger.reached()) === '',
+    `${name}, the second press held a while: nothing either`,
+  );
+  await finger.page.evaluate('saves = 0');
+  await tap(await finger.show(name));
+  await until(closed);
+  await tap(HOME);
+  await ok((await finger.reached()) === '홈', `${name}, closed: a press elsewhere reacts at once`);
+  const again = await finger.show(name);
+  await tap(again);
+  await ok((await finger.page.evaluate('saves')) === 2, `${name}, open again: its button too`);
+  await until(closed);
+  await finger.page.waitForTimeout(500);
+  await tap(again);
+  await ok((await finger.reached()) !== '', `${name}: half a second later the same place does`);
+  await finger.show(name);
+  const { x, y } = await finger.box('[data-words]');
+  await tap([x + 5, y + 5]);
+  await finger.page.keyboard.press('Escape');
+  await until(closed);
+  await tap([x + 5, y + 5]);
+  await ok((await finger.reached()) !== '', `${name}, closed by Escape: that place reacts at once`);
 }
 
 await b.close();

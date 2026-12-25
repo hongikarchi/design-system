@@ -2,6 +2,7 @@
    dialogs, toasts and snackbars; the shared parts menu, tabs, radios and pick, and the attribute data-toggle.
    It adds to UI (ui.ts) and listens on the document once, when it loads. */
 import { aboveKeyboard } from './above-keyboard';
+import { holdSecondPress } from './second-press';
 import { UI, $, $$, on, type El, type FloatApi } from './ui';
 
 const parts = UI.parts;
@@ -115,6 +116,7 @@ UI.close = (d) => {
   on(d, 'animationend', end, { once: true });
   setTimeout(end, 260);
 };
+holdSecondPress();
 on(document, 'click', (e) => {
   const opener = e.target.closest('[data-open]');
   if (opener) UI.open($(opener.dataset.open));

@@ -190,7 +190,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['split view banners, grouped list by keys'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/((date|feedback|form|menu-icons)\.(css|ts)|(basics|indicators|search|web-nav)\.css)|(above-keyboard|beside-opener|days|dialog-tab|press-focus|react)\.ts)$/,
+    /^src\/lib\/ui\/(topics\/((date|feedback|form|menu-icons)\.(css|ts)|(basics|indicators|search|web-nav)\.css)|(above-keyboard|beside-opener|days|dialog-tab|press-focus|react|second-press)\.ts)$/,
     ['open lists over a phone keyboard'],
   ],
 
@@ -205,7 +205,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['overlays: focus, top layer'],
   ],
   [
-    /^src\/lib\/ui\/(above-keyboard|dialog-tab)\.ts$/, // the dialogs only
+    /^src\/lib\/ui\/(above-keyboard|dialog-tab|second-press)\.ts$/, // the dialogs only
     [
       'overlays: focus, top layer',
       'split view banners, grouped list by keys',

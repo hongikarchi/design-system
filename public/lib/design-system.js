@@ -381,6 +381,49 @@
 			el.scrollTop += Math.min(it.top - ROOM - room.top, under);
 		}
 	}
+	// src/lib/ui/second-press.ts
+	/** The longest between two presses that are one double press, in ms. Android takes 300, a computer 500. */
+	var HASTE = 400;
+	/** The furthest apart they are, in px: half of what a finger needs (--size-hit-touch). */
+	var NEAR$1 = 22;
+	/** The last press that counted, and the layer it was in. */
+	var last;
+	/** The press now heard is the second of two: told when it begins, for all that comes of it. */
+	var second = false;
+	var heard = (e) => {
+		if (!e.isTrusted) return;
+		const { type, clientX: x, clientY: y, timeStamp: at } = e;
+		if (type === "pointerdown") {
+			second = !!last?.layer && at - last.at < HASTE && Math.hypot(x - last.x, y - last.y) < NEAR$1 && (last.layer.matches(".is-closing") || !last.layer.getClientRects().length);
+			const layer = e.composedPath().find((el) => el.matches?.(".ui-layer, [class*=\"__scrim\"]"));
+			if (!second) last = {
+				x,
+				y,
+				at,
+				layer
+			};
+		}
+		if (second) {
+			e.stopImmediatePropagation();
+			if (!type.startsWith("pointer")) e.preventDefault();
+		} else if (type === "pointerup" && last) last.at = at;
+	};
+	var forget = () => {
+		last = void 0;
+		second = false;
+	};
+	/** Once is enough for a page; again changes nothing. */
+	function holdSecondPress() {
+		for (const kind of [
+			"pointerdown",
+			"mousedown",
+			"pointerup",
+			"mouseup",
+			"click",
+			"dblclick"
+		]) window.addEventListener(kind, heard, true);
+		window.addEventListener("keydown", forget, true);
+	}
 	// src/lib/ui/behaviours.ts
 	var parts = UI.parts;
 	UI.part = (name, fn) => {
@@ -472,6 +515,7 @@
 		on$33(d, "animationend", end, { once: true });
 		setTimeout(end, 260);
 	};
+	holdSecondPress();
 	on$33(document, "click", (e) => {
 		const opener = e.target.closest("[data-open]");
 		if (opener) UI.open($$32(opener.dataset.open));
