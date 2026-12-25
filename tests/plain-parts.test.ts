@@ -58,7 +58,7 @@ test('no stylesheet a project takes has a rule of a sample; those stand apart an
 test.each(['ui.css', 'parts.css', ...TOPICS.map((file) => `topics/${file}`)])(
   '%s loads no other file',
   (file) => {
-    expect(bare(read(file))).not.toMatch(/@import|url\(['"]?(?!data:|#)/);
+    expect(bare(read(file))).not.toMatch(/@import|url\((?!['"]?(data:|#))/);
   },
 );
 

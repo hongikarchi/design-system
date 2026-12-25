@@ -187,7 +187,7 @@ their source.
 ## Bringing a part into the look
 
 How an existing part is redrawn in the look above, or a new one is added. Why and in which order of work is ADR-007
-(built first, then composed and polished, the user picks from before and after); which script covers what is
+(built first, then composed and polished, picked from before and after); which script covers what is
 `scripts/check/README.md`.
 
 **Steps**
@@ -201,7 +201,7 @@ How an existing part is redrawn in the look above, or a new one is added. Why an
 3. Redraw the part by the rules below; where its markup must change, change its `render` and `stage`, its React
    component and that component's test together, then write the exports again (`## Checks`).
 4. Shoot it again, look at the pairs in both themes, and run the checks below.
-5. Show before and after; what the user does not pick is taken out.
+5. Pick from before and after, as ADR-007 says; what is not picked is taken out.
 6. Once a group is merged, bring it into a real project's copy with the program's own 프리셋 새 버전 받기 and look at that
    project's screens at 1440 and 390: faults of a part show there that its cell does not show.
 

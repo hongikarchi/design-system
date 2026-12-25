@@ -972,7 +972,10 @@
 		hold: "보류",
 		closed: "닫힘"
 	};
-	var statusTag = (status, word) => `<span ${attrs$29("status-tag", { status })}>${icon$31(statusSigns[status] ?? "circle")}${word || statusWords$1[status]}</span>`;
+	var statusTag = (status, word, look) => `<span ${attrs$29("status-tag", {
+		status,
+		look: look === "quiet" ? look : void 0
+	})}>${icon$31(statusSigns[status] ?? "circle")}${word || statusWords$1[status]}</span>`;
 	UI.statusTag = statusTag;
 	var statusCount = (status, n, p = {}) => {
 		const v = {
@@ -980,7 +983,8 @@
 			selected: "false",
 			state: "default",
 			...p,
-			size: p.size === "s" ? "s" : void 0
+			size: p.size === "s" ? "s" : void 0,
+			look: p.look === "quiet" ? "quiet" : void 0
 		};
 		const word = statusWords$1[status] ?? status;
 		return `<button type="button" ${attrs$29("status-count", v)} data-value="${status}" aria-pressed="${v.selected}"${v.state === "disabled" ? " disabled" : ""}>${icon$31(statusSigns[status] ?? "circle")}<span class="ui-status-count__label">${word}</span><span class="ui-status-count__count">${UI.countWords(n)}</span></button>`;
@@ -1361,14 +1365,20 @@
 					"누르는 상자",
 					"썸네일과 제목"
 				],
-				use: "그림과 글을 한 덩어리로 묶어 누르게 할 때.",
+				use: "그림과 글을 한 덩어리로 묶어 누르게 할 때. 사람이 지은 긴 이름은 끝까지 보이게(title-lines=all) 한다. 누르면 열린다는 표시는 동작 자리에 화살표 아이콘만 둔다.",
 				props: {
 					layout: ["horizontal", "vertical"],
 					state: [
 						"default",
 						"hover",
 						"selected"
-					]
+					],
+					"title-lines": ["one", "all"]
+				},
+				labels: {
+					"title-lines": "제목 줄",
+					"title-lines.one": "한 줄",
+					"title-lines.all": "끝까지"
 				},
 				parts: {
 					그림: "media",
@@ -1402,7 +1412,7 @@
 					"line/hair",
 					"motion/fast"
 				],
-				render: (p) => `<article ${attrs$29("card", p)}><span class="ui-card__pic">${pic$10("plan")}</span><span class="ui-card__body"><a href="#" class="ui-card__title">1층 평면도</a><span class="ui-card__meta">A-101 / 1:200</span></span><span class="ui-card__action">${button({
+				render: (p) => `<article ${attrs$29("card", p)}><span class="ui-card__pic">${pic$10("plan")}</span><span class="ui-card__body"><a href="#" class="ui-card__title">${p["title-lines"] === "all" ? "1층 평면도와 천장 평면도, 방화 구획과 피난 거리를 함께 적은 도면" : "1층 평면도"}</a><span class="ui-card__meta">A-101 / 1:200</span></span><span class="ui-card__action">${button({
 					variant: "ghost",
 					size: "s",
 					icon: "only",
@@ -1630,6 +1640,8 @@
 				tokens: [
 					"color/surface",
 					"color/line",
+					"type/small",
+					"space/2",
 					"space/3",
 					"radius/m",
 					"line/hair"
@@ -1868,6 +1880,7 @@
 					"color/ink-3",
 					"color/line",
 					"type/body",
+					"space/3",
 					"space/4",
 					"size/control-s",
 					"line/hair"
@@ -2105,22 +2118,28 @@
 					"열림 닫힘 표시",
 					"일감 상태 글자"
 				],
-				use: "작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 다섯과, 끝내고 닫은 닫힘. 막힘은 누가 풀어 주기를 기다리는 것이고, 보류는 일부러 쉬어 두는 것이다.",
+				use: "작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 다섯과, 끝내고 닫은 닫힘. 막힘은 누가 풀어 주기를 기다리는 것이고, 보류는 일부러 쉬어 두는 것이다. 빽빽한 화면에서 상태별 묶음의 제목이 될 때는 조용한 모양으로 둔다.",
 				diff: {
 					tag: "여섯 상태가 정해져 있고 상태마다 표지가 다르다",
 					"status-dot": "작업 항목의 상태, 테 안의 표지와 낱말",
 					"status-count": "누르지 않는다, 항목 하나의 상태"
 				},
-				props: { status: [
-					"todo",
-					"doing",
-					"review",
-					"blocked",
-					"hold",
-					"closed"
-				] },
+				props: {
+					status: [
+						"todo",
+						"doing",
+						"review",
+						"blocked",
+						"hold",
+						"closed"
+					],
+					look: ["default", "quiet"]
+				},
 				labels: {
 					status: "상태",
+					look: "모양",
+					"look.default": "테 있는 알약",
+					quiet: "조용히, 테 없는 제목 글",
 					todo: "할 일",
 					doing: "진행 중",
 					review: "검토 중",
@@ -2141,13 +2160,14 @@
 					"color/warn",
 					"color/danger",
 					"color/info",
+					"type/body",
 					"type/small",
 					"space/1",
 					"space/2",
 					"radius/pill",
 					"line/hair"
 				],
-				render: (p) => statusTag(p.status),
+				render: (p) => statusTag(p.status, void 0, p.look),
 				stage: () => `<ul class="demo-basics-work">${[
 					["배치 수정", "doing"],
 					["모형 사진", "review"],
@@ -2169,7 +2189,7 @@
 					"누르면 그 상태만",
 					"상태별로 거르기"
 				],
-				use: "작업 목록 위에서 상태마다 몇 개인지 보이고, 눌러 그 상태만 거를 때.",
+				use: "작업 목록 위에서 상태마다 몇 개인지 보이고, 눌러 그 상태만 거를 때. 빽빽한 화면에서는 조용한 모양으로 둔다.",
 				diff: {
 					chip: "상태 하나와 그 개수를 함께 보인다",
 					"status-tag": "눌러서 거른다, 개수가 붙는다",
@@ -2192,10 +2212,14 @@
 						"focus",
 						"disabled"
 					],
-					size: ["m", "s"]
+					size: ["m", "s"],
+					look: ["default", "quiet"]
 				},
 				labels: {
 					status: "상태",
+					look: "모양",
+					"look.default": "테 있는 알약",
+					quiet: "조용히, 테 없이 옅은 바탕",
 					todo: "할 일",
 					doing: "진행 중",
 					review: "검토 중",
@@ -2214,6 +2238,7 @@
 				},
 				tokens: [
 					"color/surface",
+					"color/ground-2",
 					"color/hover",
 					"color/press",
 					"color/ink",
@@ -3453,6 +3478,7 @@
 					"space/2",
 					"space/3",
 					"size/control",
+					"size/icon",
 					"radius/s",
 					"line/hair",
 					"motion/fast"
@@ -3501,6 +3527,7 @@
 					"space/2",
 					"space/3",
 					"size/control",
+					"size/icon",
 					"radius/s",
 					"line/hair",
 					"motion/fast"
@@ -3523,7 +3550,7 @@
 					"여럿 중 하나 고르기",
 					"여러 사람 고르기"
 				],
-				use: "정해진 것 중 하나나 여럿을 고를 때. 다섯 개가 넘으면.",
+				use: "정해진 것 중 하나나 여럿을 고를 때. 다섯 개가 넘으면. 휴대폰의 기본 목록이 나은 화면에서는 브라우저의 <select>에 ui-input 클래스를 붙인다. 모양은 이 칸과 같다.",
 				diff: { radio: "목록을 접어 둔다" },
 				props: {
 					expanded: ["false", "true"],
@@ -3562,6 +3589,7 @@
 					"space/2",
 					"space/3",
 					"size/control",
+					"size/icon",
 					"radius/s",
 					"line/hair",
 					"motion/fast"
@@ -3931,6 +3959,7 @@
 					"space/2",
 					"space/3",
 					"size/control",
+					"size/icon",
 					"radius/s",
 					"line/hair",
 					"motion/fast"
@@ -5545,7 +5574,7 @@
 					"달력에서 날짜 고르기",
 					"달력 아이콘 칸"
 				],
-				use: "날짜 하나를 달력에서 골라 넣을 때.",
+				use: "날짜 하나를 달력에서 골라 넣을 때. 휴대폰의 기본 달력이 나은 화면에서는 브라우저의 <input type=\"date\">에 ui-input 클래스를 붙인다. 모양은 이 칸과 같다.",
 				diff: {
 					"inline-calendar": "칸을 눌러야 달력이 뜬다",
 					"date-field": "달력에서 고른다"
@@ -5706,7 +5735,7 @@
 					"30분 단위 시각 목록",
 					"회의 시각 고르기"
 				],
-				use: "정해진 간격의 시각 하나를 고를 때.",
+				use: "정해진 간격의 시각 하나를 고를 때. 휴대폰의 기본 시계가 나은 화면에서는 브라우저의 <input type=\"time\">에 ui-input 클래스를 붙인다. 모양은 이 칸과 같다.",
 				diff: {
 					"wheel-picker": "목록에서 고른다",
 					select: "시각을 간격대로 늘어놓는다"
@@ -11381,7 +11410,8 @@
 					"screen/rail",
 					"screen/side",
 					"screen/aside",
-					"screen/phone"
+					"screen/phone",
+					"screen/pad"
 				],
 				wide: true,
 				render: (p) => appFrame(p),
@@ -12311,20 +12341,35 @@
 		[
 			"12.10",
 			"도면 3장 올림",
-			"김"
+			"김",
+			"upload"
 		],
 		[
 			"12.08",
 			"중간 회의",
-			"이"
+			"이",
+			"users"
 		],
 		[
 			"12.03",
 			"착수",
-			"박"
+			"박",
+			"flag"
 		]
 	];
-	var timeline = (p) => p.orientation === "horizontal" ? `<ol ${attrs$18("timeline", p)}>${events.slice().reverse().map(([d, t], i) => `<li${i === 2 ? " data-latest" : ""}><i class="ui-timeline__dot"></i><span class="ui-timeline__time">${d}</span><span class="ui-timeline__text">${t}</span></li>`).join("")}</ol>` : `<ol ${attrs$18("timeline", p)}>${events.map(([d, t, who], i) => `<li${i === 0 ? " data-latest" : ""}><span class="ui-timeline__time">${d}</span><i class="ui-timeline__dot"></i><span class="ui-timeline__text">${t}<span class="ui-timeline__who">${who}</span></span></li>`).join("")}</ol>`;
+	var timelineEntry = (p, [d, t, who, glyph], li = "", at = "") => {
+		const across = p.orientation === "horizontal";
+		const time = `<span class="ui-timeline__time">${d}</span>`;
+		const dot = `<i class="ui-timeline__dot">${p["has-icon"] === "true" ? icon$20(glyph) : ""}</i>`;
+		const text = `<span class="ui-timeline__text">${t}${across ? "" : `<span class="ui-timeline__who">${who}</span>`}</span>`;
+		const inner = (across ? dot + time : time + dot) + text;
+		return `<li${li}>${p.row === "button" ? `<button type="button" class="ui-timeline__row" data-pick${at}>${inner}</button>` : inner}</li>`;
+	};
+	var timeline = (p) => {
+		const list = events.map((e, i) => timelineEntry(p, e, i === 0 ? " data-latest" : "", i === 1 ? " aria-current=\"true\"" : ""));
+		if (p.orientation === "horizontal") list.reverse();
+		return `<ol ${attrs$18("timeline", p)}${p.row === "button" ? " data-ui=\"pick\" data-current=\"true\"" : ""}>${list.join("")}</ol>`;
+	};
 	var changes = [
 		[
 			"축척",
@@ -12777,31 +12822,46 @@
 				],
 				keywords: [
 					"세로 선에 점이 이어짐",
+					"선 위 동그라미 속 아이콘",
 					"날짜 순으로 쌓인 기록",
 					"언제 무엇을 했나",
 					"연혁 표"
 				],
-				use: "일어난 일을 시간 순으로 보일 때.",
+				use: "일어난 일을 시간 순으로 보일 때. 일의 종류가 여럿이면 점 자리에 아이콘을 두고, 일을 눌러 자세히 볼 수 있으면 누르는 줄로 쓴다.",
 				diff: {
 					"step-indicator": "앞으로 할 단계가 아니라 지난 일",
 					"list-view": "시간이 줄을 잇는다"
 				},
-				props: { orientation: ["vertical", "horizontal"] },
+				props: {
+					orientation: ["vertical", "horizontal"],
+					row: ["plain", "button"],
+					"has-icon": ["false", "true"]
+				},
 				labels: {
 					vertical: "세로",
-					horizontal: "가로"
+					horizontal: "가로",
+					row: "줄",
+					plain: "누르지 않는 줄",
+					button: "누르는 줄",
+					"has-icon": "점 자리 아이콘"
 				},
 				parts: {
+					줄: "row",
 					선: "line",
 					점: "dot",
+					아이콘: "icon",
 					때: "time",
 					내용: "content"
 				},
 				slots: {},
 				tokens: [
+					"color/ground",
 					"color/surface",
 					"color/hover",
+					"color/press",
+					"color/selected",
 					"color/ink",
+					"color/ink-2",
 					"color/ink-3",
 					"color/line",
 					"type/body",
@@ -12809,8 +12869,13 @@
 					"type/small",
 					"space/1",
 					"space/2",
+					"space/3",
+					"size/row",
+					"size/hit-touch",
+					"radius/s",
 					"radius/pill",
 					"line/hair",
+					"motion/fast",
 					"motion/slow",
 					"motion/ease"
 				],
@@ -13384,24 +13449,30 @@
 			[
 				"방금",
 				"모형 사진 올림",
-				"최"
+				"최",
+				"image"
 			],
 			[
 				"방금",
 				"평면도 고침",
-				"김"
+				"김",
+				"edit"
 			],
 			[
 				"방금",
 				"회의록 남김",
-				"이"
+				"이",
+				"file"
 			]
 		];
 		let k = 0;
 		on$20($$19(".ui-button", el), "click", () => {
-			const ol = $$19(".ui-timeline", el), [d, t, who] = said[k++ % said.length];
+			const ol = $$19(".ui-timeline", el), { row, hasIcon } = ol.dataset;
 			$$$18("li", ol).forEach((li) => li.removeAttribute("data-latest"));
-			ol.insertAdjacentHTML("afterbegin", `<li data-latest data-new><span class="ui-timeline__time">${d}</span><i class="ui-timeline__dot"></i><span class="ui-timeline__text">${t}<span class="ui-timeline__who">${who}</span></span></li>`);
+			ol.insertAdjacentHTML("afterbegin", timelineEntry({
+				row,
+				"has-icon": hasIcon
+			}, said[k++ % said.length], " data-latest data-new"));
 			if ($$$18("li", ol).length > 6) ol.lastElementChild.remove();
 		});
 	});
@@ -15260,7 +15331,7 @@
 		return `<article ${attrs$15("comment-item", p)}${folds ? " data-ui=\"comment-fold\"" : ""}><span class="ui-avatar" data-size="${p.size}" aria-hidden="true">${ai ? icon$17("bot") : who[0]}</span><div class="ui-comment-item__main"><header class="ui-comment-item__head"><b class="ui-comment-item__author">${who}</b>${marks}<time class="ui-comment-item__time" datetime="${c.at ?? "2026-12-14T09:20"}">${c.time ?? "2시간 전"}</time>${c.tools ? `<span class="ui-comment-item__tools">${c.tools}</span>` : ""}</header>${text}${media}</div></article>`;
 	};
 	UI.commentItem = commentItem;
-	var commentThread = () => `<div ${attrs$15("comment-thread", {})}>${commentItem({}, { tools: UI.button({
+	var commentThread = (look) => `<div ${attrs$15("comment-thread", { look: look === "quiet" ? look : void 0 })}>${commentItem({}, { tools: UI.button({
 		size: "s",
 		label: "답글"
 	}) })}<div class="ui-comment-thread__replies" role="group" aria-label="답글">${commentItem({ size: "s" }, {
@@ -15705,10 +15776,16 @@
 					"한 단 들여 쓴 답글",
 					"댓글에 이어 쓰기"
 				],
-				use: "댓글 하나와 거기에 달린 답글을 한 묶음으로 보일 때.",
+				use: "댓글 하나와 거기에 달린 답글을 한 묶음으로 보일 때. 빽빽한 화면에서는 조용한 모양으로 두어 이름이 본문보다 앞서지 않게 한다.",
 				diff: {
 					"comment-item": "글 하나가 아니라 답글까지",
 					timeline: "일어난 일이 아니라 주고받은 말"
+				},
+				props: { look: ["default", "quiet"] },
+				labels: {
+					look: "모양",
+					"look.default": "이름 굵게",
+					quiet: "조용히, 이름 보통 굵기"
 				},
 				parts: {
 					댓글: "comment",
@@ -15721,7 +15798,7 @@
 				},
 				tokens: ["space/1", "space/2"],
 				wide: true,
-				render: () => commentThread(),
+				render: (p) => commentThread(p.look),
 				stage: () => `<div class="demo-content-thread">${commentThread()}</div>`
 			},
 			{
@@ -19436,7 +19513,8 @@
 		density: "compact",
 		state: "default"
 	})}<p class="ui-single-column-frame__foot">처음이면 <a href="#" class="ui-link" data-type="inline">가입하기</a></p>`;
-	var singleColumnFrame = (p) => `<div ${attrs$9("single-column-frame", p)} data-static inert><main class="ui-single-column-frame__column">${signIn()}</main></div>`;
+	var signedIn = () => `<div class="ui-single-column-frame__top"><div class="ui-single-column-frame__logo"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="10" fill="currentColor"/></svg></div><div class="ui-single-column-frame__account"><span class="ui-single-column-frame__name">김설계</span><button type="button" class="ui-button" data-variant="outline" data-size="s">로그아웃</button></div></div><h1 class="ui-single-column-frame__heading">프로젝트</h1><button type="button" class="ui-button" data-variant="primary">새 프로젝트</button><p class="ui-single-column-frame__foot">아직 프로젝트가 없습니다</p>`;
+	var singleColumnFrame = (p, column = signIn()) => `<div ${attrs$9("single-column-frame", p)} data-static inert><main class="ui-single-column-frame__column">${column}</main></div>`;
 	var social = (p, mark = "a") => {
 		const name = mark.toUpperCase(), icons = p.layout === "icons", busy = p.state === "connecting";
 		return `<button type="button" ${attrs$9("social-login", p, "ui-button")} data-mark="${mark}"${icons ? ` aria-label="${name} 계정으로 계속"` : ""}${busy ? " aria-busy=\"true\"" : ""}${off(p)}><span class="ui-social-login__mark" aria-hidden="true">${name}</span>${icons ? "" : `<span class="ui-social-login__label">${busy ? "연결하는 중" : `${name} 계정으로 계속`}</span>`}</button>`;
@@ -19607,7 +19685,7 @@
 					"위에서 조금 내려온 가운데 칸",
 					"옆 기둥도 탭도 없는 화면"
 				],
-				use: "로그인, 가입, 새 비밀번호, 프로젝트 들어가기, AI 허락처럼 한 가지 일만 하는 화면의 바깥 틀을 세울 때. 가운데 한 단이 360 폭이고, 넓은 화면에서는 위에서 화면 높이의 12%, 휴대폰에서는 6% 내려온다. 휴대폰 모양에서는 단추가 손가락 높이가 된다. 단 위에는 알림을, 제목 위에는 짧은 한 줄을 둘 수 있다.",
+				use: "로그인, 가입, 새 비밀번호, 프로젝트 들어가기, AI 허락처럼 한 가지 일만 하는 화면의 바깥 틀을 세울 때. 가운데 한 단이 360 폭이고, 넓은 화면에서는 위에서 화면 높이의 12%, 휴대폰에서는 6% 내려온다. 휴대폰 모양에서는 단추가 손가락 높이가 된다. 단 위에는 알림을, 제목 위에는 짧은 한 줄을 둘 수 있다. 로그인한 뒤의 화면에서는 로고 줄 끝에 사람 이름과 로그아웃 단추를 둔다.",
 				diff: {
 					"app-frame": "옆 기둥과 탭 없이 가운데 한 단만 있다",
 					"login-form": "칸 모음을 담는 바깥 틀"
@@ -19626,6 +19704,8 @@
 				parts: {
 					"위 알림": "banner",
 					로고: "logo",
+					"로그인한 사람": "account",
+					"사람 옆 단추": "account-action",
 					"제목 위 줄": "kicker",
 					제목: "heading",
 					단: "column",
@@ -19636,6 +19716,8 @@
 					props: [
 						"banner",
 						"logo",
+						"account",
+						"account-action",
 						"kicker",
 						"heading",
 						"foot"
@@ -19643,11 +19725,14 @@
 				},
 				tokens: [
 					"color/ground",
+					"color/ink-2",
 					"color/ink-3",
 					"color/line",
 					"type/display",
 					"type/body",
 					"space/2",
+					"space/3",
+					"space/4",
 					"space/5",
 					"size/hit-touch",
 					"size/logo",
@@ -19658,7 +19743,7 @@
 				],
 				wide: true,
 				render: (p) => singleColumnFrame(p),
-				stage: () => `<div class="demo-login-frames">${singleColumnFrame({ form: "pc" })}${singleColumnFrame({ form: "phone" })}</div>`
+				stage: () => `<div class="demo-login-frames">${singleColumnFrame({ form: "pc" })}${singleColumnFrame({ form: "phone" })}${singleColumnFrame({ form: "phone" }, signedIn())}</div>`
 			},
 			{
 				id: "social-login",

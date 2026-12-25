@@ -80,8 +80,9 @@ const statusWords: Record<string, string> = {
   hold: '보류',
   closed: '닫힘',
 };
-const statusTag = (status: string, word?: string) =>
-  `<span ${attrs('status-tag', { status })}>${icon(statusSigns[status] ?? 'circle')}${word || statusWords[status]}</span>`;
+/* look: the pill (which writes no attribute), or quiet, the heading of a group */
+const statusTag = (status: string, word?: string, look?: string) =>
+  `<span ${attrs('status-tag', { status, look: look === 'quiet' ? look : undefined })}>${icon(statusSigns[status] ?? 'circle')}${word || statusWords[status]}</span>`;
 UI.statusTag = statusTag;
 
 /* status count: a status with the number of items in it; pressing it filters the list to that status.
@@ -96,6 +97,7 @@ const statusCount = (status: string, n: number, p: Record<string, string> = {}) 
     state: 'default',
     ...p,
     size: p.size === 's' ? 's' : undefined,
+    look: p.look === 'quiet' ? 'quiet' : undefined,
   };
   const word = statusWords[status] ?? status;
   return `<button type="button" ${attrs('status-count', v)} data-value="${status}" aria-pressed="${v.selected}"${v.state === 'disabled' ? ' disabled' : ''}>${icon(statusSigns[status] ?? 'circle')}<span class="ui-status-count__label">${word}</span><span class="ui-status-count__count">${UI.countWords(n)}</span></button>`;
@@ -398,10 +400,20 @@ export const basics: Topic = {
       en: 'Card',
       also: ['카드 UI', '타일'],
       keywords: ['그림과 글이 든 네모 상자', '누르는 상자', '썸네일과 제목'],
-      use: '그림과 글을 한 덩어리로 묶어 누르게 할 때.',
-      props: { layout: ['horizontal', 'vertical'], state: ['default', 'hover', 'selected'] },
+      use: '그림과 글을 한 덩어리로 묶어 누르게 할 때. 사람이 지은 긴 이름은 끝까지 보이게(title-lines=all) 한다. 누르면 열린다는 표시는 동작 자리에 화살표 아이콘만 둔다.',
+      props: {
+        layout: ['horizontal', 'vertical'],
+        state: ['default', 'hover', 'selected'],
+        'title-lines': ['one', 'all'],
+      },
+      labels: {
+        'title-lines': '제목 줄',
+        'title-lines.one': '한 줄',
+        'title-lines.all': '끝까지',
+      },
       parts: { 그림: 'media', 제목: 'title', 곁글: 'meta', 동작: 'action' },
-      /* action: a corner that holds a button part (an icon-only ghost button, a kebab), never a button itself */
+      /* action: a corner that holds a button part (an icon-only ghost button, a kebab), never a button itself; or an
+         icon alone (chevron-right), which says that the card opens */
       slots: { children: 'title', props: ['media', 'meta', 'action'] },
       tokens: [
         'color/surface',
@@ -422,7 +434,7 @@ export const basics: Topic = {
         'motion/fast',
       ],
       render: (p) =>
-        `<article ${attrs('card', p)}><span class="ui-card__pic">${pic('plan')}</span><span class="ui-card__body"><a href="#" class="ui-card__title">1층 평면도</a><span class="ui-card__meta">A-101 / 1:200</span></span><span class="ui-card__action">${button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'bookmark', label: '담아 두기', more: 'aria-pressed="false" data-toggle' })}</span></article>`,
+        `<article ${attrs('card', p)}><span class="ui-card__pic">${pic('plan')}</span><span class="ui-card__body"><a href="#" class="ui-card__title">${p['title-lines'] === 'all' ? '1층 평면도와 천장 평면도, 방화 구획과 피난 거리를 함께 적은 도면' : '1층 평면도'}</a><span class="ui-card__meta">A-101 / 1:200</span></span><span class="ui-card__action">${button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'bookmark', label: '담아 두기', more: 'aria-pressed="false" data-toggle' })}</span></article>`,
     },
     {
       id: 'box',
@@ -568,7 +580,15 @@ export const basics: Topic = {
       },
       parts: { 칸: 'tile' },
       slots: { children: 'tile' },
-      tokens: ['color/surface', 'color/line', 'space/3', 'radius/m', 'line/hair'],
+      tokens: [
+        'color/surface',
+        'color/line',
+        'type/small',
+        'space/2',
+        'space/3',
+        'radius/m',
+        'line/hair',
+      ],
       wide: true,
       render: (p) => statRow(p),
       /* the cell shows a piece: the strip of three figures */
@@ -778,6 +798,7 @@ export const basics: Topic = {
         'color/ink-3',
         'color/line',
         'type/body',
+        'space/3',
         'space/4',
         'size/control-s',
         'line/hair',
@@ -946,15 +967,21 @@ export const basics: Topic = {
       en: 'Status tag',
       also: ['작업 상태', '이슈 상태', '진행 상태'],
       keywords: ['할 일 진행 중 닫힘', '작업 상태 꼬리표', '열림 닫힘 표시', '일감 상태 글자'],
-      use: '작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 다섯과, 끝내고 닫은 닫힘. 막힘은 누가 풀어 주기를 기다리는 것이고, 보류는 일부러 쉬어 두는 것이다.',
+      use: '작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 다섯과, 끝내고 닫은 닫힘. 막힘은 누가 풀어 주기를 기다리는 것이고, 보류는 일부러 쉬어 두는 것이다. 빽빽한 화면에서 상태별 묶음의 제목이 될 때는 조용한 모양으로 둔다.',
       diff: {
         tag: '여섯 상태가 정해져 있고 상태마다 표지가 다르다',
         'status-dot': '작업 항목의 상태, 테 안의 표지와 낱말',
         'status-count': '누르지 않는다, 항목 하나의 상태',
       },
-      props: { status: ['todo', 'doing', 'review', 'blocked', 'hold', 'closed'] },
+      props: {
+        status: ['todo', 'doing', 'review', 'blocked', 'hold', 'closed'],
+        look: ['default', 'quiet'],
+      },
       labels: {
         status: '상태',
+        look: '모양',
+        'look.default': '테 있는 알약',
+        quiet: '조용히, 테 없는 제목 글',
         todo: '할 일',
         doing: '진행 중',
         review: '검토 중',
@@ -972,13 +999,14 @@ export const basics: Topic = {
         'color/warn',
         'color/danger',
         'color/info',
+        'type/body',
         'type/small',
         'space/1',
         'space/2',
         'radius/pill',
         'line/hair',
       ],
-      render: (p) => statusTag(p.status),
+      render: (p) => statusTag(p.status!, undefined, p.look),
       stage: () =>
         `<ul class="demo-basics-work">${[
           ['배치 수정', 'doing'],
@@ -994,7 +1022,7 @@ export const basics: Topic = {
       en: 'Status count',
       also: ['상태 필터', '상태 칩', '개수 칩'],
       keywords: ['상태 이름 옆 숫자', '진행 중 3 닫힘 12', '누르면 그 상태만', '상태별로 거르기'],
-      use: '작업 목록 위에서 상태마다 몇 개인지 보이고, 눌러 그 상태만 거를 때.',
+      use: '작업 목록 위에서 상태마다 몇 개인지 보이고, 눌러 그 상태만 거를 때. 빽빽한 화면에서는 조용한 모양으로 둔다.',
       diff: {
         chip: '상태 하나와 그 개수를 함께 보인다',
         'status-tag': '눌러서 거른다, 개수가 붙는다',
@@ -1006,9 +1034,13 @@ export const basics: Topic = {
         selected: ['false', 'true'],
         state: ['default', 'hover', 'focus', 'disabled'],
         size: ['m', 's'],
+        look: ['default', 'quiet'],
       },
       labels: {
         status: '상태',
+        look: '모양',
+        'look.default': '테 있는 알약',
+        quiet: '조용히, 테 없이 옅은 바탕',
         todo: '할 일',
         doing: '진행 중',
         review: '검토 중',
@@ -1020,6 +1052,7 @@ export const basics: Topic = {
       slots: { children: 'label', props: ['count'] },
       tokens: [
         'color/surface',
+        'color/ground-2',
         'color/hover',
         'color/press',
         'color/ink',

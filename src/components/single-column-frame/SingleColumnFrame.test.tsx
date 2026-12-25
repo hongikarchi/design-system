@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry } from '../../lib/catalog/markup';
-import { SingleColumnFrame } from './SingleColumnFrame';
+import { SingleColumnFrame, type SingleColumnFrameProps } from './SingleColumnFrame';
 import loginCss from '../../lib/ui/topics/login.css?raw';
 
 // Every value file, whatever files the project keeps its values in.
@@ -61,6 +61,23 @@ test('a banner stands over the column and a kicker between the logo and the head
       </SingleColumnFrame>,
     ),
   ).not.toMatch(/__banner|__kicker/);
+});
+
+test('who is signed in stands at the end of the logo’s row with the button; without them the logo stands alone', () => {
+  const account =
+    '<div class="ui-single-column-frame__account"><span class="ui-single-column-frame__name">김설계</span><button>로그아웃</button></div>';
+  const column = (props: SingleColumnFrameProps) =>
+    renderToStaticMarkup(<SingleColumnFrame {...props}>칸</SingleColumnFrame>)
+      .replace(/^.*?<main [^>]*>/, '')
+      .replace('칸</main></div>', '');
+  const signedIn = { account: '김설계', accountAction: <button>로그아웃</button> };
+  expect(column({ logo: '표시', ...signedIn })).toBe(
+    `<div class="ui-single-column-frame__top"><div class="ui-single-column-frame__logo">표시</div>${account}</div>`,
+  );
+  expect(column(signedIn)).toBe(`<div class="ui-single-column-frame__top">${account}</div>`);
+  expect(column({ logo: '표시', account: '', accountAction: false })).toBe(
+    '<div class="ui-single-column-frame__logo">표시</div>',
+  );
 });
 
 // A media query cannot read a role, so login.css writes --screen-pc-from in rem; this holds the two together.

@@ -2,7 +2,9 @@
 // window, so the page shows no scroll bar, and the column still starts --_top of the window's height down (12% in the
 // PC form, 6% in the phone form). Measured on a live frame (no data-static) that takes the whole served catalogue
 // page, which loads the real stylesheets, at 1440 x 900 and 390 x 844 in the auto form, without and with a banner over
-// the column: the column then starts as far under the banner.
+// the column: the column then starts as far under the banner. On a screen after signing in, a long name at the end of
+// the logo's row is cut, the logo keeps its size, and the button beside the name is whole, at the column's edge, and
+// can be pressed.
 //   node scripts/check/single-column-height.ts
 import path from 'node:path';
 import { SHOTS, launch } from './edge.ts';
@@ -39,6 +41,29 @@ const measure = `(() => {
   };
 })()`;
 
+/** the sample of a screen after signing in, live, with a long name */
+const signedIn = `(() => {
+  const sample = document.querySelector('.ui-single-column-frame__top');
+  if (!sample) return null;
+  const frame = document.createElement('div');
+  frame.className = 'ui-single-column-frame';
+  frame.dataset.form = 'auto';
+  frame.innerHTML = '<main class="ui-single-column-frame__column">' + sample.parentElement.innerHTML + '</main>';
+  document.body.replaceChildren(frame);
+  const [mark, name, button, column] = ['__logo > *', '__name', '__account > .ui-button', '__heading'].map((part) =>
+    frame.querySelector('.ui-single-column-frame' + part),
+  );
+  name.textContent = '이름이 아주 길어서 한 줄에 다 들어가지 않는 사람, 설계 담당';
+  const [m, b, c] = [mark, button, column].map((el) => el.getBoundingClientRect());
+  return {
+    logo: m.width + ' x ' + m.height,
+    size: getComputedStyle(mark).getPropertyValue('--size-logo').trim(),
+    cut: name.scrollWidth > name.clientWidth,
+    past: Math.round(b.right - c.right),
+    pressed: button.contains(document.elementFromPoint((b.left + b.right) / 2, (b.top + b.bottom) / 2)),
+  };
+})()`;
+
 const b = await launch();
 const errs: string[] = [];
 const bad: string[] = [];
@@ -49,6 +74,19 @@ for (const [w, h] of [
   const pg = await b.newPage({ viewport: { width: w, height: h } });
   pg.on('pageerror', (e) => errs.push(e.message));
   await pg.goto(await served('catalog', '?topic=login'));
+  await drawn(pg);
+  const top = (await pg.evaluate(signedIn)) as {
+    logo: string;
+    size: string;
+    cut: boolean;
+    past: number;
+    pressed: boolean;
+  } | null;
+  console.log(`${w} signed in: ${JSON.stringify(top)}`);
+  const side = parseFloat(top?.size ?? '');
+  if (!top || top.logo !== `${side} x ${side}` || !top.cut || top.past || !top.pressed)
+    bad.push(`${w}: a long name squeezes the logo or the button beside it`);
+  await pg.reload();
   await drawn(pg);
   for (const banner of [false, true]) {
     const label = `${w}${banner ? ' with a banner' : ''}`;

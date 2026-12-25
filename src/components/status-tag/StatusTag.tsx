@@ -39,14 +39,27 @@ export const useStatusWord = (status: WorkStatus): string =>
     pressed. Registry: `status-tag` in src/lib/ui/topics/basics.ts. */
 export interface StatusTagProps extends HTMLAttributes<HTMLSpanElement> {
   status?: WorkStatus;
+  /** The pill by default. `quiet`: the heading of a group of items on a dense screen, the sign and the word at a
+      title's weight with no pill round them. */
+  look?: 'default' | 'quiet';
   /** The label; by default (or when empty) the status word, the project's own where `StatusWords` gives one. */
   children?: ReactNode;
 }
 
-export function StatusTag({ status = 'todo', children, className, ...rest }: StatusTagProps) {
+export function StatusTag({
+  status = 'todo',
+  look = 'default',
+  children,
+  className,
+  ...rest
+}: StatusTagProps) {
   const word = useStatusWord(status);
   return (
-    <span className={cx('ui-status-tag', className)} {...dataProps({ status })} {...rest}>
+    <span
+      className={cx('ui-status-tag', className)}
+      {...dataProps({ status, look: look === 'default' ? undefined : look })}
+      {...rest}
+    >
       {uiIcon(statusSigns[status] ?? 'circle')}
       {children === '' || children == null ? word : children}
     </span>

@@ -12,7 +12,7 @@ design-system is the office's design system: three systems that share one value 
 | Which common skills the project uses, and their values | `SKILLS.md` |
 | What it is, for people | `README.md` |
 
-This repository is public: the user made it public on 2026-12-11 to share it, and chose to keep it so with `main` unprotected. On 2026-12-10 the user decided that the look and the components are taken from the office's own finished work, not invented here; for the layout and drawing systems that still holds (the office's proposal documents and its deck). For the UI system the user decided on 2026-12-14, after a blind comparison in which that look came last, that the base is the direction of shadcn/ui (MIT; its notice is `src/lib/ui/LICENSES/shadcn-ui.txt`), built as this system's own values and parts, composed and polished with AI tools, each change shown before and after and picked by the user (`docs/adr/ADR-007-ai-tools-for-the-preset.md`, issue #251). Nothing of a client's identity is carried in.
+This repository is public: the user made it public on 2026-12-11 to share it, and chose to keep it so with `main` unprotected. On 2026-12-10 the user decided that the look and the components are taken from the office's own finished work, not invented here; for the layout and drawing systems that still holds (the office's proposal documents and its deck). For the UI system the user decided on 2026-12-14, after a blind comparison in which that look came last, that the base is the direction of shadcn/ui (MIT; its notice is `src/lib/ui/LICENSES/shadcn-ui.txt`), built as this system's own values and parts, composed and polished with AI tools (issue #251); how a change of look is picked, and by whom, is `docs/adr/ADR-007-ai-tools-for-the-preset.md`. Nothing of a client's identity is carried in.
 
 ## What is worked on here
 
@@ -48,7 +48,7 @@ Each line is its own track with its own issues and branches.
   - A batch is released when it changes something a person using the program notices.
   - Patch version for fixes, minor version for new functions or a new look.
   - The release text is Korean, for people who are not developers; the packed files are looked through every time.
-  - Choices of look and behaviour still go to the user first, before they are on `main`.
+  - Choices of behaviour still go to the user first, before they are on `main`; choices of look follow ADR-007.
 - Commit and push only when asked; for a task handed out with leave to merge, and for a release under the rule above, that leave is the asking. No secrets in the repository, issues or commit messages.
 - Commits, tracked files and issues are public text: no local paths, account names, file keys or personal data in them. A source is named as "the X repository, `path`". Before a commit, scan what it adds for local paths (`C:\Users`, `Z:\`), account names and Figma file keys.
 

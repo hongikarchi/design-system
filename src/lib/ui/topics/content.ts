@@ -105,9 +105,9 @@ const commentItem = (
 };
 UI.commentItem = commentItem;
 
-/* comment-thread: a comment, and its replies a step in */
-const commentThread = () =>
-  `<div ${attrs('comment-thread', {})}>${commentItem({}, { tools: UI.button({ size: 's', label: '답글' }) })}<div class="ui-comment-thread__replies" role="group" aria-label="답글">${commentItem({ size: 's' }, { who: '이구조', time: '1시간 전', at: '2026-12-14T10:20', body: '<p>확인했습니다.</p>' })}</div></div>`;
+/* comment-thread: a comment, and its replies a step in; look=quiet is written, the default is not */
+const commentThread = (look?: string) =>
+  `<div ${attrs('comment-thread', { look: look === 'quiet' ? look : undefined })}>${commentItem({}, { tools: UI.button({ size: 's', label: '답글' }) })}<div class="ui-comment-thread__replies" role="group" aria-label="답글">${commentItem({ size: 's' }, { who: '이구조', time: '1시간 전', at: '2026-12-14T10:20', body: '<p>확인했습니다.</p>' })}</div></div>`;
 
 /* comment-box: one line until it is taken (the part below), then three with the foot */
 const commentBox = (p: Props) => {
@@ -541,16 +541,22 @@ export const content: Topic = {
       en: 'Comment thread',
       also: ['답글', '대댓글', '스레드'],
       keywords: ['댓글 아래 답글', '한 단 들여 쓴 답글', '댓글에 이어 쓰기'],
-      use: '댓글 하나와 거기에 달린 답글을 한 묶음으로 보일 때.',
+      use: '댓글 하나와 거기에 달린 답글을 한 묶음으로 보일 때. 빽빽한 화면에서는 조용한 모양으로 두어 이름이 본문보다 앞서지 않게 한다.',
       diff: {
         'comment-item': '글 하나가 아니라 답글까지',
         timeline: '일어난 일이 아니라 주고받은 말',
+      },
+      props: { look: ['default', 'quiet'] },
+      labels: {
+        look: '모양',
+        'look.default': '이름 굵게',
+        quiet: '조용히, 이름 보통 굵기',
       },
       parts: { 댓글: 'comment', 답글: 'replies', '답글 쓰는 칸': 'write' },
       slots: { children: 'comment', props: ['replies', 'write'] },
       tokens: ['space/1', 'space/2'],
       wide: true,
-      render: () => commentThread(),
+      render: (p) => commentThread(p.look),
       stage: () => `<div class="demo-content-thread">${commentThread()}</div>`,
     },
     {

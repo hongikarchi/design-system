@@ -573,7 +573,7 @@
 }
 
 /* ===== comment-thread · 댓글 묶음 =====
-   Figma: Text and photos / Comment thread
+   Figma: Text and photos / Comment thread   Look=Default|Quiet
    A comment and its replies, a step in: a reply's face stands under the comment's first letter. Nothing is drawn
    between them, no line and no bar: the step and the smaller face say it. */
 .ui-comment-thread {
@@ -590,6 +590,11 @@
 }
 .ui-comment-thread__write {
   padding: var(--space-1) var(--space-2);
+}
+/* look quiet, for a dense screen: the author at the text's own weight, so a name does not lead what is said (issue
+   #315) */
+.ui-comment-thread[data-look='quiet'] .ui-comment-item__author {
+  font-weight: 400;
 }
 
 /* ===== comment-box · 댓글 쓰는 칸 =====

@@ -95,6 +95,7 @@
    set down from the top by 12% of the window's height on a wide screen, 6% on a phone. What a page puts in it is
    stacked one wide gap (--space-5) apart: a heading first, then the form, then a quiet foot line. A kicker is one quiet
    line close over the heading (what one was invited to).
+   On a screen after signing in, who is signed in stands at the end of the logo's row with the button that signs out.
    A banner (no connection) stands over the column at the window's top, inside the frame, so it takes its height from
    the window's and a short screen still does not scroll; the column starts its 12% or 6% under it.
    Unlike app-frame the page itself scrolls, so a column under a phone's keyboard still reaches its button.
@@ -130,6 +131,34 @@
   width: auto;
   height: var(--size-logo);
   max-width: 100%;
+}
+/* the logo's row, only where someone is signed in: the logo keeps its size at the start; at the end, on its middle
+   line, the name, cut with an ellipsis when it is too long, and the button whole */
+.ui-single-column-frame__top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.ui-single-column-frame__top > .ui-single-column-frame__logo {
+  flex: none;
+}
+.ui-single-column-frame__account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  margin-left: auto;
+}
+.ui-single-column-frame__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-ink-2);
+  font-size: var(--type-body);
+}
+.ui-single-column-frame__account > .ui-button {
+  flex: none;
 }
 .ui-single-column-frame__kicker {
   margin: 0 0 calc(var(--space-2) - var(--space-5));

@@ -64,7 +64,8 @@
   inset: 0;
 } /* the whole card is the link */
 /* any other control in the card lies above that link, so it presses on its own; a press anywhere else still opens
-   the name. Inside :where(), so a part's own position and layer win (as basics' card does) */
+   the name. Inside :where(), so a part's own position and layer win; will-change keeps it there under a project's
+   `all: unset` (as basics' card does) */
 :where(
   .ui-product-card
     :is(
@@ -86,6 +87,7 @@
 ) {
   position: relative;
   z-index: 1;
+  will-change: position !important;
 }
 .ui-product-card__price {
   display: flex;
