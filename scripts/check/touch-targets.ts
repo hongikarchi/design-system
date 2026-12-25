@@ -5,11 +5,13 @@
 // wide as the phone, so nothing of the catalogue's own panes lies over them; a compact and a regular table with two
 // buttons in every row are added, as a page's tables hold them and the table's own sample does not, and the small page
 // header with a menu alone, in both places of its actions (it must also be no higher than without the menu, #391),
-// the tiles of a grid view with a menu each, in both sizes (the menu reaches half a finger up and to the right by itself:
-// a ray that stops on the tile under it says nothing), and a tab row that stays and one in a bar (what scrolls in it is
-// itself as high as a finger: it cuts the tabs' reach). The back button, which its own sample holds hidden, stands alone,
-// between two buttons and in the header of a phone's screen, where the screen's top edge cuts its area: there the whole
-// area is measured, both ways (#400).
+// the tiles of a grid view with a menu each, in both sizes (a ray of the menu that stops on the tile under it says
+// nothing, and what the menu takes of its own tile is no steal; its own area is a finger both ways where half the tile
+// holds that and 8px more, and on every tile the middle of the picture, and 8px from there to the menu or as far as its
+// button leaves, opens the tile, #407), and a tab row that stays and one in a bar (what scrolls in it is itself as high
+// as a finger: it cuts the tabs' reach). The back button, which its own sample holds hidden, stands alone, between two
+// buttons and in the header of a phone's screen, where the screen's top edge cuts its area: there the whole area is
+// measured, both ways (#400).
 // For each target:
 // - from its centre, each of the four rays reaches half of --size-hit-touch on the target's own hit area, stops on
 //   another target's (two controls side by side share the room between them), or leaves the box that clips the part
@@ -262,6 +264,8 @@ const MEASURE = `(w) => {
     [...e.classList].some((k) => k.startsWith('demo-')) ||
     !e.closest('[class^="ui-"], [class*=" ui-"]') ||
     e.matches(':is(p, .ui-text, .ui-markdown-view) a[href], .ui-markdown-view :is(label, input)');
+  // a tile's own menu lies on it: what it takes there, its reach too, is on purpose
+  const menuOf = (e, by) => !!by && e.matches('.ui-grid-view__tile') && by.closest('.ui-grid-view__menu')?.parentElement === e.parentElement;
   const kinds = new Map([...UI.items.values()].map((it) => [it.id, it.kind || 'component']));
   const out = [];
   for (const sec of host.children) {
@@ -312,7 +316,7 @@ const MEASURE = `(w) => {
       ]) {
         if (mine(x, y)) continue;
         const by = document.elementFromPoint(x, y);
-        if (!isTarget(by)) continue; // lying under a part of the sample that is not pressed is its layout, not a steal
+        if (!isTarget(by) || menuOf(owner, by)) continue; // lying under a part of the sample that is not pressed is its layout, not a steal
         // under the other control's own visible box (a card's button over the card's link) the overlap is drawn on
         // purpose; a steal is a point the other one takes with its invisible area only
         // the innermost control that holds the point: a button inside a link card is the thief, not the card
@@ -326,6 +330,17 @@ const MEASURE = `(w) => {
   }
   const high = Object.entries(heads).map(([k, e]) => [k, e.getBoundingClientRect().height]);
   const rows = [...host.querySelectorAll('.ui-top-tabs[data-place] > .ui-top-tabs__list')].map((e) => [e.parentElement.dataset.place, e.getBoundingClientRect().height]);
+  const menus = [...host.querySelectorAll('.ui-grid-view__menu > .ui-kebab')].map((e) => {
+    e.scrollIntoView({ block: 'center' });
+    const a = getComputedStyle(e, '::after');
+    const cell = e.closest('.ui-grid-view__cell');
+    const pic = cell.querySelector('.ui-grid-view__pic').getBoundingClientRect();
+    const x = pic.left + pic.width / 2;
+    const near = Math.min(x + 8, e.getBoundingClientRect().left) - 1; // a pixel less: the edges fall between pixels
+    const free = [x, near].every((at) => document.elementFromPoint(at, pic.top + pic.height / 2)?.closest('.ui-grid-view__tile'));
+    const room = cell.getBoundingClientRect().width / 2 >= 2 * (half + 2) + 8;
+    return [e.closest('section').dataset.extra, parseFloat(a.width), parseFloat(a.height), room, free];
+  });
   // the back button's whole area, across and down through its middle
   const areas = [...host.querySelectorAll('[data-id="back-navigation"][data-extra] .ui-back-navigation')].map((e) => {
     e.scrollIntoView({ block: 'center' });
@@ -339,7 +354,7 @@ const MEASURE = `(w) => {
     icon.style.pointerEvents = 'none'; // the area is the button's own; its icon is in the way of the points
     return [e.closest('section').dataset.extra, reach(-1, 0) + reach(1, 0), reach(0, -1) + reach(0, 1)];
   });
-  return { half, out, high, rows, areas };
+  return { half, out, high, rows, menus, areas };
 }`;
 
 const b = await launch();
@@ -358,12 +373,14 @@ const {
   out: found,
   high,
   rows,
+  menus,
   areas,
 }: {
   half: number;
   out: Found[];
   high: [string, number][];
   rows: [string, number][];
+  menus: [string, number, number, boolean, boolean][];
   areas: [string, number, number][];
 } = await page.evaluate(call(MEASURE, width));
 await b.close();
@@ -418,6 +435,12 @@ const thin = [
     .filter((f) => f.id.startsWith('grid-view (') && f.what === 'button.ui-kebab')
     .filter((f) => f.reach[1] < half || f.reach[2] < half)
     .map((f) => `${f.id}: the menu reaches ${f.reach.join(' ')}`),
+  ...menus
+    .filter(([, w, h, room]) => room && !(Math.min(w, h) >= 2 * (half + 2) - 0.5))
+    .map(([k, w, h]) => `grid-view (${k}): the menu's area is ${w} x ${h}`),
+  ...menus
+    .filter(([, , , , free]) => !free)
+    .map(([k]) => `grid-view (${k}): the menu takes the middle of its tile's picture`),
 ];
 // a quarter of a pixel less: the points fall between pixels
 for (const [place, w, h] of areas)

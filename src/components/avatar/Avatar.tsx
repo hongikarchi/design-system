@@ -79,27 +79,31 @@ export interface AvatarPictureProps {
 }
 
 export function AvatarPicture({ src, alt = '', children }: AvatarPictureProps) {
-  const [broken, setBroken] = useState<string>();
+  const [broken, setBroken] = useState(false);
   const img = useRef<HTMLImageElement>(null);
   // one that failed before the page's script ran (server-rendered HTML) told nobody: it is opened again
   useEffect(() => {
     const el = img.current;
     if (el?.complete && !el.naturalWidth) el.src = src;
   }, [src]);
-  if (broken === src)
-    return (
-      <span {...(alt ? { role: 'img', 'aria-label': alt } : { 'aria-hidden': true })}>
+  return (
+    <>
+      <img
+        ref={img}
+        className="ui-avatar__picture"
+        src={src}
+        alt={alt}
+        hidden={broken}
+        onError={() => setBroken(true)}
+        onLoad={() => setBroken(false)}
+      />
+      <span
+        hidden={!broken}
+        {...(broken && (alt ? { role: 'img', 'aria-label': alt } : { 'aria-hidden': true }))}
+      >
         {children}
       </span>
-    );
-  return (
-    <img
-      ref={img}
-      className="ui-avatar__picture"
-      src={src}
-      alt={alt}
-      onError={() => setBroken(src)}
-    />
+    </>
   );
 }
 

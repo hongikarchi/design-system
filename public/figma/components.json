@@ -891,7 +891,7 @@
      "changed": {
       "type": "picture"
      },
-     "html": "<span class=\"ui-avatar\" data-type=\"picture\" data-size=\"m\" data-status=\"none\"><img class=\"ui-avatar__picture\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2280%22%20height%3D%2280%22%3E%3Cpath%20fill%3D%22%23d4d4d8%22%20d%3D%22M0%200h80v80H0z%22%2F%3E%3Cpath%20fill%3D%22%2371717b%22%20d%3D%22M16%2080V42l24-20%2024%2020v38z%22%2F%3E%3Cpath%20fill%3D%22%23e4e4e7%22%20d%3D%22M34%2054h12v26H34z%22%2F%3E%3C%2Fsvg%3E\" alt=\"김설계\"></span>"
+     "html": "<span class=\"ui-avatar\" data-type=\"picture\" data-size=\"m\" data-status=\"none\"><img class=\"ui-avatar__picture\" src=\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2280%22%20height%3D%2280%22%3E%3Cpath%20fill%3D%22%23d4d4d8%22%20d%3D%22M0%200h80v80H0z%22%2F%3E%3Cpath%20fill%3D%22%2371717b%22%20d%3D%22M16%2080V42l24-20%2024%2020v38z%22%2F%3E%3Cpath%20fill%3D%22%23e4e4e7%22%20d%3D%22M34%2054h12v26H34z%22%2F%3E%3C%2Fsvg%3E\" alt=\"김설계\" data-ui=\"avatar-picture\"><span hidden>김</span></span>"
     },
     {
      "figma": "Type=Initial, Size=S, Status=None, Tone=Neutral, Faded=False",
