@@ -2,6 +2,7 @@
    A model topic: it shows how an overlay is registered. render(p) draws the overlay in place
    (a <div data-static>), stage() draws a small diagram of it on a screen beside the button
    that opens the real one. */
+import { pressFocus } from '../press-focus';
 import { UI, type Topic, type El, type Props } from '../ui';
 
 const { icon, attrs, $, $$, on } = UI;
@@ -570,6 +571,7 @@ UI.part('popover', (el) => {
     },
   });
   on(b, 'click', f.toggle);
+  on(panel, 'click', pressFocus);
 });
 
 /* copy: copies the value of the field beside it and shows a tick for a moment */

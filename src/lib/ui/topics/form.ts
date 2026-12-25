@@ -1,6 +1,7 @@
 /* Topic: 입력 폼 (Form). Registry and behaviour; the look is in form.css. A model topic. */
 import { UI, type Topic, type El, type Props } from '../ui';
 import { pastComma, places, rangeError, settleNumber, tidyNumber } from '../number-text';
+import { pressFocus } from '../press-focus';
 
 const { icon, attrs, esc, $, $$, on } = UI;
 const off = (p: Props) => (p.state === 'disabled' ? ' disabled' : '');
@@ -835,6 +836,7 @@ UI.part('color-picker', (el) => {
     hue = $('.ui-color-picker__hue', el);
   if (panel.hasAttribute('data-static')) return;
   const f = UI.float(btn, panel);
+  on(panel, 'click', pressFocus);
   const show = (v: string) => {
     input.value = v;
     chip.style.setProperty('--_v', v);
