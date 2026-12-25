@@ -11,6 +11,7 @@ import {
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/login.css';
+import { remembersPress, tabGoesRound } from '../../lib/ui/dialog-tab';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { Button } from '../button/Button';
 
@@ -67,6 +68,7 @@ export function BiometricPrompt({
     const dialog = box.current;
     if (!open || !dialog) return;
     const back = document.activeElement as HTMLElement | null;
+    remembersPress(dialog);
     dialog.querySelector<HTMLElement>('.ui-biometric-prompt__sensor')?.focus();
     return () => {
       // the caller may have moved it on (비밀번호 사용 goes to the password)
@@ -86,15 +88,7 @@ export function BiometricPrompt({
       e.stopPropagation();
       onClose?.();
     } else if (e.key === 'Tab') {
-      const list = [...e.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled])')];
-      const at = list.indexOf(document.activeElement as HTMLElement);
-      if (e.shiftKey && at <= 0) {
-        e.preventDefault();
-        list[list.length - 1]?.focus();
-      } else if (!e.shiftKey && at === list.length - 1) {
-        e.preventDefault();
-        list[0]?.focus();
-      }
+      tabGoesRound(e, [...e.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled])')]);
     }
   };
   return (
