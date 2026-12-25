@@ -1,6 +1,7 @@
 /* behaviours.ts: the behaviour every component shares. Parts are wired by name from data-ui; floating surfaces,
    dialogs, toasts and snackbars; the shared parts menu, tabs, radios and pick, and the attribute data-toggle.
    It adds to UI (ui.ts) and listens on the document once, when it loads. */
+import { pressFocus } from './press-focus';
 import { UI, $, $$, on, type El, type FloatApi } from './ui';
 
 const parts = UI.parts;
@@ -62,6 +63,7 @@ UI.float = (trigger, panel, opt = {}) => {
   };
   on(panel, 'keydown', esc);
   on(trigger, 'keydown', esc);
+  on(panel, 'click', pressFocus);
   return api;
 };
 

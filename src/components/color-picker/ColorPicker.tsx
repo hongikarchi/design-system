@@ -10,6 +10,7 @@ import {
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/form.css';
+import { pressFocus } from '../../lib/ui/press-focus';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { ValueSwatch } from '../value-swatch/ValueSwatch';
 
@@ -223,6 +224,7 @@ export function ColorPicker({
           role="dialog"
           aria-label="색 고르기"
           hidden={open !== 'true'}
+          onClick={pressFocus}
           onKeyDown={(e) => {
             if (e.key === 'Escape') {
               e.stopPropagation();

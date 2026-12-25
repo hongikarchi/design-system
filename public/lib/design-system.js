@@ -306,6 +306,12 @@
 	UI.icons = icons;
 	UI.icon = icon$32;
 	UI.pic = () => "<svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg>";
+	// src/lib/ui/press-focus.ts
+	/** On a click in a panel: the focus goes to the pressed control, unless it is in the panel or was moved elsewhere. */
+	function pressFocus(e) {
+		if (!document.activeElement?.contains(e.currentTarget)) return;
+		e.target.closest("a[href], button, input")?.focus({ preventScroll: true });
+	}
 	// src/lib/ui/behaviours.ts
 	var parts = UI.parts;
 	UI.part = (name, fn) => {
@@ -360,6 +366,7 @@
 		};
 		on$33(panel, "keydown", esc);
 		on$33(trigger, "keydown", esc);
+		on$33(panel, "click", pressFocus);
 		return api;
 	};
 	UI.rove = (panel, selector, e) => {
