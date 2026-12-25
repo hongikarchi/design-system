@@ -385,7 +385,7 @@
 	/** How long an answer from a server is waited for, in ms. */
 	var WAIT = 1e4;
 	/** What is left between the field and an edge, in px. */
-	var EDGE$1 = 8;
+	var EDGE$2 = 8;
 	var refusedIn = (layer) => [...layer.querySelectorAll("[aria-invalid=\"true\"]")].find((field) => field.getClientRects().length);
 	/** What scrolls around the field, no further out than the layer. */
 	var scrollerOf = (field, layer) => {
@@ -411,9 +411,9 @@
 		const room = el.getBoundingClientRect();
 		let place = placeOf(field);
 		if (place.bottom - place.top > room.height - 16) place = field.getBoundingClientRect();
-		const under = Math.max(place.bottom + EDGE$1 - room.bottom, 0);
+		const under = Math.max(place.bottom + EDGE$2 - room.bottom, 0);
 		el.scrollBy({
-			top: Math.min(place.top - EDGE$1 - room.top, under),
+			top: Math.min(place.top - EDGE$2 - room.top, under),
 			behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
 		});
 	};
@@ -2956,6 +2956,56 @@
 		if (!document.activeElement?.contains(e.currentTarget)) return;
 		e.target.closest("a[href], button, input")?.focus({ preventScroll: true });
 	}
+	// src/lib/ui/uncut-list.ts
+	/** What stays free between the list and the edge of what is seen, in px. */
+	var EDGE$1 = 8;
+	/** Once per opened list, when it is shown and before the focus moves into it. Returns what ends it. */
+	function uncutList(button, list) {
+		const whole = list.getBoundingClientRect();
+		const lowest = document.elementFromPoint(whole.left + whole.width / 2, whole.bottom - 2);
+		if (!list.showPopover || !list.closest(".ui-layer") || list.contains(lowest)) return () => {};
+		const box = list.offsetParent;
+		const high = list.offsetHeight;
+		const gap = list.offsetTop - box.offsetHeight;
+		const own = list.style.cssText;
+		let frame = 0;
+		const lower = () => {
+			list.removeAttribute("popover");
+			list.style.cssText = own;
+		};
+		const follow = () => {
+			if (!list.isConnected) return;
+			frame = requestAnimationFrame(follow);
+			const { left, top, bottom, width } = box.getBoundingClientRect();
+			if (!button.contains(document.elementFromPoint(left + width / 2, (top + bottom) / 2))) return lower();
+			if (!list.matches(":popover-open")) {
+				list.popover = "manual";
+				list.showPopover();
+			}
+			const view = window.visualViewport;
+			const seen = view?.scale === 1 ? view : {
+				offsetTop: 0,
+				height: window.innerHeight
+			};
+			const above = top - gap - seen.offsetTop - EDGE$1;
+			const below = seen.offsetTop + seen.height - EDGE$1 - bottom - gap;
+			const under = below >= Math.min(high, above);
+			const height = Math.min(high, under ? below : above);
+			Object.assign(list.style, {
+				position: "fixed",
+				inset: `${under ? bottom + gap : top - gap - height}px auto auto ${left}px`,
+				margin: "0",
+				minWidth: `${width}px`,
+				maxWidth: `${document.documentElement.clientWidth - left - EDGE$1}px`,
+				maxHeight: `${height}px`
+			});
+		};
+		follow();
+		return () => {
+			cancelAnimationFrame(frame);
+			lower();
+		};
+	}
 	// src/lib/ui/topics/form.ts
 	var { icon: icon$30, attrs: attrs$28, esc: esc$11, $: $$29, $$: $$$28, on: on$30 } = UI;
 	var off$1 = (p) => p.state === "disabled" ? " disabled" : "";
@@ -3705,7 +3755,14 @@
 		const btn = $$29(".ui-select__button", el), list = $$29("[role=listbox]", el), val = $$29(".ui-select__value", el);
 		if (list.hasAttribute("data-static")) return;
 		const opts = () => $$$28("[role=option]", list);
-		const f = UI.float(btn, list, { onOpen: () => (opts().find((o) => o.getAttribute("aria-selected") === "true") || opts()[0]).focus() });
+		let inPlace;
+		const f = UI.float(btn, list, {
+			onOpen: () => {
+				inPlace = uncutList(btn, list);
+				(opts().find((o) => o.getAttribute("aria-selected") === "true") || opts()[0]).focus();
+			},
+			onClose: () => inPlace()
+		});
 		const pick = (o) => {
 			if (el.dataset.many === "true") {
 				o.setAttribute("aria-selected", String(o.getAttribute("aria-selected") !== "true"));
