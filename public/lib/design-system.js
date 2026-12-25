@@ -314,6 +314,9 @@
 	var windowHeight = () => Math.max(window.innerHeight, document.documentElement.clientHeight);
 	/** Zoomed in with two fingers: what is seen is a piece that moves about, and says nothing of a keyboard. */
 	var zoomed = (view) => document.documentElement.clientWidth > view.width + 1;
+	/** Told by the document when the keyboard has moved a layer: what stands beside something in it goes along
+	(beside-opener.ts). */
+	var MOVED = "ui-keyboard";
 	function keyboardUp() {
 		const view = window.visualViewport;
 		return !!view && !zoomed(view) && windowHeight() - view.height >= LEAST$1;
@@ -338,15 +341,20 @@
 			const keyboard = field ? windowHeight() - view.height : 0;
 			if (field && zoomed(view)) return;
 			if (keyboard >= LEAST$1 && field?.closest("[popover]")?.contains(box) === false) return;
+			if (Math.max(keyboard, was) < LEAST$1) return;
+			const rose = keyboard > was;
+			was = keyboard;
+			const stood = box.style.cssText, running = transitions$1(box);
 			if (keyboard < LEAST$1) rest();
 			else {
 				box.setAttribute("data-keyboard", "");
 				box.style.setProperty("--_over", `${view.offsetTop}px`);
 				box.style.setProperty("--_seen", `${view.height}px`);
 			}
-			if (Math.max(keyboard, was) >= LEAST$1) arrive(box);
-			if (keyboard >= LEAST$1 && keyboard > was) show(field, box);
-			was = keyboard;
+			if (box.style.cssText === stood) return;
+			for (const t of transitions$1(box)) if (!running.includes(t)) t.finish();
+			if (rose) show(field, box);
+			document.dispatchEvent(new Event(MOVED));
 		};
 		const moved = () => box.isConnected ? place() : end();
 		const back = () => typed() && place();
@@ -362,12 +370,7 @@
 		place();
 		return end;
 	}
-	/** The layer stands where it goes at once: what is measured next, here and by beside-opener.ts, is measured there. Under
-	reduced motion ui.css gives every element a transition of 1 ms, so its edges and heights would still be the old ones.
-	The opening is left to run. */
-	function arrive(box) {
-		for (const a of box.getAnimations({ subtree: true })) if (a instanceof CSSTransition && /^(top|bottom|((min|max)-)?height)$/.test(a.transitionProperty)) a.finish();
-	}
+	var transitions$1 = (box) => box.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition);
 	/** What is left between the field and an edge, in px: its focus band is seen too. */
 	var ROOM = 8;
 	/** Scrolls what scrolls in the layer until the field is seen, and nothing outside it, as scrollIntoView would. */
@@ -4811,14 +4814,30 @@
 	/** Once per opened panel, when it is shown: under its opener, or over it where there is no room, lined up with its start
 	edge, or its end edge with data-align="end". `side`: the side it keeps where neither has the room. */
 	function besideOpener(opener, panel, { gap = 4, side } = {}) {
-		const view = window.visualViewport;
-		let keyboard = keyboardUp();
 		let at;
+		let onTop = false;
+		let followed = false;
+		const still = () => {
+			const now = opener.getBoundingClientRect();
+			return [
+				"top",
+				"right",
+				"bottom",
+				"left"
+			].every((edge) => now[edge] === at?.[edge]);
+		};
 		const place = () => {
+			const up = keyboardUp(), typedIn = up && still();
 			const b = at = opener.getBoundingClientRect(), r = panel.getBoundingClientRect();
 			const below = b.bottom + gap, above = b.top - gap - r.height;
-			const fitsBelow = below + r.height <= (keyboard ? windowHeight() : innerHeight) - 8, fitsAbove = above >= 8;
-			const onTop = side === "top" ? fitsAbove || !fitsBelow : !fitsBelow && (fitsAbove || side !== "bottom");
+			let fitsBelow = below + r.height <= (up ? windowHeight() : innerHeight) - 8, fitsAbove = above >= 8;
+			if (up && fitsBelow && fitsAbove) {
+				const { offsetTop, height } = window.visualViewport;
+				const hiddenBelow = Math.max(below + r.height + 8 - offsetTop - height, 0), hiddenAbove = Math.max(offsetTop + 8 - above, 0);
+				fitsBelow = hiddenBelow <= hiddenAbove;
+				fitsAbove = hiddenAbove <= hiddenBelow;
+			}
+			if (!typedIn) onTop = side === "top" ? fitsAbove || !fitsBelow : !fitsBelow && (fitsAbove || side !== "bottom");
 			const left = panel.dataset.align === "end" ? b.right - r.width : b.left;
 			Object.assign(panel.style, {
 				position: "fixed",
@@ -4828,39 +4847,44 @@
 				left: `${Math.max(8, Math.min(left, innerWidth - r.width - 8))}px`
 			});
 		};
-		const still = () => {
-			const now = opener.getBoundingClientRect();
-			return [
-				"top",
-				"right",
-				"bottom",
-				"left"
-			].every((edge) => now[edge] === at[edge]);
-		};
-		const look = () => {
-			keyboard ||= keyboardUp();
-			if (keyboard && !still()) place();
-		};
 		let frame = 0;
-		const moved = () => {
-			if (!panel.isConnected) return end();
-			look();
+		let pressed = false, late = false;
+		const look = () => {
+			const { top, bottom } = opener.getBoundingClientRect();
+			if (bottom <= 0 || top >= windowHeight() || still()) return;
+			if (pressed) late = true;
+			else place();
+		};
+		const lookNext = () => {
 			cancelAnimationFrame(frame);
 			frame = requestAnimationFrame(look);
 		};
+		const moved = () => {
+			if (!panel.isConnected) return end();
+			followed = true;
+			look();
+			lookNext();
+		};
+		const press = (e) => {
+			pressed = e.type === "pointerdown";
+			if (late) lookNext();
+			late = false;
+		};
+		const open = new AbortController();
 		const end = () => {
 			cancelAnimationFrame(frame);
-			view?.removeEventListener("resize", moved);
-			view?.removeEventListener("scroll", moved);
-			document.removeEventListener("focusin", moved);
+			open.abort();
 		};
-		view?.addEventListener("resize", moved);
-		view?.addEventListener("scroll", moved);
-		document.addEventListener("focusin", moved);
+		document.addEventListener(MOVED, moved, open);
+		for (const kind of [
+			"pointerdown",
+			"pointercancel",
+			"click"
+		]) panel.addEventListener(kind, press, open);
 		place();
 		return {
 			place,
-			stays: () => keyboard && still(),
+			stays: () => followed && (late || still()),
 			end
 		};
 	}

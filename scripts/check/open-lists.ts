@@ -4,7 +4,10 @@
 //     keyboard is played, as in overlays.ts: a computer's browser has none
 //   The field in use comes into view with the keyboard (#453). This and the lists also with reduced motion, where ui.css
 //     gives every element a transition of 1 ms and what is measured at once may be the old place
+//   Opened over the keyboard, a list that has the room is seen whole, also where an iPhone has moved the page up
 //   A field in a popover is typed in and nothing jumps, also when a line is added under it
+//   A day is chosen after the sheet was scrolled by hand, and by a press that holds while the keyboard goes
+//   A list whose opener is gone or scrolled away stays in the window, and what else moves in the sheet moves on
 //   A person's scroll and a new window size close what they always closed, with and without a keyboard before
 //   node scripts/check/open-lists.ts
 import path from 'node:path';
@@ -35,7 +38,12 @@ const view = Object.assign(new EventTarget(), { width: innerWidth, height: inner
 const held = { resize: new Set(), scroll: new Set() };
 for (const [name, by] of [['addEventListener', 'add'], ['removeEventListener', 'delete']])
   view[name] = (kind, fn) => { held[kind][by](fn); EventTarget.prototype[name].call(view, kind, fn); };
-window.listens = () => held.resize.size + held.scroll.size;
+const told = new Set(), hear = document.addEventListener;
+document.addEventListener = (kind, fn, how) => {
+  if (kind === 'ui-keyboard') { told.add(fn); how.signal.addEventListener('abort', () => told.delete(fn)); }
+  hear.call(document, kind, fn, how);
+};
+window.listens = () => held.resize.size + held.scroll.size + told.size;
 Object.defineProperty(window, 'visualViewport', { value: view });
 const high = innerHeight;
 Object.defineProperty(window, 'innerHeight', { get: () => high - view.offsetTop });
@@ -74,7 +82,10 @@ const plain = {
 window.names = [Object.keys(parts), Object.keys(plain)];
 const six = [0, 1, 2, 3, 4, 5];
 let root;
-window.gone = () => { root?.unmount(); root = null; document.querySelector('#app').innerHTML = ''; };
+window.gone = () => {
+  root?.unmount(); root = null; document.querySelector('#app').innerHTML = '';
+  document.dispatchEvent(new Event('ui-keyboard')); // a plain page's list that was drawn away ends with the next keyboard
+};
 window.show = (name, html, after) => {
   gone();
   const host = document.querySelector('#app');
@@ -100,7 +111,7 @@ window.list = () => {
   // the colour picker's hangs from its field, which holds the button
   const opener = (button.closest('.ui-color-picker__field') ?? button).getBoundingClientRect(), r = panel.getBoundingClientRect();
   const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-  return { away: Math.max(r.top - opener.bottom, opener.top - r.bottom), pressed: panel.contains(hit), top: r.top,
+  return { away: Math.max(r.top - opener.bottom, opener.top - r.bottom), pressed: panel.contains(hit), top: r.top, bottom: r.bottom,
     sheet: document.querySelector('.ui-layer').getBoundingClientRect().top };
 };
 /* the field typed in stands whole over the sheet's button */
@@ -133,6 +144,7 @@ interface List {
   away: number;
   pressed: boolean;
   top: number;
+  bottom: number;
   sheet: number;
 }
 async function phone() {
@@ -243,6 +255,115 @@ jobs.push(async ({ page, list, beside, see, show, field, open }) => {
   await field(5);
   await settled(page);
   await ok(beside, 'the keyboard goes on to a field of the sheet: the popover goes with it (#447)');
+  await see();
+});
+
+/* moved up by an iPhone, the page shows its part from 200 to 620 */
+for (const [name, html] of [
+  ['popover', false],
+  ['popover, a field', false],
+  ['row menu', false],
+  ['row menu', true],
+] as const)
+  jobs.push(async ({ page, list, see, show, field, open }) => {
+    await show(name, html, 6);
+    await field(5);
+    await see({ ...up, offsetTop: 200 });
+    await open();
+    const now = await list();
+    await ok(
+      now && now.top >= 200 && now.bottom <= 620,
+      `${name}, ${html ? 'plain page' : 'React'}: opened over the keyboard with the page moved up, it is seen whole`,
+    );
+    await page.evaluate('gone()');
+    await see();
+  });
+
+/* a day is chosen where it is pressed: its list does not leave between the press and the release */
+for (const [name, html] of [
+  ['date', true],
+  ['date range', true],
+  ['date range', false],
+] as const)
+  for (const how of ['the sheet scrolled by hand', 'the keyboard goes while it is pressed'])
+    jobs.push(async ({ page, list, beside, see, show, field, open }) => {
+      const what = `${name}, ${html ? 'plain page' : 'React'}, ${how}`;
+      const scrolled = how.startsWith('the sheet');
+      await show(name, html, 3);
+      await page.evaluate("document.querySelector('.ui-layer').style.maxHeight = '300px'");
+      await field(0);
+      await see(up);
+      await open();
+      const day = page.locator('#part [data-date="2026-12-16"]');
+      const chosen = async () => (await day.getAttribute('aria-pressed')) === 'true';
+      const before = await chosen();
+      if (scrolled) {
+        await see();
+        await page.evaluate(
+          "document.querySelectorAll('.ui-layer *').forEach((e) => (e.scrollTop += 45))",
+        );
+        await settled(page);
+      }
+      const { x, y, width, height } = (await day.boundingBox())!;
+      await page.mouse.move(x + width / 2, y + height / 2);
+      await page.mouse.down();
+      const pressed = await list();
+      if (!scrolled) await see();
+      await ok(
+        async () => pressed && (await list())?.top === pressed.top,
+        `${what}: the list stays under the press`,
+      );
+      await page.mouse.up();
+      await ok(async () => !before && (await chosen()), `${what}: the day is chosen`);
+      // one day chosen, the list of a range is still open
+      if (!scrolled && name === 'date range') await ok(beside, `${what}: then it goes along`);
+      await page.evaluate('gone()');
+      await see();
+    });
+
+/* the opener is gone, or scrolled out of the window, when the keyboard goes */
+for (const [name, html] of [
+  ['date range', false],
+  ['date', true],
+] as const)
+  for (const how of ['hidden', 'scrolled away'])
+    jobs.push(async ({ page, list, see, show, field, open }) => {
+      await show(name, html, 6);
+      await field(0);
+      await see(up);
+      await open();
+      const was = await list();
+      await page.evaluate(
+        how === 'hidden'
+          ? "document.querySelector('#part [aria-haspopup]').style.display = 'none'"
+          : "document.querySelector('#part [aria-haspopup]').style.translate = '0 -900px'",
+      );
+      await see();
+      await ok(
+        async () => was && (await list())?.top === was.top,
+        `${name}, ${html ? 'plain page' : 'React'}: its opener ${how}, it stays where it is`,
+      );
+      await page.evaluate('gone()');
+      await see();
+    });
+
+/* what a project moves in the sheet by itself is not cut short */
+jobs.push(async ({ page, see, show, field }) => {
+  await show('popover', false, 3);
+  await field(0);
+  await see(up);
+  await page.evaluate(`{
+    const fold = document.querySelector('#part');
+    fold.style.cssText = 'height: 160px; overflow: hidden; transition: height 60s';
+    fold.offsetHeight;
+    fold.style.height = '20px';
+  }`);
+  await page.evaluate(`see(${JSON.stringify({ ...up, offsetTop: 40 })})`);
+  await ok(
+    async () => (await page.evaluate<number>("document.querySelector('#part').offsetHeight")) > 100,
+    'a fold in the sheet moves on while the keyboard moves the sheet',
+  );
+  await page.evaluate('gone()');
   await see();
 });
 

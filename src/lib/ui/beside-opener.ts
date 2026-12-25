@@ -1,14 +1,15 @@
 /* beside-opener.ts: a panel in the top layer (a menu, a date list, a popover) stands beside the control that opened it.
-   Nothing ties the two there, and a phone's keyboard moves the sheet the control is in (above-keyboard.ts): while the
-   panel is open it is placed again whenever the keyboard has moved its opener. A panel that is not in the top layer
-   (UI.float, Select, ColorPicker) hangs in its opener's box and needs none of this. No DOM at import. */
-import { keyboardUp, windowHeight } from './above-keyboard';
+   Nothing ties the two there, and a phone's keyboard moves the sheet the control is in: when above-keyboard.ts tells so,
+   an open panel is placed again. For nothing else: a person's scroll parts the two or closes the panel, and a press or
+   the focus leaves it where it is. A panel that is not in the top layer (UI.float, Select, ColorPicker) hangs in its
+   opener's box and needs none of this. No DOM at import. */
+import { MOVED, keyboardUp, windowHeight } from './above-keyboard';
 
 export interface Beside {
   /** Places the panel again, as when its content has changed size. */
   place(): void;
   /** Whether a scroll now told is the keyboard's doing: the panel is beside its opener, so it stays open. Always false
-      where no keyboard has been up. */
+      where no keyboard has moved it. */
   stays(): boolean;
   end(): void;
 }
@@ -20,18 +21,33 @@ export function besideOpener(
   panel: HTMLElement,
   { gap = 4, side }: { gap?: number; side?: 'bottom' | 'top' } = {},
 ): Beside {
-  const view = window.visualViewport;
-  let keyboard = keyboardUp(); // or has been, since the panel opened
-  let at: DOMRect; // the opener, when the panel was placed
+  let at: DOMRect | undefined; // the opener, when the panel was placed
+  let onTop = false;
+  let followed = false;
+  const still = () => {
+    const now = opener.getBoundingClientRect();
+    return (['top', 'right', 'bottom', 'left'] as const).every((edge) => now[edge] === at?.[edge]);
+  };
   const place = () => {
+    const up = keyboardUp(),
+      typedIn = up && still(); // a line more under the field in it: the panel keeps its side
     const b = (at = opener.getBoundingClientRect()),
       r = panel.getBoundingClientRect();
     const below = b.bottom + gap,
       above = b.top - gap - r.height;
-    const fitsBelow = below + r.height <= (keyboard ? windowHeight() : innerHeight) - 8,
+    let fitsBelow = below + r.height <= (up ? windowHeight() : innerHeight) - 8,
       fitsAbove = above >= 8;
-    const onTop =
-      side === 'top' ? fitsAbove || !fitsBelow : !fitsBelow && (fitsAbove || side !== 'bottom');
+    if (up && fitsBelow && fitsAbove) {
+      // the window goes on behind the keyboard, and over what is seen: the side where less of the panel is hidden
+      const { offsetTop, height } = window.visualViewport!;
+      const hiddenBelow = Math.max(below + r.height + 8 - offsetTop - height, 0),
+        hiddenAbove = Math.max(offsetTop + 8 - above, 0);
+      fitsBelow = hiddenBelow <= hiddenAbove;
+      fitsAbove = hiddenAbove <= hiddenBelow;
+    }
+    if (!typedIn)
+      onTop =
+        side === 'top' ? fitsAbove || !fitsBelow : !fitsBelow && (fitsAbove || side !== 'bottom');
     const left = panel.dataset.align === 'end' ? b.right - r.width : b.left;
     Object.assign(panel.style, {
       position: 'fixed',
@@ -41,33 +57,41 @@ export function besideOpener(
       left: `${Math.max(8, Math.min(left, innerWidth - r.width - 8))}px`,
     });
   };
-  const still = () => {
-    const now = opener.getBoundingClientRect();
-    return (['top', 'right', 'bottom', 'left'] as const).every((edge) => now[edge] === at[edge]);
-  };
-  const look = () => {
-    keyboard ||= keyboardUp();
-    // an opener that stands still leaves the panel as it is: a field in it is typed in
-    if (keyboard && !still()) place();
-  };
   let frame = 0;
-  // at once, before the scroll of a sheet that shrank or grew is told, and after all else that hears of the keyboard
-  const moved = () => {
-    if (!panel.isConnected) return end();
-    look();
+  let pressed = false,
+    late = false; // the keyboard moved the opener under a press, and the panel has not gone along yet
+  const look = () => {
+    const { top, bottom } = opener.getBoundingClientRect();
+    // an opener that is gone or scrolled out of the window leaves the panel where it is, in the window
+    if (bottom <= 0 || top >= windowHeight() || still()) return;
+    if (pressed) late = true;
+    else place();
+  };
+  const lookNext = () => {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(look);
   };
+  // at once, before the scroll of a sheet that shrank or grew is told, and after all else that hears of the keyboard
+  const moved = () => {
+    if (!panel.isConnected) return end();
+    followed = true;
+    look();
+    lookNext();
+  };
+  // never from under a finger: the press would end on something else, and choose nothing
+  const press = (e: Event) => {
+    pressed = e.type === 'pointerdown';
+    if (late) lookNext();
+    late = false;
+  };
+  const open = new AbortController();
   const end = () => {
     cancelAnimationFrame(frame);
-    view?.removeEventListener('resize', moved);
-    view?.removeEventListener('scroll', moved);
-    document.removeEventListener('focusin', moved);
+    open.abort();
   };
-  view?.addEventListener('resize', moved);
-  view?.addEventListener('scroll', moved);
-  // the sheet comes up also when the focus goes back to a field of it, and the viewport tells nothing of that
-  document.addEventListener('focusin', moved);
+  document.addEventListener(MOVED, moved, open);
+  for (const kind of ['pointerdown', 'pointercancel', 'click'])
+    panel.addEventListener(kind, press, open);
   place();
-  return { place, stays: () => keyboard && still(), end };
+  return { place, stays: () => followed && (late || still()), end };
 }

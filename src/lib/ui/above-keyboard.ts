@@ -17,6 +17,10 @@ export const windowHeight = () =>
 /** Zoomed in with two fingers: what is seen is a piece that moves about, and says nothing of a keyboard. */
 const zoomed = (view: VisualViewport) => document.documentElement.clientWidth > view.width + 1;
 
+/** Told by the document when the keyboard has moved a layer: what stands beside something in it goes along
+    (beside-opener.ts). */
+export const MOVED = 'ui-keyboard';
+
 export function keyboardUp(): boolean {
   const view = window.visualViewport;
   return !!view && !zoomed(view) && windowHeight() - view.height >= LEAST;
@@ -43,15 +47,23 @@ export function aboveKeyboard(box: HTMLElement): () => void {
     if (field && zoomed(view)) return; // the layer stays as it is
     // and with a field in a popover of its own, which hangs from its opener and closes when that moves
     if (keyboard >= LEAST && field?.closest('[popover]')?.contains(box) === false) return;
+    if (Math.max(keyboard, was) < LEAST) return;
+    const rose = keyboard > was;
+    was = keyboard;
+    const stood = box.style.cssText,
+      running = transitions(box);
     if (keyboard < LEAST) rest();
     else {
       box.setAttribute('data-keyboard', '');
       box.style.setProperty('--_over', `${view.offsetTop}px`);
       box.style.setProperty('--_seen', `${view.height}px`);
     }
-    if (Math.max(keyboard, was) >= LEAST) arrive(box);
-    if (keyboard >= LEAST && keyboard > was) show(field!, box);
-    was = keyboard;
+    if (box.style.cssText === stood) return;
+    // it stands there at once, for what is measured next: under reduced motion ui.css gives every element a transition of
+    // 1 ms, of its edges and heights too. What ran before, its opening or a fold in it, runs on
+    for (const t of transitions(box)) if (!running.includes(t)) t.finish();
+    if (rose) show(field!, box);
+    document.dispatchEvent(new Event(MOVED));
   };
   const moved = () => (box.isConnected ? place() : end());
   // the focus comes back while the keyboard is up, as when a layer over this one closes: the viewport tells nothing
@@ -69,17 +81,8 @@ export function aboveKeyboard(box: HTMLElement): () => void {
   return end;
 }
 
-/** The layer stands where it goes at once: what is measured next, here and by beside-opener.ts, is measured there. Under
-    reduced motion ui.css gives every element a transition of 1 ms, so its edges and heights would still be the old ones.
-    The opening is left to run. */
-function arrive(box: HTMLElement) {
-  for (const a of box.getAnimations({ subtree: true }))
-    if (
-      a instanceof CSSTransition &&
-      /^(top|bottom|((min|max)-)?height)$/.test(a.transitionProperty)
-    )
-      a.finish();
-}
+const transitions = (box: HTMLElement) =>
+  box.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition);
 
 /** What is left between the field and an edge, in px: its focus band is seen too. */
 const ROOM = 8;
