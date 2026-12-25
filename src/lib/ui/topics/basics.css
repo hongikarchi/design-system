@@ -539,7 +539,8 @@
    from negative to huge where the row gets narrower than the tiles need. A number (2, 3, 4) fixes the tiles per row.
    Type=Strip: one hairline box parted by hairlines, for the figures of one opened thing; the tiles in it have no
    frame of their own (written Frame=None; the strip removes a frame left on). The box cuts off what reaches over
-   its edge, so a column that runs long could squeeze it: it keeps its own height there. */
+   its edge, so a column that runs long could squeeze it: it keeps its own height there. In a strip a name runs to two
+   lines and is cut there, and the figures of a row stay on one line. */
 .ui-stat-row {
   --_n: 4;
   --_gap: var(--space-3);
@@ -609,6 +610,46 @@
   border: 0;
   border-radius: 0;
   outline: var(--line-hair) solid var(--color-line);
+}
+.ui-stat-row[data-type='strip'] .ui-stat-tile__label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* each figure stands at the foot of its tile. What is under it takes one line each (the change, the time; a time too
+   long is cut as a period word is): one line in the strip, or two once a tile has both, and a tile with fewer keeps the
+   room of what it lacks */
+.ui-stat-row[data-type='strip'] > .ui-stat-tile {
+  --_pad: 0.875rem;
+  /* a change or a time, with the room over it */
+  --_foot: calc(var(--type-small) * 1.35 + 0.625rem);
+}
+.ui-stat-row[data-type='strip'] > .ui-stat-tile[data-size='s'] {
+  --_pad: var(--space-2);
+  --_foot: calc(var(--type-small) * 1.35 + 0.125rem);
+}
+.ui-stat-row[data-type='strip'] .ui-stat-tile__value {
+  align-items: last baseline; /* beside a unit on two lines too */
+  margin-top: auto;
+}
+.ui-stat-row[data-type='strip'] .ui-stat-tile__time {
+  margin-top: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ui-stat-row[data-type='strip']:has(.ui-stat-tile__delta, .ui-stat-tile__time)
+  > .ui-stat-tile:not(:has(.ui-stat-tile__delta, .ui-stat-tile__time)),
+.ui-stat-row[data-type='strip']:has(.ui-stat-tile__delta ~ .ui-stat-tile__time)
+  > .ui-stat-tile:not(:has(.ui-stat-tile__time)) {
+  padding-bottom: calc(var(--_pad) + var(--_foot));
+}
+.ui-stat-row[data-type='strip']:has(.ui-stat-tile__delta ~ .ui-stat-tile__time)
+  > .ui-stat-tile:not(:has(.ui-stat-tile__delta))
+  .ui-stat-tile__value {
+  margin-bottom: var(--_foot);
 }
 
 /* ===== list · 리스트 =====

@@ -19,6 +19,7 @@
 // A horizontal card's title ends before what ends the card, a button or an icon alone, and an icon alone stands in the
 // middle of its height; with title-lines=all a long title is not cut. A button of the project's own under the title's
 // link, with `all: unset`, is pressed itself, in a card and in a product card.
+// The figures of a strip of stat tiles stand on one line, whatever the lines of their names and what is under them.
 //   node scripts/check/banner-list.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -437,6 +438,35 @@ await ok(
       product: 'pressed',
     }),
   `card: what ends it, its title, and a project's own button in it: ${JSON.stringify(ends)}`,
+);
+
+const strips = await pg.evaluate<string[]>(`(() => {
+  const tile = (label, delta, time) => {
+    const box = document.createElement('div');
+    box.innerHTML = UI.items.get('stat-tile').render({ size: 's', delta: delta ? 'up' : 'none', frame: 'none' });
+    box.querySelector('.ui-stat-tile__label').textContent = label;
+    const foot = box.querySelector('.ui-stat-tile__time');
+    if (time) foot.textContent = time;
+    else foot.remove();
+    return box.innerHTML;
+  };
+  const long = '구조 검토에서 고칠 도면', short = '남은 날', time = '오늘 오전 9시에 센 값과 견줌';
+  const rows = {
+    names: [tile(long), tile(short), tile(short)],
+    'a change, a time, neither': [tile(long, true), tile(short, false, time), tile(short)],
+    'both, one, neither': [tile(short, true, time), tile(long, false, time), tile(short)],
+    'one line': [tile(short, true), tile(short, false, '12.18까지'), tile(short)],
+  };
+  return Object.entries(rows).map(([name, tiles]) => {
+    put('<div style="width: 22.5rem"><div class="ui-stat-row" data-type="strip" data-columns="auto">' + tiles.join('') + '</div></div>');
+    const of = (part) => [...document.querySelectorAll('.ui-stat-tile__' + part)];
+    const low = of('figure').map((el) => at(el).bottom), cut = of('label').filter((el) => el.scrollHeight > el.clientHeight + 1);
+    return name + ': ' + (Math.max(...low) - Math.min(...low) < 0.5 ? 'on one line' : low.join(' ')) + (cut.length ? ', a name is cut' : '');
+  });
+})()`);
+await ok(
+  strips.every((s) => s.endsWith(': on one line')),
+  `stat-row, a strip at 360: ${strips.join('; ')}`,
 );
 
 await b.close();

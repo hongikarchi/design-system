@@ -1561,6 +1561,8 @@
 				tokens: [
 					"color/surface",
 					"color/line",
+					"type/small",
+					"space/2",
 					"space/3",
 					"radius/m",
 					"line/hair"
