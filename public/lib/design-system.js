@@ -516,12 +516,21 @@
 		setTimeout(end, 260);
 	};
 	holdSecondPress();
+	var onBackdrop = (e) => {
+		if (!e.target.matches?.("dialog.ui-layer")) return false;
+		const { left, right, top, bottom } = e.target.getBoundingClientRect();
+		return e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom;
+	};
+	var begun = false;
+	on$33(document, "pointerdown", (e) => begun = onBackdrop(e), true);
 	on$33(document, "click", (e) => {
 		const opener = e.target.closest("[data-open]");
 		if (opener) UI.open($$32(opener.dataset.open));
 		const closer = e.target.closest("[data-close]");
 		if (closer) UI.close(closer.closest("dialog"));
-		if (e.target.matches && e.target.matches("dialog.ui-layer") && e.target.dataset.strict !== "true") UI.close(e.target);
+		if (e.isTrusted ? begun && onBackdrop(e) : e.target.matches?.("dialog.ui-layer")) {
+			if (e.target.dataset.strict !== "true") UI.close(e.target);
+		}
 		const t = e.target.closest("[data-toast]");
 		if (t) UI.toast(t.dataset.toast, { type: t.dataset.toastType });
 		const s = e.target.closest("[data-snackbar]");

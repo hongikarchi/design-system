@@ -23,7 +23,7 @@
 //     With a form around the body and the foot only the body scrolls (#433)
 //   the same four, under a real finger: the second press of a double press on what closes one does not reach the page
 //     under it, also when the answer closes it a moment later; every other place reacts at once, and so does the same one
-//     a moment later or after Escape (#461).
+//     a moment later or after Escape (#461). A mouse press closes one only when it begins and ends on the backdrop (#463)
 //   node scripts/check/overlays.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -1112,7 +1112,7 @@ for (const first of [true, false]) {
   await see();
 }
 
-/* a layer over a page, 390 x 844, under a finger */
+/* a layer over a page, 390 x 844, under a finger or a mouse */
 const touchFile = await bundled(touchApp);
 const overPage = async (hasTouch: boolean) => {
   const context = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch });
@@ -1198,6 +1198,51 @@ for (const name of await finger.page.evaluate<string[]>('names')) {
   await until(closed);
   await tap([x + 5, y + 5]);
   await ok((await finger.reached()) !== '', `${name}, closed by Escape: that place reacts at once`);
+}
+
+/* where a press of the mouse begins and ends (#463) */
+const mouse = await overPage(false);
+for (const name of await mouse.page.evaluate<string[]>('names')) {
+  const drag = async (from: string, to: string) => {
+    await mouse.show(name);
+    const [layer, words, foot] = [
+      await mouse.box('.ui-layer'),
+      await mouse.box('[data-words]'),
+      await mouse.box('[class$=__foot]'),
+    ];
+    const places: Record<string, [number, number]> = {
+      words: [words.x + 10, words.y + words.height / 2],
+      foot: [foot.x + 3, foot.y + foot.height - 3],
+      margin: [layer.x + 3, layer.y + layer.height - 3],
+      backdrop: [5, 5],
+    };
+    await mouse.page.mouse.move(...places[from]!);
+    await mouse.page.mouse.down();
+    await mouse.page.mouse.move(...places[to]!, { steps: 3 });
+    await mouse.page.mouse.up();
+    await settled(mouse.page);
+    // an HTML one is seen a while after it was told to close
+    return mouse.page.evaluate<boolean>(
+      "isOpen() && !document.querySelector('#layer .is-closing')",
+    );
+  };
+  for (const [from, to] of [
+    ['words', 'foot'],
+    ['words', 'backdrop'],
+    ['backdrop', 'words'],
+    ['margin', 'margin'],
+  ] as const)
+    await ok(await drag(from, to), `${name}: a press from its ${from} to its ${to} leaves it open`);
+  const strict = name === 'React alert dialog';
+  await drag('backdrop', 'backdrop');
+  await ok(
+    async () => (await mouse.open()) === strict, // it may still be on its way out
+    `${name}: a press on its backdrop ${strict ? 'does not close' : 'closes'} it`,
+  );
+  if (name.startsWith('React')) continue;
+  await mouse.show(name);
+  await mouse.page.evaluate("document.querySelector('#layer dialog').click()");
+  await ok(async () => !(await mouse.open()), `${name}: so does a click() by code`);
 }
 
 await b.close();
