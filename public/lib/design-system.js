@@ -314,6 +314,9 @@
 	var windowHeight = () => Math.max(window.innerHeight, document.documentElement.clientHeight);
 	/** Zoomed in with two fingers: what is seen is a piece that moves about, and says nothing of a keyboard. */
 	var zoomed = (view) => document.documentElement.clientWidth > view.width + 1;
+	var LAYER = ".ui-layer, dialog";
+	/** A field whose answers stand under it: they are seen together. */
+	var WRITING = ".ui-comment-box";
 	/** Told by the document when the keyboard has moved a layer: what stands beside something in it goes along
 	(beside-opener.ts). */
 	var MOVED = "ui-keyboard";
@@ -321,7 +324,7 @@
 		const view = window.visualViewport;
 		return !!view && !zoomed(view) && windowHeight() - view.height >= LEAST$1;
 	}
-	/** Once per opened layer, after the focus has moved in. Returns what ends it. */
+	/** Once per opened layer, after the focus has moved in, or once for a frame. Returns what ends it. */
 	function aboveKeyboard(box) {
 		const view = window.visualViewport;
 		if (!view) return () => {};
@@ -331,9 +334,11 @@
 			box.style.removeProperty("--_over");
 			box.style.removeProperty("--_seen");
 		};
-		/** The field typed in, if it is in the layer. A pressed button sends the keyboard away: no more room is kept for it. */
+		/** The field typed in, if it is in the layer. A pressed button sends the keyboard away: no more room is kept for it.
+		One in a dialog that is written in the frame is the dialog's. */
 		const typed = () => {
 			const field = document.activeElement;
+			if (!box.matches(LAYER) && box.contains(field.closest(LAYER))) return null;
 			return box.contains(field) && field !== box && !field.matches("a, button") ? field : null;
 		};
 		const place = () => {
@@ -353,31 +358,39 @@
 			}
 			if (box.style.cssText === stood) return;
 			for (const t of transitions$1(box)) if (!running.includes(t)) t.finish();
-			if (rose) show$1(field, box);
+			if (rose) show$1(field.closest(WRITING) ?? field, box);
 			document.dispatchEvent(new Event(MOVED));
 		};
 		const moved = () => box.isConnected ? place() : end();
 		const back = () => typed() && place();
+		const grown = () => {
+			const writing = was < LEAST$1 ? null : typed()?.closest(WRITING);
+			if (writing) show$1(writing, box, true);
+		};
 		const end = () => {
 			view.removeEventListener("resize", moved);
 			view.removeEventListener("scroll", moved);
 			box.removeEventListener("focusin", back);
+			box.removeEventListener("input", grown);
 			rest();
 		};
 		view.addEventListener("resize", moved);
 		view.addEventListener("scroll", moved);
 		box.addEventListener("focusin", back);
+		box.addEventListener("input", grown);
 		place();
 		return end;
 	}
 	var transitions$1 = (box) => box.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition);
 	/** What is left between the field and an edge, in px: its focus band is seen too. */
 	var ROOM = 8;
-	/** Scrolls what scrolls in the layer until the field is seen, and nothing outside it, as scrollIntoView would. */
-	function show$1(field, box) {
+	/** Scrolls what scrolls in the layer until the field is seen, and nothing outside it, as scrollIntoView would. `whole`:
+	not where the field is higher than the room, which would take the line typed in out of sight. */
+	function show$1(field, box, whole = false) {
 		for (let el = field.parentElement; el && box.contains(el); el = el.parentElement) {
 			const [it, room] = [field.getBoundingClientRect(), el.getBoundingClientRect()];
 			const under = Math.max(it.bottom + ROOM - room.bottom, 0);
+			if (whole && it.height + 16 > room.height) continue;
 			el.scrollTop += Math.min(it.top - ROOM - room.top, under);
 		}
 	}
@@ -10256,7 +10269,7 @@
 		const { "skip-link": skipLink, "full-bleed": fullBleed, ...v } = p;
 		const skip = skipLink === "true";
 		const screen = skip ? UI.uid("screen") : "";
-		const parts = [skip ? "app-frame" : "", live ? "navigation-frame" : ""].filter(Boolean).join(" ");
+		const parts = ["app-frame", live ? "navigation-frame" : ""].filter(Boolean).join(" ");
 		return `<div ${attrs$20("app-frame", v)}${fullBleed === "true" ? " data-full-bleed=\"true\"" : ""}${skip ? " data-skip-link=\"true\"" : ""} data-static${parts ? ` data-ui="${parts}"` : ""}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ""}${p.rail === "true" ? `<div class="ui-app-frame__rail">${tabBar({
 			labels: "false",
 			badge: "false",
@@ -11376,11 +11389,14 @@
 			el.dataset.scrolled = String(box.scrollTop > 0);
 		});
 	});
-	UI.part("app-frame", (el) => on$22(el, "click", (e) => {
-		if (!e.target.closest(".ui-app-frame__skip")) return;
-		e.preventDefault();
-		$$21(".ui-app-frame__screen", el)?.focus();
-	}));
+	UI.part("app-frame", (el) => {
+		aboveKeyboard(el);
+		on$22(el, "click", (e) => {
+			if (!e.target.closest(".ui-app-frame__skip")) return;
+			e.preventDefault();
+			$$21(".ui-app-frame__screen", el)?.focus();
+		});
+	});
 	UI.part("navigation-frame", (el) => on$22(el, "click", (e) => {
 		const b = e.target.closest(".ui-opt, .ui-tab-bar__item");
 		if (b) $$21(".ui-app-frame__top b", el).textContent = b.textContent.trim() || b.getAttribute("aria-label");

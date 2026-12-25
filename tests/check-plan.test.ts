@@ -44,7 +44,7 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
 });
 
 test('a component asks for the checks whose pages hold it', () => {
-  expect(runs('src/components/comment-box/CommentBox.tsx')).toEqual([check]);
+  expect(runs('src/components/comment-item/CommentItem.tsx')).toEqual([check]);
   expect(runs('src/components/button/Button.tsx')).toEqual([check, ...SCREENS, OVERLAYS, BANNERS]);
   expect(runs('src/components/button/Button.test.tsx')).toEqual([check]);
 });

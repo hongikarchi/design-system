@@ -26,7 +26,8 @@ export interface ModalProps extends HTMLAttributes<HTMLDivElement> {
   onClose?: () => void;
   /** The title, in the head beside the close button. */
   header?: ReactNode;
-  /** The answers, usually a secondary and a primary `Button`, at the right of the foot. */
+  /** The answers, usually a secondary and a primary `Button`, at the right of the foot. To send them with the body as
+      one form, put the `<form>` around the Modal. */
   footer?: ReactNode;
   /** The body. */
   children?: ReactNode;

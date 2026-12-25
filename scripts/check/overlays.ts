@@ -20,7 +20,10 @@
 //   bottom-sheet, drawer, modal and alert-dialog, as components and as plain HTML: while a phone's keyboard is up they stand in what
 //     is still seen, with their foot and the field typed in; two fingers, a hardware keyboard and a page's own code for
 //     it do not move them, closed they listen to nothing (#432). The keyboard is played: a computer's browser has none.
-//     With a form around the body and the foot only the body scrolls (#433)
+//     With a form around the body and the foot only the body scrolls (#433), in a large modal too (#445)
+//   app-frame, as a component and as plain HTML: while the keyboard is up it is as high as what is seen, so the foot of a
+//     detail panel, and a comment box at the screen's end with its button, also as it grows, stand over the keyboard; a
+//     field of a sheet written in the frame moves the sheet alone (#445). drawer: no higher than a phone's bars leave (#445)
 //   bottom-sheet, drawer and modal: after a save that is refused, at once or a moment later, the first refused field is
 //     seen with its label and its message, with the keyboard up too; a page that scrolls or moves the focus by itself,
 //     and a person who has gone on, are not moved a second time (#458)
@@ -224,13 +227,18 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import './src/tokens/tokens.css';
 import { AlertDialog } from './src/components/alert-dialog/AlertDialog';
+import { AppFrame } from './src/components/app-frame/AppFrame';
 import { BottomSheet } from './src/components/bottom-sheet/BottomSheet';
 import { Button } from './src/components/button/Button';
+import { CommentBox } from './src/components/comment-box/CommentBox';
+import { DetailPanel } from './src/components/detail-panel/DetailPanel';
 import { Modal } from './src/components/modal/Modal';
 import { Popover, PopoverAnchor } from './src/components/popover/Popover';
 import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/behaviours';
+import './src/lib/ui/topics/content';
 import './src/lib/ui/topics/form.css';
+import './src/lib/ui/topics/navigation';
 import './src/lib/ui/topics/navigation.css';
 
 const view = Object.assign(new EventTarget(), { width: innerWidth, height: innerHeight, offsetTop: 0, scale: 1, held: 0 });
@@ -266,6 +274,7 @@ const scenes = {
     <div className="ui-bottom-sheet__foot">{answers}</div></form>),
   'React sheet, one column': sheet('content', undefined, <div>{fields}<div>{answers}</div></div>),
   'React modal': (p) => <Modal header="새 도면" footer={answers} {...p}>{fields[0]}</Modal>,
+  'React modal l, a form around it': (p) => <form><Modal size="l" header="새 도면" footer={answers} {...p}>{fields}</Modal></form>,
   'React alert dialog': (p) => <AlertDialog title="새 도면" actions={answers} {...p}><input className="ui-input" /></AlertDialog>,
 };
 const others = {
@@ -273,6 +282,17 @@ const others = {
   'React modal, long': (p) => <Modal header="새 도면" footer={answers} {...p}>{fields}</Modal>,
   'React modal l, long': (p) => <Modal size="l" header="새 도면" footer={answers} {...p}>{fields}</Modal>,
 };
+/* a phone's screen in the app frame */
+const framed = (children) => () => <AppFrame form="phone" topBar={<b>도면</b>} tabBar={<b>탭</b>}>{children}</AppFrame>;
+const line = <><input className="ui-input" /><Button size="s">보내기</Button></>;
+const rows = n.map((i) => <p key={i}>{'줄 ' + i}</p>);
+const send = () => { window.saved = true; };
+Object.assign(others, {
+  'React frame, a panel that is written in': framed(<DetailPanel actions={answers}>{fields}</DetailPanel>),
+  'React frame, a panel with a writing line': framed(<DetailPanel actions={answers} write={line}>{rows}</DetailPanel>),
+  'React frame, a comment box at the end': framed(<>{rows}<CommentBox onSend={send} /></>),
+  'React frame, a sheet in it': framed(<>{rows}<BottomSheet open type="content" title="새 도면" footer={answers}>{fields}</BottomSheet></>),
+});
 let root;
 function Scene({ of: Part }) {
   const [open, setOpen] = useState(true);
@@ -289,11 +309,16 @@ const top = '<span class="ui-bottom-sheet__handle"></span><p class="ui-bottom-sh
 const form = (html) => '<form>' + html + '</form>';
 const alertLine = '<p role="alert" style="flex: 1 0 100%"></p>';
 const failed = '<p role="alert">저장하지 못했습니다</p>';
+const large = 'data-size="l" role="dialog"', inModal = part('ui-modal');
+const modalHead = '<header class="ui-modal__head"><h2>새 도면</h2></header>';
 const pages = {
   'sheet': ['ui-bottom-sheet', top + inSheet('')],
   'sheet, form': ['ui-bottom-sheet', top + form(inSheet(''))],
   'sheet, form, parts of the drawer': ['ui-bottom-sheet', form(head + inDrawer(alertLine, 'fieldset'))],
   'sheet, form, an alert line, two fieldsets': ['ui-bottom-sheet', form(head + failed + '<fieldset><input class="ui-input"></fieldset>' + inDrawer('', 'fieldset'))],
+  'modal l': ['ui-modal', modalHead + inModal(''), large],
+  'modal l, form': ['ui-modal', modalHead + form(inModal('')), large],
+  'modal l, form around all': ['ui-modal', form(modalHead + failed + inModal(alertLine, 'fieldset')), large],
   'alert dialog': ['ui-alert-dialog', '<h2>새 도면</h2><input class="ui-input"><div class="ui-alert-dialog__foot">' + buttons + '</div>'],
   'drawer': ['ui-drawer', head + inDrawer('')],
   'drawer, form': ['ui-drawer', head + form(inDrawer(''))],
@@ -301,6 +326,19 @@ const pages = {
   'sheet, a page that moves it itself': ['own ui-bottom-sheet', form(head + inDrawer('', 'fieldset'))],
   'drawer, a page that moves it itself': ['own ui-drawer', form(head + inDrawer('', 'fieldset'))],
 };
+const framePage = (screen) => '<div class="ui-app-frame" data-form="phone" data-ui="app-frame"><header class="ui-app-frame__top"><b>도면</b></header>' +
+  '<main class="ui-app-frame__screen">' + screen + '</main><div class="ui-app-frame__tab-bar"><b>탭</b></div></div>';
+const panelPage = (body, write) => framePage('<section class="ui-detail-panel" data-foot="pinned"><div class="ui-detail-panel__body">' + body +
+  '</div><footer class="ui-detail-panel__foot">' + write + '<div class="ui-detail-panel__actions">' + buttons + '</div></footer></section>');
+const lines = n.map((i) => '<p>줄 ' + i + '</p>').join('');
+const framePages = {
+  'frame, a panel that is written in': panelPage(inputs, ''),
+  'frame, a panel with a writing line': panelPage(lines, '<form class="ui-detail-panel__write"><input class="ui-input"><button class="ui-button" data-size="s">보내기</button></form>'),
+  'frame, a comment box at the end': framePage(lines + '<div class="ui-comment-box" data-state="rest" data-ui="comment-box"><textarea rows="1"></textarea><span aria-live="polite"></span>' +
+    '<div class="ui-comment-box__foot"><span class="ui-comment-box__answers"><button type="button" class="ui-button" data-variant="primary" data-size="s" onclick="saved = true">보내기</button></span></div></div>'),
+  'frame, a sheet in it': framePage(lines + '<dialog class="ui-layer ui-bottom-sheet">' + top + inSheet('') + '</dialog>'),
+};
+window.framed = [...Object.keys(others).filter((name) => name.includes('frame')), ...Object.keys(framePages)];
 // what a page did about the keyboard before the part did: with both, the layer is not moved twice
 document.head.append(Object.assign(document.createElement('style'), { textContent: \`
   dialog.own.ui-bottom-sheet { inset: calc(var(--top, 0px) + var(--height, 100dvh)) 0 auto; translate: 0 -100%; max-height: calc(var(--height, 100dvh) - var(--space-5)); }
@@ -323,12 +361,13 @@ window.show = (name) => {
     window.gone = () => root.unmount();
     return;
   }
-  const [kind, html] = pages[name];
-  host.innerHTML = '<dialog class="ui-layer ' + kind + '" data-side="right" aria-label="새 도면">' + html + '</dialog>';
-  const dialog = host.firstChild;
+  const [kind, html, more = ''] = pages[name] ?? [];
+  host.innerHTML = framePages[name] ?? '<dialog class="ui-layer ' + kind + '" data-side="right" ' + more + ' aria-label="새 도면">' + html + '</dialog>';
+  UI.init(host);
+  const dialog = host.querySelector('dialog');
   window.shut = () => UI.close(dialog);
   window.gone = () => (host.innerHTML = '');
-  UI.open(dialog);
+  if (dialog) UI.open(dialog);
 };`;
 
 /* a page under each layer, which tells in `reached` what a press gets to there: the tabs at its foot under the foot of a
@@ -984,9 +1023,11 @@ const layer = () =>
     const { top, bottom } = document.querySelector('.ui-layer').getBoundingClientRect();
     return { top, bottom };
   })()`);
-const seen = (css: string) => () =>
-  phone.evaluate<boolean>(`(() => {
-    const el = document.querySelector('.ui-layer ${css}'), r = el.getBoundingClientRect(), v = visualViewport;
+const seen =
+  (css: string, around = '.ui-layer') =>
+  () =>
+    phone.evaluate<boolean>(`(() => {
+    const el = document.querySelector('${around} ${css}'), r = el.getBoundingClientRect(), v = visualViewport;
     const hit = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
     return el.contains(hit) && r.top >= v.offsetTop && r.bottom <= v.offsetTop + v.height;
   })()`);
@@ -1074,6 +1115,65 @@ for (const id of await phone.evaluate<string[]>('layers')) {
   await phone.evaluate('gone()');
   await see();
   await ok(() => phone.evaluate('!visualViewport.held'), `${id}: taken off the page, neither`);
+}
+// a computer's browser has no bars that come and go, so only the rule can be asked
+await ok(
+  () =>
+    phone.evaluate(`[...document.styleSheets].flatMap((s) => [...s.cssRules])
+      .some((r) => r.selectorText === 'dialog.ui-drawer' && r.style.height === '100dvh')`),
+  "drawer: no higher than what a phone's bars leave (#445)",
+);
+
+/* the app frame: what stands at its foot, over the keyboard (#445) */
+for (const id of await phone.evaluate<string[]>('framed')) {
+  const [sheet, comment] = [id.includes('sheet'), id.includes('comment')];
+  await phone.evaluate(`show(${JSON.stringify(id)})`);
+  await settled(phone);
+  const frame = () =>
+    phone.evaluate<string>(
+      "JSON.stringify(document.querySelector('.ui-app-frame').getBoundingClientRect())",
+    );
+  const rest = await frame();
+  const field = sheet ? '.ui-layer input' : comment ? 'textarea' : 'input';
+  const last = comment ? '.ui-comment-box__answers .ui-button:last-child' : '[data-save]';
+  const here = (css: string) => seen(css, '.ui-app-frame');
+  await phone.evaluate(`[...document.querySelectorAll('.ui-app-frame ${field}')].at(-1).focus()`);
+  await see({ ...up, offsetTop: 200 });
+  await ok(here(`${field}:focus`), `${id}: the keyboard up, the field is seen (#445)`);
+  await ok(here(last), `${id}: and the last button`);
+  if (sheet) {
+    await ok(async () => (await frame()) === rest, `${id}: the frame behind the sheet stays`);
+    await phone.evaluate('gone()');
+    await see();
+    continue;
+  }
+  await ok(async () => {
+    const { top, bottom } = JSON.parse(await frame());
+    return top === 200 && bottom === 620;
+  }, `${id}: the frame stands in what is seen`);
+  await ok(async () => !(await here('.ui-app-frame__tab-bar b')()), `${id}: without the tab bar`);
+  if (comment) {
+    await phone.keyboard.type('하나\n둘\n셋\n넷\n다섯\n여섯');
+    await ok(here(last), `${id}: six lines on, the button is still seen`);
+    await ok(here(`${field}:focus`), `${id}: with all six`);
+  } else {
+    await see({ height: 150 });
+    await ok(here(`${field}:focus`), `${id}: the phone on its side, the field is still seen`);
+    await phone.evaluate("document.querySelector('.ui-app-frame__screen').scrollTop = 9999");
+    await ok(here(last), `${id}: and the last button, scrolled to`);
+    await see(up);
+  }
+  await phone.locator(`.ui-app-frame ${last}`).click();
+  await ok(() => phone.evaluate('saved'), `${id}: it is pressed over the keyboard`);
+  await see();
+  await ok(async () => (await frame()) === rest, `${id}: the keyboard gone, it is back`);
+  await phone.evaluate('gone()');
+  await see(up);
+  await see();
+  await ok(
+    () => phone.evaluate('!visualViewport.held'),
+    `${id}: taken off the page, nothing listens`,
+  );
 }
 await phone.evaluate(`document.querySelector('#app').innerHTML =
   '<div popover class="ui-layer ui-bottom-sheet"><footer class="ui-bottom-sheet__foot">저장</footer></div>'`);
