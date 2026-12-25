@@ -125,7 +125,7 @@ export function Select({
     const all = items();
     (all.find((o) => o.getAttribute('aria-selected') === 'true') ?? all[0])?.focus();
     const outside = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen('false');
+      if (!e.composedPath().includes(root.current!)) setOpen('false'); // in a shadow root the target is its host
     };
     document.addEventListener('pointerdown', outside, true);
     const endEscape = escapeOutside(list.current!, (back) => setOpen('false', back));

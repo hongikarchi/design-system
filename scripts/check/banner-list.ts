@@ -12,6 +12,8 @@
 //     control and the export menu of a plain page. A field that has the focus keeps it. A panel in the popover closes
 //     before it, a field in it may keep the key, and a dialog that has the focus closes before a panel, in it or not.
 //     A panel hidden or taken out without being closed takes no key, and while a syllable is composed nothing closes
+//   the same and the autocomplete, in a shadow root: a press in the open panel leaves it open, one beside it closes it;
+//     with that root in a <dialog> or a popover, Escape in the field beside it closes the panel alone (#479)
 //   bottom-sheet, drawer: opened inside a split view in a low window, the foot stays inside and only the body scrolls:
 //     the least width of a pane is not their body's least height (#452)
 //   number-field: with no script, the digits stop before a unit of several letters that is given 1em a letter (#431)
@@ -107,6 +109,19 @@ window.nested = (part, html, shadow) => {
   root = createRoot(host);
   flushSync(() => root.render(<><Pop><input id="own" aria-label="이름" onKeyDown={(e) => part === 'field' && e.preventDefault()} />
     <span id="inner">{openers[part]}</span></Pop><input id="next" aria-label="다음" /></>));
+};
+/* a dialog or a popover of the page that holds a shadow root with one of them in it */
+window.rooted = (part, box, html) => {
+  put((box === 'popover' ? plain(box, '<div id="inner"></div>') : '<dialog><div id="inner"></div></dialog>') + '<input id="out" aria-label="밖">');
+  UI.init(document.querySelector('#app'));
+  document.querySelector('dialog')?.showModal();
+  const host = document.querySelector('#inner').attachShadow({ mode: 'open' }), next = <input id="next" aria-label="다음" />;
+  if (html) {
+    host.innerHTML = plain(part) + renderToStaticMarkup(next);
+    return UI.init(host);
+  }
+  root = createRoot(host);
+  flushSync(() => root.render(<>{openers[part]}{next}</>));
 };
 /* Escape as the browser tells it while a syllable is composed: Chrome's way and Safari's; whether it was left to the browser */
 window.composing = (css) => [{ isComposing: true }, { keyCode: 229 }].map((how) =>
@@ -457,6 +472,56 @@ for (const [name, html] of [
     }
   }
 }
+for (const [name, , html] of PANELS) {
+  const part = `${name}${html ? ', plain page,' : ''} in a shadow root`;
+  await pg.evaluate(`nested('${name}', ${html}, true)`);
+  await open('[aria-haspopup]');
+  await open('#inner [aria-haspopup]');
+  await pg.locator('#inner .ui-float').locator('button, input, [tabindex]').first().hover();
+  await pg.mouse.down();
+  await settled(pg);
+  await ok(
+    async () => (await shown('.ui-float')) === 2,
+    `${part}: a press in it leaves it open, and the popover around it (#479)`,
+  );
+  await pg.mouse.up();
+  await pg.locator('#next').click();
+  await ok(async () => (await shown('.ui-float')) === 0, `${part}: a press beside it closes both`);
+  for (const [box, at] of [
+    ['<dialog>', '#next'],
+    ['popover', '#next'],
+    ['popover', '#out'],
+  ] as const) {
+    const where = `${part} in a ${box}, the focus in ${at}`;
+    await pg.evaluate(`rooted('${name}', '${box}', ${html})`);
+    if (box === 'popover') await open('[aria-haspopup]');
+    await open('#inner [aria-haspopup]');
+    await pg.locator(at).focus();
+    await pg.keyboard.press('Escape');
+    await ok(
+      async () => (await shown('#inner .ui-float')) === 0 && (await shown('#next')) === 1,
+      `${where}: Escape closes it alone (#479)`,
+    );
+    await pg.keyboard.press('Escape');
+    await ok(async () => (await shown('#next')) === 0, `${where}: the next the ${box}`);
+  }
+}
+await pg.evaluate("rooted('autocomplete', '<dialog>', true)");
+await pg.locator('#inner [role=combobox]').click();
+await pg.locator('#inner [role=option]').first().hover();
+await pg.mouse.down();
+await settled(pg);
+await ok(
+  async () => (await shown('#inner [role=listbox]')) === 1,
+  'autocomplete, plain page, in a shadow root: a press in its list leaves it open (#479)',
+);
+await pg.mouse.up();
+await pg.locator('#inner [role=combobox]').click();
+await pg.locator('#next').click();
+await ok(
+  async () => (await shown('#inner [role=listbox]')) === 0,
+  'autocomplete, plain page, in a shadow root: a press beside it closes it',
+);
 await pg.evaluate("nested('field')");
 await open('[aria-haspopup]');
 await pg.locator('#own').focus();

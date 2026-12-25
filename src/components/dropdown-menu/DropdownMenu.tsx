@@ -79,7 +79,7 @@ export function DropdownMenu({
   useEffect(() => {
     if (!open) return;
     const away = (e: Event) => {
-      if (root.current && !root.current.contains(e.target as Node)) set('closed');
+      if (root.current && !e.composedPath().includes(root.current)) set('closed'); // in a shadow root the target is its host
     };
     const scrolled = (e: Event) => {
       if (!beside.current?.stays()) away(e);

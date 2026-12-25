@@ -324,6 +324,11 @@
 	/** The panels that are open. */
 	var open$1 = /* @__PURE__ */ new Set();
 	var seen = (el) => el.checkVisibility?.({ visibilityProperty: true }) ?? el.getClientRects().length > 0;
+	/** Whether `el` holds the panel, also one in a shadow root in it. */
+	var holds = (el, panel) => {
+		const { host } = panel.getRootNode();
+		return el.contains(panel) || !!host && holds(el, host);
+	};
 	/** Once per opened panel: Escape closes it first while the focus is outside it (on what opened it, in a field beside it,
 	nowhere), the innermost first where one stands in another; inside it, its own handler hears the key. Taken on its way
 	down: a dialog around the panel would close on it first. A layer that has the focus and does not hold the panel keeps
@@ -340,13 +345,13 @@
 			if (e.key !== "Escape" || e.defaultPrevented || !seen(panel)) return;
 			const path = e.composedPath();
 			const layer = path.find((el) => el.matches?.(".ui-float, dialog, [role$=\"dialog\"]"));
-			if (layer && !layer.contains(panel)) return;
+			if (layer && !holds(layer, panel)) return;
 			const composing = e.isComposing || e.keyCode === 229;
-			const inner = [...open$1].some((el) => el !== panel && panel.contains(el) && seen(el));
+			const inner = [...open$1].some((el) => el !== panel && holds(panel, el) && seen(el));
 			if (!composing && (inner || path.includes(panel))) return;
 			e.preventDefault();
 			e.stopPropagation();
-			if (!composing) close(document.activeElement === document.body || path[0].contains(panel));
+			if (!composing) close(document.activeElement === document.body || holds(path[0], panel));
 		};
 		open$1.add(panel);
 		document.addEventListener("keydown", escape, true);
@@ -357,7 +362,8 @@
 	function float(trigger, panel, opt = {}) {
 		let endEscape;
 		const outside = (e) => {
-			if (!panel.contains(e.target) && !trigger.contains(e.target)) api.close(false);
+			const path = e.composedPath();
+			if (!path.includes(panel) && !path.includes(trigger)) api.close(false);
 		};
 		const api = {
 			get isOpen() {
@@ -673,14 +679,15 @@
 	function closeLayer(d) {
 		if (!d || !d.open || d.classList.contains("is-closing")) return;
 		d.classList.add("is-closing");
-		const end = () => {
+		const end = (by) => {
 			if (closing$1.get(d) !== end) return;
 			closing$1.delete(d);
 			$$$31(".ui-toast-region, .ui-snackbar-region", d).forEach((r) => ($$$31("dialog[open]").filter((x) => x !== d && !x.classList.contains("is-closing")).pop() || document.body).append(r));
 			d.classList.remove("is-closing");
-			d.close();
+			if (!(by instanceof Event)) d.close();
 		};
 		closing$1.set(d, end);
+		on$33(d, "beforetoggle", end, { once: true });
 		Promise.all(d.getAnimations().map((a) => a.finished)).then(end, end);
 		setTimeout(end, 260);
 	}
@@ -4917,7 +4924,7 @@
 			} else input.removeAttribute("aria-activedescendant");
 		};
 		const outside = (e) => {
-			if (!el.contains(e.target)) shut();
+			if (!e.composedPath().includes(el)) shut();
 		};
 		const open = () => {
 			if (!list.hidden) return;

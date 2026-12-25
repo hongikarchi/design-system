@@ -22,7 +22,7 @@ export function openLayer(d: HTMLDialogElement | null | undefined): void {
 export function closeLayer(d: HTMLDialogElement | null | undefined): void {
   if (!d || !d.open || d.classList.contains('is-closing')) return;
   d.classList.add('is-closing');
-  const end = () => {
+  const end = (by?: unknown) => {
     if (closing.get(d) !== end) return; // done, or opened again
     closing.delete(d);
     /* messages that were shown inside this dialog outlive it */
@@ -34,9 +34,10 @@ export function closeLayer(d: HTMLDialogElement | null | undefined): void {
       ).append(r),
     );
     d.classList.remove('is-closing');
-    d.close();
+    if (!(by instanceof Event)) d.close();
   };
   closing.set(d, end);
+  on(d, 'beforetoggle', end, { once: true }); // the page closes it itself, and may open it again at once
   /* its own movement: the end of one inside it is told here too, as an event */
   Promise.all(d.getAnimations().map((a) => a.finished)).then(end, end);
   setTimeout(end, 260); // where no frame is drawn, as in a tab in the background, it does not end

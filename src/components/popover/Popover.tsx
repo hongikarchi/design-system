@@ -82,7 +82,7 @@ export function Popover({
     panel.addEventListener('click', pressFocus);
     const anchor = panel.parentElement ?? panel;
     const outside = (e: PointerEvent) => {
-      if (!anchor.contains(e.target as Node)) close.current?.();
+      if (!e.composedPath().includes(anchor)) close.current?.(); // in a shadow root the target is its host
     };
     /* what is under it moves: a frame that holds the opener (the table's) or the page scrolls, or the window resizes;
        a scroll elsewhere (inside the panel, a log beside it) leaves it open */
