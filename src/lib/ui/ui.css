@@ -314,15 +314,23 @@ svg {
   background: var(--color-scrim);
   animation: ui-fade var(--motion-slow);
 }
+/* closing: a part's own opening rule (dialog.ui-modal[open]) outweighs this one, so it says :where(:not(.is-closing));
+   with more weight here a project's own closing rule would lose. Its keyframes are never those of the opening, played
+   backwards: under the same name the browser goes on with the animation that is over, and nothing moves */
 .ui-layer.is-closing {
   animation: ui-sink var(--motion-fast) ease-in forwards;
 }
 .ui-layer.is-closing::backdrop {
-  animation: ui-fade var(--motion-fast) reverse forwards;
+  animation: ui-fade-out var(--motion-fast) forwards;
 }
 
 @keyframes ui-fade {
   from {
+    opacity: 0;
+  }
+}
+@keyframes ui-fade-out {
+  to {
     opacity: 0;
   }
 }

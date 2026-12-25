@@ -167,7 +167,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [/^src\/lib\/ui\/topics\/index\.ts$/, 'all'],
   [/^src\/lib\/ui\/topics\/[a-z-]+(\.samples)?\.(css|ts)$/, UI],
   [
-    /^src\/lib\/ui\/(parts\.css|topics\/[a-z-]+\.css|select\.ts|behaviours\/[a-z-]+\/[a-z-]+\.ts)$/,
+    /^src\/lib\/ui\/(parts\.css|topics\/[a-z-]+\.css|(press-focus|select)\.ts|behaviours\/[a-z-]+\/[a-z-]+\.ts)$/,
     ['a page with a look of its own'],
   ],
   [
@@ -187,11 +187,11 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['single-column frame fits the window 1440, 390'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/((content|navigation)\.(css|ts)|(basics|button-states|feedback|form|login)\.css)|(beside-opener|mention|press-focus|react)\.ts)$/,
+    /^src\/lib\/ui\/(topics\/((content|navigation)\.(css|ts)|(basics|button-states|feedback|form|login|onboarding|search)\.css)|(beside-opener|mention|press-focus|react)\.ts)$/,
     ['overlays: focus, top layer'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/((feedback|form|layout|list-views|navigation)\.(css|ts)|(basics|date|indicators|search)\.css)|(beside-opener|days|press-focus|react|select|sticky-head|tabs-row)\.ts)$/,
+    /^src\/lib\/ui\/(topics\/((feedback|form|layout|list-views|navigation)\.(css|ts)|(basics|date|indicators|search|web-nav)\.css)|(beside-opener|days|press-focus|react|select|sticky-head|tabs-row|uncut-list)\.ts)$/,
     ['split view banners, grouped list by keys'],
   ],
   [
@@ -219,7 +219,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ],
   ],
   [
-    /^src\/components\/(app-frame|banner|bottom-sheet|button|color-picker|date-range-picker|grouped-list|inline-calendar|modal|popover|sort-control|split-view|value-swatch)\//,
+    /^src\/components\/(app-frame|banner|bottom-sheet|button|color-picker|date-range-picker|dropdown-menu|grouped-list|inline-calendar|modal|popover|select|sort-control|split-view|value-swatch)\//,
     ['split view banners, grouped list by keys'],
   ],
   [

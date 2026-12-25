@@ -492,8 +492,8 @@
 .ui-modal[data-size='l'] {
   width: calc(2 * var(--screen-aside));
 }
-dialog.ui-modal[open],
-dialog.ui-alert-dialog[open] {
+dialog.ui-modal[open]:where(:not(.is-closing)),
+dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
   animation: ui-rise var(--motion-slow) var(--motion-ease);
 }
 .ui-modal[data-static],
@@ -664,12 +664,17 @@ dialog.ui-bottom-sheet,
   z-index: 50;
   overflow: auto;
 }
-dialog.ui-bottom-sheet[open],
+dialog.ui-bottom-sheet[open]:where(:not(.is-closing)),
 .ui-bottom-sheet:not(dialog, [data-static]) {
   animation: ui-sheet-up var(--motion-slow) var(--motion-ease);
 }
 dialog.ui-bottom-sheet.is-closing {
-  animation: ui-sheet-up var(--motion-fast) ease-in reverse forwards;
+  animation: ui-sheet-down var(--motion-fast) ease-in forwards;
+}
+@keyframes ui-sheet-down {
+  to {
+    transform: translateY(100%);
+  }
 }
 @keyframes ui-sheet-up {
   from {

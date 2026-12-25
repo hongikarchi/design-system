@@ -9,7 +9,7 @@ import { expect, test } from 'vitest';
 // behaviours/<topic>/ and these few, no registry, no sample and no React. Imported, it does nothing: `document` is not
 // there in this test.
 
-const FLOAT = ['dom', 'float'];
+const FLOAT = ['dom', 'float', 'press-focus'];
 
 test.each([
   ['select', 'wireSelect', [...FLOAT, 'uncut-list']],
