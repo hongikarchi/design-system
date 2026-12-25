@@ -186,7 +186,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['overlays: focus, top layer'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/((feedback|form|layout|list-views|navigation)\.(css|ts)|(basics|indicators)\.css)|(beside-opener|press-focus|react|sticky-head|tabs-row)\.ts)$/,
+    /^src\/lib\/ui\/(topics\/((feedback|form|layout|list-views|navigation)\.(css|ts)|(basics|date|indicators|search)\.css)|(beside-opener|days|press-focus|react|sticky-head|tabs-row)\.ts)$/,
     ['split view banners, grouped list by keys'],
   ],
   [
@@ -214,7 +214,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ],
   ],
   [
-    /^src\/components\/(app-frame|banner|button|color-picker|grouped-list|modal|popover|split-view|value-swatch)\//,
+    /^src\/components\/(app-frame|banner|bottom-sheet|button|color-picker|date-range-picker|grouped-list|inline-calendar|modal|popover|sort-control|split-view|value-swatch)\//,
     ['split view banners, grouped list by keys'],
   ],
   [

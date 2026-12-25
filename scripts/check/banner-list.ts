@@ -1,15 +1,17 @@
-// The split view's place for banners, the grouped list, the popover and the colour picker, used with the keys: each as
-// the React component and as the same markup in a plain page, wired by UI.init.
+// The split view's place for banners, the grouped list, and what opens a panel, used with the keys: each as the React
+// component and, where it says so, as the same markup in a plain page, wired by UI.init.
 //   split-view: once every banner in its place is closed, the place takes no room; one shown again brings it back (#386)
 //   grouped-list: going back with Shift+Tab, no row stops under the head that stays, however many lines that has, in the
 //     list's own scroll and in the page's (#389)
 //   popover, color-picker: a control inside pressed with the mouse in a browser that gives it no focus (Safari, played
 //     here in Chrome or Edge), Escape still closes the panel, and only the panel in a modal (#413)
+//   date-range-picker, color-picker, popover, sort-control, in a modal, a bottom sheet and a <dialog>: Escape closes the
+//     open panel alone, the next one what is around it, wherever a press or Tab has left the focus (#455)
 //   node scripts/check/banner-list.ts
 import path from 'node:path';
 import { build } from 'esbuild';
 import { ROOT, launch } from './edge.ts';
-import { checks } from './wait.ts';
+import { checks, settled } from './wait.ts';
 
 const app = `
 import { useState } from 'react';
@@ -19,10 +21,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import './src/tokens/tokens.css';
 import { AppFrame } from './src/components/app-frame/AppFrame';
 import { Banner } from './src/components/banner/Banner';
+import { BottomSheet } from './src/components/bottom-sheet/BottomSheet';
 import { ColorPicker } from './src/components/color-picker/ColorPicker';
+import { DateRangePicker } from './src/components/date-range-picker/DateRangePicker';
 import { GroupedList } from './src/components/grouped-list/GroupedList';
 import { Modal } from './src/components/modal/Modal';
 import { Popover, PopoverAnchor } from './src/components/popover/Popover';
+import { SortControl } from './src/components/sort-control/SortControl';
 import { SplitPane, SplitView } from './src/components/split-view/SplitView';
 import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/topics';
@@ -36,7 +41,7 @@ const groups = (n) => Array.from({ length: n }, (_, g) => ({ id: 'g' + g, title:
 const list = (scroll, n = 2) => scroll === 'own'
   ? <GroupedList groups={groups(n)} style={{ height: 300, overflow: 'auto' }} />
   : <AppFrame style={{ height: 500 }}><GroupedList groups={groups(n)} scroll="page" /></AppFrame>;
-const inside = <><input aria-label="이름" /><button id="in">안</button></>;
+const inside = <><p id="text">글</p><input aria-label="이름" /><button id="in">안</button></>;
 function Pop() {
   const [open, setOpen] = useState(false);
   return <PopoverAnchor><button aria-haspopup="dialog" onClick={() => setOpen(!open)}>열기</button>
@@ -51,7 +56,22 @@ const scenes = {
   one: view(<Note />), 'one pane': view(<Note />, 'one'), two: view(<><Note /><Note type="warn" /></>), words: view('알림'),
   own: list('own'), page: list('page'), more: list('own', 3),
 };
+const openers = { popover: <Pop />, 'color-picker': pick, 'sort-control': <SortControl options={['이름', '날짜']} />,
+  'date-range-picker': <DateRangePicker label="기간" today="2026-12-10" /> };
+function Around({ box, part }) {
+  const [open, setOpen] = useState(true);
+  const how = { open, onClose: () => setOpen(false) };
+  const what = <>{openers[part]}<input id="next" aria-label="다음" /></>;
+  return box === 'modal' ? <Modal {...how}>{what}</Modal>
+    : box === 'bottom sheet' ? <BottomSheet type="content" {...how}>{what}</BottomSheet>
+    : <dialog ref={(el) => el && !el.open && el.showModal()}>{what}</dialog>;
+}
 let root;
+window.around = (part, box) => {
+  root?.unmount();
+  root = createRoot(document.querySelector('#app'));
+  flushSync(() => root.render(<Around part={part} box={box} />));
+};
 window.show = (name, html, again) => {
   const host = document.querySelector('#app');
   if (!again) { root?.unmount(); root = null; host.innerHTML = ''; }
@@ -204,6 +224,49 @@ for (const html of [false, true]) {
     `popover, ${how}: a control that moves the focus out keeps its say`,
   );
 }
+
+/* what opens a panel, in what a person may lose something with: one Escape, one of them */
+const press = (css: string) => pg.locator(css).first().click();
+const left: Record<string, () => Promise<void>> = {
+  'just opened': async () => {},
+  'a control in it pressed': () => press('.ui-inline-calendar__step, #in, .ui-color-picker__hue'),
+  'text or a plane in it pressed': () =>
+    press('.ui-date-range-picker__note, #text, .ui-color-picker__plane'),
+  'the focus in the next field': () => pg.locator('#next').focus(),
+};
+const AROUND = '.ui-modal, .ui-bottom-sheet, dialog';
+for (const [part, ways] of [
+  ['date-range-picker', Object.keys(left)],
+  ['color-picker', Object.keys(left).slice(0, 3)],
+  ['popover', Object.keys(left).slice(0, 3)],
+  ['sort-control', ['just opened']],
+] as const)
+  for (const box of ['modal', 'bottom sheet', '<dialog>'])
+    for (const way of ways) {
+      const what = `${part} in a ${box}, ${way}`;
+      await pg.evaluate(`around('${part}', '${box}')`);
+      await settled(pg); // a panel opened while the sheet still rises stands where the sheet was
+      await pg.locator('[aria-haspopup]').focus();
+      await pg.keyboard.press('Enter');
+      await ok(async () => (await shown('.ui-float')) === 1, `${what}: it is open`);
+      await left[way]!();
+      if (way === 'text or a plane in it pressed')
+        await ok(
+          async () =>
+            (await pg
+              .locator('.ui-float')
+              .first()
+              .evaluate((el) => getComputedStyle(el).outlineStyle)) === 'none',
+          `${what}: no focus ring around the panel`,
+        );
+      await pg.keyboard.press('Escape');
+      await ok(
+        async () => (await shown('.ui-float')) === 0 && (await shown(AROUND)) === 1,
+        `${what}: Escape closes it alone (#455)`,
+      );
+      await pg.keyboard.press('Escape');
+      await ok(async () => (await shown(AROUND)) === 0, `${what}: the next closes the ${box}`);
+    }
 
 await b.close();
 if (errs.length) console.log(`errors: ${JSON.stringify(errs)}`);

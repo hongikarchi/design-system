@@ -2951,10 +2951,17 @@
 		return null;
 	}
 	// src/lib/ui/press-focus.ts
-	/** On a click in a panel: the focus goes to the pressed control, unless it is in the panel or was moved elsewhere. */
+	/** On a click in a panel: the focus goes to the pressed control, or to the panel itself where none was pressed, unless it
+	is in the panel or was moved elsewhere. */
 	function pressFocus(e) {
-		if (!document.activeElement?.contains(e.currentTarget)) return;
-		e.target.closest("a[href], button, input")?.focus({ preventScroll: true });
+		const panel = e.currentTarget;
+		if (!document.activeElement?.contains(panel)) return;
+		const control = e.target.closest("a[href], button, input");
+		if (!control) {
+			panel.tabIndex = -1;
+			panel.style.outline = "none";
+		}
+		(control ?? panel).focus({ preventScroll: true });
 	}
 	// src/lib/ui/uncut-list.ts
 	/** What stays free between the list and the edge of what is seen, in px. */
