@@ -9,11 +9,8 @@ import {
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/feedback.css';
 import { aboveKeyboard } from '../../lib/ui/above-keyboard';
-import { remembersPress, tabGoesRound } from '../../lib/ui/dialog-tab';
+import { FOCUSABLE, keepsKeys, tabGoesRound } from '../../lib/ui/dialog-tab';
 import { cx, dataProps } from '../../lib/ui/react';
-
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /** 다이얼로그 (Alert dialog): asks one short question and waits for the answer. Registry: `alert-dialog` in
     src/lib/ui/topics/feedback.ts. Open is the caller's state: `open` shows it; the answers are the caller's
@@ -52,10 +49,11 @@ export function AlertDialog({
   useEffect(() => {
     if (!open || !box.current) return;
     const back = document.activeElement as HTMLElement | null;
-    remembersPress(box.current);
+    const end = keepsKeys(box.current);
     (box.current.querySelector<HTMLElement>(FOCUSABLE) ?? box.current).focus();
     const down = aboveKeyboard(box.current);
     return () => {
+      end();
       down();
       back?.focus?.();
     };
@@ -68,7 +66,7 @@ export function AlertDialog({
       e.stopPropagation();
       onClose?.();
     } else if (e.key === 'Tab') {
-      tabGoesRound(e, [...e.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)]);
+      tabGoesRound(e.currentTarget, e);
     }
   };
   return (

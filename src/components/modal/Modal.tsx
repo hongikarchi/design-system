@@ -10,11 +10,8 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/feedback.css';
 import { aboveKeyboard } from '../../lib/ui/above-keyboard';
 import { Button } from '../button/Button';
-import { remembersPress, tabGoesRound } from '../../lib/ui/dialog-tab';
+import { FOCUSABLE, keepsKeys, tabGoesRound } from '../../lib/ui/dialog-tab';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
-
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /** 모달 (Modal): holds the screen back for one task. Registry: `modal` in src/lib/ui/topics/feedback.ts.
     Open is the caller's state: `open` shows it, `onClose` is called by the close button, the scrim and Escape.
@@ -50,13 +47,14 @@ export function Modal({
   useEffect(() => {
     if (!open || !box.current) return;
     const back = document.activeElement as HTMLElement | null;
-    remembersPress(box.current);
+    const end = keepsKeys(box.current);
     const first = [...box.current.querySelectorAll<HTMLElement>(FOCUSABLE)].find(
       (el) => !el.closest('.ui-modal__head'),
     );
     (first ?? box.current).focus();
     const down = aboveKeyboard(box.current);
     return () => {
+      end();
       down();
       back?.focus?.();
     };
@@ -69,7 +67,7 @@ export function Modal({
       e.stopPropagation();
       onClose?.();
     } else if (e.key === 'Tab') {
-      tabGoesRound(e, [...e.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)]);
+      tabGoesRound(e.currentTarget, e);
     }
   };
   return (
