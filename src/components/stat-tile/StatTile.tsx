@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import { Children, isValidElement, type HTMLAttributes, type ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
@@ -29,12 +29,21 @@ export interface StatTileProps extends HTMLAttributes<HTMLDivElement> {
   time?: ReactNode;
   /** The words in place of `time` while nothing is counted. */
   emptyLabel?: ReactNode;
-  /** The figure. */
+  /** The figure, given as text: in the strip of a StatRow a number wider than its tile goes on after a comma. One with
+      a space in it breaks only there, and an element is left as it is, so a long one may run over its tile. */
   children?: ReactNode;
 }
 
 /** The sign of each change, as the registry's stat tile draws it. */
 const signs: Record<string, string> = { up: 'arrow-up', down: 'arrow-down', flat: 'minus' };
+
+/** One number, with a place to break after each comma (`<wbr>`; only a strip uses it, basics.css). */
+const inGroups = (figure: ReactNode) => {
+  const parts = Children.toArray(figure);
+  const text = parts.join('');
+  if (parts.some(isValidElement) || /[\s–]/.test(text)) return figure;
+  return text.split(',').flatMap((group, i) => (i ? [',', <wbr key={i} />, group] : [group]));
+};
 
 export function StatTile({
   delta = 'up',
@@ -62,7 +71,7 @@ export function StatTile({
     >
       <span className="ui-stat-tile__label">{label}</span>
       <span className="ui-stat-tile__value">
-        <b className="ui-stat-tile__figure">{empty ? '–' : children}</b>
+        <b className="ui-stat-tile__figure">{empty ? '–' : inGroups(children)}</b>
         {!empty && unit != null && <span className="ui-stat-tile__unit">{unit}</span>}
       </span>
       {!empty && sign && deltaContent != null && (

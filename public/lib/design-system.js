@@ -1626,7 +1626,7 @@
 					"가는 선으로 나뉜 숫자 띠",
 					"좁으면 두 칸씩"
 				],
-				use: "큰 숫자 칸 여럿을 한 줄에 나란히 둘 때. 자리가 넉넉하면 한 줄, 좁으면 두 칸씩 놓이고 셋은 셋 그대로다. 화면 머리의 숫자는 따로 선 칸(tiles), 연 것 하나에 딸린 숫자는 테두리 하나에 가는 선으로 나뉜 띠(strip)로.",
+				use: "큰 숫자 칸 여럿을 한 줄에 나란히 둘 때. 자리가 넉넉하면 한 줄, 좁으면 두 칸씩 놓이고 셋은 셋 그대로다. 화면 머리의 숫자는 따로 선 칸(tiles), 연 것 하나에 딸린 숫자는 테두리 하나에 가는 선으로 나뉜 띠(strip)로. 띠에서 칸보다 긴 숫자는 쉼표 뒤에서 줄이 바뀐다. 직접 쓴 페이지는 숫자의 쉼표 뒤마다 <wbr>를 넣는다.",
 				diff: {
 					"stat-tile": "칸 하나가 아니라 여러 칸의 자리",
 					"key-value-list": "필드가 아니라 견주는 숫자",
@@ -1656,7 +1656,9 @@
 				tokens: [
 					"color/surface",
 					"color/line",
+					"space/1",
 					"space/3",
+					"space/4",
 					"radius/m",
 					"line/hair"
 				],
@@ -3310,7 +3312,7 @@
 	function uncutList(button, list) {
 		const whole = list.getBoundingClientRect();
 		const lowest = document.elementFromPoint(whole.left + whole.width / 2, whole.bottom - 2);
-		if (!list.showPopover || !list.closest(".ui-layer") || list.contains(lowest)) return () => {};
+		if (!list.showPopover || !list.closest(".ui-layer, .ui-card") || list.contains(lowest)) return () => {};
 		const box = list.offsetParent;
 		const high = list.offsetHeight;
 		const gap = list.offsetTop - box.offsetHeight;

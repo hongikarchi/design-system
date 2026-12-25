@@ -562,7 +562,7 @@ export const basics: Topic = {
         '가는 선으로 나뉜 숫자 띠',
         '좁으면 두 칸씩',
       ],
-      use: '큰 숫자 칸 여럿을 한 줄에 나란히 둘 때. 자리가 넉넉하면 한 줄, 좁으면 두 칸씩 놓이고 셋은 셋 그대로다. 화면 머리의 숫자는 따로 선 칸(tiles), 연 것 하나에 딸린 숫자는 테두리 하나에 가는 선으로 나뉜 띠(strip)로.',
+      use: '큰 숫자 칸 여럿을 한 줄에 나란히 둘 때. 자리가 넉넉하면 한 줄, 좁으면 두 칸씩 놓이고 셋은 셋 그대로다. 화면 머리의 숫자는 따로 선 칸(tiles), 연 것 하나에 딸린 숫자는 테두리 하나에 가는 선으로 나뉜 띠(strip)로. 띠에서 칸보다 긴 숫자는 쉼표 뒤에서 줄이 바뀐다. 직접 쓴 페이지는 숫자의 쉼표 뒤마다 <wbr>를 넣는다.',
       diff: {
         'stat-tile': '칸 하나가 아니라 여러 칸의 자리',
         'key-value-list': '필드가 아니라 견주는 숫자',
@@ -581,7 +581,15 @@ export const basics: Topic = {
       },
       parts: { 칸: 'tile' },
       slots: { children: 'tile' },
-      tokens: ['color/surface', 'color/line', 'space/3', 'radius/m', 'line/hair'],
+      tokens: [
+        'color/surface',
+        'color/line',
+        'space/1',
+        'space/3',
+        'space/4',
+        'radius/m',
+        'line/hair',
+      ],
       wide: true,
       render: (p) => statRow(p),
       /* the cell shows a piece: the strip of three figures */
