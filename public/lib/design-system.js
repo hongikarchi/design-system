@@ -321,21 +321,36 @@
 		}
 		(control ?? panel).focus({ preventScroll: true });
 	}
+	/** The panels that are open. */
+	var open$1 = /* @__PURE__ */ new Set();
+	var seen = (el) => el.checkVisibility?.({ visibilityProperty: true }) ?? el.getClientRects().length > 0;
 	/** Once per opened panel: Escape closes it first while the focus is outside it (on what opened it, in a field beside it,
-	nowhere); inside it, its own handler hears the key. Taken on its way down: a dialog around the panel would close on
-	it first. A layer that has the focus and does not hold the panel keeps its own Escape. Returns what ends it. */
+	nowhere), the innermost first where one stands in another; inside it, its own handler hears the key. Taken on its way
+	down: a dialog around the panel would close on it first. A layer that has the focus and does not hold the panel keeps
+	its own Escape, and a panel that is not seen takes none. While a syllable is composed the key is the composition's:
+	nothing closes. `close` is told whether the focus goes back to what opened the panel: not out of a field beside it.
+	Returns what ends it; a panel that was hidden or taken out of the page without it ends by itself. */
 	function escapeOutside(panel, close) {
+		const end = () => {
+			open$1.delete(panel);
+			document.removeEventListener("keydown", escape, true);
+		};
 		const escape = (e) => {
-			const at = e.target;
-			if (e.key !== "Escape" || e.defaultPrevented || panel.contains(at)) return;
-			const layer = at.closest?.(".ui-float, dialog, [role$=\"dialog\"]");
+			if (panel.hidden || !panel.isConnected) return end();
+			if (e.key !== "Escape" || e.defaultPrevented || !seen(panel)) return;
+			const path = e.composedPath();
+			const layer = path.find((el) => el.matches?.(".ui-float, dialog, [role$=\"dialog\"]"));
 			if (layer && !layer.contains(panel)) return;
+			const composing = e.isComposing || e.keyCode === 229;
+			const inner = [...open$1].some((el) => el !== panel && panel.contains(el) && seen(el));
+			if (!composing && (inner || path.includes(panel))) return;
 			e.preventDefault();
 			e.stopPropagation();
-			close();
+			if (!composing) close(document.activeElement === document.body || path[0].contains(panel));
 		};
+		open$1.add(panel);
 		document.addEventListener("keydown", escape, true);
-		return () => document.removeEventListener("keydown", escape, true);
+		return end;
 	}
 	// src/lib/ui/float.ts
 	/** Opens the panel (a .ui-float, `hidden` at first) under its trigger; a press outside and Escape close it. */
@@ -353,7 +368,8 @@
 				panel.hidden = false;
 				trigger.setAttribute("aria-expanded", "true");
 				document.addEventListener("pointerdown", outside, true);
-				endEscape = escapeOutside(panel, () => api.close(true));
+				endEscape?.();
+				endEscape = escapeOutside(panel, (back) => api.close(back));
 				if (opt.onOpen) opt.onOpen();
 			},
 			close(refocus) {

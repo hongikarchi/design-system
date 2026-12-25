@@ -9,8 +9,9 @@
 //   date-range-picker, color-picker, popover, select, sort-control, dropdown-menu, in a modal, a bottom sheet and a
 //     <dialog>: Escape closes the open panel alone, the next one what is around it, wherever a press or Tab has left the
 //     focus, or a mouse that gave it none (#455, #467); so do the popover, the colour picker, the select, the sort
-//     control and the export menu of a plain page. A panel in the popover closes before it, a field in it may keep the
-//     key, and a dialog that has the focus closes before a panel that is not in it
+//     control and the export menu of a plain page. A field that has the focus keeps it. A panel in the popover closes
+//     before it, a field in it may keep the key, and a dialog that has the focus closes before a panel that is not in it.
+//     A panel hidden or taken out without being closed takes no key, and while a syllable is composed nothing closes
 //   bottom-sheet, drawer: opened inside a split view in a low window, the foot stays inside and only the body scrolls:
 //     the least width of a pane is not their body's least height (#452)
 //   number-field: with no script, the digits stop before a unit of several letters that is given 1em a letter (#431)
@@ -93,17 +94,28 @@ window.around = (part, box, html) => {
   root = createRoot(document.querySelector('#app'));
   flushSync(() => root.render(<Around part={part} box={box} />));
 };
-/* an open popover with one of the others in it, or with a field that keeps Escape; or one of them on the page, and a dialog */
-window.nested = (part, html) => {
+/* an open popover with one of the others in it, or with a field that keeps Escape, on the page or in a shadow root; or
+   one of them on the page, and a dialog */
+window.nested = (part, html, shadow) => {
+  put('');
+  const app = document.querySelector('#app');
+  const host = shadow ? app.appendChild(document.createElement('div')).attachShadow({ mode: 'open' }) : app;
   if (html) {
-    put(plain('popover', '<input id="own" aria-label="이름"><span id="inner">' + plain(part) + '</span>'));
-    return UI.init(document.querySelector('#app'));
+    host.innerHTML = plain('popover', '<input id="own" aria-label="이름"><span id="inner">' + plain(part) + '</span>') + '<input id="next" aria-label="다음">';
+    return UI.init(host);
   }
-  root?.unmount();
-  root = createRoot(document.querySelector('#app'));
-  flushSync(() => root.render(<Pop><input id="own" aria-label="이름" onKeyDown={(e) => part === 'field' && e.preventDefault()} />
-    <span id="inner">{openers[part]}</span></Pop>));
+  root = createRoot(host);
+  flushSync(() => root.render(<><Pop><input id="own" aria-label="이름" onKeyDown={(e) => part === 'field' && e.preventDefault()} />
+    <span id="inner">{openers[part]}</span></Pop><input id="next" aria-label="다음" /></>));
 };
+/* Escape as the browser tells it while a syllable is composed: Chrome's way and Safari's; whether it was left to the browser */
+window.composing = (css) => [{ isComposing: true }, { keyCode: 229 }].map((how) =>
+  document.querySelector(css).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, composed: true, ...how })));
+/* what listens for keys on the document */
+window.ears = new Set();
+const { addEventListener: hear, removeEventListener: unhear } = document;
+document.addEventListener = (type, f, how) => { if (type === 'keydown') ears.add(f); hear.call(document, type, f, how); };
+document.removeEventListener = (type, f, how) => { if (type === 'keydown') ears.delete(f); unhear.call(document, type, f, how); };
 window.beside = (part) => {
   root?.unmount();
   root = createRoot(document.querySelector('#app'));
@@ -305,7 +317,8 @@ const open = async (css: string, mouse = false) => {
   await pg.keyboard.press('Enter');
 };
 const AROUND = ':is(.ui-modal, .ui-bottom-sheet, dialog)';
-for (const [part, ways, html] of [
+const focused = (css: string) => pg.evaluate<boolean>(`document.activeElement.matches('${css}')`);
+const PANELS = [
   ['date-range-picker', Object.keys(left)],
   ['color-picker', Object.keys(left)],
   ['popover', Object.keys(left)],
@@ -317,7 +330,8 @@ for (const [part, ways, html] of [
   ['select', Object.keys(left).slice(0, 4), true],
   ['sort-control', Object.keys(left).slice(0, 4), true],
   ['export-menu', Object.keys(left).slice(0, 4), true],
-] as const)
+] as const;
+for (const [part, ways, html] of PANELS)
   for (const box of ['modal', 'bottom sheet', '<dialog>'])
     for (const way of ways) {
       const what = `${part}${html ? ', plain page,' : ''} in a ${box}, ${way}`;
@@ -339,9 +353,56 @@ for (const [part, ways, html] of [
         async () => (await shown('.ui-float')) === 0 && (await shown(AROUND)) === 1,
         `${what}: Escape closes it alone (#455, #467)`,
       );
+      const has = way === 'the focus in the next field' ? '#next' : '[aria-haspopup]';
+      if (part !== 'popover' || html || way !== MOUSE)
+        // it gives the focus back to what had it: nothing
+        await ok(() => focused(has), `${what}: then ${has} has the focus`);
       await pg.keyboard.press('Escape');
       await ok(async () => (await shown(AROUND)) === 0, `${what}: the next closes the ${box}`);
     }
+/* what hides a panel without closing it: the key is not its own any more */
+const HID = 'its own hidden set by the page';
+const hides: Record<string, string> = {
+  [HID]: "document.querySelector('.ui-float').hidden = true",
+  'the row around it hidden':
+    "document.querySelector('.ui-float').parentElement.style.display = 'none'",
+  'the row around it taken out': "document.querySelector('.ui-float').parentElement.remove()",
+};
+for (const [part, , html] of PANELS) {
+  const name = `${part}${html ? ', plain page,' : ''} in a modal`;
+  for (const [how, code] of Object.entries(hides).slice(html ? 0 : 1)) {
+    await pg.evaluate(`around('${part}', 'modal', ${html})`);
+    await pg.keyboard.press('a'); // what the panel before this one left ends here
+    const before = await pg.evaluate<number>('ears.size');
+    await open('[aria-haspopup]');
+    if (how === HID) await pg.locator('#next').focus();
+    else await pg.locator('.ui-float').locator('button, input, [tabindex]').first().focus(); // as pressed there
+    await pg.evaluate(code);
+    await settled(pg);
+    if (how === HID) {
+      await pg.keyboard.press('a');
+      await ok((await pg.evaluate('ears.size')) === before, `${name}, ${how}: it listens no more`);
+      await open('[aria-haspopup]');
+      await pg.keyboard.press('Escape');
+      await ok(
+        async () => (await shown('.ui-float')) === 0 && (await shown(AROUND)) === 1,
+        `${name}, ${how}, opened again: Escape closes it alone`,
+      );
+    }
+    await pg.keyboard.press('Escape');
+    await ok(async () => (await shown(AROUND)) === 0, `${name}, ${how}: Escape closes the modal`);
+  }
+  await pg.evaluate(`around('${part}', 'modal', ${html})`);
+  await open('[aria-haspopup]');
+  for (const at of ['.ui-float :is(button, input, [tabindex])', '#next']) {
+    const left = await pg.evaluate<boolean[]>(`composing('${at}')`);
+    await settled(pg);
+    await ok(
+      !left.includes(true) && (await shown('.ui-float')) === 1 && (await shown(AROUND)) === 1,
+      `${name}, a syllable composed in ${at}: Escape closes neither`,
+    );
+  }
+}
 for (const [name, html] of [
   ['date-range-picker'],
   ['color-picker'],
@@ -364,6 +425,25 @@ for (const [name, html] of [
   );
   await pg.keyboard.press('Escape');
   await ok(async () => (await shown('.ui-float')) === 0, `${part} in a popover: the next that`);
+  for (const shadow of [false, true]) {
+    const where = `${part} in a popover${shadow ? ', in a shadow root' : ''}`;
+    for (const focus of ['in the inner one', 'outside both']) {
+      await pg.evaluate(`nested('${name}', ${html}, ${shadow})`);
+      await open('[aria-haspopup]');
+      await open('#inner [aria-haspopup]');
+      if (focus === 'outside both') await pg.locator('#next').focus();
+      await pg.keyboard.press('Escape');
+      await ok(
+        async () => (await shown('.ui-float')) === 1 && (await shown('#own')) === 1,
+        `${where}, the focus ${focus}: Escape closes the inner one alone`,
+      );
+      await pg.keyboard.press('Escape');
+      await ok(
+        async () => (await shown('.ui-float')) === 0,
+        `${where}, the focus ${focus}: the next that`,
+      );
+    }
+  }
 }
 await pg.evaluate("nested('field')");
 await open('[aria-haspopup]');

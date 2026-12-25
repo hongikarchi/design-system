@@ -85,7 +85,7 @@ export function DropdownMenu({
       if (!beside.current?.stays()) away(e);
     };
     const moved = () => set('closed');
-    const endEscape = escapeOutside(panel.current!, () => set('closed', true));
+    const endEscape = escapeOutside(panel.current!, (back) => set('closed', back));
     document.addEventListener('pointerdown', away);
     if (custom) {
       addEventListener('scroll', scrolled, true);

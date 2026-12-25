@@ -29,7 +29,8 @@ export function float(
       panel.hidden = false;
       trigger.setAttribute('aria-expanded', 'true');
       document.addEventListener('pointerdown', outside, true);
-      endEscape = escapeOutside(panel, () => api.close(true));
+      endEscape?.(); // still there where a page hid the panel itself
+      endEscape = escapeOutside(panel, (back) => api.close(back));
       if (opt.onOpen) opt.onOpen();
     },
     close(refocus?: boolean) {

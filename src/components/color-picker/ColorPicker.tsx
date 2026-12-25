@@ -160,7 +160,7 @@ export function ColorPicker({
       if (!root.current?.contains(e.target as Node)) setOpen('false');
     };
     document.addEventListener('pointerdown', outside, true);
-    const endEscape = escapeOutside(panel.current!, () => setOpen('false', true));
+    const endEscape = escapeOutside(panel.current!, (back) => setOpen('false', back));
     return () => {
       document.removeEventListener('pointerdown', outside, true);
       endEscape();

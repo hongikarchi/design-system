@@ -150,7 +150,7 @@ export function DateRangePicker({
       if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
     };
     document.addEventListener('pointerdown', away);
-    const endEscape = escapeOutside(panel.current!, () => setOpen(false, true));
+    const endEscape = escapeOutside(panel.current!, (back) => setOpen(false, back));
     return () => {
       document.removeEventListener('pointerdown', away);
       endEscape();

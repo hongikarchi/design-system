@@ -271,8 +271,9 @@ Focus is drawn once in `ui.css` for `:focus-visible` and `[data-state="focus"]`.
   specimen is the same classes on a `<div data-static>`. While a phone's keyboard is up, it, `BottomSheet`,
   `Modal` and `AlertDialog` stand in what is still seen (`above-keyboard.ts`); one opened with `showModal()` does not.
   A menu, a date list or a popover open in one of them goes along with the control that opened it (`beside-opener.ts`).
-  Escape closes such an open panel first, wherever the focus is in the same layer, and the next one what is around it
-  (`press-focus.ts`, `escapeOutside`); a layer that has the focus and does not hold the panel keeps its own Escape.
+  Escape closes such an open panel first, wherever the focus is in the same layer, the innermost first, and the next one
+  what is around it (`press-focus.ts`, `escapeOutside`); a layer that has the focus and does not hold the panel keeps its
+  own Escape. The focus goes back to the opener, or stays in the field beside the panel that has it.
   A save refused in it, `BottomSheet` or `Modal` brings the first `aria-invalid="true"` field and its message into view
   (`refused-field.ts`); a page that sets no `aria-invalid`, or has neither a foot (`…__foot`) nor a `<form>`, does so itself.
 - `inline-error` takes a text button after its message: `ui-inline-error__action`, the message then in
