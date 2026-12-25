@@ -31,7 +31,13 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
   ];
   expect(runs('src/lib/ui/topics/date.css')).toEqual(look);
   expect(new Set(runs('src/lib/ui/topics/navigation.css'))).toEqual(
-    new Set([...look, 'open project presses', 'app frame sticky header 1440, 390', BANNERS]),
+    new Set([
+      ...look,
+      'open project presses',
+      'app frame sticky header 1440, 390',
+      OVERLAYS,
+      BANNERS,
+    ]),
   );
 });
 

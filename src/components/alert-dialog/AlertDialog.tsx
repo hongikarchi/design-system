@@ -8,6 +8,7 @@ import {
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/feedback.css';
+import { aboveKeyboard } from '../../lib/ui/above-keyboard';
 import { remembersPress, tabGoesRound } from '../../lib/ui/dialog-tab';
 import { cx, dataProps } from '../../lib/ui/react';
 
@@ -53,7 +54,11 @@ export function AlertDialog({
     const back = document.activeElement as HTMLElement | null;
     remembersPress(box.current);
     (box.current.querySelector<HTMLElement>(FOCUSABLE) ?? box.current).focus();
-    return () => back?.focus?.();
+    const down = aboveKeyboard(box.current);
+    return () => {
+      down();
+      back?.focus?.();
+    };
   }, [open]);
   if (!open) return null;
   const keys = (e: KeyboardEvent<HTMLDivElement>) => {

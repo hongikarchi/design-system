@@ -258,7 +258,8 @@ Focus is drawn once in `ui.css` for `:focus-visible` and `[data-state="focus"]`.
 - Everything works from the keyboard: real `<button>`, `<input>`, `<a>`, `<details>`, `<dialog>`
   first; ARIA roles only where no element exists.
 - A layer over the page is a `<dialog class="ui-layer ui-…">` opened with `UI.open()`. Its still
-  specimen is the same classes on a `<div data-static>`.
+  specimen is the same classes on a `<div data-static>`. While a phone's keyboard is up, it, `BottomSheet`,
+  `Modal` and `AlertDialog` stand in what is still seen (`above-keyboard.ts`); one opened with `showModal()` does not.
 - A sample whose subject is movement sits inside `[data-demo-motion]`; it replays when pressed and
   does not loop forever.
 

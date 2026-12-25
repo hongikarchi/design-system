@@ -13,6 +13,10 @@
 //   tooltip: on each side, a frame that clips does not cut it, by hover and by keys, where in the open it stands at the
 //     same place as the stylesheet alone puts it; it goes along with a scroll until its anchor leaves the frame or is
 //     covered by a dialog, and leaves with the pointer (#370)
+//   bottom-sheet, drawer, modal and alert-dialog, as components and as plain HTML: while a phone's keyboard is up they stand in what
+//     is still seen, with their foot and the field typed in; two fingers, a hardware keyboard and a page's own code for
+//     it do not move them, closed they listen to nothing (#432). The keyboard is played: a computer's browser has none.
+//     With a form around the body and the foot only the body scrolls (#433)
 //   node scripts/check/overlays.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -125,17 +129,131 @@ createRoot(document.querySelector('#app')).render(<>
   </div>
 </>);`;
 
-const built = await build({
-  stdin: { contents: app, resolveDir: ROOT, loader: 'tsx' },
-  bundle: true,
-  write: false,
-  outdir: ROOT,
-  jsx: 'automatic',
-  external: ['/fonts/*'],
-  define: { 'process.env.NODE_ENV': '"production"' },
-  logLevel: 'error',
+/* the sheets of a phone, with a keyboard that is played: Chrome and Safari on a computer have none, so the page gets a
+   visualViewport whose numbers and events the check gives, as a phone's keyboard changes them */
+const phoneApp = `
+import { useState } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import './src/tokens/tokens.css';
+import { AlertDialog } from './src/components/alert-dialog/AlertDialog';
+import { BottomSheet } from './src/components/bottom-sheet/BottomSheet';
+import { Button } from './src/components/button/Button';
+import { Modal } from './src/components/modal/Modal';
+import { Popover, PopoverAnchor } from './src/components/popover/Popover';
+import { UI } from './src/lib/ui/ui';
+import './src/lib/ui/behaviours';
+import './src/lib/ui/topics/form.css';
+import './src/lib/ui/topics/navigation.css';
+
+const view = Object.assign(new EventTarget(), { width: innerWidth, height: innerHeight, offsetTop: 0, scale: 1, held: 0 });
+for (const [name, by] of [['addEventListener', 1], ['removeEventListener', -1]]) {
+  view[name] = (...of) => { view.held += by; EventTarget.prototype[name].apply(view, of); };
+}
+Object.defineProperty(window, 'visualViewport', { value: view });
+// as an iPhone has it where the page does not scroll: moving what is seen takes from innerHeight, and is told as a scroll
+const high = innerHeight;
+Object.defineProperty(window, 'innerHeight', { get: () => high - view.offsetTop });
+window.see = (now) => {
+  const { height, offsetTop } = view;
+  Object.assign(view, { width: innerWidth, height: high, offsetTop: 0, scale: 1 }, now);
+  if (view.height !== height) view.dispatchEvent(new Event('resize'));
+  if (view.offsetTop !== offsetTop) view.dispatchEvent(new Event('scroll'));
+};
+
+const n = Array.from({ length: 30 }, (_, i) => i); // more than the window holds
+const fields = n.map((i) => <label key={i} className="ui-text-field"><span className="ui-label">{'칸 ' + i}</span><input className="ui-input" /></label>);
+const answers = <><Button>취소</Button><Button variant="primary" data-save="" onClick={() => (window.saved = true)}>저장</Button></>;
+const Hung = () => {
+  const [open, setOpen] = useState(false);
+  return <PopoverAnchor>
+    <Button id="hung" aria-haspopup="dialog" onClick={() => setOpen(true)}>더</Button>
+    <Popover open={open} onClose={() => setOpen(false)}><input className="ui-input" /></Popover>
+  </PopoverAnchor>;
+};
+const sheet = (type, footer, children) => (p) => <BottomSheet type={type} title="새 도면" footer={footer} {...p}>{children}</BottomSheet>;
+const scenes = {
+  'React sheet, footer': sheet('content', answers, fields),
+  'React sheet, footer, actions': sheet('actions', answers, fields),
+  'React sheet, form': sheet('actions', undefined, <form><div className="ui-bottom-sheet__body">{fields}</div>
+    <div className="ui-bottom-sheet__foot">{answers}</div></form>),
+  'React sheet, one column': sheet('content', undefined, <div>{fields}<div>{answers}</div></div>),
+  'React modal': (p) => <Modal header="새 도면" footer={answers} {...p}>{fields[0]}</Modal>,
+  'React alert dialog': (p) => <AlertDialog title="새 도면" actions={answers} {...p}><input className="ui-input" /></AlertDialog>,
+};
+const hung = { 'popover in a sheet': sheet('content', answers, <>{fields}<Hung />{fields}</>) };
+let root;
+function Scene({ of: Part }) {
+  const [open, setOpen] = useState(true);
+  window.shut = () => flushSync(() => setOpen(false));
+  return <Part open={open} onClose={() => setOpen(false)} />;
+}
+
+const inputs = n.map((i) => '<label class="ui-text-field"><span class="ui-label">칸 ' + i + '</span><input class="ui-input"></label>').join('');
+const buttons = '<button type="button" class="ui-button">취소</button><button type="button" class="ui-button" data-variant="primary" data-save onclick="saved = true">저장</button>';
+const part = (name) => (body, tag = 'div') => '<' + tag + ' class="' + name + '__body">' + inputs + '</' + tag + '><footer class="' + name + '__foot">' + body + buttons + '</footer>';
+const inSheet = part('ui-bottom-sheet'), inDrawer = part('ui-drawer');
+const head = '<header class="ui-drawer__head"><h2>새 도면</h2></header>';
+const top = '<span class="ui-bottom-sheet__handle"></span><p class="ui-bottom-sheet__title">새 도면</p>';
+const form = (html) => '<form>' + html + '</form>';
+const alertLine = '<p role="alert" style="flex: 1 0 100%"></p>';
+const failed = '<p role="alert">저장하지 못했습니다</p>';
+const pages = {
+  'sheet': ['ui-bottom-sheet', top + inSheet('')],
+  'sheet, form': ['ui-bottom-sheet', top + form(inSheet(''))],
+  'sheet, form, parts of the drawer': ['ui-bottom-sheet', form(head + inDrawer(alertLine, 'fieldset'))],
+  'sheet, form, an alert line, two fieldsets': ['ui-bottom-sheet', form(head + failed + '<fieldset><input class="ui-input"></fieldset>' + inDrawer('', 'fieldset'))],
+  'alert dialog': ['ui-alert-dialog', '<h2>새 도면</h2><input class="ui-input"><div class="ui-alert-dialog__foot">' + buttons + '</div>'],
+  'drawer': ['ui-drawer', head + inDrawer('')],
+  'drawer, form': ['ui-drawer', head + form(inDrawer(''))],
+  'drawer, form around all': ['ui-drawer', form(head + inDrawer(alertLine, 'fieldset'))],
+  'sheet, a page that moves it itself': ['own ui-bottom-sheet', form(head + inDrawer('', 'fieldset'))],
+  'drawer, a page that moves it itself': ['own ui-drawer', form(head + inDrawer('', 'fieldset'))],
+};
+// what a page did about the keyboard before the part did: with both, the layer is not moved twice
+document.head.append(Object.assign(document.createElement('style'), { textContent: \`
+  dialog.own.ui-bottom-sheet { inset: calc(var(--top, 0px) + var(--height, 100dvh)) 0 auto; translate: 0 -100%; max-height: calc(var(--height, 100dvh) - var(--space-5)); }
+  dialog.own.ui-drawer { inset: var(--top, 0px) 0 auto auto; height: var(--height, 100dvh); }\` }));
+for (const kind of ['resize', 'scroll']) view.addEventListener(kind, () => {
+  if (view.scale > 1.05) return;
+  document.documentElement.style.setProperty('--top', view.offsetTop + 'px');
+  document.documentElement.style.setProperty('--height', view.height + 'px');
 });
-const file = (ext: string) => built.outputFiles.find((f) => path.extname(f.path) === ext)!.text;
+view.held = 0;
+window.layers = [...Object.keys(scenes), ...Object.keys(pages)];
+window.show = (name) => {
+  window.gone?.();
+  window.saved = false;
+  const host = document.querySelector('#app');
+  const scene = scenes[name] ?? hung[name];
+  if (scene) {
+    root = createRoot(host);
+    flushSync(() => root.render(<Scene of={scene} />));
+    window.gone = () => root.unmount();
+    return;
+  }
+  const [kind, html] = pages[name];
+  host.innerHTML = '<dialog class="ui-layer ' + kind + '" data-side="right" aria-label="새 도면">' + html + '</dialog>';
+  const dialog = host.firstChild;
+  window.shut = () => UI.close(dialog);
+  window.gone = () => (host.innerHTML = '');
+  UI.open(dialog);
+};`;
+
+const bundled = async (contents: string) => {
+  const built = await build({
+    stdin: { contents, resolveDir: ROOT, loader: 'tsx' },
+    bundle: true,
+    write: false,
+    outdir: ROOT,
+    jsx: 'automatic',
+    external: ['/fonts/*'],
+    define: { 'process.env.NODE_ENV': '"production"' },
+    logLevel: 'error',
+  });
+  return (ext: string) => built.outputFiles.find((f) => path.extname(f.path) === ext)!.text;
+};
+const file = await bundled(app);
 
 const { ok, end } = checks();
 const b = await launch();
@@ -450,6 +568,156 @@ await ok(stands, 'tooltip: and back with it');
 await ok(async () => (await tip('pinned')).up, 'tooltip: show lifts it without hover');
 await press('ask');
 await ok(async () => !(await tip('pinned')).up, 'tooltip: a dialog covers it');
+
+/* bottom-sheet, drawer and modal on a phone 390 x 750 */
+const phoneFile = await bundled(phoneApp);
+const phone = await b.newPage({ viewport: { width: 390, height: 750 } });
+phone.on('pageerror', (e) => errs.push(e.message));
+await phone.setContent('<!doctype html><div id="app"></div>');
+await phone.addStyleTag({ content: phoneFile('.css') });
+await phone.addScriptTag({ content: phoneFile('.js') });
+const see = (now = {}) => phone.evaluate(`see(${JSON.stringify(now)})`);
+const up = { height: 420 }; // a keyboard of 330
+/** Where the layer stands; whether an element of it lies whole in what is seen, with nothing over it. */
+const layer = () =>
+  phone.evaluate<{ top: number; bottom: number }>(`(() => {
+    const { top, bottom } = document.querySelector('.ui-layer').getBoundingClientRect();
+    return { top, bottom };
+  })()`);
+const seen = (css: string) => () =>
+  phone.evaluate<boolean>(`(() => {
+    const el = document.querySelector('.ui-layer ${css}'), r = el.getBoundingClientRect(), v = visualViewport;
+    const hit = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+    return el.contains(hit) && r.top >= v.offsetTop && r.bottom <= v.offsetTop + v.height;
+  })()`);
+const into = (nth: 'first' | 'last') =>
+  phone.evaluate(`(() => {
+    const all = document.querySelectorAll('.ui-layer input');
+    all[${nth === 'first' ? 0 : 'all.length - 1'}].focus();
+  })()`);
+for (const id of await phone.evaluate<string[]>('layers')) {
+  const [modal, drawer] = [/modal|alert dialog/.test(id), id.startsWith('drawer')];
+  const column = id === 'React sheet, one column';
+  await phone.evaluate(`show(${JSON.stringify(id)})`);
+  await settled(phone);
+  const rest = await layer();
+  const back = async () => JSON.stringify(await layer()) === JSON.stringify(rest);
+  if (!column) await ok(seen('[data-save]'), `${id}: its foot is seen`);
+  await ok(
+    () =>
+      phone.evaluate(`[...document.querySelector('.ui-layer [data-save]').parentElement.parentElement.children]
+        .map((e) => e.getBoundingClientRect()).every((r, i, all) => !i || r.top >= all[i - 1].bottom - 1)`),
+    `${id}: its parts stand one under the other`,
+  );
+  await into('last');
+  if (!column) await ok(seen('[data-save]'), `${id}: also at the last field (#433)`);
+  await ok(seen('input:focus'), `${id}: and so is that field`);
+  await see(up);
+  const above = (from: number) => async () => {
+    const { top, bottom } = await layer();
+    if (drawer) return Math.abs(top - from) < 1 && Math.abs(bottom - from - 420) < 1;
+    return top >= from && (modal ? bottom < from + 420 : Math.abs(bottom - from - 420) < 1);
+  };
+  await ok(above(0), `${id}: the keyboard up, it stands in what is seen (#432)`);
+  await ok(seen('input:focus'), `${id}: with the field`);
+  if (column) await phone.evaluate("document.querySelector('.ui-layer').scrollTop = 9999");
+  await ok(seen('[data-save]'), `${id}: and its last button${column ? ', scrolled to' : ''}`);
+  await see({ ...up, offsetTop: 200 });
+  await ok(above(200), `${id}: it goes along when what is seen moves`);
+  await phone.evaluate(
+    "document.querySelectorAll('.ui-layer, .ui-layer *').forEach((e) => (e.scrollTop = 0))",
+  );
+  await see({ ...up, offsetTop: 310 });
+  await ok(above(310), `${id}: and when it moves as far as the keyboard is high`);
+  await ok(
+    () =>
+      phone.evaluate(
+        "[...document.querySelectorAll('.ui-layer, .ui-layer *')].every((e) => !e.scrollTop)",
+      ),
+    `${id}: what a person has scrolled stays there`,
+  );
+  await see({ height: 150 });
+  await ok(seen('input:focus'), `${id}: the phone on its side, the field is still seen`);
+  await see({ ...up, offsetTop: 200 });
+  await see({ width: 195, height: 210, offsetTop: 300, scale: 2 });
+  await ok(above(200), `${id}: two fingers do not move it`);
+  await see();
+  await ok(back, `${id}: the keyboard gone, it is back`);
+  await see({ width: 195, height: 375, offsetTop: 100, scale: 2 });
+  await ok(back, `${id}: zoomed in without a keyboard, it stays`);
+  if (!id.includes('itself')) {
+    await see({ height: 695 });
+    await ok(back, `${id}: and with the bar of a hardware keyboard`);
+  }
+  await see(up);
+  await phone.locator('.ui-layer [data-save]').click();
+  await ok(() => phone.evaluate('saved'), `${id}: the last button is pressed over the keyboard`);
+  await see();
+  await ok(back, `${id}: and it is back after that too`);
+  await phone.evaluate('shut()');
+  await ok(
+    () =>
+      phone.evaluate(
+        "![...document.querySelectorAll('.ui-layer')].some((e) => e.checkVisibility()) && !visualViewport.held",
+      ),
+    `${id}: closed, it is not seen and nothing listens any more`,
+  );
+  await phone.evaluate(`show(${JSON.stringify(id)})`);
+  await into('first');
+  await see(up);
+  await ok(
+    () => phone.evaluate("document.querySelector('.ui-layer').getAnimations().length === 1"),
+    `${id}: a keyboard that comes while it opens leaves the opening alone`,
+  );
+  await settled(phone);
+  await ok(above(0), `${id}: and it ends above the keyboard`);
+  await phone.evaluate('gone()');
+  await see();
+  await ok(() => phone.evaluate('!visualViewport.held'), `${id}: taken off the page, neither`);
+}
+await phone.evaluate(`document.querySelector('#app').innerHTML =
+  '<div popover class="ui-layer ui-bottom-sheet"><footer class="ui-bottom-sheet__foot">저장</footer></div>'`);
+await ok(
+  () => phone.evaluate("!document.querySelector('.ui-layer').checkVisibility()"),
+  'a sheet that is a popover: closed, it is not seen',
+);
+// the focus comes back to a field while the keyboard is up, as when a layer over this one closes: nothing is told of it
+await phone.evaluate("show('React sheet, footer')");
+await settled(phone);
+await phone.evaluate('document.activeElement.blur()');
+await see(up);
+await into('first');
+await ok(
+  async () => (await layer()).bottom === 420,
+  'the focus back in a field: the sheet comes up',
+);
+await phone.evaluate('gone()');
+await see();
+// a field in a popover that hangs from a button in the sheet: the popover closes when what it hangs in scrolls
+for (const first of [true, false]) {
+  const when = first ? 'before the keyboard' : 'the keyboard up';
+  await phone.evaluate("show('popover in a sheet')");
+  await settled(phone);
+  if (!first) await into('first');
+  if (!first) await see(up);
+  await phone.locator('#hung').scrollIntoViewIfNeeded();
+  await phone.waitForTimeout(100); // a scroll is told in the next frame
+  await phone.locator('#hung').click();
+  const stood = JSON.stringify(await layer());
+  await see(up);
+  await see({ ...up, offsetTop: 100 });
+  await phone.waitForTimeout(100);
+  await ok(
+    () => phone.evaluate("document.activeElement.matches('.ui-popover:popover-open input')"),
+    `a popover opened ${when}: it stays, and is typed in`,
+  );
+  await ok(
+    async () => JSON.stringify(await layer()) === stood,
+    `a popover opened ${when}: the sheet stands still under it`,
+  );
+  await phone.evaluate('gone()');
+  await see();
+}
 
 await b.close();
 if (errs.length) console.log(`errors: ${JSON.stringify(errs)}`);

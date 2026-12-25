@@ -54,6 +54,18 @@ test('closed it draws nothing; open it is a labelled dialog with the scrim after
   expect(html).toMatch(/<div class="ui-bottom-sheet__scrim" aria-hidden="true"><\/div>$/);
 });
 
+test('with a footer the body and the answers are two parts, so only the body scrolls', () => {
+  const html = (type: 'actions' | 'content') =>
+    renderToStaticMarkup(
+      <BottomSheet open type={type} title="새 도면" footer={<button>저장</button>}>
+        <input />
+      </BottomSheet>,
+    );
+  const foot = '<footer class="ui-bottom-sheet__foot"><button>저장</button></footer></div>';
+  expect(html('actions')).toContain(`<div class="ui-bottom-sheet__body"><input/></div>${foot}`);
+  expect(html('content')).toContain(`<div class="ui-bottom-sheet__text"><input/></div>${foot}`);
+});
+
 test('with topLayer the sheet and its scrim are popovers the component shows; without it neither is', () => {
   const popovers = (topLayer?: boolean) =>
     renderToStaticMarkup(<BottomSheet open title="공유" topLayer={topLayer} />).match(
