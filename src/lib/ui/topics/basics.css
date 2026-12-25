@@ -1208,6 +1208,36 @@
     border-bottom: var(--line-hair) solid var(--color-line);
   }
 }
+/* in a box the box's own lines (its edge, its head's and its foot's) are the outer lines: the list draws only those
+   between its rows. A list with something over or under it in the box keeps the line on that side */
+.ui-box__content
+  > .ui-key-value-list[data-rules='hair']:first-child
+  > .ui-key-value-list__row:first-child {
+  border-top: 0;
+}
+.ui-box__content
+  > .ui-key-value-list[data-rules='hair']:last-child
+  > .ui-key-value-list__row:last-child {
+  border-bottom: 0;
+}
+/* side by side, each column has a first and a last row */
+@container (min-width: 24rem) {
+  .ui-box__content
+    > .ui-key-value-list[data-columns='2'][data-rules='hair']:first-child
+    > .ui-key-value-list__row:not([data-column='2'])
+    + .ui-key-value-list__row[data-column='2'] {
+    border-top: 0;
+  }
+  .ui-box__content
+    > .ui-key-value-list[data-columns='2'][data-rules='hair']:last-child
+    > .ui-key-value-list__row:has(+ [data-column='2']):not([data-column='2']) {
+    border-bottom: 0;
+  }
+}
+/* in a box of rows the words start where a list's do, not at the box's edge */
+.ui-box[data-content='rows'] > .ui-box__content > .ui-key-value-list > .ui-key-value-list__row {
+  padding-inline: var(--space-3);
+}
 
 /* ===== accordion · 아코디언 =====
    Figma: Basics / Accordion   Open=False|True  State=Default|Hover|Focus

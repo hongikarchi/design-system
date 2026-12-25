@@ -14,6 +14,8 @@
 //   inline-error: the button stands a gap after the words, and under them where the line is too narrow; under a finger
 //     it takes no press from the field above it (#437)
 //   card: a chosen one that has a picture draws its whole edge over the picture (#424)
+// A key-value list in a box draws only the lines between its rows; outside a box, or with words over it, its outer
+// lines stay. In a box of rows its words start where a list's do.
 //   node scripts/check/banner-list.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -355,6 +357,42 @@ const chosen = await pg.evaluate<string[]>(`(() => {
 await ok(
   chosen[0] !== 'none' && chosen[1] === chosen[0] && chosen[2] === '0px' && chosen[3] === 'none',
   `card, chosen, with a picture: its inner hairline lies over the picture too: ${chosen}`,
+);
+
+const lined = await pg.evaluate<Record<string, string>>(`(() => {
+  const kv = (columns) => UI.items.get('key-value-list').render({ columns, rules: 'hair' });
+  const list = '<ul class="ui-list" data-row="plain"><li><div class="ui-list__row"><span class="ui-list__title">줄</span></div></li></ul>';
+  const box = (content, inner) => '<section class="ui-box" data-content="' + content + '"><div class="ui-box__content">' + inner + '</div></section>';
+  const outer = (html) => {
+    put(html);
+    const line = (el, side) => parseFloat(getComputedStyle(el)['border' + side + 'Width']) > 0;
+    const rows = [...document.querySelectorAll('.ui-key-value-list__row')], y = (el) => Math.round(at(el).top);
+    const top = Math.min(...rows.map(y)), low = Math.max(...rows.map(y));
+    return rows.filter((r) => y(r) === top && line(r, 'Top')).length + ' over, ' + rows.filter((r) => y(r) === low && line(r, 'Bottom')).length + ' under';
+  };
+  const left = (what) => Math.round(at(document.querySelector(what)).left);
+  const got = {};
+  for (const columns of ['1', '2']) {
+    got['alone, ' + columns] = outer(kv(columns));
+    got['box, ' + columns] = outer(box('rows', kv(columns)));
+    got['words over it, ' + columns] = outer(box('text', '<p>글</p>' + kv(columns)));
+  }
+  put(box('rows', kv('1')) + box('rows', list));
+  got.words = String(left('.ui-key-value-list__key') - left('.ui-list__title'));
+  return got;
+})()`);
+await ok(
+  JSON.stringify(lined) ===
+    JSON.stringify({
+      'alone, 1': '1 over, 1 under',
+      'box, 1': '0 over, 0 under',
+      'words over it, 1': '1 over, 0 under',
+      'alone, 2': '2 over, 2 under',
+      'box, 2': '0 over, 0 under',
+      'words over it, 2': '2 over, 0 under',
+      words: '0',
+    }),
+  `key-value-list: no outer line in a box, and its words where a list's are: ${JSON.stringify(lined)}`,
 );
 
 await b.close();
