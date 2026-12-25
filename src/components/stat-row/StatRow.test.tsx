@@ -54,3 +54,9 @@ test('the strip takes the frame off a tile that kept it, but for the two hairlin
   expect(rule).toMatch(/border-width:\s*var\(--line-hair\) 0 0 var\(--line-hair\);/);
   expect(rule).toMatch(/border-radius:\s*0/);
 });
+
+test('where subgrid or :has() is not known, the strip is a wrapping row', () => {
+  expect(basicsCss).toMatch(
+    /@supports not \(\(grid-template-rows: subgrid\) and selector\(:has\(a\)\)\) \{\s*\.ui-stat-row\[data-type='strip'\] \{\s*--_flow: flex;/,
+  );
+});

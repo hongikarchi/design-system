@@ -641,6 +641,14 @@
   --_flow: flex;
   --_down: auto;
 }
+/* so it is in a browser that does not know subgrid (Chrome and Edge before 117, Safari before 16) or cannot count the
+   lines (Firefox before 121, no :has()): there the texts of a tile would lie over each other */
+@supports not ((grid-template-rows: subgrid) and selector(:has(a))) {
+  .ui-stat-row[data-type='strip'] {
+    --_flow: flex;
+    --_down: auto;
+  }
+}
 .ui-stat-row[data-type='strip']:not(:has(> * > :nth-child(3))) .ui-stat-tile__value {
   margin-top: var(--_down, 0);
 }
