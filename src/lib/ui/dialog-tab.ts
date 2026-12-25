@@ -29,7 +29,7 @@ const moved = (e: FocusEvent) => stand(e.target as Node);
 
 /** What has the focus, in the page or in the shadow tree the dialog is in; null when it is nowhere. */
 const holder = (box: HTMLElement) => {
-  const el = (box.getRootNode() as Document).activeElement;
+  const el = (box.getRootNode() as Document).activeElement ?? document.activeElement;
   return el === document.body ? null : el;
 };
 
@@ -37,6 +37,13 @@ const shown = (el: Element) =>
   el.checkVisibility
     ? el.checkVisibility({ visibilityProperty: true })
     : el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible'; // Safari before 17.4
+
+/** What Tab stops at in a dialog or a web component. What it passes over is no end: Tab would go on from there to the
+    page. */
+const stops = (root: ParentNode) =>
+  [...root.querySelectorAll<HTMLElement>(`${FOCUSABLE}, summary`)].filter(
+    (el) => el.tabIndex >= 0 && !el.matches(':disabled, [inert], [inert] *') && shown(el),
+  );
 
 /** A key that found the focus nowhere. */
 const nowhere = (e: KeyboardEvent) => {
@@ -97,14 +104,17 @@ export function keepsKeys(box: HTMLElement): () => void {
 export function tabGoesRound(box: HTMLElement, e: { shiftKey: boolean; preventDefault(): void }) {
   const has = holder(box);
   if (has && !box.contains(has)) return; // in a layer that is drawn elsewhere: React brings its keys here too
-  // between the fields of a web component the browser moves on
-  const parts = has?.shadowRoot;
-  const end = parts && [...parts.querySelectorAll(FOCUSABLE)].at(e.shiftKey ? 0 : -1);
-  if (parts && (end ?? null) !== parts.activeElement) return;
-  // what Tab does not stop at is no end: it would go on from there to the page
-  const controls = [...box.querySelectorAll<HTMLElement>(`${FOCUSABLE}, summary`)].filter(
-    (el) => el.tabIndex >= 0 && !el.matches(':disabled, [inert], [inert] *') && shown(el),
-  );
+  // the stops further on inside the web component that has the focus, and in one within it
+  const inner: HTMLElement[] = [];
+  const side = e.shiftKey ? Node.DOCUMENT_POSITION_PRECEDING : Node.DOCUMENT_POSITION_FOLLOWING;
+  for (let root = has?.shadowRoot; root; root = root.activeElement?.shadowRoot) {
+    const at = root.activeElement;
+    const further = (el: Element) => (at ? at.compareDocumentPosition(el) & side : !e.shiftKey);
+    inner.push(...stops(root).filter(further));
+    for (const el of root.querySelectorAll('*'))
+      if (el.shadowRoot && further(el)) inner.push(...stops(el.shadowRoot));
+  }
+  const controls = stops(box);
   // a pressed control that is disabled or gone by now is none of them: from the dialog's start
   const last = has === box && controls.find((el) => el === pressed.get(box));
   if (last) last.focus({ preventScroll: true });
@@ -112,13 +122,13 @@ export function tabGoesRound(box: HTMLElement, e: { shiftKey: boolean; preventDe
   const now = holder(box);
   if (now) stand(now);
   const on = e.shiftKey ? -1 : 1;
-  if (!controls.some((el) => place.comparePoint(el, 0) === on)) {
+  if (!inner.length && !controls.some((el) => place.comparePoint(el, 0) === on)) {
     e.preventDefault();
     controls.at(e.shiftKey ? -1 : 0)?.focus();
     return;
   }
   // only while this key is handled: Safari's Shift+Tab stays on a pressed button that keeps a tabindex
-  const passed = controls.filter((el) => !el.hasAttribute('tabindex'));
+  const passed = [...inner, ...controls].filter((el) => !el.hasAttribute('tabindex'));
   for (const el of passed) el.tabIndex = 0;
   setTimeout(() => {
     for (const el of passed)

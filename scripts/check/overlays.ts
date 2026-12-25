@@ -125,12 +125,28 @@ function Elsewhere() {
       actions={<><Button id="there-1">취소</Button><Button id="there-2">지우기</Button></>} />, document.body)}
     {createPortal(<div style={{ position: 'fixed', zIndex: 99 }}><input id="far-1" /><input id="far-2" /></div>, document.body)}</>;
 }
-customElements.define('two-fields', class extends HTMLElement {
-  constructor() { super(); this.attachShadow({ mode: 'open' }).innerHTML = '<input><input>'; }
+/* web components, by what is in them; each last in a dialog, first in one, and before a footer */
+const own = {
+  'two-fields': '<input><input>',
+  'field-button': '<input><button>b</button>',
+  'field-passed': '<input><button tabindex="-1">b</button>',
+  'field-hidden': '<input><button hidden>b</button>',
+  'none-inside': '<button tabindex="-1">a</button><button tabindex="-1">b</button>',
+  'one-in-one': '<input><two-fields></two-fields>',
+};
+for (const [name, html] of Object.entries(own)) customElements.define(name, class extends HTMLElement {
+  constructor() { super(); this.attachShadow({ mode: 'open' }).innerHTML = html; }
 });
-/* one of its own root, in an element that is taken off the page, or in a shadow tree */
-window.alone = (into) => createRoot(into).render(
-  <Modal open header="새 도면" footer={<Button>저장</Button>} onClose={() => { window.asked += 1; }}><input /></Modal>);
+const Own = ({ of: Part }) => {
+  const part = <Part class="own" tabIndex={Part === 'none-inside' ? 0 : undefined} />;
+  return <><Busy id={Part + '-last'} of={Modal} header="새 도면"><input />{part}</Busy>
+    <Busy id={Part + '-foot'} of={Modal} header="새 도면" footer={<><Button id={Part + '-1'}>저장</Button><Button>취소</Button></>}>{part}</Busy>
+    <Busy id={Part + '-first'} of={BottomSheet} title="공유">{part}<input /><Button id={Part + '-end'}>보내기</Button></Busy></>;
+};
+/* one of its own root, in an element that is taken off the page, or in a shadow tree with fields drawn on the page */
+window.alone = (into) => (window.root = createRoot(into)).render(
+  <Modal open header="새 도면" footer={<Button>저장</Button>} onClose={() => { window.asked += 1; }}><input />
+    {into.host && createPortal(<div style={{ position: 'fixed', zIndex: 99 }}><input id="out-1" /><input id="out-2" /></div>, document.body)}</Modal>);
 function Rows() {
   const [rows, setRows] = useState(['a', 'b', 'c']);
   const [open, setOpen] = useState(false);
@@ -174,7 +190,7 @@ createRoot(document.querySelector('#app')).render(<>
   <Busy id="quiet" of={Modal} header="새 도면"><div onFocus={(e) => e.stopPropagation()}><input id="quiet-1" /><input id="quiet-2" /></div></Busy>
   <Busy id="elsewhere" of={BottomSheet} title="공유"><Elsewhere /></Busy>
   <Busy id="folds" of={Modal} header="새 도면"><input id="folds-1" /><details><summary id="fold">더</summary><input /></details></Busy>
-  <Busy id="parts" of={Modal} header="새 도면"><input id="parts-1" /><two-fields id="two" /></Busy>
+  {Object.keys(own).map((name) => <Own key={name} of={name} />)}
   <div id="veil"><Busy id="veiled" of={Modal} header="새 도면"><input /></Busy></div>
   <Busy id="holds-esc" of={Modal} header="새 도면" onKeyDown={(e) => e.key === 'Escape' && e.preventDefault()}><Loses /></Busy>
   <Sheet id="plain" /><Sheet id="lifted" topLayer /><Sheet id="faded" topLayer faded />
@@ -650,17 +666,48 @@ await goes('fold', 'Tab', '닫기', 'a closed <details> at the end');
 await pg.keyboard.press('Shift+Tab');
 await ok((await focused()) === 'fold', 'a closed <details> at the end: Shift+Tab goes round to it');
 await shut();
-await press('parts');
-const part = () =>
-  pg.evaluate<number>(
-    "(({ shadowRoot: s }) => [...s.children].indexOf(s.activeElement))(document.querySelector('#two'))",
+
+/* a web component has the focus: the browser goes on inside it, and no further than the dialog. A place in it is the
+   number of the child, and of the child in that one; none is the component itself */
+for (const [id, from, key, to] of [
+  ['two-fields-last', '0', 'Tab', '1'],
+  ['two-fields-last', '1', 'Tab', '닫기'],
+  ['two-fields-first', '1', 'Shift+Tab', '0'],
+  ['two-fields-first', '0', 'Shift+Tab', 'two-fields-end'],
+  ['field-button-last', '0', 'Tab', '1'],
+  ['field-button-last', '1', 'Tab', '닫기'],
+  ['field-button-foot', '0', 'Tab', '1'],
+  ['field-passed-last', '0', 'Tab', '닫기'],
+  ['field-passed-foot', '0', 'Tab', 'field-passed-1'],
+  ['field-hidden-last', '0', 'Tab', '닫기'],
+  ['field-hidden-foot', '0', 'Tab', 'field-hidden-1'],
+  ['none-inside-last', '', 'Tab', '닫기'],
+  ['none-inside-first', '', 'Shift+Tab', 'none-inside-end'],
+  ['one-in-one-last', '0', 'Tab', '1/0'],
+  ['one-in-one-last', '1/1', 'Tab', '닫기'],
+  ['one-in-one-first', '1/0', 'Shift+Tab', '0'],
+] as const) {
+  await press(id);
+  await until(async () => !(await nobody()));
+  await pg.evaluate(
+    "((way) => { let el = document.querySelector('.own'); for (const i of way) el = el.shadowRoot.children[i]; el.focus(); })(" +
+      `${JSON.stringify(from.split('/').filter(Boolean))})`,
   );
-await pg.evaluate("document.querySelector('#two').shadowRoot.firstChild.focus()");
-await pg.keyboard.press('Tab');
-await ok((await part()) === 1, 'a web component at the end: Tab goes to its second field');
-await pg.keyboard.press('Tab');
-await ok((await spot()) === 0, 'a web component at the end: and round to the first');
-await shut();
+  await pg.keyboard.press(key);
+  const at = await pg.evaluate<string>(`(() => {
+    let el = document.activeElement;
+    const way = [];
+    for (let next; (next = el.shadowRoot?.activeElement); el = next) way.push([...next.parentNode.children].indexOf(next));
+    return way.join('/') || el.id || el.ariaLabel;
+  })()`);
+  await ok(at === to, `a web component, ${id}: ${key} from ${from || 'itself'} goes to ${to}`);
+  if (id.endsWith('-foot'))
+    await ok(
+      await pg.evaluate('stops'),
+      `a web component, ${id}, as in Safari: Tab can stop after it`,
+    );
+  await shut();
+}
 
 /* Safari before 17.4 cannot say what is shown */
 await pg.evaluate(
@@ -738,11 +785,13 @@ for (const [key, to] of [
   await pg.keyboard.press(key);
   await ok((await inShade()) === to, `a dialog in a shadow tree: ${key} goes to ${to}`);
 }
+await goes('out-1', 'Tab', 'out-2', 'a dialog in a shadow tree, fields in a portal');
+await pg.evaluate("document.querySelector('#shade').shadowRoot.querySelector('input').focus()");
 await pg.evaluate("document.querySelector('#shade').shadowRoot.activeElement.disabled = true");
 await pg.waitForTimeout(100);
 await pg.keyboard.press('Tab');
 await ok((await inShade()) === 2, 'a dialog in a shadow tree: the focus lost, Tab goes on');
-await pg.evaluate("document.querySelector('#shade').remove()");
+await pg.evaluate("root.unmount(); document.querySelector('#shade').remove()");
 
 /* bottom-sheet */
 const shots: Record<string, { all: Buffer; low: Buffer; own: Buffer }> = {};
