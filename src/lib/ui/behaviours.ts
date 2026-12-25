@@ -1,6 +1,7 @@
 /* behaviours.ts: the behaviour every component shares. Parts are wired by name from data-ui; floating surfaces,
    dialogs, toasts and snackbars; the shared parts menu, tabs, radios and pick, and the attribute data-toggle.
    It adds to UI (ui.ts) and listens on the document once, when it loads. */
+import { aboveKeyboard } from './above-keyboard';
 import { UI, $, $$, on, type El, type FloatApi } from './ui';
 
 const parts = UI.parts;
@@ -91,6 +92,7 @@ UI.open = (d) => {
   if (!d || d.open) return;
   d.classList.remove('is-closing');
   d.showModal();
+  on(d, 'close', aboveKeyboard(d), { once: true });
 };
 UI.close = (d) => {
   if (!d || !d.open || d.classList.contains('is-closing')) return;

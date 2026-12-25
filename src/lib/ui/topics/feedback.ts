@@ -411,8 +411,8 @@ export const feedback: Topic = {
       diff: { drawer: '옆이 아니라 아래에서 올라온다', modal: '화면 아래에 붙는다' },
       props: { type: ['actions', 'content'] },
       labels: { actions: '할 일 목록', content: '내용' },
-      parts: { 손잡이: 'handle', 제목: 'title', 몸: 'body', 막: 'scrim' },
-      slots: { children: 'body', props: ['title'] },
+      parts: { 손잡이: 'handle', 제목: 'title', 몸: 'body', 발: 'foot', 막: 'scrim' },
+      slots: { children: 'body', props: ['title', 'footer'] },
       tokens: [
         'color/press',
         'color/ink-3',

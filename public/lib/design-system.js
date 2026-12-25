@@ -306,6 +306,54 @@
 	UI.icons = icons;
 	UI.icon = icon$32;
 	UI.pic = () => "<svg class=\"ui-pic\" viewBox=\"0 0 160 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"></svg>";
+	// src/lib/ui/above-keyboard.ts
+	/** Less than this, in px, is no keyboard: the bar that stays with a hardware one, a scrollbar, rounding. */
+	var LEAST$1 = 100;
+	/** Once per opened layer, after the focus has moved in. Returns what ends it. */
+	function aboveKeyboard(box) {
+		const view = window.visualViewport;
+		if (!view) return () => {};
+		let was = 0;
+		const rest = () => {
+			box.removeAttribute("data-keyboard");
+			box.style.removeProperty("--_over");
+			box.style.removeProperty("--_seen");
+		};
+		const place = () => {
+			const field = document.activeElement;
+			const typing = box.contains(field) && field !== box && !field.matches("a, button");
+			if (typing && document.documentElement.clientWidth > view.width + 1) return;
+			const keyboard = typing ? window.innerHeight - view.height : 0;
+			if (keyboard < LEAST$1) rest();
+			else {
+				box.setAttribute("data-keyboard", "");
+				box.style.setProperty("--_over", `${view.offsetTop}px`);
+				box.style.setProperty("--_seen", `${view.height}px`);
+				if (keyboard > was) show(field, box);
+			}
+			was = keyboard;
+		};
+		const moved = () => box.isConnected ? place() : end();
+		const end = () => {
+			view.removeEventListener("resize", moved);
+			view.removeEventListener("scroll", moved);
+			rest();
+		};
+		view.addEventListener("resize", moved);
+		view.addEventListener("scroll", moved);
+		place();
+		return end;
+	}
+	/** What is left between the field and an edge, in px: its focus band is seen too. */
+	var ROOM = 8;
+	/** Scrolls what scrolls in the layer until the field is seen, and nothing outside it, as scrollIntoView would. */
+	function show(field, box) {
+		for (let el = field.parentElement; el && box.contains(el); el = el.parentElement) {
+			const [it, room] = [field.getBoundingClientRect(), el.getBoundingClientRect()];
+			const under = Math.max(it.bottom + ROOM - room.bottom, 0);
+			el.scrollTop += Math.min(it.top - ROOM - room.top, under);
+		}
+	}
 	// src/lib/ui/behaviours.ts
 	var parts = UI.parts;
 	UI.part = (name, fn) => {
@@ -381,6 +429,7 @@
 		if (!d || d.open) return;
 		d.classList.remove("is-closing");
 		d.showModal();
+		on$33(d, "close", aboveKeyboard(d), { once: true });
 	};
 	UI.close = (d) => {
 		if (!d || !d.open || d.classList.contains("is-closing")) return;
@@ -6359,11 +6408,12 @@
 					손잡이: "handle",
 					제목: "title",
 					몸: "body",
+					발: "foot",
 					막: "scrim"
 				},
 				slots: {
 					children: "body",
-					props: ["title"]
+					props: ["title", "footer"]
 				},
 				tokens: [
 					"color/press",

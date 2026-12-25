@@ -539,6 +539,12 @@ dialog.ui-alert-dialog[open] {
   padding-top: var(--space-3);
   border-top: var(--line-hair) solid var(--color-line);
 }
+/* while a phone's keyboard is up (above-keyboard.ts) it stands in the middle of what is seen */
+.ui-modal[data-keyboard] {
+  top: var(--_over);
+  bottom: calc(100% - var(--_over) - var(--_seen));
+  max-height: calc(var(--_seen) - 2 * var(--space-2));
+}
 .ui-modal__scrim,
 .ui-alert-dialog__scrim,
 .ui-bottom-sheet__scrim {
@@ -663,6 +669,68 @@ dialog.ui-bottom-sheet.is-closing {
 .ui-bottom-sheet__text {
   padding: 0 var(--space-2) var(--space-3);
   color: var(--color-ink-3);
+}
+/* with a foot: only the body scrolls and the answers stay, spaced as the drawer's. The two stand in the sheet, or
+   together in a <form> in it. A <dialog> that is a drawer on a wide window and a sheet on a narrow one keeps the drawer's
+   head, body and foot inside, so those are laid out here too. */
+.ui-bottom-sheet:not(dialog:not([open])):has(
+    > :is(.ui-bottom-sheet__foot, .ui-drawer__foot),
+    > form > :is(.ui-bottom-sheet__foot, .ui-drawer__foot)
+  ),
+.ui-bottom-sheet > form:has(> :is(.ui-bottom-sheet__foot, .ui-drawer__foot)) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.ui-bottom-sheet__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-3);
+}
+.ui-bottom-sheet__body > * {
+  flex-shrink: 0;
+}
+.ui-bottom-sheet__body > .ui-opt {
+  width: auto;
+  margin-inline: calc(-1 * var(--space-2));
+}
+:is(.ui-bottom-sheet, .ui-bottom-sheet > form):has(> :is(.ui-bottom-sheet__foot, .ui-drawer__foot))
+  > :is(.ui-bottom-sheet__body, .ui-bottom-sheet__text, .ui-drawer__body) {
+  position: relative; /* words only a screen reader gets (.ui-vh) stay inside what scrolls, and do not widen the page */
+  flex: 0 1 auto;
+  min-width: 0; /* a <fieldset> is no narrower than its content by itself */
+  min-height: var(--_least, 0);
+  overflow: auto;
+}
+/* a <fieldset> as the body: in a flex column no higher than its content Chrome does not let it scroll, in a grid it does */
+.ui-bottom-sheet > form:has(> fieldset):has(> :is(.ui-bottom-sheet__foot, .ui-drawer__foot)) {
+  display: grid;
+  grid-template: auto minmax(var(--_least, 0), 1fr) auto / minmax(0, 1fr);
+}
+.ui-bottom-sheet > form > fieldset {
+  grid-row: 2;
+}
+.ui-bottom-sheet > form > fieldset ~ :is(.ui-bottom-sheet__foot, .ui-drawer__foot) {
+  grid-row: 3;
+}
+.ui-bottom-sheet__handle,
+.ui-bottom-sheet__foot {
+  flex: none;
+}
+.ui-bottom-sheet__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-2) var(--space-2);
+}
+/* while a phone's keyboard is up (above-keyboard.ts) it stands on the edge of what is seen; a field stays in sight where
+   next to nothing is left, on a phone held on its side: then the sheet scrolls as a whole */
+.ui-bottom-sheet[data-keyboard] {
+  --_least: 4.5rem;
+  bottom: calc(100% - var(--_over) - var(--_seen));
+  max-height: calc(var(--_seen) - 2 * var(--space-2));
 }
 
 /* ===== coach-mark · 코치마크 =====

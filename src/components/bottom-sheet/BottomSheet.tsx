@@ -11,6 +11,7 @@ import {
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/feedback.css';
+import { aboveKeyboard } from '../../lib/ui/above-keyboard';
 import { remembersPress, tabGoesRound } from '../../lib/ui/dialog-tab';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
@@ -22,7 +23,9 @@ const FOCUSABLE =
     Escape. It is drawn in place, not in a portal: a `<div role="dialog">` fixed to the bottom of the window over its
     own scrim (feedback.css). On open the focus moves to the first control and stays inside (Tab wraps); on close it
     goes back to where it was. Opened from a spot that fades or clips what is in it (the tools of a `comment-item`), it
-    takes `topLayer`. `actions` holds a column of `BottomSheetOption`s; `content` holds a short text. */
+    takes `topLayer`. `actions` holds a column of `BottomSheetOption`s; `content` holds a short text or a few fields.
+    With `footer` only the body scrolls and the answers stay under it. A `<form>` around the two is written as the child
+    of an `actions` sheet: `<form>` with a `ui-bottom-sheet__body` and a `ui-bottom-sheet__foot` in it. */
 export interface BottomSheetProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   type?: 'actions' | 'content';
   open?: boolean;
@@ -32,6 +35,8 @@ export interface BottomSheetProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   topLayer?: boolean;
   /** The title, under the handle; it names the dialog. (The element's own `title` tooltip is not offered.) */
   title?: ReactNode;
+  /** The answers, usually a secondary and a primary `Button`, at the end of the foot. */
+  footer?: ReactNode;
   /** The body: `BottomSheetOption`s for `actions`, the text for `content`. */
   children?: ReactNode;
   ref?: Ref<HTMLDivElement>;
@@ -43,6 +48,7 @@ export function BottomSheet({
   onClose,
   topLayer = false,
   title,
+  footer,
   children,
   className,
   onKeyDown,
@@ -70,7 +76,9 @@ export function BottomSheet({
     remembersPress(box.current);
     enter(box.current);
     entered.current = true;
+    const down = aboveKeyboard(box.current);
     return () => {
+      down();
       entered.current = false;
       back?.focus?.();
     };
@@ -119,9 +127,12 @@ export function BottomSheet({
           ) : (
             <div className="ui-bottom-sheet__text">{children}</div>
           )
+        ) : footer ? (
+          <div className="ui-bottom-sheet__body">{children}</div>
         ) : (
           children
         )}
+        {footer && <footer className="ui-bottom-sheet__foot">{footer}</footer>}
       </div>
       <div
         ref={scrim}

@@ -5167,12 +5167,14 @@
             "손잡이": "handle",
             "제목": "title",
             "몸": "body",
+            "발": "foot",
             "막": "scrim"
           },
           "slots": {
             "children": "body",
             "props": [
-              "title"
+              "title",
+              "footer"
             ]
           },
           "tokens": [
