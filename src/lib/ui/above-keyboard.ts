@@ -60,7 +60,7 @@ export function aboveKeyboard(box: HTMLElement): () => void {
     // and with a field in a popover of its own, which hangs from its opener and closes when that moves
     if (keyboard >= LEAST && field?.closest('[popover]')?.contains(box) === false) return;
     if (Math.max(keyboard, was) < LEAST) return;
-    // a frame that a project lets grow with its page is moved by the page's scroll
+    // a frame that has grown higher than the window, as a project may let it, is moved by the page's scroll
     if (frame && was < LEAST && box.offsetHeight > windowHeight() + 1) return;
     const rose = keyboard > was;
     was = keyboard;

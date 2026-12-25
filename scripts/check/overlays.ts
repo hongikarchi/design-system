@@ -290,12 +290,18 @@ const line = <><input className="ui-input" /><Button size="s">보내기</Button>
 const rows = n.map((i) => <p key={i}>{'줄 ' + i}</p>);
 const send = () => { window.saved = true; };
 const written = <><input className="ui-input" />{rows}<CommentBox onSend={send} /></>;
-const Under = framed(<DetailPanel actions={answers}>{fields}</DetailPanel>, 'under');
+const panel = <DetailPanel actions={answers}>{fields}</DetailPanel>;
+const [Under, Fills, Auto, Fixed] = ['under', 'fills', 'auto', 'fixed'].map((name) => framed(panel, name));
+const notice = <p className="notice">알림</p>;
 Object.assign(others, {
-  'React frame, a panel that is written in': framed(<DetailPanel actions={answers}>{fields}</DetailPanel>),
+  'React frame, a panel that is written in': framed(panel),
   'React frame, a panel with a writing line': framed(<DetailPanel actions={answers} write={line}>{rows}</DetailPanel>),
   'React frame, a comment box at the end': framed(written),
-  'React frame, under a notice, a panel that is written in': () => <><p className="notice">알림</p><Under /></>,
+  'React frame, under a notice, a panel that is written in': () => <>{notice}<Under /></>,
+  'React frame that fills a column, a panel that is written in': () => <div className="column">{notice}<Fills /></div>,
+  'React frame that fills a row, a panel that is written in': () => <div className="row">{notice}<Auto /></div>,
+  'React frame, fixed, after a page, a panel that is written in': () => <><p className="before">앞</p><Fixed /></>,
+  'React frame that may grow, a comment box at the end': framed(<><input className="ui-input" />{rows.slice(0, 9)}<CommentBox onSend={send} /></>, 'least'),
   'React frame in a frame, a comment box at the end': framed(<AppFrame className="inner" form="phone">{written}</AppFrame>),
   'React frame, a sheet in it': framed(<>{rows}<BottomSheet open type="content" title="새 도면" footer={answers}>{fields}</BottomSheet></>),
 });
@@ -338,14 +344,18 @@ const framePage = (screen, more = '') => '<div class="ui-app-frame' + more + '" 
 const panelPage = (body, write, more) => framePage('<section class="ui-detail-panel" data-foot="pinned"><div class="ui-detail-panel__body">' + body +
   '</div><footer class="ui-detail-panel__foot">' + write + '<div class="ui-detail-panel__actions">' + buttons + '</div></footer></section>', more);
 const lines = n.map((i) => '<p>줄 ' + i + '</p>').join('');
-const writtenPage = '<input class="ui-input">' + lines + '<div class="ui-comment-box" data-state="rest" data-ui="comment-box"><textarea rows="1"></textarea><span aria-live="polite"></span>' +
+const writtenPage = (lines) => '<input class="ui-input">' + lines + '<div class="ui-comment-box" data-state="rest" data-ui="comment-box"><textarea rows="1"></textarea><span aria-live="polite"></span>' +
   '<div class="ui-comment-box__foot"><span class="ui-comment-box__answers"><button type="button" class="ui-button" data-variant="primary" data-size="s" onclick="saved = true">보내기</button></span></div></div>';
 const framePages = {
   'frame, a panel that is written in': panelPage(inputs, ''),
   'frame, a panel with a writing line': panelPage(lines, '<form class="ui-detail-panel__write"><input class="ui-input"><button class="ui-button" data-size="s">보내기</button></form>'),
-  'frame, a comment box at the end': framePage(writtenPage),
+  'frame, a comment box at the end': framePage(writtenPage(lines)),
   'frame, under a notice, a panel that is written in': '<p class="notice">알림</p>' + panelPage(inputs, '', ' under'),
-  'frame in a frame, a comment box at the end': framePage(framePage(writtenPage, ' inner').replace('<b>탭</b>', '')),
+  'frame that fills a column, a panel that is written in': '<div class="column"><p class="notice">알림</p>' + panelPage(inputs, '', ' fills') + '</div>',
+  'frame that fills a row, a panel that is written in': '<div class="row"><p class="notice">알림</p>' + panelPage(inputs, '', ' auto') + '</div>',
+  'frame, fixed, after a page, a panel that is written in': '<p class="before">앞</p>' + panelPage(inputs, '', ' fixed'),
+  'frame that may grow, a comment box at the end': framePage(writtenPage(lines.split('</p>').slice(0, 9).join('</p>') + '</p>'), ' least'),
+  'frame in a frame, a comment box at the end': framePage(framePage(writtenPage(lines), ' inner').replace('<b>탭</b>', '')),
   'frame, a sheet in it': framePage(lines + '<dialog class="ui-layer ui-bottom-sheet">' + top + inSheet('') + '</dialog>'),
 };
 window.framed = [...Object.keys(others).filter((name) => name.includes('frame')), ...Object.keys(framePages)];
@@ -355,7 +365,10 @@ framePages['a frame in a drawer'] = '<dialog class="ui-layer ui-drawer" data-sid
 document.head.append(Object.assign(document.createElement('style'), { textContent: \`
   dialog.own.ui-bottom-sheet { inset: calc(var(--top, 0px) + var(--height, 100dvh)) 0 auto; translate: 0 -100%; max-height: calc(var(--height, 100dvh) - var(--space-5)); }
   dialog.own.ui-drawer { inset: var(--top, 0px) 0 auto auto; height: var(--height, 100dvh); }
-  .notice { height: 40px; } .under { height: calc(100dvh - 40px); } .inner { height: 100%; } .grows { height: auto; overflow: visible; }\` }));
+  .notice { height: 40px; } .under { height: calc(100dvh - 40px); } .inner { height: 100%; } .grows { height: auto; overflow: visible; }
+  .column { display: flex; flex-direction: column; height: 100dvh; } .fills { flex: 1; min-height: 0; }
+  .row { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; } .row > .ui-app-frame.auto { height: auto; }
+  .before { height: 300px; } .fixed { position: fixed; inset: 0; } .least { min-height: 100dvh; height: auto; overflow: visible; }\` }));
 for (const kind of ['resize', 'scroll']) view.addEventListener(kind, () => {
   if (view.scale > 1.05) return;
   document.documentElement.style.setProperty('--top', view.offsetTop + 'px');
@@ -1173,11 +1186,16 @@ for (const id of await phone.evaluate<string[]>('framed')) {
     return top === 200 && bottom === 620;
   }, `${id}: the frame stands in what is seen`);
   await ok(async () => !(await here('.ui-app-frame__tab-bar b')()), `${id}: without the tab bar`);
-  await see(up);
-  await ok(async () => {
-    const { top, bottom } = JSON.parse(await frame());
-    return top === own && bottom === 420;
-  }, `${id}: from its own place on`);
+  for (const offsetTop of [330, 100, 0]) {
+    await see();
+    await see({ ...up, offsetTop });
+    await ok(async () => {
+      const { top, bottom } = JSON.parse(await frame());
+      return top === Math.max(own, offsetTop) && bottom === offsetTop + 420;
+    }, `${id}: moved by ${offsetTop}, the frame stands in what is seen, from its own place on`);
+    await ok(here(`${field}:focus`), `${id}: moved by ${offsetTop}, the field is seen`);
+    await ok(here(last), `${id}: moved by ${offsetTop}, and the last button`);
+  }
   await see({ ...up, offsetTop: 200 }); // one event alone: what is put wrong is not put right by the next
   await ok(here(last), `${id}: it goes along when what is seen moves`);
   if (comment) {

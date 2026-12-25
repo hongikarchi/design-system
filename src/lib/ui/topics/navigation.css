@@ -1829,11 +1829,16 @@ dialog.ui-drawer[data-keyboard] {
 
 /* while a phone's keyboard is up (above-keyboard.ts) the frame is as high as what is seen: a pinned foot and the
    screen's end stand over the keyboard, the tab bar stays behind it. Where next to nothing is left, on a phone held on
-   its side, a field stays in sight and the screen scrolls as a whole */
-.ui-app-frame[data-keyboard] {
+   its side, a field stays in sight and the screen scrolls as a whole. Where a project has it fill a column or a row, or
+   the window at least, it is no higher than that either; a position of the project's own (fixed) wins */
+:where(.ui-app-frame[data-keyboard]) {
   position: relative;
+}
+.ui-app-frame[data-keyboard] {
   top: var(--_over);
   height: var(--_seen);
+  min-height: 0;
+  max-height: var(--_seen);
 }
 .ui-app-frame[data-keyboard] > .ui-app-frame__tab-bar {
   display: none;
