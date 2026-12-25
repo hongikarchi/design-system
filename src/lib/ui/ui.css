@@ -700,12 +700,9 @@ button.demo-mini:hover {
     position: absolute;
     inset: var(--_out) var(--_out) max(var(--_out), var(--_lid, var(--_out))) var(--_out);
   }
-  :where(a, summary, label, [role]) {
+  /* a button is never inline */
+  :where(a, summary, label, [role]:not(button))::after {
     --_lid: calc((100% - var(--size-hit-touch) - 0.125rem) * 99);
-  }
-  /* a button is never inline, and would inherit it from a dialog or a tab list */
-  :where(button) {
-    --_lid: initial;
   }
 }
 
