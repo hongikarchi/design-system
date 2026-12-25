@@ -166,7 +166,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [/^src\/lib\/ui\/topics\/index\.ts$/, 'all'],
   [/^src\/lib\/ui\/topics\/[a-z-]+\.(css|ts)$/, UI],
   [
-    /^src\/lib\/ui\/(beside-opener|copy|days|fold|git-lanes|login-rules|mention|number-text|pinned-names|press-focus|react|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
+    /^src\/lib\/ui\/(beside-opener|copy|days|fold|git-lanes|login-rules|mention|number-text|pinned-names|press-focus|react|select|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
     [...UI, 'open project presses'],
   ],
   [
@@ -186,11 +186,11 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['overlays: focus, top layer'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/((feedback|form|layout|list-views|navigation)\.(css|ts)|(basics|date|indicators|search)\.css)|(beside-opener|days|press-focus|react|sticky-head|tabs-row)\.ts)$/,
+    /^src\/lib\/ui\/(topics\/((feedback|form|layout|list-views|navigation)\.(css|ts)|(basics|date|indicators|search)\.css)|(beside-opener|days|press-focus|react|select|sticky-head|tabs-row)\.ts)$/,
     ['split view banners, grouped list by keys'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/((date|feedback|form|menu-icons)\.(css|ts)|(basics|indicators|search|web-nav)\.css)|(above-keyboard|beside-opener|days|dialog-tab|press-focus|react|refused-field|second-press|uncut-list)\.ts)$/,
+    /^src\/lib\/ui\/(topics\/((date|feedback|form|menu-icons)\.(css|ts)|(basics|indicators|search|web-nav)\.css)|(above-keyboard|beside-opener|days|dialog-tab|press-focus|react|refused-field|second-press|select|uncut-list)\.ts)$/,
     ['open lists over a phone keyboard'],
   ],
 

@@ -74,6 +74,7 @@ test.each([
   'src/lib/catalog/catalog.css',
   'src/lib/drawing/draw.ts',
   'src/lib/ui/behaviours.ts',
+  'src/lib/ui/layer.ts',
   'src/lib/ui/topics/index.ts',
   'src/lib/ui/ui.css',
   'src/lib/ui/ui.ts',

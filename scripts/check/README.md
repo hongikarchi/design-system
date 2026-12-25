@@ -22,7 +22,7 @@ npm run check:all -- --changed
 
 Runs the checks that cover what differs from where the work left `origin/main`: commits, staged and unstaged edits, new files. It says first which checks it runs and for which files, and which it leaves out; with `--list` after it, it says only that. It ends as the full run does.
 
-Which path asks for which checks is one table, `COVERS` in `plan.ts`, beside the plan. `npm run check` is always among them; when it is the only one, no browser opens and the run does not wait for its turn. The full set runs for a path no row knows and for what every part stands on: the shared values and themes, the catalogue (`src/lib/catalog/catalog.ts`, `catalog.css`, `src/pages/`), `src/lib/ui/ui.css`, `ui.ts`, `behaviours.ts`, the runner itself. A new check needs a row there, and so does a component that the program's screens or a check start to use: `tests/check-plan.test.ts` fails until it has one.
+Which path asks for which checks is one table, `COVERS` in `plan.ts`, beside the plan. `npm run check` is always among them; when it is the only one, no browser opens and the run does not wait for its turn. The full set runs for a path no row knows and for what every part stands on: the shared values and themes, the catalogue (`src/lib/catalog/catalog.ts`, `catalog.css`, `src/pages/`), `src/lib/ui/ui.css`, `ui.ts`, `behaviours.ts` and the files it puts on `UI` (`float.ts`, `layer.ts` ...), the runner itself. A new check needs a row there, and so does a component that the program's screens or a check start to use: `tests/check-plan.test.ts` fails until it has one.
 
 ## One run at a time
 
