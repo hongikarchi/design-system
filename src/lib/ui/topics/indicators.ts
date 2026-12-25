@@ -381,6 +381,7 @@ export const indicators: Topic = {
         'space/1',
         'space/4',
         'size/control',
+        'size/hit-touch',
         'radius/s',
         'line/hair',
         'line/strong',

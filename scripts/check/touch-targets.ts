@@ -11,7 +11,12 @@
 // button leaves, opens the tile, #407), and a tab row that stays and one in a bar (what scrolls in it is itself as high
 // as a finger: it cuts the tabs' reach). The back button, which its own sample holds hidden, stands alone, between two
 // buttons and in the header of a phone's screen, where the screen's top edge cuts its area: there the whole area is
-// measured, both ways (#400).
+// measured, both ways (#400). Last, what a project's CSS may do to a control, in a frame, a card, a box and a pane of a
+// split view: three controls in a row each keep their own taps, a control of the system reaches no further than a finger
+// from its own box when the project took its position away, and a project's own button gets no area at all (#422). That is
+// will-change at work, which Safari ignores on anything inline. What holds there is asserted by its numbers: without
+// will-change the area of an inline link, label or tab is as before, and without its position too it is shut. That Safari
+// then leaves the taps to the others was seen by hand in Playwright's WebKit; this script opens only Edge or Chrome.
 // For each target:
 // - from its centre, each of the four rays reaches half of --size-hit-touch on the target's own hit area, stops on
 //   another target's (two controls side by side share the room between them), or leaves the box that clips the part
@@ -354,7 +359,49 @@ const MEASURE = `(w) => {
     icon.style.pointerEvents = 'none'; // the area is the button's own; its icon is in the way of the points
     return [e.closest('section').dataset.extra, reach(-1, 0) + reach(1, 0), reach(0, -1) + reach(0, 1)];
   });
-  return { half, out, high, rows, menus, areas };
+  // controls whose position a project's CSS took away: how far from its own box each still takes a tap
+  const TAKEN = 'main .mine { all: unset } main .kept { position: static }';
+  const three = (tag, cls) => '<div style="padding:2rem 0">' + ['가', '나', '다'].map((t) => '<' + tag + (tag === 'a' ? ' href="#"' : '') + ' class="' + cls + '">단추 ' + t + '</' + tag + '>').join(' ') + '</div>';
+  const controls = {
+    "a project's own button, all: unset": three('button', 'mine'),
+    "a project's own button, position: static": three('button', 'kept'),
+    'ui-button, all: unset': three('button', 'ui-button mine'),
+    'ui-button, position: static': three('button', 'ui-button kept'),
+    'ui-link, all: unset': three('a', 'ui-link mine'),
+    'ui-link, position: static': three('a', 'ui-link kept'),
+  };
+  const places = {
+    'a frame': (x) => '<div class="ui-app-frame" data-form="phone" data-aside="none" data-rail="false" style="height:16rem"><main class="ui-app-frame__screen">' + x + '</main></div>',
+    'a card': (x) => '<article class="ui-card">' + x + '</article>',
+    'a box': (x) => '<div class="ui-box">' + x + '</div>',
+    'a pane': (x) => '<div class="ui-split-view" data-form="phone" data-show="start" style="height:16rem"><section class="ui-split-view__pane" data-side="start"><div class="ui-split-view__body">' + x + '</div></section></div>',
+  };
+  const taken = [];
+  scrollTo(0, 0);
+  for (const [place, wrap] of Object.entries(places)) for (const [what, html] of Object.entries(controls)) {
+    host.innerHTML = '<style>' + TAKEN + '</style>' + wrap(html);
+    const es = [...host.querySelectorAll('.mine, .kept')];
+    const boxes = es.map((e) => [...e.getClientRects()]);
+    const own = es.every((e, i) => boxes[i].every((r) => e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))));
+    let far = 0;
+    for (let y = 1; y < host.getBoundingClientRect().bottom; y += 4) for (let x = 1; x < w; x += 4) {
+      const at = document.elementFromPoint(x, y);
+      const i = es.findIndex((e) => e.contains(at));
+      if (i >= 0) far = Math.max(far, Math.min(...boxes[i].map((r) => Math.max(r.left - x, x - r.right, r.top - y, y - r.bottom))));
+    }
+    taken.push([what + ', in ' + place, what.startsWith('a project') ? 1 : half + 2, es.length === 3 && own, Math.round(far)]);
+  }
+  // the same where will-change does nothing: the height of the area with the control's position, and without it
+  const inline = ['<a href="#" class="ui-link">글</a>', '<label class="ui-own"><input type="checkbox">글</label>', '<span role="tab" class="ui-own">글</span>'].map((html) => {
+    host.innerHTML = '<div style="position:relative;height:8rem">' + html + '</div>';
+    const e = host.firstElementChild.firstElementChild;
+    const high = () => parseFloat(getComputedStyle(e, '::after').height);
+    e.style.setProperty('will-change', 'auto', 'important');
+    const kept = high();
+    e.style.position = 'static';
+    return [e.localName, kept, high()];
+  });
+  return { half, out, high, rows, menus, areas, taken, inline };
 }`;
 
 const b = await launch();
@@ -375,6 +422,8 @@ const {
   rows,
   menus,
   areas,
+  taken,
+  inline,
 }: {
   half: number;
   out: Found[];
@@ -382,6 +431,8 @@ const {
   rows: [string, number][];
   menus: [string, number, number, boolean, boolean][];
   areas: [string, number, number][];
+  taken: [string, number, boolean, number][];
+  inline: [string, number, number][];
 } = await page.evaluate(call(MEASURE, width));
 await b.close();
 
@@ -446,10 +497,21 @@ const thin = [
 for (const [place, w, h] of areas)
   if (Math.min(w, h) < 2 * (half + 2) - 0.25)
     thin.push(`back-navigation (${place}) is pressed at ${w} x ${h}px, less than a finger`);
+for (const [what, most, own, far] of taken) {
+  if (!own) thin.push(`${what}: another control takes the middle of one`);
+  if (far > most) thin.push(`${what}: a tap ${far}px from its own box is still its own`);
+}
+for (const [what, kept, shut] of inline) {
+  if (Math.abs(kept - 2 * (half + 2)) > 1)
+    thin.push(`inline ${what} without will-change: its area is ${kept}px high, not a finger`);
+  if (shut !== 0)
+    thin.push(`inline ${what} without a position too: its area is ${shut}px high, not 0`);
+}
 if (a.list)
   for (const [place, w, h] of areas) console.log(`back-navigation (${place}): ${w} x ${h}`);
 for (const line of new Set(thin)) console.log(`FAIL ${line}`);
 if (areas.length !== 5) console.log(`FAIL ${areas.length} back buttons measured, not 5`);
+if (taken.length !== 24) console.log(`FAIL ${taken.length} rows of own controls measured, not 24`);
 if (rows.length !== 2) console.log(`FAIL ${rows.length} placed tab rows measured, not 2`);
 if (
   !by.size &&
@@ -458,7 +520,8 @@ if (
   !tall.length &&
   !thin.length &&
   rows.length === 2 &&
-  areas.length === 5
+  areas.length === 5 &&
+  taken.length === 24
 ) {
   console.log('OK');
   process.exit(0);
