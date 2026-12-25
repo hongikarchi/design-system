@@ -1,15 +1,18 @@
-// How parts look on a phone, in the served catalogue opened with touch. Three things:
+// How parts look on a phone, in the served catalogue and a deck, both opened with touch. Three things:
 // 1. A tapped item keeps :hover until the next tap elsewhere, and looks as at rest all the same once the finger is
 //    lifted (#441, #488): the button, the heads, the card, and each part where one of several items is chosen, whose
-//    hover look can be taken for that mark. The parts do not answer the tap here, so it chooses nothing. That no other
-//    part forgets the rule is lint-look.ts's to see.
+//    hover look can be taken for that mark; and what is pressed in a deck, opened from disk (#502). The parts do not
+//    answer the tap here, so it chooses nothing. That no other part forgets the rule is lint-look.ts's to see.
 // 2. A part that may be a link looks the same as a link and as a button (#442, #460).
 // 3. A date or time field is a grid, since in a block box WebKit draws its text at the top (#446). This browser draws
 //    it in the middle either way, so only the value is held here; and that a project's own class still hides the field.
 //   node scripts/check/touch-look.ts
-import { launch } from './edge.ts';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import type { Page } from 'playwright';
+import { launch, ROOT } from './edge.ts';
 import { page as served } from './served.ts';
-import { checks, drawn } from './wait.ts';
+import { checks, drawn, settled } from './wait.ts';
 
 /** What is tapped: the item's id, the element, and props other than the defaults. */
 const PARTS: [string, string, Record<string, string>?][] = [
@@ -55,6 +58,17 @@ const PARTS: [string, string, Record<string, string>?][] = [
   ['citations', '.ui-citations__list li'],
 ];
 
+/** What is pressed in a deck: the page of DECK it is on, and the element. */
+const TURNS: [string, string][] = [
+  ['text', ".layout-steps__item[data-state='done']"],
+  ['text', '.layout-steps__item:not([data-state])'],
+  ['text', ".layout-nav[data-dir='back']"],
+  ['text', 'button.layout-card'],
+  ['schedule', '.layout-schedule__line > button'],
+  ['graph', '.layout-lane-graph__phase-name'],
+  ['text', '.layout-viewer__turn'], // last: the opened picture stands over every page
+];
+
 /** Parts that may be a link as well: their press leads somewhere. */
 const LINKS: [string, string][] = [
   ['back-navigation', '.ui-back-navigation'],
@@ -98,6 +112,18 @@ const SETUP = `(() => {
   }));
   const changed = (a, b) => [...new Set(a.flatMap((x, i) => Object.keys(x).filter((k) => x[k] !== b[i]?.[k])))];
   let item, rest;
+  const take = (what) => {
+    item = [...host.querySelectorAll(what)].filter((e) => !e.matches(CHOSEN + ', :disabled, [aria-disabled=true]')).find((e) => {
+      e.scrollIntoView({ block: 'center' });
+      const r = e.getBoundingClientRect();
+      return r.width && e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+    });
+    if (!item) return null;
+    item.scrollIntoView({ block: 'center' });
+    rest = look(item);
+    const r = item.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  };
   window.touchLook = {
     draw(id, what, props) {
       const it = UI.items.get(id);
@@ -107,18 +133,20 @@ const SETUP = `(() => {
         if (!html) continue;
         host.innerHTML = html();
         for (const d of host.querySelectorAll('dialog')) d.setAttribute('open', '');
-        item = [...host.querySelectorAll(what)].filter((e) => !e.matches(CHOSEN + ', :disabled, [aria-disabled=true]')).find((e) => {
-          e.scrollIntoView({ block: 'center' });
-          const r = e.getBoundingClientRect();
-          return r.width && e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
-        });
-        if (item) break;
+        const at = take(what);
+        if (at) return at;
       }
-      if (!item) return null;
-      item.scrollIntoView({ block: 'center' });
-      rest = look(item);
-      const r = item.getBoundingClientRect();
-      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      return null;
+    },
+    turn(id, what) {
+      for (const cell of host.querySelectorAll('.layout-deck__cell')) {
+        cell.toggleAttribute('inert', cell.id !== id);
+        cell.dataset.state = cell.id === id ? 'current' : '';
+      }
+      const viewer = host.querySelector('.layout-viewer');
+      viewer.hidden = !what.includes('viewer');
+      viewer.dataset.count = 2;
+      return take(what);
     },
     lifted: () => item.matches(':hover') && !item.matches(':active'),
     changed: () => changed(rest, look(item)),
@@ -143,8 +171,27 @@ const SETUP = `(() => {
   return matchMedia('(hover: none) and (pointer: coarse)').matches;
 })()`;
 
+/* a deck with everything in it that is pressed, on the page of a deck that is opened from disk */
+const DECK = `(() => {
+  const { words } = Layout.h;
+  const text = { title: words.title, lead: words.lead };
+  Layout.deck(document.querySelector('main').appendChild(document.createElement('div')), [
+    { id: 'first', name: '첫 쪽', group: '하나', template: 'statement' },
+    { id: 'text', name: '한 문장', group: '하나', template: 'statement' },
+    { id: 'schedule', name: '일정', group: '둘', template: 'schedule', slots: { ...text, schedule: {
+      cols: 4, months: ['1월', '2월', '3월', '4월'], rows: [{ name: '설계', bars: [{ a: 0, n: 2, name: '단계' }], lines: [{ x: 3, name: '보고', go: 'first' }] }] } } },
+    { id: 'graph', name: '그래프', group: '둘', template: 'schedule', slots: { ...text, graph: {
+      first: '2027-01-01', month: '월', lanes: [{ key: 'a', name: '갈래' }], phases: [{ from: '01.01', to: '01.08', name: '시기', go: 'first' }],
+      events: [{ date: '01.02', lane: 'a', weight: 1, label: '시작' }, { date: '01.08', lane: 'a', kind: 'head', weight: 1, label: '끝' }] } } },
+  ], { frame: 'wide' });
+  document.querySelector('#text .layout-body').insertAdjacentHTML('beforeend',
+    '<button type="button" class="layout-card"><span class="layout-card__no">01</span><b class="layout-card__name">카드</b></button>');
+})()`;
+
+type At = { x: number; y: number } | null;
 interface Look {
-  draw(id: string, what: string, props?: Record<string, string>): { x: number; y: number } | null;
+  draw(id: string, what: string, props?: Record<string, string>): At;
+  turn(id: string, what: string): At;
   lifted(): boolean;
   changed(): string[];
   asLink(id: string, what: string): string[];
@@ -163,6 +210,14 @@ await page.goto(await served('catalog'));
 await drawn(page);
 const c = checks();
 const but = (other: string[]) => (other.length ? `, but for ${other.join(', ')}` : '');
+/** Taps what `take` has found, and sees it as at rest once the finger is lifted. */
+async function tap(on: Page, name: string, at: At): Promise<void> {
+  if (!at) return c.ok(false, `${name}: an item that is not chosen is on the screen`);
+  await on.touchscreen.tap(at.x, at.y);
+  await c.ok(() => on.evaluate(() => touchLook.lifted()), `${name}: still hovered after the tap`);
+  const other = await on.evaluate(() => touchLook.changed());
+  await c.ok(!other.length, `${name}: looks as at rest after the tap${but(other)}`);
+}
 await c.ok(await page.evaluate(SETUP), 'the page is a phone: no hover, a coarse pointer');
 for (const [id, what, props] of PARTS) {
   const name = `${id} ${what}${props ? ' ' + JSON.stringify(props) : ''}`;
@@ -171,15 +226,20 @@ for (const [id, what, props] of PARTS) {
     what,
     props,
   ] as const);
-  if (!at) {
-    await c.ok(false, `${name}: an item that is not chosen is on the screen`);
-    continue;
-  }
-  await page.touchscreen.tap(at.x, at.y);
-  await c.ok(() => page.evaluate(() => touchLook.lifted()), `${name}: still hovered after the tap`);
-  const other = await page.evaluate(() => touchLook.changed());
-  await c.ok(!other.length, `${name}: looks as at rest after the tap${but(other)}`);
+  await tap(page, name, at);
 }
+const deck = await ctx.newPage();
+await deck.setViewportSize({ width: 1180, height: 820 }); // a tablet: a deck's page is small on a phone
+await deck.goto(pathToFileURL(path.join(ROOT, 'scripts/pack/sample-deck.html')).href);
+await deck.evaluate(SETUP);
+await deck.evaluate(DECK);
+await settled(deck);
+for (const [id, what] of TURNS)
+  await tap(
+    deck,
+    `a deck, ${what}`,
+    await deck.evaluate(([i, w]) => touchLook.turn(i, w), [id, what] as const),
+  );
 for (const [id, what] of LINKS) {
   const other = await page.evaluate(([i, w]) => touchLook.asLink(i, w), [id, what] as const);
   await c.ok(!other.length, `${id}: a link looks as the button${but(other)}`);

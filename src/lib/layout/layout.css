@@ -180,11 +180,19 @@
   color: var(--color-ink);
   font-weight: var(--layout-weight-strong);
 }
-.layout-steps__item:hover span {
+.layout-steps__item:hover:where(:active) span {
   color: var(--color-ink);
 }
-.layout-steps__item:hover i {
+.layout-steps__item:hover:where(:active) i {
   border-color: var(--color-accent);
+}
+@media (hover: hover) {
+  .layout-steps__item:hover span {
+    color: var(--color-ink);
+  }
+  .layout-steps__item:hover i {
+    border-color: var(--color-accent);
+  }
 }
 /* a long document names only the current page (the A3 document's 32 pages), [A] DESIGN.md:71 */
 .layout-steps[data-names='current'] .layout-steps__item {
@@ -267,8 +275,13 @@
   color: var(--color-ink);
   border: var(--line-hair) solid var(--color-line);
 }
-.layout-nav[data-dir='back']:hover {
+.layout-nav[data-dir='back']:hover:where(:active) {
   border-color: var(--color-ink);
+}
+@media (hover: hover) {
+  .layout-nav[data-dir='back']:hover {
+    border-color: var(--color-ink);
+  }
 }
 .layout-nav[data-dir='next'] {
   right: var(--layout-nav-x);

@@ -239,9 +239,14 @@
 button.layout-card {
   cursor: pointer;
 }
-button.layout-card:hover,
+button.layout-card:hover:where(:active),
 .layout-card[data-state='on'] {
   border-color: var(--color-ink);
+}
+@media (hover: hover) {
+  button.layout-card:hover {
+    border-color: var(--color-ink);
+  }
 }
 .layout-card__no {
   font-size: 12px;

@@ -262,8 +262,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [
     /^src\/lib\/(layout|templates|catalog\/layout)\//,
     [
+      'look rules',
       'cells layout 1920',
       'cells layout 1600 dark',
+      'looks on a phone',
       'template viewer presses',
       'packed deck opens alone',
       'catalogue presses 1920',
