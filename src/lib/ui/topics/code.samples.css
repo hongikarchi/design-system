@@ -1,0 +1,8 @@
+/* The frames the samples of code.css stand in: only the catalogue and the Figma export load this file. */
+
+.demo-code-frame {
+  width: 100%;
+  height: 6.25rem;
+  overflow: auto;
+  scrollbar-width: thin;
+}

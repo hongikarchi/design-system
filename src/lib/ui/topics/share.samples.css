@@ -1,0 +1,208 @@
+/* The frames the samples of share.css stand in: only the catalogue and the Figma export load this file. */
+
+.demo-share-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+.demo-share-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  min-width: 0;
+}
+.demo-share-anchor {
+  position: relative;
+  display: inline-flex;
+}
+.demo-share-meta {
+  font-size: var(--type-small);
+  line-height: 1.35;
+  color: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.demo-share-note {
+  font-size: var(--type-small);
+  line-height: 1.35;
+  color: var(--color-ink-3);
+}
+/* share button: a drawing card with the button on it */
+.demo-share-card {
+  display: flex;
+  width: 100%;
+  height: 5.5rem;
+  background: var(--color-surface);
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-m);
+}
+.demo-share-card__pic {
+  flex: none;
+  width: 5.5rem;
+  overflow: hidden;
+  border-right: var(--line-hair) solid var(--color-line-2);
+  border-radius: calc(var(--radius-m) - 1px) 0 0 calc(var(--radius-m) - 1px);
+}
+.demo-share-card__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--space-2) var(--space-3);
+  line-height: 1.4;
+}
+.demo-share-card__body b {
+  font-weight: 600;
+}
+.demo-share-card__body .demo-share-anchor {
+  margin-top: auto;
+}
+/* share sheet: the tiny diagram of the sheet with its four targets */
+.demo-mini [data-at='share-panel'] {
+  left: 12%;
+  bottom: -1px;
+  width: 76%;
+  height: 62%;
+  border-radius: var(--radius-s) var(--radius-s) 0 0;
+}
+.demo-mini [data-at='share-handle'] {
+  left: 50%;
+  top: 45%;
+  width: 1rem;
+  height: 0.125rem;
+  margin-left: -0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-press);
+}
+.demo-mini [data-at='share-dot'] {
+  left: calc(20% + var(--_i) * 16.5%);
+  top: 62%;
+  width: 0.625rem;
+  height: 0.625rem;
+  background: var(--color-press);
+  border-radius: var(--radius-pill);
+}
+/* qr code: the code beside what it opens */
+.demo-share-qr {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+.demo-share-qr__side {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+  line-height: 1.35;
+}
+.demo-share-qr__side b {
+  font-weight: 600;
+}
+.demo-share-qr__side .ui-button {
+  margin-top: var(--space-1);
+}
+.demo-share-qr__big {
+  align-items: center;
+  text-align: center;
+}
+/* access level: the people a drawing is shared with */
+.demo-share-people {
+  width: 100%;
+  border-top: var(--line-hair) solid var(--color-line);
+}
+.demo-share-people li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  padding: 0 0.125rem;
+  border-bottom: var(--line-hair) solid var(--color-line);
+}
+.demo-share-people__name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.demo-share-people__name i {
+  margin-left: var(--space-1);
+  font-style: normal;
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}
+.demo-share-people__owner {
+  padding-right: var(--space-2);
+  font-size: var(--type-label);
+  color: var(--color-ink-3);
+}
+/* export menu: one file and the line that says what was made of it */
+.demo-share-file {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: var(--color-surface);
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-m);
+}
+.demo-share-file__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+}
+.demo-share-file__name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  white-space: nowrap;
+}
+.demo-share-file__name > .ui-icon {
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-ink-2);
+}
+.demo-share-file__name b {
+  font-weight: 600;
+}
+.demo-share-file__out {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 1.75rem;
+  padding: 0 var(--space-3);
+  border-top: var(--line-hair) solid var(--color-line-2);
+  font-size: var(--type-label);
+  color: var(--color-ink-3);
+}
+.demo-share-file__out b {
+  font-family: var(--font-mono);
+  font-size: var(--type-small);
+  letter-spacing: 0;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+.demo-share-file__out .ui-icon {
+  color: var(--color-ok);
+}
+/* collaborator avatars: the top of a shared document */
+.demo-share-doc__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  height: 2.75rem;
+  padding: 0 var(--space-3);
+  border-bottom: var(--line-hair) solid var(--color-line-2);
+}
+.demo-screen.demo-share-doc {
+  overflow: visible;
+}

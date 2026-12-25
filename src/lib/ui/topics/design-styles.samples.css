@@ -1,0 +1,98 @@
+/* The frames the samples of design-styles.css stand in: only the catalogue and the Figma export load this file.
+   lint: raw-values-allowed (the foreign styles' own, as in design-styles.css) */
+
+/* the same card structure in every style: name and value on the left, a switch on the right */
+.demo-ds > div[class^='ui-']:not(.ui-bento-style) {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 80%;
+  padding: 10px 12px;
+}
+.demo-ds [class$='__head'] {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.demo-ds [class$='__head'] b {
+  font-size: 13px;
+}
+.demo-ds [class$='__val'] {
+  font-size: 11px;
+}
+.demo-ds [class$='__btn'] {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  transition: all 120ms ease;
+}
+.demo-ds [class$='__btn'] .ui-icon {
+  width: 14px;
+  height: 14px;
+}
+.demo-ds[data-style='flat-design'] {
+  background: #1abc9c;
+}
+.demo-ds[data-style='material-design'] {
+  background: #f5f5f5;
+}
+.demo-ds[data-style='skeuomorphism'] {
+  background: repeating-linear-gradient(
+    90deg,
+    #8b5a2b 0 7px,
+    #7a4e24 7px 10px,
+    #94612f 10px 16px,
+    #835427 16px 19px
+  );
+}
+.demo-ds[data-style='neumorphism'] {
+  background: #e0e5ec;
+}
+.demo-ds[data-style='glassmorphism'] {
+  background: linear-gradient(135deg, #4f46e5, #9333ea);
+}
+.demo-ds[data-shift='true'] .ui-glassmorphism__blob[data-n='1'] {
+  transform: translate(90px, 30px);
+}
+.demo-ds[data-shift='true'] .ui-glassmorphism__blob[data-n='2'] {
+  transform: translate(-110px, -26px);
+}
+.demo-ds[data-shift='true'] .ui-glassmorphism__blob[data-n='3'] {
+  transform: translate(-60px, -20px);
+}
+.demo-ds[data-style='claymorphism'] {
+  background: #f3e8ff;
+}
+.demo-ds[data-style='brutalism'] {
+  background: #fef6e4;
+}
+.demo-ds[data-style='minimalism'] {
+  background: #ffffff;
+}
+.demo-ds[data-style='bento-style'] {
+  background: #f5f5f7;
+}
+
+/* the catalogue's own look around the foreign one */
+.demo-ds {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 5.75rem;
+  overflow: hidden;
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-s);
+  font-family: var(--font-sans);
+}

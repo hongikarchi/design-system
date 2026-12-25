@@ -230,11 +230,7 @@ for (const t of topics) {
       shared.set(c[1]!, new Set([...(shared.get(c[1]!) || []), ...rs]));
   }
   marks.forEach((m, i) => {
-    const samples = css.indexOf('/* frames for the samples', m.index);
-    const whole = css.slice(
-      m.index,
-      i + 1 < marks.length ? marks[i + 1]!.index : samples > 0 ? samples : css.length,
-    );
+    const whole = css.slice(m.index, marks[i + 1]?.index);
     /* a mark may name several items ("chip · 칩, status-count · 상태별 개수"): each then takes the rules of the block
        whose selector names its class or one of its pieces */
     const ids = [...whole.slice(0, whole.indexOf('\n')).matchAll(/([a-z0-9-]+)\s*·/g)].map(

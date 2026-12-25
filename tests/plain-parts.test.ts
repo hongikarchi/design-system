@@ -39,20 +39,28 @@ test('what ui.css says of our classes, parts.css says too, word for word and in 
   expect(ours(read('parts.css'))).toEqual(ours(read('ui.css')));
 });
 
-test('parts.css has no frame of a sample', () => {
-  expect(read('parts.css')).not.toContain('.demo-');
+const TOPICS = fs.readdirSync('src/lib/ui/topics').filter((file) => file.endsWith('.css'));
+const samples = (file: string) => file.endsWith('.samples.css');
+
+test('no stylesheet a project takes has a rule of a sample; those stand apart and only the catalogue loads them', () => {
+  for (const file of [
+    'parts.css',
+    ...TOPICS.filter((one) => !samples(one)).map((one) => `topics/${one}`),
+  ])
+    expect(bare(read(file)), file).not.toContain('.demo-');
+  const catalogue = fs.readFileSync('src/pages/catalog.css', 'utf8');
+  for (const file of TOPICS.filter(samples))
+    expect(catalogue).toContain(
+      `topics/${file.replace('.samples', '')}';\n@import '../lib/ui/topics/${file}';`,
+    );
 });
 
-test.each([
-  'ui.css',
-  'parts.css',
-  ...fs
-    .readdirSync('src/lib/ui/topics')
-    .filter((file) => file.endsWith('.css'))
-    .map((file) => `topics/${file}`),
-])('%s loads no other file', (file) => {
-  expect(bare(read(file))).not.toMatch(/@import|url\(['"]?(?!data:|#)/);
-});
+test.each(['ui.css', 'parts.css', ...TOPICS.map((file) => `topics/${file}`)])(
+  '%s loads no other file',
+  (file) => {
+    expect(bare(read(file))).not.toMatch(/@import|url\(['"]?(?!data:|#)/);
+  },
+);
 
 test.each(['above-keyboard.ts', 'icons.ts'])('%s imports nothing', (file) => {
   expect(read(file)).not.toMatch(/^\s*(import|export .* from) /m);

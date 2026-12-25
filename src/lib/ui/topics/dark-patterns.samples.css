@@ -1,0 +1,7 @@
+/* The frames the samples of dark-patterns.css stand in: only the catalogue and the Figma export load this file. */
+
+.ui-nagging > .demo-lines {
+  position: absolute;
+  inset: var(--space-2);
+  opacity: 0.5;
+}

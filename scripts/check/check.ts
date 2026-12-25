@@ -198,13 +198,10 @@ async function main(): Promise<number> {
     for (const t of ids) {
       for (const cand of [
         path.join(ROOT, 'src', 'lib', 'ui', 'topics', `${t}.css`),
+        path.join(ROOT, 'src', 'lib', 'ui', 'topics', `${t}.samples.css`),
         path.join(drawing, 'topics', `${t}.css`),
-      ]) {
-        if (fs.existsSync(cand)) {
-          files.push(cand);
-          break;
-        }
-      }
+      ])
+        if (fs.existsSync(cand)) files.push(cand);
       files.push(
         ...(LAYOUT_CSS[t] ?? []).map((n) => path.join(layout, n)).filter((p) => !files.includes(p)),
       );

@@ -398,11 +398,6 @@
   padding: var(--space-2);
   font-size: var(--type-small);
 }
-.ui-nagging > .demo-lines {
-  position: absolute;
-  inset: var(--space-2);
-  opacity: 0.5;
-}
 .ui-nagging__ask {
   position: relative;
   display: grid;
@@ -442,5 +437,3 @@
     transform: none;
   }
 }
-
-/* frames for the samples */

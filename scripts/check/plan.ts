@@ -165,7 +165,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
 
   // the UI system: a topic's stylesheet and samples, and the code several parts share
   [/^src\/lib\/ui\/topics\/index\.ts$/, 'all'],
-  [/^src\/lib\/ui\/topics\/[a-z-]+\.(css|ts)$/, UI],
+  [/^src\/lib\/ui\/topics\/[a-z-]+(\.samples)?\.(css|ts)$/, UI],
   [
     /^src\/lib\/ui\/(parts\.css|topics\/[a-z-]+\.css|select\.ts)$/,
     ['a page with a look of its own'],

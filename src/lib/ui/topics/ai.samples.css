@@ -1,0 +1,103 @@
+/* The frames the samples of ai.css stand in: only the catalogue and the Figma export load this file. */
+
+.demo-ai-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  font-size: var(--type-label);
+}
+.demo-ai-q {
+  align-self: flex-end;
+  max-width: 80%;
+  padding: 0.125rem var(--space-2);
+  border-radius: var(--radius-m);
+  background: var(--color-ground-2);
+}
+.demo-ai-a {
+  line-height: 1.5;
+  animation: ui-rise var(--motion-slow) var(--motion-ease);
+}
+.demo-ai-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.demo-ai-again {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 1.5rem;
+  padding: 0 var(--space-2);
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  font-size: var(--type-small);
+  color: var(--color-ink-2);
+}
+.demo-ai-again .ui-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+.demo-ai-again:hover {
+  background: var(--color-hover);
+  color: var(--color-ink);
+}
+.demo-ai-steps .demo-ai-again {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  justify-content: center;
+  border: 0;
+}
+.demo-ai-steps .ui-agent-steps header {
+  padding-right: 1.5rem;
+}
+.demo-ai-start {
+  align-items: center;
+}
+.demo-ai-hello {
+  font-weight: 600;
+}
+.demo-ai-field {
+  height: var(--size-control-s);
+  font-size: var(--type-label);
+}
+/* under a finger: the field's touch size (type/input-touch, as the well of form.css), so iOS Safari does not zoom into it */
+@media (pointer: coarse) {
+  .demo-ai-field {
+    font-size: var(--type-input-touch);
+  }
+}
+.demo-ai-why {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+.demo-ai-why > span {
+  width: 100%;
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}
+.demo-ai-why .ui-chip {
+  min-height: 1.375rem;
+  padding: 0 0.5rem;
+  font-size: var(--type-small);
+}
+.demo-ai-why .ui-button {
+  margin-left: auto;
+}
+.demo-ai-thanks {
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}
+.demo-ai-thanks:empty {
+  display: none;
+}

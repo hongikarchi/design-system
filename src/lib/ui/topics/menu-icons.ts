@@ -148,9 +148,6 @@ export const menuIcons: Topic = {
         'color/press',
         'color/ink',
         'color/ink-2',
-        'type/small',
-        'space/1',
-        'space/2',
         'size/control',
         'size/control-s',
         'radius/s',
@@ -183,16 +180,7 @@ export const menuIcons: Topic = {
       use: '이 프로그램의 모든 기능을 한 판에 펼칠 때.',
       diff: { waffle: '네모로 그린다. 이 앱 안에서', 'bento-grid': '화면 배치가 아니라 단추' },
       props: variants,
-      tokens: [
-        'color/hover',
-        'color/ink-3',
-        'color/line',
-        'type/small',
-        'space/1',
-        'space/2',
-        'radius/s',
-        'line/hair',
-      ],
+      tokens: [],
       render: (p) => iconBtn('bento', p, '전체 메뉴'),
       stage: () => {
         const id = UI.uid('mi');
@@ -218,7 +206,7 @@ export const menuIcons: Topic = {
       use: '목록을 조건으로 거르는 판을 열 때.',
       diff: { stairs: '가운데로 줄어든다. 거른다', 'sliders-icon': '켜고 끄는 조건만' },
       props: variants,
-      tokens: ['space/1', 'space/3'],
+      tokens: [],
       render: (p) => iconBtn('doner', p, '거르기'),
       stage: () => {
         const id = UI.uid('mi');

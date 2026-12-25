@@ -9405,9 +9405,6 @@
             "color/press",
             "color/ink",
             "color/ink-2",
-            "type/small",
-            "space/1",
-            "space/2",
             "size/control",
             "size/control-s",
             "radius/s",
@@ -9470,16 +9467,7 @@
             "state": "default"
           },
           "parts": {},
-          "tokens": [
-            "color/hover",
-            "color/ink-3",
-            "color/line",
-            "type/small",
-            "space/1",
-            "space/2",
-            "radius/s",
-            "line/hair"
-          ]
+          "tokens": []
         },
         {
           "id": "doner",
@@ -9537,10 +9525,7 @@
             "state": "default"
           },
           "parts": {},
-          "tokens": [
-            "space/1",
-            "space/3"
-          ]
+          "tokens": []
         },
         {
           "id": "veggie-burger",
@@ -12651,11 +12636,9 @@
             "color/recessed",
             "color/ink",
             "color/ink-3",
-            "color/line",
             "color/scrim",
             "type/title",
             "type/body",
-            "type/label",
             "type/small",
             "space/1",
             "space/2",
@@ -12663,9 +12646,7 @@
             "space/4",
             "space/5",
             "space/6",
-            "radius/s",
             "radius/m",
-            "line/hair",
             "motion/slow",
             "motion/ease"
           ]

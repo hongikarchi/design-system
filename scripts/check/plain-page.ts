@@ -17,7 +17,7 @@ const VALUES = read('src/tokens/ui/tokens.raw.css') + read('src/tokens/ui/tokens
 const PARTS = VALUES + read('src/lib/ui/parts.css');
 const TOPICS = fs
   .readdirSync(path.join(ROOT, 'src/lib/ui/topics'))
-  .filter((f) => f.endsWith('.css'));
+  .filter((f) => /^[a-z-]+\.css$/.test(f));
 /* the select; the dialog and the buttons in it */
 const TAKEN = ['form.css', 'feedback.css', 'basics.css'].map(topic).join('\n');
 
