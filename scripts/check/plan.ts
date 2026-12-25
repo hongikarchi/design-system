@@ -167,7 +167,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [/^src\/lib\/ui\/topics\/index\.ts$/, 'all'],
   [/^src\/lib\/ui\/topics\/[a-z-]+(\.samples)?\.(css|ts)$/, UI],
   [
-    /^src\/lib\/ui\/(parts\.css|topics\/[a-z-]+\.css|select\.ts)$/,
+    /^src\/lib\/ui\/(parts\.css|topics\/[a-z-]+\.css|select\.ts|behaviours\/[a-z-]+\/[a-z-]+\.ts)$/,
     ['a page with a look of its own'],
   ],
   [
@@ -277,7 +277,14 @@ function asks(file: string, all: Check[]): string[] {
   const always = every.slice(0, 1); // `npm run check`
   const own = all.filter(([, cmd]) => cmd.includes(file)).map(([name]) => name);
   if (own.length) return [...always, ...own]; // a check's own script
-  const rows = COVERS.filter(([path]) => path.test(file)).map(([, names]) => names);
+  // the behaviour of one part is a piece of its topic's script: the rows of that script are its rows too
+  const script = file.replace(
+    /^(src\/lib\/ui)\/behaviours\/([a-z-]+)\/[a-z-]+\.ts$/,
+    '$1/topics/$2.ts',
+  );
+  const rows = COVERS.filter(([path]) => path.test(file) || path.test(script)).map(
+    ([, names]) => names,
+  );
   if (rows.includes('none')) return always;
   if (!rows.length || rows.includes('all')) return every;
   const names = [...always, ...rows.flat()];

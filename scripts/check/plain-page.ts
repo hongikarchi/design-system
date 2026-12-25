@@ -3,6 +3,7 @@
 //     stylesheet: at rest, under a finger and with reduced motion. With ui.css they would not: that one is for whole pages
 //   A select and a dialog in a .ui-page look there as they do under ui.css, each with its topic's stylesheet alone
 //   Both are used by press and by keys with the files of their behaviour alone: wireSelect and wireLayers, no UI, no React
+//   So are the parts of behaviours/, each by the one thing its file is for
 //   node scripts/check/plain-page.ts
 import fs from 'node:fs';
 import path from 'node:path';
@@ -55,6 +56,17 @@ const dialog = markup('modal')
   .replace('aria-label="닫기"', '$& data-close');
 const TAKES = `<div class="ui-page" style="width: 320px">${markup('select')}
   <button type="button" class="ui-button" data-variant="secondary" data-size="m" data-open="#new">새 도면</button>${dialog}</div>`;
+/* the parts of behaviours/: the file, and what it gives */
+const WIRED = {
+  'form/checkbox': 'wireCheckbox',
+  'form/slider': 'wireSlider',
+  'form/number-stepper': 'wireNumberStepper',
+  'form/number-field': 'wireNumberField',
+  'form/file-upload': 'wireFileUpload',
+};
+const FIELDS = `<div class="ui-page" style="width: 320px">${Object.keys(WIRED)
+  .map((file) => markup(path.basename(file)))
+  .join('\n')}</div>`;
 
 /** Every computed style of the elements a selector finds, and their boxes, each with the element's name. */
 const STYLES = `(of) => [...document.querySelectorAll(of)].flatMap((el) => {
@@ -75,7 +87,14 @@ const js = await build({
       import { wireLayers } from './src/lib/ui/layer';
       import { wireSelect } from './src/lib/ui/select';
       document.querySelectorAll('.ui-select').forEach(wireSelect);
-      wireLayers();`,
+      wireLayers();
+      ${Object.entries(WIRED)
+        .map(
+          ([file, wire]) => `
+      import { ${wire} } from './src/lib/ui/behaviours/${file}';
+      document.querySelectorAll('.ui-${path.basename(file)}').forEach(${wire});`,
+        )
+        .join('')}`,
     resolveDir: ROOT,
   },
   bundle: true,
@@ -131,7 +150,7 @@ await Promise.all(
 const page = await browser.newPage();
 const errors: string[] = [];
 page.on('pageerror', (e) => errors.push(e.message));
-await page.setContent(html(PARTS + TAKEN, OWN + TAKES));
+await page.setContent(html(PARTS + TAKEN, OWN + TAKES + FIELDS));
 await page.addScriptTag({ content: js.outputFiles[0]!.text });
 const button = page.locator('.ui-select__button');
 const list = page.locator('.ui-select [role=listbox]');
@@ -172,6 +191,57 @@ await page.keyboard.press('Enter');
 await ok(() => layer.isVisible(), 'dialog: Enter opens it');
 await page.locator('[data-close]').click();
 await ok(async () => !(await layer.isVisible()), 'dialog: a press on data-close closes it');
+
+const box = page.locator('.ui-checkbox');
+await box.click();
+await ok(
+  async () => (await box.getAttribute('data-checked')) === 'true',
+  'checkbox: a press ticks it',
+);
+
+const slider = page.locator('.ui-slider');
+await slider.locator('input').press('ArrowRight');
+await ok(
+  async () => (await slider.locator('output').innerText()) === '41%',
+  'slider: Right moves it by one, and the value beside it follows',
+);
+
+const stepper = page.locator('.ui-number-stepper');
+await stepper.locator('button').first().click();
+await ok(
+  async () =>
+    (await stepper.locator('input').inputValue()) === '1' &&
+    (await stepper.locator('button').first().isDisabled()),
+  'number stepper: minus takes one off, and stops at the least',
+);
+
+const number = page.locator('.ui-number-field');
+await number.locator('input').fill('');
+await number.locator('input').pressSequentially('1250000');
+await ok(
+  async () => (await number.locator('input').inputValue()) === '1,250,000',
+  'number field: what is typed is grouped by threes',
+);
+await number.locator('input').blur();
+await ok(
+  async () =>
+    (await number.locator('input').getAttribute('aria-invalid')) === 'true' &&
+    (await number.locator('.ui-help').innerText()).includes('1,000,000'),
+  'number field: past the limit it says the limit',
+);
+
+const upload = page.locator('.ui-file-upload');
+const plan = { name: '평면도.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(2048) };
+await upload.locator('input').setInputFiles(plan);
+await ok(
+  async () => (await upload.locator('.ui-file-upload__file').innerText()).includes('평면도.pdf'),
+  'file upload: a chosen file is shown by its name',
+);
+await upload.locator('button').click();
+await ok(
+  () => upload.locator('.ui-file-upload__text').isVisible(),
+  'file upload: the cross takes it away',
+);
 await ok(!errors.length, `no error in the page: ${errors}`);
 
 await browser.close();
