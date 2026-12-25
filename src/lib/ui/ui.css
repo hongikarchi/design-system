@@ -437,11 +437,20 @@ button.demo-mini:hover {
 }
 
 /* ---------- touch: a finger's hit area ----------
-   Under a coarse pointer (a phone, a tablet) a control of a UI part gets a hit area of --size-hit-touch both ways: an
+   Under a coarse pointer (a phone, a tablet) a control of the system gets a hit area of --size-hit-touch both ways: an
    empty ::after, centred on it and as large as the control where the control is larger. Nothing seen moves or grows,
-   and a fine pointer gets none of it. The control becomes the containing block (position: relative); the whole
-   selector is inside :where(), so a part's own position wins. Markup that is not a UI part's is left alone. Left
-   out:
+   and a fine pointer gets none of it.
+   Which controls: those that carry a class of the system ("ui-"), and the ones a part draws without a class, named by
+   the box they stand right in. Standing anywhere inside a part is not enough: a project's whole screen stands inside
+   the app frame, and a project's own control without such a class gets no area (docs/ui.md, "Using it in a project").
+   Where the area stands: an ::after is placed by the nearest box that holds what is placed in it, and that has to be
+   the control, or the area lies over a whole screen and takes its taps (issue #422). `will-change: position` makes it so
+   whatever the control's position is; it moves nothing, but a z-index inside the control counts only there. Safari
+   ignores it on anything inline: position: relative holds the area there, until a project's `all: unset` or
+   `position: static` takes that away, and then --_lid shuts it (its bottom goes past its top) in any box more than 2px
+   higher than a finger. A control that is itself that high needs none, unless it is narrower than a finger: give that
+   one its width. Two things of a project's still send the area away: `all: unset !important` and `display: contents`.
+   Left out:
    - links whose ::after already covers their card (card, product card), and controls with a mark placed against an
      outer box (checkout steps, a markdown task's tick), which a relative position would move; links in
      running text;
@@ -450,7 +459,7 @@ button.demo-mini:hover {
      row holds one) and buttons inside a field: the later one is drawn above the earlier, so its invisible area
      would take taps from the earlier one's visible box. They reach a finger's size only by growing, a change of
      look decided apart (issue #191; scripts/check/touch-targets.ts, WAITING).
-   scripts/check/touch-targets.ts measures it at phone width, steals included. */
+   scripts/check/touch-targets.ts measures it at phone width, steals and a project's own CSS included. */
 @media (pointer: coarse) {
   :where(
     :is(
@@ -466,7 +475,29 @@ button.demo-mini:hover {
         [role='menuitemradio'],
         [role='switch'],
         [role='checkbox']
-      ):is([class^='ui-'] *, [class*=' ui-'] *, [class^='ui-'], [class*=' ui-']):not(
+      ):is(
+        [class^='ui-'],
+        [class*=' ui-'],
+        :is(
+            .ui-active-indicator,
+            .ui-breadcrumb li,
+            .ui-breadcrumb__more,
+            .ui-coupon-field__applied,
+            .ui-file-attachment__chip,
+            .ui-file-upload__file,
+            .ui-mega-menu__col,
+            .ui-order-confirmation__no,
+            .ui-permission-priming__system span,
+            .ui-prompt-input__target,
+            .ui-search-scope__tabs,
+            .ui-segmented-control,
+            .ui-sneak-into-basket__sneak,
+            .ui-switch,
+            .ui-thinking-indicator,
+            .ui-top-tabs__list
+          )
+          > *
+      ):not(
         :disabled,
         [aria-disabled='true'],
         .ui-card__title,
@@ -558,6 +589,7 @@ button.demo-mini:hover {
       button:not(:disabled, [aria-disabled='true'])
   ) {
     position: relative;
+    will-change: position !important;
   }
   :where(
     :is(
@@ -573,7 +605,29 @@ button.demo-mini:hover {
         [role='menuitemradio'],
         [role='switch'],
         [role='checkbox']
-      ):is([class^='ui-'] *, [class*=' ui-'] *, [class^='ui-'], [class*=' ui-']):not(
+      ):is(
+        [class^='ui-'],
+        [class*=' ui-'],
+        :is(
+            .ui-active-indicator,
+            .ui-breadcrumb li,
+            .ui-breadcrumb__more,
+            .ui-coupon-field__applied,
+            .ui-file-attachment__chip,
+            .ui-file-upload__file,
+            .ui-mega-menu__col,
+            .ui-order-confirmation__no,
+            .ui-permission-priming__system span,
+            .ui-prompt-input__target,
+            .ui-search-scope__tabs,
+            .ui-segmented-control,
+            .ui-sneak-into-basket__sneak,
+            .ui-switch,
+            .ui-thinking-indicator,
+            .ui-top-tabs__list
+          )
+          > *
+      ):not(
         :disabled,
         [aria-disabled='true'],
         .ui-card__title,
@@ -633,8 +687,7 @@ button.demo-mini:hover {
         .ui-password-field__toggle,
         .ui-color-picker__swatch,
         .ui-chip__remove,
-        .ui-suggested-searches *,
-        .ui-option-picker [role='radio']
+        .ui-suggested-searches *
       )
   )::after,
   /* a table's sort button draws its chevron on ::after, so it takes the area on ::before; only while no row (a row's
@@ -642,9 +695,14 @@ button.demo-mini:hover {
   :where(
       .ui-table:not(:has(:is(tbody, tfoot) :is(button, a[href], input, select, textarea, summary, label, [role='button'], [role='tab'], [role='radio'], [role='option'], [role='menuitem'], [role='menuitemradio'], [role='switch'], [role='checkbox'], [tabindex]:not([tabindex='-1'])))) thead th button:not(:disabled, [aria-disabled='true'])
     )::before {
+    --_out: min(0px, calc((100% - var(--size-hit-touch)) / 2));
     content: '';
     position: absolute;
-    inset: min(0px, calc((100% - var(--size-hit-touch)) / 2));
+    inset: var(--_out) var(--_out) max(var(--_out), var(--_lid, var(--_out))) var(--_out);
+  }
+  /* a button is never inline */
+  :where(a, summary, label, [role]:not(button))::after {
+    --_lid: calc((100% - var(--size-hit-touch) - 0.125rem) * 99);
   }
 }
 

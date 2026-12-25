@@ -619,6 +619,7 @@ export const navigation: Topic = {
         'type/body',
         'space/2',
         'size/control-s',
+        'size/hit-touch',
         'radius/s',
         'motion/fast',
       ],
