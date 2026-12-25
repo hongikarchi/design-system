@@ -22,11 +22,15 @@
 
    A page without a build step gets UI on window from the browser build (src/lib/browser.ts). */
 import type { DividerOptions } from './divider';
+import { $, $$, esc, on, type El } from './dom';
+import type { float, rove } from './float';
 import { icon, icons } from './icons';
+import type { closeLayer, openLayer } from './layer';
+import type { snackbar, toast } from './messages';
 import type { DrawApi } from '../drawing/draw';
 
-/** An element as the topics use it: any HTML element, which may also carry a sample's own state (el._t, el.uiReady). */
-export type El = HTMLElement & { [key: string]: any };
+export { $, $$, on, type El };
+
 /** An item's property values: one value per property, the first of each list by default. */
 export type Props = Record<string, any>;
 
@@ -99,13 +103,6 @@ export interface TokenGroup {
   }[];
 }
 
-export interface FloatApi {
-  readonly isOpen: boolean;
-  open(): void;
-  close(refocus?: boolean): void;
-  toggle(): void;
-}
-
 export interface UiApi {
   topics: Topic[];
   items: Map<string, Item>;
@@ -142,19 +139,13 @@ export interface UiApi {
   /* behaviours.ts */
   part(name: string, fn: (el: El) => void): void;
   init(root?: ParentNode): void;
-  float(
-    trigger: HTMLElement,
-    panel: HTMLElement,
-    opt?: { onOpen?: () => void; onClose?: () => void },
-  ): FloatApi;
-  rove(panel: ParentNode, selector: string, e: KeyboardEvent): void;
-  open(d: HTMLDialogElement | null | undefined): void;
-  close(d: HTMLDialogElement | null | undefined): void;
-  toast(text: string, opt?: { type?: string; duration?: number }): HTMLElement;
-  snackbar(
-    text: string,
-    opt?: { action?: string; done?: string; duration?: number; onAction?: () => void },
-  ): HTMLElement;
+  float: typeof float;
+  rove: typeof rove;
+  open: typeof openLayer;
+  close: typeof closeLayer;
+  toast: typeof toast;
+  /** `done`: a toast after the action. */
+  snackbar(text: string, opt?: Parameters<typeof snackbar>[1] & { done?: string }): HTMLElement;
   /** The drawing system, set by src/lib/drawing/draw.ts. */
   draw: DrawApi;
   /** Whatever a topic shares with the others (UI.button, UI.tag ...). */
@@ -167,16 +158,6 @@ const parts: Record<string, (el: El) => void> = {};
 const tokenGroups: TokenGroup[] = [];
 export const UI = { topics, items, parts, tokenGroups } as UiApi;
 
-export const $ = <E extends Element = El>(s: string, r: ParentNode = document): E =>
-  r.querySelector(s) as E;
-export const $$ = <E extends Element = El>(s: string, r: ParentNode = document): E[] =>
-  Array.from(r.querySelectorAll(s)) as E[];
-export const on = (
-  el: EventTarget,
-  ev: string,
-  fn: (e: any) => void,
-  o?: boolean | AddEventListenerOptions,
-): void => el.addEventListener(ev, fn, o);
 UI.$ = $;
 UI.$$ = $$;
 UI.on = on;
@@ -300,11 +281,7 @@ UI.catalog = () => ({
 
 /* ---------- markup helpers ---------- */
 
-UI.esc = (s) =>
-  String(s).replace(
-    /[&<>"]/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!,
-  );
+UI.esc = esc;
 let uid = 0;
 UI.uid = (p = 'u') => `${p}-${++uid}`;
 UI.countWords = (n, words = `${n}개`) =>
