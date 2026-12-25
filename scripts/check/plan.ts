@@ -198,6 +198,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['overlays: focus, top layer'],
   ],
   [
+    /^src\/lib\/ui\/dialog-tab\.ts$/, // the React dialogs only
+    ['overlays: focus, top layer', 'catalogue presses 1920', 'open project presses'],
+  ],
+  [
     /^src\/components\/(app-frame|banner|grouped-list|split-view)\//,
     ['split view banners, grouped list by keys'],
   ],
