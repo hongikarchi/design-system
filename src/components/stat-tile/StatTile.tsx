@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import { Fragment, type HTMLAttributes, type ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
@@ -36,6 +36,21 @@ export interface StatTileProps extends HTMLAttributes<HTMLDivElement> {
 /** The sign of each change, as the registry's stat tile draws it. */
 const signs: Record<string, string> = { up: 'arrow-up', down: 'arrow-down', flat: 'minus' };
 
+/** A long figure may go on in a second line after a comma. */
+const inGroups = (figure: ReactNode) =>
+  typeof figure === 'string'
+    ? figure.split(',').map((group, i) => (
+        <Fragment key={i}>
+          {i > 0 && (
+            <>
+              ,<wbr />
+            </>
+          )}
+          {group}
+        </Fragment>
+      ))
+    : figure;
+
 export function StatTile({
   delta = 'up',
   tone = 'neutral',
@@ -62,7 +77,7 @@ export function StatTile({
     >
       <span className="ui-stat-tile__label">{label}</span>
       <span className="ui-stat-tile__value">
-        <b className="ui-stat-tile__figure">{empty ? '–' : children}</b>
+        <b className="ui-stat-tile__figure">{empty ? '–' : inGroups(children)}</b>
         {!empty && unit != null && <span className="ui-stat-tile__unit">{unit}</span>}
       </span>
       {!empty && sign && deltaContent != null && (

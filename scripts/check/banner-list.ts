@@ -31,7 +31,8 @@
 // middle of its height; with title-lines=all a long title is not cut. A button of the project's own under the title's
 // link, with `all: unset`, is pressed itself, in a card and in a product card.
 // The figures of a strip of stat tiles stand on one line, whatever the lines of their names and what is under them; a
-// long time runs over more lines, and a change and a time in one row leave no room under the next.
+// long time runs over more lines, and a change and a time in one row leave no room under the next. A long figure stays
+// in its tile, whole and as large: on one line, with fewer tiles a row, or going on after a comma over a time.
 // A browser's own select, date and time fields with `.ui-input` have a text field's edge, ground and height; a
 // read-only field stays grey. Each has its mark, on another ground, read-only, right to left and in forced colours
 // too; a text field with a list has none, and a select whose page draws the arrow has that one alone.
@@ -894,6 +895,36 @@ await ok(
       'in a holder as wide as it': 'as wide as its words',
     }),
   `stat-row, a strip at 358, what stands under the figures: ${JSON.stringify(lines)}`,
+);
+
+const figures = await pg.evaluate<Record<string, string>>(`(() => {
+  const strip = (figures, time) => {
+    put('<div style="width: 22.375rem"><div class="ui-stat-row" data-type="strip" data-columns="auto">' + figures.map((figure) => {
+      const box = document.createElement('div');
+      box.innerHTML = UI.items.get('stat-tile').render({ size: 's', delta: 'none', frame: 'none' });
+      box.querySelector('.ui-stat-tile__figure').innerHTML = figure.replaceAll(',', ',<wbr>');
+      if (!time) box.querySelector('.ui-stat-tile__time').remove();
+      return box.innerHTML;
+    }).join('') + '</div></div>');
+    const tiles = [...document.querySelectorAll('.ui-stat-tile')], range = document.createRange();
+    const wide = tiles.filter((tile) => {
+      range.selectNodeContents(tile.querySelector('.ui-stat-tile__value'));
+      return range.getBoundingClientRect().right > at(tile).right;
+    });
+    const lines = at(tiles[0].querySelector('.ui-stat-tile__figure')).height > 30 ? 'two lines' : 'one line';
+    return (wide.length ? 'over its tile' : 'inside') + ', ' + lines + ', ' + tiles.filter((tile) => at(tile).top === at(tiles[0]).top).length + ' a row';
+  };
+  const long = Array(3).fill('1,234,567,890');
+  return { long: strip(long), 'long, over a time': strip(long, true), short: strip(['6', '128', '3']) };
+})()`);
+await ok(
+  JSON.stringify(figures) ===
+    JSON.stringify({
+      long: 'inside, one line, 2 a row',
+      'long, over a time': 'inside, two lines, 3 a row',
+      short: 'inside, one line, 3 a row',
+    }),
+  `stat-row, a strip at 358, its figures: ${JSON.stringify(figures)}`,
 );
 
 const wells = await pg.evaluate<string[]>(`(() => {

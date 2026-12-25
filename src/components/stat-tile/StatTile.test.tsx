@@ -27,6 +27,12 @@ test('with the sample filled in, every variant is the registry markup', () => {
     expect(renderToStaticMarkup(sample(v.changed as StatTileProps))).toBe(v.html);
 });
 
+test('a long figure may go on after a comma', () => {
+  expect(renderToStaticMarkup(<StatTile>1,234,567</StatTile>)).toContain(
+    '1,<wbr/>234,<wbr/>567</b>',
+  );
+});
+
 test('without an amount no change is shown', () => {
   expect(renderToStaticMarkup(<StatTile label="도면">12</StatTile>)).not.toContain(
     'ui-stat-tile__delta',

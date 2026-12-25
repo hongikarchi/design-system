@@ -9,7 +9,8 @@ import { cx, dataProps } from '../../lib/ui/react';
     reader with `role="group"` and `aria-label` where the figures belong together. */
 export interface StatRowProps extends HTMLAttributes<HTMLDivElement> {
   /** `tiles`: separate tiles (the figures at the head of a screen). `strip`: one outlined box parted by hairlines
-      (the figures of one opened thing); give its tiles `frame="none"`. */
+      (the figures of one opened thing); give its tiles `frame="none"`. A figure too long for its tile stays whole:
+      the strip then holds fewer tiles a row. */
   type?: 'tiles' | 'strip';
   /** Tiles per row: `auto` fits them to the row's width; a number fixes it at every width. */
   columns?: 'auto' | '2' | '3' | '4';

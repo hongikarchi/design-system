@@ -468,6 +468,9 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+.ui-stat-tile__figure wbr {
+  display: none; /* a strip alone breaks a figure (stat-row) */
+}
 .ui-stat-tile[data-size='s'] .ui-stat-tile__figure {
   font-size: var(--type-display);
 }
@@ -540,7 +543,9 @@
    Type=Strip: one hairline box parted by hairlines, for the figures of one opened thing; the tiles in it have no
    frame of their own (written Frame=None; the strip removes a frame left on). The box cuts off what reaches over
    its edge, so a column that runs long could squeeze it: it keeps its own height there. In a strip a name runs to two
-   lines and is cut there, and the figures of a row stay on one line. */
+   lines and is cut there, and the figures of a row stay on one line. A figure wider than its tile is neither cut nor
+   made smaller, both of which are misread: the strip holds fewer tiles a row, or, where a change or a time stands under
+   the figures, the figure goes on after a comma (a <wbr> stands there). */
 .ui-stat-row {
   --_n: 4;
   --_gap: var(--space-3);
@@ -630,27 +635,37 @@
 .ui-stat-row[data-type='strip']:has(> * > :nth-child(4)) {
   --_lines: 4;
 }
-/* a last row that is not full shares its width out, which the columns of a grid cannot: a wrapping row, as the tiles
-   are. Its figures line up at the foot, as long as nothing stands under them. */
+/* a last row that is not full shares its width out, and a tile takes the width of its figure, which the columns of a
+   grid cannot: a wrapping row, as the tiles are. Its figures line up at the foot, as long as nothing stands under them. */
 .ui-stat-row[data-type='strip']:is(
+    :not(:has(> * > :nth-child(3))),
     :not([data-columns='2'], [data-columns='3'], [data-columns='4']):has(> :nth-child(7)),
     [data-columns='3']:has(> :nth-child(n + 4):last-child:not(:nth-child(3n))),
     [data-columns='4']:has(> :nth-child(n + 6):last-child:not(:nth-child(4n))),
     :has(> * > :nth-child(5))
   ) {
   --_flow: flex;
-  --_down: auto;
 }
 /* so it is in a browser that does not know subgrid (Chrome and Edge before 117, Safari before 16) or cannot count the
    lines (Firefox before 121, no :has()): there the texts of a tile would lie over each other */
 @supports not ((grid-template-rows: subgrid) and selector(:has(a))) {
   .ui-stat-row[data-type='strip'] {
     --_flow: flex;
-    --_down: auto;
   }
 }
+.ui-stat-row[data-type='strip']:has(> * > :nth-child(3)) .ui-stat-tile__value {
+  flex-wrap: wrap;
+  align-content: start;
+}
+.ui-stat-row[data-type='strip']:has(> * > :nth-child(3)) .ui-stat-tile__figure wbr {
+  display: revert;
+}
+.ui-stat-row[data-type='strip']:not(:has(> * > :nth-child(3))) > .ui-stat-tile {
+  min-width: min-content;
+}
 .ui-stat-row[data-type='strip']:not(:has(> * > :nth-child(3))) .ui-stat-tile__value {
-  margin-top: var(--_down, 0);
+  margin-top: auto;
+  white-space: nowrap;
 }
 .ui-stat-row[data-type='strip'] > * {
   grid-area: span var(--_lines) / span 2;
