@@ -80,6 +80,7 @@ export default function Sitemap() {
       <StickyHeader scrolled="false">화면과 상태</StickyHeader>
       <Table
         density="compact"
+        scroll="page"
         data-figma="table:screens"
         headerRow={
           <>
@@ -93,7 +94,7 @@ export default function Sitemap() {
           <TableRow key={g.ko} data-figma={`row:${g.ko}`}>
             <TableCell>{g.ko}</TableCell>
             {[false, true].map((pressed) => (
-              <TableCell key={String(pressed)}>
+              <TableCell wrap key={String(pressed)}>
                 {g.frames
                   .filter((f) => !!f.press === pressed)
                   .flatMap((f, i) => [i ? ' · ' : null, link(f)])}
