@@ -20,8 +20,11 @@ export interface FilterChipsProps extends Omit<
   selection?: 'multi' | 'single';
   /** Too many for the width: wrap to a new line, or scroll sideways in one. `columns` wraps too, and in a place
       narrower than 32rem (512 px) makes each filter a tile, all of one width: its sign and number over its
-      name. It measures the place it stands in, so it takes the width there is. With `options`, the first press may
-      add a line for the clear button there, and what stands below moves down by it. */
+      name. It measures the place it stands in, so it takes the width there is. In a flex row it leaves what stands
+      beside it that one's own width, so one that only grows (`flex: 1`) needs a `min-width`. Where the place takes
+      its width from what it holds (a table cell, `inline-flex`), it asks for 22rem at most and gets no narrower.
+      With `options`, the first press may add a line for the clear button there, and what stands below moves down
+      by it. */
   overflow?: 'wrap' | 'scroll' | 'columns';
   /** The conditions. */
   options?: FilterChipOption[];
