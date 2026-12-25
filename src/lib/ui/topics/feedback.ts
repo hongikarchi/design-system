@@ -216,13 +216,35 @@ export const feedback: Topic = {
       keywords: ['입력 칸 밑 빨간 글씨', '틀렸다고 알려 주는 글', '칸 테두리가 빨갛게'],
       use: '입력 칸 바로 아래에서 틀린 곳을 알릴 때.',
       diff: { toast: '틀린 칸 옆에 남아 있다' },
-      props: { type: ['error', 'success', 'hint'] },
-      labels: { hint: '도움말' },
-      parts: { 글: 'message' },
-      slots: { children: 'message' },
-      tokens: ['color/ink-3', 'color/ok', 'color/danger', 'type/body', 'space/1'],
-      render: (p) =>
-        `<span ${attrs('inline-error', p)}>${p.type === 'error' ? icon('alert', 's') : p.type === 'success' ? icon('check', 's') : ''}${({ error: '주소에 @가 빠졌습니다', success: '쓸 수 있는 주소입니다', hint: '답장 받을 주소' } as Record<string, string>)[p.type]}</span>`,
+      props: { type: ['error', 'success', 'hint'], 'has-action': ['false', 'true'] },
+      labels: { hint: '도움말', 'has-action': '버튼' },
+      parts: { 글: 'message', 버튼: 'action' },
+      slots: { children: 'message', props: ['action'] },
+      tokens: [
+        'color/ink',
+        'color/ink-3',
+        'color/ok',
+        'color/danger',
+        'type/body',
+        'space/1',
+        'space/2',
+      ],
+      render: (p) => {
+        const act = p['has-action'] === 'true';
+        const [words, action, toast] = (
+          {
+            error: act
+              ? ['먼저 로그인하세요', '로그인', '로그인 창을 엽니다']
+              : ['주소에 @가 빠졌습니다'],
+            success: act
+              ? ['인증 메일을 보냈습니다', '다시 보내기', '다시 보냈습니다']
+              : ['쓸 수 있는 주소입니다'],
+            hint: ['답장 받을 주소', '내 주소 넣기', '내 주소를 넣었습니다'],
+          } as Record<string, string[]>
+        )[p.type]!;
+        const text = `${p.type === 'error' ? icon('alert', 's') : p.type === 'success' ? icon('check', 's') : ''}${words}`;
+        return `<span ${attrs('inline-error', { ...p, 'has-action': act ? 'true' : undefined })}>${act ? `<span class="ui-inline-error__message">${text}</span><button type="button" class="ui-inline-error__action" data-toast="${toast}">${action}</button>` : text}</span>`;
+      },
       stage: () =>
         `<label class="ui-text-field" data-ui="validate-email"><span class="ui-label">메일</span><input class="ui-input" type="email" value="kim.studio" aria-invalid="true" autocomplete="off"><span class="ui-inline-error" data-type="error" aria-live="polite">${icon('alert', 's')}주소에 @가 빠졌습니다</span></label>`,
     },

@@ -4759,6 +4759,10 @@
                 "Error",
                 "Success",
                 "Hint"
+              ],
+              "Has action": [
+                "False",
+                "True"
               ]
             }
           },
@@ -4769,24 +4773,35 @@
                 "error",
                 "success",
                 "hint"
+              ],
+              "data-has-action": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
-            "type": "error"
+            "type": "error",
+            "has-action": "false"
           },
           "parts": {
-            "글": "message"
+            "글": "message",
+            "버튼": "action"
           },
           "slots": {
-            "children": "message"
+            "children": "message",
+            "props": [
+              "action"
+            ]
           },
           "tokens": [
+            "color/ink",
             "color/ink-3",
             "color/ok",
             "color/danger",
             "type/body",
-            "space/1"
+            "space/1",
+            "space/2"
           ]
         },
         {
