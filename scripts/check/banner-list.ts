@@ -10,7 +10,7 @@
 //     <dialog>: Escape closes the open panel alone, the next one what is around it, wherever a press or Tab has left the
 //     focus, or a mouse that gave it none (#455, #467); so do the popover, the colour picker, the select, the sort
 //     control and the export menu of a plain page. A field that has the focus keeps it. A panel in the popover closes
-//     before it, a field in it may keep the key, and a dialog that has the focus closes before a panel that is not in it.
+//     before it, a field in it may keep the key, and a dialog that has the focus closes before a panel, in it or not.
 //     A panel hidden or taken out without being closed takes no key, and while a syllable is composed nothing closes
 //   bottom-sheet, drawer: opened inside a split view in a low window, the foot stays inside and only the body scrolls:
 //     the least width of a pane is not their body's least height (#452)
@@ -120,6 +120,18 @@ window.beside = (part) => {
   root?.unmount();
   root = createRoot(document.querySelector('#app'));
   flushSync(() => root.render(<>{openers[part]}<dialog><input /></dialog></>));
+};
+/* a panel with a dialog of the page in it */
+window.within = (part, html) => {
+  if (html) {
+    put(plain(part, '<button>안</button><dialog class="ui-layer ui-modal"><input></dialog>'));
+    return UI.init(document.querySelector('#app'));
+  }
+  const inner = <dialog className="ui-layer ui-modal"><input /></dialog>;
+  put('');
+  root = createRoot(document.querySelector('#app'));
+  flushSync(() => root.render(part === 'popover' ? <Pop><button>안</button>{inner}</Pop>
+    : <DropdownMenu trigger={<button>더</button>}><DropdownMenuItem>복사</DropdownMenuItem>{inner}</DropdownMenu>));
 };
 window.show = (name, html, again) => {
   const host = document.querySelector('#app');
@@ -460,6 +472,30 @@ for (const part of ['date-range-picker', 'color-picker', 'popover', 'select', 's
     `${part}, a dialog over it has the focus: Escape closes that alone`,
   );
 }
+for (const [name, html] of [['popover', true], ['popover'], ['dropdown-menu']] as const) {
+  const part = html ? `${name}, plain page,` : name;
+  await pg.evaluate(`within('${name}', ${html})`);
+  await open('[aria-haspopup]');
+  await pg.evaluate("UI.open(document.querySelector('dialog'))");
+  await pg.keyboard.press('Escape');
+  await ok(
+    async () => (await shown('dialog')) === 0 && (await shown('.ui-float')) === 1,
+    `${part} with a dialog open in it: Escape closes the dialog alone`,
+  );
+  await pg.keyboard.press('Escape');
+  await ok(async () => (await shown('.ui-float')) === 0, `${part}: the next that`);
+}
+await pg.evaluate(
+  "put(UI.items.get('mega-menu').stage({ state: 'closed' })), UI.init(document.querySelector('#app'))",
+);
+await open('.ui-mega-menu__trigger');
+await pg.locator('.ui-mega-menu__panel a').first().focus();
+await ok(
+  () => focused('.ui-mega-menu__panel a'),
+  'mega-menu, its panel no .ui-float: open, the focus in it',
+);
+await pg.keyboard.press('Escape');
+await ok(async () => (await shown('.ui-mega-menu__panel')) === 0, 'mega-menu: Escape closes it');
 await pg.setViewportSize({ width: 900, height: 460 });
 for (const part of ['ui-bottom-sheet', 'ui-drawer']) {
   const m = await pg.evaluate<{ past: number; over: number; body: number }>(`low('${part}')`);

@@ -386,6 +386,7 @@
 			}
 		};
 		on$33(panel, "keydown", (e) => {
+			if (panel.contains(e.target.closest("dialog"))) return;
 			if (e.key === "Escape" && !panel.hidden) {
 				e.preventDefault();
 				e.stopPropagation();

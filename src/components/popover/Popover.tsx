@@ -108,6 +108,7 @@ export function Popover({
   if (!open) return null;
   const keys = (e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(e);
+    if (e.currentTarget.contains((e.target as Element).closest('dialog'))) return; // one in the panel closes before it
     if (!e.defaultPrevented && e.key === 'Escape') {
       e.preventDefault(); // the browser would close a <dialog> around it too
       e.stopPropagation();

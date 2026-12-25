@@ -167,6 +167,7 @@ export function DropdownMenu({
             ? { 'data-static': '' }
             : { hidden: true })}
         onKeyDown={(e) => {
+          if (e.currentTarget.contains((e.target as Element).closest('dialog'))) return; // one in it closes before it
           const list = items(panel.current);
           const i = list.indexOf(document.activeElement as HTMLElement);
           const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
