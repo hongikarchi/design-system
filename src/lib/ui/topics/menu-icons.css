@@ -123,18 +123,23 @@
    Figma: Menu icons / Waffle   Size=M|S  State=Default|Hover|Pressed|Focus
    Nine dots; opens the other programs as a grid of tiles. */
 /* nine filled marks are heavy in ink: the two boards of squares stay in the second ink, as they were */
-.ui-waffle,
-.ui-bento {
+.ui-waffle {
   color: var(--color-ink-2);
 }
 
 /* ===== bento · 벤토 메뉴 =====
    Figma: Menu icons / Bento   Size=M|S  State=Default|Hover|Pressed|Focus
    Nine small squares; opens every part of this program on one board. */
+.ui-bento {
+  color: var(--color-ink-2);
+}
 
 /* ===== doner · 도너 메뉴 =====
    Figma: Menu icons / Döner   Size=M|S  State=Default|Hover|Pressed|Focus
    Three centred lines growing shorter; opens the filters of a list. */
+.ui-doner {
+  color: var(--color-ink);
+}
 
 /* ===== veggie-burger · 베지 버거 =====
    Figma: Menu icons / Veggie burger   Size=M|S  State=Default|Hover|Pressed|Focus

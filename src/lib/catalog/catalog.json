@@ -9467,7 +9467,16 @@
             "state": "default"
           },
           "parts": {},
-          "tokens": []
+          "tokens": [
+            "color/hover",
+            "color/press",
+            "color/ink",
+            "color/ink-2",
+            "size/control",
+            "size/control-s",
+            "radius/s",
+            "motion/fast"
+          ]
         },
         {
           "id": "doner",
@@ -9525,7 +9534,15 @@
             "state": "default"
           },
           "parts": {},
-          "tokens": []
+          "tokens": [
+            "color/hover",
+            "color/press",
+            "color/ink",
+            "size/control",
+            "size/control-s",
+            "radius/s",
+            "motion/fast"
+          ]
         },
         {
           "id": "veggie-burger",

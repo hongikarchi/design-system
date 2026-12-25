@@ -11747,7 +11747,16 @@
 					"bento-grid": "화면 배치가 아니라 단추"
 				},
 				props: variants,
-				tokens: [],
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"size/control",
+					"size/control-s",
+					"radius/s",
+					"motion/fast"
+				],
 				render: (p) => iconBtn("bento", p, "전체 메뉴"),
 				stage: () => {
 					const id = UI.uid("mi");
@@ -11779,7 +11788,15 @@
 					"sliders-icon": "켜고 끄는 조건만"
 				},
 				props: variants,
-				tokens: [],
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"size/control",
+					"size/control-s",
+					"radius/s",
+					"motion/fast"
+				],
 				render: (p) => iconBtn("doner", p, "거르기"),
 				stage: () => {
 					const id = UI.uid("mi");
