@@ -13,6 +13,7 @@ const check = every[0]!; // npm run check
 const SCREENS = ['catalogue presses 1920', 'open project presses'];
 const OVERLAYS = 'overlays: focus, top layer';
 const BANNERS = 'split view banners, grouped list by keys';
+const LISTS = 'open lists over a phone keyboard';
 const SERVER = ['a real folder through the server', 'values from code keep the look'];
 const tracked = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0');
 const runs = (...files: string[]) => [...choose(files, all).keys()];
@@ -30,7 +31,7 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
     'looks on a phone',
     'sample theme, every topic',
   ];
-  expect(runs('src/lib/ui/topics/date.css')).toEqual(look);
+  expect(runs('src/lib/ui/topics/transitions.css')).toEqual(look);
   expect(new Set(runs('src/lib/ui/topics/navigation.css'))).toEqual(
     new Set([
       ...look,
@@ -126,6 +127,7 @@ test.each([
   [SCREENS, reach(['src/pages/Catalog.tsx'])],
   [[OVERLAYS], imports(fs.readFileSync('scripts/check/overlays.ts', 'utf8'), '')],
   [[BANNERS], imports(fs.readFileSync('scripts/check/banner-list.ts', 'utf8'), '')],
+  [[LISTS], imports(fs.readFileSync('scripts/check/open-lists.ts', 'utf8'), '')],
 ])('%s: the parts it shows, and what they are made of, ask for it', (names, shown) => {
   const parts = reach(shown.filter((file) => file.startsWith('src/components/')));
   expect(parts.length).toBeGreaterThan(5);
