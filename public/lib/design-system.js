@@ -635,9 +635,13 @@
 		window.addEventListener("keydown", forget, true);
 	}
 	// src/lib/ui/layer.ts
+	/** What ends the closing of each layer that closes now. */
+	var closing$1 = /* @__PURE__ */ new WeakMap();
 	function openLayer(d) {
-		if (!d || d.open) return;
+		if (!d) return;
+		closing$1.delete(d);
 		d.classList.remove("is-closing");
+		if (d.open) return;
 		d.showModal();
 		on$33(d, "close", aboveKeyboard(d), { once: true });
 		on$33(d, "close", showRefused(d), { once: true });
@@ -645,14 +649,14 @@
 	function closeLayer(d) {
 		if (!d || !d.open || d.classList.contains("is-closing")) return;
 		d.classList.add("is-closing");
-		let done = false;
 		const end = () => {
-			if (done) return;
-			done = true;
+			if (closing$1.get(d) !== end) return;
+			closing$1.delete(d);
 			$$$31(".ui-toast-region, .ui-snackbar-region", d).forEach((r) => ($$$31("dialog[open]").filter((x) => x !== d && !x.classList.contains("is-closing")).pop() || document.body).append(r));
 			d.classList.remove("is-closing");
 			d.close();
 		};
+		closing$1.set(d, end);
 		Promise.all(d.getAnimations().map((a) => a.finished)).then(end, end);
 		setTimeout(end, 260);
 	}

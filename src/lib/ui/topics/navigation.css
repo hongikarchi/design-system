@@ -411,10 +411,10 @@ dialog.ui-drawer[data-side='right'] {
   inset: 0 0 0 auto;
   border-width: 0 0 0 var(--line-hair);
 }
-dialog.ui-drawer[open] {
+dialog.ui-drawer[open]:where(:not(.is-closing)) {
   animation: ui-drawer-in var(--motion-slow) var(--motion-ease);
 }
-dialog.ui-drawer.is-closing[open] {
+dialog.ui-drawer.is-closing {
   animation: ui-drawer-out var(--motion-fast) ease-in forwards;
 }
 @keyframes ui-drawer-out {

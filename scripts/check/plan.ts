@@ -187,7 +187,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['single-column frame fits the window 1440, 390'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/(basics|button-states|content|feedback|login|navigation)\.css|(beside-opener|press-focus|react)\.ts)$/,
+    /^src\/lib\/ui\/(topics\/(basics|button-states|content|feedback|login|navigation|onboarding|search)\.css|(beside-opener|press-focus|react)\.ts)$/,
     ['overlays: focus, top layer'],
   ],
   [

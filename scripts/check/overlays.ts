@@ -350,6 +350,8 @@ import './src/lib/ui/topics/content.css';
 import './src/lib/ui/topics/form.css';
 import './src/lib/ui/topics/login.css';
 import './src/lib/ui/topics/navigation.css';
+import './src/lib/ui/topics/onboarding.css';
+import './src/lib/ui/topics/search.css';
 
 Object.assign(window, { reached: [], saves: 0, wait: 0 });
 const Page = () => <>
@@ -394,22 +396,52 @@ window.show = (name) => {
   dialog.querySelector('[data-save]').onclick = () => saved(() => UI.close(dialog));
   UI.open(dialog);
 };
-/* an HTML one told to close: how it stands before, half way and when only a movement inside it is over, and whether it
-   closes with its own; without the timer that closes it in any case */
-window.leaves = async (kind) => {
+const plain = (kind) => {
   root?.unmount();
   root = null;
   document.querySelector('#layer')?.remove();
   const at = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'layer' }));
   at.innerHTML = '<dialog class="ui-layer ' + kind + '" aria-label="새 도면">' + inside(kind) + '</dialog>';
-  const d = at.firstChild, title = d.querySelector('h2');
+  UI.open(at.firstChild);
+  return at.firstChild;
+};
+/* a project's own closing movement, written after ours; which one runs */
+window.theirs = (kind, selector) => {
+  const d = plain(kind), style = document.head.appendChild(document.createElement('style'));
+  style.textContent = selector + ' { animation: theirs 1s } @keyframes theirs { to { opacity: 0 } }';
+  UI.close(d);
+  const name = getComputedStyle(d).animationName;
+  style.remove();
+  return name;
+};
+/* an HTML one opened again while it closes: whether it is open once all has run out; then closed again, whether the first
+   closing's timer cuts that short */
+window.again = async (kind, after) => {
+  const d = plain(kind), timer = window.setTimeout, timers = [];
+  window.setTimeout = (f) => timers.push(f);
+  UI.close(d);
+  window.setTimeout = timer;
+  await new Promise((r) => setTimeout(r, after));
+  UI.open(d);
+  const out = () => Promise.allSettled(d.getAnimations().map((a) => a.finished)).then(() => new Promise((r) => requestAnimationFrame(r)));
+  await out();
+  const stays = d.open && !d.matches('.is-closing');
+  UI.close(d);
+  timers[0]();
+  const whole = d.open;
+  await out();
+  return { stays, whole, closed: !d.open };
+};
+/* an HTML one told to close: how it stands before, half way and when only a movement inside it is over, and whether it
+   closes with its own; without the timer that closes it in any case */
+window.leaves = async (kind) => {
+  const d = plain(kind), title = d.querySelector('h2');
   const look = () => {
     const { left, top, right } = d.getBoundingClientRect();
     const seen = right > 0 && top < innerHeight ? +getComputedStyle(d).opacity : 0;
     return { left, top, seen, scrim: +getComputedStyle(d, '::backdrop').opacity };
   };
   const moving = () => d.getAnimations({ subtree: true }).filter((a) => a.playState === 'running');
-  UI.open(d);
   await Promise.all(moving().map((a) => a.finished));
   const before = look(), timer = window.setTimeout;
   window.setTimeout = () => 0;
@@ -1422,6 +1454,8 @@ for (const kind of [
   'ui-alert-dialog',
   'ui-photo-viewer',
   'ui-biometric-prompt',
+  'ui-welcome-modal',
+  'ui-command-palette',
 ]) {
   const { before, half, waits, closed } = await mouse.page.evaluate<{
     before: Look;
@@ -1437,6 +1471,18 @@ for (const kind of [
   await ok(half.scrim > 0 && half.scrim < 1, `${kind}, half way out: so is its backdrop`);
   await ok(waits, `${kind}: the end of a movement inside it does not close it`);
   await ok(closed, `${kind}: the end of its own does`);
+  const own = /sheet|drawer|biometric/.test(kind); // has a closing rule of its own, with `dialog` in it
+  for (const css of [`dialog.${kind}.is-closing`, ...(own ? [] : [`.${kind}.is-closing`])]) {
+    const name = await mouse.page.evaluate<string>(`theirs('${kind}', '${css}')`);
+    await ok(name === 'theirs', `${css} of a project wins over ours: ${name}`);
+  }
+  for (const after of [0, 50]) {
+    const how = await mouse.page.evaluate<Record<string, boolean>>(`again('${kind}', ${after})`);
+    await ok(
+      how.stays && how.whole && how.closed,
+      `${kind}, opened again ${after} ms into its closing: it stays, and closes whole: ${JSON.stringify(how)}`,
+    );
+  }
 }
 
 await b.close();

@@ -6,9 +6,14 @@ import { $, $$, on } from './dom';
 import { showRefused } from './refused-field';
 import { holdSecondPress } from './second-press';
 
+/** What ends the closing of each layer that closes now. */
+const closing = new WeakMap<HTMLDialogElement, () => void>();
+
 export function openLayer(d: HTMLDialogElement | null | undefined): void {
-  if (!d || d.open) return;
+  if (!d) return;
+  closing.delete(d); // opened again while it closes: it stays
   d.classList.remove('is-closing');
+  if (d.open) return;
   d.showModal();
   on(d, 'close', aboveKeyboard(d), { once: true });
   on(d, 'close', showRefused(d), { once: true });
@@ -17,10 +22,9 @@ export function openLayer(d: HTMLDialogElement | null | undefined): void {
 export function closeLayer(d: HTMLDialogElement | null | undefined): void {
   if (!d || !d.open || d.classList.contains('is-closing')) return;
   d.classList.add('is-closing');
-  let done = false;
   const end = () => {
-    if (done) return;
-    done = true;
+    if (closing.get(d) !== end) return; // done, or opened again
+    closing.delete(d);
     /* messages that were shown inside this dialog outlive it */
     $$('.ui-toast-region, .ui-snackbar-region', d).forEach((r) =>
       (
@@ -32,6 +36,7 @@ export function closeLayer(d: HTMLDialogElement | null | undefined): void {
     d.classList.remove('is-closing');
     d.close();
   };
+  closing.set(d, end);
   /* its own movement: the end of one inside it is told here too, as an event */
   Promise.all(d.getAnimations().map((a) => a.finished)).then(end, end);
   setTimeout(end, 260); // where no frame is drawn, as in a tab in the background, it does not end
