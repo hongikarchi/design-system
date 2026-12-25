@@ -340,8 +340,6 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
     transform: rotate(1turn);
   }
 }
-@media (hover: hover) {
-}
 
 /* ---------- touch: a finger's hit area ----------
    Under a coarse pointer (a phone, a tablet) a control of the system gets a hit area of --size-hit-touch both ways: an

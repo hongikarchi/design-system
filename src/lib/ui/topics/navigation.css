@@ -1535,8 +1535,7 @@ dialog.ui-drawer[data-keyboard] {
   }
 }
 @media (hover: none) {
-  .ui-detail-panel__more
-    > .ui-button:not(:active, [data-state='hover'], [data-state='pressed']) {
+  .ui-detail-panel__more > .ui-button:not(:active, [data-state='hover'], [data-state='pressed']) {
     color: var(--color-ink-3);
   }
 }
