@@ -179,7 +179,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['single-column frame fits the window 1440, 390'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/(basics|button-states|content|feedback|login|navigation)\.css|react\.ts)$/,
+    /^src\/lib\/ui\/(topics\/(basics|button-states|content|feedback|login|navigation)\.css|(press-focus|react)\.ts)$/,
     ['overlays: focus, top layer'],
   ],
   [
@@ -194,7 +194,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['catalogue presses 1920', 'open project presses'],
   ],
   [
-    /^src\/components\/(alert-dialog|biometric-prompt|bottom-sheet|button|modal|photo-viewer|tooltip)\//,
+    /^src\/components\/(alert-dialog|biometric-prompt|bottom-sheet|button|modal|photo-viewer|popover|tooltip)\//,
     ['overlays: focus, top layer'],
   ],
   [
