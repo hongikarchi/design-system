@@ -15,6 +15,7 @@ import {
 import { Fragment } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/web-nav.css';
+import { besideOpener, type Beside } from '../../lib/ui/beside-opener';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
 type State = 'closed' | 'open';
@@ -62,6 +63,7 @@ export function DropdownMenu({
   const open = shown === 'open';
   const root = useRef<HTMLSpanElement>(null);
   const panel = useRef<HTMLSpanElement>(null);
+  const beside = useRef<Beside>(null);
   const focusOnOpen = useRef(false);
   const custom = isValidElement(trigger) && trigger.type !== Fragment;
 
@@ -77,15 +79,18 @@ export function DropdownMenu({
     const away = (e: Event) => {
       if (root.current && !root.current.contains(e.target as Node)) set('closed');
     };
+    const scrolled = (e: Event) => {
+      if (!beside.current?.stays()) away(e);
+    };
     const moved = () => set('closed');
     document.addEventListener('pointerdown', away);
     if (custom) {
-      addEventListener('scroll', away, true);
+      addEventListener('scroll', scrolled, true);
       addEventListener('resize', moved);
     }
     return () => {
       document.removeEventListener('pointerdown', away);
-      removeEventListener('scroll', away, true);
+      removeEventListener('scroll', scrolled, true);
       removeEventListener('resize', moved);
     };
   });
@@ -99,19 +104,8 @@ export function DropdownMenu({
       return;
     }
     el.showPopover();
-    const b = root.current!.querySelector('[aria-haspopup]')!.getBoundingClientRect();
-    const r = el.getBoundingClientRect();
-    const gap = 4;
-    let top = b.bottom + gap;
-    if (top + r.height > innerHeight - 8) top = Math.max(8, b.top - gap - r.height);
-    const left = align === 'end' ? b.right - r.width : b.left;
-    Object.assign(el.style, {
-      position: 'fixed',
-      inset: 'auto',
-      margin: '0',
-      top: `${top}px`,
-      left: `${Math.max(8, Math.min(left, innerWidth - r.width - 8))}px`,
-    });
+    const opener = root.current!.querySelector<HTMLElement>('[aria-haspopup]')!;
+    return (beside.current = besideOpener(opener, el)).end;
   }, [open, custom, align]);
 
   /* opened by the keyboard or a press: the first item takes the focus */

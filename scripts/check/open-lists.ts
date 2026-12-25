@@ -1,0 +1,256 @@
+// What a control opens beside itself, in a bottom sheet on a phone, each as the React component and as the plain page has
+// it: popover, menu, date lists, select, sort control, colour picker.
+//   When the phone's keyboard goes or comes and the sheet moves with it, the list stays open beside its opener (#447). The
+//     keyboard is played, as in overlays.ts: a computer's browser has none
+//   A field in a popover is typed in and nothing jumps, also when a line is added under it
+//   A person's scroll and a new window size close what they always closed, with and without a keyboard before
+//   node scripts/check/open-lists.ts
+import path from 'node:path';
+import { build } from 'esbuild';
+import { ROOT, launch } from './edge.ts';
+import { checks, settled } from './wait.ts';
+
+/* a sheet on a phone, with a part that floats after so many of its six fields. The page gets a visualViewport whose
+   numbers and events the check gives, and innerHeight follows the pan as on an iPhone */
+const app = `
+import { useState } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import './src/tokens/tokens.css';
+import { BottomSheet } from './src/components/bottom-sheet/BottomSheet';
+import { ColorPicker } from './src/components/color-picker/ColorPicker';
+import { DateRangePicker } from './src/components/date-range-picker/DateRangePicker';
+import { DropdownMenu, DropdownMenuItem } from './src/components/dropdown-menu/DropdownMenu';
+import { Kebab } from './src/components/kebab/Kebab';
+import { Popover, PopoverAnchor } from './src/components/popover/Popover';
+import { Select } from './src/components/select/Select';
+import { SortControl } from './src/components/sort-control/SortControl';
+import { UI } from './src/lib/ui/ui';
+import './src/lib/ui/topics';
+import './src/lib/ui/topics/menu-icons.css';
+
+const view = Object.assign(new EventTarget(), { width: innerWidth, height: innerHeight, offsetTop: 0, scale: 1 });
+const held = { resize: new Set(), scroll: new Set() };
+for (const [name, by] of [['addEventListener', 'add'], ['removeEventListener', 'delete']])
+  view[name] = (kind, fn) => { held[kind][by](fn); EventTarget.prototype[name].call(view, kind, fn); };
+window.listens = () => held.resize.size + held.scroll.size;
+Object.defineProperty(window, 'visualViewport', { value: view });
+const high = innerHeight;
+Object.defineProperty(window, 'innerHeight', { get: () => high - view.offsetTop });
+window.see = (now) => {
+  const { height, offsetTop } = view;
+  Object.assign(view, { width: innerWidth, height: high, offsetTop: 0, scale: 1 }, now);
+  if (view.height !== height) view.dispatchEvent(new Event('resize'));
+  if (view.offsetTop !== offsetTop) view.dispatchEvent(new Event('scroll'));
+};
+
+const words = ['이름 바꾸기', '옮기기', '지우기'];
+const menu = words.map((t) => <DropdownMenuItem key={t}>{t}</DropdownMenuItem>);
+function Pop({ children }) {
+  const [open, setOpen] = useState(false);
+  return <PopoverAnchor><button aria-haspopup="dialog" onClick={() => setOpen(!open)}>열기</button>
+    <Popover open={open} onClose={() => setOpen(false)}>{children}</Popover></PopoverAnchor>;
+}
+const parts = {
+  popover: <Pop><button>안</button></Pop>,
+  'popover, a field': <Pop><input aria-label="이름" /><p id="more"></p></Pop>,
+  'row menu': <DropdownMenu trigger={<Kebab size="s" />}>{menu}</DropdownMenu>,
+  'dropdown menu': <DropdownMenu trigger="자료">{menu}</DropdownMenu>,
+  'date range': <DateRangePicker label="기간" today="2026-12-10" />,
+  select: <Select label="종류" options={words} />,
+  sort: <SortControl options={words} />,
+  colour: <ColorPicker label="색" defaultValue="#2F5D8A" />,
+};
+const drawn = (id) => UI.items.get(id).render(UI.defaults(UI.items.get(id)));
+const plain = {
+  popover: '<span class="ui-popover-anchor" data-ui="popover"><button aria-haspopup="dialog">열기</button><div class="ui-popover ui-float" hidden><button>안</button></div></span>',
+  'row menu': '<span data-ui="mi-pop"><button class="ui-kebab" popovertarget="row" aria-haspopup="menu">더</button><div class="ui-float demo-mi-pop" id="row" popover role="menu">' +
+    words.map((t) => '<button class="ui-opt" role="menuitem">' + t + '</button>').join('') + '</div></span>',
+  date: drawn('date-picker'), 'date range': drawn('date-range-picker'), time: drawn('time-picker'),
+  select: drawn('select'), colour: drawn('color-picker'),
+};
+window.names = [Object.keys(parts), Object.keys(plain)];
+const six = [0, 1, 2, 3, 4, 5];
+let root;
+window.gone = () => { root?.unmount(); root = null; document.querySelector('#app').innerHTML = ''; };
+window.show = (name, html, after) => {
+  gone();
+  const host = document.querySelector('#app');
+  if (!html) {
+    const part = <div id="part">{parts[name]}</div>;
+    const fields = six.map((i) => <label key={i} className="ui-text-field"><span className="ui-label">칸</span><input className="ui-input" data-field="" /></label>);
+    root = createRoot(host);
+    return flushSync(() => root.render(<BottomSheet open type="content" title="새 도면" footer={<button className="ui-button">저장</button>}>
+      {fields.slice(0, after)}{part}{fields.slice(after)}</BottomSheet>));
+  }
+  const part = '<div id="part">' + plain[name] + '</div>';
+  const fields = six.map(() => '<label class="ui-text-field"><span class="ui-label">칸</span><input class="ui-input" data-field></label>');
+  host.innerHTML = '<dialog class="ui-layer ui-bottom-sheet" aria-label="새 도면"><div class="ui-bottom-sheet__body">' +
+    [...fields.slice(0, after), part, ...fields.slice(after)].join('') + '</div><footer class="ui-bottom-sheet__foot"><button class="ui-button">저장</button></footer></dialog>';
+  UI.init(host);
+  UI.open(host.firstChild);
+};
+/* the open list: how far it is from its opener, whether a press reaches it, where it and the sheet stand; null when closed */
+window.list = () => {
+  const panel = [...document.querySelectorAll('#part .ui-float')].find((e) => e.checkVisibility());
+  if (!panel) return null;
+  const button = document.querySelector('#part [aria-haspopup]');
+  // the colour picker's hangs from its field, which holds the button
+  const opener = (button.closest('.ui-color-picker__field') ?? button).getBoundingClientRect(), r = panel.getBoundingClientRect();
+  const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return { away: Math.max(r.top - opener.bottom, opener.top - r.bottom), pressed: panel.contains(hit), top: r.top,
+    sheet: document.querySelector('.ui-layer').getBoundingClientRect().top };
+};
+`;
+
+const built = await build({
+  stdin: { contents: app, resolveDir: ROOT, loader: 'tsx' },
+  bundle: true,
+  write: false,
+  outdir: ROOT,
+  jsx: 'automatic',
+  external: ['/fonts/*'],
+  define: { 'process.env.NODE_ENV': '"production"' },
+  logLevel: 'error',
+});
+const file = (ext: string) => built.outputFiles.find((f) => path.extname(f.path) === ext)!.text;
+
+const { ok, end } = checks();
+const b = await launch();
+const errs: string[] = [];
+
+/** A phone 390 x 750, whose keyboard takes 330. */
+const up = { height: 420 };
+interface List {
+  away: number;
+  pressed: boolean;
+  top: number;
+  sheet: number;
+}
+async function phone() {
+  const page = await b.newPage({ viewport: { width: 390, height: 750 } });
+  page.on('pageerror', (e) => errs.push(e.message));
+  await page.setContent(`<!doctype html><style>${file('.css')}</style><div id="app"></div>`);
+  await page.addScriptTag({ content: file('.js') });
+  const list = () => page.evaluate<List | null>('list()');
+  return {
+    page,
+    list,
+    beside: async () => {
+      const now = await list();
+      return !!now && now.away >= 0 && now.away <= 6.5;
+    },
+    see: async (now = {}) => {
+      await page.evaluate(`see(${JSON.stringify(now)})`);
+      await settled(page); // a scroll is told in the next frame, and may close the list
+    },
+    show: async (name: string, html: boolean, after: number) => {
+      await page.evaluate(`show('${name}', ${html}, ${after})`);
+      await settled(page);
+    },
+    /** The focus goes to the first or the last field of the sheet, by no press: that would close the list. */
+    field: (nth: 0 | 5) =>
+      page.evaluate(
+        `document.querySelectorAll('[data-field]')[${nth}].focus({ preventScroll: true })`,
+      ),
+    open: async () => {
+      const opener = page.locator('#part [aria-haspopup]');
+      await opener.scrollIntoViewIfNeeded();
+      await settled(page); // a scroll told after the press would close the list
+      await opener.click();
+      await settled(page);
+    },
+  };
+}
+type Phone = Awaited<ReturnType<typeof phone>>;
+const jobs: ((on: Phone) => Promise<void>)[] = [];
+
+const first = await phone();
+const names = await first.page.evaluate<string[][]>('names');
+for (const html of [false, true])
+  for (const name of names[Number(html)]!)
+    // after all the fields the sheet has scrolled over the keyboard, and scrolls back without it
+    for (const after of [0, 6])
+      jobs.push(async ({ page, list, beside, see, show, field, open }) => {
+        const what = `${name}, ${html ? 'plain page' : 'React'}, after ${after} fields`;
+        const near = after ? 5 : 0;
+        await show(name, html, after);
+        await field(near);
+        await see(up);
+        await open();
+        await ok(beside, `${what}: opened over the keyboard, beside its opener`);
+        const over = await list();
+        await see();
+        const down = await list();
+        await ok(beside, `${what}: the keyboard gone, it is still there (#447)`);
+        await ok(over && down && down.sheet > over.sheet + 50, `${what}: the sheet has moved`);
+        // a list that is not in the top layer may lie under the edge of what scrolls, before and after
+        await ok(down && down.pressed >= over!.pressed, `${what}: and a press reaches it`);
+        await field(near);
+        await see(up);
+        await ok(beside, `${what}: the keyboard back, it is beside its opener (#447)`);
+        await see({ ...up, offsetTop: 200 });
+        await ok(beside, `${what}: and goes along when what is seen moves (#447)`);
+        await page.evaluate('gone()');
+        await see();
+        await ok(async () => !(await page.evaluate('listens()')), `${what}: gone, nothing listens`);
+      });
+
+/* a field in a popover: the keyboard comes for it, and the sheet stands still */
+jobs.push(async ({ page, list, beside, see, show, field, open }) => {
+  await show('popover, a field', false, 4);
+  await open();
+  const stood = await list();
+  await see(up);
+  await see({ ...up, offsetTop: 200 });
+  await page.evaluate("document.querySelector('#more').textContent = '이미 있는 이름입니다'");
+  await settled(page);
+  await ok(
+    async () => (await list())?.top === stood!.top,
+    'a field in a popover: the keyboard comes and a line is added under it, the popover stays',
+  );
+  await ok(
+    () => page.evaluate("document.activeElement.matches('.ui-popover input')"),
+    'a field in a popover: it is typed in',
+  );
+  await field(5);
+  await settled(page);
+  await ok(beside, 'the keyboard goes on to a field of the sheet: the popover goes with it (#447)');
+  await see();
+});
+
+/* a person's scroll and a new window size close these, before a keyboard and after it */
+for (const [name, html] of [
+  ['popover', false],
+  ['row menu', false],
+  ['row menu', true],
+] as const)
+  for (const typed of [false, true])
+    for (const by of ['scroll', 'resize'])
+      jobs.push(async ({ page, list, see, show, field, open }) => {
+        const what = `${name}, ${html ? 'plain page' : 'React'}, ${typed ? 'after a keyboard' : 'no keyboard'}`;
+        await show(name, html, 3);
+        await page.evaluate("document.querySelector('.ui-layer').style.maxHeight = '300px'");
+        if (typed) await field(0);
+        if (typed) await see(up);
+        await open();
+        if (typed) await see();
+        const was = await list();
+        if (by === 'resize') await page.setViewportSize({ width: 380, height: 750 });
+        else
+          await page.evaluate(
+            "document.querySelectorAll('.ui-layer *').forEach((e) => (e.scrollTop += 20))",
+          );
+        await ok(async () => was && !(await list()), `${what}: a ${by} closes it`);
+        await page.setViewportSize({ width: 390, height: 750 });
+      });
+
+/* four phones at a time: each waits for its own frames most of the time */
+const work = async (on: Phone) => {
+  for (let job; (job = jobs.shift());) await job(on);
+};
+await Promise.all([work(first), ...[1, 2, 3].map(async () => work(await phone()))]);
+
+await b.close();
+if (errs.length) console.log(`errors: ${JSON.stringify(errs)}`);
+process.exit(end() && !errs.length ? 0 : 1);

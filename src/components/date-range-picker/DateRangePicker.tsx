@@ -10,6 +10,7 @@ import {
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/form.css'; /* .ui-input and .ui-label of the field */
 import '../../lib/ui/topics/date.css';
+import { besideOpener } from '../../lib/ui/beside-opener';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { InlineCalendar, type DateRange } from '../inline-calendar/InlineCalendar';
 
@@ -124,16 +125,7 @@ export function DateRangePicker({
       return;
     }
     if (!el.matches(':popover-open')) el.showPopover();
-    const place = () => {
-      const b = button.current!.getBoundingClientRect(),
-        r = el.getBoundingClientRect(),
-        gap = 4;
-      let top = b.bottom + gap;
-      if (top + r.height > innerHeight - 8) top = Math.max(8, b.top - gap - r.height);
-      el.style.left = `${Math.max(8, Math.min(b.left, innerWidth - r.width - 8))}px`;
-      el.style.top = `${top}px`;
-    };
-    place();
+    const { place, end } = besideOpener(button.current!, el);
     /* opened by a person: the start, or today, takes the focus */
     if (focusOnOpen.current)
       (
@@ -143,7 +135,10 @@ export function DateRangePicker({
       )?.focus({ preventScroll: true });
     focusOnOpen.current = false;
     addEventListener('resize', place);
-    return () => removeEventListener('resize', place);
+    return () => {
+      removeEventListener('resize', place);
+      end();
+    };
   }, [open, opened]);
 
   /* while open, a press outside the field and the panel closes it, and so does Escape wherever the focus is (a

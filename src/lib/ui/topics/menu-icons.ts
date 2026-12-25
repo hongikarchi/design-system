@@ -5,6 +5,7 @@
    Icons drawn here for this topic (24 grid, stroke only, not from lucide): waffle, bento, doner,
    veggie-burger, stairs. Hamburger, kebab, meatballs and sliders are the shared table's
    menu, more-vertical, more-horizontal and sliders. */
+import { besideOpener, type Beside } from '../beside-opener';
 import { UI, type Topic, type El } from '../ui';
 
 const { icon, attrs, esc, $, $$, on } = UI;
@@ -327,16 +328,7 @@ UI.part('mi-pop', (el) => {
   $$('[popovertarget]', el).forEach((b) => {
     const panel = document.getElementById(b.getAttribute('popovertarget')!);
     if (!panel) return;
-    const place = () => {
-      const r = b.getBoundingClientRect(),
-        p = panel.getBoundingClientRect(),
-        gap = 4;
-      let top = r.bottom + gap;
-      if (top + p.height > innerHeight - 8) top = Math.max(8, r.top - gap - p.height);
-      const left = panel.dataset.align === 'end' ? r.right - p.width : r.left;
-      panel.style.left = Math.max(8, Math.min(left, innerWidth - p.width - 8)) + 'px';
-      panel.style.top = top + 'px';
-    };
+    let beside: Beside | undefined;
     /* while open, a scroll of a frame that holds its button (a table's frame, a column, the page) or a resize closes
        it: a panel in the top layer that stayed would part from its button. A scroll elsewhere leaves it open. */
     const stop = () => {
@@ -346,6 +338,7 @@ UI.part('mi-pop', (el) => {
     function moved(e: Event) {
       if (!panel!.isConnected)
         return stop(); /* the sample was drawn again while its menu was open */
+      if (e.type === 'scroll' && beside?.stays()) return;
       const t = e.target;
       if (e.type === 'resize' || t === document || (t instanceof Node && t.contains(b)))
         panel!.hidePopover();
@@ -353,8 +346,9 @@ UI.part('mi-pop', (el) => {
     on(panel, 'toggle', (e) => {
       const open = e.newState === 'open';
       b.setAttribute('aria-expanded', String(open));
+      beside?.end();
       if (open) {
-        place();
+        beside = besideOpener(b, panel);
         const f = $('[role^=menuitem], input, button', panel);
         if (f) f.focus();
         addEventListener('scroll', moved, true);

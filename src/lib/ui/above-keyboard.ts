@@ -9,6 +9,19 @@
 /** Less than this, in px, is no keyboard: the bar that stays with a hardware one, a scrollbar, rounding. */
 const LEAST = 100;
 
+/** The window's height, behind the keyboard too: on an iPhone innerHeight loses what the page is moved up by, where the
+    page itself does not scroll. */
+export const windowHeight = () =>
+  Math.max(window.innerHeight, document.documentElement.clientHeight);
+
+/** Zoomed in with two fingers: what is seen is a piece that moves about, and says nothing of a keyboard. */
+const zoomed = (view: VisualViewport) => document.documentElement.clientWidth > view.width + 1;
+
+export function keyboardUp(): boolean {
+  const view = window.visualViewport;
+  return !!view && !zoomed(view) && windowHeight() - view.height >= LEAST;
+}
+
 /** Once per opened layer, after the focus has moved in. Returns what ends it. */
 export function aboveKeyboard(box: HTMLElement): () => void {
   const view = window.visualViewport;
@@ -26,11 +39,8 @@ export function aboveKeyboard(box: HTMLElement): () => void {
   };
   const place = () => {
     const field = typed();
-    const { clientWidth, clientHeight } = document.documentElement;
-    // on an iPhone innerHeight loses what the page is moved up by, where the page itself does not scroll
-    const keyboard = field ? Math.max(window.innerHeight, clientHeight) - view.height : 0;
-    // zoomed in with two fingers, what is seen is a piece that moves about: the layer stays as it is
-    if (field && clientWidth > view.width + 1) return;
+    const keyboard = field ? windowHeight() - view.height : 0;
+    if (field && zoomed(view)) return; // the layer stays as it is
     // and with a field in a popover of its own, which hangs from its opener and closes when that moves
     if (keyboard >= LEAST && field?.closest('[popover]')?.contains(box) === false) return;
     if (keyboard < LEAST) rest();
