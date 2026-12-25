@@ -757,44 +757,51 @@
    ],
    "variants": [
     {
-     "figma": "Status=Todo",
+     "figma": "Status=Todo, Look=Default",
      "changed": {},
      "html": "<span class=\"ui-status-tag\" data-status=\"todo\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg>할 일</span>"
     },
     {
-     "figma": "Status=Doing",
+     "figma": "Status=Doing, Look=Default",
      "changed": {
       "status": "doing"
      },
      "html": "<span class=\"ui-status-tag\" data-status=\"doing\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg>진행 중</span>"
     },
     {
-     "figma": "Status=Review",
+     "figma": "Status=Review, Look=Default",
      "changed": {
       "status": "review"
      },
      "html": "<span class=\"ui-status-tag\" data-status=\"review\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>검토 중</span>"
     },
     {
-     "figma": "Status=Blocked",
+     "figma": "Status=Blocked, Look=Default",
      "changed": {
       "status": "blocked"
      },
      "html": "<span class=\"ui-status-tag\" data-status=\"blocked\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/></svg>막힘</span>"
     },
     {
-     "figma": "Status=Hold",
+     "figma": "Status=Hold, Look=Default",
      "changed": {
       "status": "hold"
      },
      "html": "<span class=\"ui-status-tag\" data-status=\"hold\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/></svg>보류</span>"
     },
     {
-     "figma": "Status=Closed",
+     "figma": "Status=Closed, Look=Default",
      "changed": {
       "status": "closed"
      },
      "html": "<span class=\"ui-status-tag\" data-status=\"closed\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/></svg>닫힘</span>"
+    },
+    {
+     "figma": "Status=Todo, Look=Quiet",
+     "changed": {
+      "look": "quiet"
+     },
+     "html": "<span class=\"ui-status-tag\" data-status=\"todo\" data-look=\"quiet\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg>할 일</span>"
     }
    ]
   },
@@ -810,79 +817,86 @@
    ],
    "variants": [
     {
-     "figma": "Status=Todo, Selected=False, State=Default, Size=M",
+     "figma": "Status=Todo, Selected=False, State=Default, Size=M, Look=Default",
      "changed": {},
      "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"false\" data-state=\"default\" data-value=\"todo\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
     },
     {
-     "figma": "Status=Doing, Selected=False, State=Default, Size=M",
+     "figma": "Status=Doing, Selected=False, State=Default, Size=M, Look=Default",
      "changed": {
       "status": "doing"
      },
      "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"doing\" data-selected=\"false\" data-state=\"default\" data-value=\"doing\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg><span class=\"ui-status-count__label\">진행 중</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
     },
     {
-     "figma": "Status=Review, Selected=False, State=Default, Size=M",
+     "figma": "Status=Review, Selected=False, State=Default, Size=M, Look=Default",
      "changed": {
       "status": "review"
      },
      "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"review\" data-selected=\"false\" data-state=\"default\" data-value=\"review\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg><span class=\"ui-status-count__label\">검토 중</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
     },
     {
-     "figma": "Status=Blocked, Selected=False, State=Default, Size=M",
+     "figma": "Status=Blocked, Selected=False, State=Default, Size=M, Look=Default",
      "changed": {
       "status": "blocked"
      },
      "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"blocked\" data-selected=\"false\" data-state=\"default\" data-value=\"blocked\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/></svg><span class=\"ui-status-count__label\">막힘</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
     },
     {
-     "figma": "Status=Hold, Selected=False, State=Default, Size=M",
+     "figma": "Status=Hold, Selected=False, State=Default, Size=M, Look=Default",
      "changed": {
       "status": "hold"
      },
      "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"hold\" data-selected=\"false\" data-state=\"default\" data-value=\"hold\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/></svg><span class=\"ui-status-count__label\">보류</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
     },
     {
-     "figma": "Status=Closed, Selected=False, State=Default, Size=M",
+     "figma": "Status=Closed, Selected=False, State=Default, Size=M, Look=Default",
      "changed": {
       "status": "closed"
      },
      "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"closed\" data-selected=\"false\" data-state=\"default\" data-value=\"closed\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/></svg><span class=\"ui-status-count__label\">닫힘</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
     },
     {
-     "figma": "Status=Todo, Selected=True, State=Default, Size=M",
+     "figma": "Status=Todo, Selected=True, State=Default, Size=M, Look=Default",
      "changed": {
       "selected": "true"
      },
      "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"true\" data-state=\"default\" data-value=\"todo\" aria-pressed=\"true\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
     },
     {
-     "figma": "Status=Todo, Selected=False, State=Hover, Size=M",
+     "figma": "Status=Todo, Selected=False, State=Hover, Size=M, Look=Default",
      "changed": {
       "state": "hover"
      },
      "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"false\" data-state=\"hover\" data-value=\"todo\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
     },
     {
-     "figma": "Status=Todo, Selected=False, State=Focus, Size=M",
+     "figma": "Status=Todo, Selected=False, State=Focus, Size=M, Look=Default",
      "changed": {
       "state": "focus"
      },
      "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"false\" data-state=\"focus\" data-value=\"todo\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
     },
     {
-     "figma": "Status=Todo, Selected=False, State=Disabled, Size=M",
+     "figma": "Status=Todo, Selected=False, State=Disabled, Size=M, Look=Default",
      "changed": {
       "state": "disabled"
      },
      "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"false\" data-state=\"disabled\" data-value=\"todo\" aria-pressed=\"false\" disabled><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
     },
     {
-     "figma": "Status=Todo, Selected=False, State=Default, Size=S",
+     "figma": "Status=Todo, Selected=False, State=Default, Size=S, Look=Default",
      "changed": {
       "size": "s"
      },
      "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"false\" data-state=\"default\" data-size=\"s\" data-value=\"todo\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
+    },
+    {
+     "figma": "Status=Todo, Selected=False, State=Default, Size=M, Look=Quiet",
+     "changed": {
+      "look": "quiet"
+     },
+     "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"false\" data-state=\"default\" data-look=\"quiet\" data-value=\"todo\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
     }
    ]
   },
@@ -6009,9 +6023,16 @@
    ],
    "variants": [
     {
-     "figma": "",
+     "figma": "Look=Default",
      "changed": {},
      "html": "<div class=\"ui-comment-thread\"><article class=\"ui-comment-item\" data-media=\"none\" data-state=\"default\" data-by=\"person\" data-size=\"m\" data-fold=\"none\"><span class=\"ui-avatar\" data-size=\"m\" aria-hidden=\"true\">김</span><div class=\"ui-comment-item__main\"><header class=\"ui-comment-item__head\"><b class=\"ui-comment-item__author\">김설계</b><time class=\"ui-comment-item__time\" datetime=\"2026-12-14T09:20\">2시간 전</time><span class=\"ui-comment-item__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"none\" data-state=\"default\">답글</button></span></header><div class=\"ui-markdown-view\" data-density=\"compact\" data-tasks=\"read-only\" data-ui=\"markdown-view\"><p>내일 회의는 <strong>오후 두 시</strong>로 옮깁니다.</p></div></div></article><div class=\"ui-comment-thread__replies\" role=\"group\" aria-label=\"답글\"><article class=\"ui-comment-item\" data-media=\"none\" data-state=\"default\" data-by=\"person\" data-size=\"s\" data-fold=\"none\"><span class=\"ui-avatar\" data-size=\"s\" aria-hidden=\"true\">이</span><div class=\"ui-comment-item__main\"><header class=\"ui-comment-item__head\"><b class=\"ui-comment-item__author\">이구조</b><time class=\"ui-comment-item__time\" datetime=\"2026-12-14T10:20\">1시간 전</time></header><div class=\"ui-markdown-view\" data-density=\"compact\" data-tasks=\"read-only\" data-ui=\"markdown-view\"><p>확인했습니다.</p></div></div></article></div></div>"
+    },
+    {
+     "figma": "Look=Quiet",
+     "changed": {
+      "look": "quiet"
+     },
+     "html": "<div class=\"ui-comment-thread\" data-look=\"quiet\"><article class=\"ui-comment-item\" data-media=\"none\" data-state=\"default\" data-by=\"person\" data-size=\"m\" data-fold=\"none\"><span class=\"ui-avatar\" data-size=\"m\" aria-hidden=\"true\">김</span><div class=\"ui-comment-item__main\"><header class=\"ui-comment-item__head\"><b class=\"ui-comment-item__author\">김설계</b><time class=\"ui-comment-item__time\" datetime=\"2026-12-14T09:20\">2시간 전</time><span class=\"ui-comment-item__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"none\" data-state=\"default\">답글</button></span></header><div class=\"ui-markdown-view\" data-density=\"compact\" data-tasks=\"read-only\" data-ui=\"markdown-view\"><p>내일 회의는 <strong>오후 두 시</strong>로 옮깁니다.</p></div></div></article><div class=\"ui-comment-thread__replies\" role=\"group\" aria-label=\"답글\"><article class=\"ui-comment-item\" data-media=\"none\" data-state=\"default\" data-by=\"person\" data-size=\"s\" data-fold=\"none\"><span class=\"ui-avatar\" data-size=\"s\" aria-hidden=\"true\">이</span><div class=\"ui-comment-item__main\"><header class=\"ui-comment-item__head\"><b class=\"ui-comment-item__author\">이구조</b><time class=\"ui-comment-item__time\" datetime=\"2026-12-14T10:20\">1시간 전</time></header><div class=\"ui-markdown-view\" data-density=\"compact\" data-tasks=\"read-only\" data-ui=\"markdown-view\"><p>확인했습니다.</p></div></div></article></div></div>"
     }
    ]
   },

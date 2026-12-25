@@ -595,6 +595,12 @@
             "status": "closed"
           },
           "html": "<span class=\"ui-status-tag\" data-status=\"closed\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/></svg>닫힘</span>"
+        },
+        {
+          "changed": {
+            "look": "quiet"
+          },
+          "html": "<span class=\"ui-status-tag\" data-status=\"todo\" data-look=\"quiet\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg>할 일</span>"
         }
       ]
     },
@@ -664,6 +670,12 @@
             "size": "s"
           },
           "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"false\" data-state=\"default\" data-size=\"s\" data-value=\"todo\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
+        },
+        {
+          "changed": {
+            "look": "quiet"
+          },
+          "html": "<button type=\"button\" class=\"ui-status-count\" data-status=\"todo\" data-selected=\"false\" data-state=\"default\" data-look=\"quiet\" data-value=\"todo\" aria-pressed=\"false\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/></svg><span class=\"ui-status-count__label\">할 일</span><span class=\"ui-status-count__count\"><span class=\"ui-vh\"> 3개</span><span aria-hidden=\"true\">3</span></span></button>"
         }
       ]
     },
@@ -2761,6 +2773,12 @@
         {
           "changed": {},
           "html": "<div class=\"ui-comment-thread\"><article class=\"ui-comment-item\" data-media=\"none\" data-state=\"default\" data-by=\"person\" data-size=\"m\" data-fold=\"none\"><span class=\"ui-avatar\" data-size=\"m\" aria-hidden=\"true\">김</span><div class=\"ui-comment-item__main\"><header class=\"ui-comment-item__head\"><b class=\"ui-comment-item__author\">김설계</b><time class=\"ui-comment-item__time\" datetime=\"2026-12-14T09:20\">2시간 전</time><span class=\"ui-comment-item__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"none\" data-state=\"default\">답글</button></span></header><div class=\"ui-markdown-view\" data-density=\"compact\" data-tasks=\"read-only\" data-ui=\"markdown-view\"><p>내일 회의는 <strong>오후 두 시</strong>로 옮깁니다.</p></div></div></article><div class=\"ui-comment-thread__replies\" role=\"group\" aria-label=\"답글\"><article class=\"ui-comment-item\" data-media=\"none\" data-state=\"default\" data-by=\"person\" data-size=\"s\" data-fold=\"none\"><span class=\"ui-avatar\" data-size=\"s\" aria-hidden=\"true\">이</span><div class=\"ui-comment-item__main\"><header class=\"ui-comment-item__head\"><b class=\"ui-comment-item__author\">이구조</b><time class=\"ui-comment-item__time\" datetime=\"2026-12-14T10:20\">1시간 전</time></header><div class=\"ui-markdown-view\" data-density=\"compact\" data-tasks=\"read-only\" data-ui=\"markdown-view\"><p>확인했습니다.</p></div></div></article></div></div>"
+        },
+        {
+          "changed": {
+            "look": "quiet"
+          },
+          "html": "<div class=\"ui-comment-thread\" data-look=\"quiet\"><article class=\"ui-comment-item\" data-media=\"none\" data-state=\"default\" data-by=\"person\" data-size=\"m\" data-fold=\"none\"><span class=\"ui-avatar\" data-size=\"m\" aria-hidden=\"true\">김</span><div class=\"ui-comment-item__main\"><header class=\"ui-comment-item__head\"><b class=\"ui-comment-item__author\">김설계</b><time class=\"ui-comment-item__time\" datetime=\"2026-12-14T09:20\">2시간 전</time><span class=\"ui-comment-item__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"secondary\" data-size=\"s\" data-icon=\"none\" data-state=\"default\">답글</button></span></header><div class=\"ui-markdown-view\" data-density=\"compact\" data-tasks=\"read-only\" data-ui=\"markdown-view\"><p>내일 회의는 <strong>오후 두 시</strong>로 옮깁니다.</p></div></div></article><div class=\"ui-comment-thread__replies\" role=\"group\" aria-label=\"답글\"><article class=\"ui-comment-item\" data-media=\"none\" data-state=\"default\" data-by=\"person\" data-size=\"s\" data-fold=\"none\"><span class=\"ui-avatar\" data-size=\"s\" aria-hidden=\"true\">이</span><div class=\"ui-comment-item__main\"><header class=\"ui-comment-item__head\"><b class=\"ui-comment-item__author\">이구조</b><time class=\"ui-comment-item__time\" datetime=\"2026-12-14T10:20\">1시간 전</time></header><div class=\"ui-markdown-view\" data-density=\"compact\" data-tasks=\"read-only\" data-ui=\"markdown-view\"><p>확인했습니다.</p></div></div></article></div></div>"
         }
       ]
     },

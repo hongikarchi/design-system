@@ -1507,6 +1507,14 @@
 .ui-status-count__count > [aria-hidden] {
   user-select: none;
 }
+/* look quiet, for a dense screen: a row of them is a quiet filter, with no outline and the word at the text's weight,
+   on the quiet fill, so it still reads as something to press (issue #315). :where() lets the grounds of a hovered, a
+   pressed and a chosen one win. */
+.ui-status-count:where([data-look='quiet']) {
+  border-color: transparent;
+  background: var(--color-ground-2);
+  font-weight: 400;
+}
 .ui-chip[data-type='add'] {
   border-style: dashed;
   color: var(--color-ink-2);
@@ -1552,7 +1560,7 @@
 
 /* ===== tag · 태그, status-tag · 작업 상태 태그 =====
    Figma: Basics / Tag   Tone=Neutral|Ok|Warn|Danger|Info|Accent  Sign=Auto|None|At sign|Eye|User|Alert  Ground=Quiet|Tinted
-   Figma: Basics / Status tag   Status=Todo|Doing|Review|Blocked|Hold|Closed
+   Figma: Basics / Status tag   Status=Todo|Doing|Review|Blocked|Hold|Closed  Look=Default|Quiet
    A low pill with a hairline, the word in ink at the small size. A state colour never stands
    alone and never colours the word: the tag carries a sign, and only the sign takes the hue. A neutral tag has no
    sign and no state, so it is the quiet filled pill (a secondary badge). A status tag is the same tag with its
@@ -1610,6 +1618,21 @@
 .ui-tag[data-tone='info'],
 .ui-status-tag[data-status='doing'] {
   --_c: var(--color-info);
+}
+/* look quiet: the heading of a group of items on a dense screen, so no pill. The sign and the word stand on the text's
+   own edge, at the body size and weight 600: a title over its rows (issue #315). */
+.ui-status-tag[data-look='quiet'] {
+  gap: 0.375rem;
+  height: auto;
+  padding: 0;
+  border-color: transparent;
+  font-size: var(--type-body);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.ui-status-tag[data-look='quiet'] .ui-icon {
+  width: 0.875rem;
+  height: 0.875rem;
 }
 /* ground tinted: the tone's palest colour fills the pill, so a tag that waits for the one looking (accent) stands out
    of a row of tags on a phone at a glance (issue #313). Accent takes its muted step: the subtle one is fainter than

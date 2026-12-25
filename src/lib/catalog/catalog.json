@@ -1279,7 +1279,7 @@
             "열림 닫힘 표시",
             "일감 상태 글자"
           ],
-          "use": "작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 다섯과, 끝내고 닫은 닫힘. 막힘은 누가 풀어 주기를 기다리는 것이고, 보류는 일부러 쉬어 두는 것이다.",
+          "use": "작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 다섯과, 끝내고 닫은 닫힘. 막힘은 누가 풀어 주기를 기다리는 것이고, 보류는 일부러 쉬어 두는 것이다. 빽빽한 화면에서 상태별 묶음의 제목이 될 때는 조용한 모양으로 둔다.",
           "diff": {
             "tag": "여섯 상태가 정해져 있고 상태마다 표지가 다르다",
             "status-dot": "작업 항목의 상태, 테 안의 표지와 낱말",
@@ -1295,6 +1295,10 @@
                 "Blocked",
                 "Hold",
                 "Closed"
+              ],
+              "Look": [
+                "Default",
+                "Quiet"
               ]
             }
           },
@@ -1308,11 +1312,16 @@
                 "blocked",
                 "hold",
                 "closed"
+              ],
+              "data-look": [
+                "default",
+                "quiet"
               ]
             }
           },
           "defaults": {
-            "status": "todo"
+            "status": "todo",
+            "look": "default"
           },
           "parts": {
             "표지": "sign",
@@ -1329,6 +1338,7 @@
             "color/warn",
             "color/danger",
             "color/info",
+            "type/body",
             "type/small",
             "space/1",
             "space/2",
@@ -1353,7 +1363,7 @@
             "누르면 그 상태만",
             "상태별로 거르기"
           ],
-          "use": "작업 목록 위에서 상태마다 몇 개인지 보이고, 눌러 그 상태만 거를 때.",
+          "use": "작업 목록 위에서 상태마다 몇 개인지 보이고, 눌러 그 상태만 거를 때. 빽빽한 화면에서는 조용한 모양으로 둔다.",
           "diff": {
             "chip": "상태 하나와 그 개수를 함께 보인다",
             "status-tag": "눌러서 거른다, 개수가 붙는다",
@@ -1384,6 +1394,10 @@
               "Size": [
                 "M",
                 "S"
+              ],
+              "Look": [
+                "Default",
+                "Quiet"
               ]
             }
           },
@@ -1411,6 +1425,10 @@
               "data-size": [
                 "m",
                 "s"
+              ],
+              "data-look": [
+                "default",
+                "quiet"
               ]
             }
           },
@@ -1418,7 +1436,8 @@
             "status": "todo",
             "selected": "false",
             "state": "default",
-            "size": "m"
+            "size": "m",
+            "look": "default"
           },
           "parts": {
             "표지": "sign",
@@ -1433,6 +1452,7 @@
           },
           "tokens": [
             "color/surface",
+            "color/ground-2",
             "color/hover",
             "color/press",
             "color/ink",
@@ -12352,20 +12372,32 @@
             "한 단 들여 쓴 답글",
             "댓글에 이어 쓰기"
           ],
-          "use": "댓글 하나와 거기에 달린 답글을 한 묶음으로 보일 때.",
+          "use": "댓글 하나와 거기에 달린 답글을 한 묶음으로 보일 때. 빽빽한 화면에서는 조용한 모양으로 두어 이름이 본문보다 앞서지 않게 한다.",
           "diff": {
             "comment-item": "글 하나가 아니라 답글까지",
             "timeline": "일어난 일이 아니라 주고받은 말"
           },
           "figma": {
             "component": "Text and photos / Comment thread",
-            "properties": {}
+            "properties": {
+              "Look": [
+                "Default",
+                "Quiet"
+              ]
+            }
           },
           "html": {
             "class": "ui-comment-thread",
-            "attributes": {}
+            "attributes": {
+              "data-look": [
+                "default",
+                "quiet"
+              ]
+            }
           },
-          "defaults": {},
+          "defaults": {
+            "look": "default"
+          },
           "parts": {
             "댓글": "comment",
             "답글": "replies",

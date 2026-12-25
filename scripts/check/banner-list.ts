@@ -24,6 +24,9 @@
 // read-only field stays grey.
 // A timeline's entries that are pressed are chosen with a key, in React and in a plain page; its nodes, with an icon or
 // without, stand on one line that runs over each entry to the next, down the page and across it.
+// look=quiet: a status tag as a group's heading has no pill, starts where the rows' words do and is heavier than they
+// are; a status count has no outline, and its ground still says hovered and chosen; a comment's author is no heavier
+// than its words. Without it none of the three writes the attribute.
 //   node scripts/check/banner-list.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -37,6 +40,7 @@ import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import './src/tokens/tokens.css';
 import './src/lib/ui/topics/checkout.css';
+import './src/lib/ui/topics/content.css';
 import './src/lib/ui/topics/navigation.css';
 import { AppFrame } from './src/components/app-frame/AppFrame';
 import { Banner } from './src/components/banner/Banner';
@@ -522,6 +526,41 @@ const nodes = await pg.evaluate<
 await ok(
   nodes.every((s) => s.endsWith(': on one line')),
   `timeline, with icons: ${nodes.join('; ')}`,
+);
+
+const quiet = await pg.evaluate<Record<string, string>>(`(() => {
+  const draw = (id, props) => UI.items.get(id).render(props), of = (el) => getComputedStyle(el), find = (css) => document.querySelector(css);
+  const clear = (c) => c === 'transparent' || c === 'rgba(0, 0, 0, 0)';
+  const got = {};
+  for (const part of ['grouped-list', 'kanban-board']) {
+    put(draw(part, UI.defaults(UI.items.get(part))));
+    const head = find('.ui-' + part + '__head'), row = find('.ui-grouped-list__title, .ui-kanban-board__open');
+    head.innerHTML = draw('status-tag', { status: 'doing', look: 'quiet' });
+    const tag = find('.ui-status-tag'), s = of(tag);
+    got[part] = [clear(s.borderTopColor) ? 'no pill' : 'a pill', at(tag.firstChild).left - at(tag).left < 1.5 ? 'at the edge' : 'a step in',
+      parseFloat(s.fontSize) >= parseFloat(of(row).fontSize) && s.fontWeight > of(row).fontWeight ? 'a title' : s.fontSize + ' ' + s.fontWeight].join(', ');
+  }
+  const grounds = [{ look: 'default' }, {}, { state: 'hover' }, { selected: 'true' }].map((p) => {
+    put(draw('status-count', { status: 'doing', look: 'quiet', ...p }));
+    const s = of(find('.ui-status-count'));
+    return (clear(s.borderTopColor) ? '' : 'a line, ') + s.backgroundColor;
+  });
+  got.count = grounds[0].startsWith('a line') && !grounds.slice(1).some((g) => g.startsWith('a line')) && new Set(grounds.slice(1)).size === 3 ? 'no line, three grounds' : grounds.join('; ');
+  put(draw('comment-thread', { look: 'quiet' }));
+  got.author = [...document.querySelectorAll('.ui-comment-item__author')].every((a) => of(a).fontWeight === of(find('.ui-markdown-view p')).fontWeight) ? 'as its words' : 'heavier';
+  got['not asked for'] = ['status-tag', 'status-count', 'comment-thread'].filter((id) => draw(id, UI.defaults(UI.items.get(id))).includes('data-look')).join() || 'not written';
+  return got;
+})()`);
+await ok(
+  JSON.stringify(quiet) ===
+    JSON.stringify({
+      'grouped-list': 'no pill, at the edge, a title',
+      'kanban-board': 'no pill, at the edge, a title',
+      count: 'no line, three grounds',
+      author: 'as its words',
+      'not asked for': 'not written',
+    }),
+  `look=quiet: ${JSON.stringify(quiet)}`,
 );
 
 await b.close();

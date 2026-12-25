@@ -17,6 +17,7 @@ const PARTS: [string, string, Record<string, string>?][] = [
   ['table', '.ui-table tbody tr', { pin: 'first' }],
   ['filter-chips', '.ui-chip'],
   ['status-count', '.ui-status-count'],
+  ['status-count', '.ui-status-count', { look: 'quiet' }],
   ['select', '.ui-opt', { expanded: 'true' }],
   ['command-palette', '.ui-opt'],
   ['search-scope', '.ui-search-scope__tabs [role=radio]'],

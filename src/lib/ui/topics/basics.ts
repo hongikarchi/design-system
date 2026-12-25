@@ -80,8 +80,9 @@ const statusWords: Record<string, string> = {
   hold: '보류',
   closed: '닫힘',
 };
-const statusTag = (status: string, word?: string) =>
-  `<span ${attrs('status-tag', { status })}>${icon(statusSigns[status] ?? 'circle')}${word || statusWords[status]}</span>`;
+/* look: the pill (which writes no attribute), or quiet, the heading of a group */
+const statusTag = (status: string, word?: string, look?: string) =>
+  `<span ${attrs('status-tag', { status, look: look === 'quiet' ? look : undefined })}>${icon(statusSigns[status] ?? 'circle')}${word || statusWords[status]}</span>`;
 UI.statusTag = statusTag;
 
 /* status count: a status with the number of items in it; pressing it filters the list to that status.
@@ -96,6 +97,7 @@ const statusCount = (status: string, n: number, p: Record<string, string> = {}) 
     state: 'default',
     ...p,
     size: p.size === 's' ? 's' : undefined,
+    look: p.look === 'quiet' ? 'quiet' : undefined,
   };
   const word = statusWords[status] ?? status;
   return `<button type="button" ${attrs('status-count', v)} data-value="${status}" aria-pressed="${v.selected}"${v.state === 'disabled' ? ' disabled' : ''}>${icon(statusSigns[status] ?? 'circle')}<span class="ui-status-count__label">${word}</span><span class="ui-status-count__count">${UI.countWords(n)}</span></button>`;
@@ -965,15 +967,21 @@ export const basics: Topic = {
       en: 'Status tag',
       also: ['작업 상태', '이슈 상태', '진행 상태'],
       keywords: ['할 일 진행 중 닫힘', '작업 상태 꼬리표', '열림 닫힘 표시', '일감 상태 글자'],
-      use: '작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 다섯과, 끝내고 닫은 닫힘. 막힘은 누가 풀어 주기를 기다리는 것이고, 보류는 일부러 쉬어 두는 것이다.',
+      use: '작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 다섯과, 끝내고 닫은 닫힘. 막힘은 누가 풀어 주기를 기다리는 것이고, 보류는 일부러 쉬어 두는 것이다. 빽빽한 화면에서 상태별 묶음의 제목이 될 때는 조용한 모양으로 둔다.',
       diff: {
         tag: '여섯 상태가 정해져 있고 상태마다 표지가 다르다',
         'status-dot': '작업 항목의 상태, 테 안의 표지와 낱말',
         'status-count': '누르지 않는다, 항목 하나의 상태',
       },
-      props: { status: ['todo', 'doing', 'review', 'blocked', 'hold', 'closed'] },
+      props: {
+        status: ['todo', 'doing', 'review', 'blocked', 'hold', 'closed'],
+        look: ['default', 'quiet'],
+      },
       labels: {
         status: '상태',
+        look: '모양',
+        'look.default': '테 있는 알약',
+        quiet: '조용히, 테 없는 제목 글',
         todo: '할 일',
         doing: '진행 중',
         review: '검토 중',
@@ -991,13 +999,14 @@ export const basics: Topic = {
         'color/warn',
         'color/danger',
         'color/info',
+        'type/body',
         'type/small',
         'space/1',
         'space/2',
         'radius/pill',
         'line/hair',
       ],
-      render: (p) => statusTag(p.status),
+      render: (p) => statusTag(p.status!, undefined, p.look),
       stage: () =>
         `<ul class="demo-basics-work">${[
           ['배치 수정', 'doing'],
@@ -1013,7 +1022,7 @@ export const basics: Topic = {
       en: 'Status count',
       also: ['상태 필터', '상태 칩', '개수 칩'],
       keywords: ['상태 이름 옆 숫자', '진행 중 3 닫힘 12', '누르면 그 상태만', '상태별로 거르기'],
-      use: '작업 목록 위에서 상태마다 몇 개인지 보이고, 눌러 그 상태만 거를 때.',
+      use: '작업 목록 위에서 상태마다 몇 개인지 보이고, 눌러 그 상태만 거를 때. 빽빽한 화면에서는 조용한 모양으로 둔다.',
       diff: {
         chip: '상태 하나와 그 개수를 함께 보인다',
         'status-tag': '눌러서 거른다, 개수가 붙는다',
@@ -1025,9 +1034,13 @@ export const basics: Topic = {
         selected: ['false', 'true'],
         state: ['default', 'hover', 'focus', 'disabled'],
         size: ['m', 's'],
+        look: ['default', 'quiet'],
       },
       labels: {
         status: '상태',
+        look: '모양',
+        'look.default': '테 있는 알약',
+        quiet: '조용히, 테 없이 옅은 바탕',
         todo: '할 일',
         doing: '진행 중',
         review: '검토 중',
@@ -1039,6 +1052,7 @@ export const basics: Topic = {
       slots: { children: 'label', props: ['count'] },
       tokens: [
         'color/surface',
+        'color/ground-2',
         'color/hover',
         'color/press',
         'color/ink',

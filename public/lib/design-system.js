@@ -897,7 +897,10 @@
 		hold: "보류",
 		closed: "닫힘"
 	};
-	var statusTag = (status, word) => `<span ${attrs$29("status-tag", { status })}>${icon$31(statusSigns[status] ?? "circle")}${word || statusWords$1[status]}</span>`;
+	var statusTag = (status, word, look) => `<span ${attrs$29("status-tag", {
+		status,
+		look: look === "quiet" ? look : void 0
+	})}>${icon$31(statusSigns[status] ?? "circle")}${word || statusWords$1[status]}</span>`;
 	UI.statusTag = statusTag;
 	var statusCount = (status, n, p = {}) => {
 		const v = {
@@ -905,7 +908,8 @@
 			selected: "false",
 			state: "default",
 			...p,
-			size: p.size === "s" ? "s" : void 0
+			size: p.size === "s" ? "s" : void 0,
+			look: p.look === "quiet" ? "quiet" : void 0
 		};
 		const word = statusWords$1[status] ?? status;
 		return `<button type="button" ${attrs$29("status-count", v)} data-value="${status}" aria-pressed="${v.selected}"${v.state === "disabled" ? " disabled" : ""}>${icon$31(statusSigns[status] ?? "circle")}<span class="ui-status-count__label">${word}</span><span class="ui-status-count__count">${UI.countWords(n)}</span></button>`;
@@ -2039,22 +2043,28 @@
 					"열림 닫힘 표시",
 					"일감 상태 글자"
 				],
-				use: "작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 다섯과, 끝내고 닫은 닫힘. 막힘은 누가 풀어 주기를 기다리는 것이고, 보류는 일부러 쉬어 두는 것이다.",
+				use: "작업 항목 하나가 어느 상태인지 붙여 보여 줄 때. 열린 상태 다섯과, 끝내고 닫은 닫힘. 막힘은 누가 풀어 주기를 기다리는 것이고, 보류는 일부러 쉬어 두는 것이다. 빽빽한 화면에서 상태별 묶음의 제목이 될 때는 조용한 모양으로 둔다.",
 				diff: {
 					tag: "여섯 상태가 정해져 있고 상태마다 표지가 다르다",
 					"status-dot": "작업 항목의 상태, 테 안의 표지와 낱말",
 					"status-count": "누르지 않는다, 항목 하나의 상태"
 				},
-				props: { status: [
-					"todo",
-					"doing",
-					"review",
-					"blocked",
-					"hold",
-					"closed"
-				] },
+				props: {
+					status: [
+						"todo",
+						"doing",
+						"review",
+						"blocked",
+						"hold",
+						"closed"
+					],
+					look: ["default", "quiet"]
+				},
 				labels: {
 					status: "상태",
+					look: "모양",
+					"look.default": "테 있는 알약",
+					quiet: "조용히, 테 없는 제목 글",
 					todo: "할 일",
 					doing: "진행 중",
 					review: "검토 중",
@@ -2075,13 +2085,14 @@
 					"color/warn",
 					"color/danger",
 					"color/info",
+					"type/body",
 					"type/small",
 					"space/1",
 					"space/2",
 					"radius/pill",
 					"line/hair"
 				],
-				render: (p) => statusTag(p.status),
+				render: (p) => statusTag(p.status, void 0, p.look),
 				stage: () => `<ul class="demo-basics-work">${[
 					["배치 수정", "doing"],
 					["모형 사진", "review"],
@@ -2103,7 +2114,7 @@
 					"누르면 그 상태만",
 					"상태별로 거르기"
 				],
-				use: "작업 목록 위에서 상태마다 몇 개인지 보이고, 눌러 그 상태만 거를 때.",
+				use: "작업 목록 위에서 상태마다 몇 개인지 보이고, 눌러 그 상태만 거를 때. 빽빽한 화면에서는 조용한 모양으로 둔다.",
 				diff: {
 					chip: "상태 하나와 그 개수를 함께 보인다",
 					"status-tag": "눌러서 거른다, 개수가 붙는다",
@@ -2126,10 +2137,14 @@
 						"focus",
 						"disabled"
 					],
-					size: ["m", "s"]
+					size: ["m", "s"],
+					look: ["default", "quiet"]
 				},
 				labels: {
 					status: "상태",
+					look: "모양",
+					"look.default": "테 있는 알약",
+					quiet: "조용히, 테 없이 옅은 바탕",
 					todo: "할 일",
 					doing: "진행 중",
 					review: "검토 중",
@@ -2148,6 +2163,7 @@
 				},
 				tokens: [
 					"color/surface",
+					"color/ground-2",
 					"color/hover",
 					"color/press",
 					"color/ink",
@@ -15203,7 +15219,7 @@
 		return `<article ${attrs$15("comment-item", p)}${folds ? " data-ui=\"comment-fold\"" : ""}><span class="ui-avatar" data-size="${p.size}" aria-hidden="true">${ai ? icon$17("bot") : who[0]}</span><div class="ui-comment-item__main"><header class="ui-comment-item__head"><b class="ui-comment-item__author">${who}</b>${marks}<time class="ui-comment-item__time" datetime="${c.at ?? "2026-12-14T09:20"}">${c.time ?? "2시간 전"}</time>${c.tools ? `<span class="ui-comment-item__tools">${c.tools}</span>` : ""}</header>${text}${media}</div></article>`;
 	};
 	UI.commentItem = commentItem;
-	var commentThread = () => `<div ${attrs$15("comment-thread", {})}>${commentItem({}, { tools: UI.button({
+	var commentThread = (look) => `<div ${attrs$15("comment-thread", { look: look === "quiet" ? look : void 0 })}>${commentItem({}, { tools: UI.button({
 		size: "s",
 		label: "답글"
 	}) })}<div class="ui-comment-thread__replies" role="group" aria-label="답글">${commentItem({ size: "s" }, {
@@ -15648,10 +15664,16 @@
 					"한 단 들여 쓴 답글",
 					"댓글에 이어 쓰기"
 				],
-				use: "댓글 하나와 거기에 달린 답글을 한 묶음으로 보일 때.",
+				use: "댓글 하나와 거기에 달린 답글을 한 묶음으로 보일 때. 빽빽한 화면에서는 조용한 모양으로 두어 이름이 본문보다 앞서지 않게 한다.",
 				diff: {
 					"comment-item": "글 하나가 아니라 답글까지",
 					timeline: "일어난 일이 아니라 주고받은 말"
+				},
+				props: { look: ["default", "quiet"] },
+				labels: {
+					look: "모양",
+					"look.default": "이름 굵게",
+					quiet: "조용히, 이름 보통 굵기"
 				},
 				parts: {
 					댓글: "comment",
@@ -15664,7 +15686,7 @@
 				},
 				tokens: ["space/1", "space/2"],
 				wide: true,
-				render: () => commentThread(),
+				render: (p) => commentThread(p.look),
 				stage: () => `<div class="demo-content-thread">${commentThread()}</div>`
 			},
 			{
