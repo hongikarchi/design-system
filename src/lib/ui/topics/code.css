@@ -51,8 +51,10 @@
 .ui-diff-view__head[aria-expanded='true'] > .ui-icon {
   transform: rotate(90deg);
 }
-.ui-diff-view__head:hover {
-  background: var(--color-hover);
+@media (hover: hover) {
+  .ui-diff-view__head:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-diff-view__head:active {
   background: var(--color-press);
@@ -97,8 +99,13 @@
   color: var(--color-danger);
 }
 /* on the pointer's darker ground the ok colour is under 4.5:1; the signs say it in ink */
-.ui-diff-view__head:is(:hover, :active) > .ui-diff-view__count > * {
+.ui-diff-view__head:active > .ui-diff-view__count > * {
   color: inherit;
+}
+@media (hover: hover) {
+  .ui-diff-view__head:hover > .ui-diff-view__count > * {
+    color: inherit;
+  }
 }
 /* the tag's warn text is under 4.5:1 on the head's ground, so the tag keeps the surface under it */
 .ui-diff-view__head > .ui-tag {

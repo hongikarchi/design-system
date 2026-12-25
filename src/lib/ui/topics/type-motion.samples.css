@@ -1,7 +1,7 @@
 /* The frames the samples of type-motion.css stand in: only the catalogue and the Figma export load this file. */
 
 .demo-tm:hover .ui-marquee__track {
-  animation-play-state: paused;
+  animation-play-state: paused; /* look: ok, a tap is how a finger stops it to read */
 }
 .demo-tm {
   position: relative;
@@ -19,8 +19,13 @@
   border-radius: var(--radius-s);
   transition: border-color var(--motion-fast);
 }
-.demo-tm:hover {
+.demo-tm:hover:where(:active) {
   border-color: var(--color-ink-3);
+}
+@media (hover: hover) {
+  .demo-tm:hover {
+    border-color: var(--color-ink-3);
+  }
 }
 .demo-tm__again {
   position: absolute;
@@ -33,8 +38,13 @@
   width: 0.75rem;
   height: 0.75rem;
 }
-.demo-tm:hover .demo-tm__again {
+.demo-tm:hover:where(:active) .demo-tm__again {
   color: var(--color-ink-2);
+}
+@media (hover: hover) {
+  .demo-tm:hover .demo-tm__again {
+    color: var(--color-ink-2);
+  }
 }
 .demo-tm__note {
   font-size: var(--type-small);

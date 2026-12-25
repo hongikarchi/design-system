@@ -425,8 +425,13 @@ svg {
     transparent var(--line-hair) 0.4375rem
   );
 }
-button.demo-mini:hover {
+button.demo-mini:hover:where(:active) {
   border-color: var(--color-ink-3);
+}
+@media (hover: hover) {
+  button.demo-mini:hover {
+    border-color: var(--color-ink-3);
+  }
 }
 .demo-mini i {
   position: absolute;

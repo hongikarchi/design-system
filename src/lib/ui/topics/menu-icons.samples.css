@@ -31,9 +31,15 @@
   height: 1.25rem;
   color: var(--color-ink-2);
 }
-.demo-mi-apps [role='menuitem']:hover {
+.demo-mi-apps [role='menuitem']:hover:where(:active) {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .demo-mi-apps [role='menuitem']:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .demo-mi-apps [role='menuitem']:focus-visible {
   outline-offset: -2px;
@@ -61,8 +67,13 @@
   font-size: var(--type-small);
   color: var(--color-ink-3);
 }
-.demo-mi-all [role='menuitem']:hover {
+.demo-mi-all [role='menuitem']:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .demo-mi-all [role='menuitem']:hover {
+    background: var(--color-hover);
+  }
 }
 .demo-mi-all [role='menuitem']:focus-visible {
   outline-offset: -2px;

@@ -123,9 +123,15 @@
   width: 1rem;
   height: 1rem;
 }
-.ui-product-card__save:hover {
+.ui-product-card__save:hover:where(:active) {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-product-card__save:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-product-card__save:active {
   background: var(--color-press);
@@ -136,9 +142,14 @@
 .ui-product-card__save[aria-pressed='true'] .ui-icon {
   fill: currentColor;
 }
-.ui-product-card:hover,
+.ui-product-card:hover:where(:active),
 .ui-product-card[data-state='hover'] {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-product-card:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-product-card:has(.ui-product-card__name:focus-visible) {
   outline: 0.1875rem solid color-mix(in srgb, var(--color-focus) 50%, transparent);
@@ -227,9 +238,14 @@
     0 0 0 0.125rem var(--color-surface),
     0 0 0 calc(0.125rem + var(--line-hair)) var(--color-line);
 }
-.ui-option-picker[data-type='color'] [role='radio']:hover,
+.ui-option-picker[data-type='color'] [role='radio']:hover:where(:active),
 .ui-option-picker[data-type='color'] [role='radio'][data-state='hover'] {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-option-picker[data-type='color'] [role='radio']:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-option-picker[data-type='color'] [role='radio'][aria-checked='true']::before {
   box-shadow:
@@ -289,8 +305,10 @@
   border-radius: calc(var(--radius-s) - 1px);
   background: transparent;
 }
-.ui-number-stepper.ui-add-to-cart__qty button:hover {
-  background: var(--color-hover);
+@media (hover: hover) {
+  .ui-number-stepper.ui-add-to-cart__qty button:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-number-stepper.ui-add-to-cart__qty button:active {
   background: var(--color-press);
@@ -377,8 +395,10 @@
   width: 0.75rem;
   height: 0.75rem;
 }
-.ui-number-stepper.ui-cart-item__qty button:hover {
-  background: var(--color-hover);
+@media (hover: hover) {
+  .ui-number-stepper.ui-cart-item__qty button:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-number-stepper.ui-cart-item__qty button:active {
   background: var(--color-press);
@@ -411,9 +431,15 @@
   width: 1rem;
   height: 1rem;
 }
-.ui-cart-item__remove:hover {
+.ui-cart-item__remove:hover:where(:active) {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-cart-item__remove:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-cart-item__undo {
   flex: 1;
@@ -440,8 +466,13 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-.ui-cart-item__undo button:hover {
+.ui-cart-item__undo button:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-cart-item__undo button:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-cart-item[data-state='removed'] > :not(.ui-cart-item__undo),
 .ui-cart-item:not([data-state='removed']) > .ui-cart-item__undo {
@@ -571,9 +602,15 @@
   border-radius: var(--radius-s);
   color: var(--color-ink-3);
 }
-.ui-coupon-field__applied button:hover {
+.ui-coupon-field__applied button:hover:where(:active) {
   background: var(--color-press);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-coupon-field__applied button:hover {
+    background: var(--color-press);
+    color: var(--color-ink);
+  }
 }
 .ui-coupon-field[data-state='applied'] > .ui-coupon-field__row,
 .ui-coupon-field:not([data-state='applied']) > .ui-coupon-field__applied {
@@ -661,9 +698,21 @@
 .ui-checkout-steps li[data-status='done'] .ui-checkout-steps__step {
   color: var(--color-ink);
 }
-.ui-checkout-steps li[data-status='done'] .ui-checkout-steps__step:hover .ui-checkout-steps__label {
+.ui-checkout-steps
+  li[data-status='done']
+  .ui-checkout-steps__step:hover:where(:active)
+  .ui-checkout-steps__label {
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+@media (hover: hover) {
+  .ui-checkout-steps
+    li[data-status='done']
+    .ui-checkout-steps__step:hover
+    .ui-checkout-steps__label {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
 .ui-checkout-steps li[data-status='current'] .ui-checkout-steps__step {
   color: var(--color-ink);
@@ -853,7 +902,13 @@
   width: 1rem;
   height: 1rem;
 }
-.ui-order-confirmation__no button:hover {
+.ui-order-confirmation__no button:hover:where(:active) {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-order-confirmation__no button:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }

@@ -12,7 +12,13 @@
   background: var(--color-press);
   font-weight: 600;
 }
-.ui-state-selected[aria-pressed='true']:hover,
-.ui-state-selected[data-state='selected']:hover {
+.ui-state-selected[aria-pressed='true']:hover:where(:active),
+.ui-state-selected[data-state='selected']:hover:where(:active) {
   background: var(--color-press);
+}
+@media (hover: hover) {
+  .ui-state-selected[aria-pressed='true']:hover,
+  .ui-state-selected[data-state='selected']:hover {
+    background: var(--color-press);
+  }
 }

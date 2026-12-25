@@ -105,9 +105,15 @@
   text-decoration: none;
   border-radius: 0.125rem;
 }
-.ui-mega-menu__col a:hover {
+.ui-mega-menu__col a:hover:where(:active) {
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+@media (hover: hover) {
+  .ui-mega-menu__col a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
 
 /* ===== dropdown-menu · 드롭다운 메뉴 =====
@@ -162,8 +168,13 @@
   border-radius: var(--radius-s);
   height: 1.5rem;
 }
-.ui-utility-nav a:hover {
+.ui-utility-nav a:hover:where(:active) {
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-utility-nav a:hover {
+    color: var(--color-ink);
+  }
 }
 .ui-utility-nav .ui-icon {
   width: 0.875rem;
@@ -224,12 +235,23 @@
   width: 1rem;
   height: 1rem;
 }
-.ui-announcement-bar__close:hover {
+.ui-announcement-bar__close:hover:where(:active) {
   opacity: 1;
   background: var(--color-press);
 }
-.ui-announcement-bar[data-tone='strong'] .ui-announcement-bar__close:hover {
+@media (hover: hover) {
+  .ui-announcement-bar__close:hover {
+    opacity: 1;
+    background: var(--color-press);
+  }
+}
+.ui-announcement-bar[data-tone='strong'] .ui-announcement-bar__close:hover:where(:active) {
   background: transparent;
+}
+@media (hover: hover) {
+  .ui-announcement-bar[data-tone='strong'] .ui-announcement-bar__close:hover {
+    background: transparent;
+  }
 }
 .ui-announcement-bar[data-closed] {
   margin-top: -2.25rem;
@@ -311,9 +333,15 @@
   height: 0.875rem;
   color: var(--color-ink-3);
 }
-.ui-language-switcher__button:hover {
+.ui-language-switcher__button:hover:where(:active) {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-language-switcher__button:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-language-switcher__button:active {
   background: var(--color-press);

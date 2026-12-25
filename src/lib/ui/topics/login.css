@@ -61,10 +61,16 @@
   border-top-width: 0;
   border-radius: 0 0 var(--radius-s) var(--radius-s);
 }
-.ui-login-form[data-density='compact']
-  .ui-login-form__input:is(:hover, :focus, [aria-invalid='true']) {
+.ui-login-form[data-density='compact'] .ui-login-form__input:hover:where(:active),
+.ui-login-form[data-density='compact'] .ui-login-form__input:is(:focus, [aria-invalid='true']) {
   position: relative;
   z-index: 1;
+}
+@media (hover: hover) {
+  .ui-login-form[data-density='compact'] .ui-login-form__input:hover {
+    position: relative;
+    z-index: 1;
+  }
 }
 .ui-login-form[data-density='compact'] .ui-login-form__error {
   position: absolute;
@@ -358,10 +364,15 @@
   width: 1rem;
   height: 1rem;
 }
-.ui-password-field__toggle:hover,
 .ui-password-field__toggle[data-state='hover'] {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-password-field__toggle:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-password-field__toggle:active,
 .ui-password-field__toggle[data-state='pressed'] {
@@ -572,10 +583,16 @@
   text-decoration-color: var(--color-line-control);
   white-space: nowrap;
 }
-.ui-forgot-password-link:hover,
+.ui-forgot-password-link:hover:where(:active),
 .ui-forgot-password-link[data-state='hover'] {
   color: var(--color-ink);
   text-decoration-color: currentColor;
+}
+@media (hover: hover) {
+  .ui-forgot-password-link:hover {
+    color: var(--color-ink);
+    text-decoration-color: currentColor;
+  }
 }
 
 /* ===== terms-consent · 약관 동의 =====
@@ -645,9 +662,15 @@
   width: 1rem;
   height: 1rem;
 }
-.ui-terms-consent__view:hover {
+.ui-terms-consent__view:hover:where(:active) {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-terms-consent__view:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-terms-consent__view:active {
   background: var(--color-press);
@@ -734,9 +757,14 @@ dialog.ui-biometric-prompt.is-closing {
   border: var(--line-strong) solid transparent;
   border-radius: var(--radius-pill);
 }
-.ui-biometric-prompt__sensor:hover,
+.ui-biometric-prompt__sensor:hover:where(:active),
 .ui-biometric-prompt__sensor:active {
   background: var(--color-press);
+}
+@media (hover: hover) {
+  .ui-biometric-prompt__sensor:hover {
+    background: var(--color-press);
+  }
 }
 .ui-biometric-prompt__sensor:focus-visible {
   outline-offset: 0.5rem;

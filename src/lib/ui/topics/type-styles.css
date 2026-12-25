@@ -184,8 +184,13 @@
   margin-left: calc(-1 * var(--space-1));
   border-radius: var(--radius-s);
 }
-.ui-text-decoration li > button:hover {
+.ui-text-decoration li > button:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-text-decoration li > button:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-text-decoration li > button .ui-icon {
   width: 0.75rem;
@@ -242,8 +247,13 @@
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
-.ui-highlight__bit:hover {
+.ui-highlight__bit:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-highlight__bit:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-highlight__bit[aria-pressed='true'] {
   background: var(--_pen);
@@ -298,8 +308,13 @@
   border-radius: var(--radius-s);
   text-align: left;
 }
-.ui-type-hierarchy:hover {
+.ui-type-hierarchy:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-type-hierarchy:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-type-hierarchy > span {
   display: flex;

@@ -257,9 +257,15 @@
   padding: 0 var(--space-2);
   color: var(--color-ink-2);
 }
-.demo-loading-nav__menu button:hover {
+.demo-loading-nav__menu button:hover:where(:active) {
   color: var(--color-ink);
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .demo-loading-nav__menu button:hover {
+    color: var(--color-ink);
+    background: var(--color-hover);
+  }
 }
 .demo-loading-nav__menu button:focus-visible {
   outline-offset: -2px;

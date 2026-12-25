@@ -84,8 +84,13 @@
   cursor: pointer;
   transition: border-color var(--motion-fast);
 }
-.demo-tr:hover {
+.demo-tr:hover:where(:active) {
   border-color: var(--color-ink-3);
+}
+@media (hover: hover) {
+  .demo-tr:hover {
+    border-color: var(--color-ink-3);
+  }
 }
 .demo-tr__again {
   position: absolute;
@@ -98,8 +103,13 @@
   width: 0.75rem;
   height: 0.75rem;
 }
-.demo-tr:hover .demo-tr__again {
+.demo-tr:hover:where(:active) .demo-tr__again {
   color: var(--color-ink-2);
+}
+@media (hover: hover) {
+  .demo-tr:hover .demo-tr__again {
+    color: var(--color-ink-2);
+  }
 }
 /* the viewport and its two screens */
 .demo-tr__vp {

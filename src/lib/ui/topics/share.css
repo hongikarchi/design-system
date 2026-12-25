@@ -95,14 +95,21 @@
   width: 1.25rem;
   height: 1.25rem;
 }
-.ui-share-sheet__target:hover .ui-share-sheet__glyph {
-  background: var(--color-hover);
+@media (hover: hover) {
+  .ui-share-sheet__target:hover .ui-share-sheet__glyph {
+    background: var(--color-hover);
+  }
 }
 .ui-share-sheet__target:active .ui-share-sheet__glyph {
   background: var(--color-press);
 }
-.ui-share-sheet[data-layout='grid'] .ui-share-sheet__target:hover {
+.ui-share-sheet[data-layout='grid'] .ui-share-sheet__target:hover:where(:active) {
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-share-sheet[data-layout='grid'] .ui-share-sheet__target:hover {
+    color: var(--color-ink);
+  }
 }
 
 /* ===== copy-link · 링크 복사 =====
@@ -124,9 +131,14 @@
   border-radius: var(--radius-s);
   transition: border-color var(--motion-fast);
 }
-.ui-copy-link[data-type='field']:hover,
+.ui-copy-link[data-type='field']:hover:where(:active),
 .ui-copy-link[data-type='field'][data-state='hover'] {
   border-color: var(--color-ink-3);
+}
+@media (hover: hover) {
+  .ui-copy-link[data-type='field']:hover {
+    border-color: var(--color-ink-3);
+  }
 }
 .ui-copy-link[data-type='field']:has(.ui-copy-link__url:focus-visible),
 .ui-copy-link[data-type='field'][data-state='focus'] {
@@ -173,8 +185,10 @@
   width: 0.875rem;
   height: 0.875rem;
 }
-.ui-copy-link__button:hover {
-  background: var(--color-press);
+@media (hover: hover) {
+  .ui-copy-link__button:hover {
+    background: var(--color-press);
+  }
 }
 .ui-copy-link__button:active {
   background: color-mix(in srgb, var(--color-press) 80%, var(--color-ink));
@@ -243,8 +257,13 @@ button.ui-qr-code {
   border-radius: var(--radius-s);
   cursor: zoom-in;
 }
-button.ui-qr-code:hover .ui-qr-code__tile {
+button.ui-qr-code:hover:where(:active) .ui-qr-code__tile {
   border-color: var(--color-ink-3);
+}
+@media (hover: hover) {
+  button.ui-qr-code:hover .ui-qr-code__tile {
+    border-color: var(--color-ink-3);
+  }
 }
 
 /* ===== invite-field · 초대 입력 =====
@@ -276,8 +295,13 @@ button.ui-qr-code:hover .ui-qr-code__tile {
   cursor: text;
   transition: border-color var(--motion-fast);
 }
-.ui-invite-field__box:hover {
+.ui-invite-field__box:hover:where(:active) {
   border-color: var(--color-ink-3);
+}
+@media (hover: hover) {
+  .ui-invite-field__box:hover {
+    border-color: var(--color-ink-3);
+  }
 }
 .ui-invite-field__box:has(.ui-invite-field__input:focus-visible),
 .ui-invite-field[data-state='focus'] .ui-invite-field__box {
@@ -365,9 +389,13 @@ button.ui-qr-code:hover .ui-qr-code__tile {
   height: 0.875rem;
   color: var(--color-ink-3);
 }
-.ui-access-level__button:hover,
 .ui-access-level[data-state='hover'] .ui-access-level__button {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-access-level__button:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-access-level__button:active {
   background: var(--color-press);
@@ -446,9 +474,15 @@ button.ui-qr-code:hover .ui-qr-code__tile {
     color var(--motion-fast);
   font-weight: 500;
 }
-.ui-embed-code__copy:hover {
+.ui-embed-code__copy:hover:where(:active) {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-embed-code__copy:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-embed-code__copy:active {
   background: var(--color-press);
@@ -549,9 +583,14 @@ button.ui-qr-code:hover .ui-qr-code__tile {
   box-shadow: 0 0 0 0.125rem var(--_ring);
   cursor: default;
 }
-.ui-collaborator-avatars__item:hover,
+.ui-collaborator-avatars__item:hover:where(:active),
 .ui-collaborator-avatars__item:focus-within {
   z-index: 1;
+}
+@media (hover: hover) {
+  .ui-collaborator-avatars__item:hover {
+    z-index: 1;
+  }
 }
 .ui-collaborator-avatars__more {
   background: var(--color-surface);
@@ -559,8 +598,13 @@ button.ui-qr-code:hover .ui-qr-code__tile {
   cursor: pointer;
   font-variant-numeric: tabular-nums;
 }
-.ui-collaborator-avatars__more:hover {
+.ui-collaborator-avatars__more:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-collaborator-avatars__more:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-collaborator-avatars__more[aria-expanded='true'] {
   background: var(--color-press);

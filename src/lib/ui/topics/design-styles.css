@@ -21,8 +21,13 @@
   border-radius: 3px;
   font-weight: 700;
 }
-.ui-flat-design__btn:hover {
+.ui-flat-design__btn:hover:where(:active) {
   background: #c0392b;
+}
+@media (hover: hover) {
+  .ui-flat-design__btn:hover {
+    background: #c0392b;
+  }
 }
 .ui-flat-design__btn[aria-pressed='true'] {
   background: #27ae60;
