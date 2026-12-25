@@ -1445,13 +1445,13 @@
 }
 .ui-chip[data-state='hover'],
 .ui-status-count[data-state='hover'] {
-  background: var(--color-hover);
+  background: var(--_hover, var(--color-hover));
   color: var(--color-ink);
 }
 @media (hover: hover) {
   .ui-chip:hover,
   .ui-status-count:hover {
-    background: var(--color-hover);
+    background: var(--_hover, var(--color-hover));
     color: var(--color-ink);
   }
 }
@@ -1548,11 +1548,13 @@
   user-select: none;
 }
 /* look quiet, for a dense screen: a row of them is a quiet filter, with no outline and the word at the text's weight,
-   on the quiet fill, so it still reads as something to press (issue #315). :where() lets the grounds of a hovered, a
-   pressed and a chosen one win. */
+   on a faint ground, so it still reads as something to press (issue #315). The ground is a share of the ink, not a
+   grey of its own, so it shows on whatever it stands on: the page, the side column, a card. Under the pointer the
+   share is larger; :where() lets the grounds of a hovered, a pressed and a chosen one win. */
 .ui-status-count:where([data-look='quiet']) {
+  --_hover: color-mix(in srgb, var(--color-ink) 8%, transparent);
   border-color: transparent;
-  background: var(--color-ground-2);
+  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
   font-weight: 400;
 }
 .ui-chip[data-type='add'] {
