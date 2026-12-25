@@ -436,8 +436,13 @@
   white-space: nowrap;
   transition: color var(--motion-fast);
 }
-.ui-active-indicator [role='tab']:is(:hover, :active) {
+.ui-active-indicator [role='tab']:active {
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-active-indicator [role='tab']:hover {
+    color: var(--color-ink);
+  }
 }
 .ui-active-indicator [role='tab']:focus-visible {
   outline-offset: -0.1875rem;
