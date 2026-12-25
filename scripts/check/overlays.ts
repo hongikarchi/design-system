@@ -1239,6 +1239,7 @@ for (const [id, what, still] of [
   await phone.evaluate(`show('${id}')`);
   await settled(phone);
   await phone.evaluate("[...document.querySelectorAll('.ui-app-frame input')].at(-1).focus()");
+  await settled(phone); // WebKit scrolls to the field a frame later
   const now = () =>
     phone.evaluate(
       `(() => { const frame = document.querySelector('.ui-app-frame'); return JSON.stringify(${still}); })()`,
