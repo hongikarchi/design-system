@@ -44,6 +44,13 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
   );
 });
 
+test("a part's behaviour asks for what its topic's script does, and for the page that takes one part", () => {
+  for (const topic of ['form', 'navigation', 'web-nav'])
+    expect(runs(`src/lib/ui/behaviours/${topic}/some-part.ts`)).toEqual(
+      runs(`src/lib/ui/topics/${topic}.ts`, 'src/lib/ui/parts.css'),
+    );
+});
+
 test('a component asks for the checks whose pages hold it', () => {
   expect(runs('src/components/comment-box/CommentBox.tsx')).toEqual([check]);
   expect(runs('src/components/button/Button.tsx')).toEqual([check, ...SCREENS, OVERLAYS, BANNERS]);
