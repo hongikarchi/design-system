@@ -1,8 +1,10 @@
-// The split view's place for banners and the grouped list, used with the keys: each as the React component and as the
-// same markup in a plain page, wired by UI.init.
+// The split view's place for banners, the grouped list, the popover and the colour picker, used with the keys: each as
+// the React component and as the same markup in a plain page, wired by UI.init.
 //   split-view: once every banner in its place is closed, the place takes no room; one shown again brings it back (#386)
 //   grouped-list: going back with Shift+Tab, no row stops under the head that stays, however many lines that has, in the
 //     list's own scroll and in the page's (#389)
+//   popover, color-picker: a control inside pressed with the mouse in a browser that gives it no focus (Safari, played
+//     here in Chrome or Edge), Escape still closes the panel, and only the panel in a modal (#413)
 //   node scripts/check/banner-list.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -10,13 +12,17 @@ import { ROOT, launch } from './edge.ts';
 import { checks } from './wait.ts';
 
 const app = `
+import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import './src/tokens/tokens.css';
 import { AppFrame } from './src/components/app-frame/AppFrame';
 import { Banner } from './src/components/banner/Banner';
+import { ColorPicker } from './src/components/color-picker/ColorPicker';
 import { GroupedList } from './src/components/grouped-list/GroupedList';
+import { Modal } from './src/components/modal/Modal';
+import { Popover, PopoverAnchor } from './src/components/popover/Popover';
 import { SplitPane, SplitView } from './src/components/split-view/SplitView';
 import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/topics';
@@ -30,6 +36,17 @@ const groups = (n) => Array.from({ length: n }, (_, g) => ({ id: 'g' + g, title:
 const list = (scroll, n = 2) => scroll === 'own'
   ? <GroupedList groups={groups(n)} style={{ height: 300, overflow: 'auto' }} />
   : <AppFrame style={{ height: 500 }}><GroupedList groups={groups(n)} scroll="page" /></AppFrame>;
+const inside = <><input aria-label="이름" /><button id="in">안</button></>;
+function Pop() {
+  const [open, setOpen] = useState(false);
+  return <PopoverAnchor><button aria-haspopup="dialog" onClick={() => setOpen(!open)}>열기</button>
+    <Popover open={open} onClose={() => setOpen(false)}>{inside}</Popover></PopoverAnchor>;
+}
+const PlainPop = () => <span className="ui-popover-anchor" data-ui="popover"><button aria-haspopup="dialog">열기</button>
+  <div className="ui-popover ui-float" hidden>{inside}</div></span>;
+const pick = <ColorPicker data-ui="color-picker" label="색" defaultValue="#2F5D8A" />;
+const pressed = (html) => ({ popover: <>{html ? <PlainPop /> : <Pop />}<button id="out">밖</button></>, 'color-picker': pick,
+  'popover, in a modal': <Modal open><Pop /></Modal>, 'color-picker, in a modal': <Modal open>{pick}</Modal> });
 const scenes = {
   one: view(<Note />), 'one pane': view(<Note />, 'one'), two: view(<><Note /><Note type="warn" /></>), words: view('알림'),
   own: list('own'), page: list('page'), more: list('own', 3),
@@ -38,8 +55,8 @@ let root;
 window.show = (name, html, again) => {
   const host = document.querySelector('#app');
   if (!again) { root?.unmount(); root = null; host.innerHTML = ''; }
-  if (!html) return flushSync(() => (root ??= createRoot(host)).render(scenes[name]));
-  host.innerHTML = renderToStaticMarkup(scenes[name])
+  if (!html) return flushSync(() => (root ??= createRoot(host)).render(scenes[name] ?? pressed()[name]));
+  host.innerHTML = renderToStaticMarkup(scenes[name] ?? pressed(true)[name])
     .replaceAll('role="status"', 'role="status" data-ui="banner"')
     .replaceAll('class="ui-grouped-list"', 'class="ui-grouped-list" data-ui="grouped-list"');
   UI.init(host);
@@ -145,6 +162,47 @@ for (const html of [false, true]) {
     await show('more', true);
     await ok((await hidden()) < 0.5, 'grouped-list, React: nor in a group that came later');
   }
+}
+
+/* popover, color-picker: as in Safari, a press gives a control no focus but takes it from where it was */
+await pg.evaluate(`document.addEventListener('mousedown', (e) => {
+  if (!e.target.closest('button, [type=range]')) return;
+  e.preventDefault();
+  document.activeElement.blur();
+  e.target.closest('.ui-modal')?.focus();
+})`);
+const shown = (css: string) => pg.locator(`${css}:visible`).count();
+for (const html of [false, true]) {
+  const how = html ? 'plain page' : 'React';
+  for (const [part, control] of [
+    ['popover', '#in'],
+    ['color-picker', '.ui-color-picker__hue'],
+  ] as const)
+    for (const where of html ? [''] : ['', ', in a modal']) {
+      const what = `${part}${where}, ${how}`;
+      await pg.evaluate(`show('${part}${where}', ${html})`);
+      await pg.locator('[aria-haspopup]').focus();
+      await pg.keyboard.press('Enter');
+      await pg.locator(control).click();
+      await ok(async () => (await shown('.ui-float')) === 1, `${what}: a control in it pressed`);
+      await pg.keyboard.press('Escape');
+      await ok(async () => (await shown('.ui-float')) === 0, `${what}: then Escape closes it`);
+      await ok(
+        () => pg.evaluate("document.activeElement.matches('[aria-haspopup]')"),
+        `${what}: and what opened it has the focus`,
+      );
+      if (where) await ok((await shown('.ui-modal')) === 1, `${what}: the modal stays`);
+    }
+  await pg.evaluate(`show('popover', ${html})`);
+  await pg.locator('[aria-haspopup]').click();
+  await pg.evaluate(
+    "document.querySelector('#in').addEventListener('click', () => document.querySelector('#out').focus())",
+  );
+  await pg.locator('#in').click();
+  await ok(
+    () => pg.evaluate("document.activeElement.id === 'out'"),
+    `popover, ${how}: a control that moves the focus out keeps its say`,
+  );
 }
 
 await b.close();

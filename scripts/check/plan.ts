@@ -163,7 +163,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [/^src\/lib\/ui\/topics\/index\.ts$/, 'all'],
   [/^src\/lib\/ui\/topics\/[a-z-]+\.(css|ts)$/, UI],
   [
-    /^src\/lib\/ui\/(copy|days|fold|git-lanes|login-rules|mention|number-text|pinned-names|react|sticky-head|tabs-row|tree-keys)\.ts$/,
+    /^src\/lib\/ui\/(copy|days|fold|git-lanes|login-rules|mention|number-text|pinned-names|press-focus|react|sticky-head|tabs-row|tree-keys)\.ts$/,
     [...UI, 'open project presses'],
   ],
   [
@@ -183,7 +183,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['overlays: focus, top layer'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/(feedback|layout|list-views|navigation)\.(css|ts)|(react|sticky-head|tabs-row)\.ts)$/,
+    /^src\/lib\/ui\/(topics\/((feedback|form|layout|list-views|navigation)\.(css|ts)|(basics|indicators)\.css)|(press-focus|react|sticky-head|tabs-row)\.ts)$/,
     ['split view banners, grouped list by keys'],
   ],
 
@@ -199,10 +199,15 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   ],
   [
     /^src\/lib\/ui\/(above-keyboard|dialog-tab)\.ts$/, // the dialogs only
-    ['overlays: focus, top layer', 'catalogue presses 1920', 'open project presses'],
+    [
+      'overlays: focus, top layer',
+      'split view banners, grouped list by keys',
+      'catalogue presses 1920',
+      'open project presses',
+    ],
   ],
   [
-    /^src\/components\/(app-frame|banner|grouped-list|split-view)\//,
+    /^src\/components\/(app-frame|banner|button|color-picker|grouped-list|modal|popover|split-view|value-swatch)\//,
     ['split view banners, grouped list by keys'],
   ],
 

@@ -2763,6 +2763,12 @@
 		if (key === "Delete" && text[at] === ",") return at + 1;
 		return null;
 	}
+	// src/lib/ui/press-focus.ts
+	/** On a click in a panel: the focus goes to the pressed control, unless it is in the panel or was moved elsewhere. */
+	function pressFocus(e) {
+		if (!document.activeElement?.contains(e.currentTarget)) return;
+		e.target.closest("a[href], button, input")?.focus({ preventScroll: true });
+	}
 	// src/lib/ui/topics/form.ts
 	var { icon: icon$30, attrs: attrs$28, esc: esc$11, $: $$29, $$: $$$28, on: on$30 } = UI;
 	var off$1 = (p) => p.state === "disabled" ? " disabled" : "";
@@ -3737,6 +3743,7 @@
 		const btn = $$29(".ui-color-picker__swatch", el), panel = $$29(".ui-color-picker__panel", el), input = $$29(".ui-color-picker__value", el), chip = $$29(".ui-value-swatch", btn), plane = $$29(".ui-color-picker__plane", el), thumb = $$29(".ui-color-picker__thumb", el), hue = $$29(".ui-color-picker__hue", el);
 		if (panel.hasAttribute("data-static")) return;
 		const f = UI.float(btn, panel);
+		on$30(panel, "click", pressFocus);
 		const show = (v) => {
 			input.value = v;
 			chip.style.setProperty("--_v", v);
@@ -6560,6 +6567,7 @@
 			const first = $$26("input, button", panel);
 			if (first) first.focus();
 		} }).toggle);
+		on$27(panel, "click", pressFocus);
 	});
 	UI.part("copy", (el) => {
 		const glyph = el.innerHTML;
