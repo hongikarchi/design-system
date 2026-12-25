@@ -648,7 +648,9 @@ div.tree__sys {
   position: relative;
   min-width: 0;
   overflow: auto;
-  padding: var(--space-3) var(--space-4) var(--space-7);
+  --screen-pad: var(--space-4);
+  --screen-pad-top: var(--space-3);
+  padding: var(--screen-pad-top) var(--screen-pad) var(--space-7);
   background: var(--color-ground-2);
 }
 .sheet[hidden],
@@ -1782,6 +1784,14 @@ html[data-print] .rail {
 .screen {
   container-type: inline-size;
 }
+/* a cell that wraps gets as narrow as its longest word, a path narrower: the heads of a table wider than its frame do
+   not stay in view in the Mac window (Table, `scroll`) */
+.rows tbody td[data-wrap] {
+  min-width: 0;
+}
+.rows:not(.rows--parts) tbody td[data-wrap] {
+  overflow-wrap: break-word;
+}
 @container (width < 42rem) {
   .rows {
     grid-template-columns: minmax(0, 1fr);
@@ -1791,7 +1801,6 @@ html[data-print] .rail {
     white-space: normal;
     overflow-wrap: break-word;
   }
-  .rows.rows--values td,
   .rows.rows--figma td:first-child {
     white-space: nowrap;
   }
