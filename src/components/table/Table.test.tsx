@@ -104,3 +104,16 @@ test('a head the table is not sorted by is words, not a button', () => {
     '<th><span class="ui-table__label">파일</span></th>',
   );
 });
+
+test('a cell of long words is marked so that it wraps, only when asked for', () => {
+  const cell = (wrap?: boolean) =>
+    renderToStaticMarkup(
+      <Table>
+        <TableRow>
+          <TableCell wrap={wrap}>긴 의견</TableCell>
+        </TableRow>
+      </Table>,
+    );
+  expect(cell(true)).toContain('<td data-wrap="">긴 의견</td>');
+  expect(cell()).toContain('<td>긴 의견</td>');
+});

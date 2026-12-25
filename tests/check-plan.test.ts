@@ -13,6 +13,7 @@ const check = every[0]!; // npm run check
 const SCREENS = ['catalogue presses 1920', 'open project presses'];
 const OVERLAYS = 'overlays: focus, top layer';
 const BANNERS = 'split view banners, grouped list by keys';
+const DENSE = 'tables and grouped lists on a dense screen';
 const LISTS = 'open lists over a phone keyboard';
 const SERVER = ['a real folder through the server', 'values from code keep the look'];
 const tracked = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0');
@@ -40,6 +41,7 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
       'app frame sticky header 1440, 390',
       OVERLAYS,
       BANNERS,
+      DENSE,
     ]),
   );
 });
@@ -53,7 +55,13 @@ test("a part's behaviour asks for what its topic's script does, and for the page
 
 test('a component asks for the checks whose pages hold it', () => {
   expect(runs('src/components/comment-item/CommentItem.tsx')).toEqual([check]);
-  expect(runs('src/components/button/Button.tsx')).toEqual([check, ...SCREENS, OVERLAYS, BANNERS]);
+  expect(runs('src/components/button/Button.tsx')).toEqual([
+    check,
+    ...SCREENS,
+    OVERLAYS,
+    BANNERS,
+    DENSE,
+  ]);
   expect(runs('src/components/button/Button.test.tsx')).toEqual([check]);
 });
 
@@ -136,6 +144,7 @@ test.each([
   [SCREENS, reach(['src/pages/Catalog.tsx'])],
   [[OVERLAYS], imports(fs.readFileSync('scripts/check/overlays.ts', 'utf8'), '')],
   [[BANNERS], imports(fs.readFileSync('scripts/check/banner-list.ts', 'utf8'), '')],
+  [[DENSE], imports(fs.readFileSync('scripts/check/dense-tables.ts', 'utf8'), '')],
   [[LISTS], imports(fs.readFileSync('scripts/check/open-lists.ts', 'utf8'), '')],
 ])('%s: the parts it shows, and what they are made of, ask for it', (names, shown) => {
   const parts = reach(shown.filter((file) => file.startsWith('src/components/')));

@@ -20,6 +20,7 @@
      stage(p)  the cell sample: the component in a small context, working when pressed */
 import { UI, type Topic, type El, type Props } from '../ui';
 import { clearNames } from '../pinned-names';
+import { wireStickyHead } from '../sticky-head';
 
 const { icon, attrs, pic, $, $$, on } = UI;
 
@@ -447,7 +448,7 @@ export const basics: Topic = {
         '본문 위 요약 상자',
         '테두리 있는 틀',
       ],
-      use: '따로 누르는 줄이나 짧은 글을 테두리 하나로 묶을 때. 상자 자체는 누르지 않는다.',
+      use: '따로 누르는 줄이나 표, 짧은 글을 테두리 하나로 묶을 때. 상자 자체는 누르지 않는다. 표는 상자 안에서 자기 테두리를 내려놓는다.',
       diff: {
         card: '상자는 누르지 않고 안의 것을 누른다. 카드는 전체가 하나의 링크',
         banner: '알림이 아니라 내용을 담는 틀',
@@ -680,6 +681,8 @@ export const basics: Topic = {
         '금액 표의 마지막 합계는 합계 줄로 둔다.',
         '줄을 눌러 그 줄의 것을 열 수 있으면 줄 이름을 링크나 버튼으로 두어 키보드로도 열게 한다.',
         '줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다.',
+        '의견이나 비고처럼 긴 글이 드는 칸은 줄을 바꾸는 칸(data-wrap)으로 둔다. 글이 끝까지 보이고 표가 옆으로 밀리지 않는다. 이름, 날짜, 수처럼 짧은 칸은 한 줄로 둔다.',
+        '화면보다 긴 표는 열 제목이 위에 남게 한다. 화면이 스크롤되면 아래로 스크롤을 화면(scroll=page)으로 두고, 표가 스스로 스크롤되면 틀에 높이를 준다. Safari와 Firefox, 예전 Chrome과 Edge는 옆으로도 밀리는 표의 제목을 화면 위에 남기지 못하니, 그런 표는 틀에 높이를 준다.',
         '휴대폰처럼 좁아 옆으로 밀리는 표는 첫 열(줄 이름)을 고정한다. 옆으로 더 있는 쪽 끝에는 표시가 선다.',
         '고정한 줄 이름이 잘리거나 여러 줄로 접히면 이름 칸을 가장 긴 이름만큼(name-width=longest) 넓힌다. 표 틀의 절반까지만 넓어져 나머지 열을 읽을 자리가 남는다. 이때 표는 너비가 정해진 자리에 둔다. 내용만큼 줄어드는 상자에서는 너비가 없어져 보이지 않는다.',
         '빽빽한 표(density=compact)의 줄에 두는 버튼은 PC에서는 테두리를 지키고 줄보다 낮아 위아래가 닿지 않는다. 휴대폰에서는 테두리 없이 글자와 아이콘만 두고 줄을 44로 높인다.',
@@ -690,6 +693,7 @@ export const basics: Topic = {
         total: ['false', 'true'],
         pin: ['none', 'first'],
         'name-width': ['fixed', 'longest'],
+        scroll: ['own', 'page'],
       },
       labels: {
         regular: '보통',
@@ -700,6 +704,9 @@ export const basics: Topic = {
         'name-width': '이름 칸 너비',
         fixed: '정해진 너비',
         longest: '가장 긴 이름만큼',
+        scroll: '아래로 스크롤',
+        own: '표 틀',
+        page: '화면',
       },
       parts: {
         머리줄: 'header-row',
@@ -712,6 +719,7 @@ export const basics: Topic = {
       slots: { children: 'row', props: ['header-row', 'total-row'] },
       tokens: [
         'color/surface',
+        'color/ground-2',
         'color/hover',
         'color/press',
         'color/selected',
@@ -720,6 +728,7 @@ export const basics: Topic = {
         'color/line',
         'type/body',
         'type/label',
+        'space/1',
         'space/3',
         'size/control-s',
         'size/row',
@@ -728,6 +737,8 @@ export const basics: Topic = {
         'radius/m',
         'line/hair',
         'motion/fast',
+        'screen/pad',
+        'screen/pad-top',
       ],
       wide: true,
       render: (p) =>
@@ -1279,9 +1290,9 @@ UI.part('table-sort', (el) => {
   });
 });
 
-/* table-scroll: the frame says on which sides it has more to scroll to (data-scrolls="start end"), for the cue; it
-   is read again as the frame scrolls and as it or its table changes size. What the keys reach comes out from behind
-   names as wide as the longest */
+/* table-scroll: the frame says on which sides it has more to scroll to (data-scrolls="start end", empty for a
+   table that fits), for the cue and for the heads that stay (scroll=page); it is read again as the frame scrolls and
+   as it or its table changes size. What the keys reach comes out from behind names as wide as the longest */
 UI.part('table-scroll', (el) => {
   const read = () => {
     const more = [
@@ -1290,12 +1301,11 @@ UI.part('table-scroll', (el) => {
     ]
       .filter(Boolean)
       .join(' ');
-    if (more) {
-      if (el.dataset.scrolls !== more) el.dataset.scrolls = more;
-    } else delete el.dataset.scrolls;
+    if (el.dataset.scrolls !== more) el.dataset.scrolls = more;
   };
   on(el, 'scroll', read, { passive: true });
   on(el, 'focusin', (e) => clearNames(el, e.target));
+  wireStickyHead($('thead', el));
   if (typeof ResizeObserver !== 'undefined') {
     const seen = new ResizeObserver(read);
     seen.observe(el);

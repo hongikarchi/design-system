@@ -12,6 +12,7 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import { clearNames } from '../../lib/ui/pinned-names';
 import { cx, dataProps } from '../../lib/ui/react';
+import { wireStickyHead } from '../../lib/ui/sticky-head';
 
 /** 테이블 (Table): values to compare across and down, in a frame that scrolls. Its header row is TableHeads, its rows
     TableRows of TableCells, and a table of amounts may end in a total row. Registry: `table` in
@@ -19,7 +20,8 @@ import { cx, dataProps } from '../../lib/ui/react';
     PopoverAnchor: both open in the top layer, so the frame does not cut them, and close when the frame scrolls.
     On a frame too narrow for it the table scrolls sideways: the frame marks the sides it has more on (data-scrolls,
     worked out as it scrolls and changes size) and shows a cue there, and `pin="first"` keeps the rows' names in
-    sight. */
+    sight. The column heads stay in sight past long rows: where the page scrolls and not the frame, say so with
+    `scroll="page"`. */
 export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
   density?: 'regular' | 'compact';
   /** A shown state of a row, for pictures; a live row is selected with TableRow's `selected`. */
@@ -33,6 +35,12 @@ export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
       name, up to half the frame, so the rest keeps the other half; the frame then takes its width from what it stands
       in, never from the table. */
   nameWidth?: 'fixed' | 'longest';
+  /** What scrolls down past the rows; the column heads stay at its top. `own`: the frame, in the height the caller gives
+      it. `page`: the screen or pane the table stands in, up to its top edge or the sticky header there
+      (`--screen-pad-top`); not for a table with a height and a scroll of its own. A table wider than its frame still
+      scrolls sideways, but its heads then stay only where a browser can scroll one side alone, which Safari, Firefox
+      and older Chrome and Edge cannot: where that matters, give it a height and `own`. */
+  scroll?: 'own' | 'page';
   /** The cells of the header row: TableHeads. */
   headerRow?: ReactNode;
   /** The cells of the total row, drawn as the table's tfoot under a line, its figures bold: first a TableCell with
@@ -50,6 +58,7 @@ export function Table({
   total,
   pin = 'none',
   nameWidth = 'fixed',
+  scroll = 'own',
   headerRow,
   totalRow,
   children,
@@ -58,7 +67,7 @@ export function Table({
 }: TableProps) {
   const footed = total ?? (totalRow != null ? 'true' : 'false');
   const frame = useRef<HTMLDivElement>(null);
-  const [more, setMore] = useState('');
+  const [more, setMore] = useState<string>();
   useEffect(() => {
     const el = frame.current;
     if (!el) return;
@@ -86,16 +95,16 @@ export function Table({
       ref={frame}
       className={cx('ui-table-wrap', className)}
       {...(pin === 'first' ? { 'data-pin': 'first' } : {})}
-      {...(more ? { 'data-scrolls': more } : {})}
+      data-scrolls={more}
       onFocus={(e) => clearNames(e.currentTarget, e.target)}
     >
       <table
         className="ui-table"
-        {...dataProps({ density, state, total: footed, pin, 'name-width': nameWidth })}
+        {...dataProps({ density, state, total: footed, pin, 'name-width': nameWidth, scroll })}
         {...rest}
       >
         {headerRow != null && (
-          <thead>
+          <thead ref={wireStickyHead}>
             <tr>{headerRow}</tr>
           </thead>
         )}
@@ -186,13 +195,21 @@ export interface TableCellProps extends TdHTMLAttributes<HTMLTableCellElement> {
       Where the row opens its thing, give the name as a link or a `<button type="button">`: it is drawn as the name
       and is what a keyboard reaches. */
   header?: boolean;
+  /** Long words (a note, a reason) go on to the next line and the row grows with them, so they do not push the table
+      out of its frame. Without it a cell is one line. Not for the row's name (`header`). */
+  wrap?: boolean;
   children?: ReactNode;
 }
 
-export function TableCell({ num, header, children, ...rest }: TableCellProps) {
+export function TableCell({ num, header, wrap, children, ...rest }: TableCellProps) {
   const Cell = header ? 'th' : 'td';
   return (
-    <Cell {...(header ? { scope: 'row' } : {})} {...(num ? { 'data-type': 'num' } : {})} {...rest}>
+    <Cell
+      {...(header ? { scope: 'row' } : {})}
+      {...(num ? { 'data-type': 'num' } : {})}
+      {...(wrap ? { 'data-wrap': '' } : {})}
+      {...rest}
+    >
       {children}
     </Cell>
   );

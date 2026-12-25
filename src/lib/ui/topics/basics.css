@@ -356,11 +356,11 @@
 /* ===== box · 상자 =====
    Figma: Basics / Box   Content=Rows|Text  Ground=Surface|Quiet
    A hairline box at the card's radius that holds things and is not pressed itself: rows a person presses one by one (a
-   list, the settings of a thing), or a short text (a conclusion over a screen). It fills the width it stands in and
-   clips nothing, so a row's menu may hang out of it. A head (a title at weight 600 and one action at its end) and a
-   foot are drawn only when given, parted from the content by a hairline. Rows keep a small even margin to the edge
-   and have a hairline between them; a text has the card's margin. Quiet: on the quiet ground, for what stands back
-   from the page. */
+   list, the settings of a thing), a table, or a short text (a conclusion over a screen). It fills the width it stands
+   in and clips nothing, so a row's menu may hang out of it. A head (a title at weight 600 and one action at its end)
+   and a foot are drawn only when given, parted from the content by a hairline. Rows and a table keep a small even
+   margin to the edge, and rows have a hairline between them; a text has the card's margin. Quiet: on the quiet
+   ground, for what stands back from the page. */
 .ui-box {
   display: flex;
   flex-direction: column;
@@ -937,7 +937,7 @@
 
 /* ===== table · 테이블 =====
    Figma: Basics / Table   Density=Regular|Compact  State=Default|Hover|Selected (of the second row)  Total=False|True
-   Pin=None|First  Name width=Fixed|Longest (of the pinned column)
+   Pin=None|First  Name width=Fixed|Longest (of the pinned column)  Scroll=Own|Page
    Rows a row high parted by hairlines, no filled band behind the head. The head is weight 500
    in the quiet ink; the column the table is sorted by is in ink and shows its chevron, the others show one only under
    the pointer or the keys. A row under the pointer takes half the hover ground, the selected row the selected
@@ -945,8 +945,10 @@
    name is what is pressed: a link or a button inside the row header, drawn as the name itself (underlined under the
    pointer), so the row is reached and opened from the keyboard.
    Numbers are right-aligned in tabular figures of the text face (a code in a cell carries .ui-mono). The table
-   scrolls inside its own frame. The total row is the table's tfoot, its name a row header (th scope="row"), so it is
-   read as the total: weight 500 on a quiet ground under a hairline.
+   scrolls inside its own frame, and the heads stay at its top while the rows go under them. With Scroll=Page the page
+   scrolls past the table: the heads stay at the page's top, under a sticky header (--screen-pad-top). The total row
+   is the table's tfoot, its name a row header (th scope="row"), so it is read as the total: weight 500 on a quiet
+   ground under the hairline of the last row.
    On a frame too narrow for it (a phone) the table scrolls sideways. Pinned (Pin=First), its first column, the rows'
    names, stays while the rest scroll under it, held to 7.5rem (a longer name ends in an ellipsis), on the surface so
    nothing shows through, and a line parts it from what is under it. Name width=Longest lets it take the width of the
@@ -954,7 +956,8 @@
    it has more to scroll to (data-scrolls="start end", set by its script as it scrolls and changes size), and each such
    edge shows a strip with a chevron over the table's end (Part: more cue); a pinned table (its frame says so too) shows
    no start strip, its line is the cue there. The strips stand in the frame's one grid cell with the table, held at the
-   edge with sticky. The frame is a surface, so the strips and the pinned cells match the rows on any ground. */
+   edge with sticky. The frame is a surface, so the strips and the pinned cells match the rows on any ground. In a box
+   it has no edge of its own, and in a quiet one the box's ground. */
 .ui-table-wrap,
 .ui-table {
   --_row: var(--size-row);
@@ -965,6 +968,11 @@
   --_row: var(--size-control-s);
 }
 .ui-table-wrap {
+  /* its own, whatever a part around it calls by these names; the head's height until its script has read it
+     (sticky-head.ts) */
+  --_top: 0px;
+  --_ground: var(--color-surface);
+  --_sticky-head: calc(var(--_row) + var(--line-hair));
   /* what is placed inside (a head only a screen reader gets, .ui-vh) is held by the frame: it scrolls with the
      table and is cut with it, and does not widen the page */
   position: relative;
@@ -973,10 +981,31 @@
   grid-template-columns: minmax(max-content, 1fr);
   width: 100%;
   overflow: auto;
-  scroll-padding-inline: 1rem; /* a control brought into view by focus clears the strips */
-  background: var(--color-surface);
+  /* a control brought into view by focus clears the head, its ring too, and the strips */
+  scroll-padding: calc(var(--_sticky-head) + var(--space-1)) 1rem 0;
+  background: var(--_ground);
   border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-m);
+}
+/* in a box the box's own line is the edge */
+.ui-box__content > .ui-table-wrap {
+  border: 0;
+}
+.ui-box[data-ground='quiet'] > .ui-box__content > .ui-table-wrap {
+  --_ground: var(--color-ground-2);
+}
+/* Scroll=Page: the frame does not scroll down, so the heads go by the page: a table that fits (its script says so)
+   does not scroll at all, and a wider one scrolls sideways only. Where a browser cannot scroll one side alone (Safari,
+   Firefox, older Chrome and Edge) the wider one scrolls as any other, and its heads go up with it */
+.ui-table-wrap[data-scrolls='']:has(> .ui-table[data-scroll='page']) {
+  overflow: clip;
+  --_top: calc(-1 * var(--screen-pad-top));
+}
+@supports named-feature(single-axis-scroll-container) {
+  .ui-table-wrap:has(> .ui-table[data-scroll='page']) {
+    overflow: auto clip;
+    --_top: calc(-1 * var(--screen-pad-top));
+  }
 }
 .ui-table-wrap > * {
   grid-area: 1 / 1;
@@ -987,7 +1016,7 @@
   position: sticky;
   z-index: 3;
   width: 1rem;
-  background: var(--color-surface);
+  background: var(--_ground);
   font-size: var(--type-label);
   line-height: var(--_row);
   text-align: center;
@@ -1020,7 +1049,8 @@
 }
 .ui-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate; /* the head's line stays with it */
+  border-spacing: 0;
   font-size: var(--type-body);
   font-variant-numeric: tabular-nums;
 }
@@ -1032,6 +1062,18 @@
   color: var(--color-ink-3);
   text-align: left;
   white-space: nowrap;
+}
+.ui-table thead {
+  position: sticky;
+  top: var(--_top);
+  z-index: 2; /* over the pinned names */
+  background: var(--_ground);
+}
+/* going back with Shift+Tab, what takes the focus stops under the head, not behind it, its ring too */
+.ui-table[data-scroll='page'] tbody * {
+  scroll-margin-top: calc(
+    var(--_sticky-head) + var(--space-1) + var(--screen-pad) - var(--screen-pad-top)
+  );
 }
 .ui-table th[aria-sort] {
   color: var(--color-ink);
@@ -1095,14 +1137,36 @@
   border-bottom: var(--line-hair) solid var(--color-line);
   white-space: nowrap;
 }
-.ui-table tbody tr:last-child td {
-  border-bottom: 0;
+/* the frame's edge is the last row's line; the room of its own stays, so its words stand as in the others */
+.ui-table > :last-child > tr:last-child > :is(td, th[scope='row']) {
+  border-bottom-color: transparent;
+}
+@media (forced-colors: active) {
+  .ui-table > :last-child > tr:last-child > :is(td, th[scope='row']) {
+    border-bottom: 0; /* there a line of no colour is drawn too */
+  }
+}
+/* a cell of long words (data-wrap): they go on to the next line, in the width the other columns leave, so the table
+   stays in its frame. Under 14rem, what is seen beside pinned names on a phone, it gets no narrower: the table scrolls
+   sideways then. The row's other cells stand in its middle, as in every row, and a row of one line stays a row high */
+.ui-table-wrap:has([data-wrap]) {
+  grid-template-columns: minmax(min-content, 1fr);
+}
+.ui-table tbody td[data-wrap] {
+  min-width: 14rem;
+  padding-block: calc((var(--_row) - var(--line-hair) - 1.4em) / 2);
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .ui-table [data-type='num'] {
   text-align: right;
 }
 .ui-table th[data-type='num'] button {
   justify-content: flex-end;
+}
+.ui-table th[data-type='num'] button::after {
+  order: -1; /* the mark before the words, which end where the numbers do */
 }
 .ui-table tbody tr {
   transition: background var(--motion-fast);
@@ -1124,9 +1188,6 @@
   padding: 0 var(--space-3);
   font-size: inherit;
   color: var(--color-ink);
-}
-.ui-table tbody tr:last-child th {
-  border-bottom: 0;
 }
 /* the row's name as what opens the row: not the head's sort button, which every other button in a th is */
 .ui-table tbody th[scope='row'] > :is(a, button) {
@@ -1153,8 +1214,6 @@
   height: var(--_row);
   padding: 0 var(--space-3);
   background: var(--_hover);
-  border-top: var(--line-hair) solid var(--color-line);
-  border-bottom: 0;
   font-size: inherit;
   font-weight: 500;
   color: var(--color-ink);
@@ -1197,20 +1256,15 @@
   max-width: 7.5rem;
   overflow: hidden;
   text-overflow: ellipsis;
-  background: none;
+  /* the row's see-through tint over the ground */
+  background: var(--_ground);
+  box-shadow: inset 0 0 0 100vmax var(--_tint, transparent);
+}
+.ui-table[data-pin='first'] > :last-child > tr:last-child > :first-child {
+  border-bottom-color: var(--_tint, transparent); /* the shadow ends at the border */
 }
 .ui-table[data-pin='first'][data-name-width='longest'] :is(th, td):first-child {
   max-width: 50cqi;
-}
-/* its ground stands inside the row lines, not on the cell itself: a line is shared by two rows and is set on whole
-   pixels apart from the cells, so a cell's own ground, which is drawn over the table's lines, covered it wherever the
-   two were rounded to the same pixel. So a cell that wants another ground sets --color-surface on itself */
-.ui-table[data-pin='first'] :is(th, td):first-child::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: var(--color-surface);
 }
 .ui-table[data-pin='first'] thead th:first-child {
   z-index: 2;
@@ -1220,19 +1274,17 @@
   white-space: normal;
   text-align: left;
 }
-/* the row's see-through tint over the surface, drawn as a fill inside the cell */
-.ui-table[data-pin='first'] tbody tr:hover:where(:active) > :first-child::before,
-.ui-table[data-pin='first'] tbody tr[data-state='hover'] > :first-child::before,
-.ui-table[data-pin='first'] tfoot tr > :first-child::before {
-  box-shadow: inset 0 0 0 100vmax var(--_hover);
+.ui-table[data-pin='first']
+  :is(tbody tr:hover:where(:active), tbody tr[data-state='hover'], tfoot tr) {
+  --_tint: var(--_hover);
 }
 @media (hover: hover) {
-  .ui-table[data-pin='first'] tbody tr:hover > :first-child::before {
-    box-shadow: inset 0 0 0 100vmax var(--_hover);
+  .ui-table[data-pin='first'] tbody tr:hover {
+    --_tint: var(--_hover);
   }
 }
-.ui-table[data-pin='first'] tr[data-state='selected'] > :first-child::before {
-  box-shadow: inset 0 0 0 100vmax var(--color-selected);
+.ui-table[data-pin='first'] tr[data-state='selected'] {
+  --_tint: var(--color-selected);
 }
 .ui-table-wrap[data-scrolls~='start'] .ui-table[data-pin='first'] :is(th, td):first-child::after {
   content: '';

@@ -12,18 +12,20 @@ export interface GroupedListRow {
   icon?: ReactNode;
   meta?: ReactNode;
   /** The value at the row's end, after the title and its meta (an amount, a size): right-aligned in tabular figures
-      (ui-tabular), so the values of stacked rows line up. Kept out of the meta, which is for a time or a note. In a
-      `plain` list the values line up when every row ends with the same kind of `action`. An empty string is no value. */
+      (ui-tabular), so the values of stacked rows line up. Kept out of the meta, which is for a time or a note. An empty
+      string is no value. */
   value?: ReactNode;
   /** Where the row goes. In a `button` list the row is then a link (<a>) and not a button; in a `plain` list the
       title is the link. */
   href?: string;
-  /** In a `plain` list: what is pressed at the row's end, a button part (an icon-only or a text ghost `Button` of size
-      `s`, a `Kebab`). */
+  /** In a `plain` list: what is pressed at the row's end, a button part of size `s` (an icon-only or a text ghost
+      `Button`, a `Kebab`, also as what opens a menu). One that is an icon alone may be on some rows only, one to a row:
+      the others keep its room, so the values line up. A button of words is as wide as its words: with values, end every
+      row with the same one. */
   action?: ReactNode;
   /** A mark that is not pressed, last in the row (a `Badge` dot for something new, an icon). Give it words for a screen
-      reader: hidden ones (`ui-vh`) beside it, inside the same node. In a list with values the values line up when every
-      row has one or none has. */
+      reader: hidden ones (`ui-vh`) beside it, inside the same node. It may be on some rows only: the others keep its
+      room (that of a dot or an icon), so the values line up. */
   trailing?: ReactNode;
   /** The row's own data attributes (`'data-id': 'a101'`), written on the row element. */
   [data: `data-${string}`]: string | number | boolean | undefined;

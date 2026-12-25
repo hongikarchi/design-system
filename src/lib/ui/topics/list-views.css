@@ -1079,14 +1079,14 @@
 /* going back with Shift+Tab, what takes the focus stops under what stays above it, not behind: a head under a sticky
    header, what is in a row under the head as well, as high as that is (sticky-head.ts) */
 .ui-grouped-list[data-header='sticky'] .ui-grouped-list__rows * {
-  scroll-margin-top: var(--_group-head, var(--size-control-s));
+  scroll-margin-top: var(--_sticky-head, var(--size-control-s));
 }
 .ui-grouped-list[data-header='sticky'][data-scroll='page'] .ui-grouped-list__head {
   scroll-margin-top: calc(var(--screen-pad) - var(--screen-pad-top));
 }
 .ui-grouped-list[data-header='sticky'][data-scroll='page'] .ui-grouped-list__rows * {
   scroll-margin-top: calc(
-    var(--_group-head, var(--size-control-s)) + var(--screen-pad) - var(--screen-pad-top)
+    var(--_sticky-head, var(--size-control-s)) + var(--screen-pad) - var(--screen-pad-top)
   );
 }
 .ui-grouped-list[data-header='sticky'][data-ground='page'] .ui-grouped-list__group h3 {
@@ -1215,8 +1215,8 @@ button.ui-grouped-list__head:active {
   line-clamp: 2;
 }
 /* the value at a row's end (an amount, a size): right-aligned and in tabular figures (.ui-tabular), as a table's
-   numbers, so the values of stacked rows line up (in a plain list, when the rows end with the same kind of button);
-   in the row's own face and colour. In a one-line row with a value the title takes only its width and the meta
+   numbers, so the values of stacked rows line up, whatever only some rows end with (below); in the row's own face and
+   colour. In a one-line row with a value the title takes only its width and the meta
    follows it, so the meta does not zigzag with the values' widths; the meta is cut before the title is. */
 .ui-grouped-list__value {
   flex: none;
@@ -1249,6 +1249,32 @@ button.ui-grouped-list__head:active {
   display: inline-flex;
   align-items: center;
   color: var(--color-ink-3);
+}
+/* what only some rows end with keeps its room in every row of the list, so the values stand on one edge and the marks
+   on another: a mark (the room of a dot, or of an icon once one row has more than a dot) and a button that is an icon
+   alone, also in the span a menu or a tooltip puts around it. A button of words is as wide as its words: a list with
+   such buttons ends every row with the same one */
+.ui-grouped-list:has(.ui-grouped-list__trailing) {
+  --_mark: 0.5rem;
+  --_no-mark: calc(0.625rem + var(--_mark));
+}
+.ui-grouped-list:has(.ui-grouped-list__trailing > :not([data-type='dot'], .ui-vh)) {
+  --_mark: var(--size-icon);
+}
+.ui-grouped-list:has(
+    :is(.ui-grouped-list__action, .ui-grouped-list__action > span)
+      > :is(.ui-kebab, [data-icon='only'])
+  )
+  .ui-grouped-list__row:not(:has(> .ui-grouped-list__action)) {
+  --_no-action: calc(0.625rem + var(--size-control-s) - var(--space-1));
+}
+.ui-grouped-list__row:not(:has(> .ui-grouped-list__trailing)) {
+  padding-right: calc(var(--space-3) + var(--_no-mark, 0rem) + var(--_no-action, 0rem));
+}
+.ui-grouped-list__trailing {
+  justify-content: center;
+  min-width: var(--_mark);
+  margin-left: var(--_no-action, 0rem);
 }
 .ui-grouped-list__row:hover:where(:active) {
   background: var(--color-hover);

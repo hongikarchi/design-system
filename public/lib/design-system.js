@@ -926,6 +926,15 @@
 		if (start < 0) frame.scrollLeft += start;
 		else if (end > 0) frame.scrollLeft += Math.min(start, end);
 	}
+	// src/lib/ui/sticky-head.ts
+	/** Watches one head (the group's h3, the table's thead); what it returns lets go of it. Written as a React ref, which
+	may be given null. */
+	function wireStickyHead(head) {
+		if (!head || typeof ResizeObserver === "undefined") return () => {};
+		const sized = new ResizeObserver(([now]) => head.closest(".ui-grouped-list__group, .ui-table-wrap")?.style.setProperty("--_sticky-head", `${now.contentRect.height}px`));
+		sized.observe(head);
+		return () => sized.disconnect();
+	}
 	// src/lib/ui/topics/basics.ts
 	var { icon: icon$31, attrs: attrs$29, pic: pic$10, $: $$31, $$: $$$30, on: on$32 } = UI;
 	var button = (p = {}) => {
@@ -1443,7 +1452,7 @@
 					"본문 위 요약 상자",
 					"테두리 있는 틀"
 				],
-				use: "따로 누르는 줄이나 짧은 글을 테두리 하나로 묶을 때. 상자 자체는 누르지 않는다.",
+				use: "따로 누르는 줄이나 표, 짧은 글을 테두리 하나로 묶을 때. 상자 자체는 누르지 않는다. 표는 상자 안에서 자기 테두리를 내려놓는다.",
 				diff: {
 					card: "상자는 누르지 않고 안의 것을 누른다. 카드는 전체가 하나의 링크",
 					banner: "알림이 아니라 내용을 담는 틀",
@@ -1769,6 +1778,8 @@
 					"금액 표의 마지막 합계는 합계 줄로 둔다.",
 					"줄을 눌러 그 줄의 것을 열 수 있으면 줄 이름을 링크나 버튼으로 두어 키보드로도 열게 한다.",
 					"줄마다의 메뉴는 맨 위 층에 띄워 표 틀에 잘리지 않게 한다.",
+					"의견이나 비고처럼 긴 글이 드는 칸은 줄을 바꾸는 칸(data-wrap)으로 둔다. 글이 끝까지 보이고 표가 옆으로 밀리지 않는다. 이름, 날짜, 수처럼 짧은 칸은 한 줄로 둔다.",
+					"화면보다 긴 표는 열 제목이 위에 남게 한다. 화면이 스크롤되면 아래로 스크롤을 화면(scroll=page)으로 두고, 표가 스스로 스크롤되면 틀에 높이를 준다. Safari와 Firefox, 예전 Chrome과 Edge는 옆으로도 밀리는 표의 제목을 화면 위에 남기지 못하니, 그런 표는 틀에 높이를 준다.",
 					"휴대폰처럼 좁아 옆으로 밀리는 표는 첫 열(줄 이름)을 고정한다. 옆으로 더 있는 쪽 끝에는 표시가 선다.",
 					"고정한 줄 이름이 잘리거나 여러 줄로 접히면 이름 칸을 가장 긴 이름만큼(name-width=longest) 넓힌다. 표 틀의 절반까지만 넓어져 나머지 열을 읽을 자리가 남는다. 이때 표는 너비가 정해진 자리에 둔다. 내용만큼 줄어드는 상자에서는 너비가 없어져 보이지 않는다.",
 					"빽빽한 표(density=compact)의 줄에 두는 버튼은 PC에서는 테두리를 지키고 줄보다 낮아 위아래가 닿지 않는다. 휴대폰에서는 테두리 없이 글자와 아이콘만 두고 줄을 44로 높인다."
@@ -1782,7 +1793,8 @@
 					],
 					total: ["false", "true"],
 					pin: ["none", "first"],
-					"name-width": ["fixed", "longest"]
+					"name-width": ["fixed", "longest"],
+					scroll: ["own", "page"]
 				},
 				labels: {
 					regular: "보통",
@@ -1792,7 +1804,10 @@
 					first: "첫 열",
 					"name-width": "이름 칸 너비",
 					fixed: "정해진 너비",
-					longest: "가장 긴 이름만큼"
+					longest: "가장 긴 이름만큼",
+					scroll: "아래로 스크롤",
+					own: "표 틀",
+					page: "화면"
 				},
 				parts: {
 					머리줄: "header-row",
@@ -1808,6 +1823,7 @@
 				},
 				tokens: [
 					"color/surface",
+					"color/ground-2",
 					"color/hover",
 					"color/press",
 					"color/selected",
@@ -1816,6 +1832,7 @@
 					"color/line",
 					"type/body",
 					"type/label",
+					"space/1",
 					"space/3",
 					"size/control-s",
 					"size/row",
@@ -1823,7 +1840,9 @@
 					"radius/s",
 					"radius/m",
 					"line/hair",
-					"motion/fast"
+					"motion/fast",
+					"screen/pad",
+					"screen/pad-top"
 				],
 				wide: true,
 				render: (p) => `<div class="ui-table-wrap"${p.pin === "first" ? " data-pin=\"first\"" : ""} data-ui="table-scroll"><table ${attrs$29("table", p)} data-ui="table-sort"><thead><tr><th><button type="button">항목</button></th><th data-type="num"><button type="button">수량</button></th><th><button type="button">상태</button></th></tr></thead><tbody>${tableRows.map(([a, b, c], i) => `<tr${i === 1 && p.state !== "default" ? ` data-state="${p.state}"` : ""}><td>${a}</td><td data-type="num">${b}</td><td>${c}</td></tr>`).join("")}</tbody>${p.total === "true" ? `<tfoot><tr><th scope="row">합계</th><td data-type="num">${tableRows.reduce((n, r) => n + r[1], 0)}</td><td></td></tr></tfoot>` : ""}</table></div>`,
@@ -2511,12 +2530,11 @@
 	UI.part("table-scroll", (el) => {
 		const read = () => {
 			const more = [el.scrollLeft > 1 ? "start" : "", el.scrollLeft + el.clientWidth < el.scrollWidth - 1 ? "end" : ""].filter(Boolean).join(" ");
-			if (more) {
-				if (el.dataset.scrolls !== more) el.dataset.scrolls = more;
-			} else delete el.dataset.scrolls;
+			if (el.dataset.scrolls !== more) el.dataset.scrolls = more;
 		};
 		on$32(el, "scroll", read, { passive: true });
 		on$32(el, "focusin", (e) => clearNames(el, e.target));
+		wireStickyHead($$31("thead", el));
 		if (typeof ResizeObserver !== "undefined") {
 			const seen = new ResizeObserver(read);
 			seen.observe(el);
@@ -12174,14 +12192,6 @@
 			set(false);
 		});
 	});
-	// src/lib/ui/sticky-head.ts
-	/** Watches one head (the group's h3); what it returns lets go of it. Written as a React ref, which may be given null. */
-	function wireStickyHead(head) {
-		if (!head || typeof ResizeObserver === "undefined") return () => {};
-		const sized = new ResizeObserver(([now]) => head.parentElement?.style.setProperty("--_group-head", `${now.contentRect.height}px`));
-		sized.observe(head);
-		return () => sized.disconnect();
-	}
 	// src/lib/ui/tree-keys.ts
 	var level$3 = (r) => Number(r.getAttribute("aria-level")) || 1;
 	var INITIALS = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -13049,7 +13059,7 @@
 					"접을 까닭이 없는 묶음의 머리는 접지 않는 제목으로 둔다.",
 					"제목이나 곁글이 길거나 폭이 좁으면 곁글을 제목 아래 둘째 줄로 내린다.",
 					"금액이나 크기처럼 줄마다 견줄 값은 곁글에 섞지 않고 줄 끝 값으로 둔다: 오른쪽 맞춤에 숫자 폭이 같다.",
-					"누르지 않는 줄에 값을 두면 줄마다 같은 단추로 끝내야 값의 끝이 맞는다.",
+					"아이콘 단추와 표시는 일부 줄에만 있어도 모든 줄이 그 자리를 비워 두어 값의 끝이 맞는다. 글자 단추는 폭이 글자마다 달라, 값이 있는 목록에서는 줄마다 같은 단추로 끝낸다.",
 					"새 내용이 있다는 점처럼 누르지 않는 표시는 줄의 맨 끝에 둔다.",
 					"줄이 없는 묶음을 남겨 둘 때는 비어 있다는 한 줄을 적는다.",
 					"목록이 놓인 화면이 스크롤되면 스크롤을 화면으로 둔다: Tab이 목록 전체에 멈추지 않는다. 목록이 스스로 스크롤되면 그대로 둔다: 키보드로 스크롤할 자리가 있어야 한다."
@@ -13130,6 +13140,7 @@
 					"space/4",
 					"size/control-s",
 					"size/row",
+					"size/icon",
 					"radius/s",
 					"motion/fast",
 					"screen/pad",
