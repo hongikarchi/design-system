@@ -447,7 +447,7 @@ export const basics: Topic = {
         '본문 위 요약 상자',
         '테두리 있는 틀',
       ],
-      use: '따로 누르는 줄이나 짧은 글을 테두리 하나로 묶을 때. 상자 자체는 누르지 않는다.',
+      use: '따로 누르는 줄이나 표, 짧은 글을 테두리 하나로 묶을 때. 상자 자체는 누르지 않는다. 표는 상자 안에서 자기 테두리를 내려놓는다.',
       diff: {
         card: '상자는 누르지 않고 안의 것을 누른다. 카드는 전체가 하나의 링크',
         banner: '알림이 아니라 내용을 담는 틀',
@@ -720,6 +720,7 @@ export const basics: Topic = {
       slots: { children: 'row', props: ['header-row', 'total-row'] },
       tokens: [
         'color/surface',
+        'color/ground-2',
         'color/hover',
         'color/press',
         'color/selected',

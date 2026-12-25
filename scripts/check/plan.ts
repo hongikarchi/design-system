@@ -229,7 +229,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['split view banners, grouped list by keys'],
   ],
   [
-    /^src\/components\/(badge|button|grouped-list|icon|kebab|table)\//,
+    /^src\/components\/(badge|box|button|grouped-list|icon|kebab|table)\//,
     ['tables and grouped lists on a dense screen'],
   ],
   [

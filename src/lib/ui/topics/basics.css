@@ -356,11 +356,11 @@
 /* ===== box · 상자 =====
    Figma: Basics / Box   Content=Rows|Text  Ground=Surface|Quiet
    A hairline box at the card's radius that holds things and is not pressed itself: rows a person presses one by one (a
-   list, the settings of a thing), or a short text (a conclusion over a screen). It fills the width it stands in and
-   clips nothing, so a row's menu may hang out of it. A head (a title at weight 600 and one action at its end) and a
-   foot are drawn only when given, parted from the content by a hairline. Rows keep a small even margin to the edge
-   and have a hairline between them; a text has the card's margin. Quiet: on the quiet ground, for what stands back
-   from the page. */
+   list, the settings of a thing), a table, or a short text (a conclusion over a screen). It fills the width it stands
+   in and clips nothing, so a row's menu may hang out of it. A head (a title at weight 600 and one action at its end)
+   and a foot are drawn only when given, parted from the content by a hairline. Rows and a table keep a small even
+   margin to the edge, and rows have a hairline between them; a text has the card's margin. Quiet: on the quiet
+   ground, for what stands back from the page. */
 .ui-box {
   display: flex;
   flex-direction: column;
@@ -906,7 +906,8 @@
    it has more to scroll to (data-scrolls="start end", set by its script as it scrolls and changes size), and each such
    edge shows a strip with a chevron over the table's end (Part: more cue); a pinned table (its frame says so too) shows
    no start strip, its line is the cue there. The strips stand in the frame's one grid cell with the table, held at the
-   edge with sticky. The frame is a surface, so the strips and the pinned cells match the rows on any ground. */
+   edge with sticky. The frame is a surface, so the strips and the pinned cells match the rows on any ground. In a box
+   it has no edge of its own, and in a quiet one the box's ground. */
 .ui-table-wrap,
 .ui-table {
   --_row: var(--size-row);
@@ -926,9 +927,16 @@
   width: 100%;
   overflow: auto;
   scroll-padding-inline: 1rem; /* a control brought into view by focus clears the strips */
-  background: var(--color-surface);
+  background: var(--_ground, var(--color-surface));
   border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-m);
+}
+/* in a box the box's own line is the edge */
+.ui-box__content > .ui-table-wrap {
+  border: 0;
+}
+.ui-box[data-ground='quiet'] > .ui-box__content > .ui-table-wrap {
+  --_ground: var(--color-ground-2);
 }
 .ui-table-wrap > * {
   grid-area: 1 / 1;
@@ -939,7 +947,7 @@
   position: sticky;
   z-index: 3;
   width: 1rem;
-  background: var(--color-surface);
+  background: var(--_ground, var(--color-surface));
   font-size: var(--type-label);
   line-height: var(--_row);
   text-align: center;
@@ -1156,13 +1164,13 @@
 }
 /* its ground stands inside the row lines, not on the cell itself: a line is shared by two rows and is set on whole
    pixels apart from the cells, so a cell's own ground, which is drawn over the table's lines, covered it wherever the
-   two were rounded to the same pixel. So a cell that wants another ground sets --color-surface on itself */
+   two were rounded to the same pixel. So a cell that wants another ground sets --_ground on itself */
 .ui-table[data-pin='first'] :is(th, td):first-child::before {
   content: '';
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: var(--color-surface);
+  background: var(--_ground, var(--color-surface));
 }
 .ui-table[data-pin='first'] thead th:first-child {
   z-index: 2;

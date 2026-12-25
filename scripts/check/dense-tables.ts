@@ -4,6 +4,8 @@
 //     changes its width with the order (#485)
 //   grouped list: with a mark, or a button that is an icon, on some rows only, every value ends on one edge and every
 //     mark stands on one; a list with neither keeps no room (#484)
+//   table in a box: the box's line is its only edge, its words start under the box's title, and it stands on the box's
+//     ground, its pinned cells too; out of a box it has its edge (#486)
 //   node scripts/check/dense-tables.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -17,6 +19,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import './src/tokens/tokens.css';
 import './src/lib/ui/topics/feedback.css';
 import { Badge } from './src/components/badge/Badge';
+import { Box } from './src/components/box/Box';
 import { Button } from './src/components/button/Button';
 import { GroupedList } from './src/components/grouped-list/GroupedList';
 import { Icon } from './src/components/icon/Icon';
@@ -36,6 +39,9 @@ const ends = {
 const scenes = {
   ends: ({ end }) => <GroupedList row="plain" groups={[{ id: 'a', title: '오늘', rows: ['1,240', '86', '12,000', '7'].map((value, i) =>
     ({ id: String(i), title: '도면 ' + i, meta: '10:30', value, ...ends[end][i] })) }]} />,
+  boxed: ({ ground }) => <>
+    <Box heading="도면" ground={ground}><Table pin="first" headerRow={<TableHead>항목</TableHead>}><TableRow><TableCell>도면</TableCell></TableRow></Table></Box>
+    <Table headerRow={<TableHead>항목</TableHead>}><TableRow><TableCell>도면</TableCell></TableRow></Table></>,
   numbers: ({ sort }) => <Table headerRow={<><TableHead>항목</TableHead><TableHead num sort={sort}>수량</TableHead><TableHead num plain>면적</TableHead></>}>
     {[['도면', 12, '1,024'], ['사진', 148, '86']].map(([a, b, c]) => <TableRow key={a}><TableCell>{a}</TableCell><TableCell num>{b}</TableCell>
       <TableCell num>{c}</TableCell></TableRow>)}</Table>,
@@ -119,6 +125,22 @@ for (const plain of [false, true]) {
   }
   await show('ends', { end: 'none' });
   await ok((await ends('value')).join() === '12', `grouped list, ${how}: nothing kept for none`);
+
+  /* a table in a box */
+  for (const ground of ['surface', 'quiet']) {
+    await show('boxed', { ground });
+    const box = (await pg.evaluate(`(() => {
+      const [inside, outside] = document.querySelectorAll('.ui-table-wrap'), look = (e, part) => getComputedStyle(e, part);
+      const cell = inside.querySelector('td');
+      return { edges: [inside, outside].map((e) => parseFloat(look(e).borderTopWidth)).join(),
+        off: words(cell).left - words(document.querySelector('.ui-box__title')).left,
+        grounds: new Set([look(document.querySelector('.ui-box')), look(inside), look(cell, '::before')].map((s) => s.backgroundColor)).size };
+    })()`)) as { edges: string; off: number; grounds: number };
+    await ok(
+      box.edges === '0,1' && Math.abs(box.off) < 1 && box.grounds === 1,
+      `table in a ${ground} box, ${how}: one edge, on the title's line and the box's ground ${JSON.stringify(box)}`,
+    );
+  }
 }
 
 await ok(!errs.length, `no script error ${errs.join('; ')}`);
