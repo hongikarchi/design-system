@@ -6209,7 +6209,7 @@
 				}
 				check();
 			});
-			let pressed = false, tap = false;
+			let pressed = false, tap = false, mouse = false;
 			on$28(inp, "focus", () => {
 				inp.select();
 				queueMicrotask(() => inp.selectionEnd || inp.select());
@@ -6217,9 +6217,14 @@
 			on$28(inp, "pointerdown", (e) => {
 				tap = e.pointerType === "touch" && !pressed;
 				pressed = true;
+				mouse = e.pointerType === "mouse";
 			});
-			on$28(inp, "mousedown", () => {
-				if (tap || inp !== document.activeElement) document.addEventListener("mouseup", (up) => up.preventDefault(), { once: true });
+			on$28(inp, "mousedown", (e) => {
+				if (!tap && inp.matches(":focus")) return;
+				if (mouse) {
+					e.preventDefault();
+					inp.focus({ preventScroll: true });
+				} else document.addEventListener("mouseup", (up) => up.preventDefault(), { once: true });
 			});
 			on$28(inp, "blur", () => {
 				pressed = false;
@@ -6230,7 +6235,7 @@
 			});
 		});
 		on$28(box, "click", (e) => {
-			if (e.target === box) y.focus();
+			if (e.target === box && !box.matches(":focus-within")) y.focus();
 		});
 	});
 	UI.part("month-picker", (el) => {
@@ -14876,7 +14881,7 @@
 		const glyph = b.innerHTML, done = icon$18("check") + "<span class=\"ui-copy-link__label\">복사됨</span>";
 		let timer;
 		if (field) {
-			let pressed = false, tap = false;
+			let pressed = false, tap = false, mouse = false;
 			on$18(field, "focus", () => {
 				field.select();
 				queueMicrotask(() => field.selectionEnd || field.select());
@@ -14884,10 +14889,15 @@
 			on$18(field, "pointerdown", (e) => {
 				tap = e.pointerType === "touch" && !pressed;
 				pressed = true;
+				mouse = e.pointerType === "mouse";
 			});
 			on$18(field, "blur", () => pressed = false);
-			on$18(field, "mousedown", () => {
-				if (tap || field !== document.activeElement) document.addEventListener("mouseup", (up) => up.preventDefault(), { once: true });
+			on$18(field, "mousedown", (e) => {
+				if (!tap && field.matches(":focus")) return;
+				if (mouse) {
+					e.preventDefault();
+					field.focus({ preventScroll: true });
+				} else document.addEventListener("mouseup", (up) => up.preventDefault(), { once: true });
 			});
 		}
 		on$18(b, "click", () => {

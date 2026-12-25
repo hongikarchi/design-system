@@ -84,6 +84,7 @@ export function DateField({
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
   const pressed = useRef<HTMLInputElement | null>(null);
   const tap = useRef(false);
+  const mouse = useRef(false);
   const off = state === 'disabled';
   const labelId = useId();
   const set = (seg: Seg, v: string) => {
@@ -163,10 +164,16 @@ export function DateField({
                 // as in Chrome, the first tap on one that had the focus already keeps it selected; the next places the caret
                 tap.current = e.pointerType === 'touch' && pressed.current !== e.currentTarget;
                 pressed.current = e.currentTarget;
+                mouse.current = e.pointerType === 'mouse';
               }}
               onMouseDown={(e) => {
-                // Safari puts the caret where the press was as it ends, which undoes the selection made on focus
-                if (tap.current || e.currentTarget !== document.activeElement)
+                // the selection made on focus is kept: a mouse that moves as it presses would select a part or drag the text away,
+                // and after a finger Safari puts the caret where the press was as it ends
+                if (!tap.current && e.currentTarget.matches(':focus')) return;
+                if (mouse.current) {
+                  e.preventDefault();
+                  e.currentTarget.focus({ preventScroll: true });
+                } else
                   document.addEventListener('mouseup', (up) => up.preventDefault(), { once: true });
               }}
             />

@@ -14,6 +14,9 @@
 //     A panel hidden or taken out without being closed takes no key, and while a syllable is composed nothing closes
 //   the same and the autocomplete, in a shadow root: a press in the open panel leaves it open, one beside it closes it;
 //     with that root in a <dialog> or a popover, Escape in the field beside it closes the panel alone (#479)
+//   date-field, copy-link: the first press on a field selects all of it, also when the mouse moves meanwhile, with the
+//     browser dragging the text (Windows) and without (a Mac, played by holding the drag back), so the digits typed next
+//     go into that box; a second press places the caret, in a shadow root too (#413)
 //   bottom-sheet, drawer: opened inside a split view in a low window, the foot stays inside and only the body scrolls:
 //     the least width of a pane is not their body's least height (#452)
 //   number-field: with no script, the digits stop before a unit of several letters that is given 1em a letter (#431)
@@ -36,6 +39,8 @@ import { AppFrame } from './src/components/app-frame/AppFrame';
 import { Banner } from './src/components/banner/Banner';
 import { BottomSheet } from './src/components/bottom-sheet/BottomSheet';
 import { ColorPicker } from './src/components/color-picker/ColorPicker';
+import { CopyLink } from './src/components/copy-link/CopyLink';
+import { DateField } from './src/components/date-field/DateField';
 import { DateRangePicker } from './src/components/date-range-picker/DateRangePicker';
 import { DropdownMenu, DropdownMenuItem } from './src/components/dropdown-menu/DropdownMenu';
 import { GroupedList } from './src/components/grouped-list/GroupedList';
@@ -110,6 +115,26 @@ window.nested = (part, html, shadow) => {
   flushSync(() => root.render(<><Pop><input id="own" aria-label="이름" onKeyDown={(e) => part === 'field' && e.preventDefault()} />
     <span id="inner">{openers[part]}</span></Pop><input id="next" aria-label="다음" /></>));
 };
+/* the date field and the copy link, on the page or in a shadow root */
+window.fields = (html, shadow) => {
+  put('');
+  const app = document.querySelector('#app');
+  const host = shadow ? app.appendChild(document.createElement('div')).attachShadow({ mode: 'open' }) : app;
+  if (html) {
+    host.innerHTML = UI.items.get('date-field').render({}) + UI.items.get('copy-link').render({});
+    return UI.init(host);
+  }
+  root = createRoot(host);
+  flushSync(() => root.render(<><DateField label="제출일" defaultValue="2026-12-10" /><CopyLink url="https://share.example/a1b2" /></>));
+};
+/* what is selected in the field that has the focus, if it is that one */
+window.chosen = (css) => {
+  let el = document.activeElement;
+  if (el.shadowRoot) el = el.shadowRoot.activeElement;
+  const { selectionStart: from, selectionEnd: to, value } = el;
+  return !el.matches(css) ? 'nothing' : from === to ? 'a caret' : to - from === value.length ? 'all' : 'a part';
+};
+document.addEventListener('dragstart', (e) => window.held && e.preventDefault());
 /* a dialog or a popover of the page that holds a shadow root with one of them in it */
 window.rooted = (part, box, html) => {
   put((box === 'popover' ? plain(box, '<div id="inner"></div>') : '<dialog><div id="inner"></div></dialog>') + '<input id="out" aria-label="밖">');
@@ -561,6 +586,50 @@ await ok(
 );
 await pg.keyboard.press('Escape');
 await ok(async () => (await shown('.ui-mega-menu__panel')) === 0, 'mega-menu: Escape closes it');
+/* a press on a field of the date field or on the copy link, the mouse moving meanwhile (#413) */
+const MONTH = '[data-seg=m]';
+const LINK = '.ui-copy-link__url';
+const drag = async (css: string, dx: number) => {
+  const { x, y, width, height } = (await pg.locator(css).boundingBox())!;
+  const from = x + Math.min(width / 2, 30); // on the text
+  await pg.mouse.move(from, y + height / 2);
+  await pg.mouse.down();
+  if (dx) await pg.mouse.move(from + dx, y + height / 2, { steps: 6 });
+  await pg.mouse.up();
+  await settled(pg);
+};
+const chosen = (css: string) => pg.evaluate<string>(`chosen('${css}')`);
+for (const html of [false, true]) {
+  const how = html ? 'plain page' : 'React';
+  for (const held of [true, false])
+    for (const dx of [0, -6, 6, 30, 60]) {
+      const what = `${how}, a press that moves ${dx}px${held ? ', as on a Mac' : ''}`;
+      await pg.evaluate(`held = ${held}, fields(${html})`);
+      await drag(MONTH, dx);
+      const month = await chosen(MONTH);
+      await ok(month === 'all', `date-field, ${what}: all of the month is selected: ${month}`);
+      await pg.keyboard.type('05');
+      const date = await pg.evaluate<string>(
+        "[...document.querySelectorAll('.ui-date-field input')].map((el) => el.value).join('-')",
+      );
+      await ok(/-05-(?!05)\d\d$/.test(date), `date-field, ${what}: 05 typed is the month: ${date}`);
+      await drag(LINK, dx);
+      const link = await chosen(LINK);
+      await ok(link === 'all', `copy-link, ${what}: all of the address is selected: ${link}`);
+    }
+  for (const shadow of [false, true])
+    for (const css of [MONTH, LINK]) {
+      await pg.evaluate(`fields(${html}, ${shadow})`);
+      await drag(css, 0);
+      await pg.waitForTimeout(600); // no double click, which selects a word
+      await drag(css, 0);
+      const second = await chosen(css);
+      await ok(
+        second === 'a caret',
+        `${css}, ${how}${shadow ? ', in a shadow root' : ''}: a second press places the caret: ${second}`,
+      );
+    }
+}
 await pg.setViewportSize({ width: 900, height: 460 });
 for (const part of ['ui-bottom-sheet', 'ui-drawer']) {
   const m = await pg.evaluate<{ past: number; over: number; body: number }>(`low('${part}')`);

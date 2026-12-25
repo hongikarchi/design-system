@@ -42,6 +42,7 @@ export function CopyLink({
   const field = useRef<HTMLInputElement>(null);
   const pressed = useRef(false);
   const tap = useRef(false);
+  const mouse = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const done = state === 'copied' || copied;
@@ -99,11 +100,16 @@ export function CopyLink({
           // as in Chrome, the first tap on one that had the focus already keeps it selected; the next places the caret
           tap.current = e.pointerType === 'touch' && !pressed.current;
           pressed.current = true;
+          mouse.current = e.pointerType === 'mouse';
         }}
         onMouseDown={(e) => {
-          // Safari puts the caret where the press was as it ends, which undoes the selection made on focus
-          if (tap.current || e.currentTarget !== document.activeElement)
-            document.addEventListener('mouseup', (up) => up.preventDefault(), { once: true });
+          // the selection made on focus is kept: a mouse that moves as it presses would select a part or drag the text away,
+          // and after a finger Safari puts the caret where the press was as it ends
+          if (!tap.current && e.currentTarget.matches(':focus')) return;
+          if (mouse.current) {
+            e.preventDefault();
+            e.currentTarget.focus({ preventScroll: true });
+          } else document.addEventListener('mouseup', (up) => up.preventDefault(), { once: true });
         }}
       />
       <button type="button" className="ui-copy-link__button" onClick={press}>

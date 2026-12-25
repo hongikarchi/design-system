@@ -759,7 +759,8 @@ UI.part('date-field', (el) => {
       check();
     });
     let pressed = false,
-      tap = false;
+      tap = false,
+      mouse = false;
     on(inp, 'focus', () => {
       inp.select();
       /* a dialog that opens on it: Safari puts the caret at the start after this */
@@ -769,11 +770,16 @@ UI.part('date-field', (el) => {
     on(inp, 'pointerdown', (e) => {
       tap = e.pointerType === 'touch' && !pressed;
       pressed = true;
+      mouse = e.pointerType === 'mouse';
     });
-    /* Safari puts the caret where the press was as it ends, which undoes the selection made on focus */
-    on(inp, 'mousedown', () => {
-      if (tap || inp !== document.activeElement)
-        document.addEventListener('mouseup', (up) => up.preventDefault(), { once: true });
+    /* the selection made on focus is kept: a mouse that moves as it presses would select a part or drag the text away,
+       and after a finger Safari puts the caret where the press was as it ends */
+    on(inp, 'mousedown', (e) => {
+      if (!tap && inp.matches(':focus')) return;
+      if (mouse) {
+        e.preventDefault();
+        inp.focus({ preventScroll: true });
+      } else document.addEventListener('mouseup', (up) => up.preventDefault(), { once: true });
     });
     on(inp, 'blur', () => {
       pressed = false;
@@ -784,7 +790,7 @@ UI.part('date-field', (el) => {
     });
   });
   on(box, 'click', (e) => {
-    if (e.target === box) y.focus();
+    if (e.target === box && !box.matches(':focus-within')) y.focus(); // not a press that began in a box of it
   });
 });
 

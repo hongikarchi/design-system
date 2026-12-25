@@ -192,7 +192,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['overlays: focus, top layer'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/((feedback|form|layout|list-views|navigation|search)\.(css|ts)|(basics|date|indicators|web-nav)\.css)|(beside-opener|days|press-focus|react|select|sticky-head|tabs-row|uncut-list)\.ts)$/,
+    /^src\/lib\/ui\/(topics\/((date|feedback|form|layout|list-views|navigation|search|share)\.(css|ts)|(basics|indicators|web-nav)\.css)|(beside-opener|days|press-focus|react|select|sticky-head|tabs-row|uncut-list)\.ts)$/,
     ['split view banners, grouped list by keys'],
   ],
   [
@@ -220,7 +220,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ],
   ],
   [
-    /^src\/components\/(app-frame|banner|bottom-sheet|button|color-picker|date-range-picker|dropdown-menu|grouped-list|inline-calendar|modal|popover|select|sort-control|split-view|value-swatch)\//,
+    /^src\/components\/(app-frame|banner|bottom-sheet|button|color-picker|copy-link|date-field|date-range-picker|dropdown-menu|grouped-list|inline-calendar|modal|popover|select|sort-control|split-view|value-swatch)\//,
     ['split view banners, grouped list by keys'],
   ],
   [

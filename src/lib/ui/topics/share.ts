@@ -605,7 +605,8 @@ UI.part('copy-link', (el) => {
   let timer: ReturnType<typeof setTimeout> | undefined;
   if (field) {
     let pressed = false,
-      tap = false;
+      tap = false,
+      mouse = false;
     on(field, 'focus', () => {
       field.select();
       /* a dialog that opens on it: Safari puts the caret at the start after this */
@@ -615,12 +616,17 @@ UI.part('copy-link', (el) => {
     on(field, 'pointerdown', (e) => {
       tap = e.pointerType === 'touch' && !pressed;
       pressed = true;
+      mouse = e.pointerType === 'mouse';
     });
     on(field, 'blur', () => (pressed = false));
-    /* Safari puts the caret where the press was as it ends, which undoes the selection made on focus */
-    on(field, 'mousedown', () => {
-      if (tap || field !== document.activeElement)
-        document.addEventListener('mouseup', (up) => up.preventDefault(), { once: true });
+    /* the selection made on focus is kept: a mouse that moves as it presses would select a part or drag the text away,
+       and after a finger Safari puts the caret where the press was as it ends */
+    on(field, 'mousedown', (e) => {
+      if (!tap && field.matches(':focus')) return;
+      if (mouse) {
+        e.preventDefault();
+        field.focus({ preventScroll: true });
+      } else document.addEventListener('mouseup', (up) => up.preventDefault(), { once: true });
     });
   }
   on(b, 'click', () => {
