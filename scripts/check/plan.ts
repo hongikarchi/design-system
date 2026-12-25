@@ -94,6 +94,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'typed fields 16px under touch', [...NODE, `${CHECK}/touch-fields.ts`]);
   add('ui', 'looks on a phone', [...NODE, `${CHECK}/touch-look.ts`]);
   add('ui', 'a page with a look of its own', [...NODE, `${CHECK}/plain-page.ts`]);
+  add('ui', 'file upload in a form', [...NODE, `${CHECK}/file-upload.ts`]);
   add('drawing', 'drawing marks per property', [...NODE, `${CHECK}/draw-props-probe.ts`]);
   add('drawing', 'drawing preview fits', [...NODE, `${CHECK}/pv-fit-probe.ts`]);
   add(
@@ -225,6 +226,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [
     /^src\/components\/(bottom-sheet|color-picker|date-range-picker|dropdown-menu|inline-calendar|kebab|popover|select|sort-control|value-swatch)\//,
     ['open lists over a phone keyboard'],
+  ],
+  [
+    /^src\/(lib\/ui\/(dropped-files|topics\/form)\.ts$|components\/file-upload\/)/,
+    ['file upload in a form'],
   ],
 
   // the drawing system; the templates show drawings

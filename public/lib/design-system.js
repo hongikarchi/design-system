@@ -2989,6 +2989,24 @@
 			el.dataset.checked = String(input.checked);
 		});
 	}
+	// src/lib/ui/dropped-files.ts
+	/** A list made of these files; null in a browser that makes none (Safari before 14.1). */
+	function fileList(files) {
+		try {
+			const made = new DataTransfer();
+			files.forEach((f) => made.items.add(f));
+			return made.files;
+		} catch {
+			return null;
+		}
+	}
+	/** What a file input takes of a drop, read inside its event: no folder, since a form with one in it cannot be sent, and
+	one file unless `multiple`. Null when that is nothing, or a list this browser cannot make. */
+	function droppedFiles(data, multiple) {
+		const files = [...data.items].filter((item) => item.kind === "file" && !item.webkitGetAsEntry()?.isDirectory).map((item) => item.getAsFile()).slice(0, multiple ? void 0 : 1);
+		if (!files.length) return null;
+		return files.length === data.files.length ? data.files : fileList(files);
+	}
 	// src/lib/ui/behaviours/form/file-upload.ts
 	function wireFileUpload(el) {
 		const off = () => el.dataset.disabled === "true";
@@ -2999,19 +3017,19 @@
 			attributes: true,
 			attributeFilter: ["data-disabled"]
 		});
-		$$32("input", el);
-		const empty = el.innerHTML;
+		const input = $$32("input", el), others = () => [...el.childNodes].filter((n) => n !== input), empty = others();
 		const size = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + "MB" : Math.max(1, Math.round(b / 1024)) + "KB";
-		const show = (files) => {
-			if (!files || !files.length) return;
-			const f = files[0];
-			el.dataset.state = "filled";
-			el.innerHTML = `<span class="ui-file-upload__file">${icon$32("file")}<span>${esc$12(f.name)}${files.length > 1 ? ` 외 ${files.length - 1}개` : ""}</span><i>${size(f.size)}</i><button type="button" aria-label="${esc$12(f.name)} 빼기">${icon$32("close", "s")}</button></span>`;
+		/** Draws what the input holds. */
+		const show = () => {
+			const files = input.files, f = files[0];
+			el.dataset.state = f ? "filled" : "default";
+			input.hidden = !!f;
+			others().forEach((n) => n.remove());
+			if (f) el.insertAdjacentHTML("beforeend", `<span class="ui-file-upload__file">${icon$32("file")}<span>${esc$12(f.name)}${files.length > 1 ? ` 외 ${files.length - 1}개` : ""}</span><i>${size(f.size)}</i><button type="button" aria-label="${esc$12(f.name)} 빼기">${icon$32("close", "s")}</button></span>`);
+			else el.append(...empty);
 			sync();
 		};
-		on$33(el, "change", (e) => {
-			if (e.target.type === "file" && !off()) show(e.target.files);
-		});
+		on$33(el, "change", show);
 		on$33(el, "dragover", (e) => {
 			e.preventDefault();
 			if (off()) {
@@ -3026,8 +3044,10 @@
 		on$33(el, "drop", (e) => {
 			e.preventDefault();
 			if (off()) return;
-			el.dataset.state = "default";
-			show(e.dataTransfer.files);
+			const files = droppedFiles(e.dataTransfer, input.multiple);
+			if (!files) return show();
+			input.files = files;
+			input.dispatchEvent(new Event("change", { bubbles: true }));
 		});
 		on$33(el, "click", (e) => {
 			if (!e.target.closest(".ui-file-upload__file button")) {
@@ -3036,10 +3056,11 @@
 			}
 			e.preventDefault();
 			if (off()) return;
-			el.innerHTML = empty;
-			el.dataset.state = "default";
-			sync();
+			input.value = "";
+			show();
 		});
+		if (input.form) on$33(input.form, "reset", () => setTimeout(show));
+		input.autocomplete = "off";
 	}
 	// src/lib/ui/number-text.ts
 	/** The whole part of `s` grouped by threes, the point and what follows it left as they are: `12480.25` is
@@ -3213,12 +3234,21 @@
 		set(+input.value);
 	}
 	// src/lib/ui/behaviours/form/slider.ts
+	/** Where the number stands in the words beside the input: the one that is its value, the thousands set apart or not
+	(`1:100`, `1 200 kg`), or else the first; at the end where there is none. */
+	function place$2(words, value) {
+		const digits = value.replace("-", "[-−]").replace(".", "[.,]").replace(/\B(?=(\d{3})+\b)/g, "[\\s.,]?");
+		const at = new RegExp(`(^|[^\\d.,])\\+?${digits}([.,]0+)?(?![.,]?\\d)`).exec(words) ?? /[-+−]?\d+(?:[.,]\d+)*|$/.exec(words);
+		return [words.slice(0, at.index) + (at[1] ?? ""), words.slice(at.index + at[0].length)];
+	}
 	function wireSlider(el) {
 		const input = $$32("input", el), out = $$32("output", el);
+		const [before, after] = place$2(out?.textContent ?? "", input.value);
 		const sync = () => {
-			const at = (input.value - input.min) / (input.max - input.min) * 100;
+			const min = Number(input.min), max = input.max === "" ? 100 : Number(input.max);
+			const at = (input.value - min) / (max - min) * 100 || 0;
 			input.style.setProperty("--_at", at + "%");
-			if (out) out.textContent = input.value + "%";
+			if (out) out.textContent = before + input.value + after;
 		};
 		on$33(input, "input", sync);
 		sync();
@@ -3973,7 +4003,7 @@
 					"motion/fast"
 				],
 				wide: true,
-				render: (p) => p.state === "filled" ? `<div ${attrs$28("file-upload", p)}><span class="ui-file-upload__file">${icon$30("file")}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기"${p.disabled === "true" ? " disabled" : ""}>${icon$30("close", "s")}</button></span></div>` : `<label ${attrs$28("file-upload", p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple${p.disabled === "true" ? " disabled" : ""}>${icon$30("upload")}<span class="ui-file-upload__text">끌어다 놓거나 <u>파일 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`
+				render: (p) => p.state === "filled" ? `<div ${attrs$28("file-upload", p)}><input type="file" class="ui-vh" hidden multiple${p.disabled === "true" ? " disabled" : ""}><span class="ui-file-upload__file">${icon$30("file")}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기"${p.disabled === "true" ? " disabled" : ""}>${icon$30("close", "s")}</button></span></div>` : `<label ${attrs$28("file-upload", p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple${p.disabled === "true" ? " disabled" : ""}>${icon$30("upload")}<span class="ui-file-upload__text">끌어다 놓거나 <u>파일 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`
 			},
 			{
 				id: "color-picker",

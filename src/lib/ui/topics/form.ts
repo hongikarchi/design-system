@@ -479,7 +479,7 @@ export const form: Topic = {
       wide: true,
       render: (p) =>
         p.state === 'filled'
-          ? `<div ${attrs('file-upload', p)}><span class="ui-file-upload__file">${icon('file')}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기"${p.disabled === 'true' ? ' disabled' : ''}>${icon('close', 's')}</button></span></div>`
+          ? `<div ${attrs('file-upload', p)}><input type="file" class="ui-vh" hidden multiple${p.disabled === 'true' ? ' disabled' : ''}><span class="ui-file-upload__file">${icon('file')}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기"${p.disabled === 'true' ? ' disabled' : ''}>${icon('close', 's')}</button></span></div>`
           : `<label ${attrs('file-upload', p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple${p.disabled === 'true' ? ' disabled' : ''}>${icon('upload')}<span class="ui-file-upload__text">끌어다 놓거나 <u>파일 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`,
     },
     {

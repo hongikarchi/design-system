@@ -23,7 +23,7 @@ test.each([
   ['behaviours/form/slider', 'wireSlider', ['dom']],
   ['behaviours/form/number-stepper', 'wireNumberStepper', ['dom']],
   ['behaviours/form/number-field', 'wireNumberField', ['dom', 'icons', 'number-text']],
-  ['behaviours/form/file-upload', 'wireFileUpload', ['dom', 'icons']],
+  ['behaviours/form/file-upload', 'wireFileUpload', ['dom', 'dropped-files', 'icons']],
 ])('%s.ts gives %s and stands on few files', async (name, given, others) => {
   const files = new Set([name]); // the loop goes on over what it adds
   for (const file of files)

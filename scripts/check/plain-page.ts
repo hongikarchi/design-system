@@ -67,6 +67,24 @@ const WIRED = {
 const FIELDS = `<div class="ui-page" style="width: 320px">${Object.keys(WIRED)
   .map((file) => markup(path.basename(file)))
   .join('\n')}</div>`;
+/* sliders of other units and ranges: the input's attributes, what the page wrote beside it, and what is to be seen: the
+   words and how far the track is filled (#475) */
+const SLIDERS = [
+  ['min="0" max="400" value="200"', '200 m²', '200 m²', '50%'],
+  ['min="0" max="5000" value="1200" step="100"', '₩1,200', '₩1200', '24%'],
+  ['min="0" max="5000" value="1200" step="100"', '1 200 kg', '1200 kg', '24%'],
+  ['min="0" max="1000" value="100"', '1:100', '1:100', '10%'],
+  ['value="40"', 'm2 40', 'm2 40', '40%'],
+  ['value="40"', '약 39.6%', '약 40%', '40%'],
+  ['min="-100" max="0" value="-25"', '-25°', '-25°', '75%'],
+  ['value="40"', '40', '40', '40%'],
+  ['value="40"', '', '40', '40%'],
+  ['min="5" max="5" value="5"', '5개', '5개', '0%'],
+] as const;
+const UNITS = `<div id="units">${SLIDERS.map(
+  ([range, words]) =>
+    `<div class="ui-slider"><input type="range" ${range} aria-label="크기"><output>${words}</output></div>`,
+).join('')}</div>`;
 
 /** Every computed style of the elements a selector finds, and their boxes, each with the element's name. */
 const STYLES = `(of) => [...document.querySelectorAll(of)].flatMap((el) => {
@@ -150,7 +168,7 @@ await Promise.all(
 const page = await browser.newPage();
 const errors: string[] = [];
 page.on('pageerror', (e) => errors.push(e.message));
-await page.setContent(html(PARTS + TAKEN, OWN + TAKES + FIELDS));
+await page.setContent(html(PARTS + TAKEN, OWN + TAKES + FIELDS + UNITS));
 await page.addScriptTag({ content: js.outputFiles[0]!.text });
 const button = page.locator('.ui-select__button');
 const list = page.locator('.ui-select [role=listbox]');
@@ -199,11 +217,26 @@ await ok(
   'checkbox: a press ticks it',
 );
 
-const slider = page.locator('.ui-slider');
+const slider = page.locator('.ui-page .ui-slider');
 await slider.locator('input').press('ArrowRight');
 await ok(
   async () => (await slider.locator('output').innerText()) === '41%',
   'slider: Right moves it by one, and the value beside it follows',
+);
+for (const [i, [range, words, shown, filled]] of SLIDERS.entries()) {
+  const at = page.locator('#units .ui-slider').nth(i);
+  const track = (await at.locator('input').getAttribute('style')) ?? '';
+  const seen = [await at.locator('output').innerText(), track.replace(/^--_at: |;$/g, '')];
+  await ok(
+    String(seen) === String([shown, filled]),
+    `slider: ${range}, "${words}" beside it: "${shown}", filled to ${filled} (${seen})`,
+  );
+}
+const area = page.locator('#units .ui-slider').first();
+await area.locator('input').press('ArrowRight');
+await ok(
+  async () => (await area.locator('output').innerText()) === '201 m²',
+  'slider: moved, the unit beside it stays',
 );
 
 const stepper = page.locator('.ui-number-stepper');
