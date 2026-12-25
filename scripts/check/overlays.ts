@@ -53,7 +53,8 @@ function Sheet({ id, topLayer, faded, style }) {
     </BottomSheet>
   </div>;
 }
-/* a list longer than the screen, whose first options go away and turn disabled as they are pressed */
+/* a list longer than the screen, whose first options go away, turn disabled, or are hidden or barred by what holds them
+   as they are pressed */
 function Changing() {
   const [open, setOpen] = useState(false);
   const [did, setDid] = useState('');
@@ -62,6 +63,8 @@ function Changing() {
     <BottomSheet open={open} onClose={() => setOpen(false)} title="파일">
       {did !== 'goes' && <BottomSheetOption id="goes" onClick={() => setDid('goes')}>빼기</BottomSheetOption>}
       <BottomSheetOption id="stops" disabled={did === 'stops'} onClick={() => setDid('stops')}>저장</BottomSheetOption>
+      <div hidden={did === 'hides'}><BottomSheetOption id="hides" onClick={() => setDid('hides')}>다음</BottomSheetOption></div>
+      <fieldset disabled={did === 'bars'}><BottomSheetOption id="bars" onClick={() => setDid('bars')}>보내기</BottomSheetOption></fieldset>
       {Array.from({ length: 40 }, (_, i) => <BottomSheetOption key={i} className="row">{'줄 ' + i}</BottomSheetOption>)}
     </BottomSheet>
   </>;
@@ -278,6 +281,15 @@ for (const id of ['goes', 'stops']) {
   await ok(gone('.ui-bottom-sheet'), `${id}, as in Safari: also right after the press`);
   await shut();
 }
+/* still in the page, but it can no longer take the focus */
+for (const id of ['hides', 'bars']) {
+  await press('changing');
+  await pg.locator('#' + id).click();
+  await settled(pg);
+  await pg.keyboard.press('Shift+Tab');
+  await ok((await spot()) === 43, `${id}, as in Safari: Shift+Tab right after goes to the last`);
+  await shut();
+}
 await press('changing');
 const cutRow = await pg.evaluate<{ x: number; y: number }>(`(() => {
   const sheet = document.querySelector('.ui-bottom-sheet'), top = sheet.getBoundingClientRect().top;
@@ -295,7 +307,7 @@ await ok(
   'a row half out of view, as in Safari: its press moves no list',
 );
 await pg.keyboard.press('Tab');
-await ok((await spot()) === 12, 'a row half out of view, as in Safari: Tab goes on from it');
+await ok((await spot()) === 14, 'a row half out of view, as in Safari: Tab goes on from it');
 await pg.keyboard.press('Escape');
 /* the press is forgotten when the focus goes elsewhere; what a project does to a tabindex stays */
 await press('modal');

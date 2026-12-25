@@ -34,7 +34,9 @@ export function tabGoesRound(
   const box = e.currentTarget;
   const now = document.activeElement;
   // a pressed control that is disabled or gone by now is none of them: from the dialog's start
-  const at = controls.indexOf(((now === box && pressed.get(box)) || now) as HTMLElement);
+  const last = now === box && controls.find((el) => el === pressed.get(box));
+  if (last) last.focus({ preventScroll: true });
+  const at = controls.indexOf(document.activeElement as HTMLElement);
   if (e.shiftKey ? at <= 0 : at === controls.length - 1) {
     e.preventDefault();
     controls.at(e.shiftKey ? -1 : 0)?.focus();
@@ -47,8 +49,6 @@ export function tabGoesRound(
     for (const el of passed)
       if (el.getAttribute('tabindex') === '0') el.removeAttribute('tabindex');
   });
-  if (now !== box) return;
-  controls[at]?.focus({ preventScroll: true });
   if (document.activeElement !== box) return;
   // the focus away and back: Tab goes on from the dialog's start, not from the place last pressed
   const head = box.firstElementChild as HTMLElement;
