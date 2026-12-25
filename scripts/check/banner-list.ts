@@ -22,6 +22,8 @@
 // The figures of a strip of stat tiles stand on one line, whatever the lines of their names and what is under them.
 // A browser's own select, date and time fields with `.ui-input` have a text field's edge, ground and height; a
 // read-only field stays grey.
+// A timeline's entries that are pressed are chosen with a key, in React and in a plain page; its nodes, with an icon or
+// without, stand on one line that runs over each entry to the next, down the page and across it.
 //   node scripts/check/banner-list.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -46,6 +48,7 @@ import { Modal } from './src/components/modal/Modal';
 import { Popover, PopoverAnchor } from './src/components/popover/Popover';
 import { SortControl } from './src/components/sort-control/SortControl';
 import { SplitPane, SplitView } from './src/components/split-view/SplitView';
+import { Timeline } from './src/components/timeline/Timeline';
 import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/topics';
 
@@ -72,6 +75,7 @@ const pressed = (html) => ({ popover: <>{html ? <PlainPop /> : <Pop />}<button i
 const scenes = {
   one: view(<Note />), 'one pane': view(<Note />, 'one'), two: view(<><Note /><Note type="warn" /></>), words: view('알림'),
   own: list('own'), page: list('page'), more: list('own', 3),
+  timeline: <Timeline row="button" defaultSelected="1" items={['올림', '회의', '착수'].map((content) => ({ time: '12.10', content }))} />,
 };
 const openers = { popover: <Pop />, 'color-picker': pick, 'sort-control': <SortControl options={['이름', '날짜']} />,
   'date-range-picker': <DateRangePicker label="기간" today="2026-12-10" /> };
@@ -482,6 +486,42 @@ const wells = await pg.evaluate<string[]>(`(() => {
 await ok(
   wells.slice(1, 4).every((w) => w === wells[0]) && wells[6] !== wells[0],
   `ui-input on a select, a date and a time field is a text field's, a read-only one is not: ${wells.join('; ')}`,
+);
+
+for (const how of ['React', 'a plain page']) {
+  await pg.evaluate(
+    how === 'React'
+      ? `show('timeline')`
+      : `put(UI.items.get('timeline').render({ orientation: 'vertical', row: 'button', 'has-icon': 'true' })); UI.init(document.querySelector('#app'))`,
+  );
+  const current = () =>
+    pg.evaluate<string>(
+      `[...document.querySelectorAll('.ui-timeline__row')].map((r) => r.getAttribute('aria-current') ?? '-').join(' ')`,
+    );
+  const before = await current();
+  await pg.locator('.ui-timeline__row').first().focus();
+  await pg.keyboard.press('Tab');
+  await pg.keyboard.press('Tab');
+  await pg.keyboard.press('Enter');
+  await ok(
+    async () => before === '- true -' && (await current()) === '- - true',
+    `timeline, ${how}: Tab and Enter choose an entry, and only that one`,
+  );
+}
+const nodes = await pg.evaluate<
+  string[]
+>(`['vertical', 'horizontal'].flatMap((orientation) => ['plain', 'button'].map((row) => {
+  put(UI.items.get('timeline').render({ orientation, row, 'has-icon': 'true' }));
+  const across = orientation === 'horizontal', entries = [...document.querySelectorAll('.ui-timeline li')];
+  entries[1].querySelector('.ui-icon').remove();
+  const mids = entries.map((el) => { const r = at(el.querySelector('.ui-timeline__dot')); return across ? r.top + r.bottom : r.left + r.right; });
+  const line = getComputedStyle(entries[1].querySelector('.ui-timeline__row') ?? entries[1], '::before');
+  const long = parseFloat(across ? line.width : line.height), next = across ? at(entries[2]).left - at(entries[1]).left : at(entries[2]).top - at(entries[1]).top;
+  return orientation + ', ' + row + ': ' + (Math.max(...mids) - Math.min(...mids) < 1 ? 'on one line' : mids.join(' ')) + (long > next - 1 ? '' : ', the line stops at ' + long + ' of ' + next);
+}))`);
+await ok(
+  nodes.every((s) => s.endsWith(': on one line')),
+  `timeline, with icons: ${nodes.join('; ')}`,
 );
 
 await b.close();

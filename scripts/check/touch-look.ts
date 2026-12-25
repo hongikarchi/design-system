@@ -30,6 +30,7 @@ const PARTS: [string, string, Record<string, string>?][] = [
   ['grid-view', '.ui-grid-view__tile'],
   ['tree-view', '.ui-tree-view__row'],
   ['grouped-list', '.ui-grouped-list__row'],
+  ['timeline', '.ui-timeline__row', { row: 'button' }],
   ['thumbs-rating', '.ui-thumbs-rating__btn'],
   ['emoji-reactions', '.ui-emoji-reactions__chip'],
   ['nps-scale', '.ui-nps-scale__n'],

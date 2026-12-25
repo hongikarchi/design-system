@@ -10181,11 +10181,12 @@
           "avoid": false,
           "keywords": [
             "세로 선에 점이 이어짐",
+            "선 위 동그라미 속 아이콘",
             "날짜 순으로 쌓인 기록",
             "언제 무엇을 했나",
             "연혁 표"
           ],
-          "use": "일어난 일을 시간 순으로 보일 때.",
+          "use": "일어난 일을 시간 순으로 보일 때. 일의 종류가 여럿이면 점 자리에 아이콘을 두고, 일을 눌러 자세히 볼 수 있으면 누르는 줄로 쓴다.",
           "diff": {
             "step-indicator": "앞으로 할 단계가 아니라 지난 일",
             "list-view": "시간이 줄을 잇는다"
@@ -10196,6 +10197,14 @@
               "Orientation": [
                 "Vertical",
                 "Horizontal"
+              ],
+              "Row": [
+                "Plain",
+                "Button"
+              ],
+              "Has icon": [
+                "False",
+                "True"
               ]
             }
           },
@@ -10205,23 +10214,39 @@
               "data-orientation": [
                 "vertical",
                 "horizontal"
+              ],
+              "data-row": [
+                "plain",
+                "button"
+              ],
+              "data-has-icon": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
-            "orientation": "vertical"
+            "orientation": "vertical",
+            "row": "plain",
+            "has-icon": "false"
           },
           "parts": {
+            "줄": "row",
             "선": "line",
             "점": "dot",
+            "아이콘": "icon",
             "때": "time",
             "내용": "content"
           },
           "slots": {},
           "tokens": [
+            "color/ground",
             "color/surface",
             "color/hover",
+            "color/press",
+            "color/selected",
             "color/ink",
+            "color/ink-2",
             "color/ink-3",
             "color/line",
             "type/body",
@@ -10229,8 +10254,13 @@
             "type/small",
             "space/1",
             "space/2",
+            "space/3",
+            "size/row",
+            "size/hit-touch",
+            "radius/s",
             "radius/pill",
             "line/hair",
+            "motion/fast",
             "motion/slow",
             "motion/ease"
           ]

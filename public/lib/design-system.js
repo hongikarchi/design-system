@@ -12213,20 +12213,35 @@
 		[
 			"12.10",
 			"도면 3장 올림",
-			"김"
+			"김",
+			"upload"
 		],
 		[
 			"12.08",
 			"중간 회의",
-			"이"
+			"이",
+			"users"
 		],
 		[
 			"12.03",
 			"착수",
-			"박"
+			"박",
+			"flag"
 		]
 	];
-	var timeline = (p) => p.orientation === "horizontal" ? `<ol ${attrs$18("timeline", p)}>${events.slice().reverse().map(([d, t], i) => `<li${i === 2 ? " data-latest" : ""}><i class="ui-timeline__dot"></i><span class="ui-timeline__time">${d}</span><span class="ui-timeline__text">${t}</span></li>`).join("")}</ol>` : `<ol ${attrs$18("timeline", p)}>${events.map(([d, t, who], i) => `<li${i === 0 ? " data-latest" : ""}><span class="ui-timeline__time">${d}</span><i class="ui-timeline__dot"></i><span class="ui-timeline__text">${t}<span class="ui-timeline__who">${who}</span></span></li>`).join("")}</ol>`;
+	var timelineEntry = (p, [d, t, who, glyph], li = "", at = "") => {
+		const across = p.orientation === "horizontal";
+		const time = `<span class="ui-timeline__time">${d}</span>`;
+		const dot = `<i class="ui-timeline__dot">${p["has-icon"] === "true" ? icon$20(glyph) : ""}</i>`;
+		const text = `<span class="ui-timeline__text">${t}${across ? "" : `<span class="ui-timeline__who">${who}</span>`}</span>`;
+		const inner = (across ? dot + time : time + dot) + text;
+		return `<li${li}>${p.row === "button" ? `<button type="button" class="ui-timeline__row" data-pick${at}>${inner}</button>` : inner}</li>`;
+	};
+	var timeline = (p) => {
+		const list = events.map((e, i) => timelineEntry(p, e, i === 0 ? " data-latest" : "", i === 1 ? " aria-current=\"true\"" : ""));
+		if (p.orientation === "horizontal") list.reverse();
+		return `<ol ${attrs$18("timeline", p)}${p.row === "button" ? " data-ui=\"pick\" data-current=\"true\"" : ""}>${list.join("")}</ol>`;
+	};
 	var changes = [
 		[
 			"축척",
@@ -12679,31 +12694,46 @@
 				],
 				keywords: [
 					"세로 선에 점이 이어짐",
+					"선 위 동그라미 속 아이콘",
 					"날짜 순으로 쌓인 기록",
 					"언제 무엇을 했나",
 					"연혁 표"
 				],
-				use: "일어난 일을 시간 순으로 보일 때.",
+				use: "일어난 일을 시간 순으로 보일 때. 일의 종류가 여럿이면 점 자리에 아이콘을 두고, 일을 눌러 자세히 볼 수 있으면 누르는 줄로 쓴다.",
 				diff: {
 					"step-indicator": "앞으로 할 단계가 아니라 지난 일",
 					"list-view": "시간이 줄을 잇는다"
 				},
-				props: { orientation: ["vertical", "horizontal"] },
+				props: {
+					orientation: ["vertical", "horizontal"],
+					row: ["plain", "button"],
+					"has-icon": ["false", "true"]
+				},
 				labels: {
 					vertical: "세로",
-					horizontal: "가로"
+					horizontal: "가로",
+					row: "줄",
+					plain: "누르지 않는 줄",
+					button: "누르는 줄",
+					"has-icon": "점 자리 아이콘"
 				},
 				parts: {
+					줄: "row",
 					선: "line",
 					점: "dot",
+					아이콘: "icon",
 					때: "time",
 					내용: "content"
 				},
 				slots: {},
 				tokens: [
+					"color/ground",
 					"color/surface",
 					"color/hover",
+					"color/press",
+					"color/selected",
 					"color/ink",
+					"color/ink-2",
 					"color/ink-3",
 					"color/line",
 					"type/body",
@@ -12711,8 +12741,13 @@
 					"type/small",
 					"space/1",
 					"space/2",
+					"space/3",
+					"size/row",
+					"size/hit-touch",
+					"radius/s",
 					"radius/pill",
 					"line/hair",
+					"motion/fast",
 					"motion/slow",
 					"motion/ease"
 				],
@@ -13286,24 +13321,30 @@
 			[
 				"방금",
 				"모형 사진 올림",
-				"최"
+				"최",
+				"image"
 			],
 			[
 				"방금",
 				"평면도 고침",
-				"김"
+				"김",
+				"edit"
 			],
 			[
 				"방금",
 				"회의록 남김",
-				"이"
+				"이",
+				"file"
 			]
 		];
 		let k = 0;
 		on$20($$19(".ui-button", el), "click", () => {
-			const ol = $$19(".ui-timeline", el), [d, t, who] = said[k++ % said.length];
+			const ol = $$19(".ui-timeline", el), { row, hasIcon } = ol.dataset;
 			$$$18("li", ol).forEach((li) => li.removeAttribute("data-latest"));
-			ol.insertAdjacentHTML("afterbegin", `<li data-latest data-new><span class="ui-timeline__time">${d}</span><i class="ui-timeline__dot"></i><span class="ui-timeline__text">${t}<span class="ui-timeline__who">${who}</span></span></li>`);
+			ol.insertAdjacentHTML("afterbegin", timelineEntry({
+				row,
+				"has-icon": hasIcon
+			}, said[k++ % said.length], " data-latest data-new"));
 			if ($$$18("li", ol).length > 6) ol.lastElementChild.remove();
 		});
 	});

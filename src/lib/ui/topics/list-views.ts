@@ -110,23 +110,29 @@ const kanban = (p: Props) => {
     )}</div><p class="ui-vh" id="${hint}">Shift와 왼쪽, 오른쪽 화살표로 칸을 옮깁니다.</p><p class="ui-vh" aria-live="polite"></p></div>`;
 };
 
-/* timeline: what happened, newest first, on one line */
-const events = [
-  ['12.10', '도면 3장 올림', '김'],
-  ['12.08', '중간 회의', '이'],
-  ['12.03', '착수', '박'],
+/* timeline: what happened, newest first, on one line. An entry may lead with an icon (what kind of thing it was), in
+   its node on the line; with row=button it is pressed, and the chosen one is aria-current */
+type TimelineEvent = [string, string, string, string];
+const events: TimelineEvent[] = [
+  ['12.10', '도면 3장 올림', '김', 'upload'],
+  ['12.08', '중간 회의', '이', 'users'],
+  ['12.03', '착수', '박', 'flag'],
 ];
-const timeline = (p: Props) =>
-  p.orientation === 'horizontal'
-    ? `<ol ${attrs('timeline', p)}>${events
-        .slice()
-        .reverse()
-        .map(
-          ([d, t], i) =>
-            `<li${i === 2 ? ' data-latest' : ''}><i class="ui-timeline__dot"></i><span class="ui-timeline__time">${d}</span><span class="ui-timeline__text">${t}</span></li>`,
-        )
-        .join('')}</ol>`
-    : `<ol ${attrs('timeline', p)}>${events.map(([d, t, who], i) => `<li${i === 0 ? ' data-latest' : ''}><span class="ui-timeline__time">${d}</span><i class="ui-timeline__dot"></i><span class="ui-timeline__text">${t}<span class="ui-timeline__who">${who}</span></span></li>`).join('')}</ol>`;
+const timelineEntry = (p: Props, [d, t, who, glyph]: TimelineEvent, li = '', at = '') => {
+  const across = p.orientation === 'horizontal';
+  const time = `<span class="ui-timeline__time">${d}</span>`;
+  const dot = `<i class="ui-timeline__dot">${p['has-icon'] === 'true' ? icon(glyph) : ''}</i>`;
+  const text = `<span class="ui-timeline__text">${t}${across ? '' : `<span class="ui-timeline__who">${who}</span>`}</span>`;
+  const inner = (across ? dot + time : time + dot) + text;
+  return `<li${li}>${p.row === 'button' ? `<button type="button" class="ui-timeline__row" data-pick${at}>${inner}</button>` : inner}</li>`;
+};
+const timeline = (p: Props) => {
+  const list = events.map((e, i) =>
+    timelineEntry(p, e, i === 0 ? ' data-latest' : '', i === 1 ? ' aria-current="true"' : ''),
+  );
+  if (p.orientation === 'horizontal') list.reverse();
+  return `<ol ${attrs('timeline', p)}${p.row === 'button' ? ' data-ui="pick" data-current="true"' : ''}>${list.join('')}</ol>`;
+};
 
 /* change entry: one change of one thing, when and by whom, then per field the value before and after.
    Before sits on the danger ground and is struck, after on the ok ground; an arrow (inline) or a sign (stacked)
@@ -606,21 +612,42 @@ export const listViews: Topic = {
       ko: '타임라인',
       en: 'Timeline',
       also: ['연혁', '활동 기록', '히스토리'],
-      keywords: ['세로 선에 점이 이어짐', '날짜 순으로 쌓인 기록', '언제 무엇을 했나', '연혁 표'],
-      use: '일어난 일을 시간 순으로 보일 때.',
+      keywords: [
+        '세로 선에 점이 이어짐',
+        '선 위 동그라미 속 아이콘',
+        '날짜 순으로 쌓인 기록',
+        '언제 무엇을 했나',
+        '연혁 표',
+      ],
+      use: '일어난 일을 시간 순으로 보일 때. 일의 종류가 여럿이면 점 자리에 아이콘을 두고, 일을 눌러 자세히 볼 수 있으면 누르는 줄로 쓴다.',
       diff: {
         'step-indicator': '앞으로 할 단계가 아니라 지난 일',
         'list-view': '시간이 줄을 잇는다',
       },
-      props: { orientation: ['vertical', 'horizontal'] },
-      labels: { vertical: '세로', horizontal: '가로' },
-      parts: { 선: 'line', 점: 'dot', 때: 'time', 내용: 'content' },
+      props: {
+        orientation: ['vertical', 'horizontal'],
+        row: ['plain', 'button'],
+        'has-icon': ['false', 'true'],
+      },
+      labels: {
+        vertical: '세로',
+        horizontal: '가로',
+        row: '줄',
+        plain: '누르지 않는 줄',
+        button: '누르는 줄',
+        'has-icon': '점 자리 아이콘',
+      },
+      parts: { 줄: 'row', 선: 'line', 점: 'dot', 아이콘: 'icon', 때: 'time', 내용: 'content' },
       /* slots: none; the entries come from a data prop, each with its time and content */
       slots: {},
       tokens: [
+        'color/ground',
         'color/surface',
         'color/hover',
+        'color/press',
+        'color/selected',
         'color/ink',
+        'color/ink-2',
         'color/ink-3',
         'color/line',
         'type/body',
@@ -628,8 +655,13 @@ export const listViews: Topic = {
         'type/small',
         'space/1',
         'space/2',
+        'space/3',
+        'size/row',
+        'size/hit-touch',
+        'radius/s',
         'radius/pill',
         'line/hair',
+        'motion/fast',
         'motion/slow',
         'motion/ease',
       ],
@@ -1178,18 +1210,22 @@ UI.part('list-views-masonry', (el) => {
 /* sample: a new entry goes on top of the line, marked as the latest */
 UI.part('list-views-timeline', (el) => {
   const said = [
-    ['방금', '모형 사진 올림', '최'],
-    ['방금', '평면도 고침', '김'],
-    ['방금', '회의록 남김', '이'],
-  ];
+    ['방금', '모형 사진 올림', '최', 'image'],
+    ['방금', '평면도 고침', '김', 'edit'],
+    ['방금', '회의록 남김', '이', 'file'],
+  ] satisfies TimelineEvent[];
   let k = 0;
   on($('.ui-button', el), 'click', () => {
     const ol = $('.ui-timeline', el),
-      [d, t, who] = said[k++ % said.length]!;
+      { row, hasIcon } = ol.dataset;
     $$('li', ol).forEach((li) => li.removeAttribute('data-latest'));
     ol.insertAdjacentHTML(
       'afterbegin',
-      `<li data-latest data-new><span class="ui-timeline__time">${d}</span><i class="ui-timeline__dot"></i><span class="ui-timeline__text">${t}<span class="ui-timeline__who">${who}</span></span></li>`,
+      timelineEntry(
+        { row, 'has-icon': hasIcon },
+        said[k++ % said.length]!,
+        ' data-latest data-new',
+      ),
     );
     if ($$('li', ol).length > 6) ol.lastElementChild!.remove();
   });

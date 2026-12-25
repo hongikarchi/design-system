@@ -548,27 +548,37 @@
 }
 
 /* ===== timeline · 타임라인 =====
-   Figma: List views / Timeline   Orientation=Vertical|Horizontal
+   Figma: List views / Timeline   Orientation=Vertical|Horizontal  Row=Plain|Button  Has icon=False|True
    One hairline joins the dots; the latest dot is filled ink, the others are hollow. When it happened stands quiet
    in tabular figures of the text face (a date is compared, it is not a code); what happened is the text. Who did it
    is the small avatar's mark: a quiet round ground with a hairline, the initial at weight 500.
    Vertical: the times share one column as wide as the longest of them, so every dot stands on one line whatever the
    times say. A text longer than its column wraps, its mark staying at its end on the first line, so nothing leaves a
    phone's width; the time and the dot stand on the first line. Horizontal: each entry is a column under its dot, its
-   words centred and wrapped. */
+   words centred and wrapped.
+   An entry's icon (what kind of thing it was) stands in a small round node on the line, which runs on from node to
+   node; an entry without one keeps its dot, in the middle of the nodes' column.
+   Row=Button: the entry is a button that fills its row (.ui-timeline__row), with a list row's height, inner margin,
+   grounds and ring; the chosen one is aria-current. The line runs over the row's ground, so the button draws it. */
 .ui-timeline {
   --_dot: 0.5rem;
+  --_mark: var(--_dot); /* the largest mark on the line: a dot, or a node with an icon */
   --_line: calc(var(--type-body) * 1.4); /* the first line of a text */
+  --_first: max(var(--_mark), var(--_line)); /* the first line of an entry: its words or its mark */
   --_pad: 0.25rem;
   display: grid;
-  grid-template-columns: auto 0.75rem minmax(0, 1fr);
+  grid-template-columns: auto max(0.75rem, var(--_mark)) minmax(0, 1fr);
   align-content: start;
   column-gap: var(--space-2);
   width: 100%;
   font-size: var(--type-body);
   line-height: var(--_line);
 }
-.ui-timeline li {
+.ui-timeline:has(.ui-timeline__dot > .ui-icon) {
+  --_mark: 1.5rem;
+}
+.ui-timeline li,
+.ui-timeline__row {
   position: relative;
   display: grid;
   grid-column: 1 / -1;
@@ -576,9 +586,41 @@
   align-items: start;
   padding: var(--_pad) 0;
 }
+.ui-timeline__row {
+  --_row: var(--size-row);
+  --_pad: max(0.25rem, (var(--_row) - var(--_first)) / 2);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-s);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--motion-fast);
+}
+@media (pointer: coarse) {
+  .ui-timeline__row {
+    --_row: var(--size-hit-touch);
+  }
+}
+.ui-timeline__row[data-state='hover'] {
+  background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-timeline__row:hover {
+    background: var(--color-hover);
+  }
+}
+.ui-timeline__row:active {
+  background: var(--color-press);
+}
+.ui-timeline__row[aria-current] {
+  background: var(--color-selected);
+}
+.ui-timeline__row:focus-visible {
+  outline-offset: -0.1875rem;
+}
 /* the line: in the dot's column, under the dot, from the row's top to its bottom; the first and the last row draw
    only the part that leads to their neighbour */
-.ui-timeline li::before {
+.ui-timeline li::before,
+.ui-timeline__row::before {
   content: '';
   grid-area: 1 / 2;
   justify-self: center;
@@ -586,41 +628,69 @@
   margin-block: calc(-1 * var(--_pad));
   border-left: var(--line-hair) solid var(--color-line);
 }
-.ui-timeline li:first-child::before {
-  margin-top: calc(var(--_line) / 2);
+.ui-timeline li:first-child::before,
+.ui-timeline li:first-child > .ui-timeline__row::before {
+  margin-top: calc(var(--_first) / 2);
 }
-.ui-timeline li:last-child::before {
+.ui-timeline li:last-child::before,
+.ui-timeline li:last-child > .ui-timeline__row::before {
   align-self: start;
-  height: calc(var(--_pad) + var(--_line) / 2);
+  height: calc(var(--_pad) + var(--_first) / 2);
 }
-.ui-timeline li:only-child::before {
+.ui-timeline li:only-child::before,
+.ui-timeline li:only-child > .ui-timeline__row::before,
+.ui-timeline li:has(> .ui-timeline__row)::before {
   display: none;
+}
+.ui-timeline li:has(> .ui-timeline__row) {
+  padding: 0;
 }
 .ui-timeline__time {
   grid-area: 1 / 1;
+  min-height: var(--_first); /* so an entry without an icon is as high as its neighbours */
+  padding-top: calc((var(--_first) - var(--_line)) / 2);
   font-size: var(--type-small);
   font-variant-numeric: tabular-nums;
   color: var(--color-ink-3);
   text-align: right;
   white-space: nowrap;
 }
+/* on the press ground, and in the dark theme on the chosen one, the third grey falls under 4.5:1 */
+.ui-timeline__row:is(:active, [aria-current]) .ui-timeline__time {
+  color: var(--color-ink-2);
+}
 .ui-timeline__dot {
   grid-area: 1 / 2;
   position: relative;
   justify-self: center;
-  margin-top: calc((var(--_line) - var(--_dot)) / 2);
+  margin-top: calc((var(--_first) - var(--_dot)) / 2);
   width: var(--_dot);
   height: var(--_dot);
   background: var(--color-surface);
   border: var(--line-hair) solid var(--color-ink-3);
   border-radius: var(--radius-pill);
 }
+.ui-timeline__dot:has(> .ui-icon) {
+  --_dot: var(--_mark);
+  display: grid;
+  place-items: center;
+  border-color: var(--color-line);
+}
+.ui-timeline__dot > .ui-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--color-ink-2);
+}
 .ui-timeline li[data-latest] .ui-timeline__dot {
   background: var(--color-ink);
   border-color: var(--color-ink);
 }
+.ui-timeline li[data-latest] .ui-timeline__dot > .ui-icon {
+  color: var(--color-ground);
+}
 .ui-timeline__text {
   grid-area: 1 / 3;
+  padding-top: calc((var(--_first) - var(--_line)) / 2);
   display: flex;
   align-items: flex-start;
   gap: var(--space-2);
@@ -649,7 +719,8 @@
 .ui-timeline[data-orientation='horizontal'] {
   display: flex;
 }
-.ui-timeline[data-orientation='horizontal'] li {
+.ui-timeline[data-orientation='horizontal'] li,
+.ui-timeline[data-orientation='horizontal'] .ui-timeline__row {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -658,9 +729,18 @@
   min-width: 0;
   padding: 0 var(--space-1);
 }
-.ui-timeline[data-orientation='horizontal'] li::before {
+.ui-timeline[data-orientation='horizontal'] li:has(> .ui-timeline__row) {
+  align-items: stretch;
+  padding: 0;
+}
+.ui-timeline[data-orientation='horizontal'] .ui-timeline__row {
+  --_pad: var(--space-2);
+  padding-block: var(--_pad);
+}
+.ui-timeline[data-orientation='horizontal'] li::before,
+.ui-timeline[data-orientation='horizontal'] li > .ui-timeline__row::before {
   position: absolute;
-  top: calc(var(--_dot) / 2);
+  top: calc(var(--_mark) / 2);
   left: 0;
   right: 0;
   height: auto;
@@ -668,15 +748,32 @@
   border-left: 0;
   border-top: var(--line-hair) solid var(--color-line);
 }
-.ui-timeline[data-orientation='horizontal'] li:first-child::before {
+.ui-timeline[data-orientation='horizontal'] li > .ui-timeline__row::before {
+  top: calc(var(--_pad) + var(--_mark) / 2);
+}
+/* centred, an absolute line shrinks to no width: a plain line of dots shows none; between nodes and pressed entries it
+   is drawn, over the gap to the next one */
+.ui-timeline[data-orientation='horizontal']:has(.ui-timeline__dot > .ui-icon) li::before,
+.ui-timeline[data-orientation='horizontal'] li > .ui-timeline__row::before {
+  justify-self: stretch;
+  right: calc(-1 * var(--space-2));
+}
+.ui-timeline[data-orientation='horizontal'] li:first-child::before,
+.ui-timeline[data-orientation='horizontal'] li:first-child > .ui-timeline__row::before {
   left: 50%;
 }
-.ui-timeline[data-orientation='horizontal'] li:last-child::before {
+.ui-timeline[data-orientation='horizontal'] li:last-child:last-child::before,
+.ui-timeline[data-orientation='horizontal'] li:last-child > .ui-timeline__row::before {
   right: 50%;
 }
 .ui-timeline[data-orientation='horizontal'] .ui-timeline__dot {
   justify-self: auto;
-  margin: 0 0 var(--space-1);
+  margin: calc((var(--_mark) - var(--_dot)) / 2) 0
+    calc((var(--_mark) - var(--_dot)) / 2 + var(--space-1));
+}
+.ui-timeline[data-orientation='horizontal'] :is(.ui-timeline__time, .ui-timeline__text) {
+  min-height: 0;
+  padding-top: 0;
 }
 .ui-timeline[data-orientation='horizontal'] .ui-timeline__text {
   display: block;
