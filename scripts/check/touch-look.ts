@@ -2,7 +2,7 @@
 // 1. A tapped item keeps :hover until the next tap elsewhere. In a part where one of several items is chosen, the hover
 //    look can be taken for that mark, so an item that was tapped and is not chosen looks as at rest once the finger is
 //    lifted (#441). The parts do not answer the tap here, so it chooses nothing.
-// 2. A part that may be a link looks the same as a link and as a button (#442).
+// 2. A part that may be a link looks the same as a link and as a button (#442, #460).
 // 3. A date or time field is a grid, since in a block box WebKit draws its text at the top (#446). This browser draws
 //    it in the middle either way, so only the value is held here; and that a project's own class still hides the field.
 //   node scripts/check/touch-look.ts
@@ -65,6 +65,12 @@ const LINKS: [string, string][] = [
   ['share-sheet', '.ui-share-sheet__target'],
   ['recent-searches', '.ui-recent-searches__term'],
   ['suggested-searches', '.ui-suggested-searches__term'],
+  ['chip', '.ui-chip'],
+  ['setup-checklist', '.ui-setup-checklist__row'],
+  ['bento-grid', '.ui-bento-grid__tile'],
+  ['bento-style', '.ui-bento-style__tile'],
+  ['template-picker', '.ui-template-picker__card'],
+  ['suggested-prompts', '.ui-suggested-prompts__item'],
 ];
 
 /* in the page: one sample at a time in a box of its own, and what its parts look like */
@@ -109,7 +115,8 @@ const SETUP = `(() => {
     lifted: () => item.matches(':hover') && !item.matches(':active'),
     changed: () => changed(rest, look(item)),
     asLink(id, what) {
-      host.innerHTML = UI.items.get(id).render(UI.defaults(UI.items.get(id)));
+      const it = UI.items.get(id);
+      host.innerHTML = (it.render ?? it.stage)(UI.defaults(it));
       const b = host.querySelector(what);
       const seen = ['', '::before']; // the ::after is the unseen press area, shut on a link higher than a finger (ui.css, "touch")
       const button = look(b, seen);

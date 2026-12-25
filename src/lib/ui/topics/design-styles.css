@@ -408,6 +408,7 @@
   font-size: 11px;
   line-height: 1.15;
   text-align: left;
+  text-decoration: none; /* a tile may be a link */
   transition:
     transform 200ms ease,
     box-shadow 200ms ease;

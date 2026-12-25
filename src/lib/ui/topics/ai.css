@@ -277,6 +277,7 @@
   color: var(--color-ink-2);
   transition: background var(--motion-fast);
   font-weight: 500;
+  text-decoration: none; /* a question may be a link */
   background: var(--color-surface);
 }
 .ui-suggested-prompts__item:hover {
