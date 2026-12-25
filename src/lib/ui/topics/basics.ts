@@ -728,6 +728,7 @@ export const basics: Topic = {
         'color/line',
         'type/body',
         'type/label',
+        'space/1',
         'space/3',
         'size/control-s',
         'size/row',
