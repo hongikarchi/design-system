@@ -29,6 +29,8 @@ export interface TimelineProps extends Omit<OlHTMLAttributes<HTMLOListElement>, 
   hasIcon?: 'false' | 'true';
   /** The entries, newest first; the first is marked as the latest. */
   items: TimelineEntry[];
+  /** `false` where no entry is the latest, as in a day's schedule: no dot is filled. */
+  latest?: boolean;
   /** With `row="button"`: the current entry's id, written as aria-current="true". Given, the selection is controlled;
       left out, the timeline keeps its own, starting at `defaultSelected`. */
   selected?: string;
@@ -42,6 +44,7 @@ export function Timeline({
   row = 'plain',
   hasIcon,
   items,
+  latest = true,
   selected,
   defaultSelected,
   onSelectedChange,
@@ -55,7 +58,7 @@ export function Timeline({
     onSelectedChange?.(id);
   };
   const across = orientation === 'horizontal';
-  const list = items.map((e, i) => ({ e, key: e.id ?? String(i), latest: i === 0 }));
+  const list = items.map((e, i) => ({ e, key: e.id ?? String(i), newest: i === 0 }));
   if (across) list.reverse();
   return (
     <ol
@@ -67,7 +70,7 @@ export function Timeline({
       })}
       {...rest}
     >
-      {list.map(({ e, key, latest }) => {
+      {list.map(({ e, key, newest }) => {
         const time = <span className="ui-timeline__time">{e.time}</span>;
         const dot = <i className="ui-timeline__dot">{e.icon}</i>;
         const inner = across ? (
@@ -87,7 +90,7 @@ export function Timeline({
           </>
         );
         return (
-          <li key={key} {...(latest ? { 'data-latest': '' } : {})}>
+          <li key={key} {...(latest && newest ? { 'data-latest': '' } : {})}>
             {row === 'button' ? (
               <button
                 type="button"

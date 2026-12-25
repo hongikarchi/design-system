@@ -454,6 +454,46 @@ await ok(
     !((await page.evaluate('location.hash')) as string).includes('big='),
   'Escape closes the large view',
 );
+// ---- a font on its way as WebKit can tell it (#490): `ready` is fulfilled already, the status stays "loading", and the
+// face itself says "error". This browser never does, so it is played here. A page that asks for the status over and over
+// without a turn in between is let go after MOST times: the fault is seen, and the check does not hang on it.
+const MOST = 100;
+const late = await page.evaluate<{ asked: number; early: boolean }>(`(async () => {
+  const play = (on, name, get) => {
+    const own = Object.getOwnPropertyDescriptor(on.prototype, name);
+    Object.defineProperty(on.prototype, name, { configurable: true, get() { return get(own.get.call(this), this); } });
+    return () => Object.defineProperty(on.prototype, name, own);
+  };
+  let asked = 0;
+  const unused = Object.getOwnPropertyDescriptor(FontFace.prototype, 'status').get;
+  const arrival = new Promise((done) => (window.fontArrives = done));
+  const fulfilled = Promise.resolve(document.fonts);
+  const back = [
+    play(FontFaceSet, 'status', () => (++asked > ${MOST} ? 'loaded' : 'loading')),
+    play(FontFaceSet, 'ready', () => fulfilled),
+    play(FontFace, 'status', (now) => (now === 'unloaded' ? now : 'error')),
+    play(FontFace, 'loaded', (own, face) => (unused.call(face) === 'unloaded' ? own : arrival)),
+  ];
+  arrival.then(() => back.forEach((undo) => undo()));
+  const old = document.querySelector('.cell[data-id="template-flow"] .layout-stage'), fresh = old.cloneNode(true);
+  fresh.querySelector('[data-mounted]').removeAttribute('data-mounted');
+  old.replaceWith(fresh);
+  UI.lay.watch(fresh.parentElement);
+  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  return { asked, early: !!fresh.querySelector('[data-mounted]') };
+})()`);
+await ok(
+  late.asked > 0 && late.asked <= MOST && !late.early,
+  `a layout page waits for a font on its way and leaves the page its turns (status asked ${late.asked} times)`,
+);
+await page.evaluate('window.fontArrives()');
+await ok(
+  () =>
+    page.evaluate(
+      `!!document.querySelector('.cell[data-id="template-flow"] .layout-stage [data-mounted]')`,
+    ),
+  'and is set up once the font is in',
+);
 await page.click('.tree__row[data-topic="all"]');
 await settled(page);
 await ok(async () => (await shown()) === nUi + nDr + nLay, '전체 shows every system together');

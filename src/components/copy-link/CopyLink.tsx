@@ -41,7 +41,8 @@ export function CopyLink({
   const [copied, setCopied] = useState(false);
   const field = useRef<HTMLInputElement>(null);
   const pressed = useRef(false);
-  const tap = useRef(false);
+  const keep = useRef(false);
+  const mouse = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const done = state === 'copied' || copied;
@@ -96,15 +97,21 @@ export function CopyLink({
           pressed.current = false;
         }}
         onPointerDown={(e) => {
-          // as in Chrome, the first tap on one that had the focus already keeps it selected; the next places the caret
-          tap.current = e.pointerType === 'touch' && !pressed.current;
+          // the press that brings the focus keeps all of it selected; so does, as in Chrome, the first tap on one that had
+          // it already. The next places the caret
+          keep.current =
+            !e.currentTarget.matches(':focus') || (!pressed.current && e.pointerType === 'touch');
           pressed.current = true;
+          mouse.current = e.pointerType === 'mouse';
         }}
         onMouseDown={(e) => {
-          // Safari puts the caret where the press was as it ends, which undoes the selection made on focus
-          if (tap.current || e.currentTarget !== document.activeElement)
-            document.addEventListener('mouseup', (up) => up.preventDefault(), { once: true });
+          // a mouse that moves as it presses would select a part or drag the text away, and the end of a press puts the
+          // caret where it was: Safari's after a finger, every browser's where a press before had put one
+          if (!keep.current || !mouse.current) return;
+          e.preventDefault();
+          e.currentTarget.focus({ preventScroll: true });
         }}
+        onMouseUp={(e) => keep.current && e.preventDefault()}
       />
       <button type="button" className="ui-copy-link__button" onClick={press}>
         {uiIcon(done ? 'check' : 'copy')}

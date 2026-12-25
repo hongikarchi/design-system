@@ -49,3 +49,11 @@ test('the selection is the caller’s when given, and only a pressed entry has o
   expect(current).toContain('착수');
   expect(at(<Timeline items={items} selected="start" />)).toBeUndefined();
 });
+
+test('a day’s schedule marks no entry as the latest', () => {
+  const marked = (el: React.ReactElement) => renderToStaticMarkup(el).includes('data-latest');
+  for (const orientation of ['vertical', 'horizontal'] as const) {
+    expect(marked(<Timeline items={items} orientation={orientation} />)).toBe(true);
+    expect(marked(<Timeline items={items} orientation={orientation} latest={false} />)).toBe(false);
+  }
+});

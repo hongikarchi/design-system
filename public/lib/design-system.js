@@ -324,6 +324,11 @@
 	/** The panels that are open. */
 	var open$1 = /* @__PURE__ */ new Set();
 	var seen = (el) => el.checkVisibility?.({ visibilityProperty: true }) ?? el.getClientRects().length > 0;
+	/** Whether `el` holds the panel, also one in a shadow root in it. */
+	var holds = (el, panel) => {
+		const { host } = panel.getRootNode();
+		return el.contains(panel) || !!host && holds(el, host);
+	};
 	/** Once per opened panel: Escape closes it first while the focus is outside it (on what opened it, in a field beside it,
 	nowhere), the innermost first where one stands in another; inside it, its own handler hears the key. Taken on its way
 	down: a dialog around the panel would close on it first. A layer that has the focus and does not hold the panel keeps
@@ -340,13 +345,13 @@
 			if (e.key !== "Escape" || e.defaultPrevented || !seen(panel)) return;
 			const path = e.composedPath();
 			const layer = path.find((el) => el.matches?.(".ui-float, dialog, [role$=\"dialog\"]"));
-			if (layer && !layer.contains(panel)) return;
+			if (layer && !holds(layer, panel)) return;
 			const composing = e.isComposing || e.keyCode === 229;
-			const inner = [...open$1].some((el) => el !== panel && panel.contains(el) && seen(el));
+			const inner = [...open$1].some((el) => el !== panel && holds(panel, el) && seen(el));
 			if (!composing && (inner || path.includes(panel))) return;
 			e.preventDefault();
 			e.stopPropagation();
-			if (!composing) close(document.activeElement === document.body || path[0].contains(panel));
+			if (!composing) close(document.activeElement === document.body || holds(path[0], panel));
 		};
 		open$1.add(panel);
 		document.addEventListener("keydown", escape, true);
@@ -357,7 +362,8 @@
 	function float(trigger, panel, opt = {}) {
 		let endEscape;
 		const outside = (e) => {
-			if (!panel.contains(e.target) && !trigger.contains(e.target)) api.close(false);
+			const path = e.composedPath();
+			if (!path.includes(panel) && !path.includes(trigger)) api.close(false);
 		};
 		const api = {
 			get isOpen() {
@@ -673,14 +679,15 @@
 	function closeLayer(d) {
 		if (!d || !d.open || d.classList.contains("is-closing")) return;
 		d.classList.add("is-closing");
-		const end = () => {
+		const end = (by) => {
 			if (closing$1.get(d) !== end) return;
 			closing$1.delete(d);
 			$$$31(".ui-toast-region, .ui-snackbar-region", d).forEach((r) => ($$$31("dialog[open]").filter((x) => x !== d && !x.classList.contains("is-closing")).pop() || document.body).append(r));
 			d.classList.remove("is-closing");
-			d.close();
+			if (!(by instanceof Event)) d.close();
 		};
 		closing$1.set(d, end);
+		on$33(d, "beforetoggle", end, { once: true });
 		Promise.all(d.getAnimations().map((a) => a.finished)).then(end, end);
 		setTimeout(end, 260);
 	}
@@ -1649,8 +1656,6 @@
 				tokens: [
 					"color/surface",
 					"color/line",
-					"type/small",
-					"space/2",
 					"space/3",
 					"radius/m",
 					"line/hair"
@@ -2256,7 +2261,6 @@
 				},
 				tokens: [
 					"color/surface",
-					"color/ground-2",
 					"color/hover",
 					"color/press",
 					"color/ink",
@@ -3100,8 +3104,10 @@
 			if (off()) return;
 			input.value = "";
 			show();
+			input.focus();
 		});
 		if (input.form) on$33(input.form, "reset", () => setTimeout(show));
+		if (input.files.length) show();
 		input.autocomplete = "off";
 	}
 	// src/lib/ui/number-text.ts
@@ -3293,6 +3299,7 @@
 			if (out) out.textContent = before + input.value + after;
 		};
 		on$33(input, "input", sync);
+		if (input.form) on$33(input.form, "reset", () => setTimeout(sync));
 		sync();
 	}
 	// src/lib/ui/uncut-list.ts
@@ -3567,7 +3574,7 @@
 					"여럿 중 하나 고르기",
 					"여러 사람 고르기"
 				],
-				use: "정해진 것 중 하나나 여럿을 고를 때. 다섯 개가 넘으면. 휴대폰의 기본 목록이 나은 화면에서는 브라우저의 <select>에 ui-input 클래스를 붙인다. 모양은 이 칸과 같다.",
+				use: "정해진 것 중 하나나 여럿을 고를 때. 다섯 개가 넘으면. 휴대폰의 기본 목록이 나은 화면에서는 브라우저의 <select>에 ui-input 클래스를 붙인다. 테두리와 바탕과 높이는 이 칸과 같고, 화살표는 브라우저의 것이다.",
 				diff: { radio: "목록을 접어 둔다" },
 				props: {
 					expanded: ["false", "true"],
@@ -4960,7 +4967,7 @@
 			} else input.removeAttribute("aria-activedescendant");
 		};
 		const outside = (e) => {
-			if (!el.contains(e.target)) shut();
+			if (!e.composedPath().includes(el)) shut();
 		};
 		const open = () => {
 			if (!list.hidden) return;
@@ -6245,18 +6252,24 @@
 				}
 				check();
 			});
-			let pressed = false, tap = false;
+			let pressed = false, keep = false, mouse = false;
 			on$28(inp, "focus", () => {
 				inp.select();
 				queueMicrotask(() => inp.selectionEnd || inp.select());
 			});
 			on$28(inp, "pointerdown", (e) => {
-				tap = e.pointerType === "touch" && !pressed;
+				const all = inp.selectionEnd - inp.selectionStart === inp.value.length;
+				keep = !inp.matches(":focus") || !pressed && (e.pointerType === "touch" || all);
 				pressed = true;
+				mouse = e.pointerType === "mouse";
 			});
-			on$28(inp, "mousedown", () => {
-				if (tap || inp !== document.activeElement) document.addEventListener("mouseup", (up) => up.preventDefault(), { once: true });
+			on$28(inp, "mousedown", (e) => {
+				if (!keep || !mouse) return;
+				e.preventDefault();
+				inp.focus({ preventScroll: true });
 			});
+			on$28(inp, "mouseup", (e) => keep && e.preventDefault());
+			on$28(inp, "dragstart", (e) => e.preventDefault());
 			on$28(inp, "blur", () => {
 				pressed = false;
 				if (inp.dataset.seg !== "y" && inp.value.length === 1) {
@@ -6266,7 +6279,7 @@
 			});
 		});
 		on$28(box, "click", (e) => {
-			if (e.target === box) y.focus();
+			if (e.target === box && !box.matches(":focus-within")) y.focus();
 		});
 	});
 	UI.part("month-picker", (el) => {
@@ -12836,7 +12849,7 @@
 					"언제 무엇을 했나",
 					"연혁 표"
 				],
-				use: "일어난 일을 시간 순으로 보일 때. 일의 종류가 여럿이면 점 자리에 아이콘을 두고, 일을 눌러 자세히 볼 수 있으면 누르는 줄로 쓴다.",
+				use: "일어난 일을 시간 순으로 보일 때. 일의 종류가 여럿이면 점 자리에 아이콘을 두고, 일을 눌러 자세히 볼 수 있으면 누르는 줄로 쓴다. 하루 일정처럼 가장 최근인 일이 없는 목록에서는 data-latest를 빼서(React에서는 latest={false}) 어느 점도 채우지 않는다.",
 				diff: {
 					"step-indicator": "앞으로 할 단계가 아니라 지난 일",
 					"list-view": "시간이 줄을 잇는다"
@@ -14947,19 +14960,23 @@
 		const glyph = b.innerHTML, done = icon$18("check") + "<span class=\"ui-copy-link__label\">복사됨</span>";
 		let timer;
 		if (field) {
-			let pressed = false, tap = false;
+			let pressed = false, keep = false, mouse = false;
 			on$18(field, "focus", () => {
 				field.select();
 				queueMicrotask(() => field.selectionEnd || field.select());
 			});
 			on$18(field, "pointerdown", (e) => {
-				tap = e.pointerType === "touch" && !pressed;
+				keep = !field.matches(":focus") || !pressed && e.pointerType === "touch";
 				pressed = true;
+				mouse = e.pointerType === "mouse";
 			});
 			on$18(field, "blur", () => pressed = false);
-			on$18(field, "mousedown", () => {
-				if (tap || field !== document.activeElement) document.addEventListener("mouseup", (up) => up.preventDefault(), { once: true });
+			on$18(field, "mousedown", (e) => {
+				if (!keep || !mouse) return;
+				e.preventDefault();
+				field.focus({ preventScroll: true });
 			});
+			on$18(field, "mouseup", (e) => keep && e.preventDefault());
 		}
 		on$18(b, "click", () => {
 			copy(el.dataset.link).then((ok) => {

@@ -147,7 +147,7 @@ export function DateRangePicker({
   useEffect(() => {
     if (!open) return;
     const away = (e: Event) => {
-      if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
+      if (root.current && !e.composedPath().includes(root.current)) setOpen(false); // in a shadow root the target is its host
     };
     document.addEventListener('pointerdown', away);
     const endEscape = escapeOutside(panel.current!, (back) => setOpen(false, back));

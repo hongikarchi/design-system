@@ -21,6 +21,12 @@ const open = new Set<HTMLElement>();
 const seen = (el: HTMLElement) =>
   el.checkVisibility?.({ visibilityProperty: true }) ?? el.getClientRects().length > 0; // Safari before 17.4
 
+/** Whether `el` holds the panel, also one in a shadow root in it. */
+const holds = (el: Node, panel: Node): boolean => {
+  const { host } = panel.getRootNode() as ShadowRoot;
+  return el.contains(panel) || (!!host && holds(el, host));
+};
+
 /** Once per opened panel: Escape closes it first while the focus is outside it (on what opened it, in a field beside it,
     nowhere), the innermost first where one stands in another; inside it, its own handler hears the key. Taken on its way
     down: a dialog around the panel would close on it first. A layer that has the focus and does not hold the panel keeps
@@ -37,13 +43,13 @@ export function escapeOutside(panel: HTMLElement, close: (back: boolean) => void
     if (e.key !== 'Escape' || e.defaultPrevented || !seen(panel)) return;
     const path = e.composedPath() as Element[]; // in a shadow root the target is its host
     const layer = path.find((el) => el.matches?.('.ui-float, dialog, [role$="dialog"]'));
-    if (layer && !layer.contains(panel)) return;
+    if (layer && !holds(layer, panel)) return;
     const composing = e.isComposing || e.keyCode === 229; // Safari tells it by the code alone
-    const inner = [...open].some((el) => el !== panel && panel.contains(el) && seen(el));
+    const inner = [...open].some((el) => el !== panel && holds(panel, el) && seen(el));
     if (!composing && (inner || path.includes(panel))) return;
     e.preventDefault(); // the browser would close a <dialog> around it too
     e.stopPropagation();
-    if (!composing) close(document.activeElement === document.body || path[0]!.contains(panel));
+    if (!composing) close(document.activeElement === document.body || holds(path[0]!, panel));
   };
   open.add(panel);
   document.addEventListener('keydown', escape, true);

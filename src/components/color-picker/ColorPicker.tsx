@@ -157,7 +157,7 @@ export function ColorPicker({
   useEffect(() => {
     if (open !== 'true') return;
     const outside = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen('false');
+      if (!e.composedPath().includes(root.current!)) setOpen('false'); // in a shadow root the target is its host
     };
     document.addEventListener('pointerdown', outside, true);
     const endEscape = escapeOutside(panel.current!, (back) => setOpen('false', back));

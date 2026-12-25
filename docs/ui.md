@@ -418,6 +418,8 @@ wireLayers(); // once: data-open="#id" opens a <dialog class="ui-layer ...">, da
 - When every screen has moved, load `ui.css` in place of `parts.css` and take the boxes out.
 - The page's own rules for bare elements (`h2 { font-family: ... }`, `input[type='text'] { ... }`) still reach those
   elements inside a part: limit them to the page's own classes.
+- A timeline's HTML marks its first entry as the latest (`data-latest`, the filled dot). A day's schedule has no latest
+  entry: leave the attribute out (in React, `latest={false}`).
 - Sizes are in rem: a page that sets another `font-size` on `html` gets larger or smaller parts.
 - The value names on `:root` (`--color-ink`, `--space-4` ...) and classes that begin with `ui-` are ours: a page that has
   such names already (jQuery UI's classes) renames them first.

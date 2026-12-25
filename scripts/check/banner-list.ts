@@ -12,6 +12,13 @@
 //     control and the export menu of a plain page. A field that has the focus keeps it. A panel in the popover closes
 //     before it, a field in it may keep the key, and a dialog that has the focus closes before a panel, in it or not.
 //     A panel hidden or taken out without being closed takes no key, and while a syllable is composed nothing closes
+//   the same and the autocomplete, in a shadow root: a press in the open panel leaves it open, one beside it closes it;
+//     with that root in a <dialog> or a popover, Escape in the field beside it closes the panel alone (#479)
+//   date-field, copy-link: the first press on a field selects all of it, also when the mouse moves meanwhile, with the
+//     browser dragging the text (Windows) and without (a Mac, played by holding the drag back), so the digits typed next
+//     go into that box; so does the first press on a box the focus came to by itself. A second press places the caret,
+//     in a shadow root too, and drags no digits into the next box; one at the same spot after the focus was elsewhere
+//     selects all again, and a press whose end never came holds back no other (#413)
 //   bottom-sheet, drawer: opened inside a split view in a low window, the foot stays inside and only the body scrolls:
 //     the least width of a pane is not their body's least height (#452)
 //   number-field: with no script, the digits stop before a unit of several letters that is given 1em a letter (#431)
@@ -23,14 +30,16 @@
 // A horizontal card's title ends before what ends the card, a button or an icon alone, and an icon alone stands in the
 // middle of its height; with title-lines=all a long title is not cut. A button of the project's own under the title's
 // link, with `all: unset`, is pressed itself, in a card and in a product card.
-// The figures of a strip of stat tiles stand on one line, whatever the lines of their names and what is under them.
+// The figures of a strip of stat tiles stand on one line, whatever the lines of their names and what is under them; a
+// long time runs over more lines, and a change and a time in one row leave no room under the next.
 // A browser's own select, date and time fields with `.ui-input` have a text field's edge, ground and height; a
-// read-only field stays grey.
+// read-only field stays grey. Each has its mark, on another ground, read-only, right to left and in forced colours
+// too; a text field with a list has none, and a select whose page draws the arrow has that one alone.
 // A timeline's entries that are pressed are chosen with a key, in React and in a plain page; its nodes, with an icon or
 // without, stand on one line that runs over each entry to the next, down the page and across it.
 // look=quiet: a status tag as a group's heading has no pill, starts where the rows' words do and is heavier than they
-// are; a status count has no outline, and its ground still says hovered and chosen; a comment's author is no heavier
-// than its words. Without it none of the three writes the attribute.
+// are; a status count has no outline, and its ground, a share of the ink, still says hovered and chosen; a comment's
+// author is no heavier than its words. Without it none of the three writes the attribute.
 //   node scripts/check/banner-list.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -50,6 +59,8 @@ import { AppFrame } from './src/components/app-frame/AppFrame';
 import { Banner } from './src/components/banner/Banner';
 import { BottomSheet } from './src/components/bottom-sheet/BottomSheet';
 import { ColorPicker } from './src/components/color-picker/ColorPicker';
+import { CopyLink } from './src/components/copy-link/CopyLink';
+import { DateField } from './src/components/date-field/DateField';
 import { DateRangePicker } from './src/components/date-range-picker/DateRangePicker';
 import { DropdownMenu, DropdownMenuItem } from './src/components/dropdown-menu/DropdownMenu';
 import { GroupedList } from './src/components/grouped-list/GroupedList';
@@ -125,6 +136,47 @@ window.nested = (part, html, shadow) => {
   root = createRoot(host);
   flushSync(() => root.render(<><Pop><input id="own" aria-label="이름" onKeyDown={(e) => part === 'field' && e.preventDefault()} />
     <span id="inner">{openers[part]}</span></Pop><input id="next" aria-label="다음" /></>));
+};
+/* the date field and the copy link, on the page or in a shadow root */
+window.fields = (html, shadow) => {
+  put('');
+  const app = document.querySelector('#app');
+  const host = shadow ? app.appendChild(document.createElement('div')).attachShadow({ mode: 'open' }) : app;
+  if (html) {
+    host.innerHTML = UI.items.get('date-field').render({}) + UI.items.get('copy-link').render({});
+    return UI.init(host);
+  }
+  root = createRoot(host);
+  flushSync(() => root.render(<><DateField label="제출일" defaultValue="2026-12-10" /><CopyLink url="https://share.example/a1b2" /></>));
+};
+/* what is selected in the field that has the focus, if it is that one */
+window.chosen = (css) => {
+  let el = document.activeElement;
+  if (el.shadowRoot) el = el.shadowRoot.activeElement;
+  const { selectionStart: from, selectionEnd: to, value } = el;
+  return !el.matches(css) ? 'nothing' : from === to ? 'a caret' : to - from === value.length ? 'all' : 'a part';
+};
+document.addEventListener('dragstart', (e) => window.held && e.preventDefault());
+/* whether a press on the field that never ends there holds back the end of another one */
+window.lost = (css) => ['mouse', 'touch'].some((pointerType) => {
+  const send = (to, type) => !to.dispatchEvent(new PointerEvent(type, { pointerType, bubbles: true, cancelable: true }));
+  document.activeElement.blur();
+  send(document.querySelector(css), 'pointerdown');
+  send(document.querySelector(css), 'mousedown');
+  return send(document.body, 'mouseup');
+});
+/* a dialog or a popover of the page that holds a shadow root with one of them in it */
+window.rooted = (part, box, html) => {
+  put((box === 'popover' ? plain(box, '<div id="inner"></div>') : '<dialog><div id="inner"></div></dialog>') + '<input id="out" aria-label="밖">');
+  UI.init(document.querySelector('#app'));
+  document.querySelector('dialog')?.showModal();
+  const host = document.querySelector('#inner').attachShadow({ mode: 'open' }), next = <input id="next" aria-label="다음" />;
+  if (html) {
+    host.innerHTML = plain(part) + renderToStaticMarkup(next);
+    return UI.init(host);
+  }
+  root = createRoot(host);
+  flushSync(() => root.render(<>{openers[part]}{next}</>));
 };
 /* Escape as the browser tells it while a syllable is composed: Chrome's way and Safari's; whether it was left to the browser */
 window.composing = (css) => [{ isComposing: true }, { keyCode: 229 }].map((how) =>
@@ -475,6 +527,56 @@ for (const [name, html] of [
     }
   }
 }
+for (const [name, , html] of PANELS) {
+  const part = `${name}${html ? ', plain page,' : ''} in a shadow root`;
+  await pg.evaluate(`nested('${name}', ${html}, true)`);
+  await open('[aria-haspopup]');
+  await open('#inner [aria-haspopup]');
+  await pg.locator('#inner .ui-float').locator('button, input, [tabindex]').first().hover();
+  await pg.mouse.down();
+  await settled(pg);
+  await ok(
+    async () => (await shown('.ui-float')) === 2,
+    `${part}: a press in it leaves it open, and the popover around it (#479)`,
+  );
+  await pg.mouse.up();
+  await pg.locator('#next').click();
+  await ok(async () => (await shown('.ui-float')) === 0, `${part}: a press beside it closes both`);
+  for (const [box, at] of [
+    ['<dialog>', '#next'],
+    ['popover', '#next'],
+    ['popover', '#out'],
+  ] as const) {
+    const where = `${part} in a ${box}, the focus in ${at}`;
+    await pg.evaluate(`rooted('${name}', '${box}', ${html})`);
+    if (box === 'popover') await open('[aria-haspopup]');
+    await open('#inner [aria-haspopup]');
+    await pg.locator(at).focus();
+    await pg.keyboard.press('Escape');
+    await ok(
+      async () => (await shown('#inner .ui-float')) === 0 && (await shown('#next')) === 1,
+      `${where}: Escape closes it alone (#479)`,
+    );
+    await pg.keyboard.press('Escape');
+    await ok(async () => (await shown('#next')) === 0, `${where}: the next the ${box}`);
+  }
+}
+await pg.evaluate("rooted('autocomplete', '<dialog>', true)");
+await pg.locator('#inner [role=combobox]').click();
+await pg.locator('#inner [role=option]').first().hover();
+await pg.mouse.down();
+await settled(pg);
+await ok(
+  async () => (await shown('#inner [role=listbox]')) === 1,
+  'autocomplete, plain page, in a shadow root: a press in its list leaves it open (#479)',
+);
+await pg.mouse.up();
+await pg.locator('#inner [role=combobox]').click();
+await pg.locator('#next').click();
+await ok(
+  async () => (await shown('#inner [role=listbox]')) === 0,
+  'autocomplete, plain page, in a shadow root: a press beside it closes it',
+);
 await pg.evaluate("nested('field')");
 await open('[aria-haspopup]');
 await pg.locator('#own').focus();
@@ -514,6 +616,85 @@ await ok(
 );
 await pg.keyboard.press('Escape');
 await ok(async () => (await shown('.ui-mega-menu__panel')) === 0, 'mega-menu: Escape closes it');
+/* a press on a field of the date field or on the copy link, the mouse moving meanwhile (#413) */
+const YEAR = '[data-seg=y]';
+const MONTH = '[data-seg=m]';
+const LINK = '.ui-copy-link__url';
+const drag = async (css: string, dx: number) => {
+  const { x, y, width, height } = (await pg.locator(css).boundingBox())!;
+  const from = x + Math.min(width / 2, 30); // on the text
+  await pg.mouse.move(from, y + height / 2);
+  await pg.mouse.down();
+  if (dx) await pg.mouse.move(from + dx, y + height / 2, { steps: 6 });
+  await pg.mouse.up();
+  await settled(pg);
+};
+const chosen = (css: string) => pg.evaluate<string>(`chosen('${css}')`);
+const dated = () =>
+  pg.evaluate<string>(
+    "[...document.querySelectorAll('.ui-date-field input')].map((el) => el.value).join('-')",
+  );
+for (const html of [false, true]) {
+  const how = html ? 'plain page' : 'React';
+  for (const held of [true, false])
+    for (const dx of [0, -6, 6, 30, 60]) {
+      const what = `${how}, a press that moves ${dx}px${held ? ', as on a Mac' : ''}`;
+      await pg.evaluate(`held = ${held}, fields(${html})`);
+      await drag(MONTH, dx);
+      const month = await chosen(MONTH);
+      await ok(month === 'all', `date-field, ${what}: all of the month is selected: ${month}`);
+      await pg.keyboard.type('05');
+      const date = await dated();
+      await ok(/-05-(?!05)\d\d$/.test(date), `date-field, ${what}: 05 typed is the month: ${date}`);
+      await drag(LINK, dx);
+      const link = await chosen(LINK);
+      await ok(link === 'all', `copy-link, ${what}: all of the address is selected: ${link}`);
+      await drag(YEAR, 0);
+      await pg.keyboard.type('2027'); // the focus goes on to the month
+      await drag(MONTH, dx);
+      await pg.keyboard.type('07');
+      const next = await dated();
+      await ok(
+        /^2027-07-(?!07)\d\d$/.test(next),
+        `date-field, ${what}, on the month after the year was typed: 07 typed is the month: ${next}`,
+      );
+    }
+  await pg.evaluate(`held = false, fields(${html})`);
+  for (const dx of [0, 30, 30]) {
+    await drag(MONTH, dx);
+    await pg.waitForTimeout(600); // Edge drags the text at the second press or at the third
+  }
+  const same = await dated();
+  await ok(
+    /^2026-12-\d\d$/.test(same),
+    `date-field, ${how}, a second and a third press that move 30px: the date is as it was: ${same}`,
+  );
+  for (const shadow of [false, true])
+    for (const css of [MONTH, LINK]) {
+      await pg.evaluate(`fields(${html}, ${shadow})`);
+      await drag(css, 0);
+      await pg.waitForTimeout(600); // no double click, which selects a word
+      await drag(css, 0);
+      const second = await chosen(css);
+      await ok(
+        second === 'a caret',
+        `${css}, ${how}${shadow ? ', in a shadow root' : ''}: a second press places the caret: ${second}`,
+      );
+      await pg.keyboard.press('Tab');
+      await pg.waitForTimeout(600);
+      await drag(css, 0);
+      const again = await chosen(css);
+      await ok(
+        again === 'all',
+        `${css}, ${how}${shadow ? ', in a shadow root' : ''}: after Tab, a press at the same spot selects all: ${again}`,
+      );
+      if (!shadow)
+        await ok(
+          !(await pg.evaluate<boolean>(`lost('${css}')`)),
+          `${css}, ${how}: a press that never ended holds back no other's end`,
+        );
+    }
+}
 await pg.setViewportSize({ width: 900, height: 460 });
 for (const part of ['ui-bottom-sheet', 'ui-drawer']) {
   const m = await pg.evaluate<{ past: number; over: number; body: number }>(`low('${part}')`);
@@ -563,14 +744,17 @@ await ok(
 );
 
 /* how parts of the basics lie in a plain page */
-const chosen = await pg.evaluate<string[]>(`(() => {
+const chosenCard = await pg.evaluate<string[]>(`(() => {
   put(UI.items.get('card').render({ layout: 'horizontal', state: 'selected' }));
   const card = document.querySelector('.ui-card'), over = getComputedStyle(card, '::after');
   return [getComputedStyle(card).boxShadow, over.boxShadow, over.inset, over.pointerEvents];
 })()`);
 await ok(
-  chosen[0] !== 'none' && chosen[1] === chosen[0] && chosen[2] === '0px' && chosen[3] === 'none',
-  `card, chosen, with a picture: its inner hairline lies over the picture too: ${chosen}`,
+  chosenCard[0] !== 'none' &&
+    chosenCard[1] === chosenCard[0] &&
+    chosenCard[2] === '0px' &&
+    chosenCard[3] === 'none',
+  `card, chosen, with a picture: its inner hairline lies over the picture too: ${chosenCard}`,
 );
 
 const lined = await pg.evaluate<Record<string, string>>(`(() => {
@@ -678,6 +862,40 @@ await ok(
   `stat-row, a strip at 360: ${strips.join('; ')}`,
 );
 
+const lines = await pg.evaluate<Record<string, string>>(`(() => {
+  const strip = (width, tiles) => {
+    put('<div style="' + width + '"><div class="ui-stat-row" data-type="strip" data-columns="auto">' + tiles.map((time) => {
+      const box = document.createElement('div');
+      box.innerHTML = UI.items.get('stat-tile').render({ size: 's', delta: time === 'both' ? 'up' : 'none', frame: 'none' });
+      box.querySelector('.ui-stat-tile__label').textContent = '남은 날';
+      const foot = box.querySelector('.ui-stat-tile__time');
+      if (time) foot.textContent = time === 'both' ? '12.14 기준' : time;
+      else foot.remove();
+      return box.innerHTML;
+    }).join('') + '</div></div>');
+    return [...document.querySelectorAll('.ui-stat-tile')].map(at);
+  };
+  const got = {};
+  strip('width: 22.375rem', ['오늘 오전 9시에 센 값과 견줌', '아직 한 번도 센 값이 없어서 비어 있음', '']);
+  const times = [...document.querySelectorAll('.ui-stat-tile__time')];
+  got['a long time'] = times.every((el) => el.scrollWidth <= el.clientWidth && at(el).height > 24) ? 'on more lines' : 'cut';
+  const bare = strip('width: 22.375rem', ['', '', '', '']), foot = strip('width: 22.375rem', ['both', '', '', '']);
+  got['four in two rows'] = foot[0].top === foot[1].top && foot[2].top > foot[0].bottom - 2 ? 'yes' : 'no';
+  got['room left under the second row'] = Math.round(foot[2].height - bare[2].height) + '';
+  got['in a holder as wide as it'] = strip('display: inline-block', ['', '', '']).every((r) => r.width > 64) ? 'as wide as its words' : 'squeezed';
+  return got;
+})()`);
+await ok(
+  JSON.stringify(lines) ===
+    JSON.stringify({
+      'a long time': 'on more lines',
+      'four in two rows': 'yes',
+      'room left under the second row': '0',
+      'in a holder as wide as it': 'as wide as its words',
+    }),
+  `stat-row, a strip at 358, what stands under the figures: ${JSON.stringify(lines)}`,
+);
+
 const wells = await pg.evaluate<string[]>(`(() => {
   put('<input class="ui-input" value="글"><select class="ui-input"><option>A3</option></select><input class="ui-input" type="date"><input class="ui-input" type="time"><select class="ui-input" disabled></select><input class="ui-input" disabled><input class="ui-input" readonly>');
   document.querySelectorAll('.ui-input').forEach((el) => (el.style.transition = 'none'));
@@ -689,6 +907,57 @@ const wells = await pg.evaluate<string[]>(`(() => {
 await ok(
   wells.slice(1, 4).every((w) => w === wells[0]) && wells[6] !== wells[0],
   `ui-input on a select, a date and a time field is a text field's, a read-only one is not: ${wells.join('; ')}`,
+);
+
+// the marks of a browser's own fields, seen: the end of the field is not that of an empty text field
+const pictured = async (html: string, side = 'right') =>
+  pg.screenshot({
+    clip: await pg.evaluate(`(() => {
+      put(${JSON.stringify(html)});
+      const r = at(document.querySelector('.ui-input'));
+      return { x: ${side === 'left' ? 'r.left' : 'r.right - 32'}, y: r.top, width: 32, height: r.height };
+    })()`),
+  });
+const select = (more = '') => `<select class="ui-input" ${more}><option></option></select>`;
+const input = (more = '') => `<input class="ui-input" ${more}>`;
+const pink = 'style="background: #fdd"';
+for (const forcedColors of ['none', 'active'] as const) {
+  await pg.emulateMedia({ forcedColors });
+  const blank = await pictured(input());
+  const seen = {
+    select: !(await pictured(select())).equals(blank),
+    'on a ground of its own': !(await pictured(select(pink))).equals(await pictured(input(pink))),
+    'size 1': !(await pictured(select('size="1"'))).equals(blank),
+    'read-only': !(await pictured(`<div data-state="readonly">${select()}</div>`)).equals(
+      await pictured(input('readonly')),
+    ),
+    'right to left': !(await pictured(`<div dir="rtl">${select()}</div>`, 'left')).equals(
+      await pictured(input(), 'left'),
+    ),
+    date: !(await pictured(input('type="date"'))).equals(blank),
+    time: !(await pictured(input('type="time"'))).equals(blank),
+    'no mark: a text field with a list': (
+      await pictured(input('list="l"') + '<datalist id="l"><option>1</option></datalist>')
+    ).equals(blank),
+  };
+  await ok(
+    Object.values(seen).every(Boolean),
+    `the mark of a browser's own select, date and time field, forced colours ${forcedColors}: ${JSON.stringify(seen)}`,
+  );
+}
+await pg.emulateMedia({ forcedColors: null });
+
+const arrows = await pg.evaluate<string[]>(`(() => {
+  put('<style>.mine { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2714%27 height=%2714%27/%3E"); } .round select { appearance: none; } .round::after { content: "v"; }</style>'
+    + '<select class="ui-input mine"></select><div class="round"><select class="ui-input"></select></div>');
+  return [...document.querySelectorAll('select')].map((el) => {
+    const c = getComputedStyle(el);
+    return [c.appearance, c.backgroundImage.slice(0, 4), c.backgroundSize].join(' ');
+  });
+})()`);
+await ok(
+  arrows.join('; ') === 'none url( auto; none none auto',
+  `a select whose page draws the arrow, on it or round it, has that one alone: ${arrows.join('; ')}`,
 );
 
 for (const how of ['React', 'a plain page']) {
@@ -744,7 +1013,7 @@ const quiet = await pg.evaluate<Record<string, string>>(`(() => {
     const s = of(find('.ui-status-count'));
     return (clear(s.borderTopColor) ? '' : 'a line, ') + s.backgroundColor;
   });
-  got.count = grounds[0].startsWith('a line') && !grounds.slice(1).some((g) => g.startsWith('a line')) && new Set(grounds.slice(1)).size === 3 ? 'no line, three grounds' : grounds.join('; ');
+  got.count = grounds[0].startsWith('a line') && !grounds.slice(1).some((g) => g.startsWith('a line')) && new Set(grounds.slice(1)).size === 3 && / 0?\\.0\\d+\\)$/.test(grounds[1]) ? 'no line, three grounds, a share of the ink' : grounds.join('; ');
   put(draw('comment-thread', { look: 'quiet' }));
   got.author = [...document.querySelectorAll('.ui-comment-item__author')].every((a) => of(a).fontWeight === of(find('.ui-markdown-view p')).fontWeight) ? 'as its words' : 'heavier';
   got['not asked for'] = ['status-tag', 'status-count', 'comment-thread'].filter((id) => draw(id, UI.defaults(UI.items.get(id))).includes('data-look')).join() || 'not written';
@@ -755,7 +1024,7 @@ await ok(
     JSON.stringify({
       'grouped-list': 'no pill, at the edge, a title',
       'kanban-board': 'no pill, at the edge, a title',
-      count: 'no line, three grounds',
+      count: 'no line, three grounds, a share of the ink',
       author: 'as its words',
       'not asked for': 'not written',
     }),

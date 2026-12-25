@@ -593,7 +593,7 @@ UI.part('autocomplete', (el) => {
     } else input.removeAttribute('aria-activedescendant');
   };
   const outside = (e: any) => {
-    if (!el.contains(e.target)) shut();
+    if (!e.composedPath().includes(el)) shut(); // in a shadow root the target is its host
   };
   const open = () => {
     if (!list.hidden) return;

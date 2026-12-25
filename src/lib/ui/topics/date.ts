@@ -759,22 +759,30 @@ UI.part('date-field', (el) => {
       check();
     });
     let pressed = false,
-      tap = false;
+      keep = false,
+      mouse = false;
     on(inp, 'focus', () => {
       inp.select();
       /* a dialog that opens on it: Safari puts the caret at the start after this */
       queueMicrotask(() => inp.selectionEnd || inp.select());
     });
-    /* as in Chrome, the first tap on one that had the focus already keeps it selected; the next places the caret */
+    /* the press that brings the focus keeps all of the box selected; so does the first one on a box that had it already:
+       a tap, as in Chrome, and a mouse while all of it is selected. The next places the caret */
     on(inp, 'pointerdown', (e) => {
-      tap = e.pointerType === 'touch' && !pressed;
+      const all = inp.selectionEnd - inp.selectionStart === inp.value.length;
+      keep = !inp.matches(':focus') || (!pressed && (e.pointerType === 'touch' || all));
       pressed = true;
+      mouse = e.pointerType === 'mouse';
     });
-    /* Safari puts the caret where the press was as it ends, which undoes the selection made on focus */
-    on(inp, 'mousedown', () => {
-      if (tap || inp !== document.activeElement)
-        document.addEventListener('mouseup', (up) => up.preventDefault(), { once: true });
+    /* a mouse that moves as it presses would select a part or drag the text away, and the end of a press puts the caret
+       where it was: Safari's after a finger, every browser's where a press before had put one */
+    on(inp, 'mousedown', (e) => {
+      if (!keep || !mouse) return;
+      e.preventDefault();
+      inp.focus({ preventScroll: true });
     });
+    on(inp, 'mouseup', (e) => keep && e.preventDefault());
+    on(inp, 'dragstart', (e) => e.preventDefault()); // digits dragged into the next box: a wrong date
     on(inp, 'blur', () => {
       pressed = false;
       if (inp.dataset.seg !== 'y' && inp.value.length === 1) {
@@ -784,7 +792,7 @@ UI.part('date-field', (el) => {
     });
   });
   on(box, 'click', (e) => {
-    if (e.target === box) y.focus();
+    if (e.target === box && !box.matches(':focus-within')) y.focus(); // not a press that began in a box of it
   });
 });
 
