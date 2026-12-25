@@ -4,7 +4,7 @@
 //    lifted (#441). The parts do not answer the tap here, so it chooses nothing.
 // 2. A part that may be a link looks the same as a link and as a button (#442).
 // 3. A date or time field is a grid, since in a block box WebKit draws its text at the top (#446). This browser draws
-//    it in the middle either way, so only the value is held here.
+//    it in the middle either way, so only the value is held here; and that a project's own class still hides the field.
 //   node scripts/check/touch-look.ts
 import { launch } from './edge.ts';
 import { page as served } from './served.ts';
@@ -44,6 +44,7 @@ const PARTS: [string, string, Record<string, string>?][] = [
   ['payment-method', '.ui-payment-method'],
   ['response-feedback', '.ui-response-feedback__btn'],
   ['citations', ':is(.ui-citations__mark, .ui-citations__chip)'],
+  ['citations', '.ui-citations__list li'],
 ];
 
 /** Parts that may be a link as well: their press leads somewhere. */
@@ -59,6 +60,11 @@ const LINKS: [string, string][] = [
   ['tab-bar', '.ui-tab-bar__item'],
   ['side-nav', '.ui-side-nav__item'],
   ['grouped-list', '.ui-grouped-list__row'],
+  ['export-menu', '.ui-opt'],
+  ['git-graph', '.ui-git-graph__row'],
+  ['share-sheet', '.ui-share-sheet__target'],
+  ['recent-searches', '.ui-recent-searches__term'],
+  ['suggested-searches', '.ui-suggested-searches__term'],
 ];
 
 /* in the page: one sample at a time in a box of its own, and what its parts look like */
@@ -68,10 +74,10 @@ const SETUP = `(() => {
   for (const type of ['pointerdown', 'click'])
     host.addEventListener(type, (e) => { e.preventDefault(); e.stopPropagation(); }, true); // no behaviour of the part answers
   const still = document.createElement('style');
-  still.textContent = '*, *::before, *::after { transition: none !important; animation: none !important }';
+  still.textContent = '*, *::before, *::after { transition: none !important; animation: none !important } .project-hides { display: none }';
   document.head.append(still);
   document.body.append(host);
-  const CHOSEN = '[aria-current], [aria-selected=true], [aria-checked=true], [aria-pressed=true], [data-active=true], [data-state=selected], [data-step-state=current] > *';
+  const CHOSEN = '[aria-current], [aria-selected=true], [aria-checked=true], [aria-pressed=true], [data-active=true], [data-on], [data-state=selected], [data-step-state=current] > *';
   const look = (e, boxes = ['', '::before', '::after']) => [e, ...e.querySelectorAll('*')].flatMap((x) => boxes.map((pseudo) => {
     const s = getComputedStyle(x, pseudo);
     return Object.fromEntries([...s].map((k) => [k, s.getPropertyValue(k)]));
@@ -115,8 +121,8 @@ const SETUP = `(() => {
       return changed(button, look(a, seen)).filter((k) => !/^(appearance|background-position|cursor)$/.test(k));
     },
     dates: () => ['date', 'time', 'datetime-local', 'month', 'week', 'text'].map((type) => {
-      host.innerHTML = '<input class="ui-input" type="' + type + '">';
-      return type + ' ' + getComputedStyle(host.firstChild).display;
+      host.innerHTML = ['', ' project-hides'].map((c) => '<input class="ui-input' + c + '" type="' + type + '">').join('');
+      return [type, ...[...host.children].map((e) => getComputedStyle(e).display)].join(' ');
     }),
   };
   return matchMedia('(hover: none) and (pointer: coarse)').matches;
@@ -165,8 +171,9 @@ for (const [id, what] of LINKS) {
 }
 const dates = (await page.evaluate(() => touchLook.dates())).join(', ');
 await c.ok(
-  dates === 'date grid, time grid, datetime-local grid, month grid, week grid, text block',
-  `a date or time field is a grid: ${dates}`,
+  dates ===
+    'date grid none, time grid none, datetime-local grid none, month grid none, week grid none, text block none',
+  `a date or time field is a grid, and a project's own class hides it: ${dates}`,
 );
 await b.close();
 process.exit(c.end() ? 0 : 1);

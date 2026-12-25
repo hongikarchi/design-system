@@ -48,8 +48,15 @@
     background var(--motion-fast);
 }
 /* a date or time field: in a block box WebKit draws its text at the top, in a flex box Chrome draws its button beside
-   the text; in a grid of one full column both draw it as a text field's */
-.ui-input:is([type='date'], [type='time'], [type='datetime-local'], [type='month'], [type='week']) {
+   the text; in a grid of one full column both draw it as a text field's. :where, so that the rule weighs what .ui-input
+   does and a project's own class still hides the field */
+.ui-input:where(
+  [type='date'],
+  [type='time'],
+  [type='datetime-local'],
+  [type='month'],
+  [type='week']
+) {
   display: grid;
   grid-template-columns: 100%;
 }

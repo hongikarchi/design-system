@@ -449,8 +449,13 @@
   color: var(--color-ink-2);
   cursor: pointer;
 }
-.ui-citations__list li:hover {
+.ui-citations__list li:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-citations__list li:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-citations__list li > span:nth-child(2) {
   flex: 1;
