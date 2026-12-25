@@ -140,7 +140,7 @@ import { BottomSheet } from './src/components/bottom-sheet/BottomSheet';
 import { Button } from './src/components/button/Button';
 import { Modal } from './src/components/modal/Modal';
 import { UI } from './src/lib/ui/ui';
-import './src/lib/ui/topics';
+import './src/lib/ui/behaviours';
 import './src/lib/ui/topics/form.css';
 import './src/lib/ui/topics/navigation.css';
 
