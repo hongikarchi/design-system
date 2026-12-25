@@ -17,8 +17,9 @@ export function float(
   opt: { onOpen?: () => void; onClose?: () => void } = {},
 ): FloatApi {
   let endEscape: (() => void) | undefined;
-  const outside = (e: any) => {
-    if (!panel.contains(e.target) && !trigger.contains(e.target)) api.close(false);
+  const outside = (e: PointerEvent) => {
+    const path = e.composedPath(); // in a shadow root the target is its host
+    if (!path.includes(panel) && !path.includes(trigger)) api.close(false);
   };
   const api: FloatApi = {
     get isOpen() {

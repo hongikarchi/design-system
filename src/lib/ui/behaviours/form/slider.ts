@@ -27,5 +27,6 @@ export function wireSlider(el: El): void {
     if (out) out.textContent = before + input.value + after;
   };
   on(input, 'input', sync);
+  if (input.form) on(input.form, 'reset', () => setTimeout(sync)); // the form puts the value back after the event
   sync();
 }

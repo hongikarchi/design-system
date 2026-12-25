@@ -63,7 +63,9 @@ export function wireFileUpload(el: El): void {
     if (off()) return;
     input.value = '';
     show();
+    input.focus(); // the cross that had it is gone
   });
   if (input.form) on(input.form, 'reset', () => setTimeout(show)); // the form empties the input after the event
+  if (input.files!.length) show(); // chosen before this script was there
   input.autocomplete = 'off'; // or the browser fills it again, unseen, when a person goes back to the page
 }

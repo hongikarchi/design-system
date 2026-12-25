@@ -84,7 +84,9 @@ const SLIDERS = [
 const UNITS = `<div id="units">${SLIDERS.map(
   ([range, words]) =>
     `<div class="ui-slider"><input type="range" ${range} aria-label="크기"><output>${words}</output></div>`,
-).join('')}</div>`;
+).join(
+  '',
+)}</div><form id="filter"><div class="ui-slider"><input type="range" value="40" aria-label="크기"><output>40%</output></div></form>`;
 
 /** Every computed style of the elements a selector finds, and their boxes, each with the element's name. */
 const STYLES = `(of) => [...document.querySelectorAll(of)].flatMap((el) => {
@@ -237,6 +239,19 @@ await area.locator('input').press('ArrowRight');
 await ok(
   async () => (await area.locator('output').innerText()) === '201 m²',
   'slider: moved, the unit beside it stays',
+);
+const filter = page.locator('#filter .ui-slider');
+await filter.locator('input').press('End');
+await ok(
+  async () => (await filter.locator('output').innerText()) === '100%',
+  'slider in a form: moved to the end',
+);
+await page.evaluate("document.querySelector('#filter').reset()");
+await ok(
+  async () =>
+    (await filter.locator('output').innerText()) === '40%' &&
+    (await filter.locator('input').getAttribute('style')) === '--_at: 40%;',
+  "slider in a form: after the form's reset the number and the filled part are back too (#480)",
 );
 
 const stepper = page.locator('.ui-number-stepper');

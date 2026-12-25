@@ -202,13 +202,21 @@ const threads = (sheet: HTMLElement) => {
   });
   svg.innerHTML = d;
 };
-const settle = (st: HTMLElement): void => {
+const settle = (st: HTMLElement, waited = 0): void => {
   if (!fit(st)) return;
   /* mounts measure the page, and some redraw once fonts load (flow.ts); run them only after fonts are in, while the
-     stage is shown, so no later redraw lands on a hidden cell. */
+     stage is shown, so no later redraw lands on a hidden cell.
+     In WebKit `ready` can be fulfilled while a face is still on its way, and to wait for it alone, again and again,
+     never gives the page a turn (#490). So every face asked for is waited for too (one on its way says "error" there,
+     not "loading"), and once more only when others were asked for meanwhile. */
   if (document.fonts && document.fonts.status !== 'loaded') {
-    document.fonts.ready.then(() => settle(st));
-    return;
+    const asked = [...document.fonts].filter((f) => f.status !== 'unloaded');
+    if (asked.length > waited) {
+      void Promise.allSettled([document.fonts.ready, ...asked.map((f) => f.loaded)]).then(() =>
+        settle(st, asked.length),
+      );
+      return;
+    }
   }
   L.ready(st);
   st.querySelectorAll<HTMLElement>('.layout-threads[data-sample]').forEach(threads);
@@ -229,7 +237,8 @@ const watch = (root: ParentNode = document): void =>
     }
     settle(st);
   });
-const refit = (): void => document.querySelectorAll<HTMLElement>('.layout-stage').forEach(settle);
+const refit = (): void =>
+  document.querySelectorAll<HTMLElement>('.layout-stage').forEach((st) => settle(st));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
 
 /* a role's value on a page of a frame and mode: read from a hidden page, so edits on the page count */
