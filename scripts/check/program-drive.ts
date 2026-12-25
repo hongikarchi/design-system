@@ -931,6 +931,37 @@ await ok(
   '390: a pressed card brings its panel up',
 );
 
+// ---- the tables of the screens: this low a window puts even the sample's few rows under the edge ----
+/** Whether every table shown fits its frame and, `edge` given, the heads of the first stay there at its last row. */
+const kept = (edge?: string) =>
+  page.evaluate(`(() => {
+    const wraps = [...document.querySelectorAll('.ui-table-wrap')].filter((e) => e.checkVisibility());
+    const at = (e) => e.getBoundingClientRect(), last = [...wraps[0].querySelectorAll('tbody tr')].at(-1);
+    last.scrollIntoView({ block: 'center' });
+    const from = ${edge};
+    return wraps.every((e) => e.scrollWidth <= e.clientWidth) && (from === undefined ||
+      (at(wraps[0]).top < from && Math.abs(at(wraps[0].querySelector('thead')).top - from) < 1));
+  })()`);
+const CANVAS = "at(document.querySelector('#canvas')).top";
+for (const w of [1440, 390]) {
+  page = await open(w, 180, '#project=office-site');
+  await rail('activity');
+  // under 42rem its rows are lines of their own, with no heads
+  await ok(() => kept(w < 600 ? undefined : CANVAS), `${w}: 활동 fits, its heads stay in view`);
+  await rail('from-code');
+  await ok(() => kept(CANVAS), `${w}: 코드에서 찾기, its values: they fit, the heads stay in view`);
+  await page.locator('.screen [role=tab]').nth(1).click();
+  await ok(() => kept(CANVAS), `${w}: 코드에서 찾기, its components: the same`);
+  await rail('figma');
+  await ok(() => kept(CANVAS), `${w}: Figma 변수 fits, its heads stay in view`);
+}
+await page.setViewportSize({ width: 1440, height: 180 });
+await page.goto(await served('catalog', 'sitemap'));
+await ok(
+  () => kept("at(document.querySelector('main > .ui-sticky-header')).bottom"),
+  '1440: 사이트맵 fits, its heads stay under the name of the table',
+);
+
 await b.close();
 logs.forEach((l) => console.log('console: ' + l));
 const held = end();

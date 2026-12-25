@@ -82,6 +82,7 @@ export default function FigmaVariables({ open, ask }: ScreenProps) {
               <Table
                 className="rows rows--figma"
                 density="compact"
+                scroll="page"
                 headerRow={
                   <>
                     <TableHead plain>Figma 이름</TableHead>
@@ -96,7 +97,7 @@ export default function FigmaVariables({ open, ask }: ScreenProps) {
                       <code>{v.name}</code>
                     </TableCell>
                     <TableCell>{types[v.type]}</TableCell>
-                    <TableCell>
+                    <TableCell wrap={v.type === 'STRING'}>
                       <span className="screen__value">
                         {v.type === 'COLOR' && (
                           <ValueSwatch kind="color" size="s" value={String(v.value)} />
