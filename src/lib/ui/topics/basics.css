@@ -709,7 +709,7 @@
   flex: 1 0 min-content;
   max-width: fit-content;
 }
-.ui-stat-row[data-type='strip'] .ui-stat-tile__figure wbr {
+.ui-stat-row[data-type='strip'] .ui-stat-tile__value:has(wbr) wbr {
   display: revert;
 }
 .ui-stat-row[data-type='strip'] .ui-stat-tile__label {
