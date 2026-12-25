@@ -2,6 +2,8 @@
    dialogs, toasts and snackbars; the shared parts menu, tabs, radios and pick, and the attribute data-toggle.
    It adds to UI (ui.ts) and listens on the document once, when it loads. */
 import { aboveKeyboard } from './above-keyboard';
+import { showRefused } from './refused-field';
+import { holdSecondPress } from './second-press';
 import { UI, $, $$, on, type El, type FloatApi } from './ui';
 
 const parts = UI.parts;
@@ -93,6 +95,7 @@ UI.open = (d) => {
   d.classList.remove('is-closing');
   d.showModal();
   on(d, 'close', aboveKeyboard(d), { once: true });
+  on(d, 'close', showRefused(d), { once: true });
 };
 UI.close = (d) => {
   if (!d || !d.open || d.classList.contains('is-closing')) return;
@@ -115,14 +118,24 @@ UI.close = (d) => {
   on(d, 'animationend', end, { once: true });
   setTimeout(end, 260);
 };
+holdSecondPress();
+/* on the backdrop: the dialog itself is told, and the point is outside its box */
+const onBackdrop = (e: any) => {
+  if (!e.target.matches?.('dialog.ui-layer')) return false;
+  const { left, right, top, bottom } = e.target.getBoundingClientRect();
+  return e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom;
+};
+let begun = false;
+on(document, 'pointerdown', (e) => (begun = onBackdrop(e)), true);
 on(document, 'click', (e) => {
   const opener = e.target.closest('[data-open]');
   if (opener) UI.open($(opener.dataset.open));
   const closer = e.target.closest('[data-close]');
   if (closer) UI.close(closer.closest('dialog'));
-  /* a press on the backdrop lands on the dialog itself */
-  if (e.target.matches && e.target.matches('dialog.ui-layer') && e.target.dataset.strict !== 'true')
-    UI.close(e.target);
+  /* a press that began in the dialog and ended elsewhere, as when words are chosen by dragging, is told as one on the
+     dialog itself too; a click() by code has no place */
+  if (e.isTrusted ? begun && onBackdrop(e) : e.target.matches?.('dialog.ui-layer'))
+    if (e.target.dataset.strict !== 'true') UI.close(e.target);
   const t = e.target.closest('[data-toast]');
   if (t) UI.toast(t.dataset.toast, { type: t.dataset.toastType });
   const s = e.target.closest('[data-snackbar]');

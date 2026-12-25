@@ -953,6 +953,7 @@
   align-items: flex-start;
   min-width: 0;
   overflow: hidden;
+  text-decoration: none; /* a tile may be a link */
   padding: var(--space-1) var(--space-2);
   background: var(--color-surface);
   border: var(--line-hair) solid var(--color-line);

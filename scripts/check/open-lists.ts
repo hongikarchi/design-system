@@ -9,6 +9,8 @@
 //   A day is chosen after the sheet was scrolled by hand, and by a press that holds while the keyboard goes; a press that
 //     ends in no click holds the list no longer
 //   A list whose opener is gone or scrolled away stays in the window, and what else moves in the sheet moves on
+//   select: in a sheet with one field its list is seen whole, over the foot and with the keyboard up too, goes along with
+//     the sheet, and an option in it is chosen; in a sheet with the room for it, it hangs in its field's box (#457)
 //   A person's scroll and a new window size close what they always closed, with and without a keyboard before
 //   node scripts/check/open-lists.ts
 import path from 'node:path';
@@ -81,6 +83,12 @@ const plain = {
   select: drawn('select'), colour: drawn('color-picker'),
 };
 window.names = [Object.keys(parts), Object.keys(plain)];
+// a list as high as it gets, in a sheet with one field beside it
+const kinds = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => '종류 ' + i);
+parts['long select'] = <Select label="종류" options={kinds} />;
+plain['long select'] = '<div class="ui-select" data-ui="select"><span class="ui-label">종류</span><div class="ui-select__box">' +
+  '<button type="button" class="ui-input ui-select__button" aria-haspopup="listbox" aria-expanded="false"><span class="ui-select__value">종류 1</span></button>' +
+  '<ul class="ui-float" role="listbox" hidden>' + kinds.map((t, i) => '<li class="ui-opt" role="option" tabindex="-1" aria-selected="' + !i + '">' + t + '</li>').join('') + '</ul></div></div>';
 const six = [0, 1, 2, 3, 4, 5];
 let root;
 window.gone = () => {
@@ -92,13 +100,13 @@ window.show = (name, html, after) => {
   const host = document.querySelector('#app');
   if (!html) {
     const part = <div id="part">{parts[name]}</div>;
-    const fields = six.map((i) => <label key={i} className="ui-text-field"><span className="ui-label">칸</span><input className="ui-input" data-field="" /></label>);
+    const fields = (name === 'long select' ? [0] : six).map((i) => <label key={i} className="ui-text-field"><span className="ui-label">칸</span><input className="ui-input" data-field="" /></label>);
     root = createRoot(host);
     return flushSync(() => root.render(<BottomSheet open type="content" title="새 도면" footer={<button className="ui-button">저장</button>}>
       {fields.slice(0, after)}{part}{fields.slice(after)}</BottomSheet>));
   }
   const part = '<div id="part">' + plain[name] + '</div>';
-  const fields = six.map(() => '<label class="ui-text-field"><span class="ui-label">칸</span><input class="ui-input" data-field></label>');
+  const fields = (name === 'long select' ? [0] : six).map(() => '<label class="ui-text-field"><span class="ui-label">칸</span><input class="ui-input" data-field></label>');
   host.innerHTML = '<dialog class="ui-layer ui-bottom-sheet" aria-label="새 도면"><div class="ui-bottom-sheet__body">' +
     [...fields.slice(0, after), part, ...fields.slice(after)].join('') + '</div><footer class="ui-bottom-sheet__foot"><button class="ui-button">저장</button></footer></dialog>';
   UI.init(host);
@@ -112,7 +120,9 @@ window.list = () => {
   // the colour picker's hangs from its field, which holds the button
   const opener = (button.closest('.ui-color-picker__field') ?? button).getBoundingClientRect(), r = panel.getBoundingClientRect();
   const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  const ends = [r.top + 3, r.bottom - 3].map((y) => document.elementFromPoint(r.left + r.width / 2, y));
   return { away: Math.max(r.top - opener.bottom, opener.top - r.bottom), pressed: panel.contains(hit), top: r.top, bottom: r.bottom,
+    whole: ends.every((e) => panel.contains(e)) && r.top >= view.offsetTop && r.bottom <= view.offsetTop + view.height, lifted: panel.matches(':popover-open'),
     sheet: document.querySelector('.ui-layer').getBoundingClientRect().top };
 };
 /* the field typed in stands whole over the sheet's button */
@@ -147,6 +157,10 @@ interface List {
   top: number;
   bottom: number;
   sheet: number;
+  /** From its first row to its last nothing lies over it, and it is in what is seen. */
+  whole: boolean;
+  /** In the browser's top layer. */
+  lifted: boolean;
 }
 async function phone() {
   const page = await b.newPage({ viewport: { width: 390, height: 750 } });
@@ -235,6 +249,55 @@ for (const html of [false, true])
       );
       await see();
     });
+
+/* a select in a sheet that is no higher than its two fields and its foot */
+for (const html of [false, true])
+  for (const typed of [false, true])
+    jobs.push(async ({ page, list, beside, see, show, field, open }) => {
+      const what = `select, ${html ? 'plain page' : 'React'}, a short sheet${typed ? ', the keyboard up' : ''}`;
+      await show('long select', html, 1);
+      if (typed) await field(0);
+      if (typed) await see(up);
+      await open();
+      const was = await list();
+      await ok(
+        was && was.whole && was.bottom - was.top > 150,
+        `${what}: its list is seen whole (#457)`,
+      );
+      await ok(beside, `${what}: beside its field`);
+      // the focus is in the list, so a phone's keyboard goes
+      await see();
+      await ok(
+        async () => (await beside()) && (await list())!.whole,
+        `${what}: ${typed ? 'also when the keyboard goes' : 'and it stays so'}`,
+      );
+      await page.locator('#part [role=option]').nth(2).click();
+      await ok(
+        async () =>
+          !(await list()) &&
+          (await page.locator('#part [aria-haspopup]').textContent())!.trim() === '종류 3',
+        `${what}: an option in it is chosen, and it closes`,
+      );
+      await ok(
+        () =>
+          page.evaluate(
+            "[...document.querySelectorAll('#part [role=listbox]')].every((e) => !e.popover && !e.style.cssText)",
+          ),
+        `${what}: nothing is left on it`,
+      );
+      await page.evaluate('gone()');
+    });
+for (const html of [false, true])
+  jobs.push(async ({ page, list, show, open }) => {
+    await show('select', html, 0);
+    await open();
+    const now = await list();
+    await ok(
+      now && now.whole && !now.lifted,
+      `select, ${html ? 'plain page' : 'React'}, room in the sheet: its list hangs in the box (#457)`,
+    );
+    await page.evaluate('gone()');
+  });
 
 /* a field in a popover: the keyboard comes for it, and the sheet stands still */
 jobs.push(async ({ page, list, beside, see, show, field, open }) => {

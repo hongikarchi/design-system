@@ -360,6 +360,7 @@ dialog.ui-welcome-modal[open] {
   padding: 0 var(--space-1);
   border-radius: var(--radius-s);
   text-align: left;
+  text-decoration: none; /* a row may be a link */
   cursor: pointer;
 }
 .ui-setup-checklist__row:hover:where(:active) {
@@ -616,6 +617,7 @@ dialog.ui-welcome-modal[open] {
   padding: var(--space-1);
   border-radius: var(--radius-m);
   text-align: left;
+  text-decoration: none; /* a card may be a link */
   cursor: pointer;
   font-weight: 500;
 }

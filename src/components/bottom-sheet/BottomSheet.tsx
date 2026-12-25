@@ -14,6 +14,7 @@ import '../../lib/ui/topics/feedback.css';
 import { aboveKeyboard } from '../../lib/ui/above-keyboard';
 import { FOCUSABLE, keepsKeys, tabGoesRound } from '../../lib/ui/dialog-tab';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
+import { showRefused } from '../../lib/ui/refused-field';
 
 /** 바텀시트 (Bottom sheet): a panel that rises from the bottom of a phone screen. Registry: `bottom-sheet` in
     src/lib/ui/topics/feedback.ts. Open is the caller's state: `open` shows it, `onClose` is called by the scrim and
@@ -74,9 +75,11 @@ export function BottomSheet({
     enter(box.current);
     entered.current = true;
     const down = aboveKeyboard(box.current);
+    const done = showRefused(box.current);
     return () => {
       end();
       down();
+      done();
       entered.current = false;
       back?.focus?.();
     };

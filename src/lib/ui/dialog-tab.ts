@@ -8,6 +8,7 @@
    Safari has three ways of its own here: its Tab passes over buttons and links, a button pressed with the mouse takes
    no focus (the dialog around it does), and with the dialog focused Tab goes on from the place last pressed, which may
    be its end. In the other browsers none of this moves the focus elsewhere than it would go. No DOM at import. */
+import { holdSecondPress } from './second-press';
 
 /** What may take the focus in a dialog; also where the five look for what takes it first. */
 export const FOCUSABLE =
@@ -65,6 +66,7 @@ const nowhere = (e: KeyboardEvent) => {
 /** Once per opened dialog, before the focus moves in. Returns what ends it. The press itself moves no focus: a row half
     out of view would scroll. */
 export function keepsKeys(box: HTMLElement): () => void {
+  holdSecondPress();
   let down: Event | undefined;
   box.addEventListener('mousedown', (e) => {
     down = e;

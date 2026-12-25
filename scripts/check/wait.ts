@@ -63,6 +63,10 @@ export const settled = (page: Page): Promise<unknown> =>
     requestAnimationFrame(() => requestAnimationFrame(look));
   })`);
 
+/** Before a press where the last one closed a dialog or had the next one take its place: a person is not that fast, and
+    a press in such haste is held back (src/lib/ui/second-press.ts, HASTE). */
+export const unhurried = (page: Page): Promise<void> => page.waitForTimeout(400);
+
 /** The served page is there: its script has run and drawn it, its fonts are in, its layout pages are fitted to their
     frames, and nothing moves. The pages are loaded by a script of their own, so the browser's load event is too early. */
 export async function drawn(page: Page): Promise<void> {

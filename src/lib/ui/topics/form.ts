@@ -2,6 +2,7 @@
 import { UI, type Topic, type El, type Props } from '../ui';
 import { pastComma, places, rangeError, settleNumber, tidyNumber } from '../number-text';
 import { pressFocus } from '../press-focus';
+import { uncutList } from '../uncut-list';
 
 const { icon, attrs, esc, $, $$, on } = UI;
 const off = (p: Props) => (p.state === 'disabled' ? ' disabled' : '');
@@ -566,9 +567,13 @@ UI.part('select', (el) => {
     val = $('.ui-select__value', el);
   if (list.hasAttribute('data-static')) return;
   const opts = () => $$('[role=option]', list);
+  let inPlace: () => void;
   const f = UI.float(btn, list, {
-    onOpen: () =>
-      (opts().find((o) => o.getAttribute('aria-selected') === 'true') || opts()[0]!).focus(),
+    onOpen: () => {
+      inPlace = uncutList(btn, list);
+      (opts().find((o) => o.getAttribute('aria-selected') === 'true') || opts()[0]!).focus();
+    },
+    onClose: () => inPlace(),
   });
   const pick = (o: El) => {
     if (el.dataset.many === 'true') {

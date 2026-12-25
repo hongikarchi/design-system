@@ -180,7 +180,8 @@
 .ui-banner__text span {
   color: var(--_quiet);
 }
-.ui-banner__action {
+.ui-banner__action,
+.ui-inline-error__action {
   border-radius: 0.125rem;
   font-weight: 500;
   text-decoration: underline;
@@ -188,10 +189,12 @@
   text-underline-offset: 0.25em;
   white-space: nowrap;
 }
-.ui-banner__action:hover {
+.ui-banner__action:hover,
+.ui-inline-error__action:hover {
   text-decoration-color: currentColor;
 }
-.ui-banner__action:active {
+.ui-banner__action:active,
+.ui-inline-error__action:active {
   color: var(--color-ink-2);
 }
 .ui-banner__close {
@@ -218,10 +221,12 @@
 }
 
 /* ===== inline-error · 인라인 오류 =====
-   Figma: Feedback / Inline error   Type=Error|Success|Hint
+   Figma: Feedback / Inline error   Type=Error|Success|Hint  Action=False|True
    The line under a field, at the help line's size (form.css, .ui-help). An error is the danger colour, sign and
    words, as the field's own edge is; a success keeps its words quiet and only its tick takes the state colour; a
-   hint is the quiet help line with no sign. */
+   hint is the quiet help line with no sign. An action is the banner's text button, in ink after the message, which
+   then holds the sign and the words; where the two do not fit on one line it stands under the words, not under the
+   sign, which stays on the first line. */
 .ui-inline-error {
   display: flex;
   align-items: center;
@@ -242,6 +247,29 @@
 }
 .ui-inline-error[data-type='success'] .ui-icon {
   color: var(--color-ok);
+}
+.ui-inline-error:has(> .ui-inline-error__action) {
+  flex-wrap: wrap;
+  align-content: center; /* beside something higher, as the line without a button */
+  gap: var(--space-1) var(--space-2);
+}
+.ui-inline-error:has(> .ui-inline-error__message > .ui-icon) {
+  padding-left: calc(0.875rem + var(--space-1));
+}
+.ui-inline-error__message {
+  position: relative;
+}
+.ui-inline-error__message > .ui-icon {
+  position: absolute;
+  top: 0.1875rem;
+  right: calc(100% + var(--space-1));
+}
+.ui-inline-error__action {
+  color: var(--color-ink);
+}
+/* its press area under a finger (ui.css, "touch") ends where the field above it does, a field's gap away */
+.ui-inline-error__action::after {
+  top: calc(-1 * var(--space-2));
 }
 
 /* ===== badge · 뱃지 =====
@@ -701,7 +729,7 @@ dialog.ui-bottom-sheet.is-closing {
   position: relative; /* words only a screen reader gets (.ui-vh) stay inside what scrolls, and do not widen the page */
   flex: 0 1 auto;
   min-width: 0; /* a <fieldset> is no narrower than its content by itself */
-  min-height: var(--_least, 0);
+  min-height: var(--_least-high, 0); /* not --_least: a split view hands that down, a width */
   overflow: auto;
 }
 /* the focus band of a first field without a label is not cut at the top */
@@ -727,7 +755,7 @@ dialog.ui-bottom-sheet.is-closing {
 /* while a phone's keyboard is up (above-keyboard.ts) it stands on the edge of what is seen; a field stays in sight where
    next to nothing is left, on a phone held on its side: then the sheet scrolls as a whole */
 .ui-bottom-sheet[data-keyboard] {
-  --_least: 4.5rem;
+  --_least-high: 4.5rem;
   bottom: calc(100% - var(--_over) - var(--_seen));
   max-height: calc(var(--_seen) - 2 * var(--space-2));
 }

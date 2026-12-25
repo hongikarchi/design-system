@@ -145,6 +145,9 @@ both. A row reads them for its place only:
 }
 ```
 
+One value is written by a page on one part: `--number-field-unit`, the room of a number field's unit where neither the
+script nor React measures it, 1em a letter (`style="--number-field-unit: 4em"`).
+
 Sizes that belong to one component's own geometry (a 0.5rem dot, a 2.25rem track) are written in
 `rem`. Borders use `--line-hair` or `--line-strong`. No `px` above 2.
 
@@ -265,8 +268,15 @@ Focus is drawn once in `ui.css` for `:focus-visible` and `[data-state="focus"]`.
   specimen is the same classes on a `<div data-static>`. While a phone's keyboard is up, it, `BottomSheet`,
   `Modal` and `AlertDialog` stand in what is still seen (`above-keyboard.ts`); one opened with `showModal()` does not.
   A menu, a date list or a popover open in one of them goes along with the control that opened it (`beside-opener.ts`).
+  A save refused in it, `BottomSheet` or `Modal` brings the first `aria-invalid="true"` field and its message into view
+  (`refused-field.ts`); a page that sets no `aria-invalid`, or has neither a foot (`…__foot`) nor a `<form>`, does so itself.
+- `inline-error` takes a text button after its message: `ui-inline-error__action`, the message then in
+  `ui-inline-error__message`; React `action`, `onAction`.
 - A sample whose subject is movement sits inside `[data-demo-motion]`; it replays when pressed and
   does not loop forever.
+- Under reduced motion a transition takes 1 ms, not 0, so that `transitionend` still comes (`ui.css`). A size read right
+  after a change is therefore the old one: code that needs the new one finishes the transition first, as
+  `above-keyboard.ts` does.
 
 ### Classes that are not components
 

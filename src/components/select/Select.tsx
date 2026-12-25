@@ -2,6 +2,7 @@ import {
   Fragment,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type HTMLAttributes,
@@ -11,6 +12,7 @@ import {
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/form.css';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
+import { uncutList } from '../../lib/ui/uncut-list';
 
 /** One choice: a value, and what is shown for it (the value itself when left out). In the list it may lead with an icon
     or a face (an Avatar of size `s`) and end with a quiet note. */
@@ -112,6 +114,10 @@ export function Select({
   };
   const items = () => [...(list.current?.querySelectorAll<HTMLElement>('[role=option]') ?? [])];
 
+  useLayoutEffect(
+    () => (open === 'true' ? uncutList(button.current!, list.current!) : undefined),
+    [open],
+  );
   // on opening, focus the chosen option; a press outside closes
   useEffect(() => {
     if (open !== 'true') return;

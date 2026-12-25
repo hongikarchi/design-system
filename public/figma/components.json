@@ -2226,23 +2226,30 @@
    ],
    "variants": [
     {
-     "figma": "Type=Error",
+     "figma": "Type=Error, Has action=False",
      "changed": {},
      "html": "<span class=\"ui-inline-error\" data-type=\"error\"><svg class=\"ui-icon\" data-size=\"s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg>주소에 @가 빠졌습니다</span>"
     },
     {
-     "figma": "Type=Success",
+     "figma": "Type=Success, Has action=False",
      "changed": {
       "type": "success"
      },
      "html": "<span class=\"ui-inline-error\" data-type=\"success\"><svg class=\"ui-icon\" data-size=\"s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>쓸 수 있는 주소입니다</span>"
     },
     {
-     "figma": "Type=Hint",
+     "figma": "Type=Hint, Has action=False",
      "changed": {
       "type": "hint"
      },
      "html": "<span class=\"ui-inline-error\" data-type=\"hint\">답장 받을 주소</span>"
+    },
+    {
+     "figma": "Type=Error, Has action=True",
+     "changed": {
+      "has-action": "true"
+     },
+     "html": "<span class=\"ui-inline-error\" data-type=\"error\" data-has-action=\"true\"><span class=\"ui-inline-error__message\"><svg class=\"ui-icon\" data-size=\"s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/></svg>먼저 로그인하세요</span><button type=\"button\" class=\"ui-inline-error__action\" data-toast=\"로그인 창을 엽니다\">로그인</button></span>"
     }
    ]
   },

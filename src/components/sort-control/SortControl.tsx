@@ -103,6 +103,7 @@ export function SortControl({
       e.preventDefault();
       all[(to + all.length) % all.length]?.focus();
     } else if (e.key === 'Escape') {
+      e.preventDefault(); // the browser would close a <dialog> around it too
       e.stopPropagation();
       setOpen('false', true);
     } else if (e.key === 'Tab') setOpen('false');
@@ -129,6 +130,7 @@ export function SortControl({
             e.preventDefault();
             setOpen('true');
           } else if (e.key === 'Escape' && open === 'true') {
+            e.preventDefault();
             e.stopPropagation();
             setOpen('false');
           }

@@ -4,7 +4,7 @@
 import type { Page } from 'playwright';
 import { launch } from './edge.ts';
 import { page as served } from './served.ts';
-import { checks, drawn, settled, until } from './wait.ts';
+import { checks, drawn, settled, until, unhurried } from './wait.ts';
 
 const { ok, end } = checks();
 
@@ -555,6 +555,7 @@ await ok(
   'what is no colour is said at once',
 );
 await dialog(page).getByLabel('값', { exact: true }).fill('#ffd84a');
+await unhurried(page);
 await button('미리보기').click();
 await page.locator('[data-write]').waitFor(); // the preview stands over the form, which has a 취소 too
 await button('취소').click();
@@ -716,7 +717,19 @@ await ok(
     (await page.locator('[data-write]').count()) === 0,
   'the appearance comes before any file preview',
 );
-await button('프리셋 적용').click();
+const preset = (await button('프리셋 적용').boundingBox())!;
+const [x, y] = [preset.x + preset.width / 2, preset.y + preset.height / 2];
+await page.evaluate(
+  "document.addEventListener('click', (e) => (window.wrote ||= !!e.target.closest('[data-write]')), true)",
+);
+await page.mouse.click(x, y);
+await page.waitForTimeout(150);
+await page.mouse.click(x, y);
+await ok(
+  () => page.evaluate(`!!document.elementFromPoint(${x}, ${y}).closest('[data-write]') && !wrote`),
+  '프리셋 적용 pressed twice in haste does not press 프로젝트에 저장, which comes up in its place (#461)',
+);
+await unhurried(page);
 await button('프로젝트에 저장').click();
 await settled(page);
 await ok(

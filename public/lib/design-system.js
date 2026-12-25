@@ -353,7 +353,7 @@
 			}
 			if (box.style.cssText === stood) return;
 			for (const t of transitions$1(box)) if (!running.includes(t)) t.finish();
-			if (rose) show(field, box);
+			if (rose) show$1(field, box);
 			document.dispatchEvent(new Event(MOVED));
 		};
 		const moved = () => box.isConnected ? place() : end();
@@ -374,12 +374,161 @@
 	/** What is left between the field and an edge, in px: its focus band is seen too. */
 	var ROOM = 8;
 	/** Scrolls what scrolls in the layer until the field is seen, and nothing outside it, as scrollIntoView would. */
-	function show(field, box) {
+	function show$1(field, box) {
 		for (let el = field.parentElement; el && box.contains(el); el = el.parentElement) {
 			const [it, room] = [field.getBoundingClientRect(), el.getBoundingClientRect()];
 			const under = Math.max(it.bottom + ROOM - room.bottom, 0);
 			el.scrollTop += Math.min(it.top - ROOM - room.top, under);
 		}
+	}
+	// src/lib/ui/refused-field.ts
+	/** How long an answer from a server is waited for, in ms. */
+	var WAIT = 1e4;
+	/** What is left between the field and an edge, in px. */
+	var EDGE$2 = 8;
+	var refusedIn = (layer) => [...layer.querySelectorAll("[aria-invalid=\"true\"]")].find((field) => field.getClientRects().length);
+	/** What scrolls around the field, no further out than the layer. */
+	var scrollerOf = (field, layer) => {
+		for (let el = field.parentElement; el && layer.contains(el); el = el.parentElement) if (el.scrollHeight > el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY)) return el;
+	};
+	/** From the top of the label to the end of the message, wherever the two stand. */
+	var placeOf = (field) => {
+		const told = ["aria-describedby", "aria-errormessage"].flatMap((name) => field.getAttribute(name)?.split(/\s+/) ?? []).map((id) => document.getElementById(id));
+		const rects = [
+			field,
+			field.closest("label, [role=\"group\"], [data-state=\"error\"]"),
+			...field.labels ?? [],
+			...told
+		].filter((el) => el?.getClientRects().length).map((el) => el.getBoundingClientRect());
+		return {
+			top: Math.min(...rects.map((rect) => rect.top)),
+			bottom: Math.max(...rects.map((rect) => rect.bottom))
+		};
+	};
+	var show = (field, layer) => {
+		const el = scrollerOf(field, layer);
+		if (!el) return;
+		const room = el.getBoundingClientRect();
+		let place = placeOf(field);
+		if (place.bottom - place.top > room.height - 16) place = field.getBoundingClientRect();
+		const under = Math.max(place.bottom + EDGE$2 - room.bottom, 0);
+		el.scrollBy({
+			top: Math.min(place.top - EDGE$2 - room.top, under),
+			behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
+		});
+	};
+	/** Four frames on: the message is laid out, and a scroll or a focus of the page's own has been told. */
+	var later = (done, frames = 4) => requestAnimationFrame(() => frames > 1 ? later(done, frames - 1) : done());
+	/** Once per opened layer. Returns what ends it. */
+	function showRefused(layer) {
+		let end = () => {};
+		const arm = () => {
+			end();
+			const armed = new AbortController();
+			const { signal } = armed;
+			const from = document.activeElement;
+			const stood = new Map([layer, ...layer.querySelectorAll("*")].filter((el) => el.scrollTop).map((el) => [el, el.scrollTop]));
+			for (const el of stood.keys()) el.style.setProperty("overflow-anchor", "none");
+			let looking = false;
+			const look = () => {
+				if (looking || !refusedIn(layer)) return;
+				looking = true;
+				later(() => {
+					if (signal.aborted) return;
+					looking = false;
+					const field = refusedIn(layer);
+					if (!field || layer.matches(".is-closing")) return;
+					end();
+					show(field, layer);
+				});
+			};
+			const scrolled = (e) => {
+				const el = e.target;
+				const nobody = el.scrollTop === (stood.get(el) ?? 0) || el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+				if (looking && !nobody) end();
+			};
+			const seen = new MutationObserver(look);
+			const timer = setTimeout(() => end(), WAIT);
+			end = () => {
+				armed.abort();
+				seen.disconnect();
+				clearTimeout(timer);
+				for (const el of stood.keys()) el.style.removeProperty("overflow-anchor");
+			};
+			seen.observe(layer, {
+				subtree: true,
+				childList: true,
+				attributeFilter: ["aria-invalid"]
+			});
+			for (const next of [
+				"pointerdown",
+				"wheel",
+				"keydown",
+				"input"
+			]) layer.addEventListener(next, end, {
+				signal,
+				capture: true
+			});
+			layer.addEventListener("scroll", scrolled, {
+				signal,
+				capture: true
+			});
+			layer.addEventListener("focusin", (e) => e.target !== from && end(), { signal });
+			look();
+		};
+		const pressed = (e) => {
+			if (e.type === "submit" || e.target.closest("[class*=\"__foot\"] button")) arm();
+		};
+		layer.addEventListener("click", pressed, true);
+		layer.addEventListener("submit", pressed, true);
+		return () => {
+			layer.removeEventListener("click", pressed, true);
+			layer.removeEventListener("submit", pressed, true);
+			end();
+		};
+	}
+	// src/lib/ui/second-press.ts
+	/** The longest between two presses that are one double press, in ms. Android takes 300, a computer 500. */
+	var HASTE = 400;
+	/** The furthest apart they are, in px: half of what a finger needs (--size-hit-touch). */
+	var NEAR$1 = 22;
+	/** The last press that counted, and the layer it was in. */
+	var last;
+	/** The press now heard is the second of two: told when it begins, for all that comes of it. */
+	var second = false;
+	var heard = (e) => {
+		if (!e.isTrusted) return;
+		const { type, clientX: x, clientY: y, timeStamp: at } = e;
+		if (type === "pointerdown") {
+			second = !!last?.layer && at - last.at < HASTE && Math.hypot(x - last.x, y - last.y) < NEAR$1 && (last.layer.matches(".is-closing") || !last.layer.getClientRects().length);
+			const layer = e.composedPath().find((el) => el.matches?.(".ui-layer, [class*=\"__scrim\"]"));
+			if (!second) last = {
+				x,
+				y,
+				at,
+				layer
+			};
+		}
+		if (second) {
+			e.stopImmediatePropagation();
+			if (!type.startsWith("pointer")) e.preventDefault();
+		} else if (type === "pointerup" && last) last.at = at;
+	};
+	var forget = () => {
+		last = void 0;
+		second = false;
+	};
+	/** Once is enough for a page; again changes nothing. */
+	function holdSecondPress() {
+		for (const kind of [
+			"pointerdown",
+			"mousedown",
+			"pointerup",
+			"mouseup",
+			"click",
+			"dblclick"
+		]) window.addEventListener(kind, heard, true);
+		window.addEventListener("keydown", forget, true);
 	}
 	// src/lib/ui/behaviours.ts
 	var parts = UI.parts;
@@ -457,6 +606,7 @@
 		d.classList.remove("is-closing");
 		d.showModal();
 		on$33(d, "close", aboveKeyboard(d), { once: true });
+		on$33(d, "close", showRefused(d), { once: true });
 	};
 	UI.close = (d) => {
 		if (!d || !d.open || d.classList.contains("is-closing")) return;
@@ -472,12 +622,22 @@
 		on$33(d, "animationend", end, { once: true });
 		setTimeout(end, 260);
 	};
+	holdSecondPress();
+	var onBackdrop = (e) => {
+		if (!e.target.matches?.("dialog.ui-layer")) return false;
+		const { left, right, top, bottom } = e.target.getBoundingClientRect();
+		return e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom;
+	};
+	var begun = false;
+	on$33(document, "pointerdown", (e) => begun = onBackdrop(e), true);
 	on$33(document, "click", (e) => {
 		const opener = e.target.closest("[data-open]");
 		if (opener) UI.open($$32(opener.dataset.open));
 		const closer = e.target.closest("[data-close]");
 		if (closer) UI.close(closer.closest("dialog"));
-		if (e.target.matches && e.target.matches("dialog.ui-layer") && e.target.dataset.strict !== "true") UI.close(e.target);
+		if (e.isTrusted ? begun && onBackdrop(e) : e.target.matches?.("dialog.ui-layer")) {
+			if (e.target.dataset.strict !== "true") UI.close(e.target);
+		}
 		const t = e.target.closest("[data-toast]");
 		if (t) UI.toast(t.dataset.toast, { type: t.dataset.toastType });
 		const s = e.target.closest("[data-snackbar]");
@@ -2791,10 +2951,67 @@
 		return null;
 	}
 	// src/lib/ui/press-focus.ts
-	/** On a click in a panel: the focus goes to the pressed control, unless it is in the panel or was moved elsewhere. */
+	/** On a click in a panel: the focus goes to the pressed control, or to the panel itself where none was pressed, unless it
+	is in the panel or was moved elsewhere. */
 	function pressFocus(e) {
-		if (!document.activeElement?.contains(e.currentTarget)) return;
-		e.target.closest("a[href], button, input")?.focus({ preventScroll: true });
+		const panel = e.currentTarget;
+		if (!document.activeElement?.contains(panel)) return;
+		const control = e.target.closest("a[href], button, input");
+		if (!control) {
+			panel.tabIndex = -1;
+			panel.style.outline = "none";
+		}
+		(control ?? panel).focus({ preventScroll: true });
+	}
+	// src/lib/ui/uncut-list.ts
+	/** What stays free between the list and the edge of what is seen, in px. */
+	var EDGE$1 = 8;
+	/** Once per opened list, when it is shown and before the focus moves into it. Returns what ends it. */
+	function uncutList(button, list) {
+		const whole = list.getBoundingClientRect();
+		const lowest = document.elementFromPoint(whole.left + whole.width / 2, whole.bottom - 2);
+		if (!list.showPopover || !list.closest(".ui-layer") || list.contains(lowest)) return () => {};
+		const box = list.offsetParent;
+		const high = list.offsetHeight;
+		const gap = list.offsetTop - box.offsetHeight;
+		const own = list.style.cssText;
+		let frame = 0;
+		const lower = () => {
+			list.removeAttribute("popover");
+			list.style.cssText = own;
+		};
+		const follow = () => {
+			if (!list.isConnected) return;
+			frame = requestAnimationFrame(follow);
+			const { left, top, bottom, width } = box.getBoundingClientRect();
+			if (!button.contains(document.elementFromPoint(left + width / 2, (top + bottom) / 2))) return lower();
+			if (!list.matches(":popover-open")) {
+				list.popover = "manual";
+				list.showPopover();
+			}
+			const view = window.visualViewport;
+			const seen = view?.scale === 1 ? view : {
+				offsetTop: 0,
+				height: window.innerHeight
+			};
+			const above = top - gap - seen.offsetTop - EDGE$1;
+			const below = seen.offsetTop + seen.height - EDGE$1 - bottom - gap;
+			const under = below >= Math.min(high, above);
+			const height = Math.min(high, under ? below : above);
+			Object.assign(list.style, {
+				position: "fixed",
+				inset: `${under ? bottom + gap : top - gap - height}px auto auto ${left}px`,
+				margin: "0",
+				minWidth: `${width}px`,
+				maxWidth: `${document.documentElement.clientWidth - left - EDGE$1}px`,
+				maxHeight: `${height}px`
+			});
+		};
+		follow();
+		return () => {
+			cancelAnimationFrame(frame);
+			lower();
+		};
 	}
 	// src/lib/ui/topics/form.ts
 	var { icon: icon$30, attrs: attrs$28, esc: esc$11, $: $$29, $$: $$$28, on: on$30 } = UI;
@@ -3545,7 +3762,14 @@
 		const btn = $$29(".ui-select__button", el), list = $$29("[role=listbox]", el), val = $$29(".ui-select__value", el);
 		if (list.hasAttribute("data-static")) return;
 		const opts = () => $$$28("[role=option]", list);
-		const f = UI.float(btn, list, { onOpen: () => (opts().find((o) => o.getAttribute("aria-selected") === "true") || opts()[0]).focus() });
+		let inPlace;
+		const f = UI.float(btn, list, {
+			onOpen: () => {
+				inPlace = uncutList(btn, list);
+				(opts().find((o) => o.getAttribute("aria-selected") === "true") || opts()[0]).focus();
+			},
+			onClose: () => inPlace()
+		});
 		const pick = (o) => {
 			if (el.dataset.many === "true") {
 				o.setAttribute("aria-selected", String(o.getAttribute("aria-selected") !== "true"));
@@ -6258,26 +6482,60 @@
 				],
 				use: "입력 칸 바로 아래에서 틀린 곳을 알릴 때.",
 				diff: { toast: "틀린 칸 옆에 남아 있다" },
-				props: { type: [
-					"error",
-					"success",
-					"hint"
-				] },
-				labels: { hint: "도움말" },
-				parts: { 글: "message" },
-				slots: { children: "message" },
+				props: {
+					type: [
+						"error",
+						"success",
+						"hint"
+					],
+					"has-action": ["false", "true"]
+				},
+				labels: {
+					hint: "도움말",
+					"has-action": "버튼"
+				},
+				parts: {
+					글: "message",
+					버튼: "action"
+				},
+				slots: {
+					children: "message",
+					props: ["action"]
+				},
 				tokens: [
+					"color/ink",
 					"color/ink-3",
 					"color/ok",
 					"color/danger",
 					"type/body",
-					"space/1"
+					"space/1",
+					"space/2"
 				],
-				render: (p) => `<span ${attrs$25("inline-error", p)}>${p.type === "error" ? icon$27("alert", "s") : p.type === "success" ? icon$27("check", "s") : ""}${{
-					error: "주소에 @가 빠졌습니다",
-					success: "쓸 수 있는 주소입니다",
-					hint: "답장 받을 주소"
-				}[p.type]}</span>`,
+				render: (p) => {
+					const act = p["has-action"] === "true";
+					const [words, action, toast] = {
+						error: act ? [
+							"먼저 로그인하세요",
+							"로그인",
+							"로그인 창을 엽니다"
+						] : ["주소에 @가 빠졌습니다"],
+						success: act ? [
+							"인증 메일을 보냈습니다",
+							"다시 보내기",
+							"다시 보냈습니다"
+						] : ["쓸 수 있는 주소입니다"],
+						hint: [
+							"답장 받을 주소",
+							"내 주소 넣기",
+							"내 주소를 넣었습니다"
+						]
+					}[p.type];
+					const text = `${p.type === "error" ? icon$27("alert", "s") : p.type === "success" ? icon$27("check", "s") : ""}${words}`;
+					return `<span ${attrs$25("inline-error", {
+						...p,
+						"has-action": act ? "true" : void 0
+					})}>${act ? `<span class="ui-inline-error__message">${text}</span><button type="button" class="ui-inline-error__action" data-toast="${toast}">${action}</button>` : text}</span>`;
+				},
 				stage: () => `<label class="ui-text-field" data-ui="validate-email"><span class="ui-label">메일</span><input class="ui-input" type="email" value="kim.studio" aria-invalid="true" autocomplete="off"><span class="ui-inline-error" data-type="error" aria-live="polite">${icon$27("alert", "s")}주소에 @가 빠졌습니다</span></label>`
 			},
 			{

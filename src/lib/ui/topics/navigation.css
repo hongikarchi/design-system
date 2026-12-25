@@ -420,7 +420,7 @@ dialog.ui-drawer.is-closing {
 /* while a phone's keyboard is up (above-keyboard.ts) it is as high as what is seen; on a phone held on its side a field
    stays in sight and the drawer scrolls as a whole */
 dialog.ui-drawer[data-keyboard] {
-  --_least: 4.5rem;
+  --_least-high: 4.5rem;
   top: var(--_over);
   height: var(--_seen);
 }
@@ -479,7 +479,7 @@ dialog.ui-drawer[data-keyboard] {
   position: relative; /* words only a screen reader gets (.ui-vh) stay inside what scrolls, and do not widen the page */
   flex: 1;
   min-width: 0; /* a <fieldset> is no narrower than its content by itself */
-  min-height: var(--_least, 0);
+  min-height: var(--_least-high, 0); /* not --_least, a width: as the sheet's body (feedback.css) */
   overflow: auto;
   display: flex;
   flex-direction: column;

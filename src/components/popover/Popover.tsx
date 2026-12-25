@@ -107,6 +107,7 @@ export function Popover({
   const keys = (e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(e);
     if (!e.defaultPrevented && e.key === 'Escape') {
+      e.preventDefault(); // the browser would close a <dialog> around it too
       e.stopPropagation();
       onClose?.();
     }
