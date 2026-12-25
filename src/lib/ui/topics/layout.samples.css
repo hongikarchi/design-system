@@ -1,0 +1,141 @@
+/* The frames the samples of layout.css stand in: only the catalogue and the Figma export load this file. */
+
+.ui-column-splits__block .demo-lines {
+  margin: var(--space-1) 0 0;
+}
+.ui-single-column.demo-screen {
+  align-items: center;
+  background: var(--color-ground-2);
+  transition: width var(--motion-slow) var(--motion-ease);
+}
+.ui-single-column__col .demo-lines {
+  margin: var(--space-1) 0 0;
+}
+.demo-layout-single[data-narrow='true'] .ui-single-column {
+  width: 6.5rem;
+}
+.ui-sidebar-layout.demo-screen {
+  --_k: 0.4;
+  display: grid;
+  grid-template-columns:
+    calc(var(--screen-rail) * var(--_k)) calc(var(--screen-side) * var(--_k))
+    minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) calc(var(--screen-status) * var(--_k));
+  transition: grid-template-columns var(--motion-slow) var(--motion-ease);
+}
+.ui-sidebar-layout__side .demo-lines {
+  margin: var(--space-1) var(--space-2) 0;
+}
+.ui-master-detail.demo-screen {
+  display: grid;
+  grid-template-columns: 5.75rem minmax(0, 1fr);
+}
+.ui-holy-grail-layout.demo-screen {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'head head head' 'nav main aside' 'foot foot foot';
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+  scroll-behavior: smooth;
+}
+.ui-holy-grail-layout__main .demo-lines {
+  flex: none;
+  align-self: stretch;
+  height: 1.25rem;
+  margin: 0;
+  transition: height var(--motion-slow) var(--motion-ease);
+}
+.ui-holy-grail-layout[data-long='true'] .demo-lines {
+  height: 6rem;
+}
+.ui-breakpoints__in > .demo-layout-work__rail,
+.ui-breakpoints__in > .demo-layout-work__side,
+.ui-breakpoints__in > .demo-layout-work__aside {
+  display: none;
+}
+.demo-layout-work__rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1875rem;
+  padding-top: 0.1875rem;
+  background: var(--color-ground-2);
+  border-right: var(--line-hair) solid var(--color-line-2);
+}
+.demo-layout-work__rail i {
+  width: 0.3125rem;
+  height: 0.3125rem;
+  border-radius: 0.0625rem;
+  background: var(--color-ink-4);
+}
+.demo-layout-work__side,
+.demo-layout-work__aside {
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+}
+.demo-layout-work__side {
+  border-right: var(--line-hair) solid var(--color-line);
+}
+.demo-layout-work__aside {
+  border-left: var(--line-hair) solid var(--color-line);
+}
+.demo-layout-work__side .demo-lines,
+.demo-layout-work__aside .demo-lines {
+  margin: var(--space-1);
+}
+.demo-layout-work__main {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--color-recessed);
+}
+@container (min-width: 7rem) {
+  .ui-breakpoints__in > .demo-layout-work__aside {
+    display: flex;
+  }
+}
+@container (min-width: 12rem) {
+  .ui-breakpoints__in > .demo-layout-work__rail,
+  .ui-breakpoints__in > .demo-layout-work__side {
+    display: flex;
+  }
+}
+.demo-layout-gridbox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+}
+.demo-layout-gridbox__hit {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-s);
+}
+.demo-layout-gridbox__hit:hover .ui-layout-grid__frame {
+  border-color: var(--color-ink-3);
+}
+.demo-layout-gridbox__tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.demo-layout-gridbox__tools .ui-segmented-control [role='radio'] {
+  gap: 0.25rem;
+}
+.demo-layout-gridbox__tools .ui-segmented-control .ui-icon,
+.demo-layout-gridbox__tools .ui-button .ui-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+.demo-layout-cycle {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  border-radius: var(--radius-s);
+}
+.demo-layout-cycle:hover .ui-column-splits,
+.demo-layout-cycle:hover .ui-single-column {
+  border-color: var(--color-ink-3);
+}

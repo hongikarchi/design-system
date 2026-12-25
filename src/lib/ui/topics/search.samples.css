@@ -1,0 +1,116 @@
+/* The frames the samples of search.css stand in: only the catalogue and the Figma export load this file. */
+
+.demo-search-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  min-width: 0;
+}
+.demo-search-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--size-control-s);
+}
+.demo-search-bar > .ui-label {
+  padding-left: var(--space-2);
+}
+.demo-search-count {
+  flex: none;
+  padding-right: var(--space-2);
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}
+/* three rows of the list being searched, ruled like the rows of a table */
+.demo-search-rows {
+  height: 4.125rem;
+  overflow: hidden;
+  font-size: var(--type-label);
+}
+.demo-search-rows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  height: 1.375rem;
+  padding: 0 var(--space-2);
+  border-bottom: var(--line-hair) solid var(--color-line);
+  white-space: nowrap;
+}
+.demo-search-rows li > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.demo-search-rows li > i {
+  flex: none;
+  font-style: normal;
+  font-size: var(--type-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-3);
+}
+.demo-search-rows li[data-none] {
+  justify-content: center;
+  height: 100%;
+  border-bottom: 0;
+  color: var(--color-ink-3);
+}
+.demo-search-rows li[data-dim='true'] {
+  color: var(--color-ink-4);
+}
+/* the cell shows the top of an open list; it is cut until the field is used */
+.demo-search-peek {
+  position: relative;
+  width: 100%;
+  height: 6.25rem;
+  overflow: hidden;
+}
+.demo-search-peek[data-expanded='true'] {
+  overflow: visible;
+}
+.demo-search-peek .ui-float[hidden] {
+  display: block !important;
+  box-shadow: none;
+  pointer-events: none;
+  animation: none;
+}
+/* a still piece of the palette over a dimmed page; pressing it opens the real one */
+.demo-search-palette {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 6.25rem;
+  overflow: hidden;
+  text-align: left;
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--color-recessed);
+}
+.demo-search-palette::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-scrim);
+}
+.demo-search-palette:hover {
+  border-color: var(--color-ink-3);
+}
+.demo-search-palette > .ui-command-palette {
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  top: var(--space-2);
+  width: auto;
+  border-radius: var(--radius-m) var(--radius-m) 0 0;
+}
+.demo-search-palette .ui-command-palette__field {
+  height: 2rem;
+  padding: 0 var(--space-2);
+}
+.demo-search-palette .ui-command-palette__list {
+  overflow: hidden;
+}

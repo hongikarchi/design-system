@@ -1,0 +1,178 @@
+// A page without React that has a look of its own takes one part (#428, #429; docs/ui.md, "Taking one part").
+//   Its own elements stay as they are, to the last computed style and pixel, under the values, parts.css and every topic's
+//     stylesheet: at rest, under a finger and with reduced motion. With ui.css they would not: that one is for whole pages
+//   A select and a dialog in a .ui-page look there as they do under ui.css, each with its topic's stylesheet alone
+//   Both are used by press and by keys with the files of their behaviour alone: wireSelect and wireLayers, no UI, no React
+//   node scripts/check/plain-page.ts
+import fs from 'node:fs';
+import path from 'node:path';
+import { build } from 'esbuild';
+import type { BrowserContextOptions } from 'playwright';
+import { ROOT, call, launch } from './edge.ts';
+import { checks, settled } from './wait.ts';
+
+const read = (file: string) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+const topic = (name: string) => read(`src/lib/ui/topics/${name}`);
+const VALUES = read('src/tokens/ui/tokens.raw.css') + read('src/tokens/ui/tokens.semantic.css');
+const PARTS = VALUES + read('src/lib/ui/parts.css');
+const TOPICS = fs
+  .readdirSync(path.join(ROOT, 'src/lib/ui/topics'))
+  .filter((f) => /^[a-z-]+\.css$/.test(f));
+/* the select; the dialog and the buttons in it */
+const TAKEN = ['form.css', 'feedback.css', 'basics.css'].map(topic).join('\n');
+
+/* every element ui.css has a rule for, as a page of another look has them */
+const OWN = `
+  <header><h1>주문 관리</h1><nav><a href="#a">주문</a> <a href="#b">고객</a></nav></header>
+  <h2>오늘 들어온 주문</h2>
+  <p>확인할 주문이 <a href="#c">세 건</a> 있습니다. <code>A-102</code> <kbd>Enter</kbd> <samp>ok</samp> <small>방금</small></p>
+  <div class="box"><h3>메모</h3><h4>첫째</h4><p>둘째 줄</p></div>
+  <ul><li>첫 주문</li></ul><ol><li>확인</li></ol><dl><dt>고객</dt><dd>이름</dd></dl>
+  <fieldset><legend>찾기</legend><input type="text" value="주문 번호"><select><option>전체</option></select>
+    <button class="btn">찾기</button> <button>지우기</button><textarea>메모</textarea>
+    <label><input type="checkbox"> 끝난 것도</label></fieldset>
+  <details open><summary>더 보기</summary><span role="button" tabindex="0">펼치기</span></details>
+  <table><tr><th>번호</th><td>1</td></tr></table><blockquote>인용한 말</blockquote>
+  <figure><svg width="40" height="20"><rect width="40" height="20"/></svg><figcaption>그림</figcaption></figure>
+  <p hidden style="display: block">보이게 해 둔 줄</p><p style="transition: opacity 0.4s">끝</p>`;
+const LOOK = `
+  body { margin: 24px; font: 17px/1.7 Georgia, serif; color: #234; background: #fdf6e8; }
+  .box { width: 300px; padding: 20px; border: 2px solid #88a; }
+  .btn { padding: 6px 14px; }
+  td, th { border: 1px solid #ccc; }`;
+const html = (css: string, main: string) =>
+  `<!doctype html><html lang="ko"><meta charset="utf-8"><title>주문</title><style>${LOOK}</style><style>${css}</style>
+  <main>${main}</main>`;
+
+/* the two parts, as the system's own data has their markup */
+const markup = (id: string): string =>
+  JSON.parse(read('public/figma/components.json')).components.find(
+    (c: { id: string }) => c.id === id,
+  ).variants[0].html;
+const dialog = markup('modal')
+  .replace(/^<div ([^>]*?)data-static role="dialog"/, '<dialog id="new" $1')
+  .replace(/<\/div>\s*$/, '</dialog>')
+  .replace('aria-label="닫기"', '$& data-close');
+const TAKES = `<div class="ui-page" style="width: 320px">${markup('select')}
+  <button type="button" class="ui-button" data-variant="secondary" data-size="m" data-open="#new">새 도면</button>${dialog}</div>`;
+
+/** Every computed style of the elements a selector finds, and their boxes, each with the element's name. */
+const STYLES = `(of) => [...document.querySelectorAll(of)].flatMap((el) => {
+  const { x, y, width, height } = el.getBoundingClientRect();
+  const name = el.tagName.toLowerCase() + '.' + (el.getAttribute('class') ?? '');
+  return [name + ' box: ' + [x, y, width, height],
+    ...['', '::before', '::after', '::selection', '::backdrop'].flatMap((pseudo) => {
+      const style = getComputedStyle(el, pseudo || undefined);
+      return [...style].filter((key) => !key.startsWith('--'))
+        .map((key) => name + pseudo + ' ' + key + ': ' + style.getPropertyValue(key));
+    })];
+})`;
+const differ = (a: string[], b: string[]) => a.filter((line, i) => line !== b[i]);
+
+const js = await build({
+  stdin: {
+    contents: `
+      import { wireLayers } from './src/lib/ui/layer';
+      import { wireSelect } from './src/lib/ui/select';
+      document.querySelectorAll('.ui-select').forEach(wireSelect);
+      wireLayers();`,
+    resolveDir: ROOT,
+  },
+  bundle: true,
+  write: false,
+  format: 'iife',
+});
+
+const { ok, end } = checks();
+const browser = await launch();
+const phone = { hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } };
+const ways: [string, BrowserContextOptions][] = [
+  ['at rest', {}],
+  ['under a finger', phone],
+  ['with reduced motion', { reducedMotion: 'reduce' }],
+];
+await Promise.all(
+  ways.map(async ([way, options]) => {
+    const context = await browser.newContext(options);
+    const show = async (page: string, of: string, open = false) => {
+      const tab = await context.newPage();
+      await tab.setContent(page);
+      if (open) await tab.evaluate(`document.querySelector('#new').showModal()`);
+      await settled(tab);
+      return {
+        seen: await tab.evaluate<string[]>(call(STYLES, of)),
+        picture: await tab.screenshot({ fullPage: !open }),
+      };
+    };
+    const [own, under] = await Promise.all(
+      ['', PARTS + TOPICS.map(topic).join('\n')].map((css) =>
+        show(html(css, OWN), 'html, body, body *'),
+      ),
+    );
+    const changed = differ(under!.seen, own!.seen);
+    await ok(
+      own!.seen.length > 10_000 && !changed.length && under!.picture.equals(own!.picture),
+      `the page's own elements, ${way}: nothing changes (${changed.length} styles: ${changed.slice(0, 3)})`,
+    );
+    const [parts, whole] = await Promise.all(
+      [PARTS, VALUES + read('src/lib/ui/ui.css') + 'body { margin: 24px !important }'].map((css) =>
+        show(html(css + TAKEN, TAKES), '.ui-page *', true),
+      ),
+    );
+    const other = differ(parts!.seen, whole!.seen);
+    await ok(
+      parts!.seen.length > 10_000 && !other.length,
+      `the select and the open dialog, ${way}: as under ui.css (${other.length} styles: ${other.slice(0, 3)})`,
+    );
+    await context.close();
+  }),
+);
+
+const page = await browser.newPage();
+const errors: string[] = [];
+page.on('pageerror', (e) => errors.push(e.message));
+await page.setContent(html(PARTS + TAKEN, OWN + TAKES));
+await page.addScriptTag({ content: js.outputFiles[0]!.text });
+const button = page.locator('.ui-select__button');
+const list = page.locator('.ui-select [role=listbox]');
+const focused = (selector: string) => () =>
+  page.evaluate(`document.activeElement.matches('${selector}')`);
+await button.click();
+await ok(() => list.isVisible(), 'select: a press opens its list');
+await page.locator('.ui-opt', { hasText: 'A1 가로' }).click();
+await ok(
+  async () => (await button.innerText()) === 'A1 가로' && !(await list.isVisible()),
+  'select: a press on an option chooses it and closes the list',
+);
+await ok(focused('.ui-select__button'), 'select: the focus is back on its button');
+await page.keyboard.press('ArrowDown');
+await ok(focused('.ui-opt[aria-selected=true]'), 'select: Down opens it at the chosen option');
+await page.keyboard.press('ArrowDown');
+await page.keyboard.press('Enter');
+await ok(
+  async () => (await button.innerText()) === 'A1 세로',
+  'select: Down and Enter choose the next',
+);
+await page.keyboard.press('Enter');
+await ok(() => list.isVisible(), 'select: Enter opens it');
+await page.keyboard.press('Escape');
+await ok(
+  async () => (await button.innerText()) === 'A1 세로' && !(await list.isVisible()),
+  'select: Escape closes it and leaves the choice',
+);
+
+const layer = page.locator('#new');
+await page.locator('[data-open]').click();
+await ok(() => layer.isVisible(), 'dialog: a press on data-open opens it');
+await ok(focused('#new *'), 'dialog: the focus is inside');
+await page.keyboard.press('Escape');
+await ok(async () => !(await layer.isVisible()), 'dialog: Escape closes it');
+await ok(focused('[data-open]'), 'dialog: the focus is back on what opened it');
+await page.keyboard.press('Enter');
+await ok(() => layer.isVisible(), 'dialog: Enter opens it');
+await page.locator('[data-close]').click();
+await ok(async () => !(await layer.isVisible()), 'dialog: a press on data-close closes it');
+await ok(!errors.length, `no error in the page: ${errors}`);
+
+await browser.close();
+process.exit(end() ? 0 : 1);

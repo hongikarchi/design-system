@@ -1,7 +1,7 @@
 /* second-press.ts: a button pressed twice in haste. The first press closes the layer it is in (a sheet, a drawer, a
    dialog), and the second would land on what lies under it: a tab, a link, a field. For a moment that place takes no
    press, in the page and in a layer that is still on its way out. Every other place, and the same one a moment later,
-   reacts at once. For the React dialogs (dialog-tab.ts) and the HTML ones (behaviours.ts). No DOM at import. */
+   reacts at once. For the React dialogs (dialog-tab.ts) and the HTML ones (layer.ts). No DOM at import. */
 
 /** The longest between two presses that are one double press, in ms. Android takes 300, a computer 500. */
 const HASTE = 400;

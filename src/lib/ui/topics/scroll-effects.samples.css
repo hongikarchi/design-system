@@ -1,0 +1,64 @@
+/* The frames the samples of scroll-effects.css stand in: only the catalogue and the Figma export load this file. */
+
+.ui-parallax > .demo-lines {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  height: 2.5rem;
+  background-color: var(--color-surface);
+}
+.demo-sc[data-ui='scroll-effects-snap'] {
+  scroll-snap-type: x mandatory;
+  scroll-padding: var(--space-2);
+}
+.ui-scroll-scrub__pin .demo-sc__hint {
+  position: absolute;
+  left: var(--space-2);
+  top: var(--space-1);
+}
+.demo-sc {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 5.75rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-surface);
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-s);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+.demo-sc[data-axis='x'] {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.demo-sc:focus-visible {
+  outline-offset: 2px;
+}
+.demo-sc__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  font-size: var(--type-small);
+  font-weight: 400;
+  color: var(--color-ink-3);
+}
+.demo-sc__hint .ui-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+.demo-sc__rows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 1.5rem;
+  padding: 0 var(--space-2);
+  border-bottom: var(--line-hair) solid var(--color-line-2);
+  font-size: var(--type-label);
+}
+.demo-sc__rows .ui-mono {
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}
