@@ -816,6 +816,10 @@
               "Name width": [
                 "Fixed",
                 "Longest"
+              ],
+              "Scroll": [
+                "Own",
+                "Page"
               ]
             }
           },
@@ -842,6 +846,10 @@
               "data-name-width": [
                 "fixed",
                 "longest"
+              ],
+              "data-scroll": [
+                "own",
+                "page"
               ]
             }
           },
@@ -850,7 +858,8 @@
             "state": "default",
             "total": "false",
             "pin": "none",
-            "name-width": "fixed"
+            "name-width": "fixed",
+            "scroll": "own"
           },
           "parts": {
             "머리줄": "header-row",
@@ -885,7 +894,9 @@
             "radius/s",
             "radius/m",
             "line/hair",
-            "motion/fast"
+            "motion/fast",
+            "screen/pad",
+            "screen/pad-top"
           ]
         },
         {

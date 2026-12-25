@@ -197,7 +197,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['split view banners, grouped list by keys'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/((basics|list-views|navigation)\.(css|ts)|(feedback|menu-icons)\.css)|(pinned-names|react|sticky-head)\.ts)$/,
+    /^src\/lib\/ui\/(topics\/((basics|list-views|navigation)\.(css|ts)|(feedback|menu-icons)\.css)|(above-keyboard|pinned-names|react|sticky-head)\.ts)$/,
     ['tables and grouped lists on a dense screen'],
   ],
   [
@@ -229,7 +229,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['split view banners, grouped list by keys'],
   ],
   [
-    /^src\/components\/(badge|box|button|grouped-list|icon|kebab|table)\//,
+    /^src\/components\/(app-frame|badge|box|button|grouped-list|icon|kebab|sticky-header|table)\//,
     ['tables and grouped lists on a dense screen'],
   ],
   [

@@ -4,6 +4,9 @@
 //     changes its width with the order (#485)
 //     a cell that wraps keeps a long note in the frame, whole, the next columns in sight; a row of one line stays a row
 //     high, and a table that wraps nothing scrolls sideways as before (#482)
+//     the column heads stay over sixty rows, with nothing through them: under the page's sticky header when the page
+//     scrolls, at the frame's top when the frame does, with the names pinned too, and what the keys go back to comes to
+//     rest under them (#483)
 //   grouped list: with a mark, or a button that is an icon, on some rows only, every value ends on one edge and every
 //     mark stands on one; a list with neither keeps no room (#484)
 //   table in a box: the box's line is its only edge, its words start under the box's title, and it stands on the box's
@@ -20,12 +23,14 @@ import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import './src/tokens/tokens.css';
 import './src/lib/ui/topics/feedback.css';
+import { AppFrame } from './src/components/app-frame/AppFrame';
 import { Badge } from './src/components/badge/Badge';
 import { Box } from './src/components/box/Box';
 import { Button } from './src/components/button/Button';
 import { GroupedList } from './src/components/grouped-list/GroupedList';
 import { Icon } from './src/components/icon/Icon';
 import { Kebab } from './src/components/kebab/Kebab';
+import { StickyHeader } from './src/components/sticky-header/StickyHeader';
 import { Table, TableCell, TableHead, TableRow } from './src/components/table/Table';
 import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/topics';
@@ -39,7 +44,12 @@ const ends = {
   both: [{}, { action: <Kebab size="s" label="더 보기" />, trailing: dot }, { trailing: dot }, { action: <Kebab size="s" label="더 보기" /> }],
 };
 const note = '계단실 폭이 도면마다 달라 맞추었고, 방화문이 열리는 방향과 난간 높이도 함께 고쳤습니다. '.repeat(6);
+const sixty = (p) => <Table {...p} headerRow={['도면', '담당', '상태', '시간', '마감', '고친 날'].map((h) => <TableHead key={h}>{h}</TableHead>)}>
+  {Array.from({ length: 60 }, (_, i) => <TableRow key={i}><TableCell header><a href="#x">{'A-' + (101 + i) + ' 평면도'}</a></TableCell>
+    {['김하늘', '검토 중', '120', '12.28', '12.26'].map((v) => <TableCell key={v}>{v}</TableCell>)}</TableRow>)}</Table>;
 const scenes = {
+  long: ({ scroll, ...p }) => scroll === 'page' ? <AppFrame style={{ height: '100vh' }}><StickyHeader>업무</StickyHeader>{sixty({ scroll, ...p })}</AppFrame>
+    : <><style>{'.ui-table-wrap { height: 400px }'}</style>{sixty(p)}</>,
   notes: ({ wrap }) => <Table headerRow={<><TableHead>도면</TableHead><TableHead plain>의견</TableHead><TableHead>마감</TableHead></>}>
     {[note, 'https://example.com/' + 'a'.repeat(300), '확인했습니다.', ''].map((say, i) => <TableRow key={i}><TableCell header>{'도면 ' + i}</TableCell>
       <TableCell wrap={wrap}>{say}</TableCell><TableCell>12.28</TableCell></TableRow>)}</Table>,
@@ -146,6 +156,37 @@ for (const plain of [false, true]) {
     `table, ${how}: not asked for, a note is one line`,
   );
 
+  /* the heads over sixty rows, scrolled to the last one and a little sideways */
+  for (const scroll of ['page', 'own'])
+    for (const width of [1440, 390])
+      for (const pin of ['none', 'first']) {
+        await pg.setViewportSize({ width, height: 800 });
+        await show('long', { scroll, pin });
+        const seen = (await pg.evaluate(`(async () => {
+          const frame = document.querySelector('.ui-table-wrap'), heads = [...document.querySelectorAll('thead th')], line = document.querySelector('.ui-sticky-header');
+          const box = ${scroll === 'page'} ? document.querySelector('.ui-app-frame__screen') : frame;
+          const next = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          box.scrollTop = box.scrollHeight; frame.scrollLeft = 40; await next();
+          const edge = line ? at(line).bottom : at(frame).top + 1, f = at(frame);
+          const over = heads.every((h) => { const r = at(h), x = (Math.max(r.left, f.left) + Math.min(r.right, f.right)) / 2;
+            return x < f.left || x > f.right - 17 || r.left > f.right || [r.top + 2, r.bottom - 2].every((y) => document.elementFromPoint(x, y)?.closest('thead')); });
+          const off = Math.round(Math.max(...heads.map((h) => Math.abs(at(h).top - edge)))), corner = at(heads[0]).left - f.left - 1;
+          const down = box.scrollTop, link = document.querySelectorAll('tbody a')[20];
+          box.scrollTop += at(link).top - at(heads[0]).top - 4; await next(); // right behind the head
+          link.focus(); await next();
+          return { down, off, over, corner, clear: at(link).top - at(heads[0]).bottom };
+        })()`)) as { down: number; off: number; over: boolean; corner: number; clear: number };
+        await ok(
+          seen.down > 1000 &&
+            seen.off === 0 &&
+            seen.over &&
+            seen.clear >= 0 &&
+            (pin === 'none' || Math.abs(seen.corner) < 1),
+          `table, ${how}: the heads stay, the ${scroll} scrolling at ${width}, pin ${pin} ${JSON.stringify(seen)}`,
+        );
+      }
+  await pg.setViewportSize({ width: 1440, height: 800 });
+
   /* what only some rows of a grouped list end with */
   /** How far from the list's end each of the parts named ends, one number a different place. */
   const ends = (part: string, side = 'right') =>
@@ -172,7 +213,7 @@ for (const plain of [false, true]) {
       const cell = inside.querySelector('td');
       return { edges: [inside, outside].map((e) => parseFloat(look(e).borderTopWidth)).join(),
         off: words(cell).left - words(document.querySelector('.ui-box__title')).left,
-        grounds: new Set([look(document.querySelector('.ui-box')), look(inside), look(cell, '::before')].map((s) => s.backgroundColor)).size };
+        grounds: new Set([look(document.querySelector('.ui-box')), look(inside), look(cell)].map((s) => s.backgroundColor)).size };
     })()`)) as { edges: string; off: number; grounds: number };
     await ok(
       box.edges === '0,1' && Math.abs(box.off) < 1 && box.grounds === 1,
