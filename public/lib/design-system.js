@@ -2924,19 +2924,19 @@
 			attributes: true,
 			attributeFilter: ["data-disabled"]
 		});
-		$$32("input", el);
-		const empty = el.innerHTML;
+		const input = $$32("input", el), others = () => [...el.childNodes].filter((n) => n !== input), empty = others();
 		const size = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + "MB" : Math.max(1, Math.round(b / 1024)) + "KB";
-		const show = (files) => {
-			if (!files || !files.length) return;
-			const f = files[0];
-			el.dataset.state = "filled";
-			el.innerHTML = `<span class="ui-file-upload__file">${icon$32("file")}<span>${esc$12(f.name)}${files.length > 1 ? ` 외 ${files.length - 1}개` : ""}</span><i>${size(f.size)}</i><button type="button" aria-label="${esc$12(f.name)} 빼기">${icon$32("close", "s")}</button></span>`;
+		/** Draws what the input holds. */
+		const show = () => {
+			const files = input.files, f = files[0];
+			el.dataset.state = f ? "filled" : "default";
+			input.hidden = !!f;
+			others().forEach((n) => n.remove());
+			if (f) el.insertAdjacentHTML("beforeend", `<span class="ui-file-upload__file">${icon$32("file")}<span>${esc$12(f.name)}${files.length > 1 ? ` 외 ${files.length - 1}개` : ""}</span><i>${size(f.size)}</i><button type="button" aria-label="${esc$12(f.name)} 빼기">${icon$32("close", "s")}</button></span>`);
+			else el.append(...empty);
 			sync();
 		};
-		on$33(el, "change", (e) => {
-			if (e.target.type === "file" && !off()) show(e.target.files);
-		});
+		on$33(el, "change", show);
 		on$33(el, "dragover", (e) => {
 			e.preventDefault();
 			if (off()) {
@@ -2951,8 +2951,12 @@
 		on$33(el, "drop", (e) => {
 			e.preventDefault();
 			if (off()) return;
-			el.dataset.state = "default";
-			show(e.dataTransfer.files);
+			const files = [...e.dataTransfer.files];
+			if (!files.length) return show();
+			const held = new DataTransfer();
+			files.slice(0, input.multiple ? void 0 : 1).forEach((f) => held.items.add(f));
+			input.files = held.files;
+			input.dispatchEvent(new Event("change", { bubbles: true }));
 		});
 		on$33(el, "click", (e) => {
 			if (!e.target.closest(".ui-file-upload__file button")) {
@@ -2961,10 +2965,11 @@
 			}
 			e.preventDefault();
 			if (off()) return;
-			el.innerHTML = empty;
-			el.dataset.state = "default";
-			sync();
+			input.value = "";
+			show();
 		});
+		if (input.form) on$33(input.form, "reset", () => setTimeout(show));
+		input.autocomplete = "off";
 	}
 	// src/lib/ui/number-text.ts
 	/** The whole part of `s` grouped by threes, the point and what follows it left as they are: `12480.25` is
@@ -3913,7 +3918,7 @@
 					"motion/fast"
 				],
 				wide: true,
-				render: (p) => p.state === "filled" ? `<div ${attrs$28("file-upload", p)}><span class="ui-file-upload__file">${icon$30("file")}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기"${p.disabled === "true" ? " disabled" : ""}>${icon$30("close", "s")}</button></span></div>` : `<label ${attrs$28("file-upload", p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple${p.disabled === "true" ? " disabled" : ""}>${icon$30("upload")}<span class="ui-file-upload__text">끌어다 놓거나 <u>파일 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`
+				render: (p) => p.state === "filled" ? `<div ${attrs$28("file-upload", p)}><input type="file" class="ui-vh" hidden multiple${p.disabled === "true" ? " disabled" : ""}><span class="ui-file-upload__file">${icon$30("file")}<span>평면도.pdf</span><i>2.4MB</i><button type="button" aria-label="평면도.pdf 빼기"${p.disabled === "true" ? " disabled" : ""}>${icon$30("close", "s")}</button></span></div>` : `<label ${attrs$28("file-upload", p)} data-ui="file-upload"><input type="file" class="ui-vh" multiple${p.disabled === "true" ? " disabled" : ""}>${icon$30("upload")}<span class="ui-file-upload__text">끌어다 놓거나 <u>파일 고르기</u></span><span class="ui-file-upload__hint">PDF, JPG / 20MB까지</span></label>`
 			},
 			{
 				id: "color-picker",
