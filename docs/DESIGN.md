@@ -1,6 +1,6 @@
 # design-system design
 
-How the project looks. This repository is the design system itself: the UI system's look is drawn after shadcn/ui (MIT), built as this system's own values and parts, and the layout and drawing systems' look is taken from the office's own documents (`AGENTS.md`); AI tools compose and polish it, with the user picking each change from before and after (`docs/adr/ADR-007-ai-tools-for-the-preset.md`). Where the UI look comes from, value by value, is `docs/ui.md`, "Where the look comes from".
+How the project looks. This repository is the design system itself: the UI system's look is drawn after shadcn/ui (MIT), built as this system's own values and parts, and the layout and drawing systems' look is taken from the office's own documents (`AGENTS.md`); AI tools compose and polish it, and how each change is picked is `docs/adr/ADR-007-ai-tools-for-the-preset.md`. Where the UI look comes from, value by value, is `docs/ui.md`, "Where the look comes from".
 
 Design system: this repository. How the three systems share one value frame, and what each keeps on purpose, is in `docs/ui.md`, "Systems"; each system's own rules are in `docs/ui.md`, `docs/layout.md` and `docs/drawing.md`.
 
