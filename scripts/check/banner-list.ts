@@ -31,8 +31,8 @@
 // middle of its height; with title-lines=all a long title is not cut. A button of the project's own under the title's
 // link, with `all: unset`, is pressed itself, in a card and in a product card.
 // The figures of a strip of stat tiles stand on one line, whatever the lines of their names and what is under them; a
-// long time runs over more lines, and a change and a time in one row leave no room under the next. A long figure stays
-// in its tile, whole and as large: on one line, with fewer tiles a row, or going on after a comma over a time.
+// long time runs over more lines, and a change and a time in one row leave no room under the next. A long figure goes on
+// after a comma, in as many tiles a row (#494); one that fits its tile lies as it does with no place to break in it.
 // A browser's own select, date and time fields with `.ui-input` have a text field's edge, ground and height; a
 // read-only field stays grey. Each has its mark, on another ground, read-only, right to left and in forced colours
 // too; a text field with a list has none, and a select whose page draws the arrow has that one alone.
@@ -898,35 +898,56 @@ await ok(
 );
 
 const figures = await pg.evaluate<Record<string, string>>(`(() => {
-  const strip = (figures, time, may = ',<wbr>') => {
-    put('<div style="width: 22.375rem"><div class="ui-stat-row" data-type="strip" data-columns="auto">' + figures.map((figure) => {
+  /* a strip of these figures; how many of them, with their unit, run over their tile */
+  const strip = (width, size, columns, figures, may = ',<wbr>', time) => {
+    put('<div style="width: ' + width + 'px"><div class="ui-stat-row" data-type="strip" data-columns="' + columns + '">' + figures.map(([figure, unit]) => {
       const box = document.createElement('div');
-      box.innerHTML = UI.items.get('stat-tile').render({ size: 's', delta: 'none', frame: 'none' });
+      box.innerHTML = UI.items.get('stat-tile').render({ size, delta: 'none', frame: 'none' });
       box.querySelector('.ui-stat-tile__figure').innerHTML = figure.replaceAll(',', may);
+      box.querySelector('.ui-stat-tile__unit').textContent = unit;
       if (!time) box.querySelector('.ui-stat-tile__time').remove();
       return box.innerHTML;
     }).join('') + '</div></div>');
-    const tiles = [...document.querySelectorAll('.ui-stat-tile')], range = document.createRange();
-    const wide = tiles.filter((tile) => {
-      range.selectNodeContents(tile.querySelector('.ui-stat-tile__value'));
-      return range.getBoundingClientRect().right > at(tile).right;
-    });
-    const lines = at(tiles[0].querySelector('.ui-stat-tile__figure')).height > 30 ? 'two lines' : 'one line';
-    const row = tiles.filter((tile) => at(tile).top === at(tiles[0]).top).length;
-    return (wide.length ? 'over its tile' : 'inside') + ', ' + lines + ', ' + (row < 3 ? 'fewer' : 'three') + ' a row';
+    const range = document.createRange();
+    return [...document.querySelectorAll('.ui-stat-tile')].filter((tile) =>
+      [...tile.querySelector('.ui-stat-tile__value').children].some((e) => {
+        range.selectNodeContents(e);
+        return range.getBoundingClientRect().right > at(tile).right;
+      })).length;
   };
-  const long = Array(3).fill('1,234,567,890');
-  return { long: strip(long), 'over a time': strip(long, true), 'with no <wbr>': strip(long, true, ','), short: strip(['6', '128', '3']) };
+  const boxes = () => [...document.querySelectorAll('.ui-stat-tile, .ui-stat-tile__figure, .ui-stat-tile__unit')].map(at).flatMap((r) => [r.left, r.top, r.width, r.height]);
+  const lines = () => Math.max(...[...document.querySelectorAll('.ui-stat-tile__figure')].map((e) => Math.round(at(e).height / (parseFloat(getComputedStyle(e).fontSize) * 1.2))));
+  const long = Array(3).fill(['1,234,567,890', '원']), got = {};
+  for (const time of [false, true]) {
+    const over = strip(358, 's', 'auto', long, ',<wbr>', time), tiles = [...document.querySelectorAll('.ui-stat-tile')];
+    got[time ? 'long, over a time' : 'long'] = over + ' over its tile, ' + tiles.filter((tile) => at(tile).top === at(tiles[0]).top).length + ' a row, ' + (lines() > 1 ? 'broken' : 'whole');
+  }
+  strip(260, 'm', '4', [['128', '건'], ['100.5', ''], ['7', '장'], ['38', '%']], ',<wbr>', true);
+  got['no comma'] = lines() + ' line';
+  /* where a figure fits, up to the edge of its tile, a <wbr> in it moves nothing */
+  let fit = 0, moved = [];
+  for (const size of ['m', 's'])
+    for (const columns of ['auto', '4'])
+      for (let width = 280; width < 560; width += 10) {
+        const four = [['1,250', '건'], ['12,480', '장'], ['1,250', '/ 2,000 건'], ['3', '일']];
+        if (strip(width, size, columns, four, ',', true)) continue;
+        const plain = boxes();
+        strip(width, size, columns, four, ',<wbr>', true);
+        fit++;
+        if (boxes().some((v, i) => Math.abs(v - plain[i]) > 0.1)) moved.push(size + ' ' + columns + ' ' + width);
+      }
+  got['one that fits'] = fit ? (moved.length ? 'moved at ' + moved.join(', ') : 'as without a <wbr>') : 'none fits';
+  return got;
 })()`);
 await ok(
   JSON.stringify(figures) ===
     JSON.stringify({
-      long: 'inside, one line, fewer a row',
-      'over a time': 'inside, two lines, three a row',
-      'with no <wbr>': 'inside, two lines, three a row',
-      short: 'inside, one line, three a row',
+      long: '0 over its tile, 3 a row, broken',
+      'long, over a time': '0 over its tile, 3 a row, broken',
+      'no comma': '1 line',
+      'one that fits': 'as without a <wbr>',
     }),
-  `stat-row, a strip at 358, its figures: ${JSON.stringify(figures)}`,
+  `stat-row, a strip, its figures: ${JSON.stringify(figures)}`,
 );
 
 const wells = await pg.evaluate<string[]>(`(() => {

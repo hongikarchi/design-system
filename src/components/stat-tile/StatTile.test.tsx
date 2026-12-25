@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry, registryVariants } from '../../lib/catalog/markup';
@@ -27,10 +28,13 @@ test('with the sample filled in, every variant is the registry markup', () => {
     expect(renderToStaticMarkup(sample(v.changed as StatTileProps))).toBe(v.html);
 });
 
-test('a long figure may go on after a comma', () => {
-  expect(renderToStaticMarkup(<StatTile>1,234,567</StatTile>)).toContain(
-    '1,<wbr/>234,<wbr/>567</b>',
-  );
+test('a number may break after its commas; one with a space or an element in it is left as it is', () => {
+  const figure = (children: ReactNode) =>
+    /figure">(.*?)<\/b>/.exec(renderToStaticMarkup(<StatTile>{children}</StatTile>))![1];
+  expect(figure('1,234,567')).toBe('1,<wbr/>234,<wbr/>567');
+  expect(figure(['1,234', '원'])).toBe('1,<wbr/>234원');
+  expect(figure('1,234 / 5,678')).toBe('1,234 / 5,678');
+  expect(figure(<i>1,234</i>)).toBe('<i>1,234</i>');
 });
 
 test('without an amount no change is shown', () => {

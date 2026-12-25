@@ -1039,7 +1039,7 @@
 		};
 		const empty = v.state === "empty";
 		const delta = v.delta !== "none" && !empty ? `<span class="ui-stat-tile__delta">${icon$31(deltaSigns[v.delta])}<b class="ui-tabular">${by || deltaWords[v.delta]}</b> <span class="ui-stat-tile__since">${since}</span></span>` : "";
-		return `<div ${attrs$29("stat-tile", v)}><span class="ui-stat-tile__label">${label}</span><span class="ui-stat-tile__value"><b class="ui-stat-tile__figure">${empty ? "–" : figure.replaceAll(",", ",<wbr>")}</b>${empty ? "" : `<span class="ui-stat-tile__unit">${unit}</span>`}</span>${delta}<span class="ui-stat-tile__time">${empty ? "아직 센 값 없음" : time}</span></div>`;
+		return `<div ${attrs$29("stat-tile", v)}><span class="ui-stat-tile__label">${label}</span><span class="ui-stat-tile__value"><b class="ui-stat-tile__figure">${empty ? "–" : figure}</b>${empty ? "" : `<span class="ui-stat-tile__unit">${unit}</span>`}</span>${delta}<span class="ui-stat-tile__time">${empty ? "아직 센 값 없음" : time}</span></div>`;
 	};
 	var rowStats = [
 		[{ delta: "up" }, {
@@ -1626,7 +1626,7 @@
 					"가는 선으로 나뉜 숫자 띠",
 					"좁으면 두 칸씩"
 				],
-				use: "큰 숫자 칸 여럿을 한 줄에 나란히 둘 때. 자리가 넉넉하면 한 줄, 좁으면 두 칸씩 놓이고 셋은 숫자가 길지 않으면 셋 그대로다. 화면 머리의 숫자는 따로 선 칸(tiles), 연 것 하나에 딸린 숫자는 테두리 하나에 가는 선으로 나뉜 띠(strip)로.",
+				use: "큰 숫자 칸 여럿을 한 줄에 나란히 둘 때. 자리가 넉넉하면 한 줄, 좁으면 두 칸씩 놓이고 셋은 셋 그대로다. 화면 머리의 숫자는 따로 선 칸(tiles), 연 것 하나에 딸린 숫자는 테두리 하나에 가는 선으로 나뉜 띠(strip)로. 띠에서 칸보다 긴 숫자는 쉼표 뒤에서 줄이 바뀐다. 직접 쓴 페이지는 숫자의 쉼표 뒤마다 <wbr>를 넣는다.",
 				diff: {
 					"stat-tile": "칸 하나가 아니라 여러 칸의 자리",
 					"key-value-list": "필드가 아니라 견주는 숫자",
@@ -1656,7 +1656,9 @@
 				tokens: [
 					"color/surface",
 					"color/line",
+					"space/1",
 					"space/3",
+					"space/4",
 					"radius/m",
 					"line/hair"
 				],

@@ -543,9 +543,9 @@
    Type=Strip: one hairline box parted by hairlines, for the figures of one opened thing; the tiles in it have no
    frame of their own (written Frame=None; the strip removes a frame left on). The box cuts off what reaches over
    its edge, so a column that runs long could squeeze it: it keeps its own height there. In a strip a name runs to two
-   lines and is cut there, and the figures of a row stay on one line. A figure wider than its tile is neither cut nor
-   made smaller, both of which are misread: the strip holds fewer tiles a row, or, where a change or a time stands under
-   the figures, the figure goes on after a comma (a <wbr> stands there). */
+   lines and is cut there, and the figures of a row stay on one line. A figure with its unit may reach over the tile's
+   padding to its edge. Past that, if a <wbr> stands after its commas, the unit goes under it, and a figure that is
+   itself wider goes on after a comma; the tiles stay as many a row as they were. */
 .ui-stat-row {
   --_n: 4;
   --_gap: var(--space-3);
@@ -635,40 +635,27 @@
 .ui-stat-row[data-type='strip']:has(> * > :nth-child(4)) {
   --_lines: 4;
 }
-/* a last row that is not full shares its width out, and a tile takes the width of its figure, which the columns of a
-   grid cannot: a wrapping row, as the tiles are. Its figures line up at the foot, as long as nothing stands under them. */
+/* a last row that is not full shares its width out, which the columns of a grid cannot: a wrapping row, as the tiles
+   are. Its figures line up at the foot, as long as nothing stands under them. */
 .ui-stat-row[data-type='strip']:is(
-    :not(:has(> * > :nth-child(3))),
     :not([data-columns='2'], [data-columns='3'], [data-columns='4']):has(> :nth-child(7)),
     [data-columns='3']:has(> :nth-child(n + 4):last-child:not(:nth-child(3n))),
     [data-columns='4']:has(> :nth-child(n + 6):last-child:not(:nth-child(4n))),
     :has(> * > :nth-child(5))
   ) {
   --_flow: flex;
+  --_down: auto;
 }
 /* so it is in a browser that does not know subgrid (Chrome and Edge before 117, Safari before 16) or cannot count the
    lines (Firefox before 121, no :has()): there the texts of a tile would lie over each other */
 @supports not ((grid-template-rows: subgrid) and selector(:has(a))) {
   .ui-stat-row[data-type='strip'] {
     --_flow: flex;
+    --_down: auto;
   }
 }
-.ui-stat-row[data-type='strip']:has(> * > :nth-child(3)) .ui-stat-tile__value {
-  flex-wrap: wrap;
-  align-content: start;
-}
-.ui-stat-row[data-type='strip']:has(> * > :nth-child(3)) .ui-stat-tile__figure {
-  overflow-wrap: anywhere; /* one written without its <wbr> */
-}
-.ui-stat-row[data-type='strip']:has(> * > :nth-child(3)) .ui-stat-tile__figure wbr {
-  display: revert;
-}
-.ui-stat-row[data-type='strip']:not(:has(> * > :nth-child(3))) > .ui-stat-tile {
-  min-width: min-content;
-}
 .ui-stat-row[data-type='strip']:not(:has(> * > :nth-child(3))) .ui-stat-tile__value {
-  margin-top: auto;
-  white-space: nowrap;
+  margin-top: var(--_down, 0);
 }
 .ui-stat-row[data-type='strip'] > * {
   grid-area: span var(--_lines) / span 2;
@@ -698,6 +685,32 @@
 }
 .ui-stat-row[data-type='strip'] .ui-stat-tile__time:nth-child(3) {
   grid-row: 3 / -1;
+}
+/* a figure too wide for its tile, where a <wbr> stands in it; every other lies as in a tile of its own. Its line reaches
+   over the padding to the tile's edge and wraps there. The rest of the line goes to an empty end first, up to the
+   padding, and then to the unit, up to its words: so the unit has the width, and the lines, it has without this */
+.ui-stat-row[data-type='strip'] .ui-stat-tile__value:has(wbr) {
+  --_pad: var(--space-4);
+  flex-wrap: wrap;
+  align-content: start;
+  row-gap: 0;
+  width: calc(100% + var(--_pad));
+}
+.ui-stat-row[data-type='strip'] [data-size='s'] > .ui-stat-tile__value:has(wbr) {
+  --_pad: var(--space-3);
+}
+.ui-stat-row[data-type='strip'] .ui-stat-tile__value:has(wbr)::after {
+  content: '';
+  flex: 99999 0 0;
+  max-width: var(--_pad);
+  margin-left: calc(-1 * var(--space-1));
+}
+.ui-stat-row[data-type='strip'] .ui-stat-tile__figure:has(wbr) + .ui-stat-tile__unit {
+  flex: 1 0 min-content;
+  max-width: fit-content;
+}
+.ui-stat-row[data-type='strip'] .ui-stat-tile__figure wbr {
+  display: revert;
 }
 .ui-stat-row[data-type='strip'] .ui-stat-tile__label {
   grid-area: 1 / 1;
