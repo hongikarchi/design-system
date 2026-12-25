@@ -175,6 +175,7 @@ const hidden = async (): Promise<number> => {
   await pg.locator('.ui-grouped-list__row').last().focus();
   let most = 0;
   for (;;) {
+    await settled(pg); // Safari scrolls to what got the focus a moment later
     const under = await pg.evaluate<number | null>(`(() => {
       const row = document.activeElement.closest('.ui-grouped-list__row');
       if (!row) return document.activeElement.closest('.ui-grouped-list__head') ? 0 : null;
