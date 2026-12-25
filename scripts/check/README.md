@@ -29,9 +29,10 @@ Which path asks for which checks is one table, `COVERS` in `plan.ts`, beside the
 A PC runs one check at a time, whichever worktree it is started from: two beside each other are both slow and run out of time. A second `check:all`, or any single check that opens a browser, prints what it waits for and its place in the line, and starts when the one before it is done (`turn.ts`). `npm run check` opens no browser and does not wait.
 
 - The turn is a port of this PC (47189), not a file: a run that crashes or is stopped frees it at once. A run that hangs gives it up after 40 minutes (`check:all`) or 15 (a single check); one check inside `check:all` is stopped after 10, with everything it started, and the next one runs.
+- A run that is busy in one long step (a script that runs checks with `spawnSync`) is waited for as any other: the line is kept in a thread of its own. Another program on the port, which answers something else or nothing for 60 seconds, is named and passed by.
 - A browser has 60 seconds to show a first page (`edge.ts`). One that does not is started once more; the second time the check fails.
 - A check that ends in any way takes its browser and its preview server with it.
-- A worktree whose branch does not have `turn.ts` yet does not wait, and is not waited for: rebase it on `main`.
+- A worktree whose branch does not have `turn.ts` yet does not wait, and is not waited for; one whose `turn.ts` is older than issue #448 is not waited for when it is busy in one step for more than 60 seconds. Rebase it on `main`.
 
 ## Writing a check
 
