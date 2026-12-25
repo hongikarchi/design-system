@@ -1093,28 +1093,11 @@ div.tree__sys {
 .prop .ui-segmented-control [role='radio'] {
   padding: 0 0.625rem;
 }
-.psel {
-  position: relative;
-  display: block;
-}
 .psel .ui-input {
   height: var(--size-control-s);
-  padding: 0 1.75rem 0 var(--space-2);
-  appearance: none;
+  padding: 0 var(--space-2);
   font-size: var(--type-label);
   cursor: pointer;
-}
-.psel::after {
-  content: '';
-  position: absolute;
-  right: 0.625rem;
-  top: 50%;
-  width: 0.375rem;
-  height: 0.375rem;
-  border-right: var(--line-strong) solid var(--color-ink-3);
-  border-bottom: var(--line-strong) solid var(--color-ink-3);
-  transform: translateY(-70%) rotate(45deg);
-  pointer-events: none;
 }
 
 .toks {

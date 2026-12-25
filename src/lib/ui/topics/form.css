@@ -114,55 +114,35 @@
   background: var(--color-ground-2);
   border-color: var(--color-line);
 }
-/* the browser's own fields that open something (a select, a date, a time) carry the marks of the select, the date
-   picker and the time picker: a small icon in the third grey at the well's end. The shapes are those of icons.ts
-   (tests/field-icons.test.ts holds the two together). The select's chevron is two strokes drawn in its ground (a
-   select has no ::before to mask), as steep and as thick as the icon's */
-select.ui-input:where(:not([multiple], [size])) {
-  appearance: none;
-  padding-right: calc(var(--space-3) + var(--size-icon) + var(--space-2));
-  text-overflow: ellipsis;
-  cursor: pointer;
+/* a browser's own select keeps the browser's arrow: a page that takes it off (appearance: none) and draws its own then
+   has that one, whole, and there is never none or two. One that shows several rows at once is as high as they are */
+:where(select).ui-input:where([multiple], [size]:not([size='1'])) {
+  height: auto;
 }
-select.ui-input:where(:not([multiple], [size])) {
-  /* half of the line; it fades out to three times that, as an icon's edge does */
-  --_ink: calc(var(--size-icon) / 40);
-  background-image:
-    linear-gradient(
-      45deg,
-      transparent calc(50% - 3 * var(--_ink)),
-      var(--color-ink-3) calc(50% - var(--_ink)) calc(50% + var(--_ink)),
-      transparent calc(50% + 3 * var(--_ink))
-    ),
-    linear-gradient(
-      -45deg,
-      transparent calc(50% - 3 * var(--_ink)),
-      var(--color-ink-3) calc(50% - var(--_ink)) calc(50% + var(--_ink)),
-      transparent calc(50% + 3 * var(--_ink))
-    );
-  background-position:
-    right calc(var(--space-3) + 0.46875rem) center,
-    right calc(var(--space-3) + 0.21875rem) center;
-  background-size: 0.3125rem 0.3125rem;
-  background-repeat: no-repeat;
-} /* look: ok, the gradients are the two strokes of the chevron, no shading */
-.ui-input::-webkit-calendar-picker-indicator {
-  --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v3'/%3E%3Cpath d='M16 2v3'/%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Cpath d='M3 9h18'/%3E%3C/svg%3E");
-  box-sizing: border-box;
-  width: var(--size-icon);
-  height: var(--size-icon);
-  margin: 0 0 0 var(--space-2);
-  padding: 0;
-  background: var(--color-ink-3);
-  mask: var(--_icon) center / contain no-repeat;
-  opacity: 1;
-  cursor: pointer;
-}
-.ui-input[type='time']::-webkit-calendar-picker-indicator {
-  --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E");
-}
-.ui-input:disabled::-webkit-calendar-picker-indicator {
-  cursor: not-allowed;
+/* the browser's own date and time fields carry the marks of the date picker and the time picker: a small icon in the
+   third grey at the well's end. The shapes are those of icons.ts (tests/field-icons.test.ts holds the two together).
+   A text field with a list of suggestions has the same button, and keeps the browser's mark; so do all of them in
+   forced colours, which take a mask's ground away */
+@media (forced-colors: none) {
+  .ui-input:where(:not([list]))::-webkit-calendar-picker-indicator {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v3'/%3E%3Cpath d='M16 2v3'/%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Cpath d='M3 9h18'/%3E%3C/svg%3E");
+    box-sizing: border-box;
+    width: var(--size-icon);
+    height: var(--size-icon);
+    margin: 0;
+    margin-inline-start: var(--space-2);
+    padding: 0;
+    background: var(--color-ink-3);
+    mask: var(--_icon) center / contain no-repeat;
+    opacity: 1;
+    cursor: pointer;
+  }
+  .ui-input[type='time']::-webkit-calendar-picker-indicator {
+    --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E");
+  }
+  .ui-input:disabled::-webkit-calendar-picker-indicator {
+    cursor: not-allowed;
+  }
 }
 /* an iPhone sets the value in the middle of the well */
 .ui-input::-webkit-date-and-time-value {
