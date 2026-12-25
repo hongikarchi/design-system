@@ -1480,7 +1480,7 @@
    as a secondary badge. A status count is the filter chip with the status tag's sign, in that status's hue, and its
    count in tabular figures of the text face. Size=S is for a narrow column, where several must stand on one line:
    lower, closer and at the small size (its digits are shown, and a hidden copy with its words is what is read
-   and copied). */
+   and copied). A filter chip may carry a count as well (전체 28): its word is then in __label, its number in __count. */
 .ui-chip,
 .ui-status-count {
   display: inline-flex;
@@ -1593,6 +1593,7 @@
 .ui-status-count[data-status='closed'] .ui-icon {
   color: var(--color-ok);
 }
+.ui-chip__count,
 .ui-status-count__count {
   font-size: var(--type-small);
   font-weight: 400;
@@ -1601,10 +1602,11 @@
 }
 /* on the press ground of a chosen or pressed chip the third grey falls under 4.5:1 in the dark theme; the second
    keeps the count readable */
+.ui-chip:is(:active, [aria-pressed='true']) .ui-chip__count,
 .ui-status-count:is(:active, [aria-pressed='true']) .ui-status-count__count {
   color: var(--color-ink-2);
 }
-.ui-status-count__count > [aria-hidden] {
+:is(.ui-chip__count, .ui-status-count__count) > [aria-hidden] {
   user-select: none;
 }
 /* look quiet, for a dense screen: a row of them is a quiet filter, with no outline and the word at the text's weight,

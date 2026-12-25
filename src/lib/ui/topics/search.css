@@ -375,10 +375,11 @@
 }
 
 /* ===== filter-chips · 필터 칩 =====
-   Figma: Search / Filter chips   Selection=Multi|Single  Overflow=Wrap|Scroll
+   Figma: Search / Filter chips   Selection=Multi|Single  Overflow=Wrap|Scroll|Columns
    The chips are the chip of the basics: a chosen one is filled with the press ground, at the same weight. They
    stand a small step apart and wrap, or with Overflow=Scroll stay on one line that scrolls sideways. The clear
-   button ends the row as quiet words, a chip high: under the pointer it takes the hover ground and ink. */
+   button ends the row as quiet words, a chip high: under the pointer it takes the hover ground and ink.
+   Overflow=Columns is the wrapping row, and tiles of one width where its place is narrower than 32rem (below). */
 .ui-filter-chips {
   display: flex;
   flex-wrap: wrap;
@@ -423,6 +424,88 @@
 @media (pointer: coarse) {
   .ui-filter-chips__clear {
     min-height: var(--size-hit-touch);
+  }
+}
+/* overflow columns: in a place narrower than 32rem, where five small status counts with their numbers no longer stand
+   on one line, each filter is a tile: the sign and the number over the name, which runs to more lines and is never cut.
+   The row measures its own place, not the window, so it needs a width from there: it takes a whole line. All filters
+   stand on one line while each keeps --_min; where they do not, fewer stand on a line (--_fold) and the rest under them
+   in the same columns. The share is switched by a length that turns from negative to huge there, as in stat-row. */
+.ui-filter-chips[data-overflow='columns'] {
+  --_min: 3.5rem;
+  --_n: 3;
+  --_fold: 2;
+  container-type: inline-size;
+  width: 100%;
+}
+/* how many filters there are: they come first, so the clear button after them does not count */
+.ui-filter-chips[data-overflow='columns']:has(> :is(.ui-chip, .ui-status-count):nth-child(4)) {
+  --_n: 4;
+}
+.ui-filter-chips[data-overflow='columns']:has(> :is(.ui-chip, .ui-status-count):nth-child(5)) {
+  --_n: 5;
+  --_fold: 3;
+}
+.ui-filter-chips[data-overflow='columns']:has(> :is(.ui-chip, .ui-status-count):nth-child(6)) {
+  --_n: 6;
+}
+.ui-filter-chips[data-overflow='columns']:has(> :is(.ui-chip, .ui-status-count):nth-child(7)) {
+  --_n: 7;
+  --_fold: 4;
+}
+@container (width < 32rem) {
+  .ui-filter-chips[data-overflow='columns']
+    > :is(.ui-chip:not([data-type='input']), .ui-status-count) {
+    --_gap: var(--space-2);
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    align-self: stretch;
+    align-content: center;
+    justify-content: center;
+    gap: 0.125rem var(--space-1);
+    /* a hair less than a share, so rounding never pushes the last one down */
+    width: calc(
+      clamp(
+          (100% - (var(--_n) - 1) * var(--_gap)) / var(--_n),
+          (var(--_n) * var(--_min) + (var(--_n) - 1) * var(--_gap) - 100%) * 999,
+          (100% - (var(--_fold) - 1) * var(--_gap)) / var(--_fold)
+        ) -
+        0.1px
+    );
+    min-height: var(--size-hit-touch);
+    /* the phone form of the app frame gives a chip its own padding by a longer selector */
+    padding: 0.375rem var(--space-1) !important;
+    border-radius: var(--radius-m);
+    font-size: var(--type-small);
+    line-height: 1.25;
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  /* the numbers of a line stand on one line, however many lines the names take */
+  .ui-filter-chips[data-overflow='columns']
+    > :is(.ui-chip, .ui-status-count):has(> :is(.ui-chip__label, .ui-status-count__label)) {
+    align-content: start;
+  }
+  .ui-filter-chips[data-overflow='columns'] > * > :is(.ui-chip__label, .ui-status-count__label) {
+    order: 1;
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+  .ui-filter-chips[data-overflow='columns']
+    > :is(.ui-chip, .ui-status-count)
+    > :is(.ui-chip__count, .ui-status-count__count) {
+    font-size: var(--type-label);
+    font-weight: inherit;
+    color: var(--color-ink);
+  }
+}
+/* two to a line at the least: a phone zoomed to twice its size */
+@container (width < 15.5rem) {
+  .ui-filter-chips[data-overflow='columns'] > * {
+    --_fold: 2;
   }
 }
 
