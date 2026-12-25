@@ -3143,14 +3143,21 @@
 		set(+input.value);
 	}
 	// src/lib/ui/behaviours/form/slider.ts
+	/** Where the number stands in the words beside the input: the one that is its value, the thousands set apart or not
+	(`1:100`, `1 200 kg`), or else the first; at the end where there is none. */
+	function place$2(words, value) {
+		const digits = value.replace("-", "[-−]").replace(".", "[.,]").replace(/\B(?=(\d{3})+\b)/g, "[\\s.,]?");
+		const at = new RegExp(`(^|[^\\d.,])\\+?${digits}([.,]0+)?(?![.,]?\\d)`).exec(words) ?? /[-+−]?\d+(?:[.,]\d+)*|$/.exec(words);
+		return [words.slice(0, at.index) + (at[1] ?? ""), words.slice(at.index + at[0].length)];
+	}
 	function wireSlider(el) {
 		const input = $$32("input", el), out = $$32("output", el);
-		const words = out?.textContent;
+		const [before, after] = place$2(out?.textContent ?? "", input.value);
 		const sync = () => {
 			const min = Number(input.min), max = input.max === "" ? 100 : Number(input.max);
 			const at = (input.value - min) / (max - min) * 100 || 0;
 			input.style.setProperty("--_at", at + "%");
-			if (out) out.textContent = words.replace(/[-+−]?\d+([.,]\d+)*|$/, input.value);
+			if (out) out.textContent = before + input.value + after;
 		};
 		on$33(input, "input", sync);
 		sync();
