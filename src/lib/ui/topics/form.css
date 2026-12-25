@@ -731,7 +731,9 @@
 /* ===== number-field · 숫자 필드 =====
    Figma: Form / Number field   State=Default|Hover|Focus|Error|Disabled|Readonly
    A text field for a whole number, with the text field's gaps, edges and states: the digits right-aligned in tabular
-   figures and grouped by threes, the unit quiet after them inside the well. */
+   figures and grouped by threes, the unit quiet after them inside the well. The script and the React part measure the
+   unit and keep its room free (--_unit). A page with neither gives a unit of more than one letter its room itself, on
+   the field or on what holds it, 1em a letter being enough: style="--number-field-unit: 4em". */
 .ui-number-field {
   display: flex;
   flex-direction: column;
@@ -744,7 +746,9 @@
   display: block;
 }
 .ui-number-field__box > .ui-input {
-  padding-right: calc(var(--space-3) + var(--_unit, 1.25rem) + var(--space-1));
+  padding-right: calc(
+    var(--space-3) + var(--_unit, var(--number-field-unit, 1.25rem)) + var(--space-1)
+  );
   font-variant-numeric: tabular-nums;
   text-align: right;
 }

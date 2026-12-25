@@ -1291,6 +1291,7 @@
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
+  text-decoration: none; /* a chip may be a link */
   cursor: pointer;
   transition:
     background var(--motion-fast),

@@ -1,5 +1,6 @@
 // The split view's place for banners, the grouped list, and what opens a panel, used with the keys: each as the React
-// component and, where it says so, as the same markup in a plain page, wired by UI.init.
+// component and, where it says so, as the same markup in a plain page, wired by UI.init. Then how parts lie in a plain
+// page.
 //   split-view: once every banner in its place is closed, the place takes no room; one shown again brings it back (#386)
 //   grouped-list: going back with Shift+Tab, no row stops under the head that stays, however many lines that has, in the
 //     list's own scroll and in the page's (#389)
@@ -7,6 +8,11 @@
 //     here in Chrome or Edge), Escape still closes the panel, and only the panel in a modal (#413)
 //   date-range-picker, color-picker, popover, sort-control, in a modal, a bottom sheet and a <dialog>: Escape closes the
 //     open panel alone, the next one what is around it, wherever a press or Tab has left the focus (#455)
+//   bottom-sheet, drawer: opened inside a split view in a low window, the foot stays inside and only the body scrolls:
+//     the least width of a pane is not their body's least height (#452)
+//   number-field: with no script, the digits stop before a unit of several letters that is given 1em a letter (#431)
+//   inline-error: the button stands a gap after the words, and under them where the line is too narrow; under a finger
+//     it takes no press from the field above it (#437)
 //   node scripts/check/banner-list.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -19,6 +25,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import './src/tokens/tokens.css';
+import './src/lib/ui/topics/navigation.css';
 import { AppFrame } from './src/components/app-frame/AppFrame';
 import { Banner } from './src/components/banner/Banner';
 import { BottomSheet } from './src/components/bottom-sheet/BottomSheet';
@@ -80,6 +87,30 @@ window.show = (name, html, again) => {
     .replaceAll('role="status"', 'role="status" data-ui="banner"')
     .replaceAll('class="ui-grouped-list"', 'class="ui-grouped-list" data-ui="grouped-list"');
   UI.init(host);
+};
+window.UI = UI;
+const put = window.put = (html) => { root?.unmount(); root = null; document.querySelector('#app').innerHTML = html; };
+const at = window.at = (e) => e.getBoundingClientRect();
+window.low = (part) => {
+  put(renderToStaticMarkup(<div style={{ height: '100vh' }}><SplitView least={400} start={<SplitPane side="start">
+    <dialog className={'ui-layer ' + part}><div className={part + '__body'}>{Array.from({ length: 30 }, (_, i) => <p key={i}>줄</p>)}</div>
+      <footer className={part + '__foot'}><button className="ui-button">저장</button></footer></dialog></SplitPane>} /></div>));
+  const layer = document.querySelector('dialog'), [body, foot] = layer.children;
+  layer.showModal();
+  return { past: at(foot).bottom - at(layer).bottom, over: layer.scrollHeight - layer.clientHeight, body: body.scrollHeight - body.clientHeight };
+};
+window.unit = (word) => {
+  put(UI.items.get('number-field').render({ state: 'default' }).replace('㎡', word)
+    .replace('<label ', word.length > 1 ? '<label style="--number-field-unit:' + word.length + 'em" ' : '<label '));
+  const input = document.querySelector('.ui-input'), s = getComputedStyle(input);
+  return at(document.querySelector('.ui-number-field__unit')).left - (at(input).right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight));
+};
+window.act = (type, width, high = 0) => {
+  put('<div style="display:grid;width:' + width + 'px;min-height:' + high + 'px">' + UI.items.get('inline-error').render({ type, 'has-action': 'true' }) + '</div>');
+  const button = document.querySelector('.ui-inline-error__action');
+  if (!button) return null;
+  const [w, b, sign] = [at(button.previousSibling), at(button), document.querySelector('.ui-inline-error .ui-icon')];
+  return { right: b.left - w.right, under: b.top - w.bottom, indent: b.left - w.left, sign: sign ? (at(sign).top + at(sign).bottom - w.top - w.bottom) / 2 : 0, middle: (w.top + w.bottom) / 2 - at(document.querySelector('.ui-inline-error')).top };
 };
 `;
 
@@ -267,6 +298,53 @@ for (const [part, ways] of [
       await pg.keyboard.press('Escape');
       await ok(async () => (await shown(AROUND)) === 0, `${what}: the next closes the ${box}`);
     }
+await pg.setViewportSize({ width: 900, height: 460 });
+for (const part of ['ui-bottom-sheet', 'ui-drawer']) {
+  const m = await pg.evaluate<{ past: number; over: number; body: number }>(`low('${part}')`);
+  await ok(
+    m.past < 0.5 && m.over === 0 && m.body > 0,
+    `${part} in a split view, 460 high: the foot is inside, only the body scrolls: ${JSON.stringify(m)}`,
+  );
+}
+for (const word of ['㎡', 'mm', '원/㎡·년', '제곱미터']) {
+  const room = await pg.evaluate<number>(`unit('${word}')`);
+  await ok(room >= 4, `number-field, plain page, ${word}: ${room.toFixed(1)}px from the digits`);
+}
+type Beside = Record<'right' | 'under' | 'indent' | 'sign' | 'middle', number> | null;
+for (const type of ['error', 'success', 'hint']) {
+  const wide = await pg.evaluate<Beside>(`act('${type}', 358)`);
+  await ok(
+    !!wide && Math.abs(wide.right - 8) < 0.5 && wide.under < 0 && Math.abs(wide.sign) < 1,
+    `inline-error, ${type}: the button stands 8px after the words: ${JSON.stringify(wide)}`,
+  );
+  const narrow = await pg.evaluate<Beside>(`act('${type}', 150)`);
+  await ok(
+    !!narrow && narrow.under >= 0 && Math.abs(narrow.indent) < 0.5 && Math.abs(narrow.sign) < 1,
+    `inline-error, ${type}, too narrow: the button stands under the words: ${JSON.stringify(narrow)}`,
+  );
+  const high = await pg.evaluate<Beside>(`act('${type}', 358, 36)`);
+  await ok(
+    !!high && Math.abs(high.middle - 18) < 0.5 && Math.abs(high.sign) < 1,
+    `inline-error, ${type}, as high as a button beside it: the words and the sign stay in the middle: ${JSON.stringify(high)}`,
+  );
+}
+const phone = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+const touch = await phone.newPage();
+await touch.setContent('<!doctype html><div id="app"></div>');
+await touch.addStyleTag({ content: file('.css') });
+await touch.addScriptTag({ content: file('.js') });
+const taken = await touch.evaluate<string>(`(() => {
+  put('<label class="ui-text-field"><span class="ui-label">글</span><input class="ui-input">'
+    + UI.items.get('inline-error').render({ type: 'error', 'has-action': 'true' }) + '</label>');
+  const button = document.querySelector('.ui-inline-error__action'), input = at(document.querySelector('.ui-input'));
+  if (!button) return 'no button';
+  const x = (at(button).left + at(button).right) / 2, hit = (y) => document.elementFromPoint(x, y).className;
+  return hit(input.bottom - 1) + ', ' + hit(at(button).top - 6);
+})()`);
+await ok(
+  taken === 'ui-input, ui-inline-error__action',
+  `inline-error, under a finger: the field above the button, then the button's area: ${taken}`,
+);
 
 await b.close();
 if (errs.length) console.log(`errors: ${JSON.stringify(errs)}`);
