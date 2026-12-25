@@ -8,6 +8,7 @@ import {
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/feedback.css';
+import { pressFocus } from '../../lib/ui/press-focus';
 import { cx, dataProps } from '../../lib/ui/react';
 
 /** 팝오버 (Popover): a small panel beside what opened it, with things to press inside; the screen behind stays
@@ -90,6 +91,7 @@ export function Popover({
       inside = panel.contains(e.target as Node);
     };
     document.addEventListener('focusin', track);
+    panel.addEventListener('click', pressFocus);
     const anchor = panel.parentElement ?? panel;
     const outside = (e: PointerEvent) => {
       if (!anchor.contains(e.target as Node)) close.current?.();
