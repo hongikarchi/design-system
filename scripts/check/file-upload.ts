@@ -1,6 +1,9 @@
 // The file upload in a form, as the React component and as the same markup in a plain page, wired by UI.init (#474).
 //   What is shown is what the form sends: chosen, dropped, dropped in the place of another, several, and none after the
-//     cross, the form's reset or on going back to the page. Without `multiple`, one
+//     cross, the form's reset or on going back to the page. Without `multiple`, one. In a plain page also one chosen
+//     before the script was there (#480)
+//   After the cross the focus is on the file input. In React with `files` from outside also where the page takes the file
+//     away a moment later, but not once a person has gone on to something else (#480)
 //   A dropped file is told as a chosen one is: one `change` from the file input, in React one onFiles
 //   While a file is shown, the input is seen by nobody and out of the Tab order, and a press on the box opens nothing
 //   A folder in a drop is left out: with one a form cannot be sent
@@ -65,9 +68,16 @@ window.show = (way) => {
     <form id="given"><Given first={[file('받은 도면.pdf')]} keep /></form>
     <form id="record"><Given first={[{ name: '올린 도면.pdf', size: '2.4MB' }]} keep /></form>
     <form id="refused"><Given first={[]} /></form>
+    <form id="firm"><Firm /></form>
     <Saved />
   </>));
 };
+/* a page that does not take the cross, and takes the file away later by itself */
+function Firm() {
+  const [files, setFiles] = useState([file('정한 도면.pdf')]);
+  window.takeAway = () => flushSync(() => setFiles([]));
+  return <FileUpload files={files} />;
+}
 window.sent = (form) => new FormData(document.querySelector(form)).getAll('files').map((f) => f.name).filter(Boolean);
 window.drop = (form, names) => {
   const dataTransfer = new Transfer();
@@ -129,8 +139,7 @@ for (const way of ['plain', 'React']) {
     let seen = '';
     const wanted = JSON.stringify([shown, files, told]);
     const good = await until(async () => {
-      const row = box(form).locator('.ui-file-upload__file > span');
-      const name = (await row.count()) ? await row.innerText() : '';
+      const [name = ''] = await box(form).locator('.ui-file-upload__file > span').allInnerTexts();
       const [sent, all] = await page.evaluate<[string[], string[]]>(
         call('(form) => [sent(form), told]', form),
       );
@@ -177,6 +186,7 @@ for (const way of ['plain', 'React']) {
   );
   await cross('#many').click();
   await holds('#many', '', [], 0, 'after the cross none is sent');
+  await ok(focused('#many input'), `${way}: and the focus is on the file input (#480)`);
   await choose('#many', '나.pdf');
   await holds('#many', '나.pdf', ['나.pdf'], 1, 'the same file can be chosen again');
   await cross('#many').click();
@@ -246,6 +256,12 @@ for (const way of ['plain', 'React']) {
     await holds('#record', '자.pdf', ['자.pdf'], 1, 'a file in its place is');
     await choose('#refused', '차.pdf');
     await holds('#refused', '', [], 1, 'a chosen file the page did not take is not sent');
+    await cross('#firm').click();
+    await holds('#firm', '정한 도면.pdf', [], 0, 'a cross the page did not take: still shown');
+    await page.locator('#start').focus();
+    await page.evaluate('takeAway()');
+    await holds('#firm', '', [], 0, 'taken away by the page later: none');
+    await ok(await focused('#start')(), 'React: and the focus stays where the person went (#480)');
   }
 
   await page.evaluate('old()');
@@ -263,6 +279,20 @@ for (const way of ['plain', 'React']) {
   );
 
   if (way === 'plain') {
+    await page.evaluate(
+      `document.querySelector('#app').innerHTML = '<form id="late">' + plain(' multiple') + '</form>'`,
+    );
+    await choose('#late', '버.pdf');
+    await page.evaluate("UI.init(document.querySelector('#app'))");
+    await holds(
+      '#late',
+      '버.pdf',
+      ['버.pdf'],
+      1,
+      'chosen before the script was there: shown (#480)',
+    );
+    await cross('#late').click();
+    await holds('#late', '', [], 0, 'and taken away by the cross: none');
     /* a page of its own, with the part in it from the start: only that one the browser fills again, and only with a
        file on the disk */
     const form = await page.evaluate<string>(`'<form id="many">' + plain(' multiple') + '</form>'`);

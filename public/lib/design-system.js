@@ -3058,8 +3058,10 @@
 			if (off()) return;
 			input.value = "";
 			show();
+			input.focus();
 		});
 		if (input.form) on$33(input.form, "reset", () => setTimeout(show));
+		if (input.files.length) show();
 		input.autocomplete = "off";
 	}
 	// src/lib/ui/number-text.ts
@@ -3251,6 +3253,7 @@
 			if (out) out.textContent = before + input.value + after;
 		};
 		on$33(input, "input", sync);
+		if (input.form) on$33(input.form, "reset", () => setTimeout(sync));
 		sync();
 	}
 	// src/lib/ui/uncut-list.ts

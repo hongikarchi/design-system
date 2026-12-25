@@ -82,7 +82,7 @@ export function FileUpload({
   const [, redraw] = useReducer((n: number) => n + 1, 0);
   const input = useRef<HTMLInputElement>(null);
   const picked = useRef<FileList>(null); // the files last taken in, until they are taken away
-  const refocus = useRef(false);
+  const refocus = useRef<Element>(null); // what had the focus as the cross was pressed
   const shown = files ?? own;
   useEffect(() => {
     /* the input holds what is shown: that is what a form sends. Between empty and filled it is a new element (a label
@@ -94,10 +94,11 @@ export function FileUpload({
       const list = isOf(picked.current, real) ? picked.current : fileList(real);
       if (list?.length) el.files = list;
     }
-    /* the cross is gone once the file is taken away: the focus goes to the file input that comes back */
+    /* the cross is gone once the file is taken away, at once or when the page says so: the focus goes to the file input
+       that comes back, unless a person has gone on elsewhere meanwhile */
     if (refocus.current && !el.hidden) {
-      refocus.current = false;
-      el.focus();
+      if ([refocus.current, document.body].includes(document.activeElement!)) el.focus();
+      refocus.current = null;
     }
     /* the form empties the input after the event, if nobody holds it back */
     const { form } = el;
@@ -172,7 +173,7 @@ export function FileUpload({
               aria-label={`${first.name} 빼기`}
               disabled={disabled}
               onClick={() => {
-                refocus.current = true;
+                refocus.current = document.activeElement;
                 picked.current = null;
                 if (files === undefined) setOwn([]);
                 onRemove?.();
