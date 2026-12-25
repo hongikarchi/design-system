@@ -2,6 +2,8 @@
 // a plain page, wired by UI.init.
 //   table: the head of a column of numbers ends where its numbers do, sorted by it, pointed at or neither, and no column
 //     changes its width with the order (#485)
+//     a cell that wraps keeps a long note in the frame, whole, the next columns in sight; a row of one line stays a row
+//     high, and a table that wraps nothing scrolls sideways as before (#482)
 //   grouped list: with a mark, or a button that is an icon, on some rows only, every value ends on one edge and every
 //     mark stands on one; a list with neither keeps no room (#484)
 //   table in a box: the box's line is its only edge, its words start under the box's title, and it stands on the box's
@@ -36,7 +38,11 @@ const ends = {
   buttons: [{}, { action: <Button variant="ghost" size="s" icon="only" glyph="more-vertical" label="더 보기" /> }, {}, { action: <Kebab size="s" label="더 보기" /> }],
   both: [{}, { action: <Kebab size="s" label="더 보기" />, trailing: dot }, { trailing: dot }, { action: <Kebab size="s" label="더 보기" /> }],
 };
+const note = '계단실 폭이 도면마다 달라 맞추었고, 방화문이 열리는 방향과 난간 높이도 함께 고쳤습니다. '.repeat(6);
 const scenes = {
+  notes: ({ wrap }) => <Table headerRow={<><TableHead>도면</TableHead><TableHead plain>의견</TableHead><TableHead>마감</TableHead></>}>
+    {[note, 'https://example.com/' + 'a'.repeat(300), '확인했습니다.', ''].map((say, i) => <TableRow key={i}><TableCell header>{'도면 ' + i}</TableCell>
+      <TableCell wrap={wrap}>{say}</TableCell><TableCell>12.28</TableCell></TableRow>)}</Table>,
   ends: ({ end }) => <GroupedList row="plain" groups={[{ id: 'a', title: '오늘', rows: ['1,240', '86', '12,000', '7'].map((value, i) =>
     ({ id: String(i), title: '도면 ' + i, meta: '10:30', value, ...ends[end][i] })) }]} />,
   boxed: ({ ground }) => <>
@@ -106,6 +112,38 @@ for (const plain of [false, true]) {
   await ok(
     over.off < 1 && sorted.off < 1 && over.widths === rest.widths && sorted.widths === rest.widths,
     `table, ${how}: so it does pointed at and sorted by, and no column changes its width`,
+  );
+
+  /* a cell of long words */
+  const notes = () =>
+    pg.evaluate(`(() => {
+      const frame = document.querySelector('.ui-table-wrap'), rows = [...document.querySelectorAll('tbody tr')];
+      return { over: frame.scrollWidth - frame.clientWidth, highs: rows.map((r) => Math.round(at(r).height)),
+        cut: rows.some((r) => words(r.cells[1]).right > at(r.cells[1]).right), wide: at(rows[0].cells[1]).width };
+    })()`) as Promise<{ over: number; highs: number[]; cut: boolean; wide: number }>;
+  await show('notes', { wrap: true });
+  const wrapped = await notes();
+  await ok(
+    wrapped.over === 0 && !wrapped.cut && wrapped.highs[0]! > 41 && wrapped.highs[1]! > 41,
+    `table, ${how}: a long note wraps inside the frame ${JSON.stringify(wrapped)}`,
+  );
+  await ok(
+    wrapped.highs.slice(2).join() === '40,40',
+    `table, ${how}: a row of one line stays a row high (${wrapped.highs})`,
+  );
+  await pg.setViewportSize({ width: 320, height: 800 });
+  await settled(pg);
+  const narrow = await notes();
+  await ok(
+    narrow.wide >= 224 && !narrow.cut,
+    `table, ${how}: on a narrow phone the note keeps a width to read it at (${narrow.wide})`,
+  );
+  await pg.setViewportSize({ width: 1440, height: 800 });
+  await show('notes');
+  const one = await notes();
+  await ok(
+    one.over > 0 && one.highs.join() === '40,40,40,40',
+    `table, ${how}: not asked for, a note is one line`,
   );
 
   /* what only some rows of a grouped list end with */

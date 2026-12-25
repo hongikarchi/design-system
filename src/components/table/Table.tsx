@@ -186,13 +186,21 @@ export interface TableCellProps extends TdHTMLAttributes<HTMLTableCellElement> {
       Where the row opens its thing, give the name as a link or a `<button type="button">`: it is drawn as the name
       and is what a keyboard reaches. */
   header?: boolean;
+  /** Long words (a note, a reason) go on to the next line and the row grows with them, so they do not push the table
+      out of its frame. Without it a cell is one line. Not for the row's name (`header`). */
+  wrap?: boolean;
   children?: ReactNode;
 }
 
-export function TableCell({ num, header, children, ...rest }: TableCellProps) {
+export function TableCell({ num, header, wrap, children, ...rest }: TableCellProps) {
   const Cell = header ? 'th' : 'td';
   return (
-    <Cell {...(header ? { scope: 'row' } : {})} {...(num ? { 'data-type': 'num' } : {})} {...rest}>
+    <Cell
+      {...(header ? { scope: 'row' } : {})}
+      {...(num ? { 'data-type': 'num' } : {})}
+      {...(wrap ? { 'data-wrap': '' } : {})}
+      {...rest}
+    >
       {children}
     </Cell>
   );

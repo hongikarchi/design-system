@@ -1058,6 +1058,19 @@
 .ui-table tbody tr:last-child td {
   border-bottom: 0;
 }
+/* a cell of long words (data-wrap): they go on to the next line, in the width the other columns leave, so the table
+   stays in its frame. Under 14rem, what is seen beside pinned names on a phone, it gets no narrower: the table scrolls
+   sideways then. The row's other cells stand in its middle, as in every row, and a row of one line stays a row high */
+.ui-table-wrap:has([data-wrap]) {
+  grid-template-columns: minmax(min-content, 1fr);
+}
+.ui-table tbody td[data-wrap] {
+  min-width: 14rem;
+  padding-block: calc((var(--_row) - var(--line-hair) - 1.4em) / 2);
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .ui-table [data-type='num'] {
   text-align: right;
 }

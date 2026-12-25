@@ -869,6 +869,7 @@
           },
           "tokens": [
             "color/surface",
+            "color/ground-2",
             "color/hover",
             "color/press",
             "color/selected",
