@@ -220,7 +220,7 @@ How an existing part is redrawn in the look above, or a new one is added. Why an
 `--size 1600x900 --theme dark`; `touch-targets.ts`; `touch-fields.ts`; `app-drive.ts`; `program-drive.ts`;
 `frame-sticky.ts` when the frame or a header changed; `single-column-height.ts` when the single-column frame changed. A
 check that expected the old look of the part is edited by the smallest line; one that guards a rule is kept, and the
-part is fixed. Before the pull request, `npm run check:all` once.
+part is fixed. Before the merge, the checks of the change run once (`AGENTS.md`, "Rules").
 
 ## An item
 
