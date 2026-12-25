@@ -690,14 +690,14 @@
    over the padding to the tile's edge and wraps there. The rest of the line goes to an empty end first, up to the
    padding, and then to the unit, up to its words: so the unit has the width, and the lines, it has without this */
 .ui-stat-row[data-type='strip'] .ui-stat-tile__value:has(wbr) {
-  --_pad: var(--space-4);
+  --_pad: calc(var(--space-4) + 0.005rem); /* a hair more: a text with a <wbr> rounds up in width */
   flex-wrap: wrap;
   align-content: start;
   row-gap: 0;
   width: calc(100% + var(--_pad));
 }
 .ui-stat-row[data-type='strip'] [data-size='s'] > .ui-stat-tile__value:has(wbr) {
-  --_pad: var(--space-3);
+  --_pad: calc(var(--space-3) + 0.005rem);
 }
 .ui-stat-row[data-type='strip'] .ui-stat-tile__value:has(wbr)::after {
   content: '';
