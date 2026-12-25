@@ -191,7 +191,16 @@ export function ColorPicker({
           {label}
         </span>
       )}
-      <div className="ui-color-picker__box">
+      <div
+        className="ui-color-picker__box"
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && open === 'true') {
+            e.preventDefault(); // the browser would close a <dialog> around it too
+            e.stopPropagation();
+            setOpen('false', true);
+          }
+        }}
+      >
         <div className="ui-color-picker__field">
           <button
             ref={button}
@@ -225,12 +234,6 @@ export function ColorPicker({
           aria-label="색 고르기"
           hidden={open !== 'true'}
           onClick={pressFocus}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') {
-              e.stopPropagation();
-              setOpen('false', true);
-            }
-          }}
         >
           <div className="ui-color-picker__plane" style={planeStyle(h)} onPointerDown={onPlane}>
             <span

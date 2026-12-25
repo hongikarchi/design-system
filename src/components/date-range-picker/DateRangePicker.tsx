@@ -142,7 +142,8 @@ export function DateRangePicker({
   }, [open, opened]);
 
   /* while open, a press outside the field and the panel closes it, and so does Escape wherever the focus is (a
-     manual popover has neither of the browser's own) */
+     manual popover has neither of the browser's own). The key is taken on its way down: a dialog around the picker
+     would close on it first (#455). A layer that has the focus and does not hold the panel keeps its own Escape */
   useEffect(() => {
     if (!open) return;
     const away = (e: Event) => {
@@ -150,14 +151,17 @@ export function DateRangePicker({
     };
     const escape = (e: globalThis.KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
+      const layer = (e.target as Element).closest?.('.ui-float, dialog, [role$="dialog"]');
+      if (layer && !layer.contains(panel.current)) return;
       e.preventDefault();
+      e.stopPropagation();
       setOpen(false, true);
     };
     document.addEventListener('pointerdown', away);
-    document.addEventListener('keydown', escape);
+    document.addEventListener('keydown', escape, true);
     return () => {
       document.removeEventListener('pointerdown', away);
-      document.removeEventListener('keydown', escape);
+      document.removeEventListener('keydown', escape, true);
     };
   });
 
