@@ -11,12 +11,9 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/button-states.css';
 import '../../lib/ui/topics/content.css';
-import { remembersPress, tabGoesRound } from '../../lib/ui/dialog-tab';
+import { keepsKeys, tabGoesRound } from '../../lib/ui/dialog-tab';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { Button } from '../button/Button';
-
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /** 사진 크게 보기 (Photo viewer): one photo opened large over the page, with its name, what can be done with it,
     its caption, and who put it up when. Registry: `photo-viewer` in src/lib/ui/topics/content.ts.
@@ -71,10 +68,13 @@ export function PhotoViewer({
   useEffect(() => {
     if (!open || !box.current) return;
     const back = document.activeElement as HTMLElement | null;
-    remembersPress(box.current);
+    const end = keepsKeys(box.current);
     /* the close button is the last of the head's buttons */
     ((tools.current?.lastElementChild as HTMLElement | null) ?? box.current).focus();
-    return () => back?.focus?.();
+    return () => {
+      end();
+      back?.focus?.();
+    };
   }, [open]);
   if (!open) return null;
   const actual = shown === 'actual';
@@ -90,7 +90,7 @@ export function PhotoViewer({
       e.stopPropagation();
       onClose?.();
     } else if (e.key === 'Tab') {
-      tabGoesRound(e, [...e.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)]);
+      tabGoesRound(e.currentTarget, e);
     }
   };
   return (

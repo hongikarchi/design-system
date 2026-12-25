@@ -7,6 +7,8 @@
 //     browser, since Safari's engine is not in the set: a pressed button takes no focus, Tab passes over what has no
 //     tabindex and goes on from the place last pressed. The press itself moves neither the focus nor the list, so
 //     Escape still closes when the button turned disabled or went away with it (#413)
+//   the same: the control that has the focus turns disabled, is hidden or goes away. The focus is not moved; Escape
+//     closes the layer it was in and no other, and the page does not hear it; Tab goes on from there, inside (#438)
 //   bottom-sheet: with topLayer, opened from a spot that has faded out, it and its scrim are seen and pressed; a press on
 //     the scrim closes it; it stays open when the list moves its row; in place or in the top layer it looks the same (#361)
 //   bottom-sheet, tooltip: put in a spot with a type of its own (large, bold, centred), they look as anywhere else (#388)
@@ -21,7 +23,7 @@
 import path from 'node:path';
 import { build } from 'esbuild';
 import { ROOT, launch } from './edge.ts';
-import { checks, settled } from './wait.ts';
+import { checks, settled, until } from './wait.ts';
 
 const app = `
 import { useState } from 'react';
@@ -33,6 +35,7 @@ import { BottomSheet, BottomSheetOption } from './src/components/bottom-sheet/Bo
 import { Button } from './src/components/button/Button';
 import { Modal } from './src/components/modal/Modal';
 import { PhotoViewer } from './src/components/photo-viewer/PhotoViewer';
+import { Popover, PopoverAnchor } from './src/components/popover/Popover';
 import { Tooltip, TooltipAnchor } from './src/components/tooltip/Tooltip';
 
 function Ask() {
@@ -84,6 +87,33 @@ function Busy({ id, of: Part, children, ...rest }) {
     <Part {...rest} open={open} onClose={close}>{children}</Part>
   </>;
 }
+/* a button between two that loses the focus as it is pressed, in the way window.how says; barred, with all that
+   follows it; hidden, with what holds it, a panel that keeps the keys it hears */
+function Loses({ after = true }) {
+  const [did, setDid] = useState('');
+  window.renew = () => setDid('');
+  const x = <Button id="x" disabled={did === 'stops'} onClick={() => setDid(window.how)}>저장</Button>;
+  return <><Button id="before">앞</Button>
+    {did !== 'goes' && <span hidden={did === 'hides'} onKeyDown={(e) => did === 'hides' && e.stopPropagation()}><fieldset disabled={did === 'bars'}>{x}{!after && <Button>뒤</Button>}</fieldset></span>}
+    {after && <Button id="after">뒤</Button>}</>;
+}
+const Loser = ({ slot = 'children', ...rest }) => <Busy {...rest} {...{ [slot]: <Loses after={!rest.id.endsWith('-end')} /> }} />;
+function Pop() {
+  const [open, setOpen] = useState(false);
+  return <PopoverAnchor><Button id="pop" aria-haspopup="dialog" onClick={() => setOpen(true)}>더</Button>
+    <Popover open={open} onClose={() => setOpen(false)}><Loses /></Popover></PopoverAnchor>;
+}
+/* a row whose removal is asked about: the answer closes the question and takes the row, the opener with it */
+function Remove() {
+  const [open, setOpen] = useState(false), [row, setRow] = useState(true), [ask, setAsk] = useState(false);
+  return <><Button id="remove" onClick={() => { setRow(true); setOpen(true); }}>파일</Button>
+    <BottomSheet open={open} onClose={() => setOpen(false)} title="파일">
+      <BottomSheetOption id="kept">줄</BottomSheetOption>
+      {row && <BottomSheetOption id="row" onClick={() => setAsk(true)}>지울 줄</BottomSheetOption>}
+    </BottomSheet>
+    <AlertDialog open={ask} onClose={() => setAsk(false)} title="지울까요?"
+      actions={<Button id="sure" onClick={() => { setRow(false); setAsk(false); }}>지우기</Button>} /></>;
+}
 function Rows() {
   const [rows, setRows] = useState(['a', 'b', 'c']);
   const [open, setOpen] = useState(false);
@@ -114,6 +144,15 @@ createRoot(document.querySelector('#app')).render(<>
   <Busy id="photo" of={PhotoViewer} title="현장"><img alt="현장" /></Busy>
   <Busy id="bio" of={BiometricPrompt} fallbackAction={<Button>비밀번호 사용</Button>} />
   <Changing />
+  {['', '-end'].map((end) => <span key={end}>
+    <Loser id={'lose-modal' + end} of={Modal} header="새 도면" slot="footer" />
+    <Loser id={'lose-alert' + end} of={AlertDialog} title="지울까요?" slot="actions" />
+    <Loser id={'lose-sheet' + end} of={BottomSheet} title="공유" />
+    <Loser id={'lose-top-sheet' + end} of={BottomSheet} topLayer title="공유" />
+    <Loser id={'lose-photo' + end} of={PhotoViewer} title="현장" slot="actions" />
+    <Loser id={'lose-bio' + end} of={BiometricPrompt} slot="fallbackAction" />
+  </span>)}
+  <Busy id="holds-pop" of={Modal} header="새 도면"><Pop /></Busy><Remove />
   <Sheet id="plain" /><Sheet id="lifted" topLayer /><Sheet id="faded" topLayer faded />
   <Sheet id="loud" topLayer style={loud} /><Sheet id="loud-plain" style={loud} />
   <div style={{ display: 'flex', gap: 120, padding: '60px 120px' }}>{sides.map((s) => <Tip key={s} side={s} id={'open-' + s} />)}</div>
@@ -127,6 +166,8 @@ createRoot(document.querySelector('#app')).render(<>
   <div id="list" style={{ height: 80, width: 300, overflow: 'auto' }}>
     {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} style={{ height: 60, overflow: 'hidden' }}><Tip side="right" id={'row-' + i} /></div>)}
   </div>
+  <input id="behind" aria-label="뒤 화면" />
+  <dialog id="native"><button id="off" onClick={(e) => { e.currentTarget.disabled = true; }}>저장</button></dialog>
 </>);`;
 
 /* the sheets of a phone, with a keyboard that is played: Chrome and Safari on a computer have none, so the page gets a
@@ -374,10 +415,13 @@ for (const id of ['ask', 'modal', 'sheet', 'top-sheet', 'photo', 'bio']) {
 }
 /* the pressed control goes away or turns disabled, or is a row half out of view */
 await pg.evaluate('safari = true');
+const isOpen = () => pg.evaluate<number>("document.querySelectorAll('[aria-modal]').length");
 /* one that Escape left open must not stand in the way of the next */
 const shut = async () => {
-  await pg.evaluate("document.querySelector('.ui-bottom-sheet')?.focus()");
-  await pg.keyboard.press('Escape');
+  for (let n = await isOpen(); n > 0; n -= 1) {
+    await pg.evaluate("[...document.querySelectorAll('[aria-modal]')].at(-1)?.focus()");
+    await pg.keyboard.press('Escape');
+  }
 };
 for (const id of ['goes', 'stops']) {
   await press('changing');
@@ -463,6 +507,83 @@ await pg.keyboard.press('Tab');
 await ok((await spot()) === 0, 'modal: nor from a press whose focus the screen holds back');
 await pg.evaluate('busy = false');
 await pg.keyboard.press('Escape');
+
+/* the control that has the focus loses it (#438); the next key goes on from where it was */
+const nobody = () => pg.evaluate<boolean>('document.activeElement === document.body');
+await pg.evaluate(
+  "document.addEventListener('keydown', (e) => e.key === 'Escape' && heard++); heard = 0",
+);
+const lose = async (by: string) => {
+  await pg.evaluate('renew(); new Promise((done) => requestAnimationFrame(done))');
+  if (by === 'mouse') await pg.locator('#x').click();
+  else {
+    await pg.locator('#x').focus();
+    await pg.keyboard.press('Enter');
+  }
+  await until(nobody);
+};
+const dialogs = ['modal', 'alert', 'sheet', 'top-sheet', 'photo', 'bio'];
+// the button is the last there; not in the photo viewer, whose close button comes after it
+const ends = ['modal-end', 'alert-end', 'sheet-end', 'top-sheet-end', 'bio-end'];
+for (const [how, by, ids] of [
+  ['stops', 'key', dialogs],
+  ['goes', 'key', dialogs],
+  ['hides', 'key', dialogs],
+  ['bars', 'key', ends],
+  ['stops', 'mouse', dialogs],
+  ['bars', 'mouse', ['modal-end', 'sheet-end']],
+] as const)
+  for (const id of ids) {
+    const what = `${id}, the focused button ${how}, by ${by}`;
+    await pg.evaluate(`how = '${how}'`);
+    await press('lose-' + id);
+    await lose(by);
+    await ok(nobody, `${what}: nothing moves the focus`);
+    await pg.keyboard.press('Tab');
+    const next = id.endsWith('-end') ? (await spot()) === 0 : (await focused()) === 'after';
+    await ok(next, `${what}: Tab goes on${id.endsWith('-end') ? ', round to the first' : ''}`);
+    await lose(by);
+    await pg.keyboard.press('Shift+Tab');
+    await ok((await focused()) === 'before', `${what}: Shift+Tab goes one back`);
+    await lose(by);
+    await pg.evaluate('heard = 0');
+    await pg.keyboard.press('Escape');
+    await ok(async () => !(await isOpen()), `${what}: Escape closes it`);
+    await ok(async () => (await focused()) === 'lose-' + id, `${what}: the focus goes back`);
+    await ok((await pg.evaluate('heard')) === 0, `${what}: the page behind does not hear it`);
+    await shut();
+  }
+
+/* layers: the one the focus was in closes, and no other */
+await pg.evaluate("how = 'stops'");
+await press('holds-pop');
+await press('pop');
+await lose('key');
+await pg.keyboard.press('Tab');
+await ok((await focused()) === 'after', 'popover in a modal: Tab goes on in the popover');
+await lose('key');
+await pg.keyboard.press('Escape');
+await ok(gone('.ui-popover'), 'popover in a modal: Escape closes the popover');
+await ok((await isOpen()) === 1, 'popover in a modal: and leaves the modal');
+await ok((await focused()) === 'pop', 'popover in a modal: the focus goes back to its opener');
+await pg.evaluate("document.querySelector('#native').showModal()");
+await pg.keyboard.press('Enter');
+await until(nobody);
+await pg.keyboard.press('Escape');
+await ok(
+  () => pg.evaluate("!document.querySelector('#native').open"),
+  'a <dialog> over a modal: Escape closes the <dialog>',
+);
+await ok((await isOpen()) === 1, 'a <dialog> over a modal: and leaves the modal');
+await shut();
+for (const key of ['Tab', 'Escape']) {
+  for (const id of ['remove', 'row', 'sure']) await press(id);
+  await ok(nobody, 'a row gone with the question about it: the focus has nowhere to go back to');
+  await pg.keyboard.press(key);
+  if (key === 'Escape') await ok(gone('.ui-bottom-sheet'), 'then Escape closes the sheet');
+  else await ok((await focused()) === 'kept', 'then Tab starts at the head of the sheet');
+  await shut();
+}
 
 /* bottom-sheet */
 const shots: Record<string, { all: Buffer; low: Buffer; own: Buffer }> = {};

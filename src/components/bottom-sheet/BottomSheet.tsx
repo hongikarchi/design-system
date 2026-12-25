@@ -12,11 +12,8 @@ import {
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/feedback.css';
 import { aboveKeyboard } from '../../lib/ui/above-keyboard';
-import { remembersPress, tabGoesRound } from '../../lib/ui/dialog-tab';
+import { FOCUSABLE, keepsKeys, tabGoesRound } from '../../lib/ui/dialog-tab';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
-
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /** 바텀시트 (Bottom sheet): a panel that rises from the bottom of a phone screen. Registry: `bottom-sheet` in
     src/lib/ui/topics/feedback.ts. Open is the caller's state: `open` shows it, `onClose` is called by the scrim and
@@ -73,11 +70,12 @@ export function BottomSheet({
   useEffect(() => {
     if (!open || !box.current) return;
     const back = document.activeElement as HTMLElement | null;
-    remembersPress(box.current);
+    const end = keepsKeys(box.current);
     enter(box.current);
     entered.current = true;
     const down = aboveKeyboard(box.current);
     return () => {
+      end();
       down();
       entered.current = false;
       back?.focus?.();
@@ -91,7 +89,7 @@ export function BottomSheet({
       e.stopPropagation();
       onClose?.();
     } else if (e.key === 'Tab') {
-      tabGoesRound(e, [...e.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)]);
+      tabGoesRound(e.currentTarget, e);
     }
   };
   const popover = topLayer ? 'manual' : undefined;
