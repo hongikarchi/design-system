@@ -437,11 +437,21 @@ button.demo-mini:hover {
 }
 
 /* ---------- touch: a finger's hit area ----------
-   Under a coarse pointer (a phone, a tablet) a control of a UI part gets a hit area of --size-hit-touch both ways: an
+   Under a coarse pointer (a phone, a tablet) a control of the system gets a hit area of --size-hit-touch both ways: an
    empty ::after, centred on it and as large as the control where the control is larger. Nothing seen moves or grows,
-   and a fine pointer gets none of it. The control becomes the containing block (position: relative); the whole
-   selector is inside :where(), so a part's own position wins. Markup that is not a UI part's is left alone. Left
-   out:
+   and a fine pointer gets none of it.
+   Which controls: those that carry a class of the system ("ui-"), and the ones a part draws without a class, named by
+   the box they stand right in. Standing anywhere inside a part is not enough: a project's whole screen stands inside
+   the app frame, and a project's own control without such a class gets no area (docs/ui.md, "Using it in a project").
+   Where the area stands: an ::after is placed by the nearest box that holds what is placed in it, and that has to be
+   the control, or the area lies over a whole screen and takes its taps (issue #422). position: relative makes it so, and
+   gives way to a part's or a project's own position; `all: unset` or `position: static` takes it away. So
+   `will-change: position` holds the area as well, whatever the position is: it moves nothing, and as an !important in a
+   layer it stands above a project's rules, `all: unset !important` included. It makes the control a stacking context: a
+   z-index inside the control counts only there. Safari does not take it from a link that runs in a line of text; there
+   --_lid shuts the area of a link (its bottom goes past its top) in any box more than 2px higher than a finger. A link
+   that is itself that high needs none, unless it is narrower than a finger: give that one its width.
+   Left out:
    - links whose ::after already covers their card (card, product card), and controls with a mark placed against an
      outer box (checkout steps, a markdown task's tick), which a relative position would move; links in
      running text;
@@ -450,8 +460,140 @@ button.demo-mini:hover {
      row holds one) and buttons inside a field: the later one is drawn above the earlier, so its invisible area
      would take taps from the earlier one's visible box. They reach a finger's size only by growing, a change of
      look decided apart (issue #191; scripts/check/touch-targets.ts, WAITING).
-   scripts/check/touch-targets.ts measures it at phone width, steals included. */
+   scripts/check/touch-targets.ts measures it at phone width, steals and a project's own CSS included. */
 @media (pointer: coarse) {
+  @layer ui-touch {
+    :where(
+      :is(
+          button,
+          a[href],
+          summary,
+          label:has(> input[type='checkbox'], > input[type='radio']),
+          [role='button'],
+          [role='tab'],
+          [role='radio'],
+          [role='option'],
+          [role='menuitem'],
+          [role='menuitemradio'],
+          [role='switch'],
+          [role='checkbox']
+        ):is(
+          [class^='ui-'],
+          [class*=' ui-'],
+          :is(
+              .ui-active-indicator,
+              .ui-breadcrumb li,
+              .ui-breadcrumb__more,
+              .ui-coupon-field__applied,
+              .ui-file-attachment__chip,
+              .ui-file-upload__file,
+              .ui-mega-menu__col,
+              .ui-order-confirmation__no,
+              .ui-permission-priming__system span,
+              .ui-prompt-input__target,
+              .ui-search-scope__tabs,
+              .ui-segmented-control,
+              .ui-sneak-into-basket__sneak,
+              .ui-switch,
+              .ui-thinking-indicator,
+              .ui-top-tabs__list
+            )
+            > *
+        ):not(
+          :disabled,
+          [aria-disabled='true'],
+          .ui-card__title,
+          .ui-product-card__name,
+          .ui-checkout-steps__step,
+          :is(p, .ui-text, .ui-markdown-view) a[href],
+          .ui-markdown-view label,
+          .ui-checkbox,
+          .ui-radio,
+          .ui-switch,
+          .ui-opt,
+          .ui-list__row,
+          .ui-gnb__item,
+          .ui-kebab,
+          .ui-payment-method,
+          .ui-hotspot__dot,
+          .ui-forgot-password-link,
+          .ui-accordion *,
+          .ui-recent-searches *,
+          .ui-month-picker *,
+          .ui-inline-calendar *,
+          .ui-month-view__day,
+          .ui-week-strip *,
+          .ui-wheel-picker *,
+          .ui-page-dots *,
+          .ui-pagination *,
+          .ui-list-view *,
+          .ui-kanban-board *,
+          .ui-tree-view *,
+          .ui-grouped-list *,
+          .ui-checklist *,
+          .ui-star-rating *,
+          .ui-nps-scale *,
+          .ui-thumbs-rating *,
+          .ui-emoji-reactions *,
+          .ui-rating-distribution *,
+          .ui-access-level *,
+          .ui-git-graph *,
+          .ui-spacing-scale *,
+          .ui-terms-consent *,
+          .ui-regenerate *,
+          .ui-response-feedback *,
+          .ui-number-stepper *,
+          .ui-cart-item *,
+          .ui-utility-nav *,
+          .ui-sub-navigation *,
+          .ui-gauge *,
+          .ui-status-count,
+          .ui-personalization *,
+          .ui-tap *,
+          .ui-text-decoration *,
+          .ui-text-align *,
+          .ui-edge-swipe *,
+          .ui-fitts-law *,
+          .ui-table :is(th, td) *,
+          .ui-search-bar__clear,
+          .ui-password-field__toggle,
+          .ui-color-picker__swatch,
+          .ui-chip__remove,
+          .ui-suggested-searches *
+        )
+    ),
+    :where(
+      .ui-table:not(
+          :has(
+            :is(tbody, tfoot)
+              :is(
+                button,
+                a[href],
+                input,
+                select,
+                textarea,
+                summary,
+                label,
+                [role='button'],
+                [role='tab'],
+                [role='radio'],
+                [role='option'],
+                [role='menuitem'],
+                [role='menuitemradio'],
+                [role='switch'],
+                [role='checkbox'],
+                [tabindex]:not([tabindex='-1'])
+              )
+          )
+        )
+        thead
+        th
+        button:not(:disabled, [aria-disabled='true'])
+    ) {
+      position: relative;
+      will-change: position !important;
+    }
+  }
   :where(
     :is(
         button,
@@ -466,7 +608,29 @@ button.demo-mini:hover {
         [role='menuitemradio'],
         [role='switch'],
         [role='checkbox']
-      ):is([class^='ui-'] *, [class*=' ui-'] *, [class^='ui-'], [class*=' ui-']):not(
+      ):is(
+        [class^='ui-'],
+        [class*=' ui-'],
+        :is(
+            .ui-active-indicator,
+            .ui-breadcrumb li,
+            .ui-breadcrumb__more,
+            .ui-coupon-field__applied,
+            .ui-file-attachment__chip,
+            .ui-file-upload__file,
+            .ui-mega-menu__col,
+            .ui-order-confirmation__no,
+            .ui-permission-priming__system span,
+            .ui-prompt-input__target,
+            .ui-search-scope__tabs,
+            .ui-segmented-control,
+            .ui-sneak-into-basket__sneak,
+            .ui-switch,
+            .ui-thinking-indicator,
+            .ui-top-tabs__list
+          )
+          > *
+      ):not(
         :disabled,
         [aria-disabled='true'],
         .ui-card__title,
@@ -528,123 +692,19 @@ button.demo-mini:hover {
         .ui-chip__remove,
         .ui-suggested-searches *
       )
-  ),
-  :where(
-    .ui-table:not(
-        :has(
-          :is(tbody, tfoot)
-            :is(
-              button,
-              a[href],
-              input,
-              select,
-              textarea,
-              summary,
-              label,
-              [role='button'],
-              [role='tab'],
-              [role='radio'],
-              [role='option'],
-              [role='menuitem'],
-              [role='menuitemradio'],
-              [role='switch'],
-              [role='checkbox'],
-              [tabindex]:not([tabindex='-1'])
-            )
-        )
-      )
-      thead
-      th
-      button:not(:disabled, [aria-disabled='true'])
-  ) {
-    position: relative;
-  }
-  :where(
-    :is(
-        button,
-        a[href],
-        summary,
-        label:has(> input[type='checkbox'], > input[type='radio']),
-        [role='button'],
-        [role='tab'],
-        [role='radio'],
-        [role='option'],
-        [role='menuitem'],
-        [role='menuitemradio'],
-        [role='switch'],
-        [role='checkbox']
-      ):is([class^='ui-'] *, [class*=' ui-'] *, [class^='ui-'], [class*=' ui-']):not(
-        :disabled,
-        [aria-disabled='true'],
-        .ui-card__title,
-        .ui-product-card__name,
-        .ui-checkout-steps__step,
-        :is(p, .ui-text, .ui-markdown-view) a[href],
-        .ui-markdown-view label,
-        .ui-checkbox,
-        .ui-radio,
-        .ui-switch,
-        .ui-opt,
-        .ui-list__row,
-        .ui-gnb__item,
-        .ui-kebab,
-        .ui-payment-method,
-        .ui-hotspot__dot,
-        .ui-forgot-password-link,
-        .ui-accordion *,
-        .ui-recent-searches *,
-        .ui-month-picker *,
-        .ui-inline-calendar *,
-        .ui-month-view__day,
-        .ui-week-strip *,
-        .ui-wheel-picker *,
-        .ui-page-dots *,
-        .ui-pagination *,
-        .ui-list-view *,
-        .ui-kanban-board *,
-        .ui-tree-view *,
-        .ui-grouped-list *,
-        .ui-checklist *,
-        .ui-star-rating *,
-        .ui-nps-scale *,
-        .ui-thumbs-rating *,
-        .ui-emoji-reactions *,
-        .ui-rating-distribution *,
-        .ui-access-level *,
-        .ui-git-graph *,
-        .ui-spacing-scale *,
-        .ui-terms-consent *,
-        .ui-regenerate *,
-        .ui-response-feedback *,
-        .ui-number-stepper *,
-        .ui-cart-item *,
-        .ui-utility-nav *,
-        .ui-sub-navigation *,
-        .ui-gauge *,
-        .ui-status-count,
-        .ui-personalization *,
-        .ui-tap *,
-        .ui-text-decoration *,
-        .ui-text-align *,
-        .ui-edge-swipe *,
-        .ui-fitts-law *,
-        .ui-table :is(th, td) *,
-        .ui-search-bar__clear,
-        .ui-password-field__toggle,
-        .ui-color-picker__swatch,
-        .ui-chip__remove,
-        .ui-suggested-searches *,
-        .ui-option-picker [role='radio']
-      )
   )::after,
   /* a table's sort button draws its chevron on ::after, so it takes the area on ::before; only while no row (a row's
      name in a th included) holds a control of its own, which the area would reach */
   :where(
       .ui-table:not(:has(:is(tbody, tfoot) :is(button, a[href], input, select, textarea, summary, label, [role='button'], [role='tab'], [role='radio'], [role='option'], [role='menuitem'], [role='menuitemradio'], [role='switch'], [role='checkbox'], [tabindex]:not([tabindex='-1'])))) thead th button:not(:disabled, [aria-disabled='true'])
     )::before {
+    --_out: min(0px, calc((100% - var(--size-hit-touch)) / 2));
     content: '';
     position: absolute;
-    inset: min(0px, calc((100% - var(--size-hit-touch)) / 2));
+    inset: var(--_out) var(--_out) max(var(--_out), var(--_lid, var(--_out))) var(--_out);
+  }
+  :where(a, summary, [role='button']) {
+    --_lid: calc((100% - var(--size-hit-touch) - 0.125rem) * 99);
   }
 }
 
