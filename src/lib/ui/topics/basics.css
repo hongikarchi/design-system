@@ -657,6 +657,9 @@
   flex-wrap: wrap;
   align-content: start;
 }
+.ui-stat-row[data-type='strip']:has(> * > :nth-child(3)) .ui-stat-tile__figure {
+  overflow-wrap: anywhere; /* one written without its <wbr> */
+}
 .ui-stat-row[data-type='strip']:has(> * > :nth-child(3)) .ui-stat-tile__figure wbr {
   display: revert;
 }

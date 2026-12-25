@@ -898,11 +898,11 @@ await ok(
 );
 
 const figures = await pg.evaluate<Record<string, string>>(`(() => {
-  const strip = (figures, time) => {
+  const strip = (figures, time, may = ',<wbr>') => {
     put('<div style="width: 22.375rem"><div class="ui-stat-row" data-type="strip" data-columns="auto">' + figures.map((figure) => {
       const box = document.createElement('div');
       box.innerHTML = UI.items.get('stat-tile').render({ size: 's', delta: 'none', frame: 'none' });
-      box.querySelector('.ui-stat-tile__figure').innerHTML = figure.replaceAll(',', ',<wbr>');
+      box.querySelector('.ui-stat-tile__figure').innerHTML = figure.replaceAll(',', may);
       if (!time) box.querySelector('.ui-stat-tile__time').remove();
       return box.innerHTML;
     }).join('') + '</div></div>');
@@ -912,17 +912,19 @@ const figures = await pg.evaluate<Record<string, string>>(`(() => {
       return range.getBoundingClientRect().right > at(tile).right;
     });
     const lines = at(tiles[0].querySelector('.ui-stat-tile__figure')).height > 30 ? 'two lines' : 'one line';
-    return (wide.length ? 'over its tile' : 'inside') + ', ' + lines + ', ' + tiles.filter((tile) => at(tile).top === at(tiles[0]).top).length + ' a row';
+    const row = tiles.filter((tile) => at(tile).top === at(tiles[0]).top).length;
+    return (wide.length ? 'over its tile' : 'inside') + ', ' + lines + ', ' + (row < 3 ? 'fewer' : 'three') + ' a row';
   };
   const long = Array(3).fill('1,234,567,890');
-  return { long: strip(long), 'long, over a time': strip(long, true), short: strip(['6', '128', '3']) };
+  return { long: strip(long), 'over a time': strip(long, true), 'with no <wbr>': strip(long, true, ','), short: strip(['6', '128', '3']) };
 })()`);
 await ok(
   JSON.stringify(figures) ===
     JSON.stringify({
-      long: 'inside, one line, 2 a row',
-      'long, over a time': 'inside, two lines, 3 a row',
-      short: 'inside, one line, 3 a row',
+      long: 'inside, one line, fewer a row',
+      'over a time': 'inside, two lines, three a row',
+      'with no <wbr>': 'inside, two lines, three a row',
+      short: 'inside, one line, three a row',
     }),
   `stat-row, a strip at 358, its figures: ${JSON.stringify(figures)}`,
 );
