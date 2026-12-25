@@ -267,6 +267,9 @@ Focus is drawn once in `ui.css` for `:focus-visible` and `[data-state="focus"]`.
   A menu, a date list or a popover open in one of them goes along with the control that opened it (`beside-opener.ts`).
 - A sample whose subject is movement sits inside `[data-demo-motion]`; it replays when pressed and
   does not loop forever.
+- Under reduced motion a transition takes 1 ms, not 0, so that `transitionend` still comes (`ui.css`). A size read right
+  after a change is therefore the old one: code that needs the new one finishes the transition first, as
+  `above-keyboard.ts` does.
 
 ### Classes that are not components
 
