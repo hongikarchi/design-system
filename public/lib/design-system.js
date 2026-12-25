@@ -11709,9 +11709,6 @@
 					"color/press",
 					"color/ink",
 					"color/ink-2",
-					"type/small",
-					"space/1",
-					"space/2",
 					"size/control",
 					"size/control-s",
 					"radius/s",
@@ -11752,13 +11749,13 @@
 				props: variants,
 				tokens: [
 					"color/hover",
-					"color/ink-3",
-					"color/line",
-					"type/small",
-					"space/1",
-					"space/2",
+					"color/press",
+					"color/ink",
+					"color/ink-2",
+					"size/control",
+					"size/control-s",
 					"radius/s",
-					"line/hair"
+					"motion/fast"
 				],
 				render: (p) => iconBtn("bento", p, "전체 메뉴"),
 				stage: () => {
@@ -11791,7 +11788,15 @@
 					"sliders-icon": "켜고 끄는 조건만"
 				},
 				props: variants,
-				tokens: ["space/1", "space/3"],
+				tokens: [
+					"color/hover",
+					"color/press",
+					"color/ink",
+					"size/control",
+					"size/control-s",
+					"radius/s",
+					"motion/fast"
+				],
 				render: (p) => iconBtn("doner", p, "거르기"),
 				stage: () => {
 					const id = UI.uid("mi");
@@ -15863,11 +15868,9 @@
 					"color/recessed",
 					"color/ink",
 					"color/ink-3",
-					"color/line",
 					"color/scrim",
 					"type/title",
 					"type/body",
-					"type/label",
 					"type/small",
 					"space/1",
 					"space/2",
@@ -15875,9 +15878,7 @@
 					"space/4",
 					"space/5",
 					"space/6",
-					"radius/s",
 					"radius/m",
-					"line/hair",
 					"motion/slow",
 					"motion/ease"
 				],

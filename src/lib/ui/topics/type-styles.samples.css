@@ -1,0 +1,33 @@
+/* The frames the samples of type-styles.css stand in: only the catalogue and the Figma export load this file. */
+
+.demo-type-bands {
+  background: repeating-linear-gradient(
+    180deg,
+    var(--color-ground-2) 0 calc(var(--_lh) * 1em),
+    transparent calc(var(--_lh) * 1em) calc(var(--_lh) * 2em)
+  );
+}
+.demo-type-switch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+.demo-type-switch__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.demo-type-switch__bar .ui-segmented-control .ui-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.demo-type-switch__out {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}

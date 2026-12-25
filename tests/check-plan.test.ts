@@ -29,6 +29,7 @@ test('a topic asks for what looks at the UI parts, and for what mounts its own',
     'catalogue presses 1920',
     'typed fields 16px under touch',
     'looks on a phone',
+    'a page with a look of its own',
     'sample theme, every topic',
   ];
   expect(runs('src/lib/ui/topics/transitions.css')).toEqual(look);

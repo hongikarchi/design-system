@@ -1,0 +1,42 @@
+/* The frames the samples of type-motion.css stand in: only the catalogue and the Figma export load this file. */
+
+.demo-tm:hover .ui-marquee__track {
+  animation-play-state: paused;
+}
+.demo-tm {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: 100%;
+  height: 5.75rem;
+  padding: 0 var(--space-3);
+  overflow: hidden;
+  background: var(--color-surface);
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-s);
+  transition: border-color var(--motion-fast);
+}
+.demo-tm:hover {
+  border-color: var(--color-ink-3);
+}
+.demo-tm__again {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  color: var(--color-ink-4);
+  transition: color var(--motion-fast);
+}
+.demo-tm__again .ui-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+.demo-tm:hover .demo-tm__again {
+  color: var(--color-ink-2);
+}
+.demo-tm__note {
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}

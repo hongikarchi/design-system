@@ -19,8 +19,10 @@ window 1600 to 1920 wide.
 | `public/figma/components.json`                                                                   | Every component's HTML: the default and each single-property variant, with its Figma variant name and the CSS files it needs. Written by `scripts/export-catalog.ts`.                                                                                                                                                                                                                                                                                                   |
 | `src/lib/catalog/markup.json`                                                                    | The same variants, props and HTML only, of the items that have a React component, and the shared line icons by name; their tests compare against it (`src/lib/catalog/markup.ts`). Written by `scripts/export-catalog.ts`; under `src/` so a project that brings the components does not ship it.                                                                                                                                                                       |
 | `src/lib/ui/ui.css`, `ui.ts`, `icons.ts`, `behaviours.ts`, `paths.ts`, `git-lanes.ts`, `days.ts` | What every component shares: focus, the registry and markup helpers (`ui.ts`), icons (`icons.ts`), floating surfaces, layers and the shared parts (`behaviours.ts`), the SVG path strings of the graphs (`paths.ts`: the layout system's lane graph and the git graph of the topic `code` draw their bends, nodes and crosses with it), and the lanes of a git history from its parents (`git-lanes.ts`, for the git graph), and the days of the calendars (`days.ts`). |
+| `src/lib/ui/parts.css`                                                                           | `ui.css` for a page that keeps its own look around our parts ("Taking one part"): nothing in it reaches an element outside them. Written from `ui.css` by `scripts/sync-tokens.ts`. Never edited by hand.                                                                                                                                                                                                                                                               |
 | `src/lib/ui/float.ts`, `layer.ts`, `messages.ts`, `menu.ts`, `tabs.ts`, `radios.ts`, `pick.ts`   | What `behaviours.ts` puts on `UI`, one behaviour a file, on the few words of `dom.ts`; `select.ts` is the select. None needs the registry, a topic or React, and none does anything when it is imported: a project without React takes the one it needs with the files that one imports, and calls it (`wireSelect(el)`, `wireMenu(el)`, `openLayer(dialog)`; `wireLayers()` once for a page with dialogs, sheets or drawers).                                          |
 | `src/lib/ui/topics/<topic>.css`, `<topic>.ts`                                                    | Level 3, the components of one topic, and their registry entries. `topics/index.ts` registers them in the catalogue's order.                                                                                                                                                                                                                                                                                                                                            |
+| `src/lib/ui/topics/<topic>.samples.css`                                                          | The frames the topic's samples stand in (`demo-` classes; those several topics share are in `ui.css`). Only the catalogue (`src/pages/catalog.css`) and the Figma export load it; no project does.                                                                                                                                                                                                                                                                      |
 | `public/lib/design-system.js`                                                                    | The browser build that carries the UI system with the drawing and layout systems (`docs/layout.md`, "Files").                                                                                                                                                                                                                                                                                                                                                           |
 | `src/lib/catalog/catalog.css`, `catalog.ts`, `registry.ts`, `src/pages/Catalog.tsx`              | The catalogue page. Not part of the system; nothing else may depend on it.                                                                                                                                                                                                                                                                                                                                                                                              |
 | `src/lib/catalog/catalog.json`                                                                   | The registry as data, written by `scripts/export-catalog.ts`. Never edited by hand.                                                                                                                                                                                                                                                                                                                                                                                     |
@@ -221,10 +223,10 @@ How an existing part is redrawn in the look above, or a new one is added. Why an
 
 **Checks for a redrawn part**, one at a time, the browser ones last: `npm run check`; `node scripts/sync-tokens.ts --check`;
 `npm run build:lib` and `npm run check:lib`; `lint-look.ts`; `check.ts --app --topic sys:ui --size 1920x1080` and with
-`--size 1600x900 --theme dark`; `touch-targets.ts`; `touch-fields.ts`; `touch-look.ts`; `app-drive.ts`; `program-drive.ts`;
-`frame-sticky.ts` when the frame or a header changed; `single-column-height.ts` when the single-column frame changed. A
-check that expected the old look of the part is edited by the smallest line; one that guards a rule is kept, and the
-part is fixed. Before the merge, the checks of the change run once (`AGENTS.md`, "Rules").
+`--size 1600x900 --theme dark`; `touch-targets.ts`; `touch-fields.ts`; `touch-look.ts`; `plain-page.ts`; `app-drive.ts`;
+`program-drive.ts`; `frame-sticky.ts` when the frame or a header changed; `single-column-height.ts` when the
+single-column frame changed. A check that expected the old look of the part is edited by the smallest line; one that
+guards a rule is kept, and the part is fixed. Before the merge, the checks of the change run once (`AGENTS.md`, "Rules").
 
 ## An item
 
@@ -326,6 +328,67 @@ text and in the parts the touch block of `ui.css` leaves out. Where a link's own
 badge or an open panel inside a control has to lie over what is outside it, give that control
 `will-change: auto !important`, and a link that covers its card `position: static` as well. A project's own control
 without such a class gets none, wherever it stands: give it the size of a finger, use `ui-button`, or name it as a part.
+
+### Taking one part
+
+A page without React that has a look of its own takes the files of one part and leaves the rest. The project builds with
+Vite and TypeScript, as the files are not built here.
+
+| What                 | Files                                                                                                                                                                                                     |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The values           | `src/tokens/ui/tokens.raw.css`, `tokens.semantic.css`                                                                                                                                                     |
+| What all parts share | `src/lib/ui/parts.css` in place of `ui.css`                                                                                                                                                               |
+| The part's look      | `topics/<topic>.css` of the part and of each part inside it: a dialog with buttons and a field takes `feedback`, `basics` and `form`                                                                      |
+| The part's behaviour | its file ("Files") and the files that one imports: a select `select.ts`, `float.ts`, `dom.ts`, `uncut-list.ts`; a dialog `layer.ts`, `dom.ts`, `above-keyboard.ts`, `refused-field.ts`, `second-press.ts` |
+| Its HTML             | `public/figma/components.json`, copied into the page                                                                                                                                                      |
+
+As a mapping for `code-manager`'s `design-system add --map <file>`:
+
+```json
+{
+  "tokens": { "src/tokens/ui": "ui" },
+  "lib": {
+    "src/lib/ui/parts.css": "ui/parts.css",
+    "src/lib/ui/topics/form.css": "ui/topics/form.css",
+    "src/lib/ui/topics/basics.css": "ui/topics/basics.css",
+    "src/lib/ui/topics/feedback.css": "ui/topics/feedback.css",
+    "src/lib/ui/dom.ts": "ui/dom.ts",
+    "src/lib/ui/float.ts": "ui/float.ts",
+    "src/lib/ui/uncut-list.ts": "ui/uncut-list.ts",
+    "src/lib/ui/select.ts": "ui/select.ts",
+    "src/lib/ui/layer.ts": "ui/layer.ts",
+    "src/lib/ui/above-keyboard.ts": "ui/above-keyboard.ts",
+    "src/lib/ui/refused-field.ts": "ui/refused-field.ts",
+    "src/lib/ui/second-press.ts": "ui/second-press.ts"
+  }
+}
+```
+
+```ts
+import './page.css'; // the page's own look, first
+import './tokens/ui/tokens.raw.css';
+import './tokens/ui/tokens.semantic.css';
+import './lib/ui/parts.css';
+import './lib/ui/topics/basics.css';
+import './lib/ui/topics/form.css';
+import './lib/ui/topics/feedback.css';
+import { wireLayers } from './lib/ui/layer';
+import { wireSelect } from './lib/ui/select';
+
+document.querySelectorAll<HTMLElement>('.ui-select').forEach(wireSelect);
+wireLayers(); // once: data-open="#id" opens a <dialog class="ui-layer ...">, data-close closes it
+```
+
+- Put the part in a box with the class `ui-page`: it gives the part the ground, the ink and the type that `ui.css` gives a
+  whole page. Without it a part takes the page's typeface. A finished screen goes in one such box, a `<dialog>` too.
+- When every screen has moved, load `ui.css` in place of `parts.css` and take the boxes out.
+- The page's own rules for bare elements (`h2 { font-family: ... }`, `input[type='text'] { ... }`) still reach those
+  elements inside a part: limit them to the page's own classes.
+- Sizes are in rem: a page that sets another `font-size` on `html` gets larger or smaller parts.
+- The value names on `:root` (`--color-ink`, `--space-4` ...) and classes that begin with `ui-` are ours: a page that has
+  such names already (jQuery UI's classes) renames them first.
+- A toast and a snackbar are put at the end of `body`, or in the open dialog, so outside the box they take the page's
+  typeface.
 
 What a project must not fork: the browser build and any file of `src/lib/ui/` (`ui.ts`, `ui.css`, the
 topics), and the role names of `tokens.semantic.css`. Renaming a role or an id breaks the link to

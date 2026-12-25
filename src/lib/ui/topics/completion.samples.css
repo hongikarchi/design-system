@@ -1,0 +1,127 @@
+/* The frames the samples of completion.css stand in: only the catalogue and the Figma export load this file. */
+
+.demo-done-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+.demo-done-slot {
+  display: grid;
+  place-items: center;
+  min-height: 1.5rem;
+}
+.demo-done-hint {
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}
+.demo-done-flow {
+  align-items: center;
+  justify-content: center;
+}
+/* the sample is a low piece of a screen: the success screen closes up in it, its number left out */
+.demo-done-flow .ui-success-screen {
+  gap: 0;
+  padding: 0;
+}
+.demo-done-flow .ui-success-check {
+  --_d: 1.25rem;
+  margin-bottom: 0;
+}
+.demo-done-flow .ui-success-screen__title {
+  font-size: var(--type-body);
+}
+.demo-done-flow .ui-success-screen__text {
+  display: none;
+}
+.demo-done-flow .ui-success-screen__foot {
+  margin-top: var(--space-1);
+}
+.demo-done-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+.demo-done-form span {
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}
+.demo-done-form .ui-button {
+  margin-top: var(--space-1);
+}
+.demo-done-confetti {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+.demo-done-confetti__at {
+  position: relative;
+  display: inline-flex;
+}
+.demo-done-editor header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-1) var(--space-2);
+  border-bottom: var(--line-hair) solid var(--color-line);
+  font-size: var(--type-label);
+}
+.demo-done-editor textarea {
+  flex: 1;
+  resize: none;
+  padding: var(--space-2);
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: var(--type-label);
+  line-height: 1.6;
+}
+/* under a finger: the field's touch size (type/input-touch, as the well of form.css), so iOS Safari does not zoom into it */
+@media (pointer: coarse) {
+  .demo-done-editor textarea {
+    font-size: var(--type-input-touch);
+  }
+}
+.demo-done-task {
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+}
+.demo-done-task__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.demo-done-task__body b {
+  font-weight: 600;
+  transition: color var(--motion-fast);
+}
+.demo-done-task__body span {
+  font-size: var(--type-small);
+  color: var(--color-ink-3);
+}
+.demo-done-task[data-done] .demo-done-task__body b {
+  color: var(--color-ink-3);
+  text-decoration: line-through;
+}
+.demo-done-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+.demo-done-meter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+}
+.demo-done-meter .ui-completion-meter {
+  padding: 0 var(--space-1);
+}
+.demo-done-badges {
+  display: flex;
+  gap: var(--space-1);
+}

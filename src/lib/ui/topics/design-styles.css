@@ -4,52 +4,8 @@
    (hex colours, hard shadows, thick borders, gradients, backdrop blur). They stay inside the sample
    frame .demo-ds; the frame and everything around it use the catalogue's roles only. */
 
-/* the same card structure in every style: name and value on the left, a switch on the right */
-.demo-ds > div[class^='ui-']:not(.ui-bento-style) {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 80%;
-  padding: 10px 12px;
-}
-.demo-ds [class$='__head'] {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-.demo-ds [class$='__head'] b {
-  font-size: 13px;
-}
-.demo-ds [class$='__val'] {
-  font-size: 11px;
-}
-.demo-ds [class$='__btn'] {
-  position: relative;
-  overflow: hidden;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 10px;
-  font-size: 12px;
-  line-height: 1;
-  white-space: nowrap;
-  transition: all 120ms ease;
-}
-.demo-ds [class$='__btn'] .ui-icon {
-  width: 14px;
-  height: 14px;
-}
-
 /* ===== flat-design · 플랫 디자인 =====
    Solid colour fields, no shadow, no gradient, square corners. */
-.demo-ds[data-style='flat-design'] {
-  background: #1abc9c;
-}
 .ui-flat-design {
   background: #ffffff;
   border-radius: 3px;
@@ -74,9 +30,6 @@
 
 /* ===== material-design · 머티리얼 디자인 =====
    A white sheet raised by layered shadows; a filled button that lifts higher when on, with a ripple. */
-.demo-ds[data-style='material-design'] {
-  background: #f5f5f5;
-}
 .ui-material-design {
   background: #ffffff;
   border-radius: 4px;
@@ -124,15 +77,6 @@
 
 /* ===== skeuomorphism · 스큐어모피즘 =====
    Wood under stitched leather, a brushed-metal switch with a lamp that lights. */
-.demo-ds[data-style='skeuomorphism'] {
-  background: repeating-linear-gradient(
-    90deg,
-    #8b5a2b 0 7px,
-    #7a4e24 7px 10px,
-    #94612f 10px 16px,
-    #835427 16px 19px
-  );
-}
 .ui-skeuomorphism {
   background: radial-gradient(circle at 30% 20%, #6e4630, #4a2d1d);
   border-radius: 8px;
@@ -176,9 +120,6 @@
 
 /* ===== neumorphism · 뉴모피즘 =====
    Card and switch are the ground itself, pushed out by a light and a dark shadow; on, it is pressed in. */
-.demo-ds[data-style='neumorphism'] {
-  background: #e0e5ec;
-}
 .ui-neumorphism {
   background: #e0e5ec;
   border-radius: 16px;
@@ -208,9 +149,6 @@
 
 /* ===== glassmorphism · 글래스모피즘 =====
    Bright shapes behind a frosted, half-clear pane with a thin light edge. A press moves the shapes. */
-.demo-ds[data-style='glassmorphism'] {
-  background: linear-gradient(135deg, #4f46e5, #9333ea);
-}
 .ui-glassmorphism__blob {
   position: absolute;
   z-index: 0;
@@ -238,15 +176,6 @@
   top: 46%;
   background: #facc15;
 }
-.demo-ds[data-shift='true'] .ui-glassmorphism__blob[data-n='1'] {
-  transform: translate(90px, 30px);
-}
-.demo-ds[data-shift='true'] .ui-glassmorphism__blob[data-n='2'] {
-  transform: translate(-110px, -26px);
-}
-.demo-ds[data-shift='true'] .ui-glassmorphism__blob[data-n='3'] {
-  transform: translate(-60px, -20px);
-}
 .ui-glassmorphism {
   background: rgba(255, 255, 255, 0.16);
   border: 1px solid rgba(255, 255, 255, 0.45);
@@ -272,9 +201,6 @@
 
 /* ===== claymorphism · 클레이모피즘 =====
    Pastel, very round, puffed up by an outer shadow and two inner ones; a press squashes the switch. */
-.demo-ds[data-style='claymorphism'] {
-  background: #f3e8ff;
-}
 .ui-claymorphism {
   background: #ffd6e8;
   border-radius: 22px;
@@ -308,9 +234,6 @@
 
 /* ===== brutalism · 브루탈리즘 =====
    Loud flat colour, thick black lines, hard offset shadows; the switch sinks into its shadow. */
-.demo-ds[data-style='brutalism'] {
-  background: #fef6e4;
-}
 .ui-brutalism {
   background: #ffde59;
   border: 2px solid #000000;
@@ -345,9 +268,6 @@
 
 /* ===== minimalism · 미니멀리즘 =====
    Almost nothing: white, thin light type, one line under a word. */
-.demo-ds[data-style='minimalism'] {
-  background: #ffffff;
-}
 .ui-minimalism {
   color: #1a1a1a;
   padding: 10px 4px !important;
@@ -380,9 +300,6 @@
 
 /* ===== bento-style · 벤토 스타일 =====
    Big round tiles of different sizes and colours, each with one fact in large type. */
-.demo-ds[data-style='bento-style'] {
-  background: #f5f5f7;
-}
 .ui-bento-style {
   display: grid;
   place-self: stretch;
@@ -456,17 +373,4 @@
   grid-column: 2 / 4;
   background: linear-gradient(90deg, #ffe7d1, #ffd1e3);
   color: #7a2e00;
-}
-
-/* frames for the samples of this topic: the catalogue's own look around the foreign one */
-.demo-ds {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 5.75rem;
-  overflow: hidden;
-  border: var(--line-hair) solid var(--color-line);
-  border-radius: var(--radius-s);
-  font-family: var(--font-sans);
 }

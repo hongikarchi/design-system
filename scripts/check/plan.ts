@@ -93,6 +93,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'open lists over a phone keyboard', [...NODE, `${CHECK}/open-lists.ts`]);
   add('ui', 'typed fields 16px under touch', [...NODE, `${CHECK}/touch-fields.ts`]);
   add('ui', 'looks on a phone', [...NODE, `${CHECK}/touch-look.ts`]);
+  add('ui', 'a page with a look of its own', [...NODE, `${CHECK}/plain-page.ts`]);
   add('drawing', 'drawing marks per property', [...NODE, `${CHECK}/draw-props-probe.ts`]);
   add('drawing', 'drawing preview fits', [...NODE, `${CHECK}/pv-fit-probe.ts`]);
   add(
@@ -164,7 +165,11 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
 
   // the UI system: a topic's stylesheet and samples, and the code several parts share
   [/^src\/lib\/ui\/topics\/index\.ts$/, 'all'],
-  [/^src\/lib\/ui\/topics\/[a-z-]+\.(css|ts)$/, UI],
+  [/^src\/lib\/ui\/topics\/[a-z-]+(\.samples)?\.(css|ts)$/, UI],
+  [
+    /^src\/lib\/ui\/(parts\.css|topics\/[a-z-]+\.css|select\.ts)$/,
+    ['a page with a look of its own'],
+  ],
   [
     /^src\/lib\/ui\/(beside-opener|copy|days|fold|git-lanes|login-rules|mention|number-text|pinned-names|press-focus|react|select|sticky-head|tabs-row|tree-keys|uncut-list)\.ts$/,
     [...UI, 'open project presses'],

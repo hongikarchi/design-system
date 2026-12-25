@@ -198,14 +198,6 @@
   }
 }
 
-/* frames for the samples of this topic */
-.demo-code-frame {
-  width: 100%;
-  height: 6.25rem;
-  overflow: auto;
-  scrollbar-width: thin;
-}
-
 /* ===== git-graph · 깃 그래프 =====
    Figma: Code / Git graph   State=Default|Hover|Focus|Selected (of the second row)
    One row per commit, newest first: its slice of the graph, the branch names on its tip, the message, the short id
