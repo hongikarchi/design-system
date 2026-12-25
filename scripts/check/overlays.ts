@@ -8,7 +8,9 @@
 //     tabindex and goes on from the place last pressed. The press itself moves neither the focus nor the list, so
 //     Escape still closes when the button turned disabled or went away with it (#413)
 //   the same: the control that has the focus turns disabled, is hidden or goes away. The focus is not moved; Escape
-//     closes the layer it was in and no other, and the page does not hear it; Tab goes on from there, inside (#438)
+//     closes the layer it was in and no other, and the page does not hear it; Tab goes on from there, inside (#438).
+//     While something has the focus Tab goes by that alone: autoFocus, a focus event that is held back, a portal, a
+//     closed <details>, a web component, a shadow tree. A dialog that is not shown leaves the page its keys
 //   bottom-sheet: with topLayer, opened from a spot that has faded out, it and its scrim are seen and pressed; a press on
 //     the scrim closes it; it stays open when the list moves its row; in place or in the top layer it looks the same (#361)
 //   bottom-sheet, tooltip: put in a spot with a type of its own (large, bold, centred), they look as anywhere else (#388)
@@ -27,6 +29,7 @@ import { checks, settled, until } from './wait.ts';
 
 const app = `
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import './src/tokens/tokens.css';
 import { AlertDialog } from './src/components/alert-dialog/AlertDialog';
@@ -114,6 +117,20 @@ function Remove() {
     <AlertDialog open={ask} onClose={() => setAsk(false)} title="지울까요?"
       actions={<Button id="sure" onClick={() => { setRow(false); setAsk(false); }}>지우기</Button>} /></>;
 }
+/* layers and fields that React draws elsewhere on the page */
+function Elsewhere() {
+  const [ask, setAsk] = useState(false);
+  return <><Button id="ask-there" onClick={() => setAsk(true)}>지우기</Button><input id="under" />
+    {createPortal(<AlertDialog open={ask} onClose={() => setAsk(false)} title="지울까요?"
+      actions={<><Button id="there-1">취소</Button><Button id="there-2">지우기</Button></>} />, document.body)}
+    {createPortal(<div style={{ position: 'fixed', zIndex: 99 }}><input id="far-1" /><input id="far-2" /></div>, document.body)}</>;
+}
+customElements.define('two-fields', class extends HTMLElement {
+  constructor() { super(); this.attachShadow({ mode: 'open' }).innerHTML = '<input><input>'; }
+});
+/* one of its own root, in an element that is taken off the page, or in a shadow tree */
+window.alone = (into) => createRoot(into).render(
+  <Modal open header="새 도면" footer={<Button>저장</Button>} onClose={() => { window.asked += 1; }}><input /></Modal>);
 function Rows() {
   const [rows, setRows] = useState(['a', 'b', 'c']);
   const [open, setOpen] = useState(false);
@@ -153,6 +170,13 @@ createRoot(document.querySelector('#app')).render(<>
     <Loser id={'lose-bio' + end} of={BiometricPrompt} slot="fallbackAction" />
   </span>)}
   <Busy id="holds-pop" of={Modal} header="새 도면"><Pop /></Busy><Remove />
+  <Busy id="auto" of={Modal} header="새 도면"><input id="auto-1" autoFocus /></Busy>
+  <Busy id="quiet" of={Modal} header="새 도면"><div onFocus={(e) => e.stopPropagation()}><input id="quiet-1" /><input id="quiet-2" /></div></Busy>
+  <Busy id="elsewhere" of={BottomSheet} title="공유"><Elsewhere /></Busy>
+  <Busy id="folds" of={Modal} header="새 도면"><input id="folds-1" /><details><summary id="fold">더</summary><input /></details></Busy>
+  <Busy id="parts" of={Modal} header="새 도면"><input id="parts-1" /><two-fields id="two" /></Busy>
+  <div id="veil"><Busy id="veiled" of={Modal} header="새 도면"><input /></Busy></div>
+  <Busy id="holds-esc" of={Modal} header="새 도면" onKeyDown={(e) => e.key === 'Escape' && e.preventDefault()}><Loses /></Busy>
   <Sheet id="plain" /><Sheet id="lifted" topLayer /><Sheet id="faded" topLayer faded />
   <Sheet id="loud" topLayer style={loud} /><Sheet id="loud-plain" style={loud} />
   <div style={{ display: 'flex', gap: 120, padding: '60px 120px' }}>{sides.map((s) => <Tip key={s} side={s} id={'open-' + s} />)}</div>
@@ -510,9 +534,13 @@ await pg.keyboard.press('Escape');
 
 /* the control that has the focus loses it (#438); the next key goes on from where it was */
 const nobody = () => pg.evaluate<boolean>('document.activeElement === document.body');
-await pg.evaluate(
-  "document.addEventListener('keydown', (e) => e.key === 'Escape' && heard++); heard = 0",
-);
+await pg.evaluate(`{
+  // added while no dialog is open: a listener that is first in the page, and one as most pages have it
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && caught++, true);
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && heard++);
+  window.addEventListener('keydown', (e) => e.isTrusted && (window.real = e), true);
+  window.caught = window.heard = 0;
+}`);
 const lose = async (by: string) => {
   await pg.evaluate('renew(); new Promise((done) => requestAnimationFrame(done))');
   if (by === 'mouse') await pg.locator('#x').click();
@@ -546,11 +574,12 @@ for (const [how, by, ids] of [
     await pg.keyboard.press('Shift+Tab');
     await ok((await focused()) === 'before', `${what}: Shift+Tab goes one back`);
     await lose(by);
-    await pg.evaluate('heard = 0');
+    await pg.evaluate('heard = caught = 0');
     await pg.keyboard.press('Escape');
     await ok(async () => !(await isOpen()), `${what}: Escape closes it`);
     await ok(async () => (await focused()) === 'lose-' + id, `${what}: the focus goes back`);
     await ok((await pg.evaluate('heard')) === 0, `${what}: the page behind does not hear it`);
+    await ok((await pg.evaluate('caught')) === 1, `${what}: one that catches it hears it once`);
     await shut();
   }
 
@@ -584,6 +613,136 @@ for (const key of ['Tab', 'Escape']) {
   else await ok((await focused()) === 'kept', 'then Tab starts at the head of the sheet');
   await shut();
 }
+
+/* something has the focus: Tab goes by it, not by what was told before. From, the key, to */
+const named = () =>
+  pg.evaluate<string>('document.activeElement.id || document.activeElement.ariaLabel');
+const goes = async (from: string, key: string, to: string, what: string) => {
+  await pg.locator('#' + from).focus();
+  await pg.keyboard.press(key);
+  await ok((await named()) === to, `${what}: ${key} from ${from} goes to ${to}`);
+};
+await press('auto');
+await pg.keyboard.press('Tab');
+await ok(async () => (await spot()) === 0, 'autoFocus: Tab goes round to the close button');
+await shut();
+await press('auto');
+await pg.keyboard.press('Shift+Tab');
+await ok(async () => (await spot()) === 0, 'autoFocus: Shift+Tab goes back to it');
+await shut();
+await press('quiet');
+await goes('quiet-2', 'Tab', '닫기', 'a focus event held back');
+await goes('quiet-2', 'Shift+Tab', 'quiet-1', 'a focus event held back');
+await shut();
+await press('elsewhere');
+await goes('far-1', 'Tab', 'far-2', 'fields in a portal');
+await goes('far-2', 'Shift+Tab', 'far-1', 'fields in a portal');
+await press('ask-there');
+await goes('there-1', 'Tab', 'there-2', 'an alert dialog in a portal');
+await goes('there-2', 'Tab', 'there-1', 'an alert dialog in a portal');
+await goes('there-1', 'Shift+Tab', 'there-2', 'an alert dialog in a portal');
+await pg.keyboard.press('Escape');
+await ok((await isOpen()) === 1, 'an alert dialog in a portal: Escape closes it alone');
+await shut();
+await press('folds');
+await goes('folds-1', 'Tab', 'fold', 'a closed <details> at the end');
+await goes('fold', 'Tab', '닫기', 'a closed <details> at the end');
+await pg.keyboard.press('Shift+Tab');
+await ok((await focused()) === 'fold', 'a closed <details> at the end: Shift+Tab goes round to it');
+await shut();
+await press('parts');
+const part = () =>
+  pg.evaluate<number>(
+    "(({ shadowRoot: s }) => [...s.children].indexOf(s.activeElement))(document.querySelector('#two'))",
+  );
+await pg.evaluate("document.querySelector('#two').shadowRoot.firstChild.focus()");
+await pg.keyboard.press('Tab');
+await ok((await part()) === 1, 'a web component at the end: Tab goes to its second field');
+await pg.keyboard.press('Tab');
+await ok((await spot()) === 0, 'a web component at the end: and round to the first');
+await shut();
+
+/* Safari before 17.4 cannot say what is shown */
+await pg.evaluate(
+  'kept174 = Element.prototype.checkVisibility; delete Element.prototype.checkVisibility',
+);
+await press('modal');
+await pg.locator('.ui-modal__foot button').focus();
+await pg.keyboard.press('Tab');
+await ok((await spot()) === 0, 'without checkVisibility: Tab goes round');
+await shut();
+await pg.evaluate("how = 'hides'");
+await press('lose-modal');
+await lose('key');
+await pg.keyboard.press('Escape');
+await ok(async () => !(await isOpen()), 'without checkVisibility: Escape closes it');
+await shut();
+await pg.evaluate('Element.prototype.checkVisibility = kept174');
+
+/* the dialog says no to the key: so is the one the browser has */
+await pg.evaluate("how = 'stops'");
+await press('holds-esc');
+await lose('key');
+await pg.keyboard.press('Escape');
+await ok(
+  () => pg.evaluate('real.defaultPrevented'),
+  'a dialog that holds Escape back: the browser does nothing with it either',
+);
+await pg.locator('.ui-modal__head button').click();
+
+/* open, but not shown: the page has its keys */
+const unseen = async (what: string) => {
+  await until(nobody);
+  const before = await asked();
+  await pg.evaluate('heard = 0');
+  await pg.keyboard.press('Escape');
+  await ok((await pg.evaluate('heard')) === 1, `${what}: the page hears Escape`);
+  await ok((await asked()) === before, `${what}: the dialog is not asked to close`);
+  await pg.keyboard.press('Tab');
+  await ok(
+    () => pg.evaluate("!nobody() && !document.activeElement.closest('[aria-modal]')"),
+    `${what}: Tab goes on in the page`,
+  );
+};
+await pg.evaluate('nobody = () => document.activeElement === document.body');
+await press('veiled');
+await pg.evaluate("document.querySelector('#veil').hidden = true");
+await unseen('a dialog in a hidden part');
+await pg.evaluate("document.querySelector('#veil').hidden = false");
+await shut();
+await pg.evaluate(
+  "window.host = document.createElement('div'); document.body.prepend(host); alone(host)",
+);
+await ok(async () => (await spot()) === 1, 'a dialog of a root of its own: the focus moves in');
+await pg.evaluate('host.remove()');
+await unseen('a dialog whose root was taken off the page');
+
+/* in a shadow tree: the document sees only its host */
+await pg.evaluate(`{
+  const host = document.createElement('div');
+  host.id = 'shade';
+  document.body.prepend(host);
+  alone(host.attachShadow({ mode: 'open' }));
+}`);
+const inShade = () =>
+  pg.evaluate<number>(
+    "(({ shadowRoot: s }) => [...s.querySelectorAll('button, input')].indexOf(s.activeElement))(document.querySelector('#shade'))",
+  );
+await ok(async () => (await inShade()) === 1, 'a dialog in a shadow tree: the focus moves in');
+for (const [key, to] of [
+  ['Tab', 2],
+  ['Tab', 0],
+  ['Shift+Tab', 2],
+  ['Shift+Tab', 1],
+] as const) {
+  await pg.keyboard.press(key);
+  await ok((await inShade()) === to, `a dialog in a shadow tree: ${key} goes to ${to}`);
+}
+await pg.evaluate("document.querySelector('#shade').shadowRoot.activeElement.disabled = true");
+await pg.waitForTimeout(100);
+await pg.keyboard.press('Tab');
+await ok((await inShade()) === 2, 'a dialog in a shadow tree: the focus lost, Tab goes on');
+await pg.evaluate("document.querySelector('#shade').remove()");
 
 /* bottom-sheet */
 const shots: Record<string, { all: Buffer; low: Buffer; own: Buffer }> = {};

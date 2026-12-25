@@ -17,7 +17,8 @@ export const FOCUSABLE =
 const pressed = new WeakMap<Element, Element>();
 /** The dialogs that are open, the last opened last. */
 const open: HTMLElement[] = [];
-/** Where the focus is, or was last. A range stays where its element was when that is taken out of the page. */
+/** Where the focus was last; asked only while it is nowhere. A range stays where its element was when that is taken out
+    of the page. */
 let place: Range;
 
 const stand = (el: Node) => {
@@ -26,20 +27,32 @@ const stand = (el: Node) => {
 };
 const moved = (e: FocusEvent) => stand(e.target as Node);
 
+/** What has the focus, in the page or in the shadow tree the dialog is in; null when it is nowhere. */
+const holder = (box: HTMLElement) => {
+  const el = (box.getRootNode() as Document).activeElement;
+  return el === document.body ? null : el;
+};
+
+const shown = (el: Element) =>
+  el.checkVisibility
+    ? el.checkVisibility({ visibilityProperty: true })
+    : el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible'; // Safari before 17.4
+
 /** A key that found the focus nowhere. */
 const nowhere = (e: KeyboardEvent) => {
   if (e.target !== document.body || e.defaultPrevented) return;
-  const [box, was] = [open.at(-1)!, place.startContainer as Element];
-  const over = was.closest('dialog:modal');
-  if (over && !over.contains(box)) return; // the browser keeps the keys of that one
+  const box = open.filter(shown).at(-1);
+  const was = place.startContainer as Element;
+  const over = was.closest?.('dialog:modal'); // a shadow root has no closest
+  if (!box || (over && !over.contains(box))) return; // the page's key, or the browser's for that <dialog>
   if (e.key === 'Tab') tabGoesRound(box, e);
   if (e.key !== 'Escape') return;
   // pressed again at its place: a popover there hears it before the dialog around it does, one closed by now does not,
   // and neither does the page
   e.stopImmediatePropagation();
   let at = box.contains(was) ? was : box;
-  while (at !== box && !at.checkVisibility()) at = at.parentElement!;
-  at.dispatchEvent(new KeyboardEvent(e.type, e));
+  while (at !== box && !shown(at)) at = at.parentElement!;
+  if (!at.dispatchEvent(new KeyboardEvent(e.type, e))) e.preventDefault();
 };
 
 /** Once per opened dialog, before the focus moves in. Returns what ends it. The press itself moves no focus: a row half
@@ -56,36 +69,48 @@ export function keepsKeys(box: HTMLElement): () => void {
     if (!control || !e.isTrusted || down?.defaultPrevented) return;
     if (document.activeElement === box) pressed.set(box, control);
   });
-  box.addEventListener('focusin', (e) => {
-    if (e.target !== box) pressed.delete(box);
-  });
+  // the place here too: the document does not hear of a move inside a shadow tree
+  box.addEventListener(
+    'focusin',
+    (e) => {
+      moved(e);
+      if (e.target !== box) pressed.delete(box);
+    },
+    true,
+  );
   place ??= new Range();
-  stand(box);
+  const has = holder(box); // a field with autoFocus has it already
+  stand(has && box.contains(has) ? has : box);
   open.push(box);
-  // the same two for every dialog: added again, they are not heard twice
-  document.addEventListener('focusin', moved);
-  document.addEventListener('keydown', nowhere, true);
+  // the same two for every dialog: added again, they are not heard twice. Both before the page's own listeners
+  document.addEventListener('focusin', moved, true);
+  window.addEventListener('keydown', nowhere, true);
   return () => {
     open.splice(open.indexOf(box), 1);
     if (open.length) return;
-    document.removeEventListener('focusin', moved);
-    document.removeEventListener('keydown', nowhere, true);
+    document.removeEventListener('focusin', moved, true);
+    window.removeEventListener('keydown', nowhere, true);
   };
 }
 
 /** On a Tab in a dialog: from the last of its controls to the first and back; between them the browser moves on. */
 export function tabGoesRound(box: HTMLElement, e: { shiftKey: boolean; preventDefault(): void }) {
+  const has = holder(box);
+  if (has && !box.contains(has)) return; // in a layer that is drawn elsewhere: React brings its keys here too
+  // between the fields of a web component the browser moves on
+  const parts = has?.shadowRoot;
+  const end = parts && [...parts.querySelectorAll(FOCUSABLE)].at(e.shiftKey ? 0 : -1);
+  if (parts && (end ?? null) !== parts.activeElement) return;
   // what Tab does not stop at is no end: it would go on from there to the page
-  const controls = [...box.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-    (el) =>
-      el.tabIndex >= 0 &&
-      !el.matches(':disabled, [inert], [inert] *') &&
-      el.checkVisibility({ visibilityProperty: true }),
+  const controls = [...box.querySelectorAll<HTMLElement>(`${FOCUSABLE}, summary`)].filter(
+    (el) => el.tabIndex >= 0 && !el.matches(':disabled, [inert], [inert] *') && shown(el),
   );
   // a pressed control that is disabled or gone by now is none of them: from the dialog's start
-  const last = document.activeElement === box && controls.find((el) => el === pressed.get(box));
+  const last = has === box && controls.find((el) => el === pressed.get(box));
   if (last) last.focus({ preventScroll: true });
-  else if (!box.contains(place.startContainer)) box.focus({ preventScroll: true });
+  else if (!has && !box.contains(place.startContainer)) box.focus({ preventScroll: true });
+  const now = holder(box);
+  if (now) stand(now);
   const on = e.shiftKey ? -1 : 1;
   if (!controls.some((el) => place.comparePoint(el, 0) === on)) {
     e.preventDefault();
@@ -99,7 +124,7 @@ export function tabGoesRound(box: HTMLElement, e: { shiftKey: boolean; preventDe
     for (const el of passed)
       if (el.getAttribute('tabindex') === '0') el.removeAttribute('tabindex');
   });
-  if (document.activeElement !== box) return;
+  if (now !== box) return;
   // the focus away and back: Tab goes on from the dialog's start, not from the place last pressed
   const head = box.firstElementChild as HTMLElement;
   head.tabIndex = -1;
