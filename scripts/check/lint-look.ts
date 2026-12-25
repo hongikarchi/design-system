@@ -4,8 +4,10 @@
 //
 // Errors: a coloured bar on one side, a border thicker than a hairline in px, all-caps text, letter
 // spacing other than 0 or the tracking role, a gradient, a glow, a second shadow.
+// A stylesheet marked `lint: raw-values-allowed` (design styles) is skipped for these.
+// Errors in every sheet of the UI system, ui.css too: a hover look that stays after a finger's tap (docs/ui.md, "Under
+// a finger").
 // Listed for a person to judge: every use of the accent (allowed only in the places README lists).
-// A stylesheet marked `lint: raw-values-allowed` (design styles) is skipped.
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT as REPO } from './edge.ts';
@@ -48,13 +50,15 @@ interface Decl {
   sel: string;
   text: string;
   line: number;
+  media: string; // the at-rules around it
+  ok: boolean; // reviewed by a person
 }
 
 const fold = (s: string) =>
   s.replace(/\s+/g, ' ').replace(/\(\s/g, '(').replace(/\s\)/g, ')').trim();
 
 // Splits a stylesheet into declarations, rule by rule. A rule reviewed by a person carries the comment
-// /* look: ok, <reason> */ inside it or after its closing brace on the same line; its declarations are left out.
+// /* look: ok, <reason> */ inside it or after its closing brace on the same line.
 function declarations(text: string): Decl[] {
   const okLines = new Set<number>();
   const lineOf = (at: number) => text.slice(0, at).split('\n').length;
@@ -76,6 +80,11 @@ function declarations(text: string): Decl[] {
         sel: frame.sel,
         text: fold(raw),
         line: lineOf(start + raw.length - raw.trimStart().length),
+        media: stack
+          .map((f) => f.sel)
+          .filter((s) => s.startsWith('@'))
+          .join(' '),
+        ok: false,
       });
     start = to + 1;
   };
@@ -98,10 +107,72 @@ function declarations(text: string): Decl[] {
       const to = lineOf(i);
       let ok = false;
       for (let n = frame.from; n <= to && !ok; n++) ok = okLines.has(n);
-      if (!ok) out.push(...frame.decls);
+      out.push(...frame.decls.map((d) => ({ ...d, ok })));
     }
   }
   return out;
+}
+
+const HELD = ':hover:where(:active)';
+const BARE = /:hover(?!:where\(:active\))/g;
+
+/** The selectors of a list, and of the lists its `:is(…)` hold, one by one. */
+function each(list: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let from = 0;
+  for (let i = 0; i <= list.length; i++) {
+    if (list[i] === '(' || list[i] === '[') depth++;
+    else if (list[i] === ')' || list[i] === ']') depth--;
+    else if (i === list.length || (list[i] === ',' && !depth)) {
+      parts.push(list.slice(from, i).trim());
+      from = i + 1;
+    }
+  }
+  return parts.flatMap((s) => {
+    const is = /:is\(((?:[^()]|\([^()]*\))*)\)/.exec(s);
+    if (!is) return [s];
+    return each(is[1]!).flatMap((x) =>
+      each(s.slice(0, is.index) + x + s.slice(is.index + is[0].length)),
+    );
+  });
+}
+
+/** A tapped element keeps `:hover` until the next tap elsewhere, so a hover look stands in `@media (hover: hover)`. For
+    a finger that is still down the same look stands outside, as `:hover:where(:active)`, unless the part's own pressed
+    look (`:active`) says it. The forms of one look say the same. */
+function hovers(file: string): string[] {
+  const errs = new Map<string, string>();
+  const looks = new Map<string, { said: Set<string>; line: number; ok: boolean }>();
+  const inside = '@media (hover: hover)';
+  for (const { sel, text, line, media, ok } of declarations(fs.readFileSync(file, 'utf8'))) {
+    if (sel.startsWith('@')) continue;
+    if (!ok && sel.search(BARE) >= 0 && !/hover: hover/.test(media))
+      errs.set(
+        `${media} ${sel}`,
+        `${stem(file)}.css:${line}: a hover look that stays after a tap (outside ${inside} write ${HELD}): ${sel.slice(0, 120)}`,
+      );
+    for (const s of each(sel)) {
+      const look = looks.get(`${media}|${s}`) ?? { said: new Set(), line, ok };
+      looks.set(`${media}|${s}`, look);
+      look.said.add(text);
+    }
+  }
+  for (const [key, { said, line, ok }] of looks) {
+    const [media, sel] = key.split('|') as [string, string];
+    if (ok || media !== inside || sel.search(BARE) < 0 || /:not\([^)]*:hover/.test(sel)) continue;
+    const outside = (state: string) => looks.get(`|${sel.replace(BARE, state)}`);
+    const where = `${stem(file)}.css:${line}`;
+    const shown = sel.slice(0, 120);
+    if (!outside(HELD) && !outside(':active'))
+      errs.set(key, `${where}: no look while the finger is down (${HELD}, or :active): ${shown}`);
+    for (const state of [HELD, "[data-state='hover']"]) {
+      const other = outside(state);
+      if (other && [...other.said].sort().join() !== [...said].sort().join())
+        errs.set(key + state, `${where}: not the same look as its ${state} form: ${shown}`);
+    }
+  }
+  return [...errs.values()];
 }
 
 function lint(file: string): [string[], string[]] {
@@ -109,7 +180,8 @@ function lint(file: string): [string[], string[]] {
   if (text.includes('lint: raw-values-allowed')) return [[], []];
   const errs: string[] = [];
   const accent: string[] = [];
-  for (const { sel, text: decl, line } of declarations(text)) {
+  for (const { sel, text: decl, line, ok } of declarations(text)) {
+    if (ok) continue;
     const where = `${stem(file)}.css:${line}`;
     const shown = `${sel} { ${decl} }`;
     for (const [pat, msg] of RULES) {
@@ -131,11 +203,13 @@ function lint(file: string): [string[], string[]] {
 const css = (dir: string) => fs.readdirSync(dir).filter((f) => f.endsWith('.css'));
 const names = process.argv.slice(2).length
   ? process.argv.slice(2)
-  : [...css(ROOT), ...css(DRAW)].map(stem).sort();
+  : ['ui', ...[...css(ROOT), ...css(DRAW)].map(stem).sort()];
 let total = 0;
 for (const name of names) {
-  const own = path.join(ROOT, `${name}.css`);
-  const [errs, accent] = lint(fs.existsSync(own) ? own : path.join(DRAW, `${name}.css`));
+  const own = name === 'ui' ? path.join(ROOT, '..', 'ui.css') : path.join(ROOT, `${name}.css`);
+  const file = fs.existsSync(own) ? own : path.join(DRAW, `${name}.css`);
+  const [errs, accent] = name === 'ui' ? [[], []] : lint(file);
+  if (file === own) errs.push(...hovers(file));
   for (const e of errs) console.log('ERROR', e);
   for (const a of accent) console.log('accent (judge by README list):', a);
   total += errs.length;

@@ -157,9 +157,8 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
 }
 
 /* ---------- states ----------
-   A real state and a forced one share a rule, but for a hover look that stands in @media (hover: hover) (docs/ui.md,
-   "Under a finger"): the forced form cannot stand in there with it, so the two are written one after the other with the
-   same declarations.
+   A real state and a forced one share a rule, but for hover: a tapped element keeps :hover, so a hover look stands in
+   @media (hover: hover), and the forced form before it with the same declarations (docs/ui.md, "States").
      :hover          [data-state="hover"]
      :active         [data-state="pressed"]
      :focus-visible  [data-state="focus"]
