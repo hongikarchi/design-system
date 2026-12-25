@@ -1,28 +1,28 @@
 /* Topic: 로그인 (Login). Registry and behaviour; the look is in login.css.
    The pieces of a sign-in or sign-up screen. Fields borrow the atoms of the Form topic and the
    message line of Feedback; nothing here names a brand: another account is a letter in a circle. */
-import { UI, type Topic, type El, type Props } from '../ui';
+import { UI, type Topic, type Props } from '../ui';
+import { BIO, BIO_SAYS, glyph, wireBiometricPrompt } from '../behaviours/login/biometric-prompt';
+import { refusal, warn, wireLoginForm } from '../behaviours/login/login-form';
+import { wireOtpInput } from '../behaviours/login/otp-input';
+import { wirePasswordField } from '../behaviours/login/password-field';
+import { wirePasswordStrength } from '../behaviours/login/password-strength';
+import { wireRememberMe } from '../behaviours/login/remember-me';
+import { wireSocialLogin } from '../behaviours/login/social-login';
+import { wireTermsConsent } from '../behaviours/login/terms-consent';
 import {
-  leftEmpty,
-  LOGIN_REFUSAL,
   loginErrors,
   mailError,
   PASSWORD_LEVELS,
   PASSWORD_RULES,
-  passwordLevel,
-  type LoginIdentity,
   type PasswordLevel,
 } from '../login-rules';
 
 const { icon, attrs, esc, $, $$, on } = UI;
 
 const off = (p: Props) => (p.state === 'disabled' ? ' disabled' : '');
-const warn = (text: string) => icon('alert', 's') + esc(text);
 
 /* ---------- login form ---------- */
-
-const refusal = (id: string, identity: LoginIdentity) =>
-  `<span class="ui-inline-error ui-login-form__refusal" id="${id}" data-type="error" role="alert">${warn(LOGIN_REFUSAL[identity])}</span>`;
 
 /* identity: a mail address (its password under eight characters is refused), or an id, whose password is a password
    field with its eye. state: error is a field left wrong, said under it; refused is the server's answer, which does not say
@@ -137,13 +137,13 @@ const otp = (p: Props, digits = '') => {
 
 /* ---------- remember me, terms ---------- */
 
-const KEEP: Record<string, string> = {
+const KEEP = {
   false: '창을 닫으면 로그아웃됩니다',
   true: '이 기기에서 30일 동안 유지됩니다',
 };
 const remember = (p: Props) => {
   const id = UI.uid('keep');
-  return `<div ${attrs('remember-me', p)} data-ui="remember-me"><label class="ui-checkbox"${p.state === 'focus' ? ' data-state="focus"' : ''}><input type="checkbox" aria-describedby="${id}"${p.checked === 'true' ? ' checked' : ''}${off(p)}><span class="ui-checkbox__box"></span><span>로그인 상태 유지</span></label><span class="ui-help ui-remember-me__note" id="${id}" aria-live="polite">${KEEP[p.checked]}</span></div>`;
+  return `<div ${attrs('remember-me', p)} data-ui="remember-me"><label class="ui-checkbox"${p.state === 'focus' ? ' data-state="focus"' : ''}><input type="checkbox" aria-describedby="${id}"${p.checked === 'true' ? ' checked' : ''}${off(p)}><span class="ui-checkbox__box"></span><span>로그인 상태 유지</span></label><span class="ui-help ui-remember-me__note" id="${id}" aria-live="polite">${KEEP[p.checked as keyof typeof KEEP]}</span></div>`;
 };
 
 const TERMS: [string, boolean][] = [
@@ -161,32 +161,6 @@ const terms = (
 
 /* ---------- biometric prompt ---------- */
 
-const BIO: Record<
-  string,
-  { glyph: string; title: string; wait: string; press: string; done: string }
-> = {
-  fingerprint: {
-    glyph: 'fingerprint',
-    title: '지문으로 로그인',
-    wait: '센서에 손가락을 올려 주세요',
-    press: '지문 인식해 보기',
-    done: '지문으로 로그인했습니다',
-  },
-  face: {
-    glyph: 'scan-face',
-    title: '얼굴로 로그인',
-    wait: '화면을 바라봐 주세요',
-    press: '얼굴 인식해 보기',
-    done: '얼굴로 로그인했습니다',
-  },
-};
-const BIO_SAYS: Record<string, string> = {
-  scanning: '확인하는 중',
-  success: '확인했습니다',
-  failed: '인식하지 못했습니다. 다시 해 주세요',
-};
-const glyph = (name: string) =>
-  icon(name).replace('class="ui-icon"', 'class="ui-icon ui-biometric-prompt__glyph"');
 const bioInner = (p: Props, static_: boolean) => {
   const t = BIO[p.type]!;
   return `<h2 class="ui-biometric-prompt__title">${t.title}</h2><button type="button" class="ui-biometric-prompt__sensor" aria-label="${t.press}">${glyph(p.state === 'success' ? 'check' : t.glyph)}</button><p class="ui-biometric-prompt__text" aria-live="polite">${BIO_SAYS[p.state] || t.wait}</p>
@@ -632,240 +606,46 @@ export const login: Topic = {
   ],
 };
 
-/* login-form: checks both fields on submit and writes each message beside its field, or, with data-empty="once", an empty
-   one as a refusal of both */
-UI.part('login-form', (el) => {
-  const [login, password] = $$('.ui-login-form__input', el);
-  const say = (input: El, text: string) => {
-    const msg = $('.ui-login-form__error', input.closest('.ui-login-form__field') as El);
-    if (text) input.setAttribute('aria-invalid', 'true');
-    else input.removeAttribute('aria-invalid');
-    msg.hidden = !text;
-    msg.innerHTML = text ? warn(text) : '';
-  };
-  /* a refusal is about both fields: it leaves with the next word typed, or the next try */
-  const forget = () => {
-    if (el.dataset.state !== 'refused') return;
-    $('.ui-login-form__refusal', el)?.remove();
-    say(login!, '');
-    say(password!, '');
-    el.dataset.state = 'default';
-  };
-  on(el, 'submit', (e) => {
-    e.preventDefault();
-    forget();
-    const identity = el.dataset.identity as LoginIdentity;
-    const said = loginErrors(identity, login!.value, password!.value);
-    const bad = said.login ? login : said.password ? password : null;
-    const once = el.dataset.empty === 'once' && leftEmpty(login!.value, password!.value);
-    say(login!, once ? '' : said.login);
-    say(password!, once ? '' : said.password);
-    if (once) {
-      for (const input of [login!, password!]) input.setAttribute('aria-invalid', 'true');
-      const id = login!.getAttribute('aria-describedby')!.split(' ')[1]!;
-      $('.ui-login-form__submit', el)!.insertAdjacentHTML('beforebegin', refusal(id, identity));
-    }
-    el.dataset.state = once ? 'refused' : bad ? 'error' : 'default';
-    if (bad) bad.focus();
-    else UI.toast('로그인했습니다', { type: 'success' });
-  });
-  /* a message leaves as soon as its field is corrected */
-  on(el, 'input', (e) => {
-    forget();
-    if (e.target.getAttribute('aria-invalid') === 'true') {
-      say(e.target, '');
-      if (!$('[aria-invalid="true"]', el)) el.dataset.state = 'default';
-    }
-  });
-});
+UI.part('login-form', (el) =>
+  wireLoginForm(el, { onLogin: () => UI.toast('로그인했습니다', { type: 'success' }) }),
+);
 
-/* social-login (on the group): the pressed button waits for the other account, the rest stand by */
-UI.part('social-login', (el) => {
-  on(el, 'click', (e) => {
-    const b = e.target.closest('.ui-social-login');
-    if (!b || b.dataset.state === 'connecting') return;
-    const all = $$('.ui-social-login', el),
-      label = $('.ui-social-login__label', b),
-      was = label && label.textContent,
-      name = b.dataset.mark.toUpperCase();
-    b.dataset.state = 'connecting';
-    b.setAttribute('aria-busy', 'true');
-    if (label) label.textContent = '연결하는 중';
-    all.forEach((x) => {
-      if (x !== b) x.disabled = true;
-    });
-    setTimeout(() => {
-      b.dataset.state = 'default';
-      b.removeAttribute('aria-busy');
-      if (label) label.textContent = was;
-      all.forEach((x) => {
-        x.disabled = false;
-      });
-      UI.toast(`${name} 계정으로 로그인했습니다`, { type: 'success' });
-    }, 900);
-  });
-});
+/* social-login: in the sample the other account answers after a moment */
+UI.part('social-login', (el) =>
+  wireSocialLogin(el, {
+    onConnect: (mark, done) =>
+      setTimeout(() => {
+        done();
+        UI.toast(`${mark.toUpperCase()} 계정으로 로그인했습니다`, { type: 'success' });
+      }, 900),
+  }),
+);
 
-/* password-field: the eye shows and hides what was typed; the help line warns about Caps Lock */
-UI.part('password-field', (el) => {
-  const input = $('.ui-password-field__input', el),
-    b = $('.ui-password-field__toggle', el),
-    help = $('.ui-help', el);
-  const was = help ? help.innerHTML : '';
-  on(b, 'click', () => {
-    const show = input.type === 'password';
-    input.type = show ? 'text' : 'password';
-    el.dataset.visible = String(show);
-    b.setAttribute('aria-pressed', String(show));
-    b.innerHTML = icon(show ? 'eye-off' : 'eye');
-  });
-  const caps = (e: any) => {
-    if (!help || !e.getModifierState) return;
-    const locked = e.getModifierState('CapsLock');
-    if (locked === (help.dataset.caps === 'true')) return;
-    help.dataset.caps = String(locked);
-    help.innerHTML = locked ? warn('Caps Lock이 켜져 있습니다') : was;
-  };
-  on(input, 'keydown', caps);
-  on(input, 'keyup', caps);
-});
+UI.part('password-field', wirePasswordField);
+UI.part('password-strength', wirePasswordStrength);
+UI.part('otp-input', wireOtpInput);
+UI.part('remember-me', (el) => wireRememberMe(el, { notes: KEEP }));
+UI.part('terms-consent', wireTermsConsent);
 
-/* password-strength: follows the field named in data-for as it is typed in */
-UI.part('password-strength', (el) => {
-  const input = el.dataset.for && (document.getElementById(el.dataset.for) as El);
-  if (!input) return;
-  const meter = $('[role=meter]', el),
-    word = $('.ui-password-strength__word', el);
-  const sync = () => {
-    const v = input.value,
-      level = passwordLevel(v);
-    el.dataset.level = level;
-    word.textContent = PASSWORD_LEVELS[level][0];
-    meter.setAttribute('aria-valuenow', PASSWORD_LEVELS[level][1] as any);
-    meter.setAttribute('aria-valuetext', PASSWORD_LEVELS[level][0]);
-    PASSWORD_RULES.forEach(([k, , f]) => {
-      $(`[data-rule="${k}"]`, el).dataset.met = String(f(v));
-    });
-  };
-  on(input, 'input', sync);
-  sync();
-});
-
-/* otp-input: one digit per box. Typing moves on, Backspace moves back, a paste fills the row.
-   Sends ui-change on every edit and ui-complete (detail: the code) when every box is filled. */
-UI.part('otp-input', (el) => {
-  const boxes = $$('.ui-otp-input__box', el);
-  const tell = () => {
-    const code = boxes.map((b) => b.value).join('');
-    el.dispatchEvent(new CustomEvent('ui-change', { bubbles: true, detail: code }));
-    if (code.length === boxes.length)
-      el.dispatchEvent(new CustomEvent('ui-complete', { bubbles: true, detail: code }));
-  };
-  const fill = (from: number, digits: string) => {
-    let i = from;
-    digits.split('').forEach((d) => {
-      if (i < boxes.length) boxes[i++]!.value = d;
-    });
-    boxes[Math.min(i, boxes.length - 1)]!.focus();
-    tell();
-  };
-  boxes.forEach((b, i) => {
-    on(b, 'focus', () => b.select());
-    on(b, 'input', (e) => {
-      /* one typed key replaces what the box held; anything longer (autofill) spreads over the row */
-      const d = (e.inputType === 'insertText' && e.data ? e.data : b.value).replace(/\D/g, '');
-      b.value = '';
-      if (d) fill(i, d);
-      else tell();
-    });
-    on(b, 'keydown', (e) => {
-      if (e.key === 'Backspace') {
-        e.preventDefault();
-        if (b.value) b.value = '';
-        else if (i) {
-          boxes[i - 1]!.value = '';
-          boxes[i - 1]!.focus();
-        }
-        tell();
-      } else if (e.key === 'ArrowLeft' && i) {
-        e.preventDefault();
-        boxes[i - 1]!.focus();
-      } else if (e.key === 'ArrowRight' && i < boxes.length - 1) {
-        e.preventDefault();
-        boxes[i + 1]!.focus();
-      }
-    });
-    on(b, 'paste', (e) => {
-      e.preventDefault();
-      const d = ((e.clipboardData && e.clipboardData.getData('text')) || '').replace(/\D/g, '');
-      if (!d) return;
-      if (d.length >= boxes.length)
-        boxes.forEach((x) => {
-          x.value = '';
-        });
-      fill(d.length >= boxes.length ? 0 : i, d);
-    });
-  });
-});
-
-/* remember-me: the note under the box says what the choice means */
-UI.part('remember-me', (el) => {
-  const input = $('input', el),
-    note = $('.ui-remember-me__note', el);
-  on(input, 'change', () => {
-    el.dataset.checked = String(input.checked);
-    note.textContent = KEEP[input.checked]!;
-  });
-});
-
-/* terms-consent: "agree to all" stands for every row; data-ok says whether the required ones are done */
-UI.part('terms-consent', (el) => {
-  const all = $('[data-all]', el),
-    rows = $$('.ui-terms-consent__row input', el),
-    status = $('.ui-terms-consent__status', el);
-  const sync = () => {
-    const n = rows.filter((c) => c.checked).length,
-      left = rows.filter((c) => c.hasAttribute('data-required') && !c.checked).length;
-    all.checked = n === rows.length;
-    all.indeterminate = n > 0 && n < rows.length;
-    el.dataset.state = n === rows.length ? 'all-done' : left ? 'empty' : 'required-done';
-    el.dataset.ok = String(!left);
-    status.textContent = left ? `필수 ${left}개 남음` : '필수 완료';
-    el.dispatchEvent(new CustomEvent('ui-change', { bubbles: true, detail: { ok: !left } }));
-  };
-  on(all, 'change', () => {
-    rows.forEach((c) => {
-      c.checked = all.checked;
-    });
-    sync();
-  });
-  rows.forEach((c) => on(c, 'change', sync));
-  sync();
-});
-
-/* biometric-prompt (on the dialog): there is no sensor on a page, so a press on the glyph stands
-   for the finger or the face. It reads, confirms, and closes; what it then says comes after closing. */
+/* biometric-prompt: there is no sensor on a sample page, so a press on the glyph stands for the finger or the face. It
+   reads, confirms, and closes; what it then says comes after closing. */
+const BIO_DONE: Record<string, string> = {
+  fingerprint: '지문으로 로그인했습니다',
+  face: '얼굴로 로그인했습니다',
+};
 UI.part('biometric-prompt', (el) => {
-  const t = BIO[el.dataset.type!]!,
-    sensor = $('.ui-biometric-prompt__sensor', el),
-    text = $('.ui-biometric-prompt__text', el);
   let timers: number[] = [],
     said: [string, any] | null = null;
-  const set = (state: string) => {
-    el.dataset.state = state;
-    sensor.innerHTML = glyph(state === 'success' ? 'check' : t.glyph);
-    text.textContent = BIO_SAYS[state] || t.wait;
-  };
-  on(sensor, 'click', () => {
-    if (el.dataset.state === 'scanning' || el.dataset.state === 'success') return;
-    set('scanning');
-    timers = [
-      window.setTimeout(() => set('success'), 900),
-      window.setTimeout(() => {
-        said = [t.done, { type: 'success' }];
-        UI.close(el as HTMLDialogElement);
-      }, 1600),
-    ];
+  wireBiometricPrompt(el, {
+    onScan: (set) => {
+      timers = [
+        window.setTimeout(() => set('success'), 900),
+        window.setTimeout(() => {
+          said = [BIO_DONE[el.dataset.type!]!, { type: 'success' }];
+          UI.close(el as HTMLDialogElement);
+        }, 1600),
+      ];
+    },
   });
   on(el, 'click', (e) => {
     const b = e.target.closest('[data-say]');
@@ -873,7 +653,6 @@ UI.part('biometric-prompt', (el) => {
   });
   on(el, 'close', () => {
     timers.forEach(clearTimeout);
-    set('waiting');
     if (said) UI.toast(said[0], said[1]);
     said = null;
   });

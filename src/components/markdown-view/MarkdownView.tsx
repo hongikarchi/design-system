@@ -55,7 +55,7 @@ export function itemText(
 const OWN_NAME = 'data-task-name';
 
 /** A bare task checkbox (GitHub writes "<input> text" with no label) takes its item's text as its name, so a screen
-    reader says what is ticked; the same as UI.part('markdown-view') in src/lib/ui/topics/content.ts. */
+    reader says what is ticked; the same as src/lib/ui/behaviours/content/markdown-view.ts. */
 function nameTask(box: HTMLInputElement) {
   const own = box.hasAttribute(OWN_NAME);
   const drop = () => {

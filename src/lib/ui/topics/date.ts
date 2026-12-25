@@ -1,36 +1,31 @@
 /* Topic: 날짜와 시간 (Date and time). Registry and behaviour; the look is in date.css.
    The month grid is one component, inline-calendar (part "calendar"); the date picker and the range
    picker put the same grid in a floating panel. Floating panels here use the popover attribute, so
-   they sit in the top layer and are never cut by the frame around the cells; the part
-   "date-pop" places them under their button. The samples use a fixed "today" (10 December 2026)
+   they sit in the top layer and are never cut by the frame around the cells;
+   behaviours/date/date-pop.ts places them under their button. The samples use a fixed "today" (10 December 2026)
    so that the screen does not change from day to day; a project passes its own. */
-import { besideOpener, type Beside } from '../beside-opener';
+import { wireDateField } from '../behaviours/date/date-field';
+import { wireDatePicker } from '../behaviours/date/date-picker';
+import { dayCount, short, wireDateRangePicker } from '../behaviours/date/date-range-picker';
+import { gridHTML, wireInlineCalendar } from '../behaviours/date/inline-calendar';
+import { wireMonthPicker } from '../behaviours/date/month-picker';
+import { viewInner, wireMonthView } from '../behaviours/date/month-view';
+import { wireTimePicker } from '../behaviours/date/time-picker';
+import { weekInner, wireWeekStrip } from '../behaviours/date/week-strip';
+import { wireWheelPicker } from '../behaviours/date/wheel-picker';
 import { UI, type Topic, type El, type Props } from '../ui';
 import {
   addDays,
-  addMonths,
-  dayKey,
-  dayWords,
-  iso,
   longDay as long,
-  monthDays,
-  monthTitle,
-  NAMES_SHOWN,
   pad,
   parseDay as parse,
   WEEKDAYS as WD,
   type DayEntry,
 } from '../days';
 
-const { icon, attrs, $, $$, on } = UI;
+const { icon, attrs, $, on } = UI;
 
 const TODAY = '2026-12-10';
-const short = (s: string) => {
-  const d = parse(s);
-  return `${d.getMonth() + 1}.${pad(d.getDate())}`;
-};
-const dayCount = (a: string, b: string) =>
-  Math.round(((parse(b) as any) - (parse(a) as any)) / 864e5) + 1;
 const events: Record<string, string> = {
   '2026-12-03': '구조 검토',
   '2026-12-14': '설계 회의',
@@ -41,30 +36,8 @@ const events: Record<string, string> = {
 
 /* ---------- the month grid (inline-calendar) ---------- */
 
-/* o: { month: 'YYYY-MM', value, from, to, dots } -> the inside of .ui-inline-calendar */
-const gridHTML = (o: Props) => {
-  const first = parse(o.month + '-01'),
-    y = first.getFullYear(),
-    m = first.getMonth();
-  const start = new Date(y, m, 1 - first.getDay());
-  const weeks = Math.ceil((first.getDay() + new Date(y, m + 1, 0).getDate()) / 7);
-  let days = '';
-  for (let i = 0; i < weeks * 7; i++) {
-    const d = new Date(start);
-    d.setDate(start.getDate() + i);
-    const s = iso(d),
-      out = d.getMonth() !== m;
-    const inRange = o.from && o.to && s >= o.from && s <= o.to;
-    const edge = o.from && s === o.from ? 'start' : o.to && s === o.to ? 'end' : '';
-    days += `<button type="button" class="ui-inline-calendar__day" data-date="${s}"${out ? ' data-outside' : ''}${s === TODAY ? ' data-today aria-current="date"' : ''}${inRange ? ' data-in' : ''}${edge ? ` data-edge="${edge}"` : ''}${o.dots && events[s] ? ` data-dot title="${events[s]}"` : ''} aria-pressed="${s === o.value || !!edge}" aria-label="${long(s)}${events[s] && o.dots ? ', ' + events[s] : ''}"><span>${d.getDate()}</span></button>`;
-  }
-  return `<div class="ui-inline-calendar__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 달">${icon('chevron-left')}</button><b class="ui-inline-calendar__title">${y}년 ${m + 1}월</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 달">${icon('chevron-right')}</button></div>
-      <div class="ui-inline-calendar__grid" role="group" aria-label="${y}년 ${m + 1}월">${WD.map((w) => `<span class="ui-inline-calendar__wd" aria-hidden="true">${w}</span>`).join('')}${days}</div>`;
-};
 const calendar = (o: Props, more = '') =>
-  `<div class="ui-inline-calendar" data-ui="calendar" data-month="${o.month}"${o.value ? ` data-value="${o.value}"` : ''}${o.mode ? ` data-mode="${o.mode}"` : ''}${o.from ? ` data-from="${o.from}"` : ''}${o.to ? ` data-to="${o.to}"` : ''}${o.dots ? ' data-dots' : ''}${more}>${gridHTML(o)}</div>`;
-
-/* ---------- the other parts ---------- */
+  `<div class="ui-inline-calendar" data-ui="calendar" data-month="${o.month}"${o.value ? ` data-value="${o.value}"` : ''}${o.mode ? ` data-mode="${o.mode}"` : ''}${o.from ? ` data-from="${o.from}"` : ''}${o.to ? ` data-to="${o.to}"` : ''}${o.dots ? ' data-dots' : ''}${more}>${gridHTML({ ...o, month: o.month, today: TODAY, events })}</div>`;
 
 /* ---------- the month of a schedule (month-view) ---------- */
 
@@ -80,33 +53,8 @@ const work: Record<string, DayEntry> = {
   '2026-12-29': { due: 1 },
   '2027-01-07': { names: ['모형 반입'] },
 };
-const countMark = (kind: 'late' | 'due', n?: number) =>
-  n
-    ? `<span class="ui-month-view__count" data-kind="${kind}">${icon(kind === 'late' ? 'alert' : 'clock')}<span class="ui-month-view__word">${kind === 'late' ? '지연' : '마감'}</span>${n}</span>`
-    : '';
-const viewDay = (s: string, month: string, value: string | undefined, stop: string | undefined) => {
-  const e = work[s] ?? {},
-    names = e.names ?? [],
-    more = names.length - NAMES_SHOWN;
-  return `<button type="button" class="ui-month-view__day" data-date="${s}"${s.slice(0, 7) !== month ? ' data-outside' : ''}${s === TODAY ? ' data-today aria-current="date"' : ''} aria-pressed="${s === value}" tabindex="${s === stop ? 0 : -1}" aria-label="${dayWords(s, e, { today: TODAY })}"><span class="ui-month-view__date">${parse(s).getDate()}</span>${
-    names.length
-      ? `<span class="ui-month-view__names">${names
-          .slice(0, NAMES_SHOWN)
-          .map((n) => `<span class="ui-month-view__name">${n}</span>`)
-          .join('')}</span>`
-      : ''
-  }${e.late || e.due || more > 0 ? `<span class="ui-month-view__counts">${more > 0 ? `<span class="ui-month-view__more">+${more}</span>` : ''}${countMark('late', e.late)}${countMark('due', e.due)}</span>` : ''}</button>`;
-};
-const viewInner = (month: string, value?: string) => {
-  const days = monthDays(month);
-  /* the one day in the tab order: the chosen one, else today, else the first of the month, whichever is shown */
-  const stop = [value, TODAY, `${month}-01`].find((s) => s && days.includes(s));
-  const step = (n: number, glyph: string, label: string) =>
-    UI.button({ size: 's', icon: 'only', glyph, label, more: `data-step="${n}"` });
-  return `<div class="ui-month-view__head"><h2 class="ui-month-view__title" aria-live="polite">${monthTitle(month)}</h2><div class="ui-month-view__steps">${UI.button({ size: 's', label: '오늘', more: 'data-now' })}${step(-1, 'chevron-left', '이전 달')}${step(1, 'chevron-right', '다음 달')}</div></div><div class="ui-month-view__weekdays" aria-hidden="true">${WD.map((w) => `<span>${w}</span>`).join('')}</div><div class="ui-month-view__grid" role="group" aria-label="${monthTitle(month)}">${days.map((s) => viewDay(s, month, value, stop)).join('')}</div>`;
-};
 const monthView = (p: Props, month = '2026-12', value = '2026-12-14') =>
-  `<div ${attrs('month-view', p)} data-ui="month-view" data-month="${month}" data-value="${value}">${viewInner(month, value)}</div>`;
+  `<div ${attrs('month-view', p)} data-ui="month-view" data-month="${month}" data-value="${value}">${viewInner({ month, value, today: TODAY, days: work })}</div>`;
 
 const dateField = (p: Props, value = '2026-12-14') => {
   const d = parse(value),
@@ -191,20 +139,7 @@ const presetChips = (p: Props, picked = 'week') =>
   `<div ${attrs('date-presets', p)} role="radiogroup" aria-label="빠른 기간" data-ui="radios">${presets.map(([v, t]) => `<button type="button" role="radio" class="ui-chip" data-value="${v}" aria-checked="${v === picked}" tabindex="${v === picked ? 0 : -1}">${t}</button>`).join('')}</div>`;
 
 const weekStrip = (p: Props, start = '2026-12-06', value = TODAY) =>
-  `<div ${attrs('week-strip', p)} data-ui="week-strip" data-start="${start}" data-value="${value}">${weekInner(start, value)}</div>`;
-function weekInner(start: string, value: string) {
-  const d0 = parse(start);
-  return `<button type="button" class="ui-inline-calendar__step" data-step="-7" aria-label="지난 주">${icon('chevron-left')}</button><div class="ui-week-strip__days">${Array.from(
-    { length: 7 },
-    (_, i) => {
-      const s = addDays(start, i),
-        d = parse(s);
-      return `<button type="button" class="ui-week-strip__day" data-date="${s}" aria-pressed="${s === value}"${s === TODAY ? ' data-today aria-current="date"' : ''}${events[s] ? ' data-dot' : ''} aria-label="${long(s)}"><small>${WD[d.getDay()]}</small><span>${d.getDate()}</span></button>`;
-    },
-  ).join(
-    '',
-  )}</div><button type="button" class="ui-inline-calendar__step" data-step="7" aria-label="다음 주">${icon('chevron-right')}</button>`;
-}
+  `<div ${attrs('week-strip', p)} data-ui="week-strip" data-start="${start}" data-value="${value}">${weekInner(start, value, { today: TODAY, events })}</div>`;
 
 export const date: Topic = {
   id: 'date',
@@ -531,378 +466,14 @@ function agenda(s: string) {
 
 /* ---------- behaviour ---------- */
 
-/* calendar: steps months and picks a day (data-mode="range": the first press starts, the second ends) */
-UI.part('calendar', (el) => {
-  const draw = () => {
-    el.innerHTML = gridHTML({
-      month: el.dataset.month,
-      value: el.dataset.value,
-      from: el.dataset.from,
-      to: el.dataset.to,
-      dots: 'dots' in el.dataset,
-    });
-  };
-  on(el, 'click', (e) => {
-    const step = e.target.closest('[data-step]');
-    if (step) {
-      const d = parse(el.dataset.month + '-01');
-      d.setMonth(d.getMonth() + +step.dataset.step);
-      el.dataset.month = iso(d).slice(0, 7);
-      draw();
-      $(`[data-step="${step.dataset.step}"]`, el).focus();
-      return;
-    }
-    const day = e.target.closest('[data-date]');
-    if (!day) return;
-    const s = day.dataset.date;
-    if (el.dataset.mode === 'range') {
-      if (!el.dataset.from || el.dataset.to) {
-        el.dataset.from = s;
-        delete el.dataset.to;
-      } else if (s < el.dataset.from) {
-        el.dataset.to = el.dataset.from;
-        el.dataset.from = s;
-      } else el.dataset.to = s;
-    } else el.dataset.value = s;
-    if (s.slice(0, 7) !== el.dataset.month) el.dataset.month = s.slice(0, 7);
-    draw();
-    const again = $(`[data-date="${s}"]`, el);
-    if (again) again.focus();
-    el.dispatchEvent(
-      new CustomEvent('ui-date', {
-        bubbles: true,
-        detail: { value: el.dataset.value, from: el.dataset.from, to: el.dataset.to },
-      }),
-    );
-  });
-  on(el, 'keydown', (e) => {
-    const day = e.target.closest('[data-date]'),
-      k = ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 } as Record<string, number>)[
-        e.key
-      ];
-    if (!day || !k) return;
-    e.preventDefault();
-    const s = addDays(day.dataset.date, k);
-    if (s.slice(0, 7) !== el.dataset.month) {
-      el.dataset.month = s.slice(0, 7);
-      draw();
-    }
-    const t = $(`[data-date="${s}"]`, el);
-    if (t) t.focus();
-  });
-});
-
-/* month-view: the steps and 오늘 turn the month, a press chooses a day, the keys move among the days */
-UI.part('month-view', (el) => {
-  const draw = (focus?: string) => {
-    el.innerHTML = viewInner(el.dataset.month!, el.dataset.value);
-    const day = focus && $(`[data-date="${focus}"]`, el);
-    if (!day) return;
-    $('[data-date][tabindex="0"]', el).tabIndex = -1;
-    day.tabIndex = 0;
-    day.focus();
-  };
-  const choose = (s: string) => {
-    el.dataset.value = s;
-    el.dataset.month = s.slice(0, 7);
-    draw(s);
-    el.dispatchEvent(new CustomEvent('ui-date', { bubbles: true, detail: { value: s } }));
-  };
-  on(el, 'click', (e) => {
-    const step = e.target.closest('[data-step]'),
-      day = e.target.closest('[data-date]');
-    if (step) {
-      el.dataset.month = addMonths(el.dataset.month!, +step.dataset.step);
-      draw();
-      $(`[data-step="${step.dataset.step}"]`, el).focus();
-    } else if (e.target.closest('[data-now]')) choose(TODAY);
-    else if (day) choose(day.dataset.date);
-  });
-  on(el, 'keydown', (e) => {
-    const day = e.target.closest('[data-date]'),
-      to = day && dayKey(day.dataset.date, e.key);
-    if (!to) return;
-    e.preventDefault();
-    el.dataset.month = to.slice(0, 7);
-    draw(to);
-  });
-});
-
-/* date-pop: a popover panel stays under the button that opens it */
-const popover = (el: El, onOpen: (panel: HTMLElement) => void) => {
-  const button = $('[popovertarget]', el),
-    panel = button && document.getElementById(button.getAttribute('popovertarget')!);
-  if (!panel) return null;
-  let beside: Beside | undefined;
-  on(panel, 'toggle', (e) => {
-    const open = e.newState === 'open';
-    button.setAttribute('aria-expanded', String(open));
-    beside?.end();
-    if (open) {
-      beside = besideOpener(button, panel);
-      if (onOpen) onOpen(panel);
-    }
-  });
-  addEventListener('resize', () => {
-    if (panel.matches(':popover-open')) beside?.place();
-  });
-  return {
-    button,
-    panel,
-    close: () => {
-      panel.hidePopover();
-      button.focus();
-    },
-  };
-};
-
-UI.part('date-picker', (el) => {
-  const pop = popover(el, (panel) => {
-    const d = $('[aria-pressed="true"]', panel) || $('[data-today]', panel);
-    if (d) d.focus();
-  });
-  if (!pop) return;
-  on(pop.panel, 'ui-date', (e) => {
-    $('.ui-date-picker__value', el).textContent = long(e.detail.value);
-    pop.close();
-  });
-});
-
-UI.part('date-range-picker', (el) => {
-  const pop = popover(el, (panel) => {
-    const d = $('[data-edge="start"]', panel) || $('[data-today]', panel);
-    if (d) d.focus();
-  });
-  if (!pop) return;
-  const note = $('.ui-date-range-picker__note', pop.panel);
-  on(pop.panel, 'ui-date', (e) => {
-    const { from, to } = e.detail;
-    if (!to) {
-      note.textContent = `${short(from)} 부터, 끝날을 고르세요`;
-      return;
-    }
-    note.textContent = `${short(from)} – ${short(to)} · ${dayCount(from, to)}일`;
-    $('.ui-date-range-picker__value', el).innerHTML =
-      `<b>${short(from)}</b><i>–</i><b>${short(to)}</b><em>${dayCount(from, to)}일</em>`;
-    setTimeout(pop.close, 300);
-  });
-});
-
-/* date-field: three number boxes; arrows step a box, two digits move on, the weekday follows */
-UI.part('date-field', (el) => {
-  const [y, m, d] = $$('input', el) as [El, El, El],
-    box = $('.ui-date-field__box', el),
-    wd = $('.ui-date-field__wd', el),
-    help = $('.ui-help', el);
-  const hint = help.innerHTML;
-  const check = () => {
-    const Y = +y.value,
-      M = +m.value,
-      D = +d.value,
-      dt = new Date(Y, M - 1, D);
-    const ok =
-      y.value.length === 4 &&
-      M >= 1 &&
-      M <= 12 &&
-      D >= 1 &&
-      dt.getMonth() === M - 1 &&
-      dt.getDate() === D;
-    /* wrong only once every box is full: a year being retyped is not an error yet */
-    const wrong = !ok && y.value.length === 4 && !!(m.value && d.value);
-    [box, y, m, d].forEach((x) => x.setAttribute('aria-invalid', String(wrong)));
-    wd.textContent = ok ? `(${WD[dt.getDay()]})` : '';
-    if (!wrong) {
-      help.removeAttribute('data-tone');
-      help.innerHTML = hint;
-    } else {
-      help.dataset.tone = 'error';
-      help.innerHTML =
-        icon('alert', 's') +
-        (M < 1 || M > 12 ? '월은 1부터 12까지입니다' : `${M}월에는 ${D}일이 없습니다`);
-    }
-  };
-  const lim: Record<string, [number, number]> = { y: [1900, 2100], m: [1, 12], d: [1, 31] };
-  [y, m, d].forEach((inp, i, all) => {
-    on(inp, 'keydown', (e) => {
-      const k = ({ ArrowUp: 1, ArrowDown: -1 } as Record<string, number>)[e.key];
-      if (k) {
-        e.preventDefault();
-        const [lo, hi] = lim[inp.dataset.seg!]!;
-        let v = (+inp.value || 0) + k;
-        if (v > hi) v = lo;
-        if (v < lo) v = hi;
-        inp.value = inp.dataset.seg === 'y' ? String(v) : pad(v);
-        check();
-      }
-      if (e.key === 'ArrowRight' && inp.selectionStart === inp.value.length && all[i + 1]) {
-        e.preventDefault();
-        all[i + 1]!.focus();
-        all[i + 1]!.select();
-      }
-      if (e.key === 'ArrowLeft' && inp.selectionStart === 0 && all[i - 1]) {
-        e.preventDefault();
-        all[i - 1]!.focus();
-        all[i - 1]!.select();
-      }
-      if (e.key === 'Backspace' && !inp.value && all[i - 1]) {
-        e.preventDefault();
-        all[i - 1]!.focus();
-      }
-    });
-    on(inp, 'input', (e) => {
-      inp.value = inp.value.replace(/\D/g, '');
-      /* a full box takes no digit, and Safari alone still says input, with '': the next box is not to get the rest */
-      if (e.data !== '' && inp.value.length >= +inp.maxLength && all[i + 1]) {
-        all[i + 1]!.focus();
-        all[i + 1]!.select();
-      }
-      check();
-    });
-    let pressed = false,
-      keep = false,
-      mouse = false;
-    on(inp, 'focus', () => {
-      inp.select();
-      /* a dialog that opens on it: Safari puts the caret at the start after this */
-      queueMicrotask(() => inp.selectionEnd || inp.select());
-    });
-    /* the press that brings the focus keeps all of the box selected; so does the first one on a box that had it already:
-       a tap, as in Chrome, and a mouse while all of it is selected. The next places the caret */
-    on(inp, 'pointerdown', (e) => {
-      const all = inp.selectionEnd - inp.selectionStart === inp.value.length;
-      keep = !inp.matches(':focus') || (!pressed && (e.pointerType === 'touch' || all));
-      pressed = true;
-      mouse = e.pointerType === 'mouse';
-    });
-    /* a mouse that moves as it presses would select a part or drag the text away, and the end of a press puts the caret
-       where it was: Safari's after a finger, every browser's where a press before had put one */
-    on(inp, 'mousedown', (e) => {
-      if (!keep || !mouse) return;
-      e.preventDefault();
-      inp.focus({ preventScroll: true });
-    });
-    on(inp, 'mouseup', (e) => keep && e.preventDefault());
-    on(inp, 'dragstart', (e) => e.preventDefault()); // digits dragged into the next box: a wrong date
-    on(inp, 'blur', () => {
-      pressed = false;
-      if (inp.dataset.seg !== 'y' && inp.value.length === 1) {
-        inp.value = pad(inp.value);
-        check();
-      }
-    });
-  });
-  on(box, 'click', (e) => {
-    if (e.target === box && !box.matches(':focus-within')) y.focus(); // not a press that began in a box of it
-  });
-});
-
-/* month-picker: steps years and picks a month */
-UI.part('month-picker', (el) => {
-  on(el, 'click', (e) => {
-    const step = e.target.closest('[data-step]');
-    if (step) {
-      const y = +el.dataset.year! + +step.dataset.step;
-      el.dataset.year = y as any;
-      $('.ui-month-picker__head b', el).textContent = y as any;
-      $$('[data-month]', el).forEach((b, i) => {
-        const v = `${y}-${pad(i + 1)}`;
-        b.dataset.month = v;
-        b.setAttribute('aria-pressed', String(v === el.dataset.value));
-        b.toggleAttribute('data-now', v === TODAY.slice(0, 7));
-      });
-      return;
-    }
-    const b = e.target.closest('[data-month]');
-    if (!b) return;
-    el.dataset.value = b.dataset.month;
-    $$('[data-month]', el).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-  });
-});
-
-/* time-picker: a listbox of times in a popover */
-UI.part('time-picker', (el) => {
-  const pop = popover(el, (panel) => {
-    const o = $('[aria-selected="true"]', panel) || $('[role=option]', panel);
-    o.scrollIntoView({ block: 'center' });
-    o.focus();
-  });
-  if (!pop) return;
-  const pick = (o: El) => {
-    $$('[role=option]', pop.panel).forEach((x) => x.setAttribute('aria-selected', String(x === o)));
-    $('.ui-time-picker__value', el).textContent = o.dataset.time!;
-    pop.close();
-  };
-  on(pop.panel, 'click', (e) => {
-    const o = e.target.closest('[role=option]');
-    if (o) pick(o);
-  });
-  on(pop.panel, 'keydown', (e) => {
-    UI.rove(pop.panel, '[role=option]', e);
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      const o = document.activeElement!.closest('[role=option]') as El | null;
-      if (o) pick(o);
-    }
-  });
-});
-
-/* wheel-picker: each column scrolls and snaps; the option in the band is the value */
-UI.part('wheel-picker', (el) => {
-  const out = el.parentElement && $('[data-wheel-out]', el.parentElement);
-  const cols = $$('.ui-wheel-picker__col', el);
-  const value = (c: El) => $('[aria-selected="true"]', c).textContent;
-  const say = () => {
-    if (out) out.textContent = `${value(cols[0]!)} ${value(cols[1]!)}:${value(cols[2]!)}`;
-  };
-  cols.forEach((c) => {
-    const opts = $$('[role=option]', c);
-    const h = () => opts[0]!.offsetHeight;
-    const jump = (o: El, smooth: boolean) =>
-      c.scrollTo({ top: o.offsetTop - opts[0]!.offsetTop, behavior: smooth ? 'smooth' : 'auto' });
-    let t = 0;
-    on(c, 'scroll', () => {
-      const i = Math.max(0, Math.min(opts.length - 1, Math.round(c.scrollTop / h())));
-      opts.forEach((o, j) => o.setAttribute('aria-selected', String(j === i)));
-      clearTimeout(t);
-      t = window.setTimeout(say, 60);
-    });
-    on(c, 'click', (e) => {
-      const o = e.target.closest('[role=option]');
-      if (o) jump(o, true);
-    });
-    on(c, 'keydown', (e) => {
-      const k = ({ ArrowUp: -1, ArrowDown: 1 } as Record<string, number>)[e.key];
-      if (!k) return;
-      e.preventDefault();
-      const i = opts.findIndex((o) => o.getAttribute('aria-selected') === 'true');
-      jump(opts[Math.max(0, Math.min(opts.length - 1, i + k))]!, true);
-    });
-    /* drag with the pointer, as a finger would */
-    let y0: number | null = null,
-      s0 = 0;
-    on(c, 'pointerdown', (e) => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      y0 = e.clientY;
-      s0 = c.scrollTop;
-      c.dataset.drag = '';
-    });
-    on(c, 'pointermove', (e) => {
-      if (y0 === null) return;
-      if (Math.abs(e.clientY - y0) > 3 && !c.hasPointerCapture(e.pointerId))
-        c.setPointerCapture(e.pointerId);
-      c.scrollTop = s0 - (e.clientY - y0);
-    });
-    const end = () => {
-      if (y0 === null) return;
-      y0 = null;
-      delete c.dataset.drag;
-      jump(opts[Math.round(c.scrollTop / h())]!, true);
-    };
-    on(c, 'pointerup', end);
-    on(c, 'pointercancel', end);
-    requestAnimationFrame(() => jump($('[aria-selected="true"]', c), false));
-  });
-});
+UI.part('calendar', (el) => wireInlineCalendar(el, { today: TODAY, events }));
+UI.part('month-view', (el) => wireMonthView(el, { today: TODAY, days: work }));
+UI.part('date-picker', wireDatePicker);
+UI.part('date-range-picker', wireDateRangePicker);
+UI.part('date-field', wireDateField);
+UI.part('month-picker', (el) => wireMonthPicker(el, { now: TODAY.slice(0, 7) }));
+UI.part('time-picker', wireTimePicker);
+UI.part('wheel-picker', wireWheelPicker);
 
 /* date-presets-demo (sample): a preset writes its dates under the chips */
 UI.part('date-presets-demo', (el) => {
@@ -915,25 +486,7 @@ UI.part('date-presets-demo', (el) => {
   });
 });
 
-/* week-strip: steps a week and picks a day */
-UI.part('week-strip', (el) => {
-  on(el, 'click', (e) => {
-    const step = e.target.closest('[data-step]');
-    if (step) {
-      el.dataset.start = addDays(el.dataset.start!, +step.dataset.step);
-      el.innerHTML = weekInner(el.dataset.start!, el.dataset.value!);
-      $(`[data-step="${step.dataset.step}"]`, el).focus();
-      return;
-    }
-    const day = e.target.closest('[data-date]');
-    if (!day) return;
-    el.dataset.value = day.dataset.date;
-    $$('[data-date]', el).forEach((x) => x.setAttribute('aria-pressed', String(x === day)));
-    el.dispatchEvent(
-      new CustomEvent('ui-date', { bubbles: true, detail: { value: day.dataset.date } }),
-    );
-  });
-});
+UI.part('week-strip', (el) => wireWeekStrip(el, { today: TODAY, events }));
 
 /* week-agenda, calendar-agenda (samples): the line under the days shows the picked day's plan */
 const agendaPart = (el: El) =>

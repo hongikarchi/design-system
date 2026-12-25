@@ -1,14 +1,14 @@
 /* Topic: 입력 폼 (Form). Registry and behaviour; the look is in form.css. A model topic. */
 import { UI, type Topic, type El, type Props } from '../ui';
 import { wireCheckbox } from '../behaviours/form/checkbox';
+import { wireColorPicker } from '../behaviours/form/color-picker';
 import { wireFileUpload } from '../behaviours/form/file-upload';
 import { wireNumberField } from '../behaviours/form/number-field';
 import { wireNumberStepper } from '../behaviours/form/number-stepper';
 import { wireSlider } from '../behaviours/form/slider';
-import { pressFocus } from '../press-focus';
 import { wireSelect } from '../select';
 
-const { icon, attrs, esc, $, $$, on } = UI;
+const { icon, attrs, $, $$, on } = UI;
 const off = (p: Props) => (p.state === 'disabled' ? ' disabled' : '');
 
 const sizes = ['A3 가로', 'A3 세로', 'A1 가로', 'A1 세로', 'A0 가로'];
@@ -612,70 +612,7 @@ UI.part('number-field', wireNumberField);
 
 UI.part('file-upload', wireFileUpload);
 
-/* color-picker: the swatch opens the panel; the plane and the hue write a hex literal, a project colour writes
-   var(--name), and what is typed is shown on the swatch as it is. */
-UI.part('color-picker', (el) => {
-  const btn = $('.ui-color-picker__swatch', el),
-    panel = $('.ui-color-picker__panel', el),
-    input = $('.ui-color-picker__value', el),
-    chip = $('.ui-value-swatch', btn),
-    plane = $('.ui-color-picker__plane', el),
-    thumb = $('.ui-color-picker__thumb', el),
-    hue = $('.ui-color-picker__hue', el);
-  if (panel.hasAttribute('data-static')) return;
-  const f = UI.float(btn, panel);
-  on(panel, 'click', pressFocus);
-  const show = (v: string) => {
-    input.value = v;
-    chip.style.setProperty('--_v', v);
-  };
-  /* hsv to hex: the plane's x is saturation, its y the brightness turned over */
-  const hex = (h: number, s: number, v: number) => {
-    const k = (n: number) => (n + h / 60) % 6;
-    const c = (n: number) => v - v * s * Math.max(0, Math.min(k(n), 4 - k(n), 1));
-    return (
-      '#' +
-      [5, 3, 1]
-        .map((n) =>
-          Math.round(c(n) * 255)
-            .toString(16)
-            .padStart(2, '0'),
-        )
-        .join('')
-        .toUpperCase()
-    );
-  };
-  let s = 0.66,
-    v = 0.54;
-  const write = () => {
-    plane.style.backgroundColor = `hsl(${hue.value} 100% 50%)`;
-    thumb.style.left = s * 100 + '%';
-    thumb.style.top = (1 - v) * 100 + '%';
-    show(hex(+hue.value, s, v));
-  };
-  on(btn, 'click', f.toggle);
-  on(hue, 'input', write);
-  on(plane, 'pointerdown', (e) => {
-    const move = (ev: PointerEvent) => {
-      const r = plane.getBoundingClientRect();
-      s = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
-      v = 1 - Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height));
-      write();
-    };
-    plane.setPointerCapture(e.pointerId);
-    move(e);
-    on(plane, 'pointermove', move);
-    on(plane, 'pointerup', () => plane.removeEventListener('pointermove', move), { once: true });
-  });
-  on(panel, 'click', (e) => {
-    const o = e.target.closest('[role=option]');
-    if (!o) return;
-    $$('[role=option]', panel).forEach((x) => x.setAttribute('aria-selected', String(x === o)));
-    show(o.dataset.value);
-    f.close(true);
-  });
-  on(input, 'input', () => chip.style.setProperty('--_v', input.value));
-});
+UI.part('color-picker', wireColorPicker);
 
 /* view-switch (sample only): the segmented control changes how the strip below is drawn */
 UI.part('view-switch', (el) => {
