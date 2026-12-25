@@ -11,7 +11,7 @@ import {
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/feedback.css';
-import { pressTakesFocus, tabGoesRound } from '../../lib/ui/dialog-tab';
+import { remembersPress, tabGoesRound } from '../../lib/ui/dialog-tab';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
 const FOCUSABLE =
@@ -67,7 +67,7 @@ export function BottomSheet({
   useEffect(() => {
     if (!open || !box.current) return;
     const back = document.activeElement as HTMLElement | null;
-    pressTakesFocus(box.current);
+    remembersPress(box.current);
     enter(box.current);
     entered.current = true;
     return () => {

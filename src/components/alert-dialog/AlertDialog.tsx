@@ -8,7 +8,7 @@ import {
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/feedback.css';
-import { pressTakesFocus, tabGoesRound } from '../../lib/ui/dialog-tab';
+import { remembersPress, tabGoesRound } from '../../lib/ui/dialog-tab';
 import { cx, dataProps } from '../../lib/ui/react';
 
 const FOCUSABLE =
@@ -51,7 +51,7 @@ export function AlertDialog({
   useEffect(() => {
     if (!open || !box.current) return;
     const back = document.activeElement as HTMLElement | null;
-    pressTakesFocus(box.current);
+    remembersPress(box.current);
     (box.current.querySelector<HTMLElement>(FOCUSABLE) ?? box.current).focus();
     return () => back?.focus?.();
   }, [open]);

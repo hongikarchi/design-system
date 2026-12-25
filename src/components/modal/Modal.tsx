@@ -9,7 +9,7 @@ import {
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/feedback.css';
 import { Button } from '../button/Button';
-import { pressTakesFocus, tabGoesRound } from '../../lib/ui/dialog-tab';
+import { remembersPress, tabGoesRound } from '../../lib/ui/dialog-tab';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 
 const FOCUSABLE =
@@ -49,7 +49,7 @@ export function Modal({
   useEffect(() => {
     if (!open || !box.current) return;
     const back = document.activeElement as HTMLElement | null;
-    pressTakesFocus(box.current);
+    remembersPress(box.current);
     const first = [...box.current.querySelectorAll<HTMLElement>(FOCUSABLE)].find(
       (el) => !el.closest('.ui-modal__head'),
     );

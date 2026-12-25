@@ -11,7 +11,7 @@ import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/button-states.css';
 import '../../lib/ui/topics/content.css';
-import { pressTakesFocus, tabGoesRound } from '../../lib/ui/dialog-tab';
+import { remembersPress, tabGoesRound } from '../../lib/ui/dialog-tab';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { Button } from '../button/Button';
 
@@ -71,7 +71,7 @@ export function PhotoViewer({
   useEffect(() => {
     if (!open || !box.current) return;
     const back = document.activeElement as HTMLElement | null;
-    pressTakesFocus(box.current);
+    remembersPress(box.current);
     /* the close button is the last of the head's buttons */
     ((tools.current?.lastElementChild as HTMLElement | null) ?? box.current).focus();
     return () => back?.focus?.();

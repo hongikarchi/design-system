@@ -4,15 +4,25 @@
    no focus (the dialog around it does), and with the dialog focused Tab goes on from the place last pressed, which may
    be its end. In the other browsers none of this moves the focus elsewhere than it would go. No DOM at import. */
 
-/** Once per opened dialog: a control pressed with the mouse has the focus, so Tab goes on from it. */
-export function pressTakesFocus(box: HTMLElement) {
+/** The control last pressed in a dialog that has the focus itself. */
+const pressed = new WeakMap<Element, Element>();
+
+/** Once per opened dialog. The press itself moves no focus: a button that turns disabled or goes away would take the
+    focus and Escape with it, and a row half out of view would scroll. */
+export function remembersPress(box: HTMLElement) {
   let down: Event | undefined;
-  box.addEventListener('mousedown', (e) => (down = e));
-  // at the click, before React's handlers: the press of a label comes as one on its control
+  box.addEventListener('mousedown', (e) => {
+    down = e;
+    pressed.delete(box);
+  });
+  // at the click: the press of a label comes as one on its control
   box.addEventListener('click', (e) => {
-    const pressed = (e.target as Element).closest<HTMLElement>('a[href], button, input, select');
-    if (!e.isTrusted || down?.defaultPrevented || document.activeElement !== box) return;
-    pressed?.focus();
+    const control = (e.target as Element).closest('a[href], button, input, select');
+    if (!control || !e.isTrusted || down?.defaultPrevented) return;
+    if (document.activeElement === box) pressed.set(box, control);
+  });
+  box.addEventListener('focusin', (e) => {
+    if (e.target !== box) pressed.delete(box);
   });
 }
 
@@ -22,7 +32,9 @@ export function tabGoesRound(
   controls: HTMLElement[],
 ) {
   const box = e.currentTarget;
-  const at = controls.indexOf(document.activeElement as HTMLElement);
+  const now = document.activeElement;
+  // a pressed control that is disabled or gone by now is none of them: from the dialog's start
+  const at = controls.indexOf(((now === box && pressed.get(box)) || now) as HTMLElement);
   if (e.shiftKey ? at <= 0 : at === controls.length - 1) {
     e.preventDefault();
     controls.at(e.shiftKey ? -1 : 0)?.focus();
@@ -31,7 +43,12 @@ export function tabGoesRound(
   // only while this key is handled: Safari's Shift+Tab stays on a pressed button that keeps a tabindex
   const passed = controls.filter((el) => !el.hasAttribute('tabindex'));
   for (const el of passed) el.tabIndex = 0;
-  setTimeout(() => passed.forEach((el) => el.removeAttribute('tabindex')));
+  setTimeout(() => {
+    for (const el of passed)
+      if (el.getAttribute('tabindex') === '0') el.removeAttribute('tabindex');
+  });
+  if (now !== box) return;
+  controls[at]?.focus({ preventScroll: true });
   if (document.activeElement !== box) return;
   // the focus away and back: Tab goes on from the dialog's start, not from the place last pressed
   const head = box.firstElementChild as HTMLElement;
