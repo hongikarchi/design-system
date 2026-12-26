@@ -856,17 +856,25 @@
     grid-template-areas: 'bar' 'banner' 'start';
   }
 }
-/* the grey ground, after the forms: what stands on it reads the ground roles as the grey, as in the app frame */
+/* the grey ground, after the forms: what stands on it reads the ground roles as the grey, as in the app frame. Its
+   private names start with --_grey, there too: whatever is put in it inherits them, and another part's name would
+   change that part (tests/grey-ground.test.ts) */
 .ui-split-view[data-ground='recessed'] {
   --_grey: var(--color-recessed);
-  --_gap: var(--space-2);
-  --_corner: var(--radius-l);
+  --_grey-gap: var(--space-2);
+  --_grey-corner: var(--radius-l);
   background: var(--_grey);
 }
 .ui-split-view[data-ground='recessed']:has(> :is(.ui-split-view__bar, .ui-split-view__banner)) {
-  --_lid: 0px;
+  --_grey-top: 0px;
 }
-.ui-split-view[data-ground='recessed'] > * {
+.ui-split-view[data-ground='recessed']
+  > :is(
+    .ui-split-view__bar,
+    .ui-split-view__banner,
+    .ui-split-view__pane,
+    .ui-split-view__divider
+  ) {
   --color-ground: var(--_grey);
   --color-ground-2: var(--_grey);
   --color-hover: color-mix(in srgb, var(--color-press) 50%, var(--color-recessed));
@@ -883,9 +891,10 @@
   --color-ground: var(--color-surface);
   --color-ground-2: inherit;
   --color-hover: inherit;
-  margin: var(--_lid, var(--_gap)) var(--_gap) var(--_gap) var(--_beside, var(--_gap));
+  margin: var(--_grey-top, var(--_grey-gap)) var(--_grey-gap) var(--_grey-gap)
+    var(--_grey-left, var(--_grey-gap));
   overflow: hidden; /* what it holds is cut to its corners */
-  border-radius: var(--_corner);
+  border-radius: var(--_grey-corner);
   background: var(--color-surface);
 }
 /* no gap to the other pane */
@@ -938,8 +947,8 @@
 }
 /* the phone form, forced and auto: one pane, no gap and no corners; all of it is the sheet's colour where that is shown */
 .ui-split-view[data-ground='recessed'][data-form='phone'] {
-  --_gap: 0px;
-  --_corner: 0px;
+  --_grey-gap: 0px;
+  --_grey-corner: 0px;
 }
 .ui-split-view[data-ground='recessed'][data-form='phone']:is(
     [data-show='end']:not([data-sheet], [data-panes='one']),
@@ -950,8 +959,8 @@
 }
 @media (width < 64rem) {
   .ui-split-view[data-ground='recessed'][data-form='auto'] {
-    --_gap: 0px;
-    --_corner: 0px;
+    --_grey-gap: 0px;
+    --_grey-corner: 0px;
   }
   .ui-split-view[data-ground='recessed'][data-form='auto']:is(
       [data-show='end']:not([data-sheet], [data-panes='one']),
@@ -988,8 +997,8 @@
   border-radius: var(--radius-s);
 }
 .ui-split-view[data-static][data-ground='recessed']:not([data-form='phone']) {
-  --_gap: var(--space-1);
-  --_corner: var(--radius-s);
+  --_grey-gap: var(--space-1);
+  --_grey-corner: var(--radius-s);
 }
 .ui-split-view[data-static] :is(.ui-split-view__bar, .ui-split-view__head) {
   min-height: 1.75rem;

@@ -129,7 +129,9 @@ export interface GroupedListProps extends Omit<HTMLAttributes<HTMLDivElement>, '
       caller's), so it calls nothing and the current row moves only with `selected`. */
   onSelectedChange?: (id: string) => void;
   /** Called when a row's `check` is pressed, with the row's id and what is asked for: `true` to finish it, `false` to
-      take that back. The caller does it and gives the new `done` (and `waiting` until then). */
+      take that back. The caller does it and gives the new `done` (and `waiting` until then). Where the finished row then
+      leaves the list, the caller moves the focus, to the check of the next row or to the list: the pressed check is gone
+      with its row, and the focus would fall to the top of the page. */
   onCheck?: (id: string, done: boolean) => void;
 }
 

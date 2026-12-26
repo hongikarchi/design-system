@@ -320,6 +320,25 @@ svg:where([class^='ui-'], [class*=' ui-'], [class^='ui-'] *, [class*=' ui-'] *) 
   animation: none;
 }
 
+/* the grey ground (ground="recessed" of a frame, a split view, a list) writes three roles again for what stands on it.
+   What floats over it is not on it, a menu, a popover, a dialog: it has the values around the outermost of them */
+:where([class*='ui-'][data-ground='recessed']:not([data-ground='recessed'] *)):where(
+  [class^='ui-'],
+  [class*=' ui-'],
+  [class^='ui-'] *,
+  [class*=' ui-'] *
+) {
+  --_grey-off-ground: var(--color-ground);
+  --_grey-off-ground-2: var(--color-ground-2);
+  --_grey-off-hover: var(--color-hover);
+}
+:where([class*='ui-'][data-ground='recessed'])
+  :where(.ui-float, [popover], dialog, [role='dialog'], [role='alertdialog']) {
+  --color-ground: var(--_grey-off-ground);
+  --color-ground-2: var(--_grey-off-ground-2);
+  --color-hover: var(--_grey-off-hover);
+}
+
 /* option row: one line inside a floating surface (a menu item, a select option). The row under the pointer or the
    keys is the hover ground; the chosen one is the selected ground with a tick at its end, at the text weight. */
 .ui-opt {

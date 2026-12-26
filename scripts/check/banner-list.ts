@@ -381,6 +381,17 @@ for (const html of [false, true]) {
   await press('Tab', '__row, true, card, asked ', 'the row is the next stop');
   await press('Enter', '__row, false, no card, asked ', 'Enter on the row closes its card');
   await press('Space', '__row, true, card, asked ', 'Space opens it again');
+  if (html) {
+    // a page writes aria-controls on an open row only, and may take the card away and bring it itself
+    const row = "document.querySelector('.ui-grouped-list__row')";
+    await pg.evaluate(`${row}.removeAttribute('aria-controls')`);
+    await press('Enter', '__row, false, no card, asked ', 'without aria-controls it closes');
+    await press('Enter', '__row, true, card, asked ', 'and opens');
+    await pg.evaluate(`window.card = ${row}.parentElement.querySelector('.ui-grouped-list__card');
+      card.remove(); ${row}.setAttribute('aria-expanded', 'false')`);
+    await press('Enter', '__row, false, no card, asked ', 'without a card it is left to the page');
+    await pg.evaluate(`${row}.after(card); ${row}.setAttribute('aria-expanded', 'true')`);
+  }
   await press('Tab', 'a, true, card, asked ', 'what the card holds comes after its row');
   if (html)
     await pg.evaluate(

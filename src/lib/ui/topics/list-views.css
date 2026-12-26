@@ -1345,17 +1345,19 @@ button.ui-grouped-list__head:active {
   background: var(--color-selected);
 }
 /* on the grey ground: what stands on it reads the ground roles as the grey, and a hover ground that is seen on it, as in
-   the app frame */
-.ui-grouped-list[data-ground='recessed'] {
+   the app frame. The groups write them, not the list: what floats takes the values around it (ui.css) */
+.ui-grouped-list[data-ground='recessed'] > .ui-grouped-list__group {
   --color-ground: var(--color-recessed);
   --color-ground-2: var(--color-recessed);
   --color-hover: color-mix(in srgb, var(--color-press) 50%, var(--color-recessed));
 }
 :where(.ui-grouped-list[data-ground='recessed']) .ui-grouped-list__row[aria-current] {
+  --color-ground: var(--color-surface);
   background: var(--color-surface);
 }
 /* a row with a check or a card: the two press areas side by side, the card under both. The ground of the row's state is
-   the whole item's */
+   the whole item's: over the pointed at one the chosen or the opened, over all of them the pressed. So what is said of
+   the list stands in :where(), or it would outweigh the press */
 .ui-grouped-list__item {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -1368,12 +1370,12 @@ button.ui-grouped-list__head:active {
 .ui-grouped-list .ui-grouped-list__item > .ui-grouped-list__row {
   background: none;
 }
-.ui-grouped-list:not([data-row='plain'])
+.ui-grouped-list:where(:not([data-row='plain']))
   .ui-grouped-list__item:has(> .ui-grouped-list__row:hover:where(:active)) {
   background: var(--color-hover);
 }
 @media (hover: hover) {
-  .ui-grouped-list:not([data-row='plain'])
+  .ui-grouped-list:where(:not([data-row='plain']))
     .ui-grouped-list__item:has(> .ui-grouped-list__row:hover) {
     background: var(--color-hover);
   }
@@ -1384,10 +1386,11 @@ button.ui-grouped-list__head:active {
 .ui-grouped-list .ui-grouped-list__item:has(> .ui-grouped-list__row[aria-current]) {
   background: var(--color-selected);
 }
-.ui-grouped-list[data-ground='recessed']
+.ui-grouped-list:where([data-ground='recessed'])
   .ui-grouped-list__item:has(
     > :is(.ui-grouped-list__row[aria-current], .ui-grouped-list__card:not([hidden]))
   ) {
+  --color-ground: var(--color-surface);
   background: var(--color-surface);
 }
 /* the check: its button is as wide as the room before the row's words, its circle as large as a face of size s */
@@ -1415,6 +1418,13 @@ button.ui-grouped-list__head:active {
   color: var(--color-ink-2);
   opacity: 0;
 }
+.ui-grouped-list__check[aria-pressed='true']::before {
+  border-color: transparent;
+  background: var(--color-press);
+}
+.ui-grouped-list__check[aria-pressed='true'] > .ui-icon {
+  opacity: 1;
+}
 .ui-grouped-list__check:hover:where(:active)::before {
   border-color: var(--color-ink);
 }
@@ -1429,15 +1439,12 @@ button.ui-grouped-list__head:active {
     opacity: 1;
   }
 }
+/* pressed, it fills as when it is done; a done one empties */
 .ui-grouped-list__check:active::before {
   background: var(--color-press);
 }
-.ui-grouped-list__check[aria-pressed='true']::before {
-  border-color: transparent;
-  background: var(--color-press);
-}
-.ui-grouped-list__check[aria-pressed='true'] > .ui-icon {
-  opacity: 1;
+.ui-grouped-list__check[aria-pressed='true']:active::before {
+  background: var(--color-ground);
 }
 .ui-grouped-list__check[aria-busy='true'] {
   cursor: progress;
@@ -1454,7 +1461,10 @@ button.ui-grouped-list__head:active {
 .ui-grouped-list__check:focus-visible {
   outline-offset: -0.1875rem;
 }
-/* the words of every row stand on one line, whatever the row leads with */
+/* the words of every row stand on one line, whatever the row leads with: an icon has the room of the round check */
+.ui-grouped-list:has(.ui-grouped-list__check) .ui-grouped-list__row > .ui-icon:first-child {
+  margin-inline: 0.25rem;
+}
 .ui-grouped-list:has(.ui-grouped-list__check)
   .ui-grouped-list__row:has(> :is(.ui-grouped-list__text, .ui-grouped-list__title):first-child) {
   padding-left: calc(var(--space-3) + 1.5rem + 0.625rem);
@@ -1471,13 +1481,13 @@ button.ui-grouped-list__head:active {
   margin-block: var(--space-2);
   border-radius: var(--radius-m);
 }
-.ui-grouped-list:not([data-ground='recessed'])
+.ui-grouped-list:where(:not([data-ground='recessed']))
   .ui-grouped-list__item:has(> .ui-grouped-list__card:not([hidden])) {
+  --color-ground: var(--color-surface);
   background: var(--color-surface);
   box-shadow: inset 0 0 0 var(--line-hair) var(--color-line);
 }
 .ui-grouped-list__card {
-  --color-ground: var(--color-surface);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);

@@ -312,8 +312,10 @@ const groupCard = '<p>계단 폭을 1.2m로 넓혔습니다. 기둥 위치는 �
    drawn decides them, and no rule reads them. ground=recessed is drawn with its first row chosen, the small sheet.
    has-check: a round check before each row, a button of its own beside the row's; both stand in __item. It says ui-check
    with { done } and changes nothing itself: the page writes aria-busy and aria-disabled while it waits, and
-   aria-pressed when it is done, as the second row is drawn. has-date: a quiet date at the right edge. has-card: the
-   first row is opened, with what it holds under it; its button folds the card. These three are written only when true,
+   aria-pressed when it is done, as the second row is drawn. A page that takes the finished row out of the list moves the
+   focus, to the check of the next row or to the list, or it falls to the top of the page. has-date: a quiet date at the right edge. has-card: the
+   first row is opened, with what it holds under it; its button folds the card. A row that is closed says
+   aria-expanded="false", with the card hidden beside it or, where the page brings it, none. These three are written only when true,
    so a list drawn before them keeps its markup. */
 const groupedList = (
   p: Props,

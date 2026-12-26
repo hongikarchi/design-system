@@ -12782,11 +12782,13 @@
 				}));
 				return;
 			}
-			const row = e.target.closest(".ui-grouped-list__row[aria-controls]");
+			const row = e.target.closest(".ui-grouped-list__row[aria-expanded]");
 			if (row) {
+				const card = row.parentElement.querySelector(":scope > .ui-grouped-list__card");
+				if (!card) return;
 				const open = row.getAttribute("aria-expanded") !== "true";
 				row.setAttribute("aria-expanded", String(open));
-				row.parentElement.querySelector(".ui-grouped-list__card").hidden = !open;
+				card.hidden = !open;
 				return;
 			}
 			const h = e.target.closest("button.ui-grouped-list__head");

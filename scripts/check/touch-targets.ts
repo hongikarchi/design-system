@@ -125,8 +125,8 @@ const WAITING: Record<string, 'touching' | 'field' | 'covered'> = {
   'product-tour|button.ui-button': 'covered',
 };
 
-/** How many whole areas are measured: 5 back buttons, 6 kebabs (2 of its own sample), 44 task boxes (2 of its own). */
-const WHOLE = 5 + 6 + 44;
+/** How many whole areas are measured: 5 back buttons, 10 kebabs (2 of its own sample), 47 task boxes (2 of its own). */
+const WHOLE = 5 + 10 + 47;
 
 interface Found {
   id: string;
@@ -243,7 +243,7 @@ const MEASURE = `(w) => {
   const nav = [...UI.items.values()].find((it) => it.id === 'back-navigation');
   const back = (type) => nav.render({ type, state: 'default' });
   const beside = (label) => UI.button({ variant: 'ghost', size: 's', label });
-  const inScreen = (inner) => '<div class="ui-app-frame" data-form="phone" data-aside="none" data-rail="false" style="height:16rem"><main class="ui-app-frame__screen"><header class="ui-sticky-header">' + inner + '</header>' + beside('아래') + '</main></div>';
+  const inScreen = (inner, ground = '') => '<div class="ui-app-frame" data-form="phone" data-aside="none" data-rail="false"' + ground + ' style="height:16rem"><main class="ui-app-frame__screen"><header class="ui-sticky-header">' + inner + '</header>' + beside('아래') + '</main></div>';
   const backs = {
     alone: back('arrow'),
     'between two buttons': '<div style="display:flex;gap:var(--space-2)">' + beside('앞') + back('arrow') + beside('뒤') + '</div>',
@@ -273,6 +273,27 @@ const MEASURE = `(w) => {
       host.append(box);
     }
   }
+  // on the grey ground, in a frame and in a split view with a bar: buttons of every size, a banner's action, a kebab
+  const GREY = ' data-ground="recessed" data-sheet="none"';
+  const banner = [...UI.items.values()].find((it) => it.id === 'banner').render({ type: 'info', 'has-action': 'true' });
+  const plainOnes = '<div style="display:flex;gap:var(--space-5);padding:var(--space-4) 0">' + ['m', 's'].map((size) => UI.button({ variant: 'ghost', size, label: '저장' }) + UI.button({ variant: 'ghost', size, icon: 'only', glyph: 'bookmark', label: '담기' })).join('') + '</div>';
+  const greyPane = (inner) => '<div class="ui-split-view" data-form="phone" data-show="start"' + GREY + ' style="height:20rem"><header class="ui-split-view__bar"><b class="ui-split-view__heading">제목</b></header><section class="ui-split-view__pane" data-side="start"><div class="ui-split-view__body">' + inner + '</div></section></div>';
+  const menus2 = ['m', 's'].map((size) => kebab.render({ size, state: 'default' }));
+  for (const [id, place, html] of [
+    ['button', 'on the grey, in a frame', inScreen('<b class="ui-sticky-header__title">제목</b>', GREY).replace('</main>', plainOnes + '</main>')],
+    ['button', 'on the grey, in a split view', greyPane(plainOnes)],
+    ['banner', 'on the grey, in a frame', inScreen('<b class="ui-sticky-header__title">제목</b>', GREY).replace('</main>', banner + '</main>')],
+    ['banner', 'on the grey, in a split view', greyPane(banner)],
+    ...menus2.map((menu, i) => ['kebab', "on the grey, in a screen's header, " + 'ms'[i], inScreen('<b class="ui-sticky-header__title">제목</b>' + beside('저장') + menu, GREY)]),
+    ...menus2.map((menu, i) => ['kebab', 'on the grey, between two buttons, ' + 'ms'[i], greyPane('<div style="display:flex;gap:var(--space-2);padding:var(--space-4) 0">' + beside('목록') + menu + beside('저장') + '</div>')]),
+  ]) {
+    const box = document.createElement('section');
+    box.dataset.id = id;
+    box.dataset.extra = place;
+    box.style.cssText = 'display:block;padding:1rem';
+    box.innerHTML = html;
+    host.append(box);
+  }
   // the tasks of a markdown text, as renderers write them: bare, in a label, in the paragraph of a loose list
   const link = '<a href="#">자료 폴더</a>';
   const TASKS = {
@@ -290,6 +311,15 @@ const MEASURE = `(w) => {
       item('사진 고르기') + item(link + '에서 고르기') + item('두 줄이 되도록 길게 쓴 할 일입니다. 둘째 줄에 고리가 있습니다: ' + link + ', ' + link) +
       item('도면 모으기', '<ul>' + item('평면도') + item('단면도') + '</ul>') + '<li>' + link + '</li>' + item('설명 쓰기') +
       '</ul><p>' + link + '</p></div>';
+    host.append(sec);
+  }
+  // a text whose page wrote the class alone: locked boxes stand as in a read-only one, open ones have the room
+  for (const [form, tasks, more] of [['read-only', ' data-tasks="read-only"', ' disabled'], ['unmarked, locked', '', ' disabled'], ['unmarked', '', '']]) {
+    const sec = document.createElement('section');
+    sec.dataset.id = 'markdown-view';
+    sec.dataset.extra = form;
+    sec.style.cssText = 'display:block;padding:1rem';
+    sec.innerHTML = '<div class="ui-markdown-view"' + tasks + '><ul>' + ['사진 고르기', '도면 모으기', '설명 쓰기'].map((t) => '<li><input type="checkbox"' + more + '> ' + t + '</li>').join('') + '</ul></div>';
     host.append(sec);
   }
   document.body.append(host);
@@ -411,11 +441,15 @@ const MEASURE = `(w) => {
     };
     // the area is the button's own; its icon is in the way of the points
     e.querySelectorAll('svg').forEach((icon) => (icon.style.pointerEvents = 'none'));
-    const { id, extra } = e.closest('section').dataset;
+    const { id, extra } = e.closest('section[data-id]').dataset; // a pane is a section too
     return [id + (extra ? ' (' + extra + ')' : ''), reach(-1, 0) + reach(1, 0), reach(0, -1) + reach(0, 1)];
   });
   // renderers write a task's box disabled, and the part enables it once the text is drawn: nothing may move then
-  const still = [...host.querySelectorAll('[data-id="markdown-view"][data-extra] .ui-markdown-view')].every((v) => {
+  const pitch = Object.fromEntries([...host.querySelectorAll('[data-extra="read-only"], [data-extra^="unmarked"]')].map((s) => {
+    const [a, b] = [...s.querySelectorAll('li')].map((li) => li.querySelector('input').getBoundingClientRect().top);
+    return [s.dataset.extra, b - a];
+  }));
+  const still = [...host.querySelectorAll('[data-id="markdown-view"][data-extra] .ui-markdown-view[data-tasks="checkable"]')].every((v) => {
     const { height } = v.getBoundingClientRect();
     v.querySelectorAll('input').forEach((box) => (box.disabled = true));
     return v.getBoundingClientRect().height === height;
@@ -462,7 +496,7 @@ const MEASURE = `(w) => {
     e.style.position = 'static';
     return [e.localName, kept, high()];
   });
-  return { half, out, high, rows, menus, areas, still, taken, inline };
+  return { half, out, high, rows, menus, areas, pitch, still, taken, inline };
 }`;
 
 const b = await launch();
@@ -483,6 +517,7 @@ const {
   rows,
   menus,
   areas,
+  pitch,
   still,
   taken,
   inline,
@@ -493,6 +528,7 @@ const {
   rows: [string, number][];
   menus: [string, number, number, boolean, boolean][];
   areas: [string, number, number][];
+  pitch: Record<string, number>;
   still: boolean;
   taken: [string, number, boolean, number][];
   inline: [string, number, number][];
@@ -561,6 +597,8 @@ for (const [place, w, h] of areas)
   if (Math.min(w, h) < 2 * (half + 2) - 0.25)
     thin.push(`${place} is pressed at ${w} x ${h}px, less than a finger`);
 if (!still) thin.push('markdown-view: the tasks move when their boxes are enabled');
+if (pitch['unmarked, locked'] !== pitch['read-only'] || !(pitch.unmarked! >= 2 * (half + 2)))
+  thin.push(`markdown-view without data-tasks: its tasks stand apart ${JSON.stringify(pitch)}`);
 for (const [what, most, own, far] of taken) {
   if (!own) thin.push(`${what}: another control takes the middle of one`);
   if (far > most) thin.push(`${what}: a tap ${far}px from its own box is still its own`);

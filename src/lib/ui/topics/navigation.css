@@ -36,7 +36,7 @@
   justify-content: center;
   gap: 0.1875rem;
   border-radius: var(--radius-s);
-  color: var(--_quiet, var(--color-ink-3));
+  color: var(--_grey-quiet, var(--color-ink-3));
   font-size: var(--type-small);
   font-weight: 500;
   line-height: 1.2;
@@ -1948,8 +1948,8 @@ dialog.ui-drawer[data-keyboard] {
 /* the grey ground */
 .ui-app-frame[data-ground='recessed'] {
   --_grey: var(--color-recessed);
-  --_gap: var(--space-2);
-  --_corner: var(--radius-l);
+  --_grey-gap: var(--space-2);
+  --_grey-corner: var(--radius-l);
   background: var(--_grey);
 }
 .ui-app-frame[data-ground='recessed']
@@ -1971,21 +1971,21 @@ dialog.ui-drawer[data-keyboard] {
 /* the gap over the sheet, and beside it at the left: none where a bar or a column stands there. A split view in the
    screen reads both for the pane that is its sheet */
 .ui-app-frame[data-ground='recessed'] > .ui-app-frame__screen {
-  --_lid: var(--_gap);
-  --_beside: var(--_gap);
+  --_grey-top: var(--_grey-gap);
+  --_grey-left: var(--_grey-gap);
 }
 .ui-app-frame[data-ground='recessed']:has(> .ui-app-frame__top) > .ui-app-frame__screen {
-  --_lid: 0px;
+  --_grey-top: 0px;
 }
 .ui-app-frame[data-ground='recessed']:has(> :is(.ui-app-frame__rail, .ui-app-frame__side))
   > .ui-app-frame__screen {
-  --_beside: 0px;
+  --_grey-left: 0px;
 }
 .ui-app-frame[data-ground='recessed']:not([data-sheet='none'])
   > .ui-app-frame__screen:not(:has(> .ui-split-view[data-ground='recessed'])) {
   --color-ground: var(--color-surface);
-  margin: var(--_lid) var(--_gap) var(--_gap) var(--_beside);
-  border-radius: var(--_corner);
+  margin: var(--_grey-top) var(--_grey-gap) var(--_grey-gap) var(--_grey-left);
+  border-radius: var(--_grey-corner);
   background: var(--color-surface);
 }
 /* the rows of a list on the grey screen, their words under the screen's title: a chosen one is a small sheet a step out
@@ -2008,7 +2008,7 @@ dialog.ui-drawer[data-keyboard] {
 }
 /* with no ground behind it the current place is told by its ink alone: the others step back for it */
 .ui-app-frame[data-ground='recessed'] > .ui-app-frame__tab-bar {
-  --_quiet: var(--color-ink-quiet);
+  --_grey-quiet: var(--color-ink-quiet);
 }
 .ui-app-frame[data-ground='recessed'] > .ui-app-frame__side .ui-side-nav__foot {
   border-top: 0;
@@ -2059,8 +2059,8 @@ dialog.ui-drawer[data-keyboard] {
 }
 /* the phone form, forced and auto: no gap, no corners; the window is the sheet where one is shown */
 .ui-app-frame[data-ground='recessed'][data-form='phone'] {
-  --_gap: 0px;
-  --_corner: 0px;
+  --_grey-gap: 0px;
+  --_grey-corner: 0px;
 }
 .ui-app-frame[data-ground='recessed'][data-form='phone']:not(
     [data-sheet='none'],
@@ -2078,8 +2078,8 @@ dialog.ui-drawer[data-keyboard] {
 }
 @media (width < 64rem) {
   .ui-app-frame[data-ground='recessed'][data-form='auto'] {
-    --_gap: 0px;
-    --_corner: 0px;
+    --_grey-gap: 0px;
+    --_grey-corner: 0px;
   }
   .ui-app-frame[data-ground='recessed'][data-form='auto']:not(
       [data-sheet='none'],
@@ -2139,8 +2139,8 @@ dialog.ui-drawer[data-keyboard] {
   font-size: var(--type-small);
 }
 .ui-app-frame[data-static][data-ground='recessed']:not([data-form='phone']) {
-  --_gap: var(--space-1);
-  --_corner: var(--radius-s);
+  --_grey-gap: var(--space-1);
+  --_grey-corner: var(--radius-s);
 }
 .ui-app-frame[data-static][data-form='phone'] {
   width: calc(var(--screen-phone) * var(--_k));
