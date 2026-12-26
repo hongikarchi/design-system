@@ -1,5 +1,5 @@
 /* copy.ts: copying a text to the clipboard, for every part that has a copy button (copy-link and the share sheet in
-   topics/share.ts, file-path in topics/content.ts and its React component). No DOM at import. */
+   behaviours/share/, file-path in behaviours/content/ and its React component). No DOM at import. */
 
 /** Copies a text: the clipboard API where the page may use it, else the old copy command (a page opened from disk).
     Its hidden field goes into the open dialog around `from`, or the last open dialog, since all outside a modal

@@ -3,7 +3,13 @@
    small piece of a screen and it works when pressed.
    Nothing here leaves the page: a "send" is a toast, a "download" makes no file.
    The address is always example.com; the QR pattern is a drawn sample and does not scan. */
-import { UI, type Topic, type El, type Props } from '../ui';
+import { UI, type Topic, type Props } from '../ui';
+import { wireAccessLevel } from '../behaviours/share/access-level';
+import { wireCollaboratorAvatars } from '../behaviours/share/collaborator-avatars';
+import { wireCopyLink } from '../behaviours/share/copy-link';
+import { wireEmbedCode } from '../behaviours/share/embed-code';
+import { mailChip, wireInviteField } from '../behaviours/share/invite-field';
+import { wireShareSheet } from '../behaviours/share/share-sheet';
 import { copyText } from '../copy';
 
 const { icon, attrs, esc, pic, $, $$, on } = UI;
@@ -11,10 +17,8 @@ const { icon, attrs, esc, pic, $, $$, on } = UI;
 const link = (code: string) => `https://example.com/s/${code}`;
 const shown = (code: string) => `example.com/s/${code}`;
 
-/* copy: ../copy.ts, shared with the other parts that have a copy button */
-const copy = copyText;
-const say = (ok: boolean, text: string) =>
-  UI.toast(ok ? text : '복사하지 못했습니다', { type: ok ? 'success' : 'danger' });
+/* looked up when a message is made: the catalogue puts its own in place of UI.toast */
+const toast: typeof UI.toast = (text, opt) => UI.toast(text, opt);
 
 /* ---------- share button ---------- */
 
@@ -109,8 +113,6 @@ const qr = (p: Props = {}, code = 'a1b2') => {
 
 /* ---------- invite field ---------- */
 
-const mailChip = (a: string, off?: boolean) =>
-  `<span class="ui-chip" data-type="input" data-value="${esc(a)}">${esc(a)}<button type="button" class="ui-chip__remove" aria-label="${esc(a)} 빼기"${off ? ' disabled' : ''}>${icon('close', 's')}</button></span>`;
 const inviteField = (p: Props = {}) => {
   const v = { state: 'default', ...p },
     id = UI.uid('invite'),
@@ -594,88 +596,16 @@ export const share: Topic = {
 
 /* ---------- behaviour ---------- */
 
-/* copy-link: copies the address, shows "복사됨" on the button for a moment, and confirms with a toast */
-UI.part('copy-link', (el) => {
-  const self = el.matches('button'),
-    b = self ? el : $('.ui-copy-link__button', el),
-    field = $('.ui-copy-link__url', el);
-  if (el.dataset.state === 'copied') return; /* a still specimen */
-  const glyph = b.innerHTML,
-    done = icon('check') + '<span class="ui-copy-link__label">복사됨</span>';
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  if (field) {
-    let pressed = false,
-      keep = false,
-      mouse = false;
-    on(field, 'focus', () => {
-      field.select();
-      /* a dialog that opens on it: Safari puts the caret at the start after this */
-      queueMicrotask(() => field.selectionEnd || field.select());
-    });
-    /* the press that brings the focus keeps all of it selected; so does, as in Chrome, the first tap on one that had it
-       already. The next places the caret */
-    on(field, 'pointerdown', (e) => {
-      keep = !field.matches(':focus') || (!pressed && e.pointerType === 'touch');
-      pressed = true;
-      mouse = e.pointerType === 'mouse';
-    });
-    on(field, 'blur', () => (pressed = false));
-    /* a mouse that moves as it presses would select a part or drag the text away, and the end of a press puts the caret
-       where it was: Safari's after a finger, every browser's where a press before had put one */
-    on(field, 'mousedown', (e) => {
-      if (!keep || !mouse) return;
-      e.preventDefault();
-      field.focus({ preventScroll: true });
-    });
-    on(field, 'mouseup', (e) => keep && e.preventDefault());
-  }
-  on(b, 'click', () => {
-    copy(el.dataset.link!).then((ok) => {
-      say(ok, '링크를 복사했습니다');
-      if (!ok) {
-        if (field) {
-          field.focus();
-          field.select();
-        }
-        return;
-      }
-      el.dataset.state = 'copied';
-      b.innerHTML = done;
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        el.dataset.state = 'default';
-        b.innerHTML = glyph;
-      }, 1600);
-    });
-  });
-});
+UI.part('copy-link', (el) => wireCopyLink(el, { say: toast }));
 
-/* share-sheet: a target does its thing, the sheet goes down, then the toast says what happened */
-UI.part('share-sheet', (el) => {
-  on(el, 'click', (e) => {
-    const t = e.target.closest('.ui-share-sheet__target');
-    if (!t) return;
-    const did = t.dataset.target === 'link' ? copy(link('a1b2')) : Promise.resolve(true);
-    const closed = new Promise((res) => on(el, 'close', res, { once: true }));
-    UI.close(el as HTMLDialogElement);
-    Promise.all([did, closed]).then(([ok]) => say(ok, t.dataset.said));
-  });
-  on(el, 'keydown', (e) => {
-    const k = ({ ArrowRight: 1, ArrowLeft: -1 } as Record<string, number>)[e.key],
-      list = $$('.ui-share-sheet__target', el),
-      i = list.indexOf(document.activeElement as El);
-    if (!k || i < 0) return;
-    e.preventDefault();
-    list[(i + k + list.length) % list.length]!.focus();
-  });
-});
+UI.part('share-sheet', (el) => wireShareSheet(el, { link: link('a1b2'), say: toast }));
 
 /* share-menu (sample): the menu under the share button; "링크 복사" really copies */
 UI.part('share-menu', (el) => {
   on(el, 'ui-pick', (e) => {
     const it = e.detail;
-    (it.dataset.copy ? copy(link('a1b2')) : Promise.resolve(true)).then((ok) =>
-      say(ok, it.dataset.said),
+    (it.dataset.copy ? copyText(link('a1b2')) : Promise.resolve(true)).then((ok) =>
+      toast(ok ? it.dataset.said : '복사하지 못했습니다', { type: ok ? 'success' : 'danger' }),
     );
   });
 });
@@ -701,110 +631,13 @@ UI.part('share-qr', (el) => {
   });
 });
 
-/* invite-field: Enter, a comma or a space turns what was typed into a chip; Backspace on an
-   empty input takes the last chip away; a pasted list is split; a wrong address stays in the
-   input with the reason under the field */
-UI.part('invite-field', (el) => {
-  const box = $('.ui-invite-field__box', el),
-    input = $('.ui-invite-field__input', el),
-    help = $('.ui-help', el),
-    send = $('.ui-invite-field__send', el);
-  if (input.disabled) return;
-  const hint = 'Enter로 더합니다';
-  const chips = () => $$('.ui-chip', box);
-  const tell = (text: string, error?: boolean) => {
-    help.textContent = text;
-    if (error) help.dataset.tone = 'error';
-    else delete help.dataset.tone;
-    el.dataset.state = error ? 'error' : 'default';
-    if (error) input.setAttribute('aria-invalid', 'true');
-    else input.removeAttribute('aria-invalid');
-  };
-  const sync = () => {
-    const n = chips().length;
-    send.disabled = !n;
-    send.textContent = n ? `${n}명 초대` : '초대';
-  };
-  const add = (raw: string) => {
-    const left: string[] = [];
-    let why = '';
-    raw
-      .split(/[\s,;]+/)
-      .filter(Boolean)
-      .forEach((a: string) => {
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(a)) {
-          left.push(a);
-          why = '메일 주소가 아닙니다';
-        } else if (chips().some((c) => c.dataset.value === a.toLowerCase()))
-          why = why || '이미 넣은 주소입니다';
-        else input.insertAdjacentHTML('beforebegin', mailChip(a.toLowerCase()));
-      });
-    input.value = left.join(' ');
-    tell(why || hint, !!why);
-    sync();
-    box.scrollTop = box.scrollHeight;
-    return !why;
-  };
-  on(input, 'keydown', (e) => {
-    if (e.isComposing) return;
-    if (e.key === 'Enter' || e.key === ',' || e.key === ' ') {
-      e.preventDefault();
-      add(input.value);
-    } else if (e.key === 'Backspace' && !input.value) {
-      const last = chips().pop();
-      if (last) {
-        last.remove();
-        tell(hint);
-        sync();
-      }
-    }
-  });
-  on(input, 'paste', (e) => {
-    const text = (e.clipboardData || (window as any).clipboardData).getData('text');
-    if (!/[\s,;]/.test(text.trim())) return;
-    e.preventDefault();
-    add(input.value + ' ' + text);
-  });
-  on(input, 'input', () => {
-    if (el.dataset.state === 'error') tell(hint);
-  });
-  on(input, 'blur', () => {
-    if (input.value.trim()) add(input.value);
-  });
-  on(box, 'click', (e) => {
-    const x = e.target.closest('.ui-chip__remove');
-    if (x) {
-      x.closest('.ui-chip').remove();
-      tell(hint);
-      sync();
-    }
-    if (x || e.target === box) input.focus();
-  });
-  on(send, 'click', () => {
-    const n = chips().length;
-    if (!n) return;
-    chips().forEach((c) => c.remove());
-    tell('초대를 보냈습니다');
-    sync();
-    input.focus();
-    UI.toast(`${n}명에게 초대를 보냈습니다`, { type: 'success' });
-  });
-  if (el.dataset.state !== 'error') sync();
-});
+UI.part('invite-field', (el) =>
+  wireInviteField(el, {
+    onInvite: (mails) => UI.toast(`${mails.length}명에게 초대를 보냈습니다`, { type: 'success' }),
+  }),
+);
 
-/* access-level: the shared menu picks; this keeps the button and the root in step.
-   "권한 없애기" is announced as ui-remove for whatever list the control sits in. */
-UI.part('access-level', (el) => {
-  const b = $('.ui-access-level__button', el),
-    val = $('.ui-access-level__value', el);
-  on(el, 'ui-pick', (e) => {
-    const v = e.detail.dataset.value;
-    if (v === 'remove') return el.dispatchEvent(new CustomEvent('ui-remove', { bubbles: true }));
-    el.dataset.level = v;
-    val.textContent = levelName(v);
-    if (el.dataset.who) b.setAttribute('aria-label', `${el.dataset.who} 권한: ${levelName(v)}`);
-  });
-});
+UI.part('access-level', wireAccessLevel);
 
 /* share-people (sample): taking a person off the list can be undone from the snackbar */
 UI.part('share-people', (el) => {
@@ -823,31 +656,7 @@ UI.part('share-people', (el) => {
   });
 });
 
-/* embed-code: the copy button copies the code as text; a width switch in the bar rewrites it */
-UI.part('embed-code', (el) => {
-  const b = $('.ui-embed-code__copy', el),
-    code = $('code', el);
-  if (el.dataset.state === 'copied') return; /* a still specimen */
-  const glyph = b.innerHTML;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  on(b, 'click', () => {
-    copy(code.textContent!).then((ok) => {
-      say(ok, '코드를 복사했습니다');
-      if (!ok) return;
-      el.dataset.state = 'copied';
-      b.innerHTML = icon('check', 's') + '<span>복사됨</span>';
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        el.dataset.state = 'default';
-        b.innerHTML = glyph;
-      }, 1600);
-    });
-  });
-  on(el, 'ui-pick', (e) => {
-    el.dataset.width = e.detail.dataset.value;
-    code.innerHTML = embedLines(el.dataset.width!);
-  });
-});
+UI.part('embed-code', (el) => wireEmbedCode(el, { code: embedLines, say: toast }));
 
 /* share-export (sample): the line under the button says what was made; no file is written */
 UI.part('share-export', (el) => {
@@ -863,11 +672,4 @@ UI.part('share-export', (el) => {
   });
 });
 
-/* collaborator-avatars: the +N circle opens the list of the people who did not fit */
-UI.part('collaborator-avatars', (el) => {
-  const b = $('.ui-collaborator-avatars__more', el),
-    panel = $('.ui-collaborator-avatars__list', el);
-  if (!b || !panel) return;
-  const f = UI.float(b, panel);
-  on(b, 'click', f.toggle);
-});
+UI.part('collaborator-avatars', wireCollaboratorAvatars);

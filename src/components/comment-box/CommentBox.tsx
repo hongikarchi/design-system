@@ -11,11 +11,20 @@ import {
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/form.css';
 import '../../lib/ui/topics/content.css';
-import { askedName, matching, nobody, putName, type CommentName } from '../../lib/ui/mention';
+import { askedName, matching, nobody, putName } from '../../lib/ui/mention';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { Button } from '../button/Button';
 
-export type { CommentName };
+/** One who can be named. */
+export interface CommentName {
+  /** Told apart by this when two have one name. */
+  id?: string;
+  name: string;
+  /** Beside the name, quiet: what they do. */
+  note?: ReactNode;
+  /** The face's content; by default the name's first letter. */
+  avatar?: ReactNode;
+}
 
 /** 댓글 쓰는 칸 (Comment box): one line while it is not used; taken, it grows to three and shows its tools and its send
     button, and it grows with the text. It goes back to one line when it is left empty, with nothing attached. `@` opens the list of `names`,

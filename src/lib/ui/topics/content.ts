@@ -12,12 +12,19 @@
    text in a <label> around it (the samples); the part markdown-view below names a bare one (GitHub's
    "<input> text") from its item's text, and a React host does the same. */
 import { UI, type Topic, type Props } from '../ui';
-import { copyText } from '../copy';
-import { hideLastStop } from '../fold';
-import { askedName, matching, nobody, putName } from '../mention';
-import { copiedLabel, copyLabel, copySaid, splitPath } from './content-path';
+import { wireCommentBox } from '../behaviours/content/comment-box';
+import { wireCommentFold } from '../behaviours/content/comment-fold';
+import { wireFilePath } from '../behaviours/content/file-path';
+import { wireMarkdownView } from '../behaviours/content/markdown-view';
+import { wirePhotoAttachment } from '../behaviours/content/photo-attachment';
+import { wirePhotoViewer } from '../behaviours/content/photo-viewer';
+import type { toast } from '../messages';
+import { copiedLabel, copyLabel, splitPath } from './content-path';
 
-const { attrs, icon, pic, esc, $, $$, on } = UI;
+const { attrs, icon, pic, esc, $ } = UI;
+
+/* looked up when a message is made: the catalogue puts its own in place of UI.toast */
+const say: typeof toast = (text, opt) => UI.toast(text, opt);
 
 /* one task of a task list: the checkbox inside its label, as a markdown renderer can be told to write it.
    The forced state goes on the first box only, and only on a box that can be pressed. */
@@ -122,126 +129,11 @@ const NAMES = [
   { name: '박시공', note: '시공' },
 ];
 
-/* a folded comment opens and closes */
-UI.part('comment-fold', (el) => {
-  const text = $('.ui-comment-item__text', el);
-  let show = () => {};
-  const look = () => {
-    show();
-    show = text.dataset.open === 'true' ? () => {} : hideLastStop(text);
-  };
-  new ResizeObserver(look).observe(text);
-  on($('.ui-comment-item__more', el), 'click', (e) => {
-    const b = e.currentTarget as HTMLElement,
-      open = b.getAttribute('aria-expanded') !== 'true';
-    text.dataset.open = String(open);
-    b.setAttribute('aria-expanded', String(open));
-    b.textContent = open ? '접기' : '펼치기';
-    look();
-  });
-});
+UI.part('comment-fold', wireCommentFold);
 
-/* the comment box grows when it is taken and goes back when it is left empty; an @ opens the names. A page that
-   attached a photo or a file sets data-attached="true" on the box: it stays open and can be sent without text. While
-   the box holds the line that says why (.ui-comment-box__reason) the text stays and nothing is sent */
-UI.part('comment-box', (el) => {
-  const field = $<HTMLTextAreaElement>('textarea', el),
-    send = $<HTMLButtonElement>('.ui-comment-box__answers > .ui-button', el);
-  const list = document.createElement('div');
-  list.className = 'ui-float';
-  list.id = UI.uid('names');
-  list.setAttribute('role', 'listbox');
-  list.setAttribute('aria-label', '이름 고르기');
-  const none = document.createElement('div');
-  none.className = 'ui-float ui-comment-box__none';
-  none.textContent = '맞는 사람이 없습니다';
-  let found: typeof NAMES = [],
-    at = 0;
-  const draw = () => {
-    list.innerHTML = found
-      .map(
-        (n, i) =>
-          `<div class="ui-opt" role="option" id="${list.id}-${i}" aria-selected="${i === at}" data-i="${i}"><span class="ui-avatar" data-size="s" aria-hidden="true">${n.name[0]}</span>${n.name}<span class="ui-comment-box__note">${n.note}</span></div>`,
-      )
-      .join('');
-    if (found.length) {
-      el.append(list);
-      field.setAttribute('aria-controls', list.id);
-      field.setAttribute('aria-activedescendant', `${list.id}-${at}`);
-    } else {
-      list.remove();
-      field.removeAttribute('aria-controls');
-      field.removeAttribute('aria-activedescendant');
-    }
-  };
-  const close = () => {
-    found = [];
-    draw();
-    none.remove();
-  };
-  const attached = () => el.dataset.attached === 'true';
-  const blocked = () => !!$('.ui-comment-box__reason', el);
-  const look = () => {
-    const open = field.value || attached() || el.contains(document.activeElement);
-    el.dataset.state = !open ? 'rest' : blocked() ? 'blocked' : 'open';
-    send.disabled = !blocked() && !field.value.trim() && !attached();
-  };
-  const choose = (i: number) => {
-    const put = putName(field.value, field.selectionStart, found[i]!.name);
-    field.value = put.text;
-    field.focus();
-    field.setSelectionRange(put.caret, put.caret);
-    close();
-    look();
-  };
-  const sent = () => {
-    if (blocked() || (!field.value.trim() && !attached())) return;
-    field.value = '';
-    delete el.dataset.attached;
-    close();
-    look();
-    UI.toast('댓글을 남겼습니다');
-  };
-  on(el, 'focusin', look);
-  on(el, 'focusout', (e) => {
-    /* Safari gives a pressed button no focus: folding now would take it from under the finger */
-    if (!el.contains(e.relatedTarget)) $$('.ui-comment-box__foot :enabled:active', el)[0]?.focus();
-    setTimeout(() => {
-      if (el.contains(document.activeElement)) return;
-      close();
-      look();
-    });
-  });
-  on(field, 'input', () => {
-    const typed = askedName(field.value, field.selectionStart);
-    found = typed === null ? [] : matching(NAMES, typed);
-    at = 0;
-    draw();
-    if (typed !== null && nobody(NAMES, typed)) $('[aria-live]', el).append(none);
-    else none.remove();
-    look();
-  });
-  on(field, 'keydown', (e) => {
-    if (e.isComposing) return;
-    if (found.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-      at = (at + (e.key === 'ArrowDown' ? 1 : found.length - 1)) % found.length;
-      draw();
-    } else if (found.length && (e.key === 'Enter' || e.key === 'Tab') && !e.ctrlKey) choose(at);
-    else if ((found.length || none.isConnected) && e.key === 'Escape') {
-      close();
-      e.stopPropagation();
-    } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) sent();
-    else return;
-    e.preventDefault();
-  });
-  on(send, 'click', sent);
-  on(list, 'pointerdown', (e) => e.preventDefault());
-  on(list, 'mousedown', (e) => e.preventDefault());
-  on(list, 'click', (e) => {
-    const o = e.target.closest('.ui-opt');
-    if (o) choose(+o.dataset.i);
-  });
-});
+UI.part('comment-box', (el) =>
+  wireCommentBox(el, { names: NAMES, onSend: () => say('댓글을 남겼습니다') }),
+);
 
 /* file-path: the kind's sign, the path in mono, the copy button (the ghost icon button of the basics), and a
    short note under the path. A long path is cut as the middle truncation of 글자 다루기 cuts a name (content-path.ts):
@@ -807,55 +699,13 @@ export const content: Topic = {
   ],
 };
 
-/* markdown-view: a bare task checkbox (GitHub writes "<input> text" with no label) takes its item's text as its
-   name, so a screen reader says what is ticked */
-UI.part('markdown-view', (el) => {
-  $$('li > input[type="checkbox"], li > p > input[type="checkbox"]', el).forEach((box) => {
-    if (box.closest('label') || box.hasAttribute('aria-label')) return;
-    /* the item's own text, without its sub-list */
-    let text = '';
-    for (const n of Array.from(box.parentElement!.childNodes)) {
-      if (n instanceof Element && /^(UL|OL)$/.test(n.tagName)) break;
-      text += n.textContent || '';
-    }
-    text = text.trim();
-    if (text) box.setAttribute('aria-label', text);
-  });
-});
+UI.part('markdown-view', wireMarkdownView);
+UI.part('file-path', (el) => wireFilePath(el, { say }));
 
-/* file-path: the button copies the whole path, says so, and shows a check for a moment */
-UI.part('file-path', (el) => {
-  if (el.dataset.state === 'copied') return; /* a still specimen */
-  const b = $('.ui-button', el);
-  if (!b) return;
-  const glyph = b.innerHTML,
-    name = b.getAttribute('aria-label') || '';
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  on(b, 'click', () => {
-    copyText(el.dataset.path!, b).then((ok) => {
-      UI.toast(copySaid(ok), {
-        type: ok ? 'success' : 'danger',
-      });
-      if (!ok) return;
-      el.dataset.state = 'copied';
-      b.innerHTML = icon('check');
-      b.setAttribute('aria-label', copiedLabel);
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        el.dataset.state = 'default';
-        b.innerHTML = glyph;
-        b.setAttribute('aria-label', name);
-      }, 1600);
-    });
-  });
-});
-
-/* photo-attachment: the remove button takes the photo away, moves the focus to the next photo's remove button (or
-   the previous one's), says so and sends "photo-attachment:remove"; the try-again button sends
-   "photo-attachment:retry" for the host to upload again. The catalogue's sample (data-demo-climb) climbs to 100%
-   once and then shows its size; no file leaves the page. */
+/* photo-attachment: the catalogue's sample (data-demo-climb) climbs to 100% once and then shows its size; no file
+   leaves the page. */
 UI.part('photo-attachment', (el) => {
-  const name = $('.ui-photo-attachment__name', el)?.textContent || '사진';
+  wirePhotoAttachment(el, { say });
   const climb = () => {
     const bar = $('progress', el) as HTMLProgressElement | null,
       out = $('.ui-progress-bar__value', el);
@@ -875,37 +725,7 @@ UI.part('photo-attachment', (el) => {
     };
     setTimeout(step, 300);
   };
-  on(el, 'click', (e) => {
-    const b = e.target.closest('.ui-button');
-    if (!b) return;
-    if (b.dataset.icon === 'only') {
-      const others = $$('.ui-photo-attachment', el.parentElement!).filter(
-        (x) => x !== el && !x.hidden,
-      );
-      const next = others.find((x) => el.compareDocumentPosition(x) & 4) || others.pop();
-      el.hidden = true;
-      ($('.ui-button[data-icon="only"]', next) as HTMLElement | null)?.focus();
-      UI.toast(`사진을 뺐습니다: ${name}`);
-      el.dispatchEvent(new CustomEvent('photo-attachment:remove', { bubbles: true }));
-    } else el.dispatchEvent(new CustomEvent('photo-attachment:retry', { bubbles: true }));
-  });
   if (el.dataset.state === 'uploading' && el.hasAttribute('data-demo-climb')) climb();
 });
 
-/* photo-viewer: the fit button switches between the photo fitted to the window and its actual size (the stage then
-   scrolls); the button's words and pressed state follow */
-UI.part('photo-viewer', (el) => {
-  on(el, 'click', (e) => {
-    const b = e.target.closest('[data-fit-toggle]');
-    if (!b) return;
-    const actual = el.dataset.fit !== 'actual';
-    el.dataset.fit = actual ? 'actual' : 'contain';
-    b.setAttribute('aria-pressed', String(actual));
-    const stage = $('.ui-photo-viewer__stage', el);
-    if (!stage) return;
-    stage.setAttribute('aria-label', `사진, ${actual ? '실제 크기' : '창에 맞춤'}`);
-    /* only a scrolling stage needs the keyboard (arrow keys scroll it) */
-    if (actual) stage.setAttribute('tabindex', '0');
-    else stage.removeAttribute('tabindex');
-  });
-});
+UI.part('photo-viewer', wirePhotoViewer);

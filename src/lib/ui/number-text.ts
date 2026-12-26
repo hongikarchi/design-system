@@ -1,5 +1,5 @@
-/* number-text.ts: the text of a number field (`number-field`), shared by its registry behaviour (topics/form.ts) and
-   its React component (src/components/number-field/). No DOM.
+/* number-text.ts: the text of a number field (`number-field`), shared by its registry behaviour
+   (behaviours/form/number-field.ts) and its React component (src/components/number-field/). No DOM.
    - The whole part is grouped by threes; full-width digits count as digits; leading zeros go.
    - `decimals` says how many digits may follow a point (0, the default, takes whole numbers only); a point with
      nothing before it gets a 0 (`.5` is `0.5`).

@@ -1,16 +1,4 @@
 /* mention.ts: naming someone after an `@` in a text, for the comment box of the registry and of React. No DOM. */
-import type { ReactNode } from 'react';
-
-/** One who can be named. */
-export interface CommentName {
-  /** Told apart by this when two have one name. */
-  id?: string;
-  name: string;
-  /** Beside the name, quiet: what they do. */
-  note?: ReactNode;
-  /** The face's content; by default the name's first letter. */
-  avatar?: ReactNode;
-}
 
 const ASKED = /(?:^|[\s(])@([^\s@]*)$/;
 

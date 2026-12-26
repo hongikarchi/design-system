@@ -6,8 +6,8 @@
    Every number written in a sample is read from the roles when it is drawn, never typed. */
 import { roleHost, watchRoles } from '../role-host';
 import { UI, type Topic, type El, type Props } from '../ui';
+import { wireSplitView } from '../behaviours/layout/split-view';
 import { wireDivider } from '../divider';
-import { wireTabsRow } from '../tabs-row';
 
 const { icon, attrs, pic, $, $$, on } = UI;
 
@@ -570,32 +570,7 @@ UI.part('sidebar-layout', (el) => {
 /* the split view has a divider, and so do the side columns of the catalogue (src/lib/catalog/catalog.ts) */
 UI.divider = (d, opt) => void wireDivider(d, opt);
 
-/* split view: the divider gives the narrow pane its width, 16px a step; the tabs of the bar are top-tabs' own part */
-UI.part('split-view', (el) => {
-  const tabs = $('.ui-split-view__tabs', el);
-  if (tabs && el.dataset.tabsPlace === 'beside') wireTabsRow(tabs);
-  const d = $('.ui-split-view__divider', el);
-  if (!d) return;
-  const end = el.dataset.narrow === 'end',
-    way = end ? -1 : 1,
-    least = +d.getAttribute('aria-valuemin')!,
-    most = +d.getAttribute('aria-valuemax')!,
-    own = +d.getAttribute('aria-valuenow')!;
-  const set = (v: number) => {
-    v = Math.round(Math.max(least, Math.min(most, v)));
-    el.style.setProperty('--_width', v + 'px');
-    d.setAttribute('aria-valuenow', String(v));
-  };
-  UI.divider(d, {
-    now: () =>
-      $(`:scope > [data-side="${end ? 'end' : 'start'}"]`, el).getBoundingClientRect().width,
-    set,
-    perPixel: () => way,
-    step: 16 * way,
-    home: () => set(own),
-    end: () => set(most),
-  });
-});
+UI.part('split-view', wireSplitView);
 
 /* master-detail: the chosen row fills the detail beside it */
 UI.part('master-detail', (el) =>

@@ -2,11 +2,17 @@
    Asking for a judgement and showing the judgements of many. Stars, thumbs and hearts are ink, never
    the point colour: a mark of opinion is not "here, now". Faces come from the line icon table; no emoji.
    The prompt card is drawn like the desktop tool's question card. */
-import { UI, type Topic, type El, type Props } from '../ui';
+import { UI, type Topic, type Props } from '../ui';
+import { reaction, wireEmojiReactions } from '../behaviours/rating/emoji-reactions';
+import { wireLikeButton } from '../behaviours/rating/like-button';
+import { wireNpsScale } from '../behaviours/rating/nps-scale';
+import { wireRatingDistribution } from '../behaviours/rating/rating-distribution';
+import { wireRatingPrompt } from '../behaviours/rating/rating-prompt';
+import { wireReviewCard } from '../behaviours/rating/review-card';
+import { wireStarRating, words } from '../behaviours/rating/star-rating';
+import { wireThumbsRating } from '../behaviours/rating/thumbs-rating';
 
 const { icon, attrs, $, $$, on } = UI;
-
-const words = ['', '아쉬워요', '그저 그래요', '괜찮아요', '좋아요', '아주 좋아요'];
 
 /* star rating: five stars in a radio group; hovering previews, a press sets */
 const stars = (p: Props, name = '검토 평가') => {
@@ -78,9 +84,6 @@ const extra: [string, string][] = [
   ['frown', '아쉬워요'],
   ['sparkle', '멋져요'],
 ];
-/* a chip's name is its hidden word and its count's words (좋아요 4개); an aria-label would hide the count's words */
-const reaction = (g: string, t: string, n: number, mine: boolean) =>
-  `<button type="button" class="ui-emoji-reactions__chip" aria-pressed="${mine}" data-g="${g}" data-t="${t}">${icon(g)}<span class="ui-vh">${t}</span><span class="ui-emoji-reactions__count">${UI.countWords(n)}</span></button>`;
 const reactions = (p: Props) =>
   `<div ${attrs('emoji-reactions', p)} data-ui="emoji-reactions">${faces.map(([g, t, n], i) => reaction(g, t, n + (p.state === 'reacted' && i === 0 ? 1 : 0), p.state === 'reacted' && i === 0)).join('')}<span class="ui-emoji-reactions__add"><button type="button" class="ui-emoji-reactions__chip" data-add aria-haspopup="menu" aria-expanded="false" aria-label="반응 더하기">${icon('plus')}</button><span class="ui-float ui-emoji-reactions__pick" role="menu" hidden>${extra.map(([g, t]) => `<button type="button" role="menuitem" tabindex="-1" aria-label="${t}" title="${t}" data-g="${g}" data-t="${t}">${icon(g)}</button>`).join('')}</span></span></div>`;
 
@@ -429,45 +432,7 @@ export const rating: Topic = {
   ],
 };
 
-/* star rating: hover previews up to that star; a press (or arrow keys, via radios) sets it */
-UI.part('star-rating', (el) => {
-  const list = $$('.ui-star-rating__star', el),
-    word = $('.ui-star-rating__word', el);
-  const paint = (n: number) => list.forEach((s, i) => s.toggleAttribute('data-on', i < n));
-  const set = (n: number) => {
-    el.dataset.value = n as any;
-    list.forEach((s, i) => {
-      s.setAttribute('aria-checked', String(i + 1 === n));
-      s.tabIndex = i + 1 === n ? 0 : -1;
-    });
-    paint(n);
-    word.textContent = words[n]!;
-    el.dispatchEvent(new CustomEvent('ui-rate', { bubbles: true, detail: n }));
-  };
-  list.forEach((s, i) => {
-    on(s, 'click', () => set(i + 1));
-    on(s, 'pointerenter', () => {
-      paint(i + 1);
-      word.textContent = words[i + 1]!;
-    });
-  });
-  on(el, 'pointerleave', () => {
-    const v = Number(el.dataset.value);
-    paint(v);
-    word.textContent = v ? words[v]! : '골라 주세요';
-  });
-  on(el, 'keydown', (e) => {
-    const v = Number(el.dataset.value) || 1,
-      k = ({ ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 } as Record<string, number>)[
-        e.key
-      ];
-    if (!k) return;
-    e.preventDefault();
-    const n = Math.min(5, Math.max(1, v + k));
-    set(n);
-    list[n - 1]!.focus();
-  });
-});
+UI.part('star-rating', wireStarRating);
 
 /* sample: the sort chip orders the rows by their average */
 UI.part('rating-sort', (el) =>
@@ -484,33 +449,9 @@ UI.part('rating-sort', (el) =>
   }),
 );
 
-/* distribution: a press on a row keeps only that score (a second press lets go) */
-UI.part('rating-distribution', (el) =>
-  on(el, 'click', (e) => {
-    const r = e.target.closest('.ui-rating-distribution__row');
-    if (!r) return;
-    const was = r.getAttribute('aria-pressed') === 'true';
-    $$('.ui-rating-distribution__row', el).forEach((x) =>
-      x.setAttribute('aria-pressed', String(x === r && !was)),
-    );
-    el.toggleAttribute('data-filtered', !was);
-  }),
-);
+UI.part('rating-distribution', wireRatingDistribution);
 
-/* thumbs: one of the two at most */
-UI.part('thumbs-rating', (el) =>
-  on(el, 'click', (e) => {
-    const b = e.target.closest('.ui-thumbs-rating__btn');
-    if (!b) return;
-    const was = b.getAttribute('aria-pressed') === 'true';
-    $$('.ui-thumbs-rating__btn', el).forEach((x) =>
-      x.setAttribute('aria-pressed', String(x === b && !was)),
-    );
-    el.dispatchEvent(
-      new CustomEvent('ui-rate', { bubbles: true, detail: was ? 'none' : b.dataset.k }),
-    );
-  }),
-);
+UI.part('thumbs-rating', wireThumbsRating);
 UI.part('rating-thanks', (el) =>
   on(el, 'ui-rate', (e) => {
     $('.demo-rating-said', el).textContent = (
@@ -519,116 +460,15 @@ UI.part('rating-thanks', (el) =>
   }),
 );
 
-/* like: the heart fills and the count moves by one */
-UI.part('like-button', (el) =>
-  on(el, 'click', () => {
-    const now = el.getAttribute('aria-pressed') !== 'true',
-      c = $('.ui-like-button__count', el);
-    el.setAttribute('aria-pressed', String(now));
-    // the shown digits; plain digits too, as markup drawn before the hidden words had them
-    if (c)
-      c.innerHTML = UI.countWords(
-        Number(($('[aria-hidden]', c) ?? c).textContent) + (now ? 1 : -1),
-      );
-    el.classList.remove('is-popped');
-    void el.offsetWidth;
-    if (now) el.classList.add('is-popped');
-  }),
-);
+UI.part('like-button', wireLikeButton);
 
-/* reactions: a press adds or takes back yours; the plus opens a few more faces */
-UI.part('emoji-reactions', (el) => {
-  const add = $('[data-add]', el),
-    pick = $('.ui-emoji-reactions__pick', el);
-  const f = UI.float(add, pick, { onOpen: () => $('[role=menuitem]', pick).focus() });
-  // a chip that reaches zero leaves; keyboard focus goes on to the next chip, or to the plus
-  const drop = (chip: El) => {
-    if (chip.contains(document.activeElement))
-      ((chip.nextElementSibling?.matches('button') && chip.nextElementSibling) || add).focus();
-    chip.remove();
-  };
-  const flip = (chip: El) => {
-    const mine = chip.getAttribute('aria-pressed') !== 'true',
-      c = $('.ui-emoji-reactions__count', chip);
-    chip.setAttribute('aria-pressed', String(mine));
-    if (c) {
-      const next = Number(($('[aria-hidden]', c) ?? c).textContent) + (mine ? 1 : -1);
-      c.innerHTML = UI.countWords(next);
-      if (next === 0) drop(chip);
-      return;
-    }
-    // a chip drawn before the hidden words: a plain count, named by its aria-label
-    const n = $('span', chip);
-    n.textContent = (Number(n.textContent) + (mine ? 1 : -1)) as any;
-    chip.setAttribute('aria-label', `${chip.dataset.t} ${n.textContent}개`);
-    if (n.textContent === '0') drop(chip);
-  };
-  on(add, 'click', f.toggle);
-  on(pick, 'keydown', (e) => UI.rove(pick, '[role=menuitem]', e));
-  on(el, 'click', (e) => {
-    const chip = e.target.closest('.ui-emoji-reactions__chip:not([data-add])');
-    if (chip) return flip(chip);
-    const it = e.target.closest('[role=menuitem]');
-    if (!it) return;
-    f.close(true);
-    const have = $(`.ui-emoji-reactions__chip[data-g="${it.dataset.g}"]`, el);
-    if (have) {
-      if (have.getAttribute('aria-pressed') !== 'true') flip(have);
-      return;
-    }
-    add.parentElement!.insertAdjacentHTML(
-      'beforebegin',
-      reaction(it.dataset.g, it.dataset.t, 1, true),
-    );
-  });
-});
+UI.part('emoji-reactions', wireEmojiReactions);
 
-/* nps: after a pick, the anchors give way to the score's group */
-UI.part('nps-scale', (el) =>
-  on(el, 'ui-pick', (e) => {
-    const n = Number(e.detail.textContent),
-      ends = el.parentElement!.querySelector('.ui-nps-scale__ends') as El;
-    ends.dataset.picked = n >= 9 ? '권하는 쪽' : n >= 7 ? '중간' : '권하지 않는 쪽';
-  }),
-);
+UI.part('nps-scale', wireNpsScale);
 
-/* review card: more opens the whole text; helpful counts you once */
-UI.part('review-card', (el) =>
-  on(el, 'click', (e) => {
-    if (e.target.closest('.ui-review-card__more')) {
-      const open = el.toggleAttribute('data-expanded');
-      e.target.textContent = open ? '접기' : '더 보기';
-    }
-    const h = e.target.closest('.ui-review-card__help');
-    if (h) {
-      const now = h.getAttribute('aria-pressed') !== 'true',
-        c = $('.ui-review-card__count', h);
-      h.setAttribute('aria-pressed', String(now));
-      if (c)
-        c.innerHTML = UI.countWords(
-          Number(($('[aria-hidden]', c) ?? c).textContent) + (now ? 1 : -1),
-        );
-      else {
-        // a card drawn before the hidden words: a plain count
-        const n = $('span', h);
-        n.textContent = (Number(n.textContent) + (now ? 1 : -1)) as any;
-      }
-    }
-  }),
-);
+UI.part('review-card', wireReviewCard);
 
-/* prompt: a star thanks and the card leaves soon after; the cross puts it off */
-UI.part('rating-prompt', (el) => {
-  on(el, 'ui-rate', () => {
-    $('.ui-star-rating', el).hidden = true;
-    $('.ui-rating-prompt__title', el).hidden = true;
-    $('.ui-rating-prompt__thanks', el).hidden = false;
-    el.dataset.state = 'thanked';
-  });
-  on($('.ui-rating-prompt__close', el), 'click', () =>
-    el.dispatchEvent(new CustomEvent('ui-dismiss', { bubbles: true })),
-  );
-});
+UI.part('rating-prompt', wireRatingPrompt);
 UI.part('rating-prompt-demo', (el) => {
   const again = $('.demo-rating-again', el),
     card = $('.ui-rating-prompt', el),

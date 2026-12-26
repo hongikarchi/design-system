@@ -1,4 +1,4 @@
-/* login-rules.ts: what the sign-in parts say about what is typed, shared by their registry behaviour (topics/login.ts)
+/* login-rules.ts: what the sign-in parts say about what is typed, shared by their registry behaviour (behaviours/login/)
    and their React components (login-form, password-strength). No DOM. */
 
 const MAIL = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;

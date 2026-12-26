@@ -3,6 +3,8 @@
    UI.buttonLoading() for other topics to draw one) and top-loading-bar (start() and finish()
    on the element). Parts named loading-… belong to the samples only. */
 import { UI, type Topic, type El, type Props } from '../ui';
+import { wireButtonLoading } from '../behaviours/loading/button-loading';
+import { wireTopLoadingBar } from '../behaviours/loading/top-loading-bar';
 
 const { icon, attrs, $, $$, on } = UI;
 const btn = UI.button;
@@ -377,63 +379,18 @@ export const loading: Topic = {
 
 /* ---------- behaviour of the components ---------- */
 
-/* button-loading: a press starts the wait, then the tick, then the button rests again.
-   A project that knows when its own work ends calls el.setState('loading' | 'success' | 'default');
-   here the wait is data-wait milliseconds (1400). Every change sends "ui-state". */
-UI.part('button-loading', (el) => {
-  const name = el.getAttribute('aria-label');
-  const set = (s: string) => {
-    el.dataset.state = s;
-    if (s === 'loading') el.setAttribute('aria-busy', 'true');
-    else el.removeAttribute('aria-busy');
-    if (s === 'default') {
-      if (name) el.setAttribute('aria-label', name);
-      else el.removeAttribute('aria-label');
-    } else
-      el.setAttribute(
-        'aria-label',
-        s === 'loading' ? el.dataset.busyLabel || '처리 중' : el.dataset.doneLabel || '마침',
-      );
-    el.dispatchEvent(new CustomEvent('ui-state', { bubbles: true, detail: s }));
-  };
-  el.setState = set;
-  on(el, 'click', () => {
-    if (el.dataset.state !== 'default')
-      return; /* a waiting button, and a specimen drawn in a state, do not start again */
-    const wait = +el.dataset.wait! || 1400;
-    set('loading');
-    setTimeout(() => set('success'), wait);
-    setTimeout(() => set('default'), wait + 1200);
-  });
-});
+/* button-loading: here the wait is data-wait milliseconds (1400); then the tick, then the button rests again */
+UI.part('button-loading', (el) =>
+  wireButtonLoading(el, {
+    onPress: (set) => {
+      const wait = +el.dataset.wait! || 1400;
+      setTimeout(() => set('success'), wait);
+      setTimeout(() => set('default'), wait + 1200);
+    },
+  }),
+);
 
-/* top-loading-bar: el.start() creeps towards the end without reaching it; el.finish() fills it and lets it fade */
-UI.part('top-loading-bar', (el) => {
-  let timer = 0,
-    at = 0;
-  const put = (v: number) => {
-    at = v;
-    el.style.setProperty('--_at', v + '%');
-    el.setAttribute('aria-valuenow', String(Math.round(v)));
-  };
-  el.start = () => {
-    clearInterval(timer);
-    el.dataset.state = 'idle';
-    put(0);
-    void el.offsetWidth; /* lets the fill jump back to the start before it moves again */
-    el.dataset.state = 'loading';
-    put(12);
-    timer = window.setInterval(() => {
-      if (!el.isConnected) return clearInterval(timer);
-      put(at + (90 - at) * 0.22);
-    }, 260);
-  };
-  el.finish = () => {
-    clearInterval(timer);
-    put(100);
-    el.dataset.state = 'done';
-  };
-});
+UI.part('top-loading-bar', wireTopLoadingBar);
 
 /* ---------- behaviour of the samples ---------- */
 

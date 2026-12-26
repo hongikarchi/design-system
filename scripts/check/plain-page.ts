@@ -4,6 +4,7 @@
 //   A select and a dialog in a .ui-page look there as they do under ui.css, each with its topic's stylesheet alone
 //   Both are used by press and by keys with the files of their behaviour alone: wireSelect and wireLayers, no UI, no React
 //   So are the parts of behaviours/, each by the one thing its file is for
+//   A coupon field and a mobile menu on a page with the registry keep what that page wrote itself
 //   node scripts/check/plain-page.ts
 import fs from 'node:fs';
 import path from 'node:path';
@@ -45,11 +46,12 @@ const html = (css: string, main: string) =>
   `<!doctype html><html lang="ko"><meta charset="utf-8"><title>주문</title><style>${LOOK}</style><style>${css}</style>
   <main>${main}</main>`;
 
-/* the two parts, as the system's own data has their markup */
-const markup = (id: string): string =>
-  JSON.parse(read('public/figma/components.json')).components.find(
-    (c: { id: string }) => c.id === id,
-  ).variants[0].html;
+/* the two parts, as the system's own data has their markup: the first specimen, or the first that holds these words */
+const DATA: { id: string; variants: { html: string }[] }[] = JSON.parse(
+  read('public/figma/components.json'),
+).components;
+const markup = (id: string, having = ''): string =>
+  DATA.find((c) => c.id === id)!.variants.find((v) => v.html.includes(having))!.html;
 const dialog = markup('modal')
   .replace(/^<div ([^>]*?)data-static role="dialog"/, '<dialog id="new" $1')
   .replace(/<\/div>\s*$/, '</dialog>')
@@ -67,6 +69,197 @@ const WIRED = {
 const FIELDS = `<div class="ui-page" style="width: 320px">${Object.keys(WIRED)
   .map((file) => markup(path.basename(file)))
   .join('\n')}</div>`;
+/* the rest of them, on a page of their own: the file, what it gives, and what this page hands over beside the element */
+const HANDING: Record<string, [wire: string, handed?: string]> = {
+  'checkout/product-card': ['wireProductCard'],
+  'checkout/option-picker': ['wireOptionPicker'],
+  'checkout/add-to-cart': ['wireAddToCart'],
+  'checkout/cart-item': ['wireCartItem'],
+  'checkout/price-summary': [
+    'wirePriceSummary',
+    `{ bill: (goods, coupon) => {
+        const off = coupon ? 1000 : 0;
+        return { goods, ship: 2500, off, total: goods + 2500 - off };
+      } }`,
+  ],
+  'checkout/coupon-field': [
+    'wireCouponField',
+    "{ hint: '<i>메일</i>에 있는 코드', applied: '천 원을 뺐습니다' }",
+  ],
+  'checkout/checkout-steps': ['wireCheckoutSteps'],
+  'checkout/order-confirmation': ['wireOrderConfirmation', '{ say: (text) => said.push(text) }'],
+  'code/diff-view': ['wireDiffView'],
+  'code/git-graph': ['wireGitGraph'],
+  'indicators/active-indicator': ['wireActiveIndicator'],
+  'layout/split-view': ['wireSplitView'],
+  'list-views/carousel': ['wireCarousel'],
+  'list-views/tree-view': ['wireTreeView'],
+  'list-views/grouped-list': ['wireGroupedList'],
+  'list-views/checklist': ['wireChecklist'],
+  'list-views/consent-list': ['wireConsentList'],
+  'loading/button-loading': ['wireButtonLoading', '{ onPress: (set) => works.push(set) }'],
+  'loading/top-loading-bar': ['wireTopLoadingBar'],
+  'onboarding/walkthrough': [
+    'wireWalkthrough',
+    "{ onDone: (again) => { said.push('끝'); window.again = again; } }",
+  ],
+  'onboarding/product-tour': [
+    'wireProductTour',
+    `{ steps: ['하나', '둘', '셋'].map((title) => ({ title, text: title + '째 말' })),
+      onEnd: () => said.push('끝') }`,
+  ],
+  'onboarding/setup-checklist': ['wireSetupChecklist', "{ onDone: () => said.push('끝') }"],
+  'onboarding/permission-priming': ['wirePermissionPriming'],
+  'onboarding/personalization': ['wirePersonalization'],
+  'onboarding/template-picker': ['wireTemplatePicker', '{ onCreate: (name) => said.push(name) }'],
+  'onboarding/hotspot': ['wireHotspot', "{ onSeen: () => said.push('봄') }"],
+  'rating/star-rating': ['wireStarRating'],
+  'rating/rating-distribution': ['wireRatingDistribution'],
+  'rating/thumbs-rating': ['wireThumbsRating'],
+  'rating/like-button': ['wireLikeButton'],
+  'rating/emoji-reactions': ['wireEmojiReactions'],
+  'rating/nps-scale': ['wireNpsScale'],
+  'rating/review-card': ['wireReviewCard'],
+  'rating/rating-prompt': ['wireRatingPrompt'],
+  'share/copy-link': ['wireCopyLink'],
+  'share/share-sheet': ['wireShareSheet', "{ link: 'https://example.com/sheet' }"],
+  'share/invite-field': ['wireInviteField', "{ onInvite: (mails) => said.push(mails.join(' ')) }"],
+  'share/access-level': ['wireAccessLevel'],
+  'share/embed-code': [
+    'wireEmbedCode',
+    "{ code: (width) => '&lt;iframe ' + width + '&gt;', say: (text) => said.push(text) }",
+  ],
+  'share/collaborator-avatars': ['wireCollaboratorAvatars'],
+  'web-nav/mega-menu': ['wireMegaMenu'],
+  'web-nav/utility-nav': ['wireUtilityNav'],
+  'web-nav/language-switcher': ['wireLanguageSwitcher'],
+  'web-nav/mobile-menu': ['wireMobileMenu'],
+  'form/check-all': ['wireCheckAll'],
+  'form/char-count': ['wireCharCount'],
+  'content/comment-fold': ['wireCommentFold'],
+  'feedback/tooltips': ['wireTooltips'],
+  'feedback/coach-tour': ['wireCoachTour'],
+  'date/inline-calendar': ['wireInlineCalendar'],
+  'date/month-view': ['wireMonthView'],
+  'date/month-picker': ['wireMonthPicker'],
+  'date/week-strip': ['wireWeekStrip'],
+  'date/date-picker': ['wireDatePicker'],
+  'date/date-range-picker': ['wireDateRangePicker'],
+  'date/date-field': ['wireDateField'],
+  'date/time-picker': ['wireTimePicker'],
+  'date/wheel-picker': ['wireWheelPicker'],
+  'form/color-picker': ['wireColorPicker'],
+  'content/comment-box': [
+    'wireCommentBox',
+    "{ names: [{ name: '김설계', note: '설계' }], onSend: (text) => said.push(text) }",
+  ],
+  'content/markdown-view': ['wireMarkdownView'],
+  'content/file-path': ['wireFilePath'],
+  'content/photo-attachment': ['wirePhotoAttachment'],
+  'content/photo-viewer': ['wirePhotoViewer'],
+  'feedback/banner': ['wireBanner'],
+  'feedback/popover': ['wirePopover'],
+  'login/login-form': [
+    'wireLoginForm',
+    '{ onLogin: ({ login, password }) => said.push(login, password) }',
+  ],
+  'login/social-login': [
+    'wireSocialLogin',
+    '{ onConnect: (mark, done) => { said.push(mark); window.comeBack = done; } }',
+  ],
+  'login/password-field': ['wirePasswordField'],
+  'login/password-strength': ['wirePasswordStrength'],
+  'login/otp-input': ['wireOtpInput'],
+  'login/remember-me': ['wireRememberMe', "{ notes: { false: '오늘만', true: '한 달 동안' } }"],
+  'login/terms-consent': ['wireTermsConsent'],
+  'login/biometric-prompt': ['wireBiometricPrompt', '{ onScan: (set) => (window.read = set) }'],
+};
+/* where the element is not the one of the part's name */
+const ROOT_OF: Record<string, string> = {
+  'social-login': '.ui-social-login-group',
+  popover: '.ui-popover-anchor',
+  'product-tour': '.demo-onboarding-screen',
+  'nps-scale': '.ui-nps-scale__row',
+  'mobile-menu': '.demo-web-nav-phone',
+  'check-all': '.ui-consent-list',
+  'char-count': '.ui-text-area',
+  'comment-fold': '.ui-comment-item',
+  tooltips: '.ui-collaborator-avatars',
+  'coach-tour': '.tour',
+};
+/* where the markup is another item's, or not its first specimen */
+const SPECIMEN: Record<string, [id: string, having?: string]> = {
+  'split-view': ['split-view', 'ui-split-view__divider'],
+  'consent-list': ['consent-list', 'aria-disabled'],
+  'check-all': ['consent-list'],
+  'char-count': ['text-area'],
+  'comment-fold': ['comment-item', 'ui-comment-item__more'],
+  tooltips: ['collaborator-avatars'],
+  'coach-tour': ['coach-mark'],
+};
+/* the parts inside it or on the same element that are wired on their own, each head comment says which */
+const BESIDE: Record<string, string> = {
+  'date-picker': "wireInlineCalendar(el.querySelector('.ui-inline-calendar'));",
+  'date-range-picker': "wireInlineCalendar(el.querySelector('.ui-inline-calendar'));",
+  'cart-item': "wireNumberStepper(el.querySelector('.ui-number-stepper'));",
+  'consent-list': 'wireCheckAll(el);',
+  'nps-scale': 'wireRadios(el);',
+  'rating-prompt': "wireStarRating(el.querySelector('.ui-star-rating'));",
+  'access-level': 'wireMenu(el);',
+  'language-switcher': 'wireMenu(el);',
+  'embed-code': "wireRadios(el.querySelector('[role=radiogroup]'));",
+};
+/* where the first specimen is a still one, or lacks what the part works with */
+const asDialog = (html: string) =>
+  html
+    .replace(/^<div ([^>]*?)data-static role="dialog"/, '<dialog $1')
+    .replace(/<\/div>\s*$/, '</dialog>');
+const LIVE: Record<string, (html: string) => string> = {
+  'wheel-picker': (html) => html + '<output data-wheel-out></output>',
+  'markdown-view': () =>
+    '<div class="ui-markdown-view"><ul><li><input type="checkbox"> 사진 고르기</li></ul></div>',
+  popover: (html) =>
+    `<span class="ui-popover-anchor"><button aria-haspopup="dialog">공유</button>${html.replace('data-static', 'hidden')}</span>`,
+  'password-strength': (html) =>
+    html.replace(
+      '<div ',
+      `<div data-for="${/<input[^>]* id="([^"]+)/.exec(markup('password-field'))![1]}" `,
+    ),
+  'biometric-prompt': asDialog,
+  'share-sheet': asDialog,
+  'split-view': (html) => `<div style="width: 640px">${html}</div>`,
+  /* the frame around what the tour points at is the page's own: its card hangs in it */
+  'product-tour': (html) =>
+    html.replace('<div ', '<div style="position: relative; height: 240px" '),
+  'rating-prompt': (html) =>
+    html.replace(
+      '</p>',
+      '<button type="button" class="ui-rating-prompt__close" aria-label="나중에">×</button></p>',
+    ),
+  'embed-code': (html) =>
+    html.replace(
+      '<button',
+      '<span role="radiogroup"><button type="button" role="radio" data-value="full" aria-checked="false">가득</button></span><button',
+    ),
+  tooltips: (html) =>
+    html.replace(/(.*)class="ui-tooltip"/s, '$1class="ui-tooltip" data-show="true"'),
+  'coach-tour': () =>
+    `<div class="tour"><button type="button" data-coach-start>둘러보기</button><ol hidden>
+      <li data-target="#none"><b>없는 곳</b><span>건너뜁니다</span></li>
+      <li data-target="#product-card"><b>상품</b><span>여기서 고릅니다</span></li>
+      <li data-target="#coach-tour"><b>둘러보기</b><span>다시 볼 수 있습니다</span></li></ol></div>`,
+};
+/** A part's own HTML, ready to be wired. */
+const specimen = (name: string): string => {
+  const html = markup(...(SPECIMEN[name] ?? ([name] as const)));
+  return LIVE[name]?.(html) ?? html;
+};
+const REST = Object.keys(HANDING)
+  .map((file) => {
+    const name = path.basename(file);
+    return `<section class="ui-page" id="${name}" style="width: 320px">${specimen(name)}</section>`;
+  })
+  .join('\n');
 /* sliders of other units and ranges: the input's attributes, what the page wrote beside it, and what is to be seen: the
    words and how far the track is filled (#475) */
 const SLIDERS = [
@@ -105,14 +298,33 @@ const js = await build({
   stdin: {
     contents: `
       import { wireLayers } from './src/lib/ui/layer';
+      import { wireMenu } from './src/lib/ui/menu';
+      import { wireRadios } from './src/lib/ui/radios';
       import { wireSelect } from './src/lib/ui/select';
+      import { setStep } from './src/lib/ui/behaviours/checkout/checkout-steps';
       document.querySelectorAll('.ui-select').forEach(wireSelect);
       wireLayers();
+      const said = (window.said = []), works = (window.works = []), told = (window.told = []);
+      for (const type of ['ui-save', 'ui-pick', 'ui-unavailable', 'ui-change', 'ui-coupon', 'ui-step', 'ui-rate',
+        'ui-dismiss', 'ui-remove', 'ui-state'])
+        document.addEventListener(type, ({ detail }) => told.push(type + ' ' +
+          (detail instanceof Element ? detail.textContent.trim() : JSON.stringify(detail))));
+      ${Object.entries(HANDING)
+        .map(([file, [wire, handed = '{}']]) => {
+          const name = path.basename(file);
+          return `
+      import { ${wire} } from './src/lib/ui/behaviours/${file}';
+      document.querySelectorAll('#${name} ${ROOT_OF[name] ?? `.ui-${name}`}').forEach((el) => {
+        ${BESIDE[name] ?? ''} ${wire}(el, ${handed});
+      });`;
+        })
+        .join('')}
+      Object.assign(window, { setStep, wireRadios, ${Object.values(HANDING).map(([wire]) => wire)} });
       ${Object.entries(WIRED)
         .map(
           ([file, wire]) => `
       import { ${wire} } from './src/lib/ui/behaviours/${file}';
-      document.querySelectorAll('.ui-${path.basename(file)}').forEach(${wire});`,
+      document.querySelectorAll(':not(section, section *) > .ui-${path.basename(file)}').forEach(${wire});`,
         )
         .join('')}`,
     resolveDir: ROOT,
@@ -290,6 +502,1206 @@ await ok(
   () => upload.locator('.ui-file-upload__text').isVisible(),
   'file upload: the cross takes it away',
 );
+
+/* the rest of behaviours/ */
+const tab = await browser.newPage();
+tab.on('pageerror', (e) => errors.push(e.message));
+await tab.clock.setFixedTime('2027-01-01T12:00:00'); // not the day the samples call today
+await tab.setContent(html(PARTS + TOPICS.map(topic).join('\n'), REST));
+/* what is copied stays in the page: the clipboard is the PC's */
+await tab.evaluate('document.execCommand = () => !!(window.copied = document.activeElement.value)');
+await tab.addScriptTag({ content: js.outputFiles[0]!.text });
+const part = (name: string, inside = ROOT_OF[name] ?? `.ui-${name}`) =>
+  tab.locator(`#${name}`).locator(inside);
+const holds = (selector: string) => () =>
+  tab.evaluate(`document.activeElement.matches('${selector}')`);
+const said = () => tab.evaluate<string>('said.splice(0).join(" / ")');
+const told = () => tab.evaluate<string>('told.splice(0).join(" / ")');
+const toast = (text: string) => tab.locator('.ui-toast', { hasText: text }).isVisible();
+
+/* before any press the calendars show the page's own today and events, not the samples' */
+const marked = (name: string) => part(name, '[data-today]').getAttribute('data-date');
+await ok(
+  async () =>
+    (await marked('inline-calendar')) === '2027-01-01' &&
+    (await part('inline-calendar', '[data-dot]').count()) === 0 &&
+    (await part('inline-calendar', '[aria-pressed="true"]').count()) === 1,
+  "inline calendar: from the start it marks the real today, and none of the sample's events",
+);
+await ok(
+  async () =>
+    (await marked('month-view')) === '2027-01-01' &&
+    (await part('month-view', '.ui-month-view__names, .ui-month-view__counts').count()) === 0,
+  "month view: from the start it marks the real today, and holds nothing of the sample's",
+);
+await ok(
+  async () => (await part('week-strip', '[data-today], [data-dot]').count()) === 0,
+  "week strip: from the start the sample's today and events are gone",
+);
+await ok(
+  async () => (await part('month-picker', '[data-now]').count()) === 0,
+  "month picker: from the start the sample's month is not marked",
+);
+
+await part('inline-calendar', '[data-step="1"]').click();
+await ok(
+  async () =>
+    (await part('inline-calendar', '.ui-inline-calendar__title').innerText()) === '2027년 1월' &&
+    (await part('inline-calendar', '[data-today]').getAttribute('data-date')) === '2027-01-01',
+  'inline calendar: the arrow turns the month, and today is the real one',
+);
+await part('inline-calendar', '[data-date="2027-01-15"]').click();
+await ok(
+  async () => (await part('inline-calendar').getAttribute('data-value')) === '2027-01-15',
+  'inline calendar: a press picks a day',
+);
+
+await part('month-view', '[data-now]').click();
+await ok(
+  async () =>
+    (await part('month-view').getAttribute('data-value')) === '2027-01-01' &&
+    (await part('month-view', '.ui-month-view__title').innerText()) === '2027년 1월',
+  'month view: 오늘 goes to the real today',
+);
+
+await part('month-picker', '[data-step="1"]').click();
+await ok(
+  async () => (await part('month-picker', '[data-now]').getAttribute('data-month')) === '2027-01',
+  'month picker: the year turns, and the month marked is the real one',
+);
+await part('month-picker', '[data-month="2027-03"]').click();
+await ok(
+  async () => (await part('month-picker').getAttribute('data-value')) === '2027-03',
+  'month picker: a press picks a month',
+);
+
+for (let i = 0; i < 3; i++) await part('week-strip', '[data-step="7"]').click();
+await part('week-strip', '[data-today]').click();
+await ok(
+  async () => (await part('week-strip').getAttribute('data-value')) === '2027-01-01',
+  'week strip: three weeks on is the real today, and a press picks it',
+);
+
+await part('date-picker', '.ui-date-picker__button').click();
+await part('date-picker', '[data-date="2026-12-20"]').click();
+await ok(
+  async () =>
+    (await part('date-picker', '.ui-date-picker__value').innerText()) === '12월 20일 (일)' &&
+    !(await part('date-picker', '[popover]').isVisible()),
+  'date picker: a day of its month is written on the button, and the panel closes',
+);
+await ok(holds('#date-picker button'), 'date picker: the focus is back on its button');
+
+await part('date-range-picker', '.ui-date-picker__button').click();
+await part('date-range-picker', '[data-date="2026-12-21"]').click();
+await part('date-range-picker', '[data-date="2026-12-23"]').click();
+await ok(
+  async () =>
+    (await part('date-range-picker', '.ui-date-range-picker__value').textContent()) ===
+      '12.21–12.233일' && !(await part('date-range-picker', '[popover]').isVisible()),
+  'date range picker: two presses give the start, the end and the number of days',
+);
+
+await part('date-field', '[data-seg="d"]').press('ArrowUp');
+await ok(
+  async () =>
+    (await part('date-field', '[data-seg="d"]').inputValue()) === '15' &&
+    (await part('date-field', '.ui-date-field__wd').innerText()) === '(화)',
+  'date field: Up adds a day, and the weekday follows',
+);
+
+await part('time-picker', '.ui-time-picker__button').click();
+await ok(holds('#time-picker [data-time="14:30"]'), 'time picker: it opens at the chosen time');
+await tab.keyboard.press('ArrowDown');
+await tab.keyboard.press('Enter');
+await ok(
+  async () =>
+    (await part('time-picker', '.ui-time-picker__value').innerText()) === '15:00' &&
+    !(await part('time-picker', '[popover]').isVisible()),
+  'time picker: Down and Enter choose the next',
+);
+
+await part('wheel-picker', '[data-col="hour"]').press('ArrowDown');
+await ok(
+  async () => /^오후 3:/.test(await part('wheel-picker', '[data-wheel-out]').innerText()),
+  'wheel picker: Down turns the hour, and the time in words follows',
+);
+
+await part('color-picker', '.ui-color-picker__swatch').click();
+await part('color-picker', '[role=option]').last().click();
+await ok(
+  async () =>
+    (await part('color-picker', '.ui-color-picker__value').inputValue()).startsWith('var(--') &&
+    !(await part('color-picker', '.ui-color-picker__panel').isVisible()),
+  'colour picker: a project colour is written by its name, and the panel closes',
+);
+
+const field = part('comment-box', 'textarea');
+await field.pressSequentially('@김');
+await ok(
+  async () => (await part('comment-box', '.ui-opt').innerText()).includes('김설계'),
+  "comment box: an @ opens the page's names",
+);
+await field.press('Enter');
+await field.pressSequentially('확인했습니다');
+await field.press('Control+Enter');
+await ok(
+  (await said()) === '@김설계 확인했습니다' && (await field.inputValue()) === '',
+  'comment box: Ctrl+Enter hands the text to the page and empties the box',
+);
+
+await ok(
+  async () => (await part('markdown-view', 'input').getAttribute('aria-label')) === '사진 고르기',
+  "markdown view: a bare checkbox has its item's text as its name",
+);
+
+await part('file-path', '.ui-button').click();
+await ok(
+  async () =>
+    (await tab.evaluate('copied')) === (await part('file-path').getAttribute('data-path')) &&
+    (await toast('경로를 복사했습니다')),
+  'file path: the button copies the whole path and says so',
+);
+
+await part('photo-attachment', '.ui-button').click();
+await ok(
+  async () =>
+    !(await part('photo-attachment').isVisible()) &&
+    (await toast('사진을 뺐습니다: 남쪽 입면.jpg')),
+  'photo attachment: the cross takes it away and says so',
+);
+
+await part('photo-viewer', '[data-fit-toggle]').click();
+await ok(
+  async () => (await part('photo-viewer').getAttribute('data-fit')) === 'actual',
+  'photo viewer: the fit button shows the actual size',
+);
+
+await part('banner', '.ui-banner__close').click();
+await ok(async () => !(await part('banner').isVisible()), 'banner: the cross hides it');
+
+await part('popover', '[aria-haspopup]').click();
+await ok(holds('#popover .ui-popover *'), 'popover: a press opens it, and the focus is inside');
+await tab.keyboard.press('Escape');
+await ok(
+  async () => !(await part('popover', '.ui-popover').isVisible()),
+  'popover: Escape closes it',
+);
+
+const enter = part('login-form', '.ui-login-form__submit');
+const typed = part('login-form', '.ui-login-form__input');
+await enter.click();
+await ok(
+  async () => (await part('login-form', '.ui-login-form__error:visible').count()) === 2,
+  'login form: sent empty, each field says what is missing',
+);
+await typed.first().fill('name@example.com');
+await typed.last().fill('plan-2026');
+await enter.click();
+await ok(
+  async () => (await said()) === 'name@example.com / plan-2026',
+  'login form: with nothing wrong the page gets what was typed',
+);
+
+const other = part('social-login', '.ui-social-login');
+await other.click();
+await ok(
+  (await said()) === 'a' && (await other.getAttribute('data-state')) === 'connecting',
+  'social login: the page is told which account, and the button waits',
+);
+await tab.evaluate('comeBack()');
+await ok(
+  async () => (await other.getAttribute('data-state')) === 'default',
+  'social login: the page puts the button back',
+);
+
+const secret = part('password-field', 'input');
+await part('password-field', '.ui-password-field__toggle').click();
+await ok(
+  async () => (await secret.getAttribute('type')) === 'text',
+  'password field: the eye shows what was typed',
+);
+const digit = part('password-strength', '[data-rule="digit"]');
+await ok((await digit.getAttribute('data-met')) === 'true', 'password strength: a digit is there');
+await secret.fill('plan');
+await ok(
+  async () => (await digit.getAttribute('data-met')) === 'false',
+  'password strength: it follows the field it is for',
+);
+
+await part('otp-input', 'input').first().focus();
+await tab.keyboard.type('123456');
+await ok(
+  async () =>
+    (await tab.evaluate(
+      `[...document.querySelectorAll('#otp-input input')].map((box) => box.value).join('')`,
+    )) === '123456',
+  'one-time code: typing goes from box to box',
+);
+
+await part('remember-me', '.ui-checkbox').click();
+await ok(
+  async () => (await part('remember-me', '.ui-remember-me__note').innerText()) === '한 달 동안',
+  "remember me: the note under it is the page's own",
+);
+
+await part('terms-consent', '.ui-checkbox').first().click();
+await ok(
+  async () =>
+    (await part('terms-consent').getAttribute('data-ok')) === 'true' &&
+    (await part('terms-consent', 'input:not(:checked)').count()) === 0,
+  'terms: 전체 동의 ticks every row',
+);
+
+const prompt = part('biometric-prompt');
+const state = async () =>
+  `${await prompt.getAttribute('data-state')}: ${await part('biometric-prompt', '.ui-biometric-prompt__text').textContent()}`;
+await tab.evaluate("document.querySelector('#biometric-prompt dialog').showModal()");
+await part('biometric-prompt', '.ui-biometric-prompt__sensor').click();
+await tab.waitForTimeout(1000);
+await ok(
+  (await state()) === 'scanning: 확인하는 중',
+  'biometric prompt: a press on the sensor waits for the page, and claims nothing by itself',
+);
+await tab.evaluate("read('success')");
+await ok((await state()) === 'success: 확인했습니다', 'biometric prompt: it shows what was read');
+await tab.evaluate("document.querySelector('#biometric-prompt dialog').close()");
+await ok(
+  async () => (await prompt.getAttribute('data-state')) === 'waiting',
+  'biometric prompt: closed, it waits again',
+);
+/** What the part said while this was done: the events a page listens to, each with its detail. */
+const heard = async (press: () => Promise<unknown>) => {
+  await told();
+  await press();
+  return told();
+};
+const attr = async (name: string, inside: string | undefined, key: string) =>
+  part(name, inside).first().getAttribute(key);
+const wordsOf = async (name: string, inside: string) => part(name, inside).first().textContent();
+const seen = (name: string, inside: string) => part(name, inside).first().isVisible();
+
+await ok(
+  (await heard(() => part('product-card', '.ui-product-card__save').click())) === 'ui-save true' &&
+    (await attr('product-card', undefined, 'data-saved')) === 'true',
+  'product card: the heart saves it and tells the page',
+);
+
+const sizes = (value: string) => part('option-picker', `[role="radio"][data-value="${value}"]`);
+await ok(
+  (await heard(() => sizes('A1').click())) === 'ui-pick A1' &&
+    (await sizes('A1').getAttribute('aria-checked')) === 'true',
+  'option picker: a press picks one and tells the page',
+);
+await ok(
+  (await heard(() => sizes('A0').click({ force: true }))) === 'ui-unavailable A0' &&
+    (await attr('option-picker', undefined, 'data-value')) === 'A1',
+  'option picker: one that is sold out is told, not picked',
+);
+await sizes('A1').press('ArrowRight');
+await ok(
+  holds('#option-picker [data-value="A3"]'),
+  'option picker: Right goes past the sold-out one',
+);
+
+await part('add-to-cart', '.ui-add-to-cart__button').click();
+await ok(
+  holds('#add-to-cart [aria-label="하나 더 담기"]'),
+  'add to cart: the button becomes a quantity, with the focus on its plus',
+);
+await ok(
+  (await heard(() => part('add-to-cart', '[aria-label="하나 더 담기"]').click())) ===
+    'ui-change 2' && (await part('add-to-cart', 'input').inputValue()) === '2',
+  'add to cart: plus adds one and tells the page',
+);
+await part('add-to-cart', '[aria-label="하나 빼기"]').click();
+await part('add-to-cart', '[aria-label="장바구니에서 빼기"]').click();
+await ok(
+  holds('#add-to-cart .ui-add-to-cart__button'),
+  'add to cart: the last one taken away, the button is back with the focus',
+);
+
+await ok(
+  (await heard(() => part('cart-item', '[aria-label="하나 늘리기"]').click())) ===
+    'ui-change {"qty":2,"price":12000}' &&
+    (await wordsOf('cart-item', '.ui-cart-item__price')) === '24,000원',
+  'cart item: the quantity sets the price of the line',
+);
+await part('cart-item', '.ui-cart-item__remove').click();
+await ok(
+  holds('#cart-item .ui-cart-item__undo button'),
+  'cart item: the cross leaves a way back, with the focus on it',
+);
+await part('cart-item', '.ui-cart-item__undo button').click();
+await ok(
+  async () => (await attr('cart-item', undefined, 'data-state')) === 'default',
+  'cart item: 되돌리기 brings the line back',
+);
+
+const price = (selector: string, goods: number, discount: boolean) =>
+  tab.evaluate(
+    `document.querySelector('${selector} .ui-price-summary').dispatchEvent(new CustomEvent('ui-price', { detail: { goods: ${goods}, discount: ${discount} } }))`,
+  );
+const rows = (selector: string) => tab.locator(`${selector} dd`).allTextContents();
+await price('#price-summary', 10000, true);
+await ok(
+  String(await rows('#price-summary')) === '10,000원,2,500원,-1,000원,11,500원',
+  "price summary: the rows are written by the page's own rule",
+);
+
+const coupon = part('coupon-field', 'input');
+const help = part('coupon-field', '.ui-help');
+await ok(
+  (await help.textContent()) === '<i>메일</i>에 있는 코드',
+  "coupon field: from the start the page's own line is under it, not the sample's",
+);
+await coupon.fill('봄맞이');
+await part('coupon-field', '.ui-coupon-field__row button').click();
+await ok(
+  (await help.textContent()) === '쓸 수 없는 코드입니다' &&
+    (await coupon.getAttribute('aria-invalid')) === 'true',
+  'coupon field: a wrong code is told under the field',
+);
+await coupon.fill('welcome10');
+await ok(
+  (await help.textContent()) === '<i>메일</i>에 있는 코드',
+  "coupon field: typing goes back to the page's own line, shown as text",
+);
+await ok(
+  (await heard(() => coupon.press('Enter'))) === 'ui-coupon true' &&
+    (await help.textContent()) === '천 원을 뺐습니다',
+  'coupon field: the right code is taken with Enter, and the page is told',
+);
+await ok(
+  (await heard(() => part('coupon-field', '[aria-label="쿠폰 빼기"]').click())) ===
+    'ui-coupon false' && (await coupon.inputValue()) === '',
+  'coupon field: the cross takes it off again',
+);
+
+await tab.evaluate("setStep(document.querySelector('.ui-checkout-steps'), 'payment')");
+await ok(
+  (await heard(() => part('checkout-steps', '[data-step="shipping"] button').click())) ===
+    'ui-step "shipping"' &&
+    (await attr('checkout-steps', '[data-status="current"]', 'data-step')) === 'shipping' &&
+    (await part('checkout-steps', '[data-step="payment"] button').isDisabled()),
+  'checkout steps: a press on a finished step goes back to it and tells the page',
+);
+
+await tab.evaluate(
+  "Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => { window.copied = text; } } })",
+);
+await part('order-confirmation', 'button').click();
+await tab.evaluate('delete navigator.clipboard');
+await ok(
+  (await said()) === '주문 번호를 복사했습니다' && (await tab.evaluate('copied')) === '2612-0412',
+  "order confirmation: the number is copied, and said in the page's own way",
+);
+
+const file = part('diff-view', '.ui-diff-view__file').first();
+await file.locator('.ui-diff-view__head').click();
+await ok(
+  async () =>
+    (await file.locator('.ui-diff-view__head').getAttribute('aria-expanded')) === 'false' &&
+    !(await file.locator('.ui-diff-view__lines').isVisible()),
+  "diff view: a press on a file's head folds its lines",
+);
+
+await part('git-graph', '.ui-git-graph__row').first().press('ArrowDown');
+await ok(holds('#git-graph [data-commit="b54cda2"]'), 'git graph: Down goes to the next commit');
+await tab.keyboard.press('Enter');
+await ok(
+  async () => (await attr('git-graph', '[aria-current]', 'data-commit')) === 'b54cda2',
+  'git graph: Enter picks it',
+);
+
+const under = (index: number) =>
+  tab.evaluate<boolean>(`(() => {
+    const tab = document.querySelectorAll('#active-indicator [role=tab]')[${index}];
+    const at = document.querySelector('#active-indicator .ui-active-indicator__bar').style;
+    return tab.getAttribute('aria-selected') === 'true' && at.getPropertyValue('--_x') === tab.offsetLeft + 'px'
+      && at.getPropertyValue('--_w') === tab.offsetWidth + 'px';
+  })()`);
+await part('active-indicator', '[role=tab]').nth(1).click();
+await ok(() => under(1), 'active indicator: the bar goes under the pressed tab');
+await tab.keyboard.press('ArrowRight');
+await ok(() => under(2), 'active indicator: Right takes it on');
+
+const divider = part('split-view', '.ui-split-view__divider');
+await divider.press('ArrowRight');
+await ok(
+  async () =>
+    (await divider.getAttribute('aria-valuenow')) === '144' &&
+    (await attr('split-view', undefined, 'style'))!.includes('--_width: 144px'),
+  'split view: Right on the divider makes the narrow pane a step wider',
+);
+
+await part('carousel', '[data-step="1"]').click();
+await ok(
+  async () =>
+    (await tab.evaluate(
+      "[...document.querySelectorAll('#carousel .ui-carousel__dots i')].findIndex((dot) => dot.hasAttribute('data-on'))",
+    )) === 1 && (await part('carousel', '[data-step="-1"]').isEnabled()),
+  'carousel: the arrow turns one card, and the dots follow',
+);
+
+const branch = part('tree-view', '.ui-tree-view__row').first();
+await part('tree-view', '[data-leaf]').first().click();
+await ok(
+  async () => (await attr('tree-view', '[data-leaf]', 'aria-current')) === 'true',
+  'tree view: a press picks a leaf',
+);
+await branch.press('ArrowLeft');
+await ok(
+  async () =>
+    (await branch.getAttribute('aria-expanded')) === 'false' &&
+    !(await seen('tree-view', '[data-leaf]')),
+  'tree view: Left closes a branch',
+);
+
+await part('grouped-list', '.ui-grouped-list__head').first().click();
+await ok(
+  async () => !(await seen('grouped-list', '.ui-grouped-list__rows')),
+  'grouped list: a press on a heading closes its group',
+);
+
+await part('checklist', '.ui-checkbox').last().click();
+await ok(
+  async () =>
+    (await wordsOf('checklist', '[data-count]')) === '3/3' &&
+    (await seen('checklist', '.ui-checklist__done')),
+  'checklist: the count follows the ticks, and all ticked says so',
+);
+
+const ticked = (name: string) => part(name, 'input:checked').count();
+await part('consent-list', '.ui-checkbox').nth(1).click({ force: true });
+await ok((await ticked('consent-list')) === 1, 'consent list: a required row stays ticked');
+await part('consent-list', '.ui-checkbox').first().click();
+await ok(
+  async () => (await ticked('consent-list')) === 4,
+  'consent list: 모두 허용 ticks every row',
+);
+await part('consent-list', '.ui-checkbox').first().click();
+await ok(
+  async () =>
+    (await ticked('consent-list')) === 1 &&
+    (await tab.evaluate("document.querySelector('#consent-list input').indeterminate")) === true,
+  'consent list: taken back, the required row is still ticked',
+);
+
+await part('check-all', '.ui-checkbox').first().click();
+await ok(async () => (await ticked('check-all')) === 4, 'check all: the first ticks the rest');
+await part('check-all', '.ui-checkbox').last().click();
+await ok(
+  () => tab.evaluate("document.querySelector('#check-all input').indeterminate"),
+  'check all: with one taken back it is neither',
+);
+
+await part('char-count', 'textarea').pressSequentially('안녕');
+await ok(
+  async () => (await wordsOf('char-count', '.ui-text-area__count')) === '2 / 60',
+  'character count: it follows what is typed',
+);
+
+const save = part('button-loading');
+await ok(
+  (await heard(() => save.click())) === 'ui-state "loading"' &&
+    (await save.getAttribute('aria-label')) === '저장 중',
+  'button that loads: a press starts the wait and says so',
+);
+await save.click({ force: true });
+await ok((await tab.evaluate('works.length')) === 1, 'button that loads: it takes no second press');
+await tab.evaluate("works[0]('success')");
+await ok(
+  (await save.getAttribute('aria-label')) === '저장됨' &&
+    (await save.getAttribute('aria-busy')) === null,
+  'button that loads: the page says when it is done',
+);
+await tab.evaluate("works[0]('default')");
+await save.click();
+await tab.evaluate("works[0]('success')");
+await ok(
+  (await save.getAttribute('data-state')) === 'loading',
+  'button that loads: the result of an earlier press does not end this wait',
+);
+
+const line = "document.querySelector('.ui-top-loading-bar')";
+await tab.evaluate(`${line}.start()`);
+await ok(
+  async () => +(await attr('top-loading-bar', undefined, 'aria-valuenow'))! > 12,
+  'top loading bar: started, it creeps on',
+);
+await tab.evaluate(`${line}.finish()`);
+await ok(
+  (await attr('top-loading-bar', undefined, 'aria-valuenow')) === '100' &&
+    (await attr('top-loading-bar', undefined, 'data-state')) === 'done',
+  'top loading bar: finished, it is full',
+);
+
+const next = part('walkthrough', '.ui-walkthrough__foot .ui-button');
+await next.click();
+await part('walkthrough').press('ArrowRight');
+await ok(
+  async () =>
+    (await attr('walkthrough', undefined, 'data-page')) === '2' &&
+    (await next.innerText()) === '시작',
+  'walkthrough: the button and Right turn the page',
+);
+await next.click();
+await ok(
+  (await said()) === '끝' && (await seen('walkthrough', '.ui-walkthrough__done')),
+  'walkthrough: at its end the page is told',
+);
+await tab.keyboard.press('Enter');
+await tab.keyboard.press('Enter');
+await ok(
+  (await said()) === '',
+  'walkthrough: pressed again at its end, the page is not told again',
+);
+await tab.evaluate('again()');
+await ok(
+  (await attr('walkthrough', undefined, 'data-page')) === '0' &&
+    !(await seen('walkthrough', '.ui-walkthrough__done')),
+  'walkthrough: the page may put it back at its first page',
+);
+
+await ok(
+  async () => (await wordsOf('product-tour', '.ui-product-tour__text')) === '하나 하나째 말',
+  "product tour: it starts with the page's own words",
+);
+await part('product-tour', '[data-next]').click();
+await ok(
+  (await attr('product-tour', '[data-tour-target]', 'data-tour-at')) === '1' &&
+    (await wordsOf('product-tour', '.ui-product-tour__text')) === '둘 둘째 말',
+  'product tour: 다음 moves the ring and the card',
+);
+await part('product-tour', '[data-skip]').click();
+await ok(
+  (await said()) === '끝' && !(await seen('product-tour', '.ui-product-tour')),
+  'product tour: 건너뛰기 ends it, and the page is told',
+);
+
+await part('setup-checklist', '[data-step-state="current"] button').click();
+await ok(
+  (await wordsOf('setup-checklist', '[data-count]')) === '3/4' &&
+    (await holds('#setup-checklist [data-step-state="current"] button')()),
+  'setup checklist: a press does the step, and the focus goes to the next',
+);
+await tab.keyboard.press('Enter');
+await ok(
+  async () =>
+    (await said()) === '끝' && (await attr('setup-checklist', undefined, 'data-state')) === 'done',
+  'setup checklist: with the last step done the page is told',
+);
+
+await part('permission-priming', '.ui-button').first().click();
+await ok(
+  holds('#permission-priming [data-answer="yes"]'),
+  "permission priming: the button brings the system's question",
+);
+await tab.keyboard.press('Enter');
+await ok(
+  async () =>
+    (await wordsOf('permission-priming', '.ui-permission-priming__said')) === '켰습니다' &&
+    !(await seen('permission-priming', '.ui-permission-priming__system')),
+  'permission priming: the answer is said',
+);
+
+await part('personalization', '.ui-chip').first().click();
+await part('personalization', '.ui-personalization__q .ui-button').click();
+await ok(
+  (await wordsOf('personalization', '[data-count]')) === '1개 고름' &&
+    (await wordsOf('personalization', '.ui-personalization__said')) === '1개 분야로 맞췄습니다',
+  'personalization: a chip lets the button go on',
+);
+
+await part('template-picker', '[role=radio]').last().click();
+await tab.keyboard.press('ArrowRight');
+await part('template-picker', '.ui-template-picker__grid + .ui-button').click();
+await ok(
+  (await said()) === '빈 문서',
+  'template picker: the arrows go round, and 만들기 hands the picked one to the page',
+);
+
+await part('hotspot', '.ui-hotspot__dot').click();
+await ok(holds('#hotspot [data-got-it]'), 'hotspot: the dot opens its note, with the focus in it');
+await tab.keyboard.press('Enter');
+await ok(
+  async () => (await said()) === '봄' && !(await seen('hotspot', '.ui-hotspot__dot')),
+  'hotspot: 알겠어요 puts the dot away, and the page is told',
+);
+
+await ok(
+  (await heard(() => part('star-rating', '[data-value="2"]').click())) === 'ui-rate 2' &&
+    (await wordsOf('star-rating', '.ui-star-rating__word')) === '그저 그래요',
+  'star rating: a press sets it and tells the page',
+);
+await tab.keyboard.press('ArrowRight');
+await ok(
+  async () =>
+    (await attr('star-rating', undefined, 'data-value')) === '3' &&
+    (await part('star-rating', '[data-on]').count()) === 3,
+  'star rating: Right adds one',
+);
+
+const score = part('rating-distribution', '[data-n="4"]');
+await score.click();
+await ok(
+  (await score.getAttribute('aria-pressed')) === 'true' &&
+    (await attr('rating-distribution', undefined, 'data-filtered')) === '',
+  'rating distribution: a press keeps one score',
+);
+await score.click();
+await ok(
+  (await attr('rating-distribution', undefined, 'data-filtered')) === null,
+  'rating distribution: a second press lets go',
+);
+
+const up = part('thumbs-rating', '[data-k="up"]');
+await part('thumbs-rating', '[data-k="down"]').click();
+await ok(
+  (await heard(() => up.click())) === 'ui-rate "up"' &&
+    (await part('thumbs-rating', '[aria-pressed="true"]').count()) === 1,
+  'thumbs: one of the two at most',
+);
+await ok((await heard(() => up.click())) === 'ui-rate "none"', 'thumbs: a second press lets go');
+
+await part('like-button').click();
+await ok(
+  (await wordsOf('like-button', '.ui-like-button__count')) === ' 13개13',
+  'like button: the count moves by one, seen and read out',
+);
+
+const faces = part('emoji-reactions', '.ui-emoji-reactions__chip:not([data-add])');
+await faces.last().click();
+await ok(
+  (await faces.last().locator('.ui-emoji-reactions__count').textContent()) === ' 2개2',
+  'emoji reactions: a press adds yours',
+);
+await part('emoji-reactions', '[data-add]').click();
+await ok(holds('#emoji-reactions [data-g="smile"]'), 'emoji reactions: the plus opens more faces');
+await tab.keyboard.press('ArrowDown');
+await tab.keyboard.press('Enter');
+await ok(
+  async () => (await faces.count()) === 4 && (await faces.last().getAttribute('data-g')) === 'meh',
+  'emoji reactions: a face from there becomes a chip',
+);
+await faces.last().click();
+await ok(async () => (await faces.count()) === 3, 'emoji reactions: a chip at zero leaves');
+
+await part('nps-scale', '[role=radio]').last().click();
+await ok(
+  (await tab.locator('#nps-scale .ui-nps-scale__ends').getAttribute('data-picked')) === '권하는 쪽',
+  'recommendation scale: a pick names its group',
+);
+
+await part('review-card', '.ui-review-card__more').click();
+await part('review-card', '.ui-review-card__help').click();
+await ok(
+  (await wordsOf('review-card', '.ui-review-card__more')) === '접기' &&
+    (await wordsOf('review-card', '.ui-review-card__count')) === ' 4개4',
+  'review card: 더 보기 opens it, and 도움이 됨 counts you',
+);
+
+await ok(
+  (await heard(() => part('rating-prompt', '.ui-rating-prompt__close').click())) ===
+    'ui-dismiss null',
+  'rating prompt: the cross tells the page',
+);
+await part('rating-prompt', '.ui-star-rating__star').last().click();
+await ok(
+  async () =>
+    (await seen('rating-prompt', '.ui-rating-prompt__thanks')) &&
+    !(await seen('rating-prompt', '.ui-star-rating')),
+  'rating prompt: a star is thanked for',
+);
+
+await part('copy-link', 'button').click();
+await ok(
+  async () =>
+    (await tab.evaluate('copied')) === 'https://example.com/s/a1b2' &&
+    (await wordsOf('copy-link', '.ui-copy-link__label')) === '복사됨' &&
+    (await toast('링크를 복사했습니다')),
+  'copy link: the button copies the address and says so',
+);
+
+const sheet = part('share-sheet');
+await tab.evaluate("document.querySelector('#share-sheet dialog').showModal()");
+await part('share-sheet', '[data-target="download"]').press('ArrowRight');
+await ok(
+  holds('#share-sheet [data-target="link"]'),
+  'share sheet: the arrows go round its targets',
+);
+await tab.keyboard.press('Enter');
+await ok(
+  async () =>
+    !(await sheet.isVisible()) && (await tab.evaluate('copied')) === 'https://example.com/sheet',
+  "share sheet: 링크 복사 copies the page's own address, and the sheet goes",
+);
+
+const invite = part('invite-field', 'input');
+const send = part('invite-field', '.ui-invite-field__send');
+await invite.pressSequentially('Kim@example.com,');
+await ok(async () => (await send.innerText()) === '2명 초대', 'invite field: a comma makes a chip');
+await invite.pressSequentially('kim ');
+await ok(
+  (await wordsOf('invite-field', '.ui-help')) === '메일 주소가 아닙니다',
+  'invite field: what is no address stays, with the reason',
+);
+await invite.fill('');
+await send.click();
+await ok(
+  (await said()) === 'lee@example.com kim@example.com' &&
+    (await part('invite-field', '.ui-chip').count()) === 0,
+  'invite field: the page gets the addresses',
+);
+
+await part('access-level', '.ui-access-level__button').click();
+await part('access-level', '[data-value="edit"]').click();
+await ok(
+  (await wordsOf('access-level', '.ui-access-level__value')) === '편집' &&
+    (await attr('access-level', undefined, 'data-level')) === 'edit',
+  'access level: the button shows what the menu picked',
+);
+
+await part('embed-code', '[role=radio]').click();
+await part('embed-code', '.ui-embed-code__copy').click();
+await ok(
+  async () =>
+    (await tab.evaluate('copied')) === '<iframe full>' && (await said()) === '코드를 복사했습니다',
+  "embed code: the page's code for that width is copied, and said in the page's own way",
+);
+
+await part('collaborator-avatars', '.ui-collaborator-avatars__more').click();
+await ok(
+  () => seen('collaborator-avatars', '.ui-collaborator-avatars__list'),
+  'collaborators: +3 opens the list of the rest',
+);
+await tab.keyboard.press('Escape');
+await ok(
+  async () => !(await seen('collaborator-avatars', '.ui-collaborator-avatars__list')),
+  'collaborators: Escape closes it',
+);
+
+await part('mega-menu', '.ui-mega-menu__trigger').press('Enter');
+await ok(() => seen('mega-menu', '.ui-mega-menu__panel'), 'mega menu: Enter opens its panel');
+await tab.keyboard.press('Escape');
+await ok(
+  async () =>
+    !(await seen('mega-menu', '.ui-mega-menu__panel')) &&
+    (await attr('mega-menu', undefined, 'data-state')) === 'closed',
+  'mega menu: Escape closes it',
+);
+await part('mega-menu', '.ui-mega-menu__trigger').hover();
+await ok(
+  () => seen('mega-menu', '.ui-mega-menu__panel'),
+  'mega menu: the pointer resting on it opens it too',
+);
+
+await part('utility-nav', '[data-login]').click();
+await ok(
+  holds('#utility-nav [data-logout]'),
+  'utility nav: 로그인 swaps the links, with the focus on 로그아웃',
+);
+
+await part('language-switcher', '.ui-language-switcher__button').click();
+await part('language-switcher', '[data-lang="en"]').click();
+await ok(
+  (await attr('language-switcher', '.ui-language-switcher__button', 'aria-label')) ===
+    '언어 바꾸기, 지금 English' &&
+    (await wordsOf('language-switcher', '.ui-language-switcher__button span')) === 'English',
+  'language switcher: the button shows the language that was picked',
+);
+
+const burger = part('mobile-menu', 'button[aria-expanded]');
+await burger.click();
+await ok(holds('#mobile-menu .ui-mobile-menu a'), 'mobile menu: it opens with the focus in it');
+await tab.keyboard.press('Escape');
+await ok(
+  async () =>
+    !(await seen('mobile-menu', '.ui-mobile-menu')) &&
+    (await holds('#mobile-menu button[aria-expanded="false"]')()),
+  'mobile menu: Escape closes it, and the focus is back',
+);
+
+await part('comment-fold', '.ui-comment-item__more').click();
+await ok(
+  (await attr('comment-fold', '.ui-comment-item__text', 'data-open')) === 'true' &&
+    (await wordsOf('comment-fold', '.ui-comment-item__more')) === '접기',
+  'comment: 펼치기 opens the whole of it',
+);
+
+const tip = (index: number) =>
+  tab.evaluate<string>(
+    `getComputedStyle(document.querySelectorAll('#tooltips .ui-tooltip')[${index}]).opacity`,
+  );
+await part('tooltips', '.ui-avatar').first().focus();
+await ok(
+  async () => (await tip(0)) === '1' && (await part('tooltips', '[data-show]').count()) === 0,
+  'tooltips: the focus opens one, and the one pinned open lets go',
+);
+await tab.keyboard.press('Escape');
+await ok(async () => (await tip(0)) === '0', 'tooltips: Escape hides it');
+
+const tour = part('coach-tour', '.ui-coach-tour');
+await part('coach-tour', '[data-coach-start]').click();
+await ok(
+  (await wordsOf('coach-tour', '.ui-coach-mark__step')) === '1 / 2' &&
+    (await wordsOf('coach-tour', '.ui-coach-mark__title')) === '상품',
+  'coach tour: it starts at the first target there is',
+);
+await tab.keyboard.press('Enter');
+await tab.keyboard.press('Enter');
+await ok(
+  async () => !(await tour.isVisible()) && (await holds('#coach-tour [data-coach-start]')()),
+  'coach tour: at its end the focus is back on what started it',
+);
+
+/* a part with nothing but its element, or with less than the page may give: put on the page, looked at, then wired */
+const put = async (html: string, wiring: string) => {
+  await tab.evaluate(`(() => {
+    document.querySelector('#put')?.remove();
+    document.body.insertAdjacentHTML('beforeend', ${JSON.stringify(`<section class="ui-page" id="put">${html}</section>`)});
+    const el = document.querySelector('#put').firstElementChild;
+    ${wiring}
+  })()`);
+  return tab.locator('#put > *');
+};
+const text = (selector: string) => tab.locator(`#put ${selector}`).first().textContent();
+
+for (const [name, wire, title, first, shown] of [
+  ['inline-calendar', 'wireInlineCalendar', '.ui-inline-calendar__title', '2027년 1월', 42],
+  ['month-view', 'wireMonthView', '.ui-month-view__title', '2027년 1월', 42],
+  ['week-strip', 'wireWeekStrip', '[data-date] span', '27', 7],
+  ['month-picker', 'wireMonthPicker', 'b', '2027', 12],
+] as const) {
+  const empty = await put(`<div class="ui-${name}"></div>`, `${wire}(el)`);
+  await ok(
+    async () =>
+      (await empty.locator('[data-date], [data-month]').count()) === shown &&
+      (await text(title)) === first &&
+      (await empty.locator('[data-today], [data-month][data-now]').count()) === 1,
+    `${name}: an empty element is drawn when it is wired, at today`,
+  );
+  const kept = name === 'month-picker' ? '[data-month="2026-05"]' : '[data-date="2026-12-08"]';
+  await put(
+    markup(name),
+    `el.querySelector('${kept}').focus();
+    el.firstElementChild.dataset.old = '';
+    ${wire}(el);
+    el.dataset.drawn = String(!el.querySelector('[data-old]'));`,
+  );
+  await ok(
+    async () =>
+      (await tab.locator('#put > [data-drawn="true"]').count()) === 1 &&
+      (await holds(`#put ${kept}`)()),
+    `${name}: drawn when it is wired, the day that had the focus has it still`,
+  );
+}
+
+await put(
+  '<div class="ui-month-view" data-month="2027-01"></div>',
+  `wireMonthView(el, { days: { '2027-01-05': { late: '<i>2</i>', due: '<i>3</i>' } } })`,
+);
+await ok(
+  async () =>
+    (await tab.locator('#put i').count()) === 0 &&
+    (await text('[data-date="2027-01-05"] [data-kind="late"]'))!.endsWith('<i>2</i>') &&
+    (await text('[data-date="2027-01-05"] [data-kind="due"]'))!.endsWith('<i>3</i>'),
+  'month view: what the page gives as a count is shown as text, never as markup',
+);
+
+/* a page left open past midnight */
+const open = `<div>${['inline-calendar', 'month-view', 'week-strip', 'month-picker'].map((name) => `<div class="ui-${name}"></div>`).join('')}</div>`;
+await tab.clock.setFixedTime('2027-01-31T23:59:00');
+await put(
+  open,
+  'const [grid, view, strip, months] = el.children; wireInlineCalendar(grid); wireMonthView(view); wireWeekStrip(strip); wireMonthPicker(months);',
+);
+await tab.clock.setFixedTime('2027-02-01T00:01:00');
+const late = (name: string, selector: string) => tab.locator(`#put .ui-${name}${selector}`);
+await late('month-view', ' [data-now]').click();
+await ok(
+  async () => (await late('month-view', '').getAttribute('data-value')) === '2027-02-01',
+  'month view: past midnight 오늘 is the new day',
+);
+await late('inline-calendar', ' [data-step="1"]').click();
+await ok(
+  async () =>
+    (await late('inline-calendar', ' [data-today]').getAttribute('data-date')) === '2027-02-01',
+  'inline calendar: past midnight the new day is the marked one',
+);
+await late('week-strip', ' [data-step="7"]').click();
+await late('week-strip', ' [data-step="-7"]').click();
+await ok(
+  async () =>
+    (await late('week-strip', ' [data-today]').getAttribute('data-date')) === '2027-02-01',
+  'week strip: past midnight the new day is the marked one',
+);
+await late('month-picker', ' [data-step="1"]').click();
+await late('month-picker', ' [data-step="-1"]').click();
+await ok(
+  async () => (await late('month-picker', ' [data-now]').getAttribute('data-month')) === '2027-02',
+  'month picker: past the last midnight of a month the new one is marked',
+);
+
+/* the comment box with no names and nobody to send to, in a dialog */
+const alone = await put(
+  `<dialog>${markup('comment-box')}</dialog>`,
+  "wireCommentBox(el.querySelector('.ui-comment-box')); el.showModal();",
+);
+const words = alone.locator('textarea');
+await words.fill('');
+await words.pressSequentially('@김');
+await ok(
+  (await alone.locator('.ui-opt, .ui-comment-box__none').count()) === 0,
+  'comment box without names: an @ opens nothing and says nothing',
+);
+await words.press('Escape');
+await ok(
+  async () => !(await alone.isVisible()),
+  'comment box without names: after an @ Escape closes the dialog around it',
+);
+await alone.evaluate((el: any) => el.showModal());
+await words.press('Control+Enter');
+await alone.locator('.ui-comment-box__answers > .ui-button').click();
+await ok(
+  (await words.inputValue()) === '@김',
+  'comment box without onSend: nothing is sent, and the text stays',
+);
+await put(
+  markup('comment-box'),
+  "wireCommentBox(el, { names: [{ name: '김설계' }] }); el.querySelector('textarea').value = '';",
+);
+await tab.locator('#put textarea').pressSequentially('@김');
+await ok(
+  async () => (await text('.ui-opt')) === '김김설계',
+  'comment box: a name without a note is shown by itself',
+);
+
+/* a result that comes when its dialog is closed, or was opened again */
+const twice = await put(
+  specimen('biometric-prompt'),
+  'window.reads = []; wireBiometricPrompt(el, { onScan: (set) => reads.push(set) }); el.showModal();',
+);
+const now = async () =>
+  `${await twice.getAttribute('data-state')}: ${await text('.ui-biometric-prompt__text')}`;
+const waiting = await now();
+const sensor = twice.locator('.ui-biometric-prompt__sensor');
+await sensor.click();
+await tab.evaluate("document.querySelector('#put > dialog').close()");
+await ok(
+  async () => (await twice.getAttribute('data-state')) === 'waiting',
+  'biometric prompt: closed while it reads, it waits again',
+);
+await tab.evaluate("reads[0]('success'); document.querySelector('#put > dialog').showModal()");
+await ok(
+  (await now()) === waiting,
+  'biometric prompt: a result that comes after it closed is not shown at the next opening',
+);
+await sensor.click();
+await tab.evaluate("reads[0]('failed')");
+await ok(
+  (await now()) === 'scanning: 확인하는 중',
+  'biometric prompt: the result of an earlier reading does not end this one',
+);
+await tab.evaluate("reads[1]('success')");
+await ok((await now()) === 'success: 확인했습니다', 'biometric prompt: its own result does');
+
+/* parts that got nothing from the page beside their element */
+await put(
+  `<div>${markup('price-summary')}</div>`,
+  "wirePriceSummary(el.querySelector('.ui-price-summary'))",
+);
+await price('#put', 10000, true);
+await ok(
+  String(await rows('#put')) === '10,000원,무료,-0원,10,000원',
+  'price summary without bill: the goods are the total',
+);
+const code = await put(markup('coupon-field'), 'wireCouponField(el)');
+await ok(
+  (await text('.ui-help')) === '',
+  "coupon field without hint: from the start the sample's line is gone",
+);
+await code.locator('input').fill('x');
+await code.locator('input').press('Enter');
+await code.locator('input').fill('welcome10');
+await ok(
+  (await text('.ui-help')) === '',
+  'coupon field without hint: nothing of the sample is said under the field',
+);
+const busy = await put(markup('button-loading'), 'wireButtonLoading(el)');
+await busy.click();
+await tab.evaluate("document.querySelector('#put > button').setState('default')");
+await ok(
+  (await busy.getAttribute('data-state')) === 'default',
+  'button that loads, without onPress: it waits until the page sets its state',
+);
+await put(specimen('walkthrough'), "wireWalkthrough(el.querySelector('.ui-walkthrough'))");
+await tab.locator('#put .ui-walkthrough__skip').click();
+await ok(
+  () => tab.locator('#put .ui-walkthrough__done').isVisible(),
+  'walkthrough without onDone: the line at its end stays',
+);
+const around = await put(specimen('product-tour'), 'window.start = wireProductTour(el)');
+await ok(
+  async () =>
+    (await around.getAttribute('data-touring')) === '' &&
+    (await text('.ui-product-tour__text')) === '새 도면 여기서 만듭니다.',
+  'product tour without steps: the card keeps its words',
+);
+await around.locator('[data-skip]').click();
+await tab.evaluate('start()');
+await ok(holds('#put [data-next]'), 'product tour: the page may start it again');
+/* a screen with one target more than the sample */
+const four = specimen('product-tour').replace(
+  '<button',
+  '<button type="button" data-tour-at="3">접기</button><button',
+);
+for (const [handed, count, what] of [
+  ['', 4, 'without steps: it goes to every target, and counts them'],
+  [
+    ", { steps: ['하나', '둘', '셋'].map((title) => ({ title, text: '' })) }",
+    3,
+    'is as long as its steps',
+  ],
+] as const) {
+  const tour = await put(four, `wireProductTour(el${handed})`);
+  const seenAt = [await text('.ui-product-tour__step')];
+  for (let i = 1; i < count; i++) await tour.locator('[data-next]').click();
+  seenAt.push(await text('.ui-product-tour__step'), await text('[data-next]'));
+  await tour.locator('[data-next]').click();
+  await ok(
+    String(seenAt) === `1 / ${count},${count} / ${count},마침` &&
+      !(await tour.locator('.ui-product-tour').isVisible()),
+    `product tour ${what} (${seenAt})`,
+  );
+}
+await put(specimen('hotspot'), "wireHotspot(el.querySelector('.ui-hotspot'))");
+await tab.locator('#put .ui-hotspot__dot').click();
+await tab.locator('#put [data-got-it]').click();
+await ok(
+  async () => !(await tab.locator('#put .ui-hotspot__dot').isVisible()),
+  'hotspot without onSeen: the dot goes',
+);
+const steps = await put(markup('setup-checklist'), 'wireSetupChecklist(el)');
+await steps.locator('[data-step-state="current"] button').click();
+await tab.keyboard.press('Enter');
+await ok(
+  async () => (await steps.getAttribute('data-state')) === 'done',
+  'setup checklist without onDone: it says by itself that all is done',
+);
+const cards = await put(markup('template-picker'), 'wireTemplatePicker(el)');
+await cards.locator('.ui-template-picker__grid + .ui-button').click();
+const none = await put(
+  markup('template-picker').replaceAll('aria-checked="true"', 'aria-checked="false"'),
+  'wireTemplatePicker(el, { onCreate: (name) => said.push(name) })',
+);
+await said();
+await none.locator('.ui-template-picker__grid + .ui-button').click();
+await ok(
+  (await said()) === '',
+  "template picker: with no card picked nothing is handed over, nor another picker's card",
+);
+const people = await put(markup('invite-field'), 'wireInviteField(el)');
+await people.locator('.ui-invite-field__send').click();
+await ok(
+  (await people.locator('.ui-chip').count()) === 1 &&
+    (await text('.ui-help')) === 'Enter로 더합니다',
+  'invite field without onInvite: nothing is sent, and the addresses stay',
+);
+const embed = await put(
+  specimen('embed-code'),
+  "wireRadios(el.querySelector('[role=radiogroup]')); wireEmbedCode(el)",
+);
+const kept = await text('code');
+await embed.locator('[role=radio]').click();
+await ok(
+  (await embed.getAttribute('data-width')) === 'full' && (await text('code')) === kept,
+  'embed code without code: another width leaves the code as it is',
+);
+await put(
+  markup('emoji-reactions').replaceAll('좋네요', '&lt;i&gt;좋네요&lt;/i&gt;'),
+  'wireEmojiReactions(el)',
+);
+await tab.locator('#put [data-add]').click();
+await tab.locator('#put [role=menuitem]').first().click();
+await ok(
+  (await text('.ui-emoji-reactions__chip:nth-of-type(4) .ui-vh')) === '<i>좋네요</i>' &&
+    (await tab.locator('#put i').count()) === 0,
+  "emoji reactions: a face's word is shown as text, never as markup",
+);
+
+const comments = DATA.find((c) => c.id === 'comment-item')!.variants.map((v) => v.html);
+await put(
+  `<div>${comments.join('')}</div>`,
+  `window.folds = 0;
+    try { for (const one of el.children) { wireCommentFold(one); folds++; } } catch {}`,
+);
+await tab.locator('#put .ui-comment-item__more[aria-expanded="false"]').last().click();
+await ok(
+  (await tab.evaluate('folds')) === comments.length &&
+    (await tab.locator('#put .ui-comment-item__more').last().textContent()) === '접기',
+  'comment: all of a list may be wired, the short ones among them',
+);
+
+/* a header with a button before the menu's own that opens something too */
+const language = /<button[^>]*ui-language-switcher__button.*?<\/button>/s.exec(
+  markup('language-switcher'),
+)![0];
+const header = await put(
+  markup('mobile-menu').replace('<button', `${language}<button`),
+  'wireMobileMenu(el)',
+);
+await header.locator('.demo-web-nav-burger').click();
+await ok(
+  async () =>
+    (await holds('#put .ui-mobile-menu a')()) &&
+    (await header.locator('.ui-language-switcher__button').textContent()) === '한국어',
+  'mobile menu: a language button before the menu button stays as it is',
+);
+
+/* the same parts on a page with the registry: what that page wrote itself is kept */
+const registry = await build({
+  stdin: {
+    contents: `import { UI } from './src/lib/ui/ui'; import './src/lib/ui/topics'; UI.init(document.body);`,
+    resolveDir: ROOT,
+  },
+  bundle: true,
+  write: false,
+  format: 'iife',
+});
+const own = await browser.newPage();
+own.on('pageerror', (e) => errors.push(e.message));
+await own.setContent(
+  html(
+    PARTS + TOPICS.map(topic).join('\n'),
+    `<div class="ui-page">${markup('coupon-field')
+      .replace('data-code="WELCOME10"', 'data-code="spring"')
+      .replace('견본 코드 WELCOME10', '봄 쿠폰을 넣으세요')}${markup('mobile-menu').replace(
+      '<button',
+      '<button type="button" aria-expanded="false">찾기</button><button',
+    )}</div>`,
+  ),
+);
+await own.addScriptTag({ content: registry.outputFiles[0]!.text });
+const couponHelp = own.locator('.ui-coupon-field .ui-help');
+const lines = [await couponHelp.textContent()];
+await own.locator('.ui-coupon-field input').fill('x');
+await own.locator('.ui-coupon-field input').press('Enter');
+await own.locator('.ui-coupon-field input').fill('xy');
+lines.push(await couponHelp.textContent());
+await ok(
+  String(lines) === '봄 쿠폰을 넣으세요,견본 코드 SPRING',
+  `coupon field in the registry: its own line, and after an error its own code (${lines})`,
+);
+await own.locator('.demo-web-nav-burger').click();
+await ok(
+  async () =>
+    (await own.locator('.ui-mobile-menu').isVisible()) &&
+    (await own.getByRole('button', { name: '찾기' }).count()) === 1,
+  'mobile menu in the registry: another button before the menu button stays as it is',
+);
+
 await ok(!errors.length, `no error in the page: ${errors}`);
 
 await browser.close();
