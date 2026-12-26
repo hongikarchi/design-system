@@ -11,6 +11,11 @@ export interface GridViewProps extends HTMLAttributes<HTMLDivElement> {
   state?: 'default' | 'hover' | 'selected';
   /** Whether the tiles have menus, for pictures (no rule reads it); a live tile's is its own `menu`. */
   menu?: 'false' | 'true';
+  /** What stands on the content's line at both ends of a row. `tile` (the default): the tile, so a picture starts a
+      little further in than the words above it. `picture`: the picture and its name; a tile's ground when it is pointed
+      at, pressed or selected goes out of the content by 0.375rem (0.25rem at size `s`), so give the grid that much room
+      at its sides, as an AppFrame's screen and a SplitPane do. */
+  edge?: 'tile' | 'picture';
   /** The tiles: GridViewTiles. */
   children?: ReactNode;
 }
@@ -19,6 +24,7 @@ export function GridView({
   size = 'm',
   state = 'default',
   menu = 'false',
+  edge = 'tile',
   children,
   className,
   ...rest
@@ -26,7 +32,12 @@ export function GridView({
   return (
     <div
       className={cx('ui-grid-view', className)}
-      {...dataProps({ size, state, menu: menu === 'true' ? menu : undefined })}
+      {...dataProps({
+        size,
+        state,
+        menu: menu === 'true' ? menu : undefined,
+        edge: edge === 'picture' ? edge : undefined,
+      })}
       {...rest}
     >
       {children}

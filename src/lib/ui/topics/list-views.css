@@ -100,16 +100,32 @@
 
 /* ===== grid-view · 그리드 뷰 =====
    Figma: List views / Grid view   Size=M|S  State=Default|Hover|Selected (of the second tile)  Menu=False|True
+     Edge=Tile|Picture
    Tiles of one size: the picture in a hairline frame of one proportion (16 to 10, whatever the tile's width), the
    name under it at weight 500. A tile is pressed, so it takes the hover and press grounds; the current tile is the
    selected ground at the same weight.
    Menu=True: a tile with a menu stands in a cell, and the menu's button lies on the picture's top corner, beside the
-   tile's button and not in it. It has a ground of its own, so its dots and its focus ring are read on any picture. */
+   tile's button and not in it. It has a ground of its own, so its dots and its focus ring are read on any picture.
+   Edge=Picture: the first picture of a row, and the names, start on the line of the words above, and the last one ends
+   where the content does. What a tile stands on when it is pointed at, pressed or current goes on around the picture,
+   out of the content by the tile's own padding (0.375rem, at size S 0.25rem) and no further: its focus ring is drawn
+   inside that edge. So the place it stands in keeps that much room at its sides, as a screen and a pane do. */
 .ui-grid-view {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-1);
   width: 100%;
+}
+.ui-grid-view[data-edge='picture'] {
+  width: calc(100% + 0.75rem);
+  margin-inline: -0.375rem;
+}
+.ui-grid-view[data-edge='picture'][data-size='s'] {
+  width: calc(100% + 2 * var(--space-1));
+  margin-inline: calc(-1 * var(--space-1));
+}
+.ui-grid-view[data-edge='picture'] .ui-grid-view__tile:focus-visible {
+  outline-offset: -0.1875rem;
 }
 /* what a page wraps a tile in (a tile with a menu over it) is no wider than its column, and the tile fills it */
 .ui-grid-view > * {

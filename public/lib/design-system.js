@@ -12972,11 +12972,15 @@
 		size: "s",
 		state: "default"
 	})} aria-label="${t} 메뉴" popovertarget="${id}" aria-haspopup="menu" aria-expanded="false">${icon$20("more-vertical")}</button><div class="ui-float demo-mi-pop" id="${id}" popover role="menu" aria-label="${t}" data-align="end"><button type="button" class="ui-opt" role="menuitem">${icon$20("edit")}이름 바꾸기</button><button type="button" class="ui-opt" role="menuitem">${icon$20("download")}내려받기</button></div></span>`;
-	var gridView = ({ menu, ...p }, n = 6) => {
+	var gridView = ({ menu, edge, ...p }, n = 6) => {
 		const more = menu === "true";
+		const asked = {
+			menu: more ? menu : void 0,
+			edge: edge === "picture" ? edge : void 0
+		};
 		return `<div ${attrs$18("grid-view", {
 			...p,
-			menu: more ? menu : void 0
+			...asked
 		})} data-ui="pick" data-current="true">${files.slice(0, n).map((f, i) => {
 			const tile = `<button type="button" class="ui-grid-view__tile" data-pick${forced(i, p)}><span class="ui-grid-view__pic">${pic$8(f[3])}</span><span class="ui-grid-view__name">${f[0]}</span></button>`;
 			return more ? `<div class="ui-grid-view__cell">${tile}${tileMenu(f[0])}</div>` : tile;
@@ -13303,7 +13307,7 @@
 					"그림 아래 이름"
 				],
 				use: "그림으로 알아보는 것을 고를 때.",
-				rules: ["칸마다 할 일이 있으면 그림 오른쪽 위에 메뉴 단추를 얹는다. 칸 단추 안에 넣지 않고 옆에 둔다: 메뉴를 눌러도 칸이 열리지 않는다."],
+				rules: ["칸마다 할 일이 있으면 그림 오른쪽 위에 메뉴 단추를 얹는다. 칸 단추 안에 넣지 않고 옆에 둔다: 메뉴를 눌러도 칸이 열리지 않는다.", "제목 아래에 사진을 놓는 화면에서는 줄을 사진에 맞춘다(edge=picture): 사진의 왼쪽 끝이 제목과 한 선에 선다. 가리킨 칸의 바탕은 그만큼 본문 밖으로 나간다."],
 				diff: {
 					masonry: "칸 높이가 모두 같다",
 					"bento-grid": "칸 크기가 모두 같다",
@@ -13316,12 +13320,16 @@
 						"hover",
 						"selected"
 					],
-					menu: ["false", "true"]
+					menu: ["false", "true"],
+					edge: ["tile", "picture"]
 				},
 				labels: {
 					m: "보통",
 					s: "작게",
-					menu: "칸마다 메뉴"
+					menu: "칸마다 메뉴",
+					edge: "본문 선에 맞추는 것",
+					tile: "칸",
+					picture: "사진"
 				},
 				parts: {
 					칸: "tile",

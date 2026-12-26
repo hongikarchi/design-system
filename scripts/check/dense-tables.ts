@@ -20,6 +20,10 @@
 //     month each show that they are pressed, and their words are read at rest, pointed at and pressed; a name keeps its
 //     ground; with two lines a long name is cut after the second and a short one stays one line high, one long word breaks, and a month with
 //     no room for names stays as it is (#531)
+//   grid view with edge="picture", on a phone and on a PC, in a frame's screen and in a pane, both sizes, with menus and
+//     without: the first picture and the names start on the line of the title and the words around, the last picture ends
+//     where they do, nothing scrolls sideways, and a tile's ground and its focus ring stand around the picture, uncut;
+//     without it the tile stands on that line (#533)
 //   table in a box: the box's line is its only edge, its words start under the box's title, and it stands on the box's
 //     ground, its pinned cells too; out of a box it has its edge (#486)
 //   a pinned name with a --color-surface of its own stands on that, as the 0.15.0 release says; no ground of a part
@@ -44,6 +48,7 @@ import { Box } from './src/components/box/Box';
 import { Button } from './src/components/button/Button';
 import { DropdownMenu, DropdownMenuItem } from './src/components/dropdown-menu/DropdownMenu';
 import { GroupedList } from './src/components/grouped-list/GroupedList';
+import { GridView, GridViewTile } from './src/components/grid-view/GridView';
 import { Icon } from './src/components/icon/Icon';
 import { Kebab } from './src/components/kebab/Kebab';
 import { Modal } from './src/components/modal/Modal';
@@ -81,7 +86,12 @@ const work = { '2026-12-02': { names: ['도면을 층별로 나누고 빠진 치
 work['2026-12-03'] = { names: ['https://example.com/' + 'a'.repeat(80)] };
 work['2026-12-10'] = work['2026-12-14'] = work['2027-01-01'] = work['2026-12-02'];
 const month = (p) => <MonthView today="2026-12-10" defaultValue="2026-12-14" days={work} {...p} />;
+const pictures = ({ menus, ...p }) => <><h2 className="ui-title">현장 사진</h2>
+  <GridView {...p}>{['배치도', '평면도', '단면도', '입면도', '모형 사진', '현장'].map((name) => <GridViewTile key={name} thumbnail={<svg viewBox="0 0 16 10" />} menu={menus ? menu : undefined}>{name}</GridViewTile>)}</GridView>
+  <p>{'사진 아래에 이어지는 설명입니다. '.repeat(20)}</p></>;
 const scenes = {
+  pictures: ({ place, ...p }) => place === 'frame' ? <AppFrame sheet="none">{pictures(p)}</AppFrame>
+    : <SplitView heading="제목" start={<SplitPane side="start">{pictures(p)}</SplitPane>} end={<SplitPane side="end">{pictures(p)}</SplitPane>} />,
   month: ({ ground, chosen, ...p }) => <AppFrame ground={ground} sheet="none"><style>{'*, *::before { transition: none !important }'}</style>{month({ ground, defaultValue: chosen, ...p })}</AppFrame>,
   rows: ({ ground, chosen }) => <AppFrame ground={ground} sheet="none"><style>{'*, *::before { transition: none !important }'}</style>
     <GroupedList ground={ground} scroll="page" selected={chosen} groups={[{ id: 'a', title: '오늘', rows: Object.entries(leads).map(([id, lead]) => ({ id, title: '도면', 'data-row': id, ...lead })) }]} /></AppFrame>,
@@ -421,6 +431,44 @@ for (const plain of [false, true]) {
       }
     }
   await pg.evaluate(`delete document.documentElement.dataset.theme`);
+  await pg.setViewportSize({ width: 1440, height: 800 });
+
+  /* pictures on the line of the words around them */
+  for (const width of [1440, 390]) {
+    await pg.setViewportSize({ width, height: 800 });
+    const odd: string[] = [];
+    for (const edge of ['tile', 'picture'])
+      for (const place of ['frame', 'pane'])
+        for (const size of ['m', 's'])
+          for (const menus of [false, true]) {
+            await show('pictures', { place, size, menus, ...(edge === 'picture' && { edge }) });
+            await pg.keyboard.press('Tab'); // from here on the focus shows its ring
+            const off =
+              (await pg.evaluate(`[...document.querySelectorAll('.ui-grid-view')].filter((e) => e.checkVisibility()).flatMap((grid) => {
+              const tiles = [...grid.querySelectorAll('.ui-grid-view__tile')], title = at(grid.previousElementSibling), text = at(grid.nextElementSibling);
+              const row = tiles.filter((t) => at(t).top === at(tiles[0]).top), part = (t, name) => t.querySelector('.ui-grid-view__' + name);
+              let box = grid.parentElement; while (!['auto', 'scroll', 'hidden', 'clip'].includes(getComputedStyle(box).overflowX)) box = box.parentElement;
+              const [first, last] = [row[0], row.at(-1)].map((t) => ${edge === 'picture'} ? part(t, 'pic') : t), far = (a, b) => Math.abs(a - b) > 0.1;
+              const wrong = [];
+              if (far(at(first).left, title.left) || far(at(last).right, text.right)) wrong.push('starts ' + (at(first).left - title.left) + ', ends ' + (at(last).right - text.right));
+              if (${edge === 'picture'} && far(words(part(row[0], 'name')).left, words(grid.previousElementSibling).left)) wrong.push('the name off the line');
+              if (box.scrollWidth > box.clientWidth) wrong.push('scrolls sideways by ' + (box.scrollWidth - box.clientWidth));
+              for (const t of ${edge === 'picture'} ? [row[0], row.at(-1)] : []) {
+                t.focus();
+                const s = getComputedStyle(t), out = parseFloat(s.outlineOffset), ring = parseFloat(s.outlineWidth), tile = at(t), pic = at(part(t, 'pic')), b = at(box);
+                if (!t.matches(':focus-visible') || !(ring > 0) || out + ring > 0) wrong.push('the ring goes ' + (out + ring) + ' out of the tile');
+                if (tile.left - out > pic.left || tile.right + out < pic.right) wrong.push('the ring lies on the picture');
+                if (tile.left < b.left || tile.right > b.left + box.clientWidth) wrong.push('the tile is cut');
+              }
+              return wrong.map((w) => '${edge} ${place} ${size}${menus ? ' menus' : ''}: ' + w);
+            })`)) as string[];
+            odd.push(...off);
+          }
+    await ok(
+      !odd.length,
+      `grid view, ${how}, ${width}: the picture on the line of the words, its marks around it and uncut ${odd.join('; ')}`,
+    );
+  }
   await pg.setViewportSize({ width: 1440, height: 800 });
 
   /* a name's own ground, in a table in a banner in a table in a quiet box */

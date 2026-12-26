@@ -232,7 +232,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['split view banners, grouped list by keys'],
   ],
   [
-    /^src\/components\/(app-frame|avatar|badge|box|button|dropdown-menu|grouped-list|icon|kebab|modal|month-view|popover|split-view|sticky-header|table)\//,
+    /^src\/components\/(app-frame|avatar|badge|box|button|dropdown-menu|grid-view|grouped-list|icon|kebab|modal|month-view|popover|split-view|sticky-header|table)\//,
     ['tables and grouped lists on a dense screen'],
   ],
   [
