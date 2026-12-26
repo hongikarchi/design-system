@@ -38,14 +38,14 @@ export interface MaskedValueProps extends Omit<HTMLAttributes<HTMLDivElement>, '
       가리기. */
   waiting?: boolean;
   /** Without `onAsk`: called when 보기, 가리기 or 복사 is pressed. The part does nothing more: the page gives the
-      `value`, takes it away, or copies it. */
+      `value`, takes it away, or copies it and says so (a toast). */
   onPress?: (what: 'show' | 'hide' | 'copy') => void;
   /** `false`: no 보기, for a value that is copied and never seen, or that another row's 보기 opens along. */
   reveal?: 'true' | 'false';
   /** `false`: no 복사. */
   copyable?: 'true' | 'false';
   /** It cannot be opened or copied now: the buttons are faint and are not pressed. A value that the page shows can still
-      be hidden. */
+      be hidden; one that is shown by `onAsk` goes by itself after its `seconds`. */
   disabled?: boolean;
   /** Why it could not be opened, under the row; read out when it comes. */
   error?: ReactNode;

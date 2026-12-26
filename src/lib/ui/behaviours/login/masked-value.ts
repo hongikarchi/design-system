@@ -114,10 +114,10 @@ export function wireMaskedValue(el: El, { ask, seconds = 20 }: MaskedValueOption
   return stop;
 }
 
-/** The page decides: a press on 보기, 가리기 or 복사 only calls `onPress`, and what is returned writes the row, all of it
-    at every call: `set({ value })` shows it, `set({})` masks it. Give two rows their values in one go to open both with
-    one press. A row that is wired again leaves the calls of the one before without effect, so an answer that comes late
-    is not written into another record's row. */
+/** The page decides: a press on 보기, 가리기 or 복사 only calls `onPress` (the page copies, and says so), and what is
+    returned writes the row, all of it at every call: `set({ value })` shows it, `set({})` masks it. Give two rows
+    their values in one go to open both with one press. A row that is wired again leaves the calls of the one before
+    without effect, so an answer that comes late is not written into another record's row. */
 export function wireMaskedValueByPage(
   el: El,
   { onPress }: { onPress?: (what: 'show' | 'hide' | 'copy') => void } = {},
