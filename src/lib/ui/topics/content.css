@@ -163,18 +163,19 @@
 }
 /* Under a finger the box of a task that can be ticked is pressed over --size-hit-touch. Its size stays; the tasks make
    the room: each holds the area of its own box in its air above and below, and its text starts where the area ends, so
-   no area lies over another, over a link or over the lines around the list. */
+   no area lies over another, over a link or over the lines around the list. A pixel lies between two areas: their edges
+   fall between pixels, and the later one would take half a pixel of the one before it. */
 @media (pointer: coarse) {
   .ui-markdown-view:has(li input[type='checkbox']:enabled) {
     --_text: calc((var(--_box) + var(--size-hit-touch)) / 2);
   }
   .ui-markdown-view li:has(> input:enabled, > :is(label, p) > input:enabled) {
     --_air: max(0px, calc((var(--size-hit-touch) - 1lh) / 2));
-    margin-top: 0;
+    margin-top: 0.0625rem;
     padding-block: var(--_air);
   }
   .ui-markdown-view li > :is(ul, ol) {
-    margin-top: max(var(--space-1), var(--_air));
+    margin-top: max(var(--space-1), calc(var(--_air) + 0.0625rem));
   }
   .ui-markdown-view input[type='checkbox']:enabled::before {
     content: '';
