@@ -2,6 +2,14 @@
    Every sample searches the same six drawings, so the parts can be compared.
    Parts named search-… belong to a sample only. */
 import { UI, type Topic, type El, type Props } from '../ui';
+import { suggestionRows, wireAutocomplete } from '../behaviours/search/autocomplete';
+import { commandRows, wireCommandPalette } from '../behaviours/search/command-palette';
+import { wireFilterChips } from '../behaviours/search/filter-chips';
+import { markMatches } from '../behaviours/search/match';
+import { wireRecentSearches } from '../behaviours/search/recent-searches';
+import { wireSearchBar } from '../behaviours/search/search-bar';
+import { wireSearchScope } from '../behaviours/search/search-scope';
+import { wireSortControl } from '../behaviours/search/sort-control';
 
 const { icon, attrs, esc, $, $$, on } = UI;
 
@@ -55,26 +63,7 @@ const commands = [
 
 const has = (text: string, q: string) => text.toLowerCase().includes(q.trim().toLowerCase());
 const find = (q: string) => sheets.filter((s) => has(s.name + ' ' + s.code, q));
-const fire = (el: El, name: string, detail: any) =>
-  el.dispatchEvent(new CustomEvent(name, { bubbles: true, detail }));
 const typed = (input: El) => input.dispatchEvent(new Event('input', { bubbles: true }));
-
-/* the text with every place the query matches wrapped in the match highlight */
-const hit = (text: string, q: string, type = 'mark') => {
-  q = q.trim().toLowerCase();
-  if (!q) return esc(text);
-  const low = text.toLowerCase();
-  let out = '',
-    at = 0,
-    i;
-  while ((i = low.indexOf(q, at)) >= 0) {
-    out +=
-      esc(text.slice(at, i)) +
-      `<mark class="ui-match-highlight" data-type="${type}">${esc(text.slice(i, i + q.length))}</mark>`;
-    at = i + q.length;
-  }
-  return out + esc(text.slice(at));
-};
 
 /* the search bar; every other part of this topic is built on it */
 const bar = (o: Props = {}) => {
@@ -98,22 +87,13 @@ const rows = (list: Props[], key = 'code') =>
     )
     .join('');
 
-const options = (q: string, id: string) => {
-  const list = q.trim() ? find(q) : sheets;
-  return list.length
-    ? list
-        .map(
-          (s, i) =>
-            `<li class="ui-opt" role="option" id="${id}-${i}" aria-selected="false" data-value="${esc(s.name)}"><span>${hit(s.name, q, 'bold')}</span><span class="ui-autocomplete__meta">${s.code}</span></li>`,
-        )
-        .join('')
-    : `<li class="ui-opt" role="option" aria-disabled="true">맞는 도면이 없습니다</li>`;
-};
+const suggestions = (q: string) => find(q).map((s) => ({ name: s.name, meta: s.code }));
+const noSheet = '맞는 도면이 없습니다';
 const autocomplete = (p: Props, o: Props = {}) => {
   const id = UI.uid('ac'),
     open = p.expanded === 'true';
   const value = o.value !== undefined ? o.value : p.state === 'empty' ? '창호' : open ? '면' : '';
-  return `<div ${attrs('autocomplete', p)} data-ui="autocomplete">${bar({ value, type: 'text', placeholder: '도면 이름', more: `role="combobox" aria-expanded="${open}" aria-controls="${id}" aria-autocomplete="list"` })}<ul class="ui-float" id="${id}" role="listbox" aria-label="맞는 도면"${open ? ' data-static' : ' hidden'}>${options(value, id)}</ul></div>`;
+  return `<div ${attrs('autocomplete', p)} data-ui="autocomplete">${bar({ value, type: 'text', placeholder: '도면 이름', more: `role="combobox" aria-expanded="${open}" aria-controls="${id}" aria-autocomplete="list"` })}<ul class="ui-float" id="${id}" role="listbox" aria-label="맞는 도면"${open ? ' data-static' : ' hidden'}>${suggestionRows(suggestions(value), value, id, noSheet)}</ul></div>`;
 };
 
 const recent = (p: Props, terms = recents) => {
@@ -169,28 +149,11 @@ const sorted = (by: string) =>
         : a.code.localeCompare(b.code),
   );
 
-const commandList = (q: string, id: string) => {
-  const list = commands.filter((c) => has(c.label + ' ' + c.group, q));
-  if (!list.length) return `<p class="ui-command-palette__none">맞는 명령이 없습니다</p>`;
-  let group = '';
-  return list
-    .map((c, n) => {
-      const head =
-        c.group !== group
-          ? `<p class="ui-command-palette__group" role="presentation">${c.group}</p>`
-          : '';
-      group = c.group;
-      return (
-        head +
-        `<div class="ui-opt" role="option" id="${id}-${n}" aria-selected="${n === 0}" data-active="${n === 0}" data-said="${c.said}">${icon(c.glyph)}<span>${hit(c.label, q, 'bold')}</span>${c.keys ? `<kbd>${c.keys}</kbd>` : ''}</div>`
-      );
-    })
-    .join('');
-};
+const findCommands = (q: string) => commands.filter((c) => has(c.label + ' ' + c.group, q));
 const palette = (p: Props, dialogId?: string) => {
   const id = UI.uid('cmd'),
     q = p.state === 'filtered' ? '도면' : p.state === 'empty' ? '인쇄' : '';
-  const inner = `<div class="ui-command-palette__field">${icon('search')}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="명령 찾기" placeholder="할 일 찾기" value="${q}" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="명령">${commandList(q, id)}</div><div class="ui-command-palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd>이동</span><span><kbd>Enter</kbd>실행</span></div>`;
+  const inner = `<div class="ui-command-palette__field">${icon('search')}<input type="text" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" aria-label="명령 찾기" placeholder="할 일 찾기" value="${q}" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="ui-command-palette__list" id="${id}" role="listbox" aria-label="명령">${commandRows(findCommands(q), q, id)}</div><div class="ui-command-palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd>이동</span><span><kbd>Enter</kbd>실행</span></div>`;
   return dialogId
     ? `<dialog class="ui-layer ui-command-palette" id="${dialogId}" aria-label="명령 찾기" data-ui="command-palette">${inner}</dialog>`
     : `<div ${attrs('command-palette', p, 'ui-layer')} data-static role="dialog" aria-label="명령 찾기" data-ui="command-palette">${inner}</div>`;
@@ -456,9 +419,9 @@ export const search: Topic = {
       props: { type: ['mark', 'bold', 'underline'] },
       labels: { mark: '형광펜', bold: '굵게', underline: '밑줄' },
       tokens: ['color/ink', 'color/warn', 'radius/s'],
-      render: (p) => `<span>${hit('1층 평면도', '평면', p.type)}</span>`,
+      render: (p) => `<span>${markMatches('1층 평면도', '평면', p.type)}</span>`,
       stage: () =>
-        `<div class="demo-search-stack" data-ui="search-mark">${bar({ value: '평면', placeholder: '찾을 말' })}<ul class="demo-search-rows">${lines.map((t) => `<li><span>${hit(t, '평면')}</span></li>`).join('')}</ul></div>`,
+        `<div class="demo-search-stack" data-ui="search-mark">${bar({ value: '평면', placeholder: '찾을 말' })}<ul class="demo-search-rows">${lines.map((t) => `<li><span>${markMatches(t, '평면')}</span></li>`).join('')}</ul></div>`,
     },
     {
       id: 'command-palette',
@@ -569,275 +532,40 @@ export const search: Topic = {
   ],
 };
 
-/* search-bar: the cross shows while there is text; the cross and Escape clear the field */
-UI.part('search-bar', (el) => {
-  const input = $('input', el),
-    clear = $('.ui-search-bar__clear', el);
-  const sync = () => {
-    clear.hidden = !input.value || input.disabled;
-  };
-  const wipe = () => {
-    input.value = '';
-    typed(input);
-    input.focus();
-  };
-  on(input, 'input', sync);
-  on(clear, 'click', wipe);
-  on(input, 'keydown', (e) => {
-    if (e.key === 'Escape' && input.value && !e.defaultPrevented) {
-      e.preventDefault();
-      e.stopPropagation();
-      wipe();
-    }
-  });
-  sync();
-});
+UI.part('search-bar', wireSearchBar);
 
-/* autocomplete: a combobox. Focus stays in the field; the arrows move the active option */
-UI.part('autocomplete', (el) => {
-  const input = $('input', el),
-    list = $('[role=listbox]', el);
-  if (list.hasAttribute('data-static')) return;
-  let at = -1;
-  const opts = () => $$('[role=option]:not([aria-disabled])', list);
-  const point = (i: number) => {
-    const o = opts();
-    at = o.length && i >= -1 ? (i + o.length) % o.length : -1;
-    o.forEach((x, n) => {
-      x.setAttribute('aria-selected', String(n === at));
-      x.dataset.active = String(n === at);
-    });
-    if (o[at]) {
-      input.setAttribute('aria-activedescendant', o[at]!.id);
-      o[at]!.scrollIntoView({ block: 'nearest' });
-    } else input.removeAttribute('aria-activedescendant');
-  };
-  const outside = (e: any) => {
-    if (!e.composedPath().includes(el)) shut(); // in a shadow root the target is its host
-  };
-  const open = () => {
-    if (!list.hidden) return;
-    list.hidden = false;
-    input.setAttribute('aria-expanded', 'true');
-    document.addEventListener('pointerdown', outside, true);
-  };
-  const shut = () => {
-    if (list.hidden) return;
-    point(-2);
-    list.hidden = true;
-    input.setAttribute('aria-expanded', 'false');
-    document.removeEventListener('pointerdown', outside, true);
-  };
-  const draw = () => {
-    list.innerHTML = options(input.value, list.id);
-    at = -1;
-    input.removeAttribute('aria-activedescendant');
-  };
-  const pick = (o: El) => {
-    input.value = o.dataset.value!;
-    typed(input);
-    shut();
-    fire(el, 'ui-pick', o.dataset.value);
-  };
-  on(input, 'input', () => {
-    draw();
-    open();
-  });
-  on(input, 'click', open);
-  on(input, 'keydown', (e) => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      open();
-      point(e.key === 'ArrowDown' ? at + 1 : at <= 0 ? opts().length - 1 : at - 1);
-    } else if (e.key === 'Enter' && !list.hidden && at >= 0) {
-      e.preventDefault();
-      pick(opts()[at]!);
-    } else if (e.key === 'Escape' && !list.hidden) {
-      e.preventDefault();
-      e.stopPropagation();
-      shut();
-    } else if (e.key === 'Tab') shut();
-  });
-  on(list, 'pointerdown', (e) => e.preventDefault());
-  on(list, 'click', (e) => {
-    const o = e.target.closest('[role=option]:not([aria-disabled])');
-    if (o) pick(o);
-  });
-});
+/* the rows and the numbers in the HTML stay until something is typed */
+const keep = (el: El, wire: () => void) => {
+  const own = $$('[role=listbox], .ui-search-scope__tabs i', el).map(
+    (x) => [x, [...x.childNodes]] as const,
+  );
+  wire();
+  own.forEach(([x, was]) => x.replaceChildren(...was));
+};
 
-/* recent-searches: a term moves to the top when used; the cross removes one; "전체 삭제" clears, with a way back */
-UI.part('recent-searches', (el) => {
-  const list = $('.ui-recent-searches__list', el),
-    none = $('.ui-recent-searches__none', el),
-    clear = $('.ui-recent-searches__clear', el);
-  const sync = () => {
-    const empty = !list.children.length;
-    none.hidden = !empty;
-    clear.hidden = empty;
-    el.dataset.state = empty ? 'empty' : 'default';
-  };
-  on(el, 'click', (e) => {
-    const li = e.target.closest('li');
-    if (li && e.target.closest('[data-remove]')) {
-      const next = li.nextElementSibling || li.previousElementSibling;
-      li.remove();
-      sync();
-      const to = next ? $('[data-term]', next) : null;
-      if (to) to.focus();
-    } else if (li && e.target.closest('[data-term]')) {
-      list.prepend(li);
-      const term = $('[data-term]', li);
-      term.focus();
-      fire(el, 'ui-pick', term.textContent.trim());
-    } else if (e.target.closest('.ui-recent-searches__clear')) {
-      const kept = Array.from(list.children);
-      list.replaceChildren();
-      sync();
-      UI.snackbar('최근 검색어를 모두 지웠습니다', {
-        action: '되돌리기',
-        onAction: () => {
-          list.append(...kept);
-          sync();
-        },
-      });
-    }
-  });
-});
+UI.part('autocomplete', (el) =>
+  keep(el, () => wireAutocomplete(el, { find: suggestions, none: noSheet })),
+);
 
-/* filter-chips: chips (and status counts) turn on and off; with data-selection="single" one at a time.
-   aria-pressed is the live state; a data-selected written at the start is kept in step with it. */
-UI.part('filter-chips', (el) => {
-  const chips = () => $$('.ui-chip, .ui-status-count', el),
-    press = (x: El, v: boolean) => {
-      x.setAttribute('aria-pressed', String(v));
-      if (x.dataset.selected) x.dataset.selected = String(v);
-    },
-    clear = $('.ui-filter-chips__clear', el);
-  const tell = () => {
-    const picked = chips()
-      .filter((c) => c.getAttribute('aria-pressed') === 'true')
-      .map((c) => c.dataset.value);
-    if (clear) clear.hidden = !picked.length;
-    fire(el, 'ui-filter', picked);
-  };
-  on(el, 'click', (e) => {
-    const c = e.target.closest('.ui-chip, .ui-status-count');
-    if (c) {
-      const now = c.getAttribute('aria-pressed') !== 'true';
-      if (el.dataset.selection === 'single') chips().forEach((x) => press(x, false));
-      press(c, now);
-      tell();
-    } else if (e.target.closest('.ui-filter-chips__clear')) {
-      chips().forEach((x) => press(x, false));
-      tell();
-      chips()[0]!.focus();
-    }
-  });
-});
+UI.part('recent-searches', (el) =>
+  wireRecentSearches(el, { say: (text, opt) => UI.snackbar(text, opt) }),
+);
 
-/* sort-control: the shared menu does the opening; this writes the choice on the button */
-UI.part('sort-control', (el) => {
-  on(el, 'ui-pick', (e) => {
-    const it = e.detail;
-    if (!it || !it.dataset) return;
-    el.dataset.value = it.dataset.value;
-    $('.ui-sort-control__value', el).textContent = it.textContent;
-    fire(el, 'ui-sort', it.dataset.value);
-  });
-});
+UI.part('filter-chips', wireFilterChips);
 
-/* command-palette: typing filters the commands, the arrows move, Enter runs.
-   As a <dialog> it closes first and says what it did once it is gone. */
-UI.part('command-palette', (el) => {
-  const input = $('input', el),
-    list = $('[role=listbox]', el),
-    dlg = el.matches('dialog') ? el : null;
-  let at = 0,
-    said = '';
-  const opts = () => $$('[role=option]', list);
-  const point = (i: number) => {
-    const o = opts();
-    if (!o.length) return input.removeAttribute('aria-activedescendant');
-    at = (i + o.length) % o.length;
-    o.forEach((x, n) => {
-      x.setAttribute('aria-selected', String(n === at));
-      x.dataset.active = String(n === at);
-    });
-    input.setAttribute('aria-activedescendant', o[at]!.id);
-    o[at]!.scrollIntoView({ block: 'nearest' });
-  };
-  const draw = () => {
-    list.innerHTML = commandList(input.value, list.id);
-    at = 0;
-    const first = opts()[0];
-    first
-      ? input.setAttribute('aria-activedescendant', first.id)
-      : input.removeAttribute('aria-activedescendant');
-  };
-  const run = (o: El | undefined) => {
-    if (!o) return;
-    if (dlg) {
-      said = o.dataset.said!;
-      UI.close(dlg);
-    } else UI.toast(o.dataset.said!);
-  };
-  on(input, 'input', draw);
-  on(el, 'keydown', (e) => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      point(at + (e.key === 'ArrowDown' ? 1 : -1));
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      run(opts()[at]);
-    }
-  });
-  on(list, 'pointerdown', (e) => e.preventDefault());
-  on(list, 'click', (e) => run(e.target.closest('[role=option]')));
-  if (dlg)
-    on(dlg, 'close', () => {
-      input.value = '';
-      draw();
-      if (said) {
-        UI.toast(said);
-        said = '';
-      }
-    });
-});
+UI.part('sort-control', wireSortControl);
 
-/* search-scope: the menu in front of the field and the tabs under it name the same choice */
-UI.part('search-scope', (el) => {
-  const input = $('input', el),
-    button = $('.ui-search-scope__button', el),
-    tabs = $('.ui-search-scope__tabs', el);
-  const set = (s: string) => {
-    el.dataset.scope = s;
-    input.placeholder = `${s}에서 찾기`;
-    if (button) {
-      $('span', button).textContent = s;
-      button.setAttribute('aria-label', `찾을 곳: ${s}`);
-    }
-    $$('[role=menuitemradio]', el).forEach((x) =>
-      x.setAttribute('aria-checked', String(x.dataset.value === s)),
-    );
-    if (tabs)
-      $$('[role=radio]', tabs).forEach((x) => {
-        const now = x.dataset.value === s;
-        x.setAttribute('aria-checked', String(now));
-        x.tabIndex = now ? 0 : -1;
-      });
-    fire(el, 'ui-scope', s);
-  };
-  on(el, 'ui-pick', (e) => {
-    const s = e.detail && e.detail.dataset && e.detail.dataset.value;
-    if (s && s !== el.dataset.scope) set(s);
-  });
-  on(input, 'input', () => {
-    if (tabs)
-      $$('[role=radio]', tabs).forEach((x) => {
-        $('i', x).textContent = count(x.dataset.value!, input.value) as any;
-      });
-  });
-});
+/* a command says what it did */
+UI.part('command-palette', (el) =>
+  keep(el, () =>
+    wireCommandPalette(el, {
+      find: findCommands,
+      onRun: (row) => row.dataset.said && UI.toast(row.dataset.said),
+    }),
+  ),
+);
+
+UI.part('search-scope', (el) => keep(el, () => wireSearchScope(el, { count })));
 
 /* ---------- sample-only parts ---------- */
 
@@ -923,7 +651,7 @@ UI.part('search-mark', (el) => {
   const draw = () => {
     const q = input.value.trim();
     list.innerHTML = lines
-      .map((t) => `<li data-dim="${!!q && !has(t, q)}"><span>${hit(t, q)}</span></li>`)
+      .map((t) => `<li data-dim="${!!q && !has(t, q)}"><span>${markMatches(t, q)}</span></li>`)
       .join('');
     out.textContent = q ? `${$$('mark', list).length}곳` : '';
   };
