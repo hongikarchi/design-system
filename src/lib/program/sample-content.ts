@@ -118,7 +118,8 @@ export interface Held {
   map: MapEntries | null;
   fromPreset: boolean;
 }
-export const office: Held = {
+/* made anew at each call, since the sample writes into what it holds */
+export const office = (): Held => ({
   values: officeValues(),
   parts: [
     presetPart('button', [
@@ -138,8 +139,8 @@ export const office: Held = {
   ],
   map: null,
   fromPreset: true,
-};
-export const competition: Held = {
+});
+export const competition = (): Held => ({
   values: officeValues(),
   parts: [
     presetPart('button', ['src/pages/Entry.tsx']),
@@ -166,7 +167,7 @@ export const competition: Held = {
     public: {},
   },
   fromPreset: false,
-};
+});
 export const linked = (p: Pick<Project, 'id' | 'name' | 'root'> & Partial<Project>): Project => ({
   layout: 'none',
   branch: 'main',

@@ -119,8 +119,8 @@ const said = (values: Text[], v: Text): Value => {
 const nothing = (fromPreset = false): Held => ({ values: [], parts: [], map: null, fromPreset });
 let projects: Project[] = is('no-projects') ? [] : linkedProjects;
 const held: Record<string, Held> = {
-  'office-site': is('bare') ? nothing(true) : office,
-  competition,
+  'office-site': is('bare') ? nothing(true) : office(),
+  competition: competition(),
 };
 const projectOf = (id: string): Project => {
   const p = projects.find((x) => x.id === id);
