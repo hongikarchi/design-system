@@ -208,12 +208,25 @@ const kvRows: [string, string, boolean?][] = [
 ];
 /* columns=2: the later half of the rows is the second column's, marked in the markup; folded, the order is the same */
 const keyValueList = (p: Props, rows = kvRows) =>
-  `<dl ${attrs('key-value-list', { align: 'start', rules: 'hair', density: 'regular', columns: '1', ...p })}>${rows
+  `<dl ${attrs('key-value-list', { align: 'start', rules: 'hair', density: 'regular', columns: '1', ...p, layout: p.layout === 'strip' ? p.layout : undefined })}>${rows
     .map(
       ([k, v, mono], i) =>
         `<div class="ui-key-value-list__row"${p.columns === '2' && i >= Math.ceil(rows.length / 2) ? ' data-column="2"' : ''}><dt class="ui-key-value-list__key">${k}</dt><dd class="ui-key-value-list__value${mono && v ? ' ui-mono' : ''}"${v ? '' : ' data-empty'}>${v || '–'}</dd></div>`,
     )
     .join('')}</dl>`;
+
+/* the strip's: a value that can be changed, a face, a date */
+const strip = (count = 3): string => {
+  const facts: [string, string][] = [
+    [
+      '상태',
+      `<button type="button" class="ui-key-value-list__button"><span class="ui-vh">상태 바꾸기 </span>진행 중${icon('chevron-down', 's')}</button>`,
+    ],
+    ['담당자', `${avatar({ type: 'name', size: 's', tone: 'tint-1' })}김도윤`],
+    ['마감일', '12월 18일'],
+  ];
+  return keyValueList({ layout: 'strip' }, facts.slice(0, count));
+};
 
 const listRows: [string, string][] = [
   ['배치도', 'A-001'],
@@ -264,6 +277,11 @@ const avatar = ({ tone, faded, letters, ...p }: Props, name = '도윤') =>
               ? `<img class="ui-avatar__picture" src="${face}" alt="김설계" data-ui="avatar-picture"><span hidden>김</span>`
               : '김'
   }</span>`;
+
+/* logo: the picture is a plain generated one (two blocks on a clear ground), of no company */
+const mark = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><path fill="#27272a" d="M18 18h18v44H18z"/><path fill="#71717b" d="M44 36h18v26H44z"/></svg>')}`;
+const logo = (p: Props, name = '한빛 설계') =>
+  `<span ${attrs('logo', p)} aria-hidden="true">${p.type === 'picture' ? `<img class="ui-logo__picture" src="${mark}" alt="" data-ui="avatar-picture"><span hidden>${name[0]}</span>` : name[0]}</span>`;
 
 /* a list of drawings; the second row carries the shown state. row=field: plain rows whose field fills them after its
    name; name-width=longest lets the names take the width of the longest one. has-match: what a search for 평면 matched in a title is a <mark>. */
@@ -786,8 +804,13 @@ export const basics: Topic = {
         '한 가지의 정보를 줄마다',
         '값이 한 줄로 맞춰진 목록',
         '빈 값은 줄표',
+        '작은 이름 아래 굵은 값이 옆으로',
       ],
-      use: '한 가지의 여러 필드를 이름과 값으로 보일 때. 필드가 많고 자리가 넓으면 두 단으로(columns=2): 첫 단을 위에서 아래로 읽고 다음 단으로 넘어가며, 목록이 좁아지면 같은 순서의 한 단이 된다. 서로 이어지는 필드(사람끼리, 사실끼리)를 순서대로 두면 한 단에 모인다.',
+      use: '한 가지의 여러 필드를 이름과 값으로 보일 때. 필드가 많고 자리가 넓으면 두 단으로(columns=2): 첫 단을 위에서 아래로 읽고 다음 단으로 넘어가며, 목록이 좁아지면 같은 순서의 한 단이 된다. 서로 이어지는 필드(사람끼리, 사실끼리)를 순서대로 두면 한 단에 모인다. 화면 제목 아래 서너 가지는 이름 아래 값이 오게 옆으로 늘어놓는다(layout=strip).',
+      rules: [
+        '옆으로 늘어놓을 때는 상자나 선을 긋지 않고 사이를 넓게 둔다. 네 가지를 넘으면 줄마다 하나씩 보인다.',
+        '바꿀 수 있는 값은 버튼(ui-key-value-list__button)으로 둔다. 올리거나 초점이 가면 드러난다.',
+      ],
       diff: {
         table: '여러 가지가 아니라 한 가지의 필드',
         list: '누르는 줄이 아니라 읽는 값',
@@ -798,8 +821,12 @@ export const basics: Topic = {
         rules: ['hair', 'none'],
         density: ['regular', 'compact'],
         columns: ['1', '2'],
+        layout: ['rows', 'strip'],
       },
       labels: {
+        layout: '놓임',
+        rows: '줄마다 하나',
+        strip: '옆으로 나란히',
         rules: '구분선',
         hair: '가는 선',
         regular: '보통',
@@ -808,22 +835,30 @@ export const basics: Topic = {
         '1': '한 단',
         '2': '두 단',
       },
-      parts: { 줄: 'row', 이름: 'key', 값: 'value' },
+      parts: { 줄: 'row', 이름: 'key', 값: 'value', '바꾸는 값': 'button' },
       /* slots: none; the rows come from a data prop, each with its name and value */
       slots: {},
       tokens: [
+        'color/hover',
+        'color/press',
         'color/ink',
         'color/ink-3',
         'color/line',
         'type/body',
+        'type/small',
+        'space/2',
         'space/3',
         'space/4',
         'size/control-s',
+        'radius/s',
         'line/hair',
+        'motion/fast',
+        'motion/ease',
       ],
       render: (p) => keyValueList(p),
-      /* the cell shows a piece: a code, a figure and an empty value */
-      stage: (p) => keyValueList(p, [kvRows[0]!, kvRows[1]!, kvRows[3]!]),
+      /* the cell shows a piece: a strip of two, then a row */
+      stage: () =>
+        `<div class="demo-basics-stack">${strip(2)}${keyValueList({}, [kvRows[0]!])}</div>`,
     },
     {
       id: 'accordion',
@@ -1241,6 +1276,52 @@ export const basics: Topic = {
       /* one person with the role under the name, then two side by side, each with the name */
       stage: () =>
         `<div class="demo-basics-stack">${person({ layout: 'stack' })}<span class="ui-person-group">${person({ role: 'hidden' }, people[1])}${person({ role: 'hidden' }, people[2])}</span></div>`,
+    },
+    {
+      id: 'logo',
+      ko: '로고',
+      en: 'Logo',
+      also: ['회사 표시', '브랜드 마크', '파비콘'],
+      keywords: ['모서리가 둥근 작은 네모 그림', '이름 첫 글자가 적힌 네모', '회사 이름 옆 그림'],
+      use: '회사나 프로젝트를 작은 네모로 나타낼 때. 옆 메뉴의 아이콘 자리, 이름 옆, 화면 제목 옆에 크기만 바꿔 쓴다.',
+      rules: [
+        '사람은 동그라미(avatar), 회사와 프로젝트는 네모다.',
+        '이름이 곁에 있으면 화면 읽기 프로그램이 건너뛰게 두고, 로고만 있으면 이름을 대체 글로 적는다.',
+      ],
+      diff: {
+        avatar: '사람이 아니라 회사나 프로젝트',
+        'logo-strip': '줄지어 보이는 것이 아니라 하나',
+      },
+      props: { type: ['letter', 'picture'], size: ['m', 's', 'l'] },
+      labels: { letter: '첫 글자', picture: '그림' },
+      parts: { 그림: 'picture' },
+      slots: {},
+      tokens: [
+        'color/surface',
+        'color/hover',
+        'color/ink-2',
+        'color/line',
+        'type/title',
+        'type/label',
+        'type/small',
+        'radius/s',
+        'radius/m',
+        'line/hair',
+      ],
+      render: (p) => logo(p),
+      stage: () =>
+        `<div class="demo-basics-stack">${(
+          [
+            ['l', 'picture', '한빛 설계'],
+            ['m', 'letter', '나루 구조'],
+            ['s', 'letter', '온뜰 조경'],
+          ] as [string, string, string][]
+        )
+          .map(
+            ([size, type, name]) =>
+              `<span class="demo-basics-row" style="justify-content:flex-start">${logo({ size, type }, name)}${name}</span>`,
+          )
+          .join('')}</div>`,
     },
     {
       id: 'divider',

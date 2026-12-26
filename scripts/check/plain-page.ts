@@ -103,6 +103,10 @@ const HANDING: Record<string, [wire: string, handed?: string]> = {
   ],
   'login/password-field': ['wirePasswordField'],
   'login/password-strength': ['wirePasswordStrength'],
+  'login/masked-value': [
+    'wireMaskedValue',
+    '{ seconds: 2, ask: (why) => { said.push(why); return new Promise((give, refuse) => Object.assign(window, { give, refuse })); } }',
+  ],
   'login/otp-input': ['wireOtpInput'],
   'login/remember-me': ['wireRememberMe', "{ notes: { false: '오늘만', true: '한 달 동안' } }"],
   'login/terms-consent': ['wireTermsConsent'],
@@ -604,6 +608,58 @@ await ok(
     (await answers.nth(2).isDisabled()),
   'answer group: the page puts the answers back, one that was off stays off',
 );
+
+/* the value is in the page only while it is shown: nowhere in its markup before, after, or while it is copied. The clipboard is the
+   page's own here too */
+await tab.evaluate(
+  "Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (text) => { window.kept = text; } } })",
+);
+const row = part('masked-value');
+const inPage = () => tab.evaluate(`document.documentElement.outerHTML.includes('key-4711')`);
+await row.locator('[data-show]').click();
+await ok(
+  (await said()) === 'show' && (await row.getAttribute('data-state')) === 'waiting',
+  'masked value: a press asks the page, and waits',
+);
+await tab.evaluate(`give('key-4711')`);
+await ok(
+  async () =>
+    (await row.locator('.ui-masked-value__text').textContent()) === 'key-4711' &&
+    (await row.locator('.ui-masked-value__left').textContent()) === '2초 남음' &&
+    (await row.locator('[data-show]').innerText()).endsWith('가리기'),
+  'masked value: it is shown with the seconds left',
+);
+await tab.clock.setFixedTime('2027-01-01T12:00:02');
+await ok(
+  async () => (await row.getAttribute('data-state')) === 'masked' && !(await inPage()),
+  'masked value: after its seconds it is out of the page',
+);
+await row.locator('[data-copy]').click();
+await tab.evaluate(
+  `window.seen = false; new MutationObserver(() => { seen ||= document.documentElement.outerHTML.includes('key-4711'); }).observe(document, { subtree: true, childList: true, attributes: true, characterData: true }); give('key-4711')`,
+);
+await ok(
+  async () =>
+    (await said()) === 'copy' &&
+    (await row.locator('[role="status"]').textContent()) === '복사했습니다' &&
+    (await tab.evaluate('kept')) === 'key-4711' &&
+    (await row.getAttribute('data-state')) === 'masked' &&
+    !(await tab.evaluate('seen')),
+  'masked value: copied, it was never in the page',
+);
+await row.locator('[data-show]').click();
+await tab.evaluate(`refuse(new Error('no'))`);
+await ok(
+  async () => (await row.locator('.ui-masked-value__text').textContent()) === '가져오지 못했습니다',
+  'masked value: a refusal is said in words',
+);
+await row.locator('[data-show]').click();
+await tab.evaluate('give(null)');
+await ok(
+  async () => (await row.getAttribute('data-state')) === 'masked',
+  'masked value: given nothing, it stays masked',
+);
+await said();
 
 const secret = part('password-field', 'input');
 await part('password-field', '.ui-password-field__toggle').click();

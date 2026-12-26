@@ -4,6 +4,7 @@
 import { UI, type Topic, type Props } from '../ui';
 import { BIO, BIO_SAYS, glyph, wireBiometricPrompt } from '../behaviours/login/biometric-prompt';
 import { refusal, warn, wireLoginForm } from '../behaviours/login/login-form';
+import { wireMaskedValue } from '../behaviours/login/masked-value';
 import { wireOtpInput } from '../behaviours/login/otp-input';
 import { wirePasswordField } from '../behaviours/login/password-field';
 import { wirePasswordStrength } from '../behaviours/login/password-strength';
@@ -165,6 +166,14 @@ const bioInner = (p: Props, static_: boolean) => {
   const t = BIO[p.type]!;
   return `<h2 class="ui-biometric-prompt__title">${t.title}</h2><button type="button" class="ui-biometric-prompt__sensor" aria-label="${t.press}">${glyph(p.state === 'success' ? 'check' : t.glyph)}</button><p class="ui-biometric-prompt__text" aria-live="polite">${BIO_SAYS[p.state] || t.wait}</p>
       <div class="ui-biometric-prompt__foot"><button type="button" class="ui-button" data-variant="secondary"${static_ ? '' : ' data-close'}>취소</button><button type="button" class="ui-button" data-variant="secondary"${static_ ? '' : ' data-close data-say="비밀번호 입력으로 바꿉니다"'}>비밀번호 사용</button></div>`;
+};
+
+/* masked-value: a row; what is shown is the behaviour's to write, and here the picture of it */
+const masked = (p: Props, name = '출입문 번호') => {
+  const shown = p.state === 'shown';
+  const button = (hook: string, word: string) =>
+    `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-${hook}><span class="ui-vh">${name} </span><span data-word>${word}</span></button>`;
+  return `<div ${attrs('masked-value', p)} data-ui="masked-value"><span class="ui-masked-value__name">${name}</span><span class="ui-masked-value__value"><span class="ui-masked-value__dots" aria-hidden="true">••••••••••</span><span class="ui-masked-value__said ui-vh">가려짐</span><span class="ui-masked-value__text">${shown ? '0427' : p.state === 'failed' ? '가져오지 못했습니다' : ''}</span><span class="ui-masked-value__left" aria-hidden="true">${shown ? '18초 남음' : ''}</span></span><span class="ui-masked-value__tools">${p.reveal === 'true' ? button('show', shown ? '가리기' : '보기') : ''}${button('copy', '복사')}</span><span class="ui-vh" role="status"></span></div>`;
 };
 
 export const login: Topic = {
@@ -603,6 +612,65 @@ export const login: Topic = {
         return `<div class="demo-login-row"><button type="button" class="demo-mini" aria-label="지문 인증 창 열기" data-open="#${f}"><i data-is="scrim"></i><i data-is="panel" class="demo-login-bio-panel"></i><i data-is="accent" class="demo-login-bio-dot"></i><i class="demo-login-bio-line"></i></button><button type="button" class="ui-button" data-icon="only" aria-label="지문으로 로그인" data-open="#${f}">${icon('fingerprint')}</button><button type="button" class="ui-button" data-icon="only" aria-label="얼굴로 로그인" data-open="#${c}">${icon('scan-face')}</button>${dialog(f, 'fingerprint')}${dialog(c, 'face')}</div>`;
       },
     },
+    {
+      id: 'masked-value',
+      ko: '가려진 값',
+      en: 'Masked value',
+      also: ['비밀 값', '숨긴 값', '시크릿'],
+      keywords: [
+        '점으로 가린 글',
+        '보기와 복사가 있는 줄',
+        '몇 초 뒤 다시 가려지는 값',
+        '출입문 번호',
+      ],
+      use: '늘 보여 둘 수 없는 값을 물을 때만 보일 때. 보기를 누르면 몇 초 동안 보이고 다시 가려진다. 여러 줄은 한 바탕에 담는다(ui-masked-value-group).',
+      rules: [
+        '가려져 있을 때 값은 화면의 코드 어디에도 두지 않는다. 부품이 누를 때마다 화면에 묻는다.',
+        '점은 값의 길이와 상관없이 늘 열 개다.',
+        '눈으로 볼 까닭이 없는 값에는 복사만 둔다(reveal=false).',
+      ],
+      diff: {
+        'password-field': '적어 넣는 칸이 아니라 이미 있는 값',
+        'copy-link': '누르기 전에는 값을 보이지 않는다',
+      },
+      props: { reveal: ['true', 'false'], state: ['masked', 'waiting', 'shown', 'failed'] },
+      labels: {
+        reveal: '보기 버튼',
+        masked: '가려짐',
+        waiting: '묻는 중',
+        shown: '보임',
+        failed: '못 가져옴',
+      },
+      parts: {
+        이름: 'name',
+        값: 'value',
+        점: 'dots',
+        '보이는 값': 'text',
+        '남은 초': 'left',
+        버튼: 'tools',
+        묶음: 'group',
+      },
+      slots: {},
+      needs: ['basics'],
+      tokens: [
+        'color/hover',
+        'color/press',
+        'color/ink',
+        'color/ink-2',
+        'color/ink-3',
+        'type/body',
+        'type/small',
+        'font/mono',
+        'space/1',
+        'space/2',
+        'space/3',
+        'space/4',
+        'radius/m',
+      ],
+      wide: true,
+      render: (p) => masked(p),
+      stage: () => masked({ reveal: 'true', state: 'masked' }),
+    },
   ],
 };
 
@@ -620,6 +688,11 @@ UI.part('social-login', (el) =>
       }, 900),
   }),
 );
+
+/* masked-value: in the sample the value comes after a moment */
+UI.part('masked-value', (el) => {
+  wireMaskedValue(el, { ask: () => new Promise((give) => setTimeout(give, 300, '0427')) });
+});
 
 UI.part('password-field', wirePasswordField);
 UI.part('password-strength', wirePasswordStrength);

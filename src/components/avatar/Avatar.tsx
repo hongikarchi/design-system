@@ -85,10 +85,17 @@ export interface AvatarPictureProps {
   src: string;
   /** As Avatar's `alt`. */
   alt?: string;
+  /** The look of another part that shows a picture so (Logo). */
+  className?: string;
   children?: ReactNode;
 }
 
-export function AvatarPicture({ src, alt = '', children }: AvatarPictureProps) {
+export function AvatarPicture({
+  src,
+  alt = '',
+  className = 'ui-avatar__picture',
+  children,
+}: AvatarPictureProps) {
   const [broken, setBroken] = useState(false);
   const img = useRef<HTMLImageElement>(null);
   // one that failed before the page's script ran (server-rendered HTML) told nobody: it is opened again
@@ -100,7 +107,7 @@ export function AvatarPicture({ src, alt = '', children }: AvatarPictureProps) {
     <>
       <img
         ref={img}
-        className="ui-avatar__picture"
+        className={className}
         src={src}
         alt={alt}
         hidden={broken}

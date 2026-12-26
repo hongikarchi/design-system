@@ -121,3 +121,16 @@
   border-left: var(--line-hair) solid var(--color-line);
   white-space: normal;
 }
+/* the due dates of four rows of a list */
+.demo-date-due {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.demo-date-due > li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0.125rem 0;
+}

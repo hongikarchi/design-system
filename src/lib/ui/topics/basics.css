@@ -1386,6 +1386,7 @@
 
 /* ===== key-value-list · 이름-값 목록 =====
    Figma: Basics / Key-value list   Align=Start|End  Rules=Hair|None  Density=Regular|Compact  Columns=1|2
+                                    Layout=Rows|Strip
    The document's facts list in the UI's roles: a <dl> whose keys share one column, so every value starts
    (or, aligned to the end, ends) on one line; keys in the quiet ink, values in ink with tabular figures,
    hairlines between the rows. Keys take at most 40% and wrap; a key sits on its value's first line.
@@ -1493,6 +1494,96 @@
 /* in a box of rows the words start where a list's do, not at the box's edge */
 .ui-box[data-content='rows'] > .ui-box__content > .ui-key-value-list > .ui-key-value-list__row {
   padding-inline: var(--space-3);
+}
+
+/* strip: the few facts under a screen's title, side by side, each value under its small name. Only the room between them
+   tells them apart: no box and no line. Where the strip itself is narrow they stand two and two, on common edges */
+.ui-key-value-list[data-layout='strip'] {
+  --_room: var(
+    --space-6
+  ); /* after each value: where the arrow of one that can be changed shows itself */
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+}
+.ui-key-value-list[data-layout='strip'][data-rules] > .ui-key-value-list__row {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 var(--_room) 0 0;
+  border: 0;
+}
+.ui-key-value-list[data-layout='strip'] .ui-key-value-list__key {
+  font-size: var(--type-small);
+}
+.ui-key-value-list[data-layout='strip'] .ui-key-value-list__value {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control-s);
+  font-weight: 600;
+  text-align: start;
+}
+.ui-key-value-list__button {
+  position: relative; /* the words only a screen reader gets stay in it */
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--size-control-s);
+  margin-inline-start: calc(
+    -1 * var(--space-2)
+  ); /* the value stands under its name; its ground reaches past it */
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-s);
+  font-weight: inherit;
+  line-height: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--motion-ease);
+}
+.ui-key-value-list[data-layout='strip'] .ui-key-value-list__button {
+  margin-inline-end: calc(-1 * var(--_room));
+}
+.ui-key-value-list__button > .ui-icon:last-child {
+  color: var(--color-ink-3);
+  opacity: 0;
+}
+.ui-key-value-list__button:is(:focus-visible, [aria-expanded='true']) > .ui-icon:last-child,
+.ui-key-value-list__button:active > .ui-icon:last-child {
+  opacity: 1;
+}
+.ui-key-value-list__button[aria-expanded='true'] {
+  background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-key-value-list__button:hover {
+    background: var(--color-hover);
+  }
+  .ui-key-value-list__button:hover > .ui-icon:last-child {
+    opacity: 1;
+  }
+}
+.ui-key-value-list__button:active {
+  background: var(--color-press);
+}
+/* nothing hovers under a finger: the arrow says it at rest */
+@media (hover: none) {
+  .ui-key-value-list__button > .ui-icon:last-child {
+    opacity: 1;
+  }
+}
+@container (max-width: 30rem) {
+  .ui-key-value-list[data-layout='strip'][data-rules] > .ui-key-value-list__row {
+    flex: 0 0 calc((100% - var(--space-4)) / 2);
+    padding: 0;
+  }
+  .ui-key-value-list[data-layout='strip'] .ui-key-value-list__button {
+    margin-inline-end: 0;
+  }
 }
 
 /* ===== accordion · 아코디언 =====
@@ -2120,6 +2211,51 @@
   gap: var(--space-1) var(--space-3);
   min-width: 0;
   max-width: 100%;
+}
+
+/* ===== logo · 로고 =====
+   Figma: Basics / Logo   Type=Letter|Picture  Size=S|M|L
+   A company or a project: a rounded square, so that it is never taken for a person's circle. 20 in the icon's place of a
+   side menu's row, 28 beside a small name, 36 beside a screen's title. Without a picture the first letter stands on the
+   quiet grey; the hairline holds the square on a chosen row's ground, as it does the avatar's circle. */
+.ui-logo {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  overflow: clip;
+  border: var(--line-hair) solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--color-hover);
+  color: var(--color-ink-2);
+  font-size: var(--type-label);
+  font-weight: 600;
+  line-height: 1;
+  vertical-align: middle;
+}
+.ui-logo[data-size='s'] {
+  width: 1.25rem;
+  height: 1.25rem;
+  font-size: var(--type-small);
+}
+.ui-logo[data-size='l'] {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-m);
+  font-size: var(--type-title);
+}
+/* the whole logo, never cropped. A logo is drawn for white paper: one with a clear ground keeps a white one behind it in
+   the dark theme too (the surface at full lightness), and in high contrast, or its dark letters would be lost */
+.ui-logo__picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: oklch(from var(--color-surface) 1 0 0);
+  forced-color-adjust: none;
 }
 
 /* ===== divider · 디바이더 =====
