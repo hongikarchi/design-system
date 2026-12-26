@@ -29,7 +29,7 @@ const STATUS: Partial<Record<ErrorCode, number>> = {
   failed: 500,
 };
 const LARGEST_BODY = 1024 * 1024;
-/** How long the end waits for calls that still run: the window kills a server that has not ended after 15 seconds. */
+/** How long the end waits for calls that still run. A write is waited for longer: the window ends no server itself. */
 const LONGEST_END = 10_000;
 
 const byName = new Map(operations.map((operation) => [operation.name as string, operation]));

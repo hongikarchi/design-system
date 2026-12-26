@@ -26,11 +26,15 @@ namespace DesignSystem.Desktop
         /// a preview is held as long (server/src/write/writes.ts), so none that can still be written is lost.
         /// DESIGN_SYSTEM_QUIET: another number, for a trial.
         /// </summary>
-        private static readonly int QuietFor =
-            int.TryParse(Environment.GetEnvironmentVariable("DESIGN_SYSTEM_QUIET"), out int trial) ? trial : 600;
+        private static readonly int QuietFor = Trial("DESIGN_SYSTEM_QUIET", 600);
+        /// <summary>DESIGN_SYSTEM_BETWEEN: seconds between the server's end and the program's, for a trial that opens the window then.</summary>
+        private static readonly int Between = Trial("DESIGN_SYSTEM_BETWEEN", 0);
+        private static int Trial(string name, int usual) =>
+            int.TryParse(Environment.GetEnvironmentVariable(name), out int trial) ? trial : usual;
 
         private readonly ServerProcess server = new ServerProcess();
         private readonly Updater updater = new Updater();
+        public bool Returns => updater.Returns;
         private readonly Timer updates = new Timer { Interval = 60_000 };
         private readonly Timer unused = new Timer { Interval = Math.Min(60, QuietFor) * 1000 };
         private readonly WebView2 view = new WebView2 { Dock = DockStyle.Fill, Visible = false };
@@ -53,6 +57,8 @@ namespace DesignSystem.Desktop
         private bool updating;
         private int restarts;
         private bool picking;
+        /// <summary>The page holds something unsaved that ends with it: text, choices, an open dialog.</summary>
+        private bool holding;
         private bool quitting;
         private bool begun;
         private bool settingsAsked;
@@ -262,9 +268,12 @@ namespace DesignSystem.Desktop
                 case "open-accountswitch":
                     OpenAccountSwitch();
                     return;
+                case "changed":
                 case "unsaved":
                 case "saved":
-                    startup.Unsaved = asked == "unsaved";
+                    holding = asked == "unsaved";
+                    if (startup.Unsaved == (asked == "changed")) return;
+                    startup.Unsaved = asked == "changed";
                     Keep();
                     return;
             }
@@ -285,6 +294,8 @@ namespace DesignSystem.Desktop
 
         public void ComeForward()
         {
+            if (ended) return; // the start that follows answers it
+            Press.Answered();
             if (!Visible) Show();
             if (WindowState == FormWindowState.Minimized) WindowPlace.Unminimize(this);
             Activate();
@@ -432,7 +443,7 @@ namespace DesignSystem.Desktop
         /// the tray icon shown, nothing unsaved.
         /// </summary>
         private bool MayUpdate =>
-            updater.State == "ready" && updater.Available != startup.Tried && startup.Unsaved == false
+            updater.State == "ready" && updater.Available != startup.Tried && startup.Unsaved == false && !holding
             && !Visible && !tray.ContextMenuStrip.Visible && !ended;
 
         /// <summary>
@@ -450,26 +461,43 @@ namespace DesignSystem.Desktop
                 // a window opened from here on waits for the server that comes back
                 var back = new TaskCompletionSource<string>();
                 address = back.Task;
-                await Task.Run((Action)server.Stop);
-                if (ended) return; // 종료 or 지금 업데이트 was pressed meanwhile
-                tray.Visible = false;
-                await Task.Yield(); // a press on the icon that is still on its way comes first
-                if (MayUpdate && EndForUpdate()) return;
-                tray.Visible = true;
                 try
                 {
-                    back.SetResult(await server.Start());
+                    await Task.Run((Action)server.Stop);
+                    await Task.Delay(Between * 1000);
+                    if (ended) return; // 종료 or 지금 업데이트 was pressed meanwhile
+                    tray.Visible = false;
+                    await Task.Yield(); // a press on the icon that is still on its way comes first
+                    if (MayUpdate && EndForUpdate()) return;
                 }
-                catch (Exception error)
+                catch (Exception)
                 {
-                    back.SetException(error);
-                    Say("프로그램의 서버를 다시 켜지 못했습니다.\n" + error.Message);
+                    if (ended) return;
+                    /* Whatever it was, the program stays and needs its server. */
                 }
+                tray.Visible = true;
+                back.SetResult(await StartAgain());
             }
             finally
             {
                 updating = false;
             }
+        }
+
+        /// <summary>Starts the server until it runs: in the tray nobody sees that it is gone.</summary>
+        private async Task<string> StartAgain()
+        {
+            while (true)
+                try
+                {
+                    return await server.Start();
+                }
+                catch (Exception error)
+                {
+                    // a page that is open says so itself
+                    if (origin == null) Say("프로그램의 서버를 다시 켜지 못했습니다. 곧 다시 해 봅니다.\n" + error.Message);
+                    await Task.Delay(unused.Interval);
+                }
         }
 
         /// <summary>Ends for the fetched version, or gives false when that cannot be kept from being tried again, or not begun.</summary>
@@ -481,14 +509,15 @@ namespace DesignSystem.Desktop
             if (!Keep()) return false;
             try
             {
-                updater.ApplyAtEndAndReturn(Startup.Background, at.Length > 0 ? at : "/");
+                updater.ApplyAtEnd(Startup.Background, at.Length > 0 ? at : "/");
             }
             catch (Exception)
             {
                 return false; // Velopack says no more than that
             }
-            End();
-            Application.ExitThread();
+            // Velopack waits for the end now, so it comes whatever happens
+            try { End(); }
+            finally { Application.ExitThread(); }
             return true;
         }
 
@@ -531,7 +560,7 @@ namespace DesignSystem.Desktop
             else
             {
                 End();
-                updater.ApplyAtEnd();
+                updater.ApplyAtEnd(Press.Only);
                 Application.ExitThread();
             }
         }
@@ -568,7 +597,7 @@ namespace DesignSystem.Desktop
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             End();
-            updater.ApplyAtEnd();
+            updater.ApplyAtEnd(Press.Only);
             tray.Dispose();
             trayIcon?.Dispose();
             base.OnFormClosed(e);

@@ -2,7 +2,8 @@
 // copy and what its server writes alone (issue #538), the newer version is in place once that copy was ended, and a start
 // with no copy running puts it in place at once. While it waits, a still newer one takes its place, and stays out when its
 // download breaks off (issue #576). Unused in the tray, a copy puts it in place by itself, and not while its window is open
-// or minimised, a call runs or has just run, or something is unsaved. The newer versions are this one under other numbers.
+// or minimised, a call runs or has just run, or something is unsaved. Opened while it ends, it opens again, and its server
+// comes back when the end goes wrong. The newer versions are this one under other numbers.
 // The copies, their settings and their ports are the check's own, so that the person's program is not touched.
 //
 //   node scripts/program/build-windows.ts --installer
@@ -40,7 +41,7 @@ function ok(cond: unknown, what: string): void {
   if (!cond) fails.push(what);
 }
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
-const until = async (what: () => unknown, ms = 30000): Promise<boolean> => {
+const until = async (what: () => unknown, ms = 60000): Promise<boolean> => {
   for (const end = Date.now() + ms; Date.now() < end; await wait(200))
     if (await what()) return true;
   return false;
@@ -206,7 +207,11 @@ const waits = { VELOPACK_RESTART: 'true' };
 const QUIET = 6;
 /** Copies that may put the version they fetched in place by themselves (docs/SPEC.md, "Installing and running"). */
 const lone: ReturnType<typeof copy>[] = [];
-async function unused(name: string, desktop: object, args = ['--background']) {
+async function unused(
+  name: string,
+  desktop: object,
+  { args = ['--background'], more = {}, says = '' } = {},
+) {
   const own = await freePort();
   const settings = path.join(temp, `${name}-settings`);
   fs.mkdirSync(settings);
@@ -217,7 +222,14 @@ async function unused(name: string, desktop: object, args = ['--background']) {
     DESIGN_SYSTEM_DATA: settings,
     DESIGN_SYSTEM_UPDATES: temp,
     DESIGN_SYSTEM_QUIET: String(QUIET),
+    ...more,
   });
+  if (says) {
+    // a page that says no more than this to the window; no script in the page itself would run
+    const page = path.join(one.root, 'current/program/page');
+    fs.writeFileSync(path.join(page, 'index.html'), '<script src="/says.js"></script>');
+    fs.writeFileSync(path.join(page, 'says.js'), `chrome.webview.postMessage('${says}')`);
+  }
   const api = apiAt(own);
   const started = {
     ...one,
@@ -230,14 +242,17 @@ async function unused(name: string, desktop: object, args = ['--background']) {
           ({ seconds }) => seconds,
           () => undefined,
         ),
+    said,
     desktop: () => JSON.parse(fs.readFileSync(said, 'utf8')) as Record<string, unknown>,
+    /** Its window; '0' while none shows, or none of it runs. */
     window: () =>
       powershell(
-        `(Get-Process DesignSystem | Where-Object Path -like '${one.root}\\*').MainWindowHandle`,
-      ),
+        `[string](Get-Process DesignSystem -EA Ignore | Where-Object Path -like '${one.root}\\*').MainWindowHandle`,
+      ) || '0',
     first: one.open(args, waits),
   };
   lone.push(started);
+  await until(async () => (await started.quiet()) !== undefined);
   return started;
 }
 /** Whether a copy has stayed the older version, over more than twice the time it takes to be unused. */
@@ -256,17 +271,17 @@ async function byItself(): Promise<void> {
   await Promise.all([
     (async () => {
       const one = await unused('worked', { Unsaved: false });
-      await until(async () => (await one.quiet()) !== undefined);
-      const { id } = await one.api('create_project', { path: slow });
-      const change = { project: id, changes: [{ name: '--space-1', value: '5px' }] };
-      const { preview } = await one.api('update_value', { ...change, dry_run: true });
+      // the same file under another name: what is written over it changes there too, what takes its place does not
+      const first = fs.readFileSync(one.said, 'utf8');
+      fs.linkSync(one.said, one.said + '.first');
+      const site = slow('worked-site');
+      const { change, preview } = await site.changed(one.api);
       let calls = 0;
       for (const end = Date.now() + QUIET * 2500; Date.now() < end; await wait(1000))
         await one.api('list_projects', {}).then(() => (calls += 1));
       ok(one.version() === OLD, `called again and again, it stays: ${calls} calls`);
-      // git takes its time over this project now: a call that runs, and a write that waits for its turn behind it
-      execFileSync('git', ['-C', slow, 'config', 'filter.slow.clean', `sleep ${QUIET * 2.5}; cat`]);
-      fs.utimesSync(path.join(slow, 'src', 'tokens', 'tokens.css'), new Date(), new Date());
+      // a call that runs, and a write that waits for its turn behind it
+      site.slowBy(QUIET * 2.5);
       const from = Date.now();
       const call = one.api('update_value', { ...change, dry_run: true });
       const write = one.api('update_value', { ...change, preview });
@@ -286,9 +301,13 @@ async function byItself(): Promise<void> {
       ok(one.window() === '0', 'with no window');
       const { Tried, UpdatedAt } = one.desktop();
       ok(Tried === NEW && UpdatedAt, `and says when: ${JSON.stringify(one.desktop())}`);
+      ok(
+        fs.readFileSync(one.said + '.first', 'utf8') === first,
+        'and what it keeps takes the place of the older file whole',
+      );
     })(),
     (async () => {
-      const one = await unused('shown', {}, []);
+      const one = await unused('shown', {}, { args: [] });
       await until(() => one.window() !== '0');
       await until(() => one.desktop().Unsaved === false);
       const w = one.window();
@@ -306,6 +325,89 @@ async function byItself(): Promise<void> {
     (async () => {
       const one = await unused('unsaved', { Unsaved: true });
       ok(await stays(one), 'with something unsaved on its page it stays');
+    })(),
+    (async () => {
+      const one = await unused('held', {}, { args: [], says: 'unsaved' });
+      ok(
+        await until(() => typeof one.desktop().Unsaved === 'boolean'),
+        `its page says so: ${JSON.stringify(one.desktop())}`,
+      );
+      command(one.window(), 0xf060);
+      ok(await stays(one), 'and with something that ends with its page');
+      one.first.kill();
+      await until(() => !one.running().length);
+      one.open(['--background'], waits);
+      ok(await until(() => one.version() === NEW), `but not once it has ended: ${one.version()}`);
+    })(),
+  ]);
+  // half of them at a time: each is a program with a server, and most are changed over
+  await Promise.all([
+    (async () => {
+      const one = await unused(
+        'opened',
+        { Unsaved: false },
+        { more: { DESIGN_SYSTEM_BETWEEN: '6' } },
+      );
+      await until(async () => (await one.quiet()) === undefined);
+      one.open();
+      ok(
+        (await until(() => one.window() !== '0')) &&
+          (await until(async () => (await one.quiet()) !== undefined)) &&
+          (await stays(one)),
+        'opened between the end of its server and its own it stays, and its server is back',
+      );
+      command(one.window(), 0xf060);
+      ok(await until(() => one.version() === NEW), `and closed it updates: ${one.version()}`);
+    })(),
+    (async () => {
+      const one = await unused('pressed', { Unsaved: false });
+      await until(() => one.first.exitCode !== null);
+      // into the seconds in which its files are unpacked: an older version that opened now would be killed
+      await wait(1500);
+      one.open();
+      ok(
+        (await until(() => one.window() !== '0')) && one.version() === NEW,
+        `opened while it is changed over, the newer version opens: ${one.version()}`,
+      );
+      const running = one.running().join();
+      await wait(5000);
+      ok(one.running().join() === running, `and runs on: ${running}`);
+    })(),
+    (async () => {
+      const one = await unused('ended', { Unsaved: false });
+      const site = slow('ended-site');
+      const { change, preview } = await site.changed(one.api);
+      // longer than the 10 seconds the server waits for a call, and than the 15 after which it was once killed
+      site.slowBy(20);
+      const calls = [{ dry_run: true }, { preview }].map((how) =>
+        one.api('update_value', { ...change, ...how }).catch(() => {}),
+      );
+      await wait(1000);
+      one.open(['--quit']);
+      await wait(1000);
+      one.open();
+      await Promise.all(calls);
+      ok(await until(() => one.first.exitCode !== null), 'ended with a write that waits 20 s');
+      ok(site.held().includes('5px'), `the write is made: ${site.held()}`);
+      ok(
+        (await until(() => one.window() !== '0')) && one.version() === NEW,
+        `and opened meanwhile it opens again, as the newer version: ${one.version()}`,
+      );
+    })(),
+    (async () => {
+      const one = await unused('stuck', { Unsaved: false });
+      // what it tried cannot be kept, so it does not end; and its server cannot be started again
+      const server = path.join(one.root, 'current/program/design-system-server.exe');
+      fs.chmodSync(one.said, 0o444);
+      fs.renameSync(server, server + '.away');
+      ok(await until(async () => (await one.quiet()) === undefined), 'an update that goes wrong');
+      await wait(3000);
+      fs.renameSync(server + '.away', server);
+      fs.chmodSync(one.said, 0o666);
+      ok(
+        (await until(async () => (await one.quiet()) !== undefined)) && one.version() === OLD,
+        'leaves the older version, whose server comes back',
+      );
     })(),
     (async () => {
       const one = await unused('unknown', {});
@@ -331,20 +433,36 @@ async function byItself(): Promise<void> {
   ]);
 }
 /** A project that git can be made slow over, once its filter takes its time. */
-const slow = path.join(temp, 'slow');
-fs.mkdirSync(path.join(slow, 'src', 'tokens'), { recursive: true });
-fs.writeFileSync(path.join(slow, 'package.json'), '{ "devDependencies": { "vite": "8" } }\n');
-fs.writeFileSync(path.join(slow, '.gitattributes'), '*.css filter=slow\n');
-fs.writeFileSync(path.join(slow, 'src', 'tokens', 'tokens.css'), ':root {\n  --space-1: 4px;\n}\n');
-for (const args of [
-  ['init', '-q', '-b', 'main'],
-  ['add', '-A'],
-  ['commit', '-q', '-m', 'start'],
-])
-  execFileSync('git', [
-    ...['-c', 'user.name=check', '-c', 'user.email=check@example.com'],
-    ...['-c', 'core.autocrlf=false', '-C', slow, ...args],
-  ]);
+function slow(name: string) {
+  const root = path.join(temp, name);
+  const css = path.join(root, 'src', 'tokens', 'tokens.css');
+  fs.mkdirSync(path.dirname(css), { recursive: true });
+  fs.writeFileSync(path.join(root, 'package.json'), '{ "devDependencies": { "vite": "8" } }\n');
+  fs.writeFileSync(path.join(root, '.gitattributes'), '*.css filter=slow\n');
+  fs.writeFileSync(css, ':root {\n  --space-1: 4px;\n}\n');
+  const git = (...args: string[]) =>
+    execFileSync('git', [
+      ...['-c', 'user.name=check', '-c', 'user.email=check@example.com'],
+      ...['-c', 'core.autocrlf=false', '-C', root, ...args],
+    ]);
+  git('init', '-q', '-b', 'main');
+  git('add', '-A');
+  git('commit', '-q', '-m', 'start');
+  return {
+    /** Links it, and previews a change of its value. */
+    changed: async (api: ReturnType<typeof apiAt>) => {
+      const { id } = await api('create_project', { path: root });
+      const change = { project: id, changes: [{ name: '--space-1', value: '5px' }] };
+      const { preview } = await api('update_value', { ...change, dry_run: true });
+      return { change, preview };
+    },
+    slowBy: (seconds: number) => {
+      git('config', 'filter.slow.clean', `sleep ${seconds}; cat`);
+      fs.utimesSync(css, new Date(), new Date());
+    },
+    held: () => fs.readFileSync(css, 'utf8').replace(/\s+/g, ' '),
+  };
+}
 
 const app = copy('app');
 const alone = copy('alone');

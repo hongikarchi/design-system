@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -21,18 +22,29 @@ namespace DesignSystem.Desktop
         {
             bool quit = Array.IndexOf(args, "--quit") >= 0;
             bool background = Array.IndexOf(args, Startup.Background) >= 0;
+            bool ifPressed = Array.IndexOf(args, Press.Only) >= 0;
             // the page the program had when it updated itself
             string page = Array.Find(args, one => one.StartsWith("/", StringComparison.Ordinal));
-            using (var one = new Mutex(true, Name, out bool first))
+            // before anything else, since this start may end below without a window
+            if (args.Length == 0) Press.Keep();
+            using (var one = new Mutex(false, Name))
             {
+                // held by the copy that runs: that the name is there says less, since a start that just ends has it too
+                bool first;
+                // the start after an update has a moment for one that is just ending
+                try { first = one.WaitOne(background || ifPressed ? 1000 : 0); }
+                catch (AbandonedMutexException) { first = true; } // the copy before ended for an update, or was killed
+                bool changing = first && Updater.PutsInPlace;
                 // Installing, updating and removing call the program with arguments of their own; it then ends here.
                 // removing it takes its start with Windows away too
                 // A start puts a fetched version in place only when no copy runs: Velopack kills what runs from this
                 // folder to do so, the server in the middle of a write too (issue #538). The running copy does it at its end.
                 VelopackApp.Build()
                     .OnBeforeUninstallFastCallback(v => Startup.Remove())
-                    .SetAutoApplyOnStartup(first)
+                    .SetAutoApplyOnStartup(first && !changing)
                     .Run();
+                // it would be killed in a moment; the start that follows the change-over finds the press
+                if (changing) return 0;
                 if (!first)
                 {
                     // a start with Windows finds it running already: nothing to show
@@ -47,11 +59,11 @@ namespace DesignSystem.Desktop
                     }
                     catch (WaitHandleCannotBeOpenedException)
                     {
-                        /* It is only just starting. */
+                        /* It is only just starting, and finds the press itself. */
                     }
                     return 0;
                 }
-                if (quit) return 0;
+                if (quit || (ifPressed && !Press.Waits)) return 0;
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
                 using (var show = new EventWaitHandle(false, EventResetMode.AutoReset, ShowName))
@@ -62,10 +74,18 @@ namespace DesignSystem.Desktop
                     _ = form.Handle;
                     On(show, form, form.ComeForward);
                     On(end, form, form.Quit);
-                    if (background) Application.Run();
-                    else Application.Run(form);
+                    if (background && !Press.Waits) Application.Run();
+                    else
+                    {
+                        Press.Answered();
+                        Application.Run(form);
+                    }
+                    // Pressed while it ended: it opens again, now that a start is the first one. With a fetched version
+                    // the start that follows the change-over finds the press.
+                    if (form.Returns) return 0;
+                    one.ReleaseMutex();
+                    if (Press.Waits) Process.Start(Paths.Launcher)?.Dispose();
                 }
-                GC.KeepAlive(one);
                 return 0;
             }
         }
@@ -88,6 +108,38 @@ namespace DesignSystem.Desktop
                     /* The program is ending. */
                 }
             }) { IsBackground = true }.Start();
+        }
+    }
+
+    /// <summary>
+    /// That the person has opened the program and no window has come yet: a file of the settings folder, since the copy
+    /// that runs may be ending or being changed over for a newer one. The next one answers it then.
+    /// </summary>
+    internal static class Press
+    {
+        /// <summary>The argument of a start that opens the program only when a press waits: the one after 종료 and an update.</summary>
+        public const string Only = "--if-pressed";
+        private static readonly string Kept = Path.Combine(Paths.Data, "pressed");
+
+        public static bool Waits => File.Exists(Kept);
+
+        public static void Keep()
+        {
+            try
+            {
+                Directory.CreateDirectory(Paths.Data);
+                File.WriteAllText(Kept, "");
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+            {
+                /* The copy that runs is still told. */
+            }
+        }
+
+        public static void Answered()
+        {
+            try { File.Delete(Kept); }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) { /* Answered once more. */ }
         }
     }
 
