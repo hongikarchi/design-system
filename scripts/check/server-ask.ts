@@ -11,6 +11,7 @@ import { promisify } from 'node:util';
 import {
   API_PATH,
   MCP_PATH,
+  type ApiErrorBody,
   type CodePart,
   type CodeValue,
   type OperationName,
@@ -411,12 +412,16 @@ export async function ask(at: string, task: Task): Promise<Asked> {
           );
     await undo(taken);
     await write('create_values_from_code', { values, leave_out: [out] }, 'one file left out');
-    await write('create_values_from_code', { values }, 'names that are there');
+    const last = await write('create_values_from_code', { values }, 'names that are there');
     await commit(root);
 
     const { declared } = await look('with values');
     const [first, second] = declared;
-    if (!first || !second) throw new Error(`${name}: no values came from the code`);
+    if (!first || !second) {
+      const { code, message } = last as Partial<ApiErrorBody>;
+      const refused = code ? `: ${code}, ${message}` : '';
+      throw new Error(`${name}: no values came from the code${refused}`);
+    }
     const change = (value: string, more = {}) => ({
       changes: [{ name: first.name, value, ...more }],
     });

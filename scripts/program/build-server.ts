@@ -52,6 +52,9 @@ async function buildServer(): Promise<void> {
   });
   const blob = path.join(WORK, 'server.blob');
   const config = path.join(WORK, 'sea.json');
+  // the space for new objects stays small: work on a large project then takes a quarter less memory in the same time.
+  // --optimize-for-size would take still less, and made the preview of an update a third slower.
+  const small = '--max-semi-space-size=4';
   fs.writeFileSync(
     config,
     JSON.stringify({
@@ -60,12 +63,14 @@ async function buildServer(): Promise<void> {
       output: blob,
       disableExperimentalSEAWarning: true,
       useCodeCache: false,
-      // the space for new objects stays small: work on a large project then takes a quarter less memory in the same time.
-      // --optimize-for-size would take still less, and made the preview of an update a third slower.
-      execArgv: ['--max-semi-space-size=4'],
+      execArgv: [small],
     }),
   );
   run(process.execPath, ['--experimental-sea-config', config]);
+  if (!fs.readFileSync(blob).includes(small))
+    console.warn(
+      `Node ${process.versions.node} leaves ${small} out: the packed server will take more memory. A newer Node keeps it.`,
+    );
   const target = path.join(PROGRAM, SERVER);
   fs.copyFileSync(process.execPath, target);
   fs.chmodSync(target, 0o755);
