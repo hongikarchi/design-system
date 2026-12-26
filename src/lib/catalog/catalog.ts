@@ -59,6 +59,7 @@ import {
   type CatalogHost,
   type ScreenId,
 } from './project-view';
+import { PROPS, VALUES, propKo, valKo } from './property-words';
 
 type Token = TokenGroup['items'][number];
 interface Group {
@@ -126,95 +127,11 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   const WIDTHS = { side: { min: 200, max: 480 }, insp: { min: 280, max: 640 } };
   const MIDDLE = 340;
 
-  /* how a property and its values are said in Korean; an item can add its own in item.labels */
-  const PROPS: Record<string, string> = {
-    state: '상태',
-    type: '종류',
-    variant: '종류',
-    size: '크기',
-    tone: '색조',
-    selected: '선택',
-    checked: '체크',
-    expanded: '펼침',
-    'has-action': '버튼',
-    open: '열림',
-    side: '쪽',
-    align: '정렬',
-    icon: '아이콘',
-    shape: '모양',
-    layout: '배치',
-    density: '촘촘함',
-    orientation: '방향',
-    value: '값',
-    step: '단계',
-    count: '개수',
-    position: '자리',
-    mode: '방식',
-    level: '단계',
-    status: '상태',
-  };
-  const VALUES: Record<string, string> = {
-    default: '기본',
-    hover: '올림',
-    pressed: '누름',
-    focus: '초점',
-    disabled: '끔',
-    selected: '선택',
-    loading: '기다림',
-    error: '오류',
-    success: '성공',
-    warning: '주의',
-    info: '정보',
-    neutral: '보통',
-    danger: '위험',
-    on: '켬',
-    off: '끔',
-    true: '있음',
-    false: '없음',
-    primary: '주',
-    secondary: '보조',
-    ghost: '글자만',
-    s: '작게',
-    m: '보통',
-    l: '크게',
-    open: '열림',
-    closed: '닫힘',
-    checked: '체크',
-    unchecked: '빈 칸',
-    indeterminate: '일부',
-    filled: '채움',
-    empty: '빔',
-    readonly: '읽기 전용',
-    top: '위',
-    bottom: '아래',
-    left: '왼쪽',
-    right: '오른쪽',
-    start: '앞',
-    end: '뒤',
-    center: '가운데',
-    horizontal: '가로',
-    vertical: '세로',
-    icon: '아이콘',
-    text: '글자',
-    current: '지금',
-    done: '끝남',
-    todo: '남음',
-    none: '없음',
-    solid: '채움',
-    outline: '테두리',
-    active: '켜짐',
-    inactive: '꺼짐',
-  };
-  const propKo = (it: Item, k: string): string =>
-    (it.labels && it.labels[k]) || PROPS[k] || UI.figmaWord(k);
   /* drawing items share their property words (draw.ts) */
   if (UI.draw) {
     Object.assign(PROPS, UI.draw.labels);
     Object.assign(VALUES, UI.draw.labels);
   }
-  /* an item's label for one property's value ("row.plain") wins over its label for the value alone */
-  const valKo = (it: Item, v: string, k = ''): string =>
-    (it.labels && (it.labels[`${k}.${v}`] || it.labels[v])) || VALUES[v] || UI.figmaWord(v);
 
   const allTokens = UI.tokenGroups.flatMap((g) => g.items);
   const open = (): OpenProject | null => (state.project ? getSession().open : null);
