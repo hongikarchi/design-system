@@ -296,8 +296,16 @@ const groupDates: Record<string, string> = {
   '현장 사진': '12.28',
   '모형 사진': '12.28',
 };
+/* a title too long for one line (title-lines=two) */
+const groupLong: Record<string, string> = {
+  배치도: '배치도: 주차장 입구를 북쪽 길로 옮기고 나무 심는 자리를 넓힌 검토용 도면',
+};
 /* what the opened row holds (has-card=true) */
 const groupCard = '<p>계단 폭을 1.2m로 넓혔습니다. 기둥 위치는 그대로입니다.</p>';
+/* what came after the others: written on the root only when it is on */
+const groupLate = ['check', 'date', 'card', 'action', 'new-window', 'plain', 'drop'].map(
+  (k) => `has-${k}`,
+);
 /* row=button: each row is a button (it opens the thing; a row the caller gives a place to is an <a> instead, drawn by
    the React component). row=plain: the row is a div, and what is pressed is the button part in __action at its end,
    so no button sits inside another. fold names what the head can do (expanded is the state of one group): with
@@ -317,8 +325,16 @@ const groupCard = '<p>계단 폭을 1.2m로 넓혔습니다. 기둥 위치는 �
    aria-pressed when it is done, as the second row is drawn. A page that takes the finished row out of the list moves the
    focus, to the check of the next row or to the list, or it falls to the top of the page. has-date: a quiet date at the right edge. has-card: the
    first row is opened, with what it holds under it; its button folds the card. A row that is closed says
-   aria-expanded="false", with the card hidden beside it or, where the page brings it, none. These three are written only when true,
-   so a list drawn before them keeps its markup. */
+   aria-expanded="false", with the card hidden beside it or, where the page brings it, none.
+   title-lines=two: a title takes up to two lines, and on a phone every row is 3.5rem high. count=beside: the number
+   stands beside the title. The heading is an h2, h3 or h4, one below the heading the list stands under. has-action: a
+   button at the end of a row that is pressed as a whole; it stands beside the row in __item, never inside it.
+   has-new-window: a row that opens in a new window, a link with target="_blank" and rel="noopener", the arrow in
+   __trailing and hidden words in its title; without data-pick, since the list stays as it is. has-plain: a row that is
+   only read among those that are pressed, a div. has-drop: rows that take files, data-drop="true" on the __item, or on
+   the row where there is none; the list writes "over" while files are over it and says ui-files with { files }.
+   These from has-check on, and title-lines, are written only when they are not the first value, so a list drawn before
+   them keeps its markup. */
 const groupedList = (
   p: Props,
   data = groups,
@@ -338,26 +354,39 @@ const groupedList = (
   const values = opt.values || (p['has-value'] === 'true' ? groupValues : {});
   const marks = p['has-trailing'] === 'true' ? groupMarks : {};
   const empty = p['has-empty'] === 'true' ? groupEmpty : {};
-  const [check, date, card] = ['has-check', 'has-date', 'has-card'].map((k) => p[k] === 'true');
+  const [check, date, card, beside, away, still, drop] = groupLate.map((k) => p[k] === 'true');
   const first = data[0]?.[1][0]?.[0];
   const row = (t: string, m: string, k: number) => {
     const at = p.ground === 'recessed' && t === first ? ' aria-current="true"' : '';
     const held = card && t === first ? UI.uid('grouped-card') : '';
     const opens = held ? ` aria-expanded="true" aria-controls="${held}"` : '';
     const meta = `<span class="ui-grouped-list__meta">${two ? `${m} · ${who[k % who.length]}` : m}</span>`;
+    const leaves = away && t === '배치도';
+    const name = `${(p['title-lines'] === 'two' && groupLong[t]) || t}${leaves ? '<span class="ui-vh"> 새 창에서 열림</span>' : ''}`;
     const text = two
-      ? `<span class="ui-grouped-list__text"><span class="ui-grouped-list__title">${t}</span>${meta}</span>`
-      : `<span class="ui-grouped-list__title">${t}</span>${meta}`;
+      ? `<span class="ui-grouped-list__text"><span class="ui-grouped-list__title">${name}</span>${meta}</span>`
+      : `<span class="ui-grouped-list__title">${name}</span>${meta}`;
     const value = values[t]
       ? `<span class="ui-grouped-list__value ui-tabular">${values[t]}</span>`
       : '';
-    const mark = marks[t] ? `<span class="ui-grouped-list__trailing">${marks[t]}</span>` : '';
+    const mark =
+      marks[t] || leaves
+        ? `<span class="ui-grouped-list__trailing">${marks[t] || ''}${leaves ? icon('arrow-up-right') : ''}</span>`
+        : '';
     const day = date ? `<span class="ui-grouped-list__date">${groupDates[t]}</span>` : '';
+    const action = `<span class="ui-grouped-list__action">${opt.action ? opt.action(t) : UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'more-vertical', label: `${t} 더 보기` })}</span>`;
+    const item = check || held || beside;
+    const takes = drop ? ` data-drop="${t === '배치도' ? 'over' : 'true'}"` : '';
+    const root = item ? '' : takes;
     const drawn = plain
-      ? `<div class="ui-grouped-list__row"${at}>${text}${value}${day}<span class="ui-grouped-list__action">${opt.action ? opt.action(t) : UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'more-vertical', label: `${t} 더 보기` })}</span>${mark}</div>`
-      : `<button type="button" class="ui-grouped-list__row" data-pick${at}${opens}>${text}${value}${day}${mark}</button>`;
-    return check || held
-      ? `<div class="ui-grouped-list__item">${check ? `<button type="button" class="ui-grouped-list__check" aria-pressed="${t === '배치도'}" aria-label="${t} 완료">${icon('check')}</button>` : ''}${drawn}${held ? `<div class="ui-grouped-list__card" id="${held}">${groupCard}</div>` : ''}</div>`
+      ? `<div class="ui-grouped-list__row"${at}>${text}${value}${day}${action}${mark}</div>`
+      : still && t === '배치도'
+        ? `<div class="ui-grouped-list__row"${at}${root}>${text}${value}${day}${mark}</div>`
+        : leaves
+          ? `<a class="ui-grouped-list__row" href="#" target="_blank" rel="noopener"${at}${root}>${text}${value}${day}${mark}</a>`
+          : `<button type="button" class="ui-grouped-list__row" data-pick${at}${opens}${root}>${text}${value}${day}${mark}</button>`;
+    return item
+      ? `<div class="ui-grouped-list__item"${takes}>${check ? `<button type="button" class="ui-grouped-list__check" aria-pressed="${t === '배치도'}" aria-label="${t} 완료">${icon('check')}</button>` : ''}${drawn}${beside ? action : ''}${held ? `<div class="ui-grouped-list__card" id="${held}">${groupCard}</div>` : ''}</div>`
       : drawn;
   };
   const head = (h: string, n: number, note: string) => {
@@ -374,7 +403,8 @@ const groupedList = (
     'has-note': data.some(([h]) => notes[h]) ? 'true' : 'false',
     'has-value': data.some(([, rows]) => rows.some(([t]) => values[t])) ? 'true' : 'false',
   };
-  for (const k of ['has-check', 'has-date', 'has-card']) if (p[k] !== 'true') delete drawn[k];
+  for (const k of groupLate) if (p[k] !== 'true') delete drawn[k];
+  if (p['title-lines'] !== 'two') delete drawn['title-lines'];
   const own = p.scroll !== 'page';
   return `<div ${attrs('grouped-list', drawn)} data-ui="grouped-list${plain ? '' : ' pick'}"${plain ? '' : ' data-current="true"'}${own ? ' tabindex="0"' : ''} role="region" aria-label="최근 연 도면">${data
     .map(([h, all]) => {
@@ -815,12 +845,17 @@ export const listViews: Topic = {
       /* which property each rule below is: a row that is not pressed row=plain (its button a ghost button of size s),
          a head that does not fold fold=false, the meta under the title lines=two, the note has-note, the value at
          the row's end has-value, the mark after it has-trailing, the line of an empty group has-empty, what scrolls
-         scroll */
+         scroll, the longer title title-lines, the button beside a pressed row has-action, the row that leaves
+         has-new-window, the row that is only read has-plain, the row that takes files has-drop */
       use: '긴 목록을 날짜나 종류로 묶어 보일 때. 묶음마다 머리 아래에 짧은 설명을 둘 수 있다.',
       rules: [
-        '줄 끝에 따로 누를 단추가 있으면 줄 자체는 누르지 않는 줄로 하고, 그 단추는 작은 아이콘 단추나 글자 단추로 둔다.',
+        '줄 끝에 따로 누를 단추는 작은 아이콘 단추나 글자 단추로 둔다. 누르는 줄에서는 줄 안이 아니라 줄 옆에 놓여, 줄과 단추가 따로 눌린다.',
         '접을 까닭이 없는 묶음의 머리는 접지 않는 제목으로 둔다.',
         '제목이나 곁글이 길거나 폭이 좁으면 곁글을 제목 아래 둘째 줄로 내린다.',
+        '휴대폰에서 비슷한 이름을 구별해야 하면 제목을 두 줄까지 보인다.',
+        '다른 창으로 나가는 줄은 새 창 줄로 둔다: 끝에 화살표가 붙고 새 창에서 열린다고 읽힌다.',
+        '누르는 줄 사이에 누를 것이 없는 줄이 있으면 읽기만 하는 줄로 둔다: 눌릴 것처럼 보이지 않는다.',
+        '파일을 끌어다 놓는 줄에는 같은 일을 눌러서 하는 길도 둔다: 끌지 못하는 사람이 있고, 휴대폰에는 끌 것이 없다.',
         '금액이나 크기처럼 줄마다 견줄 값은 곁글에 섞지 않고 줄 끝 값으로 둔다: 오른쪽 맞춤에 숫자 폭이 같다.',
         '아이콘 단추와 표시는 일부 줄에만 있어도 모든 줄이 그 자리를 비워 두어 값의 끝이 맞는다. 글자 단추는 폭이 글자마다 달라, 값이 있는 목록에서는 줄마다 같은 단추로 끝낸다.',
         '새 내용이 있다는 점처럼 누르지 않는 표시는 줄의 맨 끝에 둔다.',
@@ -835,7 +870,7 @@ export const listViews: Topic = {
         header: ['sticky', 'plain'],
         row: ['button', 'plain'],
         fold: ['true', 'false'],
-        count: ['true', 'false'],
+        count: ['true', 'false', 'beside'],
         lines: ['one', 'two'],
         'has-note': ['false', 'true'],
         'has-value': ['false', 'true'],
@@ -847,6 +882,11 @@ export const listViews: Topic = {
         'has-check': ['false', 'true'],
         'has-date': ['false', 'true'],
         'has-card': ['false', 'true'],
+        'title-lines': ['one', 'two'],
+        'has-action': ['false', 'true'],
+        'has-new-window': ['false', 'true'],
+        'has-plain': ['false', 'true'],
+        'has-drop': ['false', 'true'],
       },
       needs: ['basics'],
       labels: {
@@ -860,7 +900,15 @@ export const listViews: Topic = {
         'fold.true': '접음',
         'fold.false': '접지 않음',
         count: '머리의 수',
+        beside: '제목 바로 옆',
         lines: '곁글 자리',
+        'title-lines': '긴 제목',
+        'title-lines.one': '한 줄',
+        'title-lines.two': '두 줄까지',
+        'has-action': '누르는 줄 옆 단추',
+        'has-new-window': '새 창으로 나가는 줄',
+        'has-plain': '읽기만 하는 줄',
+        'has-drop': '파일을 놓는 줄',
         one: '제목 옆',
         two: '제목 아래',
         'has-note': '묶음 설명',
@@ -912,6 +960,8 @@ export const listViews: Topic = {
         'color/ink-3',
         'color/line',
         'color/line-control',
+        'color/accent',
+        'color/accent-subtle',
         'type/body',
         'type/small',
         'space/1',
@@ -926,6 +976,7 @@ export const listViews: Topic = {
         'radius/m',
         'radius/pill',
         'line/hair',
+        'line/strong',
         'motion/fast',
         'screen/pad',
         'screen/pad-top',

@@ -4,7 +4,7 @@
    Source: that printed page: twelve pictures a row, some of the first row two columns wide, square corners.
    No rule of the deck's style blocks draws the wall, so its counts and its gap are read from the page.
    Parts: the frame's title and lead, layout-wall, layout-picture. */
-import { Layout, type Picture, type Template } from '../layout/layout';
+import type { Picture, Template } from '../layout/layout';
 
 interface WallPicture extends Picture {
   wide?: boolean;

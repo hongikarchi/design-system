@@ -3298,9 +3298,10 @@
             "질문 아래 세로로 쌓인 큰 버튼",
             "제목 아래 설명이 붙은 버튼",
             "추천이라고 적힌 답",
-            "누르면 바로 보내는 답"
+            "누르면 바로 보내는 답",
+            "답이 하나뿐인 카드의 진한 버튼"
           ],
-          "use": "질문 하나에 누르면 바로 답이 되는 버튼을 둘에서 넷까지 세로로 쌓을 때. 굵은 줄에 답을, 아랫줄에 그다음 일어날 일을 적는다.",
+          "use": "질문 하나에 누르면 바로 답이 되는 버튼을 둘에서 넷까지 세로로 쌓을 때. 굵은 줄에 답을, 아랫줄에 그다음 일어날 일을 적는다. 답이 하나뿐이면 채운 모양으로 하나만 둔다.",
           "diff": {
             "button": "답과 그다음 일어날 일을 두 줄로 적는다",
             "radio": "골라 두는 것이 아니라 누르면 바로 보낸다"
@@ -3309,6 +3310,10 @@
             "component": "Form / Answer button",
             "properties": {
               "Recommended": [
+                "False",
+                "True"
+              ],
+              "Filled": [
                 "False",
                 "True"
               ],
@@ -3329,6 +3334,10 @@
                 "false",
                 "true"
               ],
+              "data-filled": [
+                "false",
+                "true"
+              ],
               "data-state": [
                 "default",
                 "hover",
@@ -3341,6 +3350,7 @@
           },
           "defaults": {
             "recommended": "false",
+            "filled": "false",
             "state": "default"
           },
           "parts": {
@@ -3362,6 +3372,9 @@
             "color/ink",
             "color/ink-2",
             "color/ink-3",
+            "color/cta",
+            "color/cta-hover",
+            "color/on-cta",
             "type/body",
             "type/label",
             "type/small",
@@ -10943,7 +10956,8 @@
               ],
               "Count": [
                 "True",
-                "False"
+                "False",
+                "Beside"
               ],
               "Lines": [
                 "One",
@@ -10989,6 +11003,26 @@
               "Has card": [
                 "False",
                 "True"
+              ],
+              "Title lines": [
+                "One",
+                "Two"
+              ],
+              "Has action": [
+                "False",
+                "True"
+              ],
+              "Has new window": [
+                "False",
+                "True"
+              ],
+              "Has plain": [
+                "False",
+                "True"
+              ],
+              "Has drop": [
+                "False",
+                "True"
               ]
             }
           },
@@ -11009,7 +11043,8 @@
               ],
               "data-count": [
                 "true",
-                "false"
+                "false",
+                "beside"
               ],
               "data-lines": [
                 "one",
@@ -11055,6 +11090,26 @@
               "data-has-card": [
                 "false",
                 "true"
+              ],
+              "data-title-lines": [
+                "one",
+                "two"
+              ],
+              "data-has-action": [
+                "false",
+                "true"
+              ],
+              "data-has-new-window": [
+                "false",
+                "true"
+              ],
+              "data-has-plain": [
+                "false",
+                "true"
+              ],
+              "data-has-drop": [
+                "false",
+                "true"
               ]
             }
           },
@@ -11073,7 +11128,12 @@
             "scroll": "own",
             "has-check": "false",
             "has-date": "false",
-            "has-card": "false"
+            "has-card": "false",
+            "title-lines": "one",
+            "has-action": "false",
+            "has-new-window": "false",
+            "has-plain": "false",
+            "has-drop": "false"
           },
           "parts": {
             "묶음 머리": "section-header",
@@ -11106,6 +11166,8 @@
             "color/ink-3",
             "color/line",
             "color/line-control",
+            "color/accent",
+            "color/accent-subtle",
             "type/body",
             "type/small",
             "space/1",
@@ -11120,6 +11182,7 @@
             "radius/m",
             "radius/pill",
             "line/hair",
+            "line/strong",
             "motion/fast",
             "screen/pad",
             "screen/pad-top"

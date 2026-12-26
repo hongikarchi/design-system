@@ -11,7 +11,7 @@
    compares at one scale carries the scale bar alone), :124 (keys).
    Parts: layout-heading, layout-label, layout-drawing with the drawing system's marks (layout-draw), layout-keys (parts.a3.css), layout-mark,
    layout-facts, layout-picture, layout-legend. */
-import { Layout, type Picture, type Template } from '../layout/layout';
+import type { Picture, Template } from '../layout/layout';
 
 /** One thing compared: a column. */
 interface Column {

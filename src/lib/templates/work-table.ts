@@ -3,7 +3,7 @@
    Source: [A] perform_pages.py:447-468 (PHASES_CSS: one table of four columns, or two tables side by side at a smaller
    step with the period under each name); [B] the deck's phase-table screen, which is [A]'s one table.
    Parts: type roles. */
-import { Layout, type Template } from '../layout/layout';
+import type { Template } from '../layout/layout';
 
 /** One phase: one row of the table. */
 interface WorkBlock {

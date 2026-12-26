@@ -4,7 +4,7 @@
    .pjp, .pjt (deck.css 825, 989-1007).
    The two differ in where the title stands: [A] in the frame's title place, [B] at the head of the right column.
    Parts: layout-picture, title roles, layout-text, layout-drawing. */
-import { Layout, type Picture, type Template } from '../layout/layout';
+import type { Picture, Template } from '../layout/layout';
 
 /** A row of facts: [key, value], with wide set when it takes the whole width. */
 type FactRow = string[] & { wide?: boolean };

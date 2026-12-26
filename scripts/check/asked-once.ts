@@ -6,6 +6,8 @@
 //   A double click on a shown value takes the value alone, not the seconds beside it
 //   Enter held on 보기 asks once, and on an answer that is refused each time sends once; pressed again it counts again
 //   In a plain page an answer put back twice leaves the next try alone, and a page that throws gets its answers back
+//   An answer that is the only one stands on the main button's own ground, light and dark, at rest, pointed at and
+//     pressed, and its note is read there at 4.5:1 or more (#546)
 //   node scripts/check/asked-once.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -68,6 +70,25 @@ window.show = (way) => {
     if (window.broken) throw new Error('broken');
     if (refuse) done();
   } });
+};
+/* the filled answer beside the main button, in one state: whether they stand on one ground, and the note's contrast on it */
+const paint = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+const over = (...colours) => {
+  for (const c of colours) { paint.fillStyle = c; paint.fillRect(0, 0, 1, 1); }
+  const [r, g, b] = [...paint.getImageData(0, 0, 1, 1).data].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+window.filled = (theme, state) => {
+  document.documentElement.dataset.theme = theme;
+  const box = document.body.appendChild(document.createElement('div'));
+  box.innerHTML = UI.items.get('answer-button').render({ recommended: 'false', filled: 'true', state })
+    + UI.items.get('button').render({ ...UI.defaults(UI.items.get('button')), variant: 'primary', state });
+  for (const b of box.children) b.style.transition = 'none';
+  const [answer, main] = [...box.children].map((b) => getComputedStyle(b).backgroundColor);
+  const note = getComputedStyle(box.querySelector('.ui-answer-button__note')).color;
+  const [a, b] = [over(answer), over(answer, note)];
+  box.remove();
+  return { same: answer === main, ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) };
 };
 `;
 
@@ -200,6 +221,17 @@ for (const way of ['plain', 'React']) {
     await ok(back, 'plain: a page that throws gets its answers back');
     broken.push('broken');
   }
+  if (way === 'plain')
+    for (const theme of ['light', 'dark'])
+      for (const state of ['default', 'hover', 'pressed']) {
+        const { same, ratio } = await page.evaluate<{ same: boolean; ratio: number }>(
+          `filled('${theme}', '${state}')`,
+        );
+        await ok(
+          same && ratio >= 4.5,
+          `the only answer, ${theme}, ${state}: on the main button's ground (${same}), its note at ${ratio.toFixed(1)}:1`,
+        );
+      }
   await ok(String(errors) === String(broken), `${way}: no other error in the page: ${errors}`);
   await page.close();
 }

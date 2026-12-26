@@ -443,7 +443,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   const cellHTML = (
     it: Item,
   ) => `<article class="cell" id="${it.id}" data-id="${it.id}" data-topic="${it.topic}" data-kind="${it.kind}" data-system="${it.system || 'ui'}"${it.wide && it.system === 'drawing' ? ' data-wide' : ''}>
-      <div class="cell__stage">${stage(it)}</div>
+      <div class="cell__stage"></div>
       <div class="cell__cap"><button type="button" class="cell__pick"><b class="cell__name">${esc(it.ko)}</b><span class="cell__en">${esc(it.en)}</span></button>${mark(it)}${bigBtn(it)}</div>
     </article>`;
   const frameHTML = (t: Topic) => `<section class="frame" data-frame="${t.id}">
@@ -514,6 +514,43 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     else lookSoon();
   });
 
+  /* A card gets its sample when it comes near, one screen ahead: the samples of all cards are most of the page's
+     elements, and so of its memory and of the time it takes to open (#541). The card's own size does not depend on it,
+     but for the frames `due` names. All that come are written first and started then, so the page is laid out once for
+     them. */
+  const fill = (cells: El[]) => {
+    const bare = cells.filter((c) => !$('.cell__stage', c)!.firstChild);
+    bare.forEach((c) => {
+      near.unobserve(c);
+      $('.cell__stage', c)!.innerHTML = stage(UI.items.get(c.dataset.id!)!);
+    });
+    bare.forEach((c) => UI.init(c));
+    UI.lay?.watch(...bare); /* all together (#493) */
+    bare.forEach((c) => zoomNotes(c));
+  };
+  /* Where the page has one column for them, the cards of a frame with a wide drawing are as wide as their samples make
+     them (#535): such a frame is filled whole, or they would change under the reader. */
+  const due = (card: El): El[] => {
+    const frame = card.closest<HTMLElement>('.frame')!;
+    return $('.cell[data-wide]', frame) ? $$('.cell', frame) : [card];
+  };
+  const near = new IntersectionObserver(
+    (cards) => {
+      const come = cards.filter((c) => c.isIntersecting).flatMap((c) => due(c.target as El));
+      fill([...new Set(come)]);
+    },
+    { root: canvas, rootMargin: '100% 0px' },
+  );
+  const fillAll = () => fill($$('.cell[data-id]', sheet));
+  UI.fillAll = fillAll; /* for the checks that go through all cards */
+  /* on paper a sample stands as its movement ends: one drawn just now would be printed at its start, often unseen */
+  on(window, 'beforeprint', () => {
+    fillAll();
+    sheet.getAnimations({ subtree: true }).forEach((a) => {
+      if (a.effect?.getTiming().iterations !== Infinity) a.finish();
+    });
+  });
+
   const hay = new Map<string, string>();
   const buildSheet = () => {
     sheet.innerHTML =
@@ -529,8 +566,11 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       ),
     );
     UI.init(sheet);
-    if (UI.lay) UI.lay.watch(sheet);
-    $$('.cell', sheet).forEach((c) => sight.observe(c));
+    $$('.cell', sheet).forEach((c) => {
+      sight.observe(c);
+      near.observe(c);
+    });
+    if (root.dataset.print) fillAll();
   };
 
   /* the same elements as a dense dictionary */

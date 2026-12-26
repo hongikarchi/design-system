@@ -3,7 +3,7 @@
    Source: [A] build.py:398-407 and page 30 (five pictures over a table), pages 4 and 7 (two large pictures);
    [B] the deck's four-picture screens (.rc figures with a numbered name and lines under them).
    Parts: layout-pictures, layout-picture, layout-mark, layout-facts, layout-block-head. */
-import { Layout, type Picture, type Template } from '../layout/layout';
+import type { Picture, Template } from '../layout/layout';
 
 interface RowPicture extends Picture {
   mark?: number | string | null;

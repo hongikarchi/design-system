@@ -3,7 +3,7 @@
    A picture may lie behind the word (the last page of the first A3 document is a picture alone); then the page is
    asked for with mode "dark".
    Parts: layout-bleed, layout-picture, the display role. */
-import { Layout, type Template } from '../layout/layout';
+import type { Template } from '../layout/layout';
 
 export const closing = {
   id: 'closing',
