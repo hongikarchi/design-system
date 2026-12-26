@@ -100,16 +100,33 @@
 
 /* ===== grid-view · 그리드 뷰 =====
    Figma: List views / Grid view   Size=M|S  State=Default|Hover|Selected (of the second tile)  Menu=False|True
+     Edge=Tile|Picture
    Tiles of one size: the picture in a hairline frame of one proportion (16 to 10, whatever the tile's width), the
    name under it at weight 500. A tile is pressed, so it takes the hover and press grounds; the current tile is the
    selected ground at the same weight.
    Menu=True: a tile with a menu stands in a cell, and the menu's button lies on the picture's top corner, beside the
-   tile's button and not in it. It has a ground of its own, so its dots and its focus ring are read on any picture. */
+   tile's button and not in it. It has a ground of its own, so its dots and its focus ring are read on any picture.
+   Edge=Picture: the first picture of a row, and the names, start on the line of the words above, and the last one ends
+   where the content does. What a tile stands on when it is pointed at, pressed or current goes on around the picture,
+   out of the content by the tile's own padding (0.375rem, at size S 0.25rem) and no further: its focus ring is drawn
+   inside that edge. So the place it stands in keeps that much room at its sides, as a screen and a pane do. At size S
+   with menus it keeps 0.375rem: under a finger a menu's press area goes a little out of the last tile. */
 .ui-grid-view {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-1);
   width: 100%;
+}
+.ui-grid-view[data-edge='picture'] {
+  width: calc(100% + 0.75rem);
+  margin-inline: -0.375rem;
+}
+.ui-grid-view[data-edge='picture'][data-size='s'] {
+  width: calc(100% + 2 * var(--space-1));
+  margin-inline: calc(-1 * var(--space-1));
+}
+.ui-grid-view[data-edge='picture'] .ui-grid-view__tile:focus-visible {
+  outline-offset: -0.1875rem;
 }
 /* what a page wraps a tile in (a tile with a menu over it) is no wider than its column, and the tile fills it */
 .ui-grid-view > * {
@@ -1048,8 +1065,8 @@
    the groups stand as far apart as the parts of a screen. Scroll=Own: the list is the box that scrolls, so it is a stop
    for Tab, the way to scroll it from the keyboard whatever its rows hold. Scroll=Page: what the list stands in scrolls;
    the list is no stop, and a sticky head stays at that box's top edge, over its padding (--screen-pad-top).
-   Ground=Recessed: the list lies on a grey ground (an app frame's or a split view's of the same name). The row that is
-   chosen is a small white sheet on it, and a sticky head is the grey.
+   Ground=Recessed: the list lies on the grey itself, in a frame's screen that is no sheet (Sheet=None) or a split view's
+   pane that is not the sheet. The row that is chosen is a small white sheet on it, and a sticky head is the grey.
    A row leads with an icon, or a face (an avatar of size s). With Has check=True it leads with a round check as large
    as the face, in __check: a button of its own beside the row's button, never inside it, as wide as the row's words
    stand in, so the two press areas meet and do not overlap. Done (aria-pressed) it is a tick on a quiet ground, no

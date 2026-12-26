@@ -165,7 +165,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   ],
   [/^scripts\/(program\/|(check|count|export|figma|import|sync)-)/, 'none'],
   [
-    /^scripts\/check\/(deck-shot|draw-shot|installed-preset|mac-update|mail-words|packed-files|packed-program|tpl-sheet)\.ts$/,
+    /^scripts\/check\/(deck-shot|draw-shot|installed-preset|mac-update|mail-words|packed-files|packed-program|tpl-sheet|windows-update)\.ts$/,
     'none',
   ],
   [/^src\/lib\/catalog\/(cad|markup|plan|plan-drafts)\.json$/, 'none'],
@@ -202,7 +202,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['split view banners, grouped list by keys'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/((basics|list-views|navigation)\.(css|ts)|(feedback|layout|login|menu-icons|web-nav)\.css)|(above-keyboard|beside-opener|dialog-tab|pinned-names|press-focus|react|refused-field|second-press|sticky-head|tabs-row)\.ts)$/,
+    /^src\/lib\/ui\/(topics\/((basics|date|list-views|navigation)\.(css|ts)|(feedback|layout|login|menu-icons|web-nav)\.css)|(above-keyboard|beside-opener|days|dialog-tab|pinned-names|press-focus|react|refused-field|second-press|sticky-head|tabs-row)\.ts)$/,
     ['tables and grouped lists on a dense screen'],
   ],
   [
@@ -230,11 +230,11 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ],
   ],
   [
-    /^src\/components\/(app-frame|banner|bottom-sheet|button|color-picker|copy-link|date-field|date-range-picker|dropdown-menu|grouped-list|inline-calendar|modal|popover|select|sort-control|split-view|timeline|value-swatch)\//,
+    /^src\/components\/(app-frame|banner|bottom-sheet|button|chip|color-picker|copy-link|date-field|date-range-picker|dropdown-menu|filter-chips|grouped-list|inline-calendar|modal|popover|search-bar|search-row|select|sort-control|split-view|timeline|value-swatch)\//,
     ['split view banners, grouped list by keys'],
   ],
   [
-    /^src\/components\/(app-frame|avatar|badge|box|button|dropdown-menu|grouped-list|icon|kebab|modal|popover|split-view|sticky-header|table)\//,
+    /^src\/components\/(app-frame|avatar|badge|box|button|dropdown-menu|grid-view|grouped-list|icon|kebab|modal|month-view|popover|split-view|sticky-header|table)\//,
     ['tables and grouped lists on a dense screen'],
   ],
   [

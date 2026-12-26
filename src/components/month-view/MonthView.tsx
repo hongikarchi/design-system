@@ -37,6 +37,14 @@ export interface MonthViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
   /** `auto` follows the width it stands in: names where there is room (from 35rem), signs and numbers where there is
       not. `narrow` is always the second. */
   form?: 'auto' | 'narrow';
+  /** What the month stands on. `page`: a white box of days. `recessed`: the month lies on the grey itself, with no box,
+      only lines between the weeks; the chosen day alone is a small white sheet. So it stands where nothing else is one:
+      in an AppFrame with `ground="recessed"` and `sheet="none"`, or in the pane of a SplitView with
+      `ground="recessed"` that is not its `sheet`. On a white sheet the chosen day would not be seen. */
+  ground?: 'page' | 'recessed';
+  /** How many lines a day's name runs to before it is cut, where names are shown. With `two` a week is as high as its
+      fullest day. */
+  nameLines?: 'one' | 'two';
   /** What each day holds, by day. */
   days?: Record<string, DayEntry>;
   /** The chosen day. Given, it is controlled; left out, the view keeps its own from `defaultValue`. */
@@ -55,13 +63,15 @@ export interface MonthViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
   /** The words of the two counts, in the project's own language. */
   lateWord?: string;
   dueWord?: string;
-  /** What else is pressed in the head, before 오늘 and the steps: a small `Button`. */
+  /** What else is pressed in the head, before 오늘 and the steps: a small `Button`, a ghost one on the grey. */
   action?: ReactNode;
   ref?: Ref<HTMLDivElement>;
 }
 
 export function MonthView({
   form = 'auto',
+  ground = 'page',
+  nameLines = 'one',
   days = {},
   value,
   defaultValue,
@@ -134,9 +144,11 @@ export function MonthView({
         {n}
       </span>
     );
+  /* on the grey the chosen day is the one white sheet: the head's buttons are bare */
+  const variant = ground === 'recessed' ? 'ghost' : 'secondary';
   const step = (n: number, label: string) => (
     <Button
-      variant="secondary"
+      variant={variant}
       size="s"
       icon="only"
       iconContent={uiIcon(n < 0 ? 'chevron-left' : 'chevron-right')}
@@ -152,7 +164,13 @@ export function MonthView({
   return (
     <div
       className={cx('ui-month-view', className)}
-      {...dataProps({ form, month: shown, value: chosen })}
+      {...dataProps({
+        form,
+        ground: ground === 'recessed' ? ground : undefined,
+        'name-lines': nameLines === 'two' ? nameLines : undefined,
+        month: shown,
+        value: chosen,
+      })}
       {...rest}
     >
       <div className="ui-month-view__head">
@@ -161,7 +179,7 @@ export function MonthView({
         </h2>
         <div className="ui-month-view__steps">
           {action}
-          <Button variant="secondary" size="s" data-now="" onClick={() => choose(today)}>
+          <Button variant={variant} size="s" data-now="" onClick={() => choose(today)}>
             오늘
           </Button>
           {step(-1, '이전 달')}

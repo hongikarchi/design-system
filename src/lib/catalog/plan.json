@@ -600,6 +600,18 @@
           "written": true
         },
         {
+          "id": "search-row",
+          "ko": "검색 줄",
+          "en": "Search row",
+          "keywords": [
+            "돋보기 단추를 누르면 칸이 됨",
+            "줄 전체를 차지하는 검색",
+            "필터 옆 돋보기",
+            "휴대폰에서 필터와 검색을 한 줄에"
+          ],
+          "written": true
+        },
+        {
           "id": "match-highlight",
           "ko": "검색어 강조",
           "en": "Match highlight",

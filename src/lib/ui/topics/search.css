@@ -616,6 +616,69 @@
   transform: rotate(180deg);
 }
 
+/* ===== search-row · 검색 줄 =====
+   Figma: Search / Search row   Expanded=False|True
+   The filters, and at the end the search as a ghost button. Open, the field lies over the whole row. All stand in one
+   row of the grid and one or the other is seen, so the row keeps its height, what is under it stays where it is, and
+   the keys do not reach what is not seen. The filters give way: chips with overflow scroll stay on one line at any
+   width. The field opens from the button's place. */
+.ui-search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+}
+.ui-search-row > * {
+  grid-row: 1;
+}
+.ui-search-row__filters {
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.ui-search-row__open {
+  grid-column: 2;
+}
+.ui-search-row > .ui-search-bar {
+  grid-column: 1 / -1;
+}
+.ui-search-row[data-expanded='false'] > .ui-search-bar,
+.ui-search-row[data-expanded='true'] > :not(.ui-search-bar) {
+  visibility: hidden;
+}
+.ui-search-row[data-expanded='true'] > .ui-search-bar {
+  clip-path: inset(-0.25rem); /* room for the ring of the focus */
+  transition: clip-path var(--motion-fast) var(--motion-ease);
+}
+.ui-search-row[data-expanded='false'] > .ui-search-bar {
+  clip-path: inset(-0.25rem -0.25rem -0.25rem calc(100% - var(--size-control)));
+}
+/* under a finger the field, and the cross that closes it, are a finger high */
+@media (pointer: coarse) {
+  .ui-search-row {
+    min-height: var(--size-hit-touch);
+  }
+  .ui-search-row > .ui-search-bar > .ui-input {
+    height: var(--size-hit-touch);
+    padding-right: var(--size-hit-touch);
+  }
+  .ui-search-row > .ui-search-bar:has(.ui-search-bar__count:not(:empty)) > .ui-input {
+    padding-right: 5.125rem;
+  }
+  .ui-search-row > .ui-search-bar > .ui-search-bar__count {
+    right: var(--size-hit-touch);
+  }
+  .ui-search-row > .ui-search-bar > .ui-search-bar__clear {
+    right: 0;
+    width: var(--size-hit-touch);
+    height: var(--size-hit-touch);
+  }
+}
+
 /* ===== match-highlight · 검색어 강조 =====
    Figma: Search / Match highlight   Type=Mark|Bold|Underline
    Mark is a light pen over the word (the caution colour, thinned): not a state, and the found word stays in ink. */
