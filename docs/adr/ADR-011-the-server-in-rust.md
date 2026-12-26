@@ -10,7 +10,7 @@ Status: that the whole server moves, and in which order, is the user's decision 
 
 ## Decision
 
-- **The whole server is written anew in Rust, as one executable, and takes the Node server's place in one step.** No release ever holds a half of it. It is made part by part in `server-next/`, which nothing uses until then: on `main` since the user's decision of 2026-12-27, not on a branch of its own until the swap as decided first.
+- **The whole server is written anew in Rust, as one executable, and takes the Node server's place in one step.** No release ever holds a half of it. It is made part by part in `server-next/`, which nothing uses until then: on `main` since 2026-12-27, as finished pieces are merged as they are done, not on a branch of its own until the swap as planned first.
 - **Same answers.** It gives the same answers, writes the same files byte for byte and refuses in the same words. What may differ is a closed list (`docs/rust-server.md`, "The rule"), and a check holds the two against each other (`scripts/check/server-answers.ts`). A wrong answer is mended in Node first.
 - **It is swapped only when it is better and nothing is lost**, on Windows and on macOS, by figures the user has seen. The way back is the last version with the Node server; both keep the settings, the projects' files and the preset in the same form.
 - **`contracts/operations.ts` stays the one definition of the shapes.** The Rust server has types of its own, and the check gives its answers to the TypeScript compiler as the types of the contract. Nothing is generated. The tools' names, descriptions and inputs become data beside it, `contracts/tools.json`.
