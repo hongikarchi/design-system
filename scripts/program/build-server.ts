@@ -18,6 +18,8 @@ export const PROGRAM = path.join(RELEASE, 'program');
 export const SERVER =
   process.platform === 'win32' ? 'design-system-server.exe' : 'design-system-server';
 const WORK = path.join(ROOT, '.build', 'server');
+/** What Node looks for in itself to find a packed script. */
+const FUSE = 'NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2';
 
 export const run = (command: string, args: string[], cwd = ROOT): void =>
   void execFileSync(command, args, { cwd, stdio: 'inherit', windowsHide: true });
@@ -31,6 +33,10 @@ export function fresh(folder: string): void {
 }
 
 async function buildServer(): Promise<void> {
+  if (!fs.readFileSync(process.execPath).includes(FUSE))
+    throw new Error(
+      'The program is packed with an official Node (nodejs.org): this one, such as Homebrew installs, keeps Node in a library beside it and cannot hold a script.',
+    );
   fresh(WORK);
   const main = path.join(WORK, 'main.cjs');
   await build({
@@ -46,6 +52,9 @@ async function buildServer(): Promise<void> {
   });
   const blob = path.join(WORK, 'server.blob');
   const config = path.join(WORK, 'sea.json');
+  // the space for new objects stays small: work on a large project then takes a quarter less memory in the same time.
+  // --optimize-for-size would take still less, and made the preview of an update a third slower.
+  const small = '--max-semi-space-size=4';
   fs.writeFileSync(
     config,
     JSON.stringify({
@@ -54,12 +63,14 @@ async function buildServer(): Promise<void> {
       output: blob,
       disableExperimentalSEAWarning: true,
       useCodeCache: false,
-      // the space for new objects stays small: work on a large project then takes a quarter less memory in the same time.
-      // --optimize-for-size would take still less, and made the preview of an update a third slower.
-      execArgv: ['--max-semi-space-size=4'],
+      execArgv: [small],
     }),
   );
   run(process.execPath, ['--experimental-sea-config', config]);
+  if (!fs.readFileSync(blob).includes(small))
+    console.warn(
+      `Node ${process.versions.node} leaves ${small} out: the packed server will take more memory. A newer Node keeps it.`,
+    );
   const target = path.join(PROGRAM, SERVER);
   fs.copyFileSync(process.execPath, target);
   fs.chmodSync(target, 0o755);
@@ -78,7 +89,7 @@ async function buildServer(): Promise<void> {
     'NODE_SEA_BLOB',
     blob,
     '--sentinel-fuse',
-    'NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2',
+    FUSE,
     ...(process.platform === 'darwin' ? ['--macho-segment-name', 'NODE_SEA'] : []),
   ]);
   // Apple silicon runs nothing unsigned: for this machine only, without a developer's name

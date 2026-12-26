@@ -9,10 +9,11 @@ const packed = isSea();
 const beside = path.dirname(process.execPath);
 const inApp = process.platform === 'darwin' ? path.join(beside, '..', 'Resources') : beside;
 
-/** The preset's folder: a git repository, from which an older version's values are read too (project/git.ts). */
+/** The preset's folder: a git repository, from which an older version's values are read too (project/git.ts).
+    DESIGN_SYSTEM_PRESET names another one for a trial. */
 export const PRESET = packed
   ? path.join(inApp, 'preset')
-  : path.resolve(import.meta.dirname, '..', '..');
+  : (process.env.DESIGN_SYSTEM_PRESET ?? path.resolve(import.meta.dirname, '..', '..'));
 
 /** The built page, or null when this server does not serve it. DESIGN_SYSTEM_PAGE names one for a trial. */
 export const PAGE = packed ? path.join(inApp, 'page') : (process.env.DESIGN_SYSTEM_PAGE ?? null);
