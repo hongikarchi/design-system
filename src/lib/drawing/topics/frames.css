@@ -96,15 +96,9 @@
       1px / var(--_g, 1)
   );
 }
-.draw-drawing-box__plot .draw-edge {
-  stroke-width: calc(var(--draw-dash-site-w) * 1px / var(--_g, 1));
-  stroke-dasharray: calc(var(--draw-dash-site-on) * 1px / var(--_g, 1))
-    calc(var(--draw-dash-site-off) * 1px / var(--_g, 1));
-}
 /* faint: the whole plot as a background drawing: every line in the faint colour at the grey
    pen tier, fills dropped */
-.draw-drawing-box[data-focus='faint'] .draw-drawing-box__plot .draw-ln,
-.draw-drawing-box[data-focus='faint'] .draw-drawing-box__plot .draw-edge {
+.draw-drawing-box[data-focus='faint'] .draw-drawing-box__plot .draw-ln {
   stroke: var(--draw-line-faint);
   stroke-width: calc(
     clamp(
@@ -124,9 +118,6 @@
 }
 .draw-drawing-box[data-focus='faint'] .draw-drawing-box__plot .draw-fill {
   fill: none;
-}
-.draw-drawing-box[data-focus='faint'] .draw-drawing-box__plot .draw-poche {
-  fill: var(--draw-line-faint);
 }
 /* the page box's edge: a fixed thin line, not a pen of the plot */
 .draw-drawing-box__edge {

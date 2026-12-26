@@ -111,6 +111,14 @@
   opacity: 0;
   transform: translateY(0.75rem);
 }
+/* paper is not scrolled: what has not come up yet is printed too */
+@media print {
+  .ui-scroll-reveal__item[data-in='false'] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
 
 /* ===== scroll-snap · 스크롤 스냅 =====
    Sideways cards; the scroll always comes to rest with one card whole in the frame. */

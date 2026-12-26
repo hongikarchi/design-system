@@ -44,7 +44,7 @@ function signatureOf(root: string, paths: string[], head: string | null): string
   return [branch, ...files.map((file) => `${file} ${stampOf(root, file)}`)].join('\n');
 }
 
-async function look(root: string, before?: Look): Promise<Look> {
+function look(root: string, before?: Look): Look {
   const there = fs.statSync(root, { throwIfNoEntry: false })?.isDirectory();
   const head = there ? headFile(root) : null;
   let paths = [MAP_FILE, RECORD_FILE, WEB_PLACES.tokens, WEB_PLACES.components, WEB_PLACES.lib];
@@ -122,6 +122,20 @@ export class Watcher {
     this.#next(0);
   }
 
+  /** A project was just linked: its state now is what its first change is compared with. The next look can be a second
+      away, and would take a change made until then for the state it always had. One just unlinked is forgotten:
+      another folder can be linked under its id before the next look. */
+  linked(id: string): void {
+    const project = this.#projects.all().find((one) => one.id === id);
+    if (!project) this.#looks.delete(id);
+    if (!project || !this.#listeners || this.#looks.has(id)) return;
+    try {
+      this.#looks.set(id, look(project.root));
+    } catch (error) {
+      console.error(error); // the project is linked all the same; the next look reads it
+    }
+  }
+
   #next(after: number): void {
     if (this.#looking) return; // the look that runs now asks for the next one
     if (this.#timer) clearTimeout(this.#timer);
@@ -153,7 +167,7 @@ export class Watcher {
         if (signatureOf(root, before.paths, before.head) === before.signature) return;
       } else if (!fs.existsSync(root)) return;
     }
-    const now = await look(root, before);
+    const now = look(root, before);
     if (!this.#listeners) return;
     this.#looks.set(id, now);
     if (!before || before.signature === now.signature) return;
