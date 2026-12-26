@@ -29,7 +29,8 @@
 //     behind them, by Tab too; in a very low one they leave half of it to the rest. What hangs from the last field of a
 //     short one is cut by nothing but the modal's own edge. Content put into it without a body is laid out as on any
 //     page, and one that is hidden stays hidden (#488). A long one with fewer than two buttons at its foot keeps the
-//     head with its close button in sight at every size, with no field behind it; with two the head goes as before (#561)
+//     head with its close button in sight at every size, with no field behind it; with two the head goes as before. A
+//     sticky header in the body stops under that head, one in a pane of its own at the top of the pane (#561)
 //   app-frame, as a component and as plain HTML: while the keyboard is up it is as high as what is seen, so the foot of a
 //     detail panel, and a comment box at the screen's end with its button, also as it grows, stand over the keyboard; a
 //     field of a sheet written in the frame moves the sheet alone. Under a notice it is high from its own place on; one
@@ -430,6 +431,13 @@ const titled = {
   'modal l, one answer, a long title': ['ui-modal', long(oneAnswer('ui-modal')), large],
   'drawer, one answer, a long title': ['ui-drawer', long(oneAnswer('ui-drawer'))],
 };
+const bar = '<header class="ui-sticky-header"><b class="ui-sticky-header__title">칸</b></header>';
+const barred = (html, more) => ['ui-modal', crossed('ui-modal') + '<div class="ui-modal__body">' + html + inputs + '</div>', more];
+const bars = {
+  'modal, a sticky header in its body': barred(bar),
+  'modal, a sticky header in a pane in its body': barred('<div class="pane" style="flex: none; height: 160px; overflow: auto">' + bar + lines + '</div>'),
+  'modal l, a sticky header in its body': barred(bar, large),
+};
 const twoAnswers = { 'modal, two answers and a close button': ['ui-modal', crossed('ui-modal') + form(inModal(''))] };
 const save = <Button variant="primary" data-save="">저장</Button>;
 const unledScenes = {
@@ -458,7 +466,7 @@ window.onSide = [...layers.filter((id) => !/one column|itself/.test(id)), ...Obj
 window.unled = [...Object.keys(unledScenes), ...Object.keys(unled)];
 window.titled = [...Object.keys(titled)];
 Object.assign(others, unledScenes);
-Object.assign(pages, inPages, unled, titled, twoAnswers);
+Object.assign(pages, inPages, unled, titled, bars, twoAnswers);
 window.show = (name) => {
   window.gone?.();
   window.saved = false;
@@ -1576,6 +1584,42 @@ for (const [width, height] of [
     );
     await phone.evaluate('gone()');
   }
+}
+/* a sticky header in the body, on the way down in steps: never over the close button, under the head that stays where the
+   dialog scrolls, and at the top of what scrolls by itself in it, under its padding: a pane, or the body of the large one */
+await phone.setViewportSize({ width: 390, height: 750 });
+for (const [id, pane] of [
+  ['modal, a sticky header in its body', ''],
+  ['modal, a sticky header in a pane in its body', '.pane'],
+  ['modal l, a sticky header in its body', '.ui-modal__body'],
+] as const) {
+  await phone.evaluate(`show(${JSON.stringify(id)})`);
+  await settled(phone);
+  const wrong = await phone.evaluate<string[]>(`(async () => {
+    const layer = document.querySelector('.ui-layer'), pane = layer.querySelector('${pane || 'none'}');
+    const close = layer.querySelector('[aria-label="닫기"]'), bar = layer.querySelector('.ui-sticky-header'), title = bar.firstChild;
+    const seen = (el) => {
+      const { left, right, top, bottom } = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2));
+    };
+    const out = new Set(), edge = (el, side) => el.getBoundingClientRect()[side];
+    if (pane) pane.scrollTop = 60;
+    for (let at = 0; at <= 240; at += 12) {
+      layer.scrollTop = at;
+      await new Promise(requestAnimationFrame);
+      if (!seen(close)) out.add('the close button at ' + at);
+      const last = ${pane ? 'at === 0' : 'at === 240'};
+      const under = pane ? edge(pane, 'top') + parseFloat(getComputedStyle(pane).paddingTop) : edge(close.parentElement, 'bottom');
+      if (last && (Math.abs(edge(bar, 'top') - under) > 1 || !seen(title))) out.add('the header, ' + (edge(bar, 'top') - under) + ' px off its place');
+    }
+    if ((pane ?? layer).scrollTop < 60) out.add('nothing has scrolled');
+    return [...out];
+  })()`);
+  await ok(
+    !wrong.length,
+    `${id}: it stops at its place, and the close button is in sight (#561) ${wrong.join(', ')}`,
+  );
+  await phone.evaluate('gone()');
 }
 // a low window on a computer: no keyboard, and the answers are in sight all the same
 /** What has the focus is seen, and all of it above the answers unless it is one of them. */
