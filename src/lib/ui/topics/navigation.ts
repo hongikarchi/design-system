@@ -189,15 +189,16 @@ const back = (p: Props, more = '') =>
    skip-link: a link that is the first thing in the frame and takes the focus to the screen (the part app-frame, below;
    without script its address still goes there). The screen is then named by an id and can take the focus
    (tabindex="-1"). data-skip-link is written only when the link is there, so a frame drawn before the property
-   keeps its markup to the letter; data-full-bleed the same. */
+   keeps its markup to the letter; data-full-bleed, data-ground and data-sheet the same. sheet says something on the
+   recessed ground only, so a sample asked for it alone is drawn on that. */
 const framePlaces = ['개요', '값', '부품', '활동'];
 const skipWords = '본문으로 건너뛰기';
 const appFrame = (p: Props, live = false) => {
-  const { 'skip-link': skipLink, 'full-bleed': fullBleed, ...v } = p;
+  const { 'skip-link': skipLink, 'full-bleed': fullBleed, ground, sheet, ...v } = p;
   const skip = skipLink === 'true';
   const screen = skip ? UI.uid('screen') : '';
   const parts = ['app-frame', live ? 'navigation-frame' : ''].filter(Boolean).join(' ');
-  return `<div ${attrs('app-frame', v)}${fullBleed === 'true' ? ' data-full-bleed="true"' : ''}${skip ? ' data-skip-link="true"' : ''} data-static${parts ? ` data-ui="${parts}"` : ''}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ''}${p.rail === 'true' ? `<div class="ui-app-frame__rail">${tabBar({ labels: 'false', badge: 'false', side: 'left' })}</div>` : ''}
+  return `<div ${attrs('app-frame', v)}${fullBleed === 'true' ? ' data-full-bleed="true"' : ''}${ground === 'recessed' || sheet === 'none' ? ' data-ground="recessed"' : ''}${sheet === 'none' ? ' data-sheet="none"' : ''}${skip ? ' data-skip-link="true"' : ''} data-static${parts ? ` data-ui="${parts}"` : ''}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ''}${p.rail === 'true' ? `<div class="ui-app-frame__rail">${tabBar({ labels: 'false', badge: 'false', side: 'left' })}</div>` : ''}
     <nav class="ui-app-frame__side" aria-label="곳" data-ui="pick">${framePlaces.map((t, i) => `<button type="button" class="ui-opt" data-pick${i === 1 ? ' aria-current="page"' : ''}>${t}</button>`).join('')}</nav>
     <header class="ui-app-frame__top">${p.form === 'phone' ? back({ type: 'arrow', state: 'default' }) : ''}<b>${framePlaces[1]}</b></header>
     <main class="ui-app-frame__screen"${skip ? ` id="${screen}" tabindex="-1"` : ''}>${fullBleed === 'true' ? '<div class="demo-navigation-lanes"><i></i><i></i><i></i></div>' : '<i class="demo-lines"></i>'}</main>${p.aside === 'right' ? '<aside class="ui-app-frame__aside" aria-label="자세히"><i class="demo-lines"></i></aside>' : ''}${p.form === 'pc' ? '' : `<div class="ui-app-frame__tab-bar">${tabBar({ labels: 'true', badge: 'false', side: 'bottom' })}</div>`}
@@ -206,7 +207,9 @@ const appFrame = (p: Props, live = false) => {
 
 /* side nav: the labelled side column of an application. A head (the mark and name of the product), the places in
    words, then labelled groups of things to open, and a foot (the person). The second place carries the shown state.
-   A count is read with its words; a mark in its place (a tick for a closed thing) has its word hidden beside it. */
+   A count is read with its words; a mark in its place (a tick for a closed thing) has its word hidden beside it.
+   has-search: a line over the places, a row that opens the search and a bell with its count; data-has-search is written
+   only when it is there. */
 const sidePlaces: [string, string, number?][] = [
   ['folder', '도면'],
   ['check-circle', '내 작업', 7],
@@ -222,10 +225,11 @@ const sideNav = (
   p: Props,
   { places = sidePlaces.length, things = sideThings.length, ends = true } = {},
 ) => {
-  const v = { lines: 'one', state: 'default', ...p };
+  const { 'has-search': hasSearch, ...v }: Props = { lines: 'one', state: 'default', ...p };
+  const search = hasSearch === 'true';
   const label = UI.uid('side-nav');
   const shown = v.state !== 'default' ? ` data-state="${v.state}"` : '';
-  return `<div ${attrs('side-nav', v)}>${ends ? `<div class="ui-side-nav__head"><span class="ui-side-nav__mark">${icon('layers')}</span><span class="ui-side-nav__names"><b class="ui-side-nav__name">작업판</b><span class="ui-side-nav__note">설계 사무소</span></span></div>` : ''}<div class="ui-side-nav__body"><div class="ui-side-nav__group" role="group" aria-label="주 메뉴"><ul class="ui-side-nav__list" data-ui="pick">${sidePlaces
+  return `<div ${attrs('side-nav', v)}${search ? ' data-has-search="true"' : ''}>${ends ? `<div class="ui-side-nav__head"><span class="ui-side-nav__mark">${icon('layers')}</span><span class="ui-side-nav__names"><b class="ui-side-nav__name">작업판</b><span class="ui-side-nav__note">설계 사무소</span></span></div>` : ''}${search ? `<div class="ui-side-nav__top"><button type="button" class="ui-side-nav__item ui-side-nav__search">${icon('search')}<span class="ui-side-nav__title">검색</span></button><span class="ui-side-nav__bell">${UI.button({ variant: 'ghost', size: 's', icon: 'only', glyph: 'bell', label: '알림 3개' })}<span class="ui-badge" data-type="count" data-tone="strong">3</span></span></div>` : ''}<div class="ui-side-nav__body"><div class="ui-side-nav__group" role="group" aria-label="주 메뉴"><ul class="ui-side-nav__list" data-ui="pick">${sidePlaces
     .slice(0, places)
     .map(
       ([g, t, n], i) =>
@@ -384,7 +388,7 @@ export const navigation: Topic = {
         '아래에 프로젝트 목록이 이어지는 메뉴',
         '맨 아래 내 이름',
       ],
-      use: '프로그램의 갈 곳과 열 것을 왼쪽 기둥에 글자로 세울 때. 맨 위에 제품 이름, 갈 곳 묶음, 이름이 붙은 묶음(프로젝트 목록), 맨 아래에 사람. 앱 틀의 옆 기둥(side) 자리에 넣으면 그 폭을 쓰고, 가운데만 스크롤된다. 지금 있는 곳은 바탕으로 알리고 글자를 굵게 하지 않는다.',
+      use: '프로그램의 갈 곳과 열 것을 왼쪽 기둥에 글자로 세울 때. 맨 위에 제품 이름, 검색과 알림 한 줄(있을 때), 갈 곳 묶음, 이름이 붙은 묶음(프로젝트 목록), 맨 아래에 사람이나 설정. 앱 틀의 옆 기둥(side) 자리에 넣으면 그 폭을 쓰고, 가운데만 스크롤된다. 지금 있는 곳은 바탕으로 알리고 글자를 굵게 하지 않는다.',
       rules: [
         '앱 틀 밖에서 쓸 때는 nav 요소 안에 넣는다. 앱 틀의 옆 기둥은 이미 nav다.',
         '묶음 이름 옆의 동작은 하나만 둔다.',
@@ -398,8 +402,10 @@ export const navigation: Topic = {
       props: {
         lines: ['one', 'two'],
         state: ['default', 'hover', 'pressed', 'focus', 'disabled'],
+        'has-search': ['false', 'true'],
       },
       labels: {
+        'has-search': '검색과 알림 줄',
         lines: '곁글 자리',
         one: '제목 옆',
         two: '제목 아래',
@@ -410,6 +416,9 @@ export const navigation: Topic = {
         표지: 'mark',
         이름: 'name',
         '이름 아래 한 줄': 'note',
+        '맨 위 줄': 'top',
+        검색: 'search',
+        알림: 'bell',
         묶음: 'group',
         '묶음 이름': 'label',
         '묶음 동작': 'action',
@@ -419,9 +428,10 @@ export const navigation: Topic = {
         개수: 'count',
         발: 'foot',
       },
-      slots: { children: 'group', props: ['mark', 'name', 'note', 'foot'] },
-      needs: ['basics'],
+      slots: { children: 'group', props: ['mark', 'name', 'note', 'search', 'bell', 'foot'] },
+      needs: ['basics', 'feedback'],
       tokens: [
+        'color/ground-2',
         'color/hover',
         'color/press',
         'color/selected',
@@ -908,7 +918,11 @@ export const navigation: Topic = {
         '휴대폰에서는 아래 탭, 넓은 화면에서는 옆 기둥',
         '창이 좁아지면 휴대폰 모양이 되는 틀',
       ],
-      use: '프로그램 창이나 웹 화면의 바깥 틀을 세울 때. 넓은 화면은 아이콘 줄, 옆 기둥, 위 막대, 화면, 오른쪽 판이고, 휴대폰은 위 막대, 화면 하나, 아래 탭 막대다. 옆 기둥과 위 막대는 줄 때만 그리고, 주지 않으면 화면이 그 자리를 쓴다. 화면 안의 부품은 틀이 세로로 쌓고, 맨 앞의 스티키 헤더가 화면 제목 줄이 된다. 보드나 지도처럼 화면 끝까지 채울 때는 안쪽 여백과 화면 스크롤을 없앨 수 있다. 키보드로 쓰는 사람이 메뉴를 건너 바로 화면으로 가도록 "본문으로 건너뛰기" 링크를 켤 수 있다.',
+      use: '프로그램 창이나 웹 화면의 바깥 틀을 세울 때. 넓은 화면은 아이콘 줄, 옆 기둥, 위 막대, 화면, 오른쪽 판이고, 휴대폰은 위 막대, 화면 하나, 아래 탭 막대다. 옆 기둥과 위 막대는 줄 때만 그리고, 주지 않으면 화면이 그 자리를 쓴다. 화면 안의 부품은 틀이 세로로 쌓고, 맨 앞의 스티키 헤더가 화면 제목 줄이 된다. 보드나 지도처럼 화면 끝까지 채울 때는 안쪽 여백과 화면 스크롤을 없앨 수 있다. 키보드로 쓰는 사람이 메뉴를 건너 바로 화면으로 가도록 "본문으로 건너뛰기" 링크를 켤 수 있다. 목록에서 하나를 열어 일하는 화면은 회색 바탕(ground=recessed)으로 두면 선이 없어지고 연 내용 하나만 흰 종이로 보인다.',
+      rules: [
+        '회색 바탕에서 흰 종이는 한 화면에 하나다. 목록과 연 내용을 나란히 둘 때는 화면 자리에 같은 바탕의 스플릿 뷰를 넣는다: 그 안의 칸 하나가 흰 종이가 된다.',
+        '휴대폰에서 연 것이 없는 화면(목록)은 흰 종이를 없음으로 둔다. 연 내용은 화면 전체가 흰색이 된다.',
+      ],
       diff: {
         'sidebar-layout': '그 모양을 쓰는 부품. 창을 채우고 화면만 스크롤된다',
         drawer: '옆 기둥이 늘 서 있다',
@@ -920,6 +934,8 @@ export const navigation: Topic = {
         rail: ['false', 'true'],
         'full-bleed': ['false', 'true'],
         'skip-link': ['false', 'true'],
+        ground: ['page', 'recessed'],
+        sheet: ['screen', 'none'],
       },
       labels: {
         form: '모양',
@@ -932,6 +948,12 @@ export const navigation: Topic = {
         rail: '아이콘 줄',
         'full-bleed': '여백 없이 채우기',
         'skip-link': '본문으로 건너뛰기',
+        ground: '바탕',
+        page: '흰 바탕과 선',
+        recessed: '선 없는 회색',
+        sheet: '회색 바탕의 흰 종이',
+        screen: '화면',
+        'sheet.none': '없음 (목록 화면)',
         false: '없음',
         true: '있음',
       },
@@ -949,6 +971,10 @@ export const navigation: Topic = {
         'color/ground',
         'color/surface',
         'color/ground-2',
+        'color/recessed',
+        'color/press',
+        'color/ink',
+        'color/ink-3',
         'color/line',
         'color/cta',
         'color/on-cta',
@@ -963,7 +989,9 @@ export const navigation: Topic = {
         'size/control-s',
         'size/row',
         'radius/s',
+        'radius/l',
         'line/hair',
+        'line/strong',
         'screen/rail',
         'screen/side',
         'screen/aside',

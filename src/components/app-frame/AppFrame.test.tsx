@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry, registryVariants } from '../../lib/catalog/markup';
-import { AppFrame } from './AppFrame';
+import { AppFrame, type AppFrameProps } from './AppFrame';
 import navigationCss from '../../lib/ui/topics/navigation.css?raw';
 
 // Every value file, whatever files the project keeps its values in.
@@ -17,10 +17,17 @@ test('the root matches the registry for the defaults and every single-prop varia
   // data-static: the registry draws the frame as a still specimen at 0.4 of its size to fit a catalogue cell; the
   // component is the live frame that fills the window. data-ui: the registry's hook for the part that moves the focus
   // from the skip link; the component does it in its own click handler (ADR-005, "Behaviour").
+  // sheet says something on the recessed ground only, and the registry draws its sample on that.
   expect(
-    matchRegistry('app-frame', (p) => <AppFrame {...p}>화면</AppFrame>, {
-      ignoreData: ['static', 'ui'],
-    }),
+    matchRegistry(
+      'app-frame',
+      (p) => (
+        <AppFrame ground={p.sheet ? 'recessed' : undefined} {...p}>
+          화면
+        </AppFrame>
+      ),
+      { ignoreData: ['static', 'ui'] },
+    ),
   ).toEqual([]);
 });
 
@@ -56,6 +63,18 @@ test('a full-bleed frame says so on its root, and any other keeps its markup', (
     '<div class="ui-app-frame" data-form="pc" data-aside="none" data-rail="false" data-full-bleed="true"><main class="ui-app-frame__screen">보드</main></div>',
   );
   expect(renderToStaticMarkup(<AppFrame fullBleed="false">보드</AppFrame>)).not.toContain('bleed');
+});
+
+test('the grey ground and a screen without the sheet are written on the root only when asked for', () => {
+  const root = (p: AppFrameProps) =>
+    /^<div[^>]*>/.exec(renderToStaticMarkup(<AppFrame {...p} />))![0];
+  const plain = '<div class="ui-app-frame" data-form="pc" data-aside="none" data-rail="false"';
+  expect(root({ ground: 'page', sheet: 'screen' })).toBe(`${plain}>`);
+  expect(root({ sheet: 'none' })).toBe(`${plain}>`);
+  expect(root({ ground: 'recessed' })).toBe(`${plain} data-ground="recessed">`);
+  expect(root({ ground: 'recessed', sheet: 'none' })).toBe(
+    `${plain} data-ground="recessed" data-sheet="none">`,
+  );
 });
 
 test('the side, the top bar and the screen are drawn when given; the aside and the rail only when asked', () => {
@@ -118,6 +137,6 @@ test('the auto form switches at --screen-pc-from', () => {
   const queries = [...navigationCss.matchAll(/@media \(width (?:<|>=) ([\d.]+)rem\)/g)].map((m) =>
     Number(m[1]),
   );
-  expect(queries).toHaveLength(2);
+  expect(queries).toHaveLength(3);
   for (const rem of queries) expect(rem * 16).toBe(Number(px));
 });

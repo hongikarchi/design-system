@@ -10497,11 +10497,11 @@
 	];
 	var skipWords = "본문으로 건너뛰기";
 	var appFrame = (p, live = false) => {
-		const { "skip-link": skipLink, "full-bleed": fullBleed, ...v } = p;
+		const { "skip-link": skipLink, "full-bleed": fullBleed, ground, sheet, ...v } = p;
 		const skip = skipLink === "true";
 		const screen = skip ? UI.uid("screen") : "";
 		const parts = ["app-frame", live ? "navigation-frame" : ""].filter(Boolean).join(" ");
-		return `<div ${attrs$20("app-frame", v)}${fullBleed === "true" ? " data-full-bleed=\"true\"" : ""}${skip ? " data-skip-link=\"true\"" : ""} data-static${parts ? ` data-ui="${parts}"` : ""}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ""}${p.rail === "true" ? `<div class="ui-app-frame__rail">${tabBar({
+		return `<div ${attrs$20("app-frame", v)}${fullBleed === "true" ? " data-full-bleed=\"true\"" : ""}${ground === "recessed" || sheet === "none" ? " data-ground=\"recessed\"" : ""}${sheet === "none" ? " data-sheet=\"none\"" : ""}${skip ? " data-skip-link=\"true\"" : ""} data-static${parts ? ` data-ui="${parts}"` : ""}>${skip ? `<a class="ui-app-frame__skip" href="#${screen}">${skipWords}</a>` : ""}${p.rail === "true" ? `<div class="ui-app-frame__rail">${tabBar({
 			labels: "false",
 			badge: "false",
 			side: "left"
@@ -10549,14 +10549,21 @@
 		]
 	];
 	var sideNav = (p, { places = sidePlaces.length, things = sideThings.length, ends = true } = {}) => {
-		const v = {
+		const { "has-search": hasSearch, ...v } = {
 			lines: "one",
 			state: "default",
 			...p
 		};
+		const search = hasSearch === "true";
 		const label = UI.uid("side-nav");
 		const shown = v.state !== "default" ? ` data-state="${v.state}"` : "";
-		return `<div ${attrs$20("side-nav", v)}>${ends ? `<div class="ui-side-nav__head"><span class="ui-side-nav__mark">${icon$22("layers")}</span><span class="ui-side-nav__names"><b class="ui-side-nav__name">작업판</b><span class="ui-side-nav__note">설계 사무소</span></span></div>` : ""}<div class="ui-side-nav__body"><div class="ui-side-nav__group" role="group" aria-label="주 메뉴"><ul class="ui-side-nav__list" data-ui="pick">${sidePlaces.slice(0, places).map(([g, t, n], i) => `<li><a href="#" class="ui-side-nav__item" data-pick${i === 0 ? " aria-current=\"page\"" : ""}${i === 1 ? shown + (v.state === "disabled" ? " aria-disabled=\"true\"" : "") : ""}>${icon$22(g)}<span class="ui-side-nav__title">${t}</span>${n ? `<span class="ui-side-nav__count">${UI.countWords(n)}</span>` : ""}</a></li>`).join("")}</ul></div>${things ? `<div class="ui-side-nav__group" role="group" aria-labelledby="${label}"><div class="ui-side-nav__label"><span id="${label}">프로젝트</span><span class="ui-side-nav__action">${UI.button({
+		return `<div ${attrs$20("side-nav", v)}${search ? " data-has-search=\"true\"" : ""}>${ends ? `<div class="ui-side-nav__head"><span class="ui-side-nav__mark">${icon$22("layers")}</span><span class="ui-side-nav__names"><b class="ui-side-nav__name">작업판</b><span class="ui-side-nav__note">설계 사무소</span></span></div>` : ""}${search ? `<div class="ui-side-nav__top"><button type="button" class="ui-side-nav__item ui-side-nav__search">${icon$22("search")}<span class="ui-side-nav__title">검색</span></button><span class="ui-side-nav__bell">${UI.button({
+			variant: "ghost",
+			size: "s",
+			icon: "only",
+			glyph: "bell",
+			label: "알림 3개"
+		})}<span class="ui-badge" data-type="count" data-tone="strong">3</span></span></div>` : ""}<div class="ui-side-nav__body"><div class="ui-side-nav__group" role="group" aria-label="주 메뉴"><ul class="ui-side-nav__list" data-ui="pick">${sidePlaces.slice(0, places).map(([g, t, n], i) => `<li><a href="#" class="ui-side-nav__item" data-pick${i === 0 ? " aria-current=\"page\"" : ""}${i === 1 ? shown + (v.state === "disabled" ? " aria-disabled=\"true\"" : "") : ""}>${icon$22(g)}<span class="ui-side-nav__title">${t}</span>${n ? `<span class="ui-side-nav__count">${UI.countWords(n)}</span>` : ""}</a></li>`).join("")}</ul></div>${things ? `<div class="ui-side-nav__group" role="group" aria-labelledby="${label}"><div class="ui-side-nav__label"><span id="${label}">프로젝트</span><span class="ui-side-nav__action">${UI.button({
 			variant: "ghost",
 			size: "s",
 			icon: "only",
@@ -10734,7 +10741,7 @@
 					"아래에 프로젝트 목록이 이어지는 메뉴",
 					"맨 아래 내 이름"
 				],
-				use: "프로그램의 갈 곳과 열 것을 왼쪽 기둥에 글자로 세울 때. 맨 위에 제품 이름, 갈 곳 묶음, 이름이 붙은 묶음(프로젝트 목록), 맨 아래에 사람. 앱 틀의 옆 기둥(side) 자리에 넣으면 그 폭을 쓰고, 가운데만 스크롤된다. 지금 있는 곳은 바탕으로 알리고 글자를 굵게 하지 않는다.",
+				use: "프로그램의 갈 곳과 열 것을 왼쪽 기둥에 글자로 세울 때. 맨 위에 제품 이름, 검색과 알림 한 줄(있을 때), 갈 곳 묶음, 이름이 붙은 묶음(프로젝트 목록), 맨 아래에 사람이나 설정. 앱 틀의 옆 기둥(side) 자리에 넣으면 그 폭을 쓰고, 가운데만 스크롤된다. 지금 있는 곳은 바탕으로 알리고 글자를 굵게 하지 않는다.",
 				rules: ["앱 틀 밖에서 쓸 때는 nav 요소 안에 넣는다. 앱 틀의 옆 기둥은 이미 nav다.", "묶음 이름 옆의 동작은 하나만 둔다."],
 				diff: {
 					"tab-bar": "아이콘 줄이 아니라 글자로 적힌 기둥",
@@ -10750,9 +10757,11 @@
 						"pressed",
 						"focus",
 						"disabled"
-					]
+					],
+					"has-search": ["false", "true"]
 				},
 				labels: {
+					"has-search": "검색과 알림 줄",
 					lines: "곁글 자리",
 					one: "제목 옆",
 					two: "제목 아래",
@@ -10763,6 +10772,9 @@
 					표지: "mark",
 					이름: "name",
 					"이름 아래 한 줄": "note",
+					"맨 위 줄": "top",
+					검색: "search",
+					알림: "bell",
 					묶음: "group",
 					"묶음 이름": "label",
 					"묶음 동작": "action",
@@ -10778,11 +10790,14 @@
 						"mark",
 						"name",
 						"note",
+						"search",
+						"bell",
 						"foot"
 					]
 				},
-				needs: ["basics"],
+				needs: ["basics", "feedback"],
 				tokens: [
+					"color/ground-2",
 					"color/hover",
 					"color/press",
 					"color/selected",
@@ -11409,7 +11424,8 @@
 					"휴대폰에서는 아래 탭, 넓은 화면에서는 옆 기둥",
 					"창이 좁아지면 휴대폰 모양이 되는 틀"
 				],
-				use: "프로그램 창이나 웹 화면의 바깥 틀을 세울 때. 넓은 화면은 아이콘 줄, 옆 기둥, 위 막대, 화면, 오른쪽 판이고, 휴대폰은 위 막대, 화면 하나, 아래 탭 막대다. 옆 기둥과 위 막대는 줄 때만 그리고, 주지 않으면 화면이 그 자리를 쓴다. 화면 안의 부품은 틀이 세로로 쌓고, 맨 앞의 스티키 헤더가 화면 제목 줄이 된다. 보드나 지도처럼 화면 끝까지 채울 때는 안쪽 여백과 화면 스크롤을 없앨 수 있다. 키보드로 쓰는 사람이 메뉴를 건너 바로 화면으로 가도록 \"본문으로 건너뛰기\" 링크를 켤 수 있다.",
+				use: "프로그램 창이나 웹 화면의 바깥 틀을 세울 때. 넓은 화면은 아이콘 줄, 옆 기둥, 위 막대, 화면, 오른쪽 판이고, 휴대폰은 위 막대, 화면 하나, 아래 탭 막대다. 옆 기둥과 위 막대는 줄 때만 그리고, 주지 않으면 화면이 그 자리를 쓴다. 화면 안의 부품은 틀이 세로로 쌓고, 맨 앞의 스티키 헤더가 화면 제목 줄이 된다. 보드나 지도처럼 화면 끝까지 채울 때는 안쪽 여백과 화면 스크롤을 없앨 수 있다. 키보드로 쓰는 사람이 메뉴를 건너 바로 화면으로 가도록 \"본문으로 건너뛰기\" 링크를 켤 수 있다. 목록에서 하나를 열어 일하는 화면은 회색 바탕(ground=recessed)으로 두면 선이 없어지고 연 내용 하나만 흰 종이로 보인다.",
+				rules: ["회색 바탕에서 흰 종이는 한 화면에 하나다. 목록과 연 내용을 나란히 둘 때는 화면 자리에 같은 바탕의 스플릿 뷰를 넣는다: 그 안의 칸 하나가 흰 종이가 된다.", "휴대폰에서 연 것이 없는 화면(목록)은 흰 종이를 없음으로 둔다. 연 내용은 화면 전체가 흰색이 된다."],
 				diff: {
 					"sidebar-layout": "그 모양을 쓰는 부품. 창을 채우고 화면만 스크롤된다",
 					drawer: "옆 기둥이 늘 서 있다",
@@ -11424,7 +11440,9 @@
 					aside: ["none", "right"],
 					rail: ["false", "true"],
 					"full-bleed": ["false", "true"],
-					"skip-link": ["false", "true"]
+					"skip-link": ["false", "true"],
+					ground: ["page", "recessed"],
+					sheet: ["screen", "none"]
 				},
 				labels: {
 					form: "모양",
@@ -11437,6 +11455,12 @@
 					rail: "아이콘 줄",
 					"full-bleed": "여백 없이 채우기",
 					"skip-link": "본문으로 건너뛰기",
+					ground: "바탕",
+					page: "흰 바탕과 선",
+					recessed: "선 없는 회색",
+					sheet: "회색 바탕의 흰 종이",
+					screen: "화면",
+					"sheet.none": "없음 (목록 화면)",
 					false: "없음",
 					true: "있음"
 				},
@@ -11463,6 +11487,10 @@
 					"color/ground",
 					"color/surface",
 					"color/ground-2",
+					"color/recessed",
+					"color/press",
+					"color/ink",
+					"color/ink-3",
 					"color/line",
 					"color/cta",
 					"color/on-cta",
@@ -11477,7 +11505,9 @@
 					"size/control-s",
 					"size/row",
 					"radius/s",
+					"radius/l",
 					"line/hair",
+					"line/strong",
 					"screen/rail",
 					"screen/side",
 					"screen/aside",
@@ -12232,6 +12262,34 @@
 			set(false);
 		});
 	});
+	// src/lib/ui/behaviours/list-views/grouped-list.ts
+	function wireGroupedList(el) {
+		if (el.dataset.header === "sticky") $$$31("h3", el).forEach(wireStickyHead);
+		on$33(el, "click", (e) => {
+			const check = e.target.closest(".ui-grouped-list__check");
+			if (check) {
+				if (check.getAttribute("aria-disabled") === "true") return;
+				const done = check.getAttribute("aria-pressed") !== "true";
+				check.dispatchEvent(new CustomEvent("ui-check", {
+					bubbles: true,
+					detail: { done }
+				}));
+				return;
+			}
+			const row = e.target.closest(".ui-grouped-list__row[aria-controls]");
+			if (row) {
+				const open = row.getAttribute("aria-expanded") !== "true";
+				row.setAttribute("aria-expanded", String(open));
+				row.parentElement.querySelector(".ui-grouped-list__card").hidden = !open;
+				return;
+			}
+			const h = e.target.closest("button.ui-grouped-list__head");
+			if (!h) return;
+			const open = h.getAttribute("aria-expanded") !== "true";
+			h.setAttribute("aria-expanded", String(open));
+			h.closest(".ui-grouped-list__group").querySelector(".ui-grouped-list__rows").hidden = !open;
+		});
+	}
 	// src/lib/ui/tree-keys.ts
 	var level$3 = (r) => Number(r.getAttribute("aria-level")) || 1;
 	var INITIALS = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -12514,6 +12572,15 @@
 	};
 	var groupMarks = { 배치도: `<span class="ui-vh"> 붙임 있음</span>${icon$20("paperclip")}` };
 	var groupEmpty = { 어제: "이날 연 도면이 없습니다" };
+	var groupDates = {
+		"1층 평면도": "12.18",
+		배치도: "12.18",
+		종단면도: "12.20",
+		정면도: "12.22",
+		"현장 사진": "12.28",
+		"모형 사진": "12.28"
+	};
+	var groupCard = "<p>계단 폭을 1.2m로 넓혔습니다. 기둥 위치는 그대로입니다.</p>";
 	var groupedList = (p, data = groups, opt = {}) => {
 		const plain = p.row === "plain";
 		const two = p.lines === "two";
@@ -12523,18 +12590,29 @@
 		const values = opt.values || (p["has-value"] === "true" ? groupValues : {});
 		const marks = p["has-trailing"] === "true" ? groupMarks : {};
 		const empty = p["has-empty"] === "true" ? groupEmpty : {};
+		const [check, date, card] = [
+			"has-check",
+			"has-date",
+			"has-card"
+		].map((k) => p[k] === "true");
+		const first = data[0]?.[1][0]?.[0];
 		const row = (t, m, k) => {
+			const at = p.ground === "recessed" && t === first ? " aria-current=\"true\"" : "";
+			const held = card && t === first ? UI.uid("grouped-card") : "";
+			const opens = held ? ` aria-expanded="true" aria-controls="${held}"` : "";
 			const meta = `<span class="ui-grouped-list__meta">${two ? `${m} · ${who[k % who.length]}` : m}</span>`;
 			const text = two ? `<span class="ui-grouped-list__text"><span class="ui-grouped-list__title">${t}</span>${meta}</span>` : `<span class="ui-grouped-list__title">${t}</span>${meta}`;
 			const value = values[t] ? `<span class="ui-grouped-list__value ui-tabular">${values[t]}</span>` : "";
 			const mark = marks[t] ? `<span class="ui-grouped-list__trailing">${marks[t]}</span>` : "";
-			return plain ? `<div class="ui-grouped-list__row">${text}${value}<span class="ui-grouped-list__action">${opt.action ? opt.action(t) : UI.button({
+			const day = date ? `<span class="ui-grouped-list__date">${groupDates[t]}</span>` : "";
+			const drawn = plain ? `<div class="ui-grouped-list__row"${at}>${text}${value}${day}<span class="ui-grouped-list__action">${opt.action ? opt.action(t) : UI.button({
 				variant: "ghost",
 				size: "s",
 				icon: "only",
 				glyph: "more-vertical",
 				label: `${t} 더 보기`
-			})}</span>${mark}</div>` : `<button type="button" class="ui-grouped-list__row" data-pick>${text}${value}${mark}</button>`;
+			})}</span>${mark}</div>` : `<button type="button" class="ui-grouped-list__row" data-pick${at}${opens}>${text}${value}${day}${mark}</button>`;
+			return check || held ? `<div class="ui-grouped-list__item">${check ? `<button type="button" class="ui-grouped-list__check" aria-pressed="${t === "배치도"}" aria-label="${t} 완료">${icon$20("check")}</button>` : ""}${drawn}${held ? `<div class="ui-grouped-list__card" id="${held}">${groupCard}</div>` : ""}</div>` : drawn;
 		};
 		const head = (h, n, note) => {
 			const count = p.count === "false" ? "" : `<span class="ui-grouped-list__count">${UI.countWords(n)}</span>`;
@@ -12547,6 +12625,11 @@
 			"has-note": data.some(([h]) => notes[h]) ? "true" : "false",
 			"has-value": data.some(([, rows]) => rows.some(([t]) => values[t])) ? "true" : "false"
 		};
+		for (const k of [
+			"has-check",
+			"has-date",
+			"has-card"
+		]) if (p[k] !== "true") delete drawn[k];
 		const own = p.scroll !== "page";
 		return `<div ${attrs$18("grouped-list", drawn)} data-ui="grouped-list${plain ? "" : " pick"}"${plain ? "" : " data-current=\"true\""}${own ? " tabindex=\"0\"" : ""} role="region" aria-label="최근 연 도면">${data.map(([h, all]) => {
 			const rows = empty[h] ? [] : all;
@@ -13102,6 +13185,9 @@
 					"아이콘 단추와 표시는 일부 줄에만 있어도 모든 줄이 그 자리를 비워 두어 값의 끝이 맞는다. 글자 단추는 폭이 글자마다 달라, 값이 있는 목록에서는 줄마다 같은 단추로 끝낸다.",
 					"새 내용이 있다는 점처럼 누르지 않는 표시는 줄의 맨 끝에 둔다.",
 					"줄이 없는 묶음을 남겨 둘 때는 비어 있다는 한 줄을 적는다.",
+					"줄에서 곧바로 끝낼 일이면 줄 앞에 동그란 체크를 둔다. 줄과 따로 눌리는 단추이고, 부품은 눌렸다고 알리기만 한다: 끝내는 동안은 기다림, 끝나면 끝남으로 바꾸는 것은 화면이 한다.",
+					"줄 앞의 얼굴은 작은 크기로 둔다: 체크와 크기가 같아 제목이 한 줄로 선다.",
+					"휴대폰에서 줄 하나를 줄 사이에 펼칠 때는 한 번에 하나만 펼친다.",
 					"목록이 놓인 화면이 스크롤되면 스크롤을 화면으로 둔다: Tab이 목록 전체에 멈추지 않는다. 목록이 스스로 스크롤되면 그대로 둔다: 키보드로 스크롤할 자리가 있어야 한다."
 				],
 				diff: {
@@ -13118,9 +13204,16 @@
 					"has-value": ["false", "true"],
 					"has-trailing": ["false", "true"],
 					"has-empty": ["false", "true"],
-					ground: ["quiet", "page"],
+					ground: [
+						"quiet",
+						"page",
+						"recessed"
+					],
 					gap: ["s", "m"],
-					scroll: ["own", "page"]
+					scroll: ["own", "page"],
+					"has-check": ["false", "true"],
+					"has-date": ["false", "true"],
+					"has-card": ["false", "true"]
 				},
 				needs: ["basics"],
 				labels: {
@@ -13144,6 +13237,10 @@
 					ground: "머리 바탕",
 					quiet: "옅은 띠",
 					"ground.page": "화면 바탕",
+					recessed: "회색 바탕 (고른 줄은 흰 종이)",
+					"has-check": "줄 앞 체크",
+					"has-date": "오른쪽 끝 날짜",
+					"has-card": "펼친 줄",
 					gap: "묶음 사이",
 					scroll: "스크롤",
 					own: "목록",
@@ -13160,18 +13257,26 @@
 					값: "value",
 					동작: "action",
 					"끝 표시": "trailing",
+					"줄과 체크": "item",
+					체크: "check",
+					날짜: "date",
+					"펼친 내용": "card",
 					"빈 묶음 안내": "empty"
 				},
 				slots: {},
 				tokens: [
 					"color/ground",
+					"color/surface",
 					"color/ground-2",
+					"color/recessed",
 					"color/hover",
 					"color/press",
 					"color/selected",
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
+					"color/line",
+					"color/line-control",
 					"type/body",
 					"type/small",
 					"space/1",
@@ -13180,14 +13285,18 @@
 					"space/4",
 					"size/control-s",
 					"size/row",
+					"size/hit-touch",
 					"size/icon",
 					"radius/s",
+					"radius/m",
+					"radius/pill",
+					"line/hair",
 					"motion/fast",
 					"screen/pad",
 					"screen/pad-top"
 				],
 				wide: true,
-				render: (p) => `<div class="demo-list-views-frame">${groupedList(p)}</div>`,
+				render: (p) => `<div class="demo-list-views-frame"${p["has-check"] === "true" ? " data-ui=\"list-views-check\"" : ""}>${groupedList(p)}</div>`,
 				stage: () => `<div class="demo-list-views-frame" data-scroll>${groupedList({
 					header: "sticky",
 					row: "plain",
@@ -13474,16 +13583,18 @@
 			else move.to?.focus();
 		});
 	});
-	UI.part("grouped-list", (el) => {
-		if (el.dataset.header === "sticky") $$$18("h3", el).forEach(wireStickyHead);
-		on$20(el, "click", (e) => {
-			const h = e.target.closest("button.ui-grouped-list__head");
-			if (!h) return;
-			const open = h.getAttribute("aria-expanded") !== "true";
-			h.setAttribute("aria-expanded", String(open));
-			h.closest(".ui-grouped-list__group").querySelector(".ui-grouped-list__rows").hidden = !open;
-		});
-	});
+	UI.part("grouped-list", wireGroupedList);
+	UI.part("list-views-check", (el) => on$20(el, "ui-check", (e) => {
+		const check = e.target;
+		const { done } = e.detail;
+		check.setAttribute("aria-busy", "true");
+		check.setAttribute("aria-disabled", "true");
+		setTimeout(() => {
+			check.removeAttribute("aria-busy");
+			check.removeAttribute("aria-disabled");
+			check.setAttribute("aria-pressed", String(done));
+		}, 700);
+	}));
 	UI.part("checklist", (el) => on$20(el, "change", () => {
 		const boxes = $$$18("input[type=checkbox]", el), n = boxes.filter((b) => b.checked).length;
 		const count = $$19("[data-count]", el);
@@ -16992,7 +17103,9 @@
 		size: "s",
 		state: "default"
 	})} aria-label="1층 평면도 더 보기" popovertarget="${id}" aria-haspopup="menu" aria-expanded="false">${icon$15("more-vertical")}</button><div class="ui-float demo-mi-pop" id="${id}" popover role="menu" aria-label="1층 평면도" data-align="end"><button type="button" class="ui-opt" role="menuitem">${icon$15("edit")}이름 바꾸기</button><button type="button" class="ui-opt" role="menuitem">${icon$15("download")}내려받기</button></div></span>`;
-	var splitView = (p, menu = "") => {
+	var splitView = ({ ground, sheet, ...p }, menu = "") => {
+		const named = sheet === "start" || sheet === "none" ? ` data-sheet="${sheet}"` : "";
+		const grey = named || ground === "recessed" ? ` data-ground="recessed"${named}` : "";
 		const one = p.panes === "one";
 		const moves = p.resizable === "true" && p.narrow !== "none" && !one;
 		const list = `<ul class="ui-list" data-density="compact" data-row="plain">${splitRow("1층 평면도", "2일")}${splitRow("2층 평면도", "3일")}${splitRow("배치도", "5일")}</ul>`;
@@ -17010,7 +17123,7 @@
 			"상세도",
 			"투시도"
 		].map((t, i) => `<button type="button" role="tab" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${t}</button>`).join("")}</div></div></div>` : "";
-		const root = `<div ${attrs$13("split-view", p)} data-ui="split-view" data-static style="--_width:128px;--_least:96px;--_other:96px"><header class="ui-split-view__bar">`;
+		const root = `<div ${attrs$13("split-view", p)}${grey} data-ui="split-view" data-static style="--_width:128px;--_least:96px;--_other:96px"><header class="ui-split-view__bar">`;
 		if (one) return `${root}<div class="ui-split-view__leading">${icon$15("layers")}</div><h3 class="ui-split-view__heading">도면</h3>${tabs}</header>${pane("start", "1층 평면도", pic$5("plan"), menu)}</div>`;
 		return `${root}<h3 class="ui-split-view__heading">도면</h3>${tabs}</header>${narrow ? pane("start", "1층 평면도", pic$5("plan")) : pane("start", "목록", list)}${moves ? "<span class=\"ui-split-view__divider\" role=\"separator\" tabindex=\"0\" aria-orientation=\"vertical\" aria-label=\"두 칸의 너비\" aria-valuemin=\"96\" aria-valuemax=\"200\" aria-valuenow=\"128\"></span>" : ""}${narrow ? pane("end", "목록", list) : pane("end", "1층 평면도", pic$5("plan"), menu)}</div>`;
 	};
@@ -17268,7 +17381,7 @@
 					"둘을 나란히 견줌",
 					"칸마다 따로 스크롤"
 				],
-				use: "넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때. 나누지 않은 화면(전체 너비 보드, 빈 화면)에 같은 위 막대를 둘 때는 칸을 하나로 한다(panes=one).",
+				use: "넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때. 나누지 않은 화면(전체 너비 보드, 빈 화면)에 같은 위 막대를 둘 때는 칸을 하나로 한다(panes=one). 앱 틀이 회색 바탕이면 같은 바탕(ground=recessed)으로 두어, 연 내용의 칸 하나만 흰 종이로 보인다.",
 				diff: {
 					"master-detail": "칸의 너비, 머리와 발, 위의 한 줄까지 갖춘 틀",
 					"sidebar-layout": "옆 칸이 메뉴가 아니라 내용이다",
@@ -17289,7 +17402,13 @@
 					],
 					show: ["start", "end"],
 					bar: ["default", "page"],
-					"tabs-place": ["below", "beside"]
+					"tabs-place": ["below", "beside"],
+					ground: ["page", "recessed"],
+					sheet: [
+						"end",
+						"start",
+						"none"
+					]
 				},
 				needs: ["navigation"],
 				labels: {
@@ -17311,7 +17430,12 @@
 					page: "페이지 제목 막대 (높고 이름이 크다)",
 					"tabs-place": "탭 자리",
 					below: "휴대폰에서는 이름 아래 한 줄",
-					beside: "늘 이름 옆 (넘치면 옆으로 넘긴다)"
+					beside: "늘 이름 옆 (넘치면 옆으로 넘긴다)",
+					ground: "바탕",
+					"ground.page": "흰 바탕과 선",
+					recessed: "선 없는 회색",
+					sheet: "회색 바탕의 흰 종이",
+					"sheet.none": "없음"
 				},
 				parts: {
 					"위의 한 줄": "bar",
@@ -17335,6 +17459,9 @@
 				] },
 				tokens: [
 					"color/ground",
+					"color/surface",
+					"color/recessed",
+					"color/press",
 					"color/ink",
 					"color/ink-3",
 					"color/line",
@@ -17349,7 +17476,9 @@
 					"size/control",
 					"size/hit-touch",
 					"radius/s",
+					"radius/l",
 					"line/hair",
+					"line/strong",
 					"motion/fast",
 					"screen/pad",
 					"screen/pad-top"

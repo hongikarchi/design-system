@@ -4,6 +4,9 @@
 //   split-view: once every banner in its place is closed, the place takes no room; one shown again brings it back (#386)
 //   grouped-list: going back with Shift+Tab, no row stops under the head that stays, however many lines that has, in the
 //     list's own scroll and in the page's (#389)
+//   grouped-list: the check before a row and the row are two stops for Tab, and each key does its own thing: the check
+//     asks for the other state and opens nothing, the row opens and closes its card and keeps the focus; a check that
+//     waits asks for nothing (#519)
 //   popover, color-picker: a control inside pressed with the mouse in a browser that gives it no focus (Safari, played
 //     here in Chrome or Edge), Escape still closes the panel, and only the panel in a modal (#413)
 //   date-range-picker, color-picker, popover, select, sort-control, dropdown-menu, in a modal, a bottom sheet and a
@@ -90,6 +93,17 @@ const groups = (n) => Array.from({ length: n }, (_, g) => ({ id: 'g' + g, title:
 const list = (scroll, n = 2) => scroll === 'own'
   ? <GroupedList groups={groups(n)} style={{ height: 300, overflow: 'auto' }} />
   : <AppFrame style={{ height: 500 }}><GroupedList groups={groups(n)} scroll="page" /></AppFrame>;
+/* a row with a check and a card, open at first; what is asked for is kept in window.asked */
+window.asked = [];
+document.addEventListener('ui-check', (e) => asked.push(e.detail.done));
+function Checks() {
+  const [open, setOpen] = useState(true);
+  const [waiting, setWaiting] = useState(false);
+  window.wait = () => flushSync(() => setWaiting(true));
+  return <GroupedList fold="false" scroll="page" onCheck={(id, done) => asked.push(done)} onSelectedChange={() => setOpen((o) => !o)}
+    groups={[{ id: 'g', title: '오늘', rows: [
+      { id: 'a', title: '배치도', check: { label: '배치도 완료', waiting }, card: open ? <a href="#">열기</a> : null }, { id: 'b', title: '정면도' }] }]} />;
+}
 const inside = <><p id="text">글</p><input aria-label="이름" /><button id="in">안</button></>;
 function Pop({ children = inside }) {
   const [open, setOpen] = useState(false);
@@ -103,7 +117,7 @@ const pressed = (html) => ({ popover: <>{html ? <PlainPop /> : <Pop />}<button i
   'popover, in a modal': <Modal open><Pop /></Modal>, 'color-picker, in a modal': <Modal open>{pick}</Modal> });
 const scenes = {
   one: view(<Note />), 'one pane': view(<Note />, 'one'), two: view(<><Note /><Note type="warn" /></>), words: view('알림'),
-  own: list('own'), page: list('page'), more: list('own', 3),
+  checks: <Checks />, own: list('own'), page: list('page'), more: list('own', 3),
   timeline: <Timeline row="button" defaultSelected="1" items={['올림', '회의', '착수'].map((content) => ({ time: '12.10', content }))} />,
 };
 const openers = { popover: <Pop />, 'color-picker': pick, 'sort-control': <SortControl options={['이름', '날짜']} />,
@@ -346,6 +360,35 @@ for (const html of [false, true]) {
     await show('more', true);
     await ok((await hidden()) < 0.5, 'grouped-list, React: nor in a group that came later');
   }
+
+  /* its check and its card */
+  await show('checks');
+  const now = () =>
+    pg.evaluate<string>(`(() => {
+      const card = document.querySelector('.ui-grouped-list__card:not([hidden])');
+      const row = document.querySelector('.ui-grouped-list__row');
+      return [document.activeElement.className.replace('ui-grouped-list', '') || document.activeElement.localName,
+        row.getAttribute('aria-expanded'), card ? 'card' : 'no card', 'asked ' + asked.splice(0).join(' ')].join(', ');
+    })()`);
+  const press = async (key: string, want: string, what: string) => {
+    await pg.keyboard.press(key);
+    const got = await now();
+    await ok(got === want, `grouped-list, ${how}: ${what} (${got})`);
+  };
+  await pg.locator('.ui-grouped-list__check').focus();
+  await press('Space', '__check, true, card, asked true', 'Space on the check asks, opens nothing');
+  await press('Enter', '__check, true, card, asked true', 'so does Enter');
+  await press('Tab', '__row, true, card, asked ', 'the row is the next stop');
+  await press('Enter', '__row, false, no card, asked ', 'Enter on the row closes its card');
+  await press('Space', '__row, true, card, asked ', 'Space opens it again');
+  await press('Tab', 'a, true, card, asked ', 'what the card holds comes after its row');
+  if (html)
+    await pg.evaluate(
+      "document.querySelector('.ui-grouped-list__check').setAttribute('aria-disabled', 'true')",
+    );
+  else await pg.evaluate('wait()');
+  await pg.locator('.ui-grouped-list__check').focus();
+  await press('Space', '__check, true, card, asked ', 'a check that waits asks for nothing');
 }
 
 /* popover, color-picker: as in Safari, a press gives a control no focus but takes it from where it was */

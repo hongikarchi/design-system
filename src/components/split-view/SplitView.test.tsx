@@ -4,9 +4,14 @@ import { matchRegistry } from '../../lib/catalog/markup';
 import { SplitPane, SplitView, type SplitPaneProps, type SplitViewProps } from './SplitView';
 
 test('the root matches the registry for the defaults and every single-prop variant', () => {
-  // the registry draws a small specimen of it (data-static), and gives its part the divider (data-ui)
+  // the registry draws a small specimen of it (data-static), and gives its part the divider (data-ui); sheet says
+  // something on the recessed ground only, and the registry draws its sample on that
   expect(
-    matchRegistry('split-view', (p) => <SplitView {...p} />, { ignoreData: ['static', 'ui'] }),
+    matchRegistry(
+      'split-view',
+      (p) => <SplitView ground={p.sheet ? 'recessed' : undefined} {...p} />,
+      { ignoreData: ['static', 'ui'] },
+    ),
   ).toEqual([]);
 });
 
@@ -34,6 +39,18 @@ test('a bar is drawn only with something in it; a pane keeps its head and foot a
   expect(html).toContain(
     '<section class="ui-split-view__pane" data-side="start" aria-label="목록"><header class="ui-split-view__head"><b>목록</b></header><div class="ui-split-view__body">줄</div><footer class="ui-split-view__foot">발</footer></section>',
   );
+});
+
+test('the grey ground and the pane that is the sheet are written on the root only when asked for', () => {
+  const root = (p: SplitViewProps) =>
+    /^<div[^>]*>/.exec(renderToStaticMarkup(<SplitView {...p} />))![0];
+  expect(root({ ground: 'page', sheet: 'start' })).not.toMatch(/data-ground|data-sheet/);
+  expect(root({ ground: 'recessed' })).toContain(' data-ground="recessed" style=');
+  expect(root({ ground: 'recessed', sheet: 'end' })).not.toContain('data-sheet');
+  for (const sheet of ['start', 'none'] as const)
+    expect(root({ ground: 'recessed', sheet })).toContain(
+      ` data-ground="recessed" data-sheet="${sheet}"`,
+    );
 });
 
 test('the divider says its width and limits, and is not there for two equal panes', () => {

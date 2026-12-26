@@ -22,6 +22,8 @@ import { wireTabsRow } from '../../lib/ui/tabs-row';
     With `panes="one"` it is the same frame on a screen that is not divided (a board over the whole width, a screen
     with nothing in it yet): the same bar over the one pane `start`, so the bar stays where it is when a screen is
     divided and when it is not.
+    With `ground="recessed"`, in an AppFrame that has it too, the bar and the panes lie on one grey ground without lines
+    and only the opened thing's pane (`sheet`) is a white sheet; on a phone that pane is the whole screen in white.
     Registry: `split-view` in src/lib/ui/topics/layout.ts. */
 export interface SplitViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** How many panes there are: `two` (the default), or `one`, where `start` takes the whole width, `end` is not drawn
@@ -42,6 +44,12 @@ export interface SplitViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ch
       on the name's line in every form. Where there is no room for both, the name is cut and the tabs scroll sideways.
       Buttons with words leave little of a phone's line: give them an icon alone there. */
   tabsPlace?: 'below' | 'beside';
+  /** What the bar and the panes lie on: `page` (the default), the white page with hairlines; `recessed`, one grey ground
+      without lines, as an AppFrame's of the same name. */
+  ground?: 'page' | 'recessed';
+  /** On the recessed ground, the pane that is the white sheet: the one with what is open. `none` where nothing is. With
+      `panes="one"` the one pane is, unless `none`. */
+  sheet?: 'end' | 'start' | 'none';
   /** The narrow pane's width in pixels, 480 by default. Moved by the user, it is kept here until this changes. */
   width?: number;
   /** The narrow pane is never narrower than this. */
@@ -82,6 +90,8 @@ export function SplitView({
   show = 'start',
   bar = 'default',
   tabsPlace = 'below',
+  ground = 'page',
+  sheet = 'end',
   width = 480,
   least = 320,
   most = 720,
@@ -149,6 +159,8 @@ export function SplitView({
       ref={root}
       className={cx('ui-split-view', className)}
       {...dataProps({ panes, narrow, resizable, form, show, bar, 'tabs-place': tabsPlace })}
+      {...(ground === 'recessed' ? { 'data-ground': ground } : {})}
+      {...(ground === 'recessed' && sheet !== 'end' ? { 'data-sheet': sheet } : {})}
       style={
         {
           '--_width': `${at}px`,
