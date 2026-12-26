@@ -10,7 +10,8 @@
 //     ends in no click holds the list no longer
 //   A list whose opener is gone or scrolled away stays in the window, and what else moves in the sheet moves on
 //   select: in a sheet with one field its list is seen whole, over the foot and with the keyboard up too, goes along with
-//     the sheet, and an option in it is chosen; in a sheet with the room for it, it hangs in its field's box (#457)
+//     the sheet, and an option in it is chosen; in a sheet with the room for it, it hangs in its field's box (#457);
+//     in a card on the page its list is seen whole past the card's edge (#494)
 //   A person's scroll and a new window size close what they always closed, with and without a keyboard before
 //   node scripts/check/open-lists.ts
 import path from 'node:path';
@@ -112,6 +113,17 @@ window.show = (name, html, after) => {
   UI.init(host);
   UI.open(host.firstChild);
 };
+/* a select in a card, on the page itself */
+window.card = (html) => {
+  gone();
+  const host = document.querySelector('#app');
+  if (!html) {
+    root = createRoot(host);
+    return flushSync(() => root.render(<div id="part"><article className="ui-card"><div className="ui-card__body">{parts.select}</div></article></div>));
+  }
+  host.innerHTML = '<div id="part"><article class="ui-card"><div class="ui-card__body">' + plain.select + '</div></article></div>';
+  UI.init(host);
+};
 /* the open list: how far it is from its opener, whether a press reaches it, where it and the sheet stand; null when closed */
 window.list = () => {
   const panel = [...document.querySelectorAll('#part .ui-float')].find((e) => e.checkVisibility());
@@ -123,7 +135,7 @@ window.list = () => {
   const ends = [r.top + 3, r.bottom - 3].map((y) => document.elementFromPoint(r.left + r.width / 2, y));
   return { away: Math.max(r.top - opener.bottom, opener.top - r.bottom), pressed: panel.contains(hit), top: r.top, bottom: r.bottom,
     whole: ends.every((e) => panel.contains(e)) && r.top >= view.offsetTop && r.bottom <= view.offsetTop + view.height, lifted: panel.matches(':popover-open'),
-    sheet: document.querySelector('.ui-layer').getBoundingClientRect().top };
+    sheet: document.querySelector('.ui-layer')?.getBoundingClientRect().top };
 };
 /* the field typed in stands whole over the sheet's button */
 window.seen = () => {
@@ -296,6 +308,19 @@ for (const html of [false, true])
       now && now.whole && !now.lifted,
       `select, ${html ? 'plain page' : 'React'}, room in the sheet: its list hangs in the box (#457)`,
     );
+    await page.evaluate('gone()');
+  });
+for (const html of [false, true])
+  jobs.push(async ({ page, list, beside, open }) => {
+    const what = `select, ${html ? 'plain page' : 'React'}, in a card`;
+    await page.evaluate(`card(${html})`);
+    await open();
+    await ok(
+      async () => (await beside()) && (await list())!.whole,
+      `${what}: its list is seen whole under its field, past the card's edge (#494)`,
+    );
+    await page.locator('#part [role=option]').last().click();
+    await ok(async () => !(await list()), `${what}: its last option is chosen, and it closes`);
     await page.evaluate('gone()');
   });
 

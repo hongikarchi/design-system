@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry, registryVariants } from '../../lib/catalog/markup';
@@ -25,6 +26,15 @@ test('the root matches the registry for the defaults and every single-prop varia
 test('with the sample filled in, every variant is the registry markup', () => {
   for (const v of registryVariants('stat-tile'))
     expect(renderToStaticMarkup(sample(v.changed as StatTileProps))).toBe(v.html);
+});
+
+test('a number may break after its commas; one with a space or an element in it is left as it is', () => {
+  const figure = (children: ReactNode) =>
+    /figure">(.*?)<\/b>/.exec(renderToStaticMarkup(<StatTile>{children}</StatTile>))![1];
+  expect(figure('1,234,567')).toBe('1,<wbr/>234,<wbr/>567');
+  expect(figure(['1,234', '원'])).toBe('1,<wbr/>234원');
+  expect(figure('1,234 / 5,678')).toBe('1,234 / 5,678');
+  expect(figure(<i>1,234</i>)).toBe('<i>1,234</i>');
 });
 
 test('without an amount no change is shown', () => {

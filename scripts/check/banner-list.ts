@@ -31,7 +31,8 @@
 // middle of its height; with title-lines=all a long title is not cut. A button of the project's own under the title's
 // link, with `all: unset`, is pressed itself, in a card and in a product card.
 // The figures of a strip of stat tiles stand on one line, whatever the lines of their names and what is under them; a
-// long time runs over more lines, and a change and a time in one row leave no room under the next.
+// long time runs over more lines, and a change and a time in one row leave no room under the next. A long figure goes on
+// after a comma, in as many tiles a row (#494); one that fits its tile lies as it does with no place to break in it.
 // A browser's own select, date and time fields with `.ui-input` have a text field's edge, ground and height; a
 // read-only field stays grey. Each has its mark, on another ground, read-only, right to left and in forced colours
 // too; a text field with a list has none, and a select whose page draws the arrow has that one alone.
@@ -40,7 +41,14 @@
 // look=quiet: a status tag as a group's heading has no pill, starts where the rows' words do and is heavier than they
 // are; a status count has no outline, and its ground, a share of the ink, still says hovered and chosen; a comment's
 // author is no heavier than its words. Without it none of the three writes the attribute.
+// filter-chips, overflow=columns: in a place narrower than 32rem, in a wide window, the filters are tiles of one width,
+// as high as a finger needs, the number over the name and the numbers of a line level; five stand on one line in 358
+// and 426 px, the rest go under them in the same columns, and no name is cut, however long. From 32rem on it is the row
+// that wraps, to the last computed style (#356). It leaves a text beside it whole, keeps its side margin inside the
+// place, keeps its height beside something tall, stands where the place gives it no width, counts what is shown only,
+// and gives way to a padding of the project's own; a chip's sign is as large as a status count's (#499).
 //   node scripts/check/banner-list.ts
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { build } from 'esbuild';
 import { ROOT, launch } from './edge.ts';
@@ -896,6 +904,59 @@ await ok(
   `stat-row, a strip at 358, what stands under the figures: ${JSON.stringify(lines)}`,
 );
 
+const figures = await pg.evaluate<Record<string, string>>(`(() => {
+  /* a strip of these figures; how many of them, with their unit, run over their tile */
+  const strip = (width, size, columns, figures, may = ',<wbr>', time) => {
+    put('<div style="width: ' + width + 'px"><div class="ui-stat-row" data-type="strip" data-columns="' + columns + '">' + figures.map(([figure, unit]) => {
+      const box = document.createElement('div');
+      box.innerHTML = UI.items.get('stat-tile').render({ size, delta: 'none', frame: 'none' });
+      box.querySelector('.ui-stat-tile__figure').innerHTML = figure.replaceAll(',', may);
+      box.querySelector('.ui-stat-tile__unit').textContent = unit;
+      if (!time) box.querySelector('.ui-stat-tile__time').remove();
+      return box.innerHTML;
+    }).join('') + '</div></div>');
+    const range = document.createRange();
+    return [...document.querySelectorAll('.ui-stat-tile')].filter((tile) =>
+      [...tile.querySelector('.ui-stat-tile__value').children].some((e) => {
+        range.selectNodeContents(e);
+        return range.getBoundingClientRect().right > at(tile).right;
+      })).length;
+  };
+  const boxes = () => [...document.querySelectorAll('.ui-stat-tile, .ui-stat-tile__figure, .ui-stat-tile__unit')].map(at).flatMap((r) => [r.left, r.top, r.width, r.height]);
+  const lines = () => Math.max(...[...document.querySelectorAll('.ui-stat-tile__figure')].map((e) => Math.round(at(e).height / (parseFloat(getComputedStyle(e).fontSize) * 1.2))));
+  const long = Array(3).fill(['1,234,567,890', '원']), got = {};
+  for (const time of [false, true]) {
+    const over = strip(358, 's', 'auto', long, ',<wbr>', time), tiles = [...document.querySelectorAll('.ui-stat-tile')];
+    got[time ? 'long, over a time' : 'long'] = over + ' over its tile, ' + tiles.filter((tile) => at(tile).top === at(tiles[0]).top).length + ' a row, ' + (lines() > 1 ? 'broken' : 'whole');
+  }
+  strip(260, 'm', '4', [['128', '건'], ['100.5', ''], ['7', '장'], ['38', '%']], ',<wbr>', true);
+  got['no comma'] = lines() + ' line';
+  /* where a figure fits, up to the edge of its tile, a <wbr> in it moves nothing */
+  let fit = 0, moved = [];
+  for (const size of ['m', 's'])
+    for (const columns of ['auto', '4'])
+      for (let width = 280; width < 560; width += 10) {
+        const four = [['1,250', '건'], ['12,480', '장'], ['1,250', '/ 2,000 건'], ['3', '일']];
+        if (strip(width, size, columns, four, ',', true)) continue;
+        const plain = boxes();
+        strip(width, size, columns, four, ',<wbr>', true);
+        fit++;
+        if (boxes().some((v, i) => Math.abs(v - plain[i]) > 0.1)) moved.push(size + ' ' + columns + ' ' + width);
+      }
+  got['one that fits'] = fit ? (moved.length ? 'moved at ' + moved.join(', ') : 'as without a <wbr>') : 'none fits';
+  return got;
+})()`);
+await ok(
+  JSON.stringify(figures) ===
+    JSON.stringify({
+      long: '0 over its tile, 3 a row, broken',
+      'long, over a time': '0 over its tile, 3 a row, broken',
+      'no comma': '1 line',
+      'one that fits': 'as without a <wbr>',
+    }),
+  `stat-row, a strip, its figures: ${JSON.stringify(figures)}`,
+);
+
 const wells = await pg.evaluate<string[]>(`(() => {
   put('<input class="ui-input" value="글"><select class="ui-input"><option>A3</option></select><input class="ui-input" type="date"><input class="ui-input" type="time"><select class="ui-input" disabled></select><input class="ui-input" disabled><input class="ui-input" readonly>');
   document.querySelectorAll('.ui-input').forEach((el) => (el.style.transition = 'none'));
@@ -1030,6 +1091,122 @@ await ok(
     }),
   `look=quiet: ${JSON.stringify(quiet)}`,
 );
+
+await pg.setViewportSize({ width: 1440, height: 844 });
+/* the digits of the real face: how many stand beside a sign hangs on it */
+const inter = readFileSync(path.join(ROOT, 'public/fonts/inter/inter-latin-wght-normal.woff2'));
+await pg.addStyleTag({
+  content: `@font-face { font-family: 'Inter Variable'; font-weight: 100 900; src: url(data:font/woff2;base64,${inter.toString('base64')}) }`,
+});
+await pg.evaluate(`document.fonts.load('500 14px "Inter Variable"', '1')`);
+const tiles = await pg.evaluate<Record<string, string>>(`(() => {
+  const names = ['할 일', '설계변경검토', '확인기다리는중', 'Waiting for review', 'Documentation', '보류', '닫힘'];
+  const row = (n, width, { digits = 12, names: own, form, overflow = 'columns', plain, place = ['', ''], style = '', hide = [] } = {}) => {
+    put('<div' + (form ? ' class="ui-app-frame" data-form="' + form + '"' : '') + '><div style="width:' + width + 'px">' + place[0] + UI.items.get('filter-chips').render({ selection: 'single', overflow: 'columns' }) + place[1] + '</div></div>');
+    const group = document.querySelector('.ui-filter-chips'), all = ['todo', 'doing', 'review', 'blocked', 'hold', 'closed', 'todo', 'doing'];
+    group.dataset.overflow = overflow;
+    group.style.cssText = style;
+    group.innerHTML = all.slice(0, n).map((s, i) => UI.statusCount(s, digits[i] ?? digits, { size: 's', selected: String(i === 1) })).join('');
+    if (plain) group.innerHTML = all.slice(0, n).map((_, i) => '<button type="button" class="ui-chip" data-type="filter" aria-pressed="false">' + (own ? names[i] : '평면') + '</button>').join('');
+    if (own) group.querySelectorAll('.ui-status-count__label').forEach((el, i) => { el.textContent = names[i]; });
+    for (const i of hide) group.children[i].hidden = true;
+    return group;
+  };
+  const words = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+  const broken = () => { const p = document.querySelector('#app p'); return p && at(p).height > 1.5 * parseFloat(getComputedStyle(p).lineHeight); };
+  const stand = (n, width, o) => {
+    const group = row(n, width, o), lines = new Map(), wrong = new Set(), shown = [...group.children].filter((el) => !el.hidden), all = shown.map(at);
+    shown.forEach((el, i) => {
+      const r = all[i], top = Math.round(r.top), name = words(el.querySelector('.ui-status-count__label') ?? el), sign = el.querySelector('svg'), digits = el.querySelector('[aria-hidden]:not(svg)'), number = digits ? at(digits) : { top: r.top, bottom: r.top, right: r.right };
+      lines.set(top, [...(lines.get(top) ?? []), { left: Math.round(r.left), number: Math.round(number.top) }]);
+      if (Math.abs(r.width - all[0].width) > 0.5) wrong.add('widths differ');
+      if (r.height < 43.9) wrong.add('lower than a finger');
+      if (r.height > 120) wrong.add('as tall as what stands beside');
+      if (parseFloat(getComputedStyle(el).paddingLeft) > 4) wrong.add('the padding of a pill');
+      if (sign && number.top > at(sign).bottom) wrong.add('number under its sign');
+      if (name.top < number.bottom - 3) wrong.add('name beside number');
+      if (name.left < r.left || name.right > r.right || name.bottom > r.bottom || number.right > r.right) wrong.add('words past the tile');
+    });
+    const [first] = lines.values();
+    for (const line of lines.values()) {
+      if (line.some((t, i) => t.left !== first[i]?.left)) wrong.add('other columns');
+      if (new Set(line.map((t) => t.number)).size > 1) wrong.add('numbers not level');
+    }
+    if (all.at(-1).right > at(group).right + 0.5 || group.scrollWidth > group.clientWidth) wrong.add('past the group');
+    if (at(group).right + parseFloat(getComputedStyle(group).marginRight) > at(document.querySelector('#app > div > div')).right + 0.5) wrong.add('past the place');
+    if (broken()) wrong.add('the text beside it broken');
+    return [[...lines.values()].map((l) => l.length).join('+'), ...wrong].join(', ');
+  };
+  const drawn = (width, overflow) => JSON.stringify([...row(5, width, { overflow }).querySelectorAll('*')].map((el) => {
+    const s = getComputedStyle(el), { x, y, width, height } = at(el);
+    return [x, y, width, height, ...[...s].filter((k) => !k.startsWith('--')).map((k) => s.getPropertyValue(k))];
+  }));
+  const long = { digits: 128, names: true };
+  const text = ['<div style="display: flex; align-items: center; gap: 1rem">', '<p style="margin: 0">검색 결과 6건</p></div>'], tall = '<div style="flex: none; width: 2rem; height: 200px"></div></div>';
+  const without = {
+    'an auto track': ['<div style="display: grid; grid-template-columns: auto 1fr">', '<b>글</b></div>'],
+    'a table cell': ['<table><tr><td>', '</td></tr></table>'],
+    'a placed box': ['<div style="position: absolute">', '</div>'],
+    'an inline row': ['<div style="display: inline-flex">', '</div>'],
+  };
+  const chip = (size) => {
+    put('<button class="ui-chip" data-type="filter"' + size + '>' + UI.icon('user') + '<span class="ui-chip__label">내 일</span></button>' + UI.statusCount('doing', 3, size ? { size: 's' } : {}));
+    return new Set([...document.querySelectorAll('#app svg')].map((el) => at(el).width)).size === 1;
+  };
+  return {
+    '5 in 358': stand(5, 358), '5 in 426': stand(5, 426), '5 long in 358': stand(5, 358, long), '5 long in 426': stand(5, 426, long),
+    '5 in 358, phone frame': stand(5, 358, { form: 'phone' }), '5 without numbers in 358': stand(5, 358, { plain: true }), '5 long without numbers in 358': stand(5, 358, { plain: true, names: true }),
+    '3 in 288': stand(3, 288), '5 long in 288': stand(5, 288, long), '6 in 358': stand(6, 358), '7 long in 426': stand(7, 426, long), '5 long in 163': stand(5, 163, long),
+    '8 in 480': stand(8, 480), '8 in 358': stand(8, 358),
+    '6 with one hidden in 358': stand(6, 358, { hide: [2] }),
+    '5, one of four digits, in 328': stand(5, 328, { digits: [12, 1284, 3, 4, 5] }),
+    '5 beside a text in 500': stand(5, 500, { place: text }),
+    '5 beside a long text in 358': stand(5, 358, { place: [text[0], '<b>조건에 맞는 도면을 모두 찾아 아래에 보였습니다. 다시 거르려면 누르세요</b></div>'] }),
+    'a text beside it in 1000': (row(5, 1000, { place: text }), broken()) ? 'broken' : 'whole',
+    '5 with a side margin in 390': stand(5, 390, { style: 'margin: 0 16px' }),
+    '5 beside 200 px in a row': stand(5, 400, { place: ['<div style="display: flex">', tall] }),
+    '5 beside 200 px in a grid': stand(5, 400, { place: ['<div style="display: grid; grid-template-columns: 1fr 2rem">', tall] }),
+    ...Object.fromEntries(Object.entries(without).map(([where, place]) => ['5 in ' + where, stand(5, 400, { place })])),
+    'a padding of its own': ['', 'phone'].map((form) => { const el = row(5, 358, { form }).children[1]; el.style.padding = '9px'; return getComputedStyle(el).paddingLeft; }).join(),
+    'the sign of a chip': chip('') && chip(' data-size="s"') ? 'as a status count\\'s' : 'another size',
+    'from 512 on': [512, 1000].every((w) => drawn(w, 'columns') === drawn(w, 'wrap')) ? 'the row that wraps' : 'another look',
+    'a hair under 512': drawn(511, 'columns') === drawn(511, 'wrap') ? 'the row that wraps' : 'tiles',
+  };
+})()`);
+const stood = {
+  '5 in 358': '5',
+  '5 in 426': '5',
+  '5 long in 358': '5',
+  '5 long in 426': '5',
+  '5 in 358, phone frame': '5',
+  '5 without numbers in 358': '5',
+  '5 long without numbers in 358': '5',
+  '3 in 288': '3',
+  '5 long in 288': '3+2',
+  '6 in 358': '3+3',
+  '7 long in 426': '4+3',
+  '5 long in 163': '2+2+1',
+  '8 in 480': '4+4',
+  '8 in 358': '4+4',
+  '6 with one hidden in 358': '5',
+  '5, one of four digits, in 328': '5',
+  '5 beside a text in 500': '5',
+  '5 beside a long text in 358': '2+2+1',
+  'a text beside it in 1000': 'whole',
+  '5 with a side margin in 390': '5',
+  '5 beside 200 px in a row': '5',
+  '5 beside 200 px in a grid': '5',
+  '5 in an auto track': '5',
+  '5 in a table cell': '5',
+  '5 in a placed box': '5',
+  '5 in an inline row': '5',
+  'a padding of its own': '9px,9px',
+  'the sign of a chip': "as a status count's",
+  'from 512 on': 'the row that wraps',
+  'a hair under 512': 'tiles',
+};
+for (const [what, want] of Object.entries(stood))
+  await ok(tiles[what] === want, `filter-chips, overflow=columns, ${what}: ${tiles[what]}`);
 
 await b.close();
 if (errs.length) console.log(`errors: ${JSON.stringify(errs)}`);

@@ -1635,7 +1635,7 @@
 					"가는 선으로 나뉜 숫자 띠",
 					"좁으면 두 칸씩"
 				],
-				use: "큰 숫자 칸 여럿을 한 줄에 나란히 둘 때. 자리가 넉넉하면 한 줄, 좁으면 두 칸씩 놓이고 셋은 셋 그대로다. 화면 머리의 숫자는 따로 선 칸(tiles), 연 것 하나에 딸린 숫자는 테두리 하나에 가는 선으로 나뉜 띠(strip)로.",
+				use: "큰 숫자 칸 여럿을 한 줄에 나란히 둘 때. 자리가 넉넉하면 한 줄, 좁으면 두 칸씩 놓이고 셋은 셋 그대로다. 화면 머리의 숫자는 따로 선 칸(tiles), 연 것 하나에 딸린 숫자는 테두리 하나에 가는 선으로 나뉜 띠(strip)로. 띠에서 칸보다 긴 숫자는 쉼표 뒤에서 줄이 바뀐다. 직접 쓴 페이지는 숫자의 쉼표 뒤마다 <wbr>를 넣는다.",
 				diff: {
 					"stat-tile": "칸 하나가 아니라 여러 칸의 자리",
 					"key-value-list": "필드가 아니라 견주는 숫자",
@@ -1665,7 +1665,9 @@
 				tokens: [
 					"color/surface",
 					"color/line",
+					"space/1",
 					"space/3",
+					"space/4",
 					"radius/m",
 					"line/hair"
 				],
@@ -1995,7 +1997,7 @@
 				diff: {
 					tag: "누를 수 있다",
 					badge: "수가 아니라 조건이나 고른 것",
-					"status-count": "아무 조건이나, 개수 없이"
+					"status-count": "아무 조건이나, 상태 표지 없이"
 				},
 				props: {
 					type: ["filter", "input"],
@@ -2015,9 +2017,14 @@
 				parts: {
 					글: "label",
 					체크: "check",
-					지우기: "remove"
+					지우기: "remove",
+					아이콘: "icon",
+					개수: "count"
 				},
-				slots: { children: "label" },
+				slots: {
+					children: "label",
+					props: ["icon", "count"]
+				},
 				tokens: [
 					"color/surface",
 					"color/hover",
@@ -3319,7 +3326,7 @@
 	function uncutList(button, list) {
 		const whole = list.getBoundingClientRect();
 		const lowest = document.elementFromPoint(whole.left + whole.width / 2, whole.bottom - 2);
-		if (!list.showPopover || !list.closest(".ui-layer") || list.contains(lowest)) return () => {};
+		if (!list.showPopover || !list.closest(".ui-layer, .ui-card") || list.contains(lowest)) return () => {};
 		const box = list.offsetParent;
 		const high = list.offsetHeight;
 		const gap = list.offsetTop - box.offsetHeight;
@@ -4415,6 +4422,20 @@
 		"배치",
 		"상세"
 	], picked = ["평면"]) => `<div ${attrs$27("filter-chips", p)} role="group" aria-label="도면 종류" data-ui="filter-chips">${kinds.map((k) => `<button type="button" class="ui-chip" data-type="filter" data-value="${k}" aria-pressed="${picked.includes(k)}">${k}</button>`).join("")}<button type="button" class="ui-filter-chips__clear"${picked.length ? "" : " hidden"}>지우기</button></div>`;
+	var statusColumns = (p) => `<div ${attrs$27("filter-chips", p)} role="group" aria-label="상태로 거르기" data-ui="filter-chips"><button type="button" ${attrs$27("chip", {
+		type: "filter",
+		selected: "false",
+		state: "default",
+		size: "s"
+	})} data-value="all" aria-pressed="false"><span class="ui-chip__label">전체</span><span class="ui-chip__count">${UI.countWords(28)}</span></button>${[
+		["doing", 12],
+		["review", 3],
+		["blocked", 1],
+		["closed", 12]
+	].map(([status, n]) => UI.statusCount(status, n, {
+		size: "s",
+		selected: String(status === "doing")
+	})).join("")}</div>`;
 	var sortControl = (p, o = {}) => {
 		const open = p.expanded === "true", cur = o.value || "recent";
 		return `<div ${attrs$27("sort-control", p)}${open ? "" : " data-ui=\"menu sort-control\""} data-value="${cur}"><button type="button" class="ui-button ui-sort-control__button" data-variant="secondary" data-size="${p.size || "m"}" aria-haspopup="menu" aria-expanded="${open}">${icon$29("arrow-up-down")}<span class="ui-sort-control__value">${sorts.find((s) => s[0] === cur)[1]}</span>${icon$29("chevron-down", "s")}</button><div class="ui-float" role="menu" aria-label="정렬 기준"${o.align ? ` data-align="${o.align}"` : ""}${open ? " data-static" : " hidden"}>${sorts.map(([v, t]) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="${v === cur}" data-value="${v}">${t}</button>`).join("")}</div></div>`;
@@ -4680,7 +4701,7 @@
 					"결과 수가 바뀜",
 					"여러 개 켜고 끄기"
 				],
-				use: "조건을 눌러 목록을 바로 거를 때.",
+				use: "조건을 눌러 목록을 바로 거를 때. 좁은 자리에서는 같은 너비 칸으로 세울 수 있다.",
 				diff: {
 					chip: "칩 여러 개로 목록을 거른다",
 					tag: "눌러서 조건을 켜고 끈다",
@@ -4690,7 +4711,11 @@
 				},
 				props: {
 					selection: ["multi", "single"],
-					overflow: ["wrap", "scroll"]
+					overflow: [
+						"wrap",
+						"scroll",
+						"columns"
+					]
 				},
 				labels: {
 					selection: "고르기",
@@ -4698,28 +4723,32 @@
 					single: "하나만",
 					overflow: "넘칠 때",
 					wrap: "줄바꿈",
-					scroll: "옆으로 밀기"
+					scroll: "옆으로 밀기",
+					columns: "좁으면 같은 너비 칸"
 				},
 				parts: {
 					칩: "chip",
 					지우기: "clear-all",
 					"결과 수": "result-count"
 				},
-				slots: {},
+				slots: { children: "chip" },
 				tokens: [
 					"color/hover",
 					"color/press",
 					"color/ink",
 					"color/ink-3",
 					"type/label",
+					"type/small",
+					"space/1",
 					"space/2",
 					"size/control-s",
 					"size/hit-touch",
 					"radius/s",
+					"radius/m",
 					"motion/fast"
 				],
 				wide: true,
-				render: (p) => filterChips(p),
+				render: (p) => p.overflow === "columns" ? statusColumns(p) : filterChips(p),
 				stage: () => `<div class="demo-search-stack" data-ui="search-facets"><div class="demo-search-bar">${filterChips({
 					selection: "multi",
 					overflow: "wrap"
