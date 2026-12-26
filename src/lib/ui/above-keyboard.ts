@@ -6,8 +6,8 @@
    window, behind the keyboard too. So the layer gets `data-keyboard` and private lengths, where what is seen begins
    (--_over), how high it is (--_seen) and how high the layer's answers are (--_answers), and its stylesheet stands it
    there by its edges and its height: `transform` is the opening's, and a page's own where it lets the sheet be dragged.
-   `data-keyboard="head"`: its head stays in sight too, --_head high, where only the close button in it leads out,
-   unless no field fits under it.
+   `data-stays` on its head: that stays in sight too, --_head high, where only the close button in it leads out, unless
+   no field fits under it. That holds without a keyboard as well, however long the layer is.
    No DOM at import. */
 
 /** Less than this, in px, is no keyboard: the bar that stays with a hardware one, a scrollbar, rounding. */
@@ -25,6 +25,7 @@ const LAYER = '.ui-layer, dialog';
 const FRAME = '.ui-app-frame';
 const HEAD = '.ui-modal__head, .ui-drawer__head';
 const FOOT = '.ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot';
+const STAYS = '[data-stays]';
 /** The head or the foot of the layer itself, not of a dialog that is written in it. */
 const partOf = (layer: Element, css: string, inside = layer) =>
   [...inside.querySelectorAll<HTMLElement>(css)].find((part) => part.closest(LAYER) === layer);
@@ -54,6 +55,7 @@ export function aboveKeyboard(box: HTMLElement): () => void {
     watched = undefined;
     grew?.disconnect();
     box.removeAttribute('data-keyboard');
+    partOf(box, STAYS)?.removeAttribute('data-stays');
     for (const name of ['--_over', '--_seen', '--_head', '--_answers'])
       box.style.removeProperty(name);
   };
@@ -64,36 +66,49 @@ export function aboveKeyboard(box: HTMLElement): () => void {
     if (frame && box.contains(field.closest(LAYER))) return null;
     return box.contains(field) && field !== box && !field.matches('a, button') ? field : null;
   };
+  /** The head stays where nothing else leads out (a foot with two buttons has one to leave by), as long as a field
+      (3.25rem) has room under it. `seen`: how high the keyboard leaves the layer; there the answers give way first. */
+  const lead = (seen?: number) => {
+    const [head, foot] = [partOf(box, HEAD), partOf(box, FOOT)];
+    const ways = foot?.querySelectorAll('button, a.ui-button').length ?? 0;
+    const high = head?.querySelector('button') && ways < 2 ? head.offsetHeight : 0;
+    const room = seen ?? box.clientHeight - (foot?.offsetHeight ?? 0);
+    const stays = high > 0 && room - high >= 52 + 2 * ROOM;
+    head?.toggleAttribute('data-stays', stays);
+    // with a keyboard also 0: a frame around the layer has a length of that name
+    if (stays || seen) box.style.setProperty('--_head', `${stays ? high : 0}px`);
+    else box.style.removeProperty('--_head');
+  };
+  /** Without a keyboard. Looked at again as something in it scrolls: by then what came in later is there. */
+  const still = () => {
+    if (!frame && was < LEAST) lead();
+  };
   const place = () => {
     const field = typed();
     const keyboard = field ? windowHeight() - view.height : 0;
     if (field && zoomed(view)) return; // the layer stays as it is
     // and with a field in a popover of its own, which hangs from its opener and closes when that moves
     if (keyboard >= LEAST && field?.closest('[popover]')?.contains(box) === false) return;
-    if (Math.max(keyboard, was) < LEAST) return;
+    if (Math.max(keyboard, was) < LEAST) return still();
     // a frame that has grown higher than the window, as a project may let it, is moved by the page's scroll
     if (frame && was < LEAST && box.offsetHeight > windowHeight() + 1) return;
     const rose = keyboard > was;
     was = keyboard;
     const stood = box.style.cssText,
       running = transitions(box);
-    if (keyboard < LEAST) rest();
-    else {
+    if (keyboard < LEAST) {
+      rest();
+      still();
+    } else {
       // a frame may stand under something: it is moved, and is high, from its own place on
       const own = frame ? box.getBoundingClientRect().top - over : 0;
       over = Math.max(view.offsetTop - own, 0);
-      const [head, foot] = frame ? [] : [partOf(box, HEAD), partOf(box, FOOT)];
-      // a foot with two buttons has one to leave by; and a head stays only where a field (3.25rem) has room under it
-      const ways = foot?.querySelectorAll('button, a.ui-button').length ?? 0;
-      const only =
-        !!head?.querySelector('button') &&
-        ways < 2 &&
-        view.height - head.offsetHeight >= 52 + 2 * ROOM;
-      box.setAttribute('data-keyboard', only ? 'head' : '');
+      const foot = frame ? undefined : partOf(box, FOOT);
+      box.setAttribute('data-keyboard', '');
       box.style.setProperty('--_over', `${over}px`);
       box.style.setProperty('--_seen', `${view.height - Math.max(own - view.offsetTop, 0)}px`);
       if (!frame) {
-        box.style.setProperty('--_head', `${only ? head!.offsetHeight : 0}px`);
+        lead(view.height);
         box.style.setProperty('--_answers', `${foot?.offsetHeight ?? 0}px`);
       }
       // one that is written anew while the keyboard is up too
@@ -158,12 +173,14 @@ export function aboveKeyboard(box: HTMLElement): () => void {
     view.removeEventListener('scroll', moved);
     box.removeEventListener('focusin', back);
     box.removeEventListener('input', grown);
+    box.removeEventListener('scroll', still, true);
     rest();
   };
   view.addEventListener('resize', moved);
   view.addEventListener('scroll', moved);
   box.addEventListener('focusin', back);
   box.addEventListener('input', grown);
+  box.addEventListener('scroll', still, true);
   place();
   return end;
 }
@@ -183,9 +200,8 @@ export function seenIn(el: Element, field: Element): { top: number; bottom: numb
     const part = layer && partOf(layer, css, el);
     return part && !part.contains(field) ? part.getBoundingClientRect() : null;
   };
-  const head = layer?.matches('[data-keyboard="head"]') ? over(HEAD) : null;
   return {
-    top: Math.max(top, head?.bottom ?? top),
+    top: Math.max(top, over(STAYS)?.bottom ?? top),
     bottom: Math.min(bottom, over(FOOT)?.top ?? bottom),
   };
 }

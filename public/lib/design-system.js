@@ -433,6 +433,7 @@
 	var FRAME$1 = ".ui-app-frame";
 	var HEAD = ".ui-modal__head, .ui-drawer__head";
 	var FOOT = ".ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot";
+	var STAYS = "[data-stays]";
 	/** The head or the foot of the layer itself, not of a dialog that is written in it. */
 	var partOf = (layer, css, inside = layer) => [...inside.querySelectorAll(css)].find((part) => part.closest(LAYER) === layer);
 	/** A field whose answers stand under it: they are seen together. */
@@ -455,6 +456,7 @@
 			watched = void 0;
 			grew?.disconnect();
 			box.removeAttribute("data-keyboard");
+			partOf(box, STAYS)?.removeAttribute("data-stays");
 			for (const name of [
 				"--_over",
 				"--_seen",
@@ -469,28 +471,44 @@
 			if (frame && box.contains(field.closest(LAYER))) return null;
 			return box.contains(field) && field !== box && !field.matches("a, button") ? field : null;
 		};
+		/** The head stays where nothing else leads out (a foot with two buttons has one to leave by), as long as a field
+		(3.25rem) has room under it. `seen`: how high the keyboard leaves the layer; there the answers give way first. */
+		const lead = (seen) => {
+			const [head, foot] = [partOf(box, HEAD), partOf(box, FOOT)];
+			const ways = foot?.querySelectorAll("button, a.ui-button").length ?? 0;
+			const high = head?.querySelector("button") && ways < 2 ? head.offsetHeight : 0;
+			const room = seen ?? box.clientHeight - (foot?.offsetHeight ?? 0);
+			const stays = high > 0 && room - high >= 52 + 2 * ROOM;
+			head?.toggleAttribute("data-stays", stays);
+			if (stays || seen) box.style.setProperty("--_head", `${stays ? high : 0}px`);
+			else box.style.removeProperty("--_head");
+		};
+		/** Without a keyboard. Looked at again as something in it scrolls: by then what came in later is there. */
+		const still = () => {
+			if (!frame && was < LEAST$1) lead();
+		};
 		const place = () => {
 			const field = typed();
 			const keyboard = field ? windowHeight() - view.height : 0;
 			if (field && zoomed(view)) return;
 			if (keyboard >= LEAST$1 && field?.closest("[popover]")?.contains(box) === false) return;
-			if (Math.max(keyboard, was) < LEAST$1) return;
+			if (Math.max(keyboard, was) < LEAST$1) return still();
 			if (frame && was < LEAST$1 && box.offsetHeight > windowHeight() + 1) return;
 			const rose = keyboard > was;
 			was = keyboard;
 			const stood = box.style.cssText, running = transitions$1(box);
-			if (keyboard < LEAST$1) rest();
-			else {
+			if (keyboard < LEAST$1) {
+				rest();
+				still();
+			} else {
 				const own = frame ? box.getBoundingClientRect().top - over : 0;
 				over = Math.max(view.offsetTop - own, 0);
-				const [head, foot] = frame ? [] : [partOf(box, HEAD), partOf(box, FOOT)];
-				const ways = foot?.querySelectorAll("button, a.ui-button").length ?? 0;
-				const only = !!head?.querySelector("button") && ways < 2 && view.height - head.offsetHeight >= 52 + 2 * ROOM;
-				box.setAttribute("data-keyboard", only ? "head" : "");
+				const foot = frame ? void 0 : partOf(box, FOOT);
+				box.setAttribute("data-keyboard", "");
 				box.style.setProperty("--_over", `${over}px`);
 				box.style.setProperty("--_seen", `${view.height - Math.max(own - view.offsetTop, 0)}px`);
 				if (!frame) {
-					box.style.setProperty("--_head", `${only ? head.offsetHeight : 0}px`);
+					lead(view.height);
 					box.style.setProperty("--_answers", `${foot?.offsetHeight ?? 0}px`);
 				}
 				if (foot !== watched) {
@@ -540,12 +558,14 @@
 			view.removeEventListener("scroll", moved);
 			box.removeEventListener("focusin", back);
 			box.removeEventListener("input", grown);
+			box.removeEventListener("scroll", still, true);
 			rest();
 		};
 		view.addEventListener("resize", moved);
 		view.addEventListener("scroll", moved);
 		box.addEventListener("focusin", back);
 		box.addEventListener("input", grown);
+		box.addEventListener("scroll", still, true);
 		place();
 		return end;
 	}
@@ -561,9 +581,8 @@
 			const part = layer && partOf(layer, css, el);
 			return part && !part.contains(field) ? part.getBoundingClientRect() : null;
 		};
-		const head = layer?.matches("[data-keyboard=\"head\"]") ? over(HEAD) : null;
 		return {
-			top: Math.max(top, head?.bottom ?? top),
+			top: Math.max(top, over(STAYS)?.bottom ?? top),
 			bottom: Math.min(bottom, over(FOOT)?.top ?? bottom)
 		};
 	}
@@ -7716,7 +7735,7 @@
 					"팝업 창",
 					"닫아야 넘어가는 창"
 				],
-				use: "뒤 화면을 막고 한 가지 일에 붙잡아 둘 때. 큰 것(l)은 바뀐 내용을 담는다. 휴대폰을 눕혀 글을 쓰면 자리가 모자라 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다.",
+				use: "뒤 화면을 막고 한 가지 일에 붙잡아 둘 때. 큰 것(l)은 바뀐 내용을 담는다. 본문이 길거나 휴대폰을 눕혀 글을 쓰면 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다. 큰 것은 본문이 길어도 머리가 남는다.",
 				diff: {
 					popover: "뒤 화면을 막는다",
 					"alert-dialog": "안에서 일을 한다 (입력, 고르기)"
