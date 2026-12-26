@@ -24,6 +24,8 @@ interface Shown {
   today: string;
   /** What each day holds, by day. */
   days: Record<string, DayEntry>;
+  /** The root's data-ground: on `recessed` the head's buttons are bare, so the chosen day is the one white sheet. */
+  ground?: string;
 }
 
 const countMark = (kind: 'late' | 'due', n?: number) =>
@@ -51,7 +53,7 @@ export const viewInner = (o: Shown): string => {
   const stop = [value, today, `${month}-01`].find((s) => s && shown.includes(s));
   /* the button of the basics (topics/basics.ts), at its small size */
   const button = (kind: string, more: string, inside: string) =>
-    `<button type="button" class="ui-button" data-variant="secondary" data-size="s" data-icon="${kind}" data-state="default"${more}>${inside}</button>`;
+    `<button type="button" class="ui-button" data-variant="${o.ground === 'recessed' ? 'ghost' : 'secondary'}" data-size="s" data-icon="${kind}" data-state="default"${more}>${inside}</button>`;
   const step = (n: number, glyph: string, label: string) =>
     button('only', ` aria-label="${label}" data-step="${n}"`, icon(glyph));
   return `<div class="ui-month-view__head"><h2 class="ui-month-view__title" aria-live="polite">${monthTitle(month)}</h2><div class="ui-month-view__steps">${button('none', ' data-now', '오늘')}${step(-1, 'chevron-left', '이전 달')}${step(1, 'chevron-right', '다음 달')}</div></div><div class="ui-month-view__weekdays" aria-hidden="true">${WD.map((w) => `<span>${w}</span>`).join('')}</div><div class="ui-month-view__grid" role="group" aria-label="${monthTitle(month)}">${shown.map((s) => viewDay(s, stop, o)).join('')}</div>`;
@@ -77,6 +79,7 @@ export function wireMonthView(
       value: el.dataset.value,
       today: now(),
       days,
+      ground: el.dataset.ground,
     });
     const day = focus && $(`[data-date="${focus}"]`, el);
     if (!day) return;

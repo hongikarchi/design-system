@@ -54,8 +54,18 @@ const work: Record<string, DayEntry> = {
   '2026-12-29': { due: 1 },
   '2027-01-07': { names: ['모형 반입'] },
 };
-const monthView = (p: Props, month = '2026-12', value = '2026-12-14') =>
-  `<div ${attrs('month-view', p)} data-ui="month-view" data-month="${month}" data-value="${value}">${viewInner({ month, value, today: TODAY, days: work })}</div>`;
+/* data-ground and data-name-lines are written only when asked for */
+const monthView = (
+  { ground, 'name-lines': lines, ...p }: Props,
+  month = '2026-12',
+  value = '2026-12-14',
+) => {
+  const asked = {
+    ground: ground === 'recessed' ? ground : undefined,
+    'name-lines': lines === 'two' ? lines : undefined,
+  };
+  return `<div ${attrs('month-view', { ...p, ...asked })} data-ui="month-view" data-month="${month}" data-value="${value}">${viewInner({ month, value, today: TODAY, days: work, ground })}</div>`;
+};
 
 const dateField = (p: Props, value = '2026-12-14') => {
   const d = parse(value),
@@ -401,14 +411,29 @@ export const date: Topic = {
       rules: [
         '칸에는 이름을 둘까지 적고, 더 있으면 몇 개 더 있는지 적는다. 나머지는 고른 날의 목록에서 보인다.',
         '자리가 좁으면(휴대폰) 이름은 점이 되고, 지연과 마감은 표지와 수로 남는다.',
+        '흰 종이가 아닌 회색 화면(sheet=none)이나 회색 칸에서는 같은 바탕(ground=recessed)으로 두어, 고른 날 한 칸만 흰 종이로 보인다.',
       ],
       diff: {
         'inline-calendar': '날짜를 고르는 것이 아니라 일정을 읽는다. 놓인 자리의 폭을 채운다',
         'week-strip': '한 달을 다 본다',
       },
       needs: ['basics'],
-      props: { form: ['auto', 'narrow'] },
-      labels: { form: '모양', auto: '자리 폭 따라', narrow: '좁은 자리' },
+      props: {
+        form: ['auto', 'narrow'],
+        ground: ['page', 'recessed'],
+        'name-lines': ['one', 'two'],
+      },
+      labels: {
+        form: '모양',
+        auto: '자리 폭 따라',
+        narrow: '좁은 자리',
+        ground: '바탕',
+        page: '흰 상자',
+        recessed: '회색 바탕 (고른 날은 흰 종이)',
+        'name-lines': '이름 줄 수',
+        one: '한 줄',
+        two: '두 줄까지',
+      },
       parts: {
         머리: 'head',
         달: 'title',
@@ -425,6 +450,7 @@ export const date: Topic = {
       slots: { props: ['action'] },
       tokens: [
         'color/surface',
+        'color/recessed',
         'color/hover',
         'color/press',
         'color/selected',
