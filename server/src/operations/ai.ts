@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { MCP_PATH, PORT, type AiConnection } from '../../../contracts/operations.ts';
+import { MCP_PATH, PORT } from '../../../contracts/operations.ts';
 import { readText } from '../project/files.ts';
 import { topFolder } from '../project/git.ts';
 import { openProject } from '../project/project-list.ts';

@@ -354,12 +354,6 @@
 .layout-strong {
   font-weight: var(--layout-weight-strong);
 }
-.layout-dim {
-  color: var(--color-ink-3);
-}
-.layout-figures {
-  font-variant-numeric: tabular-nums;
-}
 
 /* ---------- the grid: 12 columns and 6 rows over the content, gutters of 20 pt both ways (DESIGN.md:9-21) ----------
    A slot says which columns and rows it takes: style="--_col: 1 / 5; --_row: 1 / 7". A page may take another column

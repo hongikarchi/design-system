@@ -8,10 +8,12 @@
 // the tiles of a grid view with a menu each, in both sizes (a ray of the menu that stops on the tile under it says
 // nothing, and what the menu takes of its own tile is no steal; its own area is a finger both ways where half the tile
 // holds that and 8px more, and on every tile the middle of the picture, and 8px from there to the menu or as far as its
-// button leaves, opens the tile, #407), the rows of a grouped list with a round check before each, over one another
-// (#519), the search row while its field is open (#532), and a tab row that stays and one in a bar (what scrolls in it
-// is itself as high as a finger: it cuts the tabs' reach). The back button, which its own sample holds hidden, stands
-// alone, between two buttons and in the header of a phone's screen, where the screen's top edge cuts its area: there the whole area is
+// button leaves, opens the tile, #407; on the content's line it does not scroll the place it stands in sideways, with
+// the room at the sides that GridView names), the month on the grey ground (between two weeks too a press is a day's),
+// the rows of a grouped list with a round check before each, over one another (#519), the search row while its field is
+// open (#532), and a tab row that stays and one in a bar (what scrolls in it is itself as high as a finger: it cuts the
+// tabs' reach). The back button, which its own sample holds hidden, stands alone, between two buttons and in the header
+// of a phone's screen, where the screen's top edge cuts its area: there the whole area is
 // measured, both ways (#400). So is that of every kebab of its own sample, between two buttons and at the end of a
 // screen's header, and that of a task's box in a markdown text, in each form a renderer writes and both densities, with
 // what may stand against it: a link before the list, as a task's first word, in its second line and after a nested list
@@ -302,6 +304,16 @@ const MEASURE = `(w) => {
     box.innerHTML = html;
     host.append(box);
   }
+  // the month on the grey, in a frame: its days stand apart there, and its head's buttons are bare
+  const months = [...UI.items.values()].find((it) => it.id === 'month-view');
+  for (const form of ['auto', 'narrow']) {
+    const box = document.createElement('section');
+    box.dataset.id = 'month-view';
+    box.dataset.extra = 'on the grey, ' + form;
+    box.style.cssText = 'display:block;padding:1rem';
+    box.innerHTML = inScreen('<b class="ui-sticky-header__title">제목</b>', GREY).replace('height:16rem', 'height:40rem').replace('</main>', months.render({ ...UI.defaults(months), form, ground: 'recessed' }) + '</main>');
+    host.append(box);
+  }
   // the tasks of a markdown text, as renderers write them: bare, in a label, in the paragraph of a loose list
   const link = '<a href="#">자료 폴더</a>';
   const TASKS = {
@@ -439,6 +451,29 @@ const MEASURE = `(w) => {
     const room = cell.getBoundingClientRect().width / 2 >= 2 * (half + 2) + 8;
     return [e.closest('section').dataset.extra, parseFloat(a.width), parseFloat(a.height), room, free];
   });
+  // the pictures of a grid on the content's line: how far it scrolls sideways in a holder with the room GridView names
+  const rooms = [390, 320].flatMap((wide) => ['m', 's'].flatMap((size) => ['false', 'true'].map((menu) => {
+    const box = document.createElement('div');
+    box.style.cssText = 'overflow:auto;box-sizing:border-box;width:' + wide + 'px;padding-inline:' + (size === 's' && menu === 'false' ? 0.25 : 0.375) + 'rem';
+    box.innerHTML = grid.render({ ...UI.defaults(grid), size, menu, edge: 'picture' });
+    host.append(box);
+    const over = [size + (menu === 'true' ? ' with menus' : ''), wide, box.scrollWidth - box.clientWidth];
+    box.remove();
+    return over;
+  })));
+  // the month on the grey: what is pressed between two weeks, down the middle of a day, is the day on that side of the line
+  const between = [...host.querySelectorAll('[data-id="month-view"][data-extra] .ui-month-view__grid')].map((month) => {
+    const days = [...month.children];
+    const lost = days.slice(7).flatMap((day, i) => {
+      day.scrollIntoView({ block: 'center' });
+      const over = days[i].getBoundingClientRect(), r = day.getBoundingClientRect(), out = [];
+      const line = r.top + parseFloat(getComputedStyle(day, '::before').top);
+      for (let y = over.bottom - 1.25; y < r.top + 1; y += 0.5)
+        if (Math.abs(y - line) > 1 && document.elementFromPoint(r.left + r.width / 2, y)?.closest('.ui-month-view__day') !== (y < line ? days[i] : day)) out.push(day.dataset.date);
+      return out;
+    });
+    return [month.closest('section[data-id]').dataset.extra, days.length, new Set(lost).size];
+  });
   // the whole area of the back button, a kebab and a task's box, across and down through its middle
   const WHOLE = '[data-id="back-navigation"][data-extra] .ui-back-navigation, [data-id="kebab"] .ui-kebab, [data-id="markdown-view"] input:enabled';
   const areas = [...host.querySelectorAll(WHOLE)].map((e) => {
@@ -506,7 +541,7 @@ const MEASURE = `(w) => {
     e.style.position = 'static';
     return [e.localName, kept, high()];
   });
-  return { half, out, high, rows, menus, areas, pitch, still, taken, inline };
+  return { half, out, high, rows, menus, rooms, between, areas, pitch, still, taken, inline };
 }`;
 
 const b = await launch();
@@ -526,6 +561,8 @@ const {
   high,
   rows,
   menus,
+  rooms,
+  between,
   areas,
   pitch,
   still,
@@ -537,6 +574,8 @@ const {
   high: [string, number][];
   rows: [string, number][];
   menus: [string, number, number, boolean, boolean][];
+  rooms: [string, number, number][];
+  between: [string, number, number][];
   areas: [string, number, number][];
   pitch: Record<string, number>;
   still: boolean;
@@ -601,6 +640,14 @@ const thin = [
   ...menus
     .filter(([, , , , free]) => !free)
     .map(([k]) => `grid-view (${k}): the menu takes the middle of its tile's picture`),
+  ...rooms
+    .filter(([, , over]) => over)
+    .map(([k, w, over]) => `grid-view on the content's line, size ${k}: scrolls ${over}px at ${w}`),
+  ...between
+    .filter(([, days, lost]) => days < 28 || lost)
+    .map(
+      ([k, days, lost]) => `month-view (${k}): the gap over ${lost} of ${days} days is not theirs`,
+    ),
 ];
 // a quarter of a pixel less: the points fall between pixels
 for (const [place, w, h] of areas)
@@ -623,6 +670,7 @@ if (a.list) for (const [place, w, h] of areas) console.log(`${place}: ${w} x ${h
 for (const line of new Set(thin)) console.log(`FAIL ${line}`);
 if (areas.length !== WHOLE) console.log(`FAIL ${areas.length} whole areas measured, not ${WHOLE}`);
 if (taken.length !== 24) console.log(`FAIL ${taken.length} rows of own controls measured, not 24`);
+if (between.length !== 2) console.log(`FAIL ${between.length} months on the grey measured, not 2`);
 if (rows.length !== 2) console.log(`FAIL ${rows.length} placed tab rows measured, not 2`);
 if (
   !by.size &&
@@ -631,6 +679,7 @@ if (
   !tall.length &&
   !thin.length &&
   rows.length === 2 &&
+  between.length === 2 &&
   areas.length === WHOLE &&
   taken.length === 24
 ) {

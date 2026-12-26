@@ -1,6 +1,11 @@
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { matchRegistry, normalizeMarkup, registryVariants } from '../../lib/catalog/markup';
+import {
+  matchRegistry,
+  normalizeMarkup,
+  propName,
+  registryVariants,
+} from '../../lib/catalog/markup';
 import { MonthView } from './MonthView';
 
 // what the registry's sample month holds, with its fixed today
@@ -25,10 +30,25 @@ test('the root matches the registry for the defaults and every single-prop varia
 });
 
 test('every variant is the registry month whole', () => {
-  for (const v of registryVariants('month-view'))
-    expect(normalizeMarkup(renderToStaticMarkup(sample(v.changed))).split('><')).toEqual(
+  for (const v of registryVariants('month-view')) {
+    const props = Object.fromEntries(Object.entries(v.changed).map(([k, x]) => [propName(k), x]));
+    expect(normalizeMarkup(renderToStaticMarkup(sample(props))).split('><')).toEqual(
       normalizeMarkup(v.html.replace(' data-ui="month-view"', '')).split('><'),
     );
+  }
+});
+
+test('a month that is asked for neither says neither; on the grey its buttons are bare', () => {
+  const asks = (p: Record<string, any>) =>
+    [
+      ...renderToStaticMarkup(sample(p)).matchAll(/data-(?:ground|name-lines|variant)="[^"]*"/g),
+    ].join(' ');
+  expect(asks({})).toBe(
+    'data-variant="secondary" data-variant="secondary" data-variant="secondary"',
+  );
+  expect(asks({ ground: 'recessed', nameLines: 'two' })).toBe(
+    'data-ground="recessed" data-name-lines="two" data-variant="ghost" data-variant="ghost" data-variant="ghost"',
+  );
 });
 
 test('one day is in the tab order: the chosen one, else today, else the first of the month', () => {
