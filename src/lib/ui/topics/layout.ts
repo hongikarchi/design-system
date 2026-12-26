@@ -56,7 +56,10 @@ const splitRow = (name: string, when: string) =>
 /* the menu of what a pane shows; it opens in the top layer (mi-pop, menu-icons.ts), so the cell does not cut it */
 const paneMenu = (id = UI.uid('split-menu')) =>
   `<span data-ui="mi-pop"><button type="button" ${attrs('kebab', { size: 's', state: 'default' })} aria-label="1층 평면도 더 보기" popovertarget="${id}" aria-haspopup="menu" aria-expanded="false">${icon('more-vertical')}</button><div class="ui-float demo-mi-pop" id="${id}" popover role="menu" aria-label="1층 평면도" data-align="end"><button type="button" class="ui-opt" role="menuitem">${icon('edit')}이름 바꾸기</button><button type="button" class="ui-opt" role="menuitem">${icon('download')}내려받기</button></div></span>`;
-const splitView = (p: Props, menu = '') => {
+/* data-ground and data-sheet are written only when asked for, as the app frame's */
+const splitView = ({ ground, sheet, ...p }: Props, menu = '') => {
+  const named = sheet === 'start' || sheet === 'none' ? ` data-sheet="${sheet}"` : '';
+  const grey = named || ground === 'recessed' ? ` data-ground="recessed"${named}` : '';
   const one = p.panes === 'one';
   const moves = p.resizable === 'true' && p.narrow !== 'none' && !one;
   const list = `<ul class="ui-list" data-density="compact" data-row="plain">${splitRow('1층 평면도', '2일')}${splitRow('2층 평면도', '3일')}${splitRow('배치도', '5일')}</ul>`;
@@ -67,7 +70,7 @@ const splitView = (p: Props, menu = '') => {
     p['tabs-place'] === 'beside'
       ? `<div class="ui-split-view__tabs"><div ${attrs('top-tabs', { type: 'underline', state: 'default', panel: 'none' })}><div class="ui-top-tabs__list" role="tablist" aria-label="도면 종류">${['평면도', '입면도', '단면도', '배치도', '상세도', '투시도'].map((t, i) => `<button type="button" role="tab" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${t}</button>`).join('')}</div></div></div>`
       : '';
-  const root = `<div ${attrs('split-view', p)} data-ui="split-view" data-static style="--_width:128px;--_least:96px;--_other:96px"><header class="ui-split-view__bar">`;
+  const root = `<div ${attrs('split-view', p)}${grey} data-ui="split-view" data-static style="--_width:128px;--_least:96px;--_other:96px"><header class="ui-split-view__bar">`;
   /* not divided: the same bar, here with a mark before the name, over one pane */
   if (one)
     return `${root}<div class="ui-split-view__leading">${icon('layers')}</div><h3 class="ui-split-view__heading">도면</h3>${tabs}</header>${pane('start', '1층 평면도', pic('plan'), menu)}</div>`;
@@ -266,7 +269,7 @@ export const layout: Topic = {
         '둘을 나란히 견줌',
         '칸마다 따로 스크롤',
       ],
-      use: '넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때. 나누지 않은 화면(전체 너비 보드, 빈 화면)에 같은 위 막대를 둘 때는 칸을 하나로 한다(panes=one).',
+      use: '넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때. 나누지 않은 화면(전체 너비 보드, 빈 화면)에 같은 위 막대를 둘 때는 칸을 하나로 한다(panes=one). 앱 틀이 회색 바탕이면 같은 바탕(ground=recessed)으로 두어, 연 내용의 칸 하나만 흰 종이로 보인다.',
       diff: {
         'master-detail': '칸의 너비, 머리와 발, 위의 한 줄까지 갖춘 틀',
         'sidebar-layout': '옆 칸이 메뉴가 아니라 내용이다',
@@ -280,6 +283,8 @@ export const layout: Topic = {
         show: ['start', 'end'],
         bar: ['default', 'page'],
         'tabs-place': ['below', 'beside'],
+        ground: ['page', 'recessed'],
+        sheet: ['end', 'start', 'none'],
       },
       needs: ['navigation'],
       labels: {
@@ -302,6 +307,11 @@ export const layout: Topic = {
         'tabs-place': '탭 자리',
         below: '휴대폰에서는 이름 아래 한 줄',
         beside: '늘 이름 옆 (넘치면 옆으로 넘긴다)',
+        ground: '바탕',
+        'ground.page': '흰 바탕과 선',
+        recessed: '선 없는 회색',
+        sheet: '회색 바탕의 흰 종이',
+        'sheet.none': '없음',
       },
       parts: {
         '위의 한 줄': 'bar',
@@ -317,6 +327,9 @@ export const layout: Topic = {
       slots: { props: ['leading', 'heading', 'tabs', 'actions', 'banner', 'start', 'end'] },
       tokens: [
         'color/ground',
+        'color/surface',
+        'color/recessed',
+        'color/press',
         'color/ink',
         'color/ink-3',
         'color/line',
@@ -331,7 +344,9 @@ export const layout: Topic = {
         'size/control',
         'size/hit-touch',
         'radius/s',
+        'radius/l',
         'line/hair',
+        'line/strong',
         'motion/fast',
         'screen/pad',
         'screen/pad-top',

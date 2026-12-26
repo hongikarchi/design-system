@@ -17,6 +17,7 @@
   --color-ink-2: var(--raw-dark-text-2);
   --color-ink-3: var(--raw-dark-text-3);
   --color-ink-4: var(--raw-dark-text-4);
+  --color-ink-quiet: color-mix(in srgb, var(--color-ink-3) 85%, var(--color-recessed));
   --color-line: var(--raw-dark-border);
   --color-line-2: var(--raw-dark-border-subtle);
   --color-line-control: var(--raw-dark-border-control);

@@ -153,6 +153,11 @@
 .demo-mi-rows li + li {
   border-top: var(--line-hair) solid var(--color-line-2);
 }
+@media (pointer: coarse) {
+  .demo-mi-rows li {
+    min-height: var(--size-hit-touch);
+  }
+}
 .demo-mi-rows li > .ui-icon,
 .demo-mi-list li > .ui-icon {
   width: 0.875rem;

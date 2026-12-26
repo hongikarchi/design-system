@@ -10,6 +10,7 @@
   "color/ink-2": "#52525c",
   "color/ink-3": "#65656f",
   "color/ink-4": "#9f9fa9",
+  "color/ink-quiet": "#65656f",
   "color/line": "#e4e4e7",
   "color/line-2": "#ebebee",
   "color/line-control": "#8b8b95",

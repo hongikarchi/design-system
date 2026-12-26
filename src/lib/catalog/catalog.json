@@ -8409,7 +8409,7 @@
             "아래에 프로젝트 목록이 이어지는 메뉴",
             "맨 아래 내 이름"
           ],
-          "use": "프로그램의 갈 곳과 열 것을 왼쪽 기둥에 글자로 세울 때. 맨 위에 제품 이름, 갈 곳 묶음, 이름이 붙은 묶음(프로젝트 목록), 맨 아래에 사람. 앱 틀의 옆 기둥(side) 자리에 넣으면 그 폭을 쓰고, 가운데만 스크롤된다. 지금 있는 곳은 바탕으로 알리고 글자를 굵게 하지 않는다.",
+          "use": "프로그램의 갈 곳과 열 것을 왼쪽 기둥에 글자로 세울 때. 맨 위에 제품 이름, 검색과 알림 한 줄(있을 때), 갈 곳 묶음, 이름이 붙은 묶음(프로젝트 목록), 맨 아래에 사람이나 설정. 앱 틀의 옆 기둥(side) 자리에 넣으면 그 폭을 쓰고, 가운데만 스크롤된다. 지금 있는 곳은 바탕으로 알리고 글자를 굵게 하지 않는다.",
           "diff": {
             "tab-bar": "아이콘 줄이 아니라 글자로 적힌 기둥",
             "drawer": "밀려 나오지 않고 늘 서 있다",
@@ -8429,6 +8429,10 @@
                 "Pressed",
                 "Focus",
                 "Disabled"
+              ],
+              "Has search": [
+                "False",
+                "True"
               ]
             }
           },
@@ -8445,18 +8449,26 @@
                 "pressed",
                 "focus",
                 "disabled"
+              ],
+              "data-has-search": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
             "lines": "one",
-            "state": "default"
+            "state": "default",
+            "has-search": "false"
           },
           "parts": {
             "머리": "head",
             "표지": "mark",
             "이름": "name",
             "이름 아래 한 줄": "note",
+            "맨 위 줄": "top",
+            "검색": "search",
+            "알림": "bell",
             "묶음": "group",
             "묶음 이름": "label",
             "묶음 동작": "action",
@@ -8472,10 +8484,13 @@
               "mark",
               "name",
               "note",
+              "search",
+              "bell",
               "foot"
             ]
           },
           "tokens": [
+            "color/ground-2",
             "color/hover",
             "color/press",
             "color/selected",
@@ -9261,7 +9276,7 @@
             "휴대폰에서는 아래 탭, 넓은 화면에서는 옆 기둥",
             "창이 좁아지면 휴대폰 모양이 되는 틀"
           ],
-          "use": "프로그램 창이나 웹 화면의 바깥 틀을 세울 때. 넓은 화면은 아이콘 줄, 옆 기둥, 위 막대, 화면, 오른쪽 판이고, 휴대폰은 위 막대, 화면 하나, 아래 탭 막대다. 옆 기둥과 위 막대는 줄 때만 그리고, 주지 않으면 화면이 그 자리를 쓴다. 화면 안의 부품은 틀이 세로로 쌓고, 맨 앞의 스티키 헤더가 화면 제목 줄이 된다. 보드나 지도처럼 화면 끝까지 채울 때는 안쪽 여백과 화면 스크롤을 없앨 수 있다. 키보드로 쓰는 사람이 메뉴를 건너 바로 화면으로 가도록 \"본문으로 건너뛰기\" 링크를 켤 수 있다.",
+          "use": "프로그램 창이나 웹 화면의 바깥 틀을 세울 때. 넓은 화면은 아이콘 줄, 옆 기둥, 위 막대, 화면, 오른쪽 판이고, 휴대폰은 위 막대, 화면 하나, 아래 탭 막대다. 옆 기둥과 위 막대는 줄 때만 그리고, 주지 않으면 화면이 그 자리를 쓴다. 화면 안의 부품은 틀이 세로로 쌓고, 맨 앞의 스티키 헤더가 화면 제목 줄이 된다. 보드나 지도처럼 화면 끝까지 채울 때는 안쪽 여백과 화면 스크롤을 없앨 수 있다. 키보드로 쓰는 사람이 메뉴를 건너 바로 화면으로 가도록 \"본문으로 건너뛰기\" 링크를 켤 수 있다. 목록에서 하나를 열어 일하는 화면은 회색 바탕(ground=recessed)으로 두면 선이 없어지고 연 내용 하나만 흰 종이로 보인다.",
           "diff": {
             "sidebar-layout": "그 모양을 쓰는 부품. 창을 채우고 화면만 스크롤된다",
             "drawer": "옆 기둥이 늘 서 있다",
@@ -9290,6 +9305,14 @@
               "Skip link": [
                 "False",
                 "True"
+              ],
+              "Ground": [
+                "Page",
+                "Recessed"
+              ],
+              "Sheet": [
+                "Screen",
+                "None"
               ]
             }
           },
@@ -9316,6 +9339,14 @@
               "data-skip-link": [
                 "false",
                 "true"
+              ],
+              "data-ground": [
+                "page",
+                "recessed"
+              ],
+              "data-sheet": [
+                "screen",
+                "none"
               ]
             }
           },
@@ -9324,7 +9355,9 @@
             "aside": "none",
             "rail": "false",
             "full-bleed": "false",
-            "skip-link": "false"
+            "skip-link": "false",
+            "ground": "page",
+            "sheet": "screen"
           },
           "parts": {
             "아이콘 줄": "rail",
@@ -9349,6 +9382,11 @@
             "color/ground",
             "color/surface",
             "color/ground-2",
+            "color/recessed",
+            "color/press",
+            "color/ink",
+            "color/ink-3",
+            "color/ink-quiet",
             "color/line",
             "color/cta",
             "color/on-cta",
@@ -9363,7 +9401,9 @@
             "size/control-s",
             "size/row",
             "radius/s",
+            "radius/l",
             "line/hair",
+            "line/strong",
             "screen/rail",
             "screen/side",
             "screen/aside",
@@ -10828,7 +10868,8 @@
               ],
               "Ground": [
                 "Quiet",
-                "Page"
+                "Page",
+                "Recessed"
               ],
               "Gap": [
                 "S",
@@ -10837,6 +10878,18 @@
               "Scroll": [
                 "Own",
                 "Page"
+              ],
+              "Has check": [
+                "False",
+                "True"
+              ],
+              "Has date": [
+                "False",
+                "True"
+              ],
+              "Has card": [
+                "False",
+                "True"
               ]
             }
           },
@@ -10881,7 +10934,8 @@
               ],
               "data-ground": [
                 "quiet",
-                "page"
+                "page",
+                "recessed"
               ],
               "data-gap": [
                 "s",
@@ -10890,6 +10944,18 @@
               "data-scroll": [
                 "own",
                 "page"
+              ],
+              "data-has-check": [
+                "false",
+                "true"
+              ],
+              "data-has-date": [
+                "false",
+                "true"
+              ],
+              "data-has-card": [
+                "false",
+                "true"
               ]
             }
           },
@@ -10905,7 +10971,10 @@
             "has-empty": "false",
             "ground": "quiet",
             "gap": "s",
-            "scroll": "own"
+            "scroll": "own",
+            "has-check": "false",
+            "has-date": "false",
+            "has-card": "false"
           },
           "parts": {
             "묶음 머리": "section-header",
@@ -10918,18 +10987,26 @@
             "값": "value",
             "동작": "action",
             "끝 표시": "trailing",
+            "줄과 체크": "item",
+            "체크": "check",
+            "날짜": "date",
+            "펼친 내용": "card",
             "빈 묶음 안내": "empty"
           },
           "slots": {},
           "tokens": [
             "color/ground",
+            "color/surface",
             "color/ground-2",
+            "color/recessed",
             "color/hover",
             "color/press",
             "color/selected",
             "color/ink",
             "color/ink-2",
             "color/ink-3",
+            "color/line",
+            "color/line-control",
             "type/body",
             "type/small",
             "space/1",
@@ -10938,8 +11015,12 @@
             "space/4",
             "size/control-s",
             "size/row",
+            "size/hit-touch",
             "size/icon",
             "radius/s",
+            "radius/m",
+            "radius/pill",
+            "line/hair",
             "motion/fast",
             "screen/pad",
             "screen/pad-top"
@@ -12522,6 +12603,7 @@
             "space/3",
             "space/4",
             "space/5",
+            "size/hit-touch",
             "radius/s",
             "radius/m",
             "line/hair",
@@ -13610,7 +13692,7 @@
             "둘을 나란히 견줌",
             "칸마다 따로 스크롤"
           ],
-          "use": "넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때. 나누지 않은 화면(전체 너비 보드, 빈 화면)에 같은 위 막대를 둘 때는 칸을 하나로 한다(panes=one).",
+          "use": "넓은 화면을 두 칸으로 나누고 칸마다 따로 스크롤하게 할 때. 나누지 않은 화면(전체 너비 보드, 빈 화면)에 같은 위 막대를 둘 때는 칸을 하나로 한다(panes=one). 앱 틀이 회색 바탕이면 같은 바탕(ground=recessed)으로 두어, 연 내용의 칸 하나만 흰 종이로 보인다.",
           "diff": {
             "master-detail": "칸의 너비, 머리와 발, 위의 한 줄까지 갖춘 틀",
             "sidebar-layout": "옆 칸이 메뉴가 아니라 내용이다",
@@ -13648,6 +13730,15 @@
               "Tabs place": [
                 "Below",
                 "Beside"
+              ],
+              "Ground": [
+                "Page",
+                "Recessed"
+              ],
+              "Sheet": [
+                "End",
+                "Start",
+                "None"
               ]
             }
           },
@@ -13683,6 +13774,15 @@
               "data-tabs-place": [
                 "below",
                 "beside"
+              ],
+              "data-ground": [
+                "page",
+                "recessed"
+              ],
+              "data-sheet": [
+                "end",
+                "start",
+                "none"
               ]
             }
           },
@@ -13693,7 +13793,9 @@
             "form": "auto",
             "show": "start",
             "bar": "default",
-            "tabs-place": "below"
+            "tabs-place": "below",
+            "ground": "page",
+            "sheet": "end"
           },
           "parts": {
             "위의 한 줄": "bar",
@@ -13719,6 +13821,9 @@
           },
           "tokens": [
             "color/ground",
+            "color/surface",
+            "color/recessed",
+            "color/press",
             "color/ink",
             "color/ink-3",
             "color/line",
@@ -13733,7 +13838,9 @@
             "size/control",
             "size/hit-touch",
             "radius/s",
+            "radius/l",
             "line/hair",
+            "line/strong",
             "motion/fast",
             "screen/pad",
             "screen/pad-top"
@@ -27658,6 +27765,15 @@
       "system": "shared",
       "ko": "꺼진 것만",
       "derived": false
+    },
+    {
+      "path": "color/ink-quiet",
+      "css": "--color-ink-quiet",
+      "type": "color",
+      "group": "color",
+      "system": "shared",
+      "ko": "지금 자리 옆의 조용한 글자",
+      "derived": true
     },
     {
       "path": "color/line",

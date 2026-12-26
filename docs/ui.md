@@ -150,6 +150,14 @@ both. A row reads them for its place only:
 }
 ```
 
+Three colour roles are written again by the grey ground (`ground="recessed"` of `app-frame`, `split-view` and
+`grouped-list`): on what lies on the grey, `--color-ground` and `--color-ground-2` are the grey (`--color-recessed`) and
+`--color-hover` is half way from it to `--color-press`, since the page's hover ground is that grey. On the sheet, a chosen
+row and an opened card, `--color-ground` is `--color-surface`. So a part that stands on either needs no rule for it, as
+long as what it covers something with, or rings a badge with, is `--color-ground` and no fixed colour. What floats (a
+menu, a popover, a dialog) does not stand on the grey, also when it was opened there: it has the three values of the page
+around the grey part.
+
 One value is written by a page on one part: `--number-field-unit`, the room of a number field's unit where neither the
 script nor React measures it, 1em a letter (`style="--number-field-unit: 4em"`).
 
@@ -393,7 +401,9 @@ Under a finger a control with a `ui-` class, a project's own `ui-<project>-<name
 `all: unset` and `position: static`, not under `all: unset !important` or `display: contents`; there is none in running
 text and in the parts the touch block of `ui.css` leaves out. Where a link's own `::after` has to cover its card, or a
 badge or an open panel inside a control has to lie over what is outside it, give that control
-`will-change: auto !important`, and a link that covers its card `position: static` as well. A project's own control
+`will-change: auto !important`, and a link that covers its card `position: static` as well. Rows of a project's own that
+each end with a `ui-kebab` or another small icon button stand `--size-hit-touch` apart under a coarse pointer, or the
+area of one takes the edge of the one above it. A project's own control
 without such a class gets none, wherever it stands: give it the size of a finger, use `ui-button`, or name it as a part.
 
 ### Taking one part

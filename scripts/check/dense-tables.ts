@@ -10,6 +10,11 @@
 //     go by the same names, they stay and nothing shows through (#483)
 //   grouped list: with a mark, or a button that is an icon (also as what opens a menu), on some rows only, every value
 //     ends on one edge and every mark stands on one; a list with neither keeps no room (#484)
+//     with checks, on the page and on the grey ground: every row's title starts on one line, whatever the row leads
+//     with; each row pressed has the press ground, one with a check, chosen or opened too, and pointed at a chosen or an
+//     opened one keeps its own; a done check looks another way at rest, pointed at and pressed; what is ringed on a
+//     chosen or an opened row is ringed in the colour it stands on (#519)
+//   the grey ground: a menu, a popover and a dialog opened from it have the page's own grounds (#518)
 //   table in a box: the box's line is its only edge, its words start under the box's title, and it stands on the box's
 //     ground, its pinned cells too; out of a box it has its edge (#486)
 //   a pinned name with a --color-surface of its own stands on that, as the 0.15.0 release says; no ground of a part
@@ -28,6 +33,7 @@ import './src/tokens/tokens.css';
 import './src/lib/ui/topics/feedback.css';
 import './src/lib/ui/topics/login.css';
 import { AppFrame } from './src/components/app-frame/AppFrame';
+import { Avatar } from './src/components/avatar/Avatar';
 import { Badge } from './src/components/badge/Badge';
 import { Box } from './src/components/box/Box';
 import { Button } from './src/components/button/Button';
@@ -35,6 +41,9 @@ import { DropdownMenu, DropdownMenuItem } from './src/components/dropdown-menu/D
 import { GroupedList } from './src/components/grouped-list/GroupedList';
 import { Icon } from './src/components/icon/Icon';
 import { Kebab } from './src/components/kebab/Kebab';
+import { Modal } from './src/components/modal/Modal';
+import { Popover, PopoverAnchor } from './src/components/popover/Popover';
+import { SplitView, SplitPane } from './src/components/split-view/SplitView';
 import { StickyHeader } from './src/components/sticky-header/StickyHeader';
 import { Table, TableCell, TableHead, TableRow } from './src/components/table/Table';
 import { UI } from './src/lib/ui/ui';
@@ -54,7 +63,19 @@ const note = '계단실 폭이 도면마다 달라 맞추었고, 방화문이 �
 const sixty = (p) => <Table {...p} headerRow={['프로젝트의 경로와 파일 이름', '담당', '상태', '시간', '마감', '고친 날'].map((h) => <TableHead key={h}>{h}</TableHead>)}>
   {Array.from({ length: 60 }, (_, i) => <TableRow key={i}><TableCell header><a href="#x">{'A-' + (101 + i) + ' 평면도'}</a></TableCell>
     {['김하늘', '검토 중', '120', '12.28', '12.26'].map((v) => <TableCell key={v}>{v}</TableCell>)}</TableRow>)}</Table>;
+const leads = {
+  none: {}, icon: { icon: <Icon name="lock" /> }, face: { icon: <Avatar size="s">김</Avatar> },
+  check: { check: { label: '완료' } }, done: { check: { label: '완료', done: true } }, closed: { check: { label: '완료' }, card: null },
+  opened: { check: { label: '완료' }, card: <p>펼친 내용</p> }, faceOpened: { icon: <Avatar size="s">김</Avatar>, card: <p>펼친 내용</p> },
+};
+const floats = <><DropdownMenu state="open" trigger={<Kebab label="더 보기" />}><DropdownMenuItem>이름 바꾸기</DropdownMenuItem></DropdownMenu>
+  <PopoverAnchor><Button>공유</Button><Popover open>링크</Popover></PopoverAnchor><Modal open header="이름">내용</Modal></>;
 const scenes = {
+  rows: ({ ground, chosen }) => <AppFrame ground={ground} sheet="none"><style>{'*, *::before { transition: none !important }'}</style>
+    <GroupedList ground={ground} scroll="page" selected={chosen} groups={[{ id: 'a', title: '오늘', rows: Object.entries(leads).map(([id, lead]) => ({ id, title: '도면', 'data-row': id, ...lead })) }]} /></AppFrame>,
+  floats: ({ place }) => place === 'list' ? <GroupedList ground="recessed" row="plain" groups={[{ id: 'a', title: '오늘', rows: [{ id: 'a', title: '도면', action: floats }] }]} />
+    : place === 'split view' ? <SplitView ground="recessed" sheet="none" heading="제목" actions={floats} start={<SplitPane side="start">{floats}</SplitPane>} />
+    : <AppFrame ground="recessed" sheet="none" side={floats}>{floats}<GroupedList ground="recessed" row="plain" groups={[{ id: 'a', title: '오늘', rows: [{ id: 'a', title: '도면', action: floats }] }]} /></AppFrame>,
   long: ({ scroll, ...p }) => scroll === 'page' ? <AppFrame style={{ height: '100vh' }}><StickyHeader>업무</StickyHeader>{sixty({ scroll, ...p })}</AppFrame>
     : <><style>{'.ui-table-wrap { height: 400px }'}</style>{sixty(p)}</>,
   leaks: () => <div className="ui-single-column-frame"><div className="ui-banner"><style>{'.ui-table-wrap { height: 200px }'}</style>{sixty({ pin: 'first' })}</div></div>,
@@ -237,6 +258,83 @@ for (const plain of [false, true]) {
   }
   await show('ends', { end: 'none' });
   await ok((await ends('value')).join() === '12', `grouped list, ${how}: nothing kept for none`);
+
+  /* the rows of a list with checks: what they stand on at rest, pointed at and pressed */
+  const colour = `const probe = (at, role) => { const i = at.appendChild(document.createElement('i')); i.style.backgroundColor = 'var(--color-' + role + ')';
+    const c = getComputedStyle(i).backgroundColor; i.remove(); return c; };`;
+  /** The ground of a row: that of the item it stands in, or its own. */
+  const stands = (id: string) =>
+    pg.evaluate(`(() => { const row = document.querySelector('[data-row=${id}]'), item = row.closest('.ui-grouped-list__item');
+      return getComputedStyle(item ?? row).backgroundColor; })()`) as Promise<string>;
+  /** What the pointer does to a thing: its look at rest, pointed at and pressed. */
+  const pressed = async (css: string, look: () => Promise<string>) => {
+    await pg.mouse.move(1, 1);
+    const rest = await look();
+    await pg.locator(css).hover();
+    const over = await look();
+    await pg.mouse.down();
+    const down = await look();
+    await pg.mouse.move(1, 1); // let go elsewhere: nothing is clicked
+    await pg.mouse.up();
+    return { rest, over, down };
+  };
+  for (const ground of ['page', 'recessed']) {
+    await show('rows', { ground });
+    const starts = (await pg.evaluate(
+      `[...new Set([...document.querySelectorAll('.ui-grouped-list__title')].map((e) => words(e).left))]`,
+    )) as number[];
+    await ok(
+      starts.length === 1,
+      `grouped list, ${how}, ${ground}: every title starts on one line (${starts})`,
+    );
+    const press = (await pg.evaluate(
+      `(() => { ${colour} return probe(document.body, 'press'); })()`,
+    )) as string;
+    const odd: string[] = [];
+    for (const chosen of [false, true])
+      for (const id of ['none', 'face', 'check', 'closed', 'opened', 'faceOpened']) {
+        await show('rows', { ground, chosen: chosen ? id : '' });
+        const { rest, over, down } = await pressed(`[data-row=${id}]`, () => stands(id));
+        const keeps = chosen || id.toLowerCase().includes('opened');
+        if (down !== press || down === rest || (over === rest) !== keeps)
+          odd.push(`${id}${chosen ? ' chosen' : ''}: ${rest}, ${over}, ${down}`);
+        const ring = (await pg.evaluate(
+          `(() => { ${colour} return probe(document.querySelector('[data-row=${id}]'), 'ground'); })()`,
+        )) as string;
+        if (keeps && ground === 'recessed' && ring !== rest)
+          odd.push(`${id}${chosen ? ' chosen' : ''}: ringed in ${ring} on ${rest}`);
+      }
+    await ok(
+      !odd.length,
+      `grouped list, ${how}, ${ground}: each row shows that it is pressed, a chosen and an opened one keep their ground till then ${odd.join('; ')}`,
+    );
+    await show('rows', { ground });
+    const tick = await pressed(
+      '[aria-pressed=true]',
+      () =>
+        pg.evaluate(
+          `(() => { const s = getComputedStyle(document.querySelector('[aria-pressed=true]'), '::before'); return s.backgroundColor + ' ' + s.borderTopColor; })()`,
+        ) as Promise<string>,
+    );
+    await ok(
+      new Set(Object.values(tick)).size === 3,
+      `grouped list, ${how}, ${ground}: a done check answers the pointer ${JSON.stringify(tick)}`,
+    );
+  }
+
+  /* what floats over the grey ground */
+  for (const place of ['frame', 'split view', 'list']) {
+    await show('floats', { place });
+    const other = (await pg.evaluate(`(() => { ${colour}
+      const roles = ['ground', 'ground-2', 'hover'], page = roles.map((r) => probe(document.body, r)).join();
+      const over = [...document.querySelectorAll('.ui-float, .ui-modal')];
+      return [over.length, ...new Set(over.filter((e) => roles.map((r) => probe(e, r)).join() !== page).map((e) => e.className))];
+    })()`)) as [number, ...string[]];
+    await ok(
+      other[0] >= 3 && other.length === 1,
+      `the grey ground, ${how}, ${place}: what floats has the page's grounds ${JSON.stringify(other)}`,
+    );
+  }
 
   /* a name's own ground, in a table in a banner in a table in a quiet box */
   await show('grounds');

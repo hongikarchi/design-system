@@ -19,6 +19,10 @@ import { cx, dataProps } from '../../lib/ui/react';
     With `skipLink="true"` a link is the first thing in the frame, so the first thing the keyboard reaches; it is not
     seen until then, and pressing it moves the focus to the screen (`main`), past the rail, the side column and the
     top bar. Off by default: a frame without it is drawn exactly as before.
+    With `ground="recessed"` the window is one grey ground with no line on it, and only what is open is a white sheet:
+    the screen, or, where the screen holds a SplitView with the same `ground`, one pane of that. On a phone the sheet is
+    the whole window; a screen with nothing open (the list) says `sheet="none"` and is grey. The tab bar, the rail and
+    the side menu in it follow by themselves.
     Registry: `app-frame` in src/lib/ui/topics/navigation.ts. */
 export interface AppFrameProps extends HTMLAttributes<HTMLDivElement> {
   /** The form: `pc` (the default), `phone`, or `auto` (phone below `--screen-pc-from`, PC from it up). */
@@ -32,6 +36,13 @@ export interface AppFrameProps extends HTMLAttributes<HTMLDivElement> {
       gap, and the screen holds still. What stands last in it takes the height that is left and scrolls; what floats
       over the screen (a dialog, a toast) may be written after it. */
   fullBleed?: 'false' | 'true';
+  /** What the window lies on: `page` (the default), the white page with hairlines between its parts; `recessed`, one grey
+      ground without lines, on which only what is open is a sheet. */
+  ground?: 'page' | 'recessed';
+  /** On the recessed ground, whether the screen is the sheet (`screen`, the default) or lies on the grey (`none`: a list
+      screen, nothing open). A screen that holds a SplitView with `ground="recessed"` needs neither: the pane that one
+      names is the sheet. */
+  sheet?: 'screen' | 'none';
   /** The side column (`--screen-side` wide): the places of the program, a nav. PC form only. Not drawn when not given;
       the screen then takes its room. */
   side?: ReactNode;
@@ -66,6 +77,8 @@ export function AppFrame({
   aside = 'none',
   rail = 'false',
   fullBleed = 'false',
+  ground = 'page',
+  sheet = 'screen',
   side,
   topBar,
   asideContent,
@@ -89,6 +102,8 @@ export function AppFrame({
       className={cx('ui-app-frame', className)}
       {...dataProps({ form, aside, rail })}
       {...(fullBleed === 'true' ? { 'data-full-bleed': 'true' } : {})}
+      {...(ground === 'recessed' ? { 'data-ground': ground } : {})}
+      {...(ground === 'recessed' && sheet === 'none' ? { 'data-sheet': sheet } : {})}
       {...(skip ? { 'data-skip-link': 'true' } : {})}
       {...rest}
     >
