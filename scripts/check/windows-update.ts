@@ -8,7 +8,7 @@
 //
 //   node scripts/program/build-windows.ts --installer
 //   node scripts/check/windows-update.ts [<folder of the portable zip and the full package>]
-import { execFile, execFileSync, spawn, type ChildProcess } from 'node:child_process';
+import { execFile, execFileSync, spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -33,6 +33,20 @@ const NEW = '99.0.0';
 const NEWEST = '99.1.0';
 const portable = fileOf(/-Portable\.zip$/);
 const full = fileOf(new RegExp(`-${OLD.replaceAll('.', '\\.')}-full\\.nupkg$`));
+/** Windows' own: another tar on the way reads no zip. */
+const tar = path.join(process.env.SystemRoot!, 'System32', 'tar.exe');
+// Velopack takes a copy without this file for the installed program, and with its update writes the person's entry in
+// Windows' list of apps (issue #602)
+if (!/^\.portable\r?$/m.test(execFileSync(tar, ['-tf', portable], { encoding: 'utf8' })))
+  throw new Error(`${portable} has no .portable in it: take the zip as it was packed`);
+/** What Windows' list of apps says of the installed program; nothing where none is installed. */
+const listed = (): string =>
+  spawnSync(
+    'reg',
+    ['query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\DesignSystem.App'],
+    { encoding: 'utf8', windowsHide: true },
+  ).stdout;
+const listedBefore = listed();
 
 const fails: string[] = [];
 let n = 0;
@@ -105,10 +119,7 @@ const newer = packed(NEW, temp);
 async function copy(name: string, own: NodeJS.ProcessEnv = {}) {
   const root = path.join(temp, name);
   fs.mkdirSync(path.join(root, 'packages'), { recursive: true });
-  // Windows' own: another tar on the way reads no zip
-  await promisify(execFile)(path.join(process.env.SystemRoot!, 'System32', 'tar.exe'), [
-    ...['-xf', portable, '-C', root],
-  ]);
+  await promisify(execFile)(tar, ['-xf', portable, '-C', root]);
   await fs.promises.copyFile(newer, path.join(root, 'packages', path.basename(newer)));
   const exe = path.join(root, 'current', 'DesignSystem.exe');
   return {
@@ -583,6 +594,7 @@ try {
   }
   cut.close();
   fs.rmSync(temp, { recursive: true, force: true, maxRetries: 20, retryDelay: 300 });
+  ok(listed() === listedBefore, "Windows' list of apps says of the installed program what it said");
 }
 console.log(`${n - fails.length} of ${n} ok`);
 process.exit(fails.length ? 1 : 0);
