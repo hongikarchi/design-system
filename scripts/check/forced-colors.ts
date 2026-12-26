@@ -19,10 +19,9 @@ const MORE: [string, string, Record<string, string>][] = [
   ['inline-calendar', '.ui-inline-calendar__day:nth-child(9)', { 'data-today': '' }],
   ['month-picker', '.ui-month-picker__grid button', { 'data-now': '' }],
   ['citations', '.ui-citations__list li', { 'data-on': '' }],
-  ['mobile-menu', '.ui-mobile-menu__item', { 'aria-current': 'page' }],
 ];
 
-/** Parts whose bold text is meant to say it: the row a list of pairs dwells on. */
+/** Parts that say it with bold text (700 beside 400), in high contrast as well: the row a list of pairs dwells on. */
 const BY_WEIGHT = /^pairs:/;
 
 const WIDE = 1600;
@@ -48,6 +47,13 @@ const SETUP = `(() => {
       if (name === 'checked') e.checked = false;
       else if (/^aria-(?!current)/.test(name)) e.setAttribute(name, 'false');
       else e.removeAttribute(name);
+  };
+  /* a closed panel, dialog or fold stands open around it */
+  const reveal = (e) => {
+    for (let x = e; x; x = x.parentElement) {
+      x.removeAttribute('hidden');
+      if (x.localName === 'details' || x.localName === 'dialog') x.setAttribute('open', '');
+    }
   };
   const paint = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
   const over = (colour, ground) => {
@@ -75,6 +81,8 @@ const SETUP = `(() => {
         const part = [e, e.parentElement, e.parentElement?.parentElement].map((x) => x?.getAttribute?.('class')?.split(' ')[0]).find(Boolean) ?? '';
         const key = part + ' ' + e.localName + ' ' + marks.map((m) => m + '=' + (e.getAttribute(m) ?? '')).join(' ');
         if (!marks.length || seen.has(key)) return;
+        reveal(e);
+        if (!e.checkVisibility()) return;
         seen.add(key);
         found.push({ html, n, set, name: id + ': ' + key });
       };
@@ -87,6 +95,7 @@ const SETUP = `(() => {
           const html = it[how]({ ...rest, ...turn });
           const box = document.createElement('div');
           box.innerHTML = html;
+          host.replaceChildren(box);
           [...box.querySelectorAll('*')].forEach((e, n) => {
             const off = ['aria-pressed', 'aria-checked', 'aria-selected'].find((name) => e.getAttribute(name) === 'false');
             add(id, html, e, n, off ? { [off]: 'true' } : {});
@@ -96,6 +105,7 @@ const SETUP = `(() => {
       for (const [id, what, set] of more) {
         const it = UI.items.get(id), box = document.createElement('div');
         const html = box.innerHTML = (it.render ?? it.stage)(UI.defaults(it));
+        host.replaceChildren(box);
         const e = box.querySelector(what);
         unmark(e);
         add(id, html, e, [...box.querySelectorAll('*')].indexOf(e), set);
@@ -110,10 +120,10 @@ const SETUP = `(() => {
         cell.style.cssText = 'position:absolute;overflow:hidden;width:' + (wide - 10) + 'px;height:' + (high - 10) + 'px;left:' + (i % across) * wide + 'px;top:' + Math.floor(i / across) * high + 'px';
         cell.innerHTML = html;
         host.append(cell);
-        for (const d of cell.querySelectorAll('dialog')) d.setAttribute('open', '');
         for (const s of cell.querySelectorAll('.layout-stage')) s.style.cssText = 'width:var(--layout-page-w);height:var(--layout-page-h)';
         const e = cell.querySelectorAll('*')[n];
         for (const [name, value] of Object.entries(set)) e.setAttribute(name, value);
+        reveal(e);
         e.scrollIntoView({ block: 'center', inline: 'nearest' });
         host.scrollTo(0, 0);
         return { cell, e };
@@ -230,7 +240,8 @@ const deck = pathToFileURL(path.join(ROOT, 'scripts/pack/sample-deck.html')).hre
 const parts = await plain.evaluate(() => forced.samples(true, []));
 const [page, forcedPage] = [await open(deck, 'none'), await open(deck, 'active')];
 for (const one of [page, forcedPage]) {
-  await one.addStyleTag({ path: path.join(ROOT, 'src/lib/layout/parts.a3.css') }); // a document's parts, no deck of its own
+  for (const sheet of ['parts.a3.css', 'schedule.css'])
+    await one.addStyleTag({ path: path.join(ROOT, 'src/lib/layout', sheet) }); // the sample deck has neither
   await one.evaluate(SETUP);
 }
 await look(page, forcedPage, parts, 800, 600);

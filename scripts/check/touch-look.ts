@@ -231,6 +231,7 @@ for (const [id, what, props] of PARTS) {
 const deck = await ctx.newPage();
 await deck.setViewportSize({ width: 1180, height: 820 }); // a tablet: a deck's page is small on a phone
 await deck.goto(pathToFileURL(path.join(ROOT, 'scripts/pack/sample-deck.html')).href);
+await deck.addStyleTag({ path: path.join(ROOT, 'src/lib/layout/schedule.css') }); // the sample deck has no schedule of its own
 await deck.evaluate(SETUP);
 await deck.evaluate(DECK);
 await settled(deck);
