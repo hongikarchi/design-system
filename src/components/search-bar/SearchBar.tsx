@@ -24,7 +24,8 @@ export interface SearchBarProps extends Omit<
   /** What was typed. Given, the field is controlled; left out, it keeps its own from `defaultValue`. */
   value?: string;
   defaultValue?: string;
-  /** Called when the clear button empties the field; a controlled field sets its value to '' here. */
+  /** Called when the clear button empties the field; a controlled field sets its value to '' here. Escape empties it
+      too, and that comes to `onChange`, as if it had been typed. */
   onClear?: () => void;
   /** How many matched, shown at the end of the field (for example "3건"). Left out, nothing is shown. */
   resultCount?: ReactNode;
@@ -40,6 +41,7 @@ export function SearchBar({
   defaultValue = '',
   onClear,
   onChange,
+  onKeyDown,
   resultCount,
   landmark = true,
   placeholder = '찾기',
@@ -76,6 +78,16 @@ export function SearchBar({
         onChange={(e: ChangeEvent<HTMLInputElement>) => {
           if (value === undefined) setOwn(e.target.value);
           onChange?.(e);
+        }}
+        onKeyDown={(e) => {
+          onKeyDown?.(e);
+          const field = e.currentTarget;
+          if (e.key !== 'Escape' || !field.value || e.defaultPrevented || e.nativeEvent.isComposing)
+            return;
+          e.preventDefault(); // some browsers empty the field themselves, some do not
+          e.stopPropagation();
+          field.setRangeText('', 0, field.value.length, 'end'); // React overlooks what is set through `value`
+          field.dispatchEvent(new Event('input', { bubbles: true }));
         }}
         {...rest}
       />

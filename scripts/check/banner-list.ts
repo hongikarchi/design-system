@@ -1365,6 +1365,16 @@ for (const how of ['React', 'React, its own word', 'plain page']) {
       (await focused('.ui-search-row input')),
     `${what} Escape with a word in it takes the word alone`,
   );
+  await pg.keyboard.type('면');
+  await ok(
+    (await pg.evaluate<boolean>(`(() => {
+      const how = { key: 'Escape', bubbles: true, cancelable: true };
+      return !document.querySelector('.ui-search-row input').dispatchEvent(new KeyboardEvent('keydown', how));
+    })()`)) &&
+      (await isOpen(true)) &&
+      (await field.inputValue()) === '',
+    `${what} so it does where the browser does not empty a search field, played by a key it does not see`,
+  );
   await pg.keyboard.press('Escape');
   await ok(
     async () => (await isOpen(false)) && (await focused('.ui-search-row__open')),
