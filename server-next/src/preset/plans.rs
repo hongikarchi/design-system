@@ -24,13 +24,6 @@ use std::sync::LazyLock;
 
 const WEB_MIRROR_TEST: &str = "src/tokens/tokens.test.ts";
 
-/// The files of the project that a preset's part reads in one it has already, and that are not the preset's.
-struct Differing {
-    /// As the project took them.
-    as_taken: Vec<String>,
-    own: Vec<String>,
-}
-
 /// Adds one part with what it needs and the project lacks.
 pub fn plan_part(
     project: &ProjectLayout,
@@ -105,25 +98,19 @@ pub fn plan_part(
     {
         let read = part.files.iter().map(|&file| &preset.files[file]);
         let read = read.filter(|file| needs.read.contains(&*file.from));
-        let mut differing = Differing {
-            as_taken: Vec::new(),
-            own: Vec::new(),
-        };
+        let (mut as_taken, mut own) = (Vec::new(), Vec::new());
         for file in read {
             let there = read_bytes(root, &file.to)?;
             if there == read_bytes(preset.root(), &file.from)? {
                 continue;
             }
             let recorded = recorded_hash(root, &file.to)?;
-            let is_as_taken = there.is_some_and(|there| recorded == Some(sha(there)));
-            let differing = if is_as_taken {
-                &mut differing.as_taken
+            if there.is_some_and(|there| recorded == Some(sha(there))) {
+                as_taken.push(file.to.clone());
             } else {
-                &mut differing.own
-            };
-            differing.push(file.to.clone());
+                own.push(file.to.clone());
+            }
         }
-        let Differing { as_taken, own } = differing;
         if !own.is_empty() {
             let (id, named) = (&part.id, own.join(", "));
             let message = format!(
@@ -250,8 +237,8 @@ pub fn web_places() -> impl Iterator<Item = String> {
 }
 
 /// The text of one of these files.
-pub fn text_in<'a>(files: &'a [ValueFile], file: &str) -> &'a str {
-    let one = files.iter().find(|one| one.file == file);
+pub fn text_in<'a>(files: impl IntoIterator<Item = &'a ValueFile>, file: &str) -> &'a str {
+    let one = files.into_iter().find(|one| one.file == file);
     one.map_or("", |one| &one.text)
 }
 

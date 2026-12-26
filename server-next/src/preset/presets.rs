@@ -40,6 +40,10 @@ pub struct Sent {
 }
 
 impl Sent {
+    pub fn is_value_file(&self) -> bool {
+        self.kind == "tokens" && self.to.ends_with(".css")
+    }
+
     pub fn is_font_sheet(&self) -> bool {
         self.kind == "fonts" && self.to.ends_with(".css")
     }
