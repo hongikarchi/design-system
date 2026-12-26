@@ -8,13 +8,13 @@
    the project has the part, the values are the project's, the right side adds the project's facts and its writes go
    through the change dialog. What it shows of the project is project-view.ts; with none open nothing below differs.
    Nothing here is needed to use a component elsewhere.
+   What can stand alone of it lies in the files beside this one; each says at its head what it does.
    Address parameters, after "?" or "#":
      project=<id>  screen=<from-code | map | figma | activity>  topic=<id>  q=<words>  open=<item id>  theme=<id>  view=list  side=changes  print=1  big=<template item id>[/<frame>]
    A layout item is a real page in a .layout-stage (src/lib/catalog/layout/sample.ts); UI.lay.watch fits every
    stage once it has a size. A page template opens large in the dialog #big, with its frame, grid and slots. */
 
-import { UI, type El, type Item, type Props, type System, type Topic } from '../ui/ui';
-import { Layout, type Frame } from '../layout/layout';
+import { UI, type El, type Item, type Props, type Topic } from '../ui/ui';
 import { treeMove } from '../ui/tree-keys';
 import { api, type Value } from '../program/api';
 import {
@@ -33,10 +33,10 @@ import {
 } from '../program/session';
 import { cadHTML } from './cad-view';
 import { cardSamples } from './card-samples';
-import { WIDTHS, pageColumns } from './columns';
+import { GROUPS, THEMES, buildChrome, groupOf } from './chrome';
+import { pageColumns } from './columns';
 import {
   cardTag,
-  footHTML,
   headHTML,
   outsideTag,
   overviewHTML,
@@ -55,14 +55,13 @@ import {
   type ScreenId,
 } from './project-view';
 import { PROPS, VALUES, propKo, valKo } from './property-words';
+import { largeView } from './large-view';
 import { valueReader } from './read-values';
+import { seg, setSeg } from './segments';
 import { rangeOf, valueRow, type Token } from './value-row';
+import { wornValues } from './worn-values';
 import { zoomNotes } from './zoom-notes';
 
-interface Group {
-  id: string;
-  ko: string;
-}
 let started = false;
 
 /** Fills the catalogue page's regions (#app, #rail, #side, #bar, #canvas, #sheet, #dict, #insp, which
@@ -104,21 +103,6 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   };
   if (params.get('print')) root.dataset.print = 'true';
 
-  /* a system shows only the groups it has topics in, in this order (layout: 틀, 부품, 템플릿) */
-  const GROUPS = [
-    { id: 'frame', ko: '틀' },
-    { id: 'parts', ko: '부품' },
-    { id: 'screens', ko: '화면' },
-    { id: 'terms', ko: '용어' },
-    { id: 'templates', ko: '템플릿' },
-  ];
-  /* the themes a person chooses between. A theme is a file under src/tokens/ui/themes/, imported by
-     src/pages/catalog.css; `sample` is one more, for the checks of the re-skin, and is not offered */
-  const THEMES = [
-    { id: 'default', ko: '밝게', glyph: 'sun' },
-    { id: 'dark', ko: '어둡게', glyph: 'moon' },
-  ];
-
   /* drawing items share their property words (draw.ts) */
   if (UI.draw) {
     Object.assign(PROPS, UI.draw.labels);
@@ -159,9 +143,6 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   const token = (path: string): Token | undefined => shownTokens().find((t) => t.path === path);
   const pathOf = (css: string) => projectTokens.find((t) => UI.cssVar(t.path) === css)?.path;
   const topicOf = (it: Item) => UI.topics.find((t) => t.id === it.topic)!;
-  const groupOf = (t: { group?: string }) =>
-    GROUPS.find((g) => g.id === (t.group || 'parts')) || GROUPS[0]!;
-
   /* ---------- drawing an item ---------- */
 
   /* a drawing item fits its cell whole, and the right panel's preview too at rest; the preview
@@ -201,120 +182,8 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
           ? '<span class="mark" title="사무소 CAD 블록을 따른 기호">CAD 블록</span>'
           : '';
 
-  /* ---------- the chrome ---------- */
-
-  const seg = (id: string, label: string, items: [string, string][], current: string) =>
-    `<div class="ui-segmented-control" data-size="s" role="radiogroup" aria-label="${label}" data-ui="radios" id="${id}">${items
-      .map(
-        ([v, html]) =>
-          `<button type="button" role="radio" data-value="${v}" aria-checked="${v === current}" tabindex="${v === current ? 0 : -1}">${html}</button>`,
-      )
-      .join('')}</div>`;
-  const setSeg = (id: string, v: string) =>
-    $$(`#${id} [role=radio]`).forEach((b) => {
-      const s = b.dataset.value === v;
-      b.setAttribute('aria-checked', String(s));
-      b.tabIndex = s ? 0 : -1;
-    });
-
-  const buildChrome = () => {
-    rail.innerHTML = `<span class="rail__logo" aria-hidden="true">UI</span>
-      <button type="button" class="rail__b" data-pane-go="tree" aria-pressed="true" title="탐색: 주제와 요소">${icon('folder')}<span class="ui-vh">탐색</span></button>
-      <button type="button" class="rail__b" data-pane-go="changes" aria-pressed="false" title="변경: 고친 값">${icon('branch')}<span class="ui-vh">변경</span><b class="count" id="railCount"></b></button>
-      ${screens
-        .filter((x) => x.id !== 'settings')
-        .map(
-          (x) =>
-            `<button type="button" class="rail__b" data-screen-go="${x.id}" aria-pressed="false" title="${x.ko}" hidden>${icon(x.glyph)}<span class="ui-vh">${x.ko}</span></button>`,
-        )
-        .join('')}
-      <span class="rail__gap"></span>
-      <button type="button" class="rail__b" data-screen-go="settings" aria-pressed="false" title="설정">${icon('settings')}<span class="ui-vh">설정</span></button>
-      <span class="themes" id="themes" data-ui="menu" data-part="dropdown-menu"><button type="button" class="rail__b" id="themeBtn" aria-haspopup="menu" aria-expanded="false" title="테마"></button>
-        <div class="ui-float" role="menu" aria-label="테마" data-side="top" hidden>${THEMES.map((t) => `<button type="button" class="ui-opt" role="menuitemradio" aria-checked="false" data-value="${t.id}">${icon(t.glyph)}${t.ko}</button>`).join('')}</div></span>`;
-
-    const topicRow = (t: Topic) => `<div class="tree__node" data-node="${t.id}">
-        <button type="button" class="tree__row" role="treeitem" aria-level="3" aria-expanded="false" tabindex="-1" data-topic="${t.id}">${icon('chevron-right', 's')}${icon('folder')}${icon('folder-open')}<span class="tree__n">${esc(t.ko)}</span><i>${UI.countWords(t.items.length)}</i></button>
-        <div class="tree__kids" role="group" hidden>${t.items.map((it) => `<button type="button" class="tree__row" role="treeitem" aria-level="4" tabindex="-1" data-leaf="${it.id}" title="${esc(it.en)}"><span class="tree__n">${esc(it.ko)}</span></button>`).join('')}</div>
-      </div>`;
-    /* the top level is the systems; the UI system is split into its groups, a system without
-       topics yet says so and where its work is tracked */
-    const systemHTML = (s: System) => {
-      const ts = UI.topics.filter((t) => (t.system || 'ui') === s.id),
-        n = ts.reduce((a, t) => a + t.items.length, 0);
-      if (!n)
-        return `<div class="tree__s" data-system="${s.id}"><div class="tree__sys"><span>${esc(s.ko)}</span><em>준비 중${s.issue ? ` · #${s.issue}` : ''}</em></div></div>`;
-      return `<div class="tree__s" data-system="${s.id}" data-open="false">
-          <button type="button" class="tree__row tree__sys" role="treeitem" aria-level="1" aria-expanded="false" tabindex="-1" data-sys-toggle="${s.id}" data-view="sys:${s.id}">${icon('chevron-right', 's')}<span>${esc(s.ko)}</span><i>${UI.countWords(n)}</i></button>
-          <div class="tree__sin" role="group" hidden>${GROUPS.map((g) => groupHTML(g, ts, s.id)).join('')}</div>
-        </div>`;
-    };
-    /* every branch starts closed; opening a topic, a search or a link opens only the path to it */
-    const groupHTML = (g: Group, ts: Topic[] = UI.topics, sid = 'ui'): string => {
-      const list = ts.filter((t) => groupOf(t) === g);
-      return list.length
-        ? `<div class="tree__g" data-group="${g.id}" data-open="false">
-          <button type="button" class="tree__row tree__head" role="treeitem" aria-level="2" aria-expanded="false" tabindex="-1" data-group-toggle="${g.id}" data-view="grp:${sid}:${g.id}">${icon('chevron-right', 's')}<span class="tree__n">${g.ko}</span><i>${UI.countWords(list.length)}</i></button>
-          <div class="tree__in" role="group">${list.map(topicRow).join('')}</div>
-        </div>`
-        : '';
-    };
-    side.innerHTML = `<div class="pane" data-pane="tree">
-        <div class="pane__head" id="projHead">${headHTML()}</div>
-        <label class="find" data-tour="search" data-part="search-bar">${icon('search')}<input type="search" id="q" placeholder="이름이나 생김새로 찾기" aria-label="이름이나 생김새로 찾기" autocomplete="off"><output id="hits" for="q"></output><kbd>/</kbd></label>
-        <div class="tree" id="tree" data-part="tree-view" role="tree" aria-label="주제" data-tour="tree">
-          <button type="button" class="tree__row tree__row--top" role="treeitem" aria-level="1" tabindex="0" data-topic="all">${icon('grid')}<span class="tree__n">전체</span><i>${UI.countWords(UI.items.size)}</i></button>
-          ${UI.systems.map(systemHTML).join('')}
-          <button type="button" class="tree__row tree__row--top tree__row--last" role="treeitem" aria-level="1" tabindex="-1" data-topic="values">${icon('sliders')}<span class="tree__n">색, 글자, 간격</span><i>${UI.countWords(allTokens.length)}</i></button>
-        </div>
-      </div>
-      <div class="pane" data-pane="changes" hidden>
-        <div class="pane__head"><b>변경</b><span class="ui-mono" id="chCount"></span></div>
-        <div class="changes" id="changes"></div>
-        <div class="pane__foot" id="themeFoot">
-          <label class="ui-label" for="themeName">테마 이름</label>
-          <input class="ui-input" id="themeName" data-part="text-field" value="my-project" spellcheck="false">
-          ${UI.button({ variant: 'primary', label: '테마 파일로 받기', icon: 'start', glyph: 'download' }).replace('<button', '<button data-export="css"')}
-          <div class="pane__pair">${UI.button({ label: '전부 되돌리기', size: 's', variant: 'ghost' }).replace('<button', '<button data-reset')}</div>
-        </div>
-        <div class="pane__foot" id="projFoot" hidden>${footHTML()}</div>
-      </div>`;
-
-    bar.innerHTML = `<button type="button" class="tb" id="sideBtn" aria-pressed="true" title="왼쪽 판">${icon('panel-left')}<span class="ui-vh">왼쪽 판</span></button>
-      <span class="bar__proj" id="barProj"></span>
-      <nav class="crumb" id="crumb" data-part="breadcrumb" aria-label="지금 보는 곳"></nav>
-      <span class="bar__gap"></span>
-      <label class="ui-switch bar__used" title="이 사전 화면이 실제로 쓰는 부품만 보기"><input type="checkbox" role="switch" id="usedSw"${state.used ? ' checked' : ''}><span class="ui-switch__track"></span><span id="usedKo">쓰는 것만</span></label>
-      ${seg(
-        'views',
-        '보기',
-        [
-          ['cells', icon('grid', 's') + '<span class="ui-vh">칸으로 보기</span>'],
-          ['list', icon('list', 's') + '<span class="ui-vh">목록으로 보기</span>'],
-        ],
-        state.view,
-      )}
-      <button type="button" class="tb" id="inspBtn" aria-pressed="true" title="오른쪽 판">${icon('panel-right')}<span class="ui-vh">오른쪽 판</span></button>`;
-
-    app.insertAdjacentHTML(
-      'beforeend',
-      (['side', 'insp'] as const)
-        .map(
-          (w) =>
-            `<span class="ui-split-view__divider edge" data-edge="${w}" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="${w}" aria-label="${w === 'side' ? '왼쪽' : '오른쪽'} 판 너비" aria-valuemin="${WIDTHS[w].min}" aria-valuemax="${WIDTHS[w].max}"></span>`,
-        )
-        .join(''),
-    );
-    insp.innerHTML = `<div class="insp__head"><b>속성</b></div><div class="insp__body" id="props"></div>`;
-    document.body.insertAdjacentHTML(
-      'beforeend',
-      '<dialog class="ui-layer big" id="big" aria-label="크게 보기"></dialog>',
-    );
-  };
-
   /* ---------- canvas: frames of cells ---------- */
 
-  UI.zoomNotes = zoomNotes;
   const cellHTML = (
     it: Item,
   ) => `<article class="cell" id="${it.id}" data-id="${it.id}" data-topic="${it.topic}" data-kind="${it.kind}" data-system="${it.system || 'ui'}"${it.wide && it.system === 'drawing' ? ' data-wide' : ''}>
@@ -411,7 +280,6 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       }),
     );
   };
-  UI.usedHere = () => [...used].sort();
   /* what the switch in the bar keeps: the parts in use here, or with a project open the ones it has */
   const inside = new Set<string>();
   const kept = () => (state.project ? inside : used);
@@ -886,84 +754,8 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   };
   UI.goto = goto;
 
-  /* ---------- a page template, large ----------
-     The dialog fills the window but a margin: a bar (name, frame, grid, slots, previous and next template, close)
-     over a live page fitted to the rest. Escape and the backdrop close it (behaviours.ts); G, S, F and the arrows as in the
-     template viewer. The grid and the slot boxes are Layout.overlay (src/lib/layout/overlay.ts). */
-  const big: {
-    id: string | null;
-    frame: string | null;
-    grid: boolean;
-    slots: boolean;
-    [k: string]: any;
-  } = { id: null, frame: null, grid: false, slots: false };
-  const bigPage = () => $('#big .layout-page');
-  const overlay = () => {
-    const pg = bigPage();
-    if (pg && Layout.overlay) Layout.overlay(pg, { grid: big.grid, slots: big.slots });
-  };
-  const bigList = () =>
-    UI.topics
-      .filter((t) => t.system === 'layout')
-      .flatMap((t) => t.items)
-      .filter((i) => i.template);
-  const renderBig = () => {
-    const dlg = byId('big'),
-      it = UI.items.get(big.id!)!,
-      t = Layout.templates[it.template]!,
-      L = UI.lay.labels;
-    const chip = (k: string, ko: string, key: string) =>
-      `<button type="button" class="ui-chip" data-type="filter" data-toggle data-big-show="${k}" aria-pressed="${big[k]}" title="${ko} (${key})">${ko}</button>`;
-    dlg.innerHTML = `<header class="big__bar">
-        <b class="big__name">${esc(it.ko)}</b><span class="big__en ui-mono">${esc(it.en)}</span>
-        ${
-          t.frames.length > 1
-            ? seg(
-                'bigFrame',
-                '틀',
-                t.frames.map((f) => [f, L[f]] as [string, string]),
-                big.frame!,
-              )
-            : `<span class="big__only ui-mono">${L[t.frames[0]!]}</span>`
-        }
-        <span class="big__gap"></span>
-        ${chip('grid', '그리드', 'G')}${chip('slots', '슬롯', 'S')}
-        <span class="bar__sep"></span>
-        <button type="button" class="tb" data-big-step="-1" title="앞 템플릿 (←)">${icon('chevron-left')}<span class="ui-vh">앞 템플릿</span></button>
-        <button type="button" class="tb" data-big-step="1" title="다음 템플릿 (→)">${icon('chevron-right')}<span class="ui-vh">다음 템플릿</span></button>
-        <button type="button" class="tb" data-close title="닫기 (Esc)">${icon('close')}<span class="ui-vh">닫기</span></button>
-      </header>
-      <div class="big__view">${UI.lay.stage(Layout.page(t.id, { frame: big.frame as Frame }), { live: true })}</div>`;
-    UI.init(dlg);
-    UI.lay.watch(dlg);
-    overlay();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(overlay);
-    const p = new URLSearchParams(location.hash.slice(1));
-    p.set('big', big.id + (big.frame !== t.frames[0] ? '/' + big.frame : ''));
-    history.replaceState(null, '', location.pathname + location.search + '#' + p);
-  };
-  const openBig = (id: string, frame?: string) => {
-    const it = UI.items.get(id),
-      t = it && it.template && Layout.templates[it.template];
-    if (!t) return;
-    big.id = id;
-    big.frame =
-      frame && t.frames.includes(frame as Frame)
-        ? frame
-        : state.sel === id && t.frames.includes(state.p.frame)
-          ? state.p.frame
-          : t.frames[0]!;
-    const dlg = byId('big') as HTMLDialogElement;
-    if (!dlg.open) UI.open(dlg);
-    renderBig();
-    if (state.sel !== id && byId(id)) select(id);
-  };
-  UI.openBig = openBig;
-  const stepBig = (d: number) => {
-    const ids = bigList().map((i) => i.id),
-      i = ids.indexOf(big.id!) + d;
-    if (i >= 0 && i < ids.length) openBig(ids[i]!);
-  };
+  const large = largeView(state, select);
+  const { openBig } = large;
 
   /* ---------- values: read, edit, export ---------- */
 
@@ -997,60 +789,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     root.style.setProperty(css, text);
     painted.push(css);
   };
-  /* An open project's values are worn by what shows the project: the samples of the cards, the preview at the right,
-     the large view, and whatever a sample puts elsewhere on the page. The program around them keeps its own, so that no
-     project can make it unreadable (docs/SPEC.md, "The frame"). */
-  const WORN = ':where(.cell__stage, .insp__view, .big__view, .is-worn)';
-  const worn = document.createElement('style');
-  document.head.append(worn);
-  /* what the catalogue's own stylesheets declare on the root, under a theme: a value that is worked out from another
-     has to be said again where the other one changes */
-  const declared = new Map<string, [string, string][]>();
-  const declaredIn = (id: string): [string, string][] => {
-    const known = declared.get(id);
-    if (known) return known;
-    const found: [string, string][] = [];
-    const wanted = id ? `:root[data-theme="${id}"]` : ':root';
-    for (const sheet of document.styleSheets)
-      for (const rule of sheet.cssRules)
-        if (
-          rule instanceof CSSStyleRule &&
-          rule.selectorText.split(',').some((one) => one.trim() === wanted)
-        )
-          for (const name of rule.style)
-            if (name.startsWith('--')) found.push([name, rule.style.getPropertyValue(name)]);
-    declared.set(id, found);
-    return found;
-  };
-  let changes = 0;
-  const wear = (edits: [string, string][]) => {
-    const { values } = open()!;
-    /* the program's dark switch asks for the project's dark values; a project that has none stays as it is, whole */
-    const id = theme() && values.some((v) => v.themes[theme()]) ? theme() : '';
-    const all = new Map([...declaredIn(''), ...(id ? declaredIn(id) : [])]);
-    for (const v of values) all.set(v.name, v.themes[id]?.value ?? v.value ?? '');
-    for (const [css, text] of edits) all.set(css, text);
-    /* set one by one, so that a text that is no value is left out and cannot reach past its own */
-    const { style } = document.createElement('i');
-    all.forEach((text, css) => style.setProperty(css, text));
-    const text = `${WORN} {
-      ${style.cssText}
-      color-scheme: ${id === 'dark' ? 'dark' : 'light'};
-      color: var(--color-ink);
-      font-family: var(--font-sans);
-      font-size: var(--type-body);
-      letter-spacing: var(--type-tracking);
-    }`;
-    /* dressing anew costs the whole page's styles: not for the same values */
-    if (text === worn.textContent) return;
-    worn.textContent = text;
-    root.dataset.roles = String((changes += 1));
-  };
-  const undress = () => {
-    if (!worn.textContent) return;
-    worn.textContent = '';
-    root.dataset.roles = String((changes += 1));
-  };
+  const { wear, undress } = wornValues(theme);
 
   /* which values `clean` was read from: it is read again when the project's are, or the theme */
   let cleanOf: { values: Value[] | null; theme: string } = { values: null, theme: '' };
@@ -1068,7 +807,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     if (!ready()) undress();
     const of = ready() ? open()!.values : null;
     if (!of || of !== cleanOf.values || theme() !== cleanOf.theme) {
-      if (of) wear([]);
+      if (of) wear(of, []);
       clean = snapshot();
       cleanOf = { values: of, theme: theme() };
     }
@@ -1079,7 +818,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       return shown ? [[UI.cssVar(path), v]] : [];
     });
     if (!state.project) edits.forEach(([css, text]) => paint(css, text));
-    else if (ready()) wear(edits);
+    else if (ready()) wear(open()!.values, edits);
     try {
       localStorage.setItem(key(), JSON.stringify(overrides));
     } catch (e) {
@@ -1617,16 +1356,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       return;
     }
     /* the large view: its bar works, a press on its page belongs to the page */
-    if (t.closest<HTMLElement>('#big')) {
-      const sh = t.closest<HTMLElement>('[data-big-show]');
-      if (sh) {
-        big[sh.dataset.bigShow!] = sh.getAttribute('aria-pressed') === 'true';
-        return overlay();
-      }
-      const st = t.closest<HTMLElement>('[data-big-step]');
-      if (st) return stepBig(+st.dataset.bigStep!);
-      return;
-    }
+    if (t.closest<HTMLElement>('#big')) return large.press(t);
     const bg = t.closest<HTMLElement>('[data-big]');
     if (bg) return openBig(bg.dataset.big!);
     /* a press inside a sample belongs to the sample; the page only notes which cell it was in */
@@ -1779,8 +1509,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     } else if (g.id === 'views') setView(v);
     else if (g.id === 'themes') setTheme(v);
     else if (g.id === 'bigFrame') {
-      big.frame = v;
-      renderBig();
+      large.showFrame(v);
     } else if (g.id === 'pvZoom') {
       state.pvZoom = v;
       const it = state.sel ? UI.items.get(state.sel) : undefined,
@@ -1862,33 +1591,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   });
   on(document, 'keydown', (e) => {
     if (byId('dialogs').childElementCount) return; /* a dialog over the page has the keys */
-    const dlg = byId('big');
-    if (
-      dlg &&
-      dlg.open &&
-      !dlg.classList.contains('is-closing') &&
-      !e.defaultPrevented &&
-      !e.target.matches('input, textarea, select')
-    ) {
-      const k = e.key.toLowerCase();
-      if (k === 'arrowright' || k === 'arrowleft') {
-        e.preventDefault();
-        return stepBig(k === 'arrowright' ? 1 : -1);
-      }
-      if (k === 'g' || k === 's') {
-        const w = k === 'g' ? 'grid' : 'slots';
-        big[w] = !big[w];
-        const b = $(`#big [data-big-show="${w}"]`);
-        if (b) b.setAttribute('aria-pressed', String(big[w]));
-        return overlay();
-      }
-      if (k === 'f') {
-        const fr = Layout.templates[UI.items.get(big.id!)!.template]!.frames;
-        big.frame = fr[(fr.indexOf(big.frame as Frame) + 1) % fr.length]!;
-        return renderBig();
-      }
-      return;
-    }
+    if (large.isOpen(e)) return large.key(e);
     const typing = (e.target as El).matches('input, textarea, select, [contenteditable]');
     const q = byId('q');
     if (e.key === '/' && !typing) {
@@ -1908,19 +1611,9 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
 
   /* ---------- start ---------- */
 
-  buildChrome();
+  buildChrome({ app, rail, side, bar, insp }, state, allTokens.length);
   wireEdges();
-  on(byId('big'), 'close', () => {
-    big.id = null;
-    byId('big').innerHTML = '';
-    const p = new URLSearchParams(location.hash.slice(1));
-    p.delete('big');
-    history.replaceState(
-      null,
-      '',
-      location.pathname + location.search + (p.toString() ? '#' + p : ''),
-    );
-  });
+  large.wire();
   buildSheet();
   UI.init(app);
   Object.assign(base, snapshot());
