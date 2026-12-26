@@ -104,7 +104,7 @@ const scenes = {
   notes: ({ wrap }) => <Table headerRow={<><TableHead>도면</TableHead><TableHead plain>의견</TableHead><TableHead>마감</TableHead></>}>
     {[note, 'https://example.com/' + 'a'.repeat(300), '확인했습니다.', ''].map((say, i) => <TableRow key={i}><TableCell header>{'도면 ' + i}</TableCell>
       <TableCell wrap={wrap}>{say}</TableCell><TableCell>12.28</TableCell></TableRow>)}</Table>,
-  ends: ({ end }) => <GroupedList row="plain" groups={[{ id: 'a', title: '오늘', rows: ['1,240', '86', '12,000', '7'].map((value, i) =>
+  ends: ({ end, row }) => <GroupedList row={row} groups={[{ id: 'a', title: '오늘', rows: ['1,240', '86', '12,000', '7'].map((value, i) =>
     ({ id: String(i), title: '도면 ' + i, meta: '10:30', value, ...ends[end][i] })) }]} />,
   boxed: ({ ground }) => <>
     <Box heading="도면" ground={ground}><Table pin="first" headerRow={<TableHead>항목</TableHead>}><TableRow><TableCell>도면</TableCell></TableRow></Table></Box>
@@ -270,17 +270,24 @@ for (const plain of [false, true]) {
     pg.evaluate(
       `(() => { const l = at(document.querySelector('.ui-grouped-list')).right; return [...new Set([...document.querySelectorAll('.ui-grouped-list__${part}')].map((e) => Math.round(l - (${side === 'middle'} ? (at(e).left + at(e).right) / 2 : at(e).right))))]; })()`,
     ) as Promise<number[]>;
-  for (const end of ['dots', 'icons', 'buttons', 'menus', 'both']) {
-    await show('ends', { end });
-    const values = await ends('value');
-    const marks = await ends('trailing', 'middle');
-    await ok(
-      values.length === 1 && marks.length < 2,
-      `grouped list, ${how}: ${end} on some rows leave the values on one edge (${values}) and the marks on one (${marks})`,
-    );
+  for (const row of ['plain', 'button']) {
+    const list = `grouped list, ${how}, ${row} rows`;
+    for (const width of [1440, 390]) {
+      await pg.setViewportSize({ width, height: 800 });
+      for (const end of ['dots', 'icons', 'buttons', 'menus', 'both']) {
+        await show('ends', { end, row });
+        const values = await ends('value');
+        const marks = await ends('trailing', 'middle');
+        await ok(
+          values.length === 1 && marks.length < 2,
+          `${list}, ${width}: ${end} on some rows leave the values on one edge (${values}) and the marks on one (${marks})`,
+        );
+      }
+    }
+    await show('ends', { end: 'none', row });
+    await ok((await ends('value')).join() === '12', `${list}: nothing kept for none`);
   }
-  await show('ends', { end: 'none' });
-  await ok((await ends('value')).join() === '12', `grouped list, ${how}: nothing kept for none`);
+  await pg.setViewportSize({ width: 1440, height: 800 });
 
   /* the rows of a list with checks: what they stand on at rest, pointed at and pressed */
   const colour = `const probe = (at, role) => { const i = at.appendChild(document.createElement('i')); i.style.backgroundColor = 'var(--color-' + role + ')';

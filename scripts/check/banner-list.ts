@@ -104,6 +104,22 @@ function Checks() {
     groups={[{ id: 'g', title: '오늘', rows: [
       { id: 'a', title: '배치도', check: { label: '배치도 완료', waiting }, card: open ? <a href="#">열기</a> : null }, { id: 'b', title: '정면도' }] }]} />;
 }
+/* rows of other kinds among the pressed ones; what is pressed and dropped is kept in window.asked too */
+document.addEventListener('ui-files', (e) => asked.push(e.target.textContent[0] + ' ' + e.detail.files.map((f) => f.name)));
+document.addEventListener('click', (e) => e.target.closest('[target=_blank]') && e.preventDefault());
+const kinds = <GroupedList fold="false" scroll="page" onSelectedChange={(id) => asked.push(id)} onFiles={(id, files) => asked.push(id + ' ' + files.map((f) => f.name))}
+  groups={[{ id: 'g', title: '오늘', rows: [
+    { id: 'A', title: 'A', drop: true, action: <button id="more" onClick={() => asked.push('more')}>더</button> },
+    { id: 'B', title: 'B', href: '#b', newWindow: true }, { id: 'C', title: 'C', plain: true }, { id: 'D', title: 'D', drop: true }] }]} />;
+/* a file, or a text, dragged on what is named: whether the page takes the event, the rows that say so, what was dropped */
+window.drag = (type, css, to, text) => {
+  const dataTransfer = new DataTransfer();
+  if (text) dataTransfer.setData('text/plain', text);
+  else dataTransfer.items.add(new File(['x'], 'a.pdf'));
+  const e = new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer, relatedTarget: to && document.querySelector(to) });
+  document.querySelector(css).dispatchEvent(e);
+  return [e.defaultPrevented ? 'taken' : 'left', ...[...document.querySelectorAll('[data-drop=over]')].map((r) => 'over ' + r.textContent[0]), ...asked.splice(0)].join(', ');
+};
 const inside = <><p id="text">글</p><input aria-label="이름" /><button id="in">안</button></>;
 function Pop({ children = inside }) {
   const [open, setOpen] = useState(false);
@@ -117,7 +133,7 @@ const pressed = (html) => ({ popover: <>{html ? <PlainPop /> : <Pop />}<button i
   'popover, in a modal': <Modal open><Pop /></Modal>, 'color-picker, in a modal': <Modal open>{pick}</Modal> });
 const scenes = {
   one: view(<Note />), 'one pane': view(<Note />, 'one'), two: view(<><Note /><Note type="warn" /></>), words: view('알림'),
-  checks: <Checks />, own: list('own'), page: list('page'), more: list('own', 3),
+  checks: <Checks />, kinds, own: list('own'), page: list('page'), more: list('own', 3),
   timeline: <Timeline row="button" defaultSelected="1" items={['올림', '회의', '착수'].map((content) => ({ time: '12.10', content }))} />,
 };
 const openers = { popover: <Pop />, 'color-picker': pick, 'sort-control': <SortControl options={['이름', '날짜']} />,
@@ -400,6 +416,50 @@ for (const html of [false, true]) {
   else await pg.evaluate('wait()');
   await pg.locator('.ui-grouped-list__check').focus();
   await press('Space', '__check, true, card, asked ', 'a check that waits asks for nothing');
+
+  /* its rows of other kinds: a button beside a row, a row that leaves, one that is only read, one that takes files */
+  await show('kinds');
+  await pg.locator('.ui-grouped-list__row').first().focus();
+  const stops: string[] = [];
+  for (const key of ['', 'Tab', 'Tab', 'Tab']) {
+    if (key) await pg.keyboard.press(key);
+    await pg.keyboard.press('Enter');
+    stops.push(
+      await pg.evaluate<string>(
+        "[document.activeElement.textContent[0], ...asked.splice(0)].join(' asks ')",
+      ),
+    );
+  }
+  const want = html ? 'A, 더, B, D' : 'A asks A, 더 asks more, B, D asks D';
+  await ok(
+    stops.join(', ') === want,
+    `grouped-list, ${how}: a row and its button are two stops, one that leaves chooses nothing, one that is read is none (${stops.join(', ')})`,
+  );
+  const title = '.ui-grouped-list__item .ui-grouped-list__title';
+  const plainRow = 'div.ui-grouped-list__row';
+  for (const [what, args, says] of [
+    ['over a row that takes them, it says so', ['dragover', title], 'taken, over A'],
+    ['from its words to its button, still', ['dragleave', title, '#more'], 'left, over A'],
+    ['over its button too', ['dragover', '#more'], 'taken, over A'],
+    [
+      'on to another row, that one',
+      ['dragover', 'button.ui-grouped-list__row[data-drop]'],
+      'taken, over D',
+    ],
+    ['over one that takes none, refused', ['dragover', plainRow], 'taken'],
+    ['over the first again', ['dragover', title], 'taken, over A'],
+    ['out of the list, none', ['dragleave', title], 'left'],
+    ['dropped on its button, told with the row', ['drop', '#more'], 'taken, A a.pdf'],
+    [
+      'dropped on a row without one',
+      ['drop', 'button.ui-grouped-list__row[data-drop]'],
+      'taken, D a.pdf',
+    ],
+    ['a text is not for a row', ['dragover', title, '', 'x'], 'left'],
+  ] as const) {
+    const got = await pg.evaluate<string>(`drag(...${JSON.stringify(args)})`);
+    await ok(got === says, `grouped-list, ${how}, files: ${what} (${got})`);
+  }
 }
 
 /* popover, color-picker: as in Safari, a press gives a control no focus but takes it from where it was */

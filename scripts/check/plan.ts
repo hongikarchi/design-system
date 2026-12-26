@@ -196,11 +196,11 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     ['overlays: focus, top layer'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/((basics|content|date|feedback|form|layout|list-views|navigation|search|share)\.(css|ts)|(checkout|indicators|web-nav)\.css)|(beside-opener|days|press-focus|react|select|sticky-head|tabs-row|uncut-list)\.ts)$/,
+    /^src\/lib\/ui\/(topics\/((basics|content|date|feedback|form|layout|list-views|navigation|search|share)\.(css|ts)|(checkout|indicators|web-nav)\.css)|(beside-opener|days|dropped-files|press-focus|react|select|sticky-head|tabs-row|uncut-list)\.ts)$/,
     ['split view banners, grouped list by keys'],
   ],
   [
-    /^src\/lib\/ui\/(topics\/((basics|date|list-views|navigation)\.(css|ts)|(feedback|layout|login|menu-icons|web-nav)\.css)|(above-keyboard|beside-opener|days|dialog-tab|pinned-names|press-focus|react|refused-field|second-press|sticky-head|tabs-row)\.ts)$/,
+    /^src\/lib\/ui\/(topics\/((basics|date|list-views|navigation)\.(css|ts)|(feedback|layout|login|menu-icons|web-nav)\.css)|(above-keyboard|beside-opener|days|dialog-tab|dropped-files|pinned-names|press-focus|react|refused-field|second-press|sticky-head|tabs-row)\.ts)$/,
     ['tables and grouped lists on a dense screen'],
   ],
   [

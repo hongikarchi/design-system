@@ -1,6 +1,7 @@
-import { useId, useState, type HTMLAttributes, type ReactNode } from 'react';
+import { useId, useState, type DragEvent, type HTMLAttributes, type ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/list-views.css';
+import { filesOnRows } from '../../lib/ui/dropped-files';
 import { uiCountWords, cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { wireStickyHead } from '../../lib/ui/sticky-head';
 
@@ -29,11 +30,21 @@ export interface GroupedListRow {
   /** Where the row goes. In a `button` list the row is then a link (<a>) and not a button; in a `plain` list the
       title is the link. */
   href?: string;
-  /** In a `plain` list: what is pressed at the row's end, a button part of size `s` (an icon-only or a text ghost
-      `Button`, a `Kebab`, also as what opens a menu). One that is an icon alone may be on some rows only, one to a row:
+  /** With `href`: it opens in a new window. The row ends with an arrow and is read with 새 창에서 열림. The list stays as
+      it is, so the row does not become the current one and `onSelectedChange` is not called. */
+  newWindow?: boolean;
+  /** In a `button` list: a row that is only read, among those that are pressed. It has no ground under the pointer and
+      is no stop for Tab. With `href` its title is the link, as in a `plain` list. */
+  plain?: boolean;
+  /** What is pressed at the row's end, a button part of size `s` (an icon-only or a text ghost `Button`, a `Kebab`, also
+      as what opens a menu); name the row in its `aria-label`. In a `button` list it stands beside the row and not inside
+      it, a press area and a stop for Tab of its own. One that is an icon alone may be on some rows only, one to a row:
       the others keep its room, so the values line up. A button of words is as wide as its words: with values, end every
       row with the same one. */
   action?: ReactNode;
+  /** Files can be dropped on the row: it says so while they are over it, and a drop calls the list's `onFiles`. Offer
+      the same by a press as well (in `action`): not every hand can drag, and a phone has nothing to drag from. */
+  drop?: boolean;
   /** A mark that is not pressed, last in the row (a `Badge` dot for something new, an icon). Give it words for a screen
       reader: hidden ones (`ui-vh`) beside it, inside the same node. It may be on some rows only: the others keep its
       room (that of a dot or an icon), so the values line up. */
@@ -87,12 +98,17 @@ export interface GroupedListProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   /** What a heading can do (a group's own `expanded` is its state). `true`: each heading is a button that closes and
       opens its group. `false`: a plain heading; every group stays open. */
   fold?: 'true' | 'false';
-  /** Whether a heading has the number of its rows at its end. `false` where the number already stands elsewhere (on a
-      filter, a tab) or says nothing. */
-  count?: 'true' | 'false';
+  /** Whether a heading has the number of its rows at its end, or `beside` its title. `false` where the number already
+      stands elsewhere (on a filter, a tab) or says nothing. */
+  count?: 'true' | 'false' | 'beside';
+  /** The heading level of the groups' titles, one below the heading the list stands under. */
+  headingLevel?: 2 | 3 | 4;
   /** `one`: the meta beside the title. `two`: the meta under the title, in the text face, up to two lines, so a long
-      meta is not cut at once and never narrows the title (the title itself stays one line). */
+      meta is not cut at once and never narrows the title (the title itself stays one line, see `titleLines`). */
   lines?: 'one' | 'two';
+  /** `two`: a title that is too long goes on in a second line and is cut only there, and on a phone every row is 3.5rem
+      high, so a row with one line and a row with two stand alike. */
+  titleLines?: 'one' | 'two';
   /** Whether the groups have notes, written as data-has-note, for pictures (no rule reads it). It is worked out from
       the groups' `note`; a value given here only changes the attribute. */
   hasNote?: 'false' | 'true';
@@ -135,6 +151,8 @@ export interface GroupedListProps extends Omit<HTMLAttributes<HTMLDivElement>, '
       leaves the list, the caller moves the focus, to the check of the next row or to the list: the pressed check is gone
       with its row, and the focus would fall to the top of the page. */
   onCheck?: (id: string, done: boolean) => void;
+  /** Called with the id of the row (`drop`) and the files that were dropped on it, folders left out. */
+  onFiles?: (id: string, files: File[]) => void;
 }
 
 export function GroupedList({
@@ -142,7 +160,9 @@ export function GroupedList({
   row = 'button',
   fold = 'true',
   count = 'true',
+  headingLevel = 3,
   lines = 'one',
+  titleLines = 'one',
   hasNote,
   hasValue,
   hasTrailing,
@@ -156,6 +176,9 @@ export function GroupedList({
   defaultSelected,
   onSelectedChange,
   onCheck,
+  onFiles,
+  onDragOver,
+  onDragLeave,
   className,
   ...rest
 }: GroupedListProps) {
@@ -175,8 +198,8 @@ export function GroupedList({
     if (selected === undefined) setOwn(id);
     onSelectedChange?.(id);
   };
-  const some = (key: 'check' | 'date' | 'card') =>
-    groups.some((g) => g.rows.some((r) => (key === 'check' ? r.check : hasIt(r[key]))));
+  const some = (has: (r: GroupedListRow) => unknown) => groups.some((g) => g.rows.some(has));
+  const Heading = `h${headingLevel}` as const;
   const isEmpty = (g: GroupedListGroup) => g.rows.length === 0 && hasIt(g.empty);
   return (
     <div
@@ -196,18 +219,46 @@ export function GroupedList({
         gap,
         scroll,
       })}
-      {...only('data-has-check', some('check'))}
-      {...only('data-has-date', some('date'))}
-      {...only('data-has-card', some('card'))}
+      {...only(
+        'data-has-check',
+        some((r) => r.check),
+      )}
+      {...only(
+        'data-has-date',
+        some((r) => hasIt(r.date)),
+      )}
+      {...only(
+        'data-has-card',
+        some((r) => hasIt(r.card)),
+      )}
+      {...only('data-has-action', row !== 'plain' && some((r) => hasIt(r.action)))}
+      {...only(
+        'data-has-new-window',
+        some((r) => r.newWindow),
+      )}
+      {...only('data-has-plain', row !== 'plain' && some((r) => r.plain))}
+      {...only(
+        'data-has-drop',
+        some((r) => r.drop),
+      )}
+      {...(titleLines === 'two' && { 'data-title-lines': 'two' })}
       tabIndex={scroll === 'own' ? 0 : undefined}
       role="region"
+      onDragOver={(e: DragEvent<HTMLDivElement>) => {
+        onDragOver?.(e);
+        filesOnRows(e.nativeEvent, e.currentTarget);
+      }}
+      onDragLeave={(e: DragEvent<HTMLDivElement>) => {
+        onDragLeave?.(e);
+        filesOnRows(e.nativeEvent, e.currentTarget);
+      }}
       {...rest}
     >
       {groups.map((g) => {
         const folds = fold !== 'false';
         const open = !folds || !closed.has(g.id);
         // shown as digits, read with its unit: a heading is not read as a bare number
-        const countEl = count === 'true' && (
+        const countEl = count !== 'false' && (
           <span className="ui-grouped-list__count">
             {uiCountWords(g.count ?? g.rows.length, countLabel)}
           </span>
@@ -215,7 +266,7 @@ export function GroupedList({
         const noteId = g.note != null ? `${base}-${g.id}-note` : undefined;
         return (
           <section key={g.id} className="ui-grouped-list__group" {...dataOf(g)}>
-            <h3 ref={header === 'sticky' ? wireStickyHead : undefined}>
+            <Heading ref={header === 'sticky' ? wireStickyHead : undefined}>
               {folds ? (
                 <button
                   type="button"
@@ -233,7 +284,7 @@ export function GroupedList({
                   {countEl}
                 </span>
               )}
-            </h3>
+            </Heading>
             {g.note != null && (
               <p className="ui-grouped-list__note" id={noteId}>
                 {g.note}
@@ -242,10 +293,16 @@ export function GroupedList({
             <div className="ui-grouped-list__rows" hidden={!open}>
               {isEmpty(g) && <p className="ui-grouped-list__empty">{g.empty}</p>}
               {g.rows.map((r) => {
-                const { id, title, icon, meta, value, href, action, trailing } = r;
-                const { check, date, card, ...more } = r;
+                const { id, title, icon, meta, value, href, trailing } = r;
+                const { check, date, card, newWindow, drop, ...more } = r;
                 // only the row's data-* go on it; any other key of a loosely typed row is left
                 const data = dataOf(more);
+                const still = row === 'plain' || r.plain;
+                const away = href !== undefined && newWindow;
+                const link = away ? { href, target: '_blank', rel: 'noopener' } : { href };
+                const action = r.action != null && (
+                  <span className="ui-grouped-list__action">{r.action}</span>
+                );
                 const at = id === current ? { 'aria-current': true } : {};
                 const held = hasIt(card);
                 const cardId = `${base}-${id}-card`;
@@ -262,11 +319,12 @@ export function GroupedList({
                       <span className="ui-grouped-list__value ui-tabular">{value}</span>
                     )}
                     {hasIt(date) && <span className="ui-grouped-list__date">{date}</span>}
-                    {row === 'plain' && action != null && (
-                      <span className="ui-grouped-list__action">{action}</span>
-                    )}
-                    {hasIt(trailing) && (
-                      <span className="ui-grouped-list__trailing">{trailing}</span>
+                    {row === 'plain' && action}
+                    {(hasIt(trailing) || away) && (
+                      <span className="ui-grouped-list__trailing">
+                        {trailing}
+                        {away && uiIcon('arrow-up-right')}
+                      </span>
                     )}
                   </>
                 );
@@ -283,56 +341,75 @@ export function GroupedList({
                       {metaEl}
                     </>
                   );
-                const titleEl = <span className="ui-grouped-list__title">{title}</span>;
-                const drawn =
-                  row === 'plain' ? (
-                    <div key={id} className="ui-grouped-list__row" {...data} {...at}>
-                      {icon}
-                      {text(
-                        href !== undefined ? (
-                          <a className="ui-grouped-list__title" href={href}>
-                            {title}
-                          </a>
-                        ) : (
-                          titleEl
-                        ),
-                      )}
-                      {ends}
-                    </div>
-                  ) : href !== undefined ? (
-                    <a
-                      key={id}
-                      className="ui-grouped-list__row"
-                      href={href}
-                      {...data}
-                      {...at}
-                      {...opens}
-                      onClick={() => pick(id)}
-                    >
-                      {icon}
-                      {text(titleEl)}
-                      {ends}
-                    </a>
-                  ) : (
-                    <button
-                      key={id}
-                      type="button"
-                      className="ui-grouped-list__row"
-                      {...data}
-                      {...at}
-                      {...opens}
-                      onClick={() => pick(id)}
-                    >
-                      {icon}
-                      {text(titleEl)}
-                      {ends}
-                    </button>
-                  );
+                const words = (
+                  <>
+                    {title}
+                    {away && <span className="ui-vh"> 새 창에서 열림</span>}
+                  </>
+                );
+                const titleEl = <span className="ui-grouped-list__title">{words}</span>;
                 // wrapped as long as the row can open, so it is the same element open and closed: the focus stays
-                return check || card !== undefined ? (
-                  <div key={id} className="ui-grouped-list__item">
+                const wrapped = check || card !== undefined || (row !== 'plain' && action);
+                // files go to the row and to all that stands with it
+                const takes = drop && {
+                  'data-drop': 'true',
+                  onDrop: (e: DragEvent<HTMLElement>) => {
+                    const list = e.currentTarget.closest('.ui-grouped-list')!;
+                    const got = filesOnRows(e.nativeEvent, list);
+                    if (got) onFiles?.(id, got.files);
+                  },
+                };
+                const root = wrapped ? {} : takes;
+                const drawn = still ? (
+                  <div key={id} className="ui-grouped-list__row" {...data} {...at} {...root}>
+                    {icon}
+                    {text(
+                      href !== undefined ? (
+                        <a className="ui-grouped-list__title" {...link}>
+                          {words}
+                        </a>
+                      ) : (
+                        titleEl
+                      ),
+                    )}
+                    {ends}
+                  </div>
+                ) : href !== undefined ? (
+                  <a
+                    key={id}
+                    className="ui-grouped-list__row"
+                    {...link}
+                    {...data}
+                    {...at}
+                    {...opens}
+                    {...root}
+                    onClick={away ? undefined : () => pick(id)}
+                  >
+                    {icon}
+                    {text(titleEl)}
+                    {ends}
+                  </a>
+                ) : (
+                  <button
+                    key={id}
+                    type="button"
+                    className="ui-grouped-list__row"
+                    {...data}
+                    {...at}
+                    {...opens}
+                    {...root}
+                    onClick={() => pick(id)}
+                  >
+                    {icon}
+                    {text(titleEl)}
+                    {ends}
+                  </button>
+                );
+                return wrapped ? (
+                  <div key={id} className="ui-grouped-list__item" {...takes}>
                     {check && groupedListCheck(id, check, onCheck)}
                     {drawn}
+                    {row !== 'plain' && action}
                     {held && (
                       <div className="ui-grouped-list__card" id={cardId}>
                         {card}

@@ -230,6 +230,16 @@ const MEASURE = `(w) => {
       box.innerHTML = lists.render({ ...UI.defaults(lists), scroll: 'page', header: 'plain', fold: 'false', ground, lines, 'has-check': 'true', 'has-date': 'true', 'has-card': 'true' });
       host.append(box);
     }
+  // rows pressed as a whole with a button beside each: both a finger high and wide, over one another too
+  for (const ground of ['quiet', 'recessed'])
+    for (const [lines, title] of [['one', 'one'], ['one', 'two'], ['two', 'two']]) {
+      const box = document.createElement('section');
+      box.dataset.id = 'grouped-list';
+      box.dataset.extra = 'a button beside each row, ' + ground + ', lines ' + lines + ', title lines ' + title;
+      box.style.cssText = 'display:block;padding:1rem';
+      box.innerHTML = lists.render({ ...UI.defaults(lists), scroll: 'page', header: 'plain', fold: 'false', ground, lines, 'title-lines': title, 'has-action': 'true', 'has-new-window': 'true', 'has-check': String(title === 'one') });
+      host.append(box);
+    }
   // a tab row in the places that clip it: it is as high as a finger itself
   const tabs = [...UI.items.values()].find((it) => it.id === 'top-tabs');
   for (const place of ['sticky', 'bar']) {

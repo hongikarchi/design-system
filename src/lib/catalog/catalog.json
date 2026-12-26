@@ -10872,7 +10872,8 @@
               ],
               "Count": [
                 "True",
-                "False"
+                "False",
+                "Beside"
               ],
               "Lines": [
                 "One",
@@ -10918,6 +10919,26 @@
               "Has card": [
                 "False",
                 "True"
+              ],
+              "Title lines": [
+                "One",
+                "Two"
+              ],
+              "Has action": [
+                "False",
+                "True"
+              ],
+              "Has new window": [
+                "False",
+                "True"
+              ],
+              "Has plain": [
+                "False",
+                "True"
+              ],
+              "Has drop": [
+                "False",
+                "True"
               ]
             }
           },
@@ -10938,7 +10959,8 @@
               ],
               "data-count": [
                 "true",
-                "false"
+                "false",
+                "beside"
               ],
               "data-lines": [
                 "one",
@@ -10984,6 +11006,26 @@
               "data-has-card": [
                 "false",
                 "true"
+              ],
+              "data-title-lines": [
+                "one",
+                "two"
+              ],
+              "data-has-action": [
+                "false",
+                "true"
+              ],
+              "data-has-new-window": [
+                "false",
+                "true"
+              ],
+              "data-has-plain": [
+                "false",
+                "true"
+              ],
+              "data-has-drop": [
+                "false",
+                "true"
               ]
             }
           },
@@ -11002,7 +11044,12 @@
             "scroll": "own",
             "has-check": "false",
             "has-date": "false",
-            "has-card": "false"
+            "has-card": "false",
+            "title-lines": "one",
+            "has-action": "false",
+            "has-new-window": "false",
+            "has-plain": "false",
+            "has-drop": "false"
           },
           "parts": {
             "묶음 머리": "section-header",
@@ -11035,6 +11082,8 @@
             "color/ink-3",
             "color/line",
             "color/line-control",
+            "color/accent",
+            "color/accent-subtle",
             "type/body",
             "type/small",
             "space/1",
@@ -11049,6 +11098,7 @@
             "radius/m",
             "radius/pill",
             "line/hair",
+            "line/strong",
             "motion/fast",
             "screen/pad",
             "screen/pad-top"
