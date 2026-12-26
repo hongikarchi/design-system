@@ -249,6 +249,29 @@ mod tests {
     }
 
     #[test]
+    fn a_json_file_that_does_not_parse_is_told_with_its_line() {
+        let long = format!(
+            "{{\n{}  \"position 9\": }},\n  \"b\": 1\n}}\n",
+            "  \"a\": 1,\n".repeat(500)
+        );
+        for (text, line) in [
+            ("{\n  \"a\": x,\n  \"b\": 1\n}\n", 2),
+            (&*long, 502),
+            ("{\n  \"a\": [1,\n  ],\n  \"b\": 1\n}\n", 3),
+            ("{\n  \"a\": 1,\n}\n\n", 3),
+            ("{\n  \"a\": trux\n}\n", 2),
+            ("{\n  \"a\": \"b\n\",\n  \"c\": 1\n}\n", 2),
+            ("{\n}\n{\n}\n", 3),
+            // an end too early: the empty line behind a line end is counted
+            ("{\n  \"a\": {\n    \"b\": 1\n  }", 4),
+            ("{\n  \"a\": 1\n", 3),
+        ] {
+            let at = json::parse(text).unwrap_err();
+            assert_eq!(line_of(text, at), line, "{text}");
+        }
+    }
+
+    #[test]
     fn what_is_done_at_once_comes_in_order() {
         let all: Vec<usize> = (0..1000).collect();
         assert_eq!(

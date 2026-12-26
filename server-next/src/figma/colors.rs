@@ -150,3 +150,33 @@ fn ok(name: &str, inside: &str) -> Option<Color> {
         },
     ])
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_colour_is_the_one_a_browser_shows() {
+        for (css, hex) in [
+            ("#FFF", Some("#ffffff")),
+            ("rebeccapurple", Some("#663399")),
+            ("transparent", Some("#00000000")),
+            ("hsl(120deg 100% 25%)", Some("#008000")),
+            // as Edge 159 gives them, rounded
+            ("oklch(62.8% 0.2577 29.23)", Some("#ff0000")),
+            ("oklab(100% 0 0 / 0.5)", Some("#ffffff80")),
+            ("color-mix(in srgb, red, blue)", Some("#800080")),
+            ("color-mix(in srgb, #ff0000 25%, #0000ff)", Some("#4000bf")),
+            (
+                "color-mix(in srgb, rgb(255 0 0 / 50%) 50%, #0000ff)",
+                Some("#5500aabf"),
+            ),
+            ("color-mix(in srgb, #fff 20%, #fff 20%)", Some("#ffffff66")),
+            ("color-mix(in oklch, red, blue)", None),
+            ("16px", None),
+            ("none", None),
+        ] {
+            assert_eq!(hex_of(css).as_deref(), hex, "{css}");
+        }
+    }
+}

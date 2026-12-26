@@ -331,3 +331,83 @@ impl Reader<'_> {
         });
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn declarations(text: &str) -> Vec<Declaration> {
+        read_css(text, "a.css").unwrap().declarations
+    }
+
+    #[test]
+    fn a_value_is_told_without_the_comments_and_line_ends_around_it() {
+        let found = declarations(
+            "\u{feff}:root {\r\n  /* a; b } */\r\n  --a: /* x */ 1px /* y */ ; --b:2px\r\n}\r\n.x{color:red}",
+        );
+        let found = found.iter().map(|one| (&*one.name, &*one.value, one.line));
+        assert!(found.eq([("--a", "1px", 3), ("--b", "2px", 3)]));
+    }
+
+    #[test]
+    fn strings_addresses_and_brackets_hide_what_would_end_a_value() {
+        let found = declarations(
+            r#":root { --f: 'a;b}', "c\"d"; --u: url(data:x;y/*z); --j: { a: b; }; --e: ; --l: a,
+                b; }"#,
+        );
+        let found = found.iter().map(|one| &*one.value);
+        assert!(found.eq([
+            r#"'a;b}', "c\"d""#,
+            "url(data:x;y/*z)",
+            "{ a: b; }",
+            "",
+            "a, b"
+        ]));
+    }
+
+    #[test]
+    fn the_root_is_told_from_themes_and_conditions() {
+        let found = declarations(
+            ":root, :host { --a: 1 }
+            @layer base { :root { --a: 2 } }
+            @media (min-width: 600px) { :root { --a: 3 } }
+            :root[data-theme='dark'] .page { --a: 4 }",
+        );
+        let found = found
+            .iter()
+            .map(|one| (&*one.value, one.is_root, &*one.selector));
+        assert!(found.eq([
+            ("1", true, ":root, :host"),
+            ("2", true, ":root"),
+            ("3", false, "@media (min-width: 600px) :root"),
+            ("4", false, ":root[data-theme='dark'] .page"),
+        ]));
+    }
+
+    #[test]
+    fn the_imports_are_listed_whatever_their_form() {
+        let text = "@import './a.css';\n@import url(\"b.css\") screen;\n@import url(c.css);";
+        let found = read_css(text, "x.css").unwrap().imports;
+        let found = found.iter().map(|one| (&*one.path, one.line));
+        assert!(found.eq([("./a.css", 1), ("b.css", 2), ("c.css", 3)]));
+    }
+
+    #[test]
+    fn what_cannot_be_read_is_told_with_its_line() {
+        for (text, line) in [
+            (":root {\n --a: 1px;\n", 1),
+            (":root {}\n}", 2),
+            (":root {\n --a: \"x;\n}", 2),
+            ("/* never\nclosed", 1),
+            (":root {\n --a: calc(1px;\n}", 2),
+        ] {
+            let error = read_css(text, "a.css").err().unwrap();
+            assert_eq!(error.code, "unreadable_file", "{text}");
+            assert!(
+                error.message.starts_with(&format!("a.css:{line} ")),
+                "{}",
+                error.message
+            );
+        }
+    }
+}
