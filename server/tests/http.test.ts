@@ -91,6 +91,19 @@ test('an agent finds a tool per operation, marked as it reads or writes, and cal
   expect(JSON.stringify(refused.content)).toContain('project_not_found');
 });
 
+test("agents' first calls are answered, two at the same time and right after the start", async () => {
+  const { port, id } = await setUp();
+  const call = (name: string) => {
+    const params = { name, arguments: name === 'list_projects' ? {} : { project: id } };
+    const accept = { accept: 'application/json, text/event-stream' };
+    const body = { jsonrpc: '2.0', id: 1, method: 'tools/call', params };
+    return ask(port, MCP_PATH, accept, JSON.stringify(body));
+  };
+  const [projects, parts] = await Promise.all([call('list_projects'), call('list_parts')]);
+  expect(projects).toMatchObject({ status: 200, body: expect.stringContaining(id) });
+  expect(parts).toMatchObject({ status: 200, body: expect.stringContaining('components/button') });
+});
+
 test('a taken port is told, not shared', async () => {
   const { port } = await setUp();
   await expect(startServer(makeProgram().program, port)).rejects.toMatchObject({
