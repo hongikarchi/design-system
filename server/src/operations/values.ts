@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import { ApiError, groups, type Note, type ValueChange } from '../../../contracts/operations.ts';
 import { refuse } from '../errors.ts';
 import { readCss } from '../project/css.ts';
@@ -52,11 +52,21 @@ const withTexts = (files: ValueFile[], texts: Map<string, string>): ValueFile[] 
   });
 
 /** The changes of the value files and of the mirror. The mirror holds what a value comes to at the root. */
-function plan(layout: ProjectLayout, texts: Map<string, string>, mirrored: MirrorChange[]): Plan {
-  const changes: Change[] = [...texts].map(([path, after]) => ({ path, after }));
+function plan(
+  layout: ProjectLayout,
+  files: ValueFile[],
+  texts: Map<string, string>,
+  mirrored: MirrorChange[],
+): Plan {
+  const changes: Change[] = [...texts].map(([path, after]) => ({
+    path,
+    after,
+    read: files.find((one) => one.file === path)!.text,
+  }));
   const mirror = readText(layout.root, WEB_MIRROR);
   const next = mirror === null ? null : changeMirror(mirror, mirrored);
-  if (next && next.text !== mirror) changes.push({ path: WEB_MIRROR, after: next.text });
+  if (next && next.text !== mirror)
+    changes.push({ path: WEB_MIRROR, after: next.text, read: mirror });
   const left = next?.left ?? [];
   const notes: Note[] = left.length
     ? [
@@ -106,7 +116,7 @@ export const createValue = defineWrite({
     checkReferences(after, made);
     checkGroup(made.name, input.group, input.value, made.resolved!);
     checkForm(made.name, made.group, input.value, made.resolved!, null);
-    return plan(layout, texts, [{ name: made.name, resolved: made.resolved, add: true }]);
+    return plan(layout, files, texts, [{ name: made.name, resolved: made.resolved, add: true }]);
   },
 });
 
@@ -194,7 +204,7 @@ export const updateValue = defineWrite({
       .filter((one) => one.resolved !== before.find((old) => old.name === one.name)!.resolved)
       .map(({ name, resolved }) => ({ name, resolved, add: names.includes(name) }));
     return {
-      ...plan(layout, texts, mirrored),
+      ...plan(layout, files, texts, mirrored),
       also: {
         values: also,
         parts: parts.filter((part) => part.values.some((v) => touched.has(v))).map((p) => p.id),
@@ -233,6 +243,6 @@ export const deleteValue = defineWrite({
           ),
         ]),
     );
-    return plan(layout, texts, [{ name: input.name, resolved: null }]);
+    return plan(layout, files, texts, [{ name: input.name, resolved: null }]);
   },
 });

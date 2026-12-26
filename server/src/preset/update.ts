@@ -1,10 +1,18 @@
 import path from 'node:path';
 import type { MapEntries, Note } from '../../../contracts/operations.ts';
 import { refuse } from '../errors.ts';
-import { contentOf } from '../project/contents.ts';
+import { contentOf, readAhead } from '../project/contents.ts';
 import { readCss, withoutComments } from '../project/css.ts';
 import { applyEdits, removal, type Edit } from '../project/edit-css.ts';
-import { filesUnder, isUnder, READ, readBytes, readText, textOf } from '../project/files.ts';
+import {
+  filesUnder,
+  isUnder,
+  READ,
+  readBytes,
+  readMany,
+  readText,
+  textOf,
+} from '../project/files.ts';
 import { projectFiles, uncommitted } from '../project/git.ts';
 import { readImports } from '../project/imports.ts';
 import {
@@ -75,6 +83,10 @@ export async function isBehind(root: string, preset: OpenPreset): Promise<boolea
   const record = readRecord(root);
   if (!record) return false;
   const now = new Map(preset.files.map((file) => [file.from, file]));
+  await Promise.all([
+    readAhead(root, Object.keys(record.files)),
+    readAhead(preset.layout.root, [...now.keys()]),
+  ]);
   // a value file left whole by an update that could not read what the preset held (0.1.0 to 0.2.1, installed on Windows):
   // where only its values were changed, the newer version goes in around them
   for (const [to, one] of Object.entries(record.files)) {
@@ -139,6 +151,8 @@ export async function planUpdate(
 ): Promise<Plan> {
   needDesignSystem(project);
   const { root } = project;
+  const recordRead = readBytes(root, RECORD_FILE);
+  const mapRead = readBytes(root, MAP_FILE);
   const record = readRecord(root);
   if (!record)
     throw refuse(
@@ -147,10 +161,22 @@ export async function planUpdate(
     );
   await needHistory(preset.folder);
   const from = preset.layout.root;
-  const now = new Map(preset.files.map((file) => [file.from, readBytes(from, file.from)!]));
   const recorded = Object.entries(record.files);
+  const [now, onDisk, present] = await Promise.all([
+    readMany(
+      from,
+      preset.files.map((file) => file.from),
+    ) as Promise<Map<string, Buffer>>,
+    // what the change may replace or take out is read from the disk itself
+    readMany(root, [...recorded.map(([to]) => to), ...preset.files.map((file) => file.to)]),
+    projectFiles(root),
+  ]);
+  await readAhead(
+    root,
+    present.filter((file) => READ.test(file)),
+  );
   const byOrigin = new Map(recorded.map(([to, file]) => [file.from, { to, ...file }]));
-  const there = (file: string): Buffer | null => readBytes(root, file);
+  const there = (file: string): Buffer | null => onDisk.get(file) ?? contentOf(root, file);
   const isThere = new Set(recorded.map(([to]) => to).filter((to) => there(to)));
   const unchanged = (to: string, file: RecordedFile): boolean => sha(there(to)!) === file.sha256;
   const commitOf = (file: RecordedFile): string => file.commit ?? record.source.commit;
@@ -270,7 +296,6 @@ export async function planUpdate(
     ([to]) => isThere.has(to) && !lands.has(to) && places.some((place) => isUnder(to, place)),
   );
   const going = new Set(gone.filter(([to, file]) => unchanged(to, file)).map(([to]) => to));
-  const present = await projectFiles(root);
   const own = present.filter(
     (file) => READ.test(file) && !changes.has(file) && !going.has(file) && there(file),
   );
@@ -624,8 +649,16 @@ export async function planUpdate(
       if (text !== jsonText(ownMap)) real.push({ path: MAP_FILE, after: text });
     }
   }
+  /** What the files held when the change was worked out from them. */
+  const read = new Map<string, Change['read']>([
+    ...texts,
+    [WEB_MIRROR, mirror],
+    ...onDisk,
+    [RECORD_FILE, recordRead],
+    [MAP_FILE, mapRead],
+  ]);
   return {
-    changes: real,
+    changes: real.map((change) => ({ ...change, read: read.get(change.path) })),
     places,
     notes,
     kept,

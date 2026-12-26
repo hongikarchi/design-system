@@ -1,7 +1,6 @@
 import fs from 'node:fs';
-import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { textOf } from './files.ts';
+import { readInTurn, textOf } from './files.ts';
 import { stampOf } from './listing.ts';
 
 /* What the files of the projects hold, read once and kept as long as the file on disk is the same: its time, its size
@@ -84,18 +83,15 @@ const reading = new Map<string, { stamp: string; done: Promise<void> }>();
     A file another call is reading already is waited for. One that is gone or cannot be read is passed over; who asks
     for it later is told. */
 export async function readAhead(root: string, files: string[]): Promise<void> {
-  const waiting = files
-    .map((file) => path.join(root, file))
-    .map((at) => ({ at, stamp: stampOf(at) }))
-    .filter(({ at, stamp }) => stamp && kept.get(at)?.stamp !== stamp);
   const read = async (at: string, stamp: string): Promise<void> => {
-    const bytes = await readFile(at).catch(() => null);
+    const bytes = await readInTurn(at).catch(() => null);
     if (bytes && kept.get(at)?.stamp !== stamp) keep(at, stamp, bytes);
   };
-  const reader = async (): Promise<void> => {
-    for (let next = waiting.pop(); next; next = waiting.pop()) {
-      const { at, stamp } = next;
-      if (kept.get(at)?.stamp === stamp) continue;
+  await Promise.all(
+    files.map(async (file) => {
+      const at = path.join(root, file);
+      const stamp = stampOf(at);
+      if (!stamp || kept.get(at)?.stamp === stamp) return;
       let one = reading.get(at);
       if (one?.stamp !== stamp) {
         one = { stamp, done: read(at, stamp) };
@@ -103,7 +99,6 @@ export async function readAhead(root: string, files: string[]): Promise<void> {
       }
       await one.done;
       if (reading.get(at) === one) reading.delete(at);
-    }
-  };
-  await Promise.all(Array.from({ length: 16 }, reader));
+    }),
+  );
 }

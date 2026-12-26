@@ -13,7 +13,11 @@ const OVERLAYS = 'overlays: focus, top layer';
 const BANNERS = 'split view banners, grouped list by keys';
 const DENSE = 'tables and grouped lists on a dense screen';
 const LISTS = 'open lists over a phone keyboard';
-const SERVER = ['a real folder through the server', 'values from code keep the look'];
+const SERVER = [
+  'a real folder through the server',
+  'values from code keep the look',
+  'every answer of the server, both ways in',
+];
 const tracked = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0');
 const runs = (...files: string[]) => [...choose(files, all).keys()];
 

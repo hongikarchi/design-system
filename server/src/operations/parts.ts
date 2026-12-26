@@ -1,6 +1,7 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import type { Note } from '../../../contracts/operations.ts';
 import { refuse } from '../errors.ts';
+import { readBytes } from '../project/files.ts';
 import { projectFiles } from '../project/git.ts';
 import { MAP_FILE, needDesignSystem, RECORD_FILE } from '../project/layout.ts';
 import { readParts } from '../project/parts.ts';
@@ -36,11 +37,12 @@ export const deletePart = defineWrite({
     if (part.used_by.length)
       throw refuse('in_use', `${input.part} is used by: ${part.used_by.join(', ')}.`, part.used_by);
     const changes: Change[] = part.files.map((path) => ({ path, after: null }));
+    const [recordRead, mapRead] = [RECORD_FILE, MAP_FILE].map((file) => readBytes(open.root, file));
     const record = recordWithout(open.root, part.files, part.path);
-    if (record !== null) changes.push({ path: RECORD_FILE, after: record });
+    if (record !== null) changes.push({ path: RECORD_FILE, after: record, read: recordRead });
     const left = parts.filter((one) => one !== part).flatMap((one) => one.files);
     const map = mapWithout(open.root, part.files, left);
-    if (map !== null) changes.push({ path: MAP_FILE, after: map });
+    if (map !== null) changes.push({ path: MAP_FILE, after: map, read: mapRead });
     const known = new Set(await projectFiles(open.root));
     const unknown = part.files.filter((file) => !known.has(file));
     const notes: Note[] = unknown.length

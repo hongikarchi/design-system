@@ -87,6 +87,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add(null, 'open project presses', [...NODE, `${CHECK}/program-drive.ts`]);
   add(null, 'a real folder through the server', [...NODE, `${CHECK}/server-drive.ts`]);
   add(null, 'values from code keep the look', [...NODE, `${CHECK}/from-code-look.ts`]);
+  add(null, 'every answer of the server, both ways in', [...NODE, `${CHECK}/server-answers.ts`]);
   add('ui', 'app frame sticky header 1440, 390', [...NODE, `${CHECK}/frame-sticky.ts`]);
   add('ui', 'single-column frame fits the window 1440, 390', [
     ...NODE,
@@ -269,6 +270,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     /^(contracts|server|src\/lib\/program)\/|^scripts\/program-server\.ts$/,
     ['a real folder through the server', 'values from code keep the look'],
   ],
+  [/^(contracts|server)\//, ['every answer of the server, both ways in']],
 ];
 
 /** The checks whose page is read: each is asked for by the components and stylesheets its page names, and by all that
