@@ -169,7 +169,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     /^scripts\/check\/(deck-shot|draw-shot|installed-preset|mac-update|mail-words|packed-files|packed-program|tpl-sheet|windows-update)\.ts$/,
     'none',
   ],
-  [/^src\/lib\/catalog\/(cad|markup|plan|plan-drafts)\.json$/, 'none'],
+  [/^src\/lib\/catalog\/(cad|markup)\.json$/, 'none'],
 
   // the UI system: a topic's stylesheet and samples, and the code several parts share
   [/^src\/lib\/ui\/topics\/index\.ts$/, 'all'],
