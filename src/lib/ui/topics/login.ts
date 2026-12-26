@@ -642,7 +642,7 @@ export const login: Topic = {
         '보기 한 번으로 두 줄을 열 때는 화면이 두 줄의 값을 함께 준다. 보기는 첫 줄에만 두어도 된다.',
         '열지 못했으면 까닭을 그 줄 아래에 적고, 지금 할 수 없으면 버튼을 흐리게 둔다.',
         '이름이 같은 줄이 한 화면에 둘이면 읽어 주는 이름을 다르게 준다(React는 label, HTML은 버튼 안의 ui-vh 글): 관리자 비밀번호 보기, 손님 비밀번호 보기.',
-        '화면이 세는 남은 시간이나 열기 전에 적어 넣는 칸은 줄 아래에 둔다(React는 below, HTML은 ui-masked-value__below). 그 자리는 바뀌어도 소리 내어 읽히지 않으니 aria-live를 붙이지 않는다. 칸에는 제 이름을 준다.',
+        '화면이 세는 남은 시간이나 열기 전에 적어 넣는 칸은 줄 아래에 둔다(React는 below, HTML은 ui-masked-value__below). 그 자리는 바뀌어도 소리 내어 읽히지 않으니 aria-live를 붙이지 않는다. 칸에는 제 이름을 준다. 가려진 값을 그 안에 또 넣지 않는다: 안쪽 줄은 듣지 않는다.',
         '화면이 열고 가리면 복사도 화면이 한다. navigator.clipboard.writeText로 바로 쓰고, 거절되면 복사하지 못했다고 적는다. 숨은 입력 칸을 거치는 copyText는 쓰지 않는다.',
         '한 줄이 다른 대상의 값으로 바뀌는 화면에서는 누구의 값인지 알린다(React는 onAsk와 함께 record, HTML은 다시 wireMaskedValue나 wireMaskedValueByPage). React에서 화면이 열고 가리면 record는 듣지 않으니, 화면이 먼저 값을 거둔다.',
       ],
