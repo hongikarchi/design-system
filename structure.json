@@ -18,6 +18,11 @@
       "check": "npm run check"
     },
     {
+      "root": "server-next",
+      "language": "rust",
+      "check": ["cargo fmt --check", "cargo clippy --all-targets -- -D warnings", "cargo test"]
+    },
+    {
       "root": "desktop/windows",
       "language": "csharp",
       "check": "dotnet build -c Release"
