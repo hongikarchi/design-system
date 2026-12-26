@@ -15,7 +15,8 @@ export function wireLoginForm(
   {
     onLogin,
   }: {
-    /** Called with what was typed when nothing is wrong with it: the page signs in. */
+    /** Called with what was typed when nothing is wrong with it: the page signs in. The form itself is never sent:
+        left out, it checks the fields and nothing follows. */
     onLogin?: (values: { login: string; password: string }) => void;
   } = {},
 ): void {

@@ -8,7 +8,7 @@ import { wireDateField } from '../behaviours/date/date-field';
 import { wireDatePicker } from '../behaviours/date/date-picker';
 import { dayCount, short, wireDateRangePicker } from '../behaviours/date/date-range-picker';
 import { gridHTML, wireInlineCalendar } from '../behaviours/date/inline-calendar';
-import { wireMonthPicker } from '../behaviours/date/month-picker';
+import { wireMonthPicker, yearInner } from '../behaviours/date/month-picker';
 import { viewInner, wireMonthView } from '../behaviours/date/month-view';
 import { wireTimePicker } from '../behaviours/date/time-picker';
 import { weekInner, wireWeekStrip } from '../behaviours/date/week-strip';
@@ -87,13 +87,7 @@ const rangeField = (from: string, to: string, open: boolean) => {
 
 const monthPicker = (p: Props, value = '2026-12') => {
   const y = +value.slice(0, 4);
-  return `<div ${attrs('month-picker', p)} data-ui="month-picker" data-year="${y}" data-value="${value}"><div class="ui-month-picker__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 해">${icon('chevron-left')}</button><b class="ui-tabular">${y}</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 해">${icon('chevron-right')}</button></div><div class="ui-month-picker__grid">${Array.from(
-    { length: 12 },
-    (_, i) => {
-      const v = `${y}-${pad(i + 1)}`;
-      return `<button type="button" data-month="${v}" aria-pressed="${v === value}"${v === TODAY.slice(0, 7) ? ' data-now' : ''}>${i + 1}월</button>`;
-    },
-  ).join('')}</div></div>`;
+  return `<div ${attrs('month-picker', p)} data-ui="month-picker" data-year="${y}" data-value="${value}">${yearInner(y, value, TODAY.slice(0, 7))}</div>`;
 };
 
 const times = Array.from(

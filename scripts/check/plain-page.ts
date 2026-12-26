@@ -183,6 +183,7 @@ const js = await build({
       document.querySelectorAll('${ROOT_OF[name] ?? `.ui-${name}`}').forEach((el) => ${wire}(el, ${handed}));`;
         })
         .join('')}
+      Object.assign(window, { ${Object.values(HANDING).map(([wire]) => wire)} });
       ${Object.entries(WIRED)
         .map(
           ([file, wire]) => `
@@ -380,6 +381,30 @@ const holds = (selector: string) => () =>
   tab.evaluate(`document.activeElement.matches('${selector}')`);
 const said = () => tab.evaluate<string>('said.splice(0).join(" / ")');
 const toast = (text: string) => tab.locator('.ui-toast', { hasText: text }).isVisible();
+
+/* before any press the calendars show the page's own today and events, not the samples' */
+const marked = (name: string) => part(name, '[data-today]').getAttribute('data-date');
+await ok(
+  async () =>
+    (await marked('inline-calendar')) === '2027-01-01' &&
+    (await part('inline-calendar', '[data-dot]').count()) === 0 &&
+    (await part('inline-calendar', '[aria-pressed="true"]').count()) === 1,
+  "inline calendar: from the start it marks the real today, and none of the sample's events",
+);
+await ok(
+  async () =>
+    (await marked('month-view')) === '2027-01-01' &&
+    (await part('month-view', '.ui-month-view__names, .ui-month-view__counts').count()) === 0,
+  "month view: from the start it marks the real today, and holds nothing of the sample's",
+);
+await ok(
+  async () => (await part('week-strip', '[data-today], [data-dot]').count()) === 0,
+  "week strip: from the start the sample's today and events are gone",
+);
+await ok(
+  async () => (await part('month-picker', '[data-now]').count()) === 0,
+  "month picker: from the start the sample's month is not marked",
+);
 
 await part('inline-calendar', '[data-step="1"]').click();
 await ok(
@@ -608,6 +633,156 @@ await ok(
   async () => (await prompt.getAttribute('data-state')) === 'waiting',
   'biometric prompt: closed, it waits again',
 );
+/* a part with nothing but its element, or with less than the page may give: put on the page, looked at, then wired */
+const put = async (html: string, wiring: string) => {
+  await tab.evaluate(`(() => {
+    document.querySelector('#put')?.remove();
+    document.body.insertAdjacentHTML('beforeend', ${JSON.stringify(`<section class="ui-page" id="put">${html}</section>`)});
+    const el = document.querySelector('#put').firstElementChild;
+    ${wiring}
+  })()`);
+  return tab.locator('#put > *');
+};
+const text = (selector: string) => tab.locator(`#put ${selector}`).first().textContent();
+
+for (const [name, wire, title, first, shown] of [
+  ['inline-calendar', 'wireInlineCalendar', '.ui-inline-calendar__title', '2027년 1월', 42],
+  ['month-view', 'wireMonthView', '.ui-month-view__title', '2027년 1월', 42],
+  ['week-strip', 'wireWeekStrip', '[data-date] span', '27', 7],
+  ['month-picker', 'wireMonthPicker', 'b', '2027', 12],
+] as const) {
+  const empty = await put(`<div class="ui-${name}"></div>`, `${wire}(el)`);
+  await ok(
+    async () =>
+      (await empty.locator('[data-date], [data-month]').count()) === shown &&
+      (await text(title)) === first &&
+      (await empty.locator('[data-today], [data-month][data-now]').count()) === 1,
+    `${name}: an empty element is drawn when it is wired, at today`,
+  );
+  const kept = name === 'month-picker' ? '[data-month="2026-05"]' : '[data-date="2026-12-08"]';
+  await put(
+    markup(name),
+    `el.querySelector('${kept}').focus();
+    el.firstElementChild.dataset.old = '';
+    ${wire}(el);
+    el.dataset.drawn = String(!el.querySelector('[data-old]'));`,
+  );
+  await ok(
+    async () =>
+      (await tab.locator('#put > [data-drawn="true"]').count()) === 1 &&
+      (await holds(`#put ${kept}`)()),
+    `${name}: drawn when it is wired, the day that had the focus has it still`,
+  );
+}
+
+await put(
+  '<div class="ui-month-view" data-month="2027-01"></div>',
+  `wireMonthView(el, { days: { '2027-01-05': { late: '<i>2</i>', due: '<i>3</i>' } } })`,
+);
+await ok(
+  async () =>
+    (await tab.locator('#put i').count()) === 0 &&
+    (await text('[data-date="2027-01-05"] [data-kind="late"]'))!.endsWith('<i>2</i>') &&
+    (await text('[data-date="2027-01-05"] [data-kind="due"]'))!.endsWith('<i>3</i>'),
+  'month view: what the page gives as a count is shown as text, never as markup',
+);
+
+/* a page left open past midnight */
+const open = `<div>${['inline-calendar', 'month-view', 'week-strip', 'month-picker'].map((name) => `<div class="ui-${name}"></div>`).join('')}</div>`;
+await tab.clock.setFixedTime('2027-01-31T23:59:00');
+await put(
+  open,
+  'const [grid, view, strip, months] = el.children; wireInlineCalendar(grid); wireMonthView(view); wireWeekStrip(strip); wireMonthPicker(months);',
+);
+await tab.clock.setFixedTime('2027-02-01T00:01:00');
+const late = (name: string, selector: string) => tab.locator(`#put .ui-${name}${selector}`);
+await late('month-view', ' [data-now]').click();
+await ok(
+  async () => (await late('month-view', '').getAttribute('data-value')) === '2027-02-01',
+  'month view: past midnight 오늘 is the new day',
+);
+await late('inline-calendar', ' [data-step="1"]').click();
+await ok(
+  async () =>
+    (await late('inline-calendar', ' [data-today]').getAttribute('data-date')) === '2027-02-01',
+  'inline calendar: past midnight the new day is the marked one',
+);
+await late('week-strip', ' [data-step="7"]').click();
+await late('week-strip', ' [data-step="-7"]').click();
+await ok(
+  async () =>
+    (await late('week-strip', ' [data-today]').getAttribute('data-date')) === '2027-02-01',
+  'week strip: past midnight the new day is the marked one',
+);
+await late('month-picker', ' [data-step="1"]').click();
+await late('month-picker', ' [data-step="-1"]').click();
+await ok(
+  async () => (await late('month-picker', ' [data-now]').getAttribute('data-month')) === '2027-02',
+  'month picker: past the last midnight of a month the new one is marked',
+);
+
+/* the comment box with no names and nobody to send to, in a dialog */
+const alone = await put(
+  `<dialog>${markup('comment-box')}</dialog>`,
+  "wireCommentBox(el.querySelector('.ui-comment-box')); el.showModal();",
+);
+const words = alone.locator('textarea');
+await words.fill('');
+await words.pressSequentially('@김');
+await ok(
+  (await alone.locator('.ui-opt, .ui-comment-box__none').count()) === 0,
+  'comment box without names: an @ opens nothing and says nothing',
+);
+await words.press('Control+Enter');
+await alone.locator('.ui-comment-box__answers > .ui-button').click();
+await ok(
+  (await words.inputValue()) === '@김',
+  'comment box without onSend: nothing is sent, and the text stays',
+);
+await words.press('Escape');
+await ok(
+  async () => !(await alone.isVisible()),
+  'comment box without names: after an @ Escape closes the dialog around it',
+);
+await put(
+  markup('comment-box'),
+  "wireCommentBox(el, { names: [{ name: '김설계' }] }); el.querySelector('textarea').value = '';",
+);
+await tab.locator('#put textarea').pressSequentially('@김');
+await ok(
+  async () => (await text('.ui-opt')) === '김김설계',
+  'comment box: a name without a note is shown by itself',
+);
+
+/* a result that comes when its dialog is closed, or was opened again */
+const twice = await put(
+  LIVE['biometric-prompt']!(markup('biometric-prompt')),
+  'window.reads = []; wireBiometricPrompt(el, { onScan: (set) => reads.push(set) }); el.showModal();',
+);
+const now = async () =>
+  `${await twice.getAttribute('data-state')}: ${await text('.ui-biometric-prompt__text')}`;
+const waiting = await now();
+const sensor = twice.locator('.ui-biometric-prompt__sensor');
+await sensor.click();
+await tab.evaluate("document.querySelector('#put > dialog').close()");
+await ok(
+  async () => (await twice.getAttribute('data-state')) === 'waiting',
+  'biometric prompt: closed while it reads, it waits again',
+);
+await tab.evaluate("reads[0]('success'); document.querySelector('#put > dialog').showModal()");
+await ok(
+  (await now()) === waiting,
+  'biometric prompt: a result that comes after it closed is not shown at the next opening',
+);
+await sensor.click();
+await tab.evaluate("reads[0]('failed')");
+await ok(
+  (await now()) === 'scanning: 확인하는 중',
+  'biometric prompt: the result of an earlier reading does not end this one',
+);
+await tab.evaluate("reads[1]('success')");
+await ok((await now()) === 'success: 확인했습니다', 'biometric prompt: its own result does');
+
 await ok(!errors.length, `no error in the page: ${errors}`);
 
 await browser.close();

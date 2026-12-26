@@ -1,13 +1,14 @@
 /* week-strip.ts: steps a week and picks a day. Says ui-date with { value } as its detail. The root holds data-start and
-   data-value */
+   data-value; without data-start it starts at the Sunday before the value or before today */
 import { addDays, iso, longDay as long, parseDay as parse, WEEKDAYS as WD } from '../../days';
 import { $, $$, on, type El } from '../../dom';
 import { icon } from '../../icons';
+import { firstDraw } from './first-draw';
 
 /** The inside of .ui-week-strip. */
 export function weekInner(
   start: string,
-  value: string,
+  value: string | undefined,
   { today, events }: { today: string; events: Record<string, string> },
 ): string {
   return `<button type="button" class="ui-inline-calendar__step" data-step="-7" aria-label="지난 주">${icon('chevron-left')}</button><div class="ui-week-strip__days">${Array.from(
@@ -25,20 +26,27 @@ export function weekInner(
 export function wireWeekStrip(
   el: El,
   {
-    today = iso(new Date()),
+    today,
     events = {},
   }: {
-    /** The day marked as today; the real one when left out. */
+    /** The day marked as today; when left out the real one, asked for at every drawing. */
     today?: string;
     /** The days that have an event, which get a dot, by day. */
     events?: Record<string, string>;
   } = {},
 ): void {
+  const draw = () => {
+    const now = today ?? iso(new Date()),
+      day = el.dataset.value || now;
+    el.dataset.start ||= addDays(day, -parse(day).getDay());
+    el.innerHTML = weekInner(el.dataset.start, el.dataset.value, { today: now, events });
+  };
+  firstDraw(el, draw);
   on(el, 'click', (e) => {
     const step = e.target.closest('[data-step]');
     if (step) {
       el.dataset.start = addDays(el.dataset.start!, +step.dataset.step);
-      el.innerHTML = weekInner(el.dataset.start!, el.dataset.value!, { today, events });
+      draw();
       $(`[data-step="${step.dataset.step}"]`, el).focus();
       return;
     }

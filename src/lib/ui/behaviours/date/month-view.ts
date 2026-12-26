@@ -1,6 +1,6 @@
 /* month-view.ts: the month of a schedule: its arrows and 오늘 turn the month, a press chooses a day, the keys move
    among the days (days.ts, dayKey). Says ui-date with { value } as its detail. The root holds data-month and
-   data-value */
+   data-value; without data-month it starts at the month of the value or of today */
 import { $, esc, on, type El } from '../../dom';
 import {
   addMonths,
@@ -15,6 +15,7 @@ import {
   type DayEntry,
 } from '../../days';
 import { icon } from '../../icons';
+import { firstDraw } from './first-draw';
 
 interface Shown {
   month: string;
@@ -27,7 +28,7 @@ interface Shown {
 
 const countMark = (kind: 'late' | 'due', n?: number) =>
   n
-    ? `<span class="ui-month-view__count" data-kind="${kind}">${icon(kind === 'late' ? 'alert' : 'clock')}<span class="ui-month-view__word">${kind === 'late' ? '지연' : '마감'}</span>${n}</span>`
+    ? `<span class="ui-month-view__count" data-kind="${kind}">${icon(kind === 'late' ? 'alert' : 'clock')}<span class="ui-month-view__word">${kind === 'late' ? '지연' : '마감'}</span>${esc(n)}</span>`
     : '';
 const viewDay = (s: string, stop: string | undefined, { month, value, today, days }: Shown) => {
   const e = days[s] ?? {},
@@ -58,16 +59,32 @@ export const viewInner = (o: Shown): string => {
 
 export function wireMonthView(
   el: El,
-  { today = iso(new Date()), days = {} }: Partial<Pick<Shown, 'today' | 'days'>> = {},
+  {
+    today,
+    days = {},
+  }: {
+    /** The day marked as today, where 오늘 goes; when left out the real one, asked for each time. */
+    today?: string;
+    /** What each day holds, by day. */
+    days?: Record<string, DayEntry>;
+  } = {},
 ): void {
+  const now = () => today ?? iso(new Date());
   const draw = (focus?: string) => {
-    el.innerHTML = viewInner({ month: el.dataset.month!, value: el.dataset.value, today, days });
+    el.dataset.month ||= (el.dataset.value || now()).slice(0, 7);
+    el.innerHTML = viewInner({
+      month: el.dataset.month,
+      value: el.dataset.value,
+      today: now(),
+      days,
+    });
     const day = focus && $(`[data-date="${focus}"]`, el);
     if (!day) return;
     $('[data-date][tabindex="0"]', el).tabIndex = -1;
     day.tabIndex = 0;
     day.focus();
   };
+  firstDraw(el, draw);
   const choose = (s: string) => {
     el.dataset.value = s;
     el.dataset.month = s.slice(0, 7);
@@ -81,7 +98,7 @@ export function wireMonthView(
       el.dataset.month = addMonths(el.dataset.month!, +step.dataset.step);
       draw();
       $(`[data-step="${step.dataset.step}"]`, el).focus();
-    } else if (e.target.closest('[data-now]')) choose(today);
+    } else if (e.target.closest('[data-now]')) choose(now());
     else if (day) choose(day.dataset.date);
   });
   on(el, 'keydown', (e) => {

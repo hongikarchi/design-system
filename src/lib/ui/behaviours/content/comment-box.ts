@@ -13,9 +13,10 @@ export function wireCommentBox(
     names = [],
     onSend,
   }: {
-    /** Who can be named after an @, and what they do. */
-    names?: { name: string; note: string }[];
-    /** Called with the text when it is sent; the box has emptied itself. */
+    /** Who can be named after an @, and what they do. Left out, an @ is a letter like any other. */
+    names?: { name: string; note?: string }[];
+    /** Called with the text when it is sent; the box has emptied itself. Left out, nothing is sent and the text
+        stays. */
     onSend?: (text: string) => void;
   } = {},
 ): void {
@@ -35,7 +36,7 @@ export function wireCommentBox(
     list.innerHTML = found
       .map(
         (n, i) =>
-          `<div class="ui-opt" role="option" id="${list.id}-${i}" aria-selected="${i === at}" data-i="${i}"><span class="ui-avatar" data-size="s" aria-hidden="true">${esc(n.name[0])}</span>${esc(n.name)}<span class="ui-comment-box__note">${esc(n.note)}</span></div>`,
+          `<div class="ui-opt" role="option" id="${list.id}-${i}" aria-selected="${i === at}" data-i="${i}"><span class="ui-avatar" data-size="s" aria-hidden="true">${esc(n.name[0])}</span>${esc(n.name)}${n.note ? `<span class="ui-comment-box__note">${esc(n.note)}</span>` : ''}</div>`,
       )
       .join('');
     if (found.length) {
@@ -69,13 +70,13 @@ export function wireCommentBox(
     look();
   };
   const sent = () => {
-    if (blocked() || (!field.value.trim() && !attached())) return;
+    if (!onSend || blocked() || (!field.value.trim() && !attached())) return;
     const text = field.value.trim();
     field.value = '';
     delete el.dataset.attached;
     close();
     look();
-    onSend?.(text);
+    onSend(text);
   };
   on(el, 'focusin', look);
   on(el, 'focusout', (e) => {
@@ -92,7 +93,7 @@ export function wireCommentBox(
     found = typed === null ? [] : matching(names, typed);
     at = 0;
     draw();
-    if (typed !== null && nobody(names, typed)) $('[aria-live]', el).append(none);
+    if (names.length && typed !== null && nobody(names, typed)) $('[aria-live]', el).append(none);
     else none.remove();
     look();
   });

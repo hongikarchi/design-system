@@ -5561,6 +5561,12 @@
 			setTimeout(pop.close, 300);
 		});
 	}
+	// src/lib/ui/behaviours/date/first-draw.ts
+	function firstDraw(el, draw) {
+		const at = $$$29("button", el).indexOf(document.activeElement);
+		draw();
+		$$$29("button", el)[at]?.focus({ preventScroll: true });
+	}
 	// src/lib/ui/behaviours/date/inline-calendar.ts
 	/** The inside of .ui-inline-calendar. */
 	var gridHTML = (o) => {
@@ -5580,18 +5586,21 @@
 		return `<div class="ui-inline-calendar__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 달">${icon$32("chevron-left")}</button><b class="ui-inline-calendar__title">${y}년 ${m + 1}월</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 달">${icon$32("chevron-right")}</button></div>
       <div class="ui-inline-calendar__grid" role="group" aria-label="${y}년 ${m + 1}월">${WEEKDAYS.map((w) => `<span class="ui-inline-calendar__wd" aria-hidden="true">${w}</span>`).join("")}${days}</div>`;
 	};
-	function wireInlineCalendar(el, { today = iso(/* @__PURE__ */ new Date()), events = {} } = {}) {
+	function wireInlineCalendar(el, { today, events = {} } = {}) {
 		const draw = () => {
+			const now = today ?? iso(/* @__PURE__ */ new Date());
+			el.dataset.month ||= (el.dataset.value || el.dataset.from || now).slice(0, 7);
 			el.innerHTML = gridHTML({
 				month: el.dataset.month,
 				value: el.dataset.value,
 				from: el.dataset.from,
 				to: el.dataset.to,
 				dots: "dots" in el.dataset,
-				today,
+				today: now,
 				events
 			});
 		};
+		firstDraw(el, draw);
 		on$33(el, "click", (e) => {
 			const step = e.target.closest("[data-step]");
 			if (step) {
@@ -5646,7 +5655,17 @@
 		});
 	}
 	// src/lib/ui/behaviours/date/month-picker.ts
-	function wireMonthPicker(el, { now = iso(/* @__PURE__ */ new Date()).slice(0, 7) } = {}) {
+	/** The inside of .ui-month-picker. */
+	var yearInner = (year, value, now) => `<div class="ui-month-picker__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 해">${icon$32("chevron-left")}</button><b class="ui-tabular">${year}</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 해">${icon$32("chevron-right")}</button></div><div class="ui-month-picker__grid">${Array.from({ length: 12 }, (_, i) => {
+		const v = `${year}-${pad(i + 1)}`;
+		return `<button type="button" data-month="${v}" aria-pressed="${v === value}"${v === now ? " data-now" : ""}>${i + 1}월</button>`;
+	}).join("")}</div>`;
+	function wireMonthPicker(el, { now } = {}) {
+		const thisMonth = () => now ?? iso(/* @__PURE__ */ new Date()).slice(0, 7);
+		firstDraw(el, () => {
+			el.dataset.year ||= (el.dataset.value || thisMonth()).slice(0, 4);
+			el.innerHTML = yearInner(+el.dataset.year, el.dataset.value, thisMonth());
+		});
 		on$33(el, "click", (e) => {
 			const step = e.target.closest("[data-step]");
 			if (step) {
@@ -5657,7 +5676,7 @@
 					const v = `${y}-${pad(i + 1)}`;
 					b.dataset.month = v;
 					b.setAttribute("aria-pressed", String(v === el.dataset.value));
-					b.toggleAttribute("data-now", v === now);
+					b.toggleAttribute("data-now", v === thisMonth());
 				});
 				return;
 			}
@@ -5668,7 +5687,7 @@
 		});
 	}
 	// src/lib/ui/behaviours/date/month-view.ts
-	var countMark = (kind, n) => n ? `<span class="ui-month-view__count" data-kind="${kind}">${icon$32(kind === "late" ? "alert" : "clock")}<span class="ui-month-view__word">${kind === "late" ? "지연" : "마감"}</span>${n}</span>` : "";
+	var countMark = (kind, n) => n ? `<span class="ui-month-view__count" data-kind="${kind}">${icon$32(kind === "late" ? "alert" : "clock")}<span class="ui-month-view__word">${kind === "late" ? "지연" : "마감"}</span>${esc$11(n)}</span>` : "";
 	var viewDay = (s, stop, { month, value, today, days }) => {
 		const e = days[s] ?? {}, names = e.names ?? [], more = names.length - 2;
 		return `<button type="button" class="ui-month-view__day" data-date="${s}"${s.slice(0, 7) !== month ? " data-outside" : ""}${s === today ? " data-today aria-current=\"date\"" : ""} aria-pressed="${s === value}" tabindex="${s === stop ? 0 : -1}" aria-label="${esc$11(dayWords(s, e, { today }))}"><span class="ui-month-view__date">${parseDay(s).getDate()}</span>${names.length ? `<span class="ui-month-view__names">${names.slice(0, 2).map((n) => `<span class="ui-month-view__name">${esc$11(n)}</span>`).join("")}</span>` : ""}${e.late || e.due || more > 0 ? `<span class="ui-month-view__counts">${more > 0 ? `<span class="ui-month-view__more">+${more}</span>` : ""}${countMark("late", e.late)}${countMark("due", e.due)}</span>` : ""}</button>`;
@@ -5685,12 +5704,14 @@
 		const step = (n, glyph, label) => button("only", ` aria-label="${label}" data-step="${n}"`, icon$32(glyph));
 		return `<div class="ui-month-view__head"><h2 class="ui-month-view__title" aria-live="polite">${monthTitle(month)}</h2><div class="ui-month-view__steps">${button("none", " data-now", "오늘")}${step(-1, "chevron-left", "이전 달")}${step(1, "chevron-right", "다음 달")}</div></div><div class="ui-month-view__weekdays" aria-hidden="true">${WEEKDAYS.map((w) => `<span>${w}</span>`).join("")}</div><div class="ui-month-view__grid" role="group" aria-label="${monthTitle(month)}">${shown.map((s) => viewDay(s, stop, o)).join("")}</div>`;
 	};
-	function wireMonthView(el, { today = iso(/* @__PURE__ */ new Date()), days = {} } = {}) {
+	function wireMonthView(el, { today, days = {} } = {}) {
+		const now = () => today ?? iso(/* @__PURE__ */ new Date());
 		const draw = (focus) => {
+			el.dataset.month ||= (el.dataset.value || now()).slice(0, 7);
 			el.innerHTML = viewInner({
 				month: el.dataset.month,
 				value: el.dataset.value,
-				today,
+				today: now(),
 				days
 			});
 			const day = focus && $$32(`[data-date="${focus}"]`, el);
@@ -5699,6 +5720,7 @@
 			day.tabIndex = 0;
 			day.focus();
 		};
+		firstDraw(el, draw);
 		const choose = (s) => {
 			el.dataset.value = s;
 			el.dataset.month = s.slice(0, 7);
@@ -5714,7 +5736,7 @@
 				el.dataset.month = addMonths(el.dataset.month, +step.dataset.step);
 				draw();
 				$$32(`[data-step="${step.dataset.step}"]`, el).focus();
-			} else if (e.target.closest("[data-now]")) choose(today);
+			} else if (e.target.closest("[data-now]")) choose(now());
 			else if (day) choose(day.dataset.date);
 		});
 		on$33(el, "keydown", (e) => {
@@ -5759,15 +5781,21 @@
 			return `<button type="button" class="ui-week-strip__day" data-date="${s}" aria-pressed="${s === value}"${s === today ? " data-today aria-current=\"date\"" : ""}${events[s] ? " data-dot" : ""} aria-label="${longDay(s)}"><small>${WEEKDAYS[d.getDay()]}</small><span>${d.getDate()}</span></button>`;
 		}).join("")}</div><button type="button" class="ui-inline-calendar__step" data-step="7" aria-label="다음 주">${icon$32("chevron-right")}</button>`;
 	}
-	function wireWeekStrip(el, { today = iso(/* @__PURE__ */ new Date()), events = {} } = {}) {
+	function wireWeekStrip(el, { today, events = {} } = {}) {
+		const draw = () => {
+			const now = today ?? iso(/* @__PURE__ */ new Date()), day = el.dataset.value || now;
+			el.dataset.start ||= addDays(day, -parseDay(day).getDay());
+			el.innerHTML = weekInner(el.dataset.start, el.dataset.value, {
+				today: now,
+				events
+			});
+		};
+		firstDraw(el, draw);
 		on$33(el, "click", (e) => {
 			const step = e.target.closest("[data-step]");
 			if (step) {
 				el.dataset.start = addDays(el.dataset.start, +step.dataset.step);
-				el.innerHTML = weekInner(el.dataset.start, el.dataset.value, {
-					today,
-					events
-				});
+				draw();
 				$$32(`[data-step="${step.dataset.step}"]`, el).focus();
 				return;
 			}
@@ -5920,10 +5948,7 @@
 	};
 	var monthPicker = (p, value = "2026-12") => {
 		const y = +value.slice(0, 4);
-		return `<div ${attrs$26("month-picker", p)} data-ui="month-picker" data-year="${y}" data-value="${value}"><div class="ui-month-picker__head"><button type="button" class="ui-inline-calendar__step" data-step="-1" aria-label="이전 해">${icon$28("chevron-left")}</button><b class="ui-tabular">${y}</b><button type="button" class="ui-inline-calendar__step" data-step="1" aria-label="다음 해">${icon$28("chevron-right")}</button></div><div class="ui-month-picker__grid">${Array.from({ length: 12 }, (_, i) => {
-			const v = `${y}-${pad(i + 1)}`;
-			return `<button type="button" data-month="${v}" aria-pressed="${v === value}"${v === TODAY.slice(0, 7) ? " data-now" : ""}>${i + 1}월</button>`;
-		}).join("")}</div></div>`;
+		return `<div ${attrs$26("month-picker", p)} data-ui="month-picker" data-year="${y}" data-value="${value}">${yearInner(y, value, TODAY.slice(0, 7))}</div>`;
 	};
 	var times = Array.from({ length: 19 }, (_, i) => `${pad(9 + Math.floor(i / 2))}:${i % 2 ? "30" : "00"}`);
 	var timePicker = (p, value = "14:30") => {
@@ -15303,7 +15328,7 @@
 		none.textContent = "맞는 사람이 없습니다";
 		let found = [], at = 0;
 		const draw = () => {
-			list.innerHTML = found.map((n, i) => `<div class="ui-opt" role="option" id="${list.id}-${i}" aria-selected="${i === at}" data-i="${i}"><span class="ui-avatar" data-size="s" aria-hidden="true">${esc$11(n.name[0])}</span>${esc$11(n.name)}<span class="ui-comment-box__note">${esc$11(n.note)}</span></div>`).join("");
+			list.innerHTML = found.map((n, i) => `<div class="ui-opt" role="option" id="${list.id}-${i}" aria-selected="${i === at}" data-i="${i}"><span class="ui-avatar" data-size="s" aria-hidden="true">${esc$11(n.name[0])}</span>${esc$11(n.name)}${n.note ? `<span class="ui-comment-box__note">${esc$11(n.note)}</span>` : ""}</div>`).join("");
 			if (found.length) {
 				el.append(list);
 				field.setAttribute("aria-controls", list.id);
@@ -15335,13 +15360,13 @@
 			look();
 		};
 		const sent = () => {
-			if (blocked() || !field.value.trim() && !attached()) return;
+			if (!onSend || blocked() || !field.value.trim() && !attached()) return;
 			const text = field.value.trim();
 			field.value = "";
 			delete el.dataset.attached;
 			close();
 			look();
-			onSend?.(text);
+			onSend(text);
 		};
 		on$33(el, "focusin", look);
 		on$33(el, "focusout", (e) => {
@@ -15357,7 +15382,7 @@
 			found = typed === null ? [] : matching(names, typed);
 			at = 0;
 			draw();
-			if (typed !== null && nobody(names, typed)) $$32("[aria-live]", el).append(none);
+			if (names.length && typed !== null && nobody(names, typed)) $$32("[aria-live]", el).append(none);
 			else none.remove();
 			look();
 		});
@@ -19543,6 +19568,7 @@
 	var glyph = (name) => icon$32(name).replace("class=\"ui-icon\"", "class=\"ui-icon ui-biometric-prompt__glyph\"");
 	function wireBiometricPrompt(el, { onScan } = {}) {
 		const t = BIO[el.dataset.type], sensor = $$32(".ui-biometric-prompt__sensor", el), text = $$32(".ui-biometric-prompt__text", el);
+		let reading = 0;
 		const set = (state) => {
 			el.dataset.state = state;
 			sensor.innerHTML = glyph(state === "success" ? "check" : t.glyph);
@@ -19550,10 +19576,16 @@
 		};
 		on$33(sensor, "click", () => {
 			if (el.dataset.state === "scanning" || el.dataset.state === "success") return;
+			const mine = ++reading;
 			set("scanning");
-			onScan?.(set);
+			onScan?.((state) => {
+				if (mine === reading) set(state);
+			});
 		});
-		on$33(el, "close", () => set("waiting"));
+		on$33(el, "close", () => {
+			reading++;
+			set("waiting");
+		});
 	}
 	// src/lib/ui/login-rules.ts
 	var MAIL = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;

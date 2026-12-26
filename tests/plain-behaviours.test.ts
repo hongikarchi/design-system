@@ -11,6 +11,7 @@ import { expect, test } from 'vitest';
 
 const FLOAT = ['dom', 'float', 'press-focus'];
 const DATE_POP = ['above-keyboard', 'behaviours/date/date-pop', 'beside-opener'];
+const CALENDAR = ['behaviours/date/first-draw', 'days', 'dom', 'icons'];
 
 test.each([
   ['select', 'wireSelect', [...FLOAT, 'uncut-list']],
@@ -29,11 +30,11 @@ test.each([
   ['behaviours/date/date-field', 'wireDateField', ['days', 'dom', 'icons']],
   ['behaviours/date/date-picker', 'wireDatePicker', [...DATE_POP, 'days', 'dom']],
   ['behaviours/date/date-range-picker', 'wireDateRangePicker', [...DATE_POP, 'days', 'dom']],
-  ['behaviours/date/inline-calendar', 'wireInlineCalendar', ['days', 'dom', 'icons']],
-  ['behaviours/date/month-picker', 'wireMonthPicker', ['days', 'dom']],
-  ['behaviours/date/month-view', 'wireMonthView', ['days', 'dom', 'icons']],
+  ['behaviours/date/inline-calendar', 'wireInlineCalendar', CALENDAR],
+  ['behaviours/date/month-picker', 'wireMonthPicker', CALENDAR],
+  ['behaviours/date/month-view', 'wireMonthView', CALENDAR],
   ['behaviours/date/time-picker', 'wireTimePicker', [...DATE_POP, ...FLOAT]],
-  ['behaviours/date/week-strip', 'wireWeekStrip', ['days', 'dom', 'icons']],
+  ['behaviours/date/week-strip', 'wireWeekStrip', CALENDAR],
   ['behaviours/date/wheel-picker', 'wireWheelPicker', ['dom']],
   ['behaviours/content/comment-box', 'wireCommentBox', ['dom', 'mention']],
   [

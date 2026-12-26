@@ -1,10 +1,11 @@
 /* inline-calendar.ts: the month grid: its arrows turn the month, a press or the arrow keys go among the days, and a
    press picks one (data-mode="range": the first press starts, the second ends). Says ui-date with { value, from, to }
    as its detail. The root holds data-month, data-value, data-from, data-to and data-dots, which marks the days that
-   have an event */
+   have an event; without data-month it starts at the month of the value, of the start or of today */
 import { $, esc, on, type El } from '../../dom';
 import { addDays, iso, longDay as long, parseDay as parse, WEEKDAYS as WD } from '../../days';
 import { icon } from '../../icons';
+import { firstDraw } from './first-draw';
 
 /** The inside of .ui-inline-calendar. */
 export const gridHTML = (o: {
@@ -39,26 +40,29 @@ export const gridHTML = (o: {
 export function wireInlineCalendar(
   el: El,
   {
-    today = iso(new Date()),
+    today,
     events = {},
   }: {
-    /** The day marked as today; the real one when left out. */
+    /** The day marked as today; when left out the real one, asked for at every drawing. */
     today?: string;
     /** The events by day, by name (`{ '2026-12-14': '...' }`). */
     events?: Record<string, string>;
   } = {},
 ): void {
   const draw = () => {
+    const now = today ?? iso(new Date());
+    el.dataset.month ||= (el.dataset.value || el.dataset.from || now).slice(0, 7);
     el.innerHTML = gridHTML({
-      month: el.dataset.month!,
+      month: el.dataset.month,
       value: el.dataset.value,
       from: el.dataset.from,
       to: el.dataset.to,
       dots: 'dots' in el.dataset,
-      today,
+      today: now,
       events,
     });
   };
+  firstDraw(el, draw);
   on(el, 'click', (e) => {
     const step = e.target.closest('[data-step]');
     if (step) {

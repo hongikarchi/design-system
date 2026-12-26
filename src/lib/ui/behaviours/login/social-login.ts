@@ -7,7 +7,7 @@ export function wireSocialLogin(
     onConnect,
   }: {
     /** Called with the pressed button's data-mark: the page goes on to that account, and calls `done` to put the
-        buttons back. */
+        buttons back. Left out, the pressed button goes on saying that it is connecting. */
     onConnect?: (mark: string, done: () => void) => void;
   } = {},
 ): void {

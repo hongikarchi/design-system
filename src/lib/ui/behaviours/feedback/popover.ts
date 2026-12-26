@@ -1,4 +1,5 @@
-/* popover.ts: a button that opens a .ui-float panel with things to press inside */
+/* popover.ts: a button that opens a .ui-float panel with things to press inside. The element to wire is the
+   .ui-popover-anchor around both: the button with aria-haspopup and the .ui-popover */
 import { $, on, type El } from '../../dom';
 import { float } from '../../float';
 import { pressFocus } from '../../press-focus';
