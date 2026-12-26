@@ -2,6 +2,11 @@ import { structuredPatch } from 'diff';
 import type { DiffFile, DiffLine } from '../../../contracts/operations.ts';
 import { textOf } from '../project/files.ts';
 
+/** The start of a text, at most so long, and never with half a character at its end: an emoji is two of the units a
+    length counts. */
+export const startOf = (text: string, limit: number): string =>
+  text.slice(0, limit).replace(/[\uD800-\uDBFF]$/, '');
+
 /** One file's change as the screens and the agents show it: the changed lines with three kept ones around them. */
 export function diffOf(file: string, before: Buffer | null, after: Buffer | null): DiffFile {
   const change = before === null ? 'added' : after === null ? 'deleted' : 'changed';

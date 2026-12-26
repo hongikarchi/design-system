@@ -74,6 +74,29 @@ export function readText(root: string, file: string): string | null {
   return text;
 }
 
+/** Where a JSON text goes wrong; its end when it only stops too early. For a character it did not expect V8 names no
+    place: that is the last one of the shortest start it says so of. */
+function wrongAt(text: string): number {
+  const fault = (end: number): string => {
+    try {
+      JSON.parse(text.slice(0, end));
+      return '';
+    } catch (error) {
+      return (error as Error).message;
+    }
+  };
+  const unexpected = (end: number): boolean => / is not valid JSON$/.test(fault(end));
+  if (!unexpected(text.length))
+    return Number(/JSON at position (\d+)/.exec(fault(text.length))?.[1] ?? text.length);
+  let [right, wrong] = [0, text.length];
+  while (wrong - right > 1) {
+    const middle = Math.floor((right + wrong) / 2);
+    if (unexpected(middle)) wrong = middle;
+    else right = middle;
+  }
+  return right;
+}
+
 /** A JSON object of the project; null when there is no such file. A file that does not parse is told with its line. */
 export function readJson(root: string, file: string): Record<string, unknown> | null {
   const text = readText(root, file)?.replace(/^﻿/, '');
@@ -81,11 +104,8 @@ export function readJson(root: string, file: string): Record<string, unknown> | 
   let json: unknown;
   try {
     json = JSON.parse(text);
-  } catch (error) {
-    const said = error instanceof Error ? error.message : '';
-    const at = /position (\d+)/.exec(said)?.[1];
-    // without a position the file ended too early
-    const line = text.slice(0, at === undefined ? undefined : Number(at)).split('\n').length;
+  } catch {
+    const line = text.slice(0, wrongAt(text)).split('\n').length;
     throw refuse('unreadable_file', `${file}:${line} is not valid JSON.`, [`${file}:${line}`]);
   }
   if (!json || typeof json !== 'object' || Array.isArray(json))
