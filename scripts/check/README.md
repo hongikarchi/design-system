@@ -24,6 +24,10 @@ Runs the checks that cover what differs from where the work left `origin/main`: 
 
 Which path asks for which checks is one table, `COVERS` in `plan.ts`, beside the plan. `npm run check` is always among them; when it is the only one, no browser opens and the run does not wait for its turn. The full set runs for a path no row knows and for what every part stands on: the shared values and themes, the catalogue (`src/lib/catalog/catalog.ts`, `catalog.css`, `src/pages/`), `src/lib/ui/ui.css`, `ui.ts`, `behaviours.ts` and the files it puts on `UI` (`float.ts`, `layer.ts` ...), the runner itself. A new check needs a row there. Which components ask for a check in `PAGES`, in the same file, is not written: it is read from the imports of the page the check shows. A new check whose page is made of components needs a line there.
 
+## On GitHub
+
+`.github/workflows/checks.yml` runs the same set on a Windows machine of GitHub's, so that no PC is held by it. A push of a branch `design-system_batch-*` runs the checks of what the branch changed (`--changed`); a newer push ends the older run. By hand: `gh workflow run checks.yml --ref <branch> -f set=full` (or `set=changed`), once the file is on `main`. `gh run watch` waits for it. The lines of the run are in its log; the full output of each check, and the pictures when one failed, stay with the run for five days.
+
 ## One run at a time
 
 A PC runs one check at a time, whichever worktree it is started from: two beside each other are both slow and run out of time. A second `check:all`, or any single check that opens a browser, prints what it waits for and its place in the line, and starts when the one before it is done (`turn.ts`). `npm run check` opens no browser and does not wait.
