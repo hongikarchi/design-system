@@ -12,7 +12,10 @@
 // (#519), and a tab row that stays and one in a bar (what scrolls in it is itself as high as a finger: it cuts the
 // tabs' reach). The back button, which its own sample holds hidden, stands alone, between two
 // buttons and in the header of a phone's screen, where the screen's top edge cuts its area: there the whole area is
-// measured, both ways (#400). Last, what a project's CSS may do to a control, in a frame, a card, a box and a pane of a
+// measured, both ways (#400). So is that of every kebab of its own sample, between two buttons and at the end of a
+// screen's header, and that of a task's box in a markdown text, in each form a renderer writes and both densities, with
+// what may stand against it: a link before the list, as a task's first word, in its second line and after a nested list
+// (#520). Last, what a project's CSS may do to a control, in a frame, a card, a box and a pane of a
 // split view: three controls in a row each keep their own taps, a control of the system reaches no further than a finger
 // from its own box when the project took its position away, and a project's own button gets no area at all (#422). That is
 // will-change at work, which Safari ignores on anything inline. What holds there is asserted by its numbers: without
@@ -25,7 +28,7 @@
 // - the middle of its own box, the points halfway from there to each edge, and the points just inside each edge are
 //   its own (no neighbour's enlarged hit area takes them).
 // Not measured, each for its reason: catalogue frames (a .demo-* class, or no .ui-* part around it), links in running
-// text, disabled controls, scroll regions (they take focus, not taps). A target whose centre lies under something else
+// text (those beside a markdown task have to keep their own taps all the same), disabled controls, scroll regions (they take focus, not taps). A target whose centre lies under something else
 // on purpose (a row's actions under its sliding face) is listed with --list, not failed. A text input counts its
 // label as its own: a tap on the label focuses it. `--list` also prints every target's measured reach.
 // Passes when it prints OK.
@@ -78,7 +81,6 @@ const WAITING: Record<string, 'touching' | 'field' | 'covered'> = {
   'dropdown-menu|a.ui-gnb__item': 'touching',
   'gnb|a.ui-gnb__item': 'touching',
   'header-cta|a.ui-gnb__item': 'touching',
-  'kebab|button.ui-kebab': 'touching',
   'language-switcher|a.ui-gnb__item': 'touching',
   'mega-menu|a.ui-gnb__item': 'touching',
   'nps-scale|button.ui-nps-scale__n[radio]': 'touching',
@@ -122,6 +124,9 @@ const WAITING: Record<string, 'touching' | 'field' | 'covered'> = {
   'sub-navigation|a.ui-sub-navigation__item': 'covered',
   'product-tour|button.ui-button': 'covered',
 };
+
+/** How many whole areas are measured: 5 back buttons, 6 kebabs (2 of its own sample), 44 task boxes (2 of its own). */
+const WHOLE = 5 + 6 + 44;
 
 interface Found {
   id: string;
@@ -254,6 +259,39 @@ const MEASURE = `(w) => {
     box.innerHTML = html;
     host.append(box);
   }
+  // a kebab with a button on either side, and as the last of a screen's header
+  const kebab = [...UI.items.values()].find((it) => it.id === 'kebab');
+  for (const size of ['m', 's']) {
+    const menu = kebab.render({ size, state: 'default' });
+    const row = '<div style="display:flex;gap:var(--space-2)">' + beside('목록') + menu + beside('저장') + '</div>';
+    for (const [place, html] of [['between two buttons', row], ["in a screen's header", inScreen('<b class="ui-sticky-header__title">제목</b>' + beside('저장') + menu)]]) {
+      const box = document.createElement('section');
+      box.dataset.id = 'kebab';
+      box.dataset.extra = place + ', ' + size;
+      box.style.cssText = 'display:block;padding:1rem';
+      box.innerHTML = html;
+      host.append(box);
+    }
+  }
+  // the tasks of a markdown text, as renderers write them: bare, in a label, in the paragraph of a loose list
+  const link = '<a href="#">자료 폴더</a>';
+  const TASKS = {
+    bare: (t) => '<input type="checkbox"> ' + t,
+    'in a label': (t) => '<label><input type="checkbox"> ' + t + '</label>',
+    loose: (t) => '<p><input type="checkbox"> ' + t + '</p>',
+  };
+  for (const density of ['regular', 'compact']) for (const [form, box] of Object.entries(TASKS)) {
+    const item = (t, more = '') => '<li>' + box(t) + more + '</li>';
+    const sec = document.createElement('section');
+    sec.dataset.id = 'markdown-view';
+    sec.dataset.extra = density + ', ' + form;
+    sec.style.cssText = 'display:block;padding:1rem';
+    sec.innerHTML = '<div class="ui-markdown-view" data-density="' + density + '" data-tasks="checkable"><p>' + link + '</p><ul>' +
+      item('사진 고르기') + item(link + '에서 고르기') + item('두 줄이 되도록 길게 쓴 할 일입니다. 둘째 줄에 고리가 있습니다: ' + link + ', ' + link) +
+      item('도면 모으기', '<ul>' + item('평면도') + item('단면도') + '</ul>') + '<li>' + link + '</li>' + item('설명 쓰기') +
+      '</ul><p>' + link + '</p></div>';
+    host.append(sec);
+  }
   document.body.append(host);
   // moving a sample restarts its entry animations; a box half faded in stacks over its neighbours for a moment,
   // so the samples are measured settled (an endless animation cannot finish and is left running)
@@ -273,14 +311,16 @@ const MEASURE = `(w) => {
     (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\\s+/)[0] : '') +
     (e.getAttribute('role') ? '[' + e.getAttribute('role') + ']' : '');
   // what is pressed when the element is tapped: a form field's label, or the element
-  const ownerOf = (e) => (e.matches('input, textarea, select') && e.closest('label')) || e;
+  // (a task's box in a markdown text is the target itself, in a label or not)
+  const ownerOf = (e) => (e.matches('input, textarea, select') && !e.closest('.ui-markdown-view') && e.closest('label')) || e;
   const skip = (e) =>
     !!e.closest('[hidden], dialog:not([open]), [inert]') ||
     !e.checkVisibility() ||
     e.matches(':disabled, [aria-disabled="true"]') ||
     [...e.classList].some((k) => k.startsWith('demo-')) ||
     !e.closest('[class^="ui-"], [class*=" ui-"]') ||
-    e.matches(':is(p, .ui-text, .ui-markdown-view) a[href], .ui-markdown-view :is(label, input)');
+    // a link of running text is not measured, except where a task's box could take its taps
+    (e.matches(':is(p, .ui-text, .ui-markdown-view) a[href]') && !e.closest('[data-id="markdown-view"][data-extra]'));
   // a tile's own menu lies on it: what it takes there, its reach too, is on purpose
   const menuOf = (e, by) => !!by && e.matches('.ui-grid-view__tile') && by.closest('.ui-grid-view__menu')?.parentElement === e.parentElement;
   const kinds = new Map([...UI.items.values()].map((it) => [it.id, it.kind || 'component']));
@@ -315,6 +355,7 @@ const MEASURE = `(w) => {
           break;
         }
       }
+      const inText = owner.matches('.ui-markdown-view a'); // needs no finger's size, but keeps its own taps
       const outside = (x, y) => !!clip && (x < clip.left || x >= clip.right || y < clip.top || y >= clip.bottom);
       [[-1, 0, 'left'], [1, 0, 'right'], [0, -1, 'up'], [0, 1, 'down']].forEach(([dx, dy, name], i) => {
         let n = 0;
@@ -322,7 +363,7 @@ const MEASURE = `(w) => {
         f.reach[i] = n;
         const x = cx + dx * (n + 1), y = cy + dy * (n + 1);
         const there = document.elementFromPoint(x, y);
-        if (n < half && !isTarget(there) && !outside(x, y)) f.short.push(name + ' (' + (there ? desc(there) : 'nothing') + ')');
+        if (n < half && !inText && !isTarget(there) && !outside(x, y)) f.short.push(name + ' (' + (there ? desc(there) : 'nothing') + ')');
       });
       // its own box must stay its own: a quarter in from each side, and just inside each edge, where a neighbour's
       // hit area drawn above it would reach first
@@ -358,8 +399,9 @@ const MEASURE = `(w) => {
     const room = cell.getBoundingClientRect().width / 2 >= 2 * (half + 2) + 8;
     return [e.closest('section').dataset.extra, parseFloat(a.width), parseFloat(a.height), room, free];
   });
-  // the back button's whole area, across and down through its middle
-  const areas = [...host.querySelectorAll('[data-id="back-navigation"][data-extra] .ui-back-navigation')].map((e) => {
+  // the whole area of the back button, a kebab and a task's box, across and down through its middle
+  const WHOLE = '[data-id="back-navigation"][data-extra] .ui-back-navigation, [data-id="kebab"] .ui-kebab, [data-id="markdown-view"] input:enabled';
+  const areas = [...host.querySelectorAll(WHOLE)].map((e) => {
     e.scrollIntoView({ block: 'center' });
     const r = e.getBoundingClientRect();
     const reach = (dx, dy) => {
@@ -367,9 +409,16 @@ const MEASURE = `(w) => {
       while (n < 60 && document.elementFromPoint(r.left + r.width / 2 + dx * (n + 0.25), r.top + r.height / 2 + dy * (n + 0.25)) === e) n += 0.25;
       return n;
     };
-    const icon = e.querySelector('svg');
-    icon.style.pointerEvents = 'none'; // the area is the button's own; its icon is in the way of the points
-    return [e.closest('section').dataset.extra, reach(-1, 0) + reach(1, 0), reach(0, -1) + reach(0, 1)];
+    // the area is the button's own; its icon is in the way of the points
+    e.querySelectorAll('svg').forEach((icon) => (icon.style.pointerEvents = 'none'));
+    const { id, extra } = e.closest('section').dataset;
+    return [id + (extra ? ' (' + extra + ')' : ''), reach(-1, 0) + reach(1, 0), reach(0, -1) + reach(0, 1)];
+  });
+  // renderers write a task's box disabled, and the part enables it once the text is drawn: nothing may move then
+  const still = [...host.querySelectorAll('[data-id="markdown-view"][data-extra] .ui-markdown-view')].every((v) => {
+    const { height } = v.getBoundingClientRect();
+    v.querySelectorAll('input').forEach((box) => (box.disabled = true));
+    return v.getBoundingClientRect().height === height;
   });
   // controls whose position a project's CSS took away: how far from its own box each still takes a tap
   const TAKEN = 'main .mine { all: unset } main .kept { position: static }';
@@ -413,7 +462,7 @@ const MEASURE = `(w) => {
     e.style.position = 'static';
     return [e.localName, kept, high()];
   });
-  return { half, out, high, rows, menus, areas, taken, inline };
+  return { half, out, high, rows, menus, areas, still, taken, inline };
 }`;
 
 const b = await launch();
@@ -434,6 +483,7 @@ const {
   rows,
   menus,
   areas,
+  still,
   taken,
   inline,
 }: {
@@ -443,6 +493,7 @@ const {
   rows: [string, number][];
   menus: [string, number, number, boolean, boolean][];
   areas: [string, number, number][];
+  still: boolean;
   taken: [string, number, boolean, number][];
   inline: [string, number, number][];
 } = await page.evaluate(call(MEASURE, width));
@@ -508,7 +559,8 @@ const thin = [
 // a quarter of a pixel less: the points fall between pixels
 for (const [place, w, h] of areas)
   if (Math.min(w, h) < 2 * (half + 2) - 0.25)
-    thin.push(`back-navigation (${place}) is pressed at ${w} x ${h}px, less than a finger`);
+    thin.push(`${place} is pressed at ${w} x ${h}px, less than a finger`);
+if (!still) thin.push('markdown-view: the tasks move when their boxes are enabled');
 for (const [what, most, own, far] of taken) {
   if (!own) thin.push(`${what}: another control takes the middle of one`);
   if (far > most) thin.push(`${what}: a tap ${far}px from its own box is still its own`);
@@ -519,10 +571,9 @@ for (const [what, kept, shut] of inline) {
   if (shut !== 0)
     thin.push(`inline ${what} without a position too: its area is ${shut}px high, not 0`);
 }
-if (a.list)
-  for (const [place, w, h] of areas) console.log(`back-navigation (${place}): ${w} x ${h}`);
+if (a.list) for (const [place, w, h] of areas) console.log(`${place}: ${w} x ${h}`);
 for (const line of new Set(thin)) console.log(`FAIL ${line}`);
-if (areas.length !== 5) console.log(`FAIL ${areas.length} back buttons measured, not 5`);
+if (areas.length !== WHOLE) console.log(`FAIL ${areas.length} whole areas measured, not ${WHOLE}`);
 if (taken.length !== 24) console.log(`FAIL ${taken.length} rows of own controls measured, not 24`);
 if (rows.length !== 2) console.log(`FAIL ${rows.length} placed tab rows measured, not 2`);
 if (
@@ -532,7 +583,7 @@ if (
   !tall.length &&
   !thin.length &&
   rows.length === 2 &&
-  areas.length === 5 &&
+  areas.length === WHOLE &&
   taken.length === 24
 ) {
   console.log('OK');

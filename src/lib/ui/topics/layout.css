@@ -594,17 +594,6 @@
 .ui-split-view__menu > * {
   margin-block: calc(-1 * var(--space-1));
 }
-/* a lone kebab touches nothing here, so under a finger it takes the reach ui.css leaves it out of */
-@media (pointer: coarse) {
-  .ui-split-view__menu .ui-kebab {
-    position: relative;
-  }
-  .ui-split-view__menu .ui-kebab::after {
-    content: '';
-    position: absolute;
-    inset: min(0px, calc((100% - var(--size-hit-touch)) / 2));
-  }
-}
 .ui-split-view__body {
   /* words only a screen reader gets (.ui-vh) stay inside what scrolls */
   position: relative;

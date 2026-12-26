@@ -16414,6 +16414,7 @@
 					"space/3",
 					"space/4",
 					"space/5",
+					"size/hit-touch",
 					"radius/s",
 					"radius/m",
 					"line/hair",

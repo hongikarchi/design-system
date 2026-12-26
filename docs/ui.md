@@ -399,7 +399,9 @@ Under a finger a control with a `ui-` class, a project's own `ui-<project>-<name
 `all: unset` and `position: static`, not under `all: unset !important` or `display: contents`; there is none in running
 text and in the parts the touch block of `ui.css` leaves out. Where a link's own `::after` has to cover its card, or a
 badge or an open panel inside a control has to lie over what is outside it, give that control
-`will-change: auto !important`, and a link that covers its card `position: static` as well. A project's own control
+`will-change: auto !important`, and a link that covers its card `position: static` as well. Rows of a project's own that
+each end with a `ui-kebab` or another small icon button stand `--size-hit-touch` apart under a coarse pointer, or the
+area of one takes the edge of the one above it. A project's own control
 without such a class gets none, wherever it stands: give it the size of a finger, use `ui-button`, or name it as a part.
 
 ### Taking one part
