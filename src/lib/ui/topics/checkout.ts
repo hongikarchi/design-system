@@ -2,10 +2,18 @@
    The goods are neutral office things (a print, a board, a book) and every price is canned.
    Icons defined here, prefixed so that they cannot collide: checkout-bank, checkout-phone, checkout-ticket. */
 import { UI, type Topic, type El, type Props } from '../ui';
+import { wireAddToCart } from '../behaviours/checkout/add-to-cart';
+import { wireCartItem } from '../behaviours/checkout/cart-item';
+import { setStep, stepStatus, wireCheckoutSteps } from '../behaviours/checkout/checkout-steps';
+import { wireCouponField } from '../behaviours/checkout/coupon-field';
+import { wireOptionPicker } from '../behaviours/checkout/option-picker';
+import { wireOrderConfirmation } from '../behaviours/checkout/order-confirmation';
+import { bump, wirePriceSummary } from '../behaviours/checkout/price-summary';
+import { wireProductCard } from '../behaviours/checkout/product-card';
+import { won } from '../behaviours/checkout/won';
 
 const { icon, attrs, pic, $, $$, on } = UI;
 const btn = UI.button;
-const won = (n: unknown) => Number(n).toLocaleString('ko-KR') + '원';
 
 UI.icons({
   'checkout-bank':
@@ -105,29 +113,15 @@ const stepNames: [string, string][] = [
   ['payment', '결제'],
   ['done', '완료'],
 ];
-const stepStatus = (i: number, at: number) =>
-  i < at || at === stepNames.length - 1 ? 'done' : i === at ? 'current' : 'todo';
 const checkoutSteps = (p = {}) => {
   const v = { current: 'cart', ...p },
     at = stepNames.findIndex((s) => s[0] === v.current);
   return `<ol ${attrs('checkout-steps', v)} data-ui="checkout-steps">${stepNames
     .map(([id, ko], i) => {
-      const st = stepStatus(i, at);
+      const st = stepStatus(i, at, stepNames.length);
       return `<li data-step="${id}" data-status="${st}"><button type="button" class="ui-checkout-steps__step"${i === at ? ' aria-current="step"' : ''}${st === 'todo' ? ' disabled' : ''}><span class="ui-checkout-steps__mark"><i>${i + 1}</i>${icon('check', 's')}</span><span class="ui-checkout-steps__label">${ko}</span></button></li>`;
     })
     .join('')}</ol>`;
-};
-const setStep = (el: El, id: string) => {
-  const at = stepNames.findIndex((s) => s[0] === id);
-  if (at < 0) return;
-  el.dataset.current = id;
-  $$('li', el).forEach((li, i) => {
-    const st = stepStatus(i, at),
-      b = $('button', li);
-    li.dataset.status = st;
-    b.disabled = st === 'todo';
-    i === at ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current');
-  });
 };
 
 const methods: Record<string, [string, string, string]> = {
@@ -565,205 +559,32 @@ export const checkout: Topic = {
 
 /* ---------- behaviour ---------- */
 
-const said = (el: El, name: string, detail?: any) =>
-  el.dispatchEvent(new CustomEvent(name, { bubbles: true, detail }));
-const bump = (el: El) => {
-  el.removeAttribute('data-bump');
-  void el.offsetWidth;
-  el.setAttribute('data-bump', '');
-};
+UI.part('product-card', wireProductCard);
 
-/* product-card: the heart saves and unsaves */
-UI.part('product-card', (el) => {
-  const save = $('.ui-product-card__save', el);
-  on(save, 'click', () => {
-    const now = save.getAttribute('aria-pressed') !== 'true';
-    save.setAttribute('aria-pressed', String(now));
-    el.dataset.saved = String(now);
-    said(el, 'ui-save', now);
-  });
-});
+UI.part('option-picker', wireOptionPicker);
 
-/* option-picker: one of the [role=radio] buttons is picked; an unavailable one cannot be */
-UI.part('option-picker', (el) => {
-  const list = () => $$('[role=radio]', el),
-    ok = (b: El) => b.getAttribute('aria-disabled') !== 'true';
-  const pick = (b: El, focus?: boolean) => {
-    if (!ok(b)) return said(el, 'ui-unavailable', b);
-    list().forEach((x) => {
-      const s = x === b;
-      x.setAttribute('aria-checked', String(s));
-      x.tabIndex = s ? 0 : -1;
-    });
-    if (focus) b.focus();
-    el.dataset.value = b.dataset.value;
-    said(el, 'ui-pick', b);
-  };
-  on(el, 'click', (e) => {
-    const b = e.target.closest('[role=radio]');
-    if (b) pick(b);
-  });
-  on(el, 'keydown', (e) => {
-    const k = (
-        { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>
-      )[e.key],
-      able = list().filter(ok),
-      i = able.indexOf(document.activeElement as El);
-    if (!k || i < 0) return;
-    e.preventDefault();
-    pick(able[(i + k + able.length) % able.length]!, true);
-  });
-});
+UI.part('add-to-cart', wireAddToCart);
 
-/* add-to-cart: the button becomes a quantity; taking the last one away brings the button back */
-UI.part('add-to-cart', (el) => {
-  const b = $('.ui-add-to-cart__button', el),
-    box = $('.ui-add-to-cart__qty', el),
-    [minus, plus] = $$('button', box) as [El, El],
-    input = $('input', box);
-  const max = +el.dataset.max! || 9;
-  let n = el.dataset.state === 'added' ? +input.value || 1 : 0;
-  const show = () => {
-    if (el.dataset.state !== 'disabled') el.dataset.state = n ? 'added' : 'default';
-    input.value = n || 1;
-    minus.innerHTML = icon(n > 1 ? 'minus' : 'trash');
-    minus.setAttribute('aria-label', n > 1 ? '하나 빼기' : '장바구니에서 빼기');
-    plus.disabled = n >= max;
-  };
-  const set = (v: number, focus?: El | null) => {
-    n = Math.max(0, Math.min(max, v));
-    show();
-    if (focus) focus.focus();
-    said(el, 'ui-change', n);
-  };
-  on(b, 'click', () => set(1, plus));
-  on(plus, 'click', () => set(n + 1));
-  on(minus, 'click', () => set(n - 1, n - 1 ? null : b));
-  show();
-});
+UI.part('cart-item', wireCartItem);
 
-/* cart-item: the quantity sets the line price; the cross removes the row and leaves a way back */
-UI.part('cart-item', (el) => {
-  const price = +el.dataset.price! || 0,
-    out = $('.ui-cart-item__price', el),
-    input = $('.ui-cart-item__qty input', el);
-  const sync = () => {
-    if (el.dataset.state === 'sold-out') return;
-    const n = +input.value || 1;
-    out.textContent = won(price * n);
-    said(el, 'ui-change', { qty: el.dataset.state === 'removed' ? 0 : n, price });
-  };
-  /* the shared stepper has already changed the number when this runs */
-  on(el, 'click', (e) => {
-    if (e.target.closest('.ui-cart-item__remove')) {
-      el.dataset.state = 'removed';
-      sync();
-      $('.ui-cart-item__undo button', el).focus();
-    } else if (e.target.closest('.ui-cart-item__undo button')) {
-      el.dataset.state = 'default';
-      sync();
-      $('.ui-cart-item__remove', el).focus();
-    } else if (e.target.closest('.ui-cart-item__qty')) sync();
-  });
-  on(input, 'change', sync);
-  on(input, 'keydown', (e) => {
-    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') setTimeout(sync);
-  });
-});
+UI.part('price-summary', (el) => wirePriceSummary(el, { bill }));
 
-/* price-summary: el.dispatchEvent(new CustomEvent('ui-price', { detail: { goods, discount } })) recomputes it */
-UI.part('price-summary', (el) => {
-  const cell = (row: string) => $(`[data-row="${row}"] dd`, el);
-  on(el, 'ui-price', (e) => {
-    const b = bill(+e.detail.goods || 0, !!e.detail.discount);
-    el.dataset.discount = String(!!e.detail.discount);
-    el.dataset.shipping = b.ship ? 'paid' : 'free';
-    cell('goods').textContent = won(b.goods);
-    cell('shipping').textContent = b.ship ? won(b.ship) : '무료';
-    cell('discount').textContent = '-' + won(b.off);
-    const total = cell('total');
-    if (total.textContent !== won(b.total)) {
-      total.textContent = won(b.total);
-      bump(total);
-    }
-  });
-});
-
-/* coupon-field: the code in data-code works, anything else is told so under the field */
+/* the line in the HTML stays until the first error; after it the line names the code of the element */
 UI.part('coupon-field', (el) => {
-  const input = $('input', el),
-    apply = $('.ui-coupon-field__row button', el),
-    remove = $('.ui-coupon-field__applied button', el),
-    help = $('.ui-help', el);
-  const code = (el.dataset.code || '').toUpperCase();
-  const say = (state: string, text: string, glyph?: string) => {
-    el.dataset.state = state;
-    help.innerHTML = (glyph ? icon(glyph, 's') : '') + text;
-    state === 'error' ? help.setAttribute('data-tone', 'error') : help.removeAttribute('data-tone');
-    input.setAttribute('aria-invalid', String(state === 'error'));
-  };
-  const tryCode = () => {
-    const v = input.value.trim().toUpperCase();
-    if (!v) {
-      say('error', '코드를 넣어 주세요', 'alert');
-      return input.focus();
-    }
-    if (v !== code) {
-      say('error', '쓸 수 없는 코드입니다', 'alert');
-      input.focus();
-      return input.select();
-    }
-    say('applied', '10% 할인을 적용했습니다', 'check');
-    remove.focus();
-    said(el, 'ui-coupon', true);
-  };
-  on(apply, 'click', tryCode);
-  on(input, 'keydown', (e) => {
-    if (e.key === 'Enter' && !e.isComposing) {
-      e.preventDefault();
-      tryCode();
-    }
+  const help = $('.ui-help', el),
+    line = help.innerHTML;
+  wireCouponField(el, {
+    hint: `견본 코드 ${(el.dataset.code || '').toUpperCase()}`,
+    applied: '10% 할인을 적용했습니다',
   });
-  on(input, 'input', () => {
-    if (el.dataset.state === 'error') say('default', `견본 코드 ${code}`);
-  });
-  on(remove, 'click', () => {
-    input.value = '';
-    say('default', `견본 코드 ${code}`);
-    input.focus();
-    said(el, 'ui-coupon', false);
-  });
+  help.innerHTML = line;
 });
 
-/* checkout-steps: a finished step can be pressed to go back to it */
-UI.part('checkout-steps', (el) => {
-  on(el, 'click', (e) => {
-    const li = e.target.closest('li[data-status="done"]');
-    if (!li || !el.contains(li)) return;
-    setStep(el, li.dataset.step);
-    $('button', li).focus();
-    said(el, 'ui-step', li.dataset.step);
-  });
-});
+UI.part('checkout-steps', wireCheckoutSteps);
 
-/* order-confirmation: the small button copies the order number */
-UI.part('order-confirmation', (el) => {
-  const b = $('.ui-order-confirmation__no button', el),
-    no = $('.ui-order-confirmation__no b', el);
-  if (!b) return;
-  on(b, 'click', () => {
-    try {
-      if (navigator.clipboard) navigator.clipboard.writeText(no.textContent!).catch(() => {});
-    } catch (err) {
-      /* not allowed here */
-    }
-    b.innerHTML = icon('check', 's');
-    setTimeout(() => {
-      b.innerHTML = icon('copy', 's');
-    }, 1200);
-    UI.toast('주문 번호를 복사했습니다', { type: 'success' });
-  });
-});
+UI.part('order-confirmation', (el) =>
+  wireOrderConfirmation(el, { say: (text, opt) => UI.toast(text, opt) }),
+);
 
 /* ---------- sample-only behaviour ---------- */
 

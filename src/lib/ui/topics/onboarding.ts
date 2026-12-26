@@ -6,7 +6,14 @@
    for the current step's mark, a green tick for a done one, the current row on the selected ground).
    The point colour appears only where the rules allow it: the ring around a tour's target, the
    current step's mark, the dot that invites. */
-import { UI, type Topic, type El, type Props } from '../ui';
+import { UI, type Topic, type Props } from '../ui';
+import { wireHotspot } from '../behaviours/onboarding/hotspot';
+import { wirePermissionPriming } from '../behaviours/onboarding/permission-priming';
+import { wirePersonalization } from '../behaviours/onboarding/personalization';
+import { wireProductTour } from '../behaviours/onboarding/product-tour';
+import { wireSetupChecklist } from '../behaviours/onboarding/setup-checklist';
+import { wireTemplatePicker } from '../behaviours/onboarding/template-picker';
+import { wireWalkthrough } from '../behaviours/onboarding/walkthrough';
 
 const { icon, attrs, pic, $, $$, on } = UI;
 const btn = UI.button;
@@ -453,54 +460,8 @@ UI.part('onboarding-splash', (el) => {
   });
 });
 
-/* walkthrough: next turns the page; the last page starts the app; skip goes straight there */
-UI.part('walkthrough', (el) => {
-  const track = $('.ui-walkthrough__track', el),
-    dots = $$('.ui-walkthrough__dots i', el),
-    next = $('.ui-walkthrough__foot .ui-button', el),
-    secs = $$('.ui-walkthrough__page', el),
-    done = $('.ui-walkthrough__done', el);
-  const last = secs.length - 1;
-  const show = (n: number) => {
-    el.dataset.page = n as any;
-    track.style.transform = `translateX(${-n * 100}%)`;
-    dots.forEach((d, i) => d.toggleAttribute('data-on', i === n));
-    secs.forEach((s, i) => s.setAttribute('aria-hidden', String(i !== n)));
-    if (next) next.textContent = n === last ? '시작' : '다음';
-  };
-  const finish = () => {
-    done.hidden = false;
-    setTimeout(() => {
-      done.hidden = true;
-      show(0);
-    }, 1400);
-  };
-  if (next)
-    on(next, 'click', () => {
-      const n = Number(el.dataset.page);
-      n < last ? show(n + 1) : finish();
-    });
-  on($('.ui-walkthrough__skip', el), 'click', finish);
-  let x0: number | null = null;
-  on(track, 'pointerdown', (e) => {
-    x0 = e.clientX;
-  });
-  on(track, 'pointerup', (e) => {
-    if (x0 === null) return;
-    const d = e.clientX - x0,
-      n = Number(el.dataset.page);
-    x0 = null;
-    if (d < -16) n < last ? show(n + 1) : finish();
-    else if (d > 16 && n > 0) show(n - 1);
-    else if (Math.abs(d) <= 16 && !next)
-      n < last ? show(n + 1) : finish(); /* a tap on a swipe-only walkthrough turns too */
-  });
-  on(el, 'keydown', (e) => {
-    const n = Number(el.dataset.page);
-    if (e.key === 'ArrowRight' && n < last) show(n + 1);
-    if (e.key === 'ArrowLeft' && n > 0) show(n - 1);
-  });
-});
+/* walkthrough: there is no app behind the sample, so it goes back to its first page */
+UI.part('walkthrough', (el) => wireWalkthrough(el, { onDone: (again) => setTimeout(again, 1400) }));
 
 /* welcome sample: the answer comes as a toast once the dialog has closed */
 UI.part('onboarding-welcome', (el) => {
@@ -517,66 +478,28 @@ UI.part('onboarding-welcome', (el) => {
   });
 });
 
-/* product tour: next moves the ring and the card to the next target; skip or the end closes it */
+/* product tour: the sample can take the tour again */
 UI.part('product-tour', (el) => {
-  const card = $('.ui-product-tour', el),
-    again = $('.demo-onboarding-again', el),
-    targets = $$('[data-tour-at]', el);
-  let i = 0;
-  const show = (n: number) => {
-    i = n;
-    el.toggleAttribute('data-touring', true);
-    targets.forEach((t, k) => t.toggleAttribute('data-tour-target', k === n));
-    $('[data-n]', card).textContent = (n + 1) as any;
-    $('[data-t]', card).textContent = tourSteps[n]![0];
-    $('[data-d]', card).textContent = tourSteps[n]![1];
-    $('[data-next]', card).textContent = n === tourSteps.length - 1 ? '마침' : '다음';
-    card.style.setProperty('--_at', `${targets[n]!.offsetLeft + targets[n]!.offsetWidth / 2}px`);
-  };
-  const end = () => {
-    card.hidden = true;
-    el.removeAttribute('data-touring');
-    targets.forEach((t) => t.removeAttribute('data-tour-target'));
-    again.hidden = false;
-    again.focus();
-  };
-  on(card, 'click', (e) => {
-    if (e.target.closest('[data-skip]')) end();
-    else if (e.target.closest('[data-next]')) i < tourSteps.length - 1 ? show(i + 1) : end();
+  const again = $('.demo-onboarding-again', el);
+  const start = wireProductTour(el, {
+    steps: tourSteps.map(([title, text]) => ({ title, text })),
+    onEnd: () => {
+      again.hidden = false;
+      again.focus();
+    },
   });
   on(again, 'click', () => {
-    card.hidden = false;
     again.hidden = true;
-    show(0);
-    $('[data-next]', card).focus();
+    start();
   });
-  if (!card.hidden) requestAnimationFrame(() => show(0));
 });
 
-/* setup checklist: a press on a step does it; the first open one becomes current; all done says so */
+/* setup checklist: start again so the sample can be pressed once more */
 UI.part('setup-checklist', (el) =>
-  on(el, 'click', (e) => {
-    const row = e.target.closest('.ui-setup-checklist__row');
-    if (!row) return;
-    const li = row.parentElement;
-    if (li.dataset.stepState === 'done') return;
-    li.dataset.stepState = 'done';
-    row.setAttribute('aria-disabled', 'true');
-    const items = $$('.ui-setup-checklist__steps > li', el),
-      n = items.filter((x) => x.dataset.stepState === 'done').length;
-    items.forEach((x) => {
-      if (x.dataset.stepState !== 'done') x.dataset.stepState = 'todo';
-    });
-    const nextUp = items.find((x) => x.dataset.stepState !== 'done');
-    if (nextUp) {
-      nextUp.dataset.stepState = 'current';
-      $('button', nextUp).focus();
-    }
-    $('[data-count]', el).textContent = `${n}/${items.length}`;
-    if (n === items.length) {
-      el.dataset.state = 'done';
+  wireSetupChecklist(el, {
+    onDone: () =>
       setTimeout(() => {
-        /* start again so the sample can be pressed once more */
+        const items = $$('.ui-setup-checklist__steps > li', el);
         items.forEach((x, k) => {
           x.dataset.stepState = k < 2 ? 'done' : k === 2 ? 'current' : 'todo';
           const b = $('button', x);
@@ -585,107 +508,34 @@ UI.part('setup-checklist', (el) =>
         });
         $('[data-count]', el).textContent = `2/${items.length}`;
         el.dataset.state = 'in-progress';
-      }, 2400);
-    }
+      }, 2400),
   }),
 );
 
-/* permission priming: allow brings the system's own question; later leaves it for another time */
-UI.part('permission-priming', (el) => {
-  const sys = $('.ui-permission-priming__system', el),
-    said = $('.ui-permission-priming__said', el),
-    main = $('.ui-permission-priming__foot .ui-button', el);
-  let t = 0;
-  const say = (text: string) => {
-    el.dataset.answered = 'true';
-    said.hidden = false;
-    said.textContent = text;
-    clearTimeout(t);
-    t = window.setTimeout(() => {
-      el.removeAttribute('data-answered');
-      said.hidden = true;
-    }, 2400);
-  };
-  on(main, 'click', () => {
-    sys.hidden = false;
-    $('[data-answer="yes"]', sys).focus();
-  });
-  on($('[data-later]', el), 'click', () => say('설정에서 언제든 켤 수 있습니다'));
-  on(sys, 'click', (e) => {
-    const b = e.target.closest('[data-answer]');
-    if (!b) return;
-    sys.hidden = true;
-    say(b.dataset.answer === 'yes' ? '켰습니다' : '꺼 두었습니다');
-    el.focus();
-  });
-});
+UI.part('permission-priming', wirePermissionPriming);
 
-/* personalization: chips toggle; the count and the continue button follow */
-UI.part('personalization', (el) =>
-  on(el, 'click', (e) => {
-    const c = e.target.closest('.ui-chip');
-    if (c) c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true'));
-    const n = $$('.ui-chip[aria-pressed="true"]', el).length,
-      go = $('.ui-personalization__q .ui-button', el),
-      said = $('.ui-personalization__said', el);
-    $('[data-count]', el).textContent = `${n}개 고름`;
-    go.disabled = !n;
-    go.dataset.state = n ? 'default' : 'disabled';
-    el.dataset.state = n ? 'picked' : 'empty';
-    if (e.target.closest('.ui-personalization__q .ui-button') && n)
-      said.textContent = `${n}개 분야로 맞췄습니다`;
-    else if (c) said.textContent = '';
+UI.part('personalization', wirePersonalization);
+
+UI.part('template-picker', (el) =>
+  wireTemplatePicker(el, {
+    onCreate: (name) => UI.toast(`'${name}' 틀로 새 문서를 만들었습니다`),
   }),
 );
 
-/* template picker: one card at a time; create says what it made */
-UI.part('template-picker', (el) => {
-  const cards = $$('[role=radio]', el);
-  const pick = (c: El) =>
-    cards.forEach((x) => {
-      x.setAttribute('aria-checked', String(x === c));
-      x.tabIndex = x === c ? 0 : -1;
-    });
-  on(el, 'click', (e) => {
-    const c = e.target.closest('[role=radio]');
-    if (c) pick(c);
-    if (e.target.closest('.ui-template-picker > .ui-button')) {
-      const cur = cards.find((x) => x.getAttribute('aria-checked') === 'true');
-      UI.toast(`'${$('.ui-template-picker__name', cur).textContent}' 틀로 새 문서를 만들었습니다`);
-    }
-  });
-  on(el, 'keydown', (e) => {
-    const i = cards.indexOf(document.activeElement as El),
-      k = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[
-        e.key
-      ];
-    if (i < 0 || !k) return;
-    e.preventDefault();
-    const n = cards[(i + k + cards.length) % cards.length]!;
-    pick(n);
-    n.focus();
-  });
-});
-
-/* hotspot: the dot opens its note; "got it" puts the dot away (the sample can bring it back) */
+/* hotspot: the sample can bring the dot back */
 UI.part('hotspot', (el) => {
   const spot = $('.ui-hotspot', el),
-    dot = $('.ui-hotspot__dot', el),
-    card = $('.ui-hotspot__card', el),
     again = $('.demo-onboarding-again', el);
-  const f = UI.float(dot, card, { onOpen: () => $('[data-got-it]', card).focus() });
-  on(dot, 'click', f.toggle);
-  on($('[data-got-it]', card), 'click', () => {
-    f.close(false);
-    spot.dataset.state = 'seen';
-    spot.hidden = true;
-    again.hidden = false;
-    again.focus();
+  wireHotspot(spot, {
+    onSeen: () => {
+      again.hidden = false;
+      again.focus();
+    },
   });
   on(again, 'click', () => {
     spot.hidden = false;
     spot.dataset.state = 'closed';
     again.hidden = true;
-    dot.focus();
+    $('.ui-hotspot__dot', el).focus();
   });
 });

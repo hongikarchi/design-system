@@ -21,6 +21,7 @@
    Shared parts: menu, tabs, radios, pick, and the attribute data-toggle (flips aria-pressed).
 
    A page without a build step gets UI on window from the browser build (src/lib/browser.ts). */
+import { countWords } from './count-words';
 import type { DividerOptions } from './divider';
 import { $, $$, esc, on, type El } from './dom';
 import type { float, rove } from './float';
@@ -284,8 +285,7 @@ UI.catalog = () => ({
 UI.esc = esc;
 let uid = 0;
 UI.uid = (p = 'u') => `${p}-${++uid}`;
-UI.countWords = (n, words = `${n}개`) =>
-  `<span class="ui-vh"> ${UI.esc(words)}</span><span aria-hidden="true">${n}</span>`;
+UI.countWords = countWords;
 
 UI.attrs = (id, p = {}, more = '') =>
   `class="${UI.prefix(id)}${id}${more ? ' ' + more : ''}"` +
