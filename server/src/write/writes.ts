@@ -14,12 +14,12 @@ import type {
   Written,
 } from '../../../contracts/operations.ts';
 import { refuse } from '../errors.ts';
-import { isUnder, posix, readBytes } from '../project/files.ts';
+import { isUnder, posix, readMany } from '../project/files.ts';
 import { branchOf, uncommitted } from '../project/git.ts';
 import { applyAll } from './apply.ts';
-import { diffOf } from './diff.ts';
+import { diffOf, startOf } from './diff.ts';
 import { rowOf } from './summary.ts';
-import { targetOf } from './target.ts';
+import { targetsOf } from './target.ts';
 
 /* The two steps every write into a project takes (docs/SPEC.md, "Writing"): a preview, then exactly that preview. This
    is the only place of the program that writes into a project. */
@@ -38,10 +38,11 @@ export const PAGE_FILES = 200;
 export const PAGE_TEXT = 24_000;
 /** A line longer than this (a packed script, a drawing) is cut, with how much of it is gone. */
 const LINE = 2_000;
-const cutLine = (line: DiffLine): DiffLine =>
-  line.text.length > LINE
-    ? { ...line, text: `${line.text.slice(0, LINE)}… (${line.text.length - LINE} more characters)` }
-    : line;
+const cutLine = (line: DiffLine): DiffLine => {
+  if (line.text.length <= LINE) return line;
+  const start = startOf(line.text, LINE);
+  return { ...line, text: `${start}… (${line.text.length - start.length} more characters)` };
+};
 
 /** The files of a change as it is shown at once: of many, the new and deleted ones without their lines, and the changed
     ones with them as long as they are not too many to read (a newer version of a preset changes hundreds of files). */
@@ -70,6 +71,9 @@ function brief(files: DiffFile[]): DiffFile[] {
 export interface Change {
   path: string;
   after: string | Buffer | null;
+  /** What the file held when the change was worked out from it, null when there was none. What a person saves while the
+      preview is made would otherwise be shown as taken out, and written over. */
+  read?: string | Buffer | null;
 }
 /** What an operation wants to write. */
 export interface Plan {
@@ -105,6 +109,10 @@ interface Held {
   files: { path: string; target: string; before: string | null; after: Buffer | null }[];
 }
 
+const pathOf = ({ path }: { path: string }): string => path;
+/** Whether a file still holds what was read of it. An empty one and none are the same: neither has a line to lose. */
+const holds = (now: Buffer | null, read: string | Buffer | null): boolean =>
+  (now ?? Buffer.alloc(0)).equals(Buffer.from(read ?? ''));
 const hash = (data: Buffer | string): string => createHash('sha256').update(data).digest('hex');
 /** The same input gives the same text, whatever the order of its keys. */
 const canonical = (value: unknown): string =>
@@ -202,11 +210,12 @@ export class Writes {
 
   /** The change that writes back what a reversible write changed; refused as stale when any of its
       files changed since (docs/SPEC.md, "Writing"). */
-  undoPlan(project: string, root: string, id: string): Plan {
+  async undoPlan(project: string, root: string, id: string): Promise<Plan> {
     const held = this.#undoableOf(project, id);
+    const there = await readMany(root, held.files.map(pathOf));
     const changed = held.files
       .filter(({ path, after }) => {
-        const now = readBytes(root, path);
+        const now = there.get(path) ?? null;
         return now && after ? !now.equals(after) : now !== after;
       })
       .map(({ path }) => path);
@@ -217,7 +226,7 @@ export class Writes {
         changed,
       );
     return {
-      changes: held.files.map(({ path, before }) => ({ path, after: before })),
+      changes: held.files.map(({ path, before, after }) => ({ path, after: before, read: after })),
       places: held.files.map(({ path }) => path),
     };
   }
@@ -287,16 +296,28 @@ export class Writes {
     const { root } = request.project;
     const plan = await request.plan();
     const files: Held['files'] = [];
+    const changed: string[] = [];
     const whole: DiffFile[] = [];
-    for (const { path, after } of plan.changes) {
-      const target = targetOf(root, plan.places, path);
-      const before = readBytes(root, path);
+    const targets = targetsOf(root, plan.places, plan.changes.map(pathOf));
+    const stays = plan.kept ?? [];
+    const there = await readMany(root, [...plan.changes, ...stays].map(pathOf));
+    for (const [i, { path, after, read }] of plan.changes.entries()) {
+      const target = targets[i]!;
+      const before = there.get(path) ?? null;
       const bytes = typeof after === 'string' ? Buffer.from(after, 'utf8') : after;
       if (before && bytes ? before.equals(bytes) : before === bytes) continue; // nothing changes
+      if (read !== undefined && !holds(before, read)) changed.push(path);
       if (files.some((file) => file.target === target)) throw new Error(`${path} is changed twice`);
       files.push({ path, target, before: before && hash(before), after: bytes });
       whole.push({ ...diffOf(path, before, bytes), size: (bytes ?? before)!.length });
     }
+    if (changed.length)
+      throw refuse(
+        'preview_stale',
+        `No preview was made: changed while it was worked out: ${changed.join(', ')}.`,
+        changed,
+        [request.operation],
+      );
     const [branch, open] = await Promise.all([
       branchOf(root),
       uncommitted(
@@ -305,8 +326,8 @@ export class Writes {
       ),
     ]);
     for (const diff of whole) if (open.has(diff.path)) diff.uncommitted = true;
-    const kept = (plan.kept ?? []).map(({ path, preset }) => ({
-      ...diffOf(path, readBytes(root, path), preset),
+    const kept = stays.map(({ path, preset }) => ({
+      ...diffOf(path, there.get(path) ?? null, preset),
       size: preset.length,
     }));
     const diffs = brief(whole);
@@ -381,7 +402,8 @@ export class Writes {
         again,
       );
     }
-    const writes = held.files.map((file) => ({ file, before: readBytes(held.root, file.path) }));
+    const there = await readMany(held.root, held.files.map(pathOf));
+    const writes = held.files.map((file) => ({ file, before: there.get(file.path) ?? null }));
     const changed = writes
       .filter(({ file, before }) => (before && hash(before)) !== file.before)
       .map(({ file }) => file.path);
@@ -395,9 +417,10 @@ export class Writes {
       );
     }
     try {
+      const targets = targetsOf(held.root, held.places, held.files.map(pathOf));
       await applyAll(
-        writes.map(({ file, before }) => {
-          const target = targetOf(held.root, held.places, file.path);
+        writes.map(({ file, before }, i) => {
+          const target = targets[i]!;
           if (target !== file.target)
             throw refuse('outside_project', `${file.path} leads elsewhere than at the preview.`, [
               file.path,

@@ -567,7 +567,7 @@ UI.part('sidebar-layout', (el) => {
   });
 });
 
-/* the split view has a divider, and so do the side columns of the catalogue (src/lib/catalog/catalog.ts) */
+/* the split view has a divider, and so do the side columns of the catalogue (src/lib/catalog/columns.ts) */
 UI.divider = (d, opt) => void wireDivider(d, opt);
 
 UI.part('split-view', wireSplitView);

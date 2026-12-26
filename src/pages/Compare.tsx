@@ -32,6 +32,9 @@ const pageAddress = (t: CompareTarget, when: 'before' | 'now', path: string) =>
     .map(encodeURIComponent)
     .join('/')}`;
 
+const snapshotAt = (t: CompareTarget, when: 'before' | 'now', doc: Document) =>
+  snapshotOf(doc, new URL(pageAddress(t, when, ''), location.href).href);
+
 /** A page opened out of sight, once it has loaded and its fonts are there. */
 function opened(address: string): Promise<{ frame: HTMLIFrameElement; doc: Document }> {
   return new Promise((done, failed) => {
@@ -106,7 +109,10 @@ export default function Compare({
           if (!servesPages) throw new Error('no server');
           const before = await opened(pageAddress(write, 'before', path));
           const now = await opened(pageAddress(write, 'now', path));
-          const found = differences(snapshotOf(before.doc), snapshotOf(now.doc));
+          const found = differences(
+            snapshotAt(write, 'before', before.doc),
+            snapshotAt(write, 'now', now.doc),
+          );
           const shifted = (d: Difference) => d.changes.some((c) => forms.has(c.before));
           const expected = found.every((d) => shifted(d) || (d.moved && found.some(shifted)));
           read.push({

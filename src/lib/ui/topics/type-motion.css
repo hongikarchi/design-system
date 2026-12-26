@@ -18,6 +18,12 @@
   background: var(--color-ink);
   opacity: 0;
 }
+/* high contrast draws no grounds but the system's own */
+@media (forced-colors: active) {
+  .ui-typewriter__caret {
+    background: CanvasText;
+  }
+}
 [data-run] .ui-typewriter__caret {
   opacity: 1;
 }
@@ -150,6 +156,13 @@
 @keyframes ui-highlight-sweep-draw {
   from {
     transform: scaleX(0);
+  }
+}
+/* in high contrast the words stand on the system's mark from the start: its ink reads on no other ground */
+@media (forced-colors: active) {
+  .ui-highlight-sweep__pen {
+    background: Mark;
+    color: MarkText;
   }
 }
 

@@ -367,6 +367,7 @@ export const form: Topic = {
         'space/3',
         'radius/s',
         'radius/pill',
+        'line/hair',
         'motion/fast',
       ],
       wide: true,

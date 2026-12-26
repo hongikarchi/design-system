@@ -2,11 +2,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { MCP_PATH, PORT } from '../../../contracts/operations.ts';
-import { readText } from '../project/files.ts';
+import { readJson, readText } from '../project/files.ts';
 import { topFolder } from '../project/git.ts';
 import { openProject } from '../project/project-list.ts';
 import type { Change } from '../write/writes.ts';
-import { z } from 'zod';
+import * as z from 'zod';
 import { defineOperation, project, type Operation } from './registry.ts';
 
 /* The AI tools on this PC and the program (docs/SPEC.md, "설정"). Registering a tool is AccountSwitch's; what a project
@@ -23,10 +23,10 @@ const TABLE = /^\s*\[\s*mcp_servers\s*\.\s*(?:design-system|"design-system")\s*\
 const home = (): string => process.env.DESIGN_SYSTEM_HOME || os.homedir();
 const there = (...at: string[]): boolean => fs.existsSync(path.join(home(), ...at));
 
+type ClaudeFile = { mcpServers?: Record<string, unknown> } | null;
 const claudeNames = (top: string): unknown => {
   try {
-    return (JSON.parse(readText(top, CLAUDE) ?? '{}') as { mcpServers?: Record<string, unknown> })
-      .mcpServers?.[NAME];
+    return (readJson(top, CLAUDE) as ClaudeFile)?.mcpServers?.[NAME];
   } catch {
     return undefined;
   }
@@ -52,17 +52,20 @@ export const getAiConnection = defineOperation({
   }),
 });
 
-/** The two files with the program named in them; what they hold besides stays as it is, also an entry of another form. */
+/** The two files with the program named in them; what they hold besides stays as it is, also an entry of another form,
+    the ends of the lines and a byte order mark. */
 export function connectionChanges(top: string): Change[] {
   const changes: Change[] = [];
   const json = readText(top, CLAUDE);
   if (!claudeNames(top)) {
     const eol = json?.includes('\r\n') ? '\r\n' : '\n';
-    const file = (json ? JSON.parse(json) : {}) as { mcpServers?: Record<string, unknown> };
-    file.mcpServers = { ...file.mcpServers, [NAME]: { type: 'http', url: URL } };
+    const mark = json?.startsWith('\uFEFF') ? '\uFEFF' : '';
+    const file = json ? (readJson(top, CLAUDE) as ClaudeFile) : null;
+    const mcpServers = { ...file?.mcpServers, [NAME]: { type: 'http', url: URL } };
     changes.push({
       path: CLAUDE,
-      after: JSON.stringify(file, null, 2).replaceAll('\n', eol) + eol,
+      after: mark + JSON.stringify({ ...file, mcpServers }, null, 2).replaceAll('\n', eol) + eol,
+      read: json,
     });
   }
   const toml = readText(top, CODEX);
@@ -72,6 +75,7 @@ export function connectionChanges(top: string): Change[] {
     changes.push({
       path: CODEX,
       after: `${before}[mcp_servers.${NAME}]${eol}url = "${URL}"${eol}`,
+      read: toml,
     });
   }
   return changes;

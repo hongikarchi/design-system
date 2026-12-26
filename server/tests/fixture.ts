@@ -2,11 +2,19 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { onTestFinished } from 'vitest';
-import type { OperationName, Operations, Preview, Written } from '../../contracts/operations.ts';
+import { expect, onTestFinished } from 'vitest';
+import type {
+  OperationName,
+  Operations,
+  Preview,
+  ProgramEvent,
+  Written,
+} from '../../contracts/operations.ts';
+import { errorBody } from '../src/errors.ts';
 import { operations } from '../src/operations/index.ts';
 import { runOperation } from '../src/operations/registry.ts';
 import { createProgram, type Program } from '../src/program.ts';
+import { BESIDE, INSTEAD, NOT_THERE, startOther, type OtherServer } from './other-server.ts';
 
 /* Small projects in a temporary folder, each a git repository of its own and gone when its test ends. */
 
@@ -86,9 +94,10 @@ export function makeProject(files: Files): string {
 }
 
 /** A program with a settings folder of its own and a clock the test moves. */
-export function makeProgram(): { program: Program; clock: { now: number } } {
+export function makeProgram(): { program: Program; clock: { now: number }; folder: string } {
   const clock = { now: Date.UTC(2026, 0, 1) };
-  return { program: createProgram(tempFolder(), () => clock.now), clock };
+  const folder = tempFolder();
+  return { program: createProgram(folder, () => clock.now), clock, folder };
 }
 
 /** The code a refusal carries. */
@@ -102,17 +111,72 @@ export async function codeOf(task: () => unknown): Promise<string> {
 }
 
 type Answer<N extends OperationName> = Awaited<ReturnType<Operations[N]>>;
+type Ask = (name: OperationName, input: object) => Promise<unknown>;
+
+/** What came of it, as the address sends it; ids and times are each server's own. */
+const outcome = async (asked: Promise<unknown>): Promise<unknown> => {
+  const said = await asked.catch((error: unknown) => ({ refused: errorBody(error) }));
+  if (said === NOT_THERE) return said;
+  return JSON.stringify(said ?? null)
+    .replace(/\b[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}\b/g, '<id>')
+    .replace(/\b\d{4}-\d\d-\d\dT[\d:.]+Z/g, '<time>');
+};
+/** Asks this code, and the server beside it whatever writes nothing: the two have to say the same. */
+function asBeside(own: Ask, other: Ask): Ask {
+  /** A preview's id in this code, and the other server's of the same one while it is not written. */
+  const previews = new Map<string, string>();
+  return async (name, input) => {
+    const { preview } = input as { preview?: string };
+    const { writes } = operations.find((one) => one.name === name)!;
+    // only this code writes: the other server knows no write
+    if (name === 'undo_write' || name === 'list_activity' || (writes && preview)) {
+      previews.delete(preview ?? '');
+      return own(name, input);
+    }
+    // the other first: it starts with this code's list of projects, which this code may now change
+    const theirs = other(name, preview ? { ...input, preview: previews.get(preview) } : input);
+    const twin = await outcome(theirs);
+    const mine = own(name, input);
+    const said = await outcome(mine);
+    if (twin !== NOT_THERE && !(name === 'get_preview' && preview && !previews.has(preview))) {
+      expect(JSON.parse(twin as string)).toEqual(JSON.parse(said as string));
+      expect(twin).toBe(said);
+      if (writes && !(said as string).startsWith('{"refused"'))
+        previews.set(((await mine) as Preview).preview!, ((await theirs) as Preview).preview!);
+    }
+    return mine;
+  };
+}
+
 /** A linked project and what a caller does with it. */
-export function linked(files: Files) {
-  const root = makeProject(files);
-  const { program, clock } = makeProgram();
+export const linked = (files: Files) => link(makeProject(files));
+/** The same of a folder that is there. */
+export function link(root: string) {
+  const { program, clock, folder } = makeProgram();
   const { id } = program.projects.add('Site', root);
-  const call = <N extends OperationName>(name: N, input: object = {}): Promise<Answer<N>> =>
+  // started at the first question: the test may have linked more and named its preset by then
+  let started: Promise<OtherServer> | undefined;
+  const other = (server: string): Promise<OtherServer> => {
+    const settings = server === INSTEAD ? folder : tempFolder();
+    if (settings !== folder && !started)
+      fs.copyFileSync(path.join(folder, 'projects.json'), path.join(settings, 'projects.json'));
+    return (started ??= startOther(path.resolve(server), settings, program.presets[0]!.root));
+  };
+  const asked =
+    (server: string): Ask =>
+    async (name, input) =>
+      (await other(server)).ask(name, input);
+  const own: Ask = (name, input) =>
     runOperation(
       operations.find((one) => one.name === name)!,
-      { program, source: 'agent' },
+      { program, source: 'screen' },
       input,
-    ) as Promise<Answer<N>>;
+    );
+  const ask = INSTEAD ? asked(INSTEAD) : BESIDE ? asBeside(own, asked(BESIDE)) : own;
+  const call = <N extends OperationName>(name: N, input: object = {}): Promise<Answer<N>> =>
+    ask(name, input) as Promise<Answer<N>>;
+  const listen = async (listener: (event: ProgramEvent) => void): Promise<() => void> =>
+    INSTEAD ? (await other(INSTEAD)).listen(listener) : program.listen(listener);
   const read = <N extends OperationName>(name: N): Promise<Answer<N>> =>
     call(name, { project: id });
   const preview = (name: OperationName, input: object): Promise<Preview> =>
@@ -126,5 +190,5 @@ export function linked(files: Files) {
     const done = (await call(name, { project: id, ...input, preview: shown.preview })) as unknown;
     return { ...shown, written: (done as Written).files };
   };
-  return { root, id, program, clock, call, read, preview, commit };
+  return { root, id, program, clock, call, listen, read, preview, commit };
 }

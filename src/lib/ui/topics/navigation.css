@@ -259,6 +259,12 @@
   border-radius: var(--radius-pill);
   background: var(--color-accent);
 } /* look: ok, the dot of something new, as the tab bar's */
+/* high contrast draws no grounds: the dot is a border all over */
+@media (forced-colors: active) {
+  .ui-top-tabs__dot {
+    border: 0.1875rem solid var(--color-ink);
+  }
+}
 .ui-top-tabs[data-panel='none'] {
   width: auto;
 }

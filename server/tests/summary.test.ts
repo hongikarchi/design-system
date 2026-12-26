@@ -1,7 +1,14 @@
 import { expect, test } from 'vitest';
 import type { Preview, PreviewPageText, PreviewSummary } from '../../contracts/operations.ts';
 import { operations } from '../src/operations/index.ts';
-import { ALL_DIFFS, diffText, forAgent, NAMED, summarizePreview } from '../src/write/summary.ts';
+import {
+  ALL_DIFFS,
+  diffText,
+  forAgent,
+  NAMED,
+  NOTE,
+  summarizePreview,
+} from '../src/write/summary.ts';
 import { PAGE_FILES } from '../src/write/writes.ts';
 import { codeOf, linked, WEB, type Files } from './fixture.ts';
 
@@ -107,7 +114,7 @@ test('what is too long for a summary is said, and the activity and the write sta
   const long = Object.fromEntries(
     Array.from({ length: 70 }, (_, i) => [`src/components/part-${i}/P.css`, 'a {\n}\n']),
   );
-  const { program, commit, read } = linked({
+  const { commit, read } = linked({
     ...WEB,
     'src/tokens/tokens.css': `:root {\n${'  --x: 1px;\n'.repeat(3)}}\n`,
     ...long,
@@ -125,7 +132,7 @@ test('what is too long for a summary is said, and the activity and the write sta
   expect(forAgent(write, { files: ['a'] })).toEqual({ written: 1, files: ['a'] });
   expect(forAgent(write, { files: Object.keys(long) })).toEqual({ written: 70 });
 
-  const big = program.writes.activity()[0]!.files[0]!;
+  const big = (await read('list_activity'))[0]!.files[0]!;
   const told = summarizePreview({
     preview: 'p',
     expires_at: '',
@@ -151,4 +158,28 @@ test('what is too long for a summary is said, and the activity and the write sta
   }).files;
   const parts = cut!.diff!.split('\n');
   expect(parts.at(-1)).toBe(`… ${6_000 - (parts.length - 1)} more lines`);
+});
+
+test('a text that is cut keeps its last character whole', async () => {
+  const face = '\u{1F600}';
+  const long = `/* ${'a'.repeat(1_996)}${face} and more */`;
+  const { id, call, preview } = linked({
+    ...WEB,
+    'src/tokens/tokens.css': `${long}\n:root {\n  --x: 1px;\n}\n`,
+  });
+  const shown = await preview('update_value', { changes: [{ name: '--x', value: '2px' }] });
+  const page = await call('get_preview', {
+    project: id,
+    preview: shown.preview,
+    path: 'src/tokens/tokens.css',
+  });
+  expect(page.lines.find((line) => line.old === 1)!.text).toBe(
+    `/* ${'a'.repeat(1_996)}… (14 more characters)`,
+  );
+  const message = 'x'.repeat(NOTE - 1);
+  const told = summarizePreview({
+    ...shown,
+    notes: [{ code: 'kept', message: `${message}${face} and more`, list: [] }],
+  });
+  expect(told.notes[0]).toBe(`${message}…`);
 });

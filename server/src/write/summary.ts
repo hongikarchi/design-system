@@ -12,6 +12,7 @@ import type {
   Written,
   WrittenSummary,
 } from '../../../contracts/operations.ts';
+import { startOf } from './diff.ts';
 
 /* What an agent is given of a change (docs/SPEC.md, "Writing"): a conversation holds a few thousand words, and a whole
    preset is some 500 files. So a change is told within a fixed size, with what was left out said plainly and
@@ -72,7 +73,7 @@ function firstLines(text: string, limit: number): string {
 }
 
 const cutNote = (message: string): string =>
-  message.length > NOTE ? `${message.slice(0, NOTE)}…` : message;
+  message.length > NOTE ? `${startOf(message, NOTE)}…` : message;
 
 export function summarizePreview(preview: Preview): PreviewSummary {
   const { files: all, kept, notes, ...rest } = preview;

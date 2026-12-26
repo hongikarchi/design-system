@@ -712,9 +712,7 @@
 @media (forced-colors: active) {
   .ui-timeline li[data-latest] .ui-timeline__dot:not([aria-current] *) {
     background: CanvasText;
-  }
-  .ui-timeline li[data-latest] .ui-timeline__dot:not([aria-current] *) > .ui-icon {
-    color: Canvas;
+    color: Canvas; /* its icon's (ui.css) */
   }
 }
 .ui-timeline__text {
@@ -1691,6 +1689,16 @@ button.ui-grouped-list__head:active {
   background: var(--color-ink);
   border-radius: var(--radius-pill);
   transition: width var(--motion-slow) var(--motion-ease);
+}
+/* high contrast draws no grounds: the track has an edge, what is filled is a border as high as the track */
+@media (forced-colors: active) {
+  .ui-checklist__bar {
+    outline: var(--line-hair) solid var(--color-ink);
+    outline-offset: calc(-1 * var(--line-hair));
+  }
+  .ui-checklist__bar > i {
+    border-top: 0.25rem solid var(--color-ink);
+  }
 }
 .ui-checklist__done {
   display: inline-flex;

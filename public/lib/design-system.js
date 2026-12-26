@@ -4256,6 +4256,7 @@
 					"space/3",
 					"radius/s",
 					"radius/pill",
+					"line/hair",
 					"motion/fast"
 				],
 				wide: true,
@@ -7010,6 +7011,7 @@
 					"radius/s",
 					"radius/pill",
 					"line/hair",
+					"line/strong",
 					"motion/fast"
 				],
 				wide: true,
@@ -7670,13 +7672,15 @@
 				tokens: [
 					"color/surface",
 					"color/hover",
+					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
 					"color/cta",
 					"color/on-cta",
 					"color/danger",
 					"type/small",
-					"radius/pill"
+					"radius/pill",
+					"line/hair"
 				],
 				render: (p) => `<span ${attrs$25("badge", p)}>${p.type === "count" ? "3" : ""}</span>`,
 				stage: () => row$4(`<span class="ui-badge-anchor" data-ui="badge-read"><button type="button" class="ui-button" data-icon="only" aria-label="알림 3개">${icon$27("bell")}</button><span class="ui-badge" data-type="count">3</span></span><span style="display:inline-flex;align-items:center;gap:0.375rem">받은 요청<span class="ui-badge" data-type="count" data-tone="neutral">12</span></span><span class="ui-badge-anchor"><span class="ui-avatar">박</span><span class="ui-badge" data-type="dot" data-tone="danger"></span></span>`)
@@ -7894,6 +7898,7 @@
 				},
 				tokens: [
 					"color/press",
+					"color/ink",
 					"color/ink-3",
 					"type/title",
 					"type/body",
@@ -8266,7 +8271,8 @@
 					"color/skeleton",
 					"color/skeleton-sweep",
 					"radius/s",
-					"radius/pill"
+					"radius/pill",
+					"line/hair"
 				],
 				wide: true,
 				render: (p) => `<span ${attrs$24("skeleton", p)} role="status" aria-label="불러오는 중"></span>`,
@@ -8320,6 +8326,7 @@
 					"type/label",
 					"space/2",
 					"radius/pill",
+					"line/hair",
 					"motion/slow",
 					"motion/ease"
 				],
@@ -9079,6 +9086,7 @@
 					none: "멈춤"
 				},
 				tokens: [
+					"color/ink",
 					"color/ink-3",
 					"space/1",
 					"radius/pill",
@@ -9357,6 +9365,7 @@
 				labels: { at: "내린 곳" },
 				parts: { 막대: "bar" },
 				tokens: [
+					"color/ink",
 					"color/line",
 					"color/cta",
 					"motion/fast"
@@ -10833,6 +10842,7 @@
 				},
 				slots: { children: "title" },
 				tokens: [
+					"color/ink",
 					"color/ink-3",
 					"color/cta",
 					"color/ok",
@@ -10840,6 +10850,7 @@
 					"type/small",
 					"space/2",
 					"radius/pill",
+					"line/hair",
 					"motion/slow",
 					"motion/ease"
 				],
@@ -14298,6 +14309,7 @@
 					"space/1",
 					"space/2",
 					"radius/pill",
+					"line/hair",
 					"motion/fast",
 					"motion/slow",
 					"motion/ease"
@@ -14888,6 +14900,7 @@
 					"space/4",
 					"radius/s",
 					"radius/pill",
+					"line/hair",
 					"motion/fast"
 				],
 				wide: true,
@@ -20528,6 +20541,7 @@
 					설명: "callout"
 				},
 				tokens: [
+					"color/ink",
 					"color/ink-3",
 					"color/accent",
 					"color/accent-muted",
@@ -20769,12 +20783,41 @@
 	// src/lib/ui/behaviours/login/masked-value.ts
 	/** What ends the wiring a row has now. */
 	var wired = /* @__PURE__ */ new WeakMap();
+	/** Not what the page put under the row. */
+	var OWN = ":not(.ui-masked-value__below *)";
+	var SHOW = `[data-show]${OWN}`;
+	var COPY = `[data-copy]${OWN}`;
+	var STATUS = `[role="status"]${OWN}`;
+	/** Says that the value came or went, by the name the buttons call it, which may be more than the row shows (관리자
+	비밀번호). */
+	function sayer(el) {
+		const name = $$32(`:is(${SHOW}, ${COPY}) > .ui-vh`, el) ?? $$32(".ui-masked-value__name", el);
+		return (words) => `${name.textContent.trim()} 값이 ${words}`;
+	}
+	var isOff = (el, b) => el.dataset.disabled === "true" && !(el.dataset.state === "shown" && b.matches("[data-show]"));
+	/** Writes on the buttons which of them are off, from the row's data-disabled and data-state. */
+	function markOff(el) {
+		for (const b of $$$26(`${SHOW}, ${COPY}`, el)) if (isOff(el, b)) b.setAttribute("aria-disabled", "true");
+		else b.removeAttribute("aria-disabled");
+	}
+	/** `press` at a click, but where the button is off: that is no press, for what the row stands in either. Enter held presses
+	a button again and again, and each press is a question to the page or to the person: only the first counts. */
+	function wire(el, b, press, signal) {
+		if (!b) return;
+		const click = (e) => {
+			if (!isOff(el, b)) return press(b);
+			e.preventDefault();
+			e.stopPropagation();
+		};
+		on$31(b, "click", click, { signal });
+		on$31(b, "keydown", (e) => e.repeat && e.key === "Enter" && e.preventDefault(), { signal });
+	}
 	/** Returns what ends it: the value is taken out of the page, the clock and the buttons stop, and an answer that is still
 	to come is thrown away. A row that becomes another record's (a panel that goes from one record to the next) is ended,
 	or wired again, which ends the one before: its name may stay the same, and only the page knows whose value it is. */
 	function wireMaskedValue(el, { ask, seconds = 20 }) {
 		wired.get(el)?.();
-		const show = $$32("[data-show]", el), copy = $$32("[data-copy]", el), text = $$32(".ui-masked-value__text", el), left = $$32(".ui-masked-value__left", el), status = $$32("[role=\"status\"]", el), ended = new AbortController();
+		const show = $$32(SHOW, el), copy = $$32(COPY, el), text = $$32(".ui-masked-value__text", el), left = $$32(".ui-masked-value__left", el), status = $$32(STATUS, el), say = sayer(el), ended = new AbortController();
 		let clock, copied;
 		const gone = () => ended.signal.aborted || !text.isConnected;
 		const word = (b, words) => {
@@ -20787,16 +20830,17 @@
 			left.textContent = "";
 			status.textContent = said;
 			word(show, state === "shown" ? "가리기" : "보기");
+			markOff(el);
 		};
 		const count = (end) => {
 			const now = Math.ceil((end - Date.now()) / 1e3);
-			if (now <= 0) return set("masked", "", "다시 가려졌습니다");
+			if (now <= 0) return set("masked", "", say("다시 가려졌습니다"));
 			left.textContent = `${now}초 남음`;
 			clock = setTimeout(() => count(end), end - Date.now() - (now - 1) * 1e3);
 		};
 		const press = async (b, why) => {
-			if (why === "show" && el.dataset.state === "shown") return set("masked", "", "가려졌습니다");
-			if ($$32("[aria-busy=\"true\"]", el)) return;
+			if (why === "show" && el.dataset.state === "shown") return set("masked", "", say("가려졌습니다"));
+			if ($$32(`[aria-busy="true"]${OWN}`, el)) return;
 			const was = el.dataset.state === "shown";
 			b.setAttribute("aria-busy", "true");
 			if (!was) set("waiting", "", "");
@@ -20806,7 +20850,7 @@
 				if (value === null) {
 					if (el.dataset.state === "waiting") set("masked", "", "");
 				} else if (why === "show") {
-					set("shown", value, `값이 보입니다. ${seconds}초 뒤 다시 가려집니다`);
+					set("shown", value, say(`보입니다. ${seconds}초 뒤 다시 가려집니다`));
 					count(Date.now() + seconds * 1e3);
 				} else {
 					await navigator.clipboard.writeText(value);
@@ -20826,13 +20870,8 @@
 			}
 		};
 		const { signal } = ended;
-		const wire = (b, why) => {
-			if (!b) return;
-			on$31(b, "click", () => press(b, why), { signal });
-			on$31(b, "keydown", (e) => e.repeat && e.key === "Enter" && e.preventDefault(), { signal });
-		};
-		wire(show, "show");
-		wire(copy, "copy");
+		wire(el, show, (b) => press(b, "show"), signal);
+		wire(el, copy, (b) => press(b, "copy"), signal);
 		const stop = () => {
 			if (signal.aborted) return;
 			ended.abort();
@@ -21087,9 +21126,15 @@
       <div class="ui-biometric-prompt__foot"><button type="button" class="ui-button" data-variant="secondary"${static_ ? "" : " data-close"}>취소</button><button type="button" class="ui-button" data-variant="secondary"${static_ ? "" : " data-close data-say=\"비밀번호 입력으로 바꿉니다\""}>비밀번호 사용</button></div>`;
 	};
 	var masked = (p, name = "출입문 번호") => {
-		const shown = p.state === "shown";
-		const button = (hook, word) => `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-${hook}><span class="ui-vh">${name} </span><span data-word>${word}</span></button>`;
-		return `<div ${attrs$9("masked-value", p)} data-ui="masked-value"><span class="ui-masked-value__name">${name}</span><span class="ui-masked-value__value"><span class="ui-masked-value__dots" aria-hidden="true">••••••••••</span><span class="ui-masked-value__said ui-vh">가려짐</span><span class="ui-masked-value__text">${shown ? "0427" : p.state === "failed" ? "가져오지 못했습니다" : ""}</span><span class="ui-masked-value__left" aria-hidden="true">${shown ? "18초 남음" : ""}</span></span><span class="ui-masked-value__tools">${p.reveal === "true" ? button("show", shown ? "가리기" : "보기") : ""}${button("copy", "복사")}</span><span class="ui-vh" role="status"></span></div>`;
+		const shown = p.state === "shown", drawn = {
+			...p,
+			copyable: p.copyable === "false" ? "false" : void 0,
+			disabled: p.disabled === "true" ? "true" : void 0,
+			below: p.below === "true" ? "true" : void 0,
+			error: p.error === "true" ? "true" : void 0
+		};
+		const button = (hook, word) => `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-${hook}${p.disabled === "true" && word !== "가리기" ? " aria-disabled=\"true\"" : ""}><span class="ui-vh">${name} </span><span data-word>${word}</span></button>`;
+		return `<div ${attrs$9("masked-value", drawn)} data-ui="masked-value"><span class="ui-masked-value__name">${name}</span><span class="ui-masked-value__value"><span class="ui-masked-value__dots" aria-hidden="true">••••••••••</span><span class="ui-masked-value__said ui-vh">가려짐</span><span class="ui-masked-value__text">${shown ? "0427" : p.state === "failed" ? "가져오지 못했습니다" : ""}</span><span class="ui-masked-value__left" aria-hidden="true">${shown ? "18초 남음" : ""}</span></span><span class="ui-masked-value__tools">${p.reveal === "true" ? button("show", shown ? "가리기" : "보기") : ""}${p.copyable === "false" ? "" : button("copy", "복사")}</span>${p.below === "true" ? "<div class=\"ui-masked-value__below\">어제 바뀐 번호입니다</div>" : ""}${p.error === "true" ? "<p class=\"ui-masked-value__error\" role=\"alert\">지문을 확인하지 못했습니다. 다시 눌러 주세요.</p>" : ""}<span class="ui-vh" role="status"></span></div>`;
 	};
 	var login = {
 		id: "login",
@@ -21703,8 +21748,14 @@
 				rules: [
 					"가려져 있을 때 값은 화면의 코드 어디에도 두지 않는다. 부품이 누를 때마다 화면에 묻는다.",
 					"점은 값의 길이와 상관없이 늘 열 개다.",
-					"눈으로 볼 까닭이 없는 값에는 복사만 둔다(reveal=false).",
-					"한 줄이 다른 대상의 값으로 바뀌는 화면에서는 누구의 값인지 알린다(React는 record, HTML은 다시 wireMaskedValue)."
+					"눈으로 볼 까닭이 없는 값에는 복사만 둔다(reveal=false). 복사할 까닭이 없으면 보기만 둔다(copyable=false).",
+					"지문이나 기기 확인을 거쳐야 하면 화면이 열고 가린다(React는 onAsk 없이 value와 onPress, HTML은 wireMaskedValueByPage). 부품은 눌렸다고만 알린다.",
+					"보기 한 번으로 두 줄을 열 때는 화면이 두 줄의 값을 함께 준다. 보기는 첫 줄에만 두어도 된다.",
+					"열지 못했으면 까닭을 그 줄 아래에 적고, 지금 할 수 없으면 버튼을 흐리게 둔다.",
+					"이름이 같은 줄이 한 화면에 둘이면 읽어 주는 이름을 다르게 준다(React는 label, HTML은 버튼 안의 ui-vh 글): 관리자 비밀번호 보기, 손님 비밀번호 보기.",
+					"화면이 세는 남은 시간이나 열기 전에 적어 넣는 칸은 줄 아래에 둔다(React는 below, HTML은 ui-masked-value__below). 그 자리는 바뀌어도 소리 내어 읽히지 않으니 aria-live를 붙이지 않는다. 칸에는 제 이름을 준다. 가려진 값을 그 안에 또 넣지 않는다: 안쪽 줄은 듣지 않는다.",
+					"화면이 열고 가리면 복사도 화면이 한다. navigator.clipboard.writeText로 바로 쓰고, 거절되면 복사하지 못했다고 적는다. 숨은 입력 칸을 거치는 copyText는 쓰지 않는다.",
+					"한 줄이 다른 대상의 값으로 바뀌는 화면에서는 누구의 값인지 알린다(React는 onAsk와 함께 record, HTML은 다시 wireMaskedValue나 wireMaskedValueByPage). React에서 화면이 열고 가리면 record는 듣지 않으니, 화면이 먼저 값을 거둔다."
 				],
 				diff: {
 					"password-field": "적어 넣는 칸이 아니라 이미 있는 값",
@@ -21712,15 +21763,23 @@
 				},
 				props: {
 					reveal: ["true", "false"],
+					copyable: ["true", "false"],
 					state: [
 						"masked",
 						"waiting",
 						"shown",
 						"failed"
-					]
+					],
+					disabled: ["false", "true"],
+					below: ["false", "true"],
+					error: ["false", "true"]
 				},
 				labels: {
 					reveal: "보기 버튼",
+					copyable: "복사 버튼",
+					disabled: "지금 할 수 없음",
+					below: "줄 아래의 글이나 칸",
+					error: "열지 못한 까닭",
 					masked: "가려짐",
 					waiting: "묻는 중",
 					shown: "보임",
@@ -21733,6 +21792,8 @@
 					"보이는 값": "text",
 					"남은 초": "left",
 					버튼: "tools",
+					"줄 아래": "below",
+					까닭: "error",
 					묶음: "group"
 				},
 				slots: {},
@@ -21743,13 +21804,16 @@
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
+					"color/danger",
 					"type/body",
+					"type/label",
 					"type/small",
 					"font/mono",
 					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
+					"size/control-s",
 					"radius/m"
 				],
 				wide: true,

@@ -7,7 +7,7 @@ import { afterAll, expect, test } from 'vitest';
 import { packPreset } from '../../scripts/program/pack-preset.ts';
 import { contentOfOld, valuesAt } from '../src/preset/history.ts';
 import { codeOf, linked } from './fixture.ts';
-import { presetOf, versionOf } from '../src/preset/presets.ts';
+import { BUILT_IN, presetOf, versionOf } from '../src/preset/presets.ts';
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'design-system-preset-'));
 afterAll(() => fs.rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }));
@@ -63,7 +63,7 @@ test('a packed preset tells what its versions held, and nothing of who made them
     .filter((folder) => !fs.readdirSync(folder).length);
   expect(empty).toEqual([]);
 
-  const preset = { id: 'one', name: 'One', root: packed };
+  const preset = { ...BUILT_IN[0]!, root: packed };
   expect(await versionOf(preset)).toBe(last);
   expect(await presetOf([preset], first)).toBe(preset);
   expect(await presetOf([preset], before)).toBe(preset);
@@ -83,8 +83,8 @@ test('a packed preset tells what its versions held, and nothing of who made them
   });
   program.presets = [preset];
   expect((await read('get_project')).preset).toEqual({
-    id: 'one',
-    name: 'One',
+    id: 'office',
+    name: preset.name,
     version: before,
     update: true,
     new_parts: [],
@@ -114,16 +114,16 @@ test('a program that cannot read what its preset held says so, and updates nothi
   const damaged = path.join(temp, 'damaged');
   fs.mkdirSync(damaged);
   packPreset(source, damaged);
-  program.presets = [{ id: 'one', name: 'One', root: damaged }];
-  await commit('create_design_system', { preset: 'one' });
+  program.presets = [{ ...BUILT_IN[0]!, root: damaged }];
+  await commit('create_design_system', { preset: 'office' });
   // the file that makes it a repository to git
   fs.rmSync(path.join(damaged, '.git', 'HEAD'));
   expect((await ask('get_project')).preset).toMatchObject({
     id: null,
     update: false,
-    problem: { code: 'preset_unreadable', list: ['one'] },
+    problem: { code: 'preset_unreadable', list: ['office'] },
   });
-  expect(await codeOf(() => preview('update_design_system', { preset: 'one' }))).toBe(
+  expect(await codeOf(() => preview('update_design_system', { preset: 'office' }))).toBe(
     'preset_unreadable',
   );
   expect(fs.existsSync(path.join(root, 'design-system.json'))).toBe(true);

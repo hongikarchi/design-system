@@ -7917,37 +7917,65 @@
    ],
    "variants": [
     {
-     "figma": "Reveal=True, State=Masked",
+     "figma": "Reveal=True, Copyable=True, State=Masked, Disabled=False, Below=False, Error=False",
      "changed": {},
      "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-state=\"masked\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\"></span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show><span class=\"ui-vh\">출입문 번호 </span><span data-word>보기</span></button><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
     },
     {
-     "figma": "Reveal=False, State=Masked",
+     "figma": "Reveal=False, Copyable=True, State=Masked, Disabled=False, Below=False, Error=False",
      "changed": {
       "reveal": "false"
      },
      "html": "<div class=\"ui-masked-value\" data-reveal=\"false\" data-state=\"masked\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\"></span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
     },
     {
-     "figma": "Reveal=True, State=Waiting",
+     "figma": "Reveal=True, Copyable=False, State=Masked, Disabled=False, Below=False, Error=False",
+     "changed": {
+      "copyable": "false"
+     },
+     "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-copyable=\"false\" data-state=\"masked\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\"></span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show><span class=\"ui-vh\">출입문 번호 </span><span data-word>보기</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
+    },
+    {
+     "figma": "Reveal=True, Copyable=True, State=Waiting, Disabled=False, Below=False, Error=False",
      "changed": {
       "state": "waiting"
      },
      "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-state=\"waiting\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\"></span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show><span class=\"ui-vh\">출입문 번호 </span><span data-word>보기</span></button><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
     },
     {
-     "figma": "Reveal=True, State=Shown",
+     "figma": "Reveal=True, Copyable=True, State=Shown, Disabled=False, Below=False, Error=False",
      "changed": {
       "state": "shown"
      },
      "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-state=\"shown\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\">0427</span><span class=\"ui-masked-value__left\" aria-hidden=\"true\">18초 남음</span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show><span class=\"ui-vh\">출입문 번호 </span><span data-word>가리기</span></button><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
     },
     {
-     "figma": "Reveal=True, State=Failed",
+     "figma": "Reveal=True, Copyable=True, State=Failed, Disabled=False, Below=False, Error=False",
      "changed": {
       "state": "failed"
      },
      "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-state=\"failed\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\">가져오지 못했습니다</span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show><span class=\"ui-vh\">출입문 번호 </span><span data-word>보기</span></button><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
+    },
+    {
+     "figma": "Reveal=True, Copyable=True, State=Masked, Disabled=True, Below=False, Error=False",
+     "changed": {
+      "disabled": "true"
+     },
+     "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-state=\"masked\" data-disabled=\"true\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\"></span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show aria-disabled=\"true\"><span class=\"ui-vh\">출입문 번호 </span><span data-word>보기</span></button><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy aria-disabled=\"true\"><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
+    },
+    {
+     "figma": "Reveal=True, Copyable=True, State=Masked, Disabled=False, Below=True, Error=False",
+     "changed": {
+      "below": "true"
+     },
+     "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-state=\"masked\" data-below=\"true\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\"></span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show><span class=\"ui-vh\">출입문 번호 </span><span data-word>보기</span></button><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><div class=\"ui-masked-value__below\">어제 바뀐 번호입니다</div><span class=\"ui-vh\" role=\"status\"></span></div>"
+    },
+    {
+     "figma": "Reveal=True, Copyable=True, State=Masked, Disabled=False, Below=False, Error=True",
+     "changed": {
+      "error": "true"
+     },
+     "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-state=\"masked\" data-error=\"true\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\"></span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show><span class=\"ui-vh\">출입문 번호 </span><span data-word>보기</span></button><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><p class=\"ui-masked-value__error\" role=\"alert\">지문을 확인하지 못했습니다. 다시 눌러 주세요.</p><span class=\"ui-vh\" role=\"status\"></span></div>"
     }
    ]
   },

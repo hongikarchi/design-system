@@ -193,7 +193,7 @@ export const indicators: Topic = {
       diff: { 'thinking-indicator': '사람이 치는 중', spinner: '대화 자리에 말풍선으로' },
       props: { motion: ['bounce', 'none'] },
       labels: { bounce: '튐', none: '멈춤' },
-      tokens: ['color/ink-3', 'space/1', 'radius/pill', 'motion/ease'],
+      tokens: ['color/ink', 'color/ink-3', 'space/1', 'radius/pill', 'motion/ease'],
       render: (p) => typing(p),
       stage: () =>
         `<div class="demo-ind-chat" data-ui="ind-typing" data-demo-motion><p class="demo-ind-bubble" data-side="me">단면 수정본 있나요?</p><p class="demo-ind-bubble" data-side="them" data-typing>${typing({ motion: 'bounce' })}</p>${btn({ size: 's', variant: 'ghost', icon: 'start', glyph: 'rotate-ccw', label: '다시' })}</div>`,
@@ -362,7 +362,7 @@ export const indicators: Topic = {
       props: { at: ['30', '0', '100'] },
       labels: { at: '내린 곳' },
       parts: { 막대: 'bar' },
-      tokens: ['color/line', 'color/cta', 'motion/fast'],
+      tokens: ['color/ink', 'color/line', 'color/cta', 'motion/fast'],
       wide: true,
       render: (p) =>
         `<div ${attrs('scroll-progress', p)} role="progressbar" aria-label="읽은 정도" aria-valuenow="${p.at}" style="--_at:${p.at}%"></div>`,

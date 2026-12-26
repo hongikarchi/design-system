@@ -14,6 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
 import { ROOT, SHOTS } from './edge.ts';
+import { freePort } from './served.ts';
 import { turn } from './turn.ts';
 
 const given = process.argv.slice(2).find((one) => !one.startsWith('--'));
@@ -34,13 +35,6 @@ const until = async (what: () => unknown, ms = 30000): Promise<boolean> => {
     if (await what()) return true;
   return false;
 };
-const freePort = (): Promise<number> =>
-  new Promise((done) => {
-    const s = net.createServer().listen(0, '127.0.0.1', () => {
-      const { port } = s.address() as net.AddressInfo;
-      s.close(() => done(port));
-    });
-  });
 const powershell = (script: string): string =>
   execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], {
     encoding: 'utf8',

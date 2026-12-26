@@ -244,6 +244,12 @@
   vertical-align: -0.125rem;
   background: var(--color-ink);
 }
+/* high contrast draws no grounds: the caret is a border there */
+@media (forced-colors: active) {
+  .ui-streaming-response__caret {
+    border-left: 0.4375rem solid var(--color-ink);
+  }
+}
 .ui-streaming-response[data-state='streaming'] .ui-streaming-response__caret {
   display: inline-block;
 }
@@ -732,6 +738,12 @@
   background: var(--color-ink-2);
   transition: width 1.2s var(--motion-ease);
 }
+/* high contrast draws no grounds: the bar is a border there */
+@media (forced-colors: active) {
+  .ui-file-attachment__bar {
+    border-top: 0.125rem solid var(--color-ink);
+  }
+}
 .ui-file-attachment__drop {
   position: absolute;
   inset: 0;
@@ -808,6 +820,12 @@
   border-radius: var(--radius-pill);
   background: var(--color-accent);
 } /* look: ok, the current step dot */
+/* high contrast draws no grounds: the dot is a border all over */
+@media (forced-colors: active) {
+  .ui-agent-steps__mark > i {
+    border: 0.25rem solid var(--color-ink);
+  }
+}
 .ui-agent-steps__end {
   font-size: var(--type-small);
   color: var(--color-ink-3);

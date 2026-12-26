@@ -14,8 +14,9 @@ import {
 } from './taking.ts';
 import type { Note } from '../../../contracts/operations.ts';
 import { refuse } from '../errors.ts';
+import { contentOf } from '../project/contents.ts';
 import { readCss } from '../project/css.ts';
-import { filesUnder, kindOf, readBytes, readText } from '../project/files.ts';
+import { filesUnder, kindOf, readText } from '../project/files.ts';
 import {
   MAP_FILE,
   needDesignSystem,
@@ -52,7 +53,7 @@ export async function planPart(
   /** The project's files of a part: those it lists, and those lying where the part would land. */
   const filesOf = (part: PresetPart): string[] =>
     [...new Set([...(own.get(part.id) ?? []), ...filesUnder(root, part.path)])].filter(
-      (file) => !file.endsWith('/.gitkeep') && !isScaffold(readBytes(root, file)!),
+      (file) => !file.endsWith('/.gitkeep') && !isScaffold(contentOf(root, file)!),
     );
   const hasPart = (part: PresetPart): boolean => filesOf(part).length > 0;
   if (hasPart(asked))
@@ -64,8 +65,7 @@ export async function planPart(
   const needs = needsOf(preset, [asked], hasPart, (name) => known.has(name));
 
   const taking = new Taking(root, preset);
-  for (const file of [...needs.parts.flatMap((part) => part.files), ...needs.files])
-    taking.put(file);
+  await taking.put([...needs.parts.flatMap((part) => part.files), ...needs.files]);
   taking.clear();
   const notes: Note[] = [];
   const others = needs.parts.slice(1).map((part) => part.id);
@@ -78,8 +78,8 @@ export async function planPart(
     const asTaken: string[] = [];
     const own: string[] = [];
     for (const { from, to } of part.files.filter((file) => needs.read.has(file.from))) {
-      const there = readBytes(root, to);
-      if (there?.equals(readBytes(preset.layout.root, from)!)) continue;
+      const there = contentOf(root, to);
+      if (there?.equals(contentOf(preset.layout.root, from)!)) continue;
       (there && recordedHash(root, to) === sha(there) ? asTaken : own).push(to);
     }
     if (own.length)
@@ -103,7 +103,7 @@ export async function planPart(
   if (needs.values.length) {
     if (!file) throw needValueFile(project, 'create_part');
     const brought = bringValues(file, preset.layout.root, needs.values);
-    taking.changes.set(file.file, { path: file.file, after: brought.text });
+    taking.changes.set(file.file, { path: file.file, after: brought.text, read: file.text });
     if (brought.left.length)
       notes.push(
         note(
@@ -131,7 +131,7 @@ export async function planPart(
               .map(({ name, resolved }) => ({ name, resolved, add: true })),
           );
     if (next) {
-      taking.changes.set(WEB_MIRROR, { path: WEB_MIRROR, after: next.text });
+      taking.changes.set(WEB_MIRROR, { path: WEB_MIRROR, after: next.text, read: mirror });
       if (next.left.length)
         notes.push(
           note(
@@ -146,7 +146,7 @@ export async function planPart(
   if (file && fonts.length && usesVite(root)) {
     const text = (taking.changes.get(file.file)?.after as string | undefined) ?? file.text;
     const after = fonts.reduce(withImport, text);
-    taking.changes.set(file.file, { path: file.file, after });
+    taking.changes.set(file.file, { path: file.file, after, read: file.text });
   } else notes.push(...linkFonts(fonts));
   const different = needs.known
     .filter((value) => known.get(value.name)!.resolved !== value.resolved)
@@ -167,7 +167,8 @@ export async function planPart(
   if (project.layout === 'mapped') {
     // the parts land where the web template has them, so that they find each other, and the map names them there
     places.push(...Object.values(WEB_PLACES));
-    taking.changes.set(MAP_FILE, { path: MAP_FILE, after: mapWith(root, landed(entries)) });
+    const read = readText(root, MAP_FILE);
+    taking.changes.set(MAP_FILE, { path: MAP_FILE, after: mapWith(root, landed(entries)), read });
   }
   return {
     changes: [...taking.changes.values()],
@@ -208,11 +209,12 @@ const toDo = (root: string, name: string): Note[] =>
 export function planEmpty(project: ProjectLayout): Plan {
   needNoDesignSystem(project);
   const { root } = project;
-  const changes: Change[] = [{ path: WEB_VALUES, after: EMPTY_VALUES }];
+  const values = readText(root, WEB_VALUES);
+  const changes: Change[] = [{ path: WEB_VALUES, after: EMPTY_VALUES, read: values }];
   const mirror = readText(root, WEB_MIRROR);
   const ours = mirror === null || mirror.startsWith('// Design system: not set');
   if (ours && kindOf(root, 'tsconfig.json') === 'file')
-    changes.push({ path: WEB_MIRROR, after: EMPTY_MIRROR });
+    changes.push({ path: WEB_MIRROR, after: EMPTY_MIRROR, read: mirror });
   const notes = toDo(root, 'say there that the project has its own');
   if (project.layout === 'web')
     notes.unshift(
@@ -239,10 +241,10 @@ export async function planWhole(project: ProjectLayout, preset: OpenPreset): Pro
         ? [WEB_VALUES]
         : [],
   );
-  for (const file of preset.files) {
-    if (!typed && [WEB_MIRROR, WEB_MIRROR_TEST].includes(file.to)) continue;
-    taking.put(file, placeholders.has(file.to));
-  }
+  await taking.put(
+    preset.files.filter((file) => typed || ![WEB_MIRROR, WEB_MIRROR_TEST].includes(file.to)),
+    placeholders,
+  );
   taking.clear();
   await taking.record(preset.layout.map);
   const unloaded = (await taking.unloadedFonts()).filter(
