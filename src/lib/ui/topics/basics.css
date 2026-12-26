@@ -1000,9 +1000,10 @@
 }
 .ui-table-wrap {
   /* its own, whatever a part around it calls by these names; the head's height until its script has read it
-     (sticky-head.ts) */
+     (sticky-head.ts). No ground of its own but in a quiet box: what draws one then takes the surface where it stands,
+     so a pinned name that wants another ground sets --color-surface on itself */
   --_top: 0px;
-  --_ground: var(--color-surface);
+  --_ground: initial;
   --_sticky-head: calc(var(--_row) + var(--line-hair));
   /* what is placed inside (a head only a screen reader gets, .ui-vh) is held by the frame: it scrolls with the
      table and is cut with it, and does not widen the page */
@@ -1014,7 +1015,7 @@
   overflow: auto;
   /* a control brought into view by focus clears the head, its ring too, and the strips */
   scroll-padding: calc(var(--_sticky-head) + var(--space-1)) 1rem 0;
-  background: var(--_ground);
+  background: var(--_ground, var(--color-surface));
   border: var(--line-hair) solid var(--color-line);
   border-radius: var(--radius-m);
 }
@@ -1047,7 +1048,7 @@
   position: sticky;
   z-index: 3;
   width: 1rem;
-  background: var(--_ground);
+  background: var(--_ground, var(--color-surface));
   font-size: var(--type-label);
   line-height: var(--_row);
   text-align: center;
@@ -1094,11 +1095,11 @@
   text-align: left;
   white-space: nowrap;
 }
-.ui-table thead {
+:where(.ui-table-wrap) .ui-table thead {
   position: sticky;
   top: var(--_top);
   z-index: 2; /* over the pinned names */
-  background: var(--_ground);
+  background: var(--_ground, var(--color-surface));
 }
 /* going back with Shift+Tab, what takes the focus stops under the head, not behind it, its ring too */
 .ui-table[data-scroll='page'] tbody * {
@@ -1288,7 +1289,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   /* the row's see-through tint over the ground */
-  background: var(--_ground);
+  background: var(--_ground, var(--color-surface));
   box-shadow: inset 0 0 0 100vmax var(--_tint, transparent);
 }
 .ui-table[data-pin='first'] > :last-child > tr:last-child > :first-child {

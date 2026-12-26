@@ -12,6 +12,8 @@
 //     ends on one edge and every mark stands on one; a list with neither keeps no room (#484)
 //   table in a box: the box's line is its only edge, its words start under the box's title, and it stands on the box's
 //     ground, its pinned cells too; out of a box it has its edge (#486)
+//   a pinned name with a --color-surface of its own stands on that, as the 0.15.0 release says; no ground of a part
+//     around reaches a table
 //   node scripts/check/dense-tables.ts
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -64,6 +66,10 @@ const scenes = {
   boxed: ({ ground }) => <>
     <Box heading="도면" ground={ground}><Table pin="first" headerRow={<TableHead>항목</TableHead>}><TableRow><TableCell>도면</TableCell></TableRow></Table></Box>
     <Table headerRow={<TableHead>항목</TableHead>}><TableRow><TableCell>도면</TableCell></TableRow></Table></>,
+  grounds: () => <div className="ui-banner"><Box ground="quiet"><Table headerRow={<TableHead>항목</TableHead>}><TableRow><TableCell>
+    <Table pin="first" headerRow={<TableHead>항목</TableHead>}><TableRow><TableCell>도면</TableCell></TableRow>
+      <TableRow><TableCell header style={{ '--color-surface': 'rgb(1, 2, 3)' }}>사진</TableCell></TableRow></Table>
+  </TableCell></TableRow></Table></Box></div>,
   numbers: ({ sort }) => <Table headerRow={<><TableHead>항목</TableHead><TableHead num sort={sort}>수량 <small>장</small></TableHead><TableHead num plain>면적</TableHead></>}>
     {[['도면', 12, '1,024'], ['사진', 148, '86']].map(([a, b, c]) => <TableRow key={a}><TableCell>{a}</TableCell><TableCell num>{b}</TableCell>
       <TableCell num>{c}</TableCell></TableRow>)}</Table>,
@@ -231,6 +237,20 @@ for (const plain of [false, true]) {
   }
   await show('ends', { end: 'none' });
   await ok((await ends('value')).join() === '12', `grouped list, ${how}: nothing kept for none`);
+
+  /* a name's own ground, in a table in a table in a quiet box in a banner */
+  await show('grounds');
+  const own = (await pg.evaluate(`(() => {
+    const ground = (e) => getComputedStyle(e).backgroundColor, [outer, inner] = document.querySelectorAll('.ui-table-wrap');
+    const probe = document.body.appendChild(document.createElement('i')); probe.style.background = 'var(--color-surface)';
+    const surface = ground(probe); probe.remove();
+    return { name: ground(inner.querySelector('th[style]')), quiet: ground(outer) !== surface,
+      others: [inner, ...inner.querySelectorAll('thead, thead th, td')].map(ground).filter((g) => g !== surface) };
+  })()`)) as { name: string; quiet: boolean; others: string[] };
+  await ok(
+    own.name === 'rgb(1, 2, 3)' && own.quiet && !own.others.length,
+    `table, ${how}: a pinned name stands on the --color-surface set on it, the rest on the surface ${JSON.stringify(own)}`,
+  );
 
   /* a table in a box */
   for (const ground of ['surface', 'quiet']) {
