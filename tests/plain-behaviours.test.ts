@@ -79,7 +79,11 @@ test.each([
   ['behaviours/list-views/carousel', 'wireCarousel', ['dom']],
   ['behaviours/list-views/checklist', 'wireChecklist', ['dom']],
   ['behaviours/list-views/consent-list', 'wireConsentList', ['dom']],
-  ['behaviours/list-views/grouped-list', 'wireGroupedList', ['dom', 'sticky-head']],
+  [
+    'behaviours/list-views/grouped-list',
+    'wireGroupedList',
+    ['dom', 'dropped-files', 'sticky-head'],
+  ],
   ['behaviours/list-views/tree-view', 'wireTreeView', ['dom', 'tree-keys']],
   ['behaviours/loading/button-loading', 'wireButtonLoading', ['dom']],
   ['behaviours/loading/top-loading-bar', 'wireTopLoadingBar', ['dom']],

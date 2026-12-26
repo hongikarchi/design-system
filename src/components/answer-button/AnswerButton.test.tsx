@@ -39,6 +39,18 @@ test('a group advises one answer and says what follows each', () => {
   expect(html).toContain('<span class="ui-vh" role="status"></span>');
 });
 
+test('the only answer is filled as the main button, and an answer that is not says nothing of it', () => {
+  const [open, keep] = buttons(
+    renderToStaticMarkup(
+      <AnswerGroup
+        answers={[{ value: 'open', title: '확인하러 가기', filled: true }, ...answers.slice(1, 2)]}
+      />,
+    ),
+  );
+  expect(open).toContain('data-filled="true"');
+  expect(keep).not.toContain('data-filled');
+});
+
 test('while one answer is being sent it says so and no other can be pressed', () => {
   const html = renderToStaticMarkup(<AnswerGroup answers={answers} sending="keep" />);
   const [south, keep, later] = buttons(html);

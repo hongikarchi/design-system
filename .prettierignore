@@ -1,4 +1,3 @@
-# Exports the tools write with JSON.stringify (export-catalog.ts, sync-plan.ts). Prettier would fold their short
+# Exports the tools write with JSON.stringify (export-catalog.ts). Prettier would fold their short
 # arrays onto one line, and the next export would undo it; they must stay byte-for-byte what the tools write.
 src/lib/catalog/catalog.json
-src/lib/catalog/plan.json

@@ -149,9 +149,12 @@ try {
   await p.locator('#projHead', { hasText: 'trial-site' }).waitFor();
   await p.getByRole('heading', { name: '개요' }).waitFor();
   await shot('overview');
-  const overview = await p.locator('#insp').innerText();
   await ok(
-    overview.includes(root) && overview.includes('web 틀') && overview.includes(CSS),
+    /* the value file comes with the details, which are read after the overview is there */
+    async () => {
+      const overview = await p.locator('#insp').innerText();
+      return overview.includes(root) && overview.includes('web 틀') && overview.includes(CSS);
+    },
     'linked: the overview says the folder, the layout and the value file',
   );
   await ok(
@@ -236,13 +239,13 @@ try {
   );
   await p.keyboard.press('Escape');
   await cell('toast').scrollIntoViewIfNeeded();
-  await cell('toast').locator('button').first().click();
+  await cell('toast').locator('.cell__stage button').first().click();
   await ok(
     async () => (await p.locator('.ui-toast.is-worn').count()) > 0,
     'and so is a message a sample gives',
   );
   await cell('modal').scrollIntoViewIfNeeded();
-  await cell('modal').locator('button').first().click();
+  await cell('modal').locator('.cell__stage button').first().click();
   await ok(
     async () => (await styleOf('dialog.ui-layer[open]', 'backgroundColor')) === GREY,
     'and its dialog',
