@@ -20,8 +20,8 @@ export interface ModalProps extends HTMLAttributes<HTMLDivElement> {
   /** The title, in the head beside the close button. */
   header?: ReactNode;
   /** The answers, usually a secondary and a primary `Button`, at the right of the foot. To send them with the body as
-      one form, put the `<form>` around the Modal. While typing on a phone on its side the title makes room and scrolls
-      away; with fewer than two buttons here the head with the close button stays. */
+      one form, put the `<form>` around the Modal. The title scrolls away with a long body (not in `l`), and while typing
+      on a phone on its side; with fewer than two buttons here the head with the close button stays. */
   footer?: ReactNode;
   /** The body. */
   children?: ReactNode;
