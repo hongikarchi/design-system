@@ -4,7 +4,7 @@
    [B] the deck's three-word screen: three columns; a column is a word, one accent line and a list of key, text, example.
    Source: [A] build.py:388-396 and page 6; [B] by eye from the screen (no rule of its own survives in the copy).
    Parts: type roles, layout-picture. */
-import { Layout, type Picture, type Template } from '../layout/layout';
+import type { Picture, Template } from '../layout/layout';
 
 /** One word: an A3 row (with more cells and a picture) or a 16:9 column (with items of key, text, example). */
 interface Term {

@@ -10,7 +10,7 @@ import {
 } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/form.css';
-import { escapeOutside, pressFocus } from '../../lib/ui/press-focus';
+import { closesOutside, pressFocus } from '../../lib/ui/press-focus';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { ValueSwatch } from '../value-swatch/ValueSwatch';
 
@@ -156,15 +156,7 @@ export function ColorPicker({
   // a press outside closes the panel, and Escape wherever the focus is
   useEffect(() => {
     if (open !== 'true') return;
-    const outside = (e: PointerEvent) => {
-      if (!e.composedPath().includes(root.current!)) setOpen('false'); // in a shadow root the target is its host
-    };
-    document.addEventListener('pointerdown', outside, true);
-    const endEscape = escapeOutside(panel.current!, (back) => setOpen('false', back));
-    return () => {
-      document.removeEventListener('pointerdown', outside, true);
-      endEscape();
-    };
+    return closesOutside(root.current!, panel.current!, (back) => setOpen('false', back));
     // setOpen reads the latest props on each render; the effect runs again only when the panel opens or closes
   }, [open]);
 

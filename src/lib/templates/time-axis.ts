@@ -8,7 +8,7 @@
    Source: page 29 (drawn in Figma); [A] build.py:359-371 (.tl, .ev: points on a line, a strong word and a line
    under it) for the structure; DESIGN.md:122 (hours on a progress line are hollow circles).
    Parts: layout-axis and layout-phase-point (parts.a3.css), layout-picture. */
-import { Layout, type Template, type Picture } from '../layout/layout';
+import type { Template, Picture } from '../layout/layout';
 
 interface AxisPicture extends Picture {
   at: number;

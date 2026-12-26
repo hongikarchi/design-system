@@ -132,6 +132,94 @@ await ok(
 );
 await small.close();
 
+// ---- a card far out of sight has no sample until it comes near (#541); `drawn` fills them all, so it is not used here
+const lazy = await ctx.newPage();
+await lazy.goto(page.url());
+await lazy.waitForSelector('.cell');
+interface Bare {
+  /** The cards without a sample, and those of them in sight. */
+  all: string[];
+  seen: string[];
+  places: string[];
+}
+const bare = () =>
+  lazy.evaluate<Bare>(`(() => {
+    const view = document.querySelector('#canvas').getBoundingClientRect();
+    const cards = [...document.querySelectorAll('#sheet .cell[data-id]')];
+    const all = cards.filter((c) => !c.querySelector('.cell__stage').firstChild);
+    const seen = all.filter((c) => {
+      const r = c.getBoundingClientRect();
+      return r.height && r.bottom > view.top && r.top < view.bottom;
+    });
+    return {
+      all: all.map((c) => c.dataset.id),
+      seen: seen.map((c) => c.dataset.id),
+      places: cards.map((c) => [c.dataset.id, c.offsetLeft, c.offsetTop, c.offsetWidth, c.offsetHeight].join()),
+    };
+  })()`);
+await ok(async () => {
+  const now = await bare();
+  return now.all.length > 200 && !now.seen.length;
+}, 'cards far out of sight have no sample yet, and none in sight is without');
+const first = await bare();
+const far = first.all.at(-1)!;
+await lazy.evaluate(`UI.goto('${far}')`);
+await ok(async () => {
+  const now = await bare();
+  return !now.all.includes(far) && !now.seen.length;
+}, `a part gone to from elsewhere has its sample (${far})`);
+await lazy.fill('#q', '표');
+await ok(async () => {
+  const now = await bare();
+  return now.all.length > 0 && !now.seen.length;
+}, 'so have the cards a search brings together');
+await lazy.fill('#q', '');
+await lazy.emulateMedia({ media: 'print' });
+const unseen = await lazy.evaluate<string[]>(`(() => {
+  dispatchEvent(new Event('beforeprint'));
+  const sheet = document.getElementById('sheet');
+  const begun = sheet
+    .getAnimations({ subtree: true })
+    .filter((a) => a.effect.getTiming().iterations !== Infinity && a.playState !== 'finished')
+    .map((a) => a.effect.target);
+  const later = [...sheet.querySelectorAll('.ui-scroll-reveal__item')].filter((x) => getComputedStyle(x).opacity !== '1');
+  return [...new Set([...begun, ...later].map((x) => x.closest('.cell').dataset.id))];
+})()`);
+await lazy.emulateMedia({ media: null });
+await ok(async () => !(await bare()).all.length, 'for print every card has its sample');
+await ok(
+  !unseen.length,
+  `and each stands on paper as its movement ends${unseen.length ? `: not ${unseen.join(', ')}` : ''}`,
+);
+await ok(
+  async () => (await bare()).places.join() === first.places.join(),
+  'no card changes its place or size when the samples come',
+);
+// where the page has one column for a wide drawing, its frame's cards are as wide as their samples make them (#535)
+await lazy.setViewportSize({ width: 1100, height: 900 });
+await lazy.reload();
+await lazy.waitForSelector('.cell');
+await lazy.evaluate("UI.goto('level-mark')");
+const wideFrame = () =>
+  lazy.evaluate<string[]>(
+    `[...document.getElementById('level-mark').closest('.frame').querySelectorAll('.cell')].map((c) => c.dataset.id)`,
+  );
+await ok(async () => {
+  const now = await bare();
+  return !(await wideFrame()).some((id) => now.all.includes(id));
+}, 'a frame with a wide drawing gets all its samples at once');
+const ofFrame = async () => {
+  const ids = await wideFrame();
+  return (await bare()).places.filter((p) => ids.includes(p.split(',')[0]!)).join();
+};
+const seenAt = await ofFrame();
+await lazy.evaluate('UI.fillAll()');
+await ok(
+  async () => (await ofFrame()) === seenAt && !(await bare()).all.length,
+  'and its cards stay as they were seen when all others have theirs',
+);
+await lazy.close();
+
 // ---- reduced motion (#510): ui.css gives every element a transition of 1 ms, and what the page measures right after a
 // change must not be what was there before it ----
 const measured = (p: typeof page) =>
