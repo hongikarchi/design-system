@@ -1057,6 +1057,7 @@ export const listViews: Topic = {
         'space/1',
         'space/2',
         'radius/pill',
+        'line/hair',
         'motion/fast',
         'motion/slow',
         'motion/ease',

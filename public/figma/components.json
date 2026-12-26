@@ -247,65 +247,72 @@
    ],
    "variants": [
     {
-     "figma": "Delta=Up, Tone=Neutral, Size=M, State=Default, Frame=Box",
+     "figma": "Delta=Up, Tone=Neutral, Size=M, State=Default, Frame=Box, Icon=False",
      "changed": {},
      "html": "<div class=\"ui-stat-tile\" data-delta=\"up\" data-tone=\"neutral\" data-size=\"m\" data-state=\"default\" data-frame=\"box\"><span class=\"ui-stat-tile__label\">진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">128</b><span class=\"ui-stat-tile__unit\">건</span></span><span class=\"ui-stat-tile__delta\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg><b class=\"ui-tabular\">+12</b> <span class=\"ui-stat-tile__since\">지난주보다</span></span><span class=\"ui-stat-tile__time\">12.14 기준</span></div>"
     },
     {
-     "figma": "Delta=Down, Tone=Neutral, Size=M, State=Default, Frame=Box",
+     "figma": "Delta=Down, Tone=Neutral, Size=M, State=Default, Frame=Box, Icon=False",
      "changed": {
       "delta": "down"
      },
      "html": "<div class=\"ui-stat-tile\" data-delta=\"down\" data-tone=\"neutral\" data-size=\"m\" data-state=\"default\" data-frame=\"box\"><span class=\"ui-stat-tile__label\">진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">128</b><span class=\"ui-stat-tile__unit\">건</span></span><span class=\"ui-stat-tile__delta\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/></svg><b class=\"ui-tabular\">−12</b> <span class=\"ui-stat-tile__since\">지난주보다</span></span><span class=\"ui-stat-tile__time\">12.14 기준</span></div>"
     },
     {
-     "figma": "Delta=Flat, Tone=Neutral, Size=M, State=Default, Frame=Box",
+     "figma": "Delta=Flat, Tone=Neutral, Size=M, State=Default, Frame=Box, Icon=False",
      "changed": {
       "delta": "flat"
      },
      "html": "<div class=\"ui-stat-tile\" data-delta=\"flat\" data-tone=\"neutral\" data-size=\"m\" data-state=\"default\" data-frame=\"box\"><span class=\"ui-stat-tile__label\">진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">128</b><span class=\"ui-stat-tile__unit\">건</span></span><span class=\"ui-stat-tile__delta\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14\"/></svg><b class=\"ui-tabular\">0</b> <span class=\"ui-stat-tile__since\">지난주보다</span></span><span class=\"ui-stat-tile__time\">12.14 기준</span></div>"
     },
     {
-     "figma": "Delta=None, Tone=Neutral, Size=M, State=Default, Frame=Box",
+     "figma": "Delta=None, Tone=Neutral, Size=M, State=Default, Frame=Box, Icon=False",
      "changed": {
       "delta": "none"
      },
      "html": "<div class=\"ui-stat-tile\" data-delta=\"none\" data-tone=\"neutral\" data-size=\"m\" data-state=\"default\" data-frame=\"box\"><span class=\"ui-stat-tile__label\">진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">128</b><span class=\"ui-stat-tile__unit\">건</span></span><span class=\"ui-stat-tile__time\">12.14 기준</span></div>"
     },
     {
-     "figma": "Delta=Up, Tone=Ok, Size=M, State=Default, Frame=Box",
+     "figma": "Delta=Up, Tone=Ok, Size=M, State=Default, Frame=Box, Icon=False",
      "changed": {
       "tone": "ok"
      },
      "html": "<div class=\"ui-stat-tile\" data-delta=\"up\" data-tone=\"ok\" data-size=\"m\" data-state=\"default\" data-frame=\"box\"><span class=\"ui-stat-tile__label\">진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">128</b><span class=\"ui-stat-tile__unit\">건</span></span><span class=\"ui-stat-tile__delta\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg><b class=\"ui-tabular\">+12</b> <span class=\"ui-stat-tile__since\">지난주보다</span></span><span class=\"ui-stat-tile__time\">12.14 기준</span></div>"
     },
     {
-     "figma": "Delta=Up, Tone=Danger, Size=M, State=Default, Frame=Box",
+     "figma": "Delta=Up, Tone=Danger, Size=M, State=Default, Frame=Box, Icon=False",
      "changed": {
       "tone": "danger"
      },
      "html": "<div class=\"ui-stat-tile\" data-delta=\"up\" data-tone=\"danger\" data-size=\"m\" data-state=\"default\" data-frame=\"box\"><span class=\"ui-stat-tile__label\">진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">128</b><span class=\"ui-stat-tile__unit\">건</span></span><span class=\"ui-stat-tile__delta\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg><b class=\"ui-tabular\">+12</b> <span class=\"ui-stat-tile__since\">지난주보다</span></span><span class=\"ui-stat-tile__time\">12.14 기준</span></div>"
     },
     {
-     "figma": "Delta=Up, Tone=Neutral, Size=S, State=Default, Frame=Box",
+     "figma": "Delta=Up, Tone=Neutral, Size=S, State=Default, Frame=Box, Icon=False",
      "changed": {
       "size": "s"
      },
      "html": "<div class=\"ui-stat-tile\" data-delta=\"up\" data-tone=\"neutral\" data-size=\"s\" data-state=\"default\" data-frame=\"box\"><span class=\"ui-stat-tile__label\">진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">128</b><span class=\"ui-stat-tile__unit\">건</span></span><span class=\"ui-stat-tile__delta\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg><b class=\"ui-tabular\">+12</b> <span class=\"ui-stat-tile__since\">지난주보다</span></span><span class=\"ui-stat-tile__time\">12.14 기준</span></div>"
     },
     {
-     "figma": "Delta=Up, Tone=Neutral, Size=M, State=Empty, Frame=Box",
+     "figma": "Delta=Up, Tone=Neutral, Size=M, State=Empty, Frame=Box, Icon=False",
      "changed": {
       "state": "empty"
      },
      "html": "<div class=\"ui-stat-tile\" data-delta=\"up\" data-tone=\"neutral\" data-size=\"m\" data-state=\"empty\" data-frame=\"box\"><span class=\"ui-stat-tile__label\">진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">–</b></span><span class=\"ui-stat-tile__time\">아직 센 값 없음</span></div>"
     },
     {
-     "figma": "Delta=Up, Tone=Neutral, Size=M, State=Default, Frame=None",
+     "figma": "Delta=Up, Tone=Neutral, Size=M, State=Default, Frame=None, Icon=False",
      "changed": {
       "frame": "none"
      },
      "html": "<div class=\"ui-stat-tile\" data-delta=\"up\" data-tone=\"neutral\" data-size=\"m\" data-state=\"default\" data-frame=\"none\"><span class=\"ui-stat-tile__label\">진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">128</b><span class=\"ui-stat-tile__unit\">건</span></span><span class=\"ui-stat-tile__delta\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg><b class=\"ui-tabular\">+12</b> <span class=\"ui-stat-tile__since\">지난주보다</span></span><span class=\"ui-stat-tile__time\">12.14 기준</span></div>"
+    },
+    {
+     "figma": "Delta=Up, Tone=Neutral, Size=M, State=Default, Frame=Box, Icon=True",
+     "changed": {
+      "icon": "true"
+     },
+     "html": "<div class=\"ui-stat-tile\" data-delta=\"up\" data-tone=\"neutral\" data-size=\"m\" data-state=\"default\" data-frame=\"box\" data-icon=\"true\"><span class=\"ui-stat-tile__label\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg>진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">128</b><span class=\"ui-stat-tile__unit\">건</span></span><span class=\"ui-stat-tile__delta\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg><b class=\"ui-tabular\">+12</b> <span class=\"ui-stat-tile__since\">지난주보다</span></span><span class=\"ui-stat-tile__time\">12.14 기준</span></div>"
     }
    ]
   },
@@ -7910,37 +7917,58 @@
    ],
    "variants": [
     {
-     "figma": "Reveal=True, State=Masked",
+     "figma": "Reveal=True, Copyable=True, State=Masked, Disabled=False, Error=False",
      "changed": {},
      "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-state=\"masked\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\"></span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show><span class=\"ui-vh\">출입문 번호 </span><span data-word>보기</span></button><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
     },
     {
-     "figma": "Reveal=False, State=Masked",
+     "figma": "Reveal=False, Copyable=True, State=Masked, Disabled=False, Error=False",
      "changed": {
       "reveal": "false"
      },
      "html": "<div class=\"ui-masked-value\" data-reveal=\"false\" data-state=\"masked\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\"></span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
     },
     {
-     "figma": "Reveal=True, State=Waiting",
+     "figma": "Reveal=True, Copyable=False, State=Masked, Disabled=False, Error=False",
+     "changed": {
+      "copyable": "false"
+     },
+     "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-copyable=\"false\" data-state=\"masked\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\"></span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show><span class=\"ui-vh\">출입문 번호 </span><span data-word>보기</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
+    },
+    {
+     "figma": "Reveal=True, Copyable=True, State=Waiting, Disabled=False, Error=False",
      "changed": {
       "state": "waiting"
      },
      "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-state=\"waiting\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\"></span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show><span class=\"ui-vh\">출입문 번호 </span><span data-word>보기</span></button><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
     },
     {
-     "figma": "Reveal=True, State=Shown",
+     "figma": "Reveal=True, Copyable=True, State=Shown, Disabled=False, Error=False",
      "changed": {
       "state": "shown"
      },
      "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-state=\"shown\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\">0427</span><span class=\"ui-masked-value__left\" aria-hidden=\"true\">18초 남음</span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show><span class=\"ui-vh\">출입문 번호 </span><span data-word>가리기</span></button><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
     },
     {
-     "figma": "Reveal=True, State=Failed",
+     "figma": "Reveal=True, Copyable=True, State=Failed, Disabled=False, Error=False",
      "changed": {
       "state": "failed"
      },
      "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-state=\"failed\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\">가져오지 못했습니다</span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show><span class=\"ui-vh\">출입문 번호 </span><span data-word>보기</span></button><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
+    },
+    {
+     "figma": "Reveal=True, Copyable=True, State=Masked, Disabled=True, Error=False",
+     "changed": {
+      "disabled": "true"
+     },
+     "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-state=\"masked\" data-disabled=\"true\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\"></span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show aria-disabled=\"true\"><span class=\"ui-vh\">출입문 번호 </span><span data-word>보기</span></button><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy aria-disabled=\"true\"><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
+    },
+    {
+     "figma": "Reveal=True, Copyable=True, State=Masked, Disabled=False, Error=True",
+     "changed": {
+      "error": "true"
+     },
+     "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-state=\"masked\" data-error=\"true\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\"></span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show><span class=\"ui-vh\">출입문 번호 </span><span data-word>보기</span></button><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><p class=\"ui-masked-value__error\" role=\"alert\">지문을 확인하지 못했습니다. 다시 눌러 주세요.</p><span class=\"ui-vh\" role=\"status\"></span></div>"
     }
    ]
   },

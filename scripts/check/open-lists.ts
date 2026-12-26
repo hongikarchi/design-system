@@ -17,7 +17,7 @@
 import path from 'node:path';
 import { build } from 'esbuild';
 import { ROOT, launch } from './edge.ts';
-import { checks, settled } from './wait.ts';
+import { checks, settled, unhurried } from './wait.ts';
 
 /* a sheet on a phone, with a part that floats after so many of its six fields. The page gets a visualViewport whose
    numbers and events the check gives, and innerHeight follows the pan as on an iPhone */
@@ -205,6 +205,7 @@ async function phone() {
       const opener = page.locator('#part [aria-haspopup]');
       await opener.scrollIntoViewIfNeeded();
       await settled(page); // a scroll told after the press would close the list
+      await unhurried(page); // the last one's press was at the same place, in a sheet that is gone
       await opener.click();
       await settled(page);
     },
