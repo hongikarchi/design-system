@@ -1,8 +1,9 @@
-import path from 'node:path';
 import { z } from 'zod';
 import { groups, type FromCode, type Note } from '../../../contracts/operations.ts';
+import { PAGE, SCRIPT } from '../code/code-files.ts';
 import { readCodeEntries } from '../code/code-values.ts';
-import type { CodeEntry, CodeUse } from '../code/literals.ts';
+import { linksOf, placeOf, withLink } from '../code/edit-code.ts';
+import type { CodeEntry } from '../code/literals.ts';
 import { rawPlace } from '../code/packed.ts';
 import { refuse } from '../errors.ts';
 import { readCss } from '../project/css.ts';
@@ -28,9 +29,6 @@ import { defineWrite } from './registry.ts';
    values, and their uses in the code take the values' names, in one preview and one write. The one operation that
    writes into a project's own code ("Writing"): only the literals it found and the one line that loads the values. */
 
-const PAGE = /\.html?$/i;
-const SCRIPT = /\.[cm]?[jt]sx?$/i;
-
 /** The value file a new value goes into ("Where a new value goes"). */
 function valueFileOf(layout: ProjectLayout, asked: string | undefined): string {
   const choices = layout.layout === 'mapped' ? layout.valueFiles : [WEB_VALUES];
@@ -51,60 +49,6 @@ interface Replace {
   length: number;
   text: string;
   shifted: boolean;
-}
-
-/** Where a use is in the file as it is, and what it is written as there; null when it is not there as read. */
-function placeOf(raw: string, toRaw: (at: number) => number, file: string, use: CodeUse) {
-  const at = toRaw(use.at);
-  // the text read has its runs of white space made one
-  const spaced = new RegExp(
-    use.text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+'),
-    'y',
-  );
-  spaced.lastIndex = at;
-  const written = spaced.exec(raw)?.[0];
-  if (written) return { at, length: written.length, quoted: false };
-  // a bare number of a script's style object is a length in pixels: it becomes a string
-  const number = /-?(\d+\.?\d*|\.\d+)/y;
-  number.lastIndex = at;
-  const digits = SCRIPT.test(file) || PAGE.test(file) ? number.exec(raw)?.[0] : undefined;
-  if (digits && `${digits}px` === use.text) return { at, length: digits.length, quoted: true };
-  return null;
-}
-
-/** The pages that load a file, by the stylesheets they link. */
-function linksOf(page: string, text: string): string[] {
-  const links: string[] = [];
-  for (const [tag] of text.matchAll(/<link\b[^>]*>/gi)) {
-    if (!/\brel\s*=\s*["']?stylesheet/i.test(tag)) continue;
-    const href = /\bhref\s*=\s*["']?([^"'\s>]+)/i.exec(tag)?.[1];
-    if (!href || /^([a-z]+:)?\/\//i.test(href)) continue;
-    links.push(
-      path.posix.normalize(
-        path.posix.join(
-          href.startsWith('/') ? '.' : path.posix.dirname(page),
-          href.replace(/[?#].*$/, ''),
-        ),
-      ),
-    );
-  }
-  return links;
-}
-
-/** Keep a line-based diff when possible. Inline heads can take the link immediately after the opening tag. */
-function withLink(page: string, text: string, valueFile: string): string | null {
-  const href = path.posix.relative(path.posix.dirname(page), valueFile);
-  const head = /<head(?=[\s>])(?:[^>"']|"[^"]*"|'[^']*')*>/i.exec(text);
-  if (!head) return null;
-  const start = head.index + head[0].length;
-  const end = text.slice(start).search(/<\/head\s*>/i);
-  const first = /^([ \t]*)<(link\b[^>]*\brel\s*=\s*["']?stylesheet|style\b)/im.exec(text);
-  const eol = text.includes('\r\n') ? '\r\n' : '\n';
-  if (first && first.index >= start && (end < 0 || first.index < start + end)) {
-    const at = first.index;
-    return `${text.slice(0, at)}${first[1]}<link rel="stylesheet" href="${href}">${eol}${text.slice(at)}`;
-  }
-  return `${text.slice(0, start)}<link rel="stylesheet" href="${href}">${text.slice(start)}`;
 }
 
 export const createValuesFromCode = defineWrite({

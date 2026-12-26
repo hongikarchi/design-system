@@ -1,7 +1,7 @@
 import type { CodeValue } from '../../../contracts/operations.ts';
 import { projectFiles } from '../project/git.ts';
 import { WEB_MIRROR, type ProjectLayout } from '../project/layout.ts';
-import { readCode } from './code-files.ts';
+import { PAGE, readCode, SCRIPT } from './code-files.ts';
 import {
   literalsOf,
   sizeNames,
@@ -22,8 +22,6 @@ import { suggest } from './suggest.ts';
 /* `list_code_values` (docs/SPEC.md, "Building a design system back from code"). */
 
 const SHEET = /\.s?css$/i;
-const PAGE = /\.html?$/i;
-const SCRIPT = /\.[cm]?[jt]sx?$/i;
 /** A script without any of these words declares nothing; parsing it would only take time. */
 const LOOKS =
   /style|font|color|background|border|margin|padding|gap|fill|stroke|#[\da-f]{3}|rgb|hsl/i;
