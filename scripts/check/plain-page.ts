@@ -1604,7 +1604,7 @@ await ok(
   async () => !(await asking.isVisible()) && (await asking.inputValue()) === '',
   'command palette: Escape closes it, and the next opening starts empty',
 );
-ok(
+await ok(
   (await said()) === '',
   'command palette: closed with Escape it runs nothing, not what ran before',
 );
