@@ -188,10 +188,17 @@ button.layout-schedule__bar {
   text-align: left;
   cursor: pointer;
 }
-.layout-schedule__line > button:hover {
+.layout-schedule__line > button:hover:where(:active) {
   color: var(--color-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+@media (hover: hover) {
+  .layout-schedule__line > button:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 /* a bracket over a run of bars, with its name in the gap */

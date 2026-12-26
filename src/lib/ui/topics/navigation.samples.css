@@ -220,6 +220,13 @@
   background: var(--color-selected);
   font-weight: 600;
 }
+/* in high contrast the ring of a chosen thing stands inside it (ui.css): here it would cut the letters */
+@media (forced-colors: active) {
+  .ui-app-frame[data-static] .ui-opt[aria-current] {
+    outline-color: CanvasText !important;
+    outline-offset: 0 !important;
+  }
+}
 .ui-app-frame[data-static] .ui-app-frame__top b {
   font-weight: 600;
 }

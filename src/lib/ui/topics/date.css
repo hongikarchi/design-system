@@ -775,8 +775,8 @@
 .ui-month-view__day[data-outside] .ui-month-view__date {
   color: var(--color-ink-3);
 }
-/* on the selected and the press ground the third grey falls under 4.5:1 in the dark theme */
-.ui-month-view__day[data-outside]:active .ui-month-view__date {
+/* on the selected and the press ground the third grey falls under 4.5:1 in the dark theme; a chosen day keeps its pair */
+.ui-month-view__day[data-outside]:active:not([aria-pressed='true']) .ui-month-view__date {
   color: var(--color-ink-2);
 }
 .ui-month-view__day[data-today] .ui-month-view__date {
@@ -789,6 +789,15 @@
   background: var(--color-cta);
   box-shadow: none;
   color: var(--color-on-cta);
+}
+/* high contrast drops the ground and the shadow that say today, here and in the calendars above: an edge does */
+@media (forced-colors: active) {
+  .ui-inline-calendar__day[data-today],
+  .ui-month-picker__grid button[data-now],
+  .ui-week-strip__day[data-today] > span,
+  .ui-month-view__day[data-today] .ui-month-view__date {
+    border: var(--line-hair) solid;
+  }
 }
 /* narrow: the names are one dot */
 .ui-month-view__names {

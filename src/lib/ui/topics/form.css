@@ -436,6 +436,12 @@
     border-color: var(--color-line-control);
   }
 }
+/* high contrast drops the grounds: the dot is drawn by its edge */
+@media (forced-colors: active) {
+  .ui-radio__dot::after {
+    border: 0.25rem solid var(--color-cta);
+  }
+}
 .ui-radio-group {
   display: flex;
   flex-direction: column;
@@ -541,6 +547,23 @@
 @media (hover: hover) {
   .ui-switch:has(input:disabled):hover input:checked + .ui-switch__track {
     background: var(--color-cta);
+  }
+}
+/* high contrast drops the grounds: the track has an edge, on it is the system's chosen ground; the ring of the focus
+   takes the place of the edge */
+@media (forced-colors: active) {
+  .ui-switch__track {
+    outline: var(--line-hair) solid;
+    outline-offset: calc(-1 * var(--line-hair));
+  }
+  .ui-switch__track::after {
+    background: CanvasText;
+  }
+  .ui-switch input:checked + .ui-switch__track {
+    background: Highlight !important;
+  }
+  .ui-switch input:checked + .ui-switch__track::after {
+    background: HighlightText;
   }
 }
 

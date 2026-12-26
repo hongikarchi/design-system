@@ -242,7 +242,7 @@ one yet has its own issue, named there.
 
 **Checks for a redrawn part**, one at a time, the browser ones last: `npm run check`; `node scripts/sync-tokens.ts --check`;
 `npm run build:lib` and `npm run check:lib`; `lint-look.ts`; `check.ts --app --topic sys:ui --size 1920x1080` and with
-`--size 1600x900 --theme dark`; `touch-targets.ts`; `touch-fields.ts`; `touch-look.ts`; `plain-page.ts`; `app-drive.ts`;
+`--size 1600x900 --theme dark`; `touch-targets.ts`; `touch-fields.ts`; `touch-look.ts`; `forced-colors.ts`; `plain-page.ts`; `app-drive.ts`;
 `program-drive.ts`; `frame-sticky.ts` when the frame or a header changed; `single-column-height.ts` when the
 single-column frame changed. A check that expected the old look of the part is edited by the smallest line; one that
 guards a rule is kept, and the part is fixed. Before the merge, the checks of the change run once (`AGENTS.md`, "Rules").
@@ -287,9 +287,29 @@ declarations:
 - Nothing changes for a mouse: `:where()` adds no specificity. A computer with a mouse and a touch screen counts as one
   that hovers, so there the look stays after a tap.
 
-`lint-look.ts` fails on a hover look that forgets this and on two forms that differ; `touch-look.ts` taps the parts.
+The layout system's sheets keep the same rule. `lint-look.ts` fails on a hover look that forgets it and on two forms that
+differ; `touch-look.ts` taps the parts, and what is pressed in a deck.
 
 Focus is drawn once in `ui.css` for `:focus-visible` and `[data-state="focus"]`.
+
+Windows' high contrast (`forced-colors: active`) puts a few system colours in the place of ours and drops shadows, so a
+ground alone says nothing there. What is chosen, on or current takes the system's own pair for it, `Highlight` and
+`HighlightText`, by one rule in `ui.css` ("high contrast") that reads the marks of state (`aria-current`,
+`aria-selected`, `aria-checked`, `aria-pressed`, `data-active`, `data-state="selected"` and the few others listed there).
+A disabled one takes the system's grey.
+
+- A part whose chosen look is one of these marks on the element itself needs nothing more.
+- One that says it otherwise (a dot, a shadow, a mark on another element) has a short block
+  `@media (forced-colors: active)` beside its own rules, in system colours or with a border that both states have.
+- The ring of the focus stands inside what is chosen. Where the letters leave no room for it, the part's own block puts
+  it outside, in `CanvasText`.
+- The rule holds for our parts only. A project's own control keeps what high contrast gives it, and so does what a
+  project puts into a chosen part of ours with a class or a style of its own, a picture or a field. Plain words in it
+  take the pair. A part of ours that a project gives a ground of its own cannot be told apart, and keeps that ground.
+- Nothing moves, and nothing outside such a block changes for it: the ordinary look stays as it is.
+
+`forced-colors.ts` compares what is marked with what is not in every sample, and in the parts of a deck, and reads what a
+project puts into them.
 
 ### Behaviour
 

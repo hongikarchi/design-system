@@ -183,6 +183,110 @@ svg {
   outline-offset: 0;
 }
 
+/* ---------- high contrast ----------
+   Windows' high contrast (forced-colors: active) puts the reader's own few colours in place of ours and drops shadows,
+   so a chosen or current thing told by its ground alone looks like its neighbours. All of ours, whatever part they
+   stand in, take the system's pair for a chosen thing, Highlight and HighlightText; one that is disabled takes the
+   system's grey. Inside, the colour roles are that pair too: the inks and the marks are the text, the grounds are the
+   ground, so a tag, a tick or a button in a chosen row stays readable. The mark of the state is what is asked for
+   here, so a new part needs no rule of its own; what shows its state with a drawn mark (a switch, a dot, today) has a
+   rule beside the part. A breadcrumb's last step and a star say it by their place and their fill.
+   Ours is what has a class of ours, or none and stands right in one that has: a project's own chosen button keeps
+   what the system gives it. So does what a project puts into a chosen part of ours, if it has a class or a style of
+   its own or is a picture or a field (the first rule inside); its plain words take the pair (the second).
+   The mix is one colour with itself: the system's name would stay in what is given back to the system, the mix is
+   replaced there. parts.css takes the rule as it is, since the rule itself says what it holds for
+   (scripts/sync-tokens.ts). scripts/check/forced-colors.ts looks. */
+@media (forced-colors: active) {
+  :where(
+    [aria-current]:not(
+      [aria-current='false'],
+      [aria-current='date'],
+      [aria-current='step'],
+      [class*='breadcrumb'] *
+    ),
+    [aria-current='step'] [class*='__mark'],
+    [aria-selected='true'],
+    [aria-checked='true']:not([class*='star-rating'] *),
+    [aria-pressed='true'],
+    [data-active='true'],
+    [data-state='selected']:not(:has([data-state='selected'])),
+    [data-step-state='current'] > *,
+    button[data-in],
+    :is(li, i)[data-on],
+    [class~='ui-comment-item']:target
+  ):where(
+    [class^='ui-'],
+    [class*=' ui-'],
+    :is([class^='ui-'], [class*=' ui-']):not([class~='ui-page']) > :not([class]),
+    :is([class^='ui-'], [class*=' ui-']) > tbody > :not([class])
+  ) {
+    &
+      :where([class]:not(:empty), [style]:not(:empty), svg, img, input, select, textarea):where(
+        :not(
+          [class*='ui-'],
+          :is([class*='ui-'], :not([class])) > :is([fill='currentColor'], [stroke='currentColor']),
+          svg *
+        )
+      ) {
+      forced-color-adjust: auto !important;
+      background-color: Canvas !important;
+    }
+    & :where(:not([class], [style], :empty, svg, svg *, select, textarea)) {
+      background-color: transparent !important;
+      color: inherit !important;
+    }
+    --chosen-ground: color-mix(in srgb, Highlight, Highlight);
+    --chosen-ink: color-mix(in srgb, HighlightText, HighlightText);
+    forced-color-adjust: none;
+    background-color: var(--chosen-ground) !important;
+    color: var(--chosen-ink) !important;
+    /* the ring stands inside: around the ground it would be HighlightText on a colour that is not known */
+    outline-color: var(--chosen-ink) !important;
+    outline-offset: -0.25rem !important;
+    --color-ground: var(--chosen-ground);
+    --color-surface: var(--chosen-ground);
+    --color-ground-2: var(--chosen-ground);
+    --color-recessed: var(--chosen-ground);
+    --color-hover: var(--chosen-ground);
+    --color-press: var(--chosen-ground);
+    --color-selected: var(--chosen-ground);
+    --color-on-cta: var(--chosen-ground);
+    --color-accent-muted: var(--chosen-ground);
+    --color-accent-subtle: var(--chosen-ground);
+    --color-ok-subtle: var(--chosen-ground);
+    --color-warn-subtle: var(--chosen-ground);
+    --color-danger-subtle: var(--chosen-ground);
+    --color-info-subtle: var(--chosen-ground);
+    --color-ink: var(--chosen-ink);
+    --color-ink-2: var(--chosen-ink);
+    --color-ink-3: var(--chosen-ink);
+    --color-ink-4: var(--chosen-ink);
+    --color-line: var(--chosen-ink);
+    --color-line-2: var(--chosen-ink);
+    --color-line-control: var(--chosen-ink);
+    --color-cta: var(--chosen-ink);
+    --color-cta-hover: var(--chosen-ink);
+    --color-accent: var(--chosen-ink);
+    --color-accent-strong: var(--chosen-ink);
+    --color-focus: var(--chosen-ink);
+    --color-ok: var(--chosen-ink);
+    --color-warn: var(--chosen-ink);
+    --color-danger: var(--chosen-ink);
+    --color-info: var(--chosen-ink);
+    --color-na: var(--chosen-ink);
+  }
+  :where(:disabled, [aria-disabled='true'], [data-state='disabled'], [data-state='disabled'] *) {
+    --chosen-ground: color-mix(in srgb, GrayText, GrayText);
+    --chosen-ink: color-mix(in srgb, Canvas, Canvas);
+  }
+  /* the dots that say which of a few is shown: the others are rings */
+  [class*='__dots'] > i:not([data-on]),
+  [class*='page-dots'] > [role='tab']:not([aria-selected='true']) {
+    border: var(--line-hair) solid;
+  }
+}
+
 /* ---------- floating surface: anything that lifts off the page under its trigger ---------- */
 
 .ui-float {

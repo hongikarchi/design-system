@@ -358,13 +358,14 @@ const pages = {
 };
 const said = '두 도면을 <b>하나로</b> 합칩니다. <a href="#">무엇이 달라지나</a> <button class="ui-button">취소</button> <button class="ui-button">합치기</button><p style="margin: 16px 0">가</p><p style="margin: 16px 0">나</p>';
 const shut = modalHead + '<div class="ui-modal__body">' + said + '</div>';
-const atEnd = (html) => '<dialog class="ui-layer ui-modal" aria-label="새 도면">' + modalHead + '<div class="ui-modal__body">' + inputs.slice(0, inputs.indexOf('</label>') + 8) + html + '</div><footer class="ui-modal__foot">' + buttons + '</footer></dialog>';
+const atEnd = (html, fields = 1) => '<dialog class="ui-layer ui-modal" aria-label="새 도면">' + modalHead + '<div class="ui-modal__body">' + inputs.split('</label>').slice(0, fields).join('</label>') + '</label>' + html + '</div><footer class="ui-modal__foot">' + buttons + '</footer></dialog>';
 const odd = {
   'modal without a body': '<dialog class="ui-layer ui-modal" aria-label="새 도면">' + said + '</dialog><div id="plain">' + said + '</div>',
   'modals that are hidden': '<style>@layer page { .gone { display: none; } }</style><div popover class="ui-layer ui-modal">' + shut + '</div><div class="ui-layer ui-modal gone">' + shut + '</div>',
   'modal, long answers': '<dialog class="ui-layer ui-modal" aria-label="새 도면">' + modalHead + '<div class="ui-modal__body">' + inputs + '</div><footer class="ui-modal__foot">' +
     ['바꾼 내용 모두 버리기', '지금까지 쓴 것만 저장', '저장하고 다음 도면 열기'].map((t) => '<button type="button" class="ui-button">' + t + '</button>').join('') + '</footer></dialog>',
   'modal, a menu at its end': atEnd(menu(false)),
+  'modal, a menu at the end of its fields': atEnd(menu(false), 4),
   'modal, the menu of a bar at its end': atEnd('<div style="position: relative; z-index: 2">' + menu(false) + '</div>'),
 };
 const framePage = (screen, more = '') => '<div class="ui-app-frame' + more + '" data-form="phone" data-ui="app-frame"><header class="ui-app-frame__top"><b>도면</b></header>' +
@@ -1308,6 +1309,7 @@ const uncut = (css: string) => () =>
 for (const [id, css] of [
   ['React modal, a menu at its end', '[role="menu"]'],
   ['modal, a menu at its end', '[role="menu"]'],
+  ['modal, a menu at the end of its fields', '[role="menu"]'],
   ['modal, the menu of a bar at its end', '[role="menu"]'],
   ['React modal, a colour picker at its end', '.ui-color-picker__panel'],
 ] as const) {

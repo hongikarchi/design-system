@@ -287,6 +287,7 @@ export const form: Topic = {
         'space/2',
         'size/hit-touch',
         'radius/pill',
+        'line/hair',
         'motion/fast',
         'motion/ease',
       ],
