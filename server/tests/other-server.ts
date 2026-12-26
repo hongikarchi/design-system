@@ -21,6 +21,7 @@ export const BESIDE = process.env.DESIGN_SYSTEM_BESIDE;
 export const NOT_THERE = Symbol('not there yet');
 
 export interface OtherServer {
+  url: string;
   ask(name: OperationName, input: object): Promise<unknown>;
   /** Listens to its events; returns what stops it. */
   listen(listener: (event: ProgramEvent) => void): Promise<() => void>;
@@ -65,8 +66,10 @@ export async function startOther(
     running.once('error', failed);
     void ended.then(() => failed(new Error(`${server} ended before it was asked`)));
   });
-  const api = `http://127.0.0.1:${port}${API_PATH}`;
+  const url = `http://127.0.0.1:${port}`;
+  const api = url + API_PATH;
   return {
+    url,
     async ask(name, input) {
       const answer = await fetch(`${api}/${name}`, {
         method: 'POST',

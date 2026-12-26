@@ -110,6 +110,19 @@ test('an agent finds a tool per operation, marked as it reads or writes, and cal
   expect(JSON.stringify(refused.content)).toContain('project_not_found');
 });
 
+// the server in Rust sends that file and checks by it (docs/rust-server.md); a change here goes into it with
+// `npm test -- http -u` in server/
+test('contracts/tools.json is what the tools say of themselves', async () => {
+  const { port } = await setUp();
+  const accept = { accept: 'application/json, text/event-stream' };
+  const list = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
+  const { body } = await ask(port, MCP_PATH, accept, list);
+  const { tools } = JSON.parse(/^data: (.*)$/m.exec(body)![1]!).result;
+  await expect(`${JSON.stringify(tools, null, 2)}\n`).toMatchFileSnapshot(
+    '../../contracts/tools.json',
+  );
+});
+
 test("agents' first calls are answered, two at the same time and right after the start", async () => {
   const { port, id } = await setUp();
   const call = (name: string) => {
@@ -161,14 +174,13 @@ test('the screen hears of previews and writes as they happen', async () => {
 test('a file of a compared page is found as the page asks for it, also with a % it did not escape', async () => {
   const css = '.sale { color: #d0664a }\n';
   const files = { 'a.css': css, '100%.txt': 'one', 'img/할인 1+1 100% a.txt': 'two' };
-  const { id, program, commit } = linked(files);
+  const { id, serve, commit } = linked(files);
   const values = [{ kind: 'color', value: '#d0664a', name: '--color-clay', group: 'color' }];
   const { preview } = await commit('create_values_from_code', { values });
-  const server = await startServer(program, 0);
-  onTestFinished(() => server.close());
+  const url = await serve();
   // fetch leaves such a % as it stands, as a browser does with the address of a picture
   const get = async (path: string) => {
-    const answer = await fetch(`${server.url}${API_PATH}/pages/${path}`);
+    const answer = await fetch(`${url}${API_PATH}/pages/${path}`);
     return { status: answer.status, text: await answer.text() };
   };
   const at = `${id}/${preview}`;

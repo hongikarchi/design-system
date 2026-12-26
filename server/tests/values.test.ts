@@ -144,6 +144,8 @@ test.each([
   [':root {}\n', ':root {\n  --b: 2px;\n}\n'],
   ["@import './a.css';\n", "@import './a.css';\n\n:root {\n  --b: 2px;\n}\n"],
   [':root {\n  --a: 1px /* x */\n}', ':root {\n  --a: 1px; /* x */\n  --b: 2px;\n}'],
+  [':root{--a:{x:1}}', ':root{--a:{x:1}; --b: 2px;}'],
+  [':root {\n  .x { --a: 1px }\n}', ':root {\n  .x { --a: 1px }\n  --b: 2px;\n}'],
 ])('a declaration is added in the form of %j', (text, want) => {
   const file = { file: 'a.css', text, sheet: readCss(text, 'a.css') };
   expect(addDeclaration(file, '--b', '2px')).toBe(want);
@@ -220,6 +222,44 @@ test('a tokens.ts of another shape is left alone', async () => {
     'export const tokens = { ...base };',
   ])
     expect(changeMirror(text, [{ name: '--color-accent', resolved: 'red', add: true }])).toBeNull();
+});
+
+test('a mirror can be read after a change, however its last value, comma and comments stand', () => {
+  const read = (text: string) => new Function(text.replace('export const tokens =', 'return'))();
+  const change = (object: string, resolved: string | null) =>
+    changeMirror(`export const tokens = ${object};\n`, [{ name: '--b-c', resolved, add: true }])!;
+  for (const last of [
+    '1',
+    '1,',
+    '1 /* n */',
+    '1 /* n */,',
+    '1, /* n */',
+    '1 /* n\n , */',
+    '1, /*\n*/',
+  ])
+    for (const [open, close] of [
+      ['', ''],
+      [' ', ' '],
+      ['\n', '\n'],
+      ['\n', ''],
+      ['\r\n', '\r\n'],
+    ])
+      for (const [object, value] of [
+        [`{${open}a: ${last}${close}}`, { a: 1, b: { c: 2 } }],
+        [`{${open}b: {a: ${last}${close}}}`, { b: { a: 1, c: 2 } }],
+        [`{${open}b: {a: ${last} // n, m\n}${close}}`, { b: { a: 1, c: 2 } }],
+      ] as const)
+        expect(read(change(object, '2').text), object).toEqual(value);
+  for (const gap of ['', ' ', ' /* n */', ' // n, m\n', ' /* n\n */ '])
+    for (const [object, value] of [
+      [`{b: {c: 2${gap}, a: 1}}`, { b: { a: 1 } }],
+      [`{\n  b: {c: 2}${gap},\n  a: 1${gap}}`, { a: 1 }],
+    ] as const)
+      expect(read(change(object, null).text), object).toEqual(value);
+  // what is not changed stays as it is
+  expect(change('{a: 1 /* one */}', '2').text).toBe(
+    'export const tokens = {a: 1, /* one */\n  b: {\n    c: 2,\n  },\n};\n',
+  );
 });
 
 test('a name finds its place in the mirror whatever is there', () => {

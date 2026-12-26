@@ -36,13 +36,11 @@ export function addDeclaration({ text, sheet }: ValueFile, name: string, value: 
   const inside = text.slice(block.start, block.end);
   const last = block.start + inside.trimEnd().length;
   const code = blanked(inside).trimEnd();
-  const edits: Edit[] = [];
-  // the last declaration of a block may stand without its `;`
-  if (code.trim() && !/[;{}]$/.test(code)) {
-    const at = block.start + code.length;
-    edits.push({ start: at, end: at, text: ';' });
-  }
+  const at = block.start + code.length;
   const own = sheet.declarations.filter((d) => d.start >= block.start && d.end <= block.end).at(-1);
+  // the last declaration of a block may stand without its `;`, also one whose value ends with a `}`
+  const isOpen = /[^;{}]$/.test(code) || (code.endsWith('}') && own !== undefined && own.end >= at);
+  const edits: Edit[] = isOpen ? [{ start: at, end: at, text: ';' }] : [];
   const line = own ? text.slice(text.lastIndexOf('\n', own.start) + 1, own.start) : '';
   const oneLine = inside.trim() !== '' && !inside.includes('\n');
   let added = text;

@@ -38,6 +38,13 @@ function tplOk(out: string): boolean {
   );
 }
 
+/** The server in Rust while it is being made (docs/rust-server.md). Nothing of a release uses it, so these are in no full
+    set: only `--changed` runs them, when a file asks for them by name. */
+export const NEXT: Check[] = [
+  ['the server in Rust: its own checks', [...NODE, `${CHECK}/server-next.ts`, 'cargo'], lastOk],
+  ['the server in Rust: the same answers', [...NODE, `${CHECK}/server-next.ts`, 'answers'], lastOk],
+];
+
 const count = (s: string, part: string) => s.split(part).length - 1;
 
 export function plan(fast: boolean, only: System | undefined): Check[] {
@@ -169,7 +176,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   ],
   [/^scripts\/(program\/|(check|count|export|figma|import|sync)-)/, 'none'],
   [
-    /^scripts\/check\/(deck-shot|draw-shot|installed-preset|mac-update|mail-words|packed-files|packed-program|tpl-sheet|windows-update)\.ts$/,
+    /^scripts\/check\/(deck-shot|draw-shot|installed-preset|mac-update|mail-words|packed-files|packed-program|port\/[a-z-]+|tpl-sheet|windows-update)\.ts$/,
     'none',
   ],
   [/^src\/lib\/catalog\/(cad|markup)\.json$/, 'none'],
@@ -274,6 +281,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
     /^(contracts|server)\/|^scripts\/check\/server-(ask|forms|odd|wire)\.ts$/,
     ['every answer of the server, both ways in'],
   ],
+  [/^(contracts|server-next)\//, NEXT.map(([name]) => name)],
 ];
 
 /** The checks whose page is read: each is asked for by the components and stylesheets its page names, and by all that
@@ -321,7 +329,7 @@ function shows(page: string): Set<string> {
   return files;
 }
 
-/** The names of the checks in `all`, the full plan, that a changed file asks for. */
+/** The names of the checks in `all`, the full plan and `NEXT`, that a changed file asks for. */
 function asks(file: string, all: Check[]): string[] {
   const every = all.map(([name]) => name);
   const always = every.slice(0, 1); // `npm run check`
@@ -336,13 +344,14 @@ function asks(file: string, all: Check[]): string[] {
     ([, names]) => names,
   );
   if (rows.includes('none')) return always;
-  if (!rows.length || rows.includes('all')) return every;
+  if (!rows.length || rows.includes('all'))
+    return every.filter((name) => !NEXT.some(([one]) => one === name));
   const pages = Object.keys(PAGES).filter((name) => shows(PAGES[name]!).has(file));
   const names = [...always, ...rows.flat(), ...pages];
   return every.filter((name) => names.includes(name));
 }
 
-/** The checks of `all`, the full plan, that cover the changed files: each by name, with the files that ask for it. */
+/** The checks of `all`, the full plan and `NEXT`, that cover the changed files: each by name, with the files that ask for it. */
 export function choose(files: string[], all: Check[]): Map<string, string[]> {
   const asked = files.map((file) => ({ file, names: asks(file, all) }));
   return new Map(
