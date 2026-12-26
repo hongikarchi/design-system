@@ -230,8 +230,9 @@ type Answer = (at: string, request: IncomingMessage, response: ServerResponse) =
 /** Listens on 127.0.0.1 and answers what comes from this server's own page or from no page. The end waits for `finish`
     before it closes the connections that are still open. */
 function listen(port: number, answer: Answer, finish?: () => Promise<void>): Promise<Running> {
+  let own = 0; // kept: a server that is ending has no address any more, and still answers on open connections
   const server: Server = createServer((request, response) => {
-    if (!isOwn(request, (server.address() as AddressInfo).port))
+    if (!isOwn(request, own))
       return send(response, 403, errorBody(refuse('invalid_input', 'Not from this address.')));
     answer((request.url ?? '/').replace(/[?#].*$/, ''), request, response);
   });
@@ -239,7 +240,7 @@ function listen(port: number, answer: Answer, finish?: () => Promise<void>): Pro
     server.once('error', failed);
     server.listen(port, '127.0.0.1', () => {
       server.off('error', failed);
-      const { port: own } = server.address() as AddressInfo;
+      own = (server.address() as AddressInfo).port;
       done({
         url: `http://127.0.0.1:${own}`,
         port: own,

@@ -3,8 +3,8 @@
 // with no copy running puts it in place at once. While it waits, a still newer one takes its place, and stays out when its
 // download breaks off (issue #576). Unused in the tray, a copy puts it in place by itself, and not while its window is open
 // or minimised, a call runs or has just run, or something is unsaved. Opened while it ends, it opens again, and its server
-// comes back when the end goes wrong. The newer versions are this one under other numbers.
-// The copies, their settings and their ports are the check's own, so that the person's program is not touched.
+// comes back when the end goes wrong, with its page at the server's address. The newer versions are this one under other
+// numbers. The copies, their settings and their ports are the check's own, so that the person's program is not touched.
 //
 //   node scripts/program/build-windows.ts --installer
 //   node scripts/check/windows-update.ts [<folder of the portable zip and the full package>]
@@ -225,15 +225,19 @@ async function unused(
     ...more,
   });
   if (says) {
-    // a page that says no more than this to the window; no script in the page itself would run
+    // a page that says no more to the window than what this gives; no script in the page itself would run
     const page = path.join(one.root, 'current/program/page');
     fs.writeFileSync(path.join(page, 'index.html'), '<script src="/says.js"></script>');
-    fs.writeFileSync(path.join(page, 'says.js'), `chrome.webview.postMessage('${says}')`);
+    fs.writeFileSync(
+      path.join(page, 'says.js'),
+      `const own = '${own}'; chrome.webview.postMessage(${says})`,
+    );
   }
   const api = apiAt(own);
   const started = {
     ...one,
     api,
+    port: own,
     /** Seconds since its last call, as its server says; undefined while it does not answer. */
     quiet: (): Promise<number | undefined> =>
       fetch(`http://127.0.0.1:${own}/api/v1/quiet`)
@@ -327,17 +331,39 @@ async function byItself(): Promise<void> {
       ok(await stays(one), 'with something unsaved on its page it stays');
     })(),
     (async () => {
-      const one = await unused('held', {}, { args: [], says: 'unsaved' });
+      const one = await unused('held', {}, { args: [], says: "'unsaved'" });
       ok(
         await until(() => typeof one.desktop().Unsaved === 'boolean'),
         `its page says so: ${JSON.stringify(one.desktop())}`,
       );
       command(one.window(), 0xf060);
       ok(await stays(one), 'and with something that ends with its page');
-      one.first.kill();
-      await until(() => !one.running().length);
+      // the next start waits for one that is still ending
       one.open(['--background'], waits);
+      await wait(4000);
+      one.first.kill();
       ok(await until(() => one.version() === NEW), `but not once it has ended: ${one.version()}`);
+    })(),
+    (async () => {
+      const one = await unused(
+        'moved',
+        {},
+        {
+          args: [],
+          more: { DESIGN_SYSTEM_BETWEEN: '6' },
+          says: "location.port === own ? 'saved' : 'changed'",
+        },
+      );
+      await until(() => one.desktop().Unsaved === false);
+      command(one.window(), 0xf060);
+      await until(async () => (await one.quiet()) === undefined);
+      const other = http.createServer().listen(one.port, '127.0.0.1');
+      one.open();
+      ok(
+        await until(() => one.desktop().Unsaved === true),
+        'opened when another program has taken its port meanwhile, its page moves to the new address',
+      );
+      other.close();
     })(),
   ]);
   // half of them at a time: each is a program with a server, and most are changed over

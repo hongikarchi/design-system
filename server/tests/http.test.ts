@@ -1,4 +1,6 @@
+import { once } from 'node:events';
 import { request } from 'node:http';
+import { connect } from 'node:net';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { expect, onTestFinished, test, vi } from 'vitest';
 import { API_PATH, MCP_PATH } from '../../contracts/operations.ts';
@@ -279,6 +281,27 @@ test('a call that has come in is answered when the server ends, and a stream doe
     expect(answer.status).toBe(200);
     expect(answer.body).toContain('values');
   }
+});
+
+test('a call that comes in on an open connection while the server ends is answered too', async () => {
+  const { id, program } = linked(WEB);
+  const server = await startServer(program, 0);
+  const late = connect(server.port, '127.0.0.1');
+  await once(late, 'connect');
+  await ask(server.port, `${API_PATH}/list_projects`); // connected after it, so the server has both
+  let finish!: () => void;
+  const running = program.work.during(() => new Promise<void>((done) => (finish = done)));
+  const ended = server.close();
+  const body = JSON.stringify({ project: id });
+  late.write(
+    `POST ${API_PATH}/list_code_values HTTP/1.1\r\nHost: 127.0.0.1:${server.port}\r\n` +
+      `Content-Type: application/json\r\nContent-Length: ${body.length}\r\n\r\n${body}`,
+  );
+  const [answer] = (await once(late, 'data')) as [Buffer];
+  expect(answer.toString()).toContain('HTTP/1.1 200 OK');
+  finish();
+  await Promise.all([running, ended]);
+  await expect(ask(server.port, `${API_PATH}/list_projects`)).rejects.toThrow('ECONNREFUSED');
 });
 
 test('with the port taken the screen alone is served, and says why', async () => {

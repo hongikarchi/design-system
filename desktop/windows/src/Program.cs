@@ -31,8 +31,8 @@ namespace DesignSystem.Desktop
             {
                 // held by the copy that runs: that the name is there says less, since a start that just ends has it too
                 bool first;
-                // the start after an update has a moment for one that is just ending
-                try { first = one.WaitOne(background || ifPressed ? 1000 : 0); }
+                // the start after an update waits for one that is just ending: if it gave up, nothing would run at all
+                try { first = one.WaitOne(background || ifPressed ? 15_000 : 0); }
                 catch (AbandonedMutexException) { first = true; } // the copy before ended for an update, or was killed
                 bool changing = first && Updater.PutsInPlace;
                 // Installing, updating and removing call the program with arguments of their own; it then ends here.
@@ -47,8 +47,8 @@ namespace DesignSystem.Desktop
                 if (changing) return 0;
                 if (!first)
                 {
-                    // a start with Windows finds it running already: nothing to show
-                    if (background) return 0;
+                    // a start with Windows finds it running already: nothing to show, nor when its window has answered
+                    if (background || (ifPressed && !Press.Waits)) return 0;
                     // It runs already: its window comes to the front, or it is asked to end.
                     try
                     {
