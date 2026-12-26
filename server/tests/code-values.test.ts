@@ -1,10 +1,13 @@
-import { expect, test } from 'vitest';
+import { beforeAll, expect, test } from 'vitest';
 import type { CodeValue } from '../../contracts/operations.ts';
 import { literalsIn, readCodeValues } from '../src/code/code-values.ts';
+import { loadParser } from '../src/code/script.ts';
 import { operations } from '../src/operations/index.ts';
 import { runOperation } from '../src/operations/registry.ts';
 import { detectLayout } from '../src/project/layout.ts';
 import { makeProgram, makeProject, WEB, write } from './fixture.ts';
+
+beforeAll(loadParser);
 
 const sure = (file: string, text: string) =>
   literalsIn(file, text).literals.filter((one) => !one.loose && !one.variable);

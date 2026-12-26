@@ -1,4 +1,4 @@
-import { parse, type ParserOptions } from '@babel/parser';
+import type { ParserOptions } from '@babel/parser';
 
 /* JavaScript and TypeScript files as syntax trees, read loosely: no package of the project is needed, and a tree is
    walked by its shape alone. */
@@ -12,8 +12,15 @@ export interface Node {
 
 type Plugins = NonNullable<ParserOptions['plugins']>;
 
+let parse: typeof import('@babel/parser').parse | undefined;
+/** Loads the parser, before the first `parseScript`: it takes some 7 MB of memory, and most of the time nobody reads code. */
+export async function loadParser(): Promise<void> {
+  ({ parse } = await import('@babel/parser'));
+}
+
 /** The tree of a script, or null when no reading of it parses. */
 export function parseScript(file: string, text: string): Node | null {
+  if (!parse) throw new Error('loadParser comes before parseScript');
   const tries: Plugins[] = /\.[cm]?ts$/i.test(file)
     ? [['typescript']]
     : /\.tsx$/i.test(file)
