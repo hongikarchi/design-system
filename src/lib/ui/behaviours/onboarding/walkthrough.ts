@@ -7,8 +7,8 @@ export function wireWalkthrough(
   {
     onDone,
   }: {
-    /** Called when it has ended: the page goes on to the app, or calls `again` to put it back at its first page. Left
-        out, the line that the app starts stays. */
+    /** Called once when it has ended: the page goes on to the app, or calls `again` to put it back at its first page.
+        Left out, the line that the app starts stays. */
     onDone?: (again: () => void) => void;
   } = {},
 ): void {
@@ -26,6 +26,7 @@ export function wireWalkthrough(
     if (next) next.textContent = n === last ? '시작' : '다음';
   };
   const finish = () => {
+    if (!done.hidden) return; // ended already: the button keeps the focus, and may be pressed again
     done.hidden = false;
     onDone?.(() => {
       done.hidden = true;

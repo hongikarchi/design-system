@@ -464,7 +464,7 @@ UI.part('language-switcher', (el) => {
 
 /* mobile menu: a picked page becomes the page title */
 UI.part('mobile-menu', (el) => {
-  wireMobileMenu(el);
+  wireMobileMenu(el, { button: $('.demo-web-nav-burger', el) });
   on($('.ui-mobile-menu', el), 'click', (e) => {
     const a = e.target.closest('a');
     if (a) $('.demo-web-nav-body > b', el).textContent = a.textContent;

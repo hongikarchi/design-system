@@ -4,6 +4,7 @@
 //   A select and a dialog in a .ui-page look there as they do under ui.css, each with its topic's stylesheet alone
 //   Both are used by press and by keys with the files of their behaviour alone: wireSelect and wireLayers, no UI, no React
 //   So are the parts of behaviours/, each by the one thing its file is for
+//   A coupon field and a mobile menu on a page with the registry keep what that page wrote itself
 //   node scripts/check/plain-page.ts
 import fs from 'node:fs';
 import path from 'node:path';
@@ -850,6 +851,10 @@ await ok(
 
 const coupon = part('coupon-field', 'input');
 const help = part('coupon-field', '.ui-help');
+await ok(
+  (await help.textContent()) === '<i>메일</i>에 있는 코드',
+  "coupon field: from the start the page's own line is under it, not the sample's",
+);
 await coupon.fill('봄맞이');
 await part('coupon-field', '.ui-coupon-field__row button').click();
 await ok(
@@ -1045,6 +1050,12 @@ await next.click();
 await ok(
   (await said()) === '끝' && (await seen('walkthrough', '.ui-walkthrough__done')),
   'walkthrough: at its end the page is told',
+);
+await tab.keyboard.press('Enter');
+await tab.keyboard.press('Enter');
+await ok(
+  (await said()) === '',
+  'walkthrough: pressed again at its end, the page is not told again',
 );
 await tab.evaluate('again()');
 await ok(
@@ -1507,6 +1518,10 @@ await ok(
   'price summary without bill: the goods are the total',
 );
 const code = await put(markup('coupon-field'), 'wireCouponField(el)');
+await ok(
+  (await text('.ui-help')) === '',
+  "coupon field without hint: from the start the sample's line is gone",
+);
 await code.locator('input').fill('x');
 await code.locator('input').press('Enter');
 await code.locator('input').fill('welcome10');
@@ -1537,6 +1552,30 @@ await ok(
 await around.locator('[data-skip]').click();
 await tab.evaluate('start()');
 await ok(holds('#put [data-next]'), 'product tour: the page may start it again');
+/* a screen with one target more than the sample */
+const four = specimen('product-tour').replace(
+  '<button',
+  '<button type="button" data-tour-at="3">접기</button><button',
+);
+for (const [handed, count, what] of [
+  ['', 4, 'without steps: it goes to every target, and counts them'],
+  [
+    ", { steps: ['하나', '둘', '셋'].map((title) => ({ title, text: '' })) }",
+    3,
+    'is as long as its steps',
+  ],
+] as const) {
+  const tour = await put(four, `wireProductTour(el${handed})`);
+  const seenAt = [await text('.ui-product-tour__step')];
+  for (let i = 1; i < count; i++) await tour.locator('[data-next]').click();
+  seenAt.push(await text('.ui-product-tour__step'), await text('[data-next]'));
+  await tour.locator('[data-next]').click();
+  await ok(
+    String(seenAt) === `1 / ${count},${count} / ${count},마침` &&
+      !(await tour.locator('.ui-product-tour').isVisible()),
+    `product tour ${what} (${seenAt})`,
+  );
+}
 await put(specimen('hotspot'), "wireHotspot(el.querySelector('.ui-hotspot'))");
 await tab.locator('#put .ui-hotspot__dot').click();
 await tab.locator('#put [data-got-it]').click();
@@ -1553,6 +1592,16 @@ await ok(
 );
 const cards = await put(markup('template-picker'), 'wireTemplatePicker(el)');
 await cards.locator('.ui-template-picker__grid + .ui-button').click();
+const none = await put(
+  markup('template-picker').replaceAll('aria-checked="true"', 'aria-checked="false"'),
+  'wireTemplatePicker(el, { onCreate: (name) => said.push(name) })',
+);
+await said();
+await none.locator('.ui-template-picker__grid + .ui-button').click();
+await ok(
+  (await said()) === '',
+  "template picker: with no card picked nothing is handed over, nor another picker's card",
+);
 const people = await put(markup('invite-field'), 'wireInviteField(el)');
 await people.locator('.ui-invite-field__send').click();
 await ok(
@@ -1580,6 +1629,77 @@ await ok(
   (await text('.ui-emoji-reactions__chip:nth-of-type(4) .ui-vh')) === '<i>좋네요</i>' &&
     (await tab.locator('#put i').count()) === 0,
   "emoji reactions: a face's word is shown as text, never as markup",
+);
+
+const comments = DATA.find((c) => c.id === 'comment-item')!.variants.map((v) => v.html);
+await put(
+  `<div>${comments.join('')}</div>`,
+  `window.folds = 0;
+    try { for (const one of el.children) { wireCommentFold(one); folds++; } } catch {}`,
+);
+await tab.locator('#put .ui-comment-item__more[aria-expanded="false"]').last().click();
+await ok(
+  (await tab.evaluate('folds')) === comments.length &&
+    (await tab.locator('#put .ui-comment-item__more').last().textContent()) === '접기',
+  'comment: all of a list may be wired, the short ones among them',
+);
+
+/* a header with a button before the menu's own that opens something too */
+const language = /<button[^>]*ui-language-switcher__button.*?<\/button>/s.exec(
+  markup('language-switcher'),
+)![0];
+const header = await put(
+  markup('mobile-menu').replace('<button', `${language}<button`),
+  'wireMobileMenu(el)',
+);
+await header.locator('.demo-web-nav-burger').click();
+await ok(
+  async () =>
+    (await holds('#put .ui-mobile-menu a')()) &&
+    (await header.locator('.ui-language-switcher__button').textContent()) === '한국어',
+  'mobile menu: a language button before the menu button stays as it is',
+);
+
+/* the same parts on a page with the registry: what that page wrote itself is kept */
+const registry = await build({
+  stdin: {
+    contents: `import { UI } from './src/lib/ui/ui'; import './src/lib/ui/topics'; UI.init(document.body);`,
+    resolveDir: ROOT,
+  },
+  bundle: true,
+  write: false,
+  format: 'iife',
+});
+const own = await browser.newPage();
+own.on('pageerror', (e) => errors.push(e.message));
+await own.setContent(
+  html(
+    PARTS + TOPICS.map(topic).join('\n'),
+    `<div class="ui-page">${markup('coupon-field')
+      .replace('data-code="WELCOME10"', 'data-code="spring"')
+      .replace('견본 코드 WELCOME10', '봄 쿠폰을 넣으세요')}${markup('mobile-menu').replace(
+      '<button',
+      '<button type="button" aria-expanded="false">찾기</button><button',
+    )}</div>`,
+  ),
+);
+await own.addScriptTag({ content: registry.outputFiles[0]!.text });
+const couponHelp = own.locator('.ui-coupon-field .ui-help');
+const lines = [await couponHelp.textContent()];
+await own.locator('.ui-coupon-field input').fill('x');
+await own.locator('.ui-coupon-field input').press('Enter');
+await own.locator('.ui-coupon-field input').fill('xy');
+lines.push(await couponHelp.textContent());
+await ok(
+  String(lines) === '봄 쿠폰을 넣으세요,견본 코드 SPRING',
+  `coupon field in the registry: its own line, and after an error its own code (${lines})`,
+);
+await own.locator('.demo-web-nav-burger').click();
+await ok(
+  async () =>
+    (await own.locator('.ui-mobile-menu').isVisible()) &&
+    (await own.getByRole('button', { name: '찾기' }).count()) === 1,
+  'mobile menu in the registry: another button before the menu button stays as it is',
 );
 
 await ok(!errors.length, `no error in the page: ${errors}`);

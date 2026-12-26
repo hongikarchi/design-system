@@ -1,10 +1,19 @@
 /* mobile-menu.ts: the menu button opens the full-screen menu and turns into a cross. The element to wire is the one
-   around both: the button with aria-expanded, outside the menu, and the .ui-mobile-menu */
+   around both: the button and the .ui-mobile-menu */
 import { $, $$, on, type El } from '../../dom';
 import { icon } from '../../icons';
 
-export function wireMobileMenu(el: El): void {
-  const b = $('button[aria-expanded]', el),
+export function wireMobileMenu(
+  el: El,
+  {
+    button,
+  }: {
+    /** The button that opens the menu, which gets its own icon and name. Left out, the first with aria-expanded and no
+        aria-haspopup (a language button has that one). */
+    button?: El | null;
+  } = {},
+): void {
+  const b = button ?? $('button[aria-expanded]:not([aria-haspopup])', el),
     m = $('.ui-mobile-menu', el);
   const set = (open: boolean) => {
     m.hidden = !open;

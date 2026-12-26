@@ -569,9 +569,16 @@ UI.part('cart-item', wireCartItem);
 
 UI.part('price-summary', (el) => wirePriceSummary(el, { bill }));
 
-UI.part('coupon-field', (el) =>
-  wireCouponField(el, { hint: `견본 코드 ${CODE}`, applied: '10% 할인을 적용했습니다' }),
-);
+/* the line in the HTML stays until the first error; after it the line names the code of the element */
+UI.part('coupon-field', (el) => {
+  const help = $('.ui-help', el),
+    line = help.innerHTML;
+  wireCouponField(el, {
+    hint: `견본 코드 ${(el.dataset.code || '').toUpperCase()}`,
+    applied: '10% 할인을 적용했습니다',
+  });
+  help.innerHTML = line;
+});
 
 UI.part('checkout-steps', wireCheckoutSteps);
 

@@ -9,7 +9,7 @@ export function wireCouponField(
     hint = '',
     applied = '쿠폰을 적용했습니다',
   }: {
-    /** The line under the field while nothing is wrong; empty when left out. */
+    /** The line under the field while nothing is wrong, written when the field is wired; empty when left out. */
     hint?: string;
     /** What is said when the code works. */
     applied?: string;
@@ -26,6 +26,7 @@ export function wireCouponField(
     state === 'error' ? help.setAttribute('data-tone', 'error') : help.removeAttribute('data-tone');
     input.setAttribute('aria-invalid', String(state === 'error'));
   };
+  if (!['error', 'applied'].includes(el.dataset.state!)) help.textContent = hint;
   const tryCode = () => {
     const v = input.value.trim().toUpperCase();
     if (!v) {

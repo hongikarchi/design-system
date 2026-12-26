@@ -6,7 +6,8 @@ export function wireTemplatePicker(
   {
     onCreate,
   }: {
-    /** Called with the picked card's name after 만들기: the page makes the document. Left out, nothing follows. */
+    /** Called with the picked card's name after 만들기: the page makes the document. Left out, or with no card picked,
+        nothing follows. */
     onCreate?: (name: string) => void;
   } = {},
 ): void {
@@ -21,7 +22,7 @@ export function wireTemplatePicker(
     if (c) pick(c);
     if (e.target.closest('.ui-template-picker > .ui-button')) {
       const cur = cards.find((x) => x.getAttribute('aria-checked') === 'true');
-      onCreate?.($('.ui-template-picker__name', cur).textContent!);
+      if (cur) onCreate?.($('.ui-template-picker__name', cur).textContent!);
     }
   });
   on(el, 'keydown', (e) => {

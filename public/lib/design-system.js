@@ -15547,14 +15547,15 @@
 	}
 	// src/lib/ui/behaviours/content/comment-fold.ts
 	function wireCommentFold(el) {
-		const text = $$32(".ui-comment-item__text", el);
+		const text = $$32(".ui-comment-item__text", el), more = $$32(".ui-comment-item__more", el);
+		if (!more) return;
 		let show = () => {};
 		const look = () => {
 			show();
 			show = text.dataset.open === "true" ? () => {} : hideLastStop(text);
 		};
 		new ResizeObserver(look).observe(text);
-		on$31($$32(".ui-comment-item__more", el), "click", (e) => {
+		on$31(more, "click", (e) => {
 			const b = e.currentTarget, open = b.getAttribute("aria-expanded") !== "true";
 			text.dataset.open = String(open);
 			b.setAttribute("aria-expanded", String(open));
@@ -17819,8 +17820,8 @@
 		});
 	}
 	// src/lib/ui/behaviours/web-nav/mobile-menu.ts
-	function wireMobileMenu(el) {
-		const b = $$32("button[aria-expanded]", el), m = $$32(".ui-mobile-menu", el);
+	function wireMobileMenu(el, { button } = {}) {
+		const b = button ?? $$32("button[aria-expanded]:not([aria-haspopup])", el), m = $$32(".ui-mobile-menu", el);
 		const set = (open) => {
 			m.hidden = !open;
 			m.dataset.state = open ? "open" : "closed";
@@ -18381,7 +18382,7 @@
 		});
 	});
 	UI.part("mobile-menu", (el) => {
-		wireMobileMenu(el);
+		wireMobileMenu(el, { button: $$14(".demo-web-nav-burger", el) });
 		on$14($$14(".ui-mobile-menu", el), "click", (e) => {
 			const a = e.target.closest("a");
 			if (a) $$14(".demo-web-nav-body > b", el).textContent = a.textContent;
@@ -18967,6 +18968,9 @@
 	/** Wires it, and gives what starts the tour from its first step. */
 	function wireProductTour(el, { steps = [], onEnd } = {}) {
 		const card = $$32(".ui-product-tour", el), targets = $$$26("[data-tour-at]", el);
+		const count = Math.min(steps.length || targets.length, targets.length);
+		const total = $$32("[data-n]", card).nextSibling;
+		if (total) total.textContent = total.textContent.replace(/\d+/, String(count));
 		let i = 0;
 		const show = (n) => {
 			i = n;
@@ -18978,7 +18982,7 @@
 				$$32("[data-t]", card).textContent = step.title;
 				$$32("[data-d]", card).textContent = step.text;
 			}
-			$$32("[data-next]", card).textContent = n === targets.length - 1 ? "마침" : "다음";
+			$$32("[data-next]", card).textContent = n === count - 1 ? "마침" : "다음";
 			card.style.setProperty("--_at", `${targets[n].offsetLeft + targets[n].offsetWidth / 2}px`);
 		};
 		const end = () => {
@@ -18989,7 +18993,7 @@
 		};
 		on$31(card, "click", (e) => {
 			if (e.target.closest("[data-skip]")) end();
-			else if (e.target.closest("[data-next]")) i < targets.length - 1 ? show(i + 1) : end();
+			else if (e.target.closest("[data-next]")) i < count - 1 ? show(i + 1) : end();
 		});
 		if (!card.hidden) requestAnimationFrame(() => show(0));
 		return () => {
@@ -19035,7 +19039,7 @@
 			if (c) pick(c);
 			if (e.target.closest(".ui-template-picker > .ui-button")) {
 				const cur = cards.find((x) => x.getAttribute("aria-checked") === "true");
-				onCreate?.($$32(".ui-template-picker__name", cur).textContent);
+				if (cur) onCreate?.($$32(".ui-template-picker__name", cur).textContent);
 			}
 		});
 		on$31(el, "keydown", (e) => {
@@ -19064,6 +19068,7 @@
 			if (next) next.textContent = n === last ? "시작" : "다음";
 		};
 		const finish = () => {
+			if (!done.hidden) return;
 			done.hidden = false;
 			onDone?.(() => {
 				done.hidden = true;
@@ -20888,6 +20893,7 @@
 			state === "error" ? help.setAttribute("data-tone", "error") : help.removeAttribute("data-tone");
 			input.setAttribute("aria-invalid", String(state === "error"));
 		};
+		if (!["error", "applied"].includes(el.dataset.state)) help.textContent = hint;
 		const tryCode = () => {
 			const v = input.value.trim().toUpperCase();
 			if (!v) {
@@ -21734,10 +21740,14 @@
 	UI.part("add-to-cart", wireAddToCart);
 	UI.part("cart-item", wireCartItem);
 	UI.part("price-summary", (el) => wirePriceSummary(el, { bill }));
-	UI.part("coupon-field", (el) => wireCouponField(el, {
-		hint: `견본 코드 ${CODE}`,
-		applied: "10% 할인을 적용했습니다"
-	}));
+	UI.part("coupon-field", (el) => {
+		const help = $$10(".ui-help", el), line = help.innerHTML;
+		wireCouponField(el, {
+			hint: `견본 코드 ${(el.dataset.code || "").toUpperCase()}`,
+			applied: "10% 할인을 적용했습니다"
+		});
+		help.innerHTML = line;
+	});
 	UI.part("checkout-steps", wireCheckoutSteps);
 	UI.part("order-confirmation", (el) => wireOrderConfirmation(el, { say: (text, opt) => UI.toast(text, opt) }));
 	UI.part("checkout-options-demo", (el) => {
