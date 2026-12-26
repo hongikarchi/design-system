@@ -1,7 +1,8 @@
 import path from 'node:path';
 import { z } from 'zod';
 import { groups, type FromCode, type Note } from '../../../contracts/operations.ts';
-import { readCodeEntries, type CodeEntry, type CodeUse } from '../code/code-values.ts';
+import { readCodeEntries } from '../code/code-values.ts';
+import type { CodeEntry, CodeUse } from '../code/literals.ts';
 import { rawPlace } from '../code/packed.ts';
 import { refuse } from '../errors.ts';
 import { readCss } from '../project/css.ts';

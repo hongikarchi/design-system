@@ -16,6 +16,31 @@ export interface Literal {
   /** Where it starts in the declaration's value. */
   at: number;
 }
+/** A literal of a file, `at` its place there. */
+export interface FileLiteral extends Literal {
+  line: number;
+  /** Found in a script outside every style. */
+  loose: boolean;
+  /** The variable it is the value of, for a size that counts only if type is set in that variable. */
+  variable?: string;
+  /** The property it stands in, in lower case. */
+  property: string;
+  /** Written as an attribute of HTML or SVG (`fill="#fff"`), which takes no `var()`. */
+  attribute: boolean;
+}
+/** One use of a literal, where it is written in the file as git has it. */
+export interface CodeUse extends Omit<FileLiteral, 'variable' | 'key' | 'kind'> {
+  file: string;
+  built: boolean;
+}
+/** An entry of `list_code_values` with each of its uses. */
+export interface CodeEntry {
+  kind: CodeValue['kind'];
+  key: string;
+  value: string;
+  uses: CodeUse[];
+  in_script: boolean;
+}
 
 const TYPE = /^(font-size|font)$/;
 const SPACE =
