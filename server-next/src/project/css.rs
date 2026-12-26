@@ -7,6 +7,7 @@ use crate::js::pattern::{any_case, pattern};
 use crate::js::text::trim;
 use regex::Regex;
 use std::collections::HashMap;
+use std::ops::Range;
 use std::sync::{Arc, LazyLock};
 
 pub struct Declaration {
@@ -14,6 +15,10 @@ pub struct Declaration {
     pub name: String,
     /// As written, comments left out and a value over several lines put on one.
     pub value: String,
+    /// Where the value stands in the text: from its first character to after its last, comments around it left out.
+    pub value_at: Range<usize>,
+    /// Where the whole declaration stands, its `;` included.
+    pub at: Range<usize>,
     /// Counted from 1.
     pub line: usize,
     /// The selector and the conditions around it, as one text: `:root`, `[data-mode='dark']`,
@@ -32,6 +37,8 @@ pub struct Import {
 pub struct Sheet {
     pub declarations: Vec<Declaration>,
     pub imports: Vec<Import>,
+    /// The content of each `:root` block.
+    pub root_blocks: Vec<Range<usize>>,
 }
 
 /// A block the reader is in, with what the blocks around it come to.
@@ -61,30 +68,39 @@ fn one_line(text: &str) -> String {
     line + rest
 }
 
-/// A piece of CSS with its comments taken out.
-pub fn without_comments(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    let mut rest = text;
-    while let Some(at) = rest.find(['"', '\'', '/']) {
-        out += &rest[..at];
-        rest = &rest[at..];
+/// Where the comments of a piece of CSS stand.
+pub fn comments_of(text: &str) -> Vec<Range<usize>> {
+    let mut comments = Vec::new();
+    let mut at = 0;
+    while let Some(found) = text[at..].find(['"', '\'', '/']) {
+        at += found;
+        let rest = &text[at..];
         let comment = rest
             .starts_with("/*")
             .then(|| rest[2..].find("*/"))
             .flatten();
-        // a string that is not closed on its line is none
-        let end = match comment {
-            Some(end) => {
-                rest = &rest[end + 4..];
-                continue;
-            }
-            None if rest.starts_with('/') => 1,
-            None => string_end(rest.as_bytes(), 0).unwrap_or(1),
-        };
-        out += &rest[..end];
-        rest = &rest[end..];
+        if let Some(end) = comment {
+            comments.push(at..at + end + 4);
+            at += end + 4;
+        } else if rest.starts_with('/') {
+            at += 1;
+        } else {
+            // a string that is not closed on its line is none
+            at = string_end(text.as_bytes(), at).unwrap_or(at + 1);
+        }
     }
-    out + rest
+    comments
+}
+
+/// A piece of CSS with its comments taken out.
+pub fn without_comments(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut from = 0;
+    for comment in comments_of(text) {
+        out += &text[from..comment.start];
+        from = comment.end;
+    }
+    out + &text[from..]
 }
 
 /// Where the string that starts here ends, or nothing when its line does before it.
@@ -184,7 +200,7 @@ impl Reader<'_> {
                 b'(' | b'[' => at = self.bracket(from, at)?,
                 b'{' if is_property(&self.text[from..at]) => at = self.bracket(from, at)?,
                 b';' => {
-                    self.statement(from, at);
+                    self.statement(from, at, at + 1);
                     at += 1;
                     from = at;
                 }
@@ -199,8 +215,10 @@ impl Reader<'_> {
                     if self.open.is_empty() {
                         return Err(self.fault(at, "a \"}\" that opens nowhere"));
                     }
-                    self.statement(from, at);
-                    self.open.pop();
+                    self.statement(from, at, at);
+                    if let Some(block) = self.open.pop().filter(|block| block.is_root) {
+                        self.sheet.root_blocks.push(block.start..at);
+                    }
                     at += 1;
                     from = at;
                 }
@@ -210,7 +228,7 @@ impl Reader<'_> {
         if let Some(block) = self.open.last() {
             return Err(self.fault(block.start, "a \"{\" that is not closed"));
         }
-        self.statement(from, self.bytes.len());
+        self.statement(from, self.bytes.len(), self.bytes.len());
         Ok(())
     }
 
@@ -277,8 +295,8 @@ impl Reader<'_> {
         Ok(at)
     }
 
-    /// One statement without a block: a declaration or an at-rule.
-    fn statement(&mut self, from: usize, to: usize) {
+    /// One statement without a block, a declaration or an at-rule; `end` is after its `;`.
+    fn statement(&mut self, from: usize, to: usize, end: usize) {
         static IMPORT: LazyLock<Regex> = LazyLock::new(|| {
             any_case(r#"^@import\s+(?:url\(\s*)?(?:"([^"]+)"|'([^']+)'|([^'")\s;]+))"#)
         });
@@ -314,17 +332,26 @@ impl Reader<'_> {
         };
         let mut value = String::new();
         let mut at = start + named[0].len();
+        // from the first to the last character that is neither a space nor in a comment
+        let mut value_at = None;
+        let empty = at..at;
         while let Some(char) = self.text[at..to].chars().next() {
             if let Some(past) = self.comments.get(&at) {
                 at = *past;
                 continue;
             }
             value.push(char);
-            at += char.len_utf8();
+            let next = at + char.len_utf8();
+            if !is_space(char) {
+                value_at.get_or_insert(at..next).end = next;
+            }
+            at = next;
         }
         self.sheet.declarations.push(Declaration {
             name: named[1].into(),
             value: one_line(&value),
+            value_at: value_at.unwrap_or(empty),
+            at: start..end,
             line: self.line(start),
             selector: block.selector.clone(),
             is_root: block.is_root,

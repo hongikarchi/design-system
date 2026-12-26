@@ -4,10 +4,14 @@ use crate::errors::log;
 use crate::js::json;
 use crate::project::project_list::ProjectList;
 use crate::watch::Looks;
+use crate::write::writes::{Entry, Writes};
+use serde::Serialize;
 use serde_json::json;
+use std::collections::HashMap;
+use std::mem;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread;
 use std::time::Duration;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
@@ -20,9 +24,13 @@ const AGAIN: &str = "retry: 1000\n\n";
 
 pub struct Program {
     pub projects: ProjectList,
+    pub writes: Writes,
     listeners: Mutex<Listeners>,
     /// Held for as long as the projects are looked at, so that one linked meanwhile is not taken for an old one.
     looks: Mutex<Looks>,
+    /// The projects the program itself wrote into since the last look, and for whom. It wakes the watch.
+    written: Mutex<HashMap<String, Source>>,
+    wrote: Condvar,
 }
 
 #[derive(Default)]
@@ -33,7 +41,8 @@ struct Listeners {
 }
 
 /// Who asked for something, as an event names it.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Serialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Source {
     Screen,
     Agent,
@@ -41,17 +50,17 @@ pub enum Source {
     Outside,
 }
 
-impl Source {
-    fn name(self) -> &'static str {
-        match self {
-            Source::Screen => "screen",
-            Source::Agent => "agent",
-            Source::Outside => "outside",
-        }
-    }
+/// `ProgramEvent` of contracts/operations.ts, of a preview or a write.
+#[derive(Serialize)]
+struct Told<'a> {
+    kind: &'a str,
+    project: &'a str,
+    source: Source,
+    entry: &'a Entry,
 }
 
-fn alone<T>(of: &Mutex<T>) -> MutexGuard<'_, T> {
+/// Locks, also what a thread held that failed: each leaves behind what can be read.
+pub fn alone<T>(of: &Mutex<T>) -> MutexGuard<'_, T> {
     of.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
@@ -60,8 +69,11 @@ impl Program {
     pub fn new(folder: &Path) -> Self {
         Program {
             projects: ProjectList::new(folder),
+            writes: Writes::default(),
             listeners: Mutex::default(),
             looks: Mutex::default(),
+            written: Mutex::default(),
+            wrote: Condvar::new(),
         }
     }
 
@@ -74,10 +86,32 @@ impl Program {
     }
 
     fn tell_change(&self, project: &str, source: Source, names: &[String]) {
-        let event = json!({
-            "kind": "changed", "project": project, "source": source.name(), "names": names,
+        self.tell_all(&json!({
+            "kind": "changed", "project": project, "source": source, "names": names,
+        }));
+    }
+
+    /// Tells every listener of a preview or a write. The change a write makes is told at once too, for whoever asked
+    /// for it.
+    pub fn tell(&self, kind: &str, entry: &Entry) {
+        if !self.is_heard() {
+            return;
+        }
+        let (project, source) = (&entry.told.project, entry.told.source);
+        self.tell_all(&Told {
+            kind,
+            project,
+            source,
+            entry,
         });
-        let event = format!("data: {}\n\n", json::text(&event));
+        if kind == "written" {
+            alone(&self.written).insert(project.clone(), source);
+            self.wrote.notify_all();
+        }
+    }
+
+    fn tell_all(&self, event: &impl Serialize) {
+        let event = format!("data: {}\n\n", json::text(event));
         for listener in &alone(&self.listeners).all {
             let _ = listener.send(event.clone()); // one that is gone is taken out at the next look
         }
@@ -106,11 +140,17 @@ impl Program {
         while self.goes_on() {
             // the watch goes on, whatever one look came upon
             let _ = catch_unwind(AssertUnwindSafe(|| {
+                let written = mem::take(&mut *alone(&self.written));
                 alone(&self.looks).look(&self.projects, |project, names| {
-                    self.tell_change(project, Source::Outside, &names);
+                    let source = written.get(project).copied();
+                    self.tell_change(project, source.unwrap_or(Source::Outside), &names);
                 });
             }));
-            thread::sleep(EVERY);
+            let written = alone(&self.written);
+            let woken = self
+                .wrote
+                .wait_timeout_while(written, EVERY, |written| written.is_empty());
+            drop(woken);
         }
     }
 

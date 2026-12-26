@@ -1,13 +1,15 @@
-use crate::errors::{Refusal, not_there};
+use crate::errors::{Refusal, not_there, refuse, refuse_all};
 use crate::js::json;
 use crate::program::{Program, Source};
-use crate::project::files::{each, read_json};
+use crate::project::files::{each, kind_of, read_json};
 use crate::project::git::project_files;
-use crate::project::layout::{Layout, RECORD_FILE, WEB_FONTS, detect_layout};
+use crate::project::layout::{Layout, MAP_FILE, RECORD_FILE, WEB_FONTS, check_map, detect_layout};
 use crate::project::link::{fonts_of, root_of};
 use crate::project::parts::read_parts;
 use crate::project::project_list::describe;
+use crate::project::record::json_text;
 use crate::project::values::{Group, read_value_files, read_values};
+use crate::write::writes::{Change, Plan};
 use serde_json::{Map, Value, json};
 
 pub fn list(program: &Program) -> Result<String, Refusal> {
@@ -35,8 +37,7 @@ pub fn get(program: &Program, id: &str) -> Result<String, Refusal> {
     let files = read_value_files(&layout)?;
     let values = read_values(&files);
     let count = |group: Group| values.iter().filter(|one| one.group == group).count();
-    let values = Group::ALL.map(|group| (json!(group), json!(count(group))));
-    let values = values.map(|(group, count)| (group.as_str().unwrap_or_default().into(), count));
+    let values = Group::ALL.map(|group| (group.name().into(), json!(count(group))));
     let parts = read_parts(&layout)?;
     let places: Vec<&str> = match &layout.map {
         Some(map) => map.fonts.keys().map(String::as_str).collect(),
@@ -59,6 +60,38 @@ pub fn get(program: &Program, id: &str) -> Result<String, Refusal> {
     answer["preset"] = Value::Null;
     answer["map"] = json!(layout.map);
     Ok(json::text(&answer))
+}
+
+/// The change of `update_project_map`: the whole map is given and replaces the one there.
+pub fn map_plan(root: &str, map: &Value) -> Result<Plan, Refusal> {
+    let empty = Map::new();
+    let map = check_map(map.as_object().unwrap_or(&empty))
+        .map_err(|(what, _)| refuse("invalid_input", format!("The map {what}")))?;
+    let kinds = map.kinds();
+    let mut missing = Vec::new();
+    for from in kinds.iter().flat_map(|(_, entries)| entries.keys()) {
+        if kind_of(root, from)?.is_none() {
+            missing.push(from.clone());
+        }
+    }
+    if !missing.is_empty() {
+        let message = format!("The project does not have: {}.", missing.join(", "));
+        return Err(refuse_all("invalid_input", message, missing));
+    }
+    let filled = kinds
+        .into_iter()
+        .filter(|(_, entries)| entries.keys().next().is_some());
+    let filled: Map<String, Value> = filled
+        .map(|(kind, entries)| (kind.into(), json!(entries)))
+        .collect();
+    Ok(Plan {
+        changes: vec![Change {
+            path: MAP_FILE.into(),
+            after: Some(json_text(&filled).into()),
+            read: None,
+        }],
+        ..Plan::default()
+    })
 }
 
 pub fn delete(program: &Program, source: Source, id: &str) -> Result<String, Refusal> {

@@ -10,8 +10,19 @@ pub struct Refusal {
     pub code: &'static str,
     pub message: String,
     /// The operations that help after it.
-    pub next: &'static [&'static str],
+    pub next: Vec<&'static str>,
     pub list: Vec<String>,
+    /// Of a value that is not taken: why, in one word.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<&'static str>,
+}
+
+impl Refusal {
+    /// The same, with other operations that help.
+    pub fn then(mut self, next: &[&'static str]) -> Self {
+        self.next = next.to_vec();
+        self
+    }
 }
 
 pub fn refuse(code: &'static str, message: impl Into<String>) -> Refusal {
@@ -24,13 +35,19 @@ pub fn refuse_all(code: &'static str, message: impl Into<String>, list: Vec<Stri
         "project_not_found" | "already_linked" => &["list_projects"],
         "root_missing" => &["list_projects", "delete_project"],
         "part_required" => &["create_project"],
+        "no_layout" => &["create_design_system", "update_project_map"],
+        "file_required" => &["create_value"],
+        "value_not_found" => &["list_values"],
+        "part_not_found" | "part_exists" => &["list_parts"],
+        "value_exists" => &["update_value"],
         _ => &[],
     };
     Refusal {
         code,
         message: message.into(),
-        next,
+        next: next.to_vec(),
         list,
+        reason: None,
     }
 }
 

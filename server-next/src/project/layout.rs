@@ -5,7 +5,7 @@ use super::css::read_css;
 use super::files::{
     Kind, files_under, is_under, kind_of, line_of, read_json, read_text, stays_inside,
 };
-use crate::errors::{Refusal, unreadable};
+use crate::errors::{Refusal, refuse, unreadable};
 use crate::js::json::{self, Object};
 use crate::js::pattern::{any_case, pattern};
 use crate::js::{path, text};
@@ -37,7 +37,29 @@ pub struct MapEntries {
     pub public: Object<String>,
 }
 
+/// Where the web template keeps what each kind of a map names.
+pub const WEB_PLACES: [(&str, &str); 6] = [
+    ("tokens", WEB_TOKENS),
+    ("components", WEB_COMPONENTS),
+    ("lib", WEB_LIB),
+    ("fonts", WEB_FONTS),
+    ("images", "public/images"),
+    ("public", "public"),
+];
+
 impl MapEntries {
+    /// Every kind, in its order.
+    pub fn kinds(&self) -> [(&'static str, &Object<String>); 6] {
+        [
+            ("tokens", &self.tokens),
+            ("components", &self.components),
+            ("lib", &self.lib),
+            ("fonts", &self.fonts),
+            ("images", &self.images),
+            ("public", &self.public),
+        ]
+    }
+
     fn of(&mut self, kind: &str) -> Option<&mut Object<String>> {
         Some(match kind {
             "tokens" => &mut self.tokens,
@@ -70,6 +92,48 @@ pub struct ProjectLayout {
     pub value_files: Vec<String>,
 }
 
+impl ProjectLayout {
+    /// The files and folders of the project that a write may touch.
+    pub fn places(&self) -> Vec<String> {
+        let mut places: Vec<String> = match (&self.map, self.layout) {
+            (Some(map), _) => map
+                .kinds()
+                .iter()
+                .flat_map(|(_, own)| own.keys().cloned())
+                .collect(),
+            (None, Layout::Web) => WEB_PLACES
+                .iter()
+                .map(|(_, place)| (*place).into())
+                .collect(),
+            _ => return Vec::new(),
+        };
+        places.extend(self.value_files.iter().cloned());
+        if self.map.is_some() {
+            places.push(WEB_MIRROR.into());
+        }
+        let mut seen = HashSet::new();
+        places.retain(|place| seen.insert(place.clone()));
+        places
+    }
+
+    /// Refuses a write on a project that has no design system to change.
+    pub fn need_design_system(&self) -> Result<(), Refusal> {
+        if self.design_system {
+            return Ok(());
+        }
+        // a web project starts with a design system; one whose values lie elsewhere may take a map instead
+        if self.layout == Layout::Web {
+            let message =
+                "The project has the web template's placeholder values only, not a design system.";
+            return Err(refuse("no_layout", message).then(&["create_design_system"]));
+        }
+        let message = format!(
+            "The project has no design system the program can find: neither {MAP_FILE} nor {WEB_VALUES}."
+        );
+        Err(refuse("no_layout", message))
+    }
+}
+
 /// The map of a folder, checked; nothing when it has none.
 fn read_map(root: &str) -> Result<Option<MapEntries>, Refusal> {
     let Some(json) = read_json(root, MAP_FILE)? else {
@@ -87,7 +151,7 @@ fn read_map(root: &str) -> Result<Option<MapEntries>, Refusal> {
 
 /// Checks a map's form, every kind filled in: the kinds code-manager knows, and paths that stay inside. An error is what
 /// is wrong and the word it is wrong at.
-fn check_map(json: &Map<String, Value>) -> Result<MapEntries, (String, String)> {
+pub fn check_map(json: &Map<String, Value>) -> Result<MapEntries, (String, String)> {
     let mut map = MapEntries::default();
     for (kind, entries) in json {
         let Some(of_kind) = map.of(kind) else {

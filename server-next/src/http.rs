@@ -1,10 +1,12 @@
 //! The program's address (ADR-004): the API for the screen and the MCP server for agents, on 127.0.0.1 only. There is no
 //! sign-in, so what keeps other web pages out is here: the Host and Origin checks, and JSON bodies only.
 
-use crate::errors::{Refusal, failed, not_there, refuse};
-use crate::js::json;
+use crate::errors::{Refusal, failed, refuse};
+use crate::js::{json, path, uri};
 use crate::operations::registry::{Operation, operation};
 use crate::program::Program;
+use crate::project::files::read_bytes;
+use crate::project::git::project_files;
 use crate::{checkout, mcp, page, stream};
 use axum::Router;
 use axum::body::{Body, BodyDataStream};
@@ -119,8 +121,16 @@ async fn answer_api(server: &Server, at: &str, asked: &Parts, body: &mut Option<
             return events(&server.program);
         }
         if at.starts_with("/pages/") {
-            let error = not_there(at);
-            return refused(status(&error), &error);
+            let (program, at) = (server.program.clone(), at.to_owned());
+            let sent = aside(move || project_file(&program, &at)).await;
+            return sent.flatten().unwrap_or_else(|error| {
+                // what has no status of its own is told as a page that is not there
+                let status = match status(&error) {
+                    StatusCode::CONFLICT => StatusCode::NOT_FOUND,
+                    status => status,
+                };
+                refused(status, &error)
+            });
         }
     }
     let Some(operation) = operation(&at[1..]) else {
@@ -139,6 +149,41 @@ async fn answer_api(server: &Server, at: &str, asked: &Parts, body: &mut Option<
         Ok(answer) => send(StatusCode::OK, answer),
         Err(error) => refused(status(&error), &error),
     }
+}
+
+/// A project's file as it is now, or as it was before a write of `create_values_from_code`, for the comparison of its
+/// screens (docs/SPEC.md, "API and MCP tools"): only files git tracks under the project's root, and those the write made.
+fn project_file(program: &Program, at: &str) -> Result<Response, Refusal> {
+    // a project's page may name `100%.png` as it is: a browser sends such a % unescaped
+    let mut parts = at.split('/').skip(2).map(uri::unescape);
+    let mut next = || parts.next().unwrap_or_default();
+    let (id, write, when) = (next(), next(), next());
+    let file = parts.collect::<Vec<_>>().join("/");
+    let root = program.projects.open(&id)?.root;
+    // a file the write made is not tracked yet
+    let before = program.writes.before(&id, &write, &file)?;
+    let is_known = matches!(&*when, "before" | "now")
+        && (before.is_some() || project_files(&root)?.tracked().any(|one| one == file));
+    let bytes = match before {
+        _ if !is_known => None,
+        Some(before) if when == "before" => before,
+        _ => read_bytes(&root, &file)?,
+    };
+    let bytes = bytes.ok_or_else(|| refuse("invalid_input", "No such file of the project."))?;
+    let kind = match &*path::extension(path::name_of(&file)).to_lowercase() {
+        ".html" | ".htm" => "text/html; charset=utf-8",
+        ".css" => "text/css; charset=utf-8",
+        ".js" | ".mjs" => "text/javascript; charset=utf-8",
+        ".svg" => "image/svg+xml",
+        ".png" => "image/png",
+        ".jpg" | ".jpeg" => "image/jpeg",
+        ".gif" => "image/gif",
+        ".webp" => "image/webp",
+        ".woff2" => "font/woff2",
+        ".woff" => "font/woff",
+        _ => "application/octet-stream",
+    };
+    Ok(respond(StatusCode::OK, &as_it_is_now(kind), bytes))
 }
 
 /// The event stream: each event as one `data:` line of JSON, and a line now and then that keeps the connection.

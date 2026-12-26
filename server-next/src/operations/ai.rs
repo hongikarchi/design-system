@@ -2,23 +2,28 @@
 
 use crate::errors::Refusal;
 use crate::js::json;
+use crate::js::number::is_space;
 use crate::js::pattern::pattern;
 use crate::program::Program;
 use crate::project::files::{each, read_json, read_text};
 use crate::project::git::top_folder;
 use crate::project::project_list::LinkedProject;
+use crate::project::record::json_text;
+use crate::write::writes::{Change, Plan};
 use regex::Regex;
 use serde_json::{Value, json};
 use std::env;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
+pub const CLAUDE: &str = ".mcp.json";
+const CODEX: &str = ".codex/config.toml";
+/// The address every project names: the program's one fixed port (ADR-004). The files are committed and shared.
+const URL: &str = "http://127.0.0.1:47180/mcp";
+
 /// Whether a project's own `.mcp.json` names the program.
 fn claude_names(top: &str) -> bool {
-    let read = read_json(top, ".mcp.json")
-        .ok()
-        .flatten()
-        .unwrap_or_default();
+    let read = read_json(top, CLAUDE).ok().flatten().unwrap_or_default();
     let entry = read
         .get("mcpServers")
         .map_or(&Value::Null, |servers| &servers["design-system"]);
@@ -38,7 +43,7 @@ fn codex_names(top: &str) -> Result<bool, Refusal> {
             r#"(?:^|[\n\r\u2028\u2029])\s*\[\s*mcp_servers\s*\.\s*(?:design-system|"design-system")\s*\]"#,
         )
     });
-    let text = read_text(top, ".codex/config.toml")?;
+    let text = read_text(top, CODEX)?;
     Ok(text.is_some_and(|text| TABLE.is_match(&text)))
 }
 
@@ -71,4 +76,59 @@ pub fn get_connection(program: &Program) -> Result<String, Refusal> {
         "codex": { "installed": there(".codex"), "skill": has_skill(".agents") },
         "projects": projects?,
     })))
+}
+
+/// Where a project's repository begins: the two files lie there, above the project's root when that is a folder in it.
+pub fn top_of(root: &str) -> Result<String, Refusal> {
+    Ok(top_folder(root)?.unwrap_or_else(|| root.into()))
+}
+
+/// The two files with the program named in them; what they hold besides stays as it is, also an entry of another form,
+/// the ends of the lines and a byte order mark.
+pub fn connection_plan(top: &str) -> Result<Plan, Refusal> {
+    let ends = |text: &str| if text.contains("\r\n") { "\r\n" } else { "\n" };
+    let change = |path: &str, after: String, before: String| Change {
+        path: path.into(),
+        after: Some(after.into()),
+        read: Some(before.into()),
+    };
+    let mut changes = Vec::new();
+    let before = read_text(top, CLAUDE)?.unwrap_or_default();
+    if !claude_names(top) {
+        let mut file = if before.is_empty() {
+            None
+        } else {
+            read_json(top, CLAUDE)?
+        }
+        .unwrap_or_default();
+        let mut servers = json::spread(file.get("mcpServers"));
+        servers.insert(
+            "design-system".into(),
+            json!({ "type": "http", "url": URL }),
+        );
+        file.insert("mcpServers".into(), servers.into());
+        let mark = if before.starts_with('\u{feff}') {
+            "\u{feff}"
+        } else {
+            ""
+        };
+        let after = json_text(&file);
+        let after = format!("{mark}{}", after.replace('\n', ends(&before)));
+        changes.push(change(CLAUDE, after, before));
+    }
+    let before = read_text(top, CODEX)?.unwrap_or_default();
+    if !codex_names(top)? {
+        let end = ends(&before);
+        let kept = match &*before {
+            "" => String::new(),
+            before => format!("{}{end}{end}", before.trim_end_matches(is_space)),
+        };
+        let after = format!("{kept}[mcp_servers.design-system]{end}url = \"{URL}\"{end}");
+        changes.push(change(CODEX, after, before));
+    }
+    Ok(Plan {
+        changes,
+        places: vec![CLAUDE.into(), ".codex".into()],
+        ..Plan::default()
+    })
 }

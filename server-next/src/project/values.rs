@@ -34,12 +34,31 @@ impl Group {
         Group::Line,
         Group::Other,
     ];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Group::Color => "color",
+            Group::Type => "type",
+            Group::Space => "space",
+            Group::Radius => "radius",
+            Group::Line => "line",
+            Group::Other => "other",
+        }
+    }
 }
 
 /// One value file as it is on disk.
 pub struct ValueFile {
-    file: String,
-    sheet: Sheet,
+    pub file: String,
+    pub text: String,
+    pub sheet: Sheet,
+}
+
+impl ValueFile {
+    pub fn new(file: String, text: String) -> Result<Self, Refusal> {
+        let sheet = read_css(&text, &file)?;
+        Ok(ValueFile { file, text, sheet })
+    }
 }
 
 /// A value as `list_values` gives it.
@@ -54,13 +73,26 @@ pub struct Value<'a> {
     file: &'a str,
     line: usize,
     pub themes: Object<Declared<'a>>,
+    /// Every `:root` declaration; the last one holds.
+    #[serde(skip)]
+    pub at_root: Vec<Found<'a>>,
+    /// Every other declaration, by theme; the last one of each holds.
+    #[serde(skip)]
+    pub at_themes: Vec<(&'a str, Vec<Found<'a>>)>,
+}
+
+impl<'a> Value<'a> {
+    pub fn declarations(&self) -> impl Iterator<Item = Found<'a>> {
+        let at_themes = self.at_themes.iter().flat_map(|(_, all)| all);
+        self.at_root.iter().chain(at_themes).copied()
+    }
 }
 
 /// What a theme gives a value.
 #[derive(Serialize)]
 pub struct Declared<'a> {
     pub value: &'a str,
-    resolved: String,
+    pub resolved: String,
     file: &'a str,
     line: usize,
 }
@@ -68,10 +100,7 @@ pub struct Declared<'a> {
 pub fn read_value_files(project: &ProjectLayout) -> Result<Vec<ValueFile>, Refusal> {
     let read = |file: &String| {
         let text = read_text(&project.root, file)?.unwrap_or_default();
-        Ok(ValueFile {
-            file: file.clone(),
-            sheet: read_css(&text, file)?,
-        })
+        ValueFile::new(file.clone(), text)
     };
     project.value_files.iter().map(read).collect()
 }
@@ -101,7 +130,7 @@ fn group_of_name(name: &str) -> Option<Group> {
 }
 
 /// Whether a literal is a colour.
-fn is_color(value: &str) -> bool {
+pub fn is_color(value: &str) -> bool {
     static HEX: LazyLock<Regex> =
         LazyLock::new(|| any_case(r"^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$"));
     static FUNCTION: LazyLock<Regex> = LazyLock::new(|| {
@@ -126,7 +155,7 @@ fn is_length(value: &str) -> bool {
 }
 
 /// The group of a value: what its name says, else the form of what it comes to.
-fn group_of(name: &str, resolved: &str) -> Group {
+pub fn group_of(name: &str, resolved: &str) -> Group {
     group_of_name(name).unwrap_or_else(|| {
         if is_color(resolved) {
             Group::Color
@@ -140,7 +169,7 @@ fn group_of(name: &str, resolved: &str) -> Group {
 
 /// Follows every reference of a value. `declared` gives what a name stands for. A reference to nothing without a
 /// fallback, or to itself, stays as written.
-fn resolve<'a>(
+pub fn resolve<'a>(
     value: &'a str,
     declared: &impl Fn(&str) -> Option<&'a str>,
     through: &[&str],
@@ -225,20 +254,18 @@ fn theme_names<'a>(selectors: impl Iterator<Item = &'a str>) -> HashMap<&'a str,
 }
 
 /// A declaration with the file it stands in.
-type Found<'a> = (&'a str, &'a Declaration);
+pub type Found<'a> = (&'a str, &'a Declaration);
 
 /// Every value of a project, in the order its files declare them.
-pub fn read_values(files: &[ValueFile]) -> Vec<Value<'_>> {
-    /// Of each place the last declaration, which holds.
+pub fn read_values<'a>(files: impl IntoIterator<Item = &'a ValueFile> + Clone) -> Vec<Value<'a>> {
     #[derive(Default)]
     struct Places<'a> {
-        root: Option<Found<'a>>,
-        themes: Vec<(&'a str, Found<'a>)>,
+        root: Vec<Found<'a>>,
+        themes: Vec<(&'a str, Vec<Found<'a>>)>,
     }
     let found = || {
-        let all = files
-            .iter()
-            .map(|file| (&*file.file, &file.sheet.declarations));
+        let all = files.clone().into_iter();
+        let all = all.map(|file| (&*file.file, &file.sheet.declarations));
         all.flat_map(|(file, declarations)| declarations.iter().map(move |one| (file, one)))
     };
     let themes = found().filter(|(_, one)| !one.is_root);
@@ -251,24 +278,27 @@ pub fn read_values(files: &[ValueFile]) -> Vec<Value<'_>> {
             Places::default()
         });
         if one.is_root {
-            places.root = Some((file, one));
+            places.root.push((file, one));
             continue;
         }
         let theme = names[&*one.selector];
         match places.themes.iter_mut().find(|(name, _)| *name == theme) {
-            Some((_, last)) => *last = (file, one),
-            None => places.themes.push((theme, (file, one))),
+            Some((_, all)) => all.push((file, one)),
+            None => places.themes.push((theme, vec![(file, one)])),
         }
     }
-    let at_root = |name: &str| Some(&*by_name.get(name)?.root?.1.value);
+    let at_root = |name: &str| Some(&*by_name.get(name)?.root.last()?.1.value);
     let value = |name| {
         let places = &by_name[name];
         let mut themes = Object::default();
-        for (theme, (file, one)) in &places.themes {
+        for (theme, all) in &places.themes {
+            let Some((file, one)) = all.last() else {
+                continue;
+            };
             let in_theme = |name: &str| {
                 let places = by_name.get(name)?;
                 let own = places.themes.iter().find(|(name, _)| name == theme);
-                own.map(|(_, (_, one))| &*one.value)
+                own.and_then(|(_, all)| Some(&*all.last()?.1.value))
                     .or_else(|| at_root(name))
             };
             let declared = Declared {
@@ -279,28 +309,47 @@ pub fn read_values(files: &[ValueFile]) -> Vec<Value<'_>> {
             };
             themes.set((*theme).into(), declared);
         }
-        let resolved = places
-            .root
-            .map(|(_, one)| resolve(&one.value, &at_root, &[name]));
+        let root = places.root.last();
+        let resolved = root.map(|(_, one)| resolve(&one.value, &at_root, &[name]));
         let first = themes.iter().next().map(|(_, first)| first);
         let comes_to = resolved.as_ref().or(first.map(|first| &first.resolved));
-        let at = places.root.map(|(file, one)| (file, one.line));
+        let at = root.map(|(file, one)| (*file, one.line));
         let (file, line) = at
             .or(first.map(|first| (first.file, first.line)))
             .unwrap_or_default();
         Value {
             name,
             group: group_of(name, comes_to.map_or("", String::as_str)),
-            value: places.root.map(|(_, one)| &*one.value),
-            refs: places
-                .root
-                .map(|(_, one)| refs_of(&one.value))
-                .unwrap_or_default(),
+            value: root.map(|(_, one)| &*one.value),
+            refs: root.map(|(_, one)| refs_of(&one.value)).unwrap_or_default(),
             resolved,
             file,
             line,
             themes,
+            at_root: places.root.clone(),
+            at_themes: places.themes.clone(),
         }
     };
     order.into_iter().map(value).collect()
+}
+
+/// The values that change when the named ones do, through references to the end, themes included; not the named ones.
+pub fn changed_with<'a>(values: &[Value<'a>], names: &[&str]) -> Vec<&'a str> {
+    let mut reached: HashSet<&str> = names.iter().copied().collect();
+    let mut also = Vec::new();
+    loop {
+        let before = also.len();
+        for value in values {
+            let at_themes = value.at_themes.iter().flat_map(|(_, all)| all);
+            let mut written = value.at_root.last().into_iter().chain(at_themes);
+            let refers = |text: &str| refs_of(text).iter().any(|name| reached.contains(name));
+            if !reached.contains(value.name) && written.any(|(_, one)| refers(&one.value)) {
+                reached.insert(value.name);
+                also.push(value.name);
+            }
+        }
+        if also.len() == before {
+            return also;
+        }
+    }
 }

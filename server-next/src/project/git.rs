@@ -8,6 +8,7 @@ use crate::js::text::{sorted_once, trim};
 use std::collections::HashSet;
 use std::env;
 use std::io::{self, ErrorKind, Read};
+use std::panic::resume_unwind;
 use std::process::{Command, Stdio};
 use std::sync::Arc;
 use std::sync::mpsc::channel;
@@ -77,6 +78,38 @@ pub fn branch_of(folder: &str) -> Result<Option<String>, Refusal> {
         CheckedOut::Commit => Ok(None),
         CheckedOut::NotTold => line(folder, &["symbolic-ref", "--quiet", "--short", "HEAD"]),
     }
+}
+
+/// Which of the files have changes not yet committed (a new file is one).
+pub fn uncommitted(root: &str, files: &[&str]) -> Result<HashSet<String>, Refusal> {
+    if files.is_empty() {
+        return Ok(HashSet::new());
+    }
+    let mut asked = vec!["--literal-pathspecs", "status", "--porcelain", "-z"];
+    asked.extend(["--no-renames", "--untracked-files=all"]);
+    // a few files are looked up by name; a command line has no room for hundreds
+    if files.len() <= 50 {
+        asked.push("--");
+        asked.extend(files);
+    }
+    let (status, base) = thread::scope(|scope| {
+        let base = scope.spawn(|| line(root, &["rev-parse", "--show-prefix"]));
+        let status = git(root, &asked);
+        (
+            status,
+            base.join().unwrap_or_else(|panic| resume_unwind(panic)),
+        )
+    });
+    let (status, base) = (status?.unwrap_or_default(), base?.unwrap_or_default());
+    // the paths are from the repository's top folder, whatever folder git was asked in
+    let lines = status.split(|&byte| byte == 0);
+    let changed = lines.filter_map(|line| {
+        let file = String::from_utf8_lossy(line.get(3..)?).into_owned();
+        file.strip_prefix(&base).map(str::to_owned)
+    });
+    let changed: HashSet<String> = changed.collect();
+    let of_files = files.iter().filter(|file| changed.contains(**file));
+    Ok(of_files.map(|file| (*file).to_owned()).collect())
 }
 
 /// The files of the project under its root, from it: those git tracks and those it would (not the ignored ones). A file

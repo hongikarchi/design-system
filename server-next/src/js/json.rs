@@ -2,7 +2,7 @@
 //! comes before the other keys, and nothing but the four white spaces of the grammar is let through.
 
 use serde::Serialize;
-use serde_json::ser::{Formatter, Serializer};
+use serde_json::ser::{Formatter, PrettyFormatter, Serializer};
 use serde_json::{Map, Number, Value};
 use std::io::{self, Write};
 
@@ -280,6 +280,13 @@ impl<T> Object<T> {
         }
     }
 
+    pub fn get(&self, key: &str) -> Option<&T> {
+        self.0
+            .iter()
+            .find(|(one, _)| one == key)
+            .map(|(_, one)| one)
+    }
+
     pub fn iter(&self) -> impl Iterator<Item = &(String, T)> {
         self.0.iter()
     }
@@ -295,10 +302,37 @@ impl<T: Serialize> Serialize for Object<T> {
     }
 }
 
+/// `{ ...value }`: a list's entries and a text's characters are named by their places.
+pub fn spread(value: Option<&Value>) -> Map<String, Value> {
+    let placed = |all: Vec<Value>| {
+        let named = all.into_iter().enumerate();
+        named.map(|(at, one)| (at.to_string(), one)).collect()
+    };
+    match value {
+        Some(Value::Object(map)) => map.clone(),
+        Some(Value::Array(all)) => placed(all.clone()),
+        Some(Value::String(text)) => {
+            let units: Vec<u16> = text.encode_utf16().collect();
+            let one = |unit: &u16| String::from_utf16_lossy(&[*unit]).into();
+            placed(units.iter().map(one).collect())
+        }
+        _ => Map::new(),
+    }
+}
+
 /// `JSON.stringify(value)`.
 pub fn text(value: &impl Serialize) -> String {
+    written(value, AsJavaScript)
+}
+
+/// `JSON.stringify(value, null, 2)`.
+pub fn pretty(value: &impl Serialize) -> String {
+    written(value, Pretty(PrettyFormatter::new()))
+}
+
+fn written(value: &impl Serialize, form: impl Formatter) -> String {
     let mut written = Vec::new();
-    let mut serializer = Serializer::with_formatter(&mut written, AsJavaScript);
+    let mut serializer = Serializer::with_formatter(&mut written, form);
     value
         .serialize(&mut serializer)
         .expect("what is answered can be written as JSON");
@@ -310,6 +344,51 @@ struct AsJavaScript;
 impl Formatter for AsJavaScript {
     fn write_f64<W: ?Sized + Write>(&mut self, writer: &mut W, value: f64) -> io::Result<()> {
         writer.write_all(super::number::text(value).as_bytes())
+    }
+}
+
+/// With each entry on a line of its own.
+struct Pretty(PrettyFormatter<'static>);
+
+impl Formatter for Pretty {
+    fn write_f64<W: ?Sized + Write>(&mut self, writer: &mut W, value: f64) -> io::Result<()> {
+        AsJavaScript.write_f64(writer, value)
+    }
+
+    fn begin_array<W: ?Sized + Write>(&mut self, writer: &mut W) -> io::Result<()> {
+        self.0.begin_array(writer)
+    }
+
+    fn end_array<W: ?Sized + Write>(&mut self, writer: &mut W) -> io::Result<()> {
+        self.0.end_array(writer)
+    }
+
+    fn begin_array_value<W: ?Sized + Write>(&mut self, to: &mut W, first: bool) -> io::Result<()> {
+        self.0.begin_array_value(to, first)
+    }
+
+    fn end_array_value<W: ?Sized + Write>(&mut self, writer: &mut W) -> io::Result<()> {
+        self.0.end_array_value(writer)
+    }
+
+    fn begin_object<W: ?Sized + Write>(&mut self, writer: &mut W) -> io::Result<()> {
+        self.0.begin_object(writer)
+    }
+
+    fn end_object<W: ?Sized + Write>(&mut self, writer: &mut W) -> io::Result<()> {
+        self.0.end_object(writer)
+    }
+
+    fn begin_object_key<W: ?Sized + Write>(&mut self, to: &mut W, first: bool) -> io::Result<()> {
+        self.0.begin_object_key(to, first)
+    }
+
+    fn begin_object_value<W: ?Sized + Write>(&mut self, writer: &mut W) -> io::Result<()> {
+        self.0.begin_object_value(writer)
+    }
+
+    fn end_object_value<W: ?Sized + Write>(&mut self, writer: &mut W) -> io::Result<()> {
+        self.0.end_object_value(writer)
     }
 }
 
@@ -337,6 +416,16 @@ mod tests {
         ] {
             assert_eq!(text(&parse(read).unwrap()), written);
         }
+    }
+
+    #[test]
+    fn a_text_of_lines_is_written_as_javascript_does() {
+        let read = parse(r#"{"a":[1.5,{}],"b":[],"c":{"d":1e21}}"#).unwrap();
+        let lines = "{\n  \"a\": [\n    1.5,\n    {}\n  ],\n  \"b\": [],\n  \"c\": {\n    \"d\": 1e+21\n  }\n}";
+        assert_eq!(pretty(&read), lines);
+        assert_eq!(text(&spread(Some(&"éa".into()))), r#"{"0":"é","1":"a"}"#);
+        assert_eq!(text(&spread(read.get("a"))), r#"{"0":1.5,"1":{}}"#);
+        assert!(spread(None).is_empty());
     }
 
     #[test]

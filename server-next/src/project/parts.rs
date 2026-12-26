@@ -27,11 +27,11 @@ pub struct PartFiles {
 /// A part as `list_parts` gives it.
 #[derive(Serialize)]
 pub struct Part {
-    id: String,
-    path: String,
-    files: Vec<String>,
+    pub id: String,
+    pub path: String,
+    pub files: Vec<String>,
     /// The values its files name with `var(--…)`.
-    values: Vec<String>,
+    pub values: Vec<String>,
     /// The files that import from it.
     pub used_by: Vec<String>,
 }

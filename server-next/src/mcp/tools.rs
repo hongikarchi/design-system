@@ -43,7 +43,7 @@ pub fn call(program: &Program, request: &Value) -> Result<Value, Fault> {
 }
 
 /// The tool's answer as text, and whether it is an error.
-fn run(program: &Program, operation: &Operation, arguments: &Value) -> (String, bool) {
+fn run(program: &Program, operation: &'static Operation, arguments: &Value) -> (String, bool) {
     match operation.check(arguments) {
         Ok(input) => match operation.run(program, Source::Agent, &input) {
             Ok(answer) => (answer, false),

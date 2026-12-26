@@ -26,7 +26,7 @@ pub struct DiffLine {
     pub text: Box<str>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum FileChange {
     Added,

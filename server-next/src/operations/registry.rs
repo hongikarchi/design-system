@@ -1,12 +1,15 @@
 //! What an operation is. Its name, what an agent reads of it and what it takes are contracts/tools.json; what it does is
 //! named in `run`. Each is an API route (http.rs) and an MCP tool (mcp/) of the same name.
 
-use super::{ai, design, projects};
+use super::{ai, design, parts, projects, values};
 use crate::errors::{Refusal, not_there, refuse_all};
 use crate::js::json;
 use crate::js::zod::{Problem, Shape};
 use crate::program::{Program, Source};
-use serde_json::Value;
+use crate::project::layout::{MAP_FILE, detect_layout};
+use crate::write::summary;
+use crate::write::writes::{self, Answer, Plan, Request};
+use serde_json::{Value, json};
 use std::sync::LazyLock;
 
 pub struct Operation {
@@ -39,7 +42,7 @@ impl Operation {
     }
 
     /// Runs it on input from the screen, where nothing is the same as an empty one.
-    pub fn ask(&self, program: &Program, input: Value) -> Result<String, Refusal> {
+    pub fn ask(&'static self, program: &Program, input: Value) -> Result<String, Refusal> {
         let input = if input.is_null() {
             Value::Object(Default::default())
         } else {
@@ -61,10 +64,33 @@ impl Operation {
     }
 
     /// Runs it on input of the right form. The answer is JSON.
-    pub fn run(&self, program: &Program, source: Source, input: &Value) -> Result<String, Refusal> {
+    pub fn run(
+        &'static self,
+        program: &Program,
+        source: Source,
+        input: &Value,
+    ) -> Result<String, Refusal> {
         let given = |key: &str| input[key].as_str();
         let text = |key: &str| given(key).unwrap_or_default();
         let project = || program.projects.open(text("project"));
+        let for_agent = matches!(source, Source::Agent);
+        // both steps of a write into `root`; `plan` works out the change
+        let write = |root: &str, subject: &str, plan: &dyn Fn() -> Result<Plan, Refusal>| {
+            let request = Request {
+                operation: &self.name,
+                project: text("project"),
+                root,
+                input,
+                subject: subject.into(),
+                source,
+            };
+            Ok(match writes::run(program, &request, plan)? {
+                Answer::Preview(preview) if for_agent => summary::of_preview(&preview),
+                Answer::Preview(preview) => json::text(&*preview),
+                Answer::Written(files) if for_agent => summary::of_written(&files),
+                Answer::Written(files) => json::text(&json!({ "files": files })),
+            })
+        };
         match self.name.as_str() {
             "list_projects" => projects::list(program),
             "create_project" => projects::create(program, source, text("path"), given("part")),
@@ -76,6 +102,66 @@ impl Operation {
             "list_code_parts" => design::list_code_parts(&project()?),
             "get_figma_variables" => design::figma(&project()?),
             "get_ai_connection" => ai::get_connection(program),
+            "connect_ai" => {
+                let top = ai::top_of(&project()?.root)?;
+                write(&top, ai::CLAUDE, &|| ai::connection_plan(&top))
+            }
+            "create_value" => {
+                let root = project()?.root;
+                write(&root, text("name"), &|| values::creation(&root, input))
+            }
+            "update_value" => {
+                let root = project()?.root;
+                let changes = values::changes_of(input);
+                let names: Vec<&str> = changes.iter().map(|change| change.name).collect();
+                write(&root, &names.join(", "), &|| {
+                    values::update(&root, &changes)
+                })
+            }
+            "delete_value" => {
+                let root = project()?.root;
+                write(&root, text("name"), &|| {
+                    values::deletion(&root, text("name"))
+                })
+            }
+            "delete_part" => {
+                let root = project()?.root;
+                write(&root, text("part"), &|| {
+                    parts::deletion(&root, text("part"))
+                })
+            }
+            "undo_write" => {
+                let project = project()?;
+                write(&project.root, text("write"), &|| {
+                    let root = detect_layout(&project.root)?.root;
+                    program.writes.undo_plan(&project.id, &root, text("write"))
+                })
+            }
+            "update_project_map" => {
+                let root = project()?.root;
+                let plan = || projects::map_plan(&root, &input["map"]);
+                write(&root, MAP_FILE, &plan)
+            }
+            "get_preview" => {
+                let from = input["from"].as_u64().unwrap_or_default() as usize;
+                let path = given("path").unwrap_or(".");
+                let page = program
+                    .writes
+                    .page(text("project"), text("preview"), path, from)?;
+                Ok(if for_agent {
+                    summary::of_page(&page)
+                } else {
+                    json::text(&page)
+                })
+            }
+            "list_activity" => {
+                let entries = program.writes.activity(given("project"));
+                Ok(if for_agent {
+                    summary::of_activity(&entries)
+                } else {
+                    json::text(&entries)
+                })
+            }
             name => Err(not_there(name)),
         }
     }

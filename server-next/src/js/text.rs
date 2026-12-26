@@ -13,6 +13,22 @@ pub fn trim(text: &str) -> &str {
     text.trim_matches(is_space)
 }
 
+/// `text.length`: a character above U+FFFF counts as two.
+pub fn length(text: &str) -> usize {
+    text.chars().map(char::len_utf16).sum()
+}
+
+/// The start of a text, at most so long, and never cut between the two units of one character.
+pub fn start_of(text: &str, limit: usize) -> &str {
+    let mut left = limit;
+    let end = text.char_indices().find(|(_, char)| {
+        let fits = char.len_utf16() <= left;
+        left -= if fits { char.len_utf16() } else { 0 };
+        !fits
+    });
+    end.map_or(text, |(at, _)| &text[..at])
+}
+
 /// The order of `sort()`: by UTF-16 units.
 pub fn order(a: &str, b: &str) -> Ordering {
     a.encode_utf16().cmp(b.encode_utf16())
@@ -74,6 +90,20 @@ mod tests {
         let mut all = all.to_vec();
         all.sort_by(|a, b| by(a, b));
         all.join(" ")
+    }
+
+    #[test]
+    fn a_length_and_a_cut_count_two_units_for_a_pair() {
+        assert_eq!(length("aé한😀"), 5);
+        for (limit, start) in [
+            (0, ""),
+            (3, "aé한"),
+            (4, "aé한"),
+            (5, "aé한😀"),
+            (6, "aé한😀"),
+        ] {
+            assert_eq!(start_of("aé한😀", limit), start);
+        }
     }
 
     #[test]

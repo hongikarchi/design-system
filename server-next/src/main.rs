@@ -7,6 +7,8 @@ mod checkout;
 mod code;
 mod errors;
 mod figma;
+#[cfg(test)]
+mod fixture;
 mod http;
 mod js;
 mod mcp;
@@ -94,9 +96,10 @@ fn start() -> Result<ExitCode, Box<dyn Error>> {
     let own = listener.local_addr()?.port();
     let program = Arc::new(Program::new(&settings_folder()?));
     if with_parent {
+        let program = program.clone();
         thread::Builder::new()
             .stack_size(64 * 1024)
-            .spawn(end_with_parent)?;
+            .spawn(move || end_with_parent(&program))?;
     }
     let server = Server {
         program,
@@ -116,10 +119,12 @@ fn start() -> Result<ExitCode, Box<dyn Error>> {
     Ok(ExitCode::SUCCESS)
 }
 
-fn end_with_parent() {
+fn end_with_parent(program: &Program) {
     let mut input = io::stdin().lock();
     let mut read = [0; 64];
     while !matches!(input.read(&mut read), Ok(0) | Err(_)) {}
+    // a write that has begun is finished: it changes all its files or none
+    let _settled = program.writes.settled();
     exit(0);
 }
 
