@@ -31,7 +31,16 @@ function site(root: string): void {
 .top { display: flex; gap: 24px; padding: 16px 48px; border-bottom: 1px solid #e2e2de; font-size: 15px; }
 .foot { padding: 32px 48px; background: #1a1a1a; color: #f5f5f3; font-size: 13px; }
 .button { display: inline-block; padding: 12px 24px; background: #d9481c; color: #fff; border-radius: 4px; }
+.seal { display: list-item; width: 48px; height: 48px; border: 4px solid; background-image: url(../img/seal.svg);
+  border-image-source: url(../img/seal.svg); mask-image: url(../img/seal.svg); list-style-image: url(../img/seal.svg);
+  cursor: url(../img/seal.svg), auto; filter: url(../img/seal.svg#f); clip-path: url(../img/seal.svg#c);
+  shape-outside: url(../img/seal.svg); marker-start: url(../img/seal.svg#m); fill: url(../img/seal.svg#g); }
+.seal b { content: url(../img/seal.svg); }
 `,
+  );
+  put(
+    'img/seal.svg',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><circle cx="24" cy="24" r="24"/></svg>\n',
   );
   const shades = [
     ['#666', '#666666', '#676767', '#666'],
@@ -61,6 +70,7 @@ function site(root: string): void {
   <nav class="top"><b>미술관</b><a href="list.html">전시</a></nav>
   <section class="hero"><h1>${name}</h1><p>관람 안내입니다.</p><a class="button" href="#">예매</a></section>
   <div class="cards">${'<div class="card"><p style="color: #666666">작품 4점</p></div>'.repeat(3)}</div>
+  <div class="seal"><b>인</b></div>
   <footer class="foot" style="padding-top: 24px">미술관</footer>
 </body>
 </html>
@@ -86,7 +96,10 @@ try {
   // the function is handed to the page as its text; it reads `document` there
   const shotOf = async (file: string): Promise<Shot[]> => {
     await page.goto(pathToFileURL(file).href);
-    return page.evaluate(`(${snapshotOf.toString()})(document)`) as Promise<Shot[]>;
+    const root = pathToFileURL(path.dirname(file) + path.sep).href;
+    return page.evaluate(
+      `(${snapshotOf.toString()})(document, ${JSON.stringify(root)})`,
+    ) as Promise<Shot[]>;
   };
 
   /** The site written with the given values chosen, and its pages before and after. */
