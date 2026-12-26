@@ -424,11 +424,19 @@ dialog.ui-drawer.is-closing {
   }
 }
 /* while a phone's keyboard is up (above-keyboard.ts) it is as high as what is seen; on a phone held on its side a field
-   stays in sight and the drawer scrolls as a whole */
+   stays in sight and the drawer scrolls as a whole under its answers, as a modal does (feedback.css) */
 dialog.ui-drawer[data-keyboard] {
   --_least-high: 4.5rem;
+  --_stays: calc((100% - var(--_answers) - 3.25rem) * 1000);
   top: var(--_over);
   height: var(--_seen);
+  scroll-padding-bottom: clamp(0px, var(--_stays), var(--_answers));
+}
+dialog.ui-drawer[data-keyboard] .ui-drawer__foot {
+  position: sticky;
+  z-index: 1;
+  bottom: min(0px, var(--_stays));
+  background: var(--color-surface);
 }
 @keyframes ui-drawer-in {
   from {

@@ -431,6 +431,7 @@
 	var zoomed = (view) => document.documentElement.clientWidth > view.width + 1;
 	var LAYER = ".ui-layer, dialog";
 	var FRAME$1 = ".ui-app-frame";
+	var FOOT = ".ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot";
 	/** A field whose answers stand under it: they are seen together. */
 	var WRITING = ".ui-comment-box";
 	/** Told by the document when the keyboard has moved a layer: what stands beside something in it goes along
@@ -451,6 +452,7 @@
 			box.removeAttribute("data-keyboard");
 			box.style.removeProperty("--_over");
 			box.style.removeProperty("--_seen");
+			box.style.removeProperty("--_answers");
 		};
 		/** The field typed in, if it is in the layer. A pressed button sends the keyboard away: no more room is kept for it.
 		One in a dialog that is written in the frame is the dialog's. */
@@ -476,6 +478,8 @@
 				box.setAttribute("data-keyboard", "");
 				box.style.setProperty("--_over", `${over}px`);
 				box.style.setProperty("--_seen", `${view.height - Math.max(own - view.offsetTop, 0)}px`);
+				const foot = frame ? null : box.querySelector(FOOT);
+				if (foot) box.style.setProperty("--_answers", `${foot.offsetHeight}px`);
 			}
 			if (box.style.cssText === stood) return;
 			for (const t of transitions$1(box)) if (!running.includes(t)) t.finish();
@@ -509,12 +513,12 @@
 	var transitions$1 = (box) => box.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition);
 	/** What is left between the field and an edge, in px: its focus band is seen too. */
 	var ROOM = 8;
-	/** Where what is seen of a scroller ends for a field in it: at its own edge, or at the answers of a modal, which stay over
-	what scrolls (feedback.css). */
+	/** Where what is seen of a scroller ends for a field in it: at its own edge, or in a layer at its answers, which stay over
+	what scrolls (feedback.css, navigation.css). */
 	function seenTo(el, field) {
 		const { bottom } = el.getBoundingClientRect();
-		const foot = el.querySelector(".ui-modal__foot");
-		return !foot || foot.contains(field) ? bottom : Math.min(bottom, foot.getBoundingClientRect().top);
+		const foot = el.querySelector(FOOT);
+		return foot?.closest(LAYER) !== el || foot.contains(field) ? bottom : Math.min(bottom, foot.getBoundingClientRect().top);
 	}
 	/** Scrolls what scrolls in the layer until the field is seen, and nothing outside it, as scrollIntoView would. `whole`:
 	not where the field is higher than the room, which would take the line typed in out of sight. */
@@ -1041,18 +1045,19 @@
 		down: "−12",
 		flat: "0"
 	};
-	var statTile = (p, { label = "진행 중인 일", figure = "128", unit = "건", by = "", since = "지난주보다", time = "12.14 기준" } = {}) => {
+	var statTile = ({ icon: sign, ...p }, { label = "진행 중인 일", figure = "128", unit = "건", by = "", since = "지난주보다", time = "12.14 기준" } = {}) => {
 		const v = {
 			delta: "up",
 			tone: "neutral",
 			size: "m",
 			state: "default",
 			frame: "box",
-			...p
+			...p,
+			icon: sign === "true" ? "true" : void 0
 		};
 		const empty = v.state === "empty";
 		const delta = v.delta !== "none" && !empty ? `<span class="ui-stat-tile__delta">${icon$31(deltaSigns[v.delta])}<b class="ui-tabular">${by || deltaWords[v.delta]}</b> <span class="ui-stat-tile__since">${since}</span></span>` : "";
-		return `<div ${attrs$29("stat-tile", v)}><span class="ui-stat-tile__label">${label}</span><span class="ui-stat-tile__value"><b class="ui-stat-tile__figure">${empty ? "–" : figure}</b>${empty ? "" : `<span class="ui-stat-tile__unit">${unit}</span>`}</span>${delta}<span class="ui-stat-tile__time">${empty ? "아직 센 값 없음" : time}</span></div>`;
+		return `<div ${attrs$29("stat-tile", v)}><span class="ui-stat-tile__label">${sign === "true" ? icon$31(statusSigns.doing) : ""}${label}</span><span class="ui-stat-tile__value"><b class="ui-stat-tile__figure">${empty ? "–" : figure}</b>${empty ? "" : `<span class="ui-stat-tile__unit">${unit}</span>`}</span>${delta}<span class="ui-stat-tile__time">${empty ? "아직 센 값 없음" : time}</span></div>`;
 	};
 	var rowStats = [
 		[{ delta: "up" }, {
@@ -1550,7 +1555,7 @@
 					"현황판 맨 위 숫자 칸",
 					"숫자 요약 상자"
 				],
-				use: "한 화면의 핵심 수치를 크게 보일 때. 여럿을 나란히 둘 때는 숫자 줄(stat-row)에 담는다. 테두리 없는 모양(frame=none)은 숫자 줄의 띠 안이나 이미 테두리가 있는 칸 안에서 쓴다.",
+				use: "한 화면의 핵심 수치를 크게 보일 때. 여럿을 나란히 둘 때는 숫자 줄(stat-row)에 담는다. 테두리 없는 모양(frame=none)은 숫자 줄의 띠 안이나 이미 테두리가 있는 칸 안에서 쓴다. 직접 쓴 페이지는 이름, 숫자, 변화, 기준의 차례로 적는다: 숫자와 단위는 ui-stat-tile__value 안에, 이름 앞 기호는 ui-stat-tile__label 안의 글 앞에 둔다.",
 				diff: {
 					card: "그림 대신 숫자가 주인",
 					gauge: "한도 없이 수와 변화",
@@ -1570,7 +1575,8 @@
 					],
 					size: ["m", "s"],
 					state: ["default", "empty"],
-					frame: ["box", "none"]
+					frame: ["box", "none"],
+					icon: ["false", "true"]
 				},
 				labels: {
 					delta: "변화",
@@ -1582,10 +1588,12 @@
 					danger: "나쁨",
 					frame: "테두리",
 					box: "상자",
-					"frame.none": "없음"
+					"frame.none": "없음",
+					icon: "이름 앞 기호"
 				},
 				parts: {
 					이름: "label",
+					기호: "icon",
 					숫자: "figure",
 					단위: "unit",
 					변화: "delta",
@@ -1596,6 +1604,7 @@
 					children: "figure",
 					props: [
 						"label",
+						"icon",
 						"unit",
 						"delta",
 						"since",
@@ -11412,6 +11421,7 @@
 					닫기: "close"
 				},
 				tokens: [
+					"color/surface",
 					"color/selected",
 					"color/ink",
 					"type/title",

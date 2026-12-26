@@ -20,7 +20,8 @@
 //   bottom-sheet, drawer, modal and alert-dialog, as components and as plain HTML: while a phone's keyboard is up they stand in what
 //     is still seen, with their foot and the field typed in; two fingers, a hardware keyboard and a page's own code for
 //     it do not move them, closed they listen to nothing (#432). The keyboard is played: a computer's browser has none.
-//     With a form around the body and the foot only the body scrolls (#433), in a large modal too (#445)
+//     With a form around the body and the foot only the body scrolls (#433), in a large modal too (#445). On a phone on
+//     its side the title gives way, so the field and the foot are seen together there too (#545)
 //   modal: in a low window on a computer the answers stay in sight at every size, and no field that gets the focus is
 //     behind them, by Tab too; in a very low one they leave half of it to the rest. What hangs from the last field of a
 //     short one is cut by nothing but the modal's own edge. Content put into it without a body is laid out as on any
@@ -1264,6 +1265,47 @@ for (const id of await phone.evaluate<string[]>('layers')) {
   await see();
   await ok(() => phone.evaluate('!visualViewport.held'), `${id}: taken off the page, neither`);
 }
+/* the same phone on its side, 844 x 390, under a finger: over the keyboard there is less room than the title, a field
+   and the answers need, and it is the title that gives way. 181: under a keyboard of 209; 152: lower still. (An
+   alert dialog asks one question and has no such foot: a field of the page's own in it is looked at in the first alone.) */
+const side = await b.newPage({ viewport: { width: 844, height: 390 }, hasTouch: true });
+side.on('pageerror', (e) => errs.push(e.message));
+await side.setContent('<!doctype html><div id="app"></div>');
+await side.addStyleTag({ content: phoneFile('.css') });
+await side.addScriptTag({ content: phoneFile('.js') });
+for (const id of await side.evaluate<string[]>(
+  'layers.filter((id) => !/one column|itself/.test(id))',
+)) {
+  await side.evaluate(`show(${JSON.stringify(id)})`);
+  await settled(side);
+  const hidden = await side.evaluate<string[]>(`(() => {
+    const layer = document.querySelector('.ui-layer'), save = layer.querySelector('[data-save]'), all = [...layer.querySelectorAll('input')];
+    const whole = (el) => {
+      const { left, right, top, bottom } = el.getBoundingClientRect();
+      return top >= 0 && bottom <= visualViewport.height && [top + 2, bottom - 2].every((y) => el.contains(document.elementFromPoint((left + right) / 2, y)));
+    };
+    const out = [];
+    for (const height of layer.matches('.ui-alert-dialog, [role="alertdialog"]') ? [181] : [181, 152])
+      for (const [i, field] of new Map([0, all.length >> 1, all.length - 1].map((i) => [i, all[i]]))) {
+        document.activeElement.blur();
+        see();
+        field.focus();
+        see({ height });
+        const said = (what) => [[field, 'the field'], [save, 'the button']].filter(([el]) => !whole(el)).forEach(([, name]) => out.push(name + ' ' + what + ' ' + i + ' at ' + height));
+        said('of');
+        all.at(i - 1).focus(); // another one, with the keyboard up
+        if (!whole(all.at(i - 1)) || !whole(save)) out.push('one after the other from ' + i + ' at ' + height);
+      }
+    see();
+    return out;
+  })()`);
+  await ok(
+    !hidden.length,
+    `${id}: on a phone on its side the field typed in and the button are seen together (#545) ${hidden.join(', ')}`,
+  );
+  await side.evaluate('gone()');
+}
+await side.close();
 // a low window on a computer: no keyboard, and the answers are in sight all the same
 /** What has the focus is seen, and all of it above the answers unless it is one of them. */
 const clear = async () =>

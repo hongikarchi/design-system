@@ -2,13 +2,15 @@ import type { ReactNode } from 'react';
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { matchRegistry, registryVariants } from '../../lib/catalog/markup';
+import { uiIcon } from '../../lib/ui/react';
 import { StatTile, type StatTileProps } from './StatTile';
 
-/** The registry's sample, with the amount it writes for each change. */
+/** The registry's sample, with the amount it writes for each change and the icon it draws. */
 const amounts: Record<string, string> = { up: '+12', down: '−12', flat: '0' };
-const sample = (p: StatTileProps) => (
+const sample = ({ icon, ...p }: StatTileProps) => (
   <StatTile
     label="진행 중인 일"
+    icon={icon === 'true' ? uiIcon('clock') : undefined}
     unit="건"
     deltaContent={amounts[p.delta ?? 'up']}
     since="지난주보다"

@@ -628,6 +628,25 @@ dialog.ui-alert-dialog[open]:where(:not(.is-closing)) {
   bottom: calc(100% - var(--_over) - var(--_seen));
   max-height: calc(var(--_seen) - 2 * var(--space-2));
 }
+/* on a phone held on its side that is less than the title, a field and the answers need: the title gives way. The layer
+   scrolls as a whole, and the answers stay at its foot as long as they (--_answers, from above-keyboard.ts) leave a
+   field's height over them; a field that gets the focus stops there */
+:is(.ui-modal, .ui-bottom-sheet)[data-keyboard] {
+  --_stays: calc((100% - var(--_answers) - 3.25rem) * 1000);
+}
+.ui-modal[data-keyboard]:not(:has(.ui-float :focus)) {
+  scroll-padding-bottom: clamp(0px, var(--_stays), max(var(--_answers), min(50%, var(--_foot))));
+}
+.ui-bottom-sheet[data-keyboard] {
+  scroll-padding-bottom: clamp(0px, var(--_stays), var(--_answers));
+}
+:is(.ui-modal, .ui-bottom-sheet)[data-keyboard]
+  :is(.ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot) {
+  position: sticky;
+  z-index: 1;
+  bottom: min(0px, var(--_stays));
+  background: var(--color-surface);
+}
 .ui-modal__scrim,
 .ui-alert-dialog__scrim,
 .ui-bottom-sheet__scrim {

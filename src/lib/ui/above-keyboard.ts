@@ -3,9 +3,10 @@
    showModal() stays where it is. The app frame, which fills the window, does the same (AppFrame, or
    data-ui="app-frame"). The keyboard takes its room from the visual viewport alone, in Safari and in Chrome (a page may ask
    for more with `interactive-widget`; then there is nothing left to do here), while what is fixed keeps to the whole
-   window, behind the keyboard too. So the layer gets `data-keyboard` and two private lengths, where what is seen begins
-   (--_over) and how high it is (--_seen), and its stylesheet stands it there by its edges and its height: `transform` is
-   the opening's, and a page's own where it lets the sheet be dragged. No DOM at import. */
+   window, behind the keyboard too. So the layer gets `data-keyboard` and private lengths, where what is seen begins
+   (--_over), how high it is (--_seen) and how high the layer's answers are (--_answers), and its stylesheet stands it
+   there by its edges and its height: `transform` is the opening's, and a page's own where it lets the sheet be dragged.
+   No DOM at import. */
 
 /** Less than this, in px, is no keyboard: the bar that stays with a hardware one, a scrollbar, rounding. */
 const LEAST = 100;
@@ -20,6 +21,7 @@ const zoomed = (view: VisualViewport) => document.documentElement.clientWidth > 
 
 const LAYER = '.ui-layer, dialog';
 const FRAME = '.ui-app-frame';
+const FOOT = '.ui-modal__foot, .ui-bottom-sheet__foot, .ui-drawer__foot';
 /** A field whose answers stand under it: they are seen together. */
 const WRITING = '.ui-comment-box';
 
@@ -45,6 +47,7 @@ export function aboveKeyboard(box: HTMLElement): () => void {
     box.removeAttribute('data-keyboard');
     box.style.removeProperty('--_over');
     box.style.removeProperty('--_seen');
+    box.style.removeProperty('--_answers');
   };
   /** The field typed in, if it is in the layer. A pressed button sends the keyboard away: no more room is kept for it.
       One in a dialog that is written in the frame is the dialog's. */
@@ -74,6 +77,8 @@ export function aboveKeyboard(box: HTMLElement): () => void {
       box.setAttribute('data-keyboard', '');
       box.style.setProperty('--_over', `${over}px`);
       box.style.setProperty('--_seen', `${view.height - Math.max(own - view.offsetTop, 0)}px`);
+      const foot = frame ? null : box.querySelector<HTMLElement>(FOOT);
+      if (foot) box.style.setProperty('--_answers', `${foot.offsetHeight}px`);
     }
     if (box.style.cssText === stood) return;
     // it stands there at once, for what is measured next: under reduced motion ui.css gives every element a transition of
@@ -116,12 +121,12 @@ const transitions = (box: HTMLElement) =>
 /** What is left between the field and an edge, in px: its focus band is seen too. */
 const ROOM = 8;
 
-/** Where what is seen of a scroller ends for a field in it: at its own edge, or at the answers of a modal, which stay over
-    what scrolls (feedback.css). */
+/** Where what is seen of a scroller ends for a field in it: at its own edge, or in a layer at its answers, which stay over
+    what scrolls (feedback.css, navigation.css). */
 export function seenTo(el: Element, field: Element): number {
   const { bottom } = el.getBoundingClientRect();
-  const foot = el.querySelector('.ui-modal__foot');
-  return !foot || foot.contains(field)
+  const foot = el.querySelector(FOOT);
+  return foot?.closest(LAYER) !== el || foot.contains(field)
     ? bottom
     : Math.min(bottom, foot.getBoundingClientRect().top);
 }
