@@ -12,6 +12,8 @@ namespace DesignSystem.Desktop
     /// </summary>
     internal sealed class ServerProcess
     {
+        /// <summary>Far longer than a write takes: only a server that hangs is still there then.</summary>
+        private const int StopWithin = 120_000;
         private Process process;
         private bool stopping;
 
@@ -63,8 +65,9 @@ namespace DesignSystem.Desktop
         }
 
         /// <summary>
-        /// Ends the server and waits until it has: a write that has begun is never cut off. It bounds the rest itself
-        /// (server/src/http.ts).
+        /// Ends the server and waits until it has, so that a write that has begun is not cut off. It bounds the rest
+        /// itself (server/src/http.ts). One that hangs is ended by force: the program would wait for it with no icon and
+        /// no window.
         /// </summary>
         public void Stop()
         {
@@ -73,7 +76,7 @@ namespace DesignSystem.Desktop
             {
                 if (process == null || process.HasExited) return;
                 process.StandardInput.Close();
-                process.WaitForExit();
+                if (!process.WaitForExit(StopWithin)) process.Kill();
             }
             catch (InvalidOperationException)
             {

@@ -294,8 +294,9 @@ try {
     'PC를 켤 때 같이 켜기 writes its start: ' + run(),
   );
   const background = open('--background');
+  // it waits 15 seconds, in case the program that runs is just ending
   ok(
-    await until(() => background.exitCode !== null, 15000),
+    await until(() => background.exitCode !== null, 30000),
     'which, with the program running, starts nothing',
   );
   await page.evaluate(`chrome.webview.postMessage('autostart-off')`);

@@ -189,6 +189,10 @@ namespace DesignSystem.Desktop
             };
         }
 
+        /// <summary>The page that is open, from its "/", or the one to open first.</summary>
+        private string PageNow =>
+            IsOwn(view.CoreWebView2?.Source) ? view.CoreWebView2.Source.Substring(origin.Length) : page;
+
         private void Show(string address)
         {
             origin = address;
@@ -476,7 +480,14 @@ namespace DesignSystem.Desktop
                     /* Whatever it was, the program stays and needs its server. */
                 }
                 tray.Visible = true;
-                back.SetResult(await StartAgain());
+                string now = await StartAgain();
+                // another program has taken the port meanwhile: a page that is open moves to the new address
+                if (origin != null && origin != now)
+                {
+                    page = PageNow;
+                    Show(now);
+                }
+                back.SetResult(now);
             }
             finally
             {
@@ -505,7 +516,7 @@ namespace DesignSystem.Desktop
         {
             startup.Tried = updater.Available;
             startup.UpdatedAt = null;
-            string at = IsOwn(view.CoreWebView2?.Source) ? view.CoreWebView2.Source.Substring(origin.Length) : page;
+            string at = PageNow;
             if (!Keep()) return false;
             try
             {

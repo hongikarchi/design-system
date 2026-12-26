@@ -243,9 +243,9 @@ export class Writes {
     return held.files.find((file) => file.path === path)?.before;
   }
 
-  /** Once every write and preview asked for so far has ended. */
+  /** Once every write and preview has ended, those asked for meanwhile too. */
   async settled(): Promise<void> {
-    await Promise.all(this.#queue.values());
+    while (this.#queue.size) await Promise.all(this.#queue.values());
   }
 
   /** The first step with `dry_run`, the second with `preview`, a refusal with neither. */

@@ -50,7 +50,7 @@ They are not copied here: a copy would be wrong after the next change on `main`.
 
 - Every JSON answer has `content-type: application/json; charset=utf-8`, `cache-control: no-store` and `x-content-type-options: nosniff`, its keys in the order the Node server gives them.
 - The port is taken by another program: started by the window (`--with-parent`) with a page to show, the server takes any free port, serves the page and says `{on: false, port, why: "port_taken"}`; every operation is then 503 `unreachable`. Otherwise it says so on its error output and ends with 1.
-- `--with-parent`: the server ends when its input closes. It takes no new connection then, waits for the calls that have begun and for their answers to leave (at most 10 seconds), finishes a write that has begun however long that takes, and closes what is still open, the event streams too. The window waits for its end without a limit, so nothing else may hold it up.
+- `--with-parent`: the server ends when its input closes. It takes no new connection then, waits for the calls that have begun and for their answers to leave (at most 10 seconds), finishes a write that has begun however long that takes, and closes what is still open, the event streams too. What still comes in on an open connection meanwhile is answered too, a write whole. The window waits for its end for up to 2 minutes and then ends it by force, so nothing else may hold it up.
 - Its first line of output is `design-system: <address> (agents: <address>/mcp)`. The window reads the address from it.
 
 ### The MCP protocol

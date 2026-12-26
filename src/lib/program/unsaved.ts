@@ -7,8 +7,7 @@ import { inWindow, tellUnsaved, type Unsaved } from './shell';
 /** Where the values changed on the page are kept until they are written: a project's own, or the catalogue's. */
 export const changesKey = (project: string | null): string =>
   'ui-system.overrides' + (project ? '.' + project : '');
-const changed = (project: string): boolean =>
-  !['{}', null].includes(localStorage.getItem(changesKey(project)));
+const changed = (key: string): boolean => !['{}', null].includes(localStorage.getItem(key));
 
 /** The screens and dialogs that hold something now. */
 const holding = new Set<symbol>();
@@ -18,11 +17,14 @@ let told: Unsaved | undefined;
 
 /** Tells the window, when it changed. */
 export function sayUnsaved(): void {
+  if (!inWindow()) return;
   const { projects } = getSession();
-  // the changes of a project that is no longer linked wait for nobody: said once it is known which are
-  if (!inWindow() || !projects) return;
-  // values changed with no project open have nowhere to be saved, and stay as they are
-  const now = projects.some((p) => changed(p.id))
+  // The changes of a project that is no longer linked wait for nobody; while the list cannot be read, any may be linked.
+  // Values changed with no project open have nowhere to be saved, and stay as they are.
+  const keys =
+    projects?.map((p) => changesKey(p.id)) ??
+    Object.keys(localStorage).filter((key) => key.startsWith(changesKey(null) + '.'));
+  const now = keys.some(changed)
     ? 'changed'
     : holding.size > 0 || (unfit?.field.isConnected && unfit.field.value === unfit.text)
       ? 'unsaved'
