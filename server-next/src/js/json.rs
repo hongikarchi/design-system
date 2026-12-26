@@ -240,18 +240,59 @@ fn number(read: f64) -> Value {
     Number::from_f64(read).map_or(Value::Null, Value::Number)
 }
 
-/// An object's keys as JavaScript gives them: those that are the number of an entry first, in their order.
+/// The place of a key among an object's as JavaScript gives them: those that are the number of an entry come first, in
+/// their order.
+fn place(key: &str) -> (bool, u32) {
+    match key.parse::<u32>() {
+        Ok(number) if number < u32::MAX && number.to_string() == key => (false, number),
+        _ => (true, 0),
+    }
+}
+
 fn in_order(map: Map<String, Value>) -> Map<String, Value> {
-    let entry = |key: &str| -> Option<u32> {
-        let number: u32 = key.parse().ok()?;
-        (number < u32::MAX && number.to_string() == key).then_some(number)
-    };
-    if !map.keys().any(|key| entry(key).is_some()) {
+    if map.keys().is_sorted_by_key(|key| place(key)) {
         return map;
     }
     let mut all: Vec<_> = map.into_iter().collect();
-    all.sort_by_key(|(key, _)| entry(key).map_or((1, 0), |number| (0, number)));
+    all.sort_by_key(|(key, _)| place(key));
     all.into_iter().collect()
+}
+
+/// An object whose keys come from a file: they stand in the order JavaScript gives them.
+pub struct Object<T>(Vec<(String, T)>);
+
+impl<T> Default for Object<T> {
+    fn default() -> Self {
+        Object(Vec::new())
+    }
+}
+
+impl<T> Object<T> {
+    /// A key that is there already keeps its place.
+    pub fn set(&mut self, key: String, value: T) {
+        match self.0.iter_mut().find(|(one, _)| *one == key) {
+            Some((_, one)) => *one = value,
+            None => {
+                let after = place(&key);
+                let at = self.0.partition_point(|(one, _)| place(one) <= after);
+                self.0.insert(at, (key, value));
+            }
+        }
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = &(String, T)> {
+        self.0.iter()
+    }
+
+    pub fn keys(&self) -> impl Iterator<Item = &String> {
+        self.iter().map(|(key, _)| key)
+    }
+}
+
+impl<T: Serialize> Serialize for Object<T> {
+    fn serialize<S: serde::Serializer>(&self, to: S) -> Result<S::Ok, S::Error> {
+        to.collect_map(self.0.iter().map(|(key, value)| (key, value)))
+    }
 }
 
 /// `JSON.stringify(value)`.
@@ -296,6 +337,15 @@ mod tests {
         ] {
             assert_eq!(text(&parse(read).unwrap()), written);
         }
+    }
+
+    #[test]
+    fn an_object_of_our_own_has_the_same_order() {
+        let mut object = Object::default();
+        for (value, key) in ["b", "10", "2", "01", "a", "b"].into_iter().enumerate() {
+            object.set(key.into(), value);
+        }
+        assert_eq!(text(&object), r#"{"2":2,"10":1,"b":5,"01":3,"a":4}"#);
     }
 
     #[test]

@@ -21,7 +21,9 @@ pub fn refuse(code: &'static str, message: impl Into<String>) -> Refusal {
 /// The same, with the things it is about named one by one.
 pub fn refuse_all(code: &'static str, message: impl Into<String>, list: Vec<String>) -> Refusal {
     let next: &[&str] = match code {
-        "project_not_found" => &["list_projects"],
+        "project_not_found" | "already_linked" => &["list_projects"],
+        "root_missing" => &["list_projects", "delete_project"],
+        "part_required" => &["create_project"],
         _ => &[],
     };
     Refusal {
@@ -30,6 +32,11 @@ pub fn refuse_all(code: &'static str, message: impl Into<String>, list: Vec<Stri
         next,
         list,
     }
+}
+
+/// A file of a project the program has to understand and cannot, with the line it goes wrong at.
+pub fn unreadable(place: String, why: impl Display) -> Refusal {
+    refuse_all("unreadable_file", format!("{place} {why}"), vec![place])
 }
 
 /// What this server does not have yet, while it is made (docs/rust-server.md, "How the two are compared").
