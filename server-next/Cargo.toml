@@ -1,0 +1,21 @@
+# The program's server (docs/adr/ADR-011-the-server-in-rust.md). Why each crate is here: docs/rust-server.md, "Crates".
+[package]
+name = "design-system-server"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio"] }
+futures-core = { version = "0.3.31", default-features = false }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+sha2 = "0.11.3"
+tokio = { version = "1.55.0", features = ["net", "rt", "sync", "time"] }
+
+[profile.release]
+codegen-units = 4
+lto = "thin"
+strip = true
+
+[workspace]

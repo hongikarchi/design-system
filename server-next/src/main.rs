@@ -1,0 +1,113 @@
+//! Starts the program's server. DESIGN_SYSTEM_PORT and DESIGN_SYSTEM_DATA give a second copy (another worktree, a trial)
+//! a port and a settings folder of its own. With --with-parent the server ends when the program that started it does: its
+//! input closes then, also when that program was killed. The program's window (desktop/) reads the address from the line
+//! this prints.
+
+mod checkout;
+mod errors;
+mod http;
+mod js;
+mod mcp;
+mod operations;
+mod page;
+mod program;
+mod project;
+mod resources;
+mod stream;
+
+use errors::log;
+use http::{MCP_PATH, Server};
+use program::Program;
+use std::env;
+use std::error::Error;
+use std::io::{self, ErrorKind, Read, Write};
+use std::net::TcpListener;
+use std::path::PathBuf;
+use std::process::{ExitCode, exit};
+use std::sync::Arc;
+use std::thread;
+
+const PORT: u16 = 47180;
+
+/// Where the program keeps its own settings on this PC.
+fn settings_folder() -> io::Result<PathBuf> {
+    if let Some(folder) = env::var_os("DESIGN_SYSTEM_DATA").filter(|folder| !folder.is_empty()) {
+        return std::path::absolute(folder);
+    }
+    let home = env::home_dir().unwrap_or_default();
+    if cfg!(target_os = "macos") {
+        return Ok(home.join("Library/Application Support/design-system"));
+    }
+    let local = env::var_os("LOCALAPPDATA").map_or(home.join("AppData/Local"), PathBuf::from);
+    Ok(local.join("design-system"))
+}
+
+/// The port asked for, as `Number(DESIGN_SYSTEM_PORT) || PORT` gives it.
+fn asked_port() -> Result<u16, String> {
+    let asked = js::number::read(&env::var("DESIGN_SYSTEM_PORT").unwrap_or_default());
+    if asked == 0.0 || asked.is_nan() {
+        return Ok(PORT);
+    }
+    let port = asked as u16;
+    if f64::from(port) == asked {
+        Ok(port)
+    } else {
+        Err(format!("DESIGN_SYSTEM_PORT is no port: {asked}"))
+    }
+}
+
+fn main() -> ExitCode {
+    start().unwrap_or_else(|error| {
+        log(error);
+        ExitCode::FAILURE
+    })
+}
+
+fn start() -> Result<ExitCode, Box<dyn Error>> {
+    let port = asked_port()?;
+    let page = resources::page();
+    let with_parent = env::args().any(|one| one == "--with-parent");
+    let listen = |port: u16| TcpListener::bind(("127.0.0.1", port));
+    let (listener, taken) = match listen(port) {
+        Err(error) if error.kind() == ErrorKind::AddrInUse => {
+            log(format!(
+                "Port {port} is taken by another program: AI access is off until it is free."
+            ));
+            // the window opens all the same and says why (docs/SPEC.md, "Installing and running")
+            if page.is_none() || !with_parent {
+                return Ok(ExitCode::FAILURE);
+            }
+            (listen(0)?, Some(port))
+        }
+        bound => (bound?, None),
+    };
+    let own = listener.local_addr()?.port();
+    let program = Arc::new(Program::new(&settings_folder()?));
+    if with_parent {
+        thread::Builder::new()
+            .stack_size(64 * 1024)
+            .spawn(end_with_parent)?;
+    }
+    let server = Server {
+        program,
+        page,
+        port: own,
+        taken,
+    };
+    writeln!(
+        io::stdout(),
+        "design-system: http://127.0.0.1:{own} (agents: http://127.0.0.1:{port}{MCP_PATH})"
+    )?;
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?
+        .block_on(http::serve(listener, server))?;
+    Ok(ExitCode::SUCCESS)
+}
+
+fn end_with_parent() {
+    let mut input = io::stdin().lock();
+    let mut read = [0; 64];
+    while !matches!(input.read(&mut read), Ok(0) | Err(_)) {}
+    exit(0);
+}

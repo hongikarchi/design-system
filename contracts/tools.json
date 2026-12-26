@@ -1,0 +1,798 @@
+[
+  {
+    "name": "list_projects",
+    "description": "Lists the projects linked to the program: id, name, root, layout, checked-out branch, whether the root is missing and whether it has a design system.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "create_project",
+    "description": "Links a project folder on this PC to the program and reads its layout. Changes the program's own list only, nothing in the folder.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "The whole path of a repository's folder, or of a folder in it."
+        },
+        "part": {
+          "description": "Which web part of the repository's structure.json, when it has several.",
+          "type": "string"
+        }
+      },
+      "required": ["path"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_project",
+    "description": "Reads a project's design system at a glance: its layout, how many values each group has, its parts, its fonts, the preset version it came from and its map. Check preset.problem before preset.update: a version outside the installed history cannot be compared. Call list_projects first for the id of `project`.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "The id of a linked project."
+        }
+      },
+      "required": ["project"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "delete_project",
+    "description": "Unlinks a project. Changes the program's own list only; nothing in the project's folder changes. Call list_projects first for the id of `project`.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "The id of a linked project."
+        }
+      },
+      "required": ["project"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "update_project_map",
+    "description": "Writes a project's design-system.map.json: which of its files and folders are its values, parts and fonts, and where each goes. The whole map is given and replaces the one there. Call list_projects first for the id of `project`. Takes two calls: update_project_map with `dry_run: true` gives the change and a `preview` id and writes nothing; show the change, and say what `left_out` says is missing from it (get_preview reads that), then call it again with the same input and that `preview` to write exactly that diff.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "The id of a linked project."
+        },
+        "map": {
+          "type": "object",
+          "properties": {
+            "tokens": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "components": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "lib": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "fonts": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "images": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "public": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "description": "Per kind (tokens, components, lib, fonts, images, public): a path from the root, and where it goes under the place of that kind (\".\" for the place itself)."
+        },
+        "dry_run": {
+          "description": "True: only show what would change.",
+          "type": "boolean"
+        },
+        "preview": {
+          "description": "The id the dry run gave: write that diff.",
+          "type": "string"
+        }
+      },
+      "required": ["project", "map"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_values",
+    "description": "Lists a project's values (its CSS custom properties) by group, each with its value, what it refers to, what each theme gives it and where it is declared. Call list_projects first for the id of `project`.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "The id of a linked project."
+        }
+      },
+      "required": ["project"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "create_value",
+    "description": "Adds a value to a project's value file. Call list_projects first for the id of `project`. Takes two calls: create_value with `dry_run: true` gives the change and a `preview` id and writes nothing; show the change, and say what `left_out` says is missing from it (get_preview reads that), then call it again with the same input and that `preview` to write exactly that diff.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "The id of a linked project."
+        },
+        "name": {
+          "type": "string",
+          "description": "The CSS custom property, with its --."
+        },
+        "value": {
+          "type": "string",
+          "description": "A literal, or a reference: var(--other)."
+        },
+        "group": {
+          "type": "string",
+          "enum": ["color", "type", "space", "radius", "line", "other"],
+          "description": "The value's group. Its name has the group's word in it."
+        },
+        "file": {
+          "description": "The value file, when the project has several.",
+          "type": "string"
+        },
+        "dry_run": {
+          "description": "True: only show what would change.",
+          "type": "boolean"
+        },
+        "preview": {
+          "description": "The id the dry run gave: write that diff.",
+          "type": "string"
+        }
+      },
+      "required": ["project", "name", "value", "group"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "update_value",
+    "description": "Changes one or more of a project's values, all in one write. The preview lists every other value and part that changes with them through references. Call list_projects first for the id of `project`. Takes two calls: update_value with `dry_run: true` gives the change and a `preview` id and writes nothing; show the change, and say what `left_out` says is missing from it (get_preview reads that), then call it again with the same input and that `preview` to write exactly that diff.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "The id of a linked project."
+        },
+        "changes": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "The CSS custom property, with its --."
+              },
+              "value": {
+                "type": "string",
+                "description": "A literal, or a reference: var(--other)."
+              },
+              "theme": {
+                "description": "The theme whose declaration changes, as list_values names it; else :root.",
+                "type": "string"
+              }
+            },
+            "required": ["name", "value"],
+            "additionalProperties": false
+          }
+        },
+        "dry_run": {
+          "description": "True: only show what would change.",
+          "type": "boolean"
+        },
+        "preview": {
+          "description": "The id the dry run gave: write that diff.",
+          "type": "string"
+        }
+      },
+      "required": ["project", "changes"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "delete_value",
+    "description": "Removes a value nothing in the project uses, with its declarations under themes. Refuses when another value or a file uses it, and lists them. Call list_projects first for the id of `project`. Takes two calls: delete_value with `dry_run: true` gives the change and a `preview` id and writes nothing; show the change, and say what `left_out` says is missing from it (get_preview reads that), then call it again with the same input and that `preview` to write exactly that diff.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "The id of a linked project."
+        },
+        "name": {
+          "type": "string",
+          "description": "The CSS custom property, with its --."
+        },
+        "dry_run": {
+          "description": "True: only show what would change.",
+          "type": "boolean"
+        },
+        "preview": {
+          "description": "The id the dry run gave: write that diff.",
+          "type": "string"
+        }
+      },
+      "required": ["project", "name"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_parts",
+    "description": "Lists a project's parts (its components and the systems brought from a preset), each with its files, the values it uses and the files that use it. Call list_projects first for the id of `project`.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "The id of a linked project."
+        }
+      },
+      "required": ["project"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "create_part",
+    "description": "Adds a part of a preset to a project, with what it needs and the project lacks: the parts it imports, the values it uses, its fonts and pictures. What the project has already is kept, and the preview's notes say where it differs. Refuses when the project took another version of the preset and the part would not fit (older_version): update_design_system first. Call get_preset for the part's id. A project with no design system needs create_design_system first. Call list_projects first for the id of `project`. Call list_presets first for the id of `preset`. Takes two calls: create_part with `dry_run: true` gives the change and a `preview` id and writes nothing; show the change, and say what `left_out` says is missing from it (get_preview reads that), then call it again with the same input and that `preview` to write exactly that diff.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "The id of a linked project."
+        },
+        "preset": {
+          "type": "string",
+          "description": "The id of a preset."
+        },
+        "part": {
+          "type": "string",
+          "description": "The part's id, as get_preset gives it."
+        },
+        "file": {
+          "description": "The value file its values go into, when the project has several.",
+          "type": "string"
+        },
+        "dry_run": {
+          "description": "True: only show what would change.",
+          "type": "boolean"
+        },
+        "preview": {
+          "description": "The id the dry run gave: write that diff.",
+          "type": "string"
+        }
+      },
+      "required": ["project", "preset", "part"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "delete_part",
+    "description": "Removes a part nothing in the project uses: its files and what is recorded of it. Refuses when a page or another part uses it, and lists them. Call list_parts for the part's id. Call list_projects first for the id of `project`. Takes two calls: delete_part with `dry_run: true` gives the change and a `preview` id and writes nothing; show the change, and say what `left_out` says is missing from it (get_preview reads that), then call it again with the same input and that `preview` to write exactly that diff.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "The id of a linked project."
+        },
+        "part": {
+          "type": "string",
+          "description": "The part's id, as list_parts gives it."
+        },
+        "dry_run": {
+          "description": "True: only show what would change.",
+          "type": "boolean"
+        },
+        "preview": {
+          "description": "The id the dry run gave: write that diff.",
+          "type": "string"
+        }
+      },
+      "required": ["project", "part"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_code_values",
+    "description": "Lists the literal colours, type sizes and spacings written in a project's code outside its value files, the most used first, each with every place it is used. `in_script` marks an entry found only in a script outside its styles: a guess by its form, to be checked by a person. For building a design system back from code: choose among them, then keep each with create_value. `skipped` names the files not read whole (larger than 1 MB without their packed pictures, or not understood). Call list_projects first for the id of `project`.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "The id of a linked project."
+        }
+      },
+      "required": ["project"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "create_values_from_code",
+    "description": "Puts values found in a project's code (list_code_values) into its design system and changes the code to use them, in one write: each use of a value, and of the near entries given in `merge`, becomes var(--name). A project with no design system gets one in the same change. Uses in scripts outside their styles, in attributes that take no var(), in built files and in files of `leave_out` stay as they are, and `from_code.left` lists them. `from_code.shifts` names what will look slightly different: the merged entries. HTML pages that use the values get a link to the value file. Call list_code_values first. Call list_projects first for the id of `project`. Takes two calls: create_values_from_code with `dry_run: true` gives the change and a `preview` id and writes nothing; show the change, and say what `left_out` says is missing from it (get_preview reads that), then call it again with the same input and that `preview` to write exactly that diff.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "The id of a linked project."
+        },
+        "values": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": ["color", "type", "space"],
+                "description": "The kind of the entry, as list_code_values gives it."
+              },
+              "value": {
+                "type": "string",
+                "description": "The entry's value, as list_code_values gives it."
+              },
+              "name": {
+                "type": "string",
+                "description": "The value to keep it under, with its --."
+              },
+              "group": {
+                "type": "string",
+                "enum": ["color", "type", "space", "radius", "line", "other"],
+                "description": "The value's group."
+              },
+              "merge": {
+                "description": "Values of entries of the same kind whose uses take this value too (its near entries).",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": ["kind", "value", "name", "group"],
+            "additionalProperties": false
+          }
+        },
+        "leave_out": {
+          "description": "Files of the code to leave as they are.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "file": {
+          "description": "The value file, when the project has several.",
+          "type": "string"
+        },
+        "dry_run": {
+          "description": "True: only show what would change.",
+          "type": "boolean"
+        },
+        "preview": {
+          "description": "The id the dry run gave: write that diff.",
+          "type": "string"
+        }
+      },
+      "required": ["project", "values"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "undo_write",
+    "description": "Writes back the files of a write of create_values_from_code or update_design_system as they were before it. Refused when any of them changed since (preview_stale). Call list_activity first for the id of the write. Call list_projects first for the id of `project`. Takes two calls: undo_write with `dry_run: true` gives the change and a `preview` id and writes nothing; show the change, and say what `left_out` says is missing from it (get_preview reads that), then call it again with the same input and that `preview` to write exactly that diff.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "The id of a linked project."
+        },
+        "write": {
+          "type": "string",
+          "description": "The id of the written entry of create_values_from_code or update_design_system."
+        },
+        "dry_run": {
+          "description": "True: only show what would change.",
+          "type": "boolean"
+        },
+        "preview": {
+          "description": "The id the dry run gave: write that diff.",
+          "type": "string"
+        }
+      },
+      "required": ["project", "write"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_code_parts",
+    "description": "Lists the React function components that a project's .tsx and .jsx files export outside its parts, each with its file and the files that import it. `skipped` names the files not read (larger than 1 MB without their packed pictures, or not understood). Call list_projects first for the id of `project`.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "The id of a linked project."
+        }
+      },
+      "required": ["project"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_presets",
+    "description": "Lists the presets inside the program: sets of values, parts and fonts a project can take, each with its id, name, version and how many values and parts it has.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_preset",
+    "description": "Reads a preset: the parts it offers, each with the folder it lands in and whether it is a whole system, and for each item of its catalogue the part that brings it. create_part takes a part's id from here. Call list_presets first for the id of `preset`.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "preset": {
+          "type": "string",
+          "description": "The id of a preset."
+        }
+      },
+      "required": ["preset"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "create_design_system",
+    "description": "Gives a project with no design system the web template's places: filled with a whole preset, or empty without `preset`, ready for create_value and create_part. The web template's placeholder values are replaced. Call list_projects first for the id of `project`. Call list_presets first for the id of `preset`. Takes two calls: create_design_system with `dry_run: true` gives the change and a `preview` id and writes nothing; show the change, and say what `left_out` says is missing from it (get_preview reads that), then call it again with the same input and that `preview` to write exactly that diff.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "The id of a linked project."
+        },
+        "preset": {
+          "type": "string",
+          "description": "The id of a preset."
+        },
+        "dry_run": {
+          "description": "True: only show what would change.",
+          "type": "boolean"
+        },
+        "preview": {
+          "description": "The id the dry run gave: write that diff.",
+          "type": "string"
+        }
+      },
+      "required": ["project"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "update_design_system",
+    "description": "Brings a preset's version of now into a project that took an earlier one (get_project says so with `preset.update`): the files and values the project took and left as they came, all in one write. What the project changed stays, and `kept` shows how the preset's differs; parts it took out stay out. For file selections, needed_files names each new dependency and its user. Unrelated new parts are listed for create_part. restored_values names deleted values that return. The notes also name the lines that load the same fonts twice, for the project to take one out. Call list_projects first for the id of `project`. Call list_presets first for the id of `preset`. Takes two calls: update_design_system with `dry_run: true` gives the change and a `preview` id and writes nothing; show the change, and say what `left_out` says is missing from it (get_preview reads that), then call it again with the same input and that `preview` to write exactly that diff.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "The id of a linked project."
+        },
+        "preset": {
+          "type": "string",
+          "description": "The id of a preset."
+        },
+        "file": {
+          "description": "The value file new values go into, when the project has several.",
+          "type": "string"
+        },
+        "dry_run": {
+          "description": "True: only show what would change.",
+          "type": "boolean"
+        },
+        "preview": {
+          "description": "The id the dry run gave: write that diff.",
+          "type": "string"
+        }
+      },
+      "required": ["project", "preset"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_figma_variables",
+    "description": "Gives a project's values as Figma variables, one collection per group: each with its name, its Figma type, its value and, when it is a reference, the variable it points at (`alias`). Writes nothing, neither in the project nor in Figma: write them into the project's Figma file with a Figma connection of your own, an alias as an alias of the variable it names. Ask the person which file, or find it in the project's own notes. Call list_projects first for the id of `project`.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "The id of a linked project."
+        }
+      },
+      "required": ["project"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_ai_connection",
+    "description": "Says whether Claude Code and Codex are on this PC with the program's skill, and for each linked project whether its own .mcp.json and .codex/config.toml name the program. Reads only; registering a tool is AccountSwitch's.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "connect_ai",
+    "description": "Names the program in a project's .mcp.json (Claude Code) and .codex/config.toml (Codex), at the top of its repository, so that conversations opened there can use it; what the files hold besides stays. A new conversation is needed afterwards. Call list_projects first for the id of `project`. Takes two calls: connect_ai with `dry_run: true` gives the change and a `preview` id and writes nothing; show the change, then call it again with the same input and that `preview` to write exactly that diff.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "The id of a linked project."
+        },
+        "dry_run": {
+          "description": "True: only show what would change.",
+          "type": "boolean"
+        },
+        "preview": {
+          "description": "The id the dry run gave: write that diff.",
+          "type": "string"
+        }
+      },
+      "required": ["project"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_activity",
+    "description": "Lists the previews and writes since the program started, newest first, each with its project, operation, source (the screen or an agent), state and changed files. Call list_projects first for the id of `project`.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "project": {
+          "description": "Only this project's.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_preview",
+    "description": "Reads a previewed change file by file, also one written or expired: with a file as `path` that file's whole diff, a page at a time; with a folder, or without `path`, the files there with their counts, and the notes. For what a preview's `left_out` says it does not show. Call list_projects first for the id of `project`.",
+    "inputSchema": {
+      "type": "object",
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "project": {
+          "type": "string",
+          "description": "The id of a linked project."
+        },
+        "preview": {
+          "type": "string",
+          "description": "The id of a preview, or of an entry of list_activity."
+        },
+        "path": {
+          "description": "A file or folder of the change.",
+          "type": "string"
+        },
+        "from": {
+          "description": "The `next` of the page before.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": ["project", "preview"],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  }
+]
