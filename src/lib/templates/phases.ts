@@ -9,7 +9,7 @@
    edges), :111 (a step of a sequence is the outlined mark), :122 (stages on a progress line are hollow circles).
    Parts: layout-drawing with the drawing system's marks (layout-draw), layout-mark, layout-picture, layout-phase and layout-phase-point
    (parts.a3.css), layout-heading, layout-text. */
-import { Layout, type Picture, type Template } from '../layout/layout';
+import type { Picture, Template } from '../layout/layout';
 
 /** One stage: a band beside the map and a numbered mark on it. */
 interface Stage {

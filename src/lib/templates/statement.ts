@@ -6,7 +6,7 @@
    The frame's title and lead are not drawn (header: false): the sentence is the page's lead. The page is light by
    default; a page with a picture may be asked for with mode "dark" (Layout.page(id, { mode })).
    Parts: layout-bleed, layout-picture, layout-grid and its slot, type roles title, lead, label. */
-import { Layout, type Template } from '../layout/layout';
+import type { Template } from '../layout/layout';
 
 export const statement = {
   id: 'statement',

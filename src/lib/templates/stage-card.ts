@@ -4,7 +4,7 @@
    Source: [B] .k3, .k3txt (.scH), #plL .why, #plPanel, #plAlts, #plBody, .plText (h2, p.ln, ul, li), #plBody figure,
    figure.ref figcaption, and their places on a wide window (.k3txt left 96, top 118; #plPanel right 96, top 118).
    Parts: layout-title, layout-pairs, layout-tabs, layout-points, layout-tagged, layout-drawing. */
-import { Layout, type Template, type Picture } from '../layout/layout';
+import type { Template, Picture } from '../layout/layout';
 
 interface StageCard {
   tab: string;

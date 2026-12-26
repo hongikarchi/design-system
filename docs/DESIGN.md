@@ -134,7 +134,7 @@ Ids are the catalogue's (`src/lib/catalog/catalog.json`); a part in _italics_ wa
 
 ### Missing parts
 
-Each is a part of the UI system, designed from its roles and built with the screens (issue #60), registry entry and React component together (ADR-005). A new item is written into the plan (`src/lib/catalog/plan.json`) as a draft; a new value of an existing item is not, since the plan lists items only.
+Each is a part of the UI system, designed from its roles and built with the screens (issue #60), registry entry and React component together (ADR-005).
 
 The side column is made of existing parts (`tree-view`, `list`, `divider`): a part of its own would only repeat them. What is missing is the frame that holds the column, the top bar and the screen, without layout code in the program's pages (`AGENTS.md`).
 

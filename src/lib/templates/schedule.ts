@@ -4,7 +4,7 @@
    Parts: title, lead, layout-schedule (schedule.css, Layout.h.schedule); or, by the graph slot, layout-lane-graph
    (lane-graph.css, Layout.h.laneGraph): the same frame with lanes in place of rows, for work that was handed between
    parties and attempts that were dropped, which a table of bars cannot show. */
-import { Layout, type Template } from '../layout/layout';
+import type { Template } from '../layout/layout';
 import type { Row } from '../layout/schedule';
 
 export const schedule = {

@@ -4,7 +4,7 @@
    [B] the deck's plan screens (#rtPlan and the zone list: a filled mark, a name with a note, a line of figures).
    The drawing and its marks belong to the drawing system (draw-): this page places them through the layout helpers.
    Parts: layout-drawing with the drawing system's marks (layout-draw), layout-legend, layout-mark, layout-facts. */
-import { Layout, type Template } from '../layout/layout';
+import type { Template } from '../layout/layout';
 
 interface Mark {
   n: number | string;

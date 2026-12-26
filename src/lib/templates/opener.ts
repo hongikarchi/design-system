@@ -4,7 +4,7 @@
    Source: [A] build.py:449-460 (.hst, .hrow, .hev), :443-447 (the dark page and the shade over its picture); page 05
    for where the name stands.
    Parts: layout-bleed, layout-picture, layout-history (parts.a3.css), type roles title, lead, label. */
-import { Layout, type Picture, type Template } from '../layout/layout';
+import type { Picture, Template } from '../layout/layout';
 
 interface HistoryItem extends Picture {
   year?: string;

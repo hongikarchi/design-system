@@ -207,7 +207,7 @@ export const a3Parts: Topic = {
       ],
       render: (p) => {
         const hours = ['9시', '11시', '13시', '15시', '17시'];
-        const ev = (i: number, side?: string) =>
+        const ev = (i: number) =>
           `<figure class="layout-axis__event" style="--_i:${i}">${h.picture({})}<b class="layout-axis__event-name">${h.esc(w.name)}</b><span class="layout-axis__event-line">${h.esc(w.line)}</span></figure>`;
         return on(
           p,
