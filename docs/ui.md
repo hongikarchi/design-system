@@ -286,7 +286,8 @@ declarations:
 - Nothing changes for a mouse: `:where()` adds no specificity. A computer with a mouse and a touch screen counts as one
   that hovers, so there the look stays after a tap.
 
-`lint-look.ts` fails on a hover look that forgets this and on two forms that differ; `touch-look.ts` taps the parts.
+The layout system's sheets keep the same rule. `lint-look.ts` fails on a hover look that forgets it and on two forms that
+differ; `touch-look.ts` taps the parts, and what is pressed in a deck.
 
 Focus is drawn once in `ui.css` for `:focus-visible` and `[data-state="focus"]`.
 
