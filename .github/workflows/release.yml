@@ -60,6 +60,7 @@ jobs:
           node scripts/check/installed-preset.ts "$env:RUNNER_TEMP/installed/lib/app/program/design-system-server.exe"
           if ($LASTEXITCODE) { exit 1 }
           node scripts/check/packed-program.ts "$env:RUNNER_TEMP/installed/lib/app/DesignSystem.exe" --shots
+      - run: node scripts/check/windows-update.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:

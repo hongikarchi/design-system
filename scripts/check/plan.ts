@@ -163,7 +163,7 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   ],
   [/^scripts\/(program\/|(check|count|export|figma|import|sync)-)/, 'none'],
   [
-    /^scripts\/check\/(deck-shot|draw-shot|installed-preset|mac-update|mail-words|packed-files|packed-program|tpl-sheet)\.ts$/,
+    /^scripts\/check\/(deck-shot|draw-shot|installed-preset|mac-update|mail-words|packed-files|packed-program|tpl-sheet|windows-update)\.ts$/,
     'none',
   ],
   [/^src\/lib\/catalog\/(cad|markup|plan|plan-drafts)\.json$/, 'none'],
