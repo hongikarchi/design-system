@@ -24658,7 +24658,6 @@
     <span class="demo-tr__screen" data-screen="b" hidden><b>${icon$6("chevron-left")}평면도</b><span class="demo-tr__pic">${UI.pic("plan")}</span><span class="demo-lines"></span></span>
   </span>`.replace(/\n\s*/g, "");
 	var frame$2 = (id, label) => {
-		specs[id];
 		return `<button type="button" class="demo-tr" data-ui="transition-demo" data-for="${id}" data-at="a" data-demo-motion aria-label="${label}, 화면 바꾸기">${screens(id)}<b class="demo-tr__dir">목록 → 상세</b><span class="demo-tr__again" aria-hidden="true">${icon$6("rotate-ccw")}</span></button>`;
 	};
 	var figures$1 = (id) => {
@@ -26217,7 +26216,7 @@
 		el.append(w);
 		setTimeout(() => w.remove(), 600);
 	}));
-	UI.part("design-styles-glass", (el) => on$2(el, "click", (e) => {
+	UI.part("design-styles-glass", (el) => on$2(el, "click", () => {
 		el.dataset.shift = String(el.dataset.shift !== "true");
 	}));
 	// src/lib/ui/topics/dark-patterns.ts
