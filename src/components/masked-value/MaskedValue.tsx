@@ -58,7 +58,8 @@ export interface MaskedValueProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   disabled?: boolean;
   /** What the page puts under the row: the seconds left, a field that is filled in before the value opens. It is not
       read out when it changes, so seconds that count down are quiet: give them no `aria-live` and no `role="status"`. A
-      field there has a name of its own (`label` of a TextField). Never the value itself. */
+      field there has a name of its own (`label` of a TextField). Never the value itself, and no other MaskedValue: one in
+      here does not work. */
   below?: ReactNode;
   /** Why it could not be opened or copied, under the row and what is `below` it; read out when it comes. */
   error?: ReactNode;

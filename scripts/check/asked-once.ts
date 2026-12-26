@@ -11,9 +11,10 @@
 //     its row, and is read out once
 //   No value stays in such a row whatever its place: hidden while it is off the page, or become another record's there,
 //     it comes back masked; what is said of it there counts
-//   Two rows of one name (#579): their buttons and what is said of them are read apart. What the page puts under a row, the
-//     seconds left and a field, is its own: seconds that count down change nothing that is read out, the field keeps its
-//     name, what is typed, the focus and its place, and the row neither reads nor marks what stands there
+//   Two rows of one name (#579): their buttons and what is said of them are read apart, also where the part asks for the
+//     value. What the page puts under a row, the seconds left and a field, is its own: seconds that count down change
+//     nothing that is read out, the field keeps its name, what is typed, the focus and its place, and the row neither
+//     reads nor marks what stands there
 //   A long name goes on in a second line, and the value and the buttons stand where they do beside a short one, opened too
 //   A row that is off, whoever decides: 가리기 answers, the others do not, and the focus stays on the pressed button
 //   In a plain page an answer put back twice leaves the next try alone, and a page that throws gets its answers back
@@ -27,6 +28,8 @@ import { ROOT, call, launch } from './edge.ts';
 import { checks } from './wait.ts';
 
 const LONG = '사무실 뒤쪽 출입문을 여는 번호 (주말과 공휴일)';
+/** What a reader calls it. */
+const CALLED = '뒷문 번호';
 const app = `
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -87,7 +90,7 @@ window.pair = (way) => {
 /* two rows of one name, the seconds under the first and a field under the second, and a third with a long name whose value
    the part asks for. rows(all) is what the first two show; tick writes the seconds; loud counts what a screen reader is
    told by itself. Beside the field stand a button, a status and a wait of the page's own, with the words the part uses */
-const LABELS = ['관리자 비밀번호', '손님 비밀번호'];
+const LABELS = ['관리자 비밀번호', '손님 비밀번호', '${CALLED}'];
 const LONG = '${LONG}';
 const HOOKS = { 'data-show': '', 'aria-busy': 'true' };
 function Under() {
@@ -98,7 +101,7 @@ function Under() {
   const below = [left + '초 남음', <><TextField label="잠금 번호" /><button type="button" {...HOOKS}>확인</button><span role="status">네 자리</span></>];
   return <>
     {rows.map((row, i) => <MaskedValue key={i} name="비밀번호" label={LABELS[i]} below={below[i]} onPress={(what) => pressed.push(i + what)} {...row} />)}
-    <MaskedValue name={LONG} onAsk={ask('long')} below={below[1]} />
+    <MaskedValue name={LONG} label={LABELS[2]} onAsk={ask('long')} below={below[1]} />
   </>;
 }
 window.loud = 0;
@@ -108,7 +111,7 @@ window.under = (way) => {
     .observe(host, { subtree: true, childList: true, characterData: true });
   if (way === 'React') return flushSync(() => createRoot(host).render(<Under />));
   const field = '<label class="ui-text-field"><span class="ui-label">잠금 번호</span><input class="ui-input" type="text"></label><button type="button" data-show aria-busy="true">확인</button><span role="status">네 자리</span>';
-  host.innerHTML = [...LABELS, LONG].map((label, i) => UI.items.get('masked-value').render({ reveal: 'true', state: 'masked', below: 'true' })
+  host.innerHTML = LABELS.map((label, i) => UI.items.get('masked-value').render({ reveal: 'true', state: 'masked', below: 'true' })
     .replaceAll('ui-vh">출입문 번호', 'ui-vh">' + label).replace('출입문 번호', i < 2 ? '비밀번호' : LONG).replace('어제 바뀐 번호입니다', i ? field : '20초 남음')).join('');
   const all = [...host.children];
   const sets = all.slice(0, 2).map((row, i) => wireMaskedValueByPage(row, { onPress: (what) => pressed.push(i + what) }));
@@ -507,8 +510,10 @@ for (const way of ['plain', 'React']) {
       });
     const [short, masked] = [await across(under.first()), await across(under.nth(2))];
     await page.evaluate('asked.length = 0');
-    await named(`${LONG} 보기`).click();
+    await named(`${CALLED} 보기`).click();
     const open = await across(under.nth(2));
+    const said = under.nth(2).locator('.ui-vh[role=status]');
+    const came = await said.textContent();
     await ok(
       masked.lines >= 2 && masked.middle && short.at === masked.at && (await asked()) === 'long',
       `${way}, ${width} wide: a name of ${masked.lines} lines, the value and the buttons where a short one has them (${masked.at})`,
@@ -519,7 +524,13 @@ for (const way of ['plain', 'React']) {
         (await under.nth(2).getAttribute('data-state')) === 'shown',
       `${way}, ${width} wide: opened, they stay there`,
     );
-    await named(`${LONG} 가리기`).click();
+    await named(`${CALLED} 가리기`).click();
+    const went = await said.textContent();
+    await ok(
+      came === `${CALLED} 값이 보입니다. 20초 뒤 다시 가려집니다` &&
+        went === `${CALLED} 값이 가려졌습니다`,
+      `${way}, ${width} wide: whose value came and went is said, where the part asks for it (${came}; ${went})`,
+    );
   }
 
   const answers = page.locator('.ui-answer-button');
