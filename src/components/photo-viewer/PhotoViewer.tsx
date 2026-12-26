@@ -1,17 +1,9 @@
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type HTMLAttributes,
-  type KeyboardEvent,
-  type ReactNode,
-} from 'react';
+import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/button-states.css';
 import '../../lib/ui/topics/content.css';
-import { keepsKeys, tabGoesRound } from '../../lib/ui/dialog-tab';
+import { dialogKeys, keepsKeys } from '../../lib/ui/dialog-tab';
 import { cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { Button } from '../button/Button';
 
@@ -83,16 +75,6 @@ export function PhotoViewer({
     setShown(next);
     onFitChange?.(next);
   };
-  const keys = (e: KeyboardEvent<HTMLDivElement>) => {
-    onKeyDown?.(e);
-    if (e.defaultPrevented) return;
-    if (e.key === 'Escape') {
-      e.stopPropagation();
-      onClose?.();
-    } else if (e.key === 'Tab') {
-      tabGoesRound(e.currentTarget, e);
-    }
-  };
   return (
     <>
       <div
@@ -103,7 +85,7 @@ export function PhotoViewer({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        onKeyDown={keys}
+        onKeyDown={dialogKeys(onKeyDown, onClose)}
         {...rest}
       >
         <header className="ui-photo-viewer__head">
