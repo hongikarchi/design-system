@@ -1,11 +1,13 @@
 //! What an operation is. Its name, what an agent reads of it and what it takes are contracts/tools.json; what it does is
 //! named in `run`. Each is an API route (http.rs) and an MCP tool (mcp/) of the same name.
 
-use super::{ai, design, from_code, parts, projects, values};
+use super::{ai, design, from_code, parts, presets, projects, values};
 use crate::errors::{Refusal, not_there, refuse_all};
 use crate::js::json;
 use crate::js::zod::{Problem, Shape};
-use crate::preset::plans::plan_empty;
+use crate::preset::plans::{plan_empty, plan_part, plan_whole};
+use crate::preset::presets::{find_preset, open_preset};
+use crate::preset::update::plan_update;
 use crate::program::{Program, Source};
 use crate::project::layout::{MAP_FILE, detect_layout};
 use crate::write::summary;
@@ -136,9 +138,34 @@ impl Operation {
                 let wanted = from_code::Wanted::of(input);
                 write(&root, &wanted.names(), &|| from_code::plan(&root, &wanted))
             }
-            "create_design_system" if given("preset").is_none() => {
+            "list_presets" => presets::list(program),
+            "get_preset" => presets::get(program, text("preset")),
+            "create_part" => {
                 let root = project()?.root;
-                write(&root, "", &|| plan_empty(&detect_layout(&root)?))
+                write(&root, text("part"), &|| {
+                    let layout = detect_layout(&root)?;
+                    let preset = open_preset(find_preset(&program.presets, text("preset"))?)?;
+                    plan_part(&layout, &preset, text("part"), given("file"))
+                })
+            }
+            "create_design_system" => {
+                let root = project()?.root;
+                write(&root, text("preset"), &|| {
+                    let layout = detect_layout(&root)?;
+                    let Some(preset) = given("preset") else {
+                        return plan_empty(&layout);
+                    };
+                    let preset = open_preset(find_preset(&program.presets, preset)?)?;
+                    plan_whole(&layout, &preset)
+                })
+            }
+            "update_design_system" => {
+                let root = project()?.root;
+                write(&root, text("preset"), &|| {
+                    let layout = detect_layout(&root)?;
+                    let preset = open_preset(find_preset(&program.presets, text("preset"))?)?;
+                    plan_update(&layout, &preset, given("file"))
+                })
             }
             "undo_write" => {
                 let project = project()?;

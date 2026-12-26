@@ -1,5 +1,7 @@
-use crate::errors::{Refusal, not_there, refuse, refuse_all};
+use crate::errors::{Refusal, refuse, refuse_all};
 use crate::js::json;
+use crate::preset::presets::{open_preset, preset_of};
+use crate::preset::update::{is_behind, new_parts};
 use crate::program::{Program, Source};
 use crate::project::files::{each, kind_of, read_json};
 use crate::project::git::project_files;
@@ -45,21 +47,61 @@ pub fn get(program: &Program, id: &str) -> Result<String, Refusal> {
         None => Vec::new(),
     };
     let record = read_json(&project.root, RECORD_FILE)?.unwrap_or_default();
-    if record
-        .get("source")
-        .is_some_and(|source| source["commit"].is_string())
-    {
-        return Err(not_there("the preset a project came from"));
-    }
+    let source = record.get("source").unwrap_or(&Value::Null);
+    let preset = match source["commit"].as_str() {
+        Some(version) => came_from(program, &project.root, version, source["preset"].as_str())?,
+        None => Value::Null,
+    };
     let mut answer = describe(&project)?;
     answer["value_files"] = json!(layout.value_files);
     answer["values"] = Value::Object(Map::from_iter(values));
     let used = parts.iter().filter(|part| !part.used_by.is_empty()).count();
     answer["parts"] = json!({ "total": parts.len(), "used": used });
     answer["fonts"] = json!(fonts_of(&places, &project_files(&project.root)?.all));
-    answer["preset"] = Value::Null;
+    answer["preset"] = preset;
     answer["map"] = json!(layout.map);
     Ok(json::text(&answer))
+}
+
+/// The preset version a project came from, and whether the preset has other content now.
+fn came_from(
+    program: &Program,
+    root: &str,
+    version: &str,
+    id: Option<&str>,
+) -> Result<Value, Refusal> {
+    let (from, problem) = match preset_of(&program.presets, version, id) {
+        Ok(None) => {
+            let message = "The recorded commit is not in the installed preset history. The program cannot tell whether an update is available.";
+            let list = vec![version.into()];
+            (
+                None,
+                Some(refuse_all("preset_version_unknown", message, list)),
+            )
+        }
+        // the rest of the project is read all the same
+        Err(refusal) if refusal.code == "preset_unreadable" => (None, Some(refusal)),
+        from => (from?, None),
+    };
+    let preset = from.map(open_preset).transpose()?;
+    let (mut update, mut new) = (false, Vec::new());
+    if let Some(preset) = &preset
+        && is_behind(root, preset)?
+    {
+        update = true;
+        new = new_parts(root, preset)?;
+    }
+    let mut answer = json!({
+        "id": from.map(|from| from.id),
+        "name": from.map(|from| from.name),
+        "version": version,
+        "update": update,
+        "new_parts": new,
+    });
+    if let Some(problem) = problem {
+        answer["problem"] = json!(problem);
+    }
+    Ok(answer)
 }
 
 /// The change of `update_project_map`: the whole map is given and replaces the one there.

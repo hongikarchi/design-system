@@ -42,7 +42,7 @@ struct Named {
 }
 
 /// The addresses a script, a stylesheet or a page loads.
-fn addresses(file: &str, text: &str) -> Vec<String> {
+fn addresses(file: &str, text: &str, sure: bool) -> Vec<String> {
     static CSS: LazyLock<[Regex; 2]> = LazyLock::new(|| {
         [
             pattern(r#"@(?:import|use|forward)\s+(?:url\(\s*)?['"]?([^'")\s;]+)"#),
@@ -63,14 +63,19 @@ fn addresses(file: &str, text: &str) -> Vec<String> {
             pattern(r#"['"`]([^'"`\n?#]+\.\w+)(?:[?#][^'"`\n]*)?['"`]"#),
         ]
     });
+    let script = if sure {
+        &SCRIPT[..SCRIPT.len() - 1]
+    } else {
+        &*SCRIPT
+    };
     let without;
     let (patterns, text) = if ends_in(file, &["css", "scss", "sass", "less"]) {
         without = without_comments(text);
         (CSS.iter().chain(&[]), &*without)
     } else if ends_in(file, &["vue", "svelte", "htm", "html"]) {
-        (SCRIPT.iter().chain(&*CSS), text)
+        (script.iter().chain(&*CSS), text)
     } else {
-        (SCRIPT.iter().chain(&[]), text)
+        (script.iter().chain(&[]), text)
     };
     let mut seen = HashSet::new();
     let found = patterns.flat_map(|one| one.captures_iter(text));
@@ -182,6 +187,8 @@ fn ends(path: &str) -> impl Iterator<Item = &str> {
 /// Follows the addresses in a project's files.
 pub struct Imports<'a> {
     root: &'a str,
+    /// Whether a doubt is left out: what a file needs is asked then, not what it may use.
+    sure: bool,
     /// Each from the project's root.
     project_files: Vec<&'a str>,
     files: HashSet<&'a str>,
@@ -219,11 +226,21 @@ impl<'a> Imports<'a> {
         let packages = kinds.iter().filter_map(|kind| manifest[kind].as_object());
         Ok(Imports {
             root,
+            sure: false,
             project_files,
             files,
             aliases: named,
             packages: packages.flat_map(Map::keys).cloned().collect(),
             by_end: OnceLock::new(),
+        })
+    }
+
+    /// The same, without what is in doubt.
+    pub fn sure(root: &'a str, project_files: Vec<&'a str>) -> io::Result<Self> {
+        let imports = Imports::new(root, project_files)?;
+        Ok(Imports {
+            sure: true,
+            ..imports
         })
     }
 
@@ -269,7 +286,7 @@ impl<'a> Imports<'a> {
     /// A build may put a file under another folder. The longest matching end is preferred; a file name alone can point
     /// to several parts.
     fn built(&self, address: &str) -> Vec<&'a str> {
-        if extension(name_of(address.trim_end_matches('/'))).is_empty() {
+        if self.sure || extension(name_of(address.trim_end_matches('/'))).is_empty() {
             return Vec::new();
         }
         let address = address.replace('\\', "/");
@@ -315,6 +332,9 @@ impl<'a> Imports<'a> {
         if let Some(own) = self.at(address) {
             return vec![own];
         }
+        if self.sure {
+            return Vec::new();
+        }
         let matches = self.built(address);
         if !matches.is_empty() {
             return matches;
@@ -329,9 +349,10 @@ impl<'a> Imports<'a> {
 
     /// The files of the project that a file imports.
     pub fn of(&self, file: &str) -> io::Result<Vec<&'a str>> {
-        static NAMED: Facts<Named> = Facts::new();
-        let named = NAMED.of(self.root, file, |text| Named {
-            addresses: addresses(file, &text),
+        static NAMED: [Facts<Named>; 2] = [Facts::new(), Facts::new()];
+        let named = &NAMED[usize::from(self.sure)];
+        let named = named.of(self.root, file, |text| Named {
+            addresses: addresses(file, &text, self.sure),
             globs: globs(&text),
         })?;
         let Some(named) = named else {

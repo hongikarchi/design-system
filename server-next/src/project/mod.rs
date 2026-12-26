@@ -1,6 +1,6 @@
 pub mod color_names;
 pub mod contents;
-mod css;
+pub mod css;
 pub mod edit_css;
 pub mod files;
 pub mod git;

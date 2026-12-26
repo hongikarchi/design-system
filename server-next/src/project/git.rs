@@ -2,11 +2,11 @@
 
 use super::listing::{self, Listing};
 pub use super::repository::git_folder;
-use super::repository::{CheckedOut, checked_out};
+use super::repository::{CheckedOut, checked_out, commit_at};
 use crate::errors::{Refusal, failed, refuse};
+use crate::js::path;
 use crate::js::text::{sorted_once, trim};
 use std::collections::HashSet;
-use std::env;
 use std::io::{self, ErrorKind, Read};
 use std::panic::resume_unwind;
 use std::process::{Command, Stdio};
@@ -14,6 +14,7 @@ use std::sync::Arc;
 use std::sync::mpsc::channel;
 use std::thread;
 use std::time::{Duration, SystemTime};
+use std::{env, fs};
 
 /// A git that has not answered by then never will: it waits for something nobody gives it.
 const LONGEST: Duration = Duration::from_secs(30);
@@ -78,6 +79,64 @@ pub fn branch_of(folder: &str) -> Result<Option<String>, Refusal> {
         CheckedOut::Commit => Ok(None),
         CheckedOut::NotTold => line(folder, &["symbolic-ref", "--quiet", "--short", "HEAD"]),
     }
+}
+
+/// The commit a folder's repository is at, or nothing without one.
+pub fn commit_of(folder: &str) -> Result<Option<String>, Refusal> {
+    match commit_at(folder)? {
+        None => line(folder, &["rev-parse", "--verify", "HEAD"]),
+        commit => Ok(commit),
+    }
+}
+
+/// The version a preset packed with the program is at, or nothing for any other folder. Such a preset is a repository
+/// without the commits it was made from: what each held lies there as `refs/versions/<commit>`
+/// (scripts/program/pack-preset.ts).
+pub fn packed_version(folder: &str) -> Option<String> {
+    let version = fs::read(path::at(folder, ".git/design-system-version")).ok()?;
+    Some(trim(&String::from_utf8_lossy(&version)).to_owned())
+}
+
+/// How git finds a commit, or nothing for a text that names none.
+fn name_of(folder: &str, commit: &str) -> Option<String> {
+    if !(7..=64).contains(&commit.len()) || !commit.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return None;
+    }
+    Some(match packed_version(folder) {
+        Some(_) => format!("refs/versions/{commit}"),
+        None => commit.into(),
+    })
+}
+
+/// A file as a commit has it, its path from the folder; nothing when the commit or the file is not there.
+pub fn content_at(folder: &str, commit: &str, file: &str) -> Result<Option<Vec<u8>>, Refusal> {
+    let Some(name) = name_of(folder, commit) else {
+        return Ok(None);
+    };
+    git(folder, &["show", &format!("{name}:./{file}")])
+}
+
+/// The files a commit has at or below these paths, from the folder.
+pub fn files_at(folder: &str, commit: &str, paths: &[&str]) -> Result<Vec<String>, Refusal> {
+    let Some(name) = name_of(folder, commit).filter(|_| !paths.is_empty()) else {
+        return Ok(Vec::new());
+    };
+    let asked = [&["ls-tree", "-r", "-z", "--name-only", &name, "--"], paths].concat();
+    let printed = git(folder, &asked)?.unwrap_or_default();
+    let files = printed.split(|&byte| byte == 0);
+    let files = files.filter(|file| !file.is_empty());
+    let text = |file| String::from_utf8_lossy(file).into_owned();
+    Ok(files.map(text).collect())
+}
+
+/// Whether the folder's repository has a commit.
+pub fn has_commit(folder: &str, commit: &str) -> Result<bool, Refusal> {
+    let Some(name) = name_of(folder, commit) else {
+        return Ok(false);
+    };
+    let is = line(folder, &["cat-file", "-t", &name])?;
+    let kind = packed_version(folder).map_or("commit", |_| "tree");
+    Ok(is.as_deref() == Some(kind))
 }
 
 /// Which of the files have changes not yet committed (a new file is one).

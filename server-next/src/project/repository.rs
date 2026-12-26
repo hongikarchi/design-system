@@ -41,6 +41,29 @@ fn text_at(folder: &str, file: &str) -> Option<String> {
     Some(String::from_utf8_lossy(&bytes).into_owned())
 }
 
+/// The commit that is checked out, or nothing when it is not told here.
+pub fn commit_at(folder: &str) -> io::Result<Option<String>> {
+    static COMMIT: LazyLock<Regex> = LazyLock::new(|| pattern(r"^([\da-f]{40,64})\s*$"));
+    static REF: LazyLock<Regex> = LazyLock::new(|| pattern(r"^ref:\s*(\S+)"));
+    let Some(git) = git_folder(folder)? else {
+        return Ok(None);
+    };
+    let commit = |text: Option<String>| Some(COMMIT.captures(&text?)?[1].to_owned());
+    let head = text_at(&git, "HEAD").unwrap_or_default();
+    let Some(named) = REF.captures(&head).map(|named| named[1].to_owned()) else {
+        return Ok(commit(Some(head)));
+    };
+    // a worktree shares its branches with the repository it belongs to
+    let shared = text_at(&git, "commondir").unwrap_or_default();
+    let shared = path::resolve(&git, trim(&shared));
+    Ok(commit(text_at(&shared, &named)).or_else(|| {
+        let packed = text_at(&shared, "packed-refs")?;
+        let end = format!(" {named}");
+        let line = packed.split('\n').find(|line| line.ends_with(&end))?;
+        line.split(' ').next().map(str::to_owned)
+    }))
+}
+
 pub enum CheckedOut {
     Branch(String),
     /// A commit instead of a branch.

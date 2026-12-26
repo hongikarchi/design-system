@@ -47,6 +47,12 @@ pub const WEB_PLACES: [(&str, &str); 6] = [
     ("public", "public"),
 ];
 
+/// Where the web template keeps a kind; the project's own folder for one it does not know.
+pub fn web_place(kind: &str) -> &'static str {
+    let place = WEB_PLACES.iter().find(|(one, _)| *one == kind);
+    place.map_or("", |(_, at)| at)
+}
+
 impl MapEntries {
     /// Every kind, in its order.
     pub fn kinds(&self) -> [(&'static str, &Object<String>); 6] {

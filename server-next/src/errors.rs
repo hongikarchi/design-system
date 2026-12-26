@@ -39,7 +39,10 @@ pub fn refuse_all(code: &'static str, message: impl Into<String>, list: Vec<Stri
         "file_required" => &["create_value"],
         "value_not_found" => &["list_values"],
         "part_not_found" | "part_exists" => &["list_parts"],
+        "preset_not_found" => &["list_presets"],
         "value_exists" => &["update_value"],
+        "has_design_system" | "not_from_preset" => &["create_part"],
+        "older_version" => &["update_design_system"],
         _ => &[],
     };
     Refusal {

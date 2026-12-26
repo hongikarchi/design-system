@@ -2,6 +2,7 @@
 
 use crate::errors::log;
 use crate::js::json;
+use crate::preset::presets::{PresetFolder, built_in};
 use crate::project::project_list::ProjectList;
 use crate::watch::Looks;
 use crate::write::writes::{Entry, Writes};
@@ -24,6 +25,7 @@ const AGAIN: &str = "retry: 1000\n\n";
 
 pub struct Program {
     pub projects: ProjectList,
+    pub presets: Vec<PresetFolder>,
     pub writes: Writes,
     listeners: Mutex<Listeners>,
     /// Held for as long as the projects are looked at, so that one linked meanwhile is not taken for an old one.
@@ -69,6 +71,7 @@ impl Program {
     pub fn new(folder: &Path) -> Self {
         Program {
             projects: ProjectList::new(folder),
+            presets: built_in(),
             writes: Writes::default(),
             listeners: Mutex::default(),
             looks: Mutex::default(),
