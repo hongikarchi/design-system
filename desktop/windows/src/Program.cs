@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 using Velopack;
@@ -37,6 +38,9 @@ namespace DesignSystem.Desktop
                     // It runs already: its window comes to the front, or it is asked to end.
                     try
                     {
+                        // Windows lets only what the person has just opened take the keyboard: that is this start, which
+                        // passes it on (issue #578)
+                        AllowSetForegroundWindow(AnyProcess);
                         using (var signal = EventWaitHandle.OpenExisting(quit ? QuitName : ShowName)) signal.Set();
                     }
                     catch (WaitHandleCannotBeOpenedException)
@@ -63,6 +67,11 @@ namespace DesignSystem.Desktop
                 return 0;
             }
         }
+
+        private const int AnyProcess = -1;
+
+        [DllImport("user32.dll")]
+        private static extern bool AllowSetForegroundWindow(int process);
 
         private static void On(EventWaitHandle signal, Form form, Action act)
         {

@@ -1,12 +1,15 @@
 // What a copy of the packed Windows program does with a newer version it has fetched: a second start leaves the running
 // copy and what its server writes alone (issue #538), the newer version is in place once that copy was ended, and a start
-// with no copy running puts it in place at once. The newer version is this one under another number. The copies, their
-// settings and their port are the check's own, so that the person's program is not touched.
+// with no copy running puts it in place at once. While it waits, a still newer one takes its place, and stays out when its
+// download breaks off (issue #576). The newer versions are this one under other numbers. The copies, their settings and
+// their ports are the check's own, so that the person's program is not touched.
 //
 //   node scripts/program/build-windows.ts --installer
 //   node scripts/check/windows-update.ts [<folder of the portable zip and the full package>]
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { ROOT } from './edge.ts';
@@ -24,6 +27,7 @@ const { version: OLD } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.jso
   version: string;
 };
 const NEW = '99.0.0';
+const NEWEST = '99.1.0';
 const portable = fileOf(/-Portable\.zip$/);
 const full = fileOf(new RegExp(`-${OLD.replaceAll('.', '\\.')}-full\\.nupkg$`));
 
@@ -70,24 +74,28 @@ const answers = () =>
     () => false,
   );
 
-/** The package of this version, as one of the newer number. */
-const newer = path.join(temp, `DesignSystem.App-${NEW}-full.nupkg`);
-fs.copyFileSync(full, newer);
-powershell(`
+/** The package of this version, as one of a newer number. */
+function packed(version: string, folder: string): string {
+  const file = path.join(folder, `DesignSystem.App-${version}-full.nupkg`);
+  fs.copyFileSync(full, file);
+  powershell(`
   Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
-  $zip = [IO.Compression.ZipFile]::Open('${newer}', 'Update')
+  $zip = [IO.Compression.ZipFile]::Open('${file}', 'Update')
   foreach ($name in @($zip.Entries | Where-Object { $_.FullName -match '^[^/]+\\.nuspec$|/sq\\.version$' } | ForEach-Object { $_.FullName })) {
     $entry = $zip.GetEntry($name)
     $reader = New-Object IO.StreamReader($entry.Open()); $text = $reader.ReadToEnd(); $reader.Dispose()
     $entry.Delete()
     $writer = New-Object IO.StreamWriter($zip.CreateEntry($name).Open())
-    $writer.Write($text.Replace('<version>${OLD}</version>', '<version>${NEW}</version>')); $writer.Dispose()
+    $writer.Write($text.Replace('<version>${OLD}</version>', '<version>${version}</version>')); $writer.Dispose()
   }
   $zip.Dispose()
 `);
+  return file;
+}
+const newer = packed(NEW, temp);
 
 /** A copy out of the portable zip that has fetched the newer version. */
-function copy(name: string) {
+function copy(name: string, own: NodeJS.ProcessEnv = {}) {
   const root = path.join(temp, name);
   fs.mkdirSync(path.join(root, 'packages'), { recursive: true });
   // Windows' own: another tar on the way reads no zip
@@ -98,7 +106,7 @@ function copy(name: string) {
   const exe = path.join(root, 'current', 'DesignSystem.exe');
   return {
     open: (args: string[] = [], more: NodeJS.ProcessEnv = {}): ChildProcess =>
-      spawn(exe, args, { env: { ...env, ...more }, stdio: 'ignore' }),
+      spawn(exe, args, { env: { ...env, ...own, ...more }, stdio: 'ignore' }),
     version: (): string => {
       try {
         const said = fs.readFileSync(path.join(root, 'current', 'sq.version'), 'utf8');
@@ -107,6 +115,11 @@ function copy(name: string) {
         return 'none, while it is put in place';
       }
     },
+    /** The versions it has fetched. */
+    fetched: (): string[] =>
+      fs
+        .readdirSync(path.join(root, 'packages'))
+        .flatMap((one) => /-(.+)-full\.nupkg$/.exec(one)?.[1] ?? []),
     /** The process numbers of what runs from this copy. */
     running: (): string[] =>
       powershell(
@@ -152,12 +165,45 @@ async function site(name: string) {
   };
 }
 
+/** A copy with settings and a port of its own that looks for versions at `updates`: it runs beside the others. */
+const beside = async (name: string, updates: string) =>
+  copy(name, {
+    DESIGN_SYSTEM_PORT: String(await freePort()),
+    DESIGN_SYSTEM_DATA: path.join(temp, `${name}-settings`),
+    DESIGN_SYSTEM_UPDATES: updates,
+  });
+
+const feed = path.join(temp, 'feed');
+fs.mkdirSync(feed);
+packed(NEWEST, feed);
+/** Releases whose newest package breaks off as it is fetched. */
+let broken = 0;
+const cut = http.createServer((asked, answer) => {
+  const FileName = `DesignSystem.App-${NEWEST}-full.nupkg`;
+  if (!asked.url!.includes(FileName)) {
+    const one = { PackageId: 'DesignSystem.App', Version: NEWEST, Type: 'Full', FileName };
+    answer.end(JSON.stringify({ Assets: [{ ...one, SHA1: '', SHA256: '', Size: 60_000_000 }] }));
+    return;
+  }
+  answer.writeHead(200, { 'content-length': 60_000_000 });
+  answer.write(Buffer.alloc(1_000_000), () => {
+    answer.destroy();
+    broken += 1;
+  });
+});
+await new Promise<void>((done) => cut.listen(0, '127.0.0.1', done));
+
 const app = copy('app');
 const alone = copy('alone');
+const longer = await beside('longer', feed);
+const cutOff = await beside('cut-off', `http://127.0.0.1:${(cut.address() as AddressInfo).port}/`);
 try {
   // Velopack's own word for a program it has just started again: this start leaves the fetched version waiting, as a
   // program does that fetched it while it ran
-  const first = app.open(['--background'], { VELOPACK_RESTART: 'true' });
+  const waits = { VELOPACK_RESTART: 'true' };
+  const onLonger = longer.open(['--background'], waits);
+  const onCutOff = cutOff.open(['--background'], waits);
+  const first = app.open(['--background'], waits);
   if (!(await until(answers))) throw new Error('the program did not start');
   const before = app.running();
   const sites = [];
@@ -202,17 +248,41 @@ try {
     (await until(() => alone.version() === NEW)) && (await until(answers)),
     `a start alone puts it in place at once: ${alone.version()}`,
   );
+
+  // the program looks a minute after its start, with a version waiting too
+  ok(
+    await until(() => longer.fetched().join() === NEWEST, 90000),
+    `a still newer version takes the waiting one's place: ${longer.fetched().join(', ')}`,
+  );
+  ok(longer.version() === OLD, `and waits in turn: ${longer.version()}`);
+  longer.open(['--quit']);
+  ok(
+    (await until(() => onLonger.exitCode !== null)) &&
+      (await until(() => longer.version() === NEWEST)),
+    `one end is enough for the newest: ${longer.version()}`,
+  );
+
+  ok(await until(() => broken), 'the newest breaks off as it is fetched');
+  await wait(2000);
+  cutOff.open(['--quit']);
+  ok(
+    (await until(() => onCutOff.exitCode !== null)) &&
+      (await until(() => cutOff.version() === NEW)),
+    `then the version that waited is still put in place: ${cutOff.version()}`,
+  );
 } catch (error) {
   ok(false, String(error).slice(0, 600));
 } finally {
   // the settings are one, and so is the copy that runs: either start reaches it
-  alone.open(['--quit']);
-  const left = () => [...app.running(), ...alone.running()];
+  const all = [app, alone, longer, cutOff];
+  for (const one of [alone, longer, cutOff]) one.open(['--quit']);
+  const left = () => all.flatMap((one) => one.running());
   if (!(await until(() => !left().length, 30000))) {
     ok(false, `nothing is left running: ${left().join(', ')}`);
     for (const one of left()) process.kill(Number(one.split(' ').at(-1)));
     await wait(1000);
   }
+  cut.close();
   fs.rmSync(temp, { recursive: true, force: true, maxRetries: 20, retryDelay: 300 });
 }
 console.log(`${n - fails.length} of ${n} ok`);
