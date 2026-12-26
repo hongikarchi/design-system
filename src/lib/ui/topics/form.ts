@@ -547,7 +547,7 @@ export const form: Topic = {
       wide: true,
       render: (p) => answer(p, '남쪽에 둔다', '배치도와 1층 평면도를 고칩니다.', 'south'),
       stage: () =>
-        `<div class="ui-answer-group demo-form-answers" role="group" aria-label="출입구를 어느 쪽에 둘까요?" data-ui="answer-group">${answer({ recommended: 'true', state: 'default' }, '남쪽에 둔다', '1층 평면도를 고칩니다.', 'south')}${answer({ recommended: 'false', state: 'default' }, '그대로 둔다', '', 'keep')}<span class="ui-vh" role="status"></span></div>`,
+        `<div class="ui-answer-group demo-form-answers" role="group" aria-label="출입구를 어느 쪽에 둘까요?" data-ui="answer-group">${answer({ recommended: 'true', state: 'default' }, '남쪽에 둔다', '', 'south')}${answer({ recommended: 'false', state: 'default' }, '그대로 둔다', '', 'keep')}<span class="ui-vh" role="status"></span></div>`,
     },
     {
       id: 'color-picker',
