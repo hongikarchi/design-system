@@ -189,31 +189,44 @@ A script that both servers read gives the same values, uses and parts in both: c
 
 ## Building and packing
 
-- `scripts/program/build-server.ts` runs `cargo build --release` and copies the executable into `release/program/`, in the place of the packing of Node (esbuild, the single executable, postject, taking off Node's signature). Its page and its preset stay as they are. The names do not change, so `desktop/`, the installers and the updates do not either.
+- `scripts/program/build-server.ts` runs `cargo build --release` and copies the executable into `release/program/`, in the place of the packing of Node. Its page and its preset stay as they are. The names do not change, so `desktop/`, the installers and the updates do not either. With `--node-server` it packs the Node server as before ("The way back").
 - **A Rust executable names the folders it was built in**, 412 times in the first trial: the account's name is in them. `--remap-path-prefix` for Cargo's folder and the repository takes them out (checked: none left); `packed-files.ts` goes on looking.
 - macOS: for Apple's processors, as now; signed for the machine itself (`codesign --sign -`), as now.
 - `THIRD-PARTY-NOTICES.txt`: the crates and their licences as `cargo metadata` lists them, in the place of Node and `server/`'s packages. The licence is read from the crate's own folder; one without a licence file stops the build, as today.
-- `release.yml` keeps Node for the scripts, adds the toolchain and a cache of Cargo's folder.
+- `release.yml` keeps Node for the scripts. Both of GitHub's machines have rustup, which fetches the version `rust-toolchain.toml` names.
 
 ## The swap
 
-One pull request, when `--against` finds nothing on both systems, `not_there` is asked for nowhere, and the user has seen the figures:
+In two steps, so that both servers can be held against each other, and the Node server packed again, for as long as the new one is young.
 
-1. Measured side by side, packed the same way, in one run and in turns, on both systems, against the last Node server: memory at rest, with the catalogue open, after finding values in code, after an update, and at its highest; the time to start and to the first answers; processor time; the size of the program. It is swapped only when it is better and nothing is lost.
-2. `server/` goes, `server-next/` takes its name; its checks join the full set (`NEXT` in `scripts/check/plan.ts`); `structure.json`, `AGENTS.md`, ADR-009's and ADR-010's points as ADR-011 says.
-3. What uses the Node server's code from outside is changed:
+**Step 1, one pull request: the program runs the Rust server.** Merged when the comparisons find nothing on both systems, `not_there` is asked for nowhere, no script is left out of them, and the user has seen the figures.
 
-   | File | Now | Then |
-   |---|---|---|
-   | `scripts/program-server.ts` | starts `main.ts`, imports the checkout's mark | builds and starts the executable, works the mark out from its path |
-   | `scripts/check/server-answers.ts`, `server-ask.ts` | the list of operations, the shorter form for agents | `contracts/tools.json`; what the two ways in share is told from the answers |
-   | `scripts/check/from-code-look.ts` | runs the operations in its own process | asks a server |
-   | `scripts/count-code-values.ts` | reads values and the layout itself | asks `list_code_values` |
-   | `package.json` | installs, starts and checks `server/` with npm | the same names, with Cargo |
+1. Both programs are packed with it ("Building and packing"), and `npm run dev` builds and starts it ("A developer's PC").
+2. The checks of the two servers join the full set, and what the program runs is what the server's tests are asked of (`scripts/check/server-next.ts`): Cargo's own checks; every answer with the other one beside; the answers and the written files of each alone; and `server/tests/` with the Rust server. A change of either server asks for them.
+3. Measured side by side, packed the same way, in turns, on both systems, against the program with the Node server: the size of the files; the time to start; memory at rest, after finding values in code, after an update, and at its highest; processor time. It is swapped only when it is better and nothing is lost.
 
-4. The tests of `server/tests/` that go through the operations stay as the server's acceptance tests: they move to `tests/server/` and are asked of the built executable. The packages only they need move to the root's `package.json`. Those that call Node's code go; Rust's own have taken their place.
+**Step 2, two releases later, a pull request of its own: `server/` goes** and `server-next/` takes its name, with `structure.json`, `AGENTS.md`, and ADR-009's and ADR-010's points as ADR-011 says. Until then a change of what the server does is made in both, as the rule has it, and the comparison finds what was forgotten. What uses the Node server's code from outside is changed then:
 
-**The way back** is the last version with the Node server: the settings, the projects' files and the preset have the same form in both, so an older version installed over a newer one goes on where it was. The commit before the swap keeps the tag `server-node`. For the first two releases after the swap a serious fault is answered by giving out that version again under a new number, not by a mend in haste.
+| File | Now | Then |
+|---|---|---|
+| `scripts/check/server-answers.ts`, `server-ask.ts` | the list of operations, the shorter form for agents | `contracts/tools.json`; what the two ways in share is told from the answers |
+| `scripts/check/from-code-look.ts` | runs the operations in its own process | asks a server |
+| `scripts/count-code-values.ts` | reads values and the layout itself | asks `list_code_values` |
+| `package.json` | installs, starts and checks `server/` with npm | the same names, with Cargo |
+
+The tests of `server/tests/` that go through the operations stay as the server's acceptance tests: they move to `tests/server/` and are asked of the built executable. The packages only they need move to the root's `package.json`. Those that call Node's code go; Rust's own have taken their place.
+
+### The way back
+
+**A new number of the program with the Node server in it.** `--node-server` at the two build lines of `release.yml` packs it as every release until 0.19 was; nothing else changes, and what the screens got meanwhile stays. It is there until step 2. A serious fault is answered that way, and not by a mend in haste.
+
+| Way | What it costs |
+|---|---|
+| a new number with the Node server (chosen) | the installed files nothing; from the word to the installed copies one release run and the ten idle minutes in which a copy updates itself |
+| both servers in the program, and a setting that chooses | the whole Node server again in every installation and every download, some 90 MB unpacked, for something that should never be used; and a setting to explain |
+| the person installs the version before | nothing, but it does not last: an installed copy updates itself to the newest version by itself |
+
+It holds because both servers keep the settings, the projects' files, the record of the preset and its versions in the same form: what one wrote, the other goes on with. What only lives in the server's memory ends with it, whichever comes after, as with every update: previews that were not written (ten minutes), the list of activity, and what can be undone.
 
 ## Going on
 
@@ -224,14 +237,11 @@ For whoever takes the port over: where it stands, how to work on it, and what ho
 | Part | State |
 |---|---|
 | 1a, 1b, 2 | done on both systems. The comparison: 110 of 114 the same, and the other four are `src/flow.js` ("Open"). The server's tests with this one beside, and its own, all pass |
-| 3 | written, on the branch `design-system_rust-writing`; done on both systems. The comparison: 114 of 114 the same without `src/flow.js` |
-| 4 | written, on the branch `design-system_rust-preset`, which stands on part 3's; done on both systems. The comparison: 114 of 114 the same without `src/flow.js`, and 122 of 122 with each server alone on a copy of its own, so that the written files are compared too. Made changes (`made-writes.ts`): 607 steps on Windows and 436 on macOS, no difference |
-| 5 | not begun; every operation of the contract is there now |
+| 3 | done on both systems. The comparison: 114 of 114 the same without `src/flow.js` |
+| 4 | done on both systems. The comparison: 114 of 114 the same without `src/flow.js`, and 122 of 122 with each server alone on a copy of its own, so that the written files are compared too. Made changes (`made-writes.ts`): 607 steps on Windows and 436 on macOS, no difference |
+| 5 | parts 1 to 4 are on `main` since 2026-12-27; the packing and the swap ("The swap", step 1) are being made on the branch `design-system_rust-swap` |
 
-The next steps, in this order:
-
-1. The pull requests of parts 3 and 4, part 4's after part 3's. Both go to `main` together with #589 or after it: it brings `GET /api/v1/quiet` to the Node server, which this one has already.
-2. Measure part 2 on Windows, on a computer that does nothing else ("Measuring" below). The processor time of 200 readings was 21 s against Node's 19 s: look for the cause then. Not done on 2026-12-27: the computer was busy the whole time.
+Still to do beside it: measure part 2 on Windows, on a computer that does nothing else ("Measuring" below). The processor time of 200 readings was 21 s against Node's 19 s: look for the cause then. Not done on 2026-12-27: the computer was busy the whole time.
 
 Before the swap the watcher has to cost clearly less than Node's: 57 ms against 55 ms of each second, with one listener.
 
