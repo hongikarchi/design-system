@@ -249,7 +249,7 @@ one yet has its own issue, named there.
 
 **Checks for a redrawn part**, one at a time, the browser ones last: `npm run check`; `node scripts/sync-tokens.ts --check`;
 `npm run build:lib` and `npm run check:lib`; `lint-look.ts`; `check.ts --app --topic sys:ui --size 1920x1080` and with
-`--size 1600x900 --theme dark`; `touch-targets.ts`; `touch-fields.ts`; `touch-look.ts`; `forced-colors.ts`; `plain-page.ts`; `app-drive.ts`;
+`--size 1600x900 --theme dark`; `touch-targets.ts`; `touch-fields.ts`; `touch-look.ts`; `forced-colors.ts`; `forced-marks.ts`; `plain-page.ts`; `app-drive.ts`;
 `program-drive.ts`; `frame-sticky.ts` when the frame or a header changed; `single-column-height.ts` when the
 single-column frame changed. A check that expected the old look of the part is edited by the smallest line; one that
 guards a rule is kept, and the part is fixed. Before the merge, the checks of the change run once (`AGENTS.md`, "Rules").
@@ -311,12 +311,18 @@ A disabled one takes the system's grey.
 - The ring of the focus stands inside what is chosen. Where the letters leave no room for it, the part's own block puts
   it outside, in `CanvasText`.
 - The rule holds for our parts only. A project's own control keeps what high contrast gives it, and so does what a
-  project puts into a chosen part of ours with a class or a style of its own, a picture or a field. Plain words in it
-  take the pair. A part of ours that a project gives a ground of its own cannot be told apart, and keeps that ground.
+  project puts into a chosen part of ours with a class or a style of its own, a picture or a field; a drawing (`svg`)
+  keeps its own colours on the page's ground. Plain words in it take the pair. A part of ours that a project gives a ground of its own cannot be told apart, and keeps that ground.
+- A mark with nothing in it (a dot, a bar, a caret) is lost with its ground. Its part draws it there with a border of the
+  same size in the ink, and a track or an empty dot with an outline of a hairline inside its own edge. An icon takes the
+  colour of what it stands in: a colour it needs there is given to that element. A marked word takes the system's `Mark`
+  and `MarkText`. A drawing that needs a gradient (the slider) keeps it with `forced-color-adjust: none`, in system
+  colours. A colour of ours stays only where the colour is what is said: a swatch, the lane of a graph.
 - Nothing moves, and nothing outside such a block changes for it: the ordinary look stays as it is.
 
 `forced-colors.ts` compares what is marked with what is not in every sample, and in the parts of a deck, and reads what a
-project puts into them.
+project puts into them. `forced-marks.ts` looks for every dot, bar, icon and word of the samples there, also in a chosen
+and a disabled row, and tells the states of a mark apart; what may be lost has its reason in the script (`LEFT`).
 
 ### Behaviour
 
@@ -337,6 +343,11 @@ project puts into them.
   the project's own `position: fixed; inset: 0` keeps that position. A page that scrolls by itself, and a frame that has
   grown higher than the window (`height: auto`), are left to the browser; while its content is shorter than the window,
   such a frame stands in what is still seen as any other. A frame in a frame or in a layer goes along with what it stands in.
+  On a phone on its side the title of a layer gives way: the layer scrolls under its foot (`…__foot`), so that the
+  answers stay in sight with the field typed in where both fit; else the answers give way too. Where the foot has fewer
+  than two buttons, so none to leave by, the head with its close button stays in sight before the answers do, unless its
+  title is so long that no field fits under it. The foot and the head stand there on the layer's own ground; a colour of
+  the page's own on them wins.
   A menu, a date list or a popover open in one of them goes along with the control that opened it (`beside-opener.ts`).
   Escape closes such an open panel first, wherever the focus is in the same layer, the innermost first, and the next one
   what is around it (`press-focus.ts`, `escapeOutside`); a layer that has the focus and does not hold the panel keeps its

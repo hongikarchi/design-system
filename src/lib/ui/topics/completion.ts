@@ -172,6 +172,7 @@ export const completion: Topic = {
       /* the count and the bar are drawn from the two numbers, which are data props */
       slots: { children: 'title' },
       tokens: [
+        'color/ink',
         'color/ink-3',
         'color/cta',
         'color/ok',
@@ -179,6 +180,7 @@ export const completion: Topic = {
         'type/small',
         'space/2',
         'radius/pill',
+        'line/hair',
         'motion/slow',
         'motion/ease',
       ],

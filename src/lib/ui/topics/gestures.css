@@ -69,6 +69,13 @@
 .ui-swipe__dots i[data-on] {
   background: var(--color-ink);
 }
+/* high contrast leaves a picture its colours, but not the dots over it: they need a ground there */
+@media (forced-colors: active) {
+  .ui-swipe__dots {
+    outline: 0.125rem solid Canvas;
+    background: Canvas;
+  }
+}
 
 /* ===== swipe-to-delete · 밀어서 삭제 =====
    The row slides left over a delete button that carries its sign and word; far enough deletes at once. */

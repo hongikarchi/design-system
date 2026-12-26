@@ -804,8 +804,11 @@ await ok(
 );
 await tab.clock.setFixedTime('2027-01-01T12:00:02');
 await ok(
-  async () => (await row.getAttribute('data-state')) === 'masked' && !(await inPage()),
-  'masked value: after its seconds it is out of the page',
+  async () =>
+    (await row.getAttribute('data-state')) === 'masked' &&
+    (await row.locator('[role="status"]').textContent()) === '출입문 번호 값이 다시 가려졌습니다' &&
+    !(await inPage()),
+  'masked value: after its seconds it is out of the page, and that is said with its name',
 );
 await row.locator('[data-copy]').click();
 await tab.evaluate(

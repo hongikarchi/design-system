@@ -1,10 +1,11 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
+import querystring from 'node:querystring';
+import type { NodeMcpRequestHandler } from '@modelcontextprotocol/node';
 import { API_PATH, MCP_PATH, type AiAccess, type ErrorCode } from '../../contracts/operations.ts';
 import { CHECKOUT, CHECKOUT_HEADER } from './checkout.ts';
 import { errorBody, refuse } from './errors.ts';
-import { mcpHandler } from './mcp.ts';
 import { operations } from './operations/index.ts';
 import { sendPage } from './page.ts';
 import { runOperation } from './operations/registry.ts';
@@ -122,7 +123,9 @@ const TYPES: Record<string, string> = {
 /** A project's file as it is now, or as it was before a write of create_values_from_code, for 화면 비교
     (docs/SPEC.md, "API and MCP tools"): only files git tracks under the project's root, and those the write made. */
 async function sendProjectFile(program: Program, at: string, response: ServerResponse) {
-  const [, , id = '', write = '', when = '', ...rest] = at.split('/').map(decodeURIComponent);
+  // a project's page may name `100%.png` as it is: a browser sends such a % unescaped, and decodeURIComponent throws at it
+  const parts = at.split('/').map((part) => querystring.unescape(part));
+  const [, , id = '', write = '', when = '', ...rest] = parts;
   const file = rest.join('/');
   try {
     const project = await openProject(program.projects, id);
@@ -177,9 +180,21 @@ export function startServer(
   port: number,
   page: string | null = null,
 ): Promise<Running> {
-  const mcp = mcpHandler(program);
+  // loaded at an agent's first call: a person who only uses the screens never needs what the tools stand on
+  let mcp: Promise<NodeMcpRequestHandler> | undefined;
+  const answerAgent = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
+    mcp ??= import('./mcp.ts').then(({ mcpHandler }) => mcpHandler(program));
+    let answer: NodeMcpRequestHandler;
+    try {
+      answer = await mcp;
+    } catch (error) {
+      mcp = undefined; // the next call loads it anew
+      return send(response, 500, errorBody(error));
+    }
+    await answer(request, response);
+  };
   return listen(port, (at, request, response) => {
-    if (at === MCP_PATH) return void mcp(request, response);
+    if (at === MCP_PATH) return void answerAgent(request, response);
     if (at.startsWith(API_PATH + '/'))
       return void answerApi(program, request, response, at.slice(API_PATH.length));
     if (page) return sendPage(page, request, response);

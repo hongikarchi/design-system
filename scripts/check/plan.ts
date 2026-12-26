@@ -87,6 +87,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add(null, 'open project presses', [...NODE, `${CHECK}/program-drive.ts`]);
   add(null, 'a real folder through the server', [...NODE, `${CHECK}/server-drive.ts`]);
   add(null, 'values from code keep the look', [...NODE, `${CHECK}/from-code-look.ts`]);
+  add(null, 'every answer of the server, both ways in', [...NODE, `${CHECK}/server-answers.ts`]);
   add('ui', 'app frame sticky header 1440, 390', [...NODE, `${CHECK}/frame-sticky.ts`]);
   add('ui', 'single-column frame fits the window 1440, 390', [
     ...NODE,
@@ -99,6 +100,7 @@ export function plan(fast: boolean, only: System | undefined): Check[] {
   add('ui', 'typed fields 16px under touch', [...NODE, `${CHECK}/touch-fields.ts`]);
   add('ui', 'looks on a phone', [...NODE, `${CHECK}/touch-look.ts`]);
   add('ui', 'what is chosen in high contrast', [...NODE, `${CHECK}/forced-colors.ts`]);
+  add('ui', 'marks in high contrast', [...NODE, `${CHECK}/forced-marks.ts`]);
   add('ui', 'a page with a look of its own', [...NODE, `${CHECK}/plain-page.ts`]);
   add('ui', 'file upload in a form', [...NODE, `${CHECK}/file-upload.ts`]);
   add('ui', 'asked and sent once', [...NODE, `${CHECK}/asked-once.ts`]);
@@ -145,6 +147,7 @@ const UI = [
   'typed fields 16px under touch',
   'looks on a phone',
   'what is chosen in high contrast',
+  'marks in high contrast',
   'sample theme, every topic',
 ];
 const TEMPLATE = [
@@ -266,6 +269,10 @@ export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [
     /^(contracts|server|src\/lib\/program)\/|^scripts\/program-server\.ts$/,
     ['a real folder through the server', 'values from code keep the look'],
+  ],
+  [
+    /^(contracts|server)\/|^scripts\/check\/server-(ask|forms|odd|wire)\.ts$/,
+    ['every answer of the server, both ways in'],
   ],
 ];
 

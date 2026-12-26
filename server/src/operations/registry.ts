@@ -1,4 +1,5 @@
-import { z } from 'zod';
+// `{ z }` would bring every language zod speaks into the packed program
+import * as z from 'zod';
 import type { Operations, OperationName, Source } from '../../../contracts/operations.ts';
 import { refuse } from '../errors.ts';
 import type { Program } from '../program.ts';

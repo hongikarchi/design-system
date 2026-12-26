@@ -705,6 +705,12 @@ dialog.ui-welcome-modal[open]:where(:not(.is-closing)) {
   box-shadow: 0 0 0 0 var(--color-accent-muted);
   animation: ui-hotspot-spread 1.6s ease-out 3;
 }
+/* high contrast draws no grounds: the dot is a border all over */
+@media (forced-colors: active) {
+  .ui-hotspot__dot::before {
+    border: 0.25rem solid var(--color-ink);
+  }
+}
 @media (hover: hover) {
   .ui-hotspot__dot:hover::before {
     animation: ui-hotspot-spread 1.6s ease-out 1; /* look: ok, it invites a pointer, not a tap */

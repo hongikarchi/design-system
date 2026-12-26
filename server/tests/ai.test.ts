@@ -34,6 +34,38 @@ test('a project is connected at the top of its repository, and what its files he
   delete process.env.DESIGN_SYSTEM_HOME;
 });
 
+test.each([
+  ['broken', '{\n  "mcpServers": {\n    "rhino": }\n}\n', '.mcp.json:3 is not valid JSON.'],
+  ['null', 'null\n', '.mcp.json:1 is not a JSON object.'],
+  ['a list', '[]\n', '.mcp.json:1 is not a JSON object.'],
+])(
+  'a .mcp.json that cannot be understood is named and nothing is written: %s',
+  async (_, text, message) => {
+    const { root, preview } = linked({ '.mcp.json': text });
+    await expect(preview('connect_ai', {})).rejects.toMatchObject({
+      code: 'unreadable_file',
+      message,
+      list: [message.split(' ')[0]],
+    });
+    expect(read(root, '.mcp.json')).toBe(text);
+    expect(fs.existsSync(path.join(root, '.codex'))).toBe(false);
+  },
+);
+
+test('a .mcp.json with a byte order mark is read, and keeps it', async () => {
+  const { root, call, commit } = linked({
+    '.mcp.json': '\uFEFF{\r\n  "mcpServers": { "rhino": { "type": "stdio" } }\r\n}\r\n',
+  });
+  await commit('connect_ai', {});
+  const json = read(root, '.mcp.json');
+  expect(json.startsWith('\uFEFF{\r\n')).toBe(true);
+  expect(Object.keys(JSON.parse(json.slice(1)).mcpServers)).toEqual(['rhino', 'design-system']);
+  expect((await call('get_ai_connection', {})).projects).toMatchObject([
+    { claude: true, codex: true },
+  ]);
+  expect((await commit('connect_ai', {})).files).toEqual([]);
+});
+
 test('a project whose root lies below the top of its repository is connected at the top', async () => {
   const { root, program, call } = linked({ 'web/src/tokens/tokens.css': ':root {\n}\n' });
   const web = program.projects.add('Web', path.join(root, 'web'));

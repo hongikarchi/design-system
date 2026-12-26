@@ -229,6 +229,12 @@
             "frame": "none"
           },
           "html": "<div class=\"ui-stat-tile\" data-delta=\"up\" data-tone=\"neutral\" data-size=\"m\" data-state=\"default\" data-frame=\"none\"><span class=\"ui-stat-tile__label\">진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">128</b><span class=\"ui-stat-tile__unit\">건</span></span><span class=\"ui-stat-tile__delta\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg><b class=\"ui-tabular\">+12</b> <span class=\"ui-stat-tile__since\">지난주보다</span></span><span class=\"ui-stat-tile__time\">12.14 기준</span></div>"
+        },
+        {
+          "changed": {
+            "icon": "true"
+          },
+          "html": "<div class=\"ui-stat-tile\" data-delta=\"up\" data-tone=\"neutral\" data-size=\"m\" data-state=\"default\" data-frame=\"box\" data-icon=\"true\"><span class=\"ui-stat-tile__label\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/></svg>진행 중인 일</span><span class=\"ui-stat-tile__value\"><b class=\"ui-stat-tile__figure\">128</b><span class=\"ui-stat-tile__unit\">건</span></span><span class=\"ui-stat-tile__delta\"><svg class=\"ui-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg><b class=\"ui-tabular\">+12</b> <span class=\"ui-stat-tile__since\">지난주보다</span></span><span class=\"ui-stat-tile__time\">12.14 기준</span></div>"
         }
       ]
     },
@@ -3664,6 +3670,12 @@
         },
         {
           "changed": {
+            "copyable": "false"
+          },
+          "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-copyable=\"false\" data-state=\"masked\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\"></span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show><span class=\"ui-vh\">출입문 번호 </span><span data-word>보기</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
+        },
+        {
+          "changed": {
             "state": "waiting"
           },
           "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-state=\"waiting\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\"></span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show><span class=\"ui-vh\">출입문 번호 </span><span data-word>보기</span></button><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
@@ -3679,6 +3691,24 @@
             "state": "failed"
           },
           "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-state=\"failed\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\">가져오지 못했습니다</span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show><span class=\"ui-vh\">출입문 번호 </span><span data-word>보기</span></button><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
+        },
+        {
+          "changed": {
+            "disabled": "true"
+          },
+          "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-state=\"masked\" data-disabled=\"true\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\"></span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show aria-disabled=\"true\"><span class=\"ui-vh\">출입문 번호 </span><span data-word>보기</span></button><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy aria-disabled=\"true\"><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><span class=\"ui-vh\" role=\"status\"></span></div>"
+        },
+        {
+          "changed": {
+            "below": "true"
+          },
+          "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-state=\"masked\" data-below=\"true\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\"></span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show><span class=\"ui-vh\">출입문 번호 </span><span data-word>보기</span></button><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><div class=\"ui-masked-value__below\">어제 바뀐 번호입니다</div><span class=\"ui-vh\" role=\"status\"></span></div>"
+        },
+        {
+          "changed": {
+            "error": "true"
+          },
+          "html": "<div class=\"ui-masked-value\" data-reveal=\"true\" data-state=\"masked\" data-error=\"true\" data-ui=\"masked-value\"><span class=\"ui-masked-value__name\">출입문 번호</span><span class=\"ui-masked-value__value\"><span class=\"ui-masked-value__dots\" aria-hidden=\"true\">••••••••••</span><span class=\"ui-masked-value__said ui-vh\">가려짐</span><span class=\"ui-masked-value__text\"></span><span class=\"ui-masked-value__left\" aria-hidden=\"true\"></span></span><span class=\"ui-masked-value__tools\"><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-show><span class=\"ui-vh\">출입문 번호 </span><span data-word>보기</span></button><button type=\"button\" class=\"ui-button\" data-variant=\"ghost\" data-size=\"s\" data-copy><span class=\"ui-vh\">출입문 번호 </span><span data-word>복사</span></button></span><p class=\"ui-masked-value__error\" role=\"alert\">지문을 확인하지 못했습니다. 다시 눌러 주세요.</p><span class=\"ui-vh\" role=\"status\"></span></div>"
         }
       ]
     },

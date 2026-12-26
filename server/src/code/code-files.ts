@@ -3,6 +3,7 @@ import path from 'node:path';
 import { setImmediate } from 'node:timers/promises';
 import { factOf, readAhead } from '../project/contents.ts';
 import { withoutPacked } from './packed.ts';
+import { loadParser } from './script.ts';
 
 export const PAGE = /\.html?$/i;
 export const SCRIPT = /\.[cm]?[jt]sx?$/i;
@@ -38,7 +39,7 @@ export async function readCode<T>(
     if (stat?.isFile() && stat.size > LARGEST_FILE) skipped.push(file);
     return stat?.isFile() && stat.size <= LARGEST_FILE;
   });
-  await readAhead(root, small);
+  await Promise.all([loadParser(), readAhead(root, small)]);
   let since = performance.now();
   for (const file of small) {
     const read = factOf(root, file, name, (bytes) => {

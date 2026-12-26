@@ -454,7 +454,7 @@
             "현황판 맨 위 숫자 칸",
             "숫자 요약 상자"
           ],
-          "use": "한 화면의 핵심 수치를 크게 보일 때. 여럿을 나란히 둘 때는 숫자 줄(stat-row)에 담는다. 테두리 없는 모양(frame=none)은 숫자 줄의 띠 안이나 이미 테두리가 있는 칸 안에서 쓴다.",
+          "use": "한 화면의 핵심 수치를 크게 보일 때. 여럿을 나란히 둘 때는 숫자 줄(stat-row)에 담는다. 테두리 없는 모양(frame=none)은 숫자 줄의 띠 안이나 이미 테두리가 있는 칸 안에서 쓴다. 직접 쓴 페이지는 이름, 숫자, 변화, 기준의 차례로 적는다: 숫자와 단위는 ui-stat-tile__value 안에, 이름 앞 기호는 ui-stat-tile__label 안의 글 앞에 둔다. 띠에서는 글 뒤에 적은 기호도 이름 앞에 놓인다.",
           "diff": {
             "card": "그림 대신 숫자가 주인",
             "gauge": "한도 없이 수와 변화",
@@ -485,6 +485,10 @@
               "Frame": [
                 "Box",
                 "None"
+              ],
+              "Icon": [
+                "False",
+                "True"
               ]
             }
           },
@@ -513,6 +517,10 @@
               "data-frame": [
                 "box",
                 "none"
+              ],
+              "data-icon": [
+                "false",
+                "true"
               ]
             }
           },
@@ -521,10 +529,12 @@
             "tone": "neutral",
             "size": "m",
             "state": "default",
-            "frame": "box"
+            "frame": "box",
+            "icon": "false"
           },
           "parts": {
             "이름": "label",
+            "기호": "icon",
             "숫자": "figure",
             "단위": "unit",
             "변화": "delta",
@@ -535,6 +545,7 @@
             "children": "figure",
             "props": [
               "label",
+              "icon",
               "unit",
               "delta",
               "since",
@@ -3040,6 +3051,7 @@
             "space/3",
             "radius/s",
             "radius/pill",
+            "line/hair",
             "motion/fast"
           ]
         },
@@ -4729,6 +4741,7 @@
             "radius/s",
             "radius/pill",
             "line/hair",
+            "line/strong",
             "motion/fast"
           ]
         },
@@ -5297,13 +5310,15 @@
           "tokens": [
             "color/surface",
             "color/hover",
+            "color/ink",
             "color/ink-2",
             "color/ink-3",
             "color/cta",
             "color/on-cta",
             "color/danger",
             "type/small",
-            "radius/pill"
+            "radius/pill",
+            "line/hair"
           ]
         },
         {
@@ -5443,7 +5458,7 @@
             "팝업 창",
             "닫아야 넘어가는 창"
           ],
-          "use": "뒤 화면을 막고 한 가지 일에 붙잡아 둘 때. 큰 것(l)은 바뀐 내용을 담는다.",
+          "use": "뒤 화면을 막고 한 가지 일에 붙잡아 둘 때. 큰 것(l)은 바뀐 내용을 담는다. 휴대폰을 눕혀 글을 쓰면 자리가 모자라 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다.",
           "diff": {
             "popover": "뒤 화면을 막는다",
             "alert-dialog": "안에서 일을 한다 (입력, 고르기)"
@@ -5627,6 +5642,7 @@
           },
           "tokens": [
             "color/press",
+            "color/ink",
             "color/ink-3",
             "type/title",
             "type/body",
@@ -5856,7 +5872,8 @@
             "color/skeleton",
             "color/skeleton-sweep",
             "radius/s",
-            "radius/pill"
+            "radius/pill",
+            "line/hair"
           ]
         },
         {
@@ -5928,6 +5945,7 @@
             "type/label",
             "space/2",
             "radius/pill",
+            "line/hair",
             "motion/slow",
             "motion/ease"
           ]
@@ -6501,6 +6519,7 @@
           },
           "parts": {},
           "tokens": [
+            "color/ink",
             "color/ink-3",
             "space/1",
             "radius/pill",
@@ -6832,6 +6851,7 @@
             "막대": "bar"
           },
           "tokens": [
+            "color/ink",
             "color/line",
             "color/cta",
             "motion/fast"
@@ -8233,6 +8253,7 @@
             "children": "title"
           },
           "tokens": [
+            "color/ink",
             "color/ink-3",
             "color/cta",
             "color/ok",
@@ -8240,6 +8261,7 @@
             "type/small",
             "space/2",
             "radius/pill",
+            "line/hair",
             "motion/slow",
             "motion/ease"
           ]
@@ -8760,7 +8782,7 @@
             "화면 옆을 덮는 서랍",
             "뒤가 어두워지는 옆 판"
           ],
-          "use": "메뉴나 필터를 옆에 숨겼다가 꺼낼 때.",
+          "use": "메뉴나 필터를 옆에 숨겼다가 꺼낼 때. 휴대폰을 눕혀 글을 쓰면 자리가 모자라 머리가 밀려 올라가고, 발에 버튼이 둘보다 적으면 닫기가 있는 머리가 남는다.",
           "diff": {
             "bottom-sheet": "아래가 아니라 옆에서 나온다",
             "mobile-menu": "화면 한쪽만 덮는다",
@@ -11252,6 +11274,7 @@
             "space/1",
             "space/2",
             "radius/pill",
+            "line/hair",
             "motion/fast",
             "motion/slow",
             "motion/ease"
@@ -11545,6 +11568,7 @@
             "space/4",
             "radius/s",
             "radius/pill",
+            "line/hair",
             "motion/fast"
           ]
         },
@@ -15829,6 +15853,7 @@
             "설명": "callout"
           },
           "tokens": [
+            "color/ink",
             "color/ink-3",
             "color/accent",
             "color/accent-muted",
@@ -16634,11 +16659,27 @@
                 "True",
                 "False"
               ],
+              "Copyable": [
+                "True",
+                "False"
+              ],
               "State": [
                 "Masked",
                 "Waiting",
                 "Shown",
                 "Failed"
+              ],
+              "Disabled": [
+                "False",
+                "True"
+              ],
+              "Below": [
+                "False",
+                "True"
+              ],
+              "Error": [
+                "False",
+                "True"
               ]
             }
           },
@@ -16649,17 +16690,37 @@
                 "true",
                 "false"
               ],
+              "data-copyable": [
+                "true",
+                "false"
+              ],
               "data-state": [
                 "masked",
                 "waiting",
                 "shown",
                 "failed"
+              ],
+              "data-disabled": [
+                "false",
+                "true"
+              ],
+              "data-below": [
+                "false",
+                "true"
+              ],
+              "data-error": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
             "reveal": "true",
-            "state": "masked"
+            "copyable": "true",
+            "state": "masked",
+            "disabled": "false",
+            "below": "false",
+            "error": "false"
           },
           "parts": {
             "이름": "name",
@@ -16668,6 +16729,8 @@
             "보이는 값": "text",
             "남은 초": "left",
             "버튼": "tools",
+            "줄 아래": "below",
+            "까닭": "error",
             "묶음": "group"
           },
           "slots": {},
@@ -16677,13 +16740,16 @@
             "color/ink",
             "color/ink-2",
             "color/ink-3",
+            "color/danger",
             "type/body",
+            "type/label",
             "type/small",
             "font/mono",
             "space/1",
             "space/2",
             "space/3",
             "space/4",
+            "size/control-s",
             "radius/m"
           ]
         }

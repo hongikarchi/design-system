@@ -1,10 +1,8 @@
 import { expect, test } from 'vitest';
-import { readCodeParts } from '../src/code/code-parts.ts';
-import { detectLayout } from '../src/project/layout.ts';
-import { makeProject, WEB, type Files } from './fixture.ts';
+import { linked, WEB, write, type Files } from './fixture.ts';
 
 const partsOf = async (files: Files) => {
-  const { parts, skipped } = await readCodeParts(detectLayout(makeProject(files)));
+  const { parts, skipped } = await linked(files).read('list_code_parts');
   return {
     used: Object.fromEntries(parts.map((p) => [`${p.file} ${p.name}`, p.used_by])),
     skipped,
@@ -54,6 +52,21 @@ test('the files that use each: by name, through files that pass it on, and lazil
     'a.tsx A': ['c.ts'],
     'ui/card.tsx Card': ['a.tsx', 'b.tsx', 'd.test.tsx'],
     'ui/card.tsx Row': ['d.test.tsx'],
+  });
+});
+
+test('a project of which no code can be read names every file and still answers', async () => {
+  const files = Object.fromEntries(
+    ['a.tsx', 'b.js', 'c.ts'].map((file) => [file, "}{ export const = <b style='color: #111'"]),
+  );
+  const { root, read } = linked(files);
+  const skipped = Object.keys(files);
+  expect(await read('list_code_parts')).toEqual({ parts: [], skipped });
+  expect(await read('list_code_values')).toEqual({ values: [], skipped });
+  write(root, { 'a.tsx': 'export const A = () => <p />;' });
+  expect(await read('list_code_parts')).toMatchObject({
+    parts: [{ name: 'A' }],
+    skipped: skipped.slice(1),
   });
 });
 

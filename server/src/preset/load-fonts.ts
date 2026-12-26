@@ -1,6 +1,7 @@
+import { contentOf, readAhead } from '../project/contents.ts';
 import { withoutComments } from '../project/css.ts';
 import { applyEdits } from '../project/edit-css.ts';
-import { isUnder, READ, readBytes, readJson, readText, textOf } from '../project/files.ts';
+import { isUnder, READ, readJson, readText, textOf } from '../project/files.ts';
 import { projectFiles } from '../project/git.ts';
 import { WEB_PLACES } from '../project/layout.ts';
 import type { Change } from '../write/writes.ts';
@@ -20,13 +21,15 @@ export function usesVite(root: string): boolean {
 /** Whether a file, a stylesheet's comments left out, names the served address. */
 export function names(root: string, file: string, served: string): boolean {
   if (!READ.test(file)) return false;
-  const text = textOf(readBytes(root, file) ?? Buffer.alloc(0)) ?? '';
+  const text = textOf(contentOf(root, file) ?? Buffer.alloc(0)) ?? '';
   return (file.endsWith('.css') ? withoutComments(text) : text).includes(served.slice(1));
 }
 
 /** Whether a page, a script or a stylesheet of the project names the served file. */
 export async function isLoaded(root: string, served: string): Promise<boolean> {
-  return (await projectFiles(root)).some((file) => names(root, file, served));
+  const files = (await projectFiles(root)).filter((file) => READ.test(file));
+  await readAhead(root, files);
+  return files.some((file) => names(root, file, served));
 }
 
 /** A stylesheet with an import added before everything but its opening comments: after a rule it would not count. */
@@ -111,16 +114,18 @@ export async function loadedTwice(
   { files, layout }: OpenPreset,
   changes: Map<string, Change>,
 ): Promise<string[]> {
+  const present = (await projectFiles(root)).filter((file) => READ.test(file));
+  await readAhead(root, present);
   const after = (file: string): string => {
     const change = changes.get(file);
-    const bytes = change ? change.after : readBytes(root, file);
+    const bytes = change ? change.after : contentOf(root, file);
     return (typeof bytes === 'string' ? bytes : bytes && textOf(bytes)) ?? '';
   };
   const sheet = files.find(({ kind, to }) => kind === 'fonts' && to.endsWith('.css') && after(to));
   if (!sheet) return [];
   const served = sheet.to.replace(/^public/, '');
   const families = [...new Set(familiesIn(readText(layout.root, sheet.from) ?? '').map(plainName))];
-  const loaders = [...new Set([...(await projectFiles(root)), ...changes.keys()])]
+  const loaders = [...new Set([...present, ...changes.keys()])]
     .filter((file) => READ.test(file) && !isUnder(file, WEB_PLACES.fonts))
     .flatMap((file) =>
       loadersIn(file, after(file), served, families).map((one) => ({ ...one, file })),

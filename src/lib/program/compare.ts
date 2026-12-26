@@ -38,8 +38,9 @@ interface Doc {
   } | null;
 }
 
-/** Every element under the body, in order. */
-export function snapshotOf(doc: Doc): Shot[] {
+/** Every element under the body, in order. `root` is the address the project's files were opened at: a style names a
+    picture by its whole address, which is another one before and after the write also when the picture is the same. */
+export function snapshotOf(doc: Doc, root = ''): Shot[] {
   const shots: Shot[] = [];
   const walk = (el: El, path: string): void => {
     const style = doc.defaultView!.getComputedStyle(el);
@@ -47,7 +48,7 @@ export function snapshotOf(doc: Doc): Shot[] {
     for (let i = 0; i < style.length; i += 1) {
       const name = style.item(i);
       // a custom property is the means, not the look: what it comes to shows in the others
-      if (!name.startsWith('--')) kept[name] = style.getPropertyValue(name);
+      if (!name.startsWith('--')) kept[name] = style.getPropertyValue(name).replaceAll(root, '');
     }
     const r = el.getBoundingClientRect();
     const own = [...el.childNodes]

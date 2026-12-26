@@ -1,10 +1,10 @@
-import { expect, test } from 'vitest';
+import { beforeAll, expect, test } from 'vitest';
 import type { CodeValue } from '../../contracts/operations.ts';
-import { literalsIn, readCodeValues } from '../src/code/code-values.ts';
-import { operations } from '../src/operations/index.ts';
-import { runOperation } from '../src/operations/registry.ts';
-import { detectLayout } from '../src/project/layout.ts';
-import { makeProgram, makeProject, WEB, write } from './fixture.ts';
+import { literalsIn } from '../src/code/code-values.ts';
+import { loadParser } from '../src/code/script.ts';
+import { linked, WEB, write } from './fixture.ts';
+
+beforeAll(loadParser);
 
 const sure = (file: string, text: string) =>
   literalsIn(file, text).literals.filter((one) => !one.loose && !one.variable);
@@ -202,7 +202,7 @@ const byValue = (values: CodeValue[]) =>
   Object.fromEntries(values.map((one) => [`${one.kind} ${one.value}`, one.where]));
 
 test('list_code_values: every use, the most used first, by its most used writing', async () => {
-  const root = makeProject({
+  const { root, read } = linked({
     'a.css': '.a { color: #FFF; background: #ffffff }\n.b { color: #ffffff; font-size: 16px }\n',
     'b/page.HTML': Buffer.from([
       ...Buffer.from('<p title="'),
@@ -216,7 +216,7 @@ test('list_code_values: every use, the most used first, by its most used writing
     'broken.js': 'const style = {{',
   });
   write(root, { 'new.css': 'a { color: #789 }' });
-  const { values, skipped } = await readCodeValues(detectLayout(root));
+  const { values, skipped } = await read('list_code_values');
   expect(values.map((one) => one.value)).toEqual(['#ffffff', 'red', '16px', '16px']);
   expect(byValue(values)).toEqual({
     'color #ffffff': ['a.css:1', 'a.css:1', 'a.css:2'],
@@ -228,31 +228,24 @@ test('list_code_values: every use, the most used first, by its most used writing
 });
 
 test('the value files and their mirror are left out, the parts are not', async () => {
-  const root = makeProject({
+  const { root, read } = linked({
     ...WEB,
     'src/tokens/tokens.ts': `export const tokens = { type: { body: { fontSize: 16 } } };`,
     'src/components/card/Card.css': '.card { padding: 3px }',
   });
-  const { values } = await readCodeValues(detectLayout(root));
+  const { values } = await read('list_code_values');
   expect(byValue(values)).toEqual({ 'space 3px': ['src/components/card/Card.css:1'] });
 });
 
 test('both operations answer for a project without a design system', async () => {
-  const { program } = makeProgram();
-  const { id } = program.projects.add('old', makeProject({ 'a.css': 'a { color: red }' }));
-  const run = (name: string) =>
-    runOperation(
-      operations.find((one) => one.name === name)!,
-      { program, source: 'agent' },
-      { project: id },
-    );
-  expect(await run('list_code_values')).toEqual({
+  const { read } = linked({ 'a.css': 'a { color: red }' });
+  expect(await read('list_code_values')).toEqual({
     values: [
       { kind: 'color', value: 'red', where: ['a.css:1'], use: { text: 1 }, name: '--color-accent' },
     ],
     skipped: [],
   });
-  expect(await run('list_code_parts')).toEqual({ parts: [], skipped: [] });
+  expect(await read('list_code_parts')).toEqual({ parts: [], skipped: [] });
 });
 
 test('outside the styles: what a script draws with, its named colours, the SVG and the sheets it writes', () => {
@@ -296,12 +289,12 @@ test('a type size in a drawing with units of its own is no size in pixels', () =
 });
 
 test('list_code_values: what only scripts have is marked, and a variable type is set in gives its size', async () => {
-  const root = makeProject({
+  const { root, read } = linked({
     'a.css': `:root { --fs-a: 13px; --fs-b: var(--fs-c); --fs-c: 1.2rem; --gap: 7px; --font: 600 17px/20px x }
 .a { font-size: var(--fs-a); font: 700 var(--fs-b)/var(--gap) x; color: #111 } .b { font: var(--font) }`,
     'b.js': `const ink = '#111', line = '#222222', more = ['#222222'];`,
   });
-  const { values } = await readCodeValues(detectLayout(root));
+  const { values } = await read('list_code_values');
   expect(values.map(bare)).toEqual([
     { kind: 'color', value: '#111', where: ['a.css:2', 'b.js:1'] },
     { kind: 'color', value: '#222222', where: ['b.js:1', 'b.js:1'], in_script: true },
@@ -313,12 +306,12 @@ test('list_code_values: what only scripts have is marked, and a variable type is
 
 test('a built file adds only what no other file has', async () => {
   const bundle = `(() => {\n  // src/a.js\n  // src/b.js\n  // node_modules/c/c.js\n  x.style.color = '#111'; x.style.color = '#222';\n})();`;
-  const root = makeProject({
+  const { root, read } = linked({
     'src/a.js': `x.style.color = '#111';`,
     'public/all.js': bundle,
     'public/a.min.css': 'a{color:#111;margin:3px}',
   });
-  expect(byValue((await readCodeValues(detectLayout(root))).values)).toEqual({
+  expect(byValue((await read('list_code_values')).values)).toEqual({
     'color #111': ['src/a.js:1'],
     'color #222': ['public/all.js:5'],
     'space 3px': ['public/a.min.css:1'],

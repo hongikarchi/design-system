@@ -16,7 +16,7 @@ function release(root: string, files: Files, gone: string[] = []): string {
 }
 const has = (root: string, file: string): boolean => fs.existsSync(path.join(root, file));
 const told = (notes: Note[]) => Object.fromEntries(notes.map(({ code, list }) => [code, list]));
-const UPDATE = { preset: 'small' };
+const UPDATE = { preset: 'office' };
 const VALUES = 'src/tokens/ui/values.css';
 const next = (changes: [string, string][]): string =>
   changes.reduce((text, [from, to]) => {
@@ -96,7 +96,7 @@ test('a mapped selection follows only the files it takes and their actual depend
     [bundle]: 'updated',
     [VALUES]: next([['#121212', '#010101']]),
   });
-  expect((await ask('get_project')).preset).toMatchObject({ id: 'small', update: true });
+  expect((await ask('get_project')).preset).toMatchObject({ id: 'office', update: true });
   const { written, notes, kept } = await commit('update_design_system', UPDATE);
   expect(written.sort()).toEqual([sheet, base, icon, bundle, VALUES, 'design-system.json'].sort());
   expect(told(notes).needed_files).toEqual([`${base} (${sheet})`, `${icon} (${base})`]);
@@ -129,7 +129,7 @@ test('a whole folder still receives a new file even when no other content change
 test('every file the project left as it was moves to the new version together', async () => {
   const { root, presetRoot, version, read: ask, commit } = await whole();
   expect(await ask('get_project')).toMatchObject({
-    preset: { id: 'small', version, update: false },
+    preset: { id: 'office', version, update: false },
   });
   const now = release(presetRoot, {
     [VALUES]: next([
@@ -141,7 +141,7 @@ test('every file the project left as it was moves to the new version together', 
     'src/components/button/Button.tsx': `import '../../lib/ui/ui.css';\nexport const Button = () => null;\n`,
   });
   expect(await ask('get_project')).toMatchObject({
-    preset: { id: 'small', version, update: true },
+    preset: { id: 'office', version, update: true },
   });
   const { written, notes, kept } = await commit('update_design_system', UPDATE);
   expect(written.sort()).toEqual([
@@ -156,7 +156,7 @@ test('every file the project left as it was moves to the new version together', 
   for (const file of [VALUES, 'src/lib/ui/ui.css', 'src/components/button/Button.tsx'])
     expect(read(root, file)).toBe(read(presetRoot, file));
   const record = JSON.parse(read(root, 'design-system.json'));
-  expect(record.source).toEqual({ commit: now, preset: 'small' });
+  expect(record.source).toEqual({ commit: now, preset: 'office' });
   expect(Object.values<object>(record.files).some((file) => 'commit' in file)).toBe(false);
   expect(await ask('get_project')).toMatchObject({ preset: { version: now, update: false } });
   expect((await commit('update_design_system', UPDATE)).written).toEqual([]);
@@ -397,6 +397,21 @@ test('a project that took single parts gets the new values too, but for those it
   const mirror = read(root, 'src/tokens/tokens.ts');
   expect(mirror).toContain(`ink: '#0a0a0a'`);
   expect(mirror).toContain('new: 4');
+});
+
+test('a value is told that changes under a condition, or has no place in the mirror', async () => {
+  const { root, presetRoot, commit } = setUp();
+  await commit('create_design_system', {});
+  await commit('create_part', { ...UPDATE, part: 'button' });
+  write(root, { 'src/tokens/tokens.ts': `export const tokens = { space: 1 };\n` });
+  const sheet = 'src/lib/ui/ui.css';
+  const conditional = `:root {\n  --space-new: 4px;\n  --line-new: 1px;\n}\n@media print {\n  :root {\n    --line-new: 2px;\n  }\n}\n`;
+  release(presetRoot, {
+    'src/tokens/ui/dark.css': conditional,
+    [sheet]: `${PRESET[sheet] as string}.x { margin: var(--space-new) var(--line-new); }\n`,
+  });
+  const { notes } = await commit('update_design_system', UPDATE);
+  expect(told(notes)).toMatchObject({ not_brought: ['--line-new'], css_only: ['--space-new'] });
 });
 
 test('an update writes all or nothing, and one broken off in the middle is finished by the next', async () => {

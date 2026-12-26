@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod';
 import type { Preset } from '../../../contracts/operations.ts';
 import { planEmpty, planPart, planWhole } from '../preset/plans.ts';
 import { planUpdate } from '../preset/update.ts';

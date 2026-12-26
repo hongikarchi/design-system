@@ -125,11 +125,13 @@ const box = (p: Props, { head = true, rows = 3, lines = 'two' } = {}) => {
 };
 
 /* a stat tile: one figure with its name and when it was counted; the change, when shown, carries
-   its sign (an arrow, or a dash when flat), and colour only when the caller says the direction is good or bad */
+   its sign (an arrow, or a dash when flat), and colour only when the caller says the direction is good or bad.
+   An icon before the name stands in the name's own element; the root says that there is one, for pictures (no rule
+   reads it) */
 const deltaSigns: Record<string, string> = { up: 'arrow-up', down: 'arrow-down', flat: 'minus' };
 const deltaWords: Record<string, string> = { up: '+12', down: '−12', flat: '0' };
 const statTile = (
-  p: Props,
+  { icon: sign, ...p }: Props,
   {
     label = '진행 중인 일',
     figure = '128',
@@ -139,13 +141,21 @@ const statTile = (
     time = '12.14 기준',
   } = {},
 ) => {
-  const v = { delta: 'up', tone: 'neutral', size: 'm', state: 'default', frame: 'box', ...p };
+  const v = {
+    delta: 'up',
+    tone: 'neutral',
+    size: 'm',
+    state: 'default',
+    frame: 'box',
+    ...p,
+    icon: sign === 'true' ? 'true' : undefined,
+  };
   const empty = v.state === 'empty';
   const delta =
     v.delta !== 'none' && !empty
       ? `<span class="ui-stat-tile__delta">${icon(deltaSigns[v.delta]!)}<b class="ui-tabular">${by || deltaWords[v.delta]}</b> <span class="ui-stat-tile__since">${since}</span></span>`
       : '';
-  return `<div ${attrs('stat-tile', v)}><span class="ui-stat-tile__label">${label}</span><span class="ui-stat-tile__value"><b class="ui-stat-tile__figure">${empty ? '–' : figure}</b>${empty ? '' : `<span class="ui-stat-tile__unit">${unit}</span>`}</span>${delta}<span class="ui-stat-tile__time">${empty ? '아직 센 값 없음' : time}</span></div>`;
+  return `<div ${attrs('stat-tile', v)}><span class="ui-stat-tile__label">${sign === 'true' ? icon(statusSigns.doing!) : ''}${label}</span><span class="ui-stat-tile__value"><b class="ui-stat-tile__figure">${empty ? '–' : figure}</b>${empty ? '' : `<span class="ui-stat-tile__unit">${unit}</span>`}</span>${delta}<span class="ui-stat-tile__time">${empty ? '아직 센 값 없음' : time}</span></div>`;
 };
 
 /* a stat row: stat tiles on one grid. Separate tiles (the figures at the head of a screen), or one outlined strip
@@ -519,7 +529,7 @@ export const basics: Topic = {
         '현황판 맨 위 숫자 칸',
         '숫자 요약 상자',
       ],
-      use: '한 화면의 핵심 수치를 크게 보일 때. 여럿을 나란히 둘 때는 숫자 줄(stat-row)에 담는다. 테두리 없는 모양(frame=none)은 숫자 줄의 띠 안이나 이미 테두리가 있는 칸 안에서 쓴다.',
+      use: '한 화면의 핵심 수치를 크게 보일 때. 여럿을 나란히 둘 때는 숫자 줄(stat-row)에 담는다. 테두리 없는 모양(frame=none)은 숫자 줄의 띠 안이나 이미 테두리가 있는 칸 안에서 쓴다. 직접 쓴 페이지는 이름, 숫자, 변화, 기준의 차례로 적는다: 숫자와 단위는 ui-stat-tile__value 안에, 이름 앞 기호는 ui-stat-tile__label 안의 글 앞에 둔다. 띠에서는 글 뒤에 적은 기호도 이름 앞에 놓인다.',
       diff: {
         card: '그림 대신 숫자가 주인',
         gauge: '한도 없이 수와 변화',
@@ -531,6 +541,7 @@ export const basics: Topic = {
         size: ['m', 's'],
         state: ['default', 'empty'],
         frame: ['box', 'none'],
+        icon: ['false', 'true'],
       },
       labels: {
         delta: '변화',
@@ -543,16 +554,18 @@ export const basics: Topic = {
         frame: '테두리',
         box: '상자',
         'frame.none': '없음',
+        icon: '이름 앞 기호',
       },
       parts: {
         이름: 'label',
+        기호: 'icon',
         숫자: 'figure',
         단위: 'unit',
         변화: 'delta',
         '비교 대상': 'since',
         기준: 'time',
       },
-      slots: { children: 'figure', props: ['label', 'unit', 'delta', 'since', 'time'] },
+      slots: { children: 'figure', props: ['label', 'icon', 'unit', 'delta', 'since', 'time'] },
       tokens: [
         'color/surface',
         'color/ink',

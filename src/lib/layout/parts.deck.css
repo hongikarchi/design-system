@@ -36,9 +36,18 @@ button.layout-tabs__item {
     border-color: Highlight;
     color: color-mix(in srgb, HighlightText, HighlightText);
   }
-  :where(.layout-tabs__item[data-state='on'] :is(:not(:empty), img):not([class*='layout-'])) {
+  :where(
+    .layout-tabs__item[data-state='on'] :is(:not(:empty), img):not([class*='layout-'], svg *)
+  ) {
     forced-color-adjust: auto !important;
     background-color: Canvas !important;
+  }
+  :where(.layout-tabs__item[data-state='on'] svg:not([class*='layout-'])) {
+    forced-color-adjust: none !important; /* a drawing keeps its own colours (ui.css) */
+    color: CanvasText !important;
+  }
+  .layout-tabs__item[data-state='on'] .ui-icon {
+    color: CanvasText !important; /* as in a card (parts.css) */
   }
 }
 /* tabs as boxes of three lines with a sign between them [B] #mxAx: a name, what it is, what it holds; the ones not in
