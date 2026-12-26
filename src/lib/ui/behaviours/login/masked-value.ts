@@ -1,6 +1,8 @@
 /* masked-value.ts: on the row: 보기 asks the page for the value and shows it for some seconds, 복사 asks for it and puts it
    on the clipboard. The value is only ever the text of one element, and only while it is shown: it is kept in no
-   variable that outlives the press, in no attribute, and never in a field made for copying (so copy.ts is not used). */
+   variable that outlives the press, in no attribute, and never in a field made for copying (so copy.ts is not used).
+   Where the page decides when a value is seen (after a fingerprint, two rows at once), wireMaskedValueByPage: there a
+   button only tells the page that it was pressed. */
 import { $, on, type El } from '../../dom';
 
 export interface MaskedValueOptions {
@@ -9,6 +11,19 @@ export interface MaskedValueOptions {
   ask: (why: 'show' | 'copy') => string | null | Promise<string | null>;
   /** How long the value stays, in seconds. */
   seconds?: number;
+}
+
+/** What a row shows now, where the page decides. */
+export interface MaskedValueNow {
+  /** The value, while it is to be seen. Left out or null the row is masked, and the value is out of the page. */
+  value?: string | null;
+  /** The page is on its way to the value: the dots are faint and no button answers but 가리기. */
+  waiting?: boolean;
+  /** Why it could not be opened, written under the row until the next call. */
+  error?: string;
+  /** It cannot be opened or copied now: the buttons are faint and are not pressed. A value that is seen can still be
+      hidden. */
+  disabled?: boolean;
 }
 
 /** What ends the wiring a row has now. */
@@ -97,4 +112,58 @@ export function wireMaskedValue(el: El, { ask, seconds = 20 }: MaskedValueOption
   };
   wired.set(el, stop);
   return stop;
+}
+
+/** The page decides: a press on 보기, 가리기 or 복사 only calls `onPress`, and what is returned writes the row, all of it
+    at every call: `set({ value })` shows it, `set({})` masks it. Give two rows their values in one go to open both with
+    one press. A row that is wired again leaves the calls of the one before without effect, so an answer that comes late
+    is not written into another record's row. */
+export function wireMaskedValueByPage(
+  el: El,
+  { onPress }: { onPress?: (what: 'show' | 'hide' | 'copy') => void } = {},
+): (now: MaskedValueNow) => void {
+  wired.get(el)?.();
+  const show: El | null = $('[data-show]', el),
+    copy: El | null = $('[data-copy]', el),
+    text = $('.ui-masked-value__text', el),
+    status = $('[role="status"]', el),
+    name = $('.ui-masked-value__name', el).textContent,
+    ended = new AbortController(),
+    { signal } = ended;
+  const seen = () => el.dataset.state === 'shown';
+  const set = ({ value = null, waiting, error, disabled }: MaskedValueNow) => {
+    if (signal.aborted || !text.isConnected) return;
+    const was = seen(),
+      is = value !== null;
+    el.dataset.state = is ? 'shown' : waiting ? 'waiting' : 'masked';
+    text.textContent = value;
+    if (was !== is) status.textContent = `${name} 값이 ${is ? '보입니다' : '가려졌습니다'}`;
+    if (show) $('[data-word]', show).textContent = is ? '가리기' : '보기';
+    for (const b of [show, copy]) {
+      if (!b) continue;
+      const hides = is && b === show; // what is seen can always be hidden
+      b.toggleAttribute('disabled', !!disabled && !hides);
+      if (waiting && !hides) b.setAttribute('aria-busy', 'true');
+      else b.removeAttribute('aria-busy');
+    }
+    $('.ui-masked-value__error', el)?.remove();
+    if (!error) return;
+    const why = document.createElement('p');
+    why.className = 'ui-masked-value__error';
+    why.setAttribute('role', 'alert');
+    why.textContent = error;
+    status.before(why);
+  };
+  const wire = (b: El | null, what: () => 'show' | 'hide' | 'copy') => {
+    if (!b) return;
+    on(b, 'click', () => b.getAttribute('aria-busy') !== 'true' && onPress?.(what()), { signal });
+    on(b, 'keydown', (e) => e.repeat && e.key === 'Enter' && e.preventDefault(), { signal });
+  };
+  wire(show, () => (seen() ? 'hide' : 'show'));
+  wire(copy, () => 'copy');
+  wired.set(el, () => {
+    set({});
+    ended.abort();
+  });
+  return set;
 }

@@ -53,6 +53,7 @@ test.each([
   ['behaviours/login/biometric-prompt', 'wireBiometricPrompt', ['dom', 'icons']],
   ['behaviours/login/login-form', 'wireLoginForm', ['dom', 'icons', 'login-rules']],
   ['behaviours/login/masked-value', 'wireMaskedValue', ['dom']],
+  ['behaviours/login/masked-value', 'wireMaskedValueByPage', ['dom']],
   ['behaviours/login/otp-input', 'wireOtpInput', ['dom']],
   ['behaviours/login/password-field', 'wirePasswordField', ['dom', 'icons']],
   ['behaviours/login/password-strength', 'wirePasswordStrength', ['dom', 'login-rules']],

@@ -1,4 +1,11 @@
-import { useLayoutEffect, useRef, type HTMLAttributes, type ReactNode } from 'react';
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
 import '../../lib/ui/topics/login.css';
@@ -6,8 +13,12 @@ import { wireMaskedValue } from '../../lib/ui/behaviours/login/masked-value';
 import { cx, dataProps } from '../../lib/ui/react';
 
 /** 가려진 값 (Masked value): a value that is seen only when it is asked for: its name, ten dots, 보기 and 복사.
-    Registry: `masked-value` in src/lib/ui/topics/login.ts. The value is no prop and no state: the part asks for it at
-    every press, writes it into the page while it is shown, and takes it out again. */
+    Registry: `masked-value` in src/lib/ui/topics/login.ts. One of two decides when it is seen:
+    - the part, with `onAsk`: it asks for the value at every press, writes it into the page while it is shown, and takes
+      it out again after `seconds`. The value is no prop and no state;
+    - the page, without `onAsk`: the row shows `value` while the page gives one, and a press only calls `onPress`. For a
+      value that comes after a fingerprint, or two rows that one press opens. Keep the value no longer than it is seen:
+      what the page holds is the page's to forget. */
 export interface MaskedValueProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onCopy'> {
   /** What the value is (출입문 번호). It does not say whose: where one row goes from record to record, give `record`. */
   name: string;
@@ -16,12 +27,28 @@ export interface MaskedValueProps extends Omit<HTMLAttributes<HTMLDivElement>, '
       another record's, as in a panel beside a list; not where every record has a row, or a `key`, of its own. */
   record?: string | number;
   /** Gives the value, to show it or to copy it. Null leaves it masked; a refused promise says that it could not be
-      had. */
-  onAsk: (why: 'show' | 'copy') => string | null | Promise<string | null>;
-  /** How long the value stays, in seconds. */
+      had. Left out, the page decides (`value`, `onPress`). */
+  onAsk?: (why: 'show' | 'copy') => string | null | Promise<string | null>;
+  /** With `onAsk`: how long the value stays, in seconds. */
   seconds?: number;
-  /** `false`: it can be copied, never seen. */
+  /** Without `onAsk`: the value, while it is to be seen; null or left out, the row is masked and the value is out of the
+      page. A screen reader is told when it comes and when it goes. */
+  value?: string | null;
+  /** Without `onAsk`: the page is on its way to the value: the dots are faint and no button answers but
+      가리기. */
+  waiting?: boolean;
+  /** Without `onAsk`: called when 보기, 가리기 or 복사 is pressed. The part does nothing more: the page gives the
+      `value`, takes it away, or copies it. */
+  onPress?: (what: 'show' | 'hide' | 'copy') => void;
+  /** `false`: no 보기, for a value that is copied and never seen, or that another row's 보기 opens along. */
   reveal?: 'true' | 'false';
+  /** `false`: no 복사. */
+  copyable?: 'true' | 'false';
+  /** It cannot be opened or copied now: the buttons are faint and are not pressed. A value that the page shows can still
+      be hidden. */
+  disabled?: boolean;
+  /** Why it could not be opened, under the row; read out when it comes. */
+  error?: ReactNode;
   /** What stands after the two buttons: a DropdownMenu with a Kebab. */
   children?: ReactNode;
 }
@@ -31,29 +58,56 @@ export function MaskedValue({
   record,
   onAsk,
   seconds = 20,
+  value,
+  waiting = false,
+  onPress,
   reveal = 'true',
+  copyable = 'true',
+  disabled = false,
+  error,
   children,
   className,
   ...rest
 }: MaskedValueProps) {
   const root = useRef<HTMLDivElement>(null);
   const ask = useRef(onAsk);
+  const byPage = !onAsk;
+  const open = byPage && value != null;
+  const busy = byPage && waiting;
+  const wrong = error != null && error !== '' && error !== false;
+  const [told, setTold] = useState({ open, words: '' });
+  if (told.open !== open)
+    setTold({ open, words: `${name} 값이 ${open ? '보입니다' : '가려졌습니다'}` });
   useLayoutEffect(() => {
     ask.current = onAsk;
   });
-  // the behaviour writes the state, the words of the buttons and the value itself, so React holds none of them; it
-  // starts anew, masked, when the row becomes another value's: before that is drawn, so the old value is never seen
-  // under the new name
+  // with onAsk the behaviour writes the state, the words of the buttons and the value itself, so React holds none of
+  // them; it starts anew, masked, when the row becomes another value's: before that is drawn, so the old value is never
+  // seen under the new name
   useLayoutEffect(
-    () => wireMaskedValue(root.current!, { ask: (why) => ask.current(why), seconds }),
-    [record, name, seconds, reveal],
+    () =>
+      byPage
+        ? undefined
+        : wireMaskedValue(root.current!, { ask: (why) => ask.current!(why), seconds }),
+    [byPage, record, name, seconds, reveal, copyable],
   );
-  const button = (hook: 'data-show' | 'data-copy', word: string) => (
+  const button = (
+    hook: 'data-show' | 'data-copy',
+    word: string,
+    what: 'show' | 'hide' | 'copy',
+  ) => (
     <button
       type="button"
       className="ui-button"
       {...dataProps({ variant: 'ghost', size: 's' })}
       {...{ [hook]: '' }}
+      disabled={disabled && what !== 'hide'}
+      {...(byPage && {
+        'aria-busy': (busy && what !== 'hide') || undefined,
+        onClick: () => (!busy || what === 'hide') && onPress?.(what),
+        // Enter held presses a button again and again, and each press may ask for a fingerprint: only the first counts
+        onKeyDown: (e: KeyboardEvent) => e.repeat && e.key === 'Enter' && e.preventDefault(),
+      })}
     >
       <span className="ui-vh">{`${name} `}</span>
       <span data-word="">{word}</span>
@@ -63,7 +117,13 @@ export function MaskedValue({
     <div
       ref={root}
       className={cx('ui-masked-value', className)}
-      {...dataProps({ reveal, state: 'masked' })}
+      {...dataProps({
+        reveal,
+        copyable: copyable === 'false' ? copyable : undefined,
+        state: open ? 'shown' : busy ? 'waiting' : 'masked',
+        disabled: disabled ? 'true' : undefined,
+        error: wrong ? 'true' : undefined,
+      })}
       {...rest}
     >
       <span className="ui-masked-value__name">{name}</span>
@@ -72,15 +132,22 @@ export function MaskedValue({
           ••••••••••
         </span>
         <span className="ui-masked-value__said ui-vh">가려짐</span>
-        <span className="ui-masked-value__text" />
+        <span className="ui-masked-value__text">{open ? value : null}</span>
         <span className="ui-masked-value__left" aria-hidden="true" />
       </span>
       <span className="ui-masked-value__tools">
-        {reveal === 'true' && button('data-show', '보기')}
-        {button('data-copy', '복사')}
+        {reveal === 'true' && button('data-show', open ? '가리기' : '보기', open ? 'hide' : 'show')}
+        {copyable === 'true' && button('data-copy', '복사', 'copy')}
         {children}
       </span>
-      <span className="ui-vh" role="status" />
+      {wrong && (
+        <p className="ui-masked-value__error" role="alert">
+          {error}
+        </p>
+      )}
+      <span className="ui-vh" role="status">
+        {byPage ? told.words : null}
+      </span>
     </div>
   );
 }

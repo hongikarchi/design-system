@@ -20892,9 +20892,14 @@
       <div class="ui-biometric-prompt__foot"><button type="button" class="ui-button" data-variant="secondary"${static_ ? "" : " data-close"}>취소</button><button type="button" class="ui-button" data-variant="secondary"${static_ ? "" : " data-close data-say=\"비밀번호 입력으로 바꿉니다\""}>비밀번호 사용</button></div>`;
 	};
 	var masked = (p, name = "출입문 번호") => {
-		const shown = p.state === "shown";
-		const button = (hook, word) => `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-${hook}><span class="ui-vh">${name} </span><span data-word>${word}</span></button>`;
-		return `<div ${attrs$9("masked-value", p)} data-ui="masked-value"><span class="ui-masked-value__name">${name}</span><span class="ui-masked-value__value"><span class="ui-masked-value__dots" aria-hidden="true">••••••••••</span><span class="ui-masked-value__said ui-vh">가려짐</span><span class="ui-masked-value__text">${shown ? "0427" : p.state === "failed" ? "가져오지 못했습니다" : ""}</span><span class="ui-masked-value__left" aria-hidden="true">${shown ? "18초 남음" : ""}</span></span><span class="ui-masked-value__tools">${p.reveal === "true" ? button("show", shown ? "가리기" : "보기") : ""}${button("copy", "복사")}</span><span class="ui-vh" role="status"></span></div>`;
+		const shown = p.state === "shown", drawn = {
+			...p,
+			copyable: p.copyable === "false" ? "false" : void 0,
+			disabled: p.disabled === "true" ? "true" : void 0,
+			error: p.error === "true" ? "true" : void 0
+		};
+		const button = (hook, word) => `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-${hook}${p.disabled === "true" ? " disabled" : ""}><span class="ui-vh">${name} </span><span data-word>${word}</span></button>`;
+		return `<div ${attrs$9("masked-value", drawn)} data-ui="masked-value"><span class="ui-masked-value__name">${name}</span><span class="ui-masked-value__value"><span class="ui-masked-value__dots" aria-hidden="true">••••••••••</span><span class="ui-masked-value__said ui-vh">가려짐</span><span class="ui-masked-value__text">${shown ? "0427" : p.state === "failed" ? "가져오지 못했습니다" : ""}</span><span class="ui-masked-value__left" aria-hidden="true">${shown ? "18초 남음" : ""}</span></span><span class="ui-masked-value__tools">${p.reveal === "true" ? button("show", shown ? "가리기" : "보기") : ""}${p.copyable === "false" ? "" : button("copy", "복사")}</span>${p.error === "true" ? "<p class=\"ui-masked-value__error\" role=\"alert\">지문을 확인하지 못했습니다. 다시 눌러 주세요.</p>" : ""}<span class="ui-vh" role="status"></span></div>`;
 	};
 	var login = {
 		id: "login",
@@ -21508,7 +21513,10 @@
 				rules: [
 					"가려져 있을 때 값은 화면의 코드 어디에도 두지 않는다. 부품이 누를 때마다 화면에 묻는다.",
 					"점은 값의 길이와 상관없이 늘 열 개다.",
-					"눈으로 볼 까닭이 없는 값에는 복사만 둔다(reveal=false).",
+					"눈으로 볼 까닭이 없는 값에는 복사만 둔다(reveal=false). 복사할 까닭이 없으면 보기만 둔다(copyable=false).",
+					"지문이나 기기 확인을 거쳐야 하면 화면이 열고 가린다(React는 onAsk 없이 value와 onPress, HTML은 wireMaskedValueByPage). 부품은 눌렸다고만 알린다.",
+					"보기 한 번으로 두 줄을 열 때는 화면이 두 줄의 값을 함께 준다. 보기는 첫 줄에만 두어도 된다.",
+					"열지 못했으면 까닭을 그 줄 아래에 적고, 지금 할 수 없으면 버튼을 흐리게 둔다.",
 					"한 줄이 다른 대상의 값으로 바뀌는 화면에서는 누구의 값인지 알린다(React는 record, HTML은 다시 wireMaskedValue)."
 				],
 				diff: {
@@ -21517,15 +21525,21 @@
 				},
 				props: {
 					reveal: ["true", "false"],
+					copyable: ["true", "false"],
 					state: [
 						"masked",
 						"waiting",
 						"shown",
 						"failed"
-					]
+					],
+					disabled: ["false", "true"],
+					error: ["false", "true"]
 				},
 				labels: {
 					reveal: "보기 버튼",
+					copyable: "복사 버튼",
+					disabled: "지금 할 수 없음",
+					error: "열지 못한 까닭",
 					masked: "가려짐",
 					waiting: "묻는 중",
 					shown: "보임",
@@ -21538,6 +21552,7 @@
 					"보이는 값": "text",
 					"남은 초": "left",
 					버튼: "tools",
+					까닭: "error",
 					묶음: "group"
 				},
 				slots: {},
@@ -21548,13 +21563,16 @@
 					"color/ink",
 					"color/ink-2",
 					"color/ink-3",
+					"color/danger",
 					"type/body",
+					"type/label",
 					"type/small",
 					"font/mono",
 					"space/1",
 					"space/2",
 					"space/3",
 					"space/4",
+					"size/control-s",
 					"radius/m"
 				],
 				wide: true,

@@ -5,6 +5,10 @@
 //     the row again, or has only put other content in it
 //   A double click on a shown value takes the value alone, not the seconds beside it
 //   Enter held on 보기 asks once, and on an answer that is refused each time sends once; pressed again it counts again
+//   Rows whose page decides (#547): the value is nowhere in the page before the page gives it nor after it is hidden, and
+//     a screen reader is told of both; one press opens two rows; the part tells what was pressed, once for Enter held and
+//     not while the page is busy or the row is off; what is seen can always be hidden; why it did not open stands under
+//     its row
 //   In a plain page an answer put back twice leaves the next try alone, and a page that throws gets its answers back
 //   node scripts/check/asked-once.ts
 import path from 'node:path';
@@ -20,7 +24,7 @@ import './src/tokens/tokens.css';
 import { AnswerGroup } from './src/components/answer-button/AnswerButton';
 import { MaskedValue } from './src/components/masked-value/MaskedValue';
 import { wireAnswerGroup } from './src/lib/ui/behaviours/form/answer-group';
-import { wireMaskedValue } from './src/lib/ui/behaviours/login/masked-value';
+import { wireMaskedValue, wireMaskedValueByPage } from './src/lib/ui/behaviours/login/masked-value';
 import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/topics';
 
@@ -39,6 +43,21 @@ function Row() {
   window.become = (whose) => flushSync(() => set({ whose, row }));
   return <MaskedValue key={row} name="출입문 번호" record={whose} onAsk={ask(whose)} />;
 }
+/* two rows the page opens with one press: the second has no 보기. now(rows) is what each of them shows */
+window.pressed = [];
+const NAMES = ['아이디', '비밀번호'];
+function Pair() {
+  const [rows, set] = useState([{}, {}]);
+  window.now = (next) => flushSync(() => set(next));
+  return rows.map((row, i) => <MaskedValue key={i} name={NAMES[i]} reveal={i ? 'false' : 'true'} onPress={(what) => pressed.push(what)} {...row} />);
+}
+window.pair = (way) => {
+  const host = document.querySelector('#pair');
+  if (way === 'React') return flushSync(() => createRoot(host).render(<Pair />));
+  host.innerHTML = NAMES.map((name, i) => UI.items.get('masked-value').render({ reveal: i ? 'false' : 'true', state: 'masked' }).replaceAll('출입문 번호', name)).join('');
+  const sets = [...host.children].map((row) => wireMaskedValueByPage(row, { onPress: (what) => pressed.push(what) }));
+  window.now = (next) => sets.forEach((set, i) => set(next[i]));
+};
 window.show = (way) => {
   const host = document.querySelector('#app');
   if (way === 'React') {
@@ -89,7 +108,9 @@ for (const way of ['plain', 'React']) {
   const page = await browser.newPage();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.setContent(`<!doctype html><style>${code('.css')}</style><div id="app"></div>`);
+  await page.setContent(
+    `<!doctype html><style>${code('.css')}</style><div id="app"></div><div id="pair"></div>`,
+  );
   await page.addScriptTag({ content: code('.js') });
   await page.evaluate(call('(way) => show(way)', way));
 
@@ -168,6 +189,70 @@ for (const way of ['plain', 'React']) {
   await ok(
     (await state()) === 'masked' && (await asked()) === 'C',
     `${way}: held on 가리기 it hides, and asks nothing`,
+  );
+
+  await page.evaluate(call('(way) => pair(way)', way));
+  const pair = page.locator('#pair .ui-masked-value');
+  const opener = pair.first().locator('[data-show]');
+  const told = () => page.evaluate<string>('pressed.splice(0).join()');
+  const set = (...rows: object[]) => page.evaluate(`now(${JSON.stringify(rows)})`);
+  const said = async () => (await pair.locator('[role=status]').allTextContents()).join(', ');
+  const values = async () =>
+    (await pair.locator('.ui-masked-value__text').allTextContents()).join() +
+    ' ' +
+    (await page.evaluate<number>(
+      'document.documentElement.outerHTML.split(/hanul|key-4711/).length - 1',
+    ));
+  await opener.focus();
+  await hold(10);
+  await ok(
+    (await told()) === 'show' && (await values()) === ', 0' && !(await said()).trim().slice(1),
+    `${way}, by the page: Enter held on 보기 tells it once, and nothing opens by itself`,
+  );
+  await set({ waiting: true }, { waiting: true });
+  await opener.press('Enter');
+  await pair.nth(1).locator('[data-copy]').click();
+  await ok(
+    (await told()) === '' && (await pair.nth(1).getAttribute('data-state')) === 'waiting',
+    `${way}, by the page: while it is busy a press tells nothing`,
+  );
+  await set({ value: 'hanul' }, { value: 'key-4711' });
+  await ok(
+    (await values()) === 'hanul,key-4711 2' &&
+      (await said()) === '아이디 값이 보입니다, 비밀번호 값이 보입니다',
+    `${way}, by the page: one press opens both rows, and each says so (${await said()})`,
+  );
+  await pair.nth(1).locator('[data-copy]').click();
+  await opener.press('Enter');
+  await ok(
+    (await told()) === 'copy,hide' && (await values()) === 'hanul,key-4711 2',
+    `${way}, by the page: 복사 and 가리기 are told, and do nothing by themselves`,
+  );
+  await set({ value: 'hanul', disabled: true, waiting: true }, { disabled: true });
+  await opener.press('Enter');
+  await ok(
+    (await told()) === 'hide' && (await pair.locator('button:disabled').count()) === 2,
+    `${way}, by the page: turned off and busy, what is seen can still be hidden`,
+  );
+  await set({}, {});
+  await ok(
+    (await values()) === ', 0' &&
+      (await said()) === '아이디 값이 가려졌습니다, 비밀번호 값이 가려졌습니다',
+    `${way}, by the page: hidden, no value is left in the page, and each says so (${await said()})`,
+  );
+  const plainHigh = (await pair.nth(1).boundingBox())!.height;
+  await set({}, { error: '지문을 확인하지 못했습니다' });
+  const alert = pair.nth(1).locator('[role=alert]');
+  await ok(
+    (await alert.textContent()) === '지문을 확인하지 못했습니다' &&
+      (await alert.boundingBox())!.y >
+        (await pair.nth(1).locator('[data-copy]').boundingBox())!.y + 20,
+    `${way}, by the page: why it did not open stands under its row`,
+  );
+  await set({}, {});
+  await ok(
+    !(await alert.count()) && (await pair.nth(1).boundingBox())!.height === plainHigh,
+    `${way}, by the page: and is gone with the next try`,
   );
 
   const answers = page.locator('.ui-answer-button');
