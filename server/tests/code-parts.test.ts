@@ -1,10 +1,8 @@
 import { expect, test } from 'vitest';
-import { readCodeParts } from '../src/code/code-parts.ts';
-import { detectLayout } from '../src/project/layout.ts';
-import { linked, makeProject, WEB, write, type Files } from './fixture.ts';
+import { linked, WEB, write, type Files } from './fixture.ts';
 
 const partsOf = async (files: Files) => {
-  const { parts, skipped } = await readCodeParts(detectLayout(makeProject(files)));
+  const { parts, skipped } = await linked(files).read('list_code_parts');
   return {
     used: Object.fromEntries(parts.map((p) => [`${p.file} ${p.name}`, p.used_by])),
     skipped,

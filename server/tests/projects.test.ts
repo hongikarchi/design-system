@@ -19,7 +19,7 @@ const twoParts = {
 };
 
 test('links a folder: a repository, its one web part, or the one that is named', async () => {
-  const { call, program } = linked(WEB);
+  const { call } = linked(WEB);
   const link = (folder: string, part?: string) => call('create_project', { path: folder, part });
 
   const plain = makeProject(WEB);
@@ -45,7 +45,7 @@ test('links a folder: a repository, its one web part, or the one that is named',
   expect(await codeOf(() => link(tempFolder()))).toBe('not_a_repository');
   expect(await codeOf(() => link(path.join(two, 'none')))).toBe('not_a_repository');
   expect(await codeOf(() => link('web'))).toBe('not_a_repository');
-  expect(program.projects.all()).toHaveLength(4);
+  expect(await call('list_projects')).toHaveLength(4);
 });
 
 test('a write in one part leaves the rest of the repository alone', async () => {
@@ -179,10 +179,10 @@ test('a part of a mapped project leaves the map too', async () => {
 });
 
 test('a change from anywhere is told, with what changed and who did it', async () => {
-  const { root, id, program, commit } = linked(WEB);
+  const { root, id, listen, commit } = linked(WEB);
   const events: ProgramEvent[] = [];
   const changed = () => events.filter((event) => event.kind === 'changed');
-  const stop = program.listen((event) => events.push(event));
+  const stop = await listen((event) => events.push(event));
   // the first look is the one the others are compared with
   await new Promise((done) => setTimeout(done, 1500));
   expect(changed()).toEqual([]);
@@ -207,7 +207,7 @@ test('a change from anywhere is told, with what changed and who did it', async (
   });
   const own = () => commit('update_value', { changes: [{ name: '--color-focus', value: 'red' }] });
   expect(await next(own)).toMatchObject({
-    source: 'agent',
+    source: 'screen',
     names: ['--color-focus', '--color-veil'],
   });
   expect(await next(() => fs.renameSync(root, root + '-moved'))).toMatchObject(outside);
