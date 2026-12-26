@@ -30,6 +30,8 @@ const OF_THE_CONNECTION = new Set([
 /** How long an answer is waited for. A server that gives none, or begins its stream of events in another way, is then
     told by what it said until then; without an end the whole run would wait, and nobody would learn for what. */
 const LATE = 20_000;
+/** All that is read of a stream that does not end: its first event. */
+const FIRST = /^(retry: \d+|event: .*\ndata: .*subscriptions\/ack.*)\n\n$/;
 /** Sends a request as it is, on a connection of its own; `<port>` in a header is the server's. A stream that does not
     end is read up to its first event. */
 const once = (port: number, [, method, path, headers, body]: Ask): Promise<Said> => {
@@ -50,16 +52,16 @@ const once = (port: number, [, method, path, headers, body]: Ask): Promise<Said>
           done({
             status: answer.statusCode!,
             headers: Object.fromEntries(kept.sort().map(([name, value]) => [name, String(value)])),
-            body: text,
+            body: text + (answer.complete || FIRST.test(text) ? '' : '<no end>'),
           });
           asked.destroy();
         };
-        answer.setEncoding('utf8');
+        answer.setEncoding('latin1');
         answer.on('data', (piece: string) => {
           text += piece;
-          if (/^(retry: \d+|event: .*\ndata: .*subscriptions\/ack.*)\n\n$/.test(text)) end();
+          if (FIRST.test(text)) end();
         });
-        answer.on('end', end);
+        answer.on('close', end);
       },
     );
     let end = (): void => {
@@ -90,7 +92,7 @@ export async function hear(
       const lines = (text + piece).split('\n');
       text = lines.pop()!;
       for (const line of lines)
-        if (line.startsWith('data: ')) heard.push(JSON.parse(line.slice(6)));
+        if (line) heard.push(line.startsWith('data: ') ? JSON.parse(line.slice(6)) : line);
       told();
     }
   })().catch(() => undefined); // stopped
@@ -99,6 +101,8 @@ export async function hear(
       const late = setTimeout(() => ((count = 0), told()), 15_000);
       while (heard.length < count) await new Promise<void>((done) => (told = done));
       clearTimeout(late);
+      // one more than there should be would come now
+      await new Promise((done) => setTimeout(done, 1500));
       return heard.splice(0);
     },
     stop: () => stop.abort(),
@@ -112,7 +116,9 @@ export async function say(port: number, ask: Ask): Promise<Said> {
     try {
       return await once(port, ask);
     } catch (error) {
-      if (!left) return { status: 0, headers: {}, body: String(error) };
+      // only a server that refuses a large body may close before it has read it
+      if (!left || (ask[4]?.length ?? 0) < MB)
+        return { status: 0, headers: {}, body: String(error) };
     }
 }
 
@@ -162,6 +168,8 @@ const API: Ask[] = [
     '{}',
   ]),
   ['the access', 'GET', '/ai_access?x=1'],
+  ['the access, from another site', 'GET', '/ai_access', { 'sec-fetch-site': 'cross-site' }],
+  ['the events, as another', 'GET', '/events', { host: 'example.com:<port>' }],
   ['the events', 'GET', '/events'],
   ['the events, posted', 'POST', '/events', JSON_ONLY, '{}'],
 ].map(([what, method, path, ...rest]) => [what, method, API_PATH + path, ...rest] as Ask);
@@ -169,6 +177,7 @@ const API: Ask[] = [
 /** `asset` is a file of the page that is there. */
 const page = (asset: string): Ask[] => [
   ['the page', 'GET', '/'],
+  ['the page, as another', 'GET', '/', { host: 'example.com:<port>' }],
   ['a screen', 'GET', '/templates?x=1'],
   ['a built file', 'GET', asset],
   ['its head', 'HEAD', asset],
@@ -366,3 +375,23 @@ const newer: Ask[] = [
 ];
 
 export const wire = { address: API, page, older, newer };
+
+/** Two requests on one connection, as a browser sends them: what came of each. */
+export async function onOneConnection(port: number): Promise<string[]> {
+  const agent = new http.Agent({ keepAlive: true, maxSockets: 1 });
+  const said: string[] = [];
+  for (let i = 0; i < 2; i += 1)
+    said.push(
+      await new Promise((done) =>
+        http
+          .get(
+            { host: '127.0.0.1', port, path: '/', agent, signal: AbortSignal.timeout(LATE) },
+            (answer) =>
+              answer.resume().on('close', () => done(`${answer.statusCode} ${answer.complete}`)),
+          )
+          .on('error', (error) => done(String(error))),
+      ),
+    );
+  agent.destroy();
+  return said;
+}

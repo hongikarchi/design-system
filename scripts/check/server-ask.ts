@@ -5,6 +5,7 @@ import { execFile, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import net from 'node:net';
+import os from 'node:os';
 import path from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 import { promisify } from 'node:util';
@@ -26,7 +27,7 @@ import {
 import { operations } from '../../server/src/operations/index.ts';
 import { ROOT } from './edge.ts';
 import { LINKS, MADE, ODD, WHOLE, WRONG, type Files } from './server-odd.ts';
-import { hear, say, wire, type Ask } from './server-wire.ts';
+import { hear, onOneConnection, say, wire, type Ask } from './server-wire.ts';
 
 const sha = (data: Buffer | string): string => createHash('sha256').update(data).digest('hex');
 /** Not waited for by the other parts, which are asked meanwhile. */
@@ -65,7 +66,7 @@ const PAGE: Files = {
   ...Object.fromEntries(
     'css HTML htm ico jpg jpeg js json map mjs pdf png svg txt webmanifest webp woff woff2 gif xyz'
       .split(' ')
-      .map((kind) => [`kinds/a.${kind}`, 'x']),
+      .map((kind) => [`kinds/a.${kind}`, Buffer.from([0x89, 0xff, 0x0d, 0x0a])]),
   ),
 };
 
@@ -85,8 +86,10 @@ type Moment = [from: number, to: number];
 interface Server {
   port: number;
   settings: string;
-  /** When each preview was asked for, and when it was asked to be written. */
-  moments: Map<string, Moment[]>;
+  /** When it had started. */
+  since: number;
+  /** Of each preview, when it was made, as it says itself, and when it was asked for and asked to be written. */
+  moments: Map<string, { made: number; asked: Moment[] }>;
   /** The first line it prints, or nothing when it ended before. */
   told: string;
   send(
@@ -107,6 +110,8 @@ async function start(server: string, at: string, port: number, withParent = true
     {
       env: {
         ...process.env,
+        // what git is told by the server's own caller is not for the projects
+        GIT_DIR: path.join(at, 'no-git'),
         DESIGN_SYSTEM_PORT: String(port),
         DESIGN_SYSTEM_DATA: settings,
         DESIGN_SYSTEM_HOME: path.join(at, 'home'),
@@ -126,6 +131,7 @@ async function start(server: string, at: string, port: number, withParent = true
   return {
     port,
     settings,
+    since: Date.now(),
     moments: new Map(),
     told,
     async send(to, body, headers) {
@@ -141,7 +147,12 @@ async function start(server: string, at: string, port: number, withParent = true
           body,
           signal: AbortSignal.timeout(LATE),
         });
-        return { status: answer.status, text: await answer.text() };
+        const text = await answer.text();
+        // every answer of an operation has the same headers: one that has others is told by them
+        const kind = ['content-type', 'cache-control'].map((name) => answer.headers.get(name));
+        if (to.startsWith(API_PATH) && kind.join() !== 'application/json; charset=utf-8,no-store')
+          return { status: answer.status, text: JSON.stringify({ kind }) };
+        return { status: answer.status, text };
       } catch (error) {
         const asked = `${path.basename(server)}, ${to} ${body?.slice(0, 200) ?? ''}`;
         throw new Error(`no answer: ${asked}`, { cause: error });
@@ -160,24 +171,30 @@ async function start(server: string, at: string, port: number, withParent = true
 }
 const HELD_FOR = 10 * 60 * 1000;
 /** The times of an answer, each as what it says: that a preview is held for ten minutes, that an entry of the activity
-    came to its state when that was asked for (a stale one at any time since: another write made it so), and that a
-    newer one does not come after an older one. */
-function inWords(answer: any, input: any, [from, to]: Moment, moments: Server['moments']): unknown {
-  const id = answer?.preview ?? input.preview;
-  if (id) moments.set(id, [...(moments.get(id) ?? []), [from, to]]);
+    is of a preview that was asked for and came to its state when that was asked for and after the preview (a stale one
+    at any time since: another write made it so), and that a newer one does not come after an older one. */
+function inWords(answer: any, input: any, [from, to]: Moment, { since, moments }: Server): unknown {
+  const made = answer?.expires_at && Date.parse(answer.expires_at) - HELD_FOR;
+  if (made) moments.set(answer.preview, { made, asked: [] });
+  moments.get(answer?.preview ?? input.preview)?.asked.push([from, to]);
   const within = (time: number, all: Moment[]): boolean =>
     all.some(([a, b]) => a <= time && time <= b);
   if (answer?.expires_at) {
-    const right = within(Date.parse(answer.expires_at) - HELD_FOR, [[from, to]]);
+    const right = within(made, [[from, to]]);
     return { ...answer, expires_at: right ? '<ten minutes on>' : '<not ten minutes on>' };
   }
   if (!Array.isArray(answer) || !answer[0]?.time) return answer;
   return answer.map((entry, i) => {
-    const asked = moments.get(entry.id) ?? [[0, to]];
-    const right = within(
-      Date.parse(entry.time),
-      entry.state === 'stale' ? [[asked[0]![0], to]] : asked,
-    );
+    const time = Date.parse(entry.time);
+    const { state } = entry;
+    const known = moments.get(entry.id);
+    // only what is refused without a preview has an entry of its own
+    if (!known && state !== 'refused') return { ...entry, time: '<a wrong time: of no preview>' };
+    const { made, asked } = known ?? { made: 0, asked: [] };
+    const right =
+      state === 'previewed'
+        ? within(time, asked.slice(0, 1))
+        : time > made && within(time, !known || state === 'stale' ? [[since, to]] : asked.slice(1));
     const after = i > 0 && entry.time > answer[i - 1].time;
     return {
       ...entry,
@@ -194,7 +211,7 @@ async function operate(
 ): Promise<{ good: boolean; answer: unknown }> {
   const from = Date.now() - 1000;
   const { good, answer } = await sent(server, way, name, input);
-  return { good, answer: inWords(answer, input, [from, Date.now() + 1000], server.moments) };
+  return { good, answer: inWords(answer, input, [from, Date.now() + 1000], server) };
 }
 async function sent(
   { send }: Server,
@@ -270,7 +287,7 @@ export async function ask(at: string, task: Task): Promise<Asked> {
       .replaceAll(new RegExp(`(?<=127\\.0\\.0\\.1:|localhost:|Port )${port}\\b`, 'g'), '<port>')
       .replaceAll(new RegExp(`(?<=port\\\\*":)${port}\\b`, 'g'), '0')
       .replace(/\b[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}\b/g, '<id>')
-      .replace(/\b\d{4}-\d\d-\d\dT[\d:.]+Z/g, '<time>')
+      .replace(/\b\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g, '<time>')
       .replace(/(?<=checkout":")[\da-f]{16}\b/g, '<checkout>');
   };
   const step = (name: string, what: string, good: boolean, answer: unknown, of = own): Step => ({
@@ -326,15 +343,19 @@ export async function ask(at: string, task: Task): Promise<Asked> {
       }
     }
   };
-  /** Every file of a project but git's own, by what it holds. */
+  /** Every file of a project but git's own, by what it holds, and every folder. */
   const files = (root: string, what: string): void => {
     const held = fs
       .readdirSync(root, { recursive: true, withFileTypes: true })
-      .filter((one) => one.isFile())
-      .map((one) => path.relative(root, path.join(one.parentPath, one.name)).replaceAll('\\', '/'))
+      .filter((one) => one.isFile() || one.isDirectory())
+      .map((one) => {
+        const file = path.relative(root, path.join(one.parentPath, one.name)).replaceAll('\\', '/');
+        return one.isFile() ? file : file + '/';
+      })
       .filter((file) => !/^(\.git(\/|$)|node_modules\/)/.test(file)) // a second working folder has a file .git
       .sort()
       .map((file) => {
+        if (file.endsWith('/')) return [file, 'a folder'];
         const bytes = fs.readFileSync(path.join(root, file));
         return [file, sha(file === 'design-system.json' ? tidy(bytes.toString()) : bytes)];
       });
@@ -425,6 +446,35 @@ export async function ask(at: string, task: Task): Promise<Asked> {
               `${API_PATH}/pages/${project}/${taken.preview}/${when}/${file}`,
             ]),
           );
+    // what is not to be had there
+    if (way === 'api') {
+      const unknown = 'not-known-to-git.txt';
+      put(root, { [unknown]: 'x' });
+      for (const [what, file, headers] of [
+        ['as another', 'public/dot.png', { host: 'example.com' }],
+        ['what git does not know', unknown],
+        ['above it', '..%2fsettings%2fprojects.json'],
+      ] as [what: string, file: string, headers?: Record<string, string>][])
+        record(
+          'the pages of a write',
+          what,
+          true,
+          await say(own.port, [
+            '',
+            'GET',
+            `${API_PATH}/pages/${project}/${taken.preview}/now/${file}`,
+            headers,
+          ]),
+        );
+      fs.rmSync(path.join(root, unknown));
+    }
+    const changed = taken.files?.find((one) => one.change === 'changed')?.path;
+    if (changed) {
+      const bytes = fs.readFileSync(path.join(root, changed));
+      fs.appendFileSync(path.join(root, changed), '\n');
+      await on('undo_write', { write: taken.preview, dry_run: true }, 'changed since');
+      fs.writeFileSync(path.join(root, changed), bytes);
+    }
     await undo(taken);
     await write('create_values_from_code', { values, leave_out: [out] }, 'one file left out');
     const last = await write('create_values_from_code', { values }, 'names that are there');
@@ -497,9 +547,12 @@ export async function ask(at: string, task: Task): Promise<Asked> {
       source: { commit: string };
       files: Record<string, { from: string; sha256: string }>;
     };
+    /** The files that are not the same in both versions: only there an update has something to hold against ours. */
+    const newer: string[] = [];
     for (const [to, one] of Object.entries(record.files)) {
       const old = path.join(older.folder, one.from);
       if (fs.existsSync(old)) {
+        if (!fs.readFileSync(old).equals(fs.readFileSync(path.join(root, to)))) newer.push(to);
         fs.copyFileSync(old, path.join(root, to));
         one.sha256 = sha(fs.readFileSync(old));
       } else {
@@ -507,14 +560,28 @@ export async function ask(at: string, task: Task): Promise<Asked> {
         delete record.files[to];
       }
     }
+    // two files the preset no longer has: one as it came, one the project changed
+    for (const [name, ours] of [
+      ['Gone', ''],
+      ['Changed', '/* ours */\n'],
+    ]) {
+      const [to, text] = [`src/components/dropped/${name}.ts`, `export const ${name} = 1;\n`];
+      put(root, { [to]: text + ours });
+      record.files[to] = { from: `src/lib/ui/dropped/${name}.ts`, sha256: sha(text) };
+    }
     record.source.commit = older.commit;
     fs.writeFileSync(file, JSON.stringify(record, null, 2) + '\n');
-    // what the project made of it: a value, a part, one file taken out
-    const parts = Object.keys(record.files).filter((to) => to.startsWith('src/components/'));
-    const sheet = Object.keys(record.files).find((to) => to.endsWith('tokens.raw.css'))!;
+    // what the project made of it: a value, two parts, one file taken out
+    const parts = Object.keys(record.files).filter((to) =>
+      /^src\/components\/(?!dropped)/.test(to),
+    );
+    const sheet = newer.find((to) => to.endsWith('tokens.semantic.css'));
+    const part = newer.find((to) => parts.includes(to));
+    if (!sheet || !part) throw new Error(`${older.commit} has the same values or the same parts`);
     const text = fs.readFileSync(path.join(root, sheet), 'utf8');
-    put(root, { [sheet]: text.replace(/(--raw-light-accent: )#[0-9a-f]+/i, '$1#123456') });
-    fs.appendFileSync(path.join(root, parts[0]!), '\n/* ours */\n');
+    put(root, { [sheet]: text.replace(/(--color-[a-z-]+: )[^;]+/, '$1#123456') });
+    for (const to of new Set([parts[0]!, part]))
+      fs.appendFileSync(path.join(root, to), '\n/* ours */\n');
     fs.rmSync(path.join(root, parts.at(-1)!));
     await commit(root);
     await look('at an earlier version');
@@ -568,16 +635,71 @@ export async function ask(at: string, task: Task): Promise<Asked> {
     await one.on('update_value', { ...size('12px'), dry_run: true }, 'no repository any more');
   };
 
+  /** What is not there, what is another project's, and a project in which little is as usual: two values on one line,
+      a folder with the name of another, a map that is a list, a file for values without a place for them. */
+  const unusual = async (): Promise<void> => {
+    const one = await link('one', {
+      ...WHOLE,
+      'src/tokens/tokens.css': ':root { --a: 1px; --b: 2px; }\n',
+    });
+    const space = (name: string) => ({ name, value: '3px', group: 'space' });
+    await one.on('list_parts');
+    await one.on('delete_value', { name: '--b', dry_run: true }, 'two on one line');
+    await one.on('delete_value', { name: '--none', dry_run: true }, 'not there');
+    await one.on('delete_part', { part: 'none', dry_run: true }, 'not there');
+    await one.on('get_preview', { preview: 'none' }, 'not there');
+    await one.on('undo_write', { write: 'none', dry_run: true }, 'not there');
+    const made = await one.write('create_value', space('--space-c'));
+    await one.on('undo_write', { write: made.preview, dry_run: true }, 'of a new value');
+    const again = path.join(at, 'next/one');
+    put(again, { 'index.html': '<p>' });
+    await git(again, 'init', '-q', '-b', 'main');
+    await commit(again);
+    const two = await linkFolder('one again', again);
+    const { preview } = await one.on<Preview>('create_value', {
+      ...space('--space-d'),
+      dry_run: true,
+    });
+    await two.on('get_preview', { preview }, 'of another project');
+    put(one.root, { 'design-system.map.json': '[]' });
+    await call('list_projects', {}, 'a map that is a list');
+    put(one.root, {
+      'design-system.map.json': '{ "tokens": { "src/empty.css": "." } }',
+      'src/empty.css': '.a { gap: 0 }\n',
+    });
+    await one.on('create_value', { ...space('--space-e'), dry_run: true }, 'no :root');
+  };
+
+  /** Whether the server can be reached from another PC, at the address this one has in its network. */
+  const fromOutside = async (): Promise<void> => {
+    const address = Object.values(os.networkInterfaces())
+      .flat()
+      .find((one) => one && !one.internal && one.family === 'IPv4')?.address;
+    if (!address) return;
+    const open = await new Promise<boolean>((done) => {
+      const asked = net.connect({ host: address, port: own.port, timeout: 3000 });
+      asked.on('connect', () => (asked.destroy(), done(true)));
+      asked.on('timeout', () => (asked.destroy(), done(false)));
+      asked.on('error', () => done(false));
+    });
+    record('the address', 'from another PC', true, open ? 'open' : 'closed');
+  };
+
   /** What the event stream tells of a write, and of a file changed outside the program. */
   const events = async (): Promise<void> => {
-    const { root, write } = await link('heard', WHOLE);
     const ours = (await hear(own.port))!;
+    const { root, write } = await link('heard', WHOLE);
+    record('the events', 'a linking', true, await ours.next(1));
     await write('update_value', { changes: [{ name: '--color-ink', value: '#010203' }] });
     record('the events', 'a write', true, await ours.next(3));
     const theirs = other && (await hear(other.port));
     if (theirs) await setTimeout(500); // its first look, which the next is held against
     put(root, { 'src/tokens/tokens.css': WHOLE['src/tokens/tokens.css']! });
     record('the events', 'a file changed outside', true, await ours.next(1));
+    put(root, { 'src/components/note/Note.tsx': 'export const Note = () => null;\n' });
+    record('the events', 'a part changed outside', true, await ours.next(1));
+    await git(root, 'switch', '-q', '-c', 'side');
+    record('the events', 'another branch', true, await ours.next(1));
     if (theirs) {
       twins[0].push(steps.at(-1)!);
       twins[1].push(step('the events', steps.at(-1)!.what, true, await theirs.next(1), other!));
@@ -599,13 +721,35 @@ export async function ask(at: string, task: Task): Promise<Asked> {
         if (content === null) fs.rmSync(path.join(root, file));
         else put(root, { [file]: content });
       const { preview } = await on<{ preview?: string }>(name, input, what);
-      if (preview) await on('get_preview', { preview }, what);
+      if (preview) {
+        const shown = await on<PreviewPage>('get_preview', { preview }, what);
+        const first = shown.files?.[0]?.path;
+        if (first) await on('get_preview', { preview, path: first }, what + ', its first file');
+      }
       for (const file of Object.keys(files))
         if (WHOLE[file] === undefined) fs.rmSync(path.join(root, file), { force: true });
         else put(root, { [file]: WHOLE[file] });
     }
     await events();
     await standing();
+    await unusual();
+    await fromOutside();
+    const both = await link('at once', {
+      ...WHOLE,
+      '.mcp.json': '{\r\n  "n": 1.0,\r\n  "mcpServers": {}\r\n}\r\n',
+    });
+    await both.write('connect_ai', {});
+    const asked = [];
+    for (const [name, value] of [
+      ['--color-ink', '#010203'],
+      ['--space-m', '20px'],
+    ]) {
+      const input = { project: both.project, changes: [{ name, value }] };
+      const { answer } = await operate(own, way, 'update_value', { ...input, dry_run: true });
+      asked.push({ ...input, preview: (answer as Preview).preview });
+    }
+    const came = await Promise.all(asked.map((input) => operate(own, way, 'update_value', input)));
+    record('two at once', 'of one file', true, came.map(({ good }) => good).sort());
     const several = path.join(at, 'several');
     put(several, { 'web/index.html': '<p>', 'admin/index.html': '<p>' });
     await call('create_project', { path: several }, 'no repository');
@@ -671,6 +815,7 @@ export async function ask(at: string, task: Task): Promise<Asked> {
         const asset = /"(\/assets\/[^"]+\.js)"/.exec(text)![1]!;
         await overTheWire('the address', wire.address);
         await overTheWire('the page', wire.page(asset));
+        record('the page', 'twice on one connection', true, await onOneConnection(own.port));
         await secondStart(asset);
       } else {
         await overTheWire('the older MCP', wire.older);
@@ -706,8 +851,9 @@ export async function ask(at: string, task: Task): Promise<Asked> {
     }
   } finally {
     for (const one of [own, other]) {
-      const errors = (await one?.end())?.errors;
+      const { errors, code } = (await one?.end()) ?? {};
       if (errors) console.error(errors);
+      if (one === own) record('the end', part, true, code);
     }
   }
   return { steps, beside: twins, lacks };
