@@ -61,7 +61,7 @@ The page templates (`src/lib/templates/`) use these marks through the layout hel
 
 ## In the catalogue
 
-- **A cell shows the part alone, at its true size on paper, centred on white paper** (user, 2026-12-15, issue #318): no cropped site, roads, colour fills or zoom note. `catalog.ts` widens the sheet's view to the cell, so only paper is added round the part; a part with nothing under it is centred on what is drawn. A view larger than the cell is fitted whole, so a mark never crosses the cell edge (checked). Long marks take two columns (`wide`). Whole drawings and A3 sheets (`building-view`, `building-sheet`, `sheet-frame`) stay whole.
+- **A cell shows the part alone, at its true size on paper, centred on white paper** (user, 2026-12-15, issue #318): no cropped site, roads, colour fills or zoom note. `zoom-notes.ts` widens the sheet's view to the cell, so only paper is added round the part; a part with nothing under it is centred on what is drawn. A view larger than the cell is fitted whole, so a mark never crosses the cell edge (checked). Long marks take two columns (`wide`). Whole drawings and A3 sheets (`building-view`, `building-sheet`, `sheet-frame`) stay whole.
 - The right panel's preview opens fitted like the cell. "크게" draws the view at `item.zoom` (chosen so the smallest paper text is at least 11 px) and "실제 크기" at 1; both scroll. Checked by `scripts/check/pv-fit-probe.ts`.
 - `use` is one plain line saying when to use the mark; measurements live in the 값 rows. Rules that are not values go in `rules`, shown in a folded "규칙" section.
 

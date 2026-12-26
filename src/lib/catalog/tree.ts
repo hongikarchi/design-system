@@ -1,5 +1,5 @@
 /* tree.ts: the tree at the left: which rows are shown and open, how many parts each says, and its keys. chrome.ts writes
-   its rows; catalog.ts answers the presses on them. */
+   its rows; catalog.ts answers the presses on them and writes the count of the values' row. */
 import { UI, type El } from '../ui/ui';
 import { treeMove } from '../ui/tree-keys';
 

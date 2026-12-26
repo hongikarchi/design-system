@@ -1440,7 +1440,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   });
   on(document, 'keydown', (e) => {
     if (byId('dialogs').childElementCount) return; /* a dialog over the page has the keys */
-    if (large.isOpen(e)) return large.key(e);
+    if (large.takesKey(e)) return large.key(e);
     const typing = (e.target as El).matches('input, textarea, select, [contenteditable]');
     const q = byId('q');
     if (e.key === '/' && !typing) {
