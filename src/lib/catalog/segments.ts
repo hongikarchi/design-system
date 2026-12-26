@@ -1,4 +1,4 @@
-/* segments.ts: a row of choices of which one is on, as the catalogue uses it. */
+/* segments.ts: a row of choices, one of them on, as the catalogue's bar and panels use it. */
 import { UI } from '../ui/ui';
 
 const { $$ } = UI;

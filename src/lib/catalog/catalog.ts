@@ -8,6 +8,7 @@
    the project has the part, the values are the project's, the right side adds the project's facts and its writes go
    through the change dialog. What it shows of the project is project-view.ts; with none open nothing below differs.
    Nothing here is needed to use a component elsewhere.
+   What can stand alone of it lies in the files beside this one; each says at its head what it does.
    Address parameters, after "?" or "#":
      project=<id>  screen=<from-code | map | figma | activity>  topic=<id>  q=<words>  open=<item id>  theme=<id>  view=list  side=changes  print=1  big=<template item id>[/<frame>]
    A layout item is a real page in a .layout-stage (src/lib/catalog/layout/sample.ts); UI.lay.watch fits every
