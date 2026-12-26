@@ -835,11 +835,20 @@
     border-color: CanvasText;
   }
 }
+/* half a step is not seen on the grey: a day pointed at stands as a list's row does there, its names a step further */
+@media (hover: hover) {
+  .ui-month-view[data-ground='recessed'] .ui-month-view__day:hover {
+    --_grey-name: var(--color-press);
+    background: var(--color-hover);
+  }
+}
 .ui-month-view[data-ground='recessed'] .ui-month-view__day[aria-pressed='true'] {
   --color-ground: var(--color-surface);
+  --_grey-name: initial;
   background: var(--color-surface);
 }
 .ui-month-view[data-ground='recessed'] .ui-month-view__day:active {
+  --_grey-name: initial;
   background: var(--color-press);
 }
 /* narrow: the names are one dot */
@@ -918,7 +927,7 @@
     padding: 0 0.375rem;
     overflow: hidden;
     border-radius: var(--radius-s);
-    background: var(--color-hover);
+    background: var(--_grey-name, var(--color-hover));
     font-size: var(--type-small);
     line-height: 1.25rem;
     text-overflow: ellipsis;

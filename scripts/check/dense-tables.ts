@@ -17,9 +17,9 @@
 //   the grey ground: a menu, a popover and a dialog opened from it have the page's own grounds (#518)
 //   month view on the grey ground, light and dark, wide and narrow: no box and no line but one between two weeks, which
 //     no day touches; the chosen day is the one white thing; a plain day, today, the chosen one and a day of another
-//     month each show that they are pressed, and their words are read at rest, pointed at and pressed; a name keeps its
-//     ground; with two lines a long name is cut after the second and a short one stays one line high, one long word breaks, and a month with
-//     no room for names stays as it is (#531)
+//     month each show that they are pointed at, as clearly as a list's row there, and pressed, and their words are read
+//     at rest and in both; a name keeps its ground; with two lines a long name is cut after the second and a short one
+//     stays one line high, one long word breaks, and a month with no room for names stays as it is (#531)
 //   grid view with edge="picture", on a phone and on a PC, in a frame's screen and in a pane, both sizes, with menus and
 //     without: the first picture and the names start on the line of the title and the words around, the last picture ends
 //     where they do, nothing scrolls sideways, and a tile's ground and its focus ring stand around the picture, uncut;
@@ -397,16 +397,20 @@ for (const plain of [false, true]) {
             const day = document.querySelector("${css}"), names = day.querySelector('.ui-month-view__name');
             const words = [...day.querySelectorAll('*')].filter((e) => e.checkVisibility() && [...e.childNodes].some((n) => n.nodeType === 3));
             const least = Math.min(...words.map((e) => { const [a, b] = [light(on(getComputedStyle(e).color, ground(e))), light(ground(e))].sort((x, y) => x - y); return (b + 0.05) / (a + 0.05); }));
-            return JSON.stringify({ day: ground(day).join(), least: Math.round(least * 100) / 100, name: !names.checkVisibility() || ground(names).join() !== ground(day).join() });
+            return JSON.stringify({ day: ground(day).join(), light: light(ground(day)) + 0.05, least: Math.round(least * 100) / 100, name: !names.checkVisibility() || ground(names).join() !== ground(day).join() });
           })()`),
         );
         const [a, b2, c] = [rest, over, down].map((s) => JSON.parse(s as string)) as {
           day: string;
+          light: number;
           least: number;
           name: boolean;
         }[];
         if (c!.day === a!.day || c!.day === b2!.day || (a!.day === b2!.day) !== (name === 'chosen'))
           odd.push(`${name} stands on ${a!.day}, ${b2!.day}, ${c!.day}`);
+        const step = Math.max(a!.light / b2!.light, b2!.light / a!.light);
+        if (name !== 'chosen' && step < 1.06)
+          odd.push(`${name} pointed at is hardly seen: ${step.toFixed(3)}`); // a list's row there: 1.07
         for (const [when, s] of Object.entries({ rest: a!, over: b2!, down: c! }))
           if (s.least < 4.5 || !s.name) odd.push(`${name}, ${when}: ${JSON.stringify(s)}`);
       }
