@@ -333,6 +333,7 @@
 }
 .ui-password-field__box {
   position: relative;
+  isolation: isolate; /* the eye stays in its own layer, under the foot of a modal the field scrolls under */
   display: block;
 }
 .ui-password-field .ui-password-field__input {

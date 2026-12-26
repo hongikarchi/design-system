@@ -20,8 +20,11 @@
 //   bottom-sheet, drawer, modal and alert-dialog, as components and as plain HTML: while a phone's keyboard is up they stand in what
 //     is still seen, with their foot and the field typed in; two fingers, a hardware keyboard and a page's own code for
 //     it do not move them, closed they listen to nothing (#432). The keyboard is played: a computer's browser has none.
-//     With a form around the body and the foot only the body scrolls (#433), in a large modal too (#445), and in one of
-//     any size; in a low window on a computer too (#488)
+//     With a form around the body and the foot only the body scrolls (#433), in a large modal too (#445)
+//   modal: in a low window on a computer the answers stay in sight at every size, and no field that gets the focus is
+//     behind them, by Tab too; in a very low one they leave half of it to the rest. What hangs from the last field of a
+//     short one is cut by nothing but the modal's own edge. Content put into it without a body is laid out as on any
+//     page, and one that is hidden stays hidden (#488)
 //   app-frame, as a component and as plain HTML: while the keyboard is up it is as high as what is seen, so the foot of a
 //     detail panel, and a comment box at the screen's end with its button, also as it grows, stand over the keyboard; a
 //     field of a sheet written in the frame moves the sheet alone. Under a notice it is high from its own place on; one
@@ -284,9 +287,16 @@ const scenes = {
   'React modal l, a form around it': (p) => <form><Modal size="l" header="새 도면" footer={answers} {...p}>{fields}</Modal></form>,
   'React alert dialog': (p) => <AlertDialog title="새 도면" actions={answers} {...p}><input className="ui-input" /></AlertDialog>,
 };
+/* what opens beside its button, or is open from the start: the folded steps of a path, and the panel of a colour picker */
+const menu = (open) => '<nav class="ui-breadcrumb" aria-label="경로"><ol><li><span class="ui-breadcrumb__more" data-ui="menu"><button type="button" aria-haspopup="menu" aria-expanded="' + open + '" aria-label="가려진 단계">…</button>' +
+  '<span class="ui-float" role="menu"' + (open ? '' : ' hidden') + '>' + '<button type="button" class="ui-opt" role="menuitem">도면</button>'.repeat(4) + '</span></span></li></ol></nav>';
+const picker = '<div class="ui-color-picker"><span class="ui-label">색</span><div class="ui-color-picker__box"><div class="ui-color-picker__field"><button type="button" class="ui-color-picker__swatch" aria-label="색"></button></div>' +
+  '<div class="ui-float ui-color-picker__panel" role="dialog" aria-label="색"><div class="ui-color-picker__plane"></div><div class="ui-color-picker__hue"></div></div></div></div>';
 const others = {
   'popover in a sheet': sheet('content', answers, <>{fields}<Hung />{fields}</>),
   'React modal l, long': (p) => <Modal size="l" header="새 도면" footer={answers} {...p}>{fields}</Modal>,
+  'React modal, a menu at its end': (p) => <Modal header="새 도면" footer={answers} {...p}>{fields[0]}<div dangerouslySetInnerHTML={{ __html: menu(true) }} /></Modal>,
+  'React modal, a colour picker at its end': (p) => <Modal header="새 도면" footer={answers} {...p}>{fields.slice(0, 2)}<div dangerouslySetInnerHTML={{ __html: picker }} /></Modal>,
 };
 /* a phone's screen in the app frame */
 const framed = (children, className) => () => <AppFrame className={className} form="phone" topBar={<b>도면</b>} tabBar={<b>탭</b>}>{children}</AppFrame>;
@@ -334,6 +344,7 @@ const pages = {
   'sheet, form, parts of the drawer': ['ui-bottom-sheet', form(head + inDrawer(alertLine, 'fieldset'))],
   'sheet, form, an alert line, two fieldsets': ['ui-bottom-sheet', form(head + failed + '<fieldset><input class="ui-input"></fieldset>' + inDrawer('', 'fieldset'))],
   'modal': ['ui-modal', modalHead + inModal('')],
+  'modal, a fieldset': ['ui-modal', modalHead + inModal('', 'fieldset')],
   'modal s, form around all': ['ui-modal', form(modalHead + failed + inModal(alertLine, 'fieldset')), 'data-size="s"'],
   'modal l': ['ui-modal', modalHead + inModal(''), large],
   'modal l, form': ['ui-modal', modalHead + form(inModal('')), large],
@@ -344,6 +355,15 @@ const pages = {
   'drawer, form around all': ['ui-drawer', form(head + inDrawer(alertLine, 'fieldset'))],
   'sheet, a page that moves it itself': ['own ui-bottom-sheet', form(head + inDrawer('', 'fieldset'))],
   'drawer, a page that moves it itself': ['own ui-drawer', form(head + inDrawer('', 'fieldset'))],
+};
+const said = '두 도면을 <b>하나로</b> 합칩니다. <a href="#">무엇이 달라지나</a> <button class="ui-button">취소</button> <button class="ui-button">합치기</button><p style="margin: 16px 0">가</p><p style="margin: 16px 0">나</p>';
+const shut = modalHead + '<div class="ui-modal__body">' + said + '</div>';
+const odd = {
+  'modal without a body': '<dialog class="ui-layer ui-modal" aria-label="새 도면">' + said + '</dialog><div id="plain">' + said + '</div>',
+  'modals that are hidden': '<style>@layer page { .gone { display: none; } }</style><div popover class="ui-layer ui-modal">' + shut + '</div><div class="ui-layer ui-modal gone">' + shut + '</div>',
+  'modal, long answers': '<dialog class="ui-layer ui-modal" aria-label="새 도면">' + modalHead + '<div class="ui-modal__body">' + inputs + '</div><footer class="ui-modal__foot">' +
+    ['바꾼 내용 모두 버리기', '지금까지 쓴 것만 저장', '저장하고 다음 도면 열기'].map((t) => '<button type="button" class="ui-button">' + t + '</button>').join('') + '</footer></dialog>',
+  'modal, a menu at its end': '<dialog class="ui-layer ui-modal" aria-label="새 도면">' + modalHead + '<div class="ui-modal__body">' + inputs.slice(0, inputs.indexOf('</label>') + 8) + menu(false) + '</div><footer class="ui-modal__foot">' + buttons + '</footer></dialog>',
 };
 const framePage = (screen, more = '') => '<div class="ui-app-frame' + more + '" data-form="phone" data-ui="app-frame"><header class="ui-app-frame__top"><b>도면</b></header>' +
   '<main class="ui-app-frame__screen">' + screen + '</main><div class="ui-app-frame__tab-bar"><b>탭</b></div></div>';
@@ -394,7 +414,7 @@ window.show = (name) => {
     return;
   }
   const [kind, html, more = ''] = pages[name] ?? [];
-  host.innerHTML = framePages[name] ?? '<dialog class="ui-layer ' + kind + '" data-side="right" ' + more + ' aria-label="새 도면">' + html + '</dialog>';
+  host.innerHTML = framePages[name] ?? odd[name] ?? '<dialog class="ui-layer ' + kind + '" data-side="right" ' + more + ' aria-label="새 도면">' + html + '</dialog>';
   UI.init(host);
   const dialog = host.querySelector('dialog');
   window.shut = () => UI.close(dialog);
@@ -1160,7 +1180,8 @@ for (const id of await phone.evaluate<string[]>('layers')) {
   await ok(
     () =>
       phone.evaluate(`[...document.querySelector('.ui-layer [data-save]').parentElement.parentElement.children]
-        .map((e) => e.getBoundingClientRect()).every((r, i, all) => !i || r.top >= all[i - 1].bottom - 1)`),
+        .map((e) => [e.getBoundingClientRect(), getComputedStyle(e).position])
+        .every(([r, at], i, all) => !i || at === 'sticky' || r.top >= all[i - 1][0].bottom - 1)`),
     `${id}: its parts stand one under the other`,
   );
   await into('last');
@@ -1192,7 +1213,7 @@ for (const id of await phone.evaluate<string[]>('layers')) {
   );
   await see({ height: 150 });
   await ok(seen('input:focus'), `${id}: the phone on its side, the field is still seen`);
-  if (id.includes('modal')) {
+  if (id.includes('modal l')) {
     await see({ height: 130 });
     await ok(
       () => phone.evaluate("document.querySelector('.ui-modal__body').offsetHeight >= 72"),
@@ -1237,20 +1258,94 @@ for (const id of await phone.evaluate<string[]>('layers')) {
   await ok(() => phone.evaluate('!visualViewport.held'), `${id}: taken off the page, neither`);
 }
 // a low window on a computer: no keyboard, and the answers are in sight all the same
+/** What has the focus is seen, and all of it above the answers unless it is one of them. */
+const clear = async () =>
+  (await seen(':focus')()) &&
+  phone.evaluate<boolean>(`(() => {
+    const it = document.activeElement, foot = document.querySelector('.ui-layer [data-save]').parentElement;
+    return foot.contains(it) || it.getBoundingClientRect().bottom <= foot.getBoundingClientRect().top + 1;
+  })()`);
 await phone.setViewportSize({ width: 1280, height: 560 });
 for (const id of await phone.evaluate<string[]>("layers.filter((id) => id.includes('modal'))")) {
   await phone.evaluate(`show(${JSON.stringify(id)})`);
   await settled(phone);
   await ok(seen('[data-save]'), `${id}: in a window 560 high its foot is seen (#488)`);
   await into('last');
-  await ok(seen('input:focus'), `${id}: there the last field too`);
+  await ok(clear, `${id}: there the last field too, above it`);
   await ok(seen('[data-save]'), `${id}: with the foot still seen`);
-  await ok(
-    () => phone.evaluate("!document.querySelector('.ui-layer').scrollTop"),
-    `${id}: what scrolled is the body`,
-  );
+  if (id.includes('modal l'))
+    await ok(
+      () => phone.evaluate("!document.querySelector('.ui-layer').scrollTop"),
+      `${id}: what scrolled is the body`,
+    );
+  await into('first');
+  let behind = 0;
+  for (let i = 0; i < 9; i++) {
+    await settled(phone);
+    if (!(await until(clear, 1000))) behind += 1;
+    await phone.keyboard.press('Tab');
+  }
+  await ok(!behind, `${id}: and all that Tab comes to on the way`);
   await phone.evaluate('gone()');
 }
+/** Of what opens in a modal, all that lies inside the modal's edge is seen. */
+const uncut = (css: string) => () =>
+  phone.evaluate<boolean>(`(() => {
+    const el = [...document.querySelectorAll('.ui-modal ${css}')].find((e) => e.checkVisibility());
+    if (!el) return false;
+    const r = el.getBoundingClientRect(), m = document.querySelector('.ui-modal').getBoundingClientRect();
+    const end = Math.min(r.bottom, m.bottom);
+    for (let y = r.top + 12; y < end - 4; y += 8)
+      if (!el.contains(document.elementFromPoint((r.left + r.right) / 2, y))) return false;
+    return end - r.top > 40;
+  })()`);
+for (const [id, css] of [
+  ['React modal, a menu at its end', '[role="menu"]'],
+  ['modal, a menu at its end', '[role="menu"]'],
+  ['React modal, a colour picker at its end', '.ui-color-picker__panel'],
+] as const) {
+  await phone.evaluate(`show(${JSON.stringify(id)})`);
+  await settled(phone);
+  if (!id.startsWith('React')) await phone.locator('.ui-modal [aria-haspopup]').click();
+  await ok(uncut(css), `${id}: it is cut by nothing but the modal's edge`);
+  await phone.evaluate('gone()');
+}
+await phone.evaluate("show('modal without a body')");
+await ok(
+  () =>
+    phone.evaluate(`(() => {
+      const modal = document.querySelector('.ui-modal'), plain = document.querySelector('#plain');
+      plain.style.width = modal.clientWidth + 'px';
+      const at = (box) => [...box.children].map((e) => {
+        const r = e.getBoundingClientRect(), o = box.getBoundingClientRect();
+        return [r.left - o.left - box.clientLeft, r.top - o.top - box.clientTop, r.width, r.height].map(Math.round).join();
+      }).join(' ');
+      return at(modal) === at(plain);
+    })()`),
+  'modal without a body: its content is laid out as on any page',
+);
+await phone.evaluate("show('modals that are hidden')");
+await ok(
+  () =>
+    phone.evaluate(
+      "[...document.querySelectorAll('.ui-modal')].every((e) => !e.getClientRects().length)",
+    ),
+  "modal: a closed popover and one hidden in a page's own layer are not shown",
+);
+await phone.setViewportSize({ width: 390, height: 300 });
+await phone.evaluate("show('modal, long answers')");
+await settled(phone);
+await ok(
+  () =>
+    phone.evaluate(`(() => {
+      const m = document.querySelector('.ui-modal').getBoundingClientRect(), f = document.querySelector('.ui-modal__foot').getBoundingClientRect();
+      return f.height > m.height / 2 && f.top - m.top > m.height / 2;
+    })()`),
+  'modal, long answers: in a window 300 high they leave more than half of it to the rest',
+);
+await into('last');
+await ok(seen('input:focus'), 'modal, long answers: there the last field is seen');
+await phone.evaluate('gone()');
 await phone.setViewportSize({ width: 390, height: 750 });
 // a computer's browser has no bars that come and go, so only the rule can be asked
 await ok(

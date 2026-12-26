@@ -1166,9 +1166,12 @@
   flex-direction: column;
   gap: var(--space-3);
 }
-/* in a modal, which scrolls and so would clip a float, the panel opens in the flow under the field and the modal grows */
+/* in a modal, which scrolls and so would clip a float, the panel opens in the flow under the field and the modal grows;
+   as a float it lies over the answers that stay at the modal's foot */
 .ui-modal .ui-color-picker__panel {
-  position: static;
+  position: relative;
+  z-index: 2;
+  inset: auto;
   margin-top: var(--space-1);
   box-shadow: none;
 }
