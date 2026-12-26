@@ -13,15 +13,7 @@
    A layout item is a real page in a .layout-stage (src/lib/catalog/layout/sample.ts); UI.lay.watch fits every
    stage once it has a size. A page template opens large in the dialog #big, with its frame, grid and slots. */
 
-import {
-  UI,
-  type El,
-  type Item,
-  type Props,
-  type System,
-  type Topic,
-  type TokenGroup,
-} from '../ui/ui';
+import { UI, type El, type Item, type Props, type System, type Topic } from '../ui/ui';
 import { Layout, type Frame } from '../layout/layout';
 import { treeMove } from '../ui/tree-keys';
 import { api, type Value } from '../program/api';
@@ -39,6 +31,7 @@ import {
   valueOf,
   type OpenProject,
 } from '../program/session';
+import { cadHTML } from './cad-view';
 import {
   cardTag,
   footHTML,
@@ -59,8 +52,9 @@ import {
   type CatalogHost,
   type ScreenId,
 } from './project-view';
+import { PROPS, VALUES, propKo, valKo } from './property-words';
+import { rangeOf, valueRow, type Token } from './value-row';
 
-type Token = TokenGroup['items'][number];
 interface Group {
   id: string;
   ko: string;
@@ -126,95 +120,11 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
   const WIDTHS = { side: { min: 200, max: 480 }, insp: { min: 280, max: 640 } };
   const MIDDLE = 340;
 
-  /* how a property and its values are said in Korean; an item can add its own in item.labels */
-  const PROPS: Record<string, string> = {
-    state: '상태',
-    type: '종류',
-    variant: '종류',
-    size: '크기',
-    tone: '색조',
-    selected: '선택',
-    checked: '체크',
-    expanded: '펼침',
-    'has-action': '버튼',
-    open: '열림',
-    side: '쪽',
-    align: '정렬',
-    icon: '아이콘',
-    shape: '모양',
-    layout: '배치',
-    density: '촘촘함',
-    orientation: '방향',
-    value: '값',
-    step: '단계',
-    count: '개수',
-    position: '자리',
-    mode: '방식',
-    level: '단계',
-    status: '상태',
-  };
-  const VALUES: Record<string, string> = {
-    default: '기본',
-    hover: '올림',
-    pressed: '누름',
-    focus: '초점',
-    disabled: '끔',
-    selected: '선택',
-    loading: '기다림',
-    error: '오류',
-    success: '성공',
-    warning: '주의',
-    info: '정보',
-    neutral: '보통',
-    danger: '위험',
-    on: '켬',
-    off: '끔',
-    true: '있음',
-    false: '없음',
-    primary: '주',
-    secondary: '보조',
-    ghost: '글자만',
-    s: '작게',
-    m: '보통',
-    l: '크게',
-    open: '열림',
-    closed: '닫힘',
-    checked: '체크',
-    unchecked: '빈 칸',
-    indeterminate: '일부',
-    filled: '채움',
-    empty: '빔',
-    readonly: '읽기 전용',
-    top: '위',
-    bottom: '아래',
-    left: '왼쪽',
-    right: '오른쪽',
-    start: '앞',
-    end: '뒤',
-    center: '가운데',
-    horizontal: '가로',
-    vertical: '세로',
-    icon: '아이콘',
-    text: '글자',
-    current: '지금',
-    done: '끝남',
-    todo: '남음',
-    none: '없음',
-    solid: '채움',
-    outline: '테두리',
-    active: '켜짐',
-    inactive: '꺼짐',
-  };
-  const propKo = (it: Item, k: string): string =>
-    (it.labels && it.labels[k]) || PROPS[k] || UI.figmaWord(k);
   /* drawing items share their property words (draw.ts) */
   if (UI.draw) {
     Object.assign(PROPS, UI.draw.labels);
     Object.assign(VALUES, UI.draw.labels);
   }
-  /* an item's label for one property's value ("row.plain") wins over its label for the value alone */
-  const valKo = (it: Item, v: string, k = ''): string =>
-    (it.labels && (it.labels[`${k}.${v}`] || it.labels[v])) || VALUES[v] || UI.figmaWord(v);
 
   const allTokens = UI.tokenGroups.flatMap((g) => g.items);
   const open = (): OpenProject | null => (state.project ? getSession().open : null);
@@ -933,50 +843,6 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       ? `<details class="sec" data-part="accordion"${id ? ` id="${id}"` : ''}${open ? ' open' : ''}><summary><b>${ko}</b>${icon('chevron-down', 's')}</summary><div class="sec__in">${body}</div></details>`
       : '';
 
-  /* a value as one row: its name, a slider to drag, the number to type (the model: a property
-     panel where every row is label | track | value). Colours get a swatch and a code. */
-  const RANGES: [RegExp, number, number, number][] = [
-    [/^draw\/weight/, 0, 1, 0.01],
-    [/^draw\/text/, 0.5, 8, 0.1],
-    [/^draw\/size-(leader-max|bar-m)/, 5, 40, 0.1],
-    [/^draw\/size-deck-k/, 1, 2, 0.05],
-    [/^draw\//, 0, 15, 0.01],
-    [/^type\/tracking/, -1, 1, 0.1],
-    [/^type\//, 9, 32, 1],
-    [/^space\//, 0, 64, 1],
-    [/^size\/icon/, 12, 28, 1],
-    [/^size\/hit/, 24, 56, 1],
-    [/^size\/logo/, 24, 96, 1],
-    [/^size\//, 20, 48, 1],
-    [/^radius\/pill/, 0, 40, 1],
-    [/^radius\//, 0, 24, 1],
-    [/^line\/hair/, 0.5, 2, 0.5],
-    [/^line\//, 0.5, 4, 0.5],
-    [/^motion\//, 0, 600, 10],
-    [/^screen\/rail/, 40, 72, 1],
-    [/^screen\/status/, 20, 40, 1],
-    [/^screen\/phone/, 320, 480, 1],
-    [/^screen\/pc-from/, 600, 1440, 1],
-    [/^screen\/pc/, 1024, 1920, 1],
-    [/^screen\//, 200, 480, 2],
-    [/^layout\/type/, 8, 100, 0.1],
-    [/^layout\/page/, 800, 2400, 1],
-    [/^layout\/lead-w/, 400, 1800, 1],
-    [/^layout\/motion/, 0, 2, 0.05],
-    [/^layout\//, 0, 400, 0.1],
-  ];
-  const rangeOf = (path: string) =>
-    (RANGES.find((r) => r[0].test(path)) || [0, 0, 100, 1]).slice(1) as number[];
-  const valueRow = (t: Token) => {
-    const off = t.edit === false ? ' disabled' : '',
-      name = `<span class="trow__n" title="${esc(t.path)}">${esc(t.ko)}</span>`;
-    if (t.type === 'color')
-      return `<div class="trow" data-path="${t.path}" data-type="color">${name}<input type="color" aria-label="${esc(t.ko)} 색"${off}><input class="trow__v" data-kind="hex" spellcheck="false" aria-label="${esc(t.ko)} 값"${off}></div>`;
-    if (t.type === 'size' || t.type === 'time')
-      return `<div class="trow scrub" data-part="slider" data-path="${t.path}" data-type="${t.type}">${name}<input type="range" aria-label="${esc(t.ko)}"${off}><input class="trow__v" data-kind="num" inputmode="decimal" spellcheck="false" aria-label="${esc(t.ko)} 숫자"${off}><i></i></div>`;
-    return `<div class="trow" data-path="${t.path}" data-type="text">${name}<input class="trow__v" data-kind="text" spellcheck="false" aria-label="${esc(t.ko)}"${off}></div>`;
-  };
-
   /* the figures of a vocabulary item (a motion's distance, time, easing): kept out of the cell,
      shown here. item.spec is a list of [name, value] or a function of the current properties. */
   const spec = (it: Item) => {
@@ -986,80 +852,6 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       ? `<dl class="spec">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd class="ui-mono">${esc(v)}</dd>`).join('')}</dl>`
       : '';
   };
-  /* the part's CAD records (src/lib/drawing/cad-records.ts) for the form shown: what it is in the office's DWG */
-  const CAD_OBJECT: Record<string, string> = {
-    block: '블록',
-    dimension: '치수 객체',
-    leader: '지시선 객체 (LEADER)',
-    hatch: '해치',
-  };
-  const CAD_MATERIAL: Record<string, string> = {
-    earth: '흙',
-    concrete: '콘크리트',
-    steel: '철',
-    insulation: '단열재',
-  };
-  const CAD_MISSING: Record<string, string> = {
-    block: '블록 이름',
-    source: '사무소 블록인지',
-    layer: '레이어',
-    attributes: '속성',
-    'attributes.tag': '속성 이름',
-    insert: '놓는 방법',
-  };
-  const cadHTML = (it: Item) =>
-    ((it.cad || []) as any[])
-      .flatMap((r) => (r.sameAs ? UI.items.get(r.sameAs)?.cad || [] : [r]))
-      .filter((r) => Object.entries(r.when || {}).every(([k, v]) => state.p[k] === v))
-      .map((r) => {
-        const rows: [string, string][] = [['종류', CAD_OBJECT[r.object] || r.object]];
-        if (r.block)
-          rows.push([
-            '블록',
-            `${r.block} (${r.source === 'office' ? '사무소 블록' : '우리가 만든 블록'})`,
-          ]);
-        if (r.layer) rows.push(['레이어', r.layer]);
-        if (r.layers)
-          rows.push([
-            '재료별 레이어',
-            Object.entries(r.layers)
-              .map(([k, v]) => `${k} ${v}`)
-              .join(', '),
-          ]);
-        for (const a of r.attributes || [])
-          rows.push([
-            '속성 ' + (a.tag || '(이름 모름)'),
-            a.from.startsWith('value:') ? a.from.slice(6) : (it.parts || {})[a.from] || a.from,
-          ]);
-        if (r.text) rows.push(['글자', `${r.text.style}, ${r.text.layer}, 높이 ${r.text.height}`]);
-        for (const [k, l] of Object.entries<any>(r.lines || {}))
-          rows.push([
-            (it.parts || {})[k] || k,
-            l.layer + (l.linetype ? `, ${l.linetype.replace('{s}', '<축척>')}` : ''),
-          ]);
-        for (const [k, bands] of Object.entries<any>(r.patterns || {}))
-          rows.push([
-            `${CAD_MATERIAL[k] || k} 무늬`,
-            bands
-              .map(
-                (b: any) =>
-                  `${b.min ? (b.max ? `1/${b.min}~1/${b.max}` : `1/${b.min} 이하`) : `1/${b.max} 이상`} ${[...b.hatch.map((h: any) => h.pattern), ...(b.line ? [b.line] : [])].join(' + ') || '테두리만'}`,
-              )
-              .join(', '),
-          ]);
-        if (r.dimstyle) rows.push(['치수 스타일', r.dimstyle.replace('{s}', '<축척>')]);
-        if (r.leader) rows.push(['화살표, 점', `${r.leader.arrow}, ${r.leader.dot}`]);
-        if (r.insert) rows.push(['삽입 축척', String(r.insert.scale)]);
-        if ((r.none || []).length)
-          rows.push([
-            '사무소 파일에 없는 것',
-            r.none.map((m: string) => CAD_MISSING[m] || m).join(', '),
-          ]);
-        if ((r.missing || []).length)
-          rows.push(['받지 못한 값', r.missing.map((m: string) => CAD_MISSING[m] || m).join(', ')]);
-        return `<dl class="spec" data-cad>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd class="ui-mono">${esc(v)}</dd>`).join('')}</dl>`;
-      })
-      .join('');
   const renderProps = (): void => {
     const box = byId('props'),
       it = state.sel ? UI.items.get(state.sel) : undefined;
@@ -1141,7 +933,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       ${sec('수치', spec(it))}
       ${sec('값', values)}
       ${inProject ? usedByHTML(it) : ''}
-      <div id="cadBox">${sec('CAD', cadHTML(it))}</div>
+      <div id="cadBox">${sec('CAD', cadHTML(it, state.p))}</div>
       ${sec('규칙', (it.rules || []).length ? '<ul class="rules">' + it.rules.map((r: string) => '<li>' + esc(r) + '</li>').join('') + '</ul>' : '', false)}`;
     UI.init(box);
     if (UI.lay) UI.lay.watch(box);
@@ -1160,7 +952,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     const sp = byId('props').querySelector('.spec:not([data-cad])');
     if (sp && typeof it.spec === 'function') sp.outerHTML = spec(it);
     const cb = byId('cadBox');
-    if (cb && it.cad) cb.innerHTML = sec('CAD', cadHTML(it));
+    if (cb && it.cad) cb.innerHTML = sec('CAD', cadHTML(it, state.p));
   };
 
   const select = (id: string | null | undefined) => {
