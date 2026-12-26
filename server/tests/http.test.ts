@@ -222,7 +222,7 @@ test('the page is served beside the API, and nothing outside its folder', async 
 });
 
 test('it says how long no call has run, and how many writes can be undone', async () => {
-  const { id, program, clock, commit } = linked({ 'a.css': '.sale { color: #d0664a }\n' });
+  const { id, program, clock } = linked({ 'a.css': '.sale { color: #d0664a }\n' });
   const server = await startServer(program, 0);
   onTestFinished(() => server.close());
   const quiet = async () => (await fetch(`${server.url}${API_PATH}/quiet`)).json();
@@ -255,7 +255,15 @@ test('it says how long no call has run, and how many writes can be undone', asyn
   clock.now += 60_000;
   expect(await quiet()).toEqual({ seconds: 60, undo: 0 });
   const values = [{ kind: 'color', value: '#d0664a', name: '--color-clay', group: 'color' }];
-  await commit('create_values_from_code', { values });
+  // asked of this server too: `commit` may ask another one (other-server.ts)
+  const create = async (step: object) => {
+    const body = JSON.stringify({ project: id, values, ...step });
+    return JSON.parse(
+      (await ask(server.port, `${API_PATH}/create_values_from_code`, {}, body)).body,
+    );
+  };
+  const { preview } = await create({ dry_run: true });
+  await create({ preview });
   expect(await quiet()).toMatchObject({ undo: 1 });
 });
 
