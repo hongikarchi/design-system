@@ -1497,7 +1497,9 @@
 }
 
 /* strip: the few facts under a screen's title, side by side, each value under its small name. Only the room between them
-   tells them apart: no box and no line. Where the strip itself is narrow they stand two and two, on common edges */
+   tells them apart: no box and no line. Where the strip itself is narrow they stand two and two, on common edges. Its
+   width is that of its place: it asks nothing of a box that fits its content, which then needs a width of its own.
+   [data-layout] stands twice where a rule has to win over the rows' lines */
 .ui-key-value-list[data-layout='strip'] {
   --_room: var(
     --space-6
@@ -1507,7 +1509,7 @@
   flex-wrap: wrap;
   gap: var(--space-3) var(--space-4);
 }
-.ui-key-value-list[data-layout='strip'][data-rules] > .ui-key-value-list__row {
+.ui-key-value-list[data-layout][data-layout='strip'] > .ui-key-value-list__row {
   display: block;
   flex: 0 1 auto;
   min-width: 0;
@@ -1577,7 +1579,7 @@
   }
 }
 @container (max-width: 30rem) {
-  .ui-key-value-list[data-layout='strip'][data-rules] > .ui-key-value-list__row {
+  .ui-key-value-list[data-layout][data-layout='strip'] > .ui-key-value-list__row {
     flex: 0 0 calc((100% - var(--space-4)) / 2);
     padding: 0;
   }

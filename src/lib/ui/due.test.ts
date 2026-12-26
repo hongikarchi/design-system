@@ -24,3 +24,9 @@ test('a date about a year away says its year', () => {
   expect(at('2027-01-12')).toBe('later 1월 12일');
   expect(at('2027-12-26')).toBe('later 2027년 12월 26일');
 });
+
+test('what is no day is given back, with nothing wrong said of it', () => {
+  for (const no of ['2026-12-25T09:00:00Z', '2026-02-30', '2026-12', ''])
+    expect(dueWords(no, { today: '2026-12-26' })).toEqual({ when: 'later', words: no });
+  expect(dueWords('2026-12-25', { today: '' }).words).toBe('2026-12-25');
+});

@@ -882,6 +882,10 @@ dialog.ui-biometric-prompt.is-closing {
   color: var(--color-ink);
   font-family: var(--font-mono);
 }
+/* no space stands between it and the value: a double click on the value would take its number along */
+.ui-masked-value__left {
+  user-select: none;
+}
 .ui-masked-value__left:not(:empty) {
   margin-inline-start: var(--space-3);
   color: var(--color-ink-3);

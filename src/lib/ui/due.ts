@@ -1,16 +1,22 @@
 /* due.ts: how near a due date is, and the words for it (the part `due-date`). Days are `YYYY-MM-DD`. The part draws the
    words it is given; they are made here, once for its HTML and its React component, because only the page knows which
    day it is today and how many days are soon. No DOM. */
-import { parseDay } from './days';
+import { iso, parseDay } from './days';
 
 export type DueWhen = 'late' | 'today' | 'soon' | 'later';
 
+/** Whether it is a day, `YYYY-MM-DD`, that a calendar has. */
+export const isDay = (s: string): boolean => iso(parseDay(s)) === s;
+
 /** 1일 지연, 오늘, 내일, 3일 뒤; past the days that are soon, the date itself (1월 12일), with its year where the day
-    alone would be read as another year's. */
+    alone would be read as another year's. A day is expected, not a time: `2026-12-25T23:00:00Z` is the 26th for a
+    reader in Seoul, and only the page knows where it is read. What is no day is given back as it is, `later`, so that
+    nothing wrong is said of it. */
 export const dueWords = (
   date: string,
   { today, soon = 3 }: { today: string; soon?: number },
 ): { when: DueWhen; words: string } => {
+  if (!isDay(date) || !isDay(today)) return { when: 'later', words: date };
   const due = parseDay(date),
     now = parseDay(today);
   // rounded: a day of a clock change is 23 or 25 hours long

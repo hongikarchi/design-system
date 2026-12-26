@@ -3186,6 +3186,7 @@
 	// src/lib/ui/behaviours/form/answer-group.ts
 	function wireAnswerGroup(el, { onAnswer } = {}) {
 		const status = $$32("[role=\"status\"]", el);
+		on$33(el, "keydown", (e) => e.repeat && e.key === "Enter" && e.target.closest(".ui-answer-button") && e.preventDefault());
 		on$33(el, "click", (e) => {
 			const b = e.target.closest(".ui-answer-button");
 			if (!b || $$32("[aria-busy=\"true\"]", el)) return;
@@ -3198,14 +3199,21 @@
 			b.setAttribute("aria-busy", "true");
 			others.forEach((x) => x.disabled = true);
 			if (status) status.textContent = "보내는 중";
-			onAnswer?.(b.dataset.value, () => {
+			const done = () => {
+				if (!busy.parentNode) return;
 				if (mark) busy.replaceWith(mark);
 				else busy.remove();
 				b.dataset.state = "default";
 				b.removeAttribute("aria-busy");
 				others.forEach((x) => x.disabled = false);
 				if (status) status.textContent = "";
-			});
+			};
+			try {
+				onAnswer?.(b.dataset.value, done);
+			} catch (error) {
+				done();
+				throw error;
+			}
 		});
 	}
 	// src/lib/ui/behaviours/form/checkbox.ts
@@ -6149,9 +6157,17 @@
 		});
 	}
 	// src/lib/ui/due.ts
+	/** Whether it is a day, `YYYY-MM-DD`, that a calendar has. */
+	var isDay = (s) => iso(parseDay(s)) === s;
 	/** 1일 지연, 오늘, 내일, 3일 뒤; past the days that are soon, the date itself (1월 12일), with its year where the day
-	alone would be read as another year's. */
+	alone would be read as another year's. A day is expected, not a time: `2026-12-25T23:00:00Z` is the 26th for a
+	reader in Seoul, and only the page knows where it is read. What is no day is given back as it is, `later`, so that
+	nothing wrong is said of it. */
 	var dueWords = (date, { today, soon = 3 }) => {
+		if (!isDay(date) || !isDay(today)) return {
+			when: "later",
+			words: date
+		};
 		const due = parseDay(date), now = parseDay(today);
 		const days = Math.round((due.getTime() - now.getTime()) / 864e5);
 		if (days < 0) return {
@@ -20070,10 +20086,16 @@
 		});
 	}
 	// src/lib/ui/behaviours/login/masked-value.ts
-	/** Returns what ends it: the value is taken out of the page, the clock and the buttons stop. */
+	/** What ends the wiring a row has now. */
+	var wired = /* @__PURE__ */ new WeakMap();
+	/** Returns what ends it: the value is taken out of the page, the clock and the buttons stop, and an answer that is still
+	to come is thrown away. A row that becomes another record's (a panel that goes from one record to the next) is ended,
+	or wired again, which ends the one before: its name may stay the same, and only the page knows whose value it is. */
 	function wireMaskedValue(el, { ask, seconds = 20 }) {
+		wired.get(el)?.();
 		const show = $$32("[data-show]", el), copy = $$32("[data-copy]", el), text = $$32(".ui-masked-value__text", el), left = $$32(".ui-masked-value__left", el), status = $$32("[role=\"status\"]", el), ended = new AbortController();
 		let clock, copied;
+		const gone = () => ended.signal.aborted || !text.isConnected;
 		const word = (b, words) => {
 			if (b) $$32("[data-word]", b).textContent = words;
 		};
@@ -20099,7 +20121,7 @@
 			if (!was) set("waiting", "", "");
 			try {
 				const value = await ask(why);
-				if (ended.signal.aborted) return;
+				if (gone()) return;
 				if (value === null) {
 					if (el.dataset.state === "waiting") set("masked", "", "");
 				} else if (why === "show") {
@@ -20107,7 +20129,7 @@
 					count(Date.now() + seconds * 1e3);
 				} else {
 					await navigator.clipboard.writeText(value);
-					if (ended.signal.aborted) return;
+					if (gone()) return;
 					if (el.dataset.state === "waiting") set("masked", "", "");
 					status.textContent = "복사했습니다";
 					word(copy, "복사됨");
@@ -20115,22 +20137,31 @@
 					copied = setTimeout(() => word(copy, "복사"), 1600);
 				}
 			} catch {
-				if (ended.signal.aborted) return;
+				if (gone()) return;
 				const failed = why === "show" ? "가져오지 못했습니다" : "복사하지 못했습니다";
 				set("failed", failed, failed);
 			} finally {
-				b.removeAttribute("aria-busy");
+				if (!ended.signal.aborted) b.removeAttribute("aria-busy");
 			}
 		};
 		const { signal } = ended;
-		if (show) on$33(show, "click", () => press(show, "show"), { signal });
-		if (copy) on$33(copy, "click", () => press(copy, "copy"), { signal });
-		return () => {
+		const wire = (b, why) => {
+			if (!b) return;
+			on$33(b, "click", () => press(b, why), { signal });
+			on$33(b, "keydown", (e) => e.repeat && e.key === "Enter" && e.preventDefault(), { signal });
+		};
+		wire(show, "show");
+		wire(copy, "copy");
+		const stop = () => {
+			if (signal.aborted) return;
 			ended.abort();
 			clearTimeout(copied);
 			word(copy, "복사");
+			for (const b of [show, copy]) b?.removeAttribute("aria-busy");
 			set("masked", "", "");
 		};
+		wired.set(el, stop);
+		return stop;
 	}
 	// src/lib/ui/behaviours/login/otp-input.ts
 	function wireOtpInput(el) {
@@ -20991,7 +21022,8 @@
 				rules: [
 					"가려져 있을 때 값은 화면의 코드 어디에도 두지 않는다. 부품이 누를 때마다 화면에 묻는다.",
 					"점은 값의 길이와 상관없이 늘 열 개다.",
-					"눈으로 볼 까닭이 없는 값에는 복사만 둔다(reveal=false)."
+					"눈으로 볼 까닭이 없는 값에는 복사만 둔다(reveal=false).",
+					"한 줄이 다른 대상의 값으로 바뀌는 화면에서는 누구의 값인지 알린다(React는 record, HTML은 다시 wireMaskedValue)."
 				],
 				diff: {
 					"password-field": "적어 넣는 칸이 아니라 이미 있는 값",

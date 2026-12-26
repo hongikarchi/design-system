@@ -628,6 +628,7 @@ export const login: Topic = {
         '가려져 있을 때 값은 화면의 코드 어디에도 두지 않는다. 부품이 누를 때마다 화면에 묻는다.',
         '점은 값의 길이와 상관없이 늘 열 개다.',
         '눈으로 볼 까닭이 없는 값에는 복사만 둔다(reveal=false).',
+        '한 줄이 다른 대상의 값으로 바뀌는 화면에서는 누구의 값인지 알린다(React는 record, HTML은 다시 wireMaskedValue).',
       ],
       diff: {
         'password-field': '적어 넣는 칸이 아니라 이미 있는 값',

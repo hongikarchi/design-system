@@ -27,7 +27,8 @@ export interface KeyValueListProps extends Omit<HTMLAttributes<HTMLDListElement>
       column in the same order where it is narrow. The later half of the fields is the second column's. */
   columns?: '1' | '2';
   /** `strip`: the few facts of a screen side by side, each value under its small name, with no lines; two beside each
-      other where the strip is narrow. `align`, `rules`, `density` and `columns` are the rows' only. */
+      other where the strip is narrow. It takes the width of its place: in a box that fits its content (inline-flex,
+      `width: fit-content`) give it a width. `align`, `rules`, `density` and `columns` are the rows' only. */
   layout?: 'rows' | 'strip';
   /** The fields, top to bottom. */
   items: KeyValueRow[];

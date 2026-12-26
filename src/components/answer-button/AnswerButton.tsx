@@ -1,4 +1,10 @@
-import type { ButtonHTMLAttributes, HTMLAttributes, MouseEvent, ReactNode } from 'react';
+import type {
+  ButtonHTMLAttributes,
+  HTMLAttributes,
+  KeyboardEvent,
+  MouseEvent,
+  ReactNode,
+} from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/form.css';
 import '../../lib/ui/topics/loading.css';
@@ -26,6 +32,7 @@ export function AnswerButton({
   children,
   className,
   onClick,
+  onKeyDown,
   ...rest
 }: AnswerButtonProps) {
   const sending = state === 'sending';
@@ -38,6 +45,11 @@ export function AnswerButton({
       disabled={disabled || state === 'disabled'}
       onClick={(e: MouseEvent<HTMLButtonElement>) => {
         if (!sending) onClick?.(e);
+      }}
+      onKeyDown={(e: KeyboardEvent<HTMLButtonElement>) => {
+        // Enter held presses a button again and again: after each refusal the answer would be sent anew
+        if (e.repeat && e.key === 'Enter') e.preventDefault();
+        onKeyDown?.(e);
       }}
       {...rest}
     >

@@ -23,6 +23,12 @@ test('the words worked out from the date are the registry’s', () => {
     expect(normalizeMarkup(renderToStaticMarkup(sample(v.changed)))).toBe(normalizeMarkup(v.html));
 });
 
+test('what is no day is shown as it is, with no day in words beside it', () => {
+  const html = renderToStaticMarkup(<DueDate date="2026-12-25T09:00:00Z" today="2026-12-26" />);
+  expect(html).toContain('>2026-12-25T09:00:00Z<');
+  expect(html + renderToStaticMarkup(<DueDate date="" />)).not.toMatch(/title|NaN|지연/);
+});
+
 test('a page that counts in its own way gives the kind and the words', () => {
   const html = renderToStaticMarkup(
     <DueDate date="2026-12-14" today="2026-12-10" when="soon">

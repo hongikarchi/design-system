@@ -7,11 +7,19 @@ export function wireAnswerGroup(
     onAnswer,
   }: {
     /** Called with the pressed answer's data-value: the page sends it, and calls `done` to put the buttons back (it
-        could not be sent). Left out, the pressed one goes on saying that it is being sent. */
+        could not be sent); only the first call of it counts. One that throws at once puts them back too. Left out, the
+        pressed one goes on saying that it is being sent. */
     onAnswer?: (value: string, done: () => void) => void;
   } = {},
 ): void {
   const status = $('[role="status"]', el);
+  // Enter held presses a button again and again: after each refusal the answer would be sent anew
+  on(
+    el,
+    'keydown',
+    (e) =>
+      e.repeat && e.key === 'Enter' && e.target.closest('.ui-answer-button') && e.preventDefault(),
+  );
   on(el, 'click', (e) => {
     const b: El | null = e.target.closest('.ui-answer-button');
     if (!b || $('[aria-busy="true"]', el)) return;
@@ -26,13 +34,20 @@ export function wireAnswerGroup(
     b.setAttribute('aria-busy', 'true');
     others.forEach((x) => (x.disabled = true));
     if (status) status.textContent = '보내는 중';
-    onAnswer?.(b.dataset.value!, () => {
+    const done = () => {
+      if (!busy.parentNode) return; // put back already: a late second call must not touch the next try
       if (mark) busy.replaceWith(mark);
       else busy.remove();
       b.dataset.state = 'default';
       b.removeAttribute('aria-busy');
       others.forEach((x) => (x.disabled = false));
       if (status) status.textContent = '';
-    });
+    };
+    try {
+      onAnswer?.(b.dataset.value!, done);
+    } catch (error) {
+      done();
+      throw error;
+    }
   });
 }
