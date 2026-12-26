@@ -311,6 +311,41 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     }
     return [];
   };
+  /* where the page stands, over the cards */
+  const crumbHTML = (searching: boolean): string => {
+    const t = UI.topics.find((x) => x.id === state.topic);
+    return state.screen || (state.project && !ready())
+      ? state.screen
+        ? `<b>${screens.find((x) => x.id === state.screen)!.ko}</b>`
+        : ''
+      : searching
+        ? `<span>찾기</span><b>${esc(state.q)}</b><i class="ui-mono">${shown}</i>`
+        : state.topic === 'values'
+          ? `<button type="button" data-topic="all">전체</button><b>색, 글자, 간격</b><i class="ui-mono">${shownTokens().length}</i>`
+          : t
+            ? `<button type="button" data-topic="all">전체</button><button type="button" data-topic="sys:${t.system || 'ui'}">${esc(viewName('sys:' + (t.system || 'ui'))[0])}</button><button type="button" data-topic="grp:${t.system || 'ui'}:${groupOf(t).id}">${groupOf(t).ko}</button><b>${esc(t.ko)}</b><i class="ui-mono">${shown}</i>`
+            : state.topic.startsWith('sys:')
+              ? `<button type="button" data-topic="all">전체</button><b>${esc(viewName(state.topic)[0])}</b><i class="ui-mono">${shown}</i>`
+              : state.topic.startsWith('grp:')
+                ? `<button type="button" data-topic="all">전체</button><button type="button" data-topic="sys:${state.topic.split(':')[1]}">${esc(viewName(state.topic)[0])}</button><b>${esc(viewName(state.topic)[1])}</b><i class="ui-mono">${shown}</i>`
+                : `<b>전체</b><i class="ui-mono">${shown}</i>`;
+  };
+  /* what the page shows is kept in its address */
+  const keepAddress = () => {
+    const p = new URLSearchParams();
+    if (state.project) p.set('project', state.project);
+    if (state.screen) p.set('screen', state.screen);
+    if (state.topic !== 'all') p.set('topic', state.topic);
+    if (state.q) p.set('q', state.q);
+    if (state.view === 'list') p.set('view', 'list');
+    if (state.used) p.set('used', '1');
+    if (root.dataset.theme && root.dataset.theme !== 'default') p.set('theme', root.dataset.theme);
+    history.replaceState(
+      null,
+      '',
+      location.pathname + location.search + (p.toString() ? '#' + p : ''),
+    );
+  };
   const { showTree, openPath, wireTreeKeys } = pageTree(side, state, kept);
   const apply = () => {
     const words = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -394,23 +429,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
     /* the switch keeps parts: over a project's values alone it has nothing to do */
     byId('usedSw').closest<HTMLElement>('.bar__used')!.hidden =
       !!state.project && state.topic === 'values' && !searching;
-    byId('crumb').innerHTML =
-      state.screen || (state.project && !ready())
-        ? state.screen
-          ? `<b>${screens.find((x) => x.id === state.screen)!.ko}</b>`
-          : ''
-        : searching
-          ? `<span>찾기</span><b>${esc(state.q)}</b><i class="ui-mono">${shown}</i>`
-          : state.topic === 'values'
-            ? `<button type="button" data-topic="all">전체</button><b>색, 글자, 간격</b><i class="ui-mono">${shownTokens().length}</i>`
-            : t
-              ? `<button type="button" data-topic="all">전체</button><button type="button" data-topic="sys:${t.system || 'ui'}">${esc(viewName('sys:' + (t.system || 'ui'))[0])}</button><button type="button" data-topic="grp:${t.system || 'ui'}:${groupOf(t).id}">${groupOf(t).ko}</button><b>${esc(t.ko)}</b><i class="ui-mono">${shown}</i>`
-              : state.topic.startsWith('sys:')
-                ? `<button type="button" data-topic="all">전체</button><b>${esc(viewName(state.topic)[0])}</b><i class="ui-mono">${shown}</i>`
-                : state.topic.startsWith('grp:')
-                  ? `<button type="button" data-topic="all">전체</button><button type="button" data-topic="sys:${state.topic.split(':')[1]}">${esc(viewName(state.topic)[0])}</button><b>${esc(viewName(state.topic)[1])}</b><i class="ui-mono">${shown}</i>`
-                  : `<b>전체</b><i class="ui-mono">${shown}</i>`;
-
+    byId('crumb').innerHTML = crumbHTML(searching);
     const n = state.project && !ready() ? '' : UI.countWords(shownTokens().length);
     $$('.tree__row[data-topic="values"] > i, [data-frame="values"] .frame__label > i').forEach(
       (x) => {
@@ -418,19 +437,7 @@ export function startCatalog(host: CatalogHost): CatalogControl | null {
       },
     );
 
-    const p = new URLSearchParams();
-    if (state.project) p.set('project', state.project);
-    if (state.screen) p.set('screen', state.screen);
-    if (state.topic !== 'all') p.set('topic', state.topic);
-    if (state.q) p.set('q', state.q);
-    if (state.view === 'list') p.set('view', 'list');
-    if (state.used) p.set('used', '1');
-    if (root.dataset.theme && root.dataset.theme !== 'default') p.set('theme', root.dataset.theme);
-    history.replaceState(
-      null,
-      '',
-      location.pathname + location.search + (p.toString() ? '#' + p : ''),
-    );
+    keepAddress();
     requestAnimationFrame(() => zoomNotes(sheet));
   };
   on(window, 'resize', () => zoomNotes(sheet));
