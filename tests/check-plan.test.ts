@@ -142,7 +142,14 @@ test('what a part on a page is made of asks for the check of that page', () => {
   expect(runs('src/lib/ui/topics/onboarding.css')).toContain(OVERLAYS); // a stylesheet its page names
 });
 
-test.each([...SCREENS, OVERLAYS, BANNERS, DENSE, LISTS])('%s: its page is read', (name) => {
-  const parts = tracked.filter((file) => file.startsWith('src/components/'));
-  expect(parts.filter((file) => runs(file).includes(name)).length).toBeGreaterThan(5);
-});
+// together they tell the pages apart: a page that cannot be read, or another one in its place, fails here
+test.each([
+  ['text-field/TextField.tsx', SCREENS],
+  ['tooltip/Tooltip.tsx', [OVERLAYS]],
+  ['date-field/DateField.tsx', [BANNERS]],
+  ['avatar/Avatar.tsx', [DENSE]],
+  ['sort-control/SortControl.tsx', [BANNERS, LISTS]],
+  ['kebab/Kebab.tsx', [DENSE, LISTS]],
+])('%s asks for the pages that show it, and no other', (part, pages) =>
+  expect(runs(`src/components/${part}`)).toEqual([check, ...pages]),
+);

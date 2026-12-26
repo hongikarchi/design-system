@@ -158,7 +158,7 @@ const TEMPLATE = [
     repository's root. `none`: only `npm run check`, the release or a person reads it, whatever else matches. A path in
     no row, or in one that says `all`, asks for the full set: what every part stands on (the values, ui.css, ui.ts, the
     catalogue, the screens in src/pages, the runner, the packages) is left out of the table on purpose, and what nobody
-    thought of is too. Which components a check's page shows is not written here: `PAGES` reads it from the page. */
+    thought of is too. Which components a page of `PAGES` shows is not written here: it is read from the page. */
 export const COVERS: [RegExp, string[] | 'all' | 'none'][] = [
   [
     /\.md$|\.test\.tsx?$|^(\.github|desktop|docs|examples|tests|server\/tests|public\/figma)\//,
@@ -280,32 +280,33 @@ const PAGES: Record<string, string> = {
   'open lists over a phone keyboard': `${CHECK}/open-lists.ts`,
 };
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-/** The files that a file of the repository imports. A check writes its page's imports from the root. */
+/** The files that a file of the repository imports. A check writes its page's imports from the root, and its own from
+    its folder. */
 function imports(file: string): string[] {
   const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
-  const folder = file.startsWith(CHECK) ? '' : path.posix.dirname(file);
-  return [...text.matchAll(/(?:from|import) '(\.[^']+)'/g)].flatMap(([, to]) => {
-    const one = path.posix.join(folder, to!);
-    return [one, `${one}.ts`, `${one}.tsx`, `${one}/index.ts`].filter((name) =>
-      fs.statSync(path.join(ROOT, name), { throwIfNoEntry: false })?.isFile(),
-    );
-  });
+  const folder = path.posix.dirname(file);
+  const from = file.startsWith(CHECK) ? ['', folder] : [folder];
+  return [...text.matchAll(/(?:from |import[ (])'(\.[^']+)'/g)]
+    .flatMap(([, to]) => from.map((base) => path.posix.join(base, to!)))
+    .flatMap((one) => [one, `${one}.ts`, `${one}.tsx`, `${one}/index.ts`])
+    .filter((name) => fs.statSync(path.join(ROOT, name), { throwIfNoEntry: false })?.isFile());
 }
-/** These files and all they import, however deep. */
-function reach(files: string[]): Set<string> {
+/** These files and all they import, however deep; only the files in `folder` are read. */
+function reach(files: string[], folder = ''): Set<string> {
   const seen = new Set(files); // the loop goes on over what it adds
-  for (const file of seen) for (const one of imports(file)) seen.add(one);
+  for (const file of seen)
+    if (file.startsWith(folder)) for (const one of imports(file)) seen.add(one);
   return seen;
 }
 const shown = new Map<string, Set<string>>();
 /** The components a page shows, the stylesheets a check names beside them, and all they are made of. The plain parts a
-    check's page draws are not in it: it imports every topic for them. */
+    check's page draws are not in it: they have rows in `COVERS`. */
 function shows(page: string): Set<string> {
   let files = shown.get(page);
   if (!files) {
     files = reach(
       page.startsWith(CHECK)
-        ? imports(page).filter((file) => !file.endsWith('.ts'))
+        ? [...reach([page], CHECK)].filter((file) => !file.endsWith('.ts'))
         : [...reach([page])].filter((file) => file.startsWith('src/components/')),
     );
     shown.set(page, files);
