@@ -892,6 +892,11 @@
   .ui-month-view__names {
     border-top: 0.3125rem solid var(--color-ink);
   }
+  @container (width >= 35rem) {
+    .ui-month-view:not([data-form='narrow']) .ui-month-view__names {
+      border: 0;
+    }
+  }
 }
 .ui-month-view__name,
 .ui-month-view__more,
@@ -953,7 +958,6 @@
     width: auto;
     height: auto;
     margin: 0;
-    border: 0;
     border-radius: 0;
     background: none;
   }
