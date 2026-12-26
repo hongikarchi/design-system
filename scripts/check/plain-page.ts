@@ -4,7 +4,7 @@
 //   A select and a dialog in a .ui-page look there as they do under ui.css, each with its topic's stylesheet alone
 //   Both are used by press and by keys with the files of their behaviour alone: wireSelect and wireLayers, no UI, no React
 //   So are the parts of behaviours/, each by the one thing its file is for
-//   A coupon field and a mobile menu on a page with the registry keep what that page wrote itself
+//   A coupon field, a mobile menu and the search parts on a page with the registry keep what that page wrote itself
 //   node scripts/check/plain-page.ts
 import fs from 'node:fs';
 import path from 'node:path';
@@ -134,6 +134,25 @@ const HANDING: Record<string, [wire: string, handed?: string]> = {
   'web-nav/utility-nav': ['wireUtilityNav'],
   'web-nav/language-switcher': ['wireLanguageSwitcher'],
   'web-nav/mobile-menu': ['wireMobileMenu'],
+  'search/search-bar': ['wireSearchBar'],
+  'search/autocomplete': [
+    'wireAutocomplete',
+    "{ find: (q) => people.filter((p) => p.name.includes(q)), none: '그런 사람이 없습니다' }",
+  ],
+  'search/recent-searches': ['wireRecentSearches'],
+  'search/filter-chips': ['wireFilterChips'],
+  'search/sort-control': ['wireSortControl'],
+  'search/command-palette': [
+    'wireCommandPalette',
+    `{ find: (q) => ['열기', '닫기'].filter((label) => label.includes(q))
+          .map((label) => ({ group: '<b>창</b>', label, glyph: 'plus', keys: '', said: '창 ' + label })),
+      onRun: (row) => said.push(row.dataset.said, !row.isConnected && !document.querySelector('dialog[open]') ? '닫힌 뒤' : '닫히기 전') }`,
+  ],
+  'search/search-scope': ['wireSearchScope'],
+  'navigation/sticky-header': ['wireStickyHeader'],
+  'navigation/app-frame': ['wireAppFrame'],
+  'navigation/pagination': ['wirePagination'],
+  'navigation/infinite-scroll': ['wireInfiniteScroll'],
   'form/check-all': ['wireCheckAll'],
   'form/char-count': ['wireCharCount'],
   'content/comment-fold': ['wireCommentFold'],
@@ -217,6 +236,11 @@ const BESIDE: Record<string, string> = {
   'access-level': 'wireMenu(el);',
   'language-switcher': 'wireMenu(el);',
   'embed-code': "wireRadios(el.querySelector('[role=radiogroup]'));",
+  /* after the list, as its head comment says */
+  autocomplete: "queueMicrotask(() => wireSearchBar(el.querySelector('.ui-search-bar')));",
+  'sort-control': 'wireMenu(el);',
+  'search-scope':
+    "wireMenu(el.querySelector('.ui-search-scope__menu')); wireSearchBar(el.querySelector('.ui-search-bar'));",
 };
 /* where the first specimen is a still one, or lacks what the part works with */
 const asDialog = (html: string) =>
@@ -238,6 +262,15 @@ const LIVE: Record<string, (html: string) => string> = {
     ),
   'biometric-prompt': asDialog,
   'share-sheet': asDialog,
+  'command-palette': (html) =>
+    `<button type="button" data-open="#palette">명령</button>${asDialog(html).replace('<dialog', '$& id="palette"')}`,
+  'sticky-header': (html) =>
+    `<div class="pane" style="height: 120px; overflow: auto">${html}<p style="height: 400px">긴 목록</p></div>`,
+  'app-frame': (html) =>
+    html
+      .replace(/<nav/, '<a class="ui-app-frame__skip" href="#skipped">본문으로 건너뛰기</a>$&')
+      .replace('class="ui-app-frame__screen"', '$& tabindex="-1"'),
+  'infinite-scroll': (html) => html.replace('<div ', '<div style="height: 120px" '),
   'split-view': (html) => `<div style="width: 640px">${html}</div>`,
   /* the frame around what the tour points at is the page's own: its card hangs in it */
   'product-tour': (html) =>
@@ -317,9 +350,11 @@ const js = await build({
       wireLayers();
       const said = (window.said = []), works = (window.works = []), told = (window.told = []);
       for (const type of ['ui-save', 'ui-pick', 'ui-unavailable', 'ui-change', 'ui-coupon', 'ui-step', 'ui-rate',
-        'ui-dismiss', 'ui-remove', 'ui-state'])
+        'ui-dismiss', 'ui-remove', 'ui-state', 'ui-filter', 'ui-sort', 'ui-scope', 'ui-page'])
         document.addEventListener(type, ({ detail }) => told.push(type + ' ' +
           (detail instanceof Element ? detail.textContent.trim() : JSON.stringify(detail))));
+      document.addEventListener('ui-more', ({ detail }) => (window.more = detail.done));
+      const people = [{ name: '김<i>가람', meta: '설계' }, { name: '이나래' }];
       ${Object.entries(HANDING)
         .map(([file, [wire, handed = '{}']]) => {
           const name = path.basename(file);
@@ -1438,6 +1473,184 @@ await ok(
   'coach tour: at its end the focus is back on what started it',
 );
 
+const searching = part('search-bar', 'input');
+const cross = part('search-bar', '.ui-search-bar__clear');
+await searching.pressSequentially('면');
+await ok(() => cross.isVisible(), 'search bar: the cross comes with the first letter');
+await searching.press('Escape');
+await ok(
+  async () => (await searching.inputValue()) === '' && !(await cross.isVisible()),
+  'search bar: Escape clears the field',
+);
+await searching.fill('면');
+await cross.click();
+await ok(
+  async () => (await searching.inputValue()) === '' && (await holds('#search-bar input')()),
+  'search bar: so does the cross, and the focus is back in the field',
+);
+
+const suggested = part('autocomplete', '[role=option]');
+const naming = part('autocomplete', 'input');
+await naming.click();
+await ok(
+  async () =>
+    String(await suggested.allTextContents()) === '김<i>가람설계,이나래' &&
+    (await suggested.first().isVisible()),
+  "autocomplete: from the start the list holds the page's own rows, as text",
+);
+await told();
+await naming.press('ArrowDown');
+await naming.press('Enter');
+await ok(
+  async () => (await naming.inputValue()) === '김<i>가람' && !(await suggested.first().isVisible()),
+  'autocomplete: an arrow and Enter put a row into the field and close the list',
+);
+await ok((await told()) === 'ui-pick "김<i>가람"', 'autocomplete: the page is told which');
+await naming.fill('없');
+await ok(
+  async () => String(await suggested.allTextContents()) === '그런 사람이 없습니다',
+  'autocomplete: nothing found, it says so in the words of the page',
+);
+await naming.press('Escape');
+await ok(
+  async () => !(await suggested.first().isVisible()) && (await naming.inputValue()) === '없',
+  'autocomplete: Escape closes the list and leaves the word',
+);
+await naming.press('Escape');
+await ok(async () => (await naming.inputValue()) === '', 'autocomplete: the next Escape clears it');
+await naming.fill('이');
+await ok(
+  async () => (await part('autocomplete', 'mark').textContent()) === '이',
+  'autocomplete: what was typed is marked in the row',
+);
+await searching.click();
+await ok(
+  async () => !(await suggested.first().isVisible()),
+  'autocomplete: a press outside closes it',
+);
+
+const terms = part('recent-searches', '[data-term]');
+await told();
+await terms.nth(2).click();
+await ok(
+  async () =>
+    String((await terms.allInnerTexts()).map((t) => t.trim())) === 'A-301,단면도,1층 평면',
+  'recent searches: a used word goes to the top',
+);
+await ok((await told()) === 'ui-pick "A-301"', 'recent searches: the page is told which');
+await part('recent-searches', '[data-remove]').first().click();
+await ok(
+  async () => (await terms.count()) === 2 && (await holds('#recent-searches li:first-child *')()),
+  'recent searches: the cross takes one away, and the focus goes to the next',
+);
+await part('recent-searches', '.ui-recent-searches__clear').click();
+await ok(
+  () => part('recent-searches', '.ui-recent-searches__none').isVisible(),
+  'recent searches: all gone, it says so',
+);
+await tab.getByRole('button', { name: '되돌리기' }).click();
+await ok(async () => (await terms.count()) === 2, 'recent searches: and there is a way back');
+
+await part('filter-chips', '[data-value="단면"]').click();
+await part('filter-chips', '.ui-filter-chips__clear').click();
+await ok(
+  async () =>
+    (await part('filter-chips', '[aria-pressed="true"]').count()) === 0 &&
+    !(await part('filter-chips', '.ui-filter-chips__clear').isVisible()) &&
+    (await holds('#filter-chips [data-value="평면"]')()),
+  'filter chips: 지우기 takes all off and leaves the focus on the first',
+);
+await ok(
+  (await told()) === 'ui-filter ["평면","단면"] / ui-filter []',
+  'filter chips: the page is told which are on, each time',
+);
+
+await part('sort-control', '.ui-sort-control__button').click();
+await part('sort-control', '[data-value="name"]').click();
+await ok(
+  async () =>
+    (await part('sort-control', '.ui-sort-control__value').textContent()) === '이름순' &&
+    (await told()).includes('ui-sort "name"'),
+  'sort control: the picked order is on the button, and the page is told',
+);
+
+const command = part('command-palette', '[role=option]');
+await tab.locator('[data-open="#palette"]').click();
+await ok(
+  async () =>
+    (await command.first().isVisible()) &&
+    String(await command.allTextContents()) === '열기,닫기' &&
+    (await part('command-palette', '.ui-command-palette__group').innerText()) === '<b>창</b>',
+  "command palette: from the start it holds the page's own commands, as text",
+);
+await said();
+const asking = part('command-palette', 'input');
+await asking.fill('닫');
+await asking.press('Enter');
+await ok(
+  async () => !(await asking.isVisible()) && (await said()) === '창 닫기 / 닫힌 뒤',
+  'command palette: Enter closes it, and then the page runs the command',
+);
+await tab.locator('[data-open="#palette"]').click();
+await asking.fill('열');
+await asking.press('Escape');
+await ok(
+  async () => !(await asking.isVisible()) && (await asking.inputValue()) === '',
+  'command palette: Escape closes it, and the next opening starts empty',
+);
+ok(
+  (await said()) === '',
+  'command palette: closed with Escape it runs nothing, not what ran before',
+);
+
+await told();
+await part('search-scope', '.ui-search-scope__button').click();
+await part('search-scope', '[data-value="사진"]').click();
+await ok(
+  async () =>
+    (await part('search-scope', '.ui-search-scope__button').innerText()) === '사진' &&
+    (await part('search-scope', 'input').getAttribute('placeholder')) === '사진에서 찾기' &&
+    (await told()).includes('ui-scope "사진"'),
+  'search scope: the picked place is on the button and in the field, and the page is told',
+);
+
+await part('sticky-header').evaluate((el) => (el.parentElement!.scrollTop = 40));
+await ok(
+  async () => (await part('sticky-header').getAttribute('data-scrolled')) === 'true',
+  'sticky header: it marks itself once its pane is scrolled',
+);
+
+const address = tab.url();
+await part('app-frame', '.ui-app-frame__skip').focus();
+await tab.keyboard.press('Enter');
+await ok(
+  async () => (await holds('#app-frame .ui-app-frame__screen')()) && tab.url() === address,
+  'app frame: the skip link goes to the screen, and the address stays',
+);
+
+await told();
+await part('pagination', '[data-page="4"]').click();
+await part('pagination', '[data-step="1"]').click();
+await ok(
+  async () =>
+    (await part('pagination', '[aria-current="page"]').textContent()) === '5' &&
+    (await holds('#pagination [data-step="-1"]')()),
+  'pagination: at the last page the focus goes to the step that is left',
+);
+await ok((await told()) === 'ui-page 4 / ui-page 5', 'pagination: the page is told each time');
+
+const feed = part('infinite-scroll');
+const down = () => feed.evaluate((el) => ((el.scrollTop = 0), (el.scrollTop = el.scrollHeight)));
+const feeding = (state: string) => async () => (await feed.getAttribute('data-state')) === state;
+await down();
+await ok(feeding('loading'), 'infinite scroll: at its end it asks the page for more');
+await tab.evaluate('more(false)');
+await ok(feeding('idle'), 'infinite scroll: with more to come it waits again');
+await down();
+await ok(feeding('loading'), 'infinite scroll: and asks again');
+await tab.evaluate('more(true)');
+await ok(feeding('end'), 'infinite scroll: with nothing left it says so');
+
 /* a part with nothing but its element, or with less than the page may give: put on the page, looked at, then wired */
 const put = async (html: string, wiring: string) => {
   await tab.evaluate(`(() => {
@@ -1742,6 +1955,61 @@ await ok(
   'mobile menu: a language button before the menu button stays as it is',
 );
 
+/* the search parts of a page that writes their rows itself */
+const rowOf = (text: string) =>
+  `<li class="ui-opt" role="option" id="mine" data-value="${text}">${text}</li>`;
+await put(
+  markup('autocomplete'),
+  `wireAutocomplete(el); const list = el.querySelector('ul');
+  el.querySelector('input').addEventListener('input', () => (list.innerHTML = ${JSON.stringify(rowOf('새로'))}));`,
+);
+const lone = tab.locator('#put input');
+await lone.click();
+await ok(
+  async () => (await text('.ui-opt')) === '배치도A-001',
+  'autocomplete without find: the rows of the HTML stay',
+);
+await lone.fill('ㅅ');
+await lone.press('ArrowDown');
+await lone.press('Enter');
+await ok(
+  async () => (await lone.inputValue()) === '새로',
+  'autocomplete without find: a row the page wrote is picked',
+);
+await put(
+  asDialog(markup('command-palette')),
+  "wireCommandPalette(el); el.showModal(); el.querySelector('input').focus();",
+);
+await lone.press('ArrowDown');
+await ok(
+  async () => (await text('.ui-opt[aria-selected="true"] span')) === '도면 내보내기',
+  'command palette without find: the arrows move over the rows of the HTML',
+);
+await lone.press('Enter');
+await ok(async () => !(await lone.isVisible()), 'command palette without onRun: Enter closes it');
+const numbers = async () => String(await tab.locator('#put [role=radio] i').allTextContents());
+const tabsOf = (handed: string) =>
+  put(
+    markup('search-scope', 'ui-search-scope__tabs'),
+    `wireRadios(el.querySelector('.ui-search-scope__tabs')); wireSearchScope(el, ${handed});`,
+  );
+await tabsOf('{ count: (place, q) => place.length * 10 + q.length }');
+await ok(
+  (await numbers()) === '20,20,20,20',
+  "search scope: from the start the page's own numbers",
+);
+await lone.fill('면');
+await tab.locator('#put [data-value="문서"]').click();
+await ok(
+  async () =>
+    (await numbers()) === '21,21,21,21' &&
+    (await lone.getAttribute('placeholder')) === '문서에서 찾기',
+  'search scope: the numbers follow the words, and a tab names the place in the field',
+);
+await tabsOf('{}');
+await lone.fill('면');
+await ok((await numbers()) === '13,6,5,2', 'search scope without count: the numbers stay');
+
 /* the same parts on a page with the registry: what that page wrote itself is kept */
 const registry = await build({
   stdin: {
@@ -1762,7 +2030,12 @@ await own.setContent(
       .replace('견본 코드 WELCOME10', '봄 쿠폰을 넣으세요')}${markup('mobile-menu').replace(
       '<button',
       '<button type="button" aria-expanded="false">찾기</button><button',
-    )}</div>`,
+    )}${markup('autocomplete').replace(/<li.*<\/li>/s, rowOf('우리 것'))}${markup(
+      'command-palette',
+    ).replace(
+      /<p class="ui-command-palette__group.*?(?=<\/div><div class="ui-command-palette__foot)/s,
+      rowOf('우리 일'),
+    )}${markup('search-scope', 'ui-search-scope__tabs').replace('<i>13</i>', '<i>99</i>')}</div>`,
   ),
 );
 await own.addScriptTag({ content: registry.outputFiles[0]!.text });
@@ -1782,6 +2055,14 @@ await ok(
     (await own.locator('.ui-mobile-menu').isVisible()) &&
     (await own.getByRole('button', { name: '찾기' }).count()) === 1,
   'mobile menu in the registry: another button before the menu button stays as it is',
+);
+
+await ok(
+  async () =>
+    (await own.locator('.ui-autocomplete .ui-opt').allTextContents()).join() === '우리 것' &&
+    (await own.locator('.ui-command-palette .ui-opt').allTextContents()).join() === '우리 일' &&
+    (await own.locator('.ui-search-scope__tabs i').first().textContent()) === '99',
+  'search parts in the registry: the rows and the numbers of the page stay until something is typed',
 );
 
 await ok(!errors.length, `no error in the page: ${errors}`);
