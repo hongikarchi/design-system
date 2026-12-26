@@ -41,9 +41,16 @@ const { values: given } = parseArgs({
 });
 const { ok, end } = checks();
 await turn();
-const temp = fs.realpathSync.native(
-  fs.mkdtempSync(path.join(os.tmpdir(), 'design-system-answers-')),
-);
+const FOLDER = path.join(os.tmpdir(), 'design-system-answers-');
+// a run whose Node died (issue #300) leaves its folder, some 35 MB or more; none of an hour ago still runs
+for (const left of fs.globSync(FOLDER.replaceAll('\\', '/') + '*'))
+  try {
+    if (Date.now() - fs.statSync(left).mtimeMs > 60 * 60_000)
+      fs.rmSync(left, { recursive: true, force: true });
+  } catch {
+    /* another program holds it: the next run tries again */
+  }
+const temp = fs.realpathSync.native(fs.mkdtempSync(FOLDER));
 /** Entries written down in the same millisecond come in either order. */
 const unordered = ({ name, good, answer }: Step): unknown =>
   name === 'list_activity' && good
