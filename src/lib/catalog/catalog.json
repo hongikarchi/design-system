@@ -16659,11 +16659,23 @@
                 "True",
                 "False"
               ],
+              "Copyable": [
+                "True",
+                "False"
+              ],
               "State": [
                 "Masked",
                 "Waiting",
                 "Shown",
                 "Failed"
+              ],
+              "Disabled": [
+                "False",
+                "True"
+              ],
+              "Error": [
+                "False",
+                "True"
               ]
             }
           },
@@ -16674,17 +16686,32 @@
                 "true",
                 "false"
               ],
+              "data-copyable": [
+                "true",
+                "false"
+              ],
               "data-state": [
                 "masked",
                 "waiting",
                 "shown",
                 "failed"
+              ],
+              "data-disabled": [
+                "false",
+                "true"
+              ],
+              "data-error": [
+                "false",
+                "true"
               ]
             }
           },
           "defaults": {
             "reveal": "true",
-            "state": "masked"
+            "copyable": "true",
+            "state": "masked",
+            "disabled": "false",
+            "error": "false"
           },
           "parts": {
             "이름": "name",
@@ -16693,6 +16720,7 @@
             "보이는 값": "text",
             "남은 초": "left",
             "버튼": "tools",
+            "까닭": "error",
             "묶음": "group"
           },
           "slots": {},
@@ -16702,13 +16730,16 @@
             "color/ink",
             "color/ink-2",
             "color/ink-3",
+            "color/danger",
             "type/body",
+            "type/label",
             "type/small",
             "font/mono",
             "space/1",
             "space/2",
             "space/3",
             "space/4",
+            "size/control-s",
             "radius/m"
           ]
         }

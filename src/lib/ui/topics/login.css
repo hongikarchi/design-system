@@ -850,11 +850,14 @@ dialog.ui-biometric-prompt.is-closing {
 }
 
 /* ===== masked-value · 가려진 값 =====
-   Figma: Login / Masked value   Reveal=True|False  State=Masked|Waiting|Shown|Failed
+   Figma: Login / Masked value   Reveal=True|False  Copyable=True|False  State=Masked|Waiting|Shown|Failed  Disabled=False|True  Error=False|True
    Rows on one quiet ground: the name, ten dots, 보기 and 복사. The dots are always ten, so they do not tell how long the
    value is. The buttons are of one width, whatever they say, so nothing beside them moves when 보기 becomes 가리기; the
    seconds left stand by the value they are about. What is shown takes the place of the dots, in the mono face, where a
-   1 is not an l. In a narrow place the value has a line of its own under its name. */
+   1 is not an l. In a narrow place the value has a line of its own under its name. A row may have either button or
+   none, and is as high without; buttons that cannot be pressed now are faint (aria-disabled="true", and
+   data-disabled="true" on the row), never 가리기; why a value could not be opened stands under the row, over its whole
+   width. */
 .ui-masked-value,
 .ui-masked-value-group {
   border-radius: var(--radius-m);
@@ -895,6 +898,16 @@ dialog.ui-biometric-prompt.is-closing {
   color: var(--color-ink);
   font-family: var(--font-mono);
 }
+.ui-masked-value[data-reveal='false'][data-copyable='false'] {
+  min-height: calc(var(--size-control-s) + 2 * var(--space-2));
+}
+.ui-masked-value__error {
+  grid-column: 1 / -1;
+  margin: 0 var(--space-2) var(--space-1) 0;
+  color: var(--color-danger);
+  font-size: var(--type-label);
+  overflow-wrap: anywhere;
+}
 /* no space stands between it and the value: a double click on the value would take its number along */
 .ui-masked-value__left {
   user-select: none;
@@ -922,12 +935,12 @@ dialog.ui-biometric-prompt.is-closing {
   color: var(--color-ink-2);
 }
 @media (hover: hover) {
-  .ui-masked-value__tools > .ui-button:hover {
+  .ui-masked-value__tools > .ui-button:hover:where(:not(:disabled, [aria-disabled='true'])) {
     background: var(--color-press);
     color: var(--color-ink);
   }
 }
-.ui-masked-value__tools > .ui-button:active {
+.ui-masked-value__tools > .ui-button:active:where(:not(:disabled, [aria-disabled='true'])) {
   background: color-mix(in srgb, var(--color-press) 88%, var(--color-ink));
   color: var(--color-ink);
 }
@@ -945,5 +958,8 @@ dialog.ui-biometric-prompt.is-closing {
     grid-row: 2;
     grid-column: 1 / -1;
     padding-inline-end: var(--space-2);
+  }
+  .ui-masked-value__error {
+    grid-row: 3;
   }
 }

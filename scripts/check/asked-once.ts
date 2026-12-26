@@ -5,12 +5,20 @@
 //     the row again, or has only put other content in it
 //   A double click on a shown value takes the value alone, not the seconds beside it
 //   Enter held on 보기 asks once, and on an answer that is refused each time sends once; pressed again it counts again
+//   Rows whose page decides (#547): the value is nowhere in the page before the page gives it nor after it is hidden, and
+//     a screen reader is told of both; one press opens two rows; the part tells what was pressed, once for Enter held and
+//     not while the page is busy or the row is off; what is seen can always be hidden; why it did not open stands under
+//     its row, and is read out once
+//   No value stays in such a row whatever its place: hidden while it is off the page, or become another record's there,
+//     it comes back masked; what is said of it there counts
+//   A row that is off, whoever decides: 가리기 answers, the others do not, and the focus stays on the pressed button
 //   In a plain page an answer put back twice leaves the next try alone, and a page that throws gets its answers back
 //   An answer that is the only one stands on the main button's own ground, light and dark, at rest, pointed at and
 //     pressed, and its note is read there at 4.5:1 or more (#546)
 //   node scripts/check/asked-once.ts
 import path from 'node:path';
 import { build } from 'esbuild';
+import type { Locator } from 'playwright';
 import { ROOT, call, launch } from './edge.ts';
 import { checks } from './wait.ts';
 
@@ -22,7 +30,7 @@ import './src/tokens/tokens.css';
 import { AnswerGroup } from './src/components/answer-button/AnswerButton';
 import { MaskedValue } from './src/components/masked-value/MaskedValue';
 import { wireAnswerGroup } from './src/lib/ui/behaviours/form/answer-group';
-import { wireMaskedValue } from './src/lib/ui/behaviours/login/masked-value';
+import { markOff, wireMaskedValue, wireMaskedValueByPage } from './src/lib/ui/behaviours/login/masked-value';
 import { UI } from './src/lib/ui/ui';
 import './src/lib/ui/topics';
 
@@ -34,13 +42,42 @@ const ask = (whose) => () => new Promise((give) => {
   asked.push({ whose, give });
   if (window.quick) give('0427');
 });
-/* start: a new row, record A's; become: the same row, another record's */
+/* start: a new row, record A's; become: the same row, another record's; off: it cannot be opened now */
 function Row() {
-  const [{ whose, row }, set] = useState({ whose: 'A', row: 0 });
-  window.start = () => flushSync(() => set({ whose: 'A', row: row + 1 }));
-  window.become = (whose) => flushSync(() => set({ whose, row }));
-  return <MaskedValue key={row} name="출입문 번호" record={whose} onAsk={ask(whose)} />;
+  const [{ whose, row, off }, set] = useState({ whose: 'A', row: 0, off: false });
+  window.start = () => flushSync(() => set({ whose: 'A', row: row + 1, off: false }));
+  window.become = (whose) => flushSync(() => set({ whose, row, off }));
+  window.off = (off) => flushSync(() => set({ whose, row, off }));
+  return <MaskedValue key={row} name="출입문 번호" record={whose} onAsk={ask(whose)} disabled={off} />;
 }
+/* two rows the page opens with one press: the second has no 보기. now(rows) is what each of them shows; take and put: off
+   the page and on it again; wire: in a plain page they become other records'; outside: the presses that went on */
+window.pressed = [];
+window.outside = 0;
+document.addEventListener('click', () => outside++);
+const NAMES = ['아이디', '비밀번호'];
+function Pair() {
+  const [rows, set] = useState([{}, {}]);
+  const [here, setHere] = useState(true);
+  window.now = (next) => flushSync(() => set(next));
+  window.take = () => flushSync(() => setHere(false));
+  window.put = () => flushSync(() => setHere(true));
+  return here && rows.map((row, i) => <MaskedValue key={i} name={NAMES[i]} reveal={i ? 'false' : 'true'} onPress={(what) => pressed.push(what)} {...row} />);
+}
+window.pair = (way) => {
+  const host = document.querySelector('#pair');
+  if (way === 'React') return flushSync(() => createRoot(host).render(<Pair />));
+  host.innerHTML = NAMES.map((name, i) => UI.items.get('masked-value').render({ reveal: i ? 'false' : 'true', state: 'masked' }).replaceAll('출입문 번호', name)).join('');
+  const rows = [...host.children], fresh = rows.map((row) => row.innerHTML);
+  window.wire = () => {
+    const sets = rows.map((row) => wireMaskedValueByPage(row, { onPress: (what) => pressed.push(what) }));
+    window.now = (next) => sets.forEach((set, i) => set(next[i]));
+  };
+  wire();
+  window.take = () => host.replaceChildren();
+  window.put = () => host.replaceChildren(...rows);
+  window.refill = () => rows.forEach((row, i) => (row.innerHTML = fresh[i]));
+};
 window.show = (way) => {
   const host = document.querySelector('#app');
   if (way === 'React') {
@@ -63,6 +100,10 @@ window.show = (way) => {
   window.become = (next, wired = true) => {
     row.innerHTML = fresh;
     if (wired) wireMaskedValue(row, { ask: ask(next) });
+  };
+  window.off = (off) => {
+    row.dataset.disabled = off;
+    markOff(row);
   };
   window.refuse = true;
   wireAnswerGroup(host.querySelector('.ui-answer-group'), { onAnswer: (value, done) => {
@@ -110,7 +151,9 @@ for (const way of ['plain', 'React']) {
   const page = await browser.newPage();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.setContent(`<!doctype html><style>${code('.css')}</style><div id="app"></div>`);
+  await page.setContent(
+    `<!doctype html><style>${code('.css')}</style><div id="app"></div><div id="pair"></div>`,
+  );
   await page.addScriptTag({ content: code('.js') });
   await page.evaluate(call('(way) => show(way)', way));
 
@@ -190,6 +233,167 @@ for (const way of ['plain', 'React']) {
     (await state()) === 'masked' && (await asked()) === 'C',
     `${way}: held on 가리기 it hides, and asks nothing`,
   );
+  const off = () => row.locator('[aria-disabled=true]').count();
+  const focused = (button: Locator) => button.evaluate((b) => b.matches(':focus'));
+  await hold(1);
+  await page.evaluate('asked.length = 0; off(true)');
+  await ok(
+    (await state()) === 'shown' && (await off()) === 1,
+    `${way}: turned off while the value is seen, 가리기 is not`,
+  );
+  await hold(1);
+  await ok(
+    (await state()) === 'masked' && !(await text.textContent()) && (await off()) === 2,
+    `${way}: it hides the value, and then the row is off`,
+  );
+  await hold(1);
+  await row.locator('[data-copy]').press('Enter');
+  await row.locator('[data-show]').press('Enter');
+  await ok(
+    !(await asked()) && (await focused(row.locator('[data-show]'))),
+    `${way}: its buttons ask nothing then, and keep the focus`,
+  );
+  await page.evaluate('off(false)');
+  await hold(1);
+  await ok((await state()) === 'shown' && !(await off()), `${way}: turned on again it opens`);
+
+  await page.evaluate(call('(way) => pair(way)', way));
+  const pair = page.locator('#pair .ui-masked-value');
+  const opener = pair.first().locator('[data-show]');
+  const told = () => page.evaluate<string>('pressed.splice(0).join()');
+  const set = (...rows: object[]) => page.evaluate(`now(${JSON.stringify(rows)})`);
+  const said = async () => (await pair.locator('[role=status]').allTextContents()).join(', ');
+  const values = async () =>
+    (await pair.locator('.ui-masked-value__text').allTextContents()).join() +
+    ' ' +
+    (await page.evaluate<number>(
+      'document.documentElement.outerHTML.split(/hanul|key-4711/).length - 1',
+    ));
+  await opener.focus();
+  await hold(10);
+  await ok(
+    (await told()) === 'show' && (await values()) === ', 0' && !(await said()).trim().slice(1),
+    `${way}, by the page: Enter held on 보기 tells it once, and nothing opens by itself`,
+  );
+  await set({ waiting: true }, { waiting: true });
+  await opener.press('Enter');
+  await pair.nth(1).locator('[data-copy]').click();
+  await ok(
+    (await told()) === '' && (await pair.nth(1).getAttribute('data-state')) === 'waiting',
+    `${way}, by the page: while it is busy a press tells nothing`,
+  );
+  await set({ value: 'hanul' }, { value: 'key-4711' });
+  await ok(
+    (await values()) === 'hanul,key-4711 2' &&
+      (await said()) === '아이디 값이 보입니다, 비밀번호 값이 보입니다',
+    `${way}, by the page: one press opens both rows, and each says so (${await said()})`,
+  );
+  await pair.nth(1).locator('[data-copy]').click();
+  await opener.press('Enter');
+  await ok(
+    (await told()) === 'copy,hide' && (await values()) === 'hanul,key-4711 2',
+    `${way}, by the page: 복사 and 가리기 are told, and do nothing by themselves`,
+  );
+  await set({ value: 'hanul', disabled: true, waiting: true }, { disabled: true });
+  await opener.press('Enter');
+  await ok(
+    (await told()) === 'hide' && (await pair.locator('[aria-disabled=true]').count()) === 2,
+    `${way}, by the page: turned off and busy, what is seen can still be hidden`,
+  );
+  await set({ disabled: true }, {});
+  const before = await page.evaluate<number>('outside');
+  await opener.press('Enter');
+  await ok(
+    (await told()) === '' &&
+      (await page.evaluate<number>('outside')) === before &&
+      (await focused(opener)),
+    `${way}, by the page: hidden while it is off, 보기 keeps the focus, and a press on it is none`,
+  );
+  await set({ value: 'hanul' }, { value: 'key-4711' });
+  await set({}, {});
+  await ok(
+    (await values()) === ', 0' &&
+      (await said()) === '아이디 값이 가려졌습니다, 비밀번호 값이 가려졌습니다',
+    `${way}, by the page: hidden, no value is left in the page, and each says so (${await said()})`,
+  );
+  const plainHigh = (await pair.nth(1).boundingBox())!.height;
+  await set({}, { error: '지문을 확인하지 못했습니다' });
+  const alert = pair.nth(1).locator('[role=alert]');
+  await ok(
+    (await alert.textContent()) === '지문을 확인하지 못했습니다' &&
+      (await alert.boundingBox())!.y >
+        (await pair.nth(1).locator('[data-copy]').boundingBox())!.y + 20,
+    `${way}, by the page: why it did not open stands under its row`,
+  );
+  const stood = await alert.elementHandle();
+  await set({}, { error: '지문을 확인하지 못했습니다', disabled: true });
+  await ok(
+    (await alert.evaluate((e, was) => e === was, stood)) &&
+      (await pair.nth(1).getAttribute('data-error')) === 'true' &&
+      (await pair.nth(1).getAttribute('data-disabled')) === 'true',
+    `${way}, by the page: the same reason stays as it is, and is not read out again`,
+  );
+  await set({}, { error: '복사하지 못했습니다' });
+  await ok(
+    (await alert.allTextContents()).join() === '복사하지 못했습니다',
+    `${way}, by the page: another one takes its place`,
+  );
+  await set({}, {});
+  await ok(
+    !(await alert.count()) && (await pair.nth(1).boundingBox())!.height === plainHigh,
+    `${way}, by the page: and is gone with the next try`,
+  );
+
+  /** Both rows are masked, no value is in the page, and the next press asks to open. */
+  const fresh = async (): Promise<boolean> => {
+    const now = await pair.evaluateAll((all) => all.map((e) => e.getAttribute('data-state')));
+    await page.evaluate('pressed.length = 0');
+    await opener.press('Enter');
+    return (
+      String(now) === 'masked,masked' && (await values()) === ', 0' && (await told()) === 'show'
+    );
+  };
+  const seen = [{ value: 'hanul' }, { value: 'key-4711' }];
+  await set({ value: '' }, { value: '' });
+  await ok(fresh, `${way}, by the page: an empty value is none`);
+  await set(...seen);
+  await page.evaluate('take()');
+  await set({}, {});
+  await page.evaluate('put()');
+  await ok(
+    fresh,
+    `${way}, by the page: hidden while the rows are off the page, no value comes back`,
+  );
+  await page.evaluate('take()');
+  await set({ disabled: true, error: '지문을 확인하지 못했습니다' }, {});
+  await page.evaluate('put()');
+  await ok(
+    (await pair.first().locator('[aria-disabled=true]').count()) === 2 &&
+      (await pair.first().locator('[role=alert]').count()) === 1,
+    `${way}, by the page: what is said of a row before it is on the page counts`,
+  );
+  if (way === 'React') {
+    await set(...seen.map((row) => ({ ...row, record: 'A' })));
+    await set({ record: 'B' }, { record: 'B' });
+    await ok(fresh, 'React, by the page: another record without a value is masked');
+  } else {
+    for (const [how, steps] of [
+      ['in its place', 'wire()'],
+      ['off the page', 'take(); wire(); put()'],
+      ['with other content in the row', 'refill(); wire()'],
+    ] as const) {
+      await set(...seen);
+      await page.evaluate(`window.older = now; ${steps}`);
+      await ok(fresh, `plain, by the page: another record's ${how}, nothing of the first is left`);
+      await page.evaluate(`older(${JSON.stringify(seen)})`);
+      await ok(fresh, `plain, by the page: nor does its late answer come (${how})`);
+    }
+    await page.evaluate('take()');
+    await set(...seen);
+    await page.evaluate('put()');
+    await ok(fresh, 'plain, by the page: a value that comes when the rows are gone is not written');
+  }
+  await set({}, {});
 
   const answers = page.locator('.ui-answer-button');
   const sent = () => page.evaluate<number>('sent.length');
