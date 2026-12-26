@@ -23,7 +23,7 @@ Each line is its own track with its own issues and branches.
 | UI system: the parts of a screen | `src/lib/ui/` |
 | Drawing system: marks and rules on drawings | `src/lib/drawing/` |
 | Layout system: frames, grid, type roles and parts of a page or deck, and the page templates built on it | `src/lib/layout/`, `src/lib/templates/` |
-| The program's server: the API and the MCP tools (ADR-009; its move to Rust: ADR-011, `docs/rust-server.md`) | `server/`; the shapes it shares with the screens: `contracts/operations.ts` |
+| The program's server: the API and the MCP tools (ADR-009; its move to Rust: ADR-011, `docs/rust-server.md`) | `server/`; the one in Rust, which nothing uses yet: `server-next/`; the shapes shared with the screens: `contracts/operations.ts` |
 | The program as it is installed: its window on Windows and macOS, and how it is packed (ADR-010) | `desktop/windows/`, `desktop/mac/`, `scripts/program/`, `.github/workflows/release.yml`; the steps of a release and its texts: `docs/releases/` |
 | The one set of fonts | `public/fonts/` |
 | The way of making a page from the systems | `docs/making-a-page.md` |

@@ -4,13 +4,14 @@
 // against that one's, word for word and byte for byte, and so is what its address says to a request as it goes over the
 // wire (server-wire.ts). How a server in another language is made by it: docs/rust-server.md.
 //   node scripts/check/server-answers.ts [--server <a server>] [--against <another>] [--beside <one not finished>]
-//     [--project <git folder>] [--older <version>] [--record <folder>]
+//     [--without <file>] [--project <git folder>] [--older <version>] [--record <folder>]
 // A server is an executable or its main.ts; without --server it is this tree's. Two servers have to bring the same preset
 // and the same page. A packed one finds both beside itself, on macOS only in an app's own layout: the server in MacOS/,
 // page/ and preset/ in Resources/ next to it. One that lies alone, or a main.ts, is given this tree's preset and a small
 // page made here.
 // --beside is for a server that is still being made: it is asked on the same folders whatever writes nothing there, and
 // may say `not_there` of an operation it does not have yet. What it lacks is counted, and no fault.
+// --without leaves a file out of the project written in odd forms: one on which the two are known to part.
 // --older is the version of the preset a project is put back to before it is brought up to date.
 // --record keeps what the first server said, to be read: api.json and tools.json, each step with what was asked.
 // It asks on copies in a temporary folder, each server at a port and with a settings folder of its own.
@@ -34,6 +35,7 @@ const { values: given } = parseArgs({
     server: { type: 'string', default: path.join(ROOT, 'server', 'src', 'main.ts') },
     against: { type: 'string' },
     beside: { type: 'string' },
+    without: { type: 'string' },
     project: { type: 'string' },
     older: { type: 'string', default: 'v0.16.0' },
     record: { type: 'string' },
@@ -148,6 +150,7 @@ try {
   const against = given.against && path.resolve(given.against);
   const server = path.resolve(given.server);
   const beside = given.beside && path.resolve(given.beside);
+  const { without } = given;
   const parts: [PartOf, string?][] = [
     ['the forms'],
     ['from the code'],
@@ -162,7 +165,7 @@ try {
   const askAll = async (server: string, way: Way, folder: string, beside?: string) => {
     const asked = await Promise.allSettled(
       parts.map(([part, from], i) =>
-        ask(path.join(temp, folder + i), { server, way, part, from, beside, older }),
+        ask(path.join(temp, folder + i), { server, way, part, from, beside, without, older }),
       ),
     );
     for (const one of asked) if (one.status === 'rejected') throw one.reason;

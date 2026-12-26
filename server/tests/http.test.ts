@@ -108,6 +108,19 @@ test('an agent finds a tool per operation, marked as it reads or writes, and cal
   expect(JSON.stringify(refused.content)).toContain('project_not_found');
 });
 
+// the server in Rust sends that file and checks by it (docs/rust-server.md); a change here goes into it with
+// `npm test -- http -u` in server/
+test('contracts/tools.json is what the tools say of themselves', async () => {
+  const { port } = await setUp();
+  const accept = { accept: 'application/json, text/event-stream' };
+  const list = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
+  const { body } = await ask(port, MCP_PATH, accept, list);
+  const { tools } = JSON.parse(/^data: (.*)$/m.exec(body)![1]!).result;
+  await expect(`${JSON.stringify(tools, null, 2)}\n`).toMatchFileSnapshot(
+    '../../contracts/tools.json',
+  );
+});
+
 test("agents' first calls are answered, two at the same time and right after the start", async () => {
   const { port, id } = await setUp();
   const call = (name: string) => {
