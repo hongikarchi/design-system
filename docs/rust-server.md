@@ -310,6 +310,15 @@ The packed program on Windows on 2026-12-27, the same content with either server
 | watching two projects, processor time of each second | 58 ms (50 to 66) | 38 ms (36 to 39); 53 ms before the listings |
 | processor time of all of it | 8.7 s (8.5 to 9.1) | 3.5 s (3.1 to 3.5) |
 
+What stays after an update that was written, counted on Windows (the whole preset, then an update from an older version): 25 MB in use, 38 MB of the system's. What is freed goes back to the system in part only.
+
+| What is held | MB | Why |
+|---|---|---|
+| the diffs of every preview and write | 16 | `list_activity` and `get_preview` show them until the program ends (`docs/SPEC.md`, "API and MCP tools"). Each line is a text of its own; the texts alone are 7 MB, so packed by file they would take less than half |
+| an update's files as they were | 4 | `undo_write` puts them back. What the update wrote was held too, and now its hash is, which is enough: the whole program holds 38.0 MB (37.2 to 39.3) then instead of 41.9 (41.3 to 42.5), four rounds in turns |
+| what was worked out of each file | 1 to 2 | asked again at every reading; one of a file that changed is replaced |
+| a preview that is not written | 7 for a whole preset | for its ten minutes. It went only when somebody asked for the next thing; now it goes within a minute |
+
 ### Working on it
 
 - `export PATH=~/.cargo/bin:$PATH` in Git Bash, when it does not know Cargo. What is built goes into `.build/cargo`, one folder for everything: 1.8 GB after a check and a test, some 3 GB with a release build.

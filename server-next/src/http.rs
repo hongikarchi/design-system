@@ -25,6 +25,7 @@ use std::sync::Arc;
 use std::time::Duration;
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{Notify, mpsc};
+use tokio::time::sleep;
 
 pub const API_PATH: &str = "/api/v1";
 pub const MCP_PATH: &str = "/mcp";
@@ -83,6 +84,14 @@ pub async fn serve(
     });
     let router = Router::new().fallback(answer).with_state(Arc::new(server));
     tokio::spawn(axum::serve(Taken(taken), router).into_future());
+    // nobody may ask for anything for hours
+    let held = program.clone();
+    tokio::spawn(async move {
+        loop {
+            sleep(Duration::from_secs(60)).await;
+            held.writes.drop_expired();
+        }
+    });
     end.notified().await;
     taking.abort();
     loop {
