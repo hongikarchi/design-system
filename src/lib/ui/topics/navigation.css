@@ -438,17 +438,12 @@ dialog.ui-drawer[data-keyboard] {
   z-index: 1;
   bottom: min(0px, var(--_stays));
 }
-/* without a keyboard too, in a <form> that scrolls round it */
-dialog.ui-drawer:not(:has(.ui-float :focus)) :has([data-stays]) {
-  scroll-padding-top: var(--_head);
-}
-.ui-drawer__head:where([data-stays]) {
+.ui-drawer__head:where(dialog.ui-drawer[data-keyboard] [data-stays]) {
   position: sticky;
   z-index: 1;
   top: 0;
 }
 :where(
-  dialog.ui-drawer :is([data-stays], :has([data-stays])),
   dialog.ui-drawer[data-keyboard]
     :is(.ui-drawer__head, .ui-drawer__foot, :has(.ui-drawer__head, .ui-drawer__foot))
 ) {
