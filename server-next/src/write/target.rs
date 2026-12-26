@@ -1,0 +1,76 @@
+//! Where the files of a change really lie, and which of them the program may write.
+
+use crate::errors::{Refusal, refuse_all};
+use crate::js::path;
+use crate::project::files::{if_there, is_under, stays_inside};
+use crate::project::layout::{MAP_FILE, RECORD_FILE};
+use std::fs;
+
+/// Where a path really leads: the links on the way followed, of a file that is not there yet those of the folders that
+/// are. A link that leads nowhere is not followed, so it is refused.
+fn real_path(whole: &str) -> Option<String> {
+    let mut here = whole.to_owned();
+    let mut missing = Vec::new();
+    loop {
+        let there = if_there(fs::symlink_metadata(path::at(&here, ""))).ok()?;
+        if there.is_some() {
+            let real = path::real(&here).ok()?;
+            missing.reverse();
+            return Some(path::resolve(&real, &missing.join("/")));
+        }
+        let above = path::resolve(&here, "..");
+        if above == here {
+            return None;
+        }
+        missing.push(path::relative(&above, &here));
+        here = above;
+    }
+}
+
+/// The files on disk that a change of `files` writes. Refuses a path that leaves the project's root, by `..`, by a
+/// drive or by a link, one in git's own folder, and one outside the places the project's layout names. Asked at the
+/// preview and again right before the write.
+pub fn targets_of<'a>(
+    root: &str,
+    places: &[String],
+    files: impl Iterator<Item = &'a str>,
+) -> Result<Vec<String>, Refusal> {
+    let real_root = real_path(root);
+    files
+        .map(|file| {
+            target_of(root, real_root.as_deref(), places, file).map_err(|why| {
+                let message = format!("{file} is not written: {why}.");
+                refuse_all("outside_project", message, vec![file.into()])
+            })
+        })
+        .collect()
+}
+
+fn target_of(
+    root: &str,
+    real_root: Option<&str>,
+    places: &[String],
+    file: &str,
+) -> Result<String, &'static str> {
+    if !stays_inside(file) {
+        return Err("it is not a path inside the project's root");
+    }
+    let name = path::normalize(&file.replace('\\', "/"));
+    let is_named = places.iter().any(|place| is_under(&name, place));
+    if name != MAP_FILE && name != RECORD_FILE && !is_named {
+        return Err("it is not one of the places the project's layout names");
+    }
+    let real = real_path(&path::resolve(root, &name));
+    let (Some(real_root), Some(real)) = (real_root, real) else {
+        return Err("a link on its way leads nowhere");
+    };
+    let within = path::relative(real_root, &real);
+    let mut parts = within.split('/');
+    if within.is_empty() || path::is_whole(&within) || within.split('/').next() == Some("..") {
+        return Err("a link on its way leads out of the project's root");
+    }
+    if parts.any(|part| part.to_lowercase() == ".git") {
+        return Err("it lies in git's own folder");
+    }
+    Ok(real)
+}
