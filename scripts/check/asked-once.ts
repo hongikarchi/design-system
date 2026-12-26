@@ -11,6 +11,10 @@
 //     its row, and is read out once
 //   No value stays in such a row whatever its place: hidden while it is off the page, or become another record's there,
 //     it comes back masked; what is said of it there counts
+//   Two rows of one name (#579): their buttons and what is said of them are read apart. What the page puts under a row, the
+//     seconds left and a field, is its own: seconds that count down change nothing that is read out, the field keeps its
+//     name, what is typed, the focus and its place, and the row neither reads nor marks what stands there
+//   A long name goes on in a second line, and the value and the buttons stand where they do beside a short one, opened too
 //   A row that is off, whoever decides: 가리기 answers, the others do not, and the focus stays on the pressed button
 //   In a plain page an answer put back twice leaves the next try alone, and a page that throws gets its answers back
 //   An answer that is the only one stands on the main button's own ground, light and dark, at rest, pointed at and
@@ -22,6 +26,7 @@ import type { Locator } from 'playwright';
 import { ROOT, call, launch } from './edge.ts';
 import { checks } from './wait.ts';
 
+const LONG = '사무실 뒤쪽 출입문을 여는 번호 (주말과 공휴일)';
 const app = `
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -29,6 +34,7 @@ import { createRoot } from 'react-dom/client';
 import './src/tokens/tokens.css';
 import { AnswerGroup } from './src/components/answer-button/AnswerButton';
 import { MaskedValue } from './src/components/masked-value/MaskedValue';
+import { TextField } from './src/components/text-field/TextField';
 import { wireAnswerGroup } from './src/lib/ui/behaviours/form/answer-group';
 import { markOff, wireMaskedValue, wireMaskedValueByPage } from './src/lib/ui/behaviours/login/masked-value';
 import { UI } from './src/lib/ui/ui';
@@ -77,6 +83,38 @@ window.pair = (way) => {
   window.take = () => host.replaceChildren();
   window.put = () => host.replaceChildren(...rows);
   window.refill = () => rows.forEach((row, i) => (row.innerHTML = fresh[i]));
+};
+/* two rows of one name, the seconds under the first and a field under the second, and a third with a long name whose value
+   the part asks for. rows(all) is what the first two show; tick writes the seconds; loud counts what a screen reader is
+   told by itself. Beside the field stand a button, a status and a wait of the page's own, with the words the part uses */
+const LABELS = ['관리자 비밀번호', '손님 비밀번호'];
+const LONG = '${LONG}';
+const HOOKS = { 'data-show': '', 'aria-busy': 'true' };
+function Under() {
+  const [rows, set] = useState([{}, {}]);
+  const [left, setLeft] = useState(20);
+  window.rows = (...next) => flushSync(() => set(next));
+  window.tick = (left) => flushSync(() => setLeft(left));
+  const below = [left + '초 남음', <><TextField label="잠금 번호" /><button type="button" {...HOOKS}>확인</button><span role="status">네 자리</span></>];
+  return <>
+    {rows.map((row, i) => <MaskedValue key={i} name="비밀번호" label={LABELS[i]} below={below[i]} onPress={(what) => pressed.push(i + what)} {...row} />)}
+    <MaskedValue name={LONG} onAsk={ask('long')} below={below[1]} />
+  </>;
+}
+window.loud = 0;
+window.under = (way) => {
+  const host = document.querySelector('#under');
+  new MutationObserver((all) => (loud += all.filter(({ target }) => (target.closest ? target : target.parentElement).closest('[role=status], [role=alert], [role=timer], [role=log], [aria-live]')).length))
+    .observe(host, { subtree: true, childList: true, characterData: true });
+  if (way === 'React') return flushSync(() => createRoot(host).render(<Under />));
+  const field = '<label class="ui-text-field"><span class="ui-label">잠금 번호</span><input class="ui-input" type="text"></label><button type="button" data-show aria-busy="true">확인</button><span role="status">네 자리</span>';
+  host.innerHTML = [...LABELS, LONG].map((label, i) => UI.items.get('masked-value').render({ reveal: 'true', state: 'masked', below: 'true' })
+    .replaceAll('ui-vh">출입문 번호', 'ui-vh">' + label).replace('출입문 번호', i < 2 ? '비밀번호' : LONG).replace('어제 바뀐 번호입니다', i ? field : '20초 남음')).join('');
+  const all = [...host.children];
+  const sets = all.slice(0, 2).map((row, i) => wireMaskedValueByPage(row, { onPress: (what) => pressed.push(i + what) }));
+  wireMaskedValue(all[2], { ask: ask('long') });
+  window.rows = (...next) => sets.forEach((set, i) => set(next[i]));
+  window.tick = (left) => (host.querySelector('.ui-masked-value__below').textContent = left + '초 남음');
 };
 window.show = (way) => {
   const host = document.querySelector('#app');
@@ -152,12 +190,12 @@ for (const way of ['plain', 'React']) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.setContent(
-    `<!doctype html><style>${code('.css')}</style><div id="app"></div><div id="pair"></div>`,
+    `<!doctype html><style>${code('.css')}</style><div id="app"></div><div id="pair"></div><div id="under"></div>`,
   );
   await page.addScriptTag({ content: code('.js') });
   await page.evaluate(call('(way) => show(way)', way));
 
-  const row = page.locator('.ui-masked-value');
+  const row = page.locator('#app .ui-masked-value');
   const text = row.locator('.ui-masked-value__text');
   const state = () => row.getAttribute('data-state');
   const asked = () => page.evaluate<string>('asked.map((one) => one.whose).join()');
@@ -394,6 +432,95 @@ for (const way of ['plain', 'React']) {
     await ok(fresh, 'plain, by the page: a value that comes when the rows are gone is not written');
   }
   await set({}, {});
+
+  await page.evaluate(call('(way) => under(way)', way));
+  const under = page.locator('#under .ui-masked-value');
+  const named = (name: string, role: 'button' | 'textbox' = 'button') =>
+    page.locator('#under').getByRole(role, { name, exact: true });
+  const loud = () => page.evaluate<number>('loud');
+  const rows = (...all: object[]) => page.evaluate(`rows(...${JSON.stringify(all)})`);
+  const names = ['관리자', '손님'].flatMap((who) =>
+    ['보기', '복사'].map((w) => `${who} 비밀번호 ${w}`),
+  );
+  const each = await Promise.all(names.map((name) => named(name).count()));
+  await ok(
+    String(each) === '1,1,1,1' &&
+      (await under.locator('.ui-masked-value__name').allInnerTexts()).slice(0, 2).join() ===
+        '비밀번호,비밀번호',
+    `${way}, two rows of one name: each button is read apart (${each}), and one name is seen`,
+  );
+  await named('손님 비밀번호 보기').press('Enter');
+  await ok((await told()) === '1show', `${way}, two rows of one name: the pressed one is told`);
+  const field = named('잠금 번호', 'textbox').first();
+  await field.pressSequentially('47');
+  const placed = (await field.boundingBox())!.y;
+  await rows({ value: 'key-4711' }, { waiting: true, error: '맞지 않습니다' });
+  const first = under.first().locator('[role=status]');
+  await ok(
+    (await first.textContent()) === '관리자 비밀번호 값이 보입니다' &&
+      (await field.inputValue()) === '47' &&
+      (await focused(field)) &&
+      (await field.boundingBox())!.y === placed &&
+      (await under.nth(1).locator('[role=alert]').boundingBox())!.y > placed,
+    `${way}, under a row: the field keeps its name, what is typed, the focus and its place when the row says something`,
+  );
+  const quiet = await loud();
+  for (const left of [19, 18, 17]) await page.evaluate(`tick(${left})`);
+  await ok(
+    (await under.first().innerText()).includes('17초 남음') &&
+      quiet > 0 &&
+      (await loud()) === quiet,
+    `${way}, under a row: the seconds count down, and nothing is read out (${(await loud()) - quiet})`,
+  );
+  await rows({ disabled: true }, { disabled: true });
+  const own = under.nth(1).locator('.ui-masked-value__below');
+  await ok(
+    (await own.locator('[aria-disabled]').count()) === 0 &&
+      (await own.locator('[aria-busy=true]').count()) === 1 &&
+      (await own.locator('[role=status]').textContent()) === '네 자리' &&
+      (await page.evaluate<string>("document.querySelector('#under').innerHTML")).split('key-4711')
+        .length === 1,
+    `${way}, under a row: what stands there stays the page's, and the hidden value is nowhere`,
+  );
+  await rows({}, {});
+  await own.locator('button').click();
+  await ok((await told()) === '', `${way}, under a row: a press there is none on the row`);
+  for (const width of [700, 340]) {
+    await page.locator('#under').evaluate((e, w) => (e.style.width = `${w}px`), width);
+    /** Where the value and the two buttons stand, across, and whether the buttons are in the middle of the name. */
+    const across = (r: Locator) =>
+      r.evaluate((e) => {
+        const box = (s: string) => e.querySelector(s)!.getBoundingClientRect();
+        const [name, value, show, copy] = [
+          '__name',
+          '__value',
+          '__tools > [data-show]',
+          '__tools > [data-copy]',
+        ].map((s) => box(`.ui-masked-value${s}`));
+        const middle = (r: { top: number; bottom: number }) => (r.top + r.bottom) / 2;
+        return {
+          at: [value, show, copy].map((r) => Math.round(r!.left)).join(),
+          high: show!.top - e.getBoundingClientRect().top,
+          lines: Math.round(name!.height / 21),
+          middle: Math.abs(middle(name!) - middle(show!)) < 1.5,
+        };
+      });
+    const [short, masked] = [await across(under.first()), await across(under.nth(2))];
+    await page.evaluate('asked.length = 0');
+    await named(`${LONG} 보기`).click();
+    const open = await across(under.nth(2));
+    await ok(
+      masked.lines >= 2 && masked.middle && short.at === masked.at && (await asked()) === 'long',
+      `${way}, ${width} wide: a name of ${masked.lines} lines, the value and the buttons where a short one has them (${masked.at})`,
+    );
+    await ok(
+      open.at === masked.at &&
+        open.high === masked.high &&
+        (await under.nth(2).getAttribute('data-state')) === 'shown',
+      `${way}, ${width} wide: opened, they stay there`,
+    );
+    await named(`${LONG} 가리기`).click();
+  }
 
   const answers = page.locator('.ui-answer-button');
   const sent = () => page.evaluate<number>('sent.length');

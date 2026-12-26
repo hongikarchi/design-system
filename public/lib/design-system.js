@@ -20764,10 +20764,15 @@
 	// src/lib/ui/behaviours/login/masked-value.ts
 	/** What ends the wiring a row has now. */
 	var wired = /* @__PURE__ */ new WeakMap();
+	/** Not what the page put under the row. */
+	var OWN = ":not(.ui-masked-value__below *)";
+	var SHOW = `[data-show]${OWN}`;
+	var COPY = `[data-copy]${OWN}`;
+	var STATUS = `[role="status"]${OWN}`;
 	var isOff = (el, b) => el.dataset.disabled === "true" && !(el.dataset.state === "shown" && b.matches("[data-show]"));
 	/** Writes on the buttons which of them are off, from the row's data-disabled and data-state. */
 	function markOff(el) {
-		for (const b of $$$26("[data-show], [data-copy]", el)) if (isOff(el, b)) b.setAttribute("aria-disabled", "true");
+		for (const b of $$$26(`${SHOW}, ${COPY}`, el)) if (isOff(el, b)) b.setAttribute("aria-disabled", "true");
 		else b.removeAttribute("aria-disabled");
 	}
 	/** `press` at a click, but where the button is off: that is no press, for what the row stands in either. Enter held presses
@@ -20787,7 +20792,7 @@
 	or wired again, which ends the one before: its name may stay the same, and only the page knows whose value it is. */
 	function wireMaskedValue(el, { ask, seconds = 20 }) {
 		wired.get(el)?.();
-		const show = $$32("[data-show]", el), copy = $$32("[data-copy]", el), text = $$32(".ui-masked-value__text", el), left = $$32(".ui-masked-value__left", el), status = $$32("[role=\"status\"]", el), ended = new AbortController();
+		const show = $$32(SHOW, el), copy = $$32(COPY, el), text = $$32(".ui-masked-value__text", el), left = $$32(".ui-masked-value__left", el), status = $$32(STATUS, el), ended = new AbortController();
 		let clock, copied;
 		const gone = () => ended.signal.aborted || !text.isConnected;
 		const word = (b, words) => {
@@ -20810,7 +20815,7 @@
 		};
 		const press = async (b, why) => {
 			if (why === "show" && el.dataset.state === "shown") return set("masked", "", "가려졌습니다");
-			if ($$32("[aria-busy=\"true\"]", el)) return;
+			if ($$32(`[aria-busy="true"]${OWN}`, el)) return;
 			const was = el.dataset.state === "shown";
 			b.setAttribute("aria-busy", "true");
 			if (!was) set("waiting", "", "");
@@ -21100,10 +21105,11 @@
 			...p,
 			copyable: p.copyable === "false" ? "false" : void 0,
 			disabled: p.disabled === "true" ? "true" : void 0,
+			below: p.below === "true" ? "true" : void 0,
 			error: p.error === "true" ? "true" : void 0
 		};
 		const button = (hook, word) => `<button type="button" class="ui-button" data-variant="ghost" data-size="s" data-${hook}${p.disabled === "true" && word !== "가리기" ? " aria-disabled=\"true\"" : ""}><span class="ui-vh">${name} </span><span data-word>${word}</span></button>`;
-		return `<div ${attrs$9("masked-value", drawn)} data-ui="masked-value"><span class="ui-masked-value__name">${name}</span><span class="ui-masked-value__value"><span class="ui-masked-value__dots" aria-hidden="true">••••••••••</span><span class="ui-masked-value__said ui-vh">가려짐</span><span class="ui-masked-value__text">${shown ? "0427" : p.state === "failed" ? "가져오지 못했습니다" : ""}</span><span class="ui-masked-value__left" aria-hidden="true">${shown ? "18초 남음" : ""}</span></span><span class="ui-masked-value__tools">${p.reveal === "true" ? button("show", shown ? "가리기" : "보기") : ""}${p.copyable === "false" ? "" : button("copy", "복사")}</span>${p.error === "true" ? "<p class=\"ui-masked-value__error\" role=\"alert\">지문을 확인하지 못했습니다. 다시 눌러 주세요.</p>" : ""}<span class="ui-vh" role="status"></span></div>`;
+		return `<div ${attrs$9("masked-value", drawn)} data-ui="masked-value"><span class="ui-masked-value__name">${name}</span><span class="ui-masked-value__value"><span class="ui-masked-value__dots" aria-hidden="true">••••••••••</span><span class="ui-masked-value__said ui-vh">가려짐</span><span class="ui-masked-value__text">${shown ? "0427" : p.state === "failed" ? "가져오지 못했습니다" : ""}</span><span class="ui-masked-value__left" aria-hidden="true">${shown ? "18초 남음" : ""}</span></span><span class="ui-masked-value__tools">${p.reveal === "true" ? button("show", shown ? "가리기" : "보기") : ""}${p.copyable === "false" ? "" : button("copy", "복사")}</span>${p.below === "true" ? "<div class=\"ui-masked-value__below\">어제 바뀐 번호입니다</div>" : ""}${p.error === "true" ? "<p class=\"ui-masked-value__error\" role=\"alert\">지문을 확인하지 못했습니다. 다시 눌러 주세요.</p>" : ""}<span class="ui-vh" role="status"></span></div>`;
 	};
 	var login = {
 		id: "login",
@@ -21721,6 +21727,8 @@
 					"지문이나 기기 확인을 거쳐야 하면 화면이 열고 가린다(React는 onAsk 없이 value와 onPress, HTML은 wireMaskedValueByPage). 부품은 눌렸다고만 알린다.",
 					"보기 한 번으로 두 줄을 열 때는 화면이 두 줄의 값을 함께 준다. 보기는 첫 줄에만 두어도 된다.",
 					"열지 못했으면 까닭을 그 줄 아래에 적고, 지금 할 수 없으면 버튼을 흐리게 둔다.",
+					"이름이 같은 줄이 한 화면에 둘이면 읽어 주는 이름을 다르게 준다(React는 label, HTML은 버튼 안의 ui-vh 글): 관리자 비밀번호 보기, 손님 비밀번호 보기.",
+					"화면이 세는 남은 시간이나 열기 전에 적어 넣는 칸은 줄 아래에 둔다(React는 below, HTML은 ui-masked-value__below). 그 자리는 바뀌어도 소리 내어 읽히지 않으니 aria-live를 붙이지 않는다. 칸에는 제 이름을 준다.",
 					"화면이 열고 가리면 복사도 화면이 한다. navigator.clipboard.writeText로 바로 쓰고, 거절되면 복사하지 못했다고 적는다. 숨은 입력 칸을 거치는 copyText는 쓰지 않는다.",
 					"한 줄이 다른 대상의 값으로 바뀌는 화면에서는 누구의 값인지 알린다(React는 onAsk와 함께 record, HTML은 다시 wireMaskedValue나 wireMaskedValueByPage). React에서 화면이 열고 가리면 record는 듣지 않으니, 화면이 먼저 값을 거둔다."
 				],
@@ -21738,12 +21746,14 @@
 						"failed"
 					],
 					disabled: ["false", "true"],
+					below: ["false", "true"],
 					error: ["false", "true"]
 				},
 				labels: {
 					reveal: "보기 버튼",
 					copyable: "복사 버튼",
 					disabled: "지금 할 수 없음",
+					below: "줄 아래의 글이나 칸",
 					error: "열지 못한 까닭",
 					masked: "가려짐",
 					waiting: "묻는 중",
@@ -21757,6 +21767,7 @@
 					"보이는 값": "text",
 					"남은 초": "left",
 					버튼: "tools",
+					"줄 아래": "below",
 					까닭: "error",
 					묶음: "group"
 				},
