@@ -5,8 +5,9 @@ import { uiCountWords, cx, dataProps, uiIcon } from '../../lib/ui/react';
 import { statusSigns, useStatusWord, type WorkStatus } from '../status-tag/StatusTag';
 
 /** 상태별 개수 (Status count): a status with the number of items in it; pressing it filters the list to that status.
-    Registry: `status-count` in src/lib/ui/topics/basics.ts. A row of them is a group (`role="group"` with an
-    `aria-label`) whose caller keeps which one is on, as the registry's sample keeps one at a time. */
+    Registry: `status-count` in src/lib/ui/topics/basics.ts. A row of them stands in `FilterChips`, a group (give it an
+    `aria-label`), whose caller keeps which one is on, as the registry's sample keeps one at a time. With
+    `overflow="columns"` there the row is tiles of one width where its place is narrow. */
 export interface StatusCountProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   status?: WorkStatus;
   /** Whether the status is the one the list is filtered to. Given, the button is controlled; left out, it keeps its

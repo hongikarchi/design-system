@@ -1,7 +1,7 @@
 import { useState, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import '../../lib/ui/ui.css';
 import '../../lib/ui/topics/basics.css';
-import { cx, dataProps, uiIcon } from '../../lib/ui/react';
+import { cx, dataProps, uiCountWords, uiIcon } from '../../lib/ui/react';
 
 /** 칩 (Chip): turns a condition on and off (`filter`), or shows a chosen thing that can be removed (`input`).
     Registry: `chip` in src/lib/ui/topics/basics.ts. */
@@ -23,6 +23,12 @@ export interface ChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>,
   onRemove?: () => void;
   /** The remove button's name; by default the label and "지우기". */
   removeLabel?: string;
+  /** A filter chip's sign, before the label. */
+  icon?: ReactNode;
+  /** A filter chip's number, after the label: shown and read as `StatusCount`'s `count`. */
+  count?: ReactNode;
+  /** The words a numeric count is read with (3개, 3건), as `StatusCount`'s. */
+  countLabel?: (count: number) => string;
   /** The label. */
   children?: ReactNode;
 }
@@ -36,6 +42,9 @@ export function Chip({
   size = 'm',
   onRemove,
   removeLabel,
+  icon,
+  count,
+  countLabel,
   children,
   className,
   disabled,
@@ -80,7 +89,13 @@ export function Chip({
       }}
       {...rest}
     >
-      {children}
+      {icon}
+      {icon == null && count == null ? (
+        children
+      ) : (
+        <span className="ui-chip__label">{children}</span>
+      )}
+      {count != null && <span className="ui-chip__count">{uiCountWords(count, countLabel)}</span>}
     </button>
   );
 }

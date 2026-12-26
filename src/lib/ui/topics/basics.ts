@@ -862,7 +862,7 @@ export const basics: Topic = {
       diff: {
         tag: '누를 수 있다',
         badge: '수가 아니라 조건이나 고른 것',
-        'status-count': '아무 조건이나, 개수 없이',
+        'status-count': '아무 조건이나, 상태 표지 없이',
       },
       props: {
         type: ['filter', 'input'],
@@ -871,8 +871,8 @@ export const basics: Topic = {
         size: ['m', 's'],
       },
       labels: { filter: '거르기', input: '고른 것' },
-      parts: { 글: 'label', 체크: 'check', 지우기: 'remove' },
-      slots: { children: 'label' },
+      parts: { 글: 'label', 체크: 'check', 지우기: 'remove', 아이콘: 'icon', 개수: 'count' },
+      slots: { children: 'label', props: ['icon', 'count'] },
       tokens: [
         'color/surface',
         'color/hover',

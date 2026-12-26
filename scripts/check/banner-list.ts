@@ -41,7 +41,14 @@
 // look=quiet: a status tag as a group's heading has no pill, starts where the rows' words do and is heavier than they
 // are; a status count has no outline, and its ground, a share of the ink, still says hovered and chosen; a comment's
 // author is no heavier than its words. Without it none of the three writes the attribute.
+// filter-chips, overflow=columns: in a place narrower than 32rem, in a wide window, the filters are tiles of one width,
+// as high as a finger needs, the number over the name and the numbers of a line level; five stand on one line in 358
+// and 426 px, the rest go under them in the same columns, and no name is cut, however long. From 32rem on it is the row
+// that wraps, to the last computed style (#356). It leaves a text beside it whole, keeps its side margin inside the
+// place, keeps its height beside something tall, stands where the place gives it no width, counts what is shown only,
+// and gives way to a padding of the project's own; a chip's sign is as large as a status count's (#499).
 //   node scripts/check/banner-list.ts
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { build } from 'esbuild';
 import { ROOT, launch } from './edge.ts';
@@ -1084,6 +1091,122 @@ await ok(
     }),
   `look=quiet: ${JSON.stringify(quiet)}`,
 );
+
+await pg.setViewportSize({ width: 1440, height: 844 });
+/* the digits of the real face: how many stand beside a sign hangs on it */
+const inter = readFileSync(path.join(ROOT, 'public/fonts/inter/inter-latin-wght-normal.woff2'));
+await pg.addStyleTag({
+  content: `@font-face { font-family: 'Inter Variable'; font-weight: 100 900; src: url(data:font/woff2;base64,${inter.toString('base64')}) }`,
+});
+await pg.evaluate(`document.fonts.load('500 14px "Inter Variable"', '1')`);
+const tiles = await pg.evaluate<Record<string, string>>(`(() => {
+  const names = ['할 일', '설계변경검토', '확인기다리는중', 'Waiting for review', 'Documentation', '보류', '닫힘'];
+  const row = (n, width, { digits = 12, names: own, form, overflow = 'columns', plain, place = ['', ''], style = '', hide = [] } = {}) => {
+    put('<div' + (form ? ' class="ui-app-frame" data-form="' + form + '"' : '') + '><div style="width:' + width + 'px">' + place[0] + UI.items.get('filter-chips').render({ selection: 'single', overflow: 'columns' }) + place[1] + '</div></div>');
+    const group = document.querySelector('.ui-filter-chips'), all = ['todo', 'doing', 'review', 'blocked', 'hold', 'closed', 'todo', 'doing'];
+    group.dataset.overflow = overflow;
+    group.style.cssText = style;
+    group.innerHTML = all.slice(0, n).map((s, i) => UI.statusCount(s, digits[i] ?? digits, { size: 's', selected: String(i === 1) })).join('');
+    if (plain) group.innerHTML = all.slice(0, n).map((_, i) => '<button type="button" class="ui-chip" data-type="filter" aria-pressed="false">' + (own ? names[i] : '평면') + '</button>').join('');
+    if (own) group.querySelectorAll('.ui-status-count__label').forEach((el, i) => { el.textContent = names[i]; });
+    for (const i of hide) group.children[i].hidden = true;
+    return group;
+  };
+  const words = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+  const broken = () => { const p = document.querySelector('#app p'); return p && at(p).height > 1.5 * parseFloat(getComputedStyle(p).lineHeight); };
+  const stand = (n, width, o) => {
+    const group = row(n, width, o), lines = new Map(), wrong = new Set(), shown = [...group.children].filter((el) => !el.hidden), all = shown.map(at);
+    shown.forEach((el, i) => {
+      const r = all[i], top = Math.round(r.top), name = words(el.querySelector('.ui-status-count__label') ?? el), sign = el.querySelector('svg'), digits = el.querySelector('[aria-hidden]:not(svg)'), number = digits ? at(digits) : { top: r.top, bottom: r.top, right: r.right };
+      lines.set(top, [...(lines.get(top) ?? []), { left: Math.round(r.left), number: Math.round(number.top) }]);
+      if (Math.abs(r.width - all[0].width) > 0.5) wrong.add('widths differ');
+      if (r.height < 43.9) wrong.add('lower than a finger');
+      if (r.height > 120) wrong.add('as tall as what stands beside');
+      if (parseFloat(getComputedStyle(el).paddingLeft) > 4) wrong.add('the padding of a pill');
+      if (sign && number.top > at(sign).bottom) wrong.add('number under its sign');
+      if (name.top < number.bottom - 3) wrong.add('name beside number');
+      if (name.left < r.left || name.right > r.right || name.bottom > r.bottom || number.right > r.right) wrong.add('words past the tile');
+    });
+    const [first] = lines.values();
+    for (const line of lines.values()) {
+      if (line.some((t, i) => t.left !== first[i]?.left)) wrong.add('other columns');
+      if (new Set(line.map((t) => t.number)).size > 1) wrong.add('numbers not level');
+    }
+    if (all.at(-1).right > at(group).right + 0.5 || group.scrollWidth > group.clientWidth) wrong.add('past the group');
+    if (at(group).right + parseFloat(getComputedStyle(group).marginRight) > at(document.querySelector('#app > div > div')).right + 0.5) wrong.add('past the place');
+    if (broken()) wrong.add('the text beside it broken');
+    return [[...lines.values()].map((l) => l.length).join('+'), ...wrong].join(', ');
+  };
+  const drawn = (width, overflow) => JSON.stringify([...row(5, width, { overflow }).querySelectorAll('*')].map((el) => {
+    const s = getComputedStyle(el), { x, y, width, height } = at(el);
+    return [x, y, width, height, ...[...s].filter((k) => !k.startsWith('--')).map((k) => s.getPropertyValue(k))];
+  }));
+  const long = { digits: 128, names: true };
+  const text = ['<div style="display: flex; align-items: center; gap: 1rem">', '<p style="margin: 0">검색 결과 6건</p></div>'], tall = '<div style="flex: none; width: 2rem; height: 200px"></div></div>';
+  const without = {
+    'an auto track': ['<div style="display: grid; grid-template-columns: auto 1fr">', '<b>글</b></div>'],
+    'a table cell': ['<table><tr><td>', '</td></tr></table>'],
+    'a placed box': ['<div style="position: absolute">', '</div>'],
+    'an inline row': ['<div style="display: inline-flex">', '</div>'],
+  };
+  const chip = (size) => {
+    put('<button class="ui-chip" data-type="filter"' + size + '>' + UI.icon('user') + '<span class="ui-chip__label">내 일</span></button>' + UI.statusCount('doing', 3, size ? { size: 's' } : {}));
+    return new Set([...document.querySelectorAll('#app svg')].map((el) => at(el).width)).size === 1;
+  };
+  return {
+    '5 in 358': stand(5, 358), '5 in 426': stand(5, 426), '5 long in 358': stand(5, 358, long), '5 long in 426': stand(5, 426, long),
+    '5 in 358, phone frame': stand(5, 358, { form: 'phone' }), '5 without numbers in 358': stand(5, 358, { plain: true }), '5 long without numbers in 358': stand(5, 358, { plain: true, names: true }),
+    '3 in 288': stand(3, 288), '5 long in 288': stand(5, 288, long), '6 in 358': stand(6, 358), '7 long in 426': stand(7, 426, long), '5 long in 163': stand(5, 163, long),
+    '8 in 480': stand(8, 480), '8 in 358': stand(8, 358),
+    '6 with one hidden in 358': stand(6, 358, { hide: [2] }),
+    '5, one of four digits, in 328': stand(5, 328, { digits: [12, 1284, 3, 4, 5] }),
+    '5 beside a text in 500': stand(5, 500, { place: text }),
+    '5 beside a long text in 358': stand(5, 358, { place: [text[0], '<b>조건에 맞는 도면을 모두 찾아 아래에 보였습니다. 다시 거르려면 누르세요</b></div>'] }),
+    'a text beside it in 1000': (row(5, 1000, { place: text }), broken()) ? 'broken' : 'whole',
+    '5 with a side margin in 390': stand(5, 390, { style: 'margin: 0 16px' }),
+    '5 beside 200 px in a row': stand(5, 400, { place: ['<div style="display: flex">', tall] }),
+    '5 beside 200 px in a grid': stand(5, 400, { place: ['<div style="display: grid; grid-template-columns: 1fr 2rem">', tall] }),
+    ...Object.fromEntries(Object.entries(without).map(([where, place]) => ['5 in ' + where, stand(5, 400, { place })])),
+    'a padding of its own': ['', 'phone'].map((form) => { const el = row(5, 358, { form }).children[1]; el.style.padding = '9px'; return getComputedStyle(el).paddingLeft; }).join(),
+    'the sign of a chip': chip('') && chip(' data-size="s"') ? 'as a status count\\'s' : 'another size',
+    'from 512 on': [512, 1000].every((w) => drawn(w, 'columns') === drawn(w, 'wrap')) ? 'the row that wraps' : 'another look',
+    'a hair under 512': drawn(511, 'columns') === drawn(511, 'wrap') ? 'the row that wraps' : 'tiles',
+  };
+})()`);
+const stood = {
+  '5 in 358': '5',
+  '5 in 426': '5',
+  '5 long in 358': '5',
+  '5 long in 426': '5',
+  '5 in 358, phone frame': '5',
+  '5 without numbers in 358': '5',
+  '5 long without numbers in 358': '5',
+  '3 in 288': '3',
+  '5 long in 288': '3+2',
+  '6 in 358': '3+3',
+  '7 long in 426': '4+3',
+  '5 long in 163': '2+2+1',
+  '8 in 480': '4+4',
+  '8 in 358': '4+4',
+  '6 with one hidden in 358': '5',
+  '5, one of four digits, in 328': '5',
+  '5 beside a text in 500': '5',
+  '5 beside a long text in 358': '2+2+1',
+  'a text beside it in 1000': 'whole',
+  '5 with a side margin in 390': '5',
+  '5 beside 200 px in a row': '5',
+  '5 beside 200 px in a grid': '5',
+  '5 in an auto track': '5',
+  '5 in a table cell': '5',
+  '5 in a placed box': '5',
+  '5 in an inline row': '5',
+  'a padding of its own': '9px,9px',
+  'the sign of a chip': "as a status count's",
+  'from 512 on': 'the row that wraps',
+  'a hair under 512': 'tiles',
+};
+for (const [what, want] of Object.entries(stood))
+  await ok(tiles[what] === want, `filter-chips, overflow=columns, ${what}: ${tiles[what]}`);
 
 await b.close();
 if (errs.length) console.log(`errors: ${JSON.stringify(errs)}`);

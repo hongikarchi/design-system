@@ -16,3 +16,16 @@ test('a filter chip is a toggle; an input chip has a remove button named after i
   expect(input).toMatch(/^<span class="ui-chip"/);
   expect(input).toContain('class="ui-chip__remove" aria-label="2026 지우기"');
 });
+
+test('a filter chip may carry a sign and a number, read with its words; without them its markup is the label alone', () => {
+  expect(renderToStaticMarkup(<Chip>전체</Chip>)).toMatch(/>전체<\/button>$/);
+  expect(
+    renderToStaticMarkup(
+      <Chip icon={<svg />} count={0} countLabel={(n) => `${n}건`}>
+        전체
+      </Chip>,
+    ),
+  ).toMatch(
+    /><svg><\/svg><span class="ui-chip__label">전체<\/span><span class="ui-chip__count"><span class="ui-vh"> 0건<\/span><span aria-hidden="true">0<\/span><\/span><\/button>$/,
+  );
+});

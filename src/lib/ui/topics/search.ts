@@ -139,6 +139,22 @@ const filterChips = (
 ) =>
   `<div ${attrs('filter-chips', p)} role="group" aria-label="도면 종류" data-ui="filter-chips">${kinds.map((k) => `<button type="button" class="ui-chip" data-type="filter" data-value="${k}" aria-pressed="${picked.includes(k)}">${k}</button>`).join('')}<button type="button" class="ui-filter-chips__clear"${picked.length ? '' : ' hidden'}>지우기</button></div>`;
 
+/* overflow columns: status counts, and before them a chip that carries a number of its own, all in the small size.
+   Where the place is narrow each is a tile: the sign and the number over the name (search.css) */
+const statusColumns = (p: Props) =>
+  `<div ${attrs('filter-chips', p)} role="group" aria-label="상태로 거르기" data-ui="filter-chips"><button type="button" ${attrs('chip', { type: 'filter', selected: 'false', state: 'default', size: 's' })} data-value="all" aria-pressed="false"><span class="ui-chip__label">전체</span><span class="ui-chip__count">${UI.countWords(28)}</span></button>${(
+    [
+      ['doing', 12],
+      ['review', 3],
+      ['blocked', 1],
+      ['closed', 12],
+    ] as const
+  )
+    .map(([status, n]) =>
+      UI.statusCount(status, n, { size: 's', selected: String(status === 'doing') }),
+    )
+    .join('')}</div>`;
+
 const sortControl = (p: Props, o: Props = {}) => {
   const open = p.expanded === 'true',
     cur = o.value || 'recent';
@@ -359,7 +375,7 @@ export const search: Topic = {
         '결과 수가 바뀜',
         '여러 개 켜고 끄기',
       ],
-      use: '조건을 눌러 목록을 바로 거를 때.',
+      use: '조건을 눌러 목록을 바로 거를 때. 좁은 자리에서는 같은 너비 칸으로 세울 수 있다.',
       diff: {
         chip: '칩 여러 개로 목록을 거른다',
         tag: '눌러서 조건을 켜고 끈다',
@@ -367,7 +383,7 @@ export const search: Topic = {
         'sort-control': '순서가 아니라 수를 줄인다',
         'status-count': '상태별 개수가 붙은 칸, 상태만 거른다',
       },
-      props: { selection: ['multi', 'single'], overflow: ['wrap', 'scroll'] },
+      props: { selection: ['multi', 'single'], overflow: ['wrap', 'scroll', 'columns'] },
       labels: {
         selection: '고르기',
         multi: '여러 개',
@@ -375,23 +391,27 @@ export const search: Topic = {
         overflow: '넘칠 때',
         wrap: '줄바꿈',
         scroll: '옆으로 밀기',
+        columns: '좁으면 같은 너비 칸',
       },
       parts: { 칩: 'chip', 지우기: 'clear-all', '결과 수': 'result-count' },
-      slots: {},
+      slots: { children: 'chip' },
       tokens: [
         'color/hover',
         'color/press',
         'color/ink',
         'color/ink-3',
         'type/label',
+        'type/small',
+        'space/1',
         'space/2',
         'size/control-s',
         'size/hit-touch',
         'radius/s',
+        'radius/m',
         'motion/fast',
       ],
       wide: true,
-      render: (p) => filterChips(p),
+      render: (p) => (p.overflow === 'columns' ? statusColumns(p) : filterChips(p)),
       stage: () =>
         `<div class="demo-search-stack" data-ui="search-facets"><div class="demo-search-bar">${filterChips({ selection: 'multi', overflow: 'wrap' }, ['평면', '단면', '입면'], [])}<output class="demo-search-count">6건</output></div><ul class="demo-search-rows">${rows(sheets)}</ul></div>`,
     },
