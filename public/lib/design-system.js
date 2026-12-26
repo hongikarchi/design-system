@@ -11133,16 +11133,12 @@
 	}
 	// src/lib/ui/behaviours/navigation/infinite-scroll.ts
 	function wireInfiniteScroll(el) {
-		const list = () => el.firstElementChild ?? el, rows = () => list().childElementCount, top = () => el.getBoundingClientRect().top;
-		let busy = false, had = 0, at = NaN, end = false, left = false;
+		const list = () => el.firstElementChild ?? el, rows = () => list().childElementCount;
+		let busy = false, end = false, had = 0;
 		const look = () => {
-			if (busy || /end|loading/.test(el.dataset.state) || el.scrollTop + el.clientHeight < el.scrollHeight - 4) return;
+			if (busy || ["end", "loading"].includes(el.dataset.state) || el.scrollTop + el.clientHeight < el.scrollHeight - 4) return;
 			busy = true;
-			[had, at, left] = [
-				rows(),
-				top(),
-				false
-			];
+			had = rows();
 			el.dataset.state = "loading";
 			el.dispatchEvent(new CustomEvent("ui-more", {
 				bubbles: true,
@@ -11154,10 +11150,10 @@
 		};
 		const seen = new IntersectionObserver((told) => {
 			end = told.at(-1).isIntersecting;
-			if (told.some((t) => !t.isIntersecting) && top() !== at) left = true;
-			if (busy) return;
-			if (rows() > had || !rows()) had = 0;
-			if (end && rows() && (!had || left)) look();
+			const now = rows();
+			if (busy || end && now && now <= had) return;
+			had = 0;
+			if (end && now) look();
 		});
 		/** Watched anew, it tells whether the end is still seen under what is there now. */
 		const again = () => {
@@ -11169,15 +11165,24 @@
 		new MutationObserver(again).observe(el, {
 			childList: true,
 			subtree: true,
-			attributes: true,
 			attributeFilter: ["data-state"]
 		});
 		on$31(el, "scroll", look);
+		let last = -1e400;
 		for (const kind of [
 			"wheel",
 			"touchmove",
-			"click"
-		]) on$31(el, kind, () => end && rows() && look(), { passive: true });
+			"keydown"
+		]) on$31(el, kind, (e) => {
+			if (e.key && ![
+				"ArrowDown",
+				"PageDown",
+				"End"
+			].includes(e.key)) return;
+			const begins = e.timeStamp - last > 300;
+			last = e.timeStamp;
+			if (begins && end && rows()) look();
+		}, { passive: true });
 		on$31(el, "click", (e) => {
 			if (!e.target.closest(".ui-infinite-scroll__again")) return;
 			list().firstElementChild?.scrollIntoView({ block: "nearest" });
@@ -11187,42 +11192,36 @@
 	// src/lib/ui/behaviours/navigation/pagination.ts
 	function wirePagination(el) {
 		const [prev, next] = $$$26(".ui-pagination__step", el), count = $$32(".ui-pagination__count b", el);
-		let total = 0, said = false;
+		let at = 0;
 		const go = (to, tell) => {
-			const numbers = $$$26(".ui-pagination__page", el), rest = count?.nextSibling, of = +(rest?.textContent.replace(/\D/g, "") ?? 0);
-			const now = +el.dataset.total || Math.max(1, of, ...numbers.map((b) => +b.dataset.page));
-			if (now !== total) [total, said] = [now, false];
-			const n = Math.max(1, Math.min(total, to)), had = document.activeElement;
+			const total = +el.dataset.total || 1, n = Math.max(1, Math.min(total, to)), had = document.activeElement;
 			if (+el.dataset.page !== n) el.dataset.page = n;
-			numbers.forEach((b) => {
+			$$$26(".ui-pagination__page", el).forEach((b) => {
 				b.hidden = +b.dataset.page > total;
 				if (+b.dataset.page === n) b.setAttribute("aria-current", "page");
 				else b.removeAttribute("aria-current");
 			});
-			const last = numbers.filter((b) => !b.hidden).at(-1);
-			for (const gap of $$$26("*", el)) if (/^\s*(…|⋯|\.{3})\s*$/.test(gap.textContent)) gap.hidden = !last || !(gap.compareDocumentPosition(last) & Node.DOCUMENT_POSITION_FOLLOWING);
 			if (count) {
-				count.textContent = n.toLocaleString("en");
-				if (rest && of !== total) rest.textContent = rest.textContent.replace(/\d[\d,]*/, total.toLocaleString("en"));
+				count.textContent = n;
+				const rest = count.nextSibling;
+				if (rest) rest.textContent = rest.textContent.replace(/\d[\d,]*/, (said) => +said.replaceAll(",", "") === total ? said : total.toLocaleString("en"));
 			}
 			prev.disabled = n <= 1;
 			next.disabled = n >= total;
 			if (had && el.contains(had) && (had.disabled || had.hidden)) {
-				const to = [
-					had === prev ? next : had === next ? prev : null,
-					$$32("[aria-current]", el),
-					last
-				].find((b) => b && !b.disabled && !b.hidden);
-				if (!to) el.tabIndex = -1;
-				(to ?? el).focus();
+				const now = $$32("[aria-current]", el);
+				[
+					had === prev ? next : had === next ? prev : now,
+					now,
+					prev
+				].find((b) => b && !b.disabled)?.focus();
 			}
-			if (tell || n < to && !said) {
-				said ||= n < to;
-				el.dispatchEvent(new CustomEvent("ui-page", {
-					bubbles: true,
-					detail: n
-				}));
-			}
+			const moved = n < to && n !== at;
+			at = n;
+			if (tell || moved) el.dispatchEvent(new CustomEvent("ui-page", {
+				bubbles: true,
+				detail: n
+			}));
 		};
 		const look = () => go(+el.dataset.page || 1, false);
 		on$31(el, "click", (e) => {

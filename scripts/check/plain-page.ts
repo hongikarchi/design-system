@@ -1842,13 +1842,47 @@ await ok(
   async () => /^0,\d \/ 12,/.test(await paged()),
   'pagination: without numbers the count says the new total',
 );
+const count = pages.locator('.ui-pagination__count');
+await put(
+  `<div>${markup('pagination', 'ui-pagination__count').replace('data-total="5"', 'data-total="1204"').replace('/ 5', '/ 1,204')}</div>`,
+  'wirePagination(el.firstElementChild)',
+);
+const whole = await count.textContent();
+await narrow('total: 1180');
+await ok(
+  async () => /\/ 1,204$/.test(whole!) && /\/ 1,180$/.test((await count.textContent())!),
+  `pagination: a total of thousands keeps its comma, as the page wrote it and when it changes (${whole})`,
+);
+await put(
+  `<div>${markup('pagination')}</div>`,
+  `wirePagination(el.firstElementChild);
+  window.times = 0;
+  el.addEventListener('ui-page', () => ++times < 50 && (el.firstElementChild.dataset.page = 4));`,
+);
+await narrow('page: 4');
+await narrow('total: 2');
+await ok(
+  async () => (await paged()) === '2,2,on,off' && (await tab.evaluate('times')) === 1,
+  'pagination: a page that writes its own number back is told once, not without end',
+);
+await told();
+await pages.locator('[data-step="-1"]').focus();
+await narrow('total: 1');
+await ok(
+  async () => (await paged()) === '1,1,off,off' && (await holds('#put [aria-current="page"]')()),
+  'pagination: of one page neither step can be pressed, and the focus of one goes to the number',
+);
 
 /* a list that does not fill its pane has nothing to scroll: it asks by itself, and only while that brings rows */
 const LINE = '<li class="ui-infinite-scroll__row"><span>도면</span></li>';
 const FEED = markup('infinite-scroll', 'ui-infinite-scroll__status');
-const feeds = async (rows: number, answer: string, style = 'height: 200px; max-height: none') =>
+const PANE = 'height: 200px; max-height: none';
+const pane = tab.locator('#put .ui-infinite-scroll');
+const feeds = async (rows: number, answer: string, style = PANE, state = 'idle') =>
   put(
-    `<div>${FEED.replace('<div ', `<div style="${style}" `).replace(/(<ul[^>]*>).*(<\/ul>)/s, `$1${LINE.repeat(rows)}$2`)}</div>`,
+    `<div>${FEED.replace('<div ', `<div style="${style}" `)
+      .replace('data-state="idle"', `data-state="${state}"`)
+      .replace(/(<ul[^>]*>).*(<\/ul>)/s, `$1${LINE.repeat(rows)}$2`)}</div>`,
     `const feed = el.querySelector('.ui-infinite-scroll'), list = feed.querySelector('ul');
     window.asked = 0;
     window.row = () => list.insertAdjacentHTML('beforeend', ${JSON.stringify(LINE)});
@@ -1883,6 +1917,77 @@ await ok(
   (await asks()) === '1,idle,false',
   'infinite scroll: an answer without a row is not asked for again by itself',
 );
+/* what the page draws in the list while it reads is no row that came: a server that failed was asked at every frame */
+const DRAWN = 'row(); list.lastElementChild.remove(); done(false)';
+const LATER = 'row(); setTimeout(() => (list.lastElementChild.remove(), done(false)), 20)';
+for (const [how, rows, answer] of [
+  ['taken out at once', 1, DRAWN],
+  ['taken out later', 1, LATER],
+  ['in a pane at its end', 20, DRAWN],
+  ['and all rows drawn anew', 1, 'list.innerHTML = list.innerHTML; done(false)'],
+] as const) {
+  await feeds(rows, answer);
+  await pane.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  const got = await asks();
+  await ok(
+    got === `1,idle,${rows > 1}`,
+    `infinite scroll: a call that failed is not made again for a row put in while it read, ${how} (${got})`,
+  );
+}
+await feeds(1, LATER);
+await asks();
+const byHand: string[] = [];
+for (const act of [
+  `for (let i = 0; i < 30; i++) setTimeout(() => list.dispatchEvent(new WheelEvent('wheel', { bubbles: true })), i * 10)`,
+  `list.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))`,
+  `list.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))`,
+]) {
+  await tab.evaluate(`{ const list = document.querySelector('#put ul'); ${act} }`);
+  byHand.push((await asks()).split(',')[0]!);
+}
+await ok(
+  String(byHand) === '2,2,3',
+  `infinite scroll: then a turn of the wheel or a key that scrolls asks again, once (${byHand})`,
+);
+await feeds(40, LATER, 'max-height: none');
+const ends: string[] = [];
+for (const block of ['end', 'start', 'end']) {
+  await scrollBy(
+    `document.querySelector('#put .ui-infinite-scroll').scrollIntoView({ block: '${block}' })`,
+  );
+  ends.push((await asks()).split(',')[0]!);
+}
+await ok(
+  String(ends) === '1,1,2',
+  `infinite scroll: so does its end, once it comes into sight anew (${ends})`,
+);
+await feeds(1, 'row(); done(false)', PANE, 'loading');
+const reading = await asks();
+await pane.evaluate((el) => (el.dataset.state = 'idle'));
+await ok(
+  reading === '0,loading,false' && /^[4-6],idle,true$/.test(await asks()),
+  `infinite scroll: a list that the page has put at "loading" waits until it is idle (${reading})`,
+);
+await feeds(1, 'done(false)');
+await asks();
+await tab.evaluate(
+  `{ const list = document.querySelector('#put ul'), other = list.cloneNode(true); other.append(...list.cloneNode(true).children); list.replaceWith(other); }`,
+);
+await ok(
+  (await asks()) === '2,idle,false',
+  'infinite scroll: a list put in the place of the old one is looked at as rows that came',
+);
+await feeds(20, 'row(); done(asked === 1)');
+await pane.evaluate((el) => (el.scrollTop = el.scrollHeight));
+const toEnd = await asks();
+await pane.evaluate((el, line) => {
+  el.querySelector('ul')!.innerHTML = line;
+  el.dataset.state = 'idle';
+}, LINE);
+await ok(
+  toEnd === '1,end,true' && /^[5-7],idle,true$/.test(await asks()),
+  `infinite scroll: a list that was read to its end and is narrowed to one row goes on again (${toEnd})`,
+);
 const noRows = await feeds(0, 'row(); done(false)');
 const empty = await asks();
 await tab.evaluate('row()');
@@ -1890,7 +1995,7 @@ await ok(
   empty === '0,idle,false' && /^[4-6],idle,true$/.test(await asks()),
   `infinite scroll: an empty list waits for the first rows of the page, and then goes on (${empty})`,
 );
-await feeds(1, 'row(); done(false)', 'height: 200px; max-height: none; display: none');
+await feeds(1, 'row(); done(false)', `${PANE}; display: none`);
 const unseen = await asks();
 await noRows.locator('.ui-infinite-scroll').evaluate((el) => {
   el.style.display = '';

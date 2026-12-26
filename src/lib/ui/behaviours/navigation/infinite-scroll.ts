@@ -1,30 +1,26 @@
 /* infinite-scroll.ts: at its end it turns to "loading" and says ui-more; whoever listens adds rows and calls
    detail.done(true when nothing is left). Rows that do not fill the pane leave nothing to scroll: it goes on by itself
-   as long as its end is seen and each call brings more rows. After one that brought none it waits until someone scrolls
-   or presses, whatever the page draws in the list meanwhile: a server that fails would be asked without end. The first
-   rows are the page's: an empty list, and one that the page has put at "loading", ask for nothing. "처음으로" goes back
-   to the first row */
+   as long as its end is seen and the calls bring rows. After one that brought none it waits until its end comes into
+   sight anew or someone scrolls, whatever the page drew in the list meanwhile: a row put in while it reads and taken out
+   again would have a server that fails asked at every frame. The first rows are the page's: an empty list, and one that
+   the page has put at "loading", ask for nothing. "처음으로" goes back to the first row */
 import { on, type El } from '../../dom';
 
 export function wireInfiniteScroll(el: El): void {
-  // both looked up each time: a page may put new ones in their place
-  const list = () => el.firstElementChild ?? el,
-    rows = () => list().childElementCount,
-    top = () => el.getBoundingClientRect().top;
+  const list = () => el.firstElementChild ?? el, // looked up each time: a page may put a new one in its place
+    rows = () => list().childElementCount;
   let busy = false,
-    had = 0, // the rows there were at the last call, until it has brought more
-    at = NaN, // where the list stood then
     end = false, // its end is seen
-    left = false; // it was scrolled out of sight since
+    had = 0; // the rows there were at the last call, until it has brought some
   const look = () => {
     if (
       busy ||
-      /end|loading/.test(el.dataset.state!) ||
+      ['end', 'loading'].includes(el.dataset.state!) ||
       el.scrollTop + el.clientHeight < el.scrollHeight - 4
     )
       return;
     busy = true;
-    [had, at, left] = [rows(), top(), false];
+    had = rows();
     el.dataset.state = 'loading';
     el.dispatchEvent(
       new CustomEvent('ui-more', {
@@ -40,11 +36,10 @@ export function wireInfiniteScroll(el: El): void {
   };
   const seen = new IntersectionObserver((told) => {
     end = told.at(-1)!.isIntersecting;
-    // by a scroll of the page: a row put in and taken out leaves the list where it stands
-    if (told.some((t) => !t.isIntersecting) && top() !== at) left = true;
-    if (busy) return;
-    if (rows() > had || !rows()) had = 0;
-    if (end && rows() && (!had || left)) look();
+    const now = rows();
+    if (busy || (end && now && now <= had)) return;
+    had = 0; // longer, emptied or out of sight: the next time is a new one
+    if (end && now) look();
   });
   /** Watched anew, it tells whether the end is still seen under what is there now. */
   const again = () => {
@@ -56,13 +51,23 @@ export function wireInfiniteScroll(el: El): void {
   new MutationObserver(again).observe(el, {
     childList: true,
     subtree: true,
-    attributes: true,
     attributeFilter: ['data-state'],
   });
   on(el, 'scroll', look);
-  // where there is nothing to scroll, this is how someone asks again
-  for (const kind of ['wheel', 'touchmove', 'click'])
-    on(el, kind, () => end && rows() && look(), { passive: true });
+  // where nothing scrolls there is no scroll to hear; one movement of the hand is many events, and asks once
+  let last = -Infinity;
+  for (const kind of ['wheel', 'touchmove', 'keydown'])
+    on(
+      el,
+      kind,
+      (e) => {
+        if (e.key && !['ArrowDown', 'PageDown', 'End'].includes(e.key)) return;
+        const begins = e.timeStamp - last > 300;
+        last = e.timeStamp;
+        if (begins && end && rows()) look();
+      },
+      { passive: true },
+    );
   on(el, 'click', (e) => {
     if (!e.target.closest('.ui-infinite-scroll__again')) return;
     // the row, not the pane's own scroll: a pane without a height of its own scrolls with the page
