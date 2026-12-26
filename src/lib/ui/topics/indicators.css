@@ -25,8 +25,13 @@
   position: absolute;
   inset: -0.5rem -0.25rem;
 } /* a bigger target than the dot */
-.ui-page-dots [role='tab']:hover {
+.ui-page-dots [role='tab']:hover:where(:active) {
   background: var(--color-ink-2);
+}
+@media (hover: hover) {
+  .ui-page-dots [role='tab']:hover {
+    background: var(--color-ink-2);
+  }
 }
 .ui-page-dots [role='tab'][aria-selected='true'] {
   background: var(--color-ink);
@@ -357,8 +362,10 @@
   border-radius: var(--radius-s);
   transition: background var(--motion-fast);
 }
-.ui-meter-list__link:hover {
-  background: var(--color-hover);
+@media (hover: hover) {
+  .ui-meter-list__link:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-meter-list__link:active {
   background: var(--color-press);

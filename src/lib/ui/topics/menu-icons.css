@@ -69,6 +69,17 @@
   height: 1rem;
 }
 :is(
+    .ui-hamburger,
+    .ui-kebab,
+    .ui-meatballs,
+    .ui-waffle,
+    .ui-bento,
+    .ui-doner,
+    .ui-veggie-burger,
+    .ui-stairs,
+    .ui-sliders-icon
+  ):hover:where(:active),
+:is(
   .ui-hamburger,
   .ui-kebab,
   .ui-meatballs,
@@ -78,9 +89,25 @@
   .ui-veggie-burger,
   .ui-stairs,
   .ui-sliders-icon
-):is(:hover, [data-state='hover']) {
+)[data-state='hover'] {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  :is(
+    .ui-hamburger,
+    .ui-kebab,
+    .ui-meatballs,
+    .ui-waffle,
+    .ui-bento,
+    .ui-doner,
+    .ui-veggie-burger,
+    .ui-stairs,
+    .ui-sliders-icon
+  ):hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 :is(
   .ui-hamburger,

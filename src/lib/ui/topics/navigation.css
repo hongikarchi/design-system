@@ -557,8 +557,10 @@ dialog.ui-drawer[data-keyboard] {
   white-space: nowrap;
   transition: color var(--motion-fast);
 }
-.ui-breadcrumb a:hover {
-  color: var(--color-ink);
+@media (hover: hover) {
+  .ui-breadcrumb a:hover {
+    color: var(--color-ink);
+  }
 }
 .ui-breadcrumb a:active {
   color: var(--color-ink-2);
@@ -586,9 +588,15 @@ dialog.ui-drawer[data-keyboard] {
   width: 1rem;
   height: 1rem;
 }
-.ui-breadcrumb__more > button:hover {
+.ui-breadcrumb__more > button:hover:where(:active) {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-breadcrumb__more > button:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-breadcrumb__more > button[aria-expanded='true'] {
   background: var(--color-press);
@@ -672,9 +680,13 @@ dialog.ui-drawer[data-keyboard] {
   width: 1rem;
   height: 1rem;
 }
-.ui-floating-action-button:hover,
 .ui-floating-action-button[data-state='hover'] {
   background: var(--color-cta-hover);
+}
+@media (hover: hover) {
+  .ui-floating-action-button:hover {
+    background: var(--color-cta-hover);
+  }
 }
 .ui-floating-action-button:active,
 .ui-floating-action-button[data-state='pressed'] {
@@ -737,8 +749,10 @@ dialog.ui-drawer[data-keyboard] {
   background: var(--color-surface);
   border: var(--line-hair) solid var(--color-line);
 }
-.ui-pagination[data-type='simple'] .ui-pagination__step:hover {
-  background: var(--color-hover);
+@media (hover: hover) {
+  .ui-pagination[data-type='simple'] .ui-pagination__step:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-pagination[data-type='simple'] .ui-pagination__step:active {
   background: var(--color-press);
@@ -751,11 +765,21 @@ dialog.ui-drawer[data-keyboard] {
   opacity: 0.5;
   cursor: default;
 }
-.ui-pagination button:disabled:hover {
+.ui-pagination button:disabled:hover:where(:active) {
   background: none;
 }
-.ui-pagination[data-type='simple'] .ui-pagination__step:disabled:hover {
+@media (hover: hover) {
+  .ui-pagination button:disabled:hover {
+    background: none;
+  }
+}
+.ui-pagination[data-type='simple'] .ui-pagination__step:disabled:hover:where(:active) {
   background: var(--color-surface);
+}
+@media (hover: hover) {
+  .ui-pagination[data-type='simple'] .ui-pagination__step:disabled:hover {
+    background: var(--color-surface);
+  }
 }
 .ui-pagination__count {
   min-width: 2.5rem;
@@ -852,8 +876,13 @@ dialog.ui-drawer[data-keyboard] {
   text-underline-offset: 0.25em;
   border-radius: var(--radius-s);
 }
-.ui-infinite-scroll__again:hover {
+.ui-infinite-scroll__again:hover:where(:active) {
   text-decoration-color: var(--color-ink-3);
+}
+@media (hover: hover) {
+  .ui-infinite-scroll__again:hover {
+    text-decoration-color: var(--color-ink-3);
+  }
 }
 
 /* ===== back-navigation · 뒤로 가기 =====
@@ -911,9 +940,13 @@ dialog.ui-drawer[data-keyboard] {
   width: 1rem;
   height: 1rem;
 }
-.ui-back-navigation:hover,
 .ui-back-navigation[data-state='hover'] {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-back-navigation:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-back-navigation:active,
 .ui-back-navigation[data-state='pressed'] {
@@ -1495,9 +1528,16 @@ dialog.ui-drawer[data-keyboard] {
   margin-right: auto;
   margin-left: calc(-1 * var(--space-2));
 }
-.ui-detail-panel__more
-  > .ui-button:not(:hover, :active, [data-state='hover'], [data-state='pressed']) {
-  color: var(--color-ink-3);
+@media (hover: hover) {
+  .ui-detail-panel__more
+    > .ui-button:not(:hover, :active, [data-state='hover'], [data-state='pressed']) {
+    color: var(--color-ink-3);
+  }
+}
+@media (hover: none) {
+  .ui-detail-panel__more > .ui-button:not(:active, [data-state='hover'], [data-state='pressed']) {
+    color: var(--color-ink-3);
+  }
 }
 /* in the frame's screen: edge to edge. Without a foot: the screen's own scroll, the head at the screen's top */
 .ui-app-frame__screen > .ui-detail-panel {

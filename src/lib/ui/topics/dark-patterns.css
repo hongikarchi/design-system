@@ -200,9 +200,15 @@
   color: var(--color-ink-3);
   cursor: pointer;
 }
-.ui-sneak-into-basket li button:hover {
+.ui-sneak-into-basket li button:hover:where(:active) {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-sneak-into-basket li button:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-sneak-into-basket li button .ui-icon {
   width: 0.875rem;

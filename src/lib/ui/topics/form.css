@@ -74,11 +74,16 @@
 .ui-input::placeholder {
   color: var(--color-ink-3);
 }
-.ui-input:hover,
+.ui-input:hover:where(:active),
 .ui-input[data-state='hover'],
 [data-state='hover'] > .ui-input,
 [data-state='hover'] > .ui-number-field__box > .ui-input {
   border-color: var(--color-ink-3);
+}
+@media (hover: hover) {
+  .ui-input:hover {
+    border-color: var(--color-ink-3);
+  }
 }
 /* focus: the well's edge in the focus grey inside the shared ring (ui.css). A forced state is set on the field's
    root, which then draws no ring of its own. */
@@ -226,10 +231,16 @@
   height: 1rem;
   color: var(--color-ink-3);
 }
-.ui-select__button:hover,
+.ui-select__button:hover:where(:active),
 .ui-select[data-state='hover'] .ui-select__button {
   background: var(--color-hover);
   border-color: var(--color-ink-3);
+}
+@media (hover: hover) {
+  .ui-select__button:hover {
+    background: var(--color-hover);
+    border-color: var(--color-ink-3);
+  }
 }
 .ui-select__button:active {
   background: var(--color-press);
@@ -311,9 +322,14 @@
   transform: translateY(-1px) rotate(-45deg) scale(0);
   transition: transform var(--motion-fast);
 }
-.ui-checkbox:hover .ui-checkbox__box,
+.ui-checkbox:hover:where(:active) .ui-checkbox__box,
 .ui-checkbox[data-state='hover'] .ui-checkbox__box {
   border-color: var(--color-ink-3);
+}
+@media (hover: hover) {
+  .ui-checkbox:hover .ui-checkbox__box {
+    border-color: var(--color-ink-3);
+  }
 }
 .ui-checkbox input:checked + .ui-checkbox__box,
 .ui-checkbox input:indeterminate + .ui-checkbox__box {
@@ -385,9 +401,13 @@
   transform: scale(0);
   transition: transform var(--motion-fast);
 }
-.ui-radio:hover .ui-radio__dot,
 .ui-radio[data-state='hover'] .ui-radio__dot {
   border-color: var(--color-ink-3);
+}
+@media (hover: hover) {
+  .ui-radio:hover .ui-radio__dot {
+    border-color: var(--color-ink-3);
+  }
 }
 .ui-radio:active .ui-radio__dot {
   border-color: var(--color-ink);
@@ -408,8 +428,19 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-.ui-radio:has(input:disabled):is(:hover, :active) .ui-radio__dot {
+.ui-radio:has(input:disabled):active .ui-radio__dot {
   border-color: var(--color-line-control);
+}
+@media (hover: hover) {
+  .ui-radio:has(input:disabled):hover .ui-radio__dot {
+    border-color: var(--color-line-control);
+  }
+}
+/* high contrast drops the grounds: the dot is drawn by its edge */
+@media (forced-colors: active) {
+  .ui-radio__dot::after {
+    border: 0.25rem solid var(--color-cta);
+  }
 }
 .ui-radio-group {
   display: flex;
@@ -461,9 +492,13 @@
   background: var(--color-surface);
   transition: transform var(--motion-fast) var(--motion-ease);
 }
-.ui-switch:hover .ui-switch__track,
 .ui-switch[data-state='hover'] .ui-switch__track {
   background: var(--color-ink-3);
+}
+@media (hover: hover) {
+  .ui-switch:hover .ui-switch__track {
+    background: var(--color-ink-3);
+  }
 }
 .ui-switch:active .ui-switch__track {
   background: var(--color-ink-2);
@@ -471,9 +506,13 @@
 .ui-switch input:checked + .ui-switch__track {
   background: var(--color-cta);
 }
-.ui-switch:hover input:checked + .ui-switch__track,
 .ui-switch[data-state='hover'] input:checked + .ui-switch__track {
   background: var(--color-cta-hover);
+}
+@media (hover: hover) {
+  .ui-switch:hover input:checked + .ui-switch__track {
+    background: var(--color-cta-hover);
+  }
 }
 .ui-switch:active input:checked + .ui-switch__track {
   background: color-mix(in srgb, var(--color-cta) 80%, var(--color-surface));
@@ -494,11 +533,38 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
-.ui-switch:has(input:disabled):is(:hover, :active) input:not(:checked) + .ui-switch__track {
+.ui-switch:has(input:disabled):active input:not(:checked) + .ui-switch__track {
   background: var(--_off);
 }
-.ui-switch:has(input:disabled):is(:hover, :active) input:checked + .ui-switch__track {
+@media (hover: hover) {
+  .ui-switch:has(input:disabled):hover input:not(:checked) + .ui-switch__track {
+    background: var(--_off);
+  }
+}
+.ui-switch:has(input:disabled):active input:checked + .ui-switch__track {
   background: var(--color-cta);
+}
+@media (hover: hover) {
+  .ui-switch:has(input:disabled):hover input:checked + .ui-switch__track {
+    background: var(--color-cta);
+  }
+}
+/* high contrast drops the grounds: the track has an edge, on it is the system's chosen ground; the ring of the focus
+   takes the place of the edge */
+@media (forced-colors: active) {
+  .ui-switch__track {
+    outline: var(--line-hair) solid;
+    outline-offset: calc(-1 * var(--line-hair));
+  }
+  .ui-switch__track::after {
+    background: CanvasText;
+  }
+  .ui-switch input:checked + .ui-switch__track {
+    background: Highlight !important;
+  }
+  .ui-switch input:checked + .ui-switch__track::after {
+    background: HighlightText;
+  }
 }
 
 /* ===== segmented-control · 세그먼트 컨트롤 =====
@@ -540,9 +606,13 @@
   padding: 0 0.625rem;
   font-size: var(--type-label);
 }
-.ui-segmented-control [role='radio']:hover,
 .ui-segmented-control[data-state='hover'] [role='radio']:nth-child(2) {
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-segmented-control [role='radio']:hover {
+    color: var(--color-ink);
+  }
 }
 .ui-segmented-control [role='radio']:active {
   background: var(--color-press);
@@ -657,9 +727,14 @@
   background: var(--color-surface);
   box-shadow: 0 0 0 0.1875rem var(--_band);
 }
-.ui-slider input:hover,
+.ui-slider input:hover:where(:active),
 .ui-slider[data-state='hover'] input {
   --_band: color-mix(in srgb, var(--color-focus) 20%, transparent);
+}
+@media (hover: hover) {
+  .ui-slider input:hover {
+    --_band: color-mix(in srgb, var(--color-focus) 20%, transparent);
+  }
 }
 /* the focus band stands around the thumb, the thing the keys move */
 .ui-slider input:focus-visible,
@@ -722,8 +797,10 @@
   width: 1rem;
   height: 1rem;
 }
-.ui-number-stepper button:hover {
-  background: var(--color-hover);
+@media (hover: hover) {
+  .ui-number-stepper button:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-number-stepper button:active {
   background: var(--color-press);
@@ -853,14 +930,25 @@
   color: var(--color-ink);
   transition: background var(--motion-fast);
 }
-.ui-file-upload:hover,
+.ui-file-upload:hover:where(:active),
 .ui-file-upload[data-state='hover'] {
   border-color: var(--color-ink-3);
   background: var(--color-hover);
 }
-.ui-file-upload:hover > .ui-icon,
+@media (hover: hover) {
+  .ui-file-upload:hover {
+    border-color: var(--color-ink-3);
+    background: var(--color-hover);
+  }
+}
+.ui-file-upload:hover:where(:active) > .ui-icon,
 .ui-file-upload[data-state='hover'] > .ui-icon {
   background: var(--color-press);
+}
+@media (hover: hover) {
+  .ui-file-upload:hover > .ui-icon {
+    background: var(--color-press);
+  }
 }
 .ui-file-upload:active {
   background: var(--color-press);
@@ -886,8 +974,13 @@
   text-underline-offset: 0.25em;
   text-decoration-color: var(--color-ink-4);
 }
-.ui-file-upload:hover .ui-file-upload__text u {
+.ui-file-upload:hover:where(:active) .ui-file-upload__text u {
   text-decoration-color: currentColor;
+}
+@media (hover: hover) {
+  .ui-file-upload:hover .ui-file-upload__text u {
+    text-decoration-color: currentColor;
+  }
 }
 .ui-file-upload__hint {
   font-size: var(--type-small);
@@ -931,9 +1024,15 @@
   color: var(--color-ink-3);
   transition: background var(--motion-fast);
 }
-.ui-file-upload__file button:hover {
+.ui-file-upload__file button:hover:where(:active) {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-file-upload__file button:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-file-upload__file button:active {
   background: var(--color-press);
@@ -944,17 +1043,31 @@
   border-style: solid;
   cursor: default;
 }
-.ui-file-upload[data-state='filled']:is(:hover, :active) {
+.ui-file-upload[data-state='filled']:active {
   border-color: var(--color-line-control);
   background: var(--color-surface);
 }
+@media (hover: hover) {
+  .ui-file-upload[data-state='filled']:hover {
+    border-color: var(--color-line-control);
+    background: var(--color-surface);
+  }
+}
 /* turned off: as a turned-off field (the well of the shared atoms), and nothing answers the pointer */
 .ui-file-upload[data-disabled='true'],
-.ui-file-upload[data-disabled='true']:is(:hover, :active) {
+.ui-file-upload[data-disabled='true']:active {
   border-color: var(--color-line);
   background: var(--color-surface);
   opacity: 0.5;
   cursor: not-allowed;
+}
+@media (hover: hover) {
+  .ui-file-upload[data-disabled='true']:hover {
+    border-color: var(--color-line);
+    background: var(--color-surface);
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }
 .ui-file-upload[data-disabled='true'] > .ui-icon {
   background: var(--color-hover);
@@ -963,10 +1076,17 @@
   text-decoration-color: var(--color-ink-4);
 }
 .ui-file-upload[data-disabled='true'] .ui-file-upload__file button,
-.ui-file-upload[data-disabled='true'] .ui-file-upload__file button:hover {
+.ui-file-upload[data-disabled='true'] .ui-file-upload__file button:hover:where(:active) {
   background: none;
   color: var(--color-ink-3);
   cursor: not-allowed;
+}
+@media (hover: hover) {
+  .ui-file-upload[data-disabled='true'] .ui-file-upload__file button:hover {
+    background: none;
+    color: var(--color-ink-3);
+    cursor: not-allowed;
+  }
 }
 
 /* ===== color-picker · 색 고르기 =====
@@ -996,9 +1116,14 @@
   border-radius: var(--radius-s);
   transition: border-color var(--motion-fast);
 }
-.ui-color-picker__field:hover,
+.ui-color-picker__field:hover:where(:active),
 .ui-color-picker[data-state='hover'] .ui-color-picker__field {
   border-color: var(--color-ink-3);
+}
+@media (hover: hover) {
+  .ui-color-picker__field:hover {
+    border-color: var(--color-ink-3);
+  }
 }
 .ui-color-picker__field:has(.ui-color-picker__value:focus-visible),
 .ui-color-picker[data-state='focus'] .ui-color-picker__field {
@@ -1064,9 +1189,12 @@
   flex-direction: column;
   gap: var(--space-3);
 }
-/* in a modal, which scrolls and so would clip a float, the panel opens in the flow under the field and the modal grows */
+/* in a modal, which scrolls and so would clip a float, the panel opens in the flow under the field and the modal grows;
+   as a float it lies over the answers that stay at the modal's foot */
 .ui-modal .ui-color-picker__panel {
-  position: static;
+  position: relative;
+  z-index: 2;
+  inset: auto;
   margin-top: var(--space-1);
   box-shadow: none;
 }

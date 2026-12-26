@@ -218,7 +218,7 @@ How an existing part is redrawn in the look above, or a new one is added. Why an
 | Status and tone      | A status is a sign and a word; the state colour goes on the sign, the words stay in ink. A tinted ground is a property for where a person must act, not the default ([openstatus], [Oxide])                                                                                                                                                                                                                                                                                                                                                                        |
 | Numbers and codes    | Mono (`ui-mono`) only for codes and identifiers. Numbers that are compared are the text face with tabular figures (`ui-tabular`); a column of them and its head end on one right edge ([Vercel], [Primer]). No band, bar or ornament repeats a number shown beside it                                                                                                                                                                                                                                                                                              |
 | Destructive          | A button that starts a deletion is the quiet `danger` form; `danger-filled` only on the button that carries it out in the final confirmation                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| Under a finger       | What is pressed is `--size-hit-touch` high under a coarse pointer and in the phone form of `app-frame`; a field's text is `--type-input-touch` there; the menu on a grid tile too narrow for both leaves the tile its middle; a control a part draws without a `ui-` class is named in the touch block of `ui.css`, or it gets no press area; where the hover look can be taken for the chosen one, it stands in `@media (hover: hover)`, since a tapped item stays hovered, and in `:hover:where(:active)` where the part has no pressed look of its own          |
+| Under a finger       | What is pressed is `--size-hit-touch` high under a coarse pointer and in the phone form of `app-frame`; a field's text is `--type-input-touch` there; the menu on a grid tile too narrow for both leaves the tile its middle; a control a part draws without a `ui-` class is named in the touch block of `ui.css`, or it gets no press area; no hover look stays after a tap: every one is written as "States" below says                                                                                                                                         |
 | Scrolling            | A part that scrolls and can hold visually hidden words (`.ui-vh`) is positioned, so they do not widen the page. In a column that scrolls, its children do not shrink. A row of actions wraps before it is cut                                                                                                                                                                                                                                                                                                                                                      |
 | Cell and words       | The sample fits its cell at the new sizes: show a piece, not the whole. The `use` line is one plain sentence for a person; names of properties belong to the component's comment                                                                                                                                                                                                                                                                                                                                                                                   |
 | Said once            | What the heading, the filter or the column says is not said again on each row, and a fact stands whole in one place of a screen, not in the header and again in a section below it ([Twenty], [openstatus])                                                                                                                                                                                                                                                                                                                                                        |
@@ -241,7 +241,7 @@ one yet has its own issue, named there.
 
 **Checks for a redrawn part**, one at a time, the browser ones last: `npm run check`; `node scripts/sync-tokens.ts --check`;
 `npm run build:lib` and `npm run check:lib`; `lint-look.ts`; `check.ts --app --topic sys:ui --size 1920x1080` and with
-`--size 1600x900 --theme dark`; `touch-targets.ts`; `touch-fields.ts`; `touch-look.ts`; `plain-page.ts`; `app-drive.ts`;
+`--size 1600x900 --theme dark`; `touch-targets.ts`; `touch-fields.ts`; `touch-look.ts`; `forced-colors.ts`; `plain-page.ts`; `app-drive.ts`;
 `program-drive.ts`; `frame-sticky.ts` when the frame or a header changed; `single-column-height.ts` when the
 single-column frame changed. A check that expected the old look of the part is edited by the smallest line; one that
 guards a rule is kept, and the part is fixed. Before the merge, the checks of the change run once (`AGENTS.md`, "Rules").
@@ -266,16 +266,49 @@ standard every other topic is held to: `basics` (plain parts), `form` (controls 
 A forced state shares its rule with the real one, so a specimen and the live component do not drift:
 
 ```css
-.ui-button:hover, .ui-button[data-state="hover"] { ... }
 .ui-button:active, .ui-button[data-state="pressed"] { ... }
 .ui-button:disabled, .ui-button[data-state="disabled"] { ... }
 ```
 
-One exception: a hover look that stands in `@media (hover: hover)` ("Under a finger" above) cannot share, since the
-forced one shows on a phone too. There the two rules stand one after the other with the same declarations, and a change
-to one is made to the other.
+Hover is the exception, in every part. A tapped element keeps `:hover` until the next tap elsewhere, so a plain `:hover`
+look stays on a phone after the finger is gone. A hover look is two rules, one after the other, with the same
+declarations:
+
+```css
+.ui-link:hover:where(:active), .ui-link[data-state="hover"] { ... } /* the finger is still down; a specimen */
+@media (hover: hover) { .ui-link:hover { ... } } /* a pointer */
+```
+
+- `:hover:where(:active)` is left out where the part's own pressed look sets all that the hover look sets (the button).
+- What takes a hover look back (a disabled part, a chosen one) is written the same way, and a look at rest does not lean
+  on `:not(:hover)` outside the query.
+- A `:hover` that is not a look (a tooltip, which a finger reaches by a tap only) says so: `/* look: ok, <reason> */`.
+- Nothing changes for a mouse: `:where()` adds no specificity. A computer with a mouse and a touch screen counts as one
+  that hovers, so there the look stays after a tap.
+
+The layout system's sheets keep the same rule. `lint-look.ts` fails on a hover look that forgets it and on two forms that
+differ; `touch-look.ts` taps the parts, and what is pressed in a deck.
 
 Focus is drawn once in `ui.css` for `:focus-visible` and `[data-state="focus"]`.
+
+Windows' high contrast (`forced-colors: active`) puts a few system colours in the place of ours and drops shadows, so a
+ground alone says nothing there. What is chosen, on or current takes the system's own pair for it, `Highlight` and
+`HighlightText`, by one rule in `ui.css` ("high contrast") that reads the marks of state (`aria-current`,
+`aria-selected`, `aria-checked`, `aria-pressed`, `data-active`, `data-state="selected"` and the few others listed there).
+A disabled one takes the system's grey.
+
+- A part whose chosen look is one of these marks on the element itself needs nothing more.
+- One that says it otherwise (a dot, a shadow, a mark on another element) has a short block
+  `@media (forced-colors: active)` beside its own rules, in system colours or with a border that both states have.
+- The ring of the focus stands inside what is chosen. Where the letters leave no room for it, the part's own block puts
+  it outside, in `CanvasText`.
+- The rule holds for our parts only. A project's own control keeps what high contrast gives it, and so does what a
+  project puts into a chosen part of ours with a class or a style of its own, a picture or a field. Plain words in it
+  take the pair. A part of ours that a project gives a ground of its own cannot be told apart, and keeps that ground.
+- Nothing moves, and nothing outside such a block changes for it: the ordinary look stays as it is.
+
+`forced-colors.ts` compares what is marked with what is not in every sample, and in the parts of a deck, and reads what a
+project puts into them.
 
 ### Behaviour
 

@@ -84,9 +84,15 @@
 .ui-search-bar[data-shape='pill'] .ui-search-bar__clear {
   border-radius: var(--radius-pill);
 }
-.ui-search-bar__clear:hover {
+.ui-search-bar__clear:hover:where(:active) {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-search-bar__clear:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-search-bar__clear:active {
   background: var(--color-press);
@@ -174,9 +180,11 @@
     background var(--motion-fast),
     color var(--motion-fast);
 }
-.ui-recent-searches__clear:hover {
-  background: var(--color-hover);
-  color: var(--color-ink);
+@media (hover: hover) {
+  .ui-recent-searches__clear:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-recent-searches__clear:active {
   background: var(--color-press);
@@ -192,8 +200,13 @@
   border-radius: var(--radius-s);
   transition: background var(--motion-fast);
 }
-.ui-recent-searches__list li:hover {
+.ui-recent-searches__list li:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-recent-searches__list li:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-recent-searches__term {
   flex: 1;
@@ -238,9 +251,15 @@
   width: 0.875rem;
   height: 0.875rem;
 }
-.ui-recent-searches__remove:hover {
+.ui-recent-searches__remove:hover:where(:active) {
   background: var(--color-press);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-recent-searches__remove:hover {
+    background: var(--color-press);
+    color: var(--color-ink);
+  }
 }
 .ui-recent-searches__none {
   padding: var(--space-4) 0;
@@ -254,8 +273,13 @@
   gap: 0.375rem;
   padding: 0 var(--space-2);
 }
-.ui-recent-searches[data-type='chips'] .ui-recent-searches__list li:hover {
+.ui-recent-searches[data-type='chips'] .ui-recent-searches__list li:hover:where(:active) {
   background: none;
+}
+@media (hover: hover) {
+  .ui-recent-searches[data-type='chips'] .ui-recent-searches__list li:hover {
+    background: none;
+  }
 }
 .ui-recent-searches[data-type='chips'] .ui-recent-searches__term {
   flex: none;
@@ -263,9 +287,15 @@
   padding: 0;
   font-size: inherit;
 }
-.ui-recent-searches[data-type='chips'] .ui-recent-searches__term:hover {
+.ui-recent-searches[data-type='chips'] .ui-recent-searches__term:hover:where(:active) {
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+@media (hover: hover) {
+  .ui-recent-searches[data-type='chips'] .ui-recent-searches__term:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 }
 .ui-recent-searches[data-type='chips'] .ui-recent-searches__term:active {
   background: none;
@@ -332,8 +362,10 @@
   white-space: nowrap;
   transition: background var(--motion-fast);
 }
-.ui-suggested-searches[data-type='ranked'] .ui-suggested-searches__term:hover {
-  background: var(--color-hover);
+@media (hover: hover) {
+  .ui-suggested-searches[data-type='ranked'] .ui-suggested-searches__term:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-suggested-searches[data-type='ranked'] .ui-suggested-searches__term:active {
   background: var(--color-press);
@@ -375,10 +407,11 @@
 }
 
 /* ===== filter-chips · 필터 칩 =====
-   Figma: Search / Filter chips   Selection=Multi|Single  Overflow=Wrap|Scroll
+   Figma: Search / Filter chips   Selection=Multi|Single  Overflow=Wrap|Scroll|Columns
    The chips are the chip of the basics: a chosen one is filled with the press ground, at the same weight. They
    stand a small step apart and wrap, or with Overflow=Scroll stay on one line that scrolls sideways. The clear
-   button ends the row as quiet words, a chip high: under the pointer it takes the hover ground and ink. */
+   button ends the row as quiet words, a chip high: under the pointer it takes the hover ground and ink.
+   Overflow=Columns is the wrapping row, and tiles of one width where its place is narrower than 32rem (below). */
 .ui-filter-chips {
   display: flex;
   flex-wrap: wrap;
@@ -411,9 +444,11 @@
     background var(--motion-fast),
     color var(--motion-fast);
 }
-.ui-filter-chips__clear:hover {
-  background: var(--color-hover);
-  color: var(--color-ink);
+@media (hover: hover) {
+  .ui-filter-chips__clear:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-filter-chips__clear:active {
   background: var(--color-press);
@@ -423,6 +458,129 @@
 @media (pointer: coarse) {
   .ui-filter-chips__clear {
     min-height: var(--size-hit-touch);
+  }
+}
+/* overflow columns: in a place narrower than 32rem, where five small status counts with their numbers no longer stand
+   on one line, each filter is a tile: the sign and the number over the name, which runs to more lines and is never cut.
+   All filters stand on one line while each keeps --_min; where they do not, fewer stand on a line (--_fold) and the
+   rest under them in the same columns. The share is switched by a length that turns from negative to huge there, as in
+   stat-row.
+   The row measures its own place, not the window, so its width cannot come from the filters. It takes the width there
+   is, a margin of its own left out, and gives what stands beside it in a flex row its whole width, down to two tiles;
+   one that only grows has none to give and needs a min-width. (To grow in its place would stretch the row's height in
+   a column in Firefox.)
+   Where the place has no width of its own (a grid's auto track, a table cell) it asks for what the tiles need on one
+   line, and for no more than a phone has. */
+.ui-filter-chips[data-overflow='columns'] {
+  --_min: 3.5rem;
+  --_gap: var(--space-2);
+  --_n: 3;
+  --_fold: 2;
+  container-type: inline-size;
+  contain-intrinsic-inline-size: min(
+    var(--_n) * var(--_min) + (var(--_n) - 1) * var(--_gap),
+    22rem,
+    100vw - 2rem
+  );
+  align-content: center; /* beside something tall the tiles keep their own height */
+  flex-shrink: 99999;
+  width: 100%;
+  min-width: min(100%, 2 * var(--_min) + var(--_gap));
+  /* 100% does not count a margin; stretch does, here with its older names. As the width itself it would keep a grid's
+     track from getting narrower in Firefox */
+  max-width: -moz-available;
+  max-width: -webkit-fill-available;
+  max-width: stretch;
+}
+/* how many filters are shown; the clear button is none */
+.ui-filter-chips[data-overflow='columns']:has(
+    > :nth-child(4 of :is(.ui-chip, .ui-status-count):not([hidden]))
+  ) {
+  --_n: 4;
+}
+.ui-filter-chips[data-overflow='columns']:has(
+    > :nth-child(5 of :is(.ui-chip, .ui-status-count):not([hidden]))
+  ) {
+  --_n: 5;
+  --_fold: 3;
+}
+.ui-filter-chips[data-overflow='columns']:has(
+    > :nth-child(6 of :is(.ui-chip, .ui-status-count):not([hidden]))
+  ) {
+  --_n: 6;
+}
+.ui-filter-chips[data-overflow='columns']:has(
+    > :nth-child(7 of :is(.ui-chip, .ui-status-count):not([hidden]))
+  ) {
+  --_n: 7;
+  --_fold: 4;
+}
+.ui-filter-chips[data-overflow='columns']:has(
+    > :nth-child(8 of :is(.ui-chip, .ui-status-count):not([hidden]))
+  ) {
+  --_n: 8;
+}
+@container (width < 32rem) {
+  .ui-filter-chips[data-overflow='columns']
+    > :is(.ui-chip:not([data-type='input']), .ui-status-count) {
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    align-self: stretch;
+    align-content: center;
+    justify-content: center;
+    gap: 0.125rem var(--space-1);
+    /* a hair less than a share, so rounding never pushes the last one down */
+    width: calc(
+      clamp(
+          (100% - (var(--_n) - 1) * var(--_gap)) / var(--_n),
+          (var(--_n) * var(--_min) + (var(--_n) - 1) * var(--_gap) - 100%) * 999,
+          (100% - (var(--_fold) - 1) * var(--_gap)) / var(--_fold)
+        ) -
+        0.1px
+    );
+    min-height: var(--size-hit-touch);
+    border-radius: var(--radius-m);
+    font-size: var(--type-small);
+    line-height: 1.25;
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  /* written for the app frame too, whose phone form gives a chip its own padding by a longer selector (basics.css) */
+  .ui-filter-chips[data-overflow='columns']
+    > :is(.ui-chip:not([data-type='input']), .ui-status-count),
+  .ui-app-frame[data-form]:not([data-static])
+    .ui-filter-chips[data-overflow='columns']
+    > :is(.ui-chip:not([data-type='input']), .ui-status-count) {
+    padding: 0.375rem var(--_side, var(--space-1));
+  }
+  /* the numbers of a line stand on one line, however many lines the names take; a number may come closer to the edge
+     than a name, so that four digits stand beside their sign in the narrowest tile */
+  .ui-filter-chips[data-overflow='columns']
+    > :is(.ui-chip, .ui-status-count):has(> :is(.ui-chip__label, .ui-status-count__label)) {
+    --_side: 0.125rem;
+    align-content: start;
+  }
+  .ui-filter-chips[data-overflow='columns'] > * > :is(.ui-chip__label, .ui-status-count__label) {
+    order: 1;
+    flex: 0 0 100%;
+    min-width: 0;
+    padding: 0 0.125rem;
+  }
+  .ui-filter-chips[data-overflow='columns']
+    > :is(.ui-chip, .ui-status-count)
+    > :is(.ui-chip__count, .ui-status-count__count) {
+    font-size: var(--type-label);
+    font-weight: inherit;
+    color: var(--color-ink);
+  }
+}
+/* two to a line at the least: a phone zoomed to twice its size */
+@container (width < 15.5rem) {
+  .ui-filter-chips[data-overflow='columns'] > * {
+    --_fold: 2;
   }
 }
 
@@ -680,9 +838,13 @@ dialog.ui-command-palette[open]:where(:not(.is-closing)) {
 .ui-search-scope__button[aria-expanded='true'] > .ui-icon {
   transform: rotate(180deg);
 }
-.ui-search-scope__button:hover,
 .ui-search-scope__button[aria-expanded='true'] {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-search-scope__button:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-search-scope__button:active {
   background: var(--color-press);

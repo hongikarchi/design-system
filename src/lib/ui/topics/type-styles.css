@@ -184,8 +184,13 @@
   margin-left: calc(-1 * var(--space-1));
   border-radius: var(--radius-s);
 }
-.ui-text-decoration li > button:hover {
+.ui-text-decoration li > button:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-text-decoration li > button:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-text-decoration li > button .ui-icon {
   width: 0.75rem;
@@ -202,6 +207,13 @@
 }
 .ui-text-decoration__done[aria-pressed='true'] .ui-icon {
   color: var(--color-ok);
+}
+/* in high contrast the ring of a chosen thing stands inside it (ui.css): here it would cut the letters */
+@media (forced-colors: active) {
+  .ui-text-decoration__done[aria-pressed='true'] {
+    outline-color: CanvasText !important;
+    outline-offset: 0 !important;
+  }
 }
 .ui-text-decoration__term {
   text-decoration: underline dotted var(--color-ink-3);
@@ -242,11 +254,23 @@
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
-.ui-highlight__bit:hover {
+.ui-highlight__bit:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-highlight__bit:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-highlight__bit[aria-pressed='true'] {
   background: var(--_pen);
+}
+/* in high contrast the ring of a chosen thing stands inside it (ui.css): here it would cut the letters */
+@media (forced-colors: active) {
+  .ui-highlight__bit[aria-pressed='true'] {
+    outline-color: CanvasText !important;
+    outline-offset: 0 !important;
+  }
 }
 .ui-highlight__hint {
   display: block;
@@ -298,8 +322,20 @@
   border-radius: var(--radius-s);
   text-align: left;
 }
-.ui-type-hierarchy:hover {
+.ui-type-hierarchy:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-type-hierarchy:hover {
+    background: var(--color-hover);
+  }
+}
+/* in high contrast the ring of a chosen thing stands inside it (ui.css): here it would cut the letters */
+@media (forced-colors: active) {
+  .ui-type-hierarchy[aria-pressed='true'] {
+    outline-color: CanvasText !important;
+    outline-offset: 0 !important;
+  }
 }
 .ui-type-hierarchy > span {
   display: flex;

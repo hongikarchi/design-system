@@ -306,8 +306,13 @@
   width: 1rem;
   height: 1rem;
 }
-.ui-back-to-top__button:hover {
+.ui-back-to-top__button:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-back-to-top__button:hover {
+    background: var(--color-hover);
+  }
 }
 
 /* ===== scroll-scrub · 스크롤 스크럽 =====

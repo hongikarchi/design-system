@@ -1,8 +1,8 @@
-/* uncut-list.ts: the open list of a select in a sheet, a drawer or a modal. It hangs in its field's box, so what scrolls
-   there cuts it: in a short sheet one row was left. One that is cut goes into the browser's top layer, at the same place
-   and as wide, or over the field where there is more room, and is no higher than that room; it goes along with its field
-   while a phone's keyboard, a scroll or the sheet's opening moves that. One that is seen whole stays in its box, and so
-   does every list outside a layer. No DOM at import. */
+/* uncut-list.ts: the open list of a select in a sheet, a drawer, a modal or a card. It hangs in its field's box, so what
+   scrolls there cuts it (in a short sheet one row was left), and a card cuts what reaches over its round corners. One
+   that is cut goes into the browser's top layer, at the same place and as wide, or over the field where there is more
+   room, and is no higher than that room; it goes along with its field while a phone's keyboard, a scroll or the sheet's
+   opening moves that. One that is seen whole stays in its box, and so does every list outside these. No DOM at import. */
 
 /** What stays free between the list and the edge of what is seen, in px. */
 const EDGE = 8;
@@ -11,7 +11,8 @@ const EDGE = 8;
 export function uncutList(button: HTMLElement, list: HTMLElement): () => void {
   const whole = list.getBoundingClientRect();
   const lowest = document.elementFromPoint(whole.left + whole.width / 2, whole.bottom - 2);
-  if (!list.showPopover || !list.closest('.ui-layer') || list.contains(lowest)) return () => {};
+  if (!list.showPopover || !list.closest('.ui-layer, .ui-card') || list.contains(lowest))
+    return () => {};
   const box = list.offsetParent as HTMLElement;
   const high = list.offsetHeight;
   const gap = list.offsetTop - box.offsetHeight;

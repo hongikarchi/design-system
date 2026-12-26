@@ -55,9 +55,15 @@
   width: 0.75rem;
   height: 0.75rem;
 }
-.ui-prompt-input__target button:hover {
+.ui-prompt-input__target button:hover:where(:active) {
   color: var(--color-ink);
   background: var(--color-press);
+}
+@media (hover: hover) {
+  .ui-prompt-input__target button:hover {
+    color: var(--color-ink);
+    background: var(--color-press);
+  }
 }
 .ui-prompt-input textarea,
 .ui-file-attachment textarea {
@@ -99,10 +105,17 @@
   border-radius: var(--radius-s);
   color: var(--color-ink-2);
 }
-.ui-prompt-input__tool:hover,
-.ui-file-attachment__add:hover {
+.ui-prompt-input__tool:hover:where(:active),
+.ui-file-attachment__add:hover:where(:active) {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-prompt-input__tool:hover,
+  .ui-file-attachment__add:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-prompt-input__say,
 .ui-file-attachment__hint {
@@ -127,8 +140,13 @@
     background var(--motion-fast),
     opacity var(--motion-fast);
 }
-.ui-prompt-input__send:hover {
+.ui-prompt-input__send:hover:where(:active) {
   background: var(--color-cta-hover);
+}
+@media (hover: hover) {
+  .ui-prompt-input__send:hover {
+    background: var(--color-cta-hover);
+  }
 }
 .ui-prompt-input__send:disabled {
   background: var(--color-cta);
@@ -172,8 +190,13 @@
 .ui-thinking-indicator summary::-webkit-details-marker {
   display: none;
 }
-.ui-thinking-indicator summary:hover {
+.ui-thinking-indicator summary:hover:where(:active) {
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-thinking-indicator summary:hover {
+    color: var(--color-ink);
+  }
 }
 .ui-thinking-indicator summary > .ui-icon {
   width: 0.75rem;
@@ -248,9 +271,15 @@
   width: 0.875rem;
   height: 0.875rem;
 }
-.ui-streaming-response__act:hover {
+.ui-streaming-response__act:hover:where(:active) {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-streaming-response__act:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-streaming-response__act:active {
   background: var(--color-press);
@@ -280,9 +309,11 @@
   text-decoration: none; /* a question may be a link */
   background: var(--color-surface);
 }
-.ui-suggested-prompts__item:hover {
-  background: var(--color-hover);
-  color: var(--color-ink);
+@media (hover: hover) {
+  .ui-suggested-prompts__item:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-suggested-prompts__item:active {
   background: var(--color-press);
@@ -348,9 +379,11 @@
   width: 1rem;
   height: 1rem;
 }
-.ui-regenerate__act:hover {
-  background: var(--color-hover);
-  color: var(--color-ink);
+@media (hover: hover) {
+  .ui-regenerate__act:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-regenerate__act:active,
 .ui-response-feedback__btn:active,
@@ -400,6 +433,13 @@
   color: var(--color-ink-2);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+}
+/* in high contrast the ring of a chosen thing stands inside it (ui.css): here it would cut the number */
+@media (forced-colors: active) {
+  .ui-citations__mark[aria-pressed='true'] {
+    outline-color: CanvasText !important;
+    outline-offset: 0 !important;
+  }
 }
 .ui-citations__chip {
   display: inline-flex;
@@ -554,9 +594,15 @@
   width: 1rem;
   height: 1rem;
 }
-.ui-edit-prompt__edit:hover {
+.ui-edit-prompt__edit:hover:where(:active) {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-edit-prompt__edit:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-edit-prompt[data-state='editing'] {
   flex-direction: column;
@@ -664,9 +710,15 @@
   width: 0.75rem;
   height: 0.75rem;
 }
-.ui-file-attachment__chip button:hover {
+.ui-file-attachment__chip button:hover:where(:active) {
   background: var(--color-press);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-file-attachment__chip button:hover {
+    background: var(--color-press);
+    color: var(--color-ink);
+  }
 }
 .ui-file-attachment__chip[data-state='uploading'] {
   color: var(--color-ink-3);

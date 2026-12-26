@@ -324,8 +324,10 @@
 .ui-carousel__step[data-step='1'] {
   right: var(--space-2);
 }
-.ui-carousel__step:hover {
-  background: var(--color-hover);
+@media (hover: hover) {
+  .ui-carousel__step:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-carousel__step:active {
   background: var(--color-press);
@@ -461,8 +463,13 @@
     background var(--motion-fast),
     border-color var(--motion-fast);
 }
-.ui-kanban-board__card:hover {
+.ui-kanban-board__card:hover:where(:active) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-kanban-board__card:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-kanban-board__card:has(.ui-kanban-board__open:active) {
   background: var(--color-press);
@@ -533,7 +540,7 @@
     .ui-kanban-board__card:is(:hover, :focus-within, :has([aria-expanded='true']))
     > .ui-kanban-board__action {
     opacity: 1;
-  }
+  } /* look: ok, a finger always sees the corner */
 }
 /* Height=Fill: in a column with height to spare (a split view's body, an app frame's screen) the board takes what the
    others in it leave, and each lane, its ground and where a card is dropped, reaches the foot. A longer board keeps its
@@ -689,6 +696,15 @@
 .ui-timeline li[data-latest] .ui-timeline__dot > .ui-icon {
   color: var(--color-ground);
 }
+/* high contrast drops the ground that fills the latest dot; a chosen row has the system's pair already (ui.css) */
+@media (forced-colors: active) {
+  .ui-timeline li[data-latest] .ui-timeline__dot:not([aria-current] *) {
+    background: CanvasText;
+  }
+  .ui-timeline li[data-latest] .ui-timeline__dot:not([aria-current] *) > .ui-icon {
+    color: Canvas;
+  }
+}
 .ui-timeline__text {
   grid-area: 1 / 3;
   padding-top: calc((var(--_first) - var(--_line)) / 2);
@@ -804,9 +820,13 @@
 .ui-change-entry__head::-webkit-details-marker {
   display: none;
 }
-.ui-change-entry__head:hover,
 .ui-change-entry__head[data-state='hover'] {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-change-entry__head:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-change-entry__head:active {
   background: var(--color-press);
@@ -1121,9 +1141,11 @@ button.ui-grouped-list__head[aria-expanded='false']::before {
 .ui-grouped-list__count > [aria-hidden] {
   user-select: none;
 }
-button.ui-grouped-list__head:hover {
-  background: var(--color-hover);
-  color: var(--color-ink);
+@media (hover: hover) {
+  button.ui-grouped-list__head:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 button.ui-grouped-list__head:active {
   background: var(--color-press);
@@ -1291,8 +1313,13 @@ button.ui-grouped-list__head:active {
 :is(button, a).ui-grouped-list__row:active .ui-grouped-list__meta {
   color: var(--color-ink-2);
 }
-.ui-grouped-list[data-row='plain'] .ui-grouped-list__row:not([aria-current]):hover {
+.ui-grouped-list[data-row='plain'] .ui-grouped-list__row:not([aria-current]):hover:where(:active) {
   background: none;
+}
+@media (hover: hover) {
+  .ui-grouped-list[data-row='plain'] .ui-grouped-list__row:not([aria-current]):hover {
+    background: none;
+  }
 }
 .ui-grouped-list__row[aria-current] {
   background: var(--color-selected);

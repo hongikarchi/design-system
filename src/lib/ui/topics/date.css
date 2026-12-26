@@ -19,9 +19,15 @@
   width: 0.875rem;
   height: 0.875rem;
 }
-.ui-inline-calendar__step:hover {
+.ui-inline-calendar__step:hover:where(:active) {
   background: var(--color-hover);
   color: var(--color-ink);
+}
+@media (hover: hover) {
+  .ui-inline-calendar__step:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
 }
 .ui-inline-calendar__step:active {
   background: var(--color-press);
@@ -142,10 +148,17 @@
   }
 }
 .ui-inline-calendar__day[aria-pressed='true'],
-.ui-inline-calendar__day[aria-pressed='true']:hover {
+.ui-inline-calendar__day[aria-pressed='true']:hover:where(:active) {
   background: var(--color-cta);
   box-shadow: none;
   color: var(--color-on-cta);
+}
+@media (hover: hover) {
+  .ui-inline-calendar__day[aria-pressed='true']:hover {
+    background: var(--color-cta);
+    box-shadow: none;
+    color: var(--color-on-cta);
+  }
 }
 .ui-inline-calendar__day[aria-pressed='true']:active {
   background: var(--color-cta-hover);
@@ -240,8 +253,13 @@
   background: var(--color-surface);
   border-color: var(--color-line-control);
 } /* a div is read-only to CSS; this well is not */
-.ui-date-field__box.ui-input:hover {
+.ui-date-field__box.ui-input:hover:where(:active) {
   border-color: var(--color-ink-3);
+}
+@media (hover: hover) {
+  .ui-date-field__box.ui-input:hover {
+    border-color: var(--color-ink-3);
+  }
 }
 .ui-date-field__box.ui-input:focus-within {
   border-color: var(--color-focus);
@@ -382,9 +400,13 @@
   color: var(--color-ink);
   transition: background var(--motion-fast);
 }
-.ui-month-picker__grid button:hover,
 .ui-month-picker[data-state='hover'] .ui-month-picker__grid button:nth-child(6) {
   background: var(--color-hover);
+}
+@media (hover: hover) {
+  .ui-month-picker__grid button:hover {
+    background: var(--color-hover);
+  }
 }
 .ui-month-picker__grid button:active {
   background: var(--color-press);
@@ -398,14 +420,26 @@
   box-shadow: inset 0 0 0 var(--line-hair) var(--color-line-control);
   font-weight: 500;
 }
-.ui-month-picker__grid button[data-now]:hover {
+.ui-month-picker__grid button[data-now]:hover:where(:active) {
   background: var(--color-press);
 }
+@media (hover: hover) {
+  .ui-month-picker__grid button[data-now]:hover {
+    background: var(--color-press);
+  }
+}
 .ui-month-picker__grid button[aria-pressed='true'],
-.ui-month-picker__grid button[aria-pressed='true']:hover {
+.ui-month-picker__grid button[aria-pressed='true']:hover:where(:active) {
   background: var(--color-cta);
   box-shadow: none;
   color: var(--color-on-cta);
+}
+@media (hover: hover) {
+  .ui-month-picker__grid button[aria-pressed='true']:hover {
+    background: var(--color-cta);
+    box-shadow: none;
+    color: var(--color-on-cta);
+  }
 }
 .ui-month-picker__grid button[aria-pressed='true']:active {
   background: var(--color-cta-hover);
@@ -597,8 +631,10 @@
   color: var(--color-ink);
   transition: background var(--motion-fast);
 }
-.ui-week-strip__day:hover > span {
-  background: var(--color-hover);
+@media (hover: hover) {
+  .ui-week-strip__day:hover > span {
+    background: var(--color-hover);
+  }
 }
 .ui-week-strip__day:active > span {
   background: var(--color-press);
@@ -608,14 +644,26 @@
   box-shadow: inset 0 0 0 var(--line-hair) var(--color-line-control);
   font-weight: 500;
 }
-.ui-week-strip__day[data-today]:hover > span {
+.ui-week-strip__day[data-today]:hover:where(:active) > span {
   background: var(--color-press);
 }
+@media (hover: hover) {
+  .ui-week-strip__day[data-today]:hover > span {
+    background: var(--color-press);
+  }
+}
 .ui-week-strip__day[aria-pressed='true'] > span,
-.ui-week-strip__day[aria-pressed='true']:hover > span {
+.ui-week-strip__day[aria-pressed='true']:hover:where(:active) > span {
   background: var(--color-cta);
   box-shadow: none;
   color: var(--color-on-cta);
+}
+@media (hover: hover) {
+  .ui-week-strip__day[aria-pressed='true']:hover > span {
+    background: var(--color-cta);
+    box-shadow: none;
+    color: var(--color-on-cta);
+  }
 }
 .ui-week-strip__day:focus-visible {
   outline-offset: -0.1875rem;
@@ -699,8 +747,10 @@
 .ui-month-view__day:nth-last-child(-n + 7) {
   border-bottom: 0;
 }
-.ui-month-view__day:hover {
-  background: color-mix(in srgb, var(--color-hover) 50%, transparent);
+@media (hover: hover) {
+  .ui-month-view__day:hover {
+    background: color-mix(in srgb, var(--color-hover) 50%, transparent);
+  }
 }
 .ui-month-view__day:active {
   background: var(--color-press);
@@ -725,8 +775,8 @@
 .ui-month-view__day[data-outside] .ui-month-view__date {
   color: var(--color-ink-3);
 }
-/* on the selected and the press ground the third grey falls under 4.5:1 in the dark theme */
-.ui-month-view__day[data-outside]:active .ui-month-view__date {
+/* on the selected and the press ground the third grey falls under 4.5:1 in the dark theme; a chosen day keeps its pair */
+.ui-month-view__day[data-outside]:active:not([aria-pressed='true']) .ui-month-view__date {
   color: var(--color-ink-2);
 }
 .ui-month-view__day[data-today] .ui-month-view__date {
@@ -739,6 +789,15 @@
   background: var(--color-cta);
   box-shadow: none;
   color: var(--color-on-cta);
+}
+/* high contrast drops the ground and the shadow that say today, here and in the calendars above: an edge does */
+@media (forced-colors: active) {
+  .ui-inline-calendar__day[data-today],
+  .ui-month-picker__grid button[data-now],
+  .ui-week-strip__day[data-today] > span,
+  .ui-month-view__day[data-today] .ui-month-view__date {
+    border: var(--line-hair) solid;
+  }
 }
 /* narrow: the names are one dot */
 .ui-month-view__names {
