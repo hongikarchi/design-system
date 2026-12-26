@@ -2088,11 +2088,13 @@ dialog.ui-drawer[data-keyboard] {
     --_grey: var(--color-surface);
   }
 }
-/* high contrast draws no grounds: the sheet has an edge there */
+/* high contrast draws no grounds: the sheet has an edge there, an outline, which moves nothing and gives way to that of
+   the focus */
 @media (forced-colors: active) {
   .ui-app-frame[data-ground='recessed']:not([data-sheet='none'])
-    > .ui-app-frame__screen:not(:has(> .ui-split-view[data-ground='recessed'])) {
-    border: var(--line-hair) solid var(--color-line);
+    > .ui-app-frame__screen:not(:focus-visible, :has(> .ui-split-view[data-ground='recessed'])) {
+    outline: var(--line-hair) solid var(--color-line);
+    outline-offset: calc(-1 * var(--line-hair));
   }
 }
 

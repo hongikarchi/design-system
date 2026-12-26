@@ -8,9 +8,9 @@
 // the tiles of a grid view with a menu each, in both sizes (a ray of the menu that stops on the tile under it says
 // nothing, and what the menu takes of its own tile is no steal; its own area is a finger both ways where half the tile
 // holds that and 8px more, and on every tile the middle of the picture, and 8px from there to the menu or as far as its
-// button leaves, opens the tile, #407), the rows of a grouped list with a round
-// check before each, over one another (#519), and a tab row that stays and one in a bar (what scrolls in it is itself as high
-// as a finger: it cuts the tabs' reach). The back button, which its own sample holds hidden, stands alone, between two
+// button leaves, opens the tile, #407), the rows of a grouped list with a round check before each, over one another
+// (#519), and a tab row that stays and one in a bar (what scrolls in it is itself as high as a finger: it cuts the
+// tabs' reach). The back button, which its own sample holds hidden, stands alone, between two
 // buttons and in the header of a phone's screen, where the screen's top edge cuts its area: there the whole area is
 // measured, both ways (#400). Last, what a project's CSS may do to a control, in a frame, a card, a box and a pane of a
 // split view: three controls in a row each keep their own taps, a control of the system reaches no further than a finger
@@ -221,7 +221,7 @@ const MEASURE = `(w) => {
       box.dataset.id = 'grouped-list';
       box.dataset.extra = 'a check before each row, ' + ground + ', lines ' + lines;
       box.style.cssText = 'display:block;padding:1rem';
-      box.innerHTML = lists.render({ ...UI.defaults(lists), scroll: 'page', header: 'plain', ground, lines, 'has-check': 'true', 'has-date': 'true', 'has-card': 'true' });
+      box.innerHTML = lists.render({ ...UI.defaults(lists), scroll: 'page', header: 'plain', fold: 'false', ground, lines, 'has-check': 'true', 'has-date': 'true', 'has-card': 'true' });
       host.append(box);
     }
   // a tab row in the places that clip it: it is as high as a finger itself

@@ -1496,19 +1496,12 @@ button.ui-grouped-list__head:active {
     min-height: var(--size-hit-touch);
   }
 }
-/* high contrast draws no grounds: the opened row has an edge there. A check says that it is done with its circle, not
-   with the button around it, and its ring turns there too */
+/* high contrast draws no grounds: the opened row has an edge there, an outline, which moves nothing. A check says that
+   it is done with its circle, not with the button around it, and its ring turns there too */
 @media (forced-colors: active) {
   .ui-grouped-list__check[aria-pressed='true'] {
     background: none !important;
     outline-color: CanvasText !important;
-  }
-  .ui-grouped-list__check[aria-pressed='true']::before {
-    border-color: var(--chosen-ground);
-    background: var(--chosen-ground);
-  }
-  .ui-grouped-list__check[aria-pressed='true'] > .ui-icon {
-    color: var(--chosen-ink);
   }
   .ui-grouped-list__check[aria-busy='true']::before {
     forced-color-adjust: none;
@@ -1517,7 +1510,8 @@ button.ui-grouped-list__head:active {
     background: none;
   }
   .ui-grouped-list__item:has(> .ui-grouped-list__card:not([hidden])) {
-    border: var(--line-hair) solid var(--color-line);
+    outline: var(--line-hair) solid var(--color-line);
+    outline-offset: calc(-1 * var(--line-hair));
   }
 }
 

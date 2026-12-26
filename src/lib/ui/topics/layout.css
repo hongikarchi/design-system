@@ -972,13 +972,14 @@
     --_grey: var(--color-surface);
   }
 }
-/* high contrast draws no grounds: the sheet has an edge there */
+/* high contrast draws no grounds: the sheet has an edge there, an outline, which moves nothing */
 @media (forced-colors: active) {
   .ui-split-view[data-ground='recessed']:not([data-sheet], [data-panes='one']) > [data-side='end'],
   .ui-split-view[data-ground='recessed'][data-sheet='start'] > [data-side='start'],
   .ui-split-view[data-ground='recessed'][data-panes='one']:not([data-sheet='none'])
     > [data-side='start'] {
-    border: var(--line-hair) solid var(--color-line);
+    outline: var(--line-hair) solid var(--color-line);
+    outline-offset: calc(-1 * var(--line-hair));
   }
 }
 /* alone in the frame's screen: edge to edge, and the screen holds still, so only the panes scroll */
