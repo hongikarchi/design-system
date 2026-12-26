@@ -18,13 +18,18 @@ namespace DesignSystem.Desktop
         [STAThread]
         private static int Main(string[] args)
         {
-            // Installing, updating and removing call the program with arguments of their own; it then ends here.
-            // removing it takes its start with Windows away too
-            VelopackApp.Build().OnBeforeUninstallFastCallback(v => Startup.Remove()).Run();
             bool quit = Array.IndexOf(args, "--quit") >= 0;
             bool background = Array.IndexOf(args, Startup.Background) >= 0;
             using (var one = new Mutex(true, Name, out bool first))
             {
+                // Installing, updating and removing call the program with arguments of their own; it then ends here.
+                // removing it takes its start with Windows away too
+                // A start puts a fetched version in place only when no copy runs: Velopack kills what runs from this
+                // folder to do so, the server in the middle of a write too (issue #538). The running copy does it at its end.
+                VelopackApp.Build()
+                    .OnBeforeUninstallFastCallback(v => Startup.Remove())
+                    .SetAutoApplyOnStartup(first)
+                    .Run();
                 if (!first)
                 {
                     // a start with Windows finds it running already: nothing to show
