@@ -27,10 +27,11 @@
 //   number-field: with no script, the digits stop before a unit of several letters that is given 1em a letter (#431)
 //   inline-error: the button stands a gap after the words, and under them where the line is too narrow; under a finger
 //     it takes no press from the field above it (#437)
-//   search-row: opened, searched and closed with the keys alone; in a <dialog>, a modal, a bottom sheet and a popover
-//     Escape closes the row and leaves what is around it; what is not seen is no stop for Tab; the cross and Escape in
-//     the empty field give the focus back to the button, leaving it empty does not; a word keeps it open, and one the
-//     page sets or takes opens or closes it (#532)
+//   search-row: opened, searched and closed with the keys alone; in a <dialog>, a modal, a bottom sheet, a popover and a
+//     menu Escape takes the word, then closes the row, and leaves what is around it; while a syllable is composed it does
+//     neither; what is not seen is no stop for Tab; the cross and Escape in the empty field give the focus back to the
+//     button, leaving it empty does not; a word keeps it open, and one the page sets or takes opens or closes it, also
+//     later, or with the focus on a filter; a search among the filters is not its own; only a press moves it (#532)
 //   card: a chosen one that has a picture draws its whole edge over the picture (#424)
 // A key-value list in a box draws only the lines between its rows; outside a box, or with words over it, its outer
 // lines stay. In a box of rows its words start where a list's do.
