@@ -164,12 +164,13 @@
 /* Under a finger the box of a task that can be ticked is pressed over --size-hit-touch. Its size stays; the tasks make
    the room: each holds the area of its own box in its air above and below, and its text starts where the area ends, so
    no area lies over another, over a link or over the lines around the list. A pixel lies between two areas: their edges
-   fall between pixels, and the later one would take half a pixel of the one before it. */
+   fall between pixels, and the later one would take half a pixel of the one before it. The room hangs on data-tasks and
+   not on the boxes: renderers write them disabled and the part enables them a moment later, which must move nothing. */
 @media (pointer: coarse) {
-  .ui-markdown-view:has(li input[type='checkbox']:enabled) {
+  .ui-markdown-view:not([data-tasks='read-only']) {
     --_text: calc((var(--_box) + var(--size-hit-touch)) / 2);
   }
-  .ui-markdown-view li:has(> input:enabled, > :is(label, p) > input:enabled) {
+  .ui-markdown-view:not([data-tasks='read-only']) li:has(> input, > :is(label, p) > input) {
     --_air: max(0px, calc((var(--size-hit-touch) - 1lh) / 2));
     margin-top: 0.0625rem;
     padding-block: var(--_air);
@@ -177,7 +178,11 @@
   .ui-markdown-view li > :is(ul, ol) {
     margin-top: max(var(--space-1), calc(var(--_air) + 0.0625rem));
   }
-  .ui-markdown-view input[type='checkbox']:enabled::before {
+  /* a task that ends with tasks has their air below it already */
+  .ui-markdown-view li > :is(ul, ol):last-child:has(> li > input, > li > :is(label, p) > input) {
+    margin-bottom: calc(-1 * var(--_air));
+  }
+  .ui-markdown-view:not([data-tasks='read-only']) input[type='checkbox']:enabled::before {
     content: '';
     position: absolute;
     inset: calc((100% - var(--size-hit-touch)) / 2);

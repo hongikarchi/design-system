@@ -402,6 +402,12 @@ const MEASURE = `(w) => {
     const { id, extra } = e.closest('section').dataset;
     return [id + (extra ? ' (' + extra + ')' : ''), reach(-1, 0) + reach(1, 0), reach(0, -1) + reach(0, 1)];
   });
+  // renderers write a task's box disabled, and the part enables it once the text is drawn: nothing may move then
+  const still = [...host.querySelectorAll('[data-id="markdown-view"][data-extra] .ui-markdown-view')].every((v) => {
+    const { height } = v.getBoundingClientRect();
+    v.querySelectorAll('input').forEach((box) => (box.disabled = true));
+    return v.getBoundingClientRect().height === height;
+  });
   // controls whose position a project's CSS took away: how far from its own box each still takes a tap
   const TAKEN = 'main .mine { all: unset } main .kept { position: static }';
   const three = (tag, cls) => '<div style="padding:2rem 0">' + ['가', '나', '다'].map((t) => '<' + tag + (tag === 'a' ? ' href="#"' : '') + ' class="' + cls + '">단추 ' + t + '</' + tag + '>').join(' ') + '</div>';
@@ -444,7 +450,7 @@ const MEASURE = `(w) => {
     e.style.position = 'static';
     return [e.localName, kept, high()];
   });
-  return { half, out, high, rows, menus, areas, taken, inline };
+  return { half, out, high, rows, menus, areas, still, taken, inline };
 }`;
 
 const b = await launch();
@@ -465,6 +471,7 @@ const {
   rows,
   menus,
   areas,
+  still,
   taken,
   inline,
 }: {
@@ -474,6 +481,7 @@ const {
   rows: [string, number][];
   menus: [string, number, number, boolean, boolean][];
   areas: [string, number, number][];
+  still: boolean;
   taken: [string, number, boolean, number][];
   inline: [string, number, number][];
 } = await page.evaluate(call(MEASURE, width));
@@ -540,6 +548,7 @@ const thin = [
 for (const [place, w, h] of areas)
   if (Math.min(w, h) < 2 * (half + 2) - 0.25)
     thin.push(`${place} is pressed at ${w} x ${h}px, less than a finger`);
+if (!still) thin.push('markdown-view: the tasks move when their boxes are enabled');
 for (const [what, most, own, far] of taken) {
   if (!own) thin.push(`${what}: another control takes the middle of one`);
   if (far > most) thin.push(`${what}: a tap ${far}px from its own box is still its own`);
