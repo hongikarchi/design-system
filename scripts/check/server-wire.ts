@@ -27,10 +27,14 @@ const OF_THE_CONNECTION = new Set([
   'transfer-encoding',
 ]);
 
+/** How long an answer is waited for. A server that gives none, or begins its stream of events in another way, is then
+    told by what it said until then; without an end the whole run would wait, and nobody would learn for what. */
+const LATE = 20_000;
 /** Sends a request as it is, on a connection of its own; `<port>` in a header is the server's. A stream that does not
     end is read up to its first event. */
-const once = (port: number, [, method, path, headers, body]: Ask): Promise<Said> =>
-  new Promise((done, failed) => {
+const once = (port: number, [, method, path, headers, body]: Ask): Promise<Said> => {
+  let late: NodeJS.Timeout;
+  const said = new Promise<Said>((done, failed) => {
     const own = Object.entries(headers ?? {}).map(([name, value]) => [
       name,
       value.replace('<port>', String(port)),
@@ -39,7 +43,7 @@ const once = (port: number, [, method, path, headers, body]: Ask): Promise<Said>
       { host: '127.0.0.1', port, path, method, agent: false, headers: Object.fromEntries(own) },
       (answer) => {
         let text = '';
-        const end = (): void => {
+        end = () => {
           const kept = Object.entries(answer.headers).filter(
             ([name]) => !OF_THE_CONNECTION.has(name),
           );
@@ -58,16 +62,25 @@ const once = (port: number, [, method, path, headers, body]: Ask): Promise<Said>
         answer.on('end', end);
       },
     );
+    let end = (): void => {
+      done({ status: 0, headers: {}, body: `no answer in ${LATE / 1000} seconds` });
+      asked.destroy();
+    };
+    late = setTimeout(() => end(), LATE);
     asked.on('error', failed);
     asked.end(body);
   });
+  return said.finally(() => clearTimeout(late));
+};
 
 /** Listens to a server's events. `next` waits until so many more were heard, and gives them. */
 export async function hear(
   port: number,
 ): Promise<{ next(count: number): Promise<unknown[]>; stop(): void } | null> {
   const stop = new AbortController();
+  const late = setTimeout(() => stop.abort(new Error('no stream of events')), LATE);
   const stream = await fetch(`http://127.0.0.1:${port}${API_PATH}/events`, { signal: stop.signal });
+  clearTimeout(late);
   if (stream.status === 501) return null;
   const heard: unknown[] = [];
   let told = (): void => undefined;

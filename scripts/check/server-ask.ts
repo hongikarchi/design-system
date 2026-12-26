@@ -77,6 +77,9 @@ const freePort = (): Promise<number> =>
     });
   });
 
+/** The longest a server may take for its start or for an answer, and for its end: one that hangs is a fault, and is named. */
+const LATE = 2 * 60 * 1000;
+const LATE_END = 30 * 1000;
 /** From when to when the server was asked something, with a moment to spare for two programs' clocks. */
 type Moment = [from: number, to: number];
 interface Server {
@@ -118,6 +121,7 @@ async function start(server: string, at: string, port: number, withParent = true
   const told = await Promise.race([
     new Promise<string>((done) => running.stdout.once('data', (text) => done(String(text)))),
     ended.then(() => ''),
+    setTimeout(LATE, '', { ref: false }),
   ]);
   return {
     port,
@@ -125,21 +129,32 @@ async function start(server: string, at: string, port: number, withParent = true
     moments: new Map(),
     told,
     async send(to, body, headers) {
-      const answer = await fetch(`http://127.0.0.1:${port}${to}`, {
-        method: body === undefined ? 'GET' : 'POST',
-        headers: {
-          'content-type': 'application/json',
-          accept: 'application/json, text/event-stream',
-          connection: 'close', // the server ends one that rests while files are copied here
-          ...headers,
-        },
-        body,
-      });
-      return { status: answer.status, text: await answer.text() };
+      try {
+        const answer = await fetch(`http://127.0.0.1:${port}${to}`, {
+          method: body === undefined ? 'GET' : 'POST',
+          headers: {
+            'content-type': 'application/json',
+            accept: 'application/json, text/event-stream',
+            connection: 'close', // the server ends one that rests while files are copied here
+            ...headers,
+          },
+          body,
+          signal: AbortSignal.timeout(LATE),
+        });
+        return { status: answer.status, text: await answer.text() };
+      } catch (error) {
+        const asked = `${path.basename(server)}, ${to} ${body?.slice(0, 200) ?? ''}`;
+        throw new Error(`no answer: ${asked}`, { cause: error });
+      }
     },
     async end() {
       running.stdin.end();
-      return { code: await ended, errors };
+      const code = await Promise.race([ended, setTimeout(LATE_END, undefined, { ref: false })]);
+      if (code !== undefined) return { code, errors };
+      running.kill();
+      throw new Error(
+        `${path.basename(server)} goes on after the program that started it${errors}`,
+      );
     },
   };
 }
@@ -631,7 +646,8 @@ export async function ask(at: string, task: Task): Promise<Asked> {
 
   try {
     for (const one of [own, other])
-      if (one?.told === '') throw new Error(`a server ended: ${(await one.end()).errors}`);
+      if (one?.told === '')
+        throw new Error(`a server gave no address: ${(await one.end()).errors}`);
     const presets = await operate(own, way, 'list_presets', {});
     if (!presets.good) throw new Error(`no presets: ${JSON.stringify(presets.answer)}`);
     version = (presets.answer as PresetDetails[])[0]!.version;

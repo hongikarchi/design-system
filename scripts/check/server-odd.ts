@@ -396,6 +396,22 @@ export const WRONG: readonly Wrong[] = [
     { map: { lib: { src: 'x' } }, dry_run: true },
   ],
   ['an empty map', {}, 'update_project_map', { map: {}, dry_run: true }],
+  ...(
+    [
+      ['that is no JSON', '{\n  "mcpServers": {\n    oops\n  }\n}\n'],
+      ['that is null', 'null'],
+      ['that is a list', '[]'],
+      ['with a byte order mark', '\ufeff{\n  "mcpServers": { "other": {} },\n  "more": 1\n}\n'],
+    ] as const
+  ).map(
+    ([what, text]) =>
+      [
+        `a connection file ${what}`,
+        { '.mcp.json': text },
+        'connect_ai',
+        { dry_run: true },
+      ] as const,
+  ),
 ];
 
 /** Folders that cannot be linked as asked: what the repository's structure.json says, the folder below it, the part. */
